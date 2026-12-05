@@ -1,1 +1,60 @@
-{"source":"offline","questions":[]}
+{
+  "source": "openai",
+  "questions": [
+    [
+      "Which planet is known as the Red Planet?",
+      "哪一颗行星被称为红色星球？",
+      [
+        "Mars|火星",
+        "Venus|金星",
+        "Jupiter|木星",
+        "Mercury|水星"
+      ],
+      0
+    ],
+    [
+      "What is the largest ocean on Earth?",
+      "地球上最大的海洋是哪一个？",
+      [
+        "Pacific Ocean|太平洋",
+        "Atlantic Ocean|大西洋",
+        "Indian Ocean|印度洋",
+        "Arctic Ocean|北冰洋"
+      ],
+      0
+    ],
+    [
+      "How many continents are there on Earth?",
+      "地球上有多少个大洲？",
+      [
+        "Seven|七个",
+        "Five|五个",
+        "Six|六个",
+        "Eight|八个"
+      ],
+      0
+    ],
+    [
+      "What do we call a scientist who studies rocks?",
+      "研究岩石的科学家叫什么？",
+      [
+        "Geologist|地质学家",
+        "Biologist|生物学家",
+        "Astronomer|天文学家",
+        "Meteorologist|气象学家"
+      ],
+      0
+    ],
+    [
+      "What is the main gas in Earth's atmosphere?",
+      "地球大气中最主要的气体是什么？",
+      [
+        "Nitrogen|氮气",
+        "Oxygen|氧气",
+        "Carbon dioxide|二氧化碳",
+        "Hydrogen|氢气"
+      ],
+      0
+    ]
+  ]
+}
