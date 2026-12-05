@@ -1,4 +1,4 @@
-# ViralQuiz AI — V2.4
+# ViralQuiz AI — V2.5
 A bilingual, mobile-friendly interactive entertainment prototype. [Live demo](https://guguqi520.github.io/viralquiz-ai/)
 
 ## Features
@@ -25,3 +25,6 @@ Two original SVG visual games and four age-confirmed educational lessons, includ
 
 ## V2.4
 Three original 12-second vertical MP4 animations with synthetic English narration, English and Chinese caption tracks, native playback controls and interactive questions. Adult video lessons require self-confirmation and do not save answers. Public static media URLs are not access-controlled. Upload every file in this release to the repository root. No live AI.
+
+## V2.5
+Removes embedded synthetic narration from all three MP4s. Captions remain; optional device speech reads the lesson explanation in English or Chinese with voice and speed selection. Quality varies by browser and installed voices; no premium TTS service is included. Adds a two-player matching game on one device, with five questions per round and session-only answers. Upload all 17 files to the repository root.
