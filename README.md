@@ -1,4 +1,4 @@
-# ViralQuiz AI — V2.1
+# ViralQuiz AI — V2.2
 A bilingual, mobile-friendly interactive entertainment prototype. [Live demo](https://guguqi520.github.io/viralquiz-ai/)
 
 ## Features
@@ -14,5 +14,8 @@ Upload index.html, questions.js and README.md to the root of the existing main b
 ## Roadmap
 Server-side Grok integration for structured quiz generation and validation, trending topics, richer visual games, optional accounts and consent-based analytics. Current release does not call Grok or any live AI. Personality results are entertainment only. No affiliation with xAI is claimed.
 
-## V2.1
+## V2.2
 Adds memory sequence, reaction time and five-second visual challenges, colorful game tiles and removal of common tracking parameters while preserving challenge links. New arcade games share game links, not identical random rounds. No live AI or analytics.
+
+## Adult education
+15 bilingual sexual wellness questions, separate from general and daily games. An 18+ self-confirmation screen is required on entry, including direct links. No adult answers or scores are stored or shared. Educational only, not medical advice. Self-confirmation is not verified age assurance. Upload adult.js alongside the other files.
