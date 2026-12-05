@@ -1,4 +1,4 @@
-# ViralQuiz AI V2.8 — Mega Content Edition
+# ViralQuiz AI V2.9 — Mega Content Edition
 
 500 bilingual question entries: 455 general and 45 adult education. Adds 200 rule-generated arithmetic problems, 100 visual boards, 45 capital-city questions and 30 adult educational questions. Retains V2.7 video and voice settings. Adult material is educational and has not undergone independent clinical review. Existing seeded challenge links may produce different rounds because the bank changed. Upload all 12 files to the root of main.
 
@@ -40,3 +40,6 @@ Three original 12-second vertical MP4 animations with synthetic English narratio
 
 ## V2.5
 Removes embedded synthetic narration from all three MP4s. Captions remain; optional device speech reads the lesson explanation in English or Chinese with voice and speed selection. Quality varies by browser and installed voices; no premium TTS service is included. Adds a two-player matching game on one device, with five questions per round and session-only answers. Upload all 17 files to the repository root.
+
+## V2.9
+No-repeat question decks per category, random mixed challenge, and local-only quiz statistics. Adult question history is memory-only; no adult analytics. No global analytics or external tracking.
