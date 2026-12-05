@@ -1,4 +1,4 @@
-# ViralQuiz AI — V2.3
+# ViralQuiz AI — V2.4
 A bilingual, mobile-friendly interactive entertainment prototype. [Live demo](https://guguqi520.github.io/viralquiz-ai/)
 
 ## Features
@@ -22,3 +22,6 @@ Adds memory sequence, reaction time and five-second visual challenges, colorful 
 
 ## Visual learning (V2.3)
 Two original SVG visual games and four age-confirmed educational lessons, including two animated schematic lessons with pause, play and replay. Illustrations are simplified and not to scale. No medical diagnosis, no adult answer storage, no live AI, and no MP4 video. Upload all five files including visual.js. Medical content has not undergone independent clinical review.
+
+## V2.4
+Three original 12-second vertical MP4 animations with synthetic English narration, English and Chinese caption tracks, native playback controls and interactive questions. Adult video lessons require self-confirmation and do not save answers. Public static media URLs are not access-controlled. Upload every file in this release to the repository root. No live AI.
