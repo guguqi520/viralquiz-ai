@@ -1,3 +1,7 @@
+# ViralQuiz AI V2.7 — Reels Edition
+
+Vertical video navigation, swipe between lessons in the same age category, automatic question reveal, female-name allowlisted device narration and no subtitle tracks. Device voice gender is not exposed by Web Speech API; recognized names are a best-effort proxy. Unknown voices are excluded. No cloud TTS. Existing on-screen illustration labels remain. One general clip and two adult clips. Upload all files to the root of main. Old VTT files may be deleted from the repository.
+
 # ViralQuiz AI V2.6 — Premium Visual Edition
 
 Original vector game covers, responsive card styling, enhanced schematic shading and a single UI version constant. Existing videos and device narration are retained. Medical illustrations are simplified educational diagrams, not clinically validated anatomy.
