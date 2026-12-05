@@ -1,3 +1,7 @@
+# ViralQuiz AI V2.6 — Premium Visual Edition
+
+Original vector game covers, responsive card styling, enhanced schematic shading and a single UI version constant. Existing videos and device narration are retained. Medical illustrations are simplified educational diagrams, not clinically validated anatomy.
+
 # ViralQuiz AI — V2.5
 A bilingual, mobile-friendly interactive entertainment prototype. [Live demo](https://guguqi520.github.io/viralquiz-ai/)
 
