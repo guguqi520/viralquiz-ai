@@ -17,10 +17,10 @@ ASSET_SUFFIXES = {'.js', '.css', '.png', '.jpg', '.jpeg', '.webp', '.gif', '.svg
                   '.ico', '.mp3', '.mp4', '.vtt', '.woff', '.woff2'}
 PUBLIC_JSON = {'ai-questions.json', 'adult-questions.json', 'adult-sources.json',
                'daily-status.json', 'daily-questions.json'}
-PUBLIC_TEXT = {'index.html', 'robots.txt', 'sitemap.xml', 'CNAME', 'manifest.webmanifest'}
+PUBLIC_TEXT = {'index.html', 'share-daily.html', 'share-logic.html', 'share-trivia.html', 'share-visual.html', 'share-adult.html', 'robots.txt', 'sitemap.xml', 'CNAME', 'manifest.webmanifest'}
 REMOVED_ADULT_MEDIA = {'consent.mp4', 'stress.mp4', 'consent-en.vtt', 'consent-zh.vtt',
                        'stress-en.vtt', 'stress-zh.vtt'}
-VERIFY_FILES = {'index.html', 'ai.js', 'daily.js', 'adult.js', 'adult.css', 'adult-bank.js',
+VERIFY_FILES = {'social.js', 'share-daily.html', 'share-logic.html', 'share-trivia.html', 'share-visual.html', 'share-adult.html', 'index.html', 'ai.js', 'daily.js', 'adult.js', 'adult.css', 'adult-bank.js',
                 'ai-questions.json', 'adult-questions.json', 'daily-status.json', 'daily-questions.json'}
 
 
