@@ -6,7 +6,7 @@ const $=id=>document.getElementById(id);
 function t(en,zh){return lang==="zh"?zh:en}
 function message(s,error=false){$("message").textContent=s;$("message").className=error?"error":"muted"}
 function localise(){document.documentElement.lang=lang==="zh"?"zh-CN":"en";document.title=t("Premium Course Library | ViralQuiz AI","私有课程题库 | ViralQuiz AI");document.querySelectorAll("[data-en][data-zh]").forEach(el=>el.textContent=el.dataset[lang]);$("lang-label").textContent=t("中文","English")}
-$("lang").onclick=()=>{lang=lang==="en"?"zh":"en";try{localStorage.setItem("vq2lang",lang==="zh"?"1":"0")}catch{}localise()};
+$("lang").onclick=()=>{lang=lang==="en"?"zh":"en";try{localStorage.setItem("vq2lang",lang==="zh"?"1":"0")}catch{}localise();if(modules.length)drawModules();if(question)drawQuestion()};
 function jwt(){try{const s=JSON.parse(sessionStorage.getItem("viralquiz_auth_tab_session")||"null");return typeof s?.token==="string"?s.token:null}catch{return null}}
 async function rpc(name,body,token){
  const ctl=new AbortController();const stop=setTimeout(()=>ctl.abort(),12000);
@@ -15,27 +15,82 @@ async function rpc(name,body,token){
  }finally{clearTimeout(stop)}
 }
 function textNode(tag,content){const node=document.createElement(tag);node.textContent=content;return node}
-function lock(){ $("courses").classList.add("hidden");$("locked").classList.remove("hidden")}
+
+let modules=[],ids=[],currentIndex=0,question=null,working=false;
+function pair(v){return Array.isArray(v)?String(v[lang==="zh"?1:0]||""):""}
+function action(parent,label,handler){const b=document.createElement("button");b.className="alt";b.textContent=label;b.addEventListener("click",handler);parent.append(b);return b}
+function lock(){ $("courses").classList.add("hidden");$("locked").classList.remove("hidden");$("question").replaceChildren();$("feedback").replaceChildren();$("module-list").replaceChildren();question=null;ids=[];modules=[]}
+function drawModules(){
+ const holder=$("module-list");holder.replaceChildren();
+ for(const m of modules){
+ const card=document.createElement("section");card.className="card";card.append(textNode("strong",lang==="zh"?m.title_zh:m.title_en));
+ action(card,t("Open module","进入章节"),()=>openModule(m.id));holder.append(card)
+ }
+ if(!modules.length)holder.append(textNode("p",t("No published modules yet.","暂无已发布章节。")))
+}
+function drawQuestion(){
+ const holder=$("question");holder.replaceChildren();$("feedback").replaceChildren();
+ if(!question)return;
+ const box=document.createElement("section");box.className="card";
+ box.append(textNode("p",t("Question ","第 ")+(currentIndex+1)+t(" of "," / ")+ids.length));
+ box.append(textNode("h2",pair(question.question)));
+ question.options.forEach((v,i)=>{const b=action(box,String.fromCharCode(65+i)+". "+pair(v),()=>submitAnswer(i));b.classList.add("option")});
+ holder.append(box);
+}
+async function loadQuestion(){
+ question=null;$("question").replaceChildren();$("feedback").replaceChildren();
+ const data=await rpc("premium_course_question",{p_question_id:ids[currentIndex]},jwt());
+ if(!Array.isArray(data?.question)||!Array.isArray(data?.options)||data.options.length<2||data.options.length>8)throw Error("Invalid question");
+ question=data;drawQuestion()
+}
+async function openModule(moduleId){
+ if(working)return;working=true;ids=[];currentIndex=0;question=null;
+ $("question").replaceChildren();$("feedback").replaceChildren();
+ message(t("Loading secure lesson…","正在加载安全课程…"));
+ try{
+ const result=await rpc("premium_course_question_index",{p_module_id:moduleId},jwt());
+ if(!Array.isArray(result)||result.some(x=>typeof x.id!=="string"))throw Error("Invalid index");
+ ids=result.map(x=>x.id);
+ if(ids.length){await loadQuestion();message("")}
+ else{$("question").append(textNode("p",t("This module has no published questions.","该章节暂无已发布题目。")));message("")}
+ }catch{lock();message(t("Access denied. Private content remains locked.","访问被拒绝，私有内容仍然锁定。"),true)}
+ finally{working=false}
+}
+async function submitAnswer(answer){
+ if(working||!question)return;working=true;
+ $("question").querySelectorAll("button").forEach(b=>b.disabled=true);
+ message(t("Checking answer…","正在判分…"));
+ try{
+ const result=await rpc("premium_course_submit",{p_question_id:question.id,p_answer:answer},jwt());
+ if(typeof result?.correct!=="boolean"||!Array.isArray(result.explanation))throw Error("Invalid grade");
+ const box=document.createElement("section");box.className="card";
+ box.append(textNode("h3",result.correct?t("Correct","答对了"):t("Explanation","解析")));
+ box.append(textNode("p",pair(result.explanation)));
+ if(Array.isArray(result.sources))for(const source of result.sources.slice(0,3)){
+  if(typeof source!=="string")continue;
+  try{const url=new URL(source);if(url.protocol!=="https:")continue;
+  const a=document.createElement("a");a.href=url.href;a.target="_blank";a.rel="noopener noreferrer";a.textContent=t("Reference","参考资料");
+  box.append(a,textNode("span","  "))}catch{}
+ }
+ action(box,currentIndex+1<ids.length?t("Next question","下一题"):t("Finish module","完成章节"),async()=>{
+ if(currentIndex+1>=ids.length){$("question").replaceChildren();$("feedback").replaceChildren();message(t("Module complete. Choose another module.","章节完成，请选择其他章节。"));return}
+ currentIndex++;
+ try{await loadQuestion();message("")}catch{lock();message(t("Access expired. Content locked.","权限失效，内容已锁定。"),true)}
+ });
+ $("feedback").replaceChildren(box);message("");
+ }catch{lock();message(t("Server rejected the request. Content locked.","服务器拒绝请求，内容已锁定。"),true)}
+ finally{working=false}
+}
 async function start(){
  lock();const token=jwt();if(!token){message(t("Please sign in first.","请先登录。"));return}
- message(t("Checking server access…","正在向服务器查询访问权限…"));
+ message(t("Checking server access…","正在检查服务器权限…"));
  try{
-   const access=await rpc("member_access_status",{},token);
-   if(access?.premium_access_allowed!==true){message(t("Access not available for this account.","当前账户尚未获得访问权限。"));return}
-   // The release switch is checked INSIDE the server-side course RPC again.
-   const modules=await rpc("premium_course_modules",{},token);
-   if(!Array.isArray(modules))throw new Error("Invalid module response");
-   $("module-list").replaceChildren();
-   for(const m of modules){
-     const block=document.createElement("div");block.className="card";
-     block.append(textNode("strong",lang==="zh"?m.title_zh:m.title_en));
-     const button=document.createElement("button");button.className="alt";button.textContent=t("Module details","查看章节");
-     button.onclick=()=>{ $("question").replaceChildren(textNode("p",t("Lesson selection will be available after the private question index is completed.","私有题目索引完善后可选择课程中的题目。"))) };
-     block.append(button);$("module-list").append(block);
-   }
-   if(!modules.length)$("module-list").append(textNode("p",t("No published modules yet.","暂时没有已发布的章节。")));
-   $("locked").classList.add("hidden");$("courses").classList.remove("hidden");
-   message(t("Access confirmed by server.","服务器已确认访问权限。"));
- }catch(e){lock();message(t("Private course access is disabled or unavailable. No content was released.","私有课程尚未启用或暂时无法访问，没有泄露付费内容。"))}
+ const access=await rpc("member_access_status",{},token);
+ if(access?.premium_access_allowed!==true){message(t("Access not available for this account.","账户尚无访问权限。"));return}
+ modules=await rpc("premium_course_modules",{},token);
+ if(!Array.isArray(modules))throw Error("Invalid modules");
+ drawModules();$("locked").classList.add("hidden");$("courses").classList.remove("hidden");
+ message(t("Server access confirmed.","服务器权限已确认。"));
+ }catch{lock();message(t("Private access is not enabled. No content released.","私有课程未开放，没有返回付费内容。"))}
 }
 localise();start();
