@@ -68,7 +68,7 @@ const SAMPLE_CASES=[
   action:["Ask the clinic what the result means, which treatment or follow-up is needed, and how to manage partner notification and retesting.","向门诊询问结果含义、需要的治疗或复查，以及如何处理伴侣通知与再次检测。"],
   source:"https://www.healthdirect.gov.au/procedures/health-screenings/stis-screening-tests"}];
 const app=document.getElementById("app");
-let lang=0,accepted=false,pos=0,selection=-1,score=0;
+let lang=0,accepted=false,pos=0,selection=-1,score=0;const missed=new Set();
 const t=pair=>pair[lang],elt=(tag,klass,text)=>{const e=document.createElement(tag);if(klass)e.className=klass;if(text!=null)e.textContent=text;return e};
 function button(label,click,cls=""){const b=elt("button",cls,label);b.type="button";b.addEventListener("click",click);return b}
 function render(){
@@ -88,12 +88,18 @@ function render(){
  }
  if(pos>=SAMPLE_CASES.length){const end=elt("section","panel");end.append(elt("div","eyebrow","PREVIEW COMPLETE"));end.append(elt("h2","",t(["You explored six decisions","你已完成六个进阶案例"])));end.append(elt("p","",t(["Sample score: ","体验得分："])+score+" / "+SAMPLE_CASES.length));
  end.append(elt("p","muted",t(["A future full course would add sequenced lessons, deeper branching, visual concepts, revisits and source-reviewed learning reports. These are proposed features, not available paid benefits.","未来完整课程计划加入连续章节、更深入的分支决策、视觉知识点、复习与有来源的学习报告。以上为规划，并非已上线的付费权益。"])));
- end.append(button(t(["Review sample cases","重新体验案例"]),()=>{pos=0;selection=-1;score=0;render()}));app.append(end);return}
+ if(missed.size){
+   const report=elt("section","note");report.append(elt("h3","",t(["Topics worth revisiting","值得复习的知识点"])));
+   const list=elt("ul");Array.from(missed).forEach(id=>{const item=SAMPLE_CASES.find(q=>q.id===id);if(!item)return;const li=elt("li");li.append(elt("strong","",t(item.name)+" — "),document.createTextNode(t(item.action)));list.append(li)});report.append(list);
+   report.append(elt("p","muted",t(["This is a learning recap, not a health diagnosis. No response data is uploaded.","这是学习复盘，不是健康诊断。答题信息不会上传。"])));end.append(report);
+ }else end.append(elt("p","note",t(["All six sample decisions correct. You can revisit the official sources for deeper reading.","六个案例全部答对。建议继续阅读官方资料深入学习。"])));
+ 
+ end.append(button(t(["Review sample cases","重新体验案例"]),()=>{pos=0;selection=-1;score=0;missed.clear();render()}));app.append(end);return}
  const q=SAMPLE_CASES[pos],panel=elt("section","panel");
  panel.append(elt("div","kicker",t(["CASE ","案例 "])+(pos+1)+"/"+SAMPLE_CASES.length+" · "+t(q.name)));
  const progress=elt("div","progress"),fill=elt("div","fill");fill.style.width=(100*(pos+(selection>=0?1:0))/SAMPLE_CASES.length)+"%";progress.append(fill);panel.append(progress);
  panel.append(elt("h2","",t(q.intro)));
- const choices=elt("div","choices");q.choices.forEach((pair,i)=>{const b=button(String.fromCharCode(65+i)+". "+t(pair),()=>{if(selection>=0)return;selection=i;if(i===q.answer)score++;render()},"choice");if(selection>=0){b.disabled=true;if(i===q.answer)b.classList.add("right");else if(i===selection)b.classList.add("wrong")}choices.append(b)});panel.append(choices);
+ const choices=elt("div","choices");q.choices.forEach((pair,i)=>{const b=button(String.fromCharCode(65+i)+". "+t(pair),()=>{if(selection>=0)return;selection=i;if(i===q.answer)score++;else missed.add(q.id);render()},"choice");if(selection>=0){b.disabled=true;if(i===q.answer)b.classList.add("right");else if(i===selection)b.classList.add("wrong")}choices.append(b)});panel.append(choices);
  if(selection>=0){const expl=elt("section","note");for(const [heading,pair] of [[["Reasoning","决策逻辑"],q.why],[["Common misconception","常见误区"],q.mistake],[["Practical next step","可采取的下一步"],q.action]]){expl.append(elt("h3","",t(heading)),elt("p","",t(pair)))}const source=elt("a",null,t(["Read official source","查看官方资料"]));source.href=q.source;source.target="_blank";source.rel="noopener noreferrer";expl.append(source);panel.append(expl);
  panel.append(button(pos===SAMPLE_CASES.length-1?t(["Finish preview","完成体验"]):t(["Next real-life case →","下一案例 →"]),()=>{pos++;selection=-1;render()}))}
  app.append(panel);
