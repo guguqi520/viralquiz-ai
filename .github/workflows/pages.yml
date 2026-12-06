@@ -63,7 +63,6 @@ jobs:
         uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         with:
           path: _site
-          include-hidden-files: true
       - name: Stop if newer public code or questions reached main
         run: |
           set -euo pipefail
