@@ -19,6 +19,61 @@ payment. Never reuse it for course subscriptions.
   and MUST independently validate `Stripe-Signature`.
 - `premium_private.release_control.enabled` MUST remain false.
 
+## Selected test plan (2026-12-07): AUD 9.99/month
+
+- Product concept: ViralQuiz Premium, recurring AUD 9.99 monthly.
+- Strictly TEST-MODE configuration: no live payments, no published buy button,
+  no production member grants, and no premium content release.
+- TEST checkout backend: `supabase/functions/stripe-premium-test-checkout/index.ts`
+  (authenticated JWT via `@supabase/server`); verifies the retrieved Stripe
+  Price is active, **not live**, AUD 999 cents, monthly interval of 1.
+- Public but unlinked noindex developer page: `premium-test.html`. Its
+  checkout action fails closed unless the test Edge Function is deployed and
+  the explicit server-side enable flag is true.
+- Server-side inputs required (Supabase Edge Function secrets only):
+  `STRIPE_SECRET_KEY=sk_test_...`,
+  `STRIPE_PREMIUM_TEST_PRICE_ID=price_...`,
+  `PREMIUM_TEST_CHECKOUT_ENABLED=true` ONLY when developer testing is desired.
+- Set `STRIPE_WEBHOOK_SECRET=whsec_...` only from a *test-mode* webhook.
+  The existing verification-only webhook intentionally responds HTTP 503
+  on valid signed test events. Thus Stripe will retry those events.
+  **Do not treat the current flow as a completed subscription integration**.
+- The pre-existing `OPENAI_API_KEY` and `SUPABASE_DB_URL` GitHub Secrets are
+  unrelated; never copy Stripe secret keys into client code.
+
+### How to test safely
+
+1. In Stripe TEST MODE, create the subscription Product "ViralQuiz Premium"
+   and a recurring Price **A$9.99/month**; record its `price_...` ID privately.
+2. Confirm that the processor supports this exact adult-health educational
+   content before using any live Checkout. Test mode is not permission.
+3. In Sydney Supabase project's Edge Functions secrets, add the **test**
+   Stripe key, test Price ID, and after internal approval the explicit flag.
+4. Deploy `stripe-premium-test-checkout` with its user-JWT requirement active;
+   do not publish any production checkout call to action.
+5. Sign in at `member-login.html` in the SAME browser tab, then visit
+   `premium-test.html` and choose Stripe test Checkout using Stripe test
+   payment credentials. Do not submit a real card.
+6. Verify in the Stripe test dashboard that the Checkout Session was
+   created under the correct test Price. Check that the success redirect
+   **does not grant access**, the release flag is still false, and that
+   anonymous/expired tokens cannot create sessions.
+7. Webhook integration is not yet complete; do NOT enable a production
+   payment destination or set live Stripe secrets.
+8. Disable `PREMIUM_TEST_CHECKOUT_ENABLED` after developer checkout tests.
+   Test subscriptions can recur in the test environment; cancel them there.
+
+### Remaining work for a full paid subscription
+
+An idempotent signed webhook processor must map verified Stripe customers
+and subscriptions to authenticated Supabase users, reconcile subscription
+status against Stripe, validate product/price, handle cancellations,
+payment failures, refunds/disputes and apply revocations. No authorization
+may come from frontend redirects or an editable user ID. Implement rate limits
+and a customer portal only after end-to-end tests. Then independently verify
+age assurance and clinical content. Leave `premium_private.release_control`
+OFF until every launch prerequisite is satisfied.
+
 ## Release blockers (all mandatory)
 1. Confirm **in writing** with the payment processor that the precise
    adult sexual-health EDUCATIONAL quiz/course content is acceptable.
