@@ -100,5 +100,17 @@ $("logout").addEventListener("click",async()=>{
  if(old)try{await call("/auth/v1/logout","POST",null,old)}catch{inform("Local sign-out completed; remote sign-out not confirmed.")}
  busy(false);
 });
+$("delete-progress").addEventListener("click",async()=>{
+ if(!token){inform(loginLanguage==="zh"?"请先登录。":"Please sign in first.",true);return}
+ const accepted=confirm(loginLanguage==="zh"?"确认永久删除进阶课程学习进度和错题记录？":"Permanently delete your premium learning progress and mistake history?");
+ if(!accepted)return;
+ $("delete-progress").disabled=true;
+ try{
+  await call("/rest/v1/rpc/delete_my_premium_progress","POST",{},token);
+  inform(loginLanguage==="zh"?"学习记录已删除。":"Learning progress deleted.");
+ }catch{
+  inform(loginLanguage==="zh"?"删除失败，请确认学习进度数据库接口已经安装。":"Could not delete progress. Check the database progress migration.",true);
+ }finally{$("delete-progress").disabled=false}
+});
 setLanguage();
 restore();
