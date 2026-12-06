@@ -1,0 +1,56 @@
+// ViralQuiz AI: Stripe webhook receiver, verification-only staging version.
+// IMPORTANT: Does NOT grant or revoke access, and does NOT activate payments.
+// Deploy only after confirming Stripe allows this exact educational offering.
+// Supabase Edge Function: configure verify_jwt=false for signed external webhooks.
+// Stripe signature is verified against RAW request bytes using async Web Crypto.
+// Stripe secrets must be Supabase Edge Function secrets, never public JS or GitHub.
+import Stripe from "npm:stripe@^22";
+
+const secretKey = Deno.env.get("STRIPE_SECRET_KEY");
+const signingSecret = Deno.env.get("STRIPE_WEBHOOK_SECRET");
+const stripe = secretKey ? new Stripe(secretKey) : null;
+const cryptoProvider = Stripe.createSubtleCryptoProvider();
+
+Deno.serve(async (request: Request): Promise<Response> => {
+  if (request.method !== "POST") {
+    return new Response("Method not allowed", { status: 405, headers: { Allow: "POST" } });
+  }
+  if (!stripe || !signingSecret) {
+    return new Response("Payment integration not configured", { status: 503 });
+  }
+  const signature = request.headers.get("stripe-signature");
+  if (!signature) return new Response("Invalid signature", { status: 400 });
+
+  // Refuse oversized payloads (and do not echo untrusted or sensitive data).
+  const length = Number(request.headers.get("content-length") ?? 0);
+  if (!Number.isFinite(length) || length > 262144) {
+    return new Response("Payload too large", { status: 413 });
+  }
+  let raw: string;
+  try {
+    raw = await request.text();
+    if (new TextEncoder().encode(raw).byteLength > 262144) {
+      return new Response("Payload too large", { status: 413 });
+    }
+  } catch {
+    return new Response("Bad request", { status: 400 });
+  }
+
+  let event: Stripe.Event;
+  try {
+    event = await stripe.webhooks.constructEventAsync(
+      raw, signature, signingSecret, undefined, cryptoProvider
+    );
+  } catch {
+    return new Response("Invalid signature", { status: 400 });
+  }
+
+  // Safe staging only: intentionally does not write to memberships or record
+  // sensitive payment details. Live entitlement automation must additionally
+  // validate price/product, ownership, Stripe object state, event idempotency,
+  // ordering, renewals, cancellation, disputes/refunds and expiration.
+  // 503 requests retry and prevents silently accepting payments without grants.
+  // Never use this staging endpoint for a live Stripe payment destination.
+  console.info("Verified Stripe event (staging, no entitlement)", event.type);
+  return new Response("Staging only; entitlement handling not enabled", { status: 503 });
+});
