@@ -1,0 +1,69 @@
+// ViralQuiz AI — Stripe TEST MODE ONLY subscription Checkout.
+// All critical inputs are server-controlled. No paid access is granted here.
+// Keep PREMIUM_TEST_CHECKOUT_ENABLED unset until test Stripe account and pricing
+// have been configured and the exact content is confirmed acceptable to Stripe.
+import Stripe from "npm:stripe@^22";
+import { withSupabase } from "npm:@supabase/server@^1";
+
+const allowedOrigin = "https://playviralquiz.com";
+const testPrice = Deno.env.get("STRIPE_PREMIUM_TEST_PRICE_ID") ?? "";
+const key = Deno.env.get("STRIPE_SECRET_KEY") ?? "";
+const enabled = Deno.env.get("PREMIUM_TEST_CHECKOUT_ENABLED") === "true";
+
+export default {
+  fetch: withSupabase({ auth: "user" }, async (req, ctx) => {
+    const headers = {
+      "Content-Type": "application/json",
+      "Cache-Control": "no-store",
+      "Access-Control-Allow-Origin": allowedOrigin,
+      "Vary": "Origin",
+    };
+    if (req.method !== "POST")
+      return new Response(JSON.stringify({ error: "Method not allowed" }), {
+        status: 405, headers: { ...headers, Allow: "POST" }
+      });
+    if (req.headers.get("origin") !== allowedOrigin)
+      return Response.json({ error: "Origin not allowed" }, { status: 403, headers });
+    // A signed-in email is not independent age verification.
+    if (!ctx.userClaims?.id)
+      return Response.json({ error: "Authentication required" }, { status: 401, headers });
+    if (!enabled)
+      return Response.json({ error: "Test checkout is not enabled yet" }, { status: 503, headers });
+    if (!key.startsWith("sk_test_") || !/^price_[A-Za-z0-9]+$/.test(testPrice))
+      return Response.json({ error: "Stripe test configuration incomplete" }, { status: 503, headers });
+
+    const stripe = new Stripe(key);
+    try {
+      const price = await stripe.prices.retrieve(testPrice);
+      if (!price.active || price.livemode ||
+          price.currency !== "aud" || price.unit_amount !== 999 ||
+          price.type !== "recurring" || price.recurring?.interval !== "month" ||
+          price.recurring?.interval_count !== 1) {
+        return Response.json({ error: "Test price does not match A$9.99/month" }, {
+          status: 503, headers
+        });
+      }
+      const session = await stripe.checkout.sessions.create({
+        mode: "subscription",
+        line_items: [{ price: testPrice, quantity: 1 }],
+        client_reference_id: ctx.userClaims.id,
+        customer_email: ctx.userClaims.email ?? undefined,
+        subscription_data: {
+          metadata: { viralquiz_user_id: ctx.userClaims.id, environment: "test" },
+        },
+        success_url: allowedOrigin + "/premium-test.html?result=success",
+        cancel_url: allowedOrigin + "/premium-test.html?result=cancel",
+        metadata: { viralquiz_user_id: ctx.userClaims.id, environment: "test" },
+        allow_promotion_codes: false,
+      }, {
+        idempotencyKey: "vq-test-checkout-" + ctx.userClaims.id +
+          "-" + Math.floor(Date.now() / 60000),
+      });
+      if (!session.url || !session.url.startsWith("https://checkout.stripe.com/"))
+        throw new Error("Unexpected checkout destination");
+      return Response.json({ url: session.url, test_mode: true }, { headers });
+    } catch {
+      return Response.json({ error: "Unable to create test checkout" }, { status: 502, headers });
+    }
+  }),
+};
