@@ -17,10 +17,10 @@ ASSET_SUFFIXES = {'.js', '.css', '.png', '.jpg', '.jpeg', '.webp', '.gif', '.svg
                   '.ico', '.mp3', '.mp4', '.vtt', '.woff', '.woff2'}
 PUBLIC_JSON = {'monetization-config.json', 'ai-questions.json', 'adult-questions.json', 'adult-sources.json',
                'daily-status.json', 'daily-questions.json'}
-PUBLIC_TEXT = {'about.html', 'privacy.html', 'sponsor.html', 'contact.html', 'index.html', 'share-daily.html', 'share-logic.html', 'share-trivia.html', 'share-visual.html', 'share-adult.html', 'ads.txt', 'robots.txt', 'sitemap.xml', 'CNAME', 'manifest.webmanifest'}
+PUBLIC_TEXT = {'premium-preview.html', 'about.html', 'privacy.html', 'sponsor.html', 'contact.html', 'index.html', 'share-daily.html', 'share-logic.html', 'share-trivia.html', 'share-visual.html', 'share-adult.html', 'ads.txt', 'robots.txt', 'sitemap.xml', 'CNAME', 'manifest.webmanifest'}
 REMOVED_ADULT_MEDIA = {'consent.mp4', 'stress.mp4', 'consent-en.vtt', 'consent-zh.vtt',
                        'stress-en.vtt', 'stress-zh.vtt'}
-VERIFY_FILES = {'ads.txt','monetization.js', 'monetization-config.json', 'privacy.html', 'sponsor.html', 'about.html', 'contact.html', 'social.js', 'share-daily.html', 'share-logic.html', 'share-trivia.html', 'share-visual.html', 'share-adult.html', 'index.html', 'ai.js', 'daily.js', 'adult.js', 'adult.css', 'adult-bank.js',
+VERIFY_FILES = {'premium-preview.html', 'ads.txt','monetization.js', 'monetization-config.json', 'privacy.html', 'sponsor.html', 'about.html', 'contact.html', 'social.js', 'share-daily.html', 'share-logic.html', 'share-trivia.html', 'share-visual.html', 'share-adult.html', 'index.html', 'ai.js', 'daily.js', 'adult.js', 'adult.css', 'adult-bank.js',
                 'ai-questions.json', 'adult-questions.json', 'daily-status.json', 'daily-questions.json'}
 
 

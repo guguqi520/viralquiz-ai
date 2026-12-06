@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Adult Learning Lab — Premium Sample | ViralQuiz AI</title>
+<meta name="description" content="Preview advanced bilingual adult sexual-health education: realistic case decisions, detailed explanations and official sources.">
+<meta name="robots" content="index,follow">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#0c1020;color:#f1f5ff;font:16px/1.55 system-ui,-apple-system,sans-serif}
+main{max-width:800px;margin:0 auto;padding:22px 16px 40px}
+a{color:#b9f77a}button{background:#b9f77a;color:#12220e;border:0;border-radius:13px;padding:14px 19px;font:inherit;font-weight:750;cursor:pointer;min-height:48px}
+button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+button.alt{background:#2b3855;color:white;border:1px solid #586581}
+.hero,.panel{border:1px solid #485470;background:#182139;border-radius:22px;padding:clamp(19px,4vw,32px);margin:18px 0}
+.hero{background:linear-gradient(125deg,#2c385e,#3a284c)}
+h1{font-size:clamp(29px,6vw,48px);line-height:1.13;margin:13px 0}h2{font-size:clamp(21px,4vw,30px);line-height:1.25;margin:14px 0}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:.1em;color:#b9f77a}
+.muted{color:#c7d0e5}.choices{display:grid;gap:11px;margin:22px 0}.choice{background:#26334e;color:white;text-align:left;border:1px solid #596987;min-height:62px}
+.choice.selected{border-color:#b9f77a}.choice.right{background:#3a563a;border-color:#b9f77a}.choice.wrong{background:#693342}
+.choice:disabled{cursor:default;opacity:1}
+.note{background:#22314c;border-radius:15px;padding:16px;margin:15px 0}.note h3{margin:0 0 8px}.note p{margin:8px 0}
+.kicker{font-size:13px;color:#b9f77a;font-weight:750}
+.progress{height:8px;background:#3d4c66;border-radius:20px;overflow:hidden}.fill{height:100%;background:#b9f77a}
+footer{color:#c7d0e5;font-size:13px;margin-top:22px}
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:480px){main{padding:14px 12px}button{width:100%}}
+</style></head>
+<body><main>
+<nav><a href="./">← ViralQuiz AI</a></nav>
+<div id="app"></div>
+<footer>Independent adult education. Not medical advice, a diagnosis, or a substitute for qualified care. No payment is collected for this preview. <a href="privacy.html">Privacy</a></footer>
+</main><script>
+const SAMPLE_CASES=[
+ {id:"boundaries",name:["Boundaries in real life","真实场景中的边界"],intro:["Two adults agreed to kiss. One person becomes very quiet and stops responding when the other suggests going further. What is the best response?","两位成年人同意接吻。有人提出进一步亲密行为时，另一位突然沉默、不再回应。最佳做法是什么？"],
+  choices:[["Pause, check in clearly, and respect any hesitation","暂停并清楚询问，尊重犹豫或不适"],["Continue, because they agreed to kiss earlier","继续，因为之前同意过接吻"],["Wait for an explicit 'no' before stopping","必须听到明确说“不”才停止"]],answer:0,
+  why:["Consent is ongoing and specific to each activity. Silence or freezing is not permission. Stop first, check in, and accept whatever response the other person chooses.","同意是持续的，并针对具体行为。沉默或僵住不等于许可。先停止并询问，再尊重对方的选择。"],
+  mistake:["A previous yes is not a blanket yes; silence does not transfer responsibility onto the other person.","之前的同意不能涵盖所有行为；沉默不意味着对方有责任主动反对。"],
+  action:["A respectful phrase: 'We can stop here. Are you comfortable, or would you rather take a break?'","尊重的表达：“我们可以先停下。你还舒服吗，还是想休息一下？”"],
+  source:"https://www.consent.gov.au/conversation-guides"},
+ {id:"testing",name:["Risk without symptoms","没有症状也可能有风险"],intro:["Someone has a new sexual partner and feels perfectly well. They think STI testing is unnecessary because neither person has symptoms. What is the most useful next step?","一个人有了新的伴侣，双方都没有不适，因此认为无需性传播感染检查。更有帮助的下一步是什么？"],
+  choices:[["Discuss testing and ask a health professional which tests and timing are appropriate","讨论检测，并向专业人员咨询合适的项目和时机"],["Assume that no symptoms means no infection","认定没有症状就是没有感染"],["Only test if a visible rash develops","等出现明显皮疹后才考虑检测"]],answer:0,
+  why:["STIs can be present without symptoms. Testing decisions depend on exposure, sexual practices and the relevant window periods; a clinician can advise on suitable tests and timing.","性传播感染可能没有症状。检测选择取决于接触情况、相关行为与检测窗口期；专业医护人员可帮助确定项目和时间。"],
+  mistake:["No symptoms is not proof of being infection-free, and one universal testing schedule does not fit everyone.","没有症状不等于一定没有感染；检测时间也不能一概而论。"],
+  action:["Ask a GP or sexual health clinic: 'Which STI tests are appropriate for my situation, and when should I have them?'","可问全科医生或性健康门诊：“根据我的情况，需要检查哪些项目？什么时候检查合适？”"],
+  source:"https://www.healthdirect.gov.au/procedures/health-screenings/stis-screening-tests"},
+ {id:"comfort",name:["Comfort through life changes","人生阶段变化中的舒适与健康"],intro:["After menopause, someone notices persistent dryness and discomfort during sex. Online advertisements promise a quick cure. Which approach is most appropriate?","更年期后，有人出现持续干涩及亲密时不适，网上广告承诺快速根治。哪种做法更合适？"],
+  choices:[["Discuss symptoms with a clinician and consider evidence-based options","向医护人员说明症状并讨论循证处理方案"],["Buy a cure advertised as guaranteed without asking questions","不咨询就购买宣称保证有效的产品"],["Ignore persistent discomfort because it is inevitable","认为不适不可避免，因此一直忽略"]],answer:0,
+  why:["Lower oestrogen can contribute to vaginal dryness and discomfort. Lubricants or moisturisers may help, while other treatments depend on individual assessment. Persistent symptoms warrant professional advice.","雌激素下降可能造成干涩与不适。润滑剂或保湿用品可能有所帮助，其他治疗需根据个人情况评估。持续症状值得专业咨询。"],
+  mistake:["A marketing promise is not evidence that a product suits everyone, and persistent pain should not be dismissed.","营销承诺不能证明产品适合每个人；持续疼痛不应被忽视。"],
+  action:["Prepare for a consultation: note symptoms, duration and any triggers, and ask about suitable treatment choices.","就诊前记录症状、持续时间和诱因，并询问适合自己的处理方案。"],
+  source:"https://www.healthdirect.gov.au/symptoms/vaginal-dryness"}];
+const app=document.getElementById("app");
+let lang=0,accepted=false,pos=0,selection=-1,score=0;
+const t=pair=>pair[lang],elt=(tag,klass,text)=>{const e=document.createElement(tag);if(klass)e.className=klass;if(text!=null)e.textContent=text;return e};
+function button(label,click,cls=""){const b=elt("button",cls,label);b.type="button";b.addEventListener("click",click);return b}
+function render(){
+ app.replaceChildren();
+ const head=elt("section","hero");head.append(elt("div","eyebrow","18+ · ADVANCED LEARNING PREVIEW"));
+ const nav=elt("div");nav.style.display="flex";nav.style.justifyContent="space-between";nav.style.alignItems="center";
+ nav.append(button(lang?"English":"中文",()=>{lang=1-lang;render()},"alt"));head.append(nav);
+ head.append(elt("h1","",t(["Real-life decisions. Useful explanations.","真实场景决策，有依据的深入解析。"])));
+ head.append(elt("p","muted",t(["Three free sample cases illustrate how a future premium course would differ from quick trivia. This is NOT a paid unlock and no personal health profile is created.","三个免费案例展示进阶课程与普通选择题的差别。本页不收款、不提供付费解锁，也不建立个人健康档案。"])));
+ app.append(head);
+ if(!accepted){
+  const gate=elt("section","panel");gate.append(elt("h2","",t(["Adult education · 18+","成人教育 · 18岁以上"])));
+  gate.append(elt("p","",t(["This preview discusses consent, STI testing and menopause-related comfort. It is non-explicit educational material. Self-declaration is not proof of age.","此体验涉及同意、性传播感染检测和更年期舒适度，内容属于非露骨教育资料。自行声明不能证明年龄。"])));
+  gate.append(button(t(["I am 18 or older — view samples","我已年满18岁，查看案例"]),()=>{accepted=true;render()}));
+  gate.append(elt("p","muted",t(["If you are under 18, leave this section.","未满18岁请离开本专区。"])));
+  app.append(gate);return;
+ }
+ if(pos>=SAMPLE_CASES.length){const end=elt("section","panel");end.append(elt("div","eyebrow","PREVIEW COMPLETE"));end.append(elt("h2","",t(["You explored three decisions","你已完成三个进阶案例"])));end.append(elt("p","",t(["Sample score: ","体验得分："])+score+" / "+SAMPLE_CASES.length));
+ end.append(elt("p","muted",t(["A future full course would add sequenced lessons, deeper branching, visual concepts, revisits and source-reviewed learning reports. These are proposed features, not available paid benefits.","未来完整课程计划加入连续章节、更深入的分支决策、视觉知识点、复习与有来源的学习报告。以上为规划，并非已上线的付费权益。"])));
+ end.append(button(t(["Review sample cases","重新体验案例"]),()=>{pos=0;selection=-1;score=0;render()}));app.append(end);return}
+ const q=SAMPLE_CASES[pos],panel=elt("section","panel");
+ panel.append(elt("div","kicker",t(["CASE ","案例 "])+(pos+1)+"/"+SAMPLE_CASES.length+" · "+t(q.name)));
+ const progress=elt("div","progress"),fill=elt("div","fill");fill.style.width=(100*(pos+(selection>=0?1:0))/SAMPLE_CASES.length)+"%";progress.append(fill);panel.append(progress);
+ panel.append(elt("h2","",t(q.intro)));
+ const choices=elt("div","choices");q.choices.forEach((pair,i)=>{const b=button(String.fromCharCode(65+i)+". "+t(pair),()=>{if(selection>=0)return;selection=i;if(i===q.answer)score++;render()},"choice");if(selection>=0){b.disabled=true;if(i===q.answer)b.classList.add("right");else if(i===selection)b.classList.add("wrong")}choices.append(b)});panel.append(choices);
+ if(selection>=0){const expl=elt("section","note");for(const [heading,pair] of [[["Reasoning","决策逻辑"],q.why],[["Common misconception","常见误区"],q.mistake],[["Practical next step","可采取的下一步"],q.action]]){expl.append(elt("h3","",t(heading)),elt("p","",t(pair)))}const source=elt("a",null,t(["Read official source","查看官方资料"]));source.href=q.source;source.target="_blank";source.rel="noopener noreferrer";expl.append(source);panel.append(expl);
+ panel.append(button(pos===SAMPLE_CASES.length-1?t(["Finish preview","完成体验"]):t(["Next real-life case →","下一案例 →"]),()=>{pos++;selection=-1;render()}))}
+ app.append(panel);
+}
+render();
+</script></body></html>
