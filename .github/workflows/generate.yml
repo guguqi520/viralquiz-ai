@@ -7,6 +7,8 @@ on:
         type: choice
         options: [quiz, media]
         default: quiz
+  schedule:
+    - cron: '0 0 * * *'
 permissions:
   contents: read
 concurrency:
@@ -14,7 +16,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   generate:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.ENABLE_DAILY_AI == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -28,7 +30,7 @@ jobs:
           OPENAI_TEXT_MODEL: ${{ vars.OPENAI_TEXT_MODEL || 'gpt-5.4-mini' }}
           OPENAI_TTS_MODEL: ${{ vars.OPENAI_TTS_MODEL || 'gpt-4o-mini-tts' }}
           OPENAI_IMAGE_MODEL: ${{ vars.OPENAI_IMAGE_MODEL || 'gpt-image-2.6-flare' }}
-          MODE: ${{ inputs.mode }}
+          MODE: ${{ inputs.mode || 'quiz' }}
         run: python generate_ai.py --mode "$MODE" --confirm-paid
       - uses: actions/upload-artifact@v4
         with:
