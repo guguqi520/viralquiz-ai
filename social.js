@@ -17,7 +17,7 @@ function sRows(type,rows){
  sState.type=type;sState.questions=Array.from({length:Math.min(5,rows.length)},(_,i)=>rows[(n+i)%rows.length]);sState.at=0;sState.score=0;sState.selected=-1;sRender();
 }
 function sLegacy(q,i){return {index:i,question:[q[0],q[1]],options:q[2].map(v=>{let p=v.split('|');return [p[0],p[1]||p[0]]}),correct:q[3],explanation:typeof q[4]==='string'?q[4].split('|'):null}}
-function sAdult(q,i){return {id:q.id,index:i,question:q.question,options:q.options,correct:q.correct,explanation:q.explanation}}
+function sAdult(q,i){return {id:q.id,index:i,question:q.question,options:q.options,correct:q.correct,explanation:q.explanation,visual:q.visual}}
 async function sInit(){
  if(!sWanted())return false;
  const type=sParams.get('quiz');
@@ -46,7 +46,7 @@ function sRender(){
  let card=sState.questions[sState.at];if(!card)return sDone();
  let e=sBox(),top=sEl('div',null,'s-top');top.append(sEl('strong','⚡ ViralQuiz AI'),sEl('span',(sState.at+1)+' / '+sState.questions.length));e.append(top);
  let progress=sEl('div',null,'s-track'),fill=sEl('div',null,'s-fill');fill.style.width=(100*(sState.at+(sState.selected<0?0:1))/sState.questions.length)+'%';progress.append(fill);e.append(progress);
- e.append(sEl('span',sState.type.startsWith('adult')?'18+ · '+t('Education','科普'):t('QUICK CHALLENGE','快速挑战'),'s-label'),sEl('h1',card.question[l]||card.question[0]));
+ e.append(sEl('span',sState.type.startsWith('adult')?'18+ · '+t('Education','科普'):t('QUICK CHALLENGE','快速挑战'),'s-label'),sEl('h1',card.question[l]||card.question[0]));if(sState.type==='adultvisual'&&card.visual){let illustration=sEl('div',null,'s-illustration');illustration.innerHTML=adultIllustration(card,l);e.append(illustration)}
  let options=sEl('div',null,'s-options');card.options.forEach((pair,i)=>{
   let btn=sBtn(String.fromCharCode(65+i)+'.  '+(pair[l]||pair[0]),()=>{if(sState.selected!==-1)return;sState.selected=i;if(i===card.correct)sState.score++;sRender()},'s-option');
   if(sState.selected>=0){btn.disabled=true;if(i===card.correct)btn.classList.add('s-right');else if(i===sState.selected)btn.classList.add('s-wrong')}
