@@ -17,10 +17,10 @@ def case(stem="Which approach supports informed consent?"):
     return {
         "question": [stem, "哪种做法有助于知情同意？"],
         "options": [
-            ["Ask about concerns", "询问担忧"],
-            ["Skip discussion", "跳过讨论"],
-            ["Promise a cure", "承诺治愈"],
-            ["Ignore preferences", "忽略个人意愿"],
+            ["Ask about concerns", "主动询问对方的担忧"],
+            ["Skip discussion", "直接跳过相关讨论"],
+            ["Promise a cure", "向对方承诺必定治愈"],
+            ["Ignore preferences", "完全忽略个人意愿"],
         ],
         "correct": 0,
         "explanation": ["Discuss benefits and uncertainties.", "讨论益处及不确定性。"],
