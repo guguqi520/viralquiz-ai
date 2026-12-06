@@ -5,7 +5,7 @@ on:
       mode:
         description: Paid generation mode
         type: choice
-        options: [quiz, media]
+        options: [quiz, adult, media]
         default: quiz
   schedule:
     - cron: '0 0 * * *'
