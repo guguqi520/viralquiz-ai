@@ -14,12 +14,16 @@ def validate(rows,existing):
     if not isinstance(rows,list) or len(rows)!=20: raise ValueError('Expected twenty questions')
     norm=lambda s: re.sub(r'[^\w]','',s.casefold())
     seen={norm(x) for x in existing}
+    accepted=[]
     for q in rows:
         if not isinstance(q,list) or len(q)!=4 or not all(safe(x) for x in q[:2]): raise ValueError('Bad question')
-        if norm(q[0]) in seen: raise ValueError('Duplicate question')
-        seen.add(norm(q[0])); a=q[2]
+        if norm(q[0]) in seen: continue
+        a=q[2]
         if not isinstance(a,list) or len(a)!=4 or not all(isinstance(x,str) and len(x.split('|'))==2 and all(safe(y) for y in x.split('|')) for x in a) or len({norm(x.split('|')[0]) for x in a})!=4 or type(q[3]) is not int or not 0<=q[3]<4: raise ValueError('Bad options')
-    return rows
+        seen.add(norm(q[0])); accepted.append(q)
+    print(f'Accepted {len(accepted)} of {len(rows)} questions; skipped {len(rows)-len(accepted)} duplicates.')
+    if not accepted: raise ValueError('No unique questions generated; no automatic retry')
+    return accepted
 def main():
     p=argparse.ArgumentParser();p.add_argument('--mode',choices=['quiz','media'],default='quiz');p.add_argument('--confirm-paid',action='store_true');a=p.parse_args()
     if not a.confirm_paid: p.error('Explicit paid confirmation required')
@@ -32,7 +36,7 @@ def main():
         prompt='Create exactly twenty engaging family-friendly bilingual science, geography, history or everyday reasoning questions of varied difficulty, stable facts only, no health, sex, politics or current events. Return JSON object questions: array of [English question, Chinese question, ["English|Chinese" four distinct choices], zero-based correct index]. No markup. Avoid these previous questions: '+json.dumps(existing,ensure_ascii=False)
         result=request('responses',{'model':os.getenv('OPENAI_TEXT_MODEL','gpt-5.4-mini'),'input':prompt,'max_output_tokens':10000,'text':{'format':{'type':'json_object'}},'store':False})
         raw=''.join(c['text'] for item in result.get('output',[]) for c in item.get('content',[]) if c.get('type')=='output_text')
-        rows=validate(json.loads(raw)['questions'],existing)
+        rows=validate(json.loads(raw)['questions'],existing)[:2000-len(bank)]
         mod=request('moderations',{'model':'omni-moderation-latest','input':json.dumps(rows,ensure_ascii=False)})
         if any(x['flagged'] for x in mod['results']): raise ValueError('Moderation flagged candidate')
         (OUT/'ai-questions.json').write_text(json.dumps({'source':'openai','questions':bank+rows},ensure_ascii=False,indent=2))
