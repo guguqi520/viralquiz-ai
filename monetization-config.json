@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "adsense": {
+    "enabled": false,
+    "publisher_id": "",
+    "site_approved": false,
+    "cmp_ready": false
+  },
+  "support": {
+    "enabled": false,
+    "url": ""
+  },
+  "sponsorship": {
+    "enabled": true,
+    "contact_url": ""
+  }
+}
