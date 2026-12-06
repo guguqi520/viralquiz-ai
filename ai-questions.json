@@ -5,21 +5,21 @@
       "Which planet is known as the Red Planet?",
       "哪一颗行星被称为红色星球？",
       [
-        "Mars|火星",
         "Venus|金星",
         "Jupiter|木星",
-        "Mercury|水星"
+        "Mercury|水星",
+        "Mars|火星"
       ],
-      0
+      3
     ],
     [
       "What is the largest ocean on Earth?",
       "地球上最大的海洋是哪一个？",
       [
         "Pacific Ocean|太平洋",
+        "Arctic Ocean|北冰洋",
         "Atlantic Ocean|大西洋",
-        "Indian Ocean|印度洋",
-        "Arctic Ocean|北冰洋"
+        "Indian Ocean|印度洋"
       ],
       0
     ],
@@ -27,34 +27,188 @@
       "How many continents are there on Earth?",
       "地球上有多少个大洲？",
       [
-        "Seven|七个",
         "Five|五个",
-        "Six|六个",
-        "Eight|八个"
+        "Eight|八个",
+        "Seven|七个",
+        "Six|六个"
       ],
-      0
+      2
     ],
     [
       "What do we call a scientist who studies rocks?",
       "研究岩石的科学家叫什么？",
       [
+        "Meteorologist|气象学家",
         "Geologist|地质学家",
-        "Biologist|生物学家",
         "Astronomer|天文学家",
-        "Meteorologist|气象学家"
+        "Biologist|生物学家"
       ],
-      0
+      1
     ],
     [
       "What is the main gas in Earth's atmosphere?",
       "地球大气中最主要的气体是什么？",
       [
-        "Nitrogen|氮气",
         "Oxygen|氧气",
         "Carbon dioxide|二氧化碳",
-        "Hydrogen|氢气"
+        "Hydrogen|氢气",
+        "Nitrogen|氮气"
+      ],
+      3
+    ],
+    [
+      "What do you call a baby cat?",
+      "小猫崽叫什么？",
+      [
+        "Foal|马驹",
+        "Puppy|小狗",
+        "Kitten|小猫",
+        "Calf|牛犊"
+      ],
+      2
+    ],
+    [
+      "Which continent is the largest by land area?",
+      "哪个大洲的陆地面积最大？",
+      [
+        "Africa|非洲",
+        "Australia|澳大利亚",
+        "Asia|亚洲",
+        "Europe|欧洲"
+      ],
+      2
+    ],
+    [
+      "How many legs does a crab have?",
+      "螃蟹有几条腿？",
+      [
+        "12|12条",
+        "6|6条",
+        "10|10条",
+        "8|8条"
+      ],
+      2
+    ],
+    [
+      "Which is the closest star to Earth?",
+      "离地球最近的恒星是哪一颗？",
+      [
+        "Betelgeuse|参宿四",
+        "The Sun|太阳",
+        "Sirius|天狼星",
+        "Polaris|北极星"
+      ],
+      1
+    ],
+    [
+      "Which direction does the sun rise from?",
+      "太阳从哪个方向升起？",
+      [
+        "North|北",
+        "West|西",
+        "East|东",
+        "South|南"
+      ],
+      2
+    ],
+    [
+      "What is 9 + 7?",
+      "9加7等于多少？",
+      [
+        "16|16",
+        "18|18",
+        "17|17",
+        "15|15"
       ],
       0
+    ],
+    [
+      "What do plants usually need to make food?",
+      "植物通常需要什么来制造食物？",
+      [
+        "Sunlight|阳光",
+        "Salt|盐",
+        "Smoke|烟",
+        "Snow|雪"
+      ],
+      0
+    ],
+    [
+      "Which country is famous for the pyramids at Giza?",
+      "哪个国家以吉萨金字塔闻名？",
+      [
+        "Egypt|埃及",
+        "Norway|挪威",
+        "Peru|秘鲁",
+        "Japan|日本"
+      ],
+      0
+    ],
+    [
+      "How many sides does a triangle have?",
+      "三角形有几条边？",
+      [
+        "5|5条",
+        "6|6条",
+        "3|3条",
+        "4|4条"
+      ],
+      2
+    ],
+    [
+      "Which metal is often used to make electrical wires?",
+      "哪种金属常用于制作电线？",
+      [
+        "Stone|石头",
+        "Wood|木头",
+        "Copper|铜",
+        "Glass|玻璃"
+      ],
+      2
+    ],
+    [
+      "Which animal is known for building dams?",
+      "哪种动物以筑坝闻名？",
+      [
+        "Penguin|企鹅",
+        "Beaver|海狸",
+        "Lion|狮子",
+        "Kangaroo|袋鼠"
+      ],
+      1
+    ],
+    [
+      "How many days are in a leap year?",
+      "闰年有多少天？",
+      [
+        "366|366天",
+        "367|367天",
+        "365|365天",
+        "364|364天"
+      ],
+      0
+    ],
+    [
+      "What is the freezing point of water in Celsius?",
+      "水的冰点是多少摄氏度？",
+      [
+        "10|10度",
+        "100|100度",
+        "0|0度",
+        "32|32度"
+      ],
+      2
+    ],
+    [
+      "Which famous explorer is linked with voyages across the Atlantic from Europe to the Americas?",
+      "哪位著名探险家与从欧洲横渡大西洋到美洲的航行有关？",
+      [
+        "Neil Armstrong|尼尔·阿姆斯特朗",
+        "Christopher Columbus|克里斯托弗·哥伦布",
+        "Marco Polo|马可·波罗",
+        "Amelia Earhart|阿梅莉亚·埃尔哈特"
+      ],
+      1
     ]
   ]
 }
