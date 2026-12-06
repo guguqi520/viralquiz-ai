@@ -51,25 +51,34 @@ const ADULT_VISUAL_TOPICS=[
   {id:'care',name:['Care & privacy','求助与隐私'],icon:'🩺'}
 ];
 let adultVisualAllowed=false,avStage='gate',avCategory='all',avRound=[],avIndex=0;
+let avBankOverride=null,avBankState='bundled',avEntryRequest=0;
 const ADULT_STUDY_KEY='vqAdultStudyV34';
 const avStudy={difficulty:'all',roundSize:5,reviewMode:'all',persist:false,seen:new Set(),bookmarks:new Set(),wrong:new Set(),answered:new Set(),correct:new Set()};
 // The shuffle cycle is separate from cumulative learning progress.
 const avSeen=new Set(),avReviewOpen=new Set();
 let avStudyLoaded=false,avStudyNotice='',avClearPending=false,avRoundContext=null;
-function adultVisualBank(){
-  if(typeof ADULT_VISUAL_BANK==='undefined'||!Array.isArray(ADULT_VISUAL_BANK))return [];
-  const known=new Set(ADULT_VISUAL_TOPICS.map(x=>x.id)),ids=new Set();
-  const pair=x=>Array.isArray(x)&&x.length===2&&x.every(s=>typeof s==='string'&&s.trim().length&&s.length<=1500);
-  return ADULT_VISUAL_BANK.filter(q=>{
-    if(!q||typeof q.id!=='string'||!/^[a-z0-9-]+$/i.test(q.id)||ids.has(q.id)||!known.has(q.category)||!pair(q.question)||!pair(q.explanation)||!Array.isArray(q.options)||q.options.length!==4||!q.options.every(pair)||!Number.isInteger(q.correct)||q.correct<0||q.correct>3||!['easy','medium'].includes(q.difficulty)||!q.visual||typeof q.visual.kind!=='string'||!Array.isArray(q.visual.labels)||!q.visual.labels.every(pair))return false;
-    ids.add(q.id);return true;
+function avValidateBank(rows){
+  if(!Array.isArray(rows)||!rows.length||rows.length>500)return [];
+  const known=new Set(ADULT_VISUAL_TOPICS.map(x=>x.id)),kinds=new Set(['barrier','test','anatomy-female','anatomy-male','calendar','heart','care','privacy','communication','consent']),ids=new Set(),english=new Set(),chinese=new Set();
+  const text=(s,max)=>typeof s==='string'&&s.trim().length>0&&s.length<=max&&!/[<>\u0000-\u001f]/.test(s);
+  const pair=(value,max)=>Array.isArray(value)&&value.length===2&&value.every(s=>text(s,max));
+  return rows.filter(q=>{
+    if(!q||typeof q.id!=='string'||!/^[a-z0-9-]{3,80}$/i.test(q.id)||ids.has(q.id)||!known.has(q.category)||!pair(q.question,350)||!pair(q.explanation,700)||!Array.isArray(q.options)||q.options.length!==4||!q.options.every(option=>pair(option,180))||!Number.isInteger(q.correct)||q.correct<0||q.correct>3||!['easy','medium'].includes(q.difficulty)||!q.visual||!kinds.has(q.visual.kind)||!Array.isArray(q.visual.labels)||q.visual.labels.length<2||q.visual.labels.length>3||!q.visual.labels.every(label=>pair(label,20)&&text(label[1],12))||!Array.isArray(q.sources)||q.sources.length<1||q.sources.length>4||!q.sources.every(avSafeSource))return false;
+    if([0,1].some(lang=>new Set(q.options.map(option=>option[lang].normalize('NFKC').trim().toLowerCase())).size!==4))return false;
+    const normalize=value=>value.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+    const en=normalize(q.question[0]),zh=normalize(q.question[1]);
+    if(!en||!zh||english.has(en)||chinese.has(zh))return false;
+    ids.add(q.id);english.add(en);chinese.add(zh);return true;
   });
+}
+function adultVisualBank(){
+  return avValidateBank(avBankOverride||(typeof ADULT_VISUAL_BANK==='undefined'?[]:ADULT_VISUAL_BANK));
 }
 function adultVisualCount(){return adultVisualBank().length}
 function avPair(pair){return Array.isArray(pair)?String(pair[l]||pair[0]||''):''}
 function avTopicName(id){return id==='all'?t('Mixed topics','综合主题'):avPair(ADULT_VISUAL_TOPICS.find(x=>x.id===id)?.name)}
 function avDifficultyName(value){return value==='easy'?t('Basic','基础'):value==='medium'?t('Intermediate','进阶'):t('All levels','全部难度')}
-function avModeName(value){return value==='favorites'?t('Bookmarks','收藏题'):value==='wrong'?t('Wrong-question review','错题复习'):t('All questions','全部题目')}
+function avModeName(value){return value==='daily'?t('Published daily batch','已发布的每日题组'):value==='favorites'?t('Bookmarks','收藏题'):value==='wrong'?t('Wrong-question review','错题复习'):t('All questions','全部题目')}
 function avSafeSource(source){
   if(typeof source!=='string')return null;
   try{const u=new URL(source);return u.protocol==='https:'&&!u.username&&!u.password?u:null}catch{return null}
@@ -91,7 +100,7 @@ function avStudyLoad(){
     const data=JSON.parse(raw),fields=['seen','bookmarked','wrong','answered','correct'];
     if(!data||typeof data!=='object'||Array.isArray(data)||!fields.every(key=>Array.isArray(data[key])))throw new Error('Invalid study record');
     const valid=new Set(bank.map(q=>q.id));
-    const clean=key=>new Set(data[key].filter(id=>typeof id==='string'&&valid.has(id)));
+    const clean=key=>new Set(data[key].filter(id=>typeof id==='string'&&/^[a-z0-9-]{3,80}$/i.test(id)&&(valid.has(id)||avBankState==='fallback')));
     avStudy.seen=clean('seen');avStudy.bookmarks=clean('bookmarked');avStudy.wrong=clean('wrong');avStudy.answered=clean('answered');avStudy.correct=clean('correct');
     // Normalize overlapping or incomplete ID lists without trusting stored answers.
     avStudy.wrong.forEach(id=>{avStudy.answered.add(id);avStudy.correct.delete(id)});
@@ -108,7 +117,7 @@ function avStudySave(){
   if(!adultVisualAllowed||!avStudy.persist)return false;
   const valid=new Set(adultVisualBank().map(q=>q.id));
   if(!valid.size){avStudy.persist=false;avStudyNotice='bank-unavailable';return false}
-  const ids=set=>[...set].filter(id=>valid.has(id));
+  const ids=set=>[...set].filter(id=>valid.has(id)||(avBankState==='fallback'&&typeof id==='string'&&/^[a-z0-9-]{3,80}$/i.test(id)));
   // Presence of this ID-only record represents the user's device-saving choice.
   const record={seen:ids(avStudy.seen),bookmarked:ids(avStudy.bookmarks),wrong:ids(avStudy.wrong),answered:ids(avStudy.answered),correct:ids(avStudy.correct)};
   try{localStorage.setItem(ADULT_STUDY_KEY,JSON.stringify(record));return true}
@@ -152,10 +161,17 @@ function avStudyPool(category='all',reviewMode=avStudy.reviewMode,difficulty=avS
 }
 function avCountIn(pool,set){return pool.filter(q=>set.has(q.id)).length}
 function adultVisualGate(){
-  clearTimeout(timer);stopVoice();adultVisualAllowed=false;avStage='gate';avRound=[];avIndex=0;avRoundContext=null;avClearPending=false;avReviewOpen.clear();adultVisualRender();
+  clearTimeout(timer);stopVoice();avEntryRequest++;adultVisualAllowed=false;avStage='gate';avRound=[];avIndex=0;avRoundContext=null;avClearPending=false;avReviewOpen.clear();adultVisualRender();
 }
 function adultVisualAccept(){
-  adultVisualAllowed=true;avStudyLoad();avStage='topics';adultVisualRender();avFocus('adult-topic-heading');
+  adultVisualAllowed=true;
+  const ready=()=>{avStudyLoad();avStage='topics';adultVisualRender();avFocus('adult-topic-heading')};
+  if(typeof dailyRefreshAdultBank!=='function'){ready();return}
+  const request=++avEntryRequest;avStage='loading';adultVisualRender();
+  Promise.all([dailyLoad(),dailyRefreshAdultBank()]).then(()=>{
+    if(request!==avEntryRequest||!adultVisualAllowed||mode!=='adultVisual'||avStage!=='loading')return;
+    ready();
+  });
 }
 function adultVisualTopics(){
   if(!adultVisualAllowed)return adultVisualGate();
@@ -231,6 +247,7 @@ function avTopicMarkup(bank){
   const modeChoices=[['all','All questions','全部题目'],['favorites','Bookmarks','收藏题'],['wrong','Wrong questions','错题复习']];
   const empty=avStudy.reviewMode==='favorites'?t('No bookmarked questions match these filters. Bookmark a question while learning, or choose another difficulty.','当前筛选下没有收藏题。答题时可收藏题目，也可切换难度。'):avStudy.reviewMode==='wrong'?t('No wrong questions match these filters. Questions you miss appear here, and leave after a correct review answer.','当前筛选下没有错题。答错的题会进入这里，复习答对后自动移出。'):t('No questions match this difficulty. Choose another difficulty.','当前难度暂无题目，请切换难度。');
   return `<h1 id="adult-topic-heading" tabindex="-1">${t('Make time for a little learning','给自己一点学习时间')}</h1><p class="adult-intro">${t('Choose a topic, revisit a bookmark or practise a question you missed. Explanations and sources follow each answer.','选择主题、重温收藏或复习错题。每次作答后都可查看解析与参考资料。')}</p>
+  ${typeof avDailyMarkup==='function'?avDailyMarkup(bank):''}
   <div class="adult-study-stats"><div><b>${totalAnswered}/${bank.length}</b><span>${t('Questions answered','已答题目')}</span></div><div><b>${totalCorrect}</b><span>${t('Correct on last attempt','最近一次答对')}</span></div><div><b>${bank.length-avCountIn(bank,avStudy.seen)}</b><span>${t('Not yet viewed','尚未看过')}</span></div></div>
   <div class="adult-study-controls"><fieldset class="adult-filter"><legend>${t('Difficulty','题目难度')}</legend><div class="adult-segmented">${difficultyChoices.map(([value,en,zh])=>`<button id="adult-difficulty-${value}" class="secondary" aria-pressed="${avStudy.difficulty===value}" onclick="adultVisualSetDifficulty('${value}')">${t(en,zh)}</button>`).join('')}</div></fieldset><fieldset class="adult-filter"><legend>${t('Questions per round','每轮题数')}</legend><div class="adult-segmented">${[5,10,20].map(value=>`<button id="adult-size-${value}" class="secondary" aria-pressed="${avStudy.roundSize===value}" onclick="adultVisualSetRoundSize(${value})">${value}</button>`).join('')}</div></fieldset></div>
   <div class="adult-study-modes" role="group" aria-label="${t('Question collection','题目范围')}">${modeChoices.map(([value,en,zh])=>`<button id="adult-mode-${value}" class="secondary" aria-pressed="${avStudy.reviewMode===value}" onclick="adultVisualSetReviewMode('${value}')">${t(en,zh)} <span>${avStudyPool('all',value,avStudy.difficulty,bank).length}</span></button>`).join('')}</div>
@@ -246,7 +263,7 @@ function avTopicMarkup(bank){
 function avResultMarkup(){
   const result=avRound.filter(card=>card.picked>=0&&card.options[card.picked].i===card.q.correct).length;
   const nextCount=Math.min(avStudy.roundSize,avStudyPool(avCategory).length);
-  return `<h1 id="adult-result-heading" tabindex="-1">${t('Round complete','本轮完成')}</h1><p class="muted">${adultEscape(avTopicName(avCategory))} · ${adultEscape(avModeName(avRoundContext?.reviewMode||'all'))} · ${adultEscape(avDifficultyName(avRoundContext?.difficulty||'all'))}</p><div class="adult-score">${result}/${avRound.length}</div><p>${t('Every explanation is a chance to learn. Your progress has been updated. This score does not assess your health.','每道解析都是一次学习机会，你的学习进度已更新。分数不代表健康状况。')}</p>${avStudyNotice==='storage-save'?avNoticeMarkup():''}<div class="actions">${nextCount?`<button id="adult-again" onclick="adultVisualStart(avCategory)">${t('Another round','再来一轮')} · ${nextCount} ${t('questions →','题 →')}</button>`:avRoundContext?.reviewMode==='wrong'?`<p class="adult-empty">${t('This filtered wrong-question list is clear. Choose another topic or keep learning.','当前筛选下的错题已复习完成。可以选择其他主题，继续学习。')}</p>`:''}<button class="secondary" onclick="adultVisualTopics()">${t('Choose a topic or collection','选择主题或题组')}</button></div><h2>${t('Review your answers','回顾本轮答题')}</h2><p class="adult-note">${t('Open a question for the explanation and sources.','展开题目可查看解析与参考资料。')}</p><ul class="adult-review">${avRound.map((card,index)=>{
+  return `<h1 id="adult-result-heading" tabindex="-1">${t('Round complete','本轮完成')}</h1><p class="muted">${adultEscape(avTopicName(avCategory))} · ${adultEscape(avModeName(avRoundContext?.reviewMode||'all'))} · ${adultEscape(avDifficultyName(avRoundContext?.difficulty||'all'))}${avRoundContext?.date?' · '+adultEscape(avRoundContext.date):''}</p><div class="adult-score">${result}/${avRound.length}</div><p>${t('Every explanation is a chance to learn. Your progress has been updated. This score does not assess your health.','每道解析都是一次学习机会，你的学习进度已更新。分数不代表健康状况。')}</p>${avStudyNotice==='storage-save'?avNoticeMarkup():''}<div class="actions">${nextCount?`<button id="adult-again" onclick="adultVisualStart(avCategory)">${avRoundContext?.reviewMode==='daily'?t('Explore more questions','探索更多题目'):t('Another round','再来一轮')} · ${nextCount} ${t('questions →','题 →')}</button>`:avRoundContext?.reviewMode==='wrong'?`<p class="adult-empty">${t('This filtered wrong-question list is clear. Choose another topic or keep learning.','当前筛选下的错题已复习完成。可以选择其他主题，继续学习。')}</p>`:''}<button class="secondary" onclick="adultVisualTopics()">${t('Choose a topic or collection','选择主题或题组')}</button></div><h2>${t('Review your answers','回顾本轮答题')}</h2><p class="adult-note">${t('Open a question for the explanation and sources.','展开题目可查看解析与参考资料。')}</p><ul class="adult-review">${avRound.map((card,index)=>{
     const right=card.picked>=0&&card.options[card.picked].i===card.q.correct;
     return `<li><details ${avReviewOpen.has(card.q.id)?'open':''} ontoggle="adultVisualReviewToggle(${index},this.open)"><summary><span class="adult-review-mark ${right?'is-right':'is-wrong'}">${right?t('Correct','答对'):t('Review','复习')}</span><strong>${adultEscape(avPair(card.q.question))}</strong></summary><div class="adult-review-body"><p><b>${t('Your answer:','你的答案：')}</b> ${adultEscape(avPair(card.options[card.picked]?.text))}</p><p><b>${t('Correct answer:','正确答案：')}</b> ${adultEscape(avPair(card.q.options[card.q.correct]))}</p><p>${adultEscape(avPair(card.q.explanation))}</p>${avSourceLinks(card.q)}${avBookmarkButton(card.q,true)}</div></details></li>`;
   }).join('')}</ul>`;
@@ -260,7 +277,8 @@ function adultVisualRender(){
   let body='';
   if(avStage==='gate'){
     body=`<h1>${t('Adult picture quizzes','成人图片答题')}</h1><p class="adult-intro">${t('Explore sexual health, consent and relationships with clear illustrations and short explanations. Educational content for adults aged 18 and over.','通过简明图片和解析，学习性健康、同意与亲密关系知识。内容仅供18岁及以上成年人学习。')}</p><div class="adult-summary"><span>${count} ${t('picture questions','道图片题')}</span><span>${t('5, 10 or 20 per round','每轮5、10或20题')}</span><span>English / 中文</span></div><div class="actions"><button id="adult-confirm" onclick="adultVisualAccept()">${t('I am 18 or older — explore','我已年满18岁，进入学习')}</button><button class="secondary" onclick="adultLeave()">${t('Leave','离开')}</button></div>`;
-  }else if(avStage==='topics')body=avTopicMarkup(bank);
+  }else if(avStage==='loading')body=`<h1>${t('Preparing your picture quizzes','正在准备图片题')}</h1><p role="status">${t('Checking the latest question bank and published daily batch…','正在检查最新题库与已发布的每日题组…')}</p>`;
+  else if(avStage==='topics')body=avTopicMarkup(bank);
   else if(avStage==='quiz'){
     const card=avRound[avIndex];if(!card){avStage='topics';return adultVisualRender()}
     const q=card.q,answered=card.picked>=0,correct=answered&&card.options[card.picked].i===q.correct;

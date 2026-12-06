@@ -1,0 +1,179 @@
+"""Build and verify the public static site without publishing AI state or credentials."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+from html.parser import HTMLParser
+import json
+from pathlib import Path
+import re
+import shutil
+import time
+from urllib.parse import unquote, urljoin, urlsplit
+import urllib.request
+
+ROOT = Path(__file__).resolve().parent
+ASSET_SUFFIXES = {'.js', '.css', '.png', '.jpg', '.jpeg', '.webp', '.gif', '.svg',
+                  '.ico', '.mp3', '.mp4', '.vtt', '.woff', '.woff2'}
+PUBLIC_JSON = {'ai-questions.json', 'adult-questions.json', 'adult-sources.json',
+               'daily-status.json', 'daily-questions.json'}
+PUBLIC_TEXT = {'index.html', 'robots.txt', 'sitemap.xml', 'CNAME', 'manifest.webmanifest'}
+REMOVED_ADULT_MEDIA = {'consent.mp4', 'stress.mp4', 'consent-en.vtt', 'consent-zh.vtt',
+                       'stress-en.vtt', 'stress-zh.vtt'}
+VERIFY_FILES = {'index.html', 'ai.js', 'daily.js', 'adult.js', 'adult.css', 'adult-bank.js',
+                'ai-questions.json', 'adult-questions.json', 'daily-status.json', 'daily-questions.json'}
+
+
+def digest(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def public_file(path: Path) -> bool:
+    return (not path.name.startswith('.') and path.name not in REMOVED_ADULT_MEDIA
+            and (path.suffix.lower() in ASSET_SUFFIXES or path.name in PUBLIC_JSON
+                 or path.name in PUBLIC_TEXT))
+
+
+class AssetLinks(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.paths = []
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        value = attrs.get('src') if tag == 'script' else attrs.get('href') if tag == 'link' else None
+        if value:
+            url = urlsplit(value)
+            if not url.scheme and not url.netloc and url.path:
+                self.paths.append(unquote(url.path))
+
+
+def validate_public_files(root: Path, expected_version: str) -> str:
+    html = (root / 'index.html').read_text(encoding='utf-8')
+    version = re.search(r'\bconst\s+VERSION\s*=\s*["\']([^"\']+)["\']', html)
+    if not version or version.group(1) != expected_version:
+        raise ValueError(f'Homepage must declare VERSION {expected_version}')
+    parser = AssetLinks()
+    parser.feed(html)
+    for name in parser.paths:
+        path = Path(name)
+        if path.is_absolute() or '..' in path.parts or len(path.parts) != 1:
+            raise ValueError(f'Unexpected local asset path: {name}')
+        asset = root / name
+        if not asset.is_file() or asset.is_symlink() or not public_file(asset):
+            raise ValueError(f'Missing or non-public asset: {name}')
+    from adult_bank_tools import validate_questions
+    payload = json.loads((root / 'adult-questions.json').read_text(encoding='utf-8'))
+    questions = validate_questions(payload['questions'])
+    js = (root / 'adult-bank.js').read_text(encoding='utf-8')
+    marker = 'const ADULT_VISUAL_BANK = '
+    if marker not in js:
+        raise ValueError('Missing adult bank declaration')
+    data, tail = json.JSONDecoder().raw_decode(js.split(marker, 1)[1].lstrip())
+    if data != questions or js.split(marker, 1)[1].lstrip()[tail:].strip() != ';':
+        raise ValueError('Adult JSON and JavaScript banks differ')
+    if (root / 'daily-status.json').is_file() != (root / 'daily-questions.json').is_file():
+        raise ValueError('Daily status and question files must be published together')
+    for name in PUBLIC_JSON:
+        path = root / name
+        if path.exists():
+            json.loads(path.read_text(encoding='utf-8'))
+    daily_status_path = root / 'daily-status.json'
+    if daily_status_path.is_file():
+        daily_status = json.loads(daily_status_path.read_text(encoding='utf-8'))
+        if not isinstance(daily_status, dict):
+            raise ValueError('Daily publication status must be an object')
+        if daily_status.get('status') == 'published':
+            # A manual push must meet the same cross-file checks as automatic publication.
+            from daily_ai import publication
+            publication(root)
+    return version.group(1)
+
+
+def build(root: Path, destination: Path, commit: str, expected_version='3.5') -> dict:
+    root, destination = root.resolve(), destination.resolve()
+    if destination == root or destination in root.parents:
+        raise ValueError('Build destination cannot replace the repository or its parent')
+    if not re.fullmatch(r'[a-f0-9]{40}', commit):
+        raise ValueError('A full source commit SHA is required')
+    version = validate_public_files(root, expected_version)
+    selected = sorted(p for p in root.iterdir() if p.is_file() and public_file(p))
+    if any(p.is_symlink() or p.stat().st_nlink > 1 for p in selected):
+        raise ValueError('Public build does not accept symbolic or hard links')
+    if destination.exists():
+        marker = destination / 'deployment.json'
+        if not destination.is_dir() or (any(destination.iterdir()) and not marker.is_file()):
+            raise ValueError('Refusing to replace an unrecognised nonempty build directory')
+        shutil.rmtree(destination)
+    destination.mkdir(parents=True)
+    files = {}
+    for source in selected:
+        data = source.read_bytes()
+        (destination / source.name).write_bytes(data)
+        files[source.name] = {'sha256': digest(data), 'bytes': len(data)}
+    (destination / '.nojekyll').write_text('', encoding='utf-8')
+    manifest = {'version': version, 'commit': commit, 'files': files}
+    (destination / 'deployment.json').write_text(json.dumps(manifest, sort_keys=True, indent=2) + '\n', encoding='utf-8')
+    return manifest
+
+
+def fetch_bytes(url: str) -> bytes:
+    request = urllib.request.Request(url, headers={'User-Agent': 'ViralQuiz-deployment-check/3.5',
+                                                  'Cache-Control': 'no-cache', 'Accept-Encoding': 'identity'})
+    with urllib.request.urlopen(request, timeout=15) as response:
+        data = response.read(12_000_001)
+    if len(data) > 12_000_000:
+        raise ValueError('Unexpectedly large verification response')
+    return data
+
+
+def verify(url: str, destination: Path, attempts=6, delay=10, fetch=fetch_bytes) -> dict:
+    parsed = urlsplit(url)
+    if parsed.scheme != 'https' or not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment:
+        raise ValueError('Deployment URL must be a plain HTTPS URL')
+    expected = json.loads((destination / 'deployment.json').read_text(encoding='utf-8'))
+    base = url.rstrip('/') + '/'
+    last_error = None
+    for attempt in range(attempts):
+        try:
+            suffix = '?deployment=' + expected['commit'] + '&check=' + str(time.time_ns())
+            live = json.loads(fetch(urljoin(base, 'deployment.json') + suffix))
+            if live != expected:
+                raise ValueError('The live deployment manifest does not match the built source')
+            for name in sorted(VERIFY_FILES & expected['files'].keys()):
+                if digest(fetch(urljoin(base, name) + suffix)) != expected['files'][name]['sha256']:
+                    raise ValueError(f'The live {name} does not match this deployment')
+            return {'status': 'verified', 'version': expected['version'], 'commit': expected['commit'],
+                    'verified_files': sorted(VERIFY_FILES & expected['files'].keys())}
+        except Exception as error:
+            last_error = error
+            print(f'Deployment verification attempt {attempt + 1}/{attempts}: {type(error).__name__}', flush=True)
+            if attempt + 1 < attempts:
+                time.sleep(delay)
+    raise RuntimeError('Live deployment verification failed; do not report the site as updated') from last_error
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest='command', required=True)
+    build_parser = sub.add_parser('build')
+    build_parser.add_argument('--output', type=Path, default=ROOT / '_site')
+    build_parser.add_argument('--commit', required=True)
+    build_parser.add_argument('--version', default='3.5')
+    verify_parser = sub.add_parser('verify')
+    verify_parser.add_argument('--url', required=True)
+    verify_parser.add_argument('--output', type=Path, default=ROOT / '_site')
+    verify_parser.add_argument('--attempts', type=int, default=6)
+    verify_parser.add_argument('--delay', type=int, default=10)
+    args = parser.parse_args()
+    if args.command == 'build':
+        result = build(ROOT, args.output, args.commit, args.version)
+        print(json.dumps({'version': result['version'], 'commit': result['commit'], 'public_files': len(result['files'])}))
+    else:
+        if not 1 <= args.attempts <= 10 or not 0 <= args.delay <= 30:
+            parser.error('Verification attempts must be 1–10 and delay 0–30 seconds')
+        print(json.dumps(verify(args.url, args.output, args.attempts, args.delay)))
+
+
+if __name__ == '__main__':
+    main()

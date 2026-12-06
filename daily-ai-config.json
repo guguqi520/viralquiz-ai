@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "enabled": true,
+  "timezone": "Australia/Perth",
+  "general_per_day": 5,
+  "adult_per_day": 5,
+  "candidates_per_kind": 8,
+  "max_attempts_per_day": 2,
+  "reservation_per_attempt_usd": 0.20,
+  "max_daily_estimated_usd": 0.40,
+  "max_monthly_estimated_usd": 4.00,
+  "text_model": "gpt-5.4-mini-2026-03-17",
+  "embedding_model": "text-embedding-3-small",
+  "embedding_dimensions": 256,
+  "semantic_reject_threshold": 0.92,
+  "generation_max_output_tokens": 12000,
+  "review_max_output_tokens": 3500,
+  "request_timeout_seconds": 180,
+  "fresh_source_pages": 3,
+  "general_active_limit": 2000,
+  "adult_active_limit": 500
+}

@@ -1,49 +1,67 @@
-# ViralQuiz AI 3.4
+# ViralQuiz AI 3.5
 
-Bilingual quizzes with 500 general questions, a separate 18+ education area, an optional published AI bank, and the existing general-audience video challenge.
+Bilingual quizzes with daily AI publishing, 455 built-in general rows, a separate 45-question adult text bank, and an initial 120-question illustrated adult bank. The existing 19 published general AI questions are retained at installation. Live bank totals grow after successful daily publications.
 
-## Adult image quizzes
+## Daily questions
 
-The adult section includes **120 illustrated questions across eight topics**, with four options, bilingual explanations and source links. Choose basic or intermediate questions, mix both levels, and select rounds of 5, 10 or 20 questions. A round is shortened to the available pool when a topic or review collection has fewer questions.
+The homepage offers the latest **five general questions**. After the 18+ confirmation, the adult area offers the same day's **five illustrated education questions**. Visitors can also use the complete active banks, basic/intermediate filters, 5/10/20-question rounds, bookmarks, mistake review and optional on-device study progress.
 
-Questions and option positions are shuffled; unseen questions are preferred until the selected pool is exhausted. Bookmark useful cards, review mistakes, and see question-level learning progress by topic. Answering a review question correctly removes it from the current mistake collection.
+The frontend reads paired `daily-status.json` and `daily-questions.json` with no-cache requests, validating batch identity, date, counts and membership. Old batches show their actual date; pending, inconsistent or future-dated data is never advertised as new today. Adult JSON refresh happens after age confirmation. A missing update does not disable existing banks.
 
-Adult image learning starts in **session-only mode**. After the age gate, users can explicitly enable on-device saving. Only question IDs for seen, bookmarked, mistaken, answered and correct questions are stored; raw selections and age confirmation are not stored. Turning saving off deletes the saved study record. Clear-progress controls require an inline confirmation. Storage denial or invalid records must not block quizzes. Adult learning is not sent to the existing general-game analytics.
+Version and JS/CSS cache parameters are 3.5. Adult content stays static and educational; general video and female narration remain available. Quiz play never calls the OpenAI API.
 
-The eight topics are consent and boundaries, communication, safer sex, testing and vaccines, anatomy, desire and wellbeing, life stages, and care and privacy. All artwork is a static, simplified educational SVG. The questions are educational and cannot diagnose health conditions.
+## Automated generation and publishing
 
-The existing 45-question adult text bank remains available. The adult video entries, two adult MP4 files and their four VTT files have been removed. Older `?quiz=adultvideo` links enter the image-quiz age gate. The general pulse-counting video and its female narration remain available.
+`daily-ai.yml` runs on main at **00:17 UTC / 08:17 Perth**, with recovery at **02:17 UTC / 10:17 Perth**. It supports manual runs and starts when `daily-ai-config.json` changes on main. GitHub scheduling is best effort, not an exact delivery-time guarantee.
 
-`adult-questions.json` is the editable source bank; `adult-bank.js` is the matching browser bundle. Keep both in the same published revision. Rebuild after reviewing an edit:
+1. `daily_ai.py prepare` checks the Perth day, published data, reserve queue, attempts and spending guard, then writes a dated cost reservation.
+2. The workflow commits and pushes that reservation before paid work. `run` verifies the checkpoint commit and unchanged ledger/plan. Interruptions retain reserved costs.
+3. Enough previously reviewed, unpublished reserve questions can be published without another API call. Otherwise the model proposes up to eight questions per missing collection.
+4. Candidates pass schema checks, bilingual exact/near-text checks, complete historical embedding comparisons, moderation and a separate source/answer/language/duplicate review. Accepted surplus stays in the queue.
+5. Exactly five per collection are written to the banks and paired daily files. A missing or rejected collection prevents that day's publication, while accepted reserves are retained for recovery.
+6. Valid public files are committed together, explicitly deployed through Pages, and checked against the live manifest and question-file hashes.
+
+Recovery skips AI if today is already published and can retry deployment. At most two generation attempts are reserved per Perth day; individual HTTP requests are never automatically retried. Old `generate.yml` is now **manual only**, preserving quiz/adult/media candidate modes. Those manual commands are independent of the daily spending ledger and still require review.
+
+## Repeat prevention and evidence
+
+`ai_dedupe.py` indexes every existing bank, including adult text. It normalizes Unicode, punctuation, whitespace and case; rejects an English OR Chinese exact duplicate; checks obvious rewrites and specific concept IDs; and compares bilingual question/answer embeddings. History remains after an older generated question leaves an active bank. Existing legacy repetitions become one history identity; this release does not rewrite legacy general games.
+
+The embedding model is `text-embedding-3-small`, 256 dimensions. Missing, malformed or mismatched historical vectors stop generation. A cosine score >=0.92 is rejected. Nearest historical questions also go to the separate reviewer to catch paraphrases or repeated learning points. These checks reduce semantic repeats; automatic systems cannot prove that every interpretation is unique.
+
+Adult candidates use reviewed statements from the curated bank and limited current excerpts from those exact source URLs when available. Questions identify supplied evidence cards; code supplies the URLs. They cannot invent citations. Prompts/review exclude diagnoses, individual treatment advice, new doses, screening schedules and legal rules. Content is adult education, not a health assessment; model review and moderation are not clinician certification.
+
+The active general AI bank is capped at 2,000 and the adult image bank at 500, preserving curated adult source questions. Older automatic questions can rotate out; their question/answer identity stays in permanent history, and prior full revisions stay in Git history.
+
+## Cost and credentials
+
+Default model: `gpt-5.4-mini-2026-03-17`. Reviewed price assumptions: USD0.75/M input tokens, USD4.50/M output tokens; embeddings USD0.02/M input tokens.
+
+The workflow reserves **USD0.20 per generation attempt**, at most **USD0.40/day**, under a **USD4.00 monthly estimated guard**. Request preflight uses a conservative UTF-8 input-size estimate plus output-token maximum. Completed API usage replaces estimates; timeouts/unknown outcomes retain them. Cached-input discounts are not assumed.
+
+These are local estimated limits, not a provider-enforced billing cap or balance query. Separate manual generation, other apps and future price changes are outside this guard. Unpriced model changes are refused. Only the Actions generation step receives `OPENAI_API_KEY`; keys never enter browser files, logs or committed state.
+
+`.ai-state` stores question history, reserve queues, embeddings and cost metadata in the GitHub repository, excluded from the website build. This repository is public, so committed state is public too; it contains no visitor learning records.
+
+## Deployment and operation
+
+- GitHub Pages Source must be **GitHub Actions**. Main branch rules and the github-pages environment must permit the authorized workflow; protections are not bypassed.
+- `pages.yml` deploys on main pushes, manual dispatch, or calls from daily generation. Explicit deployment is needed because bot GITHUB_TOKEN pushes do not start a normal Pages branch build.
+- `build_site.py` allowlists website files and rejects mixed adult/daily revisions. It excludes source scripts, tests, AI configuration, state, candidates and credentials.
+- `deployment.json` records source commit and public hashes. Live verification must pass before calling a release deployed.
+- Pause daily work with repository variable `DAILY_AI_PAUSED=true`, or configuration `enabled:false`. Existing questions remain available.
+- Inspect Actions → Publish daily AI questions and `.ai-state/ledger.json` for sanitized failures. Do not erase the ledger/history to force another attempt.
+
+See `UPDATE_V3.5_ZH.md` for Chinese setup instructions.
+
+## Validation
+
+Offline tests use temporary files and fake HTTP only:
 
 ```sh
-python3 adult_bank_tools.py --build
+python -m unittest discover -s tests -p 'test_daily*.py'
 ```
 
-The visible version is 3.4; JS and adult CSS assets carry matching cache-version parameters.
+Browser checks cover mobile/desktop daily batches, stale/mixed data, Perth midnight, age confirmation, fresh adult-bank loading and previous study features. Fixtures are never published as real daily questions.
 
-## AI generation
-
-The existing OpenAI-only GitHub workflow supports three manually selected modes:
-
-| Mode | Candidate output |
-| --- | --- |
-| `quiz` | Up to 20 additional general questions, with the existing 2,000-question limit |
-| `adult` | 20 additional adult image-quiz questions, with a 500-question limit |
-| `media` | The existing general cover and female narration workflow |
-
-The `adult` mode uses the Responses API with a strict JSON schema. Its reference material is the locally reviewed facts and exact source URLs already in the adult bank. It validates both languages, unique answer choices, answer indices, IDs, source URLs and repeated questions, then runs content moderation. It creates `candidate/adult-questions.json` and `candidate/adult-bank.js`; it never generates adult video or audio.
-
-**Candidates need editorial and source review before publication.** Moderation and schema validation are not medical fact checking. The model is not browsing sources during a generation run, and source links alone are not proof of factual support. Review both languages, the correct answer, illustration labels and the cited source before publishing the two adult-bank files together.
-
-The default text model remains `gpt-5.4-mini`, overridable through `OPENAI_TEXT_MODEL`. Paid generation requires `--confirm-paid`, and the key belongs only in the repository's `OPENAI_API_KEY` secret. Browser visitors read the static bank; playing quizzes makes no OpenAI API request.
-
-Scheduled generation remains disabled unless `ENABLE_DAILY_AI` is true. Its existing 00:00 UTC schedule generates **general** quiz candidates only. Adult generation is selected manually. No workflow automatically commits or publishes candidates. Requests fail without automatic retries. Billing limits are external; this project does not query the balance or enforce an independent dollar budget.
-
-The 120 illustrated questions include the original 80 plus 40 new source-checked, AI-assisted questions in V3.4. No paid request using the site's API key was made to create this release.
-
-## Upgrade
-
-Follow `UPDATE_V3.4_ZH.md`. This is an incremental upgrade from the released V3.3 revision `7fa4b719b9069d88576b88a5ba7204ebdd054a18`. Merge the provided files into the existing repository and preserve unchanged general questions, AI assets, scripts and media.
-
-The existing `adult` generation workflow and static illustration renderer remain compatible. No additional media deletion or workflow editing is needed for this V3.4 upgrade.
+Official references: [OpenAI model/pricing](https://developers.openai.com/api/docs/models/gpt-5.4-mini), [embeddings](https://developers.openai.com/api/docs/guides/embeddings), [GitHub schedules](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule), [Pages custom workflows](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
