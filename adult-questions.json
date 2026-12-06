@@ -1,0 +1,3881 @@
+{
+  "version": "3.3",
+  "source": "ai-assisted-source-checked",
+  "review_status": "source-checked",
+  "updated": "2026-12-06",
+  "questions": [
+    {
+      "id": "av-consent-01",
+      "category": "consent",
+      "question": [
+        "Two adults agree to kiss. What should happen before a different intimate activity?",
+        "两位成年人同意接吻。在进行另一种亲密行为前，应该怎么做？"
+      ],
+      "options": [
+        [
+          "Check that both want that specific activity",
+          "确认双方都愿意进行该行为"
+        ],
+        [
+          "Treat the kiss as permission for everything",
+          "把接吻视为同意所有行为"
+        ],
+        [
+          "Let the more confident person decide",
+          "让更自信的一方决定"
+        ],
+        [
+          "Assume no discussion is needed on a date",
+          "认为约会时无需讨论"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "Agreement to one activity does not automatically include another. Check the specific choice together.",
+        "同意一种行为，不等于自动同意另一种行为。应共同确认具体选择。"
+      ],
+      "visual": {
+        "kind": "consent",
+        "labels": [
+          [
+            "A kiss",
+            "一次接吻"
+          ],
+          [
+            "A new activity",
+            "另一种行为"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.consent.gov.au/conversation-guides"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-consent-02",
+      "category": "consent",
+      "question": [
+        "An adult says yes, then later says, “I want to stop.” What is the appropriate response?",
+        "一位成年人先表示同意，后来又说“我想停下”。恰当的回应是什么？"
+      ],
+      "options": [
+        [
+          "Continue because the first answer was yes",
+          "因为一开始同意过而继续"
+        ],
+        [
+          "Stop and respect the change of mind",
+          "停止并尊重对方改变主意"
+        ],
+        [
+          "Ask for a reason before stopping",
+          "先要求解释理由才停止"
+        ],
+        [
+          "Treat it as a promise they must keep",
+          "把之前的同意视为必须履行的承诺"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "Consent is ongoing. A person can withdraw it without having to justify their decision.",
+        "同意必须持续有效。任何人都可以撤回同意，无需为此辩解。"
+      ],
+      "visual": {
+        "kind": "consent",
+        "labels": [
+          [
+            "Earlier",
+            "刚才"
+          ],
+          [
+            "Now",
+            "现在"
+          ]
+        ]
+      },
+      "sources": [
+        "https://rainn.org/5-rules-for-getting-consent/"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-consent-03",
+      "category": "consent",
+      "question": [
+        "During intimacy, a partner becomes silent and freezes. What is the safest next step?",
+        "亲密接触中，伴侣突然沉默并僵住。最稳妥的下一步是什么？"
+      ],
+      "options": [
+        [
+          "Interpret silence as agreement",
+          "把沉默理解为同意"
+        ],
+        [
+          "Continue until they object loudly",
+          "等对方大声反对才停下"
+        ],
+        [
+          "Pause and check whether they want to continue",
+          "暂停并确认对方是否愿意继续"
+        ],
+        [
+          "Assume their earlier enthusiasm still applies",
+          "认为之前的热情仍代表同意"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "Silence or freezing is not clear agreement. Pause rather than guessing what the person wants.",
+        "沉默或僵住并不表示明确同意。应暂停，而不是猜测对方的意愿。"
+      ],
+      "visual": {
+        "kind": "consent",
+        "labels": [
+          [
+            "A quiet moment",
+            "突然安静"
+          ],
+          [
+            "Two people",
+            "两个人"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.consent.gov.au/conversation-guides"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-consent-04",
+      "category": "consent",
+      "question": [
+        "Someone agrees only after repeated threats to end the relationship. What is the main concern?",
+        "有人在伴侣反复以分手威胁后才答应。主要问题是什么？"
+      ],
+      "options": [
+        [
+          "A relationship makes pressure acceptable",
+          "恋爱关系使施压变得合理"
+        ],
+        [
+          "Repeating the request makes consent stronger",
+          "反复要求会让同意更有效"
+        ],
+        [
+          "Only physical force can undermine consent",
+          "只有身体暴力才会破坏同意"
+        ],
+        [
+          "The agreement may not be freely given",
+          "这份同意可能并非出于自愿"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "Threats and emotional pressure can undermine voluntary consent, even without physical force.",
+        "即使没有身体暴力，威胁与情绪施压也可能破坏自愿同意。"
+      ],
+      "visual": {
+        "kind": "consent",
+        "labels": [
+          [
+            "A request",
+            "一个请求"
+          ],
+          [
+            "Pressure",
+            "压力"
+          ]
+        ]
+      },
+      "sources": [
+        "https://rainn.org/get-the-facts-about-sexual-assault-rape"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "id": "av-consent-05",
+      "category": "consent",
+      "question": [
+        "A couple has been together for many years. How should they approach consent today?",
+        "一对伴侣已相处多年。今天仍应怎样对待同意？"
+      ],
+      "options": [
+        [
+          "Check each other’s current wishes",
+          "确认彼此当下的意愿"
+        ],
+        [
+          "Rely on how things worked years ago",
+          "依靠多年前的相处方式"
+        ],
+        [
+          "Assume commitment provides permanent permission",
+          "认为承诺代表永久同意"
+        ],
+        [
+          "Let the person who initiated decide for both",
+          "由主动的一方替双方决定"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "Previous intimacy and relationship history do not establish consent for a new occasion.",
+        "过去的亲密行为和关系经历，不能代替这一次的同意。"
+      ],
+      "visual": {
+        "kind": "consent",
+        "labels": [
+          [
+            "Long-term partners",
+            "长期伴侣"
+          ],
+          [
+            "Today",
+            "今天"
+          ]
+        ]
+      },
+      "sources": [
+        "https://rainn.org/strategies-to-reduce-risk-increase-safety/campus-prevention-response/"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-consent-06",
+      "category": "consent",
+      "question": [
+        "A partner falls asleep. Which statement about starting a new intimate activity is correct?",
+        "伴侣睡着了。关于开始新的亲密行为，哪种说法正确？"
+      ],
+      "options": [
+        [
+          "Being in the same bed is enough permission",
+          "同床就代表许可"
+        ],
+        [
+          "A sleeping person cannot actively agree now",
+          "睡着的人此刻无法主动表示同意"
+        ],
+        [
+          "A past yes covers them while asleep",
+          "以前同意过就包含睡着时"
+        ],
+        [
+          "A lack of movement is an affirmative answer",
+          "没有动作就是肯定答复"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "A person who is asleep cannot participate in a current consent decision.",
+        "睡着的人无法参与当下的同意决定。"
+      ],
+      "visual": {
+        "kind": "consent",
+        "labels": [
+          [
+            "Awake",
+            "清醒"
+          ],
+          [
+            "Asleep",
+            "睡着"
+          ]
+        ]
+      },
+      "sources": [
+        "https://rainn.org/strategies-to-reduce-risk-increase-safety/campus-prevention-response/"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-consent-07",
+      "category": "consent",
+      "question": [
+        "An adult is too impaired to understand what is happening. Can a partner rely on a vague nod?",
+        "一位成年人受影响严重，无法理解正在发生什么。伴侣能依靠一个含糊的点头吗？"
+      ],
+      "options": [
+        [
+          "Yes, any movement is enough",
+          "能，任何动作都足够"
+        ],
+        [
+          "Yes, if they were flirting earlier",
+          "能，只要之前有调情"
+        ],
+        [
+          "No; understanding and capacity are necessary",
+          "不能；理解能力和作出决定的能力都必要"
+        ],
+        [
+          "Yes, if both people are adults",
+          "能，只要双方都是成年人"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "Someone unable to understand the situation cannot give informed consent. Flirting does not change that.",
+        "无法理解处境的人不能作出知情同意。之前的调情不会改变这一点。"
+      ],
+      "visual": {
+        "kind": "consent",
+        "labels": [
+          [
+            "A situation",
+            "一个情境"
+          ],
+          [
+            "A response",
+            "一种回应"
+          ]
+        ]
+      },
+      "sources": [
+        "https://rainn.org/get-the-facts-about-sexual-assault-rape"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "id": "av-consent-08",
+      "category": "consent",
+      "question": [
+        "An adult agrees to sex only with a condom. What does that agreement cover?",
+        "一位成年人只同意在使用安全套的条件下发生性行为。这份同意涵盖什么？"
+      ],
+      "options": [
+        [
+          "The same activity with or without a condom",
+          "无论是否使用安全套都涵盖"
+        ],
+        [
+          "Any change that is not discussed",
+          "涵盖所有未讨论的变化"
+        ],
+        [
+          "Whatever the other person prefers",
+          "涵盖另一方偏好的做法"
+        ],
+        [
+          "Only the activity under the agreed condition",
+          "仅涵盖遵守约定条件的行为"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "Agreed conditions matter. A change requires a new, freely made agreement; it must never be assumed.",
+        "约定的条件很重要。改变条件需要重新获得自愿同意，不能自行推定。"
+      ],
+      "visual": {
+        "kind": "barrier",
+        "labels": [
+          [
+            "An agreement",
+            "一项约定"
+          ],
+          [
+            "A condition",
+            "一个条件"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.consent.gov.au/conversation-guides"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "id": "av-consent-09",
+      "category": "consent",
+      "question": [
+        "Two adults discuss sending intimate messages. One is uncertain. What should guide the next step?",
+        "两位成年人讨论发送私密信息，其中一人不确定。下一步应遵循什么？"
+      ],
+      "options": [
+        [
+          "Both need to freely agree to the exchange",
+          "双方都需要自愿同意这种交流"
+        ],
+        [
+          "One enthusiastic person can decide for both",
+          "一方热情就可以替双方决定"
+        ],
+        [
+          "A message is online, so permission is irrelevant",
+          "信息在网上，因此无需许可"
+        ],
+        [
+          "A past exchange guarantees future permission",
+          "过去交流过就代表以后都可以"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "Consent applies online too. It should be specific and shared by everyone involved.",
+        "同意同样适用于网络交流，应针对具体行为，并获得所有参与者的同意。"
+      ],
+      "visual": {
+        "kind": "privacy",
+        "labels": [
+          [
+            "A private chat",
+            "私密聊天"
+          ],
+          [
+            "Two choices",
+            "双方的选择"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.esafety.gov.au/key-topics/staying-safe/consent"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-consent-10",
+      "category": "consent",
+      "question": [
+        "An adult initiated an intimate activity but no longer wants it. What remains true?",
+        "一位成年人主动开始了亲密行为，后来不想继续。哪一点仍然成立？"
+      ],
+      "options": [
+        [
+          "Initiating removes the right to stop",
+          "主动开始后就无权停止"
+        ],
+        [
+          "They can change their mind and stop",
+          "当事人仍可以改变主意并停止"
+        ],
+        [
+          "Only the other person may end it",
+          "只有另一方可以结束"
+        ],
+        [
+          "They must finish to avoid disappointing someone",
+          "为免让人失望，必须完成"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "Starting an activity does not remove the right to withdraw consent later.",
+        "主动开始某种行为，并不会失去之后撤回同意的权利。"
+      ],
+      "visual": {
+        "kind": "consent",
+        "labels": [
+          [
+            "Starting",
+            "开始"
+          ],
+          [
+            "Changing feelings",
+            "感受改变"
+          ]
+        ]
+      },
+      "sources": [
+        "https://rainn.org/5-rules-for-getting-consent/"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-communication-01",
+      "category": "communication",
+      "question": [
+        "A partner describes a concern. Which reply best checks that you understood?",
+        "伴侣说出一项担忧。哪种回应最能确认你理解了对方？"
+      ],
+      "options": [
+        [
+          "Prepare your defence before they finish",
+          "还没听完就准备反驳"
+        ],
+        [
+          "Explain that their feelings are incorrect",
+          "说明对方的感受是错误的"
+        ],
+        [
+          "Summarise what you heard and ask if it is accurate",
+          "概括听到的内容，并询问是否准确"
+        ],
+        [
+          "Switch to a more comfortable topic",
+          "转到一个更舒服的话题"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "Listening and checking your understanding can reduce misunderstandings and help both people feel heard.",
+        "倾听并核对理解，有助于减少误会，让双方都感到被听见。"
+      ],
+      "visual": {
+        "kind": "communication",
+        "labels": [
+          [
+            "Speaking",
+            "表达"
+          ],
+          [
+            "Listening",
+            "倾听"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.healthdirect.gov.au/healthy-living/emotional-wellbeing/building-and-maintaining-healthy-relationships"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-communication-02",
+      "category": "communication",
+      "question": [
+        "A couple wants to discuss a sensitive subject. Which setting is most helpful?",
+        "伴侣双方想讨论一个敏感话题。哪种环境更有帮助？"
+      ],
+      "options": [
+        [
+          "While both are rushing out the door",
+          "双方急着出门的时候"
+        ],
+        [
+          "In a public argument with friends watching",
+          "在朋友围观的公开争吵中"
+        ],
+        [
+          "Only through hints while scrolling a phone",
+          "边刷手机边暗示对方"
+        ],
+        [
+          "A private time with fewer interruptions",
+          "私密且较少被打断的时间"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "Choosing time to talk without distractions makes careful listening and clear communication easier.",
+        "选择不易被打断的时间交流，更有利于认真倾听和清楚表达。"
+      ],
+      "visual": {
+        "kind": "communication",
+        "labels": [
+          [
+            "Time together",
+            "相处时间"
+          ],
+          [
+            "A conversation",
+            "一场对话"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.relationships.org.au/document/communication/"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-communication-03",
+      "category": "communication",
+      "question": [
+        "An adult says they are uncomfortable with a particular kind of touch. What is a respectful reply?",
+        "一位成年人说，某一种触碰让自己不舒服。哪种回应体现尊重？"
+      ],
+      "options": [
+        [
+          "Acknowledge the boundary and ask about acceptable alternatives",
+          "承认这一边界，并询问可接受的其他方式"
+        ],
+        [
+          "Treat the boundary as a challenge to overcome",
+          "把边界当成需要突破的挑战"
+        ],
+        [
+          "Compare them with a previous partner",
+          "将其与前任比较"
+        ],
+        [
+          "Say affection requires accepting every kind of touch",
+          "说接受所有触碰才算有感情"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "Respect includes taking boundaries seriously. Affection can be expressed in ways that both people welcome.",
+        "尊重包括认真对待边界。表达亲密可以选择双方都愿意的方式。"
+      ],
+      "visual": {
+        "kind": "communication",
+        "labels": [
+          [
+            "A boundary",
+            "一个边界"
+          ],
+          [
+            "A response",
+            "一种回应"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.wa.gov.au/organisation/department-of-communities/promoting-respectful-relationships"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-communication-04",
+      "category": "communication",
+      "question": [
+        "Partners prefer different amounts of intimacy. What is a constructive starting point?",
+        "伴侣双方对亲密接触的频率偏好不同。怎样开始沟通更有建设性？"
+      ],
+      "options": [
+        [
+          "Declare one partner’s preference the only normal one",
+          "宣布一方的偏好才是唯一正常标准"
+        ],
+        [
+          "Discuss each person’s comfort and wishes without blame",
+          "不责备地讨论各自的舒适度和意愿"
+        ],
+        [
+          "Use a scorecard to decide who owes intimacy",
+          "用记分表决定谁欠对方亲密行为"
+        ],
+        [
+          "Avoid the subject permanently",
+          "永远避开这个话题"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "Open, respectful discussion helps partners understand differences without treating either person as wrong.",
+        "开放且尊重的沟通，有助于理解差异，而不是把某一方视为错误的一方。"
+      ],
+      "visual": {
+        "kind": "communication",
+        "labels": [
+          [
+            "Partner A",
+            "伴侣甲"
+          ],
+          [
+            "Partner B",
+            "伴侣乙"
+          ],
+          [
+            "Different wishes",
+            "不同意愿"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.healthdirect.gov.au/healthy-living/emotional-wellbeing/building-and-maintaining-healthy-relationships"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "id": "av-communication-05",
+      "category": "communication",
+      "question": [
+        "A new partner shares a difficult experience. What helps you understand what support they want?",
+        "新伴侣分享一段难过的经历。怎样有助于了解对方需要什么支持？"
+      ],
+      "options": [
+        [
+          "Assume they want every problem solved immediately",
+          "认定对方希望你立刻解决所有问题"
+        ],
+        [
+          "Use your own experience to dismiss theirs",
+          "用自己的经历否定对方"
+        ],
+        [
+          "Listen and ask what would feel helpful",
+          "认真倾听，并询问怎样做会有帮助"
+        ],
+        [
+          "Tell other people before asking permission",
+          "未征求许可就告诉其他人"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "Intentional listening and questions help you learn another person’s needs instead of guessing them.",
+        "认真倾听和适当提问，有助于了解对方的需求，减少凭空猜测。"
+      ],
+      "visual": {
+        "kind": "communication",
+        "labels": [
+          [
+            "An experience",
+            "一段经历"
+          ],
+          [
+            "Support",
+            "支持"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.relationships.org.au/starting-a-new-relationship/"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-communication-06",
+      "category": "communication",
+      "question": [
+        "One partner wants time for an individual hobby. Which response fits a respectful relationship?",
+        "一位伴侣想留时间做自己的爱好。哪种回应符合互相尊重的关系？"
+      ],
+      "options": [
+        [
+          "Require them to give up all separate interests",
+          "要求对方放弃所有独立兴趣"
+        ],
+        [
+          "Treat time apart as automatic proof of rejection",
+          "把独处自动视为拒绝自己的证据"
+        ],
+        [
+          "Monitor their activities without agreement",
+          "未经同意监控对方的活动"
+        ],
+        [
+          "Support independence while discussing shared time",
+          "支持个人空间，同时商量相处时间"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "Healthy relationships can include shared interests and individual hobbies, with respect for each person’s independence.",
+        "健康关系可以兼有共同兴趣与个人爱好，并尊重彼此的独立性。"
+      ],
+      "visual": {
+        "kind": "calendar",
+        "labels": [
+          [
+            "Personal time",
+            "个人时间"
+          ],
+          [
+            "Time together",
+            "相处时间"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.wa.gov.au/organisation/department-of-communities/promoting-respectful-relationships"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-communication-07",
+      "category": "communication",
+      "question": [
+        "Household tasks are causing resentment between partners. Which step may help?",
+        "家务分配让伴侣双方积累不满。哪一步可能有帮助？"
+      ],
+      "options": [
+        [
+          "Discuss a fair division of tasks and expectations",
+          "讨论公平的任务分配及各自期待"
+        ],
+        [
+          "Expect the other person to read your mind",
+          "期待对方自动读懂你的想法"
+        ],
+        [
+          "Use intimacy as payment for chores",
+          "把亲密行为当作家务报酬"
+        ],
+        [
+          "Keep a secret list without discussing the issue",
+          "秘密记账，始终不讨论问题"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "Agreeing on responsibilities can help partners share the load and address concerns directly.",
+        "共同商定责任分配，有助于分担负担，并直接处理双方的顾虑。"
+      ],
+      "visual": {
+        "kind": "calendar",
+        "labels": [
+          [
+            "Shared tasks",
+            "共同事务"
+          ],
+          [
+            "Expectations",
+            "各自期待"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.relationships.org.au/document/how-can-you-improve-your-relationship/"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-communication-08",
+      "category": "communication",
+      "question": [
+        "After speaking hurtfully, which response best supports repair?",
+        "说了伤人的话后，哪种回应最有助于修复关系？"
+      ],
+      "options": [
+        [
+          "Say an apology is unnecessary in a close relationship",
+          "说亲密关系中无需道歉"
+        ],
+        [
+          "Acknowledge the harm, apologise and discuss a change",
+          "承认造成的伤害、道歉，并讨论改变"
+        ],
+        [
+          "Blame the other person for hearing it incorrectly",
+          "责怪对方听错了"
+        ],
+        [
+          "Replace the discussion with a demand for forgiveness",
+          "要求对方原谅，以此代替沟通"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "Respectful conflict resolution includes taking responsibility and apologising when needed.",
+        "尊重的冲突处理包括承担责任，并在需要时道歉。"
+      ],
+      "visual": {
+        "kind": "communication",
+        "labels": [
+          [
+            "Words",
+            "言语"
+          ],
+          [
+            "Repair",
+            "修复"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.wa.gov.au/organisation/department-of-communities/promoting-respectful-relationships"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-communication-09",
+      "category": "communication",
+      "question": [
+        "A couple in a safe relationship repeatedly argues about the same issue. What is more useful than ignoring it?",
+        "一对相处中没有暴力或胁迫的伴侣，反复为同一件事争吵。哪种做法比忽视问题更有帮助？"
+      ],
+      "options": [
+        [
+          "Assume every disagreement means the relationship must end",
+          "认为任何分歧都表示关系必须结束"
+        ],
+        [
+          "Agree never to mention the issue again",
+          "约定永远不再提及这件事"
+        ],
+        [
+          "Explore the underlying difference in a respectful conversation",
+          "通过尊重的讨论了解分歧的根源"
+        ],
+        [
+          "Decide that the louder person wins",
+          "决定谁声音大谁就赢"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "Recurring conflict can signal an unresolved concern. Respectful discussion can help identify what needs to change.",
+        "反复冲突可能提示某项顾虑尚未解决。尊重的沟通有助于找出需要改变的部分。"
+      ],
+      "visual": {
+        "kind": "communication",
+        "labels": [
+          [
+            "Repeated arguments",
+            "反复争执"
+          ],
+          [
+            "A shared concern",
+            "共同的困扰"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.relationships.org.au/document/normal-differences-and-warning-signs-of-a-relationship-breakdown/"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "id": "av-communication-10",
+      "category": "communication",
+      "question": [
+        "In a safe relationship, partners want help with recurring communication problems. What is reasonable?",
+        "在没有暴力或胁迫的关系中，伴侣希望改善反复出现的沟通问题。哪种做法合理？"
+      ],
+      "options": [
+        [
+          "Wait until they can no longer speak at all",
+          "等到完全无法交谈时再行动"
+        ],
+        [
+          "Assume seeking help proves failure",
+          "认为求助就证明关系失败"
+        ],
+        [
+          "Let an online quiz make the relationship decision",
+          "让网络测试替双方决定关系走向"
+        ],
+        [
+          "Consider a qualified relationship counsellor together",
+          "共同考虑向合格的关系咨询师求助"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "Seeking support can be a constructive step when partners struggle to resolve concerns on their own.",
+        "当双方难以自行解决顾虑时，寻求支持可以是一种有建设性的做法。"
+      ],
+      "visual": {
+        "kind": "care",
+        "labels": [
+          [
+            "Communication",
+            "沟通"
+          ],
+          [
+            "Support options",
+            "支持选择"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.relationships.org.au/document/how-can-you-improve-your-relationship/"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "id": "av-prevention-01",
+      "category": "prevention",
+      "question": [
+        "Someone uses the contraceptive pill. What extra benefit can a condom offer?",
+        "已经服用避孕药的人，使用安全套还能增加哪方面的保护？"
+      ],
+      "options": [
+        [
+          "It can reduce the risk of STIs.",
+          "它可以降低性传播感染风险。"
+        ],
+        [
+          "It treats an STI already present.",
+          "它能治疗已经存在的感染。"
+        ],
+        [
+          "It makes STI testing unnecessary.",
+          "它能让性传播感染检测变得不再需要。"
+        ],
+        [
+          "It guarantees protection from every STI.",
+          "它能保证完全防止所有性传播感染。"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "The pill helps prevent pregnancy but does not protect against STIs. Condoms can add risk reduction.",
+        "避孕药有助于避孕，但不能预防性传播感染；使用安全套可以增加这方面的保护。"
+      ],
+      "visual": {
+        "kind": "barrier",
+        "labels": [
+          [
+            "Choices",
+            "防护选择"
+          ],
+          [
+            "Protection",
+            "保护"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.nhs.uk/contraception/choosing-contraception/how-it-is-used/",
+        "https://www.cdc.gov/condom-use/"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-prevention-02",
+      "category": "prevention",
+      "question": [
+        "Before opening a condom packet, which check is useful?",
+        "打开安全套包装前，哪项检查有帮助？"
+      ],
+      "options": [
+        [
+          "Check only the colour of the packet.",
+          "只看包装的颜色。"
+        ],
+        [
+          "Check the expiry date and that the packet is undamaged.",
+          "检查有效期和包装是否完好。"
+        ],
+        [
+          "Stretch the unopened packet as hard as possible.",
+          "尽量用力拉伸未打开的包装。"
+        ],
+        [
+          "Ignore the date if the packet looks new.",
+          "包装看起来新就不用看日期。"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "Use an unexpired condom from an intact packet and follow the product instructions.",
+        "应使用未过期、包装完好的安全套，并遵循产品说明。"
+      ],
+      "visual": {
+        "kind": "barrier",
+        "labels": [
+          [
+            "Before use",
+            "使用之前"
+          ],
+          [
+            "Packet check",
+            "检查包装"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.nhs.uk/contraception/methods-of-contraception/condoms/",
+        "https://www.healthywa.wa.gov.au/Articles/A_E/Condoms"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-prevention-03",
+      "category": "prevention",
+      "question": [
+        "Which lubricant is generally compatible with a latex condom?",
+        "哪一种润滑剂通常适合与乳胶安全套一起使用？"
+      ],
+      "options": [
+        [
+          "Cooking oil",
+          "食用油"
+        ],
+        [
+          "Petroleum jelly",
+          "凡士林"
+        ],
+        [
+          "A water-based lubricant",
+          "水基润滑剂"
+        ],
+        [
+          "Oil-based massage lotion",
+          "油性按摩乳液"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "Oil-based products can weaken latex. A water-based lubricant is generally compatible; check both product labels.",
+        "油性产品可能损伤乳胶。水基润滑剂通常适用，也应查看两种产品的说明。"
+      ],
+      "visual": {
+        "kind": "barrier",
+        "labels": [
+          [
+            "Material",
+            "材质"
+          ],
+          [
+            "Compatibility",
+            "适配性"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.cdc.gov/condom-use/"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-prevention-04",
+      "category": "prevention",
+      "question": [
+        "What should happen to a condom after it has been used?",
+        "已经使用过的安全套应该怎么处理？"
+      ],
+      "options": [
+        [
+          "Rinse it and store it for reuse.",
+          "冲洗后保存，留着再用。"
+        ],
+        [
+          "Turn it inside out for the next use.",
+          "翻面后继续使用。"
+        ],
+        [
+          "Share it after wiping it clean.",
+          "擦干净后给别人使用。"
+        ],
+        [
+          "Discard it and use a new one next time.",
+          "丢弃，下次使用新的。"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "Condoms are single-use barriers. Washing or turning one inside out does not make it safe to reuse.",
+        "安全套是一次性防护用品；清洗或翻面都不能使其安全地重复使用。"
+      ],
+      "visual": {
+        "kind": "barrier",
+        "labels": [
+          [
+            "After use",
+            "使用之后"
+          ],
+          [
+            "Next time",
+            "下一次"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.cdc.gov/condom-use/resources/external.html"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-prevention-05",
+      "category": "prevention",
+      "question": [
+        "Why is wearing two external condoms together not recommended?",
+        "为什么不建议同时戴两个外用安全套？"
+      ],
+      "options": [
+        [
+          "Friction between them can make breakage more likely.",
+          "两者之间的摩擦可能增加破裂风险。"
+        ],
+        [
+          "Two condoms provide complete STI protection.",
+          "两个安全套可以提供绝对的感染防护。"
+        ],
+        [
+          "Using two means lubricant is never needed.",
+          "使用两个就永远不需要润滑。"
+        ],
+        [
+          "Condoms only work when an internal and external one are combined.",
+          "只有内用和外用安全套同时使用才有效。"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "Layering condoms can increase friction. Use one correctly according to its instructions.",
+        "叠戴安全套可能增加摩擦，应按说明正确使用一个。"
+      ],
+      "visual": {
+        "kind": "barrier",
+        "labels": [
+          [
+            "One or two?",
+            "一个还是两个"
+          ],
+          [
+            "A choice",
+            "一个选择"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.nhsinform.scot/healthy-living/contraception/condoms/"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-prevention-06",
+      "category": "prevention",
+      "question": [
+        "Which place is the better choice for storing condoms?",
+        "下列哪种环境更适合存放安全套？"
+      ],
+      "options": [
+        [
+          "A hot car in direct sunlight",
+          "阳光直射的高温车内"
+        ],
+        [
+          "A cool, dry place, following the packet instructions",
+          "按照包装说明，放在阴凉干燥处"
+        ],
+        [
+          "A place with repeated rubbing and heat",
+          "经常受到摩擦和高温的位置"
+        ],
+        [
+          "Next to a heater",
+          "暖气旁边"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "Heat and friction can damage condoms. Storage conditions matter even before the expiry date.",
+        "高温和摩擦可能损坏安全套，即使尚未过期也应注意储存条件。"
+      ],
+      "visual": {
+        "kind": "barrier",
+        "labels": [
+          [
+            "Storage",
+            "储存环境"
+          ],
+          [
+            "Everyday care",
+            "日常保管"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.cdc.gov/condom-use/resources/external.html",
+        "https://www.healthdirect.gov.au/healthy-living/contraception/condoms"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-prevention-07",
+      "category": "prevention",
+      "question": [
+        "What is the purpose of a dental dam in safer-sex education?",
+        "在性健康教育中，口交膜的主要用途是什么？"
+      ],
+      "options": [
+        [
+          "To work as an oral contraceptive medicine",
+          "作为口服避孕药使用"
+        ],
+        [
+          "To diagnose an STI at home",
+          "在家诊断性传播感染"
+        ],
+        [
+          "To provide a barrier during some forms of oral sexual contact",
+          "在某些口腔性接触中提供屏障保护"
+        ],
+        [
+          "To replace vaccination",
+          "替代疫苗接种"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "A dental dam is a thin barrier sheet. Use a new, undamaged dam each time and follow its instructions.",
+        "口交膜是一种薄片屏障用品；每次应使用新的、完好的产品并遵循说明。"
+      ],
+      "visual": {
+        "kind": "barrier",
+        "labels": [
+          [
+            "Barrier options",
+            "屏障用品"
+          ],
+          [
+            "Learn the purpose",
+            "认识用途"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.cdc.gov/condom-use/resources/dental-dam.html"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-prevention-08",
+      "category": "prevention",
+      "question": [
+        "A person has a latex allergy. What should they look for in a condom?",
+        "对乳胶过敏的人选择安全套时，应注意哪一点？"
+      ],
+      "options": [
+        [
+          "Any latex condom if it has a different colour",
+          "只要颜色不同，乳胶安全套就可以"
+        ],
+        [
+          "A used latex condom that has been washed",
+          "清洗过的二手乳胶安全套"
+        ],
+        [
+          "A latex condom with extra perfume",
+          "添加更多香料的乳胶安全套"
+        ],
+        [
+          "A suitable synthetic latex-free material, such as polyurethane",
+          "合适的合成非乳胶材质，例如聚氨酯"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "Synthetic latex-free options are available. Check the material and product directions rather than assuming all condoms are identical.",
+        "有合成非乳胶材质可供选择。应核对材质和说明，不能假设所有安全套都一样。"
+      ],
+      "visual": {
+        "kind": "barrier",
+        "labels": [
+          [
+            "Material check",
+            "材质检查"
+          ],
+          [
+            "Personal needs",
+            "个人需要"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.healthywa.wa.gov.au/Articles/A_E/Condoms"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-prevention-09",
+      "category": "prevention",
+      "question": [
+        "Why can condoms reduce STI risk without removing every risk?",
+        "为什么安全套可以降低性传播感染风险，却无法消除全部风险？"
+      ],
+      "options": [
+        [
+          "Some infections can spread through skin that the condom does not cover.",
+          "某些感染可通过安全套未覆盖的皮肤传播。"
+        ],
+        [
+          "They only work when both partners have no symptoms.",
+          "只有双方都没有症状时才有效。"
+        ],
+        [
+          "Every STI is spread only through blood.",
+          "所有性传播感染都只通过血液传播。"
+        ],
+        [
+          "They treat infections instead of creating a barrier.",
+          "它们通过治疗感染而不是屏障作用来保护。"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "A condom protects the area it covers. Skin-to-skin infections can involve uncovered areas, so protection is not absolute.",
+        "安全套保护其覆盖的部位；经皮肤接触传播的感染可能涉及未覆盖区域，因此保护并非绝对。"
+      ],
+      "visual": {
+        "kind": "barrier",
+        "labels": [
+          [
+            "Barrier use",
+            "屏障使用"
+          ],
+          [
+            "Risk reduction",
+            "降低风险"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.healthywa.wa.gov.au/Articles/A_E/Condoms",
+        "https://www.cdc.gov/condom-use/"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "id": "av-prevention-10",
+      "category": "prevention",
+      "question": [
+        "A condom breaks during sex. Which response is appropriate?",
+        "亲密行为中发现安全套破裂，哪种处理更合适？"
+      ],
+      "options": [
+        [
+          "Ignore it if neither person has symptoms.",
+          "双方没有症状就可以忽略。"
+        ],
+        [
+          "Stop, replace it, and seek prompt advice about pregnancy or STI risk.",
+          "先停止并更换，同时及时咨询妊娠或感染风险。"
+        ],
+        [
+          "Keep using it until the activity is over.",
+          "继续使用，直到活动结束。"
+        ],
+        [
+          "Assume washing afterwards removes every risk.",
+          "认为事后清洗能消除所有风险。"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "Condom failure may require time-sensitive contraception or sexual-health advice. A clinician or pharmacist can explain the appropriate next steps.",
+        "安全套失效后，避孕或性健康处理可能有时间要求。医生或药师可以说明适当的下一步。"
+      ],
+      "visual": {
+        "kind": "care",
+        "labels": [
+          [
+            "Unexpected problem",
+            "意外情况"
+          ],
+          [
+            "Next step",
+            "下一步"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.cdc.gov/condom-use/",
+        "https://www.healthdirect.gov.au/healthy-living/contraception/condoms"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "id": "av-testing-01",
+      "category": "testing",
+      "question": [
+        "An adult feels well and has no symptoms. What can be concluded about STIs?",
+        "一名成年人感觉良好且没有症状，关于性传播感染可以得出什么结论？"
+      ],
+      "options": [
+        [
+          "Every STI can be ruled out.",
+          "可以排除所有性传播感染。"
+        ],
+        [
+          "Their partner must also be infection-free.",
+          "其伴侣也一定没有感染。"
+        ],
+        [
+          "No symptoms alone cannot rule out an STI.",
+          "单凭没有症状，不能排除性传播感染。"
+        ],
+        [
+          "Testing can never be useful.",
+          "检测永远没有必要。"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "Some STIs cause no noticeable symptoms. Testing advice depends on exposure and individual circumstances.",
+        "某些性传播感染没有明显症状，检测建议取决于接触情况和个人情况。"
+      ],
+      "visual": {
+        "kind": "test",
+        "labels": [
+          [
+            "How you feel",
+            "身体感受"
+          ],
+          [
+            "What a test checks",
+            "检测内容"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.health.gov.au/sti/testing"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-testing-02",
+      "category": "testing",
+      "question": [
+        "Which samples may be used for STI testing?",
+        "性传播感染检测可能使用哪些样本？"
+      ],
+      "options": [
+        [
+          "A hair sample is required for every STI.",
+          "所有性传播感染都必须用头发样本。"
+        ],
+        [
+          "Only a photograph is needed for every STI.",
+          "所有性传播感染都只需要照片。"
+        ],
+        [
+          "There is one identical sample for all STI tests.",
+          "所有性传播感染检测都使用完全相同的样本。"
+        ],
+        [
+          "Urine, blood or swabs, depending on the test",
+          "根据检测项目，使用尿液、血液或拭子样本"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "Different tests need different samples. A healthcare professional selects tests appropriate to the situation.",
+        "不同检测需要不同样本，医护人员会根据具体情况选择合适的项目。"
+      ],
+      "visual": {
+        "kind": "test",
+        "labels": [
+          [
+            "Sample options",
+            "样本选择"
+          ],
+          [
+            "Laboratory",
+            "实验室"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.healthdirect.gov.au/procedures/health-screenings/stis-screening-tests"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-testing-03",
+      "category": "testing",
+      "question": [
+        "Why might a clinician ask what kinds of sexual contact someone has had?",
+        "医护人员为什么可能询问一个人经历过哪些类型的性接触？"
+      ],
+      "options": [
+        [
+          "To help choose appropriate tests and sampling sites",
+          "帮助选择合适的检测和采样部位"
+        ],
+        [
+          "To determine their moral character",
+          "判断其道德品行"
+        ],
+        [
+          "To guarantee that no tests will be needed",
+          "保证不需要任何检测"
+        ],
+        [
+          "To replace all laboratory testing with an opinion",
+          "用个人看法替代所有实验室检测"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "Exposure details can help guide testing, including whether urine, blood or a throat, vaginal or anal swab is appropriate.",
+        "接触情况可以帮助选择检测，例如尿液、血液，以及咽部、阴道或肛门拭子是否适用。"
+      ],
+      "visual": {
+        "kind": "communication",
+        "labels": [
+          [
+            "Health conversation",
+            "健康沟通"
+          ],
+          [
+            "An appointment",
+            "一次就诊"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.healthdirect.gov.au/procedures/health-screenings/stis-screening-tests"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "id": "av-testing-04",
+      "category": "testing",
+      "question": [
+        "An HIV test is taken very soon after a possible exposure. What is important to understand?",
+        "可能接触HIV后很快就做了检测，需要了解什么？"
+      ],
+      "options": [
+        [
+          "Every test detects infection immediately.",
+          "所有检测都能立即发现感染。"
+        ],
+        [
+          "A test may be too early; professional advice about repeat testing can be needed.",
+          "检测可能过早，需要咨询是否应复查。"
+        ],
+        [
+          "One negative test also rules out every other STI.",
+          "一次阴性检测也能排除其他所有性传播感染。"
+        ],
+        [
+          "The same test timing applies to every test and exposure.",
+          "所有检测及接触情况都适用同一个检测时间。"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "HIV tests have a window period that depends on the test. An early negative result may not exclude a recent infection; seek professional advice about next steps.",
+        "HIV检测存在与检测方法有关的窗口期。过早的阴性结果可能无法排除近期感染，应咨询医护人员了解下一步。"
+      ],
+      "visual": {
+        "kind": "test",
+        "labels": [
+          [
+            "Exposure",
+            "接触情况"
+          ],
+          [
+            "Test timing",
+            "检测时间"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.healthdirect.gov.au/conditions/sexually-transmitted-infections-sti/hiv-infection-and-aids"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "id": "av-testing-05",
+      "category": "testing",
+      "question": [
+        "What should someone with a cervix remember after HPV vaccination?",
+        "有宫颈的人接种HPV疫苗后，应记住什么？"
+      ],
+      "options": [
+        [
+          "Vaccination replaces every future screening test.",
+          "接种疫苗能替代今后所有筛查。"
+        ],
+        [
+          "The vaccine checks the cervix for current cell changes.",
+          "疫苗会检测宫颈当前的细胞变化。"
+        ],
+        [
+          "Continue to follow cervical-screening recommendations that apply to them.",
+          "仍应遵循适用于自己的宫颈筛查建议。"
+        ],
+        [
+          "Any unusual bleeding can now be ignored.",
+          "之后任何异常出血都可以忽略。"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "HPV vaccination does not protect against every cancer-related HPV type. Vaccination and recommended screening have different roles.",
+        "HPV疫苗不能覆盖所有与癌症有关的HPV类型，疫苗接种和建议的筛查承担不同作用。"
+      ],
+      "visual": {
+        "kind": "test",
+        "labels": [
+          [
+            "Vaccination",
+            "疫苗接种"
+          ],
+          [
+            "Next steps",
+            "下一步"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.healthdirect.gov.au/procedures/health-screenings/cervical-screening-test"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-testing-06",
+      "category": "testing",
+      "question": [
+        "Which measure can help prevent hepatitis B infection?",
+        "哪项措施可以帮助预防乙型肝炎病毒感染？"
+      ],
+      "options": [
+        [
+          "Taking any leftover antibiotic",
+          "随意服用剩余抗生素"
+        ],
+        [
+          "Relying only on the absence of symptoms",
+          "只依靠没有症状来判断"
+        ],
+        [
+          "Using a home quiz as protection",
+          "把在线测验当作防护措施"
+        ],
+        [
+          "Hepatitis B vaccination",
+          "接种乙肝疫苗"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "Vaccination can prevent hepatitis B. Eligibility and vaccination history can be discussed with a healthcare professional.",
+        "疫苗可以预防乙肝，可与医护人员核对接种记录和自身是否需要接种。"
+      ],
+      "visual": {
+        "kind": "care",
+        "labels": [
+          [
+            "Prevention",
+            "预防"
+          ],
+          [
+            "Health record",
+            "健康记录"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.cdc.gov/hepatitis-b/prevention/index.html"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-testing-07",
+      "category": "testing",
+      "question": [
+        "What is the main role of an HPV vaccine?",
+        "HPV疫苗的主要作用是什么？"
+      ],
+      "options": [
+        [
+          "Preventing new infections with HPV types covered by the vaccine",
+          "预防疫苗所覆盖HPV类型的新感染"
+        ],
+        [
+          "Treating every HPV infection already present",
+          "治疗所有已经存在的HPV感染"
+        ],
+        [
+          "Diagnosing cervical cancer",
+          "诊断宫颈癌"
+        ],
+        [
+          "Providing protection against every STI",
+          "预防所有性传播感染"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "HPV vaccination is preventive. It does not treat an existing HPV infection or disease.",
+        "HPV疫苗用于预防，不能治疗已经存在的HPV感染或相关疾病。"
+      ],
+      "visual": {
+        "kind": "care",
+        "labels": [
+          [
+            "Vaccine purpose",
+            "疫苗用途"
+          ],
+          [
+            "A clinic visit",
+            "一次就诊"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.cdc.gov/hpv/hcp/vaccination-considerations/index.html"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-testing-08",
+      "category": "testing",
+      "question": [
+        "Does a cervical screening test check for every STI?",
+        "一次宫颈筛查能检查所有性传播感染吗？"
+      ],
+      "options": [
+        [
+          "Yes, it checks every infection in the body.",
+          "能，它能检查全身所有感染。"
+        ],
+        [
+          "No. Other STIs may need separate tests.",
+          "不能，其他性传播感染可能需要单独检测。"
+        ],
+        [
+          "Yes, it also replaces all blood tests.",
+          "能，它也能替代所有血液检测。"
+        ],
+        [
+          "Yes, but only when there are symptoms.",
+          "能，但仅在有症状时。"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "Cervical screening looks for HPV-related cervical risk. It is not a comprehensive test for other STIs.",
+        "宫颈筛查用于评估与HPV有关的宫颈风险，并不是其他性传播感染的全面检测。"
+      ],
+      "visual": {
+        "kind": "test",
+        "labels": [
+          [
+            "Test purpose",
+            "检测目的"
+          ],
+          [
+            "Different checks",
+            "不同检查"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.qld.gov.au/health/condition/infections-and-parasites/viral-infections/human-papilloma-virus-hpv"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "id": "av-testing-09",
+      "category": "testing",
+      "question": [
+        "After an STI diagnosis, what support may a clinic offer for telling partners?",
+        "确诊性传播感染后，诊所可能为通知伴侣提供什么帮助？"
+      ],
+      "options": [
+        [
+          "A requirement to post the diagnosis publicly",
+          "要求把诊断公开发布到网上"
+        ],
+        [
+          "Instructions to accuse a partner without evidence",
+          "要求在没有证据时指责伴侣"
+        ],
+        [
+          "Advice about partner notification, including anonymous services where available",
+          "提供伴侣通知建议，包括可用的匿名通知服务"
+        ],
+        [
+          "A guarantee that partners never need advice or testing",
+          "保证伴侣永远不需要咨询或检测"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "Partner notification helps people access testing or treatment. Clinics can explain practical and confidential notification options.",
+        "通知伴侣有助于其获得检测或治疗，诊所可以说明实用、注重隐私的通知方式。"
+      ],
+      "visual": {
+        "kind": "privacy",
+        "labels": [
+          [
+            "Private conversation",
+            "私下沟通"
+          ],
+          [
+            "Support options",
+            "支持方式"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.healthdirect.gov.au/procedures/health-screenings/stis-screening-tests"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "id": "av-testing-10",
+      "category": "testing",
+      "question": [
+        "Which statement about STI treatment is accurate?",
+        "关于性传播感染的治疗，哪句话准确？"
+      ],
+      "options": [
+        [
+          "Every STI is cured by the same antibiotic.",
+          "所有感染都可用同一种抗生素治愈。"
+        ],
+        [
+          "No STI can ever be treated.",
+          "所有感染都完全无法治疗。"
+        ],
+        [
+          "Treatment is unnecessary whenever symptoms disappear.",
+          "只要症状消失，就不需要治疗。"
+        ],
+        [
+          "Some STIs can be cured; others can be managed with treatment.",
+          "某些感染可以治愈，另一些可以通过治疗控制。"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "Treatment depends on the infection. A healthcare professional can explain the diagnosis, treatment and follow-up.",
+        "治疗取决于感染类型，医护人员会说明诊断、治疗和后续安排。"
+      ],
+      "visual": {
+        "kind": "care",
+        "labels": [
+          [
+            "Diagnosis",
+            "诊断"
+          ],
+          [
+            "Treatment plan",
+            "治疗计划"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.healthdirect.gov.au/procedures/health-screenings/stis-screening-tests"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-anatomy-01",
+      "category": "anatomy",
+      "question": [
+        "Which organs release eggs during ovulation?",
+        "排卵时，由哪些器官释放卵子？"
+      ],
+      "options": [
+        [
+          "The ovaries",
+          "卵巢"
+        ],
+        [
+          "The uterus",
+          "子宫"
+        ],
+        [
+          "The bladder",
+          "膀胱"
+        ],
+        [
+          "The cervix",
+          "宫颈"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "Eggs mature in the ovaries. Ovulation is the release of an egg.",
+        "卵子在卵巢内发育成熟，排卵是释放卵子的过程。"
+      ],
+      "visual": {
+        "kind": "anatomy-female",
+        "labels": [
+          [
+            "Body map",
+            "身体示意"
+          ],
+          [
+            "Structure",
+            "结构"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.healthdirect.gov.au/anatomy/female-reproductive-system"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-anatomy-02",
+      "category": "anatomy",
+      "question": [
+        "In a typical pregnancy, where does an embryo implant and develop?",
+        "在通常的妊娠中，胚胎在哪里着床并发育？"
+      ],
+      "options": [
+        [
+          "In the bladder",
+          "在膀胱内"
+        ],
+        [
+          "In the uterus",
+          "在子宫内"
+        ],
+        [
+          "In the urethra",
+          "在尿道内"
+        ],
+        [
+          "In the vagina",
+          "在阴道内"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "The uterus has a lining that can support implantation and pregnancy.",
+        "子宫内膜可以支持胚胎着床和妊娠。"
+      ],
+      "visual": {
+        "kind": "anatomy-female",
+        "labels": [
+          [
+            "Reproduction",
+            "生殖"
+          ],
+          [
+            "Body structures",
+            "身体结构"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.healthdirect.gov.au/anatomy/female-reproductive-system"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-anatomy-03",
+      "category": "anatomy",
+      "question": [
+        "What is the cervix?",
+        "宫颈是什么？"
+      ],
+      "options": [
+        [
+          "A gland that makes sperm",
+          "产生精子的腺体"
+        ],
+        [
+          "The tube that carries urine from the bladder",
+          "把尿液从膀胱排出的管道"
+        ],
+        [
+          "The lower part of the uterus that connects with the vagina",
+          "子宫与阴道相连的下部"
+        ],
+        [
+          "The outer skin of the abdomen",
+          "腹部外层皮肤"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "The cervix is the lower part of the uterus, at its connection with the vagina.",
+        "宫颈位于子宫下部，是子宫与阴道相连的部位。"
+      ],
+      "visual": {
+        "kind": "anatomy-female",
+        "labels": [
+          [
+            "Connections",
+            "相互连接"
+          ],
+          [
+            "Body map",
+            "身体示意"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.healthdirect.gov.au/anatomy/female-reproductive-system"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-anatomy-04",
+      "category": "anatomy",
+      "question": [
+        "Which description matches the vagina?",
+        "下列哪项描述符合阴道？"
+      ],
+      "options": [
+        [
+          "The organ that releases eggs",
+          "释放卵子的器官"
+        ],
+        [
+          "The organ that stores urine",
+          "储存尿液的器官"
+        ],
+        [
+          "A tube that carries sperm from the testes",
+          "从睾丸运输精子的管道"
+        ],
+        [
+          "A muscular canal connecting the cervix with the outside of the body",
+          "连接宫颈与体外的肌性管道"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "The vagina is a muscular canal. It is different from the uterus, ovaries and urinary system.",
+        "阴道是肌性管道，与子宫、卵巢和泌尿系统不同。"
+      ],
+      "visual": {
+        "kind": "anatomy-female",
+        "labels": [
+          [
+            "Anatomy basics",
+            "基础生理"
+          ],
+          [
+            "Function",
+            "功能"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.healthdirect.gov.au/anatomy/female-reproductive-system"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-anatomy-05",
+      "category": "anatomy",
+      "question": [
+        "What is shed during a menstrual period?",
+        "月经期间主要排出的是什么？"
+      ],
+      "options": [
+        [
+          "Part of the uterine lining with blood",
+          "部分子宫内膜及血液"
+        ],
+        [
+          "The whole uterus",
+          "整个子宫"
+        ],
+        [
+          "The bladder lining every month",
+          "每月全部膀胱内膜"
+        ],
+        [
+          "The ovaries themselves",
+          "卵巢本身"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "If pregnancy does not occur, the built-up uterine lining is shed during menstruation.",
+        "没有发生妊娠时，增厚的子宫内膜会在月经期间脱落排出。"
+      ],
+      "visual": {
+        "kind": "calendar",
+        "labels": [
+          [
+            "Cycle changes",
+            "周期变化"
+          ],
+          [
+            "Body knowledge",
+            "身体知识"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.healthdirect.gov.au/anatomy/female-reproductive-system"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-anatomy-06",
+      "category": "anatomy",
+      "question": [
+        "Where are sperm produced?",
+        "精子在哪里产生？"
+      ],
+      "options": [
+        [
+          "In the bladder",
+          "在膀胱"
+        ],
+        [
+          "In the testes",
+          "在睾丸"
+        ],
+        [
+          "In the prostate alone",
+          "只在前列腺"
+        ],
+        [
+          "In the urethra",
+          "在尿道"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "The testes produce sperm and the hormone testosterone.",
+        "睾丸产生精子，也分泌睾酮。"
+      ],
+      "visual": {
+        "kind": "anatomy-male",
+        "labels": [
+          [
+            "Body map",
+            "身体示意"
+          ],
+          [
+            "Structure",
+            "结构"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.healthdirect.gov.au/anatomy/male-reproductive-system"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-anatomy-07",
+      "category": "anatomy",
+      "question": [
+        "Which structure helps sperm mature after they leave the testes?",
+        "精子离开睾丸后，哪个结构有助于其成熟？"
+      ],
+      "options": [
+        [
+          "The bladder",
+          "膀胱"
+        ],
+        [
+          "The stomach",
+          "胃"
+        ],
+        [
+          "The epididymis",
+          "附睾"
+        ],
+        [
+          "The kidney",
+          "肾脏"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "The epididymis is a coiled tube beside the testis where sperm mature.",
+        "附睾是位于睾丸旁的盘曲管道，精子在此进一步成熟。"
+      ],
+      "visual": {
+        "kind": "anatomy-male",
+        "labels": [
+          [
+            "Pathway",
+            "运输路径"
+          ],
+          [
+            "Function",
+            "功能"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.healthdirect.gov.au/anatomy/male-reproductive-system"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "id": "av-anatomy-08",
+      "category": "anatomy",
+      "question": [
+        "What is the main role of the vas deferens?",
+        "输精管的主要作用是什么？"
+      ],
+      "options": [
+        [
+          "To store urine",
+          "储存尿液"
+        ],
+        [
+          "To release eggs",
+          "释放卵子"
+        ],
+        [
+          "To make menstrual blood",
+          "产生月经血"
+        ],
+        [
+          "To transport sperm from the epididymis towards the urethra",
+          "把精子从附睾向尿道方向运输"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "The vas deferens carries sperm along part of the reproductive pathway.",
+        "输精管负责在生殖通路中运输精子。"
+      ],
+      "visual": {
+        "kind": "anatomy-male",
+        "labels": [
+          [
+            "Anatomy basics",
+            "基础生理"
+          ],
+          [
+            "Body structures",
+            "身体结构"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.healthdirect.gov.au/anatomy/male-reproductive-system"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "id": "av-anatomy-09",
+      "category": "anatomy",
+      "question": [
+        "What does the prostate gland contribute to semen?",
+        "前列腺为精液提供什么？"
+      ],
+      "options": [
+        [
+          "Fluid that helps support sperm",
+          "有助于支持精子的液体"
+        ],
+        [
+          "It produces sperm.",
+          "它产生精子。"
+        ],
+        [
+          "It stores urine between trips to the toilet.",
+          "它在排尿间隔储存尿液。"
+        ],
+        [
+          "It carries urine from the kidneys to the bladder.",
+          "它把尿液从肾脏运到膀胱。"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "The prostate produces fluid that forms part of semen. Sperm themselves are produced in the testes.",
+        "前列腺分泌的液体是精液的一部分，精子本身由睾丸产生。"
+      ],
+      "visual": {
+        "kind": "anatomy-male",
+        "labels": [
+          [
+            "Glands",
+            "腺体"
+          ],
+          [
+            "Different roles",
+            "不同作用"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.healthdirect.gov.au/anatomy/male-reproductive-system"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-anatomy-10",
+      "category": "anatomy",
+      "question": [
+        "Which physical process contributes to an erection?",
+        "哪个生理过程参与勃起？"
+      ],
+      "options": [
+        [
+          "Urine entering erectile tissue",
+          "尿液进入勃起组织"
+        ],
+        [
+          "Increased blood filling spongy erectile tissue",
+          "更多血液充盈海绵样勃起组织"
+        ],
+        [
+          "Semen filling the bladder",
+          "精液充满膀胱"
+        ],
+        [
+          "All blood leaving the penis",
+          "所有血液离开阴茎"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "Spongy erectile tissue can fill with blood as part of the erection response.",
+        "海绵样勃起组织可以充血，这是勃起反应的一部分。"
+      ],
+      "visual": {
+        "kind": "heart",
+        "labels": [
+          [
+            "Body response",
+            "身体反应"
+          ],
+          [
+            "How it works",
+            "运作方式"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.healthdirect.gov.au/anatomy/male-reproductive-system"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-wellbeing-01",
+      "category": "wellbeing",
+      "question": [
+        "An adult notices less interest in intimacy during a very stressful period. Which explanation is possible?",
+        "一位成年人在压力很大的时期，对亲密行为的兴趣降低。哪种解释是可能的？"
+      ],
+      "options": [
+        [
+          "Stress can influence sexual desire",
+          "压力可能影响性欲"
+        ],
+        [
+          "Desire is unaffected by daily circumstances",
+          "性欲完全不受生活处境影响"
+        ],
+        [
+          "This alone proves the relationship is over",
+          "仅凭这一点就能证明关系已结束"
+        ],
+        [
+          "A lower desire always has one identical cause",
+          "性欲降低总是只有同一种原因"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "Stress can affect desire and wellbeing. A change does not reveal a single cause on its own.",
+        "压力可能影响性欲和身心状态。单一变化本身无法说明唯一原因。"
+      ],
+      "visual": {
+        "kind": "heart",
+        "labels": [
+          [
+            "Workload",
+            "工作负担"
+          ],
+          [
+            "Stress",
+            "压力"
+          ],
+          [
+            "Wellbeing",
+            "身心状态"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.healthdirect.gov.au/symptoms/stress"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-wellbeing-02",
+      "category": "wellbeing",
+      "question": [
+        "Two healthy adults describe different levels of sexual desire. Which statement is accurate?",
+        "两位健康的成年人描述了不同程度的性欲。哪种说法准确？"
+      ],
+      "options": [
+        [
+          "Everyone should want the same amount of sex",
+          "所有人都应有完全相同的需求"
+        ],
+        [
+          "Desire differs between people and can change over time",
+          "性欲因人而异，也可能随时间改变"
+        ],
+        [
+          "The person with less desire must be unwell",
+          "需求较少的人一定生病了"
+        ],
+        [
+          "Desire stays fixed throughout adult life",
+          "成年后的性欲永远固定不变"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "There is individual variation in desire. Personal context and whether a change causes concern matter.",
+        "性欲存在个体差异。个人处境，以及变化是否令人困扰，都值得考虑。"
+      ],
+      "visual": {
+        "kind": "heart",
+        "labels": [
+          [
+            "Person A",
+            "甲"
+          ],
+          [
+            "Person B",
+            "乙"
+          ],
+          [
+            "Different patterns",
+            "不同模式"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.healthdirect.gov.au/conditions/female-health/loss-of-female-libido"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-wellbeing-03",
+      "category": "wellbeing",
+      "question": [
+        "New parents notice a change in sexual interest. Which factor could contribute?",
+        "新手父母发现自己的性兴趣发生变化。哪种因素可能参与其中？"
+      ],
+      "options": [
+        [
+          "A guaranteed permanent loss of affection",
+          "必然是永久失去感情"
+        ],
+        [
+          "The baby’s birth month alone",
+          "仅由孩子出生月份决定"
+        ],
+        [
+          "Tiredness, stress and hormonal changes",
+          "疲劳、压力及激素变化"
+        ],
+        [
+          "A fixed rule that applies identically to every parent",
+          "完全相同地适用于所有父母的固定规则"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "Life after a baby can involve fatigue, stress and hormone changes, which may affect desire.",
+        "生育后的生活可能伴随疲劳、压力和激素变化，这些因素都可能影响性欲。"
+      ],
+      "visual": {
+        "kind": "calendar",
+        "labels": [
+          [
+            "New routines",
+            "新作息"
+          ],
+          [
+            "Rest",
+            "休息"
+          ],
+          [
+            "Family changes",
+            "家庭变化"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.nhs.uk/symptoms/loss-of-libido/"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-wellbeing-04",
+      "category": "wellbeing",
+      "question": [
+        "An adult thinks a prescribed medicine is affecting desire. What is the appropriate next step?",
+        "一位成年人怀疑处方药影响了性欲。恰当的下一步是什么？"
+      ],
+      "options": [
+        [
+          "Stop every medicine without advice",
+          "不咨询就停用所有药物"
+        ],
+        [
+          "Double the dose to test the effect",
+          "自行加倍剂量测试影响"
+        ],
+        [
+          "Assume medicines can never affect sexual function",
+          "认定药物绝不会影响性功能"
+        ],
+        [
+          "Discuss the concern with the prescriber",
+          "向开药的医护人员说明顾虑"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "Some medicines affect sexual wellbeing. A prescriber can review options; do not change prescribed treatment on your own.",
+        "某些药物会影响性健康。可由开药人员评估选择，不应自行调整处方治疗。"
+      ],
+      "visual": {
+        "kind": "care",
+        "labels": [
+          [
+            "A medicine",
+            "一种药物"
+          ],
+          [
+            "A new concern",
+            "新的顾虑"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.healthdirect.gov.au/conditions/male-health/loss-of-male-libido"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "id": "av-wellbeing-05",
+      "category": "wellbeing",
+      "question": [
+        "Someone feels anxious about having to perform perfectly during intimacy. What can be true?",
+        "有人因为觉得亲密行为必须“表现完美”而焦虑。哪种情况可能成立？"
+      ],
+      "options": [
+        [
+          "Anxiety can interfere with sexual response",
+          "焦虑可能影响性反应"
+        ],
+        [
+          "Anxiety always improves sexual response",
+          "焦虑总会改善性反应"
+        ],
+        [
+          "Only physical factors can affect sexual response",
+          "只有身体因素才能影响性反应"
+        ],
+        [
+          "A difficult experience proves permanent dysfunction",
+          "一次不顺利就证明永久性功能障碍"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "Sexual response can be influenced by psychological, relationship and physical factors, including anxiety.",
+        "性反应可能受到心理、关系和身体因素影响，其中包括焦虑。"
+      ],
+      "visual": {
+        "kind": "heart",
+        "labels": [
+          [
+            "Expectations",
+            "期待"
+          ],
+          [
+            "Nerves",
+            "紧张"
+          ],
+          [
+            "Body response",
+            "身体反应"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.healthdirect.gov.au/conditions/female-health/difficulty-reaching-female-orgasm"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "id": "av-wellbeing-06",
+      "category": "wellbeing",
+      "question": [
+        "An adult is exhausted and wants to support their sexual wellbeing. Which habit may help?",
+        "一位成年人感到疲惫，想照顾自己的性健康。哪种习惯可能有帮助？"
+      ],
+      "options": [
+        [
+          "Ignore tiredness and increase pressure to perform",
+          "忽视疲惫，增加表现压力"
+        ],
+        [
+          "Make room for rest and better sleep",
+          "为休息和更好的睡眠留出空间"
+        ],
+        [
+          "Expect one late night to reset every concern",
+          "期待熬一晚就解决所有困扰"
+        ],
+        [
+          "Use a universal sex-frequency target as a health test",
+          "把统一的性生活频率当成健康测试"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "Tiredness can affect desire. Rest and sleep support wellbeing, although they do not guarantee a particular level of desire.",
+        "疲劳可能影响性欲。休息和睡眠有助于身心状态，但不能保证某种性欲水平。"
+      ],
+      "visual": {
+        "kind": "calendar",
+        "labels": [
+          [
+            "A busy day",
+            "忙碌的一天"
+          ],
+          [
+            "Daytime",
+            "白天"
+          ],
+          [
+            "Evening",
+            "晚间"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.healthdirect.gov.au/conditions/female-health/loss-of-female-libido"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-wellbeing-07",
+      "category": "wellbeing",
+      "question": [
+        "A person feels self-conscious about their body during intimacy. Which statement is accurate?",
+        "有人在亲密相处时对自己的身体感到不自在。哪种说法准确？"
+      ],
+      "options": [
+        [
+          "Body image never affects intimacy",
+          "身体形象绝不影响亲密感"
+        ],
+        [
+          "Every concern must have a purely hormonal cause",
+          "所有顾虑都必然只有激素原因"
+        ],
+        [
+          "Body image concerns can influence sexual wellbeing",
+          "对身体形象的担忧可能影响性健康"
+        ],
+        [
+          "Comparing bodies online always resolves the concern",
+          "上网比较身体总能解决顾虑"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "How someone feels about their body can affect desire and comfort. It is one of several possible influences.",
+        "一个人对自己身体的感受可能影响性欲与舒适度，这是多种可能因素之一。"
+      ],
+      "visual": {
+        "kind": "heart",
+        "labels": [
+          [
+            "Body image",
+            "身体形象"
+          ],
+          [
+            "Feelings",
+            "感受"
+          ],
+          [
+            "Connection",
+            "联结"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.healthdirect.gov.au/conditions/female-health/loss-of-female-libido"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-wellbeing-08",
+      "category": "wellbeing",
+      "question": [
+        "Partners want closeness on a day when neither wants sex. Which option can still express intimacy?",
+        "伴侣双方今天都不想发生性行为，但希望保持亲近。哪种做法仍可以表达亲密？"
+      ],
+      "options": [
+        [
+          "Insisting that closeness must involve sex",
+          "坚持亲近必须包含性行为"
+        ],
+        [
+          "Testing the relationship by withholding all conversation",
+          "完全拒绝交谈，以此测试关系"
+        ],
+        [
+          "Treating a quiet day as proof of no affection",
+          "把平静的一天视为没有感情的证据"
+        ],
+        [
+          "Sharing affectionate time in ways both enjoy",
+          "以双方都喜欢的方式温柔相处"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "Emotional closeness and mutually welcomed affection can support intimacy as well as sexual activity.",
+        "情感上的亲近和双方欢迎的关爱，同样可以维系亲密关系。"
+      ],
+      "visual": {
+        "kind": "communication",
+        "labels": [
+          [
+            "Time together",
+            "相处时间"
+          ],
+          [
+            "Closeness",
+            "亲近"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.healthdirect.gov.au/healthy-living/emotional-wellbeing/building-and-maintaining-healthy-relationships"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-wellbeing-09",
+      "category": "wellbeing",
+      "question": [
+        "A man assumes he should always want sex and feels ashamed when he does not. Which response is more accurate?",
+        "一名男性认为自己应该一直想发生性行为，没有欲望时感到羞愧。哪种认识更准确？"
+      ],
+      "options": [
+        [
+          "Desire varies; a gender stereotype is not a health standard",
+          "性欲会变化，性别刻板印象不是健康标准"
+        ],
+        [
+          "All men should have constant sexual desire",
+          "所有男性都应持续保持性欲"
+        ],
+        [
+          "Low interest always means a lack of masculinity",
+          "兴趣较低总表示不够男性化"
+        ],
+        [
+          "Partners should decide his desired frequency for him",
+          "伴侣应替他决定欲望频率"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "Sexual desire differs between people. Unrealistic expectations about men can create unnecessary shame.",
+        "性欲因人而异。对男性的不现实期待可能造成不必要的羞耻感。"
+      ],
+      "visual": {
+        "kind": "heart",
+        "labels": [
+          [
+            "Expectations",
+            "期待"
+          ],
+          [
+            "Personal experience",
+            "个人体验"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.healthdirect.gov.au/conditions/male-health/loss-of-male-libido"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-wellbeing-10",
+      "category": "wellbeing",
+      "question": [
+        "A persistent change in desire is worrying an adult. What can help clarify the situation?",
+        "持续的性欲变化让一位成年人感到担忧。什么有助于了解情况？"
+      ],
+      "options": [
+        [
+          "Choosing a diagnosis from a social-media poll",
+          "通过社交媒体投票选择诊断"
+        ],
+        [
+          "A discussion with a qualified healthcare professional",
+          "与合格的医疗专业人员沟通"
+        ],
+        [
+          "Assuming every change has the same treatment",
+          "认定所有变化都需要相同治疗"
+        ],
+        [
+          "Keeping the concern secret indefinitely",
+          "无限期隐瞒这项困扰"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "A healthcare professional can consider possible causes and appropriate options when a change is concerning.",
+        "当变化令人担忧时，医疗专业人员可以结合情况考虑可能原因与合适的选择。"
+      ],
+      "visual": {
+        "kind": "care",
+        "labels": [
+          [
+            "An ongoing change",
+            "持续变化"
+          ],
+          [
+            "Questions",
+            "疑问"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.nhs.uk/symptoms/loss-of-libido/"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "id": "av-life-stages-01",
+      "category": "life-stages",
+      "question": [
+        "What does perimenopause describe?",
+        "围绝经期描述的是哪个阶段？"
+      ],
+      "options": [
+        [
+          "The beginning of every monthly period",
+          "每次月经刚开始的阶段"
+        ],
+        [
+          "A type of sexually transmitted infection",
+          "一种性传播感染"
+        ],
+        [
+          "The transition around the final menstrual period",
+          "围绕最后一次月经的过渡阶段"
+        ],
+        [
+          "A condition caused only by childbirth",
+          "只由分娩造成的状况"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "Perimenopause is the transition towards menopause, when hormone levels and menstrual patterns can change.",
+        "围绝经期是向绝经转变的阶段，激素水平和月经模式可能发生变化。"
+      ],
+      "visual": {
+        "kind": "calendar",
+        "labels": [
+          [
+            "Life stages",
+            "人生阶段"
+          ],
+          [
+            "Changes over time",
+            "随时间变化"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.healthdirect.gov.au/conditions/female-health/perimenopause"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-life-stages-02",
+      "category": "life-stages",
+      "question": [
+        "Which menstrual change can occur during perimenopause?",
+        "围绝经期可能出现哪种月经变化？"
+      ],
+      "options": [
+        [
+          "Every person immediately stops bleeding forever.",
+          "所有人都会立即永久停经。"
+        ],
+        [
+          "Every cycle must become exactly the same length.",
+          "每次周期都必须变成完全一样长。"
+        ],
+        [
+          "Any change proves that pregnancy is impossible.",
+          "任何变化都能证明不可能怀孕。"
+        ],
+        [
+          "Periods may become less predictable.",
+          "月经可能变得不规律。"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "Cycles may change in timing or flow during perimenopause. A change alone does not confirm its cause.",
+        "围绝经期的周期时间或经量可能变化，但单凭变化不能确定原因。"
+      ],
+      "visual": {
+        "kind": "calendar",
+        "labels": [
+          [
+            "Cycle pattern",
+            "周期模式"
+          ],
+          [
+            "Personal changes",
+            "个人变化"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.healthdirect.gov.au/conditions/female-health/perimenopause"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-life-stages-03",
+      "category": "life-stages",
+      "question": [
+        "Which hormonal change can contribute to vaginal dryness around menopause?",
+        "绝经前后，哪种激素变化可能导致阴道干涩？"
+      ],
+      "options": [
+        [
+          "Lower oestrogen levels",
+          "雌激素水平降低"
+        ],
+        [
+          "A guaranteed rise in every hormone",
+          "所有激素必然同时升高"
+        ],
+        [
+          "A complete absence of all body hormones",
+          "全身所有激素完全消失"
+        ],
+        [
+          "A change in blood type",
+          "血型改变"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "Lower oestrogen can affect vaginal moisture and comfort. Dryness has other possible causes too.",
+        "雌激素降低可能影响阴道湿润度和舒适度，干涩也可能有其他原因。"
+      ],
+      "visual": {
+        "kind": "anatomy-female",
+        "labels": [
+          [
+            "Hormone changes",
+            "激素变化"
+          ],
+          [
+            "Comfort",
+            "舒适度"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.healthdirect.gov.au/symptoms/vaginal-dryness"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-life-stages-04",
+      "category": "life-stages",
+      "question": [
+        "Two people of a similar age have different menopause symptoms. What is accurate?",
+        "两名年龄相近的人更年期症状不同，哪句话准确？"
+      ],
+      "options": [
+        [
+          "One of them must be inventing the symptoms.",
+          "其中一人一定在编造症状。"
+        ],
+        [
+          "Symptoms and their impact can vary between people.",
+          "症状及其影响可以因人而异。"
+        ],
+        [
+          "Everyone must experience identical symptoms.",
+          "每个人都必须有完全相同的症状。"
+        ],
+        [
+          "Symptoms can only happen at one exact age.",
+          "症状只能发生在某一个固定年龄。"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "Menopause experiences differ. The frequency and severity of symptoms such as hot flushes are not the same for everyone.",
+        "更年期体验存在差异，潮热等症状的频率和严重程度并非人人相同。"
+      ],
+      "visual": {
+        "kind": "communication",
+        "labels": [
+          [
+            "Varied experiences",
+            "不同体验"
+          ],
+          [
+            "Individual needs",
+            "个人需要"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.healthdirect.gov.au/symptoms/hot-flushes-due-to-menopause"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-life-stages-05",
+      "category": "life-stages",
+      "question": [
+        "What can night sweats around menopause affect?",
+        "绝经前后的盗汗可能影响什么？"
+      ],
+      "options": [
+        [
+          "They always improve sleep quality.",
+          "它们总能改善睡眠质量。"
+        ],
+        [
+          "They prove that the body has no hormones left.",
+          "它们证明体内已没有任何激素。"
+        ],
+        [
+          "Sleep and how rested someone feels",
+          "睡眠以及休息后的精神状态"
+        ],
+        [
+          "They cannot interrupt sleep.",
+          "它们不会中断睡眠。"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "Night sweats can interrupt sleep. Symptoms affecting daily life or rest can be discussed with a clinician.",
+        "盗汗可能中断睡眠；若影响日常生活或休息，可以与医护人员讨论。"
+      ],
+      "visual": {
+        "kind": "care",
+        "labels": [
+          [
+            "Night-time changes",
+            "夜间变化"
+          ],
+          [
+            "Daily life",
+            "日常生活"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.healthdirect.gov.au/symptoms/hot-flushes-due-to-menopause"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-life-stages-06",
+      "category": "life-stages",
+      "question": [
+        "Periods become irregular during perimenopause. What should someone know about pregnancy?",
+        "围绝经期月经变得不规律时，应如何理解怀孕的可能性？"
+      ],
+      "options": [
+        [
+          "Irregular periods guarantee infertility.",
+          "月经不规律就能保证不会怀孕。"
+        ],
+        [
+          "One missed period proves menopause.",
+          "一次月经没来就能证明已经绝经。"
+        ],
+        [
+          "Contraception is never relevant at this stage.",
+          "这个阶段完全不需要考虑避孕。"
+        ],
+        [
+          "Pregnancy may still be possible.",
+          "仍然可能怀孕。"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "Ovulation can still occur during perimenopause. Discuss contraception if pregnancy is not wanted.",
+        "围绝经期仍可能排卵；若不希望怀孕，应咨询合适的避孕方式。"
+      ],
+      "visual": {
+        "kind": "calendar",
+        "labels": [
+          [
+            "Irregular cycles",
+            "不规律周期"
+          ],
+          [
+            "Future plans",
+            "未来计划"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.healthdirect.gov.au/conditions/female-health/perimenopause"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-life-stages-07",
+      "category": "life-stages",
+      "question": [
+        "After childbirth, can pregnancy happen before the first period returns?",
+        "分娩后，第一次月经恢复之前可能怀孕吗？"
+      ],
+      "options": [
+        [
+          "Yes. Ovulation can happen before that first period.",
+          "可以，排卵可能早于第一次月经。"
+        ],
+        [
+          "No, a period must always return first.",
+          "不可能，月经一定会先恢复。"
+        ],
+        [
+          "No, breastfeeding guarantees protection in every situation.",
+          "不可能，母乳喂养在任何情况下都能保证避孕。"
+        ],
+        [
+          "Only if the person already has a regular cycle.",
+          "只有月经已规律恢复时才有可能。"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "Fertility can return before periods resume after birth, including during breastfeeding. Contraception needs are individual.",
+        "产后生育能力可能在月经恢复前恢复，哺乳期间也可能如此，避孕需求应个别讨论。"
+      ],
+      "visual": {
+        "kind": "calendar",
+        "labels": [
+          [
+            "After birth",
+            "分娩之后"
+          ],
+          [
+            "Returning cycles",
+            "周期恢复"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.nhs.uk/baby/support-and-services/sex-and-contraception-after-birth/"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-life-stages-08",
+      "category": "life-stages",
+      "question": [
+        "What is a respectful approach to resuming sex after childbirth?",
+        "产后恢复性生活时，哪种做法尊重当事人的需要？"
+      ],
+      "options": [
+        [
+          "Use the same fixed deadline for every person.",
+          "要求每个人都在同一个固定期限恢复。"
+        ],
+        [
+          "Allow for physical recovery, comfort and individual readiness.",
+          "考虑身体恢复、舒适程度和个人意愿。"
+        ],
+        [
+          "Treat a partner's request as an obligation.",
+          "把伴侣的要求当作必须履行的义务。"
+        ],
+        [
+          "Ignore pain because birth has already happened.",
+          "因为已经分娩完毕，所以忽视疼痛。"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "Physical and emotional recovery vary after childbirth. Readiness and comfort should guide discussion, with clinical advice when needed.",
+        "产后的身心恢复因人而异，应围绕意愿和舒适度沟通，必要时咨询医护人员。"
+      ],
+      "visual": {
+        "kind": "communication",
+        "labels": [
+          [
+            "After birth",
+            "分娩之后"
+          ],
+          [
+            "Partners",
+            "伴侣"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.nhs.uk/pregnancy/labour-and-birth/early-days/"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-life-stages-09",
+      "category": "life-stages",
+      "question": [
+        "Sex continues to be painful after childbirth. Which response is sensible?",
+        "产后性生活持续疼痛，哪种做法合适？"
+      ],
+      "options": [
+        [
+          "Push through pain to prove recovery.",
+          "忍痛继续，以证明已经恢复。"
+        ],
+        [
+          "Assume ongoing pain never needs assessment.",
+          "认为持续疼痛永远不需要评估。"
+        ],
+        [
+          "Pause painful activity and discuss the pain with a clinician.",
+          "暂停引起疼痛的活动，并咨询医护人员。"
+        ],
+        [
+          "Choose a treatment solely from a quiz score.",
+          "只根据测验分数选择治疗。"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "Persistent pain deserves attention. A clinician can assess possible causes and discuss suitable support.",
+        "持续疼痛需要关注，医护人员可以评估可能原因并讨论适当的帮助。"
+      ],
+      "visual": {
+        "kind": "care",
+        "labels": [
+          [
+            "After birth",
+            "分娩之后"
+          ],
+          [
+            "Discomfort",
+            "不适"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.nhs.uk/baby/support-and-services/sex-and-contraception-after-birth/"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-life-stages-10",
+      "category": "life-stages",
+      "question": [
+        "Why can hormonal contraception make menopause harder to identify from periods alone?",
+        "为什么使用激素避孕方式时，单凭月经情况可能更难判断是否绝经？"
+      ],
+      "options": [
+        [
+          "It makes bleeding an exact measure of ovarian hormone levels.",
+          "它能让出血准确反映卵巢激素水平。"
+        ],
+        [
+          "It guarantees an immediate permanent menopause.",
+          "它能保证立即进入永久绝经。"
+        ],
+        [
+          "It makes the symptom history irrelevant.",
+          "它使症状变化情况变得毫无参考价值。"
+        ],
+        [
+          "Hormonal contraception can change the bleeding pattern.",
+          "激素避孕方式本身可能改变出血模式。"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "Hormonal contraception can alter periods. A clinician considers the wider situation rather than bleeding patterns alone.",
+        "激素避孕方式可能改变月经，医护人员会综合其他情况，而非仅凭出血模式判断。"
+      ],
+      "visual": {
+        "kind": "calendar",
+        "labels": [
+          [
+            "Medication context",
+            "用药背景"
+          ],
+          [
+            "Cycle information",
+            "周期信息"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.nhs.uk/medicines/hormone-replacement-therapy-hrt/when-to-take-hormone-replacement-therapy-hrt/"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "id": "av-care-01",
+      "category": "care",
+      "question": [
+        "Which detail makes an online sexual-health article easier to assess?",
+        "哪项信息让人更容易判断一篇网络性健康文章是否可靠？"
+      ],
+      "options": [
+        [
+          "A dramatic headline alone",
+          "只有夸张的标题"
+        ],
+        [
+          "A large number of comments alone",
+          "只有大量评论"
+        ],
+        [
+          "A named qualified author or clearly identified health publisher",
+          "注明合格作者或明确的健康机构发布方"
+        ],
+        [
+          "A promise that one answer suits everyone",
+          "承诺一种答案适用于所有人"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "A clear author or publisher helps you assess credibility. Reliable health information should also be evidence-based.",
+        "明确的作者或发布机构有助于判断可信度。可靠的健康信息也应有证据依据。"
+      ],
+      "visual": {
+        "kind": "care",
+        "labels": [
+          [
+            "An online article",
+            "网络文章"
+          ],
+          [
+            "A health claim",
+            "健康宣称"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.safetyandquality.gov.au/supporting-your-health-care/finding-good-health-information-online"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-care-02",
+      "category": "care",
+      "question": [
+        "A stranger says one product solved every sexual-health problem they had. What should you conclude?",
+        "一位陌生人称，某产品解决了自己所有性健康问题。你应该得出什么结论？"
+      ],
+      "options": [
+        [
+          "The result is guaranteed for every reader",
+          "每位读者都一定获得同样效果"
+        ],
+        [
+          "Personal stories remove the need for evidence",
+          "个人故事可以替代证据"
+        ],
+        [
+          "More emotional wording proves stronger science",
+          "措辞越煽情就越有科学依据"
+        ],
+        [
+          "One testimonial does not show it will work for everyone",
+          "一人的经历不能证明它对所有人都有效"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "Personal experiences may not be typical. Check reliable information and discuss individual care with a professional.",
+        "个人经历未必具有代表性。应查证可靠信息，并向专业人员讨论个人医疗选择。"
+      ],
+      "visual": {
+        "kind": "communication",
+        "labels": [
+          [
+            "One experience",
+            "一个人的经历"
+          ],
+          [
+            "A broad claim",
+            "广泛的宣称"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.safetyandquality.gov.au/supporting-your-health-care/finding-good-health-information-online"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "id": "av-care-03",
+      "category": "care",
+      "question": [
+        "Two health pages disagree. Which feature is most useful when comparing their reliability?",
+        "两个健康网页说法不同。比较其可靠性时，哪项特征最有用？"
+      ],
+      "options": [
+        [
+          "Transparent sources and qualified clinical review",
+          "公开透明的来源及合格的专业审核"
+        ],
+        [
+          "The brighter colour scheme",
+          "更鲜艳的配色"
+        ],
+        [
+          "The more confident advertising slogan",
+          "更自信的广告口号"
+        ],
+        [
+          "The page that repeats its claim most often",
+          "重复其说法最多次的网页"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "Evidence, attribution and appropriate expert review are more useful credibility signals than presentation alone.",
+        "证据、来源标注和适当的专业审核，比单纯的页面包装更有助于判断可信度。"
+      ],
+      "visual": {
+        "kind": "care",
+        "labels": [
+          [
+            "Page A",
+            "网页甲"
+          ],
+          [
+            "Page B",
+            "网页乙"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.healthdirect.gov.au/about-our-content"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "id": "av-care-04",
+      "category": "care",
+      "question": [
+        "An adult privately sends an intimate photo to one person. What permission does the recipient have?",
+        "一位成年人私下把亲密照片发给一个人。收件人获得了什么许可？"
+      ],
+      "options": [
+        [
+          "Permission to send it to a group chat",
+          "可以把照片发到群聊"
+        ],
+        [
+          "Only the agreed private sharing, not automatic onward sharing",
+          "仅限约定的私下分享，不自动包含转发许可"
+        ],
+        [
+          "Permission to post it after a breakup",
+          "分手后可以发布"
+        ],
+        [
+          "Permission for friends to view it without asking",
+          "无需询问就可以给朋友看"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "Sending an intimate image to one person does not grant permission to show or send it to others.",
+        "把亲密照片发给一个人，并不等于允许对方展示或转发给其他人。"
+      ],
+      "visual": {
+        "kind": "privacy",
+        "labels": [
+          [
+            "A private image",
+            "私密图片"
+          ],
+          [
+            "One recipient",
+            "一位收件人"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.esafety.gov.au/key-topics/image-based-abuse/faq-about-image-based-abuse"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-care-05",
+      "category": "care",
+      "question": [
+        "Someone threatens to share an adult’s intimate image without consent. Which response offers a route to support?",
+        "有人威胁未经同意公开一位成年人的亲密照片。哪种做法能帮助获得支持？"
+      ],
+      "options": [
+        [
+          "Assume a threat cannot be reported",
+          "认为只有威胁就不能举报"
+        ],
+        [
+          "Publish someone else’s image in retaliation",
+          "公开别人的照片作为报复"
+        ],
+        [
+          "Seek help through the platform and relevant reporting services",
+          "向平台和相关举报服务寻求帮助"
+        ],
+        [
+          "Assume sending the image removed all rights to seek help",
+          "认为发过照片就失去求助资格"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "Sharing or threatening to share intimate images without consent is image-based abuse. Support and reporting options exist.",
+        "未经同意分享或威胁分享亲密影像属于影像侵害，可以寻求支持并使用相关举报渠道。"
+      ],
+      "visual": {
+        "kind": "privacy",
+        "labels": [
+          [
+            "A threat",
+            "一项威胁"
+          ],
+          [
+            "Online support",
+            "网络支持"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.esafety.gov.au/key-topics/image-based-abuse"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "id": "av-care-06",
+      "category": "care",
+      "question": [
+        "An adult repeatedly experiences pain during sex. Which action is appropriate?",
+        "一位成年人反复在性行为中感到疼痛。哪种行动恰当？"
+      ],
+      "options": [
+        [
+          "Push through because pain must be accepted",
+          "忍着继续，因为疼痛必须接受"
+        ],
+        [
+          "Use a quiz score to identify the exact cause",
+          "用答题分数判断确切病因"
+        ],
+        [
+          "Assume it always has the same cause as someone else’s pain",
+          "认为病因一定与别人的疼痛相同"
+        ],
+        [
+          "Stop painful activity and seek a clinical assessment",
+          "停止引起疼痛的行为，并寻求临床评估"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "Pain can have different causes. It deserves assessment, and nobody needs to continue an activity that hurts.",
+        "疼痛可能有不同原因，值得接受评估；任何人都不必继续让自己疼痛的行为。"
+      ],
+      "visual": {
+        "kind": "care",
+        "labels": [
+          [
+            "Discomfort",
+            "不适"
+          ],
+          [
+            "A health question",
+            "健康疑问"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.healthdirect.gov.au/conditions/female-health/painful-sex-for-women"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-care-07",
+      "category": "care",
+      "question": [
+        "Before a sexual-health appointment, what is useful to bring?",
+        "准备性健康就诊时，带上什么会有帮助？"
+      ],
+      "options": [
+        [
+          "Your questions and a list of medicines or supplements",
+          "想问的问题及所用药物或补充剂清单"
+        ],
+        [
+          "Only an online quiz result",
+          "仅带网络测试结果"
+        ],
+        [
+          "Only information you think the clinician wants to hear",
+          "只提供你认为医生想听的信息"
+        ],
+        [
+          "Someone else’s diagnosis as your own",
+          "把别人的诊断当成自己的"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "Preparing questions and a medicine list helps a clinician understand your concerns and discuss suitable options.",
+        "事先准备问题和用药清单，有助于医生理解你的顾虑并讨论适合的选择。"
+      ],
+      "visual": {
+        "kind": "care",
+        "labels": [
+          [
+            "An appointment",
+            "一次就诊"
+          ],
+          [
+            "Preparing",
+            "准备中"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.healthdirect.gov.au/healthcare-and-services/general-health/questions-to-ask-your-doctor"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-care-08",
+      "category": "care",
+      "question": [
+        "Someone worries they will forget an embarrassing question at an appointment. What could help?",
+        "有人担心就诊时会忘记一个难以启齿的问题。哪种做法可能有帮助？"
+      ],
+      "options": [
+        [
+          "Wait for the clinician to guess it",
+          "等待医生猜到问题"
+        ],
+        [
+          "Write the question down beforehand and bring it",
+          "提前写下问题并带去"
+        ],
+        [
+          "Leave without mentioning any concern",
+          "不提任何顾虑就离开"
+        ],
+        [
+          "Replace the appointment with an anonymous vote",
+          "用匿名投票代替就诊"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "A written question list can make it easier to raise concerns and remember what you wanted to discuss.",
+        "写好的问题清单能帮助你表达顾虑，并记住原本想讨论的内容。"
+      ],
+      "visual": {
+        "kind": "care",
+        "labels": [
+          [
+            "A private concern",
+            "私密顾虑"
+          ],
+          [
+            "Waiting room",
+            "候诊室"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.healthdirect.gov.au/question-builder"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-care-09",
+      "category": "care",
+      "question": [
+        "A clinician uses a term that you do not understand. What is a useful response?",
+        "医护人员用了一个你听不懂的术语。怎样回应更有帮助？"
+      ],
+      "options": [
+        [
+          "Pretend to understand to finish quickly",
+          "假装听懂，以便尽快结束"
+        ],
+        [
+          "Guess the meaning from a similar-sounding word",
+          "根据发音相近的词猜意思"
+        ],
+        [
+          "Ask them to explain it in plain language",
+          "请对方用简单语言解释"
+        ],
+        [
+          "Change treatment without clarifying the instruction",
+          "未澄清说明就改变治疗"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "You can ask for information to be repeated, explained differently or written down. Clear understanding supports informed decisions.",
+        "你可以要求重复、换一种方式解释或写下来。理解清楚有助于作出知情决定。"
+      ],
+      "visual": {
+        "kind": "communication",
+        "labels": [
+          [
+            "A medical term",
+            "医学术语"
+          ],
+          [
+            "A conversation",
+            "一场对话"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.healthdirect.gov.au/healthcare-and-services/general-health/questions-to-ask-your-doctor"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-care-10",
+      "category": "care",
+      "question": [
+        "Before sharing a sensitive health concern with a clinic, which question is reasonable to ask?",
+        "向诊所说明敏感的健康顾虑前，询问哪件事是合理的？"
+      ],
+      "options": [
+        [
+          "Whether my partner must choose my answers for me",
+          "伴侣是否必须替我回答"
+        ],
+        [
+          "Whether a public social-media post is required",
+          "是否必须先公开发布社交动态"
+        ],
+        [
+          "Whether privacy matters only after a diagnosis",
+          "是否只有确诊后才需要隐私"
+        ],
+        [
+          "How my health information is protected and shared",
+          "我的健康信息如何受到保护、如何分享"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "Asking about confidentiality and information handling helps you understand how the service protects your privacy.",
+        "询问保密与信息处理方式，有助于了解这项服务如何保护你的隐私。"
+      ],
+      "visual": {
+        "kind": "privacy",
+        "labels": [
+          [
+            "A clinic",
+            "一家诊所"
+          ],
+          [
+            "Health information",
+            "健康信息"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.healthdirect.gov.au/healthcare-and-services/general-health/your-healthcare-rights"
+      ],
+      "difficulty": "medium"
+    }
+  ]
+}

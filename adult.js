@@ -16,10 +16,117 @@ const adultQuestions = [
 ['Is an online quiz a substitute for a sexual health diagnosis?','在线测试能代替性健康诊断吗？',['No|不能','Yes|能','If the score is high|高分时可以'],0,'A quiz is educational, not a diagnostic tool.|测试仅用于学习，不是诊断工具。']
 ];
 adultQuestions.push(...[["Does consent require freedom from pressure?", "同意必须不受压力吗？", ["Yes|是", "No|否"], 0, "Pressure can undermine voluntary consent.|压力可能破坏自愿同意。"], ["Does silence automatically mean consent?", "沉默自动代表同意吗？", ["No|否", "Yes|是"], 0, "Consent should be clear and voluntary.|同意应明确且自愿。"], ["Can a person who is asleep give consent?", "睡着的人能表达同意吗？", ["No|不能", "Yes|能"], 0, "A sleeping person cannot actively consent.|睡着的人无法主动表达同意。"], ["Does marriage remove the need for consent?", "婚姻是否意味着无需同意？", ["No|否", "Yes|是"], 0, "Consent matters in every relationship.|任何关系都需要同意。"], ["Can someone change their mind after saying yes?", "同意后可以改变主意吗？", ["Yes|可以", "No|不可以"], 0, "Consent can be withdrawn.|同意可以撤回。"], ["Can condoms expire?", "安全套会过期吗？", ["Yes|会", "No|不会"], 0, "Check the expiry date and packaging.|检查有效期及包装。"], ["Should a condom be reused?", "安全套可以重复使用吗？", ["No|不可以", "Yes|可以"], 0, "Use a new condom each time.|每次使用新的安全套。"], ["Can heat damage condoms?", "高温可能损坏安全套吗？", ["Yes|会", "No|不会"], 0, "Follow storage instructions.|遵循储存说明。"], ["Does contraception always prevent STIs?", "避孕措施总能预防性传播感染吗？", ["No|否", "Yes|是"], 0, "Many contraceptive methods do not protect against STIs.|许多避孕方法不能预防性传播感染。"], ["Can HIV be transmitted by sharing a meal?", "共餐会传播HIV吗？", ["No|不会", "Yes|会"], 0, "HIV is not spread by ordinary social contact.|普通社交接触不会传播HIV。"], ["Is HIV treatment available?", "HIV有治疗方法吗？", ["Yes|有", "No|没有"], 0, "Effective treatment is available through clinicians.|医生可提供有效治疗。"], ["Can hepatitis B spread through sexual contact?", "乙肝可通过性接触传播吗？", ["Yes|可以", "No|不可以"], 0, "Vaccination can help prevent hepatitis B.|疫苗有助于预防乙肝。"], ["Can HPV affect people of different sexes?", "不同性别的人都可能感染HPV吗？", ["Yes|是", "No|否"], 0, "HPV can affect people of any sex.|任何性别都可能感染HPV。"], ["Can STI testing involve a urine sample?", "性传播感染检测可能使用尿样吗？", ["Yes|可以", "No|不可以"], 0, "Tests depend on the infection and exposure.|检测方式取决于感染类型和暴露情况。"], ["Can untreated chlamydia cause complications?", "未经治疗的衣原体感染可能引起并发症吗？", ["Yes|会", "No|不会"], 0, "Testing and appropriate treatment matter.|检测及适当治疗很重要。"], ["Is vaginal dryness limited to menopause?", "阴道干涩仅发生于更年期吗？", ["No|否", "Yes|是"], 0, "Dryness can have several causes.|干涩可能有多种原因。"], ["Can pelvic floor muscles affect bladder control?", "盆底肌可能影响膀胱控制吗？", ["Yes|会", "No|不会"], 0, "Pelvic floor function contributes to continence.|盆底功能有助于控尿。"], ["Does menopause happen at the same age for everyone?", "所有人的更年期年龄都相同吗？", ["No|否", "Yes|是"], 0, "Timing varies between individuals.|发生时间因人而异。"], ["Can perimenopause involve irregular periods?", "围绝经期可能出现月经不规律吗？", ["Yes|会", "No|不会"], 0, "Hormonal fluctuations can change cycles.|激素波动可能改变月经周期。"], ["Can diabetes affect erectile function?", "糖尿病可能影响勃起功能吗？", ["Yes|会", "No|不会"], 0, "Diabetes can affect nerves and blood vessels.|糖尿病可能影响神经和血管。"], ["Can smoking affect vascular health?", "吸烟可能影响血管健康吗？", ["Yes|会", "No|不会"], 0, "Smoking damages blood vessels.|吸烟会损害血管。"], ["Is erectile difficulty always caused by ageing?", "勃起困难总是由衰老引起吗？", ["No|否", "Yes|是"], 0, "There are multiple possible causes.|可能存在多种原因。"], ["Can poor sleep affect wellbeing and desire?", "睡眠不足可能影响健康和性欲吗？", ["Yes|会", "No|不会"], 0, "Sleep contributes to physical and emotional wellbeing.|睡眠有助于身心健康。"], ["Should you stop prescribed medication without advice if sexual side effects occur?", "出现性功能副作用时应自行停药吗？", ["No|不应", "Yes|应该"], 0, "Discuss medication changes with your prescriber.|与开药医生讨论药物调整。"], ["Is sexual desire identical for all adults?", "所有成年人的性欲都相同吗？", ["No|否", "Yes|是"], 0, "Desire varies between people and over time.|性欲因人而异，也会随时间变化。"], ["Can open communication help partners understand boundaries?", "开放沟通有助于伴侣理解边界吗？", ["Yes|是", "No|否"], 0, "Respectful communication supports mutual understanding.|尊重的沟通有助于相互理解。"], ["Does a quiz score diagnose infertility?", "测试分数能诊断不孕吗？", ["No|不能", "Yes|能"], 0, "Fertility assessment requires appropriate clinical evaluation.|生育能力需要适当的临床评估。"], ["Can pelvic pain have non-sexual causes?", "盆腔疼痛可能有非性相关原因吗？", ["Yes|可以", "No|不可以"], 0, "Many conditions can contribute to pelvic pain.|多种疾病可能引起盆腔疼痛。"], ["Can pregnancy occur before the first period after childbirth?", "产后首次月经前可能怀孕吗？", ["Yes|可以", "No|不可以"], 0, "Ovulation can occur before menstruation returns.|排卵可能先于月经恢复。"], ["Should unusual genital sores be assessed by a clinician?", "异常生殖器溃疡应由医生评估吗？", ["Yes|应该", "No|不应该"], 0, "Clinical assessment can identify causes and treatment options.|临床评估有助于明确原因和治疗方案。"]]);
-let adultRound=[],adultIndex=0,adultScore=0,adultPicked=-1;
-function adultGate(){clearTimeout(timer);mode='adultGate';app.innerHTML=`<section class="panel"><button class="secondary" onclick="home()">← ${t('Home','首页')}</button><h1>18+ ${t('Sexual wellness','性健康')}</h1><p>${t('Adult education only. Topics include sexual health, consent and relationships. Not medical advice.','仅供成人科普学习，涉及性健康、同意与亲密关系，不构成医疗建议。')}</p><button onclick="adultStart()">${t('I am 18 or older — continue','我已年满18岁，继续')}</button> <button class="secondary" onclick="home()">${t('Leave','离开')}</button></section>`}
-function adultStart(){adultRound=freshRound(adultQuestions,'adult',false).map(q=>({q,opts:shuffle(q[2].map((a,i)=>({a,i})),Math.random)}));adultIndex=adultScore=0;adultPicked=-1;adultQuiz()}
-function adultQuiz(){mode='adultQuiz';let {q,opts}=adultRound[adultIndex];app.innerHTML=`<section class="panel"><button class="secondary" onclick="home()">← ${t('Home','首页')}</button><p class="muted">18+ · ${adultIndex+1}/5</p><h2>${q[l]}</h2><div class="answers">${opts.map((o,i)=>`<button ${adultPicked>=0?'disabled':''} class="${adultPicked>=0?(o.i===q[3]?'correct':i===adultPicked?'wrong':''):''}" onclick="adultAnswer(${i})">${label(o.a)}</button>`).join('')}</div>${adultPicked>=0?`<p role="status">${label(q[4])}</p><button onclick="adultNext()">${t('Continue','继续')}</button>`:''}</section>`}
-function adultAnswer(i){if(adultPicked>=0)return;adultPicked=i;if(adultRound[adultIndex].opts[i].i===adultRound[adultIndex].q[3])adultScore++;adultQuiz()}
-function adultNext(){if(adultPicked<0)return;adultIndex++;adultPicked=-1;adultIndex===5?adultResult():adultQuiz()}
-function adultResult(){mode='adultResult';app.innerHTML=`<section class="panel"><small>18+ · ${t('Education only','仅供学习')}</small><h1>${adultScore}/5</h1><p>${t('Knowledge is a good starting point. This score does not assess your health.','知识是良好的起点，分数不代表健康状况。')}</p><p><a href="https://www.healthdirect.gov.au/sexual-health" style="color:#b9f77a" rel="noreferrer">Healthdirect Australia</a> · <a href="https://www.who.int/health-topics/sexual-health" style="color:#b9f77a" rel="noreferrer">WHO</a></p><button onclick="adultStart()">${t('Try more questions','继续学习')}</button> <button class="secondary" onclick="home()">${t('Home','首页')}</button></section>`}
+// Adult learning is session-only. Neither answers nor topic history are stored.
+let adultRound=[],adultIndex=0,adultScore=0,adultPicked=-1,adultTextAllowed=false;
+function adultLeave(){adultTextAllowed=false;adultVisualAllowed=false;avStage='gate';adultRound=[];avRound=[];home()}
+function adultGate(){
+  clearTimeout(timer);stopVoice();adultTextAllowed=false;mode='adultGate';
+  app.innerHTML=`<section class="panel adult-panel"><button class="secondary" onclick="adultLeave()">← ${t('Home','首页')}</button><h1>18+ ${t('Sexual wellness','性健康')}</h1><p>${t('Adult education only. Topics include sexual health, consent and relationships. Not medical advice.','仅供成人科普学习，涉及性健康、同意与亲密关系，不构成医疗建议。')}</p><div class="actions"><button onclick="adultTextAllowed=true;adultStart()">${t('I am 18 or older — continue','我已年满18岁，继续')}</button><button class="secondary" onclick="adultLeave()">${t('Leave','离开')}</button></div></section>`;
+}
+function adultStart(){
+  if(!adultTextAllowed)return adultGate();
+  adultRound=freshRound(adultQuestions,'adult',false).map(q=>({q,opts:shuffle(q[2].map((a,i)=>({a,i})),Math.random)}));
+  adultIndex=adultScore=0;adultPicked=-1;adultQuiz();
+}
+function adultQuiz(){
+  if(!adultTextAllowed||!adultRound[adultIndex])return adultGate();
+  mode='adultQuiz';let {q,opts}=adultRound[adultIndex];
+  app.innerHTML=`<section class="panel adult-panel"><button class="secondary" onclick="adultLeave()">← ${t('Home','首页')}</button><p class="muted">18+ · ${adultIndex+1}/${adultRound.length}</p><h2>${adultEscape(q[l])}</h2><div class="answers">${opts.map((o,i)=>`<button ${adultPicked>=0?'disabled':''} class="${adultPicked>=0?(o.i===q[3]?'correct':i===adultPicked?'wrong':''):''}" onclick="adultAnswer(${i})">${adultEscape(label(o.a))}</button>`).join('')}</div>${adultPicked>=0?`<p role="status">${adultEscape(label(q[4]))}</p><button onclick="adultNext()">${t('Continue','继续')}</button>`:''}</section>`;
+}
+function adultAnswer(i){if(adultPicked>=0||!Number.isInteger(i)||!adultRound[adultIndex]?.opts[i])return;adultPicked=i;if(adultRound[adultIndex].opts[i].i===adultRound[adultIndex].q[3])adultScore++;adultQuiz()}
+function adultNext(){if(adultPicked<0)return;adultIndex++;adultPicked=-1;adultIndex===adultRound.length?adultResult():adultQuiz()}
+function adultResult(){
+  if(!adultTextAllowed)return adultGate();mode='adultResult';
+  app.innerHTML=`<section class="panel adult-panel"><small>18+ · ${t('Education only','仅供学习')}</small><h1>${adultScore}/${adultRound.length}</h1><p>${t('Knowledge is a good starting point. This score does not assess your health.','知识是良好的起点，分数不代表健康状况。')}</p><p><a href="https://www.healthdirect.gov.au/sexual-health" rel="noopener noreferrer" target="_blank">Healthdirect Australia</a> · <a href="https://www.who.int/health-topics/sexual-health" rel="noopener noreferrer" target="_blank">WHO</a></p><div class="actions"><button onclick="adultStart()">${t('Try more questions','继续学习')}</button><button class="secondary" onclick="adultVisualGate()">${t('Try picture quizzes','试试图片题')}</button><button class="secondary" onclick="adultLeave()">${t('Home','首页')}</button></div></section>`;
+}
+
+const ADULT_VISUAL_TOPICS=[
+  {id:'consent',name:['Consent & boundaries','同意与边界'],icon:'✋'},
+  {id:'communication',name:['Communication','沟通与关系'],icon:'💬'},
+  {id:'prevention',name:['Safer sex','保护与预防'],icon:'🛡️'},
+  {id:'testing',name:['Testing & vaccines','检测与疫苗'],icon:'🔬'},
+  {id:'anatomy',name:['Know your body','认识身体'],icon:'🧬'},
+  {id:'wellbeing',name:['Desire & wellbeing','身心与欲望'],icon:'💜'},
+  {id:'life-stages',name:['Life stages','人生阶段'],icon:'📅'},
+  {id:'care',name:['Care & privacy','求助与隐私'],icon:'🩺'}
+];
+let adultVisualAllowed=false,avStage='gate',avCategory='all',avRound=[],avIndex=0;
+const avSeen=new Set();
+function adultVisualBank(){
+  if(typeof ADULT_VISUAL_BANK==='undefined'||!Array.isArray(ADULT_VISUAL_BANK))return [];
+  const known=new Set(ADULT_VISUAL_TOPICS.map(x=>x.id)),ids=new Set();
+  const pair=x=>Array.isArray(x)&&x.length===2&&x.every(s=>typeof s==='string'&&s.trim().length&&s.length<=1500);
+  return ADULT_VISUAL_BANK.filter(q=>{
+    if(!q||typeof q.id!=='string'||!/^[a-z0-9-]+$/i.test(q.id)||ids.has(q.id)||!known.has(q.category)||!pair(q.question)||!pair(q.explanation)||!Array.isArray(q.options)||q.options.length!==4||!q.options.every(pair)||!Number.isInteger(q.correct)||q.correct<0||q.correct>3||!q.visual||typeof q.visual.kind!=='string'||!Array.isArray(q.visual.labels)||!q.visual.labels.every(pair))return false;
+    ids.add(q.id);return true;
+  });
+}
+function adultVisualCount(){return adultVisualBank().length}
+function avPair(pair){return Array.isArray(pair)?String(pair[l]||pair[0]||''):''}
+function avTopicName(id){return id==='all'?t('Mixed topics','综合主题'):avPair(ADULT_VISUAL_TOPICS.find(x=>x.id===id)?.name)}
+function avSafeSource(source){
+  try{const u=new URL(source);return u.protocol==='https:'&&!u.username&&!u.password?u:null}catch{return null}
+}
+function avSourceLinks(question){
+  const urls=[...new Set(Array.isArray(question.sources)?question.sources:[])].map(avSafeSource).filter(Boolean).slice(0,5);
+  return urls.length?`<div class="adult-sources"><small>${t('Learn more:','参考资料：')}</small>${urls.map(u=>`<a href="${adultEscape(u.href)}" rel="noopener noreferrer" target="_blank">${adultEscape(u.hostname.replace(/^www\./,''))}</a>`).join('')}</div>`:'';
+}
+function avFocus(id){requestAnimationFrame(()=>document.getElementById(id)?.focus({preventScroll:true}))}
+function adultVisualGate(){
+  clearTimeout(timer);stopVoice();adultVisualAllowed=false;avStage='gate';avRound=[];avIndex=0;adultVisualRender();
+}
+function adultVisualAccept(){adultVisualAllowed=true;avStage='topics';adultVisualRender();avFocus('adult-topic-heading')}
+function adultVisualTopics(){if(!adultVisualAllowed)return adultVisualGate();avStage='topics';adultVisualRender();avFocus('adult-topic-heading')}
+function avPickQuestions(pool){
+  const count=Math.min(5,pool.length),fresh=shuffle(pool.filter(q=>!avSeen.has(q.id)),Math.random),picked=fresh.slice(0,count);
+  if(picked.length<count){
+    // The selected pool has been exhausted. Finish its unseen cards first,
+    // then start a new shuffle without duplicating a question in this round.
+    pool.forEach(q=>avSeen.delete(q.id));
+    const selectedIds=new Set(picked.map(q=>q.id));
+    picked.push(...shuffle(pool.filter(q=>!selectedIds.has(q.id)),Math.random).slice(0,count-picked.length));
+  }
+  picked.forEach(q=>avSeen.add(q.id));return picked;
+}
+function adultVisualStart(category='all'){
+  if(!adultVisualAllowed)return adultVisualGate();
+  if(category!=='all'&&!ADULT_VISUAL_TOPICS.some(x=>x.id===category))return adultVisualTopics();
+  const pool=adultVisualBank().filter(q=>category==='all'||q.category===category);
+  if(!pool.length)return adultVisualTopics();
+  avCategory=category;avRound=avPickQuestions(pool).map(q=>({q,options:shuffle(q.options.map((text,i)=>({text,i})),Math.random),picked:-1}));
+  avIndex=0;avStage='quiz';adultVisualRender();avFocus('adult-question');
+}
+function adultVisualAnswer(index){
+  const card=avRound[avIndex];
+  if(!adultVisualAllowed||avStage!=='quiz'||!card||card.picked>=0||!Number.isInteger(index)||index<0||index>=card.options.length)return;
+  card.picked=index;adultVisualRender();avFocus('adult-feedback');
+}
+function adultVisualNext(){
+  if(!adultVisualAllowed||avStage!=='quiz'||!avRound[avIndex]||avRound[avIndex].picked<0)return;
+  avIndex++;if(avIndex>=avRound.length)avStage='result';adultVisualRender();avFocus(avStage==='result'?'adult-result-heading':'adult-question');
+}
+function adultVisualRender(){
+  mode='adultVisual';
+  if(!adultVisualAllowed)avStage='gate';
+  const bank=adultVisualBank(),count=bank.length;
+  const top=`<div class="adult-heading"><button class="secondary" onclick="adultLeave()">← ${t('Home','首页')}</button><span class="adult-badge">18+ · ${t('ADULT EDUCATION','成人学习')}</span></div>`;
+  const note=`<p class="adult-note">${t('For adult education. Your answers stay in this page session. A quiz cannot diagnose a health condition.','供成人学习。答题记录仅保留在当前页面会话中，测验不能用于健康诊断。')}</p>`;
+  let body='';
+  if(avStage==='gate'){
+    body=`<h1>${t('Adult picture quizzes','成人图片答题')}</h1><p class="adult-intro">${t('Explore sexual health, consent and relationships with clear illustrations and short explanations. Educational content for adults aged 18 and over.','通过简明图片和解析，学习性健康、同意与亲密关系知识。内容仅供18岁及以上成年人学习。')}</p><div class="adult-summary"><span>${count} ${t('picture questions','道图片题')}</span><span>${t('5 questions per round','每轮5题')}</span><span>English / 中文</span></div><div class="actions"><button id="adult-confirm" onclick="adultVisualAccept()">${t('I am 18 or older — explore','我已年满18岁，进入学习')}</button><button class="secondary" onclick="adultLeave()">${t('Leave','离开')}</button></div>`;
+  }else if(avStage==='topics'){
+    const unseen=bank.filter(q=>!avSeen.has(q.id)).length;
+    body=`<h1 id="adult-topic-heading" tabindex="-1">${t('What would you like to explore?','今天想了解什么？')}</h1><p class="adult-intro">${t('Choose a topic or mix them up. Each answer comes with an explanation and source links.','选择一个主题，或挑战综合题组。答题后可查看解析与参考资料。')}</p><div class="adult-summary"><span>${count} ${t('picture questions','道图片题')}</span><span>${unseen} ${t('unseen this session','道本次尚未见过')}</span><span>${t('5 per round','每轮5题')}</span></div><button class="adult-mixed" id="adult-mixed" ${count?'':'disabled'} onclick="adultVisualStart('all')"><span>${t('Play a mixed round →','开始综合挑战 →')}</span><small>${t('All 8 topics','涵盖8个主题')}</small></button><div class="adult-topic-grid">${ADULT_VISUAL_TOPICS.map(topic=>{const total=bank.filter(q=>q.category===topic.id).length;return `<button class="adult-topic" data-topic="${topic.id}" ${total?'':'disabled'} onclick="adultVisualStart('${topic.id}')"><span class="adult-topic-icon" aria-hidden="true">${topic.icon}</span><b>${adultEscape(avPair(topic.name))}</b><small>${total} ${t('picture questions','道图片题')}</small></button>`}).join('')}</div>${count?'':`<p role="status">${t('The picture question bank is unavailable. Please reload the page.','图片题库暂时无法加载，请刷新页面。')}</p>`}<p class="adult-note">${t('Unseen questions come first. Once a topic runs out, its questions are shuffled again.','优先抽取本次未见过的题目；当前题库用完后会重新打乱。')}</p>`;
+  }else if(avStage==='quiz'){
+    const card=avRound[avIndex];if(!card){avStage='topics';return adultVisualRender()}
+    const q=card.q,answered=card.picked>=0,correct=answered&&card.options[card.picked].i===q.correct;
+    const topic=avTopicName(q.category),progress=(avIndex+(answered?1:0))/avRound.length*100;
+    body=`<div class="adult-round-meta"><span>${adultEscape(topic)}</span><span>${t('Question','第')} ${avIndex+1} / ${avRound.length}</span></div><div class="adult-progress" role="progressbar" aria-label="${t('Round progress','本轮进度')}" aria-valuemin="0" aria-valuemax="${avRound.length}" aria-valuenow="${avIndex+(answered?1:0)}"><i style="width:${progress}%"></i></div><h2 id="adult-question" tabindex="-1">${adultEscape(avPair(q.question))}</h2><div class="adult-play-grid"><figure class="adult-figure">${adultIllustration(q,l)}<figcaption>${q.visual?.kind?.startsWith('anatomy-')?t('Simplified anatomy schematic, not to scale.','简化解剖示意图，非真实比例。'):t('An illustration of the learning scenario.','题目所涉及的学习场景示意。')}</figcaption></figure><div class="adult-answers" role="group" aria-labelledby="adult-question">${card.options.map((option,i)=>{const right=answered&&option.i===q.correct,wrong=answered&&i===card.picked&&!right;return `<button ${answered?'disabled':''} class="${right?'correct':wrong?'wrong':''}" onclick="adultVisualAnswer(${i})"><span class="adult-option-letter" aria-hidden="true">${String.fromCharCode(65+i)}</span><span>${adultEscape(avPair(option.text))}${right?`<span class="adult-answer-tag">✓ ${t('Correct answer','正确答案')}</span>`:wrong?`<span class="adult-answer-tag">${t('Your choice','你的选择')}</span>`:''}</span></button>`}).join('')}</div></div>${answered?`<section id="adult-feedback" class="adult-feedback" role="status" tabindex="-1"><h3>${correct?t('Correct — here is why','答对了，来看看原因'):t('Let us look at the explanation','一起来看看解析')}</h3><p>${adultEscape(avPair(q.explanation))}</p>${avSourceLinks(q)}<div class="actions"><button id="adult-next" onclick="adultVisualNext()">${avIndex===avRound.length-1?t('See my result','查看本轮成绩'):t('Next question →','下一题 →')}</button></div></section>`:''}<div class="actions"><button class="secondary" onclick="adultVisualTopics()">${t('Choose another topic','选择其他主题')}</button></div>`;
+  }else{
+    const result=avRound.filter(card=>card.picked>=0&&card.options[card.picked].i===card.q.correct).length;
+    body=`<h1 id="adult-result-heading" tabindex="-1">${t('Round complete','本轮完成')}</h1><p class="muted">${adultEscape(avTopicName(avCategory))}</p><div class="adult-score">${result}/${avRound.length}</div><p>${t('Every explanation is a chance to learn. This score measures answers to these questions, not your health.','每道解析都是一次学习机会。这个分数仅代表本轮答题结果，不代表你的健康状况。')}</p><div class="actions"><button id="adult-again" onclick="adultVisualStart(avCategory)">${t('Try 5 more →','再来5题 →')}</button><button class="secondary" onclick="adultVisualTopics()">${t('Choose a topic','选择主题')}</button></div><ul class="adult-review">${avRound.map(card=>`<li><strong>${adultEscape(avPair(card.q.question))}</strong><span>${t('Answer: ','答案：')}${adultEscape(avPair(card.q.options[card.q.correct]))}</span></li>`).join('')}</ul>`;
+  }
+  app.innerHTML=`<section class="panel adult-panel">${top}${body}${note}</section>`;
+}
+// Previously linked adult lessons now enter the current age-gated picture bank.
+function lessonRender(){adultVisualGate()}

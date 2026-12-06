@@ -1,0 +1,426 @@
+{
+  "checked_on": "2026-12-06",
+  "scope": "General adult education; source review is not a clinical assessment.",
+  "sources": [
+    {
+      "sourceid": "health-condom-cdc",
+      "title": "Condom Use: An Overview — CDC",
+      "url": "https://www.cdc.gov/condom-use/",
+      "topics": [
+        "prevention"
+      ],
+      "checked_at": "2026-12-06"
+    },
+    {
+      "sourceid": "health-condom-external",
+      "title": "How to Use a Condom — CDC",
+      "url": "https://www.cdc.gov/condom-use/resources/external.html",
+      "topics": [
+        "prevention"
+      ],
+      "checked_at": "2026-12-06"
+    },
+    {
+      "sourceid": "health-condom-nhs",
+      "title": "Condoms — NHS",
+      "url": "https://www.nhs.uk/contraception/methods-of-contraception/condoms/",
+      "topics": [
+        "prevention"
+      ],
+      "checked_at": "2026-12-06"
+    },
+    {
+      "sourceid": "health-contraception-nhs",
+      "title": "How contraception is used — NHS",
+      "url": "https://www.nhs.uk/contraception/choosing-contraception/how-it-is-used/",
+      "topics": [
+        "prevention"
+      ],
+      "checked_at": "2026-12-06"
+    },
+    {
+      "sourceid": "health-condom-healthdirect",
+      "title": "Condoms — Healthdirect Australia",
+      "url": "https://www.healthdirect.gov.au/healthy-living/contraception/condoms",
+      "topics": [
+        "prevention"
+      ],
+      "checked_at": "2026-12-06"
+    },
+    {
+      "sourceid": "health-condom-nhsinform",
+      "title": "Condoms — NHS inform",
+      "url": "https://www.nhsinform.scot/healthy-living/contraception/condoms/",
+      "topics": [
+        "prevention"
+      ],
+      "checked_at": "2026-12-06"
+    },
+    {
+      "sourceid": "health-dental-cdc",
+      "title": "How to Use a Dental Dam — CDC",
+      "url": "https://www.cdc.gov/condom-use/resources/dental-dam.html",
+      "topics": [
+        "prevention"
+      ],
+      "checked_at": "2026-12-06"
+    },
+    {
+      "sourceid": "health-condom-wa",
+      "title": "Condoms — HealthyWA",
+      "url": "https://www.healthywa.wa.gov.au/Articles/A_E/Condoms",
+      "topics": [
+        "prevention"
+      ],
+      "checked_at": "2026-12-06"
+    },
+    {
+      "sourceid": "health-testing-au",
+      "title": "Testing for sexually transmissible infections — Australian Government",
+      "url": "https://www.health.gov.au/sti/testing",
+      "topics": [
+        "testing"
+      ],
+      "checked_at": "2026-12-06"
+    },
+    {
+      "sourceid": "health-testing-healthdirect",
+      "title": "Screening tests for STIs — Healthdirect Australia",
+      "url": "https://www.healthdirect.gov.au/procedures/health-screenings/stis-screening-tests",
+      "topics": [
+        "testing"
+      ],
+      "checked_at": "2026-12-06"
+    },
+    {
+      "sourceid": "health-hiv-healthdirect",
+      "title": "HIV infection and AIDS — Healthdirect Australia",
+      "url": "https://www.healthdirect.gov.au/conditions/sexually-transmitted-infections-sti/hiv-infection-and-aids",
+      "topics": [
+        "testing"
+      ],
+      "checked_at": "2026-12-06"
+    },
+    {
+      "sourceid": "health-screening-healthdirect",
+      "title": "Cervical screening test — Healthdirect Australia",
+      "url": "https://www.healthdirect.gov.au/procedures/health-screenings/cervical-screening-test",
+      "topics": [
+        "testing"
+      ],
+      "checked_at": "2026-12-06"
+    },
+    {
+      "sourceid": "health-hpv-qld",
+      "title": "Human papillomavirus — Queensland Government",
+      "url": "https://www.qld.gov.au/health/condition/infections-and-parasites/viral-infections/human-papilloma-virus-hpv",
+      "topics": [
+        "testing"
+      ],
+      "checked_at": "2026-12-06"
+    },
+    {
+      "sourceid": "health-hpv-cdc",
+      "title": "HPV Vaccine Recommendations — CDC",
+      "url": "https://www.cdc.gov/hpv/hcp/vaccination-considerations/index.html",
+      "topics": [
+        "testing"
+      ],
+      "checked_at": "2026-12-06"
+    },
+    {
+      "sourceid": "health-hepb-cdc",
+      "title": "Hepatitis B Prevention and Control — CDC",
+      "url": "https://www.cdc.gov/hepatitis-b/prevention/index.html",
+      "topics": [
+        "testing"
+      ],
+      "checked_at": "2026-12-06"
+    },
+    {
+      "sourceid": "health-female-healthdirect",
+      "title": "Female reproductive system — Healthdirect Australia",
+      "url": "https://www.healthdirect.gov.au/anatomy/female-reproductive-system",
+      "topics": [
+        "anatomy"
+      ],
+      "checked_at": "2026-12-06"
+    },
+    {
+      "sourceid": "health-male-healthdirect",
+      "title": "Male reproductive system — Healthdirect Australia",
+      "url": "https://www.healthdirect.gov.au/anatomy/male-reproductive-system",
+      "topics": [
+        "anatomy"
+      ],
+      "checked_at": "2026-12-06"
+    },
+    {
+      "sourceid": "health-perimenopause-healthdirect",
+      "title": "Perimenopause — Healthdirect Australia",
+      "url": "https://www.healthdirect.gov.au/conditions/female-health/perimenopause",
+      "topics": [
+        "life-stages"
+      ],
+      "checked_at": "2026-12-06"
+    },
+    {
+      "sourceid": "health-dryness-healthdirect",
+      "title": "Vaginal dryness — Healthdirect Australia",
+      "url": "https://www.healthdirect.gov.au/symptoms/vaginal-dryness",
+      "topics": [
+        "life-stages"
+      ],
+      "checked_at": "2026-12-06"
+    },
+    {
+      "sourceid": "health-flushes-healthdirect",
+      "title": "Hot flushes due to menopause — Healthdirect Australia",
+      "url": "https://www.healthdirect.gov.au/symptoms/hot-flushes-due-to-menopause",
+      "topics": [
+        "life-stages"
+      ],
+      "checked_at": "2026-12-06"
+    },
+    {
+      "sourceid": "health-postpartum-nhs",
+      "title": "Sex and contraception after birth — NHS",
+      "url": "https://www.nhs.uk/baby/support-and-services/sex-and-contraception-after-birth/",
+      "topics": [
+        "life-stages"
+      ],
+      "checked_at": "2026-12-06"
+    },
+    {
+      "sourceid": "health-early-days-nhs",
+      "title": "Early days after birth — NHS",
+      "url": "https://www.nhs.uk/pregnancy/labour-and-birth/early-days/",
+      "topics": [
+        "life-stages"
+      ],
+      "checked_at": "2026-12-06"
+    },
+    {
+      "sourceid": "health-hrt-nhs",
+      "title": "When to take hormone replacement therapy — NHS",
+      "url": "https://www.nhs.uk/medicines/hormone-replacement-therapy-hrt/when-to-take-hormone-replacement-therapy-hrt/",
+      "topics": [
+        "life-stages"
+      ],
+      "checked_at": "2026-12-06"
+    },
+    {
+      "id": "au-consent",
+      "title": "Consent.gov.au — Adult to adult conversation guide",
+      "url": "https://www.consent.gov.au/conversation-guides",
+      "supports": [
+        "ongoing and specific consent",
+        "hesitation",
+        "agreed conditions"
+      ]
+    },
+    {
+      "id": "rainn-consent",
+      "title": "RAINN — Consent 101",
+      "url": "https://rainn.org/5-rules-for-getting-consent/",
+      "supports": [
+        "voluntary consent",
+        "changing a decision"
+      ]
+    },
+    {
+      "id": "rainn-facts",
+      "title": "RAINN — Get the Facts About Sexual Assault and Rape",
+      "url": "https://rainn.org/get-the-facts-about-sexual-assault-rape",
+      "supports": [
+        "pressure",
+        "capacity"
+      ]
+    },
+    {
+      "id": "rainn-campus",
+      "title": "RAINN — Campus Sexual Violence Prevention and Response",
+      "url": "https://rainn.org/strategies-to-reduce-risk-increase-safety/campus-prevention-response/",
+      "supports": [
+        "past intimacy",
+        "sleep and capacity"
+      ]
+    },
+    {
+      "id": "esafety-consent",
+      "title": "eSafety Commissioner — Consent",
+      "url": "https://www.esafety.gov.au/key-topics/staying-safe/consent",
+      "supports": [
+        "online consent"
+      ]
+    },
+    {
+      "id": "healthy-relationships",
+      "title": "Healthdirect — Building and maintaining healthy relationships",
+      "url": "https://www.healthdirect.gov.au/healthy-living/emotional-wellbeing/building-and-maintaining-healthy-relationships",
+      "supports": [
+        "listening",
+        "safe honest discussion",
+        "intimacy"
+      ]
+    },
+    {
+      "id": "ra-communication",
+      "title": "Relationships Australia — Communication",
+      "url": "https://www.relationships.org.au/document/communication/",
+      "supports": [
+        "uninterrupted conversations",
+        "expressing needs"
+      ]
+    },
+    {
+      "id": "wa-respect",
+      "title": "WA Government — What is a healthy and respectful relationship?",
+      "url": "https://www.wa.gov.au/organisation/department-of-communities/promoting-respectful-relationships",
+      "supports": [
+        "boundaries",
+        "independence",
+        "apologies"
+      ]
+    },
+    {
+      "id": "ra-starting",
+      "title": "Relationships Australia — Starting a new relationship",
+      "url": "https://www.relationships.org.au/starting-a-new-relationship/",
+      "supports": [
+        "intentional listening"
+      ]
+    },
+    {
+      "id": "ra-improve",
+      "title": "Relationships Australia — How can you improve your relationship?",
+      "url": "https://www.relationships.org.au/document/how-can-you-improve-your-relationship/",
+      "supports": [
+        "sharing responsibilities",
+        "seeking help"
+      ]
+    },
+    {
+      "id": "ra-conflict",
+      "title": "Relationships Australia — Normal differences and warning signs of a relationship breakdown",
+      "url": "https://www.relationships.org.au/document/normal-differences-and-warning-signs-of-a-relationship-breakdown/",
+      "supports": [
+        "respectful conflict resolution"
+      ]
+    },
+    {
+      "id": "stress",
+      "title": "Healthdirect — Stress",
+      "url": "https://www.healthdirect.gov.au/symptoms/stress",
+      "supports": [
+        "stress and desire"
+      ]
+    },
+    {
+      "id": "female-libido",
+      "title": "Healthdirect — Loss of female libido",
+      "url": "https://www.healthdirect.gov.au/conditions/female-health/loss-of-female-libido",
+      "supports": [
+        "individual variation",
+        "tiredness",
+        "body image"
+      ]
+    },
+    {
+      "id": "male-libido",
+      "title": "Healthdirect — Loss of male libido",
+      "url": "https://www.healthdirect.gov.au/conditions/male-health/loss-of-male-libido",
+      "supports": [
+        "medicines",
+        "performance expectations"
+      ]
+    },
+    {
+      "id": "nhs-libido",
+      "title": "NHS — Low sex drive",
+      "url": "https://www.nhs.uk/symptoms/loss-of-libido/",
+      "supports": [
+        "many causes",
+        "new-parent changes",
+        "professional help"
+      ]
+    },
+    {
+      "id": "sexual-response",
+      "title": "Healthdirect — Difficulty reaching female orgasm",
+      "url": "https://www.healthdirect.gov.au/conditions/female-health/difficulty-reaching-female-orgasm",
+      "supports": [
+        "anxiety",
+        "sexual response"
+      ]
+    },
+    {
+      "id": "health-information",
+      "title": "Australian Commission on Safety and Quality in Health Care — Finding good health information online",
+      "url": "https://www.safetyandquality.gov.au/supporting-your-health-care/finding-good-health-information-online",
+      "supports": [
+        "trusted authors",
+        "limits of testimonials"
+      ]
+    },
+    {
+      "id": "healthdirect-content",
+      "title": "Healthdirect — About our content",
+      "url": "https://www.healthdirect.gov.au/about-our-content",
+      "supports": [
+        "evidence",
+        "attribution",
+        "clinical review"
+      ]
+    },
+    {
+      "id": "esafety-image-faq",
+      "title": "eSafety Commissioner — FAQ about image-based abuse",
+      "url": "https://www.esafety.gov.au/key-topics/image-based-abuse/faq-about-image-based-abuse",
+      "supports": [
+        "onward sharing requires permission"
+      ]
+    },
+    {
+      "id": "esafety-image",
+      "title": "eSafety Commissioner — Image-based abuse",
+      "url": "https://www.esafety.gov.au/key-topics/image-based-abuse",
+      "supports": [
+        "reporting and support"
+      ]
+    },
+    {
+      "id": "painful-sex",
+      "title": "Healthdirect — Painful sex for women",
+      "url": "https://www.healthdirect.gov.au/conditions/female-health/painful-sex-for-women",
+      "supports": [
+        "pain deserves assessment"
+      ]
+    },
+    {
+      "id": "doctor-questions",
+      "title": "Healthdirect — Questions to ask your doctor",
+      "url": "https://www.healthdirect.gov.au/healthcare-and-services/general-health/questions-to-ask-your-doctor",
+      "supports": [
+        "questions and medicines list",
+        "clear explanations"
+      ]
+    },
+    {
+      "id": "question-builder",
+      "title": "Healthdirect — Question Builder",
+      "url": "https://www.healthdirect.gov.au/question-builder",
+      "supports": [
+        "prepare questions"
+      ]
+    },
+    {
+      "id": "healthcare-rights",
+      "title": "Healthdirect — Your healthcare rights",
+      "url": "https://www.healthdirect.gov.au/healthcare-and-services/general-health/your-healthcare-rights",
+      "supports": [
+        "privacy of health information"
+      ]
+    }
+  ]
+}
