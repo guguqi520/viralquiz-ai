@@ -26,3 +26,7 @@ Project: `viralquiz-premium-au` (Sydney).
 - Future server-only question endpoints must recheck authentication, independent age eligibility and current paid entitlement on **every** request.
 - No Stripe webhooks, age verification provider, or paid content delivery is enabled by this migration.
 - Do not grant direct access to `premium_private`, publish privileged keys, or store age documents in public storage.
+
+## GitHub Pages deployment troubleshooting
+
+If a deployment fails after the build passes, inspect the 'Deploy to GitHub Pages' error. GitHub Actions rerunning the same run can produce duplicate artifacts named `github-pages`. In that situation, trigger a **new** workflow run (a new commit or workflow dispatch) rather than rerunning the old run.
