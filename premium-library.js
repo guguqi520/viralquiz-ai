@@ -6,7 +6,7 @@ const $=id=>document.getElementById(id);
 function t(en,zh){return lang==="zh"?zh:en}
 function message(s,error=false){$("message").textContent=s;$("message").className=error?"error":"muted"}
 function localise(){document.documentElement.lang=lang==="zh"?"zh-CN":"en";document.title=t("Premium Course Library | ViralQuiz AI","私有课程题库 | ViralQuiz AI");document.querySelectorAll("[data-en][data-zh]").forEach(el=>el.textContent=el.dataset[lang]);$("lang-label").textContent=t("中文","English")}
-$("lang").onclick=()=>{lang=lang==="en"?"zh":"en";try{localStorage.setItem("vq2lang",lang==="zh"?"1":"0")}catch{}localise();if(modules.length)drawModules();if(question)drawQuestion()};
+$("lang").onclick=()=>{lang=lang==="en"?"zh":"en";try{localStorage.setItem("vq2lang",lang==="zh"?"1":"0")}catch{}localise();if(modules.length)drawModules();if(question)drawQuestion();renderProgress()};
 function jwt(){try{const s=JSON.parse(sessionStorage.getItem("viralquiz_auth_tab_session")||"null");return typeof s?.token==="string"?s.token:null}catch{return null}}
 async function rpc(name,body,token){
  const ctl=new AbortController();const stop=setTimeout(()=>ctl.abort(),12000);
@@ -16,10 +16,37 @@ async function rpc(name,body,token){
 }
 function textNode(tag,content){const node=document.createElement(tag);node.textContent=content;return node}
 
-let modules=[],ids=[],currentIndex=0,question=null,working=false;
+let modules=[],ids=[],currentIndex=0,question=null,working=false,selectedModule=null,lessonProgress=null;
 function pair(v){return Array.isArray(v)?String(v[lang==="zh"?1:0]||""):""}
 function action(parent,label,handler){const b=document.createElement("button");b.className="alt";b.textContent=label;b.addEventListener("click",handler);parent.append(b);return b}
-function lock(){ $("courses").classList.add("hidden");$("locked").classList.remove("hidden");$("question").replaceChildren();$("feedback").replaceChildren();$("module-list").replaceChildren();question=null;ids=[];modules=[]}
+function lock(){ $("courses").classList.add("hidden");$("locked").classList.remove("hidden");$("question").replaceChildren();$("feedback").replaceChildren();$("module-list").replaceChildren();$("progress").replaceChildren();question=null;ids=[];modules=[];selectedModule=null;lessonProgress=null}
+
+function renderProgress(){
+ const holder=$("progress");if(!holder)return;holder.replaceChildren();
+ if(!lessonProgress)return;
+ const x=lessonProgress,box=document.createElement("section");box.className="card";
+ box.append(textNode("h3",t("Learning progress","学习进度")));
+ box.append(textNode("p",t("Attempted: ","已答题：")+x.attempted+" / "+x.total));
+ box.append(textNode("p",t("Mastered: ","已掌握：")+x.mastered+" / "+x.total));
+ box.append(textNode("p",t("Needs review: ","待复习：")+x.needs_review.length));
+ if(x.needs_review.length)action(box,t("Review mistakes","复习错题"),reviewMistakes);
+ holder.append(box)
+}
+async function updateProgress(){
+ if(!selectedModule)return;
+ try{
+ const data=await rpc("premium_course_progress",{p_module_id:selectedModule},jwt());
+ if(typeof data?.total!=="number"||!Array.isArray(data.needs_review))return;
+ lessonProgress=data;renderProgress()
+ }catch{lessonProgress=null;renderProgress()}
+}
+async function reviewMistakes(){
+ if(working||!lessonProgress?.needs_review?.length)return;
+ const need=new Set(lessonProgress.needs_review),review=ids.filter(id=>need.has(id));if(!review.length)return;
+ ids=review;currentIndex=0;question=null;
+ try{await loadQuestion();message(t("Reviewing mistakes","正在复习错题"))}
+ catch{lock();message(t("Access expired. Content locked.","权限已失效，内容已锁定。"),true)}
+}
 function drawModules(){
  const holder=$("module-list");holder.replaceChildren();
  for(const m of modules){
@@ -44,14 +71,14 @@ async function loadQuestion(){
  question=data;drawQuestion()
 }
 async function openModule(moduleId){
- if(working)return;working=true;ids=[];currentIndex=0;question=null;
+ if(working)return;working=true;ids=[];currentIndex=0;question=null;selectedModule=moduleId;lessonProgress=null;renderProgress();
  $("question").replaceChildren();$("feedback").replaceChildren();
  message(t("Loading secure lesson…","正在加载安全课程…"));
  try{
  const result=await rpc("premium_course_question_index",{p_module_id:moduleId},jwt());
  if(!Array.isArray(result)||result.some(x=>typeof x.id!=="string"))throw Error("Invalid index");
  ids=result.map(x=>x.id);
- if(ids.length){await loadQuestion();message("")}
+ if(ids.length){await loadQuestion();await updateProgress();message("")}
  else{$("question").append(textNode("p",t("This module has no published questions.","该章节暂无已发布题目。")));message("")}
  }catch{lock();message(t("Access denied. Private content remains locked.","访问被拒绝，私有内容仍然锁定。"),true)}
  finally{working=false}
@@ -63,6 +90,7 @@ async function submitAnswer(answer){
  try{
  const result=await rpc("premium_course_submit",{p_question_id:question.id,p_answer:answer},jwt());
  if(typeof result?.correct!=="boolean"||!Array.isArray(result.explanation))throw Error("Invalid grade");
+ await updateProgress();
  const box=document.createElement("section");box.className="card";
  box.append(textNode("h3",result.correct?t("Correct","答对了"):t("Explanation","解析")));
  box.append(textNode("p",pair(result.explanation)));
