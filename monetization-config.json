@@ -8,7 +8,11 @@
   },
   "support": {
     "enabled": false,
-    "url": ""
+    "url": "https://buy.stripe.com/dRmaEQeS31778Hoa3K2sM00",
+    "provider": "stripe",
+    "status": "pending_provider_confirmation",
+    "currency": "AUD",
+    "amount": 5
   },
   "sponsorship": {
     "enabled": true,
