@@ -5,11 +5,169 @@
       "attempts": [
         {
           "id": "2026-12-06-1",
-          "status": "reserved",
+          "status": "failed",
           "created_at": "2026-12-06T07:38:27+00:00",
           "reserved_usd": 0.2,
-          "calls": [],
-          "accounted_usd": 0
+          "calls": [
+            {
+              "endpoint": "responses",
+              "started_at": "2026-12-06T07:38:33+00:00",
+              "upper_estimate_usd": 0.07929375,
+              "accounted_usd": 0.018456,
+              "status": "completed",
+              "usage": {
+                "input_tokens": 6002,
+                "output_tokens": 3101
+              }
+            },
+            {
+              "endpoint": "embeddings",
+              "started_at": "2026-12-06T07:38:49+00:00",
+              "upper_estimate_usd": 0.00054424,
+              "accounted_usd": 0.0001382,
+              "status": "completed",
+              "usage": {
+                "total_tokens": 6910
+              }
+            },
+            {
+              "endpoint": "embeddings",
+              "started_at": "2026-12-06T07:38:50+00:00",
+              "upper_estimate_usd": 0.0005469,
+              "accounted_usd": 0.00013202,
+              "status": "completed",
+              "usage": {
+                "total_tokens": 6601
+              }
+            },
+            {
+              "endpoint": "embeddings",
+              "started_at": "2026-12-06T07:38:51+00:00",
+              "upper_estimate_usd": 0.00055046,
+              "accounted_usd": 0.00011738,
+              "status": "completed",
+              "usage": {
+                "total_tokens": 5869
+              }
+            },
+            {
+              "endpoint": "embeddings",
+              "started_at": "2026-12-06T07:38:51+00:00",
+              "upper_estimate_usd": 0.00094882,
+              "accounted_usd": 0.00022752,
+              "status": "completed",
+              "usage": {
+                "total_tokens": 11376
+              }
+            },
+            {
+              "endpoint": "embeddings",
+              "started_at": "2026-12-06T07:38:51+00:00",
+              "upper_estimate_usd": 0.00018096,
+              "accounted_usd": 2.384e-05,
+              "status": "completed",
+              "usage": {
+                "total_tokens": 1192
+              }
+            },
+            {
+              "endpoint": "embeddings",
+              "started_at": "2026-12-06T07:38:52+00:00",
+              "upper_estimate_usd": 0.00015882,
+              "accounted_usd": 1.946e-05,
+              "status": "completed",
+              "usage": {
+                "total_tokens": 973
+              }
+            },
+            {
+              "endpoint": "moderations",
+              "started_at": "2026-12-06T07:38:53+00:00",
+              "upper_estimate_usd": 0.0,
+              "accounted_usd": 0.0,
+              "status": "completed"
+            },
+            {
+              "endpoint": "responses",
+              "started_at": "2026-12-06T07:38:53+00:00",
+              "upper_estimate_usd": 0.0581265,
+              "accounted_usd": 0.018786,
+              "status": "completed",
+              "usage": {
+                "input_tokens": 13096,
+                "output_tokens": 1992
+              }
+            }
+          ],
+          "accounted_usd": 0.03790042,
+          "rejected_candidates": [
+            {
+              "ref": "adult-invalid",
+              "reason": "invalid-schema-or-source"
+            },
+            {
+              "ref": "general-g1",
+              "reason": "review-rejected"
+            },
+            {
+              "ref": "general-g2",
+              "reason": "review-rejected"
+            },
+            {
+              "ref": "general-g3",
+              "reason": "review-rejected"
+            },
+            {
+              "ref": "general-g4",
+              "reason": "review-rejected"
+            },
+            {
+              "ref": "general-g5",
+              "reason": "review-rejected"
+            },
+            {
+              "ref": "general-g6",
+              "reason": "review-rejected"
+            },
+            {
+              "ref": "general-g8",
+              "reason": "review-rejected"
+            },
+            {
+              "ref": "adult-a1",
+              "reason": "review-rejected"
+            },
+            {
+              "ref": "adult-a3",
+              "reason": "review-rejected"
+            },
+            {
+              "ref": "adult-a4",
+              "reason": "review-rejected"
+            },
+            {
+              "ref": "adult-a5",
+              "reason": "review-rejected"
+            },
+            {
+              "ref": "adult-a6",
+              "reason": "review-rejected"
+            },
+            {
+              "ref": "adult-a7",
+              "reason": "review-rejected"
+            },
+            {
+              "ref": "adult-a8",
+              "reason": "review-rejected"
+            }
+          ],
+          "accepted_counts": {
+            "general": 1,
+            "adult": 0
+          },
+          "error": "Not enough distinct reviewed questions yet; accepted reserve questions retained for recovery",
+          "finished_at": "2026-12-06T07:39:02+00:00"
         }
       ]
     }

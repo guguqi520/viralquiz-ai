@@ -1,0 +1,4856 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": "q-450a0adde31349358828ee8d6f60d887af2478388f4b21c13c331e0e745861af",
+      "kind": "general",
+      "en": "What comes next: 2, 4, 8, 16?",
+      "zh": "下一个数字：2、4、8、16？",
+      "answer_en": "32",
+      "answer_zh": "32",
+      "concept": ""
+    },
+    {
+      "id": "q-bfaacf723125545c914aed6c08c84181786a5a39c66a88db15bac2da34cd454a",
+      "kind": "general",
+      "en": "Which is heavier: 1 kg of feathers or 1 kg of steel?",
+      "zh": "1公斤羽毛和1公斤钢哪个更重？",
+      "answer_en": "Equal",
+      "answer_zh": "一样重",
+      "concept": ""
+    },
+    {
+      "id": "q-db16356492cf106328e68484fe6517e7abc4b66611b5ed5bf582a40b794dfea2",
+      "kind": "general",
+      "en": "A clock strikes 6 times in 5 seconds. How long for 12 strikes?",
+      "zh": "钟敲6下用5秒，敲12下用多久？",
+      "answer_en": "11",
+      "answer_zh": "11",
+      "concept": ""
+    },
+    {
+      "id": "q-15c8620fabc51fab4bde2f0ecb8a751ba22a423fcd4153fad38c393df656a1cd",
+      "kind": "general",
+      "en": "Which number is odd?",
+      "zh": "哪个是奇数？",
+      "answer_en": "51",
+      "answer_zh": "51",
+      "concept": ""
+    },
+    {
+      "id": "q-cbaf61413c0e8641486148cb1458f28c20a9501ef659a4c0aecb351a9029bcd9",
+      "kind": "general",
+      "en": "All roses are flowers. Are all flowers roses?",
+      "zh": "玫瑰都是花，所有花都是玫瑰吗？",
+      "answer_en": "No",
+      "answer_zh": "否",
+      "concept": ""
+    },
+    {
+      "id": "q-becc76b3850da9ca660919df32b73455db3b9e98009f85f84c30707d4906e390",
+      "kind": "general",
+      "en": "Complete the sequence: 2, 5, 8, 11, ?",
+      "zh": "补全数列：2, 5, 8, 11，？",
+      "answer_en": "14",
+      "answer_zh": "14",
+      "concept": ""
+    },
+    {
+      "id": "q-746d55f2a693d33e705c819163213ba0854b1ac5aefb69e6e4587ea0d075291f",
+      "kind": "general",
+      "en": "Complete the sequence: 4, 9, 14, 19, ?",
+      "zh": "补全数列：4, 9, 14, 19，？",
+      "answer_en": "24",
+      "answer_zh": "24",
+      "concept": ""
+    },
+    {
+      "id": "q-dffa0b66443b370d0b300c860dd797cee7511c67cf23666574c8f223a7478a0a",
+      "kind": "general",
+      "en": "Complete the sequence: 7, 11, 15, 19, ?",
+      "zh": "补全数列：7, 11, 15, 19，？",
+      "answer_en": "23",
+      "answer_zh": "23",
+      "concept": ""
+    },
+    {
+      "id": "q-1d434a4df6ca3dfced248f62c48e56ceda9a43cdef62eac22ddd90e16547478d",
+      "kind": "general",
+      "en": "Complete the sequence: 9, 15, 21, 27, ?",
+      "zh": "补全数列：9, 15, 21, 27，？",
+      "answer_en": "33",
+      "answer_zh": "33",
+      "concept": ""
+    },
+    {
+      "id": "q-f7feb5f2462a6151ed6767d03a74d3b4dd5ebe128f9a30380d8aa009ff6f1050",
+      "kind": "general",
+      "en": "Complete the sequence: 12, 19, 26, 33, ?",
+      "zh": "补全数列：12, 19, 26, 33，？",
+      "answer_en": "40",
+      "answer_zh": "40",
+      "concept": ""
+    },
+    {
+      "id": "q-58a7bfe5bb72793ad781db475f4788d31dcc0b5c7fe46db3825de3b4b2adfdf3",
+      "kind": "general",
+      "en": "Complete the sequence: 15, 23, 31, 39, ?",
+      "zh": "补全数列：15, 23, 31, 39，？",
+      "answer_en": "47",
+      "answer_zh": "47",
+      "concept": ""
+    },
+    {
+      "id": "q-10046b42d8bddbfaf20d7e5d5cc5973fa0b3a02649daad81ebd089794c280960",
+      "kind": "general",
+      "en": "Complete the sequence: 21, 30, 39, 48, ?",
+      "zh": "补全数列：21, 30, 39, 48，？",
+      "answer_en": "57",
+      "answer_zh": "57",
+      "concept": ""
+    },
+    {
+      "id": "q-00d5a7babe524e587903d9043993894b4fffc84b058cf837c7916d1f6e86129e",
+      "kind": "general",
+      "en": "Complete the sequence: 30, 41, 52, 63, ?",
+      "zh": "补全数列：30, 41, 52, 63，？",
+      "answer_en": "74",
+      "answer_zh": "74",
+      "concept": ""
+    },
+    {
+      "id": "q-03955afa9f56ba0a1ff71d1832fe7c0f4395537385311e5846ba73ae12ab54ee",
+      "kind": "general",
+      "en": "Complete the sequence: 3, 10, 17, 24, ?",
+      "zh": "补全数列：3, 10, 17, 24，？",
+      "answer_en": "31",
+      "answer_zh": "31",
+      "concept": ""
+    },
+    {
+      "id": "q-6ae61d99577bb8cdaf1124dc5d9bf7ea3410608e4e659359349b60e5e915b044",
+      "kind": "general",
+      "en": "Complete the sequence: 8, 21, 34, 47, ?",
+      "zh": "补全数列：8, 21, 34, 47，？",
+      "answer_en": "60",
+      "answer_zh": "60",
+      "concept": ""
+    },
+    {
+      "id": "q-4c201f78794b62421047e94d33f00a772e338db168399948cf5b814269ec54e9",
+      "kind": "general",
+      "en": "Complete the sequence: 14, 18, 22, 26, ?",
+      "zh": "补全数列：14, 18, 22, 26，？",
+      "answer_en": "30",
+      "answer_zh": "30",
+      "concept": ""
+    },
+    {
+      "id": "q-a3e15423ac2f89701e16b2222dd95fb8cd94f73f3023d34b5e3fd31e00250e1c",
+      "kind": "general",
+      "en": "Complete the sequence: 25, 31, 37, 43, ?",
+      "zh": "补全数列：25, 31, 37, 43，？",
+      "answer_en": "49",
+      "answer_zh": "49",
+      "concept": ""
+    },
+    {
+      "id": "q-8583eb97fb80a38344990570ea21e6a92effb0aee3ad06392d6bc232fddffcd7",
+      "kind": "general",
+      "en": "Complete the sequence: 5, 17, 29, 41, ?",
+      "zh": "补全数列：5, 17, 29, 41，？",
+      "answer_en": "53",
+      "answer_zh": "53",
+      "concept": ""
+    },
+    {
+      "id": "q-d8a54238ff732b85f125175237c9200adce894f32e1cd1912e15419b715e3a6c",
+      "kind": "general",
+      "en": "Complete the sequence: 17, 20, 23, 26, ?",
+      "zh": "补全数列：17, 20, 23, 26，？",
+      "answer_en": "29",
+      "answer_zh": "29",
+      "concept": ""
+    },
+    {
+      "id": "q-9db6d2ee337c069389b1e32bc57287312e1dc177056f6d2289c7dc73621b5fe8",
+      "kind": "general",
+      "en": "Complete the sequence: 11, 19, 27, 35, ?",
+      "zh": "补全数列：11, 19, 27, 35，？",
+      "answer_en": "43",
+      "answer_zh": "43",
+      "concept": ""
+    },
+    {
+      "id": "q-49695a26ca6bf666c5c69d101d5bbdfda241f8931e116fec06b52569b0757f5e",
+      "kind": "general",
+      "en": "Complete the sequence: 6, 15, 24, 33, ?",
+      "zh": "补全数列：6, 15, 24, 33，？",
+      "answer_en": "42",
+      "answer_zh": "42",
+      "concept": ""
+    },
+    {
+      "id": "q-4d2e164be2c913b558ba502fa3a7210a07641d0fd26e46f11c5f4045a3af5be4",
+      "kind": "general",
+      "en": "Complete the sequence: 19, 24, 29, 34, ?",
+      "zh": "补全数列：19, 24, 29, 34，？",
+      "answer_en": "39",
+      "answer_zh": "39",
+      "concept": ""
+    },
+    {
+      "id": "q-496658afb9cd00f4104b960cb4eb0a00d44b80689dcef6426d314b427715d4b6",
+      "kind": "general",
+      "en": "Complete the sequence: 22, 29, 36, 43, ?",
+      "zh": "补全数列：22, 29, 36, 43，？",
+      "answer_en": "50",
+      "answer_zh": "50",
+      "concept": ""
+    },
+    {
+      "id": "q-2572e790479333c05f906a9763b101c1d9a570ffa6277fe5a5f5194f298c7ec2",
+      "kind": "general",
+      "en": "Complete the sequence: 31, 35, 39, 43, ?",
+      "zh": "补全数列：31, 35, 39, 43，？",
+      "answer_en": "47",
+      "answer_zh": "47",
+      "concept": ""
+    },
+    {
+      "id": "q-51df8a5e884cc7f76eb9aea90eda881e955c0563ee209a3be09440729db01d69",
+      "kind": "general",
+      "en": "Complete the sequence: 13, 24, 35, 46, ?",
+      "zh": "补全数列：13, 24, 35, 46，？",
+      "answer_en": "57",
+      "answer_zh": "57",
+      "concept": ""
+    },
+    {
+      "id": "q-0792181bfd60f28697e020e38712d24367b74dab106b8d4691647ae205b8d354",
+      "kind": "general",
+      "en": "Complete the sequence: 40, 46, 52, 58, ?",
+      "zh": "补全数列：40, 46, 52, 58，？",
+      "answer_en": "64",
+      "answer_zh": "64",
+      "concept": ""
+    },
+    {
+      "id": "q-43df475288a686bebb0e56a607fca6bf2a444be3002649c0c62b536814cc6ca7",
+      "kind": "general",
+      "en": "Complete the sequence: 18, 30, 42, 54, ?",
+      "zh": "补全数列：18, 30, 42, 54，？",
+      "answer_en": "66",
+      "answer_zh": "66",
+      "concept": ""
+    },
+    {
+      "id": "q-cfd5f0e71bb81707cf164d28bdcadbc3be858e73d5b9eaf78bb8e116b525d50c",
+      "kind": "general",
+      "en": "Complete the sequence: 27, 35, 43, 51, ?",
+      "zh": "补全数列：27, 35, 43, 51，？",
+      "answer_en": "59",
+      "answer_zh": "59",
+      "concept": ""
+    },
+    {
+      "id": "q-b891dc57e9a08fca751469f775f601952c64f765ad85ed567207e25eb7d10f60",
+      "kind": "general",
+      "en": "Complete the sequence: 33, 42, 51, 60, ?",
+      "zh": "补全数列：33, 42, 51, 60，？",
+      "answer_en": "69",
+      "answer_zh": "69",
+      "concept": ""
+    },
+    {
+      "id": "q-50c9f72cd042aac50f9ce90b61d1afb5f6a3a02b61788df8937e4488826118dd",
+      "kind": "general",
+      "en": "Complete the sequence: 45, 50, 55, 60, ?",
+      "zh": "补全数列：45, 50, 55, 60，？",
+      "answer_en": "65",
+      "answer_zh": "65",
+      "concept": ""
+    },
+    {
+      "id": "q-5399dc79eca513b858e46ff355a8a83bfec03f9f31382b848a76a8ccf1458fae",
+      "kind": "general",
+      "en": "Complete the sequence: 16, 30, 44, 58, ?",
+      "zh": "补全数列：16, 30, 44, 58，？",
+      "answer_en": "72",
+      "answer_zh": "72",
+      "concept": ""
+    },
+    {
+      "id": "q-e3dc32710a52c7154b313152cbb26205cc217ef8d3c2b86598bf093752a092b2",
+      "kind": "general",
+      "en": "Complete the sequence: 23, 33, 43, 53, ?",
+      "zh": "补全数列：23, 33, 43, 53，？",
+      "answer_en": "63",
+      "answer_zh": "63",
+      "concept": ""
+    },
+    {
+      "id": "q-f453e59f18c5e7843a2464e47a42d71ef1ea4a13a702d1590803d4414e6e6fe5",
+      "kind": "general",
+      "en": "Complete the sequence: 29, 35, 41, 47, ?",
+      "zh": "补全数列：29, 35, 41, 47，？",
+      "answer_en": "53",
+      "answer_zh": "53",
+      "concept": ""
+    },
+    {
+      "id": "q-03e0a8d58f1b17b0ac7789ed203b286a79701906fce30758521c48bd470929ac",
+      "kind": "general",
+      "en": "Complete the sequence: 35, 47, 59, 71, ?",
+      "zh": "补全数列：35, 47, 59, 71，？",
+      "answer_en": "83",
+      "answer_zh": "83",
+      "concept": ""
+    },
+    {
+      "id": "q-08347d9cfa5f8037f6eca02dc536cf3bd55549fb2ec625407684bac56a02a56f",
+      "kind": "general",
+      "en": "Complete the sequence: 50, 57, 64, 71, ?",
+      "zh": "补全数列：50, 57, 64, 71，？",
+      "answer_en": "78",
+      "answer_zh": "78",
+      "concept": ""
+    },
+    {
+      "id": "q-eb176bff20994f0d884a1306bfc7916a04e1dec8fbf61c302f4fab96f463dba3",
+      "kind": "general",
+      "en": "What is half of 8 plus 3?",
+      "zh": "8 的一半加 3 等于多少？",
+      "answer_en": "7",
+      "answer_zh": "7",
+      "concept": ""
+    },
+    {
+      "id": "q-b10aa43184412769e9eede65a37e9dd7d4ae9ba74572f152fa0ba3f552e6e8f2",
+      "kind": "general",
+      "en": "What is 4 squared plus 5?",
+      "zh": "4 的平方加 5 等于多少？",
+      "answer_en": "21",
+      "answer_zh": "21",
+      "concept": ""
+    },
+    {
+      "id": "q-c532f8002dcd50f38d99f473881de7ea459db057bd52c9fe50c215cf551efd77",
+      "kind": "general",
+      "en": "You have 6 coins and give away 5. Then you receive 4. How many remain?",
+      "zh": "你有 6 枚硬币，送出 5 枚，再收到 4 枚，还剩多少？",
+      "answer_en": "5",
+      "answer_zh": "5",
+      "concept": ""
+    },
+    {
+      "id": "q-8431d11c3c7fe3e19661e24100ad7ec754ee19642c8528a26fd1e8216f8b4046",
+      "kind": "general",
+      "en": "What is 7 × 6 − 5?",
+      "zh": "7 × 6 − 5 等于多少？",
+      "answer_en": "37",
+      "answer_zh": "37",
+      "concept": ""
+    },
+    {
+      "id": "q-1d3d06679c12ab9909e4256cbadd2a6e331118dfd12d7d9a12f27fc258bb02e6",
+      "kind": "general",
+      "en": "What is half of 16 plus 7?",
+      "zh": "16 的一半加 7 等于多少？",
+      "answer_en": "15",
+      "answer_zh": "15",
+      "concept": ""
+    },
+    {
+      "id": "q-f9369deca75cc5facd1656c9f20d02d503d509d0142908645cdb1363c797ff3d",
+      "kind": "general",
+      "en": "What is 8 squared plus 9?",
+      "zh": "8 的平方加 9 等于多少？",
+      "answer_en": "73",
+      "answer_zh": "73",
+      "concept": ""
+    },
+    {
+      "id": "q-a1972d7c2feb58c1e5a60473382624e16520d90438a3484bdf79628354c893e0",
+      "kind": "general",
+      "en": "You have 10 coins and give away 9. Then you receive 1. How many remain?",
+      "zh": "你有 10 枚硬币，送出 9 枚，再收到 1 枚，还剩多少？",
+      "answer_en": "2",
+      "answer_zh": "2",
+      "concept": ""
+    },
+    {
+      "id": "q-90728529f16a8dea9d2b03f3f73a96739b08cb755570cf9da3635219f64e37ad",
+      "kind": "general",
+      "en": "What is 11 × 10 − 2?",
+      "zh": "11 × 10 − 2 等于多少？",
+      "answer_en": "108",
+      "answer_zh": "108",
+      "concept": ""
+    },
+    {
+      "id": "q-f9e4f351e1aa554f4a50ba34196cac7cf84cf31d3b6d88e723e5c0d6c0dc4985",
+      "kind": "general",
+      "en": "What is half of 24 plus 11?",
+      "zh": "24 的一半加 11 等于多少？",
+      "answer_en": "23",
+      "answer_zh": "23",
+      "concept": ""
+    },
+    {
+      "id": "q-897a5415b095db621e0fdb3dd35ed87a55be4f6cf4484ebeb50442de5a22110f",
+      "kind": "general",
+      "en": "What is 12 squared plus 13?",
+      "zh": "12 的平方加 13 等于多少？",
+      "answer_en": "157",
+      "answer_zh": "157",
+      "concept": ""
+    },
+    {
+      "id": "q-5f165ada2b1454c4a90b0804ad2c2922028238bb0fbbbabb440fe20be07a8c01",
+      "kind": "general",
+      "en": "You have 14 coins and give away 13. Then you receive 5. How many remain?",
+      "zh": "你有 14 枚硬币，送出 13 枚，再收到 5 枚，还剩多少？",
+      "answer_en": "6",
+      "answer_zh": "6",
+      "concept": ""
+    },
+    {
+      "id": "q-938c5b51502dfd4859ebd2284439567d86733a920ee48e8f64c910289caa7d44",
+      "kind": "general",
+      "en": "What is 15 × 14 − 6?",
+      "zh": "15 × 14 − 6 等于多少？",
+      "answer_en": "204",
+      "answer_zh": "204",
+      "concept": ""
+    },
+    {
+      "id": "q-065869f3f09d6400595f2f7315af2ebeb4e06f2b53bec6dd700c60d3a8da4649",
+      "kind": "general",
+      "en": "What is half of 32 plus 2?",
+      "zh": "32 的一半加 2 等于多少？",
+      "answer_en": "18",
+      "answer_zh": "18",
+      "concept": ""
+    },
+    {
+      "id": "q-4be0cc178cc4afdd81de54eec7e96639883129998251779a90a3d7f839d5ee15",
+      "kind": "general",
+      "en": "What is 3 squared plus 17?",
+      "zh": "3 的平方加 17 等于多少？",
+      "answer_en": "26",
+      "answer_zh": "26",
+      "concept": ""
+    },
+    {
+      "id": "q-cc13f62812282d62060e5d9f39bf5215c98d973775d5f6542ec4b4629388ce1c",
+      "kind": "general",
+      "en": "You have 18 coins and give away 4. Then you receive 2. How many remain?",
+      "zh": "你有 18 枚硬币，送出 4 枚，再收到 2 枚，还剩多少？",
+      "answer_en": "16",
+      "answer_zh": "16",
+      "concept": ""
+    },
+    {
+      "id": "q-219bc4235727af4cebf19d0fdeb924cead1ab89cf9eda48cd80003ced4401018",
+      "kind": "general",
+      "en": "What is 19 × 5 − 3?",
+      "zh": "19 × 5 − 3 等于多少？",
+      "answer_en": "92",
+      "answer_zh": "92",
+      "concept": ""
+    },
+    {
+      "id": "q-04b2cc4979207c3b2b93514c96d9b822a8a240a71a156e3d1b3f34bd4b05bb29",
+      "kind": "general",
+      "en": "What is half of 40 plus 6?",
+      "zh": "40 的一半加 6 等于多少？",
+      "answer_en": "26",
+      "answer_zh": "26",
+      "concept": ""
+    },
+    {
+      "id": "q-9c4c5dd6df4cc4712609fa9001b7243d4c3c9da74f53b221e47b1bf7acca73cc",
+      "kind": "general",
+      "en": "What is 7 squared plus 21?",
+      "zh": "7 的平方加 21 等于多少？",
+      "answer_en": "70",
+      "answer_zh": "70",
+      "concept": ""
+    },
+    {
+      "id": "q-d969c026d35a28fd72d342fa2244d970d1eb7b5cb4bbe0d363f2a4858e006640",
+      "kind": "general",
+      "en": "You have 22 coins and give away 8. Then you receive 6. How many remain?",
+      "zh": "你有 22 枚硬币，送出 8 枚，再收到 6 枚，还剩多少？",
+      "answer_en": "20",
+      "answer_zh": "20",
+      "concept": ""
+    },
+    {
+      "id": "q-24e32e04e39ffb11a0ab9358f4c2018963a7caf984a8085bb371ca6708d32c7b",
+      "kind": "general",
+      "en": "What is 23 × 9 − 7?",
+      "zh": "23 × 9 − 7 等于多少？",
+      "answer_en": "200",
+      "answer_zh": "200",
+      "concept": ""
+    },
+    {
+      "id": "q-79f61c14e00fb25bb8261d0223c81e7148f390ecfb3e75ca47d4dfeef0ac3b90",
+      "kind": "general",
+      "en": "What is half of 48 plus 10?",
+      "zh": "48 的一半加 10 等于多少？",
+      "answer_en": "34",
+      "answer_zh": "34",
+      "concept": ""
+    },
+    {
+      "id": "q-82d5043928cf5626b342e317ee92cf015aac7630391b67d0257f4443ad8a4e71",
+      "kind": "general",
+      "en": "What is 11 squared plus 25?",
+      "zh": "11 的平方加 25 等于多少？",
+      "answer_en": "146",
+      "answer_zh": "146",
+      "concept": ""
+    },
+    {
+      "id": "q-f314e591231de1b346ab8933d7c3a11a100203ea505146743a1f3da0a7d9e777",
+      "kind": "general",
+      "en": "You have 26 coins and give away 12. Then you receive 3. How many remain?",
+      "zh": "你有 26 枚硬币，送出 12 枚，再收到 3 枚，还剩多少？",
+      "answer_en": "17",
+      "answer_zh": "17",
+      "concept": ""
+    },
+    {
+      "id": "q-97ecc4be7cf94980f5853398db10a42131d426b5d0682f2571e9f57bd32f92dc",
+      "kind": "general",
+      "en": "What is 27 × 13 − 4?",
+      "zh": "27 × 13 − 4 等于多少？",
+      "answer_en": "347",
+      "answer_zh": "347",
+      "concept": ""
+    },
+    {
+      "id": "q-71c055931d27c9504b4f3f336edd359f18cf595021c066618dda31ca4b898f74",
+      "kind": "general",
+      "en": "What is half of 56 plus 14?",
+      "zh": "56 的一半加 14 等于多少？",
+      "answer_en": "42",
+      "answer_zh": "42",
+      "concept": ""
+    },
+    {
+      "id": "q-97ed08f144f2e6bd7687560bc738a0c5cc4bbd3fe4a9cbf8eb50899037492e7b",
+      "kind": "general",
+      "en": "What is 2 squared plus 29?",
+      "zh": "2 的平方加 29 等于多少？",
+      "answer_en": "33",
+      "answer_zh": "33",
+      "concept": ""
+    },
+    {
+      "id": "q-4c9325a8b93425f00834e159f75c569574659d7cb12299bec395d9f21d69ff45",
+      "kind": "general",
+      "en": "You have 30 coins and give away 3. Then you receive 7. How many remain?",
+      "zh": "你有 30 枚硬币，送出 3 枚，再收到 7 枚，还剩多少？",
+      "answer_en": "34",
+      "answer_zh": "34",
+      "concept": ""
+    },
+    {
+      "id": "q-a6ef912de8b7a8b453632bab8aeb4597ede9e6c89aaa3ba4e361281148137de8",
+      "kind": "general",
+      "en": "What is 31 × 4 − 1?",
+      "zh": "31 × 4 − 1 等于多少？",
+      "answer_en": "123",
+      "answer_zh": "123",
+      "concept": ""
+    },
+    {
+      "id": "q-0208e0bb06bfeeebb934d82c06dc5e4265c25e0560162941fb50827b6a339bc5",
+      "kind": "general",
+      "en": "What is half of 64 plus 5?",
+      "zh": "64 的一半加 5 等于多少？",
+      "answer_en": "37",
+      "answer_zh": "37",
+      "concept": ""
+    },
+    {
+      "id": "q-7dd76087ad1fc8f758077720cfc55b494a82e9a397fc996f77c23b42c471ff75",
+      "kind": "general",
+      "en": "What is 6 squared plus 33?",
+      "zh": "6 的平方加 33 等于多少？",
+      "answer_en": "69",
+      "answer_zh": "69",
+      "concept": ""
+    },
+    {
+      "id": "q-583d10eab6ac6cad127281ad84111c95f9f165d3392e82c67d651ea779381eca",
+      "kind": "general",
+      "en": "You have 34 coins and give away 7. Then you receive 4. How many remain?",
+      "zh": "你有 34 枚硬币，送出 7 枚，再收到 4 枚，还剩多少？",
+      "answer_en": "31",
+      "answer_zh": "31",
+      "concept": ""
+    },
+    {
+      "id": "q-8948d4bd45a159e0f8006958fdf826c84118596cef4287679f13d28f378e5c8b",
+      "kind": "general",
+      "en": "What is 35 × 8 − 5?",
+      "zh": "35 × 8 − 5 等于多少？",
+      "answer_en": "275",
+      "answer_zh": "275",
+      "concept": ""
+    },
+    {
+      "id": "q-32c182cdc8068064de15dfcb97acfaa0ed484bc9bf6176f41bb8c5b911343f39",
+      "kind": "general",
+      "en": "What is half of 72 plus 9?",
+      "zh": "72 的一半加 9 等于多少？",
+      "answer_en": "45",
+      "answer_zh": "45",
+      "concept": ""
+    },
+    {
+      "id": "q-9b0c2d8ece9ecf5aa8382388ccc1235fd5c7a538d0566de5025b251fb39050e1",
+      "kind": "general",
+      "en": "What is 10 squared plus 37?",
+      "zh": "10 的平方加 37 等于多少？",
+      "answer_en": "137",
+      "answer_zh": "137",
+      "concept": ""
+    },
+    {
+      "id": "q-7a71c7d559c08601d6fe958b5fe4e547cb2260701071b79aa8a227b4fb9a604e",
+      "kind": "general",
+      "en": "You have 38 coins and give away 11. Then you receive 1. How many remain?",
+      "zh": "你有 38 枚硬币，送出 11 枚，再收到 1 枚，还剩多少？",
+      "answer_en": "28",
+      "answer_zh": "28",
+      "concept": ""
+    },
+    {
+      "id": "q-dc5d8c39ad8e58f930c6030d55e71e41c7c2faa273eaa8d9c964832780894571",
+      "kind": "general",
+      "en": "What is 39 × 12 − 2?",
+      "zh": "39 × 12 − 2 等于多少？",
+      "answer_en": "466",
+      "answer_zh": "466",
+      "concept": ""
+    },
+    {
+      "id": "q-41e9c21c4f2f6941dee943f584f83bffcca26ff0f398a6e393a8673be57cb347",
+      "kind": "general",
+      "en": "What is half of 80 plus 13?",
+      "zh": "80 的一半加 13 等于多少？",
+      "answer_en": "53",
+      "answer_zh": "53",
+      "concept": ""
+    },
+    {
+      "id": "q-bbda4e8aed2ae43e61b024e85707a8aabb51365490b28d5b03551ba5f7d44adb",
+      "kind": "general",
+      "en": "What is 14 squared plus 41?",
+      "zh": "14 的平方加 41 等于多少？",
+      "answer_en": "237",
+      "answer_zh": "237",
+      "concept": ""
+    },
+    {
+      "id": "q-5fcbfee0e7558b032d7c903fd79212e31dafb13fa55af8065b422b1c3134c73d",
+      "kind": "general",
+      "en": "You have 42 coins and give away 2. Then you receive 5. How many remain?",
+      "zh": "你有 42 枚硬币，送出 2 枚，再收到 5 枚，还剩多少？",
+      "answer_en": "45",
+      "answer_zh": "45",
+      "concept": ""
+    },
+    {
+      "id": "q-791a131dba74093589f6292b7be2b69ba99b662a4e7b058be652c96232cb7821",
+      "kind": "general",
+      "en": "What is 43 × 3 − 6?",
+      "zh": "43 × 3 − 6 等于多少？",
+      "answer_en": "123",
+      "answer_zh": "123",
+      "concept": ""
+    },
+    {
+      "id": "q-f6eb005d8af10540d32c5244e25396c6c4c8e1196de41cbc75c6377355acb9fb",
+      "kind": "general",
+      "en": "What is half of 88 plus 4?",
+      "zh": "88 的一半加 4 等于多少？",
+      "answer_en": "48",
+      "answer_zh": "48",
+      "concept": ""
+    },
+    {
+      "id": "q-4fb27b9a53dc629196507122df2fd0f8b5d322213a634634fc86526310acecd2",
+      "kind": "general",
+      "en": "What is 5 squared plus 45?",
+      "zh": "5 的平方加 45 等于多少？",
+      "answer_en": "70",
+      "answer_zh": "70",
+      "concept": ""
+    },
+    {
+      "id": "q-e3573b465b4c012d15d35e43cd5123bb9323ebb5c79f87ca1db0b37e599c01ad",
+      "kind": "general",
+      "en": "You have 46 coins and give away 6. Then you receive 2. How many remain?",
+      "zh": "你有 46 枚硬币，送出 6 枚，再收到 2 枚，还剩多少？",
+      "answer_en": "42",
+      "answer_zh": "42",
+      "concept": ""
+    },
+    {
+      "id": "q-e19b5cc001b01dd1b2e35e84f656f73789ae79958fde7ea1f2fc3d0a0552b902",
+      "kind": "general",
+      "en": "What is 47 × 7 − 3?",
+      "zh": "47 × 7 − 3 等于多少？",
+      "answer_en": "326",
+      "answer_zh": "326",
+      "concept": ""
+    },
+    {
+      "id": "q-7f8b65776b23726b5accebd488071f45c1a6739e78a6549974f561be98204e94",
+      "kind": "general",
+      "en": "What is half of 96 plus 8?",
+      "zh": "96 的一半加 8 等于多少？",
+      "answer_en": "56",
+      "answer_zh": "56",
+      "concept": ""
+    },
+    {
+      "id": "q-4092d2d2035dc062d9357b2b4bf49c35b5334bf474492a908c9926250bb53cb9",
+      "kind": "general",
+      "en": "What is 9 squared plus 49?",
+      "zh": "9 的平方加 49 等于多少？",
+      "answer_en": "130",
+      "answer_zh": "130",
+      "concept": ""
+    },
+    {
+      "id": "q-00d03fe337cf7d101a60a4c37a26a8a4cf24a6b48b36b06827357a34621729ee",
+      "kind": "general",
+      "en": "You have 50 coins and give away 10. Then you receive 6. How many remain?",
+      "zh": "你有 50 枚硬币，送出 10 枚，再收到 6 枚，还剩多少？",
+      "answer_en": "46",
+      "answer_zh": "46",
+      "concept": ""
+    },
+    {
+      "id": "q-c055fbc1648e76159e673571f41ca4ab5ecff4842a699d3377aeb69c007e42e9",
+      "kind": "general",
+      "en": "What is 51 × 11 − 7?",
+      "zh": "51 × 11 − 7 等于多少？",
+      "answer_en": "554",
+      "answer_zh": "554",
+      "concept": ""
+    },
+    {
+      "id": "q-bd5671f25eaea0818a05df5b8708a56fb559ddd8d4ae1fad1c433e212fba7324",
+      "kind": "general",
+      "en": "What is half of 104 plus 12?",
+      "zh": "104 的一半加 12 等于多少？",
+      "answer_en": "64",
+      "answer_zh": "64",
+      "concept": ""
+    },
+    {
+      "id": "q-ffd361d7db0b6e803b048a07c582013a3d56292aee28af45b456fa800a7c88fe",
+      "kind": "general",
+      "en": "What is 13 squared plus 53?",
+      "zh": "13 的平方加 53 等于多少？",
+      "answer_en": "222",
+      "answer_zh": "222",
+      "concept": ""
+    },
+    {
+      "id": "q-6136b47ad55243317665ad2eabf98640640666961ea0eea3884209bcb62371a0",
+      "kind": "general",
+      "en": "You have 54 coins and give away 14. Then you receive 3. How many remain?",
+      "zh": "你有 54 枚硬币，送出 14 枚，再收到 3 枚，还剩多少？",
+      "answer_en": "43",
+      "answer_zh": "43",
+      "concept": ""
+    },
+    {
+      "id": "q-9f645fbfe6a7c091a23d6266db3f8f2d5029161dc82d6419c35f5e8672f7c8bf",
+      "kind": "general",
+      "en": "What is 55 × 2 − 4?",
+      "zh": "55 × 2 − 4 等于多少？",
+      "answer_en": "106",
+      "answer_zh": "106",
+      "concept": ""
+    },
+    {
+      "id": "q-6940efbbab2ca0d720dc63450d9c46a0435c86e397d41b3bfcd7eb735506c47a",
+      "kind": "general",
+      "en": "What is half of 112 plus 3?",
+      "zh": "112 的一半加 3 等于多少？",
+      "answer_en": "59",
+      "answer_zh": "59",
+      "concept": ""
+    },
+    {
+      "id": "q-36a63f2dae4c7d0495729fb8b1594bc7e3219b1ef55cab3bff68c530d5e38103",
+      "kind": "general",
+      "en": "What is 4 squared plus 57?",
+      "zh": "4 的平方加 57 等于多少？",
+      "answer_en": "73",
+      "answer_zh": "73",
+      "concept": ""
+    },
+    {
+      "id": "q-78419d1ed8185447fbe2390b46160c5ffaf6a81fa1801635d3c93b9ec1ac0aee",
+      "kind": "general",
+      "en": "You have 58 coins and give away 5. Then you receive 7. How many remain?",
+      "zh": "你有 58 枚硬币，送出 5 枚，再收到 7 枚，还剩多少？",
+      "answer_en": "60",
+      "answer_zh": "60",
+      "concept": ""
+    },
+    {
+      "id": "q-781f08d7e5a1ad64718812d7b74fb6499245fe7751394cd9c0fb4770bd448d70",
+      "kind": "general",
+      "en": "What is 59 × 6 − 1?",
+      "zh": "59 × 6 − 1 等于多少？",
+      "answer_en": "353",
+      "answer_zh": "353",
+      "concept": ""
+    },
+    {
+      "id": "q-8afcf5a0c961d18e320734cfa75a02088e7dfa67ecb840495dbc274b6516d0e0",
+      "kind": "general",
+      "en": "What is half of 120 plus 7?",
+      "zh": "120 的一半加 7 等于多少？",
+      "answer_en": "67",
+      "answer_zh": "67",
+      "concept": ""
+    },
+    {
+      "id": "q-88bd98025b3812504887846050222d3fce93309352d4acdf8a57f5527e711f41",
+      "kind": "general",
+      "en": "What is 8 squared plus 61?",
+      "zh": "8 的平方加 61 等于多少？",
+      "answer_en": "125",
+      "answer_zh": "125",
+      "concept": ""
+    },
+    {
+      "id": "q-6fdf27059fcb3d87de5ea1b43f172b0fb48fcf0647b74811841ee7cde348472e",
+      "kind": "general",
+      "en": "You have 62 coins and give away 9. Then you receive 4. How many remain?",
+      "zh": "你有 62 枚硬币，送出 9 枚，再收到 4 枚，还剩多少？",
+      "answer_en": "57",
+      "answer_zh": "57",
+      "concept": ""
+    },
+    {
+      "id": "q-c8acebbbcaef65e2b66c95c16f92da1fab38cb7ff6ad5f5cd5d89fbb02efca5f",
+      "kind": "general",
+      "en": "What is 63 × 10 − 5?",
+      "zh": "63 × 10 − 5 等于多少？",
+      "answer_en": "625",
+      "answer_zh": "625",
+      "concept": ""
+    },
+    {
+      "id": "q-3107ba6031507cfdbc2d12e1fbc14c63b25234eb1a871974300ac5c6369e7d14",
+      "kind": "general",
+      "en": "What is half of 128 plus 11?",
+      "zh": "128 的一半加 11 等于多少？",
+      "answer_en": "75",
+      "answer_zh": "75",
+      "concept": ""
+    },
+    {
+      "id": "q-e09bdb3f2ea6badb10f77b907a2564ee2cd9fc83352fb57e8bb4361dd31144e9",
+      "kind": "general",
+      "en": "What is 12 squared plus 65?",
+      "zh": "12 的平方加 65 等于多少？",
+      "answer_en": "209",
+      "answer_zh": "209",
+      "concept": ""
+    },
+    {
+      "id": "q-89b6478efe688d230bbc6aa77cfbf19e101817ea403993baebab5cf5ad578791",
+      "kind": "general",
+      "en": "You have 66 coins and give away 13. Then you receive 1. How many remain?",
+      "zh": "你有 66 枚硬币，送出 13 枚，再收到 1 枚，还剩多少？",
+      "answer_en": "54",
+      "answer_zh": "54",
+      "concept": ""
+    },
+    {
+      "id": "q-b39001adad4d02ab9098b5416be1469f7d08e2a429ff515a6f04d93f22284ed8",
+      "kind": "general",
+      "en": "What is 67 × 14 − 2?",
+      "zh": "67 × 14 − 2 等于多少？",
+      "answer_en": "936",
+      "answer_zh": "936",
+      "concept": ""
+    },
+    {
+      "id": "q-0bcda770e89d1913be20c5b99c60a97250dbe9b9eaaf21cba44d2f40f5df14c6",
+      "kind": "general",
+      "en": "What is half of 136 plus 2?",
+      "zh": "136 的一半加 2 等于多少？",
+      "answer_en": "70",
+      "answer_zh": "70",
+      "concept": ""
+    },
+    {
+      "id": "q-0bd5e2f296f8ed47caf63f3f1445405efeb8201597a03a82f4428c06458ab4e9",
+      "kind": "general",
+      "en": "What is 3 squared plus 69?",
+      "zh": "3 的平方加 69 等于多少？",
+      "answer_en": "78",
+      "answer_zh": "78",
+      "concept": ""
+    },
+    {
+      "id": "q-4c725393dd3e357ad31c732957869772e3621ec0def5e074b16621e634238d2f",
+      "kind": "general",
+      "en": "You have 70 coins and give away 4. Then you receive 5. How many remain?",
+      "zh": "你有 70 枚硬币，送出 4 枚，再收到 5 枚，还剩多少？",
+      "answer_en": "71",
+      "answer_zh": "71",
+      "concept": ""
+    },
+    {
+      "id": "q-90e7b54dd2710bc908670dc6d56c2a00b049afaf70eb5508e2d6728795db4ce6",
+      "kind": "general",
+      "en": "What is 71 × 5 − 6?",
+      "zh": "71 × 5 − 6 等于多少？",
+      "answer_en": "349",
+      "answer_zh": "349",
+      "concept": ""
+    },
+    {
+      "id": "q-e88882db763acbd30724a9399fe077bbea51ec918e8ec778eb9aa9ef27de1f17",
+      "kind": "general",
+      "en": "What is half of 144 plus 6?",
+      "zh": "144 的一半加 6 等于多少？",
+      "answer_en": "78",
+      "answer_zh": "78",
+      "concept": ""
+    },
+    {
+      "id": "q-8dd547399971e3b1275e1dcf2dc34916de74a7b3cb54266eb418948848c231c7",
+      "kind": "general",
+      "en": "What is 7 squared plus 73?",
+      "zh": "7 的平方加 73 等于多少？",
+      "answer_en": "122",
+      "answer_zh": "122",
+      "concept": ""
+    },
+    {
+      "id": "q-2bc59fb58a9ae314729a364d0d5f029b1844443afbe13536ba09561e929027b0",
+      "kind": "general",
+      "en": "You have 74 coins and give away 8. Then you receive 2. How many remain?",
+      "zh": "你有 74 枚硬币，送出 8 枚，再收到 2 枚，还剩多少？",
+      "answer_en": "68",
+      "answer_zh": "68",
+      "concept": ""
+    },
+    {
+      "id": "q-10b8175b2daf9a912dfa0b6c1b275d41a457910d80630a128ddf54b926ff5b02",
+      "kind": "general",
+      "en": "What is 75 × 9 − 3?",
+      "zh": "75 × 9 − 3 等于多少？",
+      "answer_en": "672",
+      "answer_zh": "672",
+      "concept": ""
+    },
+    {
+      "id": "q-ccd968fe27fb995cc16512a1a5136e97cdeb77262925f489cbaf2420dd10d651",
+      "kind": "general",
+      "en": "What is half of 152 plus 10?",
+      "zh": "152 的一半加 10 等于多少？",
+      "answer_en": "86",
+      "answer_zh": "86",
+      "concept": ""
+    },
+    {
+      "id": "q-10e363ba764b87bbe32313382620eb146c6953f4c0aa86f2bfd5df7d68636bdd",
+      "kind": "general",
+      "en": "What is 11 squared plus 77?",
+      "zh": "11 的平方加 77 等于多少？",
+      "answer_en": "198",
+      "answer_zh": "198",
+      "concept": ""
+    },
+    {
+      "id": "q-2680733160bb2ed9a6061ec469c68530fd7c10a9954f437979d4bb974a56bc4b",
+      "kind": "general",
+      "en": "You have 78 coins and give away 12. Then you receive 6. How many remain?",
+      "zh": "你有 78 枚硬币，送出 12 枚，再收到 6 枚，还剩多少？",
+      "answer_en": "72",
+      "answer_zh": "72",
+      "concept": ""
+    },
+    {
+      "id": "q-20ad2449a2396aa30217cfda1fb821074860e954eff39c7f46fbaafdbf9ba329",
+      "kind": "general",
+      "en": "What is 79 × 13 − 7?",
+      "zh": "79 × 13 − 7 等于多少？",
+      "answer_en": "1020",
+      "answer_zh": "1020",
+      "concept": ""
+    },
+    {
+      "id": "q-79363c8be0ec96d489b16affb1487813626a695b81d533f90e9cd494255948c8",
+      "kind": "general",
+      "en": "What is half of 160 plus 14?",
+      "zh": "160 的一半加 14 等于多少？",
+      "answer_en": "94",
+      "answer_zh": "94",
+      "concept": ""
+    },
+    {
+      "id": "q-6a96b421941305312320fc3e7cdf2ae2a724d7f533444b6cc92c2b6c8448e89b",
+      "kind": "general",
+      "en": "What is 2 squared plus 81?",
+      "zh": "2 的平方加 81 等于多少？",
+      "answer_en": "85",
+      "answer_zh": "85",
+      "concept": ""
+    },
+    {
+      "id": "q-0094e92287f5745b5bae6695da686ffba08ff68470106753c2ec6d39ae336ee3",
+      "kind": "general",
+      "en": "You have 82 coins and give away 3. Then you receive 3. How many remain?",
+      "zh": "你有 82 枚硬币，送出 3 枚，再收到 3 枚，还剩多少？",
+      "answer_en": "82",
+      "answer_zh": "82",
+      "concept": ""
+    },
+    {
+      "id": "q-8c082ae870f36004f15fed241d1405cb24a84fd173678e054db20899208c8f8f",
+      "kind": "general",
+      "en": "What is 83 × 4 − 4?",
+      "zh": "83 × 4 − 4 等于多少？",
+      "answer_en": "328",
+      "answer_zh": "328",
+      "concept": ""
+    },
+    {
+      "id": "q-8b19f3a6d49686a10106fc7165f3198056cd0cb98990406b4e6cb956dbce18e7",
+      "kind": "general",
+      "en": "What is half of 168 plus 5?",
+      "zh": "168 的一半加 5 等于多少？",
+      "answer_en": "89",
+      "answer_zh": "89",
+      "concept": ""
+    },
+    {
+      "id": "q-3c20b4e105f61c60b3b44cba28792e81b5f1a98a82f3a5152be203b7f5755a25",
+      "kind": "general",
+      "en": "What is 6 squared plus 85?",
+      "zh": "6 的平方加 85 等于多少？",
+      "answer_en": "121",
+      "answer_zh": "121",
+      "concept": ""
+    },
+    {
+      "id": "q-8bbb6500a0cbbc6a1f804e0954a86a109dacdcdab4a8e7c6e248e72ed8260ae2",
+      "kind": "general",
+      "en": "You have 86 coins and give away 7. Then you receive 7. How many remain?",
+      "zh": "你有 86 枚硬币，送出 7 枚，再收到 7 枚，还剩多少？",
+      "answer_en": "86",
+      "answer_zh": "86",
+      "concept": ""
+    },
+    {
+      "id": "q-26b1977c2bd486735b3982298c54d3648624d09d4fd390de1b2eaffb22f5a9f4",
+      "kind": "general",
+      "en": "What is 87 × 8 − 1?",
+      "zh": "87 × 8 − 1 等于多少？",
+      "answer_en": "695",
+      "answer_zh": "695",
+      "concept": ""
+    },
+    {
+      "id": "q-337a16ba0f93214efcdbffa5826d4fdfc6f83bd412a0b038c5321df311eae0bc",
+      "kind": "general",
+      "en": "What is half of 176 plus 9?",
+      "zh": "176 的一半加 9 等于多少？",
+      "answer_en": "97",
+      "answer_zh": "97",
+      "concept": ""
+    },
+    {
+      "id": "q-938abbf8a8ca717ece2016a78feebccdde8fc2574c44d88c7d8ea0ac788ee4dd",
+      "kind": "general",
+      "en": "What is 10 squared plus 89?",
+      "zh": "10 的平方加 89 等于多少？",
+      "answer_en": "189",
+      "answer_zh": "189",
+      "concept": ""
+    },
+    {
+      "id": "q-fbfce91e663e35d1b20ac7896b647d1fa968f59fabbefef45735836eec4abd64",
+      "kind": "general",
+      "en": "You have 90 coins and give away 11. Then you receive 4. How many remain?",
+      "zh": "你有 90 枚硬币，送出 11 枚，再收到 4 枚，还剩多少？",
+      "answer_en": "83",
+      "answer_zh": "83",
+      "concept": ""
+    },
+    {
+      "id": "q-5b7391637d7f0fed183c966c5755adb78c324bc577b9be3892d8c7c55def4efb",
+      "kind": "general",
+      "en": "What is 91 × 12 − 5?",
+      "zh": "91 × 12 − 5 等于多少？",
+      "answer_en": "1087",
+      "answer_zh": "1087",
+      "concept": ""
+    },
+    {
+      "id": "q-48fe10885346d917f8e86f158b5ce8b14d0610bc1f99d5461426d53f8b4c1a98",
+      "kind": "general",
+      "en": "What is half of 184 plus 13?",
+      "zh": "184 的一半加 13 等于多少？",
+      "answer_en": "105",
+      "answer_zh": "105",
+      "concept": ""
+    },
+    {
+      "id": "q-591df93614181e238d3344ce33d2ec164272b71f13e0c3cb33975d3857c4a7ff",
+      "kind": "general",
+      "en": "What is 14 squared plus 93?",
+      "zh": "14 的平方加 93 等于多少？",
+      "answer_en": "289",
+      "answer_zh": "289",
+      "concept": ""
+    },
+    {
+      "id": "q-0010efcb2ab4e77c20c6f4a23afe27a4362c8d764e7eba33c4ad6cc30c74c987",
+      "kind": "general",
+      "en": "You have 94 coins and give away 2. Then you receive 1. How many remain?",
+      "zh": "你有 94 枚硬币，送出 2 枚，再收到 1 枚，还剩多少？",
+      "answer_en": "93",
+      "answer_zh": "93",
+      "concept": ""
+    },
+    {
+      "id": "q-b8992374a6dda1fece89b30961dcc22c41b22f3c99995a06440027d69646601b",
+      "kind": "general",
+      "en": "What is 95 × 3 − 2?",
+      "zh": "95 × 3 − 2 等于多少？",
+      "answer_en": "283",
+      "answer_zh": "283",
+      "concept": ""
+    },
+    {
+      "id": "q-bae72fa6aea38f959f6a4a414c4ee4296371cbf66c79aae7236895acee73a175",
+      "kind": "general",
+      "en": "What is half of 192 plus 4?",
+      "zh": "192 的一半加 4 等于多少？",
+      "answer_en": "100",
+      "answer_zh": "100",
+      "concept": ""
+    },
+    {
+      "id": "q-f3e19bdfec4044c41ba97104f0fe61f9d36a78c284aba241b83ba34e146abf6b",
+      "kind": "general",
+      "en": "What is 5 squared plus 97?",
+      "zh": "5 的平方加 97 等于多少？",
+      "answer_en": "122",
+      "answer_zh": "122",
+      "concept": ""
+    },
+    {
+      "id": "q-25bc109801789dc6c805d6ef17e6e8519ccba431cae51e12d876a67bc297150d",
+      "kind": "general",
+      "en": "You have 98 coins and give away 6. Then you receive 5. How many remain?",
+      "zh": "你有 98 枚硬币，送出 6 枚，再收到 5 枚，还剩多少？",
+      "answer_en": "97",
+      "answer_zh": "97",
+      "concept": ""
+    },
+    {
+      "id": "q-eba72af7781e4a5f5574056a2cbdbfd660c736b027d8ec4913348643f29e5bf4",
+      "kind": "general",
+      "en": "What is 99 × 7 − 6?",
+      "zh": "99 × 7 − 6 等于多少？",
+      "answer_en": "687",
+      "answer_zh": "687",
+      "concept": ""
+    },
+    {
+      "id": "q-e4b6cdd19c914abc3275bd0c4ef1278e2bab34195e21b0a7958696e798b5f1a9",
+      "kind": "general",
+      "en": "What is half of 200 plus 8?",
+      "zh": "200 的一半加 8 等于多少？",
+      "answer_en": "108",
+      "answer_zh": "108",
+      "concept": ""
+    },
+    {
+      "id": "q-ba26488df4f426be5423870602a2b14e1efa20dfaf28c30b8e26277d818caa88",
+      "kind": "general",
+      "en": "What is 9 squared plus 101?",
+      "zh": "9 的平方加 101 等于多少？",
+      "answer_en": "182",
+      "answer_zh": "182",
+      "concept": ""
+    },
+    {
+      "id": "q-fd843aa8a8504bc1a6f2cc2d6e569dd37a007e02633c5ed31e38606af6082ec8",
+      "kind": "general",
+      "en": "You have 102 coins and give away 10. Then you receive 2. How many remain?",
+      "zh": "你有 102 枚硬币，送出 10 枚，再收到 2 枚，还剩多少？",
+      "answer_en": "94",
+      "answer_zh": "94",
+      "concept": ""
+    },
+    {
+      "id": "q-5123c79079ac5645414058b3c984b3a7f2cafdf806b3144f7d54adedceefd41a",
+      "kind": "general",
+      "en": "What is 103 × 11 − 3?",
+      "zh": "103 × 11 − 3 等于多少？",
+      "answer_en": "1130",
+      "answer_zh": "1130",
+      "concept": ""
+    },
+    {
+      "id": "q-94f3559648ea451ad004d77c7ecb9760ae906e283b5b65ab973999bf605167ad",
+      "kind": "general",
+      "en": "What is half of 208 plus 12?",
+      "zh": "208 的一半加 12 等于多少？",
+      "answer_en": "116",
+      "answer_zh": "116",
+      "concept": ""
+    },
+    {
+      "id": "q-19fe24cc4bede66c0a67cda98ac465d74671bb5e14d092e1e3193ffe7c141722",
+      "kind": "general",
+      "en": "What is 13 squared plus 105?",
+      "zh": "13 的平方加 105 等于多少？",
+      "answer_en": "274",
+      "answer_zh": "274",
+      "concept": ""
+    },
+    {
+      "id": "q-dd256a739a47b32fb31d92ca96966d5e6ee60800e7e4847561afbcd2eeadb5b5",
+      "kind": "general",
+      "en": "You have 106 coins and give away 14. Then you receive 6. How many remain?",
+      "zh": "你有 106 枚硬币，送出 14 枚，再收到 6 枚，还剩多少？",
+      "answer_en": "98",
+      "answer_zh": "98",
+      "concept": ""
+    },
+    {
+      "id": "q-9acda813d56425f6ce7ecbb2a6ac5ee4b576fd3b6e27fdf995ff091b1eead6e5",
+      "kind": "general",
+      "en": "What is 107 × 2 − 7?",
+      "zh": "107 × 2 − 7 等于多少？",
+      "answer_en": "207",
+      "answer_zh": "207",
+      "concept": ""
+    },
+    {
+      "id": "q-4ebf002e82508842bf25cc6ef7e46fe9bb69ece88a3559b8882c273db3ea92fc",
+      "kind": "general",
+      "en": "What is half of 216 plus 3?",
+      "zh": "216 的一半加 3 等于多少？",
+      "answer_en": "111",
+      "answer_zh": "111",
+      "concept": ""
+    },
+    {
+      "id": "q-765fa9befdf2b94d328237f97e7320374314ddd204c7658ad789dc836e02eaf2",
+      "kind": "general",
+      "en": "What is 4 squared plus 109?",
+      "zh": "4 的平方加 109 等于多少？",
+      "answer_en": "125",
+      "answer_zh": "125",
+      "concept": ""
+    },
+    {
+      "id": "q-cf3010390842b253abf4399e1643ae2381c6bdcce0a01cd0c1b42d725452e290",
+      "kind": "general",
+      "en": "You have 110 coins and give away 5. Then you receive 3. How many remain?",
+      "zh": "你有 110 枚硬币，送出 5 枚，再收到 3 枚，还剩多少？",
+      "answer_en": "108",
+      "answer_zh": "108",
+      "concept": ""
+    },
+    {
+      "id": "q-eff065702c20d7864c39daba641d2b651207b721766cdedeadee4131a2a6356d",
+      "kind": "general",
+      "en": "What is 111 × 6 − 4?",
+      "zh": "111 × 6 − 4 等于多少？",
+      "answer_en": "662",
+      "answer_zh": "662",
+      "concept": ""
+    },
+    {
+      "id": "q-b825fabeb3662c6ddf6968474c7833fea17f821dead11d8edfc678a3787d8c9a",
+      "kind": "general",
+      "en": "What is half of 224 plus 7?",
+      "zh": "224 的一半加 7 等于多少？",
+      "answer_en": "119",
+      "answer_zh": "119",
+      "concept": ""
+    },
+    {
+      "id": "q-481cec95980aa041b1fb9a9642f5d749df4eb99854748e16bc9e8f79294992de",
+      "kind": "general",
+      "en": "What is 8 squared plus 113?",
+      "zh": "8 的平方加 113 等于多少？",
+      "answer_en": "177",
+      "answer_zh": "177",
+      "concept": ""
+    },
+    {
+      "id": "q-3d7cc9c7061d242975cc3fd3d76ce0805c81cc4dd4dabf1cdffff5d8ca237b66",
+      "kind": "general",
+      "en": "You have 114 coins and give away 9. Then you receive 7. How many remain?",
+      "zh": "你有 114 枚硬币，送出 9 枚，再收到 7 枚，还剩多少？",
+      "answer_en": "112",
+      "answer_zh": "112",
+      "concept": ""
+    },
+    {
+      "id": "q-7e4107d398dd3a9e45823db9069c36657c165aac17397f858313ffd4a9a1bf1b",
+      "kind": "general",
+      "en": "What is 115 × 10 − 1?",
+      "zh": "115 × 10 − 1 等于多少？",
+      "answer_en": "1149",
+      "answer_zh": "1149",
+      "concept": ""
+    },
+    {
+      "id": "q-bbb2183e6b7ff73a5e1545f99549873c4a7c2e7b97a08825e0525cd2113f9640",
+      "kind": "general",
+      "en": "What is half of 232 plus 11?",
+      "zh": "232 的一半加 11 等于多少？",
+      "answer_en": "127",
+      "answer_zh": "127",
+      "concept": ""
+    },
+    {
+      "id": "q-9b2b6d14410ac6e29051a64ae7c1688c17edae4dacf2105a860276b1b9cfd761",
+      "kind": "general",
+      "en": "What is 12 squared plus 117?",
+      "zh": "12 的平方加 117 等于多少？",
+      "answer_en": "261",
+      "answer_zh": "261",
+      "concept": ""
+    },
+    {
+      "id": "q-b6663f78269bcdcd2fcc36fd6c11addca23cba0a3acee7e45a66cbe2edc0ae13",
+      "kind": "general",
+      "en": "You have 118 coins and give away 13. Then you receive 4. How many remain?",
+      "zh": "你有 118 枚硬币，送出 13 枚，再收到 4 枚，还剩多少？",
+      "answer_en": "109",
+      "answer_zh": "109",
+      "concept": ""
+    },
+    {
+      "id": "q-cb7485fb6cf73573e12a2cc65cc30bb942a6f200ebcd9e3116a53181283555dd",
+      "kind": "general",
+      "en": "What is 119 × 14 − 5?",
+      "zh": "119 × 14 − 5 等于多少？",
+      "answer_en": "1661",
+      "answer_zh": "1661",
+      "concept": ""
+    },
+    {
+      "id": "q-0ae5750253579a5313e8789411ea5e18f08e8e1f44fc2ddcca145461758e1497",
+      "kind": "general",
+      "en": "What is half of 240 plus 2?",
+      "zh": "240 的一半加 2 等于多少？",
+      "answer_en": "122",
+      "answer_zh": "122",
+      "concept": ""
+    },
+    {
+      "id": "q-f6fb40aa17f5ac915b30872d46e1e72e65c003a84260e83ac359dd33865b1acb",
+      "kind": "general",
+      "en": "What is 3 squared plus 121?",
+      "zh": "3 的平方加 121 等于多少？",
+      "answer_en": "130",
+      "answer_zh": "130",
+      "concept": ""
+    },
+    {
+      "id": "q-f2d5cccb1b925976efb9e2fe7b9c1ed1091c46650a99307ed5e4874db8f8243a",
+      "kind": "general",
+      "en": "You have 122 coins and give away 4. Then you receive 1. How many remain?",
+      "zh": "你有 122 枚硬币，送出 4 枚，再收到 1 枚，还剩多少？",
+      "answer_en": "119",
+      "answer_zh": "119",
+      "concept": ""
+    },
+    {
+      "id": "q-48b3e994fa13fbced6e171c18ca42bb5cba67d391d96c3d3cdd1b6554ea7ead0",
+      "kind": "general",
+      "en": "What is 123 × 5 − 2?",
+      "zh": "123 × 5 − 2 等于多少？",
+      "answer_en": "613",
+      "answer_zh": "613",
+      "concept": ""
+    },
+    {
+      "id": "q-f7b7f90f50585c17cd9444482188e7e33c5f206c485c63e6eacaaada5e1a1520",
+      "kind": "general",
+      "en": "What is half of 248 plus 6?",
+      "zh": "248 的一半加 6 等于多少？",
+      "answer_en": "130",
+      "answer_zh": "130",
+      "concept": ""
+    },
+    {
+      "id": "q-e207ab8763eed36c6c36fb808a80777741906d6a41eec362c4663201624d1923",
+      "kind": "general",
+      "en": "What is 7 squared plus 125?",
+      "zh": "7 的平方加 125 等于多少？",
+      "answer_en": "174",
+      "answer_zh": "174",
+      "concept": ""
+    },
+    {
+      "id": "q-6cdaa7f4bf62264592d5ac23295d7d9cfa3d429af93fc002448ece3167d6bb74",
+      "kind": "general",
+      "en": "You have 126 coins and give away 8. Then you receive 5. How many remain?",
+      "zh": "你有 126 枚硬币，送出 8 枚，再收到 5 枚，还剩多少？",
+      "answer_en": "123",
+      "answer_zh": "123",
+      "concept": ""
+    },
+    {
+      "id": "q-dc2621f58b04563543b02f157ca12a68c005b50b19f5dc8b27b83bd605353a46",
+      "kind": "general",
+      "en": "What is 127 × 9 − 6?",
+      "zh": "127 × 9 − 6 等于多少？",
+      "answer_en": "1137",
+      "answer_zh": "1137",
+      "concept": ""
+    },
+    {
+      "id": "q-73311780266f584fc572580ba6b5b120bb21405a8e1309c6d5146fb919074bc1",
+      "kind": "general",
+      "en": "What is half of 256 plus 10?",
+      "zh": "256 的一半加 10 等于多少？",
+      "answer_en": "138",
+      "answer_zh": "138",
+      "concept": ""
+    },
+    {
+      "id": "q-73266047f5542e09b475153e7d51faff03059f103fe9c88b37a4860cf2024e20",
+      "kind": "general",
+      "en": "What is 11 squared plus 129?",
+      "zh": "11 的平方加 129 等于多少？",
+      "answer_en": "250",
+      "answer_zh": "250",
+      "concept": ""
+    },
+    {
+      "id": "q-c08560185b80bbd923d7f5a0cfd2bb5668dbec8b4e664e831900dce90866c3c7",
+      "kind": "general",
+      "en": "You have 130 coins and give away 12. Then you receive 2. How many remain?",
+      "zh": "你有 130 枚硬币，送出 12 枚，再收到 2 枚，还剩多少？",
+      "answer_en": "120",
+      "answer_zh": "120",
+      "concept": ""
+    },
+    {
+      "id": "q-67df8aecb7313992715662ea0a452bfa0bf4edd68aa9125235cc2a5da1b76745",
+      "kind": "general",
+      "en": "What is 131 × 13 − 3?",
+      "zh": "131 × 13 − 3 等于多少？",
+      "answer_en": "1700",
+      "answer_zh": "1700",
+      "concept": ""
+    },
+    {
+      "id": "q-8fc29d27e6ad2d4eb17dff7e427938d04f56eadec1ca49da2c3ab0d100bf3070",
+      "kind": "general",
+      "en": "What is half of 264 plus 14?",
+      "zh": "264 的一半加 14 等于多少？",
+      "answer_en": "146",
+      "answer_zh": "146",
+      "concept": ""
+    },
+    {
+      "id": "q-80821771126300e508419762efa65f067128b52bf5b9c4f70aeb19a721fdfc77",
+      "kind": "general",
+      "en": "What is 2 squared plus 133?",
+      "zh": "2 的平方加 133 等于多少？",
+      "answer_en": "137",
+      "answer_zh": "137",
+      "concept": ""
+    },
+    {
+      "id": "q-8f1e956b2f79faa61e6e63ad4427a9d38be3038f4f0a552f98710d27f9ed1cbe",
+      "kind": "general",
+      "en": "You have 134 coins and give away 3. Then you receive 6. How many remain?",
+      "zh": "你有 134 枚硬币，送出 3 枚，再收到 6 枚，还剩多少？",
+      "answer_en": "137",
+      "answer_zh": "137",
+      "concept": ""
+    },
+    {
+      "id": "q-ac10204bb304e90707933e737661fc443d37f34411a388aac110cbadb1baa44b",
+      "kind": "general",
+      "en": "What is 135 × 4 − 7?",
+      "zh": "135 × 4 − 7 等于多少？",
+      "answer_en": "533",
+      "answer_zh": "533",
+      "concept": ""
+    },
+    {
+      "id": "q-35b73baf748489e2fe5371f92dd3cf9e53685d7a0198db7ddbf3d8121fed8f69",
+      "kind": "general",
+      "en": "What is half of 272 plus 5?",
+      "zh": "272 的一半加 5 等于多少？",
+      "answer_en": "141",
+      "answer_zh": "141",
+      "concept": ""
+    },
+    {
+      "id": "q-8d7b10ca4337bc92e43162da15f61895f402ea3e9981d2c90d973f4606903680",
+      "kind": "general",
+      "en": "What is 6 squared plus 137?",
+      "zh": "6 的平方加 137 等于多少？",
+      "answer_en": "173",
+      "answer_zh": "173",
+      "concept": ""
+    },
+    {
+      "id": "q-07452a5694faf9b5786c32c66ec020d473505f3902c10568beee7c94faccc83e",
+      "kind": "general",
+      "en": "You have 138 coins and give away 7. Then you receive 3. How many remain?",
+      "zh": "你有 138 枚硬币，送出 7 枚，再收到 3 枚，还剩多少？",
+      "answer_en": "134",
+      "answer_zh": "134",
+      "concept": ""
+    },
+    {
+      "id": "q-e7824b7d2f27059a9832ae86ba1f023c8ae3a0621f15f1e935e270943f78b67d",
+      "kind": "general",
+      "en": "What is 139 × 8 − 4?",
+      "zh": "139 × 8 − 4 等于多少？",
+      "answer_en": "1108",
+      "answer_zh": "1108",
+      "concept": ""
+    },
+    {
+      "id": "q-73623fa4a18de2e92515a6eaa7f6a4fff32441580556f8126f78d2756d56fb7b",
+      "kind": "general",
+      "en": "What is half of 280 plus 9?",
+      "zh": "280 的一半加 9 等于多少？",
+      "answer_en": "149",
+      "answer_zh": "149",
+      "concept": ""
+    },
+    {
+      "id": "q-17891b8e171ffb32c351b805b646d71d13210abf12f40e2c2bba791a8e23dc5f",
+      "kind": "general",
+      "en": "What is 10 squared plus 141?",
+      "zh": "10 的平方加 141 等于多少？",
+      "answer_en": "241",
+      "answer_zh": "241",
+      "concept": ""
+    },
+    {
+      "id": "q-357b49e9650f2932e25a8f520699e49bf9079c877f5468adfaccdea01ad32395",
+      "kind": "general",
+      "en": "You have 142 coins and give away 11. Then you receive 7. How many remain?",
+      "zh": "你有 142 枚硬币，送出 11 枚，再收到 7 枚，还剩多少？",
+      "answer_en": "138",
+      "answer_zh": "138",
+      "concept": ""
+    },
+    {
+      "id": "q-0ee4a6a35840402eb7ca3f2c001017e5ff9141ca40ac37fb8ed81799d1b147bb",
+      "kind": "general",
+      "en": "What is 143 × 12 − 1?",
+      "zh": "143 × 12 − 1 等于多少？",
+      "answer_en": "1715",
+      "answer_zh": "1715",
+      "concept": ""
+    },
+    {
+      "id": "q-1fc3b5472d32a7d1717a8ed21d83d67fc60eec5dbdfd5899df7aa67704692553",
+      "kind": "general",
+      "en": "What is half of 288 plus 13?",
+      "zh": "288 的一半加 13 等于多少？",
+      "answer_en": "157",
+      "answer_zh": "157",
+      "concept": ""
+    },
+    {
+      "id": "q-92674aca1357ebd30125e91dc283f9cb909d20524cb601f087dfd7981a4ca395",
+      "kind": "general",
+      "en": "What is 14 squared plus 145?",
+      "zh": "14 的平方加 145 等于多少？",
+      "answer_en": "341",
+      "answer_zh": "341",
+      "concept": ""
+    },
+    {
+      "id": "q-3adb58fc6e431fb466de56ca712b3291d16697572c5e3c2dc9ec7c7cd31db969",
+      "kind": "general",
+      "en": "You have 146 coins and give away 2. Then you receive 4. How many remain?",
+      "zh": "你有 146 枚硬币，送出 2 枚，再收到 4 枚，还剩多少？",
+      "answer_en": "148",
+      "answer_zh": "148",
+      "concept": ""
+    },
+    {
+      "id": "q-6bb06d47324385ae2a1222f75429cc2133cb393c28e06e5203c0f63295b7e368",
+      "kind": "general",
+      "en": "What is 147 × 3 − 5?",
+      "zh": "147 × 3 − 5 等于多少？",
+      "answer_en": "436",
+      "answer_zh": "436",
+      "concept": ""
+    },
+    {
+      "id": "q-766bda43e0ad2dc002fccdddf3ad63e7da771d9e3712b9ddde1e9ffe5f9d522a",
+      "kind": "general",
+      "en": "What is half of 296 plus 4?",
+      "zh": "296 的一半加 4 等于多少？",
+      "answer_en": "152",
+      "answer_zh": "152",
+      "concept": ""
+    },
+    {
+      "id": "q-d481684361745b5eca18eedbb5b0da5f0d28ffc23e6e2aeeac87d71dfeebc494",
+      "kind": "general",
+      "en": "What is 5 squared plus 149?",
+      "zh": "5 的平方加 149 等于多少？",
+      "answer_en": "174",
+      "answer_zh": "174",
+      "concept": ""
+    },
+    {
+      "id": "q-3b1496a68839f1d50547ee5642e37b1475af16b93d51cbdb40723a9df472bcd5",
+      "kind": "general",
+      "en": "You have 150 coins and give away 6. Then you receive 1. How many remain?",
+      "zh": "你有 150 枚硬币，送出 6 枚，再收到 1 枚，还剩多少？",
+      "answer_en": "145",
+      "answer_zh": "145",
+      "concept": ""
+    },
+    {
+      "id": "q-70f51ca38c27e2ec29523a1f298b1fbb02a59f082e78bf0e7f286c56d83c4a08",
+      "kind": "general",
+      "en": "What is 151 × 7 − 2?",
+      "zh": "151 × 7 − 2 等于多少？",
+      "answer_en": "1055",
+      "answer_zh": "1055",
+      "concept": ""
+    },
+    {
+      "id": "q-2878580ab5ccf4cfa3a3701baeff23d26f73f949b84e2062cb5b4e57d72b93da",
+      "kind": "general",
+      "en": "What is half of 304 plus 8?",
+      "zh": "304 的一半加 8 等于多少？",
+      "answer_en": "160",
+      "answer_zh": "160",
+      "concept": ""
+    },
+    {
+      "id": "q-9b8a1eb03db5ab0e91518139005d9e457d83a6deed1d7be2390b91accb0e04f0",
+      "kind": "general",
+      "en": "What is 9 squared plus 153?",
+      "zh": "9 的平方加 153 等于多少？",
+      "answer_en": "234",
+      "answer_zh": "234",
+      "concept": ""
+    },
+    {
+      "id": "q-c598797ee06e670b3451f3d15e49c45acc02f34e624175de8f8cdc44116eea2c",
+      "kind": "general",
+      "en": "You have 154 coins and give away 10. Then you receive 5. How many remain?",
+      "zh": "你有 154 枚硬币，送出 10 枚，再收到 5 枚，还剩多少？",
+      "answer_en": "149",
+      "answer_zh": "149",
+      "concept": ""
+    },
+    {
+      "id": "q-6e2803df5ef55e430e387bc194f3fc746188a46cdd533d2b6e20bb8bd6816537",
+      "kind": "general",
+      "en": "What is 155 × 11 − 6?",
+      "zh": "155 × 11 − 6 等于多少？",
+      "answer_en": "1699",
+      "answer_zh": "1699",
+      "concept": ""
+    },
+    {
+      "id": "q-3e7d488db14b1e9d1e5b6d71aef1bbb2a7868713d6905653effbb7b2706c5db4",
+      "kind": "general",
+      "en": "What is half of 312 plus 12?",
+      "zh": "312 的一半加 12 等于多少？",
+      "answer_en": "168",
+      "answer_zh": "168",
+      "concept": ""
+    },
+    {
+      "id": "q-d6aafae91ee65daad8525f4160d58da3ee7329e0fdcd30c89f7204b2c05a78fe",
+      "kind": "general",
+      "en": "What is 13 squared plus 157?",
+      "zh": "13 的平方加 157 等于多少？",
+      "answer_en": "326",
+      "answer_zh": "326",
+      "concept": ""
+    },
+    {
+      "id": "q-8a728bcffdfdd0f9d0a47f01f021cabad799d06ace57cdf3b0d3ce5e9f468592",
+      "kind": "general",
+      "en": "You have 158 coins and give away 14. Then you receive 2. How many remain?",
+      "zh": "你有 158 枚硬币，送出 14 枚，再收到 2 枚，还剩多少？",
+      "answer_en": "146",
+      "answer_zh": "146",
+      "concept": ""
+    },
+    {
+      "id": "q-6df39c4cf4a39d9a9006748c91374224521549068eae91745b0742b41c80d6cc",
+      "kind": "general",
+      "en": "What is 159 × 2 − 3?",
+      "zh": "159 × 2 − 3 等于多少？",
+      "answer_en": "315",
+      "answer_zh": "315",
+      "concept": ""
+    },
+    {
+      "id": "q-5619ae9b9ad47c7ca59feac4957005fcbdb2c787d88dfc9cc050608f81eebbd7",
+      "kind": "general",
+      "en": "What is half of 320 plus 3?",
+      "zh": "320 的一半加 3 等于多少？",
+      "answer_en": "163",
+      "answer_zh": "163",
+      "concept": ""
+    },
+    {
+      "id": "q-b6f085906707db936a1f36feed2d4c2c76cec4f716daaea8a5f461e46ffc63eb",
+      "kind": "general",
+      "en": "What is 4 squared plus 161?",
+      "zh": "4 的平方加 161 等于多少？",
+      "answer_en": "177",
+      "answer_zh": "177",
+      "concept": ""
+    },
+    {
+      "id": "q-b1282e581f228bc5f441a587a5824c3ffb55fce95f33a5187c5e93cb138afed3",
+      "kind": "general",
+      "en": "You have 162 coins and give away 5. Then you receive 6. How many remain?",
+      "zh": "你有 162 枚硬币，送出 5 枚，再收到 6 枚，还剩多少？",
+      "answer_en": "163",
+      "answer_zh": "163",
+      "concept": ""
+    },
+    {
+      "id": "q-1830ff841cce39dbc357cf503ac9af7d5619fff048aede1b807417787c15d553",
+      "kind": "general",
+      "en": "What is 163 × 6 − 7?",
+      "zh": "163 × 6 − 7 等于多少？",
+      "answer_en": "971",
+      "answer_zh": "971",
+      "concept": ""
+    },
+    {
+      "id": "q-257ea904a0c95459bb36a5002f4f8b056762f8e1e332a2cb06ef8472c18339d2",
+      "kind": "general",
+      "en": "What is half of 328 plus 7?",
+      "zh": "328 的一半加 7 等于多少？",
+      "answer_en": "171",
+      "answer_zh": "171",
+      "concept": ""
+    },
+    {
+      "id": "q-66d5630f75c985c765ee0db4ea1a05a31676d2f6d5ec648d1bd50c3d77258b26",
+      "kind": "general",
+      "en": "What is 8 squared plus 165?",
+      "zh": "8 的平方加 165 等于多少？",
+      "answer_en": "229",
+      "answer_zh": "229",
+      "concept": ""
+    },
+    {
+      "id": "q-59f1228d505ee56f98b23ffe2cecc4e60e45da7393555e69b4fa8fd2c089206f",
+      "kind": "general",
+      "en": "You have 166 coins and give away 9. Then you receive 3. How many remain?",
+      "zh": "你有 166 枚硬币，送出 9 枚，再收到 3 枚，还剩多少？",
+      "answer_en": "160",
+      "answer_zh": "160",
+      "concept": ""
+    },
+    {
+      "id": "q-2c2cbb4e4c9f8d6e3b6d96e8ec633e184e4d6ce5588ece3d20f24b86fa10e71b",
+      "kind": "general",
+      "en": "What is 167 × 10 − 4?",
+      "zh": "167 × 10 − 4 等于多少？",
+      "answer_en": "1666",
+      "answer_zh": "1666",
+      "concept": ""
+    },
+    {
+      "id": "q-279846abe7e83d9ec3c26f73c4586e016d874df6a46113b63530e6ea84822ac1",
+      "kind": "general",
+      "en": "What is half of 336 plus 11?",
+      "zh": "336 的一半加 11 等于多少？",
+      "answer_en": "179",
+      "answer_zh": "179",
+      "concept": ""
+    },
+    {
+      "id": "q-8268a215ba813a0050d47563f35cf40c41f4c4f5b35f6e2c43f9f260e9b7eb73",
+      "kind": "general",
+      "en": "What is 12 squared plus 169?",
+      "zh": "12 的平方加 169 等于多少？",
+      "answer_en": "313",
+      "answer_zh": "313",
+      "concept": ""
+    },
+    {
+      "id": "q-0528fc970b57a7f83572404fca96d9000907216aa8c23ac562a32a8eb43e1313",
+      "kind": "general",
+      "en": "You have 170 coins and give away 13. Then you receive 7. How many remain?",
+      "zh": "你有 170 枚硬币，送出 13 枚，再收到 7 枚，还剩多少？",
+      "answer_en": "164",
+      "answer_zh": "164",
+      "concept": ""
+    },
+    {
+      "id": "q-475cf7c2de71c58b63ba5804af5f5d8cfdb58efaaf436c732e993c15d0588317",
+      "kind": "general",
+      "en": "What is 171 × 14 − 1?",
+      "zh": "171 × 14 − 1 等于多少？",
+      "answer_en": "2393",
+      "answer_zh": "2393",
+      "concept": ""
+    },
+    {
+      "id": "q-f30d4fc11d6af92c9f3cea7613adce3f5e8f235d46f1b423ed10439ab0a912bf",
+      "kind": "general",
+      "en": "What is half of 344 plus 2?",
+      "zh": "344 的一半加 2 等于多少？",
+      "answer_en": "174",
+      "answer_zh": "174",
+      "concept": ""
+    },
+    {
+      "id": "q-748563a7212fa7621631e7c1b8db88078e06f1b0c8016ed8391b829c0ada48b4",
+      "kind": "general",
+      "en": "What is 3 squared plus 173?",
+      "zh": "3 的平方加 173 等于多少？",
+      "answer_en": "182",
+      "answer_zh": "182",
+      "concept": ""
+    },
+    {
+      "id": "q-dd50767eabaf1ae6fb3ef3d249928a79bc49992f2e45eff2bad22f877b0afe0b",
+      "kind": "general",
+      "en": "You have 174 coins and give away 4. Then you receive 4. How many remain?",
+      "zh": "你有 174 枚硬币，送出 4 枚，再收到 4 枚，还剩多少？",
+      "answer_en": "174",
+      "answer_zh": "174",
+      "concept": ""
+    },
+    {
+      "id": "q-5e375da9ac7d64345892cd6f1ab930a3d88f24ffe8d18b9cbfbe1a5f3b1d944a",
+      "kind": "general",
+      "en": "What is 175 × 5 − 5?",
+      "zh": "175 × 5 − 5 等于多少？",
+      "answer_en": "870",
+      "answer_zh": "870",
+      "concept": ""
+    },
+    {
+      "id": "q-421a1123007ef40e2050bc245e18cfbd816aab1c0d1e9ea6b666c9b4fcc2de3c",
+      "kind": "general",
+      "en": "What is half of 352 plus 6?",
+      "zh": "352 的一半加 6 等于多少？",
+      "answer_en": "182",
+      "answer_zh": "182",
+      "concept": ""
+    },
+    {
+      "id": "q-63d0f26b4bbb32d7e5cfaa244f1628b692de485bfedbcc9fb3fc5f9937b296ff",
+      "kind": "general",
+      "en": "What is 7 squared plus 177?",
+      "zh": "7 的平方加 177 等于多少？",
+      "answer_en": "226",
+      "answer_zh": "226",
+      "concept": ""
+    },
+    {
+      "id": "q-c35a7840e9e61d14438b5c9c25f0a89520b8f891e0acc739220f338212939ab4",
+      "kind": "general",
+      "en": "You have 178 coins and give away 8. Then you receive 1. How many remain?",
+      "zh": "你有 178 枚硬币，送出 8 枚，再收到 1 枚，还剩多少？",
+      "answer_en": "171",
+      "answer_zh": "171",
+      "concept": ""
+    },
+    {
+      "id": "q-90524bfaecef1537cb6f67488124dc26f4d6803cf9737308407808e093c0b87f",
+      "kind": "general",
+      "en": "What is 179 × 9 − 2?",
+      "zh": "179 × 9 − 2 等于多少？",
+      "answer_en": "1609",
+      "answer_zh": "1609",
+      "concept": ""
+    },
+    {
+      "id": "q-ab8de14627b8e6c3e97e235632f91ad54d25ea6e1bec22b8159df38b05d9c301",
+      "kind": "general",
+      "en": "What is half of 360 plus 10?",
+      "zh": "360 的一半加 10 等于多少？",
+      "answer_en": "190",
+      "answer_zh": "190",
+      "concept": ""
+    },
+    {
+      "id": "q-a386015464dea751ffdfb090695620cd6e7c6399900d472ad20f90769dc16645",
+      "kind": "general",
+      "en": "What is 11 squared plus 181?",
+      "zh": "11 的平方加 181 等于多少？",
+      "answer_en": "302",
+      "answer_zh": "302",
+      "concept": ""
+    },
+    {
+      "id": "q-9cf5de0b43da0514eb422c60316141bb35012d70fa364838172aef8c9f466ad6",
+      "kind": "general",
+      "en": "You have 182 coins and give away 12. Then you receive 5. How many remain?",
+      "zh": "你有 182 枚硬币，送出 12 枚，再收到 5 枚，还剩多少？",
+      "answer_en": "175",
+      "answer_zh": "175",
+      "concept": ""
+    },
+    {
+      "id": "q-03fbaf04092937afff7d9c63fa30a5d36a285ec25c31012e13491a1ff5a38961",
+      "kind": "general",
+      "en": "What is 183 × 13 − 6?",
+      "zh": "183 × 13 − 6 等于多少？",
+      "answer_en": "2373",
+      "answer_zh": "2373",
+      "concept": ""
+    },
+    {
+      "id": "q-922eb305ba81943eecaf9b0d8d545f253b6e67157280400ab092cf43c4daccb2",
+      "kind": "general",
+      "en": "What is half of 368 plus 14?",
+      "zh": "368 的一半加 14 等于多少？",
+      "answer_en": "198",
+      "answer_zh": "198",
+      "concept": ""
+    },
+    {
+      "id": "q-7ad30ebc0e0552ee1e7eb831b964a66fc7ddbc16504611eca582fb2017a174d0",
+      "kind": "general",
+      "en": "What is 2 squared plus 185?",
+      "zh": "2 的平方加 185 等于多少？",
+      "answer_en": "189",
+      "answer_zh": "189",
+      "concept": ""
+    },
+    {
+      "id": "q-8b60f171fc947d3dcafd563c6554746945bfe64fd1fd9a5966d2bc81a09f1bdc",
+      "kind": "general",
+      "en": "You have 186 coins and give away 3. Then you receive 2. How many remain?",
+      "zh": "你有 186 枚硬币，送出 3 枚，再收到 2 枚，还剩多少？",
+      "answer_en": "185",
+      "answer_zh": "185",
+      "concept": ""
+    },
+    {
+      "id": "q-8b31e5623c0ff8c3c0d3528b06b8372fe7c6bf9a3f16b3c07efc6e2f68932c82",
+      "kind": "general",
+      "en": "What is 187 × 4 − 3?",
+      "zh": "187 × 4 − 3 等于多少？",
+      "answer_en": "745",
+      "answer_zh": "745",
+      "concept": ""
+    },
+    {
+      "id": "q-8eeb9f20e51e55ce0964db380d1ff5a9448b3158f7d33e037427beb8a93d2263",
+      "kind": "general",
+      "en": "What is half of 376 plus 5?",
+      "zh": "376 的一半加 5 等于多少？",
+      "answer_en": "193",
+      "answer_zh": "193",
+      "concept": ""
+    },
+    {
+      "id": "q-5ee4884ede86f1c4e5e008409c34ca63e0fa47d10d8f654cd359a16979db2f64",
+      "kind": "general",
+      "en": "What is 6 squared plus 189?",
+      "zh": "6 的平方加 189 等于多少？",
+      "answer_en": "225",
+      "answer_zh": "225",
+      "concept": ""
+    },
+    {
+      "id": "q-6743b9cf74990287cac03f97629cf4da0f62b235418f0c1cfcbcabd7ab0a117a",
+      "kind": "general",
+      "en": "You have 190 coins and give away 7. Then you receive 6. How many remain?",
+      "zh": "你有 190 枚硬币，送出 7 枚，再收到 6 枚，还剩多少？",
+      "answer_en": "189",
+      "answer_zh": "189",
+      "concept": ""
+    },
+    {
+      "id": "q-51f0307a92ceb6989d2197a3c3b3f38354414baadb5437524b2afa8bba038fe7",
+      "kind": "general",
+      "en": "What is 191 × 8 − 7?",
+      "zh": "191 × 8 − 7 等于多少？",
+      "answer_en": "1521",
+      "answer_zh": "1521",
+      "concept": ""
+    },
+    {
+      "id": "q-667e4639739fa50f5f55f99ea161f4e09b31a087f1b092218461d94416779a7f",
+      "kind": "general",
+      "en": "What is half of 384 plus 9?",
+      "zh": "384 的一半加 9 等于多少？",
+      "answer_en": "201",
+      "answer_zh": "201",
+      "concept": ""
+    },
+    {
+      "id": "q-d3970e1ca6f5f73aa709d44641c4914a0693150ad78873db1a3ee61820d1c175",
+      "kind": "general",
+      "en": "What is 10 squared plus 193?",
+      "zh": "10 的平方加 193 等于多少？",
+      "answer_en": "293",
+      "answer_zh": "293",
+      "concept": ""
+    },
+    {
+      "id": "q-02621cfc4b3c62b679408b718fa4aa0a96bb224ef0782dddc7653f6f13578bdb",
+      "kind": "general",
+      "en": "You have 194 coins and give away 11. Then you receive 3. How many remain?",
+      "zh": "你有 194 枚硬币，送出 11 枚，再收到 3 枚，还剩多少？",
+      "answer_en": "186",
+      "answer_zh": "186",
+      "concept": ""
+    },
+    {
+      "id": "q-7d3364712668486c5df76f74efbc02a05555a0d43c72654a6079ab9d7064357d",
+      "kind": "general",
+      "en": "What is 195 × 12 − 4?",
+      "zh": "195 × 12 − 4 等于多少？",
+      "answer_en": "2336",
+      "answer_zh": "2336",
+      "concept": ""
+    },
+    {
+      "id": "q-6400c52b3a552c715eb475eed9e38eb0bddbfe7ab3bccaca941932290d35b2bb",
+      "kind": "general",
+      "en": "What is half of 392 plus 13?",
+      "zh": "392 的一半加 13 等于多少？",
+      "answer_en": "209",
+      "answer_zh": "209",
+      "concept": ""
+    },
+    {
+      "id": "q-707e37b545a4629f18905d2e1a984931efe741717c38d2a95a52208b183cb8ab",
+      "kind": "general",
+      "en": "What is 14 squared plus 197?",
+      "zh": "14 的平方加 197 等于多少？",
+      "answer_en": "393",
+      "answer_zh": "393",
+      "concept": ""
+    },
+    {
+      "id": "q-9fbfd8cb78896f58f11c2bf62829f92a6543c33b64dcdc180032675a5786ee52",
+      "kind": "general",
+      "en": "You have 198 coins and give away 2. Then you receive 7. How many remain?",
+      "zh": "你有 198 枚硬币，送出 2 枚，再收到 7 枚，还剩多少？",
+      "answer_en": "203",
+      "answer_zh": "203",
+      "concept": ""
+    },
+    {
+      "id": "q-86b69e3e732d8507a637852310c9120ab7155788a66838f7af0bdf0fc639c17c",
+      "kind": "general",
+      "en": "What is 199 × 3 − 1?",
+      "zh": "199 × 3 − 1 等于多少？",
+      "answer_en": "596",
+      "answer_zh": "596",
+      "concept": ""
+    },
+    {
+      "id": "q-8c5bf14d23f1170e2b0ee60f2c40093f79c7351648f5ef3e887bcd7309cdbb1c",
+      "kind": "general",
+      "en": "What is half of 400 plus 4?",
+      "zh": "400 的一半加 4 等于多少？",
+      "answer_en": "204",
+      "answer_zh": "204",
+      "concept": ""
+    },
+    {
+      "id": "q-0b2530017e007df1adeebe537f07476cb3d5d7b9efd4e269f12181aaa4892222",
+      "kind": "general",
+      "en": "What is 5 squared plus 201?",
+      "zh": "5 的平方加 201 等于多少？",
+      "answer_en": "226",
+      "answer_zh": "226",
+      "concept": ""
+    },
+    {
+      "id": "q-8533b7664159961ce53d0299a3b0cedd2afa73bbfb0c23cf8efe755dea216b14",
+      "kind": "general",
+      "en": "You have 202 coins and give away 6. Then you receive 4. How many remain?",
+      "zh": "你有 202 枚硬币，送出 6 枚，再收到 4 枚，还剩多少？",
+      "answer_en": "200",
+      "answer_zh": "200",
+      "concept": ""
+    },
+    {
+      "id": "q-71bf04743e139a734c14039651a004c92cb81ab541951d9bb60abae92ee2579c",
+      "kind": "general",
+      "en": "What is 203 × 7 − 5?",
+      "zh": "203 × 7 − 5 等于多少？",
+      "answer_en": "1416",
+      "answer_zh": "1416",
+      "concept": ""
+    },
+    {
+      "id": "q-c41bc0ffd79b0d2a52c7ca0c995c18cdeb4494ef33d9ffe8ef32c168443eaeed",
+      "kind": "general",
+      "en": "Largest planet?",
+      "zh": "最大的行星？",
+      "answer_en": "Jupiter",
+      "answer_zh": "木星",
+      "concept": ""
+    },
+    {
+      "id": "q-8fd9d52ad60a297141a67b6b088221bb1409e5b075aa26b78f89c0832a73c306",
+      "kind": "general",
+      "en": "How many hearts does an octopus have?",
+      "zh": "章鱼有几颗心脏？",
+      "answer_en": "3",
+      "answer_zh": "3",
+      "concept": ""
+    },
+    {
+      "id": "q-fc8ff96dd32ea26eb483f8731177d91835b46a0b78e7e22ae838655528a37719",
+      "kind": "general",
+      "en": "Capital of Australia?",
+      "zh": "澳大利亚首都？",
+      "answer_en": "Canberra",
+      "answer_zh": "堪培拉",
+      "concept": ""
+    },
+    {
+      "id": "q-adc0907e6d72e2649705c1c3f8340f92cece0233cb136c856136f60b2878298d",
+      "kind": "general",
+      "en": "Which gas do plants absorb for photosynthesis?",
+      "zh": "植物光合作用吸收什么气体？",
+      "answer_en": "Carbon dioxide",
+      "answer_zh": "二氧化碳",
+      "concept": ""
+    },
+    {
+      "id": "q-cb967eef4b5d56b1683e7d91448f8eb9de20b56de83ee158f6f59fca4dfc56a1",
+      "kind": "general",
+      "en": "How many sides does a hexagon have?",
+      "zh": "六边形有几条边？",
+      "answer_en": "6",
+      "answer_zh": "6",
+      "concept": ""
+    },
+    {
+      "id": "q-d25588a119731de67f78f793620761d60564674c21ae50d86941d200dd59ac0a",
+      "kind": "general",
+      "en": "Largest ocean?",
+      "zh": "最大的海洋？",
+      "answer_en": "Pacific",
+      "answer_zh": "太平洋",
+      "concept": ""
+    },
+    {
+      "id": "q-15f4ef90b1aa8cb907fe3aaa87ce29db50a83595f387b8a8840b414323a2eccf",
+      "kind": "general",
+      "en": "Closest planet to the Sun?",
+      "zh": "离太阳最近的行星？",
+      "answer_en": "Mercury",
+      "answer_zh": "水星",
+      "concept": ""
+    },
+    {
+      "id": "q-1437d0107359ec40174d0312b6458e280d054db8053535a278c974dd6ea5e836",
+      "kind": "general",
+      "en": "How many legs does a spider have?",
+      "zh": "蜘蛛有几条腿？",
+      "answer_en": "8",
+      "answer_zh": "8",
+      "concept": ""
+    },
+    {
+      "id": "q-575e692549e085e562d93dec74c0caef97409c190b68f910fbea1bb0bbfc3d2b",
+      "kind": "general",
+      "en": "Capital of Japan?",
+      "zh": "日本首都？",
+      "answer_en": "Tokyo",
+      "answer_zh": "东京",
+      "concept": ""
+    },
+    {
+      "id": "q-471cab3f0890f5ebc245ee1a1ec0ae7433bee7987b062568afa772c79b01919d",
+      "kind": "general",
+      "en": "Chemical symbol for gold?",
+      "zh": "金的化学符号？",
+      "answer_en": "Au",
+      "answer_zh": "Au",
+      "concept": ""
+    },
+    {
+      "id": "q-35628a0cfc43f0d687dc676984f5ec8783664cd92472f1d56342479b2a57b0ef",
+      "kind": "general",
+      "en": "Largest living land animal?",
+      "zh": "现存最大的陆地动物？",
+      "answer_en": "African elephant",
+      "answer_zh": "非洲象",
+      "concept": ""
+    },
+    {
+      "id": "q-bf59042e6e7d552ad3dd28bc9d06d58fffb7e135aa74ee21cd9ef3dfcc040d0c",
+      "kind": "general",
+      "en": "Which organ pumps blood?",
+      "zh": "哪个器官泵血？",
+      "answer_en": "Heart",
+      "answer_zh": "心脏",
+      "concept": ""
+    },
+    {
+      "id": "q-76294fdf940cd3e42437237c8162cafb33309886f9312bd0a0b449e3af8fd9ad",
+      "kind": "general",
+      "en": "How many minutes in two hours?",
+      "zh": "两小时有多少分钟？",
+      "answer_en": "120",
+      "answer_zh": "120",
+      "concept": ""
+    },
+    {
+      "id": "q-47db69a8ffd0e4daee646708796b50124bc02544dd15fb8a6bad73721fd85b48",
+      "kind": "general",
+      "en": "Which planet has the Great Red Spot?",
+      "zh": "哪颗行星有大红斑？",
+      "answer_en": "Jupiter",
+      "answer_zh": "木星",
+      "concept": ""
+    },
+    {
+      "id": "q-ac73a23c3adc3a39137060bd70280957f5fd3f09e14862b0dc00adae284b276c",
+      "kind": "general",
+      "en": "Capital of Canada?",
+      "zh": "加拿大首都？",
+      "answer_en": "Ottawa",
+      "answer_zh": "渥太华",
+      "concept": ""
+    },
+    {
+      "id": "q-6875d2856286789a471829958f9709c394828b6ed7197e2a443aada9eb67247d",
+      "kind": "general",
+      "en": "Which animal is a mammal?",
+      "zh": "哪种动物是哺乳动物？",
+      "answer_en": "Dolphin",
+      "answer_zh": "海豚",
+      "concept": ""
+    },
+    {
+      "id": "q-b41e305446f58debf5a5db25c4a23aad8d58c844b9d599b9a42624989ccf101d",
+      "kind": "general",
+      "en": "How many bones in a typical adult human skeleton?",
+      "zh": "典型成人骨骼有多少块骨头？",
+      "answer_en": "206",
+      "answer_zh": "206",
+      "concept": ""
+    },
+    {
+      "id": "q-db9bb7c10192e5f518454546a9f617f17139c7566c8f9fb1ccb551cb6c407837",
+      "kind": "general",
+      "en": "Which country contains the city of Rome?",
+      "zh": "罗马在哪个国家？",
+      "answer_en": "Italy",
+      "answer_zh": "意大利",
+      "concept": ""
+    },
+    {
+      "id": "q-74af7792f915c05580110ac18098d87326fe7e578ef1180cbb7dfad6aa9f5674",
+      "kind": "general",
+      "en": "What is H2O?",
+      "zh": "H2O是什么？",
+      "answer_en": "Water",
+      "answer_zh": "水",
+      "concept": ""
+    },
+    {
+      "id": "q-ba9a3d1271bde05f91144bd4a4fe51d087a71b421422dfa1807c68f335a58afc",
+      "kind": "general",
+      "en": "Which instrument has black and white keys?",
+      "zh": "哪种乐器有黑白键？",
+      "answer_en": "Piano",
+      "answer_zh": "钢琴",
+      "concept": ""
+    },
+    {
+      "id": "q-d222c5cb23740357dbd8153c2e3cb1563da96828382006cdc5832085ff600879",
+      "kind": "general",
+      "en": "How many degrees in a right angle?",
+      "zh": "直角是多少度？",
+      "answer_en": "90",
+      "answer_zh": "90",
+      "concept": ""
+    },
+    {
+      "id": "q-a1a57f3b2c73800869584307650b75163359f09d4ef463f7c3c2a0093b6450e9",
+      "kind": "general",
+      "en": "Which continent contains Egypt?",
+      "zh": "埃及主要位于哪个洲？",
+      "answer_en": "Africa",
+      "answer_zh": "非洲",
+      "concept": ""
+    },
+    {
+      "id": "q-909a886f6e9f5b190f8fcb0f763e24a3ac9be4be5a75220dfdc7fa61475f9f01",
+      "kind": "general",
+      "en": "Which animal is known for changing colour?",
+      "zh": "哪种动物以变色闻名？",
+      "answer_en": "Chameleon",
+      "answer_zh": "变色龙",
+      "concept": ""
+    },
+    {
+      "id": "q-7fdddbc274e07c2c44a9829dcf4109a0bde82e6048a1a4f1c078c94e0f85021a",
+      "kind": "general",
+      "en": "What is the hardest natural mineral on the Mohs scale?",
+      "zh": "莫氏硬度最高的天然矿物？",
+      "answer_en": "Diamond",
+      "answer_zh": "钻石",
+      "concept": ""
+    },
+    {
+      "id": "q-0a05e088bcde916a2e4097db0bf90305a293c0d8ace59586cb200f722c58421d",
+      "kind": "general",
+      "en": "Which language is primarily spoken in Brazil?",
+      "zh": "巴西主要使用什么语言？",
+      "answer_en": "Portuguese",
+      "answer_zh": "葡萄牙语",
+      "concept": ""
+    },
+    {
+      "id": "q-ba6e9e46317d6fb6b6f001fd374d4a2a4db43865e6637605977458dc0164e23b",
+      "kind": "general",
+      "en": "How many strings on a standard violin?",
+      "zh": "标准小提琴有几根弦？",
+      "answer_en": "4",
+      "answer_zh": "4",
+      "concept": ""
+    },
+    {
+      "id": "q-2fa3977ebeb6e5de249c980e66b0305bea8161c53c420d10e0aef4650bd7de1b",
+      "kind": "general",
+      "en": "What is the capital of France?",
+      "zh": "法国首都？",
+      "answer_en": "Paris",
+      "answer_zh": "巴黎",
+      "concept": ""
+    },
+    {
+      "id": "q-907e25139c7fb829a3c0fe360fca8bea8997b19f85b669aced8a0f62f579b086",
+      "kind": "general",
+      "en": "Which star is nearest Earth?",
+      "zh": "离地球最近的恒星？",
+      "answer_en": "Sun",
+      "answer_zh": "太阳",
+      "concept": ""
+    },
+    {
+      "id": "q-573d135fa1a306b3327766c6fb3b8ca538900ca3fa829467649a099ce707d22f",
+      "kind": "general",
+      "en": "What is the freezing point of pure water at standard pressure in Celsius?",
+      "zh": "标准气压下纯水的冰点（摄氏）？",
+      "answer_en": "0",
+      "answer_zh": "0",
+      "concept": ""
+    },
+    {
+      "id": "q-0c8340b73f405c6fb0da34787e7441abae9de0714b317f53142c146174f655c2",
+      "kind": "general",
+      "en": "Which bird cannot fly?",
+      "zh": "哪种鸟不会飞？",
+      "answer_en": "Ostrich",
+      "answer_zh": "鸵鸟",
+      "concept": ""
+    },
+    {
+      "id": "q-b723c29e7537067ad9b8d4234615438a982a015c88e8556a715b4e3b9bfa3bf5",
+      "kind": "general",
+      "en": "How many days in a leap year?",
+      "zh": "闰年有多少天？",
+      "answer_en": "366",
+      "answer_zh": "366",
+      "concept": ""
+    },
+    {
+      "id": "q-2fe6c9a78d66adda8546e5fc654e5ca946c32ab2ac3f2aa03400e32129277aba",
+      "kind": "general",
+      "en": "Which is a prime number?",
+      "zh": "哪个是质数？",
+      "answer_en": "17",
+      "answer_zh": "17",
+      "concept": ""
+    },
+    {
+      "id": "q-97b6b66e284ac13842966383ce24718cfe9f1c49a4407221a647541111ae71d7",
+      "kind": "general",
+      "en": "Which metal is liquid at ordinary room temperature?",
+      "zh": "普通室温下哪种金属是液态？",
+      "answer_en": "Mercury",
+      "answer_zh": "汞",
+      "concept": ""
+    },
+    {
+      "id": "q-a8a032e683fff1a5cc13f599379a408eb5fb4169e82f660e3509b062ff00f355",
+      "kind": "general",
+      "en": "Which ocean lies west of Australia?",
+      "zh": "澳大利亚西侧是什么海洋？",
+      "answer_en": "Indian",
+      "answer_zh": "印度洋",
+      "concept": ""
+    },
+    {
+      "id": "q-fc94ab049f9d5c37d2c842bf7ba6d6607e22c4a7d6198e96c56c2a480ea9e648",
+      "kind": "general",
+      "en": "What do bees collect from flowers to make honey?",
+      "zh": "蜜蜂采集什么制作蜂蜜？",
+      "answer_en": "Nectar",
+      "answer_zh": "花蜜",
+      "concept": ""
+    },
+    {
+      "id": "q-bf00d092bba35e035035a228991584c1adfcedff683c6a1eb71eb90048b6c4a0",
+      "kind": "general",
+      "en": "What is the capital of Australia?",
+      "zh": "澳大利亚的首都是哪里？",
+      "answer_en": "Canberra",
+      "answer_zh": "堪培拉",
+      "concept": ""
+    },
+    {
+      "id": "q-3fa8c9fab6a46eb8365d78ff9a387c26a8833e1ef82c20a3926b2f244e380528",
+      "kind": "general",
+      "en": "What is the capital of Canada?",
+      "zh": "加拿大的首都是哪里？",
+      "answer_en": "Ottawa",
+      "answer_zh": "渥太华",
+      "concept": ""
+    },
+    {
+      "id": "q-24ca80f52f6efd57589cb94b0f87a2e30badda8dd620fde10b91af3ad7c4dfef",
+      "kind": "general",
+      "en": "What is the capital of Japan?",
+      "zh": "日本的首都是哪里？",
+      "answer_en": "Tokyo",
+      "answer_zh": "东京",
+      "concept": ""
+    },
+    {
+      "id": "q-e8a4cbd175f5a6d0f4a0481ce47a08487acc45b9eeeb14469ef88d6db6d27561",
+      "kind": "general",
+      "en": "What is the capital of South Korea?",
+      "zh": "韩国的首都是哪里？",
+      "answer_en": "Seoul",
+      "answer_zh": "首尔",
+      "concept": ""
+    },
+    {
+      "id": "q-3ff33c71003e5b5e3020e483036272be79c4b358a04bbbd0fc28125c4f964b36",
+      "kind": "general",
+      "en": "What is the capital of China?",
+      "zh": "中国的首都是哪里？",
+      "answer_en": "Beijing",
+      "answer_zh": "北京",
+      "concept": ""
+    },
+    {
+      "id": "q-7c70ab47de91735a608ecfafef0e7709af7b5877dd411452438ebeabbfb691ea",
+      "kind": "general",
+      "en": "What is the capital of Thailand?",
+      "zh": "泰国的首都是哪里？",
+      "answer_en": "Bangkok",
+      "answer_zh": "曼谷",
+      "concept": ""
+    },
+    {
+      "id": "q-a41223dff1e23a3702f32a09875366beb4e7ba2b95a9b6ea52c32048aab563dd",
+      "kind": "general",
+      "en": "What is the capital of Vietnam?",
+      "zh": "越南的首都是哪里？",
+      "answer_en": "Hanoi",
+      "answer_zh": "河内",
+      "concept": ""
+    },
+    {
+      "id": "q-54f499ac6025dcc598afd4049c585dae027ddd8542824d0e7ef3e15e05895785",
+      "kind": "general",
+      "en": "What is the capital of Malaysia?",
+      "zh": "马来西亚的首都是哪里？",
+      "answer_en": "Kuala Lumpur",
+      "answer_zh": "吉隆坡",
+      "concept": ""
+    },
+    {
+      "id": "q-534aeb373e372953af9d9bec815f57bfa9eaa1649faba3695405567e156b88c2",
+      "kind": "general",
+      "en": "What is the capital of Philippines?",
+      "zh": "菲律宾的首都是哪里？",
+      "answer_en": "Manila",
+      "answer_zh": "马尼拉",
+      "concept": ""
+    },
+    {
+      "id": "q-c6c7a5acf395a3a6d3c5bc2f626532a527f91700652aec84daf053badcbaa393",
+      "kind": "general",
+      "en": "What is the capital of India?",
+      "zh": "印度的首都是哪里？",
+      "answer_en": "New Delhi",
+      "answer_zh": "新德里",
+      "concept": ""
+    },
+    {
+      "id": "q-1b03986d934a0eda7ad813cb9579e79749950f5805b4eab42459a2d167f01553",
+      "kind": "general",
+      "en": "What is the capital of Nepal?",
+      "zh": "尼泊尔的首都是哪里？",
+      "answer_en": "Kathmandu",
+      "answer_zh": "加德满都",
+      "concept": ""
+    },
+    {
+      "id": "q-54f09bd9a7e91df7826f8395ed06a4c27143ec6bb038cdb983f8262d76528ad8",
+      "kind": "general",
+      "en": "What is the capital of Pakistan?",
+      "zh": "巴基斯坦的首都是哪里？",
+      "answer_en": "Islamabad",
+      "answer_zh": "伊斯兰堡",
+      "concept": ""
+    },
+    {
+      "id": "q-295242bb2970108bc7c3ba73f4151e196010c65a8fde0c18c8f370535e4cf7cd",
+      "kind": "general",
+      "en": "What is the capital of Bangladesh?",
+      "zh": "孟加拉国的首都是哪里？",
+      "answer_en": "Dhaka",
+      "answer_zh": "达卡",
+      "concept": ""
+    },
+    {
+      "id": "q-f640b8f521a33d1c80b01c1f50584b507c3355b756bbca27d9becfe31332b286",
+      "kind": "general",
+      "en": "What is the capital of Mongolia?",
+      "zh": "蒙古的首都是哪里？",
+      "answer_en": "Ulaanbaatar",
+      "answer_zh": "乌兰巴托",
+      "concept": ""
+    },
+    {
+      "id": "q-b4dfd2164c3714097d681fe75eccee7f111e573ba3dbb975e4b07a837c258d5e",
+      "kind": "general",
+      "en": "What is the capital of France?",
+      "zh": "法国的首都是哪里？",
+      "answer_en": "Paris",
+      "answer_zh": "巴黎",
+      "concept": ""
+    },
+    {
+      "id": "q-4f069cc351942b403ca0a3b9611dd3ef3fe7ab6ac731715af222171ce67ebe11",
+      "kind": "general",
+      "en": "What is the capital of Germany?",
+      "zh": "德国的首都是哪里？",
+      "answer_en": "Berlin",
+      "answer_zh": "柏林",
+      "concept": ""
+    },
+    {
+      "id": "q-3d9f44f0ed7b36992ac6e37d91317efde5b33626d6a14accf416e9cd46f0aabd",
+      "kind": "general",
+      "en": "What is the capital of Italy?",
+      "zh": "意大利的首都是哪里？",
+      "answer_en": "Rome",
+      "answer_zh": "罗马",
+      "concept": ""
+    },
+    {
+      "id": "q-61f2437b90849c40b1c31369b9724ec553fce8ea7ffcdc9a626819244baaf8eb",
+      "kind": "general",
+      "en": "What is the capital of Spain?",
+      "zh": "西班牙的首都是哪里？",
+      "answer_en": "Madrid",
+      "answer_zh": "马德里",
+      "concept": ""
+    },
+    {
+      "id": "q-06a4213597290e9bfaf81af35c9c3ed887ad0336e899d60c6bb4d419bb29a29f",
+      "kind": "general",
+      "en": "What is the capital of Portugal?",
+      "zh": "葡萄牙的首都是哪里？",
+      "answer_en": "Lisbon",
+      "answer_zh": "里斯本",
+      "concept": ""
+    },
+    {
+      "id": "q-884f63e5d00b7034b634411764b23fc1f807463eca9e7a48106da5864b622959",
+      "kind": "general",
+      "en": "What is the capital of Ireland?",
+      "zh": "爱尔兰的首都是哪里？",
+      "answer_en": "Dublin",
+      "answer_zh": "都柏林",
+      "concept": ""
+    },
+    {
+      "id": "q-e7f42fd5bc4e287fb3cb75d44cdc4a53aba1af7dd5100ec7cb36876caf56283e",
+      "kind": "general",
+      "en": "What is the capital of Norway?",
+      "zh": "挪威的首都是哪里？",
+      "answer_en": "Oslo",
+      "answer_zh": "奥斯陆",
+      "concept": ""
+    },
+    {
+      "id": "q-370ed20b82a47a51c92d1362c069edc3d3aca7dbffceb0950f026d86768a9d3e",
+      "kind": "general",
+      "en": "What is the capital of Sweden?",
+      "zh": "瑞典的首都是哪里？",
+      "answer_en": "Stockholm",
+      "answer_zh": "斯德哥尔摩",
+      "concept": ""
+    },
+    {
+      "id": "q-f448fcfc7b4b1a0787133b39116741f686a9474242ca019b5dc5d26b8dbe9d21",
+      "kind": "general",
+      "en": "What is the capital of Finland?",
+      "zh": "芬兰的首都是哪里？",
+      "answer_en": "Helsinki",
+      "answer_zh": "赫尔辛基",
+      "concept": ""
+    },
+    {
+      "id": "q-c0537e41403cec01e3ac79e66772dd998861a3f900e9b2770c106c03bc112932",
+      "kind": "general",
+      "en": "What is the capital of Denmark?",
+      "zh": "丹麦的首都是哪里？",
+      "answer_en": "Copenhagen",
+      "answer_zh": "哥本哈根",
+      "concept": ""
+    },
+    {
+      "id": "q-ab4a297cc84e9d5fce04411513a0a7fe0f274fc28165eeb5565306248ebc5733",
+      "kind": "general",
+      "en": "What is the capital of Poland?",
+      "zh": "波兰的首都是哪里？",
+      "answer_en": "Warsaw",
+      "answer_zh": "华沙",
+      "concept": ""
+    },
+    {
+      "id": "q-8d9b311919df3f8733172d2b14c92a1251c285a19bcf79347b9e1745a29d7799",
+      "kind": "general",
+      "en": "What is the capital of Austria?",
+      "zh": "奥地利的首都是哪里？",
+      "answer_en": "Vienna",
+      "answer_zh": "维也纳",
+      "concept": ""
+    },
+    {
+      "id": "q-b66e3e9966a96f345d1319254b759b321c14a649766a69708b8c91d529ed0c02",
+      "kind": "general",
+      "en": "What is the capital of Greece?",
+      "zh": "希腊的首都是哪里？",
+      "answer_en": "Athens",
+      "answer_zh": "雅典",
+      "concept": ""
+    },
+    {
+      "id": "q-ca67e5fc284bf7cb58af91beb7f487bd7e41a08e6254c8b2644ad418b721552f",
+      "kind": "general",
+      "en": "What is the capital of Hungary?",
+      "zh": "匈牙利的首都是哪里？",
+      "answer_en": "Budapest",
+      "answer_zh": "布达佩斯",
+      "concept": ""
+    },
+    {
+      "id": "q-641e1e68973ff767241e7b203cd04ee5aab1ac2e6b63c3d19df698130854458b",
+      "kind": "general",
+      "en": "What is the capital of Romania?",
+      "zh": "罗马尼亚的首都是哪里？",
+      "answer_en": "Bucharest",
+      "answer_zh": "布加勒斯特",
+      "concept": ""
+    },
+    {
+      "id": "q-3b600558f58b561c1e2707167b2622599f7116ad117290c8b3a152a5b445104c",
+      "kind": "general",
+      "en": "What is the capital of Egypt?",
+      "zh": "埃及的首都是哪里？",
+      "answer_en": "Cairo",
+      "answer_zh": "开罗",
+      "concept": ""
+    },
+    {
+      "id": "q-29f954a4899053a82e1bb9d6e5ae2e3f57fc4cda939ef3ec554efffadb36948e",
+      "kind": "general",
+      "en": "What is the capital of Kenya?",
+      "zh": "肯尼亚的首都是哪里？",
+      "answer_en": "Nairobi",
+      "answer_zh": "内罗毕",
+      "concept": ""
+    },
+    {
+      "id": "q-e73eb512fb5aff65b06c2ffa09a24cb263e2ece61362bd81c031d424a0495011",
+      "kind": "general",
+      "en": "What is the capital of Morocco?",
+      "zh": "摩洛哥的首都是哪里？",
+      "answer_en": "Rabat",
+      "answer_zh": "拉巴特",
+      "concept": ""
+    },
+    {
+      "id": "q-73b0e74a79c1e438316951e74c3b47f863bac0ad559737c0cb6da04266fabff8",
+      "kind": "general",
+      "en": "What is the capital of Ghana?",
+      "zh": "加纳的首都是哪里？",
+      "answer_en": "Accra",
+      "answer_zh": "阿克拉",
+      "concept": ""
+    },
+    {
+      "id": "q-e76b703a47e14994d4a41e8dbd63c8284f23ed7294abd740e55c63b223f7a6a7",
+      "kind": "general",
+      "en": "What is the capital of Nigeria?",
+      "zh": "尼日利亚的首都是哪里？",
+      "answer_en": "Abuja",
+      "answer_zh": "阿布贾",
+      "concept": ""
+    },
+    {
+      "id": "q-f6fe1dad8626bd97b24c8debda13a23711e8bc073801e98a35cf768ce2685cc1",
+      "kind": "general",
+      "en": "What is the capital of Argentina?",
+      "zh": "阿根廷的首都是哪里？",
+      "answer_en": "Buenos Aires",
+      "answer_zh": "布宜诺斯艾利斯",
+      "concept": ""
+    },
+    {
+      "id": "q-82ef1f5cc7beac2d69f13307c928d39601d3062dcd11bc2e9ef9872a392e1f6c",
+      "kind": "general",
+      "en": "What is the capital of Chile?",
+      "zh": "智利的首都是哪里？",
+      "answer_en": "Santiago",
+      "answer_zh": "圣地亚哥",
+      "concept": ""
+    },
+    {
+      "id": "q-b146ccbf8f4078f6db58f8fff7fa8c9586384db1de382272b0f1302861557959",
+      "kind": "general",
+      "en": "What is the capital of Peru?",
+      "zh": "秘鲁的首都是哪里？",
+      "answer_en": "Lima",
+      "answer_zh": "利马",
+      "concept": ""
+    },
+    {
+      "id": "q-a3fb6540e4ad95298bd55c3acde41788e046ddc4d838079107214a05f4e4f281",
+      "kind": "general",
+      "en": "What is the capital of Colombia?",
+      "zh": "哥伦比亚的首都是哪里？",
+      "answer_en": "Bogotá",
+      "answer_zh": "波哥大",
+      "concept": ""
+    },
+    {
+      "id": "q-41f0ea5b9dec7f93d2c4f4bcea113b0201181a0dd2a59dee2cc85f2a92d71d0c",
+      "kind": "general",
+      "en": "What is the capital of Uruguay?",
+      "zh": "乌拉圭的首都是哪里？",
+      "answer_en": "Montevideo",
+      "answer_zh": "蒙得维的亚",
+      "concept": ""
+    },
+    {
+      "id": "q-a2159671e44da67430177ec1108b1faa4a5eeee7a0896bf30186f2fcf16c0184",
+      "kind": "general",
+      "en": "What is the capital of Mexico?",
+      "zh": "墨西哥的首都是哪里？",
+      "answer_en": "Mexico City",
+      "answer_zh": "墨西哥城",
+      "concept": ""
+    },
+    {
+      "id": "q-affa81e277f81f27fa21c32291d70885e894603ace8c0d5396fc06a7b81aa4d9",
+      "kind": "general",
+      "en": "What is the capital of Cuba?",
+      "zh": "古巴的首都是哪里？",
+      "answer_en": "Havana",
+      "answer_zh": "哈瓦那",
+      "concept": ""
+    },
+    {
+      "id": "q-431872174fc21385260afe68f94ed23f0a0bcedd0671dc856cf9fff2d24f68a5",
+      "kind": "general",
+      "en": "What is the capital of Jamaica?",
+      "zh": "牙买加的首都是哪里？",
+      "answer_en": "Kingston",
+      "answer_zh": "金斯敦",
+      "concept": ""
+    },
+    {
+      "id": "q-183cb6d7f503cddc167c4df500debf8dfe93fff39dcdad37d385b3e5b517e239",
+      "kind": "general",
+      "en": "What is the capital of New Zealand?",
+      "zh": "新西兰的首都是哪里？",
+      "answer_en": "Wellington",
+      "answer_zh": "惠灵顿",
+      "concept": ""
+    },
+    {
+      "id": "q-11ff98efd9e2e979cfb71ca1ce27bb7822f61bc11c6fdf48b952f55a1fe43d94",
+      "kind": "general",
+      "en": "What is the capital of Fiji?",
+      "zh": "斐济的首都是哪里？",
+      "answer_en": "Suva",
+      "answer_zh": "苏瓦",
+      "concept": ""
+    },
+    {
+      "id": "q-d9fc7f50d2cfa7729d4c9cd9e6bfaf5384a8b4bf3cc0c9b4f7f057082878acd5",
+      "kind": "general",
+      "en": "What is the capital of Samoa?",
+      "zh": "萨摩亚的首都是哪里？",
+      "answer_en": "Apia",
+      "answer_zh": "阿皮亚",
+      "concept": ""
+    },
+    {
+      "id": "q-1f3760ed667308d87598272f2aa88eaf4f219e4a960ed50e4f250a3fd73582c8",
+      "kind": "general",
+      "en": "Your ideal weekend?",
+      "zh": "理想的周末？",
+      "answer_en": "",
+      "answer_zh": "",
+      "concept": ""
+    },
+    {
+      "id": "q-0d716c5a830a65ad8105b8844b229ce1a624ca28ec79bd64c6f7ecdb6a65d0ad",
+      "kind": "general",
+      "en": "Choose a superpower.",
+      "zh": "选择一种超能力。",
+      "answer_en": "",
+      "answer_zh": "",
+      "concept": ""
+    },
+    {
+      "id": "q-360f931084b7884618574ada198f9140fd8b38d5adb4569e190e6368248f9ce6",
+      "kind": "general",
+      "en": "On a trip, you prefer…",
+      "zh": "旅行时你更喜欢……",
+      "answer_en": "",
+      "answer_zh": "",
+      "concept": ""
+    },
+    {
+      "id": "q-8e78c4c129c82ab2ce11cdbd6ff145e1357d60c9a3313ba1562a3e9f9ba60537",
+      "kind": "general",
+      "en": "Pick a gift.",
+      "zh": "选择礼物。",
+      "answer_en": "",
+      "answer_zh": "",
+      "concept": ""
+    },
+    {
+      "id": "q-6d49b6c8aa06a539e4cc7981fee6bcdc8364cdca9ad44d9b563c9c0866ff6626",
+      "kind": "general",
+      "en": "What motivates you?",
+      "zh": "什么最能激励你？",
+      "answer_en": "",
+      "answer_zh": "",
+      "concept": ""
+    },
+    {
+      "id": "q-bbd2547897c3162020d6133c64e4508f67fbcd2f708ad5584c15d13348e06a2a",
+      "kind": "general",
+      "en": "Pick a holiday",
+      "zh": "选择假期",
+      "answer_en": "",
+      "answer_zh": "",
+      "concept": ""
+    },
+    {
+      "id": "q-b5b1322ea5b93fd1dc7eb67ebc2542824f7fbc96baa03e4f7a82d18cc88bbe91",
+      "kind": "general",
+      "en": "Choose a book",
+      "zh": "选择一本书",
+      "answer_en": "",
+      "answer_zh": "",
+      "concept": ""
+    },
+    {
+      "id": "q-c12604e0b33ebbd2f798c21dcad143a89f0e6b4057222984ecdfd915945e673e",
+      "kind": "general",
+      "en": "Choose a hobby",
+      "zh": "选择爱好",
+      "answer_en": "",
+      "answer_zh": "",
+      "concept": ""
+    },
+    {
+      "id": "q-97f0db924f179b8ceb153825cbd401354661951abaf7cbd5a959532cacc3bf8f",
+      "kind": "general",
+      "en": "At a party, you prefer…",
+      "zh": "聚会上你喜欢……",
+      "answer_en": "",
+      "answer_zh": "",
+      "concept": ""
+    },
+    {
+      "id": "q-cf5af96c66d6a26795c4fe79c2570294de93db621e47feec3654f22e0b6f3be4",
+      "kind": "general",
+      "en": "Choose a morning activity",
+      "zh": "选择晨间活动",
+      "answer_en": "",
+      "answer_zh": "",
+      "concept": ""
+    },
+    {
+      "id": "q-bc8628cd7ec64632bdc7632499ab38c8fa37fefe86720f14feecd4fa6f8741a6",
+      "kind": "general",
+      "en": "Tap the different symbol",
+      "zh": "点击不同的符号",
+      "answer_en": "○",
+      "answer_zh": "○",
+      "concept": ""
+    },
+    {
+      "id": "q-8bcb07a226a4a27dd7523baad27709fd06be00d906bd53c63c80ce3c0b3192d9",
+      "kind": "general",
+      "en": "Tap the different symbol",
+      "zh": "点击不同的符号",
+      "answer_en": "△",
+      "answer_zh": "△",
+      "concept": ""
+    },
+    {
+      "id": "q-8b51322e32bd9373eac5b485d097a780caf86d6dfc80f017923310b902a67830",
+      "kind": "general",
+      "en": "Tap the different symbol",
+      "zh": "点击不同的符号",
+      "answer_en": "□",
+      "answer_zh": "□",
+      "concept": ""
+    },
+    {
+      "id": "q-f13723127e0c023561adb3309b8ce363ed00f53e15b80eee05e91ce299197e56",
+      "kind": "general",
+      "en": "Tap the different symbol",
+      "zh": "点击不同的符号",
+      "answer_en": "◇",
+      "answer_zh": "◇",
+      "concept": ""
+    },
+    {
+      "id": "q-11be9c4a2b04d8d36f92fc9a3eaa9cfb9db830a5a25541b7727808568ada1083",
+      "kind": "general",
+      "en": "Tap the different symbol",
+      "zh": "点击不同的符号",
+      "answer_en": "☆",
+      "answer_zh": "☆",
+      "concept": ""
+    },
+    {
+      "id": "q-b9d2606cc49e7cf5c7c5d2cbe61f8dfce723303eb1c7ae304f4f6683232e061d",
+      "kind": "general",
+      "en": "Tap the different symbol",
+      "zh": "点击不同的符号",
+      "answer_en": "✖",
+      "answer_zh": "✖",
+      "concept": ""
+    },
+    {
+      "id": "q-ee54d7e15d12653552c2399fce15ff4ddd796b5e19a337675d5713a0237beb3b",
+      "kind": "general",
+      "en": "Tap the different symbol",
+      "zh": "点击不同的符号",
+      "answer_en": "↓",
+      "answer_zh": "↓",
+      "concept": ""
+    },
+    {
+      "id": "q-503c42eb4f343379f8205015005d84388ea18cd0f55129925742746f037cc0ed",
+      "kind": "general",
+      "en": "Tap the different symbol",
+      "zh": "点击不同的符号",
+      "answer_en": "→",
+      "answer_zh": "→",
+      "concept": ""
+    },
+    {
+      "id": "q-98b65ac0ff191e5b4a4ba0d30374fb1d5d48f4efc7b05687c446dae930bd83cf",
+      "kind": "general",
+      "en": "Tap the different symbol",
+      "zh": "点击不同的符号",
+      "answer_en": "9",
+      "answer_zh": "9",
+      "concept": ""
+    },
+    {
+      "id": "q-7050a3a7116865a9b596a0f96a9f9ae46a4aabb653adf4b11a729c31c3727fd4",
+      "kind": "general",
+      "en": "Tap the different symbol",
+      "zh": "点击不同的符号",
+      "answer_en": "w",
+      "answer_zh": "w",
+      "concept": ""
+    },
+    {
+      "id": "q-774d281f5b55ee2c627a5b569063408b67ee10b9bf94144dcfc5c0594c4e6a30",
+      "kind": "general",
+      "en": "Tap the different symbol",
+      "zh": "点击不同的符号",
+      "answer_en": "F",
+      "answer_zh": "F",
+      "concept": ""
+    },
+    {
+      "id": "q-e40ffdc464607d48340ff73a99b4bca379f7364f94615fd3d769df631a641deb",
+      "kind": "general",
+      "en": "Tap the different symbol",
+      "zh": "点击不同的符号",
+      "answer_en": "q",
+      "answer_zh": "q",
+      "concept": ""
+    },
+    {
+      "id": "q-c4ce56e260c0dc2240311936dbb71f6ee7a17df2161fdfba4b05e2f835cb24a4",
+      "kind": "general",
+      "en": "Tap the different symbol",
+      "zh": "点击不同的符号",
+      "answer_en": "B",
+      "answer_zh": "B",
+      "concept": ""
+    },
+    {
+      "id": "q-b116d57c6990823af40beec266e8b4c22106eb608c11d0a9ee21b285ad5fa4e7",
+      "kind": "general",
+      "en": "Tap the different symbol",
+      "zh": "点击不同的符号",
+      "answer_en": "Z",
+      "answer_zh": "Z",
+      "concept": ""
+    },
+    {
+      "id": "q-07daf4646ec06c3594a9dd5e6cb84e5fa735c5ee2cd2cd6eadb964bc3643c2e5",
+      "kind": "general",
+      "en": "Tap the different symbol",
+      "zh": "点击不同的符号",
+      "answer_en": "5",
+      "answer_zh": "5",
+      "concept": ""
+    },
+    {
+      "id": "q-b296181832cb2f42f0264a180b33e32dc650a795073d5d835c48be92d8799ecf",
+      "kind": "general",
+      "en": "Tap the different symbol",
+      "zh": "点击不同的符号",
+      "answer_en": "R",
+      "answer_zh": "R",
+      "concept": ""
+    },
+    {
+      "id": "q-d4f5f8b592911a772c57db1c1c39b70838328be4d0cd033aaffd96bb107c2ab3",
+      "kind": "general",
+      "en": "Tap the different symbol",
+      "zh": "点击不同的符号",
+      "answer_en": "G",
+      "answer_zh": "G",
+      "concept": ""
+    },
+    {
+      "id": "q-d397b6bd2cd0f0ac5fb756deb3c58e7bfb10a76139f8ff8ff715157e74704667",
+      "kind": "general",
+      "en": "Tap the different symbol",
+      "zh": "点击不同的符号",
+      "answer_en": "V",
+      "answer_zh": "V",
+      "concept": ""
+    },
+    {
+      "id": "q-91742ee326aa9053359026f5278264c8bf86ffd06936d487acccc9c06c8f55b6",
+      "kind": "general",
+      "en": "Tap the different symbol",
+      "zh": "点击不同的符号",
+      "answer_en": "N",
+      "answer_zh": "N",
+      "concept": ""
+    },
+    {
+      "id": "q-9e8388f43d08c8cc784d1b9af88b89c2c57d2da3af3ebc56d50b1849bb6eadc3",
+      "kind": "general",
+      "en": "Tap the different symbol",
+      "zh": "点击不同的符号",
+      "answer_en": "K",
+      "answer_zh": "K",
+      "concept": ""
+    },
+    {
+      "id": "q-23136d95b25bac2adb3ba31cf9a61bb51f76b5551cb93d33e4e5b86f3cf2602d",
+      "kind": "general",
+      "en": "Tap the different symbol",
+      "zh": "点击不同的符号",
+      "answer_en": "Λ",
+      "answer_zh": "Λ",
+      "concept": ""
+    },
+    {
+      "id": "q-d78e475fc95a9d33fb7117cc129ef7d12e6194d30ad3f6612fd383fd727134ac",
+      "kind": "general",
+      "en": "Tap the different symbol",
+      "zh": "点击不同的符号",
+      "answer_en": "I",
+      "answer_zh": "I",
+      "concept": ""
+    },
+    {
+      "id": "q-3c8890c31021d3c4d1d911497b766e9b0ed4ce946451c598127ebcb59689374a",
+      "kind": "general",
+      "en": "Tap the different symbol",
+      "zh": "点击不同的符号",
+      "answer_en": "8",
+      "answer_zh": "8",
+      "concept": ""
+    },
+    {
+      "id": "q-edde0a51944fb2dd2494b23507bb451fb22f725cab05e264df88c3e57aea7baa",
+      "kind": "general",
+      "en": "Tap the different symbol",
+      "zh": "点击不同的符号",
+      "answer_en": "O",
+      "answer_zh": "O",
+      "concept": ""
+    },
+    {
+      "id": "q-cf7ef4939bc1b46c04a76c6bf9a46c3a3d8073d53f9fa344be122a2cc823de8b",
+      "kind": "general",
+      "en": "Tap the different symbol",
+      "zh": "点击不同的符号",
+      "answer_en": "d",
+      "answer_zh": "d",
+      "concept": ""
+    },
+    {
+      "id": "q-14fc4f04baa9643ea2302ce3a9a6a7e9ea477aa73b24275c4d364e811a1802df",
+      "kind": "general",
+      "en": "Tap the different symbol",
+      "zh": "点击不同的符号",
+      "answer_en": "m",
+      "answer_zh": "m",
+      "concept": ""
+    },
+    {
+      "id": "q-d9e98a816a4a4d325366c17aecd7a1486877988db4bc95b9f5863640c8276693",
+      "kind": "general",
+      "en": "Tap the different symbol",
+      "zh": "点击不同的符号",
+      "answer_en": "e",
+      "answer_zh": "e",
+      "concept": ""
+    },
+    {
+      "id": "q-c97e7bb3785709559374b068b9a4b91e33c81dc28fc6eca98a8dbb8ce2dbc884",
+      "kind": "general",
+      "en": "Tap the different symbol",
+      "zh": "点击不同的符号",
+      "answer_en": "t",
+      "answer_zh": "t",
+      "concept": ""
+    },
+    {
+      "id": "q-8c6150e9adc8a1b60e2c2968845b1995c8f85603fb00d858c0a42b866092a4c2",
+      "kind": "general",
+      "en": "Tap the different symbol",
+      "zh": "点击不同的符号",
+      "answer_en": "2",
+      "answer_zh": "2",
+      "concept": ""
+    },
+    {
+      "id": "q-bee9bbd706146ad5b91d65b007f110a17c269dc2be47a4e1b8b2933f4ee25755",
+      "kind": "general",
+      "en": "Which planet is known as the Red Planet?",
+      "zh": "哪一颗行星被称为红色星球？",
+      "answer_en": "Mars",
+      "answer_zh": "火星",
+      "concept": ""
+    },
+    {
+      "id": "q-fd31d2f4644ae805d432c0d0acfb823694e40dfd95fa6a775acdd261eb3d2cbe",
+      "kind": "general",
+      "en": "What is the largest ocean on Earth?",
+      "zh": "地球上最大的海洋是哪一个？",
+      "answer_en": "Pacific Ocean",
+      "answer_zh": "太平洋",
+      "concept": ""
+    },
+    {
+      "id": "q-49502654dde78a31667c92b7fafda625150a388a66ae327f48b3a94e40916223",
+      "kind": "general",
+      "en": "How many continents are there on Earth?",
+      "zh": "地球上有多少个大洲？",
+      "answer_en": "Seven",
+      "answer_zh": "七个",
+      "concept": ""
+    },
+    {
+      "id": "q-01e344242df84b85953ee844c1a47767d200a3a059caf070350e9fcf8d0cbbd0",
+      "kind": "general",
+      "en": "What do we call a scientist who studies rocks?",
+      "zh": "研究岩石的科学家叫什么？",
+      "answer_en": "Geologist",
+      "answer_zh": "地质学家",
+      "concept": ""
+    },
+    {
+      "id": "q-8aa881a68b193b5ea21ea99bc55a344bf1c3ce66daf68dca815707bed1970931",
+      "kind": "general",
+      "en": "What is the main gas in Earth's atmosphere?",
+      "zh": "地球大气中最主要的气体是什么？",
+      "answer_en": "Nitrogen",
+      "answer_zh": "氮气",
+      "concept": ""
+    },
+    {
+      "id": "q-b378c779d1660c6c5da5b8c2156dab1f5459248d1c6ca0d14c4b0ac3bc332829",
+      "kind": "general",
+      "en": "What do you call a baby cat?",
+      "zh": "小猫崽叫什么？",
+      "answer_en": "Kitten",
+      "answer_zh": "小猫",
+      "concept": ""
+    },
+    {
+      "id": "q-fb39a0c1caa16200db501376cf4e808734283b22493da200302ce19daa8846e5",
+      "kind": "general",
+      "en": "Which continent is the largest by land area?",
+      "zh": "哪个大洲的陆地面积最大？",
+      "answer_en": "Asia",
+      "answer_zh": "亚洲",
+      "concept": ""
+    },
+    {
+      "id": "q-06eb2fe6c50fd1cf964a1b244f227ea93f6fa1cb4d0cb21be52a167cced0cf41",
+      "kind": "general",
+      "en": "How many legs does a crab have?",
+      "zh": "螃蟹有几条腿？",
+      "answer_en": "10",
+      "answer_zh": "10条",
+      "concept": ""
+    },
+    {
+      "id": "q-c30862840da7eaf0a0a98dfe7c902f485a8fd2d13496abb31b4a81ac54ff40c7",
+      "kind": "general",
+      "en": "Which is the closest star to Earth?",
+      "zh": "离地球最近的恒星是哪一颗？",
+      "answer_en": "The Sun",
+      "answer_zh": "太阳",
+      "concept": ""
+    },
+    {
+      "id": "q-f63c9ef8b44fbfdb24ae29467b968602ffcb43e8553354a30fd89556420a1386",
+      "kind": "general",
+      "en": "Which direction does the sun rise from?",
+      "zh": "太阳从哪个方向升起？",
+      "answer_en": "East",
+      "answer_zh": "东",
+      "concept": ""
+    },
+    {
+      "id": "q-70586edaaac6e9d83a0ee084afd8aa3c874682dc8b45db219a26fd9a4ffce4d4",
+      "kind": "general",
+      "en": "What is 9 + 7?",
+      "zh": "9加7等于多少？",
+      "answer_en": "16",
+      "answer_zh": "16",
+      "concept": ""
+    },
+    {
+      "id": "q-61ef416ffa073963cb8c50c3d4e9143dd220c531188b1c10e27b3c7f0b729291",
+      "kind": "general",
+      "en": "What do plants usually need to make food?",
+      "zh": "植物通常需要什么来制造食物？",
+      "answer_en": "Sunlight",
+      "answer_zh": "阳光",
+      "concept": ""
+    },
+    {
+      "id": "q-79e4dbfce6b44f4141729c65534a420c599288dd395a28b8915bdf8699a490a2",
+      "kind": "general",
+      "en": "Which country is famous for the pyramids at Giza?",
+      "zh": "哪个国家以吉萨金字塔闻名？",
+      "answer_en": "Egypt",
+      "answer_zh": "埃及",
+      "concept": ""
+    },
+    {
+      "id": "q-9276b932f4a2c2c0220083dfc01d650c31505c7b9e4c12c5976bb7074acfbced",
+      "kind": "general",
+      "en": "How many sides does a triangle have?",
+      "zh": "三角形有几条边？",
+      "answer_en": "3",
+      "answer_zh": "3条",
+      "concept": ""
+    },
+    {
+      "id": "q-62b10622d4ef723019efc2f9b133e915f7296be7811f244850dd066e3c3c0374",
+      "kind": "general",
+      "en": "Which metal is often used to make electrical wires?",
+      "zh": "哪种金属常用于制作电线？",
+      "answer_en": "Copper",
+      "answer_zh": "铜",
+      "concept": ""
+    },
+    {
+      "id": "q-497c3f3381a9625de974d44ceb27288d496ae42b9d94b115ea55aab27c4216f4",
+      "kind": "general",
+      "en": "Which animal is known for building dams?",
+      "zh": "哪种动物以筑坝闻名？",
+      "answer_en": "Beaver",
+      "answer_zh": "海狸",
+      "concept": ""
+    },
+    {
+      "id": "q-a4c2962a71dff54c475194bd974c6711019f53f2f20e32aff6061c59f6c82d59",
+      "kind": "general",
+      "en": "How many days are in a leap year?",
+      "zh": "闰年有多少天？",
+      "answer_en": "366",
+      "answer_zh": "366天",
+      "concept": ""
+    },
+    {
+      "id": "q-b49c56106bcaf718d859a56089213a5efdf019c63b64ab07b5a8a97d0d6cd752",
+      "kind": "general",
+      "en": "What is the freezing point of water in Celsius?",
+      "zh": "水的冰点是多少摄氏度？",
+      "answer_en": "0",
+      "answer_zh": "0度",
+      "concept": ""
+    },
+    {
+      "id": "q-2146365ae4e6225314881583ecb03bb0a5c69f21e1808ab511eadc088802489a",
+      "kind": "general",
+      "en": "Which famous explorer is linked with voyages across the Atlantic from Europe to the Americas?",
+      "zh": "哪位著名探险家与从欧洲横渡大西洋到美洲的航行有关？",
+      "answer_en": "Christopher Columbus",
+      "answer_zh": "克里斯托弗·哥伦布",
+      "concept": ""
+    },
+    {
+      "id": "q-60d9fdf2ebfd753e4f580cb4513a3c60fde86c14aec7e9af8915e6f86c2ea93e",
+      "kind": "adult",
+      "en": "Two adults agree to kiss. What should happen before a different intimate activity?",
+      "zh": "两位成年人同意接吻。在进行另一种亲密行为前，应该怎么做？",
+      "answer_en": "Check that both want that specific activity",
+      "answer_zh": "确认双方都愿意进行该行为",
+      "concept": ""
+    },
+    {
+      "id": "q-aa58ac7f507b3f41e47ca4dfcfc9af3da701730033274bbebbfdfb97d452c726",
+      "kind": "adult",
+      "en": "An adult says yes, then later says, “I want to stop.” What is the appropriate response?",
+      "zh": "一位成年人先表示同意，后来又说“我想停下”。恰当的回应是什么？",
+      "answer_en": "Stop and respect the change of mind",
+      "answer_zh": "停止并尊重对方改变主意",
+      "concept": ""
+    },
+    {
+      "id": "q-e6c304297d8999aadeb1ed7b99d9975143ba26a460ec4364b9f07aad78e48325",
+      "kind": "adult",
+      "en": "During intimacy, a partner becomes silent and freezes. What is the safest next step?",
+      "zh": "亲密接触中，伴侣突然沉默并僵住。最稳妥的下一步是什么？",
+      "answer_en": "Pause and check whether they want to continue",
+      "answer_zh": "暂停并确认对方是否愿意继续",
+      "concept": ""
+    },
+    {
+      "id": "q-e79a6e623baae6cae2a66b3854310b3517d601bf77fa6465d4fcb2ae30b8ece8",
+      "kind": "adult",
+      "en": "Someone agrees only after repeated threats to end the relationship. What is the main concern?",
+      "zh": "有人在伴侣反复以分手威胁后才答应。主要问题是什么？",
+      "answer_en": "The agreement may not be freely given",
+      "answer_zh": "这份同意可能并非出于自愿",
+      "concept": ""
+    },
+    {
+      "id": "q-434155d3562e370e28f1d7af8361edd58e4e958ee983d1c0819cbf5bad627d56",
+      "kind": "adult",
+      "en": "A couple has been together for many years. How should they approach consent today?",
+      "zh": "一对伴侣已相处多年。今天仍应怎样对待同意？",
+      "answer_en": "Check each other’s current wishes",
+      "answer_zh": "确认彼此当下的意愿",
+      "concept": ""
+    },
+    {
+      "id": "q-9e86275aaed2392597b2a65a9eb360b34ba8b2e0b2a1deb117016a939c67d907",
+      "kind": "adult",
+      "en": "A partner falls asleep. Which statement about starting a new intimate activity is correct?",
+      "zh": "伴侣睡着了。关于开始新的亲密行为，哪种说法正确？",
+      "answer_en": "A sleeping person cannot actively agree now",
+      "answer_zh": "睡着的人此刻无法主动表示同意",
+      "concept": ""
+    },
+    {
+      "id": "q-e392213da984b918c291e476dc3660cac77f3080114ddfa7dfabe9bc6f17aad2",
+      "kind": "adult",
+      "en": "An adult is too impaired to understand what is happening. Can a partner rely on a vague nod?",
+      "zh": "一位成年人受影响严重，无法理解正在发生什么。伴侣能依靠一个含糊的点头吗？",
+      "answer_en": "No; understanding and capacity are necessary",
+      "answer_zh": "不能；理解能力和作出决定的能力都必要",
+      "concept": ""
+    },
+    {
+      "id": "q-0a4a7f67752246b04b079f6daea5b8ad5ee8ada25b66545405f2a859ee5402d5",
+      "kind": "adult",
+      "en": "An adult agrees to sex only with a condom. What does that agreement cover?",
+      "zh": "一位成年人只同意在使用安全套的条件下发生性行为。这份同意涵盖什么？",
+      "answer_en": "Only the activity under the agreed condition",
+      "answer_zh": "仅涵盖遵守约定条件的行为",
+      "concept": ""
+    },
+    {
+      "id": "q-22ec890d67ea274b62ee6f3382650387cff61ce30e9bd8b2cd83e1f2ba72de9b",
+      "kind": "adult",
+      "en": "Two adults discuss sending intimate messages. One is uncertain. What should guide the next step?",
+      "zh": "两位成年人讨论发送私密信息，其中一人不确定。下一步应遵循什么？",
+      "answer_en": "Both need to freely agree to the exchange",
+      "answer_zh": "双方都需要自愿同意这种交流",
+      "concept": ""
+    },
+    {
+      "id": "q-285e43b1569fd13c31de30159da30d23667e0605a971fa3f961325a0275b43aa",
+      "kind": "adult",
+      "en": "An adult initiated an intimate activity but no longer wants it. What remains true?",
+      "zh": "一位成年人主动开始了亲密行为，后来不想继续。哪一点仍然成立？",
+      "answer_en": "They can change their mind and stop",
+      "answer_zh": "当事人仍可以改变主意并停止",
+      "concept": ""
+    },
+    {
+      "id": "q-29462ff439c601cdfaba9f831d51437cdffef789a00b51cc616bf64f34ed1d1c",
+      "kind": "adult",
+      "en": "Two adults agree to an intimate video call. One wants to record it. What is needed before recording?",
+      "zh": "两位成年人同意进行私密视频通话，其中一人想录制。录制前还需要什么？",
+      "answer_en": "Separate, freely given permission to make the recording",
+      "answer_zh": "另行取得对录制本身的自愿同意",
+      "concept": ""
+    },
+    {
+      "id": "q-d3b4720f225e8649627bcd5663b1c59ee516b1abf626b8169daf14b4de912662",
+      "kind": "adult",
+      "en": "A partner enjoys holding hands at home but declines at a work event. What is the most respectful interpretation?",
+      "zh": "伴侣在家喜欢牵手，却不愿在工作活动中牵手。怎样理解最尊重对方？",
+      "answer_en": "Their comfort and privacy preferences may differ by setting",
+      "answer_zh": "对方的舒适感与隐私偏好可能因场合不同而变化",
+      "concept": ""
+    },
+    {
+      "id": "q-307e20d7113ead3d2f94826f1a3a9eaf5f66a622bd7a7e150a3ec874583cc55c",
+      "kind": "adult",
+      "en": "An adult notices a partner's physical arousal but has not checked whether they want intimacy. What does that response establish?",
+      "zh": "一位成年人注意到伴侣出现生理兴奋反应，但尚未确认对方是否愿意亲密接触。这种反应能说明什么？",
+      "answer_en": "It does not establish consent; a physical response can be involuntary",
+      "answer_zh": "它不能证明同意，因为生理反应可能不受意志控制",
+      "concept": ""
+    },
+    {
+      "id": "q-6c15a8dd695993d14bb53bc7b8b9410ae08aa90624cf9fc043e1e47f6df7a6c9",
+      "kind": "adult",
+      "en": "After a date pays for dinner, the other adult feels they owe intimate contact. Which principle applies?",
+      "zh": "约会时对方付了晚餐钱，另一位成年人因此觉得自己有义务亲密接触。哪条原则适用？",
+      "answer_en": "They can appreciate the meal without owing any intimate activity",
+      "answer_zh": "可以感谢对方请客，同时不承担任何亲密行为义务",
+      "concept": ""
+    },
+    {
+      "id": "q-e06d0a3a6b6df093ef2fb9c8d40821da1b0a86ee72d883e4e80bb88575646650",
+      "kind": "adult",
+      "en": "An adult understands an intimacy decision and uses a communication aid. What supports their own consent choice?",
+      "zh": "一位成年人能够理解亲密行为的决定，但需要辅助沟通工具。怎样支持其自主表达同意或拒绝？",
+      "answer_en": "Address them directly, use their preferred communication method and allow time",
+      "answer_zh": "直接与本人交流，采用其偏好的沟通方式，并留出时间",
+      "concept": ""
+    },
+    {
+      "id": "q-b4afb03add2588d05d59572d8b531de3385092e7e21ecf9d0bd3bb3f06aced4c",
+      "kind": "adult",
+      "en": "A partner describes a concern. Which reply best checks that you understood?",
+      "zh": "伴侣说出一项担忧。哪种回应最能确认你理解了对方？",
+      "answer_en": "Summarise what you heard and ask if it is accurate",
+      "answer_zh": "概括听到的内容，并询问是否准确",
+      "concept": ""
+    },
+    {
+      "id": "q-e855e58977a45bb65fafe2590a093914e6c75bc74995cfbd6629c8ae56570ff1",
+      "kind": "adult",
+      "en": "A couple wants to discuss a sensitive subject. Which setting is most helpful?",
+      "zh": "伴侣双方想讨论一个敏感话题。哪种环境更有帮助？",
+      "answer_en": "A private time with fewer interruptions",
+      "answer_zh": "私密且较少被打断的时间",
+      "concept": ""
+    },
+    {
+      "id": "q-53e84e2b3f4d4a52e98d43cb4a7ae91d8721229e490cdb17e42521e52020dcb8",
+      "kind": "adult",
+      "en": "An adult says they are uncomfortable with a particular kind of touch. What is a respectful reply?",
+      "zh": "一位成年人说，某一种触碰让自己不舒服。哪种回应体现尊重？",
+      "answer_en": "Acknowledge the boundary and ask about acceptable alternatives",
+      "answer_zh": "承认这一边界，并询问可接受的其他方式",
+      "concept": ""
+    },
+    {
+      "id": "q-ce6b4cc3e2e8251c462c294860ebbd8d561d15e51c97f35068c31aa3232b9962",
+      "kind": "adult",
+      "en": "Partners prefer different amounts of intimacy. What is a constructive starting point?",
+      "zh": "伴侣双方对亲密接触的频率偏好不同。怎样开始沟通更有建设性？",
+      "answer_en": "Discuss each person’s comfort and wishes without blame",
+      "answer_zh": "不责备地讨论各自的舒适度和意愿",
+      "concept": ""
+    },
+    {
+      "id": "q-15a93691a648d47ace3e134b4f6d3bdd43de7ee90aa99a7eda0853cf11bf927d",
+      "kind": "adult",
+      "en": "A new partner shares a difficult experience. What helps you understand what support they want?",
+      "zh": "新伴侣分享一段难过的经历。怎样有助于了解对方需要什么支持？",
+      "answer_en": "Listen and ask what would feel helpful",
+      "answer_zh": "认真倾听，并询问怎样做会有帮助",
+      "concept": ""
+    },
+    {
+      "id": "q-d1dce727c5e6f504309c90ca77dcad3b34f16f80fcda401c7eff0bbda273a893",
+      "kind": "adult",
+      "en": "One partner wants time for an individual hobby. Which response fits a respectful relationship?",
+      "zh": "一位伴侣想留时间做自己的爱好。哪种回应符合互相尊重的关系？",
+      "answer_en": "Support independence while discussing shared time",
+      "answer_zh": "支持个人空间，同时商量相处时间",
+      "concept": ""
+    },
+    {
+      "id": "q-749b668857bf452ebab8df2e12b431ba30df701970761e05653f35de4166e721",
+      "kind": "adult",
+      "en": "Household tasks are causing resentment between partners. Which step may help?",
+      "zh": "家务分配让伴侣双方积累不满。哪一步可能有帮助？",
+      "answer_en": "Discuss a fair division of tasks and expectations",
+      "answer_zh": "讨论公平的任务分配及各自期待",
+      "concept": ""
+    },
+    {
+      "id": "q-384d96703d779f00a6e92de837e8d52a8892059ae6a87343cfddee535ad977b2",
+      "kind": "adult",
+      "en": "After speaking hurtfully, which response best supports repair?",
+      "zh": "说了伤人的话后，哪种回应最有助于修复关系？",
+      "answer_en": "Acknowledge the harm, apologise and discuss a change",
+      "answer_zh": "承认造成的伤害、道歉，并讨论改变",
+      "concept": ""
+    },
+    {
+      "id": "q-c7309059949f8c95f74a012ff4df2650c5c85ed55ea7807ab41ac0b5d41d0ef9",
+      "kind": "adult",
+      "en": "A couple in a safe relationship repeatedly argues about the same issue. What is more useful than ignoring it?",
+      "zh": "一对相处中没有暴力或胁迫的伴侣，反复为同一件事争吵。哪种做法比忽视问题更有帮助？",
+      "answer_en": "Explore the underlying difference in a respectful conversation",
+      "answer_zh": "通过尊重的讨论了解分歧的根源",
+      "concept": ""
+    },
+    {
+      "id": "q-eed79b54a8525a60d3a9914c84a84ed21f3b31c939d120e5511de05b771fc568",
+      "kind": "adult",
+      "en": "In a safe relationship, partners want help with recurring communication problems. What is reasonable?",
+      "zh": "在没有暴力或胁迫的关系中，伴侣希望改善反复出现的沟通问题。哪种做法合理？",
+      "answer_en": "Consider a qualified relationship counsellor together",
+      "answer_zh": "共同考虑向合格的关系咨询师求助",
+      "concept": ""
+    },
+    {
+      "id": "q-50fea2f6601364d887b63f8ba7f904e4d1520b71b06955a8088a3384ebed632c",
+      "kind": "adult",
+      "en": "A partner says sharing every account password is necessary to prove trust. What is a healthy digital boundary?",
+      "zh": "伴侣说必须分享所有账号密码才能证明信任。哪种数码边界更健康？",
+      "answer_en": "Recognise that each person can keep private accounts without proving disloyalty",
+      "answer_zh": "认可每个人都可以保留账号隐私，这不代表不忠",
+      "concept": ""
+    },
+    {
+      "id": "q-c94655e07d203dca5aac6de70906a417d88e1110a3e4d39d49bbe9f6ab8ee1f4",
+      "kind": "adult",
+      "en": "In a safe relationship, an argument is becoming too heated to discuss calmly. Which request uses a constructive pause?",
+      "zh": "在安全的伴侣关系中，争论变得激烈，双方难以冷静讨论。哪种暂停请求更有建设性？",
+      "answer_en": "“I need time to calm down. Can we agree when to return to this?”",
+      "answer_zh": "“我需要时间冷静。我们能约好何时再谈吗？”",
+      "concept": ""
+    },
+    {
+      "id": "q-3e0d314b9ae01de580d75f76079dab215628ee65dcaff1dc4af95d9cf9b43453",
+      "kind": "adult",
+      "en": "A partner changes shared plans without sending a message. Which opening expresses a feeling and a clear request without assigning blame?",
+      "zh": "伴侣改变了共同计划，却没有发消息。哪种开场能表达感受并提出明确请求，同时避免责备？",
+      "answer_en": "“I felt worried when the plan changed. Could you message me next time?”",
+      "answer_zh": "“计划改变时我很担心。下次能给我发条消息吗？”",
+      "concept": ""
+    },
+    {
+      "id": "q-9d1353107a9b878c4af27e256939c7d76ce0cdd881aa5241e97eca1f489a3ff4",
+      "kind": "adult",
+      "en": "Which statement describes a personal boundary rather than trying to control a partner's choices?",
+      "zh": "哪句话是在表达个人边界，而不是试图控制伴侣的选择？",
+      "answer_en": "“I will step away from an online conversation if it becomes insulting.”",
+      "answer_zh": "“如果网络对话出现侮辱，我会退出这场对话。”",
+      "concept": ""
+    },
+    {
+      "id": "q-219607cd39694342826f374b8d9c4bb1652ef0e6fe27e639380af737f5153bbf",
+      "kind": "adult",
+      "en": "An adult fears their partner may hurt them if they set a boundary. What should guide the next step?",
+      "zh": "一位成年人担心，表达边界可能招致伴侣伤害。下一步应优先考虑什么？",
+      "answer_en": "Seek specialist support safely and plan around their individual situation",
+      "answer_zh": "在安全条件下寻求专业支持，并按个人情况制定安全计划",
+      "concept": ""
+    },
+    {
+      "id": "q-c28d27e3d7ddf65724ee78850d56560d91ddc4be63727063a5a1d776e3e97adb",
+      "kind": "adult",
+      "en": "Someone uses the contraceptive pill. What extra benefit can a condom offer?",
+      "zh": "已经服用避孕药的人，使用安全套还能增加哪方面的保护？",
+      "answer_en": "It can reduce the risk of STIs.",
+      "answer_zh": "它可以降低性传播感染风险。",
+      "concept": ""
+    },
+    {
+      "id": "q-e36f4f37cedf16c59ea57756032a30c79ca8a5df46aba8b4dab1dfc47eb10aa3",
+      "kind": "adult",
+      "en": "Before opening a condom packet, which check is useful?",
+      "zh": "打开安全套包装前，哪项检查有帮助？",
+      "answer_en": "Check the expiry date and that the packet is undamaged.",
+      "answer_zh": "检查有效期和包装是否完好。",
+      "concept": ""
+    },
+    {
+      "id": "q-978face6807f50f91789d2bc90fa770aee43e63ae911ce2666d907ea07b4aa0c",
+      "kind": "adult",
+      "en": "Which lubricant is generally compatible with a latex condom?",
+      "zh": "哪一种润滑剂通常适合与乳胶安全套一起使用？",
+      "answer_en": "A water-based lubricant",
+      "answer_zh": "水基润滑剂",
+      "concept": ""
+    },
+    {
+      "id": "q-065b2b1cc31dfbaf6efa88e514449cc7deb7266f7c214bf79b2f4a284f7ee123",
+      "kind": "adult",
+      "en": "What should happen to a condom after it has been used?",
+      "zh": "已经使用过的安全套应该怎么处理？",
+      "answer_en": "Discard it and use a new one next time.",
+      "answer_zh": "丢弃，下次使用新的。",
+      "concept": ""
+    },
+    {
+      "id": "q-657b9e063f9ee4a20dde18422dcd943c9ab5f40ea5311d72f9562770a2940eeb",
+      "kind": "adult",
+      "en": "Why is wearing two external condoms together not recommended?",
+      "zh": "为什么不建议同时戴两个外用安全套？",
+      "answer_en": "Friction between them can make breakage more likely.",
+      "answer_zh": "两者之间的摩擦可能增加破裂风险。",
+      "concept": ""
+    },
+    {
+      "id": "q-756602b3de7434802da2e1b66a9b6679aa2f5268ad4bc3d018019b9f3fd40a0a",
+      "kind": "adult",
+      "en": "Which place is the better choice for storing condoms?",
+      "zh": "下列哪种环境更适合存放安全套？",
+      "answer_en": "A cool, dry place, following the packet instructions",
+      "answer_zh": "按照包装说明，放在阴凉干燥处",
+      "concept": ""
+    },
+    {
+      "id": "q-3d90e932996072c4828d14c2cefe37ca20351493ebe4888c107971ec2557c679",
+      "kind": "adult",
+      "en": "What is the purpose of a dental dam in safer-sex education?",
+      "zh": "在性健康教育中，口交膜的主要用途是什么？",
+      "answer_en": "To provide a barrier during some forms of oral sexual contact",
+      "answer_zh": "在某些口腔性接触中提供屏障保护",
+      "concept": ""
+    },
+    {
+      "id": "q-43d66abc7caabacee179155ffc38c7d7bd753bb3f5c62fbbe553042667b464a7",
+      "kind": "adult",
+      "en": "A person has a latex allergy. What should they look for in a condom?",
+      "zh": "对乳胶过敏的人选择安全套时，应注意哪一点？",
+      "answer_en": "A suitable synthetic latex-free material, such as polyurethane",
+      "answer_zh": "合适的合成非乳胶材质，例如聚氨酯",
+      "concept": ""
+    },
+    {
+      "id": "q-cf0a214d26990fa47f3779d1f5a445ab0282d9c1e075b660249c076ee3361bb8",
+      "kind": "adult",
+      "en": "Why can condoms reduce STI risk without removing every risk?",
+      "zh": "为什么安全套可以降低性传播感染风险，却无法消除全部风险？",
+      "answer_en": "Some infections can spread through skin that the condom does not cover.",
+      "answer_zh": "某些感染可通过安全套未覆盖的皮肤传播。",
+      "concept": ""
+    },
+    {
+      "id": "q-8766b18ce3f9c4a218215eb3b62b89b57a01963ab10b30390abec54b05032b53",
+      "kind": "adult",
+      "en": "A condom breaks during sex. Which response is appropriate?",
+      "zh": "亲密行为中发现安全套破裂，哪种处理更合适？",
+      "answer_en": "Stop, replace it, and seek prompt advice about pregnancy or STI risk.",
+      "answer_zh": "先停止并更换，同时及时咨询妊娠或感染风险。",
+      "concept": ""
+    },
+    {
+      "id": "q-11d5e170457e6b816bf173fe68b33307a7afa995d346ea57360179120167795b",
+      "kind": "adult",
+      "en": "Two adults plan to use an internal condom and an external condom at the same time. What should they know?",
+      "zh": "两位成年人打算同时使用内用避孕套和外用避孕套。他们需要了解什么？",
+      "answer_en": "Use one type at a time; using both together can cause tearing.",
+      "answer_zh": "一次使用一种；同时使用两种可能造成破裂。",
+      "concept": ""
+    },
+    {
+      "id": "q-8dbaa6ca12e535f00cf903d3fa0293bbc74ff8af4429a561ea57452115a81ba9",
+      "kind": "adult",
+      "en": "An advert claims that vaginal douching after sex prevents STIs. Which assessment is accurate?",
+      "zh": "一则广告声称性交后冲洗阴道内部可以预防性传播感染。哪项判断准确？",
+      "answer_en": "It does not prevent STIs and can disturb the normal vaginal bacteria.",
+      "answer_zh": "它不能预防性传播感染，还可能扰乱阴道正常菌群。",
+      "concept": ""
+    },
+    {
+      "id": "q-b79ff5125f21c63a2480703355398dfab0e85ade22f08d322e80a73b7753e419",
+      "kind": "adult",
+      "en": "Two adults choose to share a sex toy. Which hygiene plan best reduces infection risk?",
+      "zh": "两位成年人决定共用性用品。哪种清洁做法更有助于降低感染风险？",
+      "answer_en": "Clean it as directed and use a new condom for each person when suitable.",
+      "answer_zh": "按产品说明清洁；适用时，每换一人使用就更换新的避孕套。",
+      "concept": ""
+    },
+    {
+      "id": "q-46fc79c3c7a3a97cb0b7a9dd0cc9b177dc5c2962ec106cd8f21eeaafc2f0c4ec",
+      "kind": "adult",
+      "en": "An adult taking HIV PrEP asks what protection it provides. Which statement is accurate?",
+      "zh": "一位正在使用HIV暴露前预防药物（PrEP）的成年人想了解其防护作用。哪项说法准确？",
+      "answer_en": "It reduces HIV risk but does not prevent other STIs or pregnancy.",
+      "answer_zh": "它可降低HIV感染风险，但不能预防其他性传播感染或怀孕。",
+      "concept": ""
+    },
+    {
+      "id": "q-8d251d180857c4e25924816ac74c871d957d7a2600981ba7d45f36bf6f25cdda",
+      "kind": "adult",
+      "en": "Why should adults avoid sharing razors, even with a partner they live with?",
+      "zh": "为什么成年人即使与伴侣同住，也应避免共用剃须刀？",
+      "answer_en": "A razor can carry blood that transmits infections such as hepatitis C.",
+      "answer_zh": "剃须刀可能携带血液，从而传播丙型肝炎等感染。",
+      "concept": ""
+    },
+    {
+      "id": "q-d1a878ff03f0bbe7d80103f0579cc7ce3fae96073495bf14719b3e821ee90198",
+      "kind": "adult",
+      "en": "An adult feels well and has no symptoms. What can be concluded about STIs?",
+      "zh": "一名成年人感觉良好且没有症状，关于性传播感染可以得出什么结论？",
+      "answer_en": "No symptoms alone cannot rule out an STI.",
+      "answer_zh": "单凭没有症状，不能排除性传播感染。",
+      "concept": ""
+    },
+    {
+      "id": "q-3fe4e9efe8fda7030da64f8a0dc58782624be947690e1ff3fe0c99bb1c9c81a3",
+      "kind": "adult",
+      "en": "Which samples may be used for STI testing?",
+      "zh": "性传播感染检测可能使用哪些样本？",
+      "answer_en": "Urine, blood or swabs, depending on the test",
+      "answer_zh": "根据检测项目，使用尿液、血液或拭子样本",
+      "concept": ""
+    },
+    {
+      "id": "q-7083df61ea890d7e764a5ad74c830236cb80d9448e6f516386729ab54374ab0d",
+      "kind": "adult",
+      "en": "Why might a clinician ask what kinds of sexual contact someone has had?",
+      "zh": "医护人员为什么可能询问一个人经历过哪些类型的性接触？",
+      "answer_en": "To help choose appropriate tests and sampling sites",
+      "answer_zh": "帮助选择合适的检测和采样部位",
+      "concept": ""
+    },
+    {
+      "id": "q-fc265cbf4aa254220a317422935999ff574199916014dcf087f932d151862455",
+      "kind": "adult",
+      "en": "An HIV test is taken very soon after a possible exposure. What is important to understand?",
+      "zh": "可能接触HIV后很快就做了检测，需要了解什么？",
+      "answer_en": "A test may be too early; professional advice about repeat testing can be needed.",
+      "answer_zh": "检测可能过早，需要咨询是否应复查。",
+      "concept": ""
+    },
+    {
+      "id": "q-ec2fa637235e400e851c6968855f36d851a4dbb85fc88d2d7b5876e4e3077151",
+      "kind": "adult",
+      "en": "What should someone with a cervix remember after HPV vaccination?",
+      "zh": "有宫颈的人接种HPV疫苗后，应记住什么？",
+      "answer_en": "Continue to follow cervical-screening recommendations that apply to them.",
+      "answer_zh": "仍应遵循适用于自己的宫颈筛查建议。",
+      "concept": ""
+    },
+    {
+      "id": "q-885151d701f361b4be874c578795938f45e30d5dc47ea8b36a5dc58093b57a7f",
+      "kind": "adult",
+      "en": "Which measure can help prevent hepatitis B infection?",
+      "zh": "哪项措施可以帮助预防乙型肝炎病毒感染？",
+      "answer_en": "Hepatitis B vaccination",
+      "answer_zh": "接种乙肝疫苗",
+      "concept": ""
+    },
+    {
+      "id": "q-495b5e380b6dbc6b04bad35d2b27047477277ca3021782bc684a073bbf561827",
+      "kind": "adult",
+      "en": "What is the main role of an HPV vaccine?",
+      "zh": "HPV疫苗的主要作用是什么？",
+      "answer_en": "Preventing new infections with HPV types covered by the vaccine",
+      "answer_zh": "预防疫苗所覆盖HPV类型的新感染",
+      "concept": ""
+    },
+    {
+      "id": "q-aed9b140bd5ddf5606ca4e33019cc6368e948fe6647c566fc43bca71a62ecf86",
+      "kind": "adult",
+      "en": "Does a cervical screening test check for every STI?",
+      "zh": "一次宫颈筛查能检查所有性传播感染吗？",
+      "answer_en": "No. Other STIs may need separate tests.",
+      "answer_zh": "不能，其他性传播感染可能需要单独检测。",
+      "concept": ""
+    },
+    {
+      "id": "q-a7563e349728883de715e97e4973b7c832776c6c46811e7e61887de0ea65f796",
+      "kind": "adult",
+      "en": "After an STI diagnosis, what support may a clinic offer for telling partners?",
+      "zh": "确诊性传播感染后，诊所可能为通知伴侣提供什么帮助？",
+      "answer_en": "Advice about partner notification, including anonymous services where available",
+      "answer_zh": "提供伴侣通知建议，包括可用的匿名通知服务",
+      "concept": ""
+    },
+    {
+      "id": "q-86e97915cabdb0cc4cc05d15922d9c7ff6fe73f0dbf55dd58a7c3d652572f249",
+      "kind": "adult",
+      "en": "Which statement about STI treatment is accurate?",
+      "zh": "关于性传播感染的治疗，哪句话准确？",
+      "answer_en": "Some STIs can be cured; others can be managed with treatment.",
+      "answer_zh": "某些感染可以治愈，另一些可以通过治疗控制。",
+      "concept": ""
+    },
+    {
+      "id": "q-4b1b92b655ed31b7b5a5d39b79598b1080398abc8250f3832ae56368a77ff5b9",
+      "kind": "adult",
+      "en": "An adult assumes their hepatitis B vaccination also protects against hepatitis C. What is the correct distinction?",
+      "zh": "一位成年人认为接种乙肝疫苗也能预防丙肝。正确的区别是什么？",
+      "answer_en": "They are different infections, and there is currently no hepatitis C vaccine.",
+      "answer_zh": "它们是不同的感染，目前没有用于预防丙肝的疫苗。",
+      "concept": ""
+    },
+    {
+      "id": "q-ed69e26a99a114f44c990b12437bef6ab0b3e1cdbc5f7d7f1a0a799833a737f1",
+      "kind": "adult",
+      "en": "An HIV self-test gives a positive result. Which next step is appropriate?",
+      "zh": "HIV自检出现阳性结果。哪项下一步做法合适？",
+      "answer_en": "Arrange follow-up testing with a healthcare professional to confirm it.",
+      "answer_zh": "联系医疗专业人员，安排后续检测以确认结果。",
+      "concept": ""
+    },
+    {
+      "id": "q-fed827512c40c41c8f9cf786f9613b085f7a97aead378f239ffe4272dcda6822",
+      "kind": "adult",
+      "en": "Why may a clinician order an HCV RNA test after a positive hepatitis C antibody test?",
+      "zh": "丙肝抗体检测阳性后，医生为什么可能进一步安排HCV RNA检测？",
+      "answer_en": "To check whether the virus is currently present in the blood",
+      "answer_zh": "检查血液中目前是否存在病毒",
+      "concept": ""
+    },
+    {
+      "id": "q-6f6751da0e0fece9ee0b42fe5976b976e3fc2a603f4f816a954b12904cd4680a",
+      "kind": "adult",
+      "en": "An adult in a long-term relationship has a new positive HPV result. What can that result establish about when the infection began?",
+      "zh": "一位处于长期伴侣关系的成年人新近查出HPV阳性。这一结果能说明感染何时开始吗？",
+      "answer_en": "It cannot reliably show when the infection began or which partner it came from.",
+      "answer_zh": "它不能可靠地判断感染开始的时间，或来自哪位伴侣。",
+      "concept": ""
+    },
+    {
+      "id": "q-ff35a70cdd563669bc1def364e94c7849c32ff459318118df55161f5f95fbe28",
+      "kind": "adult",
+      "en": "In Australia’s cervical screening programme, what limitation of a self-collected vaginal sample should a person understand?",
+      "zh": "在澳大利亚宫颈筛查项目中，自行采集阴道样本有什么需要了解的局限？",
+      "answer_en": "It can test for HPV, but it cannot assess changes in cervical cells.",
+      "answer_zh": "它可检测HPV，但不能评估宫颈细胞的变化。",
+      "concept": ""
+    },
+    {
+      "id": "q-81d53e600a4eaa8381600abede54445176afb17f79211f65f4d028d5103e657b",
+      "kind": "adult",
+      "en": "Which organs release eggs during ovulation?",
+      "zh": "排卵时，由哪些器官释放卵子？",
+      "answer_en": "The ovaries",
+      "answer_zh": "卵巢",
+      "concept": ""
+    },
+    {
+      "id": "q-ad7ca5e27a451b1e686b1e10d27b0727514e37ab03594e4b60cee0aa67c9b809",
+      "kind": "adult",
+      "en": "In a typical pregnancy, where does an embryo implant and develop?",
+      "zh": "在通常的妊娠中，胚胎在哪里着床并发育？",
+      "answer_en": "In the uterus",
+      "answer_zh": "在子宫内",
+      "concept": ""
+    },
+    {
+      "id": "q-11a7ae347e05f81b95f4228678dcda8f2f2bfaa1543f20ab6b64d6ad9d5ec762",
+      "kind": "adult",
+      "en": "What is the cervix?",
+      "zh": "宫颈是什么？",
+      "answer_en": "The lower part of the uterus that connects with the vagina",
+      "answer_zh": "子宫与阴道相连的下部",
+      "concept": ""
+    },
+    {
+      "id": "q-cd0719ce1b2c188bd237705dac12fd1be374488788a6fb2db12b3c9631fe9dba",
+      "kind": "adult",
+      "en": "Which description matches the vagina?",
+      "zh": "下列哪项描述符合阴道？",
+      "answer_en": "A muscular canal connecting the cervix with the outside of the body",
+      "answer_zh": "连接宫颈与体外的肌性管道",
+      "concept": ""
+    },
+    {
+      "id": "q-0f0abe5ffc87dad1ce48385064e691914fd660e2fabfe7e73eb7788964819aa8",
+      "kind": "adult",
+      "en": "What is shed during a menstrual period?",
+      "zh": "月经期间主要排出的是什么？",
+      "answer_en": "Part of the uterine lining with blood",
+      "answer_zh": "部分子宫内膜及血液",
+      "concept": ""
+    },
+    {
+      "id": "q-ff4414c54a11c8c6ab996781a68f2164ef1adae5945f4601d22fce0ecb6aafba",
+      "kind": "adult",
+      "en": "Where are sperm produced?",
+      "zh": "精子在哪里产生？",
+      "answer_en": "In the testes",
+      "answer_zh": "在睾丸",
+      "concept": ""
+    },
+    {
+      "id": "q-8a77b2ead8189f41bdfa9a92b7dedf58a95f28ea06f7e08fa68bbe13a4eb534f",
+      "kind": "adult",
+      "en": "Which structure helps sperm mature after they leave the testes?",
+      "zh": "精子离开睾丸后，哪个结构有助于其成熟？",
+      "answer_en": "The epididymis",
+      "answer_zh": "附睾",
+      "concept": ""
+    },
+    {
+      "id": "q-e9f7498a660a61241955ac44656d4937237e222af3579471dfb35417ccaac208",
+      "kind": "adult",
+      "en": "What is the main role of the vas deferens?",
+      "zh": "输精管的主要作用是什么？",
+      "answer_en": "To transport sperm from the epididymis towards the urethra",
+      "answer_zh": "把精子从附睾向尿道方向运输",
+      "concept": ""
+    },
+    {
+      "id": "q-b75dbb248f5abd008e7eb01ee18c817e9da7ac5af38881e5904752f68c8d1d99",
+      "kind": "adult",
+      "en": "What does the prostate gland contribute to semen?",
+      "zh": "前列腺为精液提供什么？",
+      "answer_en": "Fluid that helps support sperm",
+      "answer_zh": "有助于支持精子的液体",
+      "concept": ""
+    },
+    {
+      "id": "q-a9ca56ab48303ccde61ace4bddbaf366004fd1136de36c41ff900da0b133f5b5",
+      "kind": "adult",
+      "en": "Which physical process contributes to an erection?",
+      "zh": "哪个生理过程参与勃起？",
+      "answer_en": "Increased blood filling spongy erectile tissue",
+      "answer_zh": "更多血液充盈海绵样勃起组织",
+      "concept": ""
+    },
+    {
+      "id": "q-d4f7b21681a51f06add59b4190d4a0aa90c99dfa07ce0ebea2180dbf48859f87",
+      "kind": "adult",
+      "en": "In typical female anatomy, through which tube does urine leave the bladder?",
+      "zh": "在典型女性解剖结构中，尿液通过哪条管道离开膀胱？",
+      "answer_en": "The urethra",
+      "answer_zh": "尿道",
+      "concept": ""
+    },
+    {
+      "id": "q-1772f431750660230cab2bca474ad37e110d6b363bf6b8d3233a2c7d634b0805",
+      "kind": "adult",
+      "en": "A health leaflet uses the word “vulva”. Which description matches that term?",
+      "zh": "一份健康手册使用了“外阴”一词。哪项描述与这个名称相符？",
+      "answer_en": "The external genital structures, including the labia",
+      "answer_zh": "包括阴唇在内的外部生殖器结构",
+      "concept": ""
+    },
+    {
+      "id": "q-f6a943657d1b8491234ce9b9f2f952c836716f2f8f7ec7d314a5c83c7c814118",
+      "kind": "adult",
+      "en": "Fertilisation and implantation are different events. Where does fertilisation usually happen inside the body?",
+      "zh": "受精和着床是不同的过程。在体内，受精通常发生在哪里？",
+      "answer_en": "In a fallopian tube",
+      "answer_zh": "在输卵管内",
+      "concept": ""
+    },
+    {
+      "id": "q-598f1eeb7270d8ecaf02623be5224f948b2467ba10c3ee3b54a55250ea853446",
+      "kind": "adult",
+      "en": "Why are the testes normally held in the scrotum outside the main body cavity?",
+      "zh": "睾丸通常位于主要体腔外的阴囊中，这有什么作用？",
+      "answer_en": "To help keep them cooler than core body temperature",
+      "answer_zh": "有助于使睾丸温度低于身体核心温度",
+      "concept": ""
+    },
+    {
+      "id": "q-4e3576948031321b8503a036fdd5b29f758f83526ae743d67a607774eb95f90e",
+      "kind": "adult",
+      "en": "A physiotherapist mentions the pelvic floor. Which description is accurate?",
+      "zh": "理疗师提到“盆底”。哪项描述准确？",
+      "answer_en": "A group of muscles that supports pelvic organs such as the bladder and bowel",
+      "answer_zh": "一组支撑膀胱和肠道等盆腔器官的肌肉",
+      "concept": ""
+    },
+    {
+      "id": "q-291f4355dce81b2ea9a1e24643f1d367b0dbf12ed804fcb8f7d46310f28a4032",
+      "kind": "adult",
+      "en": "An adult notices less interest in intimacy during a very stressful period. Which explanation is possible?",
+      "zh": "一位成年人在压力很大的时期，对亲密行为的兴趣降低。哪种解释是可能的？",
+      "answer_en": "Stress can influence sexual desire",
+      "answer_zh": "压力可能影响性欲",
+      "concept": ""
+    },
+    {
+      "id": "q-a8a118b55213e24b1157d563aa782864fe8e75c49628ad545c3dec60149891bd",
+      "kind": "adult",
+      "en": "Two healthy adults describe different levels of sexual desire. Which statement is accurate?",
+      "zh": "两位健康的成年人描述了不同程度的性欲。哪种说法准确？",
+      "answer_en": "Desire differs between people and can change over time",
+      "answer_zh": "性欲因人而异，也可能随时间改变",
+      "concept": ""
+    },
+    {
+      "id": "q-ec85a1ddfc6b9769734a1af68e76ec5b1d11d8a65981eadbd8c415290a6d98b1",
+      "kind": "adult",
+      "en": "New parents notice a change in sexual interest. Which factor could contribute?",
+      "zh": "新手父母发现自己的性兴趣发生变化。哪种因素可能参与其中？",
+      "answer_en": "Tiredness, stress and hormonal changes",
+      "answer_zh": "疲劳、压力及激素变化",
+      "concept": ""
+    },
+    {
+      "id": "q-1a165e83158e71422d480c36898e607ff73d4b18173bb456eddeb1e450d1e7f9",
+      "kind": "adult",
+      "en": "An adult thinks a prescribed medicine is affecting desire. What is the appropriate next step?",
+      "zh": "一位成年人怀疑处方药影响了性欲。恰当的下一步是什么？",
+      "answer_en": "Discuss the concern with the prescriber",
+      "answer_zh": "向开药的医护人员说明顾虑",
+      "concept": ""
+    },
+    {
+      "id": "q-6d54ead122a29effb8cc860fb7abe11cb950245df13be48bb7f0087cc4ee6ba1",
+      "kind": "adult",
+      "en": "Someone feels anxious about having to perform perfectly during intimacy. What can be true?",
+      "zh": "有人因为觉得亲密行为必须“表现完美”而焦虑。哪种情况可能成立？",
+      "answer_en": "Anxiety can interfere with sexual response",
+      "answer_zh": "焦虑可能影响性反应",
+      "concept": ""
+    },
+    {
+      "id": "q-2a4a9b0784ab86c94dca6d4acb274a07b8c6453d9acd39d1e0ee8d685050de31",
+      "kind": "adult",
+      "en": "An adult is exhausted and wants to support their sexual wellbeing. Which habit may help?",
+      "zh": "一位成年人感到疲惫，想照顾自己的性健康。哪种习惯可能有帮助？",
+      "answer_en": "Make room for rest and better sleep",
+      "answer_zh": "为休息和更好的睡眠留出空间",
+      "concept": ""
+    },
+    {
+      "id": "q-851a3360d0dc65ad21d9e1e5145ce9053b9206800ec867856bca54ae57cc8e13",
+      "kind": "adult",
+      "en": "A person feels self-conscious about their body during intimacy. Which statement is accurate?",
+      "zh": "有人在亲密相处时对自己的身体感到不自在。哪种说法准确？",
+      "answer_en": "Body image concerns can influence sexual wellbeing",
+      "answer_zh": "对身体形象的担忧可能影响性健康",
+      "concept": ""
+    },
+    {
+      "id": "q-da9fe50c75c0abb15bb528577024ed7d1a89d5865b7077337ec5664202759d56",
+      "kind": "adult",
+      "en": "Partners want closeness on a day when neither wants sex. Which option can still express intimacy?",
+      "zh": "伴侣双方今天都不想发生性行为，但希望保持亲近。哪种做法仍可以表达亲密？",
+      "answer_en": "Sharing affectionate time in ways both enjoy",
+      "answer_zh": "以双方都喜欢的方式温柔相处",
+      "concept": ""
+    },
+    {
+      "id": "q-53ae221ea2234177e9c33aa07f676e26562d09e2519264db3feb669ddb84e75d",
+      "kind": "adult",
+      "en": "A man assumes he should always want sex and feels ashamed when he does not. Which response is more accurate?",
+      "zh": "一名男性认为自己应该一直想发生性行为，没有欲望时感到羞愧。哪种认识更准确？",
+      "answer_en": "Desire varies; a gender stereotype is not a health standard",
+      "answer_zh": "性欲会变化，性别刻板印象不是健康标准",
+      "concept": ""
+    },
+    {
+      "id": "q-89b9db31a7cbeede7ddd01d375af874963269e31d3828bb636ec0f3a6cf6fea8",
+      "kind": "adult",
+      "en": "A persistent change in desire is worrying an adult. What can help clarify the situation?",
+      "zh": "持续的性欲变化让一位成年人感到担忧。什么有助于了解情况？",
+      "answer_en": "A discussion with a qualified healthcare professional",
+      "answer_zh": "与合格的医疗专业人员沟通",
+      "concept": ""
+    },
+    {
+      "id": "q-c00a3977a2d7a1847e48bfd2dcb00d618df59b078706603a5ceb0aea258f22a7",
+      "kind": "adult",
+      "en": "An adult compares their relationship with scenes in pornography. Which perspective is more useful?",
+      "zh": "一位成年人把自己的关系与色情内容中的场景比较。哪种看法更有帮助？",
+      "answer_en": "Staged entertainment may leave out consent, protection and ordinary variation",
+      "answer_zh": "为娱乐而编排的内容可能省略同意、防护及日常的个体差异",
+      "concept": ""
+    },
+    {
+      "id": "q-57a24c3b360ad41f2b40ead01652920e2e724afcb9caa9a64ed5fd9cf1bc7ebc",
+      "kind": "adult",
+      "en": "Someone plans to drink heavily to make erections more reliable on a date. What is the main problem with that plan?",
+      "zh": "有人打算在约会时大量饮酒，以便更容易维持勃起。这项计划的主要问题是什么？",
+      "answer_en": "Alcohol can contribute to erection difficulties, so heavy drinking is not a reliable solution",
+      "answer_zh": "酒精可能促成勃起困难，因此大量饮酒并不是可靠办法",
+      "concept": ""
+    },
+    {
+      "id": "q-0af59ea5836bf394a227209da6829e53ce9d429c96c4901692415530711ae072",
+      "kind": "adult",
+      "en": "An adult smokes and still feels sexual desire. Does that rule out smoking as a factor in erection problems?",
+      "zh": "一位成年人吸烟，但仍有性欲。能否据此排除吸烟与勃起问题有关？",
+      "answer_en": "No. Smoking can contribute to erection problems even when desire is present",
+      "answer_zh": "不能。有性欲时，吸烟仍可能促成勃起问题",
+      "concept": ""
+    },
+    {
+      "id": "q-1eeb35d3b6363d9ff793872de907f90f2f5e10c30c6cefa5c86a9abeab70b999",
+      "kind": "adult",
+      "en": "An adult identifies as asexual and wants a romantic relationship. Which statement is accurate?",
+      "zh": "一位成年人认同自己是无性恋，同时希望拥有恋爱关系。哪句话准确？",
+      "answer_en": "Sexual attraction and romantic attraction can differ; some asexual people want romance",
+      "answer_zh": "性吸引与浪漫吸引可能不同；部分无性恋者希望恋爱",
+      "concept": ""
+    },
+    {
+      "id": "q-00b69d3bd9e1b8251ff195105c9db23cabd5136b5fe35273b5d0dd548dbc3ea0",
+      "kind": "adult",
+      "en": "An adult in a relationship chooses to masturbate privately. What can be reasonably concluded from that fact alone?",
+      "zh": "一位有伴侣的成年人选择在私人空间自慰。仅凭这件事，可以合理得出什么结论？",
+      "answer_en": "People in relationships may masturbate; that alone does not measure relationship quality",
+      "answer_zh": "有伴侣的人也可能自慰；单凭这一点不能衡量关系质量",
+      "concept": ""
+    },
+    {
+      "id": "q-78e0deaae1671d435645548d775bb10a281e2a6ddffa43a7025ca47e9ec25466",
+      "kind": "adult",
+      "en": "What does perimenopause describe?",
+      "zh": "围绝经期描述的是哪个阶段？",
+      "answer_en": "The transition around the final menstrual period",
+      "answer_zh": "围绕最后一次月经的过渡阶段",
+      "concept": ""
+    },
+    {
+      "id": "q-c1ffdbd3e75ff317830207a2212eb907d6185e22bf092e3bbc1c44fefc471f3b",
+      "kind": "adult",
+      "en": "Which menstrual change can occur during perimenopause?",
+      "zh": "围绝经期可能出现哪种月经变化？",
+      "answer_en": "Periods may become less predictable.",
+      "answer_zh": "月经可能变得不规律。",
+      "concept": ""
+    },
+    {
+      "id": "q-46e385a7e91b4c589a5c3500db01d65db469a87f462ff7b76a392b92674852a0",
+      "kind": "adult",
+      "en": "Which hormonal change can contribute to vaginal dryness around menopause?",
+      "zh": "绝经前后，哪种激素变化可能导致阴道干涩？",
+      "answer_en": "Lower oestrogen levels",
+      "answer_zh": "雌激素水平降低",
+      "concept": ""
+    },
+    {
+      "id": "q-62cdddfe42fec39695a32dbd8487022ad4a00f63d831cdd9d8af132e280bf4f7",
+      "kind": "adult",
+      "en": "Two people of a similar age have different menopause symptoms. What is accurate?",
+      "zh": "两名年龄相近的人更年期症状不同，哪句话准确？",
+      "answer_en": "Symptoms and their impact can vary between people.",
+      "answer_zh": "症状及其影响可以因人而异。",
+      "concept": ""
+    },
+    {
+      "id": "q-9d4fc614a0d4359d33bc8e2f129d0f8c9694c2dfb01d98aeba24825671eff975",
+      "kind": "adult",
+      "en": "What can night sweats around menopause affect?",
+      "zh": "绝经前后的盗汗可能影响什么？",
+      "answer_en": "Sleep and how rested someone feels",
+      "answer_zh": "睡眠以及休息后的精神状态",
+      "concept": ""
+    },
+    {
+      "id": "q-f6fc6a20e0da4a2e8c2d14340615b555bda1b223dd0961d2a2f62ec0376dd193",
+      "kind": "adult",
+      "en": "Periods become irregular during perimenopause. What should someone know about pregnancy?",
+      "zh": "围绝经期月经变得不规律时，应如何理解怀孕的可能性？",
+      "answer_en": "Pregnancy may still be possible.",
+      "answer_zh": "仍然可能怀孕。",
+      "concept": ""
+    },
+    {
+      "id": "q-cc13621de46a81f19604828557cd494392447a4fcb736a2ca5c0ec047468c056",
+      "kind": "adult",
+      "en": "After childbirth, can pregnancy happen before the first period returns?",
+      "zh": "分娩后，第一次月经恢复之前可能怀孕吗？",
+      "answer_en": "Yes. Ovulation can happen before that first period.",
+      "answer_zh": "可以，排卵可能早于第一次月经。",
+      "concept": ""
+    },
+    {
+      "id": "q-817b1474aa958afa9df72bc52f978071e9f34f52c4a3f2118c7fc7b9976527d2",
+      "kind": "adult",
+      "en": "What is a respectful approach to resuming sex after childbirth?",
+      "zh": "产后恢复性生活时，哪种做法尊重当事人的需要？",
+      "answer_en": "Allow for physical recovery, comfort and individual readiness.",
+      "answer_zh": "考虑身体恢复、舒适程度和个人意愿。",
+      "concept": ""
+    },
+    {
+      "id": "q-c233a356aee6e126e1e1969b2cec113b3f38c66fa8a2674196f56d8c43a02f22",
+      "kind": "adult",
+      "en": "Sex continues to be painful after childbirth. Which response is sensible?",
+      "zh": "产后性生活持续疼痛，哪种做法合适？",
+      "answer_en": "Pause painful activity and discuss the pain with a clinician.",
+      "answer_zh": "暂停引起疼痛的活动，并咨询医护人员。",
+      "concept": ""
+    },
+    {
+      "id": "q-0bca582f0dbb173b3589c39631c5b7ba53aabb9f0014afe6f88a45031cc33b73",
+      "kind": "adult",
+      "en": "Why can hormonal contraception make menopause harder to identify from periods alone?",
+      "zh": "为什么使用激素避孕方式时，单凭月经情况可能更难判断是否绝经？",
+      "answer_en": "Hormonal contraception can change the bleeding pattern.",
+      "answer_zh": "激素避孕方式本身可能改变出血模式。",
+      "concept": ""
+    },
+    {
+      "id": "q-da732087f2a99dd2e125ad90feb589082127fd369266ed2182c8aaeb05f7e894",
+      "kind": "adult",
+      "en": "During a discussion about health after menopause, why is bone health relevant?",
+      "zh": "在讨论绝经后的健康时，为什么也需要关注骨骼健康？",
+      "answer_en": "Falling oestrogen can increase bone loss.",
+      "answer_zh": "雌激素下降可能增加骨量流失。",
+      "concept": ""
+    },
+    {
+      "id": "q-a295d118a44e388c27469faa683937b0e45e8343c206654a6493bea80e3e47e1",
+      "kind": "adult",
+      "en": "An adult starts HRT for perimenopause symptoms and assumes it also prevents pregnancy. What should they understand?",
+      "zh": "一位成年人为缓解围绝经期症状开始使用激素替代治疗（HRT），并认为它也能避孕。应了解什么？",
+      "answer_en": "HRT is not contraception; discuss separate pregnancy prevention if needed.",
+      "answer_zh": "HRT不是避孕方法；如有需要，应另行讨论避孕。",
+      "concept": ""
+    },
+    {
+      "id": "q-a2537692c414bebefc6c0d03cda6267fea6850cac33d7ea49872361d58de5aa3",
+      "kind": "adult",
+      "en": "An adult will have the uterus removed but both ovaries retained. What is accurate about menopause afterwards?",
+      "zh": "一位成年人将接受子宫切除手术，但保留双侧卵巢。关于术后的绝经情况，哪项说法准确？",
+      "answer_en": "Immediate menopause is not inevitable, although it may occur earlier than otherwise.",
+      "answer_zh": "不一定会立即绝经，但绝经时间可能比原本更早。",
+      "concept": ""
+    },
+    {
+      "id": "q-9b860ca768f051bd3dfcabda42bbcd50fac685d1bf2ff115e178750650e19a18",
+      "kind": "adult",
+      "en": "A new father has persistent low mood that affects daily life. Which response recognises an important possibility?",
+      "zh": "一位新手父亲持续情绪低落，影响了日常生活。哪项回应考虑到了重要的可能性？",
+      "answer_en": "Fathers can also experience postnatal depression; professional assessment can help.",
+      "answer_zh": "父亲也可能经历产后抑郁，专业评估可以提供帮助。",
+      "concept": ""
+    },
+    {
+      "id": "q-465926d01aeeec519c0bfd4f305b389890e7fa14f92cd1c6fbd0ff8f7f70cc4e",
+      "kind": "adult",
+      "en": "After menopause, an adult notices a small amount of vaginal bleeding once. Which response is appropriate?",
+      "zh": "绝经后，一位成年人发现一次少量阴道出血。哪项做法合适？",
+      "answer_en": "Arrange a medical check, even if it was only light spotting.",
+      "answer_zh": "安排就医检查，即使只是少量点滴出血。",
+      "concept": ""
+    },
+    {
+      "id": "q-cc35c54cc09b37af547a128718442119b883df1d7a1ea4d0faf7f59f79b13314",
+      "kind": "adult",
+      "en": "Which detail makes an online sexual-health article easier to assess?",
+      "zh": "哪项信息让人更容易判断一篇网络性健康文章是否可靠？",
+      "answer_en": "A named qualified author or clearly identified health publisher",
+      "answer_zh": "注明合格作者或明确的健康机构发布方",
+      "concept": ""
+    },
+    {
+      "id": "q-3a84a884fd7aff51450da2cf626a9c51aa16174dbdebc30e4f1061bc90a95156",
+      "kind": "adult",
+      "en": "A stranger says one product solved every sexual-health problem they had. What should you conclude?",
+      "zh": "一位陌生人称，某产品解决了自己所有性健康问题。你应该得出什么结论？",
+      "answer_en": "One testimonial does not show it will work for everyone",
+      "answer_zh": "一人的经历不能证明它对所有人都有效",
+      "concept": ""
+    },
+    {
+      "id": "q-0ae0568f2ec9cd65417eb18fc5a2e21adf176ddd4eb33cfde6261f3fb323bf81",
+      "kind": "adult",
+      "en": "Two health pages disagree. Which feature is most useful when comparing their reliability?",
+      "zh": "两个健康网页说法不同。比较其可靠性时，哪项特征最有用？",
+      "answer_en": "Transparent sources and qualified clinical review",
+      "answer_zh": "公开透明的来源及合格的专业审核",
+      "concept": ""
+    },
+    {
+      "id": "q-527032443b235245679698d721287c96ed6d0a3a94969ce17ee1e47ba0ec33e4",
+      "kind": "adult",
+      "en": "An adult privately sends an intimate photo to one person. What permission does the recipient have?",
+      "zh": "一位成年人私下把亲密照片发给一个人。收件人获得了什么许可？",
+      "answer_en": "Only the agreed private sharing, not automatic onward sharing",
+      "answer_zh": "仅限约定的私下分享，不自动包含转发许可",
+      "concept": ""
+    },
+    {
+      "id": "q-90f42cfc3612d6a4e19bb56247f8d62dbf0a91fbfafee706648e68af4ada932b",
+      "kind": "adult",
+      "en": "Someone threatens to share an adult’s intimate image without consent. Which response offers a route to support?",
+      "zh": "有人威胁未经同意公开一位成年人的亲密照片。哪种做法能帮助获得支持？",
+      "answer_en": "Seek help through the platform and relevant reporting services",
+      "answer_zh": "向平台和相关举报服务寻求帮助",
+      "concept": ""
+    },
+    {
+      "id": "q-722b27bfb174e2bc5eda4dc2dd589c2e275bfda046df52f665533e82e09835c6",
+      "kind": "adult",
+      "en": "An adult repeatedly experiences pain during sex. Which action is appropriate?",
+      "zh": "一位成年人反复在性行为中感到疼痛。哪种行动恰当？",
+      "answer_en": "Stop painful activity and seek a clinical assessment",
+      "answer_zh": "停止引起疼痛的行为，并寻求临床评估",
+      "concept": ""
+    },
+    {
+      "id": "q-b07bd5a2713b93a5ac638d5be0be42443fff9a62a2dc3b50362f8aa82ff93aae",
+      "kind": "adult",
+      "en": "Before a sexual-health appointment, what is useful to bring?",
+      "zh": "准备性健康就诊时，带上什么会有帮助？",
+      "answer_en": "Your questions and a list of medicines or supplements",
+      "answer_zh": "想问的问题及所用药物或补充剂清单",
+      "concept": ""
+    },
+    {
+      "id": "q-86fefb9a7c2ddab6a9c50dd7cf9ab4ad753a3027932a8e6eccbe44d36a990171",
+      "kind": "adult",
+      "en": "Someone worries they will forget an embarrassing question at an appointment. What could help?",
+      "zh": "有人担心就诊时会忘记一个难以启齿的问题。哪种做法可能有帮助？",
+      "answer_en": "Write the question down beforehand and bring it",
+      "answer_zh": "提前写下问题并带去",
+      "concept": ""
+    },
+    {
+      "id": "q-cd5ca713aaa69da4230c2d979878ae4ef4eab96ce9b92717292f02f8ed0c9af0",
+      "kind": "adult",
+      "en": "A clinician uses a term that you do not understand. What is a useful response?",
+      "zh": "医护人员用了一个你听不懂的术语。怎样回应更有帮助？",
+      "answer_en": "Ask them to explain it in plain language",
+      "answer_zh": "请对方用简单语言解释",
+      "concept": ""
+    },
+    {
+      "id": "q-126625aa3e957642a8cbc7b0eef965de40642ab09eca10409022b8d7c56adf8e",
+      "kind": "adult",
+      "en": "Before sharing a sensitive health concern with a clinic, which question is reasonable to ask?",
+      "zh": "向诊所说明敏感的健康顾虑前，询问哪件事是合理的？",
+      "answer_en": "How my health information is protected and shared",
+      "answer_zh": "我的健康信息如何受到保护、如何分享",
+      "concept": ""
+    },
+    {
+      "id": "q-35597349d4c43224f0f05ff63a4648b392bfc22d060ade66febfe650835dfe32",
+      "kind": "adult",
+      "en": "A sexual-wellness supplement is advertised as “natural” and sold without a prescription. What does that establish about safety?",
+      "zh": "一种性健康补充剂标榜“天然”，无需处方即可购买。这能说明它的安全性吗？",
+      "answer_en": "Neither label guarantees safety; side effects and medicine interactions are possible",
+      "answer_zh": "两项信息都不能保证安全，仍可能有不良反应和药物相互作用",
+      "concept": ""
+    },
+    {
+      "id": "q-dfd0f58496313300adbec3fcdce182dcb05a311dbdcfa48d0b7b28818f449c95",
+      "kind": "adult",
+      "en": "An AI chatbot gives a confident explanation for an adult's sexual-health symptom. How should the answer be used?",
+      "zh": "AI聊天工具很自信地解释了一位成年人的性健康症状。这份回答应如何使用？",
+      "answer_en": "As general information to check with a healthcare professional, not a confirmed diagnosis",
+      "answer_zh": "作为需向医护人员核实的一般信息，而不是已经确诊的结论",
+      "concept": ""
+    },
+    {
+      "id": "q-50695be0ab027d5ce580648d90001cfd56160feb333e892d55a715c9726e9f69",
+      "kind": "adult",
+      "en": "A clinician offers more than one reasonable treatment for a sexual-health concern. Which discussion best supports an informed choice?",
+      "zh": "针对一项性健康顾虑，医生提出了不止一种合理治疗方案。哪种讨论最有助于作出知情选择？",
+      "answer_en": "Compare likely benefits, harms and alternatives alongside what matters to the person",
+      "answer_zh": "结合本人重视的因素，比较可能的益处、风险及其他选择",
+      "concept": ""
+    },
+    {
+      "id": "q-e6572f3e5c83a5ea680b1407eb7430aa436aa059f7b5f3a5b454f976f6e65b6e",
+      "kind": "adult",
+      "en": "An adult wants to discuss sexual health but cannot comfortably understand the clinic's language. What can help them participate?",
+      "zh": "一位成年人想讨论性健康，但难以顺畅理解诊所使用的语言。怎样帮助其参与交流？",
+      "answer_en": "Ask the clinic to arrange a professional interpreter and explain communication needs",
+      "answer_zh": "向诊所说明沟通需要，并请求安排专业口译人员",
+      "concept": ""
+    },
+    {
+      "id": "q-c21ff82557dae6100f8d00f3b7ef48545bcffa17bc6212c88b4e85baea8513df",
+      "kind": "adult",
+      "en": "Before an intimate examination, a clinician offers a trained chaperone. What is the chaperone's role?",
+      "zh": "私密部位检查前，医生提出安排受过培训的陪检人员。这名人员的作用是什么？",
+      "answer_en": "Act as an impartial observer and help safeguard the patient's dignity",
+      "answer_zh": "作为中立的观察人员，帮助维护患者的尊严",
+      "concept": ""
+    },
+    {
+      "id": "q-29c1dee69652aa03d0fb782f9ae8bb9ea8a0236a39ebbc161bd5a175717da3c2",
+      "kind": "adult",
+      "en": "Can consent be withdrawn at any time?",
+      "zh": "同意可以随时撤回吗？",
+      "answer_en": "Yes",
+      "answer_zh": "可以",
+      "concept": ""
+    },
+    {
+      "id": "q-e9bb794c0d743d46ed7b0062265b5e845708be14cce76952483adc93074bdc96",
+      "kind": "adult",
+      "en": "Can an STI be present without symptoms?",
+      "zh": "性传播感染可能没有症状吗？",
+      "answer_en": "Yes",
+      "answer_zh": "可以",
+      "concept": ""
+    },
+    {
+      "id": "q-ff22e7db3fde00325794ec206d38bac89e55ad296fe710e7f309d2b889a29626",
+      "kind": "adult",
+      "en": "Do condoms reduce STI risk?",
+      "zh": "安全套能降低性传播感染风险吗？",
+      "answer_en": "Yes, but not eliminate it",
+      "answer_zh": "能，但不能完全消除",
+      "concept": ""
+    },
+    {
+      "id": "q-d864c6f7f1aa1d5363f7fb1e07e3ad5f397d05709ccf2815bacc7a81314e5c5f",
+      "kind": "adult",
+      "en": "Which lubricant is generally compatible with latex condoms?",
+      "zh": "哪种润滑剂通常适用于乳胶安全套？",
+      "answer_en": "Water-based",
+      "answer_zh": "水基",
+      "concept": ""
+    },
+    {
+      "id": "q-5dc15a47317d69520e8e3e2307d07e374c3e068d0092ffec195b389dfc86952b",
+      "kind": "adult",
+      "en": "Can menopause affect vaginal comfort?",
+      "zh": "更年期可能影响阴道舒适度吗？",
+      "answer_en": "Yes",
+      "answer_zh": "可以",
+      "concept": ""
+    },
+    {
+      "id": "q-b40b9043909fcd44fb61a8724f35109c39c75227c69386497713e81882c8ffcb",
+      "kind": "adult",
+      "en": "Is persistent pain during sex something to ignore?",
+      "zh": "持续的性交疼痛应该忽视吗？",
+      "answer_en": "No, seek clinical advice",
+      "answer_zh": "不，应咨询医生",
+      "concept": ""
+    },
+    {
+      "id": "q-98936ebe47834da3f9e4a0983e326ec2fe10b7607c21da3c9315575680c8af68",
+      "kind": "adult",
+      "en": "Can stress affect sexual desire?",
+      "zh": "压力可能影响性欲吗？",
+      "answer_en": "Yes",
+      "answer_zh": "可以",
+      "concept": ""
+    },
+    {
+      "id": "q-223f79762e6bdd95e75d6ae6ebefd4109b22276ad9522aacc19f15c2cf6028ad",
+      "kind": "adult",
+      "en": "Does HPV vaccination replace all recommended screening?",
+      "zh": "HPV疫苗能替代所有建议的筛查吗？",
+      "answer_en": "No",
+      "answer_zh": "不能",
+      "concept": ""
+    },
+    {
+      "id": "q-fb427400754d487fe7e464b9b54281544b1dbd4cef8235701aa8ec6b1840f387",
+      "kind": "adult",
+      "en": "Can erectile difficulties have physical and psychological causes?",
+      "zh": "勃起困难可能同时有生理和心理原因吗？",
+      "answer_en": "Yes",
+      "answer_zh": "可以",
+      "concept": ""
+    },
+    {
+      "id": "q-a64af31c20b56fbeda422b4bc7174f7685f8890b901fc1f3a5067066af59b128",
+      "kind": "adult",
+      "en": "Does a partner owe intimacy because of a relationship?",
+      "zh": "伴侣是否因为恋爱关系而有义务发生亲密行为？",
+      "answer_en": "No",
+      "answer_zh": "没有",
+      "concept": ""
+    },
+    {
+      "id": "q-4c6d564545be36ae51f7b45fcb4a25dfa8e10694b15f5bdc81890f114e4f9c5f",
+      "kind": "adult",
+      "en": "Can pregnancy occur during perimenopause?",
+      "zh": "围绝经期仍可能怀孕吗？",
+      "answer_en": "Yes",
+      "answer_zh": "可以",
+      "concept": ""
+    },
+    {
+      "id": "q-e35b51c0acfd7a0db84aea579af3999a84f27917f7efacb4c69af9ae7e5c7116",
+      "kind": "adult",
+      "en": "Is there one normal frequency of sexual activity for everyone?",
+      "zh": "所有人都有统一的正常性生活频率吗？",
+      "answer_en": "No",
+      "answer_zh": "没有",
+      "concept": ""
+    },
+    {
+      "id": "q-5aa5beb5f0568454755ca031ee308fa405417b9bab9263ae48eeb22fb99a8d21",
+      "kind": "adult",
+      "en": "Can some medications affect sexual function?",
+      "zh": "某些药物可能影响性功能吗？",
+      "answer_en": "Yes",
+      "answer_zh": "可以",
+      "concept": ""
+    },
+    {
+      "id": "q-4cb3afff8337fa28e9a3fa9ad711f213f037d933df36f64c518c380ecbaf1081",
+      "kind": "adult",
+      "en": "Can oral sex transmit some STIs?",
+      "zh": "口交可能传播某些性传播感染吗？",
+      "answer_en": "Yes",
+      "answer_zh": "可以",
+      "concept": ""
+    },
+    {
+      "id": "q-416471d0ce063bf8232b1ab24c06d6059066a5646369bd3fafa450ea4e23b6fd",
+      "kind": "adult",
+      "en": "Is an online quiz a substitute for a sexual health diagnosis?",
+      "zh": "在线测试能代替性健康诊断吗？",
+      "answer_en": "No",
+      "answer_zh": "不能",
+      "concept": ""
+    },
+    {
+      "id": "q-056118ab43d85eec544720642f7a3f7ddc84b91a32c840335e68850ce7d422a1",
+      "kind": "adult",
+      "en": "Does consent require freedom from pressure?",
+      "zh": "同意必须不受压力吗？",
+      "answer_en": "Yes",
+      "answer_zh": "是",
+      "concept": ""
+    },
+    {
+      "id": "q-b68b190c0095026ad92ad22c141204c54a45d86ba1e42aa5570d13b909189b93",
+      "kind": "adult",
+      "en": "Does silence automatically mean consent?",
+      "zh": "沉默自动代表同意吗？",
+      "answer_en": "No",
+      "answer_zh": "否",
+      "concept": ""
+    },
+    {
+      "id": "q-5f10fed812ea0f8e85900e02e320e9b5a5cb02492daf6cb3cdac810d5e822073",
+      "kind": "adult",
+      "en": "Can a person who is asleep give consent?",
+      "zh": "睡着的人能表达同意吗？",
+      "answer_en": "No",
+      "answer_zh": "不能",
+      "concept": ""
+    },
+    {
+      "id": "q-5e9d6ba263114c1b34e0b17fca98baef7f457360fb1d6d95ac8c3933e961df2d",
+      "kind": "adult",
+      "en": "Does marriage remove the need for consent?",
+      "zh": "婚姻是否意味着无需同意？",
+      "answer_en": "No",
+      "answer_zh": "否",
+      "concept": ""
+    },
+    {
+      "id": "q-6c7ea5499b8a769536996700f4424fe0b9e248868b4ad32adec2c9692d80d69c",
+      "kind": "adult",
+      "en": "Can someone change their mind after saying yes?",
+      "zh": "同意后可以改变主意吗？",
+      "answer_en": "Yes",
+      "answer_zh": "可以",
+      "concept": ""
+    },
+    {
+      "id": "q-95b3cd077fb2084cc5406558912ee4b523af93f930ebf5234ea8a9a731375f79",
+      "kind": "adult",
+      "en": "Can condoms expire?",
+      "zh": "安全套会过期吗？",
+      "answer_en": "Yes",
+      "answer_zh": "会",
+      "concept": ""
+    },
+    {
+      "id": "q-61a6efb355f8f6523b11b1928b1d9904f351f18da77ca8232708336b2acb4ab7",
+      "kind": "adult",
+      "en": "Should a condom be reused?",
+      "zh": "安全套可以重复使用吗？",
+      "answer_en": "No",
+      "answer_zh": "不可以",
+      "concept": ""
+    },
+    {
+      "id": "q-eb0d3e0b8cfa70c7fd283ff8be3692621d42b7319fa48d9cf1660dba279a0e46",
+      "kind": "adult",
+      "en": "Can heat damage condoms?",
+      "zh": "高温可能损坏安全套吗？",
+      "answer_en": "Yes",
+      "answer_zh": "会",
+      "concept": ""
+    },
+    {
+      "id": "q-06a6bce3eabbd2fe13ec81ee003297598229062267048c825afc8cf5a6e6c5c4",
+      "kind": "adult",
+      "en": "Does contraception always prevent STIs?",
+      "zh": "避孕措施总能预防性传播感染吗？",
+      "answer_en": "No",
+      "answer_zh": "否",
+      "concept": ""
+    },
+    {
+      "id": "q-4ddbd351718e9c5d67f11b8ba3121191c965e58f3b751fd3052b26dc8a82a713",
+      "kind": "adult",
+      "en": "Can HIV be transmitted by sharing a meal?",
+      "zh": "共餐会传播HIV吗？",
+      "answer_en": "No",
+      "answer_zh": "不会",
+      "concept": ""
+    },
+    {
+      "id": "q-a1519e1ab5c3343080a8ff047ee3e26750484b741a46bed8b32142740808c85f",
+      "kind": "adult",
+      "en": "Is HIV treatment available?",
+      "zh": "HIV有治疗方法吗？",
+      "answer_en": "Yes",
+      "answer_zh": "有",
+      "concept": ""
+    },
+    {
+      "id": "q-ec7004fed7119057fef4d017373a393c85a1d21e6ceb3c85eda5de01dea38234",
+      "kind": "adult",
+      "en": "Can hepatitis B spread through sexual contact?",
+      "zh": "乙肝可通过性接触传播吗？",
+      "answer_en": "Yes",
+      "answer_zh": "可以",
+      "concept": ""
+    },
+    {
+      "id": "q-4cef9245525fd8364f5ffd5731837292f671b7adeaedc13f6314edc851530cbe",
+      "kind": "adult",
+      "en": "Can HPV affect people of different sexes?",
+      "zh": "不同性别的人都可能感染HPV吗？",
+      "answer_en": "Yes",
+      "answer_zh": "是",
+      "concept": ""
+    },
+    {
+      "id": "q-5e1573e3bd74442e425576e0587df06590b3cace943cbfff55d2137473412173",
+      "kind": "adult",
+      "en": "Can STI testing involve a urine sample?",
+      "zh": "性传播感染检测可能使用尿样吗？",
+      "answer_en": "Yes",
+      "answer_zh": "可以",
+      "concept": ""
+    },
+    {
+      "id": "q-b590b6e050b2512ec5de675f1d5b90b03faf0f2dabc327782b0cf2e0cd1806b1",
+      "kind": "adult",
+      "en": "Can untreated chlamydia cause complications?",
+      "zh": "未经治疗的衣原体感染可能引起并发症吗？",
+      "answer_en": "Yes",
+      "answer_zh": "会",
+      "concept": ""
+    },
+    {
+      "id": "q-c48cc940643c5d894d81feab977ee99a57ef494df1ba5e7273531db17f83a013",
+      "kind": "adult",
+      "en": "Is vaginal dryness limited to menopause?",
+      "zh": "阴道干涩仅发生于更年期吗？",
+      "answer_en": "No",
+      "answer_zh": "否",
+      "concept": ""
+    },
+    {
+      "id": "q-2f6f6daaf100fe1620f31a49a17b2e0f53224a451901e2e67dda67d8559ca532",
+      "kind": "adult",
+      "en": "Can pelvic floor muscles affect bladder control?",
+      "zh": "盆底肌可能影响膀胱控制吗？",
+      "answer_en": "Yes",
+      "answer_zh": "会",
+      "concept": ""
+    },
+    {
+      "id": "q-3e89e21272474098f193826f29882658255a6196e69441f71762a20b27ef30a4",
+      "kind": "adult",
+      "en": "Does menopause happen at the same age for everyone?",
+      "zh": "所有人的更年期年龄都相同吗？",
+      "answer_en": "No",
+      "answer_zh": "否",
+      "concept": ""
+    },
+    {
+      "id": "q-c8a62d284bc40ea0d16fda4fd04f71377b0830519754c1d30834bbb8b2f643d1",
+      "kind": "adult",
+      "en": "Can perimenopause involve irregular periods?",
+      "zh": "围绝经期可能出现月经不规律吗？",
+      "answer_en": "Yes",
+      "answer_zh": "会",
+      "concept": ""
+    },
+    {
+      "id": "q-9ead1109288d459a231ae3dd538982f99d20f415a8fe70e89fee8976d3730a5d",
+      "kind": "adult",
+      "en": "Can diabetes affect erectile function?",
+      "zh": "糖尿病可能影响勃起功能吗？",
+      "answer_en": "Yes",
+      "answer_zh": "会",
+      "concept": ""
+    },
+    {
+      "id": "q-5061a32cd537206f9902f0c77203819c0742489fde1f9cdbe9667f120ec7b0fb",
+      "kind": "adult",
+      "en": "Can smoking affect vascular health?",
+      "zh": "吸烟可能影响血管健康吗？",
+      "answer_en": "Yes",
+      "answer_zh": "会",
+      "concept": ""
+    },
+    {
+      "id": "q-c1d42223d5c68cdad26957c1a9cb593577f0101e631f35f0dfcd20b8db164c68",
+      "kind": "adult",
+      "en": "Is erectile difficulty always caused by ageing?",
+      "zh": "勃起困难总是由衰老引起吗？",
+      "answer_en": "No",
+      "answer_zh": "否",
+      "concept": ""
+    },
+    {
+      "id": "q-b83cdf21ba9f859ad3e4b05c84c6720e0ff765be9c24fce457b049b2ce6b40c4",
+      "kind": "adult",
+      "en": "Can poor sleep affect wellbeing and desire?",
+      "zh": "睡眠不足可能影响健康和性欲吗？",
+      "answer_en": "Yes",
+      "answer_zh": "会",
+      "concept": ""
+    },
+    {
+      "id": "q-f2b88cad55ac6d45f408657c2b34ca29af860ea3c24d4f94b9ea1b2b46e609bf",
+      "kind": "adult",
+      "en": "Should you stop prescribed medication without advice if sexual side effects occur?",
+      "zh": "出现性功能副作用时应自行停药吗？",
+      "answer_en": "No",
+      "answer_zh": "不应",
+      "concept": ""
+    },
+    {
+      "id": "q-ed3854e13df19d6039773d221b529f6f0cc831bcdf719e93ca1c8ab0fd9b5faf",
+      "kind": "adult",
+      "en": "Is sexual desire identical for all adults?",
+      "zh": "所有成年人的性欲都相同吗？",
+      "answer_en": "No",
+      "answer_zh": "否",
+      "concept": ""
+    },
+    {
+      "id": "q-161ddc987b3bfdc9a3eeb05778717f1226f30b3b7e75d0e24d01a645f9d0c564",
+      "kind": "adult",
+      "en": "Can open communication help partners understand boundaries?",
+      "zh": "开放沟通有助于伴侣理解边界吗？",
+      "answer_en": "Yes",
+      "answer_zh": "是",
+      "concept": ""
+    },
+    {
+      "id": "q-670ebf844a2a62c6eff91afd48020a81844b76336d4879abaf6778eb0a2c4938",
+      "kind": "adult",
+      "en": "Does a quiz score diagnose infertility?",
+      "zh": "测试分数能诊断不孕吗？",
+      "answer_en": "No",
+      "answer_zh": "不能",
+      "concept": ""
+    },
+    {
+      "id": "q-e96642ff612b3e51b3ea4b25669fde8e37ff6f8bee90c16f8f6b132c88fda82e",
+      "kind": "adult",
+      "en": "Can pelvic pain have non-sexual causes?",
+      "zh": "盆腔疼痛可能有非性相关原因吗？",
+      "answer_en": "Yes",
+      "answer_zh": "可以",
+      "concept": ""
+    },
+    {
+      "id": "q-b9d17b2a6902d6a6c38b98a3681b7f4ead9d1aee1566f53a3d406860a038f820",
+      "kind": "adult",
+      "en": "Can pregnancy occur before the first period after childbirth?",
+      "zh": "产后首次月经前可能怀孕吗？",
+      "answer_en": "Yes",
+      "answer_zh": "可以",
+      "concept": ""
+    },
+    {
+      "id": "q-44e453eeb22538f39919b5b35c4de2343f10525076707b00c3b2153ed2986074",
+      "kind": "adult",
+      "en": "Should unusual genital sores be assessed by a clinician?",
+      "zh": "异常生殖器溃疡应由医生评估吗？",
+      "answer_en": "Yes",
+      "answer_zh": "应该",
+      "concept": ""
+    },
+    {
+      "id": "q-13490641ddfd5557bca8a028819cd97d798ccbbf161e1e2b6c32d588c426d406",
+      "kind": "general",
+      "en": "What should you check before buying a condom?",
+      "zh": "购买避孕套前应该检查什么？",
+      "answer_en": "The material and product directions",
+      "answer_zh": "材质和产品说明",
+      "concept": "condom-material-choice"
+    }
+  ]
+}

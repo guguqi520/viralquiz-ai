@@ -1,5 +1,40 @@
 {
   "schema_version": 1,
-  "general": [],
+  "general": [
+    {
+      "ref": "general-g7",
+      "record": {
+        "id": "q-13490641ddfd5557bca8a028819cd97d798ccbbf161e1e2b6c32d588c426d406",
+        "kind": "general",
+        "en": "What should you check before buying a condom?",
+        "zh": "购买避孕套前应该检查什么？",
+        "answer_en": "The material and product directions",
+        "answer_zh": "材质和产品说明",
+        "concept": "condom-material-choice"
+      },
+      "row": [
+        "What should you check before buying a condom?",
+        "购买避孕套前应该检查什么？",
+        [
+          "The material and product directions|材质和产品说明",
+          "The color only|只看颜色",
+          "The shape of the box only|只看盒子形状",
+          "The person’s age|购买者年龄"
+        ],
+        0
+      ],
+      "explanation": [
+        "Different condom materials exist, so checking the material and directions matters.",
+        "避孕套材质和使用说明可能不同，因此应查看材质和产品说明。"
+      ],
+      "source_card_ids": [],
+      "validated_at": "2026-12-06T07:38:49+00:00",
+      "review": {
+        "method": "automated-source-and-duplicate-review",
+        "model": "gpt-5.4-mini-2026-03-17",
+        "checked_at": "2026-12-06T07:39:02+00:00"
+      }
+    }
+  ],
   "adult": []
 }
