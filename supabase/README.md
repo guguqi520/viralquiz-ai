@@ -30,3 +30,14 @@ Project: `viralquiz-premium-au` (Sydney).
 ## GitHub Pages deployment troubleshooting
 
 If a deployment fails after the build passes, inspect the 'Deploy to GitHub Pages' error. GitHub Actions rerunning the same run can produce duplicate artifacts named `github-pages`. In that situation, trigger a **new** workflow run (a new commit or workflow dispatch) rather than rerunning the old run.
+
+## Private question-serving gate (stage 3)
+
+1. Run `supabase/migrations/20261206_private_course_gateway.sql` in the same Sydney Supabase SQL Editor.
+2. Confirm: `Private course gateway installed; release disabled`.
+3. Test `https://playviralquiz.com/premium-library.html` in the current signed-in browser tab: content stays locked.
+4. Even authenticated users cannot get premium questions until the independently controlled release flag, valid membership, and valid independently verified age credentials all pass on the server.
+5. Premium lesson data and correct answers must NEVER be placed in public GitHub files, commits, GitHub Actions artifacts, or `adult-questions.json`. Populate private tables only via a confidential, authorised administrator channel.
+6. When premium is eventually approved, implement a protected question-ID index, per-user progress and anti-abuse controls before activating the release flag. The current library UI intentionally has no usable question IDs and no purchase buttons.
+7. Keep `premium_private.release_control.enabled=false` until provider approval and legal/age assurance review.
+8. Test as anonymous / ordinary user, expired member, age-unverified member, and both-eligible member using backend test harness before opening sales.
