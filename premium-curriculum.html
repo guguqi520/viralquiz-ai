@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Adult Learning Lab: proposed premium educational course roadmap, evidence-first bilingual case studies and six free examples."><title>Adult Learning Lab — Course Roadmap | ViralQuiz AI</title><style>
+*{box-sizing:border-box}body{margin:0;background:#0c1020;color:#edf1fa;font:16px/1.6 system-ui,-apple-system,sans-serif}main{max-width:980px;padding:20px;margin:auto}h1{font-size:clamp(30px,6vw,52px);line-height:1.12}h2{font-size:22px}a{color:#b9f77a}.hero{padding:clamp(20px,5vw,42px);background:linear-gradient(130deg,#283a55,#362b4d);border:1px solid #506480;border-radius:24px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:13px;margin:24px 0}.tile{padding:20px;background:#18233b;border-radius:18px;border:1px solid #465775}.tile h3{font-size:19px;margin:4px 0}.label{font-size:12px;color:#b9f77a;font-weight:800;letter-spacing:.07em}.muted{color:#c7d0e2}.btn{display:inline-block;padding:14px 20px;background:#b9f77a;color:#152115;border-radius:12px;text-decoration:none;font-weight:800}.note{padding:18px;border-left:3px solid #b9f77a;background:#1c2840;border-radius:12px}footer{margin:30px 0;color:#c6cede;font-size:14px}
+</style></head><body><main><p><a href="./">← ViralQuiz AI</a></p><section class="hero"><div class="label">ADULT LEARNING LAB · 18+ · COURSE ROADMAP</div><h1>More than a quiz: learn to make informed decisions.</h1><p>Evidence-first, bilingual case-based lessons on adult sexual health, personal wellbeing, boundaries, and safer communication. Learn through realistic choices, clear explanations, credible sources and practical next steps.</p><a class="btn" href="premium-preview.html">Try 6 free real-life cases</a><p class="muted">Educational content only. Not diagnosis or individual medical advice. Self-reported age is not proof of age.</p></section>
+<h2>Planned learning paths / 规划课程</h2><div class="grid" id="modules"></div><section class="note"><h2>Paid access is not on sale</h2><p>This is a preview and course roadmap, not a membership checkout. Future private lessons require independent content review, age-assurance design, server-side access controls and confirmation that the payment provider permits the intended paid educational content. No personal case responses are sent to a server by this preview.</p><p>目前不出售付费课程。未来正式收费前必须完成内容审核、年龄访问保障、服务端访问控制和支付平台合规确认。本体验不会上传个人答题记录。</p></section><footer><a href="privacy.html">Privacy</a> · <a href="contact.html">Contact</a> · <a href="./">Free quizzes</a></footer></main>
+<script>
+const paths=[
+["Boundaries and consent","边界与同意","Current sample","已有案例样本"],
+["STI screening decisions","性传播感染筛查决策","Current sample","已有案例样本"],
+["Menopause and comfort","更年期与舒适度","Current sample","已有案例样本"],
+["Condoms and product choices","安全套及产品选择","Current sample","已有案例样本"],
+["Privacy and digital consent","数字隐私与图片同意","Current sample","已有案例样本"],
+["Positive results and follow-up","阳性结果与后续处理","Current sample","已有案例样本"],
+["Healthy relationship communication","健康关系沟通","Planned module","规划课程"],
+["Anatomy beyond common myths","解剖知识与常见误区","Planned module","规划课程"],
+["Contraception choices and trade-offs","避孕选择与权衡","Planned module","规划课程"],
+["Body changes over time","身体随人生阶段变化","Planned module","规划课程"],
+["Recognising misinformation","识别不可靠健康信息","Planned module","规划课程"],
+["Preparing for care conversations","如何准备医疗咨询","Planned module","规划课程"]
+];
+const target=document.getElementById('modules');
+paths.forEach((entry,i)=>{let s=document.createElement('section');s.className='tile';let a=document.createElement('div');a.className='label';a.textContent='MODULE '+String(i+1).padStart(2,'0')+' · '+entry[2];let h=document.createElement('h3');h.textContent=entry[0];let p=document.createElement('p');p.className='muted';p.textContent=entry[1];s.append(a,h,p);if(i<6){let link=document.createElement('a');link.href='premium-preview.html';link.textContent='Explore free sample →';s.append(link)}target.append(s)});
+</script></body></html>
