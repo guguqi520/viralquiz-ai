@@ -41,7 +41,7 @@ class PremiumCheckoutSafetyTests(unittest.TestCase):
 
     def test_client_does_not_store_keys_or_unlock(self):
         self.assertIn("TEST MODE", self.page)
-        self.assertIn("do not provide paid course access", self.page.lower())
+        self.assertIn("does not provide paid course access", self.page.lower())
         self.assertIn("test_mode", self.client)
         for source in (self.page, self.client):
             self.assertNotIn("sk_test_", source)
