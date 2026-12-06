@@ -4851,6 +4851,184 @@
       "answer_en": "The material and product directions",
       "answer_zh": "材质和产品说明",
       "concept": "condom-material-choice"
+    },
+    {
+      "id": "q-5358e8a42514eb80a5c2482332604ab318da6b9e1c2022134e2639e19dd8efc1",
+      "kind": "general",
+      "en": "What happens when white light passes through a prism?",
+      "zh": "白光通过棱镜时会发生什么？",
+      "answer_en": "It separates into a spectrum of colors",
+      "answer_zh": "它分解成彩色光谱",
+      "concept": "white-light-prism-dispersion",
+      "published_date": "2026-12-06"
+    },
+    {
+      "id": "q-691c3d7025649ce193f6e6b612d10029d23aca569f4d4e3eebb84c3a94f55817",
+      "kind": "general",
+      "en": "Which layer of Earth is the thinnest?",
+      "zh": "地球哪一层最薄？",
+      "answer_en": "The crust",
+      "answer_zh": "地壳",
+      "concept": "earth-crust-thinnest-layer",
+      "published_date": "2026-12-06"
+    },
+    {
+      "id": "q-d038f4d2e224069f94de710b8d915fa9b27041154a34fe29a8b1b7a6ecc614fd",
+      "kind": "general",
+      "en": "In music, what does the word allegro usually indicate?",
+      "zh": "在音乐中，allegro 通常表示什么？",
+      "answer_en": "A fast tempo",
+      "answer_zh": "快速的速度",
+      "concept": "music-notation-tempo-marking",
+      "published_date": "2026-12-06"
+    },
+    {
+      "id": "q-87b72d943bfc3c0f464cbc0132bd03c988ccb071f31ac4cfbf71c2d799eece6e",
+      "kind": "general",
+      "en": "What is a PDF file commonly used for?",
+      "zh": "PDF 文件通常用于什么？",
+      "answer_en": "Sharing a document that keeps its layout",
+      "answer_zh": "共享并保留版面的文档",
+      "concept": "computer-file-extension-pdf",
+      "published_date": "2026-12-06"
+    },
+    {
+      "id": "q-25292a8459a200fd06a719abac3e50b0193024655bcdcf0cefcf3e90345b0047",
+      "kind": "general",
+      "en": "Exactly one of these two statements is true. Which pair fits that rule?",
+      "zh": "下面两句话中只有一句为真。哪一组符合这个规则？",
+      "answer_en": "The sky is green. The sky is blue.",
+      "answer_zh": "天空是绿色的。天空是蓝色的。",
+      "concept": "logic-exclusive-disjunction",
+      "published_date": "2026-12-06"
+    },
+    {
+      "id": "q-eb58b77ea97449832ae77ddd5d9b97e2cbd3d970f2b2923cf7b52a2f4b3ce6bd",
+      "kind": "general",
+      "en": "Which color is the complementary color of blue in standard art color theory?",
+      "zh": "在标准艺术色彩理论中，蓝色的互补色是什么？",
+      "answer_en": "Orange",
+      "answer_zh": "橙色",
+      "concept": "art-complementary-colors"
+    },
+    {
+      "id": "q-32609be62170d8f1e42c0cb61bf98b5f024b56481023d06909cf8090fb685c17",
+      "kind": "general",
+      "en": "What is a fossil?",
+      "zh": "什么是化石？",
+      "answer_en": "Preserved remains or traces of ancient life",
+      "answer_zh": "古代生物被保存下来的遗体或痕迹",
+      "concept": "earth-science-fossil-formation"
+    },
+    {
+      "id": "q-c3ab1a7acffae314237666a98f7a66ab33662e7702f66025c8c91482eb92c6e1",
+      "kind": "general",
+      "en": "Which pair contains a homophone?",
+      "zh": "哪一对包含同音词？",
+      "answer_en": "flower and flour",
+      "answer_zh": "flower 和 flour",
+      "concept": "language-homophone-identification"
+    },
+    {
+      "id": "q-0414ede4dffbc5c47185b5ef6d9c429cb148e4cb4ac8ab790bab94116970fda6",
+      "kind": "adult",
+      "en": "What does urinary retention mean?",
+      "zh": "尿潴留是什么意思？",
+      "answer_en": "The bladder cannot be emptied properly",
+      "answer_zh": "膀胱不能正常排空",
+      "concept": "urinary-retention-incomplete-bladder-emptying",
+      "evidence_fact_ids": [
+        "fact-urinary-retention-definition"
+      ],
+      "published_date": "2026-12-06"
+    },
+    {
+      "id": "q-5a72b2c0e0d9e8fa93000d5496363becb05f3ed899914c6f31b977e5c7c55539",
+      "kind": "adult",
+      "en": "Can image-based abuse involve a fabricated intimate picture that is not a real photo?",
+      "zh": "图像性虐待是否可以涉及并非真实照片的伪造私密图片？",
+      "answer_en": "Yes, including deepfakes shared or threatened without consent",
+      "answer_zh": "是，包括在未获同意的情况下分享或威胁分享的深度伪造",
+      "concept": "fabricated-intimate-images-image-based-abuse",
+      "evidence_fact_ids": [
+        "fact-fabricated-intimate-images"
+      ],
+      "published_date": "2026-12-06"
+    },
+    {
+      "id": "q-8fd7c703f421f329c21c551c2fea21479316ee161951265819451b3580e4a494",
+      "kind": "adult",
+      "en": "Which contraceptive methods must be provided by a doctor or nurse?",
+      "zh": "哪些避孕方法必须由医生或护士提供？",
+      "answer_en": "IUD, IUS and contraceptive implant",
+      "answer_zh": "宫内节育器、宫内系统和皮下植入避孕器",
+      "concept": "iud-implant-provided-by-clinician",
+      "evidence_fact_ids": [
+        "fact-clinician-provided-contraception"
+      ],
+      "published_date": "2026-12-06"
+    },
+    {
+      "id": "q-d3f81d48515196598116fa9e94713137f1ca663573862266a4928d1e21ed29c5",
+      "kind": "adult",
+      "en": "Which statement is correct about HIV and AIDS?",
+      "zh": "关于 HIV 和 AIDS，哪项说法正确？",
+      "answer_en": "HIV is a virus, and AIDS is a condition that HIV can progress to without treatment",
+      "answer_zh": "HIV 是一种病毒，AIDS 是 HIV 在未治疗时可能进展到的病症",
+      "concept": "hiv-virus-aids-advanced-condition-distinction",
+      "evidence_fact_ids": [
+        "fact-hiv-aids-distinction"
+      ],
+      "published_date": "2026-12-06"
+    },
+    {
+      "id": "q-157771ec1185bff0d70f51b0437ef2cdedfb883bbabb9c7beb0d4adb494e6706",
+      "kind": "adult",
+      "en": "What part of the body does hepatitis C affect?",
+      "zh": "丙型肝炎影响身体的哪个部位？",
+      "answer_en": "The liver",
+      "answer_zh": "肝脏",
+      "concept": "hepatitis-c-liver-disease",
+      "evidence_fact_ids": [
+        "fact-hepatitis-c-target-organ"
+      ],
+      "published_date": "2026-12-06"
+    },
+    {
+      "id": "q-efc235b467e562026b9de4e0265b4c80a1eae0e3fe34018b11806a0f7c21f996",
+      "kind": "adult",
+      "en": "How do kidneys produce urine?",
+      "zh": "肾脏如何产生尿液？",
+      "answer_en": "By filtering the blood",
+      "answer_zh": "通过过滤血液",
+      "concept": "kidney-blood-filtration-urine",
+      "evidence_fact_ids": [
+        "fact-kidney-blood-filtration"
+      ]
+    },
+    {
+      "id": "q-4be79cf4afaee382f1acb08f16617f62c2ef529596ba182f10000d7664c702b9",
+      "kind": "adult",
+      "en": "What does a ureter connect?",
+      "zh": "输尿管连接什么？",
+      "answer_en": "A kidney with the bladder",
+      "answer_zh": "肾脏和膀胱",
+      "concept": "ureter-connects-kidney-bladder",
+      "evidence_fact_ids": [
+        "fact-ureter-connection"
+      ]
+    },
+    {
+      "id": "q-a9ae909325b13b3b4eb9a31534673af8f53852100735c1c33c15084aed6d05d8",
+      "kind": "adult",
+      "en": "What describes long-acting contraception?",
+      "zh": "什么是长效避孕？",
+      "answer_en": "It provides contraception over months or years",
+      "answer_zh": "它能在数月或数年内提供避孕",
+      "concept": "long-acting-contraception-months-years-category",
+      "evidence_fact_ids": [
+        "fact-long-acting-contraception"
+      ]
     }
   ]
 }

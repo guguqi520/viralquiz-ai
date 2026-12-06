@@ -209,6 +209,63 @@
         "Amelia Earhart|阿梅莉亚·埃尔哈特"
       ],
       1
+    ],
+    [
+      "What happens when white light passes through a prism?",
+      "白光通过棱镜时会发生什么？",
+      [
+        "It separates into a spectrum of colors|它分解成彩色光谱",
+        "It turns into sound waves|它变成声波",
+        "It becomes completely dark|它变得完全黑暗",
+        "It changes into radio waves|它变成无线电波"
+      ],
+      0
+    ],
+    [
+      "Which layer of Earth is the thinnest?",
+      "地球哪一层最薄？",
+      [
+        "The crust|地壳",
+        "The mantle|地幔",
+        "The outer core|外核",
+        "The inner core|内核"
+      ],
+      0
+    ],
+    [
+      "In music, what does the word allegro usually indicate?",
+      "在音乐中，allegro 通常表示什么？",
+      [
+        "A fast tempo|快速的速度",
+        "A very soft volume|非常轻的音量",
+        "A repeated silence|重复的静音",
+        "A change to another key|转到另一个调"
+      ],
+      0
+    ],
+    [
+      "What is a PDF file commonly used for?",
+      "PDF 文件通常用于什么？",
+      [
+        "Sharing a document that keeps its layout|共享并保留版面的文档",
+        "Running a video game|运行视频游戏",
+        "Storing live camera video only|只存储实时摄像头视频",
+        "Editing a spreadsheet formula automatically|自动编辑电子表格公式"
+      ],
+      0
+    ],
+    [
+      "Exactly one of these two statements is true. Which pair fits that rule?",
+      "下面两句话中只有一句为真。哪一组符合这个规则？",
+      [
+        "The lamp is on. The lamp is not on.|灯开着。灯没有开着。",
+        "The sky is green. The sky is blue.|天空是绿色的。天空是蓝色的。",
+        "3 is even. 4 is odd.|3 是偶数。4 是奇数。",
+        "A square has 5 sides. A triangle has 4 sides.|正方形有 5 条边。三角形有 4 条边。"
+      ],
+      1
     ]
-  ]
+  ],
+  "version": "3.5",
+  "updated": "2026-12-06"
 }

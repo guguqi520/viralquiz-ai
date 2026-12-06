@@ -1,1 +1,30 @@
-{"schema_version":1,"status":"pending","timezone":"Australia/Perth"}
+{
+  "schema_version": 1,
+  "status": "published",
+  "timezone": "Australia/Perth",
+  "date": "2026-12-06",
+  "published_at": "2026-12-06T08:07:58+00:00",
+  "publication_id": "bdeae09835379f04d48013b8",
+  "counts": {
+    "general": 5,
+    "adult": 5
+  },
+  "bank_counts": {
+    "general": 24,
+    "adult": 125
+  },
+  "general_ids": [
+    "q-5358e8a42514eb80a5c2482332604ab318da6b9e1c2022134e2639e19dd8efc1",
+    "q-691c3d7025649ce193f6e6b612d10029d23aca569f4d4e3eebb84c3a94f55817",
+    "q-d038f4d2e224069f94de710b8d915fa9b27041154a34fe29a8b1b7a6ecc614fd",
+    "q-87b72d943bfc3c0f464cbc0132bd03c988ccb071f31ac4cfbf71c2d799eece6e",
+    "q-25292a8459a200fd06a719abac3e50b0193024655bcdcf0cefcf3e90345b0047"
+  ],
+  "adult_ids": [
+    "av-daily-20261206-131745c0b61f6ee4",
+    "av-daily-20261206-50e01b03b28c0bc2",
+    "av-daily-20261206-f947e670cff3fbfb",
+    "av-daily-20261206-e036af81bc2ad99d",
+    "av-daily-20261206-22015f4652001198"
+  ]
+}

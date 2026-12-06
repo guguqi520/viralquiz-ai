@@ -1,7 +1,345 @@
 {
   "schema_version": 1,
-  "general": [],
-  "adult": [],
+  "general": [
+    {
+      "ref": "general-gen-006",
+      "record": {
+        "id": "q-eb58b77ea97449832ae77ddd5d9b97e2cbd3d970f2b2923cf7b52a2f4b3ce6bd",
+        "kind": "general",
+        "en": "Which color is the complementary color of blue in standard art color theory?",
+        "zh": "在标准艺术色彩理论中，蓝色的互补色是什么？",
+        "answer_en": "Orange",
+        "answer_zh": "橙色",
+        "concept": "art-complementary-colors"
+      },
+      "row": [
+        "Which color is the complementary color of blue in standard art color theory?",
+        "在标准艺术色彩理论中，蓝色的互补色是什么？",
+        [
+          "Orange|橙色",
+          "Green|绿色",
+          "Purple|紫色",
+          "Red|红色"
+        ],
+        0
+      ],
+      "explanation": [
+        "On a basic color wheel used in art, blue and orange are opposite each other, so they are complementary colors.",
+        "在常见的艺术色轮上，蓝色和橙色相对，因此它们是互补色。"
+      ],
+      "source_card_ids": [],
+      "validated_at": "2026-12-06T08:07:45+00:00",
+      "review": {
+        "method": "automated-source-and-duplicate-review",
+        "model": "gpt-5.4-mini-2026-03-17",
+        "audience_checked": true,
+        "checked_at": "2026-12-06T08:07:53+00:00"
+      }
+    },
+    {
+      "ref": "general-gen-007",
+      "record": {
+        "id": "q-32609be62170d8f1e42c0cb61bf98b5f024b56481023d06909cf8090fb685c17",
+        "kind": "general",
+        "en": "What is a fossil?",
+        "zh": "什么是化石？",
+        "answer_en": "Preserved remains or traces of ancient life",
+        "answer_zh": "古代生物被保存下来的遗体或痕迹",
+        "concept": "earth-science-fossil-formation"
+      },
+      "row": [
+        "What is a fossil?",
+        "什么是化石？",
+        [
+          "Preserved remains or traces of ancient life|古代生物被保存下来的遗体或痕迹",
+          "A newly formed mineral crystal|新形成的矿物晶体",
+          "A type of volcanic gas|一种火山气体",
+          "A crack made by wind|风造成的裂缝"
+        ],
+        0
+      ],
+      "explanation": [
+        "A fossil is evidence of past life, such as preserved bones, shells, footprints, or imprints.",
+        "化石是过去生命的证据，例如保存下来的骨骼、贝壳、足迹或印痕。"
+      ],
+      "source_card_ids": [],
+      "validated_at": "2026-12-06T08:07:45+00:00",
+      "review": {
+        "method": "automated-source-and-duplicate-review",
+        "model": "gpt-5.4-mini-2026-03-17",
+        "audience_checked": true,
+        "checked_at": "2026-12-06T08:07:53+00:00"
+      }
+    },
+    {
+      "ref": "general-gen-008",
+      "record": {
+        "id": "q-c3ab1a7acffae314237666a98f7a66ab33662e7702f66025c8c91482eb92c6e1",
+        "kind": "general",
+        "en": "Which pair contains a homophone?",
+        "zh": "哪一对包含同音词？",
+        "answer_en": "flower and flour",
+        "answer_zh": "flower 和 flour",
+        "concept": "language-homophone-identification"
+      },
+      "row": [
+        "Which pair contains a homophone?",
+        "哪一对包含同音词？",
+        [
+          "flower and flour|flower 和 flour",
+          "table and chair|table 和 chair",
+          "river and mountain|river 和 mountain",
+          "pencil and paper|pencil 和 paper"
+        ],
+        0
+      ],
+      "explanation": [
+        "Flower and flour are pronounced the same but have different meanings and spellings, so they are homophones.",
+        "flower 和 flour 发音相同，但含义和拼写不同，所以它们是同音词。"
+      ],
+      "source_card_ids": [],
+      "validated_at": "2026-12-06T08:07:45+00:00",
+      "review": {
+        "method": "automated-source-and-duplicate-review",
+        "model": "gpt-5.4-mini-2026-03-17",
+        "audience_checked": true,
+        "checked_at": "2026-12-06T08:07:53+00:00"
+      }
+    }
+  ],
+  "adult": [
+    {
+      "ref": "adult-adult-06",
+      "record": {
+        "id": "q-efc235b467e562026b9de4e0265b4c80a1eae0e3fe34018b11806a0f7c21f996",
+        "kind": "adult",
+        "en": "How do kidneys produce urine?",
+        "zh": "肾脏如何产生尿液？",
+        "answer_en": "By filtering the blood",
+        "answer_zh": "通过过滤血液",
+        "concept": "kidney-blood-filtration-urine",
+        "evidence_fact_ids": [
+          "fact-kidney-blood-filtration"
+        ]
+      },
+      "row": {
+        "category": "anatomy",
+        "difficulty": "easy",
+        "question": [
+          "How do kidneys produce urine?",
+          "肾脏如何产生尿液？"
+        ],
+        "options": [
+          [
+            "By filtering the blood",
+            "通过过滤血液"
+          ],
+          [
+            "By storing urine for later release",
+            "通过储存尿液以便日后排出"
+          ],
+          [
+            "By pushing urine through the urethra",
+            "通过把尿液推过尿道"
+          ],
+          [
+            "By breaking down food in the stomach",
+            "通过在胃里分解食物"
+          ]
+        ],
+        "correct": 0,
+        "explanation": [
+          "The card says kidneys produce urine by filtering the blood, so choice 0 is correct.",
+          "资料说明，肾脏是通过过滤血液来产生尿液的，所以选项 0 正确。"
+        ],
+        "visual": {
+          "kind": "care",
+          "labels": [
+            [
+              "filter",
+              "过滤"
+            ],
+            [
+              "kidney",
+              "肾脏"
+            ]
+          ]
+        },
+        "sources": [
+          "https://www.healthdirect.gov.au/anatomy/urinary-system"
+        ],
+        "id": "av-daily-20261206-af4e4288480cd56c"
+      },
+      "explanation": [
+        "The card says kidneys produce urine by filtering the blood, so choice 0 is correct.",
+        "资料说明，肾脏是通过过滤血液来产生尿液的，所以选项 0 正确。"
+      ],
+      "source_card_ids": [
+        "fact-kidney-blood-filtration"
+      ],
+      "validated_at": "2026-12-06T08:07:46+00:00",
+      "review": {
+        "method": "automated-source-and-duplicate-review",
+        "model": "gpt-5.4-mini-2026-03-17",
+        "audience_checked": true,
+        "checked_at": "2026-12-06T08:07:57+00:00"
+      }
+    },
+    {
+      "ref": "adult-adult-07",
+      "record": {
+        "id": "q-4be79cf4afaee382f1acb08f16617f62c2ef529596ba182f10000d7664c702b9",
+        "kind": "adult",
+        "en": "What does a ureter connect?",
+        "zh": "输尿管连接什么？",
+        "answer_en": "A kidney with the bladder",
+        "answer_zh": "肾脏和膀胱",
+        "concept": "ureter-connects-kidney-bladder",
+        "evidence_fact_ids": [
+          "fact-ureter-connection"
+        ]
+      },
+      "row": {
+        "category": "anatomy",
+        "difficulty": "easy",
+        "question": [
+          "What does a ureter connect?",
+          "输尿管连接什么？"
+        ],
+        "options": [
+          [
+            "A kidney with the bladder",
+            "肾脏和膀胱"
+          ],
+          [
+            "The bladder with the outside of the body",
+            "膀胱和身体外部"
+          ],
+          [
+            "Two kidneys with each other",
+            "两侧肾脏彼此连接"
+          ],
+          [
+            "The liver with the bladder",
+            "肝脏和膀胱"
+          ]
+        ],
+        "correct": 0,
+        "explanation": [
+          "The card says a ureter links a kidney with the bladder, so choice 0 is correct.",
+          "资料说明，输尿管连接肾脏和膀胱，所以选项 0 正确。"
+        ],
+        "visual": {
+          "kind": "care",
+          "labels": [
+            [
+              "tube",
+              "管道"
+            ],
+            [
+              "storage",
+              "储存"
+            ]
+          ]
+        },
+        "sources": [
+          "https://www.healthdirect.gov.au/anatomy/urinary-system"
+        ],
+        "id": "av-daily-20261206-05b10a7599ba189d"
+      },
+      "explanation": [
+        "The card says a ureter links a kidney with the bladder, so choice 0 is correct.",
+        "资料说明，输尿管连接肾脏和膀胱，所以选项 0 正确。"
+      ],
+      "source_card_ids": [
+        "fact-ureter-connection"
+      ],
+      "validated_at": "2026-12-06T08:07:46+00:00",
+      "review": {
+        "method": "automated-source-and-duplicate-review",
+        "model": "gpt-5.4-mini-2026-03-17",
+        "audience_checked": true,
+        "checked_at": "2026-12-06T08:07:57+00:00"
+      }
+    },
+    {
+      "ref": "adult-adult-08",
+      "record": {
+        "id": "q-a9ae909325b13b3b4eb9a31534673af8f53852100735c1c33c15084aed6d05d8",
+        "kind": "adult",
+        "en": "What describes long-acting contraception?",
+        "zh": "什么是长效避孕？",
+        "answer_en": "It provides contraception over months or years",
+        "answer_zh": "它能在数月或数年内提供避孕",
+        "concept": "long-acting-contraception-months-years-category",
+        "evidence_fact_ids": [
+          "fact-long-acting-contraception"
+        ]
+      },
+      "row": {
+        "category": "prevention",
+        "difficulty": "easy",
+        "question": [
+          "What describes long-acting contraception?",
+          "什么是长效避孕？"
+        ],
+        "options": [
+          [
+            "It provides contraception over months or years",
+            "它能在数月或数年内提供避孕"
+          ],
+          [
+            "It must be taken every day",
+            "它必须每天使用"
+          ],
+          [
+            "It works only for one sexual encounter",
+            "它只对一次性行为有效"
+          ],
+          [
+            "It is the same thing as emergency contraception",
+            "它和紧急避孕是同一种东西"
+          ]
+        ],
+        "correct": 0,
+        "explanation": [
+          "The card says long-acting contraceptive methods provide contraception over months or years, so choice 0 is correct.",
+          "资料说明，长效避孕方法可在数月或数年内提供避孕，所以选项 0 正确。"
+        ],
+        "visual": {
+          "kind": "calendar",
+          "labels": [
+            [
+              "months",
+              "数月"
+            ],
+            [
+              "years",
+              "数年"
+            ]
+          ]
+        },
+        "sources": [
+          "https://www.nhs.uk/contraception/choosing-contraception/how-it-is-used/"
+        ],
+        "id": "av-daily-20261206-cfa45635927c16c8"
+      },
+      "explanation": [
+        "The card says long-acting contraceptive methods provide contraception over months or years, so choice 0 is correct.",
+        "资料说明，长效避孕方法可在数月或数年内提供避孕，所以选项 0 正确。"
+      ],
+      "source_card_ids": [
+        "fact-long-acting-contraception"
+      ],
+      "validated_at": "2026-12-06T08:07:46+00:00",
+      "review": {
+        "method": "automated-source-and-duplicate-review",
+        "model": "gpt-5.4-mini-2026-03-17",
+        "audience_checked": true,
+        "checked_at": "2026-12-06T08:07:57+00:00"
+      }
+    }
+  ],
   "quarantined": [
     {
       "reason": {

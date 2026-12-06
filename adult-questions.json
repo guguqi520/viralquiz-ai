@@ -1,5 +1,5 @@
 {
-  "version": "3.4",
+  "version": "3.5",
   "source": "ai-assisted-source-checked",
   "review_status": "source-checked",
   "updated": "2026-12-06",
@@ -5808,6 +5808,247 @@
         "https://www.gmc-uk.org/professional-standards/the-professional-standards/intimate-examinations-and-Chaperones/intimate-examinations-and-chaperones"
       ],
       "difficulty": "medium"
+    },
+    {
+      "category": "care",
+      "difficulty": "easy",
+      "question": [
+        "What does urinary retention mean?",
+        "尿潴留是什么意思？"
+      ],
+      "options": [
+        [
+          "The bladder cannot be emptied properly",
+          "膀胱不能正常排空"
+        ],
+        [
+          "Urine leaks without control",
+          "尿液不受控制地漏出"
+        ],
+        [
+          "The kidneys stop making urine",
+          "肾脏停止产生尿液"
+        ],
+        [
+          "The bladder is always empty",
+          "膀胱总是空的"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "Urinary retention means the bladder cannot be emptied properly, which matches choice 0.",
+        "尿潴留是指膀胱不能正常排空，所以选项 0 正确。"
+      ],
+      "visual": {
+        "kind": "care",
+        "labels": [
+          [
+            "bathroom",
+            "洗手间"
+          ],
+          [
+            "note",
+            "提示卡"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.healthdirect.gov.au/anatomy/urinary-system"
+      ],
+      "id": "av-daily-20261206-131745c0b61f6ee4"
+    },
+    {
+      "category": "care",
+      "difficulty": "medium",
+      "question": [
+        "Can image-based abuse involve a fabricated intimate picture that is not a real photo?",
+        "图像性虐待是否可以涉及并非真实照片的伪造私密图片？"
+      ],
+      "options": [
+        [
+          "Yes, including deepfakes shared or threatened without consent",
+          "是，包括在未获同意的情况下分享或威胁分享的深度伪造"
+        ],
+        [
+          "No, it only applies to real photographs",
+          "不，它只适用于真实照片"
+        ],
+        [
+          "No, it only applies when both people are in the image",
+          "不，它只适用于两个人都在图片中的情况"
+        ],
+        [
+          "Yes, but only if the image is a joke between friends",
+          "是，但仅限于朋友之间的玩笑图片"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "The card says image-based abuse can include fabricated intimate pictures such as deepfakes when they are shared or threatened without the person's consent, so choice 0 is correct.",
+        "资料说明，图像性虐待可包括伪造的私密图片，例如深度伪造，只要在未获当事人同意的情况下被分享或威胁分享，所以选项 0 正确。"
+      ],
+      "visual": {
+        "kind": "privacy",
+        "labels": [
+          [
+            "phone",
+            "手机"
+          ],
+          [
+            "file",
+            "文件"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.esafety.gov.au/key-topics/image-based-abuse/faq-about-image-based-abuse"
+      ],
+      "id": "av-daily-20261206-50e01b03b28c0bc2"
+    },
+    {
+      "category": "prevention",
+      "difficulty": "easy",
+      "question": [
+        "Which contraceptive methods must be provided by a doctor or nurse?",
+        "哪些避孕方法必须由医生或护士提供？"
+      ],
+      "options": [
+        [
+          "IUD, IUS and contraceptive implant",
+          "宫内节育器、宫内系统和皮下植入避孕器"
+        ],
+        [
+          "Condoms and diaphragm",
+          "避孕套和隔膜"
+        ],
+        [
+          "Combined pill and mini pill",
+          "复方口服避孕药和孕激素单方药"
+        ],
+        [
+          "Vaginal ring and cap",
+          "阴道环和宫颈帽"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "The card states that an IUD, IUS or contraceptive implant must be provided by a doctor or nurse, so choice 0 is correct.",
+        "资料说明，宫内节育器、宫内系统和避孕植入物必须由医生或护士提供，所以选项 0 正确。"
+      ],
+      "visual": {
+        "kind": "care",
+        "labels": [
+          [
+            "clinic",
+            "诊室"
+          ],
+          [
+            "device",
+            "器具"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.nhs.uk/contraception/choosing-contraception/how-it-is-used/"
+      ],
+      "id": "av-daily-20261206-f947e670cff3fbfb"
+    },
+    {
+      "category": "testing",
+      "difficulty": "easy",
+      "question": [
+        "Which statement is correct about HIV and AIDS?",
+        "关于 HIV 和 AIDS，哪项说法正确？"
+      ],
+      "options": [
+        [
+          "HIV is a virus, and AIDS is a condition that HIV can progress to without treatment",
+          "HIV 是一种病毒，AIDS 是 HIV 在未治疗时可能进展到的病症"
+        ],
+        [
+          "AIDS is the virus, and HIV is the condition it causes",
+          "AIDS 是病毒，HIV 是它引起的病症"
+        ],
+        [
+          "HIV and AIDS mean exactly the same thing",
+          "HIV 和 AIDS 完全是同一个意思"
+        ],
+        [
+          "A person with HIV already has AIDS",
+          "感染 HIV 的人就已经患有 AIDS"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "The card says HIV names a virus, while AIDS is a condition that HIV infection can progress to without treatment, so choice 0 is correct.",
+        "资料说明，HIV 是病毒名称，而 AIDS 是 HIV 感染在未治疗时可能进展到的病症，所以选项 0 正确。"
+      ],
+      "visual": {
+        "kind": "test",
+        "labels": [
+          [
+            "test",
+            "检测"
+          ],
+          [
+            "result",
+            "结果"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.healthdirect.gov.au/conditions/sexually-transmitted-infections-sti/hiv-infection-and-aids"
+      ],
+      "id": "av-daily-20261206-e036af81bc2ad99d"
+    },
+    {
+      "category": "testing",
+      "difficulty": "easy",
+      "question": [
+        "What part of the body does hepatitis C affect?",
+        "丙型肝炎影响身体的哪个部位？"
+      ],
+      "options": [
+        [
+          "The liver",
+          "肝脏"
+        ],
+        [
+          "The lungs",
+          "肺"
+        ],
+        [
+          "The skin",
+          "皮肤"
+        ],
+        [
+          "The bladder",
+          "膀胱"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "The card states that hepatitis C is a disease affecting the liver, so choice 0 is correct.",
+        "资料说明，丙型肝炎是影响肝脏的疾病，所以选项 0 正确。"
+      ],
+      "visual": {
+        "kind": "test",
+        "labels": [
+          [
+            "scan",
+            "检查"
+          ],
+          [
+            "organ",
+            "器官"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.cdc.gov/hepatitis-c/prevention/index.html"
+      ],
+      "id": "av-daily-20261206-22015f4652001198"
     }
-  ]
+  ],
+  "daily_review_method": "Automated evidence, language, moderation and duplicate checks; not clinician certification"
 }
