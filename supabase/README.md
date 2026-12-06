@@ -60,3 +60,10 @@ If a deployment fails after the build passes, inspect the 'Deploy to GitHub Page
 4. Account page provides `Delete learning progress`. It deletes only the authenticated user's progress and should work even if the user's paid access has expired. It is NOT a request to delete their Supabase Auth account.
 5. Keep `premium_private.release_control.enabled = false` until age assurance, approved payment provider, private content ingestion, and entitlement tests are complete. No paid content has been published or enabled.
 6. Do not upload sensitive member-answer records or premium question content to public GitHub. Test the progress RPC for unauthorized users and expired members before launch.
+
+## Stage 8 — draft content import and private audit
+
+- The private Stage 8 SQL containing 24 additional draft cases is distributed directly to the site owner and MUST NOT be stored in public GitHub.
+- After owner imports it into Sydney Supabase (and only after the existing 36 questions), expect **60 unpublished questions**, **12 unpublished modules**, and **release disabled**.
+- Run `supabase/tests/20261206_stage8_content_quality_audit.sql` in the private SQL Editor for aggregate structural validation and per-module counts; this file reveals no answers.
+- Clinical review, bilingual proofreading, source checks, anti-scraping controls, real age assurance, provider approval, and live anonymous/authenticated API testing are still required before any payment launch.
