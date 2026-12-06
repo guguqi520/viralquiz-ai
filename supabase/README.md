@@ -51,3 +51,12 @@ If a deployment fails after the build passes, inspect the 'Deploy to GitHub Page
 5. Keep `premium_private.release_control.enabled = false`. The database has **no production premium content** and nobody can access private questions. Do not fake age verification or membership just to test on the public site.
 6. Before any paid launch: verify the payment provider permits the proposed material; implement real age assurance, correct webhook-based payment grants and revocation, per-user progress, answer-harvesting/rate limiting, database access tests and private administrator content ingestion.
 7. Do **not** commit premium question text or answers to public GitHub. The new migration contains SQL functions only.
+
+## Stage 5 — Private learning progress
+
+1. In the Sydney Supabase SQL Editor, run `supabase/migrations/20261206_learning_progress.sql` in full.
+2. Confirm result: `Learning progress functions installed; premium release remains disabled`.
+3. Server grading now tracks per-user attempts, ever-correct / last-correct results and last-answer timestamps. The quiz library has progress and mistake-review UI.
+4. Account page provides `Delete learning progress`. It deletes only the authenticated user's progress and should work even if the user's paid access has expired. It is NOT a request to delete their Supabase Auth account.
+5. Keep `premium_private.release_control.enabled = false` until age assurance, approved payment provider, private content ingestion, and entitlement tests are complete. No paid content has been published or enabled.
+6. Do not upload sensitive member-answer records or premium question content to public GitHub. Test the progress RPC for unauthorized users and expired members before launch.
