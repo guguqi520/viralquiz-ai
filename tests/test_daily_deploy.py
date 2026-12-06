@@ -21,7 +21,7 @@ class DailyDeploymentTests(unittest.TestCase):
         self.root.mkdir()
         self.out = Path(self.temp.name) / 'site'
         self.commit = 'a' * 40
-        (self.root / 'index.html').write_text('<link rel="stylesheet" href="adult.css?v=3.5"><script src="adult.js?v=3.5"></script><script>const VERSION="3.5";</script>')
+        (self.root / 'index.html').write_text('<link rel="stylesheet" href="adult.css?v=3.5"><script src="adult.js?v=3.5"></script><script>const VERSION="3.6";</script>')
         (self.root / 'adult.css').write_text('body{color:black}')
         (self.root / 'adult.js').write_text('const example = true;')
         (self.root / 'ai.js').write_text('const aiExample = true;')
@@ -127,7 +127,7 @@ class DailyDeploymentTests(unittest.TestCase):
             self.build()
         (self.root / 'adult.css').write_text('')
         index = self.root / 'index.html'
-        index.write_text(index.read_text().replace('VERSION="3.5"', 'VERSION="3.4"'))
+        index.write_text(index.read_text().replace('VERSION="3.6"', 'VERSION="3.4"'))
         with self.assertRaisesRegex(ValueError, 'VERSION'):
             self.build()
 
