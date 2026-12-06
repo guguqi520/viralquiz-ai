@@ -90,7 +90,7 @@ def validate_public_files(root: Path, expected_version: str) -> str:
     return version.group(1)
 
 
-def build(root: Path, destination: Path, commit: str, expected_version='3.5') -> dict:
+def build(root: Path, destination: Path, commit: str, expected_version='3.6') -> dict:
     root, destination = root.resolve(), destination.resolve()
     if destination == root or destination in root.parents:
         raise ValueError('Build destination cannot replace the repository or its parent')
@@ -118,7 +118,7 @@ def build(root: Path, destination: Path, commit: str, expected_version='3.5') ->
 
 
 def fetch_bytes(url: str) -> bytes:
-    request = urllib.request.Request(url, headers={'User-Agent': 'ViralQuiz-deployment-check/3.5',
+    request = urllib.request.Request(url, headers={'User-Agent': 'ViralQuiz-deployment-check/3.6',
                                                   'Cache-Control': 'no-cache', 'Accept-Encoding': 'identity'})
     with urllib.request.urlopen(request, timeout=15) as response:
         data = response.read(12_000_001)
@@ -159,7 +159,7 @@ def main():
     build_parser = sub.add_parser('build')
     build_parser.add_argument('--output', type=Path, default=ROOT / '_site')
     build_parser.add_argument('--commit', required=True)
-    build_parser.add_argument('--version', default='3.5')
+    build_parser.add_argument('--version', default='3.6')
     verify_parser = sub.add_parser('verify')
     verify_parser.add_argument('--url', required=True)
     verify_parser.add_argument('--output', type=Path, default=ROOT / '_site')

@@ -1,4 +1,4 @@
-# ViralQuiz AI 3.5
+# ViralQuiz AI 3.6
 
 Bilingual quizzes with daily AI publishing, 455 built-in general rows, a separate 45-question adult text bank, and an initial 120-question illustrated adult bank. The existing 19 published general AI questions are retained at installation. Live bank totals grow after successful daily publications.
 
@@ -8,7 +8,7 @@ The homepage offers the latest **five general questions**. After the 18+ confirm
 
 The frontend reads paired `daily-status.json` and `daily-questions.json` with no-cache requests, validating batch identity, date, counts and membership. Old batches show their actual date; pending, inconsistent or future-dated data is never advertised as new today. Adult JSON refresh happens after age confirmation. A missing update does not disable existing banks.
 
-Version and JS/CSS cache parameters are 3.5. Adult content stays static and educational; general video and female narration remain available. Quiz play never calls the OpenAI API.
+Version and JS/CSS cache parameters are 3.6. Social Play Mode adds mobile full-screen quizzes, per-question deep links, and five Facebook share preview pages. Adult content stays static and educational; general video and female narration remain available. Quiz play never calls the OpenAI API.
 
 ## Automated generation and publishing
 
