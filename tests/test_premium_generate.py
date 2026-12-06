@@ -1,0 +1,117 @@
+"""Offline safety and schema tests for the manual private premium generator.
+
+Run: python -m unittest tests.test_premium_generate -v
+No API key, database connection, or paid API calls are used.
+"""
+import copy
+import unittest
+from unittest.mock import patch
+
+import premium_generate as p
+
+
+SOURCE = "https://example.org/clinical-guidance"
+
+
+def case(stem="Which approach supports informed consent?"):
+    return {
+        "question": [stem, "哪种做法有助于知情同意？"],
+        "options": [
+            ["Ask about concerns", "询问担忧"],
+            ["Skip discussion", "跳过讨论"],
+            ["Promise a cure", "承诺治愈"],
+            ["Ignore preferences", "忽略个人意愿"],
+        ],
+        "correct": 0,
+        "explanation": ["Discuss benefits and uncertainties.", "讨论益处及不确定性。"],
+        "sources": [SOURCE],
+    }
+
+
+class ValidationTests(unittest.TestCase):
+    def test_accepts_well_formed_bilingual_question(self):
+        seen = set()
+        p.valid(case(), SOURCE, seen)
+        self.assertEqual(len(seen), 1)
+
+    def test_rejects_exact_and_near_duplicate(self):
+        seen = set()
+        p.valid(case(), SOURCE, seen)
+        for stem in (
+            "Which approach supports informed consent?",
+            "Which approach supports informed consent!",
+        ):
+            with self.subTest(stem=stem), self.assertRaises(ValueError):
+                p.valid(case(stem), SOURCE, seen)
+
+    def test_rejects_missing_translation(self):
+        q = case()
+        q["question"] = [q["question"][0], ""]
+        with self.assertRaises(ValueError):
+            p.valid(q, SOURCE, set())
+
+    def test_rejects_wrong_number_of_options(self):
+        q = case()
+        q["options"] = q["options"][:3]
+        with self.assertRaises(ValueError):
+            p.valid(q, SOURCE, set())
+
+    def test_rejects_duplicate_answer_choices(self):
+        q = case()
+        q["options"][1] = q["options"][0][:]
+        with self.assertRaises(ValueError):
+            p.valid(q, SOURCE, set())
+
+    def test_rejects_unapproved_source(self):
+        q = case()
+        q["sources"] = ["https://example.org/unreviewed"]
+        with self.assertRaises(ValueError):
+            p.valid(q, SOURCE, set())
+
+    def test_rejects_invalid_correct_index(self):
+        for answer in (-1, 4, True, "0"):
+            with self.subTest(answer=answer):
+                q = case()
+                q["correct"] = answer
+                with self.assertRaises(ValueError):
+                    p.valid(q, SOURCE, set())
+
+    def test_rejects_extra_fields(self):
+        q = case()
+        q["unapproved"] = "data"
+        with self.assertRaises(ValueError):
+            p.valid(q, SOURCE, set())
+
+    def test_invalid_question_does_not_change_history(self):
+        seen = set()
+        q = case()
+        q["sources"] = []
+        with self.assertRaises(ValueError):
+            p.valid(q, SOURCE, seen)
+        self.assertEqual(seen, set())
+
+
+class PaidModeGuardTests(unittest.TestCase):
+    def test_paid_mode_requires_explicit_confirmation_before_connecting(self):
+        with patch("sys.argv", ["premium_generate.py", "--mode", "generate"]), \
+             patch.dict("os.environ", {}, clear=True):
+            with self.assertRaisesRegex(ValueError, "Exact paid confirmation"):
+                p.main()
+
+    def test_check_mode_requires_private_database_secret(self):
+        with patch("sys.argv", ["premium_generate.py", "--mode", "check"]), \
+             patch.dict("os.environ", {}, clear=True):
+            with self.assertRaisesRegex(ValueError, "Missing SUPABASE_DB_URL"):
+                p.main()
+
+    def test_rejects_unapproved_database_host(self):
+        with patch("sys.argv", ["premium_generate.py", "--mode", "check"]), \
+             patch.dict("os.environ", {
+                 "SUPABASE_DB_URL": "postgresql://user:password@host.invalid:5432/db"
+             }, clear=True):
+            with self.assertRaisesRegex(ValueError, "Unexpected database host"):
+                p.main()
+
+
+if __name__ == "__main__":
+    unittest.main()
