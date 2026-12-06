@@ -12,12 +12,12 @@ Version and JS/CSS cache parameters are 3.5. Adult content stays static and educ
 
 ## Automated generation and publishing
 
-`daily-ai.yml` runs on main at **00:17 UTC / 08:17 Perth**, with recovery at **02:17 UTC / 10:17 Perth**. It supports manual runs and starts when `daily-ai-config.json` changes on main. GitHub scheduling is best effort, not an exact delivery-time guarantee.
+`daily-ai.yml` runs on main at **00:17 UTC / 08:17 Perth**, with recovery at **02:17 UTC / 10:17 Perth**. It supports manual runs and starts when `daily-ai-config.json` or the daily workflow changes on main. GitHub scheduling is best effort, not an exact delivery-time guarantee.
 
 1. `daily_ai.py prepare` checks the Perth day, published data, reserve queue, attempts and spending guard, then writes a dated cost reservation.
 2. The workflow commits and pushes that reservation before paid work. `run` verifies the checkpoint commit and unchanged ledger/plan. Interruptions retain reserved costs.
-3. Enough previously reviewed, unpublished reserve questions can be published without another API call. Otherwise the model proposes up to eight questions per missing collection.
-4. Candidates pass schema checks, bilingual exact/near-text checks, complete historical embedding comparisons, moderation and a separate source/answer/language/duplicate review. Accepted surplus stays in the queue.
+3. Enough previously reviewed, unpublished reserve questions can be published without another API call. Otherwise separate model requests propose up to eight questions per missing collection. General generation receives only general history and no adult evidence.
+4. Candidates pass schema and audience checks, bilingual exact/near-text checks, complete historical embedding comparisons, moderation and separate source/answer/language/duplicate/audience reviews. Both reviewers receive clearly named bilingual options and zero-based answer keys to verify. Each approved collection is checkpointed before the next audit; a later timeout retains approved reserves.
 5. Exactly five per collection are written to the banks and paired daily files. A missing or rejected collection prevents that day's publication, while accepted reserves are retained for recovery.
 6. Valid public files are committed together, explicitly deployed through Pages, and checked against the live manifest and question-file hashes.
 
@@ -29,7 +29,11 @@ Recovery skips AI if today is already published and can retry deployment. At mos
 
 The embedding model is `text-embedding-3-small`, 256 dimensions. Missing, malformed or mismatched historical vectors stop generation. A cosine score >=0.92 is rejected. Nearest historical questions also go to the separate reviewer to catch paraphrases or repeated learning points. These checks reduce semantic repeats; automatic systems cannot prove that every interpretation is unique.
 
-Adult candidates use reviewed statements from the curated bank and limited current excerpts from those exact source URLs when available. Questions identify supplied evidence cards; code supplies the URLs. They cannot invent citations. Prompts/review exclude diagnoses, individual treatment advice, new doses, screening schedules and legal rules. Content is adult education, not a health assessment; model review and moderation are not clinician certification.
+Adult candidates use unused, source-checked learning objectives from `daily-source-facts.json` and limited current excerpts from the reviewed source registry. `daily_sources.py` excludes objectives already covered in any bank or permanent history. `source_text.py` extracts article/main paragraphs rather than navigation, rotates source sections, and preserves complete text units. It does not recycle old quiz explanations. Checked fact snapshots expire after 180 days; unavailable live sources never revive exhausted facts.
+
+Questions identify supplied evidence cards; code supplies the URLs. Checked fact IDs and exact learning objectives enter permanent history, preventing a second question from disguising the same objective. Questions cannot invent citations. Prompts/review exclude diagnoses, individual treatment advice, new doses, screening schedules and legal rules. Content is adult education, not a health assessment; model review and moderation are not clinician certification.
+
+`ai_audience.py` checks both question languages, every answer choice and explanations for adult/clinical content in general questions. The model must also approve audience suitability. Misclassified reserves and legacy general reserves without that audience review are quarantined with their original data and reason; they are not silently reassigned or published. Sanitized rejection flags and reasons remain in the ledger for diagnosis.
 
 The active general AI bank is capped at 2,000 and the adult image bank at 500, preserving curated adult source questions. Older automatic questions can rotate out; their question/answer identity stays in permanent history, and prior full revisions stay in Git history.
 

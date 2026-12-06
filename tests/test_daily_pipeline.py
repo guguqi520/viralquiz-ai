@@ -47,6 +47,7 @@ class DailyPipelineTests(unittest.TestCase):
         self.base = {name: (self.root / name).read_bytes() if (self.root / name).exists() else None for name in PUBLIC}
         self.config = daily.config(self.root)
         self.provider_calls = []
+        self.provider_bodies = []
 
     def tearDown(self):
         self.network.stop()
@@ -101,7 +102,7 @@ class DailyPipelineTests(unittest.TestCase):
                 raw[kind].append(value)
                 item = daily.validate_candidate(kind, value, [card], date)
                 item['review'] = {'method': 'automated-source-and-duplicate-review',
-                                  'model': self.config['text_model'], 'checked_at': DAY.isoformat()}
+                                  'model': self.config['text_model'], 'audience_checked': True, 'checked_at': DAY.isoformat()}
                 items[kind].append(item)
         return raw, items, [card]
 
@@ -112,7 +113,7 @@ class DailyPipelineTests(unittest.TestCase):
         daily.write_json(daily.state_path(self.root, 'history'), {'schema_version': 1, 'records': records})
         return queue
 
-    def fake_provider(self, raw, items, approved=True):
+    def fake_provider(self, raw, items, approved=True, audience_appropriate=None):
         vectors = {embedding_text(record): [1.0] + [0.0] * 255 for record in load_existing_records(self.root)}
         offset = 1
         for kind in daily.KINDS:
@@ -126,6 +127,7 @@ class DailyPipelineTests(unittest.TestCase):
             endpoint = request.full_url.rsplit('/', 1)[-1]
             body = json.loads(request.data)
             self.provider_calls.append(endpoint)
+            self.provider_bodies.append(body)
             attempt = self.last_attempt()
             self.assertEqual(attempt['status'], 'running')
             self.assertEqual(attempt['calls'][-1]['status'], 'started')
@@ -134,15 +136,21 @@ class DailyPipelineTests(unittest.TestCase):
             self.assertEqual(timeout, self.config['request_timeout_seconds'])
             if endpoint == 'responses':
                 name = body['text']['format']['name']
-                if name == 'daily_question_candidates':
-                    value = raw
+                if name.startswith('daily_question_candidates_'):
+                    selected_kind = name.removeprefix('daily_question_candidates_')
+                    self.assertIn(selected_kind, daily.KINDS)
+                    value = {kind: raw[kind] if kind == selected_kind else [] for kind in daily.KINDS}
                 else:
-                    self.assertEqual(name, 'daily_question_review')
+                    selected_kind = name.removeprefix('daily_question_review_')
+                    self.assertIn(selected_kind, daily.KINDS)
+                    supplied = json.loads(body['input'][1]['content'].split('\nCANDIDATES AND NEAREST HISTORY: ', 1)[1])
+                    selected_refs = {candidate['ref'] for candidate in supplied}
                     value = {'reviews': [
                         {'ref': item['ref'], 'approved': approved, 'source_supported': approved,
                          'one_correct_answer': approved, 'languages_agree': approved,
+                         'audience_appropriate': approved if audience_appropriate is None else audience_appropriate,
                          'distinct_learning_point': approved, 'duplicate_of': '', 'reason': 'Offline provider fixture'}
-                        for kind in daily.KINDS for item in items[kind]
+                        for item in items[selected_kind] if item['ref'] in selected_refs
                     ]}
                 result = {'status': 'completed', 'usage': {'input_tokens': 200, 'output_tokens': 500},
                           'output': [{'content': [{'type': 'output_text', 'text': json.dumps(value)}]}]}
@@ -310,12 +318,23 @@ class DailyPipelineTests(unittest.TestCase):
             result = daily.run(self.root, now=DAY, confirm_paid=True)
         self.assertEqual(result['status'], 'published')
         self.assertEqual(self.provider_calls[0], 'responses')
-        self.assertEqual(self.provider_calls[-2:], ['moderations', 'responses'])
-        self.assertEqual(self.provider_calls.count('responses'), 2)
+        self.assertEqual(self.provider_calls[-3:], ['moderations', 'responses', 'responses'])
+        self.assertEqual(self.provider_calls.count('responses'), 4)
         self.assertEqual([len(self.read_state('queue')[k]) for k in daily.KINDS], [3, 3])
         self.assertEqual(self.last_attempt()['accepted_counts'], {'general': 8, 'adult': 8})
         self.assertLess(self.last_attempt()['accounted_usd'], self.last_attempt()['reserved_usd'])
         self.assertIsNotNone(daily.publication(self.root, '2026-12-06'))
+        for body in self.provider_bodies:
+            name = body.get('text', {}).get('format', {}).get('name', '')
+            if name == 'daily_question_candidates_general':
+                self.assertNotIn('offline-reviewed-card', body['input'][1]['content'])
+                self.assertNotIn('consent', body['input'][1]['content'].lower())
+            if name == 'daily_question_review_general':
+                self.assertNotIn('offline-reviewed-card', body['input'][1]['content'])
+                supplied = json.loads(body['input'][1]['content'].split('\nCANDIDATES AND NEAREST HISTORY: ', 1)[1])
+                self.assertTrue(all(c['kind'] == 'general' for c in supplied))
+                self.assertTrue(all(c['correct_answer'] == c['options'][c['correct_index']] for c in supplied))
+                self.assertTrue(all(len(option) == 2 for c in supplied for option in c['options']))
 
     def test_reviewer_rejection_leaves_all_public_files_unchanged(self):
         raw, items, cards = self.fixtures()
@@ -325,8 +344,129 @@ class DailyPipelineTests(unittest.TestCase):
                 daily.run(self.root, now=DAY, confirm_paid=True)
         self.assertEqual(self.last_attempt()['status'], 'failed')
         self.assertEqual(self.last_attempt()['accepted_counts'], {'general': 0, 'adult': 0})
+        reasons = self.last_attempt()['rejected_candidates']
+        self.assertTrue(all('audience_appropriate' in row['failed_checks'] for row in reasons))
+        self.assertTrue(all(row['review_reason'] == 'Offline provider fixture' for row in reasons))
         self.assertFalse(daily.finalize(self.root, now=DAY)['deploy'])
         self.assert_public_unchanged()
+
+    def test_audience_review_failure_cannot_be_overridden_by_other_approval_flags(self):
+        raw, items, cards = self.fixtures()
+        daily.prepare(self.root, now=DAY)
+        provider = self.fake_provider(raw, items, audience_appropriate=False)
+        with self.fake_key(), patch.object(daily, 'evidence_cards', return_value=cards), patch('urllib.request.urlopen', side_effect=provider):
+            with self.assertRaisesRegex(daily.DailyError, 'Not enough distinct reviewed'):
+                daily.run(self.root, now=DAY, confirm_paid=True)
+        self.assertEqual(self.last_attempt()['accepted_counts'], {'general': 0, 'adult': 0})
+        self.assertTrue(all(row['failed_checks'] == ['audience_appropriate'] for row in self.last_attempt()['rejected_candidates']))
+        self.assert_public_unchanged()
+
+    def test_later_review_failure_keeps_earlier_reviewed_reserves_without_publishing(self):
+        raw, items, cards = self.fixtures()
+        daily.prepare(self.root, now=DAY)
+        normal_provider = self.fake_provider(raw, items)
+        def provider(request, timeout=None):
+            body = json.loads(request.data)
+            if body.get('text', {}).get('format', {}).get('name') == 'daily_question_review_adult':
+                raise TimeoutError('Offline adult audit timeout after general approval')
+            return normal_provider(request, timeout)
+        with self.fake_key(), patch.object(daily, 'evidence_cards', return_value=cards), patch('urllib.request.urlopen', side_effect=provider):
+            with self.assertRaisesRegex(daily.DailyError, 'reserved cost retained'):
+                daily.run(self.root, now=DAY, confirm_paid=True)
+        self.assertEqual(self.last_attempt()['status'], 'failed')
+        self.assertEqual(self.last_attempt()['accepted_counts'], {'general': 8, 'adult': 0})
+        self.assertEqual([len(self.read_state('queue')[kind]) for kind in daily.KINDS], [8, 0])
+        identifiers = {row['id'] for row in self.read_state('history')['records']}
+        self.assertTrue({item['record']['id'] for item in items['general']} <= identifiers)
+        daily.prepare(self.root, now=DAY)
+        self.assertEqual([len(self.read_state('queue')[kind]) for kind in daily.KINDS], [8, 0])
+        self.assert_public_unchanged()
+
+    def test_bad_general_reserve_is_quarantined_without_losing_cost_or_safe_questions(self):
+        _, items, _ = self.fixtures(count=5)
+        row = ['What should you check before buying a condom?', '购买避孕套前应该检查什么？',
+               ['The material and product directions|材质和产品说明', 'The color only|只看颜色',
+                'The shape of the box only|只看盒子形状', 'The person’s age|购买者年龄'], 0]
+        bad = {'ref': 'general-g7', 'record': make_record('general', row, 'condom-material-choice'), 'row': row,
+               'explanation': ['Different condom materials exist, so checking the material and directions matters.',
+                               '避孕套材质和使用说明可能不同，因此应查看材质和产品说明。'],
+               'source_card_ids': [], 'review': {'method': 'automated-source-and-duplicate-review'}}
+        items['general'].append(bad)
+        self.save_queue(items)
+        prior = {'id': '2026-12-06-1', 'status': 'failed', 'reserved_usd': .2, 'accounted_usd': .03790042,
+                 'calls': [{'accounted_usd': .03790042}]}
+        daily.write_json(daily.state_path(self.root, 'ledger'), {'schema_version': 1, 'days': {'2026-12-06': {'attempts': [prior]}}})
+        self.assertEqual(daily.prepare(self.root, now=DAY)['reserved_usd'], 0)
+        queue = self.read_state('queue')
+        self.assertEqual(len(queue['general']), 5)
+        self.assertEqual(queue['quarantined'][0]['item'], bad)
+        self.assertEqual(queue['quarantined'][0]['reason']['code'], 'adult-topic-in-general')
+        daily.run(self.root, now=DAY)
+        self.assertEqual(daily.spend_totals(self.read_state('ledger'), '2026-12-06'), (.03790042, .03790042))
+        self.assertNotIn(row, daily.read_json(self.root / 'daily-questions.json')['general'])
+        self.assertIn(bad['record']['id'], {record['id'] for record in self.read_state('history')['records']})
+        self.blocked_http.assert_not_called()
+
+    def test_general_generation_excludes_adult_history_and_evidence_even_if_supplied(self):
+        raw, items, cards = self.fixtures(count=1)
+        history = {'records': [items['general'][0]['record'], items['adult'][0]['record']]}
+        prompt = daily.generation_prompt('general', 8, '2026-12-06', history, cards)
+        self.assertIn(items['general'][0]['record']['en'], prompt)
+        self.assertNotIn(items['adult'][0]['record']['en'], prompt)
+        self.assertNotIn(cards[0]['id'], prompt)
+        bad = copy.deepcopy(raw['general'][0])
+        bad['options'][2] = ['A condom', '安全套']
+        with self.assertRaisesRegex(daily.DailyError, 'adult or clinical'):
+            daily.validate_candidate('general', bad, [], '2026-12-06')
+
+    def test_legacy_general_reserve_needs_the_new_audience_review(self):
+        _, items, _ = self.fixtures(count=5)
+        old = items['general'][0]
+        del old['review']['audience_checked']
+        self.save_queue(items)
+        result = daily.load_queue(self.root)
+        self.assertEqual(len(result['general']), 4)
+        self.assertEqual(result['quarantined'][0]['reason']['code'], 'missing-audience-review')
+        self.assertEqual(result['quarantined'][0]['item'], old)
+        self.assert_public_unchanged()
+        self.blocked_http.assert_not_called()
+
+    def test_review_payload_explicitly_identifies_last_option_in_both_languages(self):
+        raw, _, cards = self.fixtures(count=1)
+        for kind in daily.KINDS:
+            raw[kind][0]['correct'] = 3
+            item = daily.validate_candidate(kind, raw[kind][0], cards, '2026-12-06')
+            item['nearest'] = []
+            payload = daily.review_candidate(item)
+            self.assertEqual(payload['correct_index'], 3)
+            self.assertEqual(payload['correct_answer'], raw[kind][0]['options'][3])
+            self.assertEqual(payload['question'], raw[kind][0]['question'])
+            self.assertNotIn('row', payload)
+
+    def test_empty_adult_evidence_stops_before_any_paid_generation(self):
+        daily.prepare(self.root, now=DAY)
+        with self.fake_key(), patch.object(daily, 'evidence_cards', return_value=[]):
+            with self.assertRaisesRegex(daily.DailyError, 'No unused source evidence'):
+                daily.run(self.root, now=DAY, confirm_paid=True)
+        self.assertEqual(self.last_attempt()['calls'], [])
+        self.assertEqual(self.last_attempt()['accounted_usd'], 0)
+        self.blocked_http.assert_not_called()
+        self.assert_public_unchanged()
+
+    def test_checked_fact_identity_cannot_be_renamed_to_evade_permanent_history(self):
+        raw, _, cards = self.fixtures(count=1)
+        card = {**cards[0], 'mode': 'source-checked-fact', 'learning_objective': 'offline-source-specific-objective'}
+        candidate = raw['adult'][0]
+        with self.assertRaisesRegex(daily.DailyError, 'preserve one checked fact'):
+            daily.validate_candidate('adult', candidate, [card], '2026-12-06')
+        candidate['concept'] = card['learning_objective']
+        accepted = daily.validate_candidate('adult', candidate, [card], '2026-12-06')
+        self.assertEqual(accepted['record']['concept'], card['learning_objective'])
+        self.assertEqual(accepted['record']['evidence_fact_ids'], [card['id']])
+        second = {**card, 'id': 'offline-second-fact', 'learning_objective': 'offline-second-objective'}
+        candidate['source_card_ids'].append(second['id'])
+        with self.assertRaisesRegex(daily.DailyError, 'preserve one checked fact'):
+            daily.validate_candidate('adult', candidate, [card, second], '2026-12-06')
 
     def test_insufficient_accepted_questions_remain_in_reserve(self):
         _, items, _ = self.fixtures(count=4)
@@ -365,7 +505,10 @@ class DailyPipelineTests(unittest.TestCase):
             for key in ('question', 'options', 'correct', 'explanation', 'category', 'difficulty', 'visual'):
                 value[key] = copy.deepcopy(old_adult[key])
         daily.prepare(self.root, now=DAY)
-        with self.fake_key(), patch.object(daily, 'evidence_cards', return_value=cards), patch.object(daily, 'structured', return_value=raw), patch.object(daily, 'embed') as embed:
+        def proposals(client, name, prompt, schema, max_output):
+            selected_kind = name.removeprefix('daily_question_candidates_')
+            return {kind: raw[kind] if kind == selected_kind else [] for kind in daily.KINDS}
+        with self.fake_key(), patch.object(daily, 'evidence_cards', return_value=cards), patch.object(daily, 'structured', side_effect=proposals), patch.object(daily, 'embed') as embed:
             with self.assertRaisesRegex(daily.DailyError, 'Every generated candidate'):
                 daily.run(self.root, now=DAY, confirm_paid=True)
             embed.assert_not_called()
