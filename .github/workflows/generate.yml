@@ -7,8 +7,6 @@ on:
         type: choice
         options: [quiz, adult, media]
         default: quiz
-  schedule:
-    - cron: '0 0 * * *'
 permissions:
   contents: read
 concurrency:
@@ -16,7 +14,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   generate:
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.ENABLE_DAILY_AI == 'true')
+    # Manual candidate generation remains separate from daily automatic publishing.
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

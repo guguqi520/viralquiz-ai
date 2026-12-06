@@ -1,0 +1,132 @@
+name: Publish daily AI questions
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [daily-ai-config.json, .github/workflows/daily-ai.yml]
+  schedule:
+    # Australia/Perth is UTC+8: primary 08:17, recovery 10:17.
+    # A completed day is idempotent; recovery can retry deployment without new AI calls.
+    - cron: '17 0 * * *'
+    - cron: '17 2 * * *'
+
+permissions: {}
+concurrency:
+  group: viralquiz-daily-ai
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    if: github.ref == 'refs/heads/main' && vars.DAILY_AI_PAUSED != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    outputs:
+      deploy: ${{ steps.finalize.outputs.deploy }}
+      persisted: ${{ steps.persist.outputs.persisted }}
+      commit: ${{ steps.persist.outputs.commit }}
+    steps:
+      - name: Check out current main
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Check daily publishing code without API calls
+        run: python -m unittest discover -s tests -p 'test_daily*.py'
+      - name: Prepare a dated and bounded attempt
+        id: prepare
+        run: python daily_ai.py prepare --github-output "$GITHUB_OUTPUT"
+      - name: Persist reservation before any paid request
+        id: reserve
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git fetch origin main
+          if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
+            echo 'Main changed during preparation. No paid request will be made.'
+            exit 1
+          fi
+          python - <<'PY'
+          import json, pathlib, subprocess
+          names = ['ledger.json', 'plan.json', 'history.json', 'embeddings.json', 'queue.json']
+          paths = [pathlib.Path('.ai-state') / name for name in names]
+          paths = [p for p in paths if p.is_file()]
+          for path in paths:
+              if path.is_symlink():
+                  raise SystemExit('State files must be regular files')
+              json.loads(path.read_text())
+          if paths:
+              subprocess.run(['git', 'add', '--', *map(str, paths)], check=True)
+          PY
+          if ! git diff --cached --quiet; then
+            git commit -m "Reserve daily AI attempt for run ${GITHUB_RUN_ID}"
+            git push origin HEAD:main
+          fi
+          printf 'commit=%s\n' "$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Generate, review and publish today's unique questions
+        id: generate
+        if: steps.prepare.outputs.run == 'true'
+        continue-on-error: true
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          DAILY_RESERVATION_COMMIT: ${{ steps.reserve.outputs.commit }}
+        run: python daily_ai.py run --confirm-paid
+      - name: Finalize daily result and validate public bank pairs
+        id: finalize
+        if: always() && steps.reserve.outcome == 'success'
+        continue-on-error: true
+        run: python daily_ai.py finalize --github-output "$GITHUB_OUTPUT"
+      - name: Persist outcome and approved public files
+        id: persist
+        if: always() && steps.reserve.outcome == 'success'
+        env:
+          PUBLISH_VALIDATED: ${{ steps.finalize.outcome == 'success' && steps.finalize.outputs.deploy == 'true' }}
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
+            echo 'Main changed while AI was running. The reservation is durable; refusing to overwrite newer work.'
+            exit 1
+          fi
+          python - <<'PY'
+          import json, os, pathlib, subprocess
+          names = ['.ai-state/' + name for name in ['ledger.json', 'plan.json', 'history.json', 'embeddings.json', 'queue.json']]
+          if os.environ.get('PUBLISH_VALIDATED') == 'true':
+              names += ['ai-questions.json', 'adult-questions.json', 'adult-bank.js', 'daily-status.json', 'daily-questions.json']
+          paths = [pathlib.Path(name) for name in names if pathlib.Path(name).is_file()]
+          for path in paths:
+              if path.is_symlink():
+                  raise SystemExit('Publication files must be regular files')
+              if path.suffix == '.json':
+                  json.loads(path.read_text())
+          if paths:
+              subprocess.run(['git', 'add', '--', *map(str, paths)], check=True)
+          PY
+          if ! git diff --cached --quiet; then
+            git commit -m "Record daily AI result for run ${GITHUB_RUN_ID}"
+            git push origin HEAD:main
+          fi
+          printf 'persisted=true\ncommit=%s\n' "$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Report an unsuccessful attempt
+        if: always() && (steps.generate.outcome == 'failure' || steps.finalize.outcome == 'failure')
+        run: |
+          echo 'Daily AI did not complete cleanly. The saved ledger prevents unbounded retries. Inspect this run before manually retrying.'
+          exit 1
+
+  deploy:
+    needs: generate
+    if: always() && needs.generate.outputs.deploy == 'true' && needs.generate.outputs.persisted == 'true'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml
+    with:
+      expected_commit: ${{ needs.generate.outputs.commit }}
