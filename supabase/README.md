@@ -38,6 +38,16 @@ If a deployment fails after the build passes, inspect the 'Deploy to GitHub Page
 3. Test `https://playviralquiz.com/premium-library.html` in the current signed-in browser tab: content stays locked.
 4. Even authenticated users cannot get premium questions until the independently controlled release flag, valid membership, and valid independently verified age credentials all pass on the server.
 5. Premium lesson data and correct answers must NEVER be placed in public GitHub files, commits, GitHub Actions artifacts, or `adult-questions.json`. Populate private tables only via a confidential, authorised administrator channel.
-6. When premium is eventually approved, implement a protected question-ID index, per-user progress and anti-abuse controls before activating the release flag. The current library UI intentionally has no usable question IDs and no purchase buttons.
+6. The private question-ID index is now implemented in stage 4, and the UI can call question/grade endpoints if all access checks pass. Per-user progress and anti-abuse controls are still needed before enabling release. No purchase buttons exist.
 7. Keep `premium_private.release_control.enabled=false` until provider approval and legal/age assurance review.
 8. Test as anonymous / ordinary user, expired member, age-unverified member, and both-eligible member using backend test harness before opening sales.
+
+## Stage 4 — Private question index and quiz flow
+
+1. Open **Supabase → viralquiz-premium-au (Sydney) → SQL Editor → New query**.
+2. Run the full SQL in `supabase/migrations/20261206_private_question_index.sql`.
+3. Expected result: `Private question index installed; release remains disabled`.
+4. The site now supports **module → private question ID → question (without solution) → submitted answer → server-side grading and explanation**. The SQL function releases only question IDs after checking current user entitlements, including the separate release flag.
+5. Keep `premium_private.release_control.enabled = false`. The database has **no production premium content** and nobody can access private questions. Do not fake age verification or membership just to test on the public site.
+6. Before any paid launch: verify the payment provider permits the proposed material; implement real age assurance, correct webhook-based payment grants and revocation, per-user progress, answer-harvesting/rate limiting, database access tests and private administrator content ingestion.
+7. Do **not** commit premium question text or answers to public GitHub. The new migration contains SQL functions only.
