@@ -1,0 +1,55 @@
+name: Generate private premium OpenAI drafts
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Preflight check (free) or generate 96 (paid)
+        required: true
+        type: choice
+        options: [check, generate]
+        default: check
+      confirmation:
+        description: For paid mode enter GENERATE_96_PRIVATE
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: viralquiz-private-drafts
+  cancel-in-progress: false
+
+jobs:
+  premium-drafts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout read-only code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - name: Python 3.12
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Install database driver
+        run: python -m pip install "psycopg[binary]>=3.2,<4"
+      - name: Verify required secrets before paid API use
+        env:
+          CONFIRMATION: ${{ inputs.confirmation }}
+          MODE: ${{ inputs.mode }}
+          DATABASE_URI: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          test -n "$DATABASE_URI" || { echo 'SUPABASE_DB_URL not yet configured. No API call.'; exit 1; }
+          if [ "$MODE" = 'generate' ]; then
+            test "$CONFIRMATION" = 'GENERATE_96_PRIVATE' || { echo 'Missing paid-mode confirmation'; exit 1; }
+          fi
+      - name: Run private preflight or manual paid draft batch
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          MODE: ${{ inputs.mode }}
+          CONFIRMATION: ${{ inputs.confirmation }}
+        run: python premium_generate.py --mode "$MODE" --confirm-paid "$CONFIRMATION"
+
+# No public question files. No saved candidate artifacts. No automatic scheduling.
