@@ -7,7 +7,7 @@ let email="",token="",refresh="";
 let loginLanguage="en";try{loginLanguage=localStorage.getItem("vq2lang")==="1"?"zh":"en"}catch{}
 const translations={"Session restored":"已恢复登录","Sending code…":"正在发送验证码…","Check your email and spam folder. Code is valid for 10 minutes.":"请检查收件箱及垃圾邮件，验证码10分钟有效。","Enter 8 digits":"请输入8位数字","Verifying…":"正在验证…","Login successful. Premium content is not unlocked.":"登录成功，付费内容尚未解锁。","Signed out on this device":"已退出本机登录","Local sign-out completed; remote sign-out not confirmed.":"本机已退出，远端注销未确认。","Too many requests. Try later.":"请求频繁，请稍后重试。"};
 function localText(value){return loginLanguage==="zh"?(translations[value]||value):value}
-function setLanguage(){document.documentElement.lang=loginLanguage==="zh"?"zh-CN":"en";document.title=loginLanguage==="zh"?"会员登录 | ViralQuiz AI":"Member Sign-in | ViralQuiz AI";document.querySelectorAll("[data-en][data-zh]").forEach(node=>{node.textContent=node.dataset[loginLanguage]});$("language").textContent=loginLanguage==="zh"?"English":"中文";if(lastMessage)inform(lastMessage)}
+function setLanguage(){document.documentElement.lang=loginLanguage==="zh"?"zh-CN":"en";document.title=loginLanguage==="zh"?"会员登录 | ViralQuiz AI":"Member Sign-in | ViralQuiz AI";document.querySelectorAll("[data-en][data-zh]").forEach(node=>{node.textContent=node.dataset[loginLanguage]});$("language").textContent=loginLanguage==="zh"?"English":"中文";if(lastMessage)inform(lastMessage);drawAccess()}
 $("language").addEventListener("click",()=>{loginLanguage=loginLanguage==="en"?"zh":"en";try{localStorage.setItem("vq2lang",loginLanguage==="zh"?"1":"0")}catch{}setLanguage()});
 let lastMessage="";
 
@@ -29,13 +29,56 @@ function remember(data){
  try{sessionStorage.setItem(sessionKey,JSON.stringify({token,refresh}))}catch{}
 }
 function clear(){token="";refresh="";try{sessionStorage.removeItem(sessionKey)}catch{}}
+
+// All state comes from a server-side, authenticated RPC. Browser does not
+// read private tables or infer entitlements from local storage/payment redirects.
+let accessState=null,accessNote="pending";
+function accessText(code){
+ const labels={
+  en:{pending:"Not checked",inactive:"Inactive",active:"Active",expired:"Expired",revoked:"Revoked",
+      unknown:"Unavailable",verified:"Verified",notverified:"Not verified",locked:"Locked",allowed:"Eligible",
+      unavailable:"Status service is not configured yet. Premium content remains locked.",
+      error:"Could not check current access. Premium content remains locked.",
+      checked:"Status checked against the server. Premium courses are not on sale yet."},
+  zh:{pending:"尚未检查",inactive:"未激活",active:"有效",expired:"已过期",revoked:"已撤销",
+      unknown:"无法获取",verified:"已验证",notverified:"未验证",locked:"未开放",allowed:"符合访问条件",
+      unavailable:"权限查询服务尚未配置，进阶内容保持锁定。",
+      error:"暂时无法检查访问状态，进阶内容保持锁定。",
+      checked:"已从服务器获取状态。付费课程尚未开放销售。"}
+ };
+ return labels[loginLanguage][code]||code;
+}
+function drawAccess(){
+ if(!$("membership-status"))return;
+ $("membership-status").textContent=accessText(accessState?.membership_status||"pending");
+ $("age-status").textContent=accessText(accessState?.adult_age_verified?"verified":"notverified");
+ // No paywall has been launched; even eligible users cannot access premium content here.
+ $("premium-status").textContent=accessText("locked");
+ $("membership-note").textContent=accessText(accessNote);
+}
+async function refreshAccess(){
+ accessState=null;accessNote="pending";drawAccess();
+ if(!token)return;
+ $("refresh-membership").disabled=true;
+ try{
+  const r=await call("/rest/v1/rpc/member_access_status","POST",{},token);
+  if(!r||typeof r!=="object"||typeof r.premium_access_allowed!=="boolean")throw Error("Unexpected server response");
+  accessState=r;
+  // Premium remains locked until private question-serving API and age checks are live.
+  accessNote="checked";
+ }catch(err){
+  accessNote=/PGRST202|not found|schema cache|404/i.test(String(err.message))?"unavailable":"error";
+ }finally{$("refresh-membership").disabled=false;drawAccess()}
+}
+$("refresh-membership").addEventListener("click",refreshAccess);
+
 async function restore(){
  let saved;try{saved=JSON.parse(sessionStorage.getItem(sessionKey)||"null")}catch{return}
  if(!saved?.token||!saved?.refresh)return;
  try{let u;
   try{u=await call("/auth/v1/user","GET",null,saved.token);token=saved.token;refresh=saved.refresh}
   catch{const newer=await call("/auth/v1/token?grant_type=refresh_token","POST",{refresh_token:saved.refresh});remember(newer);u=await call("/auth/v1/user","GET",null,token)}
-  $("user-email").textContent=u.email||(loginLanguage==="zh"?"会员":"Member");show("account");inform("Session restored");
+  $("user-email").textContent=u.email||(loginLanguage==="zh"?"会员":"Member");show("account");inform("Session restored");refreshAccess();
  }catch{clear();show("request")}
 }
 $("request").addEventListener("submit",async e=>{
@@ -48,12 +91,12 @@ $("verify").addEventListener("submit",async e=>{
  e.preventDefault();const code=$("code").value.trim();
  if(!/^[0-9]{8}$/.test(code)){inform("Enter 8 digits",true);return}
  busy(true);inform("Verifying…");
- try{const result=await call("/auth/v1/verify","POST",{email,token:code,type:"email"});remember(result);$("user-email").textContent=result.user?.email||email;$("code").value="";show("account");inform("Login successful. Premium content is not unlocked.")}
+ try{const result=await call("/auth/v1/verify","POST",{email,token:code,type:"email"});remember(result);$("user-email").textContent=result.user?.email||email;$("code").value="";show("account");inform("Login successful. Premium content is not unlocked.");refreshAccess()}
  catch(err){inform(loginLanguage==="zh"?"验证失败："+err.message:"Verification failed: "+err.message,true)}finally{busy(false)}
 });
 $("back").addEventListener("click",()=>{email="";$("code").value="";show("request");inform("")});
 $("logout").addEventListener("click",async()=>{
- busy(true);const old=token;clear();show("request");inform("Signed out on this device");
+ busy(true);const old=token;clear();accessState=null;show("request");inform("Signed out on this device");
  if(old)try{await call("/auth/v1/logout","POST",null,old)}catch{inform("Local sign-out completed; remote sign-out not confirmed.")}
  busy(false);
 });
