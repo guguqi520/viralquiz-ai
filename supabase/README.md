@@ -67,3 +67,12 @@ If a deployment fails after the build passes, inspect the 'Deploy to GitHub Page
 - After owner imports it into Sydney Supabase (and only after the existing 36 questions), expect **60 unpublished questions**, **12 unpublished modules**, and **release disabled**.
 - Run `supabase/tests/20261206_stage8_content_quality_audit.sql` in the private SQL Editor for aggregate structural validation and per-module counts; this file reveals no answers.
 - Clinical review, bilingual proofreading, source checks, anti-scraping controls, real age assurance, provider approval, and live anonymous/authenticated API testing are still required before any payment launch.
+
+## Stage 9 — 24 private lesson drafts and denied-RPC test suite
+
+- Confidential SQL file is delivered directly to the owner; it is **not checked into GitHub**.
+- Before running, verify Sydney project and 60 unpublished existing questions. The import uses a transaction, a preflight check, stable question IDs, and a postflight check. After import, expect **12 modules / 84 unpublished questions / release false**.
+- Run `supabase/tests/20261207_stage9_content_audit.sql` after the import to check counts, course balance, shapes and exact-normalised English duplicate stems. This audit does not reveal answers.
+- Run `supabase/tests/20261207_stage9_denied_rpc_tests.sql` to simulate anonymous and unentitled JWT claims in a rollback-only transaction. The script fails loudly if any tested sensitive endpoint unexpectedly permits access. It does not manufacture paid access or age-verification records.
+- **Keep the release flag OFF**. Clinical editing, content review, real end-to-end identity and payment tests, age assurance, signed Stripe webhooks, and anti-abuse controls remain prerequisites before launch.
+- Do not use a privileged Supabase secret key in a public browser or export premium question data into public GitHub Actions logs.
