@@ -37,41 +37,6 @@
       }
     },
     {
-      "ref": "general-gen-007",
-      "record": {
-        "id": "q-32609be62170d8f1e42c0cb61bf98b5f024b56481023d06909cf8090fb685c17",
-        "kind": "general",
-        "en": "What is a fossil?",
-        "zh": "什么是化石？",
-        "answer_en": "Preserved remains or traces of ancient life",
-        "answer_zh": "古代生物被保存下来的遗体或痕迹",
-        "concept": "earth-science-fossil-formation"
-      },
-      "row": [
-        "What is a fossil?",
-        "什么是化石？",
-        [
-          "Preserved remains or traces of ancient life|古代生物被保存下来的遗体或痕迹",
-          "A newly formed mineral crystal|新形成的矿物晶体",
-          "A type of volcanic gas|一种火山气体",
-          "A crack made by wind|风造成的裂缝"
-        ],
-        0
-      ],
-      "explanation": [
-        "A fossil is evidence of past life, such as preserved bones, shells, footprints, or imprints.",
-        "化石是过去生命的证据，例如保存下来的骨骼、贝壳、足迹或印痕。"
-      ],
-      "source_card_ids": [],
-      "validated_at": "2026-12-06T08:07:45+00:00",
-      "review": {
-        "method": "automated-source-and-duplicate-review",
-        "model": "gpt-5.4-mini-2026-03-17",
-        "audience_checked": true,
-        "checked_at": "2026-12-06T08:07:53+00:00"
-      }
-    },
-    {
       "ref": "general-gen-008",
       "record": {
         "id": "q-c3ab1a7acffae314237666a98f7a66ab33662e7702f66025c8c91482eb92c6e1",
@@ -149,8 +114,8 @@
         ],
         "correct": 0,
         "explanation": [
-          "The card says kidneys produce urine by filtering the blood, so choice 0 is correct.",
-          "资料说明，肾脏是通过过滤血液来产生尿液的，所以选项 0 正确。"
+          "Kidneys produce urine by filtering the blood.",
+          "肾脏是通过过滤血液来产生尿液的。"
         ],
         "visual": {
           "kind": "care",
@@ -171,8 +136,8 @@
         "id": "av-daily-20261206-af4e4288480cd56c"
       },
       "explanation": [
-        "The card says kidneys produce urine by filtering the blood, so choice 0 is correct.",
-        "资料说明，肾脏是通过过滤血液来产生尿液的，所以选项 0 正确。"
+        "Kidneys produce urine by filtering the blood.",
+        "肾脏是通过过滤血液来产生尿液的。"
       ],
       "source_card_ids": [
         "fact-kidney-blood-filtration"
@@ -182,7 +147,8 @@
         "method": "automated-source-and-duplicate-review",
         "model": "gpt-5.4-mini-2026-03-17",
         "audience_checked": true,
-        "checked_at": "2026-12-06T08:07:57+00:00"
+        "checked_at": "2026-12-06T08:07:57+00:00",
+        "display_wording_checked_at": "2026-12-06T08:15:39+00:00"
       }
     },
     {
@@ -226,8 +192,8 @@
         ],
         "correct": 0,
         "explanation": [
-          "The card says a ureter links a kidney with the bladder, so choice 0 is correct.",
-          "资料说明，输尿管连接肾脏和膀胱，所以选项 0 正确。"
+          "A ureter links a kidney with the bladder.",
+          "输尿管连接肾脏和膀胱。"
         ],
         "visual": {
           "kind": "care",
@@ -248,8 +214,8 @@
         "id": "av-daily-20261206-05b10a7599ba189d"
       },
       "explanation": [
-        "The card says a ureter links a kidney with the bladder, so choice 0 is correct.",
-        "资料说明，输尿管连接肾脏和膀胱，所以选项 0 正确。"
+        "A ureter links a kidney with the bladder.",
+        "输尿管连接肾脏和膀胱。"
       ],
       "source_card_ids": [
         "fact-ureter-connection"
@@ -259,7 +225,8 @@
         "method": "automated-source-and-duplicate-review",
         "model": "gpt-5.4-mini-2026-03-17",
         "audience_checked": true,
-        "checked_at": "2026-12-06T08:07:57+00:00"
+        "checked_at": "2026-12-06T08:07:57+00:00",
+        "display_wording_checked_at": "2026-12-06T08:15:39+00:00"
       }
     },
     {
@@ -303,8 +270,8 @@
         ],
         "correct": 0,
         "explanation": [
-          "The card says long-acting contraceptive methods provide contraception over months or years, so choice 0 is correct.",
-          "资料说明，长效避孕方法可在数月或数年内提供避孕，所以选项 0 正确。"
+          "Long-acting contraceptive methods provide contraception over months or years.",
+          "长效避孕方法可在数月或数年内提供避孕。"
         ],
         "visual": {
           "kind": "calendar",
@@ -325,8 +292,8 @@
         "id": "av-daily-20261206-cfa45635927c16c8"
       },
       "explanation": [
-        "The card says long-acting contraceptive methods provide contraception over months or years, so choice 0 is correct.",
-        "资料说明，长效避孕方法可在数月或数年内提供避孕，所以选项 0 正确。"
+        "Long-acting contraceptive methods provide contraception over months or years.",
+        "长效避孕方法可在数月或数年内提供避孕。"
       ],
       "source_card_ids": [
         "fact-long-acting-contraception"
@@ -336,7 +303,8 @@
         "method": "automated-source-and-duplicate-review",
         "model": "gpt-5.4-mini-2026-03-17",
         "audience_checked": true,
-        "checked_at": "2026-12-06T08:07:57+00:00"
+        "checked_at": "2026-12-06T08:07:57+00:00",
+        "display_wording_checked_at": "2026-12-06T08:15:39+00:00"
       }
     }
   ],
@@ -383,6 +351,40 @@
         }
       },
       "quarantined_at": "2026-12-06T08:07:14+00:00"
+    },
+    {
+      "quarantined_at": "2026-12-06T08:15:39+00:00",
+      "reason": {
+        "code": "incorrect-or-ambiguous-logic-answer",
+        "detail": "The truth-pair puzzle had an incorrect answer key and an underspecified sky alternative; replaced with a distinct reviewed fossil definition."
+      },
+      "item": {
+        "ref": "withdrawn-q-25292a8459a200fd06a719abac3e50b0193024655bcdcf0cefcf3e90345b0047",
+        "record": {
+          "id": "q-25292a8459a200fd06a719abac3e50b0193024655bcdcf0cefcf3e90345b0047",
+          "kind": "general",
+          "en": "Exactly one of these two statements is true. Which pair fits that rule?",
+          "zh": "下面两句话中只有一句为真。哪一组符合这个规则？",
+          "answer_en": "The sky is green. The sky is blue.",
+          "answer_zh": "天空是绿色的。天空是蓝色的。",
+          "concept": "logic-exclusive-disjunction",
+          "published_date": "2026-12-06",
+          "withdrawn_at": "2026-12-06T08:15:39+00:00",
+          "withdrawal_reason": "The truth-pair puzzle had an incorrect answer key and an underspecified sky alternative; replaced with a distinct reviewed fossil definition."
+        },
+        "row": [
+          "Exactly one of these two statements is true. Which pair fits that rule?",
+          "下面两句话中只有一句为真。哪一组符合这个规则？",
+          [
+            "The lamp is on. The lamp is not on.|灯开着。灯没有开着。",
+            "The sky is green. The sky is blue.|天空是绿色的。天空是蓝色的。",
+            "3 is even. 4 is odd.|3 是偶数。4 是奇数。",
+            "A square has 5 sides. A triangle has 4 sides.|正方形有 5 条边。三角形有 4 条边。"
+          ],
+          1
+        ],
+        "origin": "published-daily-batch"
+      }
     }
   ]
 }

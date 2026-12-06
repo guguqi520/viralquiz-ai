@@ -5836,8 +5836,8 @@
       ],
       "correct": 0,
       "explanation": [
-        "Urinary retention means the bladder cannot be emptied properly, which matches choice 0.",
-        "尿潴留是指膀胱不能正常排空，所以选项 0 正确。"
+        "Urinary retention means the bladder cannot be emptied properly.",
+        "尿潴留是指膀胱不能正常排空。"
       ],
       "visual": {
         "kind": "care",
@@ -5884,8 +5884,8 @@
       ],
       "correct": 0,
       "explanation": [
-        "The card says image-based abuse can include fabricated intimate pictures such as deepfakes when they are shared or threatened without the person's consent, so choice 0 is correct.",
-        "资料说明，图像性虐待可包括伪造的私密图片，例如深度伪造，只要在未获当事人同意的情况下被分享或威胁分享，所以选项 0 正确。"
+        "Image-based abuse can include fabricated intimate pictures such as deepfakes when they are shared or threatened without the person's consent.",
+        "图像性虐待可包括伪造的私密图片，例如深度伪造，只要在未获当事人同意的情况下被分享或威胁分享。"
       ],
       "visual": {
         "kind": "privacy",
@@ -5932,8 +5932,8 @@
       ],
       "correct": 0,
       "explanation": [
-        "The card states that an IUD, IUS or contraceptive implant must be provided by a doctor or nurse, so choice 0 is correct.",
-        "资料说明，宫内节育器、宫内系统和避孕植入物必须由医生或护士提供，所以选项 0 正确。"
+        "An IUD, IUS or contraceptive implant must be provided by a doctor or nurse.",
+        "宫内节育器、宫内系统和避孕植入物必须由医生或护士提供。"
       ],
       "visual": {
         "kind": "care",
@@ -5980,8 +5980,8 @@
       ],
       "correct": 0,
       "explanation": [
-        "The card says HIV names a virus, while AIDS is a condition that HIV infection can progress to without treatment, so choice 0 is correct.",
-        "资料说明，HIV 是病毒名称，而 AIDS 是 HIV 感染在未治疗时可能进展到的病症，所以选项 0 正确。"
+        "HIV names a virus, while AIDS is a condition that HIV infection can progress to without treatment.",
+        "HIV 是病毒名称，而 AIDS 是 HIV 感染在未治疗时可能进展到的病症。"
       ],
       "visual": {
         "kind": "test",
@@ -6028,8 +6028,8 @@
       ],
       "correct": 0,
       "explanation": [
-        "The card states that hepatitis C is a disease affecting the liver, so choice 0 is correct.",
-        "资料说明，丙型肝炎是影响肝脏的疾病，所以选项 0 正确。"
+        "Hepatitis C is a disease affecting the liver.",
+        "丙型肝炎是影响肝脏的疾病。"
       ],
       "visual": {
         "kind": "test",

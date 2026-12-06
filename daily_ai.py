@@ -25,6 +25,7 @@ from zoneinfo import ZoneInfo
 from adult_bank_tools import CATEGORIES, VISUAL_KINDS, validate_questions, write_bank
 from ai_dedupe import make_record, load_existing_records, lexical_duplicate, nearest_records, embedding_text
 from ai_audience import general_audience_issue, quarantine_general_queue
+from ai_reasoning import general_reasoning_issue
 from daily_sources import evidence_cards
 
 ROOT = Path(__file__).resolve().parent
@@ -154,6 +155,11 @@ def load_queue(root):
     except (ValueError, TypeError):
         raise DailyError('Reserved question queue failed audience validation') from None
     for item in value['general'][:]:
+        reasoning_issue = general_reasoning_issue(item['row'], item.get('explanation'))
+        if reasoning_issue:
+            value['general'].remove(item)
+            quarantined.append({'reason': reasoning_issue, 'item': item})
+            continue
         review = item.get('review', {})
         if not isinstance(review, dict):
             raise DailyError('Reserved question queue failed review validation')
@@ -231,6 +237,8 @@ def publication(root, expected_date=None):
         raise DailyError('Daily general question IDs do not match')
     if len({row['id'] for row in general_records}) != 5:
         raise DailyError('Daily general questions are repeated')
+    if any(general_audience_issue(row) or general_reasoning_issue(row) for row in general):
+        raise DailyError('Daily general questions include an unsupported audience or puzzle type')
     ai_rows = read_json(root / 'ai-questions.json')['questions']
     adult_rows = read_json(root / 'adult-questions.json')['questions']
     if status.get('bank_counts') != {'general': len(ai_rows), 'adult': len(adult_rows)}:
@@ -425,7 +433,22 @@ def general_row(row):
         raise DailyError('General candidate repeats an answer choice')
     if general_audience_issue(row):
         raise DailyError('General candidate contains an adult or clinical topic')
+    if general_reasoning_issue(row):
+        raise DailyError('Truth-value and self-reference puzzles need formal verification before publication')
     return [*row['question'], ['|'.join(pair) for pair in options], row['correct']]
+
+
+def learner_explanation(value):
+    """Remove only known editorial boilerplate; retain the actual fact verbatim."""
+    if not isinstance(value, list) or len(value) != 2 or not all(isinstance(v, str) for v in value):
+        return value
+    en, zh = value
+    en = re.sub(r'^The card (?:says|states)(?: that)?\s+', '', en)
+    en = re.sub(r',?\s+(?:so choice [0-3] is correct|which matches choice [0-3])\.?$', '.', en)
+    en = en[:1].upper() + en[1:]
+    zh = re.sub(r'^资料说明，', '', zh)
+    zh = re.sub(r'，所以选项\s*[0-3]\s*正确。?$', '。', zh)
+    return [en, zh]
 
 
 def validate_candidate(kind, raw, cards, date):
@@ -434,6 +457,8 @@ def validate_candidate(kind, raw, cards, date):
     concept = raw.get('concept')
     if not isinstance(concept, str) or not re.fullmatch(r'[a-z0-9-]{5,100}', concept):
         raise DailyError('Candidate needs a specific concept ID')
+    raw = copy.deepcopy(raw)
+    raw['explanation'] = learner_explanation(raw.get('explanation'))
     if kind == 'general':
         row = general_row(raw)
     else:
@@ -501,8 +526,8 @@ def embed(client, records, state):
 
 
 def general_history_allowed(record):
-    return not general_audience_issue([record['en'], record['zh'],
-                                       [record['answer_en'] or 'No scored answer', record['answer_zh'] or '无计分答案'], 0])
+    row = [record['en'], record['zh'], [record['answer_en'] or 'No scored answer', record['answer_zh'] or '无计分答案'], 0]
+    return not (general_audience_issue(row) or general_reasoning_issue(row))
 
 
 def generation_prompt(kind, count, date, history, cards):
@@ -519,14 +544,17 @@ def generation_prompt(kind, count, date, history, cards):
         f'Create exactly {count} {kind} questions. Return an empty array for the other collection. '
         'Each is NEW in learning objective, not just an existing question with a different person, wording or answer order. '
         'Use [English, Simplified Chinese] pairs, exactly four plausible choices, one correct zero-based index, and a short clear explanation. '
-        'Correct positions should vary. Give ref values unique within each collection, and a specific lowercase-hyphen concept ID describing the fact or decision tested. '
+        'Choose correct solely from the actual answer; the website shuffles display positions. '
+        'Give ref values unique within each collection, and a specific lowercase-hyphen concept ID describing the fact or decision tested. '
         'The explanation must justify the indexed correct choice. Avoid ambiguous superlatives, assumptions and trick wording. '
+        'Write explanations for learners in natural language. Never mention a source card, JSON, answer indices, option letters or phrases like choice 0. '
         'No HTML or markup. Do not use <, >, &, or vertical bars in question text. '
     )
     if kind == 'general':
         prompt += (
             'This collection is broad-audience trivia and reasoning. Use a diverse mix of stable physical science, '
-            'Earth science, art, language, technology and fully specified logic. Avoid common facts already in the history. '
+            'Earth science, art, language and technology. Avoid common facts already in the history. '
+            'Do not write truth-value, exactly-one-true, paired-statement, liar, self-reference or paradox puzzles; they require a formal verifier that this publisher does not have. '
             'No health, medicine, reproductive anatomy, intimacy, sex, politics, current events, law or financial advice in ANY '
             'question, explanation or answer choice. Do not borrow facts from a separate adult education collection. '
             'Do not produce multiple versions of one arithmetic or reasoning template with changed numbers. '
@@ -750,6 +778,8 @@ def publish_from_queue(root, settings, date, queue, history, attempt):
         for item in queue[kind]:
             if kind == 'general' and general_audience_issue(item['row'], item['explanation']):
                 raise DailyError('Adult content cannot be published in the general collection')
+            if kind == 'general' and general_reasoning_issue(item['row'], item['explanation']):
+                raise DailyError('Unverified truth-value puzzles cannot be published')
             # A user may have manually added a queued question since it was reviewed.
             if lexical_duplicate(item['record'], current + chosen_records):
                 continue

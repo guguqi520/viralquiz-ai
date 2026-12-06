@@ -83,8 +83,8 @@
             {
               "endpoint": "moderations",
               "started_at": "2026-12-06T07:38:53+00:00",
-              "upper_estimate_usd": 0.0,
-              "accounted_usd": 0.0,
+              "upper_estimate_usd": 0,
+              "accounted_usd": 0,
               "status": "completed"
             },
             {
@@ -210,8 +210,8 @@
             {
               "endpoint": "moderations",
               "started_at": "2026-12-06T08:07:48+00:00",
-              "upper_estimate_usd": 0.0,
-              "accounted_usd": 0.0,
+              "upper_estimate_usd": 0,
+              "accounted_usd": 0,
               "status": "completed"
             },
             {
@@ -251,7 +251,18 @@
           "finished_at": "2026-12-06T08:07:58+00:00"
         }
       ],
-      "publication_id": "bdeae09835379f04d48013b8"
+      "publication_id": "1fad3bb3dd382b1d19e74c8e",
+      "publication_corrections": [
+        {
+          "corrected_at": "2026-12-06T08:15:39+00:00",
+          "previous_publication_id": "bdeae09835379f04d48013b8",
+          "publication_id": "1fad3bb3dd382b1d19e74c8e",
+          "withdrawn_general_id": "q-25292a8459a200fd06a719abac3e50b0193024655bcdcf0cefcf3e90345b0047",
+          "replacement_general_id": "q-32609be62170d8f1e42c0cb61bf98b5f024b56481023d06909cf8090fb685c17",
+          "reason": "The truth-pair puzzle had an incorrect answer key and an underspecified sky alternative; replaced with a distinct reviewed fossil definition.",
+          "additional_api_calls": 0
+        }
+      ]
     }
   }
 }

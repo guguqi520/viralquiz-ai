@@ -4900,7 +4900,9 @@
       "answer_en": "The sky is green. The sky is blue.",
       "answer_zh": "天空是绿色的。天空是蓝色的。",
       "concept": "logic-exclusive-disjunction",
-      "published_date": "2026-12-06"
+      "published_date": "2026-12-06",
+      "withdrawn_at": "2026-12-06T08:15:39+00:00",
+      "withdrawal_reason": "The truth-pair puzzle had an incorrect answer key and an underspecified sky alternative; replaced with a distinct reviewed fossil definition."
     },
     {
       "id": "q-eb58b77ea97449832ae77ddd5d9b97e2cbd3d970f2b2923cf7b52a2f4b3ce6bd",
@@ -4918,7 +4920,12 @@
       "zh": "什么是化石？",
       "answer_en": "Preserved remains or traces of ancient life",
       "answer_zh": "古代生物被保存下来的遗体或痕迹",
-      "concept": "earth-science-fossil-formation"
+      "concept": "earth-science-fossil-formation",
+      "published_date": "2026-12-06",
+      "publication_check": {
+        "method": "assistant-postgeneration-review",
+        "checked_at": "2026-12-06T08:15:39+00:00"
+      }
     },
     {
       "id": "q-c3ab1a7acffae314237666a98f7a66ab33662e7702f66025c8c91482eb92c6e1",

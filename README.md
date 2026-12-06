@@ -35,6 +35,8 @@ Questions identify supplied evidence cards; code supplies the URLs. Checked fact
 
 `ai_audience.py` checks both question languages, every answer choice and explanations for adult/clinical content in general questions. The model must also approve audience suitability. Misclassified reserves and legacy general reserves without that audience review are quarantined with their original data and reason; they are not silently reassigned or published. Sanitized rejection flags and reasons remain in the ledger for diagnosis.
 
+`ai_reasoning.py` blocks truth-value, paired-statement, liar and self-reference puzzles until a formal verifier is available. Existing reserves and the publication check enforce the same restriction. Known answer-index boilerplate is removed from learner explanations before review. Editorial withdrawals keep their original history and costs; a corrected daily batch records which reviewed reserve replaced the withdrawn question.
+
 The active general AI bank is capped at 2,000 and the adult image bank at 500, preserving curated adult source questions. Older automatic questions can rotate out; their question/answer identity stays in permanent history, and prior full revisions stay in Git history.
 
 ## Cost and credentials

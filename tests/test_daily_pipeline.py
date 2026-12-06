@@ -468,6 +468,39 @@ class DailyPipelineTests(unittest.TestCase):
         with self.assertRaisesRegex(daily.DailyError, 'preserve one checked fact'):
             daily.validate_candidate('adult', candidate, [card, second], '2026-12-06')
 
+    def test_truth_pair_puzzle_is_blocked_even_with_a_review_stamp(self):
+        raw, items, _ = self.fixtures(count=5)
+        proposal = copy.deepcopy(raw['general'][0])
+        proposal['question'] = ['Exactly one of these two statements is true. Which pair fits that rule?',
+                                '下面两句话中只有一句为真。哪一组符合这个规则？']
+        proposal['options'] = [['The lamp is on. The lamp is not on.', '灯开着。灯没有开着。'],
+                               ['The sky is green. The sky is blue.', '天空是绿色的。天空是蓝色的。'],
+                               ['3 is even. 4 is odd.', '3 是偶数。4 是奇数。'],
+                               ['A square has 5 sides. A triangle has 4 sides.', '正方形有 5 条边。三角形有 4 条边。']]
+        proposal['correct'] = 1
+        with self.assertRaisesRegex(daily.DailyError, 'formal verification'):
+            daily.validate_candidate('general', proposal, [], '2026-12-06')
+        saved = items['general'][0]
+        saved['row'] = [*proposal['question'], ['|'.join(pair) for pair in proposal['options']], 1]
+        saved['record'] = make_record('general', saved['row'], 'unverified-exclusive-or')
+        self.save_queue(items)
+        loaded = daily.load_queue(self.root)
+        self.assertEqual(len(loaded['general']), 4)
+        self.assertEqual(loaded['quarantined'][0]['reason']['code'], 'unverified-truth-logic')
+        self.blocked_http.assert_not_called()
+        self.assert_public_unchanged()
+
+    def test_learner_explanation_keeps_claim_without_zero_based_answer_boilerplate(self):
+        raw, _, cards = self.fixtures(count=1)
+        proposal = raw['adult'][0]
+        proposal['explanation'] = ['The card says kidneys produce urine by filtering the blood, so choice 0 is correct.',
+                                  '资料说明，肾脏通过过滤血液产生尿液，所以选项 0 正确。']
+        original = copy.deepcopy(proposal)
+        result = daily.validate_candidate('adult', proposal, cards, '2026-12-06')
+        self.assertEqual(result['explanation'], ['Kidneys produce urine by filtering the blood.', '肾脏通过过滤血液产生尿液。'])
+        self.assertEqual(result['row']['explanation'], result['explanation'])
+        self.assertEqual(proposal, original)
+
     def test_insufficient_accepted_questions_remain_in_reserve(self):
         _, items, _ = self.fixtures(count=4)
         accepted = items['general'][:2] + items['adult']

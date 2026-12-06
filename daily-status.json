@@ -4,7 +4,7 @@
   "timezone": "Australia/Perth",
   "date": "2026-12-06",
   "published_at": "2026-12-06T08:07:58+00:00",
-  "publication_id": "bdeae09835379f04d48013b8",
+  "publication_id": "1fad3bb3dd382b1d19e74c8e",
   "counts": {
     "general": 5,
     "adult": 5
@@ -18,7 +18,7 @@
     "q-691c3d7025649ce193f6e6b612d10029d23aca569f4d4e3eebb84c3a94f55817",
     "q-d038f4d2e224069f94de710b8d915fa9b27041154a34fe29a8b1b7a6ecc614fd",
     "q-87b72d943bfc3c0f464cbc0132bd03c988ccb071f31ac4cfbf71c2d799eece6e",
-    "q-25292a8459a200fd06a719abac3e50b0193024655bcdcf0cefcf3e90345b0047"
+    "q-32609be62170d8f1e42c0cb61bf98b5f024b56481023d06909cf8090fb685c17"
   ],
   "adult_ids": [
     "av-daily-20261206-131745c0b61f6ee4",
@@ -26,5 +26,6 @@
     "av-daily-20261206-f947e670cff3fbfb",
     "av-daily-20261206-e036af81bc2ad99d",
     "av-daily-20261206-22015f4652001198"
-  ]
+  ],
+  "corrected_at": "2026-12-06T08:15:39+00:00"
 }

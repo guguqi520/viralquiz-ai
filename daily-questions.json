@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "date": "2026-12-06",
-  "publication_id": "bdeae09835379f04d48013b8",
+  "publication_id": "1fad3bb3dd382b1d19e74c8e",
   "general": [
     [
       "What happens when white light passes through a prism?",
@@ -48,15 +48,15 @@
       0
     ],
     [
-      "Exactly one of these two statements is true. Which pair fits that rule?",
-      "下面两句话中只有一句为真。哪一组符合这个规则？",
+      "What is a fossil?",
+      "什么是化石？",
       [
-        "The lamp is on. The lamp is not on.|灯开着。灯没有开着。",
-        "The sky is green. The sky is blue.|天空是绿色的。天空是蓝色的。",
-        "3 is even. 4 is odd.|3 是偶数。4 是奇数。",
-        "A square has 5 sides. A triangle has 4 sides.|正方形有 5 条边。三角形有 4 条边。"
+        "Preserved remains or traces of ancient life|古代生物被保存下来的遗体或痕迹",
+        "A newly formed mineral crystal|新形成的矿物晶体",
+        "A type of volcanic gas|一种火山气体",
+        "A crack made by wind|风造成的裂缝"
       ],
-      1
+      0
     ]
   ],
   "adult_ids": [
