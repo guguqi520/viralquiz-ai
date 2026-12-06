@@ -217,7 +217,11 @@
         "ongoing and specific consent",
         "hesitation",
         "agreed conditions"
-      ]
+      ],
+      "topics": [
+        "consent"
+      ],
+      "checked_at": "2026-12-06"
     },
     {
       "id": "rainn-consent",
@@ -226,7 +230,11 @@
       "supports": [
         "voluntary consent",
         "changing a decision"
-      ]
+      ],
+      "topics": [
+        "consent"
+      ],
+      "checked_at": "2026-12-06"
     },
     {
       "id": "rainn-facts",
@@ -235,7 +243,11 @@
       "supports": [
         "pressure",
         "capacity"
-      ]
+      ],
+      "topics": [
+        "consent"
+      ],
+      "checked_at": "2026-12-06"
     },
     {
       "id": "rainn-campus",
@@ -244,7 +256,11 @@
       "supports": [
         "past intimacy",
         "sleep and capacity"
-      ]
+      ],
+      "topics": [
+        "consent"
+      ],
+      "checked_at": "2026-12-06"
     },
     {
       "id": "esafety-consent",
@@ -252,7 +268,11 @@
       "url": "https://www.esafety.gov.au/key-topics/staying-safe/consent",
       "supports": [
         "online consent"
-      ]
+      ],
+      "topics": [
+        "consent"
+      ],
+      "checked_at": "2026-12-06"
     },
     {
       "id": "healthy-relationships",
@@ -262,7 +282,12 @@
         "listening",
         "safe honest discussion",
         "intimacy"
-      ]
+      ],
+      "topics": [
+        "communication",
+        "wellbeing"
+      ],
+      "checked_at": "2026-12-06"
     },
     {
       "id": "ra-communication",
@@ -271,7 +296,11 @@
       "supports": [
         "uninterrupted conversations",
         "expressing needs"
-      ]
+      ],
+      "topics": [
+        "communication"
+      ],
+      "checked_at": "2026-12-06"
     },
     {
       "id": "wa-respect",
@@ -281,7 +310,11 @@
         "boundaries",
         "independence",
         "apologies"
-      ]
+      ],
+      "topics": [
+        "communication"
+      ],
+      "checked_at": "2026-12-06"
     },
     {
       "id": "ra-starting",
@@ -289,7 +322,11 @@
       "url": "https://www.relationships.org.au/starting-a-new-relationship/",
       "supports": [
         "intentional listening"
-      ]
+      ],
+      "topics": [
+        "communication"
+      ],
+      "checked_at": "2026-12-06"
     },
     {
       "id": "ra-improve",
@@ -298,7 +335,11 @@
       "supports": [
         "sharing responsibilities",
         "seeking help"
-      ]
+      ],
+      "topics": [
+        "communication"
+      ],
+      "checked_at": "2026-12-06"
     },
     {
       "id": "ra-conflict",
@@ -306,7 +347,11 @@
       "url": "https://www.relationships.org.au/document/normal-differences-and-warning-signs-of-a-relationship-breakdown/",
       "supports": [
         "respectful conflict resolution"
-      ]
+      ],
+      "topics": [
+        "communication"
+      ],
+      "checked_at": "2026-12-06"
     },
     {
       "id": "stress",
@@ -314,7 +359,11 @@
       "url": "https://www.healthdirect.gov.au/symptoms/stress",
       "supports": [
         "stress and desire"
-      ]
+      ],
+      "topics": [
+        "wellbeing"
+      ],
+      "checked_at": "2026-12-06"
     },
     {
       "id": "female-libido",
@@ -324,7 +373,11 @@
         "individual variation",
         "tiredness",
         "body image"
-      ]
+      ],
+      "topics": [
+        "wellbeing"
+      ],
+      "checked_at": "2026-12-06"
     },
     {
       "id": "male-libido",
@@ -333,7 +386,11 @@
       "supports": [
         "medicines",
         "performance expectations"
-      ]
+      ],
+      "topics": [
+        "wellbeing"
+      ],
+      "checked_at": "2026-12-06"
     },
     {
       "id": "nhs-libido",
@@ -343,7 +400,11 @@
         "many causes",
         "new-parent changes",
         "professional help"
-      ]
+      ],
+      "topics": [
+        "wellbeing"
+      ],
+      "checked_at": "2026-12-06"
     },
     {
       "id": "sexual-response",
@@ -352,7 +413,11 @@
       "supports": [
         "anxiety",
         "sexual response"
-      ]
+      ],
+      "topics": [
+        "wellbeing"
+      ],
+      "checked_at": "2026-12-06"
     },
     {
       "id": "health-information",
@@ -361,7 +426,11 @@
       "supports": [
         "trusted authors",
         "limits of testimonials"
-      ]
+      ],
+      "topics": [
+        "care"
+      ],
+      "checked_at": "2026-12-06"
     },
     {
       "id": "healthdirect-content",
@@ -371,7 +440,11 @@
         "evidence",
         "attribution",
         "clinical review"
-      ]
+      ],
+      "topics": [
+        "care"
+      ],
+      "checked_at": "2026-12-06"
     },
     {
       "id": "esafety-image-faq",
@@ -379,7 +452,11 @@
       "url": "https://www.esafety.gov.au/key-topics/image-based-abuse/faq-about-image-based-abuse",
       "supports": [
         "onward sharing requires permission"
-      ]
+      ],
+      "topics": [
+        "care"
+      ],
+      "checked_at": "2026-12-06"
     },
     {
       "id": "esafety-image",
@@ -387,7 +464,11 @@
       "url": "https://www.esafety.gov.au/key-topics/image-based-abuse",
       "supports": [
         "reporting and support"
-      ]
+      ],
+      "topics": [
+        "care"
+      ],
+      "checked_at": "2026-12-06"
     },
     {
       "id": "painful-sex",
@@ -395,7 +476,11 @@
       "url": "https://www.healthdirect.gov.au/conditions/female-health/painful-sex-for-women",
       "supports": [
         "pain deserves assessment"
-      ]
+      ],
+      "topics": [
+        "care"
+      ],
+      "checked_at": "2026-12-06"
     },
     {
       "id": "doctor-questions",
@@ -404,7 +489,11 @@
       "supports": [
         "questions and medicines list",
         "clear explanations"
-      ]
+      ],
+      "topics": [
+        "care"
+      ],
+      "checked_at": "2026-12-06"
     },
     {
       "id": "question-builder",
@@ -412,7 +501,11 @@
       "url": "https://www.healthdirect.gov.au/question-builder",
       "supports": [
         "prepare questions"
-      ]
+      ],
+      "topics": [
+        "care"
+      ],
+      "checked_at": "2026-12-06"
     },
     {
       "id": "healthcare-rights",
@@ -420,7 +513,522 @@
       "url": "https://www.healthdirect.gov.au/healthcare-and-services/general-health/your-healthcare-rights",
       "supports": [
         "privacy of health information"
+      ],
+      "topics": [
+        "care"
+      ],
+      "checked_at": "2026-12-06"
+    },
+    {
+      "sourceid": "v34-health-internal",
+      "title": "Internal (female) condoms — NHS",
+      "url": "https://www.nhs.uk/contraception/methods-of-contraception/internal-condoms/",
+      "topics": [
+        "prevention"
+      ],
+      "checked_at": "2026-12-06"
+    },
+    {
+      "sourceid": "v34-health-douching",
+      "title": "Douching — Office on Women’s Health, U.S. Department of Health and Human Services",
+      "url": "https://womenshealth.gov/a-z-topics/douching",
+      "topics": [
+        "prevention"
+      ],
+      "checked_at": "2026-12-06"
+    },
+    {
+      "sourceid": "v34-health-shared-toys",
+      "title": "After sex: things you should know — Sexual Health St Helens NHS",
+      "url": "https://www.sexualhealthsthelens.nhs.uk/adult---after-sex",
+      "topics": [
+        "prevention"
+      ],
+      "checked_at": "2026-12-06"
+    },
+    {
+      "sourceid": "v34-health-prep",
+      "title": "Preventing HIV with PrEP — CDC",
+      "url": "https://www.cdc.gov/hiv/prevention/prep.html",
+      "topics": [
+        "prevention"
+      ],
+      "checked_at": "2026-12-06"
+    },
+    {
+      "sourceid": "v34-health-hcv-prevention",
+      "title": "Hepatitis C Prevention and Control — CDC",
+      "url": "https://www.cdc.gov/hepatitis-c/prevention/index.html",
+      "topics": [
+        "prevention",
+        "testing"
+      ],
+      "checked_at": "2026-12-06"
+    },
+    {
+      "sourceid": "v34-health-hiv-testing",
+      "title": "Getting Tested for HIV — CDC",
+      "url": "https://www.cdc.gov/hiv/testing/index.html",
+      "topics": [
+        "testing"
+      ],
+      "checked_at": "2026-12-06"
+    },
+    {
+      "sourceid": "v34-health-hcv-testing",
+      "title": "Testing for Hepatitis C — CDC",
+      "url": "https://www.cdc.gov/hepatitis-c/testing/",
+      "topics": [
+        "testing"
+      ],
+      "checked_at": "2026-12-06"
+    },
+    {
+      "sourceid": "v34-health-hpv-results",
+      "title": "Human Papillomavirus Infection: cervical cancer and screening counselling — CDC",
+      "url": "https://www.cdc.gov/std/treatment-guidelines/hpv-cancer.htm",
+      "topics": [
+        "testing"
+      ],
+      "checked_at": "2026-12-06"
+    },
+    {
+      "sourceid": "v34-health-self-collection",
+      "title": "Self-collection for cervical screening — Australian Government Department of Health, Disability and Ageing",
+      "url": "https://www.health.gov.au/our-work/NCSP-healthcare-provider-toolkit/cervical-screening-options/self-collection-for-cervical-screening",
+      "topics": [
+        "testing"
+      ],
+      "checked_at": "2026-12-06"
+    },
+    {
+      "sourceid": "v34-health-urinary",
+      "title": "Urinary system — Healthdirect Australia",
+      "url": "https://www.healthdirect.gov.au/anatomy/urinary-system",
+      "topics": [
+        "anatomy"
+      ],
+      "checked_at": "2026-12-06"
+    },
+    {
+      "sourceid": "v34-health-vulva",
+      "title": "Labia problems — Healthdirect Australia",
+      "url": "https://www.healthdirect.gov.au/conditions/female-health/labia-problems",
+      "topics": [
+        "anatomy"
+      ],
+      "checked_at": "2026-12-06"
+    },
+    {
+      "sourceid": "v34-health-fertilisation",
+      "title": "In Vitro Fertilisation: how IVF works — Cambridge IVF NHS",
+      "url": "https://www.cambridge-ivf.nhs.uk/your-journey/treatments/in-vitro-fertilisation-ivf/",
+      "topics": [
+        "anatomy"
+      ],
+      "checked_at": "2026-12-06"
+    },
+    {
+      "sourceid": "v34-health-scrotum",
+      "title": "Improving Sperm Quality: the effect of heat — Manchester University NHS Foundation Trust",
+      "url": "https://mft.nhs.uk/app/uploads/sites/4/2024/01/SMPIL-23-038-Healthy-Living-2026.pdf",
+      "topics": [
+        "anatomy"
+      ],
+      "checked_at": "2026-12-06"
+    },
+    {
+      "sourceid": "v34-health-pelvic-floor",
+      "title": "Pelvic floor exercises — Healthdirect Australia",
+      "url": "https://www.healthdirect.gov.au/conditions/female-health/pelvic-floor-exercises",
+      "topics": [
+        "anatomy"
+      ],
+      "checked_at": "2026-12-06"
+    },
+    {
+      "sourceid": "v34-health-bones",
+      "title": "Benefits and risks of hormone replacement therapy: preventing osteoporosis — NHS",
+      "url": "https://www.nhs.uk/medicines/hormone-replacement-therapy-hrt/benefits-and-risks-of-hormone-replacement-therapy-hrt/",
+      "topics": [
+        "life-stages"
+      ],
+      "checked_at": "2026-12-06"
+    },
+    {
+      "sourceid": "v34-health-hrt",
+      "title": "About hormone replacement therapy — NHS",
+      "url": "https://www.nhs.uk/medicines/hormone-replacement-therapy-hrt/about-hormone-replacement-therapy-hrt/",
+      "topics": [
+        "life-stages"
+      ],
+      "checked_at": "2026-12-06"
+    },
+    {
+      "sourceid": "v34-health-hysterectomy",
+      "title": "Hysterectomy — NHS",
+      "url": "https://www.nhs.uk/tests-and-treatments/hysterectomy/",
+      "topics": [
+        "life-stages"
+      ],
+      "checked_at": "2026-12-06"
+    },
+    {
+      "sourceid": "v34-health-postnatal",
+      "title": "Postnatal depression — Healthdirect Australia",
+      "url": "https://www.healthdirect.gov.au/life-stages/pregnancy-and-post-natal-health/postnatal-depression",
+      "topics": [
+        "life-stages"
+      ],
+      "checked_at": "2026-12-06"
+    },
+    {
+      "sourceid": "v34-health-bleeding",
+      "title": "Postmenopausal bleeding — NHS",
+      "url": "https://www.nhs.uk/symptoms/post-menopausal-bleeding/",
+      "topics": [
+        "life-stages"
+      ],
+      "checked_at": "2026-12-06"
+    },
+    {
+      "sourceid": "v34-health-osteoporosis",
+      "title": "Osteoporosis — NHS",
+      "url": "https://www.nhs.uk/conditions/osteoporosis/",
+      "topics": [
+        "life-stages"
+      ],
+      "checked_at": "2026-12-06"
+    },
+    {
+      "id": "v34-ourwatch-boundaries",
+      "title": "Our Watch — Helping young people understand boundaries",
+      "url": "https://www.ourwatch.org.au/parents-carers/helping-young-people-understand-boundaries",
+      "checked_at": "2026-12-06",
+      "topics": [
+        "consent",
+        "communication"
+      ],
+      "question_ids": [
+        "av-consent-12",
+        "av-communication-14"
+      ],
+      "supports": [
+        "Personal limits can vary between people and over time.",
+        "A boundary states personal needs and limits; it is not control of another person’s friendships, privacy or decisions."
+      ]
+    },
+    {
+      "id": "v34-consent-body-response",
+      "title": "Australian Government — Check your understanding of consent",
+      "url": "https://www.consent.gov.au/check-your-understanding",
+      "checked_at": "2026-12-06",
+      "topics": [
+        "consent"
+      ],
+      "question_ids": [
+        "av-consent-13"
+      ],
+      "supports": [
+        "Physical arousal does not establish consent."
+      ]
+    },
+    {
+      "id": "v34-healthdirect-disability",
+      "title": "Healthdirect Australia — Sex and disability",
+      "url": "https://www.healthdirect.gov.au/healthy-living/emotional-wellbeing/sex-and-disability",
+      "checked_at": "2026-12-06",
+      "topics": [
+        "consent"
+      ],
+      "question_ids": [
+        "av-consent-15"
+      ],
+      "supports": [
+        "A disabled adult who can consent makes their own intimacy choices; a carer may support rather than replace those choices."
+      ]
+    },
+    {
+      "id": "v34-nsw-accessible-communication",
+      "title": "NSW Health — Supporting people with disability",
+      "url": "https://www.health.nsw.gov.au/disability/Pages/supporting-people-with-disability.aspx",
+      "checked_at": "2026-12-06",
+      "topics": [
+        "consent"
+      ],
+      "question_ids": [
+        "av-consent-15"
+      ],
+      "supports": [
+        "Address the person directly, allow time, ask communication preferences and support participation in decisions."
+      ]
+    },
+    {
+      "id": "v34-esafety-digital-control",
+      "title": "eSafety Commissioner — Coercive control",
+      "url": "https://www.esafety.gov.au/key-topics/domestic-family-violence/coercive-control",
+      "checked_at": "2026-12-06",
+      "topics": [
+        "communication"
+      ],
+      "question_ids": [
+        "av-communication-11"
+      ],
+      "supports": [
+        "Pressuring someone for passcodes or account access can restrict privacy and independence."
+      ]
+    },
+    {
+      "id": "v34-nhs-relationships",
+      "title": "NHS — Maintaining healthy relationships and mental wellbeing",
+      "url": "https://www.nhs.uk/every-mind-matters/lifes-challenges/maintaining-healthy-relationships-and-mental-wellbeing/",
+      "checked_at": "2026-12-06",
+      "topics": [
+        "communication"
+      ],
+      "question_ids": [
+        "av-communication-12"
+      ],
+      "supports": [
+        "Take time out when a discussion cannot stay calm, then talk again when calmer."
+      ]
+    },
+    {
+      "id": "v34-victoria-communication",
+      "title": "Better Health Channel, Victorian Government — Relationships and communication",
+      "url": "https://www.betterhealth.vic.gov.au/health/healthyliving/relationships-and-communication/",
+      "checked_at": "2026-12-06",
+      "topics": [
+        "communication"
+      ],
+      "question_ids": [
+        "av-communication-12",
+        "av-communication-13"
+      ],
+      "supports": [
+        "Describe what happened, how it affects you and what you need using I statements.",
+        "Avoid judging the other person and take time out if too angry to talk."
+      ]
+    },
+    {
+      "id": "v34-1800respect-safety",
+      "title": "1800RESPECT — Safety planning",
+      "url": "https://1800respect.org.au/help-and-support/safety-planning",
+      "checked_at": "2026-12-06",
+      "topics": [
+        "communication"
+      ],
+      "question_ids": [
+        "av-communication-15"
+      ],
+      "supports": [
+        "Safety plans should reflect the person’s individual situation and can be developed with specialist support."
+      ]
+    },
+    {
+      "id": "v34-1800respect-device-safety",
+      "title": "1800RESPECT — Device safety",
+      "url": "https://1800respect.org.au/help-and-support/technology-and-safety/devices",
+      "checked_at": "2026-12-06",
+      "topics": [
+        "communication"
+      ],
+      "question_ids": [
+        "av-communication-15"
+      ],
+      "supports": [
+        "Consider safer communication and seek support before changing devices or accounts when abuse may make changes unsafe."
+      ]
+    },
+    {
+      "id": "v34-wa-porn-literacy",
+      "title": "WA Department of Health, Get the Facts — Pornography and sexual expectations",
+      "url": "https://www.getthefacts.health.wa.gov.au/keeping-safe/porn-whats-the-issue",
+      "checked_at": "2026-12-06",
+      "topics": [
+        "wellbeing"
+      ],
+      "question_ids": [
+        "av-wellbeing-11"
+      ],
+      "supports": [
+        "Pornography is produced as entertainment and may omit consent, communication and safer-sex practices."
+      ]
+    },
+    {
+      "id": "v34-healthdirect-erections",
+      "title": "Healthdirect Australia — Erectile dysfunction",
+      "url": "https://www.healthdirect.gov.au/conditions/male-health/erectile-dysfunction",
+      "checked_at": "2026-12-06",
+      "topics": [
+        "wellbeing"
+      ],
+      "question_ids": [
+        "av-wellbeing-12",
+        "av-wellbeing-13"
+      ],
+      "supports": [
+        "Alcohol and smoking can contribute to erectile difficulties.",
+        "Erection difficulties have multiple possible physical and psychological factors and require individual assessment when persistent."
+      ]
+    },
+    {
+      "id": "v34-nhs-asexuality-glossary",
+      "title": "Hull University Teaching Hospitals NHS Trust — LGBTQIA+ glossary",
+      "url": "https://www.hull.nhs.uk/lgbtqia/lgbtqia-glossary/",
+      "checked_at": "2026-12-06",
+      "topics": [
+        "wellbeing"
+      ],
+      "question_ids": [
+        "av-wellbeing-14"
+      ],
+      "supports": [
+        "Some asexual people experience romantic attraction and some do not."
+      ]
+    },
+    {
+      "id": "v34-nhs-asexuality-appointments",
+      "title": "Derbyshire Community Health Services NHS Foundation Trust — Asexuality and medical appointments",
+      "url": "https://dchs.nhs.uk/my_dchs/show-me/staff-news-my-download/asexuality-and-medical-appointments-guide-dchs-colleagues",
+      "checked_at": "2026-12-06",
+      "topics": [
+        "wellbeing"
+      ],
+      "question_ids": [
+        "av-wellbeing-14"
+      ],
+      "supports": [
+        "Asexuality relates to little or no sexual attraction; romantic attraction and emotional intimacy can be separate."
+      ]
+    },
+    {
+      "id": "v34-wa-masturbation",
+      "title": "WA Department of Health, Get the Facts — Masturbation",
+      "url": "https://www.getthefacts.health.wa.gov.au/our-bodies/masturbation",
+      "checked_at": "2026-12-06",
+      "topics": [
+        "wellbeing"
+      ],
+      "question_ids": [
+        "av-wellbeing-15"
+      ],
+      "supports": [
+        "People with and without partners may masturbate, and choosing whether and how often is personal."
+      ]
+    },
+    {
+      "id": "v34-tga-complementary",
+      "title": "Therapeutic Goods Administration — Understanding complementary medicines",
+      "url": "https://www.tga.gov.au/news/blog/understanding-complementary-medicines",
+      "checked_at": "2026-12-06",
+      "topics": [
+        "care"
+      ],
+      "question_ids": [
+        "av-care-11"
+      ],
+      "supports": [
+        "Natural and non-prescription products can have side effects and medicine interactions."
+      ]
+    },
+    {
+      "id": "v34-healthdirect-ai-literacy",
+      "title": "Healthdirect Australia — Using AI to better understand health information",
+      "url": "https://www.healthdirect.gov.au/healthcare-and-services/general-health/using-ai-to-understand-health-infographic",
+      "checked_at": "2026-12-06",
+      "topics": [
+        "care"
+      ],
+      "question_ids": [
+        "av-care-12"
+      ],
+      "supports": [
+        "AI information may be incorrect or outdated and should not replace diagnosis or treatment decisions by a healthcare professional."
+      ]
+    },
+    {
+      "id": "v34-commission-ask-share-know",
+      "title": "Australian Commission on Safety and Quality in Health Care — Ask Share Know",
+      "url": "https://www.safetyandquality.gov.au/supporting-your-health-care/ask-share-know",
+      "checked_at": "2026-12-06",
+      "topics": [
+        "care"
+      ],
+      "question_ids": [
+        "av-care-13"
+      ],
+      "supports": [
+        "Discuss options, likely benefits and harms, and the person’s goals and preferences."
+      ]
+    },
+    {
+      "id": "v34-commission-shared-decisions",
+      "title": "Australian Commission on Safety and Quality in Health Care — Shared decision making",
+      "url": "https://www.safetyandquality.gov.au/clinical-topics/shared-decision-making",
+      "checked_at": "2026-12-06",
+      "topics": [
+        "care"
+      ],
+      "question_ids": [
+        "av-care-13"
+      ],
+      "supports": [
+        "Use evidence and what matters to the patient to compare reasonable care options."
+      ]
+    },
+    {
+      "id": "v34-healthdirect-gp-language",
+      "title": "Healthdirect Australia — The role of a GP",
+      "url": "https://www.healthdirect.gov.au/healthcare-and-services/roles-and-specialties/the-role-of-a-gp",
+      "checked_at": "2026-12-06",
+      "topics": [
+        "care"
+      ],
+      "question_ids": [
+        "av-care-14"
+      ],
+      "supports": [
+        "Patients can ask a GP to arrange language interpreting support."
+      ]
+    },
+    {
+      "id": "v34-commission-accessible-consent",
+      "title": "Australian Commission on Safety and Quality in Health Care — Making informed choices",
+      "url": "https://www.safetyandquality.gov.au/your-rights/making-informed-choices-informed-consent",
+      "checked_at": "2026-12-06",
+      "topics": [
+        "care"
+      ],
+      "question_ids": [
+        "av-care-14"
+      ],
+      "supports": [
+        "Patients can request an interpreter and explain their communication needs."
+      ]
+    },
+    {
+      "id": "v34-gmc-chaperone",
+      "title": "General Medical Council — Intimate examinations and chaperones",
+      "url": "https://www.gmc-uk.org/professional-standards/the-professional-standards/intimate-examinations-and-Chaperones/intimate-examinations-and-chaperones",
+      "checked_at": "2026-12-06",
+      "topics": [
+        "care"
+      ],
+      "question_ids": [
+        "av-care-15"
+      ],
+      "supports": [
+        "A trained chaperone is an impartial observer who supports dignity.",
+        "The patient still needs an explanation and consent; a chosen friend or advocate has a separate personal-support role."
       ]
     }
+  ],
+  "review_notes": [
+    "The dinner and public-affection scenarios apply the cited general principles of voluntary consent and personal boundaries; they are original educational scenarios, not quotations.",
+    "Communication support is discussed for an adult explicitly described as understanding the decision; no assumption of incapacity or substitute sexual consent is made.",
+    "Unsafe-relationship scenarios prioritise individual safety planning rather than confrontation or couples counselling.",
+    "Asexuality is described from specialist NHS sources and is not diagnosed from a libido symptom.",
+    "No medicine doses, fixed legal consent ages, legal conclusions or promises of treatment success are included."
   ]
 }

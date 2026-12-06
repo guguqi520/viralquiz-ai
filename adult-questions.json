@@ -1,5 +1,5 @@
 {
-  "version": "3.3",
+  "version": "3.4",
   "source": "ai-assisted-source-checked",
   "review_status": "source-checked",
   "updated": "2026-12-06",
@@ -485,6 +485,250 @@
       "difficulty": "easy"
     },
     {
+      "id": "av-consent-11",
+      "category": "consent",
+      "question": [
+        "Two adults agree to an intimate video call. One wants to record it. What is needed before recording?",
+        "两位成年人同意进行私密视频通话，其中一人想录制。录制前还需要什么？"
+      ],
+      "options": [
+        [
+          "Separate, freely given permission to make the recording",
+          "另行取得对录制本身的自愿同意"
+        ],
+        [
+          "Permission only if the recording will be posted publicly",
+          "只有准备公开发布时才需要同意"
+        ],
+        [
+          "A promise to keep the file on one personal device",
+          "承诺只把文件留在自己的设备上"
+        ],
+        [
+          "The original agreement to the live call is sufficient",
+          "原先同意视频通话就已经足够"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "Agreeing to a live interaction does not also authorise recording or screenshots. Ask about recording specifically, including what will happen to the file.",
+        "同意实时互动，不等于同时同意录制或截屏。应单独询问是否可以录制，并说明文件将如何处理。"
+      ],
+      "visual": {
+        "kind": "privacy",
+        "labels": [
+          [
+            "A video call",
+            "视频通话"
+          ],
+          [
+            "A record button",
+            "录制按钮"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.esafety.gov.au/key-topics/staying-safe/consent"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "id": "av-consent-12",
+      "category": "consent",
+      "question": [
+        "A partner enjoys holding hands at home but declines at a work event. What is the most respectful interpretation?",
+        "伴侣在家喜欢牵手，却不愿在工作活动中牵手。怎样理解最尊重对方？"
+      ],
+      "options": [
+        [
+          "Their private affection proves the public boundary is unnecessary",
+          "私下愿意亲近就说明公开场合的边界没有必要"
+        ],
+        [
+          "Their comfort and privacy preferences may differ by setting",
+          "对方的舒适感与隐私偏好可能因场合不同而变化"
+        ],
+        [
+          "The refusal reliably shows they no longer care about the relationship",
+          "拒绝足以证明对方已不在意这段关系"
+        ],
+        [
+          "The couple should test the boundary in front of colleagues",
+          "双方应该在同事面前试探一下这条边界"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "A person's boundaries can depend on the situation. Respect the stated limit instead of treating it as proof of their feelings or assuming private agreement applies everywhere.",
+        "个人边界可能随情境而不同。应尊重明确表达的界限，不把它当成感情的证明，也不默认私下的同意适用于所有场合。"
+      ],
+      "visual": {
+        "kind": "consent",
+        "labels": [
+          [
+            "At home",
+            "在家中"
+          ],
+          [
+            "A work event",
+            "工作活动"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.ourwatch.org.au/parents-carers/helping-young-people-understand-boundaries",
+        "https://www.consent.gov.au/conversation-guides"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "id": "av-consent-13",
+      "category": "consent",
+      "question": [
+        "An adult notices a partner's physical arousal but has not checked whether they want intimacy. What does that response establish?",
+        "一位成年人注意到伴侣出现生理兴奋反应，但尚未确认对方是否愿意亲密接触。这种反应能说明什么？"
+      ],
+      "options": [
+        [
+          "It is enough to establish consent if the couple already knows each other",
+          "如果双方早已认识，就足以认定同意"
+        ],
+        [
+          "It is more reliable than what the partner says they want",
+          "它比伴侣亲口表达的意愿更可靠"
+        ],
+        [
+          "It does not establish consent; a physical response can be involuntary",
+          "它不能证明同意，因为生理反应可能不受意志控制"
+        ],
+        [
+          "It establishes consent to touch, though not to any other activity",
+          "它代表同意触碰，只是不代表同意其他行为"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "Bodily responses and a person's willing agreement are different. Physical arousal does not replace checking what the person freely wants.",
+        "身体反应与自愿同意是两回事。出现生理兴奋，不能代替确认对方真实、自主的意愿。"
+      ],
+      "visual": {
+        "kind": "consent",
+        "labels": [
+          [
+            "A body response",
+            "身体反应"
+          ],
+          [
+            "An interaction",
+            "一次互动"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.consent.gov.au/check-your-understanding",
+        "https://rainn.org/5-rules-for-getting-consent/"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "id": "av-consent-14",
+      "category": "consent",
+      "question": [
+        "After a date pays for dinner, the other adult feels they owe intimate contact. Which principle applies?",
+        "约会时对方付了晚餐钱，另一位成年人因此觉得自己有义务亲密接触。哪条原则适用？"
+      ],
+      "options": [
+        [
+          "They should repay the bill before they are allowed to decline",
+          "必须先还清餐费，才可以拒绝"
+        ],
+        [
+          "They should agree to a smaller intimate gesture as a compromise",
+          "应该同意较轻程度的亲密行为作为折中"
+        ],
+        [
+          "Accepting the meal creates an expectation they should fulfil once",
+          "接受请客就意味着应当满足对方一次期待"
+        ],
+        [
+          "They can appreciate the meal without owing any intimate activity",
+          "可以感谢对方请客，同时不承担任何亲密行为义务"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "Consent must be freely chosen. A gift, favour or paid meal does not create permission to touch someone or a debt of intimacy.",
+        "同意必须来自自由选择。礼物、帮助或请客，都不能换来触碰他人的许可，也不会产生亲密行为的欠债。"
+      ],
+      "visual": {
+        "kind": "consent",
+        "labels": [
+          [
+            "Dinner",
+            "一顿晚餐"
+          ],
+          [
+            "An expectation",
+            "一种期待"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.consent.gov.au/conversation-guides",
+        "https://rainn.org/5-rules-for-getting-consent/"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-consent-15",
+      "category": "consent",
+      "question": [
+        "An adult understands an intimacy decision and uses a communication aid. What supports their own consent choice?",
+        "一位成年人能够理解亲密行为的决定，但需要辅助沟通工具。怎样支持其自主表达同意或拒绝？"
+      ],
+      "options": [
+        [
+          "Address them directly, use their preferred communication method and allow time",
+          "直接与本人交流，采用其偏好的沟通方式，并留出时间"
+        ],
+        [
+          "Ask a support person to make the intimacy decision instead",
+          "让支持人员替本人作出亲密行为决定"
+        ],
+        [
+          "Treat difficulty speaking as proof that they cannot decide",
+          "把口头表达困难视为不能作决定的证明"
+        ],
+        [
+          "Skip the question if their device makes the conversation slower",
+          "如果工具使交流变慢，就跳过询问"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "Needing communication support is not the same as being unable to make a choice. Accessible communication should help the adult express their own decision, rather than replace it.",
+        "需要沟通支持，不等于无法自主选择。无障碍沟通应帮助成年人表达自己的决定，而不是由别人代替其决定。"
+      ],
+      "visual": {
+        "kind": "communication",
+        "labels": [
+          [
+            "Two adults",
+            "两位成年人"
+          ],
+          [
+            "A communication aid",
+            "辅助沟通工具"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.healthdirect.gov.au/healthy-living/emotional-wellbeing/sex-and-disability",
+        "https://www.health.nsw.gov.au/disability/Pages/supporting-people-with-disability.aspx"
+      ],
+      "difficulty": "medium"
+    },
+    {
       "id": "av-communication-01",
       "category": "communication",
       "question": [
@@ -965,6 +1209,248 @@
       },
       "sources": [
         "https://www.relationships.org.au/document/how-can-you-improve-your-relationship/"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "id": "av-communication-11",
+      "category": "communication",
+      "question": [
+        "A partner says sharing every account password is necessary to prove trust. What is a healthy digital boundary?",
+        "伴侣说必须分享所有账号密码才能证明信任。哪种数码边界更健康？"
+      ],
+      "options": [
+        [
+          "Exchange passwords so neither person can reasonably object",
+          "互换密码，让双方都没有理由反对"
+        ],
+        [
+          "Recognise that each person can keep private accounts without proving disloyalty",
+          "认可每个人都可以保留账号隐私，这不代表不忠"
+        ],
+        [
+          "Give temporary access whenever one partner feels jealous",
+          "只要一方嫉妒，就提供临时访问权限"
+        ],
+        [
+          "Allow access only to messages involving people the partner dislikes",
+          "只开放涉及伴侣不喜欢的人的聊天记录"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "Trust does not require unrestricted account access. Pressure to hand over passwords or allow monitoring can undermine privacy and independence.",
+        "信任不要求无限制地开放账号。施压索取密码或要求监控，可能损害个人隐私和自主性。"
+      ],
+      "visual": {
+        "kind": "privacy",
+        "labels": [
+          [
+            "Two accounts",
+            "两个账号"
+          ],
+          [
+            "A request",
+            "一个要求"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.esafety.gov.au/key-topics/domestic-family-violence/coercive-control"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "id": "av-communication-12",
+      "category": "communication",
+      "question": [
+        "In a safe relationship, an argument is becoming too heated to discuss calmly. Which request uses a constructive pause?",
+        "在安全的伴侣关系中，争论变得激烈，双方难以冷静讨论。哪种暂停请求更有建设性？"
+      ],
+      "options": [
+        [
+          "“I am leaving this issue unresolved until you admit I am right.”",
+          "“你承认我对了之前，这件事就一直搁着。”"
+        ],
+        [
+          "“We should keep arguing now so that taking a break is not avoidance.”",
+          "“我们现在必须继续争论，休息就是逃避。”"
+        ],
+        [
+          "“I need time to calm down. Can we agree when to return to this?”",
+          "“我需要时间冷静。我们能约好何时再谈吗？”"
+        ],
+        [
+          "“Let us drop this permanently because we both feel upset.”",
+          "“既然都不高兴，这件事以后就永远不提了。”"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "Taking time out can help when calm discussion is difficult. Planning to return makes the pause different from using silence to punish or avoid the issue indefinitely.",
+        "难以冷静讨论时，暂时休息可能有帮助。约定之后再谈，可以避免把暂停变成惩罚性的沉默或无限期逃避。"
+      ],
+      "visual": {
+        "kind": "communication",
+        "labels": [
+          [
+            "A disagreement",
+            "一次分歧"
+          ],
+          [
+            "Strong feelings",
+            "强烈情绪"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.nhs.uk/every-mind-matters/lifes-challenges/maintaining-healthy-relationships-and-mental-wellbeing/",
+        "https://www.betterhealth.vic.gov.au/health/healthyliving/relationships-and-communication/"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "id": "av-communication-13",
+      "category": "communication",
+      "question": [
+        "A partner changes shared plans without sending a message. Which opening expresses a feeling and a clear request without assigning blame?",
+        "伴侣改变了共同计划，却没有发消息。哪种开场能表达感受并提出明确请求，同时避免责备？"
+      ],
+      "options": [
+        [
+          "“You never care about my time, even when you say you do.”",
+          "“你从不在乎我的时间，嘴上说在乎也没用。”"
+        ],
+        [
+          "“Anyone would know that a decent partner would send a message.”",
+          "“谁都知道，合格的伴侣就应该发消息。”"
+        ],
+        [
+          "“I feel that you are selfish whenever you change a plan.”",
+          "“每次你改变计划，我都觉得你很自私。”"
+        ],
+        [
+          "“I felt worried when the plan changed. Could you message me next time?”",
+          "“计划改变时我很担心。下次能给我发条消息吗？”"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "An effective ‘I’ statement describes your experience and need. Adding ‘I feel’ before a judgement about someone's character still communicates blame.",
+        "有效的“我”陈述说明自己的体验和需要。仅仅在对他人人格的评价前加上“我觉得”，仍然是在责备。"
+      ],
+      "visual": {
+        "kind": "communication",
+        "labels": [
+          [
+            "Changed plans",
+            "计划改变"
+          ],
+          [
+            "A conversation",
+            "一场对话"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.betterhealth.vic.gov.au/health/healthyliving/relationships-and-communication/"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "id": "av-communication-14",
+      "category": "communication",
+      "question": [
+        "Which statement describes a personal boundary rather than trying to control a partner's choices?",
+        "哪句话是在表达个人边界，而不是试图控制伴侣的选择？"
+      ],
+      "options": [
+        [
+          "“I will step away from an online conversation if it becomes insulting.”",
+          "“如果网络对话出现侮辱，我会退出这场对话。”"
+        ],
+        [
+          "“You may not keep friends I dislike on your social accounts.”",
+          "“你的社交账号不能保留我不喜欢的朋友。”"
+        ],
+        [
+          "“You must show me your messages whenever I feel uncertain.”",
+          "“只要我不安心，你就必须让我看聊天记录。”"
+        ],
+        [
+          "“You must share your location whenever I ask, because that is my boundary.”",
+          "“只要我要求，你就必须共享位置，因为这是我的边界。”"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "A boundary communicates your own limits and choices. Calling a demand a boundary does not make controlling another person's friendships or privacy respectful.",
+        "边界用于表达自己的限制和选择。把要求称作“边界”，并不会让控制他人的友谊或隐私变得尊重。"
+      ],
+      "visual": {
+        "kind": "privacy",
+        "labels": [
+          [
+            "Online choices",
+            "网络选择"
+          ],
+          [
+            "Four statements",
+            "四种说法"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.ourwatch.org.au/parents-carers/helping-young-people-understand-boundaries"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "id": "av-communication-15",
+      "category": "communication",
+      "question": [
+        "An adult fears their partner may hurt them if they set a boundary. What should guide the next step?",
+        "一位成年人担心，表达边界可能招致伴侣伤害。下一步应优先考虑什么？"
+      ],
+      "options": [
+        [
+          "Confront the partner alone before involving anyone else",
+          "先单独质问伴侣，再考虑是否让别人介入"
+        ],
+        [
+          "Seek specialist support safely and plan around their individual situation",
+          "在安全条件下寻求专业支持，并按个人情况制定安全计划"
+        ],
+        [
+          "Treat the fear as a routine disagreement that only needs clearer wording",
+          "把恐惧当成只需换种说法就能解决的普通分歧"
+        ],
+        [
+          "Disclose every help-seeking plan to the partner to show openness",
+          "为了表示坦诚，把所有求助计划都告诉伴侣"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "Fear of harm calls for attention to safety, not just a communication technique. Specialist services can help consider safer ways to seek support and make an individual plan.",
+        "担心受到伤害时，需要关注安全，而不只是沟通技巧。专业服务可以帮助评估更安全的求助方式，并制定适合个人情况的计划。"
+      ],
+      "visual": {
+        "kind": "care",
+        "labels": [
+          [
+            "A difficult choice",
+            "艰难的选择"
+          ],
+          [
+            "A concern",
+            "一项顾虑"
+          ]
+        ]
+      },
+      "sources": [
+        "https://1800respect.org.au/help-and-support/safety-planning",
+        "https://1800respect.org.au/help-and-support/technology-and-safety/devices"
       ],
       "difficulty": "medium"
     },
@@ -1454,6 +1940,246 @@
       "difficulty": "medium"
     },
     {
+      "id": "av-prevention-11",
+      "category": "prevention",
+      "question": [
+        "Two adults plan to use an internal condom and an external condom at the same time. What should they know?",
+        "两位成年人打算同时使用内用避孕套和外用避孕套。他们需要了解什么？"
+      ],
+      "options": [
+        [
+          "Use one type at a time; using both together can cause tearing.",
+          "一次使用一种；同时使用两种可能造成破裂。"
+        ],
+        [
+          "Using both provides double the protection.",
+          "同时使用可获得双倍保护。"
+        ],
+        [
+          "Using different materials makes the combination safe.",
+          "只要材质不同，同时使用就安全。"
+        ],
+        [
+          "Adding lubricant removes all risk from using both.",
+          "添加润滑剂就能消除同时使用的全部风险。"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "Internal and external condoms should not be used together. Follow the instructions for the single type chosen.",
+        "内用和外用避孕套不应同时使用。应按所选一种产品的说明使用。"
+      ],
+      "visual": {
+        "kind": "barrier",
+        "labels": [
+          [
+            "Product choices",
+            "产品选择"
+          ],
+          [
+            "Read the packet",
+            "查看说明"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.nhs.uk/contraception/methods-of-contraception/internal-condoms/"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "id": "av-prevention-12",
+      "category": "prevention",
+      "question": [
+        "An advert claims that vaginal douching after sex prevents STIs. Which assessment is accurate?",
+        "一则广告声称性交后冲洗阴道内部可以预防性传播感染。哪项判断准确？"
+      ],
+      "options": [
+        [
+          "It prevents infection if done immediately afterwards.",
+          "只要事后立即冲洗，就能预防感染。"
+        ],
+        [
+          "It does not prevent STIs and can disturb the normal vaginal bacteria.",
+          "它不能预防性传播感染，还可能扰乱阴道正常菌群。"
+        ],
+        [
+          "It protects against bacterial STIs when plain water is used.",
+          "使用清水冲洗可以预防细菌性传播感染。"
+        ],
+        [
+          "It offers the same protection as a physical barrier.",
+          "它能提供与物理屏障相同的防护。"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "Douching means washing inside the vagina. It does not prevent STIs and can upset the balance of bacteria that helps protect vaginal health.",
+        "阴道冲洗是指清洗阴道内部。这不能预防性传播感染，并可能破坏有助于维护阴道健康的菌群平衡。"
+      ],
+      "visual": {
+        "kind": "care",
+        "labels": [
+          [
+            "A product claim",
+            "一项产品宣传"
+          ],
+          [
+            "Check the facts",
+            "核对事实"
+          ]
+        ]
+      },
+      "sources": [
+        "https://womenshealth.gov/a-z-topics/douching"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "id": "av-prevention-13",
+      "category": "prevention",
+      "question": [
+        "Two adults choose to share a sex toy. Which hygiene plan best reduces infection risk?",
+        "两位成年人决定共用性用品。哪种清洁做法更有助于降低感染风险？"
+      ],
+      "options": [
+        [
+          "Keep the same condom on it as it passes between people.",
+          "在不同使用者之间传递时，保留同一个避孕套。"
+        ],
+        [
+          "Clean it only before storing it at the end of the day.",
+          "只在当天结束收纳前清洁。"
+        ],
+        [
+          "Clean it as directed and use a new condom for each person when suitable.",
+          "按产品说明清洁；适用时，每换一人使用就更换新的避孕套。"
+        ],
+        [
+          "Skip cleaning if both people feel healthy.",
+          "如果双方感觉健康，就不必清洁。"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "Shared toys can carry infection. Follow the manufacturer’s cleaning instructions and change any condom covering between users.",
+        "共用性用品可能传播感染。应遵循厂家清洁说明，并在更换使用者时更换覆盖的避孕套。"
+      ],
+      "visual": {
+        "kind": "care",
+        "labels": [
+          [
+            "Shared items",
+            "共用品"
+          ],
+          [
+            "A health choice",
+            "健康选择"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.sexualhealthsthelens.nhs.uk/adult---after-sex"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "id": "av-prevention-14",
+      "category": "prevention",
+      "question": [
+        "An adult taking HIV PrEP asks what protection it provides. Which statement is accurate?",
+        "一位正在使用HIV暴露前预防药物（PrEP）的成年人想了解其防护作用。哪项说法准确？"
+      ],
+      "options": [
+        [
+          "It prevents HIV and all other STIs, but not pregnancy.",
+          "它能预防HIV和所有其他性传播感染，但不能避孕。"
+        ],
+        [
+          "It prevents HIV and pregnancy, but not other STIs.",
+          "它能预防HIV和怀孕，但不能预防其他性传播感染。"
+        ],
+        [
+          "It is only a treatment for an existing HIV infection.",
+          "它仅用于治疗已经存在的HIV感染。"
+        ],
+        [
+          "It reduces HIV risk but does not prevent other STIs or pregnancy.",
+          "它可降低HIV感染风险，但不能预防其他性传播感染或怀孕。"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "PrEP is medicine used to prevent HIV. Its protection does not extend to other STIs or pregnancy; these need separate prevention planning.",
+        "PrEP是用于预防HIV感染的药物。它的防护范围不包括其他性传播感染或怀孕，这些需要另行考虑预防措施。"
+      ],
+      "visual": {
+        "kind": "care",
+        "labels": [
+          [
+            "A medicine question",
+            "用药问题"
+          ],
+          [
+            "Protection choices",
+            "防护选择"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.cdc.gov/hiv/prevention/prep.html"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "id": "av-prevention-15",
+      "category": "prevention",
+      "question": [
+        "Why should adults avoid sharing razors, even with a partner they live with?",
+        "为什么成年人即使与伴侣同住，也应避免共用剃须刀？"
+      ],
+      "options": [
+        [
+          "A razor can carry blood that transmits infections such as hepatitis C.",
+          "剃须刀可能携带血液，从而传播丙型肝炎等感染。"
+        ],
+        [
+          "Only a razor with clearly visible red blood can carry infection.",
+          "只有带有明显红色血迹的剃须刀才可能传播感染。"
+        ],
+        [
+          "A quick rinse with water makes a used razor sterile.",
+          "用水快速冲一下就能使使用过的剃须刀无菌。"
+        ],
+        [
+          "Sharing a home prevents blood-borne infection between partners.",
+          "同住能阻止伴侣之间传播血源性感染。"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "Hepatitis C can spread through contact with infected blood, including on shared razors. Personal shaving equipment should not be shared.",
+        "丙型肝炎可通过接触受感染血液传播，包括共用剃须刀上的血液。个人剃须用品不应共用。"
+      ],
+      "visual": {
+        "kind": "care",
+        "labels": [
+          [
+            "Daily routines",
+            "日常习惯"
+          ],
+          [
+            "Shared belongings",
+            "共用物品"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.cdc.gov/hepatitis-c/prevention/index.html"
+      ],
+      "difficulty": "medium"
+    },
+    {
       "id": "av-testing-01",
       "category": "testing",
       "question": [
@@ -1934,6 +2660,246 @@
       "difficulty": "easy"
     },
     {
+      "id": "av-testing-11",
+      "category": "testing",
+      "question": [
+        "An adult assumes their hepatitis B vaccination also protects against hepatitis C. What is the correct distinction?",
+        "一位成年人认为接种乙肝疫苗也能预防丙肝。正确的区别是什么？"
+      ],
+      "options": [
+        [
+          "The hepatitis B vaccine protects against every hepatitis virus.",
+          "乙肝疫苗能预防所有肝炎病毒。"
+        ],
+        [
+          "They are different infections, and there is currently no hepatitis C vaccine.",
+          "它们是不同的感染，目前没有用于预防丙肝的疫苗。"
+        ],
+        [
+          "A hepatitis C booster is routinely part of hepatitis B vaccination.",
+          "丙肝加强针通常包含在乙肝疫苗接种中。"
+        ],
+        [
+          "Hepatitis B and hepatitis C are two names for the same infection.",
+          "乙肝和丙肝是同一种感染的两个名称。"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "Hepatitis B and C are caused by different viruses. Hepatitis C has no preventive vaccine, so hepatitis B vaccination cannot be assumed to cover it.",
+        "乙肝和丙肝由不同病毒引起。丙肝目前没有预防性疫苗，不能认为接种乙肝疫苗也能防丙肝。"
+      ],
+      "visual": {
+        "kind": "test",
+        "labels": [
+          [
+            "Vaccine records",
+            "接种记录"
+          ],
+          [
+            "Compare protection",
+            "比较防护"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.cdc.gov/hepatitis-c/prevention/index.html"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-testing-12",
+      "category": "testing",
+      "question": [
+        "An HIV self-test gives a positive result. Which next step is appropriate?",
+        "HIV自检出现阳性结果。哪项下一步做法合适？"
+      ],
+      "options": [
+        [
+          "Treat the self-test alone as a confirmed diagnosis.",
+          "仅凭这次自检就认定已确诊。"
+        ],
+        [
+          "Disregard the result if there are no symptoms.",
+          "如果没有症状，就忽略结果。"
+        ],
+        [
+          "Arrange follow-up testing with a healthcare professional to confirm it.",
+          "联系医疗专业人员，安排后续检测以确认结果。"
+        ],
+        [
+          "Use a partner’s negative result to cancel out this result.",
+          "用伴侣的阴性结果来否定这次结果。"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "A positive HIV self-test needs confirmatory testing through a healthcare service. The self-test result alone is not the final diagnosis.",
+        "HIV自检阳性后，需要通过医疗机构进行确认检测。单次自检结果本身不等于最终诊断。"
+      ],
+      "visual": {
+        "kind": "test",
+        "labels": [
+          [
+            "A test result",
+            "一项检测结果"
+          ],
+          [
+            "Next steps",
+            "后续步骤"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.cdc.gov/hiv/testing/index.html"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "id": "av-testing-13",
+      "category": "testing",
+      "question": [
+        "Why may a clinician order an HCV RNA test after a positive hepatitis C antibody test?",
+        "丙肝抗体检测阳性后，医生为什么可能进一步安排HCV RNA检测？"
+      ],
+      "options": [
+        [
+          "To identify the exact date the infection began",
+          "确定感染开始的准确日期"
+        ],
+        [
+          "To identify which person passed on the infection",
+          "确定是哪一个人传播了感染"
+        ],
+        [
+          "To measure protection from a hepatitis C vaccine",
+          "测量丙肝疫苗提供的保护程度"
+        ],
+        [
+          "To check whether the virus is currently present in the blood",
+          "检查血液中目前是否存在病毒"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "Hepatitis C antibodies can remain after an infection has cleared. An HCV RNA test looks for the virus itself to help determine whether infection is current.",
+        "丙肝感染消退后，抗体仍可能存在。HCV RNA检测寻找病毒本身的遗传物质，有助于判断目前是否仍有感染。"
+      ],
+      "visual": {
+        "kind": "test",
+        "labels": [
+          [
+            "Two different tests",
+            "两种不同检测"
+          ],
+          [
+            "Reading results",
+            "理解结果"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.cdc.gov/hepatitis-c/testing/"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "id": "av-testing-14",
+      "category": "testing",
+      "question": [
+        "An adult in a long-term relationship has a new positive HPV result. What can that result establish about when the infection began?",
+        "一位处于长期伴侣关系的成年人新近查出HPV阳性。这一结果能说明感染何时开始吗？"
+      ],
+      "options": [
+        [
+          "It cannot reliably show when the infection began or which partner it came from.",
+          "它不能可靠地判断感染开始的时间，或来自哪位伴侣。"
+        ],
+        [
+          "It proves the infection happened during the last week.",
+          "它能证明感染发生在最近一周。"
+        ],
+        [
+          "It proves the current partner recently acquired HPV.",
+          "它能证明现任伴侣最近才感染HPV。"
+        ],
+        [
+          "It proves the infection began after the last negative test.",
+          "它能证明感染一定始于上次阴性检测之后。"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "HPV can become detectable again long after the initial exposure. A positive result does not reliably date the infection or identify its source.",
+        "初次接触HPV很久之后，病毒仍可能再次被检出。阳性结果不能可靠地确定感染时间或来源。"
+      ],
+      "visual": {
+        "kind": "test",
+        "labels": [
+          [
+            "A result discussion",
+            "结果沟通"
+          ],
+          [
+            "A shared question",
+            "共同疑问"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.cdc.gov/std/treatment-guidelines/hpv-cancer.htm"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "id": "av-testing-15",
+      "category": "testing",
+      "question": [
+        "In Australia’s cervical screening programme, what limitation of a self-collected vaginal sample should a person understand?",
+        "在澳大利亚宫颈筛查项目中，自行采集阴道样本有什么需要了解的局限？"
+      ],
+      "options": [
+        [
+          "The same vaginal sample always assesses both HPV and cervical cell changes.",
+          "同一阴道样本总能同时检测HPV和评估宫颈细胞变化。"
+        ],
+        [
+          "It can test for HPV, but it cannot assess changes in cervical cells.",
+          "它可检测HPV，但不能评估宫颈细胞的变化。"
+        ],
+        [
+          "It checks cervical cells, while a blood test is needed to detect HPV.",
+          "它检测宫颈细胞，而HPV需要通过验血来检出。"
+        ],
+        [
+          "It measures HPV antibodies rather than HPV in the sample.",
+          "它测量的是HPV抗体，而不是样本中的HPV。"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "Self-collected vaginal samples can be tested for HPV, but not cervical cytology. A clinician explains whether a cervical sample or another assessment is needed afterwards.",
+        "自行采集的阴道样本可用于HPV检测，但不能用于宫颈细胞学检查。之后是否需要宫颈取样或其他评估，应由医生说明。"
+      ],
+      "visual": {
+        "kind": "test",
+        "labels": [
+          [
+            "Sample options",
+            "取样方式"
+          ],
+          [
+            "Know the test",
+            "了解检测"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.health.gov.au/our-work/NCSP-healthcare-provider-toolkit/cervical-screening-options/self-collection-for-cervical-screening"
+      ],
+      "difficulty": "medium"
+    },
+    {
       "id": "av-anatomy-01",
       "category": "anatomy",
       "question": [
@@ -2410,6 +3376,248 @@
       },
       "sources": [
         "https://www.healthdirect.gov.au/anatomy/male-reproductive-system"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-anatomy-11",
+      "category": "anatomy",
+      "question": [
+        "In typical female anatomy, through which tube does urine leave the bladder?",
+        "在典型女性解剖结构中，尿液通过哪条管道离开膀胱？"
+      ],
+      "options": [
+        [
+          "The vagina",
+          "阴道"
+        ],
+        [
+          "The cervix",
+          "宫颈"
+        ],
+        [
+          "The urethra",
+          "尿道"
+        ],
+        [
+          "A fallopian tube",
+          "输卵管"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "The urethra carries urine from the bladder out of the body. Its opening is separate from the vaginal opening.",
+        "尿道将尿液从膀胱排出体外。尿道口与阴道口是不同的开口。"
+      ],
+      "visual": {
+        "kind": "care",
+        "labels": [
+          [
+            "Body systems",
+            "身体系统"
+          ],
+          [
+            "Everyday function",
+            "日常功能"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.healthdirect.gov.au/anatomy/urinary-system",
+        "https://www.healthdirect.gov.au/conditions/female-health/labia-problems"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-anatomy-12",
+      "category": "anatomy",
+      "question": [
+        "A health leaflet uses the word “vulva”. Which description matches that term?",
+        "一份健康手册使用了“外阴”一词。哪项描述与这个名称相符？"
+      ],
+      "options": [
+        [
+          "The canal between the cervix and the outside of the body",
+          "连接宫颈与体外的管道"
+        ],
+        [
+          "The inner lining of the uterus",
+          "子宫内膜"
+        ],
+        [
+          "The organ that stores urine",
+          "储存尿液的器官"
+        ],
+        [
+          "The external genital structures, including the labia",
+          "包括阴唇在内的外部生殖器结构"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "The vulva is the external genital area. The labia form part of it; the vagina is a separate internal canal.",
+        "外阴指外部生殖器区域，阴唇是其中的一部分；阴道则是另一条位于内部的管道。"
+      ],
+      "visual": {
+        "kind": "care",
+        "labels": [
+          [
+            "Anatomy terms",
+            "解剖名称"
+          ],
+          [
+            "Health information",
+            "健康信息"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.healthdirect.gov.au/conditions/female-health/labia-problems",
+        "https://www.healthdirect.gov.au/anatomy/female-reproductive-system"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-anatomy-13",
+      "category": "anatomy",
+      "question": [
+        "Fertilisation and implantation are different events. Where does fertilisation usually happen inside the body?",
+        "受精和着床是不同的过程。在体内，受精通常发生在哪里？"
+      ],
+      "options": [
+        [
+          "In a fallopian tube",
+          "在输卵管内"
+        ],
+        [
+          "In the lining of the uterus",
+          "在子宫内膜中"
+        ],
+        [
+          "Inside the cervix",
+          "在宫颈内"
+        ],
+        [
+          "Inside the vagina",
+          "在阴道内"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "Sperm usually fertilises the egg in a fallopian tube. The resulting embryo then travels towards the uterus, where implantation may occur.",
+        "精子通常在输卵管内使卵子受精。形成的胚胎随后向子宫移动，并可能在那里着床。"
+      ],
+      "visual": {
+        "kind": "anatomy-female",
+        "labels": [
+          [
+            "Two stages",
+            "两个阶段"
+          ],
+          [
+            "Reproduction",
+            "生殖知识"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.cambridge-ivf.nhs.uk/your-journey/treatments/in-vitro-fertilisation-ivf/"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "id": "av-anatomy-14",
+      "category": "anatomy",
+      "question": [
+        "Why are the testes normally held in the scrotum outside the main body cavity?",
+        "睾丸通常位于主要体腔外的阴囊中，这有什么作用？"
+      ],
+      "options": [
+        [
+          "To keep them warmer than core body temperature",
+          "使睾丸温度高于身体核心温度"
+        ],
+        [
+          "To help keep them cooler than core body temperature",
+          "有助于使睾丸温度低于身体核心温度"
+        ],
+        [
+          "To prevent their temperature from ever changing",
+          "使睾丸温度永远不发生变化"
+        ],
+        [
+          "To keep them at exactly the outside air temperature",
+          "使睾丸温度始终与外界空气完全相同"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "The scrotum helps regulate testicular temperature. A temperature below the body’s core temperature supports normal sperm production.",
+        "阴囊有助于调节睾丸温度。低于身体核心温度的环境有利于正常精子生成。"
+      ],
+      "visual": {
+        "kind": "anatomy-male",
+        "labels": [
+          [
+            "Body design",
+            "身体构造"
+          ],
+          [
+            "Structure and role",
+            "结构与作用"
+          ]
+        ]
+      },
+      "sources": [
+        "https://mft.nhs.uk/app/uploads/sites/4/2024/01/SMPIL-23-038-Healthy-Living-2026.pdf"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "id": "av-anatomy-15",
+      "category": "anatomy",
+      "question": [
+        "A physiotherapist mentions the pelvic floor. Which description is accurate?",
+        "理疗师提到“盆底”。哪项描述准确？"
+      ],
+      "options": [
+        [
+          "A single bone that forms the entire pelvis",
+          "构成整个骨盆的一块骨头"
+        ],
+        [
+          "A gland that releases reproductive hormones",
+          "分泌生殖激素的腺体"
+        ],
+        [
+          "A group of muscles that supports pelvic organs such as the bladder and bowel",
+          "一组支撑膀胱和肠道等盆腔器官的肌肉"
+        ],
+        [
+          "The tube carrying urine from each kidney to the bladder",
+          "将尿液从肾脏输送到膀胱的管道"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "Pelvic floor muscles support pelvic organs and help bladder and bowel control. They are muscles, not a bone or a gland.",
+        "盆底肌支撑盆腔器官，并有助于控制排尿和排便。它们是肌肉，而不是骨头或腺体。"
+      ],
+      "visual": {
+        "kind": "care",
+        "labels": [
+          [
+            "Body structures",
+            "身体结构"
+          ],
+          [
+            "Movement and health",
+            "运动与健康"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.healthdirect.gov.au/conditions/female-health/pelvic-floor-exercises"
       ],
       "difficulty": "easy"
     },
@@ -2918,6 +4126,247 @@
       "difficulty": "medium"
     },
     {
+      "id": "av-wellbeing-11",
+      "category": "wellbeing",
+      "question": [
+        "An adult compares their relationship with scenes in pornography. Which perspective is more useful?",
+        "一位成年人把自己的关系与色情内容中的场景比较。哪种看法更有帮助？"
+      ],
+      "options": [
+        [
+          "Scenes reliably show the communication that happened before filming",
+          "这些场景能够可靠展示拍摄前的沟通过程"
+        ],
+        [
+          "Popular scenes establish what every partner should be willing to try",
+          "流行场景可以决定每位伴侣都应该愿意尝试什么"
+        ],
+        [
+          "Staged entertainment may leave out consent, protection and ordinary variation",
+          "为娱乐而编排的内容可能省略同意、防护及日常的个体差异"
+        ],
+        [
+          "Matching an actor's performance is a useful measure of relationship quality",
+          "达到演员的表现水平，是衡量关系质量的好方法"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "Pornography is produced as entertainment. It can present unrealistic expectations and omit important parts of real communication and safer sex.",
+        "色情内容以娱乐为目的制作，可能呈现不现实的期待，并省略真实沟通和较安全性行为中的重要部分。"
+      ],
+      "visual": {
+        "kind": "heart",
+        "labels": [
+          [
+            "Media scenes",
+            "媒体场景"
+          ],
+          [
+            "Real experiences",
+            "真实体验"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.getthefacts.health.wa.gov.au/keeping-safe/porn-whats-the-issue"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-wellbeing-12",
+      "category": "wellbeing",
+      "question": [
+        "Someone plans to drink heavily to make erections more reliable on a date. What is the main problem with that plan?",
+        "有人打算在约会时大量饮酒，以便更容易维持勃起。这项计划的主要问题是什么？"
+      ],
+      "options": [
+        [
+          "Alcohol only affects sexual function when someone has a diagnosed disease",
+          "只有已经确诊疾病时，酒精才会影响性功能"
+        ],
+        [
+          "Feeling less nervous guarantees that the body's response will improve",
+          "只要感觉没那么紧张，身体反应就一定会改善"
+        ],
+        [
+          "Alcohol improves erections provided the person still feels desire",
+          "只要仍有性欲，酒精就能改善勃起"
+        ],
+        [
+          "Alcohol can contribute to erection difficulties, so heavy drinking is not a reliable solution",
+          "酒精可能促成勃起困难，因此大量饮酒并不是可靠办法"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "Alcohol is one possible contributor to erection problems. Feeling more relaxed does not guarantee improved sexual function.",
+        "酒精是可能促成勃起问题的因素之一。主观上更放松，并不保证性功能会改善。"
+      ],
+      "visual": {
+        "kind": "heart",
+        "labels": [
+          [
+            "A date",
+            "一次约会"
+          ],
+          [
+            "An expectation",
+            "一种期待"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.healthdirect.gov.au/conditions/male-health/erectile-dysfunction"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "id": "av-wellbeing-13",
+      "category": "wellbeing",
+      "question": [
+        "An adult smokes and still feels sexual desire. Does that rule out smoking as a factor in erection problems?",
+        "一位成年人吸烟，但仍有性欲。能否据此排除吸烟与勃起问题有关？"
+      ],
+      "options": [
+        [
+          "No. Smoking can contribute to erection problems even when desire is present",
+          "不能。有性欲时，吸烟仍可能促成勃起问题"
+        ],
+        [
+          "Yes. Smoking affects erections only after sexual desire disappears",
+          "能。只有性欲消失后，吸烟才会影响勃起"
+        ],
+        [
+          "Yes, unless smoking has already caused noticeable breathing symptoms",
+          "能，除非吸烟已造成明显呼吸症状"
+        ],
+        [
+          "Yes. Feeling desire confirms that every part of the erection response is working normally",
+          "能。感到性欲就证明勃起反应的各环节均正常"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "Desire and erection function are not the same. Smoking can be one contributing factor; persistent difficulties need individual assessment rather than a single assumed cause.",
+        "性欲与勃起功能并不是一回事。吸烟可能是影响因素之一；持续困难需要个体评估，不应直接认定单一原因。"
+      ],
+      "visual": {
+        "kind": "heart",
+        "labels": [
+          [
+            "Daily habits",
+            "日常习惯"
+          ],
+          [
+            "Body response",
+            "身体反应"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.healthdirect.gov.au/conditions/male-health/erectile-dysfunction"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "id": "av-wellbeing-14",
+      "category": "wellbeing",
+      "question": [
+        "An adult identifies as asexual and wants a romantic relationship. Which statement is accurate?",
+        "一位成年人认同自己是无性恋，同时希望拥有恋爱关系。哪句话准确？"
+      ],
+      "options": [
+        [
+          "Wanting romance means they cannot identify as asexual",
+          "希望恋爱就意味着不能认同自己是无性恋"
+        ],
+        [
+          "Sexual attraction and romantic attraction can differ; some asexual people want romance",
+          "性吸引与浪漫吸引可能不同；部分无性恋者希望恋爱"
+        ],
+        [
+          "The wish for romance establishes that their sexual attraction must change later",
+          "想恋爱就说明其性吸引以后必然改变"
+        ],
+        [
+          "Their partner should decide which identity label is correct",
+          "应由伴侣决定哪种身份标签才正确"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "Asexuality concerns sexual attraction. Romantic attraction is a separate aspect of experience, and asexual people differ in whether they want romantic relationships.",
+        "无性恋涉及性吸引，浪漫吸引则是体验的另一维度。无性恋者是否希望恋爱，存在个体差异。"
+      ],
+      "visual": {
+        "kind": "heart",
+        "labels": [
+          [
+            "Identity",
+            "自我认同"
+          ],
+          [
+            "A relationship",
+            "一段关系"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.hull.nhs.uk/lgbtqia/lgbtqia-glossary/",
+        "https://dchs.nhs.uk/my_dchs/show-me/staff-news-my-download/asexuality-and-medical-appointments-guide-dchs-colleagues"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "id": "av-wellbeing-15",
+      "category": "wellbeing",
+      "question": [
+        "An adult in a relationship chooses to masturbate privately. What can be reasonably concluded from that fact alone?",
+        "一位有伴侣的成年人选择在私人空间自慰。仅凭这件事，可以合理得出什么结论？"
+      ],
+      "options": [
+        [
+          "Their relationship must be sexually unsatisfying",
+          "这段关系中的性生活一定令人不满"
+        ],
+        [
+          "Their partner should match the same frequency to keep the relationship balanced",
+          "伴侣必须保持相同频率，关系才能平衡"
+        ],
+        [
+          "People in relationships may masturbate; that alone does not measure relationship quality",
+          "有伴侣的人也可能自慰；单凭这一点不能衡量关系质量"
+        ],
+        [
+          "Being in a relationship should remove the wish for any private sexual activity",
+          "有了伴侣，就不应该再有任何私人性活动的意愿"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "Masturbation is a personal choice for people with or without partners. Some people choose it and others do not; there is no required frequency for everyone.",
+        "无论是否有伴侣，自慰都是个人选择。有人选择自慰，有人不选择，并不存在适用于所有人的规定频率。"
+      ],
+      "visual": {
+        "kind": "privacy",
+        "labels": [
+          [
+            "Private time",
+            "私人时间"
+          ],
+          [
+            "A relationship",
+            "一段关系"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.getthefacts.health.wa.gov.au/our-bodies/masturbation"
+      ],
+      "difficulty": "easy"
+    },
+    {
       "id": "av-life-stages-01",
       "category": "life-stages",
       "question": [
@@ -3398,6 +4847,247 @@
       "difficulty": "medium"
     },
     {
+      "id": "av-life-stages-11",
+      "category": "life-stages",
+      "question": [
+        "During a discussion about health after menopause, why is bone health relevant?",
+        "在讨论绝经后的健康时，为什么也需要关注骨骼健康？"
+      ],
+      "options": [
+        [
+          "Menopause makes a fracture inevitable for every person.",
+          "每个人绝经后都必然会骨折。"
+        ],
+        [
+          "Bone strength depends only on calcium intake.",
+          "骨骼强度只取决于钙的摄入量。"
+        ],
+        [
+          "The end of periods proves that bones are already fragile.",
+          "月经停止就证明骨骼已经脆弱。"
+        ],
+        [
+          "Falling oestrogen can increase bone loss.",
+          "雌激素下降可能增加骨量流失。"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "Oestrogen helps maintain healthy bones. Its decline around menopause can increase osteoporosis risk, although a person’s overall risk depends on several factors.",
+        "雌激素有助于维持骨骼健康。绝经前后雌激素下降可增加骨质疏松风险，但个人的总体风险还取决于多种因素。"
+      ],
+      "visual": {
+        "kind": "calendar",
+        "labels": [
+          [
+            "A life transition",
+            "人生阶段变化"
+          ],
+          [
+            "Long-term health",
+            "长期健康"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.nhs.uk/medicines/hormone-replacement-therapy-hrt/benefits-and-risks-of-hormone-replacement-therapy-hrt/",
+        "https://www.nhs.uk/conditions/osteoporosis/"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "id": "av-life-stages-12",
+      "category": "life-stages",
+      "question": [
+        "An adult starts HRT for perimenopause symptoms and assumes it also prevents pregnancy. What should they understand?",
+        "一位成年人为缓解围绝经期症状开始使用激素替代治疗（HRT），并认为它也能避孕。应了解什么？"
+      ],
+      "options": [
+        [
+          "HRT is not contraception; discuss separate pregnancy prevention if needed.",
+          "HRT不是避孕方法；如有需要，应另行讨论避孕。"
+        ],
+        [
+          "Every form of HRT reliably stops ovulation.",
+          "所有形式的HRT都能可靠地阻止排卵。"
+        ],
+        [
+          "HRT prevents pregnancy as soon as hot flushes improve.",
+          "一旦潮热改善，HRT就能预防怀孕。"
+        ],
+        [
+          "HRT patches provide contraception even when HRT tablets do not.",
+          "即使HRT片剂不能避孕，HRT贴剂也能避孕。"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "HRT treats menopause-related symptoms but does not reliably prevent pregnancy. Contraception is a separate part of care when pregnancy remains possible.",
+        "HRT可治疗与绝经相关的症状，但不能可靠地预防怀孕。如果仍有怀孕可能，避孕需要单独考虑。"
+      ],
+      "visual": {
+        "kind": "care",
+        "labels": [
+          [
+            "Treatment choices",
+            "用药选择"
+          ],
+          [
+            "A health question",
+            "健康疑问"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.nhs.uk/medicines/hormone-replacement-therapy-hrt/about-hormone-replacement-therapy-hrt/"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "id": "av-life-stages-13",
+      "category": "life-stages",
+      "question": [
+        "An adult will have the uterus removed but both ovaries retained. What is accurate about menopause afterwards?",
+        "一位成年人将接受子宫切除手术，但保留双侧卵巢。关于术后的绝经情况，哪项说法准确？"
+      ],
+      "options": [
+        [
+          "Removing the uterus always causes immediate menopause.",
+          "只要切除子宫就一定立即绝经。"
+        ],
+        [
+          "Immediate menopause is not inevitable, although it may occur earlier than otherwise.",
+          "不一定会立即绝经，但绝经时间可能比原本更早。"
+        ],
+        [
+          "Keeping the ovaries means menopause can never occur.",
+          "保留卵巢意味着永远不会绝经。"
+        ],
+        [
+          "Periods must continue unchanged while the ovaries remain.",
+          "只要保留卵巢，月经就必然照常来潮。"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "Hysterectomy stops periods, but retaining ovaries does not necessarily cause immediate surgical menopause. Menopause may still happen earlier than it otherwise would.",
+        "子宫切除后月经会停止，但保留卵巢并不必然导致立即发生手术性绝经。绝经仍可能比未手术时更早到来。"
+      ],
+      "visual": {
+        "kind": "anatomy-female",
+        "labels": [
+          [
+            "Before surgery",
+            "术前咨询"
+          ],
+          [
+            "Possible changes",
+            "了解变化"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.nhs.uk/tests-and-treatments/hysterectomy/"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "id": "av-life-stages-14",
+      "category": "life-stages",
+      "question": [
+        "A new father has persistent low mood that affects daily life. Which response recognises an important possibility?",
+        "一位新手父亲持续情绪低落，影响了日常生活。哪项回应考虑到了重要的可能性？"
+      ],
+      "options": [
+        [
+          "Postnatal depression can only affect someone who gave birth.",
+          "产后抑郁只会影响亲自分娩的人。"
+        ],
+        [
+          "Low mood cannot be a health concern when a new baby is healthy.",
+          "只要新生儿健康，情绪低落就不可能是健康问题。"
+        ],
+        [
+          "Fathers can also experience postnatal depression; professional assessment can help.",
+          "父亲也可能经历产后抑郁，专业评估可以提供帮助。"
+        ],
+        [
+          "It should be ignored unless the other parent has the same symptoms.",
+          "除非另一位家长也有同样症状，否则应忽略。"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "Postnatal depression is not limited to the parent who gave birth. A healthcare professional can assess persistent low mood and discuss suitable support.",
+        "产后抑郁并不限于亲自分娩的家长。医疗专业人员可以评估持续低落的情绪，并讨论合适的支持。"
+      ],
+      "visual": {
+        "kind": "heart",
+        "labels": [
+          [
+            "New parenthood",
+            "初为父母"
+          ],
+          [
+            "Daily wellbeing",
+            "日常身心健康"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.healthdirect.gov.au/life-stages/pregnancy-and-post-natal-health/postnatal-depression"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "id": "av-life-stages-15",
+      "category": "life-stages",
+      "question": [
+        "After menopause, an adult notices a small amount of vaginal bleeding once. Which response is appropriate?",
+        "绝经后，一位成年人发现一次少量阴道出血。哪项做法合适？"
+      ],
+      "options": [
+        [
+          "Wait until the bleeding becomes heavy before seeking advice.",
+          "等出血变多后再寻求意见。"
+        ],
+        [
+          "Assume that ordinary menstrual periods have simply restarted.",
+          "认为只是正常月经重新开始。"
+        ],
+        [
+          "Ignore it if there is no pain or other symptom.",
+          "如果没有疼痛或其他症状，就不必理会。"
+        ],
+        [
+          "Arrange a medical check, even if it was only light spotting.",
+          "安排就医检查，即使只是少量点滴出血。"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "Vaginal bleeding after menopause should be checked, even if it happens once or is very light. There are different possible causes; the bleeding alone does not identify one.",
+        "绝经后阴道出血应接受检查，即使只发生一次或出血量很少。可能原因不止一种，不能仅凭出血确定具体原因。"
+      ],
+      "visual": {
+        "kind": "calendar",
+        "labels": [
+          [
+            "After menopause",
+            "绝经之后"
+          ],
+          [
+            "A new change",
+            "新的变化"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.nhs.uk/symptoms/post-menopausal-bleeding/"
+      ],
+      "difficulty": "medium"
+    },
+    {
       "id": "av-care-01",
       "category": "care",
       "question": [
@@ -3874,6 +5564,248 @@
       },
       "sources": [
         "https://www.healthdirect.gov.au/healthcare-and-services/general-health/your-healthcare-rights"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "id": "av-care-11",
+      "category": "care",
+      "question": [
+        "A sexual-wellness supplement is advertised as “natural” and sold without a prescription. What does that establish about safety?",
+        "一种性健康补充剂标榜“天然”，无需处方即可购买。这能说明它的安全性吗？"
+      ],
+      "options": [
+        [
+          "It can be combined with prescription medicines without checking",
+          "它可以直接与处方药一起使用，无需核对"
+        ],
+        [
+          "It cannot cause side effects if the ingredients come from plants",
+          "只要成分来自植物，就不会产生不良反应"
+        ],
+        [
+          "Its safety depends only on whether other buyers recommend it",
+          "它的安全性只取决于其他买家是否推荐"
+        ],
+        [
+          "Neither label guarantees safety; side effects and medicine interactions are possible",
+          "两项信息都不能保证安全，仍可能有不良反应和药物相互作用"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "Natural or non-prescription products can still cause harm or interact with medicines. Discuss the actual ingredients and other medicines with a qualified healthcare professional.",
+        "天然或非处方产品仍可能造成伤害，或与药物发生相互作用。应向合格医护人员说明具体成分及正在使用的其他药物。"
+      ],
+      "visual": {
+        "kind": "care",
+        "labels": [
+          [
+            "A product label",
+            "一张产品标签"
+          ],
+          [
+            "An online advert",
+            "一则网络广告"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.tga.gov.au/news/blog/understanding-complementary-medicines"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "id": "av-care-12",
+      "category": "care",
+      "question": [
+        "An AI chatbot gives a confident explanation for an adult's sexual-health symptom. How should the answer be used?",
+        "AI聊天工具很自信地解释了一位成年人的性健康症状。这份回答应如何使用？"
+      ],
+      "options": [
+        [
+          "As general information to check with a healthcare professional, not a confirmed diagnosis",
+          "作为需向医护人员核实的一般信息，而不是已经确诊的结论"
+        ],
+        [
+          "As a diagnosis once several prompts produce the same answer",
+          "只要多问几次得到相同答案，就可以当作诊断"
+        ],
+        [
+          "As a treatment plan if the answer includes medical terminology",
+          "只要回答使用医学术语，就可以当作治疗方案"
+        ],
+        [
+          "As proof that an appointment is unnecessary if the answer sounds reassuring",
+          "只要回答让人安心，就能证明不需要就诊"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "AI-generated information can be mistaken or outdated. It may help explain terms or prepare questions, but confident wording does not establish a diagnosis or a safe treatment decision.",
+        "AI生成的信息可能错误或过时。它可以帮助理解术语或准备问题，但自信的表述不能证明诊断正确，也不能保证治疗决定安全。"
+      ],
+      "visual": {
+        "kind": "care",
+        "labels": [
+          [
+            "A chatbot reply",
+            "聊天工具的回答"
+          ],
+          [
+            "A health question",
+            "一个健康疑问"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.healthdirect.gov.au/healthcare-and-services/general-health/using-ai-to-understand-health-infographic"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "id": "av-care-13",
+      "category": "care",
+      "question": [
+        "A clinician offers more than one reasonable treatment for a sexual-health concern. Which discussion best supports an informed choice?",
+        "针对一项性健康顾虑，医生提出了不止一种合理治疗方案。哪种讨论最有助于作出知情选择？"
+      ],
+      "options": [
+        [
+          "Choose the newest option before discussing how it fits the person's needs",
+          "先选最新的方案，再讨论是否符合个人需要"
+        ],
+        [
+          "Compare likely benefits, harms and alternatives alongside what matters to the person",
+          "结合本人重视的因素，比较可能的益处、风险及其他选择"
+        ],
+        [
+          "Choose the option used by a friend with a similar symptom",
+          "选择有类似症状的朋友使用的方案"
+        ],
+        [
+          "Discuss benefits first and leave possible harms until after treatment starts",
+          "先谈益处，治疗开始后再讨论可能的风险"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "Shared decisions combine clinical evidence with the person's preferences and circumstances. Ask about the available options, their likely effects and whether monitoring is appropriate.",
+        "共同决策需要结合临床证据、个人偏好和实际情况。可以询问有哪些选择、可能产生什么效果，以及观察随访是否适用。"
+      ],
+      "visual": {
+        "kind": "care",
+        "labels": [
+          [
+            "Option A",
+            "方案甲"
+          ],
+          [
+            "Option B",
+            "方案乙"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.safetyandquality.gov.au/supporting-your-health-care/ask-share-know",
+        "https://www.safetyandquality.gov.au/clinical-topics/shared-decision-making"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "id": "av-care-14",
+      "category": "care",
+      "question": [
+        "An adult wants to discuss sexual health but cannot comfortably understand the clinic's language. What can help them participate?",
+        "一位成年人想讨论性健康，但难以顺畅理解诊所使用的语言。怎样帮助其参与交流？"
+      ],
+      "options": [
+        [
+          "Agree to the plan and ask a friend to explain it after leaving",
+          "先同意方案，离开后再请朋友解释"
+        ],
+        [
+          "Let a partner answer every question without checking the patient's wishes",
+          "不确认本人意愿，直接让伴侣回答所有问题"
+        ],
+        [
+          "Ask the clinic to arrange a professional interpreter and explain communication needs",
+          "向诊所说明沟通需要，并请求安排专业口译人员"
+        ],
+        [
+          "Rely only on guessed meanings whenever an unfamiliar term appears",
+          "每次遇到陌生术语，都只依靠猜测理解"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "Interpreting support can help people understand information and express their own questions and choices. Ask the service how to arrange it rather than agreeing without understanding.",
+        "口译支持有助于理解信息，并表达自己的问题和选择。可以向服务机构询问如何安排，而不是在未理解时就表示同意。"
+      ],
+      "visual": {
+        "kind": "communication",
+        "labels": [
+          [
+            "At a clinic",
+            "在诊所"
+          ],
+          [
+            "Two languages",
+            "两种语言"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.healthdirect.gov.au/healthcare-and-services/roles-and-specialties/the-role-of-a-gp",
+        "https://www.safetyandquality.gov.au/your-rights/making-informed-choices-informed-consent"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "av-care-15",
+      "category": "care",
+      "question": [
+        "Before an intimate examination, a clinician offers a trained chaperone. What is the chaperone's role?",
+        "私密部位检查前，医生提出安排受过培训的陪检人员。这名人员的作用是什么？"
+      ],
+      "options": [
+        [
+          "Give consent for the examination on the patient's behalf",
+          "代替患者同意检查"
+        ],
+        [
+          "Choose the patient's treatment instead of the clinician",
+          "代替医生选择患者的治疗方案"
+        ],
+        [
+          "Replace the need to explain what will happen during the examination",
+          "让医生无需再向患者解释检查过程"
+        ],
+        [
+          "Act as an impartial observer and help safeguard the patient's dignity",
+          "作为中立的观察人员，帮助维护患者的尊严"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "A trained chaperone supports dignity and observes the examination. They do not replace the patient's consent, the clinician's explanation or a separate request for personal support.",
+        "受过培训的陪检人员维护患者尊严并观察检查过程。他们不能代替患者同意、医生说明，也不取代患者另行提出的个人支持需求。"
+      ],
+      "visual": {
+        "kind": "care",
+        "labels": [
+          [
+            "Before an exam",
+            "检查之前"
+          ],
+          [
+            "Different roles",
+            "不同角色"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.gmc-uk.org/professional-standards/the-professional-standards/intimate-examinations-and-Chaperones/intimate-examinations-and-chaperones"
       ],
       "difficulty": "medium"
     }
