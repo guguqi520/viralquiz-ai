@@ -27,13 +27,12 @@ pause rather than improvising a dashboard password query.
    in shell history:
 
    ```sh
-   psql -h aws-0-ap-southeast-2.pooler.supabase.com -p 5432 -d postgres \
-     -U postgres.trfnodkchvztuomvvtkm -W "sslmode=require"
+   PGSSLMODE=require psql -h aws-0-ap-southeast-2.pooler.supabase.com -p 5432 -d postgres \
+     -U postgres.trfnodkchvztuomvvtkm -W
    ```
 
-   If this psql invocation is not accepted by your client, use an equivalent
-   connection with `PGSSLMODE=require` set in the environment, and do not
-   put the password into a URI or command line.
+   The `PGSSLMODE=require` setting requests TLS. Do not put the password
+   into a URI or command line.
 
 2. At the `psql` prompt, first check the connected role:
 
@@ -66,8 +65,8 @@ pause rather than improvising a dashboard password query.
    the same verified pooler host, port 5432, and role-prefixed username:
 
    ```sh
-   psql -h aws-0-ap-southeast-2.pooler.supabase.com -p 5432 -d postgres \
-     -U vq_stripe_test_worker.trfnodkchvztuomvvtkm -W "sslmode=require"
+   PGSSLMODE=require psql -h aws-0-ap-southeast-2.pooler.supabase.com -p 5432 -d postgres \
+     -U vq_stripe_test_worker.trfnodkchvztuomvvtkm -W
    ```
 
    `current_user` and `session_user` should now both be
