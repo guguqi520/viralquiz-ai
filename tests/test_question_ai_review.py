@@ -1,0 +1,59 @@
+"""Offline review safety tests; no API calls and no private draft publication."""
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import question_ai_review as review
+
+
+class AiEditorialReviewTests(unittest.TestCase):
+    def test_review_contract_is_50_indexed_items(self):
+        entries = [{
+            "index": idx, "play_score": 4, "clarity_score": 3,
+            "originality_score": 4, "factual_risk": "needs_source_check",
+            "verdict": "revise", "improvement": "Make the wrong options more plausible.",
+        } for idx in range(50)]
+        self.assertEqual(len(review.validate_reviews({"reviews": entries})["reviews"]), 50)
+        wrong = [dict(x) for x in entries]
+        wrong[1]["index"] = 0
+        with self.assertRaises(ValueError):
+            review.validate_reviews({"reviews": wrong})
+        wrong[1]["index"] = 1
+        wrong[0]["play_score"] = 6
+        with self.assertRaises(ValueError):
+            review.validate_reviews({"reviews": wrong})
+
+    def test_reviewer_never_publishes_and_has_budget(self):
+        fixture = {"questions": [{"question": ["Example?", "示例"]}], "audience": "free"}
+        body = review.review_request(fixture, "free")
+        self.assertFalse(body["store"])
+        self.assertEqual(body["model"], review.MODEL)
+        self.assertIn("editorial_quality_review", body["text"]["format"]["name"])
+        self.assertLess(review.estimate_max_cost(json.dumps(body).encode()),
+                        review.MAX_ESTIMATED_COST_USD)
+        self.assertNotIn("publish", body["text"]["format"]["name"])
+
+    def test_requires_paid_confirmation_before_network(self):
+        with tempfile.TemporaryDirectory() as temp:
+            candidate = Path(temp) / "candidate.json"
+            candidate.write_text('{"audience":"free","questions":[]}', encoding="utf-8")
+            target = Path(temp) / "report.json"
+            with patch("urllib.request.urlopen", side_effect=AssertionError("network accessed")):
+                with self.assertRaisesRegex(ValueError, "explicit confirmation"):
+                    review.make_review(candidate, target, "free", False)
+            self.assertFalse(target.exists())
+
+    def test_refuses_public_repo_output_even_with_confirmation(self):
+        with tempfile.TemporaryDirectory() as temp:
+            candidate = Path(temp) / "candidate.json"
+            candidate.write_text('{"audience":"free","questions":[]}', encoding="utf-8")
+            with patch("urllib.request.urlopen", side_effect=AssertionError("network accessed")):
+                with self.assertRaisesRegex(ValueError, "outside repository"):
+                    review.make_review(candidate, review.ROOT / "review-public.json",
+                                       "free", True)
+
+
+if __name__ == "__main__":
+    unittest.main()
