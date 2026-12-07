@@ -22,11 +22,17 @@ class PremiumCheckoutSafetyTests(unittest.TestCase):
         self.assertIn("price.livemode", self.checkout)
         self.assertIn('price.currency !== "aud"', self.checkout)
         self.assertIn("price.unit_amount !== 999", self.checkout)
+        self.assertIn("price_1Ujr3R6Y3OnFo1tHArDBJBKA", self.checkout)
         self.assertIn('price.recurring?.interval !== "month"', self.checkout)
 
     def test_disabled_until_explicit_owner_toggle(self):
         self.assertIn('PREMIUM_TEST_CHECKOUT_ENABLED', self.checkout)
         self.assertIn('if (!enabled)', self.checkout)
+
+    def test_options_preflight_is_handled_before_auth(self):
+        self.assertIn('req.method === "OPTIONS"', self.checkout)
+        self.assertIn('return checkout(req)', self.checkout)
+        self.assertIn("Access-Control-Allow-Headers", self.checkout)
 
     def test_checkout_uses_authenticated_user(self):
         self.assertIn('auth: "user"', self.checkout)
