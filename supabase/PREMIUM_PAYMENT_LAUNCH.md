@@ -539,6 +539,32 @@ The role has not been created or authenticated merely by this commit.
   malicious JWT tests and clinical content reviews remain separate
   prerequisites for real subscription payments.
 
+## Stage 24 — Read-only security audit before worker credentials
+
+The site owner confirmed the Stage 23 installation in Sydney Supabase with
+`worker_login_disabled=true`, `worker_preflight_granted=true`,
+`direct_customer_select_granted=false` and
+`course_release_enabled=false`.
+
+- Run `supabase/tests/20261207_stripe_restricted_worker_security_audit.sql`
+  in the **Sydney** SQL Editor. It is read-only and returns one aggregate
+  security row; it exposes no customer ID, subscription ID, email or secret.
+- It checks role flags, inheritance, direct table access across the private
+  schema, unexpected executable private functions (including unintended
+  PUBLIC default EXECUTE), the owner and SECURITY DEFINER status of the six
+  private routines, direct generic binder/snapshot access, and course lock.
+- Expected fields in order:
+  `true, true, true, 0, 0, 0, true, true, false, false, false`.
+  If any result differs, **stop**. Do not assign a role password or LOGIN.
+  Investigate the specific unexpected permission rather than giving broad
+  GRANT or REVOKE instructions blindly.
+- This audit is stronger than the preceding four-field check, but it is
+  not a substitute for a separate transactional runtime security test.
+  No user ID, Customer ID, DB password or API secret is needed for this step.
+- The role remains NOLOGIN and both Stripe Customer Binding and Checkout
+  flags remain off. Edge Functions must NOT be redeployed or linked to
+  an administrator database URI on the strength of this audit alone.
+
 ## Release blockers (all mandatory)
 1. Confirm **in writing** with the payment processor that the precise
    adult sexual-health EDUCATIONAL quiz/course content is acceptable.
