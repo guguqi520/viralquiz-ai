@@ -15,7 +15,7 @@ b.addEventListener("click",async()=>{
   try{
     const response=await fetch(api+"/functions/v1/stripe-premium-test-checkout",{
       method:"POST",headers:{"Authorization":"Bearer "+token,"apikey":publishable,"Content-Type":"application/json"},
-      body:"{}",cache:"no-store",signal:ctrl.signal
+      body:JSON.stringify({action:"start_test_checkout"}),cache:"no-store",signal:ctrl.signal
     });
     const data=await response.json().catch(()=>null);
     if(!response.ok)throw Error(data?.error||"Checkout is not configured.");
