@@ -143,6 +143,7 @@ def main():
         seen,history_count=audit_existing_questions(old)
         if history_count!=84:
             raise ValueError("Private question inventory changed")
+        original_seen=seen.copy()
         if a.mode=="check":
             print("PREFLIGHT PASS: 84 unique cases, 12 chapters, private release off. No API calls.");return
 
@@ -173,8 +174,17 @@ def main():
           with db.cursor() as cur:
             cur.execute("SELECT enabled FROM premium_private.release_control WHERE singleton=true FOR UPDATE")
             if cur.fetchone()[0] is not False:raise ValueError("Release changed")
-            cur.execute("SELECT count(*) FROM premium_private.questions")
-            if cur.fetchone()[0]!=84:raise ValueError("Database changed during generation")
+            # Prevent simultaneous writes while checking the full original
+            # question inventory. Count-only checks miss edits/swaps.
+            cur.execute("LOCK TABLE premium_private.questions IN SHARE ROW EXCLUSIVE MODE")
+            cur.execute("""SELECT m.position,q.question_data FROM premium_private.questions q
+                           JOIN premium_private.modules m ON m.id=q.module_id""")
+            latest={i:[] for i in range(1,13)}
+            for chapter,data in cur.fetchall():
+                latest[chapter].append(data)
+            latest_seen,latest_count=audit_existing_questions(latest)
+            if latest_count!=84 or latest_seen!=original_seen:
+                raise ValueError("Private questions changed during generation")
             for qid,mod,data in new:
                 cur.execute("""INSERT INTO premium_private.questions
                         (id,module_id,question_data,published)
