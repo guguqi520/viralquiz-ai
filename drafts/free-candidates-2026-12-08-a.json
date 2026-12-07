@@ -13,23 +13,23 @@
       ],
       "options": [
         [
-          "714",
-          "714"
-        ],
-        [
-          "471",
-          "471"
+          "741",
+          "741"
         ],
         [
           "174",
           "174"
         ],
         [
-          "741",
-          "741"
+          "714",
+          "714"
+        ],
+        [
+          "471",
+          "471"
         ]
       ],
-      "correct": 0,
+      "correct": 2,
       "explanation": [
         "Reverse the order: 4, 1, 7 becomes 7, 1, 4.",
         "把4、1、7的顺序反过来，得到7、1、4。"
@@ -49,19 +49,19 @@
           "花瓣"
         ],
         [
-          "Roots",
-          "根"
-        ],
-        [
           "Fruit",
           "果实"
+        ],
+        [
+          "Roots",
+          "根"
         ],
         [
           "Leaves",
           "叶"
         ]
       ],
-      "correct": 1,
+      "correct": 2,
       "explanation": [
         "Roots anchor most plants and take up water and minerals.",
         "根通常固定植物，并吸收水分和矿物质。"
@@ -77,23 +77,23 @@
       ],
       "options": [
         [
-          "2",
-          "2"
-        ],
-        [
           "6",
           "6"
         ],
         [
-          "4",
-          "4"
+          "2",
+          "2"
         ],
         [
           "8",
           "8"
+        ],
+        [
+          "4",
+          "4"
         ]
       ],
-      "correct": 2,
+      "correct": 3,
       "explanation": [
         "Four sides meet at four corners.",
         "四条边相交形成四个顶点。"
@@ -109,23 +109,23 @@
       ],
       "options": [
         [
-          "Fog",
-          "雾"
-        ],
-        [
-          "Dew",
-          "露"
+          "Snow",
+          "雪"
         ],
         [
           "Rain",
           "雨"
         ],
         [
-          "Snow",
-          "雪"
+          "Dew",
+          "露"
+        ],
+        [
+          "Fog",
+          "雾"
         ]
       ],
-      "correct": 3,
+      "correct": 0,
       "explanation": [
         "Snow consists of ice crystals falling from clouds.",
         "雪由从云中降落的冰晶组成。"
@@ -141,23 +141,23 @@
       ],
       "options": [
         [
-          "5",
-          "5"
+          "6",
+          "6"
         ],
         [
           "4",
           "4"
         ],
         [
-          "6",
-          "6"
+          "5",
+          "5"
         ],
         [
           "25",
           "25"
         ]
       ],
-      "correct": 0,
+      "correct": 2,
       "explanation": [
         "Inclusive counting gives 25 − 21 + 1 = 5.",
         "包括首尾的计数为25减21再加1，等于5。"
@@ -173,23 +173,23 @@
       ],
       "options": [
         [
-          "Electric fan",
-          "电风扇"
-        ],
-        [
           "LED lamp",
           "LED灯"
+        ],
+        [
+          "Loudspeaker",
+          "扬声器"
         ],
         [
           "Electric kettle",
           "电水壶"
         ],
         [
-          "Loudspeaker",
-          "扬声器"
+          "Electric fan",
+          "电风扇"
         ]
       ],
-      "correct": 1,
+      "correct": 0,
       "explanation": [
         "An LED lamp is designed to produce light from electricity.",
         "LED灯的主要功能是将电能转换为光能。"
@@ -205,23 +205,23 @@
       ],
       "options": [
         [
-          "2:45 pm",
-          "下午2点45分"
-        ],
-        [
-          "3:15 pm",
-          "下午3点15分"
-        ],
-        [
           "3:00 pm",
           "下午3点"
         ],
         [
           "4:00 pm",
           "下午4点"
+        ],
+        [
+          "2:45 pm",
+          "下午2点45分"
+        ],
+        [
+          "3:15 pm",
+          "下午3点15分"
         ]
       ],
-      "correct": 2,
+      "correct": 0,
       "explanation": [
         "Adding 45 minutes to 2:15 reaches 3:00.",
         "2点15分加45分钟，正好是3点。"
@@ -237,23 +237,23 @@
       ],
       "options": [
         [
-          "Hearing",
-          "听觉"
-        ],
-        [
           "Sight",
           "视觉"
         ],
         [
-          "Touch",
-          "触觉"
-        ],
-        [
           "Smell",
           "嗅觉"
+        ],
+        [
+          "Hearing",
+          "听觉"
+        ],
+        [
+          "Touch",
+          "触觉"
         ]
       ],
-      "correct": 3,
+      "correct": 1,
       "explanation": [
         "The nose detects airborne molecules through the sense of smell.",
         "鼻子通过嗅觉感知空气中的气味分子。"
@@ -269,6 +269,10 @@
       ],
       "options": [
         [
+          "4",
+          "4"
+        ],
+        [
           "3",
           "3"
         ],
@@ -277,15 +281,11 @@
           "2"
         ],
         [
-          "4",
-          "4"
-        ],
-        [
           "6",
           "6"
         ]
       ],
-      "correct": 0,
+      "correct": 1,
       "explanation": [
         "Divide 12 by 4 to obtain 3 biscuits each.",
         "12除以4，每人得到3块。"
@@ -301,12 +301,12 @@
       ],
       "options": [
         [
-          "Scale",
-          "比例尺"
-        ],
-        [
           "Legend",
           "图例"
+        ],
+        [
+          "Scale",
+          "比例尺"
         ],
         [
           "Compass",
@@ -317,7 +317,7 @@
           "图框"
         ]
       ],
-      "correct": 1,
+      "correct": 0,
       "explanation": [
         "A map legend defines the symbols used on the map.",
         "地图图例解释地图上各类符号的含义。"
@@ -337,19 +337,19 @@
           "20元"
         ],
         [
+          "$75",
+          "75元"
+        ],
+        [
           "$55",
           "55元"
         ],
         [
           "$60",
           "60元"
-        ],
-        [
-          "$75",
-          "75元"
         ]
       ],
-      "correct": 2,
+      "correct": 3,
       "explanation": [
         "Twenty-five percent of 80 is 20; subtract it to obtain 60.",
         "80的25%是20，减去20得到60。"
@@ -369,12 +369,12 @@
           "金属必然温度更低"
         ],
         [
-          "Wood produces heat by itself",
-          "木材自行产生热量"
-        ],
-        [
           "Metal contains frozen water",
           "金属内部有冻结的水"
+        ],
+        [
+          "Wood produces heat by itself",
+          "木材自行产生热量"
         ],
         [
           "Metal transfers heat from your hand faster",
@@ -397,23 +397,23 @@
       ],
       "options": [
         [
-          "27 L",
-          "27升"
-        ],
-        [
-          "54 L",
-          "54升"
-        ],
-        [
           "24 L",
           "24升"
         ],
         [
+          "27 L",
+          "27升"
+        ],
+        [
           "36 L",
           "36升"
+        ],
+        [
+          "54 L",
+          "54升"
         ]
       ],
-      "correct": 0,
+      "correct": 1,
       "explanation": [
         "Eighteen litres represents two-thirds, so the whole is 18 × 3 ÷ 2 = 27.",
         "18升是总容量的三分之二，所以总容量为27升。"
@@ -461,23 +461,23 @@
       ],
       "options": [
         [
-          "15 minutes",
-          "15分钟"
-        ],
-        [
-          "6 minutes",
-          "6分钟"
-        ],
-        [
           "5 minutes",
           "5分钟"
         ],
         [
           "30 minutes",
           "30分钟"
+        ],
+        [
+          "6 minutes",
+          "6分钟"
+        ],
+        [
+          "15 minutes",
+          "15分钟"
         ]
       ],
-      "correct": 2,
+      "correct": 0,
       "explanation": [
         "Their combined rate is 18 pages per minute; 90 ÷ 18 = 5.",
         "总速度为每分钟18页，90除以18等于5分钟。"
@@ -493,23 +493,23 @@
       ],
       "options": [
         [
-          "Current doubles",
-          "电流加倍"
+          "The wires become magnets permanently",
+          "导线永久变成磁铁"
         ],
         [
           "The battery gains charge",
           "电池电量增加"
         ],
         [
-          "The wires become magnets permanently",
-          "导线永久变成磁铁"
-        ],
-        [
           "Current stops flowing",
           "电流停止流动"
+        ],
+        [
+          "Current doubles",
+          "电流加倍"
         ]
       ],
-      "correct": 3,
+      "correct": 2,
       "explanation": [
         "Opening the switch breaks the conducting path.",
         "断开开关切断了导电路径。"
@@ -529,16 +529,16 @@
           "450克"
         ],
         [
-          "350 g",
-          "350克"
+          "600 g",
+          "600克"
         ],
         [
           "400 g",
           "400克"
         ],
         [
-          "600 g",
-          "600克"
+          "350 g",
+          "350克"
         ]
       ],
       "correct": 0,
@@ -561,19 +561,19 @@
           "海底火山的热量"
         ],
         [
-          "Gravitational effects of the Moon and Sun",
-          "月球和太阳的引力作用"
-        ],
-        [
           "Salt dissolving into water",
           "盐溶解在水中"
         ],
         [
           "Earth's magnetic field",
           "地球磁场"
+        ],
+        [
+          "Gravitational effects of the Moon and Sun",
+          "月球和太阳的引力作用"
         ]
       ],
-      "correct": 1,
+      "correct": 3,
       "explanation": [
         "The Moon and Sun create tidal forces that drive the tides.",
         "月球和太阳产生潮汐力，从而形成潮汐。"
@@ -621,8 +621,8 @@
       ],
       "options": [
         [
-          "Duration",
-          "时长"
+          "Frequency",
+          "频率"
         ],
         [
           "Loudness",
@@ -633,11 +633,11 @@
           "方向"
         ],
         [
-          "Frequency",
-          "频率"
+          "Duration",
+          "时长"
         ]
       ],
-      "correct": 3,
+      "correct": 0,
       "explanation": [
         "Higher vibration frequency normally produces a higher pitch.",
         "振动频率越高，通常音调越高。"
@@ -657,16 +657,16 @@
           "8"
         ],
         [
+          "6",
+          "6"
+        ],
+        [
           "4",
           "4"
         ],
         [
           "0",
           "0"
-        ],
-        [
-          "6",
-          "6"
         ]
       ],
       "correct": 0,
@@ -685,23 +685,23 @@
       ],
       "options": [
         [
-          "Condensation",
-          "凝结"
-        ],
-        [
-          "Evaporation",
-          "蒸发"
+          "Sedimentation",
+          "沉降"
         ],
         [
           "Freezing",
           "凝固"
         ],
         [
-          "Sedimentation",
-          "沉降"
+          "Condensation",
+          "凝结"
+        ],
+        [
+          "Evaporation",
+          "蒸发"
         ]
       ],
-      "correct": 1,
+      "correct": 3,
       "explanation": [
         "Liquid water becomes water vapour and enters the air.",
         "液态水变成水蒸气进入空气。"
@@ -725,15 +725,15 @@
           "五分之三"
         ],
         [
-          "2/5",
-          "五分之二"
-        ],
-        [
           "1/3",
           "三分之一"
+        ],
+        [
+          "2/5",
+          "五分之二"
         ]
       ],
-      "correct": 2,
+      "correct": 3,
       "explanation": [
         "Total time is 30 minutes, and 12/30 simplifies to 2/5.",
         "总用时30分钟，12/30约分为五分之二。"
@@ -749,23 +749,23 @@
       ],
       "options": [
         [
-          "Makes sunlight from oxygen",
-          "用氧气制造阳光"
-        ],
-        [
           "Hunts only living predators",
           "只捕食活的捕食者"
         ],
         [
-          "Prevents all nutrient recycling",
-          "阻止所有养分循环"
+          "Makes sunlight from oxygen",
+          "用氧气制造阳光"
         ],
         [
           "Breaks down dead organic matter",
           "分解死亡的有机物"
+        ],
+        [
+          "Prevents all nutrient recycling",
+          "阻止所有养分循环"
         ]
       ],
-      "correct": 3,
+      "correct": 2,
       "explanation": [
         "Decomposers break down organic material and help recycle nutrients.",
         "分解者分解有机物，促进养分循环。"
@@ -781,23 +781,23 @@
       ],
       "options": [
         [
-          "12",
-          "12"
-        ],
-        [
           "28",
           "28"
         ],
         [
-          "10",
-          "10"
-        ],
-        [
           "14",
           "14"
+        ],
+        [
+          "12",
+          "12"
+        ],
+        [
+          "10",
+          "10"
         ]
       ],
-      "correct": 0,
+      "correct": 2,
       "explanation": [
         "Thirty percent remain empty: 40 × 0.30 = 12.",
         "30%的座位为空，40乘0.30等于12。"
@@ -813,12 +813,12 @@
       ],
       "options": [
         [
-          "The straw always absorbs water and bends",
-          "吸管总是吸水变弯"
-        ],
-        [
           "Light changes direction between water and air",
           "光在水与空气之间改变传播方向"
+        ],
+        [
+          "The straw always absorbs water and bends",
+          "吸管总是吸水变弯"
         ],
         [
           "Water creates a magnetic field",
@@ -829,7 +829,7 @@
           "光只能在空气中传播"
         ]
       ],
-      "correct": 1,
+      "correct": 0,
       "explanation": [
         "Refraction at the boundary changes the apparent position of the submerged straw.",
         "水与空气交界处的光折射改变了水下吸管的视位置。"
@@ -845,23 +845,23 @@
       ],
       "options": [
         [
-          "2",
-          "2"
-        ],
-        [
-          "5",
-          "5"
+          "6",
+          "6"
         ],
         [
           "3",
           "3"
         ],
         [
-          "6",
-          "6"
+          "2",
+          "2"
+        ],
+        [
+          "5",
+          "5"
         ]
       ],
-      "correct": 2,
+      "correct": 1,
       "explanation": [
         "With only two colours, the third sock must match at least one earlier sock.",
         "只有两种颜色，第三只袜子必然与前两只中的至少一只同色。"
@@ -877,23 +877,23 @@
       ],
       "options": [
         [
-          "Points with equal rainfall",
-          "降雨量相同的点"
+          "Places with equal populations",
+          "人口相同的地点"
         ],
         [
           "Roads of equal width",
           "宽度相同的道路"
         ],
         [
-          "Places with equal populations",
-          "人口相同的地点"
-        ],
-        [
           "Points of equal elevation",
           "海拔相同的点"
+        ],
+        [
+          "Points with equal rainfall",
+          "降雨量相同的点"
         ]
       ],
-      "correct": 3,
+      "correct": 2,
       "explanation": [
         "A contour line connects locations with the same elevation.",
         "等高线连接海拔相同的位置。"
@@ -909,23 +909,23 @@
       ],
       "options": [
         [
-          "25%",
-          "25%"
-        ],
-        [
-          "20%",
-          "20%"
-        ],
-        [
           "10%",
           "10%"
         ],
         [
+          "25%",
+          "25%"
+        ],
+        [
           "50%",
           "50%"
+        ],
+        [
+          "20%",
+          "20%"
         ]
       ],
-      "correct": 0,
+      "correct": 1,
       "explanation": [
         "Profit is 10, which is 10/40 or 25% of the cost.",
         "利润为10元，占40元成本的25%。"
@@ -945,19 +945,19 @@
           "增加阳光直射"
         ],
         [
-          "To reduce exposure to heat and water loss",
-          "减少高温暴露和水分流失"
-        ],
-        [
           "To make sand colder everywhere",
           "使所有沙子变冷"
         ],
         [
           "To stop their bodies from using oxygen",
           "停止身体消耗氧气"
+        ],
+        [
+          "To reduce exposure to heat and water loss",
+          "减少高温暴露和水分流失"
         ]
       ],
-      "correct": 1,
+      "correct": 3,
       "explanation": [
         "Burrows often offer cooler, more stable conditions that help conserve water.",
         "洞穴通常提供较凉爽且稳定的环境，有助于保存水分。"
@@ -973,6 +973,10 @@
       ],
       "options": [
         [
+          "81 m",
+          "81米"
+        ],
+        [
           "18 m",
           "18米"
         ],
@@ -983,13 +987,9 @@
         [
           "36 m",
           "36米"
-        ],
-        [
-          "81 m",
-          "81米"
         ]
       ],
-      "correct": 2,
+      "correct": 3,
       "explanation": [
         "Each side is 9 metres, and four sides total 36 metres.",
         "边长为9米，四条边合计36米。"
@@ -1009,12 +1009,12 @@
           "将整个文档设为只读"
         ],
         [
-          "Deletes all blank cells",
-          "删除所有空白单元格"
-        ],
-        [
           "Changes the file extension",
           "更改文件扩展名"
+        ],
+        [
+          "Deletes all blank cells",
+          "删除所有空白单元格"
         ],
         [
           "Calculates a result from an expression",
@@ -1041,12 +1041,12 @@
           "2米"
         ],
         [
-          "0.5 m",
-          "0.5米"
-        ],
-        [
           "10 m",
           "10米"
+        ],
+        [
+          "0.5 m",
+          "0.5米"
         ],
         [
           "4 m",
@@ -1069,23 +1069,23 @@
       ],
       "options": [
         [
-          "It never rotates on its axis",
-          "它从不自转"
-        ],
-        [
-          "Its rotation period matches its orbital period",
-          "自转周期与绕地公转周期相同"
-        ],
-        [
           "Earth blocks one half of the Moon permanently",
           "地球永久遮住月球的一半"
         ],
         [
           "The Moon has only one physical surface",
           "月球只有一个物理表面"
+        ],
+        [
+          "Its rotation period matches its orbital period",
+          "自转周期与绕地公转周期相同"
+        ],
+        [
+          "It never rotates on its axis",
+          "它从不自转"
         ]
       ],
-      "correct": 1,
+      "correct": 2,
       "explanation": [
         "Synchronous rotation keeps approximately the same lunar hemisphere facing Earth.",
         "同步自转使月球大致保持同一半球朝向地球。"
@@ -1101,23 +1101,23 @@
       ],
       "options": [
         [
-          "70%",
-          "70%"
-        ],
-        [
-          "10%",
-          "10%"
-        ],
-        [
           "30%",
           "30%"
         ],
         [
+          "70%",
+          "70%"
+        ],
+        [
           "50%",
           "50%"
+        ],
+        [
+          "10%",
+          "10%"
         ]
       ],
-      "correct": 2,
+      "correct": 0,
       "explanation": [
         "Three of ten equally likely counters are yellow.",
         "10枚等可能被取出的筹码中有3枚是黄色，因此概率为30%。"
@@ -1137,19 +1137,19 @@
           "4"
         ],
         [
-          "8",
-          "8"
+          "6",
+          "6"
         ],
         [
           "12",
           "12"
         ],
         [
-          "6",
-          "6"
+          "8",
+          "8"
         ]
       ],
-      "correct": 3,
+      "correct": 1,
       "explanation": [
         "Choose the two head positions from four: 4 × 3 ÷ 2 = 6.",
         "从4个位置中选择两个正面位置，4乘3除以2等于6。"
@@ -1165,12 +1165,12 @@
       ],
       "options": [
         [
-          "4:45 pm",
-          "下午4点45分"
-        ],
-        [
           "4:57 pm",
           "下午4点57分"
+        ],
+        [
+          "4:45 pm",
+          "下午4点45分"
         ],
         [
           "5:15 pm",
@@ -1181,7 +1181,7 @@
           "下午4点30分"
         ]
       ],
-      "correct": 0,
+      "correct": 1,
       "explanation": [
         "Over five real hours the clock loses 15 minutes.",
         "五个实际小时累计慢15分钟，所以显示下午4点45分。"
@@ -1197,10 +1197,6 @@
       ],
       "options": [
         [
-          "Conduction",
-          "热传导"
-        ],
-        [
           "Thermal radiation",
           "热辐射"
         ],
@@ -1209,11 +1205,15 @@
           "热对流"
         ],
         [
+          "Conduction",
+          "热传导"
+        ],
+        [
           "Diffusion of gas",
           "气体扩散"
         ]
       ],
-      "correct": 1,
+      "correct": 0,
       "explanation": [
         "Electromagnetic radiation can carry energy through a vacuum.",
         "电磁辐射可以在真空中传递能量。"
@@ -1224,14 +1224,10 @@
       "category": "logic",
       "audience_tag": "general",
       "question": [
-        "Two trains leave towns 180 km apart and travel towards each other at 50 and 70 km/h. When do they meet?",
+        "Two trains leave towns 180 km apart at the same time and travel towards each other at 50 and 70 km/h. How long until they meet?",
         "两列火车从相距180千米的城镇同时出发，相向速度为50和70千米每小时。多久相遇？"
       ],
       "options": [
-        [
-          "120 minutes",
-          "120分钟"
-        ],
         [
           "60 minutes",
           "60分钟"
@@ -1241,11 +1237,15 @@
           "90分钟"
         ],
         [
+          "120 minutes",
+          "120分钟"
+        ],
+        [
           "150 minutes",
           "150分钟"
         ]
       ],
-      "correct": 2,
+      "correct": 1,
       "explanation": [
         "Their closing speed is 120 km/h, so 180 ÷ 120 = 1.5 hours.",
         "相向速度为每小时120千米，180除以120等于1.5小时。"
@@ -1261,23 +1261,23 @@
       ],
       "options": [
         [
-          "20",
-          "20"
-        ],
-        [
-          "5",
-          "5"
-        ],
-        [
           "15",
           "15"
         ],
         [
           "10",
           "10"
+        ],
+        [
+          "20",
+          "20"
+        ],
+        [
+          "5",
+          "5"
         ]
       ],
-      "correct": 3,
+      "correct": 1,
       "explanation": [
         "There are 5 × 4 ordered pairs; each handshake is counted twice, giving 10.",
         "5乘4得到有序配对数，每次握手被计算两次，因此共有10次。"
@@ -1293,23 +1293,23 @@
       ],
       "options": [
         [
-          "5√13 cm",
-          "5根号13厘米"
-        ],
-        [
-          "25 cm",
-          "25厘米"
-        ],
-        [
           "10√2 cm",
           "10根号2厘米"
         ],
         [
           "5√5 cm",
           "5根号5厘米"
+        ],
+        [
+          "5√13 cm",
+          "5根号13厘米"
+        ],
+        [
+          "25 cm",
+          "25厘米"
         ]
       ],
-      "correct": 0,
+      "correct": 2,
       "explanation": [
         "Its width is 10 cm. Pythagoras gives √(15²+10²) = 5√13.",
         "宽为10厘米，由勾股定理得到对角线为5根号13厘米。"
@@ -1325,23 +1325,23 @@
       ],
       "options": [
         [
-          "Gravity becomes exactly zero",
-          "重力变为零"
-        ],
-        [
-          "Outside air pressure decreases",
-          "外界气压降低"
+          "The number of gas molecules doubles automatically",
+          "气体分子数量自动加倍"
         ],
         [
           "More gas enters through the sealed surface",
           "更多气体穿过密封表面进入"
         ],
         [
-          "The number of gas molecules doubles automatically",
-          "气体分子数量自动加倍"
+          "Gravity becomes exactly zero",
+          "重力变为零"
+        ],
+        [
+          "Outside air pressure decreases",
+          "外界气压降低"
         ]
       ],
-      "correct": 1,
+      "correct": 3,
       "explanation": [
         "Lower external pressure allows the trapped gas to expand until forces balance.",
         "外界气压降低，使密封气体膨胀直到作用力重新平衡。"
@@ -1357,23 +1357,23 @@
       ],
       "options": [
         [
-          "4/25",
-          "二十五分之四"
+          "1/5",
+          "五分之一"
         ],
         [
           "2/5",
           "五分之二"
         ],
         [
-          "1/10",
-          "十分之一"
+          "4/25",
+          "二十五分之四"
         ],
         [
-          "1/5",
-          "五分之一"
+          "1/10",
+          "十分之一"
         ]
       ],
-      "correct": 2,
+      "correct": 3,
       "explanation": [
         "The probability is (2/5) × (1/4) = 1/10.",
         "概率为五分之二乘四分之一，等于十分之一。"
@@ -1393,19 +1393,19 @@
           "不变"
         ],
         [
-          "4% higher",
-          "上涨4%"
+          "4% lower",
+          "下降4%"
         ],
         [
           "20% lower",
           "下降20%"
         ],
         [
-          "4% lower",
-          "下降4%"
+          "4% higher",
+          "上涨4%"
         ]
       ],
-      "correct": 3,
+      "correct": 1,
       "explanation": [
         "Multiplying 1.20 by 0.80 gives 0.96 of the starting price.",
         "1.20乘0.80等于0.96，即原价的96%。"
@@ -1421,23 +1421,23 @@
       ],
       "options": [
         [
-          "24",
-          "24"
-        ],
-        [
-          "12",
-          "12"
-        ],
-        [
           "4",
           "4"
         ],
         [
+          "24",
+          "24"
+        ],
+        [
           "64",
           "64"
+        ],
+        [
+          "12",
+          "12"
         ]
       ],
-      "correct": 0,
+      "correct": 1,
       "explanation": [
         "There are four choices first, three second and two third: 4 × 3 × 2 = 24.",
         "第一个位置4种选择，第二个3种，第三个2种，共24种。"
@@ -1453,23 +1453,23 @@
       ],
       "options": [
         [
-          "It has stopped emitting light",
-          "它已停止发光"
-        ],
-        [
-          "It is moving away along the line of sight",
-          "它沿视线方向远离观测者"
-        ],
-        [
           "It is necessarily moving towards Earth",
           "它必然正向地球靠近"
         ],
         [
           "Its observed spectral lines have shorter wavelengths",
           "它的观测谱线波长更短"
+        ],
+        [
+          "It has stopped emitting light",
+          "它已停止发光"
+        ],
+        [
+          "It is moving away along the line of sight",
+          "它沿视线方向远离观测者"
         ]
       ],
-      "correct": 1,
+      "correct": 3,
       "explanation": [
         "Doppler redshift corresponds to longer observed wavelengths and recession along the line of sight.",
         "多普勒红移对应观测波长变长，以及沿视线方向远离。"
@@ -1480,18 +1480,10 @@
       "category": "logic",
       "audience_tag": "general",
       "question": [
-        "A cylindrical container's radius is doubled while its height stays constant. By what factor does its volume increase?",
+        "A cylindrical container's radius is doubled while its height stays constant. How many times its original volume is the new volume?",
         "圆柱容器的半径加倍，高度不变。体积变为原来的几倍？"
       ],
       "options": [
-        [
-          "2",
-          "2"
-        ],
-        [
-          "8",
-          "8"
-        ],
         [
           "4",
           "4"
@@ -1499,9 +1491,17 @@
         [
           "16",
           "16"
+        ],
+        [
+          "8",
+          "8"
+        ],
+        [
+          "2",
+          "2"
         ]
       ],
-      "correct": 2,
+      "correct": 0,
       "explanation": [
         "Volume is proportional to the square of radius, so doubling radius multiplies volume by four.",
         "体积与半径平方成正比，因此半径加倍使体积变为四倍。"
@@ -1517,23 +1517,23 @@
       ],
       "options": [
         [
-          "Ben",
-          "本"
+          "Dana",
+          "达娜"
         ],
         [
           "Chen",
           "陈"
         ],
         [
-          "Dana",
-          "达娜"
-        ],
-        [
           "Ana",
           "安娜"
+        ],
+        [
+          "Ben",
+          "本"
         ]
       ],
-      "correct": 3,
+      "correct": 2,
       "explanation": [
         "The only order satisfying all clues is Dana, Ana, Ben, Chen.",
         "满足全部条件的顺序只能是达娜、安娜、本、陈。"
@@ -1549,23 +1549,23 @@
       ],
       "options": [
         [
-          "20",
-          "20"
+          "18",
+          "18"
         ],
         [
           "16",
           "16"
         ],
         [
-          "18",
-          "18"
+          "20",
+          "20"
         ],
         [
           "22",
           "22"
         ]
       ],
-      "correct": 0,
+      "correct": 2,
       "explanation": [
         "The original sum is 90; subtract 10 and divide 80 by four to obtain 20.",
         "原总分90，减去10得到80，再除以4等于20。"
@@ -1589,12 +1589,12 @@
           "7"
         ],
         [
-          "12",
-          "12"
-        ],
-        [
           "17",
           "17"
+        ],
+        [
+          "12",
+          "12"
         ]
       ],
       "correct": 1,

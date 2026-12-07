@@ -212,5 +212,25 @@ class CandidateValidation(unittest.TestCase):
         self.assertEqual(payload, original)
 
 
+class EditorialDraftSafety(unittest.TestCase):
+    def test_free_drafts_have_no_predictable_answer_cycle(self):
+        # Real draft files, not just synthetic unit-test candidates. This
+        # checks the draft itself independently of the growing live inventory.
+        for path in sorted((qg.ROOT / "drafts").glob("free-candidates-*.json")):
+            with self.subTest(draft=path.name):
+                payload = json.loads(path.read_text(encoding="utf-8"))
+                self.assertIs(payload.get("publication_authorized"), False)
+                self.assertEqual(payload.get("audience"), "free")
+                report = qg.assess_batch(payload, "free", [], qg.load_config())
+                self.assertEqual(report["structurally_accepted"], 50, report)
+                self.assertTrue(report["passes_heuristic_gate"], report)
+                answers = [row["correct"] for row in payload["questions"]]
+                for period in range(1, 5):
+                    self.assertFalse(all(answers[i] == answers[i - period]
+                                         for i in range(period, len(answers))),
+                                     f"Predictable answer cycle of length {period}")
+                self.assertFalse(report["published"])
+
+
 if __name__ == "__main__":
     unittest.main()
