@@ -3,7 +3,7 @@
 -- The new role is NOLOGIN by default: this migration does not provision a
 -- password or enable a live network connection. No payments or grants.
 BEGIN;
-DO $
+DO $vq_role$
 BEGIN
   IF current_user <> 'postgres' THEN
     RAISE EXCEPTION 'Run only as the trusted postgres database owner';
@@ -23,7 +23,7 @@ BEGIN
                     OR rolinherit OR rolreplication)) THEN
     RAISE EXCEPTION 'Worker role has unexpected permissions: review manually';
   END IF;
-END $$;
+END $vq_role$;
 
 -- Existing functions are owned by postgres; SECURITY DEFINER enables
 -- narrowly scoped operations without permitting the worker direct table
