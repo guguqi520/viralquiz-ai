@@ -1140,6 +1140,38 @@ Do NOT add the extra event types to Stripe yet.
   resolution, error monitoring, TEST paid-entitlement protection, and
   relevant payment provider approvals.
 
+## Stage 50 — Independent TEST Webhook deployment preflight (NOT DEPLOYED)
+
+- Added `[functions.stripe-premium-test-exception-webhook]`
+  `verify_jwt = false` in `supabase/config.toml`: Stripe is an external
+  signing-key-authenticated provider, not a Supabase user JWT client. The
+  function MUST authenticate raw-body `Stripe-Signature` using its
+  **separate TEST destination signing secret**. Do not change the existing
+  subscription Webhook configuration or the authenticated test Checkout.
+- Added `tests/test_stripe_stage50_deployment_preflight.py` to CI to
+  require the three explicit TEST-only gates, approved `sk_test_` key
+  mode, unique `STRIPE_EXCEPTION_WEBHOOK_SECRET`, Stripe SDK signed
+  request verification, restricted review-only writer and no membership
+  or course-release actions.
+- The source code is multi-file: `index.ts`, `handler.ts` and imports
+  `../stripe-premium-webhook/ingest-test-invoice-exception.ts`, which
+  itself imports invoice attestation and financial-exception classification.
+  **Do not paste only index.ts into the Supabase Dashboard editor**.
+  An incorrect partial deployment can fail on unresolved imports.
+  Prefer deploying the complete repository tree via a reviewed CLI workflow.
+- Safe FIRST deployment: leave
+  `STRIPE_EXCEPTION_RECEIVER_ENABLED` and
+  `STRIPE_EXCEPTION_INGEST_ENABLED` unset or false. This independent
+  endpoint should answer unsigned POST with 503 **before** reading or
+  processing a Stripe body; GET should answer 405. Verify those results
+  and private ledger count without changing the existing subscription
+  destination or creating any Stripe financial events.
+- Only after the disabled endpoint passes the runtime preflight should
+  a separate Stripe Sandbox event destination, secret, and limited invoice
+  event list be considered. No live billing, grants, or user-facing signup.
+  Never share Stripe signing secrets, PostgreSQL credentials, or API keys
+  via screenshots.
+
 ## Release blockers (all mandatory)
 1. Confirm **in writing** with the payment processor that the precise
    adult sexual-health EDUCATIONAL quiz/course content is acceptable.
