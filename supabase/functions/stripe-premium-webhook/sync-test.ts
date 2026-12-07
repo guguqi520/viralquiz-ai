@@ -27,8 +27,11 @@ export async function syncTestShadowEvent(
   const parsed = new URL(dsn);
   if (parsed.protocol !== "postgresql:" && parsed.protocol !== "postgres:")
     throw new Error("Database connection must be PostgreSQL");
-  if (!parsed.hostname.endsWith(".pooler.supabase.com"))
-    throw new Error("Unapproved Supabase pooler hostname");
+  if (parsed.hostname !== "aws-0-ap-southeast-2.pooler.supabase.com" ||
+      parsed.port !== "5432" ||
+      decodeURIComponent(parsed.username) !== "vq_stripe_test_worker.trfnodkchvztuomvvtkm" ||
+      !parsed.password)
+    throw new Error("Unapproved restricted test database connection");
   if (!["customer.subscription.created","customer.subscription.updated",
         "customer.subscription.deleted","customer.subscription.paused",
         "customer.subscription.resumed"].includes(event.type))
