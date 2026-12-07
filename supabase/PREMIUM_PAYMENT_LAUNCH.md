@@ -264,6 +264,26 @@ The selected **LIVE** Stripe Price ID is
 - **Never put a live Stripe key into the TEST function** and never register
   the existing HTTP-503 webhook stub as a production destination.
 
+## Stage 17 — Executable Stripe lifecycle regression tests (2026-12-07)
+
+- New `tests/stripe_reconcile_test.ts` executes the actual production-intended
+  pure helper `stripe-premium-webhook/reconcile.ts` using Deno 2 in CI.
+- Covers active/unexpired vs expired or inactive subscriptions, mismatched
+  Stripe customer, live/test environment, currency, AUD 999 cents,
+  monthly interval, multiple subscription items, invoice old/new
+  subscription references, subscription cancellation/update events,
+  refund/dispute routing, unrelated events and no implicit access grants.
+- The test command is `deno test --no-remote tests/stripe_reconcile_test.ts`.
+  GitHub Pages workflow runs it *before* building/deploying the site, with
+  no Stripe secrets, no network permissions and no card charges.
+- These are real executable **unit tests**, not live integration tests.
+  They do not prove Webhook delivery, subscription payment state,
+  verified customer identity, refunds or member-access synchronization.
+- Checkout remains disabled; private course release stays OFF.
+  Supabase Edge Functions have not been deployed by this GitHub action.
+- Later production end-to-end testing must use a separate approved
+  Stripe test environment before any LIVE destination or Checkout is enabled.
+
 ## Release blockers (all mandatory)
 1. Confirm **in writing** with the payment processor that the precise
    adult sexual-health EDUCATIONAL quiz/course content is acceptable.
