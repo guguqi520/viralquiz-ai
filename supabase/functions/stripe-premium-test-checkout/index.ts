@@ -6,7 +6,7 @@ import Stripe from "npm:stripe@^22";
 import { withSupabase } from "npm:@supabase/server@^1";
 
 const allowedOrigin = "https://playviralquiz.com";
-const testPrice = "price_1Ujr3R6Y3OnFo1tHArDBJBKA"; // user-selected Stripe Price ID; verified server-side as test / AUD 9.99 monthly
+const testPrice = Deno.env.get("STRIPE_PREMIUM_TEST_PRICE_ID") ?? ""; // Must be an independently created TEST-mode Price ID; never use the live Price ID
 const key = Deno.env.get("STRIPE_SECRET_KEY") ?? "";
 const enabled = Deno.env.get("PREMIUM_TEST_CHECKOUT_ENABLED") === "true";
 
