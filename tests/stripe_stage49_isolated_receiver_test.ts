@@ -47,7 +47,7 @@ Deno.test("confirmed pending-review write and duplicate receive HTTP 200",async(
   assert(r.status===200 && x.calls.recorded===1,"First durable write denied");
   x.deps.recordVerifiedEvent=async()=>{x.calls.recorded++;return "duplicate_pending_review";};
   r=await handleTestExceptionRequest(x.request(),x.deps);
-  assert(r.status===200 && x.calls.recorded===2,"Duplicate not acknowledged");
+  assert(r.status===200 && Number(x.calls.recorded)===2,"Duplicate not acknowledged");
 });
 Deno.test("DB failure, unknown DB status and bad signed event return 503",async()=>{
   const x=fixture();
