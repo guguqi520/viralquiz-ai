@@ -23,7 +23,13 @@ END
 $vq_session$;
 
 -- This is the only intentionally allowed, no-data server readiness RPC.
-SELECT premium_private.test_worker_readiness() AS restricted_preflight_ready;
+DO $vq_ready$
+BEGIN
+ IF premium_private.test_worker_readiness() IS DISTINCT FROM true THEN
+   RAISE EXCEPTION 'Restricted worker readiness did not pass';
+ END IF;
+END
+$vq_ready$;
 
 DO $vq_denials$
 DECLARE
