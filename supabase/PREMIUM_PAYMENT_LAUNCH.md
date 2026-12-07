@@ -759,6 +759,47 @@ status check, NOT a Stripe-side orphan check.
   a read-only page test passes. This stage ships code with both switches
   unchanged and does not create Customer, subscription or charge.
 
+## Stage 34 — Verified TEST Customer preflight, Checkout still OFF (2026-12-07)
+
+The owner confirmed Stripe TEST Customer `cus_VIVFS5YGF1Eii7` exists,
+its metadata matches the Supabase user, and the private database binding
+is `bound`, `livemode=false`, and uses the matching customer ID. The
+TEST Customer creation flag was saved as `false`.
+
+Security review found that the existing Checkout code inadvertently
+required `STRIPE_TEST_CUSTOMER_BINDING_ENABLED=true` just to LOOK UP an
+already verified customer. Stage 34 separates READ from CREATE:
+
+- `getVerifiedBoundTestCustomer` now works independently of the create
+  flag, but continues to require exact trusted USER UUID, restricted
+  Sydney DB connection, Stripe TEST mode, and verified Stripe metadata.
+  It only reads the private mapping and retrieves the Stripe Customer.
+- Authenticated `verify_bound_test_customer` action is allowed only for the
+  one server-allowlisted test user and requires a `sk_test_` key and the
+  approved test Price ID. It returns booleans, not identifiers or secrets:
+  `bound_customer_verified=true`, `customer_created=false`,
+  `checkout_created=false`, `premium_access_granted=false`,
+  `mode="read_only"`. Failure returns 403/503; no object is created.
+- Added bilingual **Verify Bound Stripe TEST Customer** button to
+  `member-login.html` and a JWT-authenticated handler in `member-login.js`.
+- The disabled Checkout branch now ALSO requires explicit JSON action
+  `{"action":"start_test_checkout"}` in addition to the separate
+  Checkout enable flag, test-user allowlist and verified Customer mapping.
+  No generic POST can initiate a payment flow after future activation.
+- The current staging webhook verifies signed event payloads and has
+  private shadow-ledger logic, but **a real TEST webhook signing secret,
+  destination deployment, customer-subscription lifecycle, failed-payment,
+  refund, replay and duplicate verification are not yet end-to-end tested**.
+  No production/payment action is authorized.
+- Rollout: verify GitHub CI, deploy updated `index.ts` AND
+  `test-customer.ts` to the existing Supabase Edge Function, preserving
+  `database-preflight.ts` and JWT verification. Keep
+  `STRIPE_TEST_CUSTOMER_BINDING_ENABLED=false`,
+  `PREMIUM_TEST_CHECKOUT_ENABLED` unset, and
+  `STRIPE_SHADOW_SYNC_ENABLED` unset. Then sign in with the one allowlisted
+  user and press **Verify Bound Stripe TEST Customer**. Green success
+  confirms TEST Stripe-to-database cross-check without a Checkout session.
+
 ## Release blockers (all mandatory)
 1. Confirm **in writing** with the payment processor that the precise
    adult sexual-health EDUCATIONAL quiz/course content is acceptable.
