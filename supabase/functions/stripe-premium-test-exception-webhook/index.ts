@@ -1,5 +1,5 @@
 // ViralQuiz Premium Stage49 — ISOLATED Stripe TEST exception Webhook.
-// DO NOT DEPLOY OR REGISTER IN STRIPE YET. It defaults to HTTP 503.
+// Isolated Sandbox-only receiver. Stage54 signature probe requires exclusive flags.
 // This is NOT the existing stripe-premium-webhook (subscription sync).
 // It does not issue refunds, change memberships, or release private courses.
 // Before deployment, independently review signed-event ownership and runtime
@@ -11,15 +11,22 @@ import { recordVerifiedTestInvoiceException } from
 
 const secretKey=Deno.env.get("STRIPE_SECRET_KEY") ?? "";
 const signingSecret=Deno.env.get("STRIPE_EXCEPTION_WEBHOOK_SECRET") ?? "";
+// Two mutually exclusive modes: signed-transport PROBE (no DB), or normal
+// restricted pending-review ingestion. Both true is a misconfiguration and
+// FAILS CLOSED. Both false also fails closed. Never allow LIVE keys.
+const ingestEnabled=Deno.env.get("STRIPE_EXCEPTION_INGEST_ENABLED")==="true";
+const probeEnabled=Deno.env.get("STRIPE_EXCEPTION_SIGNATURE_PROBE_ENABLED")==="true";
 const enabled=Deno.env.get("STRIPE_EXCEPTION_RECEIVER_ENABLED")==="true" &&
-  Deno.env.get("STRIPE_EXCEPTION_INGEST_ENABLED")==="true" &&
-  Deno.env.get("STRIPE_SHADOW_SYNC_ENABLED")==="true";
+  Deno.env.get("STRIPE_SHADOW_SYNC_ENABLED")==="true" &&
+  (ingestEnabled !== probeEnabled);
+const signatureProbeOnly=probeEnabled && !ingestEnabled;
 const stripe=secretKey.startsWith("sk_test_") ? new Stripe(secretKey) : null;
 const cryptoProvider=Stripe.createSubtleCryptoProvider();
 
 Deno.serve((request: Request):Promise<Response> =>
   handleTestExceptionRequest(request,{
     enabled,
+    signatureProbeOnly,
     signingSecretConfigured:signingSecret.startsWith("whsec_"),
     testKeyConfigured:stripe !== null,
     verifySignature:async(raw,header)=>{
