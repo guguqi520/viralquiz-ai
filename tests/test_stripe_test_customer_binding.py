@@ -37,7 +37,7 @@ class TestCustomerBinding(unittest.TestCase):
         self.assertIn('stripe.customers.retrieve(', SOURCE)
         self.assertIn('stripe.customers.create(', SOURCE)
         self.assertIn('idempotencyKey:', SOURCE)
-        self.assertIn('premium_private.bind_verified_stripe_customer(', SOURCE)
+        self.assertIn('premium_private.test_bind_customer(', SOURCE)
         self.assertIn('Invalid existing TEST customer mapping', SOURCE)
         self.assertIn('Existing Stripe customer mapping mismatch', SOURCE)
         self.assertIn('bound_without_membership', SOURCE)
