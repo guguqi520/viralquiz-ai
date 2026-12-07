@@ -103,6 +103,10 @@ BEGIN
   WHERE premium_private.stripe_subscriptions.user_id=EXCLUDED.user_id
     AND premium_private.stripe_subscriptions.stripe_customer_id=EXCLUDED.stripe_customer_id
     AND premium_private.stripe_subscriptions.livemode=EXCLUDED.livemode;
+  GET DIAGNOSTICS v_inserted = ROW_COUNT;
+  IF v_inserted<>1 THEN
+    RAISE EXCEPTION 'Subscription snapshot write was not applied' USING ERRCODE='42501';
+  END IF;
 
   UPDATE premium_private.stripe_webhook_receipts
     SET reconciliation_state='processed',reconciled_at=now()
