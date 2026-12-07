@@ -17,6 +17,8 @@ class TestShadowWebhook(unittest.TestCase):
             self.assertIn("sk_test_", text)
             self.assertIn("event.livemode", text)
         self.assertNotIn("sk_live_",SYNC)
+        self.assertIn("price_1UjrzR6Y3OnFo1tHqECFKaAc", SYNC)
+        self.assertIn("testPrice !== APPROVED_TEST_PRICE_ID", SYNC)
         self.assertIn('classified.type === "subscription_refresh"', WORKER)
 
     def test_authoritative_fresh_subscription_and_price(self):
