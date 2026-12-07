@@ -30,6 +30,22 @@ const checkout = withSupabase({ auth: "user" }, async (req, ctx) => {
     // A signed-in email is not independent age verification.
     if (!ctx.userClaims?.id)
       return Response.json({ error: "Authentication required" }, { status: 401, headers });
+    // Read-only connectivity check: never touches Stripe or creates sessions,
+    // even if the separate test Checkout flag is enabled later.
+    let payload: unknown;
+    try { payload = await req.json(); }
+    catch { return Response.json({ error: "Invalid request body" }, { status: 400, headers }); }
+    if (payload && typeof payload === "object" &&
+        !Array.isArray(payload) &&
+        (payload as { action?: unknown }).action === "connection_check") {
+      return Response.json({
+        connection_verified: true,
+        authenticated: true,
+        checkout_created: false,
+        premium_access_granted: false,
+        mode: "read_only",
+      }, { headers });
+    }
     if (!enabled)
       return Response.json({ error: "Test checkout is not enabled yet" }, { status: 503, headers });
     if (!key.startsWith("sk_test_") || testPrice !== APPROVED_TEST_PRICE_ID)
