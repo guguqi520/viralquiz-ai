@@ -45,52 +45,69 @@ export async function prepareTestCustomer(
     idle_timeout: 3, prepare: false,
   });
   try {
-    return await sql.begin(async tx => {
-      // Serialize simultaneous preparation for one existing Auth user.
-      // This is transaction-scoped, so it cannot persist as an orphaned lock.
-      await tx`SELECT pg_advisory_xact_lock(hashtext(${trustedUserId}::text), 21890)`;
-      // Only the definer-controlled function can inspect customer mapping.
-      // This restricted DB role has NO direct SELECT on private tables.
-      const mapped = await tx`
-        SELECT premium_private.test_customer_lookup(${trustedUserId}::uuid)
-          AS lookup
-      `;
-      const existingId = mapped[0]?.lookup?.customer_id;
-      if (existingId) {
-        if (typeof existingId !== "string" ||
-            !/^cus_[A-Za-z0-9]+$/.test(existingId))
-          throw new Error("Invalid existing TEST customer mapping");
-        const existing = await stripe.customers.retrieve(existingId);
-        if ("deleted" in existing && existing.deleted)
-          throw new Error("Stripe customer no longer exists");
-        if (existing.livemode !== false ||
-            existing.metadata?.viralquiz_user_id !== trustedUserId)
-          throw new Error("Existing Stripe customer mapping mismatch");
-        return "already_bound" as const;
-      }
+    // Step 1: an existing mapping is immutable and MUST be verified
+    // against Stripe before it can be considered reusable.
+    const mapped = await sql`
+      SELECT premium_private.test_customer_lookup(${trustedUserId}::uuid)
+        AS lookup
+    `;
+    const existingId = mapped[0]?.lookup?.customer_id;
+    if (existingId) {
+      if (typeof existingId !== "string" ||
+          !/^cus_[A-Za-z0-9]+$/.test(existingId))
+        throw new Error("Invalid existing TEST customer mapping");
+      const existing = await stripe.customers.retrieve(existingId);
+      if ("deleted" in existing && existing.deleted)
+        throw new Error("Stripe customer no longer exists");
+      if (existing.livemode !== false ||
+          existing.metadata?.viralquiz_user_id !== trustedUserId)
+        throw new Error("Existing Stripe customer mapping mismatch");
+      return "already_bound" as const;
+    }
 
-      // Deterministic Stripe idempotency key reduces orphan customers after
-      // transport errors. Stripe's own retention window is limited; a later
-      // manual reconciliation is still needed if DB insertion fails.
-      const customer = await stripe.customers.create({
-        ...(trustedVerifiedEmail ? { email: trustedVerifiedEmail } : {}),
-        metadata: { viralquiz_user_id: trustedUserId, environment: "test" },
-      }, { idempotencyKey: "viralquiz-test-customer-" + trustedUserId });
-      if (customer.livemode !== false ||
-          customer.metadata?.viralquiz_user_id !== trustedUserId)
-        throw new Error("Created Stripe customer failed validation");
+    // Step 2: durable reservation is committed BEFORE calling Stripe.
+    // Concurrent requests and retry-after-failure are blocked by the
+    // unique DB constraint. Even if Stripe's idempotency period expires,
+    // there is no automatic second Customer create for this user.
+    const reservation = await sql`
+      SELECT premium_private.test_reserve_customer_creation(
+        ${trustedUserId}::uuid
+      ) AS outcome
+    `;
+    if (reservation[0]?.outcome !== "reserved")
+      throw new Error("Customer creation requires manual reconciliation");
 
-      // The already-installed private function checks that the Supabase Auth
-      // user exists, the release is OFF, and the mapping cannot be reassigned.
-      const result = await tx`
+    // Step 3: one TEST Stripe create attempt. Errors leave the reservation
+    // pending and MUST be investigated by an operator before retry.
+    const customer = await stripe.customers.create({
+      ...(trustedVerifiedEmail ? { email: trustedVerifiedEmail } : {}),
+      metadata: { viralquiz_user_id: trustedUserId, environment: "test" },
+    }, { idempotencyKey: "viralquiz-test-customer-" + trustedUserId });
+    if (customer.livemode !== false ||
+        customer.metadata?.viralquiz_user_id !== trustedUserId)
+      throw new Error("Created Stripe customer failed validation");
+
+    // Step 4: binding + reservation completion share a single private
+    // database transaction; any failure rolls both DB changes back.
+    // The original durable 'pending' reservation is kept for manual
+    // recovery, preventing creation of an orphaned duplicate Customer.
+    await sql.begin(async tx => {
+      const bound = await tx`
         SELECT premium_private.test_bind_customer(
-          ${trustedUserId}::uuid, ${customer.id}::text
+          ${trustedUserId}::uuid,${customer.id}::text
         ) AS outcome
       `;
-      if (result[0]?.outcome !== "bound_without_membership")
+      if (bound[0]?.outcome !== "bound_without_membership")
         throw new Error("Trusted customer bind was not recorded");
-      return "created" as const;
+      const completed = await tx`
+        SELECT premium_private.test_complete_customer_creation(
+          ${trustedUserId}::uuid,${customer.id}::text
+        ) AS outcome
+      `;
+      if (completed[0]?.outcome !== "completed")
+        throw new Error("Customer reservation completion failed");
     });
+    return "created" as const;
   } finally {
     await sql.end({ timeout: 2 });
   }
