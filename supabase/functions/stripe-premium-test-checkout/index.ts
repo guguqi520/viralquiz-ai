@@ -95,6 +95,19 @@ const checkout = withSupabase({ auth: "user" }, async (req, ctx) => {
         mode: "read_only",
       }, { status: ready ? 200 : 503, headers });
     }
+    // Read-only allowlist eligibility probe using the authenticated JWT.
+    // It never calls Stripe, writes the database or enables Checkout.
+    if (payload && typeof payload === "object" && !Array.isArray(payload) &&
+        (payload as { action?: unknown }).action === "check_test_user_access") {
+      const approved = isApprovedTestUser(ctx.userClaims.id);
+      return Response.json({
+        test_user_allowed: approved,
+        checkout_created: false,
+        customer_created: false,
+        premium_access_granted: false,
+        mode: "read_only",
+      }, { headers });
+    }
     // Explicitly opt-in TEST customer preparation. This creates no Checkout
     // Session and never charges or unlocks content. A missing flag returns 503.
     if (payload && typeof payload === "object" && !Array.isArray(payload) &&
