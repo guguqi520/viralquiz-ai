@@ -10,6 +10,40 @@ const SYDNEY_POOLER = "aws-0-ap-southeast-2.pooler.supabase.com";
 const WORKER_USER = "vq_stripe_test_worker.trfnodkchvztuomvvtkm";
 const USER_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+// Read-only lookup for future TEST Checkout: must reuse a previously
+// verified Customer. Never create a new Customer from a checkout request.
+export async function getVerifiedBoundTestCustomer(
+  trustedUserId: string, stripe: Stripe,
+): Promise<string> {
+  if (!USER_PATTERN.test(trustedUserId) ||
+      Deno.env.get("STRIPE_TEST_CUSTOMER_BINDING_ENABLED") !== "true")
+    throw new Error("Bound TEST Customer lookup disabled");
+  const dsn = Deno.env.get("STRIPE_SHADOW_DB_URL") ?? "";
+  let url: URL;
+  try { url = new URL(dsn); } catch { throw new Error("No DB connection"); }
+  if (!["postgresql:","postgres:"].includes(url.protocol) ||
+      url.hostname !== SYDNEY_POOLER || url.port !== "5432" ||
+      decodeURIComponent(url.username) !== WORKER_USER || !url.password)
+    throw new Error("Unapproved DB connection");
+  const sql = postgres(dsn, { max:1, ssl:"require", connect_timeout:8, prepare:false });
+  let boundId: unknown;
+  try {
+    const rows = await sql`
+      SELECT premium_private.test_customer_lookup(${trustedUserId}::uuid)
+        AS lookup
+    `;
+    boundId = rows[0]?.lookup?.customer_id;
+  } finally { await sql.end({timeout:2}); }
+  if (typeof boundId !== "string" || !/^cus_[A-Za-z0-9]+$/.test(boundId))
+    throw new Error("TEST Customer is not yet bound");
+  const customer = await stripe.customers.retrieve(boundId);
+  if (customer.deleted || customer.livemode !== false ||
+      customer.metadata?.viralquiz_user_id !== trustedUserId ||
+      customer.metadata?.environment !== "test")
+    throw new Error("Bound TEST customer failed Stripe verification");
+  return boundId;
+}
+
 export async function prepareTestCustomer(
   trustedUserId: string, trustedVerifiedEmail: string | undefined
 ): Promise<"created" | "already_bound"> {
