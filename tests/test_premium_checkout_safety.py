@@ -57,6 +57,15 @@ class PremiumCheckoutSafetyTests(unittest.TestCase):
             self.assertNotIn("sk_live_", source)
             self.assertNotIn("STRIPE_WEBHOOK_SECRET", source)
 
+    def test_browser_uses_explicit_test_checkout_action(self):
+        # Prevent the past mismatch: browser sent {} while backend required
+        # start_test_checkout. An empty body silently returns HTTP 400.
+        self.assertIn('body:JSON.stringify({action:"start_test_checkout"})', self.client)
+        self.assertIn('(payload as { action?: unknown }).action !== "start_test_checkout"', self.checkout)
+        self.assertNotIn('body:"{}"', self.client)
+        self.assertIn('if (!enabled)', self.checkout)
+        self.assertIn('if (!isApprovedTestUser(ctx.userClaims.id))', self.checkout)
+
     def test_private_content_release_untouched(self):
         self.assertNotIn("premium_private.memberships", self.checkout)
         self.assertNotIn("release_control", self.checkout)
