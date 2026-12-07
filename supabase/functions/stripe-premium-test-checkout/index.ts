@@ -108,6 +108,35 @@ const checkout = withSupabase({ auth: "user" }, async (req, ctx) => {
         mode: "read_only",
       }, { headers });
     }
+    // Authenticated read-only reconciliation of the ALREADY bound TEST
+    // customer. Creation switches stay off; never creates a Stripe object.
+    if (payload && typeof payload === "object" && !Array.isArray(payload) &&
+        (payload as { action?: unknown }).action === "verify_bound_test_customer") {
+      if (!isApprovedTestUser(ctx.userClaims.id))
+        return Response.json({ error: "Test action unavailable" },
+          { status: 403, headers });
+      if (!key.startsWith("sk_test_") || testPrice !== APPROVED_TEST_PRICE_ID)
+        return Response.json({ error: "TEST configuration invalid" },
+          { status: 503, headers });
+      try {
+        const customerId = await getVerifiedBoundTestCustomer(
+          ctx.userClaims.id, new Stripe(key)
+        );
+        if (!/^cus_[A-Za-z0-9]+$/.test(customerId))
+          throw Error("Unexpected TEST Customer");
+        return Response.json({
+          bound_customer_verified: true,
+          test_mode: true,
+          customer_created: false,
+          checkout_created: false,
+          premium_access_granted: false,
+          mode: "read_only",
+        }, { headers });
+      } catch {
+        return Response.json({ error: "TEST Customer binding not verified" },
+          { status: 503, headers });
+      }
+    }
     // Explicitly opt-in TEST customer preparation. This creates no Checkout
     // Session and never charges or unlocks content. A missing flag returns 503.
     if (payload && typeof payload === "object" && !Array.isArray(payload) &&
@@ -134,6 +163,11 @@ const checkout = withSupabase({ auth: "user" }, async (req, ctx) => {
           { status: 503, headers });
       }
     }
+    // No generic POST or arbitrary JSON can trigger Checkout, even if the
+    // feature flag is enabled in a future controlled TEST rollout.
+    if (!payload || typeof payload !== "object" || Array.isArray(payload) ||
+        (payload as { action?: unknown }).action !== "start_test_checkout")
+      return Response.json({ error: "Unsupported action" }, { status: 400, headers });
     if (!enabled)
       return Response.json({ error: "Test checkout is not enabled yet" }, { status: 503, headers });
     if (!isApprovedTestUser(ctx.userClaims.id))
