@@ -123,6 +123,9 @@ def assess_batch(payload: dict, audience: str,
     if not isinstance(rows, list) or len(rows) != 50:
         raise ValueError("Exactly 50 proposed questions required")
     known = {clean(q) for q in existing}
+    # Cross-bank fuzzy protection (not only exact hashes). This is read-only
+    # and performed BEFORE any API review or publication.
+    known_long = [stem for stem in known if len(stem) >= 18]
     templates = set()
     accepted = []
     reasons = collections.Counter()
@@ -171,6 +174,9 @@ def assess_batch(payload: dict, audience: str,
         stem = clean(stem_pair[0])
         if len(stem) < 18 or stem in known:
             reject("exact_duplicate_or_short"); continue
+        if any(difflib.SequenceMatcher(None, stem, old).ratio() >= .94
+               for old in known_long):
+            reject("near_duplicate_in_existing_bank"); continue
         if any(difflib.SequenceMatcher(None, stem, old).ratio() >= .89
                for old in audit_stems):
             reject("near_duplicate_in_candidate_batch"); continue
