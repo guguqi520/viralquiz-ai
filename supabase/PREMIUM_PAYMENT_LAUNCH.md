@@ -1172,6 +1172,54 @@ Do NOT add the extra event types to Stripe yet.
   Never share Stripe signing secrets, PostgreSQL credentials, or API keys
   via screenshots.
 
+## Stage 54 — Controlled Stripe Sandbox signature-ONLY probe (code, NOT deployed)
+
+Current Stripe Sandbox exception destination was deliberately DISABLED
+before this stage. A failed A$9.99 invoice fixture was not generated;
+the original invoice is paid and its TEST subscription canceled.
+The restricted review ledger contains no incidents.
+
+- Adds `signatureProbeOnly` to the isolated
+  `stripe-premium-test-exception-webhook/handler.ts`.
+  ONLY after the Stripe SDK has verified the UNMODIFIED raw request body,
+  and ONLY for structurally valid TEST-mode invoice exception events,
+  the temporary mode returns HTTP 200 with exactly:
+  `TEST signed invoice probe verified; no event recorded`.
+  This expressly means SIGNATURE TRANSPORT was checked, NOT that an
+  invoice is authentic/current, paid, failed or durably reconciled.
+  The probe deliberately never retrieves invoices or calls the DB,
+  never grants membership, and never changes course release.
+- Entrypoint mode flags are MUTUALLY EXCLUSIVE:
+  `STRIPE_EXCEPTION_RECEIVER_ENABLED=true` and
+  `STRIPE_SHADOW_SYNC_ENABLED=true` are required; exactly ONE of
+  `STRIPE_EXCEPTION_INGEST_ENABLED=true` or
+  `STRIPE_EXCEPTION_SIGNATURE_PROBE_ENABLED=true` can be active.
+  Both true or both false => HTTP 503 (disabled). A real TEST secret,
+  dedicated `STRIPE_EXCEPTION_WEBHOOK_SECRET` and Stripe SDK signature
+  verification remain mandatory.
+- Added `stripe_stage54_signature_probe_test.ts` to Deno CI, including
+  signed-fixture success without DB writes, unsigned request rejection,
+  disabled mode, bad live/unsupported events, and preservation of the
+  normal ingest path.
+- **This GitHub change DOES NOT deploy the Supabase function**.
+  The owner MUST first set
+  `STRIPE_EXCEPTION_INGEST_ENABLED=false` (not true) and confirm it
+  in Supabase; the Stripe Sandbox destination MUST stay Disabled
+  throughout code rollout. Set
+  `STRIPE_EXCEPTION_SIGNATURE_PROBE_ENABLED=true` ONLY for a controlled
+  signed delivery test and revert both to false immediately afterward.
+- After CI success: locally run `git pull --ff-only` in the clean
+  `~/Downloads/viralquiz-deploy` repository, deploy ONLY the isolated
+  `stripe-premium-test-exception-webhook` function, and verify disabled/
+  signature-error responses before making the destination Active.
+  DO NOT use a CLI-generated signing secret in place of the destination's
+  dedicated `whsec_`. Never share keys or access tokens.
+- While in PROBE mode, a correctly signed, structurally valid TEST
+  invoice event receives HTTP 200 but is NOT stored. This must never
+  be left running as a normal handler for monetary incidents.
+  DO NOT enable live payments, premium access, or any new subscription.
+  Do not change the existing subscription destination.
+
 ## Release blockers (all mandatory)
 1. Confirm **in writing** with the payment processor that the precise
    adult sexual-health EDUCATIONAL quiz/course content is acceptable.
