@@ -118,6 +118,16 @@ class ExistingHistoryAuditTests(unittest.TestCase):
         self.assertEqual(old,snapshot)
 
 
+class AtomicImportSafetyTests(unittest.TestCase):
+    def test_rechecks_complete_inventory_under_lock(self):
+        import inspect
+        source=inspect.getsource(p.main)
+        self.assertIn("SHARE ROW EXCLUSIVE MODE",source)
+        self.assertIn("latest_seen,latest_count=audit_existing_questions(latest)",source)
+        self.assertIn("latest_seen!=original_seen",source)
+        self.assertIn("original_seen=seen.copy()",source)
+        self.assertIn("published)\\n                        VALUES (%s,%s,%s::jsonb,false)",source)
+
 class PaidModeGuardTests(unittest.TestCase):
     def test_paid_mode_requires_explicit_confirmation_before_connecting(self):
         with patch("sys.argv", ["premium_generate.py", "--mode", "generate"]), \
