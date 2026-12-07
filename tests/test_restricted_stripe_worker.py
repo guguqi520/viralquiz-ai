@@ -9,6 +9,11 @@ PREFLIGHT=(ROOT/"supabase/functions/stripe-premium-test-checkout/database-prefli
 SYNC=(ROOT/"supabase/functions/stripe-premium-webhook/sync-test.ts").read_text()
 
 class RestrictedWorkerTests(unittest.TestCase):
+    def test_do_block_has_matching_delimiters(self):
+        self.assertIn("DO $vq_role$\\nBEGIN",MIGRATION)
+        self.assertIn("END $vq_role$;",MIGRATION)
+        self.assertNotIn("DO $\\n",MIGRATION)
+
     def test_created_without_login_or_password(self):
         self.assertIn("CREATE ROLE vq_stripe_test_worker NOLOGIN NOINHERIT",MIGRATION)
         self.assertNotIn(" PASSWORD ",MIGRATION)
