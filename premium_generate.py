@@ -1,4 +1,4 @@
-"""Manual-only private premium draft generation. No public content output."""
+"""Manual-only private AI draft staging. Never inserts into course questions."""
 import argparse, difflib, json, os, re, sys, urllib.request, urllib.error, uuid
 from urllib.parse import urlparse
 
@@ -136,16 +136,26 @@ def main():
         old={i:[] for i in range(1,13)}
         for i,q in cur.fetchall():old[i].append(q)
         counts=[len(old[i]) for i in range(1,13)]
-        if counts==[15]*12:
-            print("180 private cases already exist. Nothing generated.");return
         if counts!=[N_OLD]*12:
-            raise ValueError("Expected exactly 84 existing cases, 7 per chapter")
+            raise ValueError("Expected exactly 84 original cases, 7 per chapter")
         seen,history_count=audit_existing_questions(old)
         if history_count!=84:
             raise ValueError("Private question inventory changed")
         original_seen=seen.copy()
+        # Isolated table installation is a prerequisite to any OpenAI calls.
+        # Old versions inserted into premium_private.questions directly;
+        # this version ONLY inserts into question_drafts, never publishes.
+        cur.execute("SELECT to_regclass('premium_private.question_drafts')")
+        if not cur.fetchone()[0]:
+            raise ValueError("Private draft staging table not installed")
+        cur.execute("SELECT count(*) FROM premium_private.question_drafts")
+        draft_count=cur.fetchone()[0]
+        if draft_count==96:
+            print("96 staged private review drafts already exist. No API calls.");return
+        if draft_count!=0:
+            raise ValueError("Existing staged draft count is not an approved batch")
         if a.mode=="check":
-            print("PREFLIGHT PASS: 84 unique cases, 12 chapters, private release off. No API calls.");return
+            print("PREFLIGHT PASS: 84 unique original cases, empty private draft staging, release off. No API calls.");return
 
         new=[];spent=0
         reserved=(7000*PRICE_INPUT+MAX_OUTPUT*PRICE_OUTPUT)/1000000
@@ -185,12 +195,18 @@ def main():
             latest_seen,latest_count=audit_existing_questions(latest)
             if latest_count!=84 or latest_seen!=original_seen:
                 raise ValueError("Private questions changed during generation")
+            cur.execute("LOCK TABLE premium_private.question_drafts IN SHARE ROW EXCLUSIVE MODE")
+            cur.execute("SELECT count(*) FROM premium_private.question_drafts")
+            if cur.fetchone()[0]!=0:
+                raise ValueError("Private draft staging changed during generation")
+            batch_id=uuid.uuid4()
             for qid,mod,data in new:
-                cur.execute("""INSERT INTO premium_private.questions
-                        (id,module_id,question_data,published)
-                        VALUES (%s,%s,%s::jsonb,false)""",(qid,mod,data))
-        print("IMPORTED: 96 private unpublished draft cases. Expected total 180; release remains off.")
-        print("These drafts require expert review, source checking and translations QA.")
+                cur.execute("""INSERT INTO premium_private.question_drafts
+                        (id,batch_id,module_id,question_data,review_state)
+                        VALUES (%s,%s,%s,%s::jsonb,'pending_review')""",
+                        (qid,batch_id,mod,data))
+        print("STAGED: 96 private review-only AI drafts. Original 84 questions unchanged.")
+        print("Review each case and its medical sources before any separate publication.")
 
 if __name__=="__main__":
     try:main()
