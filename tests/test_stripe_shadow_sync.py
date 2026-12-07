@@ -30,7 +30,7 @@ class TestShadowWebhook(unittest.TestCase):
         self.assertIn("current.livemode",SYNC)
 
     def test_private_db_write_requires_existing_trusted_mapping(self):
-        self.assertIn("record_verified_subscription_snapshot(",SYNC)
+        self.assertIn("test_record_snapshot(",SYNC)
         self.assertIn("STRIPE_SHADOW_DB_URL",SYNC)
         self.assertIn("premium_private.stripe_customers",SQL)
         self.assertIn("No verified Stripe customer mapping",SQL)
