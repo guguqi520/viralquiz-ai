@@ -41,7 +41,8 @@ class StripeReconcileGuards(unittest.TestCase):
         self.assertIn('price.currency !== "aud"', self.code)
         self.assertIn('price.recurring?.interval !== "month"', self.code)
         self.assertIn("customerId !== trustedCustomerId", self.code)
-        self.assertIn("current.current_period_end <= nowSeconds", self.code)
+        self.assertIn("item.current_period_end <= nowSeconds", self.code)
+        self.assertIn("parent?.subscription_details?.subscription", self.code)
 
     def test_signed_webhook_still_fails_closed(self):
         self.assertIn("constructEventAsync", self.webhook)
