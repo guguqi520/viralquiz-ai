@@ -6,7 +6,9 @@ import Stripe from "npm:stripe@^22";
 import { withSupabase } from "npm:@supabase/server@^1";
 
 const allowedOrigin = "https://playviralquiz.com";
-const testPrice = Deno.env.get("STRIPE_PREMIUM_TEST_PRICE_ID") ?? ""; // Must be an independently created TEST-mode Price ID; never use the live Price ID
+const APPROVED_TEST_PRICE_ID = "price_1UjrzR6Y3OnFo1tHqECFKaAc";
+const testPrice = Deno.env.get("STRIPE_PREMIUM_TEST_PRICE_ID") ?? "";
+// Price IDs are non-secret. Do not allow an accidental live or different test price.
 const key = Deno.env.get("STRIPE_SECRET_KEY") ?? "";
 const enabled = Deno.env.get("PREMIUM_TEST_CHECKOUT_ENABLED") === "true";
 
@@ -30,7 +32,7 @@ const checkout = withSupabase({ auth: "user" }, async (req, ctx) => {
       return Response.json({ error: "Authentication required" }, { status: 401, headers });
     if (!enabled)
       return Response.json({ error: "Test checkout is not enabled yet" }, { status: 503, headers });
-    if (!key.startsWith("sk_test_") || !/^price_[A-Za-z0-9]+$/.test(testPrice))
+    if (!key.startsWith("sk_test_") || testPrice !== APPROVED_TEST_PRICE_ID)
       return Response.json({ error: "Stripe test configuration incomplete" }, { status: 503, headers });
 
     const stripe = new Stripe(key);
