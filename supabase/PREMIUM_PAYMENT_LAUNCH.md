@@ -1220,6 +1220,46 @@ The restricted review ledger contains no incidents.
   DO NOT enable live payments, premium access, or any new subscription.
   Do not change the existing subscription destination.
 
+## Stage 55 — Real TEST incident write preflight, no payment side effects
+
+Owner verified the Stage54 signed Stripe Sandbox `invoice.payment_failed`
+transport probe returned HTTP 200 with
+`TEST signed invoice probe verified; no event recorded`, then
+disabled the independent Stripe Exception Destination and switched both
+`STRIPE_EXCEPTION_INGEST_ENABLED` and
+`STRIPE_EXCEPTION_SIGNATURE_PROBE_ENABLED` to `false`.
+Afterward the deployed receiver responded `HTTP 503 TEST exception receiver
+disabled`, and private baseline was confirmed as no exception reviews,
+two existing subscription receipts, the old subscription `canceled`,
+and premium course release OFF.
+
+Stage55 provides **no-write** preparation for a later true DB integration:
+- Added `supabase/tests/20261207_stripe_stage55_exception_readonly_baseline.sql`.
+  Run this ONLY in the correct Sydney project via Supabase SQL Editor. It
+  reads review counts, receipt reconciliation states, the previous TEST
+  subscription status and course-release flag. It returns one boolean
+  `stage55_baseline_matches` and DOES NOT mutate data.
+- Added `tests/stripe_stage55_exception_ownership_negative_test.ts` to CI,
+  simulating a signed invoice with no subscription, an unrelated Customer,
+  conflicting subscription references and a positive review-only case.
+  It verifies ownership rejection before any DB write.
+- The Stripe CLI `invoice.payment_failed` fixture from Stage54 is NOT
+  an authenticated subscription incident. It created its own TEST invoice.
+  A correctly verified signature and matching event type are INSUFFICIENT
+  to prove the invoice belongs to an existing approved subscription.
+- No new Stripe subscriptions, invoices, payments or refunds were created
+  by these GitHub changes. No live Stripe events or Supabase production
+  membership grants were activated.
+- **NEXT REQUIRED** before a real persistent incident test: isolate a
+  disposable Stripe Sandbox subscription/customer that is explicitly
+  linked and pre-approved by the private SQL binding, with a genuine
+  invoice-failure event and an owner-reviewed post-test rollback/cleanup
+  plan. Do not repurpose the existing paid invoice or blindly use an
+  unrelated CLI fixture. Do not enable a recurring subscription without
+  a cancellation and verification plan. Only after this setup and explicit
+  bounded testing may the Exception Destination and ingestion flag be
+  briefly re-enabled.
+
 ## Release blockers (all mandatory)
 1. Confirm **in writing** with the payment processor that the precise
    adult sexual-health EDUCATIONAL quiz/course content is acceptable.
