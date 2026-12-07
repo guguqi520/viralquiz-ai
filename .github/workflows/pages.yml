@@ -56,7 +56,7 @@ jobs:
       - name: Test static build and publishing logic
         run: |
           python -m unittest discover -s tests -p 'test_daily*.py'
-          python -m unittest tests.test_premium_generate tests.test_premium_checkout_safety tests.test_premium_billing_ledger tests.test_stripe_webhook_reconciliation tests.test_stripe_snapshot_writer tests.test_stripe_customer_identity tests.test_stripe_trusted_customer_binding tests.test_member_billing_preview tests.test_stripe_checkout_preflight -v
+          python -m unittest tests.test_premium_generate tests.test_premium_checkout_safety tests.test_premium_billing_ledger tests.test_stripe_webhook_reconciliation tests.test_stripe_snapshot_writer tests.test_stripe_customer_identity tests.test_stripe_trusted_customer_binding tests.test_member_billing_preview tests.test_stripe_checkout_preflight tests.test_stripe_shadow_sync -v
       - name: Set up Deno for executable Stripe logic tests
         uses: denoland/setup-deno@v2
         with:
