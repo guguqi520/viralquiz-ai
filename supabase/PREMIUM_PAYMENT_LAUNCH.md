@@ -848,6 +848,46 @@ events. Stage 35 deliberately DOES NOT do that.
   reachability for that event type; it is NOT proof of subscription
   fulfillment, payment authorization, age verification or live readiness.
 
+## Stage 38 — Restricted worker DB-only duplicate/retry exercise (2026-12-07)
+
+Owner confirmed Stage 37 preflight's 11 expected read-only values
+`false,1,1,0,0,0,0,true,false,false,false`.
+The Stage 36 signed `customer.created` transport probe returned
+HTTP 200, and the optional `STRIPE_WEBHOOK_VERIFICATION_ONLY` flag was
+subsequently reset to `false`.
+
+New script: `supabase/tests/20261207_stripe_stage38_worker_rollback.sql`.
+
+- Requires **real psql login as `vq_stripe_test_worker`**, not the
+  Supabase SQL Editor administrator and not `SET ROLE`. Prompts for the
+  existing authenticated test member UUID. Do not enter a password here.
+- The script opens one transaction, checks worker identity/readiness,
+  retrieves the bound TEST Customer through the existing definer lookup,
+  and creates **temporary synthetic** `evt_` / `sub_` identifiers.
+  These are NOT actual Stripe events/subscriptions.
+- Calls `premium_private.test_record_snapshot` six times to exercise:
+  initial receipt, same-event duplicate, injected application error
+  inside a PL/pgSQL subtransaction, successful retry of the same event,
+  `past_due` update, and `canceled` update. Five assertions must pass.
+  Ends in `ROLLBACK`; no synthetic rows remain, and no Stripe API,
+  payment, customer creation or membership entitlement is involved.
+- If any error occurs, STOP: **do not rerun**; enter `ROLLBACK;`
+  in the same psql session (then `\\q` if necessary), capture only
+  nonsensitive error text, and review before retrying. The script
+  sets `ON_ERROR_STOP` so an interrupted transaction cannot silently
+  proceed to further writes.
+- Expected final result:
+  `PASS: 5 DB-only checks complete; all synthetic writes rolled back`.
+  Follow this with the already-approved Stage 37 aggregate audit:
+  subscription snapshots and Webhook receipts should remain zero.
+- Limitations: this exercises database idempotency, savepoint rollback and
+  update calls ONLY. It does NOT verify actual Stripe signed subscription
+  event delivery, out-of-order current-state handling, expiration,
+  cancellation, invoice failure/refund/dispute flows, or durable state after
+  a committed event. Keep `STRIPE_SHADOW_SYNC_ENABLED` and
+  `PREMIUM_TEST_CHECKOUT_ENABLED` OFF until those are reviewed and
+  explicitly tested. This script MUST NOT be run on a live billing account.
+
 ## Release blockers (all mandatory)
 1. Confirm **in writing** with the payment processor that the precise
    adult sexual-health EDUCATIONAL quiz/course content is acceptable.
