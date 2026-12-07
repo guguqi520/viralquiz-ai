@@ -46,6 +46,30 @@ const checkout = withSupabase({ auth: "user" }, async (req, ctx) => {
         mode: "read_only",
       }, { headers });
     }
+    // Independent Stripe TEST-price check. Read-only and available while
+    // the checkout feature flag remains OFF. Never creates a customer/session.
+    if (payload && typeof payload === "object" && !Array.isArray(payload) &&
+        (payload as { action?: unknown }).action === "verify_test_price") {
+      if (!key.startsWith("sk_test_") || testPrice !== APPROVED_TEST_PRICE_ID)
+        return Response.json({ price_verified: false, reason: "Test Stripe configuration missing" }, { status: 503, headers });
+      try {
+        const stripeReadOnly = new Stripe(key);
+        const price = await stripeReadOnly.prices.retrieve(APPROVED_TEST_PRICE_ID);
+        const valid = price.active === true && price.livemode === false &&
+          price.currency === "aud" && price.unit_amount === 999 &&
+          price.type === "recurring" && price.recurring?.interval === "month" &&
+          price.recurring?.interval_count === 1;
+        if (!valid)
+          return Response.json({ price_verified: false, reason: "Test price configuration differs" }, { status: 409, headers });
+        return Response.json({
+          price_verified: true, environment: "test", currency: "AUD",
+          amount_minor: 999, interval: "month", checkout_created: false,
+          premium_access_granted: false, mode: "read_only",
+        }, { headers });
+      } catch {
+        return Response.json({ price_verified: false, reason: "Unable to verify test price" }, { status: 503, headers });
+      }
+    }
     if (!enabled)
       return Response.json({ error: "Test checkout is not enabled yet" }, { status: 503, headers });
     if (!key.startsWith("sk_test_") || testPrice !== APPROVED_TEST_PRICE_ID)
