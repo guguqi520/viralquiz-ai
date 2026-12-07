@@ -888,6 +888,38 @@ New script: `supabase/tests/20261207_stripe_stage38_worker_rollback.sql`.
   `PREMIUM_TEST_CHECKOUT_ENABLED` OFF until those are reviewed and
   explicitly tested. This script MUST NOT be run on a live billing account.
 
+## Stage 42 — Financial exception rules (code-only, NO rollout)
+
+The owner verified that the real Stripe TEST Subscription was canceled,
+`customer.subscription.deleted` returned HTTP 200, and the private shadow
+ledger changed `stripe_status` from `active` to `canceled` with two
+processed receipts. Release remains OFF.
+
+- Added pure, side-effect-free `financial-exceptions.ts` with explicit
+  classifications for `invoice.payment_failed`,
+  `invoice.finalization_failed`, `invoice.marked_uncollectible`,
+  `invoice.voided`, `charge.refunded`, `refund.created`,
+  `refund.updated`, and dispute created/updated/closed.
+- Every recognized exception requires fresh Stripe state, manual review,
+  and a durable verified event receipt **before** it may receive a successful
+  HTTP acknowledgment. The policy NEVER calls the Stripe API, writes to
+  `premium_private`, changes subscriptions, grants/revokes memberships,
+  or returns an HTTP status itself.
+- Added executable offline Deno tests for all exception types, live-mode
+  fail-closed behavior, and negative or expired subscription statuses.
+- **Do not add these exception events to the existing five-event Stripe
+  Sandbox destination yet.** The deployed Webhook still returns HTTP 503
+  for unhandled events; the new pure policy is not a durable handler or a
+  complete receipt/ordering/recovery workflow.
+- **Keep `STRIPE_SHADOW_SYNC_ENABLED=true` only for the current restricted
+  TEST subscription event types.** Checkout and Customer creation remain
+  OFF, as does the premium course release. No further subscription should
+  be created or canceled for this stage.
+- Next: design a private incident/reconciliation ledger with verified
+  event ownership, event-ID deduplication, idempotent state transitions,
+  replay and failure recovery. Test that ledger before subscribing to
+  more Stripe events or considering production billing.
+
 ## Release blockers (all mandatory)
 1. Confirm **in writing** with the payment processor that the precise
    adult sexual-health EDUCATIONAL quiz/course content is acceptable.
