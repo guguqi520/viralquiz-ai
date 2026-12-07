@@ -26,6 +26,7 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: read
+      actions: read
       pages: write
       id-token: write
     environment:
@@ -84,6 +85,42 @@ jobs:
               raise SystemExit('New public code or questions reached main. Refusing to deploy a stale build.')
           # Private budget/queue checkpoints do not alter the built public bytes.
           PY
+      - name: Wait until uploaded Pages artifact is indexed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          endpoint="https://api.github.com/repos/${GH_REPOSITORY}/actions/runs/${RUN_ID}/artifacts?per_page=100"
+          # GitHub may report no artifact immediately after successful upload;
+          # allow its API index to catch up before deploy-pages requests it.
+          for attempt in $(seq 1 24); do
+            payload="$(curl --fail --silent --show-error --max-time 12 \
+              --retry 2 --retry-delay 1 \
+              -H "Authorization: Bearer ${GH_TOKEN}" \
+              -H "Accept: application/vnd.github+json" \
+              "${endpoint}")"
+            if printf '%s' "$payload" | python -c '
+import json,sys
+data=json.load(sys.stdin)
+found=any(a.get("name")=="github-pages" and
+          not a.get("expired",False) and
+          a.get("workflow_run",{}).get("id") is not None
+          for a in data.get("artifacts",[]))
+sys.exit(0 if found else 1)
+'; then
+              echo "Pages artifact is indexed for this workflow run."
+              break
+            fi
+            if [ "$attempt" -eq 24 ]; then
+              echo "Artifact not indexed; refusing premature deployment." >&2
+              exit 1
+            fi
+            sleep 5
+          done
+          # Allow the Pages deployment service to observe the newly indexed item.
+          sleep 8
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
