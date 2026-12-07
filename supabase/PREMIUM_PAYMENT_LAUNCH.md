@@ -180,6 +180,36 @@ The selected **LIVE** Stripe Price ID is
   events; reconcile each against a fresh Stripe API retrieval, never merely
   accept event order or email/metadata as proof of ownership.
 
+## Stage 14 — Trusted customer binder + test-only authoritative Stripe lookup
+
+- Added `supabase/migrations/20261207_stripe_trusted_customer_binding.sql`,
+  an administrator-only, immutable mapping of existing Supabase user to
+  Stripe customer and mode. It rejects changed customer IDs, mismatched
+  modes, non-existent users, and refuses to run if private content release
+  is enabled. It grants no membership rights.
+- Do not call this private SQL function with a user ID submitted by the
+  browser. Future Checkout must first verify the user JWT server-side and
+  identify the Stripe customer through trusted server-side data.
+- Added `current-state.ts` as an optional signed-webhook **TEST** preview
+  that fetches current subscription from the Stripe API, checks customer,
+  `price_` identifier, AUD 9.99/month, and item billing period.
+  It is gated by `PREMIUM_WEBHOOK_DRY_RUN=true`, a `sk_test_` secret,
+  test event mode, and a separate `STRIPE_PREMIUM_TEST_PRICE_ID`.
+- The preview does not query Supabase customer mappings; it therefore only
+  assesses Stripe price/state against the signed test event and must NEVER
+  grant paid membership. The webhook still returns HTTP 503 and persists
+  nothing. Do not attach it to a live Stripe event destination.
+- This code is checked into GitHub but has NOT been deployed as a Supabase
+  Edge Function or run against the Stripe account. Only GitHub Pages may
+  deploy automatically; deploying Pages does NOT deploy Edge Functions.
+- To install the database binder, open the Sydney SQL Editor and run the
+  entire migration. Expected result:
+  `Trusted Stripe customer binder installed; no membership granted`.
+- Before payment launch: build a JWT-authenticated production Checkout,
+  customer mapping backed by trusted Stripe API, event reconciliation and
+  database entitlement grants/revocations, aging/clinical/content reviews,
+  customer cancellation/refund terms, provider approval and end-to-end tests.
+
 ## Release blockers (all mandatory)
 1. Confirm **in writing** with the payment processor that the precise
    adult sexual-health EDUCATIONAL quiz/course content is acceptable.
