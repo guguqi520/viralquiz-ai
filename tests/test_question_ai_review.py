@@ -45,6 +45,17 @@ class AiEditorialReviewTests(unittest.TestCase):
                     review.make_review(candidate, target, "free", False)
             self.assertFalse(target.exists())
 
+    def test_premium_review_requires_complete_private_history(self):
+        with tempfile.TemporaryDirectory() as temp:
+            candidate = Path(temp) / "premium.json"
+            candidate.write_text('{"audience":"premium","questions":[]}',
+                                 encoding="utf-8")
+            target = Path(temp) / "private-review.json"
+            with patch("urllib.request.urlopen",
+                       side_effect=AssertionError("network accessed")):
+                with self.assertRaisesRegex(ValueError, "requires private history"):
+                    review.make_review(candidate, target, "premium", True)
+
     def test_refuses_public_repo_output_even_with_confirmation(self):
         with tempfile.TemporaryDirectory() as temp:
             candidate = Path(temp) / "candidate.json"
