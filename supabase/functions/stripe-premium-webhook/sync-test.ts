@@ -75,10 +75,10 @@ export async function syncTestShadowEvent(
     // exists, validates ownership/mode, and atomically writes the receipt
     // plus the current subscription snapshot (or returns duplicate).
     const rows = await db`
-      SELECT premium_private.record_verified_subscription_snapshot(
+      SELECT premium_private.test_record_snapshot(
         ${event.id}::text, ${event.type}::text, ${created}::timestamptz,
-        false::boolean, ${customer}::text, ${current.id}::text,
-        ${testPrice}::text, ${current.status}::text,
+        ${customer}::text, ${current.id}::text,
+        ${current.status}::text,
         ${periodEnd}::timestamptz,
         ${Boolean(current.cancel_at_period_end)}::boolean
       ) AS outcome
