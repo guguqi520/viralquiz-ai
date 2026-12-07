@@ -360,6 +360,34 @@ Important limitations:
   `PREMIUM_TEST_CHECKOUT_ENABLED` yet. Test Stripe key and signing secret
   must never be shared in chat or committed.
 
+## Stage 19 — Safe signed-in Checkout connection probe (2026-12-07)
+
+- New **Check Checkout Connection** button on `member-login.html`, bilingual
+  and visible only while the account is signed in. It sends the existing
+  in-tab access token directly to the Supabase Edge Function. It does not
+  display the JWT, ask the user to paste it, store payment details, or redirect.
+- The test checkout handler now recognizes `{"action":"connection_check"}`
+  **after authentication and before the test payment enable flag**. It returns
+  `connection_verified=true`, `authenticated=true`,
+  `checkout_created=false`, `premium_access_granted=false` and
+  `mode="read_only"`; no Stripe request or checkout creation is executed.
+- The browser requires this exact response before it claims success. Old
+  backend versions, 401/403/503, CORS errors, expired tokens, malformed
+  responses or unexpected checkout URLs are shown as connection not confirmed.
+- GitHub Pages deploys the *member web page* automatically, but Supabase Edge
+  Functions are separately deployed. **Update the already deployed**
+  `stripe-premium-test-checkout` code in Supabase to match the latest
+  `supabase/functions/stripe-premium-test-checkout/index.ts` file;
+  retain existing JWT protection and keep
+  `PREMIUM_TEST_CHECKOUT_ENABLED` unset.
+- After both deployments, sign in to the member page in the same tab and
+  press **Check Checkout Connection**. Expected:
+  "Connected: user authentication verified. No payment was created."
+  This tests the auth/Edge Function request only, not Stripe payment or
+  subscription lifecycle.
+- Never deploy a live Checkout or enable the paid course release as a
+  substitute for this test. No real card charges are involved.
+
 ## Release blockers (all mandatory)
 1. Confirm **in writing** with the payment processor that the precise
    adult sexual-health EDUCATIONAL quiz/course content is acceptable.
