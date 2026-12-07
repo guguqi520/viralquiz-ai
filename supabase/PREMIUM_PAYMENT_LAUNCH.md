@@ -104,6 +104,29 @@ The selected **LIVE** Stripe Price ID is
 6. Never paste `sk_live_`, Stripe webhook secrets, DB connection strings,
    customer emails, or private answers into public GitHub files or chat.
 
+## Stage 11 — Signed webhook event review (code only)
+
+- Added `stripe-premium-webhook/reconcile.ts`: pure classification of
+  subscription updates/deletes, invoice payments/failures, refunds and
+  disputes. Checks an independent customer mapping, AUD 9.99 monthly Price
+  and active unexpired Stripe billing period for a **Stripe-only assessment**.
+- It deliberately never grants premium access, updates membership, or
+  changes database tables. The signed webhook still returns HTTP 503 after
+  signature verification. This code is NOT a live payment endpoint.
+- Current signature-checking webhook classifies only TEST events; live
+  events are ignored by the preview classifier. Never configure this stub
+  as a live webhook destination.
+- Next required implementation: verified live Stripe API retrieval,
+  trustworthy mapping of Supabase user to Stripe customer, transactional
+  receipt deduplication, ordering/retry/reconciliation, and safe membership
+  grant/revocation. Independent age assurance, clinical review, Stripe
+  content approval and feature flag control remain additional blockers.
+- Automatic offline tests now check event coverage, expected price, customer
+  mapping, unexpired period, and that no membership grants occur.
+- Billing database tables installed by the site owner were audited as
+  0 customers, 0 subscriptions, 0 receipts, 84 private questions and
+  release_control.enabled=false. No live billing integration was activated.
+
 ## Release blockers (all mandatory)
 1. Confirm **in writing** with the payment processor that the precise
    adult sexual-health EDUCATIONAL quiz/course content is acceptable.
