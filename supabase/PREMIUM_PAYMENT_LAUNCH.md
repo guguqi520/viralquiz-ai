@@ -234,6 +234,36 @@ The selected **LIVE** Stripe Price ID is
   verified customer binding and full live lifecycle remain pending.
   Keep all live payment switches off.
 
+## Stage 16 — Authenticated, non-charging LIVE checkout preflight
+
+- Added `supabase/functions/stripe-premium-checkout-preflight/index.ts`.
+  Unlike a real Checkout endpoint, this **cannot create Stripe sessions or
+  charge a card**. It verifies a logged-in user's JWT via Supabase Auth and
+  reports the selected subscription proposal and outstanding release blockers.
+- Proposal: A$9.99/month, owner-reported LIVE Stripe Price ID
+  `price_1Ujr3R6Y3OnFo1tHArDBJBKA`. The response explicitly says that this
+  Price ID is **not yet independently verified using the Stripe API**.
+- Both Supabase platform JWT protection (`verify_jwt=true`) and an upstream
+  Supabase Auth `/auth/v1/user` check are required. Requests without a valid
+  browser-tab login cannot access this authenticated readiness endpoint.
+  The endpoint is origin restricted to `https://playviralquiz.com`.
+- The outcome always has `checkout_enabled=false` and never creates
+  customers, starts subscriptions, returns a checkout redirect URL, modifies
+  paid membership, or flips the course release flag. There is no live secret.
+- Deploying the repository to GitHub Pages DOES NOT deploy this Supabase
+  Edge Function. To run it, deploy separately to the Sydney project's
+  Edge Functions with JWT verification active. It uses Supabase-provided
+  `SUPABASE_ANON_KEY` or `SUPABASE_PUBLISHABLE_KEY` to verify login.
+- Added `tests/test_stripe_checkout_preflight.py` to GitHub Actions safety
+  checks. Static CI tests alone do not constitute authenticated network or
+  end-to-end Stripe tests.
+- No customer action required until a secure server-side Checkout, trusted
+  Stripe customer mapping, complete event reconciliation and revocation,
+  clinical approval, independent age assurance, subscription terms and
+  provider approval have been implemented and tested.
+- **Never put a live Stripe key into the TEST function** and never register
+  the existing HTTP-503 webhook stub as a production destination.
+
 ## Release blockers (all mandatory)
 1. Confirm **in writing** with the payment processor that the precise
    adult sexual-health EDUCATIONAL quiz/course content is acceptable.
