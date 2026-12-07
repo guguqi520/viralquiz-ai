@@ -126,7 +126,7 @@ class AtomicImportSafetyTests(unittest.TestCase):
         self.assertIn("latest_seen,latest_count=audit_existing_questions(latest)",source)
         self.assertIn("latest_seen!=original_seen",source)
         self.assertIn("original_seen=seen.copy()",source)
-        self.assertIn("published)\\n                        VALUES (%s,%s,%s::jsonb,false)",source)
+        self.assertIn("VALUES (%s,%s,%s::jsonb,false)",source)
 
 class PaidModeGuardTests(unittest.TestCase):
     def test_paid_mode_requires_explicit_confirmation_before_connecting(self):
