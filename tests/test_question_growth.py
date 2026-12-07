@@ -56,6 +56,29 @@ class ConfigAndInventory(unittest.TestCase):
         self.assertFalse(report["automatic_publication_enabled"])
 
 
+class PremiumHistorySafety(unittest.TestCase):
+    def test_requires_private_complete_history(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "private-stems.json"
+            path.write_text(json.dumps({"stems": [
+                f"Historical premium scenario {i} has separate evidence"
+                for i in range(84)
+            ]}), encoding="utf-8")
+            self.assertEqual(len(qg.load_private_history(path)), 84)
+
+    def test_incomplete_or_duplicate_history_rejected(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "history.json"
+            path.write_text(json.dumps({"stems": ["Same question"] * 84}),
+                            encoding="utf-8")
+            with self.assertRaises(ValueError):
+                qg.load_private_history(path)
+            path.write_text(json.dumps({"stems": ["Only one question"]}),
+                            encoding="utf-8")
+            with self.assertRaises(ValueError):
+                qg.load_private_history(path)
+
+
 class CandidateValidation(unittest.TestCase):
     @staticmethod
     def make_batch(audience="free"):
