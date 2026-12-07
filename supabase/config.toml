@@ -5,3 +5,7 @@ verify_jwt = true
 
 [functions.stripe-premium-webhook]
 verify_jwt = false
+
+# Authenticated read-only production checkout readiness check; no charges.
+[functions.stripe-premium-checkout-preflight]
+verify_jwt = true
