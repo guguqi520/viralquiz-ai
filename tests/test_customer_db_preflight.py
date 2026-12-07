@@ -9,10 +9,10 @@ JS=(ROOT/"member-login.js").read_text()
 class CustomerDatabasePreflight(unittest.TestCase):
  def test_strict_read_only_db_checks(self):
   self.assertIn("aws-0-ap-southeast-2.pooler.supabase.com",CHECK)
-  self.assertIn('current_user = \'postgres\'',CHECK)
-  self.assertIn("r.enabled IS FALSE",CHECK)
-  self.assertIn("bind_verified_stripe_customer",CHECK)
-  self.assertIn("record_verified_subscription_snapshot",CHECK)
+  self.assertIn('vq_stripe_test_worker.trfnodkchvztuomvvtkm',CHECK)
+  self.assertIn("premium_private.test_worker_readiness()",CHECK)
+  self.assertNotIn("FROM premium_private.stripe_customers",CHECK)
+  self.assertNotIn("FROM premium_private.release_control",CHECK)
   for sql_write in ("INSERT INTO ", "UPDATE premium_private.", "DELETE FROM ", "stripe.customers.create("):
    self.assertNotIn(sql_write,CHECK)
  def test_authenticated_endpoint_has_no_grants(self):
