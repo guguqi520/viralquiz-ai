@@ -146,6 +146,28 @@ class CandidateValidation(unittest.TestCase):
         self.assertFalse(result["passes_heuristic_gate"] if
                          result["structurally_accepted"] < 45 else False)
 
+    def test_duplicate_translated_options_and_blank_normalized_options(self):
+        batch = self.make_batch()
+        # English choices are distinct, but two Chinese choices are equivalent.
+        batch["questions"][0]["options"][1][1] = (
+            batch["questions"][0]["options"][0][1] + "！")
+        batch["questions"][1]["options"][0][0] = "..."
+        result = qg.assess_batch(batch, "free", [], qg.load_config())
+        self.assertEqual(result["rejection_codes"].get("duplicate_options"), 2)
+        self.assertFalse(result["published"])
+
+    def test_malformed_scalar_tags_are_rejected_without_crashing(self):
+        batch = self.make_batch()
+        batch["questions"][0]["difficulty"] = []
+        batch["questions"][1]["category"] = {}
+        result = qg.assess_batch(batch, "free", [], qg.load_config())
+        self.assertEqual(result["rejection_codes"].get("invalid_difficulty"), 1)
+        self.assertEqual(result["rejection_codes"].get("invalid_free_category"), 1)
+        premium = self.make_batch("premium")
+        premium["questions"][0]["audience_tag"] = ["general"]
+        result = qg.assess_batch(premium, "premium", [], qg.load_config())
+        self.assertEqual(result["rejection_codes"].get("invalid_premium_audience"), 1)
+
     def test_premium_requires_source_and_exact_count(self):
         batch = self.make_batch("premium")
         batch["questions"][0]["sources"] = []

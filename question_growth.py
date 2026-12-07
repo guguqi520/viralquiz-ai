@@ -190,23 +190,25 @@ def assess_batch(payload: dict, audience: str,
             bilingual_pair(v, 220) for v in options
         ):
             reject("invalid_bilingual_options"); continue
-        if len({clean(v[0]) for v in options}) != 4 or any(
-            not clean(v[1]) for v in options
-        ):
+        if any(len({clean(v[lang]) for v in options}) != 4 or
+               any(not clean(v[lang]) for v in options)
+               for lang in (0, 1)):
             reject("duplicate_options"); continue
         index = row.get("correct")
         if type(index) is not int or not 0 <= index < 4:
             reject("invalid_answer_index"); continue
         level = row.get("difficulty")
-        if level not in ALLOWED_DIFFICULTY:
+        if not isinstance(level, str) or level not in ALLOWED_DIFFICULTY:
             reject("invalid_difficulty"); continue
         if audience == "free":
-            if row.get("category") not in ALLOWED_CATEGORIES:
+            category = row.get("category")
+            if not isinstance(category, str) or category not in ALLOWED_CATEGORIES:
                 reject("invalid_free_category"); continue
             if row.get("audience_tag", "general") != "general":
                 reject("free_must_be_general_audience"); continue
         else:
-            if row.get("audience_tag") not in ALLOWED_PREMIUM_AUDIENCE:
+            audience_tag = row.get("audience_tag")
+            if not isinstance(audience_tag, str) or audience_tag not in ALLOWED_PREMIUM_AUDIENCE:
                 reject("invalid_premium_audience"); continue
             source = row.get("sources")
             if not isinstance(source, list) or not 1 <= len(source) <= 3 or not all(
