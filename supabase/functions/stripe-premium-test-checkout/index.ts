@@ -5,6 +5,7 @@
 import Stripe from "npm:stripe@^22";
 import { withSupabase } from "npm:@supabase/server@^1";
 import { prepareTestCustomer } from "./test-customer.ts";
+import { checkTestCustomerDatabase } from "./database-preflight.ts";
 
 const allowedOrigin = "https://playviralquiz.com";
 const APPROVED_TEST_PRICE_ID = "price_1UjrzR6Y3OnFo1tHqECFKaAc";
@@ -70,6 +71,19 @@ const checkout = withSupabase({ auth: "user" }, async (req, ctx) => {
       } catch {
         return Response.json({ price_verified: false, reason: "Unable to verify test price" }, { status: 503, headers });
       }
+    }
+    // Read-only connection and function-presence check. No Stripe API call
+    // and no database writes, even if other feature switches are enabled.
+    if (payload && typeof payload === "object" && !Array.isArray(payload) &&
+        (payload as { action?: unknown }).action === "customer_database_preflight") {
+      const ready = await checkTestCustomerDatabase();
+      return Response.json({
+        database_ready: ready,
+        checkout_created: false,
+        customer_created: false,
+        premium_access_granted: false,
+        mode: "read_only",
+      }, { status: ready ? 200 : 503, headers });
     }
     // Explicitly opt-in TEST customer preparation. This creates no Checkout
     // Session and never charges or unlocks content. A missing flag returns 503.
