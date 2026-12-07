@@ -4,6 +4,7 @@
 // have been configured and the exact content is confirmed acceptable to Stripe.
 import Stripe from "npm:stripe@^22";
 import { withSupabase } from "npm:@supabase/server@^1";
+import { prepareTestCustomer } from "./test-customer.ts";
 
 const allowedOrigin = "https://playviralquiz.com";
 const APPROVED_TEST_PRICE_ID = "price_1UjrzR6Y3OnFo1tHqECFKaAc";
@@ -68,6 +69,28 @@ const checkout = withSupabase({ auth: "user" }, async (req, ctx) => {
         }, { headers });
       } catch {
         return Response.json({ price_verified: false, reason: "Unable to verify test price" }, { status: 503, headers });
+      }
+    }
+    // Explicitly opt-in TEST customer preparation. This creates no Checkout
+    // Session and never charges or unlocks content. A missing flag returns 503.
+    if (payload && typeof payload === "object" && !Array.isArray(payload) &&
+        (payload as { action?: unknown }).action === "prepare_test_customer") {
+      if (Deno.env.get("STRIPE_TEST_CUSTOMER_BINDING_ENABLED") !== "true")
+        return Response.json({ error: "Test customer binding is not enabled" },
+          { status: 503, headers });
+      try {
+        const outcome = await prepareTestCustomer(
+          ctx.userClaims.id, typeof ctx.userClaims.email === "string"
+            ? ctx.userClaims.email : undefined
+        );
+        return Response.json({
+          customer_linked: true, result: outcome, test_mode: true,
+          checkout_created: false, premium_access_granted: false,
+        }, { headers });
+      } catch {
+        // Do not return Stripe IDs, email, user IDs or DB connection details.
+        return Response.json({ error: "Test customer binding not confirmed" },
+          { status: 503, headers });
       }
     }
     if (!enabled)
