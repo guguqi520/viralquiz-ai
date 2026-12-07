@@ -9,3 +9,9 @@ verify_jwt = false
 # Authenticated read-only production checkout readiness check; no charges.
 [functions.stripe-premium-checkout-preflight]
 verify_jwt = true
+
+# Stage 50: isolated Stripe-signed TEST exception receiver.
+# No JWT from Stripe; verify the raw Stripe-Signature in this function.
+# Defaults OFF (HTTP 503) until separate Sandbox destination is approved.
+[functions.stripe-premium-test-exception-webhook]
+verify_jwt = false
