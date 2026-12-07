@@ -565,6 +565,34 @@ The site owner confirmed the Stage 23 installation in Sydney Supabase with
   flags remain off. Edge Functions must NOT be redeployed or linked to
   an administrator database URI on the strength of this audit alone.
 
+## Stage 25 — Runtime role-denial tests (rollback-only)
+
+Stage 24's 11-field privilege audit was confirmed by the site owner. Stage 25
+adds `supabase/tests/20261207_stripe_worker_runtime_denials.sql`, which
+simulates `vq_stripe_test_worker` using `SET LOCAL ROLE` inside a transaction.
+The script attempts **13 operations that MUST be denied**: reads of the
+private Stripe, membership, course, progress, age and Auth tables; zero-row
+updates to restricted membership, Stripe and release tables; and attempts
+to execute both generic administrator-only Stripe functions. Every operation
+must throw `insufficient_privilege (42501)`; any unexpected success aborts
+the test. It issues `ROLLBACK`, never `COMMIT`, and does not return any
+private account, quiz or payment records. The test query ends with:
+
+`PASS: 13 prohibited operations rejected; transaction rolled back`
+
+This checks the role's denial behavior after `SET ROLE` without a password.
+It does **not** prove that a real remote DB connection will work, that
+authenticated user identity is correctly propagated to the database, or that
+allowed test-only definer functions work over the pooler. Those positive
+tests are later tasks.
+
+Only run the entire SQL in Sydney's SQL Editor as the authorized
+`postgres` administrator after confirming `release_control.enabled=false`.
+Do not run selected lines; the `BEGIN`, role simulation, `ROLLBACK`, and
+result reporting are one integrated test. If any exception occurs, stop and
+investigate the specific denial. Do not turn on the worker's LOGIN or
+create passwords/Stripe Customers/Checkout Sessions as a workaround.
+
 ## Release blockers (all mandatory)
 1. Confirm **in writing** with the payment processor that the precise
    adult sexual-health EDUCATIONAL quiz/course content is acceptable.
