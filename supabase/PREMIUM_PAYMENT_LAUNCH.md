@@ -1260,6 +1260,50 @@ Stage55 provides **no-write** preparation for a later true DB integration:
   bounded testing may the Exception Destination and ingestion flag be
   briefly re-enabled.
 
+## Stage 56 — Separate disposable Sandbox fixture gate (READ ONLY)
+
+Stage55 SQL was confirmed by the owner with
+`stage55_baseline_matches=true`, 0 exception reviews, 2 processed
+subscription receipts, 0 pending receipts, original subscription canceled,
+and private course release OFF.
+
+**New safety observation:** The Stage44 restricted exception writer
+requires an existing trusted TEST Customer mapping and, when an invoice
+includes a Subscription ID, a previously reconciled matching subscription.
+The Stripe CLI `invoice.payment_failed` demo uses a generated unrelated
+invoice. Reusing the original canceled, already-paid A$9.99 subscription or
+repointing the fixture to it is prohibited. A synthetic signed event alone
+does not establish ownership or a genuine failure.
+
+Added `supabase/tests/20261207_stripe_stage56_isolated_fixture_preflight.sql`.
+This is READ ONLY. It reports the current number of TEST customer mappings,
+TEST subscriptions, review and receipt counts, and verifies the original
+owner's canceled subscription and release state. It deliberately returns
+`separate_disposable_fixture_authorized=false`, even if the original
+baseline is intact. It grants no approval to create new financial objects.
+CI runs `tests/test_stripe_stage56_fixture_preflight.py` to prevent
+accidental SQL writes or reuse of the previous subscription.
+
+To prepare an actual separate incident end-to-end test, FIRST design:
+1. A dedicated consenting TEST Supabase user and independently verified
+   Stripe Customer; no emails or forged webhook metadata as authorization.
+2. A separate approved A$9.99/month TEST Price subscription with a
+   pre-planned cancellation and no live charges.
+3. A verifiable real failed invoice tied to the SAME Customer and Subscription
+   (not an unrelated Stripe CLI fixture). Confirm the test Price/currency and
+   event provenance using Stripe API before authorizing the writer.
+4. A baseline snapshot, single bounded delivery, DB event-ID idempotency,
+   and a post-test record-retention/cleanup plan. Preserve real TEST receipts
+   as audit evidence; do not run a blanket DELETE to reset counts.
+5. Disable the exception destination and BOTH mode flags at completion,
+   verify original baseline and premium release OFF.
+
+**Current deployment and flags remain unchanged**. Exception Destination
+Disabled; `STRIPE_EXCEPTION_INGEST_ENABLED=false`,
+`STRIPE_EXCEPTION_SIGNATURE_PROBE_ENABLED=false`; original subscription
+canceled and premium release OFF. NO Stripe event was emitted or subscribed
+in this stage, and no Stripe or Supabase DB write occurred.
+
 ## Release blockers (all mandatory)
 1. Confirm **in writing** with the payment processor that the precise
    adult sexual-health EDUCATIONAL quiz/course content is acceptable.
