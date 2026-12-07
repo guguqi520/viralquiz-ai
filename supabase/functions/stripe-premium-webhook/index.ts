@@ -5,6 +5,7 @@
 // Stripe signature is verified against RAW request bytes using async Web Crypto.
 // Stripe secrets must be Supabase Edge Function secrets, never public JS or GitHub.
 import Stripe from "npm:stripe@^22";
+import { classifyVerifiedEvent } from "./reconcile.ts";
 
 const secretKey = Deno.env.get("STRIPE_SECRET_KEY");
 const signingSecret = Deno.env.get("STRIPE_WEBHOOK_SECRET");
@@ -51,6 +52,8 @@ Deno.serve(async (request: Request): Promise<Response> => {
   // ordering, renewals, cancellation, disputes/refunds and expiration.
   // 503 requests retry and prevents silently accepting payments without grants.
   // Never use this staging endpoint for a live Stripe payment destination.
-  console.info("Verified Stripe event (staging, no entitlement)", event.type);
+  const classified = classifyVerifiedEvent(event as Parameters<typeof classifyVerifiedEvent>[0], false);
+  // Do not log payloads, IDs or personal data. Preview classification only.
+  console.info("Verified Stripe event (staging, no entitlement)", classified.type);
   return new Response("Staging only; entitlement handling not enabled", { status: 503 });
 });
