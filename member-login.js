@@ -7,7 +7,7 @@ let email="",token="",refresh="";
 let loginLanguage="en";try{loginLanguage=localStorage.getItem("vq2lang")==="1"?"zh":"en"}catch{}
 const translations={"Session restored":"已恢复登录","Sending code…":"正在发送验证码…","Check your email and spam folder. Code is valid for 10 minutes.":"请检查收件箱及垃圾邮件，验证码10分钟有效。","Enter 8 digits":"请输入8位数字","Verifying…":"正在验证…","Login successful. Premium content is not unlocked.":"登录成功，付费内容尚未解锁。","Signed out on this device":"已退出本机登录","Local sign-out completed; remote sign-out not confirmed.":"本机已退出，远端注销未确认。","Too many requests. Try later.":"请求频繁，请稍后重试。"};
 function localText(value){return loginLanguage==="zh"?(translations[value]||value):value}
-function setLanguage(){document.documentElement.lang=loginLanguage==="zh"?"zh-CN":"en";document.title=loginLanguage==="zh"?"会员登录 | ViralQuiz AI":"Member Sign-in | ViralQuiz AI";document.querySelectorAll("[data-en][data-zh]").forEach(node=>{node.textContent=node.dataset[loginLanguage]});$("language").textContent=loginLanguage==="zh"?"English":"中文";if(lastMessage)inform(lastMessage);drawAccess();drawBilling();drawConnection()}
+function setLanguage(){document.documentElement.lang=loginLanguage==="zh"?"zh-CN":"en";document.title=loginLanguage==="zh"?"会员登录 | ViralQuiz AI":"Member Sign-in | ViralQuiz AI";document.querySelectorAll("[data-en][data-zh]").forEach(node=>{node.textContent=node.dataset[loginLanguage]});$("language").textContent=loginLanguage==="zh"?"English":"中文";if(lastMessage)inform(lastMessage);drawAccess();drawBilling();drawConnection();drawTestPrice()}
 $("language").addEventListener("click",()=>{loginLanguage=loginLanguage==="en"?"zh":"en";try{localStorage.setItem("vq2lang",loginLanguage==="zh"?"1":"0")}catch{}setLanguage()});
 let lastMessage="";
 
@@ -32,6 +32,20 @@ function clear(){token="";refresh="";try{sessionStorage.removeItem(sessionKey)}c
 
 // All state comes from a server-side, authenticated RPC. Browser does not
 // read private tables or infer entitlements from local storage/payment redirects.
+let testPriceState="idle";
+function drawTestPrice(){
+ const el=$("stripe-price-result"); if(!el)return;
+ const en=loginLanguage==="en";
+ const labels={
+  idle:["Not checked.","尚未核验。"],
+  checking:["Checking Stripe test product…","正在检查 Stripe 测试产品…"],
+  success:["Stripe TEST price verified: A$9.99/month. No payment created.","Stripe 测试价格已验证：每月 A$9.99，没有创建付款。"],
+  sign_in:["Please sign in first.","请先登录。"],
+  unavailable:["Could not verify Stripe test price. Check Edge Function logs/configuration.","无法核验 Stripe 测试价格，请检查函数日志和配置。"]
+ };
+ el.textContent=(labels[testPriceState]||labels.unavailable)[en?0:1];
+ el.className=testPriceState==="success"?"success":testPriceState==="unavailable"?"error":"muted";
+}
 let connectionState="idle";
 function drawConnection(){
  const el=$("checkout-check-status");if(!el)return;
@@ -132,6 +146,24 @@ $("check-checkout").addEventListener("click",async()=>{
   connectionState="unavailable";
  }finally{btn.disabled=false;drawConnection()}
 });
+// Verifies the actual Stripe TEST price via a server-side GET to Stripe.
+// A separate, explicit action; never requests Checkout or payment.
+$("verify-test-price").addEventListener("click",async()=>{
+ const btn=$("verify-test-price");
+ if(!token){testPriceState="sign_in";drawTestPrice();return}
+ btn.disabled=true;testPriceState="checking";drawTestPrice();
+ try{
+  const response=await call("/functions/v1/stripe-premium-test-checkout",
+    "POST",{action:"verify_test_price"},token);
+  if(response?.price_verified!==true || response?.environment!=="test" ||
+     response?.currency!=="AUD" || response?.amount_minor!==999 ||
+     response?.interval!=="month" || response?.checkout_created!==false ||
+     response?.premium_access_granted!==false || response?.mode!=="read_only" ||
+     "url" in response)throw Error("Unexpected Stripe price response");
+  testPriceState="success";
+ }catch{testPriceState="unavailable"}
+ finally{btn.disabled=false;drawTestPrice()}
+});
 $("refresh-membership").addEventListener("click",refreshAccess);
 
 async function restore(){
@@ -158,7 +190,7 @@ $("verify").addEventListener("submit",async e=>{
 });
 $("back").addEventListener("click",()=>{email="";$("code").value="";show("request");inform("")});
 $("logout").addEventListener("click",async()=>{
- busy(true);const old=token;clear();accessState=null;billingState=null;billingNote="pending";connectionState="idle";drawBilling();drawConnection();show("request");inform("Signed out on this device");
+ busy(true);const old=token;clear();accessState=null;billingState=null;billingNote="pending";connectionState="idle";testPriceState="idle";drawBilling();drawConnection();drawTestPrice();show("request");inform("Signed out on this device");
  if(old)try{await call("/auth/v1/logout","POST",null,old)}catch{inform("Local sign-out completed; remote sign-out not confirmed.")}
  busy(false);
 });
