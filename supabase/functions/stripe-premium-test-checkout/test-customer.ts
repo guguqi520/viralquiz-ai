@@ -72,7 +72,7 @@ export async function prepareTestCustomer(
         ...(trustedVerifiedEmail ? { email: trustedVerifiedEmail } : {}),
         metadata: { viralquiz_user_id: trustedUserId, environment: "test" },
       }, { idempotencyKey: "viralquiz-test-customer-" + trustedUserId });
-      if (customer.livemode !== false || customer.deleted ||
+      if (customer.livemode !== false ||
           customer.metadata?.viralquiz_user_id !== trustedUserId)
         throw new Error("Created Stripe customer failed validation");
 
