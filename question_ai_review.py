@@ -14,7 +14,7 @@ from pathlib import Path
 import urllib.error
 import urllib.request
 
-from question_growth import ROOT, assess_batch, free_inventory, load_config
+from question_growth import ROOT, assess_batch, free_inventory, load_config, load_private_history
 
 MODEL = "gpt-5.4-mini-2026-03-17"
 INPUT_USD_PER_M = 0.75
@@ -122,7 +122,8 @@ def review_request(batch: dict, audience: str) -> dict:
 
 
 def make_review(batch_path: Path, output_path: Path, audience: str,
-                confirm_paid: bool) -> dict:
+                confirm_paid: bool,
+                premium_history: Path | None = None) -> dict:
     if not confirm_paid:
         raise ValueError("Paid review requires explicit confirmation")
     if output_path.suffix != ".json" or output_path.resolve().is_relative_to(ROOT):
@@ -131,7 +132,12 @@ def make_review(batch_path: Path, output_path: Path, audience: str,
         raise ValueError("Refusing to overwrite existing review")
     config = load_config()
     batch = json.loads(batch_path.read_text(encoding="utf-8"))
-    known = free_inventory()["existing_stems"] if audience == "free" else []
+    if audience == "premium":
+        if premium_history is None:
+            raise ValueError("Paid Premium review requires private history")
+        known = load_private_history(premium_history)
+    else:
+        known = free_inventory()["existing_stems"]
     local = assess_batch(batch, audience, known, config)
     if not local["passes_heuristic_gate"]:
         raise ValueError("Candidate quality gate failed; no paid request")
@@ -197,10 +203,12 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--audience", choices=["free", "premium"], required=True)
     parser.add_argument("--confirm-paid", action="store_true")
+    parser.add_argument("--premium-history-file", type=Path)
     args = parser.parse_args()
     try:
         print(json.dumps(make_review(args.input, args.output,
-                                     args.audience, args.confirm_paid)))
+                                     args.audience, args.confirm_paid,
+                                     args.premium_history_file)))
     except (ValueError, OSError, json.JSONDecodeError) as error:
         # Do not print draft content, API key or private report paths.
         raise SystemExit("Private AI review aborted: " +
