@@ -83,8 +83,8 @@ export async function prepareTestCustomer(
       // The already-installed private function checks that the Supabase Auth
       // user exists, the release is OFF, and the mapping cannot be reassigned.
       const result = await tx`
-        SELECT premium_private.bind_verified_stripe_customer(
-          ${trustedUserId}::uuid, ${customer.id}::text, false::boolean
+        SELECT premium_private.test_bind_customer(
+          ${trustedUserId}::uuid, ${customer.id}::text
         ) AS outcome
       `;
       if (result[0]?.outcome !== "bound_without_membership")
