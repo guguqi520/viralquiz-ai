@@ -156,6 +156,21 @@ class CandidateValidation(unittest.TestCase):
         self.assertEqual(result["rejection_codes"].get("duplicate_options"), 2)
         self.assertFalse(result["published"])
 
+    def test_short_numeric_and_translated_choices_are_valid(self):
+        batch = self.make_batch()
+        batch["questions"][0]["options"] = [["1", "一"], ["2", "二"], ["3", "三"], ["4", "四"]]
+        report = qg.assess_batch(batch, "free", [], qg.load_config())
+        self.assertEqual(report["structurally_accepted"], 50, report)
+
+    def test_duplicate_translated_question_and_empty_explanation_rejected(self):
+        batch = self.make_batch()
+        batch["questions"][1]["question"][1] = batch["questions"][0]["question"][1] + "！"
+        batch["questions"][2]["explanation"][1] = "......"
+        report = qg.assess_batch(batch, "free", [], qg.load_config())
+        self.assertEqual(report["rejection_codes"].get("duplicate_translated_stem"), 1)
+        self.assertEqual(report["rejection_codes"].get("empty_normalized_translation_or_explanation"), 1)
+        self.assertFalse(report["published"])
+
     def test_malformed_scalar_tags_are_rejected_without_crashing(self):
         batch = self.make_batch()
         batch["questions"][0]["difficulty"] = []

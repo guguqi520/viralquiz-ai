@@ -146,9 +146,9 @@ def inventory_summary(root: Path = ROOT, config: dict | None = None) -> dict:
     }
 
 
-def bilingual_pair(value: object, max_chars: int) -> bool:
+def bilingual_pair(value: object, max_chars: int, min_chars: int = 3) -> bool:
     return isinstance(value, list) and len(value) == 2 and all(
-        isinstance(s, str) and 3 <= len(s.strip()) <= max_chars
+        isinstance(s, str) and min_chars <= len(s.strip()) <= max_chars
         for s in value
     )
 
@@ -175,6 +175,7 @@ def assess_batch(payload: dict, audience: str,
     positions = collections.Counter()
     difficulty = collections.Counter()
     audit_stems: list[str] = []
+    translated_stems: set[str] = set()
 
     def reject(code: str):
         reasons[code] += 1
@@ -187,7 +188,7 @@ def assess_batch(payload: dict, audience: str,
             reject("missing_bilingual_question_or_explanation"); continue
         options = row.get("options")
         if not isinstance(options, list) or len(options) != 4 or not all(
-            bilingual_pair(v, 220) for v in options
+            bilingual_pair(v, 220, min_chars=1) for v in options
         ):
             reject("invalid_bilingual_options"); continue
         if any(len({clean(v[lang]) for v in options}) != 4 or
@@ -217,6 +218,11 @@ def assess_batch(payload: dict, audience: str,
             ):
                 reject("missing_source_urls"); continue
         stem = clean(stem_pair[0])
+        translated_stem = clean(stem_pair[1])
+        if not translated_stem or any(not clean(v) for v in explanation):
+            reject("empty_normalized_translation_or_explanation"); continue
+        if translated_stem in translated_stems:
+            reject("duplicate_translated_stem"); continue
         if len(stem) < 18 or stem in known:
             reject("exact_duplicate_or_short"); continue
         if any(difflib.SequenceMatcher(None, stem, old).ratio() >= .94
@@ -231,6 +237,7 @@ def assess_batch(payload: dict, audience: str,
             reject("repeated_template"); continue
         known.add(stem)
         audit_stems.append(stem)
+        translated_stems.add(translated_stem)
         templates.add(mask)
         accepted.append(row)
         positions[index] += 1
