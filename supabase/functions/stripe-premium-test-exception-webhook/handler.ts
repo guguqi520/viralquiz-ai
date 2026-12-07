@@ -8,6 +8,9 @@ export type ExceptionEvent = {
 };
 export type ReceiverDeps = {
   enabled: boolean;
+  // Explicit, temporary Sandbox SIGNATURE-ONLY mode; never calls the DB.
+  // Mutually exclusive with normal ingestion, enforced at the entrypoint.
+  signatureProbeOnly?: boolean;
   signingSecretConfigured: boolean;
   testKeyConfigured: boolean;
   verifySignature: (raw: string, header: string) => Promise<ExceptionEvent>;
@@ -60,6 +63,16 @@ export async function handleTestExceptionRequest(
     // destination configuration if Stripe begins retrying these.
     return new Response("Unsupported TEST financial event",
       {status:503,headers});
+  }
+  // Temporary Stage54 signature-only probe: acknowledge correctly signed,
+  // well-formed TEST invoice events WITHOUT Stripe API fetch or DB receipt.
+  // This 200 means signature transport verified, NOT financially reconciled.
+  // Must be enabled exclusively while ingestion is OFF and Sandbox destination
+  // is under controlled testing. NEVER grant course access in this path.
+  if (deps.signatureProbeOnly === true) {
+    console.info("TEST invoice exception signed transport PROBE_ONLY; no DB write");
+    return new Response("TEST signed invoice probe verified; no event recorded",
+      {status:200,headers});
   }
   try {
     // Only a successful atomic restricted DB function may produce HTTP 200.
