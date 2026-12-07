@@ -1,0 +1,237 @@
+"""ViralQuiz growth inventory and OFFLINE candidate quality gate.
+
+Never generates, purchases API tokens, publishes, or accesses private Supabase.
+Private candidate text stays on the machine where this command is executed.
+Only counts and rejection codes are printed; no private questions/answers.
+"""
+from __future__ import annotations
+
+import argparse
+import collections
+import difflib
+import json
+from pathlib import Path
+import re
+import unicodedata
+
+ROOT = Path(__file__).resolve().parent
+CONFIG = ROOT / "question-growth-config.json"
+ALLOWED_CATEGORIES = {"logic", "trivia", "visual", "personality"}
+ALLOWED_DIFFICULTY = {"easy", "medium", "hard"}
+ALLOWED_PREMIUM_AUDIENCE = {"general", "adult_18_plus"}
+ID_SAFE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,47}$")
+
+
+def clean(text: str) -> str:
+    return "".join(
+        c for c in unicodedata.normalize("NFKC", text).casefold()
+        if c.isalnum()
+    )
+
+
+def template(text: str) -> str:
+    # Detect obvious templated numerical/choice spam; not semantic fact review.
+    text = unicodedata.normalize("NFKC", text).casefold()
+    text = re.sub(r"\d+", "#", text)
+    return re.sub(r"\W+", "", text)
+
+
+def load_config() -> dict:
+    config = json.loads(CONFIG.read_text(encoding="utf-8"))
+    if config.get("schema_version") != 1:
+        raise ValueError("Unsupported growth configuration")
+    for audience in ("free", "premium"):
+        section = config[audience]
+        if section["initial_target"] < 1 or section["daily_candidate_target"] != 50:
+            raise ValueError("Unexpected target configuration")
+        if section["automatic_publication_enabled"] is not False or section["automatic_generation_enabled"] is not False:
+            raise ValueError("Unsafe automatic growth flag; no review bypass")
+    return config
+
+
+def free_inventory(root: Path = ROOT) -> dict:
+    source = (root / "questions.js").read_text(encoding="utf-8")
+    marker = "const data = "
+    if not source.startswith(marker):
+        raise ValueError("Cannot parse reviewed base question bank")
+    categories, end = json.JSONDecoder().raw_decode(source[len(marker):])
+    if not isinstance(categories, list) or not all(
+        isinstance(group, dict) and isinstance(group.get("q"), list)
+        for group in categories
+    ):
+        raise ValueError("Invalid base question bank")
+    ai = json.loads((root / "ai-questions.json").read_text(encoding="utf-8"))
+    if not isinstance(ai.get("questions"), list):
+        raise ValueError("Invalid AI question bank")
+    base = [q[0] for group in categories for q in group["q"]]
+    new = [q[0] for q in ai["questions"]]
+    if not all(isinstance(q, str) for q in base + new):
+        raise ValueError("Invalid free questions")
+    counter = collections.Counter(clean(q) for q in base + new)
+    duplicated = sum(c - 1 for c in counter.values() if c > 1)
+    return {
+        "base": len(base), "ai": len(new), "total": len(base) + len(new),
+        "unique_normalized": len(counter), "exact_normalized_duplicates": duplicated,
+        "existing_stems": base + new,
+        "category_counts": {group["id"]: len(group["q"]) for group in categories},
+    }
+
+
+def adult_public_inventory(root: Path = ROOT) -> int:
+    data = json.loads((root / "adult-questions.json").read_text(encoding="utf-8"))
+    if not isinstance(data.get("questions"), list):
+        raise ValueError("Invalid public adult bank")
+    return len(data["questions"])
+
+
+def inventory_summary(root: Path = ROOT, config: dict | None = None) -> dict:
+    config = config or load_config()
+    free = free_inventory(root)
+    return {
+        "free_base": free["base"],
+        "free_ai": free["ai"],
+        "free_total": free["total"],
+        "free_normalized_duplicates": free["exact_normalized_duplicates"],
+        "free_to_initial_target": max(0, config["free"]["initial_target"] - free["total"]),
+        "public_adult_education_bank": adult_public_inventory(root),
+        "private_premium_database": "NOT_READ_BY_THIS_TOOL",
+        "premium_initial_target": config["premium"]["initial_target"],
+        "daily_free_candidate_target": config["free"]["daily_candidate_target"],
+        "daily_premium_candidate_target": config["premium"]["daily_candidate_target"],
+        "automatic_generation_enabled": False,
+        "automatic_publication_enabled": False,
+    }
+
+
+def bilingual_pair(value: object, max_chars: int) -> bool:
+    return isinstance(value, list) and len(value) == 2 and all(
+        isinstance(s, str) and 3 <= len(s.strip()) <= max_chars
+        for s in value
+    )
+
+
+def assess_batch(payload: dict, audience: str,
+                 existing: list[str], config: dict) -> dict:
+    """Review 50 proposed questions. No publishing or edits.
+
+    Human review of correctness, sources, safety and play value remains required.
+    A reject reason is a machine-readable code, never the draft body.
+    """
+    if audience not in ("free", "premium") or payload.get("audience") != audience:
+        raise ValueError("Candidate audience does not match requested bank")
+    rows = payload.get("questions")
+    if not isinstance(rows, list) or len(rows) != 50:
+        raise ValueError("Exactly 50 proposed questions required")
+    known = {clean(q) for q in existing}
+    templates = set()
+    accepted = []
+    reasons = collections.Counter()
+    positions = collections.Counter()
+    difficulty = collections.Counter()
+    audit_stems: list[str] = []
+
+    def reject(code: str):
+        reasons[code] += 1
+
+    for row in rows:
+        if not isinstance(row, dict):
+            reject("invalid_object"); continue
+        stem_pair, explanation = row.get("question"), row.get("explanation")
+        if not bilingual_pair(stem_pair, 350) or not bilingual_pair(explanation, 850):
+            reject("missing_bilingual_question_or_explanation"); continue
+        options = row.get("options")
+        if not isinstance(options, list) or len(options) != 4 or not all(
+            bilingual_pair(v, 220) for v in options
+        ):
+            reject("invalid_bilingual_options"); continue
+        if len({clean(v[0]) for v in options}) != 4 or any(
+            not clean(v[1]) for v in options
+        ):
+            reject("duplicate_options"); continue
+        index = row.get("correct")
+        if type(index) is not int or not 0 <= index < 4:
+            reject("invalid_answer_index"); continue
+        level = row.get("difficulty")
+        if level not in ALLOWED_DIFFICULTY:
+            reject("invalid_difficulty"); continue
+        if audience == "free":
+            if row.get("category") not in ALLOWED_CATEGORIES:
+                reject("invalid_free_category"); continue
+            if row.get("audience_tag", "general") != "general":
+                reject("free_must_be_general_audience"); continue
+        else:
+            if row.get("audience_tag") not in ALLOWED_PREMIUM_AUDIENCE:
+                reject("invalid_premium_audience"); continue
+            source = row.get("sources")
+            if not isinstance(source, list) or not 1 <= len(source) <= 3 or not all(
+                isinstance(s, str) and re.fullmatch(r"https://[^\s]+", s)
+                for s in source
+            ):
+                reject("missing_source_urls"); continue
+        stem = clean(stem_pair[0])
+        if len(stem) < 18 or stem in known:
+            reject("exact_duplicate_or_short"); continue
+        if any(difflib.SequenceMatcher(None, stem, old).ratio() >= .89
+               for old in audit_stems):
+            reject("near_duplicate_in_candidate_batch"); continue
+        # Guard against changing only digits in an identical puzzle template.
+        mask = template(stem_pair[0])
+        if mask in templates:
+            reject("repeated_template"); continue
+        known.add(stem)
+        audit_stems.append(stem)
+        templates.add(mask)
+        accepted.append(row)
+        positions[index] += 1
+        difficulty[level] += 1
+
+    n = len(accepted)
+    quality = config["quality"]
+    minimum = int(50 * quality["minimum_accepted_candidate_ratio"])
+    balanced = n > 0 and max(positions.values(), default=0) <= (
+        n * quality["maximum_answer_position_share"]
+    )
+    enough_templates = len(templates) >= quality["minimum_distinct_question_templates"]
+    required_mix = config[audience]["difficulty_mix"]
+    balanced_difficulty = all(difficulty[level] >= int(target * .6)
+        for level, target in required_mix.items())
+    passes = n >= minimum and balanced and enough_templates and balanced_difficulty
+    return {
+        "audience": audience,
+        "submitted": len(rows),
+        "structurally_accepted": n,
+        "rejected": len(rows) - n,
+        "rejection_codes": dict(reasons),
+        "answer_positions": dict(positions),
+        "difficulty_mix": dict(difficulty),
+        "distinct_templates": len(templates),
+        "passes_heuristic_gate": passes,
+        "requires_human_fact_source_and_engagement_review": True,
+        "published": False,
+        "database_written": False,
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Read-only question growth QA")
+    parser.add_argument("command", choices=("inventory", "review"))
+    parser.add_argument("--audience", choices=("free", "premium"))
+    parser.add_argument("--input", type=Path)
+    args = parser.parse_args()
+    config = load_config()
+    if args.command == "inventory":
+        print(json.dumps(inventory_summary(config=config), indent=2))
+        return
+    if not args.input or not args.audience:
+        parser.error("review requires --input and --audience")
+    # Never use a submitted free candidate bank as an instruction to publish.
+    proposals = json.loads(args.input.read_text(encoding="utf-8"))
+    existing = free_inventory()["existing_stems"] if args.audience == "free" else []
+    report = assess_batch(proposals, args.audience, existing, config)
+    print(json.dumps(report, indent=2))
+    if not report["passes_heuristic_gate"]:
+        raise SystemExit(2)
+
+
+if __name__ == "__main__":
+    main()
