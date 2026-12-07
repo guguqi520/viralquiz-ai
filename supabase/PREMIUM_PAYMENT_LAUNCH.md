@@ -413,6 +413,52 @@ Important limitations:
   Price parameters. It does not establish trusted customer mapping,
   webhook processing, live billing approval or eligibility to view courses.
 
+## Stage 21 — Authenticated TEST customer binding (code only; OFF)
+
+- Added `supabase/functions/stripe-premium-test-checkout/test-customer.ts`
+  and the authenticated JSON action `{"action":"prepare_test_customer"}`
+  to the existing test Checkout handler.
+- **Disabled by default**. The handler refuses to run unless the
+  server-only setting `STRIPE_TEST_CUSTOMER_BINDING_ENABLED=true` is
+  intentionally configured. Do NOT enable it yet.
+- This action does NOT create a Checkout Session, subscription, charge,
+  membership entitlement or premium-course release.
+- The server derives the user ID and verified login email exclusively
+  from the authenticated Supabase JWT (never from request JSON).
+  It only accepts the separate test-mode price and a `sk_test_` key,
+  checks the TEST Stripe Price directly, and requires an approved Sydney
+  session-pooler connection via `STRIPE_SHADOW_DB_URL` (a server-only secret).
+- A private database transaction locks the Auth user, checks for an
+  existing exact mapping, retrieves and validates an existing Stripe
+  TEST customer when already linked, or creates a TEST customer using
+  a deterministic Stripe idempotency key. It then calls the existing
+  private `bind_verified_stripe_customer` SQL function. No user/customer
+  IDs or DB credentials are returned to the browser.
+- Requires the previously installed Stage 10-15 SQL migrations, notably
+  `stripe_customer_identity_hardening.sql` and
+  `stripe_trusted_customer_binding.sql`. The database login must be
+  appropriately privileged to execute that private invoker function.
+- **Caution:** Stripe API customer creation and the PostgreSQL transaction
+  cannot be made a single distributed transaction. If the Stripe Customer
+  is created but the SQL bind fails, the Customer may remain orphaned in
+  Stripe, especially after Stripe's idempotency retention expires.
+  A trusted reconciliation/admin process is needed before any production
+  use; do not silently recreate or reassign customer mappings.
+- Static security checks were added to GitHub CI. They do NOT prove the
+  runtime works. Supabase browser editor needs `test-customer.ts` added
+  as a second file along with the updated `index.ts`; GitHub Pages does
+  not deploy Edge Functions. Do not update the currently deployed function
+  until its dependencies and controlled test procedure are reviewed.
+- The preceding `connection_check` and `verify_test_price` actions remain
+  read-only. With the new feature flag unset, the new binding action
+  replies 503 and cannot create a TEST Stripe customer.
+- Required next phase: dedicated credential/secret configuration, a
+  pre-write smoke test, manual review of the function's multi-file
+  deployment and an authenticated test invoking the binding action.
+  Only then consider a Stripe TEST Checkout Session; live payments
+  stay blocked pending full refund/cancellation lifecycle, independent
+  age assurance, provider content approval and private content review.
+
 ## Release blockers (all mandatory)
 1. Confirm **in writing** with the payment processor that the precise
    adult sexual-health EDUCATIONAL quiz/course content is acceptable.
