@@ -7,7 +7,7 @@ let email="",token="",refresh="";
 let loginLanguage="en";try{loginLanguage=localStorage.getItem("vq2lang")==="1"?"zh":"en"}catch{}
 const translations={"Session restored":"已恢复登录","Sending code…":"正在发送验证码…","Check your email and spam folder. Code is valid for 10 minutes.":"请检查收件箱及垃圾邮件，验证码10分钟有效。","Enter 8 digits":"请输入8位数字","Verifying…":"正在验证…","Login successful. Premium content is not unlocked.":"登录成功，付费内容尚未解锁。","Signed out on this device":"已退出本机登录","Local sign-out completed; remote sign-out not confirmed.":"本机已退出，远端注销未确认。","Too many requests. Try later.":"请求频繁，请稍后重试。"};
 function localText(value){return loginLanguage==="zh"?(translations[value]||value):value}
-function setLanguage(){document.documentElement.lang=loginLanguage==="zh"?"zh-CN":"en";document.title=loginLanguage==="zh"?"会员登录 | ViralQuiz AI":"Member Sign-in | ViralQuiz AI";document.querySelectorAll("[data-en][data-zh]").forEach(node=>{node.textContent=node.dataset[loginLanguage]});$("language").textContent=loginLanguage==="zh"?"English":"中文";if(lastMessage)inform(lastMessage);drawAccess()}
+function setLanguage(){document.documentElement.lang=loginLanguage==="zh"?"zh-CN":"en";document.title=loginLanguage==="zh"?"会员登录 | ViralQuiz AI":"Member Sign-in | ViralQuiz AI";document.querySelectorAll("[data-en][data-zh]").forEach(node=>{node.textContent=node.dataset[loginLanguage]});$("language").textContent=loginLanguage==="zh"?"English":"中文";if(lastMessage)inform(lastMessage);drawAccess();drawBilling()}
 $("language").addEventListener("click",()=>{loginLanguage=loginLanguage==="en"?"zh":"en";try{localStorage.setItem("vq2lang",loginLanguage==="zh"?"1":"0")}catch{}setLanguage()});
 let lastMessage="";
 
@@ -33,6 +33,38 @@ function clear(){token="";refresh="";try{sessionStorage.removeItem(sessionKey)}c
 // All state comes from a server-side, authenticated RPC. Browser does not
 // read private tables or infer entitlements from local storage/payment redirects.
 let accessState=null,accessNote="pending";
+let billingState=null,billingNote="pending";
+function drawBilling(){
+ const target=$("billing-status");if(!target)return;
+ const en=loginLanguage==="en";
+ const statuses={not_connected:[ "Not connected","尚未关联" ],
+   incomplete:["Incomplete","未完成"],incomplete_expired:["Expired incomplete","未完成且已过期"],
+   trialing:["Trialing (unverified)","试用中（未验证）"],active:["Recorded active (unverified)","记录有效（未验证）"],
+   past_due:["Past due","逾期"],canceled:["Canceled","已取消"],unpaid:["Unpaid","未付款"],paused:["Paused","已暂停"]};
+ if(billingNote!=="checked"){
+  const states={pending:["Not checked","尚未检查"],unavailable:["Not configured","接口尚未配置"],
+                error:["Unavailable","无法查询"]};
+  target.textContent=(states[billingNote]||states.error)[en?0:1];return;
+ }
+ const label=statuses[billingState?.subscription_status]||statuses.not_connected;
+ target.textContent=label[en?0:1];
+}
+async function refreshBilling(){
+ billingState=null;billingNote="pending";drawBilling();
+ if(!token)return;
+ try{
+  const result=await call("/rest/v1/rpc/premium_billing_preview_status","POST",{},token);
+  if(!result||typeof result!=="object"||
+     result.billing_automated!==false||result.paid_access_granted!==false||
+     result.course_release_enabled!==false||
+     typeof result.subscription_records!=="number"||
+     typeof result.subscription_status!=="string")throw Error("Unexpected billing response");
+  billingState=result;billingNote="checked";
+ }catch(err){
+  billingNote=/PGRST202|not found|schema cache|404/i.test(String(err.message))?"unavailable":"error";
+ }finally{drawBilling()}
+}
+
 function accessText(code){
  const labels={
   en:{pending:"Not checked",inactive:"Inactive",active:"Active",expired:"Expired",revoked:"Revoked",
@@ -68,7 +100,7 @@ async function refreshAccess(){
   accessNote="checked";
  }catch(err){
   accessNote=/PGRST202|not found|schema cache|404/i.test(String(err.message))?"unavailable":"error";
- }finally{$("refresh-membership").disabled=false;drawAccess()}
+ }finally{$("refresh-membership").disabled=false;drawAccess();await refreshBilling()}
 }
 $("refresh-membership").addEventListener("click",refreshAccess);
 
@@ -96,7 +128,7 @@ $("verify").addEventListener("submit",async e=>{
 });
 $("back").addEventListener("click",()=>{email="";$("code").value="";show("request");inform("")});
 $("logout").addEventListener("click",async()=>{
- busy(true);const old=token;clear();accessState=null;show("request");inform("Signed out on this device");
+ busy(true);const old=token;clear();accessState=null;billingState=null;billingNote="pending";drawBilling();show("request");inform("Signed out on this device");
  if(old)try{await call("/auth/v1/logout","POST",null,old)}catch{inform("Local sign-out completed; remote sign-out not confirmed.")}
  busy(false);
 });
