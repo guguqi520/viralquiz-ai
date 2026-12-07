@@ -150,3 +150,24 @@ guarding against unexpected billing webhooks.
   publication process are still mandatory. Do not run the paid generation
   mode until the migration is installed and a deliberate content-cost decision
   is made.
+
+## Private admin AI draft inspection + manual review gate
+
+- Admin-only read-only preview:
+  `supabase/tests/20261207_private_ai_draft_admin_preview.sql`.
+  Displays module/status counts, then at most 12 private question stems and
+  source links. Run ONLY in trusted Sydney SQL Editor. Do not capture or
+  publish answer-bearing/private question content.
+- Optional admin-only installation:
+  `supabase/migrations/20261207_private_ai_admin_review_gate.sql`.
+  Defines `premium_private.admin_review_question_draft(uuid,text)`,
+  accessible only to trusted DB owner and with release OFF.
+  A deliberate decision is `approved` or `rejected`, and applies only
+  once from `pending_review`. The function DOES NOT publish, copy
+  questions into premium_private.questions, grant access or release courses.
+- No new browser RPC or customer-facing admin panel exists. Audit test
+  `tests/test_private_ai_admin_review.py` is in CI.
+- First, run the private generator **check** mode via existing manual GitHub
+  workflow and confirm readiness; generating actual 96 AI drafts is an
+  explicitly cost-bearing separate action requiring an exact confirmation.
+- Do not run any approval SQL without expert source/translation review.
