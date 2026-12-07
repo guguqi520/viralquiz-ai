@@ -693,6 +693,39 @@ created and the Customer Binding / Checkout flags remain OFF.**
   Complete verified customer mapping before any TEST Checkout.
   Production Checkout, billing entitlements and private courses remain OFF.
 
+## Stage 30 — Read-only Stripe TEST allowlist check
+
+The owner verified three existing read-only checks from the logged-in member
+page: Checkout identity, Stripe TEST A$9.99/month price and restricted
+private-database connectivity. These do **not** yet test the allowlist.
+
+- Added authenticated action `{"action":"check_test_user_access"}`
+  to the TEST Checkout Edge Function. It compares the server-verified
+  `ctx.userClaims.id` with the server-only `STRIPE_TEST_ALLOWED_USER_ID`.
+  It returns `test_user_allowed` and explicit
+  `customer_created=false`, `checkout_created=false`,
+  `premium_access_granted=false`, `mode="read_only"`.
+- This action NEVER calls Stripe or PostgreSQL and works even when the
+  binding and Checkout feature flags are OFF.
+- Added bilingual **Check Test Customer Access** control to the logged-in
+  `member-login.html` page. It sends the current login JWT without
+  exposing the token or the allowlisted UUID.
+- To use it: wait for the GitHub Pages website deploy to finish, then
+  manually deploy the latest `index.ts` to the existing Supabase
+  `stripe-premium-test-checkout` function (retain the other two
+  helper files and existing Verify JWT setting). Visit the member account
+  and press the new button. The approved account should receive
+  "Authorized TEST user verified. No customer or payment created."
+- The button returning approved for the allowlisted user is **not**
+  proof that other authenticated users are rejected. The server branch
+  returns `test_user_allowed=false` for other or missing/malformed
+  allowlists; separately test with another authorized test-session account
+  before enabling any Customer creation.
+- Keep `STRIPE_TEST_CUSTOMER_BINDING_ENABLED`,
+  `PREMIUM_TEST_CHECKOUT_ENABLED`, and
+  `STRIPE_SHADOW_SYNC_ENABLED` unset. No Stripe Customer, payment or
+  course access is created by this stage.
+
 ## Release blockers (all mandatory)
 1. Confirm **in writing** with the payment processor that the precise
    adult sexual-health EDUCATIONAL quiz/course content is acceptable.
