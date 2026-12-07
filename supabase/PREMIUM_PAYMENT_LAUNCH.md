@@ -593,6 +593,25 @@ result reporting are one integrated test. If any exception occurs, stop and
 investigate the specific denial. Do not turn on the worker's LOGIN or
 create passwords/Stripe Customers/Checkout Sessions as a workaround.
 
+## Stage 25 SQL Editor SET ROLE limitation (2026-12-07)
+
+The owner attempted the rollback-only role-denial suite and received
+`42501 permission denied to set role "vq_stripe_test_worker"` at
+`SET LOCAL ROLE`. **None of the 13 denial tests ran**. This is a limitation
+of the SQL Editor's `postgres` session not holding the worker role's
+`SET` membership; it is NOT proof that a private-table grant failed.
+PostgreSQL requires a suitable role membership or actual superuser for
+`SET ROLE`, and Supabase's `postgres` is not necessarily an unrestricted
+superuser. No role grant or password is needed to resolve this diagnostic.
+
+Run `supabase/tests/20261207_stripe_worker_set_role_diagnostic.sql`
+if you want read-only confirmation. Do NOT grant the worker role to
+`postgres` just to make the test pass, or turn on its LOGIN to bypass
+the failed role simulation. The 13-operation script is **DEFERRED** until
+we have a separately reviewed way to test as the actual restricted
+worker account. The completed 11-field privilege audit remains the
+best currently verified result.
+
 ## Release blockers (all mandatory)
 1. Confirm **in writing** with the payment processor that the precise
    adult sexual-health EDUCATIONAL quiz/course content is acceptable.
