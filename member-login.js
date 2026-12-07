@@ -7,7 +7,7 @@ let email="",token="",refresh="";
 let loginLanguage="en";try{loginLanguage=localStorage.getItem("vq2lang")==="1"?"zh":"en"}catch{}
 const translations={"Session restored":"已恢复登录","Sending code…":"正在发送验证码…","Check your email and spam folder. Code is valid for 10 minutes.":"请检查收件箱及垃圾邮件，验证码10分钟有效。","Enter 8 digits":"请输入8位数字","Verifying…":"正在验证…","Login successful. Premium content is not unlocked.":"登录成功，付费内容尚未解锁。","Signed out on this device":"已退出本机登录","Local sign-out completed; remote sign-out not confirmed.":"本机已退出，远端注销未确认。","Too many requests. Try later.":"请求频繁，请稍后重试。"};
 function localText(value){return loginLanguage==="zh"?(translations[value]||value):value}
-function setLanguage(){document.documentElement.lang=loginLanguage==="zh"?"zh-CN":"en";document.title=loginLanguage==="zh"?"会员登录 | ViralQuiz AI":"Member Sign-in | ViralQuiz AI";document.querySelectorAll("[data-en][data-zh]").forEach(node=>{node.textContent=node.dataset[loginLanguage]});$("language").textContent=loginLanguage==="zh"?"English":"中文";if(lastMessage)inform(lastMessage);drawAccess();drawBilling();drawConnection();drawTestPrice();drawCustomerDb()}
+function setLanguage(){document.documentElement.lang=loginLanguage==="zh"?"zh-CN":"en";document.title=loginLanguage==="zh"?"会员登录 | ViralQuiz AI":"Member Sign-in | ViralQuiz AI";document.querySelectorAll("[data-en][data-zh]").forEach(node=>{node.textContent=node.dataset[loginLanguage]});$("language").textContent=loginLanguage==="zh"?"English":"中文";if(lastMessage)inform(lastMessage);drawAccess();drawBilling();drawConnection();drawTestPrice();drawCustomerDb();drawTestAllowlist()}
 $("language").addEventListener("click",()=>{loginLanguage=loginLanguage==="en"?"zh":"en";try{localStorage.setItem("vq2lang",loginLanguage==="zh"?"1":"0")}catch{}setLanguage()});
 let lastMessage="";
 
@@ -32,6 +32,21 @@ function clear(){token="";refresh="";try{sessionStorage.removeItem(sessionKey)}c
 
 // All state comes from a server-side, authenticated RPC. Browser does not
 // read private tables or infer entitlements from local storage/payment redirects.
+let testAllowlistState="idle";
+function drawTestAllowlist(){
+ const el=$("test-user-access-result");if(!el)return;
+ const zh=loginLanguage==="zh";
+ const labels={
+   idle:["Not checked.","尚未检查。"],
+   checking:["Checking authorized test account…","正在检查测试账户权限…"],
+   allowed:["Authorized TEST user verified. No customer or payment created.","已验证允许测试的账户，没有创建客户或付款。"],
+   denied:["This account is not authorized for Stripe TEST Customer creation.","当前账户未获授权创建 Stripe 测试客户。"],
+   sign_in:["Please sign in first.","请先登录。"],
+   unavailable:["Test access check unavailable. Verify the Edge Function deployment.","测试权限检查不可用，请核对 Edge Function 部署。"]
+ };
+ el.textContent=(labels[testAllowlistState]||labels.unavailable)[zh?1:0];
+ el.className=testAllowlistState==="allowed"?"success":testAllowlistState==="denied"||testAllowlistState==="unavailable"?"error":"muted";
+}
 let customerDbState="idle";
 function drawCustomerDb(){
  const el=$("customer-db-result");if(!el)return;
@@ -193,6 +208,21 @@ $("check-customer-db").addEventListener("click",async()=>{
  }catch{customerDbState="unavailable"}
  finally{btn.disabled=false;drawCustomerDb()}
 });
+$("check-test-user-access").addEventListener("click",async()=>{
+ const btn=$("check-test-user-access");
+ if(!token){testAllowlistState="sign_in";drawTestAllowlist();return}
+ btn.disabled=true;testAllowlistState="checking";drawTestAllowlist();
+ try{
+  const response=await call("/functions/v1/stripe-premium-test-checkout",
+    "POST",{action:"check_test_user_access"},token);
+  if(typeof response?.test_user_allowed!=="boolean" ||
+     response?.customer_created!==false || response?.checkout_created!==false ||
+     response?.premium_access_granted!==false || response?.mode!=="read_only" ||
+     "url" in response)throw Error("Unexpected allowlist response");
+  testAllowlistState=response.test_user_allowed?"allowed":"denied";
+ }catch{testAllowlistState="unavailable"}
+ finally{btn.disabled=false;drawTestAllowlist()}
+});
 $("refresh-membership").addEventListener("click",refreshAccess);
 
 async function restore(){
@@ -219,7 +249,7 @@ $("verify").addEventListener("submit",async e=>{
 });
 $("back").addEventListener("click",()=>{email="";$("code").value="";show("request");inform("")});
 $("logout").addEventListener("click",async()=>{
- busy(true);const old=token;clear();accessState=null;billingState=null;billingNote="pending";connectionState="idle";testPriceState="idle";customerDbState="idle";drawBilling();drawConnection();drawTestPrice();drawCustomerDb();show("request");inform("Signed out on this device");
+ busy(true);const old=token;clear();accessState=null;billingState=null;billingNote="pending";connectionState="idle";testPriceState="idle";customerDbState="idle";testAllowlistState="idle";drawBilling();drawConnection();drawTestPrice();drawCustomerDb();drawTestAllowlist();show("request");inform("Signed out on this device");
  if(old)try{await call("/auth/v1/logout","POST",null,old)}catch{inform("Local sign-out completed; remote sign-out not confirmed.")}
  busy(false);
 });
