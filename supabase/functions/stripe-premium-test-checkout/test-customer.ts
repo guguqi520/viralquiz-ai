@@ -15,9 +15,11 @@ const USER_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{
 export async function getVerifiedBoundTestCustomer(
   trustedUserId: string, stripe: Stripe,
 ): Promise<string> {
-  if (!USER_PATTERN.test(trustedUserId) ||
-      Deno.env.get("STRIPE_TEST_CUSTOMER_BINDING_ENABLED") !== "true")
-    throw new Error("Bound TEST Customer lookup disabled");
+  // This routine is read-only and must work with Customer creation OFF.
+  // Caller separately verifies JWT, the one-user allowlist, and the
+  // TEST Stripe key. Checkout creation has its OWN independent flag.
+  if (!USER_PATTERN.test(trustedUserId))
+    throw new Error("Invalid authenticated user for TEST customer lookup");
   const dsn = Deno.env.get("STRIPE_SHADOW_DB_URL") ?? "";
   let url: URL;
   try { url = new URL(dsn); } catch { throw new Error("No DB connection"); }
