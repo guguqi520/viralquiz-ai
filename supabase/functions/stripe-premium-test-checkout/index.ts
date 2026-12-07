@@ -4,7 +4,7 @@
 // have been configured and the exact content is confirmed acceptable to Stripe.
 import Stripe from "npm:stripe@^22";
 import { withSupabase } from "npm:@supabase/server@^1";
-import { prepareTestCustomer } from "./test-customer.ts";
+import { prepareTestCustomer, getVerifiedBoundTestCustomer } from "./test-customer.ts";
 import { checkTestCustomerDatabase } from "./database-preflight.ts";
 
 const allowedOrigin = "https://playviralquiz.com";
@@ -152,11 +152,16 @@ const checkout = withSupabase({ auth: "user" }, async (req, ctx) => {
           status: 503, headers
         });
       }
+      // Binding MUST already exist, and Stripe metadata must match this
+      // authenticated user. Never let Checkout create an unbound customer.
+      const boundCustomerId = await getVerifiedBoundTestCustomer(
+        ctx.userClaims.id, stripe
+      );
       const session = await stripe.checkout.sessions.create({
         mode: "subscription",
         line_items: [{ price: testPrice, quantity: 1 }],
         client_reference_id: ctx.userClaims.id,
-        customer_email: ctx.userClaims.email ?? undefined,
+        customer: boundCustomerId,
         subscription_data: {
           metadata: { viralquiz_user_id: ctx.userClaims.id, environment: "test" },
         },
