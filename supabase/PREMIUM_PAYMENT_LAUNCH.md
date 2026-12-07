@@ -960,6 +960,45 @@ Checkout and Customer creation stay OFF.
   Until then, do NOT add invoice/refund/dispute event types to the Stripe
   destination. Do not turn on Checkout or release Premium courses.
 
+## Stage 44 — Restricted TEST financial exception receipt writer (not live)
+
+The owner confirmed Stage 43 exception review ledger was installed
+and returned the expected six fields `false,false,false,false,0,false`.
+
+Added installation-only migration
+`supabase/migrations/20261207_stripe_test_exception_review_writer.sql`.
+It introduces `premium_private.test_record_exception_review` for the
+dedicated TEST worker only. It REQUIRES pre-existing verified TEST Customer
+mapping, validated TEST subscription ownership if a subscription ID is
+provided, allowlisted exception event types, valid identifiers, and
+`premium_private.release_control.enabled=false`.
+
+Its one PostgreSQL function invocation atomically inserts a shared
+Stripe receipt (`reconciliation_state='pending'`) and a matching
+private pending-review row. Duplicate event IDs with identical identity
+and mapping return `duplicate_pending_review`; conflicting or orphaned
+receipt/review states FAIL CLOSED. Transactional errors roll back both
+records. The worker still has NO direct table access; public and
+service roles cannot execute this function. No automatic review status
+transition, membership grant, refund action, or customer payment occurs.
+
+**Critical limitation:** This is a database-only building block. It does
+not and cannot authenticate Stripe signatures, fetch authoritative Stripe
+invoice/refund/dispute data, or prove event ownership from a client. The
+deployed Webhook does NOT invoke this new function, and the Stripe event
+destination MUST remain restricted to the five supported subscription
+events. Do not enable additional event types until an independently
+verified and tested Webhook receiver is implemented. Merely inserting a
+pending review is NOT a resolved payment incident.
+
+Once installed, the audit expects
+`worker_writer_allowed=true`,
+`public_writer_allowed=false`,
+`worker_table_insert=false`,
+`exception_reviews=0`, and
+`course_release_enabled=false`. No extra Supabase Secrets or
+Checkout actions are needed. Do not enable Premium access or live charges.
+
 ## Release blockers (all mandatory)
 1. Confirm **in writing** with the payment processor that the precise
    adult sexual-health EDUCATIONAL quiz/course content is acceptable.
