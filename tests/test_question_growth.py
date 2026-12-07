@@ -103,6 +103,14 @@ class CandidateValidation(unittest.TestCase):
         self.assertTrue(result["requires_human_fact_source_and_engagement_review"])
         self.assertNotIn("auto_publish", result)
 
+    def test_near_duplicate_against_existing_free_bank(self):
+        batch = self.make_batch()
+        original = batch["questions"][0]["question"][0]
+        existing = [original.replace("challenge", "challange")]
+        result = qg.assess_batch(batch, "free", existing, qg.load_config())
+        self.assertIn("near_duplicate_in_existing_bank", result["rejection_codes"])
+        self.assertFalse(result["published"])
+
     def test_never_modifies_candidate_payload(self):
         payload = self.make_batch()
         original = copy.deepcopy(payload)
