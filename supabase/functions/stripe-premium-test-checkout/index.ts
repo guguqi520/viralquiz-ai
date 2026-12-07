@@ -6,17 +6,18 @@ import Stripe from "npm:stripe@^22";
 import { withSupabase } from "npm:@supabase/server@^1";
 
 const allowedOrigin = "https://playviralquiz.com";
-const testPrice = Deno.env.get("STRIPE_PREMIUM_TEST_PRICE_ID") ?? "";
+const testPrice = "price_1Ujr3R6Y3OnFo1tHArDBJBKA"; // user-selected Stripe Price ID; verified server-side as test / AUD 9.99 monthly
 const key = Deno.env.get("STRIPE_SECRET_KEY") ?? "";
 const enabled = Deno.env.get("PREMIUM_TEST_CHECKOUT_ENABLED") === "true";
 
-export default {
-  fetch: withSupabase({ auth: "user" }, async (req, ctx) => {
+const checkout = withSupabase({ auth: "user" }, async (req, ctx) => {
     const headers = {
       "Content-Type": "application/json",
       "Cache-Control": "no-store",
       "Access-Control-Allow-Origin": allowedOrigin,
       "Vary": "Origin",
+      "Access-Control-Allow-Methods": "POST, OPTIONS",
+      "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
     };
     if (req.method !== "POST")
       return new Response(JSON.stringify({ error: "Method not allowed" }), {
@@ -65,5 +66,21 @@ export default {
     } catch {
       return Response.json({ error: "Unable to create test checkout" }, { status: 502, headers });
     }
-  }),
+  });
+
+// Browser preflight carries no JWT. Handle it before authenticated requests.
+export default {
+  fetch(req: Request) {
+    if (req.method === "OPTIONS") {
+      if (req.headers.get("origin") !== allowedOrigin)
+        return new Response(null, { status: 403 });
+      return new Response(null, { status: 204, headers: {
+        "Access-Control-Allow-Origin": allowedOrigin,
+        "Access-Control-Allow-Methods": "POST, OPTIONS",
+        "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
+        "Access-Control-Max-Age": "600", "Vary": "Origin",
+      } });
+    }
+    return checkout(req);
+  },
 };
