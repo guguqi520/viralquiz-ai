@@ -284,6 +284,62 @@ The selected **LIVE** Stripe Price ID is
 - Later production end-to-end testing must use a separate approved
   Stripe test environment before any LIVE destination or Checkout is enabled.
 
+## Stage 18 — Signed TEST Stripe event → private Supabase shadow ledger
+
+**Repository code is implemented, NOT deployed as a Supabase Edge Function.**
+Stage 17 executable pure Stripe rule tests passed in GitHub Actions
+(commit `031e8ae`); those tests do not exercise payments or database writes.
+
+The staging webhook `supabase/functions/stripe-premium-webhook/index.ts`
+now offers an explicit, **test-mode-only** opt-in reconciliation path in
+`sync-test.ts`: verify Stripe's `Stripe-Signature` over the original body,
+retrieve the CURRENT subscription from Stripe, validate the exact TEST
+A$9.99/month Price ID, require a verified Stripe-customer mapping that was
+already established by trusted backend code, then call the existing private
+`record_verified_subscription_snapshot` function to atomically persist the
+event receipt and latest shadow subscription state.
+
+Prerequisites for a controlled internal test (NOT live billing):
+1. Keep `premium_private.release_control.enabled=false`. The private
+   Stage 10–14 migrations must already be installed (confirmed by owner).
+2. Use a **separately created Stripe TEST product and Price**. The owner-provided
+   `price_1Ujr3R6Y3OnFo1tHArDBJBKA` is a LIVE Price and MUST NOT be used as
+   `STRIPE_PREMIUM_TEST_PRICE_ID`.
+3. Only in Supabase Edge Function secrets, set `STRIPE_SECRET_KEY` to a
+   `sk_test_` key, `STRIPE_WEBHOOK_SECRET` to the signing secret of a
+   **test-only** Stripe webhook destination, `STRIPE_PREMIUM_TEST_PRICE_ID`
+   to the distinct verified test Price, and `STRIPE_SHADOW_DB_URL` to the
+   Sydney session-pooler PostgreSQL URI with a dedicated appropriately
+   privileged identity. Never place these values in public GitHub or chat.
+4. A trusted backend must first create a valid
+   `premium_private.stripe_customers` mapping. Email or untrusted webhook
+   metadata MUST NOT establish ownership; without this mapping the SQL
+   intentionally rejects the event and Stripe retries.
+5. Deploy the function with `verify_jwt=false` (external Stripe webhooks
+   use `Stripe-Signature`, not Supabase user JWT).
+   The code performs signature verification itself.
+   Restrict the test Stripe destination to relevant
+   `customer.subscription.*` event types. Unhandled events return 503.
+6. Only for a controlled test, opt in using the Edge Function secret
+   `STRIPE_SHADOW_SYNC_ENABLED=true`. With that flag absent, all signed
+   events still receive HTTP 503 and NO database write takes place.
+7. Confirm that the test-only billing shadow tables record the intended
+   user and subscription, repeated events are reported as duplicates,
+   failures retry, and `premium_private.memberships` and the release flag
+   remain unchanged. Run both unauthorized and mismatched-customer tests.
+   Disable the feature flag when the internal test is complete.
+
+Important limitations:
+- This writes **shadow billing records only**: NO premium membership
+  activation, access grant, refund revocation, production Checkout or
+  payment collection. Do not point a LIVE Stripe destination at this handler.
+- Webhook ordering, concurrent Stripe API snapshots, unknown event types,
+  billing revocation and refund/dispute reconciliation need further work.
+- GitHub Pages CI checks source guards but does NOT deploy or integration
+  test Supabase Edge Functions or the database.
+- Even a successful test-mode subscription does not authorize access to
+  private content or prove independent age eligibility or clinical review.
+
 ## Release blockers (all mandatory)
 1. Confirm **in writing** with the payment processor that the precise
    adult sexual-health EDUCATIONAL quiz/course content is acceptable.
