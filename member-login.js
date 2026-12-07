@@ -7,7 +7,7 @@ let email="",token="",refresh="";
 let loginLanguage="en";try{loginLanguage=localStorage.getItem("vq2lang")==="1"?"zh":"en"}catch{}
 const translations={"Session restored":"已恢复登录","Sending code…":"正在发送验证码…","Check your email and spam folder. Code is valid for 10 minutes.":"请检查收件箱及垃圾邮件，验证码10分钟有效。","Enter 8 digits":"请输入8位数字","Verifying…":"正在验证…","Login successful. Premium content is not unlocked.":"登录成功，付费内容尚未解锁。","Signed out on this device":"已退出本机登录","Local sign-out completed; remote sign-out not confirmed.":"本机已退出，远端注销未确认。","Too many requests. Try later.":"请求频繁，请稍后重试。"};
 function localText(value){return loginLanguage==="zh"?(translations[value]||value):value}
-function setLanguage(){document.documentElement.lang=loginLanguage==="zh"?"zh-CN":"en";document.title=loginLanguage==="zh"?"会员登录 | ViralQuiz AI":"Member Sign-in | ViralQuiz AI";document.querySelectorAll("[data-en][data-zh]").forEach(node=>{node.textContent=node.dataset[loginLanguage]});$("language").textContent=loginLanguage==="zh"?"English":"中文";if(lastMessage)inform(lastMessage);drawAccess();drawBilling();drawConnection();drawTestPrice();drawCustomerDb();drawTestAllowlist();drawTestCustomerPrepare()}
+function setLanguage(){document.documentElement.lang=loginLanguage==="zh"?"zh-CN":"en";document.title=loginLanguage==="zh"?"会员登录 | ViralQuiz AI":"Member Sign-in | ViralQuiz AI";document.querySelectorAll("[data-en][data-zh]").forEach(node=>{node.textContent=node.dataset[loginLanguage]});$("language").textContent=loginLanguage==="zh"?"English":"中文";if(lastMessage)inform(lastMessage);drawAccess();drawBilling();drawConnection();drawTestPrice();drawCustomerDb();drawTestAllowlist();drawTestCustomerPrepare();drawBoundCustomer()}
 $("language").addEventListener("click",()=>{loginLanguage=loginLanguage==="en"?"zh":"en";try{localStorage.setItem("vq2lang",loginLanguage==="zh"?"1":"0")}catch{}setLanguage()});
 let lastMessage="";
 
@@ -46,6 +46,20 @@ function drawTestCustomerPrepare(){
  };
  el.textContent=(labels[testCustomerPrepareState]||labels.refused)[zh?1:0];
  el.className=["created","existing"].includes(testCustomerPrepareState)?"success":testCustomerPrepareState==="refused"?"error":"muted";
+}
+let boundCustomerState="idle";
+function drawBoundCustomer(){
+ const el=$("bound-customer-result");if(!el)return;
+ const zh=loginLanguage==="zh";
+ const labels={
+  idle:["Not checked.","尚未检查。"],
+  checking:["Checking bound TEST Customer…","正在核对已绑定的测试客户…"],
+  verified:["Bound Stripe TEST Customer verified against Supabase. No payment created.","已核实 Stripe 测试客户与 Supabase 的绑定，没有创建付款。"],
+  sign_in:["Please sign in first.","请先登录。"],
+  unavailable:["Bound TEST Customer could not be verified. Do not create another customer.","无法确认已绑定的测试客户，请不要再次创建客户。"]
+ };
+ el.textContent=(labels[boundCustomerState]||labels.unavailable)[zh?1:0];
+ el.className=boundCustomerState==="verified"?"success":boundCustomerState==="unavailable"?"error":"muted";
 }
 let testAllowlistState="idle";
 function drawTestAllowlist(){
@@ -264,6 +278,22 @@ $("prepare-test-customer").addEventListener("click",async()=>{
   drawTestCustomerPrepare();
  }
 });
+// Read-only verification of an existing Stripe TEST Customer mapping.
+$("verify-bound-customer").addEventListener("click",async()=>{
+ const btn=$("verify-bound-customer");
+ if(!token){boundCustomerState="sign_in";drawBoundCustomer();return}
+ btn.disabled=true;boundCustomerState="checking";drawBoundCustomer();
+ try{
+  const result=await call("/functions/v1/stripe-premium-test-checkout",
+    "POST",{action:"verify_bound_test_customer"},token);
+  if(result?.bound_customer_verified!==true || result?.test_mode!==true ||
+     result?.customer_created!==false || result?.checkout_created!==false ||
+     result?.premium_access_granted!==false || result?.mode!=="read_only" ||
+     "url" in result)throw Error("Unexpected TEST Customer response");
+  boundCustomerState="verified";
+ }catch{boundCustomerState="unavailable"}
+ finally{btn.disabled=false;drawBoundCustomer()}
+});
 $("refresh-membership").addEventListener("click",refreshAccess);
 
 async function restore(){
@@ -290,7 +320,7 @@ $("verify").addEventListener("submit",async e=>{
 });
 $("back").addEventListener("click",()=>{email="";$("code").value="";show("request");inform("")});
 $("logout").addEventListener("click",async()=>{
- busy(true);const old=token;clear();accessState=null;billingState=null;billingNote="pending";connectionState="idle";testPriceState="idle";customerDbState="idle";testAllowlistState="idle";testCustomerPrepareState="idle";drawBilling();drawConnection();drawTestPrice();drawCustomerDb();drawTestAllowlist();drawTestCustomerPrepare();$("prepare-test-customer").disabled=false;show("request");inform("Signed out on this device");
+ busy(true);const old=token;clear();accessState=null;billingState=null;billingNote="pending";connectionState="idle";testPriceState="idle";customerDbState="idle";testAllowlistState="idle";testCustomerPrepareState="idle";boundCustomerState="idle";drawBilling();drawConnection();drawTestPrice();drawCustomerDb();drawTestAllowlist();drawTestCustomerPrepare();drawBoundCustomer();$("prepare-test-customer").disabled=false;show("request");inform("Signed out on this device");
  if(old)try{await call("/auth/v1/logout","POST",null,old)}catch{inform("Local sign-out completed; remote sign-out not confirmed.")}
  busy(false);
 });
