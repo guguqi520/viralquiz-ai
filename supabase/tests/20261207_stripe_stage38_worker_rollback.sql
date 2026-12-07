@@ -23,7 +23,7 @@ DECLARE
   v_outcome text;
   v_now timestamptz := clock_timestamp();
   v_end timestamptz := clock_timestamp() + interval '31 days';
-  v_n integer;
+  v_n bigint;
 BEGIN
   IF session_user <> 'vq_stripe_test_worker'
      OR current_user <> 'vq_stripe_test_worker' THEN
@@ -41,7 +41,7 @@ BEGIN
 
   -- Unique synthetic identifiers; do NOT correspond to real Stripe events.
   -- All transient snapshot/receipt rows are rolled back at script end.
-  v_n := pg_catalog.txid_current()::integer;
+  v_n := pg_catalog.txid_current();
   v_subscription := 'sub_VQ38DBOnly' || v_n::text;
   v_event_one    := 'evt_VQ38One' || v_n::text;
   v_event_retry  := 'evt_VQ38Retry' || v_n::text;
