@@ -26,7 +26,11 @@ class RestrictedWorkerTests(unittest.TestCase):
         self.assertIn("test_customer_lookup",MIGRATION)
         self.assertIn("test_worker_readiness",MIGRATION)
         self.assertIn("session_user <> 'vq_stripe_test_worker'",MIGRATION)
-        self.assertIn("bind_verified_stripe_customer",MIGRATION)
+        self.assertIn("test_bind_customer",MIGRATION)
+        self.assertIn("test_record_snapshot",MIGRATION)
+        self.assertIn("price_1UjrzR6Y3OnFo1tHqECFKaAc",MIGRATION)
+        self.assertNotIn("GRANT EXECUTE ON FUNCTION premium_private.bind_verified_stripe_customer",MIGRATION)
+        self.assertNotIn("GRANT EXECUTE ON FUNCTION premium_private.record_verified_subscription_snapshot",MIGRATION)
         self.assertIn("record_verified_subscription_snapshot",MIGRATION)
     def test_all_network_callers_reject_admin_login(self):
         user="vq_stripe_test_worker.trfnodkchvztuomvvtkm"
