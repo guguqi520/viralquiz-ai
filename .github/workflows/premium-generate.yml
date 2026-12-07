@@ -44,12 +44,17 @@ jobs:
           if [ "$MODE" = 'generate' ]; then
             test "$CONFIRMATION" = 'GENERATE_96_PRIVATE' || { echo 'Missing paid-mode confirmation'; exit 1; }
           fi
-      - name: Run private preflight or manual paid draft batch
+      - name: Run free private database preflight
+        if: ${{ inputs.mode == 'check' }}
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: python premium_generate.py --mode check
+      - name: Run explicitly approved paid private draft batch
+        if: ${{ inputs.mode == 'generate' }}
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          MODE: ${{ inputs.mode }}
           CONFIRMATION: ${{ inputs.confirmation }}
-        run: python premium_generate.py --mode "$MODE" --confirm-paid "$CONFIRMATION"
+        run: python premium_generate.py --mode generate --confirm-paid "$CONFIRMATION"
 
 # No public question files. No saved candidate artifacts. No automatic scheduling.
