@@ -1069,6 +1069,41 @@ event to the Stripe Sandbox destination yet. Do not deploy a new Webhook,
 turn on Checkout, or release premium materials. Further independent
 security review and runtime tests are required.
 
+## Stage 48 — OFFLINE mock signed invoice exception end-to-end harness
+
+The owner confirmed Stage 45 post-ROLLBACK database checks:
+zero exception review rows, two genuine processed TEST subscription receipts,
+canceled TEST subscription, and premium release OFF. Stage 47 Pages
+deployment repaired and verified successfully (commit `7f80355`).
+
+Stage 48 adds:
+- `offline-invoice-exception-flow.ts` (test-only, dependency injected)
+  which models verification-first -> fresh invoice -> fresh subscription ->
+  trusted price/customer relationship -> durable pending-review result.
+- `stripe_stage48_offline_end_to_end_test.ts` simulates Stripe-like
+  HMAC-signed fixtures using **only a fake test key**. It verifies
+  forged/tampered signatures fail before any Stripe/DB calls, live and
+  unsupported events are refused, fresh owner mismatch fails closed, DB/API
+  outages produce retryable non-200 statuses, and repeated event IDs result
+  in a single pending-review record. Deno CI executes these tests.
+
+**Important distinction:** The fixture HMAC verifier is NOT the Stripe SDK.
+This is a local simulation, not an actual Stripe-signed event, Stripe API
+request, or PostgreSQL transaction. It cannot prove the deployed Webhook
+would safely acknowledge any additional financial events. The real
+Webhook still calls Stripe SDK `constructEventAsync` for signature
+verification on its existing subscription event types ONLY.
+The new offline flow is NOT imported by the deployed Webhook, and the
+Stage46 adapter remains disabled and uncalled. No live billing, new
+webhook subscriptions, refunds, or membership entitlement changes.
+
+Further steps required before controlled real TEST invoice event integration:
+full integration of the production signature-verifying entrypoint with
+the restricted Stage46 adapter, Stripe API invoice revision verification,
+robust error logging, durable event acknowledgment semantics, and a
+sandbox-only controlled test with baseline/after database audit.
+Do NOT add the extra event types to Stripe yet.
+
 ## Release blockers (all mandatory)
 1. Confirm **in writing** with the payment processor that the precise
    adult sexual-health EDUCATIONAL quiz/course content is acceptable.
