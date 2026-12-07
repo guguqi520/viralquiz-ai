@@ -74,11 +74,20 @@ def free_inventory(root: Path = ROOT) -> dict:
     # have different image/symbol options and correct positions. A stem-only
     # count would falsely call 129 valid visual variations duplicates.
     fingerprints = []
-    for row in base_rows + ai_rows:
+    for group in categories:
+        for row in group["q"]:
+            # Personality polls intentionally have no correct answer.
+            expected = 3 if group.get("id") == "personality" else 4
+            if not isinstance(row, list) or len(row) != expected:
+                raise ValueError("Malformed base free question")
+            fingerprints.append(json.dumps([
+                clean(row[0]), row[2], row[3] if len(row) == 4 else None],
+                ensure_ascii=False, sort_keys=True))
+    for row in ai_rows:
         if not isinstance(row, list) or len(row) != 4:
-            raise ValueError("Malformed free bank entry")
-        fingerprints.append(json.dumps([
-            clean(row[0]), row[2], row[3]], ensure_ascii=False, sort_keys=True))
+            raise ValueError("Malformed free AI question")
+        fingerprints.append(json.dumps([clean(row[0]), row[2], row[3]],
+                                      ensure_ascii=False, sort_keys=True))
     distinct_full = len(set(fingerprints))
     return {
         "base": len(base), "ai": len(new), "total": len(base) + len(new),
