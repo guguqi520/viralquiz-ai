@@ -659,6 +659,40 @@ created and the Customer Binding / Checkout flags remain OFF.**
   `STRIPE_SHADOW_SYNC_ENABLED` OFF. No customer creation, Checkout
   payment or membership granting is authorized by this code change.
 
+## Stage 29 — Single Supabase test-user allowlist (2026-12-07)
+
+- Added server-only environment gate `STRIPE_TEST_ALLOWED_USER_ID`
+  to `stripe-premium-test-checkout/index.ts`. It must contain exactly
+  one valid Supabase Auth user UUID. The endpoint compares it to the
+  server-verified `ctx.userClaims.id`, never an email or user-supplied
+  request field. With the secret absent or malformed, creation is denied.
+- Applies to BOTH `prepare_test_customer` and future TEST Checkout
+  creation. The existing `STRIPE_TEST_CUSTOMER_BINDING_ENABLED`
+  and `PREMIUM_TEST_CHECKOUT_ENABLED` switches must also separately
+  be enabled; the allowlist does not activate either one.
+- The existing read-only actions `connection_check`,
+  `verify_test_price`, and `customer_database_preflight`
+  remain available to authenticated users (and cannot create Stripe
+  objects or grant premium access).
+- New static regression tests ensure the allowlist is checked BEFORE
+  remote Customer creation or Checkout creation and is never embedded
+  in public browser scripts. These are code checks, NOT a live
+  Stripe Customer creation test.
+- The authorized testing user's Supabase Auth UUID can be found privately
+  in Supabase Authentication > Users. Never paste the signed-in JWT,
+  Stripe keys or user credentials into chat; put only the intended
+  Supabase Auth UUID in the project's encrypted Edge Function Secret.
+- The exact UUID has NOT been saved by this commit, and the existing
+  deployed Supabase function is unchanged until manually updated.
+  Even with an allowlist configured, keep all creation/payment feature
+  flags OFF until the deployment is reviewed.
+- Before enabling the Customer binding flag: separately test an
+  unauthorized authenticated account (403, no Stripe object), missing
+  or malformed allowlist, duplicate requests, failed Stripe API
+  creation, DB write failure and manual recovery of pending reservation.
+  Complete verified customer mapping before any TEST Checkout.
+  Production Checkout, billing entitlements and private courses remain OFF.
+
 ## Release blockers (all mandatory)
 1. Confirm **in writing** with the payment processor that the precise
    adult sexual-health EDUCATIONAL quiz/course content is acceptable.
