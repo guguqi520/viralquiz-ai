@@ -51,6 +51,10 @@ class ConfigAndInventory(unittest.TestCase):
         report = qg.inventory_summary()
         self.assertGreater(report["free_base"], 0)
         self.assertGreater(report["free_ai"], 0)
+        self.assertGreater(report["free_distinct_content"], 0)
+        self.assertLessEqual(report["free_distinct_content"],report["free_total"])
+        self.assertGreaterEqual(report["free_repeated_prompt_entries"],
+                                report["free_exact_full_question_duplicates"])
         self.assertGreater(report["public_adult_education_bank"], 0)
         self.assertEqual(report["private_premium_database"], "NOT_READ_BY_THIS_TOOL")
         self.assertFalse(report["automatic_publication_enabled"])
