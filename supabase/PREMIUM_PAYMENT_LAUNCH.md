@@ -612,6 +612,53 @@ we have a separately reviewed way to test as the actual restricted
 worker account. The completed 11-field privilege audit remains the
 best currently verified result.
 
+## Stage 28 — Durable TEST Customer creation reservation (code only)
+
+The owner successfully tested the restricted Sydney worker's database
+connection and 13 denied operations; the read-only Edge Function preflight
+also returned `database_ready=true`. **No Stripe Customer has been
+created and the Customer Binding / Checkout flags remain OFF.**
+
+- Added migration
+  `supabase/migrations/20261207_stripe_test_customer_reservations.sql`.
+  It introduces `premium_private.stripe_test_customer_attempts`, one
+  durable row per Supabase user. No direct browser, worker or anonymous
+  table access is granted.
+- New private `test_reserve_customer_creation(uuid)` function commits
+  a one-time `pending` reservation **before** Stripe is called.
+  A second request for the same user returns
+  `manual_reconciliation_required`; it cannot call Stripe again.
+  This safeguard remains effective even if Stripe forgets the
+  deterministic idempotency key after its retention period.
+- The TEST Customer backend now checks for a pre-existing verified
+  mapping, reserves a creation attempt, then calls
+  `stripe.customers.create` under a `sk_test_` key. A successful
+  `test_bind_customer` and `test_complete_customer_creation` execute
+  in one PostgreSQL transaction.
+- **If Stripe succeeds but the database binding fails**, the pending
+  reservation remains. Automatic requests refuse to create another
+  Customer. An operator must reconcile Stripe TEST records with the
+  authenticated user's mapping using a separately reviewed procedure.
+  Do not reset/delete reservations, silently create another customer,
+  or mark an unknown Customer as verified.
+- The migration extends the private readiness function to require
+  reservation and completion functions. It never touches
+  `premium_private.memberships`, age eligibility, clinical content,
+  private questions, or the release flag.
+- This is **not a distributed transaction** between Stripe and
+  PostgreSQL and does not guarantee a zero-orphan outcome. It
+  guarantees the application fails closed instead of blindly retrying
+  creation under known ambiguous states.
+- **Rollout order:** GitHub code checks → independent SQL review →
+  manually install migration in Sydney SQL Editor →
+  verify expected four-field output `true,true,false,false` →
+  separately update the three Edge Function files.
+  The new helper code is NOT automatically deployed by GitHub Pages.
+- Keep `STRIPE_TEST_CUSTOMER_BINDING_ENABLED`,
+  `PREMIUM_TEST_CHECKOUT_ENABLED`, and
+  `STRIPE_SHADOW_SYNC_ENABLED` OFF. No customer creation, Checkout
+  payment or membership granting is authorized by this code change.
+
 ## Release blockers (all mandatory)
 1. Confirm **in writing** with the payment processor that the precise
    adult sexual-health EDUCATIONAL quiz/course content is acceptable.
