@@ -7,7 +7,7 @@ let email="",token="",refresh="";
 let loginLanguage="en";try{loginLanguage=localStorage.getItem("vq2lang")==="1"?"zh":"en"}catch{}
 const translations={"Session restored":"已恢复登录","Sending code…":"正在发送验证码…","Check your email and spam folder. Code is valid for 10 minutes.":"请检查收件箱及垃圾邮件，验证码10分钟有效。","Enter 8 digits":"请输入8位数字","Verifying…":"正在验证…","Login successful. Premium content is not unlocked.":"登录成功，付费内容尚未解锁。","Signed out on this device":"已退出本机登录","Local sign-out completed; remote sign-out not confirmed.":"本机已退出，远端注销未确认。","Too many requests. Try later.":"请求频繁，请稍后重试。"};
 function localText(value){return loginLanguage==="zh"?(translations[value]||value):value}
-function setLanguage(){document.documentElement.lang=loginLanguage==="zh"?"zh-CN":"en";document.title=loginLanguage==="zh"?"会员登录 | ViralQuiz AI":"Member Sign-in | ViralQuiz AI";document.querySelectorAll("[data-en][data-zh]").forEach(node=>{node.textContent=node.dataset[loginLanguage]});$("language").textContent=loginLanguage==="zh"?"English":"中文";if(lastMessage)inform(lastMessage);drawAccess();drawBilling()}
+function setLanguage(){document.documentElement.lang=loginLanguage==="zh"?"zh-CN":"en";document.title=loginLanguage==="zh"?"会员登录 | ViralQuiz AI":"Member Sign-in | ViralQuiz AI";document.querySelectorAll("[data-en][data-zh]").forEach(node=>{node.textContent=node.dataset[loginLanguage]});$("language").textContent=loginLanguage==="zh"?"English":"中文";if(lastMessage)inform(lastMessage);drawAccess();drawBilling();drawConnection()}
 $("language").addEventListener("click",()=>{loginLanguage=loginLanguage==="en"?"zh":"en";try{localStorage.setItem("vq2lang",loginLanguage==="zh"?"1":"0")}catch{}setLanguage()});
 let lastMessage="";
 
@@ -32,6 +32,19 @@ function clear(){token="";refresh="";try{sessionStorage.removeItem(sessionKey)}c
 
 // All state comes from a server-side, authenticated RPC. Browser does not
 // read private tables or infer entitlements from local storage/payment redirects.
+let connectionState="idle";
+function drawConnection(){
+ const el=$("checkout-check-status");if(!el)return;
+ const states={
+  idle:["Not checked.","尚未检查。"],
+  checking:["Checking signed-in connection…","正在检查登录连接…"],
+  success:["Connected: user authentication verified. No payment was created.","连接成功：已验证登录身份，没有创建付款。"],
+  sign_in:["Please sign in again before checking.","请重新登录后再检查。"],
+  unavailable:["Connection not confirmed. Verify the latest Edge Function code is deployed and check its logs.","未能确认连接。请检查是否部署了最新 Edge Function 代码及其日志。"],
+ };
+ el.textContent=(states[connectionState]||states.unavailable)[loginLanguage==="zh"?1:0];
+ el.className=connectionState==="success"?"success":connectionState==="unavailable"?"error":"muted";
+}
 let accessState=null,accessNote="pending";
 let billingState=null,billingNote="pending";
 function drawBilling(){
@@ -102,6 +115,23 @@ async function refreshAccess(){
   accessNote=/PGRST202|not found|schema cache|404/i.test(String(err.message))?"unavailable":"error";
  }finally{$("refresh-membership").disabled=false;drawAccess();await refreshBilling()}
 }
+// User-triggered read-only Edge Function check, never the checkout action.
+// It sends the current signed-in JWT but does not display or persist it.
+$("check-checkout").addEventListener("click",async()=>{
+ const btn=$("check-checkout");
+ if(!token){connectionState="sign_in";drawConnection();return}
+ btn.disabled=true;connectionState="checking";drawConnection();
+ try{
+  const response=await call("/functions/v1/stripe-premium-test-checkout","POST",{action:"connection_check"},token);
+  if(response?.connection_verified!==true || response?.authenticated!==true ||
+     response?.checkout_created!==false || response?.premium_access_granted!==false ||
+     response?.mode!=="read_only" || "url" in response)
+    throw Error("Unexpected connection check response");
+  connectionState="success";
+ }catch{
+  connectionState="unavailable";
+ }finally{btn.disabled=false;drawConnection()}
+});
 $("refresh-membership").addEventListener("click",refreshAccess);
 
 async function restore(){
@@ -128,7 +158,7 @@ $("verify").addEventListener("submit",async e=>{
 });
 $("back").addEventListener("click",()=>{email="";$("code").value="";show("request");inform("")});
 $("logout").addEventListener("click",async()=>{
- busy(true);const old=token;clear();accessState=null;billingState=null;billingNote="pending";drawBilling();show("request");inform("Signed out on this device");
+ busy(true);const old=token;clear();accessState=null;billingState=null;billingNote="pending";connectionState="idle";drawBilling();drawConnection();show("request");inform("Signed out on this device");
  if(old)try{await call("/auth/v1/logout","POST",null,old)}catch{inform("Local sign-out completed; remote sign-out not confirmed.")}
  busy(false);
 });
