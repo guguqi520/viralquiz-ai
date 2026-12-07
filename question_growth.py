@@ -84,6 +84,24 @@ def adult_public_inventory(root: Path = ROOT) -> int:
     return len(data["questions"])
 
 
+def load_private_history(path: Path) -> list[str]:
+    """Read an approved PRIVATE history file without exposing its content.
+    Never place Premium existing stems or answers in the public GitHub repo.
+    """
+    if path.resolve().is_relative_to(ROOT):
+        raise ValueError("Premium history must live outside public repository")
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    stems = payload.get("stems") if isinstance(payload, dict) else None
+    if not isinstance(stems, list) or len(stems) < 84 or not all(
+        isinstance(stem, str) and len(clean(stem)) >= 12
+        for stem in stems
+    ):
+        raise ValueError("Complete private Premium question history required")
+    if len({clean(stem) for stem in stems}) != len(stems):
+        raise ValueError("Private Premium history contains duplicate stems")
+    return stems
+
+
 def inventory_summary(root: Path = ROOT, config: dict | None = None) -> dict:
     config = config or load_config()
     free = free_inventory(root)
@@ -223,6 +241,7 @@ def main():
     parser.add_argument("command", choices=("inventory", "review"))
     parser.add_argument("--audience", choices=("free", "premium"))
     parser.add_argument("--input", type=Path)
+    parser.add_argument("--premium-history-file", type=Path)
     args = parser.parse_args()
     config = load_config()
     if args.command == "inventory":
@@ -232,7 +251,12 @@ def main():
         parser.error("review requires --input and --audience")
     # Never use a submitted free candidate bank as an instruction to publish.
     proposals = json.loads(args.input.read_text(encoding="utf-8"))
-    existing = free_inventory()["existing_stems"] if args.audience == "free" else []
+    if args.audience == "premium":
+        if not args.premium_history_file:
+            raise ValueError("Premium review requires --premium-history-file")
+        existing = load_private_history(args.premium_history_file)
+    else:
+        existing = free_inventory()["existing_stems"]
     report = assess_batch(proposals, args.audience, existing, config)
     print(json.dumps(report, indent=2))
     if not report["passes_heuristic_gate"]:
