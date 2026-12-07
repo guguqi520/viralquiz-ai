@@ -27,16 +27,18 @@ class TestCustomerBinding(unittest.TestCase):
         self.assertIn('price.unit_amount !== 999', SOURCE)
         self.assertIn('price.recurring?.interval !== "month"', SOURCE)
         self.assertIn('SYDNEY_POOLER', SOURCE)
+        self.assertIn('vq_stripe_test_worker.trfnodkchvztuomvvtkm', SOURCE)
 
     def test_atomic_mapping_and_customer_validation(self):
         self.assertIn('sql.begin(async tx =>', SOURCE)
         self.assertIn('pg_advisory_xact_lock', SOURCE)
-        self.assertIn('FROM premium_private.stripe_customers', SOURCE)
+        self.assertIn('premium_private.test_customer_lookup(', SOURCE)
+        self.assertNotIn('FROM premium_private.stripe_customers', SOURCE)
         self.assertIn('stripe.customers.retrieve(', SOURCE)
         self.assertIn('stripe.customers.create(', SOURCE)
         self.assertIn('idempotencyKey:', SOURCE)
         self.assertIn('premium_private.bind_verified_stripe_customer(', SOURCE)
-        self.assertIn('User is already linked in a different Stripe environment', SOURCE)
+        self.assertIn('Invalid existing TEST customer mapping', SOURCE)
         self.assertIn('Existing Stripe customer mapping mismatch', SOURCE)
         self.assertIn('bound_without_membership', SOURCE)
 
