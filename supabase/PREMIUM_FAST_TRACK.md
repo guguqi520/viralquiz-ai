@@ -78,3 +78,27 @@ guarding against unexpected billing webhooks.
 - `PREMIUM_TEST_CHECKOUT_ENABLED`: off
 - `premium_private.release_control.enabled=false`
 - Do not reuse the old paid invoice as a payment-failed fixture.
+
+## Accelerated implementation — membership + draft deduplication
+
+- A previously overlooked preview mismatch was found: the old
+  `public.member_access_status()` computed `premium_access_allowed`
+  from legacy membership + age fields without considering the global
+  `release_control`. Added an **installation-only** hardening migration
+  `supabase/migrations/20261207_member_access_fail_closed_v2.sql`.
+  The revised read-only RPC includes `course_release_enabled` and
+  `test_subscription_active` as informational fields, but deliberately
+  keeps `premium_access_allowed=false` until a separately verified,
+  production-ready entitlement system and release decision are in place.
+  It grants no access, updates no membership or age records and publishes
+  no content. Apply only after reviewing it in the Sydney SQL Editor.
+- Added `tests/test_member_access_fail_closed_v2.py` to CI.
+- The existing manual-only private AI generator now audits ALL 84
+  existing English question stems across modules for malformed or
+  near-duplicate questions **before** any paid OpenAI API call.
+  It does not send prompts in preflight `check` mode, schedule automatic
+  generation, or publish generated questions. Added history tests.
+- Remaining blockers: verified server-side billing entitlements, production
+  cancellation/refund/chargeback policy, age assurance, content review,
+  and payment-provider acceptability. No activation of live payments.
+
