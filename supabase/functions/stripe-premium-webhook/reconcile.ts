@@ -52,7 +52,8 @@ export function classifyVerifiedEvent(
     return base("subscription_refresh", "Fetch authoritative current subscription", id);
   }
   if (invoiceEvents.has(event.type)) {
-    const ref = object.subscription;
+    const parent = object.parent as { subscription_details?: { subscription?: unknown } } | undefined;
+    const ref = parent?.subscription_details?.subscription ?? object.subscription;
     const id = typeof ref === "string" ? ref :
       ref && typeof ref === "object" && "id" in ref ? (ref as {id?: unknown}).id : null;
     // Stripe API versions may move the subscription reference. Never infer
@@ -69,9 +70,9 @@ export function classifyVerifiedEvent(
 
 export function subscriptionEligibility(
   current: {
-    livemode: boolean; status: PlanStatus; current_period_end: number;
+    livemode: boolean; status: PlanStatus;
     customer: string | { id: string };
-    items: { data: Array<{ price: {
+    items: { data: Array<{ current_period_end: number; price: {
       id: string; currency: string; unit_amount: number | null;
       recurring: { interval: string; interval_count: number } | null;
     } }> };
@@ -88,12 +89,13 @@ export function subscriptionEligibility(
     return { billable: false, reason: "Environment or customer mismatch" };
   if (current.status !== "active")
     return { billable: false, reason: "Subscription not currently active" };
-  if (!Number.isFinite(current.current_period_end) ||
-      current.current_period_end <= nowSeconds)
-    return { billable: false, reason: "Subscription billing period expired" };
   if (current.items?.data?.length !== 1)
     return { billable: false, reason: "Unexpected subscription items" };
-  const price = current.items.data[0]?.price;
+  const item = current.items.data[0];
+  if (!Number.isSafeInteger(item?.current_period_end) ||
+      item.current_period_end <= nowSeconds)
+    return { billable: false, reason: "Subscription item billing period expired" };
+  const price = item?.price;
   if (!price || price.id !== approvedPriceId ||
       price.currency !== "aud" || price.unit_amount !== 999 ||
       price.recurring?.interval !== "month" || price.recurring.interval_count !== 1)
