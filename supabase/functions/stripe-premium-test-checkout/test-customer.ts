@@ -7,6 +7,7 @@ import postgres from "npm:postgres@^3.4.5";
 
 const EXPECTED_PRICE = "price_1UjrzR6Y3OnFo1tHqECFKaAc";
 const SYDNEY_POOLER = "aws-0-ap-southeast-2.pooler.supabase.com";
+const WORKER_USER = "vq_stripe_test_worker.trfnodkchvztuomvvtkm";
 const USER_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function prepareTestCustomer(
@@ -28,7 +29,7 @@ export async function prepareTestCustomer(
   catch { throw new Error("Private database connection not configured"); }
   if (!["postgresql:", "postgres:"].includes(url.protocol) ||
       url.hostname !== SYDNEY_POOLER || url.port !== "5432" ||
-      url.username !== "postgres.trfnodkchvztuomvvtkm" || !url.password)
+      decodeURIComponent(url.username) !== WORKER_USER || !url.password)
     throw new Error("Unexpected private database destination");
 
   const stripe = new Stripe(key);
@@ -48,15 +49,18 @@ export async function prepareTestCustomer(
       // Serialize simultaneous preparation for one existing Auth user.
       // This is transaction-scoped, so it cannot persist as an orphaned lock.
       await tx`SELECT pg_advisory_xact_lock(hashtext(${trustedUserId}::text), 21890)`;
-      const rows = await tx`
-        SELECT stripe_customer_id, livemode
-        FROM premium_private.stripe_customers
-        WHERE user_id=${trustedUserId}::uuid FOR UPDATE
+      // Only the definer-controlled function can inspect customer mapping.
+      // This restricted DB role has NO direct SELECT on private tables.
+      const mapped = await tx`
+        SELECT premium_private.test_customer_lookup(${trustedUserId}::uuid)
+          AS lookup
       `;
-      if (rows.length) {
-        if (rows[0].livemode !== false)
-          throw new Error("User is already linked in a different Stripe environment");
-        const existing = await stripe.customers.retrieve(rows[0].stripe_customer_id);
+      const existingId = mapped[0]?.lookup?.customer_id;
+      if (existingId) {
+        if (typeof existingId !== "string" ||
+            !/^cus_[A-Za-z0-9]+$/.test(existingId))
+          throw new Error("Invalid existing TEST customer mapping");
+        const existing = await stripe.customers.retrieve(existingId);
         if ("deleted" in existing && existing.deleted)
           throw new Error("Stripe customer no longer exists");
         if (existing.livemode !== false ||
