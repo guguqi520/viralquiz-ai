@@ -45,6 +45,26 @@ class AiEditorialReviewTests(unittest.TestCase):
                     review.make_review(candidate, target, "free", False)
             self.assertFalse(target.exists())
 
+    def test_partial_quality_pass_does_not_send_rejected_rows(self):
+        # Offline triage may pass a batch with 49 accepted and one rejected.
+        # The paid reviewer must not send that unfiltered batch to the API.
+        with tempfile.TemporaryDirectory() as temp:
+            candidate = Path(temp) / "candidate.json"
+            candidate.write_text(json.dumps({
+                "audience": "free", "questions": [{}] * 50,
+            }), encoding="utf-8")
+            target = Path(temp) / "review.json"
+            gate = {"passes_heuristic_gate": True,
+                    "structurally_accepted": 49, "rejected": 1}
+            with patch.object(review, "free_inventory", return_value={"existing_stems": []}), \
+                 patch.object(review, "assess_batch", return_value=gate), \
+                 patch.dict("os.environ", {"OPENAI_API_KEY": "offline-test-placeholder"}), \
+                 patch("urllib.request.urlopen", side_effect=AssertionError("network accessed")) as network:
+                with self.assertRaisesRegex(ValueError, "quality gate failed"):
+                    review.make_review(candidate, target, "free", True)
+                network.assert_not_called()
+            self.assertFalse(target.exists())
+
     def test_premium_review_requires_complete_private_history(self):
         with tempfile.TemporaryDirectory() as temp:
             candidate = Path(temp) / "premium.json"

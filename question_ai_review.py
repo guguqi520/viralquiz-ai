@@ -139,7 +139,11 @@ def make_review(batch_path: Path, output_path: Path, audience: str,
     else:
         known = free_inventory()["existing_stems"]
     local = assess_batch(batch, audience, known, config)
-    if not local["passes_heuristic_gate"]:
+    # The offline gate tolerates some rejected candidates for triage. The
+    # paid reviewer sends the original full batch, so require every row to
+    # pass locally before sending any content to an external service.
+    if (not local["passes_heuristic_gate"] or
+            local["structurally_accepted"] != 50 or local["rejected"] != 0):
         raise ValueError("Candidate quality gate failed; no paid request")
     body = json.dumps(review_request(batch, audience),
                       ensure_ascii=False).encode("utf-8")
