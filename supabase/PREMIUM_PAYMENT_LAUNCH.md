@@ -1104,6 +1104,42 @@ robust error logging, durable event acknowledgment semantics, and a
 sandbox-only controlled test with baseline/after database audit.
 Do NOT add the extra event types to Stripe yet.
 
+## Stage 49 — isolated TEST invoice exception receiver (NOT DEPLOYED)
+
+- New *separate* function source:
+  `supabase/functions/stripe-premium-test-exception-webhook/index.ts`
+  with pure `handler.ts` and executable offline contract tests.
+- Uses Stripe SDK `constructEventAsync` against the unchanged raw body
+  and a **dedicated, separate** `STRIPE_EXCEPTION_WEBHOOK_SECRET`;
+  it does NOT reuse the existing subscription destination's signing secret.
+- All three flags must be explicitly true:
+  `STRIPE_EXCEPTION_RECEIVER_ENABLED`,
+  `STRIPE_EXCEPTION_INGEST_ENABLED`, and
+  `STRIPE_SHADOW_SYNC_ENABLED`.
+  All are OFF/UNSET for this new receiver unless deliberately provisioned.
+  It also requires `sk_test_`, a restricted worker DB URL and the
+  approved TEST price.
+- Once verified, only four supported TEST invoice exception types can
+  reach the Stage46 restricted database adapter. A genuinely atomic,
+  durable pending review (or exact duplicate) is the ONLY success path;
+  signature errors give HTTP 400, unsupported signed events / Stripe or
+  database failures return HTTP 503, and oversize requests are rejected.
+  Neither the receiver nor the adapter grants membership, changes a
+  subscription, issues a refund or changes the course release gate.
+- Deno tests inject mock verification and persistence to assert fail-closed
+  behavior, duplicate handling and HTTP semantics. These are **offline
+  tests**, not real Stripe signature or real Supabase integration tests.
+- **NO deployment was performed.** Do NOT register this new endpoint in
+  Stripe, enable its flags, or edit the five-event existing Webhook
+  destination. A deployment would require a separate destination,
+  dedicated signing secret, manual preflight, controlled Stripe Sandbox
+  test event, and before/after private ledger audit. Do not paste
+  secret values into screenshots or GitHub.
+- Before any live rollout, further review is necessary for credit/refund/
+  dispute ownership chains, event and business-state ordering, incident
+  resolution, error monitoring, TEST paid-entitlement protection, and
+  relevant payment provider approvals.
+
 ## Release blockers (all mandatory)
 1. Confirm **in writing** with the payment processor that the precise
    adult sexual-health EDUCATIONAL quiz/course content is acceptable.
