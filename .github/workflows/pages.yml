@@ -63,7 +63,7 @@ jobs:
         with:
           deno-version: v2.x
       - name: Exercise Stripe subscription lifecycle without network or payment
-        run: deno test --no-remote tests/stripe_reconcile_test.ts tests/stripe_financial_exceptions_test.ts tests/stripe_invoice_exception_attestation_test.ts tests/stripe_stage48_offline_end_to_end_test.ts tests/stripe_stage49_isolated_receiver_test.ts tests/stripe_stage54_signature_probe_test.ts tests/stripe_stage55_exception_ownership_negative_test.ts
+        run: deno test --no-remote tests/stripe_reconcile_test.ts tests/stripe_financial_exceptions_test.ts tests/stripe_invoice_exception_attestation_test.ts tests/stripe_stage48_offline_end_to_end_test.ts tests/stripe_stage49_isolated_receiver_test.ts tests/stripe_stage54_signature_probe_test.ts tests/stripe_stage55_exception_ownership_negative_test.ts tests/stripe_test_entitlement_policy_test.ts
       - name: Configure GitHub Pages
         uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
       - name: Build public files only
