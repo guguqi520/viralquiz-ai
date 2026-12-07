@@ -51,9 +51,14 @@ class ConfigAndInventory(unittest.TestCase):
         report = qg.inventory_summary()
         self.assertGreater(report["free_base"], 0)
         self.assertGreater(report["free_ai"], 0)
-        self.assertEqual(report["free_base"], 455)
-        self.assertEqual(report["free_ai"], 29)
-        self.assertEqual(report["free_distinct_content"], 480)
+        # The daily publisher grows the AI bank. Check the accounting
+        # identities rather than pinning a mutable production snapshot.
+        self.assertEqual(report["free_total"], report["free_base"] + report["free_ai"])
+        self.assertEqual(report["free_distinct_content"] + report["free_exact_full_question_duplicates"],
+                         report["free_total"])
+        self.assertEqual(report["free_to_initial_target_by_unique_content"],
+                         max(0, qg.load_config()["free"]["initial_target"] -
+                             report["free_distinct_content"]))
         self.assertGreater(report["free_distinct_content"], 0)
         self.assertLessEqual(report["free_distinct_content"],report["free_total"])
         self.assertGreaterEqual(report["free_repeated_prompt_entries"],
@@ -61,6 +66,28 @@ class ConfigAndInventory(unittest.TestCase):
         self.assertGreater(report["public_adult_education_bank"], 0)
         self.assertEqual(report["private_premium_database"], "NOT_READ_BY_THIS_TOOL")
         self.assertFalse(report["automatic_publication_enabled"])
+
+
+    def test_inventory_counts_shared_visual_prompts_and_ungraded_polls(self):
+        # Fixed, local fixture: production banks can grow without breaking CI.
+        visual_a = ["Find the different symbol", "找出不同符号", ["A", "A", "B"], 2]
+        visual_b = ["Find the different symbol", "找出不同符号", ["X", "Y", "X"], 1]
+        poll = ["Pick a favorite color", "选择喜欢的颜色", ["Red", "Blue"]]
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "questions.js").write_text("const data = " + json.dumps([
+                {"id": "visual", "q": [visual_a, visual_b]},
+                {"id": "personality", "q": [poll]},
+            ]) + ";", encoding="utf-8")
+            (root / "ai-questions.json").write_text(
+                json.dumps({"questions": [visual_a]}), encoding="utf-8")
+            report = qg.free_inventory(root)
+        self.assertEqual(report["base"], 3)
+        self.assertEqual(report["ai"], 1)
+        self.assertEqual(report["total"], 4)
+        self.assertEqual(report["distinct_full_question_fingerprints"], 3)
+        self.assertEqual(report["exact_full_question_duplicates"], 1)
+        self.assertEqual(report["shared_prompt_entries"], 2)
 
 
 class PremiumHistorySafety(unittest.TestCase):
