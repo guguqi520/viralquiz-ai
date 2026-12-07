@@ -4,7 +4,7 @@
 import postgres from "npm:postgres@^3.4.5";
 
 const POOLER_HOST = "aws-0-ap-southeast-2.pooler.supabase.com";
-const POOLER_USER = "postgres.trfnodkchvztuomvvtkm";
+const POOLER_USER = "vq_stripe_test_worker.trfnodkchvztuomvvtkm";
 
 export async function checkTestCustomerDatabase(): Promise<boolean> {
   const dsn = Deno.env.get("STRIPE_SHADOW_DB_URL") ?? "";
@@ -20,22 +20,12 @@ export async function checkTestCustomerDatabase(): Promise<boolean> {
     prepare: false,
   });
   try {
-    // No customer IDs, subscription records or private question content read.
+    // No raw private table reads or identifiers exposed. The only
+    // authorized query calls a restricted, definer-owned boolean function.
     const rows = await db`
-      SELECT
-        current_user = 'postgres' AS expected_role,
-        (SELECT r.enabled IS FALSE FROM premium_private.release_control r
-          WHERE r.singleton=true) AS release_disabled,
-        to_regprocedure('premium_private.bind_verified_stripe_customer(uuid,text,boolean)')
-          IS NOT NULL AS binder_installed,
-        to_regprocedure('premium_private.record_verified_subscription_snapshot(text,text,timestamptz,boolean,text,text,text,text,timestamptz,boolean)')
-          IS NOT NULL AS snapshot_installed
+      SELECT premium_private.test_worker_readiness() AS ready
     `;
-    return rows.length === 1 &&
-      rows[0].expected_role === true &&
-      rows[0].release_disabled === true &&
-      rows[0].binder_installed === true &&
-      rows[0].snapshot_installed === true;
+    return rows.length === 1 && rows[0].ready === true;
   } catch {
     return false;
   } finally {
