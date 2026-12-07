@@ -1034,6 +1034,41 @@ INSERT denied, exception reviews empty, premium course release OFF.
   subscription events. Do not deploy or enable a new exception-event
   webhook, open Checkout, or grant Premium access.
 
+## Stage 46 — invoice exception ownership re-fetch (NOT DEPLOYED)
+
+Owner confirmed Stage 45 rollback-only real worker test passed all six checks;
+the private database remained unchanged after rollback
+(`exception_reviews=0`, receipts=2, Stripe TEST subscription=`canceled`,
+course release OFF).
+
+Added pure `invoice-exception-attestation.ts` and offline negative-case tests.
+A separate `ingest-test-invoice-exception.ts` adapter is prepared but NOT
+imported/called by `stripe-premium-webhook/index.ts`. It is disabled by
+`STRIPE_EXCEPTION_INGEST_ENABLED` (unset/false). Do not enable it yet.
+
+The adapter is for the four invoice exceptions ONLY:
+`invoice.payment_failed`, `invoice.finalization_failed`,
+`invoice.marked_uncollectible`, and `invoice.voided`. It requires:
+- Stripe-signature verification of raw request body by a separate caller,
+  a TEST-only secret key/event, and a restricted existing worker DSN.
+- An independently re-fetched Stripe Invoice whose ID and TEST environment
+  match the signed webhook event; a nonambiguous modern/legacy subscription
+  reference; and a fresh Stripe Subscription matching Invoice customer.
+- One approved A$9.99/month TEST price item. The restricted SQL function
+  checks Customer and subscription ownership again, and atomically queues
+  an idempotent pending-review record + receipt without granting access.
+- `STRIPE_EXCEPTION_INGEST_ENABLED=true` would only enable the internal
+  adapter if a future reviewed caller invokes it; setting it now accomplishes
+  nothing and is not authorized for production rollout.
+
+**Not yet supported:** refund/dispute event financial-object chain, external
+Webhook routing and 200/503 semantics, failed invoice timeline resolution,
+event-order recovery, manual review UI, real signed invoice validation,
+or paid entitlement activation. Do NOT add any invoice/refund/dispute
+event to the Stripe Sandbox destination yet. Do not deploy a new Webhook,
+turn on Checkout, or release premium materials. Further independent
+security review and runtime tests are required.
+
 ## Release blockers (all mandatory)
 1. Confirm **in writing** with the payment processor that the precise
    adult sexual-health EDUCATIONAL quiz/course content is acceptable.
