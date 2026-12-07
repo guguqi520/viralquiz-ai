@@ -800,6 +800,54 @@ already verified customer. Stage 34 separates READ from CREATE:
   user and press **Verify Bound Stripe TEST Customer**. Green success
   confirms TEST Stripe-to-database cross-check without a Checkout session.
 
+## Stage 35 — Signed, no-write Stripe TEST webhook transport probe
+
+The owner has deployed `stripe-premium-webhook` with four source files,
+disabled legacy JWT verification only for that function, and created
+the Stripe Sandbox event destination using Snapshot payloads and five
+`customer.subscription.*` events. The destination signing secret
+`STRIPE_WEBHOOK_SECRET` is saved in Supabase Edge Function Secrets.
+No webhook event has been delivered yet.
+
+**Important safety:** A 2xx response tells Stripe that the event was
+handled and it may stop retrying. A generic verification-only 200 for
+`customer.subscription.*` would silently lose real test subscription
+events. Stage 35 deliberately DOES NOT do that.
+
+- Optional server-only `STRIPE_WEBHOOK_VERIFICATION_ONLY=true` enables a
+  **single safe test-only acknowledgment**, exclusively when:
+  (a) Stripe signature verified against RAW body; (b) Stripe API key is
+  `sk_test_`; (c) `event.livemode=false`; (d) event type is
+  `customer.created`; (e) payload is a Customer object;
+  (f) `STRIPE_SHADOW_SYNC_ENABLED` is NOT true.
+- It responds HTTP 200 and logs only a fixed generic message, without
+  writing SQL, issuing a Stripe API call, or granting subscription access.
+  Invalid signatures still return 400; unprocessed subscription events
+  still return 503 and remain eligible for Stripe retries.
+- Because the current Stripe destination has only the five subscription
+  events, **add exactly one more event: `customer.created`** in the
+  Sandbox destination's Edit destination event selection. Do not select all.
+  Use Stripe's "Send test events" to send that event only (not a
+  `customer.subscription.*` event).
+- Deploy the latest GitHub `supabase/functions/stripe-premium-webhook/index.ts`
+  to the already deployed Supabase function (keep `reconcile.ts`,
+  `current-state.ts`, `sync-test.ts` unchanged). Retain JWT OFF for this
+  webhook ONLY; the Checkout function's JWT must stay enabled.
+- After setting the optional verification flag to `true` in Supabase
+  Edge Function Secrets, send ONE Stripe Sandbox `customer.created`
+  test event. Confirm HTTP 200 in Stripe Event deliveries, and
+  `Stripe signed TEST transport probe verified (no billing)` in
+  Supabase Logs. No actual customer should be created by this webhook,
+  and the probe does not update the existing test customer mapping.
+- When probe finishes, change `STRIPE_WEBHOOK_VERIFICATION_ONLY=false`
+  (or delete it), and preferably remove `customer.created` from this
+  subscription-only destination. Do NOT enable TEST shadow sync or
+  TEST Checkout until fresh-state reconciliation, duplicate/retry,
+  cancellation, refunds and failed payments have been separately validated.
+- The probe's 200 proves only HMAC signature verification and delivery
+  reachability for that event type; it is NOT proof of subscription
+  fulfillment, payment authorization, age verification or live readiness.
+
 ## Release blockers (all mandatory)
 1. Confirm **in writing** with the payment processor that the precise
    adult sexual-health EDUCATIONAL quiz/course content is acceptable.
