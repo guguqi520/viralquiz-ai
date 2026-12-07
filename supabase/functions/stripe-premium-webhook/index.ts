@@ -48,6 +48,25 @@ Deno.serve(async (request: Request): Promise<Response> => {
     return new Response("Invalid signature", { status: 400 });
   }
 
+  // Verification-only transport probe: acknowledge ONLY a Stripe-signed
+  // TEST-mode customer.created event, and ONLY when explicitly enabled.
+  // This event does not represent a subscription/payment, so accepting it
+  // cannot silently lose a subscription lifecycle event. No DB write.
+  // Real subscription events MUST NOT return 200 until recorded reliably.
+  if (Deno.env.get("STRIPE_WEBHOOK_VERIFICATION_ONLY") === "true" &&
+      Deno.env.get("STRIPE_SHADOW_SYNC_ENABLED") !== "true" &&
+      secretKey?.startsWith("sk_test_") && event.livemode === false &&
+      event.type === "customer.created" &&
+      typeof event.id === "string" &&
+      /^evt_[A-Za-z0-9]+$/.test(event.id) &&
+      event.data?.object?.object === "customer") {
+    console.info("Stripe signed TEST transport probe verified (no billing)");
+    return new Response("Verified TEST customer event; no billing processed", {
+      status: 200,
+      headers: { "Cache-Control": "no-store" },
+    });
+  }
+
   // Safe staging only: intentionally does not write to memberships or record
   // sensitive payment details. Live entitlement automation must additionally
   // validate price/product, ownership, Stripe object state, event idempotency,
