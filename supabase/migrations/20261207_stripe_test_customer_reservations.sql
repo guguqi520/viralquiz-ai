@@ -123,6 +123,36 @@ REVOKE ALL ON FUNCTION premium_private.test_complete_customer_creation(uuid,text
 GRANT EXECUTE ON FUNCTION premium_private.test_complete_customer_creation(uuid,text)
  TO vq_stripe_test_worker;
 
+-- Update readiness: a staged deployment lacking these durable reservation
+-- functions must not be able to report customer binding as ready.
+CREATE OR REPLACE FUNCTION premium_private.test_worker_readiness()
+RETURNS boolean LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path=''
+AS $vq_ready_v2$
+BEGIN
+ IF session_user <> 'vq_stripe_test_worker' THEN RETURN false; END IF;
+ RETURN EXISTS (
+   SELECT 1 FROM premium_private.release_control
+   WHERE singleton=true AND enabled=false
+ ) AND pg_catalog.to_regprocedure(
+   'premium_private.test_bind_customer(uuid,text)'
+ ) IS NOT NULL
+   AND pg_catalog.to_regprocedure(
+   'premium_private.test_record_snapshot(text,text,timestamptz,text,text,text,timestamptz,boolean)'
+ ) IS NOT NULL
+   AND pg_catalog.to_regprocedure(
+   'premium_private.test_reserve_customer_creation(uuid)'
+ ) IS NOT NULL
+   AND pg_catalog.to_regprocedure(
+   'premium_private.test_complete_customer_creation(uuid,text)'
+ ) IS NOT NULL;
+END;
+$vq_ready_v2$;
+
+REVOKE ALL ON FUNCTION premium_private.test_worker_readiness()
+ FROM PUBLIC,anon,authenticated,service_role;
+GRANT EXECUTE ON FUNCTION premium_private.test_worker_readiness()
+ TO vq_stripe_test_worker;
+
 COMMIT;
 SELECT
   pg_catalog.has_function_privilege(
