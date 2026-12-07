@@ -127,6 +127,38 @@ The selected **LIVE** Stripe Price ID is
   0 customers, 0 subscriptions, 0 receipts, 84 private questions and
   release_control.enabled=false. No live billing integration was activated.
 
+## Stage 12 — Private idempotent subscription snapshot (code only)
+
+- `supabase/migrations/20261207_stripe_snapshot_writer.sql` introduces a
+  **private, invoker-privileged** PostgreSQL function for storing a verified
+  Stripe subscription snapshot and event receipt in one transaction.
+- This must be called only by a trusted `postgres` database connection after
+  the server has verified the Stripe signature, retrieved the CURRENT Stripe
+  subscription from the Stripe API, and verified the pre-existing customer
+  mapping. The SQL itself CANNOT authenticate Stripe signatures or prove that
+  a passed snapshot is current.
+- Requires `release_control.enabled=false`. Unknown customer mappings,
+  mismatched owners or environments and invalid IDs fail without inserting
+  receipts. Duplicate event IDs are recognized without reapplying updates.
+- **DOES NOT grant membership, record payments as settled, handle refunds as
+  revocations, change age eligibility, or publish any lessons.** Existing
+  live webhook remains disabled and returns 503.
+- Modern Stripe API versions (Basil 2025-03-31 and later) locate billing
+  period end at `subscription.items.data[0].current_period_end`, not the
+  subscription's top-level `current_period_end`. The pure eligibility
+  validator now reads the item-level period and invoice classification also
+  accepts `parent.subscription_details.subscription`.
+- The SQL migration is NOT installed merely by committing it. In the Sydney
+  Supabase project, review and run the file in SQL Editor only after verifying
+  the Stage 10 ledger exists and release is still OFF.
+- Next prerequisites before a live Stripe destination: durable verified
+  customer mapping via trusted authenticated Checkout, Stripe API snapshot
+  fetch, cross-event ordering controls, retries/receipt replay, database-level
+  subscription entitlement reconciliation and actual payment refunds/disputes,
+  user-visible cancellation/refund terms, age assurance, and security testing.
+- Never create a live Webhook Destination targeting the existing 503 staging
+  handler. No `sk_live_` or `whsec_` values belong in public GitHub.
+
 ## Release blockers (all mandatory)
 1. Confirm **in writing** with the payment processor that the precise
    adult sexual-health EDUCATIONAL quiz/course content is acceptable.
