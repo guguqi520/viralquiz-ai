@@ -1,23 +1,40 @@
-# Private 96-question OpenAI generation — ViralQuiz AI
+# ViralQuiz Premium — manual private AI draft generation (TEST/staging only)
 
-This workflow reuses the working GitHub Actions OPENAI_API_KEY already used for daily free questions. It is **manual-only** and separate from the daily workflow.
+**Updated 2026-12-08.** This guide describes the *current* staging code, not the older course-question import flow. Premium courses remain locked. AI drafts do not become paid lessons or grant member access.
 
-## Required one-time private database connection
-Add a new GitHub Actions **repository secret** named SUPABASE_DB_URL. Obtain the complete **Sydney** project session pooler connection URI from Supabase -> viralquiz-premium-au -> Connect -> Session pooler. Include correct username/password and SSL; use the string only in GitHub Secrets. Never paste the URI in ChatGPT, issues or source files. Do not use the older Mumbai project.
+## Prerequisites (complete before a paid run)
 
-## How to run
-1. GitHub -> Actions -> **Generate private premium OpenAI drafts** -> Run workflow.
-2. Choose **check** first. It only confirms private database connection, 12 chapters, 84 existing draft questions, and disabled release; **no paid API requests**.
-3. After a successful check, run again choosing **generate** and enter the exact confirmation GENERATE_96_PRIVATE. This permits real API charges, using the existing key.
-4. Generates 8 drafts per chapter (96) via gpt-5.4-mini-2026-03-17, validates English/Chinese structure, approved source URL and normalized similarity, then inserts all questions into Supabase private questions in one transaction with published=false.
-5. If a batch fails, no questions are inserted; any API usage already incurred remains billable. No automatic retries.
-6. Confirm via Supabase SQL Editor that private question count is 180 and release_control.enabled remains false. Do NOT enable the release or publish before clinical review, translation/source verification, actual age assurance, Stripe eligibility and endpoint authorization testing.
+1. In the Sydney Supabase project, verify `premium_private.release_control.enabled = false`, 12 modules, and 84 existing private course questions. Do not use an older project.
+2. Review/install `supabase/migrations/20261207_private_ai_review_drafts.sql` using an authorized Sydney SQL Editor session. This creates a private review-only table. Committing the SQL file does **not** apply the migration.
+3. If administrative reviews are needed, separately review/install `supabase/migrations/20261207_private_ai_admin_review_gate.sql`. The review gate can mark drafts approved or rejected, but never publishes them.
+4. Keep complete Sydney `SUPABASE_DB_URL` and `OPENAI_API_KEY` in **GitHub Actions repository secrets**, not in issues, the browser, logs or public files. Never copy credentials into chat.
+5. Confirm the editor has checked clinical-source appropriateness and that an estimated API cost is acceptable. The script's USD 1.50 **estimated** run cap is not a provider-enforced spending limit.
 
-## Security
-Generated content never goes to a GitHub commit, GitHub Pages, artifacts or GitHub logs. The runner processes private content in memory, writes directly to the Sydney private database, and then exits. OPENAI_API_KEY and SUPABASE_DB_URL are repository secrets not written to logs.
+## Run the preflight without using OpenAI
 
-## Cost limitations
-Manual paid trigger requires an exact confirmation. The internal conservative generation estimate is capped at USD 1.50 with at most 12 API calls and 5800 output tokens per chapter. This is not an account-level hard spend limit and API charges can differ; do not rely solely on the script as a billing limit. Model pricing checked as of December 2026: $0.75 per million input tokens and $4.50 per million output tokens. Keep the daily public AI spend guard unchanged.
+Go to **GitHub → Actions → Generate private premium OpenAI drafts → Run workflow**. Select `check` (the default), leave the confirmation blank and run.
 
-## Editorial review
-These 96 questions are **unpublished drafts**: AI output is not clinical verification. The workflow reuses existing curated case explanations and one source URL per chapter to constrain generation but cannot prove each new fact is supported. Have a suitably qualified reviewer verify clinical claims, citation links and translations. Human reviewers decide what to publish; no automatic release or sale.
+This check opens the private database and confirms the locked release flag, exact 84-question inventory, existing-history similarity audit, and private staging-table state. It does **not** receive `OPENAI_API_KEY` in the workflow step and makes no OpenAI calls.
+
+Expected states:
+- **0 drafts:** preflight passes and generation can be considered.
+- **96 drafts:** already staged; no new generation or charges are needed.
+- **Any other nonzero count:** stop; inspect privately rather than topping up or erasing drafts.
+
+## Explicit paid generation, only after a successful preflight
+
+If a new 96-draft batch is authorized, run the same workflow with `mode=generate` and the exact confirmation `GENERATE_96_PRIVATE`. This runs at most 12 chapter-level OpenAI requests, generates up to 96 bilingual draft questions (8 per chapter), and validates schema, sources and normalized similarity against the existing 84 private questions and the new batch. A failed batch can still incur API usage. No automatic retries are scheduled.
+
+The code locks and rechecks the existing question inventory before one atomic draft insert. It writes **only to `premium_private.question_drafts`**, with `review_state='pending_review'`. The 84 existing rows in `premium_private.questions` remain unchanged. It does not create 180 published/teachable questions.
+
+Run the private read-only dashboard SQL in `supabase/tests/20261207_private_ai_draft_admin_preview.sql` to inspect counts and a limited preview. If the separate admin review gate was installed, authorized administrators can record individual `approved`/`rejected` decisions after source, translation, clinical and duplicate review. Neither preview nor approval copies content into the course or opens it to members.
+
+## Never treat staging as a launch
+
+- Do not switch on premium course release, live Stripe Checkout or browser-visible answers as part of generation.
+- `premium_private.release_control.enabled` must remain false.
+- Stripe TEST billing reconciliation is not an authenticated paid entitlement.
+- Live paid access requires independently verified entitlements and revocation, refund/dispute handling, age assurance, editorial/source review, payment-provider acceptance and a security review.
+- The paid draft workflow is deliberately **manual only**; the separate free daily public question workflow is unchanged.
+
+Related documents: `supabase/PREMIUM_FAST_TRACK.md`, `supabase/PREMIUM_PAYMENT_LAUNCH.md`.
