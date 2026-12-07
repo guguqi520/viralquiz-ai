@@ -29,11 +29,17 @@ not existing question inventories or active generation schedules.**
 | `questions.js` base free questions | 455 |
 | `ai-questions.json` extra free questions | 29 |
 | Nominal free question entries | 484 |
+| Distinct full free puzzle fingerprints (stem + options + answer) | 480 |
+| Exact repeated full puzzle fingerprints | 4 |
 | `adult-questions.json` public educational visual questions | 130 |
 | Supabase private Premium questions | Previously verified as 84; not re-read by this audit |
 
-Counts can include repeats; actual *unique, good* inventory is lower
-if duplicate, factual or low-quality records are rejected. Public adult
+Full-puzzle comparisons matter: the 130 visual puzzles intentionally
+share the prompt "Tap the different symbol" but have different symbols and
+answer positions; those are NOT 130 duplicates. The distinct 480 count is
+a structural fingerprint, not a clinical/factual quality certificate.
+At least 120 more unique free puzzles are needed to reach 600 before any
+manual editorial rejection. Public adult
 education questions are kept separate from the 600-free target until the
 product category/age policy is deliberately reviewed.
 
@@ -114,10 +120,22 @@ The system must publish fewer if quality or cost gates reject items.
 python question_growth.py inventory
 python -m unittest tests.test_question_growth tests.test_question_ai_review -v
 python question_growth.py review --audience free --input /private/path/free-50.json
-python question_growth.py review --audience premium --input /private/path/premium-50.json
+python question_growth.py review --audience premium --input /private/path/premium-50.json --premium-history-file /private/path/premium-history.json
 ```
 
 `question_growth.py review` does NOT write a database record, does not
 use OpenAI and never publishes. The optional AI critic requires explicit
 `--confirm-paid`, `OPENAI_API_KEY`, and an output path outside the
 repository, and should only run after candidate quality checks pass.
+
+## Private Premium history requirement
+
+Before reviewing a new Premium batch, export a vetted private history JSON
+outside the public repository: `{"stems":["English question 1", "..."]}`.
+It must include the existing 84 known private questions and all additional
+previously approved/staged questions, with no duplicates. No server or
+browser access to Premium answer keys is created by these audit scripts.
+Both the offline quality gate and the optional paid AI critic refuse to
+review Premium drafts without this private history file. Any future daily
+workflow must read the confidential history server-side rather than placing
+it in public GitHub commits or logs.
