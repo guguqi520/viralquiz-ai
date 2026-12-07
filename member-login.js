@@ -7,7 +7,7 @@ let email="",token="",refresh="";
 let loginLanguage="en";try{loginLanguage=localStorage.getItem("vq2lang")==="1"?"zh":"en"}catch{}
 const translations={"Session restored":"已恢复登录","Sending code…":"正在发送验证码…","Check your email and spam folder. Code is valid for 10 minutes.":"请检查收件箱及垃圾邮件，验证码10分钟有效。","Enter 8 digits":"请输入8位数字","Verifying…":"正在验证…","Login successful. Premium content is not unlocked.":"登录成功，付费内容尚未解锁。","Signed out on this device":"已退出本机登录","Local sign-out completed; remote sign-out not confirmed.":"本机已退出，远端注销未确认。","Too many requests. Try later.":"请求频繁，请稍后重试。"};
 function localText(value){return loginLanguage==="zh"?(translations[value]||value):value}
-function setLanguage(){document.documentElement.lang=loginLanguage==="zh"?"zh-CN":"en";document.title=loginLanguage==="zh"?"会员登录 | ViralQuiz AI":"Member Sign-in | ViralQuiz AI";document.querySelectorAll("[data-en][data-zh]").forEach(node=>{node.textContent=node.dataset[loginLanguage]});$("language").textContent=loginLanguage==="zh"?"English":"中文";if(lastMessage)inform(lastMessage);drawAccess();drawBilling();drawConnection();drawTestPrice()}
+function setLanguage(){document.documentElement.lang=loginLanguage==="zh"?"zh-CN":"en";document.title=loginLanguage==="zh"?"会员登录 | ViralQuiz AI":"Member Sign-in | ViralQuiz AI";document.querySelectorAll("[data-en][data-zh]").forEach(node=>{node.textContent=node.dataset[loginLanguage]});$("language").textContent=loginLanguage==="zh"?"English":"中文";if(lastMessage)inform(lastMessage);drawAccess();drawBilling();drawConnection();drawTestPrice();drawCustomerDb()}
 $("language").addEventListener("click",()=>{loginLanguage=loginLanguage==="en"?"zh":"en";try{localStorage.setItem("vq2lang",loginLanguage==="zh"?"1":"0")}catch{}setLanguage()});
 let lastMessage="";
 
@@ -32,6 +32,20 @@ function clear(){token="";refresh="";try{sessionStorage.removeItem(sessionKey)}c
 
 // All state comes from a server-side, authenticated RPC. Browser does not
 // read private tables or infer entitlements from local storage/payment redirects.
+let customerDbState="idle";
+function drawCustomerDb(){
+ const el=$("customer-db-result");if(!el)return;
+ const zh=loginLanguage==="zh";
+ const labels={
+  idle:["Not checked.","尚未检查。"],
+  checking:["Checking private database configuration…","正在检查私有数据库配置…"],
+  ready:["Private database connection verified (read-only). No customer or payment created.","私有数据库连接已验证（只读）。没有创建客户或付款。"],
+  sign_in:["Sign in first.","请先登录。"],
+  unavailable:["Private database not ready. Check its server-only secret and function logs.","私有数据库尚未准备好，请检查服务器密钥和函数日志。"]
+ };
+ el.textContent=(labels[customerDbState]||labels.unavailable)[zh?1:0];
+ el.className=customerDbState==="ready"?"success":customerDbState==="unavailable"?"error":"muted";
+}
 let testPriceState="idle";
 function drawTestPrice(){
  const el=$("stripe-price-result"); if(!el)return;
@@ -164,6 +178,21 @@ $("verify-test-price").addEventListener("click",async()=>{
  }catch{testPriceState="unavailable"}
  finally{btn.disabled=false;drawTestPrice()}
 });
+$("check-customer-db").addEventListener("click",async()=>{
+ const btn=$("check-customer-db");
+ if(!token){customerDbState="sign_in";drawCustomerDb();return}
+ btn.disabled=true;customerDbState="checking";drawCustomerDb();
+ try{
+  const response=await call("/functions/v1/stripe-premium-test-checkout",
+    "POST",{action:"customer_database_preflight"},token);
+  if(response?.database_ready!==true || response?.checkout_created!==false ||
+     response?.customer_created!==false || response?.premium_access_granted!==false ||
+     response?.mode!=="read_only" || "url" in response)
+     throw Error("Unexpected database preflight response");
+  customerDbState="ready";
+ }catch{customerDbState="unavailable"}
+ finally{btn.disabled=false;drawCustomerDb()}
+});
 $("refresh-membership").addEventListener("click",refreshAccess);
 
 async function restore(){
@@ -190,7 +219,7 @@ $("verify").addEventListener("submit",async e=>{
 });
 $("back").addEventListener("click",()=>{email="";$("code").value="";show("request");inform("")});
 $("logout").addEventListener("click",async()=>{
- busy(true);const old=token;clear();accessState=null;billingState=null;billingNote="pending";connectionState="idle";testPriceState="idle";drawBilling();drawConnection();drawTestPrice();show("request");inform("Signed out on this device");
+ busy(true);const old=token;clear();accessState=null;billingState=null;billingNote="pending";connectionState="idle";testPriceState="idle";customerDbState="idle";drawBilling();drawConnection();drawTestPrice();drawCustomerDb();show("request");inform("Signed out on this device");
  if(old)try{await call("/auth/v1/logout","POST",null,old)}catch{inform("Local sign-out completed; remote sign-out not confirmed.")}
  busy(false);
 });
