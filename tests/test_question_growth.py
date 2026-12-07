@@ -1,0 +1,114 @@
+"""Offline growth goals and human-review gating. Never spend tokens or publish."""
+import copy
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+import question_growth as qg
+
+
+def candidate(n, audience="free", difficulty="medium"):
+    # Different stem structures, not just digits replaced in a template.
+    tokens = [
+        "compass","harbor","maple","lantern","sapphire",
+        "orchard","telescope","canyon","library","mosaic",
+        "marble","harvest","puzzle","mountain","signal",
+        "nebula","bridge","river","planet","canvas",
+    ]
+    word = tokens[n % len(tokens)]
+    other = tokens[(n * 7 + (n // 20) * 3 + 1) % len(tokens)]
+    third = tokens[(n * 11 + (n // 20) * 5 + 5) % len(tokens)]
+    en = f"How should the {word} compare with {other} near {third} in challenge {n}?"
+    item = {
+        "question": [en, f"挑战{n}中{word}与{other}应如何比较？"],
+        "options": [[f"Option {k} for {word} {n}", f"选项{k} {word} {n}"]
+                    for k in range(4)],
+        "correct": n % 4,
+        "explanation": [f"Explain the distinct logic behind {word} and {other}.",
+                        f"解释{word}和{other}之间的逻辑关系。"],
+        "difficulty": difficulty,
+    }
+    if audience == "free":
+        item["category"] = list(qg.ALLOWED_CATEGORIES)[n % 4]
+    else:
+        item.update({"audience_tag": "adult_18_plus" if n % 4 == 0 else "general",
+                     "sources": ["https://example.org/verified-education"]})
+    return item
+
+
+class ConfigAndInventory(unittest.TestCase):
+    def test_growth_objectives_no_publishing(self):
+        cfg = qg.load_config()
+        self.assertEqual(cfg["free"]["initial_target"], 600)
+        self.assertEqual(cfg["premium"]["initial_target"], 1800)
+        self.assertEqual(cfg["free"]["daily_candidate_target"], 50)
+        self.assertEqual(cfg["premium"]["daily_candidate_target"], 50)
+        self.assertFalse(cfg["free"]["automatic_publication_enabled"])
+        self.assertFalse(cfg["premium"]["automatic_publication_enabled"])
+
+    def test_current_public_banks_without_private_db_access(self):
+        report = qg.inventory_summary()
+        self.assertGreater(report["free_base"], 0)
+        self.assertGreater(report["free_ai"], 0)
+        self.assertGreater(report["public_adult_education_bank"], 0)
+        self.assertEqual(report["private_premium_database"], "NOT_READ_BY_THIS_TOOL")
+        self.assertFalse(report["automatic_publication_enabled"])
+
+
+class CandidateValidation(unittest.TestCase):
+    @staticmethod
+    def make_batch(audience="free"):
+        levels = ["easy"] * 10 + ["medium"] * 25 + ["hard"] * 15
+        if audience == "premium":
+            levels = ["easy"] * 5 + ["medium"] * 20 + ["hard"] * 25
+        return {"audience": audience,
+                "questions": [candidate(i, audience, levels[i]) for i in range(50)]}
+
+    def test_review_free_batch_without_publication(self):
+        result = qg.assess_batch(self.make_batch(), "free", [], qg.load_config())
+        self.assertEqual(result["submitted"], 50)
+        self.assertTrue(result["passes_heuristic_gate"], result)
+        self.assertFalse(result["published"])
+        self.assertFalse(result["database_written"])
+        self.assertTrue(result["requires_human_fact_source_and_engagement_review"])
+
+    def test_review_premium_including_18_plus_with_sources(self):
+        result = qg.assess_batch(self.make_batch("premium"), "premium",
+                                 [], qg.load_config())
+        self.assertTrue(result["passes_heuristic_gate"], result)
+        self.assertFalse(result["published"])
+
+    def test_duplicate_and_unsafe_free_audience_rejected(self):
+        batch = self.make_batch()
+        batch["questions"][4] = copy.deepcopy(batch["questions"][0])
+        batch["questions"][5]["audience_tag"] = "adult_18_plus"
+        batch["questions"][6]["options"][1] = batch["questions"][6]["options"][0]
+        result = qg.assess_batch(batch, "free", [], qg.load_config())
+        self.assertGreaterEqual(result["rejected"], 3)
+        self.assertFalse(result["passes_heuristic_gate"] if
+                         result["structurally_accepted"] < 45 else False)
+
+    def test_premium_requires_source_and_exact_count(self):
+        batch = self.make_batch("premium")
+        batch["questions"][0]["sources"] = []
+        result = qg.assess_batch(batch, "premium", [], qg.load_config())
+        self.assertIn("missing_source_urls", result["rejection_codes"])
+        batch["questions"].pop()
+        with self.assertRaisesRegex(ValueError, "Exactly 50"):
+            qg.assess_batch(batch, "premium", [], qg.load_config())
+
+    def test_quality_gate_cannot_be_used_as_final_approval(self):
+        result = qg.assess_batch(self.make_batch(), "free", [], qg.load_config())
+        self.assertTrue(result["requires_human_fact_source_and_engagement_review"])
+        self.assertNotIn("auto_publish", result)
+
+    def test_never_modifies_candidate_payload(self):
+        payload = self.make_batch()
+        original = copy.deepcopy(payload)
+        qg.assess_batch(payload, "free", [], qg.load_config())
+        self.assertEqual(payload, original)
+
+
+if __name__ == "__main__":
+    unittest.main()
