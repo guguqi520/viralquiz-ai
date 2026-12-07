@@ -124,3 +124,29 @@ guarding against unexpected billing webhooks.
 - Still required before live billing: independently verified payment
   entitlement processing and revocation, refund/dispute reconciliation,
   provider approval, age assurance, editorial review and security review.
+
+## Private AI staging release (current development batch)
+
+- Added `supabase/migrations/20261207_private_ai_review_drafts.sql`:
+  an admin-only `premium_private.question_drafts` table, with strict RLS,
+  explicit denials to browser roles/service_role/test billing worker, and
+  mandatory `pending_review` or timestamped review statuses.
+  This migration is NOT automatically installed; run it only in the
+  authorized Sydney Supabase SQL Editor while course release stays OFF.
+- Changed the existing manual-only `premium_generate.py` to check for this
+  table BEFORE any paid OpenAI request, and write the batch of 96 drafts
+  ONLY to `premium_private.question_drafts` inside a locked DB transaction.
+  It no longer inserts generated records into
+  `premium_private.questions`. The pre-existing 84 questions stay untouched.
+- If 96 draft records already exist, the workflow exits without calling
+  OpenAI. Any other nonempty count fails closed rather than generating more.
+  Question/answer text and unpublished draft details are never placed in
+  GitHub logs or public static site files.
+- Added static and Python regression checks to GitHub Pages CI.
+- The generator is still **manual** (`check` or guarded paid `generate`);
+  there is no daily private AI scheduling, publication approval UI,
+  billing entitlement activation or age-verification bypass.
+- Separate clinical/source/translation review and an independently approved
+  publication process are still mandatory. Do not run the paid generation
+  mode until the migration is installed and a deliberate content-cost decision
+  is made.
