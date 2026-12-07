@@ -91,6 +91,33 @@ class ValidationTests(unittest.TestCase):
         self.assertEqual(seen, set())
 
 
+class ExistingHistoryAuditTests(unittest.TestCase):
+    def test_checks_history_before_paid_generation(self):
+        history = {1: [case("Which approach supports informed consent?")],
+                   2: [case("When should a person ask about consent?")]}
+        seen, count = p.audit_existing_questions(history)
+        self.assertEqual(count, 2)
+        self.assertEqual(len(seen), 2)
+
+    def test_rejects_cross_module_duplicate(self):
+        history = {1: [case("Which approach supports informed consent?")],
+                   2: [case("Which approach supports informed consent!")]}
+        with self.assertRaisesRegex(ValueError, "duplicate"):
+            p.audit_existing_questions(history)
+
+    def test_rejects_missing_stem(self):
+        bad = case()
+        bad["question"] = []
+        with self.assertRaisesRegex(ValueError, "missing"):
+            p.audit_existing_questions({1:[bad]})
+
+    def test_history_audit_does_not_mutate_input(self):
+        old = {1:[case("Which approach supports informed consent?")]}
+        snapshot = copy.deepcopy(old)
+        p.audit_existing_questions(old)
+        self.assertEqual(old,snapshot)
+
+
 class PaidModeGuardTests(unittest.TestCase):
     def test_paid_mode_requires_explicit_confirmation_before_connecting(self):
         with patch("sys.argv", ["premium_generate.py", "--mode", "generate"]), \
