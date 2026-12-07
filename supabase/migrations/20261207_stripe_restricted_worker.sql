@@ -3,8 +3,11 @@
 -- The new role is NOLOGIN by default: this migration does not provision a
 -- password or enable a live network connection. No payments or grants.
 BEGIN;
-DO $$
+DO $
 BEGIN
+  IF current_user <> 'postgres' THEN
+    RAISE EXCEPTION 'Run only as the trusted postgres database owner';
+  END IF;
   IF NOT EXISTS (SELECT 1 FROM premium_private.release_control
                  WHERE singleton=true AND enabled=false)
     THEN RAISE EXCEPTION 'Paid course release must be disabled';
