@@ -17,7 +17,7 @@ BEGIN
                 AND rolcanlogin=true AND rolsuper=false) THEN
    RAISE EXCEPTION 'Expected restricted worker is not configured';
  END IF;
-END
+END;
 $vq_stage28$;
 
 CREATE TABLE IF NOT EXISTS premium_private.stripe_test_customer_attempts (
