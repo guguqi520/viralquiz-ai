@@ -102,3 +102,25 @@ guarding against unexpected billing webhooks.
   cancellation/refund/chargeback policy, age assurance, content review,
   and payment-provider acceptability. No activation of live payments.
 
+
+## Combined implementation batch — TEST entitlement matrix + atomic drafts
+
+- Added `supabase/functions/stripe-premium-webhook/test-entitlement-policy.ts`
+  and `tests/stripe_test_entitlement_policy_test.ts`.
+  These classify a trusted TEST subscription as Stripe-billing eligible
+  only if mode, customer, price, active status, future expiration and
+  absence of pending refund or dispute all match. They NEVER grant
+  a membership or expose answers. The logic is a pure TEST-only model,
+  not a deployed webhook entitlement authorizer.
+- Hardened the existing `premium_generate.py` import transaction:
+  after generating candidate drafts (which remains manual and costs API
+  usage if explicitly invoked), the writer locks private questions and
+  rereads the FULL original inventory. If stems or counts differ from
+  the originally reviewed 84-question snapshot, the transaction aborts.
+  Count-only checks would not detect an edited/replaced question.
+- Added regression tests and wired the TEST entitlement cases into
+  GitHub CI. No generation run, DB migration, Secrets modification,
+  scheduled release, course unlock or real Stripe payment occurred.
+- Still required before live billing: independently verified payment
+  entitlement processing and revocation, refund/dispute reconciliation,
+  provider approval, age assurance, editorial review and security review.
