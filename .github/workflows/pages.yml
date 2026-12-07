@@ -101,15 +101,7 @@ jobs:
               -H "Authorization: Bearer ${GH_TOKEN}" \
               -H "Accept: application/vnd.github+json" \
               "${endpoint}")"
-            if printf '%s' "$payload" | python -c '
-import json,sys
-data=json.load(sys.stdin)
-found=any(a.get("name")=="github-pages" and
-          not a.get("expired",False) and
-          a.get("workflow_run",{}).get("id") is not None
-          for a in data.get("artifacts",[]))
-sys.exit(0 if found else 1)
-'; then
+            if printf '%s' "$payload" | python -c 'import json,sys; a=json.load(sys.stdin).get("artifacts",[]); sys.exit(0 if any(x.get("name")=="github-pages" and not x.get("expired",False) for x in a) else 1)'; then
               echo "Pages artifact is indexed for this workflow run."
               break
             fi
