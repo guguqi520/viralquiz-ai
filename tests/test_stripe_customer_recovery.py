@@ -7,6 +7,10 @@ WORKER=(ROOT/"supabase/functions/stripe-premium-test-checkout/test-customer.ts")
 INDEX=(ROOT/"supabase/functions/stripe-premium-test-checkout/index.ts").read_text()
 
 class CustomerRecoverySafety(unittest.TestCase):
+ def test_sql_dollar_quoted_blocks_close_cleanly(self):
+  for tag in ("vq_stage28","vq_reserve","vq_complete","vq_ready_v2"):
+   self.assertIn(f"END;\\n${tag}$;",SQL)
+   self.assertIn(f"${tag}$",SQL)
  def test_durable_reservation_before_remote_create(self):
   self.assertIn("CREATE TABLE IF NOT EXISTS premium_private.stripe_test_customer_attempts",SQL)
   self.assertIn("user_id uuid PRIMARY KEY",SQL)
