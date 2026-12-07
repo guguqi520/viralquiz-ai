@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "strategy": "quality_first_review_queue",
+  "free": {
+    "initial_target": 600,
+    "daily_candidate_target": 50,
+    "categories": ["logic", "trivia", "visual", "personality"],
+    "difficulty_mix": {"easy": 10, "medium": 25, "hard": 15},
+    "automatic_generation_enabled": false,
+    "automatic_publication_enabled": false
+  },
+  "premium": {
+    "initial_target": 1800,
+    "daily_candidate_target": 50,
+    "difficulty_mix": {"easy": 5, "medium": 20, "hard": 25},
+    "adult_18_plus_content_allowed_in_private_review": true,
+    "age_verification_required_for_access": true,
+    "automatic_generation_enabled": false,
+    "automatic_publication_enabled": false
+  },
+  "quality": {
+    "minimum_accepted_candidate_ratio": 0.9,
+    "maximum_answer_position_share": 0.4,
+    "minimum_distinct_question_templates": 35,
+    "enforce_bilingual_content": true,
+    "require_explanations": true,
+    "premium_requires_sources": true,
+    "human_review_required": true,
+    "clinical_source_review_required_for_health_claims": true
+  },
+  "limits": {
+    "daily_request_budget_usd": 2.0,
+    "monthly_request_budget_usd": 30.0,
+    "enforce_duplicate_check_before_paid_calls": true,
+    "no_automatic_retry_on_failure": true
+  },
+  "notes": "Targets and budgets only. Does not change existing 5+5 daily AI workflow, authorize paid requests or publish course content."
+}
