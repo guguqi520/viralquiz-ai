@@ -30,9 +30,10 @@ payment. Never reuse it for course subscriptions.
 - Public but unlinked noindex developer page: `premium-test.html`. Its
   checkout action fails closed unless the test Edge Function is deployed and
   the explicit server-side enable flag is true.
-- The selected Price ID `price_1Ujr3R6Y3OnFo1tHArDBJBKA` is committed as a server-side allowlisted test price, **not verified yet** against Stripe. The endpoint independently validates its mode and amount before creating any Checkout Session.
+- The owner-provided Price ID `price_1Ujr3R6Y3OnFo1tHArDBJBKA` was clarified as **LIVE**, not test. Do not use it in test Checkout or enable live charges yet. The test Checkout uses only a separate `STRIPE_PREMIUM_TEST_PRICE_ID` environment secret for an independently created test Price, and checks mode and amount before any session.
 - Server-side inputs required (Supabase Edge Function secrets only):
   `STRIPE_SECRET_KEY=sk_test_...`,
+  `STRIPE_PREMIUM_TEST_PRICE_ID=price_...` (separate test-mode product),
   `PREMIUM_TEST_CHECKOUT_ENABLED=true` ONLY when developer testing is desired.
 - Set `STRIPE_WEBHOOK_SECRET=whsec_...` only from a *test-mode* webhook.
   The existing verification-only webhook intentionally responds HTTP 503
@@ -48,7 +49,7 @@ payment. Never reuse it for course subscriptions.
 2. Confirm that the processor supports this exact adult-health educational
    content before using any live Checkout. Test mode is not permission.
 3. In Sydney Supabase project's Edge Functions secrets, add the **test**
-   Stripe key and after internal approval the explicit flag.
+   Stripe key, separate test Price ID, and after internal approval the explicit flag.
 4. Deploy `stripe-premium-test-checkout` with its user-JWT requirement active;
    do not publish any production checkout call to action.
 5. Sign in at `member-login.html` in the SAME browser tab, then visit
