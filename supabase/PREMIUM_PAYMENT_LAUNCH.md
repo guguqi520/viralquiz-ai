@@ -999,6 +999,41 @@ Once installed, the audit expects
 `course_release_enabled=false`. No extra Supabase Secrets or
 Checkout actions are needed. Do not enable Premium access or live charges.
 
+## Stage 45 — Exception review writer real-worker rollback test
+
+The owner confirmed Stage 44's five SQL installation checks passed:
+`worker_writer_allowed=true`, public writer denied, worker direct table
+INSERT denied, exception reviews empty, premium course release OFF.
+
+- Added `supabase/tests/20261207_stripe_stage45_exception_worker_rollback.sql`,
+  a **psql-only** TEST worker script. It accepts the already bound Supabase
+  TEST user UUID and the existing canceled Stripe TEST subscription ID.
+  NEVER supply a password, API key, or new subscription.
+- The script checks real `vq_stripe_test_worker` session identity and
+  readiness; resolves the existing trusted Customer through its private
+  lookup; uses synthetic `evt_` IDs distinct from genuine Stripe events.
+- It calls the installed restricted `test_record_exception_review` to
+  check: first pending-review write, identical event duplicate, conflicting
+  event identity rejection, unsupported event rejection, PL/pgSQL
+  subtransaction failure injection followed by retry, and continued
+  duplicate/pending-review behavior.
+- **All temporary writes are inside BEGIN ... ROLLBACK.** A successful
+  script should print `PASS: 6 TEST exception checks; all synthetic rows
+  rolled back`. Afterward verify the aggregate count of
+  `premium_private.stripe_test_exception_reviews` is still zero and
+  `premium_private.release_control.enabled=false`.
+- Run only after GitHub checks pass, using a real `vq_stripe_test_worker`
+  PostgreSQL connection (NOT Supabase SQL Editor, not `SET ROLE`).
+  Download the raw SQL to Mac and execute `\\i /path/to/file.sql`.
+  If any error interrupts the script, do NOT blindly retry; run
+  `ROLLBACK;` in that same session and inspect the failure.
+- This is a controlled database-only exercise; **it does not prove**
+  Stripe signature validation, invoice/refund/dispute ownership, webhook
+  retry delivery or secure end-to-end financial incident resolution.
+  The current Stripe destination must continue listening to only its five
+  subscription events. Do not deploy or enable a new exception-event
+  webhook, open Checkout, or grant Premium access.
+
 ## Release blockers (all mandatory)
 1. Confirm **in writing** with the payment processor that the precise
    adult sexual-health EDUCATIONAL quiz/course content is acceptable.
