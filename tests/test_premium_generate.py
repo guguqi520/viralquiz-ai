@@ -126,7 +126,21 @@ class AtomicImportSafetyTests(unittest.TestCase):
         self.assertIn("latest_seen,latest_count=audit_existing_questions(latest)",source)
         self.assertIn("latest_seen!=original_seen",source)
         self.assertIn("original_seen=seen.copy()",source)
-        self.assertIn("VALUES (%s,%s,%s::jsonb,false)",source)
+        self.assertIn("INSERT INTO premium_private.question_drafts",source)
+        self.assertIn("'pending_review'",source)
+        self.assertNotIn("INSERT INTO premium_private.questions",source)
+        self.assertIn("Private draft staging changed during generation",source)
+
+class DraftStagingGuardTests(unittest.TestCase):
+    def test_missing_review_table_blocks_paid_calls(self):
+        import inspect
+        source=inspect.getsource(p.main)
+        self.assertIn("to_regclass('premium_private.question_drafts')",source)
+        self.assertIn("Private draft staging table not installed",source)
+        self.assertIn("draft_count!=0",source)
+        self.assertIn("draft_count==96",source)
+        self.assertIn("review_state",source)
+        self.assertIn("Original 84 questions unchanged",source)
 
 class PaidModeGuardTests(unittest.TestCase):
     def test_paid_mode_requires_explicit_confirmation_before_connecting(self):
