@@ -31,12 +31,17 @@ class TestCustomerBinding(unittest.TestCase):
 
     def test_atomic_mapping_and_customer_validation(self):
         self.assertIn('sql.begin(async tx =>', SOURCE)
-        self.assertIn('pg_advisory_xact_lock', SOURCE)
+        self.assertIn('premium_private.test_reserve_customer_creation(', SOURCE)
+        self.assertIn('premium_private.test_complete_customer_creation(', SOURCE)
+        self.assertLess(SOURCE.index('test_reserve_customer_creation('),SOURCE.index('stripe.customers.create('))
+        self.assertLess(SOURCE.index('stripe.customers.create('),SOURCE.index('test_complete_customer_creation('))
         self.assertIn('premium_private.test_customer_lookup(', SOURCE)
         self.assertNotIn('FROM premium_private.stripe_customers', SOURCE)
         self.assertIn('stripe.customers.retrieve(', SOURCE)
         self.assertIn('stripe.customers.create(', SOURCE)
         self.assertIn('idempotencyKey:', SOURCE)
+        self.assertIn('manual reconciliation',SOURCE)
+        self.assertIn('reservation[0]?.outcome !== "reserved"',SOURCE)
         self.assertIn('premium_private.test_bind_customer(', SOURCE)
         self.assertIn('Invalid existing TEST customer mapping', SOURCE)
         self.assertIn('Existing Stripe customer mapping mismatch', SOURCE)
