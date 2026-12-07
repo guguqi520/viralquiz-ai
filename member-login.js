@@ -7,7 +7,7 @@ let email="",token="",refresh="";
 let loginLanguage="en";try{loginLanguage=localStorage.getItem("vq2lang")==="1"?"zh":"en"}catch{}
 const translations={"Session restored":"已恢复登录","Sending code…":"正在发送验证码…","Check your email and spam folder. Code is valid for 10 minutes.":"请检查收件箱及垃圾邮件，验证码10分钟有效。","Enter 8 digits":"请输入8位数字","Verifying…":"正在验证…","Login successful. Premium content is not unlocked.":"登录成功，付费内容尚未解锁。","Signed out on this device":"已退出本机登录","Local sign-out completed; remote sign-out not confirmed.":"本机已退出，远端注销未确认。","Too many requests. Try later.":"请求频繁，请稍后重试。"};
 function localText(value){return loginLanguage==="zh"?(translations[value]||value):value}
-function setLanguage(){document.documentElement.lang=loginLanguage==="zh"?"zh-CN":"en";document.title=loginLanguage==="zh"?"会员登录 | ViralQuiz AI":"Member Sign-in | ViralQuiz AI";document.querySelectorAll("[data-en][data-zh]").forEach(node=>{node.textContent=node.dataset[loginLanguage]});$("language").textContent=loginLanguage==="zh"?"English":"中文";if(lastMessage)inform(lastMessage);drawAccess();drawBilling();drawConnection();drawTestPrice();drawCustomerDb();drawTestAllowlist()}
+function setLanguage(){document.documentElement.lang=loginLanguage==="zh"?"zh-CN":"en";document.title=loginLanguage==="zh"?"会员登录 | ViralQuiz AI":"Member Sign-in | ViralQuiz AI";document.querySelectorAll("[data-en][data-zh]").forEach(node=>{node.textContent=node.dataset[loginLanguage]});$("language").textContent=loginLanguage==="zh"?"English":"中文";if(lastMessage)inform(lastMessage);drawAccess();drawBilling();drawConnection();drawTestPrice();drawCustomerDb();drawTestAllowlist();drawTestCustomerPrepare()}
 $("language").addEventListener("click",()=>{loginLanguage=loginLanguage==="en"?"zh":"en";try{localStorage.setItem("vq2lang",loginLanguage==="zh"?"1":"0")}catch{}setLanguage()});
 let lastMessage="";
 
@@ -32,6 +32,21 @@ function clear(){token="";refresh="";try{sessionStorage.removeItem(sessionKey)}c
 
 // All state comes from a server-side, authenticated RPC. Browser does not
 // read private tables or infer entitlements from local storage/payment redirects.
+let testCustomerPrepareState="idle";
+function drawTestCustomerPrepare(){
+ const el=$("prepare-test-customer-result");if(!el)return;
+ const zh=loginLanguage==="zh";
+ const labels={
+  idle:["Not requested.","尚未请求。"],
+  checking:["Preparing TEST customer…","正在准备测试客户…"],
+  created:["TEST Customer created and linked. No payment or access granted.","测试客户已创建并绑定，没有付款或授予访问权限。"],
+  existing:["Existing TEST Customer confirmed. No payment created.","已确认现有测试客户，没有创建付款。"],
+  refused:["TEST Customer preparation is disabled or unavailable. Nothing confirmed; do not retry if an error occurred during creation.","创建测试客户尚未启用或无法确认。如创建时出现错误，请勿重复尝试。"],
+  sign_in:["Please sign in first.","请先登录。"]
+ };
+ el.textContent=(labels[testCustomerPrepareState]||labels.refused)[zh?1:0];
+ el.className=["created","existing"].includes(testCustomerPrepareState)?"success":testCustomerPrepareState==="refused"?"error":"muted";
+}
 let testAllowlistState="idle";
 function drawTestAllowlist(){
  const el=$("test-user-access-result");if(!el)return;
@@ -223,6 +238,32 @@ $("check-test-user-access").addEventListener("click",async()=>{
  }catch{testAllowlistState="unavailable"}
  finally{btn.disabled=false;drawTestAllowlist()}
 });
+// This is a user-initiated TEST-only write with an explicit confirmation.
+// Server independently checks the allowlisted JWT, feature flag and durable
+// creation reservation. Never automatically retry an ambiguous failure.
+$("prepare-test-customer").addEventListener("click",async()=>{
+ const btn=$("prepare-test-customer");
+ if(!token){testCustomerPrepareState="sign_in";drawTestCustomerPrepare();return}
+ const approved=confirm(loginLanguage==="zh"?
+  "这将尝试在 Stripe 测试环境创建并绑定一个客户记录（不会扣费）。仅可提交一次；如果失败请勿再次尝试。确定继续？":
+  "This may create and bind ONE Stripe TEST Customer record (no charge). Do not retry after any failure. Continue?");
+ if(!approved)return;
+ btn.disabled=true;testCustomerPrepareState="checking";drawTestCustomerPrepare();
+ try{
+  const result=await call("/functions/v1/stripe-premium-test-checkout",
+    "POST",{action:"prepare_test_customer"},token);
+  if(result?.customer_linked!==true || result?.test_mode!==true ||
+     result?.checkout_created!==false || result?.premium_access_granted!==false ||
+     !["created","already_bound"].includes(result?.result) || "url" in result)
+    throw Error("Unexpected TEST Customer response");
+  testCustomerPrepareState=result.result==="created"?"created":"existing";
+ }catch{
+  testCustomerPrepareState="refused";
+ }finally{
+  // Keep disabled even on errors: no blind retries of Stripe API side effects.
+  drawTestCustomerPrepare();
+ }
+});
 $("refresh-membership").addEventListener("click",refreshAccess);
 
 async function restore(){
@@ -249,7 +290,7 @@ $("verify").addEventListener("submit",async e=>{
 });
 $("back").addEventListener("click",()=>{email="";$("code").value="";show("request");inform("")});
 $("logout").addEventListener("click",async()=>{
- busy(true);const old=token;clear();accessState=null;billingState=null;billingNote="pending";connectionState="idle";testPriceState="idle";customerDbState="idle";testAllowlistState="idle";drawBilling();drawConnection();drawTestPrice();drawCustomerDb();drawTestAllowlist();show("request");inform("Signed out on this device");
+ busy(true);const old=token;clear();accessState=null;billingState=null;billingNote="pending";connectionState="idle";testPriceState="idle";customerDbState="idle";testAllowlistState="idle";testCustomerPrepareState="idle";drawBilling();drawConnection();drawTestPrice();drawCustomerDb();drawTestAllowlist();drawTestCustomerPrepare();$("prepare-test-customer").disabled=false;show("request");inform("Signed out on this device");
  if(old)try{await call("/auth/v1/logout","POST",null,old)}catch{inform("Local sign-out completed; remote sign-out not confirmed.")}
  busy(false);
 });
