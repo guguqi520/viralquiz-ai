@@ -210,6 +210,30 @@ The selected **LIVE** Stripe Price ID is
   database entitlement grants/revocations, aging/clinical/content reviews,
   customer cancellation/refund terms, provider approval and end-to-end tests.
 
+## Stage 15 — Signed-in billing status preview (2026-12-07)
+
+- Added `supabase/migrations/20261207_member_billing_preview_status.sql`.
+  It creates an authenticated, read-only `public.premium_billing_preview_status()`
+  RPC taking **no user ID**. It scopes records to `auth.uid()` and returns
+  only a subscription status summary; no Stripe customer ID, payment method,
+  invoice, email, question or answer data are exposed.
+- The RPC intentionally returns `billing_automated=false`,
+  `paid_access_granted=false`, `course_release_enabled=false`.
+  It refuses to operate if course release has been enabled.
+- Updated `member-login.html` and `member-login.js` to show a bilingual,
+  clearly labeled *development preview* of the server's shadow billing state.
+  Absence of the migration shows "Not configured" rather than granting access.
+- Apply the SQL manually in the Sydney Supabase SQL Editor after review:
+  expected output `Read-only billing preview ready; no paid access granted`.
+  Sign in and press Refresh status; with the empty ledger expect
+  "Not connected". Do not use this preview for actual billing decisions.
+- Automatic GitHub Pages deployment only publishes the static page;
+  it does not apply SQL or deploy Edge Functions.
+- This does NOT implement or enable a live Stripe Checkout, webhook-driven
+  grants, cancellations or refunds. Separate authenticated Checkout,
+  verified customer binding and full live lifecycle remain pending.
+  Keep all live payment switches off.
+
 ## Release blockers (all mandatory)
 1. Confirm **in writing** with the payment processor that the precise
    adult sexual-health EDUCATIONAL quiz/course content is acceptable.
