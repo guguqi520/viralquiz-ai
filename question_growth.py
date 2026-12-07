@@ -63,15 +63,29 @@ def free_inventory(root: Path = ROOT) -> dict:
     ai = json.loads((root / "ai-questions.json").read_text(encoding="utf-8"))
     if not isinstance(ai.get("questions"), list):
         raise ValueError("Invalid AI question bank")
-    base = [q[0] for group in categories for q in group["q"]]
-    new = [q[0] for q in ai["questions"]]
+    base_rows = [q for group in categories for q in group["q"]]
+    ai_rows = ai["questions"]
+    base = [q[0] for q in base_rows]
+    new = [q[0] for q in ai_rows]
     if not all(isinstance(q, str) for q in base + new):
         raise ValueError("Invalid free questions")
-    counter = collections.Counter(clean(q) for q in base + new)
-    duplicated = sum(c - 1 for c in counter.values() if c > 1)
+    stem_counter = collections.Counter(clean(q) for q in base + new)
+    # Visual puzzles may intentionally share "Tap the different symbol" but
+    # have different image/symbol options and correct positions. A stem-only
+    # count would falsely call 129 valid visual variations duplicates.
+    fingerprints = []
+    for row in base_rows + ai_rows:
+        if not isinstance(row, list) or len(row) != 4:
+            raise ValueError("Malformed free bank entry")
+        fingerprints.append(json.dumps([
+            clean(row[0]), row[2], row[3]], ensure_ascii=False, sort_keys=True))
+    distinct_full = len(set(fingerprints))
     return {
         "base": len(base), "ai": len(new), "total": len(base) + len(new),
-        "unique_normalized": len(counter), "exact_normalized_duplicates": duplicated,
+        "unique_normalized_stems": len(stem_counter),
+        "shared_prompt_entries": sum(n-1 for n in stem_counter.values() if n>1),
+        "distinct_full_question_fingerprints": distinct_full,
+        "exact_full_question_duplicates": len(fingerprints)-distinct_full,
         "existing_stems": base + new,
         "category_counts": {group["id"]: len(group["q"]) for group in categories},
     }
@@ -109,8 +123,10 @@ def inventory_summary(root: Path = ROOT, config: dict | None = None) -> dict:
         "free_base": free["base"],
         "free_ai": free["ai"],
         "free_total": free["total"],
-        "free_normalized_duplicates": free["exact_normalized_duplicates"],
-        "free_to_initial_target": max(0, config["free"]["initial_target"] - free["total"]),
+        "free_repeated_prompt_entries": free["shared_prompt_entries"],
+        "free_exact_full_question_duplicates": free["exact_full_question_duplicates"],
+        "free_distinct_content": free["distinct_full_question_fingerprints"],
+        "free_to_initial_target_by_unique_content": max(0, config["free"]["initial_target"] - free["distinct_full_question_fingerprints"]),
         "public_adult_education_bank": adult_public_inventory(root),
         "private_premium_database": "NOT_READ_BY_THIS_TOOL",
         "premium_initial_target": config["premium"]["initial_target"],
