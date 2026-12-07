@@ -19,7 +19,7 @@ BEGIN
                   AND rolcreatedb=false AND rolcreaterole=false) THEN
    RAISE EXCEPTION 'Restricted TEST worker login flags invalid';
  END IF;
-END
+END;
 $vq_session$;
 
 -- This is the only intentionally allowed, no-data server readiness RPC.
@@ -28,7 +28,7 @@ BEGIN
  IF premium_private.test_worker_readiness() IS DISTINCT FROM true THEN
    RAISE EXCEPTION 'Restricted worker readiness did not pass';
  END IF;
-END
+END;
 $vq_ready$;
 
 DO $vq_denials$
@@ -64,7 +64,7 @@ BEGIN
  IF passed <> 13 THEN
    RAISE EXCEPTION 'SECURITY FAIL: expected 13 denials; obtained %', passed;
  END IF;
-END
+END;
 $vq_denials$;
 
 ROLLBACK;
