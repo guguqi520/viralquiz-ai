@@ -9,6 +9,7 @@ import { subscriptionEligibility } from "./reconcile.ts";
 
 type Result = "recorded_without_entitlement" | "duplicate";
 const idPattern = /^(?:evt|sub|cus|price)_[A-Za-z0-9]+$/;
+const APPROVED_TEST_PRICE_ID = "price_1UjrzR6Y3OnFo1tHqECFKaAc";
 
 export async function syncTestShadowEvent(
   stripe: Stripe,
@@ -19,7 +20,7 @@ export async function syncTestShadowEvent(
   const testPrice = Deno.env.get("STRIPE_PREMIUM_TEST_PRICE_ID") ?? "";
   if (Deno.env.get("STRIPE_SHADOW_SYNC_ENABLED") !== "true" ||
       !key.startsWith("sk_test_") || event.livemode ||
-      !/^price_[A-Za-z0-9]+$/.test(testPrice)) {
+      testPrice !== APPROVED_TEST_PRICE_ID) {
     throw new Error("Test shadow reconciliation is disabled");
   }
   // The DB connection is a privileged server-only secret. No browser access.
