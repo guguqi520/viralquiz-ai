@@ -75,6 +75,35 @@ and a customer portal only after end-to-end tests. Then independently verify
 age assurance and clinical content. Leave `premium_private.release_control`
 OFF until every launch prerequisite is satisfied.
 
+## Stage 10 — Private billing reconciliation ledger (2026-12-07)
+
+The selected **LIVE** Stripe Price ID is
+`price_1Ujr3R6Y3OnFo1tHArDBJBKA` for the planned A$9.99/month subscription
+(confirmed by the owner, not authenticated against Stripe by the repository).
+
+1. Open Sydney Supabase `viralquiz-premium-au` SQL Editor and inspect then run
+   `supabase/migrations/20261207_stripe_billing_ledger.sql`.
+2. It refuses to install if `premium_private.release_control.enabled` is not
+   explicitly false. It creates three private tables:
+   `stripe_customers`, `stripe_subscriptions`, and `stripe_webhook_receipts`.
+   Only a trusted backend may populate them. It does not modify existing
+   `memberships`, `age_eligibility`, modules, questions or payment settings.
+3. Execute `supabase/tests/20261207_stripe_billing_ledger_audit.sql`.
+   Expect linked customers=0, shadow subscriptions=0, receipts=0,
+   pending=0, course release=false; private question count was last 84.
+4. **This is a data-model prerequisite only**. No Stripe live API keys,
+   live Checkout endpoint, webhook destination, website buy button, or real
+   card transactions should be enabled until the complete payment lifecycle
+   (signature, idempotency, Price ID, verified Stripe state, ownership, refunds,
+   cancellation, retries and revocation), age-assurance, clinical review,
+   payment provider approval, subscription legal terms and release testing
+   are complete.
+5. Keep the existing signed webhook staging function disabled as a live Stripe
+   destination. It returns HTTP 503 after a valid signature and does NOT
+   reconcile or grant access. Do not register that stub for live event delivery.
+6. Never paste `sk_live_`, Stripe webhook secrets, DB connection strings,
+   customer emails, or private answers into public GitHub files or chat.
+
 ## Release blockers (all mandatory)
 1. Confirm **in writing** with the payment processor that the precise
    adult sexual-health EDUCATIONAL quiz/course content is acceptable.
