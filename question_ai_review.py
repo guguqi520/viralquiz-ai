@@ -101,6 +101,14 @@ def review_request(batch: dict, audience: str) -> dict:
         "required": ["reviews"],
         "additionalProperties": False,
     }
+    # Send only fields needed for editorial scoring. Candidate rows may
+    # carry local review notes, user identifiers, or other unrelated metadata.
+    fields = ("question", "options", "correct", "explanation", "difficulty",
+              "category") if audience == "free" else (
+                  "question", "options", "correct", "explanation", "difficulty",
+                  "audience_tag", "sources")
+    content = [{field: row[field] for field in fields if field in row}
+               for row in batch["questions"]]
     return {
         "model": MODEL,
         "store": False,
@@ -108,7 +116,7 @@ def review_request(batch: dict, audience: str) -> dict:
         "instructions": instructions,
         "input": json.dumps({
             "audience": audience,
-            "content": batch["questions"],
+            "content": content,
         }, ensure_ascii=False),
         "text": {
             "format": {

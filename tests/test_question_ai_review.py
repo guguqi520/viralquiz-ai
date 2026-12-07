@@ -35,6 +35,31 @@ class AiEditorialReviewTests(unittest.TestCase):
                         review.MAX_ESTIMATED_COST_USD)
         self.assertNotIn("publish", body["text"]["format"]["name"])
 
+    def test_request_omits_unreviewed_candidate_metadata(self):
+        row = {
+            "question": ["Example question?", "示例问题"],
+            "options": [["One", "一"], ["Two", "二"]],
+            "correct": 0, "explanation": ["Reason", "原因"],
+            "difficulty": "easy", "category": "logic",
+            "audience_tag": "general", "sources": ["https://example.org"],
+            "private_notes": "not for external transmission",
+            "unreviewed_extra": {"internal_id": "local-only"},
+        }
+        for audience in ("free", "premium"):
+            body = review.review_request({"questions": [row]}, audience)
+            content = json.loads(body["input"])["content"][0]
+            self.assertNotIn("private_notes", content)
+            self.assertNotIn("unreviewed_extra", content)
+            self.assertEqual(content["question"], row["question"])
+            self.assertEqual(content["correct"], row["correct"])
+            if audience == "free":
+                self.assertEqual(content["category"], "logic")
+                self.assertNotIn("sources", content)
+            else:
+                self.assertEqual(content["sources"], row["sources"])
+                self.assertEqual(content["audience_tag"], "general")
+                self.assertNotIn("category", content)
+
     def test_requires_paid_confirmation_before_network(self):
         with tempfile.TemporaryDirectory() as temp:
             candidate = Path(temp) / "candidate.json"
