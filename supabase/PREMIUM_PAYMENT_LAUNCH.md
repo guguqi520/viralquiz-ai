@@ -726,6 +726,39 @@ private-database connectivity. These do **not** yet test the allowlist.
   `STRIPE_SHADOW_SYNC_ENABLED` unset. No Stripe Customer, payment or
   course access is created by this stage.
 
+## Stage 32 — Controlled TEST Customer preparation UI and Checkout binding guard
+
+Owner confirms the Stage 31 aggregate pre-creation audit matched expected:
+course release false; no prior TEST attempts or customer mappings; worker
+functions allowed and no direct attempt-table SELECT. That is a database-side
+status check, NOT a Stripe-side orphan check.
+
+- `member-login.html` now has **Prepare Stripe TEST Customer** for
+  authenticated users. It is a real TEST-only write and requires the user's
+  explicit confirmation. It is NOT a Checkout or payment button.
+- The handler still requires BOTH
+  `STRIPE_TEST_CUSTOMER_BINDING_ENABLED=true` and a verified JWT matching
+  encrypted server-side `STRIPE_TEST_ALLOWED_USER_ID`. With the flag
+  absent the button receives 503, creates nothing, and stays disabled in
+  the tab to prevent blind retry.
+- Before enabling the flag, deploy the latest `index.ts`,
+  `test-customer.ts`, `database-preflight.ts` together, and verify
+  there is no unresolved customer-creation reservation.
+- The TEST Checkout branch has also been fixed: it requires
+  `getVerifiedBoundTestCustomer()` to retrieve a previously bound Customer
+  via the restricted DB function and verify metadata and test mode against
+  Stripe. Checkout uses `customer: boundCustomerId`, never
+  `customer_email` to allow a new unbound Customer to be created.
+- This safeguard is still NOT a successful end-to-end test. In particular
+  the TEST Checkout endpoint is disabled, webhook lifecycle is not
+  connected, and paid entitlements and private course content stay locked.
+- Review failure recovery before actual Customer creation: a durable pending
+  reservation can remain after a Stripe or DB failure, and it deliberately
+  blocks automatic recreation. Reconcile manually using trusted data.
+- Never enable Stripe TEST Checkout / Customer Binding merely because
+  a read-only page test passes. This stage ships code with both switches
+  unchanged and does not create Customer, subscription or charge.
+
 ## Release blockers (all mandatory)
 1. Confirm **in writing** with the payment processor that the precise
    adult sexual-health EDUCATIONAL quiz/course content is acceptable.
