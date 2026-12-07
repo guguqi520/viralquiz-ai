@@ -22,7 +22,8 @@ class PremiumCheckoutSafetyTests(unittest.TestCase):
         self.assertIn("price.livemode", self.checkout)
         self.assertIn('price.currency !== "aud"', self.checkout)
         self.assertIn("price.unit_amount !== 999", self.checkout)
-        self.assertIn("price_1Ujr3R6Y3OnFo1tHArDBJBKA", self.checkout)
+        self.assertIn("STRIPE_PREMIUM_TEST_PRICE_ID", self.checkout)
+        self.assertNotIn("price_1Ujr3R6Y3OnFo1tHArDBJBKA", self.checkout)
         self.assertIn('price.recurring?.interval !== "month"', self.checkout)
 
     def test_disabled_until_explicit_owner_toggle(self):
