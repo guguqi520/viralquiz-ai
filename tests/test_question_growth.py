@@ -51,6 +51,9 @@ class ConfigAndInventory(unittest.TestCase):
         report = qg.inventory_summary()
         self.assertGreater(report["free_base"], 0)
         self.assertGreater(report["free_ai"], 0)
+        self.assertEqual(report["free_base"], 455)
+        self.assertEqual(report["free_ai"], 29)
+        self.assertEqual(report["free_distinct_content"], 480)
         self.assertGreater(report["free_distinct_content"], 0)
         self.assertLessEqual(report["free_distinct_content"],report["free_total"])
         self.assertGreaterEqual(report["free_repeated_prompt_entries"],
