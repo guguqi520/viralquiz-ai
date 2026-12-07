@@ -14,6 +14,16 @@ const testPrice = Deno.env.get("STRIPE_PREMIUM_TEST_PRICE_ID") ?? "";
 const key = Deno.env.get("STRIPE_SECRET_KEY") ?? "";
 const enabled = Deno.env.get("PREMIUM_TEST_CHECKOUT_ENABLED") === "true";
 
+// Remote TEST actions require one server-side allowlisted Supabase Auth UUID.
+// No email-based bypass and no client-supplied user ID.
+const TEST_USER_UUID = Deno.env.get("STRIPE_TEST_ALLOWED_USER_ID") ?? "";
+const AUTH_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const isApprovedTestUser = (userId: unknown): boolean =>
+  typeof userId === "string" && AUTH_UUID.test(userId) &&
+  AUTH_UUID.test(TEST_USER_UUID) &&
+  userId.toLowerCase() === TEST_USER_UUID.toLowerCase();
+
+
 const checkout = withSupabase({ auth: "user" }, async (req, ctx) => {
     const headers = {
       "Content-Type": "application/json",
@@ -92,6 +102,10 @@ const checkout = withSupabase({ auth: "user" }, async (req, ctx) => {
       if (Deno.env.get("STRIPE_TEST_CUSTOMER_BINDING_ENABLED") !== "true")
         return Response.json({ error: "Test customer binding is not enabled" },
           { status: 503, headers });
+      // The feature switch alone never authorizes remote Stripe creation.
+      if (!isApprovedTestUser(ctx.userClaims.id))
+        return Response.json({ error: "Test action unavailable" },
+          { status: 403, headers });
       try {
         const outcome = await prepareTestCustomer(
           ctx.userClaims.id, typeof ctx.userClaims.email === "string"
@@ -109,6 +123,8 @@ const checkout = withSupabase({ auth: "user" }, async (req, ctx) => {
     }
     if (!enabled)
       return Response.json({ error: "Test checkout is not enabled yet" }, { status: 503, headers });
+    if (!isApprovedTestUser(ctx.userClaims.id))
+      return Response.json({ error: "Test action unavailable" }, { status: 403, headers });
     if (!key.startsWith("sk_test_") || testPrice !== APPROVED_TEST_PRICE_ID)
       return Response.json({ error: "Stripe test configuration incomplete" }, { status: 503, headers });
 
