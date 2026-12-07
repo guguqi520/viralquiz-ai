@@ -920,6 +920,46 @@ processed receipts. Release remains OFF.
   replay and failure recovery. Test that ledger before subscribing to
   more Stripe events or considering production billing.
 
+## Stage 43 — TEST financial exception review ledger foundation
+
+The canceled A$9.99 Stripe Sandbox subscription was successfully
+reconciled as `canceled` with two processed subscription events.
+No Premium course access was granted. The Stripe TEST sync remains ON
+only for the existing five `customer.subscription.*` event types;
+Checkout and Customer creation stay OFF.
+
+- Added **installation-only** migration:
+  `supabase/migrations/20261207_stripe_test_exception_review_ledger.sql`.
+  It creates private `premium_private.stripe_test_exception_reviews`
+  with a unique Stripe event ID, allowlisted exception event types,
+  fixed TEST-only `livemode=false`, structured review state
+  (`pending_review`, `needs_reconciliation`, `resolved`, `ignored`),
+  bounded retry counter, next review time, and tightly restricted failure
+  codes. It stores neither customer email, full payload, card details,
+  API keys nor Stripe signing secrets.
+- The table has FORCE RLS and explicitly revokes all access from
+  `PUBLIC`, `anon`, `authenticated`, `service_role`, and
+  `vq_stripe_test_worker`. No writer function or browser RPC exists,
+  and installing the migration **does not** start handling new events.
+- SQL installation guarded by `current_user=postgres`, an existing
+  restricted worker, and `premium_private.release_control.enabled=false`.
+  Expected post-install audit:
+  `worker_can_read=false`,
+  `worker_can_insert=false`,
+  `user_can_read=false`,
+  `service_role_can_insert=false`,
+  `exception_reviews=0`,
+  `course_release_enabled=false`.
+- Offline Python checks were added to CI. This is a schema-level foundation,
+  NOT verified real Stripe financial exception processing, durable retry
+  handling, or a production-ready entitlement mechanism.
+- **Next stage:** implement a separately reviewed TEST-only server writer
+  that verifies Stripe signatures, customer ownership, current financial
+  object state, and an atomic event receipt + review record. Only then
+  consider a controlled exception-event subscription and replay test.
+  Until then, do NOT add invoice/refund/dispute event types to the Stripe
+  destination. Do not turn on Checkout or release Premium courses.
+
 ## Release blockers (all mandatory)
 1. Confirm **in writing** with the payment processor that the precise
    adult sexual-health EDUCATIONAL quiz/course content is acceptable.
