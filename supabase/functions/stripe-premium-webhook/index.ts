@@ -6,6 +6,7 @@
 // Stripe secrets must be Supabase Edge Function secrets, never public JS or GitHub.
 import Stripe from "npm:stripe@^22";
 import { classifyVerifiedEvent } from "./reconcile.ts";
+import { previewVerifiedTestSubscription } from "./current-state.ts";
 
 const secretKey = Deno.env.get("STRIPE_SECRET_KEY");
 const signingSecret = Deno.env.get("STRIPE_WEBHOOK_SECRET");
@@ -55,5 +56,20 @@ Deno.serve(async (request: Request): Promise<Response> => {
   const classified = classifyVerifiedEvent(event as Parameters<typeof classifyVerifiedEvent>[0], false);
   // Do not log payloads, IDs or personal data. Preview classification only.
   console.info("Verified Stripe event (staging, no entitlement)", classified.type);
+  if (Deno.env.get("PREMIUM_WEBHOOK_DRY_RUN") === "true" &&
+      secretKey?.startsWith("sk_test_") && !event.livemode &&
+      classified.subscriptionId && classified.type === "subscription_refresh") {
+    const object = event.data?.object as { customer?: string | { id?: string } };
+    const customer = typeof object?.customer === "string" ? object.customer : object?.customer?.id;
+    const testPrice = Deno.env.get("STRIPE_PREMIUM_TEST_PRICE_ID") ?? "";
+    if (customer && testPrice) {
+      try {
+        const result = await previewVerifiedTestSubscription(stripe, classified.subscriptionId, customer, testPrice);
+        console.info("Stripe current-state dry run", result.eligibleForFurtherReview ? "VALID_PRICE_ONLY" : "DENIED");
+      } catch {
+        console.info("Stripe current-state dry run", "UNAVAILABLE");
+      }
+    }
+  }
   return new Response("Staging only; entitlement handling not enabled", { status: 503 });
 });
