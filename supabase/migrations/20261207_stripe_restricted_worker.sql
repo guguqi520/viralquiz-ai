@@ -42,11 +42,49 @@ REVOKE ALL ON FUNCTION premium_private.bind_verified_stripe_customer(
 REVOKE ALL ON FUNCTION premium_private.record_verified_subscription_snapshot(
   text,text,timestamptz,boolean,text,text,text,text,timestamptz,boolean
 ) FROM PUBLIC,anon,authenticated,service_role;
-GRANT EXECUTE ON FUNCTION premium_private.bind_verified_stripe_customer(
-  uuid,text,boolean
-) TO vq_stripe_test_worker;
-GRANT EXECUTE ON FUNCTION premium_private.record_verified_subscription_snapshot(
-  text,text,timestamptz,boolean,text,text,text,text,timestamptz,boolean
+-- TEST-only definer wrappers: force livemode=false and the exact TEST Price.
+-- The worker cannot call the more general original routines directly.
+CREATE OR REPLACE FUNCTION premium_private.test_bind_customer(
+  p_user_id uuid,p_customer_id text
+) RETURNS text LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path=''
+AS $$
+BEGIN
+  IF session_user <> 'vq_stripe_test_worker' THEN
+    RAISE EXCEPTION 'Dedicated test worker required' USING ERRCODE='42501';
+  END IF;
+  RETURN premium_private.bind_verified_stripe_customer(
+    p_user_id,p_customer_id,false
+  );
+END;
+$$;
+REVOKE ALL ON FUNCTION premium_private.test_bind_customer(uuid,text)
+  FROM PUBLIC,anon,authenticated,service_role;
+GRANT EXECUTE ON FUNCTION premium_private.test_bind_customer(uuid,text)
+  TO vq_stripe_test_worker;
+
+CREATE OR REPLACE FUNCTION premium_private.test_record_snapshot(
+  p_event_id text,p_event_type text,p_created_at timestamptz,
+  p_customer_id text,p_subscription_id text,p_status text,
+  p_item_period_end timestamptz,p_cancel_at_period_end boolean
+) RETURNS text LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path=''
+AS $$
+BEGIN
+  IF session_user <> 'vq_stripe_test_worker' THEN
+    RAISE EXCEPTION 'Dedicated test worker required' USING ERRCODE='42501';
+  END IF;
+  RETURN premium_private.record_verified_subscription_snapshot(
+    p_event_id,p_event_type,p_created_at,false,
+    p_customer_id,p_subscription_id,
+    'price_1UjrzR6Y3OnFo1tHqECFKaAc',
+    p_status,p_item_period_end,p_cancel_at_period_end
+  );
+END;
+$$;
+REVOKE ALL ON FUNCTION premium_private.test_record_snapshot(
+  text,text,timestamptz,text,text,text,timestamptz,boolean
+) FROM PUBLIC,anon,authenticated,service_role;
+GRANT EXECUTE ON FUNCTION premium_private.test_record_snapshot(
+  text,text,timestamptz,text,text,text,timestamptz,boolean
 ) TO vq_stripe_test_worker;
 
 -- Private, test-only lookup; the worker cannot SELECT stripe_customers.
@@ -82,10 +120,10 @@ BEGIN
   RETURN EXISTS (SELECT 1 FROM premium_private.release_control
                  WHERE singleton=true AND enabled=false)
     AND pg_catalog.to_regprocedure(
-      'premium_private.bind_verified_stripe_customer(uuid,text,boolean)'
+      'premium_private.test_bind_customer(uuid,text)'
     ) IS NOT NULL
     AND pg_catalog.to_regprocedure(
-      'premium_private.record_verified_subscription_snapshot(text,text,timestamptz,boolean,text,text,text,text,timestamptz,boolean)'
+      'premium_private.test_record_snapshot(text,text,timestamptz,text,text,text,timestamptz,boolean)'
     ) IS NOT NULL;
 END;
 $$;
