@@ -7,6 +7,7 @@
 import Stripe from "npm:stripe@^22";
 import { classifyVerifiedEvent } from "./reconcile.ts";
 import { previewVerifiedTestSubscription } from "./current-state.ts";
+import { syncTestShadowEvent } from "./sync-test.ts";
 
 const secretKey = Deno.env.get("STRIPE_SECRET_KEY");
 const signingSecret = Deno.env.get("STRIPE_WEBHOOK_SECRET");
@@ -69,6 +70,21 @@ Deno.serve(async (request: Request): Promise<Response> => {
       } catch {
         console.info("Stripe current-state dry run", "UNAVAILABLE");
       }
+    }
+  }
+  // Only explicitly enabled TEST-mode subscription events may write to the
+  // shadow ledger. No live Stripe events, grants, age verification or courses.
+  if (Deno.env.get("STRIPE_SHADOW_SYNC_ENABLED") === "true" &&
+      secretKey?.startsWith("sk_test_") && !event.livemode &&
+      classified.type === "subscription_refresh") {
+    try {
+      const outcome = await syncTestShadowEvent(stripe, event);
+      console.info("Stripe TEST shadow ledger", outcome === "duplicate" ? "DUPLICATE" : "RECORDED");
+      return new Response("Test shadow ledger received; no access granted", { status: 200 });
+    } catch {
+      // Stripe retries on non-2xx; do not acknowledge failed verification,
+      // missing trusted mapping, database failure or a price mismatch.
+      console.info("Stripe TEST shadow ledger", "NOT_RECORDED");
     }
   }
   return new Response("Staging only; entitlement handling not enabled", { status: 503 });
