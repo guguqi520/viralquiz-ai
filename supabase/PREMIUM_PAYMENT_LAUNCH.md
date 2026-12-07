@@ -493,6 +493,52 @@ Important limitations:
 - The test customer creation branch remains completely disabled.
   Stripe Checkout, payments, membership grants and course release stay OFF.
 
+## Stage 23 — Restricted Stripe TEST worker (prepared; NOT activated)
+
+Previously the TEST customer binder and shadow sync expected the full
+`postgres` database password. Do not follow those obsolete instructions.
+The new code rejects the administrator pooler username and requires
+`vq_stripe_test_worker.trfnodkchvztuomvvtkm` for the Sydney session pooler.
+The role has not been created or authenticated merely by this commit.
+
+- `supabase/migrations/20261207_stripe_restricted_worker.sql` creates
+  `vq_stripe_test_worker` with **NOLOGIN**, no password, no inheritance,
+  no superuser/role/database creation and no direct table grants.
+- The migration changes the already installed private SQL functions into
+  `SECURITY DEFINER` routines owned by the trusted database administrator;
+  grants to `anon`, `authenticated` and `service_role` remain revoked.
+- Only test wrappers are granted to the worker:
+  `test_bind_customer` enforces `livemode=false`;
+  `test_record_snapshot` enforces `livemode=false` and the exact
+  test Price `price_1UjrzR6Y3OnFo1tHqECFKaAc`.
+  Read-only `test_customer_lookup` and `test_worker_readiness`
+  are also granted. None of these functions write paid entitlements or
+  change `release_control`.
+- Both the Checkout test Customer backend and TEST webhook shadow sync now
+  call these restricted wrappers. A supplied `postgres.<project-ref>`
+  session-pooler URI is rejected.
+- **Do not enable LOGIN or assign a password yet.** After an independent
+  code/database review, a dedicated password can be provisioned securely
+  outside GitHub and outside recorded SQL query text, for example via
+  psql's interactive `\\password vq_stripe_test_worker`, followed by a
+  separately approved `ALTER ROLE vq_stripe_test_worker LOGIN`.
+  Use the role-specific pooler username `vq_stripe_test_worker.<project-ref>`.
+  Do not reuse the Supabase administrator database password.
+- An SQL Editor migration can be inspected and run now; expected output:
+  `worker_login_disabled=true`, `worker_preflight_granted=true`,
+  `direct_customer_select_granted=false`,
+  `course_release_enabled=false`.
+  This establishes restrictions only: the role cannot connect until the
+  separate reviewed credential/login process.
+- Do **not** put the administrator connection URL in
+  `STRIPE_SHADOW_DB_URL`. Do not deploy the updated multi-file Edge Function
+  or enable `STRIPE_TEST_CUSTOMER_BINDING_ENABLED` or
+  `STRIPE_SHADOW_SYNC_ENABLED` before credential setup and security tests.
+- The Stripe product content-policy check, independent age assurance,
+  actual Checkout-to-customer lifecycle, refunds and disputes,
+  malicious JWT tests and clinical content reviews remain separate
+  prerequisites for real subscription payments.
+
 ## Release blockers (all mandatory)
 1. Confirm **in writing** with the payment processor that the precise
    adult sexual-health EDUCATIONAL quiz/course content is acceptable.
