@@ -2,7 +2,7 @@
   "version": "3.5",
   "source": "ai-assisted-source-checked",
   "review_status": "source-checked",
-  "updated": "2026-12-06",
+  "updated": "2026-12-07",
   "questions": [
     {
       "id": "av-consent-01",
@@ -6048,6 +6048,254 @@
         "https://www.cdc.gov/hepatitis-c/prevention/index.html"
       ],
       "id": "av-daily-20261206-22015f4652001198"
+    },
+    {
+      "category": "anatomy",
+      "difficulty": "easy",
+      "question": [
+        "How do kidneys produce urine?",
+        "肾脏如何产生尿液？"
+      ],
+      "options": [
+        [
+          "By filtering the blood",
+          "通过过滤血液"
+        ],
+        [
+          "By storing urine for later release",
+          "通过储存尿液以便日后排出"
+        ],
+        [
+          "By pushing urine through the urethra",
+          "通过把尿液推过尿道"
+        ],
+        [
+          "By breaking down food in the stomach",
+          "通过在胃里分解食物"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "Kidneys produce urine by filtering the blood.",
+        "肾脏是通过过滤血液来产生尿液的。"
+      ],
+      "visual": {
+        "kind": "care",
+        "labels": [
+          [
+            "filter",
+            "过滤"
+          ],
+          [
+            "kidney",
+            "肾脏"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.healthdirect.gov.au/anatomy/urinary-system"
+      ],
+      "id": "av-daily-20261206-af4e4288480cd56c"
+    },
+    {
+      "category": "anatomy",
+      "difficulty": "easy",
+      "question": [
+        "What does a ureter connect?",
+        "输尿管连接什么？"
+      ],
+      "options": [
+        [
+          "A kidney with the bladder",
+          "肾脏和膀胱"
+        ],
+        [
+          "The bladder with the outside of the body",
+          "膀胱和身体外部"
+        ],
+        [
+          "Two kidneys with each other",
+          "两侧肾脏彼此连接"
+        ],
+        [
+          "The liver with the bladder",
+          "肝脏和膀胱"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "A ureter links a kidney with the bladder.",
+        "输尿管连接肾脏和膀胱。"
+      ],
+      "visual": {
+        "kind": "care",
+        "labels": [
+          [
+            "tube",
+            "管道"
+          ],
+          [
+            "storage",
+            "储存"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.healthdirect.gov.au/anatomy/urinary-system"
+      ],
+      "id": "av-daily-20261206-05b10a7599ba189d"
+    },
+    {
+      "category": "prevention",
+      "difficulty": "easy",
+      "question": [
+        "What describes long-acting contraception?",
+        "什么是长效避孕？"
+      ],
+      "options": [
+        [
+          "It provides contraception over months or years",
+          "它能在数月或数年内提供避孕"
+        ],
+        [
+          "It must be taken every day",
+          "它必须每天使用"
+        ],
+        [
+          "It works only for one sexual encounter",
+          "它只对一次性行为有效"
+        ],
+        [
+          "It is the same thing as emergency contraception",
+          "它和紧急避孕是同一种东西"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "Long-acting contraceptive methods provide contraception over months or years.",
+        "长效避孕方法可在数月或数年内提供避孕。"
+      ],
+      "visual": {
+        "kind": "calendar",
+        "labels": [
+          [
+            "months",
+            "数月"
+          ],
+          [
+            "years",
+            "数年"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.nhs.uk/contraception/choosing-contraception/how-it-is-used/"
+      ],
+      "id": "av-daily-20261206-cfa45635927c16c8"
+    },
+    {
+      "category": "care",
+      "difficulty": "easy",
+      "question": [
+        "Which statement is correct about image-based abuse?",
+        "关于基于影像的虐待，哪项说法正确？"
+      ],
+      "options": [
+        [
+          "It only happens when an ex-partner wants revenge.",
+          "它只会发生在前伴侣想报复的时候。"
+        ],
+        [
+          "It can also be done as boasting or as a supposed joke.",
+          "它也可能出于炫耀或所谓的玩笑而发生。"
+        ],
+        [
+          "It is only a problem if the image is public.",
+          "只有影像被公开时才算问题。"
+        ],
+        [
+          "It must always involve a real sexual photo.",
+          "它一定必须是真实的性照片。"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "Image-based abuse is not limited to revenge by an ex-partner and can also be motivated by boasting or a supposed joke.",
+        "卡片说明，基于影像的虐待不只限于前伴侣报复，也可能出于炫耀或所谓的玩笑。"
+      ],
+      "visual": {
+        "kind": "privacy",
+        "labels": [
+          [
+            "phone",
+            "手机"
+          ],
+          [
+            "message",
+            "消息"
+          ],
+          [
+            "image",
+            "影像"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.esafety.gov.au/key-topics/image-based-abuse/faq-about-image-based-abuse"
+      ],
+      "id": "av-daily-20261207-da004a8ff28fbafc"
+    },
+    {
+      "category": "care",
+      "difficulty": "easy",
+      "question": [
+        "Which example can count as intimate imagery in this context?",
+        "在这个语境中，哪一个例子也可能算作亲密影像？"
+      ],
+      "options": [
+        [
+          "A person changing clothes in private.",
+          "一个人在私下换衣服。"
+        ],
+        [
+          "A landscape photo taken outdoors.",
+          "一张在户外拍摄的风景照。"
+        ],
+        [
+          "A receipt from a shop.",
+          "一张商店收据。"
+        ],
+        [
+          "A group photo at a public event.",
+          "一张公开活动中的合照。"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "Intimate imagery includes private activities such as changing clothes or bathing, not only sexual activity.",
+        "卡片说明，亲密影像也包括换衣服或洗澡等私密活动，不只限于性活动。"
+      ],
+      "visual": {
+        "kind": "privacy",
+        "labels": [
+          [
+            "door",
+            "门"
+          ],
+          [
+            "clothes",
+            "衣服"
+          ],
+          [
+            "camera",
+            "相机"
+          ]
+        ]
+      },
+      "sources": [
+        "https://www.esafety.gov.au/key-topics/image-based-abuse/faq-about-image-based-abuse"
+      ],
+      "id": "av-daily-20261207-464b8bd474125e8a"
     }
   ],
   "daily_review_method": "Automated evidence, language, moderation and duplicate checks; not clinician certification"

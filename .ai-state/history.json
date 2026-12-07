@@ -4911,7 +4911,8 @@
       "zh": "在标准艺术色彩理论中，蓝色的互补色是什么？",
       "answer_en": "Orange",
       "answer_zh": "橙色",
-      "concept": "art-complementary-colors"
+      "concept": "art-complementary-colors",
+      "published_date": "2026-12-07"
     },
     {
       "id": "q-32609be62170d8f1e42c0cb61bf98b5f024b56481023d06909cf8090fb685c17",
@@ -4934,7 +4935,8 @@
       "zh": "哪一对包含同音词？",
       "answer_en": "flower and flour",
       "answer_zh": "flower 和 flour",
-      "concept": "language-homophone-identification"
+      "concept": "language-homophone-identification",
+      "published_date": "2026-12-07"
     },
     {
       "id": "q-0414ede4dffbc5c47185b5ef6d9c429cb148e4cb4ac8ab790bab94116970fda6",
@@ -5011,7 +5013,8 @@
       "concept": "kidney-blood-filtration-urine",
       "evidence_fact_ids": [
         "fact-kidney-blood-filtration"
-      ]
+      ],
+      "published_date": "2026-12-07"
     },
     {
       "id": "q-4be79cf4afaee382f1acb08f16617f62c2ef529596ba182f10000d7664c702b9",
@@ -5023,7 +5026,8 @@
       "concept": "ureter-connects-kidney-bladder",
       "evidence_fact_ids": [
         "fact-ureter-connection"
-      ]
+      ],
+      "published_date": "2026-12-07"
     },
     {
       "id": "q-a9ae909325b13b3b4eb9a31534673af8f53852100735c1c33c15084aed6d05d8",
@@ -5035,6 +5039,171 @@
       "concept": "long-acting-contraception-months-years-category",
       "evidence_fact_ids": [
         "fact-long-acting-contraception"
+      ],
+      "published_date": "2026-12-07"
+    },
+    {
+      "id": "q-2fae7acbbf2c4ddddfd18d5cd0c9f6489d0f31ef7e53c499ad25d77cad9fb122",
+      "kind": "general",
+      "en": "What carries sound through air?",
+      "zh": "什么让声音在空气中传播？",
+      "answer_en": "Vibrations",
+      "answer_zh": "振动",
+      "concept": "sound-vibration-travel",
+      "published_date": "2026-12-07"
+    },
+    {
+      "id": "q-6b6f4546e8e60b32849cde9835308433185172115aafca17ba55af8a0d6091a3",
+      "kind": "general",
+      "en": "Which atmospheric layer is closest to Earth's surface?",
+      "zh": "地球表面最近的大气层是哪一层？",
+      "answer_en": "Troposphere",
+      "answer_zh": "对流层",
+      "concept": "earth-atmosphere-weather-layer",
+      "published_date": "2026-12-07"
+    },
+    {
+      "id": "q-983a210ddf96d6f9fd537820a2c44c73c0926d21917927536e8208b3d6e9e5ae",
+      "kind": "general",
+      "en": "Which set contains only primary colors in traditional art mixing?",
+      "zh": "下面哪组只包含传统绘画调色中的三原色？",
+      "answer_en": "Red, blue, yellow",
+      "answer_zh": "红、蓝、黄",
+      "concept": "art-primary-colors",
+      "published_date": "2026-12-07"
+    },
+    {
+      "id": "q-481d2a8bfe2e0382cf3109fa8bd18a093a864ee397072953442776aab06d118e",
+      "kind": "general",
+      "en": "In English, what does the prefix un- usually mean?",
+      "zh": "在英语中，前缀 un- 通常表示什么？",
+      "answer_en": "Not or opposite of",
+      "answer_zh": "不，或者与……相反",
+      "concept": "language-prefix-un-meaning"
+    },
+    {
+      "id": "q-10137a67d7b9e91919cd25b4f146573fecef3b423779f3a0c90d03189dbf3c33",
+      "kind": "general",
+      "en": "What is a web browser mainly used for?",
+      "zh": "网页浏览器主要用来做什么？",
+      "answer_en": "Opening and viewing websites",
+      "answer_zh": "打开和查看网站",
+      "concept": "technology-browser-purpose"
+    },
+    {
+      "id": "q-51e5ace2548b412d631c41840382a7a20590935e2e315c83c6fc6117ecc1f1b5",
+      "kind": "general",
+      "en": "What process turns loose sediment into sedimentary rock over time?",
+      "zh": "随着时间推移，什么过程会把松散沉积物变成沉积岩？",
+      "answer_en": "Compaction and cementation",
+      "answer_zh": "压实和胶结",
+      "concept": "earth-science-rock-cycle"
+    },
+    {
+      "id": "q-ee42b7ec5548768abd7534f1404579cf6d21fafd0330ea531ae540778888de22",
+      "kind": "general",
+      "en": "In standard music notation, what does a whole note usually show?",
+      "zh": "在标准乐谱中，全音符通常表示什么？",
+      "answer_en": "A longer note value",
+      "answer_zh": "更长的音符时值",
+      "concept": "music-note-duration"
+    },
+    {
+      "id": "q-deb21618ca980224a072e82a86fde412adde23519b4cb02f14e70679a43edf7e",
+      "kind": "adult",
+      "en": "Which statement is correct about image-based abuse?",
+      "zh": "关于基于影像的虐待，哪项说法正确？",
+      "answer_en": "It can also be done as boasting or as a supposed joke.",
+      "answer_zh": "它也可能出于炫耀或所谓的玩笑而发生。",
+      "concept": "image-based-abuse-does-not-require-revenge-motive",
+      "evidence_fact_ids": [
+        "fact-image-abuse-not-only-revenge"
+      ],
+      "published_date": "2026-12-07"
+    },
+    {
+      "id": "q-50f509b9d7b00b5eb84459c0c36d9ed89ec516f487df16ea350672b3fbe60c92",
+      "kind": "adult",
+      "en": "Which example can count as intimate imagery in this context?",
+      "zh": "在这个语境中，哪一个例子也可能算作亲密影像？",
+      "answer_en": "A person changing clothes in private.",
+      "answer_zh": "一个人在私下换衣服。",
+      "concept": "intimate-images-include-private-nonsexual-activities",
+      "evidence_fact_ids": [
+        "fact-private-activity-intimate-image"
+      ],
+      "published_date": "2026-12-07"
+    },
+    {
+      "id": "q-0467d675a0bac5fa68cd3480d33baff85329163cb807218b47b6f5f5441e2790",
+      "kind": "adult",
+      "en": "What does sextortion mean?",
+      "zh": "什么是色情勒索？",
+      "answer_en": "Blackmail involving intimate imagery.",
+      "answer_zh": "涉及亲密影像的勒索。",
+      "concept": "sextortion-blackmail-intimate-content-definition",
+      "evidence_fact_ids": [
+        "fact-sextortion-definition"
+      ]
+    },
+    {
+      "id": "q-751423f60e59744a8e8c3a58b83fdc5665b29843c988c35c07070feec0b421f4",
+      "kind": "adult",
+      "en": "What is the bladder's main role?",
+      "zh": "膀胱的主要作用是什么？",
+      "answer_en": "It stores urine before release.",
+      "answer_zh": "它在排出前储存尿液。",
+      "concept": "bladder-stores-urine",
+      "evidence_fact_ids": [
+        "fact-bladder-storage"
+      ]
+    },
+    {
+      "id": "q-2769570c7d1ba460c5c542b5ec45ebd93e817e562161f3c30af31b2e710210bd",
+      "kind": "adult",
+      "en": "How may kidney stones form?",
+      "zh": "肾结石可能如何形成？",
+      "answer_en": "When substances in urine crystallise and collect together.",
+      "answer_zh": "当尿液中的物质结晶并聚集在一起时。",
+      "concept": "kidney-stones-urine-crystal-clumps",
+      "evidence_fact_ids": [
+        "fact-kidney-stone-crystals"
+      ]
+    },
+    {
+      "id": "q-a2998c395dd5412d0dff623fc51c0eecd1da035c5ccf050b57cfe911ad22ecae",
+      "kind": "adult",
+      "en": "What is PEP used for in HIV prevention?",
+      "zh": "在 HIV 预防中，PEP 是用来做什么的？",
+      "answer_en": "It is medication used after a possible exposure to help prevent HIV infection.",
+      "answer_zh": "它是暴露后用于帮助预防 HIV 感染的药物。",
+      "concept": "pep-hiv-prevention-after-exposure-definition",
+      "evidence_fact_ids": [
+        "fact-pep-after-exposure"
+      ]
+    },
+    {
+      "id": "q-3549ef704ff537199e9520a346ca3cc7894b4dc7f43fc963efc13a1f7d382a77",
+      "kind": "adult",
+      "en": "How is vasectomy classed?",
+      "zh": "输精管结扎术被归类为什么？",
+      "answer_en": "Permanent contraception.",
+      "answer_zh": "永久性避孕。",
+      "concept": "vasectomy-intended-permanent-contraception",
+      "evidence_fact_ids": [
+        "fact-vasectomy-permanent-category"
+      ]
+    },
+    {
+      "id": "q-2c37f22110f34f90ab51cde00cb86618970d50a4bff0cb5b692e7a02e0fe5d43",
+      "kind": "adult",
+      "en": "What does HIV damage in the immune system?",
+      "zh": "HIV 会损害免疫系统中的什么？",
+      "answer_en": "CD4 cells.",
+      "answer_zh": "CD4 细胞。",
+      "concept": "hiv-damages-cd4-immune-cells",
+      "evidence_fact_ids": [
+        "fact-hiv-cd4-cells"
       ]
     }
   ]

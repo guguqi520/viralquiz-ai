@@ -264,8 +264,63 @@
         "A crack made by wind|风造成的裂缝"
       ],
       0
+    ],
+    [
+      "Which color is the complementary color of blue in standard art color theory?",
+      "在标准艺术色彩理论中，蓝色的互补色是什么？",
+      [
+        "Orange|橙色",
+        "Green|绿色",
+        "Purple|紫色",
+        "Red|红色"
+      ],
+      0
+    ],
+    [
+      "Which pair contains a homophone?",
+      "哪一对包含同音词？",
+      [
+        "flower and flour|flower 和 flour",
+        "table and chair|table 和 chair",
+        "river and mountain|river 和 mountain",
+        "pencil and paper|pencil 和 paper"
+      ],
+      0
+    ],
+    [
+      "What carries sound through air?",
+      "什么让声音在空气中传播？",
+      [
+        "Vibrations|振动",
+        "Moonlight|月光",
+        "Shadow|影子",
+        "Rust|锈迹"
+      ],
+      0
+    ],
+    [
+      "Which atmospheric layer is closest to Earth's surface?",
+      "地球表面最近的大气层是哪一层？",
+      [
+        "Troposphere|对流层",
+        "Stratosphere|平流层",
+        "Mesosphere|中间层",
+        "Thermosphere|热层"
+      ],
+      0
+    ],
+    [
+      "Which set contains only primary colors in traditional art mixing?",
+      "下面哪组只包含传统绘画调色中的三原色？",
+      [
+        "Red, blue, yellow|红、蓝、黄",
+        "Green, orange, purple|绿、橙、紫",
+        "Black, white, gray|黑、白、灰",
+        "Pink, brown, teal|粉、棕、青绿"
+      ],
+      0
     ]
   ],
   "version": "3.5",
-  "updated": "2026-12-06"
+  "updated": "2026-12-07"
 }

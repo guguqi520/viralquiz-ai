@@ -2,309 +2,631 @@
   "schema_version": 1,
   "general": [
     {
-      "ref": "general-gen-006",
+      "ref": "general-g004",
       "record": {
-        "id": "q-eb58b77ea97449832ae77ddd5d9b97e2cbd3d970f2b2923cf7b52a2f4b3ce6bd",
+        "id": "q-481d2a8bfe2e0382cf3109fa8bd18a093a864ee397072953442776aab06d118e",
         "kind": "general",
-        "en": "Which color is the complementary color of blue in standard art color theory?",
-        "zh": "在标准艺术色彩理论中，蓝色的互补色是什么？",
-        "answer_en": "Orange",
-        "answer_zh": "橙色",
-        "concept": "art-complementary-colors"
+        "en": "In English, what does the prefix un- usually mean?",
+        "zh": "在英语中，前缀 un- 通常表示什么？",
+        "answer_en": "Not or opposite of",
+        "answer_zh": "不，或者与……相反",
+        "concept": "language-prefix-un-meaning"
       },
       "row": [
-        "Which color is the complementary color of blue in standard art color theory?",
-        "在标准艺术色彩理论中，蓝色的互补色是什么？",
+        "In English, what does the prefix un- usually mean?",
+        "在英语中，前缀 un- 通常表示什么？",
         [
-          "Orange|橙色",
-          "Green|绿色",
-          "Purple|紫色",
-          "Red|红色"
+          "Not or opposite of|不，或者与……相反",
+          "Very large|非常大",
+          "Past tense|过去时",
+          "Plural form|复数形式"
         ],
         0
       ],
       "explanation": [
-        "On a basic color wheel used in art, blue and orange are opposite each other, so they are complementary colors.",
-        "在常见的艺术色轮上，蓝色和橙色相对，因此它们是互补色。"
+        "The prefix un- often changes a word to mean the opposite or the negative, such as unkind or unfair. The other choices describe different grammar ideas.",
+        "前缀 un- 常把词义变成相反或否定，例如 unkind 和 unfair。其他选项说的是不同的语法概念。"
       ],
       "source_card_ids": [],
-      "validated_at": "2026-12-06T08:07:45+00:00",
+      "validated_at": "2026-12-07T01:43:42+00:00",
       "review": {
         "method": "automated-source-and-duplicate-review",
         "model": "gpt-5.4-mini-2026-03-17",
         "audience_checked": true,
-        "checked_at": "2026-12-06T08:07:53+00:00"
+        "checked_at": "2026-12-07T01:43:49+00:00"
       }
     },
     {
-      "ref": "general-gen-008",
+      "ref": "general-g005",
       "record": {
-        "id": "q-c3ab1a7acffae314237666a98f7a66ab33662e7702f66025c8c91482eb92c6e1",
+        "id": "q-10137a67d7b9e91919cd25b4f146573fecef3b423779f3a0c90d03189dbf3c33",
         "kind": "general",
-        "en": "Which pair contains a homophone?",
-        "zh": "哪一对包含同音词？",
-        "answer_en": "flower and flour",
-        "answer_zh": "flower 和 flour",
-        "concept": "language-homophone-identification"
+        "en": "What is a web browser mainly used for?",
+        "zh": "网页浏览器主要用来做什么？",
+        "answer_en": "Opening and viewing websites",
+        "answer_zh": "打开和查看网站",
+        "concept": "technology-browser-purpose"
       },
       "row": [
-        "Which pair contains a homophone?",
-        "哪一对包含同音词？",
+        "What is a web browser mainly used for?",
+        "网页浏览器主要用来做什么？",
         [
-          "flower and flour|flower 和 flour",
-          "table and chair|table 和 chair",
-          "river and mountain|river 和 mountain",
-          "pencil and paper|pencil 和 paper"
+          "Opening and viewing websites|打开和查看网站",
+          "Printing paper letters|打印纸质信件",
+          "Charging a battery|给电池充电",
+          "Measuring temperature|测量温度"
         ],
         0
       ],
       "explanation": [
-        "Flower and flour are pronounced the same but have different meanings and spellings, so they are homophones.",
-        "flower 和 flour 发音相同，但含义和拼写不同，所以它们是同音词。"
+        "A web browser is software for accessing and viewing web pages. The other options are done by different tools or devices.",
+        "网页浏览器是一种用来访问和查看网页的软件。其他选项需要别的工具或设备。"
       ],
       "source_card_ids": [],
-      "validated_at": "2026-12-06T08:07:45+00:00",
+      "validated_at": "2026-12-07T01:43:43+00:00",
       "review": {
         "method": "automated-source-and-duplicate-review",
         "model": "gpt-5.4-mini-2026-03-17",
         "audience_checked": true,
-        "checked_at": "2026-12-06T08:07:53+00:00"
+        "checked_at": "2026-12-07T01:43:49+00:00"
+      }
+    },
+    {
+      "ref": "general-g006",
+      "record": {
+        "id": "q-51e5ace2548b412d631c41840382a7a20590935e2e315c83c6fc6117ecc1f1b5",
+        "kind": "general",
+        "en": "What process turns loose sediment into sedimentary rock over time?",
+        "zh": "随着时间推移，什么过程会把松散沉积物变成沉积岩？",
+        "answer_en": "Compaction and cementation",
+        "answer_zh": "压实和胶结",
+        "concept": "earth-science-rock-cycle"
+      },
+      "row": [
+        "What process turns loose sediment into sedimentary rock over time?",
+        "随着时间推移，什么过程会把松散沉积物变成沉积岩？",
+        [
+          "Compaction and cementation|压实和胶结",
+          "Melting and freezing|熔化和冻结",
+          "Evaporation and condensation|蒸发和凝结",
+          "Reflection and refraction|反射和折射"
+        ],
+        0
+      ],
+      "explanation": [
+        "Sedimentary rock forms when sediment is pressed together and minerals bind it into rock. The other processes belong to different natural changes.",
+        "沉积岩是沉积物被压实并由矿物胶结后形成的。其他过程属于不同的自然变化。"
+      ],
+      "source_card_ids": [],
+      "validated_at": "2026-12-07T01:43:43+00:00",
+      "review": {
+        "method": "automated-source-and-duplicate-review",
+        "model": "gpt-5.4-mini-2026-03-17",
+        "audience_checked": true,
+        "checked_at": "2026-12-07T01:43:49+00:00"
+      }
+    },
+    {
+      "ref": "general-g007",
+      "record": {
+        "id": "q-ee42b7ec5548768abd7534f1404579cf6d21fafd0330ea531ae540778888de22",
+        "kind": "general",
+        "en": "In standard music notation, what does a whole note usually show?",
+        "zh": "在标准乐谱中，全音符通常表示什么？",
+        "answer_en": "A longer note value",
+        "answer_zh": "更长的音符时值",
+        "concept": "music-note-duration"
+      },
+      "row": [
+        "In standard music notation, what does a whole note usually show?",
+        "在标准乐谱中，全音符通常表示什么？",
+        [
+          "A longer note value|更长的音符时值",
+          "A louder volume|更大的音量",
+          "A higher pitch|更高的音高",
+          "A silence between songs|歌曲之间的静音"
+        ],
+        0
+      ],
+      "explanation": [
+        "A whole note represents a longer duration than shorter notes. It tells you how long to hold the sound, not how loud or high it is.",
+        "全音符表示较长的时值。它说明要持续多久，不表示音量大小或音高高低。"
+      ],
+      "source_card_ids": [],
+      "validated_at": "2026-12-07T01:43:43+00:00",
+      "review": {
+        "method": "automated-source-and-duplicate-review",
+        "model": "gpt-5.4-mini-2026-03-17",
+        "audience_checked": true,
+        "checked_at": "2026-12-07T01:43:49+00:00"
       }
     }
   ],
   "adult": [
     {
-      "ref": "adult-adult-06",
+      "ref": "adult-adult-003",
       "record": {
-        "id": "q-efc235b467e562026b9de4e0265b4c80a1eae0e3fe34018b11806a0f7c21f996",
+        "id": "q-0467d675a0bac5fa68cd3480d33baff85329163cb807218b47b6f5f5441e2790",
         "kind": "adult",
-        "en": "How do kidneys produce urine?",
-        "zh": "肾脏如何产生尿液？",
-        "answer_en": "By filtering the blood",
-        "answer_zh": "通过过滤血液",
-        "concept": "kidney-blood-filtration-urine",
+        "en": "What does sextortion mean?",
+        "zh": "什么是色情勒索？",
+        "answer_en": "Blackmail involving intimate imagery.",
+        "answer_zh": "涉及亲密影像的勒索。",
+        "concept": "sextortion-blackmail-intimate-content-definition",
         "evidence_fact_ids": [
-          "fact-kidney-blood-filtration"
+          "fact-sextortion-definition"
+        ]
+      },
+      "row": {
+        "category": "care",
+        "difficulty": "easy",
+        "question": [
+          "What does sextortion mean?",
+          "什么是色情勒索？"
+        ],
+        "options": [
+          [
+            "Blackmail involving intimate imagery.",
+            "涉及亲密影像的勒索。"
+          ],
+          [
+            "A private conversation about intimacy.",
+            "关于亲密关系的私下交谈。"
+          ],
+          [
+            "A routine sexual health check-up.",
+            "常规性健康检查。"
+          ],
+          [
+            "A type of contraception.",
+            "一种避孕方式。"
+          ]
+        ],
+        "correct": 0,
+        "explanation": [
+          "The card defines sextortion as blackmail involving intimate imagery.",
+          "卡片将色情勒索定义为涉及亲密影像的勒索。"
+        ],
+        "visual": {
+          "kind": "communication",
+          "labels": [
+            [
+              "image",
+              "影像"
+            ],
+            [
+              "note",
+              "字条"
+            ],
+            [
+              "phone",
+              "手机"
+            ]
+          ]
+        },
+        "sources": [
+          "https://www.esafety.gov.au/key-topics/image-based-abuse/faq-about-image-based-abuse"
+        ],
+        "id": "av-daily-20261207-cb225ea3f664f4b6"
+      },
+      "explanation": [
+        "The card defines sextortion as blackmail involving intimate imagery.",
+        "卡片将色情勒索定义为涉及亲密影像的勒索。"
+      ],
+      "source_card_ids": [
+        "fact-sextortion-definition"
+      ],
+      "validated_at": "2026-12-07T01:43:43+00:00",
+      "review": {
+        "method": "automated-source-and-duplicate-review",
+        "model": "gpt-5.4-mini-2026-03-17",
+        "audience_checked": true,
+        "checked_at": "2026-12-07T01:43:54+00:00"
+      }
+    },
+    {
+      "ref": "adult-adult-004",
+      "record": {
+        "id": "q-751423f60e59744a8e8c3a58b83fdc5665b29843c988c35c07070feec0b421f4",
+        "kind": "adult",
+        "en": "What is the bladder's main role?",
+        "zh": "膀胱的主要作用是什么？",
+        "answer_en": "It stores urine before release.",
+        "answer_zh": "它在排出前储存尿液。",
+        "concept": "bladder-stores-urine",
+        "evidence_fact_ids": [
+          "fact-bladder-storage"
         ]
       },
       "row": {
         "category": "anatomy",
         "difficulty": "easy",
         "question": [
-          "How do kidneys produce urine?",
-          "肾脏如何产生尿液？"
+          "What is the bladder's main role?",
+          "膀胱的主要作用是什么？"
         ],
         "options": [
           [
-            "By filtering the blood",
-            "通过过滤血液"
+            "It stores urine before release.",
+            "它在排出前储存尿液。"
           ],
           [
-            "By storing urine for later release",
-            "通过储存尿液以便日后排出"
+            "It makes urine from blood.",
+            "它把血液变成尿液。"
           ],
           [
-            "By pushing urine through the urethra",
-            "通过把尿液推过尿道"
+            "It produces sperm.",
+            "它产生精子。"
           ],
           [
-            "By breaking down food in the stomach",
-            "通过在胃里分解食物"
+            "It absorbs oxygen from the air.",
+            "它从空气中吸收氧气。"
           ]
         ],
         "correct": 0,
         "explanation": [
-          "Kidneys produce urine by filtering the blood.",
-          "肾脏是通过过滤血液来产生尿液的。"
+          "The bladder holds urine before it is released during urination.",
+          "卡片说明，膀胱会在排尿前储存尿液。"
         ],
         "visual": {
           "kind": "care",
           "labels": [
             [
-              "filter",
-              "过滤"
+              "bag",
+              "袋状器官"
             ],
             [
-              "kidney",
-              "肾脏"
+              "drop",
+              "液滴"
+            ],
+            [
+              "clock",
+              "时钟"
             ]
           ]
         },
         "sources": [
           "https://www.healthdirect.gov.au/anatomy/urinary-system"
         ],
-        "id": "av-daily-20261206-af4e4288480cd56c"
+        "id": "av-daily-20261207-ac9f800fc04ea937"
       },
       "explanation": [
-        "Kidneys produce urine by filtering the blood.",
-        "肾脏是通过过滤血液来产生尿液的。"
+        "The bladder holds urine before it is released during urination.",
+        "卡片说明，膀胱会在排尿前储存尿液。"
       ],
       "source_card_ids": [
-        "fact-kidney-blood-filtration"
+        "fact-bladder-storage"
       ],
-      "validated_at": "2026-12-06T08:07:46+00:00",
+      "validated_at": "2026-12-07T01:43:43+00:00",
       "review": {
         "method": "automated-source-and-duplicate-review",
         "model": "gpt-5.4-mini-2026-03-17",
         "audience_checked": true,
-        "checked_at": "2026-12-06T08:07:57+00:00",
-        "display_wording_checked_at": "2026-12-06T08:15:39+00:00"
+        "checked_at": "2026-12-07T01:43:54+00:00"
       }
     },
     {
-      "ref": "adult-adult-07",
+      "ref": "adult-adult-005",
       "record": {
-        "id": "q-4be79cf4afaee382f1acb08f16617f62c2ef529596ba182f10000d7664c702b9",
+        "id": "q-2769570c7d1ba460c5c542b5ec45ebd93e817e562161f3c30af31b2e710210bd",
         "kind": "adult",
-        "en": "What does a ureter connect?",
-        "zh": "输尿管连接什么？",
-        "answer_en": "A kidney with the bladder",
-        "answer_zh": "肾脏和膀胱",
-        "concept": "ureter-connects-kidney-bladder",
+        "en": "How may kidney stones form?",
+        "zh": "肾结石可能如何形成？",
+        "answer_en": "When substances in urine crystallise and collect together.",
+        "answer_zh": "当尿液中的物质结晶并聚集在一起时。",
+        "concept": "kidney-stones-urine-crystal-clumps",
         "evidence_fact_ids": [
-          "fact-ureter-connection"
+          "fact-kidney-stone-crystals"
         ]
       },
       "row": {
-        "category": "anatomy",
-        "difficulty": "easy",
+        "category": "care",
+        "difficulty": "medium",
         "question": [
-          "What does a ureter connect?",
-          "输尿管连接什么？"
+          "How may kidney stones form?",
+          "肾结石可能如何形成？"
         ],
         "options": [
           [
-            "A kidney with the bladder",
-            "肾脏和膀胱"
+            "When substances in urine crystallise and collect together.",
+            "当尿液中的物质结晶并聚集在一起时。"
           ],
           [
-            "The bladder with the outside of the body",
-            "膀胱和身体外部"
+            "When the bladder fills with air.",
+            "当膀胱充满空气时。"
           ],
           [
-            "Two kidneys with each other",
-            "两侧肾脏彼此连接"
+            "When the body makes too much saliva.",
+            "当身体产生过多唾液时。"
           ],
           [
-            "The liver with the bladder",
-            "肝脏和膀胱"
+            "When muscles in the arm tighten.",
+            "当手臂肌肉收紧时。"
           ]
         ],
         "correct": 0,
         "explanation": [
-          "A ureter links a kidney with the bladder.",
-          "输尿管连接肾脏和膀胱。"
+          "Kidney stones may form when substances in urine crystallise and those crystals collect together.",
+          "卡片说明，肾结石可能在尿液中的物质结晶并聚集时形成。"
         ],
         "visual": {
-          "kind": "care",
+          "kind": "test",
           "labels": [
             [
-              "tube",
-              "管道"
+              "cup",
+              "杯子"
             ],
             [
-              "storage",
-              "储存"
+              "crystals",
+              "晶体"
+            ],
+            [
+              "stone",
+              "结石"
             ]
           ]
         },
         "sources": [
           "https://www.healthdirect.gov.au/anatomy/urinary-system"
         ],
-        "id": "av-daily-20261206-05b10a7599ba189d"
+        "id": "av-daily-20261207-1123120c11bdd521"
       },
       "explanation": [
-        "A ureter links a kidney with the bladder.",
-        "输尿管连接肾脏和膀胱。"
+        "Kidney stones may form when substances in urine crystallise and those crystals collect together.",
+        "卡片说明，肾结石可能在尿液中的物质结晶并聚集时形成。"
       ],
       "source_card_ids": [
-        "fact-ureter-connection"
+        "fact-kidney-stone-crystals"
       ],
-      "validated_at": "2026-12-06T08:07:46+00:00",
+      "validated_at": "2026-12-07T01:43:43+00:00",
       "review": {
         "method": "automated-source-and-duplicate-review",
         "model": "gpt-5.4-mini-2026-03-17",
         "audience_checked": true,
-        "checked_at": "2026-12-06T08:07:57+00:00",
-        "display_wording_checked_at": "2026-12-06T08:15:39+00:00"
+        "checked_at": "2026-12-07T01:43:54+00:00"
       }
     },
     {
-      "ref": "adult-adult-08",
+      "ref": "adult-adult-006",
       "record": {
-        "id": "q-a9ae909325b13b3b4eb9a31534673af8f53852100735c1c33c15084aed6d05d8",
+        "id": "q-a2998c395dd5412d0dff623fc51c0eecd1da035c5ccf050b57cfe911ad22ecae",
         "kind": "adult",
-        "en": "What describes long-acting contraception?",
-        "zh": "什么是长效避孕？",
-        "answer_en": "It provides contraception over months or years",
-        "answer_zh": "它能在数月或数年内提供避孕",
-        "concept": "long-acting-contraception-months-years-category",
+        "en": "What is PEP used for in HIV prevention?",
+        "zh": "在 HIV 预防中，PEP 是用来做什么的？",
+        "answer_en": "It is medication used after a possible exposure to help prevent HIV infection.",
+        "answer_zh": "它是暴露后用于帮助预防 HIV 感染的药物。",
+        "concept": "pep-hiv-prevention-after-exposure-definition",
         "evidence_fact_ids": [
-          "fact-long-acting-contraception"
+          "fact-pep-after-exposure"
         ]
       },
       "row": {
         "category": "prevention",
         "difficulty": "easy",
         "question": [
-          "What describes long-acting contraception?",
-          "什么是长效避孕？"
+          "What is PEP used for in HIV prevention?",
+          "在 HIV 预防中，PEP 是用来做什么的？"
         ],
         "options": [
           [
-            "It provides contraception over months or years",
-            "它能在数月或数年内提供避孕"
+            "It is medication used after a possible exposure to help prevent HIV infection.",
+            "它是暴露后用于帮助预防 HIV 感染的药物。"
           ],
           [
-            "It must be taken every day",
-            "它必须每天使用"
+            "It is a vaccine given only before any exposure.",
+            "它是一种只在任何暴露前接种的疫苗。"
           ],
           [
-            "It works only for one sexual encounter",
-            "它只对一次性行为有效"
+            "It is a blood test that confirms infection immediately.",
+            "它是能立即确认感染的血液检测。"
           ],
           [
-            "It is the same thing as emergency contraception",
-            "它和紧急避孕是同一种东西"
+            "It is a treatment for all other STIs.",
+            "它是治疗所有其他性传播感染的药物。"
           ]
         ],
         "correct": 0,
         "explanation": [
-          "Long-acting contraceptive methods provide contraception over months or years.",
-          "长效避孕方法可在数月或数年内提供避孕。"
+          "PEP is medication used after a possible exposure to help prevent HIV infection.",
+          "卡片说明，PEP 是在可能暴露后使用、帮助预防 HIV 感染的药物。"
         ],
         "visual": {
-          "kind": "calendar",
+          "kind": "test",
           "labels": [
             [
-              "months",
-              "数月"
+              "pill",
+              "药片"
             ],
             [
-              "years",
-              "数年"
+              "shield",
+              "盾牌"
+            ],
+            [
+              "clock",
+              "时钟"
+            ]
+          ]
+        },
+        "sources": [
+          "https://www.healthdirect.gov.au/conditions/sexually-transmitted-infections-sti/hiv-infection-and-aids"
+        ],
+        "id": "av-daily-20261207-0d040db058e8a3bc"
+      },
+      "explanation": [
+        "PEP is medication used after a possible exposure to help prevent HIV infection.",
+        "卡片说明，PEP 是在可能暴露后使用、帮助预防 HIV 感染的药物。"
+      ],
+      "source_card_ids": [
+        "fact-pep-after-exposure"
+      ],
+      "validated_at": "2026-12-07T01:43:43+00:00",
+      "review": {
+        "method": "automated-source-and-duplicate-review",
+        "model": "gpt-5.4-mini-2026-03-17",
+        "audience_checked": true,
+        "checked_at": "2026-12-07T01:43:54+00:00"
+      }
+    },
+    {
+      "ref": "adult-adult-007",
+      "record": {
+        "id": "q-3549ef704ff537199e9520a346ca3cc7894b4dc7f43fc963efc13a1f7d382a77",
+        "kind": "adult",
+        "en": "How is vasectomy classed?",
+        "zh": "输精管结扎术被归类为什么？",
+        "answer_en": "Permanent contraception.",
+        "answer_zh": "永久性避孕。",
+        "concept": "vasectomy-intended-permanent-contraception",
+        "evidence_fact_ids": [
+          "fact-vasectomy-permanent-category"
+        ]
+      },
+      "row": {
+        "category": "prevention",
+        "difficulty": "easy",
+        "question": [
+          "How is vasectomy classed?",
+          "输精管结扎术被归类为什么？"
+        ],
+        "options": [
+          [
+            "Permanent contraception.",
+            "永久性避孕。"
+          ],
+          [
+            "Emergency contraception only.",
+            "仅限紧急避孕。"
+          ],
+          [
+            "A hormone-free fertility test.",
+            "无激素的生育力检测。"
+          ],
+          [
+            "A method that prevents all infections.",
+            "一种能预防所有感染的方法。"
+          ]
+        ],
+        "correct": 0,
+        "explanation": [
+          "Vasectomy is classed as permanent contraception.",
+          "卡片说明，输精管结扎术被归类为永久性避孕。"
+        ],
+        "visual": {
+          "kind": "care",
+          "labels": [
+            [
+              "calendar",
+              "日历"
+            ],
+            [
+              "clip",
+              "夹子"
+            ],
+            [
+              "path",
+              "通道"
             ]
           ]
         },
         "sources": [
           "https://www.nhs.uk/contraception/choosing-contraception/how-it-is-used/"
         ],
-        "id": "av-daily-20261206-cfa45635927c16c8"
+        "id": "av-daily-20261207-ddf40473bbbe8a84"
       },
       "explanation": [
-        "Long-acting contraceptive methods provide contraception over months or years.",
-        "长效避孕方法可在数月或数年内提供避孕。"
+        "Vasectomy is classed as permanent contraception.",
+        "卡片说明，输精管结扎术被归类为永久性避孕。"
       ],
       "source_card_ids": [
-        "fact-long-acting-contraception"
+        "fact-vasectomy-permanent-category"
       ],
-      "validated_at": "2026-12-06T08:07:46+00:00",
+      "validated_at": "2026-12-07T01:43:43+00:00",
       "review": {
         "method": "automated-source-and-duplicate-review",
         "model": "gpt-5.4-mini-2026-03-17",
         "audience_checked": true,
-        "checked_at": "2026-12-06T08:07:57+00:00",
-        "display_wording_checked_at": "2026-12-06T08:15:39+00:00"
+        "checked_at": "2026-12-07T01:43:54+00:00"
+      }
+    },
+    {
+      "ref": "adult-adult-008",
+      "record": {
+        "id": "q-2c37f22110f34f90ab51cde00cb86618970d50a4bff0cb5b692e7a02e0fe5d43",
+        "kind": "adult",
+        "en": "What does HIV damage in the immune system?",
+        "zh": "HIV 会损害免疫系统中的什么？",
+        "answer_en": "CD4 cells.",
+        "answer_zh": "CD4 细胞。",
+        "concept": "hiv-damages-cd4-immune-cells",
+        "evidence_fact_ids": [
+          "fact-hiv-cd4-cells"
+        ]
+      },
+      "row": {
+        "category": "testing",
+        "difficulty": "medium",
+        "question": [
+          "What does HIV damage in the immune system?",
+          "HIV 会损害免疫系统中的什么？"
+        ],
+        "options": [
+          [
+            "CD4 cells.",
+            "CD4 细胞。"
+          ],
+          [
+            "Red blood cells.",
+            "红细胞。"
+          ],
+          [
+            "Hair follicles.",
+            "毛囊。"
+          ],
+          [
+            "Bone tissue.",
+            "骨组织。"
+          ]
+        ],
+        "correct": 0,
+        "explanation": [
+          "HIV damages immune defences by destroying CD4 cells, which are immune-system cells.",
+          "卡片说明，HIV 会通过破坏 CD4 细胞来损害免疫防御，CD4 细胞属于免疫系统细胞。"
+        ],
+        "visual": {
+          "kind": "test",
+          "labels": [
+            [
+              "cell",
+              "细胞"
+            ],
+            [
+              "virus",
+              "病毒"
+            ],
+            [
+              "shield",
+              "盾牌"
+            ]
+          ]
+        },
+        "sources": [
+          "https://www.healthdirect.gov.au/conditions/sexually-transmitted-infections-sti/hiv-infection-and-aids"
+        ],
+        "id": "av-daily-20261207-6d24894e709342e6"
+      },
+      "explanation": [
+        "HIV damages immune defences by destroying CD4 cells, which are immune-system cells.",
+        "卡片说明，HIV 会通过破坏 CD4 细胞来损害免疫防御，CD4 细胞属于免疫系统细胞。"
+      ],
+      "source_card_ids": [
+        "fact-hiv-cd4-cells"
+      ],
+      "validated_at": "2026-12-07T01:43:43+00:00",
+      "review": {
+        "method": "automated-source-and-duplicate-review",
+        "model": "gpt-5.4-mini-2026-03-17",
+        "audience_checked": true,
+        "checked_at": "2026-12-07T01:43:54+00:00"
       }
     }
   ],

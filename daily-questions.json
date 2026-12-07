@@ -1,69 +1,69 @@
 {
   "schema_version": 1,
-  "date": "2026-12-06",
-  "publication_id": "1fad3bb3dd382b1d19e74c8e",
+  "date": "2026-12-07",
+  "publication_id": "e191b014662b231b74e1cdd4",
   "general": [
     [
-      "What happens when white light passes through a prism?",
-      "白光通过棱镜时会发生什么？",
+      "Which color is the complementary color of blue in standard art color theory?",
+      "在标准艺术色彩理论中，蓝色的互补色是什么？",
       [
-        "It separates into a spectrum of colors|它分解成彩色光谱",
-        "It turns into sound waves|它变成声波",
-        "It becomes completely dark|它变得完全黑暗",
-        "It changes into radio waves|它变成无线电波"
+        "Orange|橙色",
+        "Green|绿色",
+        "Purple|紫色",
+        "Red|红色"
       ],
       0
     ],
     [
-      "Which layer of Earth is the thinnest?",
-      "地球哪一层最薄？",
+      "Which pair contains a homophone?",
+      "哪一对包含同音词？",
       [
-        "The crust|地壳",
-        "The mantle|地幔",
-        "The outer core|外核",
-        "The inner core|内核"
+        "flower and flour|flower 和 flour",
+        "table and chair|table 和 chair",
+        "river and mountain|river 和 mountain",
+        "pencil and paper|pencil 和 paper"
       ],
       0
     ],
     [
-      "In music, what does the word allegro usually indicate?",
-      "在音乐中，allegro 通常表示什么？",
+      "What carries sound through air?",
+      "什么让声音在空气中传播？",
       [
-        "A fast tempo|快速的速度",
-        "A very soft volume|非常轻的音量",
-        "A repeated silence|重复的静音",
-        "A change to another key|转到另一个调"
+        "Vibrations|振动",
+        "Moonlight|月光",
+        "Shadow|影子",
+        "Rust|锈迹"
       ],
       0
     ],
     [
-      "What is a PDF file commonly used for?",
-      "PDF 文件通常用于什么？",
+      "Which atmospheric layer is closest to Earth's surface?",
+      "地球表面最近的大气层是哪一层？",
       [
-        "Sharing a document that keeps its layout|共享并保留版面的文档",
-        "Running a video game|运行视频游戏",
-        "Storing live camera video only|只存储实时摄像头视频",
-        "Editing a spreadsheet formula automatically|自动编辑电子表格公式"
+        "Troposphere|对流层",
+        "Stratosphere|平流层",
+        "Mesosphere|中间层",
+        "Thermosphere|热层"
       ],
       0
     ],
     [
-      "What is a fossil?",
-      "什么是化石？",
+      "Which set contains only primary colors in traditional art mixing?",
+      "下面哪组只包含传统绘画调色中的三原色？",
       [
-        "Preserved remains or traces of ancient life|古代生物被保存下来的遗体或痕迹",
-        "A newly formed mineral crystal|新形成的矿物晶体",
-        "A type of volcanic gas|一种火山气体",
-        "A crack made by wind|风造成的裂缝"
+        "Red, blue, yellow|红、蓝、黄",
+        "Green, orange, purple|绿、橙、紫",
+        "Black, white, gray|黑、白、灰",
+        "Pink, brown, teal|粉、棕、青绿"
       ],
       0
     ]
   ],
   "adult_ids": [
-    "av-daily-20261206-131745c0b61f6ee4",
-    "av-daily-20261206-50e01b03b28c0bc2",
-    "av-daily-20261206-f947e670cff3fbfb",
-    "av-daily-20261206-e036af81bc2ad99d",
-    "av-daily-20261206-22015f4652001198"
+    "av-daily-20261206-af4e4288480cd56c",
+    "av-daily-20261206-05b10a7599ba189d",
+    "av-daily-20261206-cfa45635927c16c8",
+    "av-daily-20261207-da004a8ff28fbafc",
+    "av-daily-20261207-464b8bd474125e8a"
   ]
 }

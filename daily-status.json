@@ -2,30 +2,29 @@
   "schema_version": 1,
   "status": "published",
   "timezone": "Australia/Perth",
-  "date": "2026-12-06",
-  "published_at": "2026-12-06T08:07:58+00:00",
-  "publication_id": "1fad3bb3dd382b1d19e74c8e",
+  "date": "2026-12-07",
+  "published_at": "2026-12-07T01:43:55+00:00",
+  "publication_id": "e191b014662b231b74e1cdd4",
   "counts": {
     "general": 5,
     "adult": 5
   },
   "bank_counts": {
-    "general": 24,
-    "adult": 125
+    "general": 29,
+    "adult": 130
   },
   "general_ids": [
-    "q-5358e8a42514eb80a5c2482332604ab318da6b9e1c2022134e2639e19dd8efc1",
-    "q-691c3d7025649ce193f6e6b612d10029d23aca569f4d4e3eebb84c3a94f55817",
-    "q-d038f4d2e224069f94de710b8d915fa9b27041154a34fe29a8b1b7a6ecc614fd",
-    "q-87b72d943bfc3c0f464cbc0132bd03c988ccb071f31ac4cfbf71c2d799eece6e",
-    "q-32609be62170d8f1e42c0cb61bf98b5f024b56481023d06909cf8090fb685c17"
+    "q-eb58b77ea97449832ae77ddd5d9b97e2cbd3d970f2b2923cf7b52a2f4b3ce6bd",
+    "q-c3ab1a7acffae314237666a98f7a66ab33662e7702f66025c8c91482eb92c6e1",
+    "q-2fae7acbbf2c4ddddfd18d5cd0c9f6489d0f31ef7e53c499ad25d77cad9fb122",
+    "q-6b6f4546e8e60b32849cde9835308433185172115aafca17ba55af8a0d6091a3",
+    "q-983a210ddf96d6f9fd537820a2c44c73c0926d21917927536e8208b3d6e9e5ae"
   ],
   "adult_ids": [
-    "av-daily-20261206-131745c0b61f6ee4",
-    "av-daily-20261206-50e01b03b28c0bc2",
-    "av-daily-20261206-f947e670cff3fbfb",
-    "av-daily-20261206-e036af81bc2ad99d",
-    "av-daily-20261206-22015f4652001198"
-  ],
-  "corrected_at": "2026-12-06T08:15:39+00:00"
+    "av-daily-20261206-af4e4288480cd56c",
+    "av-daily-20261206-05b10a7599ba189d",
+    "av-daily-20261206-cfa45635927c16c8",
+    "av-daily-20261207-da004a8ff28fbafc",
+    "av-daily-20261207-464b8bd474125e8a"
+  ]
 }
