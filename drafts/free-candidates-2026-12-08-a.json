@@ -1,0 +1,1608 @@
+{
+  "audience": "free",
+  "status": "draft_pending_independent_editorial_review",
+  "publication_authorized": false,
+  "notes": "General-audience offline candidate batch; not part of published question banks. Review facts, translations, difficulty and duplicates before any release.",
+  "questions": [
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "A three-digit lock code is 417. What is the code when its digits are reversed?",
+        "一个三位数密码是417。将数字顺序颠倒后是什么？"
+      ],
+      "options": [
+        [
+          "714",
+          "714"
+        ],
+        [
+          "471",
+          "471"
+        ],
+        [
+          "174",
+          "174"
+        ],
+        [
+          "741",
+          "741"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "Reverse the order: 4, 1, 7 becomes 7, 1, 4.",
+        "把4、1、7的顺序反过来，得到7、1、4。"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "Which part of a plant normally anchors it in the soil?",
+        "植物通常依靠哪个部分固定在土壤中？"
+      ],
+      "options": [
+        [
+          "Petals",
+          "花瓣"
+        ],
+        [
+          "Roots",
+          "根"
+        ],
+        [
+          "Fruit",
+          "果实"
+        ],
+        [
+          "Leaves",
+          "叶"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "Roots anchor most plants and take up water and minerals.",
+        "根通常固定植物，并吸收水分和矿物质。"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "A rectangle has two long edges and two short edges. How many corners does it have?",
+        "一个长方形有两条长边和两条短边。它有几个顶点？"
+      ],
+      "options": [
+        [
+          "2",
+          "2"
+        ],
+        [
+          "6",
+          "6"
+        ],
+        [
+          "4",
+          "4"
+        ],
+        [
+          "8",
+          "8"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "Four sides meet at four corners.",
+        "四条边相交形成四个顶点。"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "What is the usual name for water that falls from clouds as ice crystals?",
+        "从云中以冰晶形式降落的水通常称为什么？"
+      ],
+      "options": [
+        [
+          "Fog",
+          "雾"
+        ],
+        [
+          "Dew",
+          "露"
+        ],
+        [
+          "Rain",
+          "雨"
+        ],
+        [
+          "Snow",
+          "雪"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "Snow consists of ice crystals falling from clouds.",
+        "雪由从云中降落的冰晶组成。"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "Mia reads pages 21 through 25 inclusive. How many pages has she read?",
+        "米娅阅读了第21页至第25页（包括两端）。她读了多少页？"
+      ],
+      "options": [
+        [
+          "5",
+          "5"
+        ],
+        [
+          "4",
+          "4"
+        ],
+        [
+          "6",
+          "6"
+        ],
+        [
+          "25",
+          "25"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "Inclusive counting gives 25 − 21 + 1 = 5.",
+        "包括首尾的计数为25减21再加1，等于5。"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "Which everyday device converts electrical energy primarily into light?",
+        "哪种日常设备主要将电能转换为光能？"
+      ],
+      "options": [
+        [
+          "Electric fan",
+          "电风扇"
+        ],
+        [
+          "LED lamp",
+          "LED灯"
+        ],
+        [
+          "Electric kettle",
+          "电水壶"
+        ],
+        [
+          "Loudspeaker",
+          "扬声器"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "An LED lamp is designed to produce light from electricity.",
+        "LED灯的主要功能是将电能转换为光能。"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "If a film begins at 2:15 pm and lasts 45 minutes, when does it end?",
+        "电影下午2点15分开始，时长45分钟，几点结束？"
+      ],
+      "options": [
+        [
+          "2:45 pm",
+          "下午2点45分"
+        ],
+        [
+          "3:15 pm",
+          "下午3点15分"
+        ],
+        [
+          "3:00 pm",
+          "下午3点"
+        ],
+        [
+          "4:00 pm",
+          "下午4点"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "Adding 45 minutes to 2:15 reaches 3:00.",
+        "2点15分加45分钟，正好是3点。"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "Which sense lets you detect the scent of freshly cut grass?",
+        "哪种感觉能让你感知刚割过的草的气味？"
+      ],
+      "options": [
+        [
+          "Hearing",
+          "听觉"
+        ],
+        [
+          "Sight",
+          "视觉"
+        ],
+        [
+          "Touch",
+          "触觉"
+        ],
+        [
+          "Smell",
+          "嗅觉"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "The nose detects airborne molecules through the sense of smell.",
+        "鼻子通过嗅觉感知空气中的气味分子。"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "Four friends share 12 identical biscuits equally. How many does each get?",
+        "四位朋友平分12块相同的饼干。每人得到几块？"
+      ],
+      "options": [
+        [
+          "3",
+          "3"
+        ],
+        [
+          "2",
+          "2"
+        ],
+        [
+          "4",
+          "4"
+        ],
+        [
+          "6",
+          "6"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "Divide 12 by 4 to obtain 3 biscuits each.",
+        "12除以4，每人得到3块。"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "On a map, which tool explains the meaning of its symbols?",
+        "地图上用于说明各种符号含义的部分叫什么？"
+      ],
+      "options": [
+        [
+          "Scale",
+          "比例尺"
+        ],
+        [
+          "Legend",
+          "图例"
+        ],
+        [
+          "Compass",
+          "指北针"
+        ],
+        [
+          "Border",
+          "图框"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "A map legend defines the symbols used on the map.",
+        "地图图例解释地图上各类符号的含义。"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "A jacket costs $80 before a 25% discount. What is its sale price?",
+        "一件夹克原价80元，打七五折后售价是多少？"
+      ],
+      "options": [
+        [
+          "$20",
+          "20元"
+        ],
+        [
+          "$55",
+          "55元"
+        ],
+        [
+          "$60",
+          "60元"
+        ],
+        [
+          "$75",
+          "75元"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "Twenty-five percent of 80 is 20; subtract it to obtain 60.",
+        "80的25%是20，减去20得到60。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "Why does a metal spoon feel colder than a wooden spoon at the same room temperature?",
+        "同在室温下，为什么金属勺比木勺摸起来更凉？"
+      ],
+      "options": [
+        [
+          "Metal must be at a lower temperature",
+          "金属必然温度更低"
+        ],
+        [
+          "Wood produces heat by itself",
+          "木材自行产生热量"
+        ],
+        [
+          "Metal contains frozen water",
+          "金属内部有冻结的水"
+        ],
+        [
+          "Metal transfers heat from your hand faster",
+          "金属从手部传热更快"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "Metal generally has higher thermal conductivity, so heat leaves your hand faster.",
+        "金属通常导热性更高，因此手部热量流失更快。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "A tank is filled to one-third of its capacity. Adding 18 litres makes it full. What is its capacity?",
+        "一个水箱已装满三分之一，再加18升就满了。容量是多少升？"
+      ],
+      "options": [
+        [
+          "27 L",
+          "27升"
+        ],
+        [
+          "54 L",
+          "54升"
+        ],
+        [
+          "24 L",
+          "24升"
+        ],
+        [
+          "36 L",
+          "36升"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "Eighteen litres represents two-thirds, so the whole is 18 × 3 ÷ 2 = 27.",
+        "18升是总容量的三分之二，所以总容量为27升。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "What causes a lunar eclipse when the Sun, Earth and Moon line up?",
+        "太阳、地球与月球排列时，月食产生的原因是什么？"
+      ],
+      "options": [
+        [
+          "The Moon casts its shadow on Earth",
+          "月球的影子落在地球上"
+        ],
+        [
+          "Earth casts its shadow on the Moon",
+          "地球的影子落在月球上"
+        ],
+        [
+          "The Sun temporarily stops emitting light",
+          "太阳暂时停止发光"
+        ],
+        [
+          "Earth passes through the Moon's atmosphere",
+          "地球穿过月球大气层"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "A lunar eclipse happens when the Moon passes through Earth's shadow.",
+        "月球经过地球的影子时发生月食。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "Three printers each print six pages per minute. At that rate, how long to print 90 pages together?",
+        "三台打印机每台每分钟打印6页，同时打印90页需多久？"
+      ],
+      "options": [
+        [
+          "15 minutes",
+          "15分钟"
+        ],
+        [
+          "6 minutes",
+          "6分钟"
+        ],
+        [
+          "5 minutes",
+          "5分钟"
+        ],
+        [
+          "30 minutes",
+          "30分钟"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "Their combined rate is 18 pages per minute; 90 ÷ 18 = 5.",
+        "总速度为每分钟18页，90除以18等于5分钟。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "In a simple electrical circuit, what happens when the switch opens?",
+        "在简单电路中，开关断开会发生什么？"
+      ],
+      "options": [
+        [
+          "Current doubles",
+          "电流加倍"
+        ],
+        [
+          "The battery gains charge",
+          "电池电量增加"
+        ],
+        [
+          "The wires become magnets permanently",
+          "导线永久变成磁铁"
+        ],
+        [
+          "Current stops flowing",
+          "电流停止流动"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "Opening the switch breaks the conducting path.",
+        "断开开关切断了导电路径。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "A recipe for four servings uses 300 grams of rice. How much is needed for six servings?",
+        "一份四人食谱需要300克米，六人份需要多少克？"
+      ],
+      "options": [
+        [
+          "450 g",
+          "450克"
+        ],
+        [
+          "350 g",
+          "350克"
+        ],
+        [
+          "400 g",
+          "400克"
+        ],
+        [
+          "600 g",
+          "600克"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "Six servings require 6 ÷ 4 times the original amount: 450 grams.",
+        "六人份是原来的1.5倍，因此需要450克。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "During an ordinary day at the beach, what mainly causes the regular rise and fall of the sea level?",
+        "海边通常每天出现的海平面规律涨落，主要由什么引起？"
+      ],
+      "options": [
+        [
+          "Heat from underwater volcanoes",
+          "海底火山的热量"
+        ],
+        [
+          "Gravitational effects of the Moon and Sun",
+          "月球和太阳的引力作用"
+        ],
+        [
+          "Salt dissolving into water",
+          "盐溶解在水中"
+        ],
+        [
+          "Earth's magnetic field",
+          "地球磁场"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "The Moon and Sun create tidal forces that drive the tides.",
+        "月球和太阳产生潮汐力，从而形成潮汐。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "Two dice show a total of nine. If one shows six, what does the other show?",
+        "两枚骰子的点数总和为9，其中一枚是6，另一枚是几？"
+      ],
+      "options": [
+        [
+          "2",
+          "2"
+        ],
+        [
+          "4",
+          "4"
+        ],
+        [
+          "3",
+          "3"
+        ],
+        [
+          "5",
+          "5"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "Subtract six from nine to obtain three.",
+        "9减6等于3。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "What property determines whether a sound is perceived as high-pitched or low-pitched?",
+        "声音听起来音调高或低，主要由哪个属性决定？"
+      ],
+      "options": [
+        [
+          "Duration",
+          "时长"
+        ],
+        [
+          "Loudness",
+          "响度"
+        ],
+        [
+          "Direction",
+          "方向"
+        ],
+        [
+          "Frequency",
+          "频率"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "Higher vibration frequency normally produces a higher pitch.",
+        "振动频率越高，通常音调越高。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "A cube is painted on all faces, then cut into eight equal smaller cubes. How many small cubes have three painted faces?",
+        "一个立方体的六面都涂色，再切成8个相同的小立方体。有几个小立方体的三个面被涂色？"
+      ],
+      "options": [
+        [
+          "8",
+          "8"
+        ],
+        [
+          "4",
+          "4"
+        ],
+        [
+          "0",
+          "0"
+        ],
+        [
+          "6",
+          "6"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "A 2 by 2 by 2 cut places every small cube at an original corner.",
+        "沿三个方向各切成两份，每个小立方体都位于原立方体的顶角。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "Which physical process lets a puddle disappear on a dry, sunny day without draining away?",
+        "在干燥晴天，水坑中的水没有流走却逐渐消失，主要是什么过程？"
+      ],
+      "options": [
+        [
+          "Condensation",
+          "凝结"
+        ],
+        [
+          "Evaporation",
+          "蒸发"
+        ],
+        [
+          "Freezing",
+          "凝固"
+        ],
+        [
+          "Sedimentation",
+          "沉降"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "Liquid water becomes water vapour and enters the air.",
+        "液态水变成水蒸气进入空气。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "A runner completes the first half of a race in 12 minutes and the second half in 18 minutes. What fraction of total time is spent on the first half?",
+        "跑者完成比赛前半程用12分钟，后半程用18分钟。前半程用时占总用时的几分之几？"
+      ],
+      "options": [
+        [
+          "1/2",
+          "二分之一"
+        ],
+        [
+          "3/5",
+          "五分之三"
+        ],
+        [
+          "2/5",
+          "五分之二"
+        ],
+        [
+          "1/3",
+          "三分之一"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "Total time is 30 minutes, and 12/30 simplifies to 2/5.",
+        "总用时30分钟，12/30约分为五分之二。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "What is the role of a decomposer in a food web?",
+        "分解者在食物网中发挥什么作用？"
+      ],
+      "options": [
+        [
+          "Makes sunlight from oxygen",
+          "用氧气制造阳光"
+        ],
+        [
+          "Hunts only living predators",
+          "只捕食活的捕食者"
+        ],
+        [
+          "Prevents all nutrient recycling",
+          "阻止所有养分循环"
+        ],
+        [
+          "Breaks down dead organic matter",
+          "分解死亡的有机物"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "Decomposers break down organic material and help recycle nutrients.",
+        "分解者分解有机物，促进养分循环。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "A bus has 40 seats. Seventy percent are occupied. How many seats are empty?",
+        "一辆公交车有40个座位，70%已有人坐。空座有几个？"
+      ],
+      "options": [
+        [
+          "12",
+          "12"
+        ],
+        [
+          "28",
+          "28"
+        ],
+        [
+          "10",
+          "10"
+        ],
+        [
+          "14",
+          "14"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "Thirty percent remain empty: 40 × 0.30 = 12.",
+        "30%的座位为空，40乘0.30等于12。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "Why can a straw in a glass of water appear bent at the surface?",
+        "为什么插在水杯中的吸管在水面处看起来弯折了？"
+      ],
+      "options": [
+        [
+          "The straw always absorbs water and bends",
+          "吸管总是吸水变弯"
+        ],
+        [
+          "Light changes direction between water and air",
+          "光在水与空气之间改变传播方向"
+        ],
+        [
+          "Water creates a magnetic field",
+          "水产生磁场"
+        ],
+        [
+          "Light travels only through the air",
+          "光只能在空气中传播"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "Refraction at the boundary changes the apparent position of the submerged straw.",
+        "水与空气交界处的光折射改变了水下吸管的视位置。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "A drawer contains five blue socks and five green socks. Without looking, what is the minimum number to draw to guarantee a matching pair?",
+        "抽屉中有5只蓝袜和5只绿袜。不看颜色，至少取几只才能保证有一对同色袜？"
+      ],
+      "options": [
+        [
+          "2",
+          "2"
+        ],
+        [
+          "5",
+          "5"
+        ],
+        [
+          "3",
+          "3"
+        ],
+        [
+          "6",
+          "6"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "With only two colours, the third sock must match at least one earlier sock.",
+        "只有两种颜色，第三只袜子必然与前两只中的至少一只同色。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "What does a closed contour line on a topographic map usually connect?",
+        "地形图中的一条封闭等高线通常连接什么？"
+      ],
+      "options": [
+        [
+          "Points with equal rainfall",
+          "降雨量相同的点"
+        ],
+        [
+          "Roads of equal width",
+          "宽度相同的道路"
+        ],
+        [
+          "Places with equal populations",
+          "人口相同的地点"
+        ],
+        [
+          "Points of equal elevation",
+          "海拔相同的点"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "A contour line connects locations with the same elevation.",
+        "等高线连接海拔相同的位置。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "A shopkeeper buys an item for $40 and sells it for $50. What is the profit as a percentage of cost?",
+        "商家以40元购入商品，以50元卖出。利润占成本的百分比是多少？"
+      ],
+      "options": [
+        [
+          "25%",
+          "25%"
+        ],
+        [
+          "20%",
+          "20%"
+        ],
+        [
+          "10%",
+          "10%"
+        ],
+        [
+          "50%",
+          "50%"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "Profit is 10, which is 10/40 or 25% of the cost.",
+        "利润为10元，占40元成本的25%。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "Why do many desert animals remain in burrows during the hottest hours?",
+        "为什么许多沙漠动物在一天最热的时段待在洞穴中？"
+      ],
+      "options": [
+        [
+          "To increase direct sunlight exposure",
+          "增加阳光直射"
+        ],
+        [
+          "To reduce exposure to heat and water loss",
+          "减少高温暴露和水分流失"
+        ],
+        [
+          "To make sand colder everywhere",
+          "使所有沙子变冷"
+        ],
+        [
+          "To stop their bodies from using oxygen",
+          "停止身体消耗氧气"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "Burrows often offer cooler, more stable conditions that help conserve water.",
+        "洞穴通常提供较凉爽且稳定的环境，有助于保存水分。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "A square garden has an area of 81 square metres. What is the length of fencing needed around its boundary?",
+        "一块正方形花园面积为81平方米，沿边界围栏需要多长？"
+      ],
+      "options": [
+        [
+          "18 m",
+          "18米"
+        ],
+        [
+          "27 m",
+          "27米"
+        ],
+        [
+          "36 m",
+          "36米"
+        ],
+        [
+          "81 m",
+          "81米"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "Each side is 9 metres, and four sides total 36 metres.",
+        "边长为9米，四条边合计36米。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "In a spreadsheet, what does a formula beginning with an equals sign normally do?",
+        "在电子表格中，以等号开头的公式通常有什么作用？"
+      ],
+      "options": [
+        [
+          "Makes the entire document read-only",
+          "将整个文档设为只读"
+        ],
+        [
+          "Deletes all blank cells",
+          "删除所有空白单元格"
+        ],
+        [
+          "Changes the file extension",
+          "更改文件扩展名"
+        ],
+        [
+          "Calculates a result from an expression",
+          "根据表达式计算结果"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "The equals sign commonly marks an expression that the spreadsheet evaluates.",
+        "等号通常标记需要电子表格求值的表达式。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "A bicycle wheel makes ten complete turns while travelling 20 metres without slipping. What is its circumference?",
+        "自行车车轮无滑动行驶20米时恰好转10圈，车轮周长是多少？"
+      ],
+      "options": [
+        [
+          "2 m",
+          "2米"
+        ],
+        [
+          "0.5 m",
+          "0.5米"
+        ],
+        [
+          "10 m",
+          "10米"
+        ],
+        [
+          "4 m",
+          "4米"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "Each complete turn covers one circumference, so 20 ÷ 10 = 2 metres.",
+        "每转一圈前进一个周长，因此20除以10等于2米。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "Why does the same side of the Moon generally face Earth?",
+        "为什么月球通常以同一面朝向地球？"
+      ],
+      "options": [
+        [
+          "It never rotates on its axis",
+          "它从不自转"
+        ],
+        [
+          "Its rotation period matches its orbital period",
+          "自转周期与绕地公转周期相同"
+        ],
+        [
+          "Earth blocks one half of the Moon permanently",
+          "地球永久遮住月球的一半"
+        ],
+        [
+          "The Moon has only one physical surface",
+          "月球只有一个物理表面"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "Synchronous rotation keeps approximately the same lunar hemisphere facing Earth.",
+        "同步自转使月球大致保持同一半球朝向地球。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "A bag contains seven red and three yellow counters. What is the chance of drawing a yellow counter at random?",
+        "袋中有7枚红色和3枚黄色筹码，随机取出一枚黄色筹码的概率是多少？"
+      ],
+      "options": [
+        [
+          "70%",
+          "70%"
+        ],
+        [
+          "10%",
+          "10%"
+        ],
+        [
+          "30%",
+          "30%"
+        ],
+        [
+          "50%",
+          "50%"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "Three of ten equally likely counters are yellow.",
+        "10枚等可能被取出的筹码中有3枚是黄色，因此概率为30%。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "A fair coin is tossed four times. How many equally likely sequences contain exactly two heads?",
+        "一枚公平硬币投掷4次。有多少种等可能序列恰好包含两次正面？"
+      ],
+      "options": [
+        [
+          "4",
+          "4"
+        ],
+        [
+          "8",
+          "8"
+        ],
+        [
+          "12",
+          "12"
+        ],
+        [
+          "6",
+          "6"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "Choose the two head positions from four: 4 × 3 ÷ 2 = 6.",
+        "从4个位置中选择两个正面位置，4乘3除以2等于6。"
+      ],
+      "difficulty": "hard"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "A clock loses three minutes every hour. It is correct at noon. What time does it display at real 5 pm?",
+        "一只钟每小时慢3分钟，中午12点时准确。实际下午5点时它显示几点？"
+      ],
+      "options": [
+        [
+          "4:45 pm",
+          "下午4点45分"
+        ],
+        [
+          "4:57 pm",
+          "下午4点57分"
+        ],
+        [
+          "5:15 pm",
+          "下午5点15分"
+        ],
+        [
+          "4:30 pm",
+          "下午4点30分"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "Over five real hours the clock loses 15 minutes.",
+        "五个实际小时累计慢15分钟，所以显示下午4点45分。"
+      ],
+      "difficulty": "hard"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "Which process transfers heat through a vacuum from the Sun to Earth?",
+        "太阳的热量穿过真空到达地球，主要通过哪种过程？"
+      ],
+      "options": [
+        [
+          "Conduction",
+          "热传导"
+        ],
+        [
+          "Thermal radiation",
+          "热辐射"
+        ],
+        [
+          "Convection",
+          "热对流"
+        ],
+        [
+          "Diffusion of gas",
+          "气体扩散"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "Electromagnetic radiation can carry energy through a vacuum.",
+        "电磁辐射可以在真空中传递能量。"
+      ],
+      "difficulty": "hard"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "Two trains leave towns 180 km apart and travel towards each other at 50 and 70 km/h. When do they meet?",
+        "两列火车从相距180千米的城镇同时出发，相向速度为50和70千米每小时。多久相遇？"
+      ],
+      "options": [
+        [
+          "120 minutes",
+          "120分钟"
+        ],
+        [
+          "60 minutes",
+          "60分钟"
+        ],
+        [
+          "90 minutes",
+          "90分钟"
+        ],
+        [
+          "150 minutes",
+          "150分钟"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "Their closing speed is 120 km/h, so 180 ÷ 120 = 1.5 hours.",
+        "相向速度为每小时120千米，180除以120等于1.5小时。"
+      ],
+      "difficulty": "hard"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "Five people each shake hands with every other person exactly once. How many handshakes occur?",
+        "五个人两两握手，每对人只握一次，共握手多少次？"
+      ],
+      "options": [
+        [
+          "20",
+          "20"
+        ],
+        [
+          "5",
+          "5"
+        ],
+        [
+          "15",
+          "15"
+        ],
+        [
+          "10",
+          "10"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "There are 5 × 4 ordered pairs; each handshake is counted twice, giving 10.",
+        "5乘4得到有序配对数，每次握手被计算两次，因此共有10次。"
+      ],
+      "difficulty": "hard"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "A rectangle has perimeter 50 cm and length 15 cm. What is the length of its diagonal?",
+        "一个长方形周长50厘米，长15厘米。其对角线长是多少？"
+      ],
+      "options": [
+        [
+          "5√13 cm",
+          "5根号13厘米"
+        ],
+        [
+          "25 cm",
+          "25厘米"
+        ],
+        [
+          "10√2 cm",
+          "10根号2厘米"
+        ],
+        [
+          "5√5 cm",
+          "5根号5厘米"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "Its width is 10 cm. Pythagoras gives √(15²+10²) = 5√13.",
+        "宽为10厘米，由勾股定理得到对角线为5根号13厘米。"
+      ],
+      "difficulty": "hard"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "Why does a sealed flexible balloon generally expand when taken from sea level to higher altitude, at unchanged temperature?",
+        "温度不变时，把密封的柔性气球从海平面带到更高海拔，为什么它通常会膨胀？"
+      ],
+      "options": [
+        [
+          "Gravity becomes exactly zero",
+          "重力变为零"
+        ],
+        [
+          "Outside air pressure decreases",
+          "外界气压降低"
+        ],
+        [
+          "More gas enters through the sealed surface",
+          "更多气体穿过密封表面进入"
+        ],
+        [
+          "The number of gas molecules doubles automatically",
+          "气体分子数量自动加倍"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "Lower external pressure allows the trapped gas to expand until forces balance.",
+        "外界气压降低，使密封气体膨胀直到作用力重新平衡。"
+      ],
+      "difficulty": "hard"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "An opaque bag has two white and three black balls. Two are drawn without replacement. What is the probability both are white?",
+        "不透明袋中有2个白球和3个黑球，不放回地连续取出两球。两球均为白球的概率是多少？"
+      ],
+      "options": [
+        [
+          "4/25",
+          "二十五分之四"
+        ],
+        [
+          "2/5",
+          "五分之二"
+        ],
+        [
+          "1/10",
+          "十分之一"
+        ],
+        [
+          "1/5",
+          "五分之一"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "The probability is (2/5) × (1/4) = 1/10.",
+        "概率为五分之二乘四分之一，等于十分之一。"
+      ],
+      "difficulty": "hard"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "A price rises by 20% and then falls by 20% of the new price. Relative to the starting price, what is the result?",
+        "价格先上涨20%，随后按新价格下降20%。相对于原价，结果如何？"
+      ],
+      "options": [
+        [
+          "Unchanged",
+          "不变"
+        ],
+        [
+          "4% higher",
+          "上涨4%"
+        ],
+        [
+          "20% lower",
+          "下降20%"
+        ],
+        [
+          "4% lower",
+          "下降4%"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "Multiplying 1.20 by 0.80 gives 0.96 of the starting price.",
+        "1.20乘0.80等于0.96，即原价的96%。"
+      ],
+      "difficulty": "hard"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "How many different three-letter arrangements can be made from A, B, C and D without repeating a letter?",
+        "从A、B、C、D中选三个字母排列，不重复字母，共有多少种排列？"
+      ],
+      "options": [
+        [
+          "24",
+          "24"
+        ],
+        [
+          "12",
+          "12"
+        ],
+        [
+          "4",
+          "4"
+        ],
+        [
+          "64",
+          "64"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "There are four choices first, three second and two third: 4 × 3 × 2 = 24.",
+        "第一个位置4种选择，第二个3种，第三个2种，共24种。"
+      ],
+      "difficulty": "hard"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "A star is observed through a telescope and appears redshifted relative to its known spectral lines. In the simple Doppler interpretation, what does that suggest?",
+        "望远镜观测到恒星的已知谱线发生红移。按简单多普勒效应解释，这意味着什么？"
+      ],
+      "options": [
+        [
+          "It has stopped emitting light",
+          "它已停止发光"
+        ],
+        [
+          "It is moving away along the line of sight",
+          "它沿视线方向远离观测者"
+        ],
+        [
+          "It is necessarily moving towards Earth",
+          "它必然正向地球靠近"
+        ],
+        [
+          "Its observed spectral lines have shorter wavelengths",
+          "它的观测谱线波长更短"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "Doppler redshift corresponds to longer observed wavelengths and recession along the line of sight.",
+        "多普勒红移对应观测波长变长，以及沿视线方向远离。"
+      ],
+      "difficulty": "hard"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "A cylindrical container's radius is doubled while its height stays constant. By what factor does its volume increase?",
+        "圆柱容器的半径加倍，高度不变。体积变为原来的几倍？"
+      ],
+      "options": [
+        [
+          "2",
+          "2"
+        ],
+        [
+          "8",
+          "8"
+        ],
+        [
+          "4",
+          "4"
+        ],
+        [
+          "16",
+          "16"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "Volume is proportional to the square of radius, so doubling radius multiplies volume by four.",
+        "体积与半径平方成正比，因此半径加倍使体积变为四倍。"
+      ],
+      "difficulty": "hard"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "At a race finish, Ana is ahead of Ben, Chen is behind Ben, and Dana is ahead of Ana. Who finishes second?",
+        "比赛终点，安娜领先本，陈落后于本，达娜领先安娜。谁获得第二名？"
+      ],
+      "options": [
+        [
+          "Ben",
+          "本"
+        ],
+        [
+          "Chen",
+          "陈"
+        ],
+        [
+          "Dana",
+          "达娜"
+        ],
+        [
+          "Ana",
+          "安娜"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "The only order satisfying all clues is Dana, Ana, Ben, Chen.",
+        "满足全部条件的顺序只能是达娜、安娜、本、陈。"
+      ],
+      "difficulty": "hard"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "The mean of five scores is 18. Removing one score of 10 leaves four scores. What is their new mean?",
+        "五个分数的平均值为18，去掉一个10分后，余下四个分数的平均值是多少？"
+      ],
+      "options": [
+        [
+          "20",
+          "20"
+        ],
+        [
+          "16",
+          "16"
+        ],
+        [
+          "18",
+          "18"
+        ],
+        [
+          "22",
+          "22"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "The original sum is 90; subtract 10 and divide 80 by four to obtain 20.",
+        "原总分90，减去10得到80，再除以4等于20。"
+      ],
+      "difficulty": "hard"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "A number leaves remainder 2 when divided by 5 and remainder 1 when divided by 3. What is the smallest positive such number?",
+        "一个数除以5余2，除以3余1。满足条件的最小正整数是多少？"
+      ],
+      "options": [
+        [
+          "2",
+          "2"
+        ],
+        [
+          "7",
+          "7"
+        ],
+        [
+          "12",
+          "12"
+        ],
+        [
+          "17",
+          "17"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "The numbers congruent to 2 modulo 5 begin 2, 7, 12. Seven is the first leaving remainder 1 modulo 3.",
+        "除以5余2的数从2、7、12开始，其中7最先满足除以3余1。"
+      ],
+      "difficulty": "hard"
+    }
+  ]
+}
