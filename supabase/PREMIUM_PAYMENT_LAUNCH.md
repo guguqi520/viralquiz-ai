@@ -159,6 +159,27 @@ The selected **LIVE** Stripe Price ID is
 - Never create a live Webhook Destination targeting the existing 503 staging
   handler. No `sk_live_` or `whsec_` values belong in public GitHub.
 
+## Stage 13 — Trusted customer identity integrity (2026-12-07)
+
+- Added `supabase/migrations/20261207_stripe_customer_identity_hardening.sql`.
+  This adds a composite foreign key across **user ID, Stripe customer ID,
+  and live/test mode** to the shadow subscription table. A subscription
+  must therefore belong to exactly the established trusted mapping in all
+  three dimensions; a matching user alone is insufficient.
+- The migration refuses to install if any historical shadow subscription has
+  no exact customer mapping. It does not clean up or invent owners.
+- Apply manually in the Sydney SQL Editor only after inspecting the script,
+  while `release_control.enabled=false`. A fresh install should return
+  `Stripe customer ownership constraints installed; access remains locked`.
+- This is a data integrity guarantee, NOT proof that Stripe customer links
+  were initially created by an authorized Checkout flow. There is still no
+  live webhook processing, recurring payment authorization, membership
+  entitlement writer or real age assurance.
+- Added offline checks to the normal website CI. No secret keys are needed.
+- Production Stripe webhook delivery must tolerate duplicates and out-of-order
+  events; reconcile each against a fresh Stripe API retrieval, never merely
+  accept event order or email/metadata as proof of ownership.
+
 ## Release blockers (all mandatory)
 1. Confirm **in writing** with the payment processor that the precise
    adult sexual-health EDUCATIONAL quiz/course content is acceptable.
