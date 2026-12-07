@@ -459,6 +459,40 @@ Important limitations:
   stay blocked pending full refund/cancellation lifecycle, independent
   age assurance, provider content approval and private content review.
 
+## Stage 22 — Read-only private database preflight (2026-12-07)
+
+- Added `database-preflight.ts`, a server-side read-only check of the exact
+  Sydney Supabase session pooler hostname, database login, private release
+  OFF status, and the existence of the already installed customer binder and
+  subscription snapshot writer. It never reads customer details or writes.
+- Added an authenticated `customer_database_preflight` action to the TEST
+  Checkout Edge Function, returning `database_ready`, and explicit
+  `checkout_created=false`, `customer_created=false`, and
+  `premium_access_granted=false`. It works while both the TEST customer
+  binding and Checkout feature flags remain unset.
+- Added a bilingual `Check Customer Database (No Writes)` member button.
+  It uses the current in-tab login JWT and displays only verified readiness.
+- To test, add the server-only secret `STRIPE_SHADOW_DB_URL` in the **Sydney
+  Supabase project's Edge Function Secrets**. Use the project session
+  pooler (port 5432) URI containing the correct database password. Avoid
+  using the GitHub repository secret or copying that password into chat.
+- **Caution:** The current private invoker SQL functions require a privileged
+  `postgres` database connection. This credential permits broad database
+  writes and must be strictly kept in Supabase secrets; longer-term use should
+  migrate to a narrower privileged database role and reliable reconciliation.
+- Supabase browser-editor deployment must include three files in the same
+  function: updated `index.ts`, `test-customer.ts`, and
+  `database-preflight.ts`. Do NOT deploy just `index.ts`.
+  Keep `Verify JWT` on, and keep
+  `STRIPE_TEST_CUSTOMER_BINDING_ENABLED` and
+  `PREMIUM_TEST_CHECKOUT_ENABLED` absent.
+- After deployment, log in to the member page and click
+  `Check Customer Database (No Writes)`. A green success verifies
+  DB connectivity + required SQL objects, **not** Stripe Customer binding
+  or any test payment. A failure should lead to server log/config review.
+- The test customer creation branch remains completely disabled.
+  Stripe Checkout, payments, membership grants and course release stay OFF.
+
 ## Release blockers (all mandatory)
 1. Confirm **in writing** with the payment processor that the precise
    adult sexual-health EDUCATIONAL quiz/course content is acceptable.
