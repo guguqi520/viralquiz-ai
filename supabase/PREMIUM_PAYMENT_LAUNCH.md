@@ -340,6 +340,26 @@ Important limitations:
 - Even a successful test-mode subscription does not authorize access to
   private content or prove independent age eligibility or clinical review.
 
+## Test Price selected (2026-12-07)
+
+- Owner supplied Stripe **test** Price ID: `price_1UjrzR6Y3OnFo1tHqECFKaAc`.
+- Owner supplied Stripe **live** Price ID: `price_1Ujr3R6Y3OnFo1tHArDBJBKA`.
+- The test checkout and shadow-sync Edge Functions now require
+  `STRIPE_PREMIUM_TEST_PRICE_ID` to **exactly match** the approved test ID.
+  They additionally query Stripe under an `sk_test_` key to verify the
+  Price is test-mode, active, recurring monthly, AUD 999 cents.
+- Saving this public Price ID in code is not a deployment, subscription
+  activation, or proof of the Stripe object's mode. No Stripe secret has
+  been stored in GitHub. Edge Functions still need separate deployment.
+- The Stripe webhook cannot persist a subscription until a trusted backend
+  has established the test customer-to-user mapping. No fake mappings,
+  public SQL grants, or live payments should be created to bypass this check.
+- Next configuration: confirm the Supabase Edge Function secrets screen
+  and add `STRIPE_PREMIUM_TEST_PRICE_ID` with the exact value shown above.
+  Do not enable `STRIPE_SHADOW_SYNC_ENABLED` or
+  `PREMIUM_TEST_CHECKOUT_ENABLED` yet. Test Stripe key and signing secret
+  must never be shared in chat or committed.
+
 ## Release blockers (all mandatory)
 1. Confirm **in writing** with the payment processor that the precise
    adult sexual-health EDUCATIONAL quiz/course content is acceptable.
