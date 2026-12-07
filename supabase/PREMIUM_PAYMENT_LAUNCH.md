@@ -388,6 +388,31 @@ Important limitations:
 - Never deploy a live Checkout or enable the paid course release as a
   substitute for this test. No real card charges are involved.
 
+## Stage 20 — Stripe TEST price verification from member account (2026-12-07)
+
+- Added a second signed-in member control, **Verify Stripe Test Price**.
+  Unlike the existing connection check, its authenticated Edge Function
+  action calls `stripe.prices.retrieve` with the stored `sk_test_` key.
+- Confirms the exact owner-selected **TEST** Price ID
+  `price_1UjrzR6Y3OnFo1tHqECFKaAc`, an active TEST object,
+  AUD 999 cents, monthly recurring interval of one.
+- The `verify_test_price` action runs **before**
+  `PREMIUM_TEST_CHECKOUT_ENABLED` and calls ONLY Stripe's read method;
+  it never creates a Checkout Session, customer, charge or membership.
+- No Stripe secrets or user access tokens are rendered on the page.
+  Any 401/403, unsupported JWT, CORS, Stripe connection or pricing mismatch
+  produces a visible failure rather than a false success.
+- The logged-in member page and tests are committed to GitHub. The
+  `stripe-premium-test-checkout` Edge Function must be updated independently
+  via Supabase Dashboard Code > Deploy updates, using latest `index.ts`.
+- Keep the Checkout toggle OFF. After successful deployments, sign in
+  at `https://playviralquiz.com/member-login.html`, click the new
+  **Verify Stripe Test Price** button and check for
+  `Stripe TEST price verified: A$9.99/month. No payment created.`
+- The result establishes only TEST Stripe API reachability and matching
+  Price parameters. It does not establish trusted customer mapping,
+  webhook processing, live billing approval or eligibility to view courses.
+
 ## Release blockers (all mandatory)
 1. Confirm **in writing** with the payment processor that the precise
    adult sexual-health EDUCATIONAL quiz/course content is acceptable.
