@@ -33,6 +33,27 @@ def valid(q,source,seen):
         raise ValueError("Duplicate options")
     seen.add(stem)
 
+def audit_existing_questions(old):
+    """Fail closed if existing private history already has duplicate English stems.
+    Check all modules before any OpenAI requests. Never log private content.
+    """
+    seen=set()
+    total=0
+    for chapter in sorted(old):
+        for q in old[chapter]:
+            pair=q.get("question") if isinstance(q,dict) else None
+            if not isinstance(pair,list) or not pair or not isinstance(pair[0],str):
+                raise ValueError("Private history is missing a valid question")
+            stem=norm(pair[0])
+            if len(stem)<12 or any(
+                stem==previous or difflib.SequenceMatcher(
+                    None,stem,previous).ratio()>=.84 for previous in seen
+            ):
+                raise ValueError("Private history contains duplicate/invalid questions")
+            seen.add(stem)
+            total+=1
+    return seen,total
+
 def create(module_title,source,existing,key):
     schema={
       "type":"object","properties":{"questions":{"type":"array","items":{
@@ -119,10 +140,12 @@ def main():
             print("180 private cases already exist. Nothing generated.");return
         if counts!=[N_OLD]*12:
             raise ValueError("Expected exactly 84 existing cases, 7 per chapter")
+        seen,history_count=audit_existing_questions(old)
+        if history_count!=84:
+            raise ValueError("Private question inventory changed")
         if a.mode=="check":
-            print("PREFLIGHT PASS: 84 cases, 12 chapters, private release off. No API calls.");return
+            print("PREFLIGHT PASS: 84 unique cases, 12 chapters, private release off. No API calls.");return
 
-        seen={norm(q["question"][0]) for cases in old.values() for q in cases}
         new=[];spent=0
         reserved=(7000*PRICE_INPUT+MAX_OUTPUT*PRICE_OUTPUT)/1000000
         if 12*reserved>RUN_ESTIMATE_CAP:
