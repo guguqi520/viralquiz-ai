@@ -23,8 +23,7 @@ BEGIN
   ) THEN
     RAISE EXCEPTION 'TEST worker must remain NOLOGIN';
   END IF;
-END;
-$audit_precheck$;
+END $audit_precheck$;
 
 SET LOCAL ROLE vq_stripe_test_worker;
 
@@ -77,8 +76,7 @@ BEGIN
       RAISE NOTICE 'PASS: % rejected (42501)',test.description;
     END;
   END LOOP;
-END;
-$runtime_denials$;
+END $runtime_denials$;
 
 -- Local role switch automatically ends with the transaction.
 ROLLBACK;
