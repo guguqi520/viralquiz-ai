@@ -75,15 +75,14 @@ class SiteWatchdogTests(unittest.TestCase):
     def test_daily_general_missing_from_public_bank(self):
         self.bytes["ai-questions.json"] = json.dumps({"questions": [[2]]}).encode()
         self.update_manifest()
-        with self.assertRaisesRegex(ValueError, "missing from public banks"):
+        with self.assertRaisesRegex(ValueError, "missing from public bank"):
             self.check()
 
-    def test_daily_visual_id_missing_from_public_bank(self):
-        self.bytes["adult-questions.json"] = json.dumps(
-            {"questions": [{"id": "other"}]}).encode()
-        self.update_manifest()
-        with self.assertRaisesRegex(ValueError, "missing from public banks"):
-            self.check()
+    def test_private_adult_ids_remain_metadata_only(self):
+        self.assertNotIn("adult-questions.json", self.bytes)
+        # Historical daily IDs can be validated against status metadata
+        # without loading the adult question content.
+        self.assertEqual(self.check()["verified_file_count"], len(monitor.FILES))
 
     def test_public_bank_count_mismatch(self):
         self.bytes["ai-questions.json"] = json.dumps({"questions": [[1], [2]]}).encode()
@@ -91,11 +90,15 @@ class SiteWatchdogTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "bank counts"):
             self.check()
 
-    def test_duplicate_visual_bank_ids(self):
-        self.bytes["adult-questions.json"] = json.dumps(
-            {"questions": [{"id": "adult-synthetic-1"}] * 2}).encode()
+    def test_duplicate_private_reference_ids_denied(self):
+        daily = json.loads(self.bytes["daily-questions.json"])
+        status = json.loads(self.bytes["daily-status.json"])
+        daily["adult_ids"] = status["adult_ids"] = ["adult-synthetic-1"] * 2
+        status["counts"]["adult"] = 2
+        self.bytes["daily-questions.json"] = json.dumps(daily).encode()
+        self.bytes["daily-status.json"] = json.dumps(status).encode()
         self.update_manifest()
-        with self.assertRaisesRegex(ValueError, "Duplicate public visual"):
+        with self.assertRaisesRegex(ValueError, "mismatched"):
             self.check()
 
     def test_stale_batch_warns_without_failing(self):
