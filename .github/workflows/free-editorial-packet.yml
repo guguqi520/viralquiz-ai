@@ -4,6 +4,9 @@ on:
   workflow_dispatch:
   push:
     paths:
+      - "question_growth.py"
+      - "tests/test_question_growth.py"
+      - "question-growth-config.json"
       - "free_editorial_packet.py"
       - "tests/test_free_editorial_packet.py"
       - "validate_free_editorial_review.py"
