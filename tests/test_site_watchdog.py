@@ -12,10 +12,12 @@ class SiteWatchdogTests(unittest.TestCase):
             if name == "daily-status.json":
                 content = {"schema_version": 1, "status": "published",
                     "publication_id": "batch-test", "date": "2026-12-08",
-                    "counts": {"general": 1, "adult": 1}}
+                    "counts": {"general": 1, "adult": 1},
+                    "adult_ids": ["adult-synthetic-1"]}
             elif name == "daily-questions.json":
                 content = {"schema_version": 1, "publication_id": "batch-test",
-                    "date": "2026-12-08", "general": [[1]], "adult": [[2]]}
+                    "date": "2026-12-08", "general": [[1]],
+                    "adult_ids": ["adult-synthetic-1"]}
             else:
                 content = {"asset": name}
             self.bytes[name] = json.dumps(content).encode()
@@ -48,6 +50,14 @@ class SiteWatchdogTests(unittest.TestCase):
         self.bytes["daily-questions.json"] = json.dumps(daily).encode()
         self.update_manifest()
         with self.assertRaisesRegex(ValueError, "Mixed"):
+            self.check()
+
+    def test_adult_ids_mismatch_denied(self):
+        daily = json.loads(self.bytes["daily-questions.json"])
+        daily["adult_ids"] = ["other-adult-id"]
+        self.bytes["daily-questions.json"] = json.dumps(daily).encode()
+        self.update_manifest()
+        with self.assertRaisesRegex(ValueError, "mismatched"):
             self.check()
 
     def test_stale_batch_warns_without_failing(self):
