@@ -10,6 +10,9 @@ import { recordSignedThreeDayTestReceipt } from "./paid-pass-ingestion.ts";
 import { makePassStripeTestReads } from "./paid-pass-stripe-adapter.ts";
 import { makePrivateTestPaidPassLedger } from "./paid-pass-db-adapter.ts";
 import { paidPassHttpResponse } from "./paid-pass-http.ts";
+import { recordSignedRecurringTestInvoice } from "./recurring-invoice-ingestion.ts";
+import { makeRecurringStripeTestReads } from "./recurring-invoice-stripe-adapter.ts";
+import { makeRecurringPrivateTestLedger } from "./recurring-invoice-db-adapter.ts";
 
 const cryptoProvider = Stripe.createSubtleCryptoProvider();
 const maxBytes = 262144;
@@ -21,7 +24,8 @@ Deno.serve(async (req: Request) => {
 
   // Fail closed by default: not a payments endpoint and not a production webhook.
   if (Deno.env.get("GENERAL_TEST_WEBHOOK_DIAGNOSTICS_ENABLED") !== "true" &&
-      Deno.env.get("GENERAL_TEST_PAID_PASS_INGEST_ENABLED") !== "true")
+      Deno.env.get("GENERAL_TEST_PAID_PASS_INGEST_ENABLED") !== "true" &&
+      Deno.env.get("GENERAL_TEST_RECURRING_INVOICES_INGEST_ENABLED") !== "true")
     return new Response("Test intake disabled", { status: 503, headers });
 
   const key = Deno.env.get("GENERAL_STRIPE_TEST_SECRET_KEY") ?? "";
@@ -76,6 +80,27 @@ Deno.serve(async (req: Request) => {
     );
     // A 2xx response is impossible without a durable and independently
     // verified TEST receipt. No course entitlements are ever granted here.
+    return paidPassHttpResponse(receipt,headers);
+  }
+
+  // MONTHLY/ANNUAL TEST invoices: only accept a Stripe-signed invoice.paid,
+  // re-retrieve the entire invoice/payment chain and commit a private
+  // ID-deduped receipt. Defaults OFF. No charge, product or entitlement grant.
+  if (Deno.env.get("GENERAL_TEST_RECURRING_INVOICES_INGEST_ENABLED") === "true" &&
+      decision === "test_billing_event_unprocessed" &&
+      event.type === "invoice.paid") {
+    const obj=event.data?.object as { id?:unknown };
+    const invoiceId=typeof obj?.id==="string"?obj.id:"";
+    const stripe=new Stripe(key);
+    const receipt=await recordSignedRecurringTestInvoice(
+      {eventId:event.id,eventType:event.type,
+       livemode:event.livemode,invoiceId},
+      makeRecurringStripeTestReads(stripe),
+      makeRecurringPrivateTestLedger(),
+      Date.now(),
+    );
+    // A 200 is impossible without an independently verified durable TEST
+    // invoice receipt; all rejected, stale or failed invoices return 503.
     return paidPassHttpResponse(receipt,headers);
   }
 
