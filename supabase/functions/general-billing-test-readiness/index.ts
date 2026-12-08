@@ -4,7 +4,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import Stripe from "npm:stripe@22.0.0";
 import { withSupabase } from "npm:@supabase/server@1";
 import catalog from "../../general-test-catalog.json" with { type: "json" };
-import { auditInactiveGeneralTestPrice, type CatalogPlan } from "./audit.ts";
+import { auditGeneralTestPrice, type CatalogPlan } from "./audit.ts";
 
 const account = "acct_1Ujciy6Y3OnFo1tH";
 const site = "https://playviralquiz.com";
@@ -54,7 +54,7 @@ export default {
     // The private catalog is shipped with the function, never fetched from
     // a user-supplied URL. Do not accept plan, price or customer IDs in input.
     if (catalog.stripe_account_id !== account ||
-        catalog.status !== "inactive_test_catalog_only" ||
+        catalog.status !== "active_test_catalog_private_only" ||
         catalog.mode !== "stripe_test" ||
         catalog.checkout_enabled !== false ||
         catalog.entitlement_enabled !== false ||
@@ -74,7 +74,7 @@ export default {
           stripe.products.retrieve(item.product_id),
           stripe.prices.retrieve(item.price_id),
         ]);
-        return auditInactiveGeneralTestPrice(item, {
+        return auditGeneralTestPrice(item, {
           id:p.id, active:p.active, livemode:p.livemode,
           metadata:p.metadata,
         },{
