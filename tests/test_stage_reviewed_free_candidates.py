@@ -111,6 +111,41 @@ class StageFreeReviewedTests(unittest.TestCase):
         self.assertNotEqual(staged["review_csv_sha256"],
                             hashlib.sha256(self.csv.read_bytes()).hexdigest())
 
+    def test_duplicate_localized_options_refused_after_review(self):
+        self.complete()
+        canonical = [dict(row) for row in self.original]
+        canonical[0]["option_b_zh"] = canonical[0]["option_a_zh"]
+        self.rows[0]["option_b_zh"] = canonical[0]["option_b_zh"]
+        self.save()
+        with self.assertRaisesRegex(ValueError, "repeated answer choices"):
+            prepare(self.csv, self.output, canonical)
+        self.assertFalse(self.output.exists())
+
+    def test_duplicate_chinese_stem_refused_even_when_approved(self):
+        self.complete()
+        canonical = [dict(row) for row in self.original]
+        canonical[1]["question_zh"] = canonical[0]["question_zh"]
+        self.rows[1]["question_zh"] = canonical[1]["question_zh"]
+        self.rows[1].update({
+            "fact_check": "PASS", "translation_check": "PASS",
+            "play_value_check": "PASS", "editor_decision": "APPROVE",
+            "editor_notes": "",
+        })
+        self.save()
+        with self.assertRaisesRegex(ValueError, "repeated translated stems"):
+            prepare(self.csv, self.output, canonical)
+        self.assertFalse(self.output.exists())
+
+    def test_empty_approved_explanation_refused(self):
+        self.complete()
+        canonical = [dict(row) for row in self.original]
+        canonical[0]["explanation_zh"] = "   "
+        self.rows[0]["explanation_zh"] = "   "
+        self.save()
+        with self.assertRaisesRegex(ValueError, "invalid explanation"):
+            prepare(self.csv, self.output, canonical)
+        self.assertFalse(self.output.exists())
+
     def test_forged_approval_cannot_stage(self):
         self.complete()
         self.rows[0]["suggested_correct_option"] = "Z"
