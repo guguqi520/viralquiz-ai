@@ -1,0 +1,84 @@
+"""Cancellation, refund, dispute and expiration never activate TEST membership."""
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+import unittest
+
+from general_membership_projection import evaluate_test_membership
+
+ROOT = Path(__file__).resolve().parents[1]
+SQL = (ROOT / "supabase/migrations/20261208_general_test_membership_suppressions.sql").read_text()
+USER = "35d6d596-f993-4b6c-9c3e-55cd1f1d841f"
+SUB = "sub_TESTGeneralRecurring"
+NOW = datetime(2026, 12, 8, 12, 0, tzinfo=timezone.utc)
+BASIC = dict(
+    user_id=USER, stripe_subscription_id=SUB, livemode=False,
+    plan_id="general_premium_monthly",
+    period_starts_at=NOW - timedelta(days=3),
+    period_ends_at=NOW + timedelta(days=27),
+)
+
+
+class GeneralTestMembershipSuppressionTests(unittest.TestCase):
+    def probe(self, rows=None, negatives=None, now=NOW):
+        return evaluate_test_membership(
+            USER, SUB, [BASIC] if rows is None else rows,
+            [] if negatives is None else negatives, now,
+        )
+
+    def test_paid_current_period_is_only_a_non_authorizing_candidate(self):
+        value = self.probe()
+        self.assertIs(value["billing_test_candidate"], True)
+        self.assertIs(value["membership_access_allowed"], False)
+        self.assertIs(value["adult_access_allowed"], False)
+        self.assertIn("not_authorization", value["source"])
+
+    def test_any_cancel_refund_dispute_or_failed_renewal_suppresses(self):
+        for reason in ("subscription_cancelled", "invoice_payment_failed",
+                       "charge_refunded", "charge_disputed"):
+            with self.subTest(reason=reason):
+                suppressed = {"user_id": USER,
+                              "stripe_subscription_id": SUB,
+                              "source_type": reason}
+                value = self.probe(negatives=[suppressed])
+                self.assertFalse(value["billing_test_candidate"])
+                self.assertFalse(value["membership_access_allowed"])
+
+    def test_expired_future_cross_user_cross_subscription_and_live_denied(self):
+        self.assertFalse(self.probe(now=NOW + timedelta(days=28))["billing_test_candidate"])
+        self.assertFalse(self.probe(now=NOW - timedelta(days=5))["billing_test_candidate"])
+        for change in (
+            {"user_id": "someone_else"},
+            {"stripe_subscription_id": "sub_other"},
+            {"livemode": True}, {"plan_id": "adult_access"},
+        ):
+            self.assertFalse(self.probe(rows=[dict(BASIC, **change)])["billing_test_candidate"])
+
+    def test_later_invoice_cannot_undo_suppression(self):
+        later = dict(BASIC, period_starts_at=NOW - timedelta(days=1),
+                     period_ends_at=NOW + timedelta(days=30))
+        negative = {"user_id": USER, "stripe_subscription_id": SUB,
+                    "source_type": "charge_refunded"}
+        self.assertFalse(self.probe(rows=[BASIC, later],
+                                    negatives=[negative])["billing_test_candidate"])
+
+    def test_private_db_restrictions_and_invoice_charge_provenance(self):
+        stmts = "\n".join(line.split("--", 1)[0] for line in SQL.splitlines()).upper()
+        self.assertIn("ENABLE ROW LEVEL SECURITY", stmts)
+        self.assertIn("SECURITY INVOKER", stmts)
+        self.assertIn("WITH (SECURITY_INVOKER=TRUE)", stmts)
+        self.assertIn("EVENT_ID TEXT PRIMARY KEY", stmts)
+        self.assertIn("ON CONFLICT(EVENT_ID) DO NOTHING", stmts)
+        self.assertIn("RETURN 'ALREADY_RECORDED'", stmts)
+        self.assertIn("I.STRIPE_CHARGE_ID=P_SOURCE_OBJECT_ID", stmts)
+        self.assertIn("FALSE AS MEMBERSHIP_ACCESS_ALLOWED", stmts)
+        self.assertIn("FALSE AS ADULT_ACCESS_ALLOWED", stmts)
+        self.assertIn("FROM PUBLIC,ANON,AUTHENTICATED", stmts)
+        self.assertIn("TO SERVICE_ROLE", stmts)
+        self.assertNotIn("SECURITY DEFINER", stmts)
+        self.assertNotIn("UPDATE PREMIUM_PRIVATE.", stmts)
+        self.assertNotIn("UPDATE GENERAL_BILLING.RELEASE_CONTROL", stmts)
+        self.assertNotIn("GRANT EXECUTE ON FUNCTION PUBLIC.GENERAL_TEST_RECORD_MEMBERSHIP_SUPPRESSION(\n TEXT,UUID,TEXT,TEXT,TEXT,TEXT) TO AUTHENTICATED", stmts)
+
+
+if __name__ == "__main__":
+    unittest.main()
