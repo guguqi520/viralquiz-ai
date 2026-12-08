@@ -45,7 +45,8 @@ class AdultPrivateBoundaryTests(unittest.TestCase):
         share=(ROOT/"share-adult.html").read_text()
         self.assertNotIn("adultVisualGate()",daily)
         self.assertNotIn("'ai','adultvisual','adult'",social)
-        self.assertIn('premium-library.html',share)
+        self.assertIn('plans.html',share)
+        self.assertNotIn('premium-library.html',share)
         self.assertNotIn('quiz=adultvisual',share)
     def test_public_premium_pages_only_roadmap_not_18_content(self):
         preview=(ROOT/"premium-preview.html").read_text()
@@ -53,7 +54,13 @@ class AdultPrivateBoundaryTests(unittest.TestCase):
         self.assertNotIn('SAMPLE_CASES',preview)
         self.assertNotIn('Try 6 free real-life cases',curriculum)
         self.assertNotIn('Explore free sample',curriculum)
-        self.assertIn('not yet on sale',curriculum)
+        self.assertIn('Payments are not currently enabled.',curriculum)
+        for page in (preview,curriculum,share):
+            self.assertIn('noindex,nofollow',page)
+            self.assertIn('plans.html',page)
+            self.assertNotIn('premium-library.html',page)
+            self.assertNotIn('18+',page)
+            self.assertNotIn('sexual health',page.lower())
     def test_private_content_is_not_accidentally_released(self):
         self.assertNotIn('adult-questions.json',build_site.PUBLIC_JSON)
         self.assertNotIn('adult-sources.json',build_site.PUBLIC_JSON)
