@@ -1,0 +1,103 @@
+"""Read-only 10-minute ViralQuiz public deployment health check.
+
+Checks public HTTPS assets against the LIVE published manifest.
+Does not inspect GitHub HEAD, private Premium content, databases, or keys.
+"""
+from __future__ import annotations
+import hashlib
+import json
+import os
+import re
+import time
+from datetime import datetime
+from urllib.parse import urljoin, urlsplit
+from urllib.request import Request, urlopen
+from zoneinfo import ZoneInfo
+
+BASE = "https://playviralquiz.com/"
+FILES = ("index.html", "questions.js", "ai-questions.json",
+         "adult-questions.json", "daily-status.json", "daily-questions.json",
+         "premium-test.js")
+LIMIT = 12_000_000
+
+def download(name: str) -> bytes:
+    if name != "deployment.json" and name not in FILES:
+        raise ValueError("Unexpected public asset")
+    url = urljoin(BASE, name) + "?health=" + str(int(time.time()))
+    parts = urlsplit(url)
+    if parts.scheme != "https" or parts.hostname != "playviralquiz.com":
+        raise ValueError("Unsafe site URL")
+    request = Request(url, headers={
+        "User-Agent": "ViralQuiz-readonly-watchdog/1.0",
+        "Cache-Control": "no-cache",
+        "Accept-Encoding": "identity",
+    })
+    with urlopen(request, timeout=12) as resp:
+        result = resp.read(LIMIT + 1)
+    if len(result) > LIMIT:
+        raise ValueError("Public asset exceeds size limit")
+    return result
+
+def audit(fetch=download, today=None) -> dict:
+    manifest = json.loads(fetch("deployment.json"))
+    if not isinstance(manifest, dict) or not re.fullmatch(
+            r"[a-f0-9]{40}", str(manifest.get("commit", ""))):
+        raise ValueError("Invalid published deployment manifest")
+    files = manifest.get("files")
+    if not isinstance(files, dict) or any(name not in files for name in FILES):
+        raise ValueError("Missing required public files in deployment manifest")
+    contents = {}
+    for name in FILES:
+        raw = fetch(name)
+        sha = files[name].get("sha256") if isinstance(files[name], dict) else None
+        if not isinstance(sha, str) or hashlib.sha256(raw).hexdigest() != sha:
+            raise ValueError("Live file hash does not match manifest: " + name)
+        contents[name] = raw
+    status = json.loads(contents["daily-status.json"])
+    daily = json.loads(contents["daily-questions.json"])
+    if not isinstance(status, dict) or not isinstance(daily, dict):
+        raise ValueError("Invalid daily publication data")
+    if (status.get("schema_version") != 1 or daily.get("schema_version") != 1
+            or status.get("publication_id") != daily.get("publication_id")
+            or status.get("date") != daily.get("date")):
+        raise ValueError("Mixed or invalid daily publication")
+    if status.get("status") == "published":
+        counts = status.get("counts")
+        if not isinstance(counts, dict) or any(
+            not isinstance(daily.get(group), list)
+            or len(daily[group]) != counts.get(group)
+            for group in ("general", "adult")
+        ):
+            raise ValueError("Published daily batch has mismatched question counts")
+    try:
+        published = datetime.strptime(status["date"], "%Y-%m-%d").date()
+    except (KeyError, TypeError, ValueError) as exc:
+        raise ValueError("Invalid daily date") from exc
+    local_today = today or datetime.now(ZoneInfo("Australia/Perth")).date()
+    if published > local_today:
+        raise ValueError("Public daily batch has a future Perth date")
+    # Publication may legitimately be delayed or stopped by its independent
+    # content-quality/budget gate. An old batch is WARN only, never falsified.
+    age = (local_today - published).days
+    return {
+        "deployment_commit": manifest["commit"],
+        "verified_file_count": len(FILES),
+        "daily_date": str(published),
+        "daily_age_days": age,
+        "daily_status": status.get("status"),
+        "stale_daily_warning": age >= 2,
+    }
+
+if __name__ == "__main__":
+    for attempt in range(2):
+        try:
+            print(json.dumps(audit(), sort_keys=True))
+            if attempt:
+                print("Recovered after transient public network failure.")
+            break
+        except Exception as exc:
+            if attempt:
+                raise SystemExit("Public read-only watchdog FAILED: " + str(exc))
+            print("Read-only site check retrying after transient error: " +
+                  type(exc).__name__)
+            time.sleep(8)
