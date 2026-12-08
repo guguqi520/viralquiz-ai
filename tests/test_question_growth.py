@@ -1,5 +1,6 @@
 """Offline growth goals and human-review gating. Never spend tokens or publish."""
 import copy
+import difflib
 import json
 from pathlib import Path
 import tempfile
@@ -35,6 +36,41 @@ def candidate(n, audience="free", difficulty="medium"):
         item.update({"audience_tag": "adult_18_plus" if n % 4 == 0 else "general",
                      "sources": ["https://example.org/verified-education"]})
     return item
+
+
+class FastDuplicateEquivalence(unittest.TestCase):
+    def test_safe_early_reject_agrees_with_exact_sequence_matcher(self):
+        # The optimized gate must never change decisions around either
+        # cross-bank (.94) or within-batch (.89) thresholds.
+        stems = [
+            "how many corners does a rectangle have",
+            "how many corners does the rectangle have",
+            "how many edges does a triangle have",
+            "puzzling logic problems improve careful reasoning",
+            "puzzling logik problems improve careful reasoning",
+            "an entirely unrelated question about the stars",
+            "a short question",
+            "",
+            "11111111111111111111111111111",
+            "22222222222222222222222222222",
+            "这是一道关于几何的简单推理题",
+            "这是一道关于几何的复杂推理题",
+        ]
+        for a in stems:
+            for b in stems:
+                for threshold in (0.89, 0.94):
+                    exact = difflib.SequenceMatcher(None, a, b).ratio() >= threshold
+                    self.assertEqual(
+                        qg.near_duplicate(a, b, threshold), exact,
+                        (a, b, threshold))
+
+    def test_repeated_digit_templates_still_rejected(self):
+        batch = CandidateValidation.make_batch() if "CandidateValidation" in globals() else None
+        self.assertIsNotNone(batch)
+        batch["questions"][1]["question"][0] = batch["questions"][0]["question"][0]
+        report = qg.assess_batch(batch, "free", [], qg.load_config())
+        self.assertGreater(report["rejected"], 0)
+        self.assertFalse(report["published"])
 
 
 class ConfigAndInventory(unittest.TestCase):
