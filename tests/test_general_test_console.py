@@ -17,6 +17,24 @@ class GeneralTestConsoleTests(unittest.TestCase):
         self.assertTrue(build_site.public_file(ROOT/"general-test-console.js"))
         self.assertIn("general-test-console.js",build_site.VERIFY_FILES)
 
+    def test_sample_is_noindex_all_ages_and_stays_separate_from_premium(self):
+        sample=(ROOT/"general-sandbox-sample.js").read_text()
+        api=(ROOT/"supabase/functions/general-billing-test-sample/index.ts").read_text()
+        self.assertIn('id="sandbox-sample-check"',PAGE)
+        self.assertIn('id="sandbox-sample-result"',PAGE)
+        self.assertIn('src="general-sandbox-sample.js" defer',PAGE)
+        self.assertIn("general-sandbox-sample.js",build_site.VERIFY_FILES)
+        self.assertIn('"get_sample"',sample)
+        self.assertIn("GENERAL_TEST_SAMPLE_ACCESS_ENABLED",api)
+        self.assertIn("general_test_member_preview",api)
+        self.assertIn("withSupabase({auth:\"user\"}",api)
+        self.assertIn("entitlementGranted:false,adultAccess:false",api)
+        self.assertNotIn("premium_course_",api)
+        self.assertNotIn("premium_course_",sample)
+        self.assertNotIn("adult-questions.json",api)
+        self.assertNotIn("sk_test_",sample)
+        self.assertNotIn("service_role",sample)
+
     def test_browser_uses_existing_tab_session_jwt_and_public_key_only(self):
         self.assertIn('viralquiz_auth_tab_session',SCRIPT)
         self.assertIn('"Authorization":"Bearer "+jwt',SCRIPT)
