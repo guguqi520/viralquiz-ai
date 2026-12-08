@@ -36,6 +36,19 @@ def template(text: str) -> str:
     return re.sub(r"\W+", "", text)
 
 
+def near_duplicate(first: str, second: str, threshold: float) -> bool:
+    """Exact SequenceMatcher decision, with safe upper-bound short circuits.
+
+    real_quick_ratio and quick_ratio can overestimate, but NEVER
+    underestimate ratio. A rejected upper bound means full matching cannot
+    reach the threshold; a passing bound still runs the original exact test.
+    """
+    matcher = difflib.SequenceMatcher(None, first, second)
+    return (matcher.real_quick_ratio() >= threshold
+            and matcher.quick_ratio() >= threshold
+            and matcher.ratio() >= threshold)
+
+
 def load_config() -> dict:
     config = json.loads(CONFIG.read_text(encoding="utf-8"))
     if config.get("schema_version") != 1:
@@ -225,10 +238,10 @@ def assess_batch(payload: dict, audience: str,
             reject("duplicate_translated_stem"); continue
         if len(stem) < 18 or stem in known:
             reject("exact_duplicate_or_short"); continue
-        if any(difflib.SequenceMatcher(None, stem, old).ratio() >= .94
+        if any(near_duplicate(stem, old, .94)
                for old in known_long):
             reject("near_duplicate_in_existing_bank"); continue
-        if any(difflib.SequenceMatcher(None, stem, old).ratio() >= .89
+        if any(near_duplicate(stem, old, .89)
                for old in audit_stems):
             reject("near_duplicate_in_candidate_batch"); continue
         # Guard against changing only digits in an identical puzzle template.
