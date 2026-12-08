@@ -40,6 +40,23 @@ class GeneralPaidPassWebhookTests(unittest.TestCase):
         self.assertIn('status: 503',EDGE)
         self.assertNotIn('status: 200',EDGE)
 
+    def test_negative_lifecycle_events_stay_retryable_until_suppression_worker(self):
+        # A signed refund/cancellation alone must not be acknowledged before
+        # independently verified durable suppression is implemented.
+        negative=(
+            "charge.refunded", "charge.dispute.created",
+            "charge.dispute.closed", "invoice.payment_failed",
+            "customer.subscription.deleted", "customer.subscription.updated",
+            "checkout.session.async_payment_failed",
+        )
+        for event in negative:
+            self.assertIn('"'+event+'"', EDGE)
+        self.assertIn('negativeEventTypes.has(event.type)', EDGE)
+        self.assertIn('status:503,headers:{...headers,"Retry-After":"3600"}', EDGE)
+        self.assertLess(EDGE.index('negativeEventTypes.has(event.type)'),
+                        EDGE.index('GENERAL_TEST_STRIPE_API_READONLY_ENABLED'))
+        self.assertNotIn("GENERAL_TEST_SUPPRESSION_INGEST_ENABLED", EDGE)
+
     def test_no_direct_browser_or_adult_access_grant(self):
         for value in ("general_test_bound_user_for_customer",
                       "general_test_paid_pass_reservation_matches",
