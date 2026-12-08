@@ -1,6 +1,7 @@
 """Offline checks for three general membership tiers; no Stripe or Supabase."""
 import unittest
 from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 from general_entitlement_policy import load_general_plans, preview_eligibility
 
@@ -39,6 +40,34 @@ class GeneralEntitlementContractTests(unittest.TestCase):
         self.assertFalse(p["adult_access"])
         self.assertFalse(probe(ends_at=NOW)["billing_test_eligible"])
         self.assertFalse(probe(ends_at=NOW + timedelta(days=10))["billing_test_eligible"])
+
+    def test_three_day_pass_uses_elapsed_utc_time_across_dst(self):
+        zone = ZoneInfo("Australia/Sydney")
+        for start in (datetime(2026, 10, 2, 12, tzinfo=zone),
+                      datetime(2026, 4, 3, 12, tzinfo=zone)):
+            with self.subTest(start=start):
+                end = (start.astimezone(timezone.utc)
+                       + timedelta(hours=72)).astimezone(zone)
+                self.assertTrue(probe(started_at=start, ends_at=end,
+                                      now=start)["billing_test_eligible"])
+                self.assertFalse(probe(started_at=start,
+                                       ends_at=start + timedelta(days=3),
+                                       now=start)["billing_test_eligible"])
+                self.assertFalse(probe(started_at=start, ends_at=end,
+                                       now=end)["billing_test_eligible"])
+
+    def test_invalid_preview_inputs_fail_closed(self):
+        for changes in ({"plan_id": []}, {"payment_status": {}},
+                        {"now": NOW.replace(tzinfo=None)},
+                        {"started_at": datetime.min.replace(
+                            tzinfo=timezone(timedelta(hours=10)))},
+                        {"started_at": datetime.max.replace(tzinfo=timezone.utc),
+                         "ends_at": datetime.max.replace(tzinfo=timezone.utc)}):
+            with self.subTest(changes=changes):
+                result = probe(**changes)
+                self.assertFalse(result["billing_test_eligible"])
+                self.assertFalse(result["premium_access_granted"])
+                self.assertFalse(result["adult_access"])
 
     def test_monthly_and_annual_remain_only_test_previews(self):
         for id in ("general_premium_monthly", "general_premium_annual"):

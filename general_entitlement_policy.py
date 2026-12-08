@@ -65,7 +65,23 @@ def preview_eligibility(
     """
     plans = {p["id"]: p for p in load_general_plans()["plans"]}
     eligible = False
-    if (plan_id in plans
+    # Compare instants, not local wall-clock times: a three-day pass is
+    # exactly 72 elapsed hours even across daylight-saving transitions.
+    try:
+        times = (started_at, ends_at, now)
+        if all(isinstance(t, datetime) and t.tzinfo is not None
+               and t.utcoffset() is not None for t in times):
+            started_at, ends_at, now = (
+                t.astimezone(timezone.utc) for t in times)
+            valid_times = True
+        else:
+            valid_times = False
+    except (TypeError, ValueError, OverflowError):
+        valid_times = False
+    if (valid_times
+            and isinstance(plan_id, str)
+            and isinstance(payment_status, str)
+            and plan_id in plans
             and type(amount_minor) is int
             and amount_minor == plans[plan_id]["amount_minor"]
             and currency == "AUD"
@@ -74,18 +90,15 @@ def preview_eligibility(
             and ownership_verified is True
             and payment_proof_verified is True
             and refund_or_dispute is False
-            and all(isinstance(t, datetime) and t.tzinfo is not None
-                    and t.utcoffset() is not None
-                    for t in (started_at, ends_at, now))
             and started_at <= now < ends_at):
         if plan_id == "general_pass_3d":
-            eligible = (ends_at == started_at + timedelta(days=3)
+            eligible = (ends_at - started_at == timedelta(days=3)
                         and payment_status == "paid")
         else:
             eligible = payment_status == "active"
     return {
         "billing_test_eligible": bool(eligible),
-        "plan_id": plan_id if plan_id in ALLOWED_IDS else "unrecognized",
+        "plan_id": plan_id if isinstance(plan_id, str) and plan_id in ALLOWED_IDS else "unrecognized",
         "currency": "AUD",
         "adult_access": False,
         "premium_access_granted": False,
