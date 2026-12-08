@@ -6,6 +6,8 @@ on:
     paths:
       - "free_editorial_packet.py"
       - "tests/test_free_editorial_packet.py"
+      - "validate_free_editorial_review.py"
+      - "tests/test_validate_free_editorial_review.py"
       - "drafts/free-candidates-*.json"
       - ".github/workflows/free-editorial-packet.yml"
 
@@ -28,7 +30,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Run candidate and export safety tests
-        run: python -m unittest tests.test_question_growth tests.test_free_editorial_packet -v
+        run: python -m unittest tests.test_question_growth tests.test_free_editorial_packet tests.test_validate_free_editorial_review -v
       - name: Build human-only CSV worksheet and manifest
         run: python free_editorial_packet.py --output "${RUNNER_TEMP}/viralquiz-review"
       - name: Store worksheet for human review only
