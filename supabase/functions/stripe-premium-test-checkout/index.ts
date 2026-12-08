@@ -7,6 +7,7 @@ import { withSupabase } from "npm:@supabase/server@^1";
 import { prepareTestCustomer, getVerifiedBoundTestCustomer } from "./test-customer.ts";
 import { checkTestCustomerDatabase } from "./database-preflight.ts";
 import { mayCreateNewTestSubscription } from "./existing-subscriptions.ts";
+import { mayStartTestCheckoutWithSessions } from "./existing-sessions.ts";
 
 const allowedOrigin = "https://playviralquiz.com";
 const APPROVED_TEST_PRICE_ID = "price_1UjrzR6Y3OnFo1tHqECFKaAc";
@@ -203,6 +204,21 @@ const checkout = withSupabase({ auth: "user" }, async (req, ctx) => {
       if (!mayCreateNewTestSubscription(existing, boundCustomerId)) {
         return Response.json({
           error: "Existing or unverified test subscription; checkout blocked",
+          checkout_created: false, premium_access_granted: false,
+        }, { status: 409, headers });
+      }
+      // An open TEST Checkout Session may not have created a Subscription yet.
+      // A separate read-only check blocks another session for this Customer.
+      // This alone is NOT atomic concurrency protection; keep Checkout OFF
+      // until a durable reservation / one-customer lock is independently tested.
+      const openSessions = await stripe.checkout.sessions.list({
+        customer: boundCustomerId,
+        status: "open",
+        limit: 100,
+      });
+      if (!mayStartTestCheckoutWithSessions(openSessions, boundCustomerId)) {
+        return Response.json({
+          error: "Open or unverified test checkout session already exists",
           checkout_created: false, premium_access_granted: false,
         }, { status: 409, headers });
       }
