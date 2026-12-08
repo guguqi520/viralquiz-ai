@@ -1,0 +1,1608 @@
+{
+  "audience": "free",
+  "status": "draft_pending_independent_editorial_review",
+  "publication_authorized": false,
+  "notes": "Second general-audience draft batch; not part of published question banks. Prepared offline, screened against current public banks and batch A. Independent review of facts, translations, difficulty and duplicates is still required.",
+  "questions": [
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "What instrument measures atmospheric pressure?",
+        "测量大气压的仪器是什么？"
+      ],
+      "options": [
+        [
+          "Thermometer",
+          "温度计"
+        ],
+        [
+          "Anemometer",
+          "风速计"
+        ],
+        [
+          "Barometer",
+          "气压计"
+        ],
+        [
+          "Compass",
+          "指南针"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "A barometer measures air pressure, not wind or temperature.",
+        "气压计测量空气压力，而不是风速或温度。"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "Which continent contains the Andes mountain range?",
+        "安第斯山脉位于哪个大洲？"
+      ],
+      "options": [
+        [
+          "South America",
+          "南美洲"
+        ],
+        [
+          "Europe",
+          "欧洲"
+        ],
+        [
+          "Africa",
+          "非洲"
+        ],
+        [
+          "Australia",
+          "澳大利亚"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "The Andes extend along western South America.",
+        "安第斯山脉沿南美洲西部延伸。"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "A crate contains 24 bottles arranged in six equal rows. How many bottles are in each row?",
+        "一个箱子有24瓶饮料，平均排成6行。每行有多少瓶？"
+      ],
+      "options": [
+        [
+          "6",
+          "6"
+        ],
+        [
+          "8",
+          "8"
+        ],
+        [
+          "12",
+          "12"
+        ],
+        [
+          "4",
+          "4"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "Dividing 24 by six gives four.",
+        "24除以6等于4。"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "What is the primary function of a keyboard on a computer?",
+        "计算机键盘的主要用途是什么？"
+      ],
+      "options": [
+        [
+          "Displaying images",
+          "显示图像"
+        ],
+        [
+          "Entering text and commands",
+          "输入文字和指令"
+        ],
+        [
+          "Producing sound",
+          "播放声音"
+        ],
+        [
+          "Cooling the processor",
+          "冷却处理器"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "A keyboard is an input device used to send characters and commands.",
+        "键盘是用于输入字符和指令的设备。"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "Which gas is most abundant in Earth's dry atmosphere?",
+        "地球干燥大气中含量最多的气体是什么？"
+      ],
+      "options": [
+        [
+          "Nitrogen",
+          "氮气"
+        ],
+        [
+          "Oxygen",
+          "氧气"
+        ],
+        [
+          "Argon",
+          "氩气"
+        ],
+        [
+          "Carbon dioxide",
+          "二氧化碳"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "Nitrogen makes up about 78 percent of dry air.",
+        "氮气约占干燥空气的78%。"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "A notebook has 60 blank pages. After writing on 17 different pages, how many blank pages remain?",
+        "一本笔记本有60张空白页，写满17张不同的页面后，还剩多少张空白页？"
+      ],
+      "options": [
+        [
+          "47",
+          "47"
+        ],
+        [
+          "37",
+          "37"
+        ],
+        [
+          "43",
+          "43"
+        ],
+        [
+          "77",
+          "77"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "Subtract 17 used pages from 60.",
+        "用60减去已使用的17页。"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "Which musical instrument normally has black and white keys and strings struck by hammers?",
+        "哪种乐器通常具有黑白琴键，琴槌敲击琴弦发声？"
+      ],
+      "options": [
+        [
+          "Trumpet",
+          "小号"
+        ],
+        [
+          "Acoustic piano",
+          "原声钢琴"
+        ],
+        [
+          "Violin",
+          "小提琴"
+        ],
+        [
+          "Flute",
+          "长笛"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "Pressing acoustic piano keys causes hammers to strike strings.",
+        "按下原声钢琴的琴键会使琴槌敲击琴弦。"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "What is the name of the imaginary line at zero degrees latitude?",
+        "纬度为零度的假想线叫什么？"
+      ],
+      "options": [
+        [
+          "Prime meridian",
+          "本初子午线"
+        ],
+        [
+          "Arctic Circle",
+          "北极圈"
+        ],
+        [
+          "Tropic of Capricorn",
+          "南回归线"
+        ],
+        [
+          "Equator",
+          "赤道"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "The equator separates the Northern and Southern hemispheres.",
+        "赤道将地球分为南半球和北半球。"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "A toy costs 15 dollars. You pay with a 20-dollar note. What change should you receive?",
+        "一个玩具售价15元，支付20元纸币，应找回多少钱？"
+      ],
+      "options": [
+        [
+          "15",
+          "15"
+        ],
+        [
+          "10",
+          "10"
+        ],
+        [
+          "5",
+          "5"
+        ],
+        [
+          "35",
+          "35"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "Twenty minus fifteen is five.",
+        "20减15等于5。"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "Which material is usually attracted most strongly to an ordinary refrigerator magnet?",
+        "以下哪种材料通常最容易被普通冰箱磁铁吸引？"
+      ],
+      "options": [
+        [
+          "Iron",
+          "铁"
+        ],
+        [
+          "Glass",
+          "玻璃"
+        ],
+        [
+          "Dry paper",
+          "干纸"
+        ],
+        [
+          "Wood",
+          "木材"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "Iron is ferromagnetic, unlike the other listed materials.",
+        "铁具有铁磁性，其余选项通常不具备这种性质。"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "Why is a shadow usually shorter near solar noon than early in the morning?",
+        "为什么太阳正午附近的影子通常比清晨短？"
+      ],
+      "options": [
+        [
+          "Earth spins more slowly",
+          "地球自转变慢"
+        ],
+        [
+          "The Sun is higher in the sky",
+          "太阳在天空中的高度角更大"
+        ],
+        [
+          "The object becomes shorter",
+          "物体变短"
+        ],
+        [
+          "Sunlight stops travelling straight",
+          "阳光不再沿直线传播"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "A higher illumination angle produces a shorter shadow on level ground.",
+        "光线入射方向越接近竖直，水平地面上的影子越短。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "A conference has 96 participants. Each table seats eight. How many fully occupied tables are required?",
+        "会议有96人，每桌坐8人，需要多少张坐满的桌子？"
+      ],
+      "options": [
+        [
+          "10",
+          "10"
+        ],
+        [
+          "14",
+          "14"
+        ],
+        [
+          "16",
+          "16"
+        ],
+        [
+          "12",
+          "12"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "Divide 96 by eight to obtain twelve tables.",
+        "96除以8得到12桌。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "What makes a compass needle point roughly north when it is away from nearby magnets?",
+        "远离其他磁铁时，指南针为什么大致指向北方？"
+      ],
+      "options": [
+        [
+          "Earth's magnetic field",
+          "地球磁场"
+        ],
+        [
+          "Earth's gravity alone",
+          "仅由地球引力造成"
+        ],
+        [
+          "The direction of sunlight",
+          "阳光方向"
+        ],
+        [
+          "Atmospheric pressure",
+          "大气压力"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "The magnetic needle aligns with the local magnetic field.",
+        "磁针沿当地磁场方向排列。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "A bookshelf is 90 cm wide. Books each occupy 6 cm of shelf space. How many fit side by side?",
+        "书架宽90厘米，每本书占6厘米，能并排放多少本？"
+      ],
+      "options": [
+        [
+          "12",
+          "12"
+        ],
+        [
+          "16",
+          "16"
+        ],
+        [
+          "15",
+          "15"
+        ],
+        [
+          "18",
+          "18"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "Ninety divided by six is fifteen.",
+        "90除以6等于15。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "Which part of a microscope gathers light from the specimen to form the initial magnified image?",
+        "显微镜中哪个部件收集标本光线并形成初级放大图像？"
+      ],
+      "options": [
+        [
+          "Stage clip",
+          "载物台夹"
+        ],
+        [
+          "Base",
+          "底座"
+        ],
+        [
+          "Focus knob",
+          "调焦旋钮"
+        ],
+        [
+          "Objective lens",
+          "物镜"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "The objective lens forms the initial magnified image.",
+        "物镜形成初级放大图像。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "A water bill charges 12 dollars as a fixed fee plus 2 dollars per unit. What is the charge for nine units?",
+        "水费包含12元固定费用，每单位另收2元。使用9单位应付多少元？"
+      ],
+      "options": [
+        [
+          "18",
+          "18"
+        ],
+        [
+          "30",
+          "30"
+        ],
+        [
+          "24",
+          "24"
+        ],
+        [
+          "36",
+          "36"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "Add the fixed charge to nine times two: 12 + 18 = 30.",
+        "固定费用加使用费，即12加18等于30。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "When salt dissolves in water without a chemical reaction, where is the salt?",
+        "食盐溶于水且没有发生化学反应时，食盐在哪里？"
+      ],
+      "options": [
+        [
+          "It has vanished from existence",
+          "已经不存在"
+        ],
+        [
+          "Its ions are dispersed throughout the solution",
+          "其离子分散在溶液中"
+        ],
+        [
+          "It all becomes oxygen",
+          "全部变成氧气"
+        ],
+        [
+          "It floats only on the surface",
+          "仅漂浮于水面"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "Dissolved sodium chloride separates into ions distributed in the liquid.",
+        "溶解的氯化钠分离成离子，分布于液体中。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "A package weighing 2.4 kg is divided into three portions of equal mass. How many grams are in one portion?",
+        "一个重2.4千克的包裹平均分成三份，每份多少克？"
+      ],
+      "options": [
+        [
+          "800",
+          "800"
+        ],
+        [
+          "80",
+          "80"
+        ],
+        [
+          "600",
+          "600"
+        ],
+        [
+          "1200",
+          "1200"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "Convert 2.4 kilograms to 2400 grams and divide by three.",
+        "2.4千克等于2400克，再除以3。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "Which feature distinguishes an archipelago from a single island?",
+        "群岛与单个岛屿的主要区别是什么？"
+      ],
+      "options": [
+        [
+          "It must contain a volcano",
+          "它必须有火山"
+        ],
+        [
+          "It has no coastline",
+          "它没有海岸线"
+        ],
+        [
+          "It is a group of islands",
+          "它由多个岛屿组成"
+        ],
+        [
+          "It is always artificial",
+          "它一定是人工建造的"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "An archipelago is a group or chain of islands.",
+        "群岛是由一组或一系列岛屿构成的。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "At a market, three identical notebooks cost 18 dollars in total. At the same unit price, what do seven cost?",
+        "市场上三本相同笔记本共18元，按相同单价购买七本要多少元？"
+      ],
+      "options": [
+        [
+          "36",
+          "36"
+        ],
+        [
+          "48",
+          "48"
+        ],
+        [
+          "54",
+          "54"
+        ],
+        [
+          "42",
+          "42"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "Each notebook costs six dollars, so seven cost 42.",
+        "每本6元，7本共42元。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "Why can sound not travel through a perfect vacuum?",
+        "为什么声音无法在完全真空中传播？"
+      ],
+      "options": [
+        [
+          "There are no particles to transmit the vibration",
+          "没有粒子传递振动"
+        ],
+        [
+          "Gravity disappears",
+          "引力消失"
+        ],
+        [
+          "Light absorbs every sound",
+          "光吸收所有声音"
+        ],
+        [
+          "Time stops",
+          "时间停止"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "Mechanical sound waves require a material medium.",
+        "声波属于机械波，需要介质传播。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "A delivery truck travels 72 km in 90 minutes at a steady speed. What is its speed in km/h?",
+        "货车以恒定速度行驶90分钟共72千米，时速多少千米？"
+      ],
+      "options": [
+        [
+          "60",
+          "60"
+        ],
+        [
+          "54",
+          "54"
+        ],
+        [
+          "108",
+          "108"
+        ],
+        [
+          "48",
+          "48"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "Ninety minutes is 1.5 hours, and 72 divided by 1.5 is 48.",
+        "90分钟等于1.5小时，72除以1.5等于48。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "Which process turns water vapour into liquid droplets on a cool surface?",
+        "水蒸气在冷表面变成液滴属于什么过程？"
+      ],
+      "options": [
+        [
+          "Sublimation",
+          "升华"
+        ],
+        [
+          "Condensation",
+          "凝结"
+        ],
+        [
+          "Melting",
+          "熔化"
+        ],
+        [
+          "Combustion",
+          "燃烧"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "Condensation is the transition from gas to liquid.",
+        "凝结是物质从气态转变为液态的过程。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "A box contains 40 cards numbered from 1 to 40. How many cards display a multiple of six?",
+        "盒中有编号1至40的40张卡片，其中多少张是6的倍数？"
+      ],
+      "options": [
+        [
+          "5",
+          "5"
+        ],
+        [
+          "7",
+          "7"
+        ],
+        [
+          "6",
+          "6"
+        ],
+        [
+          "8",
+          "8"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "The multiples are 6, 12, 18, 24, 30 and 36.",
+        "这些倍数为6、12、18、24、30、36。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "Which mechanism allows an ordinary lever to reduce the effort needed to lift a load?",
+        "普通杠杆通过什么机制减小抬起重物所需的力？"
+      ],
+      "options": [
+        [
+          "A longer effort arm increases mechanical advantage",
+          "更长的动力臂增加机械优势"
+        ],
+        [
+          "It removes the object's mass",
+          "它消除物体的质量"
+        ],
+        [
+          "It generates energy from nothing",
+          "它凭空产生能量"
+        ],
+        [
+          "It switches off gravity",
+          "它关闭引力"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "Increasing the effort arm relative to the load arm reduces the required force.",
+        "相对于阻力臂增大动力臂，可以减小所需的力。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "Two friends split a bill in the ratio 2 to 3. If the total is 75 dollars, what is the larger share?",
+        "两位朋友按2比3分摊75元账单，较大的份额是多少元？"
+      ],
+      "options": [
+        [
+          "30",
+          "30"
+        ],
+        [
+          "45",
+          "45"
+        ],
+        [
+          "35",
+          "35"
+        ],
+        [
+          "50",
+          "50"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "The larger share is three fifths of 75, or 45.",
+        "较大份额是75的五分之三，即45。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "What distinguishes a renewable resource such as sunlight from a finite fossil fuel?",
+        "太阳能等可再生资源与有限化石燃料的主要区别是什么？"
+      ],
+      "options": [
+        [
+          "It produces unlimited power instantly",
+          "它能瞬间产生无限电力"
+        ],
+        [
+          "It has no environmental impact",
+          "它没有任何环境影响"
+        ],
+        [
+          "It never needs equipment",
+          "它永远不需要设备"
+        ],
+        [
+          "It is replenished on human timescales",
+          "它能在人类时间尺度内得到补充"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "Renewable resources are naturally replenished on relevant human timescales.",
+        "可再生资源能够在人类相关时间尺度内自然补充。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "A floor measures 4 m by 5 m. Square tiles cover one quarter of a square metre each. Ignoring waste, how many tiles are needed?",
+        "地面长4米宽5米，每块方砖覆盖四分之一平方米。不计损耗，需要多少块？"
+      ],
+      "options": [
+        [
+          "20",
+          "20"
+        ],
+        [
+          "40",
+          "40"
+        ],
+        [
+          "80",
+          "80"
+        ],
+        [
+          "100",
+          "100"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "The floor area is 20 square metres; dividing by 0.25 gives 80.",
+        "地面面积20平方米，除以0.25得到80块。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "Why does stirring usually help sugar dissolve faster in a cup of water?",
+        "为什么搅拌通常能让糖在水中溶解得更快？"
+      ],
+      "options": [
+        [
+          "It changes sugar into salt",
+          "它把糖变成盐"
+        ],
+        [
+          "It reduces water volume to zero",
+          "它使水的体积变为零"
+        ],
+        [
+          "It brings fresh solvent into contact with the sugar",
+          "它使新的溶剂接触糖的表面"
+        ],
+        [
+          "It creates sugar molecules",
+          "它创造糖分子"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "Stirring helps transport dissolved sugar away from the solid surface.",
+        "搅拌有助于把已溶解的糖从固体表面带走。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "A camera stores 240 photos using 1.2 GB. If each photo has the same size, how many fit in 3 GB?",
+        "相机保存240张照片占1.2GB。每张大小相同，3GB可保存多少张？"
+      ],
+      "options": [
+        [
+          "600",
+          "600"
+        ],
+        [
+          "480",
+          "480"
+        ],
+        [
+          "720",
+          "720"
+        ],
+        [
+          "300",
+          "300"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "The capacity is 200 photos per GB, so three GB hold 600.",
+        "每GB可存200张，因此3GB可存600张。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "Why are many coastal areas less subject to extreme daily temperature swings than inland deserts?",
+        "为什么许多沿海地区的昼夜温差比内陆沙漠小？"
+      ],
+      "options": [
+        [
+          "Ocean water cannot absorb heat",
+          "海水不能吸收热量"
+        ],
+        [
+          "Coasts receive no sunlight",
+          "海岸没有阳光"
+        ],
+        [
+          "Sand stays at constant temperature",
+          "沙子的温度恒定"
+        ],
+        [
+          "Water has a relatively high heat capacity",
+          "水的比热容相对较高"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "Large bodies of water warm and cool relatively slowly, moderating temperature.",
+        "大片水体升温和降温较慢，有助于调节温度。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "An exhibition ticket is 16 dollars per adult and 9 dollars per child. What is the total for two adults and three children?",
+        "展览成人票16元，儿童票9元，两名成人和三名儿童共需多少元？"
+      ],
+      "options": [
+        [
+          "50",
+          "50"
+        ],
+        [
+          "59",
+          "59"
+        ],
+        [
+          "57",
+          "57"
+        ],
+        [
+          "63",
+          "63"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "Two adult tickets cost 32 and three child tickets cost 27, totaling 59.",
+        "两张成人票32元，三张儿童票27元，共59元。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "Which process separates different liquids in a mixture by their differing boiling behaviour?",
+        "利用混合液中不同液体的沸腾性质进行分离的过程是什么？"
+      ],
+      "options": [
+        [
+          "Distillation",
+          "蒸馏"
+        ],
+        [
+          "Filtration through paper",
+          "滤纸过滤"
+        ],
+        [
+          "Magnetic separation",
+          "磁选"
+        ],
+        [
+          "Sieving",
+          "筛分"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "Distillation uses vaporisation and condensation to separate components.",
+        "蒸馏利用汽化与冷凝分离不同组分。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "A square frame has a perimeter of 36 cm. A second square has sides twice as long. What is the second square's area?",
+        "一个正方形框周长36厘米。另一个正方形边长是其两倍，第二个正方形面积是多少平方厘米？"
+      ],
+      "options": [
+        [
+          "162",
+          "162"
+        ],
+        [
+          "72",
+          "72"
+        ],
+        [
+          "324",
+          "324"
+        ],
+        [
+          "144",
+          "144"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "The first side is nine, so the second side is 18 and its area is 324.",
+        "第一个边长9，第二个边长18，面积324。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "What is the main reason a conventional glass greenhouse can become warmer than its surroundings in sunshine?",
+        "传统玻璃温室在阳光下比周围环境温暖的主要原因是什么？"
+      ],
+      "options": [
+        [
+          "Glass creates heat from nothing",
+          "玻璃凭空产生热量"
+        ],
+        [
+          "The enclosure limits convective exchange with cooler outside air",
+          "围护结构限制与较冷外界空气的对流交换"
+        ],
+        [
+          "Air inside loses all heat instantly",
+          "内部空气瞬间失去热量"
+        ],
+        [
+          "Sunlight is completely blocked",
+          "阳光被完全阻挡"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "Sunlight heats the interior, and the enclosure reduces heat loss through air exchange.",
+        "阳光加热内部，围护结构减少空气交换造成的热量损失。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "A workshop makes 18 pieces per hour, but 1 out of every 9 is rejected. Over five hours, how many usable pieces remain?",
+        "工坊每小时生产18件，每9件中恰有1件不合格。5小时后有多少合格品？"
+      ],
+      "options": [
+        [
+          "90",
+          "90"
+        ],
+        [
+          "72",
+          "72"
+        ],
+        [
+          "85",
+          "85"
+        ],
+        [
+          "80",
+          "80"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "Ninety pieces are made, ten rejected, leaving 80.",
+        "共生产90件，其中10件不合格，剩80件。"
+      ],
+      "difficulty": "hard"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "A spacecraft in a circular orbit has a continuously changing velocity vector even if its speed is constant. Why?",
+        "航天器在圆轨道上运行，速率恒定但速度矢量不断变化，原因是什么？"
+      ],
+      "options": [
+        [
+          "Its direction of motion continuously changes",
+          "运动方向不断改变"
+        ],
+        [
+          "Its mass becomes zero",
+          "质量变为零"
+        ],
+        [
+          "No force acts on it",
+          "没有力作用于它"
+        ],
+        [
+          "Its orbit is a straight line",
+          "轨道是直线"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "Velocity includes direction as well as magnitude; circular motion continually changes direction.",
+        "速度包含大小和方向，圆周运动的方向不断变化。"
+      ],
+      "difficulty": "hard"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "A committee needs one chair and one secretary chosen from six people, with no person holding both roles. How many assignments are possible?",
+        "委员会从6人中选主席和秘书各一名，不得兼任，有多少种安排？"
+      ],
+      "options": [
+        [
+          "15",
+          "15"
+        ],
+        [
+          "36",
+          "36"
+        ],
+        [
+          "12",
+          "12"
+        ],
+        [
+          "30",
+          "30"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "There are six choices for chair and five remaining choices for secretary, giving 30.",
+        "主席有6种选择，秘书剩5种，共30种。"
+      ],
+      "difficulty": "hard"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "A tap fills a tank in four hours and a second tap fills the same tank in six hours. How long do both take together at constant rates?",
+        "一个水龙头4小时注满水箱，另一个6小时注满。两者同时以恒定速度注水，需要多久？"
+      ],
+      "options": [
+        [
+          "2 hours 30 minutes",
+          "2小时30分钟"
+        ],
+        [
+          "3 hours",
+          "3小时"
+        ],
+        [
+          "2 hours 24 minutes",
+          "2小时24分钟"
+        ],
+        [
+          "5 hours",
+          "5小时"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "Their combined rate is 1/4 + 1/6 = 5/12 tank per hour, so time is 12/5 hours.",
+        "合计速度为每小时5/12箱，因此时间为12/5小时。"
+      ],
+      "difficulty": "hard"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "Why does a distant galaxy's light generally take longer to reach Earth than light from the nearby Moon?",
+        "为什么遥远星系的光通常比附近月球反射的光需要更久才能到达地球？"
+      ],
+      "options": [
+        [
+          "Galaxies emit no light",
+          "星系不发光"
+        ],
+        [
+          "Light travels at a finite speed and the distance is much greater",
+          "光速有限且距离远得多"
+        ],
+        [
+          "Moonlight travels infinitely fast",
+          "月光速度无限大"
+        ],
+        [
+          "Light slows to a stop outside the Solar System",
+          "光在太阳系外停止传播"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "Light requires travel time, which increases with distance in this comparison.",
+        "光传播需要时间，在此比较中距离越远所需时间越长。"
+      ],
+      "difficulty": "hard"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "A box contains 12 equally likely numbered tokens from 1 to 12. What is the probability of selecting a number divisible by either three or four?",
+        "盒中有编号1至12的12个等概率筹码，抽到能被3或4整除的数字的概率是多少？"
+      ],
+      "options": [
+        [
+          "7/12",
+          "十二分之七"
+        ],
+        [
+          "1/3",
+          "三分之一"
+        ],
+        [
+          "2/3",
+          "三分之二"
+        ],
+        [
+          "1/2",
+          "二分之一"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "The qualifying numbers are 3, 4, 6, 8, 9 and 12: six of twelve.",
+        "符合条件的是3、4、6、8、9、12，共12个中的6个。"
+      ],
+      "difficulty": "hard"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "If a sealed rigid container of ideal gas is heated while the amount of gas stays fixed, what happens to its pressure?",
+        "一个密闭刚性容器中装有理想气体，气体量不变时加热，压强如何变化？"
+      ],
+      "options": [
+        [
+          "It increases",
+          "升高"
+        ],
+        [
+          "It decreases",
+          "降低"
+        ],
+        [
+          "It remains exactly constant",
+          "保持完全不变"
+        ],
+        [
+          "It becomes zero",
+          "变为零"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "At fixed volume and amount, ideal gas pressure is proportional to absolute temperature.",
+        "体积与气体量不变时，理想气体压强与绝对温度成正比。"
+      ],
+      "difficulty": "hard"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "A triangle has side lengths 7, 24 and 25 cm. What is its area?",
+        "一个三角形三边分别为7、24、25厘米，面积是多少平方厘米？"
+      ],
+      "options": [
+        [
+          "168",
+          "168"
+        ],
+        [
+          "72",
+          "72"
+        ],
+        [
+          "84",
+          "84"
+        ],
+        [
+          "96",
+          "96"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "Since 7 squared plus 24 squared equals 25 squared, the triangle is right-angled; its area is 7 × 24 / 2.",
+        "7的平方加24的平方等于25的平方，因此是直角三角形，面积为7乘24除2。"
+      ],
+      "difficulty": "hard"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "Three positive integers are consecutive and their product is 120. What is the largest integer?",
+        "三个连续正整数的乘积为120，最大的整数是多少？"
+      ],
+      "options": [
+        [
+          "5",
+          "5"
+        ],
+        [
+          "6",
+          "6"
+        ],
+        [
+          "8",
+          "8"
+        ],
+        [
+          "10",
+          "10"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "Four times five times six equals 120.",
+        "4乘5乘6等于120。"
+      ],
+      "difficulty": "hard"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "An object floats motionless in water without touching the container. How does the buoyant force compare with its weight?",
+        "物体静止漂浮在水中且不接触容器，浮力与重力的大小关系是什么？"
+      ],
+      "options": [
+        [
+          "They are equal",
+          "两者相等"
+        ],
+        [
+          "Buoyant force is always larger",
+          "浮力总是更大"
+        ],
+        [
+          "Weight is zero",
+          "重力为零"
+        ],
+        [
+          "Buoyant force is zero",
+          "浮力为零"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "Static vertical force balance requires buoyancy to equal weight.",
+        "竖直方向静力平衡要求浮力等于重力。"
+      ],
+      "difficulty": "hard"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "A password consists of exactly two different letters from five available letters followed by one digit from 0 to 9. How many passwords exist?",
+        "密码由5个可用字母中的两个不同字母，再加0至9中的一个数字构成，有多少种密码？"
+      ],
+      "options": [
+        [
+          "250",
+          "250"
+        ],
+        [
+          "200",
+          "200"
+        ],
+        [
+          "100",
+          "100"
+        ],
+        [
+          "50",
+          "50"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "Multiply five choices by four choices by ten digits to get 200.",
+        "5种首字母选择乘4种次字母选择，再乘10种数字选择，得到200。"
+      ],
+      "difficulty": "hard"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "An investment-free arithmetic puzzle starts with a number. Increasing it by one quarter and then subtracting 15 gives 60. What was the number?",
+        "一道纯算术题：某数增加其四分之一后再减15，结果为60。原数是多少？"
+      ],
+      "options": [
+        [
+          "48",
+          "48"
+        ],
+        [
+          "75",
+          "75"
+        ],
+        [
+          "56",
+          "56"
+        ],
+        [
+          "60",
+          "60"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "The increased number is 75, which equals 1.25 times the original; 75/1.25 = 60.",
+        "增加后的数为75，即原数的1.25倍，所以75除以1.25等于60。"
+      ],
+      "difficulty": "hard"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "Why is alternating current commonly transmitted at high voltage over long distances for the same delivered power?",
+        "在传输相同功率时，为什么远距离输电常使用高压交流电？"
+      ],
+      "options": [
+        [
+          "It eliminates all electrical resistance",
+          "它消除所有电阻"
+        ],
+        [
+          "It makes wires superconduct at any temperature",
+          "它让导线在任何温度下超导"
+        ],
+        [
+          "Higher voltage permits lower current and reduces resistive losses",
+          "更高电压允许更低电流，从而减少电阻损耗"
+        ],
+        [
+          "It produces power without a generator",
+          "它无需发电机就能产生功率"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "For a given real power and power factor, lower current reduces resistive heating losses.",
+        "实功率与功率因数固定时，较低电流可减少电阻发热损耗。"
+      ],
+      "difficulty": "hard"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "A group of 30 people includes 18 who speak language A and 14 who speak language B. Six speak neither. How many speak both?",
+        "30人中18人会语言A，14人会语言B，6人两种都不会。有多少人两种都会？"
+      ],
+      "options": [
+        [
+          "8",
+          "8"
+        ],
+        [
+          "2",
+          "2"
+        ],
+        [
+          "6",
+          "6"
+        ],
+        [
+          "12",
+          "12"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "Twenty-four speak at least one; inclusion-exclusion gives 18 + 14 - 24 = 8.",
+        "24人至少会一种，用容斥原理得到18加14减24等于8。"
+      ],
+      "difficulty": "hard"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "Two identical cubes each have edge length 3 cm. They are joined face to face. What is the exterior surface area of the resulting solid?",
+        "两个边长3厘米的相同立方体沿完整面拼接，所得立体的外表面积是多少平方厘米？"
+      ],
+      "options": [
+        [
+          "108",
+          "108"
+        ],
+        [
+          "90",
+          "90"
+        ],
+        [
+          "72",
+          "72"
+        ],
+        [
+          "54",
+          "54"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "Each cube has six faces of area nine; two joined faces are hidden, leaving ten faces or 90.",
+        "每个立方体有6个面积为9的面，拼接隐藏2个面，剩10个面，面积90。"
+      ],
+      "difficulty": "hard"
+    }
+  ]
+}
