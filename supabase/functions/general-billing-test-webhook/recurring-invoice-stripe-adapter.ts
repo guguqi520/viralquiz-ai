@@ -38,12 +38,11 @@ export function makeRecurringStripeTestReads(stripe:Stripe):RecurringTestStripeR
    const sub=nullable(obj(parent.subscription_details).subscription);
    return {
     id:inv.id??"",livemode:inv.livemode,status:inv.status,
-    paid:inv.paid,paidOutOfBand:inv.paid_out_of_band,
     customerId:nullable(inv.customer),subscriptionId:sub,
     collectionMethod:inv.collection_method,billingReason:inv.billing_reason,
     currency:inv.currency,amountDue:inv.amount_due,
     amountPaid:inv.amount_paid,amountRemaining:inv.amount_remaining,
-    amountOverpaid:num(i.amount_overpaid),amountPaidOutOfBand:num(i.amount_paid_out_of_band),
+    amountOverpaid:num(i.amount_overpaid),
     subtotal:inv.subtotal,total:inv.total,totalTax:taxAmount(i.total_tax_amounts),
     totalDiscount:taxAmount(i.total_discount_amounts),
     automaticTaxEnabled:inv.automatic_tax?.enabled===true,
