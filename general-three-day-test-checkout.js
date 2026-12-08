@@ -35,7 +35,12 @@
   }
 
   async function requestTestCheckout(action) {
-    const token = accessToken();
+    // Reuse the console's single-flight GoTrue refresh before either a
+    // read-only preflight or the one-shot Checkout request. Without this,
+    // an expired JWT can consume the one-shot attempt without reaching Stripe.
+    // The separate tab-session fallback supports isolated/offline test harnesses.
+    const token = typeof currentSessionToken === "function"
+      ? await currentSessionToken() : accessToken();
     if (!token) throw Error("请在同一个浏览器标签页登录指定测试账户。");
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 25000);
