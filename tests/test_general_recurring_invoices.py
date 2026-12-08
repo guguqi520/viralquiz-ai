@@ -47,6 +47,15 @@ class GeneralRecurringTestInvoices(unittest.TestCase):
         self.assertIn("SUPABASE_SERVICE_ROLE_KEY",DB)
         self.assertNotIn("stripe.checkout.sessions.create(",ENTRY)
 
+    def test_stripe_invoice_2026_tax_fields_fail_closed(self):
+        # The actual Stripe API invoice uses total_taxes, not total_tax_amounts.
+        # Missing tax evidence must continue to fail closed (-1).
+        self.assertIn("totalTax:taxAmount(i.total_taxes)", ADAPTER)
+        self.assertNotIn("totalTax:taxAmount(i.total_tax_amounts)", ADAPTER)
+        self.assertIn("Array.isArray(values)?", ADAPTER)
+        self.assertIn(":-1", ADAPTER)
+        self.assertIn("inv.totalTax!==0", POLICY)
+
     def test_recurring_requires_invoice_payment_intent_and_charge(self):
         for value in (
             "invoicePayments(","stripe.invoicePayments.list(",
