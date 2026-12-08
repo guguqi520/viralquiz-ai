@@ -77,5 +77,22 @@ footer{font-size:13px;color:#b8c9de;margin-top:30px}
 <p id="three-day-test-result" class="output" role="status" aria-live="polite">付款测试未启用或尚未检查。请勿使用真实银行卡。</p>
 <div class="warning"><strong>只允许一次：</strong>服务器在联系 Stripe 之前先预留 Checkout。无论发生超时、错误或退款，都不要再次点击创建；先核对 Supabase 与 Stripe 测试订单。仅使用 Stripe 官方测试卡，禁止输入真实银行卡。</div>
 </section>
+<section class="card" aria-labelledby="subscription-sandbox-title">
+<h2 id="subscription-sandbox-title">7. 月费／年费 Stripe TEST 订阅测试</h2>
+<p>使用现有的独立普通会员 Stripe TEST 商品与后端。只允许受批准、尚未进行过 Checkout 的测试账户；已完成三天体验付款的账户不能直接重复测试。所有公众购买、真实收费及内容访问继续关闭。</p>
+<div class="row">
+<label for="subscription-test-plan"><strong>选择测试套餐</strong></label>
+<select id="subscription-test-plan" style="background:#0b1930;color:white;border:1px solid #7384a0;border-radius:12px;padding:12px;font:inherit;min-height:48px">
+<option value="general_premium_monthly">A$9.99／月 · TEST</option>
+<option value="general_premium_annual">A$79.99／年 · TEST</option>
+</select>
+</div>
+<div class="row">
+<button type="button" id="subscription-test-preflight">核对订阅测试条件（只读）</button>
+<button type="button" id="subscription-test-start" disabled>创建一次 TEST 订阅 Checkout</button>
+</div>
+<p id="subscription-test-result" class="output" role="status" aria-live="polite">尚未预检。请勿使用真实银行卡。</p>
+<div class="warning"><strong>仅限 Sandbox：</strong>付款请求必须由登录且获批准的测试用户手动确认。浏览器会记录一次性尝试，服务端还会进行独立的 Stripe TEST 校验与数据库预留。失败后不要自动重复支付。此流程不会授予课程或 18+ 权限。</div>
+</section>
 <footer>仅供受控开发测试，未在网站主页推广。没有正式收费、公众购买或课程解锁功能。</footer>
-</main><script src="general-test-console.js" defer></script><script src="general-three-day-test-checkout.js" defer></script></body></html>
+</main><script src="general-test-console.js" defer></script><script src="general-three-day-test-checkout.js" defer></script><script src="general-subscription-test-checkout.js" defer></script></body></html>
