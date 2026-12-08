@@ -98,6 +98,7 @@ jobs:
           python -m unittest tests.test_general_billing_foundation -v
           python -m unittest tests.test_general_test_console -v
           python -m unittest tests.test_general_sandbox_three_day_button -v
+          python -m unittest tests.test_general_subscription_sandbox -v
           python -m unittest tests.test_general_stripe_signed_intake -v
           python -m unittest tests.test_general_test_customer_binding -v
           python -m unittest tests.test_daily_workflow_contract -v
