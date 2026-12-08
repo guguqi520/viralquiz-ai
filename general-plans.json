@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "status": "planned_not_for_sale",
+  "currency": "AUD",
+  "checkout_enabled": false,
+  "production_billing_enabled": false,
+  "adult_entitlements_included": false,
+  "app_distribution_ready": false,
+  "plans": [
+    {
+      "id": "general_pass_3d",
+      "name": "3-Day Pass",
+      "amount_minor": 299,
+      "duration_days": 3,
+      "billing": "one_time",
+      "features": [
+        "Premium general-audience puzzles",
+        "Detailed solutions",
+        "3-day access"
+      ],
+      "adult_access": false
+    },
+    {
+      "id": "general_premium_monthly",
+      "name": "Premium Monthly",
+      "amount_minor": 999,
+      "billing": "recurring",
+      "interval": "month",
+      "features": [
+        "Premium general-audience puzzles",
+        "Detailed solutions",
+        "Member progress"
+      ],
+      "adult_access": false
+    },
+    {
+      "id": "general_premium_annual",
+      "name": "Premium Annual",
+      "amount_minor": 7999,
+      "billing": "recurring",
+      "interval": "year",
+      "features": [
+        "All ordinary Premium features",
+        "Member progress",
+        "Annual membership"
+      ],
+      "adult_access": false
+    }
+  ]
+}
