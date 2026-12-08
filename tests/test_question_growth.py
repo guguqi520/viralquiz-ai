@@ -195,6 +195,10 @@ class CandidateValidation(unittest.TestCase):
         self.assertFalse(report["passes_heuristic_gate"])
         self.assertFalse(report["published"])
         self.assertFalse(report["database_written"])
+        batch["questions"][0]["question"] = None
+        malformed = qg.assess_batch(batch, "premium", [], qg.load_config())
+        self.assertEqual(malformed["structurally_accepted"], 49)
+        self.assertFalse(malformed["passes_heuristic_gate"])
 
     def test_duplicate_and_unsafe_free_audience_rejected(self):
         batch = self.make_batch()
