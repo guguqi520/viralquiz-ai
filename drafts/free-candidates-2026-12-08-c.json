@@ -1,0 +1,1608 @@
+{
+  "audience": "free",
+  "status": "draft_pending_independent_editorial_review",
+  "publication_authorized": false,
+  "notes": "Third general-audience offline candidate batch; not part of published question banks. All facts, translations, answer choices, difficulty and duplicate concepts require independent human review.",
+  "questions": [
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "What is the name for a young frog that lives in water before developing legs?",
+        "青蛙发育出腿之前生活在水中的幼体叫什么？"
+      ],
+      "options": [
+        [
+          "Tadpole",
+          "蝌蚪"
+        ],
+        [
+          "Chick",
+          "雏鸟"
+        ],
+        [
+          "Calf",
+          "幼牛"
+        ],
+        [
+          "Caterpillar",
+          "毛毛虫"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "A tadpole is the aquatic larval stage of a frog.",
+        "蝌蚪是青蛙的水生幼体阶段。"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "Which object is designed to keep a door from swinging shut?",
+        "哪种物品专门用于防止门自行关上？"
+      ],
+      "options": [
+        [
+          "Sieve",
+          "筛子"
+        ],
+        [
+          "Doorstop",
+          "门挡"
+        ],
+        [
+          "Hanger",
+          "衣架"
+        ],
+        [
+          "Ruler",
+          "直尺"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "A doorstop physically holds the door in place.",
+        "门挡通过物理阻挡让门保持在原位。"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "An ordinary hourglass measures time using the movement of which material?",
+        "普通沙漏通过哪种材料的流动来计时？"
+      ],
+      "options": [
+        [
+          "Glass beads fixed in place",
+          "固定的玻璃珠"
+        ],
+        [
+          "Air trapped in a balloon",
+          "气球中的空气"
+        ],
+        [
+          "Sand",
+          "沙子"
+        ],
+        [
+          "Wood",
+          "木材"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "Sand flows through a narrow opening at a controlled rate.",
+        "沙子以一定速率流过狭窄的开口。"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "A dozen eggs is the same quantity as how many individual eggs?",
+        "一打鸡蛋等于多少个鸡蛋？"
+      ],
+      "options": [
+        [
+          "6",
+          "6"
+        ],
+        [
+          "10",
+          "10"
+        ],
+        [
+          "20",
+          "20"
+        ],
+        [
+          "12",
+          "12"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "A dozen means twelve items.",
+        "一打表示十二件物品。"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "Which kitchen utensil is most suitable for draining cooked pasta?",
+        "哪种厨房用具最适合沥干煮熟的意大利面？"
+      ],
+      "options": [
+        [
+          "Colander",
+          "滤篮"
+        ],
+        [
+          "Rolling pin",
+          "擀面杖"
+        ],
+        [
+          "Whisk",
+          "打蛋器"
+        ],
+        [
+          "Cutting board",
+          "砧板"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "The holes in a colander let water drain while retaining the pasta.",
+        "滤篮的孔让水流出，同时留住面条。"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "When a traffic light shows red for your lane, what does that signal generally instruct you to do?",
+        "当你所在车道的交通灯显示红灯时，通常表示什么？"
+      ],
+      "options": [
+        [
+          "Sound the horn",
+          "鸣笛"
+        ],
+        [
+          "Stop",
+          "停车"
+        ],
+        [
+          "Accelerate",
+          "加速"
+        ],
+        [
+          "Reverse",
+          "倒车"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "A red traffic signal generally instructs traffic to stop.",
+        "红灯通常指示车辆停止通行。"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "A museum label describes a picture made with tiny pieces of coloured stone. What is this art technique called?",
+        "博物馆标签描述了一幅由彩色小石块拼成的图画，这种艺术技法叫什么？"
+      ],
+      "options": [
+        [
+          "Pottery",
+          "陶艺"
+        ],
+        [
+          "Calligraphy",
+          "书法"
+        ],
+        [
+          "Mosaic",
+          "马赛克镶嵌"
+        ],
+        [
+          "Origami",
+          "折纸"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "A mosaic is assembled from small pieces of material.",
+        "马赛克镶嵌画由许多小块材料拼成。"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "To borrow a book from a library, which item commonly identifies your borrowing account?",
+        "在图书馆借书时，通常用什么物品来识别借阅账户？"
+      ],
+      "options": [
+        [
+          "Passport stamp",
+          "护照印章"
+        ],
+        [
+          "Shopping receipt",
+          "购物收据"
+        ],
+        [
+          "Bus timetable",
+          "公交时刻表"
+        ],
+        [
+          "Library card",
+          "借书证"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "A library card identifies a registered borrower's account.",
+        "借书证用于识别已注册的借阅账户。"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "If a book is placed between two bookends, what is the main purpose of the bookends?",
+        "把书放在两个书立之间，书立的主要作用是什么？"
+      ],
+      "options": [
+        [
+          "Keep books upright",
+          "使书保持直立"
+        ],
+        [
+          "Measure page width",
+          "测量书页宽度"
+        ],
+        [
+          "Mark the reading page",
+          "标记阅读页码"
+        ],
+        [
+          "Protect against rain",
+          "防雨"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "Bookends support books so they do not fall sideways.",
+        "书立支撑书籍，防止其向两侧倾倒。"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "Which shape has a curved boundary with every boundary point equally distant from its centre?",
+        "哪种平面图形的边界上各点到中心的距离都相等？"
+      ],
+      "options": [
+        [
+          "Trapezoid",
+          "梯形"
+        ],
+        [
+          "Circle",
+          "圆"
+        ],
+        [
+          "Rectangle",
+          "矩形"
+        ],
+        [
+          "Rhombus",
+          "菱形"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "A circle is the set of points at a fixed distance from a centre.",
+        "圆的边界由与中心距离相等的点组成。"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "A lift starts on floor 4, goes up 7 floors, then down 3. On which floor does it stop?",
+        "电梯从4楼出发，上升7层，再下降3层。最终停在哪层？"
+      ],
+      "options": [
+        [
+          "10",
+          "10"
+        ],
+        [
+          "14",
+          "14"
+        ],
+        [
+          "8",
+          "8"
+        ],
+        [
+          "6",
+          "6"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "The final floor is 4 + 7 - 3 = 8.",
+        "最终楼层为4+7−3=8。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "Why do cyclists use lower gears when climbing a steep hill?",
+        "骑自行车爬陡坡时为什么常用较低的挡位？"
+      ],
+      "options": [
+        [
+          "The bicycle becomes lighter",
+          "自行车变轻"
+        ],
+        [
+          "The wheels grow larger",
+          "车轮变大"
+        ],
+        [
+          "Gravity stops acting",
+          "重力不再作用"
+        ],
+        [
+          "Less pedal force for a given wheel torque",
+          "产生相同车轮扭矩时踏板所需力量更小"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "A lower gear increases mechanical advantage at the cost of distance per pedal turn.",
+        "低挡位提高机械优势，但每转动一圈踏板前进的距离变短。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "The digits on a display are 2, 3 and 8. Using each once, form the greatest possible even integer.",
+        "显示屏上的数字为2、3、8。每个只用一次，组成最大的偶数。"
+      ],
+      "options": [
+        [
+          "832",
+          "832"
+        ],
+        [
+          "823",
+          "823"
+        ],
+        [
+          "382",
+          "382"
+        ],
+        [
+          "328",
+          "328"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "832 is even and is the largest of the possible even arrangements.",
+        "832是偶数，也是符合条件的排列中最大的数。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "In a mechanical pendulum clock, what primarily sets the pendulum's period for small swings at a fixed location?",
+        "在固定地点的小幅摆动机械摆钟中，什么主要决定摆的周期？"
+      ],
+      "options": [
+        [
+          "Bob material alone",
+          "仅摆锤材料"
+        ],
+        [
+          "Pendulum length",
+          "摆长"
+        ],
+        [
+          "Paint colour",
+          "油漆颜色"
+        ],
+        [
+          "Dial numerals",
+          "表盘数字"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "For small swings, the period depends mainly on length and local gravity.",
+        "小幅摆动的周期主要取决于摆长和当地重力加速度。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "A scale drawing uses 1 cm to represent 4 m. Two walls are 3.5 cm apart on the drawing. Find their real separation.",
+        "比例图用1厘米代表4米。图上两面墙相距3.5厘米，实际距离是多少？"
+      ],
+      "options": [
+        [
+          "12 m",
+          "12米"
+        ],
+        [
+          "16 m",
+          "16米"
+        ],
+        [
+          "14 m",
+          "14米"
+        ],
+        [
+          "7 m",
+          "7米"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "Multiply 3.5 by 4 to get 14 metres.",
+        "3.5乘以4等于14米。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "Why are expansion joints left between sections of a long concrete bridge?",
+        "长混凝土桥的各段之间为何设置伸缩缝？"
+      ],
+      "options": [
+        [
+          "To increase the bridge's mass",
+          "增加桥梁质量"
+        ],
+        [
+          "To prevent all vibration",
+          "消除所有振动"
+        ],
+        [
+          "To stop sunlight",
+          "遮挡阳光"
+        ],
+        [
+          "To accommodate thermal expansion and contraction",
+          "适应热胀冷缩"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "Temperature changes alter the dimensions of bridge materials.",
+        "温度变化会改变桥梁材料的尺寸。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "A digital stopwatch shows 2 minutes 18 seconds. Express the same duration entirely in seconds.",
+        "数字秒表显示2分18秒。把这段时间全部换算为秒。"
+      ],
+      "options": [
+        [
+          "138",
+          "138"
+        ],
+        [
+          "118",
+          "118"
+        ],
+        [
+          "128",
+          "128"
+        ],
+        [
+          "218",
+          "218"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "Two minutes is 120 seconds; add 18 to obtain 138.",
+        "两分钟是120秒，加上18秒得到138秒。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "Which property lets a piece of chalk leave a mark on a rough blackboard?",
+        "粉笔能够在粗糙黑板上留下痕迹，主要是因为什么？"
+      ],
+      "options": [
+        [
+          "Chalk becomes magnetic",
+          "粉笔变成磁性材料"
+        ],
+        [
+          "Small chalk particles rub off onto the board",
+          "细小粉笔颗粒摩擦后附着在板面"
+        ],
+        [
+          "Chalk turns into liquid",
+          "粉笔变成液体"
+        ],
+        [
+          "The board emits coloured light",
+          "黑板发出彩光"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "Friction dislodges particles that remain on the board.",
+        "摩擦使粉笔颗粒脱落并留在黑板上。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "A row of 11 fence posts has adjacent posts spaced 2 metres apart. How far apart are the first and last posts?",
+        "一排有11根围栏柱，相邻两根间距2米。第一根到最后一根距离多少？"
+      ],
+      "options": [
+        [
+          "18 m",
+          "18米"
+        ],
+        [
+          "24 m",
+          "24米"
+        ],
+        [
+          "20 m",
+          "20米"
+        ],
+        [
+          "22 m",
+          "22米"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "Eleven posts create ten gaps, each two metres long.",
+        "11根柱子形成10个间隔，每个间隔2米。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "What makes a sheet of corrugated cardboard relatively stiff compared with a flat sheet of similar paper?",
+        "瓦楞纸板为何比类似纸张制成的平板更挺硬？"
+      ],
+      "options": [
+        [
+          "Its printed colour",
+          "印刷颜色"
+        ],
+        [
+          "The absence of all air",
+          "完全没有空气"
+        ],
+        [
+          "Its ability to conduct current",
+          "导电能力"
+        ],
+        [
+          "Its folded internal structure",
+          "内部折叠的瓦楞结构"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "The corrugated core separates outer layers and resists bending.",
+        "瓦楞芯将外层分开，从而提高抗弯能力。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "An online form has three independent yes-or-no questions. How many different complete response patterns are possible?",
+        "在线表单有三个互相独立的是非题，共有多少种完整的回答组合？"
+      ],
+      "options": [
+        [
+          "8",
+          "8"
+        ],
+        [
+          "6",
+          "6"
+        ],
+        [
+          "9",
+          "9"
+        ],
+        [
+          "12",
+          "12"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "Each question has two choices, so 2 times 2 times 2 is 8.",
+        "每题有两种选择，因此2×2×2=8。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "A clear glass bottle looks different under red light than under white light. Which factor chiefly changes between the two observations?",
+        "透明玻璃瓶在红光和白光下看起来不同。两次观察中主要变化的是什么？"
+      ],
+      "options": [
+        [
+          "The glass melting point",
+          "玻璃熔点"
+        ],
+        [
+          "The wavelengths of illuminating light",
+          "照明光的波长组成"
+        ],
+        [
+          "The bottle's mass",
+          "瓶子的质量"
+        ],
+        [
+          "The air pressure",
+          "气压"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "Red and white illumination contain different mixtures of wavelengths.",
+        "红光和白光包含不同的波长组合。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "Every seventh page in a booklet of 70 numbered pages contains a puzzle. Count the puzzle pages.",
+        "一本有70个编号页的小册子每逢7的倍数页就有一道谜题。共有多少个谜题页？"
+      ],
+      "options": [
+        [
+          "9",
+          "9"
+        ],
+        [
+          "11",
+          "11"
+        ],
+        [
+          "10",
+          "10"
+        ],
+        [
+          "7",
+          "7"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "The relevant page numbers are 7, 14, ..., 70, giving ten pages.",
+        "对应页码为7、14……70，共10页。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "What distinguishes a convex lens from a flat piece of transparent glass in basic optics?",
+        "在基础光学中，凸透镜与平面透明玻璃片的主要区别是什么？"
+      ],
+      "options": [
+        [
+          "It always blocks all visible light",
+          "它总是阻挡所有可见光"
+        ],
+        [
+          "It produces electricity directly",
+          "它直接产生电力"
+        ],
+        [
+          "It reflects all sound",
+          "它反射所有声音"
+        ],
+        [
+          "It can converge parallel light rays",
+          "它能使平行光线会聚"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "A typical convex lens in air bends parallel rays towards a focus.",
+        "空气中的普通凸透镜使平行光向焦点会聚。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "An elevator can carry at most 480 kg of cargo. Each identical crate weighs 85 kg. Find the greatest number of crates it may carry.",
+        "电梯最多承载480千克货物。每箱货物重85千克，最多能装几箱？"
+      ],
+      "options": [
+        [
+          "5",
+          "5"
+        ],
+        [
+          "4",
+          "4"
+        ],
+        [
+          "6",
+          "6"
+        ],
+        [
+          "7",
+          "7"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "Five crates weigh 425 kg; six would weigh 510 kg.",
+        "5箱重425千克；6箱会达到510千克。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "Why does a thin layer of oil on a water surface sometimes display rainbow-like colours?",
+        "水面薄油膜有时出现彩虹般的颜色，原因是什么？"
+      ],
+      "options": [
+        [
+          "The surface absorbs all wavelengths equally",
+          "表面均匀吸收所有波长"
+        ],
+        [
+          "Interference of reflected light waves",
+          "反射光波的干涉"
+        ],
+        [
+          "The oil emits heat as visible flames",
+          "油以可见火焰发热"
+        ],
+        [
+          "Water turns into metal",
+          "水变成金属"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "Light reflecting from the film's surfaces interferes at different wavelengths.",
+        "从薄膜不同表面反射的光在不同波长下发生干涉。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "Two identical rectangular sheets measure 8 cm by 5 cm. They are placed edge to edge along their 5 cm sides. What is the perimeter of the combined rectangle?",
+        "两张相同的长方形纸片长8厘米、宽5厘米，沿5厘米边拼接。合成矩形周长是多少？"
+      ],
+      "options": [
+        [
+          "52 cm",
+          "52厘米"
+        ],
+        [
+          "26 cm",
+          "26厘米"
+        ],
+        [
+          "42 cm",
+          "42厘米"
+        ],
+        [
+          "36 cm",
+          "36厘米"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "The combined rectangle measures 16 by 5 cm; its perimeter is 42 cm.",
+        "拼成16厘米×5厘米的矩形，周长为42厘米。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "When ice floats in a glass of pure water, which statement explains why part of it remains above the surface?",
+        "冰块漂浮在纯水中时，为什么有一部分露出水面？"
+      ],
+      "options": [
+        [
+          "Ice has no mass",
+          "冰没有质量"
+        ],
+        [
+          "Water cannot exert force",
+          "水不能施力"
+        ],
+        [
+          "Ice is hotter than boiling water",
+          "冰比沸水更热"
+        ],
+        [
+          "Ice is less dense than liquid water",
+          "冰的密度低于液态水"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "Ice occupies more volume per unit mass than liquid water.",
+        "同等质量下冰的体积比液态水大。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "A game awards 4 points for a win, 2 for a draw and none for a loss. A team has 3 wins, 2 draws and 1 loss. Find its points total.",
+        "比赛胜一场得4分、平一场得2分、负一场不得分。某队3胜2平1负，共得多少分？"
+      ],
+      "options": [
+        [
+          "16",
+          "16"
+        ],
+        [
+          "12",
+          "12"
+        ],
+        [
+          "14",
+          "14"
+        ],
+        [
+          "18",
+          "18"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "The points total is 3 times 4 plus 2 times 2, or 16.",
+        "总分为3×4+2×2=16。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "What does the term 'symbiosis' broadly describe in biology?",
+        "生物学中的“共生关系”（symbiosis）广义上描述什么？"
+      ],
+      "options": [
+        [
+          "A change in atmospheric pressure",
+          "气压变化"
+        ],
+        [
+          "A close association between organisms of different species",
+          "不同物种生物之间的密切关联"
+        ],
+        [
+          "The movement of tectonic plates",
+          "板块运动"
+        ],
+        [
+          "The formation of rocks",
+          "岩石形成"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "Symbiosis includes long-lasting close interactions, which need not always benefit both organisms.",
+        "共生包含持久的密切相互作用，并不一定使双方都受益。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "A rectangular plot measures 12 metres by 9 metres. Ignoring the area of the dividing path, how large is each of two equal-area halves?",
+        "一块长12米、宽9米的矩形土地被小路分成两个等面积地块，忽略小路面积，每块面积是多少？"
+      ],
+      "options": [
+        [
+          "48 m²",
+          "48平方米"
+        ],
+        [
+          "108 m²",
+          "108平方米"
+        ],
+        [
+          "54 m²",
+          "54平方米"
+        ],
+        [
+          "21 m²",
+          "21平方米"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "The total area is 108 square metres; each half is 54.",
+        "总面积为108平方米，一半是54平方米。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "Why does a solar-powered calculator sometimes stop operating when its light sensor is covered?",
+        "太阳能计算器的光电池被遮住时有时会停止工作，原因是什么？"
+      ],
+      "options": [
+        [
+          "Its buttons become heavier",
+          "按键变重"
+        ],
+        [
+          "The screen becomes a magnet",
+          "屏幕变成磁铁"
+        ],
+        [
+          "Its numbers change base automatically",
+          "数字自动转换进制"
+        ],
+        [
+          "Less light energy reaches its photovoltaic cell",
+          "到达光伏电池的光能减少"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "Without adequate light, the photovoltaic cell may supply insufficient electrical power.",
+        "光照不足时，光伏电池可能无法提供足够电力。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "Three boxes contain 16 pencils each. Five pencils are removed from each box. How many pencils are left altogether?",
+        "三个盒子各装16支铅笔，每盒取走5支。一共还剩多少支？"
+      ],
+      "options": [
+        [
+          "33",
+          "33"
+        ],
+        [
+          "43",
+          "43"
+        ],
+        [
+          "48",
+          "48"
+        ],
+        [
+          "15",
+          "15"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "Each box has 11 left, and three times 11 is 33.",
+        "每盒剩11支，3×11=33。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "A plant stem bends gradually towards a window. Which biological response does this illustrate?",
+        "植物茎逐渐向窗户方向弯曲，体现了哪种生物学反应？"
+      ],
+      "options": [
+        [
+          "Condensation",
+          "凝结"
+        ],
+        [
+          "Positive phototropism",
+          "正向光性"
+        ],
+        [
+          "Geological erosion",
+          "地质侵蚀"
+        ],
+        [
+          "Magnetisation",
+          "磁化"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "Positive phototropism is directional growth towards light.",
+        "正向光性是植物朝向光源的定向生长。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "A cinema has 15 rows. The first 5 have 10 seats each and the remaining rows have 14 each. Determine total capacity.",
+        "影院有15排座位，前5排每排10座，其余每排14座。总座位数是多少？"
+      ],
+      "options": [
+        [
+          "200",
+          "200"
+        ],
+        [
+          "210",
+          "210"
+        ],
+        [
+          "190",
+          "190"
+        ],
+        [
+          "180",
+          "180"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "Five times 10 plus ten times 14 is 190.",
+        "5×10+10×14=190。"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "A triangle is drawn on a flat sheet. Its angles are in the ratio 2:3:4. Find the largest angle.",
+        "平面上的一个三角形三个内角之比为2:3:4。最大内角是多少？"
+      ],
+      "options": [
+        [
+          "60°",
+          "60°"
+        ],
+        [
+          "90°",
+          "90°"
+        ],
+        [
+          "100°",
+          "100°"
+        ],
+        [
+          "80°",
+          "80°"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "The nine ratio parts total 180 degrees; each part is 20, so the largest is 80.",
+        "9份共180度，每份20度，最大角为80度。"
+      ],
+      "difficulty": "hard"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "A bag has 4 red, 3 blue and 2 green marbles. Two are drawn without replacement. Find the probability they have different colours.",
+        "袋中有4颗红球、3颗蓝球和2颗绿球。不放回地抽两颗，两颗颜色不同的概率是多少？"
+      ],
+      "options": [
+        [
+          "13/18",
+          "13/18"
+        ],
+        [
+          "5/18",
+          "5/18"
+        ],
+        [
+          "7/9",
+          "7/9"
+        ],
+        [
+          "1/2",
+          "1/2"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "Of 36 unordered pairs, 6+3+1=10 have the same colour, leaving 26 different-colour pairs, or 13/18.",
+        "36种无序配对中，同色有6+3+1=10种，异色有26种，概率为13/18。"
+      ],
+      "difficulty": "hard"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "At fixed voltage, two identical ideal resistors are connected in parallel rather than using just one. What happens to the total current?",
+        "电压固定时，用两个相同的理想电阻并联代替一个电阻，总电流如何变化？"
+      ],
+      "options": [
+        [
+          "It becomes zero",
+          "变为零"
+        ],
+        [
+          "It doubles",
+          "变为两倍"
+        ],
+        [
+          "It halves",
+          "减半"
+        ],
+        [
+          "It stays unchanged",
+          "不变"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "Two parallel identical resistors halve the equivalent resistance, doubling current by Ohm's law.",
+        "两个相同电阻并联使等效电阻减半，按欧姆定律电流加倍。"
+      ],
+      "difficulty": "hard"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "Find the smallest positive integer that is divisible by both 12 and 18.",
+        "求能同时被12和18整除的最小正整数。"
+      ],
+      "options": [
+        [
+          "54",
+          "54"
+        ],
+        [
+          "216",
+          "216"
+        ],
+        [
+          "36",
+          "36"
+        ],
+        [
+          "24",
+          "24"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "The least common multiple is 2 squared times 3 squared, or 36.",
+        "最小公倍数为2²×3²=36。"
+      ],
+      "difficulty": "hard"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "A uniform solid object's dimensions are all scaled by a factor of three, with density unchanged. What is the ratio of new mass to old mass?",
+        "一个均匀实心物体的所有线性尺寸都扩大到原来的3倍，密度不变。新旧质量之比是多少？"
+      ],
+      "options": [
+        [
+          "9:1",
+          "9:1"
+        ],
+        [
+          "3:1",
+          "3:1"
+        ],
+        [
+          "81:1",
+          "81:1"
+        ],
+        [
+          "27:1",
+          "27:1"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "Volume and mass scale with the cube of the linear factor.",
+        "体积和质量均按线性倍率的立方变化。"
+      ],
+      "difficulty": "hard"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "Four identical machines produce 60 parts in five minutes. At the same individual rate, how many parts will six machines make in eight minutes?",
+        "4台相同机器5分钟生产60个零件。按相同单台速率，6台机器8分钟生产多少个？"
+      ],
+      "options": [
+        [
+          "144",
+          "144"
+        ],
+        [
+          "96",
+          "96"
+        ],
+        [
+          "120",
+          "120"
+        ],
+        [
+          "180",
+          "180"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "Each machine produces 3 parts per minute; 6 times 8 times 3 equals 144.",
+        "每台机器每分钟生产3个，6×8×3=144。"
+      ],
+      "difficulty": "hard"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "A lens forms a sharp image on a screen. If the object is moved farther from a thin converging lens while remaining beyond its focal length, where does the new real image form relative to the lens?",
+        "薄凸透镜在屏幕上形成清晰实像。若物体仍在焦距之外并继续远离透镜，新实像相对透镜如何移动？"
+      ],
+      "options": [
+        [
+          "No image can form",
+          "无法成像"
+        ],
+        [
+          "Closer to the lens",
+          "更靠近透镜"
+        ],
+        [
+          "Farther from the lens",
+          "更远离透镜"
+        ],
+        [
+          "Always at the old position",
+          "始终在原处"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "The thin-lens equation gives a smaller image distance as object distance increases.",
+        "根据薄透镜成像公式，物距增大时实像的像距减小。"
+      ],
+      "difficulty": "hard"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "A rectangle's length is 4 cm greater than its width. Its area is 96 square centimetres. Determine its width.",
+        "一个矩形的长比宽多4厘米，面积为96平方厘米。宽是多少？"
+      ],
+      "options": [
+        [
+          "10 cm",
+          "10厘米"
+        ],
+        [
+          "12 cm",
+          "12厘米"
+        ],
+        [
+          "8 cm",
+          "8厘米"
+        ],
+        [
+          "6 cm",
+          "6厘米"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "Eight times twelve equals 96, and twelve exceeds eight by four.",
+        "8×12=96，且12比8多4。"
+      ],
+      "difficulty": "hard"
+    },
+    {
+      "category": "trivia",
+      "audience_tag": "general",
+      "question": [
+        "In a closed system, a warm object touches a colder one until thermal equilibrium. What quantity must become equal?",
+        "在封闭系统内，温暖物体与较冷物体接触直至热平衡。什么量必须相等？"
+      ],
+      "options": [
+        [
+          "Mass",
+          "质量"
+        ],
+        [
+          "Volume",
+          "体积"
+        ],
+        [
+          "Density",
+          "密度"
+        ],
+        [
+          "Temperature",
+          "温度"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "Thermal equilibrium means there is no net heat transfer between bodies at equal temperature.",
+        "热平衡时物体温度相同，两者之间没有净热传递。"
+      ],
+      "difficulty": "hard"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "Eight runners compete for gold, silver and bronze, with no ties. How many distinct ordered podium outcomes are possible?",
+        "8名选手争夺金银铜牌且无并列。共有多少种不同的前三名排列？"
+      ],
+      "options": [
+        [
+          "336",
+          "336"
+        ],
+        [
+          "56",
+          "56"
+        ],
+        [
+          "24",
+          "24"
+        ],
+        [
+          "512",
+          "512"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "There are 8 choices for first, 7 for second and 6 for third, giving 336.",
+        "第一名有8种选择，第二名7种，第三名6种，共336种。"
+      ],
+      "difficulty": "hard"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "A three-digit integer has hundreds digit twice its units digit and tens digit one greater than its units digit. Its digit sum is 13. Find the integer.",
+        "一个三位数的百位数字是个位的两倍，十位比个位大1，三个数字之和为13。求该数。"
+      ],
+      "options": [
+        [
+          "643",
+          "643"
+        ],
+        [
+          "634",
+          "634"
+        ],
+        [
+          "724",
+          "724"
+        ],
+        [
+          "832",
+          "832"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "If the units digit is u, the sum is 2u+(u+1)+u=13, so u=3 and the number is 643.",
+        "设个位为u，则2u+(u+1)+u=13，得u=3，因此该数为643。"
+      ],
+      "difficulty": "hard"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "A sequence is defined by starting at 1 and adding successive odd numbers 3, 5, 7 and so on. What is its sixth term?",
+        "数列从1开始，依次加上奇数3、5、7等。第六项是多少？"
+      ],
+      "options": [
+        [
+          "30",
+          "30"
+        ],
+        [
+          "49",
+          "49"
+        ],
+        [
+          "36",
+          "36"
+        ],
+        [
+          "25",
+          "25"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "The sequence is 1, 4, 9, 16, 25, 36, the successive squares.",
+        "数列为1、4、9、16、25、36，即连续整数的平方。"
+      ],
+      "difficulty": "hard"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "On a balanced beam, a 6 kg mass hangs 2 metres left of the pivot. At what distance to the right must a 4 kg mass hang to balance it?",
+        "平衡梁支点左侧2米处悬挂6千克重物，右侧4千克重物应悬挂在距支点多远处？"
+      ],
+      "options": [
+        [
+          "1.5 m",
+          "1.5米"
+        ],
+        [
+          "4 m",
+          "4米"
+        ],
+        [
+          "6 m",
+          "6米"
+        ],
+        [
+          "3 m",
+          "3米"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "Balancing moments gives 6 times 2 equals 4 times distance; distance is 3 metres.",
+        "力矩平衡要求6×2=4×距离，距离为3米。"
+      ],
+      "difficulty": "hard"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "A fair six-sided die is rolled three times. What is the probability of getting at least one six?",
+        "公平六面骰子掷三次，至少出现一次6点的概率是多少？"
+      ],
+      "options": [
+        [
+          "91/216",
+          "91/216"
+        ],
+        [
+          "1/2",
+          "1/2"
+        ],
+        [
+          "1/216",
+          "1/216"
+        ],
+        [
+          "125/216",
+          "125/216"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "The probability of no six is (5/6) cubed; its complement is 91/216.",
+        "一次6点都没有的概率为(5/6)³，取补集得91/216。"
+      ],
+      "difficulty": "hard"
+    },
+    {
+      "category": "logic",
+      "audience_tag": "general",
+      "question": [
+        "A number is doubled and then increased by 9. The result is 5 less than three times the original number. Find the number.",
+        "一个数乘以2后加9，结果比原数的3倍少5。求原数。"
+      ],
+      "options": [
+        [
+          "19",
+          "19"
+        ],
+        [
+          "14",
+          "14"
+        ],
+        [
+          "4",
+          "4"
+        ],
+        [
+          "9",
+          "9"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "Set 2x+9=3x−5, giving x=14.",
+        "设2x+9=3x−5，解得x=14。"
+      ],
+      "difficulty": "hard"
+    }
+  ]
+}
