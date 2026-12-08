@@ -27,7 +27,13 @@ jobs:
         run: |
           set -euo pipefail
           for slug in general-billing-test-readiness general-billing-test-customer general-billing-test-checkout general-billing-test-access general-billing-test-sample; do
-            code="$(curl --silent --show-error --connect-timeout 10 --max-time 20               -o /dev/null -w '%{http_code}' -X POST               -H 'Content-Type: application/json'               -H 'Origin: https://playviralquiz.com'               --data '{"action":"connection_check"}' "$FUNCTION_ROOT/$slug")"
+            # Exercise the actual read-only sample action; an invalid action
+            # is rejected as HTTP 400 before authentication is evaluated.
+            payload='{"action":"connection_check"}'
+            if [[ "$slug" == general-billing-test-sample ]]; then
+              payload='{"action":"get_sample"}'
+            fi
+            code="$(curl --silent --show-error --connect-timeout 10 --max-time 20               -o /dev/null -w '%{http_code}' -X POST               -H 'Content-Type: application/json'               -H 'Origin: https://playviralquiz.com'               --data "$payload" "$FUNCTION_ROOT/$slug")"
             echo "$slug anonymous HTTP $code"
             if [[ "$code" != 401 && "$code" != 403 ]]; then
               echo "JWT-protected Edge function unexpectedly accepted or failed anonymously."
@@ -49,8 +55,8 @@ jobs:
           FUNCTION_ROOT: https://trfnodkchvztuomvvtkm.supabase.co/functions/v1
         run: |
           set -euo pipefail
-          # Platform verify_jwt is disabled for this function, but withSupabase
-          # auth:'user' must still reject unauthenticated callers. An API
+          # Platform verify_jwt is disabled for this function, but project Auth
+          # verifies the bearer and must reject unauthenticated callers. An API
           # publishable key alone cannot confer access.
           code="$(curl --silent --show-error --connect-timeout 10 --max-time 20 \
             -o /dev/null -w '%{http_code}' -X POST \
