@@ -10,6 +10,7 @@ on:
       - 'supabase/functions/general-billing-test-webhook/**'
       - 'tests/test_general*.py'
       - 'tests/general_stripe_intake_test.ts'
+      - 'tests/general_stripe_reconciliation_test.ts'
       - '.github/workflows/general-billing-contract.yml'
   pull_request:
     paths:
@@ -19,6 +20,7 @@ on:
       - 'supabase/functions/general-billing-test-webhook/**'
       - 'tests/test_general*.py'
       - 'tests/general_stripe_intake_test.ts'
+      - 'tests/general_stripe_reconciliation_test.ts'
       - '.github/workflows/general-billing-contract.yml'
   workflow_dispatch:
 
@@ -44,4 +46,4 @@ jobs:
         with:
           deno-version: v2.x
       - name: Verify general TEST webhook event classifier (offline)
-        run: deno test --no-remote tests/general_stripe_intake_test.ts
+        run: deno test --no-remote tests/general_stripe_intake_test.ts tests/general_stripe_reconciliation_test.ts
