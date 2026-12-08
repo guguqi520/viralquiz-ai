@@ -14,6 +14,7 @@ on:
       - 'tests/general_stripe_reconciliation_test.ts'
       - 'tests/general_stripe_api_preflight_test.ts'
       - 'tests/general_stripe_catalog_ownership_test.ts'
+      - 'tests/general_test_customer_provision_test.ts'
       - '.github/workflows/general-billing-contract.yml'
   pull_request:
     paths:
@@ -27,6 +28,7 @@ on:
       - 'tests/general_stripe_reconciliation_test.ts'
       - 'tests/general_stripe_api_preflight_test.ts'
       - 'tests/general_stripe_catalog_ownership_test.ts'
+      - 'tests/general_test_customer_provision_test.ts'
       - '.github/workflows/general-billing-contract.yml'
   workflow_dispatch:
 
@@ -46,10 +48,10 @@ jobs:
           python-version: '3.12'
       - name: Verify general billing constraints (offline)
         run: |
-          python -m unittest tests.test_general_plan_isolation tests.test_general_entitlement_policy tests.test_general_billing_foundation tests.test_general_stripe_signed_intake tests.test_general_test_customer_binding tests.test_general_atomic_writer tests.test_general_stripe_api_readonly tests.test_general_test_catalog -v
+          python -m unittest tests.test_general_plan_isolation tests.test_general_entitlement_policy tests.test_general_billing_foundation tests.test_general_stripe_signed_intake tests.test_general_test_customer_binding tests.test_general_atomic_writer tests.test_general_stripe_api_readonly tests.test_general_test_catalog tests.test_general_customer_reservation -v
       - name: Setup Deno
         uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
       - name: Verify general TEST webhook event classifier (offline)
-        run: deno test --no-remote tests/general_stripe_intake_test.ts tests/general_stripe_reconciliation_test.ts tests/general_stripe_api_preflight_test.ts tests/general_stripe_catalog_ownership_test.ts
+        run: deno test --no-remote tests/general_stripe_intake_test.ts tests/general_stripe_reconciliation_test.ts tests/general_stripe_api_preflight_test.ts tests/general_stripe_catalog_ownership_test.ts tests/general_test_customer_provision_test.ts
