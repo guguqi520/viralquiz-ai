@@ -1,0 +1,39 @@
+name: Watch ViralQuiz public site every 10 minutes (read only)
+
+on:
+  schedule:
+    # Offset from :00 reduces GitHub's top-of-hour scheduler congestion.
+    - cron: "7,17,27,37,47,57 * * * *"
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/site-watchdog.yml"
+      - "site_watchdog.py"
+      - "tests/test_site_watchdog.py"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: viralquiz-public-site-watchdog
+  cancel-in-progress: true
+
+jobs:
+  verify-public:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Check out read-only code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Set up Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Test watchdog offline
+        run: python -m unittest tests.test_site_watchdog -v
+      - name: Verify public live deployment and latest published daily batch
+        run: python site_watchdog.py
+
+# No database, Stripe, paid AI, GitHub writes, deployment or secrets.
+# This is site monitoring, not an automated AI coding agent.
+# Scheduled checks are best effort and may be delayed or missed by GitHub.
