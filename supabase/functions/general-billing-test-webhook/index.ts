@@ -4,6 +4,8 @@
 // Deploy only with verify_jwt=false AND an isolated Stripe TEST destination.
 import Stripe from "npm:stripe@22.0.0";
 import { classifyVerifiedTestEvent } from "./policy.ts";
+import { inspectThreeDayPassCheckout } from "./test-stripe-api-preflight.ts";
+import { makeStripeTestReadGateway } from "./test-stripe-api-adapter.ts";
 
 const cryptoProvider = Stripe.createSubtleCryptoProvider();
 const maxBytes = 262144;
@@ -50,6 +52,24 @@ Deno.serve(async (req: Request) => {
   const decision = classifyVerifiedTestEvent(event);
   if (decision === "reject_live" || decision === "reject_malformed")
     return new Response("Event rejected", { status: 403, headers });
+
+  // Optional READ-ONLY Stripe TEST API diagnostics. Disabled by default.
+  // These configured values are server secrets/config, never request fields.
+  // This is NOT customer binding, durable receipt or authorization.
+  if (decision === "test_billing_event_unprocessed" &&
+      event.type === "checkout.session.completed" &&
+      Deno.env.get("GENERAL_TEST_STRIPE_API_READONLY_ENABLED") === "true") {
+    const configuredCustomer = Deno.env.get("GENERAL_TEST_PASS_CUSTOMER_ID") ?? "";
+    const configuredPrice = Deno.env.get("GENERAL_TEST_PASS_PRICE_ID") ?? "";
+    const rawSession = event.data?.object as { id?: unknown };
+    const sessionId = typeof rawSession?.id === "string" ? rawSession.id : "";
+    const stripeReadOnly = new Stripe(key);
+    const result = await inspectThreeDayPassCheckout(
+      makeStripeTestReadGateway(stripeReadOnly),
+      sessionId, configuredCustomer, configuredPrice);
+    // Never log any event IDs, customer IDs, payment details or secrets.
+    console.info("Stripe TEST API general pass read-only inspection", result.status);
+  }
 
   // Deliberately NOT 200: no event is recorded durably and no customer
   // ownership, price, paid invoice, refunds or disputes are reconciled yet.
