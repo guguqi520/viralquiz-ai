@@ -78,7 +78,7 @@ export function verifyTestCheckoutCatalog(
 export function verifyBoundTestCustomer(
   userId:string, expectedId:string, customer:CustomerView|null,
 ):boolean {
-  return /^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(userId) &&
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId) &&
     /^cus_[A-Za-z0-9]+$/.test(expectedId) &&
     customer?.id===expectedId && customer.deleted===false &&
     customer.livemode===false &&
