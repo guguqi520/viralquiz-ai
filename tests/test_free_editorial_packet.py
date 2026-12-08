@@ -10,9 +10,13 @@ import free_editorial_packet as packet
 class EditorialPacketSafety(unittest.TestCase):
     def test_real_candidates_export_pending_with_complete_bilingual_fields(self):
         rows, summaries = packet.rows_and_report()
-        self.assertEqual(len(rows), 100)
-        self.assertEqual(len(summaries), 2)
-        self.assertEqual(len({r["candidate_id"] for r in rows}), 100)
+        batch_names = {p.name for p in (packet.ROOT / "drafts").glob("free-candidates-*.json")}
+        expected = 50 * len(batch_names)
+        self.assertGreaterEqual(len(batch_names), 3)
+        self.assertEqual({s["batch"] for s in summaries}, batch_names)
+        self.assertEqual(len(summaries), len(batch_names))
+        self.assertEqual(len(rows), expected)
+        self.assertEqual(len({r["candidate_id"] for r in rows}), expected)
         for row in rows:
             self.assertEqual(row["editor_decision"], "PENDING")
             self.assertEqual(row["fact_check"], "PENDING")
@@ -24,14 +28,14 @@ class EditorialPacketSafety(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             output = Path(temporary)
             report = packet.export(output)
-            self.assertEqual(report["count"], 100)
+            self.assertEqual(report["count"], expected)
             self.assertEqual(report["approved"], 0)
             self.assertIs(report["publication_authorized"], False)
             with (output / "viralquiz_free_editorial_review.csv").open(
                     encoding="utf-8-sig", newline="") as handle:
                 reader = csv.DictReader(handle)
                 self.assertEqual(reader.fieldnames, packet.FIELDS)
-                self.assertEqual(len(list(reader)), 100)
+                self.assertEqual(len(list(reader)), expected)
             self.assertEqual(
                 json.loads((output / "review_manifest.json").read_text())["reviewed"], 0)
 
