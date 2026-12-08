@@ -93,7 +93,7 @@ Deno.test("deny missing or malformed Stripe IDs and invalid mode before billing"
   }
   for (const bad of [undefined, null, "true", 1]) {
     const result = subscriptionEligibility(
-      current, bad as boolean, PRICE, CUSTOMER, now);
+      current, bad as unknown as boolean, PRICE, CUSTOMER, now);
     assert(!result.billable, "Invalid Stripe expected mode accepted");
   }
 });
