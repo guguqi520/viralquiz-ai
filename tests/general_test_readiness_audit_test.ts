@@ -1,11 +1,11 @@
-import { auditInactiveGeneralTestPrice as audit, type CatalogPlan,
+import { auditGeneralTestPrice as audit, type CatalogPlan,
   type ProductSnapshot, type PriceSnapshot }
   from "../supabase/functions/general-billing-test-readiness/audit.ts";
 import catalog from "../supabase/general-test-catalog.json" with { type:"json" };
 
 const fail=(condition:unknown,msg:string)=>{if(!condition)throw Error(msg);};
 const priceFor=(row:CatalogPlan): PriceSnapshot=>({
- id:row.price_id,product:row.product_id,active:false,livemode:false,
+ id:row.price_id,product:row.product_id,active:true,livemode:false,
  currency:"aud",unit_amount:row.amount_minor,type:row.billing,
  tax_behavior:"unspecified",recurring:row.interval
   ? {interval:row.interval,interval_count:1}:null,
@@ -13,12 +13,12 @@ const priceFor=(row:CatalogPlan): PriceSnapshot=>({
   billing_status:"test_not_for_sale"},
 });
 const productFor=(row:CatalogPlan):ProductSnapshot=>({
- id:row.product_id,active:false,livemode:false,
+ id:row.product_id,active:true,livemode:false,
  metadata:{viralquiz_plan_id:row.plan_id,adult_access:"false",
   catalog_version:"general_v1",viralquiz_product_scope:"general_audience_only",
   billing_status:"test_not_for_sale"},
 });
-Deno.test("three actual catalog entries validate only while inactive",()=>{
+Deno.test("three actual catalog entries validate only while active in TEST and never grant access",()=>{
  fail(catalog.plans.length===3,"3 plans");
  for(const raw of catalog.plans){
   const row=raw as CatalogPlan;
@@ -27,11 +27,11 @@ Deno.test("three actual catalog entries validate only while inactive",()=>{
   fail(result.checkoutReady===false&&result.membershipAccessGranted===false,"never unlock");
  }
 });
-Deno.test("mismatched customer-facing prices, tax changes and active flags reject",()=>{
+Deno.test("mismatched price, tax and unapproved inactive states reject",()=>{
  for(const raw of catalog.plans){
   const row=raw as CatalogPlan;
   for(const change of [
-   {active:true},{livemode:true},{currency:"usd"},
+   {active:false},{livemode:true},{currency:"usd"},
    {unit_amount:1},{type:"metered"},{tax_behavior:"inclusive"},
    {product:"prod_WRONG"},{id:"price_WRONG"},
    {metadata:{...priceFor(row).metadata,adult_access:"true"}},
@@ -42,7 +42,7 @@ Deno.test("mismatched customer-facing prices, tax changes and active flags rejec
   }
   const wrong:ProductSnapshot={...productFor(row),metadata:{}};
   fail(!audit(row,wrong,priceFor(row)).scopedTestCatalogValid,"unknown product scope");
-  fail(!audit(row,{...productFor(row),active:true},priceFor(row)).scopedTestCatalogValid,"enabled product");
+  fail(!audit(row,{...productFor(row),active:false},priceFor(row)).scopedTestCatalogValid,"inactive TEST product");
  }
 });
 Deno.test("historical legacy TEST Premium price is not accepted",()=>{
