@@ -13,6 +13,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: viralquiz-public-site-watchdog
@@ -31,7 +32,9 @@ jobs:
           python-version: '3.12'
       - name: Test watchdog offline
         run: python -m unittest tests.test_site_watchdog -v
-      - name: Verify public live deployment and latest published daily batch
+      - name: Verify public deployment and inspect daily scheduler (read only)
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: python site_watchdog.py
 
 # No database, Stripe, paid AI, GitHub writes, deployment or secrets.
