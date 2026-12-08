@@ -53,7 +53,7 @@ def inspect(root: Path = ROOT, today: date | None = None) -> dict:
         if not all(isinstance(n, (int, float)) and not isinstance(n, bool)
                    and math.isfinite(n) and n >= 0 for n in (spent, reserved)):
             raise ValueError("Invalid AI ledger budget value")
-        return max(spent, reserved) if a.get("status") in ("reserved", "running", "interrupted") else spent
+        return reserved if a.get("status") in ("reserved", "running", "interrupted") else spent
     month_total = 0.0
     for day_key, item in ledger["days"].items():
         if not isinstance(item, dict) or not isinstance(item.get("attempts"), list):
@@ -66,7 +66,10 @@ def inspect(root: Path = ROOT, today: date | None = None) -> dict:
         date.fromisoformat(published_date)
     paused = config.get("enabled") is not True
     reserved_budget = config["reservation_per_attempt_usd"]
-    limit_reached = sum(a.get("status") != "configuration-error" for a in attempts) >= config.get("max_attempts_per_day", 0)
+    limit = config.get("max_attempts_per_day")
+    if type(limit) is not int or limit < 1:
+        raise ValueError("Invalid max daily attempts")
+    limit_reached = sum(a.get("status") != "configuration-error" for a in attempts) >= limit
     budget_block = (daily_total + reserved_budget > config["max_daily_estimated_usd"] + 1e-9 or
                     month_total + reserved_budget > config["max_monthly_estimated_usd"] + 1e-9)
     return {
