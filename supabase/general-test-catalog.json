@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "mode": "stripe_test",
+  "stripe_account_id": "acct_1Ujciy6Y3OnFo1tH",
+  "status": "inactive_test_catalog_only",
+  "checkout_enabled": false,
+  "entitlement_enabled": false,
+  "automatic_tax_enabled": false,
+  "gst_registered": false,
+  "tax_behavior": "unspecified",
+  "note": "Stripe TEST-only inactive products/prices; GST not charged currently, confirm current tax registration and tax treatment before any launch. Never use these IDs to grant access. Legacy test product intentionally excluded.",
+  "plans": [
+    {
+      "plan_id": "general_pass_3d",
+      "product_id": "prod_Vlu3UZcYijI6NF",
+      "price_id": "price_1UkMG96Y3OnFo1tH4LEWPqpE",
+      "amount_minor": 299,
+      "currency": "aud",
+      "billing": "one_time",
+      "product_active": false,
+      "price_active": false,
+      "adult_access": false
+    },
+    {
+      "plan_id": "general_premium_monthly",
+      "product_id": "prod_Vlu48jLEtwEKfp",
+      "price_id": "price_1UkMGB6Y3OnFo1tHOvAEd9sB",
+      "amount_minor": 999,
+      "currency": "aud",
+      "billing": "recurring",
+      "interval": "month",
+      "product_active": false,
+      "price_active": false,
+      "adult_access": false
+    },
+    {
+      "plan_id": "general_premium_annual",
+      "product_id": "prod_Vlu4V8z0z2f5Dm",
+      "price_id": "price_1UkMGD6Y3OnFo1tHq0iZDVBn",
+      "amount_minor": 7999,
+      "currency": "aud",
+      "billing": "recurring",
+      "interval": "year",
+      "product_active": false,
+      "price_active": false,
+      "adult_access": false
+    }
+  ]
+}
