@@ -12,13 +12,39 @@ import time
 from datetime import date, datetime
 from urllib.parse import urljoin, urlsplit
 from urllib.request import Request, urlopen
+from urllib.error import HTTPError
 from zoneinfo import ZoneInfo
 
 BASE = "https://playviralquiz.com/"
 FILES = ("index.html", "questions.js", "ai-questions.json",
          "daily-status.json", "daily-questions.json",
          "premium-test.js")
+PRIVATE_18_ASSETS = ("adult.js", "adult-bank.js", "adult-art.js",
+                     "adult.css", "adult-questions.json", "adult-sources.json")
 LIMIT = 12_000_000
+
+def probe_private_assets(opener=urlopen) -> int:
+    """HEAD-only check that old public adult content cannot be fetched.
+
+    No body is ever downloaded. Redirects to public content are failures.
+    Only confirmed HTTP 404 or 410 responses are accepted.
+    """
+    for name in PRIVATE_18_ASSETS:
+        url = urljoin(BASE, name) + "?retired_check=" + str(int(time.time()))
+        req = Request(url, method="HEAD", headers={
+            "User-Agent": "ViralQuiz-private-asset-retirement/1.0",
+            "Cache-Control": "no-cache",
+        })
+        try:
+            with opener(req, timeout=9) as response:
+                raise ValueError("Retired adult asset is still accessible: " + name +
+                                 " (HTTP " + str(response.status) + ")")
+        except HTTPError as exc:
+            if exc.code not in (404, 410):
+                raise ValueError("Private asset retirement not verified: " +
+                                 name + " (HTTP " + str(exc.code) + ")") from None
+    return len(PRIVATE_18_ASSETS)
+
 
 def download(name: str) -> bytes:
     if name != "deployment.json" and name not in FILES:
@@ -91,6 +117,8 @@ def audit(fetch=download, today: date | None = None, local_hour: int | None = No
             r"[a-f0-9]{40}", str(manifest.get("commit", ""))):
         raise ValueError("Invalid published deployment manifest")
     files = manifest.get("files")
+    if isinstance(files, dict) and any(name in files for name in PRIVATE_18_ASSETS):
+        raise ValueError("Retired adult files are still in published deployment manifest")
     if not isinstance(files, dict) or any(name not in files for name in FILES):
         raise ValueError("Missing required public files in deployment manifest")
     contents = {}
@@ -161,6 +189,8 @@ if __name__ == "__main__":
     for attempt in range(2):
         try:
             result = audit()
+            retired_count = probe_private_assets()
+            result["retired_adult_urls_verified_unavailable"] = retired_count
             print(json.dumps(result, sort_keys=True))
             try:
                 now_perth = datetime.now(ZoneInfo("Australia/Perth"))
