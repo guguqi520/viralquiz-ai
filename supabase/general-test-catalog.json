@@ -2,13 +2,13 @@
   "schema_version": 1,
   "mode": "stripe_test",
   "stripe_account_id": "acct_1Ujciy6Y3OnFo1tH",
-  "status": "inactive_test_catalog_only",
+  "status": "active_test_catalog_private_only",
   "checkout_enabled": false,
   "entitlement_enabled": false,
   "automatic_tax_enabled": false,
   "gst_registered": false,
   "tax_behavior": "unspecified",
-  "note": "Stripe TEST-only inactive products/prices; GST not charged currently, confirm current tax registration and tax treatment before any launch. Never use these IDs to grant access. Legacy test product intentionally excluded.",
+  "note": "Only the three standalone Stripe TEST products/prices are enabled for future sandbox checks. Stripe Live products unchanged; browser checkout, memberships and adult access remain disabled. GST not registered, automatic tax OFF. Signed-in allowlisted Checkout still requires a separate server-only enable flag, verified customer, Stripe TEST secret and one-shot reservation.",
   "plans": [
     {
       "plan_id": "general_pass_3d",
@@ -17,8 +17,8 @@
       "amount_minor": 299,
       "currency": "aud",
       "billing": "one_time",
-      "product_active": false,
-      "price_active": false,
+      "product_active": true,
+      "price_active": true,
       "adult_access": false
     },
     {
@@ -29,8 +29,8 @@
       "currency": "aud",
       "billing": "recurring",
       "interval": "month",
-      "product_active": false,
-      "price_active": false,
+      "product_active": true,
+      "price_active": true,
       "adult_access": false
     },
     {
@@ -41,8 +41,8 @@
       "currency": "aud",
       "billing": "recurring",
       "interval": "year",
-      "product_active": false,
-      "price_active": false,
+      "product_active": true,
+      "price_active": true,
       "adult_access": false
     }
   ]
