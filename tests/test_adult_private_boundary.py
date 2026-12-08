@@ -15,9 +15,20 @@ class AdultPrivateBoundaryTests(unittest.TestCase):
     def test_private_question_assets_excluded_from_public_bundle(self):
         for asset in ASSETS:
             with self.subTest(asset=asset):
-                self.assertTrue((ROOT/asset).is_file(), "Source not yet securely migrated")
+                self.assertFalse((ROOT/asset).exists(), "18+ question source must not remain in public HEAD")
                 self.assertFalse(build_site.public_file(ROOT/asset))
                 self.assertNotIn(asset, build_site.VERIFY_FILES)
+    def test_public_ai_state_contains_no_retired_adult_questions(self):
+        import json
+        history = json.loads((ROOT / ".ai-state/history.json").read_text())
+        queue = json.loads((ROOT / ".ai-state/queue.json").read_text())
+        self.assertTrue(all(row.get("kind") == "general"
+                            for row in history["records"]))
+        self.assertEqual(queue.get("adult"), [])
+        self.assertFalse(any(x.get("reason", {}).get("category") == "sexual-health"
+                             for x in queue.get("quarantined", [])))
+        self.assertFalse((ROOT / ".ai-state/embeddings.json").exists())
+
     def test_public_home_no_embedded_18_content_or_free_entrypoint(self):
         home=(ROOT/"index.html").read_text()
         for forbidden in ('src="adult.js','src="adult-bank.js',
