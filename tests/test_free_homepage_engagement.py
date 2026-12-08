@@ -54,6 +54,14 @@ class FreeHomepageEngagementTests(unittest.TestCase):
         self.assertIn('满分达人', SOURCE)
         self.assertNotIn('unlockAchievement(', SOURCE)
 
+    def test_free_category_quest_has_local_progress_only(self):
+        self.assertIn('free-quest.js?v=3.6', SOURCE)
+        self.assertIn('FREE 3-CATEGORY QUEST', SOURCE)
+        self.assertIn('vq2quest', SOURCE)
+        self.assertIn('freeQuestMark(freeQuest,game.id)', SOURCE)
+        self.assertIn('freeQuestNext(freeQuest,id)', SOURCE)
+        self.assertIn('freeQuest.length/3*100', SOURCE)
+
     def test_inline_javascript_parses(self):
         scripts = re.findall(r"<script(?:\s[^>]*)?>(.*?)</script>",
                              SOURCE, flags=re.S | re.I)
