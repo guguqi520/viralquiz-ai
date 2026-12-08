@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent
 CONFIG = ROOT / "question-growth-config.json"
 ALLOWED_CATEGORIES = {"logic", "trivia", "visual", "personality"}
 ALLOWED_DIFFICULTY = {"easy", "medium", "hard"}
-ALLOWED_PREMIUM_AUDIENCE = {"general", "adult_18_plus"}
+ALLOWED_PREMIUM_AUDIENCE = {"general"}
 ID_SAFE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,47}$")
 
 
@@ -59,6 +59,9 @@ def load_config() -> dict:
             raise ValueError("Unexpected target configuration")
         if section["automatic_publication_enabled"] is not False or section["automatic_generation_enabled"] is not False:
             raise ValueError("Unsafe automatic growth flag; no review bypass")
+    if (config["premium"].get("content_bank") != "general_content"
+            or config["premium"].get("adult_18_plus_content_allowed_in_private_review") is not False):
+        raise ValueError("Ordinary Premium growth must exclude legacy adult content")
     return config
 
 
@@ -124,17 +127,21 @@ def adult_public_inventory(root: Path = ROOT) -> int:
 
 
 def load_private_history(path: Path) -> list[str]:
-    """Read an approved PRIVATE history file without exposing its content.
-    Never place Premium existing stems or answers in the public GitHub repo.
+    """Read a PRIVATE general-only history manifest without exposing content.
+    An empty inventory is valid for a new bank. The caller must independently
+    reconcile the declared count with the actual complete ordinary inventory.
+    Legacy adult history is not an ordinary Premium inventory.
     """
     if path.resolve().is_relative_to(ROOT):
         raise ValueError("Premium history must live outside public repository")
     payload = json.loads(path.read_text(encoding="utf-8"))
     stems = payload.get("stems") if isinstance(payload, dict) else None
-    if not isinstance(stems, list) or len(stems) < 84 or not all(
-        isinstance(stem, str) and len(clean(stem)) >= 12
-        for stem in stems
-    ):
+    if (not isinstance(payload, dict)
+            or payload.get("content_bank") != "general_content"
+            or type(payload.get("inventory_count")) is not int
+            or not isinstance(stems, list)
+            or payload["inventory_count"] != len(stems)
+            or not all(isinstance(stem, str) and len(clean(stem)) >= 12 for stem in stems)):
         raise ValueError("Complete private Premium question history required")
     if len({clean(stem) for stem in stems}) != len(stems):
         raise ValueError("Private Premium history contains duplicate stems")
@@ -269,7 +276,10 @@ def assess_batch(payload: dict, audience: str,
     required_mix = config[audience]["difficulty_mix"]
     balanced_difficulty = all(difficulty[level] >= int(target * .6)
         for level, target in required_mix.items())
-    passes = n >= minimum and balanced and enough_templates and balanced_difficulty
+    # A mixed-audience batch must never pass the ordinary Premium gate,
+    # even if enough of its other questions meet the numerical threshold.
+    isolated = audience != "premium" or not reasons["invalid_premium_audience"]
+    passes = n >= minimum and balanced and enough_templates and balanced_difficulty and isolated
     return {
         "audience": audience,
         "submitted": len(rows),
@@ -300,6 +310,8 @@ def main():
     if not args.input or not args.audience:
         parser.error("review requires --input and --audience")
     # Never use a submitted free candidate bank as an instruction to publish.
+    if args.audience == "premium" and args.input.resolve().is_relative_to(ROOT):
+        raise ValueError("Premium candidates must live outside public repository")
     proposals = json.loads(args.input.read_text(encoding="utf-8"))
     if args.audience == "premium":
         if not args.premium_history_file:
