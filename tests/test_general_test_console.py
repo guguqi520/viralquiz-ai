@@ -35,9 +35,11 @@ class GeneralTestConsoleTests(unittest.TestCase):
         self.assertIn("general_test_member_preview",api)
         self.assertIn('createSupabaseContext(req,{auth:"user"})',api)
         self.assertIn("user_auth_context_rejected",api)
-        self.assertIn("verified_identity_missing",api)
+        self.assertIn("auth_server_rejected_user",api)
         self.assertIn('ctx.authMode!=="user"',api)
-        self.assertIn("ctx.jwtClaims?.sub",api)
+        self.assertIn("ctx.supabase.auth.getUser(bearer.slice(7))",api)
+        self.assertNotIn("ctx.jwtClaims?.sub",api)
+        self.assertNotIn("JSON.parse(atob(",api)
         self.assertNotIn("const caller=ctx.userClaims?.id",api)
 
         self.assertNotIn('auth:"none"',api)
