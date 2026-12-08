@@ -33,6 +33,13 @@ class EditorialPacketSafety(unittest.TestCase):
             self.assertEqual(report["count"], expected)
             self.assertEqual(report["approved"], 0)
             self.assertIs(report["publication_authorized"], False)
+            coverage = report["coverage"]
+            self.assertEqual(sum(coverage["category"].values()), expected)
+            self.assertEqual(sum(coverage["difficulty"].values()), expected)
+            self.assertEqual(sum(coverage["suggested_answer_position"].values()), expected)
+            self.assertEqual(coverage["pending_human_review"], expected)
+            self.assertTrue(coverage["contains_unapproved_answers"])
+            self.assertEqual(report["approved"], 0)
             with (output / "viralquiz_free_editorial_review.csv").open(
                     encoding="utf-8-sig", newline="") as handle:
                 reader = csv.DictReader(handle)
