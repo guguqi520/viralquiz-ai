@@ -114,7 +114,7 @@ async function start(){
  message(t("Checking server access…","正在检查服务器权限…"));
  try{
  const access=await rpc("member_access_status",{},token);
- if(access?.premium_access_allowed!==true){message(t("Access not available for this account.","账户尚无访问权限。"));return}
+ if(access?.course_release_enabled!==true||access?.entitlement_automation_ready!==true||access?.premium_access_allowed!==true){lock();message(t("Premium lessons are not released. Stripe test checkout does not unlock paid content.","进阶课程尚未开放。Stripe 测试付款不会解锁付费内容。"));return}
  modules=await rpc("premium_course_modules",{},token);
  if(!Array.isArray(modules))throw Error("Invalid modules");
  drawModules();$("locked").classList.add("hidden");$("courses").classList.remove("hidden");
