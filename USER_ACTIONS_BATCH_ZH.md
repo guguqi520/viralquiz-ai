@@ -163,6 +163,11 @@
 - [Pages 48086226318](https://github.com/guguqi520/viralquiz-ai/actions/runs/48086226318) 实际构建并验证 `087df652`、v3.6、34 个线上文件；早期 Pages 48083191432 在新代码到达 main 的保护步骤停止，不是测试失败。独立网页访问仍不可用；本次部署依据实际线上哈希日志。普通价格和小费开关在 main 仍关闭；独立 TEST 控制台代码存在不代表允许执行 Checkout。
 - 本轮重新读取四批 162 道候选及 29 道公开 AI 普通题，中英文精确去重与四选项/答案索引检查通过，四批 publication_authorized 均为 false。公开日更仍停留在 12 月 7 日仓库批次；5 道新 AI 草稿仍待独立审核。Premium 私有数量未重新核验。现有 B/C/D 待办不变，不重复要求人工操作。
 
+## 2026-12-09 免费审核链离线加固
+
+- [提交 c068244e](https://github.com/guguqi520/viralquiz-ai/commit/c068244e619e33cd1fb17f77467e9a198042c30a) 将来源核查绑定至预检通过的 staging 字节哈希，拒绝预检后被替换的文件；补齐两类预检/来源核查文件的离线 CI 触发路径。[CI 48102714653](https://github.com/guguqi520/viralquiz-ai/actions/runs/48102714653) 成功，60 项测试通过，162 道候选全部通过结构检查，0 审阅、0 批准、未授权发布。无新增人工事项。
+- [Pages 48097731837](https://github.com/guguqi520/viralquiz-ai/actions/runs/48097731837) 已核验 v3.6、39e28c36、35 个线上文件；前一失败运行 48097491002 在旧版本保护步骤停止，不是代码测试失败。独立网页访问仍未成功。[普通会员离线 CI 48101629225](https://github.com/guguqi520/viralquiz-ai/actions/runs/48101629225) 与 [无密钥烟雾测试 48101629496](https://github.com/guguqi520/viralquiz-ai/actions/runs/48101629496) 成功。未调用付费 API、支付测试或数据库写入；本轮仅复核公开开关，未独立核验远端私有开关。
+
 ## 目前无需用户执行
 
 - 公共站点及免费题库代码、Python/Deno 离线测试、自动部署检查：由自动开发任务继续检查和修复；仅在不能安全独立解决时再列为待办。
@@ -198,7 +203,7 @@
 尚未达成生产上线的安全条件：可靠的服务端付款资格确认与撤销，真实收款规则与退款/争议处理，支付处理商对相关教育内容的接受，适当的年龄确认、医学来源与翻译内容人工审核，以及独立安全评估。未完成之前保持 Premium 关闭。
 
 ### D. 免费候选题独立编辑审核（发布候选题前必需，不影响现有免费答题）
-- 路径：GitHub → Actions → **Prepare free question editorial review packet (no publishing)** → 成功运行的 Artifacts。下载审阅表后逐题核对答案事实、中英翻译、可玩性，再记录审核决定。当前三批各 50 道及 12 道原创原型共 162 道通过结构与跨批次去重检查（最新审核包：[CI 48038990528](https://github.com/guguqi520/viralquiz-ai/actions/runs/48038990528)，59 项测试通过、审核 0、批准 0、发布未授权），不等同于内容已获批准。
+- 路径：GitHub → Actions → **Prepare free question editorial review packet (no publishing)** → 成功运行的 Artifacts。下载审阅表后逐题核对答案事实、中英翻译、可玩性，再记录审核决定。当前三批各 50 道及 12 道原创原型共 162 道通过结构与跨批次去重检查（最新审核包：[CI 48102714653](https://github.com/guguqi520/viralquiz-ai/actions/runs/48102714653)，60 项测试通过、审核 0、批准 0、发布未授权），不等同于内容已获批准。
 - 新增 5 道独立免费 AI 草稿：GitHub → [Actions 48074829908](https://github.com/guguqi520/viralquiz-ai/actions/runs/48074829908) → Artifacts → free-ai-candidates-unreviewed（2026-12-15 到期）。如需保留此批，须在到期前下载或通过安全离线流程保存并独立审核；不强制为该批单独安排人工操作，也不为补草稿付费重跑。
 - 保留已填写的审阅表；重新导出时使用新的输出目录，禁止覆盖已有审核结果。旧100题审阅结果须经候选 ID 和不可变内容核验后合并到162题版本，不能自动批准新增题。
 - Auth 泄露密码保护：正式开放付费前，在正确 Sydney 项目 Authentication → Settings（或当前 Dashboard 的 Password Security）核查可用性与套餐限制；不为此擅自升级套餐。
