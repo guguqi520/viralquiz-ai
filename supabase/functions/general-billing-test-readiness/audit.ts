@@ -1,5 +1,5 @@
 /**
- * Audits INACTIVE ordinary Stripe TEST products/prices.
+ * Audits exactly scoped ACTIVE Stripe TEST products/prices, not public Checkout.
  * This is a readiness diagnostic, not eligibility, Checkout or authorization.
  */
 export interface CatalogPlan {
@@ -10,8 +10,8 @@ export interface CatalogPlan {
   currency: "aud";
   billing: "one_time" | "recurring";
   interval?: "month" | "year";
-  product_active: false;
-  price_active: false;
+  product_active: true;
+  price_active: true;
   adult_access: false;
 }
 export interface ProductSnapshot {
@@ -28,14 +28,14 @@ export type AuditResult = { scopedTestCatalogValid: boolean; checkoutReady: fals
 const bad = (planId: CatalogPlan["plan_id"],reason:string):AuditResult => ({
   scopedTestCatalogValid:false, checkoutReady:false,membershipAccessGranted:false,reason,planId
 });
-export function auditInactiveGeneralTestPrice(
+export function auditGeneralTestPrice(
   plan: CatalogPlan, product: ProductSnapshot, price: PriceSnapshot,
 ): AuditResult {
   if (!plan || !product || !price || !/^prod_[A-Za-z0-9]+$/.test(plan.product_id) ||
       !/^price_[A-Za-z0-9]+$/.test(plan.price_id))
     return bad(plan.plan_id,"invalid_catalog");
-  if (plan.product_active !== false || plan.price_active !== false ||
-      plan.adult_access !== false || product.active !== false || price.active !== false ||
+  if (plan.product_active !== true || plan.price_active !== true ||
+      plan.adult_access !== false || product.active !== true || price.active !== true ||
       product.livemode !== false || price.livemode !== false ||
       product.id !== plan.product_id || price.id !== plan.price_id ||
       price.product !== plan.product_id)
@@ -67,5 +67,5 @@ export function auditInactiveGeneralTestPrice(
       return bad(plan.plan_id,"recurring_price_invalid");
   }
   return {scopedTestCatalogValid:true,checkoutReady:false,
-    membershipAccessGranted:false,reason:"inactive_test_catalog_verified",planId:plan.plan_id};
+    membershipAccessGranted:false,reason:"active_private_test_catalog_verified",planId:plan.plan_id};
 }

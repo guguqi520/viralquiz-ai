@@ -60,7 +60,7 @@ mount("check-catalog","catalog-status",async()=>{
     !Array.isArray(d.planResults) || d.planResults.length!==3 ||
     !d.planResults.every(x=>x.valid===true))
   return "Stripe TEST 商品核验没有全部通过，不得启用测试付款。";
- return "三个独立 Stripe TEST 商品和价格已核验；仍为停用状态，没有付款或解锁。";
+ return "三个独立 Stripe TEST 商品和价格已核验，可用于受控 Sandbox 测试；没有创建订单或解锁。";
 });
 mount("prepare-customer","customer-status",async()=>{
  const confirmed=confirm("确认仅针对当前登录账户执行一次 Stripe TEST 客户创建或核验？不会扣款。如请求失败，请勿自动重试。");
@@ -83,7 +83,7 @@ mount("check-checkout-preflight","checkout-preflight-status",async()=>{
  const r=await diagnostic("general-billing-test-checkout","checkout_preflight",
    {plan_id:planId});
  if(!r.ok)return "Checkout 预检未通过（HTTP "+r.status+
-   "）。测试套餐可能仍停用，或测试用户、密钥和客户绑定尚未完成。没有创建任何订单。";
+   "）。测试用户、密钥和客户绑定可能尚未完成。没有创建任何订单。";
  if(r.data?.ok!==true || r.data?.preflightPassed!==true ||
     r.data?.checkoutCreated!==false ||
     r.data?.paymentCompleted!==false ||
