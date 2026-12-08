@@ -11,6 +11,9 @@ function dailyFreeMix(groups, date) {
     return seed / 4294967296;
   };
   const chosen = [];
+  const used = new Set();
+  // Protect a round from repeated question/answer combinations across categories.
+  const fingerprint = q => JSON.stringify([q[0].trim().toLowerCase(),q[2],q[3]]);
   for (const [category, amount] of [["logic",2],["trivia",2],["visual",1]]) {
     const group = groups.find(item => item && item.id === category);
     if (!group || !Array.isArray(group.q)) return [];
@@ -25,7 +28,15 @@ function dailyFreeMix(groups, date) {
       const j = Math.floor(random() * (i + 1));
       [pool[i], pool[j]] = [pool[j], pool[i]];
     }
-    chosen.push(...pool.slice(0, amount));
+    let picked = 0;
+    for (const q of pool) {
+      const key = fingerprint(q);
+      if (used.has(key)) continue;
+      used.add(key);
+      chosen.push(q);
+      if (++picked === amount) break;
+    }
+    if (picked !== amount) return [];
   }
   return chosen;  // Already-published questions, not new/generated.
 }
