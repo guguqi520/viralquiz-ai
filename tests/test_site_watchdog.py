@@ -74,6 +74,39 @@ class SiteWatchdogTests(unittest.TestCase):
         self.assertTrue(after["stale_daily_warning"])
         self.assertTrue(after["recovery_window_passed"])
 
+    def test_daily_schedule_startup_failure_reported_without_paid_retry(self):
+        runs = [
+            {"name": "Publish daily AI questions", "event": "schedule",
+             "created_at": "2026-12-08T01:41:43Z",
+             "conclusion": "startup_failure"},
+            {"name": "Deploy and verify website", "event": "push",
+             "created_at": "2026-12-08T02:00:00Z", "conclusion": "success"},
+        ]
+        result = monitor.daily_workflow_health(runs, date(2026, 12, 8), 11)
+        self.assertEqual(result["scheduled_runs_today"], 1)
+        self.assertEqual(result["startup_failures_today"], 1)
+        self.assertTrue(result["no_success_after_recovery"])
+        self.assertFalse(result["scheduled_success_today"])
+
+    def test_recovery_success_clears_missing_schedule_warning(self):
+        runs = [
+            {"name": "Publish daily AI questions", "event": "schedule",
+             "created_at": "2026-12-08T02:17:00Z",
+             "conclusion": "success"},
+            {"name": "Publish daily AI questions", "event": "schedule",
+             "created_at": "2026-12-07T02:17:00Z",
+             "conclusion": "startup_failure"},
+        ]
+        result = monitor.daily_workflow_health(runs, date(2026, 12, 8), 12)
+        self.assertEqual(result["scheduled_runs_today"], 1)
+        self.assertTrue(result["scheduled_success_today"])
+        self.assertFalse(result["no_success_after_recovery"])
+
+    def test_no_daily_schedule_before_11_is_not_labeled_missing(self):
+        empty = monitor.daily_workflow_health([], date(2026, 12, 8), 10)
+        self.assertEqual(empty["scheduled_runs_today"], 0)
+        self.assertFalse(empty["no_success_after_recovery"])
+
     def test_future_perth_date_denied(self):
         with self.assertRaisesRegex(ValueError, "future"):
             monitor.audit(lambda key: self.bytes[key], date(2026, 12, 7))
