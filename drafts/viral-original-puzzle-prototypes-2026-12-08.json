@@ -1,0 +1,371 @@
+{
+  "schema_version": 1,
+  "audience": "free",
+  "status": "ORIGINAL_IDEAS_UNREVIEWED_NOT_PUBLISHED",
+  "publication_authorized": false,
+  "source_policy": "Inspired only by generic mechanics. No third-party puzzle text, image, or distinctive board copied.",
+  "research": "research/ORIGINAL_VIRAL_PUZZLE_RESEARCH_2026-12-08.md",
+  "human_review_required": true,
+  "questions": [
+    {
+      "mechanic": "growing-differences",
+      "question": [
+        "A door display flashes 3, 7, 14, 24, 37. What number should unlock the next panel?",
+        "门上的数字依次显示 3、7、14、24、37。下一格应输入哪个数字？"
+      ],
+      "options": [
+        [
+          "50",
+          "50"
+        ],
+        [
+          "53",
+          "53"
+        ],
+        [
+          "54",
+          "54"
+        ],
+        [
+          "56",
+          "56"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "The gaps are +4, +7, +10, +13; the next gap grows to +16, so 37 + 16 = 53.",
+        "相邻差依次为 4、7、10、13，每次增加 3，下一次加 16，所以 37＋16＝53。"
+      ]
+    },
+    {
+      "mechanic": "logic-order",
+      "question": [
+        "Three runners finished one after another. C finished before B. A did not finish first. B did not finish second. What was the order?",
+        "三名选手先后到达终点：C 比 B 早，A 不是第一名，B 不是第二名。正确名次是什么？"
+      ],
+      "options": [
+        [
+          "A, C, B",
+          "A、C、B"
+        ],
+        [
+          "C, B, A",
+          "C、B、A"
+        ],
+        [
+          "C, A, B",
+          "C、A、B"
+        ],
+        [
+          "B, C, A",
+          "B、C、A"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "B cannot be first (C is ahead) or second, so B is third. A is not first, leaving C first and A second.",
+        "C 在 B 前，因此 B 不可能第一；B 也不是第二，只能第三。A 不是第一，因此 C 第一、A 第二。"
+      ]
+    },
+    {
+      "mechanic": "constraint-code",
+      "question": [
+        "A three-digit vault code has a hundreds digit twice its tens digit. The units digit is 3 less than the tens digit. All digits add to 13. Which code works?",
+        "一个三位密码：百位是十位的两倍，个位比十位少 3，三个数字之和为 13。密码是什么？"
+      ],
+      "options": [
+        [
+          "841",
+          "841"
+        ],
+        [
+          "842",
+          "842"
+        ],
+        [
+          "631",
+          "631"
+        ],
+        [
+          "862",
+          "862"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "Let the tens digit be t. The digit sum is 2t + t + (t−3) = 13, giving t=4 and digits 8, 4, 1.",
+        "设十位数字为 t，则 2t＋t＋(t－3)＝13，所以 t＝4，三位数字依次为 8、4、1。"
+      ]
+    },
+    {
+      "mechanic": "switches",
+      "question": [
+        "Four lamps A, B, C, D start OFF. Switch X toggles A and B; Y toggles B and C; Z toggles C and D. Which two switches turn all four ON?",
+        "四盏灯 A、B、C、D 开始全灭。按钮 X 切换 A 和 B，Y 切换 B 和 C，Z 切换 C 和 D。按哪两个按钮能让四盏全亮？"
+      ],
+      "options": [
+        [
+          "X and Y",
+          "X 和 Y"
+        ],
+        [
+          "X and Z",
+          "X 和 Z"
+        ],
+        [
+          "Y and Z",
+          "Y 和 Z"
+        ],
+        [
+          "X twice",
+          "按 X 两次"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "X toggles A and B once; Z toggles C and D once. No lamp is toggled twice.",
+        "X 让 A、B 各切换一次，Z 让 C、D 各切换一次，没有灯重复切换，因此全部亮起。"
+      ]
+    },
+    {
+      "mechanic": "route-count",
+      "question": [
+        "On a 3×3 point grid, walk from the bottom-left corner to the top-right using only moves up or right. You may not step on the central point. How many shortest routes exist?",
+        "在 3×3 点阵中，从左下角走到右上角，每步只能向上或向右，而且不能经过正中央的点。有多少条最短路线？"
+      ],
+      "options": [
+        [
+          "2",
+          "2"
+        ],
+        [
+          "3",
+          "3"
+        ],
+        [
+          "4",
+          "4"
+        ],
+        [
+          "6",
+          "6"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "There are 6 shortest routes with two up and two right moves. Four go through the center; 6−4=2 avoid it.",
+        "最短路线需要向上两步、向右两步，共 6 种顺序。其中 4 条经过中心，因此剩下 2 条。"
+      ]
+    },
+    {
+      "mechanic": "matrix-rule",
+      "question": [
+        "A three-row display shows: 2, 3 → 8; 4, 5 → 24; 6, 7 → ?. The same rule is used in every row. What replaces ?",
+        "三行数字为：2、3 → 8；4、5 → 24；6、7 → ？。每行使用相同规则。问号是多少？"
+      ],
+      "options": [
+        [
+          "42",
+          "42"
+        ],
+        [
+          "46",
+          "46"
+        ],
+        [
+          "48",
+          "48"
+        ],
+        [
+          "56",
+          "56"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "Multiply the first number by one more than the second: 2×4=8, 4×6=24, 6×8=48.",
+        "每行用第一个数乘以（第二个数加 1）：2×4＝8，4×6＝24，6×8＝48。"
+      ]
+    },
+    {
+      "mechanic": "precise-statements",
+      "question": [
+        "One of four sealed envelopes A, B, C, D holds a token. The four notes say: ‘Not A’, ‘Not B’, ‘Not C’, ‘It is D’. If every note is true, where is the token?",
+        "四个密封信封 A、B、C、D 中只有一个藏着代币。四张便条写着：“不在 A”“不在 B”“不在 C”“在 D”。如果四句话都是真的，代币在哪？"
+      ],
+      "options": [
+        [
+          "A",
+          "A"
+        ],
+        [
+          "B",
+          "B"
+        ],
+        [
+          "C",
+          "C"
+        ],
+        [
+          "D",
+          "D"
+        ]
+      ],
+      "correct": 3,
+      "explanation": [
+        "The first three eliminate A, B, and C; the final note confirms D.",
+        "前三句话排除 A、B、C，最后一句确认在 D。"
+      ]
+    },
+    {
+      "mechanic": "alternating-series",
+      "question": [
+        "The screens display 2, 9, 5, 12, 8, 15, ?. Which number belongs in the seventh position?",
+        "屏幕依次显示 2、9、5、12、8、15、？。第七个数字是多少？"
+      ],
+      "options": [
+        [
+          "10",
+          "10"
+        ],
+        [
+          "11",
+          "11"
+        ],
+        [
+          "12",
+          "12"
+        ],
+        [
+          "18",
+          "18"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "Read alternating positions separately: positions 1, 3, 5, 7 are 2, 5, 8, 11; the other positions are 9, 12, 15.",
+        "把奇数位分开看：2、5、8、11；偶数位为 9、12、15。两组都是每次加 3。"
+      ]
+    },
+    {
+      "mechanic": "seating-constraints",
+      "question": [
+        "Four seats are numbered 1 to 4 from left to right. Zara sits immediately left of Mei. Omar sits to Mei's right. Noah sits in seat 4. Who is in seat 2?",
+        "四个座位从左到右编号 1 至 4。Zara 紧挨着坐在 Mei 左边；Omar 在 Mei 右边；Noah 坐 4 号位。谁坐 2 号位？"
+      ],
+      "options": [
+        [
+          "Zara",
+          "Zara"
+        ],
+        [
+          "Mei",
+          "Mei"
+        ],
+        [
+          "Omar",
+          "Omar"
+        ],
+        [
+          "Noah",
+          "Noah"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "Noah is fourth. Omar must be to the right of Mei, so Mei cannot sit third. The only adjacent pair for Zara and Mei is seats 1 and 2, followed by Omar third.",
+        "Noah 坐第四位，Omar 必须在 Mei 右边，所以 Mei 不能坐第三位。Zara 与 Mei 只能相邻坐 1、2 位，Omar 坐第三位。"
+      ]
+    },
+    {
+      "mechanic": "calendar-reasoning",
+      "question": [
+        "A series of mini-challenges starts on a Monday. Each next challenge appears exactly 4 days after the previous one. On which weekday will challenge number 5 appear?",
+        "系列挑战在星期一开始，每隔 4 天推出下一期。第 5 期是星期几？"
+      ],
+      "options": [
+        [
+          "Monday",
+          "星期一"
+        ],
+        [
+          "Tuesday",
+          "星期二"
+        ],
+        [
+          "Wednesday",
+          "星期三"
+        ],
+        [
+          "Friday",
+          "星期五"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "The fifth challenge arrives after four gaps of 4 days = 16 days. Sixteen days after Monday is Wednesday.",
+        "第 5 期前共有 4 个间隔，每隔 4 天，共 16 天。星期一再过 16 天是星期三。"
+      ]
+    },
+    {
+      "mechanic": "weight-deduction",
+      "question": [
+        "Three identical-looking cubes weigh 2 g, 3 g and 5 g. You must choose exactly two cubes to make 8 g. Which pair works?",
+        "三个外观相同的小方块分别重 2、3、5 克。只选两个，要拼成 8 克。应选哪两个？"
+      ],
+      "options": [
+        [
+          "2 g and 3 g",
+          "2 克和 3 克"
+        ],
+        [
+          "2 g and 5 g",
+          "2 克和 5 克"
+        ],
+        [
+          "3 g and 5 g",
+          "3 克和 5 克"
+        ],
+        [
+          "Any two",
+          "任意两个"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "Only 3+5 equals 8; the other pair sums are 5 and 7.",
+        "只有 3＋5＝8，其他两种两两组合之和分别是 5 和 7。"
+      ]
+    },
+    {
+      "mechanic": "truth-logic",
+      "question": [
+        "A sign says: ‘If the blue lamp is ON, the red lamp is OFF.’ The blue lamp is ON. What must be true?",
+        "标牌写着：“如果蓝灯亮着，红灯就熄灭。”现在蓝灯亮着。哪件事必然成立？"
+      ],
+      "options": [
+        [
+          "The red lamp is OFF",
+          "红灯熄灭"
+        ],
+        [
+          "Both lamps are ON",
+          "两盏灯都亮"
+        ],
+        [
+          "The red lamp is ON",
+          "红灯亮着"
+        ],
+        [
+          "Nothing can be concluded",
+          "无法得出任何结论"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "The condition ‘blue ON’ is met, so the consequence ‘red OFF’ must hold.",
+        "已满足条件“蓝灯亮”，因此结论“红灯灭”必然成立。"
+      ]
+    }
+  ]
+}
