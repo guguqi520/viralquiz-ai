@@ -22,7 +22,7 @@ import urllib.error
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import daily_ai as daily
-from synthetic_adult_test_fixtures import install_synthetic_adult_bank
+from synthetic_adult_test_fixtures import install_synthetic_adult_bank, install_synthetic_sources
 from ai_dedupe import embedding_text, load_existing_records, make_record
 
 DAY = dt.datetime(2026, 12, 6, 0, 17, tzinfo=dt.timezone.utc)
@@ -34,10 +34,10 @@ class DailyPipelineTests(unittest.TestCase):
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory(prefix='viralquiz-offline-daily-test-')
         self.root = Path(self.directory.name)
-        for name in ('daily-ai-config.json', 'questions.js', 'ai-questions.json',
-                     'adult-sources.json'):
+        for name in ('daily-ai-config.json', 'questions.js', 'ai-questions.json'):
             shutil.copyfile(ROOT / name, self.root / name)
         install_synthetic_adult_bank(self.root)
+        install_synthetic_sources(self.root, ROOT)
         self.output = io.StringIO()
         self.capture = contextlib.redirect_stdout(self.output)
         self.capture.__enter__()
