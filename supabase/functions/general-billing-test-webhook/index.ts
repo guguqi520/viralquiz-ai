@@ -1,8 +1,8 @@
 // General billing Stripe TEST signature-verification staging function.
 // Optional verified 3-day / recurring TEST receipts can be written to private
 // ledgers when independently enabled; no payments or entitlements are created.
-// Refunds, disputes, cancellation and failed renewals are NOT yet ingested:
-// they must remain retryable (non-2xx), never silently acknowledged.
+// Refund/dispute reconciliation is independently gated OFF by default.
+// Cancellation and failed renewals remain retryable until their worker exists.
 // Deploy only with verify_jwt=false AND an isolated Stripe TEST destination.
 import Stripe from "npm:stripe@22.0.0";
 import { classifyVerifiedTestEvent } from "./policy.ts";
@@ -15,6 +15,9 @@ import { paidPassHttpResponse } from "./paid-pass-http.ts";
 import { recordSignedRecurringTestInvoice } from "./recurring-invoice-ingestion.ts";
 import { makeRecurringStripeTestReads } from "./recurring-invoice-stripe-adapter.ts";
 import { makeRecurringPrivateTestLedger } from "./recurring-invoice-db-adapter.ts";
+import {recordVerifiedNegativeTestPass} from "./negative-pass-ingestion.ts";
+import {makeNegativePassStripeReads} from "./negative-pass-stripe-adapter.ts";
+import {makeNegativePassLedger} from "./negative-pass-db-adapter.ts";
 
 const cryptoProvider = Stripe.createSubtleCryptoProvider();
 const maxBytes = 262144;
@@ -27,7 +30,8 @@ Deno.serve(async (req: Request) => {
   // Fail closed by default: not a payments endpoint and not a production webhook.
   if (Deno.env.get("GENERAL_TEST_WEBHOOK_DIAGNOSTICS_ENABLED") !== "true" &&
       Deno.env.get("GENERAL_TEST_PAID_PASS_INGEST_ENABLED") !== "true" &&
-      Deno.env.get("GENERAL_TEST_RECURRING_INVOICES_INGEST_ENABLED") !== "true")
+      Deno.env.get("GENERAL_TEST_RECURRING_INVOICES_INGEST_ENABLED") !== "true" &&
+      Deno.env.get("GENERAL_TEST_NEGATIVE_PASS_INGEST_ENABLED") !== "true")
     return new Response("Test intake disabled", { status: 503, headers });
 
   const key = Deno.env.get("GENERAL_STRIPE_TEST_SECRET_KEY") ?? "";
@@ -104,6 +108,23 @@ Deno.serve(async (req: Request) => {
     // A 200 is impossible without an independently verified durable TEST
     // invoice receipt; all rejected, stale or failed invoices return 503.
     return paidPassHttpResponse(receipt,headers);
+  }
+
+  // Strictly opt-in, TEST-only refund/dispute suppression for the previously
+  // verified 3-day pass. Never trust customer, session, amount or user ID
+  // from webhook payload; only the signed event ID/type/charge locator.
+  // Re-read all facts from Stripe and the private verified TEST receipt.
+  if (Deno.env.get("GENERAL_TEST_NEGATIVE_PASS_INGEST_ENABLED")==="true" &&
+      decision==="test_billing_event_unprocessed" &&
+      (event.type==="charge.refunded"||event.type==="charge.dispute.created")) {
+    const object=event.data?.object as {id?:unknown;charge?:unknown}|undefined;
+    const chargeId=event.type==="charge.refunded"
+      ? (typeof object?.id==="string"?object.id:"")
+      : (typeof object?.charge==="string"?object.charge:"");
+    const outcome=await recordVerifiedNegativeTestPass({
+      id:event.id,type:event.type,livemode:event.livemode,chargeId,
+    },makeNegativePassStripeReads(new Stripe(key)),makeNegativePassLedger());
+    return paidPassHttpResponse(outcome,headers);
   }
 
   // Negative billing lifecycle events must NOT be acknowledged until a
