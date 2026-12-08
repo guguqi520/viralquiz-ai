@@ -1,0 +1,31 @@
+name: Free-only AI draft safety gate (no paid requests)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'free_only_draft.py'
+      - 'tests/test_free_only_draft.py'
+      - '.github/workflows/free-only-draft-safety.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Check out current source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Set up Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Verify synthetic-only free generation, hard budget and no publication
+        run: python -m unittest tests.test_free_only_draft -v
+      - name: Inspect spend reservation state without API calls
+        run: python free_only_draft.py inspect
+
+# No OPENAI_API_KEY secret, no paid requests, no GitHub writes or deployments.
