@@ -6,6 +6,10 @@ import Stripe from "npm:stripe@22.0.0";
 import { classifyVerifiedTestEvent } from "./policy.ts";
 import { inspectThreeDayPassCheckout } from "./test-stripe-api-preflight.ts";
 import { makeStripeTestReadGateway } from "./test-stripe-api-adapter.ts";
+import { recordSignedThreeDayTestReceipt } from "./paid-pass-ingestion.ts";
+import { makePassStripeTestReads } from "./paid-pass-stripe-adapter.ts";
+import { makePrivateTestPaidPassLedger } from "./paid-pass-db-adapter.ts";
+import { paidPassHttpResponse } from "./paid-pass-http.ts";
 
 const cryptoProvider = Stripe.createSubtleCryptoProvider();
 const maxBytes = 262144;
@@ -16,7 +20,8 @@ Deno.serve(async (req: Request) => {
     return new Response("Method not allowed", { status: 405, headers: { ...headers, Allow: "POST" } });
 
   // Fail closed by default: not a payments endpoint and not a production webhook.
-  if (Deno.env.get("GENERAL_TEST_WEBHOOK_DIAGNOSTICS_ENABLED") !== "true")
+  if (Deno.env.get("GENERAL_TEST_WEBHOOK_DIAGNOSTICS_ENABLED") !== "true" &&
+      Deno.env.get("GENERAL_TEST_PAID_PASS_INGEST_ENABLED") !== "true")
     return new Response("Test intake disabled", { status: 503, headers });
 
   const key = Deno.env.get("GENERAL_STRIPE_TEST_SECRET_KEY") ?? "";
@@ -52,6 +57,27 @@ Deno.serve(async (req: Request) => {
   const decision = classifyVerifiedTestEvent(event);
   if (decision === "reject_live" || decision === "reject_malformed")
     return new Response("Event rejected", { status: 403, headers });
+
+  // Optional trusted TEST 3-day paid-pass receipt intake. Default OFF.
+  // Never operate on 18+, general subscriptions, refunds or live payments.
+  // The Stripe event is signed above; payment and ownership facts are
+  // retrieved again from Stripe TEST API before attempting a private write.
+  if (Deno.env.get("GENERAL_TEST_PAID_PASS_INGEST_ENABLED") === "true" &&
+      decision === "test_billing_event_unprocessed" &&
+      event.type === "checkout.session.completed") {
+    const obj=event.data?.object as {id?:unknown};
+    const sessionId=typeof obj?.id==="string"?obj.id:"";
+    const stripe=new Stripe(key);
+    const receipt=await recordSignedThreeDayTestReceipt(
+      {id:event.id,livemode:event.livemode,type:event.type,sessionId},
+      makePassStripeTestReads(stripe),
+      makePrivateTestPaidPassLedger(),
+      Date.now(),
+    );
+    // A 2xx response is impossible without a durable and independently
+    // verified TEST receipt. No course entitlements are ever granted here.
+    return paidPassHttpResponse(receipt,headers);
+  }
 
   // Optional READ-ONLY Stripe TEST API diagnostics. Disabled by default.
   // These configured values are server secrets/config, never request fields.
