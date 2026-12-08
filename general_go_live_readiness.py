@@ -130,6 +130,9 @@ def evaluate_live_readiness(
                 continue
             plan = row.get("plan_id")
             prod, price = row.get("product_id"), row.get("price_id")
+            if not isinstance(plan, str):
+                blockers.append("malformed_live_plan_id")
+                continue
             expected = PLANS.get(plan)
             if expected is None or plan in by_plan:
                 blockers.append("duplicate_or_unknown_live_plan")
@@ -141,8 +144,10 @@ def evaluate_live_readiness(
                 prod in test_ids or price in test_ids or
                 prod in products or price in prices):
                 blockers.append("live_must_use_new_nonlegacy_production_ids")
-            products.add(prod)
-            prices.add(price)
+            if isinstance(prod, str):
+                products.add(prod)
+            if isinstance(price, str):
+                prices.add(price)
             if (row.get("billing"), row.get("amount_minor"), row.get("interval")) != expected or (
                 row.get("currency") != "aud" or row.get("adult_access") is not False or
                 row.get("livemode") is not True
