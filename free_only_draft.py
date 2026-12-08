@@ -16,7 +16,7 @@ import urllib.error
 import urllib.request
 from zoneinfo import ZoneInfo
 
-from question_growth import clean, free_inventory
+from question_growth import clean, free_inventory, near_duplicate
 from ai_audience import general_audience_issue
 from ai_reasoning import general_reasoning_issue
 
@@ -78,12 +78,15 @@ def validated_rows(rows: object, known: set[str]) -> list[dict]:
             raise ValueError("Malformed bilingual general-audience puzzle")
         normalized = [clean(value) for value in question]
         if (any(len(value) < 8 or value in known or value in seen for value in normalized) or
+                any(near_duplicate(value, old, .94)
+                    for value in normalized for old in known
+                    if len(value) >= 18 and len(old) >= 18) or
                 any(len({clean(o[lang]) for o in options}) != 4 for lang in range(2))):
             raise ValueError("Duplicate or ambiguous free puzzle")
         browser_row = [question[0], question[1],
                        [a + "|" + b for a,b in options], row["correct"]]
-        if (general_audience_issue(browser_row) or
-                general_reasoning_issue(browser_row)):
+        if (general_audience_issue(browser_row, explanation) or
+                general_reasoning_issue(browser_row, explanation)):
             raise ValueError("Unsafe or unsupported general-audience reasoning puzzle")
         # Fail closed on markup that browser renders as HTML and delimiter collisions.
         if any(any(ch in value for ch in "<>&|\r\n") for value in
@@ -107,6 +110,12 @@ def read_ledger(root: Path) -> dict:
                 record.get("reserved_usd") != RESERVATION_USD) or (
                 record.get("state") not in ("reserved", "generated", "failed")):
             raise ValueError("Untrusted free draft spend reservation")
+    history = value.get("fingerprints", [])
+    if (not isinstance(history, list) or len(history) > 5000 or
+            len(history) != len(set(history)) or
+            any(not isinstance(item, str) or
+                not re.fullmatch(r"[0-9a-f]{64}", item) for item in history)):
+        raise ValueError("Invalid previous free draft fingerprint history")
     return value
 
 
@@ -231,6 +240,11 @@ def generate(root: Path = ROOT, day: str | None = None, confirm_paid: bool = Fal
                           if part.get("type") == "output_text")
         parsed = json.loads(content)
         accepted = validated_rows(parsed["questions"], public_baseline(root))
+        previous = set(ledger.get("fingerprints", []))
+        fingerprints = [hashlib.sha256(clean(text).encode("utf-8")).hexdigest()
+                        for row in accepted for text in row["question"]]
+        if any(fp in previous for fp in fingerprints):
+            raise ValueError("Already generated free puzzle repeated across days")
         usage = payload.get("usage", {})
         i, o = usage.get("input_tokens"), usage.get("output_tokens")
         if (type(i) is not int or type(o) is not int or i < 0 or o < 0 or
@@ -247,6 +261,7 @@ def generate(root: Path = ROOT, day: str | None = None, confirm_paid: bool = Fal
                 (i*INPUT_USD_PER_M+o*OUTPUT_USD_PER_M)/1_000_000,6),
         },ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
         entry["state"]="generated"
+        ledger["fingerprints"] = sorted(previous.union(fingerprints))
         (root/LEDGER).write_text(json.dumps(ledger,indent=2)+"\n",encoding="utf-8")
         return {"drafted":len(accepted),"published":False,
                 "estimated_api_cost_usd":round(
