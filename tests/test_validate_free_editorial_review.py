@@ -29,8 +29,8 @@ class ReviewIntakeTests(unittest.TestCase):
 
     def test_unedited_packet_is_pending_never_published(self):
         report = verify.validate(self.csv, expected_rows=self.canonical)
-        self.assertEqual(report["total"], 100)
-        self.assertEqual(report["pending"], 100)
+        self.assertEqual(report["total"], len(self.canonical))
+        self.assertEqual(report["pending"], len(self.canonical))
         self.assertFalse(report["publication_authorized"])
         self.assertFalse(report["database_written"])
 
@@ -43,7 +43,7 @@ class ReviewIntakeTests(unittest.TestCase):
         report = verify.validate(self.csv)
         self.assertEqual(report["approved"], 1)
         self.assertEqual(report["rejected"], 1)
-        self.assertEqual(report["pending"], 98)
+        self.assertEqual(report["pending"], len(self.canonical) - 2)
         self.assertFalse(report["publication_authorized"])
 
     def test_changed_answer_stem_translation_and_id_rejected(self):
