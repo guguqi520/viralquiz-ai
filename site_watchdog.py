@@ -121,26 +121,20 @@ def audit(fetch=download, today: date | None = None, local_hour: int | None = No
         # A consistent manifest alone cannot prove that the day's questions
         # actually exist in the public banks. Check those relationships too.
         ai = json.loads(contents["ai-questions.json"])
-        adult = json.loads(contents["adult-questions.json"])
         ai_rows = ai.get("questions") if isinstance(ai, dict) else None
-        adult_rows = adult.get("questions") if isinstance(adult, dict) else None
-        if not isinstance(ai_rows, list) or not isinstance(adult_rows, list):
-            raise ValueError("Invalid public question banks")
-        if any(not isinstance(row, dict) or not isinstance(row.get("id"), str)
-               or not row["id"] for row in adult_rows):
-            raise ValueError("Invalid public visual question IDs")
-        adult_ids = {row["id"] for row in adult_rows}
-        if len(adult_ids) != len(adult_rows):
-            raise ValueError("Duplicate public visual question IDs")
-        if status.get("bank_counts") != {"general": len(ai_rows), "adult": len(adult_rows)}:
-            raise ValueError("Public bank counts do not match daily status")
+        if not isinstance(ai_rows, list):
+            raise ValueError("Invalid public general bank")
+        counts_record = status.get("bank_counts")
+        if not isinstance(counts_record, dict) or counts_record.get("general") != len(ai_rows):
+            raise ValueError("Public general bank counts do not match daily status")
         general_keys = [json.dumps(row, ensure_ascii=False, sort_keys=True)
                         for row in daily["general"]]
         if len(set(general_keys)) != len(general_keys):
             raise ValueError("Duplicate daily general questions")
-        if (any(row not in ai_rows for row in daily["general"])
-                or not set(daily["adult_ids"]) <= adult_ids):
-            raise ValueError("Daily questions missing from public banks")
+        if any(row not in ai_rows for row in daily["general"]):
+            raise ValueError("Daily general questions missing from public bank")
+        # Adult IDs remain in historical metadata only; the 18+ bank is now
+        # private and must NEVER be downloaded by the public watchdog.
     try:
         published = datetime.strptime(status["date"], "%Y-%m-%d").date()
     except (KeyError, TypeError, ValueError) as exc:
