@@ -35,8 +35,11 @@ jobs:
           done
           code="$(curl --silent --show-error --connect-timeout 10 --max-time 20             -o /dev/null -w '%{http_code}' -X POST             -H 'Content-Type: application/json'             -H 'Origin: https://playviralquiz.com'             --data '{"type":"test"}' "$FUNCTION_ROOT/general-billing-test-webhook")"
           echo "general-billing-test-webhook unsigned HTTP $code"
-          if [[ "$code" != 503 ]]; then
-            echo "General billing webhook is not safely disabled."
+          # A disabled TEST webhook returns 503. When a separately enabled
+          # TEST intake is active, missing Stripe signatures correctly return
+          # 400. Both are safe denials; a 2xx is NEVER acceptable here.
+          if [[ "$code" != 400 && "$code" != 503 ]]; then
+            echo "General TEST webhook failed to reject unsigned activity safely."
             exit 1
           fi
 
