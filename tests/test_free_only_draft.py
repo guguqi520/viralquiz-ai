@@ -94,8 +94,26 @@ class FreeDraftTests(unittest.TestCase):
             output=json.loads((self.root/"drafts"/("free-daily-ai-"+self.day+".json")).read_text())
             self.assertFalse(output["publication_authorized"])
             self.assertEqual(free.read_ledger(self.root)["reservations"][self.day]["state"],"generated")
+            self.assertEqual(len(free.read_ledger(self.root)["fingerprints"]),10)
             with self.assertRaises(ValueError):
                 free.generate(self.root,self.day,True,sender)
+
+    def test_cross_day_hash_blocks_repeat_even_when_bank_is_unchanged(self):
+        free.reserve(self.root,self.day)
+        fingerprint = free.hashlib.sha256(
+            free.clean(rows()[0]["question"][0]).encode("utf-8")).hexdigest()
+        ledger=free.read_ledger(self.root)
+        ledger["fingerprints"]=[fingerprint]
+        (self.root/free.LEDGER).write_text(json.dumps(ledger))
+        response={"status":"completed",
+                  "output":[{"content":[{"type":"output_text","text":
+                      json.dumps({"questions":rows()},ensure_ascii=False)}]}],
+                  "usage":{"input_tokens":500,"output_tokens":1000}}
+        with patch.dict("os.environ",{"OPENAI_API_KEY":"sk-fixture","GITHUB_ACTIONS":"false"}):
+            with patch("free_only_draft.public_baseline",return_value=set()):
+                with self.assertRaisesRegex(ValueError,"repeated across days"):
+                    free.generate(self.root,self.day,True,lambda *a,**k:DummyResponse(response))
+        self.assertEqual(free.read_ledger(self.root)["reservations"][self.day]["state"],"failed")
 
     def test_provider_failure_consumes_reservation_no_retry(self):
         free.reserve(self.root,self.day)
