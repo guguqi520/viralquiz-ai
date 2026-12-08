@@ -13,7 +13,7 @@ function event(type = "invoice.payment_failed") {
     data: { object: { id: invoiceId, object: "invoice" } } };
 }
 function invoice() {
-  return { id: invoiceId, livemode: false, customer,
+  return { id: invoiceId, livemode: false, billing_reason: "subscription_cycle", customer,
     parent: { subscription_details: { subscription: sub } } };
 }
 function subscription() {
@@ -79,6 +79,19 @@ Deno.test("deny altered price, wrong billing interval/currency and more items", 
   s.items.data.push(structuredClone(s.items.data[0]));
   reject(() => attestTestInvoiceException(event(),invoice(),s,price),
     "accepted multiple items");
+});
+Deno.test("reject unrelated or missing billing reason even if subscription ID matches", () => {
+  for (const billing_reason of ["manual", "automatic_pending_invoice_item_invoice", "", null]) {
+    reject(() => attestTestInvoiceException(
+      event(), {...invoice(), billing_reason}, subscription(), price
+    ), "unrelated invoice billing reason accepted");
+  }
+  for (const billing_reason of ["subscription_create", "subscription_update",
+      "subscription_threshold", "subscription_cycle"]) {
+    check(attestTestInvoiceException(
+      event(), {...invoice(), billing_reason}, subscription(), price
+    ).pendingReviewOnly, "valid subscription billing reason rejected");
+  }
 });
 Deno.test("legacy subscription pointer supported, conflicting pointers denied", () => {
   const original=invoice();
