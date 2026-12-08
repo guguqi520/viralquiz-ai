@@ -1,0 +1,100 @@
+name: Draft five FREE brain teasers with capped OpenAI (no publication)
+
+on:
+  # Australia/Perth is UTC+8; one non-peak window each day, 20:37 AWST.
+  # This job ONLY stages unpublished drafts, never changes public quiz banks.
+  schedule:
+    - cron: '37 12 * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: viralquiz-free-only-ai-draft
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    if: github.ref == 'refs/heads/main' && vars.FREE_ONLY_AI_DRAFT_PAUSED != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout current main to reserve budget before spending
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Test free-only safety and budgeting without spending
+        run: python -m unittest tests.test_free_only_draft -v
+      - name: Check date and remaining hard reservation budget
+        id: precheck
+        run: |
+          set -euo pipefail
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import free_only_draft
+          status = free_only_draft.inspect()
+          print("run=" + ("true" if status["can_reserve"] else "false"))
+          PY
+          python free_only_draft.py inspect
+      - name: Commit a durable and unique free-only API budget reservation
+        if: steps.precheck.outputs.run == 'true'
+        id: reserve
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git fetch origin main
+          if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
+            echo 'Main changed before reservation. No paid request made.'
+            exit 1
+          fi
+          python free_only_draft.py reserve
+          git add -- .free-draft-state/ledger.json
+          git commit -m "Reserve capped unpublished free AI draft attempt for ${GITHUB_RUN_ID}"
+          git push origin HEAD:main
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Generate exactly five free-only unpublished candidate questions
+        id: generate
+        if: steps.reserve.outcome == 'success'
+        continue-on-error: true
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          FREE_DRAFT_RESERVATION_COMMIT: ${{ steps.reserve.outputs.commit }}
+        run: python free_only_draft.py generate --confirm-paid
+      - name: Persist the spent/failed reservation before reporting
+        if: always() && steps.reserve.outcome == 'success'
+        id: persist
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
+            echo 'Main changed during the single API request. Reservation is already durable; do not force a merge.'
+            exit 1
+          fi
+          git add -- .free-draft-state/ledger.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Record capped free-only draft outcome for ${GITHUB_RUN_ID}"
+            git push origin HEAD:main
+          fi
+      - name: Keep proposed puzzles in a review-only short-lived artifact
+        if: steps.generate.outcome == 'success' && steps.persist.outcome == 'success'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: free-ai-candidates-unreviewed
+          path: drafts/free-daily-ai-*.json
+          retention-days: 7
+          if-no-files-found: error
+      - name: Mark failed single paid attempt for owner review without retry
+        if: always() && steps.reserve.outcome == 'success' && steps.generate.outcome == 'failure'
+        run: |
+          echo 'Single bounded paid draft request did not yield a validated reviewed candidate packet.'
+          echo 'The date reservation prevents automatic repeated API spending.'
+          exit 1
+
+# No adult content, Supabase or Stripe; no publication or membership grants.
+# One call/day max, USD $0.035 reserved/day, $0.70/month and $5 aggregate cap.
+# GitHub schedule is best effort. Never automatically retries failed calls.
