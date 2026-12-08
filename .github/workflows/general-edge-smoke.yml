@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/general-edge-smoke.yml'
       - 'supabase/functions/general-billing-test-customer/**'
+      - 'supabase/functions/general-billing-test-checkout/**'
       - 'supabase/functions/general-billing-test-readiness/**'
       - 'supabase/functions/general-billing-test-webhook/**'
   workflow_dispatch:
@@ -23,7 +24,7 @@ jobs:
           FUNCTION_ROOT: https://trfnodkchvztuomvvtkm.supabase.co/functions/v1
         run: |
           set -euo pipefail
-          for slug in general-billing-test-readiness general-billing-test-customer; do
+          for slug in general-billing-test-readiness general-billing-test-customer general-billing-test-checkout; do
             code="$(curl --silent --show-error --connect-timeout 10 --max-time 20               -o /dev/null -w '%{http_code}' -X POST               -H 'Content-Type: application/json'               -H 'Origin: https://playviralquiz.com'               --data '{"action":"connection_check"}' "$FUNCTION_ROOT/$slug")"
             echo "$slug anonymous HTTP $code"
             if [[ "$code" != 401 && "$code" != 403 ]]; then
@@ -35,5 +36,17 @@ jobs:
           echo "general-billing-test-webhook unsigned HTTP $code"
           if [[ "$code" != 503 ]]; then
             echo "General billing webhook is not safely disabled."
+            exit 1
+          fi
+
+      - name: Check TEST Checkout browser preflight has no auth bypass
+        env:
+          FUNCTION_ROOT: https://trfnodkchvztuomvvtkm.supabase.co/functions/v1
+        run: |
+          set -euo pipefail
+          code="$(curl --silent --show-error --connect-timeout 10 --max-time 20             -o /dev/null -w '%{http_code}' -X OPTIONS             -H 'Origin: https://playviralquiz.com'             -H 'Access-Control-Request-Method: POST'             -H 'Access-Control-Request-Headers: authorization,apikey,content-type'             "$FUNCTION_ROOT/general-billing-test-checkout")"
+          echo "Checkout CORS OPTIONS HTTP $code"
+          if [[ "$code" != 204 ]]; then
+            echo "Authorized browser preflight must work while POST remains JWT protected."
             exit 1
           fi
