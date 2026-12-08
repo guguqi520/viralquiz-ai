@@ -55,7 +55,7 @@ export default {
     // Independent Stripe API validation before touching DB or creating Customer.
     const stripe = new Stripe(key);
     try {
-      const currentAccount = await stripe.accounts.retrieve();
+      const currentAccount = await stripe.accounts.retrieve(null);
       if (currentAccount.id !== STRIPE_ACCOUNT)
         return response("wrong_test_account",409);
     } catch { return response("stripe_account_unavailable"); }
