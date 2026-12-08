@@ -50,6 +50,28 @@ class FreeDraftTests(unittest.TestCase):
         self.assertEqual(len(ledger["reservations"]),1)
         self.assertFalse(free.inspect(self.root,self.day)["public_publishing_allowed"])
 
+    def test_invalid_calendar_days_cannot_reserve(self):
+        for day in ("2026-02-30", "2026-13-01", "0000-01-01"):
+            with self.subTest(day=day), self.assertRaisesRegex(ValueError,"Invalid date"):
+                free.reserve(self.root,day)
+        self.assertFalse((self.root/free.LEDGER).exists())
+
+    def test_malformed_ledger_fails_closed_with_specific_error(self):
+        free.reserve(self.root,self.day)
+        path=self.root/free.LEDGER
+        good=free.read_ledger(self.root)
+        for history in ([{}], [[]], ["x"], ["a"*64, "a"*64]):
+            broken=copy.deepcopy(good)
+            broken["fingerprints"]=history
+            path.write_text(json.dumps(broken))
+            with self.subTest(history=history), self.assertRaisesRegex(ValueError,"fingerprint history"):
+                free.inspect(self.root,self.day)
+        broken=copy.deepcopy(good)
+        broken["reservations"]["2026-02-30"]=broken["reservations"].pop(self.day)
+        path.write_text(json.dumps(broken))
+        with self.assertRaisesRegex(ValueError,"Untrusted"):
+            free.inspect(self.root,self.day)
+
     def test_request_is_bounded_and_free_only(self):
         body=free.request_body(self.day)
         model=json.loads(body)

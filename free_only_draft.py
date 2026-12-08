@@ -5,7 +5,7 @@ Only a GitHub workflow with a durable, pre-committed reservation should call
 """
 from __future__ import annotations
 import argparse
-from datetime import datetime
+from datetime import date, datetime
 import hashlib
 import json
 import os
@@ -31,7 +31,17 @@ MONTHLY_RESERVED_CAP_USD = 0.70
 MAX_INPUT_BYTES = 16000
 KINDS = ("logic", "trivia")
 LEDGER = ".free-draft-state/ledger.json"
-DATE_FORMAT = r"\d{4}-\d{2}-\d{2}"
+DATE_FORMAT = r"[0-9]{4}-[0-9]{2}-[0-9]{2}"
+
+
+def valid_day(value: object) -> bool:
+    if not isinstance(value, str) or not re.fullmatch(DATE_FORMAT, value):
+        return False
+    try:
+        date.fromisoformat(value)
+    except ValueError:
+        return False
+    return True
 
 
 def perth_day() -> str:
@@ -106,22 +116,22 @@ def read_ledger(root: Path) -> dict:
             value.get("reservations"), dict):
         raise ValueError("Free draft spend ledger invalid")
     for date, record in value["reservations"].items():
-        if not re.fullmatch(DATE_FORMAT, date) or not isinstance(record, dict) or (
+        if not valid_day(date) or not isinstance(record, dict) or (
                 record.get("reserved_usd") != RESERVATION_USD) or (
                 record.get("state") not in ("reserved", "generated", "failed")):
             raise ValueError("Untrusted free draft spend reservation")
     history = value.get("fingerprints", [])
     if (not isinstance(history, list) or len(history) > 5000 or
-            len(history) != len(set(history)) or
             any(not isinstance(item, str) or
-                not re.fullmatch(r"[0-9a-f]{64}", item) for item in history)):
+                not re.fullmatch(r"[0-9a-f]{64}", item) for item in history) or
+            len(history) != len(set(history))):
         raise ValueError("Invalid previous free draft fingerprint history")
     return value
 
 
 def inspect(root: Path = ROOT, day: str | None = None) -> dict:
     day = day or perth_day()
-    if not re.fullmatch(DATE_FORMAT, day):
+    if not valid_day(day):
         raise ValueError("Invalid date")
     ledger = read_ledger(root)
     entries = ledger["reservations"]
