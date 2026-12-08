@@ -51,6 +51,7 @@ class AdultPrivateBoundaryTests(unittest.TestCase):
     def test_public_premium_pages_only_roadmap_not_18_content(self):
         preview=(ROOT/"premium-preview.html").read_text()
         curriculum=(ROOT/"premium-curriculum.html").read_text()
+        share=(ROOT/"share-adult.html").read_text()
         self.assertNotIn('SAMPLE_CASES',preview)
         self.assertNotIn('Try 6 free real-life cases',curriculum)
         self.assertNotIn('Explore free sample',curriculum)
