@@ -278,7 +278,9 @@ def assess_batch(payload: dict, audience: str,
         for level, target in required_mix.items())
     # A mixed-audience batch must never pass the ordinary Premium gate,
     # even if enough of its other questions meet the numerical threshold.
-    isolated = audience != "premium" or not reasons["invalid_premium_audience"]
+    isolated = audience != "premium" or all(
+        isinstance(row, dict) and row.get("audience_tag") == "general" for row in rows
+    )
     passes = n >= minimum and balanced and enough_templates and balanced_difficulty and isolated
     return {
         "audience": audience,
