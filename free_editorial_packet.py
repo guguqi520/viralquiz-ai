@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+from collections import Counter
 import hashlib
 import json
 from pathlib import Path
@@ -173,7 +174,19 @@ def export(directory: Path, root: Path = ROOT) -> dict:
         writer = csv.DictWriter(output, fieldnames=FIELDS, extrasaction="raise")
         writer.writeheader()
         writer.writerows(rows)
+    # Editorial coverage only: counts never imply validation or approval.
+    category_counts = dict(sorted(Counter(row["category"] for row in rows).items()))
+    difficulty_counts = dict(sorted(Counter(row["difficulty"] for row in rows).items()))
+    answer_position_counts = dict(sorted(
+        Counter(row["suggested_correct_option"] for row in rows).items()))
     manifest = {
+        "coverage": {
+            "category": category_counts,
+            "difficulty": difficulty_counts,
+            "suggested_answer_position": answer_position_counts,
+            "pending_human_review": len(rows),
+            "contains_unapproved_answers": True,
+        },
         "status": "HUMAN_REVIEW_REQUIRED_NOT_PUBLISHED",
         "count": len(rows),
         "reviewed": 0,
