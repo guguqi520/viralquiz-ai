@@ -99,7 +99,7 @@ class ConfigAndInventory(unittest.TestCase):
         self.assertLessEqual(report["free_distinct_content"],report["free_total"])
         self.assertGreaterEqual(report["free_repeated_prompt_entries"],
                                 report["free_exact_full_question_duplicates"])
-        self.assertGreater(report["public_adult_education_bank"], 0)
+        self.assertEqual(report["public_adult_education_bank"], 0)
         self.assertEqual(report["private_premium_database"], "NOT_READ_BY_THIS_TOOL")
         self.assertFalse(report["automatic_publication_enabled"])
 
