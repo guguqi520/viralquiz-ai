@@ -63,7 +63,7 @@ class StageFreeReviewedTests(unittest.TestCase):
 
     def test_browser_incompatible_approved_option_denied(self):
         for unsafe in ("Some <tag>", "A & B", "A > B", "A|B",
-                       "bad\\nline", "x" * 351):
+                       "bad" + chr(10) + "line", "x" * 351):
             with self.subTest(option=repr(unsafe)[:30]):
                 self.complete()
                 altered = [dict(x) for x in self.original]
