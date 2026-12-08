@@ -1,0 +1,42 @@
+"""General billing test console must be nonpromoted, nonpaying and JWT-only."""
+import unittest
+from pathlib import Path
+import build_site
+
+ROOT=Path(__file__).resolve().parents[1]
+PAGE=(ROOT/"general-test-console.html").read_text()
+SCRIPT=(ROOT/"general-test-console.js").read_text()
+
+class GeneralTestConsoleTests(unittest.TestCase):
+    def test_not_promoted_as_public_membership_checkout(self):
+        self.assertIn('name="robots" content="noindex,nofollow"',PAGE)
+        self.assertIn('script src="general-test-console.js"',PAGE)
+        self.assertNotIn("general-test-console.html",(ROOT/"index.html").read_text())
+        self.assertIn("普通会员 Sandbox 测试控制台",PAGE)
+        self.assertTrue(build_site.public_file(ROOT/"general-test-console.html"))
+        self.assertTrue(build_site.public_file(ROOT/"general-test-console.js"))
+        self.assertIn("general-test-console.js",build_site.VERIFY_FILES)
+
+    def test_browser_uses_existing_tab_session_jwt_and_public_key_only(self):
+        self.assertIn('viralquiz_auth_tab_session',SCRIPT)
+        self.assertIn('"Authorization":"Bearer "+token',SCRIPT)
+        self.assertIn('sessionStorage.getItem(',SCRIPT)
+        self.assertIn('general-billing-test-readiness',SCRIPT)
+        self.assertIn('general-billing-test-customer',SCRIPT)
+        self.assertIn('Stripe TEST',PAGE)
+        self.assertNotIn('sk_test_',SCRIPT)
+        self.assertNotIn('whsec_',SCRIPT)
+        self.assertNotIn('service_role',SCRIPT)
+
+    def test_customer_action_is_single_shot_and_payment_never_created(self):
+        self.assertIn('confirm(',SCRIPT)
+        self.assertIn('"prepare_test_customer"',SCRIPT)
+        self.assertIn('},true);',SCRIPT)
+        self.assertIn('paymentCreated!==false',SCRIPT)
+        self.assertIn('adultAccess!==false',SCRIPT)
+        self.assertNotIn('checkout.sessions.create',SCRIPT)
+        self.assertNotIn('buy.stripe.com',PAGE)
+        self.assertNotIn('stripe.checkout.com',PAGE)
+
+if __name__=="__main__":
+    unittest.main()
