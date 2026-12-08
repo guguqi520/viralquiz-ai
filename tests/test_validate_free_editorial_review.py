@@ -9,14 +9,17 @@ import validate_free_editorial_review as verify
 
 
 class ReviewIntakeTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.canonical = packet.rows_and_report()[0]
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.folder = Path(self.temp.name)
-        packet.export(self.folder)
         self.csv = self.folder / "viralquiz_free_editorial_review.csv"
-        with self.csv.open(encoding="utf-8-sig", newline="") as fd:
-            self.rows = list(csv.DictReader(fd))
+        self.rows = [dict(row) for row in self.canonical]
+        self.save()
 
     def save(self):
         with self.csv.open("w", encoding="utf-8-sig", newline="") as fd:
@@ -25,7 +28,7 @@ class ReviewIntakeTests(unittest.TestCase):
             writer.writerows(self.rows)
 
     def test_unedited_packet_is_pending_never_published(self):
-        report = verify.validate(self.csv)
+        report = verify.validate(self.csv, expected_rows=self.canonical)
         self.assertEqual(report["total"], 100)
         self.assertEqual(report["pending"], 100)
         self.assertFalse(report["publication_authorized"])
