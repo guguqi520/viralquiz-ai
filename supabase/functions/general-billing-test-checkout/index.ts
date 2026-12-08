@@ -77,7 +77,7 @@ const userHandler=withSupabase({auth:"user"},async(req,ctx)=>{
 
  const stripe=new Stripe(key);
  try {
-   const account=await stripe.accounts.retrieve();
+   const account=await stripe.accounts.retrieve(null);
    if(account.id!==ACCOUNT)return result("stripe_account_mismatch",409);
 
    // Fresh API checks: inactive TEST prices cannot start Checkout until
