@@ -9,6 +9,17 @@ STATEMENT="\n".join(line.split("--",1)[0] for line in SQL.splitlines()).upper()
 CONFIG=(ROOT/"supabase/config.toml").read_text()
 
 class GeneralTestEntitlementPreviewTests(unittest.TestCase):
+    def test_readonly_audit_rejects_missing_json_preview_fields(self):
+        audit=(ROOT/"supabase/tests/20261208_general_test_billing_preview_audit.sql").read_text()
+        self.assertIn("IS DISTINCT FROM 'stripe_test'", audit)
+        self.assertIn("IS DISTINCT FROM 'false'", audit)
+        self.assertIn("result->>'billing_test_candidate' IS NULL", audit)
+        self.assertIn("result->>'plan_id' IS NULL", audit)
+        self.assertIn("invalid_preview_contracts=0", audit)
+        self.assertIn("sandbox_remains_fail_closed", audit)
+        self.assertNotIn("UPDATE general_billing.", audit)
+        self.assertNotIn("INSERT INTO general_billing.", audit)
+
     def test_refunded_pass_evidence_does_not_survive_preview(self):
         self.assertIn("CREATE TABLE GENERAL_BILLING.TEST_PASS_SUPPRESSIONS",STATEMENT)
         self.assertIn("TEST_PASS_SUPPRESSIONS ENABLE ROW LEVEL SECURITY",STATEMENT)
