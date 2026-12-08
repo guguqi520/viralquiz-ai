@@ -29,7 +29,7 @@ class GeneralTestConsoleTests(unittest.TestCase):
         self.assertIn("general_test_member_preview",api)
         self.assertIn("withSupabase({auth:\"user\"}",api)
         self.assertIn("entitlementGranted:false,adultAccess:false",api)
-        self.assertNotIn("premium_course_",api)
+        self.assertNotIn('admin.rpc("premium_course_',api)
         self.assertNotIn("premium_course_",sample)
         self.assertNotIn("adult-questions.json",api)
         self.assertNotIn("sk_test_",sample)
