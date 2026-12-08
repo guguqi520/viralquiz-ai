@@ -45,6 +45,17 @@ class GeneralSubscriptionSandboxTests(unittest.TestCase):
         self.assertIn('请检查记录，禁止重试',JS)
         self.assertIn('typeof currentSessionToken',JS)
 
+    def test_denied_test_accounts_get_safe_nonretry_guidance(self):
+        self.assertIn('describePreflightDenial(result)', JS)
+        for reason in ('previous_test_purchase_requires_review',
+                       'verified_test_customer_required',
+                       'customer_verification_failed',
+                       'test_user_not_allowed','test_checkout_disabled'):
+            self.assertIn(reason, JS)
+        self.assertIn('不要重试本账号', JS)
+        self.assertIn('尚未完成受限 Stripe TEST Customer 绑定', JS)
+        self.assertNotIn('sessionStorage.removeItem(MARKER)', JS)
+
     def test_stripe_origin_and_entitlement_fail_closed(self):
         self.assertIn('url.hostname!=="checkout.stripe.com"',JS)
         self.assertIn('url.protocol!=="https:"',JS)
