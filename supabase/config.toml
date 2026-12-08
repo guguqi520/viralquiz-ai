@@ -35,3 +35,7 @@ verify_jwt = true
 # never use this endpoint for live payments or adult content.
 [functions.general-billing-test-checkout]
 verify_jwt = true
+\n# Ordinary only, signed-in, read-only Stripe TEST billing candidate preview.
+# No paid access or course unlock; any source user ID comes from verified JWT.
+[functions.general-billing-test-access]
+verify_jwt = true

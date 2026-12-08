@@ -16,6 +16,7 @@ on:
       - 'supabase/functions/general-billing-test-webhook/**'
       - 'supabase/functions/general-billing-test-customer/**'
       - 'supabase/functions/general-billing-test-checkout/**'
+      - 'supabase/functions/general-billing-test-access/**'
       - 'tests/test_general*.py'
       - 'tests/general_stripe_intake_test.ts'
       - 'tests/general_stripe_reconciliation_test.ts'
@@ -26,6 +27,7 @@ on:
       - 'tests/general_test_checkout_policy_test.ts'
       - 'tests/general_paid_pass_ingestion_test.ts'
       - 'tests/general_recurring_invoice_test.ts'
+      - 'tests/general_test_access_preview_test.ts'
       - '.github/workflows/general-billing-contract.yml'
   pull_request:
     paths:
@@ -41,6 +43,7 @@ on:
       - 'supabase/functions/general-billing-test-webhook/**'
       - 'supabase/functions/general-billing-test-customer/**'
       - 'supabase/functions/general-billing-test-checkout/**'
+      - 'supabase/functions/general-billing-test-access/**'
       - 'tests/test_general*.py'
       - 'tests/general_stripe_intake_test.ts'
       - 'tests/general_stripe_reconciliation_test.ts'
@@ -51,6 +54,7 @@ on:
       - 'tests/general_test_checkout_policy_test.ts'
       - 'tests/general_paid_pass_ingestion_test.ts'
       - 'tests/general_recurring_invoice_test.ts'
+      - 'tests/general_test_access_preview_test.ts'
       - '.github/workflows/general-billing-contract.yml'
   workflow_dispatch:
 
@@ -70,7 +74,7 @@ jobs:
           python-version: '3.12'
       - name: Verify general billing constraints (offline)
         run: |
-          python -m unittest tests.test_general_plan_isolation tests.test_general_entitlement_policy tests.test_general_billing_foundation tests.test_general_stripe_signed_intake tests.test_general_test_customer_binding tests.test_general_atomic_writer tests.test_general_stripe_api_readonly tests.test_general_test_catalog tests.test_general_customer_reservation tests.test_general_test_readiness tests.test_general_customer_edge_bridge tests.test_general_test_console tests.test_general_test_checkout_safety tests.test_general_paid_pass_webhook tests.test_general_recurring_invoices tests.test_general_membership_suppression tests.test_general_live_readiness -v
+          python -m unittest tests.test_general_plan_isolation tests.test_general_entitlement_policy tests.test_general_billing_foundation tests.test_general_stripe_signed_intake tests.test_general_test_customer_binding tests.test_general_atomic_writer tests.test_general_stripe_api_readonly tests.test_general_test_catalog tests.test_general_customer_reservation tests.test_general_test_readiness tests.test_general_customer_edge_bridge tests.test_general_test_console tests.test_general_test_checkout_safety tests.test_general_paid_pass_webhook tests.test_general_recurring_invoices tests.test_general_membership_suppression tests.test_general_live_readiness tests.test_general_test_entitlement_preview -v
       - name: Audit general LIVE launch gates without using secrets
         run: python general_go_live_readiness.py
       - name: Check general TEST console JavaScript syntax
@@ -86,5 +90,6 @@ jobs:
           deno check supabase/functions/general-billing-test-readiness/index.ts
           deno check supabase/functions/general-billing-test-customer/index.ts
           deno check supabase/functions/general-billing-test-checkout/index.ts
+          deno check supabase/functions/general-billing-test-access/index.ts
       - name: Verify general TEST webhook event classifier (offline)
-        run: deno test --no-remote tests/general_stripe_intake_test.ts tests/general_stripe_reconciliation_test.ts tests/general_stripe_api_preflight_test.ts tests/general_stripe_catalog_ownership_test.ts tests/general_test_customer_provision_test.ts tests/general_test_readiness_audit_test.ts tests/general_test_checkout_policy_test.ts tests/general_paid_pass_ingestion_test.ts tests/general_recurring_invoice_test.ts
+        run: deno test --no-remote tests/general_stripe_intake_test.ts tests/general_stripe_reconciliation_test.ts tests/general_stripe_api_preflight_test.ts tests/general_stripe_catalog_ownership_test.ts tests/general_test_customer_provision_test.ts tests/general_test_readiness_audit_test.ts tests/general_test_checkout_policy_test.ts tests/general_paid_pass_ingestion_test.ts tests/general_recurring_invoice_test.ts tests/general_test_access_preview_test.ts
