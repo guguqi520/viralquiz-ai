@@ -22,8 +22,7 @@ function dailyValidate(status,payload){
   const questions=payload.general;
   if(!Array.isArray(questions)||questions.length!==5||!questions.every(aiValid))return null;
   if([0,1].some(lang=>new Set(questions.map(q=>dailyNormal(q[lang]))).size!==5))return null;
-  const adultTotal=Number.isInteger(status.bank_counts?.adult)&&status.bank_counts.adult>=5&&status.bank_counts.adult<=500?status.bank_counts.adult:null;
-  return {date:status.date,publishedAt:status.published_at,publicationId:status.publication_id,general:questions,adultIds:[...status.adult_ids],adultTotal};
+  return {date:status.date,publishedAt:status.published_at,publicationId:status.publication_id,general:questions,adultIds:[]};
 }
 async function dailyGetJson(path,maxBytes=200000){
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),6000);
@@ -58,14 +57,12 @@ function dailyHomeMarkup(){
   if(dailyState.phase==='idle'||dailyState.phase==='loading')return `<p class="muted" role="status">${t('Checking the latest published questions…','正在检查最新发布的题目…')}</p>`;
   if(!batch)return `<p class="muted" role="status">${t('The daily batch is not available yet. You can still explore the full question bank.','每日新题暂时不可用，你仍可探索完整题库。')}</p>`;
   const today=dailyIsToday(batch);
-  return `<div class="daily-published"><span class="daily-badge">${today?t('NEW TODAY','今日新题'):t('LATEST PUBLISHED','最近发布')}</span><p><strong>${batch.date}</strong> · ${t('Perth time','珀斯时间')}</p><p>${t('5 general questions + 5 adult picture questions.','5道普通题＋5道成人图片题。')}${today?'':` ${t('Today’s batch has not been published yet.','今天的新题尚未发布。')}`}</p><div class="actions"><button id="daily-play" onclick="aiDailyStart()">${today?t('Play today’s 5 new questions →','挑战今日5道新题 →'):t('Play the latest 5 questions →','挑战最近发布的5题 →')}</button><button class="secondary" onclick="adultVisualGate()">${t('Adult picture questions · 18+','成人图片题 · 18+')}</button></div></div>`;
+  return `<div class="daily-published"><span class="daily-badge">${today?t('NEW TODAY','今日新题'):t('LATEST PUBLISHED','最近发布')}</span><p><strong>${batch.date}</strong> · ${t('Perth time','珀斯时间')}</p><p>${t('Five free general-knowledge questions.','5道免费普通题。')}${today?'':` ${t('Today’s batch has not been published yet.','今天的新题尚未发布。')}`}</p><div class="actions"><button id="daily-play" onclick="aiDailyStart()">${today?t('Play today’s 5 new questions →','挑战今日5道新题 →'):t('Play the latest 5 questions →','挑战最近发布的5题 →')}</button></div></div>`;
 }
 function dailyRenderHome(){
   if(typeof mode==='undefined'||mode!=='home')return;
   const target=document.getElementById('daily-published');
   if(target)target.innerHTML=dailyHomeMarkup();
-  const count=document.getElementById('adult-home-count');
-  if(count)count.textContent=String(dailyCurrent()?.adultTotal||adultVisualCount());
 }
 function dailyMount(){dailyRenderHome();dailyLoad()}
 function aiDailyLoading(){
@@ -85,31 +82,4 @@ async function aiDailyStart(){
   seed=hash(batch.publicationId);const random=rng(seed);
   round=shuffle(batch.general,random).map(q=>({q,opts:shuffle(q[2].map((a,i)=>({a,i})),random)}));
   n=score=streak=bestStreak=0;counts=[0,0,0];picked=-1;saved=false;trackGame(kind,'start');quiz();
-}
-async function dailyRefreshAdultBank(){
-  try{
-    const payload=await dailyGetJson('adult-questions.json',3000000);
-    const rows=avValidateBank(payload?.questions);
-    if(!rows.length||rows.length!==payload.questions.length)throw Error('Invalid picture bank');
-    avBankOverride=rows;avBankState='fresh';return true;
-  }catch{avBankState='fallback';return false}
-}
-function avDailyBatch(bank=adultVisualBank()){
-  const batch=dailyCurrent();if(!batch)return null;
-  const index=new Map(bank.map(q=>[q.id,q]));
-  if(!batch.adultIds.every(id=>index.has(id)))return null;
-  return {...batch,questions:batch.adultIds.map(id=>index.get(id))};
-}
-function avDailyMarkup(bank){
-  const batch=avDailyBatch(bank),meta=dailyCurrent();
-  const fallback=avBankState==='fallback'?`<p class="adult-note">${t('The latest picture bank could not be loaded. The available page bank still works.','暂未能加载最新图片题库，当前页面中的题目仍可正常使用。')}</p>`:'';
-  if(!batch)return `<div class="adult-daily-note"><p class="adult-note">${meta?t('The latest picture batch is not available on this page yet. Please refresh to try again.','本页暂未加载到最近发布的图片题组，请刷新后重试。'):t('The daily picture batch is not available yet. Choose any topic below to keep learning.','每日图片新题暂未就绪，可先选择下面的主题继续学习。')}</p>${fallback}</div>`;
-  return `<section class="adult-daily-card"><span class="daily-badge">${dailyIsToday(batch)?t('TODAY’S PICTURE QUESTIONS','今日图片新题'):t('LATEST PICTURE BATCH','最近发布的图片题组')}</span><h2>${batch.date}</h2><p>${t('Five new questions · Mixed topics and levels','五道新题 · 综合主题与难度')}</p>${dailyIsToday(batch)?'':`<p class="adult-note">${t('Today’s batch has not been published yet.','今天的新题尚未发布。')}</p>`}<button id="adult-daily-start" onclick="adultVisualStartDaily()">${t('Play these 5 questions →','开始这5道题 →')}</button>${fallback}</section>`;
-}
-function adultVisualStartDaily(){
-  if(!adultVisualAllowed)return adultVisualGate();
-  const batch=avDailyBatch();if(!batch)return adultVisualTopics();
-  avCategory='all';avRoundContext={category:'all',difficulty:'all',reviewMode:'daily',requestedSize:5,poolSize:5,date:batch.date,publicationId:batch.publicationId};
-  avRound=shuffle(batch.questions,Math.random).map(q=>({q,options:shuffle(q.options.map((text,i)=>({text,i})),Math.random),picked:-1}));
-  avRound.forEach(card=>avSeen.add(card.q.id));avIndex=0;avStage='quiz';avReviewOpen.clear();adultVisualRender();avFocus('adult-question');
 }
