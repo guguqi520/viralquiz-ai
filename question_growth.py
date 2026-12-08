@@ -109,6 +109,7 @@ def free_inventory(root: Path = ROOT) -> dict:
         "distinct_full_question_fingerprints": distinct_full,
         "exact_full_question_duplicates": len(fingerprints)-distinct_full,
         "existing_stems": base + new,
+        "existing_translated_stems": [row[1] for row in base_rows + ai_rows],
         "category_counts": {group["id"]: len(group["q"]) for group in categories},
     }
 
