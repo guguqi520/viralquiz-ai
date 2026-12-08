@@ -13,6 +13,13 @@ create table if not exists general_billing.plan_catalog (
   grants_adult_access boolean not null default false check (grants_adult_access=false),
   created_at timestamptz not null default now()
 );
+insert into general_billing.plan_catalog
+  (plan_id,currency,amount_minor,billing_kind,enabled,grants_adult_access)
+values
+  ('general_pass_3d','AUD',299,'one_time',false,false),
+  ('general_premium_monthly','AUD',999,'recurring',false,false),
+  ('general_premium_annual','AUD',7999,'recurring',false,false)
+on conflict (plan_id) do nothing;
 create table if not exists general_billing.test_purchase_events (
   id bigint generated always as identity primary key,
   provider text not null check (provider='stripe_test'),
