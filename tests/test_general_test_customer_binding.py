@@ -24,7 +24,7 @@ class TestGeneralBindingSchema(unittest.TestCase):
     def test_no_public_permissions_no_grants_no_entitlement_release(self):
         self.assertIn("ENABLE ROW LEVEL SECURITY", MIGRATION)
         self.assertIn("REVOKE ALL ON general_billing.test_customer_bindings FROM PUBLIC, anon, authenticated", MIGRATION)
-        upper = MIGRATION.upper()
+        upper = "\n".join(line.split("--", 1)[0] for line in MIGRATION.splitlines()).upper()
         for forbidden in (
             "GRANT EXECUTE", "GRANT SELECT", "GRANT INSERT", "SECURITY DEFINER",
             "UPDATE GENERAL_BILLING.RELEASE_CONTROL",
