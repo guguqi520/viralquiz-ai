@@ -55,8 +55,7 @@ class GeneralRecurringTestInvoices(unittest.TestCase):
             "stripe.subscriptions.retrieve(",
         ):
             self.assertIn(value,ADAPTER if value.startswith("stripe.") else POLICY)
-        self.assertIn("invoice.amountDue",POLICY) if False else None
-        for value in ("inv.amountDue","inv.amountPaid","inv.paidOutOfBand",
+        for value in ("inv.amountDue","inv.amountPaid","payment.status",
                       "payment.paymentIntentId","charge.refunded","charge.disputed",
                       "sub.items[0]" if False else "sub.items.length!==1",
                       "line.periodStart","sub.cancelAtPeriodEnd",
