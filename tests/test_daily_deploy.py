@@ -21,7 +21,7 @@ class DailyDeploymentTests(unittest.TestCase):
         self.root.mkdir()
         self.out = Path(self.temp.name) / 'site'
         self.commit = 'a' * 40
-        (self.root / 'index.html').write_text('<link rel="stylesheet" href="adult.css?v=3.5"><script src="adult.js?v=3.5"></script><script>const VERSION="3.6";</script>')
+        (self.root / 'index.html').write_text('<script src="ai.js?v=3.6"></script><script src="daily.js?v=3.6"></script><script>const VERSION="3.6";</script>')
         (self.root / 'adult.css').write_text('body{color:black}')
         (self.root / 'adult.js').write_text('const example = true;')
         (self.root / 'ai.js').write_text('const aiExample = true;')
@@ -51,8 +51,7 @@ class DailyDeploymentTests(unittest.TestCase):
         (self.root / 'README.md').write_text('Internal instructions')
         (self.root / 'consent.mp4').write_bytes(b'old adult media')
         manifest = self.build()
-        expected = {'index.html', 'adult.css', 'adult.js', 'ai.js', 'daily.js', 'orbit.mp4',
-                    'ai-questions.json', 'adult-questions.json', 'adult-bank.js'}
+        expected = {'index.html', 'ai.js', 'daily.js', 'orbit.mp4', 'ai-questions.json'}
         self.assertEqual(set(manifest['files']), expected)
         self.assertEqual({p.name for p in self.out.iterdir()}, expected | {'.nojekyll', 'deployment.json'})
         self.assertEqual(manifest['commit'], self.commit)
@@ -122,10 +121,10 @@ class DailyDeploymentTests(unittest.TestCase):
             self.build()
 
     def test_missing_linked_asset_and_wrong_version_are_rejected(self):
-        (self.root / 'adult.css').unlink()
+        (self.root / 'ai.js').unlink()
         with self.assertRaisesRegex(ValueError, 'asset'):
             self.build()
-        (self.root / 'adult.css').write_text('')
+        (self.root / 'ai.js').write_text('')
         index = self.root / 'index.html'
         index.write_text(index.read_text().replace('VERSION="3.6"', 'VERSION="3.4"'))
         with self.assertRaisesRegex(ValueError, 'VERSION'):
@@ -155,7 +154,8 @@ class DailyDeploymentTests(unittest.TestCase):
             return (self.out / Path(urlsplit(url).path).name).read_bytes()
         report = build_site.verify('https://example.test/viralquiz-ai/', self.out, attempts=1, delay=0, fetch=fake_fetch)
         self.assertEqual(report['status'], 'verified')
-        self.assertIn('adult-bank.js', report['verified_files'])
+        self.assertNotIn('adult-bank.js', report['verified_files'])
+        self.assertIn('ai.js', report['verified_files'])
         self.assertTrue(all('deployment=' + self.commit in url for url in calls))
         with self.assertRaises(ValueError):
             build_site.verify('http://example.test/', self.out, attempts=1, fetch=fake_fetch)
@@ -193,7 +193,7 @@ class DailyDeploymentTests(unittest.TestCase):
             build_site.verify('https://example.test/', self.out, attempts=1, delay=0, fetch=stale_manifest)
         def mixed_file(url):
             name = Path(urlsplit(url).path).name
-            return b'old bank bytes' if name == 'adult-bank.js' else (self.out / name).read_bytes()
+            return b'old bank bytes' if name == 'ai.js' else (self.out / name).read_bytes()
         with self.assertRaisesRegex(RuntimeError, 'failed'):
             build_site.verify('https://example.test/', self.out, attempts=1, delay=0, fetch=mixed_file)
 
