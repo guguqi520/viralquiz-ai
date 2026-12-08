@@ -4,10 +4,12 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from free_editorial_packet import FIELDS
 from stage_reviewed_free_candidates import prepare
 from free_review_chain_audit import audit
+from free_release_preflight import preflight
 
 
 class ReviewChainTests(unittest.TestCase):
@@ -74,6 +76,19 @@ class ReviewChainTests(unittest.TestCase):
         self.stage.write_text(json.dumps(staged))
         with self.assertRaisesRegex(ValueError,"Staged content differs"):
             audit(self.csv,self.stage,self.root,canonical_rows=self.rows)
+
+    def test_changed_staging_snapshot_is_rejected(self):
+        def replace_after_preflight(path, root):
+            result = preflight(path, root=root)
+            staged = json.loads(path.read_text())
+            staged["publication_authorized"] = True
+            path.write_text(json.dumps(staged))
+            return result
+
+        with patch("free_review_chain_audit.preflight",
+                   side_effect=replace_after_preflight):
+            with self.assertRaisesRegex(ValueError, "Staging changed after preflight"):
+                audit(self.csv,self.stage,self.root,canonical_rows=self.rows)
 
     def test_forged_approval_id_is_rejected(self):
         staged=json.loads(self.stage.read_text())

@@ -27,7 +27,11 @@ def audit(review_csv: Path, staged_file: Path, root: Path = ROOT,
     staged = preflight(staged_file, root=root)
     if staged["blocked"]:
         raise ValueError("Staged question preflight has blockers")
-    payload = json.loads(staged_file.read_text(encoding="utf-8"))
+    # Bind the canonical-content check to the exact bytes preflight validated.
+    staged_bytes = staged_file.read_bytes()
+    if hashlib.sha256(staged_bytes).hexdigest() != staged["staging_sha256"]:
+        raise ValueError("Staging changed after preflight")
+    payload = json.loads(staged_bytes)
     if payload.get("review_csv_sha256") != csv_digest:
         raise ValueError("Staging does not match approved editorial snapshot")
     if payload.get("approved_count") != len(ids):
