@@ -4,8 +4,19 @@ Pure offline model for paid invoice and cancellation/refund reconciliation.
 Never authorizes Premium content, never reads secrets or user-provided grants.
 The real database audit view also hardcodes access_allowed=false.
 """
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Mapping, Sequence
+
+
+def _utc_instant(value):
+    if not isinstance(value, datetime) or value.tzinfo is None:
+        return None
+    try:
+        if value.utcoffset() is None:
+            return None
+        return value.astimezone(timezone.utc)
+    except (TypeError, ValueError, OverflowError):
+        return None
 
 
 def evaluate_test_membership(
@@ -21,7 +32,8 @@ def evaluate_test_membership(
         "adult_access_allowed": False,
         "source": "offline_general_test_projection_not_authorization",
     }
-    if not isinstance(now, datetime) or now.tzinfo is None or now.utcoffset() is None:
+    now = _utc_instant(now)
+    if now is None:
         return result
     if not user_id or not subscription_id or not paid_periods:
         return result
@@ -34,20 +46,25 @@ def evaluate_test_membership(
            for s in suppressions):
         return result
 
-    valid = [p for p in paid_periods
-             if p.get("user_id") == user_id and
-             p.get("stripe_subscription_id") == subscription_id and
-             p.get("livemode") is False and
-             p.get("plan_id") in
-             ("general_premium_monthly", "general_premium_annual") and
-             isinstance(p.get("period_starts_at"), datetime) and
-             isinstance(p.get("period_ends_at"), datetime) and
-             p["period_starts_at"].tzinfo is not None and
-             p["period_ends_at"].tzinfo is not None]
+    valid = []
+    for p in paid_periods:
+        if (p.get("user_id") != user_id or
+                p.get("stripe_subscription_id") != subscription_id or
+                p.get("livemode") is not False or
+                p.get("plan_id") not in
+                ("general_premium_monthly", "general_premium_annual")):
+            continue
+        start = _utc_instant(p.get("period_starts_at"))
+        end = _utc_instant(p.get("period_ends_at"))
+        # A malformed matching receipt is not evidence of an active period.
+        if start is None or end is None or start >= end:
+            return result
+        valid.append((start, end))
     if not valid:
         return result
-    newest = max(valid, key=lambda row: row["period_starts_at"])
-    result["billing_test_candidate"] = (
-        newest["period_starts_at"] <= now < newest["period_ends_at"]
-    )
+    newest_start = max(start for start, _ in valid)
+    newest_ends = {end for start, end in valid if start == newest_start}
+    if len(newest_ends) != 1:
+        return result
+    result["billing_test_candidate"] = newest_start <= now < newest_ends.pop()
     return result

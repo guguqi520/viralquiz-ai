@@ -1,5 +1,6 @@
 """Cancellation, refund, dispute and expiration never activate TEST membership."""
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone, tzinfo
+from zoneinfo import ZoneInfo
 from pathlib import Path
 import unittest
 
@@ -60,6 +61,32 @@ class GeneralTestMembershipSuppressionTests(unittest.TestCase):
                     "source_type": "charge_refunded"}
         self.assertFalse(self.probe(rows=[BASIC, later],
                                     negatives=[negative])["billing_test_candidate"])
+
+    def test_matching_invalid_timestamps_fail_closed(self):
+        class MissingOffset(tzinfo):
+            def utcoffset(self, dt):
+                return None
+
+        for value in (NOW.replace(tzinfo=None), NOW.replace(tzinfo=MissingOffset()), "bad"):
+            for field in ("period_starts_at", "period_ends_at"):
+                with self.subTest(value=value, field=field):
+                    row = dict(BASIC, **{field: value})
+                    self.assertFalse(self.probe(rows=[BASIC, row])["billing_test_candidate"])
+        self.assertFalse(self.probe(rows=[dict(BASIC, period_ends_at=BASIC["period_starts_at"])])["billing_test_candidate"])
+
+    def test_fall_back_compares_actual_utc_instants(self):
+        zone = ZoneInfo("America/New_York")
+        start = datetime(2026, 11, 1, 1, 30, tzinfo=zone, fold=0)
+        end = datetime(2026, 11, 1, 1, 15, tzinfo=zone, fold=1)
+        now = datetime(2026, 11, 1, 1, 45, tzinfo=zone, fold=0)
+        row = dict(BASIC, period_starts_at=start, period_ends_at=end)
+        self.assertTrue(self.probe(rows=[row], now=now)["billing_test_candidate"])
+        self.assertFalse(self.probe(rows=[row], now=end)["billing_test_candidate"])
+
+    def test_conflicting_latest_periods_are_not_candidates(self):
+        conflict = dict(BASIC, period_ends_at=NOW + timedelta(days=28))
+        for rows in ([BASIC, conflict], [conflict, BASIC]):
+            self.assertFalse(self.probe(rows=rows)["billing_test_candidate"])
 
     def test_private_db_restrictions_and_invoice_charge_provenance(self):
         stmts = "\n".join(line.split("--", 1)[0] for line in SQL.splitlines()).upper()
