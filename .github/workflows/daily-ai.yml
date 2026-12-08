@@ -40,7 +40,7 @@ jobs:
   generate:
     # Only the existing scheduled windows may run the bounded paid workflow.
     # A manual dispatch cannot reserve a budget or invoke daily_ai.py run.
-    if: github.event_name == 'schedule' && github.ref == 'refs/heads/main' && vars.DAILY_AI_PAUSED != 'true'
+    if: github.event_name == 'schedule' && github.ref == 'refs/heads/main' && vars.DAILY_AI_PAUSED != 'true' && false # legacy mixed adult/free generator paused until private-only migration
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
