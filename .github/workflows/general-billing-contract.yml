@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - 'general-plans.json'
+      - 'general-test-console.html'
+      - 'general-test-console.js'
       - 'supabase/general-test-catalog.json'
       - 'general_entitlement_policy.py'
       - 'supabase/migrations/20261208_general*.sql'
@@ -21,6 +23,8 @@ on:
   pull_request:
     paths:
       - 'general-plans.json'
+      - 'general-test-console.html'
+      - 'general-test-console.js'
       - 'supabase/general-test-catalog.json'
       - 'general_entitlement_policy.py'
       - 'supabase/migrations/20261208_general*.sql'
@@ -52,7 +56,9 @@ jobs:
           python-version: '3.12'
       - name: Verify general billing constraints (offline)
         run: |
-          python -m unittest tests.test_general_plan_isolation tests.test_general_entitlement_policy tests.test_general_billing_foundation tests.test_general_stripe_signed_intake tests.test_general_test_customer_binding tests.test_general_atomic_writer tests.test_general_stripe_api_readonly tests.test_general_test_catalog tests.test_general_customer_reservation tests.test_general_test_readiness tests.test_general_customer_edge_bridge -v
+          python -m unittest tests.test_general_plan_isolation tests.test_general_entitlement_policy tests.test_general_billing_foundation tests.test_general_stripe_signed_intake tests.test_general_test_customer_binding tests.test_general_atomic_writer tests.test_general_stripe_api_readonly tests.test_general_test_catalog tests.test_general_customer_reservation tests.test_general_test_readiness tests.test_general_customer_edge_bridge tests.test_general_test_console -v
+      - name: Check general TEST console JavaScript syntax
+        run: node --check general-test-console.js
       - name: Setup Deno
         uses: denoland/setup-deno@v2
         with:
