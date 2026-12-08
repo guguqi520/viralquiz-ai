@@ -50,5 +50,16 @@ footer{font-size:13px;color:#b8c9de;margin-top:30px}
 <p id="customer-status" class="output" role="status" aria-live="polite">尚未操作。</p>
 <div class="warning"><strong>安全限制：</strong>所有付款按钮仍关闭，测试客户不代表完成支付，不能获得普通 Premium 或任何 18+ 权限。请勿输入真实银行卡、密码或 Stripe 密钥。</div>
 </section>
+<section class="card" aria-labelledby="checkout-title"><h2 id="checkout-title">4. Stripe TEST Checkout 预检</h2>
+<p>选择普通会员等级，服务器会检查测试商品是否可用、付款账户是否正确、客户是否绑定以及有无历史测试订单。此操作仅查询，不会创建订单或扣款。</p>
+<label for="checkout-plan"><strong>测试会员等级</strong></label>
+<div class="row"><select id="checkout-plan" style="background:#0b1930;color:white;border:1px solid #7384a0;border-radius:12px;padding:12px;font:inherit;min-height:48px">
+<option value="general_pass_3d">3 天通行证 · A$2.99</option>
+<option value="general_premium_monthly">Premium 月费 · A$9.99</option>
+<option value="general_premium_annual">Premium 年费 · A$79.99</option>
+</select><button type="button" id="check-checkout-preflight">检查 Checkout 条件（只读）</button></div>
+<p id="checkout-preflight-status" class="output" role="status" aria-live="polite">尚未检查。</p>
+<p class="muted">正式收费及用户购买入口仍关闭。测试商品目前为停用状态，预检未通过是预期的安全结果。</p>
+</section>
 <footer>仅为开发诊断页面，未在网站主页推广。没有购买、付款或课程解锁功能。</footer>
 </main><script src="general-test-console.js" defer></script></body></html>

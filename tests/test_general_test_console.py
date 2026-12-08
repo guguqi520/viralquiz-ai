@@ -28,6 +28,19 @@ class GeneralTestConsoleTests(unittest.TestCase):
         self.assertNotIn('whsec_',SCRIPT)
         self.assertNotIn('service_role',SCRIPT)
 
+    def test_three_tier_checkout_preflight_is_read_only(self):
+        self.assertIn('id="check-checkout-preflight"',PAGE)
+        self.assertIn('id="checkout-plan"',PAGE)
+        for key in ("general_pass_3d","general_premium_monthly",
+                    "general_premium_annual"):
+            self.assertIn(key,PAGE)
+        self.assertIn('"checkout_preflight"',SCRIPT)
+        self.assertIn('"general-billing-test-checkout"',SCRIPT)
+        self.assertIn('checkoutCreated!==false',SCRIPT)
+        self.assertIn('paymentCompleted!==false',SCRIPT)
+        self.assertIn('adultAccess!==false',SCRIPT)
+        self.assertNotIn('"start_test_checkout"',SCRIPT)
+
     def test_customer_action_is_single_shot_and_payment_never_created(self):
         self.assertIn('confirm(',SCRIPT)
         self.assertIn('"prepare_test_customer"',SCRIPT)
