@@ -1,6 +1,8 @@
 // General billing Stripe TEST signature-verification staging function.
-// NO DB writes, no member access, no Stripe charges, no acknowledgements of
-// billing events until a separate durable verified-customer ingestion exists.
+// Optional verified 3-day / recurring TEST receipts can be written to private
+// ledgers when independently enabled; no payments or entitlements are created.
+// Refunds, disputes, cancellation and failed renewals are NOT yet ingested:
+// they must remain retryable (non-2xx), never silently acknowledged.
 // Deploy only with verify_jwt=false AND an isolated Stripe TEST destination.
 import Stripe from "npm:stripe@22.0.0";
 import { classifyVerifiedTestEvent } from "./policy.ts";
@@ -102,6 +104,22 @@ Deno.serve(async (req: Request) => {
     // A 200 is impossible without an independently verified durable TEST
     // invoice receipt; all rejected, stale or failed invoices return 503.
     return paidPassHttpResponse(receipt,headers);
+  }
+
+  // Negative billing lifecycle events must NOT be acknowledged until a
+  // separate signed, independently re-verified and durable suppression writer
+  // is installed. In particular a paid receipt does not prove a refund,
+  // dispute, failed renewal or cancellation has been reconciled.
+  // Returning 503 preserves retries; never unlock general or adult content.
+  const negativeEventTypes = new Set([
+    "charge.refunded", "charge.dispute.created", "charge.dispute.closed",
+    "invoice.payment_failed", "checkout.session.async_payment_failed",
+    "customer.subscription.deleted", "customer.subscription.updated",
+  ]);
+  if (negativeEventTypes.has(event.type)) {
+    return new Response("Stripe TEST suppression processing pending", {
+      status:503,headers:{...headers,"Retry-After":"3600"},
+    });
   }
 
   // Optional READ-ONLY Stripe TEST API diagnostics. Disabled by default.
