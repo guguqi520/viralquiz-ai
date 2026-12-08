@@ -46,3 +46,21 @@ test("invalid or incomplete free data fails closed",()=>{
   assert.equal(select(groups.filter(g=>g.id!=="visual"),"2026-12-08").length,0);
   assert.equal(select([make("logic",1),make("trivia",4),make("visual",4)],"2026-12-08").length,0);
 });
+
+
+test("duplicate puzzle across categories is replaced by a distinct option",()=>{
+  const duplicate=["Shared puzzle?","重复题？",["A","B","C"],0];
+  const g=[make("logic",6),make("trivia",6),make("visual",3)];
+  g[0].q[0]=duplicate;
+  g[1].q[0]=duplicate;
+  const round=select(g,"2026-12-08");
+  assert.equal(round.length,5);
+  const fingerprints=round.map(q=>JSON.stringify([q[0].trim().toLowerCase(),q[2],q[3]]));
+  assert.equal(new Set(fingerprints).size,5);
+});
+
+test("insufficient distinct questions across categories fails closed",()=>{
+  const duplicate=["Repeated?","重复？",["A","B"],0];
+  const g=[{id:"logic",q:[duplicate,duplicate]},{id:"trivia",q:[duplicate,duplicate]},{id:"visual",q:[duplicate]}];
+  assert.equal(select(g,"2026-12-08").length,0);
+});
