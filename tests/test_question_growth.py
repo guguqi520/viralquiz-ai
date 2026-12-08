@@ -33,7 +33,7 @@ def candidate(n, audience="free", difficulty="medium"):
     if audience == "free":
         item["category"] = list(qg.ALLOWED_CATEGORIES)[n % 4]
     else:
-        item.update({"audience_tag": "adult_18_plus" if n % 4 == 0 else "general",
+        item.update({"audience_tag": "general",
                      "sources": ["https://example.org/verified-education"]})
     return item
 
@@ -82,6 +82,8 @@ class ConfigAndInventory(unittest.TestCase):
         self.assertEqual(cfg["premium"]["daily_candidate_target"], 50)
         self.assertFalse(cfg["free"]["automatic_publication_enabled"])
         self.assertFalse(cfg["premium"]["automatic_publication_enabled"])
+        self.assertEqual(cfg["premium"]["content_bank"], "general_content")
+        self.assertIs(cfg["premium"]["adult_18_plus_content_allowed_in_private_review"], False)
 
     def test_current_public_banks_without_private_db_access(self):
         report = qg.inventory_summary()
@@ -130,7 +132,8 @@ class PremiumHistorySafety(unittest.TestCase):
     def test_requires_private_complete_history(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "private-stems.json"
-            path.write_text(json.dumps({"stems": [
+            path.write_text(json.dumps({"content_bank": "general_content",
+                "inventory_count": 84, "stems": [
                 f"Historical premium scenario {i} has separate evidence"
                 for i in range(84)
             ]}), encoding="utf-8")
@@ -139,14 +142,25 @@ class PremiumHistorySafety(unittest.TestCase):
     def test_incomplete_or_duplicate_history_rejected(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "history.json"
-            path.write_text(json.dumps({"stems": ["Same question"] * 84}),
+            path.write_text(json.dumps({"content_bank": "general_content", "inventory_count": 84, "stems": ["Same question"] * 84}),
                             encoding="utf-8")
             with self.assertRaises(ValueError):
                 qg.load_private_history(path)
-            path.write_text(json.dumps({"stems": ["Only one question"]}),
+            path.write_text(json.dumps({"content_bank": "general_content", "inventory_count": 84, "stems": ["Only one question"]}),
                             encoding="utf-8")
             with self.assertRaises(ValueError):
                 qg.load_private_history(path)
+
+
+    def test_empty_ordinary_bank_requires_explicit_manifest(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "history.json"
+            path.write_text(json.dumps({"content_bank": "general_content", "inventory_count": 0, "stems": []}), encoding="utf-8")
+            self.assertEqual(qg.load_private_history(path), [])
+            for bad in ({"stems": []}, {"content_bank": "premium_private", "inventory_count": 0, "stems": []}, {"content_bank": "general_content", "inventory_count": True, "stems": []}):
+                path.write_text(json.dumps(bad), encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    qg.load_private_history(path)
 
 
 class CandidateValidation(unittest.TestCase):
@@ -166,11 +180,21 @@ class CandidateValidation(unittest.TestCase):
         self.assertFalse(result["database_written"])
         self.assertTrue(result["requires_human_fact_source_and_engagement_review"])
 
-    def test_review_premium_including_18_plus_with_sources(self):
+    def test_review_general_premium_with_sources(self):
         result = qg.assess_batch(self.make_batch("premium"), "premium",
                                  [], qg.load_config())
         self.assertTrue(result["passes_heuristic_gate"], result)
         self.assertFalse(result["published"])
+
+    def test_one_adult_row_blocks_entire_general_premium_batch(self):
+        batch = self.make_batch("premium")
+        batch["questions"][0]["audience_tag"] = "adult_18_plus"
+        report = qg.assess_batch(batch, "premium", [], qg.load_config())
+        self.assertEqual(report["rejection_codes"].get("invalid_premium_audience"), 1)
+        self.assertEqual(report["structurally_accepted"], 49)
+        self.assertFalse(report["passes_heuristic_gate"])
+        self.assertFalse(report["published"])
+        self.assertFalse(report["database_written"])
 
     def test_duplicate_and_unsafe_free_audience_rejected(self):
         batch = self.make_batch()
