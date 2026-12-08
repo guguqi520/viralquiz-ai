@@ -38,6 +38,51 @@ def download(name: str) -> bytes:
         raise ValueError("Public asset exceeds size limit")
     return result
 
+def daily_workflow_health(runs: list[dict], today: date, hour: int) -> dict:
+    """Inspect GitHub's completed schedule attempts; never start a paid job."""
+    attempts = []
+    for run in runs:
+        if (not isinstance(run, dict) or
+                run.get("name") != "Publish daily AI questions" or
+                run.get("event") != "schedule"):
+            continue
+        stamp = run.get("created_at")
+        if not isinstance(stamp, str):
+            continue
+        try:
+            # GitHub timestamps are UTC; convert before matching Perth day.
+            created = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+            local = created.astimezone(ZoneInfo("Australia/Perth"))
+        except ValueError:
+            continue
+        if local.date() == today:
+            attempts.append(run)
+    results = [run.get("conclusion") for run in attempts]
+    return {
+        "scheduled_runs_today": len(attempts),
+        "startup_failures_today": results.count("startup_failure"),
+        "scheduled_success_today": "success" in results,
+        "no_success_after_recovery": hour >= 11 and "success" not in results,
+    }
+
+
+def read_daily_schedule_runs(token: str) -> list[dict]:
+    """Read GitHub metadata only. The ephemeral token is never logged."""
+    from urllib.request import Request, urlopen
+    url = "https://api.github.com/repos/guguqi520/viralquiz-ai/actions/runs?event=schedule&per_page=50"
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "ViralQuiz-readonly-workflow-watchdog/1.0",
+    }
+    if token:
+        headers["Authorization"] = "Bearer " + token
+    with urlopen(Request(url, headers=headers), timeout=12) as response:
+        payload = json.loads(response.read(2_000_001))
+    if not isinstance(payload, dict) or not isinstance(payload.get("workflow_runs"), list):
+        raise ValueError("Invalid GitHub scheduled run response")
+    return payload["workflow_runs"]
+
+
 def audit(fetch=download, today: date | None = None, local_hour: int | None = None) -> dict:
     manifest = json.loads(fetch("deployment.json"))
     if not isinstance(manifest, dict) or not re.fullmatch(
@@ -98,6 +143,28 @@ if __name__ == "__main__":
         try:
             result = audit()
             print(json.dumps(result, sort_keys=True))
+            try:
+                now_perth = datetime.now(ZoneInfo("Australia/Perth"))
+                schedule = daily_workflow_health(
+                    read_daily_schedule_runs(os.environ.get("GH_TOKEN", "")),
+                    now_perth.date(), now_perth.hour,
+                )
+                print("Daily workflow schedule health: " +
+                      json.dumps(schedule, sort_keys=True))
+                if schedule["startup_failures_today"]:
+                    print("::warning title=Daily AI scheduler startup failure::"
+                          "GitHub scheduled AI publishing had a startup_failure;"
+                          " no assumption of paid generation or publication.")
+                if schedule["no_success_after_recovery"]:
+                    print("::warning title=Daily AI schedule needs review::"
+                          "No successful scheduled daily AI run after 11 AM Perth."
+                          " Inspect Actions and the AI ledger; do not force paid retries.")
+            except Exception as exc:
+                # A GitHub API outage must not make a healthy public site fail.
+                print("::warning title=Schedule status unavailable::"
+                      "Read-only GitHub schedule inspection was unavailable ("
+                      + type(exc).__name__ + ").")
+
             if result["stale_daily_warning"]:
                 print("::warning title=ViralQuiz daily batch outdated::"
                       "Published daily batch is dated " + result["daily_date"] +
