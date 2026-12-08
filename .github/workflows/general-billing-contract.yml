@@ -69,5 +69,7 @@ jobs:
         uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
+      - name: Type-check the full signed Stripe TEST webhook entrypoint
+        run: deno check supabase/functions/general-billing-test-webhook/index.ts
       - name: Verify general TEST webhook event classifier (offline)
         run: deno test --no-remote tests/general_stripe_intake_test.ts tests/general_stripe_reconciliation_test.ts tests/general_stripe_api_preflight_test.ts tests/general_stripe_catalog_ownership_test.ts tests/general_test_customer_provision_test.ts tests/general_test_readiness_audit_test.ts tests/general_test_checkout_policy_test.ts tests/general_paid_pass_ingestion_test.ts
