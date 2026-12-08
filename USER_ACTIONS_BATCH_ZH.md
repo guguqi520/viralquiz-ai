@@ -79,6 +79,13 @@
 - [线上只读巡检 48002345048](https://github.com/guguqi520/viralquiz-ai/actions/runs/48002345048) 实际核验 7 个公共文件、部署版本 `c0147242`；12月8日日更仍停留在12月7日，2次 startup_failure。此次仅草稿与测试变更，无需重新部署。
 - 无新增必须人工操作。已有免费编辑审核仍归入 D 项；没有修改 Stripe、Supabase、预算或任何支付/发布开关。
 
+## 2026-12-08 Stripe TEST Checkout 未完成 Session 重复创建保护
+
+- 已独立核实 Stripe `GET /v1/checkout/sessions` 支持 `customer`、`status=open` 和 `limit` 过滤。新 TEST Checkout 开始前，会先只读查询已绑定客户的所有 open Checkout Sessions；如果有任何尚未结束的 Session、返回分页、数据缺失或不可信，**阻止新建 Checkout**。
+- 先前已有的订阅状态核验保留：非终止状态的订阅同样阻止新 Checkout。新实现不创建 Stripe 客户、订阅或付款，也不修改 Premium 权限，测试配置开关仍保持关闭。
+- `tests/stripe_checkout_open_sessions_test.ts` 新增了空列表、存在未付款 Session、分页、不可信返回和无效客户标识等离线测试；独立 Stripe CI 已通过。
+- **仍不算完整防重**：两个同时到达的请求可能都在 Stripe 创建前看到空列表。要真正上线 TEST Checkout，仍需单一客户的原子预留/锁及相关端到端测试，并另行取得授权后才可更改数据库或启用 Checkout。
+
 ## 目前无需用户执行
 
 - 公共站点及免费题库代码、Python/Deno 离线测试、自动部署检查：由自动开发任务继续检查和修复；仅在不能安全独立解决时再列为待办。
