@@ -38,6 +38,7 @@ class SiteWatchdogTests(unittest.TestCase):
         result = self.check()
         self.assertEqual(result["verified_file_count"], len(monitor.FILES))
         self.assertFalse(result["stale_daily_warning"])
+        self.assertFalse(result["recovery_window_passed"])
 
     def test_mismatched_asset_hash_denied(self):
         self.bytes["questions.js"] = b"changed"
@@ -63,6 +64,15 @@ class SiteWatchdogTests(unittest.TestCase):
     def test_stale_batch_warns_without_failing(self):
         result = monitor.audit(lambda key: self.bytes[key], date(2026, 12, 11))
         self.assertTrue(result["stale_daily_warning"])
+
+    def test_recovery_cutoff_warns_only_after_11_perth(self):
+        before = monitor.audit(lambda key: self.bytes[key],
+                               date(2026, 12, 9), local_hour=10)
+        after = monitor.audit(lambda key: self.bytes[key],
+                              date(2026, 12, 9), local_hour=11)
+        self.assertFalse(before["stale_daily_warning"])
+        self.assertTrue(after["stale_daily_warning"])
+        self.assertTrue(after["recovery_window_passed"])
 
     def test_future_perth_date_denied(self):
         with self.assertRaisesRegex(ValueError, "future"):
