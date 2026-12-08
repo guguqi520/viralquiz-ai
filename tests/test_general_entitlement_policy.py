@@ -13,7 +13,7 @@ def probe(plan_id="general_pass_3d", **changes):
         plan_id=plan_id,
         amount_minor={"general_pass_3d": 299,
                       "general_premium_monthly": 999,
-                      "general_premium_annual": 7999}.get(plan_id, 299),
+                      "general_premium_annual": 7999}.get(plan_id, 299) if isinstance(plan_id, str) else 299,
         currency="AUD", provider_mode="test",
         payment_status="paid" if plan_id == "general_pass_3d" else "active",
         ownership_verified=True, payment_proof_verified=True,
