@@ -3,6 +3,18 @@
 > 2026-12-08 · 供项目所有持续开发与巡检任务共同维护。开发完成不代表已部署，GitHub 提交不代表 Supabase SQL 已安装，也不代表付款授权完成。
 > **绝不在本文件、GitHub Issue、聊天或截图中记录 Stripe Secret、Webhook Secret、数据库连接串、OpenAI API Key、用户标识、私人题目或信用卡资料。**
 
+## 2026-12-08 Supabase 连接后直接核查（只读，已完成）
+
+- 已确认 **Sydney** 项目 `viralquiz-premium-au`，而非较早的 Mumbai 项目；数据库状态健康。
+- `premium_private.release_control.enabled=false`；84 道私有课程题，0 道标为已发布，0 道私人 AI 草稿。
+- `premium_private.question_drafts` **已安装**，不必再次执行草稿表迁移。
+- `premium_private.admin_review_question_draft(uuid,text)` **尚未安装**；如需逐题管理员审批，必须先审查并另行批准数据库迁移，不能把 GitHub 文件当作已安装。
+- 已有一条 Stripe TEST 客户映射、一条状态为 `canceled` 的 TEST 订阅快照，以及两条 TEST webhook 回执；旧订阅虽有尚未到期的账期，但 **canceled 不能成为付费授权**。不要新建/改动订阅用于确认。
+- 初步权限核查：`anon` 和 `authenticated` 均不能直接 SELECT 草稿表；`anon` 不可执行 `member_access_status()`，已登录角色可执行只读状态函数。
+- **安全关注：** Supabase 安全检查检测 `public.rls_auto_enable()` 为 `SECURITY DEFINER`，且 `anon` 与 `authenticated` 有 EXECUTE grant。已核实其为 Event Trigger 函数，不能据此推断已被远程利用；建议审查并撤销不必要的 PUBLIC/anon/authenticated EXECUTE 权限，同时确保表自动启用 RLS 的 Event Trigger 不受影响。**未执行权限更改**。
+- Supabase Security 检查同时提示泄露密码保护未启用；正式上线前请在 Auth Settings 核查是否支持启用。其他有意开放给 authenticated 的 SECURITY DEFINER RPC 仍须单独检查授权逻辑，不宜一键撤销。
+- 本次只读核查没有运行 SQL DDL、生成付费 AI 内容或改变 Stripe 设置。Stripe 账户尚需另行授权连接后才能与 Stripe API 实际状态交叉核验。
+
 ## 目前无需用户执行
 
 - 公共站点及免费题库代码、Python/Deno 离线测试、自动部署检查：由自动开发任务继续检查和修复；仅在不能安全独立解决时再列为待办。
