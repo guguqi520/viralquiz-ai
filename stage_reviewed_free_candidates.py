@@ -18,6 +18,16 @@ from question_growth import clean
 ROOT = Path(__file__).resolve().parent
 
 
+def browser_safe_text(value: str) -> bool:
+    """Match ai.js aiSafe: no unsafe markup, pipe or control chars."""
+    return (isinstance(value, str) and bool(value.strip())
+            and len(value) <= 350
+            and not any(char in value for char in "<>&|")
+            and not any(ord(char) < 32 for char in value))
+
+
+
+
 def prepare(review_csv: Path, destination: Path,
             canonical_rows: list[dict] | None = None,
             root: Path = ROOT) -> dict:
@@ -38,12 +48,11 @@ def prepare(review_csv: Path, destination: Path,
             for letter in "abcd":
                 en, zh = original["option_" + letter + "_en"], original["option_" + letter + "_zh"]
                 # Browser options use a single pipe as a bilingual delimiter.
-                if any("|" in value or any(ord(char) < 32 for char in value)
-                       for value in (en, zh)):
+                if not all(browser_safe_text(value) for value in (en, zh)):
                     raise ValueError("Browser-incompatible bilingual option; editorial rewrite required")
                 options.append(en + "|" + zh)
             english, chinese = original["question_en"], original["question_zh"]
-            if any(any(char in text for char in "<>&|") for text in (english, chinese)):
+            if not all(browser_safe_text(text) for text in (english, chinese)):
                 raise ValueError("Browser-incompatible question text")
             selected = original["suggested_correct_option"]
             if selected not in "ABCD":
