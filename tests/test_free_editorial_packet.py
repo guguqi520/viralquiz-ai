@@ -11,10 +11,12 @@ class EditorialPacketSafety(unittest.TestCase):
     def test_real_candidates_export_pending_with_complete_bilingual_fields(self):
         rows, summaries = packet.rows_and_report()
         batch_names = {p.name for p in (packet.ROOT / "drafts").glob("free-candidates-*.json")}
-        expected = 50 * len(batch_names)
+        originals = {p.name for p in (packet.ROOT / "drafts").glob("viral-original-puzzle-prototypes-*.json")}
+        prototype_count = sum(len(json.loads((packet.ROOT / "drafts" / name).read_text())["questions"]) for name in originals)
+        expected = 50 * len(batch_names) + prototype_count
         self.assertGreaterEqual(len(batch_names), 3)
-        self.assertEqual({s["batch"] for s in summaries}, batch_names)
-        self.assertEqual(len(summaries), len(batch_names))
+        self.assertEqual({s["batch"] for s in summaries}, batch_names | originals)
+        self.assertEqual(len(summaries), len(batch_names | originals))
         self.assertEqual(len(rows), expected)
         self.assertEqual(len({r["candidate_id"] for r in rows}), expected)
         for row in rows:
@@ -38,6 +40,31 @@ class EditorialPacketSafety(unittest.TestCase):
                 self.assertEqual(len(list(reader)), expected)
             self.assertEqual(
                 json.loads((output / "review_manifest.json").read_text())["reviewed"], 0)
+
+    def test_original_prototypes_are_editorial_pending_not_published(self):
+        rows, summaries = packet.rows_and_report()
+        original = [r for r in rows
+                    if r["source_batch"].startswith("viral-original-puzzle-prototypes-")]
+        self.assertGreaterEqual(len(original), 12)
+        self.assertTrue(all(r["category"] == "logic" and
+                            r["editor_decision"] == "PENDING" and
+                            r["fact_check"] == "PENDING" for r in original))
+        self.assertTrue(all(s["requires_editorial_approval"]
+                            for s in summaries))
+
+    def test_original_prototype_duplicate_against_existing_is_denied(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            for name in ("questions.js", "ai-questions.json"):
+                shutil.copyfile(packet.ROOT / name, root / name)
+            shutil.copytree(packet.ROOT / "drafts", root / "drafts")
+            prototypes = next((root / "drafts").glob("viral-original-puzzle-prototypes-*.json"))
+            data = json.loads(prototypes.read_text(encoding="utf-8"))
+            existing = packet.growth.free_inventory(root)["existing_stems"]
+            data["questions"][0]["question"][0] = existing[0]
+            prototypes.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Duplicate original puzzle"):
+                packet.rows_and_report(root)
 
     def test_cross_batch_translated_collision(self):
         with tempfile.TemporaryDirectory() as temporary:
