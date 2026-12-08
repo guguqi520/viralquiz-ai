@@ -208,6 +208,15 @@
 - [Pages 48097731837](https://github.com/guguqi520/viralquiz-ai/actions/runs/48097731837) 线上哈希日志仍为 v3.6、39e28c36、35 文件；[线上巡检 48119845528](https://github.com/guguqi520/viralquiz-ai/actions/runs/48119845528) 6 个公开文件和6个撤下成人 URL 通过。直接读取站点 JSON 未成功，日更仍为12月7日。29 道公开 AI 和162道免费候选重新通过双语题干精确去重、选项唯一性及答案索引检查；四批候选均未授权发布，已知语义重复继续归 D 项。未追加题目、未调用付费 API。
 - 普通 Premium 下一阶段离线设计约束（尚未实施）：拟使用独立私有 general_content schema，题目版本、来源、审核记录及发布门控彼此分离，默认无发布；客户端不可直接查询私有题/答案，未来普通专用服务端接口必须每次验证身份、可信 LIVE 授权和撤权，再读取已批准且已发布的当前版本；答题前不返回答案，禁止浏览器缓存私有响应。TEST 年费仅可接触独立合成样题，不读取正式题库；不复用 premium_course_* 或成人表。须先完成离线契约与负面测试，再单独申请数据库安装批准，目前不要求用户执行 SQL。未改动支付、数据库、权限或任何发布开关，无新增人工事项。
 
+
+## 2026-12-09 06:06 普通 Premium 离线题库审核隔离
+
+- 真实阻塞：旧 `question_growth.py` 将普通 Premium 与成人候选合在同一审核入口，且要求至少84条私人历史，无法为当前尚为空的独立普通题库启动审核。已在独立分支修复配置、审核代码与测试，验证后以 main 预期 SHA 保护快进至 [607f3850](https://github.com/guguqi520/viralquiz-ai/commit/607f385048b95e98e94f63e661ed5354e27d1457)。[分支 CI 48173375993](https://github.com/guguqi520/viralquiz-ai/actions/runs/48173375993) 成功，62 项测试通过；[main CI 48173520474](https://github.com/guguqi520/viralquiz-ai/actions/runs/48173520474) success。
+- 1800目标仅属于 general_content。普通候选须全部标为 general（即使成人行还有其他格式错误也阻断整批），仍需来源、独立人工审核；普通历史清单需明确 content_bank=general_content、inventory_count 与 stems 数量一致，可从经独立核实的0题开始。CLI 拒绝仓库内的 Premium 候选路径。旧混合历史清单不再适用，不能通过改标签把旧成人题算入新库；本轮无数据库、访问、年龄门控或发布变更。清单计数由调用方核实完整性，不能作为授权或完整性证明。未新增私人题。
+- Stripe TEST GET 列表实际核实年费7999 cents active、两条月费999 cents canceled、无分页。Sydney 只读 SQL 两类 release=false，购买3、收据2、订阅抑制1、普通候选1、真实访问0、成人题84、草稿181、发布0；未发现 general_content 表。实际同账期冲突组0。现有 SQL 审计视图对同一开始时间的冲突账期排序不足，后续先准备离线回归及单独迁移草案，不得擅自安装。远端 Checkout 环境开关未读取，仓库公开 Checkout、LIVE、成人权益与小费配置均关闭。
+- [Pages 48097731837](https://github.com/guguqi520/viralquiz-ai/actions/runs/48097731837) 日志确认 v3.6、39e28c36、35个线上文件通过哈希；[线上巡检 48119845528](https://github.com/guguqi520/viralquiz-ai/actions/runs/48119845528) 仍为最近已复核记录。直接读取网站 JSON 未成功；本次未修改站点发布资源，不声称新部署。29公开AI题与162免费候选再次通过双语精确去重、选项、答案索引检查；四批均未授权发布，最新审核表62项测试通过、0审阅0批准，已知语义重复仍归D项。公开日更为12月7日。
+- 无新增必须人工事项。不发起任何付款、退款、订阅、付费API、数据库写入或Edge部署。普通私有内容库须继续离线准备。
+
 ## 目前无需用户执行
 
 - 公共站点及免费题库代码、Python/Deno 离线测试、自动部署检查：由自动开发任务继续检查和修复；仅在不能安全独立解决时再列为待办。
@@ -243,7 +252,7 @@
 尚未达成生产上线的安全条件：可靠的服务端付款资格确认与撤销，真实收款规则与退款/争议处理，支付处理商对相关教育内容的接受，适当的年龄确认、医学来源与翻译内容人工审核，以及独立安全评估。未完成之前保持 Premium 关闭。
 
 ### D. 免费候选题独立编辑审核（发布候选题前必需，不影响现有免费答题）
-- 路径：GitHub → Actions → **Prepare free question editorial review packet (no publishing)** → 成功运行的 Artifacts。下载审阅表后逐题核对答案事实、中英翻译、可玩性，再记录审核决定。当前三批各 50 道及 12 道原创原型共 162 道通过结构与跨批次去重检查（最新审核包：[CI 48102714653](https://github.com/guguqi520/viralquiz-ai/actions/runs/48102714653)，60 项测试通过、审核 0、批准 0、发布未授权），不等同于内容已获批准。
+- 路径：GitHub → Actions → **Prepare free question editorial review packet (no publishing)** → 成功运行的 Artifacts。下载审阅表后逐题核对答案事实、中英翻译、可玩性，再记录审核决定。当前三批各 50 道及 12 道原创原型共 162 道通过结构与跨批次去重检查（最新审核包：[CI 48173520474](https://github.com/guguqi520/viralquiz-ai/actions/runs/48173520474)，62 项测试通过、审核 0、批准 0、发布未授权），不等同于内容已获批准。
 - 新增 5 道独立免费 AI 草稿：GitHub → [Actions 48074829908](https://github.com/guguqi520/viralquiz-ai/actions/runs/48074829908) → Artifacts → free-ai-candidates-unreviewed（2026-12-15 到期）。如需保留此批，须在到期前下载或通过安全离线流程保存并独立审核；不强制为该批单独安排人工操作，也不为补草稿付费重跑。
 - 语义去重重点：候选 B 第5题与已公开 AI 第5题同为大气主要气体（氮气），应替换或拒绝该候选；精确题干检查通过不代表概念不重复。与现有编辑审核一并处理，不另开人工任务。
 - 保留已填写的审阅表；重新导出时使用新的输出目录，禁止覆盖已有审核结果。旧100题审阅结果须经候选 ID 和不可变内容核验后合并到162题版本，不能自动批准新增题。
