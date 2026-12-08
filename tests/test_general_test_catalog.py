@@ -10,7 +10,7 @@ PLANS=json.loads((ROOT/"general-plans.json").read_text())
 class GeneralTestCatalogTests(unittest.TestCase):
     def test_private_catalog_locked_and_gst_not_enabled(self):
         self.assertEqual(CATALOG["mode"],"stripe_test")
-        self.assertEqual(CATALOG["status"],"inactive_test_catalog_only")
+        self.assertEqual(CATALOG["status"],"active_test_catalog_private_only")
         self.assertEqual(CATALOG["stripe_account_id"],"acct_1Ujciy6Y3OnFo1tH")
         for flag in ("checkout_enabled","entitlement_enabled","automatic_tax_enabled","gst_registered"):
             self.assertIs(CATALOG[flag],False)
@@ -31,8 +31,9 @@ class GeneralTestCatalogTests(unittest.TestCase):
             self.assertTrue(p["product_id"].startswith("prod_"))
             self.assertTrue(p["price_id"].startswith("price_"))
             self.assertEqual(p["currency"],"aud")
-            for flag in ("product_active","price_active","adult_access"):
-                self.assertIs(p[flag],False)
+            for flag in ("product_active","price_active"):
+                self.assertIs(p[flag],True)
+            self.assertIs(p["adult_access"],False)
         self.assertNotIn("price_1UjrzR6Y3OnFo1tHqECFKaAc",json.dumps(CATALOG))
         self.assertNotIn("prod_VlOn16RNZxNTe8",json.dumps(CATALOG))
 
