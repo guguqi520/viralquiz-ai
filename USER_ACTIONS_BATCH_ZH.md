@@ -33,6 +33,14 @@
 - Supabase Security Advisors 已不再报告 `rls_auto_enable()` 的公开执行警告；仍报告 8 个提供给 authenticated 的 `SECURITY DEFINER` RPC，须逐一评估其授权设计，**不能批量撤销**。Auth 的泄露密码保护配置警告仍未处理。
 - **不需要再次安装上述审核函数或重复执行权限收紧 SQL。** GitHub 中的历史迁移文件只是来源记录，数据库实际执行与确认以 Supabase 结果为准。
 
+## 2026-12-08 GitHub Pages 部署触发范围收紧（已提交）
+
+- 已将 `.github/workflows/pages.yml` 的 `push` 触发从 **main 任意提交** 改为仅公开站点根目录的 HTML/JS/CSS/图像/字体、六个实际公开 JSON、站点配置文件、`build_site.py` 或 Pages workflow 自身变更。
+- 题目草稿、人工审核脚本、Supabase 后台代码、数据库迁移、内部预算和进度文档的独立提交不再无谓触发耗时的 GitHub Pages 构建。这减少“新 main 导致旧部署拒绝上线”的竞争，不降低部署时的代码/题库质量测试。
+- 已逐项核对 `build_site.py` 的六个 `PUBLIC_JSON` 均在白名单，保留 `workflow_dispatch` 手动部署和 `workflow_call` 每日出题后复用部署。
+- 2026-12-08 两次每日 AI 计划运行均为 `startup_failure`，当天 0 次实际生成尝试，未发布当天题目；已有的工作流权限范围修复提交 `2f6760e5` 发生在第二次失败之后，**不能声称它已解决定时启动**。在下一次实际定时运行验证前，绝不主动触发付费重试。
+- 每 10 分钟的网站巡检已至少有一次真正的 `schedule` 成功运行，不只是代码推送测试。自动巡检会检测过期题库和 AI 启动失败，当前不自动创建付费出题任务。
+
 ## 目前无需用户执行
 
 - 公共站点及免费题库代码、Python/Deno 离线测试、自动部署检查：由自动开发任务继续检查和修复；仅在不能安全独立解决时再列为待办。
