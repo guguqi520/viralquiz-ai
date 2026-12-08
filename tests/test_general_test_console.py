@@ -36,6 +36,10 @@ class GeneralTestConsoleTests(unittest.TestCase):
         self.assertIn('createSupabaseContext(req,{auth:"user"})',api)
         self.assertIn("user_auth_context_rejected",api)
         self.assertIn("verified_identity_missing",api)
+        self.assertIn('ctx.authMode!=="user"',api)
+        self.assertIn("ctx.jwtClaims?.sub",api)
+        self.assertNotIn("const caller=ctx.userClaims?.id",api)
+
         self.assertNotIn('auth:"none"',api)
         self.assertIn("entitlementGranted:false,adultAccess:false",api)
         self.assertNotIn('admin.rpc("premium_course_',api)
