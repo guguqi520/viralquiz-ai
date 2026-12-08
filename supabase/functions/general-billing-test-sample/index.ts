@@ -2,7 +2,7 @@
 // No 18+ data, payment creation or production grants. Disabled unless a
 // server-side feature flag is explicitly enabled for one approved TEST user.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import {withSupabase} from "npm:@supabase/server@1";
+import {createSupabaseContext} from "npm:@supabase/server@1";
 import {decideSandboxSample} from "./policy.ts";
 const ORIGIN="https://playviralquiz.com";
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -16,12 +16,21 @@ const reject=(reason:string,status=403)=>Response.json({
  ok:false,reason,mode:"stripe_test",sandboxSampleAvailable:false,
  entitlementGranted:false,adultAccess:false,paymentCreated:false,
 },{status,headers:HEADERS});
-const handler=withSupabase({auth:"user"},async(req,ctx)=>{
+// Keep Supabase's user-only JWT verifier. Show only a fixed error reason
+// (never tokens, identity, or provider internals) when verification fails.
+const handler=async(req:Request)=>{
+ const {data:ctx,error}=await createSupabaseContext(req,{auth:"user"});
+ if(error||!ctx){
+   console.info("general-test-sample auth context denied",error?.code??"unknown");
+   return reject("user_auth_context_rejected",401);
+ }
  if(req.method!=="POST")return reject("method_not_allowed",405);
  if(req.headers.get("origin")!==ORIGIN)return reject("origin_not_allowed");
  const caller=ctx.userClaims?.id;
- if(typeof caller!=="string"||!UUID.test(caller))
-   return reject("authentication_required",401);
+ if(typeof caller!=="string"||!UUID.test(caller)){
+   console.info("general-test-sample authenticated context lacks user id");
+   return reject("verified_identity_missing",401);
+ }
  let body:unknown;
  const length=Number(req.headers.get("content-length")??"0");
  if(!Number.isSafeInteger(length)||length<0||length>512)
@@ -57,11 +66,11 @@ const handler=withSupabase({auth:"user"},async(req,ctx)=>{
       entitlementGranted:false,adultAccess:false,paymentCreated:false,
    },{headers:HEADERS});
  }catch{return reject("private_billing_unavailable",503)}
-});
+};
 export default {fetch(req:Request,ctx:unknown){
  if(req.method==="OPTIONS"){
    if(req.headers.get("origin")!==ORIGIN)return reject("origin_not_allowed");
    return new Response(null,{status:204,headers:HEADERS});
  }
- return handler(req,ctx as never);
+ return handler(req);
 }};
