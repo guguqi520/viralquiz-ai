@@ -26,9 +26,15 @@ const handler=async(req:Request)=>{
  }
  if(req.method!=="POST")return reject("method_not_allowed",405);
  if(req.headers.get("origin")!==ORIGIN)return reject("origin_not_allowed");
- const caller=ctx.userClaims?.id;
+ // @supabase/server verifies the user JWT. The raw verified JWT's
+ // sub is the canonical Supabase Auth user UUID. Some runtime versions do
+ // not populate userClaims.id even though jwtClaims.sub is available.
+ // Never parse or trust an unverified browser JWT as a fallback.
+ if(ctx.authMode!=="user")
+   return reject("user_auth_mode_required",401);
+ const caller=ctx.jwtClaims?.sub;
  if(typeof caller!=="string"||!UUID.test(caller)){
-   console.info("general-test-sample authenticated context lacks user id");
+   console.info("general-test-sample verified JWT missing valid sub");
    return reject("verified_identity_missing",401);
  }
  let body:unknown;
