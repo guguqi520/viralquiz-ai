@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "enabled": false,
+  "enabled": true,
   "timezone": "Australia/Perth",
   "general_per_day": 5,
   "adult_per_day": 5,
@@ -19,5 +19,5 @@
   "fresh_source_pages": 3,
   "general_active_limit": 2000,
   "adult_active_limit": 500,
-  "notes": "TEMPORARY SAFETY PAUSE 2026-12-08: existing 5 general + 5 adult generator writes adult questions into public GitHub history. Resume only after adult generation is isolated in private Supabase, and general-only daily publishing passes independent approval and CI; no paid attempt while paused."
+  "notes": "Legacy combined daily job is disabled at its GitHub Actions schedule condition while 18+ questions move to private Premium. This config stays enabled for isolated safety/ledger regression tests; never execute old combined paid generation until private-only design is verified."
 }
