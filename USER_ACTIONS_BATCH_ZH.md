@@ -8,10 +8,10 @@
 - 已确认 **Sydney** 项目 `viralquiz-premium-au`，而非较早的 Mumbai 项目；数据库状态健康。
 - `premium_private.release_control.enabled=false`；84 道私有课程题，0 道标为已发布，0 道私人 AI 草稿。
 - `premium_private.question_drafts` **已安装**，不必再次执行草稿表迁移。
-- `premium_private.admin_review_question_draft(uuid,text)` **尚未安装**；如需逐题管理员审批，必须先审查并另行批准数据库迁移，不能把 GitHub 文件当作已安装。
+- `premium_private.admin_review_question_draft(uuid,text)` **已在 2026-12-08 经批准安装并验证**；无需重装。
 - 已有一条 Stripe TEST 客户映射、一条状态为 `canceled` 的 TEST 订阅快照，以及两条 TEST webhook 回执；旧订阅虽有尚未到期的账期，但 **canceled 不能成为付费授权**。不要新建/改动订阅用于确认。
 - 初步权限核查：`anon` 和 `authenticated` 均不能直接 SELECT 草稿表；`anon` 不可执行 `member_access_status()`，已登录角色可执行只读状态函数。
-- **安全关注：** Supabase 安全检查检测 `public.rls_auto_enable()` 为 `SECURITY DEFINER`，且 `anon` 与 `authenticated` 有 EXECUTE grant。已核实其为 Event Trigger 函数，不能据此推断已被远程利用；建议审查并撤销不必要的 PUBLIC/anon/authenticated EXECUTE 权限，同时确保表自动启用 RLS 的 Event Trigger 不受影响。**未执行权限更改**。
+- **安全关注：** Supabase 安全检查检测 `public.rls_auto_enable()` 为 `SECURITY DEFINER`，且 `anon` 与 `authenticated` 有 EXECUTE grant。已核实其为 Event Trigger 函数，不能据此推断已被远程利用；建议审查并撤销不必要的 PUBLIC/anon/authenticated EXECUTE 权限，同时确保表自动启用 RLS 的 Event Trigger 不受影响。**2026-12-08 已获批撤销并验证；保留事件触发器**。
 - Supabase Security 检查同时提示泄露密码保护未启用；正式上线前请在 Auth Settings 核查是否支持启用。其他有意开放给 authenticated 的 SECURITY DEFINER RPC 仍须单独检查授权逻辑，不宜一键撤销。
 - 本次只读核查没有运行 SQL DDL、生成付费 AI 内容或改变 Stripe 设置。Stripe TEST 账户现已连接并完成 Stripe API 与 Supabase 交叉核验，详见下方记录。
 
@@ -25,6 +25,14 @@
 - 私人 AI 管理员逐题审核函数仍未安装。既有 RLS Event Trigger 函数公开的 EXECUTE grant 安全提示仍待审核授权后处理。尚未更改数据库权限。
 - 本次未触发 Stripe POST/写入、SQL DDL、付费 OpenAI 或课程发布。
 
+## 2026-12-08 已获批准并执行的数据库安全操作（确认完成）
+
+- 在正确 Sydney Supabase 项目 `viralquiz-premium-au` 已安装 `premium_private.admin_review_question_draft(uuid,text)`（独立迁移），`SECURITY INVOKER`；只有 `postgres` 保留 EXECUTE，`anon`、`authenticated`、`service_role`、`vq_stripe_test_worker` 均无执行权限。该函数只记录待审核草稿的 approved/rejected 状态，不发布课程。
+- 已撤销 `PUBLIC`、`anon`、`authenticated` 对 `public.rls_auto_enable()` 的 EXECUTE 权限；数据库管理员仍有 EXECUTE，原有 RLS Event Trigger 仍处于启用状态（检查结果为 1 个）。
+- 变更后重新查询确认：`release_control.enabled=false`，私人题目 84 道，已发布 0 道，草稿 0 道，有效会员 0 个；原有题目/会员没有写入或发布。
+- Supabase Security Advisors 已不再报告 `rls_auto_enable()` 的公开执行警告；仍报告 8 个提供给 authenticated 的 `SECURITY DEFINER` RPC，须逐一评估其授权设计，**不能批量撤销**。Auth 的泄露密码保护配置警告仍未处理。
+- **不需要再次安装上述审核函数或重复执行权限收紧 SQL。** GitHub 中的历史迁移文件只是来源记录，数据库实际执行与确认以 Supabase 结果为准。
+
 ## 目前无需用户执行
 
 - 公共站点及免费题库代码、Python/Deno 离线测试、自动部署检查：由自动开发任务继续检查和修复；仅在不能安全独立解决时再列为待办。
@@ -36,11 +44,11 @@
 ## 下次人工参与时集中核查（仅在确实准备进行测试/发布时）
 
 ### A. Sydney Supabase 私有数据库迁移与只读审计
-**状态：安装状态需要在 Supabase 项目里独立核实，GitHub 代码不能证明已执行。**
+**状态：两项迁移所涉及的草稿表与管理员审核函数已在 Supabase 中核实安装。不要重复执行。**
 
 在正确的 Sydney 项目 SQL Editor 中核对以下两项是否已安装，已经装过的不必重复安装：
-1. `supabase/migrations/20261207_private_ai_review_drafts.sql`：私有 AI 草稿表，用于隔离尚未审核的题目。
-2. `supabase/migrations/20261207_private_ai_admin_review_gate.sql`：仅允许可信管理员逐题记录审核结果。
+1. `supabase/migrations/20261207_private_ai_review_drafts.sql`：私有 AI 草稿表，用于隔离尚未审核的题目（已安装并核验）。
+2. `supabase/migrations/20261207_private_ai_admin_review_gate.sql`：仅允许可信管理员逐题记录审核结果（已安装并核验）。
 
 在执行任何 migration 前核对 `premium_private.release_control.enabled=false`。不要启动生成模式，先从 GitHub Actions 的 **Generate private premium OpenAI drafts** 运行 `check`（只读、无 OpenAI 请求）；若有 96 道草稿应停止重复生成。不能根据旧文档直接新增“180 道已发布题”。
 
