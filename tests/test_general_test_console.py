@@ -33,7 +33,10 @@ class GeneralTestConsoleTests(unittest.TestCase):
 
         self.assertIn("GENERAL_TEST_SAMPLE_ACCESS_ENABLED",api)
         self.assertIn("general_test_member_preview",api)
-        self.assertIn("withSupabase({auth:\"user\"}",api)
+        self.assertIn('createSupabaseContext(req,{auth:"user"})',api)
+        self.assertIn("user_auth_context_rejected",api)
+        self.assertIn("verified_identity_missing",api)
+        self.assertNotIn('auth:"none"',api)
         self.assertIn("entitlementGranted:false,adultAccess:false",api)
         self.assertNotIn('admin.rpc("premium_course_',api)
         self.assertNotIn("premium_course_",sample)
