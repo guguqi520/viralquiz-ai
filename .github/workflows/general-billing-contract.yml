@@ -42,7 +42,7 @@ jobs:
           python-version: '3.12'
       - name: Verify general billing constraints (offline)
         run: |
-          python -m unittest tests.test_general_plan_isolation tests.test_general_entitlement_policy tests.test_general_billing_foundation tests.test_general_stripe_signed_intake tests.test_general_test_customer_binding tests.test_general_atomic_writer -v
+          python -m unittest tests.test_general_plan_isolation tests.test_general_entitlement_policy tests.test_general_billing_foundation tests.test_general_stripe_signed_intake tests.test_general_test_customer_binding tests.test_general_atomic_writer tests.test_general_stripe_api_readonly -v
       - name: Setup Deno
         uses: denoland/setup-deno@v2
         with:
