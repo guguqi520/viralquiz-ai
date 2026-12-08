@@ -88,7 +88,29 @@ class GeneralTestMembershipSuppressionTests(unittest.TestCase):
         for rows in ([BASIC, conflict], [conflict, BASIC]):
             self.assertFalse(self.probe(rows=rows)["billing_test_candidate"])
 
-    def test_private_db_restrictions_and_invoice_charge_provenance(self):
+    def test_incomplete_or_malformed_ledger_never_implies_no_suppression(self):
+        malformed = (None, {}, "", [None], [{}], [""],
+                     [{"user_id": USER}], [{"stripe_subscription_id": SUB}],
+                     [{"user_id": [], "stripe_subscription_id": SUB}])
+        for bad in malformed:
+            with self.subTest(bad=bad):
+                for rows, negatives in (([BASIC], bad), (bad, [])):
+                    value = evaluate_test_membership(USER, SUB, rows, negatives, NOW)
+                    self.assertFalse(value["billing_test_candidate"])
+                    self.assertFalse(value["membership_access_allowed"])
+                    self.assertFalse(value["adult_access_allowed"])
+        for bad_identity in (None, "", " ", [], 1):
+            self.assertFalse(evaluate_test_membership(
+                bad_identity, SUB, [BASIC], [], NOW)["billing_test_candidate"])
+            self.assertFalse(evaluate_test_membership(
+                USER, bad_identity, [BASIC], [], NOW)["billing_test_candidate"])
+
+    def test_unrelated_well_formed_suppression_does_not_block(self):
+        self.assertTrue(self.probe(negatives=[
+            {"user_id": "other", "stripe_subscription_id": "sub_other"}
+        ])["billing_test_candidate"])
+
+
         stmts = "\n".join(line.split("--", 1)[0] for line in SQL.splitlines()).upper()
         self.assertIn("ENABLE ROW LEVEL SECURITY", stmts)
         self.assertIn("SECURITY INVOKER", stmts)

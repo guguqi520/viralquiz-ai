@@ -35,7 +35,24 @@ def evaluate_test_membership(
     now = _utc_instant(now)
     if now is None:
         return result
-    if not user_id or not subscription_id or not paid_periods:
+    if (not isinstance(user_id, str) or not user_id.strip()
+            or not isinstance(subscription_id, str) or not subscription_id.strip()):
+        return result
+
+    # An incomplete or malformed ledger response is not proof that no
+    # suppression exists. Reject it before selecting any paid period.
+    for rows in (paid_periods, suppressions):
+        if (not isinstance(rows, Sequence)
+                or isinstance(rows, (str, bytes, bytearray))):
+            return result
+        for row in rows:
+            if (not isinstance(row, Mapping)
+                    or not isinstance(row.get("user_id"), str)
+                    or not row["user_id"].strip()
+                    or not isinstance(row.get("stripe_subscription_id"), str)
+                    or not row["stripe_subscription_id"].strip()):
+                return result
+    if not paid_periods:
         return result
 
     # An existing refund/dispute/cancel/failure for this subscription is a
