@@ -88,8 +88,8 @@ export function verifyBoundTestCustomer(
     customer.metadata?.environment==="test";
 }
 export function noExistingTestPurchases(
-  subscriptions:{data:unknown[];has_more:boolean},
-  sessions:{data:unknown[];has_more:boolean}
+  subscriptions:{data:readonly unknown[];has_more:boolean},
+  sessions:{data:readonly unknown[];has_more:boolean}
 ):boolean {
   // Conservative ONE checkout total. No second checkout until reconciled.
   return Array.isArray(subscriptions?.data) &&
