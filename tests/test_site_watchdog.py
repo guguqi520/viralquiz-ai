@@ -1,0 +1,62 @@
+"""Offline coverage for the 10-minute read-only public watchdog."""
+import hashlib
+import json
+import unittest
+from datetime import date
+import site_watchdog as monitor
+
+class SiteWatchdogTests(unittest.TestCase):
+    def setUp(self):
+        self.bytes = {}
+        for name in monitor.FILES:
+            if name == "daily-status.json":
+                content = {"schema_version": 1, "status": "published",
+                    "publication_id": "batch-test", "date": "2026-12-08",
+                    "counts": {"general": 1, "adult": 1}}
+            elif name == "daily-questions.json":
+                content = {"schema_version": 1, "publication_id": "batch-test",
+                    "date": "2026-12-08", "general": [[1]], "adult": [[2]]}
+            else:
+                content = {"asset": name}
+            self.bytes[name] = json.dumps(content).encode()
+        self.update_manifest()
+
+    def update_manifest(self):
+        self.bytes["deployment.json"] = json.dumps({
+            "commit": "a" * 40,
+            "files": {name: {"sha256": hashlib.sha256(raw).hexdigest()}
+                      for name, raw in self.bytes.items()
+                      if name != "deployment.json"},
+        }).encode()
+
+    def check(self):
+        return monitor.audit(lambda key: self.bytes[key], date(2026, 12, 8))
+
+    def test_healthy_files_and_daily_batch(self):
+        result = self.check()
+        self.assertEqual(result["verified_file_count"], len(monitor.FILES))
+        self.assertFalse(result["stale_daily_warning"])
+
+    def test_mismatched_asset_hash_denied(self):
+        self.bytes["questions.js"] = b"changed"
+        with self.assertRaisesRegex(ValueError, "hash"):
+            self.check()
+
+    def test_mixed_daily_batch_denied_even_with_matching_hash(self):
+        daily = json.loads(self.bytes["daily-questions.json"])
+        daily["publication_id"] = "unrelated"
+        self.bytes["daily-questions.json"] = json.dumps(daily).encode()
+        self.update_manifest()
+        with self.assertRaisesRegex(ValueError, "Mixed"):
+            self.check()
+
+    def test_stale_batch_warns_without_failing(self):
+        result = monitor.audit(lambda key: self.bytes[key], date(2026, 12, 11))
+        self.assertTrue(result["stale_daily_warning"])
+
+    def test_future_perth_date_denied(self):
+        with self.assertRaisesRegex(ValueError, "future"):
+            monitor.audit(lambda key: self.bytes[key], date(2026, 12, 7))
+
+if __name__ == "__main__":
+    unittest.main()
