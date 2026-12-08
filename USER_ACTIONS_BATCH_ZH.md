@@ -185,6 +185,14 @@
 - 29 道公开 AI 题及 162 道免费候选共191条重新通过双语规范化题干精确去重、四选项及答案索引检查；四批候选发布授权均 false。事实与翻译质量仍需审核。未调用付费 API 或更改私有数据库、Stripe 设置、付款/发布开关。
 - 下一步独立普通题库优先离线设计：独立 schema 与仅服务端访问的内容表、人工审核状态与发布门控、普通会员专用内容接口及用户绑定的撤权验证；不得复用旧成人 RPC，不把 TEST 候选当成真实授权。数据库安装必须另行批准，设计与验收未完成前不要求人工执行 SQL。无新增必须人工操作。
 
+## 2026-12-09 03:15 普通会员 CI 触发缺口与题库质量复核
+
+- [提交 37ceacb8](https://github.com/guguqi520/viralquiz-ai/commit/37ceacb8b0d81c77a2cac9c27ada79c4e2756c04) 修复普通会员离线 CI 漏触发：此前单独修改 TEST readiness Edge、全年龄 Sandbox 样题 JS、Supabase 配置、普通 SQL 审计或非 12 月 8 日命名的普通迁移时可能不运行该验证。已补齐 push/PR 路径及样题 JS 语法检查。[CI 48140208360](https://github.com/guguqi520/viralquiz-ai/actions/runs/48140208360) 成功，93 项 Python、84 项 Deno 测试通过，LIVE 审计仍为 BLOCKED。仅 CI 修复，无 Edge 或数据库部署。
+- 直接读取 Stripe TEST GET 列表：年度 7999 cents active、两条月度 999 cents canceled，无下一页。Sydney 只读核查：两个 release 均关闭，普通购买事件3、发票收据2、订阅抑制1，成人私有题84、待审草稿181、发布0；仍无独立正式普通题库。不重复付款、不把成人草稿计入普通1800目标。远端 Checkout 环境开关未读取；仓库公开价格、LIVE 门控与小费开关仍关闭。
+- [Pages 48097731837](https://github.com/guguqi520/viralquiz-ai/actions/runs/48097731837) 与 [只读线上巡检 48119845528](https://github.com/guguqi520/viralquiz-ai/actions/runs/48119845528) 的任务和线上验证步骤均成功，仍是本轮可核实的最近部署 39e28c36；直接读取站点 JSON 未成功，不宣称新部署。公开日更仓库状态仍为12月7日。
+- 29 道公开 AI 题与 162 道免费候选共191条重新通过双语精确去重、双语选项唯一性与答案索引检查，4 批候选发布授权均 false。但发现一个语义重复：候选 B 第5题与公开 AI 第5题均询问地球大气主要气体；精确去重不能识别该改写。纳入现有 D 项内容审查，建议替换或拒绝该候选，而非为凑600题计入重复概念。未修改候选内容或批准发布。
+- 无新增必须人工操作。独立普通 Premium 内容库仍需离线设计及验收；不能接旧成人 RPC，不能将 TEST 样题候选当作真实权益。未执行付费 API、Stripe 写入、私有数据库变更或任何发布开关修改。
+
 ## 目前无需用户执行
 
 - 公共站点及免费题库代码、Python/Deno 离线测试、自动部署检查：由自动开发任务继续检查和修复；仅在不能安全独立解决时再列为待办。
@@ -222,6 +230,7 @@
 ### D. 免费候选题独立编辑审核（发布候选题前必需，不影响现有免费答题）
 - 路径：GitHub → Actions → **Prepare free question editorial review packet (no publishing)** → 成功运行的 Artifacts。下载审阅表后逐题核对答案事实、中英翻译、可玩性，再记录审核决定。当前三批各 50 道及 12 道原创原型共 162 道通过结构与跨批次去重检查（最新审核包：[CI 48102714653](https://github.com/guguqi520/viralquiz-ai/actions/runs/48102714653)，60 项测试通过、审核 0、批准 0、发布未授权），不等同于内容已获批准。
 - 新增 5 道独立免费 AI 草稿：GitHub → [Actions 48074829908](https://github.com/guguqi520/viralquiz-ai/actions/runs/48074829908) → Artifacts → free-ai-candidates-unreviewed（2026-12-15 到期）。如需保留此批，须在到期前下载或通过安全离线流程保存并独立审核；不强制为该批单独安排人工操作，也不为补草稿付费重跑。
+- 语义去重重点：候选 B 第5题与已公开 AI 第5题同为大气主要气体（氮气），应替换或拒绝该候选；精确题干检查通过不代表概念不重复。与现有编辑审核一并处理，不另开人工任务。
 - 保留已填写的审阅表；重新导出时使用新的输出目录，禁止覆盖已有审核结果。旧100题审阅结果须经候选 ID 和不可变内容核验后合并到162题版本，不能自动批准新增题。
 - Auth 泄露密码保护：正式开放付费前，在正确 Sydney 项目 Authentication → Settings（或当前 Dashboard 的 Password Security）核查可用性与套餐限制；不为此擅自升级套餐。
 
