@@ -43,6 +43,17 @@ class FreeHomepageEngagementTests(unittest.TestCase):
         self.assertNotIn('checkout.sessions.create(', SOURCE)
         self.assertNotIn('sk_live_', SOURCE)
 
+    def test_result_achievements_are_score_based_and_free(self):
+        self.assertIn('function roundAchievement()', SOURCE)
+        self.assertIn('if(score===5)', SOURCE)
+        self.assertIn('if(bestStreak>=3)', SOURCE)
+        self.assertIn('if(score>=3)', SOURCE)
+        self.assertIn('result-achievement', SOURCE)
+        self.assertIn('${roundAchievement()}', SOURCE)
+        self.assertIn('Curious Explorer', SOURCE)
+        self.assertIn('满分达人', SOURCE)
+        self.assertNotIn('unlockAchievement(', SOURCE)
+
     def test_inline_javascript_parses(self):
         scripts = re.findall(r"<script(?:\s[^>]*)?>(.*?)</script>",
                              SOURCE, flags=re.S | re.I)
