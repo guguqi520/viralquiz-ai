@@ -41,6 +41,17 @@ class GeneralTestConsoleTests(unittest.TestCase):
         self.assertIn('adultAccess!==false',SCRIPT)
         self.assertNotIn('"start_test_checkout"',SCRIPT)
 
+    def test_paid_receipt_preview_never_unlocks_content(self):
+        self.assertIn('id="test-access-preview"',PAGE)
+        self.assertIn('id="test-access-preview-status"',PAGE)
+        self.assertIn('"preview_test_membership"',SCRIPT)
+        self.assertIn('"general-billing-test-access"',SCRIPT)
+        self.assertIn('d.entitlementGranted!==false',SCRIPT)
+        self.assertIn('d.adultAccess!==false',SCRIPT)
+        self.assertIn('d.checkoutCreated!==false',SCRIPT)
+        self.assertIn('d.paymentCreated!==false',SCRIPT)
+        self.assertNotIn('"start_test_checkout"',SCRIPT)
+
     def test_customer_action_is_single_shot_and_payment_never_created(self):
         self.assertIn('confirm(',SCRIPT)
         self.assertIn('"prepare_test_customer"',SCRIPT)
