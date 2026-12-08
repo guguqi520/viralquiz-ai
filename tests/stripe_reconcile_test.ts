@@ -74,6 +74,30 @@ Deno.test("deny every inactive or disputed subscription state", () => {
   }
 });
 
+Deno.test("deny missing or malformed Stripe IDs and invalid mode before billing", () => {
+  const current = mockSubscription();
+  const invalid = [undefined, null, "", "cus_", "user123", "cus_bad-value"];
+  for (const bad of invalid) {
+    const missingCustomer = subscriptionEligibility(
+      {...current, customer: bad} as typeof current, true, PRICE,
+      bad as string, now);
+    assert(!missingCustomer.billable, "Both missing customers matched");
+    const malformedTrustedCustomer = subscriptionEligibility(
+      current, true, PRICE, bad as string, now);
+    assert(!malformedTrustedCustomer.billable, "Invalid trusted customer accepted");
+    const missingPrice = mockSubscription();
+    missingPrice.items.data[0].price.id = bad as string;
+    const priceCheck = subscriptionEligibility(
+      missingPrice, true, bad as string, CUSTOMER, now);
+    assert(!priceCheck.billable, "Both missing or invalid prices matched");
+  }
+  for (const bad of [undefined, null, "true", 1]) {
+    const result = subscriptionEligibility(
+      current, bad as boolean, PRICE, CUSTOMER, now);
+    assert(!result.billable, "Invalid Stripe expected mode accepted");
+  }
+});
+
 Deno.test("deny wrong customer and wrong Stripe mode", () => {
   assert(!eligible(mockSubscription({ customer: "cus_Other123" })).billable,
     "Accepted another customer's subscription");
