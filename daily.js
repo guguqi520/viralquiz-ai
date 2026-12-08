@@ -55,9 +55,9 @@ function dailyLoad(force=false){
 function dailyHomeMarkup(){
   const batch=dailyCurrent();
   if(dailyState.phase==='idle'||dailyState.phase==='loading')return `<p class="muted" role="status">${t('Checking the latest published questions…','正在检查最新发布的题目…')}</p>`;
-  if(!batch)return `<p class="muted" role="status">${t('The daily batch is not available yet. You can still explore the full question bank.','每日新题暂时不可用，你仍可探索完整题库。')}</p>`;
+  if(!batch)return `<p class="muted" role="status">${t('New AI questions are not yet published. Play today’s free mix from the existing question bank.','今日 AI 新题尚未发布，可以先玩已上线题库的每日免费精选。')}</p><button onclick="dailyFeaturedStart()">${t('Play today’s 5 free picks →','挑战今日 5 道免费精选 →')}</button>`;
   const today=dailyIsToday(batch);
-  return `<div class="daily-published"><span class="daily-badge">${today?t('NEW TODAY','今日新题'):t('LATEST PUBLISHED','最近发布')}</span><p><strong>${batch.date}</strong> · ${t('Perth time','珀斯时间')}</p><p>${t('Five free general-knowledge questions.','5道免费普通题。')}${today?'':` ${t('Today’s batch has not been published yet.','今天的新题尚未发布。')}`}</p><div class="actions"><button id="daily-play" onclick="aiDailyStart()">${today?t('Play today’s 5 new questions →','挑战今日5道新题 →'):t('Play the latest 5 questions →','挑战最近发布的5题 →')}</button></div></div>`;
+  return `<div class="daily-published"><span class="daily-badge">${today?t('NEW TODAY','今日新题'):t('LATEST PUBLISHED','最近发布')}</span><p><strong>${batch.date}</strong> · ${t('Perth time','珀斯时间')}</p><p>${t('Five free general-knowledge questions.','5道免费普通题。')}${today?'':` ${t('Today’s batch has not been published yet.','今天的新题尚未发布。')}`}</p><div class="actions"><button id="daily-play" onclick="aiDailyStart()">${today?t('Play today’s 5 new questions →','挑战今日5道新题 →'):t('Play today’s free mix →','挑战今日免费精选 →')}</button></div></div>`;
 }
 function dailyRenderHome(){
   if(typeof mode==='undefined'||mode!=='home')return;
@@ -72,11 +72,24 @@ function aiDailyUnavailable(){
   mode='aiDailyUnavailable';
   app.innerHTML=`<section class="panel"><button class="secondary" onclick="home()">← ${t('Home','首页')}</button><h1>${t('The daily batch is not ready','每日新题暂未就绪')}</h1><p>${t('Please try again later, or explore the published question bank.','请稍后再试，也可以先探索已发布的题库。')}</p><button onclick="aiStart()">${t('Explore the full AI bank','探索完整AI题库')}</button></section>`;
 }
+function dailyFeaturedStart(){
+  // Every Perth calendar day has a stable, general-audience FIVE-question mix.
+  // This is a rotation of ALREADY PUBLISHED questions, never AI generation.
+  const date=dailyPerthDay(),selected=dailyFreeMix(data,date);
+  if(selected.length!==5)return aiDailyUnavailable();
+  const bank=data.filter(g=>['logic','trivia','visual'].includes(g.id)).flatMap(g=>g.q);
+  kind='random';game={id:'random',title:['Daily Free Mix · '+date,'每日免费精选 · '+date],q:bank};
+  seed=hash(date+':viralquiz-free-mix-v1');
+  const random=rng(seed);
+  round=selected.map(q=>({q,opts:shuffle(q[2].map((a,i)=>({a,i})),random)}));
+  n=score=streak=bestStreak=0;counts=[0,0,0];picked=-1;saved=false;
+  trackGame('daily-free-mix','start');quiz();
+}
 async function aiDailyStart(){
   const request=++aiRequest;mode='aiDailyLoading';aiDailyLoading();
   const batch=await dailyLoad(true);
   if(request!==aiRequest||mode!=='aiDailyLoading')return;
-  if(!batch)return aiDailyUnavailable();
+  if(!batch||!dailyIsToday(batch))return dailyFeaturedStart();
   const title=dailyIsToday(batch)?['Today’s new questions','今日新题']:['Latest published questions','最近发布的新题'];
   kind='aidaily';game={id:'aidaily',title:title.map(text=>text+' · '+batch.date),q:batch.general};
   seed=hash(batch.publicationId);const random=rng(seed);
