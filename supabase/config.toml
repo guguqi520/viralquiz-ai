@@ -30,3 +30,8 @@ verify_jwt = true
 # No real payments and no adult membership dependencies.
 [functions.general-billing-test-customer]
 verify_jwt = true
+
+# General-only, allowlisted JWT Stripe TEST Checkout. Disabled by default;
+# never use this endpoint for live payments or adult content.
+[functions.general-billing-test-checkout]
+verify_jwt = true
