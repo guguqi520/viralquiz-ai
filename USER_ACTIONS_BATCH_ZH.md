@@ -13,7 +13,17 @@
 - 初步权限核查：`anon` 和 `authenticated` 均不能直接 SELECT 草稿表；`anon` 不可执行 `member_access_status()`，已登录角色可执行只读状态函数。
 - **安全关注：** Supabase 安全检查检测 `public.rls_auto_enable()` 为 `SECURITY DEFINER`，且 `anon` 与 `authenticated` 有 EXECUTE grant。已核实其为 Event Trigger 函数，不能据此推断已被远程利用；建议审查并撤销不必要的 PUBLIC/anon/authenticated EXECUTE 权限，同时确保表自动启用 RLS 的 Event Trigger 不受影响。**未执行权限更改**。
 - Supabase Security 检查同时提示泄露密码保护未启用；正式上线前请在 Auth Settings 核查是否支持启用。其他有意开放给 authenticated 的 SECURITY DEFINER RPC 仍须单独检查授权逻辑，不宜一键撤销。
-- 本次只读核查没有运行 SQL DDL、生成付费 AI 内容或改变 Stripe 设置。Stripe 账户尚需另行授权连接后才能与 Stripe API 实际状态交叉核验。
+- 本次只读核查没有运行 SQL DDL、生成付费 AI 内容或改变 Stripe 设置。Stripe TEST 账户现已连接并完成 Stripe API 与 Supabase 交叉核验，详见下方记录。
+
+## 2026-12-08 Stripe TEST 连接后的最新交叉验证（只读）
+
+- Stripe 正确的 `ViralQuiz AI` TEST 账户已连接：A$9.99/月价格为 active、AUD 999 cents、按月收取；这是 **价格配置状态**，不是允许真实收款。
+- Stripe 中历史 Premium 测试订阅为 `canceled`，其原始 A$9.99 测试账单有成功付款事件和订阅删除事件；Supabase Sydney 中绑定客户和已取消订阅快照与 Stripe 一致。账期未来结束不意味着取消后仍可授权，禁止用账期时间绕过状态。
+- Stripe 另有一组 A$20 手动账单的失败支付事件，对应 **另一个测试客户**，不是原 A$9.99 Premium 订阅，也不应当作为此订阅的失败付款端到端证明。
+- 最近只读 DB 复核：`release_control.enabled=false`、有效 `memberships=0`、已发布私有题目 `0`、草稿 `0`、活动 TEST 订阅快照 `0`、取消 TEST 快照 `1`。
+- **目前不需要重新创建 TEST 客户/商品或再次支付**。生产支付资格/撤销、支付失败和争议等真实端到端测试仍待单独受控验证；单纯的事件存在不能证明 webhook 安全处理正确。
+- 私人 AI 管理员逐题审核函数仍未安装。既有 RLS Event Trigger 函数公开的 EXECUTE grant 安全提示仍待审核授权后处理。尚未更改数据库权限。
+- 本次未触发 Stripe POST/写入、SQL DDL、付费 OpenAI 或课程发布。
 
 ## 目前无需用户执行
 
@@ -35,7 +45,7 @@
 在执行任何 migration 前核对 `premium_private.release_control.enabled=false`。不要启动生成模式，先从 GitHub Actions 的 **Generate private premium OpenAI drafts** 运行 `check`（只读、无 OpenAI 请求）；若有 96 道草稿应停止重复生成。不能根据旧文档直接新增“180 道已发布题”。
 
 ### B. Stripe Sandbox 真正的订阅联调
-**状态：离线测试通过；实际 Stripe TEST Checkout + Supabase 结算状态流尚未验证完成。**
+**状态：原 Premium 成功支付→订阅取消的 Stripe TEST 历史状态已与 Supabase 记录交叉验证；新会话 Checkout、失败/乱序事件的数据库处理链仍未完成受控端到端测试。**
 
 只有在用户有空并决定进行 Sandbox 测试时，先核对：
 - 已绑定的特定 TEST 用户、客户与 A$9.99/月 TEST Price 是否一致；
