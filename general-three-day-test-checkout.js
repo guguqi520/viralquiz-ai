@@ -47,6 +47,10 @@
     // The one-shot path passes a token resolved BEFORE setting ONE_SHOT.
     // Preflight obtains its token here, and never creates a Checkout.
     const token = verifiedToken ?? await resolveFreshToken();
+    // Never send a missing or malformed JWT even when a caller supplies one.
+    if (typeof token !== "string" || token.length > 8192 ||
+        token.split(".").length !== 3)
+      throw Error("登录令牌无效，请重新登录并执行预检。");
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 25000);
     try {
