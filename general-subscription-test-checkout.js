@@ -67,8 +67,11 @@
        typeof d.checkoutUrl!=="string")return null;
     try{
       const url=new URL(d.checkoutUrl);
+      // Stripe-hosted Checkout URLs normally include an opaque # fragment.
+      // It is part of the legitimate Stripe URL; do not reject it.
       if(url.protocol!=="https:"||url.hostname!=="checkout.stripe.com"||
-         url.username||url.password||url.port||url.hash)return null;
+         url.username||url.password||url.port||
+         !url.pathname.startsWith("/g/pay/cs_test_"))return null;
       return url.href;
     }catch{return null}
   }
