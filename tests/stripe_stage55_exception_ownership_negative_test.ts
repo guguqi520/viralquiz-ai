@@ -28,7 +28,7 @@ function base(){
       return fixtureEvent;
     },
     getFreshInvoice:async()=>({
-      id:"in_S55Synthetic",livemode:false,
+      id:"in_S55Synthetic",livemode:false,billing_reason:"subscription_cycle",
       customer:"cus_TrustedS55",
       parent:{subscription_details:{subscription:"sub_TrustedS55"}},
     }),
