@@ -27,7 +27,11 @@ FIELDS = [
 
 def rows_and_report(root: Path = ROOT) -> tuple[list[dict], list[dict]]:
     cfg = growth.load_config()
-    existing = list(growth.free_inventory(root)["existing_stems"])
+    inventory = growth.free_inventory(root)
+    existing = list(inventory["existing_stems"])
+    # English-only cross-bank comparisons miss identical translated stems
+    # across separate candidate batches or the already published catalog.
+    translated = {growth.clean(stem) for stem in inventory["existing_translated_stems"]}
     rows, summaries = [], []
     filenames = sorted((root / "drafts").glob("free-candidates-*.json"))
     if not filenames:
@@ -47,6 +51,10 @@ def rows_and_report(root: Path = ROOT) -> tuple[list[dict], list[dict]]:
                           "requires_editorial_approval": True})
         for pos, item in enumerate(payload["questions"], 1):
             stem = item["question"][0]
+            translated_stem = growth.clean(item["question"][1])
+            if translated_stem in translated:
+                raise ValueError("Duplicate translated stem across free banks: " + file.name)
+            translated.add(translated_stem)
             candidate_id = hashlib.sha256(
                 (file.name + "\\0" + str(pos) + "\\0" + stem).encode("utf-8")
             ).hexdigest()[:16]
