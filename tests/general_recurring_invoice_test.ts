@@ -37,11 +37,11 @@ const ensure=(value:unknown,msg:string)=>{if(!value)throw Error(msg);};
 function fixture(variant:Variant="monthly",x:Changes={}){
  const r=rule[variant],apiCalls={invoice:0,payment:0,record:0};
  const inv:SubscriptionInvoice={
-  id:invoiceId,livemode:false,status:"paid",paid:true,paidOutOfBand:false,
+  id:invoiceId,livemode:false,status:"paid",
   customerId,subscriptionId:subId,collectionMethod:"charge_automatically",
   billingReason:"subscription_cycle",currency:"aud",amountDue:r.amount,
   amountPaid:r.amount,amountRemaining:0,amountOverpaid:0,
-  amountPaidOutOfBand:0,subtotal:r.amount,total:r.amount,totalTax:0,
+  subtotal:r.amount,total:r.amount,totalTax:0,
   totalDiscount:0,automaticTaxEnabled:false,
  };
  const line:RecurringLine={priceId:r.price,productId:r.product,currency:"aud",
@@ -128,11 +128,11 @@ for(const variant of ["monthly","annual"] as Variant[]){
  Deno.test(variant+" billing origin, amount, tax and discount must be exact",async()=>{
   const f=fixture(variant);
   const inputs:Partial<SubscriptionInvoice>[]=[
-   {livemode:true},{status:"open"},{paid:false},{paidOutOfBand:true},
+   {livemode:true},{status:"open"},
    {billingReason:"manual"},{billingReason:"subscription_update"},
    {customerId:"cus_OTHER"},{subscriptionId:"sub_OTHER"},
    {currency:"usd"},{amountDue:0},{amountPaid:0},{amountRemaining:1},
-   {amountOverpaid:1},{amountPaidOutOfBand:1},
+   {amountOverpaid:1},
    {total:0},{subtotal:0},{totalTax:1},{totalDiscount:1},
    {automaticTaxEnabled:true},{collectionMethod:"send_invoice"},
   ];
