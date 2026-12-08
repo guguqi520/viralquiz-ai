@@ -158,3 +158,5 @@ jobs:
         env:
           SITE_URL: ${{ steps.deployment.outputs.page_url }}
         run: python build_site.py verify --url "$SITE_URL" --output _site --attempts 6 --delay 10
+
+# Privacy contract: retired 18+ questions must never be present in public HEAD or Pages.
