@@ -94,5 +94,11 @@ footer{font-size:13px;color:#b8c9de;margin-top:30px}
 <p id="subscription-test-result" class="output" role="status" aria-live="polite">尚未预检。请勿使用真实银行卡。</p>
 <div class="warning"><strong>仅限 Sandbox：</strong>付款请求必须由登录且获批准的测试用户手动确认。浏览器会记录一次性尝试，服务端还会进行独立的 Stripe TEST 校验与数据库预留。失败后不要自动重复支付。此流程不会授予课程或 18+ 权限。</div>
 </section>
+<section class="card" aria-labelledby="sample-title">
+<h2 id="sample-title">8. 独立普通会员 Sandbox 样题授权测试</h2>
+<p>用当前已登录账户向服务器核实一条固定的全年龄测试样题。必须由受限服务端开关明确启用；只根据已验证的 Stripe TEST 收据与有效期判断。月费取消、退款或到期均应被拒绝。此功能完全不连接旧课程库或任何 18+ 资源。</p>
+<button type="button" id="sandbox-sample-check">检查独立 Sandbox 样题权限</button>
+<p id="sandbox-sample-result" class="output" role="status" aria-live="polite">默认关闭；不会开放实际 Premium 内容。</p>
+</section>
 <footer>仅供受控开发测试，未在网站主页推广。没有正式收费、公众购买或课程解锁功能。</footer>
-</main><script src="general-test-console.js" defer></script><script src="general-three-day-test-checkout.js" defer></script><script src="general-subscription-test-checkout.js" defer></script></body></html>
+</main><script src="general-test-console.js" defer></script><script src="general-three-day-test-checkout.js" defer></script><script src="general-subscription-test-checkout.js" defer></script><script src="general-sandbox-sample.js" defer></script></body></html>
