@@ -21,10 +21,10 @@ const BILLING_EVENTS = new Set([
 export function classifyVerifiedTestEvent(
   event: { id?: unknown; livemode?: unknown; type?: unknown; data?: unknown }
 ): DiagnosticDecision {
-  if (event.livemode !== false) return "reject_live";
   if (typeof event.id !== "string" || !/^evt_[A-Za-z0-9]{8,}$/.test(event.id) ||
-      typeof event.type !== "string" || event.type.length > 120 ||
+      typeof event.type !== "string" || event.type.length < 1 || event.type.length > 120 ||
       !event.data || typeof event.data !== "object") return "reject_malformed";
+  if (event.livemode !== false) return "reject_live";
   return BILLING_EVENTS.has(event.type)
     ? "test_billing_event_unprocessed"
     : "test_nonbilling_event_unprocessed";
