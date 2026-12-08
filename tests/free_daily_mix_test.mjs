@@ -1,0 +1,48 @@
+// Node-only offline regression for the deterministic, already-published free mix.
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import vm from "node:vm";
+
+const source=fs.readFileSync(new URL("../free-daily-mix.js",import.meta.url),"utf8");
+const context=vm.createContext({});
+vm.runInContext(source,context);
+const select=(groups,date)=>vm.runInContext("dailyFreeMix",context)(groups,date);
+const make=(id,n)=>({id,q:Array.from({length:n},(_,i)=>[
+  id+" original question "+i+"?",id+" 第 "+i+" 题？",
+  ["Alpha|甲","Beta|乙","Gamma|丙","Delta|丁"],i%4,
+])});
+const groups=[make("logic",25),make("trivia",18),make("visual",15),make("adult",30)];
+
+test("perth-day selection is 5 unique published general-audience references",()=>{
+  const round=select(groups,"2026-12-08");
+  assert.equal(round.length,5);
+  assert.equal(new Set(round.map(q=>q[0])).size,5);
+  assert.equal(round.filter(q=>q[0].startsWith("logic")).length,2);
+  assert.equal(round.filter(q=>q[0].startsWith("trivia")).length,2);
+  assert.equal(round.filter(q=>q[0].startsWith("visual")).length,1);
+  assert.ok(round.every(q=>!q[0].startsWith("adult")));
+  for(const q of round)assert.ok(groups.some(g=>g.q.includes(q)));
+});
+
+test("same day gives same five questions and never mutates bank",()=>{
+  const snapshot=JSON.stringify(groups);
+  const one=select(groups,"2026-12-08").map(q=>q[0]);
+  const two=select(groups,"2026-12-08").map(q=>q[0]);
+  assert.deepEqual(one,two);
+  assert.equal(JSON.stringify(groups),snapshot);
+});
+
+test("next day can change the selection without paid generation",()=>{
+  const dates=["2026-12-08","2026-12-09","2026-12-10","2026-12-11"];
+  const picks=dates.map(day=>JSON.stringify(select(groups,day).map(q=>q[0])));
+  assert.ok(new Set(picks).size>=2);
+  assert.ok(!source.includes("fetch("));
+  assert.ok(!source.includes("OPENAI_API_KEY"));
+});
+
+test("invalid or incomplete free data fails closed",()=>{
+  assert.equal(select(groups,"2026/12/08").length,0);
+  assert.equal(select(groups.filter(g=>g.id!=="visual"),"2026-12-08").length,0);
+  assert.equal(select([make("logic",1),make("trivia",4),make("visual",4)],"2026-12-08").length,0);
+});
