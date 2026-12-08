@@ -23,7 +23,7 @@ export default {
     if (req.method !== "POST") return fail("method_not_allowed",405);
     if (req.headers.get("origin") !== site) return fail("origin_not_allowed",403);
     const userId = ctx.userClaims?.id;
-    if (!uuid.test(userId ?? "")) return fail("authentication_required",401);
+    if (typeof userId !== "string" || !uuid.test(userId)) return fail("authentication_required",401);
     const rawLength = Number(req.headers.get("content-length") ?? "0");
     if (!Number.isInteger(rawLength) || rawLength > 2048) return fail("invalid_request",413);
     let action: unknown;
