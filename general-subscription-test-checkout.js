@@ -37,6 +37,21 @@
       return {ok:r.ok,status:r.status,payload:await r.json().catch(()=>null)};
     }finally{clearTimeout(timeout)}
   }
+  // Safe, customer-ID-free guidance for the two expected TEST blockers.
+  // Never claim Checkout was created or invite a retry on a used account.
+  function describePreflightDenial(r){
+    const reason=r?.payload?.reason;
+    if(reason==="previous_test_purchase_requires_review")
+      return "当前测试账号已有历史 Stripe Checkout。为了避免重复订阅，请使用独立获批准的测试账号；不要重试本账号。";
+    if(reason==="verified_test_customer_required"||
+       reason==="customer_verification_failed")
+      return "当前账号尚未完成受限 Stripe TEST Customer 绑定。请先在本控制台准备测试客户，确认后重新预检。";
+    if(reason==="test_user_not_allowed")
+      return "此账号尚未被服务器批准参与 Sandbox 测试，不能创建订单。";
+    if(reason==="test_checkout_disabled")
+      return "Stripe TEST Checkout 创建功能仍由服务器关闭，不能生成付款链接。";
+    return "测试预检未通过（HTTP "+r.status+"）。请核对服务器测试权限及订单记录，禁止绕过或重复付款。";
+  }
   function safePreflight(r,plan){
     const d=r?.payload;
     return r?.ok===true&&d?.ok===true&&d.preflightPassed===true&&
@@ -72,7 +87,7 @@
     try{
       const result=await invoke("checkout_preflight",plan,await token());
       if(!safePreflight(result,plan)){
-        notice.textContent="测试预检未通过（HTTP "+result.status+"）。现有测试账户可能已经有付款记录；请勿绕过限制。";
+        notice.textContent=describePreflightDenial(result);
         return;
       }
       if(attempted()){
