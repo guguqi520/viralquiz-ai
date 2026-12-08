@@ -111,6 +111,35 @@ class GeneralTestMembershipSuppressionTests(unittest.TestCase):
         ])["billing_test_candidate"])
 
 
+    def test_annual_candidate_is_independent_of_cancelled_monthly_subscription(self):
+        annual_id = "sub_TESTGeneralAnnual"
+        annual = dict(BASIC, stripe_subscription_id=annual_id,
+                      plan_id="general_premium_annual",
+                      period_ends_at=NOW + timedelta(days=362))
+        cancellation = dict(user_id=USER, stripe_subscription_id=SUB,
+                            source_type="subscription_cancelled")
+        for rows in ([BASIC, annual], [annual, BASIC]):
+            with self.subTest(rows=rows):
+                monthly = evaluate_test_membership(USER, SUB, rows, [cancellation], NOW)
+                yearly = evaluate_test_membership(USER, annual_id, rows, [cancellation], NOW)
+                self.assertFalse(monthly["billing_test_candidate"])
+                self.assertTrue(yearly["billing_test_candidate"])
+                for value in (monthly, yearly):
+                    self.assertIs(value["membership_access_allowed"], False)
+                    self.assertIs(value["adult_access_allowed"], False)
+        # A refund or dispute on the annual subscription must block it too.
+        for reason in ("charge_refunded", "charge_disputed", "invoice_payment_failed"):
+            annual_negative = dict(cancellation, stripe_subscription_id=annual_id,
+                                   source_type=reason)
+            value = evaluate_test_membership(
+                USER, annual_id, [BASIC, annual], [cancellation, annual_negative], NOW)
+            self.assertFalse(value["billing_test_candidate"])
+            self.assertFalse(value["membership_access_allowed"])
+        expired = evaluate_test_membership(
+            USER, annual_id, [annual], [], annual["period_ends_at"])
+        self.assertFalse(expired["billing_test_candidate"])
+
+    def test_private_db_restrictions_and_invoice_charge_provenance(self):
         stmts = "\n".join(line.split("--", 1)[0] for line in SQL.splitlines()).upper()
         self.assertIn("ENABLE ROW LEVEL SECURITY", stmts)
         self.assertIn("SECURITY INVOKER", stmts)
