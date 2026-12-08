@@ -61,6 +61,30 @@ class StageFreeReviewedTests(unittest.TestCase):
         self.assertEqual(item[3], "ABCD".index(self.original[0]["suggested_correct_option"]))
         self.assertTrue(all(x.count("|") == 1 for x in item[2]))
 
+    def test_browser_incompatible_approved_option_denied(self):
+        for unsafe in ("Some <tag>", "A & B", "A > B", "A|B",
+                       "bad\\nline", "x" * 351):
+            with self.subTest(option=repr(unsafe)[:30]):
+                self.complete()
+                altered = [dict(x) for x in self.original]
+                altered[0]["option_a_en"] = unsafe
+                self.rows[0]["option_a_en"] = unsafe
+                self.save()
+                with self.assertRaisesRegex(ValueError, "Browser-incompatible"):
+                    prepare(self.csv, self.output, altered)
+                self.assertFalse(self.output.exists())
+                self.rows[0]["option_a_en"] = self.original[0]["option_a_en"]
+
+    def test_browser_incompatible_approved_question_denied(self):
+        self.complete()
+        altered = [dict(x) for x in self.original]
+        altered[0]["question_zh"] = "Unsafe <markup>"
+        self.rows[0]["question_zh"] = "Unsafe <markup>"
+        self.save()
+        with self.assertRaisesRegex(ValueError, "Browser-incompatible"):
+            prepare(self.csv, self.output, altered)
+        self.assertFalse(self.output.exists())
+
     def test_forged_approval_cannot_stage(self):
         self.complete()
         self.rows[0]["suggested_correct_option"] = "Z"
