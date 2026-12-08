@@ -34,14 +34,19 @@
     catch { return true; }
   }
 
-  async function requestTestCheckout(action) {
-    // Reuse the console's single-flight GoTrue refresh before either a
-    // read-only preflight or the one-shot Checkout request. Without this,
-    // an expired JWT can consume the one-shot attempt without reaching Stripe.
-    // The separate tab-session fallback supports isolated/offline test harnesses.
+  async function resolveFreshToken() {
+    // Resolve/refresh authentication before reserving the one-shot marker.
+    // Only a real Checkout network attempt may consume that browser marker.
     const token = typeof currentSessionToken === "function"
       ? await currentSessionToken() : accessToken();
     if (!token) throw Error("请在同一个浏览器标签页登录指定测试账户。");
+    return token;
+  }
+
+  async function requestTestCheckout(action, verifiedToken = null) {
+    // The one-shot path passes a token resolved BEFORE setting ONE_SHOT.
+    // Preflight obtains its token here, and never creates a Checkout.
+    const token = verifiedToken ?? await resolveFreshToken();
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 25000);
     try {
@@ -134,6 +139,21 @@
     start.disabled = true;
     preflight.disabled = true;
 
+    // A failed local JWT refresh is NOT a Checkout attempt. Do not consume
+    // ONE_SHOT until authentication has succeeded (no Stripe request yet).
+    let token;
+    try { token = await resolveFreshToken(); }
+    catch {
+      notice.textContent = "登录会话已失效，未发送付款请求。请重新登录后再次运行预检。";
+      preflight.disabled = false;
+      return;
+    }
+    if (hasAttempted()) {
+      notice.textContent = "本标签页已有一次 Checkout 尝试。不要重复创建订单。";
+      preflight.disabled = false;
+      return;
+    }
+
     // Persist BEFORE the network request: even a lost response cannot cause
     // a duplicate attempt after a reload. DB reservation is a second guard.
     try { sessionStorage.setItem(ONE_SHOT, "attempted"); }
@@ -145,7 +165,7 @@
 
     notice.textContent = "正在创建一次性的 Stripe TEST Checkout；不要关闭或重复请求……";
     try {
-      const response = await requestTestCheckout("start_test_checkout");
+      const response = await requestTestCheckout("start_test_checkout", token);
       const url = response.ok ? checkoutUrl(response.payload) : null;
       if (!url) {
         notice.textContent = "TEST Checkout 未能确认创建（HTTP " + response.code +
