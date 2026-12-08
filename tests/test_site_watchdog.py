@@ -39,6 +39,12 @@ class SiteWatchdogTests(unittest.TestCase):
     def check(self):
         return monitor.audit(lambda key: self.bytes[key], date(2026, 12, 8))
 
+    def test_private_adult_bank_never_requested_from_public_site(self):
+        self.assertNotIn("adult-questions.json", monitor.FILES)
+        self.assertNotIn("adult-bank.js", monitor.FILES)
+        with self.assertRaisesRegex(ValueError, "Unexpected public asset"):
+            monitor.download("adult-questions.json")
+
     def test_healthy_files_and_daily_batch(self):
         result = self.check()
         self.assertEqual(result["verified_file_count"], len(monitor.FILES))
