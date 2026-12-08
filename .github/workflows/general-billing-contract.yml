@@ -12,11 +12,15 @@ on:
       - 'tests/general_test_console_session_refresh.cjs'
       - 'general-three-day-test-checkout.js'
       - 'general-subscription-test-checkout.js'
+      - 'general-sandbox-sample.js'
       - 'supabase/general-test-catalog.json'
       - 'general_entitlement_policy.py'
       - 'general_membership_projection.py'
-      - 'supabase/migrations/20261208_general*.sql'
+      - 'supabase/migrations/*_general*.sql'
+      - 'supabase/tests/*_general*.sql'
+      - 'supabase/config.toml'
       - 'supabase/functions/general-billing-test-webhook/**'
+      - 'supabase/functions/general-billing-test-readiness/**'
       - 'supabase/functions/general-billing-test-customer/**'
       - 'supabase/functions/general-billing-test-checkout/**'
       - 'supabase/functions/general-billing-test-access/**'
@@ -46,11 +50,15 @@ on:
       - 'tests/general_test_console_session_refresh.cjs'
       - 'general-three-day-test-checkout.js'
       - 'general-subscription-test-checkout.js'
+      - 'general-sandbox-sample.js'
       - 'supabase/general-test-catalog.json'
       - 'general_entitlement_policy.py'
       - 'general_membership_projection.py'
-      - 'supabase/migrations/20261208_general*.sql'
+      - 'supabase/migrations/*_general*.sql'
+      - 'supabase/tests/*_general*.sql'
+      - 'supabase/config.toml'
       - 'supabase/functions/general-billing-test-webhook/**'
+      - 'supabase/functions/general-billing-test-readiness/**'
       - 'supabase/functions/general-billing-test-customer/**'
       - 'supabase/functions/general-billing-test-checkout/**'
       - 'supabase/functions/general-billing-test-access/**'
@@ -97,6 +105,7 @@ jobs:
           node tests/general_test_console_session_refresh.cjs
           node --check general-three-day-test-checkout.js
           node --check general-subscription-test-checkout.js
+          node --check general-sandbox-sample.js
       - name: Setup Deno
         uses: denoland/setup-deno@v2
         with:
