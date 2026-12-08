@@ -11,6 +11,7 @@ on:
       - '*.js'
       - '*.css'
       - 'monetization-config.json'
+      - 'general-plans.json'
       - 'ai-questions.json'
       - 'adult-questions.json'
       - 'adult-sources.json'
@@ -127,7 +128,10 @@ jobs:
           import subprocess
           changed = subprocess.check_output(['git', 'diff', '--name-only', '-z', 'HEAD', 'origin/main']).decode().split('\0')
           checkpoints = {'.ai-state/' + name for name in ['ledger.json', 'plan.json', 'history.json', 'embeddings.json', 'queue.json']}
-          if any(name and name not in checkpoints for name in changed):
+          # Explicitly non-deployed progress documents can change during a build.
+          # All other changes (including tests and build dependencies) still block.
+          non_public_docs = {'USER_ACTIONS_BATCH_ZH.md', 'PRODUCT_WEB_FIRST_APP_ROADMAP.md'}
+          if any(name and name not in checkpoints | non_public_docs for name in changed):
               raise SystemExit('New public code or questions reached main. Refusing to deploy a stale build.')
           # Private budget/queue checkpoints do not alter the built public bytes.
           PY

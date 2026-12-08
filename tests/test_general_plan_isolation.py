@@ -2,6 +2,8 @@
 from pathlib import Path
 import json
 import unittest
+import textwrap
+from unittest.mock import patch
 import build_site
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -44,6 +46,24 @@ class GeneralPlanIsolationTests(unittest.TestCase):
         self.assertNotIn("18+ 成人题目已归入会员专区", home)
         self.assertTrue("plans.html" in build_site.VERIFY_FILES)
         self.assertTrue("general-plans.json" in build_site.VERIFY_FILES)
+
+    def test_pages_push_covers_all_public_json(self):
+        workflow = (ROOT / ".github/workflows/pages.yml").read_text()
+        push = workflow.split("  push:", 1)[1].split("  workflow_dispatch:", 1)[0]
+        for name in build_site.PUBLIC_JSON:
+            self.assertIn(f"      - '{name}'", push)
+
+    def test_pages_stale_guard_allows_progress_docs_only(self):
+        workflow = (ROOT / ".github/workflows/pages.yml").read_text()
+        step = workflow.split("      - name: Stop if newer public code or questions reached main", 1)[1]
+        script = textwrap.dedent(step.split("python - <<'PY'\n", 1)[1].split("\n          PY", 1)[0])
+        for paths in (["USER_ACTIONS_BATCH_ZH.md"], ["PRODUCT_WEB_FIRST_APP_ROADMAP.md", ".ai-state/ledger.json"]):
+            with self.subTest(paths=paths), patch("subprocess.check_output", return_value=("\0".join(paths) + "\0").encode()):
+                exec(script, {})
+        for paths in (["general-plans.json"], ["index.html", "USER_ACTIONS_BATCH_ZH.md"], ["build_site.py"], ["tests/test_general_plan_isolation.py"]):
+            with self.subTest(paths=paths), patch("subprocess.check_output", return_value=("\0".join(paths) + "\0").encode()):
+                with self.assertRaises(SystemExit):
+                    exec(script, {})
 
 
 if __name__ == "__main__":
