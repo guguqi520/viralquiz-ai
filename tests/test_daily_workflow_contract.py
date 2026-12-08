@@ -32,6 +32,7 @@ class DailyWorkflowContract(unittest.TestCase):
         self.assertRegex(self.generate,
                          r"if: github.event_name == 'schedule' && github.ref")
         self.assertIn("DAILY_AI_PAUSED", self.generate)
+        self.assertIn("&& false", self.generate, "Legacy mixed adult/free generator must remain paused")
         self.assertIn("Persist reservation before any paid request", self.generate)
         self.assertIn("DAILY_RESERVATION_COMMIT", self.generate)
         self.assertIn("daily_ai.py run --confirm-paid", self.generate)
