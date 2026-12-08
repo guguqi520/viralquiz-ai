@@ -7,13 +7,13 @@
     "cmp_ready": false
   },
   "support": {
-    "enabled": true,
-    "url": "https://buy.stripe.com/dRmaEQeS31778Hoa3K2sM00",
+    "enabled": false,
+    "url": "",
     "provider": "stripe",
-    "status": "active_as_optional_tip_for_existing_free_content",
+    "status": "paused_pending_explicit_live_payment_authorization",
     "currency": "AUD",
     "amount": 5,
-    "description": "Optional A$5 tip in appreciation of free general-audience quiz content already provided; no premium access, benefits or charitable donation claimed."
+    "description": "Optional supporter tips are paused; no payment link is presented while live payments are disabled."
   },
   "sponsorship": {
     "enabled": true,

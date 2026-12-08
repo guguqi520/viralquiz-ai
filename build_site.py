@@ -21,7 +21,7 @@ PUBLIC_TEXT = {'premium-preview.html', 'premium-curriculum.html', 'premium-test.
 REMOVED_ADULT_MEDIA = {'consent.mp4', 'stress.mp4', 'consent-en.vtt', 'consent-zh.vtt',
                        'stress-en.vtt', 'stress-zh.vtt'}
 VERIFY_FILES = {'premium-test.html', 'premium-test.js', 'premium-preview.html', 'premium-curriculum.html', 'ads.txt','monetization.js', 'monetization-config.json', 'privacy.html', 'sponsor.html', 'about.html', 'contact.html', 'social.js', 'share-daily.html', 'share-logic.html', 'share-trivia.html', 'share-visual.html', 'share-adult.html', 'index.html', 'ai.js', 'daily.js', 'adult.js', 'adult.css', 'adult-bank.js', 'member-login.js', 'premium-library.js',
-                'ai-questions.json', 'adult-questions.json', 'daily-status.json', 'daily-questions.json'}
+                'questions.js', 'ai-questions.json', 'adult-questions.json', 'daily-status.json', 'daily-questions.json'}
 
 
 def digest(data: bytes) -> str:

@@ -160,6 +160,29 @@ class DailyDeploymentTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             build_site.verify('http://example.test/', self.out, attempts=1, fetch=fake_fetch)
 
+    def test_verify_rejects_stale_base_questions_even_with_current_manifest(self):
+        (self.root / 'questions.js').write_text('const data = [];')
+        (self.root / 'drafts').mkdir()
+        (self.root / 'drafts' / 'free-candidates-fixture.json').write_text('{"publication_authorized": false}')
+        manifest = self.build()
+        self.assertIn('questions.js', manifest['files'])
+        self.assertNotIn('free-candidates-fixture.json', manifest['files'])
+        self.assertFalse((self.out / 'drafts').exists())
+
+        def fetch(url):
+            name = Path(urlsplit(url).path).name
+            return (self.out / name).read_bytes()
+        report = build_site.verify('https://example.test/viralquiz-ai/', self.out, attempts=1, fetch=fetch)
+        self.assertIn('questions.js', report['verified_files'])
+
+        def stale_bank(url):
+            name = Path(urlsplit(url).path).name
+            if name == 'questions.js':
+                return b'old questions'
+            return (self.out / name).read_bytes()
+        with self.assertRaisesRegex(RuntimeError, 'failed'):
+            build_site.verify('https://example.test/viralquiz-ai/', self.out, attempts=1, fetch=stale_bank)
+
     def test_stale_manifest_or_mixed_cdn_file_does_not_report_success(self):
         manifest = self.build()
         stale = copy.deepcopy(manifest)
