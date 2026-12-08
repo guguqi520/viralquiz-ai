@@ -83,6 +83,76 @@ def rows_and_report(root: Path = ROOT) -> tuple[list[dict], list[dict]]:
                 row["option_" + label + "_zh"] = option[1]
             rows.append(row)
             existing.append(stem)
+    # Small original-mechanics prototypes belong in the same human worksheet
+    # as the three fifty-question batches. They remain separate from the
+    # 50-question structural target and cannot bypass editorial approval.
+    prototypes = sorted((root / "drafts").glob("viral-original-puzzle-prototypes-*.json"))
+    for file in prototypes:
+        if file.is_symlink() or file.resolve().parent != (root / "drafts").resolve():
+            raise ValueError("Unsafe original puzzle prototype source")
+        payload = json.loads(file.read_text(encoding="utf-8"))
+        items = payload.get("questions")
+        if (payload.get("audience") != "free" or
+                payload.get("publication_authorized") is not False or
+                payload.get("human_review_required") is not True or
+                payload.get("status") != "ORIGINAL_IDEAS_UNREVIEWED_NOT_PUBLISHED" or
+                not isinstance(items, list) or not 1 <= len(items) <= 50):
+            raise ValueError("Original prototypes require unpublished human review")
+        for pos, item in enumerate(items, 1):
+            if not isinstance(item, dict):
+                raise ValueError("Invalid original prototype")
+            stem_pair, options, explanation = (item.get("question"),
+                                              item.get("options"),
+                                              item.get("explanation"))
+            if (not growth.bilingual_pair(stem_pair, 350) or
+                    not growth.bilingual_pair(explanation, 850) or
+                    not isinstance(options, list) or len(options) != 4 or
+                    not all(growth.bilingual_pair(pair, 220, 1) for pair in options) or
+                    type(item.get("correct")) is not int or
+                    not 0 <= item["correct"] < 4 or
+                    not isinstance(item.get("mechanic"), str) or
+                    not item["mechanic"].strip()):
+                raise ValueError("Original puzzle lacks valid bilingual review fields")
+            en, zh = growth.clean(stem_pair[0]), growth.clean(stem_pair[1])
+            if (not en or not zh or en in {growth.clean(old) for old in existing}
+                    or zh in translated):
+                raise ValueError("Duplicate original puzzle stem: " + file.name)
+            translated.add(zh)
+            existing.append(stem_pair[0])
+            key = hashlib.sha256(
+                (file.name + "\\0" + str(pos) + "\\0" + stem_pair[0]).encode("utf-8")
+            ).hexdigest()[:16]
+            if key in seen_ids:
+                raise ValueError("Duplicate original puzzle review ID")
+            seen_ids.add(key)
+            row = {
+                "candidate_id": key,
+                "source_batch": file.name,
+                "position": pos,
+                "category": "logic",
+                "difficulty": "medium",
+                "question_en": stem_pair[0],
+                "question_zh": stem_pair[1],
+                "suggested_correct_option": "ABCD"[item["correct"]],
+                "explanation_en": explanation[0],
+                "explanation_zh": explanation[1],
+                "fact_check": "PENDING",
+                "translation_check": "PENDING",
+                "play_value_check": "PENDING",
+                "editor_decision": "PENDING",
+                "editor_notes": "",
+            }
+            for label, option in zip("abcd", options):
+                row["option_" + label + "_en"] = option[0]
+                row["option_" + label + "_zh"] = option[1]
+            rows.append(row)
+        summaries.append({
+            "batch": file.name,
+            "submitted": len(items),
+            "accepted_structurally": len(items),
+            "requires_editorial_approval": True,
+            "prototype_only": True,
+        })
     return rows, summaries
 
 
