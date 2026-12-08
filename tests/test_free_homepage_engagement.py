@@ -1,0 +1,63 @@
+"""Free lobby smoke tests: distinct sections, safe sharing and JavaScript syntax.
+
+No paid endpoints, user identity, HTTP calls or external browser services.
+"""
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+SOURCE = (ROOT / "index.html").read_text(encoding="utf-8")
+
+
+class FreeHomepageEngagementTests(unittest.TestCase):
+    def test_three_clear_play_categories_with_existing_actions(self):
+        for heading in ("Brain & trivia", "Visual & speed",
+                        "Personality & friends"):
+            self.assertIn(heading, SOURCE)
+        for action in ('["logic","trivia"].includes(g.id)',
+                       'g.id==="visual"', 'g.id==="personality"',
+                       'extraTiles()', 'visualTiles()', 'coupleStart()',
+                       'videoOpen(0)', 'function challengeTile(g)'):
+            self.assertIn(action, SOURCE)
+
+    def test_free_value_and_bilingual_short_round(self):
+        self.assertIn("5 questions · Free", SOURCE)
+        self.assertIn("5 题 · 免费", SOURCE)
+        self.assertIn("No account needed.", SOURCE)
+        self.assertIn("无需注册", SOURCE)
+        self.assertIn('function nextFreeKind(id)', SOURCE)
+        self.assertIn('function resultEncouragement()', SOURCE)
+        self.assertIn('换个分类继续玩', SOURCE)
+        self.assertIn('start(kind)', SOURCE)
+        self.assertIn('downloadCard()', SOURCE)
+
+    def test_no_fake_daily_newness_or_live_checkout_upsell(self):
+        self.assertIn("Play today’s selection", SOURCE)
+        self.assertNotIn("Play new questions →", SOURCE)
+        self.assertIn("playviralquiz.com", SOURCE)
+        self.assertNotIn("guguqi520.github.io/viralquiz-ai/", SOURCE)
+        self.assertNotIn('checkout.sessions.create(', SOURCE)
+        self.assertNotIn('sk_live_', SOURCE)
+
+    def test_inline_javascript_parses(self):
+        scripts = re.findall(r"<script(?:\s[^>]*)?>(.*?)</script>",
+                             SOURCE, flags=re.S | re.I)
+        self.assertTrue(scripts, "Missing inline gameplay script")
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("Node is not installed on this runner")
+        with tempfile.TemporaryDirectory() as temp:
+            for i, script in enumerate(scripts):
+                path = Path(temp) / f"inline-{i}.js"
+                path.write_text(script, encoding="utf-8")
+                check = subprocess.run([node, "--check", str(path)],
+                                       capture_output=True, text=True)
+                self.assertEqual(check.returncode, 0, check.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()
