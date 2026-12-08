@@ -53,6 +53,18 @@ class GeneralSandboxThreeDayCheckoutUITests(unittest.TestCase):
         self.assertNotIn('refreshTestSession()', CLIENT,
                          "Checkout must share the console single-flight refresh")
 
+    def test_failed_local_refresh_does_not_consume_checkout_marker(self):
+        # Refresh must complete before ONE_SHOT is persisted. Once the request
+        # is sent, the marker remains durable even if its response is lost.
+        self.assertIn('try { token = await resolveFreshToken(); }', CLIENT)
+        self.assertIn('requestTestCheckout("start_test_checkout", token)', CLIENT)
+        self.assertLess(CLIENT.index('try { token = await resolveFreshToken(); }'),
+                        CLIENT.index('sessionStorage.setItem(ONE_SHOT, "attempted")'))
+        self.assertLess(CLIENT.index('sessionStorage.setItem(ONE_SHOT, "attempted")'),
+                        CLIENT.index('requestTestCheckout("start_test_checkout", token)'))
+        self.assertIn('if (hasAttempted()) {', CLIENT)
+        self.assertIn('未发送付款请求', CLIENT)
+
     def test_implicit_charges_and_repeat_requests_are_disallowed(self):
         self.assertIn("window.confirm(",CLIENT)
         self.assertIn("sessionStorage.setItem(ONE_SHOT",CLIENT)
