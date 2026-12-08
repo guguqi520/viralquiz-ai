@@ -82,6 +82,10 @@ export function subscriptionEligibility(
   trustedCustomerId: string,
   nowSeconds: number
 ): { billable: boolean; reason: string } {
+  // Never assess a period against NaN, Infinity, a fractional timestamp
+  // or a nonsensical clock. NaN otherwise makes the expiry comparison false.
+  if (!Number.isSafeInteger(nowSeconds) || nowSeconds <= 0)
+    return { billable: false, reason: "Invalid trusted current time" };
   const customerId = typeof current.customer === "string" ?
     current.customer : current.customer?.id;
   if (current.livemode !== expectedLiveMode ||
