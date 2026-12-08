@@ -48,6 +48,20 @@ class EditorialPacketSafety(unittest.TestCase):
             self.assertEqual(
                 json.loads((output / "review_manifest.json").read_text())["reviewed"], 0)
 
+    def test_corrected_candidate_answers_remain_pending(self):
+        # Concrete editorial regressions: reversed digits and replacement
+        # of the atmospheric-nitrogen duplicate with a distinct concept.
+        for filename, index, expected in (
+            ("free-candidates-2026-12-08-a.json", 0, ["741", "741"]),
+            ("free-candidates-2026-12-08-b.json", 4, ["Viscosity", "黏度"]),
+        ):
+            with self.subTest(filename=filename):
+                batch = json.loads((packet.ROOT / "drafts" / filename).read_text(
+                    encoding="utf-8"))
+                question = batch["questions"][index]
+                self.assertEqual(question["options"][question["correct"]], expected)
+                self.assertIs(batch["publication_authorized"], False)
+
     def test_original_prototypes_are_editorial_pending_not_published(self):
         rows, summaries = packet.rows_and_report()
         original = [r for r in rows

@@ -136,31 +136,31 @@
       "category": "trivia",
       "audience_tag": "general",
       "question": [
-        "Which gas is most abundant in Earth's dry atmosphere?",
-        "地球干燥大气中含量最多的气体是什么？"
+        "Which property describes a liquid's resistance to flowing?",
+        "哪种物理性质描述液体对流动的阻力？"
       ],
       "options": [
         [
-          "Nitrogen",
-          "氮气"
+          "Viscosity",
+          "黏度"
         ],
         [
-          "Oxygen",
-          "氧气"
+          "Electrical conductivity",
+          "电导率"
         ],
         [
-          "Argon",
-          "氩气"
+          "Reflectivity",
+          "反射率"
         ],
         [
-          "Carbon dioxide",
-          "二氧化碳"
+          "Boiling point",
+          "沸点"
         ]
       ],
       "correct": 0,
       "explanation": [
-        "Nitrogen makes up about 78 percent of dry air.",
-        "氮气约占干燥空气的78%。"
+        "Viscosity describes resistance to flow; a more viscous liquid flows less readily under comparable conditions.",
+        "黏度描述液体对流动的阻力；在相同条件下，黏度较大的液体更不容易流动。"
       ],
       "difficulty": "easy"
     },

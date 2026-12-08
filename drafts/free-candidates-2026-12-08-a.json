@@ -29,7 +29,7 @@
           "471"
         ]
       ],
-      "correct": 2,
+      "correct": 0,
       "explanation": [
         "Reverse the order: 4, 1, 7 becomes 7, 1, 4.",
         "把4、1、7的顺序反过来，得到7、1、4。"
