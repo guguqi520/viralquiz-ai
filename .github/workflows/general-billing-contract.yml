@@ -9,6 +9,7 @@ on:
       - 'general_entitlement_policy.py'
       - 'supabase/migrations/20261208_general*.sql'
       - 'supabase/functions/general-billing-test-webhook/**'
+      - 'supabase/functions/general-billing-test-customer/**'
       - 'tests/test_general*.py'
       - 'tests/general_stripe_intake_test.ts'
       - 'tests/general_stripe_reconciliation_test.ts'
@@ -24,6 +25,7 @@ on:
       - 'general_entitlement_policy.py'
       - 'supabase/migrations/20261208_general*.sql'
       - 'supabase/functions/general-billing-test-webhook/**'
+      - 'supabase/functions/general-billing-test-customer/**'
       - 'tests/test_general*.py'
       - 'tests/general_stripe_intake_test.ts'
       - 'tests/general_stripe_reconciliation_test.ts'
@@ -50,7 +52,7 @@ jobs:
           python-version: '3.12'
       - name: Verify general billing constraints (offline)
         run: |
-          python -m unittest tests.test_general_plan_isolation tests.test_general_entitlement_policy tests.test_general_billing_foundation tests.test_general_stripe_signed_intake tests.test_general_test_customer_binding tests.test_general_atomic_writer tests.test_general_stripe_api_readonly tests.test_general_test_catalog tests.test_general_customer_reservation tests.test_general_test_readiness -v
+          python -m unittest tests.test_general_plan_isolation tests.test_general_entitlement_policy tests.test_general_billing_foundation tests.test_general_stripe_signed_intake tests.test_general_test_customer_binding tests.test_general_atomic_writer tests.test_general_stripe_api_readonly tests.test_general_test_catalog tests.test_general_customer_reservation tests.test_general_test_readiness tests.test_general_customer_edge_bridge -v
       - name: Setup Deno
         uses: denoland/setup-deno@v2
         with:

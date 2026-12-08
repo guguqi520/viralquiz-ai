@@ -25,3 +25,8 @@ verify_jwt = false
 # Stripe API reads remain disabled without a separate server-side switch.
 [functions.general-billing-test-readiness]
 verify_jwt = true
+
+# Single-user general TEST Customer setup; JWT required, feature OFF by default.
+# No real payments and no adult membership dependencies.
+[functions.general-billing-test-customer]
+verify_jwt = true
