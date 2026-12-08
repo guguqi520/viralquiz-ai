@@ -3,6 +3,33 @@ name: Deploy and verify website
 on:
   push:
     branches: [main]
+    # Build the public site only for changes capable of changing deployed bytes
+    # or for changes to the deployment pipeline. Backend-only security tests,
+    # draft reviews and private migration files do not need a Pages deploy.
+    paths:
+      - '*.html'
+      - '*.js'
+      - '*.css'
+      - '*.json'
+      - '*.svg'
+      - '*.png'
+      - '*.jpg'
+      - '*.jpeg'
+      - '*.webp'
+      - '*.gif'
+      - '*.ico'
+      - '*.mp3'
+      - '*.mp4'
+      - '*.vtt'
+      - '*.woff'
+      - '*.woff2'
+      - 'ads.txt'
+      - 'robots.txt'
+      - 'sitemap.xml'
+      - 'CNAME'
+      - 'manifest.webmanifest'
+      - 'build_site.py'
+      - '.github/workflows/pages.yml'
   workflow_dispatch:
   workflow_call:
     inputs:
