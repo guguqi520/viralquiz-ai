@@ -49,7 +49,7 @@ class GeneralSandboxThreeDayCheckoutUITests(unittest.TestCase):
                         CLIENT.index('const res = await fetch(API, {'))
         self.assertIn('sessionStorage.setItem(ONE_SHOT, "attempted")', CLIENT)
         self.assertLess(CLIENT.index('sessionStorage.setItem(ONE_SHOT, "attempted")'),
-                        CLIENT.index('requestTestCheckout("start_test_checkout")'))
+                        CLIENT.index('requestTestCheckout("start_test_checkout", token)'))
         self.assertNotIn('refreshTestSession()', CLIENT,
                          "Checkout must share the console single-flight refresh")
 
@@ -70,7 +70,7 @@ class GeneralSandboxThreeDayCheckoutUITests(unittest.TestCase):
         self.assertIn("sessionStorage.setItem(ONE_SHOT",CLIENT)
         self.assertIn("sessionStorage.getItem(ONE_SHOT)",CLIENT)
         self.assertLess(CLIENT.index("sessionStorage.setItem(ONE_SHOT"),
-                        CLIENT.index('requestTestCheckout("start_test_checkout")'))
+                        CLIENT.index('requestTestCheckout("start_test_checkout", token)'))
         self.assertIn('start.disabled = true;',CLIENT)
         self.assertIn('preflight.disabled = true;',CLIENT)
         self.assertIn("if (!verified || start.disabled || hasAttempted()) return;",CLIENT)
