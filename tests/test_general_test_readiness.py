@@ -22,7 +22,7 @@ class GeneralTestReadinessGuards(unittest.TestCase):
         self.assertIn('GENERAL_STRIPE_TEST_SECRET_KEY',ENTRY)
         self.assertIn('secret.startsWith("sk_test_")',ENTRY)
         for operation in (
-            "stripe.accounts.retrieve()", "stripe.products.retrieve(",
+            "stripe.accounts.retrieve(null)", "stripe.products.retrieve(",
             "stripe.prices.retrieve(",
         ): self.assertIn(operation,ENTRY)
         for forbidden in (
