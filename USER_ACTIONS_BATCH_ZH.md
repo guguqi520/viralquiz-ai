@@ -157,6 +157,12 @@
 - [最新成功 Pages 48078917447](https://github.com/guguqi520/viralquiz-ai/actions/runs/48078917447) 实际核验 v3.6、4b84e78c、33 个线上文件；[普通会员离线 CI 48078917854](https://github.com/guguqi520/viralquiz-ai/actions/runs/48078917854) 成功。公开价格和小费付款开关仍关闭。未执行支付或私有数据库操作。
 - 离线预算账本校验加固：拒绝不存在的日历日期、非法指纹元素，避免异常格式干扰预算检查；不修改实际账本、费用上限或工作流授权。CI 结果以对应提交运行记录为准。
 
+## 2026-12-08 23:15 普通会员离线 CI 回归修复
+
+- 并行开发的 Stripe v22 `total_taxes` 映射提交 `e641a9ba` 引入转义换行导致 `totalTax` 属性被注释吞掉；[失败 CI 48090379066](https://github.com/guguqi520/viralquiz-ai/actions/runs/48090379066) 确认为 TS2741，而非部署版本竞争。已最小修复 `2189f39d`， [离线 CI 48090525378](https://github.com/guguqi520/viralquiz-ai/actions/runs/48090525378) 及 [无密钥烟雾测试 48090526062](https://github.com/guguqi520/viralquiz-ai/actions/runs/48090526062) 均成功。未改变任何付款开关、数据库或 Stripe 配置。
+- [Pages 48086226318](https://github.com/guguqi520/viralquiz-ai/actions/runs/48086226318) 实际构建并验证 `087df652`、v3.6、34 个线上文件；早期 Pages 48083191432 在新代码到达 main 的保护步骤停止，不是测试失败。独立网页访问仍不可用；本次部署依据实际线上哈希日志。普通价格和小费开关在 main 仍关闭；独立 TEST 控制台代码存在不代表允许执行 Checkout。
+- 本轮重新读取四批 162 道候选及 29 道公开 AI 普通题，中英文精确去重与四选项/答案索引检查通过，四批 publication_authorized 均为 false。公开日更仍停留在 12 月 7 日仓库批次；5 道新 AI 草稿仍待独立审核。Premium 私有数量未重新核验。现有 B/C/D 待办不变，不重复要求人工操作。
+
 ## 目前无需用户执行
 
 - 公共站点及免费题库代码、Python/Deno 离线测试、自动部署检查：由自动开发任务继续检查和修复；仅在不能安全独立解决时再列为待办。
