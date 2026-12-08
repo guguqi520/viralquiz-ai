@@ -82,7 +82,7 @@ export async function recordVerifiedNegativeTestPass(
 ):Promise<NegativePassResult>{
   if(!signed||signed.livemode!==false||
      (signed.type!=="charge.refunded"&&signed.type!=="charge.dispute.created")||
-     typeof signed.id!=="string"||!ID("evt_").test(signed.id)||
+     typeof signed.id!=="string"||!/^evt_[A-Za-z0-9]{8,}$/.test(signed.id)||
      typeof signed.chargeId!=="string"||!ID("ch_").test(signed.chargeId))
     return denied("invalid_signed_test_event");
   try{
