@@ -1,6 +1,7 @@
 """Offline source-selection checks. These tests make no HTTP or AI calls."""
 import copy
 import json
+import shutil
 from pathlib import Path
 import sys
 import tempfile
@@ -10,6 +11,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from ai_dedupe import load_existing_records
+from synthetic_adult_test_fixtures import install_synthetic_adult_bank
 from daily_sources import SourceEvidenceError, evidence_cards, fact_is_covered
 
 
@@ -23,7 +25,13 @@ class DailySourcesTests(unittest.TestCase):
     def setUpClass(cls):
         cls.catalogue = json.loads((ROOT / 'daily-source-facts.json').read_text())
         cls.registry = json.loads((ROOT / 'adult-sources.json').read_text())
-        cls.records = load_existing_records(ROOT)
+        cls.fixtures = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(cls.fixtures.cleanup)
+        fake_root = Path(cls.fixtures.name)
+        for name in ('questions.js', 'ai-questions.json'):
+            shutil.copyfile(ROOT / name, fake_root / name)
+        install_synthetic_adult_bank(fake_root)
+        cls.records = load_existing_records(fake_root)
         cls.date = cls.catalogue['checked_at']
 
     def setUp(self):
