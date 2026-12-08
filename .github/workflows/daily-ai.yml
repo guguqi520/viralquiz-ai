@@ -1,6 +1,7 @@
 name: Publish daily AI questions
 
 on:
+  # Manual Run workflow is DIAGNOSTICS ONLY; never starts the paid generator.
   workflow_dispatch:
   # A code/configuration push must not initiate a paid generation attempt.
   # Keep the existing daily schedule; manual dispatch requires explicit approval.
@@ -16,8 +17,30 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  diagnostics:
+    # Manual rechecks must never write AI state or make paid API calls.
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      contents: read
+    steps:
+      - name: Check out published state without write permissions
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: main
+      - name: Set up Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Validate daily publishing code offline
+        run: python -m unittest discover -s tests -p 'test_daily*.py'
+      - name: Inspect current daily budget and publication without reservation
+        run: python daily_readiness.py
   generate:
-    if: github.ref == 'refs/heads/main' && vars.DAILY_AI_PAUSED != 'true'
+    # Only the existing scheduled windows may run the bounded paid workflow.
+    # A manual dispatch cannot reserve a budget or invoke daily_ai.py run.
+    if: github.event_name == 'schedule' && github.ref == 'refs/heads/main' && vars.DAILY_AI_PAUSED != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
