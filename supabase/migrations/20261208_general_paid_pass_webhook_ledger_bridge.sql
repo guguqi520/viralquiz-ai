@@ -19,6 +19,24 @@ REVOKE ALL ON FUNCTION public.general_test_bound_user_for_customer(text)
 GRANT EXECUTE ON FUNCTION public.general_test_bound_user_for_customer(text)
  TO service_role;
 
+CREATE OR REPLACE FUNCTION public.general_test_paid_pass_reservation_matches(
+ p_user_id uuid,p_session_id text
+) RETURNS boolean LANGUAGE sql SECURITY INVOKER SET search_path=''
+AS $sql$
+ SELECT EXISTS(
+   SELECT 1 FROM general_billing.test_checkout_reservations r
+   WHERE r.user_id=p_user_id
+     AND r.stripe_account_id='acct_1Ujciy6Y3OnFo1tH'
+     AND r.plan_id='general_pass_3d'
+     AND r.stripe_price_id='price_1UkMG96Y3OnFo1tH4LEWPqpE'
+     AND r.state='recorded' AND r.stripe_session_id=p_session_id
+ );
+$sql$;
+REVOKE ALL ON FUNCTION public.general_test_paid_pass_reservation_matches(uuid,text)
+ FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.general_test_paid_pass_reservation_matches(uuid,text)
+ TO service_role;
+
 -- Adapt the audited owner-only writer to allow the privileged service caller.
 -- Keep original idempotency, exact duplicate comparison, general-only plan
 -- gate, and TEST-only ledger storage. No SECURITY DEFINER is introduced.
