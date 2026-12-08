@@ -92,3 +92,27 @@ mount("check-checkout-preflight","checkout-preflight-status",async()=>{
     return "接口返回了不符合安全约束的结果，已拒绝。";
  return "此会员等级已通过 Stripe TEST 的只读 Checkout 预检。没有创建付款或授予会员权限。";
 });
+
+mount("test-access-preview","test-access-preview-status",async()=>{
+ const r=await diagnostic("general-billing-test-access","preview_test_membership");
+ if(!r.ok)return "会员测试收据查询暂不可用（HTTP "+r.status+"）。未开启任何内容。";
+ const d=r.data;
+ if(d?.ok!==true||d.mode!=="stripe_test"||
+    d.entitlementGranted!==false||d.adultAccess!==false||
+    d.paymentCreated!==false||d.checkoutCreated!==false)
+   return "权限预览响应不符合安全要求；已拒绝。";
+ if(d.billingTestCandidate!==true)
+   return "目前没有有效的普通会员 Stripe TEST 收据；所有付费题目仍关闭。";
+ const labels={
+   general_pass_3d:"3 天体验",
+   general_premium_monthly:"普通 Premium 月费",
+   general_premium_annual:"普通 Premium 年费",
+ };
+ const description=labels[d.planId];
+ const end=typeof d.expiresAt==="string"?Date.parse(d.expiresAt):NaN;
+ if(!description||!Number.isFinite(end)||end<=Date.now())
+   return "测试记录或有效期不一致；已拒绝。";
+ return "已找到普通会员测试账单候选记录："+description+
+   "，测试有效期至 "+new Date(end).toLocaleString("zh-CN")+
+   "。注意：这是只读账单预览，实际课程权限仍未开放。";
+});
