@@ -35,7 +35,9 @@ class AdultPrivateBoundaryTests(unittest.TestCase):
                           'src="adult-art.js','href="adult.css',
                           'onclick="adultVisualGate()"','onclick="adultGate()"'):
             self.assertNotIn(forbidden,home)
-        self.assertIn("Premium learning",home)
+        self.assertIn("plans.html",home)
+        self.assertNotIn("Adult education is now Premium-only",home)
+        self.assertNotIn("18+ 成人题目已归入会员专区",home)
         self.assertNotIn("免费体验 6 个案例",home)
     def test_daily_and_share_routes_no_adult_play(self):
         daily=(ROOT/"daily.js").read_text()
