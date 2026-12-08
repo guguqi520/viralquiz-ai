@@ -168,6 +168,15 @@
 - [提交 c068244e](https://github.com/guguqi520/viralquiz-ai/commit/c068244e619e33cd1fb17f77467e9a198042c30a) 将来源核查绑定至预检通过的 staging 字节哈希，拒绝预检后被替换的文件；补齐两类预检/来源核查文件的离线 CI 触发路径。[CI 48102714653](https://github.com/guguqi520/viralquiz-ai/actions/runs/48102714653) 成功，60 项测试通过，162 道候选全部通过结构检查，0 审阅、0 批准、未授权发布。无新增人工事项。
 - [Pages 48097731837](https://github.com/guguqi520/viralquiz-ai/actions/runs/48097731837) 已核验 v3.6、39e28c36、35 个线上文件；前一失败运行 48097491002 在旧版本保护步骤停止，不是代码测试失败。独立网页访问仍未成功。[普通会员离线 CI 48101629225](https://github.com/guguqi520/viralquiz-ai/actions/runs/48101629225) 与 [无密钥烟雾测试 48101629496](https://github.com/guguqi520/viralquiz-ai/actions/runs/48101629496) 成功。未调用付费 API、支付测试或数据库写入；本轮仅复核公开开关，未独立核验远端私有开关。
 
+## 2026-12-09 01:14 普通会员隔离及真实只读交叉核验
+
+- [提交 834bee5f](https://github.com/guguqi520/viralquiz-ai/commit/834bee5f7e357a0a70982d04203ade2fcad6101f) 收紧 TEST 会员预览的到期时间解析，拒绝缺少时区及不存在的日历日期；保留 PostgreSQL 微秒及明确时区偏移格式。共享策略也保护隔离样题。新增两组测试，[离线 CI 48115513379](https://github.com/guguqi520/viralquiz-ai/actions/runs/48115513379) 成功，84 项 Deno 测试通过。未部署 Edge 函数。
+- [首次烟雾测试 48115513385](https://github.com/guguqi520/viralquiz-ai/actions/runs/48115513385) 因样题接口收到不支持的 connection_check 动作而返回 400，不是匿名成功。已在 [提交 2ad7f8a3](https://github.com/guguqi520/viralquiz-ai/commit/2ad7f8a38997a53cbca500a851aa362fbe46b467) 改为实际只读 get_sample 动作，不放宽 401/403 判定。[复核 48115724988](https://github.com/guguqi520/viralquiz-ai/actions/runs/48115724988) 成功：五个匿名请求均 401、伪造样题 token 401、无签名 webhook 400、CORS OPTIONS 204。未发起任何支付或已登录请求。
+- Stripe TEST GET 订阅列表只读核实：1 个 A$79.99 年度 active、2 个 A$9.99 月度 canceled（其中一个为旧项目历史）；Sydney 私有普通账本有三日通行证 1 条、年度及月度发票各 1 条，年度候选 true、月度候选 false、取消抑制 1 条，实际普通/成人权益为 0。用户此前确认年度样题访问成功，不重测、不重复收款。
+- Sydney 的 general_billing 与 premium_private 两个 release_control.enabled 实测均为 false；旧成人私有题 84、成人待审核草稿 181、已发布 0。普通账本与成人表分离，未发现独立正式普通题库表；不能把成人草稿计入普通 Premium 1800 题目标。公开 Checkout、正式收费及小费开关仍为 false；远端 Edge TEST Checkout 环境开关值未读取，不推断其实际状态。
+- [Pages 48097731837](https://github.com/guguqi520/viralquiz-ai/actions/runs/48097731837) 日志确认为 v3.6、39e28c36、35 个线上文件哈希通过；本轮没有公开站点资源变更，独立站点读取仍失败。29 道公开 AI 题双语精确去重及四选项检查通过；162 道候选的最近成功审核包仍为 48102714653，未批准发布。未增加候选或消耗 API，日更公开批次仍为12月7日。
+- 不新增人工操作；正式普通题库须先离线设计独立内容与授权隔离方案，数据库安装及启用仍需明确授权，不接旧 premium_course_*。
+
 ## 目前无需用户执行
 
 - 公共站点及免费题库代码、Python/Deno 离线测试、自动部署检查：由自动开发任务继续检查和修复；仅在不能安全独立解决时再列为待办。
@@ -188,7 +197,7 @@
 后续只读检查由开发任务优先执行；不要启动生成模式或重复安装。只有在明确批准准备生成私人草稿时，才核对 `release_control.enabled=false`、现存草稿数量及预算；不能根据旧文档直接新增“180 道已发布题”。
 
 ### B. Stripe Sandbox 真正的订阅联调（正式收费前必需，当前无需操作）
-**状态：原 Premium 成功支付→订阅取消的 Stripe TEST 历史状态已与 Supabase 记录交叉验证；新会话 Checkout、失败/乱序事件的数据库处理链仍未完成受控端到端测试。**
+**状态：三日、月度与年度普通 TEST 已有入账记录，已取消月费的候选为 false，年度候选为 true；年度独立样题访问此前由用户确认成功。不得重测或重复收款。** 余下仅为独立普通内容库、撤权边界（到期、失败、退款、争议及乱序）的离线验收和将来经批准的受控测试；现阶段无需人工支付。
 
 只有在用户有空并决定进行 Sandbox 测试时，先核对：
 - 已绑定的特定 TEST 用户、客户与 A$9.99/月 TEST Price 是否一致；
