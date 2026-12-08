@@ -65,7 +65,7 @@ export default {
 
     try {
       const stripe = new Stripe(secret);
-      const stripeAccount = await stripe.accounts.retrieve();
+      const stripeAccount = await stripe.accounts.retrieve(null);
       if (stripeAccount.id !== account) return fail("stripe_account_mismatch",409);
 
       const audit = await Promise.all(catalog.plans.map(async(raw) => {
