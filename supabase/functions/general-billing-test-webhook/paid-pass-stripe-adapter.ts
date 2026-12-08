@@ -13,7 +13,7 @@ const sentinel=(v:unknown):number=>typeof v==="number"?v:-1;
 export function makePassStripeTestReads(stripe:Stripe):VerifiedPassReads {
   return {
     async accountId(){
-      const account=await stripe.accounts.retrieve();
+      const account=await stripe.accounts.retrieve(null);
       return account.id;
     },
     async session(sessionId):Promise<PassSession>{
