@@ -2,6 +2,7 @@
 import hashlib
 import json
 import unittest
+from urllib.error import HTTPError
 from datetime import date
 import site_watchdog as monitor
 
@@ -38,6 +39,39 @@ class SiteWatchdogTests(unittest.TestCase):
 
     def check(self):
         return monitor.audit(lambda key: self.bytes[key], date(2026, 12, 8))
+
+    def test_old_adult_urls_must_be_404_or_410(self):
+        requested = []
+        def gone(req, timeout):
+            requested.append(req)
+            raise HTTPError(req.full_url, 404, "Not found", {}, None)
+        self.assertEqual(monitor.probe_private_assets(gone),
+                         len(monitor.PRIVATE_18_ASSETS))
+        self.assertTrue(all(req.get_method() == "HEAD" for req in requested))
+        self.assertEqual(len(requested), len(monitor.PRIVATE_18_ASSETS))
+
+    def test_accessible_old_adult_asset_fails_deployment_health(self):
+        class OpenAsset:
+            status = 200
+            def __enter__(self): return self
+            def __exit__(self, *args): return False
+        def accessible(req, timeout):
+            return OpenAsset()
+        with self.assertRaisesRegex(ValueError, "still accessible"):
+            monitor.probe_private_assets(accessible)
+
+    def test_private_asset_403_is_not_assumed_removed(self):
+        def forbidden(req, timeout):
+            raise HTTPError(req.full_url, 403, "Forbidden", {}, None)
+        with self.assertRaisesRegex(ValueError, "not verified"):
+            monitor.probe_private_assets(forbidden)
+
+    def test_deployment_manifest_must_not_contain_private_asset(self):
+        manifest = json.loads(self.bytes["deployment.json"])
+        manifest["files"]["adult.js"] = {"sha256": "0"*64}
+        self.bytes["deployment.json"] = json.dumps(manifest).encode()
+        with self.assertRaisesRegex(ValueError, "Retired adult files"):
+            self.check()
 
     def test_private_adult_bank_never_requested_from_public_site(self):
         self.assertNotIn("adult-questions.json", monitor.FILES)
