@@ -37,7 +37,7 @@ class GeneralTestCheckoutSafetyTests(unittest.TestCase):
           'withSupabase({auth:"user"}', "ctx.userClaims?.id",
           '"GENERAL_TEST_ALLOWED_USER_ID"', '"GENERAL_TEST_CHECKOUT_ENABLED"',
           '"GENERAL_STRIPE_TEST_SECRET_KEY"', 'key.startsWith("sk_test_")',
-          'stripe.accounts.retrieve()', 'account.id!==ACCOUNT',
+          'stripe.accounts.retrieve(null)', 'account.id!==ACCOUNT',
           'stripe.products.retrieve(', 'stripe.prices.retrieve(',
           'stripe.customers.retrieve(', 'stripe.subscriptions.list(',
           'stripe.checkout.sessions.list(', 'general_test_customer_lookup',
