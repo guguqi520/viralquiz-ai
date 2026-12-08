@@ -74,3 +74,26 @@ Deno.test("invalid objects or fake time do not confer access",()=>{
    check(!review(base,time).billingTestCandidate,"bad clock");
  }
 });
+
+Deno.test("ambiguous or impossible future expiry is not billing evidence",()=>{
+ for(const expires_at of [
+   "2027-12-10",
+   "2027-12-10T11:00:00",
+   "2027-02-29T11:00:00Z",
+   "2027-04-31T11:00:00+00:00",
+   "2027-12-10T24:00:00Z",
+ ]){
+   check(!review({...base,expires_at},now).billingTestCandidate,
+         "invalid expiry accepted: "+expires_at);
+ }
+});
+Deno.test("valid explicit offsets and Postgres fractional seconds remain supported",()=>{
+ for(const expires_at of [
+   "2026-12-10T19:00:00+08:00",
+   "2026-12-10T11:00:00.123456+00:00",
+   "2028-02-29T11:00:00Z",
+ ]){
+   check(review({...base,expires_at},now).billingTestCandidate,
+         "valid expiry denied: "+expires_at);
+ }
+});
