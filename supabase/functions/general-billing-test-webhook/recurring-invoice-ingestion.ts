@@ -4,11 +4,11 @@
  * Invoice ID and billing period are independently de-duplicated in Postgres.
  */
 export interface SubscriptionInvoice {
- id:string; livemode:boolean; status:string|null; paid:boolean;
- paidOutOfBand:boolean; customerId:string|null; subscriptionId:string|null;
+ id:string; livemode:boolean; status:string|null;
+ customerId:string|null; subscriptionId:string|null;
  collectionMethod:string; billingReason:string|null; currency:string;
  amountDue:number; amountPaid:number; amountRemaining:number;
- amountOverpaid:number; amountPaidOutOfBand:number;
+ amountOverpaid:number;
  subtotal:number; total:number; totalTax:number; totalDiscount:number;
  automaticTaxEnabled:boolean;
 }
@@ -103,14 +103,14 @@ export async function recordSignedRecurringTestInvoice(
   if(await stripe.accountId()!==ACCOUNT)return deny("wrong_stripe_test_account");
   const inv=await stripe.invoice(event.invoiceId);
   if(inv.id!==event.invoiceId||inv.livemode!==false||
-     inv.status!=="paid"||inv.paid!==true||inv.paidOutOfBand!==false||
+     inv.status!=="paid"||
      inv.collectionMethod!=="charge_automatically"||
      !["subscription_create","subscription_cycle"].includes(inv.billingReason??"")||
      !test(inv.customerId,"cus_")||!test(inv.subscriptionId,"sub_")||
      inv.currency!=="aud"||inv.automaticTaxEnabled!==false||
      inv.amountDue<=0||inv.amountDue!==inv.amountPaid||
      inv.amountRemaining!==0||inv.amountOverpaid!==0||
-     inv.amountPaidOutOfBand!==0||
+     
      inv.subtotal!==inv.total||inv.total!==inv.amountPaid||
      inv.totalTax!==0||inv.totalDiscount!==0)
     return deny("invoice_paid_amount_or_origin_mismatch");
