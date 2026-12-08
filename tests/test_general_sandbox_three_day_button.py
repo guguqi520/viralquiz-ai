@@ -37,6 +37,22 @@ class GeneralSandboxThreeDayCheckoutUITests(unittest.TestCase):
         self.assertIn('"GENERAL_TEST_CHECKOUT_ENABLED"',SERVER)
         self.assertIn('userId.toLowerCase()!==allowed.toLowerCase()',SERVER)
 
+    def test_one_shot_checkout_uses_shared_refresh_before_network_request(self):
+        # Both preflight and single-use Checkout need a fresh session JWT.
+        # The old path used a stale token and could consume the one-shot marker
+        # while Supabase rejected the request at its authentication gateway.
+        self.assertIn('async function currentSessionToken()', EXISTING)
+        self.assertIn('let refreshInFlight=null', EXISTING)
+        self.assertIn('await currentSessionToken()', CLIENT)
+        self.assertIn('const token = typeof currentSessionToken === "function"', CLIENT)
+        self.assertLess(CLIENT.index('await currentSessionToken()'),
+                        CLIENT.index('const res = await fetch(API, {'))
+        self.assertIn('sessionStorage.setItem(ONE_SHOT, "attempted")', CLIENT)
+        self.assertLess(CLIENT.index('sessionStorage.setItem(ONE_SHOT, "attempted")'),
+                        CLIENT.index('requestTestCheckout("start_test_checkout")'))
+        self.assertNotIn('refreshTestSession()', CLIENT,
+                         "Checkout must share the console single-flight refresh")
+
     def test_implicit_charges_and_repeat_requests_are_disallowed(self):
         self.assertIn("window.confirm(",CLIENT)
         self.assertIn("sessionStorage.setItem(ONE_SHOT",CLIENT)
