@@ -183,6 +183,26 @@ class DailyDeploymentTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, 'failed'):
             build_site.verify('https://example.test/viralquiz-ai/', self.out, attempts=1, fetch=stale_bank)
 
+    def test_verify_checks_free_gameplay_helpers_even_with_current_manifest(self):
+        helpers = ('free-daily-mix.js', 'free-quest.js')
+        for name in helpers:
+            (self.root / name).write_text('const fixture = true;')
+        self.build()
+
+        def fetch(url):
+            return (self.out / Path(urlsplit(url).path).name).read_bytes()
+
+        report = build_site.verify('https://example.test/', self.out, attempts=1, fetch=fetch)
+        self.assertTrue(set(helpers).issubset(report['verified_files']))
+        for stale in helpers:
+            with self.subTest(stale=stale):
+                def stale_fetch(url):
+                    if Path(urlsplit(url).path).name == stale:
+                        return b'old gameplay code'
+                    return fetch(url)
+                with self.assertRaisesRegex(RuntimeError, 'failed'):
+                    build_site.verify('https://example.test/', self.out, attempts=1, fetch=stale_fetch)
+
     def test_stale_manifest_or_mixed_cdn_file_does_not_report_success(self):
         manifest = self.build()
         stale = copy.deepcopy(manifest)
