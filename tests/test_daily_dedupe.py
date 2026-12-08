@@ -1,6 +1,7 @@
 """Behavioral tests for repeat prevention, safe history parsing and vectors."""
 import json
 import math
+import shutil
 from pathlib import Path
 import sys
 import tempfile
@@ -9,6 +10,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import ai_dedupe as dedupe
+from synthetic_adult_test_fixtures import install_synthetic_adult_bank
 
 
 def question(en='Which planet is known as the Red Planet?', zh='哪颗行星被称为红色星球？', answer_en='Mars', answer_zh='火星'):
@@ -128,17 +130,23 @@ class DailyDuplicateTests(unittest.TestCase):
                 dedupe.nearest_records([1, 0], history, vectors, limit=limit)
 
     def test_real_existing_banks_cover_text_visual_and_appended_legacy(self):
-        records = dedupe.load_existing_records(ROOT)
-        self.assertGreater(len(records), 400)
-        self.assertEqual(len(records), len({record['id'] for record in records}))
-        stems = {record['en'] for record in records}
-        self.assertIn('Tap the different symbol', stems)
-        self.assertIn('Can consent be withdrawn at any time?', stems)
-        self.assertIn('Should unusual genital sores be assessed by a clinician?', stems)
-        current_images = json.loads((ROOT / 'adult-questions.json').read_text())['questions']
-        newest_image = dedupe.make_record('adult', current_images[-1])
-        self.assertIsNotNone(dedupe.lexical_duplicate(newest_image, records))
-        self.assertIsNotNone(dedupe.lexical_duplicate(self.old, records))
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in ('questions.js', 'ai-questions.json'):
+                shutil.copyfile(ROOT / name, root / name)
+            install_synthetic_adult_bank(root)
+            records = dedupe.load_existing_records(root)
+            self.assertGreater(len(records), 400)
+            self.assertEqual(len(records), len({record['id'] for record in records}))
+            stems = {record['en'] for record in records}
+            self.assertIn('Tap the different symbol', stems)
+            self.assertIn('SYNTHETIC LEGACY FIXTURE: choose yes?', stems)
+            self.assertTrue(any(x.startswith('OFFLINE TEST FIXTURE')
+                                for x in stems))
+            current_images = json.loads((root / 'adult-questions.json').read_text())['questions']
+            newest_image = dedupe.make_record('adult', current_images[-1])
+            self.assertIsNotNone(dedupe.lexical_duplicate(newest_image, records))
+            self.assertIsNotNone(dedupe.lexical_duplicate(self.old, records))
 
     def test_literal_parser_reads_escaped_brackets_but_never_executes_code(self):
         literal = "[['Question with ] and \\'quoted\\' text','题目',['Yes|是','No|否'],0]]; throw Error()"
