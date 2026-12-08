@@ -97,9 +97,20 @@ export function subscriptionEligibility(
     return { billable: false, reason: "Invalid trusted current time" };
   const customerId = typeof current.customer === "string" ?
     current.customer : current.customer?.id;
-  if (current.livemode !== expectedLiveMode ||
+  // Compare only nonempty, structurally valid Stripe IDs. Without this,
+  // missing trustedCustomerId and missing current.customer could compare equal
+  // as undefined; malformed/absent prices could do the same.
+  if (typeof expectedLiveMode !== "boolean" ||
+      typeof current.livemode !== "boolean" ||
+      typeof trustedCustomerId !== "string" ||
+      !/^cus_[A-Za-z0-9]+$/.test(trustedCustomerId) ||
+      typeof customerId !== "string" ||
+      !/^cus_[A-Za-z0-9]+$/.test(customerId) ||
+      typeof approvedPriceId !== "string" ||
+      !/^price_[A-Za-z0-9]+$/.test(approvedPriceId) ||
+      current.livemode !== expectedLiveMode ||
       customerId !== trustedCustomerId)
-    return { billable: false, reason: "Environment or customer mismatch" };
+    return { billable: false, reason: "Environment or customer/price identifier mismatch" };
   if (current.status !== "active")
     return { billable: false, reason: "Subscription not currently active" };
   if (current.items?.data?.length !== 1)
