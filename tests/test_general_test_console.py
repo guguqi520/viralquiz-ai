@@ -19,7 +19,10 @@ class GeneralTestConsoleTests(unittest.TestCase):
 
     def test_browser_uses_existing_tab_session_jwt_and_public_key_only(self):
         self.assertIn('viralquiz_auth_tab_session',SCRIPT)
-        self.assertIn('"Authorization":"Bearer "+token',SCRIPT)
+        self.assertIn('"Authorization":"Bearer "+jwt',SCRIPT)
+        self.assertIn('/auth/v1/token?grant_type=refresh_token',SCRIPT)
+        self.assertIn('READ_ONLY_ACTIONS.has(action)',SCRIPT)
+        self.assertNotIn('READ_ONLY_ACTIONS.add("prepare_test_customer")',SCRIPT)
         self.assertIn('sessionStorage.getItem(',SCRIPT)
         self.assertIn('general-billing-test-readiness',SCRIPT)
         self.assertIn('general-billing-test-customer',SCRIPT)

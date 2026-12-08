@@ -9,6 +9,7 @@ on:
       - 'general_go_live_readiness.py'
       - 'general-test-console.html'
       - 'general-test-console.js'
+      - 'tests/general_test_console_session_refresh.cjs'
       - 'general-three-day-test-checkout.js'
       - 'supabase/general-test-catalog.json'
       - 'general_entitlement_policy.py'
@@ -37,6 +38,7 @@ on:
       - 'general_go_live_readiness.py'
       - 'general-test-console.html'
       - 'general-test-console.js'
+      - 'tests/general_test_console_session_refresh.cjs'
       - 'general-three-day-test-checkout.js'
       - 'supabase/general-test-catalog.json'
       - 'general_entitlement_policy.py'
@@ -82,6 +84,7 @@ jobs:
       - name: Check general TEST console JavaScript syntax
         run: |
           node --check general-test-console.js
+          node tests/general_test_console_session_refresh.cjs
           node --check general-three-day-test-checkout.js
       - name: Setup Deno
         uses: denoland/setup-deno@v2

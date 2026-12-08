@@ -4,34 +4,104 @@ const API="https://trfnodkchvztuomvvtkm.supabase.co";
 const PUBLISHABLE="sb_publishable_y7LQ7UOlEN2Iwi_PD_7stg_julwZr0i";
 const AUTH_SESSION_KEY="viralquiz_auth_tab_session";
 const find=(id)=>document.getElementById(id);
-function authToken(){
- try{
+// Reuse the member-login page's per-tab Supabase user session. JWT claims
+// are read for an expiry HINT only, never to determine billing/access rights.
+function storedSession(){
+ try {
   const data=JSON.parse(sessionStorage.getItem(AUTH_SESSION_KEY)||"null");
-  const token=data?.token;
-  return typeof token==="string" && token.length<8192 &&
-    token.split(".").length===3?token:null;
+  if(!data||typeof data!=="object"||Array.isArray(data))return null;
+  return data;
  }catch{return null}
 }
+function looksLikeJwt(token){
+ return typeof token==="string"&&token.length<8192&&token.split(".").length===3;
+}
+function expiresSoon(token){
+ try {
+  const part=token.split(".")[1].replace(/-/g,"+").replace(/_/g,"/");
+  const payload=JSON.parse(atob(part));
+  return !Number.isSafeInteger(payload.exp)||payload.exp*1000<Date.now()+90000;
+ }catch{return true}
+}
+// Only one refresh per tab, so rotating GoTrue refresh tokens cannot race.
+let refreshInFlight=null;
+async function refreshTestSession(){
+ if(refreshInFlight)return refreshInFlight;
+ refreshInFlight=(async()=>{
+  const old=storedSession();
+  if(typeof old?.refresh!=="string"||old.refresh.length<10)
+   throw Error("登录会话已失效，请返回会员登录页面重新登录。");
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),12000);
+  try {
+   const response=await fetch(API+"/auth/v1/token?grant_type=refresh_token",{
+    method:"POST",headers:{"apikey":PUBLISHABLE,"Content-Type":"application/json"},
+    body:JSON.stringify({refresh_token:old.refresh}),
+    cache:"no-store",referrerPolicy:"no-referrer",signal:controller.signal,
+   });
+   const next=await response.json().catch(()=>null);
+   if(!response.ok||!looksLikeJwt(next?.access_token)||
+      typeof next.refresh_token!=="string"||next.refresh_token.length<10)
+    throw Error("登录会话已失效，请返回会员登录页面重新登录。");
+   // Do not preserve a stale refresh token after rotation.
+   sessionStorage.setItem(AUTH_SESSION_KEY,JSON.stringify({
+    token:next.access_token,refresh:next.refresh_token,
+   }));
+   return next.access_token;
+  }finally{clearTimeout(timeout)}
+ })();
+ try{return await refreshInFlight}
+ catch{
+  try{sessionStorage.removeItem(AUTH_SESSION_KEY)}catch{}
+  throw Error("登录会话已失效，请返回会员登录页面重新登录。");
+ }finally{refreshInFlight=null}
+}
+async function currentSessionToken(){
+ const saved=storedSession();
+ if(looksLikeJwt(saved?.token)&&!expiresSoon(saved.token))
+  return saved.token;
+ if(typeof saved?.refresh==="string")return await refreshTestSession();
+ throw Error("请先点击顶部链接登录，并在同一个标签页返回此控制台。");
+}
+const READ_ONLY_ACTIONS=new Set([
+ "connection_check","audit_inactive_test_catalog",
+ "checkout_preflight","preview_test_membership",
+]);
 async function diagnostic(slug,action,extra={}){
- const token=authToken();
- if(!token)throw Error("请先点击顶部链接登录，并在同一个标签页返回此控制台。");
+ // Permission is always enforced on the server, using the validated JWT.
+ // Only read-only GET-like diagnostics may be retried once on HTTP 401.
+ let token=await currentSessionToken();
  const controller=new AbortController();
- const timeout=setTimeout(()=>controller.abort(),12000);
- try{
-  const res=await fetch(API+"/functions/v1/"+slug,{
-   method:"POST",
-   headers:{"apikey":PUBLISHABLE,"Authorization":"Bearer "+token,
-    "Content-Type":"application/json"},
-   body:JSON.stringify({action,...extra}),cache:"no-store",referrerPolicy:"no-referrer",
-   signal:controller.signal,
-  });
-  const response=await res.json().catch(()=>({}));
-  if(response?.entitlementGranted!==false || response?.checkoutCreated!==false)
+ const timeout=setTimeout(()=>controller.abort(),22000);
+ try {
+  const invoke=async(jwt)=>{
+   const res=await fetch(API+"/functions/v1/"+slug,{
+    method:"POST",
+    headers:{"apikey":PUBLISHABLE,"Authorization":"Bearer "+jwt,
+     "Content-Type":"application/json"},
+    body:JSON.stringify({action,...extra}),cache:"no-store",
+    referrerPolicy:"no-referrer",signal:controller.signal,
+   });
+   const data=await res.json().catch(()=>({}));
+   return {res,data};
+  };
+  let result=await invoke(token);
+  if(result.res.status===401 && READ_ONLY_ACTIONS.has(action)){
+   // Gateway rejected an outdated JWT. Refresh and retry read-only ONCE.
+   token=await refreshTestSession();
+   result=await invoke(token);
+  }
+  if(result.res.status===401)
+   throw Error("登录会话已失效，请返回会员登录页面重新登录。");
+  if(result.data?.entitlementGranted!==false||
+     result.data?.checkoutCreated!==false)
    throw Error("服务器安全响应不符合要求，已停止。");
-  if(!res.ok)return {ok:false,status:res.status};
-  return {ok:true,data:response};
+  if(!result.res.ok)return {ok:false,status:result.res.status};
+  return {ok:true,data:result.data};
  }catch(e){
-  if(e instanceof Error && e.message.startsWith("请先"))throw e;
+  if(e instanceof Error&&
+    (e.message.startsWith("请先")||e.message.startsWith("登录会话")))
+   throw e;
   throw Error("接口请求失败，或者服务器配置仍处于关闭状态。");
  }finally{clearTimeout(timeout)}
 }
