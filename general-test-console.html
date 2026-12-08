@@ -67,5 +67,15 @@ footer{font-size:13px;color:#b8c9de;margin-top:30px}
 <button type="button" id="test-access-preview">检查当前会员的测试账单资格</button>
 <p id="test-access-preview-status" class="output" role="status" aria-live="polite">尚未检查。</p>
 </section>
+<section class="card" aria-labelledby="test-first-payment-title">
+<h2 id="test-first-payment-title">6. 第一次 A$2.99 Sandbox 测试付款</h2>
+<p>仅供事先批准的测试用户，且仅限全年龄的 3 天通行证。请先检查，再单击创建一次测试付款会话。这里不会开放网站公开购买或任何会员权限。</p>
+<div class="row">
+<button type="button" id="three-day-test-preflight">检查 A$2.99 Sandbox 付款准备</button>
+<button type="button" id="three-day-test-start" disabled>生成一次 TEST 付款链接</button>
+</div>
+<p id="three-day-test-result" class="output" role="status" aria-live="polite">付款测试未启用或尚未检查。请勿使用真实银行卡。</p>
+<div class="warning"><strong>只允许一次：</strong>服务器在联系 Stripe 之前先预留 Checkout。无论发生超时、错误或退款，都不要再次点击创建；先核对 Supabase 与 Stripe 测试订单。仅使用 Stripe 官方测试卡，禁止输入真实银行卡。</div>
+</section>
 <footer>仅为开发诊断页面，未在网站主页推广。没有购买、付款或课程解锁功能。</footer>
-</main><script src="general-test-console.js" defer></script></body></html>
+</main><script src="general-test-console.js" defer></script><script src="general-three-day-test-checkout.js" defer></script></body></html>
