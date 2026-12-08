@@ -21,7 +21,7 @@ def evaluate_test_membership(
         "adult_access_allowed": False,
         "source": "offline_general_test_projection_not_authorization",
     }
-    if not isinstance(now, datetime) or now.tzinfo is None or not now.utcoffset() and now.tzinfo is None:
+    if not isinstance(now, datetime) or now.tzinfo is None or now.utcoffset() is None:
         return result
     if not user_id or not subscription_id or not paid_periods:
         return result
