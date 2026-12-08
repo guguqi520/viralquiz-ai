@@ -61,6 +61,14 @@ class AdultPrivateBoundaryTests(unittest.TestCase):
             self.assertNotIn('premium-library.html',page)
             self.assertNotIn('18+',page)
             self.assertNotIn('sexual health',page.lower())
+    def test_legacy_private_library_is_not_sold_as_normal_membership(self):
+        legacy=(ROOT/"premium-library.html").read_text()
+        self.assertIn('PRIVATE DEVELOPMENT',legacy)
+        self.assertIn('not part of ordinary Premium plans',legacy)
+        self.assertIn('plans.html',legacy)
+        self.assertNotIn('VIRALQUIZ AI · 18+',legacy)
+        self.assertNotIn('Try free sample lessons',legacy)
+
     def test_private_content_is_not_accidentally_released(self):
         self.assertNotIn('adult-questions.json',build_site.PUBLIC_JSON)
         self.assertNotIn('adult-sources.json',build_site.PUBLIC_JSON)
