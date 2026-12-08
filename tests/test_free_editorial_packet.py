@@ -2,6 +2,7 @@
 from pathlib import Path
 import csv
 import json
+import shutil
 import tempfile
 import unittest
 import free_editorial_packet as packet
@@ -33,6 +34,36 @@ class EditorialPacketSafety(unittest.TestCase):
                 self.assertEqual(len(list(reader)), 100)
             self.assertEqual(
                 json.loads((output / "review_manifest.json").read_text())["reviewed"], 0)
+
+    def test_cross_batch_translated_collision(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            for name in ("questions.js", "ai-questions.json"):
+                shutil.copyfile(packet.ROOT / name, root / name)
+            shutil.copytree(packet.ROOT / "drafts", root / "drafts")
+            files = sorted((root / "drafts").glob("free-candidates-*.json"))
+            first = json.loads(files[0].read_text(encoding="utf-8"))
+            second = json.loads(files[1].read_text(encoding="utf-8"))
+            second["questions"][0]["question"][1] = (
+                first["questions"][0]["question"][1] + "！")
+            files[1].write_text(json.dumps(second, ensure_ascii=False), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Duplicate translated stem across free banks"):
+                packet.rows_and_report(root)
+
+    def test_existing_bank_translated_collision(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            for name in ("questions.js", "ai-questions.json"):
+                shutil.copyfile(packet.ROOT / name, root / name)
+            shutil.copytree(packet.ROOT / "drafts", root / "drafts")
+            file = sorted((root / "drafts").glob("free-candidates-*.json"))[0]
+            draft = json.loads(file.read_text(encoding="utf-8"))
+            existing = packet.growth.free_inventory(root)["existing_translated_stems"]
+            draft["questions"][0]["question"][1] = next(
+                stem for stem in existing if len(stem.strip()) >= 3)
+            file.write_text(json.dumps(draft, ensure_ascii=False), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Duplicate translated stem across free banks"):
+                packet.rows_and_report(root)
 
     def test_rerun_preserves_editorial_work_and_manifest(self):
         with tempfile.TemporaryDirectory() as temporary:
