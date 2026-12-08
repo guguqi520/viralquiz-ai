@@ -2,7 +2,6 @@
 // The project's GoTrue /auth/v1/user endpoint validates each user JWT.
 // This supports legacy signed user sessions that @supabase/server@1 user mode
 // does not accept. Never trust decoded-but-unverified token claims.
-import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import {decideSandboxSample} from "./policy.ts";
 const ORIGIN="https://playviralquiz.com";
 const API="https://trfnodkchvztuomvvtkm.supabase.co";
