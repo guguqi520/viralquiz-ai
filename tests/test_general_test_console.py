@@ -25,6 +25,12 @@ class GeneralTestConsoleTests(unittest.TestCase):
         self.assertIn('src="general-sandbox-sample.js" defer',PAGE)
         self.assertIn("general-sandbox-sample.js",build_site.VERIFY_FILES)
         self.assertIn('"get_sample"',sample)
+        self.assertIn("response.status===401",sample)
+        self.assertIn("refreshTestSession()",sample)
+        self.assertIn("response=await invoke(token)",sample)
+        self.assertEqual(sample.count("response=await invoke(token)"),2)
+        self.assertIn("不要再次付款",sample)
+
         self.assertIn("GENERAL_TEST_SAMPLE_ACCESS_ENABLED",api)
         self.assertIn("general_test_member_preview",api)
         self.assertIn("withSupabase({auth:\"user\"}",api)
