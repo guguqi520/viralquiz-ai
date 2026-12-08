@@ -4,6 +4,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 ENTRY = (ROOT / "supabase/functions/general-billing-test-readiness/index.ts").read_text()
+AUD = (ROOT / "supabase/functions/general-billing-test-readiness/audit.ts").read_text()
 AUDIT = (ROOT / "supabase/functions/general-billing-test-readiness/audit.ts").read_text()
 CONFIG = (ROOT / "supabase/config.toml").read_text()
 
