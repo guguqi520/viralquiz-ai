@@ -59,6 +59,10 @@ class GeneralSubscriptionSandboxTests(unittest.TestCase):
     def test_stripe_origin_and_entitlement_fail_closed(self):
         self.assertIn('url.hostname!=="checkout.stripe.com"',JS)
         self.assertIn('url.protocol!=="https:"',JS)
+        # Stripe Checkout's legitimate opaque URL fragment must be preserved.
+        self.assertIn('!url.pathname.startsWith("/g/pay/cs_test_")',JS)
+        self.assertNotIn('url.port||url.hash',JS)
+        self.assertIn('return url.href',JS)
         self.assertIn('checkoutCreated!==true',JS)
         self.assertIn('paymentCompleted!==false',JS)
         self.assertIn('entitlementGranted!==false',JS)
