@@ -13,18 +13,29 @@
   const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),20000);
   try{
    if(typeof currentSessionToken!=="function")throw Error("login_required");
-   const token=await currentSessionToken();
+   let token=await currentSessionToken();
    if(typeof token!=="string"||token.split(".").length!==3)throw Error("login_required");
-   const response=await fetch(API,{
-      method:"POST",headers:{"apikey":KEY,"Authorization":"Bearer "+token,
+   // This is a read-only request. Like the existing console diagnostics, it
+   // may be safely retried ONCE after a 401 and a single-flight JWT refresh.
+   const invoke=(jwt)=>fetch(API,{
+      method:"POST",headers:{"apikey":KEY,"Authorization":"Bearer "+jwt,
          "Content-Type":"application/json"},
       body:JSON.stringify({action:"get_sample"}),cache:"no-store",
       referrerPolicy:"no-referrer",signal:abort.signal,
    });
+   let response=await invoke(token);
+   if(response.status===401&&typeof refreshTestSession==="function"){
+      token=await refreshTestSession();
+      if(typeof token!=="string"||token.split(".").length!==3)
+         throw Error("login_required");
+      response=await invoke(token);
+   }
    const data=await response.json().catch(()=>null);
    if(!response.ok){
-     result.textContent="Sandbox 样题未开放（HTTP "+response.status+
-        "）。这是独立的测试功能，不影响已付款收据或真实会员权限。";
+     result.textContent=(response.status===401
+        ?"登录会话未通过验证。请返回会员登录页面重新登录，再回到此控制台；不要再次付款。"
+        :"Sandbox 样题未开放（HTTP "+response.status+
+        "）。这是独立的测试功能，不影响已付款收据或真实会员权限。");
      return;
    }
    if(data?.ok!==true||data?.mode!=="stripe_test"||
