@@ -213,6 +213,23 @@ class CandidateValidation(unittest.TestCase):
 
 
 class EditorialDraftSafety(unittest.TestCase):
+    def test_free_drafts_are_unique_against_live_bank_and_each_other(self):
+        # Audit actual unpublished candidate batches in sequence, including
+        # every existing public question. No API calls or publication.
+        existing = list(qg.free_inventory()["existing_stems"])
+        batches = sorted((qg.ROOT / "drafts").glob("free-candidates-*.json"))
+        self.assertTrue(batches, "No private-review-only free candidate batches")
+        for path in batches:
+            with self.subTest(draft=path.name):
+                payload = json.loads(path.read_text(encoding="utf-8"))
+                self.assertIs(payload.get("publication_authorized"), False)
+                report = qg.assess_batch(payload, "free", existing, qg.load_config())
+                self.assertEqual(report["structurally_accepted"], 50, report)
+                self.assertTrue(report["passes_heuristic_gate"], report)
+                self.assertFalse(report["published"])
+                self.assertFalse(report["database_written"])
+                existing.extend(q["question"][0] for q in payload["questions"])
+
     def test_free_drafts_have_no_predictable_answer_cycle(self):
         # Real draft files, not just synthetic unit-test candidates. This
         # checks the draft itself independently of the growing live inventory.
