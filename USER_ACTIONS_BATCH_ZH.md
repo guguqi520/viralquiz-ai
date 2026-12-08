@@ -22,7 +22,7 @@
 - Stripe 另有一组 A$20 手动账单的失败支付事件，对应 **另一个测试客户**，不是原 A$9.99 Premium 订阅，也不应当作为此订阅的失败付款端到端证明。
 - 最近只读 DB 复核：`release_control.enabled=false`、有效 `memberships=0`、已发布私有题目 `0`、草稿 `0`、活动 TEST 订阅快照 `0`、取消 TEST 快照 `1`。
 - **目前不需要重新创建 TEST 客户/商品或再次支付**。生产支付资格/撤销、支付失败和争议等真实端到端测试仍待单独受控验证；单纯的事件存在不能证明 webhook 安全处理正确。
-- 私人 AI 管理员逐题审核函数仍未安装。既有 RLS Event Trigger 函数公开的 EXECUTE grant 安全提示仍待审核授权后处理。尚未更改数据库权限。
+- 此处历史核查后的两项数据库安全事项均已完成，最新结果以下一节为准；不要重复执行迁移或权限操作。
 - 本次未触发 Stripe POST/写入、SQL DDL、付费 OpenAI 或课程发布。
 
 ## 2026-12-08 已获批准并执行的数据库安全操作（确认完成）
@@ -46,13 +46,13 @@
 ### A. Sydney Supabase 私有数据库迁移与只读审计
 **状态：两项迁移所涉及的草稿表与管理员审核函数已在 Supabase 中核实安装。不要重复执行。**
 
-在正确的 Sydney 项目 SQL Editor 中核对以下两项是否已安装，已经装过的不必重复安装：
+以下两项已经核实安装，仅保留历史路径作为参考，不再列为人工待办：
 1. `supabase/migrations/20261207_private_ai_review_drafts.sql`：私有 AI 草稿表，用于隔离尚未审核的题目（已安装并核验）。
 2. `supabase/migrations/20261207_private_ai_admin_review_gate.sql`：仅允许可信管理员逐题记录审核结果（已安装并核验）。
 
-在执行任何 migration 前核对 `premium_private.release_control.enabled=false`。不要启动生成模式，先从 GitHub Actions 的 **Generate private premium OpenAI drafts** 运行 `check`（只读、无 OpenAI 请求）；若有 96 道草稿应停止重复生成。不能根据旧文档直接新增“180 道已发布题”。
+后续只读检查由开发任务优先执行；不要启动生成模式或重复安装。只有在明确批准准备生成私人草稿时，才核对 `release_control.enabled=false`、现存草稿数量及预算；不能根据旧文档直接新增“180 道已发布题”。
 
-### B. Stripe Sandbox 真正的订阅联调
+### B. Stripe Sandbox 真正的订阅联调（正式收费前必需，当前无需操作）
 **状态：原 Premium 成功支付→订阅取消的 Stripe TEST 历史状态已与 Supabase 记录交叉验证；新会话 Checkout、失败/乱序事件的数据库处理链仍未完成受控端到端测试。**
 
 只有在用户有空并决定进行 Sandbox 测试时，先核对：
@@ -64,8 +64,13 @@
 
 **注意：** 本工作清单不是授权打开任何支付开关、创建新订阅或变更私有数据库。
 
-### C. Premium 上线前必须获得的独立批准
+### C. Premium 上线前必须获得的独立批准（正式收费前必需）
 尚未达成生产上线的安全条件：可靠的服务端付款资格确认与撤销，真实收款规则与退款/争议处理，支付处理商对相关教育内容的接受，适当的年龄确认、医学来源与翻译内容人工审核，以及独立安全评估。未完成之前保持 Premium 关闭。
+
+### D. 免费候选题独立编辑审核（发布候选题前必需，不影响现有免费答题）
+- 路径：GitHub → Actions → **Prepare free question editorial review packet (no publishing)** → 成功运行的 Artifacts。下载审阅表后逐题核对答案事实、中英翻译、可玩性，再记录审核决定。现有两批共 100 道通过结构与跨批次去重检查，不等同于内容已获批准。
+- 保留已填写的审阅表；重新导出时使用新的输出目录，禁止覆盖已有审核结果。
+- Auth 泄露密码保护：正式开放付费前，在正确 Sydney 项目 Authentication → Settings（或当前 Dashboard 的 Password Security）核查可用性与套餐限制；不为此擅自升级套餐。
 
 ## 每日集中反馈格式（由持续开发任务使用）
 

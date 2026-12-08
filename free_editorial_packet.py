@@ -85,7 +85,13 @@ def export(directory: Path, root: Path = ROOT) -> dict:
         raise ValueError("Refusing to write review packets inside the public source repository")
     directory.mkdir(parents=True, exist_ok=True)
     destination = directory / "viralquiz_free_editorial_review.csv"
-    with destination.open("w", encoding="utf-8-sig", newline="") as output:
+    manifest_path = directory / "review_manifest.json"
+    # A rerun must never destroy a completed or partially completed human
+    # worksheet. Exclusive creation also rejects dangling symlinks.
+    if any(path.exists() or path.is_symlink()
+           for path in (destination, manifest_path)):
+        raise FileExistsError("Review packet already exists; choose a new output directory")
+    with destination.open("x", encoding="utf-8-sig", newline="") as output:
         writer = csv.DictWriter(output, fieldnames=FIELDS, extrasaction="raise")
         writer.writeheader()
         writer.writerows(rows)
@@ -98,8 +104,8 @@ def export(directory: Path, root: Path = ROOT) -> dict:
         "batches": summaries,
         "csv_sha256": hashlib.sha256(destination.read_bytes()).hexdigest(),
     }
-    (directory / "review_manifest.json").write_text(
-        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    with manifest_path.open("x", encoding="utf-8") as output:
+        output.write(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
     return manifest
 
 
