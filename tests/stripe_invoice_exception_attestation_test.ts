@@ -95,7 +95,7 @@ Deno.test("reject unrelated or missing billing reason even if subscription ID ma
 });
 Deno.test("legacy subscription pointer supported, conflicting pointers denied", () => {
   const original=invoice();
-  const legacy={id:original.id,livemode:false,customer,subscription:sub};
+  const legacy={id:original.id,livemode:false,billing_reason:"subscription_cycle",customer,subscription:sub};
   check(attestTestInvoiceException(event(),legacy,subscription(),price)
     .pendingReviewOnly,"legacy pointer denied");
   const conflicting={...original,subscription:"sub_Other"};
