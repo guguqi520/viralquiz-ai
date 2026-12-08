@@ -45,7 +45,7 @@ export function makeRecurringStripeTestReads(stripe:Stripe):RecurringTestStripeR
     amountOverpaid:num(i.amount_overpaid),
     subtotal:inv.subtotal,total:inv.total,
     // Stripe API 2026-11-18.endive exposes invoice.total_taxes.
-    // Do not substitute zero for missing tax evidence; missing fields remain -1.
+    // Missing tax evidence remains invalid rather than being assumed zero.
     totalTax:taxAmount(i.total_taxes),
     totalDiscount:taxAmount(i.total_discount_amounts),
     automaticTaxEnabled:inv.automatic_tax?.enabled===true,
