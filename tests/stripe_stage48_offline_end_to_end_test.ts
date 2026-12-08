@@ -45,7 +45,7 @@ function makeDeps() {
     getFreshInvoice: async id => {
       counters.invoices++;
       if (id!==invoiceId) throw Error("Invoice unavailable");
-      return {id:invoiceId,livemode:false,customer,
+      return {id:invoiceId,livemode:false,billing_reason:"subscription_cycle",customer,
         parent:{subscription_details:{subscription:sub}}};
     },
     getFreshSubscription: async id => {
@@ -110,7 +110,7 @@ Deno.test("verified noninvoice/live event and wrong Stripe owner fail closed",as
   check(a.counters.invoices===0 && a.counters.persists===0,
     "wrong events caused side effects");
   const b=makeDeps();
-  b.deps.getFreshInvoice=async()=>({id:invoiceId,livemode:false,
+  b.deps.getFreshInvoice=async()=>({id:invoiceId,livemode:false,billing_reason:"subscription_cycle",
     customer:"cus_Wrong",parent:{subscription_details:{subscription:sub}}});
   const raw=rawEvent();
   const result=await exerciseOfflineInvoiceException(raw,await signature(raw),b.deps);
