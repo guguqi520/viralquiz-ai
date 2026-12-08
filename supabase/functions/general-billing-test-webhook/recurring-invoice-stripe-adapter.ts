@@ -43,7 +43,10 @@ export function makeRecurringStripeTestReads(stripe:Stripe):RecurringTestStripeR
     currency:inv.currency,amountDue:inv.amount_due,
     amountPaid:inv.amount_paid,amountRemaining:inv.amount_remaining,
     amountOverpaid:num(i.amount_overpaid),
-    subtotal:inv.subtotal,total:inv.total,// Stripe API 2026-11-18.endive exposes invoice.total_taxes.\n    // Do not substitute zero for missing tax evidence; missing fields remain -1.\n    totalTax:taxAmount(i.total_taxes),
+    subtotal:inv.subtotal,total:inv.total,
+    // Stripe API 2026-11-18.endive exposes invoice.total_taxes.
+    // Do not substitute zero for missing tax evidence; missing fields remain -1.
+    totalTax:taxAmount(i.total_taxes),
     totalDiscount:taxAmount(i.total_discount_amounts),
     automaticTaxEnabled:inv.automatic_tax?.enabled===true,
    };
