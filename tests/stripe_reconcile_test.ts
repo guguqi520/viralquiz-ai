@@ -46,6 +46,18 @@ Deno.test("accept only matching, active, unexpired Stripe-only subscription", ()
   assert(classified.requiresFreshStripeFetch, "Must re-fetch current Stripe state");
 });
 
+Deno.test("invalid trusted clock never passes Stripe-only billing assessment", () => {
+  const current = mockSubscription();
+  for (const badNow of [NaN, Infinity, -Infinity, -1, 0, now + 0.5,
+                        Number.MAX_SAFE_INTEGER + 1]) {
+    const decision = subscriptionEligibility(
+      current, true, PRICE, CUSTOMER, badNow);
+    assert(decision.billable === false, "Invalid clock accepted: " + String(badNow));
+  }
+  const valid = subscriptionEligibility(current, true, PRICE, CUSTOMER, now);
+  assert(valid.billable, "Valid synthetic clock rejected");
+});
+
 Deno.test("deny expired subscription period", () => {
   const snapshot = mockSubscription();
   snapshot.items.data[0].current_period_end = now - 1;
