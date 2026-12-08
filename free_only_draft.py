@@ -163,7 +163,7 @@ def request_body(day: str) -> bytes:
                          "category","difficulty"],
             "additionalProperties": False,
         }},
-        "required": ["questions"], "additionalProperties": False}
+        }, "required": ["questions"], "additionalProperties": False}
     prompt = (
         "Generate exactly 5 NEW, independently authored, fair, original bilingual "
         "EN/Chinese five-minute brain teasers for ViralQuiz. Categories logic or trivia. "
