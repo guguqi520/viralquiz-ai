@@ -26,6 +26,7 @@ type InvoiceState = {
   id?: unknown;
   livemode?: unknown;
   customer?: unknown;
+  billing_reason?: unknown;
   parent?: { subscription_details?: { subscription?: unknown } } | null;
   subscription?: unknown;
 };
@@ -72,6 +73,14 @@ export function attestTestInvoiceException(
   if (freshInvoice.livemode !== false ||
       id(freshInvoice.id as Ref, "in") !== eventInvoice) {
     throw Error("Fresh invoice does not match signed TEST event");
+  }
+  // A manual one-off invoice is not a Premium subscription renewal,
+  // even if it references the same Customer or subscription. Require the
+  // authoritative Stripe invoice's own subscription billing reason.
+  if (!["subscription_create", "subscription_cycle",
+        "subscription_update", "subscription_threshold"]
+      .includes(String(freshInvoice.billing_reason ?? ""))) {
+    throw Error("Invoice was not generated for a subscription billing reason");
   }
   const customer = id(freshInvoice.customer as Ref, "cus");
   const modernSub = id(
