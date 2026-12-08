@@ -70,6 +70,22 @@ def prepare(review_csv: Path, destination: Path,
     stems = [clean(item["question_preview"][0]) for item in approved]
     if len(set(stems)) != len(stems):
         raise ValueError("Approved free questions contain repeated stems")
+    # Last-mile safeguard: never stage two questions with the same translated
+    # stem or a repeated option/answer structure, even after editorial review.
+    translated_stems = [clean(item["question_preview"][1]) for item in approved]
+    if len(set(translated_stems)) != len(translated_stems):
+        raise ValueError("Approved free questions contain repeated translated stems")
+    for item in approved:
+        en, zh, options, answer = item["question_preview"]
+        if not isinstance(answer, int) or not 0 <= answer < len(options):
+            raise ValueError("Invalid staged answer index")
+        for language in (0, 1):
+            localized = [clean(option.split("|")[language]) for option in options]
+            if not all(localized) or len(set(localized)) != len(localized):
+                raise ValueError("Approved free question has repeated answer choices")
+        for explanation in (item["explanation_en"], item["explanation_zh"]):
+            if not isinstance(explanation, str) or not explanation.strip() or len(explanation) > 850:
+                raise ValueError("Approved free question has invalid explanation")
     output = {
         "schema_version": 1,
         "status": "OFFLINE_STAGED_NOT_PUBLISHED",
