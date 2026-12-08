@@ -6,6 +6,7 @@ import Stripe from "npm:stripe@^22";
 import { withSupabase } from "npm:@supabase/server@^1";
 import { prepareTestCustomer, getVerifiedBoundTestCustomer } from "./test-customer.ts";
 import { checkTestCustomerDatabase } from "./database-preflight.ts";
+import { mayCreateNewTestSubscription } from "./existing-subscriptions.ts";
 
 const allowedOrigin = "https://playviralquiz.com";
 const APPROVED_TEST_PRICE_ID = "price_1UjrzR6Y3OnFo1tHqECFKaAc";
@@ -191,6 +192,20 @@ const checkout = withSupabase({ auth: "user" }, async (req, ctx) => {
       const boundCustomerId = await getVerifiedBoundTestCustomer(
         ctx.userClaims.id, stripe
       );
+      // Never start another TEST subscription if this customer already has
+      // an active, trialing, unpaid, past-due, incomplete or paused contract.
+      // Listing is read-only; a paginated or malformed result fails closed.
+      const existing = await stripe.subscriptions.list({
+        customer: boundCustomerId,
+        status: "all",
+        limit: 100,
+      });
+      if (!mayCreateNewTestSubscription(existing, boundCustomerId)) {
+        return Response.json({
+          error: "Existing or unverified test subscription; checkout blocked",
+          checkout_created: false, premium_access_granted: false,
+        }, { status: 409, headers });
+      }
       const session = await stripe.checkout.sessions.create({
         mode: "subscription",
         line_items: [{ price: testPrice, quantity: 1 }],
