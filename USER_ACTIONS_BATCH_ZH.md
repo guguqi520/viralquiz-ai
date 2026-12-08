@@ -140,8 +140,15 @@
 - 普通会员价格预览（[页面](https://playviralquiz.com/plans.html)）在 [Pages 48043402425](https://github.com/guguqi520/viralquiz-ai/actions/runs/48043402425) 成功部署，实际验证 30 个线上文件。现行方案为 AUD 2.99 三日、9.99 月度、79.99 年度，均标为尚未出售，排除成人权益；这只是仓库中的普通会员规划，不是收费授权。
 - 新的普通会员 TEST 后台代码及迁移仅准备于仓库，最新 [离线 CI 48047554923](https://github.com/guguqi520/viralquiz-ai/actions/runs/48047554923) 成功。不能将代码或 CI 视为已经安装数据库、启用客户创建、完成付款或授予真实权益。未核验私有数据库及 Stripe 实际新增配置，不重复安装迁移。
 - 免费审核链新增覆盖统计、待发布去重、只读预检及审阅来源核验。最新 [审核包 48038990528](https://github.com/guguqi520/viralquiz-ai/actions/runs/48038990528) 59 项测试通过，162 道候选（逻辑94、知识68），人工审核0、批准0、未发布。D 项使用该最新包，不增加重复待办。
-- Pages 触发遗漏 `general-plans.json`，且进度文档可误触发旧部署拒绝。提交 `025ff7cd` 增加公开价格配置触发，仅允许两个明确的非发布进度文档及原有 AI 检查点在构建期间变化，其他变更仍拒绝旧部署。新增两个回归测试， [CI 48048203340](https://github.com/guguqi520/viralquiz-ai/actions/runs/48048203340) 尚在运行；未宣称新部署成功。
+- Pages 触发遗漏 `general-plans.json`，且进度文档可误触发旧部署拒绝。提交 `025ff7cd` 增加公开价格配置触发，仅允许两个明确的非发布进度文档及原有 AI 检查点在构建期间变化，其他变更仍拒绝旧部署。新增两个回归测试， [CI 48048203340](https://github.com/guguqi520/viralquiz-ai/actions/runs/48048203340) 已成功。
 - 旧混合出题流程仍暂停，普通免费 AI 草稿定时首次实际运行尚待验证；未触发付费请求或支付。当前没有新增必须人工执行的事项。
+
+## 2026-12-08 晚间普通会员离线验收复核
+
+- [Pages 48060569637](https://github.com/guguqi520/viralquiz-ai/actions/runs/48060569637) 确认实际部署 `e3e59f86`、v3.6、32 个线上文件通过哈希校验，53 项 Stripe 离线测试通过；[只读巡检 48062964508](https://github.com/guguqi520/viralquiz-ai/actions/runs/48062964508) 同样核验该版本、6 个公共文件以及6个已撤下成人网址不可访问。独立网页访问未成功。
+- [CI 48057001142](https://github.com/guguqi520/viralquiz-ai/actions/runs/48057001142) 已完成成功。main 的三档普通 TEST 目录及自有账户资格预览代码已有成功 CI，但公开 Checkout、生产收费及成人权益开关仍为 false；目录 active 不代表支付已获授权。本轮未直接核验 Stripe 或私有数据库。
+- [提交 9921ab09](https://github.com/guguqi520/viralquiz-ai/commit/9921ab09d57ada33739933ab5c09ba6a4e74e1df) 修复 LIVE 只读审计在公开方案 ID 为数组/对象、TEST 目录缺失或格式异常时抛出类型错误的问题，明确返回阻断原因；[CI 48066857774](https://github.com/guguqi520/viralquiz-ai/actions/runs/48066857774) 成功，74 项 Python、65 项 Deno 测试通过。不改变付款、权限、数据库或站点开关。
+- 29 道公开 AI 题及 162 道免费候选重新通过中英文精确去重及四选项/答案索引检查；仍需独立事实、翻译和体验审核，候选未发布。旧混合 AI 日更继续暂停，最后公开批次为12月7日，新独立草稿工作流首次实际执行尚未核实；不手动触发付费补跑。无新增人工待办，沿用 B/C/D 项。
 
 ## 目前无需用户执行
 
