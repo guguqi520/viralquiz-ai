@@ -69,7 +69,9 @@ def daily_workflow_health(runs: list[dict], today: date, hour: int) -> dict:
 def read_daily_schedule_runs(token: str) -> list[dict]:
     """Read GitHub metadata only. The ephemeral token is never logged."""
     from urllib.request import Request, urlopen
-    url = "https://api.github.com/repos/guguqi520/viralquiz-ai/actions/runs?event=schedule&per_page=50"
+    # Scope the list to this workflow: frequent watchdog runs must not
+    # displace the daily generator's schedule history from the result page.
+    url = "https://api.github.com/repos/guguqi520/viralquiz-ai/actions/workflows/daily-ai.yml/runs?event=schedule&per_page=50"
     headers = {
         "Accept": "application/vnd.github+json",
         "User-Agent": "ViralQuiz-readonly-workflow-watchdog/1.0",
@@ -116,6 +118,29 @@ def audit(fetch=download, today: date | None = None, local_hour: int | None = No
             len(set(daily["adult_ids"])) != len(daily["adult_ids"])
         ):
             raise ValueError("Published daily batch has mismatched question counts")
+        # A consistent manifest alone cannot prove that the day's questions
+        # actually exist in the public banks. Check those relationships too.
+        ai = json.loads(contents["ai-questions.json"])
+        adult = json.loads(contents["adult-questions.json"])
+        ai_rows = ai.get("questions") if isinstance(ai, dict) else None
+        adult_rows = adult.get("questions") if isinstance(adult, dict) else None
+        if not isinstance(ai_rows, list) or not isinstance(adult_rows, list):
+            raise ValueError("Invalid public question banks")
+        if any(not isinstance(row, dict) or not isinstance(row.get("id"), str)
+               or not row["id"] for row in adult_rows):
+            raise ValueError("Invalid public visual question IDs")
+        adult_ids = {row["id"] for row in adult_rows}
+        if len(adult_ids) != len(adult_rows):
+            raise ValueError("Duplicate public visual question IDs")
+        if status.get("bank_counts") != {"general": len(ai_rows), "adult": len(adult_rows)}:
+            raise ValueError("Public bank counts do not match daily status")
+        general_keys = [json.dumps(row, ensure_ascii=False, sort_keys=True)
+                        for row in daily["general"]]
+        if len(set(general_keys)) != len(general_keys):
+            raise ValueError("Duplicate daily general questions")
+        if (any(row not in ai_rows for row in daily["general"])
+                or not set(daily["adult_ids"]) <= adult_ids):
+            raise ValueError("Daily questions missing from public banks")
     try:
         published = datetime.strptime(status["date"], "%Y-%m-%d").date()
     except (KeyError, TypeError, ValueError) as exc:

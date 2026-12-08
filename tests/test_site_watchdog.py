@@ -13,11 +13,16 @@ class SiteWatchdogTests(unittest.TestCase):
                 content = {"schema_version": 1, "status": "published",
                     "publication_id": "batch-test", "date": "2026-12-08",
                     "counts": {"general": 1, "adult": 1},
+                    "bank_counts": {"general": 1, "adult": 1},
                     "adult_ids": ["adult-synthetic-1"]}
             elif name == "daily-questions.json":
                 content = {"schema_version": 1, "publication_id": "batch-test",
                     "date": "2026-12-08", "general": [[1]],
                     "adult_ids": ["adult-synthetic-1"]}
+            elif name == "ai-questions.json":
+                content = {"questions": [[1]]}
+            elif name == "adult-questions.json":
+                content = {"questions": [{"id": "adult-synthetic-1"}]}
             else:
                 content = {"asset": name}
             self.bytes[name] = json.dumps(content).encode()
@@ -59,6 +64,32 @@ class SiteWatchdogTests(unittest.TestCase):
         self.bytes["daily-questions.json"] = json.dumps(daily).encode()
         self.update_manifest()
         with self.assertRaisesRegex(ValueError, "mismatched"):
+            self.check()
+
+    def test_daily_general_missing_from_public_bank(self):
+        self.bytes["ai-questions.json"] = json.dumps({"questions": [[2]]}).encode()
+        self.update_manifest()
+        with self.assertRaisesRegex(ValueError, "missing from public banks"):
+            self.check()
+
+    def test_daily_visual_id_missing_from_public_bank(self):
+        self.bytes["adult-questions.json"] = json.dumps(
+            {"questions": [{"id": "other"}]}).encode()
+        self.update_manifest()
+        with self.assertRaisesRegex(ValueError, "missing from public banks"):
+            self.check()
+
+    def test_public_bank_count_mismatch(self):
+        self.bytes["ai-questions.json"] = json.dumps({"questions": [[1], [2]]}).encode()
+        self.update_manifest()
+        with self.assertRaisesRegex(ValueError, "bank counts"):
+            self.check()
+
+    def test_duplicate_visual_bank_ids(self):
+        self.bytes["adult-questions.json"] = json.dumps(
+            {"questions": [{"id": "adult-synthetic-1"}] * 2}).encode()
+        self.update_manifest()
+        with self.assertRaisesRegex(ValueError, "Duplicate public visual"):
             self.check()
 
     def test_stale_batch_warns_without_failing(self):
