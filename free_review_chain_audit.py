@@ -10,7 +10,6 @@ import hashlib
 import json
 from pathlib import Path
 
-from stage_reviewed_free_candidates import browser_safe_text
 from validate_free_editorial_review import validate_snapshot
 from free_release_preflight import preflight
 from free_editorial_packet import rows_and_report
