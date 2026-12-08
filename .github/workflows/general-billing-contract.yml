@@ -1,0 +1,47 @@
+name: Validate general billing contracts (no network or payments)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'general-plans.json'
+      - 'general_entitlement_policy.py'
+      - 'supabase/migrations/20261208_general*.sql'
+      - 'supabase/functions/general-billing-test-webhook/**'
+      - 'tests/test_general*.py'
+      - 'tests/general_stripe_intake_test.ts'
+      - '.github/workflows/general-billing-contract.yml'
+  pull_request:
+    paths:
+      - 'general-plans.json'
+      - 'general_entitlement_policy.py'
+      - 'supabase/migrations/20261208_general*.sql'
+      - 'supabase/functions/general-billing-test-webhook/**'
+      - 'tests/test_general*.py'
+      - 'tests/general_stripe_intake_test.ts'
+      - '.github/workflows/general-billing-contract.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-general-billing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Setup Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Verify general billing constraints (offline)
+        run: |
+          python -m unittest tests.test_general_plan_isolation tests.test_general_entitlement_policy tests.test_general_billing_foundation tests.test_general_stripe_signed_intake tests.test_general_test_customer_binding -v
+      - name: Setup Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Verify general TEST webhook event classifier (offline)
+        run: deno test --no-remote tests/general_stripe_intake_test.ts
