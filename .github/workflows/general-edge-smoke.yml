@@ -7,6 +7,7 @@ on:
       - '.github/workflows/general-edge-smoke.yml'
       - 'supabase/functions/general-billing-test-customer/**'
       - 'supabase/functions/general-billing-test-checkout/**'
+      - 'supabase/functions/general-billing-test-access/**'
       - 'supabase/functions/general-billing-test-readiness/**'
       - 'supabase/functions/general-billing-test-webhook/**'
   workflow_dispatch:
@@ -24,7 +25,7 @@ jobs:
           FUNCTION_ROOT: https://trfnodkchvztuomvvtkm.supabase.co/functions/v1
         run: |
           set -euo pipefail
-          for slug in general-billing-test-readiness general-billing-test-customer general-billing-test-checkout; do
+          for slug in general-billing-test-readiness general-billing-test-customer general-billing-test-checkout general-billing-test-access; do
             code="$(curl --silent --show-error --connect-timeout 10 --max-time 20               -o /dev/null -w '%{http_code}' -X POST               -H 'Content-Type: application/json'               -H 'Origin: https://playviralquiz.com'               --data '{"action":"connection_check"}' "$FUNCTION_ROOT/$slug")"
             echo "$slug anonymous HTTP $code"
             if [[ "$code" != 401 && "$code" != 403 ]]; then
