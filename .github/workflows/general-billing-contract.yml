@@ -20,6 +20,7 @@ on:
       - 'supabase/functions/general-billing-test-customer/**'
       - 'supabase/functions/general-billing-test-checkout/**'
       - 'supabase/functions/general-billing-test-access/**'
+      - 'supabase/functions/general-billing-test-sample/**'
       - 'tests/test_general*.py'
       - 'tests/general_stripe_intake_test.ts'
       - 'tests/general_stripe_reconciliation_test.ts'
@@ -33,6 +34,7 @@ on:
       - 'tests/general_recurring_cancellation_test.ts'
       - 'tests/general_recurring_invoice_test.ts'
       - 'tests/general_test_access_preview_test.ts'
+      - 'tests/general_test_sample_access_test.ts'
       - '.github/workflows/general-billing-contract.yml'
   pull_request:
     paths:
@@ -52,6 +54,7 @@ on:
       - 'supabase/functions/general-billing-test-customer/**'
       - 'supabase/functions/general-billing-test-checkout/**'
       - 'supabase/functions/general-billing-test-access/**'
+      - 'supabase/functions/general-billing-test-sample/**'
       - 'tests/test_general*.py'
       - 'tests/general_stripe_intake_test.ts'
       - 'tests/general_stripe_reconciliation_test.ts'
@@ -65,6 +68,7 @@ on:
       - 'tests/general_recurring_cancellation_test.ts'
       - 'tests/general_recurring_invoice_test.ts'
       - 'tests/general_test_access_preview_test.ts'
+      - 'tests/general_test_sample_access_test.ts'
       - '.github/workflows/general-billing-contract.yml'
   workflow_dispatch:
 
@@ -105,5 +109,6 @@ jobs:
           deno check supabase/functions/general-billing-test-customer/index.ts
           deno check supabase/functions/general-billing-test-checkout/index.ts
           deno check supabase/functions/general-billing-test-access/index.ts
+          deno check supabase/functions/general-billing-test-sample/index.ts
       - name: Verify general TEST webhook event classifier (offline)
-        run: deno test --no-remote tests/general_stripe_intake_test.ts tests/general_stripe_reconciliation_test.ts tests/general_stripe_api_preflight_test.ts tests/general_stripe_catalog_ownership_test.ts tests/general_test_customer_provision_test.ts tests/general_test_readiness_audit_test.ts tests/general_test_checkout_policy_test.ts tests/general_paid_pass_ingestion_test.ts tests/general_negative_pass_ingestion_test.ts tests/general_recurring_cancellation_test.ts tests/general_recurring_invoice_test.ts tests/general_test_access_preview_test.ts
+        run: deno test --no-remote tests/general_stripe_intake_test.ts tests/general_stripe_reconciliation_test.ts tests/general_stripe_api_preflight_test.ts tests/general_stripe_catalog_ownership_test.ts tests/general_test_customer_provision_test.ts tests/general_test_readiness_audit_test.ts tests/general_test_checkout_policy_test.ts tests/general_paid_pass_ingestion_test.ts tests/general_negative_pass_ingestion_test.ts tests/general_recurring_cancellation_test.ts tests/general_recurring_invoice_test.ts tests/general_test_access_preview_test.ts tests/general_test_sample_access_test.ts
