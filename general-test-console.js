@@ -12,7 +12,7 @@ function authToken(){
     token.split(".").length===3?token:null;
  }catch{return null}
 }
-async function diagnostic(slug,action){
+async function diagnostic(slug,action,extra={}){
  const token=authToken();
  if(!token)throw Error("请先点击顶部链接登录，并在同一个标签页返回此控制台。");
  const controller=new AbortController();
@@ -22,7 +22,7 @@ async function diagnostic(slug,action){
    method:"POST",
    headers:{"apikey":PUBLISHABLE,"Authorization":"Bearer "+token,
     "Content-Type":"application/json"},
-   body:JSON.stringify({action}),cache:"no-store",referrerPolicy:"no-referrer",
+   body:JSON.stringify({action,...extra}),cache:"no-store",referrerPolicy:"no-referrer",
    signal:controller.signal,
   });
   const response=await res.json().catch(()=>({}));
@@ -74,3 +74,21 @@ mount("prepare-customer","customer-status",async()=>{
   ?"已创建并验证一个普通会员 Stripe TEST 客户。没有付款或解锁。"
   :"已独立验证现有普通会员 Stripe TEST 客户。没有付款或解锁。";
 },true);
+
+const VALID_PLANS=new Set(["general_pass_3d",
+ "general_premium_monthly","general_premium_annual"]);
+mount("check-checkout-preflight","checkout-preflight-status",async()=>{
+ const planId=find("checkout-plan").value;
+ if(!VALID_PLANS.has(planId))return "请选择正确的普通会员等级。";
+ const r=await diagnostic("general-billing-test-checkout","checkout_preflight",
+   {plan_id:planId});
+ if(!r.ok)return "Checkout 预检未通过（HTTP "+r.status+
+   "）。测试套餐可能仍停用，或测试用户、密钥和客户绑定尚未完成。没有创建任何订单。";
+ if(r.data?.ok!==true || r.data?.preflightPassed!==true ||
+    r.data?.checkoutCreated!==false ||
+    r.data?.paymentCompleted!==false ||
+    r.data?.entitlementGranted!==false ||
+    r.data?.adultAccess!==false)
+    return "接口返回了不符合安全约束的结果，已拒绝。";
+ return "此会员等级已通过 Stripe TEST 的只读 Checkout 预检。没有创建付款或授予会员权限。";
+});
