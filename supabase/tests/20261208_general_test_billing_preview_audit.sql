@@ -25,9 +25,18 @@ WITH receipt_owners AS (
       WHERE result->>'adult_access_allowed' = 'true'
     ) AS unauthorized_adult_grants,
     count(*) FILTER (
-      WHERE result->>'environment' <> 'stripe_test'
-         OR result->>'release_enabled' <> 'false'
-         OR result->>'paid_receipt_source' <> 'private_verified_test_ledger_only'
+      WHERE result->>'environment' IS DISTINCT FROM 'stripe_test'
+         OR result->>'release_enabled' IS DISTINCT FROM 'false'
+         OR result->>'paid_receipt_source' IS DISTINCT FROM 'private_verified_test_ledger_only'
+         OR result->>'membership_access_allowed' IS DISTINCT FROM 'false'
+         OR result->>'adult_access_allowed' IS DISTINCT FROM 'false'
+         OR result->>'billing_test_candidate' NOT IN ('true','false')
+         OR result->>'billing_test_candidate' IS NULL
+         OR (result->>'billing_test_candidate' = 'true'
+             AND (result->>'plan_id' NOT IN (
+               'general_pass_3d','general_premium_monthly','general_premium_annual')
+               OR result->>'plan_id' IS NULL
+               OR result->>'expires_at' IS NULL))
          OR result IS NULL
     ) AS invalid_preview_contracts
   FROM previews
