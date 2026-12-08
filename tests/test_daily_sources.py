@@ -11,7 +11,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from ai_dedupe import load_existing_records
-from synthetic_adult_test_fixtures import install_synthetic_adult_bank
+from synthetic_adult_test_fixtures import install_synthetic_adult_bank, synthetic_source_registry
 from daily_sources import SourceEvidenceError, evidence_cards, fact_is_covered
 
 
@@ -24,7 +24,7 @@ class DailySourcesTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.catalogue = json.loads((ROOT / 'daily-source-facts.json').read_text())
-        cls.registry = json.loads((ROOT / 'adult-sources.json').read_text())
+        cls.registry = synthetic_source_registry(ROOT)
         cls.fixtures = tempfile.TemporaryDirectory()
         cls.addClassCleanup(cls.fixtures.cleanup)
         fake_root = Path(cls.fixtures.name)
