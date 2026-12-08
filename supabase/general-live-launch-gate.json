@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "purpose": "Independent ordinary premium LIVE launch gate (not a Stripe checkout configuration)",
+  "stripe_account_id": "acct_1Ujciy6Y3OnFo1tH",
+  "environment": "live",
+  "status": "blocked",
+  "launch_approved": false,
+  "live_checkout_enabled": false,
+  "live_webhook_enabled": false,
+  "live_entitlement_enabled": false,
+  "adult_access_enabled": false,
+  "gst_registered": false,
+  "automatic_tax_enabled": false,
+  "live_prices": [],
+  "legacy_live_products_must_not_be_reused": true,
+  "legacy_live_support_link_is_separate": true,
+  "checklist": {
+    "test_three_day_paid_and_expired": false,
+    "test_monthly_paid_and_renewed": false,
+    "test_annual_paid_and_renewed": false,
+    "test_cancel_refund_dispute_failed_payment": false,
+    "test_duplicate_and_out_of_order_events": false,
+    "ordinary_entitlement_grant_and_revoke_tested": false,
+    "adult_content_fully_isolated": false,
+    "live_account_payments_and_payouts_verified": false,
+    "live_merchant_tax_treatment_reviewed": false,
+    "live_separate_prices_configured": false,
+    "live_separate_webhook_verified": false,
+    "privacy_terms_refund_consent_reviewed": false,
+    "rollback_and_monitoring_verified": false
+  },
+  "note": "This is a safety gate, not proof of any operational condition. TEST goods and old LIVE products must not be reused. Do not set any flags until independent evidence is checked; a user approval is also required."
+}
