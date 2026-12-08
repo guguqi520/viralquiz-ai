@@ -134,6 +134,7 @@ END;
 $body$;
 
 GRANT SELECT ON general_billing.plan_catalog TO service_role;
+GRANT SELECT ON general_billing.release_control TO service_role;
 GRANT USAGE ON SEQUENCE general_billing.test_purchase_events_id_seq TO service_role;
 GRANT SELECT,INSERT ON general_billing.test_purchase_events TO service_role;
 GRANT USAGE ON SCHEMA general_billing TO service_role;
