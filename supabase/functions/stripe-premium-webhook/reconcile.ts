@@ -53,13 +53,22 @@ export function classifyVerifiedEvent(
   }
   if (invoiceEvents.has(event.type)) {
     const parent = object.parent as { subscription_details?: { subscription?: unknown } } | undefined;
-    const ref = parent?.subscription_details?.subscription ?? object.subscription;
-    const id = typeof ref === "string" ? ref :
-      ref && typeof ref === "object" && "id" in ref ? (ref as {id?: unknown}).id : null;
-    // Stripe API versions may move the subscription reference. Never infer
-    // ownership from invoice metadata or customer email.
+    const refId = (value: unknown): string | null => {
+      const candidate = typeof value === "string" ? value :
+        value && typeof value === "object" && "id" in value
+          ? (value as { id?: unknown }).id : null;
+      return typeof candidate === "string" &&
+        /^sub_[A-Za-z0-9]+$/.test(candidate) ? candidate : null;
+    };
+    const modern = refId(parent?.subscription_details?.subscription);
+    const legacy = refId(object.subscription);
+    // Webhook payloads cannot prove invoice ownership. If both API-version
+    // references exist and disagree, do not select either one, even as a
+    // review hint. The authoritative invoice still requires a fresh lookup.
+    if (modern && legacy && modern !== legacy)
+      return base("payment_review", "Conflicting invoice subscription references");
     return base("payment_review", "Resolve invoice and fetch current Stripe subscription",
-      typeof id === "string" && /^sub_[A-Za-z0-9]+$/.test(id) ? id : null);
+      modern ?? legacy);
   }
   if (refundEvents.has(event.type))
     return base("refund_review", "Reconcile refund and any affected subscription");
