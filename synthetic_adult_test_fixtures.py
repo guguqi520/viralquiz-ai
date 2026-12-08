@@ -60,3 +60,30 @@ def install_synthetic_adult_bank(root: Path, count: int = 125) -> None:
     )
     (root / "adult.css").write_text("/* Synthetic offline fixture only */\n",
                                      encoding="utf-8")
+
+def synthetic_source_registry(root: Path) -> dict:
+    """Fixture whitelist from public citation URLs, not adult question text."""
+    facts = json.loads((Path(root) / "daily-source-facts.json").read_text(
+        encoding="utf-8"))["facts"]
+    urls = sorted({fact["url"] for fact in facts})
+    return {
+        "checked_on": "2026-12-06",
+        "scope": "Offline source-only test fixture, no adult questions",
+        "sources": [
+            {"sourceid": f"offline-source-{i:03d}",
+             "title": f"Offline public citation {i}",
+             "url": url,
+             "topics": ["care"],
+             "checked_at": "2026-12-06"}
+            for i, url in enumerate(urls, 1)
+        ],
+    }
+
+
+def install_synthetic_sources(destination: Path, source_root: Path) -> None:
+    """Create ephemeral source registry for historical publisher tests."""
+    destination = Path(destination)
+    destination.mkdir(parents=True, exist_ok=True)
+    (destination / "adult-sources.json").write_text(
+        json.dumps(synthetic_source_registry(source_root), indent=2) + "\n",
+        encoding="utf-8")
