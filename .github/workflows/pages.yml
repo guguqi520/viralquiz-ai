@@ -95,6 +95,7 @@ jobs:
           python -m unittest tests.test_general_plan_isolation -v
           python -m unittest tests.test_general_entitlement_policy -v
           python -m unittest tests.test_general_billing_foundation -v
+          python -m unittest tests.test_general_stripe_signed_intake -v
           python -m unittest tests.test_daily_workflow_contract -v
           python -m unittest tests.test_viral_original_prototypes -v
           python -m unittest tests.test_premium_generate tests.test_premium_checkout_safety tests.test_premium_billing_ledger tests.test_stripe_webhook_reconciliation tests.test_stripe_snapshot_writer tests.test_stripe_customer_identity tests.test_stripe_trusted_customer_binding tests.test_member_billing_preview tests.test_stripe_checkout_preflight tests.test_stripe_shadow_sync tests.test_checkout_connection tests.test_stripe_price_probe tests.test_stripe_test_customer_binding tests.test_customer_db_preflight tests.test_restricted_stripe_worker tests.test_restricted_worker_audit tests.test_stripe_worker_runtime_denials tests.test_stripe_worker_actual_login tests.test_stripe_customer_recovery tests.test_stripe_test_user_allowlist tests.test_stripe_test_allowlist_probe tests.test_bound_customer_checkout tests.test_bound_customer_readonly tests.test_webhook_verification_only tests.test_stripe_shadow_preflight tests.test_stripe_stage38_worker_rollback tests.test_stripe_exception_review_ledger tests.test_stripe_exception_review_writer tests.test_stripe_stage45_exception_rollback tests.test_stripe_stage50_deployment_preflight tests.test_stripe_stage56_fixture_preflight tests.test_member_access_fail_closed_v2 tests.test_private_ai_review_drafts tests.test_private_ai_admin_review tests.test_question_growth tests.test_question_ai_review -v
@@ -107,7 +108,7 @@ jobs:
         with:
           deno-version: v2.x
       - name: Exercise Stripe subscription lifecycle without network or payment
-        run: deno test --no-remote tests/stripe_reconcile_test.ts tests/stripe_financial_exceptions_test.ts tests/stripe_invoice_exception_attestation_test.ts tests/stripe_stage48_offline_end_to_end_test.ts tests/stripe_stage49_isolated_receiver_test.ts tests/stripe_stage54_signature_probe_test.ts tests/stripe_stage55_exception_ownership_negative_test.ts tests/stripe_test_entitlement_policy_test.ts tests/stripe_test_lifecycle_matrix_test.ts
+        run: deno test --no-remote tests/general_stripe_intake_test.ts tests/stripe_reconcile_test.ts tests/stripe_financial_exceptions_test.ts tests/stripe_invoice_exception_attestation_test.ts tests/stripe_stage48_offline_end_to_end_test.ts tests/stripe_stage49_isolated_receiver_test.ts tests/stripe_stage54_signature_probe_test.ts tests/stripe_stage55_exception_ownership_negative_test.ts tests/stripe_test_entitlement_policy_test.ts tests/stripe_test_lifecycle_matrix_test.ts
       - name: Configure GitHub Pages
         uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
       - name: Build public files only

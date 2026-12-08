@@ -15,3 +15,8 @@ verify_jwt = true
 # Defaults OFF (HTTP 503) until separate Sandbox destination is approved.
 [functions.stripe-premium-test-exception-webhook]
 verify_jwt = false
+
+# Separate general-only TEST webhook transport; always signature-verify.
+# Defaults to 503 until a dedicated test destination and durable ingestion exist.
+[functions.general-billing-test-webhook]
+verify_jwt = false
