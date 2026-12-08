@@ -64,9 +64,11 @@ def audit(fetch=download, today=None) -> dict:
     if status.get("status") == "published":
         counts = status.get("counts")
         if not isinstance(counts, dict) or any(
-            not isinstance(daily.get(group), list)
-            or len(daily[group]) != counts.get(group)
-            for group in ("general", "adult")
+            not isinstance(daily.get(key), list)
+            or len(daily[key]) != counts.get(group)
+            for group, key in (("general", "general"), ("adult", "adult_ids"))
+        ) or daily["adult_ids"] != status.get("adult_ids") or (
+            len(set(daily["adult_ids"])) != len(daily["adult_ids"])
         ):
             raise ValueError("Published daily batch has mismatched question counts")
     try:
