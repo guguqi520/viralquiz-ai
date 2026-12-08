@@ -102,6 +102,9 @@ def evaluate_live_readiness(
                 blockers.append("malformed_general_plan")
                 continue
             plan = row.get("id")
+            if not isinstance(plan, str):
+                blockers.append("malformed_general_plan_id")
+                continue
             expected = PLANS.get(plan)
             if expected is None or plan in seen:
                 blockers.append("unknown_or_duplicate_plan")
@@ -118,12 +121,21 @@ def evaluate_live_readiness(
         by_plan: dict[str, dict] = {}
         products: set[str] = set()
         prices: set[str] = set()
-        test_ids = {
-            p.get(k)
-            for p in test_catalog.get("plans", [])
-            if isinstance(p, dict)
-            for k in ("product_id", "price_id")
-        }
+        test_ids: set[str] = set()
+        test_rows = test_catalog.get("plans")
+        if not isinstance(test_rows, list) or len(test_rows) != len(PLANS):
+            blockers.append("malformed_test_catalog_plans")
+        else:
+            for row in test_rows:
+                if not isinstance(row, dict):
+                    blockers.append("malformed_test_catalog_plan")
+                    continue
+                for key, prefix in (("product_id", "prod_"), ("price_id", "price_")):
+                    identifier = row.get(key)
+                    if not isinstance(identifier, str) or not identifier.startswith(prefix) or identifier in test_ids:
+                        blockers.append("malformed_test_catalog_identifier")
+                        continue
+                    test_ids.add(identifier)
         for row in live_rows:
             if not isinstance(row, dict):
                 blockers.append("malformed_live_price_row")

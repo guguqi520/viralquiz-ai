@@ -115,6 +115,37 @@ class GeneralLiveReadinessTests(unittest.TestCase):
             result = review(gate)
             self.assertEqual(result["decision"], "BLOCKED")
 
+    def test_malformed_public_plan_identifier_returns_blocked_report(self):
+        for invalid in ([], {}, None, True):
+            with self.subTest(invalid=invalid):
+                plans = copy.deepcopy(GENERAL)
+                plans["plans"][0]["id"] = invalid
+                result = review(plans=plans)
+                self.assertIn("malformed_general_plan_id", result["blockers"])
+                self.assertIs(result["live_checkout_authorized"], False)
+
+    def test_malformed_test_catalog_returns_blocked_report(self):
+        for invalid in (None, 1, {}, "invalid", []):
+            with self.subTest(invalid=invalid):
+                catalog = copy.deepcopy(TEST)
+                catalog["plans"] = invalid
+                result = review(catalog=catalog)
+                self.assertIn("malformed_test_catalog_plans", result["blockers"])
+                self.assertEqual(result["decision"], "BLOCKED")
+        for invalid in ([], {}, None, True, "invalid"):
+            with self.subTest(identifier=invalid):
+                catalog = copy.deepcopy(TEST)
+                catalog["plans"][0]["product_id"] = invalid
+                result = review(catalog=catalog)
+                self.assertIn("malformed_test_catalog_identifier", result["blockers"])
+                self.assertIs(result["premium_access_authorized"], False)
+        catalog = copy.deepcopy(TEST)
+        catalog["plans"][1] = None
+        self.assertIn("malformed_test_catalog_plan", review(catalog=catalog)["blockers"])
+        catalog = copy.deepcopy(TEST)
+        catalog["plans"][1]["price_id"] = catalog["plans"][0]["price_id"]
+        self.assertIn("malformed_test_catalog_identifier", review(catalog=catalog)["blockers"])
+
     def test_three_current_plan_contracts_and_adult_isolation(self):
         self.assertEqual(len(PLANS), 3)
         self.assertEqual({p["id"]: p["amount_minor"] for p in GENERAL["plans"]},
