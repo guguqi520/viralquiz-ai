@@ -26,17 +26,22 @@ const handler=async(req:Request)=>{
  }
  if(req.method!=="POST")return reject("method_not_allowed",405);
  if(req.headers.get("origin")!==ORIGIN)return reject("origin_not_allowed");
- // @supabase/server verifies the user JWT. The raw verified JWT's
- // sub is the canonical Supabase Auth user UUID. Some runtime versions do
- // not populate userClaims.id even though jwtClaims.sub is available.
- // Never parse or trust an unverified browser JWT as a fallback.
- if(ctx.authMode!=="user")
-   return reject("user_auth_mode_required",401);
- const caller=ctx.jwtClaims?.sub;
- if(typeof caller!=="string"||!UUID.test(caller)){
-   console.info("general-test-sample verified JWT missing valid sub");
-   return reject("verified_identity_missing",401);
- }
+ // Validate the supplied session directly with Supabase Auth. Do NOT
+ // decode JWT payloads or trust identity supplied in the JSON body.
+ // This independent Auth-server lookup avoids version-dependent context
+ // claim mappings. A publishable key or forged bearer cannot pass getUser.
+ if(ctx.authMode!=="user")return reject("user_auth_mode_required",401);
+ const bearer=req.headers.get("authorization")??"";
+ if(!/^Bearer [A-Za-z0-9_.-]+$/.test(bearer)||bearer.length>8199)
+   return reject("invalid_user_bearer",401);
+ let caller:string;
+ try {
+   const {data:who,error:authError}=await ctx.supabase.auth.getUser(bearer.slice(7));
+   if(authError||!who?.user||!UUID.test(who.user.id))
+     return reject("auth_server_rejected_user",401);
+   caller=who.user.id;
+ }catch{return reject("auth_server_unavailable",503)}
+
  let body:unknown;
  const length=Number(req.headers.get("content-length")??"0");
  if(!Number.isSafeInteger(length)||length<0||length>512)
