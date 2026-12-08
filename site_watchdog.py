@@ -16,7 +16,7 @@ from zoneinfo import ZoneInfo
 
 BASE = "https://playviralquiz.com/"
 FILES = ("index.html", "questions.js", "ai-questions.json",
-         "adult-questions.json", "daily-status.json", "daily-questions.json",
+         "daily-status.json", "daily-questions.json",
          "premium-test.js")
 LIMIT = 12_000_000
 
