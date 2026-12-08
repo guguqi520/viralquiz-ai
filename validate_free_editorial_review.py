@@ -9,6 +9,8 @@ from __future__ import annotations
 import argparse
 import collections
 import csv
+import hashlib
+import io
 import json
 from pathlib import Path
 
@@ -22,8 +24,8 @@ IDENTITY = frozenset(FIELDS) - EDITABLE
 MAX_CELLS = 4096
 
 
-def validate(path: Path, expected_rows: list[dict] | None = None) -> dict:
-    """Fail closed on changes to the canonical bilingual question or answer."""
+def validate_snapshot(path: Path, expected_rows: list[dict] | None = None) -> tuple[dict, tuple[str, ...], str]:
+    """Validate one bounded byte snapshot and return its approved IDs and digest."""
     if not path.is_file() or path.is_symlink() or path.stat().st_size > 2_000_000:
         raise ValueError("Invalid or oversized editorial worksheet")
     canonical = expected_rows if expected_rows is not None else rows_and_report()[0]
@@ -31,8 +33,13 @@ def validate(path: Path, expected_rows: list[dict] | None = None) -> dict:
     if len(expected) != len(canonical):
         raise ValueError("Canonical ID collision")
     seen = set()
+    approved_ids = []
     counts = collections.Counter()
-    with path.open("r", newline="", encoding="utf-8-sig") as stream:
+    with path.open("rb") as source_file:
+        snapshot = source_file.read(2_000_001)
+    if len(snapshot) > 2_000_000:
+        raise ValueError("Invalid or oversized editorial worksheet")
+    with io.StringIO(snapshot.decode("utf-8-sig"), newline="") as stream:
         reader = csv.DictReader(stream)
         if reader.fieldnames != FIELDS:
             raise ValueError("Review worksheet columns changed")
@@ -61,13 +68,14 @@ def validate(path: Path, expected_rows: list[dict] | None = None) -> dict:
                 raise ValueError("Rejected question needs editorial notes")
             if decision == "APPROVE":
                 counts["approved"] += 1
+                approved_ids.append(key)
             elif decision == "REJECT":
                 counts["rejected"] += 1
             else:
                 counts["pending"] += 1
     if seen != set(expected):
         raise ValueError("Missing editorial candidates")
-    return {
+    report = {
         "status": "VALIDATED_EDITORIAL_INPUT_NOT_PUBLISHED",
         "total": len(expected),
         "approved": counts["approved"],
@@ -78,6 +86,12 @@ def validate(path: Path, expected_rows: list[dict] | None = None) -> dict:
         "database_written": False,
         "requires_separate_publication_authorization": True,
     }
+    return report, tuple(approved_ids), hashlib.sha256(snapshot).hexdigest()
+
+
+def validate(path: Path, expected_rows: list[dict] | None = None) -> dict:
+    """Return the existing public summary without exposing candidate IDs."""
+    return validate_snapshot(path, expected_rows)[0]
 
 
 def main():

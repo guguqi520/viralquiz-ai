@@ -1,12 +1,15 @@
 """Staging requires complete review and never creates a publishable AI bank."""
 import csv
+import hashlib
 import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from free_editorial_packet import FIELDS, rows_and_report
 from stage_reviewed_free_candidates import prepare
+from validate_free_editorial_review import validate_snapshot
 
 
 class StageFreeReviewedTests(unittest.TestCase):
@@ -84,6 +87,29 @@ class StageFreeReviewedTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Browser-incompatible"):
             prepare(self.csv, self.output, altered)
         self.assertFalse(self.output.exists())
+
+    def test_replaced_worksheet_cannot_swap_approved_candidate(self):
+        self.complete()
+        original_digest = hashlib.sha256(self.csv.read_bytes()).hexdigest()
+
+        def replace_after_validation(path, expected_rows):
+            result = validate_snapshot(path, expected_rows)
+            # Same approval count but a different (previously rejected) ID.
+            self.rows[0]["editor_decision"] = "REJECT"
+            self.rows[0]["editor_notes"] = "Changed after validation"
+            self.rows[1]["editor_decision"] = "APPROVE"
+            self.save()
+            return result
+
+        with patch("stage_reviewed_free_candidates.validate_snapshot",
+                   side_effect=replace_after_validation):
+            prepare(self.csv, self.output, self.original)
+        staged = json.loads(self.output.read_text())
+        self.assertEqual(staged["proposed_items"][0]["candidate_id"],
+                         self.original[0]["candidate_id"])
+        self.assertEqual(staged["review_csv_sha256"], original_digest)
+        self.assertNotEqual(staged["review_csv_sha256"],
+                            hashlib.sha256(self.csv.read_bytes()).hexdigest())
 
     def test_forged_approval_cannot_stage(self):
         self.complete()
