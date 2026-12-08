@@ -123,6 +123,23 @@ Deno.test("new and legacy invoice subscription references are classified", () =>
   assert(legacy.subscriptionId === SUB, "Legacy invoice subscription ID missing");
 });
 
+Deno.test("conflicting modern and legacy invoice references never select a subscription", () => {
+  const conflicting = classifyVerifiedEvent(event("invoice.payment_failed", {
+    parent: { subscription_details: { subscription: "sub_Modern123" } },
+    subscription: "sub_Legacy123",
+  }), true);
+  assert(conflicting.type === "payment_review", "Financial review was skipped");
+  assert(conflicting.subscriptionId === null, "Conflicting webhook ID was trusted");
+  assert(conflicting.requiresFreshStripeFetch, "Fresh invoice verification was bypassed");
+  assert(conflicting.mayGrantAccess === false, "Conflicting invoice granted access");
+
+  const matching = classifyVerifiedEvent(event("invoice.payment_failed", {
+    parent: { subscription_details: { subscription: SUB } },
+    subscription: { id: SUB },
+  }), true);
+  assert(matching.subscriptionId === SUB, "Matching invoice references were lost");
+});
+
 Deno.test("reject other Stripe environment or malformed subscription ID", () => {
   const wrong = classifyVerifiedEvent(event("customer.subscription.updated",
     { id: SUB }, false), true);
