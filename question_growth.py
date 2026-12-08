@@ -115,10 +115,12 @@ def free_inventory(root: Path = ROOT) -> dict:
 
 
 def adult_public_inventory(root: Path = ROOT) -> int:
-    data = json.loads((root / "adult-questions.json").read_text(encoding="utf-8"))
-    if not isinstance(data.get("questions"), list):
-        raise ValueError("Invalid public adult bank")
-    return len(data["questions"])
+    """Adult/18+ education has moved to the server-side private library.
+
+    Never count offline legacy fixture files as public content. The public
+    site build intentionally excludes all retired 18+ question data.
+    """
+    return 0
 
 
 def load_private_history(path: Path) -> list[str]:
