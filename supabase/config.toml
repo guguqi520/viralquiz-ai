@@ -20,3 +20,8 @@ verify_jwt = false
 # Defaults to 503 until a dedicated test destination and durable ingestion exist.
 [functions.general-billing-test-webhook]
 verify_jwt = false
+
+# JWT-authenticated general-only TEST catalog diagnostic; all sensitive
+# Stripe API reads remain disabled without a separate server-side switch.
+[functions.general-billing-test-readiness]
+verify_jwt = true
