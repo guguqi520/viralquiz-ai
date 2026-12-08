@@ -18,6 +18,9 @@ import { makeRecurringPrivateTestLedger } from "./recurring-invoice-db-adapter.t
 import {recordVerifiedNegativeTestPass} from "./negative-pass-ingestion.ts";
 import {makeNegativePassStripeReads} from "./negative-pass-stripe-adapter.ts";
 import {makeNegativePassLedger} from "./negative-pass-db-adapter.ts";
+import {recordVerifiedGeneralTestCancellation} from "./recurring-cancellation-ingestion.ts";
+import {makeCancellationStripeReads} from "./recurring-cancellation-stripe-adapter.ts";
+import {makeCancellationLedger} from "./recurring-cancellation-db-adapter.ts";
 
 const cryptoProvider = Stripe.createSubtleCryptoProvider();
 const maxBytes = 262144;
@@ -31,7 +34,8 @@ Deno.serve(async (req: Request) => {
   if (Deno.env.get("GENERAL_TEST_WEBHOOK_DIAGNOSTICS_ENABLED") !== "true" &&
       Deno.env.get("GENERAL_TEST_PAID_PASS_INGEST_ENABLED") !== "true" &&
       Deno.env.get("GENERAL_TEST_RECURRING_INVOICES_INGEST_ENABLED") !== "true" &&
-      Deno.env.get("GENERAL_TEST_NEGATIVE_PASS_INGEST_ENABLED") !== "true")
+      Deno.env.get("GENERAL_TEST_NEGATIVE_PASS_INGEST_ENABLED") !== "true" &&
+      Deno.env.get("GENERAL_TEST_CANCELLATION_INGEST_ENABLED") !== "true")
     return new Response("Test intake disabled", { status: 503, headers });
 
   const key = Deno.env.get("GENERAL_STRIPE_TEST_SECRET_KEY") ?? "";
@@ -124,6 +128,22 @@ Deno.serve(async (req: Request) => {
     const outcome=await recordVerifiedNegativeTestPass({
       id:event.id,type:event.type,livemode:event.livemode,chargeId,
     },makeNegativePassStripeReads(new Stripe(key)),makeNegativePassLedger());
+    return paidPassHttpResponse(outcome,headers);
+  }
+
+  // TEST-only subscription cancellation, independently gated OFF by default.
+  // The Stripe-signed deleted event supplies only a subscription locator.
+  // Current Stripe subscription + customer and prior private paid invoice
+  // must be reverified before a durable, idempotent suppression is acknowledged.
+  if (Deno.env.get("GENERAL_TEST_CANCELLATION_INGEST_ENABLED")==="true" &&
+      decision==="test_billing_event_unprocessed" &&
+      event.type==="customer.subscription.deleted") {
+    const raw=event.data?.object as {id?:unknown}|undefined;
+    const subscriptionId=typeof raw?.id==="string"?raw.id:"";
+    const outcome=await recordVerifiedGeneralTestCancellation({
+      eventId:event.id,eventType:event.type,livemode:event.livemode,
+      subscriptionId,
+    },makeCancellationStripeReads(new Stripe(key)),makeCancellationLedger());
     return paidPassHttpResponse(outcome,headers);
   }
 
