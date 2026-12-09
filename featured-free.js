@@ -926,8 +926,8 @@ const FREE_FEATURED_QUESTIONS = [
     2
   ],
   [
-    "A locked door has two clues: the code is a two-digit multiple of 5 greater than 40, and the digits sum to 9. Which code works?",
-    "门锁密码是大于40的两位5的倍数，且两位数字之和为9。哪个符合？",
+    "A locked door has two clues: the code is a two-digit multiple of 5 greater than 40 but less than 60, and the digits sum to 9. Which code works?",
+    "门锁密码是大于40但小于60的两位5的倍数，且两位数字之和为9。哪个符合？",
     [
       "45|45",
       "50|50",
@@ -1527,7 +1527,7 @@ const FREE_FEATURED_EXPLANATIONS = new Map([
     ]
   ],
   [
-    "A locked door has two clues: the code is a two-digit multiple of 5 greater than 40, and the digits sum to 9. Which code works?",
+    "A locked door has two clues: the code is a two-digit multiple of 5 greater than 40 but less than 60, and the digits sum to 9. Which code works?",
     [
       "Multiples of five end in 0 or 5; among the choices, 45 sums to nine.",
       "5的倍数个位为0或5；选项中只有45同时满足4+5＝9。"
