@@ -31,7 +31,7 @@ jobs:
         with:
           node-version: '24'
       - name: Verify public-only native assets
-        run: python -m unittest tests.test_mobile_scaffold -v
+        run: python -m unittest tests.test_mobile_scaffold tests.test_mobile_storekit_plugin -v
       - name: Create iOS simulator project (no Apple signing)
         working-directory: mobile
         run: |
@@ -39,6 +39,11 @@ jobs:
           npm install --no-audit --no-fund
           npx cap add ios
           npx cap sync ios
+          python install_storekit.py
+      - name: Verify Xcode and simulator SDK
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphonesimulator --show-sdk-version
       - name: Build iOS simulator app, not an IPA
         working-directory: mobile/ios/App
         run: |

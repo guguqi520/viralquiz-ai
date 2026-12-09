@@ -1,0 +1,74 @@
+// Compiled in the generated Capacitor 9 SwiftUI application.
+// StoreKit 2 catalogue only; no purchase, transaction finishing or access grant.
+import StoreKit
+import Capacitor
+
+@objc(ViralQuizStoreKitPlugin)
+public final class ViralQuizStoreKitPlugin: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "ViralQuizStoreKitPlugin"
+    public let jsName = "ViralQuizBilling"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "readiness", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "queryProducts", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "purchase", returnType: CAPPluginReturnPromise)
+    ]
+
+    // Proposed StoreKit product identifiers; registration and sandbox QA
+    // must be completed independently of the web Stripe catalogue.
+    private static let expectedTypes: [String: Product.ProductType] = [
+        "general_premium_monthly_apple": .autoRenewable,
+        "general_premium_annual_apple": .autoRenewable,
+        "general_pass_3d_apple": .nonRenewable
+    ]
+
+    @objc public func readiness(_ call: CAPPluginCall) {
+        call.resolve([
+            "platform": "apple_storekit2",
+            "purchasesEnabled": false,
+            "serverVerificationRequired": true,
+            "clientEntitlementGranted": false,
+            "adultAccess": false
+        ])
+    }
+
+    @objc public func queryProducts(_ call: CAPPluginCall) {
+        Task { @MainActor in
+            do {
+                let expected = Self.expectedTypes
+                let products = try await Product.products(for: Array(expected.keys))
+                let available: [[String: Any]] = products.compactMap { product in
+                    guard let expectedType = expected[product.id],
+                          product.type == expectedType else { return nil }
+                    return [
+                        "id": product.id,
+                        "title": product.displayName,
+                        "displayPrice": product.displayPrice,
+                        "type": expectedType == .autoRenewable ? "subscription" : "non_renewing_subscription"
+                    ]
+                }.sorted { ($0["id"] as? String ?? "") < ($1["id"] as? String ?? "") }
+                let found = Set(available.compactMap { $0["id"] as? String })
+                call.resolve([
+                    "products": available,
+                    "missingProductIds": Set(expected.keys).subtracting(found).sorted(),
+                    "purchasesEnabled": false,
+                    "entitlementGranted": false,
+                    "adultAccess": false
+                ])
+            } catch {
+                call.reject("storekit_catalog_unavailable")
+            }
+        }
+    }
+
+    @objc public func purchase(_ call: CAPPluginCall) {
+        call.reject("native_purchase_release_not_approved")
+    }
+}
+
+// Capacitor 9 hosts the bridge controller from its SwiftUI entry point.
+final class VQStoreKitBridgeViewController: CAPBridgeViewController {
+    override func capacitorDidLoad() {
+        super.capacitorDidLoad()
+        bridge?.registerPluginInstance(ViralQuizStoreKitPlugin())
+    }
+}
