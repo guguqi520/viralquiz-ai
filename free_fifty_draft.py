@@ -46,6 +46,12 @@ def ledger(root: Path) -> dict:
     data = json.loads(path.read_text()) if path.is_file() else {"schema_version": 1, "days": {}}
     if data.get("schema_version") != 1 or not isinstance(data.get("days"), dict):
         raise ValueError("Invalid fifty-question budget ledger")
+    fingerprints = data.get("fingerprints", [])
+    if not isinstance(fingerprints, list) or len(fingerprints) > 5000 or len(fingerprints) != len(set(fingerprints)) or any(
+        not isinstance(item, str) or not re.fullmatch(r"[0-9a-f]{64}", item)
+        for item in fingerprints
+    ):
+        raise ValueError("Invalid previous unpublished free draft fingerprint history")
     for key, row in data["days"].items():
         if not valid_day(key) or not isinstance(row, dict) or row.get("reserved_usd") != RESERVED_DAY_USD or row.get("state") not in ("reserved", "generated", "failed"):
             raise ValueError("Invalid reserved daily spend record")
@@ -173,6 +179,8 @@ def generate(root: Path = ROOT, day: str | None = None, confirm_paid: bool = Fal
     (root / LEDGER).write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
     sender = sender or urllib.request.urlopen
     known = public_baseline(root)
+    previous_fingerprints = set(state.get("fingerprints", []))
+    newly_generated_fingerprints = set()
     generated = []
     used_usd = 0.0
     for i, payload in enumerate(bodies):
@@ -194,7 +202,13 @@ def generate(root: Path = ROOT, day: str | None = None, confirm_paid: bool = Fal
         for chunk in (candidates[:5], candidates[5:]):
             accepted = validated_rows(chunk, known)
             for q in accepted:
-                known.update(clean(v) for v in q["question"])
+                for text in q["question"]:
+                    normalized = clean(text)
+                    fingerprint = hashlib.sha256(normalized.encode("utf-8")).hexdigest()
+                    if fingerprint in previous_fingerprints or fingerprint in newly_generated_fingerprints:
+                        raise ValueError("Free draft repeated a previously generated question")
+                    newly_generated_fingerprints.add(fingerprint)
+                    known.add(normalized)
             generated.extend(accepted)
     if len(generated) != TARGET:
         raise ValueError("Not all fifty drafts passed strict checks")
@@ -205,6 +219,7 @@ def generate(root: Path = ROOT, day: str | None = None, confirm_paid: bool = Fal
         "estimated_api_cost_usd": round(used_usd, 6),
     }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     row["state"] = "generated"
+    state["fingerprints"] = sorted(previous_fingerprints | newly_generated_fingerprints)
     (root / LEDGER).write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
     return {"drafted": TARGET, "published": False, "estimated_api_cost_usd": round(used_usd, 6)}
 
