@@ -34,7 +34,7 @@ class PublicLibraryWebTests(unittest.TestCase):
         self.assertIn('id="language"',page)
         self.assertIn('id="timer"',page)
         self.assertIn('cache:"no-cache"',script)
-        self.assertIn("Still think that was easy?",home)
+        self.assertIn("Too easy? Go again.",home)
         self.assertNotIn("stripe.checkout",page.lower())
         self.assertNotIn("supabase.co",page)
         self.assertNotIn("adult-questions.json",page)
