@@ -56,6 +56,14 @@ jobs:
           git add -- .free-fifty-state/ledger.json
           git commit -m "Reserve capped unpublished free AI draft attempt for ${GITHUB_RUN_ID}"
           git push origin HEAD:main
+          # Recheck the committed reservation before any paid request.
+          # The runner must use the SHA containing this day's budget ledger;
+          # it cannot still be checked out at the pre-reservation commit.
+          git fetch origin main
+          if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
+            echo 'Reservation head is not latest main; no paid request.'
+            exit 1
+          fi
           echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - name: Generate exactly fifty free-only unpublished candidate questions
         id: generate
