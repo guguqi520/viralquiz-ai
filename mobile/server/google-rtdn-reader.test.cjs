@@ -28,6 +28,8 @@ test('authenticated subscription only schedules exact token reconciliation',asyn
  assert.equal(e.entitlementGranted,false);assert.equal(e.adultAccess,false);assert.equal(e.acknowledge,false);
  assert.ok(!JSON.stringify(e).includes(token));assert.ok(!JSON.stringify(e).includes(jwt));
  assert.deepEqual(await f.read(),e);assert.equal(f.calls(),2);
+ f.notification.subscriptionNotification.notificationType=21;
+ assert.equal((await f.read()).action,'reconcile_purchase');
 });
 test('rejects spoofed auth claims before accepting even correct payload',async()=>{
  const mutations=[c=>c.email='bad@example.invalid',c=>c.email_verified='true',c=>c.aud='wrong',c=>c.iss='wrong',
@@ -71,7 +73,13 @@ test('transport test never grants and refund review requires manual handling',as
  const f=fixture();delete f.notification.subscriptionNotification;f.notification.testNotification={version:'1.0'};
  const e=await f.read();assert.equal(e.action,'record_transport_test');assert.equal(e.acknowledge,false);assert.equal(e.entitlementGranted,false);
  delete f.notification.testNotification;f.notification.pendingRefundReviewNotification={};
- assert.equal((await f.read()).reason,'manual_refund_review_required');
+ assert.equal((await f.read()).reason,'invalid_refund_review');
+ f.notification.pendingRefundReviewNotification={version:'1.0',pendingRefundToken:token,
+  orderId:'GPA.1234-5678-9012-34567',refundReason:7};
+ const review=await f.read();assert.equal(review.verified,true);
+ assert.equal(review.action,'manual_refund_review_required');assert.equal(review.acknowledge,false);
+ assert.ok(!JSON.stringify(review).includes(token));
+
 });
 test('production Google SDK rejects malformed signed token (no real credentials)',async()=>{
  const reader=createGoogleRtdnReader(config);
