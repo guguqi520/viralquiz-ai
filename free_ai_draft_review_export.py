@@ -45,15 +45,18 @@ def convert(source: Path, destination: Path, root: Path) -> dict:
     known = {clean(q) for q in
              inventory["existing_stems"] + inventory["existing_translated_stems"]}
     candidates = payload.get("questions")
-    expected = 50 if source.name.startswith("free-fifty-") else 5
-    if not isinstance(candidates, list) or len(candidates) != expected:
+    is_fifty = source.name.startswith("free-fifty-")
+    maximum = 50 if is_fifty else 5
+    if (not isinstance(candidates, list) or
+            not (1 <= len(candidates) <= maximum if is_fifty
+                 else len(candidates) == 5)):
         raise ValueError("Wrong count for unpublished free AI draft")
     questions = []
-    for start in range(0, expected, 5):
-        batch = validated_rows(candidates[start:start + 5], known)
-        questions.extend(batch)
-        for item in batch:
-            known.update(clean(text) for text in item["question"])
+    for item in candidates:
+        accepted = validated_rows([item], known, expected_count=1)
+        questions.extend(accepted)
+        for row in accepted:
+            known.update(clean(text) for text in row["question"])
     digest = hashlib.sha256(raw).hexdigest()
     rows = []
     for position, item in enumerate(questions, 1):
