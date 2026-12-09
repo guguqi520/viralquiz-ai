@@ -377,6 +377,30 @@ class EditorialDraftSafety(unittest.TestCase):
         a, b, c = [json.loads((qg.ROOT / "drafts" /
             f"free-candidates-2026-12-08-{suffix}.json").read_text(encoding="utf-8"))["questions"]
             for suffix in "abc"]
+        counters = a[34]
+        self.assertIn("uniformly at random", counters["question"][0])
+        self.assertIn("等概率", counters["question"][1])
+        self.assertEqual(Fraction(counters["options"][counters["correct"]][0].rstrip("%")) / 100,
+                         Fraction(3, 10))
+        coin = a[35]
+        self.assertIn("independently", coin["question"][0])
+        self.assertIn("独立", coin["question"][1])
+        sequences = list(itertools.product("HT", repeat=4))
+        self.assertEqual(int(coin["options"][coin["correct"]][0]),
+                         sum(s.count("H") == 2 for s in sequences))
+        balls = a[42]
+        self.assertIn("uniformly at random without replacement", balls["question"][0])
+        self.assertIn("等概率、不放回", balls["question"][1])
+        draws = list(itertools.combinations("wwbbb", 2))
+        self.assertEqual(Fraction(balls["options"][balls["correct"]][0]),
+                         Fraction(sum(x == y == "w" for x, y in draws), len(draws)))
+        taps = b[38]
+        self.assertIn("Starting with the tank empty", taps["question"][0])
+        self.assertIn("no water escaping", taps["question"][0])
+        self.assertIn("没有漏水", taps["question"][1])
+        minutes = 60 / (Fraction(1, 4) + Fraction(1, 6))
+        self.assertEqual(taps["options"][taps["correct"]][0],
+                         f"{minutes // 60} hours {minutes % 60} minutes")
         clock = a[36]
         self.assertIn("per real hour", clock["question"][0])
         self.assertIn("实际小时", clock["question"][1])

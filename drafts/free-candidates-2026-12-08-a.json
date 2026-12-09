@@ -1096,8 +1096,8 @@
       "category": "logic",
       "audience_tag": "general",
       "question": [
-        "A bag contains seven red and three yellow counters. What is the chance of drawing a yellow counter at random?",
-        "袋中有7枚红色和3枚黄色筹码，随机取出一枚黄色筹码的概率是多少？"
+        "A bag contains seven red and three yellow counters of equal size. One counter is drawn uniformly at random. What is the probability it is yellow?",
+        "袋中有7枚红色和3枚黄色的同样大小筹码，等概率随机取出一枚，取到黄色筹码的概率是多少？"
       ],
       "options": [
         [
@@ -1128,8 +1128,8 @@
       "category": "logic",
       "audience_tag": "general",
       "question": [
-        "A fair coin is tossed four times. How many equally likely sequences contain exactly two heads?",
-        "一枚公平硬币投掷4次。有多少种等可能序列恰好包含两次正面？"
+        "A fair coin is tossed four times independently. How many of the 16 possible sequences contain exactly two heads?",
+        "一枚公平硬币独立投掷4次，16种可能序列中有多少种恰好包含两次正面？"
       ],
       "options": [
         [
@@ -1352,8 +1352,8 @@
       "category": "logic",
       "audience_tag": "general",
       "question": [
-        "An opaque bag has two white and three black balls. Two are drawn without replacement. What is the probability both are white?",
-        "不透明袋中有2个白球和3个黑球，不放回地连续取出两球。两球均为白球的概率是多少？"
+        "An opaque bag has two white and three black balls of equal size. Two are drawn uniformly at random without replacement. What is the probability both are white?",
+        "不透明袋中有2个白球和3个黑球，大小相同。等概率、不放回地随机抽取两球，两球均为白球的概率是多少？"
       ],
       "options": [
         [
