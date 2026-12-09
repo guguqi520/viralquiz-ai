@@ -65,6 +65,8 @@ test("identical stems with changed options, correct answers or categories cannot
   k===0?["A","B","C","D"]:["D","C","B","A"],
   (i+k)%4
  ])}));
+ variants[1].q.push(["A distinct trivia category puzzle", "独立知识题", ["A","B","C","D"], 1]);
+ variants[2].q.push(["A distinct featured category puzzle", "独立精选题", ["A","B","C","D"], 2]);
  const deck=adaptive.create(variants,"2026-12-09","duplicate-stem-check");
  assert.ok(deck);
  const seen=[];
@@ -74,7 +76,7 @@ test("identical stems with changed options, correct answers or categories cannot
   seen.push(item.q[0].normalize("NFKC").trim().toLowerCase());
  }
  assert.equal(new Set(seen).size,5);
- assert.equal(deck.remaining(),3,"The 24 variants should count as eight distinct puzzles.");
+ assert.equal(deck.remaining(),5,"The 26 variants should count as ten distinct puzzles.");
 });
 test("public homepage adaptive integration does not introduce paid API/adult sources",()=>{
  const homepage=fs.readFileSync(new URL("../index.html",import.meta.url),"utf8");
