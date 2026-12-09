@@ -171,7 +171,8 @@ def generate(root: Path = ROOT, day: str | None = None, confirm_paid: bool = Fal
     if not key.startswith("sk-"):
         raise ValueError("OpenAI API key unavailable")
     output = root / "drafts" / f"free-fifty-{day}.json"
-    if output.exists():
+    recovery = root / "drafts" / f"free-fifty-recovery-{day}.json"
+    if output.exists() or recovery.exists():
         raise ValueError("Daily fifty draft already present")
     bodies = [request(day, i) for i in range(BATCH_COUNT)]
     # Reservation is consumed before any network call and never automatically retried.
@@ -218,6 +219,24 @@ def generate(root: Path = ROOT, day: str | None = None, confirm_paid: bool = Fal
             newly_generated_fingerprints.update(hashes)
             known.update(new_keys)
             generated.append(q)
+        # The paid request has already happened. Preserve successfully
+        # validated unpublished questions after EVERY completed batch so a
+        # later timeout cannot erase paid work. This is recovery-only data:
+        # neither editorial release tooling nor the public site accepts it.
+        if generated:
+            recovery.parent.mkdir(parents=True, exist_ok=True)
+            recovery.write_text(json.dumps({
+                "schema_version": 1, "audience": "free",
+                "status": "INCOMPLETE_FREE_AI_DRAFT_RECOVERY_NOT_PUBLISHABLE",
+                "publication_authorized": False,
+                "requires_manual_recovery_review": True,
+                "date": day, "requested_count": TARGET,
+                "completed_batches": i + 1,
+                "accepted_count": len(generated),
+                "rejected_count": rejected,
+                "questions": generated,
+                "estimated_api_cost_usd": round(used_usd, 6),
+            }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     if not generated:
         raise ValueError("All generated candidates rejected; no review artifact")
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -231,6 +250,7 @@ def generate(root: Path = ROOT, day: str | None = None, confirm_paid: bool = Fal
     row["state"] = "generated"
     state["fingerprints"] = sorted(previous_fingerprints | newly_generated_fingerprints)
     (root / LEDGER).write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
+    recovery.unlink(missing_ok=True)  # Final complete draft supersedes recovery.
     return {"drafted": len(generated), "rejected": rejected, "target": TARGET, "published": False, "estimated_api_cost_usd": round(used_usd, 6)}
 
 
