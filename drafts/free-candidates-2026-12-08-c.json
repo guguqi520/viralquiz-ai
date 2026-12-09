@@ -1000,7 +1000,7 @@
       "category": "trivia",
       "audience_tag": "general",
       "question": [
-        "Why does a solar-powered calculator sometimes stop operating when its light sensor is covered?",
+        "Why does a solar-powered calculator sometimes stop operating when its photovoltaic cell is covered?",
         "太阳能计算器的光电池被遮住时有时会停止工作，原因是什么？"
       ],
       "options": [
@@ -1512,8 +1512,8 @@
       "category": "logic",
       "audience_tag": "general",
       "question": [
-        "On a balanced beam, a 6 kg mass hangs 2 metres left of the pivot. At what distance to the right must a 4 kg mass hang to balance it?",
-        "平衡梁支点左侧2米处悬挂6千克重物，右侧4千克重物应悬挂在距支点多远处？"
+        "A beam is balanced on its pivot before any weights are added. A 6 kg mass hangs 2 metres left of the pivot. How far to the right must a 4 kg mass hang to restore balance?",
+        "一根梁在未挂重物时已在支点处平衡。现于支点左侧2米处悬挂6千克重物。右侧4千克重物应挂在距支点多远处，才能恢复平衡？"
       ],
       "options": [
         [
