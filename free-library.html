@@ -16,7 +16,7 @@ button:disabled{opacity:.55;cursor:not-allowed}.secondary{background:#304263;col
 .category{text-align:left;background:#263655;border:1px solid #607292;color:#fff;min-height:100px}
 .category b{display:block;font-size:22px}.category span{font-size:13px;color:#d2daea}
 .choices{display:grid;gap:10px}.choices button{text-align:left;background:#304263;color:white}
-.choices button.correct{background:#b9f77a;color:#122318}.choices button.incorrect{background:#a52e4e;color:white}
+.choices button.correct{background:#b9f77a;color:#122318}.choices button.incorrect{background:#a52e4e;color:white}.round-preferences{margin:20px 0}.round-size[aria-pressed="true"]{background:#b9f77a;color:#122318}.round-size[aria-pressed="false"]{background:#304263;color:white}#timer.urgent{color:#ffb2ae;font-weight:800}
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
 .bar{height:9px;background:#384965;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:#b9f77a}
 #message{min-height:24px}#quiz[hidden],#result[hidden],#category-list[hidden]{display:none}button:focus-visible{outline:3px solid #fff;outline-offset:3px}
@@ -24,16 +24,23 @@ button:disabled{opacity:.55;cursor:not-allowed}.secondary{background:#304263;col
 </style>
 </head>
 <body><main>
-<header><strong>⚡ ViralQuiz AI</strong><a href="./">← All games</a></header>
+<header><strong>⚡ ViralQuiz AI</strong><div class="actions"><button id="language" class="secondary" type="button" aria-label="Switch language">中文</button><a id="home-link" href="./">← All games</a></div></header>
 <section class="panel">
-<h1>Explore the free question library</h1>
-<p class="muted">There are more puzzles than the five you see in a round. Pick a category, play five, then continue with a different set. These are existing published questions, not newly AI-generated today.</p>
+<h1 id="page-heading">Explore the free question library</h1>
+<p id="page-intro" class="muted">There are more puzzles than five in a category. Pick a category and play as many rounds as you like. This is already-published Free content, not newly generated AI questions.</p>
 <p id="message" role="status" aria-live="polite">Loading published free categories…</p>
+<div class="round-preferences">
+<strong id="round-label">Choose your round</strong>
+<div class="actions" role="group" aria-label="Questions per round">
+<button id="round-5" class="round-size" type="button" data-count="5" aria-pressed="true">5 · Quick</button>
+<button id="round-10" class="round-size secondary" type="button" data-count="10" aria-pressed="false">10 · Standard</button>
+<button id="round-20" class="round-size secondary" type="button" data-count="20" aria-pressed="false">20 · Marathon</button>
+</div></div>
 <div id="category-list" class="grid" hidden></div>
 </section>
 <section id="quiz" class="panel" hidden>
 <div class="actions"><button id="back" class="secondary">← Categories</button><span id="progress" class="muted"></span></div>
-<div class="bar" aria-hidden="true"><i id="progress-bar"></i></div>
+<div class="bar" aria-hidden="true"><i id="progress-bar"></i></div><p id="timer" role="timer" aria-live="off" class="muted">Time left: 20s</p>
 <h2 id="question"></h2>
 <div id="choices" class="choices"></div>
 <p id="feedback" role="status"></p>
@@ -41,166 +48,9 @@ button:disabled{opacity:.55;cursor:not-allowed}.secondary{background:#304263;col
 </section>
 <section id="result" class="panel" hidden>
 <h2 id="score"></h2><p id="result-note"></p>
-<div class="actions"><button id="more">Play 5 more from this bank →</button><button id="return" class="secondary">Choose another category</button></div>
+<div class="actions"><button id="more">Play more from this bank →</button><button id="return" class="secondary">Choose another category</button></div>
 </section>
 <footer class="muted">Free play, no account or payment required. This public library excludes all Premium and adult material. Questions without a scored answer remain in their own entertainment games.</footer>
 </main>
-<script>
-"use strict";
-(()=>{
- const root="free-catalog/";
- const byId=id=>document.getElementById(id);
- const allowed=/^(logic|trivia|visual|featured|ai)$/;
- const filePattern=/^(logic|trivia|visual|featured|ai)-[0-9]{4}\.json$/;
- const labels={logic:"🧠 Logic",trivia:"🌍 Trivia",visual:"👀 Visual",featured:"🧩 Curated riddles",ai:"✨ Published AI"};
- let catalog=null,category=null,bank=[],round=[],index=0,score=0,answered=false;
- const history=new Map();
- const show=(id,visible)=>byId(id).hidden=!visible;
- const status=text=>{byId("message").textContent=text};
- const jsonFetch=async(url,maxBytes)=>{
-  const response=await fetch(url,{cache:"no-cache",redirect:"error"});
-  if(!response.ok)throw Error("Published free questions not available.");
-  const raw=await response.arrayBuffer();
-  if(raw.byteLength>maxBytes)throw Error("Unexpectedly large free catalog file.");
-  return raw;
- };
- const decode=raw=>JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(raw));
- const sha256=async raw=>{
-  if(!crypto?.subtle)throw Error("Your browser needs a secure connection to verify questions.");
-  const bytes=await crypto.subtle.digest("SHA-256",raw);
-  return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,"0")).join("");
- };
- const validQuestion=q=>Array.isArray(q)&&q.length===4&&
-  typeof q[0]==="string"&&typeof q[1]==="string"&&
-  q[0].length>0&&Array.isArray(q[2])&&
-  q[2].length>=2&&q[2].length<=16&&
-  Number.isInteger(q[3])&&q[3]>=0&&q[3]<q[2].length&&
-  q[2].every(s=>typeof s==="string"&&s.length>0&&s.length<=350);
- function shuffle(items){const a=[...items];for(let i=a.length-1;i>0;i--){
-  const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];
- }return a;}
- async function start(selected){
-  if(!allowed.test(selected)||!catalog?.categories?.[selected])return;
-  category=selected;
-  status("Opening "+labels[selected]+"…");
-  show("quiz",false);show("result",false);
-  try{
-   // Each category is fetched only when chosen, not on homepage load.
-   const pointers=catalog.categories[selected].shards;
-   if(!Array.isArray(pointers)||pointers.length<1||pointers.length>150)throw Error("Invalid public category manifest");
-   const rows=[],ids=new Set();
-   for(const item of pointers){
-    if(!filePattern.test(item.name)||!item.name.startsWith(selected+"-")||
-       !/^[a-f0-9]{64}$/.test(item.sha256)||!Number.isInteger(item.count)||
-       item.count<1||item.count>250)throw Error("Invalid published question pointer");
-    const raw=await jsonFetch(root+item.name,180000);
-    if(await sha256(raw)!==item.sha256)throw Error("Published question digest mismatch");
-    const payload=decode(raw);
-    if(payload.audience!=="free"||payload.category!==selected||
-       payload.schema_version!==1||!Array.isArray(payload.rows)||
-       payload.rows.length!==item.count)throw Error("Unexpected public question category");
-    for(const entry of payload.rows){
-     if(entry.free_only!==true||typeof entry.id!=="string"||
-        !entry.id.startsWith(selected+"-")||ids.has(entry.id)||!validQuestion(entry.question))
-       throw Error("Untrusted free question row");
-     ids.add(entry.id);rows.push(entry);
-    }
-   }
-   if(rows.length!==catalog.categories[selected].question_count||rows.length<5)throw Error("Incomplete category");
-   bank=rows;deal();
-   status(labels[selected]+" · "+rows.length+" existing public questions · five per round");
-  }catch(error){status(error.message||"Unable to load this category");show("quiz",false)}
- }
- function deal(){
-  if(!category||bank.length<5)return;
-  let seen=history.get(category)||new Set();
-  const unseen=shuffle(bank.filter(x=>!seen.has(x.id)));
-  round=unseen.slice(0,5);
-  if(round.length<5){
-   seen=new Set();
-   for(const q of round)seen.add(q.id);
-   for(const q of shuffle(bank)){
-    if(round.length>=5)break;
-    if(!seen.has(q.id)){round.push(q);seen.add(q.id)}
-   }
-  }else for(const q of round)seen.add(q.id);
-  history.set(category,seen);
-  index=0;score=0;answered=false;
-  show("result",false);show("quiz",true);render();
- }
- function render(){
-  answered=false;
-  const item=round[index];
-  byId("progress").textContent=(index+1)+"/5 · "+labels[category];
-  byId("progress-bar").style.width=((index+1)*20)+"%";
-  byId("question").textContent=item.question[0];
-  byId("choices").replaceChildren();
-  byId("feedback").textContent="";
-  show("next",false);
-  item.question[2].forEach((option,i)=>{
-   const button=document.createElement("button");
-   button.type="button";
-   button.textContent=option.split("|")[0]||option;
-   button.addEventListener("click",()=>choose(i));
-   byId("choices").append(button);
-  });
- }
- function choose(pick){
-  if(answered)return;
-  answered=true;
-  const correct=round[index].question[3];
-  if(pick===correct)score++;
-  [...byId("choices").children].forEach((button,i)=>{
-   button.disabled=true;
-   if(i===correct)button.classList.add("correct");
-   else if(i===pick)button.classList.add("incorrect");
-  });
-  byId("feedback").textContent=pick===correct?
-   "Nice! You spotted it.":"Not quite, but now you know which one wins.";
-  byId("next").textContent=index===4?"See score →":"Next question →";
-  show("next",true);
- }
- function advance(){
-  if(!answered)return;
-  index++;
-  if(index<5)return render();
-  show("quiz",false);show("result",true);
-  byId("score").textContent="Your score: "+score+"/5";
-  byId("result-note").textContent=score===5?"Perfect! Time for a harder round.":score>=3?
-    "Good work! There are more puzzles waiting.":"Keep exploring — the next five might suit you better.";
- }
- async function load(){
-  try{
-   const manifest=decode(await jsonFetch(root+"manifest.json",85000));
-   if(manifest.schema_version!==1||manifest.audience!=="free"||
-      manifest.contains_premium!==false||manifest.contains_adult!==false||
-      manifest.status!=="PUBLIC_ONLY_CATALOG_STAGE_NOT_DEPLOYED"||
-      manifest.publication_authorized!==false||
-      !manifest.categories||typeof manifest.categories!=="object")throw Error("Invalid public-only manifest");
-   catalog=manifest;
-   const area=byId("category-list");
-   for(const key of Object.keys(manifest.categories)){
-    if(!allowed.test(key))throw Error("Unexpected public category");
-    const info=manifest.categories[key];
-    if(!Number.isInteger(info.question_count)||info.question_count<5)throw Error("Invalid category total");
-    const button=document.createElement("button");
-    button.className="category";
-    const bold=document.createElement("b");bold.textContent=labels[key];
-    const sub=document.createElement("span");sub.textContent=info.question_count+" questions · 5 per round";
-    button.append(bold,sub);
-    button.addEventListener("click",()=>start(key));
-    area.append(button);
-   }
-   if(!area.childElementCount)throw Error("No free categories yet");
-   show("category-list",true);
-   status(manifest.question_count+" unique scored public questions · choose a category");
-  }catch(error){status(error.message||"The library is currently unavailable")}
- }
- byId("back").addEventListener("click",()=>{show("quiz",false);status("Choose another free category")});
- byId("next").addEventListener("click",advance);
- byId("more").addEventListener("click",deal);
- byId("return").addEventListener("click",()=>{show("result",false);status("Choose another free category")});
- load();
-})();
-</script>
+<script src="free-library-player.js?v=1" defer></script>
 </body></html>
