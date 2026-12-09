@@ -23,6 +23,7 @@ export interface GeneralReadPolicyInput {
 }
 export interface GeneralReadPolicyResult {
   canRead:false;
+  prerequisitesSatisfied:boolean;
   contentDelivered:false;
   adultAccess:false;
   entitlementGranted:false;
@@ -30,7 +31,7 @@ export interface GeneralReadPolicyResult {
   mode:"design_only";
 }
 const denied=():GeneralReadPolicyResult=>({
-  canRead:false,contentDelivered:false,adultAccess:false,
+  canRead:false,prerequisitesSatisfied:false,contentDelivered:false,adultAccess:false,
   entitlementGranted:false,reason:"not_authorized",mode:"design_only",
 });
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -62,5 +63,5 @@ export function evaluateGeneralPremiumRead(input:GeneralReadPolicyInput):General
      input.generalContentReleaseEnabled!==true ||
      input.separateOrdinaryAuthorizationApproved!==true)
     return denied();
-  return denied();
+  return {...denied(),prerequisitesSatisfied:true};
 }
