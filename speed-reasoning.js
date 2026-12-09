@@ -50,15 +50,28 @@
   `数字转轮初始为${start}。连续三轮：把当前数字乘${mult}、加${add}，再取除以${mod}的余数。最后显示多少？`,answer.opts,answer.correct];
  }
  const codeSums=[7,10,11,13,14,15];
- const grids=[[4,3,2,1],[4,4,2,2],[5,3,3,1],[5,4,2,2],[3,5,1,3],[6,3,3,1]];
- const wheels=[[3,4,2,11],[7,3,4,13],[2,5,1,11],[8,4,3,13],[5,3,2,17],[6,5,2,17]];
  function build(seed){
   const rng=random(hash(String(seed).slice(0,120)));
   const generated=[];
   codeSums.forEach(n=>generated.push(code(n,rng)));
-  grids.forEach(args=>generated.push(routes(...args,rng)));
+  const gridKeys=new Set();
+  while(gridKeys.size<6){
+   const w=3+Math.floor(rng()*4),h=3+Math.floor(rng()*4);
+   const bx=1+Math.floor(rng()*(w-1)),by=1+Math.floor(rng()*(h-1));
+   const key=[w,h,bx,by].join(":");
+   if(gridKeys.has(key))continue;
+   gridKeys.add(key);generated.push(routes(w,h,bx,by,rng));
+  }
   for(const n of [5,6])generated.push(lineups(n,rng));
-  wheels.forEach(args=>generated.push(codewheel(...args,rng)));
+  const wheelKeys=new Set();
+  while(wheelKeys.size<6){
+   const mod=[11,13,17,19][Math.floor(rng()*4)];
+   const start=1+Math.floor(rng()*(mod-1));
+   const mult=2+Math.floor(rng()*5),add=1+Math.floor(rng()*7);
+   const key=[start,mult,add,mod].join(":");
+   if(wheelKeys.has(key))continue;
+   wheelKeys.add(key);generated.push(codewheel(start,mult,add,mod,rng));
+  }
   // Make each session's ordering unpredictable without changing answer validity.
   for(let i=generated.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[generated[i],generated[j]]=[generated[j],generated[i]];}
   return generated;
