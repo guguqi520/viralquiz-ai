@@ -15,6 +15,7 @@ on:
       - 'general_test_receipt_reconciliation.py'
       - 'general_go_live_readiness.py'
       - 'general_live_evidence_contract.py'
+      - 'supabase/functions/general-live-webhook/**'
       - 'tests/test_general*.py'
       - 'mobile/**'
       - 'tests/native_purchase_contract_test.cjs'
@@ -57,7 +58,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Verify live checkout stays blocked until true entitlement evidence
-        run: python -m unittest tests.test_general_test_receipt_reconciliation tests.test_general_launch_evidence tests.test_general_live_readiness tests.test_general_live_evidence_contract -v
+        run: python -m unittest tests.test_general_test_receipt_reconciliation tests.test_general_launch_evidence tests.test_general_live_readiness tests.test_general_live_evidence_contract tests.test_general_live_webhook_shell -v
       - name: Report current live launch blockers (read-only)
         run: python general_go_live_readiness.py
 
