@@ -222,7 +222,7 @@ def verify(url: str, destination: Path, attempts=6, delay=10, fetch=fetch_bytes)
                 if digest(fetch(urljoin(base, name) + suffix)) != expected['files'][name]['sha256']:
                     raise ValueError(f'The live {name} does not match this deployment')
             return {'status': 'verified', 'version': expected['version'], 'commit': expected['commit'],
-                    'verified_files': sorted(VERIFY_FILES & expected['files'].keys())}
+                    'verified_files': sorted(targets)}
         except Exception as error:
             last_error = error
             print(f'Deployment verification attempt {attempt + 1}/{attempts}: {type(error).__name__}', flush=True)
