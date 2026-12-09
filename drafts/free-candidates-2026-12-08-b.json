@@ -1128,8 +1128,8 @@
       "category": "logic",
       "audience_tag": "general",
       "question": [
-        "A workshop makes 18 pieces per hour, but 1 out of every 9 is rejected. Over five hours, how many usable pieces remain?",
-        "工坊每小时生产18件，每9件中恰有1件不合格。5小时后有多少合格品？"
+        "A workshop produces exactly 18 pieces each hour for five hours. Exactly one piece in each group of nine is rejected. How many usable pieces remain?",
+        "工坊连续5小时每小时恰好生产18件，每组9件中恰有1件不合格。最后有多少合格品？"
       ],
       "options": [
         [
@@ -1416,8 +1416,8 @@
       "category": "trivia",
       "audience_tag": "general",
       "question": [
-        "An object floats motionless in water without touching the container. How does the buoyant force compare with its weight?",
-        "物体静止漂浮在水中且不接触容器，浮力与重力的大小关系是什么？"
+        "An object floats motionless in still water. Gravity and buoyancy are the only forces acting on it. How does the buoyant force compare with its weight?",
+        "物体静止漂浮在静水中，仅受重力和浮力作用。浮力与重力的大小关系是什么？"
       ],
       "options": [
         [
@@ -1448,8 +1448,8 @@
       "category": "logic",
       "audience_tag": "general",
       "question": [
-        "A password consists of exactly two different letters from five available letters followed by one digit from 0 to 9. How many passwords exist?",
-        "密码由5个可用字母中的两个不同字母，再加0至9中的一个数字构成，有多少种密码？"
+        "A three-character password has two different letters chosen from five available letters in its first two positions, and a digit from 0 to 9 in its last position. How many passwords are possible?",
+        "一个三字符密码的前两位是从5个可用字母中选出的两个不同字母，最后一位是0至9中的一个数字。有多少种密码？"
       ],
       "options": [
         [
@@ -1512,8 +1512,8 @@
       "category": "trivia",
       "audience_tag": "general",
       "question": [
-        "Why is alternating current commonly transmitted at high voltage over long distances for the same delivered power?",
-        "在传输相同功率时，为什么远距离输电常使用高压交流电？"
+        "For a fixed real power, power factor and wire resistance, why does transmitting AC at higher voltage reduce heating losses in the wires?",
+        "在实功率、功率因数和导线电阻固定时，为什么提高交流输电电压可以减少导线发热损耗？"
       ],
       "options": [
         [
@@ -1535,8 +1535,8 @@
       ],
       "correct": 2,
       "explanation": [
-        "For a given real power and power factor, lower current reduces resistive heating losses.",
-        "实功率与功率因数固定时，较低电流可减少电阻发热损耗。"
+        "At fixed real power and power factor, increasing RMS voltage reduces RMS current. Resistive power loss equals current squared times resistance (I²R).",
+        "在实功率和功率因数固定时，提高电压有效值可降低电流有效值。电阻发热功率等于电流有效值的平方乘电阻（I²R）。"
       ],
       "difficulty": "hard"
     },

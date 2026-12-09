@@ -603,6 +603,30 @@ class EditorialDraftSafety(unittest.TestCase):
         self.assertIn("同时", tokens["question"][1])
         self.assertEqual(Fraction(tokens["options"][tokens["correct"]][0]),
                          Fraction(sum(n % 3 == 0 or n % 4 == 0 for n in range(1, 13)), 12))
+        workshop = b[35]
+        self.assertIn("exactly 18 pieces", workshop["question"][0])
+        self.assertIn("Exactly one piece", workshop["question"][0])
+        self.assertIn("恰有1件", workshop["question"][1])
+        self.assertEqual(int(workshop["options"][workshop["correct"]][0]),
+                         18 * 5 - (18 * 5 // 9))
+        float_question = b[44]
+        self.assertIn("only forces", float_question["question"][0])
+        self.assertIn("仅受重力和浮力", float_question["question"][1])
+        self.assertEqual(float_question["options"][float_question["correct"]][0],
+                         "They are equal")
+        password = b[45]
+        self.assertIn("last position", password["question"][0])
+        self.assertIn("最后一位", password["question"][1])
+        codes = list(itertools.product(itertools.permutations("ABCDE", 2), range(10)))
+        self.assertEqual(int(password["options"][password["correct"]][0]), len(codes))
+        power = b[47]
+        self.assertIn("fixed real power, power factor and wire resistance", power["question"][0])
+        self.assertIn("实功率、功率因数和导线电阻固定", power["question"][1])
+        self.assertIn("I²R", power["explanation"][0])
+        # Doubling voltage at fixed real power and power factor halves current,
+        # so at the same resistance the heating loss becomes one quarter.
+        self.assertEqual((Fraction(1, 2) ** 2), Fraction(1, 4))
+        self.assertIn("lower current", power["options"][power["correct"]][0])
         solar = c[31]
         self.assertIn("photovoltaic cell", solar["question"][0])
         self.assertIn("光伏电池", solar["question"][1])
