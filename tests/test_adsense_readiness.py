@@ -17,6 +17,21 @@ class AdsenseReadinessTests(unittest.TestCase):
         self.assertFalse(r["adsense_live_status_independently_verified"])
         self.assertIn("adsense_sites_ready_not_confirmed",r["blockers"])
         self.assertIn("consent_privacy_not_confirmed",r["blockers"])
+    def test_sponsorship_has_no_public_submission_route(self):
+        sponsor=(ROOT/"sponsor.html").read_text(encoding="utf-8")
+        contact=(ROOT/"contact.html").read_text(encoding="utf-8")
+        config=json.loads((ROOT/"monetization-config.json").read_text())
+        self.assertNotIn("github.com",sponsor)
+        self.assertNotIn("mailto:",sponsor)
+        self.assertNotIn("<form",sponsor.lower())
+        self.assertIn('href="#partnership-brief"',sponsor)
+        self.assertIn('id="partnership-brief"',sponsor)
+        self.assertIn("Private enquiries are not open yet",contact)
+        self.assertIn("non-confidential quiz corrections or technical bug reports only",contact)
+        self.assertIn("Please do not post sponsorship or account enquiries",contact)
+        self.assertEqual(config["sponsorship"]["contact_url"],"")
+        self.assertFalse(config["support"]["enabled"])
+        self.assertFalse(config["adsense"]["enabled"])
     def test_unverified_approval_or_wrong_ads_txt_fails_closed(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d)
