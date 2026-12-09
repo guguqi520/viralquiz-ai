@@ -165,6 +165,281 @@ const FREE_FEATURED_QUESTIONS = [
       "Brown|棕色"
     ],
     2
+  ],
+  [
+    "A farmer has chickens and rabbits: five heads and fourteen legs in total. How many rabbits?",
+    "农场有鸡和兔，共5个头、14条腿。兔子有几只？",
+    [
+      "1|1只",
+      "2|2只",
+      "3|3只",
+      "4|4只"
+    ],
+    1
+  ],
+  [
+    "Five friends each shake hands with every other friend exactly once. How many handshakes?",
+    "5位朋友两两握手各一次，总共握手多少次？",
+    [
+      "5|5次",
+      "8|8次",
+      "10|10次",
+      "20|20次"
+    ],
+    2
+  ],
+  [
+    "One of three boxes holds a key. Exactly one note is true: A says 'key in B'; B says 'key in C'; C says 'key not in C'. Where is the key?",
+    "三个盒子A、B、C中只有一个装钥匙。三张纸条恰好一句为真：A说“钥匙在B”；B说“钥匙在C”；C说“钥匙不在C”。钥匙在哪？",
+    [
+      "Box A|A盒",
+      "Box B|B盒",
+      "Box C|C盒",
+      "Cannot decide|无法确定"
+    ],
+    3
+  ],
+  [
+    "A train departs at 09:45 and arrives 1 hour 35 minutes later. When does it arrive?",
+    "火车09:45出发，行驶1小时35分钟。什么时候到达？",
+    [
+      "10:55|10:55",
+      "11:10|11:10",
+      "11:20|11:20",
+      "11:30|11:30"
+    ],
+    2
+  ],
+  [
+    "A square paper is folded exactly in half twice. How many equal layers are stacked?",
+    "一张正方形纸连续对折两次，此时叠成多少层？",
+    [
+      "2|2层",
+      "3|3层",
+      "4|4层",
+      "8|8层"
+    ],
+    2
+  ],
+  [
+    "Which is certain when you roll a standard six-sided die?",
+    "投掷一枚标准六面骰子，下列哪件事一定发生？",
+    [
+      "You roll an odd number|掷出奇数",
+      "You roll less than seven|掷出小于7",
+      "You roll a six|掷出6",
+      "You roll an even number|掷出偶数"
+    ],
+    1
+  ],
+  [
+    "Four people stand in line. Anna is ahead of Ben, Ben is ahead of Cara, and Dan is behind Cara. Who is last?",
+    "四个人排队。安娜在本前面，本在卡拉前面，丹在卡拉后面。谁排最后？",
+    [
+      "Anna|安娜",
+      "Ben|本",
+      "Cara|卡拉",
+      "Dan|丹"
+    ],
+    3
+  ],
+  [
+    "A shop has a buy-two-get-one-free offer on identical $4 pens. What is the cost of six pens?",
+    "每支笔4美元，商店同款笔买二送一。买6支笔需要多少钱？",
+    [
+      "$8|8美元",
+      "$12|12美元",
+      "$16|16美元",
+      "$24|24美元"
+    ],
+    2
+  ],
+  [
+    "A sealed envelope contains a number from 1 to 10. You are told it is even and greater than 6. Which numbers remain possible?",
+    "信封中写着1到10中的一个数字。已知是偶数且大于6，还可能是哪些数字？",
+    [
+      "6 or 8|6或8",
+      "7 or 9|7或9",
+      "8 or 10|8或10",
+      "9 or 10|9或10"
+    ],
+    2
+  ],
+  [
+    "A snail climbs 3 metres each day and slips 2 metres each night. How many days to reach the top of a 5-metre wall?",
+    "蜗牛每天向上爬3米，夜里下滑2米。爬到5米高的墙顶需要几天？",
+    [
+      "2|2天",
+      "3|3天",
+      "4|4天",
+      "5|5天"
+    ],
+    2
+  ],
+  [
+    "Which number completes 1, 1, 2, 3, 5, 8, ?",
+    "规律：1、1、2、3、5、8，下一项是什么？",
+    [
+      "10|10",
+      "11|11",
+      "13|13",
+      "16|16"
+    ],
+    2
+  ],
+  [
+    "A 24-hour clock reads 23:50. What time is it twenty minutes later?",
+    "24小时制时钟显示23:50。20分钟后显示什么时间？",
+    [
+      "23:70|23:70",
+      "00:10|00:10",
+      "00:20|00:20",
+      "01:10|01:10"
+    ],
+    1
+  ],
+  [
+    "A drawer has four black socks and four white socks. How many must you take in darkness to guarantee a matching pair?",
+    "抽屉里有4只黑袜和4只白袜。闭眼至少拿几只才能保证一双同色？",
+    [
+      "2|2只",
+      "3|3只",
+      "4|4只",
+      "5|5只"
+    ],
+    1
+  ],
+  [
+    "Which shape can be made from two identical right triangles joined along their longest sides?",
+    "两块全等的直角三角形沿最长边拼接，可能组成什么图形？",
+    [
+      "A rectangle in every case|一定是长方形",
+      "A kite in every case|一定是风筝形",
+      "A rectangle when both triangles are 45-45-90|当两块都是等腰直角三角形时可拼成正方形",
+      "A pentagon|五边形"
+    ],
+    2
+  ],
+  [
+    "One coin is hidden under one of three cups. After lifting cup A and finding nothing, what is the probability it is under B if all cups were equally likely?",
+    "硬币等概率藏在三个杯子A、B、C之一。打开A发现没有，硬币在B下的概率是多少？",
+    [
+      "One third|三分之一",
+      "One half|二分之一",
+      "Two thirds|三分之二",
+      "Certain|百分之百"
+    ],
+    1
+  ],
+  [
+    "Which word is an anagram of LISTEN?",
+    "下列哪个英文单词可以由LISTEN重新排列字母组成？",
+    [
+      "SILENT|SILENT",
+      "SILVER|SILVER",
+      "LITTLE|LITTLE",
+      "STONE|STONE"
+    ],
+    0
+  ],
+  [
+    "A gardener plants a tree at each corner of a square garden. How many trees are needed?",
+    "园丁在正方形花园的每个角落各种一棵树，需要几棵？",
+    [
+      "3|3棵",
+      "4|4棵",
+      "5|5棵",
+      "8|8棵"
+    ],
+    1
+  ],
+  [
+    "A detective knows that exactly one of two suspects is lying. Alex says 'Blair did it'; Blair says 'I did not do it'. Can both statements be true?",
+    "侦探知道两名嫌疑人中恰好一人在说谎。亚历克斯说“布莱尔干的”；布莱尔说“不是我干的”。两句话可能都为真吗？",
+    [
+      "Yes|可以",
+      "No|不可以",
+      "Only at night|只有夜里",
+      "Not enough to tell|信息不足"
+    ],
+    1
+  ],
+  [
+    "A password has exactly three digits. The first is 4, the second is 1 more than the first, and the last is 2 less than the second. What is it?",
+    "三位数字密码：第一位为4，第二位比第一位大1，第三位比第二位小2。密码是什么？",
+    [
+      "453|453",
+      "452|452",
+      "435|435",
+      "543|543"
+    ],
+    0
+  ],
+  [
+    "You have three identical boxes. One contains a prize. Choosing randomly, what is your chance of winning on the first pick?",
+    "三个相同盒子中只有一个有奖品。随机选一个，第一次就选中的概率是多少？",
+    [
+      "One in two|二分之一",
+      "One in three|三分之一",
+      "Two in three|三分之二",
+      "One in four|四分之一"
+    ],
+    1
+  ],
+  [
+    "A group contains six people. Everyone speaks to everyone else once in a two-person conversation. How many conversations?",
+    "一组6个人，每两个人之间恰好进行一次单独交谈，共有多少次交谈？",
+    [
+      "6|6次",
+      "12|12次",
+      "15|15次",
+      "30|30次"
+    ],
+    2
+  ],
+  [
+    "A bridge holds at most 200 kg. Two people weigh 90 kg and 120 kg. Can they cross simultaneously?",
+    "桥最多承重200公斤，两人分别重90公斤和120公斤。他们能同时过桥吗？",
+    [
+      "Yes, just|可以，刚好",
+      "No|不可以",
+      "Only if they run|只有跑步时",
+      "Cannot tell|无法判断"
+    ],
+    1
+  ],
+  [
+    "A game gives 3 points for a win and 1 for a draw. How many points do two wins and one draw earn?",
+    "比赛胜一场得3分，平一场得1分。两胜一平共得几分？",
+    [
+      "6|6分",
+      "7|7分",
+      "8|8分",
+      "9|9分"
+    ],
+    1
+  ],
+  [
+    "In a code, each letter shifts forward one place: CAT becomes DBU. What does DOG become?",
+    "字母密码将每个英文字母向后移一位：CAT变成DBU。DOG会变成什么？",
+    [
+      "EPH|EPH",
+      "ENH|ENH",
+      "FPI|FPI",
+      "DOG|DOG"
+    ],
+    0
+  ],
+  [
+    "A 4 by 4 grid has how many small unit squares?",
+    "一个4行4列的方格阵列中有多少个最小单位正方形？",
+    [
+      "8|8个",
+      "12|12个",
+      "16|16个",
+      "20|20个"
+    ],
+    2
   ]
 ];
 const FREE_FEATURED_EXPLANATIONS = new Map([
@@ -271,6 +546,181 @@ const FREE_FEATURED_EXPLANATIONS = new Map([
     [
       "In ordinary pigment mixing, blue and yellow usually make green.",
       "按一般颜料混色规律，蓝色加黄色通常得到绿色。"
+    ]
+  ],
+  [
+    "A farmer has chickens and rabbits: five heads and fourteen legs in total. How many rabbits?",
+    [
+      "Two rabbits have eight legs and three chickens have six, totalling fourteen.",
+      "2只兔子有8条腿，3只鸡有6条腿，总共14条。"
+    ]
+  ],
+  [
+    "Five friends each shake hands with every other friend exactly once. How many handshakes?",
+    [
+      "Five people form five times four divided by two unique pairs: ten.",
+      "5人形成5乘4再除以2，即10对不同组合。"
+    ]
+  ],
+  [
+    "One of three boxes holds a key. Exactly one note is true: A says 'key in B'; B says 'key in C'; C says 'key not in C'. Where is the key?",
+    [
+      "The statements do not determine a unique box: both A and C satisfy exactly one true note.",
+      "这些陈述无法唯一确定位置：钥匙在A或C时，都恰好只有一句为真。"
+    ]
+  ],
+  [
+    "A train departs at 09:45 and arrives 1 hour 35 minutes later. When does it arrive?",
+    [
+      "From 09:45, one hour is 10:45 and thirty-five more minutes is 11:20.",
+      "09:45加1小时为10:45，再加35分钟到11:20。"
+    ]
+  ],
+  [
+    "A square paper is folded exactly in half twice. How many equal layers are stacked?",
+    [
+      "Each fold doubles the number of layers: one to two to four.",
+      "每对折一次层数翻倍：1层、2层、4层。"
+    ]
+  ],
+  [
+    "Which is certain when you roll a standard six-sided die?",
+    [
+      "Every face on a standard die is numbered one through six.",
+      "标准六面骰子的点数只有1到6，因此一定小于7。"
+    ]
+  ],
+  [
+    "Four people stand in line. Anna is ahead of Ben, Ben is ahead of Cara, and Dan is behind Cara. Who is last?",
+    [
+      "The order must be Anna, Ben, Cara, then Dan.",
+      "顺序必然是安娜、本、卡拉、丹。"
+    ]
+  ],
+  [
+    "A shop has a buy-two-get-one-free offer on identical $4 pens. What is the cost of six pens?",
+    [
+      "For every three pens you pay for two. Six pens cost four times four dollars.",
+      "每3支只需付2支的钱，6支付4支，即16美元。"
+    ]
+  ],
+  [
+    "A sealed envelope contains a number from 1 to 10. You are told it is even and greater than 6. Which numbers remain possible?",
+    [
+      "Among the even numbers, only eight and ten are greater than six.",
+      "偶数中只有8和10大于6。"
+    ]
+  ],
+  [
+    "A snail climbs 3 metres each day and slips 2 metres each night. How many days to reach the top of a 5-metre wall?",
+    [
+      "It is at one metre after the first night and two after the second; on day three it reaches five before slipping.",
+      "第一晚后在1米，第二晚后在2米，第三天白天爬到5米，已抵达墙顶。"
+    ]
+  ],
+  [
+    "Which number completes 1, 1, 2, 3, 5, 8, ?",
+    [
+      "Each term is the sum of the previous two: five plus eight is thirteen.",
+      "每项等于前两项之和，5加8等于13。"
+    ]
+  ],
+  [
+    "A 24-hour clock reads 23:50. What time is it twenty minutes later?",
+    [
+      "Ten minutes reaches midnight and ten more gives 00:10.",
+      "10分钟到午夜，再过10分钟为00:10。"
+    ]
+  ],
+  [
+    "A drawer has four black socks and four white socks. How many must you take in darkness to guarantee a matching pair?",
+    [
+      "With only two colors, the third sock must match the color of at least one other sock.",
+      "只有两种颜色，第三只一定与前两只中的一只同色。"
+    ]
+  ],
+  [
+    "Which shape can be made from two identical right triangles joined along their longest sides?",
+    [
+      "Joining two equal 45-45-90 triangles along their hypotenuses forms a square.",
+      "两块45-45-90等腰直角三角形沿斜边拼接能组成正方形。"
+    ]
+  ],
+  [
+    "One coin is hidden under one of three cups. After lifting cup A and finding nothing, what is the probability it is under B if all cups were equally likely?",
+    [
+      "Only B and C remain, and both were equally likely before looking under A.",
+      "排除A后只剩B和C，二者原先机会相同，因此各有二分之一概率。"
+    ]
+  ],
+  [
+    "Which word is an anagram of LISTEN?",
+    [
+      "SILENT uses exactly the same six letters as LISTEN.",
+      "SILENT与LISTEN恰好由相同的六个英文字母组成。"
+    ]
+  ],
+  [
+    "A gardener plants a tree at each corner of a square garden. How many trees are needed?",
+    [
+      "A square has four corners.",
+      "正方形共有四个顶点。"
+    ]
+  ],
+  [
+    "A detective knows that exactly one of two suspects is lying. Alex says 'Blair did it'; Blair says 'I did not do it'. Can both statements be true?",
+    [
+      "If Blair did it, Alex tells the truth and Blair lies; otherwise Alex lies and Blair tells the truth. The statements are opposites.",
+      "如果布莱尔干的，亚历克斯真、布莱尔假；否则相反。两句话互相矛盾，不可能同时为真。"
+    ]
+  ],
+  [
+    "A password has exactly three digits. The first is 4, the second is 1 more than the first, and the last is 2 less than the second. What is it?",
+    [
+      "The digits are 4, 5 and 3, giving 453.",
+      "三位依次是4、5、3，因此密码为453。"
+    ]
+  ],
+  [
+    "You have three identical boxes. One contains a prize. Choosing randomly, what is your chance of winning on the first pick?",
+    [
+      "Only one of the three equally likely boxes contains the prize.",
+      "三个等可能盒子中只有一个有奖，概率为三分之一。"
+    ]
+  ],
+  [
+    "A group contains six people. Everyone speaks to everyone else once in a two-person conversation. How many conversations?",
+    [
+      "There are six times five divided by two distinct pairs: fifteen.",
+      "共有6乘5除以2，即15组不同的两人组合。"
+    ]
+  ],
+  [
+    "A bridge holds at most 200 kg. Two people weigh 90 kg and 120 kg. Can they cross simultaneously?",
+    [
+      "Their combined weight is 210 kg, exceeding the limit.",
+      "两人总重210公斤，超过200公斤承重限制。"
+    ]
+  ],
+  [
+    "A game gives 3 points for a win and 1 for a draw. How many points do two wins and one draw earn?",
+    [
+      "Two wins yield six points and one draw adds one: seven.",
+      "两场胜利共6分，加上一场平局1分，总计7分。"
+    ]
+  ],
+  [
+    "In a code, each letter shifts forward one place: CAT becomes DBU. What does DOG become?",
+    [
+      "D shifts to E, O to P, and G to H.",
+      "D变E，O变P，G变H，所以结果为EPH。"
+    ]
+  ],
+  [
+    "A 4 by 4 grid has how many small unit squares?",
+    [
+      "Four rows of four unit squares give sixteen unit squares.",
+      "每行4个，共4行，即16个最小方格。"
     ]
   ]
 ]);
