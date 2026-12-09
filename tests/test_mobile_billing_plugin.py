@@ -28,6 +28,24 @@ class AndroidPlayBillingBridgeTests(unittest.TestCase):
    self.assertEqual(gradle.read_text().count("com.android.billingclient:billing:9.2.1"),1)
    self.assertEqual(main.read_text().count("registerPlugin(ViralQuizBillingPlugin.class);"),1)
    self.assertEqual((java/"ViralQuizBillingPlugin.java").read_bytes(),PLUGIN.read_bytes())
+ def test_capacitor_nine_existing_oncreate_is_supported(self):
+  with tempfile.TemporaryDirectory() as tmp:
+   java=Path(tmp)/"app/src/main/java/com/playviralquiz/mobile"
+   java.mkdir(parents=True)
+   main=java/"MainActivity.java"
+   main.write_text("package com.playviralquiz.mobile;\nimport com.getcapacitor.BridgeActivity;\n"
+     "import android.os.Bundle;\npublic class MainActivity extends BridgeActivity {\n"
+     " @Override public void onCreate(Bundle savedInstanceState) {\n"
+     "  super.onCreate(savedInstanceState);\n }\n}\n")
+   (Path(tmp)/"app/build.gradle").write_text("dependencies {\n}\n")
+   installer.apply(Path(tmp))
+   source=main.read_text()
+   self.assertEqual(source.count("registerPlugin(ViralQuizBillingPlugin.class);"),1)
+   self.assertLess(source.index("registerPlugin(ViralQuizBillingPlugin.class);"),
+                   source.index("super.onCreate(savedInstanceState);"))
+   installer.apply(Path(tmp))
+   self.assertEqual(main.read_text(),source)
+
  def test_provider_purchase_not_enabled_on_device(self):
   source=PLUGIN.read_text()
   for must in ("@CapacitorPlugin(name = \"ViralQuizBilling\")",
