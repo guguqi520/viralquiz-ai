@@ -38,9 +38,13 @@ class FreeHomepageEngagementTests(unittest.TestCase):
         self.assertIn('downloadCard()', SOURCE)
 
     def test_no_fake_daily_newness_or_live_checkout_upsell(self):
-        self.assertIn("Start adaptive daily challenge", SOURCE)
+        self.assertIn("Take the challenge →", SOURCE)
         self.assertIn('onclick="dailyFeaturedStart()"', SOURCE)
-        self.assertIn("existing published Free bank", SOURCE)
+        self.assertNotIn("existing published Free bank", SOURCE)
+        self.assertNotIn("自适应限时挑战", SOURCE)
+        self.assertNotIn("并非今天AI新生成", SOURCE)
+        self.assertNotIn("Estimated intensity", SOURCE)
+        self.assertNotIn("预估挑战强度", SOURCE)
         self.assertNotIn("Play new questions →", SOURCE)
         self.assertIn("playviralquiz.com", SOURCE)
         self.assertNotIn("guguqi520.github.io/viralquiz-ai/", SOURCE)
@@ -75,9 +79,17 @@ class FreeHomepageEngagementTests(unittest.TestCase):
             self.assertNotIn(forbidden, markup)
         self.assertIn("Daily challenge", markup)
         self.assertIn("每日挑战", markup)
-        self.assertIn("The selection rotates each day", markup)
-        self.assertIn("每天轮换", markup)
-        self.assertIn('daily.js?v=3.9', SOURCE)
+        self.assertNotIn("The selection rotates each day", markup)
+        self.assertNotIn("每天轮换", markup)
+        self.assertNotIn("published AI bank", markup)
+        self.assertNotIn("Last new AI publication", markup)
+        self.assertIn("Try five more", markup)
+        self.assertIn("再挑战五题", markup)
+        self.assertIn('daily.js?v=3.10', SOURCE)
+        player_home = SOURCE.split("function home(){", 1)[1].split("function start(id,s)", 1)[0]
+        for forbidden in ("adaptive timed", "自适应", "答得快就换题型",
+                          "not newly generated", "并非今天", "基础免费题库："):
+            self.assertNotIn(forbidden, player_home)
 
     def test_inline_javascript_parses(self):
         scripts = re.findall(r"<script(?:\s[^>]*)?>(.*?)</script>",
