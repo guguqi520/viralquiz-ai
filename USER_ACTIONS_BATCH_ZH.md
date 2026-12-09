@@ -1,5 +1,15 @@
 # ViralQuiz｜集中处理清单（每次只需一次人工操作会话）
 
+## 2026-12-09 普通 Premium 私有候选题入库预检（代码完成，未写入）
+
+- 新增 `general_private_import_preflight.py`：仅在本地离线读取私有的 Premium 候选 JSON、逐题审核 JSON 与完整双语历史清单，三份资料必须放在**公开 GitHub 仓库之外**。不连接 Supabase 或 OpenAI，不会发布或打印题目正文。
+- 复用 50 题结构/去重/受众/来源 URL 基础验证；每个候选位置和不可变 JSON 内容哈希须匹配审核记录；所有题目必须有最终 `APPROVE` 或 `REJECT`，批准项的事实、翻译、答案、来源、玩法检查必须全部 PASS，拒绝项须有理由。审核结果本身**仍需独立人工真实性核验**，哈希不是数字签名。
+- 通过的候选只在内存中映射到 `general_content.questions` 字段，并始终默认为 `pending_review` 和 `is_published=false`；命令行仅输出计数，**不生成可直接执行的插库 SQL**。将来实际导入仍须单独批准并完成数据库层不可篡改人工审核。
+- 自动回归加入 [题库审计 CI 48211600552](https://github.com/guguqi520/viralquiz-ai/actions/runs/48211600552) 已成功；[会员计费 CI 48211581856](https://github.com/guguqi520/viralquiz-ai/actions/runs/48211581856) 成功。
+- 当前 `general_content.questions` 仍为 **0**，发布开关 false。没有新增必须立即人工执行事项；正式导入需要合格私有候选题、真实审核决定与另行的受控写入授权。
+
+
+
 ## 2026-12-09 独立普通 Premium 空私有题库已获批准并安装（执行完成，无需再次批准）
 
 - 目标：Sydney Supabase `viralquiz-premium-au`；经用户明确批准，仅安装 `general_content` 空私有基础表。**SQL 已成功执行**，不得重复运行。
