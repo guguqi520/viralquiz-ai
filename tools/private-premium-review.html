@@ -112,7 +112,7 @@ async function validateCandidateIdentity(rows,records){
    const hash=await globalThis.crypto.subtle.digest("SHA-256",bytes);
    const digest=Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,"0")).join("");
    const record=records[i];
-   if(record.candidate_sha256!==digest||!/^gq-[a-z0-9][a-z0-9-]{6,63}$/.test(record.question_id)||seen.has(record.question_id)||digests.has(digest)){
+   if(record.candidate_sha256!==digest||record.question_id!=="gq-"+digest.slice(0,24)||seen.has(record.question_id)||digests.has(digest)){
      throw Error("第 "+(i+1)+" 题与审核记录的内容哈希或唯一 ID 不符；请使用匹配的私有文件");
    }
    seen.add(record.question_id);digests.add(digest);

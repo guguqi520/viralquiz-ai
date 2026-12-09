@@ -46,7 +46,7 @@ def fixtures():
     data = {"audience": "premium", "questions": rows}
     reviews = {"content_bank": "general_content", "reviews": [
         {"position": i, "candidate_sha256": gate.fingerprint(row),
-         "question_id": f"gq-private-{i:03d}",
+         "question_id": "gq-" + gate.fingerprint(row)[:24],
          "decision": "APPROVE", "review_notes": "",
          **{name: "PASS" for name in gate.CHECKS}}
         for i, row in enumerate(rows)
@@ -166,6 +166,7 @@ class PrivateImportTests(unittest.TestCase):
             row = self.data["questions"][0]
             row[key] = value
             self.decisions["reviews"][0]["candidate_sha256"] = gate.fingerprint(row)
+            self.decisions["reviews"][0]["question_id"] = "gq-" + gate.fingerprint(row)[:24]
             with self.assertRaisesRegex(ValueError, "Unresolved Premium editorial duplicate warning"):
                 self.execute(output)
             self.assertFalse(output.exists())
@@ -184,6 +185,7 @@ class PrivateImportTests(unittest.TestCase):
         for mutation in (
             lambda: self.decisions.__setitem__("content_bank", "premium_private"),
             lambda: self.decisions["reviews"][0].__setitem__("question_id", "adult-1"),
+            lambda: self.decisions["reviews"][0].__setitem__("question_id", "gq-valid-but-altered"),
             lambda: self.decisions["reviews"][0].__setitem__("position", 1),
             lambda: self.decisions["reviews"][0].__setitem__(
                 "question_id", self.decisions["reviews"][1]["question_id"]),
@@ -210,6 +212,7 @@ class PrivateImportTests(unittest.TestCase):
             self.data["questions"][0][key][0] = "Too short"
             self.decisions["reviews"][0]["candidate_sha256"] = gate.fingerprint(
                 self.data["questions"][0])
+            self.decisions["reviews"][0]["question_id"] = "gq-" + gate.fingerprint(self.data["questions"][0])[:24]
             with self.assertRaises(ValueError):
                 self.execute()
 
