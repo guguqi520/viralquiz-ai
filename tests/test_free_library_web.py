@@ -39,7 +39,7 @@ class PublicLibraryWebTests(unittest.TestCase):
         if not shutil.which("node"):
             self.skipTest("Node is unavailable")
         html=(ROOT/"free-library.html").read_text(encoding="utf-8")
-        snippets=re.findall(r"<script>([\\s\\S]*?)</script>",html,re.I)
+        snippets=re.findall(r"<script>(.*?)</script>",html,re.I|re.S)
         self.assertEqual(len(snippets),1)
         with tempfile.TemporaryDirectory() as directory:
             source=Path(directory)/"browser.js"
