@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 from free_ai_release_bundle import release_bundle
 from free_ai_release_materialize import materialize
@@ -13,6 +14,9 @@ class MaterializeTests(unittest.TestCase):
         ReviewBundleTests.setUp(self)
         ReviewBundleTests.approve(self)
         release_bundle(self.draft, self.review, self.out, self.repo)
+        self.bank_inventory = patch('free_ai_release_materialize.free_inventory', return_value={'existing_stems': [], 'existing_translated_stems': []})
+        self.bank_inventory.start()
+        self.addCleanup(self.bank_inventory.stop)
         self.sha = hashlib.sha256(self.out.read_bytes()).hexdigest()
         self.dest = self.out.parent / "ready"
 
