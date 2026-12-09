@@ -40,11 +40,14 @@ function previewTransition(current,target,opts){
       allowed:true,action:"review_then_new_subscription",timing:"customer_selects",
       currentAmountMinor:AMOUNTS[current],targetAmountMinor:AMOUNTS[target]};
   }
+  // Unknown recurring status must not be presented as an active change.
+  if(recurring.has(current)&&status!=="active")
+    return safeResult("verify_subscription_status");
+  if(current==="general_pass_3d"&&target==="general_pass_3d")
+    return safeResult("repeated_trial_not_automatic");
   if(current===target)return {...safeResult("same_plan"),action:"manage_existing"};
   if(target==="free")return {...safeResult("cancel_or_expire"),action:"manage_existing",
      timing:"existing_period_respected"};
-  if(current==="general_pass_3d"&&target==="general_pass_3d")
-    return safeResult("repeated_trial_not_automatic");
   if(current==="general_premium_annual"&&target==="general_premium_monthly"){
     return {...safeResult("annual_to_monthly_at_renewal"),allowed:true,
       action:"schedule_change",timing:"period_end",
