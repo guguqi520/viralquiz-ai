@@ -17,7 +17,7 @@ const copy={
  home:["← All games","← 所有游戏"],round:["Choose your round","选择挑战长度"],
  quick:["5 · Quick","5题 · 快速局"],standard:["10 · Standard","10题 · 标准局"],
  marathon:["20 · Marathon","20题 · 连续挑战"],categories:["← Categories","← 返回分类"],
- more:["Play more from this bank →","同类继续挑战 →"],other:["Choose another category","换个分类"],
+ more:["Still standing? Go again →","不服？再来一局 →"],other:["Choose another category","换个分类"],
  count:["",""],perRound:[" per round","题"],
  opening:["Ready for ","准备挑战"],loading:["Getting your challenge ready…","难题正在赶来…"],
  available:["Ready when you are.","就等你了！"],
@@ -122,7 +122,7 @@ function translate(){
  updateCategories();
  if(!byId("quiz").hidden)draw();
  if(!byId("result").hidden)renderResult();
- if(manifest)status(manifest.question_count+tx("available"));
+ if(manifest)status(tx("available"));
 }
 // Load one verified shard when the current round needs more unseen puzzles.
 async function loadNextShard(version){
@@ -162,7 +162,7 @@ async function openCategory(key){
   shardQueue=spec.shards;
   await deal(version);
   if(version!==loadId)return;
-  status(labels[key][lang]+" · "+spec.question_count+tx("count")+roundSize+tx("perRound"));
+  status(tx("available"));
  }catch{
   if(version===loadId){status(tx("loadFailed"));show("quiz",false);stopClock();}
  }
@@ -254,7 +254,7 @@ async function load(){
    if(!categoryPattern.test(key)||!spec||!Number.isInteger(spec.question_count)||
       spec.question_count<5)throw Error("Invalid Free category");
   }
-  manifest=obj;updateCategories();status(obj.question_count+tx("available"));
+  manifest=obj;updateCategories();status(tx("available"));
  }catch{status(tx("loadFailed"));}
 }
 byId("language").addEventListener("click",translate);
