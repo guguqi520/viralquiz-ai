@@ -770,6 +770,171 @@ const FREE_FEATURED_QUESTIONS = [
       "1 km|1公里"
     ],
     0
+  ],
+  [
+    "A three-digit code uses 1, 2 and 3 once each. It is greater than 200, odd, and its tens digit is 1. Which code fits?",
+    "三位密码由1、2、3各组成一次。它大于200、是奇数，且十位是1。密码是什么？",
+    [
+      "213|213",
+      "231|231",
+      "312|312",
+      "321|321"
+    ],
+    0
+  ],
+  [
+    "A two-person team must choose a captain and a deputy from five members. How many different assignments exist?",
+    "从5名成员中选出队长与副队长各一人，两种职务不能兼任。共有多少种安排？",
+    [
+      "10|10种",
+      "15|15种",
+      "20|20种",
+      "25|25种"
+    ],
+    2
+  ],
+  [
+    "Three switches are each either on or off. How many distinct switch settings are possible?",
+    "三个开关各有开或关两种状态。共有多少种不同组合？",
+    [
+      "3|3种",
+      "6|6种",
+      "8|8种",
+      "9|9种"
+    ],
+    2
+  ],
+  [
+    "There are four cards labelled A, B, C, D. You choose two without regard to order. How many pairs can be formed?",
+    "四张卡片标为A、B、C、D，任选两张且不计顺序。能组成多少组？",
+    [
+      "4|4组",
+      "5|5组",
+      "6|6组",
+      "8|8组"
+    ],
+    2
+  ],
+  [
+    "A lighthouse flashes every 7 seconds. The first flash is at 12:00:00. When is the sixth flash?",
+    "灯塔每隔7秒闪烁一次，第一次在12:00:00。第六次在何时？",
+    [
+      "12:00:35|12:00:35",
+      "12:00:42|12:00:42",
+      "12:00:49|12:00:49",
+      "12:00:28|12:00:28"
+    ],
+    0
+  ],
+  [
+    "Five boxes contain a prize in exactly one box. Opening four boxes reveals nothing. If you know the rules are reliable, where must the prize be?",
+    "五个盒子只有一个藏奖品。已经打开四个，全部为空。假设规则可靠，奖品一定在哪里？",
+    [
+      "One of the open boxes|已打开盒子之一",
+      "The unopened box|唯一未开的盒子",
+      "Outside the boxes|盒子外",
+      "There is no prize|根本没有奖品"
+    ],
+    1
+  ],
+  [
+    "Two dice are rolled. Which total is impossible?",
+    "同时掷两枚标准六面骰子，哪个点数总和不可能出现？",
+    [
+      "2|2",
+      "7|7",
+      "12|12",
+      "13|13"
+    ],
+    3
+  ],
+  [
+    "If all zogs are blips and no blips are red, can a zog be red?",
+    "如果所有佐格都属于布利普，且没有布利普是红色的，那么佐格可能是红色吗？",
+    [
+      "Yes|可以",
+      "No|不可以",
+      "Only one|只有一个可以",
+      "Not enough information|信息不足"
+    ],
+    1
+  ],
+  [
+    "You have 10 identical balls. One is lighter, and a balance scale identifies which side is lighter. What is the minimum number of weighings guaranteed if you plan optimally?",
+    "10个外观相同的球中有一个较轻。用可比较左右轻重的天平，采用最优策略，保证找到轻球最少需要称几次？",
+    [
+      "2|2次",
+      "3|3次",
+      "4|4次",
+      "5|5次"
+    ],
+    1
+  ],
+  [
+    "A four-digit PIN has no repeated digits. The first digit is zero. How many choices are left for the second digit?",
+    "四位PIN码允许首位为0，数字不能重复。首位已定为0，第二位还有多少种选择？",
+    [
+      "8|8种",
+      "9|9种",
+      "10|10种",
+      "7|7种"
+    ],
+    1
+  ],
+  [
+    "Which number belongs in a two-by-two number grid? Top row: 2, 6. Bottom row: 4, ?. Each row's right number is three times its left number.",
+    "一个2×2数字方格：上排2、6，下排4、？。每一行右边的数是左边的3倍。缺失的是？",
+    [
+      "8|8",
+      "10|10",
+      "12|12",
+      "14|14"
+    ],
+    2
+  ],
+  [
+    "An alarm rings at 08:00, then every 15 minutes. How many times does it ring between 08:00 and 09:00 inclusive?",
+    "闹钟在08:00响起，此后每隔15分钟响一次。从08:00到09:00（含两端）共响几次？",
+    [
+      "4|4次",
+      "5|5次",
+      "6|6次",
+      "3|3次"
+    ],
+    1
+  ],
+  [
+    "A box contains four blue and four green marbles. What is the fewest blind draws needed to guarantee three marbles of the same color?",
+    "盒中有4颗蓝珠和4颗绿珠。闭眼摸珠，至少摸几颗才能保证拿到3颗同色？",
+    [
+      "3|3颗",
+      "4|4颗",
+      "5|5颗",
+      "6|6颗"
+    ],
+    2
+  ],
+  [
+    "A rectangle measures 3 cm by 5 cm. If both dimensions are doubled, how many times larger is its area?",
+    "长方形长5厘米、宽3厘米。如果长和宽都翻倍，面积变成原来的多少倍？",
+    [
+      "2|2倍",
+      "3|3倍",
+      "4|4倍",
+      "8|8倍"
+    ],
+    2
+  ],
+  [
+    "A locked door has two clues: the code is a two-digit multiple of 5 greater than 40, and the digits sum to 9. Which code works?",
+    "门锁密码是大于40的两位5的倍数，且两位数字之和为9。哪个符合？",
+    [
+      "45|45",
+      "50|50",
+      "65|65",
+      "90|90"
+    ],
+    0
   ]
 ];
 const FREE_FEATURED_EXPLANATIONS = new Map([
@@ -1261,6 +1426,111 @@ const FREE_FEATURED_EXPLANATIONS = new Map([
     [
       "The westward journey exactly cancels the eastward journey, returning to the start.",
       "向西骑行的2公里正好抵消向东骑行的2公里，最终回到起点。"
+    ]
+  ],
+  [
+    "A three-digit code uses 1, 2 and 3 once each. It is greater than 200, odd, and its tens digit is 1. Which code fits?",
+    [
+      "Greater than 200 and an odd last digit with tens digit 1 leaves 213.",
+      "大于200且十位为1、末位为奇数，符合的排列是213。"
+    ]
+  ],
+  [
+    "A two-person team must choose a captain and a deputy from five members. How many different assignments exist?",
+    [
+      "Five choices for captain, then four remaining choices for deputy: 5×4=20.",
+      "队长有5种选法，副队长有剩下4种，合计5×4＝20种。"
+    ]
+  ],
+  [
+    "Three switches are each either on or off. How many distinct switch settings are possible?",
+    [
+      "Two independent states for each of three switches yield 2×2×2=8.",
+      "三个开关各有2种独立状态，组合总数是2×2×2＝8。"
+    ]
+  ],
+  [
+    "There are four cards labelled A, B, C, D. You choose two without regard to order. How many pairs can be formed?",
+    [
+      "The six pairs are AB, AC, AD, BC, BD and CD.",
+      "所有组合为AB、AC、AD、BC、BD、CD，共6组。"
+    ]
+  ],
+  [
+    "A lighthouse flashes every 7 seconds. The first flash is at 12:00:00. When is the sixth flash?",
+    [
+      "Six flashes are separated by five intervals, so 5×7=35 seconds pass.",
+      "从第1次到第6次只有5段间隔，共5×7＝35秒。"
+    ]
+  ],
+  [
+    "Five boxes contain a prize in exactly one box. Opening four boxes reveals nothing. If you know the rules are reliable, where must the prize be?",
+    [
+      "All four inspected boxes are empty, leaving only the fifth box.",
+      "四个打开的盒子都为空，所以奖品只可能在剩下的第五个盒子。"
+    ]
+  ],
+  [
+    "Two dice are rolled. Which total is impossible?",
+    [
+      "The largest total is six plus six, which equals twelve.",
+      "两枚骰子最高分别为6点，因此最大总和为12，不可能掷出13。"
+    ]
+  ],
+  [
+    "If all zogs are blips and no blips are red, can a zog be red?",
+    [
+      "Every zog is a blip and no blip is red, so no zog can be red.",
+      "佐格都是布利普，布利普都不是红色，因此佐格也不可能是红色。"
+    ]
+  ],
+  [
+    "You have 10 identical balls. One is lighter, and a balance scale identifies which side is lighter. What is the minimum number of weighings guaranteed if you plan optimally?",
+    [
+      "Each balance weighing has three outcomes. Two weighings distinguish at most nine cases, while three can handle ten.",
+      "每次称重有左轻、右轻、相等三种结果。两次至多区分9种情况，不足10种；三次可以。"
+    ]
+  ],
+  [
+    "A four-digit PIN has no repeated digits. The first digit is zero. How many choices are left for the second digit?",
+    [
+      "Any digit except the already used zero can fill position two: nine options.",
+      "第二位可以选0以外的数字1至9，共9种。"
+    ]
+  ],
+  [
+    "Which number belongs in a two-by-two number grid? Top row: 2, 6. Bottom row: 4, ?. Each row's right number is three times its left number.",
+    [
+      "The second row follows the same rule: four times three equals twelve.",
+      "第二行也按相同规则运算：4乘3等于12。"
+    ]
+  ],
+  [
+    "An alarm rings at 08:00, then every 15 minutes. How many times does it ring between 08:00 and 09:00 inclusive?",
+    [
+      "It rings at 08:00, 08:15, 08:30, 08:45 and 09:00: five times.",
+      "分别在08:00、08:15、08:30、08:45和09:00响，共5次。"
+    ]
+  ],
+  [
+    "A box contains four blue and four green marbles. What is the fewest blind draws needed to guarantee three marbles of the same color?",
+    [
+      "You could first draw two of each color. The fifth marble must complete a triple.",
+      "最不利情况先各摸出两颗蓝珠和绿珠；第五颗必定让某种颜色达到三颗。"
+    ]
+  ],
+  [
+    "A rectangle measures 3 cm by 5 cm. If both dimensions are doubled, how many times larger is its area?",
+    [
+      "Doubling length and width multiplies area by two times two, which is four.",
+      "长宽各乘2，面积乘数为2×2，所以变成4倍。"
+    ]
+  ],
+  [
+    "A locked door has two clues: the code is a two-digit multiple of 5 greater than 40, and the digits sum to 9. Which code works?",
+    [
+      "Multiples of five end in 0 or 5; among the choices, 45 sums to nine.",
+      "5的倍数个位为0或5；选项中只有45同时满足4+5＝9。"
     ]
   ]
 ]);
