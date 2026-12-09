@@ -1,5 +1,15 @@
 # ViralQuiz｜集中处理清单（每次只需一次人工操作会话）
 
+## 2026-12-09 免费题目支持「分批审核合格、分批准备」（代码和 CI 已验证）
+
+- 已修复 `stage_reviewed_free_candidates.py` 的全局阻塞：原先 **174 道题必须全部做完审核才能准备其中任意一道获批题**。现只需至少一条真正的 `APPROVE`，且该条事实、翻译、趣味三项检查均 PASS；同一审核表中仍可包含 PENDING 或 REJECT，**只提取明确通过的题目**。
+- `validate_free_editorial_review.py` 仍逐行检查 **全部 174 条候选的不可变 ID、答案、中英原文和记录完整性**，不能借未审核行绕过原题内容核验。输出新增 `pending_count` 和 `partial_human_review` 明示审核尚未完成。
+- `free_review_chain_audit.py` 现对分批审核包校验准确的已批准 ID、原始 CSV SHA-256、题目和答案、`approved_count/rejected_count/pending_count`，数据篡改或待审核数量不匹配会拒绝。
+- 最新[免费题审核 CI 48215898207](https://github.com/guguqi520/viralquiz-ai/actions/runs/48215898207) **成功**，新增测试覆盖只审核 1 道、其余 173 道待审仍可准备、PENDING 不会入包、错误状态/数量被拒、相同审核包不可覆盖等。
+- **没有自动批准或发布题目**，正式发布仍须独立许可及公开站点回归验收。审核时可先选 5–20 道把关，经过人工逐题 PASS/APPROVE 后再准备这一批，未批准的其他候选可以继续排队，不必一次审完 174 道。
+
+
+
 ## 2026-12-09 免费找不同重复题实际修复（网站已成功部署）
 
 - 直接逐题核对 `questions.js` 与 `ai-questions.json` 的完整题干、选项数组、正确答案指纹，确认原 130 道找不同中有 **4 组完全重复的16格棋盘**（不是仅题干重复）。
