@@ -1,7 +1,8 @@
 """Prepare, but NEVER publish, reviewed free quiz candidates.
 
-Offline only. Requires completed human review, validates original bilingual
-content and answer keys, and writes a preview outside the source repository.
+Offline only. Stages only individually human-approved rows even when other
+candidates remain pending; validates bilingual content and answer keys, and
+writes the preview outside the source repository.
 The resulting object is intentionally NOT an ai-questions.json payload.
 """
 from __future__ import annotations
@@ -32,8 +33,6 @@ def prepare(review_csv: Path, destination: Path,
             root: Path = ROOT) -> dict:
     canonical = canonical_rows if canonical_rows is not None else packet.rows_and_report(root)[0]
     report, approved_ids, review_digest = validate_snapshot(review_csv, expected_rows=canonical)
-    if not report["all_reviewed"]:
-        raise ValueError("Incomplete editorial decisions: no staging of pending rows")
     if report["approved"] < 1:
         raise ValueError("No approved free questions to stage")
     indexed = {row["candidate_id"]: row for row in canonical}
@@ -96,6 +95,8 @@ def prepare(review_csv: Path, destination: Path,
         "review_csv_sha256": review_digest,
         "approved_count": len(approved),
         "rejected_count": report["rejected"],
+        "pending_count": report["pending"],
+        "partial_human_review": not report["all_reviewed"],
         "proposed_items": approved,
     }
     destination = destination.resolve()
@@ -111,6 +112,8 @@ def prepare(review_csv: Path, destination: Path,
         "status": output["status"],
         "approved_count": len(approved),
         "rejected_count": report["rejected"],
+        "pending_count": report["pending"],
+        "partial_human_review": not report["all_reviewed"],
         "publication_authorized": False,
         "output_file_sha256": hashlib.sha256(destination.read_bytes()).hexdigest(),
     }
