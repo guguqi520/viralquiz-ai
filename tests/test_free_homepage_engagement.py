@@ -38,9 +38,9 @@ class FreeHomepageEngagementTests(unittest.TestCase):
         self.assertIn('downloadCard()', SOURCE)
 
     def test_no_fake_daily_newness_or_live_checkout_upsell(self):
-        self.assertIn("Play today’s free mix", SOURCE)
+        self.assertIn("Start adaptive daily challenge", SOURCE)
         self.assertIn('onclick="dailyFeaturedStart()"', SOURCE)
-        self.assertIn("not newly generated AI questions", SOURCE)
+        self.assertIn("existing published Free bank", SOURCE)
         self.assertNotIn("Play new questions →", SOURCE)
         self.assertIn("playviralquiz.com", SOURCE)
         self.assertNotIn("guguqi520.github.io/viralquiz-ai/", SOURCE)
