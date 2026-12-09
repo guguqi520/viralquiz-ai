@@ -58,6 +58,17 @@ assert.equal(selector(payload.questions,"not-a-date").length,0);
 const index=fs.readFileSync(path.join(root,"index.html"),"utf8");
 const daily=fs.readFileSync(path.join(root,"daily.js"),"utf8");
 assert(index.includes('quick-round-clock.js?v=1'));
+assert(index.includes('speed-reasoning.js?v=1'),"Daily challenge must load validated time-pressure puzzles.");
+assert(index.includes("level>=5?16:level>=4?19:level>=3?22:25"),"Harder puzzles must have a shorter timer.");
+const timerCode=index.slice(index.indexOf("function quizClockSeconds(){"),index.indexOf("function quizClockBegin(){"));
+const seconds=(level)=>vm.runInNewContext(timerCode+";quizClockSeconds()",{
+ kind:"daily-adaptive",adaptiveDailyNow:{level},game:{id:"daily-adaptive"}
+});
+assert.equal(seconds(5),16);
+assert.equal(seconds(4),19);
+assert.equal(seconds(3),22);
+assert.equal(seconds(2),25);
+
 assert(index.includes('id="quiz-countdown"'));
 assert(index.includes('Time is up — no answer submitted. 0 points. The correct answer is outlined for learning.'));
 assert(index.includes('picked===-2?(o.i===q[3]?\'revealed\':\'\')'),"Timeout reveal must not use the green correct-answer success style.");
