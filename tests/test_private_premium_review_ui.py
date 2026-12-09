@@ -1,0 +1,54 @@
+"""Offline browser review UI is never a publisher or remote client."""
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+import unittest
+
+ROOT=Path(__file__).resolve().parents[1]
+FILE=ROOT/"tools/private-premium-review.html"
+
+
+class PrivateReviewerSafetyTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.html=FILE.read_text(encoding="utf-8")
+        match=re.search(r"<script>\s*(.*?)\s*</script>",cls.html,re.S)
+        if not match:
+            raise ValueError("Private editorial reviewer script missing")
+        cls.js=match.group(1)
+
+    def test_standalone_ui_is_never_published_or_networked(self):
+        import build_site
+        self.assertNotIn("tools/private-premium-review.html",build_site.VERIFY_FILES)
+        self.assertNotIn("<script src=",self.html)
+        self.assertNotIn("<link rel=\"stylesheet\"",self.html)
+        self.assertIn('content="noindex,nofollow"',self.html)
+        for pattern in ("fetch(", "XMLHttpRequest", "WebSocket(", "sendBeacon(",
+                        "localStorage", "sessionStorage", "supabase.co",
+                        "checkout.stripe.com", "innerHTML", "eval("):
+            self.assertNotIn(pattern,self.js)
+
+    def test_local_read_only_and_manual_decisions(self):
+        self.assertIn("file.text()",self.js)
+        self.assertIn("URL.createObjectURL(blob)",self.js)
+        self.assertIn('item.decision="PENDING"',self.js)
+        self.assertIn('item.decision==="APPROVE"',self.js)
+        self.assertIn('item.decision==="REJECT"',self.js)
+        for check in ("fact_check","translation_check","answer_check",
+                      "source_check","play_value_check"):
+            self.assertIn(check,self.js)
+        self.assertIn('"general_content"',self.js)
+        self.assertIn("questions.length===50",self.js)
+        self.assertIn("textContent",self.js)
+
+    def test_script_parses_in_node_without_running(self):
+        with tempfile.TemporaryDirectory() as temp:
+            script=Path(temp)/"private-review-inline.js"
+            script.write_text(self.js,encoding="utf-8")
+            result=subprocess.run(["node","--check",str(script)],
+                                  capture_output=True,text=True,check=False)
+            self.assertEqual(result.returncode,0,result.stderr)
+
+if __name__=="__main__":
+    unittest.main()
