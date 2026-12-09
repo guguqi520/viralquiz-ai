@@ -1,5 +1,15 @@
 # ViralQuiz｜集中处理清单（每次只需一次人工操作会话）
 
+## 2026-12-09 免费题人工审核工作台已完成（可开始按 5–20 道分批审核）
+
+- 已实现 **`tools/free-editorial-review.html`** 本地离线审核页面。浏览器内打开完整 `viralquiz_free_editorial_review.csv`，逐题显示中英题干、4 个选项、待核实答案及解释，编辑事实/翻译/可玩性三项 PASS/FAIL/PENDING、APPROVE/REJECT/PENDING 和备注；可以随时导出 CSV，再次导入继续审核。
+- 工具不会联网、不写浏览器持久化、不自动授予编辑批准、不改动候选原题、ID 或答案。导出的全部字段与原审核 CSV 顺序一致，仍必须经过既有 Python `validate_free_editorial_review.py`、`stage_reviewed_free_candidates.py`、`free_release_preflight.py`、`free_review_chain_audit.py` 检验，不能自动发布。
+- 新增 `tests/test_free_editorial_review_ui.py`，在 Node 中真实测试 CSV 引号、换行、中文、174 行往返、重复 ID、非法审批状态，以及浏览器离线安全；[自动审核 CI 48216722343](https://github.com/guguqi520/viralquiz-ai/actions/runs/48216722343) **成功**并重新生成可下载的 `viralquiz-free-editorial-review` Artifact。
+- **需要的具体人工动作已经收敛为一项**：下载审核包，用本地审核页面先审 **5–20 道**，严格核实答案和中英内容，导出 CSV。详细步骤见 [免费题审核操作说明](https://github.com/guguqi520/viralquiz-ai/blob/main/tools/FREE_EDITORIAL_REVIEW_ZH.md)。其余候选保持 PENDING。不要把通过离线校验误称为已发布，真正发布仍需另行授权和 Pages 验证。
+- 174 道候选仍无证据证明已有人工 APPROVE；当前实际已公开约 480 道独立题目，不计入这些待审题目。普通 Premium 私有题库目前空表，真实会员解锁和 Live 收费仍关闭。
+
+
+
 ## 2026-12-09 免费题目支持「分批审核合格、分批准备」（代码和 CI 已验证）
 
 - 已修复 `stage_reviewed_free_candidates.py` 的全局阻塞：原先 **174 道题必须全部做完审核才能准备其中任意一道获批题**。现只需至少一条真正的 `APPROVE`，且该条事实、翻译、趣味三项检查均 PASS；同一审核表中仍可包含 PENDING 或 REJECT，**只提取明确通过的题目**。
