@@ -126,7 +126,7 @@ function draw(key,choices){
   return choices[next];
 }
 function make({score=0,total=5,streak=0,timeouts=0,personality=false}={}){
-  const bucket=personality?"personality":String(Math.max(0,Math.min(5,Math.floor(score))));
+  const bucket=personality?"personality":["zero","one","two","three","four","five"][Math.max(0,Math.min(5,Math.floor(Number.isFinite(score)?score:0)))];
   const usePlayful=!personality&&Object.hasOwn(playful,bucket)&&!previousPlayful&&Math.random()<0.3;
   const main=usePlayful?draw("playful-"+bucket,playful[bucket]):draw(bucket,lines[bucket]);
   previousPlayful=usePlayful;
