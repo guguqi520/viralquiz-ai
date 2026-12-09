@@ -60,7 +60,49 @@ class ReviewChainTests(unittest.TestCase):
         self.rows[0]["editor_decision"]="REJECT"
         self.rows[0]["editor_notes"]="Reconsider"
         self.write_review()
-        with self.assertRaisesRegex(ValueError,"Review not complete"):
+        with self.assertRaisesRegex(ValueError,"No individually approved"):
+            audit(self.csv,self.stage,self.root,canonical_rows=self.rows)
+
+    def test_partial_review_chain_checks_only_approved_and_stays_closed(self):
+        pending=dict(self.rows[0])
+        pending.update({
+            "candidate_id":"aabbccddeeff0011", "position":2,
+            "question_en":"A separate candidate awaiting review?",
+            "question_zh":"另一道尚未审核的候选题？",
+            "editor_decision":"PENDING","fact_check":"PENDING",
+            "translation_check":"PENDING","play_value_check":"PENDING",
+            "editor_notes":"",
+        })
+        self.rows.append(pending)
+        self.write_review()
+        # Re-stage using the updated, authentic editorial snapshot.
+        self.stage.unlink()
+        prepare(self.csv,self.stage,canonical_rows=self.rows,root=self.root)
+        result=audit(self.csv,self.stage,self.root,canonical_rows=self.rows)
+        self.assertEqual(result["checked_approved_items"],1)
+        self.assertFalse(result["publication_authorized"])
+        staged=json.loads(self.stage.read_text())
+        self.assertEqual(staged["pending_count"],1)
+        self.assertTrue(staged["partial_human_review"])
+        self.assertEqual(len(staged["proposed_items"]),1)
+
+    def test_review_count_tamper_rejected(self):
+        pending=dict(self.rows[0])
+        pending.update({
+            "candidate_id":"aabbccddeeff0011", "position":2,
+            "question_en":"A separate candidate awaiting review?",
+            "question_zh":"另一道尚未审核的候选题？",
+            "editor_decision":"PENDING","fact_check":"PENDING",
+            "translation_check":"PENDING","play_value_check":"PENDING",
+        })
+        self.rows.append(pending)
+        self.write_review()
+        self.stage.unlink()
+        prepare(self.csv,self.stage,canonical_rows=self.rows,root=self.root)
+        data=json.loads(self.stage.read_text())
+        data["pending_count"]=0
+        self.stage.write_text(json.dumps(data))
+        with self.assertRaisesRegex(ValueError,"pending status mismatch"):
             audit(self.csv,self.stage,self.root,canonical_rows=self.rows)
 
     def test_staging_digest_swap_is_rejected(self):
