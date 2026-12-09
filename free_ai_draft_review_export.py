@@ -38,12 +38,22 @@ def convert(source: Path, destination: Path, root: Path) -> dict:
             or payload.get("publication_authorized") is not False
             or not isinstance(day, str)
             or date.fromisoformat(day).isoformat() != day
-            or source.name != "free-daily-ai-" + day + ".json"):
+            or source.name not in ("free-daily-ai-" + day + ".json",
+                                      "free-fifty-" + day + ".json")):
         raise ValueError("Not an unpublished free-only AI draft")
     inventory = free_inventory(root)
     known = {clean(q) for q in
              inventory["existing_stems"] + inventory["existing_translated_stems"]}
-    questions = validated_rows(payload.get("questions"), known)
+    candidates = payload.get("questions")
+    expected = 50 if source.name.startswith("free-fifty-") else 5
+    if not isinstance(candidates, list) or len(candidates) != expected:
+        raise ValueError("Wrong count for unpublished free AI draft")
+    questions = []
+    for start in range(0, expected, 5):
+        batch = validated_rows(candidates[start:start + 5], known)
+        questions.extend(batch)
+        for item in batch:
+            known.update(clean(text) for text in item["question"])
     digest = hashlib.sha256(raw).hexdigest()
     rows = []
     for position, item in enumerate(questions, 1):
