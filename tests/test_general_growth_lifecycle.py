@@ -31,8 +31,8 @@ class PricingLifecycleTests(unittest.TestCase):
         for price in ("A$2.99","A$9.99","A$79.99"):
             self.assertIn(price,HTML)
         for string in ("annual term","proration","No offer is active",
-                       "not a checkout","does not automatically","7 days"):
-            self.assertIn(string,HTML.lower() if string=="does not automatically" else HTML)
+                       "not a checkout","never auto-renew","7 days"):
+            self.assertIn(string,HTML)
         self.assertIn('src="general-plan-lifecycle.js"',HTML)
         self.assertNotIn("checkout.stripe.com",HTML)
         self.assertNotIn("sk_live_",HTML)
