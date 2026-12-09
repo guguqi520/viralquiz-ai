@@ -58,5 +58,18 @@ assert(render.innerHTML.includes("5/5"),"Language rerender must preserve the res
 assert(html.includes("mode==='visualArcade'?VQVisualArcade.relabel()"));
 assert(html.includes("mode==='visualArcadeResult'?VQVisualArcade.renderResult()"));
 assert(source.includes("Math.random()*(i+1)"),"Unbiased Fisher-Yates shuffle expected.");
+const seen=new Set();
+for(let round=0;round<2;round++){
+ arcade.start();
+ for(let step=0;step<5;step++){
+  const question=arcade.items.find(q=>render.innerHTML.includes(q.prompt[0]));
+  assert(question);
+  assert(!seen.has(question.id),"Visual replay should prefer unseen questions.");
+  seen.add(question.id);
+  arcade.choose(question.answer);
+  arcade.advance();
+ }
+}
+assert.equal(seen.size,10,"Two replay rounds should show ten different visual questions.");
 arcade.stop();
-console.log("PASS: 15 accessible visual arcade puzzles, five-question scoring, safe local-only operation.");
+console.log("PASS: 15 accessible visual arcade puzzles, five-question scoring, 10 distinct questions across 2 replays.");
