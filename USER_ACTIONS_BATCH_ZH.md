@@ -1,5 +1,14 @@
 # ViralQuiz｜集中处理清单（每次只需一次人工操作会话）
 
+## 2026-12-10 06:15 普通 Premium 最新人工审核交接（优先于历史库存记录）
+
+- 免费600题的既有 Pages 48338500529 已核实通过，不重新发布。普通 Premium 目标以用户最新要求的1000道独立优质题为准。
+- 私有编辑候选54、独立数学验证54、正式库待审48、重复警告12、真人批准0、发布0。新增2题已通过独立算法与历史语料筛查，原子暂存于私有编辑表，未转正式库；另发现1题数学正确但与公开参考示例完全相同，阻断并退回原创工作线，未写入。其他候选继续待核，不计上线。
+- 私有审核交接使用本次对话的独立2题PENDING包及先前更新的50题审核包，逐题核对最新内容哈希与来源；已标记的12道重复题不能批准，待替代。用户实际审稿决定须由本人记录，后续由服务器独立核验。不公开上传私人包、答案或审核记录；不要求重复支付。
+- [PR 58](https://github.com/guguqi520/viralquiz-ai/pull/58) 已合入确定性私有审核ID校验，分支 [安全CI](https://github.com/guguqi520/viralquiz-ai/actions/runs/48405531008) 与 [增长CI](https://github.com/guguqi520/viralquiz-ai/actions/runs/48405530896) 通过，合并提交 578cfb62；main 合并后 CI 待核。本次仅合入四份预期文件。
+- 普通内容与计费开关仍false，四张私有表RLS启用、正式题库与发布控制表FORCE，anon/authenticated/service_role 无直接SELECT。本次未复核旧成人开关；未执行任何支付、真实权益或发布操作。
+
+
 ## 2026-12-10 Google Play RTDN 认证与退款通知核验（原生工作线）
 
 - [RTDN 读取器 30ae85a5](https://github.com/guguqi520/viralquiz-ai/commit/30ae85a5d14e37896fb4acebba83a7153d6e2c2e)、[官方 Google Auth SDK 11.4.0](https://github.com/guguqi520/viralquiz-ai/commit/6e19877c0f874d47c50e01aafc5c55bae08cdd23)、[当前事件扩展及测试 8314881e](https://github.com/guguqi520/viralquiz-ai/commit/8314881e6abefff8de54f19d3f28586389a30b16)：校验 Pub/Sub 签名 JWT、issuer、受众、服务账号 email/subject、有效期、固定订阅路径和应用包名；处理订阅、三天卡取消、精确订单退款、重复/延迟通知及待人工处理的争议审查。通知仅输出去敏的待核验元数据，不承认付款、不发放或撤销会员、不确认消息、不自动决定退款；需要权威 API 与持久化归属/账本后才能真正履约。参考 [Google 推送认证](https://docs.cloud.google.com/pubsub/docs/authenticate-push-subscriptions)、[RTDN 事件](https://developer.android.com/google/play/billing/rtdn-reference)。
