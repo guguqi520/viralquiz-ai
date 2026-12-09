@@ -1,0 +1,72 @@
+"use strict";
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const vm=require("node:vm");
+const path=require("node:path");
+const root=path.resolve(__dirname,"..");
+const {createQuizCountdown}=require("../quick-round-clock.js");
+
+let millis=1234567,id=0,callbacks=new Map(),expired=0,ticks=[];
+const now=()=>millis;
+const repeat=fn=>{callbacks.set(++id,fn);return id};
+const cancel=id=>callbacks.delete(id);
+const clock=createQuizCountdown({
+ seconds:20,onTick:v=>ticks.push(v),onExpire:()=>expired++,now,repeat,cancel
+});
+clock.start();
+assert.equal(clock.isActive(),true);
+assert.deepEqual(ticks,[20]);
+millis+=19000;
+for(const fn of [...callbacks.values()])fn();
+assert.equal(ticks.at(-1),1);
+assert.equal(expired,0);
+millis+=1000;
+for(const fn of [...callbacks.values()])fn();
+assert.equal(expired,1);
+assert.equal(clock.isActive(),false);
+assert.equal(callbacks.size,0);
+assert.equal(clock.remaining(),0);
+clock.stop();
+assert.equal(expired,1);
+clock.start();
+assert.equal(ticks.at(-1),20);
+clock.stop();
+millis+=30000;
+assert.equal(expired,1,"Paused or exited quiz must never expire later.");
+for(const bad of [0,-1,181,1.5])assert.throws(()=>createQuizCountdown({seconds:bad,onTick(){},onExpire(){}}));
+
+const sandbox=vm.createContext({});
+vm.runInContext(fs.readFileSync(path.join(root,"ai.js"),"utf8"),sandbox);
+vm.runInContext(fs.readFileSync(path.join(root,"daily.js"),"utf8"),sandbox);
+const selector=vm.runInContext("dailyPublishedAIPicks",sandbox);
+const payload=JSON.parse(fs.readFileSync(path.join(root,"ai-questions.json"),"utf8"));
+assert.equal(payload.source,"openai");
+const date="2026-12-09";
+const a=selector(payload.questions,date);
+const b=selector(payload.questions,date);
+const c=selector(payload.questions,"2026-12-10");
+assert.equal(a.length,5);
+assert.deepEqual(JSON.parse(JSON.stringify(a)),JSON.parse(JSON.stringify(b)));
+assert.equal(new Set(a.map(q=>q[0])).size,5);
+assert.equal(new Set(c.map(q=>q[0])).size,5);
+assert.equal(new Set([...a,...c].map(q=>q[0])).size,10,
+ "29 archived AI questions can provide consecutive five-question days without duplication.");
+assert.notDeepEqual(a.map(q=>q[0]),c.map(q=>q[0]));
+assert.deepEqual(selector([],date),[]);
+assert.deepEqual(selector(payload.questions,"not-a-date"),[]);
+
+const index=fs.readFileSync(path.join(root,"index.html"),"utf8");
+const daily=fs.readFileSync(path.join(root,"daily.js"),"utf8");
+assert(index.includes('quick-round-clock.js?v=1'));
+assert(index.includes('id="quiz-countdown"'));
+assert(index.includes('Time is up! The correct answer is highlighted.'));
+assert(index.includes("picked=-2;quickTimeOuts++;streak=0;"));
+assert(index.includes("if(picked===-1)return;quizClockStop();n++;"));
+assert(index.includes("function home(){quizClockStop();"));
+assert(index.includes("function answer(i){if(picked!==-1)return;quizClockStop();"));
+assert(daily.includes("dailyPublishedAIFallback(request)"));
+assert(daily.includes('response?.source!=="openai"'));
+assert(daily.includes("already-published AI bank"));
+assert(daily.includes("quizClockStop();n=score=streak"));
+assert(!daily.includes("daily_ai.py run"));
+console.log("PASS: expired, paused and restarted countdown; 5 deterministic rotated published AI picks; UI timeout integration.");
