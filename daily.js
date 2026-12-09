@@ -55,9 +55,9 @@ function dailyLoad(force=false){
 function dailyHomeMarkup(){
   const batch=dailyCurrent();
   if(dailyState.phase==='idle'||dailyState.phase==='loading')return `<p class="muted" role="status">${t('Checking the latest published questions…','正在检查最新发布的题目…')}</p>`;
-  if(!batch)return `<p class="muted" role="status">${t('New AI questions are not yet published. Play today’s free mix from the existing question bank.','今日 AI 新题尚未发布，可以先玩已上线题库的每日免费精选。')}</p><button onclick="dailyFeaturedStart()">${t('Play today’s 5 free picks →','挑战今日 5 道免费精选 →')}</button>`;
+  if(!batch)return `<p class="muted" role="status">${t('New AI-generated questions are not published today. Five daily picks rotate from the already-published AI bank.','今日未发布新生成的 AI 题；每天从已公开 AI 题库轮换 5 道精选。')}</p><button onclick="aiDailyStart()">${t('Play 5 published AI picks for today →','挑战今日已公开 AI 精选 5 题 →')}</button>`;
   const today=dailyIsToday(batch);
-  return `<div class="daily-published"><span class="daily-badge">${today?t('NEW TODAY','今日新题'):t('LATEST PUBLISHED','最近发布')}</span><p><strong>${batch.date}</strong> · ${t('Perth time','珀斯时间')}</p><p>${t('Five free general-knowledge questions.','5道免费普通题。')}${today?'':` ${t('Today’s batch has not been published yet.','今天的新题尚未发布。')}`}</p><div class="actions"><button id="daily-play" onclick="aiDailyStart()">${today?t('Play today’s 5 new questions →','挑战今日5道新题 →'):t('Play today’s free mix →','挑战今日免费精选 →')}</button></div></div>`;
+  return `<div class="daily-published"><span class="daily-badge">${today?t('NEW TODAY','今日新题'):t('LATEST PUBLISHED','最近发布')}</span><p><strong>${batch.date}</strong> · ${t('Perth time','珀斯时间')}</p><p>${today?t('Five new general-audience questions are published today.','今天已有 5 道新发布的普通题。'):t('No new AI batch today; pick five rotating questions from the published AI bank.','今天没有新发布的 AI 题，将从已公开 AI 题库轮换 5 道精选。')}</p><div class="actions"><button id="daily-play" onclick="aiDailyStart()">${today?t('Play today’s 5 new questions →','挑战今日5道新题 →'):t('Play 5 published AI picks →','挑战已公开 AI 精选 5 题 →')}</button></div></div>`;
 }
 function dailyRenderHome(){
   if(typeof mode==='undefined'||mode!=='home')return;
@@ -82,17 +82,64 @@ function dailyFeaturedStart(){
   seed=hash(date+':viralquiz-free-mix-v1');
   const random=rng(seed);
   round=selected.map(q=>({q,opts:shuffle(q[2].map((a,i)=>({a,i})),random)}));
-  n=score=streak=bestStreak=0;counts=[0,0,0];picked=-1;saved=false;
+  quizClockStop();n=score=streak=bestStreak=0;counts=[0,0,0];picked=-1;saved=false;quickTimeOuts=0;
   trackGame('daily-free-mix','start');quiz();
+}
+/**
+ * Today's fallback rotates existing, already-published general-audience AI
+ * questions. Rotation is NOT new generation or a claim of fresh AI publication.
+ * Five-day blocks never repeat a question until the finite bank wraps.
+ */
+function dailyPublishedAIPicks(bank,date){
+  if(!dailyValidDate(date)||!Array.isArray(bank))return [];
+  const seen=new Set(),valid=[];
+  for(const row of bank){
+    if(!aiValid(row))continue;
+    const key=dailyNormal(row[0])+"|"+dailyNormal(row[1]);
+    if(seen.has(key))continue;
+    seen.add(key);valid.push(row);
+  }
+  if(valid.length<5)return [];
+  // Stable seed tied to the published bank, not to the viewing timezone.
+  let seed=2166136261;
+  const signature="general-published-ai-picks-v1:"+valid.length+":"+valid[0][0]+":"+valid[valid.length-1][0];
+  for(const char of signature)seed=Math.imul(seed^char.charCodeAt(0),16777619)>>>0;
+  const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+  const order=[...valid];
+  for(let i=order.length-1;i>0;i--){
+    const j=Math.floor(random()*(i+1));[order[i],order[j]]=[order[j],order[i]];
+  }
+  const days=Math.floor(Date.parse(date+"T00:00:00Z")/86400000);
+  const begin=(days*5)%order.length;
+  return Array.from({length:5},(_,i)=>order[(begin+i)%order.length]);
+}
+async function dailyPublishedAIFallback(request){
+  try{
+    const response=await dailyGetJson("ai-questions.json",200000);
+    if(request!==aiRequest||mode!=="aiDailyLoading")return;
+    if(response?.source!=="openai")throw Error("AI public bank not verified");
+    const date=dailyPerthDay();
+    const selected=dailyPublishedAIPicks(response.questions,date);
+    if(selected.length!==5)throw Error("Insufficient published AI picks");
+    kind="aidaily";
+    game={id:"aidaily",title:["Daily AI picks · published bank · "+date,"每日 AI 精选 · 已公开题库 · "+date],q:selected};
+    seed=hash(date+":published-ai-rotation-v1");
+    const random=rng(seed);
+    round=selected.map(q=>({q,opts:shuffle(q[2].map((a,i)=>({a,i})),random)}));
+    quizClockStop();n=score=streak=bestStreak=0;counts=[0,0,0];picked=-1;saved=false;quickTimeOuts=0;
+    trackGame("daily-published-ai-picks","start");quiz();
+  }catch{
+    if(request===aiRequest&&mode==="aiDailyLoading")dailyFeaturedStart();
+  }
 }
 async function aiDailyStart(){
   const request=++aiRequest;mode='aiDailyLoading';aiDailyLoading();
   const batch=await dailyLoad(true);
   if(request!==aiRequest||mode!=='aiDailyLoading')return;
-  if(!batch||!dailyIsToday(batch))return dailyFeaturedStart();
+  if(!batch||!dailyIsToday(batch))return dailyPublishedAIFallback(request);
   const title=dailyIsToday(batch)?['Today’s new questions','今日新题']:['Latest published questions','最近发布的新题'];
   kind='aidaily';game={id:'aidaily',title:title.map(text=>text+' · '+batch.date),q:batch.general};
   seed=hash(batch.publicationId);const random=rng(seed);
   round=shuffle(batch.general,random).map(q=>({q,opts:shuffle(q[2].map((a,i)=>({a,i})),random)}));
-  n=score=streak=bestStreak=0;counts=[0,0,0];picked=-1;saved=false;trackGame(kind,'start');quiz();
+  quizClockStop();n=score=streak=bestStreak=0;counts=[0,0,0];picked=-1;saved=false;quickTimeOuts=0;trackGame(kind,'start');quiz();
 }
