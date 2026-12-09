@@ -14,6 +14,8 @@ on:
       - 'tests/visual_arcade_test.cjs'
       - 'tests/fortune_play_test.cjs'
       - 'tests/test_free_homepage_engagement.py'
+      - 'tests/test_general_growth_lifecycle.py'
+      - 'tests/test_general_plan_isolation.py'
       - 'tests/quick_daily_round_test.cjs'
       - 'tests/quiz_coach_test.cjs'
       - '*.css'
