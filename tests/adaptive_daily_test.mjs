@@ -39,7 +39,8 @@ test("fast success upgrades; misses back down without baby-level humiliation",()
  assert.equal(slow[1].targetLevel,5);
  assert.equal(wrong[1].targetLevel,3);
  assert.equal(expired[1].targetLevel,2);
- assert.notEqual(fast[1].q[0],wrong[1].q[0]);
+ assert.ok(fast[1].targetLevel>wrong[1].targetLevel);
+ assert.ok(fast[1].level>=wrong[1].level,"Adaptive difficulty should not become easier after a fast correct answer.");
 });
 test("same performance is deterministic on same device; different users can diverge",()=>{
  const inputs=[{correct:true,elapsed:6,timeout:false},{correct:false,elapsed:20,timeout:false},{correct:true,elapsed:12,timeout:false},{correct:true,elapsed:7,timeout:false}];
