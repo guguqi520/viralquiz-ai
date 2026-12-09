@@ -1,5 +1,16 @@
 # ViralQuiz｜集中处理清单（每次只需一次人工操作会话）
 
+## 2026-12-09 独立普通 Premium 只读 API 骨架上线（锁定状态，已验证）
+
+- 已新增并部署 Sydney Supabase Edge Function `general-premium-content-read` **版本 1 ACTIVE**。与 `general-billing-test-sample` 分离；使用项目 GoTrue `/auth/v1/user` 验证真实登录会话，不解码未验证 JWT 授权。
+- **此版本绝不返回任何 Premium 题目**：即使经过认证，服务端固定拒绝 `ordinary_premium_content_not_released`；不会查询 `general_content`、原有 18+ schema 或将 Stripe TEST 候选视为正式会员权限。
+- 已增加 7 项离线授权拒绝场景测试，包括有效认证仍拒绝、匿名/伪造令牌、非法跨域或 Action、异常 Auth、CORS 预检。主分支 [离线 CI 48211957751](https://github.com/guguqi520/viralquiz-ai/actions/runs/48211957751) 通过。
+- 已将真实线上匿名/伪造 JWT 请求检查加入 GitHub Actions；[线上烟雾测试 48212090661](https://github.com/guguqi520/viralquiz-ai/actions/runs/48212090661) 成功。
+- 部署后只读数据库核对：普通 Premium 正式题目 **0**，独立内容、普通会员账单与旧成人发布开关全为 **false**。
+- 下一阶段仍需逐项开发并审批真正的服务端普通会员授权/撤权规则、私有内容审核及受保护读取，在任何功能开放之前分别测试取消、过期、退款、争议、跨账户和 18+ 隔离。**本轮并未开放收费或真实会员内容访问。**
+
+
+
 ## 2026-12-09 10:13 普通 Premium 账本主体绑定及实际空库核验
 
 - [PR 42](https://github.com/guguqi520/viralquiz-ai/pull/42) 已合入 [main 1e5e8a6a](https://github.com/guguqi520/viralquiz-ai/commit/1e5e8a6a937e0b909affbd7005c8432869fd8c00)。离线读取预演要求服务器核验的账本主体、登录身份与请求用户一致；缺失或其他用户的有效年度收据不能满足先决条件。仍然永不授权真实访问。[PR CI 48211658518](https://github.com/guguqi520/viralquiz-ai/actions/runs/48211658518) 成功，96 项 Python、91 项 Deno 测试通过；[main CI 48211764311](https://github.com/guguqi520/viralquiz-ai/actions/runs/48211764311) 本轮读取状态：success。
