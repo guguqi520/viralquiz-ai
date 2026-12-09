@@ -37,7 +37,7 @@ jobs:
           distribution: temurin
           java-version: '21'
       - name: Install Android SDK and build tools
-        uses: android-actions/setup-android@d4739f6a724edac14bc8ddbb9ebc8e12de5bece7 # v3
+        uses: android-actions/setup-android@v3 # v3
       - name: Verify native preview excludes private and adult material
         run: python -m unittest tests.test_mobile_scaffold -v
       - name: Generate public-only native preview and Android project
