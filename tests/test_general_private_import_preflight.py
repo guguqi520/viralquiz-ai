@@ -158,6 +158,18 @@ class PrivateImportTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.execute()
 
+    def test_known_duplicate_cannot_be_staged_even_with_all_checks_pass(self):
+        output = self.root / "known-duplicate.json"
+        for key, value in (("editorial_novelty_warning", "synthetic duplicate"),
+                           ("editorial_duplicate_warning", True)):
+            self.data, self.decisions, self.prior = fixtures()
+            row = self.data["questions"][0]
+            row[key] = value
+            self.decisions["reviews"][0]["candidate_sha256"] = gate.fingerprint(row)
+            with self.assertRaisesRegex(ValueError, "Unresolved Premium editorial duplicate warning"):
+                self.execute(output)
+            self.assertFalse(output.exists())
+
     def test_missing_human_check_or_pending_never_approves(self):
         for field, value in (("fact_check", "PENDING"), ("source_check", False),
                              ("translation_check", "FAIL"),
