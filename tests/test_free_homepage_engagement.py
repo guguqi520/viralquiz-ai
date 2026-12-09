@@ -29,7 +29,7 @@ class FreeHomepageEngagementTests(unittest.TestCase):
         self.assertIn("每局随机5题", SOURCE)
         self.assertIn("Question bank: ", SOURCE)
         self.assertIn("题库共 ", SOURCE)
-        self.assertIn("No account needed.", SOURCE)
+        self.assertIn("No registration needed.", SOURCE)
         self.assertIn("无需注册", SOURCE)
         self.assertIn('function nextFreeKind(id)', SOURCE)
         self.assertIn('function resultEncouragement()', SOURCE)
