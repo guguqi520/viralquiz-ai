@@ -35,6 +35,8 @@ on:
       - 'CNAME'
       - 'manifest.webmanifest'
       - 'build_site.py'
+      - 'general_daily_publication.py'
+      - 'tests/test_daily_deploy.py'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
   workflow_call:
