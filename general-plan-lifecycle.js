@@ -31,6 +31,15 @@ function previewTransition(current,target,opts){
   if(opts.refunded===true||opts.disputed===true||
      opts.paymentFailed===true||opts.suppressed===true)
     return safeResult("billing_exception_requires_review");
+  // Ended recurring plans cannot be changed or scheduled as if they were live.
+  // Reconciliation is required even when the customer chooses the same plan.
+  const recurring=new Set(["general_premium_monthly","general_premium_annual"]);
+  if(recurring.has(current)&&(status==="expired"||status==="canceled")){
+    if(target==="free")return safeResult("subscription_already_ended");
+    if(recurring.has(target))return {...safeResult("new_checkout_after_reconciliation"),
+      allowed:true,action:"review_then_new_subscription",timing:"customer_selects",
+      currentAmountMinor:AMOUNTS[current],targetAmountMinor:AMOUNTS[target]};
+  }
   if(current===target)return {...safeResult("same_plan"),action:"manage_existing"};
   if(target==="free")return {...safeResult("cancel_or_expire"),action:"manage_existing",
      timing:"existing_period_respected"};
