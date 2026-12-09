@@ -15,7 +15,21 @@ function dailyValidDate(value){
   return Number.isFinite(parsed.getTime())&&parsed.toISOString().slice(0,10)===value;
 }
 function dailyNormal(value){return String(value).normalize('NFKC').toLocaleLowerCase().replace(/[^\p{L}\p{N}]/gu,'')}
+function dailyValidateGeneralOnly(status,payload){
+  // Independent general-audience release: no adult publication identifiers.
+  if(status?.schema_version!==2||payload?.schema_version!==2||status.status!=='published')return null;
+  if(!dailyValidDate(status.date)||status.date!==payload.date||status.date>dailyPerthDay())return null;
+  if(typeof status.publication_id!=='string'||!/^[a-zA-Z0-9_-]{1,100}$/.test(status.publication_id)||status.publication_id!==payload.publication_id)return null;
+  if(status.counts?.general!==5||!Array.isArray(status.general_ids)||status.general_ids.length!==5||
+    new Set(status.general_ids).size!==5||
+    !status.general_ids.every(id=>typeof id==='string'&&/^[a-zA-Z0-9_-]{1,100}$/.test(id)))return null;
+  if('adult_ids' in status||'adult_ids' in payload)return null;
+  if(!Array.isArray(payload.general)||payload.general.length!==5||!payload.general.every(aiValid))return null;
+  if([0,1].some(lang=>new Set(payload.general.map(q=>dailyNormal(q[lang]))).size!==5))return null;
+  return {date:status.date,publishedAt:status.published_at||null,publicationId:status.publication_id,general:payload.general,adultIds:[]};
+}
 function dailyValidate(status,payload){
+  if(status?.schema_version===2||payload?.schema_version===2)return dailyValidateGeneralOnly(status,payload);
   if(!status||!payload||status.schema_version!==1||payload.schema_version!==1||status.status!=='published'||status.timezone!=='Australia/Perth')return null;
   if(!dailyValidDate(status.date)||status.date!==payload.date||status.date>dailyPerthDay())return null;
   if(typeof status.publication_id!=='string'||!/^[a-zA-Z0-9_-]{1,100}$/.test(status.publication_id)||status.publication_id!==payload.publication_id)return null;
