@@ -71,25 +71,8 @@ function dailyLoad(force=false){
   return dailyState.promise;
 }
 function dailyHomeMarkup(){
-  const batch=dailyCurrent(),today=dailyPerthDay();
-  const fresh=!!batch&&dailyIsToday(batch);
-  if(dailyState.phase==='idle'||dailyState.phase==='loading')
-    return `<p class="muted" role="status">${t('Preparing today’s selection…','正在准备今日精选…')}</p>`;
-  const lastNew=batch?.date??null;
-  const latestText=lastNew?
-    t('Last new AI publication: ','上次 AI 新题发布日期：')+lastNew:
-    t('No verified new AI publication available.','暂无可核验的新 AI 题发布日期。');
-  return `<div class="daily-published">
-    <span class="daily-badge">${fresh?t('NEW AI TODAY','今日 AI 新题'):t('TODAY’S ROTATING PICKS','今日轮换精选')}</span>
-    <p><strong>${today}</strong> · ${t('Daily challenge','每日挑战')}</p>
-    <p>${fresh?
-      t('Five newly published AI questions today.','今天发布了五道全新 AI 题。'):
-      t('Five questions selected for today from the published AI bank. The selection rotates each day; these are not newly generated questions.','从已公开的 AI 题库为今天精选五道题，每天轮换，并非今天新生成的题目。')}</p>
-    <p class="muted">${latestText}</p>
-    <div class="actions"><button id="daily-play" onclick="aiDailyStart()">${fresh?
-      t('Play today’s 5 new AI questions →','挑战今天 5 道 AI 新题 →'):
-      t('Play today’s 5 timed AI picks →','挑战今天 5 道限时 AI 精选 →')}</button></div>
-  </div>`;
+  // Player-facing UI stays minimal; freshness and source metadata remain internal.
+  return `<div class="daily-published"><button id="daily-play" onclick="aiDailyStart()">${t('Try five more →','再挑战五题 →')}</button></div>`;
 }
 function dailyRenderHome(){
   if(typeof mode==='undefined'||mode!=='home')return;
@@ -147,11 +130,11 @@ let adaptiveDailyOutcome=null;
 function adaptiveDailyMessage(){
  if(!adaptiveDailyNow)return "";
  const msg={
-  opening:["Starting at a challenging level. Ready?","开局就有难度，准备好了吗？"],
-  "fast-correct":["Too easy for you? New category, tougher puzzle.","答得这么快？换个题型，难度升两档！"],
-  correct:["Correct. Switching categories and raising the bar.","答对了！换个题型，继续加难。"],
-  wrong:["Not quite. A different style, one level lower.","这题失手了？换个类型，难度稍降。"],
-  timeout:["Time beat you. Try a more approachable category.","被时间难住了？换种思路，再给你机会。"]
+  opening:["Ready for this?","准备好了吗？"],
+  "fast-correct":["Nice work. Keep going!","有点实力！继续。"],
+  correct:["Well played! Next up.","答得漂亮！继续。"],
+  wrong:["Not quite. Next one!","差一点，再来。"],
+  timeout:["Time's up. Keep going!","时间到了，继续挑战。"]
  };
  return msg[adaptiveDailyNow.signal]?.[l]||"";
 }
