@@ -7,6 +7,7 @@ import tempfile
 import unittest
 
 import question_growth as qg
+from free_600_release_registry import verify as verify_free_release
 
 
 def candidate(n, audience="free", difficulty="medium"):
@@ -538,9 +539,9 @@ class EditorialDraftSafety(unittest.TestCase):
     def test_free_drafts_are_unique_against_live_bank_and_each_other(self):
         # Audit actual unpublished candidate batches in sequence, including
         # every existing public question. No API calls or publication.
-        inventory = qg.free_inventory()
-        existing = list(inventory["existing_stems"])
-        translated = list(inventory["existing_translated_stems"])
+        registry = verify_free_release()
+        existing = list(registry["legacy_en"])
+        translated = list(registry["legacy_zh"])
         batches = sorted((qg.ROOT / "drafts").glob("free-candidates-*.json"))
         self.assertTrue(batches, "No private-review-only free candidate batches")
         for path in batches:
@@ -553,6 +554,13 @@ class EditorialDraftSafety(unittest.TestCase):
                 self.assertTrue(report["passes_heuristic_gate"], report)
                 self.assertFalse(report["published"])
                 self.assertFalse(report["database_written"])
+                suffix = path.stem.rsplit("-", 1)[-1]
+                for pos, item in enumerate(payload["questions"], 1):
+                    if f"{suffix}:{pos}" not in registry["released_keys"]:
+                        self.assertNotIn(qg.clean(item["question"][0]),
+                                         registry["published_en"])
+                        self.assertNotIn(qg.clean(item["question"][1]),
+                                         registry["published_zh"])
                 existing.extend(q["question"][0] for q in payload["questions"])
                 translated.extend(q["question"][1] for q in payload["questions"])
 
