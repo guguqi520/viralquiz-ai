@@ -1,0 +1,26 @@
+"use strict";
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const vm = require("node:vm");
+const path = require("node:path");
+const root = path.resolve(__dirname, "..");
+const box = vm.createContext({});
+vm.runInContext(fs.readFileSync(path.join(root,"ai.js"),"utf8"),box);
+vm.runInContext(fs.readFileSync(path.join(root,"daily.js"),"utf8"),box);
+const validate = vm.runInContext("dailyValidate",box);
+const bank = JSON.parse(fs.readFileSync(path.join(root,"ai-questions.json"),"utf8")).questions;
+const date = "2026-12-07";
+const publication_id="free_release_demo_20261207";
+const payload = {schema_version:2,date,publication_id,general:bank.slice(0,5)};
+const status = {schema_version:2,status:"published",date,publication_id,
+  counts:{general:5},general_ids:["one","two","three","four","five"]};
+const parsed=validate(status,payload);
+assert(parsed && parsed.general.length===5, "independent free-only data should load");
+assert.equal(parsed.adultIds.length,0);
+assert.equal(validate({...status,adult_ids:["old"]},payload),null,"reject leaked adult IDs");
+assert.equal(validate({...status,counts:{general:4}},payload),null);
+assert.equal(validate(status,{...payload,adult_ids:["old"]}),null);
+assert.equal(validate(status,{...payload,date:"2026-12-06"}),null);
+assert.equal(validate(status,{...payload,general:bank.slice(0,4)}),null);
+assert.equal(validate({...status,general_ids:["x","x","three","four","five"]},payload),null);
+console.log("PASS: isolated general-only daily publication accepted; mismatches and adult metadata rejected.");
