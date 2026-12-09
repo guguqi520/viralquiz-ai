@@ -1,5 +1,16 @@
 # ViralQuiz｜集中处理清单（每次只需一次人工操作会话）
 
+## 2026-12-09 当前上线关口（依据已实际执行的 CI、Supabase 与 Stripe 检查）
+
+- **普通 Premium 私有内容：** 第一批50题已在 Sydney `general_content.editorial_candidates` 私有待审核区，50/50具有三层双语提示及完整解析，另有50/50经独立编程算法核验答案；2条（原第39、43题）出现同构重复警告。专用私有 `independent_answer_checks` 保存数学审核证据，RLS保护。**仍无一条真人APPROVE；正式 general_content.questions 为0条，所有发布开关关闭。**另有24道私有新题独立数学验证，仍待编辑，不能当已上线题库。
+- **新增正式入库字段：** `general_content.questions` 已新增必须具备的 `hints_en`、`hints_zh`、`source_urls` 及非空/三层约束，`general_private_import_preflight.py` 同步转存提示和来源；[题库 CI](https://github.com/guguqi520/viralquiz-ai/actions/runs/48332332407) 已通过。不能单靠字数、公式或者AI核验结果代替真人编辑批准。
+- **Stripe Live：** A$2.99三天体验、A$9.99月卡、A$79.99年卡三项真实独立 LIVE Price 已核对并记录于上线配置，但均未激活，站点无正式收费；独立 Live Webhook 当前只提供签名验证诊断，**没有可处理付款、续费、退款撤权的完整生产履约**，勿创建公众扣款链接。现有会员销售相关条款/税务/真实出款状态及取消退款流程仍需完整生产审查。历史 TEST 收据不可作为正式会员授权。
+- **Android：** Capacitor Android Debug APK 及模拟器曾成功；当前已编译接入 Google Play Billing 9.2.1 原生商品查询插件的 Debug APK（[编译 CI](https://github.com/guguqi520/viralquiz-ai/actions/runs/48330741270)成功），客户实际扣款入口仍关闭。需要真实 Play Console 数字产品、服务端 Google 收据/RTDN/退款/取消核验、实体设备购买测试、正式签名 AAB 和 Google 审核；不能将网页 Stripe Checkout 作为 Android 数字会员内购。
+- **iOS：** Xcode simulator workflow 已创建但仍受 GitHub macOS runner 排队制约；Apple StoreKit2、App Store Connect 商品/证书、服务端收据与通知、真机测试尚未完成；未发布 IPA。
+- **人工操作归并：** 等自动化完成可核验的付费内容及店内服务端闭环后，用户只需集中安排一次 **真人审稿/本地审核 JSON 导出、商户税务与条款验收、Google Play 产品及实体 Android 购买验收、Apple App Store Connect / iPhone 真机验收**。不分拆为夜间逐条问题，也不要上传未完成 App。三条分别的每小时开发任务已启用，早间汇总继续去重。
+- **隔离原则：** 18+ 永远不与普通 Premium 共用表、发布通道或收费商品；公共 GitHub 不接收任何未公开私有题目与答案；所有内容、收费、广告、App 公共发布均仍关闭，必须根据最新独立证据逐项解除。
+
+
 ## 2026-12-09 品牌咨询隐私与转化交接（待部署验证）
 
 - 发现赞助页的主要按钮会直接创建公开 GitHub Issue，品牌客户可能误提交商业资料。已移除该公开提交入口，将 CTA 改为合作简报准备；Contact 页公开 Issue 仅允许非敏感纠错和技术故障反馈。普通页面不再重复成人隔离说明。新增离线回归；没有虚构私密邮箱、没有收集表单数据、没有开启广告或付款。
