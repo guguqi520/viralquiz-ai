@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - 'free_only_draft.py'
+      - 'free_ai_draft_review_export.py'
+      - 'tests/test_free_ai_draft_review_export.py'
       - 'tests/test_free_only_draft.py'
       - 'tests/test_free_only_workflow_contract.py'
       - '.github/workflows/free-only-ai-draft.yml'
@@ -26,7 +28,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Verify synthetic-only free generation, hard budget and no publication
-        run: python -m unittest tests.test_free_only_draft tests.test_free_only_workflow_contract -v
+        run: python -m unittest tests.test_free_only_draft tests.test_free_only_workflow_contract tests.test_free_ai_draft_review_export -v
       - name: Inspect spend reservation state without API calls
         run: python free_only_draft.py inspect
 
