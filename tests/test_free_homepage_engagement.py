@@ -25,8 +25,10 @@ class FreeHomepageEngagementTests(unittest.TestCase):
             self.assertIn(action, SOURCE)
 
     def test_free_value_and_bilingual_short_round(self):
-        self.assertIn("5 questions · Free", SOURCE)
-        self.assertIn("5 题 · 免费", SOURCE)
+        self.assertIn("5 random per round", SOURCE)
+        self.assertIn("每局随机5题", SOURCE)
+        self.assertIn("Question bank: ", SOURCE)
+        self.assertIn("题库共 ", SOURCE)
         self.assertIn("No account needed.", SOURCE)
         self.assertIn("无需注册", SOURCE)
         self.assertIn('function nextFreeKind(id)', SOURCE)
