@@ -21,14 +21,14 @@ ROOT=Path(__file__).resolve().parents[1]
 PUZZLES=[
   {
     "question":[
-      "Three museum labels each make a claim: Cedar says the key is in Quartz. Quartz says it is not in Cedar. Harbor says it is not in Quartz. Exactly one claim is true. Which case has the key?",
-      "博物馆有三个盒子：雪松、石英、港湾。雪松写着“钥匙在石英盒”；石英写着“钥匙不在雪松盒”；港湾写着“钥匙不在石英盒”。恰有一句话是真的。钥匙在哪个盒子？"],
-    "options":[["Cedar","雪松"],["Quartz","石英"],["Harbor","港湾"],["No case","不在盒子里"]],
+      "Four parcels A, B, C and D are placed in a line. B is immediately after A, D comes before A, and C is last. Which order is required?",
+      "四个包裹 A、B、C、D 排成一列。B 紧跟在 A 后面，D 排在 A 前面，C 排在最后。唯一符合条件的排列是哪一种？"],
+    "options":[["D, A, B, C","D、A、B、C"],["A, B, D, C","A、B、D、C"],["D, B, A, C","D、B、A、C"],["D, A, C, B","D、A、C、B"]],
     "correct":0,
     "explanation":[
-      "If the key is in Cedar, only Harbor's statement is true. If it is in Quartz, Cedar and Quartz are both true. If it is in Harbor, Quartz and Harbor are both true. Therefore Cedar is the sole valid case.",
-      "钥匙在雪松盒时，只有港湾的话为真；在石英盒时，雪松和石英的话都为真；在港湾盒时，石英和港湾的话都为真。因此只有雪松盒满足恰有一句为真。"],
-    "category":"logic","difficulty":"hard"
+      "C must be fourth. A and B must stay together in that order, with D before both. Therefore the only valid arrangement is D, A, B, C.",
+      "C 必须排第四。A 和 B 必须按 A、B 顺序紧挨着，而 D 又必须排在 A 前面。因此唯一排列是 D、A、B、C。"],
+    "category":"logic","difficulty":"medium"
   },
   {
     "question":[
