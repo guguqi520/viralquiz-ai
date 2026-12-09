@@ -92,6 +92,7 @@ class PrivateReviewerSafetyTests(unittest.TestCase):
    [[rows[1],rows[0]],records],
    [[{...rows[0],correct:2},rows[1]],records],
    [rows,[records[0],{...records[1],question_id:records[0].question_id}]],
+   [rows,[records[0],{...records[1],question_id:"gq-valid-but-altered"}]],
    [[rows[0],rows[0]],[records[0],{...records[0],question_id:records[1].question_id}]]
  ]){
    let rejected=false;
