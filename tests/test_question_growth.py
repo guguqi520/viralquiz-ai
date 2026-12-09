@@ -235,6 +235,15 @@ class CandidateValidation(unittest.TestCase):
         self.assertEqual(report["rejection_codes"].get("empty_normalized_translation_or_explanation"), 1)
         self.assertFalse(report["published"])
 
+    def test_existing_bank_translated_stem_rejected_even_if_english_differs(self):
+        batch = self.make_batch()
+        translated = batch["questions"][0]["question"][1]
+        report = qg.assess_batch(batch, "free", [], qg.load_config(),
+                                 existing_translated=[translated + "！"])
+        self.assertEqual(report["rejection_codes"].get("duplicate_translated_stem"), 1)
+        self.assertEqual(report["structurally_accepted"], 49)
+        self.assertFalse(report["published"])
+
     def test_malformed_scalar_tags_are_rejected_without_crashing(self):
         batch = self.make_batch()
         batch["questions"][0]["difficulty"] = []
@@ -280,19 +289,23 @@ class EditorialDraftSafety(unittest.TestCase):
     def test_free_drafts_are_unique_against_live_bank_and_each_other(self):
         # Audit actual unpublished candidate batches in sequence, including
         # every existing public question. No API calls or publication.
-        existing = list(qg.free_inventory()["existing_stems"])
+        inventory = qg.free_inventory()
+        existing = list(inventory["existing_stems"])
+        translated = list(inventory["existing_translated_stems"])
         batches = sorted((qg.ROOT / "drafts").glob("free-candidates-*.json"))
         self.assertTrue(batches, "No private-review-only free candidate batches")
         for path in batches:
             with self.subTest(draft=path.name):
                 payload = json.loads(path.read_text(encoding="utf-8"))
                 self.assertIs(payload.get("publication_authorized"), False)
-                report = qg.assess_batch(payload, "free", existing, qg.load_config())
+                report = qg.assess_batch(payload, "free", existing, qg.load_config(),
+                                         existing_translated=translated)
                 self.assertEqual(report["structurally_accepted"], 50, report)
                 self.assertTrue(report["passes_heuristic_gate"], report)
                 self.assertFalse(report["published"])
                 self.assertFalse(report["database_written"])
                 existing.extend(q["question"][0] for q in payload["questions"])
+                translated.extend(q["question"][1] for q in payload["questions"])
 
     def test_free_drafts_have_no_predictable_answer_cycle(self):
         # Real draft files, not just synthetic unit-test candidates. This
