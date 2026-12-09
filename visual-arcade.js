@@ -20,7 +20,7 @@ const ITEMS=[
  {id:"pattern-7",kind:"pattern",prompt:["Finish the cycle: ◀ ▲ ▶ ▼ ?","完成循环：◀ ▲ ▶ ▼ ?"],sequence:["◀","▲","▶","▼","?"],options:["▲","▶","◀","▼"],answer:2,why:["The direction turns 90° clockwise, starting from left.","方向从左开始每次顺时针转90度，下一项回到左。"]},
  {id:"pattern-8",kind:"pattern",prompt:["What follows: ◆ ◇ ◆ ◇ ?","接下来是什么：◆ ◇ ◆ ◇ ?"],sequence:["◆","◇","◆","◇","?"],options:["◇","▲","■","◆"],answer:3,why:["Solid and outline diamonds alternate; solid is next.","实心菱形与空心菱形交替，下一项为实心。"]}
 ].filter(item=>!item.disabled);
-let current=[],index=0,score=0,misses=0,selected=-1,clock=null,done=false;
+let current=[],index=0,score=0,misses=0,selected=-1,clock=null,done=false,feedback=null;
 function stop(){if(clock){clock.stop();clock=null;}}
 function text(en,zh){return typeof t==="function"?t(en,zh):en;}
 function start(){
@@ -36,7 +36,7 @@ function start(){
  if(!current.some(q=>q.kind==="odd"))current[0]=ITEMS.find(q=>q.kind==="odd");
  const seen=new Set();current=current.filter(q=>!seen.has(q.id)&&seen.add(q.id));
  for(const q of ITEMS)if(current.length<5&&!seen.has(q.id)){seen.add(q.id);current.push(q);}
- index=0;score=misses=0;selected=-1;done=false;
+ index=0;score=misses=0;selected=-1;done=false;feedback=null;
  mode="visualArcade";
  if(typeof trackGame==="function")trackGame("visual-arcade","start");
  render();
@@ -82,12 +82,16 @@ function render(seconds=15){
   clock.start();
  }
 }
+function renderResult(){
+ if(mode!=="visualArcadeResult"||!feedback)return;
+ app.innerHTML='<section class="panel"><small>'+text("YOUR VISUAL SCORE","你的观察力成绩")+'</small><h1>'+score+'/5</h1><p class="result-encouragement">'+text(feedback[0],feedback[1])+'</p><div class="actions"><button onclick="VQVisualArcade.start()">'+text("Try another five","再挑战五题")+'</button><button class="secondary" onclick="home()">'+text("Other free games","其他免费挑战")+'</button></div></section>';
+}
 function finish(){
  stop();done=true;mode="visualArcadeResult";
  if(typeof trackGame==="function")trackGame("visual-arcade","finish");
- const words=typeof VQCoach!=="undefined"?VQCoach.make({score,timeouts:misses}):
- [text("Nice round!","挑战完成！"),text("Nice round!","挑战完成！")];
- app.innerHTML='<section class="panel"><small>'+text("YOUR VISUAL SCORE","你的观察力成绩")+'</small><h1>'+score+'/5</h1><p class="result-encouragement">'+text(words[0],words[1])+'</p><div class="actions"><button onclick="VQVisualArcade.start()">'+text("Try another five","再挑战五题")+'</button><button class="secondary" onclick="home()">'+text("Other free games","其他免费挑战")+'</button></div></section>';
+ feedback=typeof VQCoach!=="undefined"?VQCoach.make({score,timeouts:misses}):
+ ["Nice round!","挑战完成！"];
+ renderResult();
 }
-root.VQVisualArcade=Object.freeze({start,choose,advance,relabel,stop,items:ITEMS});
+root.VQVisualArcade=Object.freeze({start,choose,advance,relabel,renderResult,stop,items:ITEMS});
 })(typeof window!=="undefined"?window:{});
