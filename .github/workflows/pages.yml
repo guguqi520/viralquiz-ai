@@ -12,6 +12,7 @@ on:
       - 'tests/featured_free_challenge_test.cjs'
       - 'tests/featured_progression_test.cjs'
       - 'tests/visual_arcade_test.cjs'
+      - 'tests/quick_daily_round_test.cjs'
       - 'tests/quiz_coach_test.cjs'
       - '*.css'
       - 'monetization-config.json'
