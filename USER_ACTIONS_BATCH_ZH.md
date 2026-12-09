@@ -1,5 +1,12 @@
 # ViralQuiz｜集中处理清单（每次只需一次人工操作会话）
 
+## 2026-12-10 Apple 服务端普通订阅签名核验
+
+- 已提交 `656326d`：在独立 `mobile/server` 引入 Apple 官方 App Store Server Library 3.1.0。生产专用读取器通过 Get Transaction Info 和 Get All Subscription Statuses 获取签名交易及最新签名续订状态，在线证书检查开启；校验固定 bundle ID、appAppleId、普通月/年商品、appAccountToken、原始交易链、到期、退款撤权、ACTIVE 状态，不接受 Sandbox、家庭共享、三天非续费、异常签名或其他用户。只返回证据，不授予权益、不开通购买、不部署。
+- 最新已完成 Android [APK](https://github.com/guguqi520/viralquiz-ai/actions/runs/48352691820) 和[模拟器](https://github.com/guguqi520/viralquiz-ai/actions/runs/48352691665)均成功；[iOS](https://github.com/guguqi520/viralquiz-ai/actions/runs/48352691763)仍为整体失败、job cancelled、日志 404，未证明 Swift 编译成功。新的提交触发 CI，核对后才可记为通过。
+- 仍需 App Store Connect 的数值 appAppleId、专用 In-App Purchase API key/issuer ID/key ID、Apple 官方 DER 根证书（仅进入服务器密钥与信任库）、Sandbox 测试账户、实体 iPhone；需另做完全隔离的 Sandbox 读取器和真实测试交易，禁止 Sandbox 证据进入生产权益。还需 App Store Server Notifications V2、Google RTDN/voided orders、三天卡、跨平台持久化幂等/撤权和实体设备验收。SDK 的直接依赖固定版本，生产部署前仍需生成并审核完整传递依赖锁文件。无需现在上传或启用购买。
+
+
 ## 2026-12-10 原生 App 核验与 Google 服务端订阅读取（本节更新 Android/iOS 历史状态）
 
 - 最新原生 StoreKit 2 桥接提交 `afc0925d` 对应 [Android APK](https://github.com/guguqi520/viralquiz-ai/actions/runs/48339996795)、[Android 模拟器](https://github.com/guguqi520/viralquiz-ai/actions/runs/48339997434)、[移动插件测试](https://github.com/guguqi520/viralquiz-ai/actions/runs/48340003110) 均成功。iOS [48339996880](https://github.com/guguqi520/viralquiz-ai/actions/runs/48339996880) 显示整体 failure、macOS job cancelled，日志 BlobNotFound/404；不能推定 Swift 已编译或确定失败原因。
