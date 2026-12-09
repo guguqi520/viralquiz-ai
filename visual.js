@@ -1,5 +1,14 @@
-// General visual games. Adult picture quizzes are implemented in adult.js.
-let visualChoice=-1,visualType='illusion';
-function visualTiles(){return `<button class="tile visualtile" onclick="visualPlay('illusion')"><span>◉</span><b>${t('Which circle is larger?','哪个圆更大？')}</b>${t('Optical illusion','视觉错觉')}</button><button class="tile visualtile doors" onclick="visualPlay('doors')"><span>▥ ▥ ▥</span><b>${t('Choose your door','选择你的门')}</b>${t('Just for fun','趣味选择')}</button>`}
-function visualPlay(type){clearTimeout(timer);mode='visualPlay';visualType=type;visualChoice=-1;visualRender()}
-function visualRender(){let illusion=visualType==='illusion';app.innerHTML=`<section class="panel"><button class="secondary" onclick="home()">← ${t('Home','首页')}</button><h2>${illusion?t('Which orange circle is larger?','哪个橙色圆更大？'):t('Choose a door to explore','选择一扇门')}</h2>${illusion?`<svg class="lessonart" viewBox="0 0 320 170" role="img" aria-label="Two orange circles surrounded by different sized circles">${[80,240].map((x,j)=>Array.from({length:6},(_,i)=>`<circle cx="${x+Math.cos(i*Math.PI/3)*(j?39:59)}" cy="${85+Math.sin(i*Math.PI/3)*(j?39:59)}" r="${j?10:26}" fill="#7186b6"/>`).join('')+`<circle cx="${x}" cy="85" r="20" fill="#ffb36b"/>`).join('')}</svg><div class="actions">${[t('Left','左边'),t('Right','右边'),t('Same size','一样大')].map((v,i)=>`<button onclick="visualChoice=${i};visualRender()">${v}</button>`).join('')}</div>`:`<div class="doorgrid">${['#7856c8','#238b83','#bb6450'].map((c,i)=>`<button aria-label="${t('Door','门')} ${i+1}" onclick="visualChoice=${i};visualRender()"><svg viewBox="0 0 90 140"><rect x="8" y="5" width="74" height="130" rx="30" fill="${c}"/><rect x="19" y="22" width="52" height="98" rx="20" fill="none" stroke="#fff" opacity=".6"/><circle cx="65" cy="77" r="4" fill="#ffe1a1"/></svg></button>`).join('')}</div>`}${visualChoice<0?'':`<p role="status">${illusion?t('Both orange circles have exactly the same radius. Surrounding circles change your perception.','两个橙色圆半径完全相同，周围的圆影响了视觉判断。'):[t('A mountain adventure awaits!','山间探险等着你！'),t('A peaceful ocean escape!','宁静的海边之旅！'),t('A colourful city adventure!','多彩的城市探险！')][visualChoice]}</p>`}<p class="muted">${t('For entertainment, not a psychological assessment.','仅供娱乐，并非心理测评。')}</p></section>`}
+// Public all-ages entry points. Replace legacy one-shot "door" and
+// "circle illusion" demos with replayable five-question game collections.
+// No adult assets, content, tracking or premium access.
+function visualTiles(){
+ return `<button class="tile visualtile doors" onclick="VQFortune.start('doors')"><span>🚪 ✨ 🚪</span><b>${t('Behind the Mystery Doors','神秘门后惊喜')}</b><span class="tile-subtitle">${t('12 funny door situations, five choices per round.','12个脑洞开门情境，每局5次选择，门后有梗。')}</span><span class="tile-meta">${t('12 scenarios · Keep playing','12种情境 · 可以继续玩')} →</span></button>`;
+}
+// Compatibility for old game actions: never show a single-question dead end.
+function visualPlay(type){
+ if(type==='illusion'&&typeof VQVisualArcade!=='undefined')return VQVisualArcade.start();
+ if(typeof VQFortune!=='undefined')return VQFortune.start('doors');
+}
+function visualRender(){
+ if(typeof VQFortune!=='undefined')return VQFortune.relabel();
+}
