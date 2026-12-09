@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "days": {
+    "2026-12-09": {
+      "reserved_usd": 0.18,
+      "state": "reserved"
+    }
+  }
+}
