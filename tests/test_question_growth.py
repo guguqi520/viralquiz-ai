@@ -84,6 +84,30 @@ class ConfigAndInventory(unittest.TestCase):
         self.assertFalse(cfg["premium"]["automatic_publication_enabled"])
         self.assertEqual(cfg["premium"]["content_bank"], "general_content")
         self.assertIs(cfg["premium"]["adult_18_plus_content_allowed_in_private_review"], False)
+        self.assertIs(cfg["premium"]["age_verification_required_for_access"], False)
+        self.assertIs(cfg["premium"]["general_account_login_required"], True)
+
+    def test_general_audience_age_isolation_and_login_cannot_drift(self):
+        from unittest.mock import patch
+        config_path = qg.CONFIG
+        base = json.loads(config_path.read_text(encoding="utf-8"))
+        for field, wrong in (
+            ("age_verification_required_for_access", True),
+            ("age_verification_required_for_access", None),
+            ("general_account_login_required", False),
+            ("general_account_login_required", None),
+        ):
+            with self.subTest(field=field, wrong=wrong):
+                invalid = copy.deepcopy(base)
+                invalid["premium"][field] = wrong
+                # Patch at file level; all other config validation remains real.
+                class StubPath:
+                    def read_text(self, encoding):
+                        return json.dumps(invalid)
+                with patch.object(qg, "CONFIG", StubPath()):
+                    with self.assertRaises(ValueError):
+                        qg.load_config()
+
 
     def test_current_public_banks_without_private_db_access(self):
         report = qg.inventory_summary()
