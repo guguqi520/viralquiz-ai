@@ -15,7 +15,7 @@ class PremiumBrowserGateTests(unittest.TestCase):
         self.assertIn("access?.entitlement_automation_ready!==true", code)
         self.assertIn("access?.premium_access_allowed!==true", code)
         self.assertIn("lock();message(", code)
-        self.assertIn("Stripe test checkout does not unlock paid content.", code)
+        self.assertIn("Premium challenges are not available yet.", code)
         self.assertIn('modules=await rpc("premium_course_modules",{},token)', code)
         self.assertLess(code.index("access?.course_release_enabled!==true"),
                         code.index('modules=await rpc("premium_course_modules"'))
