@@ -72,7 +72,7 @@ class ViralOriginalPrototypeTests(unittest.TestCase):
             "clock-angles":str(abs(120-(90+20/2))).replace(".0","")+"°",
             "average-speed":str(6/(Fraction(3,30)+Fraction(3,60)))+" km/h",
             "circular-neighbours":str(comb(6,2)-6),
-            "digit-constraints":"643",
+            "modular-code":str((2*100)+(1*10)+((2+1)%3)),
             "two-pair-order":str(factorial(5)//4),
             "overlap-flips":str(len({k for k in range(1,7)
                                 if (k%2==0) != (k%3==0)})),
@@ -85,6 +85,19 @@ class ViralOriginalPrototypeTests(unittest.TestCase):
             ])),
         }
         self.assertEqual(selected,proof)
+        # The earlier C-batch already contains the same 643 constraints.
+        # This new prototype must be a different logic challenge, not just a
+        # rewritten question with the same underlying conditions and answer.
+        c_batch=json.loads((ROOT/"drafts/free-candidates-2026-12-08-c.json")
+                           .read_text(encoding="utf-8"))
+        repeated=c_batch["questions"][45]
+        self.assertEqual(repeated["options"][repeated["correct"]][0],"643")
+        self.assertNotIn("digit-constraints",selected)
+        self.assertEqual(selected["modular-code"],"210")
+        self.assertNotEqual(
+            second["questions"][5]["options"][second["questions"][5]["correct"]][0],
+            repeated["options"][repeated["correct"]][0])
+
 
     def test_research_source_is_non_publishing(self):
         source=(ROOT/self.data["research"]).read_text(encoding="utf-8")
