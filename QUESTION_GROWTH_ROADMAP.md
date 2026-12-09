@@ -14,7 +14,8 @@ not existing question inventories or active generation schedules.**
   baseline, then **50 new, accepted questions per day** once authenticated
   access and editorial governance are ready. More multi-step logic,
   evidence-based decision making, higher difficulty, richer explanations,
-  expert-level material and a separately moderated 18+ education track.
+  expert-level material. The 18+ education track is completely separate
+  and does not count toward the ordinary Premium target.
 - **18+ handling:** The existing public adult education visual bank
   (130 items at last repository audit) is NOT identical to a paid,
   privately protected Premium bank. A private track requires real
@@ -131,9 +132,12 @@ repository, and should only run after candidate quality checks pass.
 ## Private Premium history requirement
 
 Before reviewing a new Premium batch, export a vetted private history JSON
-outside the public repository: `{"stems":["English question 1", "..."]}`.
-It must include the existing 84 known private questions and all additional
-previously approved/staged questions, with no duplicates. No server or
+outside the public repository: `{"content_bank":"general_content","inventory_count":0,"stems":[],"translated_stems":[]}` for a verified empty ordinary bank.
+For a nonempty bank, both arrays must contain corresponding English and
+Chinese stems for every existing ordinary approved/staged question, with
+counts matching the independently reconciled inventory and no normalized
+duplicates in either language. Never export the legacy 84 adult questions
+into this ordinary history. Old English-only manifests fail closed. No server or
 browser access to Premium answer keys is created by these audit scripts.
 Both the offline quality gate and the optional paid AI critic refuse to
 review Premium drafts without this private history file. Any future daily

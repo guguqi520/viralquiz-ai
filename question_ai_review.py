@@ -69,8 +69,8 @@ def review_request(batch: dict, audience: str) -> dict:
         "difficulty, plausible answer distractors, sensitive-content risk, "
         "and whether claims require independent source verification. "
         "Do not invent facts, assert medical validity, or approve publishing. "
-        "Adult_18_plus items are educational, non-erotic and require age "
-        "assurance and qualified independent editorial review. "
+        "Only general-audience candidates are eligible; flag sensitive or "
+        "adult material for rejection and independent review. "
         "For each index 0 through 49 give integer scores 1-5, factual_risk "
         "low/needs_source_check/high, verdict review/revise/reject, and "
         "one short practical improvement suggestion. "
@@ -143,10 +143,13 @@ def make_review(batch_path: Path, output_path: Path, audience: str,
     if audience == "premium":
         if premium_history is None:
             raise ValueError("Paid Premium review requires private history")
-        known = load_private_history(premium_history)
+        if batch_path.resolve().is_relative_to(ROOT):
+            raise ValueError("Premium candidates must live outside public repository")
+        known, translated = load_private_history(premium_history)
     else:
-        known = free_inventory()["existing_stems"]
-    local = assess_batch(batch, audience, known, config)
+        free = free_inventory()
+        known, translated = free["existing_stems"], free["existing_translated_stems"]
+    local = assess_batch(batch, audience, known, config, existing_translated=translated)
     # The offline gate tolerates some rejected candidates for triage. The
     # paid reviewer sends the original full batch, so require every row to
     # pass locally before sending any content to an external service.

@@ -81,7 +81,7 @@ class AiEditorialReviewTests(unittest.TestCase):
             target = Path(temp) / "review.json"
             gate = {"passes_heuristic_gate": True,
                     "structurally_accepted": 49, "rejected": 1}
-            with patch.object(review, "free_inventory", return_value={"existing_stems": []}), \
+            with patch.object(review, "free_inventory", return_value={"existing_stems": [], "existing_translated_stems": []}), \
                  patch.object(review, "assess_batch", return_value=gate), \
                  patch.dict("os.environ", {"OPENAI_API_KEY": "offline-test-placeholder"}), \
                  patch("urllib.request.urlopen", side_effect=AssertionError("network accessed")) as network:
@@ -100,6 +100,25 @@ class AiEditorialReviewTests(unittest.TestCase):
                        side_effect=AssertionError("network accessed")):
                 with self.assertRaisesRegex(ValueError, "requires private history"):
                     review.make_review(candidate, target, "premium", True)
+
+    def test_premium_cross_bank_translation_blocks_paid_request(self):
+        from tests.test_question_growth import CandidateValidation
+        batch = CandidateValidation.make_batch("premium")
+        with tempfile.TemporaryDirectory() as temp:
+            candidate = Path(temp) / "candidate.json"
+            candidate.write_text(json.dumps(batch), encoding="utf-8")
+            history = Path(temp) / "history.json"
+            history.write_text(json.dumps({
+                "content_bank": "general_content", "inventory_count": 1,
+                "stems": ["Unrelated existing historical English question"],
+                "translated_stems": [batch["questions"][0]["question"][1]],
+            }), encoding="utf-8")
+            target = Path(temp) / "report.json"
+            with patch("urllib.request.urlopen", side_effect=AssertionError("network accessed")) as network:
+                with self.assertRaisesRegex(ValueError, "quality gate failed"):
+                    review.make_review(candidate, target, "premium", True, history)
+                network.assert_not_called()
+            self.assertFalse(target.exists())
 
     def test_refuses_public_repo_output_even_with_confirmation(self):
         with tempfile.TemporaryDirectory() as temp:

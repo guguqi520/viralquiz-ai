@@ -136,8 +136,10 @@ class PremiumHistorySafety(unittest.TestCase):
                 "inventory_count": 84, "stems": [
                 f"Historical premium scenario {i} has separate evidence"
                 for i in range(84)
-            ]}), encoding="utf-8")
-            self.assertEqual(len(qg.load_private_history(path)), 84)
+            ], "translated_stems": [f"历史题目{i}的独立证据" for i in range(84)]}), encoding="utf-8")
+            english, translated = qg.load_private_history(path)
+            self.assertEqual(len(english), 84)
+            self.assertEqual(len(translated), 84)
 
     def test_incomplete_or_duplicate_history_rejected(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -155,12 +157,49 @@ class PremiumHistorySafety(unittest.TestCase):
     def test_empty_ordinary_bank_requires_explicit_manifest(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "history.json"
-            path.write_text(json.dumps({"content_bank": "general_content", "inventory_count": 0, "stems": []}), encoding="utf-8")
-            self.assertEqual(qg.load_private_history(path), [])
+            path.write_text(json.dumps({"content_bank": "general_content", "inventory_count": 0, "stems": [], "translated_stems": []}), encoding="utf-8")
+            self.assertEqual(qg.load_private_history(path), ([], []))
             for bad in ({"stems": []}, {"content_bank": "premium_private", "inventory_count": 0, "stems": []}, {"content_bank": "general_content", "inventory_count": True, "stems": []}):
                 path.write_text(json.dumps(bad), encoding="utf-8")
                 with self.assertRaises(ValueError):
                     qg.load_private_history(path)
+
+
+    def test_missing_mismatched_blank_or_duplicate_translation_rejected(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "history.json"
+            manifest = {"content_bank": "general_content", "inventory_count": 2,
+                        "stems": ["First independent historical question",
+                                  "Second independent historical question"]}
+            for translations in (None, [], ["历史题"], ["历史题", "历史题！"],
+                                 ["历史题", "..."], ["历史题", 3]):
+                path.write_text(json.dumps(dict(manifest, translated_stems=translations)),
+                                encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    qg.load_private_history(path)
+
+    def test_premium_cli_rejects_cross_bank_translated_duplicate(self):
+        from unittest.mock import patch
+        import io
+        from contextlib import redirect_stdout
+        batch = CandidateValidation.make_batch("premium")
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "history.json"
+            path.write_text(json.dumps({
+                "content_bank": "general_content", "inventory_count": 1,
+                "stems": ["Unrelated existing historical English question"],
+                "translated_stems": [batch["questions"][0]["question"][1] + "！"],
+            }), encoding="utf-8")
+            candidate_path = Path(temp) / "candidates.json"
+            candidate_path.write_text(json.dumps(batch), encoding="utf-8")
+            output = io.StringIO()
+            with patch("sys.argv", ["question_growth.py", "review", "--audience", "premium",
+                                   "--input", str(candidate_path), "--premium-history-file", str(path)]), redirect_stdout(output):
+                qg.main()
+            report = json.loads(output.getvalue())
+            self.assertEqual(report["rejection_codes"].get("duplicate_translated_stem"), 1)
+            self.assertEqual(report["structurally_accepted"], 49)
+            self.assertFalse(report["published"])
 
 
 class CandidateValidation(unittest.TestCase):

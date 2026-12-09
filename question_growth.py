@@ -126,7 +126,7 @@ def adult_public_inventory(root: Path = ROOT) -> int:
     return 0
 
 
-def load_private_history(path: Path) -> list[str]:
+def load_private_history(path: Path) -> tuple[list[str], list[str]]:
     """Read a PRIVATE general-only history manifest without exposing content.
     An empty inventory is valid for a new bank. The caller must independently
     reconcile the declared count with the actual complete ordinary inventory.
@@ -136,16 +136,21 @@ def load_private_history(path: Path) -> list[str]:
         raise ValueError("Premium history must live outside public repository")
     payload = json.loads(path.read_text(encoding="utf-8"))
     stems = payload.get("stems") if isinstance(payload, dict) else None
+    translated = payload.get("translated_stems") if isinstance(payload, dict) else None
     if (not isinstance(payload, dict)
             or payload.get("content_bank") != "general_content"
             or type(payload.get("inventory_count")) is not int
             or not isinstance(stems, list)
             or payload["inventory_count"] != len(stems)
-            or not all(isinstance(stem, str) and len(clean(stem)) >= 12 for stem in stems)):
+            or not all(isinstance(stem, str) and len(clean(stem)) >= 12 for stem in stems)
+            or not isinstance(translated, list)
+            or len(translated) != len(stems)
+            or not all(isinstance(stem, str) and clean(stem) for stem in translated)):
         raise ValueError("Complete private Premium question history required")
-    if len({clean(stem) for stem in stems}) != len(stems):
+    if any(len({clean(stem) for stem in values}) != len(values)
+           for values in (stems, translated)):
         raise ValueError("Private Premium history contains duplicate stems")
-    return stems
+    return stems, translated
 
 
 def inventory_summary(root: Path = ROOT, config: dict | None = None) -> dict:
@@ -319,13 +324,13 @@ def main():
     if args.audience == "premium":
         if not args.premium_history_file:
             raise ValueError("Premium review requires --premium-history-file")
-        existing = load_private_history(args.premium_history_file)
+        existing, translated = load_private_history(args.premium_history_file)
     else:
         free = free_inventory()
         existing = free["existing_stems"]
+        translated = free["existing_translated_stems"]
     report = assess_batch(proposals, args.audience, existing, config,
-                          existing_translated=(free["existing_translated_stems"]
-                                               if args.audience == "free" else None))
+                          existing_translated=translated)
     print(json.dumps(report, indent=2))
     if not report["passes_heuristic_gate"]:
         raise SystemExit(2)

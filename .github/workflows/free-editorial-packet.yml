@@ -6,6 +6,8 @@ on:
     paths:
       - "question_growth.py"
       - "tests/test_question_growth.py"
+      - "question_ai_review.py"
+      - "tests/test_question_ai_review.py"
       - "question-growth-config.json"
       - "free_editorial_packet.py"
       - "tests/test_free_editorial_packet.py"
@@ -41,7 +43,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Run candidate and export safety tests
-        run: python -m unittest tests.test_question_growth tests.test_free_editorial_packet tests.test_validate_free_editorial_review tests.test_stage_reviewed_free_candidates tests.test_free_release_preflight tests.test_free_review_chain_audit tests.test_viral_original_prototypes -v
+        run: python -m unittest tests.test_question_growth tests.test_question_ai_review tests.test_free_editorial_packet tests.test_validate_free_editorial_review tests.test_stage_reviewed_free_candidates tests.test_free_release_preflight tests.test_free_review_chain_audit tests.test_viral_original_prototypes -v
       - name: Build human-only CSV worksheet and manifest
         run: python free_editorial_packet.py --output "${RUNNER_TEMP}/viralquiz-review"
       - name: Store worksheet for human review only
