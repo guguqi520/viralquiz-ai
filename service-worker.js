@@ -25,7 +25,7 @@ self.addEventListener("activate",event=>{
 });
 self.addEventListener("fetch",event=>{
  const request=event.request;
- if(request.method!=="GET"||request.mode==="no-cors"||request.credentials==="include")return;
+ if(request.method!=="GET"||request.credentials==="include")return;
  const url=new URL(request.url);
  if(url.origin!==self.location.origin)return;
  const path=url.pathname==="/index.html"?"/":url.pathname;
