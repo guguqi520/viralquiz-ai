@@ -1,5 +1,12 @@
 # ViralQuiz｜集中处理清单（每次只需一次人工操作会话）
 
+## 2026-12-10 03:12 普通 Premium 真实库存同构警告补录（覆盖旧库存描述）
+
+- 实际私有库逐题读取并对照同构解法：原已入库的48条待审题中新增10条重复机制警告（原批次序号11、26、33–35、41–42、46–48）；保留每个同构组的一道代表题。原39/43警告保留。通过锁表、计数、题干SHA256、机器核验及发布开关检查的原子事务，仅将10条 QA duplicate-warning 从false改为true；无题干、答案、正式题、旧证据删除或批准。独立查询已确认：52私有候选、52数学核验、12重复警告、48正式待审（其中10存在警告、38暂无已登记警告）、0真人批准、0发布。不能将38视为最终通过去重。
+- 四表RLS仍启用，questions/release_control仍FORCE；anon/authenticated/service_role均无SELECT；general_content/general_billing/premium_private发布开关均false。下一轮不得重复插入或删除48题；10条已入库但新增警告的题必须先解决重复，后续审核不可沿用旧证据。
+- 已恢复Library中原1000、新100及最新10道私人源文件，原50题文件与生产库JSONB序列化全文SHA256完全匹配。生成新私有审核交接ZIP（仅内部文件 `ViralQuiz_PRIVATE_Pending_Integration_Review_20261210.zip`）：50题带12条阻断标记及全新PENDING哈希模板；另外10题重新独立计算全部答案并修正4题的翻译、镜像定义及无效干扰选项，10/10与原算法证明答案哈希匹配。与1150条历史/原50候选核对无相同双语题干或分类名，但分类名与精确匹配不等于完整语义去重；未核验实时来源，暂不写入新10题。私有包不进入GitHub。
+- 真人编辑请用最新带阻断标记的私有候选及对应新哈希模板，不使用旧50题审核记录。先拒绝或重写12条同构警告；10题新批次仍需独立语义、来源与真人审核。没有新增收费、授予权益或部署操作。免费600题既有Pages成功，不重复开发。
+
 ## 2026-12-10 Google Play 三天体验卡独立收据核验（原生工作线）
 
 - [提交 6c8dc77f](https://github.com/guguqi520/viralquiz-ai/commit/6c8dc77f2ab7714431bc6e0e202e5d5abd413364) 在 `mobile/server/google-subscription-reader.cjs` 新增只读 `readPass`，按 [Google 官方 productsv2 GET 契约](https://developers.google.com/android-publisher/api-ref/rest/v3/purchases.productsv2/getproductpurchasev2) 核对服务端 OAuth、同一 HMAC 用户绑定、普通三天商品、订单、购买状态、单件未退款数量、消费/确认状态；固定从支付完成时刻计算72小时，重放不延长时效，拒绝测试、待付款、已取消、已消费及错误商品。仅返回非授权证据，未接入生产路由或数据库。三天卡正式商品 purchaseOptionId 尚须注册并核对；暂拒绝促销、租赁、预购与数量叠加，已消费订单只能在未来持久化账本中核对，不能再次发放。尚须 RTDN、voided orders、幂等订单和 token、确认/消费及撤权闭环。
