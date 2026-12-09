@@ -21,21 +21,48 @@ const ITEMS=[
  {id:"pattern-8",kind:"pattern",prompt:["What follows: ◆ ◇ ◆ ◇ ?","接下来是什么：◆ ◇ ◆ ◇ ?"],sequence:["◆","◇","◆","◇","?"],options:["◇","▲","■","◆"],answer:3,why:["Solid and outline diamonds alternate; solid is next.","实心菱形与空心菱形交替，下一项为实心。"]}
 ].filter(item=>!item.disabled);
 let current=[],index=0,score=0,misses=0,selected=-1,clock=null,done=false,feedback=null;
+const playedIds=new Set();
+function selectNextFive(){
+ const pick=[];
+ const pool=[...ITEMS];
+ for(let i=pool.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [pool[i],pool[j]]=[pool[j],pool[i]];
+ }
+ for(const item of pool){
+  if(!playedIds.has(item.id)&&pick.length<5)pick.push(item);
+ }
+ // Once fewer than five unseen items remain, begin a new cycle without
+ // repeating within this round. Do not waste the tail of the old deck.
+ if(pick.length<5){
+  playedIds.clear();
+  for(const item of pick)playedIds.add(item.id);
+  for(const item of pool){
+   if(pick.length>=5)break;
+   if(!playedIds.has(item.id)){pick.push(item);playedIds.add(item.id);}
+  }
+ }else{
+  for(const item of pick)playedIds.add(item.id);
+ }
+ // Mix both visual mechanics within each round without selecting a duplicate.
+ for(const kind of ["odd","pattern"]){
+  if(pick.some(item=>item.kind===kind))continue;
+  const fallback=pool.find(item=>item.kind===kind&&!pick.some(q=>q.id===item.id));
+  if(fallback){
+   const replaced=pick.pop();
+   if(replaced)playedIds.delete(replaced.id);
+   pick.push(fallback);
+   playedIds.add(fallback.id);
+  }
+ }
+ return pick;
+}
+
 function stop(){if(clock){clock.stop();clock=null;}}
 function text(en,zh){return typeof t==="function"?t(en,zh):en;}
 function start(){
  stop();if(typeof quizClockStop==="function")quizClockStop();
- const shuffled=[...ITEMS];
- for(let i=shuffled.length-1;i>0;i--){
-  const j=Math.floor(Math.random()*(i+1));
-  [shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];
- }
- current=shuffled.slice(0,5);
- // Mix observation and pattern questions, avoiding a single-mechanic round.
- if(!current.some(q=>q.kind==="pattern"))current[4]=ITEMS.find(q=>q.kind==="pattern");
- if(!current.some(q=>q.kind==="odd"))current[0]=ITEMS.find(q=>q.kind==="odd");
- const seen=new Set();current=current.filter(q=>!seen.has(q.id)&&seen.add(q.id));
- for(const q of ITEMS)if(current.length<5&&!seen.has(q.id)){seen.add(q.id);current.push(q);}
+ current=selectNextFive();
  index=0;score=misses=0;selected=-1;done=false;feedback=null;
  mode="visualArcade";
  if(typeof trackGame==="function")trackGame("visual-arcade","start");
