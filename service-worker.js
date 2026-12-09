@@ -1,0 +1,48 @@
+/* ViralQuiz installable app shell. Cache public offline-safe gameplay only.
+   Never intercept member, Stripe, Supabase, Premium, or publication JSON. */
+"use strict";
+const CACHE="vq-public-shell-2026-12-09-v1";
+const SHELL=["/","/offline.html","/app-icon.svg","/questions.js","/covers.js",
+"/visual.js","/fortune-play.js","/video.js","/voice.js","/relationship.js",
+"/smart.js","/quick-round-clock.js","/quiz-coach.js","/ai.js",
+"/free-daily-mix.js","/adaptive-daily.js","/speed-reasoning.js",
+"/featured-free.js","/featured-progression.js","/visual-arcade.js",
+"/free-quest.js","/daily.js","/social.js","/monetization.js"];
+const ALLOWED=new Set(SHELL);
+self.addEventListener("install",event=>{
+ event.waitUntil((async()=>{
+  const cache=await caches.open(CACHE);
+  await cache.add("/offline.html");
+  await Promise.allSettled(SHELL.filter(p=>p!=="/offline.html").map(path=>cache.add(path)));
+  await self.skipWaiting();
+ })());
+});
+self.addEventListener("activate",event=>{
+ event.waitUntil((async()=>{
+  for(const key of await caches.keys())if(key.startsWith("vq-public-shell-")&&key!==CACHE)await caches.delete(key);
+  await self.clients.claim();
+ })());
+});
+self.addEventListener("fetch",event=>{
+ const request=event.request;
+ if(request.method!=="GET"||request.mode==="no-cors"||request.credentials==="include")return;
+ const url=new URL(request.url);
+ if(url.origin!==self.location.origin)return;
+ const path=url.pathname==="/index.html"?"/":url.pathname;
+ if(!ALLOWED.has(path))return;
+ if(url.searchParams.has("quiz")||url.searchParams.has("seed")||url.searchParams.has("round"))return;
+ // Dynamic publication and all authentication/billing requests remain network-only.
+ event.respondWith((async()=>{
+  try{
+   const response=await fetch(request);
+   if(response.ok&&response.type==="basic"){
+    const cache=await caches.open(CACHE);
+    await cache.put(path,response.clone());
+   }
+   return response;
+  }catch{
+   const cache=await caches.open(CACHE);
+   return await cache.match(path)||await cache.match("/offline.html");
+  }
+ })());
+});
