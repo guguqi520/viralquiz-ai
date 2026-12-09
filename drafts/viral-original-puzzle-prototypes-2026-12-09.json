@@ -158,33 +158,33 @@
       ]
     },
     {
-      "mechanic": "digit-constraints",
+      "mechanic": "modular-code",
       "question": [
-        "A three-digit lock has distinct digits. Its hundreds digit is twice its units digit, its tens digit is one more than its units digit, and all three digits sum to 13. Which code fits?",
-        "一个三位密码的数字各不相同：百位是个位的 2 倍，十位比个位大 1，三个数字之和为 13。哪个密码符合条件？"
+        "A safe has three digit wheels A, B and C, each showing 0, 1 or 2. All start at 0. Button X adds 1 to A and C; button Y adds 1 to B and C. Each wheel wraps from 2 back to 0. If X is pressed twice and Y once, what code ABC appears?",
+        "保险箱有 A、B、C 三个数字转轮，每个转轮只显示 0、1、2，初始全为 0。按钮 X 让 A、C 各加 1；按钮 Y 让 B、C 各加 1。数字从 2 再加 1 会回到 0。按 X 两次、Y 一次后，显示的 ABC 密码是什么？"
       ],
       "options": [
         [
-          "643",
-          "643"
+          "210",
+          "210"
         ],
         [
-          "634",
-          "634"
+          "211",
+          "211"
         ],
         [
-          "463",
-          "463"
+          "201",
+          "201"
         ],
         [
-          "742",
-          "742"
+          "120",
+          "120"
         ]
       ],
       "correct": 0,
       "explanation": [
-        "Let the units digit be x. Then 2x+(x+1)+x=13, so x=3; the code is 643.",
-        "设个位为 x，则 2x＋(x＋1)＋x＝13，解得 x＝3，密码为 643。"
+        "A advances twice to 2, B advances once to 1, and C advances three times, wrapping from 2 to 0. The displayed code is 210.",
+        "A 转动两次变为 2，B 转动一次变为 1，C 总共转动三次，从 2 再回到 0，所以密码是 210。"
       ]
     },
     {
