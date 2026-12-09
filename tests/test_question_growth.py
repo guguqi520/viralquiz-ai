@@ -355,6 +355,44 @@ class CandidateValidation(unittest.TestCase):
         self.assertFalse(report["published"])
         self.assertFalse(report["database_written"])
 
+    def test_premium_cross_batch_explanation_history_blocks_reused_method(self):
+        first = self.make_batch("premium")
+        prior = first["questions"][0]["explanation"]
+        second = self.make_batch("premium")
+        # Different stems and answers still cannot recycle an old method.
+        second["questions"][0]["explanation"] = [
+            prior[0].replace("Explain", "Explain"),
+            prior[1]
+        ]
+        # The synthetic default explanation is short, so use a sufficiently
+        # substantive prior explanation for exact-template detection.
+        prior = [
+            "First remove every already assigned position and then multiply all remaining independent route options to reach 13.",
+            "首先移除所有已经分配的位置，然后把剩余独立路线选择的数量全部相乘，最终得到十三。",
+        ]
+        second["questions"][0]["explanation"] = [
+            prior[0].replace("13", "29"), prior[1],
+        ]
+        result = qg.assess_batch(
+            second, "premium", [], qg.load_config(),
+            existing_explanations=[prior],
+        )
+        self.assertEqual(
+            result["rejection_codes"].get("repeated_solution_explanation_template"), 1,
+            result)
+        self.assertEqual(result["structurally_accepted"], 49)
+        self.assertFalse(result["published"])
+
+    def test_invalid_historical_explanation_fails_closed(self):
+        batch = self.make_batch("premium")
+        for invalid in ({"en": "text"}, [["English only"]], [["...", "..."]]):
+            with self.subTest(invalid=invalid):
+                with self.assertRaises(ValueError):
+                    qg.assess_batch(
+                        batch, "premium", [], qg.load_config(),
+                        existing_explanations=invalid,
+                    )
+
     def test_free_explanation_reuse_does_not_change_premium_only_rule(self):
         batch = self.make_batch("free")
         shared = (
