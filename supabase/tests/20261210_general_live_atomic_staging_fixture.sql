@@ -75,6 +75,20 @@ begin
   raise exception 'conflicting invoice accepted';
  exception when unique_violation then null; end;
  if exists(select 1 from general_billing.live_webhook_receipts where stripe_event_id='evt_conflict') then raise exception 'non-atomic receipt'; end if;
+ -- A negative event must not claim another customer's known invoice.
+ begin
+  perform general_billing.stage_live_reconciled_event('evt_wrongrefund','refund.created',t,b,'cus_fixtureB',null,null,null,null,'in_fixture1',null,null,'refund');
+  raise exception 'foreign invoice suppression accepted';
+ exception when unique_violation then null; end;
+ if exists(select 1 from general_billing.live_webhook_receipts where stripe_event_id='evt_wrongrefund') then raise exception 'foreign suppression left receipt'; end if;
+ -- Negative-first event with wrong owner cannot silently poison a later paid event.
+ out:=general_billing.stage_live_reconciled_event('evt_earlyconflict','refund.created',t,b,'cus_fixtureB',null,null,null,null,'in_fixtureEarly',null,null,'refund');
+ if out <> 'suppression_staged' then raise exception 'early staged event absent'; end if;
+ begin
+  perform general_billing.stage_live_reconciled_event('evt_earlypaid','invoice.paid',t,a,'cus_fixtureA','general_premium_monthly','price_1Ukjbn6Y3OnFo1tHtILgD77t',null,'sub_fixtureA','in_fixtureEarly',t,t+interval '1 month',null);
+  raise exception 'ownership conflict ignored';
+ exception when unique_violation then null; end;
+ if exists(select 1 from general_billing.live_webhook_receipts where stripe_event_id='evt_earlypaid') then raise exception 'ownership conflict left receipt'; end if;
  -- Different invoice on same sub not poisoned by old invoice refund.
  out:=general_billing.stage_live_reconciled_event('evt_invoice2','invoice.paid',t,a,'cus_fixtureA','general_premium_monthly','price_1Ukjbn6Y3OnFo1tHtILgD77t',null,'sub_fixtureA','in_fixture2',t+interval '1 month',t+interval '2 months',null);
  if out <> 'period_staged_no_access' then raise exception 'old invoice refund blocked unrelated renewal'; end if;
@@ -146,3 +160,15 @@ do $$begin
  then raise exception 'Fixture rollback failed'; end if;
 end$$;
 select 'PASS: atomic staging / no production provider or entitlement access / fixture rollback' as result;
+
+-- Exercise DDL rollback and re-application only after the fixture rows are gone.
+\ir ../design/general-live-atomic-staging-rollback.sql
+do $$begin
+ if to_regprocedure('general_billing.stage_live_reconciled_event(text,text,timestamptz,uuid,text,text,text,text,text,text,timestamptz,timestamptz,text)') is not null
+ or exists(select 1 from information_schema.columns where table_schema='general_billing' and table_name='live_membership_suppressions' and column_name='stripe_invoice_id')
+ or exists(select 1 from pg_indexes where schemaname='general_billing' and indexname='live_period_invoice_once')
+ or exists(select 1 from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='general_billing' and c.relname like 'live_%' and c.relkind='r' and not c.relrowsecurity)
+ then raise exception 'DDL rollback did not restore inert schema'; end if;
+end$$;
+\ir ../migrations/20261210_general_live_atomic_staging.sql
+select 'PASS: guarded DDL rollback and reapplication' as result;
