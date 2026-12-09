@@ -1,5 +1,12 @@
 # ViralQuiz｜集中处理清单（每次只需一次人工操作会话）
 
+## 2026-12-10 Apple 三天非续费体验卡服务端核验（原生工作线）
+
+- [代码 febac715](https://github.com/guguqi520/viralquiz-ai/commit/febac715e154cd8123460302539ce3549ee31cc1) 与 [回归测试 c08868fa](https://github.com/guguqi520/viralquiz-ai/commit/c08868fadbc2339e510ae1c85055523374b3e1c3)：Apple 服务端生产专用读取器通过官方 Get Transaction Info 和签名 SDK 验证 `general_pass_3d_apple` 非续费订阅，绑定 appAccountToken、bundle、商品及原始购买交易，按原始付款时刻固定72小时，不信客户端期限、JWS 或环境，不支持叠加。拒绝过期、退款（含部分退款标记）、其他用户、Sandbox、家庭共享、恢复交易重置期限及错误商品；同时加严月/年卡退款标记检查。仅返回非授权证据，未部署或激活内购；实际 Apple 商品的原始交易字段、类型和退款行为必须用官方 Sandbox 及真实授权测试进一步核对。参考 [Apple 类型](https://developer.apple.com/documentation/appstoreserverapi/type)、[非续费期限](https://developer.apple.com/documentation/storekit/handling-subscriptions-billing)。
+- [移动 CI 48389200004](https://github.com/guguqi520/viralquiz-ai/actions/runs/48389200004) 实际日志：18项 Python 测试、21项 Node 测试（新增4组 Apple 三天卡测试），全部通过；官方 SDK 安装并拒绝伪造签名。Apple 业务测试仍为模拟 API 响应，未使用真实商户收据。[并行 QA 48389200039](https://github.com/guguqi520/viralquiz-ai/actions/runs/48389200039) success。
+- 已确认上一轮 [Android APK 48376293080](https://github.com/guguqi520/viralquiz-ai/actions/runs/48376293080) 与 [模拟器 48376293096](https://github.com/guguqi520/viralquiz-ai/actions/runs/48376293096) success；本轮 [APK 48389200389](https://github.com/guguqi520/viralquiz-ai/actions/runs/48389200389) in_progress/待结果、[模拟器 48389200092](https://github.com/guguqi520/viralquiz-ai/actions/runs/48389200092) in_progress/待结果。上轮 [iOS 48376293148](https://github.com/guguqi520/viralquiz-ai/actions/runs/48376293148) failure、job cancelled、日志404 BlobNotFound，无法定位Swift编译错误。为减少服务端/Android-only修改反复替换排队中的macOS构建，已调整 [iOS触发路径 84684d82](https://github.com/guguqi520/viralquiz-ai/commit/84684d828831980f487e1b30059cc74a2ad22437)，[新iOS运行 48389269906](https://github.com/guguqi520/viralquiz-ai/actions/runs/48389269906) queued/待结果，尚未确认Xcode编译。
+- 仍需 Apple Server Notifications V2、Google RTDN/voided orders、持久化权益、事务幂等及退款/到期撤权、独立Sandbox、依赖锁文件、真实签名构建与实体手机测试。人工操作沿用既有 Apple/Google 集中清单，Apple三天商品拟配置非续费订阅、最终须核对注册字段与恢复购买。无需现在创建收费订单、发送密钥、启用内购或提交商店。成人内容继续完全隔离。
+
 ## 2026-12-10 03:12 普通 Premium 真实库存同构警告补录（覆盖旧库存描述）
 
 - 实际私有库逐题读取并对照同构解法：原已入库的48条待审题中新增10条重复机制警告（原批次序号11、26、33–35、41–42、46–48）；保留每个同构组的一道代表题。原39/43警告保留。通过锁表、计数、题干SHA256、机器核验及发布开关检查的原子事务，仅将10条 QA duplicate-warning 从false改为true；无题干、答案、正式题、旧证据删除或批准。独立查询已确认：52私有候选、52数学核验、12重复警告、48正式待审（其中10存在警告、38暂无已登记警告）、0真人批准、0发布。不能将38视为最终通过去重。
