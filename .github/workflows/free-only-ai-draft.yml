@@ -40,8 +40,28 @@ jobs:
           print("run=" + ("true" if status["can_reserve"] else "false"))
           PY
           python free_fifty_draft.py inspect
-      - name: Commit a durable and unique free-only API budget reservation
+      - name: Verify key, request schema and public baseline without spending
+        id: safe_preflight
         if: steps.precheck.outputs.run == 'true'
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          set -euo pipefail
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import free_fifty_draft
+          result = free_fifty_draft.preflight()
+          print("ready=" + ("true" if result["ready"] else "false"))
+          print("reason=" + result["reason"])
+          PY
+          python - <<'PY'
+          import free_fifty_draft
+          snapshot = free_fifty_draft.preflight()
+          print("Generation preflight: " + snapshot["reason"])
+          if not snapshot["ready"]:
+              raise SystemExit("Preflight blocked without budget reservation or API request")
+          PY
+      - name: Commit a durable and unique free-only API budget reservation
+        if: steps.precheck.outputs.run == 'true' && steps.safe_preflight.outputs.ready == 'true'
         id: reserve
         run: |
           set -euo pipefail
