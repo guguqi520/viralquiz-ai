@@ -9,6 +9,12 @@
 - 普通内容与计费开关仍false，四张私有表RLS启用、正式题库与发布控制表FORCE，anon/authenticated/service_role 无直接SELECT。本次未复核旧成人开关；未执行任何支付、真实权益或发布操作。
 
 
+## 2026-12-10 Google Play 主动退款对账（原生工作线）
+
+- 新增 [Voided Purchases 读取器 07a4b3e2](https://github.com/guguqi520/viralquiz-ai/commit/07a4b3e2b958ad0c13a00fdfd0282bfbd82a2848) 及 [6组回归测试 993389d9](https://github.com/guguqi520/viralquiz-ai/commit/993389d92d5eceeb6de3e15ff1fb0de8e0f3f5fe)：使用固定应用包名和服务端 OAuth 只读查询 [Google 官方 Voided Purchases API](https://developers.google.com/android-publisher/api-ref/rest/v3/purchases.voidedpurchases/list)，包含订阅、一次性商品及数量型部分退款；分页读取、保留同 token 的不同续订订单、拒绝重复页令牌、同一订单归属冲突和不完整扫描。返回订单号及 token SHA-256 指纹，不返回原始 token，不直接撤权或推进游标。新增 [移动 CI 48422401830](https://github.com/guguqi520/viralquiz-ai/actions/runs/48422401830) 待核实。
+- 上轮 [Android APK 48412917441](https://github.com/guguqi520/viralquiz-ai/actions/runs/48412917441) 和 [模拟器 48412917508](https://github.com/guguqi520/viralquiz-ai/actions/runs/48412917508) 已核实成功；新构建 [APK 48422401840](https://github.com/guguqi520/viralquiz-ai/actions/runs/48422401840)、[模拟器 48422401784](https://github.com/guguqi520/viralquiz-ai/actions/runs/48422401784) 待验收。iOS [48389269906](https://github.com/guguqi520/viralquiz-ai/actions/runs/48389269906) 第二次运行仍 failure/job cancelled，无步骤、日志404 BlobNotFound。不能确认 Swift 编译；已不再重复取消并重排同一任务，集中安排可用 macOS/Xcode 环境或 GitHub macOS runner 恢复后再验证。
+- 人工配置沿用下方 Google/Apple 集中清单。Google Play API 最长30天检索窗口；自动对账必须保留重叠时间窗口、持久化原子游标和记录、按订单归属撤权，遗漏超过保留期须人工补账，不得假定没有退款。分页有40页安全上限，超限应缩小窗口重扫。真实商户权限、实际退款数据、持久化账本、独立 Sandbox、实体设备及原生购买闭环仍未验收。当前不部署、不确认收据、不授予权益、不开启收费或发布应用，成人内容隔离。无需新增即时用户操作。
+
 ## 2026-12-10 Google Play RTDN 认证与退款通知核验（原生工作线）
 
 - [RTDN 读取器 30ae85a5](https://github.com/guguqi520/viralquiz-ai/commit/30ae85a5d14e37896fb4acebba83a7153d6e2c2e)、[官方 Google Auth SDK 11.4.0](https://github.com/guguqi520/viralquiz-ai/commit/6e19877c0f874d47c50e01aafc5c55bae08cdd23)、[当前事件扩展及测试 8314881e](https://github.com/guguqi520/viralquiz-ai/commit/8314881e6abefff8de54f19d3f28586389a30b16)：校验 Pub/Sub 签名 JWT、issuer、受众、服务账号 email/subject、有效期、固定订阅路径和应用包名；处理订阅、三天卡取消、精确订单退款、重复/延迟通知及待人工处理的争议审查。通知仅输出去敏的待核验元数据，不承认付款、不发放或撤销会员、不确认消息、不自动决定退款；需要权威 API 与持久化归属/账本后才能真正履约。参考 [Google 推送认证](https://docs.cloud.google.com/pubsub/docs/authenticate-push-subscriptions)、[RTDN 事件](https://developer.android.com/google/play/billing/rtdn-reference)。
