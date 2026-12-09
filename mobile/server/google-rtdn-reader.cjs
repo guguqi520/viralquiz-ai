@@ -13,7 +13,7 @@ const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const deny=reason=>Object.freeze({provider:'google_play',verified:false,reason,
   acknowledge:false,entitlementGranted:false,adultAccess:false});
 const NEGATIVE=new Set([3,5,6,10,12,13,20]);
-const SUB_TYPES=new Set([1,2,3,4,5,6,7,8,9,10,11,12,13,17,18,19,20,22]);
+const SUB_TYPES=new Set([1,2,3,4,5,6,7,8,9,10,11,12,13,17,18,19,20,21,22]);
 const kinds=['subscriptionNotification','oneTimeProductNotification',
   'voidedPurchaseNotification','testNotification','pendingRefundReviewNotification'];
 function createReader({verifyIdToken,audience,serviceAccountEmail,serviceAccountSubject,subscription,clock=Date.now}={}){
@@ -73,7 +73,13 @@ function createReader({verifyIdToken,audience,serviceAccountEmail,serviceAccount
     return Object.freeze({...base,action:'record_transport_test'});
   }
   // Chargeback review requests are not resolved automatically.
-  if(kind==='pendingRefundReviewNotification')return deny('manual_refund_review_required');
+  if(kind==='pendingRefundReviewNotification'){
+    if(v.version!=='1.0'||typeof v.orderId!=='string'||!order.test(v.orderId)||
+       typeof v.pendingRefundToken!=='string'||!TOKEN.test(v.pendingRefundToken)||
+       v.refundReason!==7)return deny('invalid_refund_review');
+    return Object.freeze({...base,orderId:v.orderId,action:'manual_refund_review_required',
+      requiresExistingOwnerBinding:true});
+  }
   if(typeof v.purchaseToken!=='string'||!TOKEN.test(v.purchaseToken))return deny('invalid_purchase_token');
   const fingerprint=createHash('sha256').update(v.purchaseToken).digest('hex');
   const purchase={...base,tokenFingerprint:fingerprint,requiresExistingOwnerBinding:true};
