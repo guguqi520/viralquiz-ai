@@ -231,7 +231,8 @@ def assess_batch(payload: dict, audience: str,
     premium_solution_templates = [set(), set()]
     if audience == "premium" and existing_explanations is not None:
         if not isinstance(existing_explanations, list) or not all(
-            bilingual_pair(pair, 850) for pair in existing_explanations
+            bilingual_pair(pair, 850) and all(clean(part) for part in pair)
+            for pair in existing_explanations
         ):
             raise ValueError("Invalid private historical Premium explanations")
         for pair in existing_explanations:
