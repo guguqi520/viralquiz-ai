@@ -59,7 +59,20 @@ const index=fs.readFileSync(path.join(root,"index.html"),"utf8");
 const daily=fs.readFileSync(path.join(root,"daily.js"),"utf8");
 assert(index.includes('quick-round-clock.js?v=1'));
 assert(index.includes('id="quiz-countdown"'));
-assert(index.includes('Time is up! The correct answer is highlighted.'));
+assert(index.includes('Time is up — no answer submitted. 0 points. The correct answer is outlined for learning.'));
+assert(index.includes('picked===-2?(o.i===q[3]?\'revealed\':\'\')'),"Timeout reveal must not use the green correct-answer success style.");
+assert(index.includes('.answers button.revealed{'),"Timeout reveal must use distinct neutral styling.");
+const feedback=index.match(/function quizCoachStatus\(\)\{[^}]+\}/)?.[0];
+assert(feedback,"Homepage must provide a timeout-specific coach message.");
+const expiredFeedback=vm.runInNewContext(feedback+';quizCoachStatus()',{
+ picked:-2,t:(_en,zh)=>zh,adaptiveDailyMessage:()=> '答得这么快？换个题型，难度升两档！'
+});
+assert.match(expiredFeedback,/未作答.*0分/);
+assert(!expiredFeedback.includes('答得这么快'),"Timeout must override stale fast-correct praise.");
+const awaitingFeedback=vm.runInNewContext(feedback+';quizCoachStatus()',{
+ picked:-1,t:(en)=>en,adaptiveDailyMessage:()=> 'Starting challenge'
+});
+assert.equal(awaitingFeedback,'Starting challenge');
 assert(index.includes("picked=-2;quickTimeOuts++;streak=0;"));
 assert(index.includes("if(picked===-1)return;quizClockStop();if(kind==='daily-adaptive')adaptiveDailyAddNext();n++;"));
 assert(index.includes("function home(){")&&index.includes("VQVisualArcade.stop();quizClockStop();"),"Home must stop both visual arcade and quiz countdown timers.");
