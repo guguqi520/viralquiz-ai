@@ -65,10 +65,10 @@ assert(index.includes('.answers button.revealed{'),"Timeout reveal must use dist
 const feedback=index.slice(index.indexOf('function quizCoachStatus()'),index.indexOf('function quiz(){'));
 assert(feedback,"Homepage must provide a timeout-specific coach message.");
 const expiredFeedback=vm.runInNewContext(feedback+';quizCoachStatus()',{
- picked:-2,t:(_en,zh)=>zh,adaptiveDailyMessage:()=> '答得这么快？换个题型，难度升两档！'
+ picked:-2,t:(_en,zh)=>zh,adaptiveDailyMessage:()=> '此前题目答对了！'
 });
 assert.match(expiredFeedback,/(?:没有作答|未作答).*0分/);
-assert(!expiredFeedback.includes('答得这么快'),"Timeout must override stale fast-correct praise.");
+assert(!expiredFeedback.includes('此前题目答对了'),"Timeout must override prior question praise.");
 const awaitingFeedback=vm.runInNewContext(feedback+';quizCoachStatus()',{
  picked:-1,t:(en)=>en,adaptiveDailyMessage:()=> 'Starting challenge'
 });
@@ -76,13 +76,14 @@ assert.equal(awaitingFeedback,'Starting challenge');
 const makeFeedback=(picked,actual)=>vm.runInNewContext(feedback+';quizCoachStatus()',{
  picked,n:0,round:[{q:['sample','测试',['A','B','C','D'],2],opts:[
  {i:0},{i:1},{i:2},{i:3}]}],t:(_en,zh)=>zh,
- adaptiveDailyMessage:()=> '答得这么快？换个题型，难度升两档！'
+ adaptiveDailyMessage:()=> '此前题目答对了！'
 });
 assert.equal(makeFeedback(2), '本题答对，获得1分。');
 assert.equal(makeFeedback(1), '本题答错，得0分。可以查看正确答案。');
 assert.equal(makeFeedback(-2), '时间已到，你没有作答，本题得0分。');
-assert(!makeFeedback(1).includes('难度升两档'));
-assert(!makeFeedback(-2).includes('难度升两档'));
+assert(!makeFeedback(1).includes('此前题目答对了'));
+assert(!makeFeedback(-2).includes('此前题目答对了'));
+
 assert(index.includes('if(picked!==-1)return;quizClockStop();'), 'Expired answers remain locked.');
 assert(index.includes('picked=-2;quickTimeOuts++;streak=0;'), 'Timeout resets streak without awarding points.');
 assert(index.includes("picked=-2;quickTimeOuts++;streak=0;"));
@@ -90,13 +91,13 @@ assert(index.includes("if(picked===-1)return;quizClockStop();if(kind==='daily-ad
 assert(index.includes("function home(){")&&index.includes("VQVisualArcade.stop();quizClockStop();"),"Home must stop both visual arcade and quiz countdown timers.");
 assert(index.includes("function answer(i){if(picked!==-1)return;quizClockStop();"));
 assert(daily.includes("dailyPublishedAIFallback(request)"));
-assert(daily.includes("TODAY’S ROTATING PICKS"),"Daily selection must clearly be a rotating archive, not newly generated.");
-assert(daily.includes("Last new AI publication:"),"Daily page must state last confirmed AI publish date.");
+assert(daily.includes("Try five more →"),"Daily picks retain a simple player action.");
+assert(!daily.slice(daily.indexOf("function dailyHomeMarkup(){"),daily.indexOf("function dailyRenderHome(){")).includes("Last new AI publication"),"Player page must not expose operator publication history.");
 assert(daily.includes("dailyPerthDay()"),"Daily selection must use the configured calendar date.");
 assert(daily.includes("dailyRefreshDate"),"Long-lived pages must refresh the daily date.");
-assert(daily.includes("these are not newly generated questions"),"Do not mislabel archived AI as fresh generation.");
+assert(!daily.slice(daily.indexOf("function dailyHomeMarkup(){"),daily.indexOf("function dailyRenderHome(){")).includes("newly generated"),"Do not explain AI generation status to players.");
 assert(daily.includes('response?.source!=="openai"'));
-assert(daily.includes("published AI bank"),"The page must identify daily picks as existing published questions.");
+assert(!daily.slice(daily.indexOf("function dailyHomeMarkup(){"),daily.indexOf("function dailyRenderHome(){")).includes("published AI bank"),"Internal bank mechanics stay off the player page.");
 assert(daily.includes("quizClockStop();n=score=streak"));
 assert(!daily.includes("daily_ai.py run"));
 console.log("PASS: expired, paused and restarted countdown; 5 deterministic rotated published AI picks; UI timeout integration.");
