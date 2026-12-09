@@ -333,6 +333,26 @@ class CandidateValidation(unittest.TestCase):
         self.assertTrue(result["requires_human_fact_source_and_engagement_review"])
         self.assertNotIn("auto_publish", result)
 
+    def test_premium_venue_swaps_cannot_recycle_the_same_solution_pattern(self):
+        old=("At a mountain campsite, a robot must go east 11 steps and north "
+             "9 steps, passing through the waypoint 6 east and 6 north of "
+             "the start. Only east/north steps are allowed. How many shortest "
+             "routes exist?")
+        new=("At a library festival, a robot must go east 14 steps and north "
+             "7 steps, passing through the waypoint 5 east and 3 north of "
+             "the start. Only east/north steps are allowed. How many shortest "
+             "routes exist?")
+        self.assertNotEqual(qg.template(old),qg.template(new))
+        self.assertEqual(qg.reasoning_template(old),qg.reasoning_template(new))
+        batch=self.make_batch("premium")
+        # The original candidate fixture uses a distinct prompt from this
+        # venue example; replace only one and confirm it gets blocked.
+        batch["questions"][0]["question"][0]=new
+        report=qg.assess_batch(batch,"premium",[old],qg.load_config())
+        self.assertEqual(report["rejection_codes"].get("scenario_reused_from_history"),1)
+        self.assertFalse(report["published"])
+        self.assertFalse(report["database_written"])
+
     def test_numerical_only_rewrites_are_rejected_against_prior_premium_batches(self):
         batch=self.make_batch("premium")
         original=batch["questions"][0]["question"][0]
