@@ -40,6 +40,7 @@ class PrivateReviewerSafetyTests(unittest.TestCase):
             self.assertIn(check,self.js)
         self.assertIn('"general_content"',self.js)
         self.assertIn("questions.length===50",self.js)
+        self.assertIn("questions.length===24",self.js)
         self.assertIn("questions.length<=8",self.js)
         self.assertIn("review.reviews.length===questions.length",self.js)
         self.assertIn("textContent",self.js)
