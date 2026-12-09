@@ -80,11 +80,12 @@ class FiftyMaterializeTests(unittest.TestCase):
             self.materialize()
 
     def test_reject_wrong_count_and_bad_id(self):
-        self.packet["general_questions"]=self.packet["general_questions"][:4]
+        originals=list(self.packet["general_questions"])
+        self.packet["general_questions"]=originals[:4]
         self.packet["approved_count"]=4
         with self.assertRaisesRegex(ValueError,"Five to fifty"):
             self.materialize()
-        self.packet["general_questions"]=self.packet["general_questions"]+[self.packet["general_questions"][0]]
+        self.packet["general_questions"]=originals+[originals[0]]
         self.packet["approved_count"]=6
         with self.assertRaisesRegex(ValueError,"repeated approved"):
             self.materialize()
