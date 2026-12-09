@@ -14,7 +14,7 @@ class GeneralContentFoundationReview(unittest.TestCase):
     def test_safe_private_namespace_and_no_adult_content(self):
         s = self.sql
         self.assertIn("design-only. do not apply automatically", s)
-        self.assertIn("create schema if not exists general_content", s)
+        self.assertIn("create schema general_content;", s)
         self.assertIn("general_content.questions", s)
         self.assertIn("audience = 'general'", s)
         self.assertNotIn("premium_private.", s.replace(
