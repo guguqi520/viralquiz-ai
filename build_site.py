@@ -160,6 +160,23 @@ def build(root: Path, destination: Path, commit: str, expected_version='3.6') ->
         data = source.read_bytes()
         (destination / source.name).write_bytes(data)
         files[source.name] = {'sha256': digest(data), 'bytes': len(data)}
+    # Catalog files derive only from ALREADY-PUBLISHED general-audience
+    # question sources. Never import unpublished candidates or private schemas.
+    # Stage outside the source repo first, then copy verified bytes into Pages.
+    import tempfile
+    from free_catalog_shards import stage as stage_free_catalog
+    with tempfile.TemporaryDirectory(prefix='viralquiz-public-shards-') as temporary:
+        staged = Path(temporary) / 'catalog'
+        staged_result = stage_free_catalog(root, staged, shard_size=100)
+        catalog = destination / 'free-catalog'
+        catalog.mkdir()
+        for source in sorted(staged.iterdir()):
+            payload = source.read_bytes()
+            relative = 'free-catalog/' + source.name
+            (catalog / source.name).write_bytes(payload)
+            files[relative] = {'sha256': digest(payload), 'bytes': len(payload)}
+        if staged_result['question_count'] < 5:
+            raise ValueError('Cannot publish empty free catalog')
     (destination / '.nojekyll').write_text('', encoding='utf-8')
     manifest = {'version': version, 'commit': commit, 'files': files}
     (destination / 'deployment.json').write_text(json.dumps(manifest, sort_keys=True, indent=2) + '\n', encoding='utf-8')
@@ -189,7 +206,12 @@ def verify(url: str, destination: Path, attempts=6, delay=10, fetch=fetch_bytes)
             live = json.loads(fetch(urljoin(base, 'deployment.json') + suffix))
             if live != expected:
                 raise ValueError('The live deployment manifest does not match the built source')
-            for name in sorted(VERIFY_FILES & expected['files'].keys()):
+            # Verify the manifest and every free catalog shard, not only the
+            # original public homepage files. This prevents mixed-version decks.
+            targets = (VERIFY_FILES & expected['files'].keys()) | {
+                name for name in expected['files'] if name.startswith('free-catalog/')
+            }
+            for name in sorted(targets):
                 if digest(fetch(urljoin(base, name) + suffix)) != expected['files'][name]['sha256']:
                     raise ValueError(f'The live {name} does not match this deployment')
             return {'status': 'verified', 'version': expected['version'], 'commit': expected['commit'],
