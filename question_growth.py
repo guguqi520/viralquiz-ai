@@ -62,6 +62,12 @@ def load_config() -> dict:
     if (config["premium"].get("content_bank") != "general_content"
             or config["premium"].get("adult_18_plus_content_allowed_in_private_review") is not False):
         raise ValueError("Ordinary Premium growth must exclude legacy adult content")
+    # Ordinary puzzles are for all ages. Age checks belong solely to a
+    # separately governed adult service, never the general member catalog.
+    if config["premium"].get("age_verification_required_for_access") is not False:
+        raise ValueError("General Premium must not inherit adult age verification")
+    if config["premium"].get("general_account_login_required") is not True:
+        raise ValueError("General Premium must retain authenticated member login")
     return config
 
 
