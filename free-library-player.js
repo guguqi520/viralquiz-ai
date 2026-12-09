@@ -40,6 +40,22 @@ const show=(id,value)=>{byId(id).hidden=!value};
 const shuffle=input=>{const arr=[...input];for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}return arr;};
 let lang=0,roundSize=5,manifest=null,category=null,bank=[],round=[],n=0,score=0,timeouts=0,answered=false,selected=-1,options=[],deadline=0,clock=null,loadId=0;
 const history=new Map();
+// Anonymous, on-device-only question IDs; no answer details or personal profile.
+const seenKey=categoryId=>"vqFreeSeenV1:"+categoryId;
+function seenFor(categoryId){
+ if(history.has(categoryId))return history.get(categoryId);
+ let saved=[];
+ try{
+  const data=JSON.parse(localStorage.getItem(seenKey(categoryId))||"[]");
+  if(Array.isArray(data))saved=data.filter(id=>typeof id==="string"&&
+    id.startsWith(categoryId+"-")&&id.length<90).slice(-15000);
+ }catch{}
+ const seen=new Set(saved);history.set(categoryId,seen);return seen;
+}
+function saveSeen(categoryId,seen){
+ history.set(categoryId,seen);
+ try{localStorage.setItem(seenKey(categoryId),JSON.stringify([...seen].slice(-15000)));}catch{}
+}
 function stopClock(){if(clock!==null){clearInterval(clock);clock=null;}}
 function remaining(){return Math.max(0,Math.ceil((deadline-Date.now())/1000));}
 function timerSeconds(){return category==="visual"?15:category==="featured"?25:20;}
@@ -146,7 +162,7 @@ function deal(){
  if(!bank.length)return;
  stopClock();
  const count=Math.min(roundSize,bank.length);
- let seen=history.get(category)||new Set();
+ let seen=seenFor(category);
  round=shuffle(bank.filter(item=>!seen.has(item.id))).slice(0,count);
  if(round.length<count){
   seen=new Set(round.map(item=>item.id));
@@ -155,7 +171,7 @@ function deal(){
    if(!seen.has(item.id)){round.push(item);seen.add(item.id);}
   }
  }else for(const item of round)seen.add(item.id);
- history.set(category,seen);
+ saveSeen(category,seen);
  n=0;score=0;timeouts=0;answered=false;selected=-1;
  show("result",false);show("quiz",true);
  startQuestion();
