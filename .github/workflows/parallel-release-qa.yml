@@ -1,0 +1,98 @@
+name: Parallel ViralQuiz release-lane quality checks (read only)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'premium_learning_content.py'
+      - 'premium_value_audit.py'
+      - 'premium_editorial_triage.py'
+      - 'tools/private-premium-review.html'
+      - 'tests/test_private_premium_review_ui.py'
+      - 'tests/test_premium_*.py'
+      - 'general_launch_evidence.py'
+      - 'general_test_receipt_reconciliation.py'
+      - 'general_go_live_readiness.py'
+      - 'tests/test_general*.py'
+      - 'mobile/**'
+      - 'manifest.webmanifest'
+      - 'service-worker.js'
+      - 'tests/test_mobile*.py'
+      - 'free-round-selection.js'
+      - 'adaptive-daily.js'
+      - 'free-library-player.js'
+      - 'tests/free_round_selection_test.cjs'
+      - '.github/workflows/parallel-release-qa.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: viralquiz-parallel-quality
+  cancel-in-progress: true
+
+jobs:
+  premium-content:
+    name: Private Premium quality gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Check private editorial gates without reading private candidate files
+        run: python -m unittest tests.test_premium_value_audit tests.test_premium_learning_content tests.test_premium_editorial_triage tests.test_private_premium_review_ui -v
+
+  billing-safety:
+    name: TEST billing, cancellation and live refusal
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Verify live checkout stays blocked until true entitlement evidence
+        run: python -m unittest tests.test_general_test_receipt_reconciliation tests.test_general_launch_evidence tests.test_general_live_readiness -v
+      - name: Report current live launch blockers (read-only)
+        run: python general_go_live_readiness.py
+
+  mobile-scaffold:
+    name: iOS and Android app-shell safety
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - name: Verify native-preview public isolation and installability
+        run: |
+          python -m unittest tests.test_mobile_pwa tests.test_mobile_scaffold -v
+          node tests/pwa_install_test.cjs
+
+  free-game:
+    name: Daily and Free game diversity
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - name: Verify diverse question selection and five-round logic
+        run: |
+          node tests/free_round_selection_test.cjs
+          node --test tests/adaptive_daily_test.mjs
+          python -m unittest tests.test_free_library_web -v
+
+# Four jobs run independently. Never runs OpenAI generation, real payment,
+# private Premium material, migrations, Supabase writes or app publication.
