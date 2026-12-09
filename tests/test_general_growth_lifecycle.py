@@ -27,7 +27,9 @@ class PricingLifecycleTests(unittest.TestCase):
 
     def test_tiers_upgrades_and_discounts_are_explicitly_nonpurchase(self):
         self.assertIn("Plans are not on sale yet.",HTML)
-        self.assertEqual(HTML.count("<button disabled"),3)
+        self.assertEqual(HTML.count('class="plan-choice"'),3)
+        self.assertIn("Purchases are not enabled.",HTML)
+        self.assertNotIn("checkout.stripe.com",HTML)
         for price in ("A$2.99","A$9.99","A$79.99"):
             self.assertIn(price,HTML)
         for string in ("annual term","proration","No offer is active",
