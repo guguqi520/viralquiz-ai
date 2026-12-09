@@ -27,10 +27,18 @@ button,.link{display:inline-block;background:#b9f77a;color:#152318;padding:12px 
 button:disabled{opacity:.55;background:#58677d;color:white;cursor:not-allowed}
 footer{margin:35px 0;color:#c2cde2;font-size:13px}
 .comparison{margin:24px 0}.table-scroll{overflow:auto;border-radius:16px;border:1px solid #60708b}table{border-collapse:collapse;min-width:670px;width:100%}th,td{padding:14px;text-align:left;border-bottom:1px solid #3a4c67}thead th{background:#24334e}tbody tr:last-child th,tbody tr:last-child td{border-bottom:0}.faq{margin:28px 0}.faq details{background:#17243d;border:1px solid #465b79;border-radius:14px;margin:10px 0;padding:14px 18px}.faq summary{cursor:pointer;font-weight:750}.faq p{color:#c4cee2}.plan-choice{margin-top:auto}.plan-choice:focus-visible{outline:3px solid white;outline-offset:3px}@media(max-width:760px){.grid{grid-template-columns:1fr}.plan{padding:20px}}
+
+/* Pricing uses compact headings, while checkout facts remain readable. */
+.intro h1,.plan h2{text-wrap:balance;line-height:1.2;overflow-wrap:normal}
+.plan h2{font-size:clamp(19px,2.4vw,24px)}.plan p,.plan li{overflow-wrap:break-word}
+.plan-choice{width:100%;text-align:center;line-height:1.35}
+.lifecycle summary{cursor:pointer;line-height:1.4}
+@media(max-width:760px){.intro h1{font-size:clamp(30px,7vw,43px)}.plan{min-width:0}.plan-choice{font-size:15px}}
+@media(max-width:400px){main{padding:15px 12px}.intro{padding:22px}.plan{padding:18px}.plan h2{font-size:20px}button,.link{font-size:14px}}
 </style></head>
 <body><main>
 <header><a href="./">← ViralQuiz AI</a><a href="member-login.html">Member sign-in</a></header>
-<section class="intro"><span class="badge">PREMIUM CHALLENGE</span><h1>Think the free rounds were tough?</h1>
+<section class="intro"><span class="badge">PREMIUM CHALLENGE</span><h1>Too easy so far?</h1>
 <p class="muted">Ready to go further? <strong>Coming soon — not available to buy yet.</strong></p>
 <p lang="zh-CN">敢挑战更难的吗？即将开放，暂不接受付款。</p></section>
 <section aria-label="Proposed ordinary Premium membership plans">
