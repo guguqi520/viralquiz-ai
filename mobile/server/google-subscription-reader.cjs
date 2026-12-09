@@ -37,6 +37,60 @@ function createGoogleSubscriptionReader({getAccessToken,bindingSecret,fetchImpl=
   const secret=Buffer.from(bindingSecret);
   return Object.freeze({
     accountBindingForAuthenticatedUser(userId){return accountBinding(userId,secret)},
+    // Separate one-time product API. Expiry is anchored to Google's completed
+    // payment time, never first app use or replay of the purchase token.
+    // https://developers.google.com/android-publisher/api-ref/rest/v3/purchases.productsv2
+    async readPass({authenticatedUserId,token}={}){
+      if(typeof token!=='string'||!TOKEN.test(token))return denied('invalid_request_or_unsupported_product');
+      let expected;
+      try{expected=accountBinding(authenticatedUserId,secret)}catch{return denied('invalid_authenticated_user')}
+      let body;
+      try{
+        const oauth=await getAccessToken();
+        if(typeof oauth!=='string'||!/^[A-Za-z0-9._~-]{10,8192}$/.test(oauth))return denied('provider_credentials_unavailable');
+        const response=await fetchImpl(
+          'https://androidpublisher.googleapis.com/androidpublisher/v3/applications/'+
+          PACKAGE+'/purchases/productsv2/tokens/'+encodeURIComponent(token),
+          {method:'GET',headers:{Authorization:'Bearer '+oauth,Accept:'application/json'},
+           redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)});
+        if(!response||response.status!==200||!response.ok)return denied('provider_lookup_failed');
+        body=await response.json();
+      }catch{return denied('provider_lookup_failed')}
+      const now=clock(),productId='general_pass_3d_google';
+      if(!Number.isSafeInteger(now)||!body||typeof body!=='object'||Array.isArray(body))
+        return denied('malformed_provider_response');
+      if(body.testPurchaseContext!=null)return denied('test_purchase_not_production');
+      if(!equalBinding(body.obfuscatedExternalAccountId,expected))return denied('account_binding_mismatch');
+      if(body.purchaseStateContext?.purchaseState!=='PURCHASED')return denied('pass_not_paid');
+      if(typeof body.orderId!=='string'||!order.test(body.orderId))return denied('missing_order');
+      if(!Array.isArray(body.productLineItem)||body.productLineItem.length!==1)
+        return denied('ambiguous_line_items');
+      const item=body.productLineItem[0],offer=item?.productOfferDetails;
+      // One pass per purchase; no stacking, rental, preorder or promotions.
+      // Exact purchaseOptionId still requires merchant catalog verification.
+      if(item?.productId!==productId||!offer||offer.quantity!==1||offer.refundableQuantity!==1||
+         typeof offer.purchaseOptionId!=='string'||!offer.purchaseOptionId.trim()||
+         offer.offerId!=null||offer.rentOfferDetails!=null||offer.preorderOfferDetails!=null)
+        return denied('pass_product_quantity_or_refund_not_eligible');
+      // Consumed tokens require a future durable ledger reconciliation;
+      // they cannot create a new initial grant.
+      if(offer.consumptionState!=='CONSUMPTION_STATE_YET_TO_BE_CONSUMED')
+        return denied('pass_already_consumed_or_unknown');
+      if(!['ACKNOWLEDGEMENT_STATE_PENDING','ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED'].includes(body.acknowledgementState))
+        return denied('unknown_acknowledgement_state');
+      const start=time(body.purchaseCompletionTime),end=start+72*60*60*1000;
+      if(!Number.isFinite(start)||!Number.isFinite(end)||!(start<=now&&now<end))
+        return denied('pass_period_not_current');
+      // No grant. Durable worker must bind unique order/token, reconcile
+      // voids and RTDN, confirm catalog, persist before acknowledge/consume.
+      return Object.freeze({provider:'google_play',verified:true,productId,plan:'three_day',
+        purchaseOptionId:offer.purchaseOptionId,periodStart:new Date(start).toISOString(),
+        periodEnd:new Date(end).toISOString(),autoRenewEnabled:false,
+        acknowledged:body.acknowledgementState==='ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED',
+        tokenFingerprint:createHash('sha256').update(token).digest('hex'),
+        orderId:body.orderId,requiresDurableReconciliation:true,
+        entitlementGranted:false,adultAccess:false});
+    },
     async read({authenticatedUserId,plan,token}={}){
       if(typeof plan!=='string'||!Object.hasOwn(PRODUCTS,plan)||
          typeof token!=='string'||!TOKEN.test(token))return denied('invalid_request_or_unsupported_product');

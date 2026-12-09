@@ -95,3 +95,85 @@ test('provider failures do not leak token, credentials or error payload',async()
     assert.ok(!JSON.stringify(e).includes(TOKEN));
   }
 });
+
+
+function passFixture(){
+ const f=fixture();
+ for(const key of Object.keys(f.body))delete f.body[key];
+ Object.assign(f.body,{
+  kind:'androidpublisher#productPurchaseV2',purchaseStateContext:{purchaseState:'PURCHASED'},
+  obfuscatedExternalAccountId:f.reader.accountBindingForAuthenticatedUser(USER),
+  purchaseCompletionTime:'2026-12-08T00:00:00Z',orderId:'GPA.1234-5678-9012-34567',
+  acknowledgementState:'ACKNOWLEDGEMENT_STATE_PENDING',
+  productLineItem:[{productId:'general_pass_3d_google',productOfferDetails:{
+   purchaseOptionId:'fixture-standard-option',quantity:1,refundableQuantity:1,
+   consumptionState:'CONSUMPTION_STATE_YET_TO_BE_CONSUMED'
+  }}]
+ });
+ f.readPass=(overrides={})=>f.reader.readPass({authenticatedUserId:USER,token:TOKEN,...overrides});
+ return f;
+}
+test('three-day pass calls official GET product API, no authorization',async()=>{
+ const f=passFixture(),e=await f.readPass();
+ assert.equal(e.verified,true);assert.equal(e.plan,'three_day');
+ assert.equal(e.periodStart,'2026-12-08T00:00:00.000Z');
+ assert.equal(e.periodEnd,'2026-12-11T00:00:00.000Z');
+ assert.equal(e.autoRenewEnabled,false);assert.equal(e.acknowledged,false);
+ assert.equal(e.requiresDurableReconciliation,true);
+ assert.equal(e.entitlementGranted,false);assert.equal(e.adultAccess,false);
+ assert.equal(f.calls.length,1);
+ assert.equal(f.calls[0].url,'https://androidpublisher.googleapis.com/androidpublisher/v3/applications/com.playviralquiz.mobile/purchases/productsv2/tokens/'+TOKEN);
+ assert.equal(f.calls[0].opts.method,'GET');assert.equal(f.calls[0].opts.redirect,'error');
+ assert.ok(!JSON.stringify(e).includes(TOKEN));assert.ok(!JSON.stringify(e).includes(USER));
+});
+test('pass replay has same fingerprint and expiry; client timestamps ignored',async()=>{
+ const f=passFixture(),first=await f.readPass();
+ const again=await f.readPass({periodStart:'2029-01-01',periodEnd:'2030-01-01',plan:'annual'});
+ assert.deepEqual(again,first);assert.equal(again.entitlementGranted,false);
+});
+test('pass expires at exactly 72 hours after completed payment',async()=>{
+ const f=passFixture();
+ f.body.purchaseCompletionTime='2026-12-07T00:00:00.001Z';
+ assert.equal((await f.readPass()).verified,true);
+ f.body.purchaseCompletionTime='2026-12-07T00:00:00Z';
+ assert.equal((await f.readPass()).verified,false);
+ f.body.purchaseCompletionTime='2026-12-10T00:00:00.001Z';
+ assert.equal((await f.readPass()).verified,false);
+ delete f.body.purchaseCompletionTime;
+ assert.equal((await f.readPass()).verified,false);
+});
+test('pass rejects wrong account, invalid token, test, cancelled, pending, refunded and consumed',async()=>{
+ for(const req of [{authenticatedUserId:OTHER},{authenticatedUserId:'nope'},{token:'../invalid'}]){
+  assert.equal((await passFixture().readPass(req)).verified,false);
+ }
+ const mutations=[
+  b=>b.testPurchaseContext={fopType:'TEST'},
+  b=>b.purchaseStateContext.purchaseState='CANCELLED',
+  b=>b.purchaseStateContext.purchaseState='PENDING',
+  b=>delete b.orderId,b=>delete b.obfuscatedExternalAccountId,
+  b=>b.productLineItem.push({...b.productLineItem[0]}),
+  b=>b.productLineItem[0].productId='general_premium_monthly_google',
+  b=>b.productLineItem[0].productId='general_pass_3d_apple',
+  b=>b.productLineItem[0].productOfferDetails.quantity=2,
+  b=>b.productLineItem[0].productOfferDetails.refundableQuantity=0,
+  b=>delete b.productLineItem[0].productOfferDetails.refundableQuantity,
+  b=>b.productLineItem[0].productOfferDetails.consumptionState='CONSUMPTION_STATE_CONSUMED',
+  b=>b.productLineItem[0].productOfferDetails.consumptionState='UNKNOWN',
+  b=>b.productLineItem[0].productOfferDetails.rentOfferDetails={},
+  b=>b.productLineItem[0].productOfferDetails.preorderOfferDetails={},
+  b=>b.productLineItem[0].productOfferDetails.offerId='unreviewed-offer',
+  b=>delete b.productLineItem[0].productOfferDetails.purchaseOptionId,
+  b=>b.acknowledgementState='ACKNOWLEDGEMENT_STATE_UNSPECIFIED'
+ ];
+ for(const mutate of mutations){
+  const f=passFixture();mutate(f.body);
+  const e=await f.readPass();assert.equal(e.verified,false);assert.equal(e.entitlementGranted,false);assert.equal(e.adultAccess,false);
+ }
+});
+test('pass GET failures redacted and cannot create evidence',async()=>{
+ const r=createGoogleSubscriptionReader({getAccessToken:async()=> 'test-oauth-credential',
+  bindingSecret:Buffer.alloc(32),fetchImpl:async()=>{throw Error(TOKEN)}});
+ const e=await r.readPass({authenticatedUserId:USER,token:TOKEN});
+ assert.equal(e.reason,'provider_lookup_failed');assert.equal(e.verified,false);
+ assert.ok(!JSON.stringify(e).includes(TOKEN));
+});
