@@ -56,8 +56,8 @@ def prepare(
     if timestamp.tzinfo is None or timestamp.date()<day:
         raise ValueError("Invalid publication timestamp")
     originals=packet.get("general_questions")
-    if not isinstance(originals,list) or not 5<=len(originals)<=50:
-        raise ValueError("Five to fifty approved all-ages puzzles required")
+    if not isinstance(originals,list) or not 1<=len(originals)<=50:
+        raise ValueError("One to fifty approved all-ages puzzles required")
     if packet.get("approved_count")!=len(originals):
         raise ValueError("Approval total mismatch")
     current=json.loads((root/"ai-questions.json").read_text(encoding="utf-8"))
@@ -89,11 +89,24 @@ def prepare(
         raise ValueError("Current public AI bank reached page payload limit; shard first")
     publication_id=hashlib.sha256(
         (digest+":"+release_day).encode("utf-8")).hexdigest()[:24]
-    featured=new[:5]
+    # A batch with 1–4 genuinely approved questions is worth publishing.
+    # Complete the daily five with already-public general questions; no
+    # unapproved candidate is ever pulled from the rejected/pending rows.
+    featured=list(new[:5])
+    if len(featured)<5:
+        import random
+        pool=[q for q in current["questions"]
+              if isinstance(q,list) and len(q)==4 and q not in featured]
+        rng=random.Random(int(publication_id[:16],16))
+        rng.shuffle(pool)
+        featured.extend(pool[:5-len(featured)])
+    if len(featured)!=5:
+        raise ValueError("Not enough previously published Free questions to complete daily five")
     status={
         "schema_version":2,"status":"published",
         "date":release_day,"publication_id":publication_id,
         "published_at":published_at,"counts":{"general":5},
+        "new_general_count":len(new),"reused_public_general_count":5-min(len(new),5),
         "general_ids":[hashlib.sha256(
             (publication_id+":"+str(i)).encode("utf-8")).hexdigest()[:24]
             for i in range(5)],
