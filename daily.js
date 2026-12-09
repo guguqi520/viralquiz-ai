@@ -141,7 +141,8 @@ function adaptiveDailyMessage(){
 function dailyFeaturedStart(){
  const date=dailyPerthDay();
  const groups=data.filter(g=>["logic","trivia","visual"].includes(g.id))
-   .concat([{id:"featured",q:FREE_FEATURED_QUESTIONS}]);
+   .concat([{id:"featured",q:FREE_FEATURED_QUESTIONS},
+    {id:"sprint",q:VQSpeedReasoning.build(date+":"+dailyDeviceMixSeed())}]);
  adaptiveDailyDeck=VQAdaptiveDaily.create(groups,date,dailyDeviceMixSeed());
  if(!adaptiveDailyDeck)return aiDailyUnavailable();
  adaptiveDailyNow=adaptiveDailyDeck.next();
