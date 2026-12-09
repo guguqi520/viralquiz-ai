@@ -9,8 +9,9 @@ create table native_evidence_stage.chains (
  provider text not null check(provider in ('google_play','apple_storekit')),
  chain_id text not null,
  owner_id uuid not null,
+ purchase_kind text not null check(purchase_kind in ('subscription','one_time')),
  primary key(provider,chain_id),
- unique(provider,chain_id,owner_id),
+ unique(provider,chain_id,owner_id,purchase_kind),
  check((provider='google_play' and chain_id ~ '^[a-f0-9]{64}$') or
        (provider='apple_storekit' and chain_id ~ '^[0-9]{1,30}$'))
 );
@@ -20,18 +21,21 @@ create table native_evidence_stage.orders (
  chain_id text not null,
  owner_id uuid not null,
  plan text not null check(plan in ('monthly','annual','three_day')),
+ purchase_kind text generated always as (case when plan='three_day' then 'one_time' else 'subscription' end) stored,
  period_start timestamptz not null,
  period_end timestamptz not null,
  recorded_at timestamptz not null default statement_timestamp(),
  primary key(provider,order_id),
- foreign key(provider,chain_id,owner_id)
-   references native_evidence_stage.chains(provider,chain_id,owner_id),
+ foreign key(provider,chain_id,owner_id,purchase_kind)
+   references native_evidence_stage.chains(provider,chain_id,owner_id,purchase_kind),
  check((provider='google_play' and order_id ~ '^GPA\.[A-Za-z0-9.-]{5,128}$') or
        (provider='apple_storekit' and order_id ~ '^[0-9]{1,30}$')),
  check(isfinite(period_start) and isfinite(period_end) and period_start < period_end),
  check(plan <> 'three_day' or (period_end-period_start=interval '72 hours'
        and (provider <> 'apple_storekit' or order_id=chain_id)))
 );
+-- A non-renewing token may represent only one order.
+create unique index one_order_per_pass_chain on native_evidence_stage.orders(provider,chain_id) where plan='three_day';
 -- Can precede the first verified positive receipt. Intentionally no order FK.
 -- A negative event never affects an unrelated renewal that shares a chain.
 create table native_evidence_stage.refund_fences (
@@ -61,6 +65,7 @@ declare
  o native_evidence_stage.orders%rowtype;
  f native_evidence_stage.refund_fences%rowtype;
  inserted integer;
+ kind text:=case when p_plan='three_day' then 'one_time' else 'subscription' end;
 begin
  -- Same lock namespace/order as fence_order: serializes refund-first and
  -- positive-first arrivals within one transaction, not across network calls.
@@ -73,12 +78,12 @@ begin
  if found and f.chain_id is distinct from p_chain then
    raise exception 'refund binding mismatch' using errcode='23514';
  end if;
- insert into native_evidence_stage.chains(provider,chain_id,owner_id)
-   values(p_provider,p_chain,p_owner) on conflict do nothing;
+ insert into native_evidence_stage.chains(provider,chain_id,owner_id,purchase_kind)
+   values(p_provider,p_chain,p_owner,kind) on conflict do nothing;
  select * into strict c from native_evidence_stage.chains
    where provider=p_provider and chain_id=p_chain;
- if c.owner_id is distinct from p_owner then
-   raise exception 'chain owner mismatch' using errcode='23514';
+ if c.owner_id is distinct from p_owner or c.purchase_kind is distinct from kind then
+   raise exception 'chain owner or kind mismatch' using errcode='23514';
  end if;
  insert into native_evidence_stage.orders(provider,order_id,chain_id,owner_id,plan,period_start,period_end)
    values(p_provider,p_order,p_chain,p_owner,p_plan,p_start,p_end) on conflict do nothing;
