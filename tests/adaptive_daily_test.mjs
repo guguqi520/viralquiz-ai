@@ -123,10 +123,12 @@ function requireSpeedReasoning(){
 test("public homepage adaptive integration does not introduce paid API/adult sources",()=>{
  const homepage=fs.readFileSync(new URL("../index.html",import.meta.url),"utf8");
  const daily=fs.readFileSync(new URL("../daily.js",import.meta.url),"utf8");
- assert.match(homepage,/adaptive-daily\.js\?v=1/);
+ assert.match(homepage,/adaptive-daily\.js\?v=2/);
+ assert.match(homepage,/speed-reasoning\.js\?v=1/);
  assert.match(homepage,/adaptiveDailyAddNext\(\)/);
  assert.match(homepage,/adaptiveDailyOutcome=\{correct:/);
  assert.match(daily,/VQAdaptiveDaily\.create/);
+ assert.match(daily,/VQSpeedReasoning\.build/);
  assert.match(daily,/adaptiveDailyMessage/);
  assert.ok(!source.includes("fetch("));
  assert.ok(!source.includes("premium_private"));
