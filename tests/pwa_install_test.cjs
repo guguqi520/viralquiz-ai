@@ -1,0 +1,24 @@
+"use strict";
+const assert=require("node:assert/strict");
+const install=require("../pwa-install.js");
+const listeners={};
+const button={hidden:false,listeners:{},addEventListener(type,fn){this.listeners[type]=fn;}};
+const doc={getElementById:id=>id==="install-app"?button:null};
+const win={navigator:{standalone:false},matchMedia:()=>({matches:false}),addEventListener(type,fn){listeners[type]=fn;}};
+install.attach(win,doc);
+assert.equal(button.hidden,true,"Must not advertise unsupported installation");
+let prompted=0,prevented=0;
+listeners.beforeinstallprompt({prompt:()=>{prompted++;return Promise.resolve();},preventDefault:()=>prevented++});
+assert.equal(prevented,1);
+assert.equal(button.hidden,false);
+(async()=>{
+ await button.listeners.click();
+ assert.equal(prompted,1);
+ assert.equal(button.hidden,true);
+ listeners.appinstalled();
+ assert.equal(button.hidden,true);
+ const standaloneButton={hidden:false,addEventListener(){}};
+ install.attach({...win,navigator:{standalone:true}}, {getElementById:()=>standaloneButton});
+ assert.equal(standaloneButton.hidden,true,"Installed app should not ask to install again");
+ console.log("PASS: install prompt is conditional, triggered only by user click.");
+})().catch(e=>{console.error(e);process.exitCode=1;});
