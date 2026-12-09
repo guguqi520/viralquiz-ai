@@ -40,6 +40,8 @@ class PrivateReviewerSafetyTests(unittest.TestCase):
             self.assertIn(check,self.js)
         self.assertIn('"general_content"',self.js)
         self.assertIn("questions.length===50",self.js)
+        self.assertIn("questions.length<=8",self.js)
+        self.assertIn("review.reviews.length===questions.length",self.js)
         self.assertIn("textContent",self.js)
 
     def test_private_hint_preview_does_not_auto_approve(self):
