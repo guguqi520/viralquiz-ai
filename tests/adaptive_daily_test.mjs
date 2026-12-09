@@ -56,6 +56,9 @@ test("at most 5 and fail closed without 3 categories",()=>{
  assert.equal(adaptive.create([make("logic",30),make("adult",50)],"2026-12-09","local"),null);
  assert.equal(adaptive.create(bank,"invalid","local"),null);
  assert.throws(()=>adaptive.create(bank,"2026-12-09","local").next({correct:"yes",elapsed:2}));
+ for(const contradictory of [{correct:true,elapsed:25,timeout:true},{correct:false,elapsed:-1,timeout:false},{correct:false,elapsed:4,timeout:"false"}]){
+  assert.throws(()=>adaptive.create(bank,"2026-12-09","local").next(contradictory), "Invalid outcomes must not change player difficulty.");
+ }
 });
 test("identical stems with changed options, correct answers or categories cannot replay",()=>{
  const common=Array.from({length:8},(_,i)=>"Shared reasoning puzzle "+i+" with unique clue pattern");
