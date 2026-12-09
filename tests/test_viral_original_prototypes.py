@@ -38,6 +38,53 @@ class ViralOriginalPrototypeTests(unittest.TestCase):
         self.assertEqual(len(set(zh)),len(zh))
         self.assertFalse(set(en)&known_en)
         self.assertFalse(set(zh)&known_zh)
+    def test_second_original_batch_has_unique_audited_answers(self):
+        second=json.loads((ROOT/"drafts/viral-original-puzzle-prototypes-2026-12-09.json")
+                          .read_text(encoding="utf-8"))
+        self.assertIs(second["publication_authorized"],False)
+        self.assertIs(second["human_review_required"],True)
+        self.assertEqual(second["status"],"ORIGINAL_IDEAS_UNREVIEWED_NOT_PUBLISHED")
+        self.assertEqual(len(second["questions"]),12)
+        all_rows=self.rows+second["questions"]
+        for language in (0,1):
+            values=[clean(row["question"][language]) for row in all_rows]
+            self.assertEqual(len(values),len(set(values)))
+        published=free_inventory(ROOT)
+        published_en={clean(x) for x in published["existing_stems"]}
+        published_zh={clean(x) for x in published["existing_translated_stems"]}
+        for row in second["questions"]:
+            self.assertNotIn(clean(row["question"][0]),published_en)
+            self.assertNotIn(clean(row["question"][1]),published_zh)
+            self.assertEqual(len(row["options"]),4)
+            self.assertEqual(len(row["explanation"]),2)
+            self.assertTrue(all(len(choice)==2 for choice in row["options"]))
+            self.assertIn(row["correct"],range(4))
+            self.assertEqual(len({choice[0] for choice in row["options"]}),4)
+            self.assertEqual(len({choice[1] for choice in row["options"]}),4)
+
+        selected={row["mechanic"]:row["options"][row["correct"]][0]
+                  for row in second["questions"]}
+        from math import comb,factorial
+        proof={
+            "rectangle-count":str(comb(5,2)*comb(4,2)),
+            "nonadjacent-seats":str(comb(5,2)-4),
+            "clock-angles":str(abs(120-(90+20/2))).replace(".0","")+"°",
+            "average-speed":str(int(6/(3/30+3/60)))+" km/h",
+            "circular-neighbours":str(comb(6,2)-6),
+            "digit-constraints":"643",
+            "two-pair-order":str(factorial(5)//4),
+            "overlap-flips":str(len({k for k in range(1,7)
+                                if (k%2==0) != (k%3==0)})),
+            "robot-compass":"Southeast",
+            "weight-equations":str((34+4)//2)+" kg",
+            "race-order":"C, D, A, B",
+            "even-code-count":str(len([
+                (a,b,c) for a in (1,2,3,4) for b in (1,2,3,4)
+                for c in (2,4) if len({a,b,c})==3
+            ])),
+        }
+        self.assertEqual(selected,proof)
+
     def test_research_source_is_non_publishing(self):
         source=(ROOT/self.data["research"]).read_text(encoding="utf-8")
         self.assertIn("禁止直接拷贝",source)
