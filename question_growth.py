@@ -45,11 +45,11 @@ def reasoning_template(text: str) -> str:
     """
     value = unicodedata.normalize("NFKC", text).casefold().strip()
     value = re.sub(
-        r"^(?:at|in|during|inside|near)\\s+(?:a|an|the)\\s+[^,.!?]{3,55},\\s*",
+        r"^(?:at|in|during|inside|near)\s+(?:a|an|the)\s+[^,.!?]{3,55},\s*",
         "at setting, ", value,
     )
-    value = re.sub(r"\\d+(?:\\.\\d+)?", "#", value)
-    return re.sub(r"\\W+", "", value)
+    value = re.sub(r"\d+(?:\.\d+)?", "#", value)
+    return re.sub(r"\W+", "", value)
 
 
 def near_duplicate(first: str, second: str, threshold: float) -> bool:
