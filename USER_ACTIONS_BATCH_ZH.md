@@ -1,5 +1,13 @@
 # ViralQuiz｜集中处理清单（每次只需一次人工操作会话）
 
+## 2026-12-09 独立私有题库 SQL 安装安全复核（仅代码，未运行）
+
+- 只读确认当前 Sydney Supabase 为 PostgreSQL 17.12，`general_content` 尚不存在。没有执行任何数据库结构修改。
+- 将 `supabase/design/general-content-foundation-review.sql` 改为**仅全新安装**，不再采用 `IF NOT EXISTS` 或忽略冲突，以免复用未知旧表/权限；强制启用 RLS（ENABLE + FORCE），默认无公开权限和策略，内容发布永久关闭。
+- 添加 `supabase/design/general-content-install-review-zh.md`：安装前核验、安装后权限/RLS及空库验证、失败事务回滚、已提交安装后的非自动化清理审查。**禁止未经批准自动执行 DROP SCHEMA ... CASCADE**。
+- 回归测试已在增长审计工作流中执行；[增长与数据库设计 CI 48210379027](https://github.com/guguqi520/viralquiz-ai/actions/runs/48210379027) 成功。
+- **仍需一次明确人工确认**才能在 Supabase 真正安装空表。SQL 设计稿不是数据库安装记录；安装后还需分别开发受保护的普通题库读取 API、发布审核、会员撤权验收。
+
 ## 2026-12-09 普通 Premium 读取授权安全预演（已完成，未开放）
 
 - 离线设计模块 `supabase/design/general-premium-read-policy.ts`、自动测试 `tests/general_premium_read_gate_test.ts` 已入库。已验证 GitHub 主分支 [CI 48209944708](https://github.com/guguqi520/viralquiz-ai/actions/runs/48209944708) 成功。
