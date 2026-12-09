@@ -26,7 +26,7 @@ ul{padding-left:20px;flex:1}.notice{border:1px solid #62708d;border-radius:16px;
 button,.link{display:inline-block;background:#b9f77a;color:#152318;padding:12px 18px;font-weight:750;border:0;border-radius:12px;text-decoration:none;min-height:48px}
 button:disabled{opacity:.55;background:#58677d;color:white;cursor:not-allowed}
 footer{margin:35px 0;color:#c2cde2;font-size:13px}
-@media(max-width:760px){.grid{grid-template-columns:1fr}.plan{padding:20px}}
+.comparison{margin:24px 0}.table-scroll{overflow:auto;border-radius:16px;border:1px solid #60708b}table{border-collapse:collapse;min-width:670px;width:100%}th,td{padding:14px;text-align:left;border-bottom:1px solid #3a4c67}thead th{background:#24334e}tbody tr:last-child th,tbody tr:last-child td{border-bottom:0}.faq{margin:28px 0}.faq details{background:#17243d;border:1px solid #465b79;border-radius:14px;margin:10px 0;padding:14px 18px}.faq summary{cursor:pointer;font-weight:750}.faq p{color:#c4cee2}.plan-choice{margin-top:auto}.plan-choice:focus-visible{outline:3px solid white;outline-offset:3px}@media(max-width:760px){.grid{grid-template-columns:1fr}.plan{padding:20px}}
 </style></head>
 <body><main>
 <header><a href="./">← ViralQuiz AI</a><a href="member-login.html">Member sign-in</a></header>
@@ -35,11 +35,25 @@ footer{margin:35px 0;color:#c2cde2;font-size:13px}
 <p lang="zh-CN">更多烧脑、逻辑和视觉挑战。以下为普通益智会员规划，尚未开放购买。</p></section>
 <section aria-label="Proposed ordinary Premium membership plans">
 <div class="grid">
-<article class="plan"><h2>3-Day Pass</h2><p class="price">A$2.99</p><p class="muted">One-time access · 3 days</p><ul><li>Premium puzzle challenges</li><li>Detailed answer explanations</li><li>No automatic renewal</li></ul><button disabled aria-label="3-Day Pass not yet available">Coming soon</button></article>
-<article class="plan featured"><span class="badge">MAIN PLAN</span><h2>Premium Monthly</h2><p class="price">A$9.99</p><p class="muted">Monthly subscription</p><ul><li>All general Premium puzzles</li><li>Detailed explanations</li><li>Progress and review tools</li></ul><button disabled aria-label="Premium Monthly not yet available">Coming soon</button></article>
-<article class="plan"><h2>Premium Annual</h2><p class="price">A$79.99</p><p class="muted">Annual subscription</p><ul><li>All general Premium features</li><li>Progress and review tools</li><li>Lower effective monthly price</li></ul><button disabled aria-label="Premium Annual not yet available">Coming soon</button></article>
+<article class="plan"><h2>3-Day Pass</h2><p class="price">A$2.99</p><p class="muted">One-time · 72 hours after verified activation · no automatic renewal</p><ul><li>Proposed general Premium puzzle access</li><li>Detailed explanations when released</li><li>Ends after three days; no recurring charge</li></ul><button type="button" class="plan-choice" data-plan="general_pass_3d" aria-label="Preview 3-Day Pass details">Explore 3-day plan →</button></article>
+<article class="plan featured"><span class="badge">MOST FLEXIBLE PROPOSAL</span><h2>Premium Monthly</h2><p class="price">A$9.99</p><p class="muted">Recurring monthly · cancellation terms shown before a future checkout</p><ul><li>Proposed ordinary Premium challenges</li><li>Advanced reasoning and worked solutions</li><li>Member progress and missed-question review (planned)</li></ul><button type="button" class="plan-choice" data-plan="general_premium_monthly" aria-label="Preview Monthly plan details">Explore monthly plan →</button></article>
+<article class="plan"><span class="badge">ABOUT 33% BELOW 12 MONTHS</span><h2>Premium Annual</h2><p class="price">A$79.99</p><p class="muted">Recurring annually · approximately A$6.67/month equivalent</p><ul><li>Proposed general Premium catalog access</li><li>Advanced explanations and review tools (planned)</li><li>Save A$39.89 versus paying monthly for 12 months</li></ul><button type="button" class="plan-choice" data-plan="general_premium_annual" aria-label="Preview Annual plan details">Explore annual plan →</button></article>
+</div>
+<div class="comparison">
+<h2>Compare what each membership is designed to deliver</h2>
+<p class="muted">These are <strong>proposed features</strong>, not active subscriptions or proof that the target inventory already exists. Our longer-term goals are 10,000 reviewed Free puzzles and 50,000 more varied general Premium puzzles; the Premium private production bank is not yet released.</p>
+<div class="table-scroll"><table>
+<thead><tr><th scope="col">Feature (future)</th><th scope="col">Free</th><th scope="col">3-Day</th><th scope="col">Monthly</th><th scope="col">Annual</th></tr></thead>
+<tbody>
+<tr><th scope="row">Already published free puzzles</th><td>Available today</td><td>Included in free</td><td>Included in free</td><td>Included in free</td></tr>
+<tr><th scope="row">Ordinary Premium puzzle access</th><td>No</td><td>Planned</td><td>Planned</td><td>Planned</td></tr>
+<tr><th scope="row">Multi-step advanced categories</th><td>Limited free games</td><td>Planned</td><td>Planned</td><td>Planned</td></tr>
+<tr><th scope="row">Member history and wrong-answer reviews</th><td>Local device basics</td><td>Planned</td><td>Planned</td><td>Planned</td></tr>
+<tr><th scope="row">Automatic renewal</th><td>No</td><td>No</td><td>Monthly, if purchased later</td><td>Annually, if purchased later</td></tr>
+</tbody>
+</table></div>
 </div></section>
-<section class="lifecycle" aria-label="Membership changes and illustrative savings">
+<section class="lifecycle" id="membership-planner" aria-label="Membership changes and illustrative savings">
 <span class="badge">PLAN YOUR MEMBERSHIP</span>
 <h2>Switch plans when it suits you</h2>
 <p class="muted">Compare upgrade or renewal paths before choosing a subscription. All prices, upgrade offers and timing shown here are proposals, not a checkout or a personal eligibility check.</p>
@@ -78,6 +92,13 @@ footer{margin:35px 0;color:#c2cde2;font-size:13px}
 <li>Manage, cancel or renew your plan from your member account when this service launches. / 后续可从会员账户管理续费与取消。</li>
 </ul>
 <p><a href="member-login.html" class="link">View member account →</a> <a href="sponsor.html" style="margin-left:16px">Sponsor a challenge →</a></p>
+</section>
+<section class="faq" aria-label="Membership frequently asked questions">
+<h2>Questions before choosing</h2>
+<details><summary>Can I buy one of these plans today?</summary><p>No. This is a plan comparison and selection preview. It never processes a payment, reserves a membership or unlocks private content. Real purchasing will require a separately approved authenticated server checkout.</p></details>
+<details><summary>Will a 3-day pass renew automatically?</summary><p>No. The proposed 3-day pass is a one-time A$2.99 purchase. A separate, explicitly confirmed subscription would be needed to upgrade.</p></details>
+<details><summary>What happens if I upgrade or cancel?</summary><p>Future monthly/annual switches must display the verified final charge, effective date and renewal date. An annual-to-monthly move would be scheduled for the end of the paid annual period. Cancellation, refunds and disputed payments require server verification; this page makes no changes.</p></details>
+<details><summary>Are there 50,000 Premium questions already?</summary><p>Not yet. Fifty thousand is the long-term ordinary Premium catalog target, not the current paid inventory. The protected general Premium content bank is not released and no Premium purchases are currently available.</p></details>
 </section>
 <section class="notice"><strong>Purchases are not enabled.</strong>
 <p>These proposed prices are shown for product planning only. No checkout, subscription or private lesson is available through this page. Published plan terms, cancellation rules, applicable taxes and payment-provider options will be confirmed before launch.</p>
@@ -127,6 +148,19 @@ document.addEventListener("DOMContentLoaded",()=>{
   warning.textContent="Planning preview only. No offer is active. No personal eligibility or payable amount is verified.";
   target.append(warning);
  }
+ document.querySelectorAll(".plan-choice").forEach(button=>{
+  button.addEventListener("click",()=>{
+   const plan=button.dataset.plan;
+   if(!Object.hasOwn(labels,plan))return;
+   next.value=plan;
+   current.value="free";
+   status.value="unknown";
+   draw();
+   const planner=document.getElementById("membership-planner");
+   if(planner)planner.scrollIntoView({behavior:"smooth",block:"start"});
+   next.focus({preventScroll:true});
+  });
+ });
  current.addEventListener("change",draw);
  next.addEventListener("change",draw);
  status.addEventListener("change",draw);
