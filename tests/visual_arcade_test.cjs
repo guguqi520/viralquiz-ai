@@ -41,7 +41,7 @@ arcade.start();
 assert.equal(ctx.mode,"visualArcade");
 assert(render.innerHTML.includes("VISUAL ARCADE"));
 for(let n=0;n<5;n++){
- const question=arcade.items.find(q=>q.id===vm.runInContext("current[index].id",ctx));
+ const question=arcade.items.find(q=>render.innerHTML.includes(q.prompt[0]));
  assert(question);
  arcade.choose(question.answer);
  assert(render.innerHTML.includes("Nicely spotted!"));
