@@ -42,7 +42,7 @@ jobs:
           test -d "${ANDROID_HOME}"
           find "${ANDROID_HOME}/cmdline-tools" -name sdkmanager -type f | head -5
       - name: Verify native preview excludes private and adult material
-        run: python -m unittest tests.test_mobile_scaffold -v
+        run: python -m unittest tests.test_mobile_scaffold tests.test_mobile_billing_plugin -v
       - name: Generate public-only native preview and Android project
         working-directory: mobile
         run: |
@@ -50,6 +50,7 @@ jobs:
           npm install --no-audit --no-fund
           npx cap add android
           npx cap sync android
+          python install_play_billing.py
       - name: Compile debug APK only
         working-directory: mobile/android
         run: |
