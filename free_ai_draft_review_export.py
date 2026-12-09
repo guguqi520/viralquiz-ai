@@ -51,12 +51,17 @@ def convert(source: Path, destination: Path, root: Path) -> dict:
             not (1 <= len(candidates) <= maximum if is_fifty
                  else len(candidates) == 5)):
         raise ValueError("Wrong count for unpublished free AI draft")
-    questions = []
-    for item in candidates:
-        accepted = validated_rows([item], known, expected_count=1)
-        questions.extend(accepted)
-        for row in accepted:
-            known.update(clean(text) for text in row["question"])
+    if not is_fifty:
+        # Preserve the five-row historical release contract: it checks
+        # duplicates against the published catalog and within the batch.
+        questions = validated_rows(candidates, known)
+    else:
+        questions = []
+        for item in candidates:
+            accepted = validated_rows([item], known, expected_count=1)
+            questions.extend(accepted)
+            for row in accepted:
+                known.update(clean(text) for text in row["question"])
     digest = hashlib.sha256(raw).hexdigest()
     rows = []
     for position, item in enumerate(questions, 1):
