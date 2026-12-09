@@ -63,10 +63,10 @@ function dailyHomeMarkup(){
     t('No verified new AI publication available.','暂无可核验的新 AI 题发布日期。');
   return `<div class="daily-published">
     <span class="daily-badge">${fresh?t('NEW AI TODAY','今日 AI 新题'):t('TODAY’S ROTATING PICKS','今日轮换精选')}</span>
-    <p><strong>${today}</strong> · ${t('Perth time · Daily selection','珀斯时间 · 每日精选')}</p>
+    <p><strong>${today}</strong> · ${t('Daily challenge','每日挑战')}</p>
     <p>${fresh?
       t('Five newly published AI questions today.','今天发布了五道全新 AI 题。'):
-      t('Five questions selected for today from the published AI bank. The selection changes with the Perth date; these are not newly generated questions.','从已公开的 AI 题库为今天精选五道题，按珀斯日期轮换，并非今天新生成的题目。')}</p>
+      t('Five questions selected for today from the published AI bank. The selection rotates each day; these are not newly generated questions.','从已公开的 AI 题库为今天精选五道题，每天轮换，并非今天新生成的题目。')}</p>
     <p class="muted">${latestText}</p>
     <div class="actions"><button id="daily-play" onclick="aiDailyStart()">${fresh?
       t('Play today’s 5 new AI questions →','挑战今天 5 道 AI 新题 →'):
@@ -83,7 +83,7 @@ function dailyMount(){
   dailyRenderHome();dailyLoad();
   if(dailyDateRefreshInstalled)return;
   dailyDateRefreshInstalled=true;
-  // A page kept open across Perth midnight must not display yesterday's date.
+  // A page kept open across the daily schedule boundary must not display yesterday's date.
   // This is a read-only clock refresh; it never generates or publishes AI.
   document.addEventListener('visibilitychange',()=>{
     if(document.visibilityState==='visible')dailyRefreshDate();
@@ -105,7 +105,7 @@ function aiDailyUnavailable(){
   app.innerHTML=`<section class="panel"><button class="secondary" onclick="home()">← ${t('Home','首页')}</button><h1>${t('The daily batch is not ready','每日新题暂未就绪')}</h1><p>${t('Please try again later, or explore the published question bank.','请稍后再试，也可以先探索已发布的题库。')}</p><button onclick="aiStart()">${t('Explore the full AI bank','探索完整AI题库')}</button></section>`;
 }
 function dailyFeaturedStart(){
-  // Every Perth calendar day has a stable, general-audience FIVE-question mix.
+  // Every configured calendar day has a stable general-audience five-question mix.
   // This is a rotation of ALREADY PUBLISHED questions, never AI generation.
   const date=dailyPerthDay(),selected=dailyFreeMix(data,date);
   if(selected.length!==5)return aiDailyUnavailable();
