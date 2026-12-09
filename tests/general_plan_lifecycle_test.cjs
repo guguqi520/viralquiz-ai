@@ -48,6 +48,12 @@ for(const target of [monthly,annual]){
   blocked(result);
  }
 }
+const anonymousPreview=engine.previewTransition(pass,annual,{status:"unknown"});
+assert.equal(anonymousPreview.allowed,true);
+assert.equal(anonymousPreview.action,"new_subscription");
+assert.equal(anonymousPreview.illustrativeCreditMinor,0);
+assert.equal(anonymousPreview.discountGranted,false);
+blocked(anonymousPreview);
 const yearToMonth=quote(annual,monthly);
 assert.equal(yearToMonth.action,"schedule_change");
 assert.equal(yearToMonth.timing,"period_end");
