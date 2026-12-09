@@ -1,5 +1,12 @@
 # ViralQuiz｜集中处理清单（每次只需一次人工操作会话）
 
+## 2026-12-10 Apple Server Notifications V2 签名核验（原生工作线）
+
+- [通知读取器 677eff7d](https://github.com/guguqi520/viralquiz-ai/commit/677eff7d86ff4dad80774f95cbb6dec7cd72cf70) 与 [回归测试 7b561045](https://github.com/guguqi520/viralquiz-ai/commit/7b56104582f0bf6a901c8e24bbab2b379b69244e)：新增 Apple 官方 SDK 生产专用 ASSN V2 外层及嵌套交易/续订 JWS 核验，核对 appAppleId、bundle、Production、普通商品与交易链。退款/撤权/到期/扣款失败优先进入对应交易链重新核验；退款反转、重复或延迟通知不能直接延长或恢复会员。缺失用户 token 时必须由已持久化的交易归属解析。TEST 仅作为传输证据。所有结果均不授权、不确认通知、不部署接口；未知事件、非普通商品、错误签名、Sandbox、家庭共享等拒绝。参考 [Apple 官方 V2 通知](https://developer.apple.com/documentation/appstoreservernotifications/receiving-app-store-server-notifications)。
+- [移动 CI 48400187343](https://github.com/guguqi520/viralquiz-ai/actions/runs/48400187343) 已读取实际成功日志：18项 Python、28项 Node（7组新通知测试），零失败；SDK 真实安装并拒绝伪造交易签名。通知测试使用模拟解码结果，尚未验证真实 Apple 推送。
+- 上一轮 [APK 48389200389](https://github.com/guguqi520/viralquiz-ai/actions/runs/48389200389) 和[模拟器 48389200092](https://github.com/guguqi520/viralquiz-ai/actions/runs/48389200092) 已成功。当前 [APK 48400187415](https://github.com/guguqi520/viralquiz-ai/actions/runs/48400187415) 与[模拟器 48400187408](https://github.com/guguqi520/viralquiz-ai/actions/runs/48400187408) 执行中。iOS [48389269906](https://github.com/guguqi520/viralquiz-ai/actions/runs/48389269906) 上次整体失败，job cancelled、无步骤、日志404 BlobNotFound，已请求仅重跑此 job；未取得 Swift 编译证据，不能推定具体编译错误。
+- 后续需 Google RTDN 与 voided purchases、持久化通知 UUID/交易归属与幂等账本、权威 API 再核验、原子退款撤权与到期处理，再实现安全 HTTP 确认、隔离 Sandbox、真实推送与设备验收。App Store Connect V2 通知 URL 必须在受保护的生产端点具备持久化处理后才配置；先使用独立 Sandbox URL。人工配置沿用下方集中清单，不需现在启用收费或提交商店。成人内容保持隔离。
+
 ## 2026-12-10 Apple 三天非续费体验卡服务端核验（原生工作线）
 
 - [代码 febac715](https://github.com/guguqi520/viralquiz-ai/commit/febac715e154cd8123460302539ce3549ee31cc1) 与 [回归测试 c08868fa](https://github.com/guguqi520/viralquiz-ai/commit/c08868fadbc2339e510ae1c85055523374b3e1c3)：Apple 服务端生产专用读取器通过官方 Get Transaction Info 和签名 SDK 验证 `general_pass_3d_apple` 非续费订阅，绑定 appAccountToken、bundle、商品及原始购买交易，按原始付款时刻固定72小时，不信客户端期限、JWS 或环境，不支持叠加。拒绝过期、退款（含部分退款标记）、其他用户、Sandbox、家庭共享、恢复交易重置期限及错误商品；同时加严月/年卡退款标记检查。仅返回非授权证据，未部署或激活内购；实际 Apple 商品的原始交易字段、类型和退款行为必须用官方 Sandbox 及真实授权测试进一步核对。参考 [Apple 类型](https://developer.apple.com/documentation/appstoreserverapi/type)、[非续费期限](https://developer.apple.com/documentation/storekit/handling-subscriptions-billing)。
