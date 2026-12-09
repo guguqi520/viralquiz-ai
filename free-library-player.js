@@ -9,18 +9,18 @@ const shardPattern=/^(logic|trivia|visual|featured|ai)-[0-9]{4}\.json$/;
 const labels={
  logic:["🧠 Logic","🧠 逻辑推理"],trivia:["🌍 Trivia","🌍 知识问答"],
  visual:["👀 Visual","👀 观察挑战"],featured:["🧩 Curated riddles","🧩 精选谜题"],
- ai:["✨ Published AI","✨ 已公开AI题"]
+ ai:["✨ Brain Blitz","✨ 灵感暴击"]
 };
 const copy={
- heading:["Explore the free question library","探索完整免费题库"],
- intro:["There are more puzzles than five in a category. Pick a category and play as many rounds as you like. This is already-published Free content, not newly generated AI questions.","每个分类远不止五道题。选好类型即可连续挑战。这里使用已公开的免费内容，不冒充当天新生成的AI题。"],
+ heading:["Another round? Bring it on.","还敢继续？来战！"],
+ intro:["Choose your challenge. No excuses.","挑一关，别找借口。"],
  home:["← All games","← 所有游戏"],round:["Choose your round","选择挑战长度"],
  quick:["5 · Quick","5题 · 快速局"],standard:["10 · Standard","10题 · 标准局"],
  marathon:["20 · Marathon","20题 · 连续挑战"],categories:["← Categories","← 返回分类"],
  more:["Play more from this bank →","同类继续挑战 →"],other:["Choose another category","换个分类"],
- count:[" questions · ","道题 · 每局"],perRound:[" per round","题"],
- opening:["Opening ","正在打开"],loading:["Loading published free categories…","正在载入已公开免费题库…"],
- available:[" unique public questions · choose a category","道不重复的公开题目 · 请选择分类"],
+ count:["",""],perRound:[" per round","题"],
+ opening:["Ready for ","准备挑战"],loading:["Getting your challenge ready…","难题正在赶来…"],
+ available:["Ready when you are.","就等你了！"],
  finished:["Round complete","本题结束"],time:["Time left: ","剩余时间："],
  second:["s","秒"],right:["Nice! You spotted the answer.","答对了！状态不错嘛。"],
  wrong:["Not quite. The right answer is highlighted.","差一点！正确答案已经标出。"],
@@ -30,8 +30,8 @@ const copy={
  perfect:["Perfect round! Your brain deserves a tiny trophy.","全对！你的脑袋值得一座迷你奖杯。"],
  good:["Nice work. There are more surprises waiting.","表现不错！下一轮还有惊喜。"],
  again:["A warm-up round. Your comeback starts now.","这局就当热身，下一场反击开始！"],
- loadFailed:["Unable to load the public category. Try again.","加载题库失败，请重试。"],
- another:["Choose another Free category.","请选择其他免费分类。"],
+ loadFailed:["Could not start this round. Try again.","这局没开成，再试一次。"],
+ another:["Pick your next challenge.","换个对手试试？"],
  waiting:["Questions per round","每局题量"]
 };
 const tx=k=>copy[k][lang];
@@ -93,7 +93,7 @@ function updateCategories(){
   const button=document.createElement("button");button.type="button";button.className="category";
   const name=document.createElement("b");name.textContent=labels[key][lang];
   const total=document.createElement("span");
-  total.textContent=spec.question_count+tx("count")+roundSize+tx("perRound");
+  total.textContent=tx("available");
   button.append(name,total);button.addEventListener("click",()=>openCategory(key));list.append(button);
  }
  show("category-list",true);
