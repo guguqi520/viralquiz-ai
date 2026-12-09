@@ -1,13 +1,16 @@
 """Regression suite for ordinary Live payment evidence; never bills users."""
 from datetime import datetime,timedelta,timezone
 import unittest
-from general_live_evidence_contract import examine
+import json
+from pathlib import Path
+from general_live_evidence_contract import examine, LIVE_IDS
 NOW=datetime(2026,12,9,tzinfo=timezone.utc)
 def evidence(plan="general_premium_monthly"):
  recurring=plan!="general_pass_3d"
  return dict(verified_stripe_api=True,verified_event_signature=True,livemode=True,
   account="acct_1Ujciy6Y3OnFo1tH",owner_user_id="user-a",plan_id=plan,
-  price_active=True,currency="aud",
+  price_active=True,currency="aud",product_id=LIVE_IDS[plan][0],price_id=LIVE_IDS[plan][1],
+  quantity=1,content_bank="general_content",
   amount_minor={"general_pass_3d":299,"general_premium_monthly":999,"general_premium_annual":7999}[plan],
   billing="subscription" if recurring else "one_time",
   interval={"general_pass_3d":None,"general_premium_monthly":"month","general_premium_annual":"year"}[plan],
@@ -40,6 +43,36 @@ class BillingEvidenceTests(unittest.TestCase):
    p=evidence()
    rev=[{"customer_id":p["customer_id"],"subscription_id":p["subscription_id"],"reason":reason}]
    self.assertFalse(check(p,rev)["verified_paid_period"],reason)
+ def test_exact_live_catalog_matches_verified_configuration(self):
+  gate=json.loads((Path(__file__).resolve().parents[1]/"supabase/general-live-launch-gate.json").read_text())
+  self.assertEqual(LIVE_IDS,{row["plan_id"]:(row["product_id"],row["price_id"]) for row in gate["live_prices"]})
+  for key,bad in (("product_id","prod_legacy"),("price_id","price_sameAmountOtherProduct"),
+      ("quantity",2),("quantity",True),("content_bank","premium_private"),
+      ("event_id","evt_"),("customer_id","cus_invalid!")):
+   p=evidence();p[key]=bad
+   self.assertFalse(check(p)["verified_paid_period"],key)
+  p=evidence();p["product_id"],p["price_id"]=LIVE_IDS["general_premium_annual"]
+  self.assertFalse(check(p)["verified_paid_period"])
+ def test_other_subscription_suppression_does_not_match_missing_checkout(self):
+  p=evidence()
+  rev={"customer_id":p["customer_id"],"subscription_id":"sub_other123","reason":"refund"}
+  self.assertTrue(check(p,[rev])["verified_paid_period"])
+  rev["subscription_id"]=p["subscription_id"]
+  self.assertFalse(check(p,[rev])["verified_paid_period"])
+  rev["customer_id"]="cus_conflicting"
+  self.assertFalse(check(p,[rev])["verified_paid_period"])
+ def test_invoice_scope_and_unreadable_suppression_fail_closed(self):
+  p=evidence()
+  for rev in ({"customer_id":p["customer_id"],"invoice_id":p["invoice_id"],"reason":"refund"},
+      {"customer_id":p["customer_id"],"reason":"refund"},
+      {"customer_id":p["customer_id"],"subscription_id":"sub_","reason":"refund"},
+      {"customer_id":p["customer_id"],"subscription_id":"sub_other123","reason":None},
+      {"subscription_id":"sub_other123","reason":"refund"}):
+   self.assertFalse(check(p,[rev])["verified_paid_period"])
+ def test_three_day_duration_must_be_exact(self):
+  p=evidence("general_pass_3d")
+  p["period_end"]=NOW+timedelta(days=1)
+  self.assertFalse(check(p,plan="general_pass_3d")["verified_paid_period"])
  def test_expired_and_bad_checkout(self):
   p=evidence("general_pass_3d");p["period_end"]=NOW-timedelta(seconds=1)
   self.assertFalse(check(p,plan="general_pass_3d")["verified_paid_period"])
