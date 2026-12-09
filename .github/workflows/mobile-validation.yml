@@ -44,5 +44,7 @@ jobs:
         run: python -m unittest tests.test_mobile_pwa tests.test_mobile_scaffold tests.test_mobile_billing_plugin tests.test_mobile_storekit_plugin tests.test_general_launch_evidence -v
       - name: Verify conditional PWA install action
         run: node tests/pwa_install_test.cjs
+      - name: Verify server-only native provider evidence reader (mocked HTTP, no credentials)
+        run: node --test mobile/server/*.test.cjs
 
 # This job never performs npm install, iOS/Android signing, store submission or billing writes.
