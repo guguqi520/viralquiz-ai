@@ -62,7 +62,7 @@ assert(index.includes('id="quiz-countdown"'));
 assert(index.includes('Time is up! The correct answer is highlighted.'));
 assert(index.includes("picked=-2;quickTimeOuts++;streak=0;"));
 assert(index.includes("if(picked===-1)return;quizClockStop();n++;"));
-assert(index.includes("function home(){quizClockStop();"));
+assert(index.includes("function home(){")&&index.includes("VQVisualArcade.stop();quizClockStop();"),"Home must stop both visual arcade and quiz countdown timers.");
 assert(index.includes("function answer(i){if(picked!==-1)return;quizClockStop();"));
 assert(daily.includes("dailyPublishedAIFallback(request)"));
 assert(daily.includes("TODAY’S ROTATING PICKS"),"Daily selection must clearly be a rotating archive, not newly generated.");
