@@ -1,5 +1,12 @@
 # ViralQuiz｜集中处理清单（每次只需一次人工操作会话）
 
+## 2026-12-10 原生 App 核验与 Google 服务端订阅读取（本节更新 Android/iOS 历史状态）
+
+- 最新原生 StoreKit 2 桥接提交 `afc0925d` 对应 [Android APK](https://github.com/guguqi520/viralquiz-ai/actions/runs/48339996795)、[Android 模拟器](https://github.com/guguqi520/viralquiz-ai/actions/runs/48339997434)、[移动插件测试](https://github.com/guguqi520/viralquiz-ai/actions/runs/48340003110) 均成功。iOS [48339996880](https://github.com/guguqi520/viralquiz-ai/actions/runs/48339996880) 显示整体 failure、macOS job cancelled，日志 BlobNotFound/404；不能推定 Swift 已编译或确定失败原因。
+- 新增独立 `mobile/server/google-subscription-reader.cjs`：实际使用固定 Google Android Publisher subscriptionsv2 GET 接口，服务端 OAuth 和 HMAC 用户绑定，核验普通月/年产品、当前订阅账期、订单及状态；拒绝测试购买、错用户、错产品、未生效或到期、系统/开发者取消及未知状态。已正常取消自动续订但尚未到期的用户仅保留当前账期证据。只返回证据、不授予权益、不创建订单、不确认收据；尚未接入 API 路由、生产数据库或原生购买。三天体验需要独立一次性购买与 voided orders 核验。对应 [CI](https://github.com/guguqi520/viralquiz-ai/actions/runs/48352718619) 执行模拟 HTTP 安全测试；真实 Google API 未验收。仍需持久化 token 唯一绑定、RTDN、退款/撤权、base plan、替换订阅、确认购买及真实 Google 测试。
+- 集中操作时：Google Play Console 配置普通月/年订阅的商品与 base plan、三天独立商品、许可测试员、最小权限 Play Developer API 服务账户以及 RTDN；OAuth 密钥和长期稳定的账户 HMAC 密钥只进入受保护服务器，不上传仓库或客户端。Apple 仍需 App Store Connect、独立商品、签名/证书、App Store Server API 专用密钥和官方根证书、Sandbox 账号及 iPhone。无需现在开启真实购买或上传商店；待两套可信服务端核验与撤权、实体 Android/iPhone 测试及内容权益验收全部通过后集中处理。
+
+
 ## 2026-12-10 普通 Premium 私有替代题受控整合（本节优先于历史数字）
 
 - 本轮完成实际私有写入：保留原50候选和2条原始重复警告，在独立批次 `premium_replacement_dec10_v1` 安全新增2条待审候选及2条机器答案核验记录。原候选不覆盖、不删除；正式 `questions` 仍48条待审、0 approved、0 published。候选与正式库存不是可相加的独立题量。
