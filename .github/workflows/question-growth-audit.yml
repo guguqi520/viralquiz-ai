@@ -31,6 +31,37 @@ on:
       - '.github/workflows/question-growth-audit.yml'
 
 concurrency:
+  group: viralquiz-offline-growth-audit-${{ github.ref }}
+  cancel-in-progress: true
+  pull_request:
+    branches: [main]
+    paths:
+      - 'question_growth.py'
+      - 'general_private_import_preflight.py'
+      - 'general_private_review_template.py'
+      - 'tests/test_general_private_review_template.py'
+      - 'tools/private-premium-review.html'
+      - 'tests/test_private_premium_review_ui.py'
+      - 'tests/test_general_private_import_preflight.py'
+      - 'question_ai_review.py'
+      - 'question-growth-config.json'
+      - 'tests/test_question_growth.py'
+      - 'premium_value_audit.py'
+      - 'premium_editorial_triage.py'
+      - 'tests/test_premium_editorial_triage.py'
+      - 'premium_learning_content.py'
+      - 'tests/test_premium_learning_content.py'
+      - 'general_launch_evidence.py'
+      - 'tests/test_general_launch_evidence.py'
+      - 'tests/test_premium_value_audit.py'
+      - 'tests/test_question_ai_review.py'
+      - 'questions.js'
+      - 'ai-questions.json'
+      - 'supabase/design/general-content-foundation-review.sql'
+      - 'tests/test_general_content_foundation.py'
+      - '.github/workflows/question-growth-audit.yml'
+
+concurrency:
   group: viralquiz-offline-growth-audit
   cancel-in-progress: true
 
