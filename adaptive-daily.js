@@ -63,6 +63,10 @@
    // First select a target category other than the preceding one.
    const eligible=available.filter(item=>item.category!==lastCategory);
    const candidates=eligible.length?eligible:available;
+   // If there are questions at the requested level, use them rather than a
+   // near-level tie: fast success and a miss must lead to real progression.
+   const exactLevel=candidates.filter(item=>item.level===level);
+   const levelCandidates=exactLevel.length?exactLevel:candidates;
    const score=item=>{
      const gap=Math.abs(level-item.level);
      const same=lastCategory===item.category?6:0;
@@ -72,8 +76,8 @@
      const sprintBonus=item.category==="sprint"&&trace.length>=1&&level>=3?-4:0;
      return gap*3+same+repeatCategory+easyPenalty+visualPenalty+sprintBonus;
    };
-   candidates.sort((a,b)=>score(a)-score(b)||tie.get(a.key)-tie.get(b.key));
-   const item=candidates[0];
+   levelCandidates.sort((a,b)=>score(a)-score(b)||tie.get(a.key)-tie.get(b.key));
+   const item=levelCandidates[0];
    used.add(item.key);lastCategory=item.category;previous=item;
    const result={q:item.q,category:item.category,level:item.level,
      targetLevel:level,signal,ordinal:trace.length+1};
