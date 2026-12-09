@@ -1,5 +1,16 @@
 # ViralQuiz｜集中处理清单（每次只需一次人工操作会话）
 
+## 2026-12-09 独立普通 Premium 空私有题库已获批准并安装（执行完成，无需再次批准）
+
+- 目标：Sydney Supabase `viralquiz-premium-au`；经用户明确批准，仅安装 `general_content` 空私有基础表。**SQL 已成功执行**，不得重复运行。
+- **实际核验通过**：两张表、2 个中英文唯一索引；两表 RLS ENABLE/FORCE = true；0 条 RLS policy；`anon`、`authenticated`、`service_role` 没有 schema USAGE 或表读写权限；`questions` 为 0；`release_control` 恰 1 条且 `enabled=false`。
+- 普通会员 `general_billing` 和旧成人 `premium_private` 发布开关均保持 false；旧课程题 84、成人草稿 181、普通测试购买记录 3，安装前后未变。
+- Supabase Security Advisors 两条新增 `rls_enabled_no_policy` INFO 为刻意默认拒绝；既有 8 条 SECURITY DEFINER WARN、1 条 Auth 密码保护 WARN 未改动。
+- [安装与安全验收证据](https://github.com/guguqi520/viralquiz-ai/blob/main/supabase/design/general-content-install-verified-2026-12-09.md)。先前关于“数据库未安装、需再次批准”的章节属于**历史阶段记录，现已被本节替代**。
+- 下一阶段仍需独立设计与批准普通 Premium 内容写入/读取 API、人工审核、普通会员授权与撤权，以及内容发布开关；绝不自动开放 Live 收费、成人内容或真实会员权益。
+
+
+
 ## 2026-12-09 独立私有题库 SQL 安装安全复核（仅代码，未运行）
 
 - 只读确认当前 Sydney Supabase 为 PostgreSQL 17.12，`general_content` 尚不存在。没有执行任何数据库结构修改。
