@@ -99,11 +99,11 @@ function dailyRefreshDate(){
   home();
 }
 function aiDailyLoading(){
-  app.innerHTML=`<section class="panel"><button class="secondary" onclick="home()">← ${t('Home','首页')}</button><p role="status">${t('Loading the latest five questions…','正在加载最近发布的五道题…')}</p></section>`;
+  app.innerHTML=`<section class="panel"><button class="secondary" onclick="home()">← ${t('Home','首页')}</button><p role="status">${t('One more round coming up…','下一轮马上开场…')}</p></section>`;
 }
 function aiDailyUnavailable(){
   mode='aiDailyUnavailable';
-  app.innerHTML=`<section class="panel"><button class="secondary" onclick="home()">← ${t('Home','首页')}</button><h1>${t('The daily batch is not ready','每日新题暂未就绪')}</h1><p>${t('Please try again later, or explore the published question bank.','请稍后再试，也可以先探索已发布的题库。')}</p><button onclick="aiStart()">${t('Explore the full AI bank','探索完整AI题库')}</button></section>`;
+  app.innerHTML=`<section class="panel"><button class="secondary" onclick="home()">← ${t('Home','首页')}</button><h1>${t('Round unavailable','这局暂时开不了')}</h1><p>${t('Try another challenge!','换一关继续挑战！')}</p><button onclick="aiStart()">${t('Try another challenge','再挑战一局')}</button></section>`;
 }
 // Anonymous per-device mix identity. Local-only; never submitted to a server.
 // Losing local storage simply resets the mix without blocking free play.
@@ -150,7 +150,7 @@ function dailyFeaturedStart(){
  adaptiveDailyOutcome=null;adaptiveDailyStarted=performance.now();
  kind="daily-adaptive";
  game={id:"daily-adaptive",
-   title:["Adaptive Daily Challenge · "+date,"每日智能挑战 · "+date],
+   title:["Daily challenge · "+date,"每日挑战 · "+date],
    q:groups.flatMap(g=>g.q)};
  const random=rng(hash(date+":"+dailyDeviceMixSeed()+":adaptive-options"));
  const first=adaptiveDailyNow.q;
@@ -206,7 +206,7 @@ async function dailyPublishedAIFallback(request){
     const selected=dailyPublishedAIPicks(response.questions,date);
     if(selected.length!==5)throw Error("Insufficient published AI picks");
     kind="aidaily";
-    game={id:"aidaily",title:["Daily AI picks · published bank · "+date,"每日 AI 精选 · 已公开题库 · "+date],q:selected};
+    game={id:"aidaily",title:["Daily challenge · "+date,"每日挑战 · "+date],q:selected};
     seed=hash(date+":published-ai-rotation-v1");
     const random=rng(seed);
     round=selected.map(q=>({q,opts:shuffle(q[2].map((a,i)=>({a,i})),random)}));
