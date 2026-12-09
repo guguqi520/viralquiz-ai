@@ -34,7 +34,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f6fa;border-radius
 <p id="translation" class="muted"></p>
 <div id="options"></div>
 <fieldset><legend>标准答案与解释（仅供人工核查）</legend>
-<p id="answer"></p><p id="explain-en"></p><p id="explain-zh" class="muted"></p>
+<p id="answer"></p><div id="hint-review" hidden><strong>三层提示 · 教学价值检查</strong><div id="hint-steps"></div><p class="muted">检查提示是否逐步深入、没有提前泄露答案；在“趣味与可玩性”中记录结果。</p></div><p id="explain-en"></p><p id="explain-zh" class="muted"></p>
 <details><summary>来源 URL（文本展示，不自动访问）</summary><pre id="sources"></pre></details></fieldset>
 <fieldset><legend>逐项审核：PASS / FAIL / PENDING</legend><div id="checks"></div></fieldset>
 <label>最终编辑决定
@@ -110,6 +110,12 @@ function render(){
  el("options").replaceChildren();
  q.options.forEach((pair,i)=>line(el("options"),"ABCD"[i]+" · "+pair[0]+" ｜ "+pair[1]));
  el("answer").textContent="正确答案："+ "ABCD"[q.correct];
+ el("hint-steps").replaceChildren();
+ const tiered=Array.isArray(q.hints)&&q.hints.length===3&&q.hints.every(h=>
+   Array.isArray(h)&&h.length===2&&h.every(v=>typeof v==="string"&&v.trim()));
+ el("hint-review").hidden=!tiered;
+ if(tiered)q.hints.forEach((hint,i)=>line(el("hint-steps"),"提示 "+(i+1)+" · "+hint[0]+" ｜ "+hint[1]));
+
  el("explain-en").textContent=String(q.explanation[0]);
  el("explain-zh").textContent=String(q.explanation[1]);
  el("sources").textContent=Array.isArray(q.sources)?q.sources.join("\n"):"未列来源";
