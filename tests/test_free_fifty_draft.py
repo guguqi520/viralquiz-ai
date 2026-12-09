@@ -40,6 +40,30 @@ class FiftyDraftTests(unittest.TestCase):
         self.root=Path(temp.name)
         self.day="2026-12-09"
 
+    def test_preflight_prevents_empty_keys_and_malformed_banks_without_spend(self):
+        with patch.dict("os.environ", {"OPENAI_API_KEY": "", "GITHUB_ACTIONS": "false"}):
+            result = fifty.preflight(self.root, self.day)
+        self.assertFalse(result["ready"])
+        self.assertEqual(result["reason"], "api_key_missing_or_invalid")
+        self.assertFalse((self.root / fifty.LEDGER).exists())
+        with patch.dict("os.environ", {"OPENAI_API_KEY": "sk-" + "x"*32,
+                                      "GITHUB_ACTIONS": "false"}):
+            result = fifty.preflight(self.root, self.day)
+            self.assertEqual(result["reason"], "request_or_public_bank_invalid")
+            with patch("free_fifty_draft.public_baseline", return_value={"knownstem"}):
+                result = fifty.preflight(self.root, self.day)
+            self.assertTrue(result["ready"])
+            self.assertEqual(result["target"], 50)
+            self.assertEqual(result["request_batch_count"], 5)
+            self.assertFalse(result["paid_request_made"])
+            self.assertFalse(result["ledger_changed"])
+            self.assertFalse((self.root / fifty.LEDGER).exists())
+            fifty.reserve(self.root,self.day)
+            with patch("free_fifty_draft.public_baseline", return_value={"knownstem"}):
+                result=fifty.preflight(self.root,self.day)
+            self.assertEqual(result["reason"], "budget_or_day_reserved")
+            self.assertFalse(result["ready"])
+
     def test_api_request_is_bounded_and_prompts_ten_original_free_only(self):
         for index in range(5):
             body=fifty.request(self.day,index)
