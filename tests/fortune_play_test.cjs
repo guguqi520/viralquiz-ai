@@ -1,0 +1,72 @@
+"use strict";
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const vm=require("node:vm");
+const path=require("node:path");
+const root=path.resolve(__dirname,"..");
+const source=fs.readFileSync(path.join(root,"fortune-play.js"),"utf8");
+const visual=fs.readFileSync(path.join(root,"visual.js"),"utf8");
+const html=fs.readFileSync(path.join(root,"index.html"),"utf8");
+const app={innerHTML:""};
+let chinese=0;
+const context={window:null,app,mode:"home",t:(en,zh)=>chinese?zh:en,quizClockStop(){},trackGame(){},home(){},VQVisualArcade:{start(){}}};
+context.window=context;
+vm.createContext(context);
+vm.runInContext(source,context);
+vm.runInContext(visual,context);
+const game=context.VQFortune;
+assert.equal(game.items.length,24,"Twelve doors plus twelve luck situations.");
+for(const type of ["doors","luck"]){
+ const pool=game.items.filter(q=>q.mode===type);
+ assert.equal(pool.length,12);
+ assert.equal(new Set(pool.map(q=>q.id)).size,12);
+ for(const q of pool){
+  assert.equal(q.prompt.length,2);
+  assert(q.prompt.every(x=>x.length>=12));
+  assert.equal(q.choices.length,3);
+  assert.equal(q.replies.length,3);
+  assert.equal(new Set(q.choices.map(v=>v[0])).size,3);
+  for(const item of [...q.choices,...q.replies]){
+   assert.equal(item.length,2);
+   assert(item[0].length>4&&item[1].length>3);
+  }
+ }
+ const seen=new Set();
+ for(let round=0;round<2;round++){
+  game.start(type);
+  assert.equal(context.mode,"fortunePlay");
+  for(let n=0;n<5;n++){
+   const question=pool.find(q=>app.innerHTML.includes(q.prompt[0]));
+   assert(question,"A full localized scenario must display.");
+   assert(!seen.has(question.id),"A six-question deck must not repeat before exhaustion.");
+   seen.add(question.id);
+   const before=app.innerHTML;
+   chinese=1;
+   game.relabel();
+   assert(app.innerHTML.includes(question.prompt[1]),"Language switch retains the same question.");
+   chinese=0;
+   game.relabel();
+   assert.equal(app.innerHTML,before,"Switching languages must not change the selected question.");
+   game.choose(n%3);
+   assert(app.innerHTML.includes(question.replies[n%3][0]),"Answer must produce scenario-specific humor.");
+   game.choose((n+1)%3);
+   assert(app.innerHTML.includes(question.replies[n%3][0]),"Players cannot select twice for same prompt.");
+   game.next();
+  }
+  assert.equal(context.mode,"fortuneResult");
+  assert(app.innerHTML.includes("MAKE-BELIEVE FORTUNE"));
+  chinese=1;game.relabel();
+  assert(app.innerHTML.includes("虚构趣味运势"));
+  chinese=0;game.relabel();
+ }
+ assert.equal(seen.size,10,"Two rounds offer ten distinct scenarios per category.");
+}
+const tiles=context.visualTiles();
+assert(tiles.includes("VQFortune.start('doors')"));
+assert(!tiles.includes("onclick=\"visualPlay('doors')\""),"One-off entry should be retired.");
+assert(html.includes("fortune-play.js?v=1"));
+assert(html.includes("VQFortune.start('luck')"));
+assert(html.includes("VQFortune.relabel()"));
+assert(!/fetch\s*\(|https?:\/\//.test(source),"No network requests or paid API needed.");
+assert(source.includes("no real predictions or guarantees"),"Disclose that fortunes are fictional.");
+console.log("PASS: 24 bilingual fictional fortune/door scenarios; 5-round replay, humor, non-repeat and language switching.");
