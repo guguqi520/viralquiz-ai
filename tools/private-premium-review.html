@@ -103,6 +103,12 @@ function saveCurrent(){
    item.decision="PENDING";el("decision").value="PENDING";
    tell("不能批准：必须先补齐三层双语提示与完整双语解析。");return false;
  }
+ const validSources=Array.isArray(q.sources)&&q.sources.length>=1&&
+   q.sources.every(v=>typeof v==="string"&&/^https:\/\/[^\s]+$/i.test(v));
+ if(item.decision==="APPROVE"&&!validSources){
+   item.decision="PENDING";el("decision").value="PENDING";
+   tell("不能批准：必须提供可独立核查的 HTTPS 资料来源，并完成人工来源审查。");return false;
+ }
  if(item.decision==="REJECT"&&!item.review_notes.trim()){
    item.decision="PENDING";el("decision").value="PENDING";
    tell("拒绝需填写原因。");return false;
