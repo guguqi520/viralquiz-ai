@@ -165,6 +165,9 @@ def build(root: Path, destination: Path, commit: str, expected_version='3.6') ->
     # when its dedicated page and both curated sources are present.
     free_sources = ('free-library.html', 'questions.js', 'featured-free.js',
                     'ai-questions.json')
+    if (root / 'free-library.html').is_file() and not all(
+            (root / name).is_file() for name in free_sources):
+        raise ValueError('Free library page requires complete reviewed public sources')
     if all((root / name).is_file() for name in free_sources):
         # Only already-published Free sources enter the generated shards.
         import tempfile
