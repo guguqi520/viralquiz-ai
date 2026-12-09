@@ -204,6 +204,10 @@ def assess_batch(payload: dict, audience: str,
     # Cross-bank fuzzy protection (not only exact hashes). This is read-only
     # and performed BEFORE any API review or publication.
     known_long = [stem for stem in known if len(stem) >= 18]
+    # Cross-batch template reuse is as important as word-for-word dedupe.
+    # A new venue and different numbers do not turn the same arithmetic
+    # recipe into an independently novel Premium challenge.
+    known_templates = {template(text) for text in existing}
     templates = set()
     accepted = []
     reasons = collections.Counter()
@@ -268,6 +272,8 @@ def assess_batch(payload: dict, audience: str,
             reject("near_duplicate_in_candidate_batch"); continue
         # Guard against changing only digits in an identical puzzle template.
         mask = template(stem_pair[0])
+        if mask in known_templates:
+            reject("template_reused_from_history"); continue
         if mask in templates:
             reject("repeated_template"); continue
         known.add(stem)
