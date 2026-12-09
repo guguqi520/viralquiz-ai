@@ -52,10 +52,10 @@ assert(index.includes("random-diverse-v1"),"Random rounds should use the curated
 assert(index.includes("concat(FREE_FEATURED_QUESTIONS)"),"Random share indices preserve the existing base order.");
 assert(index.includes("function freePoolSize(id)"),"Homepage category count must be derived from playable bank.");
 assert(index.includes("uniqueQuizPool(pool).length"),"Category inventory should exclude exact duplicate question fingerprints.");
-assert(index.includes("freeLibraryMeta(freePoolSize(g.id)"),"Category cards should display actual bank size rather than only five.");
-assert(index.includes("freeLibraryMeta(VQVisualArcade.items.length,15)"),"Visual arcade should show number of available levels.");
+assert(!index.includes("freeLibraryMeta(freePoolSize(g.id)"),"Category cards must not expose bank sizes.");
+assert(!index.includes("freeLibraryMeta(VQVisualArcade.items.length,15)"),"Visual arcade must not expose level inventory.");
 assert(index.includes("选一关，敢不敢拿满分？"),"Keep the home entry concise and challenge-focused.");
-assert(index.includes("同类题库再抽5题"),"Result screen should invite another round from the same bank.");
+assert(index.includes("不服？再来一局"),"Result screen should invite a rematch.");
 
 assert(!script.includes("fetch(") && !script.includes("localStorage"));
 assert(!script.toLowerCase().includes("adult")||script.includes("adult bank"));
