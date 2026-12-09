@@ -24,8 +24,19 @@ for(const [i,q] of bank.entries()){
  assert.ok(!/[<>&]/.test(q[0]+q[1]+q[2].join("")));
  assert.ok(explanations.get(q[0]).every(x=>x.length>12));
 }
+const selectPool=vm.runInContext("featuredFreeLogicPool",context);
+const spam=[
+ ["Complete the sequence: 1, 2, 3?","补全数列？",["1","2","3","4"],3],
+ ["What is half of 40 plus 6?","四十的一半加六？",["1","2","3","4"],2],
+ ["You have 6 coins and give away 5. Then you receive 4. How many remain?","剩余硬币？",["1","2","3","4"],1]
+];
+const distinct=[["Three people stand in line. Who is first?","谁在前面？",["A","B","C","D"],0]];
+const good=selectPool([...spam,...distinct]);
+assert.equal(good.length,16);
+assert.ok(good.some(q=>q[0]===distinct[0][0]));
+assert.ok(spam.every(q=>!good.some(item=>item[0]===q[0])));
 const index=fs.readFileSync(path.join(root,"index.html"),"utf8");
-for(const term of ['featured-free.js?v=1',"function featuredFreeTile()","start('featured')","game=id==='featured'","featuredFreeExplanation(q,l)","else if(id==='featured'"]){
+for(const term of ['featured-free.js?v=1',"function featuredFreeTile()","start('featured')","game=id==='featured'","featuredFreeExplanation(q,l)","featuredFreeLogicPool(game.q)","else if(id==='featured'"]){
  assert(index.includes(term),term);
 }
 assert(!script.includes("fetch(") && !script.includes("localStorage"));
