@@ -62,6 +62,20 @@ class FreeHomepageEngagementTests(unittest.TestCase):
         self.assertIn('freeQuestNext(freeQuest,id)', SOURCE)
         self.assertIn('freeQuest.length/3*100', SOURCE)
 
+    def test_daily_picks_do_not_reveal_user_location(self):
+        daily = (ROOT / "daily.js").read_text(encoding="utf-8")
+        markup = daily.split("function dailyHomeMarkup(){", 1)[1].split(
+            "function dailyRenderHome(){", 1)[0]
+        ]
+        for forbidden in ("Perth time", "珀斯时间", "Perth date", "珀斯日期",
+                          "Western Australia", "用户所在地", "Your location"):
+            self.assertNotIn(forbidden, markup)
+        self.assertIn("Daily challenge", markup)
+        self.assertIn("每日挑战", markup)
+        self.assertIn("The selection rotates each day", markup)
+        self.assertIn("每天轮换", markup)
+        self.assertIn('daily.js?v=3.9', SOURCE)
+
     def test_inline_javascript_parses(self):
         scripts = re.findall(r"<script(?:\s[^>]*)?>(.*?)</script>",
                              SOURCE, flags=re.S | re.I)
