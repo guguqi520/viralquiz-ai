@@ -125,9 +125,9 @@ function aiDailyUnavailable(){
 function dailyFeaturedStart(){
   // Every configured calendar day has a stable general-audience five-question mix.
   // This is a rotation of ALREADY PUBLISHED questions, never AI generation.
-  const date=dailyPerthDay(),selected=dailyFreeMix(data,date);
+  const date=dailyPerthDay(),featuredGroups=data.map(g=>g.id==='logic'?{...g,q:FREE_FEATURED_QUESTIONS}:g),selected=dailyFreeMix(featuredGroups,date);
   if(selected.length!==5)return aiDailyUnavailable();
-  const bank=data.filter(g=>['logic','trivia','visual'].includes(g.id)).flatMap(g=>g.q);
+  const bank=data.filter(g=>['logic','trivia','visual'].includes(g.id)).flatMap(g=>g.q).concat(FREE_FEATURED_QUESTIONS);
   kind='random';game={id:'random',title:['Daily Free Mix · '+date,'每日免费精选 · '+date],q:bank};
   seed=hash(date+':viralquiz-free-mix-v1');
   const random=rng(seed);
