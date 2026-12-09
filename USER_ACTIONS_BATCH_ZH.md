@@ -15,6 +15,12 @@
 - 普通内容与计费开关仍false，四张私有表RLS启用、正式题库与发布控制表FORCE，anon/authenticated/service_role 无直接SELECT。本次未复核旧成人开关；未执行任何支付、真实权益或发布操作。
 
 
+## 2026-12-10 原生交易归属与退款阻断账本（最新原生工作线）
+
+- [最终提交 f3debee0](https://github.com/guguqi520/viralquiz-ai/commit/f3debee0d03b30cc8cbcec2bb53800e02c9fad54)：`mobile/server/ledger/` 新增独立 PostgreSQL 审查草案，持久化平台/交易链/用户及订单归属、不可变付款证据、精确订单退款阻断记录。三天卡固定72小时，单次 token 禁止重复订单及转成订阅；退款先到或后到均阻止迟到的同订单正向证据，其他合法续费订单不受连带影响。通过事务级订单锁、唯一键、复合外键、RLS及权限隔离保护；拒绝 Stripe、跨用户、冲突绑定和续期篡改。仅为数据库证据暂存，不授予权益。
+- [PostgreSQL 16 实际 CI 48433417217](https://github.com/guguqi520/viralquiz-ai/actions/runs/48433417217) success，日志确认权限、退款顺序、幂等和事务回滚测试成功。中间两次CI失败源于旧测试用例把一次性 token 当订阅链使用，已修正测试并确认最终通过。[移动 CI 48433417216](https://github.com/guguqi520/viralquiz-ai/actions/runs/48433417216) success，18项 Python 及既有41项 Node 验证保留。上轮 [APK 48422401840](https://github.com/guguqi520/viralquiz-ai/actions/runs/48422401840) / [模拟器 48422401784](https://github.com/guguqi520/viralquiz-ai/actions/runs/48422401784) success；本轮 [APK 48433417206](https://github.com/guguqi520/viralquiz-ai/actions/runs/48433417206) / [模拟器 48433417434](https://github.com/guguqi520/viralquiz-ai/actions/runs/48433417434) 截至核查仍执行中。iOS [48389269906](https://github.com/guguqi520/viralquiz-ai/actions/runs/48389269906) 仍为 failure/job cancelled，日志404 BlobNotFound，尚未确认Swift编译。
+- 账本仅在临时CI数据库安装，不在Sydney部署；无公开执行权限。下一阶段：加密 token、持久化已认证通知与游标、可信 worker 接入、并发独立连接测试、订阅换购链及确认/消费、原子普通会员权益投影和撤权；当前部分退款保守阻断对应订单，退款反转及同订单合法期限调整需要单独核验，不自动恢复。Google订阅起始时间并非每期续订起始，不能直接当实际续期账期。尚需独立Sandbox、商户真实API、macOS/Xcode和实体设备测试。既有Apple/Google人工配置清单保持有效；不需现在创建商品、发送密钥或操作付款。没有部署、开启内购或提交商店，成人内容继续隔离。
+
 ## 2026-12-10 Google Play 主动退款对账（原生工作线）
 
 - 新增 [Voided Purchases 读取器 07a4b3e2](https://github.com/guguqi520/viralquiz-ai/commit/07a4b3e2b958ad0c13a00fdfd0282bfbd82a2848) 及 [6组回归测试 993389d9](https://github.com/guguqi520/viralquiz-ai/commit/993389d92d5eceeb6de3e15ff1fb0de8e0f3f5fe)：使用固定应用包名和服务端 OAuth 只读查询 [Google 官方 Voided Purchases API](https://developers.google.com/android-publisher/api-ref/rest/v3/purchases.voidedpurchases/list)，包含订阅、一次性商品及数量型部分退款；分页读取、保留同 token 的不同续订订单、拒绝重复页令牌、同一订单归属冲突和不完整扫描。返回订单号及 token SHA-256 指纹，不返回原始 token，不直接撤权或推进游标。[移动 CI 48422401830](https://github.com/guguqi520/viralquiz-ai/actions/runs/48422401830) 已核实 success 和实际日志：18项 Python、41项 Node（含6项新增退款对账测试），零失败；真实商户 API 未验证。
