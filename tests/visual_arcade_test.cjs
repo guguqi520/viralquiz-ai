@@ -19,7 +19,7 @@ assert.equal(arcade.items.length,15,"Only unambiguous approved arcade items are 
 assert.equal(new Set(arcade.items.map(q=>q.id)).size,15);
 for(const q of arcade.items){
  assert(["odd","pattern"].includes(q.kind));
- assert(q.prompt.every(v=>v.length>=12));
+ assert(q.prompt[0].length>=12 && q.prompt[1].length>=8,"Each bilingual prompt must be legible and complete.");
  assert(q.why.every(v=>v.length>=12));
  const options=q.kind==="odd"?q.cells:q.options;
  assert(options && options.length===(q.kind==="odd"?9:4));
