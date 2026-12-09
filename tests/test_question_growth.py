@@ -414,6 +414,57 @@ class CandidateValidation(unittest.TestCase):
             self.assertNotIn(batch_a["questions"][0]["question"][0], output)
             self.assertNotIn(batch_a["questions"][0]["explanation"][0], output)
 
+    def test_premium_audit_cli_fails_nonzero_when_any_batch_rejected(self):
+        from contextlib import redirect_stdout
+        from unittest.mock import patch
+        import io
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            history = root / "history.json"
+            history.write_text(json.dumps({
+                "content_bank": "general_content",
+                "inventory_count": 0, "stems": [], "translated_stems": [],
+            }), encoding="utf-8")
+            directory = root / "batches"
+            directory.mkdir()
+            original = self.make_batch("premium")
+            for n in range(20):
+                batch = copy.deepcopy(original)
+                if n:
+                    # All subsequent batches repeat first batch verbatim.
+                    for row in batch["questions"]:
+                        row["correct"] = (row["correct"] + n) % 4
+                (directory / f"batch-{n:02d}.json").write_text(
+                    json.dumps(batch), encoding="utf-8")
+            out = io.StringIO()
+            with patch("sys.argv", ["question_growth.py", "audit-premium",
+                    "--batch-dir", str(directory),
+                    "--premium-history-file", str(history)]), redirect_stdout(out):
+                with self.assertRaises(SystemExit) as error:
+                    qg.main()
+            self.assertEqual(error.exception.code, 2)
+            result = json.loads(out.getvalue())
+            self.assertEqual(result["batch_count"], 20)
+            self.assertEqual(result["submitted"], 1000)
+            self.assertFalse(result["all_batches_pass_heuristic_gate"])
+            self.assertFalse(result["database_written"])
+            self.assertNotIn(original["questions"][0]["question"][0], out.getvalue())
+
+    def test_private_audit_rejects_symlinked_batch(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            history = root / "history.json"
+            history.write_text(json.dumps({
+                "content_bank": "general_content",
+                "inventory_count": 0, "stems": [], "translated_stems": [],
+            }), encoding="utf-8")
+            original = root / "batch.json"
+            original.write_text(json.dumps(self.make_batch("premium")), encoding="utf-8")
+            linked = root / "linked.json"
+            linked.symlink_to(original)
+            with self.assertRaises(ValueError):
+                qg.audit_private_premium_batches([linked], history)
+
     def test_invalid_historical_explanation_fails_closed(self):
         batch = self.make_batch("premium")
         for invalid in ({"en": "text"}, [["English only"]], [["...", "..."]]):
