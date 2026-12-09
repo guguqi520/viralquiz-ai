@@ -12,6 +12,7 @@ on:
       - 'tests/featured_free_challenge_test.cjs'
       - 'tests/featured_progression_test.cjs'
       - 'tests/visual_arcade_test.cjs'
+      - 'tests/fortune_play_test.cjs'
       - 'tests/test_free_homepage_engagement.py'
       - 'tests/quick_daily_round_test.cjs'
       - 'tests/quiz_coach_test.cjs'
@@ -106,6 +107,7 @@ jobs:
           node tests/featured_free_challenge_test.cjs
           node tests/featured_progression_test.cjs
           node tests/visual_arcade_test.cjs
+          node tests/fortune_play_test.cjs
           node tests/quiz_coach_test.cjs
           node tests/general_daily_publication_test.cjs
           python -m unittest tests.test_premium_browser_gate -v
