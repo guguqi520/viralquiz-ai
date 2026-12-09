@@ -55,7 +55,7 @@ function dailyFreeMix(groups, date, visitorSeed = "") {
       const j=Math.floor(random()*(i+1));
       [pool[i],pool[j]]=[pool[j],pool[i]];
     }
-    const start=((day*amount)%pool.length+pool.length)%pool.length;
+    const start=((day*2)%pool.length+pool.length)%pool.length;
     let picked=0;
     for(let offset=0;offset<pool.length;offset++){
       const q=pool[(start+offset)%pool.length];
