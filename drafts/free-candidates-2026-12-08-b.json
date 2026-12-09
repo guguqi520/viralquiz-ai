@@ -1224,8 +1224,8 @@
       "category": "logic",
       "audience_tag": "general",
       "question": [
-        "A tap fills a tank in four hours and a second tap fills the same tank in six hours. How long do both take together at constant rates?",
-        "一个水龙头4小时注满水箱，另一个6小时注满。两者同时以恒定速度注水，需要多久？"
+        "One tap alone fills an empty tank in four hours, and another alone fills it in six hours. Starting with the tank empty, both run at their constant rates with no water escaping. How long until it is full?",
+        "一个水龙头单独注满空水箱需4小时，另一个单独注满需6小时。从空水箱开始，两者同时以各自恒定流速注水且没有漏水，多久能注满？"
       ],
       "options": [
         [
