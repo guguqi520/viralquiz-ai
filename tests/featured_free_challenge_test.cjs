@@ -24,6 +24,14 @@ for(const [i,q] of bank.entries()){
  assert.ok(!/[<>&]/.test(q[0]+q[1]+q[2].join("")));
  assert.ok(explanations.get(q[0]).every(x=>x.length>12));
 }
+// Audit concrete trick questions for unique answers, not just valid option indexes.
+const lock=bank.find(q=>q[0].startsWith("A locked door has two clues:"));
+assert(lock && lock[0].includes("less than 60"));
+assert.equal(lock[2][lock[3]].split("|")[0],"45");
+const validCodes=lock[2].map(v=>Number(v.split("|")[0])).filter(n=>n>40&&n<60&&n%5===0&&[...String(n)].reduce((a,d)=>a+Number(d),0)===9);
+assert.deepEqual(validCodes,[45],"Only one displayed answer may satisfy the lock clues.");
+const timer=bank.find(q=>q[0].startsWith("A lighthouse flashes every"));
+assert(timer && timer[2][timer[3]].startsWith("12:00:35"));
 const selectPool=vm.runInContext("featuredFreeLogicPool",context);
 const spam=[
  ["Complete the sequence: 1, 2, 3?","补全数列？",["1","2","3","4"],3],
