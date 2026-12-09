@@ -1,7 +1,7 @@
 """Read-only provenance audit linking an editorial CSV to a staged free batch.
 
-Requires canonical repository drafts, complete human review, and an exact
-review-snapshot digest. Never publishes, approves, spends credits or writes files.
+Requires canonical repository drafts, at least one individually approved
+question, and an exact review-snapshot digest. Pending rows never stage. Never publishes, approves, spends credits or writes files.
 """
 from __future__ import annotations
 
@@ -22,8 +22,8 @@ def audit(review_csv: Path, staged_file: Path, root: Path = ROOT,
     if canonical_rows is None:
         canonical_rows = rows_and_report(root)[0]
     review, ids, csv_digest = validate_snapshot(review_csv, expected_rows=canonical_rows)
-    if not review["all_reviewed"] or review["approved"] < 1:
-        raise ValueError("Review not complete with at least one approval")
+    if review["approved"] < 1:
+        raise ValueError("No individually approved question for staging")
     staged = preflight(staged_file, root=root)
     if staged["blocked"]:
         raise ValueError("Staged question preflight has blockers")
@@ -36,6 +36,12 @@ def audit(review_csv: Path, staged_file: Path, root: Path = ROOT,
         raise ValueError("Staging does not match approved editorial snapshot")
     if payload.get("approved_count") != len(ids):
         raise ValueError("Approved count mismatch")
+    # Pending and rejected rows remain excluded; do not misreport a partially
+    # reviewed worksheet as fully reviewed or silently discard its status.
+    if (payload.get("pending_count") != review["pending"]
+            or payload.get("rejected_count") != review["rejected"]
+            or payload.get("partial_human_review") is not (not review["all_reviewed"])):
+        raise ValueError("Review decision counts or pending status mismatch")
     if set(ids) != {item["candidate_id"] for item in payload["proposed_items"]}:
         raise ValueError("Staged candidates differ from editorial approvals")
     canonical = {row["candidate_id"]: row for row in canonical_rows}
