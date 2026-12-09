@@ -5,7 +5,7 @@ const decks = new Map();
 function questionFingerprint(q){
  if(!Array.isArray(q)||typeof q[0]!=='string'||!Array.isArray(q[2]))
   return JSON.stringify(q);
- const stem=q[0].normalize('NFKC').toLowerCase().replace(/[^\\p{L}\\p{N}]/gu,'');
+ const stem=q[0].normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
  return JSON.stringify([stem,q[2],q.length===4?q[3]:null]);
 }
 function uniqueQuestionIndices(pool){
