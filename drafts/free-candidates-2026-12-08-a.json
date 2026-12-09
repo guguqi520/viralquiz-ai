@@ -1160,8 +1160,8 @@
       "category": "logic",
       "audience_tag": "general",
       "question": [
-        "A clock loses three minutes every hour. It is correct at noon. What time does it display at real 5 pm?",
-        "一只钟每小时慢3分钟，中午12点时准确。实际下午5点时它显示几点？"
+        "A clock loses three minutes per real hour. It is correct at noon. What time does it display at real 5 pm?",
+        "一只钟每经过一个实际小时就慢3分钟，中午12点时准确。实际下午5点时它显示几点？"
       ],
       "options": [
         [
@@ -1512,8 +1512,8 @@
       "category": "logic",
       "audience_tag": "general",
       "question": [
-        "At a race finish, Ana is ahead of Ben, Chen is behind Ben, and Dana is ahead of Ana. Who finishes second?",
-        "比赛终点，安娜领先本，陈落后于本，达娜领先安娜。谁获得第二名？"
+        "Exactly four runners finish a race with no ties. Ana is ahead of Ben, Chen is behind Ben, and Dana is ahead of Ana. Who finishes second?",
+        "恰有四名选手完成比赛，且没有并列。安娜领先本，陈落后于本，达娜领先安娜。谁获得第二名？"
       ],
       "options": [
         [
