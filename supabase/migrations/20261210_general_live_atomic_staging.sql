@@ -78,19 +78,22 @@ begin
  or (select enabled from premium_private.release_control where singleton) is distinct from false
  then raise exception 'Staging is disabled while release is open'; end if;
  if p_event_id is null or p_event_id !~ '^evt_[A-Za-z0-9]+$'
- or p_event_type is null or p_created_at is null or p_user_id is null
+ or p_event_type is null or p_created_at is null or not pg_catalog.isfinite(p_created_at) or p_user_id is null
  or p_customer is null or p_customer !~ '^cus_[A-Za-z0-9]+$'
  or (p_checkout is not null and p_checkout !~ '^cs_live_[A-Za-z0-9]+$')
  or (p_subscription is not null and p_subscription !~ '^sub_[A-Za-z0-9]+$')
  or (p_invoice is not null and p_invoice !~ '^in_[A-Za-z0-9]+$')
  then raise exception 'Invalid normalized evidence' using errcode='22023'; end if;
+ -- Serialize staging across customers too, so concurrent mismatched ownership
+ -- claims on an as-yet-unseen invoice/subscription cannot both commit.
+ perform pg_catalog.pg_advisory_xact_lock(867541,20261210);
  -- Serialize grants and suppressions for the same bound customer.
  perform 1 from general_billing.live_customer_bindings
  where user_id=p_user_id and stripe_customer_id=p_customer
  and stripe_account_id='acct_1Ujciy6Y3OnFo1tH' for update;
  if not found then raise exception 'Unbound owner/customer' using errcode='22023'; end if;
  if p_reason is null then
-  if p_plan is null or p_price is null or p_start is null or p_end is null or p_end<=p_start
+  if p_plan is null or p_price is null or p_start is null or p_end is null or not pg_catalog.isfinite(p_start) or not pg_catalog.isfinite(p_end) or p_end<=p_start
   or not (
    (p_plan='general_pass_3d' and p_price='price_1Ukjbl6Y3OnFo1tHua6zVpMY'
     and p_event_type in ('checkout.session.completed','checkout.session.async_payment_succeeded')
@@ -128,6 +131,22 @@ begin
   end if;
   v_object=coalesce(v_scope_inv,v_scope_checkout,v_scope_sub);
  end if;
+ -- A paid object belongs to exactly one account/customer. Reject a mismatch
+ -- even for negative-before-positive delivery; leave reconciliation to the
+ -- independently verified provider worker instead of silently poisoning it.
+ if exists(select 1 from general_billing.live_membership_periods p
+  where ((p_subscription is not null and p.stripe_subscription_id=p_subscription)
+      or (p_checkout is not null and p.stripe_checkout_id=p_checkout)
+      or (p_invoice is not null and p.stripe_invoice_id=p_invoice))
+    and (p.user_id<>p_user_id or p.stripe_customer_id<>p_customer))
+ or exists(select 1 from general_billing.live_membership_suppressions s
+  where ((p_subscription is not null and s.stripe_subscription_id=p_subscription)
+      or (p_checkout is not null and s.stripe_checkout_id=p_checkout)
+      or (p_invoice is not null and s.stripe_invoice_id=p_invoice))
+    and (s.user_id<>p_user_id or s.stripe_customer_id<>p_customer))
+ or (p_checkout is not null and exists(select 1 from general_billing.live_checkout_reservations r
+     where r.stripe_checkout_id=p_checkout and (r.user_id<>p_user_id or r.stripe_customer_id<>p_customer)))
+ then raise exception 'Provider object ownership conflict' using errcode='23505'; end if;
  v_hash=pg_catalog.encode(pg_catalog.sha256(pg_catalog.convert_to(
  pg_catalog.jsonb_build_array(p_event_id,p_event_type,extract(epoch from p_created_at),
  p_user_id,p_customer,p_plan,p_price,p_checkout,p_subscription,p_invoice,
