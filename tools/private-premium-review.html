@@ -91,6 +91,18 @@ function saveCurrent(){
    item.decision="PENDING";el("decision").value="PENDING";
    tell("不能批准：五项检查均必须是 PASS。");return false;
  }
+ const q=questions[index];
+ const ladders=Array.isArray(q.hints)&&q.hints.length===3&&q.hints.every((v,i)=>
+   Array.isArray(v)&&v.length===2&&
+   typeof v[0]==="string"&&v[0].trim().length>=[14,19,24][i]&&
+   typeof v[1]==="string"&&v[1].trim().length>=[6,9,12][i]);
+ const deep=Array.isArray(q.explanation)&&q.explanation.length===2&&
+   typeof q.explanation[0]==="string"&&q.explanation[0].trim().length>=120&&
+   typeof q.explanation[1]==="string"&&q.explanation[1].trim().length>=45;
+ if(item.decision==="APPROVE"&&(!ladders||!deep)){
+   item.decision="PENDING";el("decision").value="PENDING";
+   tell("不能批准：必须先补齐三层双语提示与完整双语解析。");return false;
+ }
  if(item.decision==="REJECT"&&!item.review_notes.trim()){
    item.decision="PENDING";el("decision").value="PENDING";
    tell("拒绝需填写原因。");return false;
