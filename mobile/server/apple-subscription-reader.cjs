@@ -3,7 +3,8 @@
 // database write, finishTransaction, membership grant or adult access.
 // Official SDK: @apple/app-store-server-library 3.1.0 (Node 24).
 const BUNDLE='com.playviralquiz.mobile';
-const PRODUCTS=Object.freeze({monthly:'general_premium_monthly_apple',annual:'general_premium_annual_apple'});
+const PRODUCTS=Object.freeze({monthly:'general_premium_monthly_apple',annual:'general_premium_annual_apple',three_day:'general_pass_3d_apple'});
+const PASS_MS=72*60*60*1000;
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ID=/^[0-9]{1,30}$/;
 const JWS=/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/;
@@ -13,6 +14,9 @@ const signed=x=>typeof x==='string'&&x.length<=65536&&JWS.test(x);
 const validId=x=>typeof x==='string'&&ID.test(x);
 const validTime=x=>Number.isSafeInteger(x)&&x>0&&x<8640000000000000;
 const owned=(t,user)=>typeof t.appAccountToken==='string'&&UUID.test(t.appAccountToken)&&t.appAccountToken.toLowerCase()===user.toLowerCase();
+// Any refund/revocation indicator blocks evidence, including partial refunds.
+const unrevoked=t=>t.revocationDate==null&&t.revocationReason==null&&
+ t.revocationType==null&&t.revocationPercentage==null;
 function transactionMatches(t,user,product,now){
  return object(t)&&t.environment==='Production'&&t.bundleId===BUNDLE&&
   t.productId===product&&t.type==='Auto-Renewable Subscription'&&
@@ -21,7 +25,31 @@ function transactionMatches(t,user,product,now){
   validTime(t.purchaseDate)&&validTime(t.expiresDate)&&
   t.purchaseDate<=now&&t.expiresDate>t.purchaseDate&&
   validTime(t.signedDate)&&t.signedDate<=now+300000&&
-  t.revocationDate==null&&t.revocationReason==null&&t.isUpgraded!==true;
+  unrevoked(t)&&t.isUpgraded!==true;
+}
+// A non-renewing subscription has an application-defined duration, not an
+// Apple auto-renewable expiry. Use the original signed payment date only.
+function readThreeDay(t,user,transactionId,now){
+ const product=PRODUCTS.three_day;
+ if(!object(t)||t.environment!=='Production'||t.bundleId!==BUNDLE||
+   t.productId!==product||t.type!=='Non-Renewing Subscription'||
+   t.inAppOwnershipType!=='PURCHASED'||!owned(t,user)||
+   t.transactionId!==transactionId||!validId(t.originalTransactionId)||
+   t.originalTransactionId!==transactionId||
+   t.transactionReason!=='PURCHASE'||
+   !validTime(t.purchaseDate)||!validTime(t.originalPurchaseDate)||
+   t.originalPurchaseDate!==t.purchaseDate||t.purchaseDate>now||
+   !validTime(t.signedDate)||t.signedDate<t.purchaseDate||t.signedDate>now+300000||
+   (t.quantity!=null&&t.quantity!==1)||t.expiresDate!=null||
+   !unrevoked(t)||t.isUpgraded===true)
+   return denied('nonrenewing_purchase_binding_mismatch');
+ const end=t.purchaseDate+PASS_MS;
+ if(!validTime(end)||now>=end)return denied('nonrenewing_pass_expired');
+ return Object.freeze({provider:'apple_storekit',verified:true,productId:product,plan:'three_day',
+   transactionId:t.transactionId,originalTransactionId:t.originalTransactionId,
+   periodStart:new Date(t.purchaseDate).toISOString(),periodEnd:new Date(end).toISOString(),
+   autoRenewEnabled:false,requiresDurableReconciliation:true,
+   entitlementGranted:false,adultAccess:false});
 }
 // Private dependency boundary for offline tests. Never construct from HTTP
 // payloads. The exported production factory below creates both official SDKs
@@ -46,6 +74,7 @@ function createReader({client,verifier,appAppleId,clock=Date.now}){
     const original=await client.getTransactionInfo(transactionId);
     if(!object(original)||!signed(original.signedTransactionInfo))return denied('missing_signed_transaction');
     const seed=await verifier.verifyAndDecodeTransaction(original.signedTransactionInfo);
+    if(plan==='three_day')return readThreeDay(seed,authenticatedUserId,transactionId,now);
     // An older transaction may be used to locate current renewal status,
     // but cannot be used to authorize an expired/revoked purchase itself.
     if(!transactionMatches(seed,authenticatedUserId,product,now)||seed.transactionId!==transactionId)
