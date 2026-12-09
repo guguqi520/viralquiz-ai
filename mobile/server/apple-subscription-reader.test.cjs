@@ -35,7 +35,7 @@ test('cancellation of automatic renewal retains only paid current evidence',asyn
  const f=fixture();f.renewal.autoRenewStatus=0;
  const e=await f.read();assert.equal(e.verified,true);assert.equal(e.autoRenewEnabled,false);
 });
-test('rejects wrong account, unsupported three-day, unsafe ID and wrong product',async()=>{
+test('rejects wrong account, wrong three-day product, unsafe ID and wrong product',async()=>{
  for(const req of [{authenticatedUserId:OTHER},{transactionId:'../10001'},{transactionId:10001},{plan:'three_day'},{plan:'annual'},{plan:'__proto__'}]){
   const f=fixture(),e=await f.read(req);assert.equal(e.verified,false);assert.equal(e.entitlementGranted,false);
  }
@@ -46,6 +46,7 @@ test('fail closed for stale, foreign, shared, sandbox, revoked or ambiguous rece
   f=>f.current.appAccountToken=OTHER,f=>f.current.productId='general_premium_annual_apple',
   f=>f.current.inAppOwnershipType='FAMILY_SHARED',f=>f.current.bundleId='wrong.bundle',
   f=>f.seed.revocationDate=now-1000,f=>f.current.revocationDate=now-1000,
+  f=>f.current.revocationPercentage=50000,f=>f.seed.revocationType='REFUND_FULL',
   f=>f.current.isUpgraded=true,f=>f.current.expiresDate=now,f=>f.current.purchaseDate=now+1000,
   f=>f.item.status=2,f=>f.item.status=3,f=>f.item.status=4,f=>f.item.status=5,
   f=>f.status.appAppleId=1,f=>f.status.data.push({lastTransactions:[f.item]}),
@@ -64,4 +65,60 @@ test('provider and verifier errors return redacted denial',async()=>{
 });
 test('missing trusted production credentials rejected before SDK usage',()=>{
  assert.throws(()=>createAppleSubscriptionReader({}),/missing_apple_server_configuration/);
+});
+
+function passFixture(){
+ const f=fixture(),paid=now-24*60*60*1000;
+ Object.assign(f.seed,{productId:'general_pass_3d_apple',type:'Non-Renewing Subscription',
+  originalTransactionId:'10001',purchaseDate:paid,originalPurchaseDate:paid,
+  signedDate:paid,transactionReason:'PURCHASE',quantity:1});
+ delete f.seed.expiresDate;
+ const reader=_testOnlyCreateReader({client:f.client,verifier:f.verifier,appAppleId,clock:()=>now});
+ return {...f,read:(req={})=>reader.read({authenticatedUserId:USER,plan:'three_day',transactionId:'10001',...req})};
+}
+test('Apple non-renewing pass reads authoritative signed purchase; exact 72h and no subscription lookup',async()=>{
+ const f=passFixture(),e=await f.read(),again=await f.read();
+ assert.equal(e.verified,true);assert.equal(e.plan,'three_day');
+ assert.equal(e.autoRenewEnabled,false);
+ assert.equal(Date.parse(e.periodEnd)-Date.parse(e.periodStart),72*60*60*1000);
+ assert.equal(e.periodStart,new Date(f.seed.purchaseDate).toISOString());
+ assert.deepEqual(e,again);
+ assert.deepEqual(f.calls.map(c=>c[0]),['transaction','verify','transaction','verify']);
+ assert.equal(e.requiresDurableReconciliation,true);
+ assert.equal(e.entitlementGranted,false);assert.equal(e.adultAccess,false);
+});
+test('Apple non-renewing pass exact expiry and original purchase binding',async()=>{
+ const f=passFixture();
+ f.seed.purchaseDate=now-72*60*60*1000;f.seed.originalPurchaseDate=f.seed.purchaseDate;
+ f.seed.signedDate=f.seed.purchaseDate;
+ assert.equal((await f.read()).verified,false);
+ f.seed.purchaseDate++;f.seed.originalPurchaseDate++;f.seed.signedDate++;
+ assert.equal((await f.read()).verified,true);
+ f.seed.originalPurchaseDate--;
+ assert.equal((await f.read()).verified,false);
+});
+test('Apple pass denies foreign, restored, refunded, sandbox, stacked and malformed payment evidence',async()=>{
+ for(const mutate of [
+  f=>f.seed.appAccountToken=OTHER,f=>delete f.seed.appAccountToken,
+  f=>f.seed.bundleId='foreign',f=>f.seed.environment='Sandbox',
+  f=>f.seed.productId='general_premium_monthly_apple',f=>f.seed.type='Consumable',
+  f=>f.seed.inAppOwnershipType='FAMILY_SHARED',f=>f.seed.originalTransactionId='10000',
+  f=>f.seed.transactionId='999',f=>f.seed.transactionReason='RENEWAL',
+  f=>delete f.seed.transactionReason,f=>f.seed.revocationDate=now-1,
+  f=>f.seed.revocationReason=0,f=>f.seed.revocationType='REFUND_PRORATED',
+  f=>f.seed.revocationPercentage=1000,f=>f.seed.quantity=2,
+  f=>f.seed.expiresDate=now+999999,f=>f.seed.isUpgraded=true,
+  f=>f.seed.originalPurchaseDate='invalid',f=>f.seed.signedDate=f.seed.purchaseDate-1,
+  f=>f.seed.signedDate=now+300001,f=>f.seed.purchaseDate=now+1,
+  f=>f.verifier.verifyAndDecodeTransaction=async()=>{throw Error('bad signature')}
+ ]){
+  const f=passFixture();mutate(f);const e=await f.read();
+  assert.equal(e.verified,false);assert.equal(e.entitlementGranted,false);
+  assert.equal(e.adultAccess,false);
+ }
+});
+test('Apple pass ignores client timestamps and client JWS',async()=>{
+ const f=passFixture(),expected=await f.read();
+ assert.deepEqual(await f.read({purchaseDate:now,periodEnd:now+999999999,
+  signedTransactionInfo:'forged.payload.sig',environment:'Sandbox'}),expected);
 });
