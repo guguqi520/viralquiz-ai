@@ -98,7 +98,7 @@ class FiftyDraftTests(unittest.TestCase):
                 "output":[{"content":[{"type":"output_text","text":json.dumps({"questions":batch})}]}]})
         with patch.dict("os.environ",{"OPENAI_API_KEY":"sk-fixture","GITHUB_ACTIONS":"false"}):
             with patch("free_fifty_draft.public_baseline",return_value=set()):
-                with patch("free_fifty_draft.validated_rows",side_effect=lambda rows, known: rows):
+                with patch("free_fifty_draft.validated_rows",side_effect=lambda rows, known, expected_count=5: rows):
                     result=fifty.generate(self.root,self.day,True,sender)
         self.assertEqual(index,5)
         self.assertEqual(result["drafted"],50)
@@ -110,6 +110,35 @@ class FiftyDraftTests(unittest.TestCase):
         self.assertIn("HUMAN_EDITORIAL_REVIEW",doc["status"])
         with self.assertRaises(ValueError):
             fifty.generate(self.root,self.day,True,sender)
+
+    def test_partial_quality_failures_preserve_valid_unpublished_candidates(self):
+        fifty.reserve(self.root,self.day)
+        count=0
+        def sender(req,timeout=0):
+            nonlocal count
+            batch=[fake_row(count*10+i) for i in range(10)]
+            count+=1
+            return Response({"status":"completed",
+                "usage":{"input_tokens":450,"output_tokens":3500},
+                "output":[{"content":[{"type":"output_text",
+                    "text":json.dumps({"questions":batch})}]}]})
+        def validate(rows, known, expected_count=5):
+            if rows[0]["question"][0].endswith(("0?", "10?", "20?", "30?", "40?")):
+                raise ValueError("Synthetic editorial rejection")
+            return rows
+        with patch.dict("os.environ",{"OPENAI_API_KEY":"sk-fixture","GITHUB_ACTIONS":"false"}):
+            with patch("free_fifty_draft.public_baseline",return_value=set()):
+                with patch("free_fifty_draft.validated_rows",side_effect=validate):
+                    result=fifty.generate(self.root,self.day,True,sender)
+        self.assertEqual(count,5)
+        self.assertEqual(result["drafted"],45)
+        self.assertEqual(result["rejected"],5)
+        self.assertFalse(result["published"])
+        output=json.loads((self.root/"drafts"/f"free-fifty-{self.day}.json").read_text())
+        self.assertEqual(output["requested_count"],50)
+        self.assertEqual(output["accepted_count"],45)
+        self.assertEqual(output["rejected_count"],5)
+        self.assertFalse(output["publication_authorized"])
 
     def test_first_provider_error_consumes_day_reservation_without_retry(self):
         fifty.reserve(self.root,self.day)
