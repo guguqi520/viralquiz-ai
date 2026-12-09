@@ -134,6 +134,8 @@ jobs:
         run: deno check supabase/functions/general-billing-test-webhook/index.ts
       - name: Type-check the inert signed Stripe LIVE webhook entrypoint
         run: deno check supabase/functions/general-live-webhook/index.ts
+      - name: Test Stripe SDK signed LIVE transport using offline fixtures
+        run: deno test supabase/functions/general-live-webhook/transport_test.ts
       - name: Check authenticated general TEST Edge endpoints with Stripe v22
         run: |
           deno check supabase/functions/general-billing-test-readiness/index.ts
