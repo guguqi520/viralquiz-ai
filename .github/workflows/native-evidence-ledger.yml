@@ -1,0 +1,34 @@
+name: Native evidence ledger PostgreSQL tests (no deployment)
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'mobile/server/ledger/**'
+      - '.github/workflows/native-evidence-ledger.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ledger:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: disposable_ci_only
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - name: Verify native ledger on isolated PostgreSQL only
+        env:
+          CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          docker exec -i "$CONTAINER" psql -X -U postgres -v ON_ERROR_STOP=1 -c 'CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role;'
+          docker exec -i "$CONTAINER" psql -X -U postgres -v ON_ERROR_STOP=1 < mobile/server/ledger/staged-ledger.sql
+          docker exec -i "$CONTAINER" psql -X -U postgres -v ON_ERROR_STOP=1 < mobile/server/ledger/staged-ledger.test.sql
