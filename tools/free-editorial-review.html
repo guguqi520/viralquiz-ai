@@ -15,7 +15,7 @@ button:disabled{opacity:.4}.muted{color:#4f647c}.warning{border-left:4px solid #
 </style></head><body><main>
 <h1>ViralQuiz 免费题 · 本地审核工作台</h1>
 <p class="warning">仅在当前浏览器内存中处理你选择的 CSV，不上传题目、不联网、不连接 Supabase 或 Stripe。导出的文件只是人工审核记录；不能自动发布任何题目。建议每审核几道就导出一次，以免刷新页面后丢失进度。</p>
-<fieldset><legend>载入 GitHub Actions 下载的完整审核 CSV（174 行）</legend>
+<fieldset><legend>载入 GitHub Actions 下载的完整审核 CSV（当前 174 道，可兼容新增批次）</legend>
 <label>审核 CSV 文件<input type="file" id="file" accept=".csv,text/csv"></label>
 <button id="load" type="button">本地打开</button>
 <p class="mini" id="loadstate">未载入文件。你也可以重新打开之前保存的部分审核 CSV，继续处理。</p>
@@ -39,7 +39,7 @@ button:disabled{opacity:.4}.muted{color:#4f647c}.warning{border-left:4px solid #
 <p id="messages" role="status"></p>
 <div><button id="prev" type="button">上一题</button><button id="next" type="button">保存并下一题</button>
 <button id="export" type="button">导出当前审核 CSV</button></div>
-<p class="mini">导出的文件保留全部原始候选字段及行顺序，兼容 validate_free_editorial_review.py。未审核的行继续标记 PENDING，单条 APPPROVE 仍需与原始仓库题库匹配并经单独发布授权。</p>
+<p class="mini">导出的文件保留全部原始候选字段及行顺序，兼容 validate_free_editorial_review.py。未审核的行继续标记 PENDING，单条 APPROVE 仍需与原始仓库题库匹配并经单独发布授权。</p>
 </section>
 </main><script>
 "use strict";
@@ -84,7 +84,7 @@ function quote(cell){
 }
 function toCsv(grid){return "\uFEFF"+grid.map(row=>row.map(quote).join(",")).join("\r\n")+"\r\n"}
 function validate(grid){
- if(!Array.isArray(grid)||grid.length!==175)throw Error("需要包含标题行和 174 道题的完整审核 CSV");
+ if(!Array.isArray(grid)||grid.length<2||grid.length>2001)throw Error("需要完整审核 CSV，含标题行及 1–2000 道候选题");
  if(grid[0].length!==FIELDS.length||grid[0].some((h,i)=>h!==FIELDS[i]))
   throw Error("审核 CSV 列名或列顺序已改变");
  const ids=new Set();
@@ -119,7 +119,7 @@ function saveCurrent(){
 }
 function render(){
  const q=rows[at];
- byId("progress").textContent="已审核 "+rows.filter(x=>x.editor_decision!=="PENDING").length+" / 174";
+ byId("progress").textContent="已审核 "+rows.filter(x=>x.editor_decision!=="PENDING").length+" / "+rows.length;
  byId("location").textContent="第 "+(at+1)+" 道 · "+q.source_batch+" · "+q.candidate_id;
  byId("question").textContent=q.question_en;
  byId("chinese").textContent=q.question_zh;
@@ -154,7 +154,7 @@ async function load(){
   rows=checked;original=checked.map(row=>
    Object.fromEntries(FIELDS.filter(k=>!EDITABLE.has(k)).map(k=>[k,row[k]])));
   at=0;byId("review").hidden=false;
-  byId("loadstate").textContent="已在当前浏览器加载 174 道题。";
+  byId("loadstate").textContent="已在当前浏览器加载 "+rows.length+" 道题。";
   render();
  }catch(e){rows=null;byId("review").hidden=true;byId("loadstate").textContent="载入失败："+e.message}
 }
