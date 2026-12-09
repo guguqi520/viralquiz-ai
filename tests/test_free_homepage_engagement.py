@@ -38,7 +38,12 @@ class FreeHomepageEngagementTests(unittest.TestCase):
         self.assertIn('downloadCard()', SOURCE)
 
     def test_no_fake_daily_newness_or_live_checkout_upsell(self):
-        self.assertIn("Take the challenge →", SOURCE)
+        self.assertIn("Prove it →", SOURCE)
+        self.assertIn("真能五题全对？不服来战。", SOURCE)
+        self.assertIn("五道题，你能赢几道？", SOURCE)
+        self.assertIn("哪一关能难倒你？", SOURCE)
+        self.assertNotIn("99% of players", SOURCE)
+        self.assertNotIn("99%的人", SOURCE)
         self.assertIn('onclick="dailyFeaturedStart()"', SOURCE)
         self.assertNotIn("existing published Free bank", SOURCE)
         self.assertNotIn("自适应限时挑战", SOURCE)
@@ -77,8 +82,8 @@ class FreeHomepageEngagementTests(unittest.TestCase):
         for forbidden in ("Perth time", "珀斯时间", "Perth date", "珀斯日期",
                           "Western Australia", "用户所在地", "Your location"):
             self.assertNotIn(forbidden, markup)
-        self.assertIn("Daily challenge", markup)
-        self.assertIn("每日挑战", markup)
+        self.assertIn("DAILY CHALLENGE", SOURCE)
+        self.assertIn("每日挑战", SOURCE)
         self.assertNotIn("The selection rotates each day", markup)
         self.assertNotIn("每天轮换", markup)
         self.assertNotIn("published AI bank", markup)
