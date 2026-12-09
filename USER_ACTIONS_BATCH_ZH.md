@@ -1,5 +1,13 @@
 # ViralQuiz｜集中处理清单（每次只需一次人工操作会话）
 
+## 2026-12-09 10:13 普通 Premium 账本主体绑定及实际空库核验
+
+- [PR 42](https://github.com/guguqi520/viralquiz-ai/pull/42) 已合入 [main 1e5e8a6a](https://github.com/guguqi520/viralquiz-ai/commit/1e5e8a6a937e0b909affbd7005c8432869fd8c00)。离线读取预演要求服务器核验的账本主体、登录身份与请求用户一致；缺失或其他用户的有效年度收据不能满足先决条件。仍然永不授权真实访问。[PR CI 48211658518](https://github.com/guguqi520/viralquiz-ai/actions/runs/48211658518) 成功，96 项 Python、91 项 Deno 测试通过；[main CI 48211764311](https://github.com/guguqi520/viralquiz-ai/actions/runs/48211764311) 本轮读取状态：success。
+- Sydney 直接只读核验：general_content 两张表存在，题目0，两表 RLS ENABLE/FORCE=true、0 policies、anon/authenticated/service_role SELECT=false；general_content、general_billing、premium_private 三个发布开关均 false。Stripe TEST 年费7999 active、两条月费999 canceled；账本购买3、收据2、订阅抑制1，年度候选1、月度0，真实普通和成人访问均0。成人题84、草稿181。本轮不安装或修改数据库。
+- [增长 CI 48211600552](https://github.com/guguqi520/viralquiz-ai/actions/runs/48211600552) 成功，47 项测试，仓库免费题484条、480条独立内容（4条完全重复），距600独立内容尚差120；162候选仍按 D 项审核，不自动发布。后续应离线核查4条重复及130个重复题干条目，不按重复题凑数。普通 Premium 空库仍差1800题。
+- 本轮复核 [Pages 48097731837](https://github.com/guguqi520/viralquiz-ai/actions/runs/48097731837) 和 [线上巡检 48198735117](https://github.com/guguqi520/viralquiz-ai/actions/runs/48198735117) 成功步骤；站点 JSON 直接读取失败，仓库日更仍为12月7日。未改公开资源，不宣称新部署。远端 Checkout 环境开关未独立读取。未执行支付、退款、付费API、数据库写入或授权。
+- 无新增必须人工执行事项。已获批的空库安装无需再次确认；待独立 API/导入/审核设计成熟后才分别提交批准，不重复测试付款。
+
 ## 2026-12-09 普通 Premium 私有候选题入库预检（代码完成，未写入）
 
 - 新增 `general_private_import_preflight.py`：仅在本地离线读取私有的 Premium 候选 JSON、逐题审核 JSON 与完整双语历史清单，三份资料必须放在**公开 GitHub 仓库之外**。不连接 Supabase 或 OpenAI，不会发布或打印题目正文。
@@ -21,29 +29,29 @@
 
 
 
-## 2026-12-09 独立私有题库 SQL 安装安全复核（仅代码，未运行）
+## 2026-12-09 独立私有题库 SQL 安装安全复核（历史：后续已安装）
 
 - 只读确认当前 Sydney Supabase 为 PostgreSQL 17.12，`general_content` 尚不存在。没有执行任何数据库结构修改。
 - 将 `supabase/design/general-content-foundation-review.sql` 改为**仅全新安装**，不再采用 `IF NOT EXISTS` 或忽略冲突，以免复用未知旧表/权限；强制启用 RLS（ENABLE + FORCE），默认无公开权限和策略，内容发布永久关闭。
 - 添加 `supabase/design/general-content-install-review-zh.md`：安装前核验、安装后权限/RLS及空库验证、失败事务回滚、已提交安装后的非自动化清理审查。**禁止未经批准自动执行 DROP SCHEMA ... CASCADE**。
 - 回归测试已在增长审计工作流中执行；[增长与数据库设计 CI 48210379027](https://github.com/guguqi520/viralquiz-ai/actions/runs/48210379027) 成功。
-- **仍需一次明确人工确认**才能在 Supabase 真正安装空表。SQL 设计稿不是数据库安装记录；安装后还需分别开发受保护的普通题库读取 API、发布审核、会员撤权验收。
+- **此项安装确认已完成，不再是待办。** 后续仍需分别开发受保护的普通题库读取 API、发布审核、会员撤权验收。
 
 ## 2026-12-09 普通 Premium 读取授权安全预演（已完成，未开放）
 
 - 离线设计模块 `supabase/design/general-premium-read-policy.ts`、自动测试 `tests/general_premium_read_gate_test.ts` 已入库。已验证 GitHub 主分支 [CI 48209944708](https://github.com/guguqi520/viralquiz-ai/actions/runs/48209944708) 成功。
 - 新模块只做独立一般受众题库的先决条件验证：经服务端核验的同一用户、只能是 `general_content`、`general` 题目、人工 `approved` 与 `published=true`、有效 TEST 收据候选、普通会员及内容发布开关、另行审批授权。跨账户、成人内容、取消/过期、错误付款来源、任何关闭开关均拒绝。
 - **不管测试先决条件是否全部满足，模块的 `canRead`、`contentDelivered` 和 `entitlementGranted` 均为 false**。这是生产实现前的合约与安全预演，未接入网站 Edge Function，不可把测试付款视为真实会员授权。
-- 数据库基础表尚未安装，普通 Premium 发布题目数仍为 0。下一项真实工作需先完成 SQL 权限/回滚审查、获得一次明确数据库安装授权，然后独立部署受保护的只读内容 API，单独验收撤权与年龄隔离。不得接旧 `premium_private` 成人模块。
+- 数据库基础表已在后续获批安装（见最新验收记录），普通 Premium 发布题目数仍为 0。下一步为独立受保护的内容 API 设计及单独验收撤权与年龄隔离，不得接旧 `premium_private` 成人模块。
 - 本轮未调用 Stripe 付款 API、付费 OpenAI、修改私有 Supabase 数据或开放 Live 收款。
 
-## 2026-12-09 普通 Premium 独立内容库准备（代码完成，数据库未执行）
+## 2026-12-09 普通 Premium 独立内容库准备（历史：后续已安装）
 
 - 已直接读取 Sydney Supabase：目前存在普通会员账单架构 `general_billing` 和旧成人/课程架构 `premium_private`，**不存在独立 `general_content` 题库表**。没有将两者混合。
 - 已完成 `question-growth-config.json` 中普通 Premium 的错误年龄验证要求修正：全年龄内容不继承成人年龄门槛，仍要求登录和未来独立有效会员授权，任何 LIVE 权限未开放。
 - 已提交独立一般受众私有题库的**未执行审核稿**：`supabase/design/general-content-foundation-review.sql`。草稿/人工审核门槛、RLS、匿名拒绝、发布开关永久 false、仅一般内容、双语问题/四个选项约束均已覆盖。当前没有在线安装，正式启用发布开关需另外设计与单独审核。
 - 离线测试 `tests/test_general_content_foundation.py` 已加入自动增长审计；[CI 48209263529](https://github.com/guguqi520/viralquiz-ai/actions/runs/48209263529) 通过。该测试仅检验设计约束，**不能替代实际 Supabase 安全审查或真实账号授权测试**。
-- **需用户稍后一次性确认**：在独立 SQL 安全审查、权限核验和回滚方案完成后，是否允许仅安装 `general_content` 私有基础表；无任何题目自动发布、无收费或会员解锁。未取得确认前不得运行 DDL。
+- **已完成且不再需要用户确认**：仅安装 `general_content` 私有基础表已获明确批准并执行；无任何题目自动发布、无收费或会员解锁。不得重复运行 DDL。
 - 普通 Premium 正式题库数量仍为 0；1800 道目标不包括旧成人84道课程题或181道待审成人草稿。人工编辑审核、事实核验和质量检查不能跳过。
 
 
@@ -298,7 +306,7 @@
 ## 下次人工参与时集中核查（仅在确实准备进行测试/发布时）
 
 ### A. Sydney Supabase 私有数据库迁移与只读审计
-**状态：两项迁移所涉及的草稿表与管理员审核函数已在 Supabase 中核实安装。不要重复执行。**
+**状态：旧成人草稿表及管理员审核函数、独立 general_content 空基础表均已在 Supabase 核实安装。不要重复执行。**
 
 以下两项已经核实安装，仅保留历史路径作为参考，不再列为人工待办：
 1. `supabase/migrations/20261207_private_ai_review_drafts.sql`：私有 AI 草稿表，用于隔离尚未审核的题目（已安装并核验）。
