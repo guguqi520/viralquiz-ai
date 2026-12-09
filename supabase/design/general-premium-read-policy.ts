@@ -6,7 +6,7 @@
  *
  * Never accept browser-provided payment evidence, user ids or an adult claim.
  */
-import {safeTestEntitlementPreview} from "../general-billing-test-access/policy.ts";
+import {safeTestEntitlementPreview} from "../functions/general-billing-test-access/policy.ts";
 
 export interface GeneralReadPolicyInput {
   verifiedUserId:unknown;
