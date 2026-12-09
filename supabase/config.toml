@@ -46,3 +46,8 @@ verify_jwt = true
 # The handler ALWAYS denies content; no TEST receipt or DB API can unlock it.
 [functions.general-premium-content-read]
 verify_jwt = false
+
+# Signed Stripe Live diagnostic receiver: credentials + raw-body signature + merchant ID.
+# Paid events deliberately return 503 until production fulfillment worker exists.
+[functions.general-live-webhook]
+verify_jwt = false
