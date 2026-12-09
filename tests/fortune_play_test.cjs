@@ -69,4 +69,5 @@ assert(html.includes("VQFortune.start('luck')"));
 assert(html.includes("VQFortune.relabel()"));
 assert(!/fetch\s*\(|https?:\/\//.test(source),"No network requests or paid API needed.");
 assert(source.includes("no real predictions or guarantees"),"Disclose that fortunes are fictional.");
+for(const outcome of ["大吉（娱乐版）","小吉","吉凶参半","小凶（搞笑限定）","大吉到离谱","好运加载中"])assert(source.includes(outcome),"Missing comic fortune tier: "+outcome);
 console.log("PASS: 24 bilingual fictional fortune/door scenarios; 5-round replay, humor, non-repeat and language switching.");
