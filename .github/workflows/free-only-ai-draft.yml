@@ -93,8 +93,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "${RUNNER_TEMP}/free-review"
+          DAY="$(python -c 'import free_fifty_draft; print(free_fifty_draft.perth_day())')"
           python free_ai_draft_review_export.py \
-            --input "drafts/free-fifty-$(date -u +%Y-%m-%d).json" \
+            --input "drafts/free-fifty-${DAY}.json" \
             --output "${RUNNER_TEMP}/free-review/free-ai-review.csv"
       - name: Keep proposed puzzles in a review-only short-lived artifact
         if: steps.generate.outcome == 'success' && steps.persist.outcome == 'success'
