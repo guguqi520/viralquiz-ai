@@ -227,6 +227,7 @@ def assess_batch(payload: dict, audience: str,
     known_reasoning_templates = {reasoning_template(text) for text in existing}
     templates = set()
     reasoning_templates = set()
+    premium_solution_templates = [set(), set()]
     accepted = []
     reasons = collections.Counter()
     positions = collections.Counter()
@@ -299,6 +300,18 @@ def assess_batch(payload: dict, audience: str,
             reject("scenario_reused_from_history"); continue
         if audience == "premium" and reasoning_mask in reasoning_templates:
             reject("repeated_scenario_template"); continue
+        if audience == "premium":
+            # Distinct stems can conceal a copied solution method. Reject
+            # substantive, near-verbatim bilingual explanation templates
+            # even when arithmetic parameters change. Short generic
+            # explanations are left for manual editorial review.
+            solution_masks = [template(part) for part in explanation]
+            if any(len(mask) >= 48 and mask in premium_solution_templates[lang]
+                   for lang, mask in enumerate(solution_masks)):
+                reject("repeated_solution_explanation_template"); continue
+            for lang, mask in enumerate(solution_masks):
+                if len(mask) >= 48:
+                    premium_solution_templates[lang].add(mask)
         reasoning_templates.add(reasoning_mask)
         known.add(stem)
         audit_stems.append(stem)
