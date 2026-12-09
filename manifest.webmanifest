@@ -1,0 +1,20 @@
+{
+  "name": "ViralQuiz AI — Brain Challenges",
+  "short_name": "ViralQuiz",
+  "id": "/",
+  "start_url": "/?source=app",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0c1020",
+  "theme_color": "#17213b",
+  "description": "Short, sharp brain challenges. Can you beat five?",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
