@@ -35,4 +35,6 @@ assert.equal(api.choose(bank.slice(0,20),()=>[]).length,0,"Changed inventory mus
 const index=fs.readFileSync(path.join(root,"index.html"),"utf8");
 assert(index.includes("featured-progression.js?v=1"));
 assert(index.includes("VQFeaturedProgression.choose(game.q"));
+assert(index.includes("function featuredProgressLabel()"));
+for(const phrase of ["WARM-UP","LEVEL UP","FINAL BOSS","热身","进阶","终极挑战"])assert(index.includes(phrase),phrase);
 console.log("PASS: 85 featured puzzles tiered, no repeat in a round, predictable 1/2/2 progression, no API use.");
