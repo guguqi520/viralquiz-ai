@@ -1,56 +1,51 @@
-"""Cross-workstream ordinary Premium web launch evidence gate.
+"""Independent evidence gates for ordinary web and native-app launches.
 
-Read-only evaluation of operator-verified aggregate facts. Never authenticates a
-customer, grants entitlements, changes payment settings or publishes content.
-Never treats synthetic TEST records as proof of production checkout delivery.
+Pure read-only assessment. No Stripe/Supabase calls, no entitlement grants.
+Even a passing evidence snapshot requires separate real-world authorization.
 """
-from __future__ import annotations
+from collections.abc import Mapping
 
-from typing import Mapping
-
-EXPECTED = {
-    "human_reviewed_premium": "human_reviewed",
-    "private_premium_content": "private_content_count",
-    "production_entitlement_lifecycle": "verified_lifecycle_pass",
-    "real_payment_ownership": "verified_customer_binding",
-    "cancel_refund_revoke": "verified_revoke_events",
-    "live_separate_products": "verified_live_prices",
-    "iOS_android_inapp_purchase": "mobile_store_billing_ready",
-    "mobile_signed_device_builds": "mobile_device_builds_verified",
-}
-BOOL_KEYS = {
-    "verified_lifecycle_pass", "verified_customer_binding",
-    "verified_revoke_events", "verified_live_prices",
-    "mobile_store_billing_ready", "mobile_device_builds_verified",
-}
+WEB_FLAGS=(
+    "verified_lifecycle_pass",
+    "verified_customer_binding",
+    "verified_revoke_events",
+    "verified_live_prices",
+)
+APP_FLAGS=("mobile_store_billing_ready", "mobile_device_builds_verified")
+ALL_FLAGS=WEB_FLAGS+APP_FLAGS
 
 
 def evaluate(evidence: Mapping) -> dict:
     if not isinstance(evidence, Mapping):
         raise ValueError("Only validated aggregate evidence accepted")
-    content_count = evidence.get("private_content_count")
-    reviewed = evidence.get("human_reviewed")
-    if (type(content_count) is not int or content_count < 0 or
-            type(reviewed) is not int or reviewed < 0 or reviewed > content_count or
-            any(type(evidence.get(k)) is not bool for k in BOOL_KEYS)):
+    content=evidence.get("private_content_count")
+    approved=evidence.get("human_reviewed")
+    if (type(content) is not int or content<0 or
+            type(approved) is not int or approved<0 or approved>content or
+            any(type(evidence.get(k)) is not bool for k in ALL_FLAGS)):
         raise ValueError("Malformed or unverified evidence snapshot")
-    blockers = []
-    if reviewed < 50:
-        blockers.append("premium_first_50_not_human_approved")
-    if content_count < 50:
-        blockers.append("premium_private_50_not_installed")
-    for code, field in EXPECTED.items():
-        if field in ("human_reviewed", "private_content_count"):
-            continue
-        if evidence[field] is not True:
-            blockers.append(code + "_not_verified")
-    blockers.append("separate_explicit_live_release_authorization_required")
+
+    web=[]
+    if approved<50:web.append("premium_first_50_not_human_approved")
+    if content<50:web.append("premium_private_50_not_installed")
+    for field in WEB_FLAGS:
+        if evidence[field] is not True:web.append(field+"_not_verified")
+    web.append("separate_explicit_live_release_authorization_required")
+
+    app=[*web]
+    for field in APP_FLAGS:
+        if evidence[field] is not True:app.append(field+"_not_verified")
+
     return {
-        "schema_version": 1, "ordinary_web_launch": "BLOCKED",
-        "ordinary_mobile_store_launch": "BLOCKED",
-        "premium_content_ready": reviewed >= 50 and content_count >= 50,
-        "test_records_are_not_entitlements": True,
-        "blocked_on": sorted(blockers),
-        "live_payment_enabled": False, "database_written": False,
-        "premium_access_granted": False, "adult_content": False,
+        "schema_version":2,
+        "ordinary_web_launch":"BLOCKED",
+        "ordinary_mobile_store_launch":"BLOCKED",
+        "premium_content_ready":approved>=50 and content>=50,
+        "web_blocked_on":sorted(set(web)),
+        "mobile_blocked_on":sorted(set(app)),
+        # Retained for existing report consumers, scoped to web.
+        "blocked_on":sorted(set(web)),
+        "test_records_are_not_entitlements":True,
+        "live_payment_enabled":False,"database_written":False,
+        "premium_access_granted":False,"adult_content":False,
     }
