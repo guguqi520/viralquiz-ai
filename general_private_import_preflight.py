@@ -67,7 +67,8 @@ def prepare_private_import(candidates: Path, review: Path, history: Path,
         if decision["candidate_sha256"] != fingerprint(row):
             raise ValueError("Candidate changed after editorial review")
         qid = decision["question_id"]
-        if not isinstance(qid, str) or not SAFE_ID.fullmatch(qid) or qid in seen:
+        if (not isinstance(qid, str) or not SAFE_ID.fullmatch(qid)
+                or qid != "gq-" + decision["candidate_sha256"][:24] or qid in seen):
             raise ValueError("Invalid or duplicate private question ID")
         seen.add(qid)
         if decision["decision"] not in ("APPROVE", "REJECT"):
