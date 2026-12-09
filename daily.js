@@ -140,18 +140,50 @@ function dailyDeviceMixSeed(){
   try{localStorage.setItem('vqFreeMixSeedV1',deviceMixSeed)}catch{}
   return deviceMixSeed;
 }
+let adaptiveDailyDeck=null;
+let adaptiveDailyNow=null;
+let adaptiveDailyStarted=0;
+let adaptiveDailyOutcome=null;
+function adaptiveDailyMessage(){
+ if(!adaptiveDailyNow)return "";
+ const msg={
+  opening:["Starting at a challenging level. Ready?","开局就有难度，准备好了吗？"],
+  "fast-correct":["Too easy for you? New category, tougher puzzle.","答得这么快？换个题型，难度升两档！"],
+  correct:["Correct. Switching categories and raising the bar.","答对了！换个题型，继续加难。"],
+  wrong:["Not quite. A different style, one level lower.","这题失手了？换个类型，难度稍降。"],
+  timeout:["Time beat you. Try a more approachable category.","被时间难住了？换种思路，再给你机会。"]
+ };
+ return msg[adaptiveDailyNow.signal]?.[l]||"";
+}
 function dailyFeaturedStart(){
-  // Every configured calendar day has a stable general-audience five-question mix.
-  // This is a rotation of ALREADY PUBLISHED questions, never AI generation.
-  const date=dailyPerthDay(),featuredGroups=data.map(g=>g.id==='logic'?{...g,q:FREE_FEATURED_QUESTIONS}:g),selected=dailyFreeMix(featuredGroups,date,dailyDeviceMixSeed());
-  if(selected.length!==5)return aiDailyUnavailable();
-  const bank=data.filter(g=>['logic','trivia','visual'].includes(g.id)).flatMap(g=>g.q).concat(FREE_FEATURED_QUESTIONS);
-  kind='random';game={id:'random',title:['Your Daily Free Mix · '+date,'为你精选的每日挑战 · '+date],q:bank};
-  seed=hash(date+':viralquiz-free-mix-v1');
-  const random=rng(seed);
-  round=selected.map(q=>({q,opts:shuffle(q[2].map((a,i)=>({a,i})),random)}));
-  quizClockStop();n=score=streak=bestStreak=0;counts=[0,0,0];picked=-1;saved=false;quickTimeOuts=0;
-  trackGame('daily-free-mix','start');quiz();
+ const date=dailyPerthDay();
+ const groups=data.filter(g=>["logic","trivia","visual"].includes(g.id))
+   .concat([{id:"featured",q:FREE_FEATURED_QUESTIONS}]);
+ adaptiveDailyDeck=VQAdaptiveDaily.create(groups,date,dailyDeviceMixSeed());
+ if(!adaptiveDailyDeck)return aiDailyUnavailable();
+ adaptiveDailyNow=adaptiveDailyDeck.next();
+ if(!adaptiveDailyNow)return aiDailyUnavailable();
+ adaptiveDailyOutcome=null;adaptiveDailyStarted=performance.now();
+ kind="daily-adaptive";
+ game={id:"daily-adaptive",
+   title:["Adaptive Daily Challenge · "+date,"每日智能挑战 · "+date],
+   q:groups.flatMap(g=>g.q)};
+ const random=rng(hash(date+":"+dailyDeviceMixSeed()+":adaptive-options"));
+ const first=adaptiveDailyNow.q;
+ round=[{q:first,opts:shuffle(first[2].map((a,i)=>({a,i})),random)}];
+ quizClockStop();n=score=streak=bestStreak=0;counts=[0,0,0];picked=-1;saved=false;quickTimeOuts=0;
+ trackGame(kind,"start");quiz();
+}
+function adaptiveDailyAddNext(){
+ if(kind!=="daily-adaptive"||!adaptiveDailyDeck||n>=4)return;
+ const nextItem=adaptiveDailyDeck.next(adaptiveDailyOutcome);
+ if(!nextItem)return;
+ adaptiveDailyNow=nextItem;
+ const random=rng(hash(dailyDeviceMixSeed()+":"+dailyPerthDay()+":level:"+n));
+ const q=nextItem.q;
+ round.push({q,opts:shuffle(q[2].map((a,i)=>({a,i})),random)});
+ adaptiveDailyStarted=performance.now();
+ adaptiveDailyOutcome=null;
 }
 /**
  * Today's fallback rotates existing, already-published general-audience AI
