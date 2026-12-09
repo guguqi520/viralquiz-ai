@@ -26,7 +26,13 @@ class PublicLibraryWebTests(unittest.TestCase):
         self.assertTrue(build_site.public_file(ROOT/"free-library.html"))
         self.assertIn("free-library.html",build_site.VERIFY_FILES)
         self.assertIn('free-catalog/',page)
-        self.assertIn('crypto.subtle.digest("SHA-256"',page)
+        script=(ROOT/"free-library-player.js").read_text(encoding="utf-8")
+        self.assertIn('crypto.subtle.digest("SHA-256"',script)
+        self.assertIn('src="free-library-player.js?v=1"',page)
+        for count in (5,10,20):
+            self.assertIn(f'data-count="{count}"',page)
+        self.assertIn('id="language"',page)
+        self.assertIn('id="timer"',page)
         self.assertIn('cache:"no-cache"',page)
         self.assertIn("More than five questions",home)
         self.assertNotIn("stripe.checkout",page.lower())
@@ -35,17 +41,19 @@ class PublicLibraryWebTests(unittest.TestCase):
         self.assertNotIn("premium_private",page)
         self.assertNotIn("OPENAI_API_KEY",page)
 
-    def test_library_browser_inline_javascript_parses(self):
+    def test_library_browser_script_parses_and_remains_public_only(self):
         if not shutil.which("node"):
             self.skipTest("Node is unavailable")
-        html=(ROOT/"free-library.html").read_text(encoding="utf-8")
-        snippets=re.findall(r"<script>(.*?)</script>",html,re.I|re.S)
-        self.assertEqual(len(snippets),1)
-        with tempfile.TemporaryDirectory() as directory:
-            source=Path(directory)/"browser.js"
-            source.write_text(snippets[0],encoding="utf-8")
-            result=subprocess.run(["node","--check",str(source)],capture_output=True,text=True)
+        script=ROOT/"free-library-player.js"
+        result=subprocess.run(["node","--check",str(script)],capture_output=True,text=True)
         self.assertEqual(result.returncode,0,result.stderr)
+        code=script.read_text(encoding="utf-8")
+        self.assertIn("setInterval(timerTick,250)",code)
+        self.assertIn("roundSize=5",code)
+        self.assertIn("lang=1-lang",code)
+        self.assertIn("function remaining()",code)
+        for forbidden in ("sk_live_", "OPENAI_API_KEY", "supabase.co", "stripe.checkout", "adult-questions.json"):
+            self.assertNotIn(forbidden,code)
 
     def test_build_shards_only_published_free_and_verify_live_bytes(self):
         with tempfile.TemporaryDirectory() as temporary:
