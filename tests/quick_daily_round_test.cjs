@@ -53,7 +53,7 @@ assert.equal(new Set([...a,...c].map(q=>q[0])).size,10,
  "29 archived AI questions can provide consecutive five-question days without duplication.");
 assert.notDeepEqual(a.map(q=>q[0]),c.map(q=>q[0]));
 assert.equal(selector([],date).length,0);
-assert.deepEqual(selector(payload.questions,"not-a-date"),[]);
+assert.equal(selector(payload.questions,"not-a-date").length,0);
 
 const index=fs.readFileSync(path.join(root,"index.html"),"utf8");
 const daily=fs.readFileSync(path.join(root,"daily.js"),"utf8");
