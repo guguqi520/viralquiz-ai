@@ -180,7 +180,7 @@ async function deal(version=loadId){
    if(version!==loadId)return;
    unseen=bank.filter(item=>!seen.has(item.id));
   }
-  round=shuffle(unseen).slice(0,count);
+  round=VQFreeRoundSelection.pick(unseen,count);
   if(round.length<count){
    seen=new Set(round.map(item=>item.id));
    for(const item of shuffle(bank)){
