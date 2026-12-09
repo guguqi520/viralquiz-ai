@@ -29,7 +29,8 @@
    if(!group||!ids.includes(group.id)||!Array.isArray(group.q))continue;
    for(const q of group.q){
     if(!valid(q))continue;
-    const key=JSON.stringify([q[0].trim().normalize("NFKC").toLowerCase(),q[2],q[3]]);
+    const key=q[0].normalize("NFKC").trim().replace(/\s+/g," ").toLowerCase();
+    // A changed answer order or category must not replay the same stem in one round.
     if(seen.has(key))continue;
     seen.add(key);
     entries.push({q,category:group.id,level:classify(q,group.id),key});
