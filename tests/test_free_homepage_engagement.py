@@ -88,7 +88,7 @@ class FreeHomepageEngagementTests(unittest.TestCase):
         self.assertNotIn("Last new AI publication", markup)
         self.assertIn("Try five more", markup)
         self.assertIn("再挑战五题", markup)
-        self.assertIn('daily.js?v=3.10', SOURCE)
+        self.assertIn('daily.js?v=3.11', SOURCE)
         player_home = SOURCE.split("function home(){", 1)[1].split("function start(id,s)", 1)[0]
         for forbidden in ("adaptive timed", "自适应", "答得快就换题型",
                           "not newly generated", "并非今天", "基础免费题库："):
