@@ -51,6 +51,7 @@ on:
       - 'general_daily_publication.py'
       - 'tests/test_daily_deploy.py'
       - 'tests/test_mobile_pwa.py'
+      - 'tests/pwa_install_test.cjs'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
   workflow_call:
@@ -108,6 +109,7 @@ jobs:
           python -m unittest discover -s tests -p 'test_daily*.py'
           python -m unittest tests.test_free_homepage_engagement -v
           python -m unittest tests.test_mobile_pwa -v
+          node tests/pwa_install_test.cjs
           python -m unittest tests.test_free_library_web -v
           node tests/free_library_player_test.cjs
           node tests/free_library_lazy_deck_test.cjs
