@@ -54,7 +54,7 @@ def validate_general_publication(root: Path, status: dict) -> None:
     for q in rows:
         if (not isinstance(q, list) or len(q) != 4 or not all(
                 isinstance(x, str) and x.strip() and len(x) <= 350 and
-                not any(c in x for c in "<>&|\\r\\n") for x in q[:2])
+                not any(c in x for c in ("<", ">", "&", "|", chr(13), chr(10))) for x in q[:2])
                 or not isinstance(q[2], list) or len(q[2]) != 4 or
                 type(q[3]) is not int or q[3] not in range(4) or
                 not all(isinstance(v, str) and v.count("|") == 1 and
