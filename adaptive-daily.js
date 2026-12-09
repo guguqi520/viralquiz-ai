@@ -41,7 +41,7 @@
   const rng=random(hash("adaptive-v1:"+day+":"+visitor));
   const tie=new Map(entries.map(item=>[item.key,rng()]));
   const used=new Set(),trace=[];
-  let level=3,previous=null,lastCategory=null;
+  let level=4,previous=null,lastCategory=null;
   function next(outcome){
    if(trace.length>=5)return null;
    let signal="opening";
