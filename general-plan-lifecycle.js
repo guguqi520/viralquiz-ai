@@ -26,7 +26,7 @@ function previewTransition(current,target,opts){
   if(!opts||typeof opts!=="object"||Array.isArray(opts))
     return safeResult("invalid_options");
   const status=typeof opts.status==="string"?opts.status:"unknown";
-  if(!new Set(["free","active","expired","canceled"]).has(status))
+  if(!new Set(["free","active","expired","canceled","unknown"]).has(status))
     return safeResult("invalid_status");
   if(opts.refunded===true||opts.disputed===true||
      opts.paymentFailed===true||opts.suppressed===true)
