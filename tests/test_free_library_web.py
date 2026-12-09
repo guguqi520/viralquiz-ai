@@ -25,7 +25,7 @@ class PublicLibraryWebTests(unittest.TestCase):
         self.assertIn('href="free-library.html"',home)
         self.assertTrue(build_site.public_file(ROOT/"free-library.html"))
         self.assertIn("free-library.html",build_site.VERIFY_FILES)
-        self.assertIn('free-catalog/',page)
+        self.assertIn('free-catalog/',(ROOT/"free-library-player.js").read_text(encoding="utf-8"))
         script=(ROOT/"free-library-player.js").read_text(encoding="utf-8")
         self.assertIn('crypto.subtle.digest("SHA-256"',script)
         self.assertIn('src="free-library-player.js?v=1"',page)
