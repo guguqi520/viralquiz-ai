@@ -55,6 +55,7 @@ def _rows(root: Path):
     if ai.get("source")!="openai" or not isinstance(ai.get("questions"),list):
         raise ValueError("Unverified published free AI catalog")
     groups=[]
+    non_scored_count=0
     for group in base:
         if (not isinstance(group,dict) or
             not isinstance(group.get("id"),str) or
@@ -63,10 +64,17 @@ def _rows(root: Path):
             raise ValueError("Bad free category")
         if group["id"]=="adult" or group["id"].startswith("premium"):
             raise ValueError("Non-free bank accidentally present")
+        if group["id"]=="personality":
+            # Non-scored preference questions have no answer index.
+            # Keep them in their separate existing entertainment renderer.
+            non_scored_count+=len(group["q"])
+            continue
+        if group["id"] not in ("logic","trivia","visual"):
+            raise ValueError("Unexpected scored public category")
         groups.append((group["id"],group["q"],"published_base"))
     groups.append(("featured",featured,"published_featured"))
     groups.append(("ai",ai["questions"],"published_ai"))
-    return groups
+    return groups,non_scored_count
 
 
 def fingerprint(q):
@@ -85,7 +93,7 @@ def stage(root: Path,output: Path,shard_size: int=SHARD_SIZE):
         raise FileExistsError("Staging output must be new")
     if type(shard_size) is not int or not 10<=shard_size<=250:
         raise ValueError("Invalid shard batch size")
-    groups=_rows(root)
+    groups,non_scored_count=_rows(root)
     categories={}
     seen=set()
     duplicates=0
@@ -111,6 +119,7 @@ def stage(root: Path,output: Path,shard_size: int=SHARD_SIZE):
         "contains_premium":False,"contains_adult":False,
         "newly_generated_today":False,"publication_authorized":False,
         "question_count":count,"excluded_exact_duplicate_rows":duplicates,
+        "excluded_non_scored_personality_rows":non_scored_count,
         "shard_size":shard_size,"categories":{},
     }
     prepared=[]
@@ -148,6 +157,7 @@ def stage(root: Path,output: Path,shard_size: int=SHARD_SIZE):
     return {
         "status":manifest["status"],"question_count":count,
         "exact_duplicate_excluded":duplicates,
+        "non_scored_personality_kept_separate":non_scored_count,
         "shard_count":len(prepared),"category_count":len(categories),
         "output_not_deployed":True,
         "contains_adult":False,"contains_premium":False,
