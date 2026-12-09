@@ -11,6 +11,7 @@ on:
       - '*.js'
       - 'tests/featured_free_challenge_test.cjs'
       - 'tests/featured_progression_test.cjs'
+      - 'tests/visual_arcade_test.cjs'
       - 'tests/quiz_coach_test.cjs'
       - '*.css'
       - 'monetization-config.json'
@@ -102,6 +103,7 @@ jobs:
           node tests/quick_daily_round_test.cjs
           node tests/featured_free_challenge_test.cjs
           node tests/featured_progression_test.cjs
+          node tests/visual_arcade_test.cjs
           node tests/quiz_coach_test.cjs
           node tests/general_daily_publication_test.cjs
           python -m unittest tests.test_premium_browser_gate -v
