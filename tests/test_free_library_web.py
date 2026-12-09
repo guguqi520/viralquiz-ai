@@ -1,0 +1,69 @@
+"""Actual Pages build must ship SHA-verifiable public-only Free category shards.
+
+This test uses the repository's existing published sources. It performs no
+network access, no generation, no adult/Premium publication or write to main.
+"""
+from pathlib import Path
+from urllib.parse import urlsplit
+import hashlib
+import json
+import re
+import tempfile
+import unittest
+
+import build_site
+
+ROOT=Path(__file__).resolve().parents[1]
+
+
+class PublicLibraryWebTests(unittest.TestCase):
+    def test_link_and_page_are_scoped_to_free(self):
+        home=(ROOT/"index.html").read_text(encoding="utf-8")
+        page=(ROOT/"free-library.html").read_text(encoding="utf-8")
+        self.assertIn('href="free-library.html"',home)
+        self.assertTrue(build_site.public_file(ROOT/"free-library.html"))
+        self.assertIn("free-library.html",build_site.VERIFY_FILES)
+        self.assertIn('free-catalog/',page)
+        self.assertIn('crypto.subtle.digest("SHA-256"',page)
+        self.assertIn('cache:"no-cache"',page)
+        self.assertIn("More than five questions",home)
+        self.assertNotIn("stripe.checkout",page.lower())
+        self.assertNotIn("supabase.co",page)
+        self.assertNotIn("adult-questions.json",page)
+        self.assertNotIn("premium_private",page)
+        self.assertNotIn("OPENAI_API_KEY",page)
+
+    def test_build_shards_only_published_free_and_verify_live_bytes(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            output=Path(temporary)/"site"
+            sha="a"*40
+            deploy=build_site.build(ROOT,output,sha)
+            self.assertIn("free-library.html",deploy["files"])
+            self.assertIn("free-catalog/manifest.json",deploy["files"])
+            catalog=json.loads((output/"free-catalog/manifest.json").read_text())
+            self.assertEqual(catalog["audience"],"free")
+            self.assertFalse(catalog["contains_premium"])
+            self.assertFalse(catalog["contains_adult"])
+            self.assertFalse(catalog["publication_authorized"])
+            self.assertGreater(catalog["question_count"],500)
+            self.assertNotIn("personality",catalog["categories"])
+            count=0
+            for category,spec in catalog["categories"].items():
+                for pointer in spec["shards"]:
+                    rel="free-catalog/"+pointer["name"]
+                    self.assertIn(rel,deploy["files"])
+                    raw=(output/rel).read_bytes()
+                    self.assertEqual(hashlib.sha256(raw).hexdigest(),pointer["sha256"])
+                    count+=pointer["count"]
+            self.assertEqual(count,catalog["question_count"])
+            def fetch(url):
+                path=urlsplit(url).path.removeprefix("/")
+                # Public Pages expects URL path at the root of the site.
+                return (output/path).read_bytes()
+            result=build_site.verify("https://example.test/",output,attempts=1,delay=0,fetch=fetch)
+            self.assertIn("free-catalog/manifest.json",result["verified_files"])
+            self.assertIn("free-library.html",result["verified_files"])
+
+
+if __name__=="__main__":
+    unittest.main()
