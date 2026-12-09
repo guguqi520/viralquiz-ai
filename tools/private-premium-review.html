@@ -22,8 +22,8 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f6fa;border-radius
 <h1>普通 Premium 私有题目 · 本地审核</h1>
 <p class="notice">此工具只在本地浏览器处理你选择的文件；不上传数据、不连接 Stripe、Supabase 或 OpenAI。这里的 PASS/APPROVE 仅为人工审核记录，不会自动发表或写入数据库。不要把私人题目或导出的审核文件上传到公开 GitHub。</p>
 <fieldset id="filebox">
-<legend>载入同一批次的两份本地文件</legend>
-<label>1. 私有候选题 JSON（恰好 50 道）<input type="file" id="candidates" accept=".json,application/json"></label>
+<legend>载入私有试点（1–8题）或正式候选批次（50题）的两份本地文件</legend>
+<label>1. 私有候选题 JSON（1–8 或 50 道）<input type="file" id="candidates" accept=".json,application/json"></label>
 <label>2. 由 general_private_review_template.py 生成的 PENDING 审核 JSON<input type="file" id="template" accept=".json,application/json"></label>
 <button type="button" id="load">仅在本地打开</button>
 <p class="muted" id="loadstatus">尚未载入。原始题目与答案不会被保存到网页或导出的审核文件中。</p>
@@ -66,9 +66,9 @@ async function readJson(input){
  return JSON.parse(await file.text());
 }
 function valid(){
- return Array.isArray(questions)&&questions.length===50&&
+ return Array.isArray(questions)&&(questions.length===50||(questions.length>=1&&questions.length<=8))&&
   review&&review.content_bank==="general_content"&&
-  Array.isArray(review.reviews)&&review.reviews.length===50&&
+  Array.isArray(review.reviews)&&review.reviews.length===questions.length&&
   review.reviews.every((r,i)=>r&&r.position===i&&
     typeof r.question_id==="string"&&
     typeof r.candidate_sha256==="string"&&/^[a-f0-9]{64}$/.test(r.candidate_sha256)&&
@@ -103,8 +103,8 @@ function line(container,text){
 }
 function render(){
  const q=questions[index],r=review.reviews[index];
- el("counter").textContent="第 "+(index+1)+" / 50 题 · ID "+r.question_id;
- el("progress").textContent="已决定 "+review.reviews.filter(x=>x.decision!=="PENDING").length+" / 50";
+ el("counter").textContent="第 "+(index+1)+" / "+questions.length+" 题 · ID "+r.question_id;
+ el("progress").textContent="已决定 "+review.reviews.filter(x=>x.decision!=="PENDING").length+" / "+questions.length;
  el("question").textContent=String(q.question[0]);
  el("translation").textContent=String(q.question[1]);
  el("options").replaceChildren();
@@ -130,19 +130,19 @@ function render(){
  el("decision").value=r.decision;
  el("notes").value=r.review_notes||"";
  el("previous").disabled=index===0;
- el("next").textContent=index===49?"保存本题":"保存并下一道";
+ el("next").textContent=index===questions.length-1?"保存本题":"保存并下一道";
 }
 el("load").addEventListener("click",async()=>{
  try{
   const [c,t]=await Promise.all([readJson(el("candidates")),readJson(el("template"))]);
   questions=c?.questions;review=t;index=0;
   if(c?.audience!=="premium"||!valid())throw Error("候选题与审核模板格式不符");
-  el("loadstatus").textContent="已载入 50 道普通题；数据仅在本地内存中。";
+  el("loadstatus").textContent="已载入 "+questions.length+" 道普通题；仅在本地内存中。";
   el("editor").hidden=false;render();tell("");
  }catch(e){questions=null;review=null;el("editor").hidden=true;el("loadstatus").textContent="载入失败："+e.message}
 });
 el("previous").addEventListener("click",()=>{if(saveCurrent()){index=Math.max(0,index-1);render()}});
-el("next").addEventListener("click",()=>{if(saveCurrent()){index=Math.min(49,index+1);render()}});
+el("next").addEventListener("click",()=>{if(saveCurrent()){index=Math.min(questions.length-1,index+1);render()}});
 el("export").addEventListener("click",()=>{
  if(!saveCurrent())return;
  const doc=JSON.stringify(review,null,2)+"\n";
