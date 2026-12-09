@@ -50,5 +50,5 @@ class BillingEvidenceTests(unittest.TestCase):
  def test_malformed_ledger_is_not_a_bypass(self):
   p=evidence()
   for value in (None,"none",[None],{"status":"ok"}):
-   self.assertFalse(check(p,value)["verified_paid_period"])
+   self.assertFalse(examine(user_id="user-a",plan_id="general_premium_monthly",proof=p,suppressions=value,now=NOW)["verified_paid_period"])
 if __name__=="__main__":unittest.main()
