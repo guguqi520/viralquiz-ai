@@ -66,7 +66,7 @@ class FreeHomepageEngagementTests(unittest.TestCase):
         daily = (ROOT / "daily.js").read_text(encoding="utf-8")
         markup = daily.split("function dailyHomeMarkup(){", 1)[1].split(
             "function dailyRenderHome(){", 1)[0]
-        ]
+        )
         for forbidden in ("Perth time", "珀斯时间", "Perth date", "珀斯日期",
                           "Western Australia", "用户所在地", "Your location"):
             self.assertNotIn(forbidden, markup)
