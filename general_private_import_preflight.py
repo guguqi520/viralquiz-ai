@@ -12,6 +12,7 @@ from pathlib import Path
 import re
 
 from question_growth import ROOT, clean, load_private_history, load_config, assess_batch
+from premium_learning_content import validate_ladder
 
 CHECKS = ("fact_check", "translation_check", "answer_check", "source_check", "play_value_check")
 SAFE_ID = re.compile(r"^gq-[a-z0-9][a-z0-9-]{6,63}$")
@@ -97,6 +98,14 @@ def prepare_private_import(candidates: Path, review: Path, history: Path,
                 any(not isinstance(value, str) or not value.strip() for value in pair)
                 for pair in options):
             raise ValueError("Four nonempty bilingual options are required")
+        # Tiered hints must survive private import; otherwise the Premium
+        # learning experience would silently lose the paid teaching value.
+        validate_ladder(row)
+        sources = row.get("sources")
+        if (not isinstance(sources,list) or not 1 <= len(sources) <= 3
+                or any(not isinstance(url,str) or not url.startswith("https://")
+                       for url in sources)):
+            raise ValueError("Reviewed HTTPS method sources required")
         # In-memory DB shape only, deliberately never persisted or printed.
         approved.append({
             "question_id": qid, "audience": "general",
@@ -106,6 +115,9 @@ def prepare_private_import(candidates: Path, review: Path, history: Path,
             "correct_index": row["correct"],
             "explanation_en": explanation[0],
             "explanation_zh": explanation[1],
+            "hints_en": [hint[0] for hint in row["hints"]],
+            "hints_zh": [hint[1] for hint in row["hints"]],
+            "source_urls": sources,
             "editorial_status": "pending_review", "is_published": False,
         })
     staged = False
