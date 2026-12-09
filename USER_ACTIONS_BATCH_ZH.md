@@ -1,5 +1,16 @@
 # ViralQuiz｜集中处理清单（每次只需一次人工操作会话）
 
+## 2026-12-09 普通 Premium 私有审核提速：本轮开发已验证
+
+- 增加 `general_private_review_template.py`：对 50 道普通 Premium 候选，生成**50 个 PENDING 决定、固定题目哈希和稳定 gq ID**；禁止覆盖已有审核文件，禁止将私人候选或审核文件写入公开仓库。
+- 增强 `general_private_import_preflight.py --private-output`：只有完整的五项人工 PASS 和审稿决定、50 题质量门槛、内容哈希、双语 Schema 结构均通过，才在**私有本地路径**创建待入库 JSON；默认不写输出，绝不连接数据库；输出含完整私人候选正文，不得发布到 GitHub。
+- 新增 `tools/private-premium-review.html`：在本地浏览器打开私有候选 JSON 和模板，逐题查看双语题目、选项、正确答案、解释及来源，记录人工审核并导出 JSON；代码不执行网络请求、不自动批准。
+- `tools/PRIVATE_PREMIUM_REVIEW_ZH.md` 已提供完整离线操作路径和安全限制。新增的审核模板、私有待入库及浏览器 UI 安全测试已通过 [题库自动 CI 48212759837](https://github.com/guguqi520/viralquiz-ai/actions/runs/48212759837)。**这只是工具准备成功，不代表已有50道通过人工审核的新题。**
+- 加速原则：从今后优先推进真实可审核原创内容及免费候选 162 题的人工交接，不再反复建立等价的 deny-only 接口。原普通 Premium 已安装数据库仍为0题；没有产生 OpenAI 费用、数据库写入、访问授权或 Live 收费。
+- 定时开发巡检已更新优先级，仍为每小时执行一次。需人工审稿和生产权限批准的动作集中到后续单次清单，不擅自绕过。
+
+
+
 ## 2026-12-09 独立普通 Premium 只读 API 骨架上线（锁定状态，已验证）
 
 - 已新增并部署 Sydney Supabase Edge Function `general-premium-content-read` **版本 1 ACTIVE**。与 `general-billing-test-sample` 分离；使用项目 GoTrue `/auth/v1/user` 验证真实登录会话，不解码未验证 JWT 授权。
