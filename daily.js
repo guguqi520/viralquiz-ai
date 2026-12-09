@@ -122,13 +122,31 @@ function aiDailyUnavailable(){
   mode='aiDailyUnavailable';
   app.innerHTML=`<section class="panel"><button class="secondary" onclick="home()">← ${t('Home','首页')}</button><h1>${t('The daily batch is not ready','每日新题暂未就绪')}</h1><p>${t('Please try again later, or explore the published question bank.','请稍后再试，也可以先探索已发布的题库。')}</p><button onclick="aiStart()">${t('Explore the full AI bank','探索完整AI题库')}</button></section>`;
 }
+// Anonymous per-device mix identity. Local-only; never submitted to a server.
+// Losing local storage simply resets the mix without blocking free play.
+let deviceMixSeed=null;
+function dailyDeviceMixSeed(){
+  if(deviceMixSeed)return deviceMixSeed;
+  try{
+    const saved=localStorage.getItem('vqFreeMixSeedV1');
+    if(typeof saved==='string'&&/^[a-zA-Z0-9_-]{12,80}$/.test(saved))
+      return deviceMixSeed=saved;
+  }catch{}
+  const bytes=new Uint8Array(12);
+  if(typeof crypto!=='undefined'&&typeof crypto.getRandomValues==='function')
+    crypto.getRandomValues(bytes);
+  else for(let i=0;i<bytes.length;i++)bytes[i]=Math.floor(Math.random()*256);
+  deviceMixSeed=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+  try{localStorage.setItem('vqFreeMixSeedV1',deviceMixSeed)}catch{}
+  return deviceMixSeed;
+}
 function dailyFeaturedStart(){
   // Every configured calendar day has a stable general-audience five-question mix.
   // This is a rotation of ALREADY PUBLISHED questions, never AI generation.
-  const date=dailyPerthDay(),featuredGroups=data.map(g=>g.id==='logic'?{...g,q:FREE_FEATURED_QUESTIONS}:g),selected=dailyFreeMix(featuredGroups,date);
+  const date=dailyPerthDay(),featuredGroups=data.map(g=>g.id==='logic'?{...g,q:FREE_FEATURED_QUESTIONS}:g),selected=dailyFreeMix(featuredGroups,date,dailyDeviceMixSeed());
   if(selected.length!==5)return aiDailyUnavailable();
   const bank=data.filter(g=>['logic','trivia','visual'].includes(g.id)).flatMap(g=>g.q).concat(FREE_FEATURED_QUESTIONS);
-  kind='random';game={id:'random',title:['Daily Free Mix · '+date,'每日免费精选 · '+date],q:bank};
+  kind='random';game={id:'random',title:['Your Daily Free Mix · '+date,'为你精选的每日挑战 · '+date],q:bank};
   seed=hash(date+':viralquiz-free-mix-v1');
   const random=rng(seed);
   round=selected.map(q=>({q,opts:shuffle(q[2].map((a,i)=>({a,i})),random)}));
