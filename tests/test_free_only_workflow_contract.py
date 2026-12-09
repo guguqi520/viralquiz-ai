@@ -37,6 +37,19 @@ class FreeOnlyWorkflowContractTests(unittest.TestCase):
         self.assertIn("drafts/free-fifty-${DAY}.json", JOB)
         self.assertNotIn("date -u +%Y-%m-%d", JOB)
 
+    def test_incomplete_paid_batches_are_recoverable_but_never_published(self):
+        self.assertIn("free-fifty-partial-recovery-unreviewed", JOB)
+        self.assertIn("drafts/free-fifty-recovery-*.json", JOB)
+        self.assertIn("steps.generate.outcome == 'failure'", JOB)
+        self.assertIn("if-no-files-found: ignore", JOB)
+        self.assertIn("INCOMPLETE_FREE_AI_DRAFT_RECOVERY_NOT_PUBLISHABLE", GENERATOR)
+        self.assertIn('"requires_manual_recovery_review": True', GENERATOR)
+        self.assertIn('"publication_authorized": False', GENERATOR)
+        self.assertIn("recovery.unlink(missing_ok=True)", GENERATOR)
+        review=(ROOT/"free_ai_draft_review_export.py").read_text()
+        self.assertIn('source.name not in ("free-daily-ai-"', review)
+        self.assertNotIn('free-fifty-recovery-', review)
+
     def test_candidate_output_is_not_published_to_website(self):
         self.assertIn("actions/upload-artifact", JOB)
         self.assertIn("retention-days: 7", JOB)
