@@ -15,6 +15,7 @@ on:
       - 'tests/fortune_play_test.cjs'
       - 'tests/test_free_homepage_engagement.py'
       - 'tests/test_free_library_web.py'
+      - 'tests/free_library_player_test.cjs'
       - 'tests/test_general_growth_lifecycle.py'
       - 'tests/test_general_plan_isolation.py'
       - 'tests/quick_daily_round_test.cjs'
@@ -104,6 +105,7 @@ jobs:
           python -m unittest discover -s tests -p 'test_daily*.py'
           python -m unittest tests.test_free_homepage_engagement -v
           python -m unittest tests.test_free_library_web -v
+          node tests/free_library_player_test.cjs
           python -m unittest tests.test_adsense_readiness -v
           python adsense_readiness.py
           node tests/smart_deck_dedupe_test.cjs
