@@ -110,6 +110,17 @@ jobs:
             ${{ runner.temp }}/free-review/free-ai-review.csv
           retention-days: 7
           if-no-files-found: error
+      # A later paid request can fail after earlier batches already succeeded.
+      # Recovery is a private artifact ONLY, with a distinct non-publishable
+      # status that all ordinary editorial/release gateways reject.
+      - name: Preserve validated partial drafts on a failed paid attempt
+        if: always() && steps.generate.outcome == 'failure' && steps.reserve.outcome == 'success'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: free-fifty-partial-recovery-unreviewed
+          path: drafts/free-fifty-recovery-*.json
+          retention-days: 7
+          if-no-files-found: ignore
       - name: Mark failed single paid attempt for owner review without retry
         if: always() && steps.reserve.outcome == 'success' && steps.generate.outcome == 'failure'
         run: |
