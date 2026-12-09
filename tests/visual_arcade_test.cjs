@@ -9,7 +9,7 @@ const render={innerHTML:""};
 const timer={textContent:"",classList:{toggle(){}}};
 const ctx={window:null,app:render,mode:"home",t:(a)=>a,
  document:{getElementById:id=>id==="vq-visual-time"?timer:null},
- VQQuizClock:{createQuizCountdown:({onTick,onExpire,seconds})=>({start(){onTick(seconds);this.expire=onExpire},stop(){}})},
+ VQQuizClock:{createQuizCountdown:({onTick,onExpire,seconds})=>({start(){onTick(seconds);this.expire=onExpire},stop(){},remaining(){return seconds;}})},
  trackGame(){},quizClockStop(){},home(){}};
 ctx.window=ctx;
 vm.createContext(ctx);
@@ -40,6 +40,10 @@ assert(!/fetch\s*\(|https?:\/\//.test(source),"Arcade needs no API or remote ass
 arcade.start();
 assert.equal(ctx.mode,"visualArcade");
 assert(render.innerHTML.includes("VISUAL ARCADE"));
+const firstQuestion=render.innerHTML;
+arcade.relabel();
+assert.equal(render.innerHTML,firstQuestion,"Changing language must not change question or reset progress.");
+
 for(let n=0;n<5;n++){
  const question=arcade.items.find(q=>render.innerHTML.includes(q.prompt[0]));
  assert(question);
@@ -49,5 +53,10 @@ for(let n=0;n<5;n++){
 }
 assert.equal(ctx.mode,"visualArcadeResult");
 assert(render.innerHTML.includes("5/5"));
+arcade.renderResult();
+assert(render.innerHTML.includes("5/5"),"Language rerender must preserve the result.");
+assert(html.includes("mode==='visualArcade'?VQVisualArcade.relabel()"));
+assert(html.includes("mode==='visualArcadeResult'?VQVisualArcade.renderResult()"));
+assert(source.includes("Math.random()*(i+1)"),"Unbiased Fisher-Yates shuffle expected.");
 arcade.stop();
 console.log("PASS: 15 accessible visual arcade puzzles, five-question scoring, safe local-only operation.");
