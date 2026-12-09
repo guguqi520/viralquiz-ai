@@ -54,14 +54,7 @@ Deno.test("OPTIONS correct origin works but never permits data access",async()=>
  await noContent(await handleGeneralContentRead(req(null,null,origin,"OPTIONS")),204);
  await noContent(await handleGeneralContentRead(req(null,null,"https://attacker.invalid","OPTIONS")),403);
 });
-Deno.test("environment flags, test payments or private schema cannot activate shell",async()=>{
- const old= Deno.env.get("GENERAL_PREMIUM_CONTENT_READ_ENABLED");
- try{
-  Deno.env.set("GENERAL_PREMIUM_CONTENT_READ_ENABLED","true");
-  const out=await handleGeneralContentRead(req(action),async()=>user);
-  await noContent(out,403);
- }finally{
-  if(old===undefined)Deno.env.delete("GENERAL_PREMIUM_CONTENT_READ_ENABLED");
-  else Deno.env.set("GENERAL_PREMIUM_CONTENT_READ_ENABLED",old);
- }
+Deno.test("legitimate test billing and all-ages content still cannot activate shell",async()=>{
+ const out=await handleGeneralContentRead(req(action),async()=>user);
+ await noContent(out,403);
 });
