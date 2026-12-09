@@ -79,15 +79,41 @@ class FiftyMaterializeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"Untrusted"):
             self.materialize()
 
+    def test_partial_approved_batch_uses_previously_published_fillers(self):
+        originals=list(self.packet["general_questions"])
+        self.packet["general_questions"]=originals[:2]
+        self.packet["approved_count"]=2
+        existing=[[f"Published existing puzzle {i}?", f"已公开的普通题第{i}题？",
+                   ["A|甲","B|乙","C|丙","D|丁"],0] for i in range(9)]
+        (self.root/"ai-questions.json").write_text(json.dumps({
+            "source":"openai","questions":existing},ensure_ascii=False))
+        result=self.materialize()
+        self.assertEqual(result["approved_added_to_proposed_bank"],2)
+        daily=json.loads((self.output/"daily-questions.json").read_text())
+        self.assertEqual(len(daily["general"]),5)
+        self.assertEqual(len([q for q in daily["general"] if q in existing]),3)
+        state=json.loads((self.output/"daily-status.json").read_text())
+        self.assertEqual(state["new_general_count"],2)
+        self.assertEqual(state["reused_public_general_count"],3)
+        self.assertEqual(state["counts"],{"general":5})
+        bank=json.loads((self.output/"ai-questions.json").read_text())
+        self.assertEqual(len(bank["questions"]),11)
+
     def test_reject_wrong_count_and_bad_id(self):
         originals=list(self.packet["general_questions"])
-        self.packet["general_questions"]=originals[:4]
-        self.packet["approved_count"]=4
-        with self.assertRaisesRegex(ValueError,"Five to fifty"):
+        self.packet["general_questions"]=[]
+        self.packet["approved_count"]=0
+        with self.assertRaisesRegex(ValueError,"One to fifty"):
             self.materialize()
         self.packet["general_questions"]=originals+[originals[0]]
         self.packet["approved_count"]=6
         with self.assertRaisesRegex(ValueError,"repeated approved"):
+            self.materialize()
+
+    def test_partial_needs_existing_five_available(self):
+        self.packet["general_questions"]=self.packet["general_questions"][:2]
+        self.packet["approved_count"]=2
+        with self.assertRaisesRegex(ValueError,"Not enough previously published"):
             self.materialize()
 
     def test_reject_repo_output_and_future_source(self):
