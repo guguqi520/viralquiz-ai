@@ -133,7 +133,7 @@ def prepare_private_import(candidates: Path, review: Path, history: Path,
         # No overwrite, including symlinks and concurrent executions.
         with target.open("x", encoding="utf-8") as f:
             json.dump(package, f, ensure_ascii=False, indent=2)
-            f.write("\\n")
+            f.write("\n")
         staged = True
     return {
         "status": "OFFLINE_PRIVATE_IMPORT_PREFLIGHT_ONLY",
