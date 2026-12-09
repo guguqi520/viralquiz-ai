@@ -1,0 +1,39 @@
+name: PostgreSQL ordinary Live atomic staging fixtures (no Stripe or release)
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/migrations/*_general_live_*.sql'
+      - 'supabase/tests/20261210_general_live_atomic_staging_fixture.sql'
+      - '.github/workflows/general-live-atomic-staging.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  isolated-postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: fixture-only-no-external-db
+          POSTGRES_DB: vq_live_staging_fixture
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d vq_live_staging_fixture"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - name: Run transactional ledger regression in disposable PostgreSQL
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: 5432
+          PGUSER: postgres
+          PGPASSWORD: fixture-only-no-external-db
+          PGDATABASE: vq_live_staging_fixture
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/20261210_general_live_atomic_staging_fixture.sql
