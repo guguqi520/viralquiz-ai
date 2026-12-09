@@ -60,6 +60,37 @@ five:[
 ["No mistakes this time. I am tempted to bring out the harder puzzles now.","这次零失误。我都想给你上点更难的题了。"]
 ]
 };
+// Optional light teasing, aimed at the round rather than the person.
+// Used sparingly, never for personality polls and never in consecutive rounds.
+const playful={
+zero:[
+["Okay, this round was a bit of a disaster. Even the multiple-choice buttons look surprised. Rematch?","好家伙，这局有点菜啊，连选项按钮都看愣了。要不要再来一局找回场子？"],
+["Zero out of five? The questions won this battle. They have not won the war.","五题全军覆没？这局题目赢麻了。不过别急，战争还没结束！"],
+["These five questions really took you for a ride. I have seen kinder warm-ups!","这五道题真是把你绕晕了。说好的热身局，怎么直接变成翻车现场？"],
+["The scoreboard is being brutally honest today. Let us give it a better story next round.","这分数牌今天说话有点不留情面啊。下一局咱们给它改改剧本。"]
+],
+one:[
+["One point! I will not call that a masterclass... but hey, the comeback starts somewhere.","才一分！大师级发挥暂时谈不上，不过逆袭总得有个开头嘛。"],
+["You and these riddles are clearly not best friends yet. One correct answer is a start.","你跟这几道题显然还没混熟。只拿下一道，看来还得多过几招。"],
+["The questions were feeling confident against you today. Shall we ruin their confidence next round?","题目今天有点嚣张啊，只让你答对一题。下一局把它们的气焰压一压？"],
+["One out of five. A tiny victory, but a victory. I am keeping the celebration suitably tiny.","五题只对一题，这成绩有点小菜，不过那一题也确实是你赢了。小小鼓掌一下！"]
+],
+two:[
+["Two out of five—close, but the scoreboard is still teasing you. One more point next round?","五题对两题，差点意思啊。分数牌都想调侃你了，下局多拿一分？"],
+["Not bad... but I am not ordering the championship trophy just yet.","还行还行，不过冠军奖杯先别急着订，咱们还得练练。"],
+["Two points. The brain is warming up; the trophy committee remains unconvinced.","两分到手，脑子开始热起来了。不过奖杯评委会表示：还得再看看。"],
+["Three questions escaped. Shall we chase them down in the next round?","跑掉了三道题！这局有点小翻车，下轮把它们抓回来？"]
+],
+three:[
+["Three correct. Respectable! I will stop teasing you once you get four.","对三题，有两下子！不过还没到让我闭嘴夸你的程度，冲四题？"],
+["You win this round against the questions, three to two. A narrow victory still counts.","三比二险胜题目！赢是赢了，不过这比分看着还挺惊险。"]
+],
+four:[
+["Four out of five. Brilliant... except for that one question waving at you from the corner.","四题全对，厉害！不过角落里那一道错题好像还在冲你招手呢。"],
+["That missing fifth point is being rather cheeky. Want to go get it?","就差那最后一分了！它是不是故意躲着你？要不要把它揪出来？"]
+]
+};
+let previousPlayful=false;
 const trailing={
 streak:[
 ["And that answer streak? Lovely. You were really on a roll.","而且你刚才那波连对，节奏是真的好。"],
@@ -96,7 +127,9 @@ function draw(key,choices){
 }
 function make({score=0,total=5,streak=0,timeouts=0,personality=false}={}){
   const bucket=personality?"personality":String(Math.max(0,Math.min(5,Math.floor(score))));
-  const main=draw(bucket,lines[bucket]);
+  const usePlayful=!personality&&Object.hasOwn(playful,bucket)&&!previousPlayful&&Math.random()<0.3;
+  const main=usePlayful?draw("playful-"+bucket,playful[bucket]):draw(bucket,lines[bucket]);
+  previousPlayful=usePlayful;
   const tag= !personality&&timeouts>0?"timeout":
     !personality&&streak>=3?"streak":null;
   const detail=tag?draw("detail-"+tag,trailing[tag]):["",""];
