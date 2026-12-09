@@ -42,6 +42,15 @@ class PrivateReviewerSafetyTests(unittest.TestCase):
         self.assertIn("questions.length===50",self.js)
         self.assertIn("textContent",self.js)
 
+    def test_private_hint_preview_does_not_auto_approve(self):
+        self.assertIn('id="hint-review" hidden', self.html)
+        self.assertIn('id="hint-steps"', self.html)
+        self.assertIn('q.hints.length===3', self.js)
+        self.assertIn('el("hint-review").hidden=!tiered', self.js)
+        self.assertIn('item.decision="PENDING"', self.js)
+        self.assertNotIn('fetch(', self.js)
+        self.assertNotIn('localStorage', self.js)
+
     def test_script_parses_in_node_without_running(self):
         with tempfile.TemporaryDirectory() as temp:
             script=Path(temp)/"private-review-inline.js"
