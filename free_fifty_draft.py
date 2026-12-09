@@ -152,6 +152,35 @@ def extract(response: dict) -> list:
     return result
 
 
+def preflight(root: Path = ROOT, day: str | None = None) -> dict:
+    """Non-spending readiness check before any budget ledger reservation.
+
+    Does not contact OpenAI or echo credentials. Checks the same local
+    snapshot and request ceilings used by the scheduled generator.
+    """
+    day = day or perth_day()
+    status = inspect(root, day)
+    if not status["can_reserve"]:
+        return {"ready": False, "reason": "budget_or_day_reserved",
+                "paid_request_made": False, "ledger_changed": False}
+    key = os.environ.get("OPENAI_API_KEY", "").strip()
+    if not key.startswith("sk-") or len(key) < 20:
+        return {"ready": False, "reason": "api_key_missing_or_invalid",
+                "paid_request_made": False, "ledger_changed": False}
+    try:
+        bodies = [request(day, i) for i in range(BATCH_COUNT)]
+        known = public_baseline(root)
+        if not known or len(bodies) != BATCH_COUNT:
+            raise ValueError("Free public baseline not usable")
+    except (ValueError, OSError, KeyError, TypeError):
+        return {"ready": False, "reason": "request_or_public_bank_invalid",
+                "paid_request_made": False, "ledger_changed": False}
+    return {"ready": True, "reason": "offline_preflight_passed",
+            "request_batch_count": BATCH_COUNT, "target": TARGET,
+            "max_reserved_usd": RESERVED_DAY_USD,
+            "paid_request_made": False, "ledger_changed": False}
+
+
 def generate(root: Path = ROOT, day: str | None = None, confirm_paid: bool = False, sender=None) -> dict:
     day = day or perth_day()
     if not confirm_paid:
@@ -256,11 +285,12 @@ def generate(root: Path = ROOT, day: str | None = None, confirm_paid: bool = Fal
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["inspect", "reserve", "generate"])
+    parser.add_argument("command", choices=["inspect", "preflight", "reserve", "generate"])
     parser.add_argument("--confirm-paid", action="store_true")
     args = parser.parse_args()
     try:
         if args.command == "inspect": result = inspect()
+        elif args.command == "preflight": result = preflight()
         elif args.command == "reserve": result = reserve()
         else: result = generate(confirm_paid=args.confirm_paid)
         print(json.dumps(result, sort_keys=True))
