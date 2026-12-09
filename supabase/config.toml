@@ -39,3 +39,10 @@ verify_jwt = true
 # No paid access or course unlock; any source user ID comes from verified JWT.
 [functions.general-billing-test-access]
 verify_jwt = true
+
+# Independent all-ages ordinary Premium content boundary.
+# Legacy gateway JWT check is disabled to allow the project's user JWT
+# signing format; this function verifies the bearer against /auth/v1/user.
+# The handler ALWAYS denies content; no TEST receipt or DB API can unlock it.
+[functions.general-premium-content-read]
+verify_jwt = false
