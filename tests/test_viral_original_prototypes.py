@@ -65,11 +65,12 @@ class ViralOriginalPrototypeTests(unittest.TestCase):
         selected={row["mechanic"]:row["options"][row["correct"]][0]
                   for row in second["questions"]}
         from math import comb,factorial
+        from fractions import Fraction
         proof={
             "rectangle-count":str(comb(5,2)*comb(4,2)),
             "nonadjacent-seats":str(comb(5,2)-4),
             "clock-angles":str(abs(120-(90+20/2))).replace(".0","")+"°",
-            "average-speed":str(int(6/(3/30+3/60)))+" km/h",
+            "average-speed":str(6/(Fraction(3,30)+Fraction(3,60)))+" km/h",
             "circular-neighbours":str(comb(6,2)-6),
             "digit-constraints":"643",
             "two-pair-order":str(factorial(5)//4),
