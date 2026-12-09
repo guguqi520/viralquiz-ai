@@ -15,6 +15,14 @@ h1{font-size:clamp(32px,6vw,56px);line-height:1.08;margin:20px 0}h2{font-size:23
 .plan.featured{border:2px solid #b9f77a}.price{font-size:clamp(30px,4vw,43px);font-weight:800;line-height:1.1;margin:6px 0}
 ul{padding-left:20px;flex:1}.notice{border:1px solid #62708d;border-radius:16px;padding:18px;background:#222d43}
 .badge{display:inline-block;border-radius:20px;background:#2c3e54;padding:5px 12px;font-size:12px;color:#e2edfa;font-weight:700;letter-spacing:.02em}
+.lifecycle{margin:28px 0;padding:24px;border:1px solid #526581;border-radius:24px;background:#16223b}
+.lifecycle-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.lifecycle label{display:block;font-weight:700;font-size:14px;margin:12px 0}
+.lifecycle select{display:block;width:100%;padding:13px;margin-top:6px;border-radius:10px;border:1px solid #71809a;background:#0c1020;color:#fff;font:inherit}
+.lifecycle-output{padding:16px;background:#22334e;border:1px solid #60728e;border-radius:14px;margin:16px 0;min-height:110px}
+.lifecycle-output p{margin:4px 0}.small{font-size:13px;color:#c4cee2}.examples{padding-left:21px}
+@media(max-width:760px){.lifecycle-grid{grid-template-columns:1fr}}
+
 button,.link{display:inline-block;background:#b9f77a;color:#152318;padding:12px 18px;font-weight:750;border:0;border-radius:12px;text-decoration:none;min-height:48px}
 button:disabled{opacity:.55;background:#58677d;color:white;cursor:not-allowed}
 footer{margin:35px 0;color:#c2cde2;font-size:13px}
@@ -31,9 +39,87 @@ footer{margin:35px 0;color:#c2cde2;font-size:13px}
 <article class="plan featured"><span class="badge">MAIN PLAN</span><h2>Premium Monthly</h2><p class="price">A$9.99</p><p class="muted">Monthly subscription</p><ul><li>All general Premium puzzles</li><li>Detailed explanations</li><li>Progress and review tools</li></ul><button disabled aria-label="Premium Monthly not yet available">Coming soon</button></article>
 <article class="plan"><h2>Premium Annual</h2><p class="price">A$79.99</p><p class="muted">Annual subscription</p><ul><li>All general Premium features</li><li>Progress and review tools</li><li>Lower effective monthly price</li></ul><button disabled aria-label="Premium Annual not yet available">Coming soon</button></article>
 </div></section>
+<section class="lifecycle" aria-label="Membership changes and illustrative savings">
+<span class="badge">PLAN YOUR MEMBERSHIP</span>
+<h2>Switch plans when it suits you</h2>
+<p class="muted">Compare upgrade or renewal paths before choosing a subscription. All prices, upgrade offers and timing shown here are proposals, not a checkout or a personal eligibility check.</p>
+<p lang="zh-CN">先了解会员如何升级、降级或续费。本页面仅展示未来计划，不能判断您的真实优惠资格，也不会产生付款。</p>
+<div class="lifecycle-grid">
+<label for="current-plan">Current plan / 当前套餐
+<select id="current-plan">
+<option value="free">Free / 免费</option>
+<option value="general_pass_3d">3-Day Pass · A$2.99</option>
+<option value="general_premium_monthly">Monthly · A$9.99</option>
+<option value="general_premium_annual">Annual · A$79.99</option>
+</select></label>
+<label for="next-plan">Want to change to / 希望转换为
+<select id="next-plan">
+<option value="general_premium_annual">Annual · A$79.99</option>
+<option value="general_premium_monthly">Monthly · A$9.99</option>
+<option value="general_pass_3d">3-Day Pass · A$2.99</option>
+<option value="free">Free / 免费</option>
+</select></label>
+</div>
+<div class="lifecycle-output" id="lifecycle-preview" role="status" aria-live="polite">
+<p>Annual membership costs A$79.99, compared with A$119.88 for twelve monthly payments.</p>
+</div>
+<p class="small"><strong>Potential future offer / 未来可能优惠：</strong> One-time A$2.99 trial pass credit against a first subscription within 7 days, subject to purchase verification, eligibility and a separate launch approval. Not yet offered. 体验卡升级可能抵扣 A$2.99，尚未生效。</p>
+<ul class="examples">
+<li>3-day passes never auto-renew into subscriptions. / 体验卡不自动转成月卡或年卡。</li>
+<li>Monthly → Annual: review the exact Stripe quote and confirm any proration before paying. / 月卡升年卡须先显示真实差额。</li>
+<li>Annual → Monthly: schedule at the end of the paid annual period; avoid double charging. / 年卡到期后才能按已确认条款转为月卡。</li>
+<li>Manage, cancel or renew your plan from your member account when this service launches. / 后续可从会员账户管理续费与取消。</li>
+</ul>
+<p><a href="member-login.html" class="link">View member account →</a> <a href="sponsor.html" style="margin-left:16px">Sponsor a challenge →</a></p>
+</section>
 <section class="notice"><strong>Purchases are not enabled.</strong>
 <p>These proposed prices are shown for product planning only. No checkout, subscription or private lesson is available through this page. Published plan terms, cancellation rules, applicable taxes and payment-provider options will be confirmed before launch.</p>
 <p lang="zh-CN">目前不接受付款。展示价格仅用于产品规划，付款方式、续费、取消、税费及实际服务范围会在上线前确认。</p>
 <p><a href="./" class="link">Play free challenges →</a></p></section>
 <footer><a href="privacy.html">Privacy</a> · <a href="contact.html">Contact</a></footer>
-</main></body></html>
+</main>
+<script src="general-plan-lifecycle.js" defer></script>
+<script>
+document.addEventListener("DOMContentLoaded",()=>{
+ const model=window.VQPlanPreview;
+ const current=document.getElementById("current-plan");
+ const next=document.getElementById("next-plan");
+ const target=document.getElementById("lifecycle-preview");
+ if(!model||!current||!next||!target)return;
+ const labels={
+  free:"Free",general_pass_3d:"3-Day Pass",
+  general_premium_monthly:"Premium Monthly",
+  general_premium_annual:"Premium Annual"
+ };
+ function draw(){
+  // All calculations are illustrative. The browser has no verified Stripe
+  // receipts or purchase history and cannot grant any discount or entitlement.
+  const quote=model.previewTransition(current.value,next.value,{status:"unknown"});
+  target.replaceChildren();
+  const title=document.createElement("strong");
+  title.textContent=labels[current.value]+" → "+labels[next.value];
+  target.append(title);
+  const description=document.createElement("p");
+  let message="This change would require a separate authenticated billing flow.";
+  if(quote.action==="schedule_change")message="Proposed: change at the end of the annual term. No early cancellation or new charge is created here.";
+  else if(quote.action==="change_subscription")message="Proposed: request a verified Stripe quote for the amount and proration before confirming.";
+  else if(quote.action==="new_subscription")message="Proposed: opt into a separate subscription; a 3-day pass never renews automatically.";
+  else if(quote.action==="one_time_purchase")message="Proposed: one-time 3-day access, with no automatic renewal.";
+  else if(quote.action==="manage_existing")message="Manage your existing plan or cancellation terms from your account when available.";
+  else if(quote.reason==="cannot_convert_subscription_to_one_time_pass")message="This switch is not offered. Manage the existing subscription first.";
+  description.textContent=message;target.append(description);
+  const annual=document.createElement("p");
+  annual.className="small";
+  annual.textContent="Annual versus twelve monthly payments: save A$39.89 (about 33%), before any future offers.";
+  target.append(annual);
+  const warning=document.createElement("p");
+  warning.className="small";
+  warning.textContent="Planning preview only. No offer is active. No personal eligibility or payable amount is verified.";
+  target.append(warning);
+ }
+ current.addEventListener("change",draw);
+ next.addEventListener("change",draw);
+ draw();
+});
+</script>
+</body></html>
