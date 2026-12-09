@@ -6,6 +6,8 @@ on:
     branches: [main]
     paths:
       - 'question_growth.py'
+      - 'general_private_import_preflight.py'
+      - 'tests/test_general_private_import_preflight.py'
       - 'question_ai_review.py'
       - 'question-growth-config.json'
       - 'tests/test_question_growth.py'
@@ -36,7 +38,7 @@ jobs:
           python-version: '3.12'
       - name: Check growth targets and question quality code
         run: |
-          python -m unittest tests.test_question_growth tests.test_question_ai_review tests.test_general_content_foundation -v
+          python -m unittest tests.test_question_growth tests.test_question_ai_review tests.test_general_content_foundation tests.test_general_private_import_preflight -v
       - name: Show public inventory counts only
         run: python question_growth.py inventory
 
