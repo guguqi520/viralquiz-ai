@@ -1,0 +1,52 @@
+name: Verify Free 600 release candidate
+
+on:
+  push:
+    branches:
+      - content/free-600-120-qc-20261209-2324
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-free:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout candidate branch
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Setup Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Setup Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - name: Verify promotion registry and old unpublished review queue
+        run: |
+          python -m unittest tests.test_question_growth tests.test_free_editorial_packet tests.test_viral_original_prototypes tests.test_free_catalog_shards -v
+          python -m unittest tests.test_free_release_preflight tests.test_free_review_chain_audit -v
+      - name: Verify runtime quiz selection and build
+        run: |
+          node tests/smart_deck_dedupe_test.cjs
+          node tests/featured_free_challenge_test.cjs
+          node tests/free_library_player_test.cjs
+          node tests/free_round_selection_test.cjs
+          python build_site.py build --output /tmp/viralquiz-free-600-staging --commit "$(git rev-parse HEAD)" --version 3.6
+      - name: Assert 600 genuinely distinct published free questions
+        run: |
+          python - <<'PY'
+          import question_growth
+          import free_600_release_registry
+          from pathlib import Path
+          audit = free_600_release_registry.verify(Path('.'))
+          counts = question_growth.free_inventory()
+          assert counts['distinct_full_question_fingerprints'] == 600, counts
+          assert counts['exact_full_question_duplicates'] == 4, counts
+          assert len(audit['released_keys']) == 119
+          print('PASS: 600 public unique, 119 provenance-matched source questions, 1 distinct replacement')
+          PY
+
+# Offline validation only. No payment, private Premium, deployment, or automatic approval.
