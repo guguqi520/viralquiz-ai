@@ -113,6 +113,40 @@ class DailyDeploymentTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     self.build()
 
+    def test_build_accepts_isolated_general_daily_and_rejects_adult_metadata(self):
+        from unittest.mock import patch
+        rows = [[f"What is thirty plus {20+i} in this arithmetic question?",
+                 f"这道算术题中三十加上{20+i}是多少？",
+                 [f"{50+i}|{50+i}", f"{51+i}|{51+i}",
+                  f"{52+i}|{52+i}", f"{53+i}|{53+i}"], 0]
+                for i in range(5)]
+        (self.root / 'ai-questions.json').write_text(
+            json.dumps({'source': 'openai', 'questions': rows}, ensure_ascii=False))
+        publication_id = 'general_only_fixture_20261209'
+        status = {'schema_version': 2, 'status': 'published',
+                  'date': '2026-12-09', 'published_at': '2026-12-09T04:00:00+00:00',
+                  'publication_id': publication_id, 'counts': {'general': 5},
+                  'general_ids': [hashlib.sha256((publication_id + ':' + str(i)).encode())
+                                  .hexdigest()[:24] for i in range(5)]}
+        payload = {'schema_version': 2, 'date': '2026-12-09',
+                   'publication_id': publication_id, 'general': rows}
+        status_path = self.root / 'daily-status.json'
+        daily_path = self.root / 'daily-questions.json'
+        status_path.write_text(json.dumps(status))
+        daily_path.write_text(json.dumps(payload, ensure_ascii=False))
+        with patch('general_daily_publication.general_audience_issue', return_value=None), patch(
+                'general_daily_publication.general_reasoning_issue', return_value=None):
+            self.assertIn('daily-questions.json', self.build()['files'])
+            status['adult_ids'] = ['forbidden']
+            status_path.write_text(json.dumps(status))
+            with self.assertRaisesRegex(ValueError, 'Adult metadata'):
+                self.build()
+            del status['adult_ids']
+            status['general_ids'][0] = 'tampered'
+            status_path.write_text(json.dumps(status))
+            with self.assertRaisesRegex(ValueError, 'identifiers differ'):
+                self.build()
+
     def test_mixed_adult_bank_revision_is_rejected(self):
         payload = json.loads((self.root / 'adult-questions.json').read_text())
         payload['questions'][0]['question'][0] = 'Changed fixture question?'
