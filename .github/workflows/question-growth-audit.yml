@@ -15,6 +15,8 @@ on:
       - 'question_ai_review.py'
       - 'question-growth-config.json'
       - 'tests/test_question_growth.py'
+      - 'premium_value_audit.py'
+      - 'tests/test_premium_value_audit.py'
       - 'tests/test_question_ai_review.py'
       - 'questions.js'
       - 'ai-questions.json'
@@ -42,7 +44,7 @@ jobs:
           python-version: '3.12'
       - name: Check growth targets and question quality code
         run: |
-          python -m unittest tests.test_question_growth tests.test_question_ai_review tests.test_general_content_foundation tests.test_general_private_import_preflight tests.test_general_private_review_template tests.test_private_premium_review_ui -v
+          python -m unittest tests.test_question_growth tests.test_question_ai_review tests.test_general_content_foundation tests.test_general_private_import_preflight tests.test_general_private_review_template tests.test_private_premium_review_ui tests.test_premium_value_audit -v
       - name: Show public inventory counts only
         run: python question_growth.py inventory
 
