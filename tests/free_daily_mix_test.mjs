@@ -33,6 +33,21 @@ test("same day gives same five questions and never mutates bank",()=>{
   assert.equal(JSON.stringify(groups),snapshot);
 });
 
+test("adjacent days have no repeated questions while the category banks have enough options",()=>{
+  const days=["2026-12-08","2026-12-09","2026-12-10","2026-12-11"];
+  const rounds=days.map(date=>select(groups,date));
+  for(let i=1;i<rounds.length;i++){
+    const previous=new Set(rounds[i-1].map(q=>q[0]));
+    assert.equal(rounds[i].filter(q=>previous.has(q[0])).length,0,
+      "Consecutive days should not repeat previously displayed questions.");
+    assert.equal(rounds[i].length,5);
+  }
+});
+
+test("nonexistent calendar dates are rejected",()=>{
+  assert.equal(select(groups,"2026-02-30").length,0);
+});
+
 test("next day can change the selection without paid generation",()=>{
   const dates=["2026-12-08","2026-12-09","2026-12-10","2026-12-11"];
   const picks=dates.map(day=>JSON.stringify(select(groups,day).map(q=>q[0])));
