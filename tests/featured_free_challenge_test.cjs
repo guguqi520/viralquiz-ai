@@ -39,6 +39,7 @@ const index=fs.readFileSync(path.join(root,"index.html"),"utf8");
 for(const term of ['featured-free.js?v=1',"function featuredFreeTile()","start('featured')","game=id==='featured'","featuredFreeExplanation(q,l)","featuredFreeLogicPool(game.q)","else if(id==='featured'"]){
  assert(index.includes(term),term);
 }
+assert(index.includes("game.id!=='personality'&&featuredFreeExplanation(q,l)"),"Curated explanations should also be available in regular logic and daily rounds.");
 assert(!script.includes("fetch(") && !script.includes("localStorage"));
 assert(!script.toLowerCase().includes("adult")||script.includes("adult bank"));
 console.log("PASS: 15 bilingual distinct original featured puzzles, mapped explanations, local-only timed game entry.");
