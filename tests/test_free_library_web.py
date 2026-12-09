@@ -33,7 +33,7 @@ class PublicLibraryWebTests(unittest.TestCase):
             self.assertIn(f'data-count="{count}"',page)
         self.assertIn('id="language"',page)
         self.assertIn('id="timer"',page)
-        self.assertIn('cache:"no-cache"',page)
+        self.assertIn('cache:"no-cache"',script)
         self.assertIn("More than five questions",home)
         self.assertNotIn("stripe.checkout",page.lower())
         self.assertNotIn("supabase.co",page)
