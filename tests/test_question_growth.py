@@ -370,6 +370,37 @@ class EditorialDraftSafety(unittest.TestCase):
                 existing.extend(q["question"][0] for q in payload["questions"])
                 translated.extend(q["question"][1] for q in payload["questions"])
 
+    def test_candidate_assumptions_remove_ambiguous_answers(self):
+        # These are explicit assumptions, not automatic editorial approval.
+        import itertools
+        from fractions import Fraction
+        a, b, c = [json.loads((qg.ROOT / "drafts" /
+            f"free-candidates-2026-12-08-{suffix}.json").read_text(encoding="utf-8"))["questions"]
+            for suffix in "abc"]
+        clock = a[36]
+        self.assertIn("per real hour", clock["question"][0])
+        self.assertIn("实际小时", clock["question"][1])
+        self.assertEqual(clock["options"][clock["correct"]][0], f"4:{60 - 5 * 3:02d} pm")
+        race = a[47]
+        self.assertIn("Exactly four runners", race["question"][0])
+        self.assertIn("没有并列", race["question"][1])
+        orders = [p for p in itertools.permutations(["Ana", "Ben", "Chen", "Dana"])
+                  if p.index("Dana") < p.index("Ana") < p.index("Ben") < p.index("Chen")]
+        self.assertEqual(len(orders), 1)
+        self.assertEqual(race["options"][race["correct"]][0], orders[0][1])
+        tokens = b[40]
+        self.assertIn("including numbers divisible by both", tokens["question"][0])
+        self.assertIn("同时", tokens["question"][1])
+        self.assertEqual(Fraction(tokens["options"][tokens["correct"]][0]),
+                         Fraction(sum(n % 3 == 0 or n % 4 == 0 for n in range(1, 13)), 12))
+        solar = c[31]
+        self.assertIn("photovoltaic cell", solar["question"][0])
+        self.assertIn("光电池", solar["question"][1])
+        beam = c[47]
+        self.assertIn("before any weights are added", beam["question"][0])
+        self.assertIn("未挂重物", beam["question"][1])
+        self.assertEqual(beam["options"][beam["correct"]][0], f"{6 * 2 // 4} m")
+
     def test_free_drafts_have_no_predictable_answer_cycle(self):
         # Real draft files, not just synthetic unit-test candidates. This
         # checks the draft itself independently of the growing live inventory.
