@@ -1,5 +1,13 @@
 # ViralQuiz｜集中处理清单（每次只需一次人工操作会话）
 
+## 2026-12-10 Google Play 三天体验卡独立收据核验（原生工作线）
+
+- [提交 6c8dc77f](https://github.com/guguqi520/viralquiz-ai/commit/6c8dc77f2ab7714431bc6e0e202e5d5abd413364) 在 `mobile/server/google-subscription-reader.cjs` 新增只读 `readPass`，按 [Google 官方 productsv2 GET 契约](https://developers.google.com/android-publisher/api-ref/rest/v3/purchases.productsv2/getproductpurchasev2) 核对服务端 OAuth、同一 HMAC 用户绑定、普通三天商品、订单、购买状态、单件未退款数量、消费/确认状态；固定从支付完成时刻计算72小时，重放不延长时效，拒绝测试、待付款、已取消、已消费及错误商品。仅返回非授权证据，未接入生产路由或数据库。三天卡正式商品 purchaseOptionId 尚须注册并核对；暂拒绝促销、租赁、预购与数量叠加，已消费订单只能在未来持久化账本中核对，不能再次发放。尚须 RTDN、voided orders、幂等订单和 token、确认/消费及撤权闭环。
+- [移动 CI 48376293321](https://github.com/guguqi520/viralquiz-ai/actions/runs/48376293321) 实际成功：18项 Python 检查、5组新增三天卡安全测试，以及官方 Apple SDK 签名拒绝测试通过；[并行 QA 48376293133](https://github.com/guguqi520/viralquiz-ai/actions/runs/48376293133) 成功。Google 测试采用模拟响应，未验证真实 Play 商户订单。
+- 上一轮 Apple 服务端提交的 [Android APK 48364541547](https://github.com/guguqi520/viralquiz-ai/actions/runs/48364541547) 与 [模拟器 48364541700](https://github.com/guguqi520/viralquiz-ai/actions/runs/48364541700) 已成功；[iOS 48364541517](https://github.com/guguqi520/viralquiz-ai/actions/runs/48364541517) 整体失败，macOS job 被取消，无步骤，实际日志 404 BlobNotFound，不能宣称 Swift 已编译。最新 Android [构建](https://github.com/guguqi520/viralquiz-ai/actions/runs/48376293080) 与[模拟器](https://github.com/guguqi520/viralquiz-ai/actions/runs/48376293096) 待核实完成结果。
+- 人工事项沿用下方 Apple/Google 集中清单，不重复催促。仍需实体 Android/iPhone 测试、实际商品配置、Apple 非续费三天卡读取器、服务端通知与退款撤权、持久化权益及隔离 Sandbox。未开启原生内购、真实收费、发布或成人内容。
+
+
 ## 2026-12-10 Apple 服务端普通订阅签名核验
 
 - 已提交 `656326d`：在独立 `mobile/server` 引入 Apple 官方 App Store Server Library 3.1.0。生产专用读取器通过 Get Transaction Info 和 Get All Subscription Statuses 获取签名交易及最新签名续订状态，在线证书检查开启；校验固定 bundle ID、appAppleId、普通月/年商品、appAccountToken、原始交易链、到期、退款撤权、ACTIVE 状态，不接受 Sandbox、家庭共享、三天非续费、异常签名或其他用户。只返回证据，不授予权益、不开通购买、不部署。
