@@ -16,6 +16,15 @@ class FreeOnlyWorkflowContractTests(unittest.TestCase):
         self.assertIn("FREE_FIFTY_RESERVATION_COMMIT", JOB)
         self.assertIn("OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}", JOB)
 
+    def test_offline_preflight_precedes_durable_budget_reservation(self):
+        self.assertIn("python free_fifty_draft.py inspect", JOB)
+        self.assertIn("free_fifty_draft.preflight()", JOB)
+        self.assertIn("OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}", JOB)
+        self.assertIn("steps.safe_preflight.outputs.ready == 'true'", JOB)
+        self.assertLess(JOB.index("Verify key, request schema"),JOB.index("Commit a durable"))
+        self.assertIn("api_key_missing_or_invalid", GENERATOR)
+        self.assertIn("request_or_public_bank_invalid", GENERATOR)
+
     def test_budget_is_persisted_before_request_and_no_automatic_retry(self):
         self.assertIn("python free_fifty_draft.py reserve", JOB)
         self.assertIn("git push origin HEAD:main", JOB)
