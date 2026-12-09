@@ -53,18 +53,50 @@ function dailyLoad(force=false){
   return dailyState.promise;
 }
 function dailyHomeMarkup(){
-  const batch=dailyCurrent();
-  if(dailyState.phase==='idle'||dailyState.phase==='loading')return `<p class="muted" role="status">${t('Checking the latest published questions…','正在检查最新发布的题目…')}</p>`;
-  if(!batch)return `<p class="muted" role="status">${t('New AI-generated questions are not published today. Five daily picks rotate from the already-published AI bank.','今日未发布新生成的 AI 题；每天从已公开 AI 题库轮换 5 道精选。')}</p><button onclick="aiDailyStart()">${t('Play 5 published AI picks for today →','挑战今日已公开 AI 精选 5 题 →')}</button>`;
-  const today=dailyIsToday(batch);
-  return `<div class="daily-published"><span class="daily-badge">${today?t('NEW TODAY','今日新题'):t('LATEST PUBLISHED','最近发布')}</span><p><strong>${batch.date}</strong> · ${t('Perth time','珀斯时间')}</p><p>${today?t('Five new general-audience questions are published today.','今天已有 5 道新发布的普通题。'):t('No new AI batch today; pick five rotating questions from the published AI bank.','今天没有新发布的 AI 题，将从已公开 AI 题库轮换 5 道精选。')}</p><div class="actions"><button id="daily-play" onclick="aiDailyStart()">${today?t('Play today’s 5 new questions →','挑战今日5道新题 →'):t('Play 5 published AI picks →','挑战已公开 AI 精选 5 题 →')}</button></div></div>`;
+  const batch=dailyCurrent(),today=dailyPerthDay();
+  const fresh=!!batch&&dailyIsToday(batch);
+  if(dailyState.phase==='idle'||dailyState.phase==='loading')
+    return `<p class="muted" role="status">${t('Preparing today’s selection…','正在准备今日精选…')}</p>`;
+  const lastNew=batch?.date??null;
+  const latestText=lastNew?
+    t('Last new AI publication: ','上次 AI 新题发布日期：')+lastNew:
+    t('No verified new AI publication available.','暂无可核验的新 AI 题发布日期。');
+  return `<div class="daily-published">
+    <span class="daily-badge">${fresh?t('NEW AI TODAY','今日 AI 新题'):t('TODAY’S ROTATING PICKS','今日轮换精选')}</span>
+    <p><strong>${today}</strong> · ${t('Perth time · Daily selection','珀斯时间 · 每日精选')}</p>
+    <p>${fresh?
+      t('Five newly published AI questions today.','今天发布了五道全新 AI 题。'):
+      t('Five questions selected for today from the published AI bank. The selection changes with the Perth date; these are not newly generated questions.','从已公开的 AI 题库为今天精选五道题，按珀斯日期轮换，并非今天新生成的题目。')}</p>
+    <p class="muted">${latestText}</p>
+    <div class="actions"><button id="daily-play" onclick="aiDailyStart()">${fresh?
+      t('Play today’s 5 new AI questions →','挑战今天 5 道 AI 新题 →'):
+      t('Play today’s 5 timed AI picks →','挑战今天 5 道限时 AI 精选 →')}</button></div>
+  </div>`;
 }
 function dailyRenderHome(){
   if(typeof mode==='undefined'||mode!=='home')return;
   const target=document.getElementById('daily-published');
   if(target)target.innerHTML=dailyHomeMarkup();
 }
-function dailyMount(){dailyRenderHome();dailyLoad()}
+let dailyDateRefreshInstalled=false;
+function dailyMount(){
+  dailyRenderHome();dailyLoad();
+  if(dailyDateRefreshInstalled)return;
+  dailyDateRefreshInstalled=true;
+  // A page kept open across Perth midnight must not display yesterday's date.
+  // This is a read-only clock refresh; it never generates or publishes AI.
+  document.addEventListener('visibilitychange',()=>{
+    if(document.visibilityState==='visible')dailyRefreshDate();
+  });
+  setInterval(dailyRefreshDate,60000);
+}
+function dailyRefreshDate(){
+  const date=dailyPerthDay();
+  if(dailyState.checkedDay===date)return;
+  if(typeof mode==='undefined'||mode!=='home')return;
+  // Repaint the homepage date and rotate its daily selection after midnight.
+  home();
+}
 function aiDailyLoading(){
   app.innerHTML=`<section class="panel"><button class="secondary" onclick="home()">← ${t('Home','首页')}</button><p role="status">${t('Loading the latest five questions…','正在加载最近发布的五道题…')}</p></section>`;
 }
