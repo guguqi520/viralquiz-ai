@@ -224,6 +224,13 @@
 - Stripe TEST只读核验年费7999 active、两条月费999 canceled；Sydney只读核验两类release均false、购买3、收据2、订阅抑制1、普通年度候选1、已取消月度候选0；完整只读审计覆盖3个用户、含三日通行证共2个TEST候选、真实普通及成人授权均0、异常契约0、sandbox_remains_fail_closed=true；成人题84及草稿181，无general_content表。进一步确认实际发票表已有 unique_paid_subscription_period 唯一约束，正常数据不允许同一账户/订阅/开始时间重复，上一轮提出的审计视图同起点冲突属于防御性改进，不是已发生的数据库故障，不新增迁移待办。远端Checkout环境开关未读取。
 - 未执行Stripe写入、付费API、数据库写入、权益授予或发布。无新增必须人工操作；沿用 D 项编辑审核。
 
+## 2026-12-09 08:12 免费题候选跨库中文去重补齐
+
+- 旧 `question_growth.py` CLI 只将公开英文题干传入增长审核，中文仅在本批内部去重，存在同一中文题干换英文后绕过跨库检查的缺口。已在独立分支修复并新增回归，实际三批150道也同时检查公开库和前批中英题干。[代码 1c3ac870](https://github.com/guguqi520/viralquiz-ai/commit/1c3ac8700ebc6d36f1deb162bbfd6833c29124d3)、[测试 0893bce4](https://github.com/guguqi520/viralquiz-ai/commit/0893bce4884630ac846af2f6a9e772212470370b)，[分支 CI 48194164069](https://github.com/guguqi520/viralquiz-ai/actions/runs/48194164069) success，64项通过；以 main 预期 SHA 保护快进， [main CI 48194271538](https://github.com/guguqi520/viralquiz-ai/actions/runs/48194271538) success。普通 Premium 私有历史清单仍仅英文，未宣称其跨库双语检查已完成。
+- main 455基础题、29公开AI题，四批162免费候选与全部公开题的精确双语题干、候选四选项及答案索引检查均通过，四批发布许可 false；审核包0审核0批准。没有新增候选或正式发布，不以结构检查替代事实/翻译审核。
+- [线上巡检 48189051449](https://github.com/guguqi520/viralquiz-ai/actions/runs/48189051449) 实际核实39e28c36、6个公共文件和6个撤下成人URL，日更仍为12月7日；[Pages 48097731837](https://github.com/guguqi520/viralquiz-ai/actions/runs/48097731837) 成功。本轮不改公开资源，网站JSON直接读取仍失败。
+- Stripe TEST GET 实际核验年费7999 active、两条月费999 canceled，无分页；Sydney只读SQL两类release=false，购买3、收据2、订阅抑制1，成人题84、草稿181、已发布0，无 general_content 表。未独立复核远端 Checkout 环境开关或实际用户授权视图。本轮没有支付、退款、付费API、数据库写入、权益授予或发布变更。无新增必须人工事项，沿用 D 项。
+
 ## 目前无需用户执行
 
 - 公共站点及免费题库代码、Python/Deno 离线测试、自动部署检查：由自动开发任务继续检查和修复；仅在不能安全独立解决时再列为待办。
