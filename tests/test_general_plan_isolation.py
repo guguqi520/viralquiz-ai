@@ -28,7 +28,7 @@ class GeneralPlanIsolationTests(unittest.TestCase):
 
     def test_pricing_preview_is_public_but_never_checkout(self):
         html = (ROOT / "plans.html").read_text()
-        self.assertIn("Plans are not on sale yet.", html)
+        self.assertIn("Coming soon — not available to buy yet.", html)
         self.assertIn("A$2.99", html)
         self.assertIn("A$9.99", html)
         self.assertIn("A$79.99", html)
@@ -38,7 +38,7 @@ class GeneralPlanIsolationTests(unittest.TestCase):
         self.assertIn('document.querySelectorAll(".plan-choice")', html)
         self.assertIn("next.value=plan;", html)
         self.assertIn("Purchases are not enabled.", html)
-        self.assertIn("This is a plan comparison and selection preview.", html)
+        self.assertIn("Not yet. Plans shown here are previews;", html)
         self.assertNotIn("createCheckoutSession(", html)
         self.assertNotIn("checkout.stripe.com", html)
         self.assertNotIn("18+", html)
@@ -48,7 +48,7 @@ class GeneralPlanIsolationTests(unittest.TestCase):
 
     def test_homepage_promotes_only_regular_premium(self):
         home = (ROOT / "index.html").read_text()
-        self.assertIn("Explore planned Premium passes", home)
+        self.assertIn("还敢升级挑战", home)
         self.assertNotIn("Adult education is now Premium-only", home)
         self.assertNotIn("18+ 成人题目已归入会员专区", home)
         self.assertTrue("plans.html" in build_site.VERIFY_FILES)
