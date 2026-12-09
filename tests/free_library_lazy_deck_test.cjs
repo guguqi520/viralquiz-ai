@@ -53,7 +53,7 @@ function session(){
   setInterval:fn=>{timers.set(++nextTimer,fn);return nextTimer;},
   clearInterval:id=>timers.delete(id)
  };
- vm.createContext(ctx);vm.runInContext(source,ctx);
+ vm.createContext(ctx);vm.runInContext(fs.readFileSync(require("node:path").join(__dirname,"../free-round-selection.js"),"utf8"),ctx);vm.runInContext(source,ctx);
  return {get,buttons:sizeButtons,timers};
 }
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
