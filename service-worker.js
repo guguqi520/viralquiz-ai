@@ -4,7 +4,7 @@
 const CACHE="vq-public-shell-2026-12-09-v1";
 const SHELL=["/","/offline.html","/app-icon.svg","/questions.js","/covers.js",
 "/visual.js","/fortune-play.js","/video.js","/voice.js","/relationship.js",
-"/smart.js","/quick-round-clock.js","/quiz-coach.js","/ai.js",
+"/smart.js","/pwa-install.js","/quick-round-clock.js","/quiz-coach.js","/ai.js",
 "/free-daily-mix.js","/adaptive-daily.js","/speed-reasoning.js",
 "/featured-free.js","/featured-progression.js","/visual-arcade.js",
 "/free-quest.js","/daily.js","/social.js","/monetization.js"];
