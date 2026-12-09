@@ -39,6 +39,7 @@ const status=text=>{byId("message").textContent=text};
 const show=(id,value)=>{byId(id).hidden=!value};
 const shuffle=input=>{const arr=[...input];for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}return arr;};
 let lang=0,roundSize=5,manifest=null,category=null,bank=[],round=[],n=0,score=0,timeouts=0,answered=false,selected=-1,options=[],deadline=0,clock=null,loadId=0;
+let shardQueue=[],shardCursor=0,loadingRound=false;
 const history=new Map();
 // Anonymous, on-device-only question IDs; no answer details or personal profile.
 const seenKey=categoryId=>"vqFreeSeenV1:"+categoryId;
@@ -123,58 +124,78 @@ function translate(){
  if(!byId("result").hidden)renderResult();
  if(manifest)status(manifest.question_count+tx("available"));
 }
+// Load one verified shard when the current round needs more unseen puzzles.
+async function loadNextShard(version){
+ if(shardCursor>=shardQueue.length)return false;
+ const pointer=shardQueue[shardCursor++];
+ if(!shardPattern.test(pointer.name)||!pointer.name.startsWith(category+"-")||
+    !/^[a-f0-9]{64}$/.test(pointer.sha256)||!Number.isInteger(pointer.count)||
+    pointer.count<1||pointer.count>250)throw Error("Invalid public shard pointer");
+ const bytes=await fetchBytes(root+pointer.name,180000);
+ if(version!==loadId)return false;
+ if(await digest(bytes)!==pointer.sha256)throw Error("Published file digest mismatch");
+ if(version!==loadId)return false;
+ const obj=decode(bytes);
+ if(obj.schema_version!==1||obj.audience!=="free"||obj.category!==category||
+    !Array.isArray(obj.rows)||obj.rows.length!==pointer.count)
+   throw Error("Invalid public shard");
+ const ids=new Set(bank.map(item=>item.id));
+ for(const item of obj.rows){
+  if(item.free_only!==true||typeof item.id!=="string"||
+     !item.id.startsWith(category+"-")||ids.has(item.id)||
+     !validQuestion(item.question))throw Error("Invalid or repeated free puzzle");
+  ids.add(item.id);bank.push(item);
+ }
+ return true;
+}
 async function openCategory(key){
  if(!categoryPattern.test(key)||!manifest?.categories?.[key])return;
  const version=++loadId;
  stopClock();show("quiz",false);show("result",false);
+ category=key;bank=[];shardCursor=0;
  status(tx("opening")+labels[key][lang]+"…");
  try{
-  const expected=manifest.categories[key];
-  if(!Array.isArray(expected.shards)||expected.shards.length<1||expected.shards.length>150)throw Error("Malformed Free manifest");
-  const entries=[],ids=new Set();
-  for(const pointer of expected.shards){
-   if(!shardPattern.test(pointer.name)||!pointer.name.startsWith(key+"-")||
-     !/^[a-f0-9]{64}$/.test(pointer.sha256)||!Number.isInteger(pointer.count)||
-     pointer.count<1||pointer.count>250)throw Error("Untrusted catalog pointer");
-   const bytes=await fetchBytes(root+pointer.name,180000);
-   if(version!==loadId)return;
-   if(await digest(bytes)!==pointer.sha256)throw Error("Published file digest mismatch");
-   if(version!==loadId)return;
-   const obj=decode(bytes);
-   if(obj.schema_version!==1||obj.audience!=="free"||obj.category!==key||
-      !Array.isArray(obj.rows)||obj.rows.length!==pointer.count)throw Error("Malformed public shard");
-   for(const item of obj.rows){
-    if(item.free_only!==true||typeof item.id!=="string"||!item.id.startsWith(key+"-")||
-       ids.has(item.id)||!validQuestion(item.question))throw Error("Invalid or repeated public puzzle");
-    ids.add(item.id);entries.push(item);
-   }
-  }
-  if(entries.length!==expected.question_count||entries.length<5)throw Error("Incomplete public category");
+  const spec=manifest.categories[key];
+  if(!Array.isArray(spec.shards)||spec.shards.length<1||spec.shards.length>150||
+     spec.shards.reduce((sum,item)=>sum+item.count,0)!==spec.question_count)
+    throw Error("Invalid Free manifest");
+  shardQueue=spec.shards;
+  await deal(version);
   if(version!==loadId)return;
-  category=key;bank=entries;deal();
-  status(labels[key][lang]+" · "+entries.length+tx("count")+roundSize+tx("perRound"));
+  status(labels[key][lang]+" · "+spec.question_count+tx("count")+roundSize+tx("perRound"));
  }catch{
-  if(version!==loadId)return;
-  status(tx("loadFailed"));show("quiz",false);
+  if(version===loadId){status(tx("loadFailed"));show("quiz",false);stopClock();}
  }
 }
-function deal(){
- if(!bank.length)return;
- stopClock();
- const count=Math.min(roundSize,bank.length);
- let seen=seenFor(category);
- round=shuffle(bank.filter(item=>!seen.has(item.id))).slice(0,count);
- if(round.length<count){
-  seen=new Set(round.map(item=>item.id));
-  for(const item of shuffle(bank)){
-   if(round.length>=count)break;
-   if(!seen.has(item.id)){round.push(item);seen.add(item.id);}
+async function deal(version=loadId){
+ if(!category||loadingRound)return;
+ loadingRound=true;stopClock();
+ show("result",false);show("quiz",false);
+ try{
+  const count=Math.min(roundSize,manifest.categories[category].question_count);
+  let seen=seenFor(category);
+  let unseen=bank.filter(item=>!seen.has(item.id));
+  while(unseen.length<count&&shardCursor<shardQueue.length){
+   await loadNextShard(version);
+   if(version!==loadId)return;
+   unseen=bank.filter(item=>!seen.has(item.id));
   }
- }else for(const item of round)seen.add(item.id);
- saveSeen(category,seen);
- n=0;score=0;timeouts=0;answered=false;selected=-1;
- show("result",false);show("quiz",true);
- startQuestion();
+  round=shuffle(unseen).slice(0,count);
+  if(round.length<count){
+   seen=new Set(round.map(item=>item.id));
+   for(const item of shuffle(bank)){
+    if(round.length>=count)break;
+    if(!seen.has(item.id)){round.push(item);seen.add(item.id);}
+   }
+  }else for(const item of round)seen.add(item.id);
+  if(round.length!==count)throw Error("Not enough public questions");
+  if(version!==loadId)return;
+  saveSeen(category,seen);
+  n=0;score=0;timeouts=0;answered=false;selected=-1;
+  show("quiz",true);startQuestion();
+ }catch{
+  if(version===loadId){status(tx("loadFailed"));show("quiz",false);}
+ }finally{loadingRound=false;}
 }
 function startQuestion(){
  answered=false;selected=-1;
@@ -239,7 +260,7 @@ async function load(){
 byId("language").addEventListener("click",translate);
 byId("back").addEventListener("click",()=>{++loadId;stopClock();show("quiz",false);status(tx("another"))});
 byId("next").addEventListener("click",advance);
-byId("more").addEventListener("click",deal);
+byId("more").addEventListener("click",()=>deal());
 byId("return").addEventListener("click",()=>{stopClock();show("result",false);status(tx("another"))});
 document.querySelectorAll(".round-size").forEach(b=>b.addEventListener("click",()=>setRound(Number(b.dataset.count))));
 load();
