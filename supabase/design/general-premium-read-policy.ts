@@ -11,6 +11,8 @@ import {safeTestEntitlementPreview} from "../functions/general-billing-test-acce
 export interface GeneralReadPolicyInput {
   verifiedUserId:unknown;
   requestedUserId:unknown;
+  // Subject of the server-side ledger lookup, never supplied by the browser.
+  verifiedBillingSubjectId:unknown;
   ordinaryBillingPreview:unknown;
   contentBank:unknown;
   questionAudience:unknown;
@@ -46,7 +48,10 @@ export function evaluateGeneralPremiumRead(input:GeneralReadPolicyInput):General
   const {verifiedUserId,requestedUserId}=input;
   if(typeof verifiedUserId!=="string" || !UUID.test(verifiedUserId) ||
      typeof requestedUserId!=="string" ||
-     requestedUserId.toLowerCase()!==verifiedUserId.toLowerCase())
+     requestedUserId.toLowerCase()!==verifiedUserId.toLowerCase() ||
+     typeof input.verifiedBillingSubjectId!=="string" ||
+     !UUID.test(input.verifiedBillingSubjectId) ||
+     input.verifiedBillingSubjectId.toLowerCase()!==verifiedUserId.toLowerCase())
     return denied();
   if(input.contentBank!=="general_content" ||
      input.questionAudience!=="general" ||

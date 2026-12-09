@@ -12,7 +12,7 @@ const validPreview={
  release_enabled:false,paid_receipt_source:"private_verified_test_ledger_only",
 };
 const complete=()=>({
- verifiedUserId:user,requestedUserId:user,
+ verifiedUserId:user,requestedUserId:user,verifiedBillingSubjectId:user,
  ordinaryBillingPreview:validPreview,
  contentBank:"general_content",questionAudience:"general",
  questionEditorialStatus:"approved",questionPublished:true,
@@ -78,4 +78,13 @@ Deno.test("three-day, monthly and annual receipts are billing-only, not content 
   assertEquals(out.prerequisitesSatisfied,true);
   assertNeverGrants(out);
  }
+});
+
+Deno.test("a valid annual preview for a different or missing ledger subject cannot pass preflight",()=>{
+ for(const subject of [undefined,null,"",42,"0ad0e1c7-6713-4b9d-bf88-0f8ffc2de244"]){
+  const out=evaluateGeneralPremiumRead({...complete(),verifiedBillingSubjectId:subject});
+  assertEquals(out.prerequisitesSatisfied,false);assertNeverGrants(out);
+ }
+ const out=evaluateGeneralPremiumRead({...complete(),verifiedBillingSubjectId:user.toUpperCase()});
+ assertEquals(out.prerequisitesSatisfied,true);assertNeverGrants(out);
 });
