@@ -32,6 +32,24 @@ class GeneralContentFoundationReview(unittest.TestCase):
         self.assertNotIn("create policy", s)
         self.assertNotIn("security definer", s)
 
+    def test_install_fails_if_schema_or_tables_already_exist(self):
+        s = self.sql
+        self.assertIn("create schema general_content;", s)
+        self.assertIn("create table general_content.questions", s)
+        self.assertIn("create table general_content.release_control", s)
+        self.assertNotIn("if not exists", s)
+        self.assertNotIn("on conflict", s)
+        self.assertIn("begin;", s)
+        self.assertIn("commit;", s)
+
+    def test_strict_rls_and_existing_roles_never_exposed(self):
+        s = self.sql
+        self.assertIn("alter table general_content.questions force row level security", s)
+        self.assertIn("alter table general_content.release_control force row level security", s)
+        self.assertIn("revoke all on schema general_content from public, anon, authenticated, service_role", s)
+        self.assertNotIn("grant usage", s)
+        self.assertNotIn("grant execute", s)
+
     def test_no_unreviewed_question_can_publish(self):
         s = self.sql
         self.assertIn("is_published boolean not null default false", s)
