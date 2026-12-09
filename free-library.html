@@ -108,7 +108,7 @@ button:disabled{opacity:.55;cursor:not-allowed}.secondary{background:#304263;col
    }
    if(rows.length!==catalog.categories[selected].question_count||rows.length<5)throw Error("Incomplete category");
    bank=rows;deal();
-   status(labels[selected]+" · "+rows.length+" reviewed public entries · five per round");
+   status(labels[selected]+" · "+rows.length+" existing public questions · five per round");
   }catch(error){status(error.message||"Unable to load this category");show("quiz",false)}
  }
  function deal(){
