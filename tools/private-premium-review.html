@@ -22,9 +22,9 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f6fa;border-radius
 <h1>普通 Premium 私有题目 · 本地审核</h1>
 <p class="notice">此工具只在本地浏览器处理你选择的文件；不上传数据、不连接 Stripe、Supabase 或 OpenAI。这里的 PASS/APPROVE 仅为人工审核记录，不会自动发表或写入数据库。不要把私人题目或导出的审核文件上传到公开 GitHub。</p>
 <fieldset id="filebox">
-<legend>载入私有试点（1–8题）、新题批次（24题）或正式候选批次（50题）</legend>
-<label>1. 私有候选题 JSON（1–8、24 或 50 道）<input type="file" id="candidates" accept=".json,application/json"></label>
-<label>2. 由 general_private_review_template.py 生成的 PENDING 审核 JSON<input type="file" id="template" accept=".json,application/json"></label>
+<legend>载入私有候选批次（1–50题）</legend>
+<label>1. 私有候选题 JSON（1–50 道）<input type="file" id="candidates" accept=".json,application/json"></label>
+<label>2. 由 general_private_review_template.py 生成的 PENDING 或已部分填写的审核 JSON<input type="file" id="template" accept=".json,application/json"></label>
 <button type="button" id="load">仅在本地打开</button>
 <p class="muted" id="loadstatus">尚未载入。原始题目与答案不会被保存到网页或导出的审核文件中。</p>
 </fieldset>
@@ -67,7 +67,7 @@ async function readJson(input){
  return JSON.parse(await file.text());
 }
 function valid(){
- return Array.isArray(questions)&&(questions.length===50||questions.length===24||(questions.length>=1&&questions.length<=8))&&
+ return Array.isArray(questions)&&questions.length>=1&&questions.length<=50&&
   review&&review.content_bank==="general_content"&&
   Array.isArray(review.reviews)&&review.reviews.length===questions.length&&
   review.reviews.every((r,i)=>r&&r.position===i&&
@@ -81,6 +81,42 @@ function valid(){
     q.options.every(a=>Array.isArray(a)&&a.length===2)&&
     Array.isArray(q.explanation)&&q.explanation.length===2&&
     Number.isInteger(q.correct)&&q.correct>=0&&q.correct<4);
+}
+// Match Python json.dumps(sort_keys=True, ensure_ascii=False, separators=(",", ":")).
+ // Unsupported numeric metadata fails closed rather than silently hashing differently.
+function canonicalCandidate(value){
+ if(value===null||typeof value==="boolean"||typeof value==="string")return JSON.stringify(value);
+ if(typeof value==="number"){
+   if(!Number.isSafeInteger(value)||Object.is(value,-0))throw Error("候选题含不支持的数字元数据");
+   return JSON.stringify(value);
+ }
+ if(Array.isArray(value))return "["+value.map(canonicalCandidate).join(",")+"]";
+ if(typeof value==="object"){
+   const compare=(a,b)=>{
+     const x=Array.from(a),y=Array.from(b);
+     for(let i=0;i<Math.min(x.length,y.length);i++){
+       const delta=x[i].codePointAt(0)-y[i].codePointAt(0);
+       if(delta)return delta;
+     }
+     return x.length-y.length;
+   };
+   return "{"+Object.keys(value).sort(compare).map(k=>JSON.stringify(k)+":"+canonicalCandidate(value[k])).join(",")+"}";
+ }
+ throw Error("候选题格式无法计算哈希");
+}
+async function validateCandidateIdentity(rows,records){
+ if(!globalThis.crypto?.subtle)throw Error("浏览器不支持本地 SHA-256；请使用支持 Web Crypto 的浏览器");
+ const seen=new Set(),digests=new Set();
+ for(let i=0;i<rows.length;i++){
+   const bytes=new TextEncoder().encode(canonicalCandidate(rows[i]));
+   const hash=await globalThis.crypto.subtle.digest("SHA-256",bytes);
+   const digest=Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,"0")).join("");
+   const record=records[i];
+   if(record.candidate_sha256!==digest||!/^gq-[a-z0-9][a-z0-9-]{6,63}$/.test(record.question_id)||seen.has(record.question_id)||digests.has(digest)){
+     throw Error("第 "+(i+1)+" 题与审核记录的内容哈希或唯一 ID 不符；请使用匹配的私有文件");
+   }
+   seen.add(record.question_id);digests.add(digest);
+ }
 }
 function hasNoveltyWarning(q){
  return ["editorial_novelty_warning","editorial_duplicate_warning"].some(key=>q[key]!==undefined&&q[key]!==null&&q[key]!==false&&q[key]!=="");
@@ -161,13 +197,16 @@ function render(){
  el("next").textContent=index===questions.length-1?"保存本题":"保存并下一道";
 }
 el("load").addEventListener("click",async()=>{
+ el("load").disabled=true;el("editor").hidden=true;
  try{
   const [c,t]=await Promise.all([readJson(el("candidates")),readJson(el("template"))]);
   questions=c?.questions;review=t;index=0;
   if(c?.audience!=="premium"||!valid())throw Error("候选题与审核模板格式不符");
+  await validateCandidateIdentity(questions,review.reviews);
   el("loadstatus").textContent="已载入 "+questions.length+" 道普通题；仅在本地内存中。";
   el("editor").hidden=false;render();tell("");
  }catch(e){questions=null;review=null;el("editor").hidden=true;el("loadstatus").textContent="载入失败："+e.message}
+ finally{el("load").disabled=false;}
 });
 el("previous").addEventListener("click",()=>{if(saveCurrent()){index=Math.max(0,index-1);render()}});
 el("next").addEventListener("click",()=>{if(saveCurrent()){index=Math.min(questions.length-1,index+1);render()}});
@@ -181,7 +220,7 @@ el("export").addEventListener("click",()=>{
  const url=URL.createObjectURL(blob);
  const a=document.createElement("a");a.href=url;a.download="viralquiz-private-premium-review.json";a.click();
  setTimeout(()=>URL.revokeObjectURL(url),1000);
- tell("审核记录已导出到你的电脑。未完成项仍为 PENDING，预检会拒绝未完成的审核。");
+ tell("审核记录已导出到你的电脑。未完成项仍为 PENDING；不足50题的审核批次需另行整合，不能直接使用现有50题入库预检。");
 });
 })();
 </script>

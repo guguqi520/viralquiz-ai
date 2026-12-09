@@ -39,9 +39,7 @@ class PrivateReviewerSafetyTests(unittest.TestCase):
                       "source_check","play_value_check"):
             self.assertIn(check,self.js)
         self.assertIn('"general_content"',self.js)
-        self.assertIn("questions.length===50",self.js)
-        self.assertIn("questions.length===24",self.js)
-        self.assertIn("questions.length<=8",self.js)
+        self.assertIn("questions.length>=1&&questions.length<=50",self.js)
         self.assertIn("review.reviews.length===questions.length",self.js)
         self.assertIn("textContent",self.js)
 
@@ -75,6 +73,36 @@ class PrivateReviewerSafetyTests(unittest.TestCase):
         code += '\nif (!hasNoveltyWarning({editorial_novelty_warning:"synthetic warning"}) || !hasNoveltyWarning({editorial_duplicate_warning:true}) || hasNoveltyWarning({}) || hasNoveltyWarning({editorial_duplicate_warning:false})) process.exit(1);'
         result = subprocess.run(["node", "-e", code], capture_output=True, text=True, check=False)
         self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_browser_hash_matches_python_and_rejects_stale_or_reordered_review(self):
+        import json
+        from general_private_import_preflight import fingerprint
+        row = {"question": ["Synthetic test", "测试"], "correct": 0,
+               "metadata": {"\U0001f600": True, "\ue000": ["a\\nb", 2], "10": None, "2": 1}}
+        other = {**row, "correct": 1}
+        records = [{"candidate_sha256": fingerprint(q),
+                    "question_id": "gq-" + fingerprint(q)[:24]} for q in (row, other)]
+        helpers = self.js.split("function canonicalCandidate(value){", 1)[1].split("function hasNoveltyWarning(q){", 1)[0]
+        code = "globalThis.crypto = require('node:crypto').webcrypto;\nfunction canonicalCandidate(value){" + helpers
+        code += "\nconst rows=" + json.dumps([row, other], ensure_ascii=False) + ";const records=" + json.dumps(records) + ";"
+        code += """
+(async()=>{
+ await validateCandidateIdentity(rows,records);
+ for(const [r,t] of [
+   [[rows[1],rows[0]],records],
+   [[{...rows[0],correct:2},rows[1]],records],
+   [rows,[records[0],{...records[1],question_id:records[0].question_id}]],
+   [[rows[0],rows[0]],[records[0],{...records[0],question_id:records[1].question_id}]]
+ ]){
+   let rejected=false;
+   try{await validateCandidateIdentity(r,t)}catch(e){rejected=true}
+   if(!rejected)throw Error("stale or duplicate review accepted");
+ }
+})().catch(e=>{console.error(e);process.exitCode=1});
+"""
+        result = subprocess.run(["node", "-e", code], capture_output=True, text=True, check=False)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("await validateCandidateIdentity(questions,review.reviews)",self.js)
 
     def test_script_parses_in_node_without_running(self):
         with tempfile.TemporaryDirectory() as temp:

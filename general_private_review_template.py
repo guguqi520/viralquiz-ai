@@ -24,8 +24,8 @@ def prepare_review_template(
     if not isinstance(batch, dict) or batch.get("audience") != "premium":
         raise ValueError("Only ordinary Premium candidate batches allowed")
     questions = batch.get("questions")
-    if not isinstance(questions, list) or len(questions) != 50:
-        raise ValueError("Exactly 50 candidate questions required")
+    if not isinstance(questions, list) or not 1 <= len(questions) <= 50:
+        raise ValueError("Between 1 and 50 candidate questions required for review")
     seen = set()
     reviews = []
     for pos, row in enumerate(questions):

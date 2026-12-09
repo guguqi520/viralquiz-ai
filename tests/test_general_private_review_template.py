@@ -62,7 +62,7 @@ class PrivateTemplateTests(unittest.TestCase):
             if variant=="adult":
                 batch["questions"][0]["audience_tag"]="adult"
             elif variant=="empty":
-                batch["questions"].pop()
+                batch["questions"].clear()
             else:
                 hist["content_bank"]="premium_private"
             self.candidates.write_text(json.dumps(batch))
@@ -70,6 +70,15 @@ class PrivateTemplateTests(unittest.TestCase):
             with self.subTest(variant=variant),self.assertRaises(ValueError):
                 self.generate()
             self.assertFalse(self.output.exists())
+
+    def test_small_batch_can_be_reviewed_without_weakening_import_gate(self):
+        self.batch["questions"] = self.batch["questions"][:10]
+        self.candidates.write_text(json.dumps(self.batch))
+        result = self.generate()
+        self.assertEqual(result["pending_reviews"], 10)
+        self.assertEqual(result["approved"], 0)
+        with self.assertRaisesRegex(ValueError, "Exactly 50"):
+            prepare_private_import(self.candidates, self.output, self.history)
 
     def test_public_repo_output_cannot_be_created(self):
         from general_private_review_template import ROOT
