@@ -16,6 +16,7 @@ on:
       - 'tests/test_free_homepage_engagement.py'
       - 'tests/test_free_library_web.py'
       - 'tests/free_library_player_test.cjs'
+      - 'tests/free_round_selection_test.cjs'
       - 'tests/free_library_lazy_deck_test.cjs'
       - 'tests/test_general_growth_lifecycle.py'
       - 'tests/test_general_plan_isolation.py'
@@ -112,6 +113,7 @@ jobs:
           node tests/pwa_install_test.cjs
           python -m unittest tests.test_free_library_web -v
           node tests/free_library_player_test.cjs
+          node tests/free_round_selection_test.cjs
           node tests/free_library_lazy_deck_test.cjs
           python -m unittest tests.test_adsense_readiness -v
           python adsense_readiness.py
