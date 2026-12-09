@@ -145,8 +145,9 @@ class FiftyDraftTests(unittest.TestCase):
         with patch.dict("os.environ",{"OPENAI_API_KEY":"sk-fixture","GITHUB_ACTIONS":"false"}):
             def fail(*args,**kwargs):
                 raise ValueError("Simulated provider error")
-            with self.assertRaisesRegex(ValueError,"Simulated"):
-                fifty.generate(self.root,self.day,True,fail)
+            with patch("free_fifty_draft.public_baseline",return_value=set()):
+                with self.assertRaisesRegex(ValueError,"Simulated"):
+                    fifty.generate(self.root,self.day,True,fail)
         self.assertEqual(fifty.ledger(self.root)["days"][self.day]["state"],"failed")
         self.assertFalse(fifty.inspect(self.root,self.day)["can_reserve"])
 
