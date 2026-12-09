@@ -333,6 +333,18 @@ class CandidateValidation(unittest.TestCase):
         self.assertTrue(result["requires_human_fact_source_and_engagement_review"])
         self.assertNotIn("auto_publish", result)
 
+    def test_numerical_only_rewrites_are_rejected_against_prior_premium_batches(self):
+        batch=self.make_batch("premium")
+        original=batch["questions"][0]["question"][0]
+        historical=original.replace("challenge 0?", "challenge 987654321987654321?")
+        self.assertEqual(qg.template(original),qg.template(historical))
+        self.assertNotEqual(qg.clean(original),qg.clean(historical))
+        report=qg.assess_batch(batch,"premium",[historical],qg.load_config())
+        self.assertEqual(report["rejection_codes"].get("template_reused_from_history"),1)
+        self.assertEqual(report["structurally_accepted"],49)
+        self.assertFalse(report["published"])
+        self.assertFalse(report["database_written"])
+
     def test_near_duplicate_against_existing_free_bank(self):
         batch = self.make_batch()
         original = batch["questions"][0]["question"][0]
