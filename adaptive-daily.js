@@ -1,7 +1,7 @@
 /* ViralQuiz adaptive daily challenge, free/published only. No API, no personal data.
    Difficulty is an estimated challenge intensity, not a validated psychometric rating. */
 (function(root){"use strict";
- const ids=["logic","trivia","visual","featured","ai"];
+ const ids=["logic","trivia","visual","featured","ai","sprint"];
  const threshold=x=>Math.max(1,Math.min(5,Math.trunc(x)));
  function hash(value){let h=2166136261;for(const c of value)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;return h>>>0;}
  function random(seed){let state=seed>>>0;return ()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;};}
@@ -9,6 +9,7 @@
   // Observable structural estimate; not claimed verified question hardness.
   const stem=q[0].toLowerCase(),size=q[0].length;
   if(category==="visual")return 2;
+  if(category==="sprint")return /three-digit lock|三位密码|shortest paths|最短路线|different players|不同玩家/.test(q[0])?5:4;
   let grade=category==="featured"?3:category==="logic"?3:2;
   if(size>=105)grade++;
   if(size>=175)grade++;
@@ -68,7 +69,8 @@
      const easyPenalty=trace.length===0&&item.level<3?5:0;
      const visualPenalty=item.category==="visual"&&level>=4?4:0;
      const repeatCategory=trace.filter(x=>x.category===item.category).length*1.3;
-     return gap*3+same+repeatCategory+easyPenalty+visualPenalty;
+     const sprintBonus=item.category==="sprint"&&trace.length>=1&&level>=3?-4:0;
+     return gap*3+same+repeatCategory+easyPenalty+visualPenalty+sprintBonus;
    };
    candidates.sort((a,b)=>score(a)-score(b)||tie.get(a.key)-tie.get(b.key));
    const item=candidates[0];
