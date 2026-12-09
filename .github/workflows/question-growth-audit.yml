@@ -9,6 +9,8 @@ on:
       - 'general_private_import_preflight.py'
       - 'general_private_review_template.py'
       - 'tests/test_general_private_review_template.py'
+      - 'tools/private-premium-review.html'
+      - 'tests/test_private_premium_review_ui.py'
       - 'tests/test_general_private_import_preflight.py'
       - 'question_ai_review.py'
       - 'question-growth-config.json'
@@ -40,7 +42,7 @@ jobs:
           python-version: '3.12'
       - name: Check growth targets and question quality code
         run: |
-          python -m unittest tests.test_question_growth tests.test_question_ai_review tests.test_general_content_foundation tests.test_general_private_import_preflight tests.test_general_private_review_template -v
+          python -m unittest tests.test_question_growth tests.test_question_ai_review tests.test_general_content_foundation tests.test_general_private_import_preflight tests.test_general_private_review_template tests.test_private_premium_review_ui -v
       - name: Show public inventory counts only
         run: python question_growth.py inventory
 
