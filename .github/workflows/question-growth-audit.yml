@@ -2,6 +2,21 @@ name: Audit ViralQuiz 600 and 1800 growth targets (read only)
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'question_growth.py'
+      - 'question_ai_review.py'
+      - 'question-growth-config.json'
+      - 'tests/test_question_growth.py'
+      - 'tests/test_question_ai_review.py'
+      - 'questions.js'
+      - 'ai-questions.json'
+      - '.github/workflows/question-growth-audit.yml'
+
+concurrency:
+  group: viralquiz-offline-growth-audit
+  cancel-in-progress: true
 
 permissions:
   contents: read
