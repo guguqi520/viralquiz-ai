@@ -27,14 +27,23 @@ def apply(android:Path):
     if "dependencies {" not in build:
         raise ValueError("Cannot locate Gradle dependencies")
     if REGISTRATION not in raw:
-        if "void onCreate(" in raw or "registerPlugin(" in raw:
-            raise ValueError("Refusing to overwrite custom native registration")
-        raw=raw.replace("import com.getcapacitor.BridgeActivity;",
-            "import com.getcapacitor.BridgeActivity;\nimport android.os.Bundle;")
-        anchor="public class MainActivity extends BridgeActivity {"
-        if raw.count(anchor)!=1:
-            raise ValueError("Unexpected MainActivity declaration")
-        raw=raw.replace(anchor,anchor+"""
+        if "registerPlugin(" in raw:
+            raise ValueError("Refusing to overwrite unrelated native registration")
+        if "void onCreate(" in raw:
+            # Capacitor 9 templates can contain an onCreate already.
+            # Registration must precede super.onCreate for plugin discovery.
+            call="super.onCreate(savedInstanceState);"
+            if raw.count(call)!=1:
+                raise ValueError("Unexpected existing onCreate body")
+            raw=raw.replace(call,REGISTRATION+"\n    "+call,1)
+        else:
+            if "import android.os.Bundle;" not in raw:
+                raw=raw.replace("import com.getcapacitor.BridgeActivity;",
+                    "import com.getcapacitor.BridgeActivity;\nimport android.os.Bundle;")
+            anchor="public class MainActivity extends BridgeActivity {"
+            if raw.count(anchor)!=1:
+                raise ValueError("Unexpected MainActivity declaration")
+            raw=raw.replace(anchor,anchor+"""
   @Override
   public void onCreate(Bundle savedInstanceState) {
     registerPlugin(ViralQuizBillingPlugin.class);
