@@ -81,6 +81,45 @@ test("identical stems with changed options, correct answers or categories cannot
  assert.equal(new Set(seen).size,5);
  assert.equal(deck.remaining(),5,"The 26 variants should count as ten distinct puzzles.");
 });
+test("original timed reasoning questions are independently solvable",()=>{
+ const reasoning=requireSpeedReasoning();
+ const all=reasoning.build("stable-test-seed");
+ assert.equal(all.length,20);
+ assert.equal(new Set(all.map(q=>q[0])).size,20);
+ for(const q of all){
+  assert.equal(q.length,4);
+  assert.equal(q[2].length,4);
+  assert.equal(new Set(q[2]).size,4);
+  assert.ok(q[3]>=0&&q[3]<4);
+  assert.ok(q[0].length>25&&q[1].length>10);
+ }
+ for(const sum of [7,10,11,13,14,15]){
+  const valid=[];
+  for(let a=1;a<=9;a++)for(let b=1;b<=9;b++)for(let c=1;c<=9;c++)
+   if(new Set([a,b,c]).size===3&&a===2*c&&b<c&&a+b+c===sum)valid.push(a*100+b*10+c);
+  assert.equal(valid.length,1);
+  const q=reasoning.code(sum,()=>0.33);
+  assert.equal(Number(q[2][q[3]].split("|")[0]),valid[0]);
+ }
+ for(const [w,h,bx,by] of [[4,3,2,1],[4,4,2,2],[5,3,3,1],[5,4,2,2],[3,5,1,3],[6,3,3,1]]){
+  function dfs(x,y){if(x===bx&&y===by)return 0;if(x===w&&y===h)return 1;return (x<w?dfs(x+1,y):0)+(y<h?dfs(x,y+1):0)}
+  const q=reasoning.routes(w,h,bx,by,()=>0.33);
+  assert.equal(Number(q[2][q[3]].split("|")[0]),dfs(0,0));
+ }
+ assert.equal(Number(reasoning.lineups(5,()=>0.33)[2][reasoning.lineups(5,()=>0.33)[3]].split("|")[0]),9);
+ assert.equal(Number(reasoning.lineups(6,()=>0.33)[2][reasoning.lineups(6,()=>0.33)[3]].split("|")[0]),48);
+ for(const [start,mult,add,mod] of [[3,4,2,11],[7,3,4,13],[2,5,1,11],[8,4,3,13],[5,3,2,17],[6,5,2,17]]){
+  const q=reasoning.codewheel(start,mult,add,mod,()=>0.33);
+  let answer=start;for(let step=0;step<3;step++)answer=(answer*mult+add)%mod;
+  assert.equal(Number(q[2][q[3]].split("|")[0]),answer);
+ }
+ assert.notDeepEqual(reasoning.build("A").map(q=>q[0]),reasoning.build("B").map(q=>q[0]));
+});
+function requireSpeedReasoning(){
+ const context=vm.createContext({});
+ vm.runInContext(fs.readFileSync(new URL("../speed-reasoning.js",import.meta.url),"utf8"),context);
+ return vm.runInContext("VQSpeedReasoning",context);
+}
 test("public homepage adaptive integration does not introduce paid API/adult sources",()=>{
  const homepage=fs.readFileSync(new URL("../index.html",import.meta.url),"utf8");
  const daily=fs.readFileSync(new URL("../daily.js",import.meta.url),"utf8");
