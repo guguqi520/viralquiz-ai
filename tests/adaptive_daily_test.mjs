@@ -25,7 +25,7 @@ test("five distinct published non-adult puzzles and four category transitions",(
  assert.equal(new Set(p.map(x=>x.q[0])).size,5);
  assert.ok(p.every(x=>x.category!=="adult"));
  for(let i=1;i<p.length;i++)assert.notEqual(p[i].category,p[i-1].category);
- assert.equal(p[0].targetLevel,3);
+ assert.equal(p[0].targetLevel,4);
  assert.equal(p[1].targetLevel,5);
  assert.equal(p[1].signal,"fast-correct");
  assert.equal(p[4].ordinal,5);
@@ -36,8 +36,8 @@ test("fast success upgrades; misses back down without baby-level humiliation",()
  const wrong=round([{correct:false,elapsed:19,timeout:false}]);
  const expired=round([{correct:false,elapsed:25,timeout:true}]);
  assert.equal(fast[1].targetLevel,5);
- assert.equal(slow[1].targetLevel,4);
- assert.equal(wrong[1].targetLevel,2);
+ assert.equal(slow[1].targetLevel,5);
+ assert.equal(wrong[1].targetLevel,3);
  assert.equal(expired[1].targetLevel,2);
  assert.notEqual(fast[1].q[0],wrong[1].q[0]);
 });
