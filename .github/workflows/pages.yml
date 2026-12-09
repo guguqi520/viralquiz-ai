@@ -9,6 +9,7 @@ on:
     paths:
       - '*.html'
       - '*.js'
+      - 'tests/featured_free_challenge_test.cjs'
       - '*.css'
       - 'monetization-config.json'
       - 'general-plans.json'
@@ -97,6 +98,7 @@ jobs:
           python adsense_readiness.py
           node tests/smart_deck_dedupe_test.cjs
           node tests/quick_daily_round_test.cjs
+          node tests/featured_free_challenge_test.cjs
           node tests/general_daily_publication_test.cjs
           python -m unittest tests.test_premium_browser_gate -v
           python -m unittest tests.test_adult_private_boundary -v
