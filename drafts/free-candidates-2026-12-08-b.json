@@ -1288,8 +1288,8 @@
       "category": "logic",
       "audience_tag": "general",
       "question": [
-        "A box contains 12 equally likely numbered tokens from 1 to 12. What is the probability of selecting a number divisible by either three or four?",
-        "盒中有编号1至12的12个等概率筹码，抽到能被3或4整除的数字的概率是多少？"
+        "A box contains 12 equally likely numbered tokens from 1 to 12. What is the probability of selecting a number divisible by three or four (including numbers divisible by both)?",
+        "盒中有编号1至12的12个等概率筹码，抽到能被3或4整除（包括能同时被两者整除）的数字的概率是多少？"
       ],
       "options": [
         [

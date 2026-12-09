@@ -1,4 +1,9 @@
 # ViralQuiz｜集中处理清单（每次只需一次人工操作会话）
+
+## 2026-12-09 免费候选题条件精确化（待本提交 CI 核验）
+
+- 独立核对 A37 时钟实际小时、A48 四名无并列选手、B41 整除条件含交集、C32 光伏电池、C48 梁本身初始平衡，修复5道候选的条件歧义或中英科学术语不一致。保留答案索引、候选总量与未授权发布标记；新增离线计算回归测试，不代替人工审核。
+- D项已纠正过时162题和旧Artifact指引：使用最新成功main审核包，先审核5–20道；不要套用旧CSV的改题批准。Sydney只读核对普通私库0道、RLS FORCE、三项发布开关均false。Pages此前连续失败属于主分支更新时的防陈旧保护，不应放宽保护或重复部署旧版本；需核实最新网站工作流。
 ## 2026-12-09 免费原创题语义去重质量修复（已通过 CI）
 
 - 检查免费候选稿内容时发现，`drafts/free-candidates-2026-12-08-c.json` 第46题（0-based 索引45）与 `drafts/viral-original-puzzle-prototypes-2026-12-09.json` 的旧 `digit-constraints` 原型，虽然中英文题干不同，但都是“百位为个位2倍、十位比个位大1、数字和13”且答案为643，属于**语义重复**，不应计为两个独立原创谜题。
@@ -402,7 +407,7 @@
 尚未达成生产上线的安全条件：可靠的服务端付款资格确认与撤销，真实收款规则与退款/争议处理，支付处理商对相关教育内容的接受，适当的年龄确认、医学来源与翻译内容人工审核，以及独立安全评估。未完成之前保持 Premium 关闭。
 
 ### D. 免费候选题独立编辑审核（发布候选题前必需，不影响现有免费答题）
-- 路径：GitHub → Actions → **Prepare free question editorial review packet (no publishing)** → 成功运行的 Artifacts。下载审阅表后逐题核对答案事实、中英翻译、可玩性，再记录审核决定。当前三批各 50 道及 12 道原创原型共 162 道通过结构与跨批次去重检查（最新审核包：[CI 48202385915](https://github.com/guguqi520/viralquiz-ai/actions/runs/48202385915)，74 项离线测试通过、审核 0、批准 0、发布未授权），不等同于内容已获批准。
+- 路径：GitHub → [Prepare free question editorial review packet (no publishing)](https://github.com/guguqi520/viralquiz-ai/actions/workflows/free-editorial-packet.yml) → **最新成功的 main 运行** → Artifacts → `viralquiz-free-editorial-review`。当前三批各50道及24道原创原型共174道，仍须逐题核对事实、中英翻译、答案、可玩性；旧162题及此前174题CSV不可直接用于修改后的题目。先审5–20道，导出CSV；所有未批准题保持PENDING。审核及发布分开授权。
 - 新增 5 道独立免费 AI 草稿：GitHub → [Actions 48074829908](https://github.com/guguqi520/viralquiz-ai/actions/runs/48074829908) → Artifacts → free-ai-candidates-unreviewed（2026-12-15 到期）。如需保留此批，须在到期前下载或通过安全离线流程保存并独立审核；不强制为该批单独安排人工操作，也不为补草稿付费重跑。
 - 2026-12-09 修订：候选 A 第1题的正确答案索引由 C 改为 A（417 倒序为741）；候选 B 第5题的氮气重复概念已替换为黏度题。两道修订题仍为 PENDING，须使用新审核包核对事实、翻译及可玩性；旧表中这两道题的决定不可直接沿用。其他题的旧审阅结果仍须按不可变内容核验后合并。精确题干检查不代表全部语义去重。
 - 保留已填写的审阅表；重新导出时使用新的输出目录，禁止覆盖已有审核结果。旧100题审阅结果须经候选 ID 和不可变内容核验后合并到162题版本，不能自动批准新增题。
