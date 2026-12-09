@@ -205,7 +205,8 @@ def bilingual_pair(value: object, max_chars: int, min_chars: int = 3) -> bool:
 
 def assess_batch(payload: dict, audience: str,
                  existing: list[str], config: dict, *,
-                 existing_translated: list[str] | None = None) -> dict:
+                 existing_translated: list[str] | None = None,
+                 existing_explanations: list[list[str]] | None = None) -> dict:
     """Review 50 proposed questions. No publishing or edits.
 
     Human review of correctness, sources, safety and play value remains required.
@@ -228,6 +229,16 @@ def assess_batch(payload: dict, audience: str,
     templates = set()
     reasoning_templates = set()
     premium_solution_templates = [set(), set()]
+    if audience == "premium" and existing_explanations is not None:
+        if not isinstance(existing_explanations, list) or not all(
+            bilingual_pair(pair, 850) for pair in existing_explanations
+        ):
+            raise ValueError("Invalid private historical Premium explanations")
+        for pair in existing_explanations:
+            for lang, part in enumerate(pair):
+                mask = template(part)
+                if len(mask) >= 48:
+                    premium_solution_templates[lang].add(mask)
     accepted = []
     reasons = collections.Counter()
     positions = collections.Counter()
