@@ -104,6 +104,7 @@ class FiftyDraftTests(unittest.TestCase):
         self.assertEqual(result["drafted"],50)
         self.assertFalse(result["published"])
         self.assertEqual(fifty.ledger(self.root)["days"][self.day]["state"],"generated")
+        self.assertFalse((self.root/"drafts"/f"free-fifty-recovery-{self.day}.json").exists())
         doc=json.loads((self.root/"drafts"/f"free-fifty-{self.day}.json").read_text())
         self.assertEqual(len(doc["questions"]),50)
         self.assertFalse(doc["publication_authorized"])
@@ -139,6 +140,40 @@ class FiftyDraftTests(unittest.TestCase):
         self.assertEqual(output["accepted_count"],45)
         self.assertEqual(output["rejected_count"],5)
         self.assertFalse(output["publication_authorized"])
+
+    def test_later_batch_failure_preserves_prior_paid_validated_candidates(self):
+        fifty.reserve(self.root,self.day)
+        calls=0
+        def sender(req,timeout=0):
+            nonlocal calls
+            calls+=1
+            if calls==2:
+                raise ValueError("Synthetic second batch outage")
+            candidates=[fake_row(i) for i in range(10)]
+            return Response({"status":"completed",
+                "usage":{"input_tokens":450,"output_tokens":3500},
+                "output":[{"content":[{"type":"output_text",
+                    "text":json.dumps({"questions":candidates})}]}]})
+        with patch.dict("os.environ",{"OPENAI_API_KEY":"sk-fixture","GITHUB_ACTIONS":"false"}):
+            with patch("free_fifty_draft.public_baseline",return_value=set()):
+                with patch("free_fifty_draft.validated_rows",
+                           side_effect=lambda rows, known, expected_count=1: rows):
+                    with self.assertRaisesRegex(ValueError,"Synthetic second batch outage"):
+                        fifty.generate(self.root,self.day,True,sender)
+        self.assertEqual(calls,2)
+        artifact=self.root/"drafts"/f"free-fifty-recovery-{self.day}.json"
+        self.assertTrue(artifact.is_file())
+        content=json.loads(artifact.read_text())
+        self.assertEqual(content["completed_batches"],1)
+        self.assertEqual(content["accepted_count"],10)
+        self.assertEqual(content["requested_count"],50)
+        self.assertFalse(content["publication_authorized"])
+        self.assertTrue(content["requires_manual_recovery_review"])
+        self.assertEqual(len(content["questions"]),10)
+        self.assertIn("NOT_PUBLISHABLE",content["status"])
+        self.assertFalse((self.root/"drafts"/f"free-fifty-{self.day}.json").exists())
+        self.assertEqual(fifty.ledger(self.root)["days"][self.day]["state"],"failed")
+        self.assertFalse(fifty.inspect(self.root,self.day)["can_reserve"])
 
     def test_first_provider_error_consumes_day_reservation_without_retry(self):
         fifty.reserve(self.root,self.day)
