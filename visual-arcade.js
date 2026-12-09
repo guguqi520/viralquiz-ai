@@ -47,7 +47,7 @@ function selectNextFive(){
  // Mix both visual mechanics within each round without selecting a duplicate.
  for(const kind of ["odd","pattern"]){
   if(pick.some(item=>item.kind===kind))continue;
-  const fallback=pool.find(item=>item.kind===kind&&!pick.some(q=>q.id===item.id));
+  const fallback=pool.find(item=>item.kind===kind&&!playedIds.has(item.id)&&!pick.some(q=>q.id===item.id));
   if(fallback){
    const replaced=pick.pop();
    if(replaced)playedIds.delete(replaced.id);
