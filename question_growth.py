@@ -364,14 +364,80 @@ def assess_batch(payload: dict, audience: str,
     }
 
 
+
+def audit_private_premium_batches(batch_paths: list[Path],
+                                  private_history: Path,
+                                  config: dict | None = None) -> dict:
+    """Read-only cross-batch audit. All draft files stay outside public repo.
+
+    Count every earlier submitted draft as prior art, even if a prior batch
+    failed its gate. Never return questions, explanations or answers.
+    """
+    if not batch_paths or len(batch_paths) > 100:
+        raise ValueError("Require 1 to 100 private Premium candidate batches")
+    if any(path.resolve().is_relative_to(ROOT) for path in batch_paths):
+        raise ValueError("Premium batch audit requires private input files")
+    if len({str(path.resolve()) for path in batch_paths}) != len(batch_paths):
+        raise ValueError("Repeated Premium input paths")
+    existing, translated = load_private_history(private_history)
+    explanations: list[list[str]] = []
+    reports = []
+    for position, path in enumerate(batch_paths, 1):
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        report = assess_batch(
+            payload, "premium", existing, config or load_config(),
+            existing_translated=translated,
+            existing_explanations=explanations,
+        )
+        reports.append({
+            "batch_index": position,
+            "submitted": report["submitted"],
+            "structurally_accepted": report["structurally_accepted"],
+            "rejection_codes": report["rejection_codes"],
+            "passes_heuristic_gate": report["passes_heuristic_gate"],
+        })
+        # Include every previously submitted structurally well-formed question
+        # in subsequent history; this is conservative and never authorizes it.
+        for row in payload["questions"]:
+            if not isinstance(row, dict):
+                continue
+            pair, explanation = row.get("question"), row.get("explanation")
+            if bilingual_pair(pair, 350):
+                existing.append(pair[0])
+                translated.append(pair[1])
+            if bilingual_pair(explanation, 850):
+                explanations.append(explanation)
+    return {
+        "content_bank": "general_content",
+        "batch_count": len(reports),
+        "submitted": sum(row["submitted"] for row in reports),
+        "structurally_accepted": sum(row["structurally_accepted"] for row in reports),
+        "rejected": sum(row["submitted"] - row["structurally_accepted"] for row in reports),
+        "all_batches_pass_heuristic_gate": all(row["passes_heuristic_gate"] for row in reports),
+        "batches": reports,
+        "requires_private_human_review": True,
+        "published": False,
+        "database_written": False,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description="Read-only question growth QA")
-    parser.add_argument("command", choices=("inventory", "review"))
+    parser.add_argument("command", choices=("inventory", "review", "audit-premium"))
     parser.add_argument("--audience", choices=("free", "premium"))
     parser.add_argument("--input", type=Path)
     parser.add_argument("--premium-history-file", type=Path)
+    parser.add_argument("--batch-dir", type=Path)
     args = parser.parse_args()
     config = load_config()
+    if args.command == "audit-premium":
+        if not args.batch_dir or not args.premium_history_file:
+            parser.error("audit-premium requires --batch-dir and --premium-history-file")
+        paths = sorted(args.batch_dir.glob("*.json"))
+        if len(paths) != 20:
+            raise ValueError("Exactly 20 private 50-question batches required")
+        print(json.dumps(audit_private_premium_batches(paths, args.premium_history_file, config), indent=2))
+        return
     if args.command == "inventory":
         print(json.dumps(inventory_summary(config=config), indent=2))
         return
