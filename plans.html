@@ -40,11 +40,7 @@ footer{margin:35px 0;color:#c2cde2;font-size:13px}
 <article class="plan"><span class="badge">THE LONG GAME</span><h2>Premium Annual</h2><p class="price">A$79.99</p><p class="muted">Annual renewal · cancel under the checkout terms</p><ul><li>For the seriously stubborn</li><li>Take on the next challenge</li><li>Save A$39.89 versus paying monthly for 12 months</li></ul><button type="button" class="plan-choice" data-plan="general_premium_annual" aria-label="Preview Annual plan details">Go all in →</button></article>
 </div>
 </section>
-<section class="lifecycle" id="membership-planner" aria-label="Membership changes and illustrative savings">
-<span class="badge">PLAN YOUR MEMBERSHIP</span>
-<h2>Pick your next move</h2>
-<p class="muted">Curious about switching? Compare your options. No payments here.</p>
-<p lang="zh-CN">想换个玩法？先看看选择，不会扣款。</p>
+<details class="lifecycle" id="membership-planner"><summary><strong>Curious about switching? / 想换套餐？</strong></summary>
 <div class="lifecycle-grid">
 <label for="current-plan">Current plan / 当前套餐
 <select id="current-plan">
@@ -71,8 +67,8 @@ footer{margin:35px 0;color:#c2cde2;font-size:13px}
 <div class="lifecycle-output" id="lifecycle-preview" role="status" aria-live="polite">
 <p>Annual membership costs A$79.99, compared with A$119.88 for twelve monthly payments.</p>
 </div>
-<p><a href="member-login.html" class="link">View member account →</a> <a href="sponsor.html" style="margin-left:16px">Sponsor a challenge →</a></p>
-</section>
+<p><a href="member-login.html" class="link">My account →</a></p>
+</details>
 <section class="faq" aria-label="Membership terms">
 <h2>Before you jump in</h2>
 <details><summary>Can I join now?</summary><p>Not yet. Plans shown here are previews; no payment is taken and no Premium access is unlocked.</p></details>
@@ -108,25 +104,22 @@ document.addEventListener("DOMContentLoaded",()=>{
   title.textContent=labels[current.value]+" → "+labels[next.value];
   target.append(title);
   const description=document.createElement("p");
-  let message="This change would require a separate authenticated billing flow.";
+  let message="Nothing changes until you confirm a future purchase.";
   if(quote.action==="schedule_change")message="Proposed: change at the end of the annual term. No early cancellation or new charge is created here.";
-  else if(quote.action==="change_subscription")message="Proposed: request a verified Stripe quote for the amount and proration before confirming.";
-  else if(quote.action==="new_subscription")message="Proposed: opt into a separate subscription; a 3-day pass never renews automatically.";
+  else if(quote.action==="change_subscription")message="See the exact amount before confirming.";
+  else if(quote.action==="new_subscription")message="Choose when you are ready. A 3-day pass never auto-renews.";
   else if(quote.action==="review_then_new_subscription")message="Proposed: reconcile the ended subscription first, then opt into a new subscription only after a verified quote. / 先核对已结束的订阅，再确认新订阅。";
-  else if(quote.reason==="subscription_already_ended")message="The previous subscription has ended in this example. No cancellation is needed here. / 示例中的订阅已结束。";
+  else if(quote.reason==="subscription_already_ended")message="Your previous plan has ended. / 之前的套餐已结束。";
   else if(quote.reason==="verify_subscription_status")message="Check whether your existing subscription is active before planning a change. / 请先核实原订阅是否仍然生效，再规划转换。";
   else if(quote.reason==="repeated_trial_not_automatic")message="A 3-day pass does not renew automatically. / 三天体验卡不会自动续费。";
   else if(quote.action==="one_time_purchase")message="Proposed: one-time 3-day access, with no automatic renewal.";
-  else if(quote.action==="manage_existing")message="Manage your existing plan or cancellation terms from your account when available.";
+  else if(quote.action==="manage_existing")message="Manage your plan in your account.";
   else if(quote.reason==="cannot_convert_subscription_to_one_time_pass")message="This switch is not offered. Manage the existing subscription first.";
   description.textContent=message;target.append(description);
-  const annual=document.createElement("p");
-  annual.className="small";
-  annual.textContent="Annual versus twelve monthly payments: save A$39.89 (about 33%), before any future offers.";
-  target.append(annual);
+  // Pricing and billing details remain available at the eventual checkout.
   const warning=document.createElement("p");
   warning.className="small";
-  warning.textContent="Planning preview only. No offer is active. No personal eligibility or payable amount is verified.";
+  warning.textContent="Preview only. Nothing is charged.";
   target.append(warning);
  }
  document.querySelectorAll(".plan-choice").forEach(button=>{
@@ -138,7 +131,7 @@ document.addEventListener("DOMContentLoaded",()=>{
    status.value="unknown";
    draw();
    const planner=document.getElementById("membership-planner");
-   if(planner)planner.scrollIntoView({behavior:"smooth",block:"start"});
+   if(planner){planner.open=true;planner.scrollIntoView({behavior:"smooth",block:"start"});}
    next.focus({preventScroll:true});
   });
  });
