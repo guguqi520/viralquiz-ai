@@ -25,7 +25,12 @@ function stop(){if(clock){clock.stop();clock=null;}}
 function text(en,zh){return typeof t==="function"?t(en,zh):en;}
 function start(){
  stop();if(typeof quizClockStop==="function")quizClockStop();
- current=[...ITEMS].sort(()=>Math.random()-.5).slice(0,5);
+ const shuffled=[...ITEMS];
+ for(let i=shuffled.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];
+ }
+ current=shuffled.slice(0,5);
  // Mix observation and pattern questions, avoiding a single-mechanic round.
  if(!current.some(q=>q.kind==="pattern"))current[4]=ITEMS.find(q=>q.kind==="pattern");
  if(!current.some(q=>q.kind==="odd"))current[0]=ITEMS.find(q=>q.kind==="odd");
@@ -52,7 +57,14 @@ function advance(){
  if(index>=current.length)return finish();
  render();
 }
-function render(){
+function relabel(){
+ if(mode!=="visualArcade")return;
+ const seconds=selected===-1&&clock&&typeof clock.remaining==="function"
+  ?Math.max(1,clock.remaining()):15;
+ stop();
+ render(seconds);
+}
+function render(seconds=15){
  if(!current.length)return;
  const q=current[index];
  const visible=q.kind==="odd"?q.cells:q.options;
@@ -60,10 +72,10 @@ function render(){
  const content=q.kind==="odd"
  ?'<div class="vq-visual-grid">'+visible.map((v,i)=>'<button type="button" class="vq-visual-cell'+(correct&&i===q.answer?' correct':'')+'" '+(correct?'disabled':'')+' onclick="VQVisualArcade.choose('+i+')" aria-label="'+text("Tile ","格子 ")+(i+1)+'">'+v+'</button>').join("")+'</div>'
  :'<div class="vq-visual-sequence" aria-label="'+text("Pattern to complete","待完成规律")+'">'+q.sequence.map(v=>'<span>'+v+'</span>').join("")+'</div><div class="vq-visual-options">'+visible.map((v,i)=>'<button type="button" class="'+(correct&&i===q.answer?'correct':'')+'" '+(correct?'disabled':'')+' onclick="VQVisualArcade.choose('+i+')">'+v+'</button>').join("")+'</div>';
- app.innerHTML='<section class="panel"><button class="secondary" onclick="home()">← '+text("Home","首页")+'</button><small>'+text("VISUAL ARCADE · FREE","视觉挑战 · 免费")+' · '+(index+1)+'/5</small><div class="bar"><i style="width:'+((index+(correct?1:0))*20)+'%"></i></div><p id="vq-visual-time" class="quiz-countdown" role="timer">'+text("Time left: ","剩余时间：")+'15'+text(" seconds"," 秒")+'</p><h2>'+text(q.prompt[0],q.prompt[1])+'</h2>'+content+(correct?'<p role="status" class="muted">'+(selected===-2?text("Time up!","时间到！"):selected===q.answer?text("Nicely spotted!","眼力不错！"):text("Not quite!","差一点！"))+' '+text(q.why[0],q.why[1])+'</p><button onclick="VQVisualArcade.advance()">'+(index===4?text("See my score →","查看成绩 →"):text("Next →","下一题 →"))+'</button>':'')+'</section>';
+ app.innerHTML='<section class="panel"><button class="secondary" onclick="home()">← '+text("Home","首页")+'</button><small>'+text("VISUAL ARCADE · FREE","视觉挑战 · 免费")+' · '+(index+1)+'/5</small><div class="bar"><i style="width:'+((index+(correct?1:0))*20)+'%"></i></div><p id="vq-visual-time" class="quiz-countdown" role="timer">'+text("Time left: ","剩余时间：")+seconds+text(" seconds"," 秒")+'</p><h2>'+text(q.prompt[0],q.prompt[1])+'</h2>'+content+(correct?'<p role="status" class="muted">'+(selected===-2?text("Time up!","时间到！"):selected===q.answer?text("Nicely spotted!","眼力不错！"):text("Not quite!","差一点！"))+' '+text(q.why[0],q.why[1])+'</p><button onclick="VQVisualArcade.advance()">'+(index===4?text("See my score →","查看成绩 →"):text("Next →","下一题 →"))+'</button>':'')+'</section>';
  if(correct)document.getElementById("vq-visual-time").textContent=text("Round complete","本题结束");
  else if(typeof VQQuizClock!=="undefined"){
-  clock=VQQuizClock.createQuizCountdown({seconds:15,onTick:left=>{
+  clock=VQQuizClock.createQuizCountdown({seconds,onTick:left=>{
    const node=document.getElementById("vq-visual-time");
    if(node){node.textContent=text("Time left: ","剩余时间：")+left+text(" seconds"," 秒");node.classList.toggle("is-urgent",left<=5);}
   },onExpire:expire});
@@ -77,5 +89,5 @@ function finish(){
  [text("Nice round!","挑战完成！"),text("Nice round!","挑战完成！")];
  app.innerHTML='<section class="panel"><small>'+text("YOUR VISUAL SCORE","你的观察力成绩")+'</small><h1>'+score+'/5</h1><p class="result-encouragement">'+text(words[0],words[1])+'</p><div class="actions"><button onclick="VQVisualArcade.start()">'+text("Try another five","再挑战五题")+'</button><button class="secondary" onclick="home()">'+text("Other free games","其他免费挑战")+'</button></div></section>';
 }
-root.VQVisualArcade=Object.freeze({start,choose,advance,stop,items:ITEMS});
+root.VQVisualArcade=Object.freeze({start,choose,advance,relabel,stop,items:ITEMS});
 })(typeof window!=="undefined"?window:{});
