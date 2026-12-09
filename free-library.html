@@ -21,12 +21,19 @@ button:disabled{opacity:.55;cursor:not-allowed}.secondary{background:#304263;col
 .bar{height:9px;background:#384965;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:#b9f77a}
 #message{min-height:24px}#quiz[hidden],#result[hidden],#category-list[hidden]{display:none}button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 @media(max-width:520px){main{padding:12px}.panel{padding:18px}}
+
+/* Comfortable bilingual typography on narrow phones. */
+h1,h2,.category b{line-height:1.25;text-wrap:balance;word-break:normal}
+#question,.choices button{line-height:1.5;overflow-wrap:break-word;word-break:normal}
+.actions button,.round-size{word-break:keep-all}
+@media(max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.category{min-width:0;padding:12px}.category b{font-size:17px}h1{font-size:clamp(29px,7vw,38px)}}
+@media(max-width:420px){.grid{grid-template-columns:1fr}.category b{font-size:20px}.actions{display:grid;grid-template-columns:1fr 1fr}.actions button{font-size:14px;padding:12px 8px}}
 </style>
 </head>
 <body><main>
 <header><strong>⚡ ViralQuiz AI</strong><div class="actions"><button id="language" class="secondary" type="button" aria-label="Switch language">中文</button><a id="home-link" href="./">← All games</a></div></header>
 <section class="panel">
-<h1 id="page-heading">Another round? Bring it on.</h1>
+<h1 id="page-heading">Still got it? Prove it.</h1>
 <p id="page-intro" class="muted">Choose your challenge. No excuses.</p>
 <p id="message" role="status" aria-live="polite">Getting your challenge ready…</p>
 <div class="round-preferences">
@@ -50,7 +57,7 @@ button:disabled{opacity:.55;cursor:not-allowed}.secondary{background:#304263;col
 <h2 id="score"></h2><p id="result-note"></p>
 <div class="actions"><button id="more">Still standing? Go again →</button><button id="return" class="secondary">Choose another category</button></div>
 </section>
-<footer class="muted">One more round? You know you want to.</footer>
+<footer class="muted">Go on. One more round.</footer>
 </main>
 <script src="free-library-player.js?v=2" defer></script>
 </body></html>
