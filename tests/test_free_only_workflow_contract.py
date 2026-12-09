@@ -28,6 +28,15 @@ class FreeOnlyWorkflowContractTests(unittest.TestCase):
         self.assertIn("BATCH_COUNT = 5", GENERATOR)
         self.assertIn("TARGET = QUESTIONS_PER_BATCH * BATCH_COUNT", GENERATOR)
 
+    def test_paid_drafts_survive_separate_ledger_write_conflicts(self):
+        self.assertEqual(JOB.count("if: steps.generate.outcome == 'success'"), 2)
+        self.assertNotIn("if: steps.generate.outcome == 'success' && steps.persist.outcome", JOB)
+        self.assertIn("FREE_FIFTY_RESERVATION_COMMIT", JOB)
+        self.assertIn("git fetch origin main", JOB)
+        self.assertIn("free_fifty_draft.perth_day()", JOB)
+        self.assertIn("drafts/free-fifty-${DAY}.json", JOB)
+        self.assertNotIn("date -u +%Y-%m-%d", JOB)
+
     def test_candidate_output_is_not_published_to_website(self):
         self.assertIn("actions/upload-artifact", JOB)
         self.assertIn("retention-days: 7", JOB)
