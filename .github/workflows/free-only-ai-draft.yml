@@ -1,8 +1,8 @@
-name: Draft five FREE brain teasers with capped OpenAI (no publication)
+name: Draft 50 original FREE puzzles daily with capped OpenAI (review only)
 
 on:
-  # Australia/Perth is UTC+8; one non-peak window each day, 20:37 AWST.
-  # This job ONLY stages unpublished drafts, never changes public quiz banks.
+  # Australia/Perth is UTC+8; one daily window; no viewer location is used.
+  # This job ONLY stages fifty unpublished drafts, never changes public quiz banks.
   schedule:
     - cron: '37 12 * * *'
 
@@ -29,17 +29,17 @@ jobs:
         with:
           python-version: '3.12'
       - name: Test free-only safety and budgeting without spending
-        run: python -m unittest tests.test_free_only_draft -v
+        run: python -m unittest tests.test_free_only_draft tests.test_free_fifty_draft -v
       - name: Check date and remaining hard reservation budget
         id: precheck
         run: |
           set -euo pipefail
           python - <<'PY' >> "$GITHUB_OUTPUT"
-          import free_only_draft
-          status = free_only_draft.inspect()
+          import free_fifty_draft
+          status = free_fifty_draft.inspect()
           print("run=" + ("true" if status["can_reserve"] else "false"))
           PY
-          python free_only_draft.py inspect
+          python free_fifty_draft.py inspect
       - name: Commit a durable and unique free-only API budget reservation
         if: steps.precheck.outputs.run == 'true'
         id: reserve
@@ -52,19 +52,19 @@ jobs:
             echo 'Main changed before reservation. No paid request made.'
             exit 1
           fi
-          python free_only_draft.py reserve
-          git add -- .free-draft-state/ledger.json
+          python free_fifty_draft.py reserve
+          git add -- .free-fifty-state/ledger.json
           git commit -m "Reserve capped unpublished free AI draft attempt for ${GITHUB_RUN_ID}"
           git push origin HEAD:main
           echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-      - name: Generate exactly five free-only unpublished candidate questions
+      - name: Generate exactly fifty free-only unpublished candidate questions
         id: generate
         if: steps.reserve.outcome == 'success'
         continue-on-error: true
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          FREE_DRAFT_RESERVATION_COMMIT: ${{ steps.reserve.outputs.commit }}
-        run: python free_only_draft.py generate --confirm-paid
+          FREE_FIFTY_RESERVATION_COMMIT: ${{ steps.reserve.outputs.commit }}
+        run: python free_fifty_draft.py generate --confirm-paid
       - name: Persist the spent/failed reservation before reporting
         if: always() && steps.reserve.outcome == 'success'
         id: persist
@@ -75,7 +75,7 @@ jobs:
             echo 'Main changed during the single API request. Reservation is already durable; do not force a merge.'
             exit 1
           fi
-          git add -- .free-draft-state/ledger.json
+          git add -- .free-fifty-state/ledger.json
           if ! git diff --cached --quiet; then
             git commit -m "Record capped free-only draft outcome for ${GITHUB_RUN_ID}"
             git push origin HEAD:main
@@ -86,25 +86,25 @@ jobs:
           set -euo pipefail
           mkdir -p "${RUNNER_TEMP}/free-review"
           python free_ai_draft_review_export.py \
-            --input "drafts/free-daily-ai-$(date -u +%Y-%m-%d).json" \
+            --input "drafts/free-fifty-$(date -u +%Y-%m-%d).json" \
             --output "${RUNNER_TEMP}/free-review/free-ai-review.csv"
       - name: Keep proposed puzzles in a review-only short-lived artifact
         if: steps.generate.outcome == 'success' && steps.persist.outcome == 'success'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: free-ai-candidates-unreviewed
+          name: free-fifty-ai-candidates-unreviewed
           path: |
-            drafts/free-daily-ai-*.json
+            drafts/free-fifty-*.json
             ${{ runner.temp }}/free-review/free-ai-review.csv
           retention-days: 7
           if-no-files-found: error
       - name: Mark failed single paid attempt for owner review without retry
         if: always() && steps.reserve.outcome == 'success' && steps.generate.outcome == 'failure'
         run: |
-          echo 'Single bounded paid draft request did not yield a validated reviewed candidate packet.'
+          echo 'Five bounded paid requests did not yield fifty validated draft candidates.'
           echo 'The date reservation prevents automatic repeated API spending.'
           exit 1
 
 # No adult content, Supabase or Stripe; no publication or membership grants.
-# One call/day max, USD $0.035 reserved/day, $0.70/month and $5 aggregate cap.
+# One scheduled batch/day max (five bounded API calls), USD $0.18 reserved/day, $4.50/month and $5 aggregate cap.
 # GitHub schedule is best effort. Never automatically retries failed calls.
