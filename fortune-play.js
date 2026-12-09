@@ -60,12 +60,42 @@ function finish(){
  if(typeof trackGame==="function")trackGame("fortune-"+category,"finish");
  const value=outcomes.reduce((n,x)=>n+x[1]+x[0].length,0);
  const fortunes=[
- ["🌞 Bright side","🌞 吉星模式","Your luck meter says 'mostly sunny, occasional nonsense'. Go make a tiny good thing happen.","运势显示：大体晴朗，偶尔犯傻。适合主动创造一件小小的好事。"],
- ["🌙 Slow magic","🌙 慢热好运","Today is not a race. The universe recommends one relaxing break and a snack.","今天不是竞速赛。宇宙建议你休息一下，再奖励自己一口零食。"],
- ["🌈 Plot-twist energy","🌈 反转能量","A small surprise might improve your mood. If not, you can always invent a silly one.","也许会有一点小惊喜。要是没有，咱们自己制造一个搞笑的。"],
- ["🍀 Little-wins day","🍀 小确幸日","Tiny victories count. Finding your charger on the first try deserves applause.","小胜利也是胜利。比如第一次就找到充电线，值得鼓掌。"],
- ["⚡ Mischief mode","⚡ 调皮模式","Your inner troublemaker wants a fun adventure. Keep it harmless and bring snacks.","你内心的小淘气想出去闯荡。记得安全第一，零食第二。"],
- ["🧠 Clever mood","🧠 灵光模式","You may solve a small problem by trying a new angle. Or by finally reading the instructions.","今天适合换个角度解决小麻烦，或者终于认真看一眼说明书。"]
+   [
+     "🌞 Big luck (pretend)",
+     "🌞 大吉（娱乐版）",
+     "Great news: your imaginary luck is shining. Even your missing sock might make a comeback.",
+     "大吉！虚拟好运亮得像开了远光灯。连失踪的袜子都有机会回家。"
+   ],
+   [
+     "🍀 Small luck",
+     "🍀 小吉",
+     "A quiet win is coming in this fictional forecast. Maybe the lift arrives on the first try.",
+     "小吉！本台虚构预测：今天也许会遇到小确幸，比如电梯一按就来。"
+   ],
+   [
+     "⚖️ Half lucky, half chaos",
+     "⚖️ 吉凶参半",
+     "One hand offers good luck; the other drops your biscuit in the tea. Balance restored.",
+     "吉凶参半：好运递来一块饼干，倒霉手却把它掉进茶里。宇宙主打平衡。"
+   ],
+   [
+     "🫣 Tiny bad luck (comic edition)",
+     "🫣 小凶（搞笑限定）",
+     "Beware! A sleeve may get wet while washing your hands. The tragedy ends after you dry it.",
+     "小凶警报：洗手时袖口可能沾到水。别慌，用纸巾擦一下，灾难就结束了。"
+   ],
+   [
+     "⚡ Ridiculously lucky",
+     "⚡ 大吉到离谱",
+     "Your pretend luck is so good that even a traffic light in a video game turns green for you.",
+     "大吉到离谱！好到连游戏里的红绿灯都想给你开绿灯。"
+   ],
+   [
+     "💤 Luck buffering",
+     "💤 好运加载中",
+     "Today's fortune is buffering at 99%. Try a snack, then refresh your sense of humour.",
+     "今日运势加载到99%卡住了。建议先吃点零食，再刷新一下幽默感。"
+   ]
  ];
  const f=fortunes[value%fortunes.length];
  ending=f;
