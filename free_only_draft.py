@@ -63,9 +63,11 @@ def public_baseline(root: Path) -> set[str]:
     return {clean(s) for s in stems}
 
 
-def validated_rows(rows: object, known: set[str]) -> list[dict]:
-    if not isinstance(rows, list) or len(rows) != 5:
-        raise ValueError("Exactly five draft puzzles required")
+def validated_rows(rows: object, known: set[str], expected_count: int = 5) -> list[dict]:
+    if type(expected_count) is not int or not 1 <= expected_count <= 5:
+        raise ValueError("Invalid bounded draft validation count")
+    if not isinstance(rows, list) or len(rows) != expected_count:
+        raise ValueError("Expected bounded draft puzzle count")
     seen = set()
     clean_rows = []
     for row in rows:
