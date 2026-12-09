@@ -376,8 +376,10 @@ def audit_private_premium_batches(batch_paths: list[Path],
     """
     if not batch_paths or len(batch_paths) > 100:
         raise ValueError("Require 1 to 100 private Premium candidate batches")
-    if any(path.resolve().is_relative_to(ROOT) for path in batch_paths):
-        raise ValueError("Premium batch audit requires private input files")
+    if any(path.is_symlink() or path.resolve().is_relative_to(ROOT) or
+           not path.is_file() or path.stat().st_size > 2_000_000
+           for path in batch_paths):
+        raise ValueError("Premium batch audit requires bounded private files")
     if len({str(path.resolve()) for path in batch_paths}) != len(batch_paths):
         raise ValueError("Repeated Premium input paths")
     existing, translated = load_private_history(private_history)
@@ -437,7 +439,10 @@ def main():
         paths = sorted(args.batch_dir.glob("*.json"))
         if len(paths) != 20:
             raise ValueError("Exactly 20 private 50-question batches required")
-        print(json.dumps(audit_private_premium_batches(paths, args.premium_history_file, config), indent=2))
+        report = audit_private_premium_batches(paths, args.premium_history_file, config)
+        print(json.dumps(report, indent=2))
+        if not report["all_batches_pass_heuristic_gate"]:
+            raise SystemExit(2)
         return
     if args.command == "inventory":
         print(json.dumps(inventory_summary(config=config), indent=2))
