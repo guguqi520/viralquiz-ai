@@ -90,6 +90,25 @@ for(const status of ["canceled","expired"]){
   blocked(disputed);
  }
 }
+// Unknown or inconsistent recurring status is not an active subscription.
+for(const status of ["unknown","free"]){
+ for(const current of [monthly,annual]){
+  for(const target of ["free",pass,monthly,annual]){
+   const q=quote(current,target,{status});
+   assert.equal(q.allowed,false);
+   assert.equal(q.reason,"verify_subscription_status");
+   assert.equal(q.action,"none");
+   assert.equal(q.illustrativeFirstChargeMinor,null);
+   blocked(q);
+  }
+ }
+}
+for(const status of ["active","unknown","expired","canceled"]){
+ const q=quote(pass,pass,{status});
+ assert.equal(q.reason,"repeated_trial_not_automatic");
+ assert.equal(q.action,"none");
+ blocked(q);
+}
 const expectedSavings=999*12-7999;
 assert.equal(engine.annualSavingMinor,expectedSavings);
 assert.equal(quote("free",annual).annualSavingsPercent,33);
