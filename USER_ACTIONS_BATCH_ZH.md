@@ -1,4 +1,16 @@
 # ViralQuiz｜集中处理清单（每次只需一次人工操作会话）
+
+## 2026-12-09 商业变现与会员生命周期：第一阶段代码已实施
+
+- 根据用户“做吧”的授权，已创建营销策略文档 `MONETIZATION_MEMBERSHIP_GROWTH_2026-12-09_ZH.md`；实施可安全上线的价格/营销页面，不开启实际交易。
+- 新增 `general-plan-lifecycle.js` 非账单权威的纯展示模型：A$2.99三天体验卡→客户明确选择月费/年费；月卡→年卡需服务端报价/按比例计算；年卡→月卡建议在期末生效；取消及续费管理独立处理。匿名访客只看示例，不获得折扣或订阅授权。
+- 建议未来实施**体验卡7日内首次升级抵扣A$2.99一次**，候选月费首笔A$7.00、年费A$77.00；不是已经创建或生效的 Stripe Coupon。只读设计要求服务端核实历史购买、所属账号、无退款/争议/抑制、未使用过且不可叠加优惠。不会自动给客户扣款续费。
+- `plans.html` 已提供升级/降级规划与年卡比12期月卡省约 A$39.89（约33%）的示例；`index.html` 免费玩家完成一局后有可选的会员方案比较链接，免费游戏仍可继续。没有假折扣倒计时、自动订阅或 Live Checkout。已加入 `tests/general_plan_lifecycle_test.cjs` 与 `tests/test_general_growth_lifecycle.py`，并纳入普通计费 CI；[会员策略 CI 48219720984](https://github.com/guguqi520/viralquiz-ai/actions/runs/48219720984) 成功。
+- `ads.txt` 已存在公开 Google AdSense 发布商记录，`monetization-config.json` 中补记同一发布商 ID；`adsense_readiness.py` 和 `tests/test_adsense_readiness.py` 检查发布商匹配、Adsense Ready 状态、CMP/隐私、广告脚本。**广告未开启，AdSense dashboard Sites 是否 Ready 未独立核实；不能声称已有广告收入。**
+- **下一步不需要再写营销空方案**：优先（1）普通 Premium 内容真正审核入库/账号访问及撤权；（2）服务器 Stripe TEST 隔离地校验主动升级、期末变更与试用抵扣，禁止重复付款；（3）获得 Google AdSense Ready、CMP 和广告内容审核后才放广告；（4）建立非公开的品牌赞助咨询渠道而非 GitHub 公开 Issues；（5）监测真实站点流量和转化后再优化促销力度。
+- 真实 Stripe LIVE 价格/优惠券/主动订阅变更、付款、公开付费题库和 18+，以及 AdSense 广告脚本启用，都需要分别满足安全验收及具体的上线操作许可；本次未执行以上敏感操作。
+
+
 ## 2026-12-09 免费原创题语义去重质量修复（已通过 CI）
 
 - 检查免费候选稿内容时发现，`drafts/free-candidates-2026-12-08-c.json` 第46题（0-based 索引45）与 `drafts/viral-original-puzzle-prototypes-2026-12-09.json` 的旧 `digit-constraints` 原型，虽然中英文题干不同，但都是“百位为个位2倍、十位比个位大1、数字和13”且答案为643，属于**语义重复**，不应计为两个独立原创谜题。
