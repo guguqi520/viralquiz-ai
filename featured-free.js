@@ -277,3 +277,18 @@ const FREE_FEATURED_EXPLANATIONS = new Map([
 function featuredFreeExplanation(question,language){
   return FREE_FEATURED_EXPLANATIONS.get(question?.[0])?.[language] || '';
 }
+
+// Player-facing logic rounds prioritize diverse reasoning over arithmetic spam.
+// The original published archive is preserved, never modified or deleted.
+function featuredFreeLogicPool(existing){
+  const original=Array.isArray(existing)?existing.filter(q=>
+    Array.isArray(q)&&typeof q[0]==='string'&&
+    !/^(?:complete the sequence|what is half of|what is .+ squared plus|you have \d+ coins and give away|what is \d+ ×|what comes next:)/i.test(q[0])):[];
+  const seen=new Set();
+  return [...FREE_FEATURED_QUESTIONS,...original].filter(q=>{
+    const key=q[0].normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+    if(!key||seen.has(key))return false;
+    seen.add(key);
+    return true;
+  });
+}
