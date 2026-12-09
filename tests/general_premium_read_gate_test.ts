@@ -1,4 +1,6 @@
-import {assertEquals} from "jsr:@std/assert@1";
+function assertEquals(actual:unknown,expected:unknown):void {
+ if(!Object.is(actual,expected))throw Error("assertEquals failed: "+String(actual)+" !== "+String(expected));
+}
 import {evaluateGeneralPremiumRead} from "../supabase/design/general-premium-read-policy.ts";
 
 const user="3c03a9ab-66a5-4d5f-b7af-431da79c8157";
