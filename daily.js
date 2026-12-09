@@ -1,6 +1,7 @@
 // Read-only daily publication metadata. All paid work happens in GitHub Actions.
 // Daily date rotation is a game schedule, not the visitor's geolocation.
 // Never display any city, personal location, or inferred visitor timezone.
+// Privacy regression is checked before the static website is published.
 const dailyState={phase:'idle',value:null,promise:null,checkedAt:0,checkedDay:''};
 function dailyPerthDay(value=new Date()){
   const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Australia/Perth',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(value);
