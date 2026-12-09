@@ -29,6 +29,23 @@
  .category-pill{font-size:12px}
  .stats{gap:12px;font-size:13px}
 }
+
+/* Native/PWA ergonomic viewports, tap targets and safe-area support. */
+html{scroll-padding-top:max(12px,env(safe-area-inset-top))}
+body{min-height:100dvh;overscroll-behavior-y:contain}
+main{padding-top:max(20px,env(safe-area-inset-top));padding-bottom:max(24px,env(safe-area-inset-bottom))}
+button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{min-width:0}
+.tile:active,.answers button:not(:disabled):active{filter:brightness(1.12);transform:scale(.995)}
+button:disabled{opacity:.72}
+@media(hover:none){.tile:hover{transform:none}}
+@media(max-width:440px){
+ main{padding-top:max(14px,env(safe-area-inset-top));padding-bottom:max(20px,env(safe-area-inset-bottom))}
+ .answers button{min-height:54px;padding:14px 12px}
+ .hero button{min-height:52px}
+ .quiz-countdown{position:sticky;top:env(safe-area-inset-top);z-index:3}
+}
+@media(prefers-reduced-motion:reduce){.tile,.tile:active{transition:none;transform:none}}
 </style><style>
 /* Curated free-game lobby: clear choices, fast play and honest free value. */
 .challenge-hub{margin:30px 0}.hub-intro{margin:0 0 24px}.hub-intro small,.category-heading small{color:#b9f77a;font-size:12px;font-weight:800;letter-spacing:.14em}.hub-intro h2{font-size:clamp(26px,5vw,36px);margin:8px 0}.hub-intro p,.category-heading p{margin:5px 0 0;color:#c1cde4}.challenge-section{margin:25px 0 32px}.category-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.category-heading h3{font-size:clamp(22px,4vw,27px);margin:5px 0}.category-pill{display:inline-flex;align-items:center;border:1px solid #536481;border-radius:30px;padding:8px 13px;font-size:12px;color:#d8e5ff;white-space:nowrap}.challenge-section .tile{min-height:218px;border-color:#485d87;box-shadow:0 11px 25px #0003}.challenge-section .tile:focus-visible{outline:3px solid #b9f77a;outline-offset:3px}.challenge-section .tile .tile-subtitle{display:block;background:none;padding:0;border-radius:0;text-align:left;font-size:14px;color:#d4def0;margin:0;flex:1}.challenge-section .tile .tile-meta{display:flex;justify-content:space-between;align-items:center;padding:0;margin:14px 0 0;border-radius:0;background:none;text-align:left;color:#b9f77a;font-size:13px;font-weight:800}.challenge-section .tile .tile-meta span{display:inline;background:none;margin:0;padding:0;font-size:18px;color:inherit}.challenge-section .tile>b{margin:5px 0 8px}.challenge-section .tile>span:first-child{font-size:40px;padding:10px;margin-bottom:8px}.challenge-section .grid{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}@media(max-width:480px){.category-pill{display:none}.challenge-section .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.challenge-section .tile{min-height:190px}.challenge-section .tile .tile-subtitle{font-size:12px}.challenge-section .tile .tile-meta{font-size:11px}.challenge-section .tile>span:first-child{font-size:30px}}@media(prefers-reduced-motion:reduce){.challenge-section .tile{transition:none}}
