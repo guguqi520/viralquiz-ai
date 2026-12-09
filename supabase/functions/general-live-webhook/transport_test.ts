@@ -17,7 +17,10 @@ Deno.test("exact raw UTF-8 bytes, multi-chunk and non-ASCII, verified by Stripe 
  if(!result.ok)throw Error("raw body missing");
  const stripe=new Stripe("sk_test_offline_transport_fixture");
  const secret="whsec_offline_fixture_never_production";
- const signature=await stripe.webhooks.generateTestHeaderStringAsync({payload:raw,secret,cryptoProvider:Stripe.createSubtleCryptoProvider()});
+ const timestamp=Math.floor(Date.now()/1000);
+ const hmacKey=await crypto.subtle.importKey("raw",enc.encode(secret),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
+ const digest=new Uint8Array(await crypto.subtle.sign("HMAC",hmacKey,enc.encode(timestamp+"."+raw)));
+ const signature="t="+timestamp+",v1="+Array.from(digest,x=>x.toString(16).padStart(2,"0")).join("");
  const event=await stripe.webhooks.constructEventAsync(result.raw,signature,secret,undefined,Stripe.createSubtleCryptoProvider());
  equal(directLiveEvent(event),true);
  let rejected=false;
@@ -26,7 +29,7 @@ Deno.test("exact raw UTF-8 bytes, multi-chunk and non-ASCII, verified by Stripe 
  equal(rejected,true);
 });
 Deno.test("stream limit protects against omitted or understated Content-Length",async()=>{
- for(const headers of [{},{"content-length":"1"}]){
+ for(const headers of [{},{"content-length":"1"}] as Record<string,string>[]){
   const result=await readSignedBody(request(stream(new Uint8Array(MAX_WEBHOOK_BYTES),new Uint8Array(1)),headers));
   equal(result,{ok:false,status:413});
  }
