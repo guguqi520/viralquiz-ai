@@ -50,6 +50,13 @@ for(const term of ['featured-free.js?v=1',"function featuredFreeTile()","start('
 assert(index.includes("game.id!=='personality'&&featuredFreeExplanation(q,l)"),"Curated explanations should also be available in regular logic and daily rounds.");
 assert(index.includes("random-diverse-v1"),"Random rounds should use the curated diverse deck.");
 assert(index.includes("concat(FREE_FEATURED_QUESTIONS)"),"Random share indices preserve the existing base order.");
+assert(index.includes("function freePoolSize(id)"),"Homepage category count must be derived from playable bank.");
+assert(index.includes("uniqueQuizPool(pool).length"),"Category inventory should exclude exact duplicate question fingerprints.");
+assert(index.includes("freeLibraryMeta(freePoolSize(g.id)"),"Category cards should display actual bank size rather than only five.");
+assert(index.includes("freeLibraryMeta(VQVisualArcade.items.length,15)"),"Visual arcade should show number of available levels.");
+assert(index.includes("每局5题，不代表整个分类只有5题"),"Clarify that rounds do not exhaust question bank.");
+assert(index.includes("同类题库再抽5题"),"Result screen should invite another round from the same bank.");
+
 assert(!script.includes("fetch(") && !script.includes("localStorage"));
 assert(!script.toLowerCase().includes("adult")||script.includes("adult bank"));
 console.log("PASS: 85 bilingual distinct original featured puzzles, mapped explanations, local-only timed game entry.");
