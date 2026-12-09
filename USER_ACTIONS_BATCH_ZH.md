@@ -1,5 +1,15 @@
 # ViralQuiz｜集中处理清单（每次只需一次人工操作会话）
 
+## 2026-12-09 新增 12 道原创双语烧脑题（审核包已生成，尚未发布）
+
+- 新增 `drafts/viral-original-puzzle-prototypes-2026-12-09.json`，包含 **12 道**原创全年龄逻辑原型（组合、时间角、平均速度、密码约束、排列、卡片翻转等），均附中英文题干、4 个选项、答案和解释；标记 `human_review_required=true`、`publication_authorized=false`。
+- `tests/test_viral_original_prototypes.py` 检查数学答案、双语结构、重复题及与现有公开题库冲突；平均速度验算改用 `fractions.Fraction` 避免浮点截断错误。最新[免费审核 CI 48213321663](https://github.com/guguqi520/viralquiz-ai/actions/runs/48213321663) 已通过 **76** 项测试。
+- 已成功生成包含 **174 道**待审免费候选题的 CSV 审核包，全部 0 人工批准、0 已发布：150 道普通候选＋之前 12 道原创原型＋新增 12 道。审核包可以从[本次工作流 Artifacts](https://github.com/guguqi520/viralquiz-ai/actions/runs/48213321663) 的 `viralquiz-free-editorial-review` 下载；Artifact 一周保留，过期后可安全重新生成，不需要 API 付费。
+- 需人工事实、翻译、答案与可玩性审核，不能把原型结构测试当成人工批准。即使 174 道全获批准，发布仍需要单独验收。
+- 当前公开免费题库独立题目约 **480 道**，需要至少再发布 **120 道不重复的已批准题**才到 600。不要把审核包计入已经上线数量。普通 Premium 独立私有题库仍为 0，原有 TEST 付款和正式权益开关不变。
+
+
+
 ## 2026-12-09 普通 Premium 私有审核提速：本轮开发已验证
 
 - 增加 `general_private_review_template.py`：对 50 道普通 Premium 候选，生成**50 个 PENDING 决定、固定题目哈希和稳定 gq ID**；禁止覆盖已有审核文件，禁止将私人候选或审核文件写入公开仓库。
