@@ -10,7 +10,7 @@ class LiveWebhookShellTests(unittest.TestCase):
   s=FILE.read_text(encoding="utf-8")
   for token in ('"sk_live_"','"whsec_"','"stripe-signature"',
                 'constructEventAsync','event.livemode!==true',
-                'stripe.accounts.retrieve()','merchantId!==accountId',
+                'stripe.accounts.retrieve(null)','merchantId!==accountId',
                 '"GENERAL_LIVE_WEBHOOK_DIAGNOSTICS_ENABLED"',
                 'if(event.type==="customer.created"','event.type==="customer.created"&&',
                 'return result("Live fulfillment worker not enabled; retry event",503)'):

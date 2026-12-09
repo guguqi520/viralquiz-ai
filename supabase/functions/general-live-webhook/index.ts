@@ -38,7 +38,7 @@ Deno.serve(async(req:Request)=>{
   return result("Wrong event mode",403);
  // Validate the live secret belongs to the intended merchant before any 2xx.
  let merchantId:string|undefined;
- try{merchantId=(await stripe.accounts.retrieve()).id}catch{return result("Merchant verification unavailable",503)}
+ try{merchantId=(await stripe.accounts.retrieve(null)).id}catch{return result("Merchant verification unavailable",503)}
  if(merchantId!==accountId)return result("Wrong Stripe merchant",403);
  // An independently signed non-billable event is usable for transport checks.
  if(event.type==="customer.created"&&event.data?.object?.object==="customer")
