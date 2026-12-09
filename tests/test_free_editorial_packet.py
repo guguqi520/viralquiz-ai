@@ -13,7 +13,7 @@ class EditorialPacketSafety(unittest.TestCase):
         batch_names = {p.name for p in (packet.ROOT / "drafts").glob("free-candidates-*.json")}
         originals = {p.name for p in (packet.ROOT / "drafts").glob("viral-original-puzzle-prototypes-*.json")}
         prototype_count = sum(len(json.loads((packet.ROOT / "drafts" / name).read_text())["questions"]) for name in originals)
-        expected = 50 * len(batch_names) + prototype_count
+        expected = 50 * len(batch_names) + prototype_count - len(packet.free_600_release_registry.verify()["released_keys"])
         self.assertGreaterEqual(len(batch_names), 3)
         self.assertEqual({s["batch"] for s in summaries}, batch_names | originals)
         self.assertEqual(len(summaries), len(batch_names | originals))
@@ -79,6 +79,8 @@ class EditorialPacketSafety(unittest.TestCase):
             for name in ("questions.js", "ai-questions.json"):
                 shutil.copyfile(packet.ROOT / name, root / name)
             shutil.copytree(packet.ROOT / "drafts", root / "drafts")
+            shutil.copyfile(packet.ROOT / "free-600-promotion-manifest.json",
+                            root / "free-600-promotion-manifest.json")
             prototypes = next((root / "drafts").glob("viral-original-puzzle-prototypes-*.json"))
             data = json.loads(prototypes.read_text(encoding="utf-8"))
             existing = packet.growth.free_inventory(root)["existing_stems"]
@@ -93,6 +95,8 @@ class EditorialPacketSafety(unittest.TestCase):
             for name in ("questions.js", "ai-questions.json"):
                 shutil.copyfile(packet.ROOT / name, root / name)
             shutil.copytree(packet.ROOT / "drafts", root / "drafts")
+            shutil.copyfile(packet.ROOT / "free-600-promotion-manifest.json",
+                            root / "free-600-promotion-manifest.json")
             files = sorted((root / "drafts").glob("free-candidates-*.json"))
             first = json.loads(files[0].read_text(encoding="utf-8"))
             second = json.loads(files[1].read_text(encoding="utf-8"))
@@ -108,6 +112,8 @@ class EditorialPacketSafety(unittest.TestCase):
             for name in ("questions.js", "ai-questions.json"):
                 shutil.copyfile(packet.ROOT / name, root / name)
             shutil.copytree(packet.ROOT / "drafts", root / "drafts")
+            shutil.copyfile(packet.ROOT / "free-600-promotion-manifest.json",
+                            root / "free-600-promotion-manifest.json")
             file = sorted((root / "drafts").glob("free-candidates-*.json"))[0]
             draft = json.loads(file.read_text(encoding="utf-8"))
             existing = packet.growth.free_inventory(root)["existing_translated_stems"]

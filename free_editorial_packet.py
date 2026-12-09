@@ -13,6 +13,7 @@ import json
 from pathlib import Path
 import sys
 import question_growth as growth
+import free_600_release_registry
 
 ROOT = Path(__file__).resolve().parent
 FIELDS = [
@@ -28,11 +29,11 @@ FIELDS = [
 
 def rows_and_report(root: Path = ROOT) -> tuple[list[dict], list[dict]]:
     cfg = growth.load_config()
-    inventory = growth.free_inventory(root)
-    existing = list(inventory["existing_stems"])
-    # English-only cross-bank comparisons miss identical translated stems
-    # across separate candidate batches or the already published catalog.
-    translated = {growth.clean(stem) for stem in inventory["existing_translated_stems"]}
+    registry = free_600_release_registry.verify(root)
+    existing = list(registry["legacy_en"])
+    # Examine original drafts against the baseline before the authorized
+    # 600-free promotion, without reviewing already-published rows twice.
+    translated = {growth.clean(stem) for stem in registry["legacy_zh"]}
     rows, summaries = [], []
     filenames = sorted((root / "drafts").glob("free-candidates-*.json"))
     if not filenames:
@@ -47,8 +48,13 @@ def rows_and_report(root: Path = ROOT) -> tuple[list[dict], list[dict]]:
         assessment = growth.assess_batch(payload, "free", existing, cfg)
         if not assessment["passes_heuristic_gate"] or assessment["structurally_accepted"] != 50:
             raise ValueError("Candidate batch does not meet full structural gate: " + file.name)
+        suffix = file.stem.rsplit("-", 1)[-1]
+        promoted_count = sum(f"{suffix}:{pos}" in registry["released_keys"]
+                             for pos in range(1, 51))
         summaries.append({"batch": file.name, "submitted": assessment["submitted"],
                           "accepted_structurally": assessment["structurally_accepted"],
+                          "already_public_with_owner_authorization": promoted_count,
+                          "pending_editorial_review": 50 - promoted_count,
                           "requires_editorial_approval": True})
         for pos, item in enumerate(payload["questions"], 1):
             stem = item["question"][0]
@@ -56,6 +62,13 @@ def rows_and_report(root: Path = ROOT) -> tuple[list[dict], list[dict]]:
             if translated_stem in translated:
                 raise ValueError("Duplicate translated stem across free banks: " + file.name)
             translated.add(translated_stem)
+            existing.append(stem)
+            promoted = f"{suffix}:{pos}" in registry["released_keys"]
+            if promoted:
+                continue
+            if (growth.clean(stem) in registry["published_en"]
+                    or translated_stem in registry["published_zh"]):
+                raise ValueError("Unregistered published overlap in free draft: " + file.name)
             candidate_id = hashlib.sha256(
                 (file.name + "\\0" + str(pos) + "\\0" + stem).encode("utf-8")
             ).hexdigest()[:16]
@@ -83,7 +96,6 @@ def rows_and_report(root: Path = ROOT) -> tuple[list[dict], list[dict]]:
                 row["option_" + label + "_en"] = option[0]
                 row["option_" + label + "_zh"] = option[1]
             rows.append(row)
-            existing.append(stem)
     # Small original-mechanics prototypes belong in the same human worksheet
     # as the three fifty-question batches. They remain separate from the
     # 50-question structural target and cannot bypass editorial approval.
