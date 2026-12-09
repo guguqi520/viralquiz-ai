@@ -38,9 +38,9 @@ class FreeHomepageEngagementTests(unittest.TestCase):
 
     def test_no_fake_daily_newness_or_live_checkout_upsell(self):
         self.assertIn("Prove it →", SOURCE)
-        self.assertIn("真能五题全对？不服来战。", SOURCE)
-        self.assertIn("五道题，你能赢几道？", SOURCE)
-        self.assertIn("哪一关能难倒你？", SOURCE)
+        self.assertIn("五题全对？敢试吗？", SOURCE)
+        self.assertIn("满分？没那么容易。", SOURCE)
+        self.assertIn("你怕哪一关？", SOURCE)
         self.assertNotIn("99% of players", SOURCE)
         self.assertNotIn("99%的人", SOURCE)
         self.assertIn('onclick="dailyFeaturedStart()"', SOURCE)
@@ -94,6 +94,15 @@ class FreeHomepageEngagementTests(unittest.TestCase):
         for forbidden in ("adaptive timed", "自适应", "答得快就换题型",
                           "not newly generated", "并非今天", "基础免费题库："):
             self.assertNotIn(forbidden, player_home)
+
+    def test_bilingual_mobile_typography_keeps_labels_readable(self):
+        self.assertIn('text-wrap:balance', SOURCE)
+        self.assertIn('@media(max-width:440px)', SOURCE)
+        self.assertIn('.grid{grid-template-columns:1fr', SOURCE)
+        self.assertIn('.answers button{line-height:1.5;overflow-wrap:break-word', SOURCE)
+        self.assertNotIn('white-space:nowrap}.answers', SOURCE)
+        for phrase in ('五题全对？敢试吗？', '满分？没那么容易。', '你怕哪一关？'):
+            self.assertIn(phrase, SOURCE)
 
     def test_inline_javascript_parses(self):
         scripts = re.findall(r"<script(?:\s[^>]*)?>(.*?)</script>",
