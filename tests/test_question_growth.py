@@ -383,6 +383,37 @@ class CandidateValidation(unittest.TestCase):
         self.assertEqual(result["structurally_accepted"], 49)
         self.assertFalse(result["published"])
 
+    def test_private_premium_cross_batch_audit_counts_without_leaking_answers(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            history = root / "history.json"
+            history.write_text(json.dumps({
+                "content_bank": "general_content",
+                "inventory_count": 0,
+                "stems": [], "translated_stems": [],
+            }), encoding="utf-8")
+            batch_a = self.make_batch("premium")
+            batch_b = self.make_batch("premium")
+            # Every second-batch question is a recycled question with a new
+            # answer position; the cross-batch check must reject them.
+            for row in batch_b["questions"]:
+                row["correct"] = (row["correct"] + 1) % 4
+            first, second = root / "a.json", root / "b.json"
+            first.write_text(json.dumps(batch_a), encoding="utf-8")
+            second.write_text(json.dumps(batch_b), encoding="utf-8")
+            result = qg.audit_private_premium_batches(
+                [first, second], history, qg.load_config())
+            self.assertEqual(result["batch_count"], 2)
+            self.assertEqual(result["submitted"], 100)
+            self.assertEqual(result["structurally_accepted"], 50)
+            self.assertEqual(result["rejected"], 50)
+            self.assertFalse(result["all_batches_pass_heuristic_gate"])
+            self.assertFalse(result["published"])
+            self.assertFalse(result["database_written"])
+            output = json.dumps(result)
+            self.assertNotIn(batch_a["questions"][0]["question"][0], output)
+            self.assertNotIn(batch_a["questions"][0]["explanation"][0], output)
+
     def test_invalid_historical_explanation_fails_closed(self):
         batch = self.make_batch("premium")
         for invalid in ({"en": "text"}, [["English only"]], [["...", "..."]]):
