@@ -177,7 +177,8 @@ def bilingual_pair(value: object, max_chars: int, min_chars: int = 3) -> bool:
 
 
 def assess_batch(payload: dict, audience: str,
-                 existing: list[str], config: dict) -> dict:
+                 existing: list[str], config: dict, *,
+                 existing_translated: list[str] | None = None) -> dict:
     """Review 50 proposed questions. No publishing or edits.
 
     Human review of correctness, sources, safety and play value remains required.
@@ -198,7 +199,7 @@ def assess_batch(payload: dict, audience: str,
     positions = collections.Counter()
     difficulty = collections.Counter()
     audit_stems: list[str] = []
-    translated_stems: set[str] = set()
+    translated_stems: set[str] = {clean(s) for s in (existing_translated or [])}
 
     def reject(code: str):
         reasons[code] += 1
@@ -320,8 +321,11 @@ def main():
             raise ValueError("Premium review requires --premium-history-file")
         existing = load_private_history(args.premium_history_file)
     else:
-        existing = free_inventory()["existing_stems"]
-    report = assess_batch(proposals, args.audience, existing, config)
+        free = free_inventory()
+        existing = free["existing_stems"]
+    report = assess_batch(proposals, args.audience, existing, config,
+                          existing_translated=(free["existing_translated_stems"]
+                                               if args.audience == "free" else None))
     print(json.dumps(report, indent=2))
     if not report["passes_heuristic_gate"]:
         raise SystemExit(2)
