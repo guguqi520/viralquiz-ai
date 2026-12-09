@@ -1,0 +1,134 @@
+"""Offline-only ordinary Premium candidate to private-schema preflight.
+
+Does NOT connect to Supabase, modify a database, publish, or output private
+question text. Review input and private history stay outside the public repo.
+This is a proposed import shape, not an import command.
+"""
+from __future__ import annotations
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import re
+
+from question_growth import ROOT, clean, load_private_history, load_config, assess_batch
+
+CHECKS = ("fact_check", "translation_check", "answer_check", "source_check", "play_value_check")
+SAFE_ID = re.compile(r"^gq-[a-z0-9][a-z0-9-]{6,63}$")
+
+
+def safe_private_json(path: Path, maximum: int = 2_000_000):
+    path = path.absolute()
+    if path.is_symlink() or path.resolve().is_relative_to(ROOT.resolve()):
+        raise ValueError("Private editorial sources cannot be stored in public repository")
+    if not path.is_file() or path.stat().st_size > maximum:
+        raise ValueError("Private editorial input missing or oversized")
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def fingerprint(row: dict) -> str:
+    return hashlib.sha256(json.dumps(
+        row, sort_keys=True, ensure_ascii=False,
+        separators=(",", ":")).encode("utf-8")).hexdigest()
+
+
+def prepare_private_import(candidates: Path, review: Path, history: Path) -> dict:
+    """Validate complete immutable private batch and return only non-sensitive counts."""
+    batch = safe_private_json(candidates)
+    decisions = safe_private_json(review)
+    history_stems, history_zh = load_private_history(history)
+    if not isinstance(batch, dict) or batch.get("audience") != "premium":
+        raise ValueError("Only ordinary Premium candidate batches are permitted")
+    rows = batch.get("questions")
+    if not isinstance(rows, list) or len(rows) != 50:
+        raise ValueError("Exactly 50 private candidates required")
+    if not isinstance(decisions, dict) or decisions.get("content_bank") != "general_content":
+        raise ValueError("Private review must explicitly target general_content")
+    reviews = decisions.get("reviews")
+    if not isinstance(reviews, list) or len(reviews) != 50:
+        raise ValueError("A human decision is required for every candidate")
+    # Reuse existing strict 50-row, bilingual, category, source and duplicate gate.
+    report = assess_batch(batch, "premium", history_stems, load_config(),
+                          existing_translated=history_zh)
+    if not report["passes_heuristic_gate"]:
+        raise ValueError("Premium batch failed original quality and dedupe gate")
+    seen = set()
+    approved = []
+    for pos, (row, decision) in enumerate(zip(rows, reviews)):
+        if not isinstance(row, dict) or not isinstance(decision, dict):
+            raise ValueError("Malformed candidate or review")
+        if set(decision) != {"position", "candidate_sha256", "question_id",
+                              "decision", *CHECKS, "review_notes"}:
+            raise ValueError("Review schema must match exact candidate identity and checks")
+        if type(decision["position"]) is not int or decision["position"] != pos:
+            raise ValueError("Reordered or missing reviews")
+        if decision["candidate_sha256"] != fingerprint(row):
+            raise ValueError("Candidate changed after editorial review")
+        qid = decision["question_id"]
+        if not isinstance(qid, str) or not SAFE_ID.fullmatch(qid) or qid in seen:
+            raise ValueError("Invalid or duplicate private question ID")
+        seen.add(qid)
+        if decision["decision"] not in ("APPROVE", "REJECT"):
+            raise ValueError("Every private question requires final human decision")
+        if not isinstance(decision["review_notes"], str) or len(decision["review_notes"]) > 1000:
+            raise ValueError("Invalid review notes")
+        if decision["decision"] == "REJECT":
+            if not decision["review_notes"].strip():
+                raise ValueError("Rejected question must include a reason")
+            continue
+        if any(decision[key] != "PASS" for key in CHECKS):
+            raise ValueError("Approval requires all five human review checks PASS")
+        question, options, explanation = row["question"], row["options"], row["explanation"]
+        if row.get("audience_tag") != "general":
+            raise ValueError("Adult content cannot enter general_content")
+        if not all(isinstance(v, str) and 12 <= len(v.strip()) <= 350 for v in question[:1]):
+            raise ValueError("Question incompatible with installed schema")
+        if not 3 <= len(question[1].strip()) <= 350:
+            raise ValueError("Question translation incompatible with installed schema")
+        if not all(isinstance(v, str) and 12 <= len(v.strip()) <= 900 for v in explanation[:1]):
+            raise ValueError("Explanation incompatible with installed schema")
+        if not 3 <= len(explanation[1].strip()) <= 900:
+            raise ValueError("Translation incompatible with installed schema")
+        if not isinstance(row["correct"], int) or type(row["correct"]) is not int or not 0 <= row["correct"] < 4:
+            raise ValueError("Answer index incompatible with installed schema")
+        if not isinstance(options, list) or len(options) != 4 or any(
+                not isinstance(pair, list) or len(pair) != 2 or
+                any(not isinstance(value, str) or not value.strip() for value in pair)
+                for pair in options):
+            raise ValueError("Four nonempty bilingual options are required")
+        # In-memory DB shape only, deliberately never persisted or printed.
+        approved.append({
+            "question_id": qid, "audience": "general",
+            "question_en": question[0], "question_zh": question[1],
+            "options_en": [pair[0] for pair in options],
+            "options_zh": [pair[1] for pair in options],
+            "correct_index": row["correct"],
+            "explanation_en": explanation[0],
+            "explanation_zh": explanation[1],
+            "editorial_status": "pending_review", "is_published": False,
+        })
+    return {
+        "status": "OFFLINE_PRIVATE_IMPORT_PREFLIGHT_ONLY",
+        "content_bank": "general_content",
+        "submitted": 50, "approved_by_editor": len(approved),
+        "rejected_by_editor": 50-len(approved),
+        "schema_compatible_rows": len(approved),
+        "database_written": False, "published": False,
+        "membership_access_granted": False, "adult_access": False,
+        "requires_separate_write_approval": True,
+        "requires_independent_server_side_editorial_record": True,
+    }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--candidates", type=Path, required=True)
+    parser.add_argument("--review", type=Path, required=True)
+    parser.add_argument("--private-history", type=Path, required=True)
+    a = parser.parse_args()
+    print(json.dumps(prepare_private_import(a.candidates, a.review, a.private_history),
+                     sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()
