@@ -10,6 +10,8 @@ import json
 import re
 import tempfile
 import unittest
+import shutil
+import subprocess
 
 import build_site
 
@@ -32,6 +34,18 @@ class PublicLibraryWebTests(unittest.TestCase):
         self.assertNotIn("adult-questions.json",page)
         self.assertNotIn("premium_private",page)
         self.assertNotIn("OPENAI_API_KEY",page)
+
+    def test_library_browser_inline_javascript_parses(self):
+        if not shutil.which("node"):
+            self.skipTest("Node is unavailable")
+        html=(ROOT/"free-library.html").read_text(encoding="utf-8")
+        snippets=re.findall(r"<script>([\\s\\S]*?)</script>",html,re.I)
+        self.assertEqual(len(snippets),1)
+        with tempfile.TemporaryDirectory() as directory:
+            source=Path(directory)/"browser.js"
+            source.write_text(snippets[0],encoding="utf-8")
+            result=subprocess.run(["node","--check",str(source)],capture_output=True,text=True)
+        self.assertEqual(result.returncode,0,result.stderr)
 
     def test_build_shards_only_published_free_and_verify_live_bytes(self):
         with tempfile.TemporaryDirectory() as temporary:
