@@ -36,6 +36,22 @@ def template(text: str) -> str:
     return re.sub(r"\W+", "", text)
 
 
+def reasoning_template(text: str) -> str:
+    """Conservative repeated-solution-pattern key for ordinary Premium.
+
+    Discards only the scene-setting opening and numerical parameters, while
+    preserving the substantive puzzle instruction. This is a review signal,
+    not a substitute for editorial judgment or semantic originality scoring.
+    """
+    value = unicodedata.normalize("NFKC", text).casefold().strip()
+    value = re.sub(
+        r"^(?:at|in|during|inside|near)\\s+(?:a|an|the)\\s+[^,.!?]{3,55},\\s*",
+        "at setting, ", value,
+    )
+    value = re.sub(r"\\d+(?:\\.\\d+)?", "#", value)
+    return re.sub(r"\\W+", "", value)
+
+
 def near_duplicate(first: str, second: str, threshold: float) -> bool:
     """Exact SequenceMatcher decision, with safe upper-bound short circuits.
 
@@ -208,7 +224,9 @@ def assess_batch(payload: dict, audience: str,
     # A new venue and different numbers do not turn the same arithmetic
     # recipe into an independently novel Premium challenge.
     known_templates = {template(text) for text in existing}
+    known_reasoning_templates = {reasoning_template(text) for text in existing}
     templates = set()
+    reasoning_templates = set()
     accepted = []
     reasons = collections.Counter()
     positions = collections.Counter()
@@ -276,6 +294,12 @@ def assess_batch(payload: dict, audience: str,
             reject("template_reused_from_history"); continue
         if mask in templates:
             reject("repeated_template"); continue
+        reasoning_mask = reasoning_template(stem_pair[0]) if audience == "premium" else mask
+        if audience == "premium" and reasoning_mask in known_reasoning_templates:
+            reject("scenario_reused_from_history"); continue
+        if audience == "premium" and reasoning_mask in reasoning_templates:
+            reject("repeated_scenario_template"); continue
+        reasoning_templates.add(reasoning_mask)
         known.add(stem)
         audit_stems.append(stem)
         translated_stems.add(translated_stem)
