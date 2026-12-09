@@ -1,5 +1,16 @@
 # ViralQuiz｜集中处理清单（每次只需一次人工操作会话）
 
+## 2026-12-09 普通 Premium 独立内容库准备（代码完成，数据库未执行）
+
+- 已直接读取 Sydney Supabase：目前存在普通会员账单架构 `general_billing` 和旧成人/课程架构 `premium_private`，**不存在独立 `general_content` 题库表**。没有将两者混合。
+- 已完成 `question-growth-config.json` 中普通 Premium 的错误年龄验证要求修正：全年龄内容不继承成人年龄门槛，仍要求登录和未来独立有效会员授权，任何 LIVE 权限未开放。
+- 已提交独立一般受众私有题库的**未执行审核稿**：`supabase/design/general-content-foundation-review.sql`。草稿/人工审核门槛、RLS、匿名拒绝、发布开关永久 false、仅一般内容、双语问题/四个选项约束均已覆盖。当前没有在线安装，正式启用发布开关需另外设计与单独审核。
+- 离线测试 `tests/test_general_content_foundation.py` 已加入自动增长审计；[CI 48209263529](https://github.com/guguqi520/viralquiz-ai/actions/runs/48209263529) 通过。该测试仅检验设计约束，**不能替代实际 Supabase 安全审查或真实账号授权测试**。
+- **需用户稍后一次性确认**：在独立 SQL 安全审查、权限核验和回滚方案完成后，是否允许仅安装 `general_content` 私有基础表；无任何题目自动发布、无收费或会员解锁。未取得确认前不得运行 DDL。
+- 普通 Premium 正式题库数量仍为 0；1800 道目标不包括旧成人84道课程题或181道待审成人草稿。人工编辑审核、事实核验和质量检查不能跳过。
+
+
+
 > 2026-12-08 · 供项目所有持续开发与巡检任务共同维护。开发完成不代表已部署，GitHub 提交不代表 Supabase SQL 已安装，也不代表付款授权完成。
 > **绝不在本文件、GitHub Issue、聊天或截图中记录 Stripe Secret、Webhook Secret、数据库连接串、OpenAI API Key、用户标识、私人题目或信用卡资料。**
 
