@@ -138,7 +138,7 @@ jobs:
         # Stripe SDK probes environment variables during import. Strip all
         # inherited environment variables; expose only runner executable/cache paths.
         # No network, filesystem, subprocess or Stripe credential permissions.
-        run: env -i PATH="$PATH" HOME="$HOME" deno test --allow-env supabase/functions/general-live-webhook/transport_test.ts supabase/functions/general-live-webhook/pass-evidence_test.ts supabase/functions/general-live-webhook/subscription-evidence_test.ts supabase/functions/general-live-webhook/subscription-suppression_test.ts supabase/functions/general-live-webhook/charge-suppression_test.ts
+        run: env -i PATH="$PATH" HOME="$HOME" deno test --allow-env supabase/functions/general-live-webhook/transport_test.ts supabase/functions/general-live-webhook/pass-evidence_test.ts supabase/functions/general-live-webhook/subscription-evidence_test.ts supabase/functions/general-live-webhook/subscription-suppression_test.ts supabase/functions/general-live-webhook/charge-suppression_test.ts supabase/functions/general-live-webhook/subscription-binding_test.ts
       - name: Check authenticated general TEST Edge endpoints with Stripe v22
         run: |
           deno check supabase/functions/general-billing-test-readiness/index.ts
