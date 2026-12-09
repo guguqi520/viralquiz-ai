@@ -45,7 +45,9 @@
    if(trace.length>=5)return null;
    let signal="opening";
    if(outcome){
-    if(typeof outcome.correct!=="boolean"||typeof outcome.elapsed!=="number"||!Number.isFinite(outcome.elapsed)||outcome.elapsed<0||\n       (outcome.timeout!==undefined&&typeof outcome.timeout!=="boolean")||\n       (outcome.timeout===true&&outcome.correct===true))
+    if(typeof outcome.correct!=="boolean"||typeof outcome.elapsed!=="number"||!Number.isFinite(outcome.elapsed)||outcome.elapsed<0||
+       (outcome.timeout!==undefined&&typeof outcome.timeout!=="boolean")||
+       (outcome.timeout===true&&outcome.correct===true))
      throw Error("Invalid answer signal");
     if(outcome.correct){
       level=threshold(level+(outcome.elapsed<=9?2:1));
