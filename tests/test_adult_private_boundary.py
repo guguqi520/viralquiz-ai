@@ -55,7 +55,9 @@ class AdultPrivateBoundaryTests(unittest.TestCase):
         self.assertNotIn('SAMPLE_CASES',preview)
         self.assertNotIn('Try 6 free real-life cases',curriculum)
         self.assertNotIn('Explore free sample',curriculum)
-        self.assertIn('Payments are not currently enabled.',curriculum)
+        self.assertIn('Play now / 立即挑战',curriculum)
+        self.assertNotIn('checkout.stripe.com',curriculum)
+        self.assertIn('Purchases are not enabled.',(ROOT/'plans.html').read_text())
         for page in (preview,curriculum,share):
             self.assertIn('noindex,nofollow',page)
             self.assertIn('plans.html',page)
