@@ -94,7 +94,10 @@ def validate_public_files(root: Path, expected_version: str) -> str:
         if not isinstance(daily_status, dict):
             raise ValueError('Daily publication status must be an object')
         if daily_status.get('status') == 'published':
-            if adult_json:
+            if daily_status.get('schema_version') == 2:
+                from general_daily_publication import validate_general_publication
+                validate_general_publication(root, daily_status)
+            elif adult_json:
                 # Isolated synthetic legacy tests still cover the old writer.
                 from daily_ai import publication
                 publication(root)
