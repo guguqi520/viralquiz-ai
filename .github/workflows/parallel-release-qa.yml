@@ -17,6 +17,7 @@ on:
       - 'general_live_evidence_contract.py'
       - 'tests/test_general*.py'
       - 'mobile/**'
+      - 'tests/native_purchase_contract_test.cjs'
       - 'manifest.webmanifest'
       - 'service-worker.js'
       - 'tests/test_mobile*.py'
@@ -76,6 +77,7 @@ jobs:
         run: |
           python -m unittest tests.test_mobile_pwa tests.test_mobile_scaffold -v
           node tests/pwa_install_test.cjs
+          node tests/native_purchase_contract_test.cjs
 
   free-game:
     name: Daily and Free game diversity
