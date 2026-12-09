@@ -70,6 +70,26 @@ for(const invalid of ["adult","premium_private",null,{},[]]){
  blocked(quote(invalid,annual));
  assert.equal(quote(invalid,annual).allowed,false);
 }
+// A canceled or expired recurring plan is never an active plan change.
+for(const status of ["canceled","expired"]){
+ for(const current of [monthly,annual]){
+  for(const target of [monthly,annual]){
+   const q=quote(current,target,{status});
+   assert.equal(q.action,"review_then_new_subscription");
+   assert.equal(q.reason,"new_checkout_after_reconciliation");
+   assert.equal(q.illustrativeFirstChargeMinor,null);
+   blocked(q);
+  }
+  const ended=quote(current,"free",{status});
+  assert.equal(ended.action,"none");
+  assert.equal(ended.reason,"subscription_already_ended");
+  blocked(ended);
+  assert.equal(quote(current,pass,{status}).allowed,false);
+  const disputed=quote(current,annual,{status,disputed:true});
+  assert.equal(disputed.allowed,false);
+  blocked(disputed);
+ }
+}
 const expectedSavings=999*12-7999;
 assert.equal(engine.annualSavingMinor,expectedSavings);
 assert.equal(quote("free",annual).annualSavingsPercent,33);
