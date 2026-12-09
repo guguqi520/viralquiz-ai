@@ -1,4 +1,4 @@
-"""Private offline editorial triage for 8/50 ordinary Premium candidates.
+"""Private offline editorial triage for 8/24/50 ordinary Premium candidates.
 
 No network, publication, charges, database actions, or private question text
 in the output. Editorial red flags are not automatic acceptance/rejection.
@@ -17,8 +17,8 @@ def summarize(batch:dict)->dict:
     if not isinstance(batch,dict) or batch.get("audience")!="premium" or batch.get("content_bank")!="general_content":
         raise ValueError("Require ordinary, private Premium source")
     rows=batch.get("questions")
-    if not isinstance(rows,list) or len(rows) not in (8,50):
-        raise ValueError("Only approved pilot sizes: 8 or 50 candidates")
+    if not isinstance(rows,list) or len(rows) not in (8,24,50):
+        raise ValueError("Only approved pilot sizes: 8, 24 or 50 candidates")
     issues=Counter()
     category=Counter()
     template_counts=Counter()
