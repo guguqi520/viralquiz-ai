@@ -1,0 +1,72 @@
+"""Validate an isolated general-only daily publication before building Pages.
+
+Pure read-only validation. No adult metadata, network, billing, or approvals.
+"""
+from __future__ import annotations
+from datetime import date, datetime
+import hashlib
+import json
+import re
+from pathlib import Path
+
+from ai_audience import general_audience_issue
+from ai_reasoning import general_reasoning_issue
+from question_growth import clean
+
+TOKEN = re.compile(r"^[a-zA-Z0-9_-]{1,100}$")
+
+
+def validate_general_publication(root: Path, status: dict) -> None:
+    if not isinstance(status, dict) or status.get("schema_version") != 2:
+        raise ValueError("Not a general-only daily publication")
+    daily = json.loads((root / "daily-questions.json").read_text(encoding="utf-8"))
+    bank = json.loads((root / "ai-questions.json").read_text(encoding="utf-8"))
+    if not isinstance(daily, dict) or daily.get("schema_version") != 2:
+        raise ValueError("General daily question schema mismatch")
+    if any("adult" in str(k).lower() for d in (status, daily) for k in d):
+        raise ValueError("Adult metadata is forbidden in general daily publication")
+    if status.get("status") != "published" or status.get("counts") != {"general": 5}:
+        raise ValueError("Invalid general daily publication state")
+    published = status.get("published_at")
+    try:
+        timestamp = datetime.fromisoformat(published.replace("Z", "+00:00"))
+        day = date.fromisoformat(status["date"])
+    except (TypeError, ValueError, KeyError, AttributeError):
+        raise ValueError("Invalid general publication date") from None
+    if timestamp.tzinfo is None or day.isoformat() != status["date"]:
+        raise ValueError("Invalid general publication timestamp")
+    if daily.get("date") != status["date"]:
+        raise ValueError("General daily publication dates differ")
+    identifier = status.get("publication_id")
+    if (not isinstance(identifier, str) or not TOKEN.fullmatch(identifier)
+            or daily.get("publication_id") != identifier):
+        raise ValueError("General daily publication identifier mismatch")
+    rows = daily.get("general")
+    current = bank.get("questions") if isinstance(bank, dict) and bank.get("source") == "openai" else None
+    if not isinstance(rows, list) or len(rows) != 5 or not isinstance(current, list):
+        raise ValueError("Invalid general-only daily questions or published bank")
+    ids = status.get("general_ids")
+    expected_ids = [hashlib.sha256((identifier + ":" + str(i)).encode()).hexdigest()[:24]
+                    for i in range(5)]
+    if ids != expected_ids:
+        raise ValueError("General daily question identifiers differ")
+    normalized = [set(), set()]
+    for q in rows:
+        if (not isinstance(q, list) or len(q) != 4 or not all(
+                isinstance(x, str) and x.strip() and len(x) <= 350 and
+                not any(c in x for c in "<>&|\\r\\n") for x in q[:2])
+                or not isinstance(q[2], list) or len(q[2]) != 4 or
+                type(q[3]) is not int or q[3] not in range(4) or
+                not all(isinstance(v, str) and v.count("|") == 1 and
+                        all(s.strip() and len(s) <= 350 for s in v.split("|"))
+                        for v in q[2])):
+            raise ValueError("Malformed general daily question")
+        for lang in (0, 1):
+            key = clean(q[lang])
+            if key in normalized[lang]:
+                raise ValueError("Repeated general daily question")
+            normalized[lang].add(key)
+            if len({clean(option.split("|")[lang]) for option in q[2]}) != 4:
+                raise ValueError("Repeated general daily answer option")
+        if q not in current or general_audience_issue(q) or general_reasoning_issue(q):
+            raise ValueError("Unpublished or unsuitable general daily question")
