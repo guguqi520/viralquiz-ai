@@ -11,7 +11,44 @@
   "adult_access_enabled": false,
   "gst_registered": false,
   "automatic_tax_enabled": false,
-  "live_prices": [],
+  "live_prices": [
+    {
+      "plan_id": "general_pass_3d",
+      "product_id": "prod_VmIBZ66BrEcaJe",
+      "price_id": "price_1Ukjbl6Y3OnFo1tHua6zVpMY",
+      "amount_minor": 299,
+      "currency": "aud",
+      "billing": "one_time",
+      "interval": null,
+      "adult_access": false,
+      "livemode": true,
+      "active": false
+    },
+    {
+      "plan_id": "general_premium_monthly",
+      "product_id": "prod_VmIBKMsCRI59Iw",
+      "price_id": "price_1Ukjbn6Y3OnFo1tHtILgD77t",
+      "amount_minor": 999,
+      "currency": "aud",
+      "billing": "recurring",
+      "interval": "month",
+      "adult_access": false,
+      "livemode": true,
+      "active": false
+    },
+    {
+      "plan_id": "general_premium_annual",
+      "product_id": "prod_VmICF9hA8gtdYN",
+      "price_id": "price_1Ukjbp6Y3OnFo1tHLn93KS8w",
+      "amount_minor": 7999,
+      "currency": "aud",
+      "billing": "recurring",
+      "interval": "year",
+      "adult_access": false,
+      "livemode": true,
+      "active": false
+    }
+  ],
   "legacy_live_products_must_not_be_reused": true,
   "legacy_live_support_link_is_separate": true,
   "checklist": {
@@ -29,5 +66,5 @@
     "privacy_terms_refund_consent_reviewed": false,
     "rollback_and_monitoring_verified": false
   },
-  "note": "This is a safety gate, not proof of any operational condition. TEST goods and old LIVE products must not be reused. Do not set any flags until independent evidence is checked; a user approval is also required."
+  "note": "Stripe Live separate general-only price IDs verified from connected merchant on 2026-12-09, all active=false. This config is not permission to sell, grant access or turn on customer checkout. Require separate independent production validation and explicit final approval."
 }
