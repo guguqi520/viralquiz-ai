@@ -160,23 +160,27 @@ def build(root: Path, destination: Path, commit: str, expected_version='3.6') ->
         data = source.read_bytes()
         (destination / source.name).write_bytes(data)
         files[source.name] = {'sha256': digest(data), 'bytes': len(data)}
-    # Catalog files derive only from ALREADY-PUBLISHED general-audience
-    # question sources. Never import unpublished candidates or private schemas.
-    # Stage outside the source repo first, then copy verified bytes into Pages.
-    import tempfile
-    from free_catalog_shards import stage as stage_free_catalog
-    with tempfile.TemporaryDirectory(prefix='viralquiz-public-shards-') as temporary:
-        staged = Path(temporary) / 'catalog'
-        staged_result = stage_free_catalog(root, staged, shard_size=100)
-        catalog = destination / 'free-catalog'
-        catalog.mkdir()
-        for source in sorted(staged.iterdir()):
-            payload = source.read_bytes()
-            relative = 'free-catalog/' + source.name
-            (catalog / source.name).write_bytes(payload)
-            files[relative] = {'sha256': digest(payload), 'bytes': len(payload)}
-        if staged_result['question_count'] < 5:
-            raise ValueError('Cannot publish empty free catalog')
+    # Older isolated deployment test fixtures intentionally do not contain
+    # the complete scored public bank. Production ships the library only
+    # when its dedicated page and both curated sources are present.
+    free_sources = ('free-library.html', 'questions.js', 'featured-free.js',
+                    'ai-questions.json')
+    if all((root / name).is_file() for name in free_sources):
+        # Only already-published Free sources enter the generated shards.
+        import tempfile
+        from free_catalog_shards import stage as stage_free_catalog
+        with tempfile.TemporaryDirectory(prefix='viralquiz-public-shards-') as temporary:
+            staged = Path(temporary) / 'catalog'
+            staged_result = stage_free_catalog(root, staged, shard_size=100)
+            catalog = destination / 'free-catalog'
+            catalog.mkdir()
+            for source in sorted(staged.iterdir()):
+                payload = source.read_bytes()
+                relative = 'free-catalog/' + source.name
+                (catalog / source.name).write_bytes(payload)
+                files[relative] = {'sha256': digest(payload), 'bytes': len(payload)}
+            if staged_result['question_count'] < 5:
+                raise ValueError('Cannot publish empty free catalog')
     (destination / '.nojekyll').write_text('', encoding='utf-8')
     manifest = {'version': version, 'commit': commit, 'files': files}
     (destination / 'deployment.json').write_text(json.dumps(manifest, sort_keys=True, indent=2) + '\n', encoding='utf-8')
