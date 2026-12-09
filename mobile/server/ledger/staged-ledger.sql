@@ -86,7 +86,7 @@ begin
    raise exception 'chain owner or kind mismatch' using errcode='23514';
  end if;
  insert into native_evidence_stage.orders(provider,order_id,chain_id,owner_id,plan,period_start,period_end)
-   values(p_provider,p_order,p_chain,p_owner,p_plan,p_start,p_end) on conflict do nothing;
+   values(p_provider,p_order,p_chain,p_owner,p_plan,p_start,p_end) on conflict(provider,order_id) do nothing;
  get diagnostics inserted = row_count;
  select * into strict o from native_evidence_stage.orders where provider=p_provider and order_id=p_order;
  if (o.chain_id,o.owner_id,o.plan,o.period_start,o.period_end)
