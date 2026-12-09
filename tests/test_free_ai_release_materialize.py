@@ -8,10 +8,10 @@ from free_ai_release_bundle import release_bundle
 from free_ai_release_materialize import materialize
 from tests.test_free_ai_release_bundle import ReviewBundleTests
 
-class MaterializeTests(ReviewBundleTests):
+class MaterializeTests(unittest.TestCase):
     def setUp(self):
-        super().setUp()
-        self.approve()
+        ReviewBundleTests.setUp(self)
+        ReviewBundleTests.approve(self)
         release_bundle(self.draft, self.review, self.out, self.repo)
         self.sha = hashlib.sha256(self.out.read_bytes()).hexdigest()
         self.dest = self.out.parent / "ready"
