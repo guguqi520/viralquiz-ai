@@ -1,0 +1,371 @@
+{
+  "schema_version": 1,
+  "audience": "free",
+  "status": "ORIGINAL_IDEAS_UNREVIEWED_NOT_PUBLISHED",
+  "publication_authorized": false,
+  "human_review_required": true,
+  "source_policy": "Newly authored abstract combinatorics, logic and arithmetic puzzles; no third-party wording or licensed assets copied.",
+  "research": "research/ORIGINAL_VIRAL_PUZZLE_RESEARCH_2026-12-08.md",
+  "questions": [
+    {
+      "mechanic": "rectangle-count",
+      "question": [
+        "A tiled board is 4 squares wide and 3 squares tall. How many rectangles of any size have sides along its grid lines?",
+        "一块方格板宽 4 格、高 3 格。如果长方形的四边必须沿格线，一共能画出多少个大小不限的长方形？"
+      ],
+      "options": [
+        [
+          "30",
+          "30"
+        ],
+        [
+          "40",
+          "40"
+        ],
+        [
+          "60",
+          "60"
+        ],
+        [
+          "120",
+          "120"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "Choose two of the five vertical grid lines and two of the four horizontal lines: 10 × 6 = 60.",
+        "从 5 条竖格线中选 2 条，从 4 条横格线中选 2 条，共 10×6＝60 个。"
+      ]
+    },
+    {
+      "mechanic": "nonadjacent-seats",
+      "question": [
+        "Five numbered seats stand in a single row. How many ways can you choose exactly two seats that are not next to each other?",
+        "一排有 5 个编号座位。任选两个不相邻的座位，一共有多少种选法？"
+      ],
+      "options": [
+        [
+          "5",
+          "5"
+        ],
+        [
+          "6",
+          "6"
+        ],
+        [
+          "7",
+          "7"
+        ],
+        [
+          "10",
+          "10"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "There are 10 pairs in total; the four adjacent pairs are excluded, leaving 6.",
+        "全部座位配对有 10 种，去掉 4 对相邻座位，剩下 6 种。"
+      ]
+    },
+    {
+      "mechanic": "clock-angles",
+      "question": [
+        "At exactly 3:20, what is the smaller angle between the hands of an ordinary twelve-hour clock?",
+        "普通十二小时指针钟在准确的 3:20 时，两根指针之间的较小夹角是多少度？"
+      ],
+      "options": [
+        [
+          "10°",
+          "10°"
+        ],
+        [
+          "20°",
+          "20°"
+        ],
+        [
+          "30°",
+          "30°"
+        ],
+        [
+          "40°",
+          "40°"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "The minute hand points at 120°. The hour hand is at 90° + 20×0.5° = 100°, so the difference is 20°.",
+        "分针在 120°，时针在 90°＋20×0.5°＝100°，因此较小夹角为 20°。"
+      ]
+    },
+    {
+      "mechanic": "average-speed",
+      "question": [
+        "A delivery bike covers 3 km at 30 km/h, then another 3 km at 60 km/h, without stopping. What is its average speed for the full 6 km?",
+        "一辆配送自行车先以每小时 30 公里骑行 3 公里，再以每小时 60 公里骑行 3 公里，中途不停。全程 6 公里的平均速度是多少？"
+      ],
+      "options": [
+        [
+          "36 km/h",
+          "36 km/h"
+        ],
+        [
+          "40 km/h",
+          "40 km/h"
+        ],
+        [
+          "45 km/h",
+          "45 km/h"
+        ],
+        [
+          "48 km/h",
+          "48 km/h"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "The legs take 6 and 3 minutes, respectively. Six kilometres in 9 minutes is 40 km/h.",
+        "两段分别用时 6 分钟和 3 分钟，6 公里共用 9 分钟，平均速度为每小时 40 公里。"
+      ]
+    },
+    {
+      "mechanic": "circular-neighbours",
+      "question": [
+        "Six houses form a circular street. In how many different ways can you choose two houses that do not share an immediate border?",
+        "6 栋房屋围成一个圆圈。选出其中两栋，而且两栋不能相邻，一共有多少种不同选法？"
+      ],
+      "options": [
+        [
+          "6",
+          "6"
+        ],
+        [
+          "8",
+          "8"
+        ],
+        [
+          "9",
+          "9"
+        ],
+        [
+          "12",
+          "12"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "There are 6×5÷2 = 15 unordered pairs. Six pairs are neighbours, leaving 9.",
+        "任意两栋共有 6×5÷2＝15 对，其中相邻的有 6 对，因此还剩 9 对。"
+      ]
+    },
+    {
+      "mechanic": "digit-constraints",
+      "question": [
+        "A three-digit lock has distinct digits. Its hundreds digit is twice its units digit, its tens digit is one more than its units digit, and all three digits sum to 13. Which code fits?",
+        "一个三位密码的数字各不相同：百位是个位的 2 倍，十位比个位大 1，三个数字之和为 13。哪个密码符合条件？"
+      ],
+      "options": [
+        [
+          "643",
+          "643"
+        ],
+        [
+          "634",
+          "634"
+        ],
+        [
+          "463",
+          "463"
+        ],
+        [
+          "742",
+          "742"
+        ]
+      ],
+      "correct": 0,
+      "explanation": [
+        "Let the units digit be x. Then 2x+(x+1)+x=13, so x=3; the code is 643.",
+        "设个位为 x，则 2x＋(x＋1)＋x＝13，解得 x＝3，密码为 643。"
+      ]
+    },
+    {
+      "mechanic": "two-pair-order",
+      "question": [
+        "Five different badges A, B, C, D, E are displayed in a row. A must appear before B and C before D. How many arrangements are possible?",
+        "5 枚不同徽章 A、B、C、D、E 排成一行，要求 A 在 B 前面，且 C 在 D 前面。共有多少种排列？"
+      ],
+      "options": [
+        [
+          "20",
+          "20"
+        ],
+        [
+          "24",
+          "24"
+        ],
+        [
+          "30",
+          "30"
+        ],
+        [
+          "60",
+          "60"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "Of the 5! = 120 arrangements, half put A before B, and half of those put C before D, giving 30.",
+        "5!＝120 种排列中，一半满足 A 在 B 前；其中一半又满足 C 在 D 前，所以共 30 种。"
+      ]
+    },
+    {
+      "mechanic": "overlap-flips",
+      "question": [
+        "Six cards start face up in positions 1 through 6. Flip each card whose position is divisible by 2, then flip each card whose position is divisible by 3. How many finish face down?",
+        "编号 1 至 6 的六张卡片最初全部正面朝上。先翻转编号能被 2 整除的卡片，再翻转能被 3 整除的卡片。最后有几张背面朝上？"
+      ],
+      "options": [
+        [
+          "2",
+          "2"
+        ],
+        [
+          "3",
+          "3"
+        ],
+        [
+          "4",
+          "4"
+        ],
+        [
+          "5",
+          "5"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "Positions 2, 3 and 4 are flipped exactly once. Position 6 is flipped twice and returns face up.",
+        "编号 2、3、4 各翻一次；编号 6 翻了两次，恢复正面，因此有 3 张背面朝上。"
+      ]
+    },
+    {
+      "mechanic": "robot-compass",
+      "question": [
+        "A robot faces east from a marked point. It moves east 3 blocks, north 2, west 1 and south 4. In which direction is it from the start?",
+        "机器人从起点依次向东走 3 格、向北走 2 格、向西走 1 格、向南走 4 格。它最终位于起点的哪个方向？"
+      ],
+      "options": [
+        [
+          "Northeast",
+          "东北"
+        ],
+        [
+          "Northwest",
+          "西北"
+        ],
+        [
+          "Southeast",
+          "东南"
+        ],
+        [
+          "Southwest",
+          "西南"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "The net displacement is 2 blocks east and 2 south, which is southeast of the start.",
+        "向东净移动 2 格，向南净移动 2 格，所以终点在起点东南方。"
+      ]
+    },
+    {
+      "mechanic": "weight-equations",
+      "question": [
+        "Two sealed parcels weigh 34 kg together. The heavier parcel weighs 4 kg more than the lighter one. What does the heavier parcel weigh?",
+        "两个密封包裹共重 34 公斤，其中较重的比较轻的重 4 公斤。较重包裹有多重？"
+      ],
+      "options": [
+        [
+          "17 kg",
+          "17 kg"
+        ],
+        [
+          "18 kg",
+          "18 kg"
+        ],
+        [
+          "19 kg",
+          "19 kg"
+        ],
+        [
+          "20 kg",
+          "20 kg"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "If the lighter weight is x, then x+(x+4)=34, so x=15 and the heavier parcel is 19 kg.",
+        "设较轻包裹重 x 公斤，则 x＋(x＋4)＝34，得 x＝15，较重包裹为 19 公斤。"
+      ]
+    },
+    {
+      "mechanic": "race-order",
+      "question": [
+        "Four racers C, D, A and B occupy places 1 through 4. C is first, A finishes immediately before B, and D is not last. What is their order?",
+        "四名选手 C、D、A、B 分别获得第 1 至第 4 名。已知 C 第一，A 紧接在 B 前面，且 D 不是最后。正确顺序是什么？"
+      ],
+      "options": [
+        [
+          "C, A, B, D",
+          "C, A, B, D"
+        ],
+        [
+          "C, D, A, B",
+          "C, D, A, B"
+        ],
+        [
+          "C, B, A, D",
+          "C, B, A, D"
+        ],
+        [
+          "D, C, A, B",
+          "D, C, A, B"
+        ]
+      ],
+      "correct": 1,
+      "explanation": [
+        "C occupies first place. A and B cannot take places 2 and 3 because D would be last; thus D is second, A third and B fourth.",
+        "C 已占第一，A、B 不能占第二和第三（否则 D 只能第四），因此 D 第二、A 第三、B 第四。"
+      ]
+    },
+    {
+      "mechanic": "even-code-count",
+      "question": [
+        "A three-digit code uses three different digits chosen from 1, 2, 3 and 4. How many such codes are even?",
+        "一个三位密码从 1、2、3、4 中选三个不同数字组成。这样的偶数密码共有多少个？"
+      ],
+      "options": [
+        [
+          "8",
+          "8"
+        ],
+        [
+          "10",
+          "10"
+        ],
+        [
+          "12",
+          "12"
+        ],
+        [
+          "16",
+          "16"
+        ]
+      ],
+      "correct": 2,
+      "explanation": [
+        "The last digit is 2 or 4 (two choices). The first two positions then have 3 and 2 choices: 2×3×2=12.",
+        "个位必须选 2 或 4，共 2 种；前两位依次有 3 种和 2 种选择，所以共 2×3×2＝12 种。"
+      ]
+    }
+  ]
+}
