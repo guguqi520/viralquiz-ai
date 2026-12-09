@@ -133,6 +133,7 @@ async function dailyPublishedAIFallback(request){
   }
 }
 async function aiDailyStart(){
+  quizClockStop();
   const request=++aiRequest;mode='aiDailyLoading';aiDailyLoading();
   const batch=await dailyLoad(true);
   if(request!==aiRequest||mode!=='aiDailyLoading')return;
