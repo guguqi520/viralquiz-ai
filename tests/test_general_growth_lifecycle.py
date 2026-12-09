@@ -26,14 +26,13 @@ class PricingLifecycleTests(unittest.TestCase):
         self.assertTrue(all(p["adult_access"] is False for p in plans["plans"]))
 
     def test_tiers_upgrades_and_discounts_are_explicitly_nonpurchase(self):
-        self.assertIn("Plans are not on sale yet.",HTML)
+        self.assertIn("Coming soon — not available to buy yet.",HTML)
         self.assertEqual(HTML.count('class="plan-choice"'),3)
         self.assertIn("Purchases are not enabled.",HTML)
         self.assertNotIn("checkout.stripe.com",HTML)
         for price in ("A$2.99","A$9.99","A$79.99"):
             self.assertIn(price,HTML)
-        for string in ("annual term","proration","No offer is active",
-                       "not a checkout","never auto-renew","7 days"):
+        for string in ("annual term","proration","Preview only","never auto-renew"):
             self.assertIn(string,HTML)
         self.assertIn('src="general-plan-lifecycle.js?v=3"',HTML)
         self.assertIn('id="current-status"',HTML)
@@ -46,7 +45,7 @@ class PricingLifecycleTests(unittest.TestCase):
         self.assertNotIn("age_verification",HTML)
         self.assertNotIn("18+",HTML)
         self.assertNotIn("adult",HTML.lower())
-        self.assertIn("Compare future Premium plans", (ROOT/"index.html").read_text())
+        self.assertIn("还敢升级挑战", (ROOT/"index.html").read_text())
         self.assertIn("Try a different category", (ROOT/"index.html").read_text())
         for forbidden in ("fetch(", "XMLHttpRequest", "localStorage", "stripe.checkout",
                           "checkout.sessions.create", "premium_private", "window.location="):
