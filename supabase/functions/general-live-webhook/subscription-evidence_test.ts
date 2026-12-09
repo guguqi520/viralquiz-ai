@@ -72,8 +72,33 @@ for(const annual of [false,true]){
   }
  });
 }
-Deno.test("SDK adapter exposes only GET reads",()=>{
- const stripe=new Stripe("sk_test_OfflineFixture");
- const reads=makeLiveInvoiceReads(stripe);
- assert(Object.keys(reads).sort().join(",")==="account,charge,customer,intent,invoice,lines,payments,price,product,subscription");
+Deno.test("real SDK v22 adapter reads ten independent provider objects via intercepted GETs",async()=>{
+ const f=fixture();
+ const routes:Record<string,unknown>={
+  "/v1/account":f.values.account,
+  ["/v1/invoices/"+I]:f.values.invoice,
+  ["/v1/invoices/"+I+"/lines"]:{object:"list",...f.values.lines},
+  "/v1/invoice_payments":{object:"list",...f.values.payments},
+  ["/v1/subscriptions/"+S]:f.values.subscription,
+  ["/v1/customers/"+C]:f.values.customer,
+  ["/v1/payment_intents/"+PI]:f.values.intent,
+  ["/v1/charges/"+CH]:f.values.charge,
+  ["/v1/prices/"+f.price]:f.values.price,
+  ["/v1/products/"+f.values.product.id]:f.values.product,
+ };
+ const visited:string[]=[];
+ const fixtureFetch:typeof fetch=async(input,init)=>{
+  const req=new Request(input,init),url=new URL(req.url);
+  assert(req.method==="GET"&&req.body===null,"unexpected write");
+  assert(url.hostname==="api.stripe.com","unexpected host");
+  assert(routes[url.pathname]!==undefined,"unknown route "+url.pathname);
+  if(url.pathname==="/v1/invoice_payments")assert(url.searchParams.get("invoice")===I&&url.searchParams.get("limit")==="10");
+  if(url.pathname.endsWith("/lines"))assert(url.searchParams.get("limit")==="10");
+  visited.push(url.pathname);
+  return new Response(JSON.stringify(routes[url.pathname]),{status:200,headers:{"content-type":"application/json","request-id":"req_OfflineFixture"}});
+ };
+ const stripe=new Stripe("sk_test_offline_adapter_fixture",{httpClient:Stripe.createFetchHttpClient(fixtureFetch),maxNetworkRetries:0});
+ const result=await reconcileLiveInvoice(f.event,makeLiveInvoiceReads(stripe),f.owner,START+10);
+ assert(result.status==="evidence_only"&&!result.acknowledge&&!result.grantAccess);
+ assert(visited.length===10&&new Set(visited).size===10,"all provider reads required");
 });
