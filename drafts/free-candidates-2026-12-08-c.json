@@ -744,8 +744,8 @@
       "category": "trivia",
       "audience_tag": "general",
       "question": [
-        "What distinguishes a convex lens from a flat piece of transparent glass in basic optics?",
-        "在基础光学中，凸透镜与平面透明玻璃片的主要区别是什么？"
+        "What distinguishes a converging convex glass lens in air from a flat glass sheet with parallel faces?",
+        "空气中的会聚型凸玻璃透镜与两面平行的平玻璃片有何区别？"
       ],
       "options": [
         [
@@ -1001,7 +1001,7 @@
       "audience_tag": "general",
       "question": [
         "Why does a solar-powered calculator sometimes stop operating when its photovoltaic cell is covered?",
-        "太阳能计算器的光电池被遮住时有时会停止工作，原因是什么？"
+        "太阳能计算器的光伏电池被遮住时有时会停止工作，原因是什么？"
       ],
       "options": [
         [
@@ -1160,8 +1160,8 @@
       "category": "logic",
       "audience_tag": "general",
       "question": [
-        "A bag has 4 red, 3 blue and 2 green marbles. Two are drawn without replacement. Find the probability they have different colours.",
-        "袋中有4颗红球、3颗蓝球和2颗绿球。不放回地抽两颗，两颗颜色不同的概率是多少？"
+        "A bag has 4 red, 3 blue and 2 green marbles of equal size. Two are drawn uniformly at random without replacement. Find the probability they have different colours.",
+        "袋中有4颗红球、3颗蓝球和2颗绿球，大小相同。随机等概率、不放回地抽两颗，两颗颜色不同的概率是多少？"
       ],
       "options": [
         [
@@ -1544,8 +1544,8 @@
       "category": "logic",
       "audience_tag": "general",
       "question": [
-        "A fair six-sided die is rolled three times. What is the probability of getting at least one six?",
-        "公平六面骰子掷三次，至少出现一次6点的概率是多少？"
+        "A fair six-sided die is rolled three times independently. What is the probability of getting at least one six?",
+        "公平六面骰子独立掷三次，至少出现一次6点的概率是多少？"
       ],
       "options": [
         [

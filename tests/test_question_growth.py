@@ -395,7 +395,25 @@ class EditorialDraftSafety(unittest.TestCase):
                          Fraction(sum(n % 3 == 0 or n % 4 == 0 for n in range(1, 13)), 12))
         solar = c[31]
         self.assertIn("photovoltaic cell", solar["question"][0])
-        self.assertIn("光电池", solar["question"][1])
+        self.assertIn("光伏电池", solar["question"][1])
+        lens = c[23]
+        self.assertIn("in air", lens["question"][0])
+        self.assertIn("parallel faces", lens["question"][0])
+        self.assertIn("空气中", lens["question"][1])
+        self.assertIn("两面平行", lens["question"][1])
+        self.assertIn("converge parallel", lens["options"][lens["correct"]][0])
+        marbles = c[36]
+        self.assertIn("uniformly at random without replacement", marbles["question"][0])
+        self.assertIn("等概率、不放回", marbles["question"][1])
+        pairs = list(itertools.combinations("rrrrbbbgg", 2))
+        self.assertEqual(Fraction(marbles["options"][marbles["correct"]][0]),
+                         Fraction(sum(x != y for x, y in pairs), len(pairs)))
+        die = c[48]
+        self.assertIn("independently", die["question"][0])
+        self.assertIn("独立", die["question"][1])
+        outcomes = list(itertools.product(range(1, 7), repeat=3))
+        self.assertEqual(Fraction(die["options"][die["correct"]][0]),
+                         Fraction(sum(6 in x for x in outcomes), len(outcomes)))
         beam = c[47]
         self.assertIn("before any weights are added", beam["question"][0])
         self.assertIn("未挂重物", beam["question"][1])
