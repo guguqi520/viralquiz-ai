@@ -440,6 +440,336 @@ const FREE_FEATURED_QUESTIONS = [
       "20|20个"
     ],
     2
+  ],
+  [
+    "An arrow turns 90 degrees clockwise each step: ↑, →, ↓, ←. What comes next?",
+    "箭头每次顺时针转90度：↑、→、↓、←。下一项是什么？",
+    [
+      "↑|↑",
+      "→|→",
+      "↓|↓",
+      "←|←"
+    ],
+    0
+  ],
+  [
+    "Follow the repeating pattern: ▲, ●, ■, ▲, ●, ■, ▲, ?. Which symbol is next?",
+    "观察重复规律：▲、●、■、▲、●、■、▲、？下一符号是什么？",
+    [
+      "■|■",
+      "▲|▲",
+      "●|●",
+      "◆|◆"
+    ],
+    2
+  ],
+  [
+    "A black and white checkerboard has 3 rows and 3 columns, starting black at the top-left. How many black squares?",
+    "一个3行3列的黑白棋盘，左上角是黑色，颜色交替。黑色格子共有几个？",
+    [
+      "3|3个",
+      "4|4个",
+      "5|5个",
+      "6|6个"
+    ],
+    2
+  ],
+  [
+    "A shape rotates 180 degrees. Which arrow does ↗ become?",
+    "一个箭头旋转180度。↗ 会变成哪个方向？",
+    [
+      "↖|↖",
+      "↘|↘",
+      "↙|↙",
+      "↗|↗"
+    ],
+    2
+  ],
+  [
+    "In this 2-by-2 grid, the top row is A B and the bottom row is C ?. Which letter follows alphabet order left to right, top to bottom?",
+    "一个2×2方格，上排是A、B，下排是C、？。按从左到右、从上到下的字母顺序，缺什么？",
+    [
+      "D|D",
+      "E|E",
+      "A|A",
+      "F|F"
+    ],
+    0
+  ],
+  [
+    "A square has one diagonal drawn from its top-left corner to its bottom-right. How many triangular regions are formed?",
+    "在正方形内，从左上角到右下角画一条对角线。正方形被分成几个三角形区域？",
+    [
+      "1|1个",
+      "2|2个",
+      "3|3个",
+      "4|4个"
+    ],
+    1
+  ],
+  [
+    "A cube has six faces. You paint only its top and bottom faces red. How many faces remain unpainted?",
+    "一个立方体有六个面，只把顶部和底部涂成红色。还有几个面没有涂色？",
+    [
+      "2|2个",
+      "3|3个",
+      "4|4个",
+      "5|5个"
+    ],
+    2
+  ],
+  [
+    "A pattern doubles the number of dots each step: ●, ●●, ●●●●. How many dots belong in the next group?",
+    "每一步圆点数量翻倍：●、●●、●●●●。下一组有几个圆点？",
+    [
+      "5|5个",
+      "6|6个",
+      "8|8个",
+      "10|10个"
+    ],
+    2
+  ],
+  [
+    "In a 4-by-4 grid, how many cells lie in the entire top row and entire left column combined?",
+    "一个4×4方格里，第一行与第一列合计覆盖多少个不同的格子？",
+    [
+      "7|7个",
+      "8|8个",
+      "9|9个",
+      "6|6个"
+    ],
+    0
+  ],
+  [
+    "A clock's minute hand starts at 12 and rotates 90 degrees clockwise. Which number does it point to?",
+    "时钟的分针从12出发顺时针旋转90度，会指向哪个数字？",
+    [
+      "3|3",
+      "6|6",
+      "9|9",
+      "12|12"
+    ],
+    0
+  ],
+  [
+    "The clue says: 'The prize is behind a door whose number is even and greater than 3.' Doors are numbered 1 to 5. Which door must it be?",
+    "提示写着：奖品在编号为偶数且大于3的门后。门编号1至5。奖品必在哪扇门后？",
+    [
+      "Door 2|2号门",
+      "Door 3|3号门",
+      "Door 4|4号门",
+      "Door 5|5号门"
+    ],
+    2
+  ],
+  [
+    "A museum has three rooms in a row: Red, Blue, Green. Blue is not first, and Green is immediately after Blue. What is their order?",
+    "博物馆三个房间排成一行：红、蓝、绿。蓝色不是第一个，绿色紧跟蓝色之后。顺序是什么？",
+    [
+      "Blue Green Red|蓝绿红",
+      "Red Blue Green|红蓝绿",
+      "Green Red Blue|绿红蓝",
+      "Blue Red Green|蓝红绿"
+    ],
+    1
+  ],
+  [
+    "Two friends each have a key. Only one key opens the gate. You try the first key and it fails. Which key should you try next?",
+    "两位朋友各有一把钥匙，只有一把能开门。第一把试过打不开，下一步应该试哪把？",
+    [
+      "First key again|再试第一把",
+      "Second key|第二把",
+      "Both together|两把一起",
+      "Neither key|都不用"
+    ],
+    1
+  ],
+  [
+    "A school contest has four finalists. Priya is ahead of Omar, Omar is ahead of Sam, and Sam is ahead of Tess. Who finishes third?",
+    "比赛有四名决赛选手。普丽雅领先奥马尔，奥马尔领先萨姆，萨姆领先泰丝。第三名是谁？",
+    [
+      "Priya|普丽雅",
+      "Omar|奥马尔",
+      "Sam|萨姆",
+      "Tess|泰丝"
+    ],
+    2
+  ],
+  [
+    "A baker fills four trays with six cookies each, then sells seven cookies. How many remain?",
+    "面包师把饼干放满四个托盘，每盘六块，随后卖出七块。还剩多少块？",
+    [
+      "17|17块",
+      "18|18块",
+      "19|19块",
+      "24|24块"
+    ],
+    0
+  ],
+  [
+    "You have a single 10-minute sand timer. It has just finished. If you flip it immediately, how many minutes until it empties again?",
+    "你有一个10分钟沙漏，刚好漏完。立刻把它翻过来，还需要多少分钟再次漏完？",
+    [
+      "5|5分钟",
+      "10|10分钟",
+      "15|15分钟",
+      "20|20分钟"
+    ],
+    1
+  ],
+  [
+    "A guard says exactly one path is safe. Path A is unsafe; Path B is unsafe; only A, B, C exist. Which path is safe?",
+    "守卫说三条路A、B、C中恰好一条安全。已知A、B都不安全，哪条安全？",
+    [
+      "A|A",
+      "B|B",
+      "C|C",
+      "None|都不安全"
+    ],
+    2
+  ],
+  [
+    "A group of nine players forms three teams of equal size. How many players are on each team?",
+    "9名玩家平均分成3支人数相同的队伍，每队几人？",
+    [
+      "2|2人",
+      "3|3人",
+      "4|4人",
+      "6|6人"
+    ],
+    1
+  ],
+  [
+    "A shop sells a puzzle for $12 and offers $3 off. You pay with a $20 note. How much change should you receive?",
+    "一家店的拼图标价12美元，优惠3美元。用20美元付款应找零多少？",
+    [
+      "$8|8美元",
+      "$9|9美元",
+      "$11|11美元",
+      "$12|12美元"
+    ],
+    2
+  ],
+  [
+    "A message reads 'MEET AT FOUR'. You remove all spaces. How many letters remain?",
+    "消息是“MEET AT FOUR”，去掉所有空格后还剩多少个英文字母？",
+    [
+      "9|9个",
+      "10|10个",
+      "11|11个",
+      "12|12个"
+    ],
+    1
+  ],
+  [
+    "A room has four corners. A cat sits at each corner. How many cats are there if each corner has exactly one cat?",
+    "房间有四个角，每个角恰好坐一只猫。房间里有几只猫？",
+    [
+      "2|2只",
+      "3|3只",
+      "4|4只",
+      "8|8只"
+    ],
+    2
+  ],
+  [
+    "Three signs say: 'Turn left', 'Turn right', 'Go straight'. You are instructed to ignore the first and last signs. Which direction remains?",
+    "三个路牌分别写着“左转”“右转”“直走”。按指示忽略第一和最后一个，应该往哪里走？",
+    [
+      "Left|左转",
+      "Right|右转",
+      "Straight|直走",
+      "Back|后退"
+    ],
+    1
+  ],
+  [
+    "A phone is charged from 20% to 65%, then loses 15 percentage points. What percentage remains?",
+    "手机电量从20%充到65%，随后消耗15个百分点。还剩多少电量？",
+    [
+      "35%|35%",
+      "45%|45%",
+      "50%|50%",
+      "55%|55%"
+    ],
+    2
+  ],
+  [
+    "A library's shelves are numbered 11 through 15, inclusive. How many shelves is that?",
+    "图书馆书架编号从11到15（包含两端）。一共有几个书架？",
+    [
+      "4|4个",
+      "5|5个",
+      "6|6个",
+      "15|15个"
+    ],
+    1
+  ],
+  [
+    "An 8-seat table has three empty seats after everyone sits down. How many people are seated?",
+    "一张桌子有8个座位，大家坐下后还空着3个座位。坐了几个人？",
+    [
+      "3|3人",
+      "4|4人",
+      "5|5人",
+      "6|6人"
+    ],
+    2
+  ],
+  [
+    "A square is split into a left half and a right half. Each half is split horizontally once. How many equal regions exist?",
+    "一个正方形先左右平分，再把左右两半各水平平分一次。总共有几个相等区域？",
+    [
+      "2|2块",
+      "3|3块",
+      "4|4块",
+      "6|6块"
+    ],
+    2
+  ],
+  [
+    "The letters of CODE are shifted one position forward in the alphabet. Which result is correct?",
+    "将CODE每个字母按英文字母表向后移动一位，会得到什么？",
+    [
+      "DPEF|DPEF",
+      "DODF|DODF",
+      "CPEF|CPEF",
+      "EPGF|EPGF"
+    ],
+    0
+  ],
+  [
+    "A digital clock shows 12:59. Exactly two minutes later, what time does it show?",
+    "电子时钟显示12:59。恰好两分钟后显示什么？",
+    [
+      "12:61|12:61",
+      "13:00|13:00",
+      "13:01|13:01",
+      "13:02|13:02"
+    ],
+    2
+  ],
+  [
+    "A puzzle board has six numbered tiles. All even-numbered tiles are removed. How many tiles remain?",
+    "拼图板有六块，编号分别为1到6。拿走所有偶数编号的拼图后，还剩几块？",
+    [
+      "2|2块",
+      "3|3块",
+      "4|4块",
+      "6|6块"
+    ],
+    1
+  ],
+  [
+    "A cyclist rides east for 2 km, then west for 2 km on the same straight road. How far is the cyclist from the starting point?",
+    "骑车人沿直路向东骑2公里，再沿原路向西骑2公里。离出发点还有多远？",
+    [
+      "0 km|0公里",
+      "2 km|2公里",
+      "4 km|4公里",
+      "1 km|1公里"
+    ],
+    0
   ]
 ];
 const FREE_FEATURED_EXPLANATIONS = new Map([
@@ -721,6 +1051,216 @@ const FREE_FEATURED_EXPLANATIONS = new Map([
     [
       "Four rows of four unit squares give sixteen unit squares.",
       "每行4个，共4行，即16个最小方格。"
+    ]
+  ],
+  [
+    "An arrow turns 90 degrees clockwise each step: ↑, →, ↓, ←. What comes next?",
+    [
+      "Four quarter-turns complete a full circle, so the arrow points up again.",
+      "四次顺时针转90度恰好转满一圈，所以下一个箭头再次朝上。"
+    ]
+  ],
+  [
+    "Follow the repeating pattern: ▲, ●, ■, ▲, ●, ■, ▲, ?. Which symbol is next?",
+    [
+      "Each block repeats triangle, circle, square; after the triangle comes the circle.",
+      "每组三个符号按三角形、圆形、正方形重复，三角形后面是圆形。"
+    ]
+  ],
+  [
+    "A black and white checkerboard has 3 rows and 3 columns, starting black at the top-left. How many black squares?",
+    [
+      "The first and last rows each have two black squares; the middle row has one.",
+      "第一行和第三行各有两个黑格，中间一行有一个，总共五个。"
+    ]
+  ],
+  [
+    "A shape rotates 180 degrees. Which arrow does ↗ become?",
+    [
+      "A half-turn reverses both the horizontal and vertical directions, making ↙.",
+      "旋转半圈会让水平和垂直方向同时反转，↗因此变为↙。"
+    ]
+  ],
+  [
+    "In this 2-by-2 grid, the top row is A B and the bottom row is C ?. Which letter follows alphabet order left to right, top to bottom?",
+    [
+      "Reading the cells in row order gives A, B, C, D.",
+      "依次按行阅读四个格子，字母顺序就是A、B、C、D。"
+    ]
+  ],
+  [
+    "A square has one diagonal drawn from its top-left corner to its bottom-right. How many triangular regions are formed?",
+    [
+      "One diagonal divides the square into exactly two triangular regions.",
+      "一条对角线把正方形分成两个全等的三角形区域。"
+    ]
+  ],
+  [
+    "A cube has six faces. You paint only its top and bottom faces red. How many faces remain unpainted?",
+    [
+      "Only two of the six faces are painted, leaving four unpainted.",
+      "六个面中只有上面和下面两个涂色，因此还剩四个面。"
+    ]
+  ],
+  [
+    "A pattern doubles the number of dots each step: ●, ●●, ●●●●. How many dots belong in the next group?",
+    [
+      "The groups contain one, two and four dots, so the next contains eight.",
+      "前三组依次有1、2、4个圆点，数量翻倍，下一组有8个。"
+    ]
+  ],
+  [
+    "In a 4-by-4 grid, how many cells lie in the entire top row and entire left column combined?",
+    [
+      "The row has four cells and the column has four, but their shared corner counts once: 4+4−1=7.",
+      "第一行4格、第一列4格，左上角重复计算一次，合计4+4−1＝7格。"
+    ]
+  ],
+  [
+    "A clock's minute hand starts at 12 and rotates 90 degrees clockwise. Which number does it point to?",
+    [
+      "A right-angle clockwise turn from 12 points to 3.",
+      "从12的位置顺时针转四分之一圈，即90度，会指向3。"
+    ]
+  ],
+  [
+    "The clue says: 'The prize is behind a door whose number is even and greater than 3.' Doors are numbered 1 to 5. Which door must it be?",
+    [
+      "Among the numbers one to five, only four is both even and greater than three.",
+      "1到5中只有数字4既是偶数，又大于3，所以只能是4号门。"
+    ]
+  ],
+  [
+    "A museum has three rooms in a row: Red, Blue, Green. Blue is not first, and Green is immediately after Blue. What is their order?",
+    [
+      "Blue cannot be first, and it must be followed by Green. They occupy positions two and three.",
+      "蓝色不在第一位且后面必须紧跟绿色，因此只能依次是红、蓝、绿。"
+    ]
+  ],
+  [
+    "Two friends each have a key. Only one key opens the gate. You try the first key and it fails. Which key should you try next?",
+    [
+      "If exactly one of the two keys works and the first failed, the second must work.",
+      "已知两把中恰好有一把有效，而第一把失败，另一把就是可用的。"
+    ]
+  ],
+  [
+    "A school contest has four finalists. Priya is ahead of Omar, Omar is ahead of Sam, and Sam is ahead of Tess. Who finishes third?",
+    [
+      "The order is Priya, Omar, Sam, Tess, so Sam is in third place.",
+      "顺序是普丽雅、奥马尔、萨姆、泰丝，因此第三名是萨姆。"
+    ]
+  ],
+  [
+    "A baker fills four trays with six cookies each, then sells seven cookies. How many remain?",
+    [
+      "Four trays hold 24 cookies; after selling seven, 17 remain.",
+      "四盘共有4×6＝24块饼干，卖出7块，还剩17块。"
+    ]
+  ],
+  [
+    "You have a single 10-minute sand timer. It has just finished. If you flip it immediately, how many minutes until it empties again?",
+    [
+      "Turning over a completely emptied ten-minute timer starts a full ten-minute interval.",
+      "一个完全漏完的10分钟沙漏翻转后，又重新开始完整的10分钟计时。"
+    ]
+  ],
+  [
+    "A guard says exactly one path is safe. Path A is unsafe; Path B is unsafe; only A, B, C exist. Which path is safe?",
+    [
+      "The only remaining path is C, so it must be the safe path.",
+      "三条路中排除了A和B，唯一剩下的C必然是安全路线。"
+    ]
+  ],
+  [
+    "A group of nine players forms three teams of equal size. How many players are on each team?",
+    [
+      "Nine players divided equally among three teams gives three per team.",
+      "9个人平均分给3支队伍，9除以3等于3人。"
+    ]
+  ],
+  [
+    "A shop sells a puzzle for $12 and offers $3 off. You pay with a $20 note. How much change should you receive?",
+    [
+      "The discounted price is nine dollars, so twenty minus nine leaves eleven.",
+      "原价12美元减优惠3美元后实付9美元，20美元找零11美元。"
+    ]
+  ],
+  [
+    "A message reads 'MEET AT FOUR'. You remove all spaces. How many letters remain?",
+    [
+      "MEET has four letters, AT has two and FOUR has four, totalling ten.",
+      "MEET有4个字母，AT有2个，FOUR有4个，总数是10个。"
+    ]
+  ],
+  [
+    "A room has four corners. A cat sits at each corner. How many cats are there if each corner has exactly one cat?",
+    [
+      "There is exactly one cat per corner, and the room has four corners.",
+      "房间共有四个角，每个角只有一只猫，所以一共有四只。"
+    ]
+  ],
+  [
+    "Three signs say: 'Turn left', 'Turn right', 'Go straight'. You are instructed to ignore the first and last signs. Which direction remains?",
+    [
+      "Ignoring the first and third signs leaves the middle sign, Turn right.",
+      "排除第一和第三块路牌后，只剩中间那块“右转”。"
+    ]
+  ],
+  [
+    "A phone is charged from 20% to 65%, then loses 15 percentage points. What percentage remains?",
+    [
+      "Subtract 15 percentage points from 65%, leaving 50%.",
+      "从65%扣掉15个百分点，剩下50%电量。"
+    ]
+  ],
+  [
+    "A library's shelves are numbered 11 through 15, inclusive. How many shelves is that?",
+    [
+      "The shelf numbers are 11, 12, 13, 14 and 15: five shelves.",
+      "从11到15依次有11、12、13、14、15五个编号，所以共5个书架。"
+    ]
+  ],
+  [
+    "An 8-seat table has three empty seats after everyone sits down. How many people are seated?",
+    [
+      "Eight seats minus three empty seats gives five occupied seats.",
+      "8个座位减去3个空位，共有5个座位坐了人。"
+    ]
+  ],
+  [
+    "A square is split into a left half and a right half. Each half is split horizontally once. How many equal regions exist?",
+    [
+      "Two equal vertical halves, each split into two equal parts, create four regions.",
+      "先分成左右两半，每半再分上下两份，因此共四个相等区域。"
+    ]
+  ],
+  [
+    "The letters of CODE are shifted one position forward in the alphabet. Which result is correct?",
+    [
+      "C becomes D, O becomes P, D becomes E, and E becomes F.",
+      "C变D，O变P，D变E，E变F，因此答案为DPEF。"
+    ]
+  ],
+  [
+    "A digital clock shows 12:59. Exactly two minutes later, what time does it show?",
+    [
+      "One minute brings the time to 13:00 and another minute to 13:01.",
+      "过一分钟是13:00，再过一分钟就是13:01。"
+    ]
+  ],
+  [
+    "A puzzle board has six numbered tiles. All even-numbered tiles are removed. How many tiles remain?",
+    [
+      "Only the odd-numbered tiles one, three and five remain, giving three tiles.",
+      "偶数2、4、6都被移走，剩下奇数1、3、5，共3块。"
+    ]
+  ],
+  [
+    "A cyclist rides east for 2 km, then west for 2 km on the same straight road. How far is the cyclist from the starting point?",
+    [
+      "The westward journey exactly cancels the eastward journey, returning to the start.",
+      "向西骑行的2公里正好抵消向东骑行的2公里，最终回到起点。"
     ]
   ]
 ]);
