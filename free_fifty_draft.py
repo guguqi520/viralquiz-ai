@@ -182,6 +182,7 @@ def generate(root: Path = ROOT, day: str | None = None, confirm_paid: bool = Fal
     previous_fingerprints = set(state.get("fingerprints", []))
     newly_generated_fingerprints = set()
     generated = []
+    rejected = 0
     used_usd = 0.0
     for i, payload in enumerate(bodies):
         req = urllib.request.Request(
@@ -198,30 +199,39 @@ def generate(root: Path = ROOT, day: str | None = None, confirm_paid: bool = Fal
         if used_usd > RESERVED_DAY_USD + 1e-9:
             raise ValueError("AI usage exceeded fixed reservation; abort")
         candidates = extract(result)
-        # Validate in groups of 5 using existing safety and quality gates.
-        for chunk in (candidates[:5], candidates[5:]):
-            accepted = validated_rows(chunk, known)
-            for q in accepted:
-                for text in q["question"]:
-                    normalized = clean(text)
-                    fingerprint = hashlib.sha256(normalized.encode("utf-8")).hexdigest()
-                    if fingerprint in previous_fingerprints or fingerprint in newly_generated_fingerprints:
-                        raise ValueError("Free draft repeated a previously generated question")
-                    newly_generated_fingerprints.add(fingerprint)
-                    known.add(normalized)
-            generated.extend(accepted)
-    if len(generated) != TARGET:
-        raise ValueError("Not all fifty drafts passed strict checks")
+        # One malformed or repeated puzzle must never discard the other valid
+        # drafts that were already paid for. Every accepted row passes the
+        # exact same audience, answer and bilingual checks as the five-row path.
+        for candidate in candidates:
+            try:
+                approved = validated_rows([candidate], known, expected_count=1)
+                q = approved[0]
+                new_keys = [clean(value) for value in q["question"]]
+                hashes = [hashlib.sha256(key.encode("utf-8")).hexdigest()
+                          for key in new_keys]
+                if any(h in previous_fingerprints or h in newly_generated_fingerprints
+                       for h in hashes):
+                    raise ValueError("Previously generated free question repeated")
+            except (ValueError, TypeError, KeyError, IndexError):
+                rejected += 1
+                continue
+            newly_generated_fingerprints.update(hashes)
+            known.update(new_keys)
+            generated.append(q)
+    if not generated:
+        raise ValueError("All generated candidates rejected; no review artifact")
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps({
         "schema_version": 1, "audience": "free", "status": "AI_GENERATED_REQUIRES_HUMAN_EDITORIAL_REVIEW",
         "publication_authorized": False, "date": day, "questions": generated,
+        "requested_count": TARGET, "accepted_count": len(generated),
+        "rejected_count": rejected,
         "estimated_api_cost_usd": round(used_usd, 6),
     }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     row["state"] = "generated"
     state["fingerprints"] = sorted(previous_fingerprints | newly_generated_fingerprints)
     (root / LEDGER).write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
-    return {"drafted": TARGET, "published": False, "estimated_api_cost_usd": round(used_usd, 6)}
+    return {"drafted": len(generated), "rejected": rejected, "target": TARGET, "published": False, "estimated_api_cost_usd": round(used_usd, 6)}
 
 
 def main() -> None:
