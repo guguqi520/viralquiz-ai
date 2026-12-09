@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>ViralQuiz｜普通 Premium 私有题目审核（本地离线）</title>
+<style>
+:root{font:16px system-ui,-apple-system,sans-serif;color:#17243a;background:#f3f6fb}
+*{box-sizing:border-box}main{max-width:850px;margin:20px auto;padding:24px;border-radius:16px;background:white;box-shadow:0 4px 25px #dce4f3}
+h1{font-size:1.5rem}h2{font-size:1.12rem}fieldset{border:1px solid #c9d5e5;border-radius:10px;margin:12px 0;padding:12px}
+label{display:block;margin:8px 0}input[type=file],select,textarea{width:100%;max-width:100%;padding:8px}
+button{background:#1a448d;color:#fff;border:0;border-radius:7px;padding:10px 13px;cursor:pointer;margin:4px}
+button:disabled{background:#8e9dad;cursor:not-allowed}.muted{color:#4b6077}.notice{border-left:4px solid #bd7524;padding:10px;background:#fff6e8}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f6fa;border-radius:8px;padding:12px}
+.choice{padding:6px 0;border-bottom:1px solid #e2e6ef}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:600px){main{margin:0;padding:14px}.split{grid-template-columns:1fr}}
+</style>
+</head>
+<body><main>
+<h1>普通 Premium 私有题目 · 本地审核</h1>
+<p class="notice">此工具只在本地浏览器处理你选择的文件；不上传数据、不连接 Stripe、Supabase 或 OpenAI。这里的 PASS/APPROVE 仅为人工审核记录，不会自动发表或写入数据库。不要把私人题目或导出的审核文件上传到公开 GitHub。</p>
+<fieldset id="filebox">
+<legend>载入同一批次的两份本地文件</legend>
+<label>1. 私有候选题 JSON（恰好 50 道）<input type="file" id="candidates" accept=".json,application/json"></label>
+<label>2. 由 general_private_review_template.py 生成的 PENDING 审核 JSON<input type="file" id="template" accept=".json,application/json"></label>
+<button type="button" id="load">仅在本地打开</button>
+<p class="muted" id="loadstatus">尚未载入。原始题目与答案不会被保存到网页或导出的审核文件中。</p>
+</fieldset>
+<section id="editor" hidden>
+<div class="split"><div><p id="counter"></p></div><div><p id="progress"></p></div></div>
+<h2 id="question">—</h2>
+<p id="translation" class="muted"></p>
+<div id="options"></div>
+<fieldset><legend>标准答案与解释（仅供人工核查）</legend>
+<p id="answer"></p><p id="explain-en"></p><p id="explain-zh" class="muted"></p>
+<details><summary>来源 URL（文本展示，不自动访问）</summary><pre id="sources"></pre></details></fieldset>
+<fieldset><legend>逐项审核：PASS / FAIL / PENDING</legend><div id="checks"></div></fieldset>
+<label>最终编辑决定
+<select id="decision">
+<option value="PENDING">PENDING · 待审核</option>
+<option value="APPROVE">APPROVE · 批准（须五项均 PASS）</option>
+<option value="REJECT">REJECT · 拒绝（须写明原因）</option>
+</select></label>
+<label>编辑备注<textarea id="notes" rows="3" maxlength="1000" placeholder="拒绝题目须说明原因；不要包含密码或任何私人信息"></textarea></label>
+<div>
+<button id="previous" type="button">上一道</button>
+<button id="next" type="button">保存并下一道</button>
+<button id="export" type="button">导出私有审核 JSON（含未完成项）</button>
+</div>
+<p class="muted" id="message" role="status"></p>
+</section>
+</main>
+<script>
+"use strict";
+(()=>{
+const names=["fact_check","translation_check","answer_check","source_check","play_value_check"];
+const titles=["事实准确","中文翻译","答案与推理","资料来源","趣味与可玩性"];
+const el=id=>document.getElementById(id);
+let questions=null,review=null,index=0;
+const tell=s=>{el("message").textContent=s};
+async function readJson(input){
+ const file=input.files?.[0];
+ if(!file||file.size>2_000_000)throw Error("请选择小于 2MB 的 JSON 文件");
+ return JSON.parse(await file.text());
+}
+function valid(){
+ return Array.isArray(questions)&&questions.length===50&&
+  review&&review.content_bank==="general_content"&&
+  Array.isArray(review.reviews)&&review.reviews.length===50&&
+  review.reviews.every((r,i)=>r&&r.position===i&&
+    typeof r.question_id==="string"&&
+    typeof r.candidate_sha256==="string"&&/^[a-f0-9]{64}$/.test(r.candidate_sha256)&&
+    names.every(name=>["PASS","FAIL","PENDING"].includes(r[name]))&&
+    ["APPROVE","REJECT","PENDING"].includes(r.decision))&&
+  questions.every(q=>q&&q.audience_tag==="general"&&
+    Array.isArray(q.question)&&q.question.length===2&&
+    Array.isArray(q.options)&&q.options.length===4&&
+    q.options.every(a=>Array.isArray(a)&&a.length===2)&&
+    Array.isArray(q.explanation)&&q.explanation.length===2&&
+    Number.isInteger(q.correct)&&q.correct>=0&&q.correct<4);
+}
+function saveCurrent(){
+ const item=review.reviews[index];
+ for(const name of names)item[name]=el("check-"+name).value;
+ item.decision=el("decision").value;
+ item.review_notes=el("notes").value;
+ // No auto-approval: an explicit editor decision is required.
+ if(item.decision==="APPROVE"&&names.some(n=>item[n]!=="PASS")){
+   item.decision="PENDING";el("decision").value="PENDING";
+   tell("不能批准：五项检查均必须是 PASS。");return false;
+ }
+ if(item.decision==="REJECT"&&!item.review_notes.trim()){
+   item.decision="PENDING";el("decision").value="PENDING";
+   tell("拒绝需填写原因。");return false;
+ }
+ tell("");return true;
+}
+function line(container,text){
+ const p=document.createElement("p");p.className="choice";p.textContent=text;
+ container.appendChild(p);
+}
+function render(){
+ const q=questions[index],r=review.reviews[index];
+ el("counter").textContent="第 "+(index+1)+" / 50 题 · ID "+r.question_id;
+ el("progress").textContent="已决定 "+review.reviews.filter(x=>x.decision!=="PENDING").length+" / 50";
+ el("question").textContent=String(q.question[0]);
+ el("translation").textContent=String(q.question[1]);
+ el("options").replaceChildren();
+ q.options.forEach((pair,i)=>line(el("options"),"ABCD"[i]+" · "+pair[0]+" ｜ "+pair[1]));
+ el("answer").textContent="正确答案："+ "ABCD"[q.correct];
+ el("explain-en").textContent=String(q.explanation[0]);
+ el("explain-zh").textContent=String(q.explanation[1]);
+ el("sources").textContent=Array.isArray(q.sources)?q.sources.join("\n"):"未列来源";
+ el("checks").replaceChildren();
+ names.forEach((name,i)=>{
+  const label=document.createElement("label");label.textContent=titles[i]+" ";
+  const select=document.createElement("select");select.id="check-"+name;
+  ["PENDING","PASS","FAIL"].forEach(v=>{
+   const option=document.createElement("option");option.value=v;option.textContent=v;select.append(option);
+  });select.value=r[name];label.append(select);el("checks").append(label);
+ });
+ el("decision").value=r.decision;
+ el("notes").value=r.review_notes||"";
+ el("previous").disabled=index===0;
+ el("next").textContent=index===49?"保存本题":"保存并下一道";
+}
+el("load").addEventListener("click",async()=>{
+ try{
+  const [c,t]=await Promise.all([readJson(el("candidates")),readJson(el("template"))]);
+  questions=c?.questions;review=t;index=0;
+  if(c?.audience!=="premium"||!valid())throw Error("候选题与审核模板格式不符");
+  el("loadstatus").textContent="已载入 50 道普通题；数据仅在本地内存中。";
+  el("editor").hidden=false;render();tell("");
+ }catch(e){questions=null;review=null;el("editor").hidden=true;el("loadstatus").textContent="载入失败："+e.message}
+});
+el("previous").addEventListener("click",()=>{if(saveCurrent()){index=Math.max(0,index-1);render()}});
+el("next").addEventListener("click",()=>{if(saveCurrent()){index=Math.min(49,index+1);render()}});
+el("export").addEventListener("click",()=>{
+ if(!saveCurrent())return;
+ const doc=JSON.stringify(review,null,2)+"\n";
+ const blob=new Blob([doc],{type:"application/json;charset=utf-8"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");a.href=url;a.download="viralquiz-private-premium-review.json";a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+ tell("审核记录已导出到你的电脑。未完成项仍为 PENDING，预检会拒绝未完成的审核。");
+});
+})();
+</script>
+</body></html>
