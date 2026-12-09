@@ -1,0 +1,71 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import vm from "node:vm";
+
+const source=fs.readFileSync(new URL("../adaptive-daily.js",import.meta.url),"utf8");
+const context=vm.createContext({});
+vm.runInContext(source,context);
+const adaptive=vm.runInContext("VQAdaptiveDaily",context);
+const make=(id,n)=>({id,q:Array.from({length:n},(_,i)=>[
+  "Which exact arrangement is required in this elaborate multi-clue challenge number "+i+" for "+id+"?",
+  "在这个多条件的逻辑挑战中，编号"+i+"的完整排列应当是什么？",
+  ["Alpha|甲","Beta|乙","Gamma|丙","Delta|丁"],i%4
+])});
+const bank=[make("logic",30),make("trivia",30),make("visual",15),make("featured",30),make("adult",100)];
+function round(outcomes){
+ const deck=adaptive.create(bank,"2026-12-09","device-test-000111222333");
+ const picked=[deck.next()];
+ for(const o of outcomes)picked.push(deck.next(o));
+ return picked;
+}
+test("five distinct published non-adult puzzles and four category transitions",()=>{
+ const p=round(Array.from({length:4},()=>({correct:true,elapsed:5,timeout:false})));
+ assert.equal(p.length,5);
+ assert.equal(new Set(p.map(x=>x.q[0])).size,5);
+ assert.ok(p.every(x=>x.category!=="adult"));
+ for(let i=1;i<p.length;i++)assert.notEqual(p[i].category,p[i-1].category);
+ assert.equal(p[0].targetLevel,3);
+ assert.equal(p[1].targetLevel,5);
+ assert.equal(p[1].signal,"fast-correct");
+ assert.equal(p[4].ordinal,5);
+});
+test("fast success upgrades; misses back down without baby-level humiliation",()=>{
+ const fast=round([{correct:true,elapsed:4,timeout:false}]);
+ const slow=round([{correct:true,elapsed:19,timeout:false}]);
+ const wrong=round([{correct:false,elapsed:19,timeout:false}]);
+ const expired=round([{correct:false,elapsed:25,timeout:true}]);
+ assert.equal(fast[1].targetLevel,5);
+ assert.equal(slow[1].targetLevel,4);
+ assert.equal(wrong[1].targetLevel,2);
+ assert.equal(expired[1].targetLevel,2);
+ assert.notEqual(fast[1].q[0],wrong[1].q[0]);
+});
+test("same performance is deterministic on same device; different users can diverge",()=>{
+ const inputs=[{correct:true,elapsed:6,timeout:false},{correct:false,elapsed:20,timeout:false},{correct:true,elapsed:12,timeout:false},{correct:true,elapsed:7,timeout:false}];
+ assert.deepEqual(JSON.parse(JSON.stringify(round(inputs).map(x=>x.q[0]))),JSON.parse(JSON.stringify(round(inputs).map(x=>x.q[0]))));
+ const a=adaptive.create(bank,"2026-12-09","alpha-555555");
+ const b=adaptive.create(bank,"2026-12-09","bravo-666666");
+ const labels=x=>{const list=[];for(let i=0;i<5;i++)list.push(x.next(i?inputs[i-1]:undefined).q[0]);return list;};
+ assert.notDeepEqual(labels(a),labels(b));
+});
+test("at most 5 and fail closed without 3 categories",()=>{
+ const d=adaptive.create(bank,"2026-12-09","local");
+ for(let i=0;i<5;i++)assert.ok(d.next(i?{correct:true,elapsed:10}:undefined));
+ assert.equal(d.next({correct:true,elapsed:10}),null);
+ assert.equal(adaptive.create([make("logic",30),make("adult",50)],"2026-12-09","local"),null);
+ assert.equal(adaptive.create(bank,"invalid","local"),null);
+ assert.throws(()=>adaptive.create(bank,"2026-12-09","local").next({correct:"yes",elapsed:2}));
+});
+test("public homepage adaptive integration does not introduce paid API/adult sources",()=>{
+ const homepage=fs.readFileSync(new URL("../index.html",import.meta.url),"utf8");
+ const daily=fs.readFileSync(new URL("../daily.js",import.meta.url),"utf8");
+ assert.match(homepage,/adaptive-daily\.js\?v=1/);
+ assert.match(homepage,/adaptiveDailyAddNext\(\)/);
+ assert.match(homepage,/adaptiveDailyOutcome=\{correct:/);
+ assert.match(daily,/VQAdaptiveDaily\.create/);
+ assert.match(daily,/adaptiveDailyMessage/);
+ assert.ok(!source.includes("fetch("));
+ assert.ok(!source.includes("premium_private"));
+ assert.ok(!source.includes("adult-questions.json"));
+});
