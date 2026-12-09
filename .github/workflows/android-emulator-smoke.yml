@@ -43,6 +43,7 @@ jobs:
           npm install --no-audit --no-fund
           npx cap add android
           npx cap sync android
+          python install_play_billing.py
           cd android
           chmod +x ./gradlew
           ./gradlew --no-daemon assembleDebug
