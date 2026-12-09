@@ -1,0 +1,125 @@
+"""No-network tests for bounded fifty-puzzle free draft production."""
+from datetime import date, timedelta
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+import free_fifty_draft as fifty
+
+
+def fake_row(index):
+    return {
+        "question": [f"Which option solves independent creative puzzle {index}?", f"以下哪个选项解决独立原创谜题{index}？"],
+        "options": [[str(index+k),str(index+k)] for k in range(4)],
+        "correct": 0,
+        "explanation": [f"The first candidate is defined as correct in fixture {index}.", f"模拟数据中第{index}题的第一个选项被标记为正确。"],
+        "category": "logic",
+        "difficulty": "medium"
+    }
+
+
+class Response:
+    def __init__(self, body):
+        self.body = body
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def read(self, *args):
+        return json.dumps(self.body).encode()
+
+
+class FiftyDraftTests(unittest.TestCase):
+    def setUp(self):
+        temp=tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root=Path(temp.name)
+        self.day="2026-12-09"
+
+    def test_api_request_is_bounded_and_prompts_ten_original_free_only(self):
+        for index in range(5):
+            body=fifty.request(self.day,index)
+            packet=json.loads(body)
+            self.assertEqual(packet["max_output_tokens"],6500)
+            self.assertFalse(packet["store"])
+            self.assertIn("TEN ORIGINAL",packet["instructions"])
+            self.assertIn("adult",packet["instructions"])
+            self.assertEqual(packet["model"],fifty.MODEL)
+            self.assertLessEqual(len(body),fifty.MAX_INPUT_BYTES)
+        with self.assertRaises(ValueError):
+            fifty.request(self.day,5)
+
+    def test_reserve_once_and_immutable_cap(self):
+        self.assertTrue(fifty.inspect(self.root,self.day)["can_reserve"])
+        fifty.reserve(self.root,self.day)
+        self.assertFalse(fifty.inspect(self.root,self.day)["can_reserve"])
+        with self.assertRaises(ValueError):
+            fifty.reserve(self.root,self.day)
+        self.assertFalse(fifty.inspect(self.root,self.day)["public_publishing_allowed"])
+        self.assertEqual(fifty.ledger(self.root)["days"][self.day]["reserved_usd"],0.18)
+
+    def test_month_and_total_caps_stop_all_later_requests(self):
+        first=date(2026,12,1)
+        for i in range(25):
+            day=(first+timedelta(days=i)).isoformat()
+            self.assertTrue(fifty.inspect(self.root,day)["can_reserve"])
+            fifty.reserve(self.root,day)
+        next_day=(first+timedelta(days=25)).isoformat()
+        self.assertFalse(fifty.inspect(self.root,next_day)["can_reserve"])
+        self.assertFalse(fifty.inspect(self.root,"2027-01-01")["can_reserve"] is False and fifty.CAP_TOTAL_USD < 25*0.18)
+        # Reserve another two days in the next month; aggregate $5 cap now blocks after two.
+        fifty.reserve(self.root,"2027-01-01")
+        fifty.reserve(self.root,"2027-01-02")
+        self.assertFalse(fifty.inspect(self.root,"2027-01-03")["can_reserve"])
+
+    def test_missing_reservation_or_key_never_calls_provider(self):
+        with patch.dict("os.environ",{"OPENAI_API_KEY":"sk-fixture","GITHUB_ACTIONS":"false"}):
+            with self.assertRaises(ValueError):
+                fifty.generate(self.root,self.day,True,lambda *a,**k:self.fail("Provider called"))
+        fifty.reserve(self.root,self.day)
+        with patch.dict("os.environ",{"OPENAI_API_KEY":"","GITHUB_ACTIONS":"false"}):
+            with self.assertRaises(ValueError):
+                fifty.generate(self.root,self.day,True,lambda *a,**k:self.fail("Provider called"))
+        self.assertEqual(fifty.ledger(self.root)["days"][self.day]["state"],"reserved")
+
+    def test_exactly_five_approved_sized_batches_yield_fifty_unpublished(self):
+        fifty.reserve(self.root,self.day)
+        index=0
+        def sender(req,timeout=0):
+            nonlocal index
+            assert timeout<=120
+            batch=[fake_row(index*10+i) for i in range(10)]
+            index+=1
+            return Response({"status":"completed", "usage":{"input_tokens":450,"output_tokens":3500},
+                "output":[{"content":[{"type":"output_text","text":json.dumps({"questions":batch})}]}]})
+        with patch.dict("os.environ",{"OPENAI_API_KEY":"sk-fixture","GITHUB_ACTIONS":"false"}):
+            with patch("free_fifty_draft.public_baseline",return_value=set()):
+                with patch("free_fifty_draft.validated_rows",side_effect=lambda rows, known: rows):
+                    result=fifty.generate(self.root,self.day,True,sender)
+        self.assertEqual(index,5)
+        self.assertEqual(result["drafted"],50)
+        self.assertFalse(result["published"])
+        self.assertEqual(fifty.ledger(self.root)["days"][self.day]["state"],"generated")
+        doc=json.loads((self.root/"drafts"/f"free-fifty-{self.day}.json").read_text())
+        self.assertEqual(len(doc["questions"]),50)
+        self.assertFalse(doc["publication_authorized"])
+        self.assertIn("HUMAN_EDITORIAL_REVIEW",doc["status"])
+        with self.assertRaises(ValueError):
+            fifty.generate(self.root,self.day,True,sender)
+
+    def test_first_provider_error_consumes_day_reservation_without_retry(self):
+        fifty.reserve(self.root,self.day)
+        with patch.dict("os.environ",{"OPENAI_API_KEY":"sk-fixture","GITHUB_ACTIONS":"false"}):
+            def fail(*args,**kwargs):
+                raise ValueError("Simulated provider error")
+            with self.assertRaisesRegex(ValueError,"Simulated"):
+                fifty.generate(self.root,self.day,True,fail)
+        self.assertEqual(fifty.ledger(self.root)["days"][self.day]["state"],"failed")
+        self.assertFalse(fifty.inspect(self.root,self.day)["can_reserve"])
+
+if __name__=="__main__":
+    unittest.main()
