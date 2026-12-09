@@ -44,7 +44,16 @@ jobs:
         run: python -m unittest tests.test_mobile_pwa tests.test_mobile_scaffold tests.test_mobile_billing_plugin tests.test_mobile_storekit_plugin tests.test_general_launch_evidence -v
       - name: Verify conditional PWA install action
         run: node tests/pwa_install_test.cjs
-      - name: Verify server-only native provider evidence reader (mocked HTTP, no credentials)
+      - name: Install pinned official Apple server SDK for isolated smoke test
+        working-directory: mobile/server
+        run: npm install --ignore-scripts --no-audit --no-fund --package-lock=false
+      - name: Verify server-only native provider evidence readers (mocked HTTP, no credentials)
         run: node --test mobile/server/*.test.cjs
+      - name: Verify real Apple SDK imports and signature verifier rejects malformed input
+        working-directory: mobile/server
+        run: |
+          openssl req -x509 -newkey rsa:2048 -nodes -keyout "$RUNNER_TEMP/vq-test.key" -out "$RUNNER_TEMP/vq-test.pem" -days 1 -subj '/CN=VQ CI TEST ROOT NOT APPLE'
+          openssl x509 -in "$RUNNER_TEMP/vq-test.pem" -outform der -out "$RUNNER_TEMP/vq-test.der"
+          node -e 'const a=require("@apple/app-store-server-library"),fs=require("node:fs"),assert=require("node:assert/strict"); assert.equal(typeof a.AppStoreServerAPIClient,"function"); const v=new a.SignedDataVerifier([fs.readFileSync(process.env.RUNNER_TEMP+"/vq-test.der")],true,a.Environment.PRODUCTION,"com.playviralquiz.mobile",123456789); (async()=>{await assert.rejects(v.verifyAndDecodeTransaction("fake.payload.signature")); console.log("Official SDK rejected malformed receipt")})().catch(e=>{console.error(e);process.exitCode=1})'
 
 # This job never performs npm install, iOS/Android signing, store submission or billing writes.
