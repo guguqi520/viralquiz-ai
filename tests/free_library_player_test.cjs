@@ -42,7 +42,7 @@ const context={
 };
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
 async function settle(){for(let i=0;i<5;i++)await flush();}
-vm.createContext(context);vm.runInContext(source,context);
+vm.createContext(context);vm.runInContext(fs.readFileSync(require("node:path").join(__dirname,"../free-round-selection.js"),"utf8"),context);vm.runInContext(source,context);
 (async()=>{
  await settle();
  assert.deepEqual(fetches,["free-catalog/manifest.json"],"Opening lobby only downloads manifest");
