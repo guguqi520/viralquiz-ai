@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>ViralQuiz 免费题编辑审核｜本地离线</title>
+<style>
+:root{font:16px system-ui,sans-serif;color:#17233e;background:#eff3f8}*{box-sizing:border-box}
+main{max-width:910px;margin:24px auto;padding:24px;border-radius:16px;background:white;box-shadow:0 4px 24px #d4dfef}
+h1{font-size:1.55rem}h2{font-size:1.2rem}p{line-height:1.55}label{display:block;margin:10px 0}
+fieldset{border:1px solid #becfe0;border-radius:10px;padding:15px;margin:15px 0}
+input[type=file],textarea,select{width:100%;padding:9px;margin-top:4px}
+button{padding:10px 15px;border:0;border-radius:8px;background:#194691;color:white;cursor:pointer;margin:4px}
+button:disabled{opacity:.4}.muted{color:#4f647c}.warning{border-left:4px solid #b57a30;background:#fff7e9;padding:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.option{padding:9px;border-bottom:1px solid #e1e7f0}
+.option.correct{background:#e9f7ec}.mini{font-size:.88rem;color:#415675}#messages{min-height:26px}
+@media(max-width:650px){main{margin:0;padding:12px}.grid{grid-template-columns:1fr}}
+</style></head><body><main>
+<h1>ViralQuiz 免费题 · 本地审核工作台</h1>
+<p class="warning">仅在当前浏览器内存中处理你选择的 CSV，不上传题目、不联网、不连接 Supabase 或 Stripe。导出的文件只是人工审核记录；不能自动发布任何题目。建议每审核几道就导出一次，以免刷新页面后丢失进度。</p>
+<fieldset><legend>载入 GitHub Actions 下载的完整审核 CSV（174 行）</legend>
+<label>审核 CSV 文件<input type="file" id="file" accept=".csv,text/csv"></label>
+<button id="load" type="button">本地打开</button>
+<p class="mini" id="loadstate">未载入文件。你也可以重新打开之前保存的部分审核 CSV，继续处理。</p>
+</fieldset>
+<section id="review" hidden>
+<div class="grid"><p id="progress"></p><p id="location"></p></div>
+<fieldset><legend>题目与正确答案</legend>
+<h2 id="question"></h2><p class="muted" id="chinese"></p>
+<div id="options"></div>
+<p id="correct"></p><p id="explain-en"></p><p class="muted" id="explain-zh"></p>
+</fieldset>
+<fieldset><legend>人工逐项检查（初始均为 PENDING）</legend>
+<div id="checks"></div>
+</fieldset>
+<label>最终编辑决定<select id="decision">
+<option value="PENDING">PENDING · 待审核</option>
+<option value="APPROVE">APPROVE · 批准（三项检查必须 PASS）</option>
+<option value="REJECT">REJECT · 拒绝（必须说明原因）</option>
+</select></label>
+<label>编辑备注<textarea id="notes" rows="3" maxlength="2000" placeholder="拒绝时请填写具体原因"></textarea></label>
+<p id="messages" role="status"></p>
+<div><button id="prev" type="button">上一题</button><button id="next" type="button">保存并下一题</button>
+<button id="export" type="button">导出当前审核 CSV</button></div>
+<p class="mini">导出的文件保留全部原始候选字段及行顺序，兼容 validate_free_editorial_review.py。未审核的行继续标记 PENDING，单条 APPPROVE 仍需与原始仓库题库匹配并经单独发布授权。</p>
+</section>
+</main><script>
+"use strict";
+(()=>{
+const CHECKS=["fact_check","translation_check","play_value_check"];
+const EDITABLE=new Set([...CHECKS,"editor_decision","editor_notes"]);
+const DECISIONS=new Set(["APPROVE","REJECT","PENDING"]);
+const STATES=new Set(["PASS","FAIL","PENDING"]);
+const FIELDS=[
+"candidate_id","source_batch","position","category","difficulty",
+"question_en","question_zh","option_a_en","option_a_zh",
+"option_b_en","option_b_zh","option_c_en","option_c_zh",
+"option_d_en","option_d_zh","suggested_correct_option",
+"explanation_en","explanation_zh","fact_check","translation_check",
+"play_value_check","editor_decision","editor_notes"];
+const byId=id=>document.getElementById(id);
+let rows=null,original=null,at=0;
+function parseCsv(source){
+ // RFC4180 quoted fields, escaped double-quotes, CRLF and UTF-8 BOM.
+ const text=source.replace(/^\uFEFF/,""),result=[];let record=[],cell="",quoted=false;
+ for(let i=0;i<text.length;i++){
+  const ch=text[i];
+  if(quoted){
+   if(ch==='"'&&text[i+1]==='"'){cell+='"';i++}
+   else if(ch==='"'){quoted=false}
+   else cell+=ch;
+  }else if(ch==='"'){if(cell.length!==0)throw Error("非法 CSV 引号");quoted=true}
+  else if(ch===','){record.push(cell);cell=""}
+  else if(ch==="\n"||ch==="\r"){
+   if(ch==="\r"&&text[i+1]==="\n")i++;
+   record.push(cell);cell="";
+   result.push(record);record=[];
+  }else cell+=ch;
+ }
+ if(quoted)throw Error("CSV 引号未关闭");
+ if(record.length||cell){record.push(cell);result.push(record)}
+ return result;
+}
+function quote(cell){
+ const text=String(cell);
+ return /[",\r\n]/.test(text)?'"'+text.replace(/"/g,'""')+'"':text;
+}
+function toCsv(grid){return "\uFEFF"+grid.map(row=>row.map(quote).join(",")).join("\r\n")+"\r\n"}
+function validate(grid){
+ if(!Array.isArray(grid)||grid.length!==175)throw Error("需要包含标题行和 174 道题的完整审核 CSV");
+ if(grid[0].length!==FIELDS.length||grid[0].some((h,i)=>h!==FIELDS[i]))
+  throw Error("审核 CSV 列名或列顺序已改变");
+ const ids=new Set();
+ const items=grid.slice(1).map((line,i)=>{
+  if(line.length!==FIELDS.length)throw Error("第 "+(i+1)+" 道题的列数错误");
+  const item=Object.fromEntries(FIELDS.map((key,k)=>[key,line[k]]));
+  if(!/^[a-f0-9]{16}$/.test(item.candidate_id)||ids.has(item.candidate_id))
+   throw Error("候选 ID 格式错误或重复");
+  ids.add(item.candidate_id);
+  if(!/^[1-9]\d*$/.test(item.position)||!item.question_en||!item.question_zh||
+     !"ABCD".includes(item.suggested_correct_option)||
+     !CHECKS.every(k=>STATES.has(item[k]))||
+     !DECISIONS.has(item.editor_decision))
+   throw Error("审核 CSV 存在无效候选题或编辑状态");
+  return item;
+ });
+ return items;
+}
+function saveCurrent(){
+ const q=rows[at];CHECKS.forEach(k=>q[k]=byId(k).value);
+ q.editor_decision=byId("decision").value;
+ q.editor_notes=byId("notes").value;
+ if(q.editor_decision==="APPROVE"&&!CHECKS.every(k=>q[k]==="PASS")){
+  q.editor_decision="PENDING";byId("decision").value="PENDING";
+  byId("messages").textContent="请先逐项核验，三项都 PASS 后才能批准。";return false;
+ }
+ if(q.editor_decision==="REJECT"&&!q.editor_notes.trim()){
+  q.editor_decision="PENDING";byId("decision").value="PENDING";
+  byId("messages").textContent="拒绝题目须填写理由。";return false;
+ }
+ byId("messages").textContent="";return true;
+}
+function render(){
+ const q=rows[at];
+ byId("progress").textContent="已审核 "+rows.filter(x=>x.editor_decision!=="PENDING").length+" / 174";
+ byId("location").textContent="第 "+(at+1)+" 道 · "+q.source_batch+" · "+q.candidate_id;
+ byId("question").textContent=q.question_en;
+ byId("chinese").textContent=q.question_zh;
+ byId("options").replaceChildren();
+ for(const [i,k] of ["a","b","c","d"].entries()){
+  const line=document.createElement("div");line.className="option"+("ABCD"[i]===q.suggested_correct_option?" correct":"");
+  line.textContent="ABCD"[i]+". "+q["option_"+k+"_en"]+" ｜ "+q["option_"+k+"_zh"];
+  byId("options").append(line);
+ }
+ byId("correct").textContent="标准答案（待人工核实）: "+q.suggested_correct_option;
+ byId("explain-en").textContent=q.explanation_en;
+ byId("explain-zh").textContent=q.explanation_zh;
+ byId("checks").replaceChildren();
+ for(const [i,k] of CHECKS.entries()){
+  const label=document.createElement("label");
+  label.textContent=["事实及答案","中文翻译","玩法质量"][i]+" ";
+  const sel=document.createElement("select");sel.id=k;
+  for(const st of ["PENDING","PASS","FAIL"]){const option=document.createElement("option");option.value=st;option.textContent=st;sel.append(option)}
+  sel.value=q[k];label.append(sel);byId("checks").append(label);
+ }
+ byId("decision").value=q.editor_decision;
+ byId("notes").value=q.editor_notes;
+ byId("prev").disabled=at===0;
+ byId("next").textContent=at===rows.length-1?"保存本题":"保存并下一题";
+}
+async function load(){
+ try{
+  const file=byId("file").files?.[0];
+  if(!file||file.size>2_000_000)throw Error("请选择小于 2MB 的完整审核 CSV");
+  const grid=parseCsv(await file.text());
+  const checked=validate(grid);
+  rows=checked;original=checked.map(row=>
+   Object.fromEntries(FIELDS.filter(k=>!EDITABLE.has(k)).map(k=>[k,row[k]])));
+  at=0;byId("review").hidden=false;
+  byId("loadstate").textContent="已在当前浏览器加载 174 道题。";
+  render();
+ }catch(e){rows=null;byId("review").hidden=true;byId("loadstate").textContent="载入失败："+e.message}
+}
+function exportCsv(){
+ if(!saveCurrent())return;
+ // Safeguard against unintentional mutations to canonical candidate columns.
+ for(const [i,q] of rows.entries())
+  for(const [k,v] of Object.entries(original[i]))
+   if(q[k]!==v)throw Error("不可更改候选原题、答案或 ID");
+ const grid=[FIELDS,...rows.map(q=>FIELDS.map(k=>q[k]))];
+ const blob=new Blob([toCsv(grid)],{type:"text/csv;charset=utf-8"});
+ const url=URL.createObjectURL(blob);
+ const link=document.createElement("a");link.href=url;link.download="viralquiz_free_editorial_review.csv";link.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+ byId("messages").textContent="审核进度已导出。未批准题不会进入待发布包。";
+}
+byId("load").addEventListener("click",load);
+byId("prev").addEventListener("click",()=>{if(saveCurrent()){at=Math.max(0,at-1);render()}});
+byId("next").addEventListener("click",()=>{if(saveCurrent()){at=Math.min(rows.length-1,at+1);render()}});
+byId("export").addEventListener("click",exportCsv);
+})();
+</script></body></html>
