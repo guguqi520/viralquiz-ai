@@ -26,6 +26,8 @@ class FreeCatalogShardsTests(unittest.TestCase):
         self.assertFalse(manifest["newly_generated_today"])
         self.assertFalse(manifest["contains_adult"])
         self.assertFalse(manifest["contains_premium"])
+        self.assertEqual(manifest["excluded_non_scored_personality_rows"],10)
+        self.assertNotIn("personality",manifest["categories"])
         self.assertEqual(manifest["audience"],"free")
         self.assertIn("ai",manifest["categories"])
         self.assertIn("featured",manifest["categories"])
