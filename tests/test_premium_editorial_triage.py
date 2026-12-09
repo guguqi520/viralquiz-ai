@@ -20,8 +20,8 @@ def batch(n):return {"audience":"premium","content_bank":"general_content",
                      "questions":[row(i) for i in range(n)]}
 
 class EditorialTriageTests(unittest.TestCase):
-    def test_eight_and_fifty_remain_pending_only(self):
-        for n in (8,50):
+    def test_eight_twentyfour_and_fifty_remain_pending_only(self):
+        for n in (8,24,50):
             b=batch(n)
             result=summarize(b)
             self.assertEqual(result["candidate_count"],n)
