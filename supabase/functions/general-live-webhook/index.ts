@@ -4,8 +4,8 @@
  * does not acknowledge payment/cancellation events and cannot unlock anything.
  */
 import Stripe from "npm:stripe@22.0.0";
-const accountId="acct_1Ujciy6Y3OnFo1tH";
-const maxBytes=262144;
+import {directLiveEvent,readSignedBody,LIVE_ACCOUNT} from "./transport.ts";
+const accountId=LIVE_ACCOUNT;
 const headers={"Cache-Control":"no-store","Content-Type":"text/plain"};
 const result=(text:string,status:number)=>new Response(text,{status,headers});
 Deno.serve(async(req:Request)=>{
@@ -17,16 +17,11 @@ Deno.serve(async(req:Request)=>{
   return result("Live credentials not provisioned",503);
  if(Deno.env.get("GENERAL_LIVE_WEBHOOK_DIAGNOSTICS_ENABLED")!=="true")
   return result("Live billing intake disabled",503);
- const length=Number(req.headers.get("content-length")??"0");
- if(!Number.isSafeInteger(length)||length<0||length>maxBytes)
-  return result("Payload rejected",413);
  const signature=req.headers.get("stripe-signature");
  if(!signature)return result("Invalid signature",400);
- let raw:string;
- try{
-  raw=await req.text();
-  if(new TextEncoder().encode(raw).length>maxBytes)return result("Payload rejected",413);
- }catch{return result("Bad request",400)}
+ const body=await readSignedBody(req);
+ if(!body.ok)return result("Payload rejected",body.status);
+ const raw=body.raw;
  const stripe=new Stripe(key);
  let event:Stripe.Event;
  try{
@@ -34,7 +29,7 @@ Deno.serve(async(req:Request)=>{
    undefined,Stripe.createSubtleCryptoProvider());
  }catch{return result("Invalid signature",400)}
  if(event.livemode!==true||typeof event.id!=="string"||
-    !/^evt_[A-Za-z0-9]+$/.test(event.id))
+    !/^evt_[A-Za-z0-9]+$/.test(event.id)||!directLiveEvent(event))
   return result("Wrong event mode",403);
  // Validate the live secret belongs to the intended merchant before any 2xx.
  let merchantId:string|undefined;
