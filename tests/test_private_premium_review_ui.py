@@ -53,6 +53,13 @@ class PrivateReviewerSafetyTests(unittest.TestCase):
         self.assertNotIn('fetch(', self.js)
         self.assertNotIn('localStorage', self.js)
 
+    def test_editor_must_not_approve_shallow_premium_content(self):
+        self.assertIn('item.decision==="APPROVE"&&(!ladders||!deep)',self.js)
+        self.assertIn('q.hints.length===3',self.js)
+        self.assertIn('q.explanation[0].trim().length>=120',self.js)
+        self.assertIn('q.explanation[1].trim().length>=45',self.js)
+        self.assertIn('item.decision="PENDING"',self.js)
+
     def test_script_parses_in_node_without_running(self):
         with tempfile.TemporaryDirectory() as temp:
             script=Path(temp)/"private-review-inline.js"
