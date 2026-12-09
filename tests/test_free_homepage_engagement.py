@@ -25,15 +25,16 @@ class FreeHomepageEngagementTests(unittest.TestCase):
             self.assertIn(action, SOURCE)
 
     def test_free_value_and_bilingual_short_round(self):
-        self.assertIn("5 random per round", SOURCE)
-        self.assertIn("每局随机5题", SOURCE)
-        self.assertIn("Question bank: ", SOURCE)
-        self.assertIn("题库共 ", SOURCE)
+        self.assertNotIn("Question bank: ", SOURCE)
+        self.assertNotIn("题库共 ", SOURCE)
+        self.assertNotIn("基础免费题库：", SOURCE)
+        self.assertIn("function freeLibraryMeta(count,seconds)", SOURCE)
         self.assertIn('function nextFreeKind(id)', SOURCE)
         self.assertIn('function resultEncouragement()', SOURCE)
         self.assertIn('换个分类继续玩', SOURCE)
         self.assertIn('start(kind)', SOURCE)
         self.assertIn('downloadCard()', SOURCE)
+        self.assertIn("不服？再来一局", SOURCE)
 
     def test_no_fake_daily_newness_or_live_checkout_upsell(self):
         self.assertIn("Prove it →", SOURCE)
