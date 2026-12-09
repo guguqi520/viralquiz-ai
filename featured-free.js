@@ -664,7 +664,7 @@ const FREE_FEATURED_EXPLANATIONS = new Map([
     "A gardener plants a tree at each corner of a square garden. How many trees are needed?",
     [
       "A square has four corners.",
-      "正方形共有四个顶点。"
+      "正方形恰好有四个角，因此每个角种一棵，一共需要四棵树。"
     ]
   ],
   [
