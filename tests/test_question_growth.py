@@ -333,6 +333,40 @@ class CandidateValidation(unittest.TestCase):
         self.assertTrue(result["requires_human_fact_source_and_engagement_review"])
         self.assertNotIn("auto_publish", result)
 
+    def test_premium_repeated_solution_explanation_template_is_rejected(self):
+        batch = self.make_batch("premium")
+        original_en = (
+            "First subtract the number of already assigned positions from the "
+            "total, then multiply the remaining independent options to get 13."
+        )
+        original_zh = (
+            "先从总数扣除已经分配的位置，然后将剩余的独立选择数量相乘，"
+            "最后可以得到十三这个确定的结果。"
+        )
+        batch["questions"][0]["explanation"] = [original_en, original_zh]
+        batch["questions"][1]["explanation"] = [
+            original_en.replace("13", "29"), original_zh.replace("十三", "二十九")
+        ]
+        report = qg.assess_batch(batch, "premium", [], qg.load_config())
+        self.assertEqual(
+            report["rejection_codes"].get("repeated_solution_explanation_template"), 1,
+            report)
+        self.assertEqual(report["structurally_accepted"], 49)
+        self.assertFalse(report["published"])
+        self.assertFalse(report["database_written"])
+
+    def test_free_explanation_reuse_does_not_change_premium_only_rule(self):
+        batch = self.make_batch("free")
+        shared = (
+            "First subtract the number of already assigned positions from "
+            "the total, then multiply the remaining independent options."
+        )
+        batch["questions"][0]["explanation"][0] = shared
+        batch["questions"][1]["explanation"][0] = shared
+        report = qg.assess_batch(batch, "free", [], qg.load_config())
+        self.assertNotIn("repeated_solution_explanation_template", report["rejection_codes"])
+        self.assertEqual(report["structurally_accepted"], 50)
+
     def test_premium_venue_swaps_cannot_recycle_the_same_solution_pattern(self):
         old=("At a mountain campsite, a robot must go east 11 steps and north "
              "9 steps, passing through the waypoint 6 east and 6 north of "
