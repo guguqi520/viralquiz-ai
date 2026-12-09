@@ -62,17 +62,29 @@ assert(index.includes('id="quiz-countdown"'));
 assert(index.includes('Time is up — no answer submitted. 0 points. The correct answer is outlined for learning.'));
 assert(index.includes('picked===-2?(o.i===q[3]?\'revealed\':\'\')'),"Timeout reveal must not use the green correct-answer success style.");
 assert(index.includes('.answers button.revealed{'),"Timeout reveal must use distinct neutral styling.");
-const feedback=index.match(/function quizCoachStatus\(\)\{[^}]+\}/)?.[0];
+const feedback=index.slice(index.indexOf('function quizCoachStatus()'),index.indexOf('function quiz(){'));
 assert(feedback,"Homepage must provide a timeout-specific coach message.");
 const expiredFeedback=vm.runInNewContext(feedback+';quizCoachStatus()',{
  picked:-2,t:(_en,zh)=>zh,adaptiveDailyMessage:()=> '答得这么快？换个题型，难度升两档！'
 });
-assert.match(expiredFeedback,/未作答.*0分/);
+assert.match(expiredFeedback,/(?:没有作答|未作答).*0分/);
 assert(!expiredFeedback.includes('答得这么快'),"Timeout must override stale fast-correct praise.");
 const awaitingFeedback=vm.runInNewContext(feedback+';quizCoachStatus()',{
  picked:-1,t:(en)=>en,adaptiveDailyMessage:()=> 'Starting challenge'
 });
 assert.equal(awaitingFeedback,'Starting challenge');
+const makeFeedback=(picked,actual)=>vm.runInNewContext(feedback+';quizCoachStatus()',{
+ picked,n:0,round:[{q:['sample','测试',['A','B','C','D'],2],opts:[
+ {i:0},{i:1},{i:2},{i:3}]}],t:(_en,zh)=>zh,
+ adaptiveDailyMessage:()=> '答得这么快？换个题型，难度升两档！'
+});
+assert.equal(makeFeedback(2), '本题答对，获得1分。');
+assert.equal(makeFeedback(1), '本题答错，得0分。可以查看正确答案。');
+assert.equal(makeFeedback(-2), '时间已到，你没有作答，本题得0分。');
+assert(!makeFeedback(1).includes('难度升两档'));
+assert(!makeFeedback(-2).includes('难度升两档'));
+assert(index.includes('if(picked!==-1)return;quizClockStop();'), 'Expired answers remain locked.');
+assert(index.includes('picked=-2;quickTimeOuts++;streak=0;'), 'Timeout resets streak without awarding points.');
 assert(index.includes("picked=-2;quickTimeOuts++;streak=0;"));
 assert(index.includes("if(picked===-1)return;quizClockStop();if(kind==='daily-adaptive')adaptiveDailyAddNext();n++;"));
 assert(index.includes("function home(){")&&index.includes("VQVisualArcade.stop();quizClockStop();"),"Home must stop both visual arcade and quiz countdown timers.");
