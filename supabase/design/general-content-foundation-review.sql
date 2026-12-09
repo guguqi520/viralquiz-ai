@@ -3,9 +3,11 @@
 -- Requires a separate reviewed deployment and explicit user approval.
 -- Never reuse premium_private adult/age/membership tables.
 BEGIN;
-CREATE SCHEMA IF NOT EXISTS general_content;
-REVOKE ALL ON SCHEMA general_content FROM PUBLIC, anon, authenticated;
-CREATE TABLE IF NOT EXISTS general_content.questions (
+-- Fresh install only: refuse existing schemas/objects rather than silently
+-- inheriting unknown grants, RLS policies, triggers, or content.
+CREATE SCHEMA general_content;
+REVOKE ALL ON SCHEMA general_content FROM PUBLIC, anon, authenticated, service_role;
+CREATE TABLE general_content.questions (
   question_id text PRIMARY KEY
     CHECK (question_id ~ '^gq-[a-z0-9][a-z0-9-]{6,63}$'),
   audience text NOT NULL DEFAULT 'general'
@@ -30,20 +32,24 @@ CREATE TABLE IF NOT EXISTS general_content.questions (
     (editorial_status = 'approved' AND reviewed_at IS NOT NULL AND published_at IS NOT NULL)
   )
 );
-CREATE UNIQUE INDEX IF NOT EXISTS general_questions_stem_en_unique
+CREATE UNIQUE INDEX general_questions_stem_en_unique
   ON general_content.questions (lower(btrim(question_en)));
-CREATE UNIQUE INDEX IF NOT EXISTS general_questions_stem_zh_unique
+CREATE UNIQUE INDEX general_questions_stem_zh_unique
   ON general_content.questions (lower(btrim(question_zh)));
-CREATE TABLE IF NOT EXISTS general_content.release_control (
+CREATE TABLE general_content.release_control (
   singleton boolean PRIMARY KEY DEFAULT true CHECK (singleton),
   enabled boolean NOT NULL DEFAULT false CHECK (enabled = false),
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 INSERT INTO general_content.release_control(singleton, enabled)
-  VALUES (true,false) ON CONFLICT (singleton) DO NOTHING;
+  VALUES (true,false);
 ALTER TABLE general_content.questions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE general_content.questions FORCE ROW LEVEL SECURITY;
 ALTER TABLE general_content.release_control ENABLE ROW LEVEL SECURITY;
+ALTER TABLE general_content.release_control FORCE ROW LEVEL SECURITY;
 -- No policies and no direct grants. Content remains invisible to browsers.
+-- Only separately approved administrative operations can alter these tables.
+-- This installation does not grant a member API permission or publish a question.
 REVOKE ALL ON ALL TABLES IN SCHEMA general_content FROM PUBLIC, anon, authenticated, service_role;
 REVOKE ALL ON ALL SEQUENCES IN SCHEMA general_content FROM PUBLIC, anon, authenticated, service_role;
 REVOKE ALL ON SCHEMA general_content FROM service_role;
