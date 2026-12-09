@@ -18,6 +18,12 @@
   if(q[2].length===16)grade=2;
   return threshold(grade);
  }
+ function isRote(q){
+  // Preserve these as optional quick-play Free content, but not as a core
+  // five-question adaptive challenge where problem-solving should matter.
+  const stem=q[0].normalize("NFKC").toLowerCase().trim();
+  return /^(?:what is (?:half of \d+ plus \d+|\d+ squared plus \d+|\d+ × \d+ [−-] \d+)|you have \d+ coins and give away \d+\. then you receive \d+\. how many remain\?|complete the sequence: \d+[,\s\d]+[,，]?\s*\?)/.test(stem);
+ }
  function valid(q){return Array.isArray(q)&&q.length===4&&
    typeof q[0]==="string"&&typeof q[1]==="string"&&
    Array.isArray(q[2])&&q[2].length>=2&&Number.isInteger(q[3])&&
@@ -29,7 +35,7 @@
   for(const group of groups){
    if(!group||!ids.includes(group.id)||!Array.isArray(group.q))continue;
    for(const q of group.q){
-    if(!valid(q))continue;
+    if(!valid(q)||isRote(q))continue;
     const key=q[0].normalize("NFKC").trim().replace(/\s+/g," ").toLowerCase();
     // A changed answer order or category must not replay the same stem in one round.
     if(seen.has(key))continue;
