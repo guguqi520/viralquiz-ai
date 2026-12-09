@@ -76,7 +76,7 @@ jobs:
           node-version: '24'
       - name: Verify native-preview public isolation and installability
         run: |
-          python -m unittest tests.test_mobile_pwa tests.test_mobile_scaffold -v
+          python -m unittest tests.test_mobile_pwa tests.test_mobile_scaffold tests.test_mobile_billing_plugin -v
           node tests/pwa_install_test.cjs
           node tests/native_purchase_contract_test.cjs
 
