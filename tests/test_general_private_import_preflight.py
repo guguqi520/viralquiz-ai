@@ -20,8 +20,20 @@ def candidate(i):
         ],
         "correct": i % 4,
         "explanation": [
-            f"The arrangement in candidate {i} establishes a logical comparison.",
-            f"因为第{i}组排列满足特定规则，所以得出该结论。",
+            f"In candidate {i}, first list every possible order of the labelled tokens. "
+            "Remove arrangements that violate the first clue. Apply each additional "
+            "clue to the remaining options, and verify the selected conclusion "
+            "against every stated condition before accepting the answer.",
+            f"第{i}组题目首先列出所有可能的排列，再利用第一条线索排除不符合要求的情况。"
+            "继续逐项应用其余条件，最后把选出的结果与所有线索逐条核对，确认推理过程完整且没有遗漏。",
+        ],
+        "hints": [
+            ["Identify the first ordering restriction before calculating.",
+             "先找出排列中的第一条限制条件。"],
+            ["Eliminate any placement that violates this first restriction.",
+             "排除所有不符合第一条限制的排列。"],
+            ["Compare the remaining candidates against every other clue in sequence.",
+             "依次核对剩余排列是否满足全部条件，再作最终选择。"],
         ],
         "audience_tag": "general",
         "difficulty": "medium",
@@ -75,6 +87,9 @@ class PrivateImportTests(unittest.TestCase):
         self.assertTrue(all(row["editorial_status"] == "pending_review"
                             and row["is_published"] is False
                             and row["audience"] == "general"
+                            and len(row["hints_en"]) == 3
+                            and len(row["hints_zh"]) == 3
+                            and len(row["source_urls"]) >= 1
                             for row in packet["rows"]))
         self.assertFalse(packet["database_written"])
         self.assertFalse(packet["publication_authorized"])
