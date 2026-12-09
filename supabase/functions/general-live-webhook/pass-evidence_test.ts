@@ -1,4 +1,5 @@
-import {reconcileLivePassEvidence,PASS_PLAN,PASS_PRICE,PASS_PRODUCT,type LivePassReads,type PrivatePassOwnership} from "./pass-evidence.ts";
+import Stripe from "npm:stripe@22.0.0";
+import {makeLivePassReads,reconcileLivePassEvidence,PASS_PLAN,PASS_PRICE,PASS_PRODUCT,type LivePassReads,type PrivatePassOwnership} from "./pass-evidence.ts";
 import {LIVE_ACCOUNT} from "./transport.ts";
 const USER="12345678-1234-1234-1234-123456789abc";
 const OTHER="87654321-1234-1234-1234-123456789abc";
@@ -114,4 +115,38 @@ Deno.test("unavailable or incomplete provider and private reads are not paid evi
   const f=fixture();f.owner[key]=async()=>null;
   assert((await reconcileLivePassEvidence(f.event,f.provider,f.owner,T+10)).status==="blocked",key);
  }
+});
+
+Deno.test("real Stripe v22 SDK adapter performs GET-only reconciliation across provider objects",async()=>{
+ const f=fixture();
+ const routes:Record<string,unknown>={
+  "/v1/account":f.values.account,
+  ["/v1/checkout/sessions/"+SESSION]:f.values.session,
+  ["/v1/checkout/sessions/"+SESSION+"/line_items"]:{object:"list",...f.values.lines},
+  ["/v1/prices/"+PASS_PRICE]:f.values.price,
+  ["/v1/products/"+PASS_PRODUCT]:f.values.product,
+  ["/v1/customers/"+CUSTOMER]:f.values.customer,
+  ["/v1/payment_intents/"+INTENT]:f.values.intent,
+  ["/v1/charges/"+CHARGE]:f.values.charge,
+ };
+ const visited:string[]=[];
+ const fixtureFetch:typeof fetch=async(input,init)=>{
+  const req=new Request(input,init),url=new URL(req.url);
+  assert(req.method==="GET"&&req.body===null,"adapter attempted a write");
+  assert(url.hostname==="api.stripe.com","unexpected provider host");
+  assert(routes[url.pathname]!==undefined,"unexpected Stripe SDK route: "+url.pathname);
+  if(url.pathname.endsWith("/line_items"))assert(url.searchParams.get("limit")==="10");
+  visited.push(url.pathname);
+  return new Response(JSON.stringify(routes[url.pathname]),{status:200,headers:{
+   "content-type":"application/json","request-id":"req_OfflineFixture",
+  }});
+ };
+ // This fabricated key cannot charge. The SDK transport is intercepted locally;
+ // CI grants no network access. No actual account credentials are loaded.
+ const stripe=new Stripe("sk_test_offline_adapter_fixture",{
+  httpClient:Stripe.createFetchHttpClient(fixtureFetch),maxNetworkRetries:0,
+ });
+ const decision=await reconcileLivePassEvidence(f.event,makeLivePassReads(stripe),f.owner,T+10);
+ assert(decision.status==="evidence_only"&&!decision.acknowledge&&!decision.grantAccess);
+ assert(visited.length===8&&new Set(visited).size===8,"all eight provider objects must be independently read");
 });
