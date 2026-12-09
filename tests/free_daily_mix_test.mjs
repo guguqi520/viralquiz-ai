@@ -7,7 +7,7 @@ import vm from "node:vm";
 const source=fs.readFileSync(new URL("../free-daily-mix.js",import.meta.url),"utf8");
 const context=vm.createContext({});
 vm.runInContext(source,context);
-const select=(groups,date)=>vm.runInContext("dailyFreeMix",context)(groups,date);
+const select=(groups,date,visitor)=>vm.runInContext("dailyFreeMix",context)(groups,date,visitor);
 const make=(id,n)=>({id,q:Array.from({length:n},(_,i)=>[
   id+" original question "+i+"?",id+" 第 "+i+" 题？",
   ["Alpha|甲","Beta|乙","Gamma|丙","Delta|丁"],i%4,
@@ -54,6 +54,23 @@ test("next day can change the selection without paid generation",()=>{
   assert.ok(new Set(picks).size>=2);
   assert.ok(!source.includes("fetch("));
   assert.ok(!source.includes("OPENAI_API_KEY"));
+});
+
+test("visitor-specific picks vary between devices without generation",()=>{
+  const visitors=["aabbccddeeff001122334455","11223344556677889900aabb","fedcba9876543210aabbccdd"];
+  const first=visitors.map(id=>select(groups,"2026-12-09",id));
+  // The test's shared select helper must forward the optional anonymous visitor id.
+  for(const round of first)assert.equal(round.length,5);
+  assert.ok(new Set(first.map(round=>round.map(q=>q[0]).join("|"))).size>=2);
+  const same=select(groups,"2026-12-09",visitors[0]);
+  assert.deepEqual(first[0].map(q=>q[0]),same.map(q=>q[0]));
+  for(const visitor of visitors){
+    const today=select(groups,"2026-12-09",visitor);
+    const tomorrow=select(groups,"2026-12-10",visitor);
+    assert.equal(new Set([...today,...tomorrow].map(q=>q[0])).size,10,
+      "Enough content means a person's consecutive days should not repeat.");
+  }
+  assert.equal(select(groups,"2026-12-09","invalid seed!").length,0);
 });
 
 test("invalid or incomplete free data fails closed",()=>{
