@@ -19,6 +19,18 @@ function round(outcomes){
  for(const o of outcomes)picked.push(deck.next(o));
  return picked;
 }
+test("routine arithmetic and rote sequences never enter the adaptive daily pool",()=>{
+ const rote=[
+  ["What is half of 44 plus 7?","44除以2再加7是多少？",["29","31","33"],0],
+  ["What is 12 squared plus 3?","12的平方加3是多少？",["147","145","149"],0],
+  ["You have 25 coins and give away 6. Then you receive 4. How many remain?","25枚硬币先减6再加4。",["23","21","22"],0],
+  ["Complete the sequence: 2, 4, 6, 8, ?","补全数列2 4 6 8",["10","12","14"],0]
+ ];
+ const groups=[...bank,{id:"logic",q:rote}];
+ const d=adaptive.create(groups,"2026-12-09","routine-filter-test");
+ const chosen=Array.from({length:5},(_,i)=>d.next(i?{correct:false,elapsed:20}:undefined));
+ assert.ok(chosen.every(v=>v&&!rote.some(q=>q[0]===v.q[0])));
+});
 test("five distinct published non-adult puzzles and four category transitions",()=>{
  const p=round(Array.from({length:4},()=>({correct:true,elapsed:5,timeout:false})));
  assert.equal(p.length,5);
@@ -124,7 +136,7 @@ function requireSpeedReasoning(){
 test("public homepage adaptive integration does not introduce paid API/adult sources",()=>{
  const homepage=fs.readFileSync(new URL("../index.html",import.meta.url),"utf8");
  const daily=fs.readFileSync(new URL("../daily.js",import.meta.url),"utf8");
- assert.match(homepage,/adaptive-daily\.js\?v=2/);
+ assert.match(homepage,/adaptive-daily\.js\?v=3/);
  assert.match(homepage,/speed-reasoning\.js\?v=1/);
  assert.match(homepage,/adaptiveDailyAddNext\(\)/);
  assert.match(homepage,/adaptiveDailyOutcome=\{correct:/);
