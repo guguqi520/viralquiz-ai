@@ -59,6 +59,13 @@ footer{margin:35px 0;color:#c2cde2;font-size:13px}
 <option value="general_pass_3d">3-Day Pass · A$2.99</option>
 <option value="free">Free / 免费</option>
 </select></label>
+<label for="current-status">Subscription status (if known) / 订阅状态
+<select id="current-status">
+<option value="unknown">Not sure / 不确定</option>
+<option value="active">Active / 生效中</option>
+<option value="canceled">Canceled and ended / 已取消并结束</option>
+<option value="expired">Expired / 已到期</option>
+</select></label>
 </div>
 <div class="lifecycle-output" id="lifecycle-preview" role="status" aria-live="polite">
 <p>Annual membership costs A$79.99, compared with A$119.88 for twelve monthly payments.</p>
@@ -78,14 +85,15 @@ footer{margin:35px 0;color:#c2cde2;font-size:13px}
 <p><a href="./" class="link">Play free challenges →</a></p></section>
 <footer><a href="privacy.html">Privacy</a> · <a href="contact.html">Contact</a></footer>
 </main>
-<script src="general-plan-lifecycle.js?v=1" defer></script>
+<script src="general-plan-lifecycle.js?v=2" defer></script>
 <script>
 document.addEventListener("DOMContentLoaded",()=>{
  const model=window.VQPlanPreview;
  const current=document.getElementById("current-plan");
  const next=document.getElementById("next-plan");
+ const status=document.getElementById("current-status");
  const target=document.getElementById("lifecycle-preview");
- if(!model||!current||!next||!target)return;
+ if(!model||!current||!next||!status||!target)return;
  const labels={
   free:"Free",general_pass_3d:"3-Day Pass",
   general_premium_monthly:"Premium Monthly",
@@ -94,7 +102,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  function draw(){
   // All calculations are illustrative. The browser has no verified Stripe
   // receipts or purchase history and cannot grant any discount or entitlement.
-  const quote=model.previewTransition(current.value,next.value,{status:"unknown"});
+  const quote=model.previewTransition(current.value,next.value,{status:status.value});
   target.replaceChildren();
   const title=document.createElement("strong");
   title.textContent=labels[current.value]+" → "+labels[next.value];
@@ -104,6 +112,8 @@ document.addEventListener("DOMContentLoaded",()=>{
   if(quote.action==="schedule_change")message="Proposed: change at the end of the annual term. No early cancellation or new charge is created here.";
   else if(quote.action==="change_subscription")message="Proposed: request a verified Stripe quote for the amount and proration before confirming.";
   else if(quote.action==="new_subscription")message="Proposed: opt into a separate subscription; a 3-day pass never renews automatically.";
+  else if(quote.action==="review_then_new_subscription")message="Proposed: reconcile the ended subscription first, then opt into a new subscription only after a verified quote. / 先核对已结束的订阅，再确认新订阅。";
+  else if(quote.reason==="subscription_already_ended")message="The previous subscription has ended in this example. No cancellation is needed here. / 示例中的订阅已结束。";
   else if(quote.action==="one_time_purchase")message="Proposed: one-time 3-day access, with no automatic renewal.";
   else if(quote.action==="manage_existing")message="Manage your existing plan or cancellation terms from your account when available.";
   else if(quote.reason==="cannot_convert_subscription_to_one_time_pass")message="This switch is not offered. Manage the existing subscription first.";
@@ -119,6 +129,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  }
  current.addEventListener("change",draw);
  next.addEventListener("change",draw);
+ status.addEventListener("change",draw);
  draw();
 });
 </script>
