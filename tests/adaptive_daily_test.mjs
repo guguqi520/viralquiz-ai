@@ -57,6 +57,25 @@ test("at most 5 and fail closed without 3 categories",()=>{
  assert.equal(adaptive.create(bank,"invalid","local"),null);
  assert.throws(()=>adaptive.create(bank,"2026-12-09","local").next({correct:"yes",elapsed:2}));
 });
+test("identical stems with changed options, correct answers or categories cannot replay",()=>{
+ const common=Array.from({length:8},(_,i)=>"Shared reasoning puzzle "+i+" with unique clue pattern");
+ const variants=["logic","trivia","featured"].map((id,k)=>({id,q:common.map((stem,i)=>[
+  (k===1?"  ":"")+stem+(k===2?"  ":""),
+  "Chinese explanation",
+  k===0?["A","B","C","D"]:["D","C","B","A"],
+  (i+k)%4
+ ])}));
+ const deck=adaptive.create(variants,"2026-12-09","duplicate-stem-check");
+ assert.ok(deck);
+ const seen=[];
+ for(let i=0;i<5;i++){
+  const item=deck.next(i?{correct:true,elapsed:8,timeout:false}:undefined);
+  assert.ok(item);
+  seen.push(item.q[0].normalize("NFKC").trim().toLowerCase());
+ }
+ assert.equal(new Set(seen).size,5);
+ assert.equal(deck.remaining(),3,"The 24 variants should count as eight distinct puzzles.");
+});
 test("public homepage adaptive integration does not introduce paid API/adult sources",()=>{
  const homepage=fs.readFileSync(new URL("../index.html",import.meta.url),"utf8");
  const daily=fs.readFileSync(new URL("../daily.js",import.meta.url),"utf8");
