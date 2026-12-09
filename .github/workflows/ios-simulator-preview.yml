@@ -1,0 +1,59 @@
+name: Build iOS Simulator Preview (never publish)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'mobile/**'
+      - '.github/workflows/ios-simulator-preview.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: viralquiz-ios-simulator-preview
+  cancel-in-progress: true
+
+jobs:
+  simulator:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out public source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Set up Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Set up Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - name: Verify public-only native assets
+        run: python -m unittest tests.test_mobile_scaffold -v
+      - name: Create iOS simulator project (no Apple signing)
+        working-directory: mobile
+        run: |
+          python prepare_app.py
+          npm install --no-audit --no-fund
+          npx cap add ios
+          npx cap sync ios
+      - name: Build iOS simulator app, not an IPA
+        working-directory: mobile/ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App \
+            -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO \
+            -derivedDataPath "${RUNNER_TEMP}/ViralQuizSimulator" build
+      - name: Archive simulator build for engineer testing
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: viralquiz-ios-simulator-not-for-store
+          path: ${{ runner.temp }}/ViralQuizSimulator/Build/Products/Debug-iphonesimulator/App.app
+          retention-days: 3
+          if-no-files-found: error
+
+# This cannot substitute for real iPhone, Apple StoreKit Sandbox,
+# App Store Connect configuration or signed IPA testing.
