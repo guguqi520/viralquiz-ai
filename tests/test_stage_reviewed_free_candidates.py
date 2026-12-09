@@ -1,4 +1,4 @@
-"""Staging requires complete review and never creates a publishable AI bank."""
+"""Only explicitly approved free rows can stage, even during partial review."""
 import csv
 import hashlib
 import json
@@ -42,11 +42,43 @@ class StageFreeReviewedTests(unittest.TestCase):
         })
         self.save()
 
-    def test_pending_review_refused(self):
+    def test_all_pending_still_refused(self):
         self.save()
-        with self.assertRaisesRegex(ValueError, "Incomplete editorial"):
+        with self.assertRaisesRegex(ValueError, "No approved free"):
             prepare(self.csv, self.output, self.original)
         self.assertFalse(self.output.exists())
+
+    def test_single_approved_stages_without_waiting_for_other_173(self):
+        self.rows[0].update({
+            "fact_check": "PASS", "translation_check": "PASS",
+            "play_value_check": "PASS", "editor_decision": "APPROVE",
+            "editor_notes": "",
+        })
+        self.save()
+        summary = prepare(self.csv, self.output, self.original)
+        staged = json.loads(self.output.read_text())
+        self.assertEqual(summary["approved_count"], 1)
+        self.assertEqual(summary["pending_count"], len(self.original)-1)
+        self.assertTrue(summary["partial_human_review"])
+        self.assertEqual(staged["pending_count"], len(self.original)-1)
+        self.assertEqual(staged["rejected_count"], 0)
+        self.assertTrue(staged["partial_human_review"])
+        self.assertEqual(len(staged["proposed_items"]), 1)
+        self.assertEqual(staged["proposed_items"][0]["candidate_id"],
+                         self.original[0]["candidate_id"])
+        self.assertFalse(staged["publication_authorized"])
+        self.assertTrue(staged["needs_separate_explicit_release_approval"])
+
+    def test_pending_and_failed_checks_never_stage(self):
+        self.rows[0].update({
+            "fact_check": "PASS", "translation_check": "PASS",
+            "play_value_check": "PENDING", "editor_decision": "APPROVE",
+        })
+        self.save()
+        with self.assertRaisesRegex(ValueError, "all three checks"):
+            prepare(self.csv, self.output, self.original)
+        self.assertFalse(self.output.exists())
+
 
     def test_completed_review_stages_only_approved(self):
         self.complete()
