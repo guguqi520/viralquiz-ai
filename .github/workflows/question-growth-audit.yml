@@ -29,10 +29,6 @@ on:
       - 'supabase/design/general-content-foundation-review.sql'
       - 'tests/test_general_content_foundation.py'
       - '.github/workflows/question-growth-audit.yml'
-
-concurrency:
-  group: viralquiz-offline-growth-audit-${{ github.ref }}
-  cancel-in-progress: true
   pull_request:
     branches: [main]
     paths:
@@ -62,7 +58,7 @@ concurrency:
       - '.github/workflows/question-growth-audit.yml'
 
 concurrency:
-  group: viralquiz-offline-growth-audit
+  group: viralquiz-offline-growth-audit-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
