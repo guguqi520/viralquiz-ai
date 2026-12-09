@@ -32,7 +32,8 @@ def fingerprint(row: dict) -> str:
         separators=(",", ":")).encode("utf-8")).hexdigest()
 
 
-def prepare_private_import(candidates: Path, review: Path, history: Path) -> dict:
+def prepare_private_import(candidates: Path, review: Path, history: Path,
+                           private_output: Path | None = None) -> dict:
     """Validate complete immutable private batch and return only non-sensitive counts."""
     batch = safe_private_json(candidates)
     decisions = safe_private_json(review)
@@ -107,12 +108,40 @@ def prepare_private_import(candidates: Path, review: Path, history: Path) -> dic
             "explanation_zh": explanation[1],
             "editorial_status": "pending_review", "is_published": False,
         })
+    staged = False
+    if private_output is not None:
+        if not approved:
+            raise ValueError("Cannot stage an empty approved Premium batch")
+        target = private_output.absolute()
+        repo = ROOT.resolve()
+        if target.is_symlink() or target.resolve().is_relative_to(repo):
+            raise ValueError("Private staging cannot write inside public repository")
+        package = {
+            "schema_version": 1,
+            "status": "PRIVATE_PENDING_SERVER_REVIEW_NOT_IMPORTABLE",
+            "content_bank": "general_content",
+            "source_sha256": hashlib.sha256(candidates.read_bytes()).hexdigest(),
+            "review_sha256": hashlib.sha256(review.read_bytes()).hexdigest(),
+            "human_approved_count": len(approved),
+            "rows": approved,
+            "database_written": False,
+            "publication_authorized": False,
+            "membership_access_granted": False,
+            "adult_access": False,
+        }
+        target.parent.mkdir(parents=True, exist_ok=True)
+        # No overwrite, including symlinks and concurrent executions.
+        with target.open("x", encoding="utf-8") as f:
+            json.dump(package, f, ensure_ascii=False, indent=2)
+            f.write("\\n")
+        staged = True
     return {
         "status": "OFFLINE_PRIVATE_IMPORT_PREFLIGHT_ONLY",
         "content_bank": "general_content",
         "submitted": 50, "approved_by_editor": len(approved),
         "rejected_by_editor": 50-len(approved),
         "schema_compatible_rows": len(approved),
+        "private_staging_written": staged,
         "database_written": False, "published": False,
         "membership_access_granted": False, "adult_access": False,
         "requires_separate_write_approval": True,
@@ -125,9 +154,11 @@ def main() -> None:
     parser.add_argument("--candidates", type=Path, required=True)
     parser.add_argument("--review", type=Path, required=True)
     parser.add_argument("--private-history", type=Path, required=True)
+    parser.add_argument("--private-output", type=Path,
+                        help="Optional private-only approved packet; never a DB import")
     a = parser.parse_args()
-    print(json.dumps(prepare_private_import(a.candidates, a.review, a.private_history),
-                     sort_keys=True))
+    print(json.dumps(prepare_private_import(a.candidates, a.review, a.private_history,
+                                           a.private_output), sort_keys=True))
 
 
 if __name__ == "__main__":
