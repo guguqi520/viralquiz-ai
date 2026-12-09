@@ -28,6 +28,14 @@ h1,h2,.category b{line-height:1.25;text-wrap:balance;word-break:normal}
 .actions button,.round-size{word-break:keep-all}
 @media(max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.category{min-width:0;padding:12px}.category b{font-size:17px}h1{font-size:clamp(29px,7vw,38px)}}
 @media(max-width:420px){.grid{grid-template-columns:1fr}.category b{font-size:20px}.actions{display:grid;grid-template-columns:1fr 1fr}.actions button{font-size:14px;padding:12px 8px}}
+
+/* Mobile app safe areas: keep timers and controls inside system insets. */
+html{scroll-padding-top:max(12px,env(safe-area-inset-top))}
+body{min-height:100dvh;overscroll-behavior-y:contain}
+main{padding-top:max(18px,env(safe-area-inset-top));padding-bottom:max(22px,env(safe-area-inset-bottom))}
+button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.choices button{min-height:54px;line-height:1.4}
+@media(max-width:440px){#timer{position:sticky;top:env(safe-area-inset-top);z-index:2;background:#19263f;padding:8px;border-radius:8px}.round-size{min-width:0}}
 </style>
 </head>
 <body><main>
