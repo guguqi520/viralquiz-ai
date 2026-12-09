@@ -8,11 +8,11 @@ const script=fs.readFileSync(path.join(root,"featured-free.js"),"utf8");
 const context=vm.createContext({});
 vm.runInContext(script,context);
 const bank=vm.runInContext("FREE_FEATURED_QUESTIONS",context);
-assert.equal(bank.length,40);
+assert.equal(bank.length,70);
 const explanations=vm.runInContext("FREE_FEATURED_EXPLANATIONS",context);
 assert.equal(explanations.size,bank.length);
-assert.equal(new Set(bank.map(q=>q[0])).size,40);
-assert.equal(new Set(bank.map(q=>q[1])).size,40);
+assert.equal(new Set(bank.map(q=>q[0])).size,70);
+assert.equal(new Set(bank.map(q=>q[1])).size,70);
 for(const [i,q] of bank.entries()){
  assert.equal(q.length,4,`row ${i} malformed`);
  assert.ok(q[0].length>=12 && q[1].length>=6);
@@ -32,7 +32,7 @@ const spam=[
 ];
 const distinct=[["Three people stand in line. Who is first?","谁在前面？",["A","B","C","D"],0]];
 const good=selectPool([...spam,...distinct]);
-assert.equal(good.length,41);
+assert.equal(good.length,71);
 assert.ok(good.some(q=>q[0]===distinct[0][0]));
 assert.ok(spam.every(q=>!good.some(item=>item[0]===q[0])));
 const index=fs.readFileSync(path.join(root,"index.html"),"utf8");
@@ -44,4 +44,4 @@ assert(index.includes("random-diverse-v1"),"Random rounds should use the curated
 assert(index.includes("concat(FREE_FEATURED_QUESTIONS)"),"Random share indices preserve the existing base order.");
 assert(!script.includes("fetch(") && !script.includes("localStorage"));
 assert(!script.toLowerCase().includes("adult")||script.includes("adult bank"));
-console.log("PASS: 40 bilingual distinct original featured puzzles, mapped explanations, local-only timed game entry.");
+console.log("PASS: 70 bilingual distinct original featured puzzles, mapped explanations, local-only timed game entry.");
