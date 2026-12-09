@@ -27,10 +27,11 @@
       "hard": 25
     },
     "adult_18_plus_content_allowed_in_private_review": false,
-    "age_verification_required_for_access": true,
+    "age_verification_required_for_access": false,
     "automatic_generation_enabled": false,
     "automatic_publication_enabled": false,
-    "content_bank": "general_content"
+    "content_bank": "general_content",
+    "general_account_login_required": true
   },
   "quality": {
     "minimum_accepted_candidate_ratio": 0.9,
@@ -48,5 +49,5 @@
     "enforce_duplicate_check_before_paid_calls": true,
     "no_automatic_retry_on_failure": true
   },
-  "notes": "Offline general-audience Premium and free targets only. Legacy adult content is a separate bank and never counts toward these targets. No paid requests, publishing, access or database changes are authorized."
+  "notes": "Offline general-audience Premium and free targets only. General Premium requires verified member login and separately approved billing entitlement, not age verification. Legacy adult/18+ content is entirely separate and retains its own age control. No paid requests, publishing, access or database changes are authorized."
 }
