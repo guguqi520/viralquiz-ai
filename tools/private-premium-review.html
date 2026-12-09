@@ -32,6 +32,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f6fa;border-radius
 <div class="split"><div><p id="counter"></p></div><div><p id="progress"></p></div></div>
 <h2 id="question">—</h2>
 <p id="translation" class="muted"></p>
+<p id="novelty-warning" class="notice" role="status" hidden></p>
 <div id="options"></div>
 <fieldset><legend>标准答案与解释（仅供人工核查）</legend>
 <p id="answer"></p><div id="hint-review" hidden><strong>三层提示 · 教学价值检查</strong><div id="hint-steps"></div><p class="muted">检查提示是否逐步深入、没有提前泄露答案；在“趣味与可玩性”中记录结果。</p></div><p id="explain-en"></p><p id="explain-zh" class="muted"></p>
@@ -81,6 +82,9 @@ function valid(){
     Array.isArray(q.explanation)&&q.explanation.length===2&&
     Number.isInteger(q.correct)&&q.correct>=0&&q.correct<4);
 }
+function hasNoveltyWarning(q){
+ return ["editorial_novelty_warning","editorial_duplicate_warning"].some(key=>q[key]!==undefined&&q[key]!==null&&q[key]!==false&&q[key]!=="");
+}
 function saveCurrent(){
  const item=review.reviews[index];
  for(const name of names)item[name]=el("check-"+name).value;
@@ -92,6 +96,10 @@ function saveCurrent(){
    tell("不能批准：五项检查均必须是 PASS。");return false;
  }
  const q=questions[index];
+ if(item.decision==="APPROVE"&&hasNoveltyWarning(q)){
+   item.decision="PENDING";el("decision").value="PENDING";
+   tell("不能批准：此题有未解决的重复题型警告。请拒绝或在私有候选稿中重写并重新生成审核模板。");return false;
+ }
  const ladders=Array.isArray(q.hints)&&q.hints.length===3&&q.hints.every((v,i)=>
    Array.isArray(v)&&v.length===2&&
    typeof v[0]==="string"&&v[0].trim().length>=[14,19,24][i]&&
@@ -125,6 +133,8 @@ function render(){
  el("progress").textContent="已决定 "+review.reviews.filter(x=>x.decision!=="PENDING").length+" / "+questions.length;
  el("question").textContent=String(q.question[0]);
  el("translation").textContent=String(q.question[1]);
+ el("novelty-warning").hidden=!hasNoveltyWarning(q);
+ el("novelty-warning").textContent=hasNoveltyWarning(q)?"机器查重警告：此题不得批准，须拒绝或实质重写并重新审核。机器答案正确不代表题型独立。":"";
  el("options").replaceChildren();
  q.options.forEach((pair,i)=>line(el("options"),"ABCD"[i]+" · "+pair[0]+" ｜ "+pair[1]));
  el("answer").textContent="正确答案："+ "ABCD"[q.correct];
@@ -163,6 +173,9 @@ el("previous").addEventListener("click",()=>{if(saveCurrent()){index=Math.max(0,
 el("next").addEventListener("click",()=>{if(saveCurrent()){index=Math.min(questions.length-1,index+1);render()}});
 el("export").addEventListener("click",()=>{
  if(!saveCurrent())return;
+ if(review.reviews.some((r,i)=>r.decision==="APPROVE"&&hasNoveltyWarning(questions[i]))){
+   tell("已有审核记录包含未解决的重复题型批准；请返回相关题目改为待审或拒绝，再导出。");return;
+ }
  const doc=JSON.stringify(review,null,2)+"\n";
  const blob=new Blob([doc],{type:"application/json;charset=utf-8"});
  const url=URL.createObjectURL(blob);

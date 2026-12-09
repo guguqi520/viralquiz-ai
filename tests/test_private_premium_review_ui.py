@@ -66,6 +66,16 @@ class PrivateReviewerSafetyTests(unittest.TestCase):
         self.assertIn('item.decision==="APPROVE"&&!validSources',self.js)
         self.assertIn('item.decision="PENDING"',self.js)
 
+    def test_duplicate_warning_is_visible_and_blocks_approval(self):
+        self.assertIn('id="novelty-warning"', self.html)
+        self.assertIn('item.decision==="APPROVE"&&hasNoveltyWarning(q)', self.js)
+        self.assertIn('r.decision==="APPROVE"&&hasNoveltyWarning(questions[i])', self.js)
+        helper = self.js.split("function hasNoveltyWarning(q){", 1)[1].split("\n}", 1)[0]
+        code = "function hasNoveltyWarning(q){" + helper + "\n}"
+        code += '\nif (!hasNoveltyWarning({editorial_novelty_warning:"synthetic warning"}) || !hasNoveltyWarning({editorial_duplicate_warning:true}) || hasNoveltyWarning({}) || hasNoveltyWarning({editorial_duplicate_warning:false})) process.exit(1);'
+        result = subprocess.run(["node", "-e", code], capture_output=True, text=True, check=False)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_script_parses_in_node_without_running(self):
         with tempfile.TemporaryDirectory() as temp:
             script=Path(temp)/"private-review-inline.js"

@@ -78,6 +78,12 @@ def prepare_private_import(candidates: Path, review: Path, history: Path,
             if not decision["review_notes"].strip():
                 raise ValueError("Rejected question must include a reason")
             continue
+        # A known novelty warning is not resolved by ticking human checks.
+        # Keep the original candidate/QA evidence immutable; rewritten items
+        # require fresh hashes and an independent editorial decision.
+        if any(row.get(key) is not None and row.get(key) is not False and row.get(key) != ""
+               for key in ("editorial_novelty_warning", "editorial_duplicate_warning")):
+            raise ValueError("Unresolved Premium editorial duplicate warning")
         if any(decision[key] != "PASS" for key in CHECKS):
             raise ValueError("Approval requires all five human review checks PASS")
         question, options, explanation = row["question"], row["options"], row["explanation"]
