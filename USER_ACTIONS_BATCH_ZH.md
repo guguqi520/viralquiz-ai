@@ -1,5 +1,13 @@
 # ViralQuiz｜集中处理清单（每次只需一次人工操作会话）
 
+## 2026-12-09 普通 Premium 读取授权安全预演（已完成，未开放）
+
+- 离线设计模块 `supabase/design/general-premium-read-policy.ts`、自动测试 `tests/general_premium_read_gate_test.ts` 已入库。已验证 GitHub 主分支 [CI 48209944708](https://github.com/guguqi520/viralquiz-ai/actions/runs/48209944708) 成功。
+- 新模块只做独立一般受众题库的先决条件验证：经服务端核验的同一用户、只能是 `general_content`、`general` 题目、人工 `approved` 与 `published=true`、有效 TEST 收据候选、普通会员及内容发布开关、另行审批授权。跨账户、成人内容、取消/过期、错误付款来源、任何关闭开关均拒绝。
+- **不管测试先决条件是否全部满足，模块的 `canRead`、`contentDelivered` 和 `entitlementGranted` 均为 false**。这是生产实现前的合约与安全预演，未接入网站 Edge Function，不可把测试付款视为真实会员授权。
+- 数据库基础表尚未安装，普通 Premium 发布题目数仍为 0。下一项真实工作需先完成 SQL 权限/回滚审查、获得一次明确数据库安装授权，然后独立部署受保护的只读内容 API，单独验收撤权与年龄隔离。不得接旧 `premium_private` 成人模块。
+- 本轮未调用 Stripe 付款 API、付费 OpenAI、修改私有 Supabase 数据或开放 Live 收款。
+
 ## 2026-12-09 普通 Premium 独立内容库准备（代码完成，数据库未执行）
 
 - 已直接读取 Sydney Supabase：目前存在普通会员账单架构 `general_billing` 和旧成人/课程架构 `premium_private`，**不存在独立 `general_content` 题库表**。没有将两者混合。
