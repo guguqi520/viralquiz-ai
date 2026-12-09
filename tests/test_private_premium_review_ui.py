@@ -61,6 +61,11 @@ class PrivateReviewerSafetyTests(unittest.TestCase):
         self.assertIn('q.explanation[1].trim().length>=45',self.js)
         self.assertIn('item.decision="PENDING"',self.js)
 
+    def test_unreferenced_premium_questions_can_never_be_approved(self):
+        self.assertIn('q.sources.length>=1',self.js)
+        self.assertIn('item.decision==="APPROVE"&&!validSources',self.js)
+        self.assertIn('item.decision="PENDING"',self.js)
+
     def test_script_parses_in_node_without_running(self):
         with tempfile.TemporaryDirectory() as temp:
             script=Path(temp)/"private-review-inline.js"
