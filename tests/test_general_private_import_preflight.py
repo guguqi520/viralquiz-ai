@@ -54,14 +54,64 @@ class PrivateImportTests(unittest.TestCase):
         self.history = self.root / "history.json"
         self.data, self.decisions, self.prior = fixtures()
 
-    def execute(self):
+    def execute(self, private_output=None):
         for path, body in [(self.candidates, self.data),
                            (self.review, self.decisions), (self.history, self.prior)]:
             path.write_text(json.dumps(body, ensure_ascii=False), encoding="utf-8")
         # The structural quality auditor has separate coverage. This suite
         # isolates editorial hashes, schema mapping, privacy and write gates.
         with patch.object(gate, "assess_batch", return_value={"passes_heuristic_gate": True}):
-            return gate.prepare_private_import(self.candidates, self.review, self.history)
+            return gate.prepare_private_import(self.candidates, self.review, self.history, private_output)
+
+    def test_reviewed_private_staging_contains_no_release_or_database_grant(self):
+        output = self.root / "staged-private.json"
+        result = self.execute(output)
+        self.assertTrue(result["private_staging_written"])
+        self.assertFalse(result["database_written"])
+        packet = json.loads(output.read_text())
+        self.assertEqual(packet["human_approved_count"], 50)
+        self.assertEqual(len(packet["rows"]), 50)
+        self.assertEqual(packet["status"], "PRIVATE_PENDING_SERVER_REVIEW_NOT_IMPORTABLE")
+        self.assertTrue(all(row["editorial_status"] == "pending_review"
+                            and row["is_published"] is False
+                            and row["audience"] == "general"
+                            for row in packet["rows"]))
+        self.assertFalse(packet["database_written"])
+        self.assertFalse(packet["publication_authorized"])
+        self.assertFalse(packet["membership_access_granted"])
+        self.assertFalse(packet["adult_access"])
+        self.assertNotIn("service_role", output.read_text())
+        with self.assertRaises(FileExistsError):
+            self.execute(output)
+
+    def test_unreviewed_or_tampered_packet_never_creates_staging(self):
+        output = self.root / "private-not-created.json"
+        self.decisions["reviews"][0]["decision"] = "PENDING"
+        with self.assertRaises(ValueError):
+            self.execute(output)
+        self.assertFalse(output.exists())
+        self.data, self.decisions, self.prior = fixtures()
+        self.data["questions"][0]["question"][1] = "内容被篡改"
+        with self.assertRaises(ValueError):
+            self.execute(output)
+        self.assertFalse(output.exists())
+
+    def test_private_output_inside_repo_is_rejected(self):
+        path = gate.ROOT / "drafts" / "forbidden-private-staging.json"
+        self.assertFalse(path.exists())
+        with self.assertRaisesRegex(ValueError, "public repository"):
+            self.execute(path)
+        self.assertFalse(path.exists())
+
+    def test_zero_approved_packet_cannot_be_staged(self):
+        output = self.root / "zero-packet.json"
+        for review in self.decisions["reviews"]:
+            review["decision"] = "REJECT"
+            review["review_notes"] = "Needs editorial revision"
+        self.assertEqual(self.execute()["approved_by_editor"], 0)
+        with self.assertRaisesRegex(ValueError, "empty approved"):
+            self.execute(output)
+        self.assertFalse(output.exists())
 
     def test_valid_approved_packet_never_writes_publishes_or_returns_question_data(self):
         result = self.execute()
