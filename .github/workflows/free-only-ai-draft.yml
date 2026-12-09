@@ -88,8 +88,11 @@ jobs:
             git commit -m "Record capped free-only draft outcome for ${GITHUB_RUN_ID}"
             git push origin HEAD:main
           fi
+      # Preserve already-paid unpublished question drafts even if a concurrent
+      # main commit prevents the separate budget-ledger persistence step.
+      # A failed ledger write never authorizes publication or an API retry.
       - name: Export generated FREE questions to a pending editorial worksheet
-        if: steps.generate.outcome == 'success' && steps.persist.outcome == 'success'
+        if: steps.generate.outcome == 'success'
         run: |
           set -euo pipefail
           mkdir -p "${RUNNER_TEMP}/free-review"
@@ -98,7 +101,7 @@ jobs:
             --input "drafts/free-fifty-${DAY}.json" \
             --output "${RUNNER_TEMP}/free-review/free-ai-review.csv"
       - name: Keep proposed puzzles in a review-only short-lived artifact
-        if: steps.generate.outcome == 'success' && steps.persist.outcome == 'success'
+        if: steps.generate.outcome == 'success'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: free-fifty-ai-candidates-unreviewed
