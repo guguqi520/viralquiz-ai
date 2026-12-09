@@ -6,6 +6,8 @@ on:
     paths:
       - 'free_only_draft.py'
       - 'free_fifty_draft.py'
+      - 'free_fifty_review_bundle.py'
+      - 'tests/test_free_fifty_review_bundle.py'
       - 'tests/test_free_fifty_draft.py'
       - 'free_ai_draft_review_export.py'
       - 'free_ai_release_bundle.py'
@@ -34,7 +36,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Verify synthetic-only free generation, hard budget and no publication
-        run: python -m unittest tests.test_free_fifty_draft tests.test_free_only_draft tests.test_free_only_workflow_contract tests.test_free_ai_draft_review_export tests.test_free_ai_release_bundle tests.test_free_ai_release_materialize -v
+        run: python -m unittest tests.test_free_fifty_draft tests.test_free_fifty_review_bundle tests.test_free_only_draft tests.test_free_only_workflow_contract tests.test_free_ai_draft_review_export tests.test_free_ai_release_bundle tests.test_free_ai_release_materialize -v
       - name: Inspect spend reservation state without API calls
         run: python free_only_draft.py inspect
 
