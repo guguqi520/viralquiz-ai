@@ -1,0 +1,68 @@
+name: Android emulator launch smoke test (no distribution)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'mobile/**'
+      - '.github/workflows/android-emulator-smoke.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: viralquiz-emulator-smoke
+  cancel-in-progress: true
+
+jobs:
+  launch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-java@dded0888837ed1f317902acf8a20df0ad188d165d # v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Enable Android emulator acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=/"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Prepare public-only Android preview and compile APK
+        working-directory: mobile
+        run: |
+          python prepare_app.py
+          npm install --no-audit --no-fund
+          npx cap add android
+          npx cap sync android
+          cd android
+          chmod +x ./gradlew
+          ./gradlew --no-daemon assembleDebug
+      - name: Install and launch activity in Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: |
+            adb install -r mobile/android/app/build/outputs/apk/debug/app-debug.apk
+            adb shell am start -n com.playviralquiz.mobile/.MainActivity
+            sleep 12
+            adb shell pidof com.playviralquiz.mobile
+            adb shell dumpsys activity activities | grep -F com.playviralquiz.mobile
+      - name: Record emulator limitation
+        run: |
+          echo 'Emulator boot smoke is not a physical device or Play Billing integration test.'
+          echo 'Do not submit this build to Google Play.'
+
+# No APK upload to stores, no payment processing, no paid or adult content.
