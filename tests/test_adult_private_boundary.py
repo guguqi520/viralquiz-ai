@@ -64,8 +64,9 @@ class AdultPrivateBoundaryTests(unittest.TestCase):
             self.assertNotIn('sexual health',page.lower())
     def test_legacy_private_library_is_not_sold_as_normal_membership(self):
         legacy=(ROOT/"premium-library.html").read_text()
-        self.assertIn('PRIVATE DEVELOPMENT',legacy)
-        self.assertIn('not part of ordinary Premium plans',legacy)
+        self.assertIn('id="locked"',legacy)
+        self.assertIn('Not open yet. Try another round?',legacy)
+        self.assertIn('id="courses" class="hidden"',legacy)
         self.assertIn('plans.html',legacy)
         self.assertNotIn('VIRALQUIZ AI · 18+',legacy)
         self.assertNotIn('Try free sample lessons',legacy)
