@@ -34,7 +34,7 @@ const denied=():GeneralReadPolicyResult=>({
   canRead:false,prerequisitesSatisfied:false,contentDelivered:false,adultAccess:false,
   entitlementGranted:false,reason:"not_authorized",mode:"design_only",
 });
-const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /**
  * This intentionally NEVER grants access, including when all inputs are true.
  * It proves that billing TEST candidates are NOT authorization and cannot be
