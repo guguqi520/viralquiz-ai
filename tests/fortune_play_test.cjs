@@ -9,7 +9,7 @@ const visual=fs.readFileSync(path.join(root,"visual.js"),"utf8");
 const html=fs.readFileSync(path.join(root,"index.html"),"utf8");
 const app={innerHTML:""};
 let chinese=0;
-const context={window:null,app,mode:"home",t:(en,zh)=>chinese?zh:en,quizClockStop(){},trackGame(){},home(){},VQVisualArcade:{start(){}}};
+const context={window:null,app,mode:"home",t:(en,zh)=>chinese?zh:en,quizClockStop(){},trackGame(){},home(){},VQVisualArcade:{start(){},stop(){}}};
 context.window=context;
 vm.createContext(context);
 vm.runInContext(source,context);
