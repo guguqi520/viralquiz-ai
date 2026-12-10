@@ -44,7 +44,7 @@ class GeneralRecurringTestInvoices(unittest.TestCase):
         self.assertNotIn('premium_private.',ENTRY)
         self.assertIn("general_test_record_subscription_invoice",DB)
         self.assertIn("general_test_bound_user_for_customer",DB)
-        self.assertIn("SUPABASE_SERVICE_ROLE_KEY",DB)
+        self.assertIn("privateServerKey()",DB)
         self.assertNotIn("stripe.checkout.sessions.create(",ENTRY)
 
     def test_stripe_invoice_2026_tax_fields_fail_closed(self):
