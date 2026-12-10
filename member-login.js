@@ -24,7 +24,7 @@ function membership(){
  t("Premium is not available for purchase yet. Signing in will not charge you.","Premium 目前尚未开放购买，登录不会扣款。");
 }
 function show(id){["request","verify","account"].forEach(name=>$(name).classList.toggle("hidden",name!==id));}
-function busy(v){["send","confirm","logout","refresh-membership"].forEach(k=>$(k).disabled=v);}
+function busy(v){["send","confirm","logout","refresh-membership","manage-subscription"].forEach(k=>$(k).disabled=v);}
 async function call(path,method,body,bearer){
  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);
  try{
@@ -102,8 +102,50 @@ $("verify").onsubmit=async e=>{
 };
 $("back").onclick=()=>{email="";$("code").value="";show("request");inform("","")};
 $("refresh-membership").onclick=refreshMembership;
+// Subscriber self-service is separate from new purchases. No browser Stripe ID,
+// payment creation or automatic retry. The server verifies ownership and scope.
+$("manage-subscription").onclick=async()=>{
+ const linkSlot=$("billing-link"),note=$("billing-note"),button=$("manage-subscription");
+ linkSlot.textContent="";
+ if(!token){
+  note.textContent=t("Please sign in to manage an existing subscription.",
+    "请先登录，才能管理已有订阅。");return;
+ }
+ button.disabled=true;
+ note.textContent=t("Verifying your existing Stripe membership…",
+   "正在核对你的已有 Stripe 会员记录……");
+ try{
+  // Creating a portal session is stateful. Do NOT refresh and replay a 401.
+  const data=await call("/functions/v1/general-live-customer-portal","POST",
+   {action:"manage_subscription"},token);
+  if(data?.ok!==true||data.reason!=="subscriber_portal_ready"||
+     data.liveCheckoutCreated!==false||data.chargeCreated!==false||
+     data.membershipGranted!==false||typeof data.portalUrl!=="string")
+   throw Error("unsafe_portal_response");
+  const url=new URL(data.portalUrl);
+  if(url.protocol!=="https:"||url.hostname!=="billing.stripe.com"||
+     !url.pathname.startsWith("/p/session/live_")||url.port||
+     url.username||url.password||url.search||url.hash)
+   throw Error("unsafe_portal_url");
+  const a=document.createElement("a");
+  a.href=url.href;a.target="_blank";a.rel="noopener noreferrer";
+  a.referrerPolicy="no-referrer";
+  a.textContent=t("Open secure Stripe billing management",
+    "打开安全的 Stripe 账单与取消续费页面");
+  linkSlot.replaceChildren(a);
+  note.textContent=t(
+   "Only your verified subscription can be managed. No new purchase was made.",
+   "只能管理经验证属于你的订阅。未创建新购买。");
+ }catch(e){
+  note.textContent=e?.status===401?
+    t("Please sign in again before opening billing management.",
+      "登录已过期，请重新登录后打开账单管理。"):
+    t("Billing management is not available for this account yet. No charge was made.",
+      "此账户的账单管理暂不可用。没有产生扣款。");
+ }finally{button.disabled=false}
+};
 $("logout").onclick=async()=>{
- const before=token;clear();show("request");inform("Signed out on this device.","已在本机退出登录。");membership();
+ const before=token;clear();show("request");$("billing-link").textContent="";$("billing-note").textContent="";inform("Signed out on this device.","已在本机退出登录。");membership();
  if(before)try{await call("/auth/v1/logout","POST",null,before)}catch{}
 };
 async function restore(){
