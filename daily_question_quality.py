@@ -80,6 +80,18 @@ def _text(value: object, minimum: int, maximum: int, code: str) -> str:
     return value
 
 
+def _review_text(value: object, minimum: int, maximum: int, code: str) -> str:
+    """Validate private evidence without applying browser display restrictions."""
+    if (not isinstance(value, str) or not minimum <= len(value.strip()) <= maximum
+            or not normalize(value)):
+        raise QualityError(code)
+    for char in value:
+        kind = unicodedata.category(char)
+        if kind in ("Cf", "Cs") or (kind == "Cc" and char not in "\t\r\n"):
+            raise QualityError("invalid_private_review_control")
+    return value.strip()
+
+
 def _pair(value: object, minimum_en: int, minimum_zh: int, maximum: int,
           code: str, *, language_required: bool = True) -> list[str]:
     if not isinstance(value, list) or len(value) != 2:
@@ -265,7 +277,8 @@ def _schema(properties: dict) -> dict:
 _COMMON_REVIEW = {"id": {"type": "string"}, "candidate_sha256": {"type": "string"}}
 _BLIND_PROPERTIES = {
     **_COMMON_REVIEW,
-    "answer_en": {"type": "integer"}, "answer_zh": {"type": "integer"},
+    "answer_en": {"type": "integer", "enum": [-1, 0, 1, 2, 3]},
+    "answer_zh": {"type": "integer", "enum": [-1, 0, 1, 2, 3]},
     "unique_en": {"type": "boolean"}, "unique_zh": {"type": "boolean"},
     "self_contained": {"type": "boolean"},
     "confidence": {"type": "string", "enum": ["high", "medium", "low"]},
@@ -279,7 +292,7 @@ _EDITORIAL_FLAGS = (
 )
 _EDITORIAL_PROPERTIES = {
     **_COMMON_REVIEW, **{key: {"type": "boolean"} for key in _EDITORIAL_FLAGS},
-    "play_score": {"type": "integer"},
+    "play_score": {"type": "integer", "enum": [1, 2, 3, 4, 5]},
     "confidence": {"type": "string", "enum": ["high", "medium", "low"]},
     "verdict": {"type": "string", "enum": ["accept", "reject"]},
     "notes": {"type": "string"},
@@ -343,8 +356,8 @@ def validate_blind_results(payload: object, candidates: list[dict]) -> dict[str,
         for field in ("answer_en", "answer_zh"):
             if type(review[field]) is not int or not -1 <= review[field] < 4:
                 raise QualityError("invalid_solver_answer")
-        _text(review["brief_proof_en"], 20, 1200, "missing_solver_proof")
-        _text(review["brief_proof_zh"], 8, 850, "missing_solver_proof")
+        _review_text(review["brief_proof_en"], 20, 1200, "missing_solver_proof")
+        _review_text(review["brief_proof_zh"], 8, 850, "missing_solver_proof")
         reasons = []
         if review["answer_en"] != row["correct"] or review["answer_zh"] != row["correct"]:
             reasons.append("independent_answer_disagrees")
@@ -368,7 +381,7 @@ def validate_editorial_results(payload: object, candidates: list[dict]) -> dict[
             raise QualityError("invalid_play_score")
         if review["verdict"] not in ("accept", "reject"):
             raise QualityError("invalid_editorial_verdict")
-        _text(review["notes"], 5, 600, "missing_editorial_notes")
+        _review_text(review["notes"], 5, 600, "missing_editorial_notes")
         reasons = [field for field in _EDITORIAL_FLAGS if not review[field]]
         if review["play_score"] < (4 if row["tier"] == "premium" else 3):
             reasons.append("insufficient_play_value")
