@@ -4,6 +4,7 @@
  */
 import type Stripe from "npm:stripe@22.0.0";
 import {directLiveEvent,LIVE_ACCOUNT} from "./transport.ts";
+import {verifiedInclusiveInvoiceTax} from "./inclusive-tax.ts";
 const CATALOG={
  general_premium_monthly:{price:"price_1Ukjbn6Y3OnFo1tHtILgD77t",product:"prod_VmIBKMsCRI59Iw",amount:999,interval:"month"},
  general_premium_annual:{price:"price_1Ukjbp6Y3OnFo1tHLn93KS8w",product:"prod_VmICF9hA8gtdYN",amount:7999,interval:"year"},
@@ -19,7 +20,6 @@ const plan=(v:unknown):v is Plan=>typeof v==="string"&&Object.hasOwn(CATALOG,v);
 const scope=(v:unknown)=>row(v).content_bank==="general_content"&&row(v).adult_access==="false";
 const planScope=(v:unknown,p:Plan)=>scope(v)&&row(v).viralquiz_plan_id===p;
 const live=(v:Row)=>v.livemode===true;
-const zeroAmounts=(v:unknown)=>Array.isArray(v)&&v.every(x=>row(x).amount===0);
 const single=(v:unknown):Row=>{const r=row(v);return r.has_more===false&&Array.isArray(r.data)&&r.data.length===1?row(r.data[0]):{};};
 const subscriptionId=(v:Row)=>row(v.parent).type==="subscription_details"?oid(row(row(v.parent).subscription_details).subscription):null;
 const iso=(v:number)=>new Date(v*1000).toISOString();
@@ -81,8 +81,7 @@ export async function reconcileLiveInvoice(signed:unknown,api:LiveInvoiceReads,o
    oid(inv.customer)!==customer||subscriptionId(inv)!==subId||
    inv.collection_method!=="charge_automatically"||!["subscription_create","subscription_cycle"].includes(String(inv.billing_reason))||
    inv.currency!=="aud"||inv.amount_due!==rule.amount||inv.amount_paid!==rule.amount||
-   inv.amount_remaining!==0||inv.amount_overpaid!==0||inv.subtotal!==rule.amount||inv.total!==rule.amount||
-   !zeroAmounts(inv.total_taxes)||!zeroAmounts(inv.total_discount_amounts)||row(inv.automatic_tax).enabled!==false)
+   inv.amount_remaining!==0||inv.amount_overpaid!==0||!verifiedInclusiveInvoiceTax(inv,line,rule.amount))
    return blocked("invoice_amount_or_shape");
   if(sub.id!==subId||!live(sub)||sub.status!=="active"||oid(sub.customer)!==customer||
    sub.canceled_at!==null||sub.cancel_at_period_end!==false||sub.pause_collection!==null||
@@ -107,7 +106,7 @@ export async function reconcileLiveInvoice(signed:unknown,api:LiveInvoiceReads,o
   const intent=row(intentRaw),price=row(priceRaw),product=row(productRaw),rec=row(price.recurring),chargeId=oid(intent.latest_charge);
   if(price.id!==rule.price||!live(price)||oid(price.product)!==rule.product||price.type!=="recurring"||
    price.billing_scheme!=="per_unit"||price.currency!=="aud"||price.unit_amount!==rule.amount||
-   price.tax_behavior!=="unspecified"||rec.interval!==rule.interval||rec.interval_count!==1||
+   price.tax_behavior!=="inclusive"||rec.interval!==rule.interval||rec.interval_count!==1||
    rec.usage_type!=="licensed"||!planScope(price.metadata,p)||product.id!==rule.product||
    !live(product)||!planScope(product.metadata,p))return blocked("catalog_mismatch");
   // Historical payments remain reconcilable after a price is archived.

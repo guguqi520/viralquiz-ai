@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "purpose": "Independent ordinary premium LIVE launch gate (not a Stripe checkout configuration)",
+  "purpose": "Retained offline acceptance gate; legacy false launch flags are not a current provider deployment inventory. See production_observation and the authoritative production audit.",
   "stripe_account_id": "acct_1Ujciy6Y3OnFo1tH",
   "environment": "live",
   "status": "blocked",
@@ -9,8 +9,35 @@
   "live_webhook_enabled": false,
   "live_entitlement_enabled": false,
   "adult_access_enabled": false,
-  "gst_registered": false,
-  "automatic_tax_enabled": false,
+  "gst_registered": true,
+  "automatic_tax_enabled": true,
+  "automatic_tax_scope": "Premium Checkout requests; the separate no-benefit A$5 support link has automatic tax disabled",
+  "seller": {
+    "legal_name": "ROLY-POLIES PTY LTD",
+    "abn": "63619779378",
+    "support_email": "viralquizai@gmail.com",
+    "gst_registration_source": "https://abr.business.gov.au/ABN/View?abn=63619779378",
+    "owner_confirmed": true
+  },
+  "operator_launch_authorization": {
+    "recorded_in_production": true,
+    "reference": "operator_chat_20261210",
+    "status": "authorized_with_live_e2e_deferred"
+  },
+  "production_observation": {
+    "website_public_premium_purchase_enabled": false,
+    "stripe_live_webhook_enabled": true,
+    "stripe_live_webhook_event_count": 8,
+    "signed_published_premium_questions": 1054,
+    "real_paid_member_acceptance_verified": false,
+    "merchant_company_verification_complete": false,
+    "stripe_au_tax_registration_id": "taxreg_1Ul8At6Y3OnFo1tHIreoLxM6",
+    "stripe_au_tax_registration_status": "active",
+    "premium_product_tax_code": "txcd_10000000",
+    "gross_aud_prices_unchanged": true,
+    "tax_invoice_preview_verified": true,
+    "tax_preview_is_real_payment_evidence": false
+  },
   "live_prices": [
     {
       "plan_id": "general_pass_3d",
@@ -60,11 +87,11 @@
     "ordinary_entitlement_grant_and_revoke_tested": false,
     "adult_content_fully_isolated": false,
     "live_account_payments_and_payouts_verified": false,
-    "live_merchant_tax_treatment_reviewed": false,
+    "live_merchant_tax_treatment_reviewed": true,
     "live_separate_prices_configured": true,
     "live_separate_webhook_verified": false,
     "privacy_terms_refund_consent_reviewed": false,
     "rollback_and_monitoring_verified": false
   },
-  "note": "10 December 2026 provider-verified: the three dedicated ordinary Premium Live products/prices are ACTIVE and tax_behavior inclusive. Isolated real Stripe signed customer.created transport reached Live Supabase Webhook HTTP 200; the endpoint currently subscribes ONLY to non-billing customer.created, NOT the required paid/refund lifecycle. Website checkout, entitlement grants and public content remain CLOSED pending merchant support/legal, complete signed paid event coverage, controlled real payment and true member read/revocation acceptance. Do not equate a provider active catalog or transport probe with a completed sale or a launch authorization."
+  "note": "10 December 2026: the owner confirmed ROLY-POLIES PTY LTD ABN 63 619 779 378. Official ABN Lookup records GST registration from 1 February 2021, superseding the earlier non-GST assertion. Stripe AU registration is active; all three Premium products use the verified electronically supplied services code and existing inclusive prices. Non-charging AU invoice previews returned exact gross totals 299/999/7999 cents including tax 27/91/727; a hypothetical NZ preview returned 299 total and zero tax. Company identity/contact and ACN are saved, but company/person verification remains pending. The Live webhook has all eight configured events and production has 1054 signed published questions; these are setup facts, not payment acceptance. The owner launch authorization is recorded separately, with genuine payment/member-read/revocation acceptance deferred. Public Premium buying remains closed and the historical offline acceptance flags are retained; they must not be interpreted as current provider deployment status or a request for renewed launch permission."
 }

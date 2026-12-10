@@ -9,7 +9,7 @@ function valid(reason="subscription_cycle"){
  customer:"cus_Fixture",currency:"aud",amount:999,amount_received:999,latest_charge:"ch_Fixture"};
  const charge={object:"charge",id:"ch_Fixture",livemode:true,status:"succeeded",paid:true,
  captured:true,customer:"cus_Fixture",payment_intent:"pi_Fixture",
- currency:"aud",amount:999,amount_captured:999};
+ currency:"aud",amount:999,amount_captured:999,refunded:false,disputed:false,amount_refunded:0};
  return {invoice,payment,intent,charge};
 }
 function assert(f:ReturnType<typeof valid>,expected:boolean){
@@ -36,5 +36,16 @@ Deno.test("manual paid and uncaptured invoice never authorize",()=>{
   const f=valid();
   Object.assign(f[scope as keyof typeof f],change);
   assert(f,false);
+ }
+});
+Deno.test("a delayed paid invoice never grants from current refunded disputed or unknown charge state",()=>{
+ for(const change of [
+  {refunded:true,amount_refunded:999},
+  {refunded:false,amount_refunded:1},
+  {disputed:true},
+  {refunded:undefined},{disputed:undefined},{amount_refunded:undefined},
+  {refunded:null},{disputed:null},{amount_refunded:null},
+ ]){
+  const f=valid();Object.assign(f.charge,change);assert(f,false);
  }
 });

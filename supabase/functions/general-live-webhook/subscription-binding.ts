@@ -4,6 +4,7 @@
  */
 import type Stripe from "npm:stripe@22.0.0";
 import {directLiveEvent,LIVE_ACCOUNT} from "./transport.ts";
+import {verifiedInclusiveCheckoutTax} from "./inclusive-tax.ts";
 import type {PrivatePassOwnership} from "./pass-evidence.ts";
 import type {PrivateInvoiceOwnership} from "./subscription-evidence.ts";
 const rules={
@@ -63,9 +64,7 @@ export async function reconcileSubscriptionBinding(signed:unknown,api:BindingRea
   if(s.id!==checkout||s.object!=="checkout.session"||s.livemode!==true||s.mode!=="subscription"||
    s.status!=="complete"||s.payment_status!=="paid"||oid(s.customer)!==customer||oid(s.subscription)!==sub||
    snap.client_reference_id!==user||!metadata(s.metadata,user,p)||s.currency!=="aud"||
-   s.amount_subtotal!==rule.amount||s.amount_total!==rule.amount||
-   row(s.total_details).amount_discount!==0||row(s.total_details).amount_tax!==0||
-   line.quantity!==1||line.currency!=="aud"||line.amount_total!==rule.amount||
+   !verifiedInclusiveCheckoutTax(s,line,rule.amount)||
    row(line.price).id!==rule.price||oid(row(line.price).product)!==rule.product)
    return blocked("checkout_scope_mismatch");
   const item=single(u.items);
@@ -79,7 +78,7 @@ export async function reconcileSubscriptionBinding(signed:unknown,api:BindingRea
   const price=row(pr),product=row(prod),rec=row(price.recurring);
   if(price.id!==rule.price||price.livemode!==true||oid(price.product)!==rule.product||
    price.currency!=="aud"||price.unit_amount!==rule.amount||price.type!=="recurring"||
-   price.billing_scheme!=="per_unit"||price.tax_behavior!=="unspecified"||rec.interval!==rule.interval||
+   price.billing_scheme!=="per_unit"||price.tax_behavior!=="inclusive"||rec.interval!==rule.interval||
    rec.interval_count!==1||rec.usage_type!=="licensed"||!scope(price.metadata)||
    row(price.metadata).viralquiz_plan_id!==p||product.id!==rule.product||product.livemode!==true||
    !scope(product.metadata)||row(product.metadata).viralquiz_plan_id!==p)

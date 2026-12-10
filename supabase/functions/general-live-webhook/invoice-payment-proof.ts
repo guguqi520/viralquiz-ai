@@ -31,5 +31,8 @@ export function verifiedInvoicePaymentProof(
   ch.status==="succeeded"&&ch.paid===true&&ch.captured===true&&
   oid(ch.customer)===expectedCustomer&&
   oid(ch.payment_intent)===pi.id&&ch.currency==="aud"&&
-  ch.amount===expectedCents&&ch.amount_captured===expectedCents;
+  ch.amount===expectedCents&&ch.amount_captured===expectedCents&&
+  // A delayed positive invoice event must not resurrect a refunded or
+  // disputed payment while its negative webhook is still in transit.
+  ch.refunded===false&&ch.disputed===false&&ch.amount_refunded===0;
 }
