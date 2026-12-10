@@ -21,6 +21,8 @@ on:
       - 'tests/test_general_growth_lifecycle.py'
       - 'tests/test_general_plan_isolation.py'
       - 'tests/quick_daily_round_test.cjs'
+      - 'tests/general_daily_publication_test.cjs'
+      - 'tests/test_general_only_site.py'
       - 'tests/adaptive_daily_test.mjs'
       - 'tests/quiz_coach_test.cjs'
       - '*.css'
