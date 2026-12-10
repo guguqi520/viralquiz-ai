@@ -9,7 +9,7 @@ SQL=(ROOT/"supabase/migrations/20261210_general_live_paid_proof_preflight.sql").
 
 class LivePaymentProofPreflightTests(unittest.TestCase):
  def test_plpgsql_body_is_statement_terminated_before_acl(self):
-  self.assertIn("END $function$;\\n\\nREVOKE ALL",SQL)
+  self.assertTrue(SQL.split("END $function$;",1)[1].lstrip().startswith("REVOKE ALL"))
 
  def test_paid_period_and_receipt_and_attestation_all_required(self):
   s=SQL.lower()
