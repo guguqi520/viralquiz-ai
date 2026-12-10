@@ -134,38 +134,8 @@ create table native_evidence_stage.notification_inbox (
  notification_id text not null,
  event_at timestamptz not null,
  priority boolean not null,
- event_digest text not null check(event_digest ~ '^[a-f0-9]{64}
-revoke all on all functions in schema native_evidence_stage from public;
--- Also strip explicit default grants if the target database has configured them.
-do $$
-declare r text;
-begin
- foreach r in array array['anon','authenticated','service_role'] loop
-   if exists(select 1 from pg_roles where rolname=r) then
-     execute format('revoke all on schema native_evidence_stage from %I',r);
-     execute format('revoke all on all tables in schema native_evidence_stage from %I',r);
-     execute format('revoke all on all functions in schema native_evidence_stage from %I',r);
-   end if;
- end loop;
-end $$;
-commit;
-),
- key_id text not null check(key_id ~ '^[A-Za-z0-9._-]{1,64}
-revoke all on all functions in schema native_evidence_stage from public;
--- Also strip explicit default grants if the target database has configured them.
-do $$
-declare r text;
-begin
- foreach r in array array['anon','authenticated','service_role'] loop
-   if exists(select 1 from pg_roles where rolname=r) then
-     execute format('revoke all on schema native_evidence_stage from %I',r);
-     execute format('revoke all on all tables in schema native_evidence_stage from %I',r);
-     execute format('revoke all on all functions in schema native_evidence_stage from %I',r);
-   end if;
- end loop;
-end $$;
-commit;
-),
+ event_digest text not null check(event_digest ~ '^[a-f0-9]{64}$'),
+ key_id text not null check(key_id ~ '^[A-Za-z0-9._-]{1,64}$'),
  nonce bytea not null check(octet_length(nonce)=12),
  ciphertext bytea not null check(octet_length(ciphertext) between 1 and 524288),
  auth_tag bytea not null check(octet_length(auth_tag)=16),
@@ -177,55 +147,10 @@ commit;
  received_at timestamptz not null default clock_timestamp(),
  primary key(provider,source_scope,notification_id),
  unique(key_id,nonce),
- check((provider='google_play' and source_scope ~ '^projects/[a-z0-9-]+/subscriptions/[A-Za-z0-9._~-]+
-revoke all on all functions in schema native_evidence_stage from public;
--- Also strip explicit default grants if the target database has configured them.
-do $$
-declare r text;
-begin
- foreach r in array array['anon','authenticated','service_role'] loop
-   if exists(select 1 from pg_roles where rolname=r) then
-     execute format('revoke all on schema native_evidence_stage from %I',r);
-     execute format('revoke all on all tables in schema native_evidence_stage from %I',r);
-     execute format('revoke all on all functions in schema native_evidence_stage from %I',r);
-   end if;
- end loop;
-end $$;
-commit;
-
-             and notification_id ~ '^[0-9]{1,64}
-revoke all on all functions in schema native_evidence_stage from public;
--- Also strip explicit default grants if the target database has configured them.
-do $$
-declare r text;
-begin
- foreach r in array array['anon','authenticated','service_role'] loop
-   if exists(select 1 from pg_roles where rolname=r) then
-     execute format('revoke all on schema native_evidence_stage from %I',r);
-     execute format('revoke all on all tables in schema native_evidence_stage from %I',r);
-     execute format('revoke all on all functions in schema native_evidence_stage from %I',r);
-   end if;
- end loop;
-end $$;
-commit;
-)
+ check((provider='google_play' and source_scope ~ '^projects/[a-z0-9-]+/subscriptions/[A-Za-z0-9._~-]+$'
+             and notification_id ~ '^[0-9]{1,64}$')
        or (provider='apple_storekit' and source_scope='Production'
-             and notification_id ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
-revoke all on all functions in schema native_evidence_stage from public;
--- Also strip explicit default grants if the target database has configured them.
-do $$
-declare r text;
-begin
- foreach r in array array['anon','authenticated','service_role'] loop
-   if exists(select 1 from pg_roles where rolname=r) then
-     execute format('revoke all on schema native_evidence_stage from %I',r);
-     execute format('revoke all on all tables in schema native_evidence_stage from %I',r);
-     execute format('revoke all on all functions in schema native_evidence_stage from %I',r);
-   end if;
- end loop;
-end $$;
-commit;
-)),
+             and notification_id ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')),
  check(length(source_scope)<=512 and isfinite(event_at)),
  check((state='leased' and lease_id is not null and lease_until is not null)
        or (state<>'leased' and lease_id is null and lease_until is null))
@@ -237,7 +162,7 @@ create index inbox_ready on native_evidence_stage.notification_inbox(priority de
 create function native_evidence_stage.enqueue_notification(
  p_provider text,p_scope text,p_id text,p_event_at timestamptz,p_priority boolean,
  p_digest text,p_key text,p_nonce bytea,p_ciphertext bytea,p_tag bytea
-) returns text language plpgsql security invoker set search_path=pg_catalog as $
+) returns text language plpgsql security invoker set search_path=pg_catalog as $$
 declare n native_evidence_stage.notification_inbox%rowtype; inserted integer;
 begin
  if p_event_at is null or not isfinite(p_event_at) or
@@ -262,13 +187,13 @@ begin
  get diagnostics inserted=row_count;
  if inserted<>1 then raise exception 'inbox write failed'; end if;
  return 'persisted';
-end $;
+end $$;
 
 -- Claim at most one job in a short DB transaction. Do provider API/network
 -- work OUTSIDE the transaction. Only the active lease can complete the job.
 create function native_evidence_stage.claim_notification()
 returns setof native_evidence_stage.notification_inbox
-language sql security invoker set search_path=pg_catalog as $
+language sql security invoker set search_path=pg_catalog as $$
  with candidate as (
   select provider,source_scope,notification_id
   from native_evidence_stage.notification_inbox
@@ -283,7 +208,7 @@ language sql security invoker set search_path=pg_catalog as $
  from candidate c
  where (n.provider,n.source_scope,n.notification_id)=(c.provider,c.source_scope,c.notification_id)
  returning n.*;
-$;
+$$;
 
 -- Call in the same transaction as the eventual authoritative reconciliation
 -- writes. No HTTP ACK, payment, access grant, or refund reversal here.
@@ -291,7 +216,7 @@ $;
 -- review, never silently discarded. A stale worker cannot mark completion.
 create function native_evidence_stage.finish_notification(
  p_provider text,p_scope text,p_id text,p_lease uuid,p_outcome text
-) returns boolean language plpgsql security invoker set search_path=pg_catalog as $
+) returns boolean language plpgsql security invoker set search_path=pg_catalog as $$
 declare affected integer;
 begin
  if p_outcome is null or p_outcome not in ('reconciled','retry','manual_review') then
@@ -305,7 +230,7 @@ begin
    and state='leased' and lease_id=p_lease and lease_until>clock_timestamp();
  get diagnostics affected=row_count;
  return affected=1;
-end $;
+end $$;
 
 revoke all on all tables in schema native_evidence_stage from public;
 revoke all on all functions in schema native_evidence_stage from public;
