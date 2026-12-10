@@ -1,4 +1,4 @@
-"""Read-only 10-minute ViralQuiz public deployment health check.
+"""Read-only ViralQuiz public deployment health check.
 
 Checks public HTTPS assets against the LIVE published manifest.
 Does not inspect GitHub HEAD, private Premium content, databases, or keys.
@@ -92,25 +92,6 @@ def daily_workflow_health(runs: list[dict], today: date, hour: int) -> dict:
     }
 
 
-def read_daily_schedule_runs(token: str) -> list[dict]:
-    """Read GitHub metadata only. The ephemeral token is never logged."""
-    from urllib.request import Request, urlopen
-    # Scope the list to this workflow: frequent watchdog runs must not
-    # displace the daily generator's schedule history from the result page.
-    url = "https://api.github.com/repos/guguqi520/viralquiz-ai/actions/workflows/daily-ai.yml/runs?event=schedule&per_page=50"
-    headers = {
-        "Accept": "application/vnd.github+json",
-        "User-Agent": "ViralQuiz-readonly-workflow-watchdog/1.0",
-    }
-    if token:
-        headers["Authorization"] = "Bearer " + token
-    with urlopen(Request(url, headers=headers), timeout=12) as response:
-        payload = json.loads(response.read(2_000_001))
-    if not isinstance(payload, dict) or not isinstance(payload.get("workflow_runs"), list):
-        raise ValueError("Invalid GitHub scheduled run response")
-    return payload["workflow_runs"]
-
-
 def audit(fetch=download, today: date | None = None, local_hour: int | None = None) -> dict:
     manifest = json.loads(fetch("deployment.json"))
     if not isinstance(manifest, dict) or not re.fullmatch(
@@ -132,37 +113,50 @@ def audit(fetch=download, today: date | None = None, local_hour: int | None = No
     daily = json.loads(contents["daily-questions.json"])
     if not isinstance(status, dict) or not isinstance(daily, dict):
         raise ValueError("Invalid daily publication data")
-    if (status.get("schema_version") != 1 or daily.get("schema_version") != 1
+    # The public release format is schema v2. Any older or mixed daily data
+    # is rejected before the watchdog treats a site as healthy.
+    if (status.get("schema_version") != 2 or daily.get("schema_version") != 2
             or status.get("publication_id") != daily.get("publication_id")
             or status.get("date") != daily.get("date")):
         raise ValueError("Mixed or invalid daily publication")
-    if status.get("status") == "published":
-        counts = status.get("counts")
-        if not isinstance(counts, dict) or any(
-            not isinstance(daily.get(key), list)
-            or len(daily[key]) != counts.get(group)
-            for group, key in (("general", "general"), ("adult", "adult_ids"))
-        ) or daily["adult_ids"] != status.get("adult_ids") or (
-            len(set(daily["adult_ids"])) != len(daily["adult_ids"])
-        ):
-            raise ValueError("Published daily batch has mismatched question counts")
-        # A consistent manifest alone cannot prove that the day's questions
-        # actually exist in the public banks. Check those relationships too.
-        ai = json.loads(contents["ai-questions.json"])
-        ai_rows = ai.get("questions") if isinstance(ai, dict) else None
-        if not isinstance(ai_rows, list):
-            raise ValueError("Invalid public general bank")
-        counts_record = status.get("bank_counts")
-        if not isinstance(counts_record, dict) or counts_record.get("general") != len(ai_rows):
-            raise ValueError("Public general bank counts do not match daily status")
-        general_keys = [json.dumps(row, ensure_ascii=False, sort_keys=True)
-                        for row in daily["general"]]
-        if len(set(general_keys)) != len(general_keys):
-            raise ValueError("Duplicate daily general questions")
-        if any(row not in ai_rows for row in daily["general"]):
-            raise ValueError("Daily general questions missing from public bank")
-        # Adult IDs remain in historical metadata only; the 18+ bank is now
-        # private and must NEVER be downloaded by the public watchdog.
+    required_status = {"schema_version", "status", "timezone", "date",
+                       "published_at", "publication_id", "counts",
+                       "bank_counts", "general_ids"}
+    required_daily = {"schema_version", "date", "publication_id", "general"}
+    if set(status) != required_status or set(daily) != required_daily:
+        raise ValueError("Unexpected daily publication fields")
+    if status.get("status") != "published" or status.get("counts") != {"general": 5}:
+        raise ValueError("Invalid published daily batch counts")
+    rows = daily["general"]
+    if not isinstance(rows, list) or len(rows) != 5 or any(
+            not isinstance(row, list) or len(row) != 4 or
+            not isinstance(row[2], list) or len(row[2]) != 4 or
+            type(row[3]) is not int or row[3] not in range(4)
+            for row in rows):
+        raise ValueError("Invalid published daily questions")
+    publication_id = status.get("publication_id")
+    if not isinstance(publication_id, str) or not re.fullmatch(
+            r"[A-Za-z0-9_-]{1,100}", publication_id):
+        raise ValueError("Invalid daily publication identifier")
+    expected_ids = [
+        hashlib.sha256((publication_id + ":" + str(i)).encode()).hexdigest()[:24]
+        for i in range(5)
+    ]
+    if status.get("general_ids") != expected_ids:
+        raise ValueError("Invalid daily question identifiers")
+
+    ai = json.loads(contents["ai-questions.json"])
+    ai_rows = ai.get("questions") if isinstance(ai, dict) and ai.get("source") == "openai" else None
+    if not isinstance(ai_rows, list):
+        raise ValueError("Invalid public general bank")
+    if status.get("bank_counts") != {"general": len(ai_rows)}:
+        raise ValueError("Public general bank counts do not match daily status")
+    fingerprints = [json.dumps(row, ensure_ascii=False, sort_keys=True)
+                    for row in rows]
+    if len(set(fingerprints)) != len(fingerprints):
+        raise ValueError("Duplicate daily general questions")
+    if any(row not in ai_rows for row in rows):
+        raise ValueError("Daily general questions missing from public bank")
     try:
         published = datetime.strptime(status["date"], "%Y-%m-%d").date()
     except (KeyError, TypeError, ValueError) as exc:
@@ -192,28 +186,6 @@ if __name__ == "__main__":
             retired_count = probe_private_assets()
             result["retired_adult_urls_verified_unavailable"] = retired_count
             print(json.dumps(result, sort_keys=True))
-            try:
-                now_perth = datetime.now(ZoneInfo("Australia/Perth"))
-                schedule = daily_workflow_health(
-                    read_daily_schedule_runs(os.environ.get("GH_TOKEN", "")),
-                    now_perth.date(), now_perth.hour,
-                )
-                print("Daily workflow schedule health: " +
-                      json.dumps(schedule, sort_keys=True))
-                if schedule["startup_failures_today"]:
-                    print("::warning title=Daily AI scheduler startup failure::"
-                          "GitHub scheduled AI publishing had a startup_failure;"
-                          " no assumption of paid generation or publication.")
-                if schedule["no_success_after_recovery"]:
-                    print("::warning title=Daily AI schedule needs review::"
-                          "No successful scheduled daily AI run after 11 AM Perth."
-                          " Inspect Actions and the AI ledger; do not force paid retries.")
-            except Exception as exc:
-                # A GitHub API outage must not make a healthy public site fail.
-                print("::warning title=Schedule status unavailable::"
-                      "Read-only GitHub schedule inspection was unavailable ("
-                      + type(exc).__name__ + ").")
-
             if result["stale_daily_warning"]:
                 print("::warning title=ViralQuiz daily batch outdated::"
                       "Published daily batch is dated " + result["daily_date"] +

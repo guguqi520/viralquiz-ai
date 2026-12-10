@@ -1,16 +1,12 @@
-name: Watch ViralQuiz public site every 10 minutes (read only)
+name: Verify ViralQuiz public site (read only)
 
 on:
-  schedule:
-    # Offset from :00 reduces GitHub's top-of-hour scheduler congestion.
-    - cron: "7,17,27,37,47,57 * * * *"
   workflow_dispatch:
   push:
     paths:
       - ".github/workflows/site-watchdog.yml"
       - "site_watchdog.py"
       - "tests/test_site_watchdog.py"
-      - "daily_readiness.py"
       - "tests/test_daily_readiness.py"
 
 permissions:
@@ -34,8 +30,6 @@ jobs:
           python-version: '3.12'
       - name: Test watchdog offline
         run: python -m unittest tests.test_site_watchdog tests.test_daily_readiness -v
-      - name: Inspect local daily AI ledger and publication readiness (read only)
-        run: python daily_readiness.py
       - name: Verify public deployment and inspect daily scheduler (read only)
         env:
           GH_TOKEN: ${{ github.token }}
