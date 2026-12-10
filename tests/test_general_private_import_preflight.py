@@ -231,6 +231,38 @@ class PrivateImportTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "empty approved"):
             self.execute(self.root / "zero-pending.json")
 
+    def test_partial_ten_row_cohort_stages_only_one_editor_approved(self):
+        self.data["questions"] = self.data["questions"][:10]
+        self.decisions["reviews"] = self.decisions["reviews"][:10]
+        for entry in self.decisions["reviews"][1:]:
+            entry["decision"] = "PENDING"
+            for key in gate.CHECKS:
+                entry[key] = "PENDING"
+        output = self.root / "one-of-ten-private.json"
+        report = self.execute(output)
+        self.assertEqual((report["submitted"], report["approved_by_editor"],
+                          report["pending_by_editor"]), (10, 1, 9))
+        package = json.loads(output.read_text())
+        self.assertEqual(len(package["rows"]), 1)
+        self.assertEqual(package["rows"][0]["question_id"],
+                         self.decisions["reviews"][0]["question_id"])
+        self.assertTrue(package["partial_human_review"])
+        self.assertFalse(package["publication_authorized"])
+        self.assertFalse(package["membership_access_granted"])
+
+    def test_partial_cohort_mismatched_reviews_or_tampered_pending_refused(self):
+        self.data["questions"] = self.data["questions"][:20]
+        self.decisions["reviews"] = self.decisions["reviews"][:19]
+        with self.assertRaisesRegex(ValueError, "exactly match"):
+            self.execute()
+        self.data, self.decisions, self.prior = fixtures()
+        self.data["questions"] = self.data["questions"][:20]
+        self.decisions["reviews"] = self.decisions["reviews"][:20]
+        self.decisions["reviews"][5]["decision"] = "PENDING"
+        self.data["questions"][5]["explanation"][0] = "Changed answer explanation"
+        with self.assertRaisesRegex(ValueError, "Candidate changed"):
+            self.execute()
+
     def test_pending_review_still_requires_exact_candidate_hash_and_id(self):
         for item in self.decisions["reviews"]:
             item["decision"] = "PENDING"
