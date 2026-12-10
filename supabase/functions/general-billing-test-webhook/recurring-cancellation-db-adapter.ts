@@ -1,10 +1,11 @@
+import {privateServerKey} from "./private-server-key.ts";
 // Service-role-only suppression transport, no browser, no live or course grants.
 import type {CancellationLedger} from "./recurring-cancellation-ingestion.ts";
 const ROOT="https://trfnodkchvztuomvvtkm.supabase.co";
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const rpc=async(fn:string,args:Record<string,unknown>):Promise<unknown>=>{
  const url=Deno.env.get("SUPABASE_URL")??"";
- const key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")??"";
+ const key=privateServerKey();
  if(url!==ROOT||key.length<24)throw Error("Restricted TEST suppression unavailable");
  const res=await fetch(url+"/rest/v1/rpc/"+fn,{
    method:"POST",headers:{"apikey":key,"Authorization":"Bearer "+key,
