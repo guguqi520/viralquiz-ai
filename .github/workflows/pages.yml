@@ -14,6 +14,8 @@ on:
       - 'tests/visual_arcade_test.cjs'
       - 'tests/fortune_play_test.cjs'
       - 'tests/test_free_homepage_engagement.py'
+      - 'tests/test_adsense_readiness.py'
+      - 'adsense_readiness.py'
       - 'tests/test_free_library_web.py'
       - 'tests/free_library_player_test.cjs'
       - 'tests/free_round_selection_test.cjs'
