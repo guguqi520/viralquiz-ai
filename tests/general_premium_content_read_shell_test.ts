@@ -22,10 +22,12 @@ async function noContent(response:Response,status:number){
  equal(p.contentBank,"general_content");
  if(JSON.stringify(p).includes("question_en"))throw Error("Question content leaked");
 }
-Deno.test("verified user remains locked even with real-looking annual test session",async()=>{
- let calls=0;
- const result=await handleGeneralContentRead(req(action),async()=>{calls++;return user});
- equal(calls,1);await noContent(result,403);
+Deno.test("verified user with closed LIVE release is denied by independent RPC",async()=>{
+ let authCalls=0,dbCalls=0;
+ const result=await handleGeneralContentRead(req(action),async()=>{authCalls++;return user},
+   async(uid,qid)=>{dbCalls++;equal(uid,user);equal(qid,action.question_id);
+    return {ok:false,reason:"entitlement_not_available"};});
+ equal(authCalls,1);equal(dbCalls,1);await noContent(result,403);
 });
 Deno.test("anonymous request never calls Auth or returns content",async()=>{
  const result=await handleGeneralContentRead(req(action,null),async()=>{throw Error("unexpected Auth")});
@@ -54,7 +56,33 @@ Deno.test("OPTIONS correct origin works but never permits data access",async()=>
  await noContent(await handleGeneralContentRead(req(null,null,origin,"OPTIONS")),204);
  await noContent(await handleGeneralContentRead(req(null,null,"https://attacker.invalid","OPTIONS")),403);
 });
-Deno.test("legitimate test billing and all-ages content still cannot activate shell",async()=>{
- const out=await handleGeneralContentRead(req(action),async()=>user);
- await noContent(out,403);
+Deno.test("fake payment metadata cannot unlock the independent RPC",async()=>{
+ let calls=0;
+ const out=await handleGeneralContentRead(req(action),async()=>user,async()=>{calls++;return {ok:false,reason:"entitlement_not_available"}});
+ equal(calls,1);await noContent(out,403);
+});
+Deno.test("independent verified server result projects questions without answers",async()=>{
+ const returned={ok:true,question:{question_id:action.question_id,
+  question_en:"Which option?",question_zh:"Question",options_en:["A","B","C","D"],
+  options_zh:["甲","乙","丙","丁"],hints_en:[],hints_zh:[],
+  correct_index:2,secret_key:"DO-NOT-SEND"}};
+ const out=await handleGeneralContentRead(req(action),async()=>user,async()=>returned);
+ equal(out.status,200);
+ const payload=await out.json();
+ equal(payload.contentDelivered,true);
+ equal(payload.entitlementGranted,false);
+ equal(payload.question.question_en,"Which option?");
+ equal(payload.question.correct_index,undefined);
+ equal(payload.question.secret_key,undefined);
+});
+Deno.test("malformed or unavailable private RPC never delivers content",async()=>{
+ const errs=[{ok:true,question:{question_id:"gq-forged-00001",question_en:"x",options_en:["A","B","C","D"]}},
+   {ok:true,question:{question_id:action.question_id,question_en:"x",options_en:["A"]}},
+   {ok:true},null];
+ for(const result of errs){
+  const out=await handleGeneralContentRead(req(action),async()=>user,async()=>result);
+  await noContent(out,503);
+ }
+ const down=await handleGeneralContentRead(req(action),async()=>user,async()=>{throw Error("db offline")});
+ await noContent(down,503);
 });
