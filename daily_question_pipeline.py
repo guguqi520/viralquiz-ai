@@ -276,7 +276,9 @@ limit safety policy content filter moderation refusal blocked rejected quota
 insufficient credit balance exhausted billing hard spend project organization usage
 service tier access denied permission authentication api key partial incomplete
 structured validate malformed status size too large overloaded resource unavailable
-parsing parse unexpected serialization deserialize serializing engine retry
+parsing parse unexpected serialization deserialize serializing engine retry prompt
+violation generate generated encoding constraint deadline processing upstream backend
+capacity decode decoder decoder_error circuit breaker tool execution system
 """.split())
 _PROVIDER_MESSAGE_HINTS = {
     "json": r"\bjson\b", "schema": r"\bschema\b", "context": r"\bcontext\b",
@@ -294,6 +296,9 @@ _PROVIDER_MESSAGE_HINTS = {
     "validation": r"\bvalidat(?:e|ed|ion|ing)\b",
     "parse": r"\b(?:pars(?:e|ed|ing)|decod(?:e|ed|ing))\b",
     "structured": r"\bstructured\b", "retry": r"\b(?:retry|try again)\b",
+    "prompt": r"\bprompt\b", "constraint": r"\bconstraint",
+    "processing": r"\bprocessing\b", "upstream": r"\b(?:upstream|backend)\b",
+    "encoding": r"\bencod(?:e|ed|ing)\b",
 }
 
 
