@@ -13,7 +13,8 @@ class LivePortalNoChargeTests(unittest.TestCase):
   for fragment in (
    "GENERAL_LIVE_CUSTOMER_PORTAL_ENABLED",
    "subscription_management_not_released",
-   "GENERAL_LIVE_CUSTOMER_PORTAL_CONFIG_ID",
+   'const PORTAL_CONFIG="bpc_1Ul6FD6Y3OnFo1tHbZFVvrke";',
+   "const configId=PORTAL_CONFIG;",
    'GENERAL_STRIPE_LIVE_SECRET_KEY',
    '"/auth/v1/user"',
    "/rest/v1/rpc/vq_general_live_portal_customer_lookup_v1",
@@ -36,6 +37,8 @@ class LivePortalNoChargeTests(unittest.TestCase):
   self.assertEqual(EDGE.count("stripe.billingPortal.sessions.create("),1)
  def test_stripe_live_subscription_scope_uses_exact_catalog(self):
   self.assertIn('row(f.subscription_update).enabled===false',POLICY)
+  self.assertIn('c.default_return_url===ORIGIN+"/member-login.html"',POLICY)
+  self.assertIn('row(c.business_profile).privacy_policy_url===ORIGIN+"/privacy.html"',POLICY)
   self.assertIn('cancel.mode==="at_period_end"',POLICY)
   self.assertIn('c.livemode===true',POLICY)
   self.assertIn('sub.livemode!==true',POLICY)
