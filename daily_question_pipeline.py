@@ -166,8 +166,10 @@ def api_payload(instructions: str, value: object, schema: dict,
 
 
 def response_body(response: dict) -> dict:
+    if response.get("status") == "incomplete":
+        raise quality.QualityError("ai_response_incomplete")
     if response.get("status") != "completed":
-        raise ValueError("Incomplete AI response")
+        raise quality.QualityError("ai_response_not_completed")
     chunks = [part.get("text", "") for item in response.get("output", [])
               for part in item.get("content", []) if part.get("type") == "output_text"]
     value = json.loads("".join(chunks))
@@ -402,7 +404,7 @@ class DailyPipeline:
                     {"day": day, "variant": batch_key, "count": count,
                      "prior_stems": [row.get("question", []) for row in sample],
                      "recent_failures": dict(rejected.most_common(8))},
-                    GENERATION_SCHEMA, "daily_candidates", 6500))
+                    GENERATION_SCHEMA, "daily_candidates", 12000 if tier == "premium" else 6500))
                 candidates = generated.get("questions")
                 if not isinstance(candidates, list) or not 1 <= len(candidates) <= count:
                     raise ValueError("Invalid candidate count")
@@ -422,7 +424,7 @@ class DailyPipeline:
                     continue
                 blind_body, blind_id = self.ai.invoke("blind", tier, api_payload(
                     BLIND_INSTRUCTIONS, quality.blind_review_input(structurally_valid),
-                    quality.BLIND_REVIEW_SCHEMA, "independent_solver", 4200))
+                    quality.BLIND_REVIEW_SCHEMA, "independent_solver", 8000 if tier == "premium" else 4200))
                 blind = quality.validate_blind_results(blind_body, structurally_valid)
                 solved = [row for row in structurally_valid if blind[row["id"]]["passed"]]
                 for row in structurally_valid:
@@ -433,7 +435,7 @@ class DailyPipeline:
                     continue
                 reviewed_body, editorial_id = self.ai.invoke("editorial", tier, api_payload(
                     EDITORIAL_INSTRUCTIONS, quality.editorial_review_input(solved),
-                    quality.EDITORIAL_REVIEW_SCHEMA, "publication_quality", 4200))
+                    quality.EDITORIAL_REVIEW_SCHEMA, "publication_quality", 6500 if tier == "premium" else 4200))
                 editorial = quality.validate_editorial_results(reviewed_body, solved)
                 accepted_now = 0
                 for row in solved:
