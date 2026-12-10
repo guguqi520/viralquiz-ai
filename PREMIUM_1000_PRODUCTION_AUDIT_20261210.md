@@ -91,6 +91,15 @@ These are **launch gates**, not unfinished editorial signatures. Do not set rele
 - After successful Deno/Python CI, deployed `general-live-checkout` Edge **v10** and `general-live-webhook` Edge **v29**. Both ACTIVE with the new consent guards. The production preflight still reports exactly **7** real blockers, **1,054** editor signatures, **0** published Premium questions, **0** verified Live paid events, content and billing release **false**. Stripe Live plan prices remain inactive and Live Webhook disabled.
 - No live charge, user purchase, refund, price activation, webhook activation, member grant, schedule restart or new automatic task was performed.
 
+## Existing-subscriber self-service backend — 10 December 2026
+
+- [PR #118](https://github.com/guguqi520/viralquiz-ai/pull/118) merged. Both **disposable PostgreSQL ownership fixtures** and **offline Deno/billing CI** passed; main-branch PostgreSQL, release-lane QA and billing CI subsequently passed.
+- Installed a restricted `public.vq_general_live_portal_customer_lookup_v1(uuid)` in the Sydney production DB. It only returns an existing Stripe Customer binding for the exact owner if a monthly/annual Live Checkout, recorded subscription and verified paid period match the one merchant account. Anonymous and normal authenticated database roles cannot execute the RPC; only service_role can. A fake/unbound user was independently denied.
+- Deployed `general-live-customer-portal` Supabase Edge **v1**, verified ACTIVE and **default OFF** through `GENERAL_LIVE_CUSTOMER_PORTAL_ENABLED`. Its separate account/customer/subscription/provider checks and URL filter ensure no browser-supplied Stripe customer identifier, no payment/Checkout creation, no subscription price switching and no member grant. When later enabled by explicit operator approval it will permit existing paid subscribers to cancel at the period end even if **new Checkout sales have been paused**.
+- Stripe Live still has **0 Billing Portal configurations**, hence the new endpoint is not launch-ready; no Stripe Live portal session was created. A restricted Live portal configuration and operator-controlled Edge secret must be set and verified separately before customer use.
+- Connected Stripe Account still has no verified private **support email** for billing (a previous mailbox used for authentication or TEST purchases is not automatically approved as a public customer-service contact). Final legal selling identity and terms signoff remain outstanding.
+- Production preflight still reports **7** launch blockers, 1,054 signed/staged and 0 published Premium puzzles, 0 verified Live paid events, both release controls false. No Live prices, Webhook, new sales or memberships were opened.
+
 ## Next work — preserve the three parallel lanes
 
 1. **Content and game quality:** improve reasoning diversity and adaptive play using the already signed bank, assess the concentrated numerical templates; keep all publication flags OFF.
