@@ -128,6 +128,21 @@ class GeneralTestConsoleTests(unittest.TestCase):
         self.assertIn('d.database.production_content_enabled!==false',SCRIPT)
         self.assertNotIn('checkout.sessions.create',SCRIPT)
 
+    def test_delivery_audit_source_is_versioned_and_rejects_unauthorized_users(self):
+        server=(ROOT/"supabase/functions/general-test-delivery-audit/index.js").read_text()
+        for required in (
+            'auth/v1/user', 'GENERAL_TEST_ALLOWED_USER_ID',
+            'GENERAL_STRIPE_TEST_SECRET_KEY', 'sk_test_',
+            'vq_general_test_delivery_snapshot_v1',
+            'production_billing_enabled!==false',
+            'production_content_enabled!==false',
+            'real_delivery_proven:false',
+            'configured_event_count',
+        ):
+            self.assertIn(required,server)
+        self.assertNotIn('checkout.sessions.create',server)
+        self.assertNotIn('production_membership_granted:true',server)
+
     def test_customer_action_is_single_shot_and_payment_never_created(self):
         self.assertIn('confirm(',SCRIPT)
         self.assertIn('"prepare_test_customer"',SCRIPT)
