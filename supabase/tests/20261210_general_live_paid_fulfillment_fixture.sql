@@ -285,7 +285,7 @@ SELECT general_billing.stage_live_reconciled_event(
 SELECT general_billing.stage_live_reconciled_event(
  'evt_TrialRefund','charge.refunded',statement_timestamp()-interval '1 minute',
  '00000000-0000-4000-8000-000000000004','cus_TrialCase',
- NULL,NULL,'cs_live_TrialCase',NULL,NULL,NULL,'refund');
+ NULL,NULL,'cs_live_TrialCase',NULL,NULL,NULL,NULL,'refund');
 
 UPDATE general_content.release_control SET enabled=true WHERE singleton;
 UPDATE general_billing.release_control SET enabled=true WHERE singleton;
