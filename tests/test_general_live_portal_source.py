@@ -1,5 +1,6 @@
 """Live subscription self-service must remain independently gated and owner-only."""
 from pathlib import Path
+import json
 import unittest
 ROOT=Path(__file__).resolve().parents[1]
 EDGE=(ROOT/"supabase/functions/general-live-customer-portal/index.ts").read_text()
@@ -7,13 +8,15 @@ POLICY=(ROOT/"supabase/functions/general-live-customer-portal/policy.ts").read_t
 MIGRATION=(ROOT/"supabase/migrations/20261210_general_live_portal_owner_lookup_v1.sql").read_text()
 WF=(ROOT/".github/workflows/general-billing-contract.yml").read_text()
 CFG=(ROOT/"supabase/config.toml").read_text()
+OBS=json.loads((ROOT/"supabase/general-live-provider-observation.json").read_text())
 
 class LivePortalNoChargeTests(unittest.TestCase):
  def test_default_off_and_strict_identity_check(self):
   for fragment in (
    "GENERAL_LIVE_CUSTOMER_PORTAL_ENABLED",
    "subscription_management_not_released",
-   "GENERAL_LIVE_CUSTOMER_PORTAL_CONFIG_ID",
+   'const PORTAL_CONFIG="bpc_1Ul6FD6Y3OnFo1tHbZFVvrke";',
+   "const configId=PORTAL_CONFIG;",
    'GENERAL_STRIPE_LIVE_SECRET_KEY',
    '"/auth/v1/user"',
    "/rest/v1/rpc/vq_general_live_portal_customer_lookup_v1",
@@ -36,6 +39,8 @@ class LivePortalNoChargeTests(unittest.TestCase):
   self.assertEqual(EDGE.count("stripe.billingPortal.sessions.create("),1)
  def test_stripe_live_subscription_scope_uses_exact_catalog(self):
   self.assertIn('row(f.subscription_update).enabled===false',POLICY)
+  self.assertIn('c.default_return_url===ORIGIN+"/member-login.html"',POLICY)
+  self.assertIn('row(c.business_profile).privacy_policy_url===ORIGIN+"/privacy.html"',POLICY)
   self.assertIn('cancel.mode==="at_period_end"',POLICY)
   self.assertIn('c.livemode===true',POLICY)
   self.assertIn('sub.livemode!==true',POLICY)
@@ -61,6 +66,21 @@ class LivePortalNoChargeTests(unittest.TestCase):
   # A previous paying member must be able to cancel if new sales are paused.
   self.assertNotIn('general_billing.release_control',MIGRATION)
   self.assertNotIn('general_content.release_control',MIGRATION)
+ def test_live_portal_is_independently_observed_and_cannot_launch_payments(self):
+  portal=OBS["portal_config"]
+  self.assertEqual(OBS["environment"],"live")
+  self.assertEqual(portal["portal_configuration_id"],"bpc_1Ul6FD6Y3OnFo1tHbZFVvrke")
+  self.assertTrue(portal["active"])
+  self.assertTrue(portal["livemode"])
+  self.assertTrue(portal["invoice_history"])
+  self.assertTrue(portal["payment_method_update"])
+  self.assertTrue(portal["subscription_cancel"])
+  self.assertEqual(portal["subscription_cancel_mode"],"at_period_end")
+  self.assertFalse(portal["subscription_update"])
+  self.assertFalse(portal["customer_update"])
+  self.assertFalse(portal["final_terms_link_configured"])
+  self.assertIn("GENERAL_LIVE_CUSTOMER_PORTAL_ENABLED",EDGE)
+  self.assertNotIn("stripe.checkout.sessions.create(",EDGE)
  def test_ci_entry_and_deno_source(self):
   self.assertIn('[functions.general-live-customer-portal]\nverify_jwt = false',CFG)
   self.assertIn('deno check supabase/functions/general-live-customer-portal/index.ts',WF)

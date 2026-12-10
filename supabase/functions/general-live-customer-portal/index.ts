@@ -10,6 +10,8 @@ import {
 } from "./policy.ts";
 const BASE="https://trfnodkchvztuomvvtkm.supabase.co";
 const PUB="sb_publishable_y7LQ7UOlEN2Iwi_PD_7stg_julwZr0i";
+// An independently verified Live Stripe configuration, not a secret or input.
+const PORTAL_CONFIG="bpc_1Ul6FD6Y3OnFo1tHbZFVvrke";
 const UUID=/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
 const HEADERS={
  "Content-Type":"application/json","Cache-Control":"private, no-store",
@@ -101,7 +103,7 @@ Deno.serve(async req=>{
  catch{return reply(503,"billing_ownership_unavailable")}
  if(!customerId)return reply(404,"verified_live_subscription_not_found");
  const key=Deno.env.get("GENERAL_STRIPE_LIVE_SECRET_KEY")??"";
- const configId=Deno.env.get("GENERAL_LIVE_CUSTOMER_PORTAL_CONFIG_ID")??"";
+ const configId=PORTAL_CONFIG;
  if(!(key.startsWith("sk_live_")||key.startsWith("rk_live_"))||
     !/^bpc_[A-Za-z0-9]+$/.test(configId))
   return reply(503,"billing_portal_not_configured");
