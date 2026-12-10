@@ -118,6 +118,16 @@ class GeneralTestConsoleTests(unittest.TestCase):
         self.assertIn('data?.payment_created!==false',SCRIPT)
         self.assertNotIn('checkout.sessions.create',SCRIPT)
 
+    def test_readonly_test_webhook_delivery_audit_requires_login(self):
+        self.assertIn('id="delivery-audit-check"',PAGE)
+        self.assertIn('id="delivery-audit-status"',PAGE)
+        self.assertIn('"general-test-delivery-audit"',SCRIPT)
+        self.assertIn('currentSessionToken()',SCRIPT)
+        self.assertIn('d.real_delivery_proven!==false',SCRIPT)
+        self.assertIn('d.database.production_billing_enabled!==false',SCRIPT)
+        self.assertIn('d.database.production_content_enabled!==false',SCRIPT)
+        self.assertNotIn('checkout.sessions.create',SCRIPT)
+
     def test_customer_action_is_single_shot_and_payment_never_created(self):
         self.assertIn('confirm(',SCRIPT)
         self.assertIn('"prepare_test_customer"',SCRIPT)
