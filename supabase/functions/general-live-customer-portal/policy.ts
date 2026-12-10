@@ -33,6 +33,8 @@ export function validPortalConfig(v:unknown,configuredId:string):boolean{
  const c=row(v),f=row(c.features),cancel=row(f.subscription_cancel);
  return id(configuredId,"bpc_")&&c.id===configuredId&&
   c.object==="billing_portal.configuration"&&c.livemode===true&&c.active===true&&
+  c.default_return_url===ORIGIN+"/member-login.html"&&
+  row(c.business_profile).privacy_policy_url===ORIGIN+"/privacy.html"&&
   row(f.invoice_history).enabled===true&&
   row(f.payment_method_update).enabled===true&&
   cancel.enabled===true&&cancel.mode==="at_period_end"&&
