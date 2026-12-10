@@ -6,7 +6,7 @@ const START=Date.parse("2026-12-01T00:00:00Z")/1000;
 function assert(v:unknown,msg="assertion failed"):asserts v{if(!v)throw Error(msg);}
 function fixture(annual=false){
  const p=annual?"general_premium_annual":"general_premium_monthly",price=annual?"price_1Ukjbp6Y3OnFo1tHLn93KS8w":"price_1Ukjbn6Y3OnFo1tHtILgD77t";
- const product=annual?"prod_VmICF9hA8gtdYN":"prod_VmIBKMsCRI59Iw",amount=annual?7999:999;
+ const product=annual?"prod_VmICF9hA8gtdYN":"prod_VmIBKMsCRI59Iw",amount=annual?7999:999,tax=annual?727:91;
  const end=Date.parse(annual?"2027-12-01T00:00:00Z":"2027-01-01T00:00:00Z")/1000;
  const scope={content_bank:"general_content",adult_access:"false"},meta={...scope,viralquiz_plan_id:p};
  const parent={type:"subscription_details",subscription_details:{subscription:S}};
@@ -16,18 +16,18 @@ function fixture(annual=false){
  const values={
  account:{id:LIVE_ACCOUNT},
  invoice:{...snapshot,collection_method:"charge_automatically",billing_reason:"subscription_cycle",currency:"aud",
- amount_due:amount,amount_paid:amount,amount_remaining:0,amount_overpaid:0,subtotal:amount,total:amount,total_taxes:[],total_discount_amounts:[],automatic_tax:{enabled:false}},
+ amount_due:amount,amount_paid:amount,amount_remaining:0,amount_overpaid:0,subtotal:amount,total:amount,total_taxes:[{amount:tax,tax_behavior:"inclusive"}],total_discount_amounts:[],amount_shipping:0,total_excluding_tax:amount-tax,subtotal_excluding_tax:amount-tax,automatic_tax:{enabled:true,status:"complete",liability:{type:"self"}}},
  subscription:{id:S,livemode:true,status:"active",customer:C,canceled_at:null,cancel_at_period_end:false,pause_collection:null,
  metadata:{...meta,environment:"live",viralquiz_user_id:USER},items:{has_more:false,data:[{id:"si_Fixture",price:priceRef,quantity:1,current_period_start:START,current_period_end:end}]}},
  customer:{id:C,livemode:true,deleted:false,metadata:{...scope,environment:"live",viralquiz_user_id:USER}},
  binding:{user_id:USER,stripe_customer_id:C,stripe_account_id:LIVE_ACCOUNT},
  subBinding:{user_id:USER,stripe_customer_id:C,stripe_subscription_id:S,stripe_price_id:price,plan_id:p,adult_access:false,stripe_checkout_id:"cs_live_Fixture"},
- lines:{has_more:false,data:[{livemode:true,amount,quantity:1,currency:"aud",period:{start:START,end},
+ lines:{has_more:false,data:[{livemode:true,amount,quantity:1,currency:"aud",discount_amounts:[],taxes:[{amount:tax,tax_behavior:"inclusive"}],period:{start:START,end},
  pricing:{price_details:{price,product}},parent:{type:"subscription_item_details",subscription_item_details:{subscription:S,subscription_item:"si_Fixture",proration:false}}}]},
  payments:{has_more:false,data:[{livemode:true,invoice:I,status:"paid",amount_paid:amount,currency:"aud",payment:{type:"payment_intent",payment_intent:PI}}]},
  intent:{id:PI,livemode:true,status:"succeeded",customer:C,capture_method:"automatic",currency:"aud",amount,amount_received:amount,latest_charge:CH},
  charge:{id:CH,livemode:true,status:"succeeded",paid:true,captured:true,refunded:false,disputed:false,amount_refunded:0,amount,amount_captured:amount,currency:"aud",customer:C,payment_intent:PI,payment_method_details:{type:"card"},created:START},
- price:{...priceRef,livemode:true,active:false,type:"recurring",billing_scheme:"per_unit",currency:"aud",unit_amount:amount,tax_behavior:"unspecified",recurring:{interval:annual?"year":"month",interval_count:1,usage_type:"licensed"},metadata:meta},
+ price:{...priceRef,livemode:true,active:false,type:"recurring",billing_scheme:"per_unit",currency:"aud",unit_amount:amount,tax_behavior:"inclusive",recurring:{interval:annual?"year":"month",interval_count:1,usage_type:"licensed"},metadata:meta},
  product:{id:product,livemode:true,active:false,metadata:meta}
  };
  const read=(k:keyof typeof values)=>async()=>structuredClone(values[k]);
@@ -50,6 +50,8 @@ for(const annual of [false,true]){
    f=>{f.event.livemode=false},f=>{Object.assign(f.event,{account:"acct_Other"})},
    f=>{f.values.account.id="acct_Other"},f=>{f.values.invoice.amount_paid=0},
    f=>{f.values.invoice.billing_reason="manual"},f=>{Object.assign(f.values.invoice,{total_taxes:[{amount:1}]})},
+   f=>{f.values.invoice.automatic_tax.status="failed"},f=>{f.values.invoice.automatic_tax.enabled=false},
+   f=>{f.values.price.tax_behavior="exclusive"},
    f=>{Object.assign(f.values.invoice,{total_discount_amounts:null})},
    f=>{f.values.subBinding.stripe_checkout_id="cs_test_Fixture"},f=>{f.values.subBinding.stripe_subscription_id="sub_Other"},
    f=>{f.values.binding.user_id="other"},f=>{f.values.customer.metadata.viralquiz_user_id="other"},

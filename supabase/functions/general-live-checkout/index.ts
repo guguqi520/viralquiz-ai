@@ -101,7 +101,8 @@ Deno.serve(async(req:Request)=>{
   if(!endpoint||!required.every(e=>endpoint.enabled_events.includes(e)||endpoint.enabled_events.includes("*")))
    return answer(503,"live_webhook_not_ready");
   const price=await stripe.prices.retrieve(ready.price_id as string);
-  if(!price.livemode||!price.active||price.currency!=="aud"||price.unit_amount!==ready.amount_minor)
+  if(!price.livemode||!price.active||price.currency!=="aud"||price.unit_amount!==ready.amount_minor||
+     price.tax_behavior!=="inclusive")
    return answer(503,"live_price_not_active");
   const mode=data.plan_id==="general_pass_3d"?"payment":"subscription";
   if((mode==="payment"&&price.type!=="one_time")||(mode==="subscription"&&price.type!=="recurring"))
@@ -133,6 +134,10 @@ Deno.serve(async(req:Request)=>{
   }
   const session=await stripe.checkout.sessions.create({
    customer:customerId,mode,line_items:[{price:ready.price_id as string,quantity:1}],
+   // Stripe applies the customer's local tax inside the advertised gross price.
+   // Existing customers must have the Checkout billing address saved for tax.
+   automatic_tax:{enabled:true,liability:{type:"self"}},
+   billing_address_collection:"required",customer_update:{address:"auto"},
    success_url:ORIGIN+"/?checkout=success&session_id={CHECKOUT_SESSION_ID}",
    cancel_url:ORIGIN+"/?checkout=cancelled",
    client_reference_id:user.id,
@@ -144,10 +149,12 @@ Deno.serve(async(req:Request)=>{
   },{
    // Stable for one first-money checkout per verified editor; no silent
    // duplicated charge sessions from accidental retries or page reloads.
-   idempotencyKey:"vq-first-live-three-day-"+user.id
+   idempotencyKey:"vq-first-live-three-day-"+user.id+"-inclusive-tax-v1"
   });
   if(session.livemode!==true||!session.id.startsWith("cs_live_")||!session.url||
-     session.consent_collection?.terms_of_service!=="required")
+     session.consent_collection?.terms_of_service!=="required"||
+     session.automatic_tax?.enabled!==true||session.automatic_tax?.status==="failed"||
+     session.billing_address_collection!=="required")
    return answer(503,"live_session_invalid");
   const saved=await rpc({p_user_id:user.id,p_plan_id:data.plan_id,p_customer_id:customerId,p_checkout_id:session.id});
   if(saved.ok!==true||saved.reserved!==true)return answer(503,"checkout_order_binding_failed");

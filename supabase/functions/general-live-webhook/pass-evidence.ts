@@ -5,6 +5,7 @@
  */
 import type Stripe from "npm:stripe@22.0.0";
 import {directLiveEvent,LIVE_ACCOUNT} from "./transport.ts";
+import {verifiedInclusiveCheckoutTax} from "./inclusive-tax.ts";
 
 export const PASS_PLAN="general_pass_3d";
 export const PASS_PRICE="price_1Ukjbl6Y3OnFo1tHua6zVpMY";
@@ -76,15 +77,12 @@ export async function reconcileLivePassEvidence(
   if(row(await provider.account()).id!==LIVE_ACCOUNT)return blocked("merchant_mismatch");
   const s=row(await provider.session(snapshot.id));
   const customerId=objectId(s.customer),intentId=objectId(s.payment_intent),userId=s.client_reference_id;
-  const totals=row(s.total_details);
   if(s.id!==snapshot.id||s.object!=="checkout.session"||s.livemode!==true||
      s.status!=="complete"||s.mode!=="payment"||s.payment_status!=="paid"||
      !id(customerId,"cus_")||!id(intentId,"pi_")||!uuid(userId)||
      !same(snapshot.customer,customerId)||!same(snapshot.payment_intent,intentId)||
      !planScope(s.metadata)||row(s.metadata).environment!=="live"||
-     s.amount_subtotal!==AMOUNT||s.amount_total!==AMOUNT||s.currency!=="aud"||
-     totals.amount_discount!==0||totals.amount_shipping!==0||totals.amount_tax!==0||
-     row(s.automatic_tax).enabled!==false)return blocked("checkout_mismatch");
+     s.amount_total!==AMOUNT||s.currency!=="aud")return blocked("checkout_mismatch");
   const [bindingValue,reservationValue]=await Promise.all([
    ownership.binding(customerId),ownership.reservation(snapshot.id)]);
   const binding=row(bindingValue),reservation=row(reservationValue);
@@ -102,11 +100,10 @@ export async function reconcileLivePassEvidence(
    return blocked("checkout_line_count");
   const line=row(page.data[0]);
   if(row(line.price).id!==PASS_PRICE||!same(row(line.price).product,PASS_PRODUCT)||
-     line.quantity!==1||line.currency!=="aud"||line.amount_subtotal!==AMOUNT||line.amount_total!==AMOUNT||
-     line.amount_discount!==0||line.amount_tax!==0)return blocked("checkout_line_mismatch");
+     !verifiedInclusiveCheckoutTax(s,line,AMOUNT))return blocked("checkout_line_mismatch");
   if(p.id!==PASS_PRICE||p.livemode!==true||p.active!==true||
      !same(p.product,PASS_PRODUCT)||p.type!=="one_time"||p.recurring!==null||
-     p.billing_scheme!=="per_unit"||p.tax_behavior!=="unspecified"||p.currency!=="aud"||
+     p.billing_scheme!=="per_unit"||p.tax_behavior!=="inclusive"||p.currency!=="aud"||
      p.unit_amount!==AMOUNT||!planScope(p.metadata)||
      product.id!==PASS_PRODUCT||product.livemode!==true||product.active!==true||!planScope(product.metadata))
    return blocked("catalog_mismatch");

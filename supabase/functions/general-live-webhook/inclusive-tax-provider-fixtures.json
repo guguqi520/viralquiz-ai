@@ -1,0 +1,255 @@
+{
+  "kind": "sanitized_live_invoice_previews_no_invoice_or_payment_created",
+  "AU": {
+    "general_pass_3d": {
+      "automatic_tax": {
+        "disabled_reason": null,
+        "enabled": true,
+        "liability": {
+          "type": "self"
+        },
+        "provider": "stripe",
+        "status": "complete"
+      },
+      "currency": "aud",
+      "subtotal": 299,
+      "subtotal_excluding_tax": 272,
+      "total": 299,
+      "total_excluding_tax": 272,
+      "total_discount_amounts": [],
+      "total_taxes": [
+        {
+          "amount": 27,
+          "tax_behavior": "inclusive",
+          "tax_rate_details": {
+            "tax_rate": "txr_SanitizedProviderFixture"
+          },
+          "taxability_reason": "standard_rated",
+          "taxable_amount": 272,
+          "type": "tax_rate_details"
+        }
+      ],
+      "shipping_cost": null,
+      "lines": {
+        "has_more": false,
+        "data": [
+          {
+            "amount": 299,
+            "subtotal": 272,
+            "quantity": 1,
+            "currency": "aud",
+            "pricing": {
+              "price_details": {
+                "price": "price_1Ukjbl6Y3OnFo1tHua6zVpMY",
+                "product": "prod_VmIBZ66BrEcaJe"
+              },
+              "type": "price_details",
+              "unit_amount_decimal": "299"
+            },
+            "discount_amounts": [],
+            "taxes": [
+              {
+                "amount": 27,
+                "tax_behavior": "inclusive",
+                "tax_rate_details": {
+                  "tax_rate": "txr_SanitizedProviderFixture"
+                },
+                "taxability_reason": "standard_rated",
+                "taxable_amount": 272,
+                "type": "tax_rate_details"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "general_premium_monthly": {
+      "automatic_tax": {
+        "disabled_reason": null,
+        "enabled": true,
+        "liability": {
+          "type": "self"
+        },
+        "provider": "stripe",
+        "status": "complete"
+      },
+      "currency": "aud",
+      "subtotal": 999,
+      "subtotal_excluding_tax": 908,
+      "total": 999,
+      "total_excluding_tax": 908,
+      "total_discount_amounts": [],
+      "total_taxes": [
+        {
+          "amount": 91,
+          "tax_behavior": "inclusive",
+          "tax_rate_details": {
+            "tax_rate": "txr_SanitizedProviderFixture"
+          },
+          "taxability_reason": "standard_rated",
+          "taxable_amount": 908,
+          "type": "tax_rate_details"
+        }
+      ],
+      "shipping_cost": null,
+      "lines": {
+        "has_more": false,
+        "data": [
+          {
+            "amount": 999,
+            "subtotal": 908,
+            "quantity": 1,
+            "currency": "aud",
+            "pricing": {
+              "price_details": {
+                "price": "price_1Ukjbn6Y3OnFo1tHtILgD77t",
+                "product": "prod_VmIBKMsCRI59Iw"
+              },
+              "type": "price_details",
+              "unit_amount_decimal": "999"
+            },
+            "discount_amounts": [],
+            "taxes": [
+              {
+                "amount": 91,
+                "tax_behavior": "inclusive",
+                "tax_rate_details": {
+                  "tax_rate": "txr_SanitizedProviderFixture"
+                },
+                "taxability_reason": "standard_rated",
+                "taxable_amount": 908,
+                "type": "tax_rate_details"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "general_premium_annual": {
+      "automatic_tax": {
+        "disabled_reason": null,
+        "enabled": true,
+        "liability": {
+          "type": "self"
+        },
+        "provider": "stripe",
+        "status": "complete"
+      },
+      "currency": "aud",
+      "subtotal": 7999,
+      "subtotal_excluding_tax": 7272,
+      "total": 7999,
+      "total_excluding_tax": 7272,
+      "total_discount_amounts": [],
+      "total_taxes": [
+        {
+          "amount": 727,
+          "tax_behavior": "inclusive",
+          "tax_rate_details": {
+            "tax_rate": "txr_SanitizedProviderFixture"
+          },
+          "taxability_reason": "standard_rated",
+          "taxable_amount": 7272,
+          "type": "tax_rate_details"
+        }
+      ],
+      "shipping_cost": null,
+      "lines": {
+        "has_more": false,
+        "data": [
+          {
+            "amount": 7999,
+            "subtotal": 7272,
+            "quantity": 1,
+            "currency": "aud",
+            "pricing": {
+              "price_details": {
+                "price": "price_1Ukjbp6Y3OnFo1tHLn93KS8w",
+                "product": "prod_VmICF9hA8gtdYN"
+              },
+              "type": "price_details",
+              "unit_amount_decimal": "7999"
+            },
+            "discount_amounts": [],
+            "taxes": [
+              {
+                "amount": 727,
+                "tax_behavior": "inclusive",
+                "tax_rate_details": {
+                  "tax_rate": "txr_SanitizedProviderFixture"
+                },
+                "taxability_reason": "standard_rated",
+                "taxable_amount": 7272,
+                "type": "tax_rate_details"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "NZ": {
+    "general_pass_3d": {
+      "automatic_tax": {
+        "disabled_reason": null,
+        "enabled": true,
+        "liability": {
+          "type": "self"
+        },
+        "provider": "stripe",
+        "status": "complete"
+      },
+      "currency": "aud",
+      "subtotal": 299,
+      "subtotal_excluding_tax": 299,
+      "total": 299,
+      "total_excluding_tax": 299,
+      "total_discount_amounts": [],
+      "total_taxes": [
+        {
+          "amount": 0,
+          "tax_behavior": "inclusive",
+          "tax_rate_details": {
+            "tax_rate": "txr_SanitizedProviderFixture"
+          },
+          "taxability_reason": "not_collecting",
+          "taxable_amount": 0,
+          "type": "tax_rate_details"
+        }
+      ],
+      "shipping_cost": null,
+      "lines": {
+        "has_more": false,
+        "data": [
+          {
+            "amount": 299,
+            "subtotal": 299,
+            "quantity": 1,
+            "currency": "aud",
+            "pricing": {
+              "price_details": {
+                "price": "price_1Ukjbl6Y3OnFo1tHua6zVpMY",
+                "product": "prod_VmIBZ66BrEcaJe"
+              },
+              "type": "price_details",
+              "unit_amount_decimal": "299"
+            },
+            "discount_amounts": [],
+            "taxes": [
+              {
+                "amount": 0,
+                "tax_behavior": "inclusive",
+                "tax_rate_details": {
+                  "tax_rate": "txr_SanitizedProviderFixture"
+                },
+                "taxability_reason": "not_collecting",
+                "taxable_amount": 0,
+                "type": "tax_rate_details"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

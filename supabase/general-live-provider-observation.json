@@ -16,7 +16,9 @@
       "interval": null,
       "active": true,
       "livemode": true,
-      "tax_behavior": "inclusive"
+      "tax_behavior": "inclusive",
+      "product_active": true,
+      "product_tax_code": "txcd_10000000"
     },
     {
       "plan_id": "general_premium_monthly",
@@ -28,7 +30,9 @@
       "interval": "month",
       "active": true,
       "livemode": true,
-      "tax_behavior": "inclusive"
+      "tax_behavior": "inclusive",
+      "product_active": true,
+      "product_tax_code": "txcd_10000000"
     },
     {
       "plan_id": "general_premium_annual",
@@ -40,7 +44,9 @@
       "interval": "year",
       "active": true,
       "livemode": true,
-      "tax_behavior": "inclusive"
+      "tax_behavior": "inclusive",
+      "product_active": true,
+      "product_tax_code": "txcd_10000000"
     }
   ],
   "webhook": {
@@ -72,21 +78,147 @@
     "note": "Independently verified all 8 expected Live billing event types now enabled at the correct dedicated Stripe destination. One REAL signed nonbilling customer.created HTTP 200 probe is independently witnessed; this is NOT proof that an actual paid Checkout, renewal, refund or cancellation event was delivered or fulfilled. The public website checkout flag remains false."
   },
   "operator_tax_confirmation": {
-    "gst_registered": false,
+    "legal_entity": "ROLY-POLIES PTY LTD",
+    "abn": "63619779378",
+    "gst_registered": true,
+    "gst_registered_since": "2021-02-01",
     "advertised_prices_final": true,
     "customer_price_behavior": "inclusive",
     "confirmed_on": "2026-12-10",
-    "source": "explicit_operator_instruction"
+    "source": "explicit_operator_confirmation_and_official_abr",
+    "source_url": "https://abr.business.gov.au/ABN/View?abn=63619779378",
+    "supersedes": "Earlier same-day non-GST assumption; the existing ATO registration was confirmed, not newly created."
   },
   "stripe_tax_observation": {
     "status": "active",
     "head_office_configured": true,
-    "registrations_count": 0,
-    "automatic_tax_enabled": false,
     "head_office": {
       "country": "AU",
       "operator_supplied": true
-    }
+    },
+    "defaults": {
+      "provider": "stripe",
+      "tax_behavior": null,
+      "tax_code": null
+    },
+    "registrations_count": 1,
+    "registrations_has_more": false,
+    "registrations": [
+      {
+        "id": "taxreg_1Ul8At6Y3OnFo1tHIreoLxM6",
+        "active_from": 1796912303,
+        "country": "AU",
+        "country_options": {
+          "au": {
+            "type": "standard"
+          }
+        },
+        "status": "active",
+        "livemode": true
+      }
+    ],
+    "product_tax_code": "txcd_10000000",
+    "product_tax_code_name": "General - Electronically Supplied Services",
+    "invoice_preview_observation": {
+      "source": "connected_stripe_live_invoice_preview",
+      "observed_on": "2026-12-10",
+      "kind": "sanitized_live_invoice_previews_no_invoice_or_payment_created",
+      "actual_invoice_created": false,
+      "actual_payment_created": false,
+      "rows": [
+        {
+          "country": "AU",
+          "plan_id": "general_pass_3d",
+          "price_id": "price_1Ukjbl6Y3OnFo1tHua6zVpMY",
+          "product_id": "prod_VmIBZ66BrEcaJe",
+          "automatic_tax_enabled": true,
+          "automatic_tax_status": "complete",
+          "automatic_tax_disabled_reason": null,
+          "currency": "aud",
+          "gross_total_minor": 299,
+          "invoice_subtotal_minor": 299,
+          "net_total_minor": 272,
+          "tax_minor": 27,
+          "tax_behavior": "inclusive",
+          "taxability_reason": "standard_rated",
+          "line_amount_minor": 299,
+          "line_subtotal_minor": 272,
+          "line_tax_minor": 27,
+          "quantity": 1,
+          "discount_minor": 0,
+          "shipping_minor": 0
+        },
+        {
+          "country": "AU",
+          "plan_id": "general_premium_monthly",
+          "price_id": "price_1Ukjbn6Y3OnFo1tHtILgD77t",
+          "product_id": "prod_VmIBKMsCRI59Iw",
+          "automatic_tax_enabled": true,
+          "automatic_tax_status": "complete",
+          "automatic_tax_disabled_reason": null,
+          "currency": "aud",
+          "gross_total_minor": 999,
+          "invoice_subtotal_minor": 999,
+          "net_total_minor": 908,
+          "tax_minor": 91,
+          "tax_behavior": "inclusive",
+          "taxability_reason": "standard_rated",
+          "line_amount_minor": 999,
+          "line_subtotal_minor": 908,
+          "line_tax_minor": 91,
+          "quantity": 1,
+          "discount_minor": 0,
+          "shipping_minor": 0
+        },
+        {
+          "country": "AU",
+          "plan_id": "general_premium_annual",
+          "price_id": "price_1Ukjbp6Y3OnFo1tHLn93KS8w",
+          "product_id": "prod_VmICF9hA8gtdYN",
+          "automatic_tax_enabled": true,
+          "automatic_tax_status": "complete",
+          "automatic_tax_disabled_reason": null,
+          "currency": "aud",
+          "gross_total_minor": 7999,
+          "invoice_subtotal_minor": 7999,
+          "net_total_minor": 7272,
+          "tax_minor": 727,
+          "tax_behavior": "inclusive",
+          "taxability_reason": "standard_rated",
+          "line_amount_minor": 7999,
+          "line_subtotal_minor": 7272,
+          "line_tax_minor": 727,
+          "quantity": 1,
+          "discount_minor": 0,
+          "shipping_minor": 0
+        },
+        {
+          "country": "NZ",
+          "plan_id": "general_pass_3d",
+          "price_id": "price_1Ukjbl6Y3OnFo1tHua6zVpMY",
+          "product_id": "prod_VmIBZ66BrEcaJe",
+          "automatic_tax_enabled": true,
+          "automatic_tax_status": "complete",
+          "automatic_tax_disabled_reason": null,
+          "currency": "aud",
+          "gross_total_minor": 299,
+          "invoice_subtotal_minor": 299,
+          "net_total_minor": 299,
+          "tax_minor": 0,
+          "tax_behavior": "inclusive",
+          "taxability_reason": "not_collecting",
+          "line_amount_minor": 299,
+          "line_subtotal_minor": 299,
+          "line_tax_minor": 0,
+          "quantity": 1,
+          "discount_minor": 0,
+          "shipping_minor": 0
+        }
+      ],
+      "scope": "Actual provider invoice calculation previews, not completed Checkout, charge, subscription or fulfillment evidence."
+    },
+    "checkout_automatic_tax_deployment_verified_by_this_snapshot": false,
+    "note": "The active AU standard Stripe registration reflects the confirmed existing GST registration. Explicit product codes and inclusive prices govern Premium; no global manual 10% tax is configured."
   },
   "merchant_capabilities": {
     "source": "connected_stripe_live_api_readonly",
@@ -96,7 +228,7 @@
     "charges_enabled": true,
     "payouts_enabled": true,
     "details_submitted": true,
-    "requirements_currently_due_count": 0,
+    "requirements_currently_due_count": 35,
     "requirements_past_due_count": 0,
     "requirements_disabled_reason": null,
     "card_payments": "active",
@@ -104,7 +236,23 @@
     "available_balance_aud_minor": 0,
     "live_payment_intents_seen": 0,
     "live_payouts_seen": 0,
-    "note": "Provider capability flags only; no actual Premium Live charge, paid webhook fulfillment, payout success, refund revocation, or paid-member access has been witnessed. No credentials, merchant street address, bank, person, or customer information stored."
+    "note": "Latest GetAccount confirms the Company identity fields and saved support contact, but 35 requirements remain due for company role declarations, directors, executives, owners and the existing representative. Zero pending_verification fields does not establish completed verification. Charges and payouts remain enabled. No actual paid Premium fulfillment, payout success or revocation has been witnessed. No personal identity values, address, bank details or credentials are stored.",
+    "business_type": "company",
+    "company_name": "ROLY-POLIES PTY LTD",
+    "company_tax_id_provided": true,
+    "support_email": "viralquizai@gmail.com",
+    "support_url": "https://playviralquiz.com/contact.html",
+    "requirements_pending_verification_count": 0,
+    "requirements_categories": [
+      "company",
+      "directors",
+      "executives",
+      "owners",
+      "existing_representative"
+    ],
+    "company_registration_number_due": false,
+    "requirements_pending_verification": [],
+    "transaction_counts_scope": "Earlier 2026-12-10 read-only observation; not refreshed by the later GetAccount identity read."
   },
   "portal_config": {
     "source": "stripe_live_api_independently_retrieved",
@@ -122,7 +270,8 @@
     "privacy_policy_url": "https://playviralquiz.com/privacy.html",
     "default_return_url": "https://playviralquiz.com/member-login.html",
     "final_terms_link_configured": false,
-    "note": "Customer self-service configuration only. The independently gated Live Edge endpoint remains default OFF, no session/customer/charge was created during this operation, and all public Premium sales and entitlement flags remain OFF. A finalized legal terms link and approved support contact are still required before selling."
+    "note": "Historical portal configuration snapshot. Account-profile support and terms were subsequently saved; this earlier portal final_terms_link_configured=false value is not a fresh observation of the account profile. No portal session, customer or charge was created by this configuration read.",
+    "snapshot_scope": "Earlier same-day independent read, before the later account-profile contact/terms changes; portal configuration itself was not re-read."
   },
   "prices_observation_note": "All three dedicated Live products AND their exact final-price entries were activated at the provider after separate account/product/amount/metadata/tax verification. This alone cannot create Checkout or charge a customer.",
   "live_3day_canary": {
@@ -139,6 +288,24 @@
     "real_paid_period_count": 0,
     "first_money_operator_only": true,
     "public_checkout_enabled": false,
-    "note": "Only the editor-controlled one-time first-money pilot is prepared in Postgres. Live Checkout still requires business support/terms, independent environment approvals and customer-initiated card entry. No billing production E2E has been witnessed."
+    "note": "Historical preparation snapshot of the editor-controlled one-time pilot. Contact and tax details were subsequently updated separately. These SQL values do not prove any paid fulfillment or authorize public checkout.",
+    "snapshot_scope": "Earlier same-day independent SQL observation; not refreshed by this provider-tax inspection."
+  },
+  "support_payment_observation": {
+    "source": "connected_stripe_live_api_readonly",
+    "observed_on": "2026-12-10",
+    "payment_link_id": "plink_1UjdH76Y3OnFo1tHnm6Lt1IY",
+    "active": true,
+    "price_id": "price_1Ujd9O6Y3OnFo1tHzdsd0hbg",
+    "product_id": "prod_Vl9SKj5Y0nrsUH",
+    "unit_amount": 500,
+    "currency": "aud",
+    "type": "one_time",
+    "quantity": 1,
+    "automatic_tax_enabled": false,
+    "goods_or_premium_benefits": false,
+    "membership_granted": false,
+    "actual_paid_support_confirmed": false,
+    "note": "Separate optional no-benefit support route, not a Premium purchase, charitable representation or tax-deductibility claim. Current no-supply treatment must be reconsidered if any benefit is introduced."
   }
 }
