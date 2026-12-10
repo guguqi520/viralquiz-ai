@@ -117,6 +117,16 @@ class PremiumOnlineEditorTests(unittest.TestCase):
         self.assertNotIn("setInterval(",script)
         self.assertNotIn("innerHTML",script)
 
+    def test_bulk_review_discloses_parameterised_repetition(self):
+        script=self.js
+        self.assertIn("function approximateQuestionTemplate(stem)",script)
+        self.assertIn('templates.set(key,(templates.get(key)||0)+1)',script)
+        self.assertIn("const parameterVariants=all.length-templates.size",script)
+        self.assertIn("const topTemplateCopies=",script)
+        self.assertIn("模板重复不能仅靠正确答案验算证明原创",script)
+        self.assertIn("人工",script)
+        self.assertNotIn("autoApprove",script)
+
     def test_member_launch_requires_server_side_preflight_not_a_frontend_flag(self):
         from pathlib import Path
         sql=(ROOT/"supabase/migrations/20261210_general_premium_release_preflight_ui.sql").read_text(encoding="utf-8")
