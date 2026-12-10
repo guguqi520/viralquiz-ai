@@ -396,9 +396,11 @@ const RELEASE_LABELS={
  existing_public_content_requires_reconciliation:"已有发布记录需要版本对账",
  content_release_control_disabled:"内容发布总开关仍关闭",
  live_billing_entitlements_disabled:"Stripe Live 付费会员权益开关仍关闭",
- adult_content_isolation_not_confirmed:"18+内容隔离尚未完成核验",
+ adult_content_isolation_not_confirmed:"题目内容范围尚未完成核验",
  no_verified_live_payment_event:"未记录可验证的 Stripe Live 支付处理证据",
- stripe_live_prices_and_webhook_not_independently_verified:"Live 价格及正式 Webhook 尚未独立验收",
+ stripe_live_prices_and_webhook_not_independently_verified:"正式付款通知仍待真实交易验收",
+ paid_member_content_reader_e2e_not_verified:"付费会员实际读题待真实交易后验收",
+ member_reader_rpc_not_verifiably_wired:"会员读题服务连接尚未核实",
  paid_member_content_reader_still_hard_denied:"付费会员读取接口仍未开放",
  refund_and_expiration_revocation_not_end_to_end_verified:"退款、到期、争议交易撤权尚未端到端验收",
  separate_production_launch_authorization_not_recorded:"尚无独立生产发布验收授权"
@@ -415,13 +417,17 @@ async function loadReleaseStatus(){
   releaseEvidence=data;
   text("release-content",data.approved+" / 1000 道已审；签名 "+data.signoffs);
   text("release-billing",data.ordinary_billing_release_enabled===true?
-       "已启用，但仍需验证交易撤权":"正式收费权益未启用");
+       "权益处理已启用；实际收款另行核验":"正式收费权益未启用");
   text("release-reader",data.member_reader_verified===true?"已验证":"尚未验收");
-  text("release-live",data.published+" 道已发布 · 不可正式发布");
+  const authorized=data.operator_launch_authorized===true&&
+       data.launch_authorization?.status==="authorized_with_live_e2e_deferred";
+  text("release-live",data.published+" 道已发布 · "+
+       (authorized?"上线授权已记录":"上线授权待记录"));
   const items=data.blockers.map((key,i)=>(i+1)+". "+(RELEASE_LABELS[key]||key));
-  text("release-blockers","正式发布尚有 "+items.length+
-       " 项阻碍：\n"+items.join("\n")+
-       "\n\n审核批准≠会员公开，未完成真实付款和读取验收前继续保持关闭。");
+  text("release-blockers",(authorized?
+       "上线授权已记录。真实付款、读题及撤权验收按运营者安排待交易发生后完成。\n\n":"")+
+       "仍有 "+items.length+" 项技术验收待完成：\n"+items.join("\n")+
+       "\n\n此报告分别显示授权和验收证据；没有真实交易的项目不会标记为已通过。");
   $("publish-premium").disabled=true;
  }catch(e){
   text("release-blockers","发布验收接口尚不可用："+e.message);
