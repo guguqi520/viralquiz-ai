@@ -56,6 +56,8 @@ def prepare_private_import(candidates: Path, review: Path, history: Path,
         raise ValueError("Premium batch failed original quality and dedupe gate")
     seen = set()
     approved = []
+    rejected_count = 0
+    pending_count = 0
     for pos, (row, decision) in enumerate(zip(rows, reviews)):
         if not isinstance(row, dict) or not isinstance(decision, dict):
             raise ValueError("Malformed candidate or review")
@@ -71,13 +73,22 @@ def prepare_private_import(candidates: Path, review: Path, history: Path,
                 or qid != "gq-" + decision["candidate_sha256"][:24] or qid in seen):
             raise ValueError("Invalid or duplicate private question ID")
         seen.add(qid)
-        if decision["decision"] not in ("APPROVE", "REJECT"):
-            raise ValueError("Every private question requires final human decision")
+        if decision["decision"] not in ("APPROVE", "REJECT", "PENDING"):
+            raise ValueError("Invalid editorial decision")
+        # Reviews remain immutable even for rows not yet ready to be decided.
+        # Partial checks are permitted for PENDING, but NEVER treated as approval.
+        if decision["decision"] == "PENDING":
+            if any(decision[key] not in ("PENDING", "PASS", "FAIL") for key in CHECKS):
+                raise ValueError("Invalid incomplete editorial check")
+            pending_count += 1
         if not isinstance(decision["review_notes"], str) or len(decision["review_notes"]) > 1000:
             raise ValueError("Invalid review notes")
         if decision["decision"] == "REJECT":
             if not decision["review_notes"].strip():
                 raise ValueError("Rejected question must include a reason")
+            rejected_count += 1
+            continue
+        if decision["decision"] == "PENDING":
             continue
         # A known novelty warning is not resolved by ticking human checks.
         # Keep the original candidate/QA evidence immutable; rewritten items
@@ -142,6 +153,9 @@ def prepare_private_import(candidates: Path, review: Path, history: Path,
             "source_sha256": hashlib.sha256(candidates.read_bytes()).hexdigest(),
             "review_sha256": hashlib.sha256(review.read_bytes()).hexdigest(),
             "human_approved_count": len(approved),
+            "rejected_count": rejected_count,
+            "pending_count": pending_count,
+            "partial_human_review": pending_count > 0,
             "rows": approved,
             "database_written": False,
             "publication_authorized": False,
@@ -158,7 +172,9 @@ def prepare_private_import(candidates: Path, review: Path, history: Path,
         "status": "OFFLINE_PRIVATE_IMPORT_PREFLIGHT_ONLY",
         "content_bank": "general_content",
         "submitted": 50, "approved_by_editor": len(approved),
-        "rejected_by_editor": 50-len(approved),
+        "rejected_by_editor": rejected_count,
+        "pending_by_editor": pending_count,
+        "partial_human_review": pending_count > 0,
         "schema_compatible_rows": len(approved),
         "private_staging_written": staged,
         "database_written": False, "published": False,
