@@ -2,7 +2,7 @@ name: Generate review and publish 50 Free and 100 Premium daily
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'feat/daily-reviewed-*']
     paths:
       - '.github/workflows/daily-question-generation.yml'
       - 'daily_question_pipeline.py'
@@ -36,6 +36,20 @@ jobs:
   quality:
     runs-on: ubuntu-latest
     timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: fixture-only-no-external-db
+          POSTGRES_DB: vq_daily_review_fixture
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
@@ -48,6 +62,14 @@ jobs:
           deno-version: v2.x
       - name: Verify signed worker identity and permission boundary offline
         run: deno test --no-config --no-remote tests/daily_publisher_oidc_test.ts
+      - name: Verify actual private publication quota and budget SQL in an isolated database
+        env:
+          PGHOST: localhost
+          PGPORT: '5432'
+          PGUSER: postgres
+          PGPASSWORD: fixture-only-no-external-db
+          PGDATABASE: vq_daily_review_fixture
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/daily_question_automation_fixture.sql
 
   generate:
     needs: quality
