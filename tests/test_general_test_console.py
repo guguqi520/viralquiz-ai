@@ -143,6 +143,24 @@ class GeneralTestConsoleTests(unittest.TestCase):
         self.assertNotIn('checkout.sessions.create',server)
         self.assertNotIn('production_membership_granted:true',server)
 
+    def test_test_billing_portal_is_strictly_sandbox_and_user_initiated(self):
+        self.assertIn('id="test-portal-open"',PAGE)
+        self.assertIn('id="test-portal-status"',PAGE)
+        self.assertIn('id="test-portal-link"',PAGE)
+        self.assertIn('general-test-customer-portal',SCRIPT)
+        self.assertIn('"open_test_customer_portal"',SCRIPT)
+        self.assertIn('mount("test-portal-open","test-portal-status"',SCRIPT)
+        self.assertIn('},true);',SCRIPT)
+        self.assertIn('d.testMode!==true',SCRIPT)
+        self.assertIn('d.livePayment!==false',SCRIPT)
+        self.assertIn('d.checkoutCreated!==false',SCRIPT)
+        self.assertIn('d.subscriptionCreated!==false',SCRIPT)
+        self.assertIn('d.entitlementGranted!==false',SCRIPT)
+        self.assertIn('target.hostname!=="billing.stripe.com"',SCRIPT)
+        self.assertIn('!target.pathname.startsWith("/p/session/test_")',SCRIPT)
+        self.assertNotIn('checkout.sessions.create',SCRIPT)
+        self.assertNotIn('GENERAL_STRIPE_TEST_SECRET_KEY',SCRIPT)
+
     def test_customer_action_is_single_shot_and_payment_never_created(self):
         self.assertIn('confirm(',SCRIPT)
         self.assertIn('"prepare_test_customer"',SCRIPT)
