@@ -121,7 +121,7 @@ class GeneralTestConsoleTests(unittest.TestCase):
     def test_readonly_test_webhook_delivery_audit_requires_login(self):
         self.assertIn('id="delivery-audit-check"',PAGE)
         self.assertIn('id="delivery-audit-status"',PAGE)
-        self.assertIn('"general-test-delivery-audit"',SCRIPT)
+        self.assertIn('/functions/v1/general-test-delivery-audit',SCRIPT)
         self.assertIn('currentSessionToken()',SCRIPT)
         self.assertIn('d.real_delivery_proven!==false',SCRIPT)
         self.assertIn('d.database.production_billing_enabled!==false',SCRIPT)
