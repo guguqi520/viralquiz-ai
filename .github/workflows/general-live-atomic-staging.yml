@@ -12,6 +12,8 @@ on:
       - 'supabase/tests/20261210_general_live_paid_fulfillment_fixture.sql'
       - 'supabase/tests/20261210_general_live_monthly_renewal_fixture.sql'
       - 'supabase/tests/20261210_general_live_expiry_fixture.sql'
+      - 'supabase/migrations/20261210_general_premium_round_diversity.sql'
+      - 'supabase/tests/20261210_general_premium_round_diversity_fixture.sql'
       - '.github/workflows/general-live-atomic-staging.yml'
   pull_request:
     branches: [main]
@@ -23,6 +25,8 @@ on:
       - 'supabase/tests/20261210_general_live_paid_fulfillment_fixture.sql'
       - 'supabase/tests/20261210_general_live_monthly_renewal_fixture.sql'
       - 'supabase/tests/20261210_general_live_expiry_fixture.sql'
+      - 'supabase/migrations/20261210_general_premium_round_diversity.sql'
+      - 'supabase/tests/20261210_general_premium_round_diversity_fixture.sql'
       - '.github/workflows/general-live-atomic-staging.yml'
   workflow_dispatch:
 permissions:
@@ -61,3 +65,7 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f supabase/tests/20261210_general_live_paid_fulfillment_fixture.sql
           psql -v ON_ERROR_STOP=1 -f supabase/tests/20261210_general_live_monthly_renewal_fixture.sql
           psql -v ON_ERROR_STOP=1 -f supabase/tests/20261210_general_live_expiry_fixture.sql
+          # Earlier ledger fixtures may leave test schemas in their own DB.
+          # Use a fresh disposable database for standalone Premium selection.
+          psql -v ON_ERROR_STOP=1 -c 'CREATE DATABASE vq_premium_diversity_fixture;'
+          PGDATABASE=vq_premium_diversity_fixture psql -v ON_ERROR_STOP=1 -f supabase/tests/20261210_general_premium_round_diversity_fixture.sql
