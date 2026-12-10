@@ -229,3 +229,63 @@ mount("receipt-readiness-check","receipt-readiness-status",async()=>{
   return (rows.length?rows.join("\n")+"\n":"")+summary+"\n只读测试结果，不代表正式付款或公开会员权限。";
  }finally{clearTimeout(timeout)}
 });
+
+
+/* Independent sandbox sample: existing verified TEST receipts only.
+   No Checkout, no new customer creation, no production membership writes. */
+async function sandboxChallenge(action,selected_index){
+ const jwt=await currentSessionToken();
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),12000);
+ try{
+  const payload=action==="sample_answer"?{action,selected_index}:{action};
+  const res=await fetch(API+"/functions/v1/general-test-receipt-status",{
+   method:"POST",cache:"no-store",referrerPolicy:"no-referrer",signal:controller.signal,
+   headers:{"apikey":PUBLISHABLE,"Authorization":"Bearer "+jwt,"Content-Type":"application/json"},
+   body:JSON.stringify(payload)
+  });
+  const data=await res.json().catch(()=>null);
+  if(!res.ok||data?.ok!==true||data?.environment!=="stripe_test"||
+     data?.sample_only!==true||data?.production_access_granted!==false||
+     data?.payment_created!==false)
+   throw Error("没有有效测试资格，或安全验收未通过；不会开放正式内容。");
+  return data;
+ }finally{clearTimeout(timeout)}
+}
+const sandboxButton=find("sandbox-challenge-start");
+const sandboxStatus=find("sandbox-challenge-status");
+const sandboxPanel=find("sandbox-challenge-panel");
+const sandboxQuestion=find("sandbox-challenge-question");
+const sandboxOptions=find("sandbox-challenge-options");
+sandboxButton.addEventListener("click",async()=>{
+ sandboxButton.disabled=true;sandboxPanel.hidden=true;
+ sandboxQuestion.textContent="";sandboxOptions.replaceChildren();
+ sandboxStatus.textContent="正在验证测试收据……";
+ try{
+  const data=await sandboxChallenge("sample_question");
+  if(data?.question_id!=="sandbox-sequence-v1"||
+     !Array.isArray(data.options_zh)||data.options_zh.length!==4)
+   throw Error("测试题数据不符合要求。");
+  sandboxQuestion.textContent=data.question_zh;
+  data.options_zh.forEach((option,index)=>{
+   const button=document.createElement("button");
+   button.type="button";button.textContent=String.fromCharCode(65+index)+". "+String(option);
+   button.addEventListener("click",async()=>{
+    Array.from(sandboxOptions.querySelectorAll("button")).forEach(b=>b.disabled=true);
+    sandboxStatus.textContent="服务器正在判分……";
+    try{
+     const result=await sandboxChallenge("sample_answer",index);
+     if(typeof result.is_correct!=="boolean"||!Number.isInteger(result.correct_index))
+      throw Error("答案核验结果不符合要求。");
+     sandboxStatus.textContent=(result.is_correct?"答对了！":"回答不正确。")+
+       (typeof result.explanation_zh==="string"?" "+result.explanation_zh:"")+
+       " 仅为测试题，不提供正式会员权限。";
+    }catch(e){sandboxPanel.hidden=true;sandboxStatus.textContent=e instanceof Error?e.message:"判分失败";}
+   });
+   sandboxOptions.appendChild(button);
+  });
+  sandboxPanel.hidden=false;
+  sandboxStatus.textContent="测试资格已核实。请选择一个答案。";
+ }catch(e){sandboxStatus.textContent=e instanceof Error?e.message:"测试资格核验失败";}
+ finally{sandboxButton.disabled=false}
+});
