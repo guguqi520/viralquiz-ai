@@ -49,8 +49,8 @@ class MerchantCapabilityTests(unittest.TestCase):
             self.assertTrue(evaluate_account_capabilities(P,gate)["blockers"])
             self.assertFalse(evaluate_account_capabilities(P,gate)["live_checkout_authorized"])
         gate=copy.deepcopy(G)
-        gate["live_prices"][0]["active"]=True
-        self.assertIn("unexpected_active_premium_price",
+        gate["live_prices"][0]["active"]=False
+        self.assertIn("unexpected_inactive_premium_price",
                       evaluate_account_capabilities(P,gate)["blockers"])
     def test_missing_source_does_not_fake_capability(self):
         p=copy.deepcopy(P)

@@ -9,17 +9,18 @@ OBS=json.loads((ROOT/"supabase/general-live-provider-observation.json").read_tex
 GATE=json.loads((ROOT/"supabase/general-live-launch-gate.json").read_text())
 
 class LiveProviderAuditTests(unittest.TestCase):
- def test_current_stripe_has_three_disabled_prices_and_webhook(self):
+ def test_catalog_active_but_webhook_only_has_nonpayment_probe(self):
   r=local_report(ROOT)
   self.assertEqual(r["decision"],"BLOCKED")
   self.assertFalse(r["permission_to_charge"])
   self.assertFalse(r["public_access_granted"])
   self.assertFalse(r["stripe_live_config_ready"])
   self.assertEqual(len(CATALOG),3)
-  for plan in CATALOG:self.assertIn("live_price_inactive_"+plan,r["issues"])
-  self.assertIn("live_webhook_disabled",r["issues"])
+  for plan in CATALOG:self.assertNotIn("live_price_inactive_"+plan,r["issues"])
+  self.assertNotIn("live_webhook_disabled",r["issues"])
+  self.assertIn("missing_required_webhook_events",r["issues"])
   self.assertEqual(len([x for x in r["issues"] if x.startswith("live_tax_behavior_requires_review_")]),0)
-  self.assertTrue(all(x["tax_behavior"]=="inclusive" and x["active"] is False for x in OBS["prices"]))
+  self.assertTrue(all(x["tax_behavior"]=="inclusive" and x["active"] is True for x in OBS["prices"]))
   self.assertEqual(OBS["operator_tax_confirmation"]["gst_registered"],False)
   self.assertEqual(OBS["operator_tax_confirmation"]["customer_price_behavior"],"inclusive")
   self.assertEqual(OBS["stripe_tax_observation"]["registrations_count"],0)
@@ -27,7 +28,11 @@ class LiveProviderAuditTests(unittest.TestCase):
   self.assertTrue(OBS["stripe_tax_observation"]["head_office_configured"])
   self.assertEqual(OBS["stripe_tax_observation"]["head_office"],{"country":"AU","operator_supplied":True})
   self.assertFalse(OBS["stripe_tax_observation"]["automatic_tax_enabled"])
-  self.assertNotIn("missing_required_webhook_events",r["issues"])
+  self.assertEqual(OBS["webhook"]["enabled_events"],["customer.created"])
+  probe=OBS["webhook"]["transport_probe_observation"]
+  self.assertEqual(probe["event_type"],"customer.created")
+  self.assertEqual(probe["signed_delivery_http_status"],200)
+  self.assertIs(probe["payment_or_entitlement_granted"],False)
  def test_missing_or_wrong_sources_fail_closed(self):
   for bad in (None,[],{},{"source":"browser"}):
    r=evaluate(bad,GATE)
@@ -44,6 +49,7 @@ class LiveProviderAuditTests(unittest.TestCase):
  def test_webhook_does_not_gain_permission_if_enabled(self):
   o=copy.deepcopy(OBS);o["webhook"]["status"]="enabled"
   o["prices"]=[{**x,"active":True,"tax_behavior":"inclusive"} for x in o["prices"]]
+  o["webhook"]["enabled_events"]=sorted(REQUIRED_EVENTS)
   r=evaluate(o,GATE)
   self.assertTrue(r["stripe_live_config_ready"])
   self.assertFalse(r["permission_to_charge"])
@@ -57,7 +63,7 @@ class LiveProviderAuditTests(unittest.TestCase):
    altered=copy.deepcopy(o);altered["webhook"].update(change)
    self.assertFalse(evaluate(altered,GATE)["stripe_live_config_ready"])
  def test_all_required_events_in_snapshot(self):
-  self.assertTrue(REQUIRED_EVENTS.issubset(set(OBS["webhook"]["enabled_events"])))
+  self.assertFalse(REQUIRED_EVENTS.issubset(set(OBS["webhook"]["enabled_events"])))
   o=copy.deepcopy(OBS);o["webhook"]["enabled_events"]=None
   self.assertIn("invalid_webhook_events",evaluate(o,GATE)["issues"])
  def test_illegal_launch_switch_remains_denied(self):

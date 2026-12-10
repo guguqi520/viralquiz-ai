@@ -14,7 +14,7 @@
       "currency": "aud",
       "type": "one_time",
       "interval": null,
-      "active": false,
+      "active": true,
       "livemode": true,
       "tax_behavior": "inclusive"
     },
@@ -26,7 +26,7 @@
       "currency": "aud",
       "type": "recurring",
       "interval": "month",
-      "active": false,
+      "active": true,
       "livemode": true,
       "tax_behavior": "inclusive"
     },
@@ -38,7 +38,7 @@
       "currency": "aud",
       "type": "recurring",
       "interval": "year",
-      "active": false,
+      "active": true,
       "livemode": true,
       "tax_behavior": "inclusive"
     }
@@ -46,18 +46,23 @@
   "webhook": {
     "id": "we_1Ukz1c6Y3OnFo1tH1eA6fayg",
     "url": "https://trfnodkchvztuomvvtkm.supabase.co/functions/v1/general-live-webhook",
-    "status": "disabled",
+    "status": "enabled",
     "livemode": true,
     "enabled_events": [
-      "customer.created",
-      "checkout.session.completed",
-      "checkout.session.async_payment_succeeded",
-      "invoice.paid",
-      "invoice.payment_failed",
-      "customer.subscription.deleted",
-      "charge.refunded",
-      "charge.dispute.created"
-    ]
+      "customer.created"
+    ],
+    "rollout_mode": "signed_transport_probe_only",
+    "transport_probe_observation": {
+      "source": "connected_stripe_event_and_supabase_edge_log",
+      "observed_on": "2026-12-10",
+      "stripe_event_id": "evt_1Ul6YB6Y3OnFo1tH4vLNRwua",
+      "event_type": "customer.created",
+      "signed_delivery_http_status": 200,
+      "source_edge_log_timestamp": "2026-12-10T12:34:21.589000Z",
+      "provider_pending_webhooks": 0,
+      "payment_or_entitlement_granted": false
+    },
+    "note": "Only customer.created events are subscribed for controlled Live signature/transport verification. Payment, invoice, dispute, cancellation event types are NOT subscribed yet; broad billing intake and public launch remain blocked."
   },
   "operator_tax_confirmation": {
     "gst_registered": false,
@@ -111,5 +116,6 @@
     "default_return_url": "https://playviralquiz.com/member-login.html",
     "final_terms_link_configured": false,
     "note": "Customer self-service configuration only. The independently gated Live Edge endpoint remains default OFF, no session/customer/charge was created during this operation, and all public Premium sales and entitlement flags remain OFF. A finalized legal terms link and approved support contact are still required before selling."
-  }
+  },
+  "prices_observation_note": "All three dedicated Live products AND their exact final-price entries were activated at the provider after separate account/product/amount/metadata/tax verification. This alone cannot create Checkout or charge a customer."
 }

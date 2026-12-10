@@ -33,7 +33,7 @@ class GeneralLiveReadinessTests(unittest.TestCase):
         self.assertIs(result["adult_access_authorized"], False)
         self.assertGreater(result["blocker_count"], 8)
         self.assertEqual(len(GATE["live_prices"]), 3)
-        self.assertTrue(all(p.get("active") is False and p.get("adult_access") is False
+        self.assertTrue(all(p.get("active") is True and p.get("adult_access") is False
                             and p.get("livemode") is True for p in GATE["live_prices"]))
         self.assertNotIn("three_new_live_prices_not_configured", result["blockers"])
         self.assertIs(GATE["checklist"]["live_separate_prices_configured"], True)
