@@ -37,6 +37,7 @@ function fixture({first=401,second=200,renewOk=true,entitled=true}={}){
   throw Error("Unexpected URL "+url);
  }
  const box={
+  document:{getElementById:()=>({onclick:null})},
   localStorage:{getItem:()=>null},sessionStorage,fetch,
   AbortController,setTimeout,clearTimeout,JSON,Set,Error,
  };
