@@ -1,6 +1,6 @@
-"""Premium browser UI must fail closed on every server release signal.
+"""Normal Premium browser access must be verified on the server.
 
-Static tests only, no authenticated sessions, payments or database writes.
+Static code checks; never requires a real paid account or Stripe charge.
 """
 from pathlib import Path
 import unittest
@@ -9,28 +9,32 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class PremiumBrowserGateTests(unittest.TestCase):
-    def test_three_server_signals_required(self):
+    def test_authenticated_server_gateway_and_fail_closed(self):
         code = (ROOT / "premium-library.js").read_text(encoding="utf-8")
-        self.assertIn("access?.course_release_enabled!==true", code)
-        self.assertIn("access?.entitlement_automation_ready!==true", code)
-        self.assertIn("access?.premium_access_allowed!==true", code)
+        self.assertIn("general-premium-game", code)
+        self.assertIn("viralquiz_auth_tab_session", code)
+        self.assertIn('"Authorization":"Bearer "+key', code)
+        self.assertIn('if(!r.ok||data?.ok!==true)', code)
         self.assertIn("lock();message(", code)
-        self.assertIn("Premium challenges are not available yet.", code)
-        self.assertIn('modules=await rpc("premium_course_modules",{},token)', code)
-        self.assertLess(code.index("access?.course_release_enabled!==true"),
-                        code.index('modules=await rpc("premium_course_modules"'))
+        self.assertIn('request("list")', code)
+        self.assertIn('request("get"', code)
+        self.assertIn('request("answer"', code)
 
-    def test_database_migration_does_not_grant_test_checkout_access(self):
-        code = (ROOT / "supabase/migrations/20261207_member_access_fail_closed_v2.sql").read_text()
-        self.assertIn("'premium_access_allowed',false", code)
-        self.assertIn("'entitlement_automation_ready',false", code)
-        self.assertIn("premium_private.release_control", code)
+    def test_retired_course_calls_are_absent(self):
+        page = (ROOT / "premium-library.html").read_text(encoding="utf-8")
+        code = (ROOT / "premium-library.js").read_text(encoding="utf-8")
+        self.assertIn('id="locked"', page)
+        self.assertIn('id="courses" class="hidden"', page)
+        self.assertNotIn("premium_course_", code)
+        self.assertNotIn("premium_private", code)
+        self.assertNotIn("checkout.session", code)
 
-    def test_no_client_override_or_test_payment_unlock(self):
-        code = (ROOT / "premium-library.js").read_text()
+    def test_no_browser_side_membership_bypass(self):
+        code = (ROOT / "premium-library.js").read_text(encoding="utf-8")
         self.assertNotIn("localStorage.setItem('premium_access_allowed'", code)
         self.assertNotIn('sessionStorage.setItem("premium_access_allowed"', code)
-        self.assertNotIn("checkout.session", code)
+        self.assertNotIn("correct_index", code)
+        self.assertIn("No payment has been taken.", code)
 
 
 if __name__ == "__main__":
