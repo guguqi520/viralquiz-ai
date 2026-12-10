@@ -317,6 +317,8 @@ deliveryButton.addEventListener("click",async()=>{
   deliveryStatus.textContent=[
    "Stripe TEST Webhook："+(d.webhook_enabled?"已启用":"未启用"),
    "必需事件覆盖："+(d.event_types_covered?String(d.configured_event_count)+" / "+String(d.expected_event_count):"未满足 "+String(d.expected_event_count)+" 项要求"),
+   "真实签名事件传输："+(d.signed_transport_proven===true?
+     "已成功入库（"+Number(d.signed_transport_event_count||0)+" 条非付款诊断事件）":"尚未验证"),
    "受保护账本：测试购买 "+Number(d.database.test_payment_records||0)+
       "、订阅收据 "+Number(d.database.test_recurring_receipts||0)+
       "、撤权记录 "+Number(d.database.test_cancellation_records||0),
