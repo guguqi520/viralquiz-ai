@@ -188,6 +188,50 @@ mount("test-access-preview","test-access-preview-status",async()=>{
 });
 
 
+// Recover only an existing, personally owned Stripe TEST checkout.
+// No new session is created and clicking the link is a separate user action.
+mount("resume-existing-checkout","resume-existing-checkout-status",async()=>{
+ const slot=find("resume-existing-checkout-link");
+ slot.replaceChildren();
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),12000);
+ try{
+  const request=async(jwt)=>{
+   const res=await fetch(API+"/functions/v1/general-test-checkout-resume",{
+    method:"POST",cache:"no-store",referrerPolicy:"no-referrer",signal:controller.signal,
+    headers:{"apikey":PUBLISHABLE,"Authorization":"Bearer "+jwt,
+     "Content-Type":"application/json"},
+    body:JSON.stringify({action:"resume"})
+   });
+   return {res,data:await res.json().catch(()=>null)};
+  };
+  let result=await request(await currentSessionToken());
+  if(result.res.status===401)
+   result=await request(await refreshTestSession());
+  const {res,data}=result;
+  if(!res.ok)return res.status===404
+   ?"当前账号没有可恢复的旧测试订单；不会创建新的付款。"
+   :"未能验证已有订单，请检查登录状态和服务器安全设置。";
+  if(data?.ok!==true||data?.testMode!==true||
+     data?.checkoutCreated!==false||data?.paymentCompleted!==false||
+     data?.entitlementGranted!==false||data?.productionAccessGranted!==false)
+   return "安全校验没有通过；没有创建新订单。";
+  if(data.checkoutOpen!==true)return "原测试订单已经结束或过期，不能再次支付。";
+  if(typeof data.checkoutUrl!=="string")return "Stripe TEST 付款链接无效。";
+  const parsed=new URL(data.checkoutUrl);
+  if(parsed.protocol!=="https:"||parsed.hostname!=="checkout.stripe.com"||
+     !parsed.pathname.includes("/cs_test_"))
+   return "拒绝不正确的测试付款链接。";
+  const link=document.createElement("a");
+  link.href=parsed.href;
+  link.target="_blank";
+  link.rel="noopener noreferrer";
+  link.textContent="打开原有 Stripe TEST 付款页";
+  slot.replaceChildren(link);
+  return "已找到属于当前登录账号的未付款 TEST 订单（A$2.99）。打开上方链接继续原订单；不会重新创建。";
+ }finally{clearTimeout(timeout)}
+});
+
 mount("receipt-readiness-check","receipt-readiness-status",async()=>{
  const token=await currentSessionToken();
  const controller=new AbortController();

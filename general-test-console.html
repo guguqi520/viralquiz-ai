@@ -100,6 +100,13 @@ footer{font-size:13px;color:#b8c9de;margin-top:30px}
 <button type="button" id="sandbox-sample-check" aria-label="检查全年龄 Sandbox 样题访问资格">检查独立 Sandbox 样题权限</button>
 <p id="sandbox-sample-result" class="output" role="status" aria-live="polite">如提示登录验证失败，请重新登录年费测试账户；样题检查只读，不需要再次付款，也不会开放实际 Premium 内容。</p>
 </section>
+<section class="card" aria-labelledby="resume-checkout-title">
+<h2 id="resume-checkout-title">继续已有 TEST 订单（只读）</h2>
+<p>登录后查找当前账号已经创建、但尚未支付的 A$2.99 Stripe TEST 订单。仅返回原有订单入口，不重复创建 Checkout，不使用真实银行卡。</p>
+<button type="button" id="resume-existing-checkout">查找并继续原订单</button>
+<p id="resume-existing-checkout-link" class="output" role="status"></p>
+<p id="resume-existing-checkout-status" class="output" role="status" aria-live="polite">尚未查询。</p>
+</section>
 <section class="card" aria-labelledby="receipt-title">
 <h2 id="receipt-title">9. Stripe TEST 已付款收据核验（只读）</h2>
 <p>通过当前登录会话核对已存在的测试订单、套餐归属、有效期和取消记录，不创建订单、不付款、不授予正式会员权限。</p>
