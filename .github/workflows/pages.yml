@@ -23,6 +23,7 @@ on:
       - 'tests/quick_daily_round_test.cjs'
       - 'tests/general_daily_publication_test.cjs'
       - 'tests/test_general_only_site.py'
+      - 'tests/test_support_pause_privacy.py'
       - 'tests/test_daily_workflow_contract.py'
       - 'tests/test_daily_readiness.py'
       - 'tests/test_premium_browser_gate.py'
@@ -116,6 +117,7 @@ jobs:
           # The former combined daily generator is retired and must not gate
           # the current general-only static site or run paid generation.
           python -m unittest tests.test_general_only_site -v
+          python -m unittest tests.test_support_pause_privacy -v
           node --check member-login.js
           node tests/member_login_session_refresh_test.cjs
           node tests/premium_game_session_refresh_test.cjs
