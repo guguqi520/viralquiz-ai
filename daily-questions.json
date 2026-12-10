@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "date": "2026-12-07",
   "publication_id": "e191b014662b231b74e1cdd4",
   "general": [
@@ -58,12 +58,5 @@
       ],
       0
     ]
-  ],
-  "adult_ids": [
-    "av-daily-20261206-af4e4288480cd56c",
-    "av-daily-20261206-05b10a7599ba189d",
-    "av-daily-20261206-cfa45635927c16c8",
-    "av-daily-20261207-da004a8ff28fbafc",
-    "av-daily-20261207-464b8bd474125e8a"
   ]
 }
