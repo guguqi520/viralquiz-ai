@@ -1,7 +1,7 @@
 /* ViralQuiz installable app shell. Cache public offline-safe gameplay only.
    Never intercept member, Stripe, Supabase, Premium, or publication JSON. */
 "use strict";
-const CACHE="vq-public-shell-2026-12-09-v1";
+const CACHE="vq-public-shell-2026-12-10-v2";
 const SHELL=["/","/offline.html","/app-icon.svg","/questions.js","/covers.js",
 "/visual.js","/fortune-play.js","/video.js","/voice.js","/relationship.js",
 "/smart.js","/pwa-install.js","/quick-round-clock.js","/quiz-coach.js","/ai.js",
@@ -19,7 +19,9 @@ self.addEventListener("install",event=>{
 });
 self.addEventListener("activate",event=>{
  event.waitUntil((async()=>{
-  for(const key of await caches.keys())if(key.startsWith("vq-public-shell-")&&key!==CACHE)await caches.delete(key);
+  for(const key of await caches.keys()){
+   if(key!==CACHE&&(key.startsWith("vq-")||key.startsWith("viralquiz-")))await caches.delete(key);
+  }
   await self.clients.claim();
  })());
 });
