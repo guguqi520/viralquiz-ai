@@ -11,7 +11,7 @@ import unittest
 import daily_question_pipeline as pipeline
 import daily_question_quality as quality
 from tests.test_daily_question_quality import candidate, blind, editorial
-from tests.test_daily_question_pipeline import FakeAI, FakeGateway, write_public_fixture
+from tests.test_daily_question_pipeline import FakeAI, FakeGateway, provider_response, write_public_fixture
 
 
 class ReviewSchemaContractTests(unittest.TestCase):
@@ -156,6 +156,116 @@ class PipelineQualityErrorReportingTests(unittest.TestCase):
                 self.assertNotIn("PRIVATE_REVIEW_BODY_MUST_NEVER_REACH_LOGS", combined)
                 for generated in ai.generated:
                     self.assertNotIn(generated["question"][0], combined)
+
+
+class ProviderResponseStatusContractTests(unittest.TestCase):
+    def test_noncompleted_responses_raise_fixed_codes_without_partial_content(self):
+        marker = "PRIVATE_PARTIAL_RESPONSE_MUST_NOT_REACH_LOGS"
+        cases = (("incomplete", "ai_response_incomplete"),
+                 ("failed", "ai_response_not_completed"),
+                 (marker, "ai_response_not_completed"),
+                 (None, "ai_response_not_completed"))
+        for status, expected in cases:
+            response = {
+                "status": status,
+                "incomplete_details": {"reason": marker},
+                "output": [{"content": [{"type": "output_text", "text": marker}]}],
+            }
+            with self.subTest(status=status), self.assertRaises(quality.QualityError) as caught:
+                pipeline.response_body(response)
+            self.assertEqual(caught.exception.code, expected)
+            self.assertEqual(str(caught.exception), expected)
+            self.assertNotIn(marker, str(caught.exception))
+        self.assertEqual(pipeline.response_body(provider_response({"ok": True})), {"ok": True})
+
+    def test_incomplete_paid_response_keeps_reported_usage_and_only_records_fixed_code(self):
+        marker = "PRIVATE_PARTIAL_RESPONSE_MUST_NOT_REACH_LOGS"
+        response = provider_response({}, usage={"input_tokens": 200, "output_tokens": 6500})
+        response["status"] = "incomplete"
+        response["incomplete_details"] = {"reason": marker}
+        response["output"][0]["content"][0]["text"] = marker
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            write_public_fixture(root)
+            gateway = FakeGateway()
+            ai = pipeline.PaidAI(
+                gateway, "2026-12-11", "sk-offline-placeholder-never-sent",
+                transport=lambda *args, **kwargs: response,
+            )
+            output, errors = io.StringIO(), io.StringIO()
+            with redirect_stdout(output), redirect_stderr(errors):
+                result = pipeline.DailyPipeline(gateway, ai, root).run("2026-12-11", max_batches=1)
+            self.assertFalse(result["complete"])
+            self.assertEqual(result["accepted"], {"free": 0, "premium": 0})
+            self.assertEqual(gateway.accepted, [])
+            self.assertEqual(ai.calls, 1)
+            self.assertEqual(len(gateway.attempts), 1)
+            self.assertEqual(gateway.attempts[0]["error_code"], "quality_ai_response_incomplete")
+            reservation = next(iter(gateway.reservations.values()))
+            self.assertEqual(reservation["liability"], pipeline.reported_cost(response))
+            self.assertEqual(reservation["outcome"], "completed")
+            combined = output.getvalue() + errors.getvalue() + json.dumps(gateway.calls)
+            self.assertNotIn(marker, combined)
+
+
+class OutputLimitRecordingAI(FakeAI):
+    def __init__(self):
+        super().__init__()
+        self.requests = []
+
+    def invoke(self, stage, tier, payload):
+        self.requests.append((stage, tier, payload))
+        return super().invoke(stage, tier, payload)
+
+
+class TierOutputBudgetContractTests(unittest.TestCase):
+    def test_actual_tier_requests_use_supported_caps_and_reserve_their_full_output_liability(self):
+        expected = {
+            ("generate", "free"): 6500,
+            ("blind", "free"): 4200,
+            ("editorial", "free"): 4200,
+            ("generate", "premium"): 12000,
+            ("blind", "premium"): 8000,
+            ("editorial", "premium"): 6500,
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            write_public_fixture(root)
+            gateway, ai = FakeGateway(), OutputLimitRecordingAI()
+            with redirect_stdout(io.StringIO()):
+                result = pipeline.DailyPipeline(gateway, ai, root).run("2026-12-11", max_batches=2)
+        self.assertEqual(pipeline.BATCH_SIZE, 5)
+        self.assertEqual(result["accepted"], {"free": 5, "premium": 5})
+        self.assertEqual(len(ai.requests), 6)
+        self.assertEqual({(stage, tier): payload["max_output_tokens"]
+                          for stage, tier, payload in ai.requests}, expected)
+        for stage, tier, payload in ai.requests:
+            with self.subTest(stage=stage, tier=tier):
+                cap = expected[(stage, tier)]
+                self.assertEqual(payload["max_output_tokens"], cap)
+                accounting = FakeGateway()
+                observed = []
+                response = provider_response({"ok": True})
+
+                def provider(*args, **kwargs):
+                    self.assertEqual(len(accounting.reservations), 1)
+                    reservation = next(iter(accounting.reservations.values()))
+                    self.assertEqual(reservation["outcome"], "reserved")
+                    self.assertEqual(reservation["max_cost_usd"], pipeline.maximum_cost(payload))
+                    self.assertGreater(reservation["max_cost_usd"],
+                                       cap * pipeline.OUTPUT_USD_PER_M / 1_000_000)
+                    observed.append(kwargs["body"]["max_output_tokens"])
+                    return response
+
+                paid = pipeline.PaidAI(accounting, "2026-12-11",
+                                       "sk-offline-placeholder-never-sent", transport=provider)
+                body, _ = paid.invoke(stage, tier, payload)
+                self.assertEqual(body, {"ok": True})
+                self.assertEqual(observed, [cap])
+                self.assertEqual([action for action, _ in accounting.calls],
+                                 ["reserve_call", "settle_call"])
+                reservation = next(iter(accounting.reservations.values()))
+                self.assertEqual(reservation["liability"], pipeline.reported_cost(response))
 
 
 if __name__ == "__main__":
