@@ -2,7 +2,7 @@
  * This fixture has zero Stripe connections and never stages a suppression.
  */
 import {readFileSync} from "node:fs";
-const code=readFileSync(new URL("../supabase/functions/general-live-webhook/index.ts",import.meta.url),"utf8");
+const code=readFileSync(new URL("./index.ts",import.meta.url),"utf8");
 function check(flag:boolean,what:string){if(!flag)throw Error(what)}
 Deno.test("expired/settled failed invoice cannot suppress after newer payment",()=>{
  for(const required of [
