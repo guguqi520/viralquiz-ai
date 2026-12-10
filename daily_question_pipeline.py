@@ -229,35 +229,124 @@ _PROVIDER_SPEND_ERRORS = {name: "openai_" + name for name in (
 )}
 
 
-def provider_error_reason(error: urllib.error.HTTPError) -> str:
-    """Map bounded provider diagnostics to fixed labels, never messages or values."""
+_PROVIDER_MESSAGE_PATTERNS = (
+    ("timeout", r"^(?:The |Your )?Request (?:has )?timed out\b"),
+    ("timeout", r"^(?:The |Your )?Request (?:exceeded|exceeds) (?:the )?(?:maximum |allowed )?(?:processing time|time limit)\b"),
+    ("timeout", r"^(?:The )?Processing time limit (?:was |has been )?exceeded\b"),
+    ("timeout", r"^(?:The |Your )?Request took too long to process\b"),
+    ("output_generation", r"^(?:Failed to generate|The model failed to generate)(?:\s|[.:;]|$)"),
+    ("output_generation", r"^The model produced invalid (?:content|output|json|tokens?)\b"),
+    ("output_generation", r"^Could not parse (?:(?:a |the )?(?:valid )?JSON|(?:the )?(?:model(?:'s)? (?:output|response)|response))\b"),
+    ("schema", r"^Invalid (?:JSON )?schema(?:\s+(?:for|provided)\b|[.:;]|$)"),
+    ("schema", r"^The (?:provided |supplied )?(?:JSON )?schema (?:is invalid|is not supported)\b"),
+    ("context", r"^(?:This|The) model's maximum context length is\b"),
+    ("context", r"^(?:Maximum context length|Context (?:length|window)) (?:limit )?exceeded\b"),
+    ("context", r"^(?:The |Your )?(?:input|request|prompt) exceeds (?:the )?(?:model's )?(?:maximum )?context (?:length|window)\b"),
+    ("service_tier", r"^(?:The )?(?:requested |selected )?service[_ ]tier (?:is |was )?(?:not allowed|not supported|unavailable|unsupported|invalid)\b"),
+    ("service_tier", r"^Invalid service[_ ]tier(?: value)?\b"),
+    ("service_tier", r"^Invalid value for ['\"]?service_tier['\"]?(?:[.:;,\s]|$)"),
+    ("moderation", r"^Your request was rejected as a result of our safety system\b"),
+    ("moderation", r"^(?:Your|The|This) (?:request|prompt|input) (?:was |has been )?(?:rejected|blocked|flagged) (?:by|due to|because of|for) (?:our |the |a )?(?:safety|content|moderation)\b"),
+    ("access_or_spend", r"^You exceeded your current quota\b"),
+    ("access_or_spend", r"^Your (?:organization|project|API key) (?:has reached|exceeded|has exceeded) (?:its|the) (?:spend|usage|budget) limit\b"),
+    ("access_or_spend", r"^Insufficient (?:remaining )?(?:credits?|credit balance)\b"),
+    ("access_or_spend", r"^You (?:do not|don't) have access to (?:this|the requested) model\b"),
+    ("access_or_spend", r"^(?:Incorrect|Invalid) API key(?: provided)?(?:[.:;,\s]|$)"),
+)
+
+
+def _provider_message_category(message: object) -> str | None:
+    """Classify only anchored provider phrases; never return matched text."""
+    if not isinstance(message, str):
+        return None
+    bounded = message[:2048].strip()
+    for category, pattern in _PROVIDER_MESSAGE_PATTERNS:
+        if re.match(pattern, bounded, re.IGNORECASE):
+            return category
+    return None
+
+
+def provider_error_diagnostic(error: urllib.error.HTTPError) -> dict:
+    """Read one bounded error body and return fixed labels and presence flags."""
     fallback = "openai_http_" + str(error.code)
+    diagnostic = {"reason": fallback, "code_present": False, "code_known": False,
+                  "param_present": False, "param_known": False, "message_category": "none",
+                  "has_policy_detail": False, "policy_error_type": "none"}
     try:
         body = json.loads(error.read(8192))
     except (ValueError, TypeError, AttributeError, OSError):
-        return fallback
+        return diagnostic
     detail = body.get("error") if isinstance(body, dict) else None
     if not isinstance(detail, dict):
-        return fallback
+        return diagnostic
     values = {field: detail.get(field) if isinstance(detail.get(field), str) else ""
               for field in ("code", "type", "param")}
+    diagnostic.update({
+        "code_present": detail.get("code") is not None,
+        "param_present": detail.get("param") is not None,
+        "code_known": (values["code"] in _PROVIDER_ERROR_CODES
+                       or values["code"] in _PROVIDER_CREDIT_ERRORS
+                       or values["code"] in _PROVIDER_SPEND_ERRORS),
+        "param_known": values["param"] in _PROVIDER_ERROR_PARAMS,
+    })
+    policy = detail.get("misalignment")
+    if policy is not None:
+        diagnostic["has_policy_detail"] = True
+        diagnostic["policy_error_type"] = "unknown"
+        known_policy_types = ("potentially_unintended_data_transfer",
+                              "potentially_unintended_data_access",
+                              "potentially_unintended_destructive_activity", "other")
+        if isinstance(policy, dict) and policy.get("error_type") in known_policy_types:
+            diagnostic["policy_error_type"] = policy["error_type"]
     if error.code == 429:
-        # The specific code is authoritative; a broader type may still say
-        # insufficient_quota when a project or organization limit was reached.
+        # Preserve precedence of a specific spend code over a broad quota type.
         for field in ("code", "type"):
             if values[field] in _PROVIDER_SPEND_ERRORS:
-                return _PROVIDER_SPEND_ERRORS[values[field]]
+                diagnostic["reason"] = _PROVIDER_SPEND_ERRORS[values[field]]
+                return diagnostic
             if values[field] in _PROVIDER_CREDIT_ERRORS:
-                return "openai_credit_exhausted"
+                diagnostic["reason"] = "openai_credit_exhausted"
+                return diagnostic
     parts = [fallback]
     parameter = _PROVIDER_ERROR_PARAMS.get(values["param"])
-    category = (_PROVIDER_ERROR_CODES.get(values["code"])
-                or _PROVIDER_ERROR_TYPES.get(values["type"]))
+    category = _PROVIDER_ERROR_CODES.get(values["code"])
     if parameter:
         parts.append(parameter)
     if category:
         parts.append(category)
-    return "_".join(parts)
+    elif not diagnostic["code_known"] and not diagnostic["param_known"]:
+        phrase = _provider_message_category(detail.get("message"))
+        if phrase:
+            diagnostic["message_category"] = phrase
+            parts.append("message_" + phrase)
+        elif values["type"] in _PROVIDER_ERROR_TYPES:
+            parts.append(_PROVIDER_ERROR_TYPES[values["type"]])
+    elif values["type"] in _PROVIDER_ERROR_TYPES:
+        parts.append(_PROVIDER_ERROR_TYPES[values["type"]])
+    diagnostic["reason"] = "_".join(parts)
+    return diagnostic
+
+
+def provider_error_reason(error: urllib.error.HTTPError) -> str:
+    """Compatibility entry point returning only the fixed diagnostic reason."""
+    return provider_error_diagnostic(error)["reason"]
+
+
+def failed_request_metadata(payload: dict, stage: str, tier: str, elapsed: float) -> dict:
+    """Public request settings and sizes only; no input text or provider detail."""
+    input_text = payload.get("input", "")
+    text_settings = payload.get("text", {})
+    format_settings = text_settings.get("format", {}) if isinstance(text_settings, dict) else {}
+    schema = format_settings.get("schema", {}) if isinstance(format_settings, dict) else {}
+    output_limit = payload.get("max_output_tokens")
+    return {
+        "stage": stage if stage in ("generate", "blind", "editorial") else "unknown",
+        "tier": tier if tier in ("free", "premium") else "unknown",
+        "elapsed_seconds": round(max(0.0, elapsed), 3),
+        "input_bytes": len(input_text.encode("utf-8")) if isinstance(input_text, str) else 0,
+        "max_output_tokens": output_limit if type(output_limit) is int and output_limit >= 0 else None,
+        "schema_sha256": hashlib.sha256(json_bytes(schema)).hexdigest(),
+    }
 
 
 class PaidAI:
@@ -279,6 +368,7 @@ class PaidAI:
         if not reserved.get("allowed") or reserved.get("replayed"):
             raise PipelinePaused(str(reserved.get("reason", "budget_cap")))
         response = None
+        request_started = time.monotonic()
         try:
             self.calls += 1
             response = self.transport("https://api.openai.com/v1/responses", headers={
@@ -289,8 +379,13 @@ class PaidAI:
                 "request_key": request_key, "actual_cost_usd": actual, "outcome": "completed"})
             return response_body(response), str(response.get("id") or request_key)
         except urllib.error.HTTPError as error:
-            # Only fixed whitelisted diagnostic labels may leave this boundary.
-            code = provider_error_reason(error)
+            # Diagnostic categories never change retry or settlement decisions.
+            diagnostic = provider_error_diagnostic(error)
+            code = diagnostic["reason"]
+            print(json.dumps({"event": "provider_request_failed", "http_status": error.code,
+                              **failed_request_metadata(payload, stage, tier,
+                                  time.monotonic() - request_started),
+                              **diagnostic}, sort_keys=True), flush=True)
             uncertain = error.code >= 500 or error.code == 408
             self.gateway.call("settle_call", {"day": self.day, "request_key": request_key,
                 "actual_cost_usd": cost if uncertain else 0,

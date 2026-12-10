@@ -2,12 +2,14 @@
 from __future__ import annotations
 
 from contextlib import redirect_stderr, redirect_stdout
+import hashlib
 import io
 import json
 from pathlib import Path
 import tempfile
 import unittest
 import urllib.error
+from unittest.mock import patch
 
 import daily_question_pipeline as pipeline
 import daily_question_quality as quality
@@ -427,6 +429,157 @@ class StructuralQualityFeedbackTests(unittest.TestCase):
                 self.assertEqual(ai.feedback[1], {code: 1})
                 for generated in ai.generated:
                     self.assertNotIn(generated["question"][0], json.dumps(ai.feedback))
+
+
+
+class ProviderPhraseDiagnosticTests(unittest.TestCase):
+    def test_only_anchored_known_error_phrases_produce_fixed_categories(self):
+        cases = (
+            ("Request timed out while processing.", "timeout"),
+            ("The request exceeded the maximum processing time.", "timeout"),
+            ("Processing time limit exceeded.", "timeout"),
+            ("Failed to generate a valid response.", "output_generation"),
+            ("The model failed to generate a response.", "output_generation"),
+            ("The model produced invalid content.", "output_generation"),
+            ("Could not parse the model output as JSON.", "output_generation"),
+            ("Could not parse a valid JSON object.", "output_generation"),
+            ("Invalid schema for response_format.", "schema"),
+            ("This model's maximum context length is 100000 tokens.", "context"),
+            ("The requested service tier is not supported.", "service_tier"),
+            ("Your request was rejected as a result of our safety system.", "moderation"),
+            ("You exceeded your current quota.", "access_or_spend"),
+            ("Your project has reached its spend limit.", "access_or_spend"),
+        )
+        marker = "PRIVATE_QUESTION_BODY_AND_KEY"
+        for message, category in cases:
+            with self.subTest(category=category, message=message):
+                result = pipeline.provider_error_diagnostic(diagnostic_error(
+                    400, {"message": message + " " + marker, "type": "invalid_request_error"}))
+                self.assertEqual(result["message_category"], category)
+                self.assertEqual(result["reason"], "openai_http_400_message_" + category)
+                self.assertLessEqual(len(result["reason"]), 80)
+                self.assertNotIn(marker, json.dumps(result))
+                self.assertFalse(result["code_known"])
+                self.assertFalse(result["param_known"])
+
+    def test_quoted_or_mentioned_phrases_remain_unclassified(self):
+        messages = (
+            '"Request timed out while processing."',
+            "'The model produced invalid content.'",
+            chr(96) + "Failed to generate a response." + chr(96),
+            'The input contains the phrase "Request timed out".',
+            'The user wrote: "Invalid schema for response_format".',
+            'Example text: "You exceeded your current quota".',
+            "Could not parse the user sentence about JSON failures.",
+            "Invalid schema is a phrase appearing in the submitted text.",
+            "Review the quoted text:\nThe model failed to generate a response.",
+            None,
+            {"message": "Request timed out"},
+        )
+        for message in messages:
+            with self.subTest(message=message):
+                result = pipeline.provider_error_diagnostic(diagnostic_error(
+                    400, {"message": message, "type": "invalid_request_error"}))
+                self.assertEqual(result["message_category"], "none")
+                self.assertEqual(result["reason"], "openai_http_400_invalid_request")
+
+    def test_specific_code_or_parameter_precedes_message_classification(self):
+        cases = (
+            ({"code": "context_length_exceeded"}, "openai_http_400_context_length_exceeded"),
+            ({"param": "service_tier"}, "openai_http_400_service_tier_invalid_request"),
+        )
+        for detail, reason in cases:
+            result = pipeline.provider_error_diagnostic(diagnostic_error(
+                400, {**detail, "message": "Request timed out. PRIVATE_BODY",
+                      "type": "invalid_request_error"}))
+            self.assertEqual(result["message_category"], "none")
+            self.assertEqual(result["reason"], reason)
+        result = pipeline.provider_error_diagnostic(diagnostic_error(
+            400, {"code": "PRIVATE_UNKNOWN_CODE", "param": "PRIVATE_UNKNOWN_PARAM",
+                  "message": "The model produced invalid output. PRIVATE_BODY"}))
+        self.assertTrue(result["code_present"])
+        self.assertTrue(result["param_present"])
+        self.assertFalse(result["code_known"])
+        self.assertFalse(result["param_known"])
+        self.assertEqual(result["reason"], "openai_http_400_message_output_generation")
+        self.assertNotIn("PRIVATE", json.dumps(result))
+
+    def test_policy_detail_exposes_only_presence_and_fixed_error_type(self):
+        allowed = ("potentially_unintended_data_transfer", "potentially_unintended_data_access",
+                   "potentially_unintended_destructive_activity", "other")
+        for kind in (*allowed, "PRIVATE_UNKNOWN_POLICY_TYPE"):
+            result = pipeline.provider_error_diagnostic(diagnostic_error(
+                400, {"type": "invalid_request_error",
+                      "misalignment": {"error_type": kind, "explanation": "PRIVATE_POLICY_EXPLANATION"}}))
+            self.assertTrue(result["has_policy_detail"])
+            self.assertEqual(result["policy_error_type"], kind if kind in allowed else "unknown")
+            self.assertEqual(result["reason"], "openai_http_400_invalid_request")
+            self.assertNotIn("PRIVATE", json.dumps(result))
+        result = pipeline.provider_error_diagnostic(diagnostic_error(
+            400, {"misalignment": "PRIVATE_POLICY_DETAIL"}))
+        self.assertTrue(result["has_policy_detail"])
+        self.assertEqual(result["policy_error_type"], "unknown")
+        self.assertNotIn("PRIVATE", json.dumps(result))
+
+
+class FailedRequestMetadataTests(unittest.TestCase):
+    def test_http_400_logs_only_fixed_categories_and_request_shape_without_retry(self):
+        marker = "PRIVATE_QUESTION_BODY_AND_SECRET"
+        gateway, calls = FakeGateway(), []
+        schema = pipeline.object_schema({"ok": {"type": "boolean"}})
+        payload = pipeline.api_payload(marker, {"question": marker + "中文"},
+                                       schema, "private_input_fixture", 12000)
+
+        def provider(*args, **kwargs):
+            calls.append(True)
+            raise diagnostic_error(400, {
+                "code": marker, "param": marker, "type": "invalid_request_error",
+                "message": "The model produced invalid content. " + marker,
+            })
+
+        ai = pipeline.PaidAI(gateway, "2026-12-11", "sk-offline-placeholder-never-sent",
+                             transport=provider)
+        output, errors = io.StringIO(), io.StringIO()
+        with redirect_stdout(output), redirect_stderr(errors), \
+                patch.object(pipeline.time, "monotonic", side_effect=[100.0, 130.53]):
+            with self.assertRaises(pipeline.PipelinePaused) as caught:
+                ai.invoke("generate", "premium", payload)
+        self.assertEqual(calls, [True])
+        self.assertEqual(str(caught.exception), "openai_http_400_message_output_generation")
+        metadata = json.loads(output.getvalue())
+        self.assertEqual(set(metadata), {
+            "event", "http_status", "stage", "tier", "elapsed_seconds", "input_bytes",
+            "max_output_tokens", "schema_sha256", "reason", "code_present", "code_known",
+            "param_present", "param_known", "message_category", "has_policy_detail", "policy_error_type",
+        })
+        self.assertEqual(metadata["event"], "provider_request_failed")
+        self.assertEqual(metadata["stage"], "generate")
+        self.assertEqual(metadata["tier"], "premium")
+        self.assertEqual(metadata["elapsed_seconds"], 30.53)
+        self.assertEqual(metadata["input_bytes"], len(payload["input"].encode("utf-8")))
+        self.assertEqual(metadata["max_output_tokens"], 12000)
+        self.assertEqual(metadata["schema_sha256"], hashlib.sha256(pipeline.json_bytes(schema)).hexdigest())
+        self.assertTrue(metadata["code_present"])
+        self.assertFalse(metadata["code_known"])
+        self.assertTrue(metadata["param_present"])
+        self.assertFalse(metadata["param_known"])
+        self.assertEqual(next(iter(gateway.reservations.values()))["outcome"], "failed")
+        self.assertEqual(next(iter(gateway.reservations.values()))["liability"], 0)
+        combined = output.getvalue() + errors.getvalue() + str(caught.exception) + json.dumps(gateway.calls)
+        self.assertNotIn(marker, combined)
+        self.assertNotIn(ai.key, combined)
+        self.assertNotIn("PRIVATE_HTTP_MESSAGE", combined)
+
+    def test_metadata_never_echoes_unknown_stage_tier_or_output_setting(self):
+        marker = "PRIVATE_UNKNOWN_SETTING"
+        payload = pipeline.api_payload("Return an object.", {"question": marker},
+                                       pipeline.object_schema({}), "metadata_fixture", 100)
+        payload["max_output_tokens"] = marker
+        result = pipeline.failed_request_metadata(payload, marker, marker, 0.1)
+        self.assertEqual(result["stage"], "unknown")
+        self.assertEqual(result["tier"], "unknown")
+        self.assertIsNone(result["max_output_tokens"])
+        self.assertNotIn(marker, json.dumps(result))
 
 
 if __name__ == "__main__":
