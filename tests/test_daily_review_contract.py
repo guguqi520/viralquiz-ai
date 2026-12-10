@@ -551,6 +551,7 @@ class FailedRequestMetadataTests(unittest.TestCase):
             "event", "http_status", "stage", "tier", "elapsed_seconds", "input_bytes",
             "max_output_tokens", "schema_sha256", "reason", "code_present", "code_known",
             "param_present", "param_known", "message_category", "has_policy_detail", "policy_error_type",
+            "provider_code_shape", "message_hints",
         })
         self.assertEqual(metadata["event"], "provider_request_failed")
         self.assertEqual(metadata["stage"], "generate")
@@ -580,6 +581,41 @@ class FailedRequestMetadataTests(unittest.TestCase):
         self.assertEqual(result["tier"], "unknown")
         self.assertIsNone(result["max_output_tokens"])
         self.assertNotIn(marker, json.dumps(result))
+
+
+
+class FiniteProviderEvidenceTests(unittest.TestCase):
+    def test_machine_codes_preserve_only_fixed_technical_words(self):
+        cases = (
+            ("response_schema_validation_failed", "response_schema_validation_failed"),
+            ("request_privatecredential_failed", "request_x_failed"),
+            ("sk-secretcredential", "unrecognized"),
+            ("PRIVATE_QUESTION_BODY", "unrecognized"),
+            ("opaqueprivatecontent", "unrecognized"),
+            (None, "none"),
+            ({"code": "private"}, "unrecognized"),
+        )
+        for value, expected in cases:
+            with self.subTest(value=value):
+                self.assertEqual(pipeline.provider_code_shape(value), expected)
+        diagnostic = pipeline.provider_error_diagnostic(diagnostic_error(
+            400, {"type": "invalid_request_error", "code": "response_schema_validation_failed",
+                  "message": "PRIVATE_QUESTION_BODY"}))
+        self.assertEqual(diagnostic["provider_code_shape"], "response_schema_validation_failed")
+        self.assertEqual(diagnostic["reason"], "openai_http_400_invalid_request")
+        self.assertNotIn("PRIVATE", json.dumps(diagnostic))
+
+    def test_message_flags_are_fixed_vocabulary_and_never_change_pause_reason(self):
+        message = "Private prefix PRIVATE_QUESTION_BODY; output JSON schema validation failed after generation."
+        diagnostic = pipeline.provider_error_diagnostic(diagnostic_error(
+            400, {"type": "invalid_request_error", "message": message}))
+        self.assertEqual(diagnostic["message_hints"],
+                         ["json", "schema", "generation", "output", "validation"])
+        self.assertEqual(diagnostic["message_category"], "none")
+        self.assertEqual(diagnostic["reason"], "openai_http_400_invalid_request")
+        self.assertNotIn("PRIVATE", json.dumps(diagnostic))
+        self.assertEqual(pipeline.provider_message_hints(None), [])
+        self.assertEqual(pipeline.provider_message_hints("x" * 2048 + " JSON"), [])
 
 
 if __name__ == "__main__":
