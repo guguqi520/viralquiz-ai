@@ -1,11 +1,9 @@
 /**
- * Independent all-ages Premium content-read boundary (NOT LIVE).
- * Validates an Auth session but NEVER returns a question or an entitlement.
- * Do not connect Stripe TEST preview, premium_private, or public JSON here.
- *
- * This deployable shell is hard-denied until an independently reviewed
- * server-side production entitlement, content release and revocation design
- * are implemented. No environment flag can enable it.
+ * Ordinary LIVE Premium question reader; Auth principal verified by Supabase.
+ * No browser-supplied identity or payment evidence is trusted. The private
+ * Postgres RPC independently verifies billing/content release, attested Live
+ * payment, immutable ownership, refund/revocation and editorial publication.
+ * Both production release controls currently remain CLOSED.
  */
 const ORIGIN="https://playviralquiz.com";
 const SUPABASE="https://trfnodkchvztuomvvtkm.supabase.co";
@@ -37,9 +35,30 @@ export async function verifyWithProjectAuth(token:string):Promise<string|null>{
  const id=(raw as {id?:unknown}).id;
  return typeof id==="string"&&USER_ID.test(id)?id:null;
 }
-/** Authentication is server-verified; even a valid member gets no content. */
+/** Only server-only verified-RPC results can be delivered. No TEST grants. */
+export type ReadVerifiedQuestion=(userId:string,questionId:string)=>Promise<unknown>;
+function privateServerKey():string{
+ try{
+  const keys=JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS")??"{}");
+  if(typeof keys.default==="string"&&keys.default.startsWith("sb_secret_"))return keys.default;
+ }catch{}
+ const legacy=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")??"";
+ if(legacy.startsWith("eyJ"))return legacy;
+ throw Error("missing_server_credentials");
+}
+export const readFromVerifiedLiveDatabase:ReadVerifiedQuestion=async(userId,questionId)=>{
+ const key=privateServerKey();
+ const r=await fetch(SUPABASE+"/rest/v1/rpc/vq_general_premium_question_read_v1",{
+  method:"POST",cache:"no-store",redirect:"error",
+  headers:{"apikey":key,"Authorization":"Bearer "+key,"Content-Type":"application/json"},
+  body:JSON.stringify({p_user_id:userId,p_question_id:questionId})
+ });
+ if(!r.ok)throw Error("member_rpc_unavailable");
+ return r.json();
+};
 export async function handleGeneralContentRead(
  req:Request,verify:VerifyAuth=verifyWithProjectAuth,
+ read:ReadVerifiedQuestion=readFromVerifiedLiveDatabase,
 ):Promise<Response>{
  if(req.headers.get("origin")!==ORIGIN)return deny("invalid_origin",403);
  if(req.method==="OPTIONS")return new Response(null,{status:204,headers:HEADERS});
@@ -65,9 +84,32 @@ export async function handleGeneralContentRead(
  let id:string|null;
  try{id=await verify(jwt)}catch{return deny("authentication_unavailable",503)}
  if(!id||!USER_ID.test(id))return deny("authentication_required",401);
- // INTENTIONAL PERMANENT DENIAL until a separately authorized implementation
- // replaces this shell. No database queries, paid content or TEST grants.
- return deny("ordinary_premium_content_not_released",403);
+ // Auth was independently verified above. Only this server-controlled
+ // RPC may decide entitlement and content; never trust caller metadata.
+ let result:unknown;
+ try{result=await read(id,questionId);}
+ catch{return deny("premium_service_unavailable",503);}
+ if(!result||typeof result!=="object"||Array.isArray(result))
+   return deny("invalid_private_read_response",503);
+ const response=result as Record<string,unknown>;
+ if(response.ok!==true)
+   return deny(typeof response.reason==="string"?response.reason:"entitlement_not_available",403);
+ const question=response.question;
+ if(!question||typeof question!=="object"||Array.isArray(question))
+   return deny("invalid_private_question",503);
+ const record=question as Record<string,unknown>;
+ if(record.question_id!==questionId||typeof record.question_en!=="string"||
+    !Array.isArray(record.options_en)||record.options_en.length!==4)
+   return deny("invalid_private_question",503);
+ // Projection of the signed-off question fields only, not DB rows, answers,
+ // audit metadata, correct option, billing receipts, or private keys.
+ const allowed=["question_id","question_en","question_zh",
+                "options_en","options_zh","hints_en","hints_zh"] as const;
+ const projected:Record<string,unknown>={};
+ for(const key of allowed)if(Object.hasOwn(record,key))projected[key]=record[key];
+ return Response.json({ok:true,question:projected,contentBank:"general_content",
+  contentDelivered:true,entitlementGranted:false,liveCheckoutEnabled:false},
+  {status:200,headers:HEADERS});
 }
 export default {fetch(req:Request){
  return handleGeneralContentRead(req);
