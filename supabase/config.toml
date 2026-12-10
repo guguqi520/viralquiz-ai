@@ -66,3 +66,7 @@ verify_jwt = false
 # all private question RPCs independently require verified Live entitlement.
 [functions.general-premium-game]
 verify_jwt = false
+
+# Dedicated authenticated Stripe TEST customer management; no Live payments.
+[functions.general-test-customer-portal]
+verify_jwt = false
