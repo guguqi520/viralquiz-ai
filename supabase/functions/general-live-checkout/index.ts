@@ -78,8 +78,17 @@ Deno.serve(async(req:Request)=>{
      typeof merchant.business_profile?.support_email!=="string"||
      merchant.business_profile.support_email.trim().length<6)
    return answer(503,"merchant_billing_terms_not_approved");
-  // Explicit independent fulfillment readiness. Do not rely only on the billing gate.
-  if(Deno.env.get("GENERAL_LIVE_FULFILLMENT_VERIFIED")!=="true")
+  // A first real payment cannot already have paid-fulfillment evidence.
+  // Permit an *explicitly separately authorized* FIRST-MONEY canary while the
+  // fully attested production fulfillment flag is still false. Authenticated
+  // premium_editor + ONLY the one-time A$2.99 plan were enforced above.
+  // Webhook signed delivery, final consumer terms and exact provider price
+  // remain independently required below. This is never public cutover.
+  const independentFulfillmentVerified=
+    Deno.env.get("GENERAL_LIVE_FULFILLMENT_VERIFIED")==="true";
+  const firstMoneyCanary=
+    Deno.env.get("GENERAL_LIVE_FIRST_MONEY_CANARY_AUTHORIZED")==="true";
+  if(!independentFulfillmentVerified&&!firstMoneyCanary)
    return answer(503,"payment_fulfillment_not_verified");
   const required=[
    "checkout.session.completed","checkout.session.async_payment_succeeded",
@@ -132,6 +141,10 @@ Deno.serve(async(req:Request)=>{
    ...(mode==="subscription"
       ? {subscription_data:{metadata:ownership}}
       : {payment_intent_data:{metadata:ownership}})
+  },{
+   // Stable for one first-money checkout per verified editor; no silent
+   // duplicated charge sessions from accidental retries or page reloads.
+   idempotencyKey:"vq-first-live-three-day-"+user.id
   });
   if(session.livemode!==true||!session.id.startsWith("cs_live_")||!session.url||
      session.consent_collection?.terms_of_service!=="required")
