@@ -289,3 +289,41 @@ sandboxButton.addEventListener("click",async()=>{
  }catch(e){sandboxStatus.textContent=e instanceof Error?e.message:"测试资格核验失败";}
  finally{sandboxButton.disabled=false}
 });
+
+
+/* Stripe TEST delivery audit: signed-in, allowlisted, read-only. */
+const deliveryButton=find("delivery-audit-check");
+const deliveryStatus=find("delivery-audit-status");
+deliveryButton.addEventListener("click",async()=>{
+ deliveryButton.disabled=true;
+ deliveryStatus.textContent="正在独立检查 Stripe TEST 与数据库记录……";
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),18000);
+ try{
+  const jwt=await currentSessionToken();
+  const res=await fetch(API+"/functions/v1/general-test-delivery-audit",{
+   method:"POST",cache:"no-store",referrerPolicy:"no-referrer",signal:controller.signal,
+   headers:{"apikey":PUBLISHABLE,"Authorization":"Bearer "+jwt,"Content-Type":"application/json"},
+   body:JSON.stringify({action:"audit"})
+  });
+  const d=await res.json().catch(()=>null);
+  if(!res.ok||d?.ok!==true||d.mode!=="stripe_test"||
+     d.live_checkout_enabled!==false||
+     d.production_membership_granted!==false||
+     d.real_delivery_proven!==false||
+     !d.database||d.database.production_billing_enabled!==false||
+     d.database.production_content_enabled!==false)
+    throw Error("独立检查不可用或生产隔离不符合预期，继续保持关闭。");
+  deliveryStatus.textContent=[
+   "Stripe TEST Webhook："+(d.webhook_enabled?"已启用":"未启用"),
+   "必需事件覆盖："+(d.event_types_covered?"6 / 6":"未满足 6 项要求"),
+   "受保护账本：测试购买 "+Number(d.database.test_payment_records||0)+
+      "、订阅收据 "+Number(d.database.test_recurring_receipts||0)+
+      "、撤权记录 "+Number(d.database.test_cancellation_records||0),
+   "新事件真实投递并自动入库：尚未获得独立验收证据",
+   "正式会员与收费：关闭"
+  ].join("\n");
+ }catch(e){
+  deliveryStatus.textContent=e instanceof Error?e.message:"无法核验，请保持测试订单关闭。";
+ }finally{clearTimeout(timeout);deliveryButton.disabled=false}
+});
