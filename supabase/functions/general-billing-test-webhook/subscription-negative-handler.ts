@@ -1,3 +1,4 @@
+import {privateServerKey} from "./private-server-key.ts";
 import Stripe from "npm:stripe@22.0.0";
 import {verifySubscriptionNegative} from "./subscription-negative-policy.ts";
 const BASE="https://trfnodkchvztuomvvtkm.supabase.co";
@@ -12,7 +13,7 @@ const field=(v:unknown,key:string):unknown=>
 const number=(v:unknown):number=>typeof v==="number"?v:-1;
 async function rpc(fn:string,args:Record<string,unknown>):Promise<unknown>{
  const root=Deno.env.get("SUPABASE_URL")??"";
- const key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")??"";
+ const key=privateServerKey();
  if(root!==BASE||key.length<24)throw Error("Private TEST ledger unavailable");
  const res=await fetch(BASE+"/rest/v1/rpc/"+fn,{
   method:"POST",cache:"no-store",
