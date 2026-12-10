@@ -8,6 +8,7 @@ on:
       - 'supabase/design/general-live-atomic-staging-rollback.sql'
       - 'supabase/design/general-live-subscription-binding-rollback.sql'
       - 'supabase/tests/20261210_general_live_subscription_binding_fixture.sql'
+      - 'supabase/tests/20261210_general_live_invoice_recovery_fixture.sql'
       - '.github/workflows/general-live-atomic-staging.yml'
   workflow_dispatch:
 permissions:
@@ -42,3 +43,4 @@ jobs:
         run: |
           psql -v ON_ERROR_STOP=1 -f supabase/tests/20261210_general_live_atomic_staging_fixture.sql
           psql -v ON_ERROR_STOP=1 -f supabase/tests/20261210_general_live_subscription_binding_fixture.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/tests/20261210_general_live_invoice_recovery_fixture.sql
