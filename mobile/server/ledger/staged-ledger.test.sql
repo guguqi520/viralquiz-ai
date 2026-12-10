@@ -81,7 +81,7 @@ begin
 end $$;
 
 -- Queue tests use synthetic ciphertext only. No provider token or key.
-do $
+do $$
 declare
  scope text:='projects/vq-ci/subscriptions/native-test';
  t timestamptz:=statement_timestamp()-interval '1 day';
@@ -148,9 +148,9 @@ begin
  end if;
  if exists(select 1 from native_evidence_stage.claim_notification()) then raise exception 'completed job claimed'; end if;
  if (select count(*) from native_evidence_stage.notification_inbox)<>2 then raise exception 'lost or duplicate event'; end if;
-end $;
+end $$;
 
-do $
+do $$
 declare r text;
 begin
  foreach r in array array['anon','authenticated','service_role'] loop
