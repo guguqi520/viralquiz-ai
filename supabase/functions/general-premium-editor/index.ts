@@ -64,7 +64,7 @@ export function validateEditorRequest(raw:unknown):{action:EditorAction;payload:
        typeof r.content_sha256!=="string"||!HASH.test(r.content_sha256)||
        !validNotes(r.review_notes)||!shape(r.checks)||
        Object.keys(r.checks).length!==5||
-       !CHECKS.every(k=>r.checks[k]==="PASS"))return null;
+       !CHECKS.every(k=>(r.checks as Record<string,unknown>)[k]==="PASS"))return null;
    seen.add(r.question_id);
   }
   return {action:"approve",payload:{reviews:raw.reviews}};
