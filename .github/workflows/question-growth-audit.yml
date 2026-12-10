@@ -7,6 +7,9 @@ on:
     paths:
       - 'question_growth.py'
       - 'general_private_import_preflight.py'
+      - 'supabase/migrations/20261210_general_editor_signoff_and_approval_v1.sql'
+      - 'supabase/tests/20261210_general_editor_signoff_rollback_probe.sql'
+      - 'tests/test_general_editor_signoff_contract.py'
       - 'supabase/migrations/20261210_general_premium_solution_collision_warning.sql'
       - 'supabase/tests/20261210_general_premium_solution_collision_probe.sql'
       - 'tests/test_general_premium_solution_collision_guard.py'
@@ -37,6 +40,9 @@ on:
     paths:
       - 'question_growth.py'
       - 'general_private_import_preflight.py'
+      - 'supabase/migrations/20261210_general_editor_signoff_and_approval_v1.sql'
+      - 'supabase/tests/20261210_general_editor_signoff_rollback_probe.sql'
+      - 'tests/test_general_editor_signoff_contract.py'
       - 'supabase/migrations/20261210_general_premium_solution_collision_warning.sql'
       - 'supabase/tests/20261210_general_premium_solution_collision_probe.sql'
       - 'tests/test_general_premium_solution_collision_guard.py'
@@ -83,7 +89,7 @@ jobs:
           python-version: '3.12'
       - name: Check growth targets and question quality code
         run: |
-          python -m unittest tests.test_question_growth tests.test_question_ai_review tests.test_general_content_foundation tests.test_general_private_import_preflight tests.test_general_private_review_template tests.test_general_premium_solution_collision_guard tests.test_private_premium_review_ui tests.test_premium_value_audit tests.test_premium_learning_content tests.test_general_launch_evidence tests.test_premium_editorial_triage -v
+          python -m unittest tests.test_question_growth tests.test_question_ai_review tests.test_general_content_foundation tests.test_general_private_import_preflight tests.test_general_private_review_template tests.test_general_editor_signoff_contract tests.test_general_premium_solution_collision_guard tests.test_private_premium_review_ui tests.test_premium_value_audit tests.test_premium_learning_content tests.test_general_launch_evidence tests.test_premium_editorial_triage -v
       - name: Show public inventory counts only
         run: python question_growth.py inventory
 
