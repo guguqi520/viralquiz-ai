@@ -55,6 +55,23 @@ These are **launch gates**, not unfinished editorial signatures. Do not set rele
 - Immediately after those changes, the two ordinary publication/billing release controls remained **false** and published Premium questions remained **0**. Production read-only preflight still reported **7 genuine release blockers**; this work did not claim real-money acceptance.
 - Independently re-read Stripe Live: all three intended prices remained **inactive** and `inclusive`, its planned Premium Webhook remained **disabled**, the Stripe Tax account status was **active** with **0** tax registrations. The separate historical A$5 support link is not part of the planned Premium entitlements.
 
+## Cross-system tests and production hardening — latest verified continuation
+
+**Independent Stripe TEST/Supabase reconciliation (no new payments):**
+- Four of four recorded TEST Checkout reservations matched provider-created, paid and completed Sessions for the exact 3-day, monthly and annual amounts; the server-owned user binding matched `client_reference_id` in every observed case.
+- Two of two recorded TEST subscription invoice receipts matched the independent Stripe paid invoices, currency, amount and customer reference.
+- One provider-successful A$2.99 TEST refund matched the exact Supabase pass suppression; the refunded buyer's independent TEST eligibility was false.
+- One TEST monthly cancellation matched Stripe's actual cancelled Subscription and its Supabase suppression; the independently calculated TEST eligibility was false. The TEST annual subscription remains active. These do not constitute a live billing or membership acceptance.
+- The TEST signed-webhook transport evidence table contains one `product.updated` probe, **not** a complete signed payment delivery history; do not misrepresent this as end-to-end paid webhook proof.
+
+**Verified changes made without switching on Live:**
+- [PR #107](https://github.com/guguqi520/viralquiz-ai/pull/107): bounded HTTP body parser and offline tests for ordinary Live Checkout; billing contract CI successful. Supabase `general-live-checkout` Edge deployed as **version 9**, confirmed ACTIVE and import/size guard re-read, with release cutover still gated OFF.
+- [PR #108](https://github.com/guguqi520/viralquiz-ai/pull/108): correct outdated privacy copy so it no longer advertises an on-site A$5 supporter checkout while `monetization-config.json` has it paused. Regression added; GitHub Pages build and deployment run `48536308811` completed successfully. Historical payment link may still remain usable externally; it does not grant Premium.
+- [PR #109](https://github.com/guguqi520/viralquiz-ai/pull/109): checked the **offline** `live_separate_prices_configured` item only after independently observing all three exact Live Prices from Stripe in AUD, tax_behavior inclusive and active=false; billing CI passed. All other checklist requirements and genuine production preflight blockers remain independent and unchanged.
+- [PR #110](https://github.com/guguqi520/viralquiz-ai/pull/110): both server-only Premium question read and answer validation now require the current question SHA-256 to equal its actual authenticated-editor signoff plus all five PASS fields. Disposable PostgreSQL tamper/denial tests and billing CI passed. Installed the reviewed version in Sydney Supabase; verified service-role-only execution and closed-gate denial. **1,054** signed snapshots remain intact and **0** Premium questions are published.
+
+**Production go-live remains BLOCKED.** Do not mix TEST proof with LIVE events: `general_content.release_control` and `general_billing.release_control` remain false; planned three LIVE Prices inactive, planned LIVE webhook disabled, no LIVE paid customer membership acceptance, no explicit final launch signoff. Production preflight still reports **7** real launch gates, which deliberately cannot be cleared merely by changing source-file checkboxes.
+
 ## Next work — preserve the three parallel lanes
 
 1. **Content and game quality:** improve reasoning diversity and adaptive play using the already signed bank, assess the concentrated numerical templates; keep all publication flags OFF.
