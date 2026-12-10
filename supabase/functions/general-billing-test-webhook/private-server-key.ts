@@ -1,17 +1,19 @@
-/** Select only the server-provisioned Supabase service credential.
- * sb_secret keys may not expose a legacy JWT role claim; private RPC EXECUTE
- * grants and SECURITY DEFINER owner checks are the authority.
- * Never pass this key to an HTTP response or browser.
+/** Pure selection of one server-only credential. Invalid shapes fail closed.
+ * The new Supabase secret key is preferred; JWT service-role is a fallback.
  */
-export function privateServerKey():string{
- let candidate="";
- try{
-  const secret=JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS")??"null");
-  if(secret&&typeof secret.default==="string"&&secret.default.startsWith("sb_secret_"))
-    candidate=secret.default;
+export function selectPrivateServerKey(secretKeysRaw:string,legacy:string):string{
+ try {
+  const secrets=JSON.parse(secretKeysRaw);
+  const selected=secrets&&typeof secrets==="object"?secrets.default:null;
+  if(typeof selected==="string"&&selected.startsWith("sb_secret_")&&selected.length>=24)
+    return selected;
  }catch{}
- if(candidate.length>=24)return candidate;
- const legacy=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")??"";
- if(legacy.startsWith("eyJ")&&legacy.length>=24)return legacy;
+ if(typeof legacy==="string"&&legacy.startsWith("eyJ")&&legacy.length>=24)return legacy;
  throw Error("Restricted Supabase server credential unavailable");
+}
+export function privateServerKey():string{
+ return selectPrivateServerKey(
+  Deno.env.get("SUPABASE_SECRET_KEYS")??"null",
+  Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")??""
+ );
 }
