@@ -57,6 +57,18 @@ class GeneralPaidPassWebhookTests(unittest.TestCase):
                         EDGE.index('GENERAL_TEST_STRIPE_API_READONLY_ENABLED'))
         self.assertNotIn("GENERAL_TEST_SUPPRESSION_INGEST_ENABLED", EDGE)
 
+    def test_checkout_mode_routes_without_false_paid_pass_ingestion(self):
+        self.assertIn('checkoutMode=event.type==="checkout.session.completed"',EDGE)
+        self.assertIn('checkoutMode==="payment"',EDGE)
+        self.assertIn('checkoutMode==="subscription"',EDGE)
+        self.assertIn('Subscription Checkout awaits verified invoice',EDGE)
+        self.assertLess(EDGE.index('checkoutMode==="payment"'),
+                        EDGE.index('recordSignedThreeDayTestReceipt('))
+        self.assertLess(EDGE.index('Subscription Checkout awaits verified invoice'),
+                        EDGE.index('recordSignedRecurringTestInvoice('))
+        self.assertIn('const secret=privateServerKey();',EDGE)
+        self.assertNotIn('const secret=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")??"";',EDGE)
+
     def test_no_direct_browser_or_adult_access_grant(self):
         for value in ("general_test_bound_user_for_customer",
                       "general_test_paid_pass_reservation_matches",
