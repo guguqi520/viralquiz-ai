@@ -51,3 +51,8 @@ verify_jwt = false
 # Paid events deliberately return 503 until production fulfillment worker exists.
 [functions.general-live-webhook]
 verify_jwt = false
+
+# Editor-only endpoint verifies the bearer JWT directly against GoTrue,
+# then checks server-managed app_metadata inside a service_role-only DB RPC.
+[functions.general-premium-editor]
+verify_jwt = false
