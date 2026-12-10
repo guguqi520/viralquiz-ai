@@ -1,5 +1,16 @@
 # ViralQuiz｜集中处理清单（每次只需一次人工操作会话）
 
+## 2026-12-10｜普通 Premium 批量审稿 + 会员上线验收一体后台
+
+- **线上管理员界面**：https://playviralquiz.com/premium-editor.html （邮箱OTP登录，须有 server-managed `premium_editor=true`）。本轮改版 PR #65 https://github.com/guguqi520/viralquiz-ai/pull/65 已合并，主分支提交 `f87ad97aad001aae328ea818be6ddb519321cbc4`。GitHub Pages 部署及已发布文件哈希校验工作流 https://github.com/guguqi520/viralquiz-ai/actions/runs/48460914438 **SUCCESS**。
+- 新增 **一键选当前页/一键选择最多1000道机审合格题**，支持手工取消有问题的题；机器 QA 摘要展示双语完整性、三层提示、来源 HTTPS 格式、难度/题型构成（链接格式不等于来源真实性）。编辑员必须**亲自明确勾选五项批次审核结论、输入不少于30字审核依据、同意承担审核决定责任，并通过浏览器二次确认**。每个单题携带原私有题库 snapshot SHA 和清晰说明：`编辑员批次审核结论（非逐题独立人审）`，后端继续五项 PASS、去重、身份、来源题内容哈希校验，按最多100题一个独立原子事务分批提交。已成功批次不会因后续失败自动回滚，失败会停止并留待处理；不会自动将所有机审合格题认作人审通过。
+- 新增 **“03 从正式签核到会员公开”发布验收进度面板**：页面真实调用安全的服务端 `release_status`；部署 Supabase `public.vq_premium_release_preflight_v1` 只读 `SECURITY DEFINER` 函数，仅服务端 `service_role` 可执行，复核管理员 `auth.users.raw_app_meta_data` 权限，不暴露付费内容。成功安装 `general_premium_release_readiness_dashboard_v1` 迁移，使用 `SET LOCAL ROLE service_role` 实际调用验证 `can_publish=false`、所有阻碍以及匿名/普通用户无EXECUTE。原 `general-premium-editor` Edge Function 已升级 v2 ACTIVE，继续每请求 GoTrue JWT 实名校验。
+- **现在“正式发布给会员”按钮明确禁用**，并可点击“刷新发布验收”查看基于数据库实际状态的阻碍：题数不足1000、正式收费开关关闭、Stripe Live产品/Webhook未独立验收、真实会员内容读取接口仍固定拒绝、退款到期撤权未端到端验收。没有发布假功能、没有打开收费或绕过私有RLS。
+- **本轮真实统计**：私有81题，机器预检合格69，正式签核0，approved 0，published 0，内容/计费开关全部false；25项自动任务全部保持关闭。GitHub CI两条主分支SUCCESS，Pages真实部署SUCCESS。线上真实用户邮箱验证码登录与实际签核**仍需要用户亲自完成**。
+- 后续集中做：由用户登录后台完成批次签核与必要抽查，修正/生成有原创价值的新题至1000，验证 Stripe Live 身份/退款撤权/付费读取并记录独立发布验收，解除正式发布阻挡后再实现按钮实际发布操作。
+
+
+
 ## 2026-12-10｜Premium 在线管理员审核后台已部署（只开放审核，不开放收费）
 
 - **真实网页入口**：https://playviralquiz.com/premium-editor.html （不在网站公开导航中展示）。PR #64 已合并，主分支提交 `66909dc26b8835725fde3065067471db9d8d7876`。GitHub Pages 工作流 https://github.com/guguqi520/viralquiz-ai/actions/runs/48459932754 已成功，包含静态网页构建、Pages 部署和包括 `premium-editor.html`/`premium-editor.js` 在内的线上文件哈希验证。
