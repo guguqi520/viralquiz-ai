@@ -37,8 +37,9 @@ class ConsumerBillingTermsTests(unittest.TestCase):
         self.assertIn("cancelled",TERMS)
         self.assertIn("Australian Consumer Law",TERMS)
         self.assertIn("not registered for Australian GST",TERMS)
-        self.assertIn("Private billing support is not live yet.",TERMS)
-        self.assertIn("private billing support contact",TERMS)
+        self.assertIn("Customer and billing support:",TERMS)
+        self.assertIn("mailto:viralquizai@gmail.com",TERMS)
+        self.assertIn("refund-handling process",TERMS)
         self.assertIn("premium-billing-terms.html",PLANS)
         self.assertIn("premium-billing-terms.html",PRIVACY)
         self.assertIn("Purchases are not enabled.",PLANS)
@@ -66,7 +67,7 @@ class ConsumerBillingTermsTests(unittest.TestCase):
         for content in (TERMS, PLANS, PRIVACY):
             p=Links();p.feed(content)
             for href in p.hrefs:
-                if href.startswith("https:") or href.startswith("#") or href=="./":
+                if href.startswith(("https:", "mailto:", "tel:", "#")) or href=="./":
                     continue
                 self.assertTrue((ROOT / href).is_file(),href)
 
