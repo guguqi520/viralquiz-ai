@@ -47,6 +47,14 @@ Deno.serve(async(req:Request)=>{
   const json=await u.json();
   if(typeof json.id!=="string"||!UUID.test(json.id)||typeof json.email!=="string"||!json.email)
    return answer(401,"verified_account_required");
+  // First-money pilot is for the server-authenticated editor only.
+  // raw_app_meta_data / app_metadata is operator-controlled, not user-editable.
+  // No public customer and no recurring subscription can enter this path until
+  // independent successful Live 3-day payment + refund/readback acceptance.
+  if(json.app_metadata?.premium_editor!==true)
+   return answer(403,"verified_editor_pilot_only");
+  if(data.plan_id!=="general_pass_3d")
+   return answer(403,"initial_live_pilot_3day_only");
   user={id:json.id,email:json.email};
  }catch{return answer(503,"authentication_unavailable")}
  // The explicit cutover secret is additional to DB release gates and active Stripe price.
