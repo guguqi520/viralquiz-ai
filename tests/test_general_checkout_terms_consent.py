@@ -51,7 +51,9 @@ class CheckoutConsentTest(unittest.TestCase):
 
     def test_terms_remain_in_review_and_sales_closed(self):
         self.assertIn('Not available for purchase yet.',TERMS)
-        self.assertIn('Private billing support is not live yet.',TERMS)
+        self.assertIn('Customer and billing support:',TERMS)
+        self.assertIn('mailto:viralquizai@gmail.com',TERMS)
+        self.assertIn('Not available for purchase yet.',TERMS)
         self.assertIn('"live_checkout_enabled": false',GATE)
         self.assertIn('"live_webhook_enabled": false',GATE)
         self.assertIn('"launch_approved": false',GATE)
