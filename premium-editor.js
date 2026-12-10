@@ -340,7 +340,7 @@ async function submitBulk(){
  const originals=Array.from(bulkSelected.values());
  if(!originals.length||busy)return;
  const rationale=$("bulk-note").value.trim();
- if(rationale.length<30||!batchChecked()||!$("bulk-attest").checked){
+ if(rationale.length<30||rationale.length>200||!batchChecked()||!$("bulk-attest").checked){
   feedback("bulk-message","请先查看批量质检摘要，并确认五项结论、审核说明及编辑员声明。",true);return;
  }
  const message="确认将 "+originals.length+
