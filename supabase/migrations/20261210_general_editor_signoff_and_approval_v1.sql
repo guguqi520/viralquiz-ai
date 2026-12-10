@@ -132,7 +132,8 @@ BEGIN
     RAISE EXCEPTION 'Question snapshot changed after editorial review';
  END IF;
 
- -- Lock the exact machine QA rows against concurrent duplicate-flag edits.
+ -- Lock machine QA against concurrent flag edits while attaching an approval.
+ LOCK TABLE general_content.independent_answer_checks IN SHARE MODE;
  -- Every question field must match the source candidate and never mix 18+.
  SELECT count(*) INTO checked_count
  FROM general_content.editorial_candidates c
@@ -140,10 +141,10 @@ BEGIN
  WHERE q.question_en=c.question_data#>>'{question,0}'
    AND q.question_zh=c.question_data#>>'{question,1}'
    AND q.correct_index=(c.question_data->>'correct')::smallint
-   AND q.options_en=(SELECT jsonb_agg(option->0) FROM jsonb_array_elements(c.question_data->'options') option)
-   AND q.options_zh=(SELECT jsonb_agg(option->1) FROM jsonb_array_elements(c.question_data->'options') option)
-   AND q.hints_en=(SELECT jsonb_agg(hint->0) FROM jsonb_array_elements(c.question_data->'hints') hint)
-   AND q.hints_zh=(SELECT jsonb_agg(hint->1) FROM jsonb_array_elements(c.question_data->'hints') hint)
+   AND q.options_en=(SELECT jsonb_agg(o.item->0) FROM jsonb_array_elements(c.question_data->'options') AS o(item))
+   AND q.options_zh=(SELECT jsonb_agg(o.item->1) FROM jsonb_array_elements(c.question_data->'options') AS o(item))
+   AND q.hints_en=(SELECT jsonb_agg(h.item->0) FROM jsonb_array_elements(c.question_data->'hints') AS h(item))
+   AND q.hints_zh=(SELECT jsonb_agg(h.item->1) FROM jsonb_array_elements(c.question_data->'hints') AS h(item))
    AND q.explanation_en=c.question_data#>>'{explanation,0}'
    AND q.explanation_zh=c.question_data#>>'{explanation,1}'
    AND q.source_urls=c.question_data->'sources'
