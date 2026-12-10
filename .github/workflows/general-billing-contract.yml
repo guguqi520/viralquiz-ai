@@ -12,6 +12,8 @@ on:
       - 'general_go_live_readiness.py'
       - 'general-test-console.html'
       - 'general-test-console.js'
+      - 'member-login.js'
+      - 'tests/member_login_session_refresh_test.cjs'
       - 'tests/general_test_console_session_refresh.cjs'
       - 'general-three-day-test-checkout.js'
       - 'general-subscription-test-checkout.js'
@@ -65,6 +67,8 @@ on:
       - 'general_go_live_readiness.py'
       - 'general-test-console.html'
       - 'general-test-console.js'
+      - 'member-login.js'
+      - 'tests/member_login_session_refresh_test.cjs'
       - 'tests/general_test_console_session_refresh.cjs'
       - 'general-three-day-test-checkout.js'
       - 'general-subscription-test-checkout.js'
@@ -133,6 +137,8 @@ jobs:
         run: |
           node --check general-test-console.js
           node tests/general_test_console_session_refresh.cjs
+          node --check member-login.js
+          node tests/member_login_session_refresh_test.cjs
           node --check general-three-day-test-checkout.js
           node --check general-subscription-test-checkout.js
           node --check general-sandbox-sample.js

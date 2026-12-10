@@ -32,7 +32,7 @@ async function call(path,method,body,bearer){
    headers:{"apikey":PUB,"Content-Type":"application/json",...(bearer?{"Authorization":"Bearer "+bearer}:{})},
    ...(body!==null?{body:JSON.stringify(body)}:{})});
   const data=await r.json().catch(()=>({}));
-  if(!r.ok)throw Error(data.error_description||data.message||data.reason||"request_failed");
+  if(!r.ok){const error=Error(data.error_description||data.message||data.reason||"request_failed");error.status=r.status;throw error;}
   return data;
  }finally{clearTimeout(timeout)}
 }
@@ -42,13 +42,42 @@ function save(data){
  sessionStorage.setItem(SESSION,JSON.stringify({token,refresh}));
 }
 function clear(){token="";refresh="";sessionStorage.removeItem(SESSION);active=null;}
+// Reuse the per-tab Supabase session. Retry only an idempotent, read-only
+// membership query, never a checkout, payment or membership mutation.
+let renewalInFlight=null;
+async function renewSession(){
+ if(renewalInFlight)return renewalInFlight;
+ renewalInFlight=(async()=>{
+  const previous=refresh;
+  if(typeof previous!=="string"||previous.length<10)throw Error("missing_refresh");
+  try{
+   const next=await call("/auth/v1/token?grant_type=refresh_token","POST",{refresh_token:previous},null);
+   if(refresh!==previous||!token)throw Error("stale_session");
+   save(next);
+   return token;
+  }catch(error){
+   if(refresh===previous)clear();
+   throw error;
+  }
+ })();
+ try{return await renewalInFlight}finally{renewalInFlight=null}
+}
 async function refreshMembership(){
  if(!token){active=false;membership();return}
  $("refresh-membership").disabled=true;
  try{
-  const r=await call("/functions/v1/general-premium-game","POST",{action:"list"},token);
+  let r;
+  try{r=await call("/functions/v1/general-premium-game","POST",{action:"list"},token)}
+  catch(error){
+   if(error?.status!==401)throw error;
+   const renewed=await renewSession();
+   r=await call("/functions/v1/general-premium-game","POST",{action:"list"},renewed);
+  }
   active=r.ok===true;
- }catch{active=false}
+ }catch{
+  active=false;
+  if(!token){show("request");inform("Session expired. Sign in again.","会话已过期，请重新登录。");}
+ }
  finally{$("refresh-membership").disabled=false;membership()}
 }
 $("language").onclick=()=>{lang=lang==="zh"?"en":"zh";try{localStorage.setItem("vq2lang",lang==="zh"?"1":"0")}catch{}language()};
@@ -82,8 +111,9 @@ async function restore(){
  if(!data?.token||!data?.refresh)return;
  try{
   let user;
-  try{user=await call("/auth/v1/user","GET",null,data.token);token=data.token;refresh=data.refresh}
-  catch{const r=await call("/auth/v1/token?grant_type=refresh_token","POST",{refresh_token:data.refresh});save(r);user=await call("/auth/v1/user","GET",null,token)}
+  token=data.token;refresh=data.refresh;
+  try{user=await call("/auth/v1/user","GET",null,token)}
+  catch{await renewSession();user=await call("/auth/v1/user","GET",null,token)}
   $("user-email").textContent=user.email||t("Member","会员");
   show("account");inform("Session restored.","登录状态已恢复。");await refreshMembership();
  }catch{clear();show("request")}
