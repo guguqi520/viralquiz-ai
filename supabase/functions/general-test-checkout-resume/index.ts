@@ -94,7 +94,7 @@ Deno.serve(async(req:Request)=>{
    return reply(503,"reservation_mismatch");
 
   const stripe=new Stripe(apiKey);
-  const account=await stripe.accounts.retrieve();
+  const account=await stripe.accounts.retrieve(null);
   if(account.id!==ACCOUNT)return reply(503,"wrong_stripe_account");
   const session=await stripe.checkout.sessions.retrieve(checkout);
   if(session.id!==checkout||session.livemode!==false||session.mode!=="payment"||
