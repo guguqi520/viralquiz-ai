@@ -37,7 +37,7 @@ class FreeHomepageEngagementTests(unittest.TestCase):
         self.assertIn("不服？再来一局", SOURCE)
 
     def test_no_fake_daily_newness_or_live_checkout_upsell(self):
-        self.assertIn("Prove it →", SOURCE)
+        self.assertIn("Start the daily challenge", SOURCE)
         self.assertIn("五题全对？敢试吗？", SOURCE)
         self.assertIn("满分？没那么容易。", SOURCE)
         self.assertIn("你怕哪一关？", SOURCE)
