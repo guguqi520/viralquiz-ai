@@ -151,6 +151,26 @@ Deno.serve(async(req:Request)=>{
          verifiedInvoice.status!=="paid")
         return reply("Subscription invoice or original checkout is not independently verified",503);
       const original=matches[0];
+      // Checkout metadata never authenticates a subscriber by itself.
+      // Verify the ORIGINAL checkout owner against both independent Stripe
+      // Customer and Subscription scopes, then the immutable private order.
+      const subscriptionObject=await stripe.subscriptions.retrieve(subscription);
+      const customerObject=await stripe.customers.retrieve(customer as string);
+      const uid=original.client_reference_id;
+      const scope={content_bank:"general_content",environment:"live",adult_access:"false"};
+      if(typeof uid!=="string"||
+         subscriptionObject.livemode!==true||
+         subscriptionObject.id!==subscription||
+         subscriptionObject.customer!==customer||
+         subscriptionObject.metadata?.viralquiz_user_id!==uid||
+         subscriptionObject.metadata?.viralquiz_plan_id!==plan||
+         customerObject.deleted===true||customerObject.id!==customer||
+         customerObject.livemode!==true||
+         customerObject.metadata?.viralquiz_user_id!==uid||
+         Object.entries(scope).some(([key,value])=>
+           subscriptionObject.metadata?.[key]!==value||
+           customerObject.metadata?.[key]!==value))
+        return reply("Subscription or customer ownership not independently verified",503);
       const lookup=await rpc("vq_live_pending_order_lookup_v1",{
         p_customer:customer,p_checkout:original.id,p_subscription:null
       }) as Record<string,unknown>;
