@@ -106,5 +106,15 @@ footer{font-size:13px;color:#b8c9de;margin-top:30px}
 <button type="button" id="receipt-readiness-check">核对我的测试付款证据</button>
 <p id="receipt-readiness-status" class="output" role="status" aria-live="polite">尚未检查。请先登录与你的测试订单相同的账号。</p>
 </section>
+<section class="card" aria-labelledby="sandbox-challenge-title">
+<h2 id="sandbox-challenge-title">10. 测试会员答题闭环（无需新付款）</h2>
+<p>读取已有 Stripe TEST 收据验证测试会员资格，通过后可尝试一题独立的模拟题目。答案由服务器判定；取消或到期的账户不能继续作答。不会开放正式 Premium 题库。</p>
+<button type="button" id="sandbox-challenge-start">验证并加载测试题</button>
+<p id="sandbox-challenge-status" class="output" role="status" aria-live="polite">尚未开始。请先用已有测试付款的账号登录。</p>
+<div id="sandbox-challenge-panel" hidden>
+<h3 id="sandbox-challenge-question"></h3>
+<div id="sandbox-challenge-options" class="row"></div>
+</div>
+</section>
 <footer>仅供受控开发测试，未在网站主页推广。没有正式收费、公众购买或课程解锁功能。</footer>
 </main><script src="general-test-console.js" defer></script><script src="general-three-day-test-checkout.js" defer></script><script src="general-subscription-test-checkout.js" defer></script><script src="general-sandbox-sample.js" defer></script></body></html>
