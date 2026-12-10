@@ -1,3 +1,6 @@
+-- SUPERSEDED / DO NOT APPLY: the production tables have hard CHECK(false)
+-- constraints. Use versioned owner-only migration
+-- 20261210_general_live_owner_gate_constraint_cutover_v2.sql instead.
 -- ViralQuiz first Live canary PREP: activate ONLY the shared entitlement/content
 -- gates, while retaining ZERO saleable plans and ZERO paid customer periods.
 -- This is not checkout approval, merchant legal signoff or public charge enablement.
