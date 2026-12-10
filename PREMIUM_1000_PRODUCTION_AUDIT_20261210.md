@@ -48,6 +48,13 @@ These are **launch gates**, not unfinished editorial signatures. Do not set rele
 - Latest observed successful public Pages deploy run is `48512770516`; this does not demonstrate real customer purchase, refund or native store approval.
 - The production editor gateway and preflight RPCs have `EXECUTE` privileges for `service_role` but not public `anon` or `authenticated` callers; trusted edge authorization remains part of the overall security boundary.
 
+## Verified delivery in this continuation — 10 December 2026
+
+- [PR #105](https://github.com/guguqi520/viralquiz-ai/pull/105) merged after successful isolated PostgreSQL and billing-contract CI. The category-diverse, signed-only `vq_general_premium_question_index_v1` was installed in Sydney Supabase; no questions were published. Verified production rejection with closed content gate, role privileges service-only, and intact editor digest checking. Offline fixture demonstrated five distinct categories when available and fallback when signed candidates are insufficient.
+- [PR #106](https://github.com/guguqi520/viralquiz-ai/pull/106) merged after successful billing CI. The bounded streamed Premium game request parser was deployed as `general-premium-game` Edge Function **v3**, with its import and 800-byte body guard independently re-read from Supabase.
+- Immediately after those changes, the two ordinary publication/billing release controls remained **false** and published Premium questions remained **0**. Production read-only preflight still reported **7 genuine release blockers**; this work did not claim real-money acceptance.
+- Independently re-read Stripe Live: all three intended prices remained **inactive** and `inclusive`, its planned Premium Webhook remained **disabled**, the Stripe Tax account status was **active** with **0** tax registrations. The separate historical A$5 support link is not part of the planned Premium entitlements.
+
 ## Next work — preserve the three parallel lanes
 
 1. **Content and game quality:** improve reasoning diversity and adaptive play using the already signed bank, assess the concentrated numerical templates; keep all publication flags OFF.
