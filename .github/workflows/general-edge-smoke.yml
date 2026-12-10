@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/general-edge-smoke.yml'
+      - 'supabase/functions/general-test-checkout-resume/**'
       - 'supabase/functions/general-billing-test-customer/**'
       - 'supabase/functions/general-billing-test-checkout/**'
       - 'supabase/functions/general-billing-test-access/**'
@@ -50,6 +51,28 @@ jobs:
             echo "General TEST webhook failed to reject unsigned activity safely."
             exit 1
           fi
+
+      - name: Check checkout recovery rejects anonymous and fake sessions
+        env:
+          RESUME_URL: https://trfnodkchvztuomvvtkm.supabase.co/functions/v1/general-test-checkout-resume
+        run: |
+          set -euo pipefail
+          for auth in none malformed; do
+            args=()
+            if [[ "$auth" == "malformed" ]]; then
+              args=(-H "Authorization: Bearer forged.bad.token")
+            fi
+            code="$(curl --silent --show-error --connect-timeout 10 --max-time 20 \
+              -o /dev/null -w '%{http_code}' -X POST \
+              -H 'Content-Type: application/json' \
+              -H 'Origin: https://playviralquiz.com' \
+              "${args[@]}" --data '{"action":"resume"}' "$RESUME_URL")"
+            echo "TEST checkout recovery anonymous/$auth HTTP $code"
+            if [[ "$code" != "401" && "$code" != "403" ]]; then
+              echo "Existing TEST checkout recovery did not safely deny unauthenticated input."
+              exit 1
+            fi
+          done
 
       - name: Reject forged signed-in requests at isolated Sandbox sample
         env:
