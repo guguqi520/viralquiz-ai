@@ -1,4 +1,4 @@
-"""Optional one-time support is open while Premium purchase gates stay closed."""
+"""Optional one-time support stays separate from authenticated Premium purchases."""
 import json
 from pathlib import Path
 import unittest
@@ -23,13 +23,13 @@ class OptionalSupportPrivacyTest(unittest.TestCase):
             policy)
         self.assertIn("do not provide Premium access, goods or any additional benefits",policy)
         self.assertIn("they do not start a subscription",policy)
-        self.assertIn("Premium purchases are not currently offered through this website.",policy)
+        self.assertIn("account-bound Stripe Checkout",policy)
         self.assertIn("一次性支持免费区 A$5",policy)
         self.assertIn("不会开通订阅",policy)
         self.assertIn("不提供 Premium 会员权限、商品或任何额外权益",policy)
         self.assertNotIn("A previously issued optional A$5 supporter link",policy)
-        self.assertIn("Purchases are not enabled.",plans)
-        self.assertIn("not available to buy yet.",plans)
+        self.assertIn("Continue to secure Stripe Checkout",plans)
+        self.assertIn("It gives no Premium access or additional benefits",plans)
         self.assertNotIn("buy.stripe.com",policy.lower())
         self.assertNotIn("buy.stripe.com",plans.lower())
     def test_support_copy_does_not_promise_premium_or_open_sponsorship(self):
@@ -44,10 +44,10 @@ class OptionalSupportPrivacyTest(unittest.TestCase):
         self.assertFalse(config["sponsorship"]["enabled"])
         self.assertEqual(config["sponsorship"]["contact_url"],"")
         self.assertFalse(config["adsense"]["enabled"])
-    def test_developer_docs_cannot_authorize_customer_charges(self):
+    def test_authorized_public_catalog_uses_authenticated_checkout(self):
         catalog=json.loads((ROOT/"general-plans.json").read_text(encoding="utf-8"))
-        self.assertIs(catalog["production_billing_enabled"],False)
-        self.assertIs(catalog["checkout_enabled"],False)
+        self.assertIs(catalog["production_billing_enabled"],True)
+        self.assertIs(catalog["checkout_enabled"],True)
 
 if __name__=="__main__":
     unittest.main()

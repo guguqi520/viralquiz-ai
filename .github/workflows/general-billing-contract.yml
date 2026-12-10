@@ -63,6 +63,11 @@ on:
       - 'supabase/functions/general-live-webhook/**'
       - 'tests/test_general_live_webhook_negative_smoke.py'
       - 'tests/general_live_paid_runtime_test.cjs'
+      - 'tests/general_live_checkout_runtime_test.cjs'
+      - 'tests/general_live_subscription_runtime_test.cjs'
+      - 'general-live-plans.js'
+      - 'tests/general_live_plans_ui_test.cjs'
+      - 'tests/member_purchase_return_test.cjs'
       - 'supabase/functions/general-live-checkout/**'
       - 'supabase/functions/general-live-customer-portal/**'
       - 'tests/test_general_live_portal_source.py'
@@ -160,6 +165,11 @@ on:
       - 'supabase/functions/general-live-webhook/**'
       - 'tests/test_general_live_webhook_negative_smoke.py'
       - 'tests/general_live_paid_runtime_test.cjs'
+      - 'tests/general_live_checkout_runtime_test.cjs'
+      - 'tests/general_live_subscription_runtime_test.cjs'
+      - 'general-live-plans.js'
+      - 'tests/general_live_plans_ui_test.cjs'
+      - 'tests/member_purchase_return_test.cjs'
       - 'supabase/functions/general-live-checkout/**'
       - 'supabase/functions/general-live-customer-portal/**'
       - 'tests/test_general_live_portal_source.py'
@@ -221,7 +231,7 @@ jobs:
           python -m unittest tests.test_general_premium_editor_online tests.test_general_plan_isolation tests.test_premium_browser_gate tests.test_general_entitlement_policy tests.test_general_billing_foundation tests.test_general_stripe_signed_intake tests.test_general_test_customer_binding tests.test_general_atomic_writer tests.test_general_stripe_api_readonly tests.test_general_test_catalog tests.test_general_customer_reservation tests.test_general_test_readiness tests.test_general_customer_edge_bridge tests.test_general_test_console tests.test_general_test_checkout_resume tests.test_general_test_checkout_safety tests.test_general_paid_pass_webhook tests.test_general_recurring_invoices tests.test_general_membership_suppression tests.test_general_live_readiness tests.test_general_live_provider_audit tests.test_general_growth_lifecycle tests.test_general_test_entitlement_preview tests.test_general_sandbox_three_day_button tests.test_general_subscription_sandbox tests.test_general_checkout_paid_session_regression tests.test_general_three_day_receipt_status tests.test_general_signed_release_stage tests.test_general_staged_snapshot_release_guard tests.test_general_reader_preflight_evidence tests.test_general_test_receipt_reconciliation tests.test_general_launch_evidence tests.test_general_live_evidence_contract tests.test_general_live_webhook_shell tests.test_general_live_subscription_owner_crosscheck tests.test_general_live_invoice_line_coverage tests.test_general_live_captured_invoice_proof tests.test_general_live_failed_invoice_recovery tests.test_general_live_three_day_period tests.test_general_live_webhook_negative_smoke tests.test_general_live_streamed_transport tests.test_general_live_charge_snapshot_guard tests.test_general_live_checkout_source tests.test_general_live_payment_proof_preflight tests.test_general_live_subscription_attestation_crosscheck tests.test_general_premium_game_gateway_source tests.test_premium_reader_body_security -v
       - name: Assert Stripe TEST portal gateway is never a Live billing path
         run: python -m unittest tests.test_general_test_portal_source -v
-      - name: Restrict first Live purchase to verified owner and one-time experience pass
+      - name: Keep recorded public launch separate from real payment acceptance
         run: python -m unittest tests.test_live_first_payment_editor_pilot -v
       - name: Verify owner-only first Live 3-day catalog activation
         run: python -m unittest tests.test_general_live_first_money_catalog -v
@@ -231,7 +241,7 @@ jobs:
         run: python -m unittest tests.test_general_live_empty_customer_gates -v
       - name: Keep 1000 signed questions private until controlled payment launch
         run: python -m unittest tests.test_general_private_signed_content_prepare -v
-      - name: Validate published customer support contact and prelaunch legal terms
+      - name: Validate published customer support and final billing terms
         run: python -m unittest tests.test_customer_support_contact tests.test_premium_billing_terms -v
       - name: Verify legal consent is mandatory and checkout cannot launch prematurely
         run: python -m unittest tests.test_general_checkout_terms_consent -v
@@ -247,6 +257,9 @@ jobs:
         run: |
           node --check general-test-console.js
           node tests/general_test_console_session_refresh.cjs
+          node --check general-live-plans.js
+          node tests/general_live_plans_ui_test.cjs
+          node tests/member_purchase_return_test.cjs
           node --check member-login.js
           node tests/member_login_session_refresh_test.cjs
           node tests/member_live_portal_test.cjs
@@ -264,11 +277,11 @@ jobs:
           deno-version: v2.x
       - name: Type-check the full signed Stripe TEST webhook entrypoint
         run: deno check supabase/functions/general-billing-test-webhook/index.ts
-      - name: Type-check the inert signed Stripe LIVE webhook entrypoint
+      - name: Type-check the signed Stripe LIVE webhook entrypoint
         run: deno check supabase/functions/general-live-webhook/index.ts
-      - name: Type-check versioned Stripe LIVE checkout (release gates still OFF)
+      - name: Type-check authenticated public Stripe LIVE checkout
         run: deno check supabase/functions/general-live-checkout/index.ts
-      - name: Check default-off Live existing-subscriber self-service endpoint
+      - name: Check independently controlled subscriber self-service endpoint
         run: deno check supabase/functions/general-live-customer-portal/index.ts
       - name: Reject oversized Live Checkout requests in an offline test
         run: deno test --no-remote supabase/functions/general-live-checkout/bounded-body_test.ts
@@ -280,8 +293,11 @@ jobs:
         run: deno test --no-remote supabase/functions/general-billing-test-webhook/bounded-raw-body_test.ts
       - name: Prove historical A$5 support events cannot create Premium membership
         run: deno test --no-remote supabase/functions/general-live-webhook/legacy-support-scope_test.ts
-      - name: Reject current refunded or disputed payments before actual handler grants
-        run: node --experimental-vm-modules tests/general_live_paid_runtime_test.cjs
+      - name: Exercise authorized public checkout and verified actual payment handlers offline
+        run: |
+          node --experimental-vm-modules tests/general_live_checkout_runtime_test.cjs
+          node --experimental-vm-modules tests/general_live_paid_runtime_test.cjs
+          node --experimental-vm-modules tests/general_live_subscription_runtime_test.cjs
       - name: Test Stripe SDK signed LIVE transport using offline fixtures
         # Stripe SDK probes environment variables during import. Strip all
         # inherited environment variables; expose only runner executable/cache paths.

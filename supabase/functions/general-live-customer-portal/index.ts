@@ -1,7 +1,7 @@
 /**
  * Authenticated LIVE subscriber self-service, separate from new-sales cutover.
- * Runs default OFF. Can be enabled later for existing paying subscribers
- * even if new Checkout has been paused. No Stripe charges or access grants.
+ * Uses its own persisted self-service control, so existing paying subscribers
+ * can still cancel when new Checkout is paused. No charges or access grants.
  */
 import Stripe from "npm:stripe@22.0.0";
 import {
@@ -56,6 +56,17 @@ async function boundCustomer(uid:string):Promise<string|null>{
    throw Error("invalid_customer_binding");
  return v.customer_id;
 }
+async function selfServiceReleased():Promise<boolean>{
+ const key=serviceKey();
+ const r=await fetch(BASE+"/rest/v1/rpc/vq_live_public_launch_status_v1",{
+  method:"POST",redirect:"error",cache:"no-store",
+  headers:{"apikey":key,"Authorization":"Bearer "+key,"Content-Type":"application/json"},
+  body:"{}"
+ });
+ if(!r.ok)throw Error("self_service_control_unavailable");
+ const v=await r.json() as Record<string,unknown>;
+ return v.ok===true&&v.customer_self_service_authorized===true;
+}
 async function exactAction(req:Request):Promise<boolean>{
  const declared=req.headers.get("content-length");
  if(declared!==null&&(!/^\d{1,3}$/.test(declared)||Number(declared)>256))return false;
@@ -85,9 +96,6 @@ Deno.serve(async req=>{
  if(req.headers.get("origin")!==ORIGIN)return reply(403,"invalid_origin");
  if(req.method==="OPTIONS")return new Response(null,{status:204,headers:HEADERS});
  if(req.method!=="POST")return reply(405,"invalid_method");
- // Separate subscriber service switch; deliberately not the checkout switch.
- if(Deno.env.get("GENERAL_LIVE_CUSTOMER_PORTAL_ENABLED")!=="true")
-  return reply(503,"subscription_management_not_released");
  const header=req.headers.get("authorization")??"";
  if(!header.startsWith("Bearer "))return reply(401,"login_required");
  const token=header.slice(7);
@@ -98,6 +106,10 @@ Deno.serve(async req=>{
  try{user=await verifyUser(token);}
  catch{return reply(503,"authentication_unavailable")}
  if(!user)return reply(401,"login_required");
+ // Independent from new-sale and fulfillment pauses. Never invent a verified
+ // payment flag in order to let an existing paying owner cancel a renewal.
+ try{if(!await selfServiceReleased())return reply(503,"subscription_management_not_released");}
+ catch{return reply(503,"subscription_management_unavailable")}
  let customerId:string|null;
  try{customerId=await boundCustomer(user);}
  catch{return reply(503,"billing_ownership_unavailable")}

@@ -1,4 +1,4 @@
-"""Premium consumer disclosure prelaunch checks: no published charge routes."""
+"""Released Premium consumer disclosures and server-authorized checkout boundary."""
 from pathlib import Path
 from html.parser import HTMLParser
 import json
@@ -23,11 +23,11 @@ class Links(HTMLParser):
             self.hrefs.append(a["href"])
 
 class ConsumerBillingTermsTests(unittest.TestCase):
-    def test_public_prelaunch_disclosures_are_present_and_linked(self):
+    def test_public_billing_disclosures_are_present_and_linked(self):
         self.assertTrue(build_site.public_file(ROOT/"premium-billing-terms.html"))
         self.assertIn("premium-billing-terms.html",build_site.VERIFY_FILES)
         self.assertIn('name="robots" content="noindex,follow"',TERMS)
-        self.assertIn("Not available for purchase yet.",TERMS)
+        self.assertIn("Review your price and renewal terms before paying.",TERMS)
         self.assertIn("A$2.99",TERMS)
         self.assertIn("A$9.99 per month",TERMS)
         self.assertIn("A$79.99 per year",TERMS)
@@ -44,7 +44,7 @@ class ConsumerBillingTermsTests(unittest.TestCase):
         self.assertIn("refund-handling process",TERMS)
         self.assertIn("premium-billing-terms.html",PLANS)
         self.assertIn("premium-billing-terms.html",PRIVACY)
-        self.assertIn("Purchases are not enabled.",PLANS)
+        self.assertIn("Continue to secure Stripe Checkout",PLANS)
 
     def test_confirmed_seller_and_tax_copy_preserve_gross_prices_and_consumer_rights(self):
         self.assertIn("ROLY-POLIES PTY LTD",TERMS)
@@ -53,11 +53,11 @@ class ConsumerBillingTermsTests(unittest.TestCase):
         self.assertIn("final advertised prices in Australian dollars",TERMS)
         self.assertIn("not added on top of the advertised price",TERMS)
         self.assertNotIn("10% GST on all",TERMS)
-        self.assertIn("Premium purchases remain unavailable",TERMS)
+        self.assertIn("Stripe Checkout displays",TERMS)
         self.assertIn("This does not limit any consumer guarantee",TERMS)
         self.assertIn("rights under applicable law",TERMS)
 
-    def test_no_live_buy_route_or_false_legal_approval(self):
+    def test_terms_never_embed_keys_or_claim_success_redirect_grants_access(self):
         bad=("sk_live_","rk_live_","whsec_","cs_live_","price_1Ukj", "buy.stripe.com",
              "checkout.stripe.com", "No refunds", "no refunds under any circumstances",
              "terms approved for launch")
@@ -66,15 +66,12 @@ class ConsumerBillingTermsTests(unittest.TestCase):
                 self.assertNotIn(word,TERMS)
         self.assertNotIn("<form",TERMS.lower())
         self.assertNotIn("<script",TERMS.lower())
-        self.assertIn("not yet available",TERMS.lower())
-        self.assertIn("prelaunch",TERMS.lower())
-        self.assertFalse(CATALOG["checkout_enabled"])
-        self.assertFalse(CATALOG["production_billing_enabled"])
-        self.assertEqual(GATE["status"],"blocked")
-        self.assertFalse(GATE["launch_approved"])
-        self.assertFalse(GATE["checklist"]["privacy_terms_refund_consent_reviewed"])
-        self.assertFalse(GATE["live_checkout_enabled"])
-        self.assertFalse(GATE["live_webhook_enabled"])
+        self.assertNotIn("prelaunch",TERMS.lower())
+        self.assertNotIn("purchases remain unavailable",TERMS.lower())
+        self.assertIn("browser payment-success redirect alone never grants access",TERMS)
+        self.assertIn("Manage billing or cancel renewal",TERMS)
+        self.assertTrue(CATALOG["checkout_enabled"])
+        self.assertTrue(CATALOG["production_billing_enabled"])
 
     def test_all_local_terms_links_exist(self):
         for content in (TERMS, PLANS, PRIVACY):
@@ -82,7 +79,7 @@ class ConsumerBillingTermsTests(unittest.TestCase):
             for href in p.hrefs:
                 if href.startswith(("https:", "mailto:", "tel:", "#")) or href=="./":
                     continue
-                self.assertTrue((ROOT / href).is_file(),href)
+                self.assertTrue((ROOT / href.split("?",1)[0].split("#",1)[0]).is_file(),href)
 
 if __name__=="__main__":
     unittest.main()

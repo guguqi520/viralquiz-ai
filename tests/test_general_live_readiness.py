@@ -24,10 +24,14 @@ def review(gate=None, plans=None, catalog=None):
 
 
 class GeneralLiveReadinessTests(unittest.TestCase):
-    def test_live_account_connected_but_separate_billing_is_blocked(self):
+    def test_offline_acceptance_does_not_claim_live_deployment_or_paid_acceptance(self):
         result = load_local_report(ROOT)
         self.assertEqual(result["environment"], "live")
         self.assertEqual(result["decision"], "BLOCKED")
+        self.assertEqual(result["report_scope"], "retained_offline_transaction_acceptance_evidence")
+        self.assertFalse(result["production_deployment_evaluated"])
+        self.assertTrue(result["public_catalog_advertises_purchase"])
+        self.assertTrue(result["recorded_operator_authorization"])
         self.assertIs(result["live_checkout_authorized"], False)
         self.assertIs(result["premium_access_authorized"], False)
         self.assertIs(result["adult_access_authorized"], False)
@@ -46,9 +50,19 @@ class GeneralLiveReadinessTests(unittest.TestCase):
             "pending_test_annual_paid_and_renewed",
             "pending_ordinary_entitlement_grant_and_revoke_tested",
             "pending_live_separate_webhook_verified",
-            "separate_approved_live_deployment_not_installed",
+            "production_deployment_not_evaluated_by_offline_report",
         ):
             self.assertIn(required, result["blockers"])
+
+    def test_public_catalog_cannot_substitute_for_operator_authorization(self):
+        gate = copy.deepcopy(GATE)
+        gate.pop("operator_launch_authorization")
+        result = review(gate)
+        self.assertIn("public_catalog_missing_recorded_operator_authorization", result["blockers"])
+        self.assertFalse(result["live_checkout_authorized"])
+        plans = copy.deepcopy(GENERAL)
+        plans["production_billing_enabled"] = False
+        self.assertIn("invalid_public_catalog_configuration", review(plans=plans)["blockers"])
 
     def test_legacy_live_support_and_premium_prices_can_never_be_auto_reused(self):
         for id_ in LEGACY_LIVE_PRICES:
@@ -105,7 +119,7 @@ class GeneralLiveReadinessTests(unittest.TestCase):
         self.assertEqual(len(gate["checklist"]), 13)
         r = review(gate)
         self.assertNotIn("pending_test_three_day_paid_and_expired", r["blockers"])
-        self.assertIn("separate_approved_live_deployment_not_installed", r["blockers"])
+        self.assertIn("production_deployment_not_evaluated_by_offline_report", r["blockers"])
         self.assertEqual(r["decision"], "BLOCKED")
         gate["launch_approved"] = True
         self.assertIn("explicit_launch_approval_missing_or_unexpected",
@@ -159,8 +173,8 @@ class GeneralLiveReadinessTests(unittest.TestCase):
                          {k: v[1] for k, v in PLANS.items()})
         for item in GENERAL["plans"]:
             self.assertIs(item["adult_access"], False)
-        self.assertIs(GENERAL["production_billing_enabled"], False)
-        self.assertIs(GENERAL["checkout_enabled"], False)
+        self.assertIs(GENERAL["production_billing_enabled"], True)
+        self.assertIs(GENERAL["checkout_enabled"], True)
         self.assertIs(GATE["adult_access_enabled"], False)
 
 

@@ -24,10 +24,10 @@ class LiveWebhookSourceTests(unittest.TestCase):
 
     def test_fulfillment_is_explicitly_gated_and_server_verified(self):
         s=FILE.read_text(encoding="utf-8")
-        self.assertIn('GENERAL_LIVE_FULFILLMENT_VERIFIED',s)
+        self.assertIn('launch.fulfillment_authorized!==true',s)
         self.assertIn('vq_live_pending_order_lookup_v1',s)
-        self.assertIn('vq_live_fulfill_subscription_v1',s)
-        self.assertIn('vq_live_fulfill_3day_v2',s)
+        self.assertIn('vq_live_public_fulfill_subscription_v1',s)
+        self.assertIn('vq_live_public_fulfill_3day_v1',s)
         self.assertIn('vq_live_staging_gateway_v1',s)
         self.assertIn('vq_live_order_binding_lookup_v1',s)
         self.assertNotIn("live_checkout_enabled=true",s)

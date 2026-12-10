@@ -16,10 +16,10 @@ class CheckoutConsentTest(unittest.TestCase):
         for snippet in (
             'const TERMS_URL=ORIGIN+"/premium-billing-terms.html";',
             'const PRIVACY_URL=ORIGIN+"/privacy.html";',
-            'GENERAL_LIVE_CHECKOUT_CUTOVER_ENABLED',
-            'GENERAL_LIVE_CONSUMER_TERMS_APPROVED',
-            'Deno.env.get("GENERAL_LIVE_TERMS_URL")!==TERMS_URL',
-            'Deno.env.get("GENERAL_LIVE_PRIVACY_URL")!==PRIVACY_URL',
+            'launch.checkout_authorized!==true',
+            'launch.consumer_terms_approved!==true',
+            'launch.terms_url!==TERMS_URL',
+            'launch.privacy_url!==PRIVACY_URL',
             'merchant.business_profile?.support_email',
             'merchant_billing_terms_not_approved',
             'consent_collection:{terms_of_service:"required"}',
@@ -28,9 +28,9 @@ class CheckoutConsentTest(unittest.TestCase):
         ):
             with self.subTest(value=snippet):
                 self.assertIn(snippet,CHECKOUT)
-        self.assertLess(CHECKOUT.index('GENERAL_LIVE_CHECKOUT_CUTOVER_ENABLED'),
-                        CHECKOUT.index('GENERAL_LIVE_CONSUMER_TERMS_APPROVED'))
-        self.assertLess(CHECKOUT.index('GENERAL_LIVE_CONSUMER_TERMS_APPROVED'),
+        self.assertLess(CHECKOUT.index('launch.checkout_authorized!==true'),
+                        CHECKOUT.index('launch.consumer_terms_approved!==true'))
+        self.assertLess(CHECKOUT.index('launch.consumer_terms_approved!==true'),
                         CHECKOUT.index('stripe.checkout.sessions.create('))
         self.assertEqual(CHECKOUT.count('stripe.checkout.sessions.create('),1)
         self.assertNotIn('Deno.env.get("GENERAL_STRIPE_TEST_',CHECKOUT)
@@ -49,14 +49,13 @@ class CheckoutConsentTest(unittest.TestCase):
         self.assertIn('if(event.type==="charge.refunded"||event.type==="charge.dispute.created")',WEBHOOK)
         self.assertIn('if(event.type==="customer.subscription.deleted")',WEBHOOK)
 
-    def test_terms_remain_in_review_and_sales_closed(self):
-        self.assertIn('Not available for purchase yet.',TERMS)
+    def test_published_terms_distinguish_access_from_browser_return(self):
+        self.assertIn('Review your price and renewal terms before paying.',TERMS)
         self.assertIn('Customer and billing support:',TERMS)
         self.assertIn('mailto:viralquizai@gmail.com',TERMS)
-        self.assertIn('Not available for purchase yet.',TERMS)
-        self.assertIn('"live_checkout_enabled": false',GATE)
-        self.assertIn('"live_webhook_enabled": false',GATE)
-        self.assertIn('"launch_approved": false',GATE)
+        self.assertIn('receiving a browser payment-success redirect alone never grants access',TERMS)
+        self.assertIn('"real_paid_member_acceptance_verified": false',GATE)
+        self.assertIn('"status": "authorized_with_live_e2e_deferred"',GATE)
         self.assertIn('tests.test_general_checkout_terms_consent',WORKFLOW)
 
 if __name__=="__main__":

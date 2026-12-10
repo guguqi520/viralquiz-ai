@@ -29,8 +29,8 @@ def probe(plan_id="general_pass_3d", **changes):
 class GeneralEntitlementContractTests(unittest.TestCase):
     def test_all_plan_prices_and_no_adult_product(self):
         data = load_general_plans()
-        self.assertFalse(data["checkout_enabled"])
-        self.assertFalse(data["production_billing_enabled"])
+        self.assertTrue(data["checkout_enabled"])
+        self.assertTrue(data["production_billing_enabled"])
         self.assertTrue(all(p["adult_access"] is False for p in data["plans"]))
 
     def test_three_day_pass_is_not_a_subscription(self):

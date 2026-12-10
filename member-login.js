@@ -6,12 +6,34 @@ const $=id=>document.getElementById(id);
 let lang="en";try{lang=localStorage.getItem("vq2lang")==="1"?"zh":"en"}catch{}
 let email="",token="",refresh="",lastStatus=null,active=null;
 const t=(en,zh)=>lang==="zh"?zh:en;
+// Return URLs only select presentation. Payment and access remain server facts.
+const purchasePlans={general_pass_3d:["3-Day Pass — A$2.99 once","三天通行证 — A$2.99 一次性付款"],general_premium_monthly:["Premium Monthly — A$9.99 per month, renews until cancelled","Premium 月付 — A$9.99/月，自动续费直至取消"],general_premium_annual:["Premium Annual — A$79.99 per year, renews until cancelled","Premium 年付 — A$79.99/年，自动续费直至取消"]};
+let selectedPlan=null,checkoutReturned=false;
+try{
+ const params=new URL(window.location.href).searchParams;
+ if(Object.hasOwn(purchasePlans,params.get("plan")))selectedPlan=params.get("plan");
+ checkoutReturned=params.get("checkout")==="success";
+}catch{}
+function purchaseContext(){
+ if(selectedPlan){
+  $("purchase-selection").classList.toggle("hidden",false);
+  $("purchase-selection-note").textContent=t("Selected: ","已选套餐：")+t(...purchasePlans[selectedPlan]);
+  $("return-to-plan").href="plans.html?plan="+encodeURIComponent(selectedPlan);
+  $("return-to-plan").textContent=t("Review selected plan →","继续查看所选套餐 →");
+ }
+ if(checkoutReturned){
+  $("checkout-return-note").classList.toggle("hidden",false);
+  $("checkout-return-note").textContent=active===true?
+   t("Your Premium access is verified. You can open Premium challenges below.","Premium 权限已核实，可从下方进入挑战。"):
+   t("Returned from Stripe. Your membership is checked with the server after sign-in. Payment confirmation can take a moment; use Refresh status if access is not active yet. Do not purchase again to unlock access. Contact viralquizai@gmail.com if you need help.","已从 Stripe 返回。登录后会向服务器查询会员权限。付款确认可能需要一点时间；如果尚未激活，请点击刷新状态，不要重复购买以尝试解锁。如需帮助，请联系 viralquizai@gmail.com。");
+ }
+}
 function language(){
  document.documentElement.lang=lang==="zh"?"zh-CN":"en";
  document.title=t("Member Sign-in | ViralQuiz AI","会员登录 | ViralQuiz AI");
  document.querySelectorAll("[data-en][data-zh]").forEach(el=>el.textContent=el.dataset[lang]);
  $("language").textContent=lang==="zh"?"English":"中文";
- status();membership();
+ status();membership();purchaseContext();
 }
 function status(){
  $("status").textContent=lastStatus?t(lastStatus[0],lastStatus[1]):"";
@@ -21,7 +43,8 @@ function membership(){
  $("membership-status").textContent=active===true?t("Active","有效"):t("Not active","未激活");
  $("membership-note").textContent=active===true?
  t("Access is verified by the server. Your available puzzles depend on publication status.","权限已由服务器核实，可玩的题目取决于发布状态。"):
- t("Premium is not available for purchase yet. Signing in will not charge you.","Premium 目前尚未开放购买，登录不会扣款。");
+ t("No active Premium access has been verified for this account. Choose a plan or refresh after payment confirmation. Signing in will not charge you.","此账户尚未核实有效 Premium 权限。请选择套餐，或在付款确认后刷新状态。登录不会扣款。");
+ purchaseContext();
 }
 function show(id){["request","verify","account"].forEach(name=>$(name).classList.toggle("hidden",name!==id));}
 function busy(v){["send","confirm","logout","refresh-membership","manage-subscription"].forEach(k=>$(k).disabled=v);}

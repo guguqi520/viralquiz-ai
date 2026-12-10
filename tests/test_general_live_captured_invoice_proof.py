@@ -15,7 +15,7 @@ class CapturedInvoiceProofTests(unittest.TestCase):
    "Independent successful invoice payment proof failed"
   ):self.assertIn(v,MAIN)
   self.assertLess(MAIN.index("verifiedInvoicePaymentProof(verifiedInvoice"),
-    MAIN.index('const done=await rpc("vq_live_fulfill_subscription_v1"'))
+    MAIN.index('const done=await rpc("vq_live_public_fulfill_subscription_v1"'))
   for v in (
    "v.paid_out_of_band!==true", 'v.collection_method==="charge_automatically"',
    'v.billing_reason==="subscription_create"', 'v.billing_reason==="subscription_cycle"',
@@ -24,7 +24,7 @@ class CapturedInvoiceProofTests(unittest.TestCase):
    "ch.amount_captured===expectedCents"
   ):self.assertIn(v,CHECK)
  def test_no_payment_or_release_mutations(self):
-  self.assertIn("GENERAL_LIVE_FULFILLMENT_VERIFIED",MAIN)
+  self.assertIn("launch.fulfillment_authorized!==true",MAIN)
   self.assertIn("constructEventAsync(raw,sig,secret",MAIN)
   for s in ("stripe.checkout.sessions.create(","stripe.refunds.create("):
    self.assertNotIn(s,MAIN)

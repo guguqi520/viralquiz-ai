@@ -6,13 +6,21 @@ const PUB="sb_publishable_y7LQ7UOlEN2Iwi_PD_7stg_julwZr0i";
 const ACCOUNT="acct_1Ujciy6Y3OnFo1tH";
 const TERMS_URL=ORIGIN+"/premium-billing-terms.html";
 const PRIVACY_URL=ORIGIN+"/privacy.html";
+const SUCCESS_URL=ORIGIN+"/member-login.html?checkout=success";
+const CANCEL_URL=ORIGIN+"/plans.html?checkout=cancelled";
 const PRICES:Record<string,string>={
  "general_pass_3d":"price_1Ukjbl6Y3OnFo1tHua6zVpMY",
  "general_premium_monthly":"price_1Ukjbn6Y3OnFo1tHtILgD77t",
  "general_premium_annual":"price_1Ukjbp6Y3OnFo1tHLn93KS8w"
 };
+const PRODUCTS:Record<string,string>={
+ general_pass_3d:"prod_VmIBZ66BrEcaJe",general_premium_monthly:"prod_VmIBKMsCRI59Iw",
+ general_premium_annual:"prod_VmICF9hA8gtdYN"
+};
+const AMOUNTS:Record<string,number>={general_pass_3d:299,general_premium_monthly:999,general_premium_annual:7999};
 const UUID=/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
-const headers={"Content-Type":"application/json","Cache-Control":"private, no-store","Access-Control-Allow-Origin":ORIGIN,"Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"authorization,apikey,content-type,x-client-info","Vary":"Origin"};
+const SCOPE={content_bank:"general_content",adult_access:"false",environment:"live"};
+const headers={"Content-Type":"application/json","Cache-Control":"private, no-store","Access-Control-Allow-Origin":ORIGIN,"Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"authorization,apikey,content-type,x-client-info","Vary":"Origin","X-Content-Type-Options":"nosniff"};
 const answer=(status:number,reason:string,other:Record<string,unknown>={})=>Response.json({ok:status===200,reason,liveCheckoutCreated:status===200,adultAccess:false,...other},{status,headers});
 function serviceKey(){
  try{const a=JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS")??"{}");if(typeof a.default==="string"&&a.default.startsWith("sb_secret_"))return a.default;}catch{}
@@ -20,14 +28,57 @@ function serviceKey(){
  if(old.startsWith("eyJ"))return old;
  throw Error("service credential absent");
 }
-async function rpc(payload:Record<string,unknown>){
+async function rpc(name:string,payload:Record<string,unknown>){
  const key=serviceKey();
- const r=await fetch(BASE+"/rest/v1/rpc/vq_live_checkout_control_v1",{
+ const r=await fetch(BASE+"/rest/v1/rpc/"+name,{
   method:"POST",cache:"no-store",redirect:"error",
   headers:{"apikey":key,"Authorization":"Bearer "+key,"Content-Type":"application/json"},
   body:JSON.stringify(payload)});
  if(!r.ok)throw Error("checkout_db_control_failed");
  return await r.json() as Record<string,unknown>;
+}
+const control=(payload:Record<string,unknown>)=>rpc("vq_live_public_checkout_control_v1",payload);
+function scoped(metadata:Stripe.Metadata|null|undefined,user:string):boolean{
+ return metadata?.viralquiz_user_id===user&&Object.entries(SCOPE).every(([k,v])=>metadata?.[k]===v);
+}
+function sessionOwner(session:Stripe.Checkout.Session,user:string,customer:string,plan:string,attempt:string):boolean{
+ return session.livemode===true&&/^cs_live_[A-Za-z0-9]+$/.test(session.id)&&
+  session.customer===customer&&session.client_reference_id===user&&
+  session.mode===(plan==="general_pass_3d"?"payment":"subscription")&&
+  scoped(session.metadata,user)&&session.metadata?.viralquiz_plan_id===plan&&
+  session.metadata?.viralquiz_attempt_id===attempt;
+}
+function checkoutUrl(value:string|null):string|null{
+ if(!value)return null;
+ try{const u=new URL(value);return u.protocol==="https:"&&u.hostname==="checkout.stripe.com"&&
+  !u.username&&!u.password&&!u.port&&u.pathname.startsWith("/c/pay/cs_live_")?u.href:null;}catch{return null;}
+}
+async function customerSessions(stripe:Stripe,customer:string):Promise<Stripe.Checkout.Session[]>{
+ const all:Stripe.Checkout.Session[]=[];let after:string|undefined;
+ // Exhaust the provider list before concluding that an interrupted attempt
+ // created no session. A truncated page must never authorize another charge.
+ for(let page=0;page<5;page++){
+  const list=await stripe.checkout.sessions.list({customer,limit:100,...(after?{starting_after:after}:{})});
+  all.push(...list.data);
+  if(!list.has_more)return all;
+  if(!list.data.length)throw Error("checkout_history_incomplete");
+  after=list.data[list.data.length-1].id;
+ }
+ throw Error("checkout_history_incomplete");
+}
+async function blockingSubscription(stripe:Stripe,customer:string):Promise<boolean>{
+ let after:string|undefined;
+ for(let page=0;page<5;page++){
+  const list=await stripe.subscriptions.list({customer,status:"all",limit:100,...(after?{starting_after:after}:{})});
+  for(const sub of list.data){
+   if(sub.livemode!==true||sub.customer!==customer)throw Error("subscription_owner_unverified");
+   if(!["canceled","incomplete_expired"].includes(sub.status))return true;
+  }
+  if(!list.has_more)return false;
+  if(!list.data.length)throw Error("subscription_history_incomplete");
+  after=list.data[list.data.length-1].id;
+ }
+ throw Error("subscription_history_incomplete");
 }
 Deno.serve(async(req:Request)=>{
  if(req.headers.get("origin")!==ORIGIN)return answer(403,"invalid_origin");
@@ -40,6 +91,7 @@ Deno.serve(async(req:Request)=>{
  const data=parsed.value;
  if(Object.keys(data).length!==1||typeof data.plan_id!=="string"||!Object.hasOwn(PRICES,data.plan_id))
   return answer(400,"invalid_plan");
+ const plan=data.plan_id;
  let user:{id:string;email:string};
  try{
   const u=await fetch(BASE+"/auth/v1/user",{headers:{"apikey":PUB,"Authorization":"Bearer "+token},cache:"no-store",redirect:"error"});
@@ -47,120 +99,143 @@ Deno.serve(async(req:Request)=>{
   const json=await u.json();
   if(typeof json.id!=="string"||!UUID.test(json.id)||typeof json.email!=="string"||!json.email)
    return answer(401,"verified_account_required");
-  // First-money pilot is for the server-authenticated editor only.
-  // raw_app_meta_data / app_metadata is operator-controlled, not user-editable.
-  // No public customer and no recurring subscription can enter this path until
-  // independent successful Live 3-day payment + refund/readback acceptance.
-  if(json.app_metadata?.premium_editor!==true)
-   return answer(403,"verified_editor_pilot_only");
-  if(data.plan_id!=="general_pass_3d")
-   return answer(403,"initial_live_pilot_3day_only");
   user={id:json.id,email:json.email};
  }catch{return answer(503,"authentication_unavailable")}
- // The explicit cutover secret is additional to DB release gates and active Stripe price.
- if(Deno.env.get("GENERAL_LIVE_CHECKOUT_CUTOVER_ENABLED")!=="true")return answer(503,"live_checkout_not_released");
- let ready:Record<string,unknown>;
- try{ready=await rpc({p_user_id:user.id,p_plan_id:data.plan_id,p_customer_id:null,p_checkout_id:null});}
+ // The owner's public-launch authorization is distinct from as-yet-unseen
+ // real-payment acceptance. New sales use persisted, independently pausable
+ // DB controls; every actual payment still needs its own signed receipt.
+ let launch:Record<string,unknown>;
+ try{launch=await rpc("vq_live_public_launch_status_v1",{});}
  catch{return answer(503,"checkout_preflight_unavailable")}
- if(ready.ok!==true||ready.price_id!==PRICES[data.plan_id])return answer(503,"plan_or_release_unavailable");
+ if(launch.ok!==true||launch.operator_launch_authorized!==true||launch.checkout_authorized!==true||launch.fulfillment_authorized!==true)
+  return answer(503,"live_checkout_not_released");
+ if(launch.consumer_terms_approved!==true||launch.terms_url!==TERMS_URL||launch.privacy_url!==PRIVACY_URL)
+  return answer(503,"merchant_billing_terms_not_approved");
  const key=Deno.env.get("GENERAL_STRIPE_LIVE_SECRET_KEY")??"";
  if(!(key.startsWith("sk_live_")||key.startsWith("rk_live_")))return answer(503,"stripe_live_not_configured");
  try{
   const stripe=new Stripe(key);
   const merchant=await stripe.accounts.retrieve(null);
-  if(merchant.id!==ACCOUNT)return answer(503,"wrong_stripe_account");
-  // Checkout may only collect payments once real support details and final
-  // terms have been explicitly reviewed and configured on Stripe.
-  if(Deno.env.get("GENERAL_LIVE_CONSUMER_TERMS_APPROVED")!=="true"||
+  if(merchant.id!==ACCOUNT||merchant.country!=="AU")return answer(503,"wrong_stripe_account");
+  const requirements=merchant.requirements;
+  if(merchant.business_type!=="company"||merchant.company?.name!=="ROLY-POLIES PTY LTD"||
      merchant.charges_enabled!==true||merchant.payouts_enabled!==true||
-     Deno.env.get("GENERAL_LIVE_TERMS_URL")!==TERMS_URL||
-     Deno.env.get("GENERAL_LIVE_PRIVACY_URL")!==PRIVACY_URL||
-     typeof merchant.business_profile?.support_email!=="string"||
-     merchant.business_profile.support_email.trim().length<6)
+     merchant.business_profile?.support_email!=="viralquizai@gmail.com"||
+     !requirements||requirements.currently_due?.length!==0||requirements.past_due?.length!==0||
+     requirements.pending_verification?.length!==0||requirements.errors?.length!==0||requirements.disabled_reason!==null)
    return answer(503,"merchant_billing_terms_not_approved");
-  // A first real payment cannot already have paid-fulfillment evidence.
-  // Permit an *explicitly separately authorized* FIRST-MONEY canary while the
-  // fully attested production fulfillment flag is still false. Authenticated
-  // premium_editor + ONLY the one-time A$2.99 plan were enforced above.
-  // Webhook signed delivery, final consumer terms and exact provider price
-  // remain independently required below. This is never public cutover.
-  const independentFulfillmentVerified=
-    Deno.env.get("GENERAL_LIVE_FULFILLMENT_VERIFIED")==="true";
-  const firstMoneyCanary=
-    Deno.env.get("GENERAL_LIVE_FIRST_MONEY_CANARY_AUTHORIZED")==="true";
-  if(!independentFulfillmentVerified&&!firstMoneyCanary)
-   return answer(503,"payment_fulfillment_not_verified");
-  const required=[
-   "checkout.session.completed","checkout.session.async_payment_succeeded",
-   "invoice.paid","invoice.payment_failed","customer.subscription.deleted",
-   "charge.refunded","charge.dispute.created"
-  ];
+  const required=["checkout.session.completed","checkout.session.async_payment_succeeded",
+   "invoice.paid","invoice.payment_failed","customer.subscription.deleted","charge.refunded","charge.dispute.created"];
   const endpoints=await stripe.webhookEndpoints.list({limit:100});
-  const expected=BASE+"/functions/v1/general-live-webhook";
-  const endpoint=endpoints.data.find(e=>e.url===expected&&e.status==="enabled");
+  const endpoint=endpoints.data.find(e=>e.url===BASE+"/functions/v1/general-live-webhook"&&e.status==="enabled");
   if(!endpoint||!required.every(e=>endpoint.enabled_events.includes(e)||endpoint.enabled_events.includes("*")))
    return answer(503,"live_webhook_not_ready");
-  const price=await stripe.prices.retrieve(ready.price_id as string);
-  if(!price.livemode||!price.active||price.currency!=="aud"||price.unit_amount!==ready.amount_minor||
-     price.tax_behavior!=="inclusive")
-   return answer(503,"live_price_not_active");
-  const mode=data.plan_id==="general_pass_3d"?"payment":"subscription";
-  if((mode==="payment"&&price.type!=="one_time")||(mode==="subscription"&&price.type!=="recurring"))
-   return answer(503,"live_price_type_mismatch");
-  // Metadata propagates only to its own Stripe resource; Checkout metadata
-  // does not automatically appear on Subscription or PaymentIntent.
-  // These fields are audit evidence, never a substitute for the private DB
-  // reservation, verified GoTrue principal or signed Stripe payment.
-  const scope={content_bank:"general_content",adult_access:"false",environment:"live"};
-  const ownership={viralquiz_user_id:user.id,viralquiz_plan_id:data.plan_id,...scope};
-  let customerId:string;
-  if(typeof ready.bound_customer_id==="string"&&ready.bound_customer_id.startsWith("cus_")){
-   const existing=await stripe.customers.retrieve(ready.bound_customer_id);
-   if(existing.deleted||existing.id!==ready.bound_customer_id)return answer(503,"bound_customer_not_valid");
-   if(existing.metadata?.viralquiz_user_id!==user.id||
-      existing.metadata?.content_bank!==scope.content_bank||
-      existing.metadata?.environment!==scope.environment||
-      existing.metadata?.adult_access!==scope.adult_access)
-     return answer(503,"bound_customer_scope_mismatch");
-   customerId=existing.id;
-  }else{
-   const customer=await stripe.customers.create({email:user.email,metadata:{viralquiz_user_id:user.id,...scope}},{idempotencyKey:"vq-customer-"+user.id});
-   if(customer.metadata?.viralquiz_user_id!==user.id||
-      customer.metadata?.content_bank!==scope.content_bank||
-      customer.metadata?.environment!==scope.environment||
-      customer.metadata?.adult_access!==scope.adult_access)
-     return answer(503,"new_customer_scope_mismatch");
-   customerId=customer.id;
+  const price=await stripe.prices.retrieve(PRICES[plan]);
+  const product=typeof price.product==="string"?price.product:price.product.id;
+  if(!price.livemode||!price.active||price.currency!=="aud"||price.unit_amount!==AMOUNTS[plan]||
+     price.tax_behavior!=="inclusive"||product!==PRODUCTS[plan])return answer(503,"live_price_not_active");
+  const mode=plan==="general_pass_3d"?"payment":"subscription";
+  if((mode==="payment"&&price.type!=="one_time")||
+    (mode==="subscription"&&(price.type!=="recurring"||price.recurring?.interval_count!==1||
+      price.recurring?.interval!==(plan==="general_premium_monthly"?"month":"year")||
+      price.recurring?.usage_type!=="licensed")))return answer(503,"live_price_type_mismatch");
+  // One user has one durable pending attempt. Same-plan clicks resume it;
+  // another plan, active membership or payment in progress cannot duplicate it.
+  for(let attemptNumber=0;attemptNumber<2;attemptNumber++){
+   const ready=await control({p_user_id:user.id,p_plan_id:plan,p_action:"begin"});
+   if(ready.ok!==true){
+    const reason=String(ready.reason??"plan_or_release_unavailable");
+    const pendingPlan=typeof ready.pending_plan_id==="string"&&Object.hasOwn(PRICES,ready.pending_plan_id)?ready.pending_plan_id:null;
+    return answer(["existing_membership","pending_checkout","payment_processing"].includes(reason)?409:503,
+      reason,pendingPlan?{pendingPlan}:{});
+   }
+   const attempt=ready.attempt_id,expires=Math.floor(Date.parse(String(ready.expires_at))/1000);
+   if(ready.price_id!==PRICES[plan]||ready.amount_minor!==AMOUNTS[plan]||
+      typeof attempt!=="string"||!UUID.test(attempt)||!Number.isSafeInteger(expires))
+    return answer(503,"checkout_attempt_unverified");
+   const scope=SCOPE;
+   const ownership={viralquiz_user_id:user.id,viralquiz_plan_id:plan,...scope};
+   let customerId:string;
+   if(typeof ready.bound_customer_id==="string"&&/^cus_[A-Za-z0-9]+$/.test(ready.bound_customer_id)){
+    const existing=await stripe.customers.retrieve(ready.bound_customer_id);
+    if(existing.deleted||existing.livemode!==true||existing.id!==ready.bound_customer_id||!scoped(existing.metadata,user.id))
+      return answer(503,"bound_customer_scope_mismatch");
+    customerId=existing.id;
+   }else{
+    const customer=await stripe.customers.create({email:user.email,metadata:{viralquiz_user_id:user.id,...scope}},
+      {idempotencyKey:"vq-customer-"+user.id});
+    if(customer.livemode!==true||!scoped(customer.metadata,user.id))return answer(503,"new_customer_scope_mismatch");
+    customerId=customer.id;
+   }
+   const bound=await control({p_user_id:user.id,p_plan_id:plan,p_action:"bind_customer",p_attempt_id:attempt,p_customer_id:customerId});
+   if(bound.ok!==true||bound.bound_customer_id!==customerId)return answer(503,"checkout_customer_binding_failed");
+   let session:Stripe.Checkout.Session|null=null;
+   if(typeof ready.checkout_id==="string")session=await stripe.checkout.sessions.retrieve(ready.checkout_id);
+   else{
+    const sessions=await customerSessions(stripe,customerId);
+    const recovered=sessions.filter(s=>s.metadata?.viralquiz_attempt_id===attempt);
+    if(recovered.length>1)return answer(503,"checkout_attempt_conflict");
+    if(recovered.length===1)session=await stripe.checkout.sessions.retrieve(recovered[0].id);
+    // An unrelated unfinished Checkout for this dedicated customer blocks a
+    // second sale, including a payment still awaiting settlement.
+    if(sessions.some(s=>s.id!==session?.id&&(s.status==="open"||
+       (s.status==="complete"&&s.payment_status==="unpaid"))))return answer(409,"pending_checkout");
+   }
+   if(session&&!sessionOwner(session,user.id,customerId,plan,attempt))return answer(503,"checkout_owner_mismatch");
+   if(session&&ready.checkout_id!==session.id){
+    // Recover the immutable order even if the process crashed after creation
+    // and the buyer has since completed payment. This does not grant access;
+    // the independently signed webhook still verifies settlement and tax.
+    const recoveryLines=await stripe.checkout.sessions.listLineItems(session.id,{limit:2});
+    if(recoveryLines.has_more||recoveryLines.data.length!==1||recoveryLines.data[0].quantity!==1||
+       recoveryLines.data[0].price?.id!==PRICES[plan])return answer(503,"checkout_recovery_unverified");
+    const recovered=await control({p_user_id:user.id,p_plan_id:plan,p_action:"save",p_attempt_id:attempt,
+      p_customer_id:customerId,p_checkout_id:session.id});
+    if(recovered.ok!==true||recovered.reserved!==true)return answer(503,"checkout_order_binding_failed");
+   }
+   if((session?.status==="expired"&&session.payment_status==="unpaid")||
+      (!session&&expires<=Math.floor(Date.now()/1000))){
+    const expired=await control({p_user_id:user.id,p_plan_id:plan,p_action:"expire",p_attempt_id:attempt,
+      p_customer_id:customerId,p_checkout_id:session?.id??null});
+    if(expired.ok!==true)return answer(503,"checkout_expiration_unconfirmed");
+    continue;
+   }
+   if(session?.status==="complete")return answer(409,"payment_processing");
+   if(await blockingSubscription(stripe,customerId))return answer(409,"existing_membership");
+   if(!session){
+    // Keep the original fixed expiry/nonce through retries. Do not reuse a
+    // Stripe idempotency key forever or rotate an unverified orphan session.
+    if(expires<Math.floor(Date.now()/1000)+1801)return answer(409,"pending_checkout");
+    session=await stripe.checkout.sessions.create({
+     customer:customerId,mode,line_items:[{price:PRICES[plan],quantity:1}],expires_at:expires,
+     adaptive_pricing:{enabled:false},allow_promotion_codes:false,
+     automatic_tax:{enabled:true,liability:{type:"self"}},
+     billing_address_collection:"required",customer_update:{address:"auto"},
+     success_url:SUCCESS_URL,cancel_url:CANCEL_URL+"&plan="+plan,client_reference_id:user.id,
+     consent_collection:{terms_of_service:"required"},
+     metadata:{viralquiz_user_id:user.id,viralquiz_plan_id:plan,viralquiz_attempt_id:attempt,...scope},
+     ...(mode==="subscription"?{subscription_data:{metadata:ownership}}:{payment_intent_data:{metadata:ownership}})
+    },{idempotencyKey:"vq-public-checkout-"+attempt+"-inclusive-tax-v1"});
+   }
+   const url=checkoutUrl(session.url);
+   const lines=await stripe.checkout.sessions.listLineItems(session.id,{limit:2});
+   if(!sessionOwner(session,user.id,customerId,plan,attempt)||session.status!=="open"||!url||
+      session.payment_status!=="unpaid"||(session.currency!==null&&session.currency!=="aud")||
+      (session.amount_total!==null&&session.amount_total!==AMOUNTS[plan])||
+      session.expires_at!==expires||session.success_url!==SUCCESS_URL||session.cancel_url!==CANCEL_URL+"&plan="+plan||
+      session.consent_collection?.terms_of_service!=="required"||session.automatic_tax?.enabled!==true||
+      session.automatic_tax?.liability?.type!=="self"||session.automatic_tax?.status==="failed"||
+      session.billing_address_collection!=="required"||lines.has_more||lines.data.length!==1||
+      lines.data[0].quantity!==1||lines.data[0].price?.id!==PRICES[plan])return answer(503,"live_session_invalid");
+   const saved=await control({p_user_id:user.id,p_plan_id:plan,p_action:"save",p_attempt_id:attempt,
+     p_customer_id:customerId,p_checkout_id:session.id});
+   if(saved.ok!==true||saved.reserved!==true)return answer(503,"checkout_order_binding_failed");
+   return answer(200,"checkout_created",{url});
   }
-  const session=await stripe.checkout.sessions.create({
-   customer:customerId,mode,line_items:[{price:ready.price_id as string,quantity:1}],
-   // Stripe applies the customer's local tax inside the advertised gross price.
-   // Existing customers must have the Checkout billing address saved for tax.
-   automatic_tax:{enabled:true,liability:{type:"self"}},
-   billing_address_collection:"required",customer_update:{address:"auto"},
-   success_url:ORIGIN+"/?checkout=success&session_id={CHECKOUT_SESSION_ID}",
-   cancel_url:ORIGIN+"/?checkout=cancelled",
-   client_reference_id:user.id,
-   consent_collection:{terms_of_service:"required"},
-   metadata:{viralquiz_user_id:user.id,viralquiz_plan_id:data.plan_id,...scope},
-   ...(mode==="subscription"
-      ? {subscription_data:{metadata:ownership}}
-      : {payment_intent_data:{metadata:ownership}})
-  },{
-   // Stable for one first-money checkout per verified editor; no silent
-   // duplicated charge sessions from accidental retries or page reloads.
-   idempotencyKey:"vq-first-live-three-day-"+user.id+"-inclusive-tax-v1"
-  });
-  if(session.livemode!==true||!session.id.startsWith("cs_live_")||!session.url||
-     session.consent_collection?.terms_of_service!=="required"||
-     session.automatic_tax?.enabled!==true||session.automatic_tax?.status==="failed"||
-     session.billing_address_collection!=="required")
-   return answer(503,"live_session_invalid");
-  const saved=await rpc({p_user_id:user.id,p_plan_id:data.plan_id,p_customer_id:customerId,p_checkout_id:session.id});
-  if(saved.ok!==true||saved.reserved!==true)return answer(503,"checkout_order_binding_failed");
-  return answer(200,"checkout_created",{url:session.url});
+  return answer(503,"checkout_retry_required");
  }catch{
-  // Any orphan session is not delivered to the buyer; it expires at Stripe.
+  // An uncertain creation retains the durable attempt and idempotency key.
+  // No unbound session URL is delivered, and no payment is initiated here.
   return answer(503,"live_checkout_unavailable");
  }
 });

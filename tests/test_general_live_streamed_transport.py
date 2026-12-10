@@ -37,7 +37,7 @@ class LiveStreamedTransportTests(unittest.TestCase):
  def test_live_cutover_and_billing_are_still_separate(self):
   for name in (
    "GENERAL_STRIPE_LIVE_WEBHOOK_SECRET",
-   "GENERAL_LIVE_FULFILLMENT_VERIFIED",
+   "launch.fulfillment_authorized!==true",
   ):self.assertIn(name,EDGE)
   self.assertNotIn('stripe.checkout.sessions.create(',EDGE)
   self.assertNotIn('stripe.charges.create(',EDGE)

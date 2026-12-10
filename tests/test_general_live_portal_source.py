@@ -11,9 +11,10 @@ CFG=(ROOT/"supabase/config.toml").read_text()
 OBS=json.loads((ROOT/"supabase/general-live-provider-observation.json").read_text())
 
 class LivePortalNoChargeTests(unittest.TestCase):
- def test_default_off_and_strict_identity_check(self):
+ def test_independent_db_control_and_strict_identity_check(self):
   for fragment in (
-   "GENERAL_LIVE_CUSTOMER_PORTAL_ENABLED",
+   "vq_live_public_launch_status_v1",
+   "v.customer_self_service_authorized===true",
    "subscription_management_not_released",
    'const PORTAL_CONFIG="bpc_1Ul6FD6Y3OnFo1tHbZFVvrke";',
    "const configId=PORTAL_CONFIG;",
@@ -27,8 +28,9 @@ class LivePortalNoChargeTests(unittest.TestCase):
    "validPortalUrl(session,customerId,configId)",
    "stripe.billingPortal.sessions.create(",
   ):self.assertIn(fragment,EDGE)
-  self.assertLess(EDGE.index('GENERAL_LIVE_CUSTOMER_PORTAL_ENABLED'),
-                  EDGE.index('verifyUser(token)'))
+  self.assertLess(EDGE.index('await selfServiceReleased()'),
+                  EDGE.index('stripe.billingPortal.sessions.create('))
+  self.assertNotIn('GENERAL_LIVE_CUSTOMER_PORTAL_ENABLED',EDGE)
   self.assertNotIn('GENERAL_LIVE_CHECKOUT_CUTOVER_ENABLED',EDGE)
   self.assertNotIn('GENERAL_LIVE_FULFILLMENT_VERIFIED',EDGE)
   self.assertNotIn("stripe.checkout.sessions.create(",EDGE)
@@ -41,6 +43,7 @@ class LivePortalNoChargeTests(unittest.TestCase):
   self.assertIn('row(f.subscription_update).enabled===false',POLICY)
   self.assertIn('c.default_return_url===ORIGIN+"/member-login.html"',POLICY)
   self.assertIn('row(c.business_profile).privacy_policy_url===ORIGIN+"/privacy.html"',POLICY)
+  self.assertIn('row(c.business_profile).terms_of_service_url===ORIGIN+"/premium-billing-terms.html"',POLICY)
   self.assertIn('cancel.mode==="at_period_end"',POLICY)
   self.assertIn('c.livemode===true',POLICY)
   self.assertIn('sub.livemode!==true',POLICY)
@@ -78,8 +81,9 @@ class LivePortalNoChargeTests(unittest.TestCase):
   self.assertEqual(portal["subscription_cancel_mode"],"at_period_end")
   self.assertFalse(portal["subscription_update"])
   self.assertFalse(portal["customer_update"])
-  self.assertFalse(portal["final_terms_link_configured"])
-  self.assertIn("GENERAL_LIVE_CUSTOMER_PORTAL_ENABLED",EDGE)
+  self.assertTrue(portal["final_terms_link_configured"])
+  self.assertEqual(portal["terms_of_service_url"],"https://playviralquiz.com/premium-billing-terms.html")
+  self.assertIn("v.customer_self_service_authorized===true",EDGE)
   self.assertNotIn("stripe.checkout.sessions.create(",EDGE)
  def test_ci_entry_and_deno_source(self):
   self.assertIn('[functions.general-live-customer-portal]\nverify_jwt = false',CFG)

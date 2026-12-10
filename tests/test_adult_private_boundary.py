@@ -33,14 +33,14 @@ class RetiredContentBoundaryTests(unittest.TestCase):
         self.assertIn("plans.html",home)
         self.assertNotIn("18+",home)
 
-    def test_normal_premium_is_locked_until_release(self):
+    def test_normal_premium_stays_server_authorized_after_release(self):
         page=(ROOT/"premium-library.html").read_text(encoding="utf-8")
         script=(ROOT/"premium-library.js").read_text(encoding="utf-8")
         plans=(ROOT/"plans.html").read_text(encoding="utf-8")
         self.assertIn('id="locked"',page)
         self.assertIn('id="courses" class="hidden"',page)
         self.assertIn("general-premium-game",script)
-        self.assertIn("Coming soon",plans)
+        self.assertIn("general-live-plans.js",plans)
         self.assertNotIn("createCheckoutSession(",plans)
 
 

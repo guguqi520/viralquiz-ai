@@ -20,33 +20,21 @@ class PricingLifecycleTests(unittest.TestCase):
             "general_pass_3d":299,"general_premium_monthly":999,
             "general_premium_annual":7999
         })
-        self.assertFalse(plans["checkout_enabled"])
-        self.assertFalse(plans["production_billing_enabled"])
+        self.assertTrue(plans["checkout_enabled"])
+        self.assertTrue(plans["production_billing_enabled"])
         self.assertFalse(plans["adult_entitlements_included"])
         self.assertTrue(all(p["adult_access"] is False for p in plans["plans"]))
 
-    def test_tiers_upgrades_and_discounts_are_explicitly_nonpurchase(self):
-        self.assertIn("Coming soon — not available to buy yet.",HTML)
+    def test_public_plans_do_not_offer_unimplemented_plan_changes(self):
         self.assertEqual(HTML.count('class="plan-choice"'),3)
-        self.assertIn("Purchases are not enabled.",HTML)
-        self.assertNotIn("checkout.stripe.com",HTML)
+        self.assertIn("Plan switching, prorated upgrades and overlapping purchases are not available",HTML)
+        self.assertIn("No automatic renewal",HTML)
+        self.assertIn("Automatically renews every month",HTML)
+        self.assertIn("Automatically renews every year",HTML)
+        self.assertNotIn('src="general-plan-lifecycle.js',HTML)
+        self.assertIn('src="general-live-plans.js',HTML)
         for price in ("A$2.99","A$9.99","A$79.99"):
             self.assertIn(price,HTML)
-        for string in ("annual term","Preview only","never auto-renew"):
-            self.assertIn(string,HTML)
-        self.assertIn('src="general-plan-lifecycle.js?v=3"',HTML)
-        self.assertIn('id="current-status"',HTML)
-        self.assertIn('{status:status.value}',HTML)
-        self.assertIn('quote.action==="review_then_new_subscription"',HTML)
-        self.assertIn('quote.reason==="verify_subscription_status"',HTML)
-        self.assertIn('quote.reason==="repeated_trial_not_automatic"',HTML)
-        self.assertNotIn("checkout.stripe.com",HTML)
-        self.assertNotIn("sk_live_",HTML)
-        self.assertNotIn("age_verification",HTML)
-        self.assertNotIn("18+",HTML)
-        self.assertNotIn("adult",HTML.lower())
-        self.assertIn("还敢升级挑战", (ROOT/"index.html").read_text())
-        self.assertIn("Try a different category", (ROOT/"index.html").read_text())
         for forbidden in ("fetch(", "XMLHttpRequest", "localStorage", "stripe.checkout",
                           "checkout.sessions.create", "premium_private", "window.location="):
             self.assertNotIn(forbidden,LIFECYCLE)

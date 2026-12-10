@@ -32,7 +32,7 @@ class GeneralSubscriptionSandboxTests(unittest.TestCase):
         self.assertIn('window.confirm(',JS)
         self.assertIn('GENERAL_TEST_ALLOWED_USER_ID',SERVER)
         self.assertIn('GENERAL_TEST_CHECKOUT_ENABLED',SERVER)
-        self.assertIn('"production_billing_enabled": false',PLANS)
+        self.assertIn('"production_billing_enabled": true',PLANS)
 
     def test_one_shot_is_persisted_before_any_checkout_request(self):
         self.assertIn('const MARKER="viralquiz_general_subscription_test_checkout_attempted_v1"',JS)

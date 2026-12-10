@@ -37,7 +37,7 @@ class LiveChargeSnapshotGuard(unittest.TestCase):
  def test_signature_owner_and_release_gates_still_apply(self):
   for needle in ('constructEventAsync(raw,sig,secret','directLiveEvent(event)',
                 'GENERAL_LIVE_WEBHOOK_DIAGNOSTICS_ENABLED',
-                'vq_live_order_binding_lookup_v1','GENERAL_LIVE_FULFILLMENT_VERIFIED'):
+                'vq_live_order_binding_lookup_v1','launch.fulfillment_authorized!==true'):
    self.assertIn(needle,EDGE)
   self.assertIn('tests.test_general_live_charge_snapshot_guard',CI)
   for denied in ('stripe.refunds.create(','stripe.charges.create(','stripe.subscriptions.update('):
