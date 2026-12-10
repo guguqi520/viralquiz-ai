@@ -60,7 +60,7 @@ Deno.serve(async(req)=>{
     db.production_billing_enabled!==false||db.production_content_enabled!==false)
    return answer(503,"production_gate_not_locked");
   return answer(200,"ok",{ok:true,mode:"stripe_test",event_types_covered:covered,
-   expected_event_count:EVENTS.length,confirmed_event_count:covered?EVENTS.length:0,
+   expected_event_count:EVENTS.length,configured_event_count:covered?EVENTS.length:0,
    webhook_enabled:dest.status==="enabled",database:db,
    real_delivery_proven:false,live_checkout_enabled:false,
    production_membership_granted:false,
