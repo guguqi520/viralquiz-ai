@@ -186,3 +186,41 @@ mount("test-access-preview","test-access-preview-status",async()=>{
    "，测试有效期至 "+new Date(end).toLocaleString("zh-CN")+
    "。注意：这是只读账单预览，实际课程权限仍未开放。";
 });
+
+
+mount("receipt-readiness-check","receipt-readiness-status",async()=>{
+ const token=await currentSessionToken();
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),12000);
+ try{
+  const res=await fetch(API+"/functions/v1/general-test-receipt-status",{
+   method:"POST",cache:"no-store",referrerPolicy:"no-referrer",signal:controller.signal,
+   headers:{"apikey":PUBLISHABLE,"Authorization":"Bearer "+token,
+     "Content-Type":"application/json"},
+   body:JSON.stringify({action:"status"})
+  });
+  if(res.status===401)return "登录信息已失效，请返回会员登录后重试。";
+  const data=await res.json().catch(()=>null);
+  if(!res.ok||data?.ok!==true||data?.environment!=="stripe_test"||
+     data?.production_membership_granted!==false||
+     data?.production_checkout_enabled!==false||
+     !Array.isArray(data.receipts))
+   return "测试收据核验未完成。没有修改任何会员记录。";
+  if(data.receipts.length===0)
+   return "当前账号尚无符合要求的测试付款收据；正式 Premium 不会因此开放。";
+  const labels={
+   general_premium_monthly:"Premium 月卡",
+   general_premium_annual:"Premium 年卡"
+  };
+  const rows=data.receipts.map(item=>{
+   if(item?.test_payment_verified!==true||
+      item?.production_access_granted!==false||
+      !Object.hasOwn(labels,item.plan))
+     return "一条记录未通过安全校验";
+   const state=item.has_negative_event?"存在撤权记录":
+     item.period_current?"已匹配有效期内的测试付款":"测试期间已结束";
+   return labels[item.plan]+"："+state;
+  });
+  return rows.join("\n")+"\n只读测试结果，不代表正式付款或公开会员权限。";
+ }finally{clearTimeout(timeout)}
+});
