@@ -12,6 +12,8 @@ on:
       - 'general_go_live_readiness.py'
       - 'general-test-console.html'
       - 'general-test-console.js'
+      - 'premium-library.js'
+      - 'tests/premium_game_session_refresh_test.cjs'
       - 'supabase/functions/general-test-checkout-resume/**'
       - 'tests/test_general_test_checkout_resume.py'
       - 'member-login.js'
@@ -71,6 +73,8 @@ on:
       - 'general_go_live_readiness.py'
       - 'general-test-console.html'
       - 'general-test-console.js'
+      - 'premium-library.js'
+      - 'tests/premium_game_session_refresh_test.cjs'
       - 'supabase/functions/general-test-checkout-resume/**'
       - 'tests/test_general_test_checkout_resume.py'
       - 'member-login.js'
@@ -147,6 +151,7 @@ jobs:
           node tests/general_test_console_session_refresh.cjs
           node --check member-login.js
           node tests/member_login_session_refresh_test.cjs
+          node tests/premium_game_session_refresh_test.cjs
           node --check general-three-day-test-checkout.js
           node --check general-subscription-test-checkout.js
           node --check general-sandbox-sample.js
