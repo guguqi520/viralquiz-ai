@@ -13,8 +13,11 @@ class PremiumBrowserGateTests(unittest.TestCase):
         code = (ROOT / "premium-library.js").read_text(encoding="utf-8")
         self.assertIn("general-premium-game", code)
         self.assertIn("viralquiz_auth_tab_session", code)
-        self.assertIn('"Authorization":"Bearer "+key', code)
-        self.assertIn('if(!r.ok||data?.ok!==true)', code)
+        self.assertIn('"Authorization":"Bearer "+jwt', code)
+        self.assertIn('if(result.r.status===401&&READ_ONLY_ACTIONS.has(action))',code)
+        self.assertIn('const READ_ONLY_ACTIONS=new Set(["list","get"])',code)
+        self.assertIn('key=await renewMemberSession()',code)
+        self.assertIn('if(!result.r.ok||result.data?.ok!==true)',code)
         self.assertIn("lock();message(", code)
         self.assertIn('request("list")', code)
         self.assertIn('request("get"', code)
@@ -35,6 +38,7 @@ class PremiumBrowserGateTests(unittest.TestCase):
         self.assertNotIn('sessionStorage.setItem("premium_access_allowed"', code)
         self.assertNotIn("correct_index", code)
         self.assertIn("No payment has been taken.", code)
+        self.assertNotIn('READ_ONLY_ACTIONS=new Set(["list","get","answer"])', code)
 
 
 if __name__ == "__main__":
