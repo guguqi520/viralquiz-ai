@@ -31,6 +31,11 @@ on:
       - 'live-first-money-pilot.html'
       - 'tests/live_first_money_pilot_ui_test.cjs'
       - 'member-login.html'
+      - 'contact.html'
+      - 'premium-billing-terms.html'
+      - 'privacy.html'
+      - 'tests/test_customer_support_contact.py'
+      - 'tests/test_premium_billing_terms.py'
       - 'tests/general_test_console_session_refresh.cjs'
       - 'general-three-day-test-checkout.js'
       - 'general-subscription-test-checkout.js'
@@ -122,6 +127,11 @@ on:
       - 'live-first-money-pilot.html'
       - 'tests/live_first_money_pilot_ui_test.cjs'
       - 'member-login.html'
+      - 'contact.html'
+      - 'premium-billing-terms.html'
+      - 'privacy.html'
+      - 'tests/test_customer_support_contact.py'
+      - 'tests/test_premium_billing_terms.py'
       - 'tests/general_test_console_session_refresh.cjs'
       - 'general-three-day-test-checkout.js'
       - 'general-subscription-test-checkout.js'
@@ -215,6 +225,8 @@ jobs:
         run: python -m unittest tests.test_general_live_empty_customer_gates -v
       - name: Keep 1000 signed questions private until controlled payment launch
         run: python -m unittest tests.test_general_private_signed_content_prepare -v
+      - name: Validate published customer support contact and prelaunch legal terms
+        run: python -m unittest tests.test_customer_support_contact tests.test_premium_billing_terms -v
       - name: Verify legal consent is mandatory and checkout cannot launch prematurely
         run: python -m unittest tests.test_general_checkout_terms_consent -v
       - name: Audit general LIVE launch gates without using secrets
