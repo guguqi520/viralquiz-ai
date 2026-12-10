@@ -107,7 +107,13 @@ jobs:
           fi
       - name: Test static build and publishing logic
         run: |
-          python -m unittest discover -s tests -p 'test_daily*.py'
+          # The former combined daily generator is retired and must not gate
+          # the current general-only static site or run paid generation.
+          python -m unittest tests.test_general_only_site -v
+          node --check member-login.js
+          node --check premium-library.js
+          node --check daily.js
+          node --check social.js
           python -m unittest tests.test_free_homepage_engagement -v
           python -m unittest tests.test_mobile_pwa -v
           node tests/pwa_install_test.cjs
