@@ -100,6 +100,14 @@ These are **launch gates**, not unfinished editorial signatures. Do not set rele
 - Connected Stripe Account still has no verified private **support email** for billing (a previous mailbox used for authentication or TEST purchases is not automatically approved as a public customer-service contact). Final legal selling identity and terms signoff remain outstanding.
 - Production preflight still reports **7** launch blockers, 1,054 signed/staged and 0 published Premium puzzles, 0 verified Live paid events, both release controls false. No Live prices, Webhook, new sales or memberships were opened.
 
+## Stripe Live subscriber management configuration completed — 10 December 2026
+
+- The connected Stripe Live account now has a verified **active Billing Customer Portal configuration**, `bpc_1Ul6FD6Y3OnFo1tHbZFVvrke`, explicitly limited to invoice history, payment method updates and **cancel at the end of the billing period**. Instant plan price switching and customer profile editing are disabled. Public privacy and return URLs point to the current ViralQuiz site. The business's final legal terms and confidential customer-support email still need confirmation.
+- [PR #119](https://github.com/guguqi520/viralquiz-ai/pull/119) was merged after successful billing CI. The matching provider observation was recorded, the exact non-secret Live portal configuration ID was pinned in the protected subscriber gateway, and the server validates both the Stripe privacy and return URLs before returning any customer portal session. Additional CI negative cases reject substituted URLs and unsafe portal features.
+- Deployed `general-live-customer-portal` Edge **v2** and re-read it as ACTIVE; it still denies by default unless the separately controlled `GENERAL_LIVE_CUSTOMER_PORTAL_ENABLED=true` is intentionally configured later. No Live portal session, actual subscription, Stripe charge, invoice, refund, member entitlement or new public purchase button was created during this work.
+- Rechecked Stripe: the **three** Premium Live Prices remain inactive and the planned Live Webhook remains disabled. Supabase content and billing controls remain false; 1,054 editor signoffs and 0 public Premium questions; Live paid event/member counts remain 0. The production preflight still has **7** launch blockers (real paid E2E and final operator approval not yet available).
+- **Practical acceptance note:** Live portal configuration is ready but does not prove a real subscriber's authenticated cancellation. When real subscriptions are separately authorized and exist, test the same-owner portal flow and signed cancellation; do not use test-mode purchases to satisfy Live acceptance.
+
 ## Next work — preserve the three parallel lanes
 
 1. **Content and game quality:** improve reasoning diversity and adaptive play using the already signed bank, assess the concentrated numerical templates; keep all publication flags OFF.
