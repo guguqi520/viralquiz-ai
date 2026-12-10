@@ -60,6 +60,18 @@ class VerifiedPremiumEditorialSignoffTests(unittest.TestCase):
         ):
             self.assertIn(text,sql)
 
+    def test_batches_are_atomic_and_are_not_live_public_approval(self):
+        sql=MIGRATION.read_text(encoding="utf-8")
+        self.assertIn("record_verified_editorial_approvals_batch_v1",sql)
+        self.assertIn("jsonb_array_length(p_reviews) NOT BETWEEN 1 AND 100",sql)
+        self.assertIn("record_verified_editorial_approval_v1(",sql)
+        self.assertIn("REVOKE ALL ON FUNCTION general_content.record_verified_editorial_approvals_batch_v1",sql)
+        self.assertIn("Batch must contain 1 to 100 reviewed questions",sql)
+        self.assertNotIn("GRANT EXECUTE",sql)
+        probe=PROBE.read_text(encoding="utf-8")
+        self.assertIn("Bad: unsigned batch became approved",probe)
+        self.assertIn("Bad: empty batch was accepted",probe)
+
     def test_probe_is_rollback_only_and_cannot_approve(self):
         sql=PROBE.read_text(encoding="utf-8")
         self.assertTrue(sql.rstrip().endswith("ROLLBACK;"))
