@@ -121,7 +121,7 @@ BEGIN
   'revocation_test_verified',false,
   'blockers',problems
  );
-END $function$
+END $function$;
 
 REVOKE ALL ON FUNCTION public.vq_premium_release_preflight_v1(uuid)
  FROM PUBLIC, anon, authenticated;
