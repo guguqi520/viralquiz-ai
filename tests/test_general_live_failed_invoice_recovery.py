@@ -25,6 +25,9 @@ class InvoiceRecoveryMigrationTests(unittest.TestCase):
    "e.provider_object_id=p.stripe_invoice_id",
    "on conflict (stripe_failed_event_id) do nothing",
    "membership has revocation evidence",
+   "suppressed membership cannot be enabled",
+   "create or replace function general_billing.guard_live_verification_transition",
+   "e.processing_state in ('pending_verification','verified')",
    "prevent_live_failed_invoice_recovery_mutation",
   ):
    self.assertIn(needle,s)
