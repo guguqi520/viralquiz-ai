@@ -67,9 +67,16 @@
     "source": "explicit_operator_instruction"
   },
   "stripe_tax_observation": {
-    "status": "pending",
-    "head_office_configured": false,
+    "status": "active",
+    "head_office_configured": true,
     "registrations_count": 0,
-    "automatic_tax_enabled": false
+    "automatic_tax_enabled": false,
+    "head_office": {
+      "line1": "1209 Hay Street",
+      "city": "West Perth",
+      "state": "WA",
+      "postal_code": "6005",
+      "country": "AU"
+    }
   }
 }
