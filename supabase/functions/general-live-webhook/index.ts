@@ -3,6 +3,7 @@ const ACCOUNT="acct_1Ujciy6Y3OnFo1tH";
 const BASE="https://trfnodkchvztuomvvtkm.supabase.co";
 import {directLiveEvent,readSignedBody} from "./transport.ts";
 import {matchingRefundSnapshot} from "./refund-snapshot.ts";
+import {verifiedInvoicePaymentProof} from "./invoice-payment-proof.ts";
 const reply=(message:string,status:number)=>{ if(status>=400) console.error("VQ_WEBHOOK_DIAGNOSTIC_STATUS",status,message); return new Response(message,{status,headers:{"Content-Type":"text/plain","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}}); };
 function dbKey(){
  try{const o=JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS")??"{}");if(typeof o.default==="string"&&o.default.startsWith("sb_secret_"))return o.default;}catch{}
@@ -156,6 +157,22 @@ Deno.serve(async(req:Request)=>{
       Deno.env.get("GENERAL_LIVE_FULFILLMENT_VERIFIED")==="true"){
       const expectedAmount=plan==="general_premium_monthly"?999:7999;
       const verifiedInvoice=await stripe.invoices.retrieve(invoice);
+      // A manually marked paid invoice cannot authorize a Live membership.
+      // Independently prove an actual captured Stripe customer payment.
+      const invoicePayments=await stripe.invoicePayments.list({invoice,limit:3});
+      if(invoicePayments.has_more||invoicePayments.data.length!==1)
+        return reply("Unique settled Stripe invoice payment not verified",503);
+      const paymentRef=invoicePayments.data[0].payment;
+      const paymentIntentId=paymentRef?.type==="payment_intent"?
+        id(paymentRef.payment_intent,"pi_"):null;
+      if(!paymentIntentId)return reply("Invoice has no verified PaymentIntent",503);
+      const paymentIntent=await stripe.paymentIntents.retrieve(paymentIntentId);
+      const chargeId=id(paymentIntent.latest_charge,"ch_");
+      if(!chargeId)return reply("Successful PaymentIntent charge not identified",503);
+      const settledCharge=await stripe.charges.retrieve(chargeId);
+      if(!verifiedInvoicePaymentProof(verifiedInvoice,invoicePayments.data[0],
+           paymentIntent,settledCharge,invoice as string,customer as string,expectedAmount))
+        return reply("Independent successful invoice payment proof failed",503);
       const sessions=await stripe.checkout.sessions.list({subscription,limit:3});
       const matches=sessions.data.filter(x=>
        x.livemode===true&&x.mode==="subscription"&&x.status==="complete"&&
