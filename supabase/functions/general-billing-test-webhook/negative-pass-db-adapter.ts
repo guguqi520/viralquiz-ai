@@ -1,3 +1,4 @@
+import {privateServerKey} from "./private-server-key.ts";
 // Privileged Stripe TEST refund/dispute ledger transport. Only used AFTER
 // signature verification and fresh Stripe API evidence checks. No public writes.
 import type {NegativePassLedger} from "./negative-pass-ingestion.ts";
@@ -9,7 +10,7 @@ const CHARGE=/^ch_[A-Za-z0-9]+$/;
 const EVENT=/^evt_[A-Za-z0-9]{8,}$/;
 async function rpc(fn:string,params:Record<string,unknown>):Promise<unknown>{
  const url=Deno.env.get("SUPABASE_URL")??"";
- const key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")??"";
+ const key=privateServerKey();
  if(url!==EXPECTED||key.length<24)throw Error("Restricted TEST database unavailable");
  const response=await fetch(url+"/rest/v1/rpc/"+fn,{
    method:"POST",headers:{"apikey":key,"Authorization":"Bearer "+key,
