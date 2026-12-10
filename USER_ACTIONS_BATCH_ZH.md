@@ -6,7 +6,7 @@
 - GitHub [PR #57](https://github.com/guguqi520/viralquiz-ai/pull/57) 已合并 main [91ae28b8](https://github.com/guguqi520/viralquiz-ai/commit/91ae28b835c54a09b74e160f7c0e456d62960bc6)：离线审核ID必须精确对应题目完整内容SHA-256前24位，拒绝任意替换或过期ID；PR检查通过。
 - 原私有50候选与审稿原件完整批次序列化 SHA256=cf04e40717c24ece19395437f6507ce3d18947379012fcbdc1b3837bd0991cf1，经源文件与Supabase相互独立计算比对一致。对 `general_content.questions` 已存在的48条 pending 题以原子事务从旧 `gq-seed-dec09-NNNN` ID 更新为与规范候选哈希绑定的 `gq-<24 hex>` ID。无外键依赖，全部48条版本和状态核验通过；0正式授权。
 - 对8条此前已经私有候选审核并机器验证的替换题/新题重新进行完整SHA-256身份比对，排除已存在题干，并以原子事务新增为 `general_content.questions` 中 pending_review、is_published=false。现 **正式私有题库56条待审（完整三层中英文提示和来源56/56，双语题干唯一56/56，规范哈希ID56/56），真人APPROVE 0、正式发布0**。
-- 原编辑候选58条、独立答案检查58条、累计已标记重复警告12条；其中旧50候选存在的新版重复警告不会自动改写或批准已经stage的待审题。
+- 原编辑候选58条、独立答案检查58条、累计已标记重复警告12条。特别注意：正式私有库56条中**仅46条机器答案验证且当前无重复警告，另10条已有重复警告待独立重审/修订**，全部56条均仍为pending，真人审核批准0。已知警告绝不能靠「已暂存」自动清除或变成可出售题目。
 - 已对其他话题私有100新题及额外10题重新独立穷举/组合算法复算，110/110数学答案与原记录相符；但原100题只有20种机制且同机制有80条参数化变体，不能宣称110个全新机制，也不能替代中文、事实、来源、玩法、人工最终编辑审查。私有审核包保存在当前对话中，不上传公共GitHub。
 - 本轮生产核验：`general_content.questions`、`general_content.release_control` RLS ENABLE+FORCE，anon/authenticated均无SELECT；三个内容/账单/成人发布开关仍false。独立Premium读取Edge Function依旧拒绝内容，不会误给Stripe TEST或游客权益。**距最终1000道经批准、真实会员可玩差距仍很大，任何人不得把56个pending称为上线**。
 - 后续唯一内容工作：彻底解决已知重复与版本回退，继续从私有原创候选中只审查、受控准备真正独立合格题；完成人工编辑审核的可追溯APPROVE后再实施安全会员读取和真实权益验证，最终才开放1000道。禁止恢复小时任务、重复Stripe/App/广告/免费区开发。
