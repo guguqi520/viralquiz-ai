@@ -287,7 +287,8 @@ BLIND_INSTRUCTIONS = (
     "Your proof must be a concrete short derivation, not confidence language. Retain exact id and "
     "candidate_sha256 from the supplied envelope; the hash reveals no answer. Return one result per id. "
     "answer_en and answer_zh are ZERO-BASED option indices0..3, or -1 if unanswerable. "
-    "Use plain text proofs without HTML, angle brackets, ampersands or linebreaks. "
+    "Use plain text proofs without HTML. Ordinary mathematical notation, linebreaks and tabs are allowed. "
+    "brief_proof_en must contain 20-1200 characters and brief_proof_zh 8-850 characters. "
     "Only mark a puzzle self-contained when every fact needed to solve it is given or basic mathematics."
 )
 EDITORIAL_INSTRUCTIONS = (
@@ -299,7 +300,10 @@ EDITORIAL_INSTRUCTIONS = (
     "trivial arithmetic, repetitive mechanism/name/number reskins, incorrect hints, unsafe material, "
     "and any outside factual claim that has not been verified. The automatic lane only allows "
     "self-contained puzzles, with self_contained=false when missing facts are needed. "
-    "Judge play value, clarity, originality and plausible distractors strictly. Premium should offer "
+    "Judge play value, clarity, originality and plausible distractors strictly. "
+    "play_score must be an integer on the 1-5 scale: 1 poor, 2 weak, 3 adequate, 4 strong, 5 excellent. "
+    "notes must contain 5-600 characters of plain text; mathematical notation and linebreaks are allowed. "
+    "Premium should offer "
     "substantive reasoning and three graduated helpful hints. Free questions intentionally have no "
     "hints, so both hint checks should be true for that valid absent-hint case. Return accept or reject using "
     "the supplied schema, retain exact id and candidate_sha256. Never repair a candidate in your output."
@@ -454,6 +458,12 @@ class DailyPipeline:
                 # Logs intentionally contain counts only, never private content.
                 print(json.dumps({"day": day, "tier": tier, "accepted_this_batch": accepted_now,
                                   "rejected_this_batch": len(candidates) - accepted_now}), flush=True)
+            except quality.QualityError as error:
+                # QualityError codes are fixed identifiers, never candidate or review text.
+                code = "quality_" + error.code
+                rejected[code] += 1
+                self._record(day, tier, batch_key, count, code)
+                continue
             except ValueError:
                 rejected["invalid_ai_response"] += 1
                 self._record(day, tier, batch_key, count, "invalid_ai_response")
