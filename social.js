@@ -8,29 +8,18 @@ function sEl(tag,text,cls){let e=document.createElement(tag);if(text!=null)e.tex
 function sBtn(text,fn,cls){let e=sEl('button',text,cls);e.type='button';e.onclick=fn;return e}
 function sBox(){document.body.classList.add('social-play');app.replaceChildren();let e=sEl('section',null,'social-box');app.append(e);return e}
 function sError(){let e=sBox();e.append(sEl('h2',t('This question is unavailable','此题暂不可用')),sBtn(t('All quizzes','返回题库'),()=>location.href=location.pathname));}
-function sUrl(card){let u=new URL(location.href);u.search='';u.searchParams.set('play','1');u.searchParams.set('quiz',sState.type);u.searchParams.set('q',sState.type==='adultvisual'?card.id:String(card.index));return u.href}
+function sUrl(card){let u=new URL(location.href);u.search='';u.searchParams.set('play','1');u.searchParams.set('quiz',sState.type);u.searchParams.set('q',String(card.index));return u.href}
 function sRows(type,rows){
  if(!rows.length)return sError();
  let q=sParams.get('q'),n=0;
- if(q!==null){if(type==='adultvisual'){n=rows.findIndex(x=>x.id===q)}else if(/^(0|[1-9]\d{0,4})$/.test(q))n=Number(q);else n=-1}
+ if(q!==null){if(/^(0|[1-9]\d{0,4})$/.test(q))n=Number(q);else n=-1}
  if(n<0||n>=rows.length)return sError();
  sState.type=type;sState.questions=Array.from({length:Math.min(5,rows.length)},(_,i)=>rows[(n+i)%rows.length]);sState.at=0;sState.score=0;sState.selected=-1;sRender();
 }
 function sLegacy(q,i){return {index:i,question:[q[0],q[1]],options:q[2].map(v=>{let p=v.split('|');return [p[0],p[1]||p[0]]}),correct:q[3],explanation:typeof q[4]==='string'?q[4].split('|'):null}}
-function sAdult(q,i){return {id:q.id,index:i,question:q.question,options:q.options,correct:q.correct,explanation:q.explanation,visual:q.visual}}
 async function sInit(){
  if(!sWanted())return false;
  const type=sParams.get('quiz');
- if(type==='adultvisual'||type==='adult'){
-  const e=sBox();e.append(sEl('span','18+ · '+t('Adult education','成人学习'),'s-label'),sEl('h1',t('Adult picture and knowledge quiz','成人图片与知识题')));
-  e.append(sEl('p',t('Educational content only. Not medical advice.','仅供成人科普，不构成医疗建议。')));
-  e.append(sBtn(t('I am 18 or older — start','我已年满18岁，开始答题'),async()=>{
-   let loading=sBox();loading.append(sEl('p',t('Loading quiz…','正在加载题库…')));
-   if(type==='adult'){sRows(type,adultQuestions.map(sLegacy));return}
-   try{await dailyRefreshAdultBank();sRows(type,adultVisualBank().map(sAdult))}catch{sError()}
-  },'s-primary'));
-  e.append(sBtn(t('Leave','离开'),()=>location.href=location.pathname,'s-muted'));return true;
- }
  const box=sBox();box.append(sEl('p',t('Loading questions…','正在加载题目…')));
  try{
   let rows;
@@ -46,7 +35,7 @@ function sRender(){
  let card=sState.questions[sState.at];if(!card)return sDone();
  let e=sBox(),top=sEl('div',null,'s-top');top.append(sEl('strong','⚡ ViralQuiz AI'),sEl('span',(sState.at+1)+' / '+sState.questions.length));e.append(top);
  let progress=sEl('div',null,'s-track'),fill=sEl('div',null,'s-fill');fill.style.width=(100*(sState.at+(sState.selected<0?0:1))/sState.questions.length)+'%';progress.append(fill);e.append(progress);
- e.append(sEl('span',sState.type.startsWith('adult')?'18+ · '+t('Education','科普'):t('QUICK CHALLENGE','快速挑战'),'s-label'),sEl('h1',card.question[l]||card.question[0]));if(sState.type==='adultvisual'&&card.visual){let illustration=sEl('div',null,'s-illustration');illustration.innerHTML=adultIllustration(card,l);e.append(illustration)}
+ e.append(sEl('span',t('QUICK CHALLENGE','快速挑战'),'s-label'),sEl('h1',card.question[l]||card.question[0]));
  let options=sEl('div',null,'s-options');card.options.forEach((pair,i)=>{
   let btn=sBtn(String.fromCharCode(65+i)+'.  '+(pair[l]||pair[0]),()=>{if(sState.selected!==-1)return;sState.selected=i;if(i===card.correct)sState.score++;sRender()},'s-option');
   if(sState.selected>=0){btn.disabled=true;if(i===card.correct)btn.classList.add('s-right');else if(i===sState.selected)btn.classList.add('s-wrong')}
