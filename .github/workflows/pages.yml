@@ -23,6 +23,7 @@ on:
       - 'tests/quick_daily_round_test.cjs'
       - 'tests/general_daily_publication_test.cjs'
       - 'tests/test_general_only_site.py'
+      - 'tests/test_daily_workflow_contract.py'
       - 'tests/test_premium_browser_gate.py'
       - 'tests/premium_game_language_test.cjs'
       - 'tests/test_adult_private_boundary.py'
@@ -32,8 +33,6 @@ on:
       - 'monetization-config.json'
       - 'general-plans.json'
       - 'ai-questions.json'
-      - 'adult-questions.json'
-      - 'adult-sources.json'
       - 'daily-status.json'
       - 'daily-questions.json'
       - '*.svg'
@@ -55,7 +54,6 @@ on:
       - 'manifest.webmanifest'
       - 'build_site.py'
       - 'general_daily_publication.py'
-      - 'tests/test_daily_deploy.py'
       - 'tests/test_mobile_pwa.py'
       - 'tests/pwa_install_test.cjs'
       - '.github/workflows/pages.yml'
@@ -223,4 +221,4 @@ jobs:
           SITE_URL: ${{ steps.deployment.outputs.page_url }}
         run: python build_site.py verify --url "$SITE_URL" --output _site --attempts 6 --delay 10
 
-# Privacy contract: retired 18+ questions must never be present in public HEAD or Pages.
+# Public releases must contain general-audience puzzles only.
