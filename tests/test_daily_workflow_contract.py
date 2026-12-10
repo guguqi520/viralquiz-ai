@@ -10,6 +10,16 @@ class WorkflowSafetyTests(unittest.TestCase):
         self.assertFalse((ROOT/".github/workflows/generate.yml").exists())
         self.assertFalse((ROOT/".github/workflows/daily-ai.yml").exists())
 
+    def test_legacy_generator_source_absent(self):
+        for filename in (
+            "daily_ai.py", "generate_ai.py", "adult_bank_tools.py",
+            "synthetic_adult_test_fixtures.py", "daily-source-facts.json",
+            "daily_sources.py", "source_text.py", "daily_readiness.py",
+            "tests/test_daily_pipeline.py", "tests/test_daily_deploy.py"
+        ):
+            with self.subTest(path=filename):
+                self.assertFalse((ROOT/filename).exists())
+
     def test_combined_generation_not_enabled(self):
         config=json.loads((ROOT/"daily-ai-config.json").read_text(encoding="utf-8"))
         self.assertIs(config["enabled"],False)
