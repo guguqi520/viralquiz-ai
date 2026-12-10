@@ -87,7 +87,8 @@ class PremiumOnlineEditorTests(unittest.TestCase):
         self.assertIn('email_confirmed_at IS NOT NULL',self.sql)
         self.assertIn('question_content_sha256_v1',self.sql)
         self.assertIn('record_verified_editorial_approvals_batch_v1',self.sql)
-        self.assertIn('is_published=false',self.sql)
+        self.assertIn("selected.is_published",self.sql)
+        self.assertNotIn("SET is_published=true",self.sql)
         self.assertIn('FORCE ROW LEVEL SECURITY',self.sql)
 
     def test_web_scripts_parse_with_node_without_executing(self):
