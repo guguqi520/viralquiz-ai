@@ -62,6 +62,8 @@ Deno.serve(async(req)=>{
   return answer(200,"ok",{ok:true,mode:"stripe_test",event_types_covered:covered,
    expected_event_count:EVENTS.length,configured_event_count:covered?EVENTS.length:0,
    webhook_enabled:dest.status==="enabled",database:db,
+   signed_transport_proven:db.signed_transport_verified===true,
+   signed_transport_event_count:db.signed_transport_event_count??0,
    real_delivery_proven:false,live_checkout_enabled:false,
    production_membership_granted:false,
    remaining_blockers:["signed_test_event_delivery_and_storage","refund_dispute_lifecycle_e2e","independent_live_payment_acceptance"]});
