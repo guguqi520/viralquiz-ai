@@ -26,6 +26,17 @@ class FirstLivePaymentPilotTests(unittest.TestCase):
   self.assertLess(EDGE.index('GENERAL_LIVE_CONSUMER_TERMS_APPROVED'),
                   EDGE.index('stripe.checkout.sessions.create('))
   self.assertIn('GENERAL_LIVE_FULFILLMENT_VERIFIED',EDGE)
+  self.assertIn('GENERAL_LIVE_FIRST_MONEY_CANARY_AUTHORIZED',EDGE)
+  self.assertIn('if(!independentFulfillmentVerified&&!firstMoneyCanary)',EDGE)
+  self.assertIn('return answer(503,"payment_fulfillment_not_verified")',EDGE)
+  self.assertIn('idempotencyKey:"vq-first-live-three-day-"+user.id',EDGE)
+  self.assertLess(EDGE.index('verified_editor_pilot_only'),
+                  EDGE.index('GENERAL_LIVE_FIRST_MONEY_CANARY_AUTHORIZED'))
+  self.assertLess(EDGE.index('merchant_billing_terms_not_approved'),
+                  EDGE.index('GENERAL_LIVE_FIRST_MONEY_CANARY_AUTHORIZED'))
+  self.assertLess(EDGE.index('GENERAL_LIVE_FIRST_MONEY_CANARY_AUTHORIZED'),
+                  EDGE.index('stripe.checkout.sessions.create('))
+  self.assertEqual(EDGE.count('stripe.checkout.sessions.create('),1)
   self.assertIn('live_webhook_not_ready',EDGE)
   self.assertIn('consent_collection:{terms_of_service:"required"}',EDGE)
  def test_public_renewals_stay_closed_with_no_fake_paid_attestations(self):
