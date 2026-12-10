@@ -22,7 +22,7 @@
       "interval": null,
       "adult_access": false,
       "livemode": true,
-      "active": false
+      "active": true
     },
     {
       "plan_id": "general_premium_monthly",
@@ -34,7 +34,7 @@
       "interval": "month",
       "adult_access": false,
       "livemode": true,
-      "active": false
+      "active": true
     },
     {
       "plan_id": "general_premium_annual",
@@ -46,7 +46,7 @@
       "interval": "year",
       "adult_access": false,
       "livemode": true,
-      "active": false
+      "active": true
     }
   ],
   "legacy_live_products_must_not_be_reused": true,
@@ -66,5 +66,5 @@
     "privacy_terms_refund_consent_reviewed": false,
     "rollback_and_monitoring_verified": false
   },
-  "note": "As of 10 December 2026, all three exact ordinary Premium Stripe Live prices were independently retrieved and verified as configured, inclusive and inactive. This checklist item means catalog configuration ONLY: it is not activated selling, tax collection, webhook validation, payment evidence, entitlement proof or launch approval. Prices, Webhook, content and billing remain OFF."
+  "note": "10 December 2026 provider-verified: the three dedicated ordinary Premium Live products/prices are ACTIVE and tax_behavior inclusive. Isolated real Stripe signed customer.created transport reached Live Supabase Webhook HTTP 200; the endpoint currently subscribes ONLY to non-billing customer.created, NOT the required paid/refund lifecycle. Website checkout, entitlement grants and public content remain CLOSED pending merchant support/legal, complete signed paid event coverage, controlled real payment and true member read/revocation acceptance. Do not equate a provider active catalog or transport probe with a completed sale or a launch authorization."
 }
