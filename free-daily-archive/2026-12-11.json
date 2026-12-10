@@ -1,0 +1,1009 @@
+{
+  "accepted_count": 50,
+  "audience": "free",
+  "date": "2026-12-11",
+  "review_policy": "ai_independent_review_v1",
+  "rows": [
+    {
+      "category": "logic",
+      "difficulty": "easy",
+      "explanation": [
+        "There are only three stacks: top, middle, and bottom. The lamp is above the vase, so the vase cannot be top. The book is not adjacent to the vase, so the book cannot sit in the middle if the vase is bottom, because then book would touch it. The only arrangement that fits is book on top, lamp in the middle, vase on the bottom. So the middle shelf is the lamp. The other choices fail because they place the vase too high or put the book next to it.",
+        "只有上中下三层。灯在花瓶上方，所以花瓶不可能在最上层。书不能和花瓶相邻，因此花瓶在下层时，书不能放中层，否则会相邻。唯一符合的是上书、中灯、下花瓶，所以中层是灯。其他选项都会让花瓶太高或让书与花瓶相邻。"
+      ],
+      "id": "fq-auto-02f1bc61ecc7788a0de14b1c56c192e0",
+      "question": [
+        "A shelf has three levels: top, middle, bottom. A book, a lamp, and a vase are placed one per level. Clues: the lamp is above the vase, and the book is not beside the vase. What is on the middle shelf?",
+        "一个书架有上、中、下三层。书、灯、花瓶各占一层。条件：灯在花瓶上方，书和花瓶不相邻。中间一层是什么？",
+        [
+          "book|书",
+          "lamp|灯",
+          "vase|花瓶",
+          "none of these|都不是"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "Rule 1 swaps shapes in the cycle circle→triangle→square→circle. Rule 2 reverses the whole row. For input circle triangle square, the swap gives triangle square circle, and reversing that gives circle square triangle. Only option A matches. B, C, and D fail either the swap step or the final reverse.",
+        "规则一把图形按 圆→三角→方→圆 轮换，规则二再把整行倒过来。输入 圆三角方，先变成 三角方圆，再倒序得到 圆方三角。只有A一致，B、C、D都在中间步骤或倒序后不对。"
+      ],
+      "id": "fq-auto-0881c9d0c1bca7602376f0f949ec21c5",
+      "question": [
+        "A machine does two steps to a row of shapes: first replace circle with triangle, triangle with square, and square with circle; then reverse the whole row. What comes out of circle triangle square?",
+        "一台机器对一排图形做两步：先把圆换成三角，三角换成方，方换成圆；再把整排倒过来。输入 圆三角方，输出是什么？",
+        [
+          "circle square triangle|圆 方 三角",
+          "triangle square circle|三角 方 圆",
+          "square triangle circle|方 三角 圆",
+          "triangle circle square|三角 圆 方"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "logic",
+      "difficulty": "medium",
+      "explanation": [
+        "Test the clues against the possible orderings of A, B, and C. A must be left of B, so B cannot come first. C cannot be left of A, so C must be to the right of A. Also A and C cannot touch, so C must be at the far right with B in the middle. That gives A, B, C. Every other order breaks at least one clue. So the only possible arrangement is ABC.",
+        "把条件逐个对照三种排列来试。A 必须在 B 左边，所以 B 不可能排第一。C 不能在 A 左边，因此 C 必须在 A 的右侧。又因为 A 和 C 不能相邻，所以 C 只能在最右边，B 在中间。唯一可行的顺序是 A、B、C，其他排列至少违背一条条件。"
+      ],
+      "id": "fq-auto-09f695de9b3cbc741f759a775452b830",
+      "question": [
+        "Three books, A, B, and C, are on a shelf from left to right. Clues: A is left of B, C is not left of A, and A is not next to C. Which order is possible?",
+        "书架上从左到右放着 A、B、C 三本书。条件：A 在 B 左边，C 不在 A 左边，且 A 和 C 不相邻。哪一种顺序可能成立？",
+        [
+          "B C A|B C A",
+          "C A B|C A B",
+          "B A C|B A C",
+          "A B C|A B C"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "Reverse 'drawer' and you get 'reward', which is a common English word. The other choices reverse to 'tnalp', 'enots', and 'riahc', which are not common words. That makes 'drawer' the only fit.",
+        "把 'drawer' 反过来会得到 'reward'，这是常见英文单词。其他选项反过来分别是 'tnalp'、'enots'、'riahc'，都不是常见单词，所以只有 'drawer'。"
+      ],
+      "id": "fq-auto-10e16761c5d694544f766d6c8cd5fdff",
+      "question": [
+        "Which option is the only word whose reverse is also a common English word?",
+        "哪个选项是唯一一个倒过来后仍是常见英文单词的词？",
+        [
+          "drawer|drawer",
+          "plant|plant",
+          "stone|stone",
+          "chair|chair"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "If the original number is n, then increasing by 20% gives 1.2n. Decreasing that result by 20% gives 0.8×1.2n=0.96n. Since the final value is 96, we get 0.96n=96, so n=100. The trap is assuming the two 20% changes cancel; they do not because the second percentage is taken from a larger amount.",
+        "设原数为n。先加20%得到1.2n，再减20%得到0.8×1.2n=0.96n。题目说最后是96，所以0.96n=96，得n=100。陷阱在于误以为两个20%会完全抵消，但第二次20%是对更大的数算的。"
+      ],
+      "id": "fq-auto-117f962ed558e90b5b44e0345b80df3e",
+      "question": [
+        "A number is increased by 20%, then decreased by 20%, and the result is 96. What was the original number?",
+        "一个数先增加20%，再减少20%，结果变成96。原数是多少？",
+        [
+          "96|96",
+          "98|98",
+          "120|120",
+          "100|100"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "A filter stops suspended particles but lets dissolved substances pass. Sand in water is trapped by the filter, while salt dissolved in water goes through with the liquid. So the filter separates sand from saltwater by keeping the sand back.",
+        "过滤器能挡住悬浮颗粒，却让溶解物通过。水中的沙子会被滤住，而盐溶在水里会随液体通过，所以过滤能把沙子和盐水分开。"
+      ],
+      "id": "fq-auto-12e28369f7de53bbe8658c886a2f6f38",
+      "question": [
+        "A beaker contains sand mixed with salt water. You pour it through a filter paper. Which result is expected? Assume the salt is fully dissolved.",
+        "烧杯里是沙子和盐水的混合物。你把它倒过滤纸。会出现什么结果？假设盐已经完全溶解。",
+        [
+          "Both sand and salt stay in the filter|沙子和盐都留在滤网上",
+          "Salt stays but sand passes through|盐留下，沙子通过",
+          "Neither is separated|两者都不会被分开",
+          "Sand stays, saltwater passes through|沙子留下，盐水通过"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Swapping the first and last letters of 'room' gives 'moor', which is a real English word. The other choices do not turn into valid common words when their ends are swapped, so 'room' is the only match.",
+        "把“room”的首尾字母对调后得到“moor”，这是一个真实存在的英语单词。其他选项首尾互换后都不会变成常见有效单词，所以唯一答案是“room”。"
+      ],
+      "id": "fq-auto-144ff343424567bd78ebcfbe3a0ac3df",
+      "question": [
+        "Which word is still a valid English word if you swap its first and last letters?",
+        "哪个单词把首尾字母对调后，仍然是一个有效的英语单词？",
+        [
+          "room|room",
+          "fire|fire",
+          "crisp|crisp",
+          "plane|plane"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "Look at the rows: each row contains the same two colors, but their positions swap like a mirror from one row to the next. Row 1 is Red, Blue, Green; row 2 becomes Blue, Green, Red; so row 3 must be Green, Red, Blue. Option C is the only one that keeps the same shift pattern. The others repeat a row or break the mirror shift.",
+        "看每一行：每行都含有同样三种颜色，但位置像镜子一样向左平移一格。第一行是红、蓝、绿；第二行变成蓝、绿、红；所以第三行应是绿、红、蓝。只有C符合这个位移规律，其余要么重复前一行，要么打破平移。"
+      ],
+      "id": "fq-auto-243b83ee20886031101cab8ae340f902",
+      "question": [
+        "A pattern has three rows. Row 1 is Red, Blue, Green. Row 2 is Blue, Green, Red. The rule is that each next row shifts everything one place left. What is Row 3?",
+        "一个图案有三行。第1行是红，蓝，绿。第2行是蓝，绿，红。规则是每一行都把全部内容向左移一格。第3行是什么？",
+        [
+          "Red, Blue, Green|红，蓝，绿",
+          "Blue, Red, Green|蓝，红，绿",
+          "Green, Red, Blue|绿，红，蓝",
+          "Green, Blue, Red|绿，蓝，红"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "logic",
+      "difficulty": "medium",
+      "explanation": [
+        "Only 29 fits all the clues. It is a two-digit number, the digits are different, 2 plus 9 equals 11, the tens digit 2 is prime, and the number is odd because 9 is odd. 38 and 56 fail the odd check, while 47 has prime tens digit 4? No, 4 is not prime. So 29 is uniquely correct.",
+        "只有29符合全部条件。它是两位数，数字不同，2加9等于11，十位2是质数，而且个位9是奇数，所以整个数也是奇数。38和56不是奇数，47的十位4不是质数，因此只有29成立。"
+      ],
+      "id": "fq-auto-251c907ae5dcf6296bc59f503e841233",
+      "question": [
+        "A two-digit code uses different digits. The digits add to 11. The tens digit is prime. The code is odd. Which code works?",
+        "一个两位密码的两个数字不同。两位数之和是11。十位数字是质数。这个密码是奇数。哪个符合？",
+        [
+          "29|29",
+          "38|38",
+          "47|47",
+          "56|56"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "hard",
+      "explanation": [
+        "In a closed container with fixed gas amount and temperature, pressure is inversely related to volume. If the plunger is pushed in, the same gas occupies less space, so pressure rises. The other choices reverse the gas law or confuse pressure with mass.",
+        "在气体量和温度都固定的密闭容器里，压强与体积成反比。若把活塞向里推，同样多的气体被压进更小空间，压强就会上升。其他选项把气体定律方向弄反了，或把压强和质量混淆了。"
+      ],
+      "id": "fq-auto-2b7bfb81d3b21d30f75a9dd0d26d066c",
+      "question": [
+        "A syringe is sealed so no air can enter or leave. The plunger is pushed inward while the temperature stays constant. What happens to the air pressure inside the syringe?",
+        "一个注射器被密封，空气不能进出。活塞被向内推动，同时温度保持不变。注射器内的气压会怎样？",
+        [
+          "It increases.|它会升高。",
+          "It decreases.|它会降低。",
+          "It stays the same.|它会不变。",
+          "It becomes zero.|它会变成零。"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "The word BEE has exactly three letters and exactly two of them are the same, which is what the clue asks for. MOON has four letters, TALL has two different letters repeated, and NOON has four letters, so they miss the exact shape of the rule.",
+        "BEE 恰好是三个字母，而且其中有两个相同字母，正符合题意。MOON 有四个字母；TALL 虽有重复，但不是题目要的那个精确形状；NOON 也是四个字母，所以都不对。"
+      ],
+      "id": "fq-auto-35dfd672bd8587e26e58461cbf2b3ade",
+      "question": [
+        "Choose the English word with exactly three letters and exactly one repeated letter.",
+        "选出英文单词中恰好有三个字母、且只有一组重复字母的那个。",
+        [
+          "MOON|MOON",
+          "BEE|BEE",
+          "TALL|TALL",
+          "NOON|NOON"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "logic",
+      "difficulty": "medium",
+      "explanation": [
+        "Read the clues together. Red is not in the middle, Blue is left of Green, and Green is not on the right. Since Green is not on the right, Green must be left or middle. Blue must be somewhere left of Green, so Green cannot be left; therefore Green is in the middle. Then Blue must be on the left, leaving Red on the right. This gives Blue, Green, Red from left to right, which satisfies all three clues and is the only possible order.",
+        "三条线索要一起看。绿色不能在最右，只能在左或中；蓝色必须在绿色左边，所以绿色不可能在左，只能在中间。于是蓝色在左边，红色在右边。顺序只能是蓝、绿、红，且三条都满足。"
+      ],
+      "id": "fq-auto-427606eed2be33e0c285f310fc7a8692",
+      "question": [
+        "Three books are on a shelf from left to right, one red, one blue, and one green. Red is not in the middle. Blue is somewhere left of green. Green is not on the right. What is the order from left to right?",
+        "书架上从左到右摆着三本书，颜色分别是红、蓝、绿。红书不在中间；蓝书在绿书左边；绿书不在最右边。左到右的顺序是什么？",
+        [
+          "Red, Green, Blue|红、绿、蓝",
+          "Blue, Red, Green|蓝、红、绿",
+          "Blue, Green, Red|蓝、绿、红",
+          "Green, Blue, Red|绿、蓝、红"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "hard",
+      "explanation": [
+        "The clue says the word must contain exactly two vowels, and they must be different vowels. OCEAN has three vowels, ROBOT has two vowels but they are the same letter O twice, and UNITE has three vowels. Only CIDER has exactly two vowels, I and E, and they are different.",
+        "题目要求正好有两个元音，而且这两个元音必须不同。OCEAN 有三个元音；ROBOT 虽然有两个元音，但都是同一个字母 O；UNITE 也有三个元音。只有 CIDER 恰好有两个不同元音 I 和 E。"
+      ],
+      "id": "fq-auto-46a202ab19370cc4143366d30e89848d",
+      "question": [
+        "Which English word has exactly two vowels, and those vowels are different from each other?",
+        "哪个英文单词恰好有两个元音，而且这两个元音彼此不同？",
+        [
+          "OCEAN|OCEAN",
+          "CIDER|CIDER",
+          "ROBOT|ROBOT",
+          "UNITE|UNITE"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "The sequence uses two interleaved patterns. Odd positions go 4, 7, 10, ... increasing by 3; even positions go 6, 12, 18, ... increasing by 6. The 4th term is therefore 12, so after 4, 6, 7, 10 comes 12, not 13 or 16.",
+        "数列其实由两个交错规律组成。奇数位是 4,7,10,... 每次加 3；偶数位是 6,12,18,... 每次加 6。所以第 4 项应是 12。看似像普通递增，其实不是。"
+      ],
+      "id": "fq-auto-4c062613932e97df5901e2b35326c665",
+      "question": [
+        "A sequence is built by two hidden tracks: odd positions are 4, 7, 10, ... and even positions are 6, 12, 18, .... What is the 4th term?",
+        "一个数列由两条隐藏轨道组成：奇数位是 4, 7, 10, ...，偶数位是 6, 12, 18, .... 第 4 项是多少？",
+        [
+          "13|13",
+          "10|10",
+          "16|16",
+          "12|12"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "The color cycle repeats every 2 tiles: red, green, red, green... so tile 7 is red. The shape cycle repeats every 3 tiles: circle, square, triangle... so tile 7 is circle. Combining both rules gives red circle. The other choices each break one of the two cycles.",
+        "颜色每2个重复一次：红、绿、红、绿，所以第7个是红色。形状每3个重复一次：圆、方、三角，所以第7个是圆。两条规则同时成立，因此答案是红色圆形。其余选项都至少违反一条规律。"
+      ],
+      "id": "fq-auto-4ddcdc2a4806f1cddffdc7ca5f1cab24",
+      "question": [
+        "Six tiles follow two rules at once. Color repeats every 2 tiles as red, green. Shape repeats every 3 tiles as circle, square, triangle. Tile 1 is red circle. What is tile 7?",
+        "六块方牌同时遵循两条规律。颜色每2块重复一次：红、绿。形状每3块重复一次：圆、方、三角。第1块是红色圆形。第7块是什么？",
+        [
+          "red circle|红色圆形",
+          "red square|红色正方形",
+          "green circle|绿色圆形",
+          "green triangle|绿色三角形"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "Track the shape counts. Each panel keeps one circle, one square, and one triangle, but the shading moves one step clockwise: in panel 1 the circle is shaded, in panel 2 the square is shaded, so in panel 3 the triangle must be shaded. Only option A matches both the same shapes and the shifted shading. The others either shade the wrong shape or change the pattern.",
+        "看形状和涂黑位置。每一格都保留一个圆、一个方、一个三角，但涂黑会顺时针轮换：第1格涂圆，第2格涂方，所以第3格必须涂三角。只有A同时满足形状不变和涂黑轮换；其余要么涂错形状，要么破坏循环。"
+      ],
+      "id": "fq-auto-59d7488cd5f63d6be0dccb633d5feae8",
+      "question": [
+        "Three panels show the same three shapes in the same order: circle, square, triangle. In panel 1, only the circle is shaded. In panel 2, only the square is shaded. The shading moves one step clockwise each panel. What should panel 3 be?",
+        "三个面板都按同样顺序显示圆形、方形、三角形。第1个面板只给圆形涂黑，第2个面板只给方形涂黑。涂黑位置每个面板都顺时针移一格。第3个面板应是什么？",
+        [
+          "Circle unshaded, square unshaded, triangle shaded|圆不涂黑，方不涂黑，三角涂黑",
+          "Circle shaded, square unshaded, triangle unshaded|圆涂黑，方不涂黑，三角不涂黑",
+          "Circle unshaded, square shaded, triangle unshaded|圆不涂黑，方涂黑，三角不涂黑",
+          "Circle shaded, square shaded, triangle unshaded|圆涂黑，方涂黑，三角不涂黑"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "logic",
+      "difficulty": "medium",
+      "explanation": [
+        "Cy must have juice because it is the only drink made from fruit. That leaves tea and milk for Ana and Bo. Bo cannot have tea, so Bo must have milk, and Ana gets tea. The fruit clue removes the only uncertain drink, so the answer is unique.",
+        "西一定喝果汁，因为它是唯一一种水果饮料。剩下茶和牛奶分给安娜和博。博不能喝茶，所以博只能喝牛奶，安娜得到茶。水果这个条件把唯一的不确定项直接锁定了，所以答案唯一。"
+      ],
+      "id": "fq-auto-5a7e9e5a447b62fdd68875a81fa8adce",
+      "question": [
+        "At a tiny café, Ana, Bo, and Cy each ordered one drink: tea, milk, or juice. Ana did not order juice. Bo did not order tea. Cy ordered the only drink made from fruit. Which drink did Bo get?",
+        "在一家小咖啡馆，安娜、博和西各点了一种饮料：茶、牛奶或果汁。安娜没点果汁；博没点茶；西点的是唯一一种水果饮料。博点了什么？",
+        [
+          "Tea|茶",
+          "Milk|牛奶",
+          "Juice|果汁",
+          "Cannot tell|无法判断"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "For 3 red and 5 blue tiles, the worst case for finding red is drawing all 5 blue first. After that, the next 2 draws must be red, so 7 draws guarantee 2 red tiles. With only 6 draws, you could still have 5 blue and just 1 red. 8 and 9 also work, but they are not the smallest guaranteed number.",
+        "3红5蓝时，最坏情况是先抽到全部5个蓝色。之后再抽2个，必然都是红色，所以抽7个能保证至少2个红色。只抽6个时，仍可能是5蓝1红。8和9也可以，但不是最少。"
+      ],
+      "id": "fq-auto-5b83fda3ee5e7dd20e11d11be01a336b",
+      "question": [
+        "You have 3 red tiles and 5 blue tiles in a bag. Drawing blindly without replacement, how many tiles must you draw to guarantee at least 2 red tiles?",
+        "袋子里有3个红色和5个蓝色小方块。闭眼不放回抽取，至少要抽几个才能保证抽到至少2个红色？",
+        [
+          "6|6",
+          "5|5",
+          "8|8",
+          "7|7"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let the unknown code be H T 3. The hundreds digit is 2 more than the tens digit, so H=T+2. The digits multiply to 24, so 3HT=24 and HT=8. The pair that differs by 2 and multiplies to 8 is 4 and 2, giving 423. 213 and 623 fail the product, and 243 puts 3 in the wrong place.",
+        "设密码为百位H、十位T、个位3。已知百位比十位大2，所以H=T+2。三位数字乘积为24，因此3HT=24，得到HT=8。差2且乘积为8的只有4和2，所以密码是423。213和623乘积不对，243的个位不是3。"
+      ],
+      "id": "fq-auto-60d332b59466dc73b7d61c83409eb915",
+      "question": [
+        "A 3-digit code uses digits whose product is 24. The hundreds digit is 2 more than the tens digit, and the units digit is 3. What code works?",
+        "一个三位密码的数字乘积是24。百位比十位大2，个位是3。哪一个密码成立？",
+        [
+          "213|213",
+          "623|623",
+          "423|423",
+          "243|243"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "Only BEG fits: B-E-G is already in alphabetical order, and it is the only option with that exact order. BED is not ordered because D comes before E, GUM is not ordered, and ACE is ordered but starts with a vowel, which the clue rules out.",
+        "只有 BEG 符合：B-E-G 本身就是按字母顺序排列，而且四个选项里只有它满足这个顺序。BED 不行，因为 D 在 E 前面；GUM 不行；ACE 虽然有序，但按题意要以辅音开头，故不合。"
+      ],
+      "id": "fq-auto-624a19adc72cbf4ff93ff3a1f1f1225d",
+      "question": [
+        "Pick the English word whose letters are in alphabetical order and that starts with a consonant.",
+        "选出英文单词中字母按字母顺序排列、且以辅音开头的那个。",
+        [
+          "BEG|BEG",
+          "BED|BED",
+          "GUM|GUM",
+          "ACE|ACE"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "logic",
+      "difficulty": "easy",
+      "explanation": [
+        "The middle box must be blue because the map is in the middle. That leaves red and green for the key and coin. The key cannot be red, so the key is green and the coin is red. Only the red box fits. The blue box is already taken by the map, and the green box must hold the key.",
+        "中间盒子一定是蓝色，因为地图在中间。剩下红盒和绿盒放钥匙和硬币。钥匙不能在红盒里，所以钥匙在绿盒，硬币就在红盒。蓝盒已被地图占用，绿盒也不是硬币。"
+      ],
+      "id": "fq-auto-6eaf5ac7081f90f74393036299229126",
+      "question": [
+        "Three boxes stand left to right: red, blue, green. Each holds one item: a key, a map, or a coin. Clues: the key is not in the red box. The coin is not in the green box. The map is in the middle box. Which box has the coin?",
+        "三个盒子从左到右排着：红、蓝、绿。每个盒子里各有一件物品：钥匙、地图、硬币。条件：钥匙不在红盒里；硬币不在绿盒里；地图在中间盒里。哪个盒子里有硬币？",
+        [
+          "Red box|红盒",
+          "Blue box|蓝盒",
+          "Green box|绿盒",
+          "No box|都不是"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "hard",
+      "explanation": [
+        "Each row keeps the same order of sizes: small, medium, large. Each column keeps the same order of colors: orange, purple, teal. The missing cell is in row 2 and column 3, so it must be medium teal. The tempting wrong answers swap either the size or the color, but only one cell fits both coordinates.",
+        "每一行保持大小顺序不变：小、中、大。每一列保持颜色顺序不变：橙、紫、青。空格位于第2行第3列，因此必须是中号青色。干扰项通常只对上了大小或颜色之一，只有这个同时符合行和列两条规则。"
+      ],
+      "id": "fq-auto-792ca8ac46e14f10d778013bc46826eb",
+      "question": [
+        "A 3x3 grid is built from size and color. Across each row, the sizes are small, medium, large. Down each column, the colors are orange, purple, teal. The missing cell is in row 2, column 3. What belongs there?",
+        "一个3x3网格由大小和颜色组成。每一行的大小依次是小、中、大。每一列的颜色依次是橙、紫、青。缺失格在第2行第3列。那里应该是什么？",
+        [
+          "small teal|小号青色",
+          "large teal|大号青色",
+          "medium teal|中号青色",
+          "medium orange|中号橙色"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "hard",
+      "explanation": [
+        "Each sticker has two features: border type and icon. The border alternates every item: plain, dotted, plain, dotted. The icon advances every item through moon, star, sun, moon. So item 4 must be dotted moon. The trap is to copy only the border pattern or only the icon pattern.",
+        "每张贴纸有两种特征：边框和图标。边框按每项交替：纯色、点线、纯色、点线。图标也按每项前进：月亮、星星、太阳、月亮。所以第4张应是点线月亮。干扰项通常只照顾了边框或只照顾了图标。"
+      ],
+      "id": "fq-auto-7a63fd6b555737af18c3c4838e250e80",
+      "question": [
+        "Stickers use two independent patterns. The border alternates every item: plain, dotted, plain, dotted. The icon also changes every item: moon, star, sun, moon. What is item 4?",
+        "贴纸有两条独立规律。边框每一项交替：纯色、点线、纯色、点线。图标每一项也变化：月亮、星星、太阳、月亮。第4项是什么？",
+        [
+          "dotted moon|点线月亮",
+          "plain moon|纯色月亮",
+          "dotted sun|点线太阳",
+          "plain star|纯色星星"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Only GLOW has four letters and no repeated letter at all. SEED repeats E, BOOK repeats O, and BELL repeats L, so each of those breaks the no-repeat rule.",
+        "只有 GLOW 是四个字母且没有任何重复字母。SEED 重复了 E，BOOK 重复了 O，BELL 重复了 L，所以都不符合“无重复字母”的条件。"
+      ],
+      "id": "fq-auto-7b3a073d3c2402c7e1d477fed441503d",
+      "question": [
+        "Pick the English word that has four letters and no repeated letters.",
+        "选出英文单词中有四个字母且没有重复字母的那个。",
+        [
+          "SEED|SEED",
+          "BOOK|BOOK",
+          "BELL|BELL",
+          "GLOW|GLOW"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "Let the tens digit be a and the ones digit be b. The clues give a+b=9 and 10b+a=(10a+b)+27, so 9(b-a)=27 and b-a=3. Solving with a+b=9 gives a=3, b=6. So the code is 36. The other choices miss either the digit-sum rule or the 27-gap rule.",
+        "设十位为a，个位为b。题意给出a+b=9，且反转后比原数大27，所以10b+a=(10a+b)+27，即9(b-a)=27，得b-a=3。联立a+b=9可得a=3，b=6，所以密码是36。其余选项要么和为9不对，要么反转差不是27。"
+      ],
+      "id": "fq-auto-8c04e5583fc26808571838f0a896e968",
+      "question": [
+        "A two-digit code has digits that add to 9. Reversing the digits makes the number 27 larger. What is the code?",
+        "一个两位数密码的两个数字之和为9。把数字颠倒后，新数比原数大27。密码是多少？",
+        [
+          "63|63",
+          "36|36",
+          "45|45",
+          "27|27"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "A number that leaves remainder 2 when divided by 3 and remainder 4 when divided by 5 must be 14 mod 15. Among the choices, 44 is the only one that is 14 mod 15 and also divisible by 4. The others fail at least one condition: 24 is not 4 mod 5, 64 is 1 mod 3, and 84 is 0 mod 3.",
+        "除以3余2且除以5余4的数必须满足同余于14 mod 15。四个选项里，只有44既是14 mod 15，又能被4整除。24除以5余4不对，64除以3余1不对，84除以3余0不对。"
+      ],
+      "id": "fq-auto-8e13903eee6c550a1006367b4007b7a3",
+      "question": [
+        "A two-digit number is divisible by 4. It leaves remainder 2 when divided by 3 and remainder 4 when divided by 5. Which number is it?",
+        "一个两位数能被4整除，除以3余2，除以5余4。它是多少？",
+        [
+          "24|24",
+          "44|44",
+          "64|64",
+          "84|84"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "Density decides floating. All three blocks have the same volume, so the one with the smallest mass has the lowest density and floats highest. B and C are denser, so they sit lower or sink first.",
+        "浮沉看密度。三个方块体积相同，质量最小的密度最低，所以浮得最高。B和C更密，所以位置更低，甚至会先下沉。"
+      ],
+      "id": "fq-auto-913b652e929a2699716669626eac2f3e",
+      "question": [
+        "Three sealed blocks have the same volume. Their masses are 80 g, 100 g, and 120 g. In fresh water, which one floats highest?",
+        "三个密封方块体积相同，质量分别是80克、100克和120克。在淡水中，哪一个浮得最高？",
+        [
+          "A, the lightest block|A，最轻的方块",
+          "B, the middle block|B，中等质量的方块",
+          "C, the heaviest block|C，最重的方块",
+          "None of them floats|它们都不浮"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "The submerged part looks bent because light from it changes direction when it passes from water into air. Your eyes trace the light back in a straight line, so the object appears shifted. The trap is blaming the pencil itself; the bend is only an optical effect.",
+        "水下那一段看起来弯了，是因为光从水进入空气时改变了方向。眼睛把光线按直线回推，于是物体位置被错看了。陷阱是以为铅笔真的弯了；弯的是光路。"
+      ],
+      "id": "fq-auto-9935eeef2fd40cb2480ee152346353f9",
+      "question": [
+        "A straight pencil looks bent where it enters a glass of water. Which explanation fits best?",
+        "一支笔直的铅笔插入玻璃杯中的水里时，看上去在水面处弯了。哪种解释最符合？",
+        [
+          "Light bends as it leaves water and enters air|光从水进入空气时发生折射",
+          "The water heats the pencil and softens it|水把铅笔加热变软",
+          "The pencil is chemically changed by water|铅笔被水发生了化学变化",
+          "The air pushes the pencil sideways|空气把铅笔横向推弯了"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "Let x be the number of 5-cent coins and y the number of 2-cent coins. Then x+y=13 and 5x+2y=44. Substituting y=13-x gives 5x+26-2x=44, so 3x=18 and x=6. So there are 6 five-cent coins. The other choices do not make both totals work.",
+        "设5分硬币有x枚，2分硬币有y枚。由题得x+y=13，5x+2y=44。代入y=13-x，得5x+26-2x=44，所以3x=18，x=6。因此5分硬币有6枚。其他选项都不能同时满足枚数和总金额。"
+      ],
+      "id": "fq-auto-9cd3551a62a4f0736d9b93a52c9e45ba",
+      "question": [
+        "A box has only 2-cent and 5-cent coins. There are 13 coins worth 44 cents total. How many 5-cent coins are there?",
+        "一个盒子里只有2分和5分硬币，共13枚，总面值44分。5分硬币有多少枚？",
+        [
+          "4|4",
+          "5|5",
+          "6|6",
+          "7|7"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "'genre' can be rearranged to spell 'green'. That makes it the only option that fits the color clue. The distractors are ordinary words, but their letters do not make a color when rearranged.",
+        "“genre” 重新排列字母后可以拼成 “green”。它是唯一符合“颜色”线索的选项。其他选项虽然都是词，但字母重排后拼不出这种颜色词。"
+      ],
+      "id": "fq-auto-9d0b8d0cd748ee1109f6ebbb9bb410b9",
+      "question": [
+        "Which word can be rearranged to spell 'green'?",
+        "哪个单词重新排列字母后可以拼成 “green”？",
+        [
+          "dream|dream",
+          "coral|coral",
+          "genre|genre",
+          "tangy|tangy"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "logic",
+      "difficulty": "easy",
+      "explanation": [
+        "Sparrow must be in the middle. Owl is somewhere left of the sparrow, so owl cannot be in the middle or right of it. Hawk is not next to the owl. If owl were in the middle, hawk would have no legal place. The only arrangement that works is owl, sparrow, hawk from left to right, so the middle bird is the sparrow. The other birds fail one of the side or adjacency rules.",
+        "麻雀必须在中间。猫头鹰在麻雀左边，所以猫头鹰不能在中间或右边。鹰又不能和猫头鹰相邻。若猫头鹰在中间，鹰就没有合法位置。唯一可行的是从左到右为猫头鹰、麻雀、鹰，所以中间是麻雀。其他放法都会违背左右或相邻条件。"
+      ],
+      "id": "fq-auto-a4700d693d4c0e65128af41bedab7df9",
+      "question": [
+        "Three birds sit on a wire from left to right: an owl, a sparrow, and a hawk. Clues: the sparrow is not at an end, the owl is left of the sparrow, and the hawk is not next to the owl. Which bird is in the middle?",
+        "三只鸟从左到右站在电线上：猫头鹰、麻雀、鹰。条件：麻雀不在两端，猫头鹰在麻雀左边，鹰和猫头鹰不相邻。中间是哪只鸟？",
+        [
+          "sparrow|麻雀",
+          "owl|猫头鹰",
+          "hawk|鹰",
+          "none of these|都不是"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "Let the number be 10a+b. Swapping digits gives 10b+a, and the increase is 18, so 9(b-a)=18, hence b-a=2. The digits also add to 12, so a+b=12. Solving gives a=5 and b=7, so the number is 57. 75 is the common trap because it has the same digits but the reverse goes down, not up.",
+        "设这个两位数为10a+b。交换后变成10b+a，且新数比原数大18，所以9(b-a)=18，得b-a=2。又已知a+b=12。联立得a=5，b=7，所以原数是57。75是常见陷阱，因为它只是把数字对调了，但变化方向是变小，不是变大。"
+      ],
+      "id": "fq-auto-a848764a6af6fcdf1f7bbe30bc3a961c",
+      "question": [
+        "A two-digit number has digits that add to 12. If you reverse the digits, the new number is 18 larger. What is the number?",
+        "一个两位数的两位数字之和是12。把数字倒过来后，新数比原数大18。这个数是多少？",
+        [
+          "75|75",
+          "96|96",
+          "57|57",
+          "39|39"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "hard",
+      "explanation": [
+        "A balloon with flexible walls expands when outside pressure drops. At higher altitude the air pressure is lower, so the trapped gas pushes outward more relative to the outside air. The balloon therefore gets bigger, not smaller.",
+        "软壁气球在外界气压降低时会膨胀。海拔升高后空气压强更低，气球内气体相对更容易把气球顶开，所以它会变大，不会变小。"
+      ],
+      "id": "fq-auto-ac000bcf69e82de3b0bd9b6944699736",
+      "question": [
+        "A sealed balloon is taken from sea level to a mountain top. Assume the balloon can stretch and no gas leaks out. What happens to the balloon?",
+        "一个密封气球从海平面带到山顶。假设气球能拉伸，且没有气体泄漏。气球会怎样变化？",
+        [
+          "It expands|它会膨胀",
+          "It shrinks|它会收缩",
+          "Nothing changes|完全不变",
+          "It turns into liquid|它会变成液体"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "A mirror reverses the component of motion perpendicular to its surface. If a ball hits it head-on, that component flips direction, so the ball returns along the same path. The sideways options ignore reflection; the stop option ignores elastic bounce.",
+        "镜面会反转垂直于镜面的速度分量。如果球正面撞向镜子，这一分量会反向，因此球会沿原路弹回。侧向选项忽略了反射，停止不动则忽略了碰撞后的弹回。"
+      ],
+      "id": "fq-auto-b333a70fa08dd4920dc0eb8cce33dda8",
+      "question": [
+        "A small ball moves straight toward a flat mirror at right angles to the mirror surface. Assume the mirror is perfect and the ball does not break. What is the most likely result?",
+        "一个小球垂直朝着平面镜直线运动。假设镜子完美，球也不会碎。最可能发生什么？",
+        [
+          "It keeps moving forward through the mirror.|它会穿过镜子继续向前。",
+          "It bounces straight back along the same path.|它会沿原路直直弹回。",
+          "It turns 90 degrees and moves sideways.|它会转90度向侧面移动。",
+          "It stops exactly at the mirror and stays there.|它会正好停在镜子上不动。"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "'glory' is the only option whose letters go in alphabetical order: g, l, o, r, y. The others break the order somewhere, so they fail the rule.",
+        "只有“glory” 的字母按字母表顺序排列：g, l, o, r, y。其余选项中途都会乱序，所以不符合规则。"
+      ],
+      "id": "fq-auto-b3dd5e4fafcdb035d5f11a497169de77",
+      "question": [
+        "Which word has its letters in alphabetical order from left to right?",
+        "哪个单词的字母从左到右按字母表顺序排列？",
+        [
+          "glory|glory",
+          "chair|chair",
+          "maple|maple",
+          "torch|torch"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "Read the rows as a moving pattern. Each new row shifts the three symbols one place left, and the symbol that wraps around gets moved to the front. So from red blue green, the next row is blue green red, then green red blue. The missing symbol is blue, which is option B. The other choices break the left shift cycle.",
+        "把每一行看成整体左移一格，移出最左边的符号会绕回最前面。红蓝绿之后，下一行是蓝绿红，再下一行是绿红蓝，所以空位应是蓝色，对应B。其余选项都不符合这个循环左移。"
+      ],
+      "id": "fq-auto-b3e49dce31bc98e052255f87f9a13284",
+      "question": [
+        "A display changes by one rule only: each new row is the previous row shifted one place left, with the first symbol moved to the end. If the first two rows are red blue green and blue green red, what is the missing third symbol in green red ?",
+        "一个显示板只按一条规则变化：每一行都由上一行左移一格得到，最左边的符号移到末尾。如果前两行是 红蓝绿 和 蓝绿红，那么第三行 绿红 ? 中的 ? 是什么？",
+        [
+          "red|红",
+          "blue|蓝",
+          "green|绿",
+          "yellow|黄"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "If the number is between 10 and 20, leaves remainder 1 when divided by 2, 3, and 4, it must be 1 more than a multiple of lcm(2,3,4)=12. The only option in that range is 13. 11 fails the divide-by-3 test, 15 fails divide-by-2, and 17 fails divide-by-3.",
+        "若这个数在10到20之间，且除以2、3、4都余1，它必须比2、3、4的最小公倍数12大1。这个范围里只有13。11除以3不余1，15除以2不余1，17除以3不余1。"
+      ],
+      "id": "fq-auto-ca4edd9e2fcbe34b4ab5fd6615f6acf5",
+      "question": [
+        "A number between 10 and 20 leaves remainder 1 when divided by 2, 3, and 4. Which one fits?",
+        "一个10到20之间的数，除以2、3、4都余1。哪一个符合？",
+        [
+          "13|13",
+          "11|11",
+          "15|15",
+          "17|17"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "'facetious' has its vowels in alphabetical order: a, e, i, o, u. The other words break that order somewhere, so they do not fit the rule. That makes 'facetious' the only correct choice.",
+        "'facetious' 的元音按字母顺序排列：a, e, i, o, u。其他单词都会在某处打乱这个顺序，所以不符合规则。答案只有 'facetious'。"
+      ],
+      "id": "fq-auto-cb423df282fea4b2bc51ac4ee76e8542",
+      "question": [
+        "Which word has its vowels in alphabetical order from left to right?",
+        "哪个单词的元音从左到右按字母顺序排列？",
+        [
+          "education|education",
+          "umbrella|umbrella",
+          "facetious|facetious",
+          "outbreak|outbreak"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "Let the number be 10a+b. Reversing the digits gives 10b+a. The difference is 27, so 9(b-a)=27, hence b-a=3. The digits also add to 11, so a+b=11. Solving gives a=4 and b=7, so the number is 47. 74 is the reverse, not the original.",
+        "设原数为10a+b，倒过来是10b+a。两数差27，所以9(b-a)=27，得b-a=3。又已知数字和是11，所以a+b=11。解得a=4，b=7，原数是47。74是倒写后的数，不是原数。"
+      ],
+      "id": "fq-auto-cbe71f8d3401d9b6a712674c9cca73ea",
+      "question": [
+        "A two-digit number has digits that add to 11. Reversing the digits makes the number 27 larger. What is the original number?",
+        "一个两位数的两位数字和为11。把数字倒过来后，新的数比原数大27。原数是多少？",
+        [
+          "74|74",
+          "47|47",
+          "38|38",
+          "83|83"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "logic",
+      "difficulty": "medium",
+      "explanation": [
+        "The robot starts facing north. A triangle means turn left, a square means go straight, and a circle means turn right. Apply the cards in order: triangle makes it face west, square keeps it facing west, circle turns it to north. So after the third card it faces north. The trap is to rotate only once or to forget that the middle card changes nothing.",
+        "机器人起初朝北。三角形表示左转，正方形表示直走，圆形表示右转。按顺序执行：三角形后朝西，正方形不变仍朝西，圆形再右转回到北。第三张卡后它朝北。陷阱是只算一次转向，或忘了中间那张卡不改变朝向。"
+      ],
+      "id": "fq-auto-ce840a6ee068cecb5d9a7ff1235f7a10",
+      "question": [
+        "A robot starts facing north. It follows three cards in order: triangle means turn left, square means go straight, and circle means turn right. The cards are triangle, square, circle. After the third card, which way is it facing?",
+        "机器人起初朝北。它依次看三张卡：三角形表示左转，正方形表示直走，圆形表示右转。卡片顺序是三角形、正方形、圆形。第三张卡结束后，它朝哪个方向？",
+        [
+          "east|东",
+          "north|北",
+          "west|西",
+          "south|南"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "Both spoons start at the same temperature. Metal carries heat from your warm hand into the spoon quickly, so the metal spoon warms your skin faster and feels hotter. Wood is a poor conductor, so it does not transfer heat to your hand as quickly.",
+        "两把勺子起初温度相同。金属导热快，你手上的热量会更快传到勺子并反过来更快刺激皮肤，所以金属勺更烫。木头导热差，传热慢。"
+      ],
+      "id": "fq-auto-d081a2c1b30808849899d047fc72079d",
+      "question": [
+        "A metal spoon and a wooden spoon sit in the sun for the same time. They are at the same temperature. Which one usually feels hotter when you touch them, and why?",
+        "一把金属勺和一把木勺在太阳下放了相同时间。它们温度其实相同。你摸上去时，哪一把通常更烫，为什么？",
+        [
+          "The wooden spoon, because wood is denser|木勺，因为木头更密",
+          "They will feel equally hot|它们摸起来一样烫",
+          "The wooden spoon, because it absorbs more light|木勺，因为它吸收更多光",
+          "The metal spoon, because it conducts heat faster|金属勺，因为它导热更快"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "logic",
+      "difficulty": "easy",
+      "explanation": [
+        "Bo must be at the right end, because Aya has to be left of Bo. Then Cora must be left of Dan, and Aya cannot stand next to Cora. The only arrangement that fits is Cora, Dan, Aya, Bo, so seat 2 is Dan. Other choices fail one of the left-of or neighbor rules.",
+        "博必须在最右端，因为Aya要在Bo左边。这样Cora必须在Dan左边，而且Aya不能和Cora相邻。唯一符合的是Cora、Dan、Aya、Bo，所以2号座位是Dan。其他选项都会违背左边顺序或相邻规则。"
+      ],
+      "id": "fq-auto-db01407f25045f2d68f7db569904fe2d",
+      "question": [
+        "Four friends Aya, Bo, Cora, and Dan sit in a row. Aya is somewhere left of Bo. Cora is somewhere left of Dan. Aya and Cora are not neighbors. Bo sits at one end. Who sits in seat 2?",
+        "四位朋友Aya、Bo、Cora、Dan排成一排。Aya在Bo左边。Cora在Dan左边。Aya和Cora不相邻。Bo坐在一端。2号座位是谁？",
+        [
+          "Aya|Aya",
+          "Bo|Bo",
+          "Dan|Dan",
+          "Cora|Cora"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "logic",
+      "difficulty": "hard",
+      "explanation": [
+        "The shell must be above the pen, so the pen cannot be top. The pen also cannot be middle, so the pen is bottom. Then the shell has to be middle or top. The ring is not top, so ring is middle and shell is top. That makes the bottom drawer the pen, uniquely.",
+        "贝壳在笔上面，所以笔不可能在最上层。笔也不可能在中层，因此笔只能在底层。这样贝壳只能在上层或中层；但戒指不能在上层，所以戒指在中层，贝壳在上层。于是底层就是笔，答案唯一。"
+      ],
+      "id": "fq-auto-de8df88f38158024d55023246c0088b2",
+      "question": [
+        "Three drawers hold a pen, a ring, and a shell. The ring is not in the top drawer. The shell is above the pen. The pen is not in the middle drawer. Which item is in the bottom drawer?",
+        "三个抽屉里放着笔、戒指和贝壳。戒指不在最上层；贝壳在笔上面；笔不在中层。哪个物品在最底层？",
+        [
+          "Pen|笔",
+          "Ring|戒指",
+          "Shell|贝壳",
+          "Cannot tell|无法判断"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let the rectangle have r rows and c columns, so total tiles are rc. Removing one row leaves (r-1)c=12, and removing one column leaves r(c-1)=10. Subtracting gives r-c= -2? Better: expand to rc-c=12 and rc-r=10, so r-c=2. Then r=c+2. Substitute into rc-c=12: c(c+1)=12, so c=3 and r=5. Therefore rc=15. The trap is to add 12 and 10; the removals overlap the same hidden total.",
+        "设方格阵列有r行c列，总数为rc。去掉一整行后剩(r-1)c=12；去掉一整列后剩r(c-1)=10。展开得rc-c=12，rc-r=10，相减可得r-c=2，即r=c+2。代入c(c+1)=12，得c=3、r=5，所以总数是15。陷阱是把12和10直接相加，其实要用两条方程联立。"
+      ],
+      "id": "fq-auto-e135e9f0f6c484057aa8b3c25064171b",
+      "question": [
+        "A rectangular array of tiles has some rows and columns. If removing one full row leaves 12 tiles, and removing one full column leaves 10 tiles, how many tiles are in the original array?",
+        "一个长方形方格阵有若干行若干列。去掉一整行后还剩12块；去掉一整列后还剩10块。原来共有多少块？",
+        [
+          "12|12",
+          "15|15",
+          "18|18",
+          "20|20"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "Salt water is denser than pure water. A floating object must displace less volume of a denser fluid to balance its weight, so the fraction submerged goes down. The other choices go the wrong way or ignore buoyancy.",
+        "盐水比纯水更密。漂浮物只需排开更少的体积就能平衡重量，所以浸入水中的部分会变少。其他选项要么方向相反，要么忽略了浮力。"
+      ],
+      "id": "fq-auto-e76ac1d4ae36c9f15e66f62c106cbafe",
+      "question": [
+        "An object floats in fresh water. Now the water becomes saltier, but the object itself does not change. Assuming the temperature stays the same, what happens to how much of the object is under the surface?",
+        "一个物体漂浮在淡水中。现在水变得更咸，但物体本身不变。假设温度不变，物体浸在水面下的部分会怎样？",
+        [
+          "It sinks deeper.|它会沉得更深。",
+          "It floats at the same level.|它会保持同样的浮沉位置。",
+          "It floats with less of it under water.|它会更少部分浸在水里。",
+          "It immediately dissolves.|它会立刻溶解。"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "Look at how each pair changes: the second symbol in the next pair becomes the first symbol of the previous pair, and the new second symbol is one step after it in the alphabet. So AB becomes BC, then CD, then DE. The next pair must be EF. The other options either skip a letter or reverse the order.",
+        "看每一对字母的变化：下一对的第一个字母等于上一对的第二个字母，第二个字母再往后顺一个字母。所以 AB 变成 BC，再变成 CD、DE，所以下一对应是 EF。其他选项要么跳字母，要么顺序不对。"
+      ],
+      "id": "fq-auto-e941da338424c5fff0135739c5f9ad4d",
+      "question": [
+        "A code prints pairs of letters. The pairs go AB, BC, CD, DE, ?. What pair comes next?",
+        "一种代码按字母对输出。字母对依次是 AB，BC，CD，DE，?。下一对是什么？",
+        [
+          "DF|DF",
+          "EF|EF",
+          "FG|FG",
+          "ED|ED"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "hard",
+      "explanation": [
+        "A black box absorbs more light, but the thermometer question is about a place with a thermometer in shade. The smallest temperature rise will be in the box with the strongest heat loss and weakest heat gain. Foam is a good insulator, so it slows heat flow in either direction and keeps the thermometer closest to room temperature. The trap is confusing absorption with insulation.",
+        "黑盒子虽然吸光更多，但题目问的是阴影中的温度计。温度变化最小的是热量进出最慢、最不容易被外界改变的盒子。泡沫是良好的隔热材料，会减慢热量进出，所以温度计最接近室温。陷阱是把吸热和隔热混为一谈。"
+      ],
+      "id": "fq-auto-f24f5d2f123f4c9040b6b99b9cd0ef02",
+      "question": [
+        "Three identical thermometers sit in separate boxes under the same lamp for 10 minutes. Box A is black inside, Box B is lined with foam, and Box C is lined with shiny silver foil. All boxes are closed except for a tiny hole for the thermometer. Which box should show the smallest temperature change from room temperature?",
+        "三支相同的温度计分别放在三个盒子里，在同一盏灯下放10分钟。A盒内壁是黑色，B盒内衬泡沫，C盒内衬光亮的银箔。除了插入温度计的小孔外，盒子都封闭。哪一个盒子的温度变化应最小，最接近室温？",
+        [
+          "The foam box|泡沫盒",
+          "The silver box|银色盒",
+          "The black box|黑色盒",
+          "The open box|敞开的盒子"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "In any 3×3 normal magic square using 1 to 9 once each, the nine numbers are split into three pairs that sum to 10, with 5 in the center. That makes the center unavoidable: 1 and 9, 2 and 8, 3 and 7, 4 and 6 pair around it. So the center is 5, and the other choices cannot work in a valid magic square.",
+        "在用1到9且每个数只用一次的3×3幻方里，9个数会配成三组和为10的对子，而中心必须是5。因为1和9、2和8、3和7、4和6都会围着中心成对分布，所以中心只能是5。其余选项都无法组成合法幻方。"
+      ],
+      "id": "fq-auto-f2ba00ee439dcebd14216fe38cc451f9",
+      "question": [
+        "A 3×3 magic square uses the numbers 1 to 9 exactly once. What number must be in the center?",
+        "一个3×3幻方恰好使用1到9各一次。中心必须是多少？",
+        [
+          "5|5",
+          "4|4",
+          "6|6",
+          "8|8"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "hard",
+      "explanation": [
+        "Place the numbers on the four corners of a square in reading order: top-left, top-right, bottom-right, bottom-left. Each step rotates the square 90° clockwise, then adds 1 to every corner. Starting from 1, 4, 3, 2, the next visible reading order becomes 3, 2, 5, 4. Only that option matches both the rotation and the +1 step; the others fit only one part or neither.",
+        "把四个数按左上、右上、右下、左下放在正方形四角。每一步先把正方形顺时针转 90°，再让四角都加 1。起始为 1,4,3,2，下一步读出来就是 3,2,5,4。只有这个选项同时满足旋转和加 1；其他选项要么只像旋转，要么只像加法。"
+      ],
+      "id": "fq-auto-f42e4838e851f01ae655f5ac6dda6f9e",
+      "question": [
+        "A square shows four numbers in reading order: top-left, top-right, bottom-right, bottom-left. Each move rotates the square clockwise 90°, then adds 1 to every corner. Starting from 1, 4, 3, 2, what is the next reading order?",
+        "一个正方形按阅读顺序显示四个数：左上、右上、右下、左下。每一步先顺时针旋转 90°，再让四个角都加 1。起始为 1, 4, 3, 2，下一步的阅读顺序是什么？",
+        [
+          "2, 3, 4, 5|2, 3, 4, 5",
+          "3, 4, 5, 2|3, 4, 5, 2",
+          "4, 3, 2, 5|4, 3, 2, 5",
+          "3, 2, 5, 4|3, 2, 5, 4"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "When a gas cools, its particles move more slowly and the gas contracts if the pressure is not fixed. A balloon therefore becomes smaller in the cold room. The other choices contradict gas behavior or assume a leak that was ruled out.",
+        "气体降温时，分子运动变慢；在外压相同的情况下，气体会收缩。所以气球从温暖房间移到冷房间会变小。其他选项要么违背气体规律，要么假设了题目已排除的漏气。"
+      ],
+      "id": "fq-auto-fc91c8b99943b332170c725ed61d3636",
+      "question": [
+        "A sealed balloon full of air is moved from a warm room to a cold room. Assume there is no leak and the balloon material is flexible. What happens to its volume?",
+        "一个充满空气的密封气球从温暖房间移到寒冷房间。假设没有漏气，而且气球材质可拉伸。它的体积会怎样？",
+        [
+          "It shrinks.|它会变小。",
+          "It expands.|它会变大。",
+          "It stays exactly the same size.|它会保持完全不变。",
+          "It turns into liquid.|它会变成液体。"
+        ],
+        0
+      ]
+    }
+  ],
+  "schema_version": 1
+}

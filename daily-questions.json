@@ -1,129 +1,85 @@
 {
-  "schema_version": 2,
   "date": "2026-12-11",
-  "publication_id": "6f5bcc94828b17f098fc1176",
   "general": [
     [
-      "Two triangles plus one circle total 26. One triangle plus two circles total 16. Each shape has a fixed value. What is one triangle plus one circle?",
-      "两个三角形加一个圆的值为26，一个三角形加两个圆的值为16。每种图形的值固定。一个三角形加一个圆的值是多少？",
+      "A shelf has three levels: top, middle, bottom. A book, a lamp, and a vase are placed one per level. Clues: the lamp is above the vase, and the book is not beside the vase. What is on the middle shelf?",
+      "一个书架有上、中、下三层。书、灯、花瓶各占一层。条件：灯在花瓶上方，书和花瓶不相邻。中间一层是什么？",
       [
-        "10|10",
-        "14|14",
-        "11|11",
-        "20|20"
+        "book|书",
+        "lamp|灯",
+        "vase|花瓶",
+        "none of these|都不是"
       ],
       1
     ],
     [
-      "Choose two different numbers from [3, 5, 12, 14, 16, 18]. How many unordered pairs have a sum of 21? Count each pair only once.",
-      "从[3, 5, 12, 14, 16, 18]中选两个不同的数，有多少组数的和等于21？每组只算一次，不区分先后。",
+      "A machine does two steps to a row of shapes: first replace circle with triangle, triangle with square, and square with circle; then reverse the whole row. What comes out of circle triangle square?",
+      "一台机器对一排图形做两步：先把圆换成三角，三角换成方，方换成圆；再把整排倒过来。输入 圆三角方，输出是什么？",
       [
-        "2|2",
-        "3|3",
-        "0|0",
-        "1|1"
+        "circle square triangle|圆 方 三角",
+        "triangle square circle|三角 方 圆",
+        "square triangle circle|方 三角 圆",
+        "triangle circle square|三角 圆 方"
       ],
       0
     ],
     [
-      "A rectangular grid has 6 rows and 9 columns of unit squares. How many squares of all sizes have edges along the grid lines?",
-      "一个方格网有6行、9列单位小方格。沿网格线一共能数出多少个不同大小的正方形？",
+      "Which option is the only word whose reverse is also a common English word?",
+      "哪个选项是唯一一个倒过来后仍是常见英文单词的词？",
       [
-        "152|152",
-        "154|154",
-        "151|151",
-        "148|148"
+        "drawer|drawer",
+        "plant|plant",
+        "stone|stone",
+        "chair|chair"
       ],
-      1
+      0
     ],
     [
-      "A robot travels from (0,0) to (4,5), moving one square right or up each step. It cannot visit (3,3). How many routes are possible?",
-      "机器人从(0,0)走到(4,5)，每步只能向右或向上走一格，不能经过(3,3)。共有多少条路线？",
+      "A number is increased by 20%, then decreased by 20%, and the result is 96. What was the original number?",
+      "一个数先增加20%，再减少20%，结果变成96。原数是多少？",
       [
-        "71|71",
-        "66|66",
-        "65|65",
-        "62|62"
+        "96|96",
+        "98|98",
+        "120|120",
+        "100|100"
       ],
-      1
+      3
     ],
     [
-      "Seven lights start off. Toggle lights [2, 3, 5, 6], then [2, 5, 7], then [3, 5, 6, 7]. Each toggle reverses a light's state. How many finish on?",
-      "7盏灯最初都关闭。依次切换灯[2, 3, 5, 6]、[2, 5, 7]、[3, 5, 6, 7]。切换一次就改变一次开关状态。最后有几盏灯亮着？",
+      "A beaker contains sand mixed with salt water. You pour it through a filter paper. Which result is expected? Assume the salt is fully dissolved.",
+      "烧杯里是沙子和盐水的混合物。你把它倒过滤纸。会出现什么结果？假设盐已经完全溶解。",
       [
-        "0|0",
-        "3|3",
-        "4|4",
-        "1|1"
+        "Both sand and salt stay in the filter|沙子和盐都留在滤网上",
+        "Salt stays but sand passes through|盐留下，沙子通过",
+        "Neither is separated|两者都不会被分开",
+        "Sand stays, saltwater passes through|沙子留下，盐水通过"
       ],
       3
     ]
   ],
   "general_explanations": [
     [
-      "Add the two equations: three of each shape total 42. Divide by 3 to get 14.",
-      "把两个等式相加，三个三角形加三个圆等于42，再除以3，得到14。"
+      "There are only three stacks: top, middle, and bottom. The lamp is above the vase, so the vase cannot be top. The book is not adjacent to the vase, so the book cannot sit in the middle if the vase is bottom, because then book would touch it. The only arrangement that fits is book on top, lamp in the middle, vase on the bottom. So the middle shelf is the lamp. The other choices fail because they place the vase too high or put the book next to it.",
+      "只有上中下三层。灯在花瓶上方，所以花瓶不可能在最上层。书不能和花瓶相邻，因此花瓶在下层时，书不能放中层，否则会相邻。唯一符合的是上书、中灯、下花瓶，所以中层是灯。其他选项都会让花瓶太高或让书与花瓶相邻。"
     ],
     [
-      "The matching pairs are 3+18; 5+16, giving 2 pairs.",
-      "符合条件的组合为3+18; 5+16，共有2组。"
+      "Rule 1 swaps shapes in the cycle circle→triangle→square→circle. Rule 2 reverses the whole row. For input circle triangle square, the swap gives triangle square circle, and reversing that gives circle square triangle. Only option A matches. B, C, and D fail either the swap step or the final reverse.",
+      "规则一把图形按 圆→三角→方→圆 轮换，规则二再把整行倒过来。输入 圆三角方，先变成 三角方圆，再倒序得到 圆方三角。只有A一致，B、C、D都在中间步骤或倒序后不对。"
     ],
     [
-      "For each side length k, count (6-k+1) × (9-k+1) placements, then add all side lengths to get 154.",
-      "边长为k的正方形有(6-k+1)×(9-k+1)个，将所有可行边长的数量相加，得到154个。"
+      "Reverse 'drawer' and you get 'reward', which is a common English word. The other choices reverse to 'tnalp', 'enots', and 'riahc', which are not common words. That makes 'drawer' the only fit.",
+      "把 'drawer' 反过来会得到 'reward'，这是常见英文单词。其他选项反过来分别是 'tnalp'、'enots'、'riahc'，都不是常见单词，所以只有 'drawer'。"
     ],
     [
-      "There are 126 unrestricted routes. Exactly 60 pass through the blocked point. Subtract to get 66.",
-      "不设障碍时有126条路线，其中60条经过禁行点，相减后为66条。"
+      "If the original number is n, then increasing by 20% gives 1.2n. Decreasing that result by 20% gives 0.8×1.2n=0.96n. Since the final value is 96, we get 0.96n=96, so n=100. The trap is assuming the two 20% changes cancel; they do not because the second percentage is taken from a larger amount.",
+      "设原数为n。先加20%得到1.2n，再减20%得到0.8×1.2n=0.96n。题目说最后是96，所以0.96n=96，得n=100。陷阱在于误以为两个20%会完全抵消，但第二次20%是对更大的数算的。"
     ],
     [
-      "A light finishes on exactly when it is toggled an odd number of times. Counting those lights gives 1.",
-      "被切换奇数次的灯最后亮着，被切换偶数次的灯最后关闭。统计后共有1盏灯亮着。"
+      "A filter stops suspended particles but lets dissolved substances pass. Sand in water is trapped by the filter, while salt dissolved in water goes through with the liquid. So the filter separates sand from saltwater by keeping the sand back.",
+      "过滤器能挡住悬浮颗粒，却让溶解物通过。水中的沙子会被滤住，而盐溶在水里会随液体通过，所以过滤能把沙子和盐水分开。"
     ]
   ],
-  "verification_specs": [
-    {
-      "kind": "balance",
-      "parameters": [
-        12,
-        2
-      ]
-    },
-    {
-      "kind": "pairs",
-      "parameters": [
-        21,
-        3,
-        5,
-        12,
-        14,
-        16,
-        18
-      ]
-    },
-    {
-      "kind": "squares",
-      "parameters": [
-        6,
-        9
-      ]
-    },
-    {
-      "kind": "grid",
-      "parameters": [
-        4,
-        5,
-        3,
-        3
-      ]
-    },
-    {
-      "kind": "toggles",
-      "parameters": [
-        54,
-        82,
-        116
-      ]
-    }
-  ]
+  "publication_id": "9d03ef54cb9dacfd72f3c0f9",
+  "review_policy": "ai_independent_review_v1",
+  "schema_version": 2
 }
