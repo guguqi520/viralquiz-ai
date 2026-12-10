@@ -185,6 +185,8 @@ jobs:
         run: deno check supabase/functions/general-live-webhook/index.ts
       - name: Type-check versioned Stripe LIVE checkout (release gates still OFF)
         run: deno check supabase/functions/general-live-checkout/index.ts
+      - name: Reject oversized Live Checkout requests in an offline test
+        run: deno test --no-remote supabase/functions/general-live-checkout/bounded-body_test.ts
       - name: Test Stripe SDK signed LIVE transport using offline fixtures
         # Stripe SDK probes environment variables during import. Strip all
         # inherited environment variables; expose only runner executable/cache paths.
