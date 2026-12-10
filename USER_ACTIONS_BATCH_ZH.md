@@ -1,5 +1,13 @@
 # ViralQuiz｜集中处理清单（每次只需一次人工操作会话）
 
+## 2026-12-10 原生通知持久化队列（不部署、不启用内购）
+
+- `mobile/server/ledger/staged-ledger.sql` 新增独立通知收件箱：Google Pub/Sub subscription + messageId、Apple Production notification UUID 唯一绑定；不可变事件摘要，重复不覆盖，冲突拒绝；仅接受密文、12字节nonce、16字节认证标签及key ID，禁止同一key/nonce重复。5分钟任务租约、优先处理退款、60秒重试、人工审查状态、过期worker不可完成。数据库不验证签名或执行加密，必须由后续可信服务端完成；不能凭此接收并确认真实通知。
+- [最终修正提交 e5acceaf](https://github.com/guguqi520/viralquiz-ai/commit/e5acceafe1c626c13be967970828edd85519f93c)，[PostgreSQL 16 CI 48442434344](https://github.com/guguqi520/viralquiz-ai/actions/runs/48442434344) 实际 success，日志确认通知租约、精确退款、权限及回滚测试通过。初始提交因SQL dollar quoting及正则替换错误导致CI失败，修正后通过。仅临时数据库、合成密文、无生产凭据。
+- 已核实上一轮 [APK 48433417206](https://github.com/guguqi520/viralquiz-ai/actions/runs/48433417206)、[模拟器 48433417434](https://github.com/guguqi520/viralquiz-ai/actions/runs/48433417434) 和[移动CI 48433417216](https://github.com/guguqi520/viralquiz-ai/actions/runs/48433417216) 成功。本轮构建/移动CI尚待最终核对。iOS [48389269906](https://github.com/guguqi520/viralquiz-ai/actions/runs/48389269906) 仍 failure、job cancelled、日志404 BlobNotFound；需可用 macOS/Xcode 环境，不声称Swift编译已通过。
+- 后续需实际AEAD加密/密钥轮换、权威事件对账worker、独立连接并发测试、原子权益投影/撤销、HTTP ACK只在持久化提交后、独立Sandbox和实体测试。worker必须在同一事务检查finish成功，否则回滚全部权益变化；数据库尚未部署，不自动删除待审事件。此前Apple/Google集中人工清单不变，暂无需新增操作。未启用原生内购、收费、商店发布或成人内容。
+
+
 ## 2026-12-10 Stripe Live 商户描述与上线前集中决定
 
 - 本轮 Stripe Live 账户 API 只读核验发现：现有业务介绍仍将全部答题游戏描述为免费，并称自愿贡献不提供额外权益；与计划上线的普通 Premium 付费内容不同。正式开通前需由商户核实并如实更新 Stripe 业务介绍、网站定价/交付、订阅自动续费、取消及退款条款；向 Stripe 确认完全隔离的内容与拟收费业务符合其当前商户政策。不可凭收款资格已启用认定新商业模式已获批准。本轮未修改商户资料、未访问或修改旧商品。
