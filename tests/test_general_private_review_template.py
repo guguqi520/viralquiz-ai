@@ -82,8 +82,15 @@ class PrivateTemplateTests(unittest.TestCase):
         result = self.generate()
         self.assertEqual(result["pending_reviews"], 10)
         self.assertEqual(result["approved"], 0)
-        with self.assertRaisesRegex(ValueError, "Exactly 50"):
-            prepare_private_import(self.candidates, self.output, self.history)
+        # A small private cohort can now pass per-row QC while remaining
+        # fully PENDING; zero approvals still create no importable packet.
+        with patch("general_private_import_preflight.assess_batch",
+                   return_value={"passes_heuristic_gate": True}):
+            summary = prepare_private_import(self.candidates, self.output, self.history)
+        self.assertEqual(summary["submitted"], 10)
+        self.assertEqual(summary["pending_by_editor"], 10)
+        self.assertEqual(summary["approved_by_editor"], 0)
+        self.assertFalse(summary["private_staging_written"])
 
     def test_public_repo_output_cannot_be_created(self):
         from general_private_review_template import ROOT
