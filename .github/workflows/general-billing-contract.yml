@@ -12,6 +12,8 @@ on:
       - 'supabase/general-live-launch-gate.json'
       - 'general_go_live_readiness.py'
       - 'general_live_provider_audit.py'
+      - 'general_live_merchant_preflight.py'
+      - 'tests/test_general_live_merchant_preflight.py'
       - 'supabase/general-live-provider-observation.json'
       - 'tests/test_general_live_provider_audit.py'
       - 'general-test-console.html'
@@ -81,6 +83,8 @@ on:
       - 'supabase/general-live-launch-gate.json'
       - 'general_go_live_readiness.py'
       - 'general_live_provider_audit.py'
+      - 'general_live_merchant_preflight.py'
+      - 'tests/test_general_live_merchant_preflight.py'
       - 'supabase/general-live-provider-observation.json'
       - 'tests/test_general_live_provider_audit.py'
       - 'general-test-console.html'
@@ -163,6 +167,10 @@ jobs:
         run: python general_go_live_readiness.py
       - name: Audit latest observed Stripe LIVE catalog without keys or network
         run: python general_live_provider_audit.py
+      - name: Assess independently verified Stripe merchant account capability flags
+        run: |
+          python -m unittest tests.test_general_live_merchant_preflight -v
+          python general_live_merchant_preflight.py
       - name: Check general TEST console JavaScript syntax
         run: |
           node --check general-test-console.js
