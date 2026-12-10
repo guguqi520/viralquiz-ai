@@ -111,12 +111,7 @@ Deno.serve(async (req: Request) => {
     }catch{return new Response("Probe not independently verified",{status:503,headers});}
   }
   // No signed paid event receives 2xx solely because it reached this endpoint.
-  // One-off, signed Stripe TEST refund acceptance for the already independently
-  // verified 3-day TEST checkout charge. Never creates payment, session or LIVE access.
-  const qaRefund=event.type==="charge.refunded" &&
-    (event.data.object as {id?:unknown})?.id==="ch_3UkOrC6Y3OnFo1tH166UsKhM";
-  if(intakeDisabled&&!qaRefund)
-    return new Response("Test billing intake disabled",{status:503,headers});
+  if(intakeDisabled)return new Response("Test billing intake disabled",{status:503,headers});
 
   // Optional trusted TEST 3-day paid-pass receipt intake. Default OFF.
   // Never operate on 18+, general subscriptions, refunds or live payments.
@@ -193,7 +188,7 @@ Deno.serve(async (req: Request) => {
   // verified 3-day pass. Never trust customer, session, amount or user ID
   // from webhook payload; only the signed event ID/type/charge locator.
   // Re-read all facts from Stripe and the private verified TEST receipt.
-  if ((Deno.env.get("GENERAL_TEST_NEGATIVE_PASS_INGEST_ENABLED")==="true"||qaRefund) &&
+  if (Deno.env.get("GENERAL_TEST_NEGATIVE_PASS_INGEST_ENABLED")==="true" &&
       decision==="test_billing_event_unprocessed" &&
       (event.type==="charge.refunded"||event.type==="charge.dispute.created")) {
     const object=event.data?.object as {id?:unknown;charge?:unknown}|undefined;
