@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
+import copy
 from datetime import date, datetime, timezone, timedelta
 import hashlib
 import json
@@ -152,6 +153,15 @@ GENERATION_SCHEMA = object_schema({"questions": {"type": "array", "items": objec
 })}})
 
 
+def generation_schema(count: int) -> dict:
+    """Bound each response to the requested batch without mutating defaults."""
+    if type(count) is not int or not 1 <= count <= BATCH_SIZE:
+        raise ValueError("Invalid generation batch size")
+    schema = copy.deepcopy(GENERATION_SCHEMA)
+    schema["properties"]["questions"].update({"minItems": 1, "maxItems": count})
+    return schema
+
+
 def api_payload(instructions: str, value: object, schema: dict,
                 name: str, max_output_tokens: int) -> dict:
     payload = {"model": MODEL, "service_tier": "default", "store": False, "instructions": instructions,
@@ -167,6 +177,12 @@ def api_payload(instructions: str, value: object, schema: dict,
 
 def response_body(response: dict) -> dict:
     if response.get("status") == "incomplete":
+        details = response.get("incomplete_details")
+        reason = details.get("reason") if isinstance(details, dict) else None
+        if reason == "max_output_tokens":
+            raise quality.QualityError("ai_response_output_limit")
+        if reason == "content_filter":
+            raise quality.QualityError("ai_response_content_filtered")
         raise quality.QualityError("ai_response_incomplete")
     if response.get("status") != "completed":
         raise quality.QualityError("ai_response_not_completed")
@@ -586,6 +602,9 @@ class DailyPipeline:
                     "complete": bool(state.get("complete")), "new_api_calls": 0}
         known = inventory(self.gateway, self.root)
         started, batches, rejected = self.clock(), 0, Counter()
+        # Reduce only the affected tier after a verified output-limit stop.
+        # This worker-local adjustment resets to the default on a future run.
+        batch_sizes = {tier: BATCH_SIZE for tier in TARGETS}
         # Alternating lanes gives both banks progress if a provider stops early.
         last_tier = "premium"
         while batches < max_batches and self.clock() - started < max_seconds:
@@ -599,12 +618,14 @@ class DailyPipeline:
             if not deficits[tier]:
                 tier = "premium" if tier == "free" else "free"
             last_tier = tier
-            count = min(BATCH_SIZE, deficits[tier])
+            count = min(batch_sizes[tier], deficits[tier])
             category_counts = state.get("category_counts", {}).get(tier, {})
             category = min(CATEGORIES, key=lambda c: (category_counts.get(c, 0),
                                                     (CATEGORIES.index(c) - batches) % len(CATEGORIES)))
             batch_key = str(uuid.uuid4())
             batches += 1
+            rejection_before = rejected.copy()
+            submitted_count, accepted_now = 0, 0
             try:
                 # A bounded sample steers novelty; every candidate is still
                 # compared against the full private+public inventory locally.
@@ -615,10 +636,11 @@ class DailyPipeline:
                     {"day": day, "variant": batch_key, "count": count,
                      "prior_stems": [row.get("question", []) for row in sample],
                      "recent_failures": dict(rejected.most_common(8))},
-                    GENERATION_SCHEMA, "daily_candidates", 12000 if tier == "premium" else 6500))
+                    generation_schema(count), "daily_candidates", 12000 if tier == "premium" else 6500))
                 candidates = generated.get("questions")
                 if not isinstance(candidates, list) or not 1 <= len(candidates) <= count:
                     raise ValueError("Invalid candidate count")
+                submitted_count = len(candidates)
                 structurally_valid = []
                 for i, raw in enumerate(candidates):
                     try:
@@ -650,7 +672,6 @@ class DailyPipeline:
                     EDITORIAL_INSTRUCTIONS, quality.editorial_review_input(solved),
                     quality.EDITORIAL_REVIEW_SCHEMA, "publication_quality", 6500 if tier == "premium" else 4200))
                 editorial = quality.validate_editorial_results(reviewed_body, solved)
-                accepted_now = 0
                 for row in solved:
                     if not editorial[row["id"]]["passed"]:
                         rejected.update(editorial[row["id"]]["reason_codes"])
@@ -667,16 +688,17 @@ class DailyPipeline:
                     if outcome.get("accepted"):
                         known.append(row)
                         accepted_now += 1
-                    elif outcome.get("reason") not in ("duplicate", "quota_complete"):
+                    elif outcome.get("reason") in ("duplicate", "quota_complete"):
+                        rejected["publication_" + outcome["reason"]] += 1
+                    else:
                         raise PipelinePaused("publication_" + str(outcome.get("reason", "failed")))
                 self._record(day, tier, batch_key, len(candidates) - accepted_now, "quality_replenishment")
-                # Logs intentionally contain counts only, never private content.
-                print(json.dumps({"day": day, "tier": tier, "accepted_this_batch": accepted_now,
-                                  "rejected_this_batch": len(candidates) - accepted_now}), flush=True)
             except quality.QualityError as error:
                 # QualityError codes are fixed identifiers, never candidate or review text.
                 code = "quality_" + error.code
                 rejected[code] += 1
+                if error.code == "ai_response_output_limit":
+                    batch_sizes[tier] = max(1, math.ceil(count / 2))
                 self._record(day, tier, batch_key, count, code)
                 continue
             except ValueError:
@@ -688,6 +710,16 @@ class DailyPipeline:
                 latest = self.gateway.call("status", {"day": day})
                 return {"day": day, "reason": str(error), "accepted": status_counts(latest),
                         "complete": False, "new_api_calls": self.ai.calls}
+            finally:
+                # Counts are per batch; one rejected question can fail several checks.
+                # Request-level failures count once and contain no partial content.
+                reason_counts = dict(sorted((rejected - rejection_before).items()))
+                print(json.dumps({"event": "daily_batch_quality", "day": day, "tier": tier,
+                                  "requested_count": count, "received_count": submitted_count,
+                                  "accepted_this_batch": accepted_now,
+                                  "rejected_this_batch": max(0, submitted_count - accepted_now),
+                                  "rejection_reason_counts": reason_counts,
+                                  "next_batch_size": batch_sizes[tier]}, sort_keys=True), flush=True)
         latest = self.gateway.call("status", {"day": day})
         return {"day": day, "reason": "checkpoint_retry_scheduled", "accepted": status_counts(latest),
                 "complete": False, "new_api_calls": self.ai.calls}

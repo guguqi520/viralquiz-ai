@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from contextlib import redirect_stderr, redirect_stdout
+import copy
 import hashlib
 import io
 import json
@@ -616,6 +617,270 @@ class FiniteProviderEvidenceTests(unittest.TestCase):
         self.assertNotIn("PRIVATE", json.dumps(diagnostic))
         self.assertEqual(pipeline.provider_message_hints(None), [])
         self.assertEqual(pipeline.provider_message_hints("x" * 2048 + " JSON"), [])
+
+
+class AdaptiveResponseLimitTests(unittest.TestCase):
+    def test_incomplete_reasons_have_fixed_codes_and_never_echo_partial_output(self):
+        marker = "PRIVATE_TRUNCATED_MODEL_RESPONSE"
+        cases = (
+            ({"reason": "max_output_tokens"}, "ai_response_output_limit"),
+            ({"reason": "content_filter"}, "ai_response_content_filtered"),
+            ({"reason": marker}, "ai_response_incomplete"),
+            ({}, "ai_response_incomplete"),
+            (None, "ai_response_incomplete"),
+            (marker, "ai_response_incomplete"),
+        )
+        for details, expected in cases:
+            response = {
+                "status": "incomplete", "incomplete_details": details,
+                "output": [{"content": [{"type": "output_text", "text": marker}]}],
+            }
+            with self.subTest(expected=expected), self.assertRaises(quality.QualityError) as caught:
+                pipeline.response_body(response)
+            self.assertEqual(caught.exception.code, expected)
+            self.assertEqual(str(caught.exception), expected)
+            self.assertNotIn(marker, str(caught.exception))
+
+    def test_recognized_incomplete_responses_preserve_reported_usage_settlement(self):
+        for reason in ("max_output_tokens", "content_filter"):
+            with self.subTest(reason=reason):
+                response = provider_response({}, usage={"input_tokens": 200, "output_tokens": 12000})
+                response["status"] = "incomplete"
+                response["incomplete_details"] = {"reason": reason}
+                response["output"][0]["content"][0]["text"] = "PRIVATE_PARTIAL_OUTPUT"
+                gateway = FakeGateway()
+                ai = pipeline.PaidAI(
+                    gateway, "2026-12-11", "sk-offline-placeholder-never-sent",
+                    transport=lambda *args, **kwargs: response,
+                )
+                payload = pipeline.api_payload(
+                    "Return an object.", {}, pipeline.object_schema({}), "accounting_fixture", 12000,
+                )
+                with self.assertRaises(quality.QualityError):
+                    ai.invoke("generate", "premium", payload)
+                reservation = next(iter(gateway.reservations.values()))
+                self.assertEqual(reservation["outcome"], "completed")
+                self.assertEqual(reservation["liability"], pipeline.reported_cost(response))
+                self.assertEqual([action for action, _ in gateway.calls], ["reserve_call", "settle_call"])
+                self.assertNotIn("PRIVATE_PARTIAL_OUTPUT", json.dumps(gateway.calls))
+
+
+class AdaptiveBatchAI(FakeAI):
+    partial_marker = "PRIVATE_TRUNCATED_MODEL_RESPONSE"
+
+    def __init__(self, *, limited_tier="premium", limited_stage="generate",
+                 failures=1, reason="max_output_tokens", pause=False, first_number=0):
+        super().__init__(first_number=first_number)
+        self.limited_tier, self.limited_stage = limited_tier, limited_stage
+        self.remaining_failures, self.reason, self.pause = failures, reason, pause
+        self.generation_requests = []
+        self.failed_stems = []
+
+    def invoke(self, stage, tier, payload):
+        data = json.loads(payload["input"])
+        if stage == "generate":
+            self.generation_requests.append({
+                "tier": tier, "count": data["count"],
+                "schema": copy.deepcopy(payload["text"]["format"]["schema"]),
+                "max_output_tokens": payload["max_output_tokens"],
+            })
+        if tier == self.limited_tier and stage == self.limited_stage and self.remaining_failures:
+            self.remaining_failures -= 1
+            self.calls += 1
+            if stage != "generate":
+                self.failed_stems.extend(item["question"][0] for item in data)
+            if self.pause:
+                raise pipeline.PipelinePaused("openai_http_400_invalid_request")
+            pipeline.response_body({
+                "status": "incomplete", "incomplete_details": {"reason": self.reason},
+                "output": [{"content": [{"type": "output_text", "text": self.partial_marker}]}],
+            })
+            raise AssertionError("An incomplete response must never return a candidate body")
+        return super().invoke(stage, tier, payload)
+
+
+class AdaptiveBatchBehaviorTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        write_public_fixture(self.root)
+
+    def run_worker(self, gateway, ai, targets, **kwargs):
+        output, errors = io.StringIO(), io.StringIO()
+        with patch.object(pipeline, "TARGETS", targets), redirect_stdout(output), redirect_stderr(errors):
+            result = pipeline.DailyPipeline(gateway, ai, self.root).run("2026-12-11", **kwargs)
+        logs = output.getvalue() + errors.getvalue()
+        events = [json.loads(line) for line in output.getvalue().splitlines() if line.strip()]
+        batches = [event for event in events if event.get("event") == "daily_batch_quality"]
+        self.assertNotIn(AdaptiveBatchAI.partial_marker, logs + json.dumps(gateway.calls))
+        return result, batches, logs
+
+    def counts(self, ai, tier):
+        return [item["count"] for item in ai.generation_requests if item["tier"] == tier]
+
+    def test_output_limits_shrink_only_affected_tier_and_bound_each_schema_until_quota(self):
+        for limited_tier in ("free", "premium"):
+            with self.subTest(limited_tier=limited_tier):
+                gateway = FakeGateway()
+                ai = AdaptiveBatchAI(limited_tier=limited_tier, failures=2)
+                original_schema = copy.deepcopy(pipeline.GENERATION_SCHEMA)
+                result, batches, _ = self.run_worker(gateway, ai, {"free": 7, "premium": 7})
+                other = "free" if limited_tier == "premium" else "premium"
+                self.assertEqual(result["accepted"], {"free": 7, "premium": 7})
+                self.assertEqual(result["reason"], "quota_accepted")
+                self.assertEqual(len(gateway.accepted), 14)
+                self.assertEqual(self.counts(ai, limited_tier), [5, 3, 2, 2, 2, 1])
+                self.assertEqual(self.counts(ai, other), [5, 2])
+                failures = [row for row in batches
+                            if "quality_ai_response_output_limit" in row["rejection_reason_counts"]]
+                self.assertEqual([row["tier"] for row in failures], [limited_tier, limited_tier])
+                self.assertEqual([row["next_batch_size"] for row in failures], [3, 2])
+                self.assertTrue(all(row["rejection_reason_counts"] ==
+                                    {"quality_ai_response_output_limit": 1} for row in failures))
+                for request in ai.generation_requests:
+                    array = request["schema"]["properties"]["questions"]
+                    self.assertEqual(array["minItems"], 1)
+                    self.assertEqual(array["maxItems"], request["count"])
+                    self.assertEqual(request["max_output_tokens"],
+                                     12000 if request["tier"] == "premium" else 6500)
+                self.assertEqual(pipeline.GENERATION_SCHEMA, original_schema)
+                self.assertEqual(pipeline.BATCH_SIZE, 5)
+                self.assertEqual(len({quality.content_fingerprint(item["question"])
+                                      for item in gateway.accepted}), 14)
+
+    def test_repeated_output_limits_reach_one_without_zero_sized_requests(self):
+        gateway, ai = FakeGateway(), AdaptiveBatchAI(failures=4)
+        result, batches, _ = self.run_worker(gateway, ai, {"free": 1, "premium": 5})
+        self.assertEqual(result["accepted"], {"free": 1, "premium": 5})
+        self.assertEqual(self.counts(ai, "premium"), [5, 3, 2, 1, 1, 1, 1, 1, 1])
+        self.assertTrue(all(row["requested_count"] >= 1 for row in batches))
+        self.assertTrue(all(row["next_batch_size"] >= 1 for row in batches))
+
+    def test_output_limit_during_either_review_discards_batch_and_replenishes(self):
+        for stage in ("blind", "editorial"):
+            with self.subTest(stage=stage):
+                gateway, ai = FakeGateway(), AdaptiveBatchAI(limited_stage=stage)
+                result, batches, logs = self.run_worker(gateway, ai, {"free": 1, "premium": 6})
+                self.assertEqual(result["accepted"], {"free": 1, "premium": 6})
+                self.assertEqual(self.counts(ai, "premium"), [5, 3, 3])
+                self.assertEqual(len(ai.failed_stems), 5)
+                stored = json.dumps(gateway.calls)
+                for stem in ai.failed_stems:
+                    self.assertNotIn(stem, stored)
+                    self.assertNotIn(stem, logs)
+                failure = next(row for row in batches if
+                               row["rejection_reason_counts"].get("quality_ai_response_output_limit"))
+                self.assertEqual(failure["received_count"], 5)
+                self.assertEqual(failure["accepted_this_batch"], 0)
+                self.assertEqual(failure["rejected_this_batch"], 5)
+
+    def test_unknown_and_content_filter_incomplete_reasons_do_not_shrink(self):
+        for reason, code in (("PRIVATE_UNRECOGNIZED_REASON", "quality_ai_response_incomplete"),
+                             ("content_filter", "quality_ai_response_content_filtered")):
+            with self.subTest(code=code):
+                gateway, ai = FakeGateway(), AdaptiveBatchAI(reason=reason)
+                result, batches, logs = self.run_worker(gateway, ai, {"free": 1, "premium": 5})
+                self.assertEqual(result["accepted"], {"free": 1, "premium": 5})
+                self.assertEqual(self.counts(ai, "premium"), [5, 5])
+                failure = next(row for row in batches if row["rejection_reason_counts"].get(code))
+                self.assertEqual(failure["next_batch_size"], 5)
+                self.assertEqual(failure["received_count"], 0)
+                self.assertEqual(failure["rejection_reason_counts"], {code: 1})
+                self.assertNotIn("PRIVATE_UNRECOGNIZED_REASON", logs + json.dumps(gateway.calls))
+
+    def test_checkpoint_resumes_only_missing_quota_and_new_worker_resets_batch_default(self):
+        gateway, first = FakeGateway(), AdaptiveBatchAI()
+        targets = {"free": 8, "premium": 10}
+        result, _, _ = self.run_worker(gateway, first, targets, max_batches=4)
+        self.assertEqual(result["reason"], "checkpoint_retry_scheduled")
+        self.assertEqual(result["accepted"], {"free": 8, "premium": 3})
+        checkpoint = copy.deepcopy(gateway.accepted)
+        second = AdaptiveBatchAI(failures=0, first_number=1000)
+        resumed, _, _ = self.run_worker(gateway, second, targets)
+        self.assertEqual(resumed["accepted"], targets)
+        self.assertEqual(self.counts(second, "free"), [])
+        self.assertEqual(self.counts(second, "premium"), [5, 2])
+        self.assertEqual(gateway.accepted[:len(checkpoint)], checkpoint)
+        self.assertEqual(len(gateway.accepted), 18)
+
+    def test_batch_reason_counts_are_deltas_and_do_not_log_failed_questions(self):
+        gateway, ai = FakeGateway(), FakeAI(failures=True)
+        _, batches, logs = self.run_worker(
+            gateway, ai, {"free": 10, "premium": 10}, max_batches=3,
+        )
+        self.assertEqual([row["rejection_reason_counts"] for row in batches], [
+            {"quality_duplicate_options": 1},
+            {"independent_answer_disagrees": 1},
+            {"explanation_correct": 1, "editorial_rejected": 1},
+        ])
+        self.assertEqual([row["rejected_this_batch"] for row in batches], [1, 1, 1])
+        self.assertEqual([row["accepted_this_batch"] for row in batches], [4, 4, 4])
+        self.assertEqual(len(ai.rejected_stems), 3)
+        for stem in ai.rejected_stems:
+            self.assertNotIn(stem, logs + json.dumps(gateway.calls))
+
+    def test_batches_with_zero_valid_candidates_still_report_fixed_reason_counts(self):
+        class ZeroYieldAI(FakeAI):
+            def __init__(self, mode):
+                super().__init__()
+                self.mode, self.stages, self.failed_stems = mode, [], []
+
+            def invoke(self, stage, tier, payload):
+                self.stages.append(stage)
+                body, identifier = super().invoke(stage, tier, payload)
+                if stage == "generate":
+                    self.failed_stems.extend(row["question"][0] for row in body["questions"])
+                    if self.mode == "structure":
+                        for row in body["questions"]:
+                            row["correct"] = True
+                if stage == "blind" and self.mode == "blind":
+                    for row in body["results"]:
+                        row["unique_en"] = False
+                return body, identifier
+
+        for mode, expected, stages in (
+            ("structure", "quality_invalid_answer_index", ["generate"]),
+            ("blind", "ambiguous_answer", ["generate", "blind"]),
+        ):
+            with self.subTest(mode=mode):
+                gateway, ai = FakeGateway(), ZeroYieldAI(mode)
+                result, batches, logs = self.run_worker(
+                    gateway, ai, {"free": 5, "premium": 5}, max_batches=1,
+                )
+                self.assertEqual(result["accepted"], {"free": 0, "premium": 0})
+                self.assertEqual(ai.stages, stages)
+                self.assertEqual(len(batches), 1)
+                self.assertEqual(batches[0]["received_count"], 5)
+                self.assertEqual(batches[0]["accepted_this_batch"], 0)
+                self.assertEqual(batches[0]["rejected_this_batch"], 5)
+                self.assertEqual(batches[0]["rejection_reason_counts"], {expected: 5})
+                for stem in ai.failed_stems:
+                    self.assertNotIn(stem, logs + json.dumps(gateway.calls))
+
+    def test_unknown_http_400_still_pauses_without_retry_or_batch_adjustment(self):
+        gateway, ai = FakeGateway(), AdaptiveBatchAI(pause=True)
+        result, batches, _ = self.run_worker(gateway, ai, {"free": 5, "premium": 5})
+        self.assertEqual(result["reason"], "openai_http_400_invalid_request")
+        self.assertFalse(result["complete"])
+        self.assertEqual(result["accepted"], {"free": 5, "premium": 0})
+        self.assertEqual(self.counts(ai, "premium"), [5])
+        self.assertEqual(batches[-1]["next_batch_size"], 5)
+        self.assertEqual(batches[-1]["rejection_reason_counts"], {})
+
+
+class DailyWorkerConcurrencyContractTests(unittest.TestCase):
+    def test_pull_requests_are_isolated_while_paid_events_keep_one_global_group(self):
+        workflow = (Path(__file__).resolve().parents[1] /
+                    ".github/workflows/daily-question-generation.yml").read_text(encoding="utf-8")
+        lines = workflow.splitlines()
+        start = lines.index("concurrency:")
+        group = lines[start + 1].strip()
+        expected = ("group: " + chr(36) + "{{ github.event_name == 'pull_request' && "
+                    "format('viralquiz-reviewed-daily-pr-{0}', github.event.pull_request.number) "
+                    "|| 'viralquiz-reviewed-daily-50-100' }}")
+        self.assertEqual(group, expected)
+        self.assertEqual(lines[start + 2].strip(), "cancel-in-progress: false")
 
 
 if __name__ == "__main__":
