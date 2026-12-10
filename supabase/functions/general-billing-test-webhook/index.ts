@@ -196,7 +196,7 @@ Deno.serve(async (req: Request) => {
       })();
       const result=verifyFailedRenewal({
         eventId:event.id,invoiceId,invoiceLive:inv.livemode,invoiceStatus:inv.status,
-        invoicePaid:inv.paid===true,reason:inv.billing_reason,
+        invoicePaid:inv.status==="paid",reason:inv.billing_reason,
         collection:inv.collection_method,currency:inv.currency,
         amountDue:inv.amount_due,amountPaid:inv.amount_paid,remaining:inv.amount_remaining,
         customerId,subscriptionId,subscriptionLive:sub.livemode,
