@@ -24,6 +24,7 @@ on:
       - 'tests/general_daily_publication_test.cjs'
       - 'tests/test_general_only_site.py'
       - 'tests/test_premium_browser_gate.py'
+      - 'tests/premium_game_language_test.cjs'
       - 'tests/test_adult_private_boundary.py'
       - 'tests/adaptive_daily_test.mjs'
       - 'tests/quiz_coach_test.cjs'
@@ -116,6 +117,7 @@ jobs:
           python -m unittest tests.test_general_only_site -v
           node --check member-login.js
           node --check premium-library.js
+          node tests/premium_game_language_test.cjs
           node --check daily.js
           node --check social.js
           python -m unittest tests.test_free_homepage_engagement -v
