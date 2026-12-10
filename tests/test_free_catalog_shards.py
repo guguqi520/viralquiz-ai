@@ -20,7 +20,7 @@ class FreeCatalogShardsTests(unittest.TestCase):
         result=shards.stage(ROOT,self.output,100)
         self.assertTrue(result["output_not_deployed"])
         self.assertGreater(result["question_count"],500)
-        self.assertLessEqual(result["question_count"],15_000)
+        self.assertLessEqual(result["question_count"],shards.MAX_ROWS)
         manifest=json.loads((self.output/"manifest.json").read_text())
         self.assertFalse(manifest["publication_authorized"])
         self.assertFalse(manifest["newly_generated_today"])

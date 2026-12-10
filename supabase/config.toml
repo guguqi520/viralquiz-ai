@@ -1,5 +1,9 @@
 # ViralQuiz AI Supabase Edge Function auth configuration.
 # Checkout requires an authenticated user JWT; webhook must verify Stripe signature.
+[functions.daily-question-publisher]
+# Independently verifies the exact GitHub Actions OIDC worker signature/claims.
+verify_jwt = false
+
 [functions.stripe-premium-test-checkout]
 verify_jwt = true
 

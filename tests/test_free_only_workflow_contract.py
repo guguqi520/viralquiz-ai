@@ -7,10 +7,9 @@ JOB = (ROOT / ".github/workflows/free-only-ai-draft.yml").read_text()
 GENERATOR = (ROOT / "free_fifty_draft.py").read_text()
 
 class FreeOnlyWorkflowContractTests(unittest.TestCase):
-    def test_schedule_only_and_bounded_five_calls(self):
-        self.assertIn("schedule:", JOB)
-        self.assertIn("37 12 * * *", JOB)
-        self.assertNotIn("workflow_dispatch:", JOB)
+    def test_manual_legacy_drafts_do_not_compete_with_daily_publisher(self):
+        self.assertNotIn("schedule:", JOB)
+        self.assertIn("workflow_dispatch:", JOB)
         self.assertEqual(JOB.count("free_fifty_draft.py generate --confirm-paid"), 1)
         self.assertIn("steps.reserve.outcome == 'success'", JOB)
         self.assertIn("FREE_FIFTY_RESERVATION_COMMIT", JOB)

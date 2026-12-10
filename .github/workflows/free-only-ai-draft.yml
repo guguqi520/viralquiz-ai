@@ -1,10 +1,9 @@
-name: Draft 50 original FREE puzzles daily with capped OpenAI (review only)
+name: Manual legacy Free draft batch (review only)
 
 on:
-  # Australia/Perth is UTC+8; one daily window; no viewer location is used.
-  # This job ONLY stages fifty unpublished drafts, never changes public quiz banks.
-  schedule:
-    - cron: '37 12 * * *'
+  # Manual draft-only recovery remains available. Automatic generation moved
+  # to daily-question-generation.yml with independent review and publication.
+  workflow_dispatch:
 
 permissions:
   contents: write

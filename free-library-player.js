@@ -176,7 +176,7 @@ async function openCategory(key){
  status(tx("opening")+labels[key][lang]+"…");
  try{
   const spec=manifest.categories[key];
-  if(!Array.isArray(spec.shards)||spec.shards.length<1||spec.shards.length>150||
+  if(!Array.isArray(spec.shards)||spec.shards.length<1||spec.shards.length>1500||
      spec.shards.reduce((sum,item)=>sum+item.count,0)!==spec.question_count)
     throw Error("Invalid Free manifest");
   shardQueue=spec.shards;

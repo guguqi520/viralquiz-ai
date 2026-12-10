@@ -76,3 +76,12 @@ def validate_general_publication(root: Path, status: dict) -> None:
     if "generation" in status or "verification_specs" in daily:
         from general_daily_generator import verify_publication
         verify_publication(daily, status)
+    if "automated_review" in status or "review_policy" in daily:
+        from daily_free_publication import digest
+        evidence = status.get("automated_review", {})
+        if (daily.get("review_policy") != "ai_independent_review_v1" or
+                evidence.get("policy") != "ai_independent_review_v1" or
+                evidence.get("free_added") != 50 or
+                not re.fullmatch(r"[0-9a-f]{64}", str(evidence.get("archive_sha256", ""))) or
+                status.get("content_sha256") != digest(daily)):
+            raise ValueError("Automatic review publication receipt mismatch")
