@@ -62,6 +62,8 @@ on:
       - 'tests/test_general_private_signed_content_prepare.py'
       - 'supabase/migrations/20261210_general_live_empty_customer_gate_enable.sql'
       - 'tests/test_general_live_empty_customer_gates.py'
+      - 'supabase/migrations/20261210_general_live_owner_gate_constraint_cutover_v2.sql'
+      - 'tests/test_general_live_constraint_cutover.py'
       - 'tests/test_general_live_checkout_source.py'
       - 'tests/test_live_first_payment_editor_pilot.py'
       - 'tests/test_general_checkout_terms_consent.py'
@@ -146,6 +148,8 @@ on:
       - 'tests/test_general_private_signed_content_prepare.py'
       - 'supabase/migrations/20261210_general_live_empty_customer_gate_enable.sql'
       - 'tests/test_general_live_empty_customer_gates.py'
+      - 'supabase/migrations/20261210_general_live_owner_gate_constraint_cutover_v2.sql'
+      - 'tests/test_general_live_constraint_cutover.py'
       - 'tests/test_general_live_checkout_source.py'
       - 'tests/test_live_first_payment_editor_pilot.py'
       - 'tests/test_general_checkout_terms_consent.py'
@@ -193,6 +197,8 @@ jobs:
         run: python -m unittest tests.test_general_test_portal_source -v
       - name: Restrict first Live purchase to verified owner and one-time experience pass
         run: python -m unittest tests.test_live_first_payment_editor_pilot -v
+      - name: Verify hard-locked database release constraint conversion and rollback
+        run: python -m unittest tests.test_general_live_constraint_cutover -v
       - name: Verify no customer or plan can buy during release-gate preparation
         run: python -m unittest tests.test_general_live_empty_customer_gates -v
       - name: Keep 1000 signed questions private until controlled payment launch
