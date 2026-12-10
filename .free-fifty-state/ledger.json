@@ -4,6 +4,10 @@
     "2026-12-09": {
       "reserved_usd": 0.18,
       "state": "reserved"
+    },
+    "2026-12-10": {
+      "reserved_usd": 0.18,
+      "state": "reserved"
     }
   }
 }
