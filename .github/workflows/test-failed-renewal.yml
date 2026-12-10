@@ -8,6 +8,8 @@ on:
       - 'tests/test_failed_renewal_policy.ts'
       - 'supabase/functions/general-billing-test-webhook/subscription-negative-policy.ts'
       - 'tests/test_subscription_negative_policy.ts'
+      - 'tests/test_general_private_server_key.ts'
+      - 'supabase/functions/general-billing-test-webhook/private-server-key.ts'
       - 'supabase/functions/general-billing-test-webhook/subscription-negative-handler.ts'
       - '.github/workflows/test-failed-renewal.yml'
   workflow_dispatch:
@@ -27,4 +29,4 @@ jobs:
       - name: Verify renewal failure remains TEST only and is fail closed
         run: |
           deno check supabase/functions/general-billing-test-webhook/index.ts
-          deno test --no-remote tests/test_failed_renewal_policy.ts tests/test_subscription_negative_policy.ts
+          deno test --no-remote tests/test_failed_renewal_policy.ts tests/test_subscription_negative_policy.ts tests/test_general_private_server_key.ts
