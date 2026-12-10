@@ -90,7 +90,10 @@ DECLARE
  other_user uuid:='00000000-0000-4000-8000-000000000032';
  monthly_user uuid:='00000000-0000-4000-8000-000000000034';
  first_attempt uuid; second_attempt uuid; other_attempt uuid; monthly_attempt uuid;
- r jsonb; same jsonb; t timestamptz:=statement_timestamp()-interval '1 second';
+ -- A single DO statement shares statement_timestamp() with nested RPCs.
+ -- Attempts use whole-second creation times; model Stripe's earliest possible
+ -- signed paid event in that same second, never before the attempt exists.
+ r jsonb; same jsonb; t timestamptz:=date_trunc('second',statement_timestamp());
 BEGIN
  r:=public.vq_live_public_launch_status_v1();
  IF r->>'checkout_authorized'<>'true' OR r->>'fulfillment_authorized'<>'true'
@@ -205,6 +208,9 @@ BEGIN
  monthly_attempt:=(r->>'attempt_id')::uuid;
  PERFORM public.vq_live_public_checkout_control_v1(monthly_user,'general_premium_monthly','bind_customer',monthly_attempt,'cus_PublicMonth');
  PERFORM public.vq_live_public_checkout_control_v1(monthly_user,'general_premium_monthly','save',monthly_attempt,'cus_PublicMonth','cs_live_PublicMonth');
+ IF EXISTS(SELECT 1 FROM general_billing.live_checkout_reservations
+  WHERE stripe_checkout_id='cs_live_PublicMonth' AND created_at>t)
+ THEN RAISE EXCEPTION 'Fixture paid event predates its checkout attempt'; END IF;
  r:=public.vq_live_public_fulfill_subscription_v1('evt_PublicMonth',t,monthly_user,'cus_PublicMonth','cs_live_PublicMonth',
   'sub_PublicMonth','in_PublicMonth','general_premium_monthly','price_1Ukjbn6Y3OnFo1tHtILgD77t',t,t+interval '1 month');
  IF r->>'fulfilled'<>'true' OR NOT general_billing.live_general_entitlement_check_v1(monthly_user)
