@@ -25,10 +25,7 @@ class LiveProviderAuditTests(unittest.TestCase):
   self.assertEqual(OBS["stripe_tax_observation"]["registrations_count"],0)
   self.assertEqual(OBS["stripe_tax_observation"]["status"],"active")
   self.assertTrue(OBS["stripe_tax_observation"]["head_office_configured"])
-  self.assertEqual(OBS["stripe_tax_observation"]["head_office"],{
-   "line1":"1209 Hay Street","city":"West Perth","state":"WA",
-   "postal_code":"6005","country":"AU"
-  })
+  self.assertEqual(OBS["stripe_tax_observation"]["head_office"],{"country":"AU","operator_supplied":True})
   self.assertFalse(OBS["stripe_tax_observation"]["automatic_tax_enabled"])
   self.assertNotIn("missing_required_webhook_events",r["issues"])
  def test_missing_or_wrong_sources_fail_closed(self):
