@@ -29,6 +29,7 @@ on:
       - 'tests/test_daily_readiness.py'
       - 'tests/test_premium_browser_gate.py'
       - 'tests/premium_game_language_test.cjs'
+      - 'tests/premium_adaptive_clock_test.cjs'
       - 'tests/test_adult_private_boundary.py'
       - 'tests/adaptive_daily_test.mjs'
       - 'tests/quiz_coach_test.cjs'
@@ -125,6 +126,7 @@ jobs:
           node tests/premium_game_session_refresh_test.cjs
           node --check premium-library.js
           node tests/premium_game_language_test.cjs
+          node tests/premium_adaptive_clock_test.cjs
           node --check daily.js
           node --check social.js
           python -m unittest tests.test_free_homepage_engagement -v
