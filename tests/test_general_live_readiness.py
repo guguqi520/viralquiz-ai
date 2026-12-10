@@ -36,6 +36,10 @@ class GeneralLiveReadinessTests(unittest.TestCase):
         self.assertTrue(all(p.get("active") is False and p.get("adult_access") is False
                             and p.get("livemode") is True for p in GATE["live_prices"]))
         self.assertNotIn("three_new_live_prices_not_configured", result["blockers"])
+        self.assertIs(GATE["checklist"]["live_separate_prices_configured"], True)
+        self.assertNotIn("pending_live_separate_prices_configured", result["blockers"])
+        self.assertIn("pending_live_separate_webhook_verified", result["blockers"])
+        self.assertFalse(result["live_checkout_authorized"])
         for required in (
             "pending_test_three_day_paid_and_expired",
             "pending_test_monthly_paid_and_renewed",
