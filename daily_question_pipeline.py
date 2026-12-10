@@ -293,8 +293,9 @@ def provider_error_diagnostic(error: urllib.error.HTTPError) -> dict:
     if policy is not None:
         diagnostic["has_policy_detail"] = True
         diagnostic["policy_error_type"] = "unknown"
-        known_policy_types = ("potentially_unintended_data_transfer", "access",
-                              "destructive_activity", "other")
+        known_policy_types = ("potentially_unintended_data_transfer",
+                              "potentially_unintended_data_access",
+                              "potentially_unintended_destructive_activity", "other")
         if isinstance(policy, dict) and policy.get("error_type") in known_policy_types:
             diagnostic["policy_error_type"] = policy["error_type"]
     if error.code == 429:

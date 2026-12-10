@@ -505,7 +505,8 @@ class ProviderPhraseDiagnosticTests(unittest.TestCase):
         self.assertNotIn("PRIVATE", json.dumps(result))
 
     def test_policy_detail_exposes_only_presence_and_fixed_error_type(self):
-        allowed = ("potentially_unintended_data_transfer", "access", "destructive_activity", "other")
+        allowed = ("potentially_unintended_data_transfer", "potentially_unintended_data_access",
+                   "potentially_unintended_destructive_activity", "other")
         for kind in (*allowed, "PRIVATE_UNKNOWN_POLICY_TYPE"):
             result = pipeline.provider_error_diagnostic(diagnostic_error(
                 400, {"type": "invalid_request_error",
