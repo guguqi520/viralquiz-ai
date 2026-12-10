@@ -40,6 +40,33 @@ BEGIN
  EXCEPTION WHEN OTHERS THEN
    IF SQLERRM NOT LIKE '%Trusted authenticated editor role missing%' THEN RAISE; END IF;
  END;
+ -- Batch entrypoint must reject empty submissions and forged editor identities.
+ BEGIN
+  PERFORM general_content.record_verified_editorial_approvals_batch_v1(
+   '00000000-0000-4000-8000-000000000001'::uuid,
+   '[]'::jsonb
+  );
+  RAISE EXCEPTION 'Bad: empty batch was accepted';
+ EXCEPTION WHEN OTHERS THEN
+   IF SQLERRM NOT LIKE '%Batch must contain 1 to 100%' THEN RAISE; END IF;
+ END;
+ BEGIN
+  PERFORM general_content.record_verified_editorial_approvals_batch_v1(
+   '00000000-0000-4000-8000-000000000001'::uuid,
+   jsonb_build_array(jsonb_build_object(
+     'question_id',q.question_id,
+     'content_sha256',digest_now,
+     'checks',jsonb_build_object(
+       'fact_check','PASS','translation_check','PASS',
+       'answer_check','PASS','source_check','PASS','play_value_check','PASS'
+     ),
+     'review_notes','Synthetic rollback-only proof, never an actual approval.'
+   ))
+  );
+  RAISE EXCEPTION 'Bad: unsigned batch became approved';
+ EXCEPTION WHEN OTHERS THEN
+   IF SQLERRM NOT LIKE '%Trusted authenticated editor role missing%' THEN RAISE; END IF;
+ END;
  SELECT count(*) INTO n FROM general_content.editorial_signoffs;
  IF n<>0 THEN RAISE EXCEPTION 'Synthetic test unexpectedly persisted editorial signoff'; END IF;
  SELECT count(*) INTO n FROM general_content.questions
