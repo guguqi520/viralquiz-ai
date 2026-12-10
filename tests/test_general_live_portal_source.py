@@ -1,0 +1,69 @@
+"""Live subscription self-service must remain independently gated and owner-only."""
+from pathlib import Path
+import unittest
+ROOT=Path(__file__).resolve().parents[1]
+EDGE=(ROOT/"supabase/functions/general-live-customer-portal/index.ts").read_text()
+POLICY=(ROOT/"supabase/functions/general-live-customer-portal/policy.ts").read_text()
+MIGRATION=(ROOT/"supabase/migrations/20261210_general_live_portal_owner_lookup_v1.sql").read_text()
+WF=(ROOT/".github/workflows/general-billing-contract.yml").read_text()
+CFG=(ROOT/"supabase/config.toml").read_text()
+
+class LivePortalNoChargeTests(unittest.TestCase):
+ def test_default_off_and_strict_identity_check(self):
+  for fragment in (
+   "GENERAL_LIVE_CUSTOMER_PORTAL_ENABLED",
+   "subscription_management_not_released",
+   "GENERAL_LIVE_CUSTOMER_PORTAL_CONFIG_ID",
+   'GENERAL_STRIPE_LIVE_SECRET_KEY',
+   '"/auth/v1/user"',
+   "/rest/v1/rpc/vq_general_live_portal_customer_lookup_v1",
+   "verifyUser(token)",
+   "validOwnerCustomer(customer,customerId,user)",
+   "validOwnerSubscriptions(subscriptions,customerId,user)",
+   "validPortalConfig(config,configId)",
+   "validPortalUrl(session,customerId,configId)",
+   "stripe.billingPortal.sessions.create(",
+  ):self.assertIn(fragment,EDGE)
+  self.assertLess(EDGE.index('GENERAL_LIVE_CUSTOMER_PORTAL_ENABLED'),
+                  EDGE.index('verifyUser(token)'))
+  self.assertNotIn('GENERAL_LIVE_CHECKOUT_CUTOVER_ENABLED',EDGE)
+  self.assertNotIn('GENERAL_LIVE_FULFILLMENT_VERIFIED',EDGE)
+  self.assertNotIn("stripe.checkout.sessions.create(",EDGE)
+  self.assertNotIn("stripe.customers.create(",EDGE)
+  self.assertNotIn("stripe.paymentIntents.create(",EDGE)
+  self.assertNotIn("stripe.subscriptions.create(",EDGE)
+  self.assertNotIn("stripe.refunds.create(",EDGE)
+  self.assertEqual(EDGE.count("stripe.billingPortal.sessions.create("),1)
+ def test_stripe_live_subscription_scope_uses_exact_catalog(self):
+  self.assertIn('row(f.subscription_update).enabled===false',POLICY)
+  self.assertIn('cancel.mode==="at_period_end"',POLICY)
+  self.assertIn('c.livemode===true',POLICY)
+  self.assertIn('sub.livemode!==true',POLICY)
+  self.assertIn('u.hostname!=="billing.stripe.com"',POLICY)
+  self.assertIn('u.pathname.startsWith("/p/session/live_")',POLICY)
+  self.assertIn('price_1Ukjbn6Y3OnFo1tHtILgD77t',POLICY)
+  self.assertIn('price_1Ukjbp6Y3OnFo1tHLn93KS8w',POLICY)
+ def test_server_only_owner_lookup_preserves_release_switches(self):
+  for fragment in (
+   'SECURITY DEFINER',
+   'general_billing.live_customer_bindings',
+   'general_billing.live_checkout_reservations',
+   'general_billing.live_membership_periods',
+   'p.payment_verified IS TRUE',
+   'b.provider_verified IS TRUE',
+   'FROM PUBLIC,anon,authenticated',
+   'TO service_role',
+  ):self.assertIn(fragment,MIGRATION)
+  for forbidden in (
+   'UPDATE general_content','UPDATE general_billing','INSERT INTO',
+   'DELETE FROM','GRANT EXECUTE ON FUNCTION public.vq_general_live_portal_customer_lookup_v1(uuid)\n TO anon'
+  ):self.assertNotIn(forbidden,MIGRATION)
+  # A previous paying member must be able to cancel if new sales are paused.
+  self.assertNotIn('general_billing.release_control',MIGRATION)
+  self.assertNotIn('general_content.release_control',MIGRATION)
+ def test_ci_entry_and_deno_source(self):
+  self.assertIn('[functions.general-live-customer-portal]\nverify_jwt = false',CFG)
+  self.assertIn('deno check supabase/functions/general-live-customer-portal/index.ts',WF)
+  self.assertIn('deno test --no-remote supabase/functions/general-live-customer-portal/policy_test.ts',WF)
+if __name__=="__main__":
+ unittest.main()
