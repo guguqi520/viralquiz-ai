@@ -1,0 +1,365 @@
+"""Offline pipeline behavior with durable fake storage and structured AI fixtures."""
+from __future__ import annotations
+
+from collections import Counter
+from contextlib import redirect_stdout
+import copy
+import hashlib
+import io
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import daily_question_pipeline as pipeline
+import daily_question_quality as quality
+
+
+DAY = "2026-12-11"
+
+
+def puzzle(number, tier="free", category="logic"):
+    # Distinct symbolic graphs make stable, self-contained fixtures without
+    # monkeypatching the real structural and cross-language duplicate gates.
+    tokens = [hashlib.sha256(f"node-{number}-{i}".encode()).hexdigest()[:22].translate(
+        str.maketrans("0123456789", "ghijklmnop")) for i in range(5)]
+    a, b, c, d, e = tokens
+    row = {
+        "id": f"fixture-{number:06d}", "tier": tier, "category": category,
+        "difficulty": "hard" if tier == "premium" else "medium",
+        "question": [
+            f"Use these directed links: {a} leads to {b}, and {b} leads to {c}. Start at {a}. Which label is reached after exactly two links?",
+            f"使用以下单向连接：{a}连接到{b}，{b}连接到{c}。从{a}出发，恰好沿两条连接后到达哪个标签？",
+        ],
+        "options": [[token, token] for token in (a, c, d, e)],
+        "correct": 1,
+        "explanation": [
+            f"Follow the first stated link to {b}; then follow its outgoing link to {c}. Both moves are explicitly supplied, and no other outgoing choice exists at either step, so the second listed option is unique.",
+            f"先沿第一条连接到达{b}，再沿题目给出的第二条连接到达{c}。每一步都只有题目明确给出的去向，不能自行添加新的连接，所以第二个选项是唯一正确答案。",
+        ],
+        "reasoning_key": f"directed-label-composition-{a}-{c}",
+    }
+    if tier == "premium":
+        row["hints"] = [
+            ["First find the outgoing connection from the starting label.", "先找出发标签连接到哪个标签。"],
+            ["After one move, use only the connection that starts at your new label.", "走完第一步后，只使用当前标签出发的连接。"],
+            ["Write the two transitions in order, counting an arrival only after each complete move.", "把两次移动按顺序写出来，每沿一条完整连接后才计算一次到达。"],
+        ]
+    return row
+
+
+def write_public_fixture(root):
+    (root / "questions.js").write_text('const data = [{"id":"logic","q":[]}];\n')
+    (root / "featured-free.js").write_text("const FREE_FEATURED_QUESTIONS = [];\n")
+    (root / "ai-questions.json").write_text('{"source":"openai","questions":[]}\n')
+
+
+class FakeGateway:
+    """A checkpoint store whose state outlives any individual worker object."""
+
+    def __init__(self):
+        self.accepted = []
+        self.calls = []
+        self.attempts = []
+        self.reservations = {}
+        self.budget_allowed = True
+        self.budget_reason = "monthly_budget_cap"
+        self.complete = False
+
+    def call(self, action, payload):
+        self.calls.append((action, copy.deepcopy(payload)))
+        if action == "status":
+            counts = Counter(item["question"]["tier"] for item in self.accepted)
+            categories = {tier: dict(Counter(item["question"]["category"] for item in self.accepted
+                                            if item["question"]["tier"] == tier))
+                          for tier in pipeline.TARGETS}
+            return {"accepted": {tier: counts[tier] for tier in pipeline.TARGETS},
+                    "category_counts": categories, "complete": self.complete}
+        if action == "inventory":
+            rows = [{"question": item["question"]["question"],
+                     "tier": item["question"]["tier"],
+                     "reasoning_key": item["question"]["reasoning_key"]}
+                    for item in self.accepted]
+            offset, limit = payload["offset"], payload["limit"]
+            subset = rows[offset:offset + limit]
+            return {"rows": subset,
+                    "next_offset": offset + limit if offset + limit < len(rows) else None}
+        if action == "accept":
+            row = payload["question"]
+            if sum(item["question"]["tier"] == row["tier"] for item in self.accepted) >= pipeline.TARGETS[row["tier"]]:
+                return {"accepted": False, "reason": "quota_complete"}
+            fingerprint = quality.content_fingerprint(row)
+            if any(quality.content_fingerprint(item["question"]) == fingerprint for item in self.accepted):
+                return {"accepted": False, "reason": "duplicate"}
+            self.accepted.append({"id": row["id"], "question": copy.deepcopy(row),
+                                  "review": copy.deepcopy(payload["review"])})
+            return {"accepted": True}
+        if action == "record_attempt":
+            self.attempts.append(copy.deepcopy(payload))
+            return {"ok": True}
+        if action == "reserve_call":
+            if not self.budget_allowed:
+                return {"allowed": False, "reason": self.budget_reason}
+            key = payload["request_key"]
+            if key in self.reservations:
+                return {"allowed": True, "replayed": True}
+            self.reservations[key] = {**copy.deepcopy(payload), "liability": payload["max_cost_usd"],
+                                      "outcome": "reserved"}
+            return {"allowed": True, "replayed": False}
+        if action == "settle_call":
+            item = self.reservations[payload["request_key"]]
+            item.update(copy.deepcopy(payload))
+            item["liability"] = payload["actual_cost_usd"]
+            return {"ok": True}
+        raise AssertionError("Unexpected gateway action: " + action)
+
+
+class FakeAI:
+    def __init__(self, *, failures=False, first_number=0, pause_at=None):
+        self.calls = 0
+        self.generations = 0
+        self.next_number = first_number
+        self.failures = failures
+        self.pause_at = pause_at
+        self.by_question = {}
+        self.generated = []
+        self.rejected_stems = set()
+
+    def invoke(self, stage, tier, payload):
+        self.calls += 1
+        if self.pause_at == self.calls:
+            raise pipeline.PipelinePaused("openai_temporarily_unavailable")
+        data = json.loads(payload["input"])
+        if stage == "generate":
+            self.generations += 1
+            category = next(category for category in pipeline.CATEGORIES
+                            if "category " + category + "." in payload["instructions"])
+            rows = []
+            for index in range(data["count"]):
+                row = puzzle(self.next_number, tier, category)
+                self.next_number += 1
+                row.pop("id"); row.pop("tier")
+                row.setdefault("hints", [])
+                marker = (self.generations, index)
+                self.by_question[row["question"][0]] = (copy.deepcopy(row), marker)
+                if self.failures and marker == (1, 0):
+                    row["options"][1] = row["options"][0]
+                    self.rejected_stems.add(row["question"][0])
+                rows.append(row)
+            self.generated.extend(copy.deepcopy(rows))
+            return {"questions": rows}, f"request-generation-{self.generations}"
+        results = []
+        for item in data:
+            raw, marker = self.by_question[item["question"][0]]
+            if stage == "blind":
+                result = {
+                    "id": item["id"], "candidate_sha256": item["candidate_sha256"],
+                    "answer_en": raw["correct"], "answer_zh": raw["correct"],
+                    "unique_en": True, "unique_zh": True, "self_contained": True,
+                    "confidence": "high",
+                    "brief_proof_en": "The first transition gives the middle label, and the second gives the unique final label.",
+                    "brief_proof_zh": "第一条连接到中间标签，第二条连接到唯一的最终标签。",
+                }
+                if self.failures and marker == (2, 0):
+                    result["answer_en"] = (raw["correct"] + 1) % 4
+                    self.rejected_stems.add(item["question"][0])
+                if self.failures and marker[0] == 4:
+                    self.rejected_stems.add(item["question"][0])
+                    if marker[1] == 0:
+                        result["candidate_sha256"] = "0" * 64
+            elif stage == "editorial":
+                fields = quality.EDITORIAL_REVIEW_SCHEMA["properties"]["results"]["items"]["properties"]
+                result = {key: True for key, spec in fields.items() if spec["type"] == "boolean"}
+                result.update({"id": item["id"], "candidate_sha256": item["candidate_sha256"],
+                               "play_score": 4, "confidence": "high", "verdict": "accept",
+                               "notes": "The bilingual derivation and options match the supplied rules."})
+                if self.failures and marker == (3, 0):
+                    result["explanation_correct"] = False
+                    result["verdict"] = "reject"
+                    self.rejected_stems.add(item["question"][0])
+            else:
+                raise AssertionError("Unexpected AI stage: " + stage)
+            results.append(result)
+        return {"results": results}, f"request-{stage}-{self.calls}"
+
+
+class DailyPipelineBehaviorTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        write_public_fixture(self.root)
+
+    def run_worker(self, gateway, ai, **kwargs):
+        with redirect_stdout(io.StringIO()) as output:
+            result = pipeline.DailyPipeline(gateway, ai, self.root).run(DAY, **kwargs)
+        return result, output.getvalue()
+
+    def test_full_daily_quota_replaces_bad_rows_and_never_persists_failed_bodies(self):
+        gateway, ai = FakeGateway(), FakeAI(failures=True)
+        result, logs = self.run_worker(gateway, ai)
+        self.assertEqual(result["accepted"], {"free": 50, "premium": 100})
+        self.assertEqual(len(gateway.accepted), 150)
+        self.assertGreater(len(ai.generated), 150)
+        self.assertFalse(result["complete"], "Free deployment is still a separate verified step")
+        persisted_stems = {item["question"]["question"][0] for item in gateway.accepted}
+        self.assertFalse(persisted_stems & ai.rejected_stems)
+        self.assertGreaterEqual(len(ai.rejected_stems), 8)
+        self.assertEqual(len({quality.content_fingerprint(item["question"]) for item in gateway.accepted}), 150)
+        serialized_gateway = json.dumps(gateway.calls, ensure_ascii=False)
+        for stem in ai.rejected_stems:
+            self.assertNotIn(stem, serialized_gateway)
+            self.assertNotIn(stem, logs)
+        for item in gateway.accepted:
+            self.assertEqual(item["review"]["checks"]["source"], "SELF_CONTAINED")
+            self.assertEqual(item["review"]["checks"]["answer"], "PASS")
+
+    def test_rerun_at_quota_makes_zero_ai_calls_and_does_not_count_free_as_deployed(self):
+        gateway = FakeGateway()
+        gateway.accepted = [{"id": f"old-{tier}-{number}", "question": puzzle(number, tier)}
+                            for tier, count in pipeline.TARGETS.items() for number in range(count)]
+        ai = FakeAI()
+        result, _ = self.run_worker(gateway, ai)
+        self.assertEqual(ai.calls, 0)
+        self.assertEqual(result["new_api_calls"], 0)
+        self.assertFalse(result["complete"])
+        self.assertEqual([action for action, _ in gateway.calls], ["status"])
+
+    def test_provider_outage_keeps_checkpoint_and_next_worker_fills_only_remaining_quota(self):
+        gateway, ai = FakeGateway(), FakeAI(pause_at=4)
+        with patch.object(pipeline, "TARGETS", {"free": 3, "premium": 4}), patch.object(pipeline, "BATCH_SIZE", 2):
+            result, _ = self.run_worker(gateway, ai)
+            self.assertFalse(result["complete"])
+            self.assertEqual(result["reason"], "openai_temporarily_unavailable")
+            self.assertEqual(result["accepted"], {"free": 2, "premium": 0})
+            checkpoint = copy.deepcopy(gateway.accepted)
+            resumed, _ = self.run_worker(gateway, FakeAI(first_number=1000))
+            self.assertEqual(resumed["accepted"], {"free": 3, "premium": 4})
+            self.assertEqual(gateway.accepted[:2], checkpoint)
+            self.assertEqual(len(gateway.accepted), 7)
+
+    def test_free_generation_exclusions_never_include_private_premium_stems(self):
+        public = puzzle(900001, "free")
+        private = puzzle(900002, "premium")
+        gateway = FakeGateway()
+        gateway.accepted = [
+            {"id": public["id"], "question": public},
+            {"id": private["id"], "question": private},
+        ]
+
+        class RecordingAI(FakeAI):
+            def __init__(self):
+                # The first generated Free row deliberately copies the private
+                # history, proving local cross-bank dedupe remains active.
+                super().__init__(first_number=900002)
+                self.free_inputs = []
+
+            def invoke(self, stage, tier, payload):
+                if stage == "generate" and tier == "free":
+                    self.free_inputs.append(json.loads(payload["input"]))
+                return super().invoke(stage, tier, payload)
+
+        ai = RecordingAI()
+        result, logs = self.run_worker(gateway, ai, max_batches=1)
+        self.assertEqual(len(ai.free_inputs), 1)
+        self.assertEqual(ai.free_inputs[0]["prior_stems"], [public["question"]])
+        request_text = json.dumps(ai.free_inputs, ensure_ascii=False)
+        for text in private["question"]:
+            self.assertNotIn(text, request_text)
+            self.assertNotIn(text, logs)
+        self.assertEqual(result["accepted"], {"free": 5, "premium": 1})
+        self.assertTrue(all(
+            item["question"]["question"] != private["question"]
+            for item in gateway.accepted if item["question"]["tier"] == "free"
+        ))
+
+    def test_monthly_budget_exhaustion_reports_incomplete_without_provider_request(self):
+        gateway = FakeGateway()
+        gateway.accepted.append({"id": "checkpoint", "question": puzzle(999)})
+        gateway.budget_allowed = False
+        calls = []
+        ai = pipeline.PaidAI(gateway, DAY, "sk-offline-placeholder-never-sent",
+                             transport=lambda *args, **kwargs: calls.append(args))
+        result, _ = self.run_worker(gateway, ai)
+        self.assertFalse(result["complete"])
+        self.assertEqual(result["reason"], "monthly_budget_cap")
+        self.assertEqual(result["accepted"], {"free": 1, "premium": 0})
+        self.assertEqual(calls, [])
+        self.assertEqual(ai.calls, 0)
+
+
+def provider_response(body, *, usage=None):
+    return {"id": "provider-request-fixture", "status": "completed",
+            "usage": {"input_tokens": 20, "output_tokens": 30} if usage is None else usage,
+            "output": [{"content": [{"type": "output_text", "text": json.dumps(body)}]}]}
+
+
+class PaidRequestAccountingTests(unittest.TestCase):
+    def payload(self):
+        return pipeline.api_payload("Return structured test data.", {},
+                                    pipeline.object_schema({"ok": {"type": "boolean"}}),
+                                    "accounting_fixture", 100)
+
+    def test_reservation_is_durable_before_transport_then_settled_to_reported_usage(self):
+        gateway, events = FakeGateway(), []
+
+        def transport(*args, **kwargs):
+            self.assertEqual(len(gateway.reservations), 1)
+            reservation = next(iter(gateway.reservations.values()))
+            self.assertEqual(reservation["outcome"], "reserved")
+            self.assertGreater(reservation["liability"], 0)
+            events.append("provider_called")
+            return provider_response({"ok": True})
+
+        ai = pipeline.PaidAI(gateway, DAY, "sk-offline-placeholder-never-sent", transport)
+        body, identifier = ai.invoke("generate", "free", self.payload())
+        self.assertEqual(body, {"ok": True})
+        self.assertEqual(identifier, "provider-request-fixture")
+        self.assertEqual(events, ["provider_called"])
+        self.assertEqual([action for action, _ in gateway.calls], ["reserve_call", "settle_call"])
+        reservation = next(iter(gateway.reservations.values()))
+        self.assertEqual(reservation["outcome"], "completed")
+        self.assertEqual(reservation["liability"], pipeline.reported_cost(provider_response({})))
+
+    def test_timeout_is_not_retried_and_retains_full_reserved_liability(self):
+        gateway, calls = FakeGateway(), []
+
+        def transport(*args, **kwargs):
+            calls.append(True)
+            raise TimeoutError("response unavailable")
+
+        ai = pipeline.PaidAI(gateway, DAY, "sk-offline-placeholder-never-sent", transport)
+        payload = self.payload()
+        with self.assertRaisesRegex(pipeline.PipelinePaused, "temporarily_unavailable"):
+            ai.invoke("generate", "premium", payload)
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(ai.calls, 1)
+        reservation = next(iter(gateway.reservations.values()))
+        self.assertEqual(reservation["liability"], pipeline.maximum_cost(payload))
+        self.assertEqual(reservation["outcome"], "uncertain")
+
+    def test_missing_usage_cannot_release_unverified_liability(self):
+        gateway = FakeGateway()
+        ai = pipeline.PaidAI(gateway, DAY, "sk-offline-placeholder-never-sent",
+                             lambda *args, **kwargs: provider_response({"ok": True}, usage={}))
+        payload = self.payload()
+        with self.assertRaises(ValueError):
+            ai.invoke("generate", "free", payload)
+        reservation = next(iter(gateway.reservations.values()))
+        self.assertEqual(reservation["liability"], pipeline.maximum_cost(payload))
+
+    def test_cap_denial_does_not_contact_provider_or_claim_completed_request(self):
+        gateway = FakeGateway(); gateway.budget_allowed = False
+        called = []
+        ai = pipeline.PaidAI(gateway, DAY, "sk-offline-placeholder-never-sent",
+                             lambda *args, **kwargs: called.append(True))
+        with self.assertRaisesRegex(pipeline.PipelinePaused, "monthly_budget_cap"):
+            ai.invoke("editorial", "premium", self.payload())
+        self.assertEqual(called, [])
+        self.assertEqual(gateway.reservations, {})
+        self.assertEqual(ai.calls, 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

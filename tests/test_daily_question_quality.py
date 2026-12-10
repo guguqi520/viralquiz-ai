@@ -1,0 +1,251 @@
+"""Behavioral release gates: disagreement, immutable evidence, clones, quotas."""
+from __future__ import annotations
+
+import copy
+import unittest
+
+import daily_question_quality as quality
+
+
+def candidate(identifier="candidate-0001", tier="free"):
+    row = {
+        "id": identifier, "tier": tier, "category": "logic", "difficulty": "medium",
+        "reasoning_key": "colored-token-disjoint-total",
+        "question": [
+            "A sealed box contains seven copper tokens and five silver tokens. How many tokens are in the box?",
+            "一个封闭盒子里有七枚铜色代币和五枚银色代币，盒子里一共有多少枚代币？",
+        ],
+        "options": [["10", "10"], ["11", "11"], ["12", "12"], ["13", "13"]],
+        "correct": 2,
+        "explanation": [
+            "The two groups contain different tokens, so add their sizes: seven plus five is twelve. The box contains both complete groups and no other tokens, which makes twelve the only possible total.",
+            "两组代币互不重叠，把数量相加即可。七枚铜色代币加五枚银色代币等于十二枚。题目已给出盒子里的两组代币，而且没有其他代币，所以总数只能是十二枚。",
+        ],
+    }
+    if tier == "premium":
+        row["hints"] = [
+            ["Check whether a token can belong to both stated groups.", "先确认两组代币是否可能重叠。"],
+            ["Separate the copper group from the silver group and count each once.", "分别计算铜色和银色代币，每枚只计算一次。"],
+            ["Combine the two group sizes without subtracting any overlap or introducing new tokens.", "把两组数量相加，不需要扣除重叠部分，也不能引入题目以外的代币。"],
+        ]
+    return row
+
+
+def blind(row):
+    return {
+        "id": row["id"], "candidate_sha256": quality.snapshot_fingerprint(row),
+        "answer_en": row["correct"], "answer_zh": row["correct"],
+        "unique_en": True, "unique_zh": True, "self_contained": True,
+        "confidence": "high",
+        "brief_proof_en": "The distinct groups contain seven and five tokens; adding gives twelve.",
+        "brief_proof_zh": "两组没有重叠，七枚加五枚等于十二枚。",
+    }
+
+
+def editorial(row):
+    fields = quality.EDITORIAL_REVIEW_SCHEMA["properties"]["results"]["items"]["properties"]
+    result = {key: True for key, spec in fields.items() if spec["type"] == "boolean"}
+    result.update({
+        "id": row["id"], "candidate_sha256": quality.snapshot_fingerprint(row),
+        "play_score": 4, "confidence": "high", "verdict": "accept",
+        "notes": "The translations agree and the explanation supports the unique answer.",
+    })
+    return result
+
+
+class CandidateStructureTests(unittest.TestCase):
+    def test_valid_rows_are_detached_and_not_publication_approvals(self):
+        original = candidate(tier="premium")
+        snapshot = copy.deepcopy(original)
+        result = quality.validate_candidate(original, "premium")
+        result["options"][0][0] = "changed"
+        self.assertEqual(original, snapshot)
+        self.assertNotIn("published", result)
+
+    def test_malformed_indices_duplicate_translations_and_injection_are_rejected(self):
+        variants = []
+        for key in (True, -1, 4, "2"):
+            row = candidate(); row["correct"] = key; variants.append(row)
+        row = candidate(); row["options"][1][1] = row["options"][0][1]; variants.append(row)
+        row = candidate(); row["question"][0] += "<script>"; variants.append(row)
+        row = candidate(); row["explanation"][1] = "Only English is provided here."; variants.append(row)
+        row = candidate(); row["unexpected_approval"] = True; variants.append(row)
+        row = candidate(); row["question"][0] += "\u200b"; variants.append(row)
+        for row in variants:
+            with self.subTest(row=row), self.assertRaises(quality.QualityError):
+                quality.validate_candidate(row)
+
+    def test_premium_requires_worked_bilingual_solution_and_three_distinct_hints(self):
+        quality.validate_candidate(candidate(tier="premium"))
+        variants = []
+        row = candidate(tier="premium"); row.pop("hints"); variants.append(row)
+        row = candidate(tier="premium"); row["hints"][2] = row["hints"][1]; variants.append(row)
+        row = candidate(tier="premium"); row["explanation"][0] = "Just add the values."; variants.append(row)
+        row = candidate(tier="premium"); row["hints"][0][1] = "正确选项是第三个，直接选择即可。"; variants.append(row)
+        for row in variants:
+            with self.subTest(row=row), self.assertRaises(quality.QualityError):
+                quality.validate_candidate(row)
+
+    def test_tier_and_existing_audience_reasoning_gates_cannot_be_bypassed(self):
+        with self.assertRaisesRegex(quality.QualityError, "tier_mismatch"):
+            quality.validate_candidate(candidate(), "premium")
+        row = candidate(); row["options"][0][0] = "Use medical advice"
+        with self.assertRaisesRegex(quality.QualityError, "unsuitable_general_audience"):
+            quality.validate_candidate(row)
+        row = candidate(); row["question"][0] = "Exactly one statement is true. Which statement is correct?"
+        with self.assertRaisesRegex(quality.QualityError, "unsupported_reasoning_genre"):
+            quality.validate_candidate(row)
+
+
+class DuplicateTests(unittest.TestCase):
+    def test_cross_tier_fingerprint_survives_option_reorder_and_new_ids(self):
+        old = candidate()
+        new = candidate("candidate-0002", "premium")
+        new["difficulty"] = "hard"
+        new["options"] = new["options"][1:] + new["options"][:1]
+        new["correct"] = 1
+        self.assertEqual(quality.content_fingerprint(old), quality.content_fingerprint(new))
+        self.assertEqual(quality.duplicate_reason(new, [old]), "duplicate_english")
+
+    def test_either_language_alone_catches_retranslated_repeat(self):
+        old = candidate()
+        for lang in (0, 1):
+            new = candidate("candidate-0002")
+            new["question"][1-lang] = ("A newly phrased English sentence with the same answer."
+                                        if 1-lang == 0 else "一个重新表述但答案相同的新句子。")
+            self.assertIsNotNone(quality.duplicate_reason(new, [old]))
+
+    def test_numeric_and_venue_clones_are_rejected_against_minimal_private_history(self):
+        row = candidate()
+        row["question"] = ["At the gallery, add 863 and 971. What is their sum?", "在画廊，把863和971相加，结果是多少？"]
+        history = [{"question": ["At the museum, add 145 and 262. What is their sum?", "在博物馆，把145和262相加，结果是多少？"], "tier": "premium"}]
+        self.assertEqual(quality.duplicate_reason(row, history), "repeated_numeric_or_scenario_template")
+
+    def test_different_mathematical_operators_are_not_collapsed_by_template(self):
+        self.assertNotEqual(quality.template_key("Compute 147 + 216."),
+                            quality.template_key("Compute 863 - 971."))
+
+    def test_distinct_questions_can_share_general_topic(self):
+        old = candidate()
+        new = candidate("candidate-0002")
+        new["question"] = ["A robot turns north, then makes two right turns. Which direction does it face?", "机器人先朝北，再向右转两次，最后朝哪个方向？"]
+        new["options"] = [["North", "北"], ["East", "东"], ["South", "南"], ["West", "西"]]
+        new["reasoning_key"] = "robot-two-quarter-turns"
+        self.assertIsNone(quality.duplicate_reason(new, [old]))
+
+    def test_legacy_public_rows_and_malformed_history(self):
+        row = candidate()
+        legacy = row["question"] + [["|".join(pair) for pair in row["options"]], row["correct"]]
+        self.assertEqual(quality.content_fingerprint(row), quality.content_fingerprint(legacy))
+        self.assertEqual(quality.duplicate_reason(row, [legacy]), "duplicate_english")
+        with self.assertRaises(quality.QualityError):
+            quality.duplicate_reason(row, [{"question": ["Missing Chinese"]}])
+        with self.assertRaises(quality.QualityError):
+            quality.duplicate_reason(row, [{"question": row["question"], "options": []}])
+
+
+class IndependentReviewTests(unittest.TestCase):
+    def test_blind_request_hides_key_solution_hints_and_mechanism(self):
+        row = candidate(tier="premium")
+        material = quality.blind_review_input([row])[0]
+        self.assertEqual(set(material), {"id", "candidate_sha256", "question", "options"})
+        for name in ("correct", "explanation", "hints", "reasoning_key"):
+            self.assertNotIn(name, material)
+        self.assertEqual(quality.editorial_review_input([row])[0]["explanation"], row["explanation"])
+
+    def test_wrong_generator_key_and_bilingual_solver_disagreement_fail(self):
+        row = candidate()
+        for changes in ({"answer_en": 0}, {"answer_zh": 1}, {"answer_en": -1}):
+            verdict = blind(row); verdict.update(changes)
+            result = quality.validate_blind_results({"results": [verdict]}, [row])[row["id"]]
+            self.assertFalse(result["passed"])
+            self.assertIn("independent_answer_disagrees", result["reason_codes"])
+
+    def test_ambiguity_external_facts_and_uncertainty_cannot_pass(self):
+        row = candidate()
+        for changes, reason in (
+            ({"unique_zh": False}, "ambiguous_answer"),
+            ({"self_contained": False}, "external_evidence_required"),
+            ({"confidence": "medium"}, "solver_uncertain"),
+        ):
+            verdict = blind(row); verdict.update(changes)
+            result = quality.validate_blind_results({"results": [verdict]}, [row])[row["id"]]
+            self.assertFalse(result["passed"])
+            self.assertIn(reason, result["reason_codes"])
+
+    def test_reordered_results_map_by_identity_and_missing_or_forged_results_fail_closed(self):
+        rows = [candidate(), candidate("candidate-0002")]
+        payload = {"results": [blind(rows[1]), blind(rows[0])]}
+        self.assertTrue(all(result["passed"] for result in quality.validate_blind_results(payload, rows).values()))
+        for bad in (
+            {"results": [blind(rows[0])]},
+            {"results": [blind(rows[0]), blind(rows[0])]},
+            {"results": [{**blind(rows[0]), "answer_en": True}, blind(rows[1])]},
+            {"results": [{**blind(rows[0]), "unique_en": "true"}, blind(rows[1])]},
+        ):
+            with self.subTest(bad=bad), self.assertRaises(quality.QualityError):
+                quality.validate_blind_results(bad, rows)
+
+    def test_changed_answer_explanation_and_hint_invalidate_old_review_snapshot(self):
+        original = candidate(tier="premium")
+        payload = {"results": [blind(original)]}
+        variants = []
+        row = copy.deepcopy(original); row["correct"] = 0; variants.append(row)
+        row = copy.deepcopy(original); row["explanation"][0] += " Extra assertion."; variants.append(row)
+        row = copy.deepcopy(original); row["hints"][1][0] += " Another clue."; variants.append(row)
+        for row in variants:
+            with self.assertRaisesRegex(quality.QualityError, "review_snapshot_mismatch"):
+                quality.validate_blind_results(payload, [row])
+
+    def test_editorial_rejects_plausible_answer_with_bad_explanation_translation_or_triviality(self):
+        row = candidate()
+        for flag in ("translation_match", "options_semantically_distinct", "explanation_correct",
+                     "explanation_complete", "self_contained", "not_trivial", "general_audience"):
+            verdict = editorial(row); verdict[flag] = False
+            result = quality.validate_editorial_results({"results": [verdict]}, [row])[row["id"]]
+            self.assertFalse(result["passed"])
+            self.assertIn(flag, result["reason_codes"])
+
+    def test_premium_play_value_and_hint_semantics_are_stricter(self):
+        row = candidate(tier="premium")
+        verdict = editorial(row); verdict["play_score"] = 3; verdict["hints_no_answer_leak"] = False
+        result = quality.validate_editorial_results({"results": [verdict]}, [row])[row["id"]]
+        self.assertEqual(set(result["reason_codes"]), {"insufficient_play_value", "hints_no_answer_leak"})
+
+
+class QuotaTests(unittest.TestCase):
+    def test_resume_counts_unique_rows_and_rejects_duplicate_or_overfilled_state(self):
+        row = candidate()
+        self.assertEqual(quality.quota_remaining([row]), {"free": 49, "premium": 100})
+        with self.assertRaisesRegex(quality.QualityError, "duplicate_accepted_row"):
+            quality.quota_remaining([row, {**copy.deepcopy(row), "id": "different-id"}])
+        with self.assertRaisesRegex(quality.QualityError, "daily_quota_exceeded"):
+            quality.quota_remaining([row], {"free": 0, "premium": 1})
+
+    def test_incomplete_batch_is_not_done_and_diversity_deficits_are_visible(self):
+        report = quality.diversity_report([candidate()], 50)
+        self.assertFalse(report["passed"])
+        self.assertEqual(report["remaining"], 49)
+        self.assertIn("quota_incomplete", report["blockers"])
+        self.assertIn("category_diversity", report["blockers"])
+
+    def test_full_premium_batch_still_requires_variety_and_difficulty(self):
+        rows = []
+        for number in range(10):
+            row = candidate(f"candidate-{number:04d}", "premium")
+            row["category"] = quality.CATEGORIES[number % 6]
+            row["question"][0] += f" Puzzle {number}."
+            row["question"][1] += f" 第{number}题。"
+            row["correct"] = number % 4
+            row["difficulty"] = "hard" if number < 4 else "medium"
+            rows.append(row)
+        self.assertTrue(quality.diversity_report(rows, 10)["passed"])
+        for row in rows:
+            row["category"] = "logic"
+        report = quality.diversity_report(rows, 10)
+        self.assertIn("category_concentration", report["blockers"])
+        self.assertFalse(report["passed"])
+
+
+if __name__ == "__main__":
+    unittest.main()

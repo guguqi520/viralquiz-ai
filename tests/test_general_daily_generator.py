@@ -137,7 +137,8 @@ class GeneralDailyGeneratorTests(unittest.TestCase):
     def test_workflow_deploys_committed_round_without_any_paid_api_secret(self):
         workflow=(ROOT/".github/workflows/general-daily-publish.yml").read_text()
         self.assertIn("workflow_dispatch:",workflow)
-        self.assertIn("schedule:",workflow)
+        self.assertNotIn("schedule:",workflow)
+        self.assertIn("workflow_dispatch:",workflow)
         self.assertIn("uses: ./.github/workflows/pages.yml",workflow)
         self.assertIn("expected_commit:",workflow)
         self.assertIn("GENERAL_DAILY_PUBLICATION_PAUSED",workflow)

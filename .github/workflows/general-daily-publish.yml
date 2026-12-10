@@ -1,15 +1,8 @@
-name: Publish five independently solved daily brain challenges
+name: Manual five-puzzle procedural fallback
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/general-daily-publish.yml'
-      - 'general_daily_generator.py'
-      - 'general_daily_publication.py'
-  schedule:
-    # Shared daily round boundary; no location is shown to players.
-    - cron: '17 16 * * *'
+  # Retained as an explicit manual fallback. The reviewed 50/100 pipeline owns
+  # the daily publication schedule and must not race another writer.
   workflow_dispatch:
 
 permissions:

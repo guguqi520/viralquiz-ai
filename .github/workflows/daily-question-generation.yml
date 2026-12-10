@@ -1,0 +1,167 @@
+name: Generate review and publish 50 Free and 100 Premium daily
+
+on:
+  push:
+    branches: [main, 'feat/daily-reviewed-*']
+    paths:
+      - '.github/workflows/daily-question-generation.yml'
+      - 'daily_question_pipeline.py'
+      - 'daily_question_quality.py'
+      - 'daily_free_publication.py'
+  pull_request:
+    paths:
+      - '.github/workflows/daily-question-generation.yml'
+      - 'daily_question_pipeline.py'
+      - 'daily_question_quality.py'
+      - 'daily_free_publication.py'
+      - 'tests/test_daily_question_pipeline.py'
+      - 'tests/test_daily_question_quality.py'
+      - 'tests/test_daily_free_publication.py'
+      - 'supabase/functions/daily-question-publisher/**'
+      - 'supabase/design/daily-question-automation-v1.sql'
+  schedule:
+    # The first run after midnight UTC+8 starts the day's quota. Every hour
+    # recovers unfinished work; completed days use no OpenAI requests.
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: viralquiz-reviewed-daily-50-100
+  cancel-in-progress: false
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: fixture-only-no-external-db
+          POSTGRES_DB: vq_daily_review_fixture
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Verify rejection replacement resume and public isolation
+        run: python -m unittest tests.test_daily_question_quality tests.test_daily_question_pipeline tests.test_daily_free_publication -v
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2
+        with:
+          deno-version: v2.9.9
+      - name: Verify signed worker identity and permission boundary offline
+        run: deno test --no-config --no-remote tests/daily_publisher_oidc_test.ts
+      - name: Verify actual private publication quota and budget SQL in an isolated database
+        env:
+          PGHOST: localhost
+          PGPORT: '5432'
+          PGUSER: postgres
+          PGPASSWORD: fixture-only-no-external-db
+          PGDATABASE: vq_daily_review_fixture
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/daily_question_automation_fixture.sql
+
+  generate:
+    needs: quality
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.DAILY_QUESTION_GENERATION_PAUSED != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 43
+    permissions:
+      contents: write
+      id-token: write
+    outputs:
+      day: ${{ steps.day.outputs.day }}
+      complete: ${{ steps.day.outputs.complete }}
+      free_ready: ${{ steps.free.outputs.ready }}
+      commit: ${{ steps.commit.outputs.commit }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Resume the oldest unfinished quota before starting today
+        id: day
+        run: python daily_question_pipeline.py select-day
+      - name: Generate independently solve review and publish accepted candidates
+        if: steps.day.outputs.complete != 'true'
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GENERATION_DAY: ${{ steps.day.outputs.day }}
+        run: python daily_question_pipeline.py run --day "$GENERATION_DAY" --max-seconds 2100
+      - name: Materialize accepted Free questions from durable private state
+        id: free
+        if: always() && steps.day.outcome == 'success' && steps.day.outputs.complete != 'true'
+        env:
+          GENERATION_DAY: ${{ steps.day.outputs.day }}
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          git merge --ff-only origin/main
+          python daily_question_pipeline.py materialize --day "$GENERATION_DAY"
+      - name: Commit exactly the accepted public Free bank and archives
+        id: commit
+        if: always() && steps.free.outputs.ready == 'true'
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- ai-questions.json daily-questions.json daily-status.json free-daily-archive
+          if ! git diff --cached --quiet; then
+            git commit -m 'Publish fifty independently reviewed Free puzzles'
+            git push origin HEAD:main
+          fi
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: generate
+    if: always() && needs.generate.outputs.commit != ''
+    uses: ./.github/workflows/pages.yml
+    with:
+      expected_commit: ${{ needs.generate.outputs.commit }}
+    permissions:
+      contents: read
+      actions: read
+      pages: write
+      id-token: write
+
+  verify:
+    needs: [generate, deploy]
+    if: always() && needs.generate.outputs.day != '' && needs.generate.outputs.complete != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: main
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Verify fifty accepted Free questions really reached the live catalog
+        if: needs.deploy.result == 'success'
+        env:
+          GENERATION_DAY: ${{ needs.generate.outputs.day }}
+        run: python daily_question_pipeline.py verify-deployment --day "$GENERATION_DAY"
+      - name: Require exactly fifty Free and one hundred Premium published
+        env:
+          GENERATION_DAY: ${{ needs.generate.outputs.day }}
+        run: python daily_question_pipeline.py status --day "$GENERATION_DAY" --require-complete
+
+# No Premium content/answers or rejected candidate bodies are committed, printed,
+# or uploaded as artifacts. API reservations are persisted before every request.
+# Provider/credit/cap interruptions retain progress; the next schedule resumes it.

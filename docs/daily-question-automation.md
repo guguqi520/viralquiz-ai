@@ -1,0 +1,124 @@
+# Daily reviewed question generation
+
+## Operating contract
+
+The owner requested 50 new Free questions and 100 new Premium questions each
+calendar day, automatically checked and published. The quota counts accepted
+new questions, never requested candidates or failed attempts.
+
+The workflow is `.github/workflows/daily-question-generation.yml`. It runs at
+minute 17 each hour and uses a fixed UTC+8 content calendar. The first run of a
+day starts the quota; later runs recover incomplete work. A completed day makes
+zero OpenAI calls. GitHub's scheduled start time is best effort, not a precise
+delivery-time guarantee. `workflow_dispatch` also provides immediate recovery.
+
+The worker resumes the oldest unfinished day before the current day. It keeps
+both content dates and actual spend dates so an incomplete older quota can
+resume under a later day's budget. The old five-question procedural publisher
+and fifty-candidate draft workflow remain manual only, avoiding competing
+scheduled writes and duplicate API spend.
+
+## Acceptance and rejection
+
+Each small batch goes through:
+
+1. OpenAI generation of bilingual, self-contained reasoning puzzles.
+2. Strict local structure, safety, bilingual option, and cross-bank duplicate
+   checks. The baseline includes the base, featured, AI, archived Free bank and
+   private Premium stems. Numeric substitutions and near-identical templates
+   are rejected. The Free generation prompt never includes private Premium
+   examples, while local cross-bank comparison still prevents public copies.
+3. A separate blind OpenAI request receives only questions and options. It
+   independently solves the English and Chinese versions without the proposed
+   answer, explanation or hints. Both answers must agree with the key, be unique
+   and carry high confidence and a short derivation.
+4. A separate editorial request checks the full proposed answer, explanation,
+   translation, play value and Premium hints. Every required flag must pass.
+5. Both review responses bind to the candidate ID and exact content hash.
+   Changing content after review invalidates its review.
+6. Each passing question is persisted immediately. Failed candidate bodies are
+   discarded, with only operational rejection counts/reasons retained. The next
+   batch requests the remaining deficit until 50 Free and 100 Premium pass.
+
+The initial automatic lane deliberately uses self-contained reasoning. It does
+not pretend that an AI answer or a syntactically valid URL establishes external
+facts. Questions requiring unverified outside information are rejected. The
+system checks reduce error risk but cannot prove that any language model is
+infallible; a reported content defect can still be investigated and withdrawn.
+
+## Publication and storage
+
+Free accepted questions wait in the private durable ledger until all 50 are
+ready. `daily_free_publication.py` creates one immutable Free archive per date,
+adds the questions to quick play, and chooses five for the existing daily game.
+The five-question game is a selection from the fifty new bank additions.
+
+The current quick-play JSON is bounded to 2,000 recent entries. Previous
+questions remain in `free-daily-archive` and are included in the generated,
+digest-verified Free catalog. The catalog supports 150,000 rows; hitting capacity
+fails explicitly and preserves accepted progress instead of deleting history.
+
+Only accepted Free content is committed to GitHub. Premium questions, answers,
+private history, candidate batches, and rejected bodies are never placed in
+public source files, CI logs, or uploaded CI artifacts.
+
+Premium acceptance atomically creates a `general_content.questions` record and
+a distinct, exact-content machine approval. The existing paid entitlement check
+still controls index, question and answer access. Existing authenticated human
+signoffs remain valid and are never rewritten to claim a machine review.
+Self-contained questions have an explicit source mode and an empty external
+source list; no fake reference URL is inserted.
+
+Free completion requires the website deployment to finish and an independent
+verification to locate all 50 accepted questions in live manifest-bound shards.
+Only then does the private ledger mark the Free rows as published. A Pages
+failure therefore causes a deployment retry, not another 50-question generation.
+The day is complete only when published counts are exactly Free50/Premium100.
+
+## Identity and spending
+
+The worker obtains a short-lived GitHub Actions OIDC token for audience
+`viralquiz-daily-generation`. Supabase's `daily-question-publisher` bridge checks
+the signature and exact repository IDs, main branch and workflow identity.
+Browser sessions and public API keys alone cannot publish content. The worker
+does not receive a database password or Supabase service key.
+
+The only pre-existing Actions secret required for paid requests is
+`OPENAI_API_KEY`. Model snapshot: `gpt-5.4-mini-2026-03-17`.
+
+Before **every** generation, blind-solver or editorial API request, the database
+durably reserves the conservative maximum token cost. Settled token usage
+releases unused reservation. Lost or uncertain responses retain their full
+liability. Model input/output rates used for these estimates are USD0.75/4.50
+per million tokens, checked against the official model documentation when this
+pipeline was introduced. Pricing changes should be reviewed before changing the
+model snapshot or estimator.
+
+Operational guards start at **USD2 per actual spend day** and **USD30 per
+calendar month**. These are maximum guards, not a promise of actual monthly
+charges or available OpenAI credit. Persistent API failures, insufficient
+provider credit, or a reached guard leave the run explicitly incomplete and
+preserve all accepted progress. Scheduled recovery resumes when the dependency
+or budget window permits. It never lowers quality or reports a partial quota
+as complete.
+
+## Operations and verification
+
+- Actions workflow: `Generate review and publish 50 Free and 100 Premium daily`.
+- Pause new work: repository variable `DAILY_QUESTION_GENERATION_PAUSED=true`.
+- Server pause: `general_content.daily_automation_policy_v1.enabled=false`.
+- Inspect counts, budget reservations and completion through the server-only
+  `vq_daily_generation_gateway_v1('status', {"day":"YYYY-MM-DD"})` RPC.
+- `resume_day` chooses the oldest incomplete quota. The production gateway uses
+  server dates rather than trusting arbitrary future or pre-authorization dates.
+- `daily_runs_v1`, `daily_accepted_questions_v1`, `daily_attempts_v1`,
+  `daily_api_calls_v1` and `machine_approvals_v1` retain operational evidence.
+  All are private with forced RLS; browser roles have no direct access.
+
+Meaningful regression coverage includes a full simulated150-question run with
+rejected replacement candidates, zero-call reruns, provider outage/resume,
+budget stop, immutable review snapshots, Premium/public separation, durable
+reservations, immutable Free archives and live49-versus50 verification. OIDC
+tests use real locally generated RSA signatures with negative identity cases.
+Database fixtures exercise quota enforcement, idempotent insert, content-digest
+invalidation, role isolation and budget settlement independently of OpenAI.

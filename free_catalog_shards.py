@@ -17,7 +17,7 @@ import re
 
 SOURCES=("questions.js","featured-free.js","ai-questions.json")
 SHARD_SIZE=100
-MAX_ROWS=15_000
+MAX_ROWS=150_000
 MAX_SOURCE_BYTES=5_000_000
 SAFE_CATEGORY=re.compile(r"^[a-z][a-z0-9_-]{0,40}$")
 
@@ -75,6 +75,31 @@ def _rows(root: Path):
     groups.append(("featured",featured,"published_featured"))
     groups.append(("ai",ai["questions"],
                    "published_mixed_general" if ai["source"] == "mixed-reviewed-general" else "published_ai"))
+    # Automatically reviewed Free additions are immutable daily archives.
+    # They remain playable after the quick-play JSON rotates its recent window.
+    archive = root / "free-daily-archive"
+    if archive.exists():
+        if archive.is_symlink() or not archive.is_dir():
+            raise ValueError("Untrusted Free archive directory")
+        for path in sorted(archive.iterdir()):
+            if path.is_symlink() or not path.is_file() or path.stat().st_size > 500_000:
+                raise ValueError("Untrusted Free archive file")
+            body = json.loads(path.read_text(encoding="utf-8"))
+            if body.get("schema_version") != 1 or body.get("audience") != "free":
+                raise ValueError("Non-free archive is forbidden")
+            if path.name == "previously-reviewed.json":
+                if body.get("provenance") != "existing_published_bank" or not isinstance(body.get("questions"), list):
+                    raise ValueError("Invalid prior Free archive")
+                rows = body["questions"]
+            else:
+                if (not re.fullmatch(r"\d{4}-\d{2}-\d{2}\.json", path.name) or
+                        body.get("date") != path.stem or
+                        body.get("review_policy") != "ai_independent_review_v1" or
+                        body.get("accepted_count") != 50 or
+                        not isinstance(body.get("rows"), list) or len(body["rows"]) != 50):
+                    raise ValueError("Incomplete or unreviewed Free daily archive")
+                rows = [record["question"] for record in body["rows"]]
+            groups.append(("ai", rows, "published_reviewed_free_archive"))
     return groups,non_scored_count
 
 
