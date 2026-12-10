@@ -22,6 +22,7 @@ import {recordVerifiedGeneralTestCancellation} from "./recurring-cancellation-in
 import {makeCancellationStripeReads} from "./recurring-cancellation-stripe-adapter.ts";
 import {makeCancellationLedger} from "./recurring-cancellation-db-adapter.ts";
 import {verifyFailedRenewal} from "./failed-renewal-policy.ts";
+import {reconcileSubscriptionNegative} from "./subscription-negative-handler.ts";
 
 const cryptoProvider = Stripe.createSubtleCryptoProvider();
 const maxBytes = 262144;
@@ -37,7 +38,8 @@ Deno.serve(async (req: Request) => {
       Deno.env.get("GENERAL_TEST_RECURRING_INVOICES_INGEST_ENABLED") !== "true" &&
       Deno.env.get("GENERAL_TEST_NEGATIVE_PASS_INGEST_ENABLED") !== "true" &&
       Deno.env.get("GENERAL_TEST_CANCELLATION_INGEST_ENABLED") !== "true" &&
-      Deno.env.get("GENERAL_TEST_FAILED_RENEWAL_INGEST_ENABLED") !== "true")
+      Deno.env.get("GENERAL_TEST_FAILED_RENEWAL_INGEST_ENABLED") !== "true" &&
+      Deno.env.get("GENERAL_TEST_SUBSCRIPTION_NEGATIVE_INGEST_ENABLED") !== "true")
     return new Response("Test intake disabled", { status: 503, headers });
 
   const key = Deno.env.get("GENERAL_STRIPE_TEST_SECRET_KEY") ?? "";
@@ -114,6 +116,35 @@ Deno.serve(async (req: Request) => {
     // A 200 is impossible without an independently verified durable TEST
     // invoice receipt; all rejected, stale or failed invoices return 503.
     return paidPassHttpResponse(receipt,headers);
+  }
+
+  // Subscription refund/dispute processing must be independently enabled.
+  // Only invoices with verified existing TEST receipts are acknowledged.
+  // Three-day passes are handled by their distinct negative-event reconciler.
+  if(Deno.env.get("GENERAL_TEST_SUBSCRIPTION_NEGATIVE_INGEST_ENABLED")==="true"&&
+     decision==="test_billing_event_unprocessed"&&
+     (event.type==="charge.refunded"||event.type==="charge.dispute.created")){
+    try{
+      const obj=event.data.object as {id?:unknown;charge?:unknown};
+      const chargeId=event.type==="charge.refunded"?
+        (typeof obj.id==="string"?obj.id:""):
+        (typeof obj.charge==="string"?obj.charge:"");
+      if(!/^ch_[A-Za-z0-9]+$/.test(chargeId))
+        return new Response("Invalid charge locator",{status:503,headers});
+      const stripe=new Stripe(key);
+      const current=await stripe.charges.retrieve(chargeId);
+      if(current.livemode!==false)
+        return new Response("Wrong payment environment",{status:503,headers});
+      if(current.amount===999||current.amount===7999){
+        const status=await reconcileSubscriptionNegative({
+          id:event.id,type:event.type,livemode:event.livemode,chargeId
+        },stripe);
+        return new Response(status==="blocked"?"Subscription reconciliation pending":
+          "Verified TEST subscription negative event "+status,{
+          status:status==="blocked"?503:200,headers
+        });
+      }
+    }catch{return new Response("Subscription reconciliation pending",{status:503,headers});}
   }
 
   // Strictly opt-in, TEST-only refund/dispute suppression for the previously
