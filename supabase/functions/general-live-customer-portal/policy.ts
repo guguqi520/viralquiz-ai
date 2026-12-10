@@ -26,7 +26,8 @@ export function validOwnerCustomer(v:unknown,wanted:string,user:string):boolean{
 }
 export function validAccount(v:unknown):boolean{
  const a=row(v);
- return a.id===ACCOUNT&&a.country==="AU"&&a.charges_enabled===true;
+ // Subscribers must be able to cancel when new sales are suspended.
+ return a.id===ACCOUNT&&a.country==="AU";
 }
 export function validPortalConfig(v:unknown,configuredId:string):boolean{
  const c=row(v),f=row(c.features),cancel=row(f.subscription_cancel);
