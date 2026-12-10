@@ -1,3 +1,4 @@
+import {privateServerKey} from "./private-server-key.ts";
 // Locked-down Supabase PostgREST transport for TEST receipt recording.
 // The service key is supplied only by the Edge runtime, never by a browser.
 // Database functions are SECURITY INVOKER and grant access solely to
@@ -7,7 +8,7 @@ import type {PaidPassLedger} from "./paid-pass-ingestion.ts";
 const expectedUrl="https://trfnodkchvztuomvvtkm.supabase.co";
 const callJson=async(fn:string,params:Record<string,unknown>)=>{
   const url=Deno.env.get("SUPABASE_URL")??"";
-  const serviceKey=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")??"";
+  const serviceKey=privateServerKey();
   if(url!==expectedUrl||serviceKey.length<24)
     throw new Error("Unapproved private Supabase service configuration");
   const response=await fetch(url+"/rest/v1/rpc/"+fn,{
