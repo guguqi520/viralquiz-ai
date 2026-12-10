@@ -223,4 +223,38 @@ END $fn$;
 REVOKE ALL ON FUNCTION general_content.record_verified_editorial_approvals_batch_v1(uuid,jsonb)
 FROM PUBLIC,anon,authenticated,service_role;
 
+
+-- Dashboard-only private queue. No questions, answers, hints or sources leak
+-- through this projection. Security INVOKER ensures view cannot bypass RLS.
+CREATE VIEW general_content.editorial_review_queue_v1
+ WITH (security_invoker=true) AS
+ SELECT
+  q.question_id, c.batch_id, c.ordinal,
+  q.editorial_status,
+  general_content.question_content_sha256_v1(q) AS current_snapshot_sha256,
+  v.independent_answer_verified,
+  v.editorial_duplicate_warning,
+  (q.editorial_status='pending_review'
+   AND q.is_published=false
+   AND q.reviewed_at IS NULL
+   AND v.independent_answer_verified=true
+   AND v.editorial_duplicate_warning=false
+   AND c.audience='general'
+   AND q.audience='general'
+   AND NOT EXISTS(
+    SELECT 1 FROM general_content.editorial_candidates other
+    WHERE (other.batch_id,other.ordinal)<>(c.batch_id,c.ordinal)
+      AND other.question_data->'options'=c.question_data->'options'
+      AND other.question_data->'explanation'=c.question_data->'explanation'
+      AND other.question_data->'correct'=c.question_data->'correct'
+   )
+  ) AS machine_preflight_clear
+ FROM general_content.questions q
+ JOIN general_content.editorial_candidates c
+    ON q.question_en=c.question_data#>>'{question,0}'
+   AND q.question_zh=c.question_data#>>'{question,1}'
+ JOIN general_content.independent_answer_checks v USING(batch_id,ordinal);
+REVOKE ALL ON general_content.editorial_review_queue_v1
+FROM PUBLIC,anon,authenticated,service_role;
+
 COMMIT;
