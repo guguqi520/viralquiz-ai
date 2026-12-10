@@ -10,7 +10,7 @@ function paintLanguage(){
  document.querySelectorAll("[data-en][data-zh]").forEach(node=>node.textContent=node.dataset[lang]);
  el("lang-label").textContent=lang==="zh"?"English":"中文";
 }
-el("lang").onclick=()=>{lang=lang==="zh"?"en":"zh";localStorage.setItem("vq2lang",lang==="zh"?"1":"0");paintLanguage();if(ids.length&&!working)loadQuestion();};
+el("lang").onclick=()=>{lang=lang==="zh"?"en":"zh";localStorage.setItem("vq2lang",lang==="zh"?"1":"0");paintLanguage();if(ids.length&&!working&&!answered)loadQuestion();};
 function message(en,zh){el("message").textContent=copy(en,zh);}
 function token(){
  try{const state=JSON.parse(sessionStorage.getItem("viralquiz_auth_tab_session")||"null");
