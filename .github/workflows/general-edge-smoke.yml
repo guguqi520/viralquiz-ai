@@ -15,6 +15,7 @@ on:
       - 'supabase/functions/general-billing-test-readiness/**'
       - 'supabase/functions/general-billing-test-webhook/**'
       - 'supabase/functions/general-live-checkout/**'
+      - 'supabase/functions/general-live-webhook/**'
   workflow_dispatch:
 
 permissions:
@@ -53,6 +54,33 @@ jobs:
             echo "General TEST webhook failed to reject unsigned activity safely."
             exit 1
           fi
+
+      - name: LIVE webhook denies unsigned and forged signatures (no charge or secrets)
+        env:
+          LIVE_WEBHOOK_URL: https://trfnodkchvztuomvvtkm.supabase.co/functions/v1/general-live-webhook
+        run: |
+          set -euo pipefail
+          # These are deliberately INVALID local fixtures. Never send an actual
+          # customer or Stripe event ID, a real signing secret, or payment data.
+          for variant in unsigned forged; do
+            args=()
+            if [[ "$variant" == "forged" ]]; then
+              args=(-H 'Stripe-Signature: t=1796890000,v1=0000000000000000000000000000000000000000000000000000000000000000')
+            fi
+            status="$(curl --silent --show-error --connect-timeout 10 --max-time 20 \
+              -o /dev/null -w '%{http_code}' -X POST \
+              -H 'Content-Type: application/json' \
+              "${args[@]}" \
+              --data '{"id":"evt_invalid_offline_fixture","livemode":true,"type":"invoice.paid","data":{"object":{}}}' \
+              "$LIVE_WEBHOOK_URL")"
+            echo "Live webhook $variant HTTP $status"
+            # 503 means intake intentionally off; 400 means signature denied.
+            # No 2xx and no 5xx except explicitly disabled 503 is acceptable.
+            if [[ "$status" != "400" && "$status" != "503" ]]; then
+              echo "Live webhook failed to reject an unsigned/forged Stripe event."
+              exit 1
+            fi
+          done
 
       - name: Verify LIVE checkout rejects anonymous and forged callers
         env:
