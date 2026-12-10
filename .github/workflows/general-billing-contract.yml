@@ -26,6 +26,8 @@ on:
       - 'tests/test_general_test_checkout_resume.py'
       - 'member-login.js'
       - 'tests/member_login_session_refresh_test.cjs'
+      - 'tests/member_live_portal_test.cjs'
+      - 'member-login.html'
       - 'tests/general_test_console_session_refresh.cjs'
       - 'general-three-day-test-checkout.js'
       - 'general-subscription-test-checkout.js'
@@ -102,6 +104,8 @@ on:
       - 'tests/test_general_test_checkout_resume.py'
       - 'member-login.js'
       - 'tests/member_login_session_refresh_test.cjs'
+      - 'tests/member_live_portal_test.cjs'
+      - 'member-login.html'
       - 'tests/general_test_console_session_refresh.cjs'
       - 'general-three-day-test-checkout.js'
       - 'general-subscription-test-checkout.js'
@@ -191,6 +195,7 @@ jobs:
           node tests/general_test_console_session_refresh.cjs
           node --check member-login.js
           node tests/member_login_session_refresh_test.cjs
+          node tests/member_live_portal_test.cjs
           node tests/premium_game_session_refresh_test.cjs
           node --check general-three-day-test-checkout.js
           node --check general-subscription-test-checkout.js
