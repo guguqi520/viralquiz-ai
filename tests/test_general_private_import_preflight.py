@@ -239,7 +239,7 @@ class PrivateImportTests(unittest.TestCase):
             self.execute()
         self.data, self.decisions, self.prior = fixtures()
         self.decisions["reviews"][23]["decision"] = "PENDING"
-        self.data["questions"][23]["correct"] = 3
+        self.data["questions"][23]["correct"] = 0
         with self.assertRaisesRegex(ValueError, "Candidate changed"):
             self.execute()
 
