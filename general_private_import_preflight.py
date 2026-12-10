@@ -42,16 +42,18 @@ def prepare_private_import(candidates: Path, review: Path, history: Path,
     if not isinstance(batch, dict) or batch.get("audience") != "premium":
         raise ValueError("Only ordinary Premium candidate batches are permitted")
     rows = batch.get("questions")
-    if not isinstance(rows, list) or len(rows) != 50:
-        raise ValueError("Exactly 50 private candidates required")
+    if not isinstance(rows, list) or not 1 <= len(rows) <= 50:
+        raise ValueError("Require 1 to 50 private candidates")
     if not isinstance(decisions, dict) or decisions.get("content_bank") != "general_content":
         raise ValueError("Private review must explicitly target general_content")
     reviews = decisions.get("reviews")
-    if not isinstance(reviews, list) or len(reviews) != 50:
-        raise ValueError("A human decision is required for every candidate")
-    # Reuse existing strict 50-row, bilingual, category, source and duplicate gate.
+    if not isinstance(reviews, list) or len(reviews) != len(rows):
+        raise ValueError("Review decisions must exactly match all private candidates")
+    # Use the strict 50-row gate for a normal batch, or the strict per-row
+    # 1-49 private-only gate for smaller editorial cohorts.
     report = assess_batch(batch, "premium", history_stems, load_config(),
-                          existing_translated=history_zh)
+                          existing_translated=history_zh,
+                          private_small_batch=len(rows) < 50)
     if not report["passes_heuristic_gate"]:
         raise ValueError("Premium batch failed original quality and dedupe gate")
     seen = set()
@@ -171,7 +173,7 @@ def prepare_private_import(candidates: Path, review: Path, history: Path,
     return {
         "status": "OFFLINE_PRIVATE_IMPORT_PREFLIGHT_ONLY",
         "content_bank": "general_content",
-        "submitted": 50, "approved_by_editor": len(approved),
+        "submitted": len(rows), "approved_by_editor": len(approved),
         "rejected_by_editor": rejected_count,
         "pending_by_editor": pending_count,
         "partial_human_review": pending_count > 0,
