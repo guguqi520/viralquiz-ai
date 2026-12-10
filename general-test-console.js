@@ -221,6 +221,12 @@ mount("receipt-readiness-check","receipt-readiness-status",async()=>{
      item.period_current?"已匹配有效期内的测试付款":"测试期间已结束";
    return labels[item.plan]+"："+state;
   });
-  return rows.join("\n")+"\n只读测试结果，不代表正式付款或公开会员权限。";
+  const eligibility=data.test_candidate_eligible===true&&
+    typeof data.test_candidate_plan==="string"&&
+    Object.hasOwn(labels,data.test_candidate_plan);
+  const summary=eligibility
+    ?"测试资格有效："+labels[data.test_candidate_plan]+"（仅限测试，不授予正式访问）"
+    :"测试资格无效或已撤权；没有授予正式访问权限。";
+  return rows.join("\n")+"\n"+summary+"\n只读测试结果，不代表正式付款或公开会员权限。";
  }finally{clearTimeout(timeout)}
 });
