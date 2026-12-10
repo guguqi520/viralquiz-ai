@@ -1,5 +1,15 @@
 # ViralQuiz｜集中处理清单（每次只需一次人工操作会话）
 
+## 2026-12-10 普通 Premium 正式审核上线｜已完成安全审批链
+
+- 用户已明确要求立即推进 **1,000道真正审核通过、付费会员可玩** 的普通 Premium 正式上线；25项定时任务保持暂停，不恢复后台每小时任务。
+- **已完成真实生产操作：** PR #63 https://github.com/guguqi520/viralquiz-ai/pull/63 已合并（a9fd14208591）；已通过 Supabase `apply_migration` 安装 `general_content.editorial_signoffs`（强制RLS、无公开SELECT/写入）、不可伪造的完整题目内容 SHA-256 签核栅栏、严格验证 auth.users 服务器侧 app_metadata.premium_editor 角色的独立批准函数、**单次事务1–100道审核批量提交函数**和 `security_invoker=true` 私有审核队列视图。
+- 生产迁移前执行了完整DDL+对抗审批SQL的 **ROLLBACK预演**；迁移成功后再次执行真实 PostgreSQL ROLLBACK 探针，验证直接把任何题改成APPROVED、伪造编辑员UUID、提交空审批包及未经确认批量审批均被阻止，数据未受影响。主分支审核及收费 CI 全部 SUCCESS。匿名、普通认证用户、service_role 仍无审批函数 EXECUTE 或签核表 SELECT 权限。不可据此称已经有真人签名。
+- **实时DB事实：** 私有81题、人工批准0、公开0；机器初筛69可供编辑审核，12条队列记录阻塞（其中11条有已登记重复警告；其余1条有重复解法源）；13条历史QA重复警告；真实签核0；可信 Premium 编辑员角色设置人数0。***不可自作主张给3个已有Supabase Auth账号中的任何一个添加高级权限***；必须由确认过的账号通过受信任身份管理授予 `raw_app_meta_data.premium_editor=true`。未经本人逐题五项真实审稿不能伪造PASS。
+- 普通 Premium Edge 读取仍固定拒绝，三个发布/付费/旧成人开关仍为false，新的Stripe Live正式价签/正式Webhook/权益撤权完整闭环尚未验收。内容入库或CI成功均不构成正式上线或真实付款授权。
+- **推进优先级：** 身份受限的编辑员真实审核69道/重写12道、每批100题签核入库直到累计1000，随后真实会员支付、读取、到期和退款撤权端到端验收，最后正式开放；测试或机器质量PASS绝不可计为真人签核或线上题。
+
+
 ## 2026-12-10 普通 Premium 加速 QA｜实时已验证
 
 - 用户已暂停全部25项定时任务，仅在当前对话直接推进 Premium 1000道正式上线，不能恢复按小时巡检。
