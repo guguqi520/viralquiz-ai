@@ -4,6 +4,8 @@ const BASE="https://trfnodkchvztuomvvtkm.supabase.co";
 const ORIGIN="https://playviralquiz.com";
 const PUB="sb_publishable_y7LQ7UOlEN2Iwi_PD_7stg_julwZr0i";
 const ACCOUNT="acct_1Ujciy6Y3OnFo1tH";
+const TERMS_URL=ORIGIN+"/premium-billing-terms.html";
+const PRIVACY_URL=ORIGIN+"/privacy.html";
 const PRICES:Record<string,string>={
  "general_pass_3d":"price_1Ukjbl6Y3OnFo1tHua6zVpMY",
  "general_premium_monthly":"price_1Ukjbn6Y3OnFo1tHtILgD77t",
@@ -59,6 +61,15 @@ Deno.serve(async(req:Request)=>{
   const stripe=new Stripe(key);
   const merchant=await stripe.accounts.retrieve(null);
   if(merchant.id!==ACCOUNT)return answer(503,"wrong_stripe_account");
+  // Checkout may only collect payments once real support details and final
+  // terms have been explicitly reviewed and configured on Stripe.
+  if(Deno.env.get("GENERAL_LIVE_CONSUMER_TERMS_APPROVED")!=="true"||
+     merchant.charges_enabled!==true||merchant.payouts_enabled!==true||
+     Deno.env.get("GENERAL_LIVE_TERMS_URL")!==TERMS_URL||
+     Deno.env.get("GENERAL_LIVE_PRIVACY_URL")!==PRIVACY_URL||
+     typeof merchant.business_profile?.support_email!=="string"||
+     merchant.business_profile.support_email.trim().length<6)
+   return answer(503,"merchant_billing_terms_not_approved");
   // Explicit independent fulfillment readiness. Do not rely only on the billing gate.
   if(Deno.env.get("GENERAL_LIVE_FULFILLMENT_VERIFIED")!=="true")
    return answer(503,"payment_fulfillment_not_verified");
@@ -108,12 +119,14 @@ Deno.serve(async(req:Request)=>{
    success_url:ORIGIN+"/?checkout=success&session_id={CHECKOUT_SESSION_ID}",
    cancel_url:ORIGIN+"/?checkout=cancelled",
    client_reference_id:user.id,
+   consent_collection:{terms_of_service:"required"},
    metadata:{viralquiz_user_id:user.id,viralquiz_plan_id:data.plan_id,...scope},
    ...(mode==="subscription"
       ? {subscription_data:{metadata:ownership}}
       : {payment_intent_data:{metadata:ownership}})
   });
-  if(session.livemode!==true||!session.id.startsWith("cs_live_")||!session.url)
+  if(session.livemode!==true||!session.id.startsWith("cs_live_")||!session.url||
+     session.consent_collection?.terms_of_service!=="required")
    return answer(503,"live_session_invalid");
   const saved=await rpc({p_user_id:user.id,p_plan_id:data.plan_id,p_customer_id:customerId,p_checkout_id:session.id});
   if(saved.ok!==true||saved.reserved!==true)return answer(503,"checkout_order_binding_failed");

@@ -59,6 +59,9 @@ Deno.serve(async(req:Request)=>{
     if(!customer||!subscription||session.livemode!==true||
        session.mode!=="subscription"||session.status!=="complete"||
        typeof session.client_reference_id!=="string")return reply("Incomplete subscription Checkout",503);
+    if(session.consent_collection?.terms_of_service!=="required"||
+       session.consent?.terms_of_service!=="accepted")
+      return reply("Signed subscription Checkout terms acceptance absent",503);
     const items=await stripe.checkout.sessions.listLineItems(checkout,{limit:3});
     if(items.has_more||items.data.length!==1||items.data[0].quantity!==1)
       return reply("Invalid subscription Checkout lines",503);
@@ -141,6 +144,9 @@ Deno.serve(async(req:Request)=>{
     if(session.livemode!==true||session.mode!=="payment"||session.payment_status!=="paid"||
        session.status!=="complete")return reply("Checkout not paid",503);
     customer=id(session.customer,"cus_");
+    if(session.consent_collection?.terms_of_service!=="required"||
+       session.consent?.terms_of_service!=="accepted")
+      return reply("One-time Checkout legal consent unverified",503);
     const items=await stripe.checkout.sessions.listLineItems(checkout,{limit:3});
     if(items.has_more||items.data.length!==1||items.data[0].quantity!==1||
        items.data[0].price?.id!=="price_1Ukjbl6Y3OnFo1tHua6zVpMY")
@@ -182,6 +188,12 @@ Deno.serve(async(req:Request)=>{
          verifiedInvoice.status!=="paid")
         return reply("Subscription invoice or original checkout is not independently verified",503);
       const original=matches[0];
+      const agreed=await stripe.checkout.sessions.retrieve(original.id);
+      if(agreed.id!==original.id||agreed.customer!==customer||
+         agreed.subscription!==subscription||
+         agreed.consent_collection?.terms_of_service!=="required"||
+         agreed.consent?.terms_of_service!=="accepted")
+        return reply("Original paid subscription consent not verified",503);
       // Checkout metadata never authenticates a subscriber by itself.
       // Verify the ORIGINAL checkout owner against both independent Stripe
       // Customer and Subscription scopes, then the immutable private order.
@@ -242,7 +254,10 @@ Deno.serve(async(req:Request)=>{
      if(session.livemode!==true||session.payment_status!=="paid"||
        session.amount_total!==299||session.currency!=="aud"||
        session.client_reference_id!==binding.user_id||
-       session.customer!==customer)return reply("Checkout payment identity mismatch",503);
+       session.customer!==customer||
+       session.consent_collection?.terms_of_service!=="required"||
+       session.consent?.terms_of_service!=="accepted")
+      return reply("Checkout payment identity or legal consent mismatch",503);
      const done=await rpc("vq_live_fulfill_3day_v2",{
        p_event_id:event.id,
        p_event_created:new Date(event.created*1000).toISOString(),
