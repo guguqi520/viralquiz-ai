@@ -107,6 +107,17 @@ class GeneralTestConsoleTests(unittest.TestCase):
         self.assertIn('data?.production_checkout_enabled!==false',SCRIPT)
         self.assertNotIn('checkout.sessions.create',SCRIPT)
 
+    def test_test_receipt_sandbox_challenge_isolated_and_authenticated(self):
+        for element in ('sandbox-challenge-start','sandbox-challenge-panel',
+                        'sandbox-challenge-question','sandbox-challenge-options'):
+            self.assertIn('id="'+element+'"',PAGE)
+        self.assertIn('sandboxChallenge("sample_question")',SCRIPT)
+        self.assertIn('sandboxChallenge("sample_answer",index)',SCRIPT)
+        self.assertIn('currentSessionToken()',SCRIPT)
+        self.assertIn('data?.production_access_granted!==false',SCRIPT)
+        self.assertIn('data?.payment_created!==false',SCRIPT)
+        self.assertNotIn('checkout.sessions.create',SCRIPT)
+
     def test_customer_action_is_single_shot_and_payment_never_created(self):
         self.assertIn('confirm(',SCRIPT)
         self.assertIn('"prepare_test_customer"',SCRIPT)
