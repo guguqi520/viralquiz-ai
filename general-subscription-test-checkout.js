@@ -50,6 +50,8 @@
       return "此账号尚未被服务器批准参与 Sandbox 测试，不能创建订单。";
     if(reason==="test_checkout_disabled")
       return "Stripe TEST Checkout 创建功能仍由服务器关闭，不能生成付款链接。";
+    if(reason==="test_webhook_or_revocation_not_ready")
+      return "测试付款的退款、争议或撤权链路尚未独立验收。为了保护测试账户，服务器拒绝创建新订单。";
     return "测试预检未通过（HTTP "+r.status+"）。请核对服务器测试权限及订单记录，禁止绕过或重复付款。";
   }
   function safePreflight(r,plan){
