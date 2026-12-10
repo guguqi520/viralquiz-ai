@@ -17,12 +17,12 @@ ASSET_SUFFIXES = {'.js', '.css', '.png', '.jpg', '.jpeg', '.webp', '.gif', '.svg
                   '.ico', '.mp3', '.mp4', '.vtt', '.woff', '.woff2'}
 PUBLIC_JSON = {'monetization-config.json', 'general-plans.json', 'ai-questions.json',
                'daily-status.json', 'daily-questions.json'}
-PUBLIC_TEXT = {'general-test-console.html', 'plans.html', 'premium-preview.html', 'premium-curriculum.html', 'premium-test.html', 'member-login.html', 'premium-library.html', 'premium-editor.html', 'about.html', 'privacy.html', 'sponsor.html', 'contact.html', 'index.html', 'free-library.html', 'offline.html', 'share-daily.html', 'share-logic.html', 'share-trivia.html', 'share-visual.html', 'share-adult.html', 'ads.txt', 'robots.txt', 'sitemap.xml', 'CNAME', 'manifest.webmanifest'}
+PUBLIC_TEXT = {'general-test-console.html', 'plans.html', 'premium-preview.html', 'premium-curriculum.html', 'premium-test.html', 'member-login.html', 'premium-library.html', 'premium-editor.html', 'about.html', 'privacy.html', 'sponsor.html', 'contact.html', 'index.html', 'free-library.html', 'offline.html', 'share-daily.html', 'share-logic.html', 'share-trivia.html', 'share-visual.html', 'ads.txt', 'robots.txt', 'sitemap.xml', 'CNAME', 'manifest.webmanifest'}
 REMOVED_ADULT_MEDIA = {'consent.mp4', 'stress.mp4', 'consent-en.vtt', 'consent-zh.vtt',
                        'stress-en.vtt', 'stress-zh.vtt'}
 PRIVATE_18_ASSETS = {'adult.js', 'adult-bank.js', 'adult-art.js', 'adult.css',
                      'adult-questions.json', 'adult-sources.json'}
-VERIFY_FILES = {'manifest.webmanifest', 'service-worker.js', 'app-icon.svg', 'app-icon-192.png', 'app-icon-512.png', 'offline.html', 'general-test-console.html', 'general-test-console.js', 'general-three-day-test-checkout.js', 'general-subscription-test-checkout.js', 'general-sandbox-sample.js', 'plans.html', 'general-plans.json', 'premium-test.html', 'premium-test.js', 'premium-preview.html', 'premium-curriculum.html', 'ads.txt','monetization.js', 'monetization-config.json', 'privacy.html', 'sponsor.html', 'about.html', 'contact.html', 'social.js', 'share-daily.html', 'share-logic.html', 'share-trivia.html', 'share-visual.html', 'share-adult.html', 'index.html', 'free-library.html', 'ai.js', 'daily.js', 'adult.js', 'adult.css', 'adult-bank.js', 'member-login.js', 'premium-library.js', 'premium-editor.html', 'premium-editor.js',
+VERIFY_FILES = {'manifest.webmanifest', 'service-worker.js', 'app-icon.svg', 'app-icon-192.png', 'app-icon-512.png', 'offline.html', 'general-test-console.html', 'general-test-console.js', 'general-three-day-test-checkout.js', 'general-subscription-test-checkout.js', 'general-sandbox-sample.js', 'plans.html', 'general-plans.json', 'premium-test.html', 'premium-test.js', 'premium-preview.html', 'premium-curriculum.html', 'ads.txt','monetization.js', 'monetization-config.json', 'privacy.html', 'sponsor.html', 'about.html', 'contact.html', 'social.js', 'share-daily.html', 'share-logic.html', 'share-trivia.html', 'share-visual.html', 'index.html', 'free-library.html', 'ai.js', 'daily.js', 'adult.js', 'adult.css', 'adult-bank.js', 'member-login.js', 'premium-library.js', 'premium-editor.html', 'premium-editor.js',
                 'questions.js', 'free-daily-mix.js', 'free-quest.js', 'ai-questions.json', 'adult-questions.json', 'daily-status.json', 'daily-questions.json'} - PRIVATE_18_ASSETS
 
 
@@ -65,23 +65,6 @@ def validate_public_files(root: Path, expected_version: str) -> str:
         asset = root / name
         if not asset.is_file() or asset.is_symlink() or not public_file(asset):
             raise ValueError(f'Missing or non-public asset: {name}')
-    # Only isolated legacy test fixtures still contain the retired adult
-    # browser bank. Production must not require or publish its source files.
-    adult_json = (root / 'adult-questions.json').is_file()
-    adult_js = (root / 'adult-bank.js').is_file()
-    if adult_json != adult_js:
-        raise ValueError('Retired adult test fixture files must be a complete pair')
-    if adult_json:
-        from adult_bank_tools import validate_questions
-        payload = json.loads((root / 'adult-questions.json').read_text(encoding='utf-8'))
-        questions = validate_questions(payload['questions'])
-        js = (root / 'adult-bank.js').read_text(encoding='utf-8')
-        marker = 'const ADULT_VISUAL_BANK = '
-        if marker not in js:
-            raise ValueError('Missing adult bank declaration')
-        data, tail = json.JSONDecoder().raw_decode(js.split(marker, 1)[1].lstrip())
-        if data != questions or js.split(marker, 1)[1].lstrip()[tail:].strip() != ';':
-            raise ValueError('Adult JSON and JavaScript banks differ')
     if (root / 'daily-status.json').is_file() != (root / 'daily-questions.json').is_file():
         raise ValueError('Daily status and question files must be published together')
     for name in PUBLIC_JSON:
@@ -94,48 +77,10 @@ def validate_public_files(root: Path, expected_version: str) -> str:
         if not isinstance(daily_status, dict):
             raise ValueError('Daily publication status must be an object')
         if daily_status.get('status') == 'published':
-            if daily_status.get('schema_version') == 2:
-                from general_daily_publication import validate_general_publication
-                validate_general_publication(root, daily_status)
-            elif adult_json:
-                # Isolated synthetic legacy tests still cover the old writer.
-                from daily_ai import publication
-                publication(root)
-            else:
-                # The historical daily batch records adult IDs only as metadata.
-                # No retired adult question bank is required in the public repo.
-                from ai_dedupe import make_record
-                from ai_audience import general_audience_issue
-                from ai_reasoning import general_reasoning_issue
-                daily = json.loads((root / 'daily-questions.json').read_text(encoding='utf-8'))
-                general = daily.get('general')
-                ai = json.loads((root / 'ai-questions.json').read_text(encoding='utf-8'))
-                bank = ai.get('questions')
-                ids = daily.get('adult_ids')
-                if (daily_status.get('timezone') != 'Australia/Perth' or
-                        daily_status.get('schema_version') != 1 or
-                        daily.get('schema_version') != 1 or
-                        not isinstance(general, list) or len(general) != 5 or
-                        not isinstance(ids, list) or len(ids) != 5 or
-                        len(set(ids)) != 5 or
-                        daily_status.get('counts') != {'general': 5, 'adult': 5} or
-                        daily_status.get('date') != daily.get('date') or
-                        daily_status.get('adult_ids') != ids or
-                        not isinstance(bank, list) or
-                        daily_status.get('bank_counts', {}).get('general') != len(bank)):
-                    raise ValueError('Retired daily public metadata is inconsistent')
-                records = [make_record('general', row) for row in general]
-                if (daily_status.get('general_ids') != [r['id'] for r in records] or
-                        len({r['id'] for r in records}) != 5 or
-                        any(row not in bank or general_audience_issue(row) or
-                            general_reasoning_issue(row) for row in general)):
-                    raise ValueError('Daily public general questions are invalid')
-                content = {'date': daily['date'], 'general': general, 'adult_ids': ids}
-                digest = hashlib.sha256(json.dumps(
-                    content, ensure_ascii=False, sort_keys=True,
-                    separators=(',', ':')).encode()).hexdigest()[:24]
-                if daily_status.get('publication_id') != digest or daily.get('publication_id') != digest:
-                    raise ValueError('Daily public publication checksum differs')
+            if daily_status.get('schema_version') != 2:
+                raise ValueError('Only general-audience daily publication is supported')
+            from general_daily_publication import validate_general_publication
+            validate_general_publication(root, daily_status)
     return version.group(1)
 
 
