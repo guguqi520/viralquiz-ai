@@ -36,7 +36,6 @@ class PrivateSignedPreparationTests(unittest.TestCase):
   self.assertNotIn('UPDATE general_billing.release_control',SQL)
   self.assertNotIn('GRANT EXECUTE',SQL)
   self.assertIn('SET is_published=false,published_at=NULL',ROLL)
-  self.assertIn('Release gates',PRE) if False else None
  def test_read_only_preflight_accepts_locked_prepared_batch_not_public_charge(self):
   self.assertIn('signed_stage_count<>staged_count',PRE)
   self.assertIn('published_count<>staged_count',PRE)
