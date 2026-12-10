@@ -120,6 +120,23 @@ const userHandler=withSupabase({auth:"user"},async(req,ctx)=>{
    if(!noExistingTestPurchases(subscriptions,sessions))
      return result("previous_test_purchase_requires_review",409);
 
+   // A new TEST order is only safe when lifecycle coverage AND its
+   // independent fulfillment/revocation acceptance are both recorded.
+   // Neither condition is inferred merely from enabling a Stripe endpoint.
+   const requiredLifecycle=[
+     "checkout.session.completed","invoice.paid",
+     "invoice.payment_failed","customer.subscription.deleted",
+     "charge.refunded","charge.dispute.created"
+   ];
+   const endpoints=await stripe.webhookEndpoints.list({limit:100});
+   const expectedWebhook="https://trfnodkchvztuomvvtkm.supabase.co/functions/v1/general-billing-test-webhook";
+   const connected=endpoints.data.find(e=>e.livemode===false&&e.url===expectedWebhook&&e.status==="enabled");
+   const webhooksReady=!!connected&&requiredLifecycle.every(t=>
+     connected.enabled_events.includes(t)||connected.enabled_events.includes("*"));
+   const lifecycleVerified=Deno.env.get("GENERAL_TEST_LIFECYCLE_E2E_VERIFIED")==="true";
+   if(!webhooksReady||!lifecycleVerified)
+     return result("test_webhook_or_revocation_not_ready",409);
+
    if(action==="checkout_preflight"){
      // Read-only successful preflight. Does not reserve or create.
      return Response.json({ok:true,preflightPassed:true,
