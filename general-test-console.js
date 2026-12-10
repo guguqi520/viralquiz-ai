@@ -206,9 +206,8 @@ mount("receipt-readiness-check","receipt-readiness-status",async()=>{
      data?.production_checkout_enabled!==false||
      !Array.isArray(data.receipts))
    return "测试收据核验未完成。没有修改任何会员记录。";
-  if(data.receipts.length===0)
-   return "当前账号尚无符合要求的测试付款收据；正式 Premium 不会因此开放。";
   const labels={
+   general_pass_3d:"3 天体验卡",
    general_premium_monthly:"Premium 月卡",
    general_premium_annual:"Premium 年卡"
   };
@@ -227,6 +226,6 @@ mount("receipt-readiness-check","receipt-readiness-status",async()=>{
   const summary=eligibility
     ?"测试资格有效："+labels[data.test_candidate_plan]+"（仅限测试，不授予正式访问）"
     :"测试资格无效或已撤权；没有授予正式访问权限。";
-  return rows.join("\n")+"\n"+summary+"\n只读测试结果，不代表正式付款或公开会员权限。";
+  return (rows.length?rows.join("\n")+"\n":"")+summary+"\n只读测试结果，不代表正式付款或公开会员权限。";
  }finally{clearTimeout(timeout)}
 });
