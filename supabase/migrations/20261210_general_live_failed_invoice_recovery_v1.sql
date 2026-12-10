@@ -242,6 +242,88 @@ select p_user_id is not null
  );
 $function$;
 
+CREATE OR REPLACE FUNCTION general_billing.guard_live_verification_transition()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SET search_path TO ''
+AS $function$
+begin
+ if tg_table_name='live_customer_bindings' then
+  if new.provider_verified then
+   if current_user <> 'postgres' then raise exception 'Owner-only Stripe customer verification' using errcode='42501'; end if;
+   if not exists (select 1 from general_billing.live_fulfillment_attestations a
+      where a.user_id=new.user_id and a.stripe_customer_id=new.stripe_customer_id and a.kind='customer_verified')
+   then raise exception 'Missing independently verified customer attestation' using errcode='23514'; end if;
+  end if;
+ elsif tg_table_name='live_checkout_reservations' then
+  if new.customer_charge_authorized then
+   if current_user <> 'postgres' then raise exception 'Owner-only Stripe checkout authorization' using errcode='42501'; end if;
+   if not exists (select 1 from general_billing.live_fulfillment_attestations a
+     where a.user_id=new.user_id and a.stripe_customer_id=new.stripe_customer_id
+      and a.kind='order_authorized' and a.stripe_checkout_id=new.stripe_checkout_id)
+   then raise exception 'Missing independently verified order attestation' using errcode='23514'; end if;
+  end if;
+ elsif tg_table_name='live_membership_periods' then
+  if new.payment_verified or new.access_eligible then
+   if current_user <> 'postgres' then raise exception 'Owner-only live payment transition' using errcode='42501'; end if;
+   if not exists (select 1 from general_billing.live_fulfillment_attestations a
+     where a.user_id=new.user_id and a.stripe_customer_id=new.stripe_customer_id
+       and a.kind='paid'
+       and ((new.stripe_invoice_id is not null and a.stripe_invoice_id=new.stripe_invoice_id)
+         or (new.stripe_checkout_id is not null and a.stripe_checkout_id=new.stripe_checkout_id)))
+   then raise exception 'Missing independent paid-event attestation' using errcode='23514'; end if;
+  end if;
+  if new.access_eligible then
+   if new.payment_verified is not true then raise exception 'Unverified payment cannot grant access' using errcode='23514'; end if;
+   if not exists (select 1 from general_billing.live_customer_bindings b
+     where b.user_id=new.user_id and b.stripe_customer_id=new.stripe_customer_id
+       and b.provider_verified=true)
+   then raise exception 'Customer unverified' using errcode='23514'; end if;
+   if not exists (select 1 from general_billing.live_checkout_reservations r
+     where r.user_id=new.user_id and r.stripe_customer_id=new.stripe_customer_id
+       and r.plan_id=new.plan_id and r.customer_charge_authorized=true
+       and ((new.stripe_checkout_id is not null and r.stripe_checkout_id=new.stripe_checkout_id)
+         or (new.stripe_subscription_id is not null and r.stripe_subscription_id=new.stripe_subscription_id)))
+   then raise exception 'Order not authorized' using errcode='23514'; end if;
+   if exists (select 1 from general_billing.live_membership_suppressions s
+      where s.user_id=new.user_id and s.stripe_customer_id=new.stripe_customer_id
+        and ((s.stripe_checkout_id is not null and s.stripe_checkout_id=new.stripe_checkout_id)
+        or (s.stripe_subscription_id is not null and s.stripe_subscription_id=new.stripe_subscription_id)
+        or (s.stripe_invoice_id is not null and s.stripe_invoice_id=new.stripe_invoice_id))
+        and not (
+          s.suppression_reason='failed_renewal'
+          and s.stripe_invoice_id=new.stripe_invoice_id
+          and exists (
+            select 1
+            from general_billing.live_failed_invoice_recoveries r
+            join general_billing.live_webhook_receipts e
+              on e.stripe_event_id=r.stripe_paid_event_id
+            join general_billing.live_fulfillment_attestations a
+              on a.stripe_event_id=e.stripe_event_id
+             and a.kind='paid'
+             and a.evidence_sha256=e.evidence_sha256
+             and a.user_id=new.user_id
+             and a.stripe_customer_id=new.stripe_customer_id
+             and a.stripe_invoice_id=new.stripe_invoice_id
+            where r.stripe_failed_event_id=s.stripe_event_id
+              and r.user_id=new.user_id
+              and r.stripe_customer_id=new.stripe_customer_id
+              and r.stripe_invoice_id=new.stripe_invoice_id
+              and e.event_type='invoice.paid'
+              and e.verified_livemode=true
+              and e.processing_state in ('pending_verification','verified')
+              and e.provider_object_id=new.stripe_invoice_id
+              and e.subject_user_id=new.user_id
+          )
+        ))
+   then raise exception 'Suppressed membership cannot be enabled' using errcode='23514'; end if;
+  end if;
+ end if;
+ return new;
+end $function$;
+
+REVOKE ALL ON FUNCTION general_billing.guard_live_verification_transition()
+ FROM PUBLIC,anon,authenticated,service_role;
 REVOKE ALL ON FUNCTION general_billing.finalize_attested_paid_period_v1(text,uuid)
  FROM PUBLIC,anon,authenticated,service_role;
 REVOKE ALL ON FUNCTION general_billing.live_general_entitlement_check_v1(uuid)
