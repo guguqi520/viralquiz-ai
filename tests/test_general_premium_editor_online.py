@@ -95,6 +95,46 @@ class PremiumOnlineEditorTests(unittest.TestCase):
         r=subprocess.run(["node","--check",str(JS)],capture_output=True,text=True,check=False)
         self.assertEqual(r.returncode,0,r.stderr)
 
+    def test_batch_qa_is_explicit_owner_attestation_and_never_auto_publish(self):
+        html=self.html
+        script=self.js
+        for marker in ('id="bulk-panel"', 'id="bulk-page"', 'id="bulk-all"',
+                       'id="bulk-clear"', 'id="bulk-sign"', 'id="bulk-note"',
+                       'id="bulk-attest"', 'id="bulk-summary"'):
+            self.assertIn(marker,html)
+        for key in ("fact_check","translation_check","answer_check",
+                    "source_check","play_value_check"):
+            self.assertIn('data-bulk-check="'+key+'"',html)
+        self.assertIn("const BULK_MAX=1000;",script)
+        self.assertIn("cursor<BULK_MAX",script)
+        self.assertIn("i+=100",script)
+        self.assertIn("window.confirm(",script)
+        self.assertIn("batchChecked()",script)
+        self.assertIn("notes",script)
+        self.assertIn("审核结论",script)
+        self.assertIn("content_sha256:q.snapshot_sha256",script)
+        self.assertIn("bulkSelected.delete(q.question_id)",script)
+        self.assertNotIn("setInterval(",script)
+        self.assertNotIn("innerHTML",script)
+
+    def test_member_launch_requires_server_side_preflight_not_a_frontend_flag(self):
+        from pathlib import Path
+        sql=(ROOT/"supabase/migrations/20261210_general_premium_release_preflight_ui.sql").read_text(encoding="utf-8")
+        self.assertIn('id="release-panel"',self.html)
+        self.assertIn('id="release-check"',self.html)
+        self.assertIn('id="publish-premium" type="button" disabled',self.html)
+        self.assertIn('action:"release_status"',self.js)
+        self.assertIn('data.can_publish!==false',self.js)
+        self.assertIn('$("publish-premium").disabled=true',self.js)
+        self.assertIn("SECURITY DEFINER",sql)
+        self.assertIn("can_publish',false",sql)
+        self.assertIn("publication_executed',false",sql)
+        self.assertIn("FROM PUBLIC,anon,authenticated,service_role",sql)
+        self.assertIn("TO service_role",sql)
+        self.assertIn("premium_editor",sql)
+        self.assertNotIn("UPDATE general_content.questions",sql)
+        self.assertNotIn("GRANT EXECUTE ON FUNCTION public.vq_premium_release_preflight_v1(uuid)\n TO authenticated",sql)
+
     def test_private_reject_ledger_and_question_status_remain_hidden(self):
         self.assertIn('CREATE TABLE general_content.editorial_rejections_v1',self.sql)
         self.assertIn('REVOKE ALL ON general_content.editorial_rejections_v1',self.sql)
