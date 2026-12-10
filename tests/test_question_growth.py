@@ -329,6 +329,41 @@ class CandidateValidation(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Exactly 50"):
             qg.assess_batch(batch, "premium", [], qg.load_config())
 
+    def test_private_premium_small_batch_requires_all_rows_to_pass(self):
+        batch = self.make_batch("premium")
+        batch["questions"] = batch["questions"][:10]
+        with self.assertRaisesRegex(ValueError, "Exactly 50"):
+            qg.assess_batch(batch, "premium", [], qg.load_config())
+        passed = qg.assess_batch(batch, "premium", [], qg.load_config(),
+                                 private_small_batch=True)
+        self.assertEqual(passed["submitted"], 10)
+        self.assertEqual(passed["structurally_accepted"], 10)
+        self.assertTrue(passed["passes_heuristic_gate"], passed)
+        self.assertTrue(passed["private_small_batch"])
+        self.assertFalse(passed["published"])
+        self.assertFalse(passed["database_written"])
+        self.assertTrue(passed["requires_human_fact_source_and_engagement_review"])
+        batch["questions"][2]["sources"] = []
+        failed = qg.assess_batch(batch, "premium", [], qg.load_config(),
+                                 private_small_batch=True)
+        self.assertEqual(failed["structurally_accepted"], 9)
+        self.assertFalse(failed["passes_heuristic_gate"])
+        self.assertEqual(failed["rejection_codes"]["missing_source_urls"], 1)
+
+    def test_private_small_gate_never_weakens_free_or_allows_adult(self):
+        free_batch = self.make_batch("free")
+        free_batch["questions"] = free_batch["questions"][:10]
+        with self.assertRaisesRegex(ValueError, "Exactly 50"):
+            qg.assess_batch(free_batch, "free", [], qg.load_config(),
+                            private_small_batch=True)
+        premium = self.make_batch("premium")
+        premium["questions"] = premium["questions"][:10]
+        premium["questions"][0]["audience_tag"] = "adult_18_plus"
+        report = qg.assess_batch(premium, "premium", [], qg.load_config(),
+                                 private_small_batch=True)
+        self.assertFalse(report["passes_heuristic_gate"])
+        self.assertIn("invalid_premium_audience", report["rejection_codes"])
+
     def test_quality_gate_cannot_be_used_as_final_approval(self):
         result = qg.assess_batch(self.make_batch(), "free", [], qg.load_config())
         self.assertTrue(result["requires_human_fact_source_and_engagement_review"])
