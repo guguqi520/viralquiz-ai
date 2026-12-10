@@ -1,44 +1,311 @@
-/** Stripe LIVE ordinary Premium webhook transport shell — deliberately NON-FULFILLING.
- * Real money cannot be collected until a separate signed-event processing worker
- * atomically writes verified memberships AND revocations. This staging receiver
- * does not acknowledge payment/cancellation events and cannot unlock anything.
- */
 import Stripe from "npm:stripe@22.0.0";
-import {directLiveEvent,readSignedBody,LIVE_ACCOUNT} from "./transport.ts";
-const accountId=LIVE_ACCOUNT;
-const headers={"Cache-Control":"no-store","Content-Type":"text/plain"};
-const result=(text:string,status:number)=>new Response(text,{status,headers});
+const ACCOUNT="acct_1Ujciy6Y3OnFo1tH";
+const BASE="https://trfnodkchvztuomvvtkm.supabase.co";
+const MAX=262144;
+const reply=(message:string,status:number)=>{ if(status>=400) console.error("VQ_WEBHOOK_DIAGNOSTIC_STATUS",status,message); return new Response(message,{status,headers:{"Content-Type":"text/plain","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}}); };
+function dbKey(){
+ try{const o=JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS")??"{}");if(typeof o.default==="string"&&o.default.startsWith("sb_secret_"))return o.default;}catch{}
+ const x=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")??"";
+ if(x.startsWith("eyJ"))return x;
+ throw Error("missing_server_key");
+}
+async function rpc(name:string,payload:Record<string,unknown>){
+ const key=dbKey();
+ const res=await fetch(BASE+"/rest/v1/rpc/"+name,{
+  method:"POST",redirect:"error",cache:"no-store",
+  headers:{"apikey":key,"Authorization":"Bearer "+key,"Content-Type":"application/json"},
+  body:JSON.stringify(payload)
+ });
+ if(!res.ok)throw Error("database_rpc_failed");
+ return await res.json();
+}
+const id=(x:unknown,prefix:string)=>typeof x==="string"&&new RegExp("^"+prefix+"[A-Za-z0-9]+$").test(x)?x:null;
+const str=(x:unknown)=>typeof x==="string"?x:null;
 Deno.serve(async(req:Request)=>{
- if(req.method!=="POST")return result("Method not allowed",405);
- // No diagnostic can be invoked with a browser or unsigned POST.
- const key=Deno.env.get("GENERAL_STRIPE_LIVE_SECRET_KEY")??"";
+ if(req.method!=="POST")return reply("Method not allowed",405);
  const secret=Deno.env.get("GENERAL_STRIPE_LIVE_WEBHOOK_SECRET")??"";
- if(!key.startsWith("sk_live_")||!secret.startsWith("whsec_"))
-  return result("Live credentials not provisioned",503);
- if(Deno.env.get("GENERAL_LIVE_WEBHOOK_DIAGNOSTICS_ENABLED")!=="true")
-  return result("Live billing intake disabled",503);
- const signature=req.headers.get("stripe-signature");
- if(!signature)return result("Invalid signature",400);
- const body=await readSignedBody(req);
- if(!body.ok)return result("Payload rejected",body.status);
- const raw=body.raw;
+ const key=Deno.env.get("GENERAL_STRIPE_LIVE_SECRET_KEY")??"";
+ if(!secret.startsWith("whsec_")||!(key.startsWith("sk_live_")||key.startsWith("rk_live_")))return reply("Live credentials unavailable",503);
+ if(Deno.env.get("GENERAL_LIVE_WEBHOOK_DIAGNOSTICS_ENABLED")!=="true")return reply("Live billing intake disabled",503);
+ const len=Number(req.headers.get("content-length")??"0");
+ if(!Number.isSafeInteger(len)||len<0||len>MAX)return reply("Payload rejected",413);
+ const sig=req.headers.get("stripe-signature");
+ if(!sig)return reply("Signature missing",400);
+ let raw:string;
+ try{raw=await req.text();if(new TextEncoder().encode(raw).length>MAX)return reply("Payload rejected",413);}catch{return reply("Invalid payload",400)}
  const stripe=new Stripe(key);
  let event:Stripe.Event;
+ try{event=await stripe.webhooks.constructEventAsync(raw,sig,secret,undefined,Stripe.createSubtleCryptoProvider());}
+ catch{return reply("Bad Stripe signature",400)}
+ if(event.livemode!==true||!id(event.id,"evt_"))return reply("Wrong event mode",403);
+ try{const account=await stripe.accounts.retrieve();if(account.id!==ACCOUNT)return reply("Wrong merchant",403)}
+ catch{return reply("Merchant verification unavailable",503)}
+ if(event.type==="customer.created"&&event.data.object?.object==="customer")
+   return reply("Authenticated transport only; no entitlement issued",200);
+ // Initial subscription Checkout only establishes immutable ownership;
+ // invoice.paid performs the separate verified payment fulfillment.
+ if(event.type==="checkout.session.completed"){
+  const source=event.data.object as Stripe.Checkout.Session;
+  if(source.mode==="subscription"){
+   try{
+    const checkout=id(source.id,"cs_live_");
+    if(!checkout)return reply("Checkout ID invalid",503);
+    const session=await stripe.checkout.sessions.retrieve(checkout);
+    const customer=id(session.customer,"cus_");
+    const subscription=id(session.subscription,"sub_");
+    if(!customer||!subscription||session.livemode!==true||
+       session.mode!=="subscription"||session.status!=="complete"||
+       typeof session.client_reference_id!=="string")return reply("Incomplete subscription Checkout",503);
+    const items=await stripe.checkout.sessions.listLineItems(checkout,{limit:3});
+    if(items.has_more||items.data.length!==1||items.data[0].quantity!==1)
+      return reply("Invalid subscription Checkout lines",503);
+    const price=items.data[0].price?.id;
+    const plan=price==="price_1Ukjbn6Y3OnFo1tHtILgD77t"?"general_premium_monthly":
+      price==="price_1Ukjbp6Y3OnFo1tHLn93KS8w"?"general_premium_annual":null;
+    if(!plan)return reply("Unsupported subscription price",503);
+    const binding=await rpc("vq_live_pending_order_lookup_v1",{
+      p_customer:customer,p_checkout:checkout,p_subscription:null
+    }) as Record<string,unknown>;
+    if(binding.ok!==true||binding.adult_access!==false||
+      binding.plan_id!==plan||binding.price_id!==price||
+      binding.user_id!==session.client_reference_id||binding.checkout_id!==checkout)
+      return reply("Unbound subscription Checkout",503);
+    const bound=await rpc("vq_live_subscription_checkout_bind_v1",{
+      p_event_id:event.id,p_created:new Date(event.created*1000).toISOString(),
+      p_user:binding.user_id,p_customer:customer,p_plan:plan,p_price:price,
+      p_checkout:checkout,p_subscription:subscription
+    });
+    if(bound==="binding_staged_no_access"||bound==="already_bound_no_access")
+      return reply("Subscription Checkout owner durably bound; awaiting paid invoice",200);
+    return reply("Subscription binding unconfirmed",503);
+   }catch{return reply("Subscription binding unavailable; retry",503)}
+  }
+ }
+
+ // A Checkout completed before asynchronous settlement is not a paid purchase.
+ // Use the signed event snapshot, not a later reread that might have changed to paid.
+ if(event.type==="checkout.session.completed"){
+  const snapshot=event.data.object as Stripe.Checkout.Session;
+  if(snapshot.mode==="payment"&&snapshot.payment_status!=="paid")
+   return reply("Checkout pending; awaiting signed async payment succeeded",200);
+ }
+
+ // Validate and durably STAGE verified positive payments, but never acknowledge delivery.
+ // Stripe will retry until the independent fulfillment worker can grant access atomically.
+ if(event.type==="checkout.session.completed"||event.type==="checkout.session.async_payment_succeeded"||event.type==="invoice.paid"){
+  try{
+   let customer:string|null=null,checkout:string|null=null,subscription:string|null=null;
+   let invoice:string|null=null,price:string|null=null,from=0,to=0;
+   let plan:string|null=null;
+   if(event.type==="invoice.paid"){
+    const obj=event.data.object as Stripe.Invoice;
+    invoice=id(obj.id,"in_"); if(!invoice)return reply("Invoice not identifiable",503);
+    const paid=await stripe.invoices.retrieve(invoice,{expand:["lines.data.price"]});
+    if(paid.livemode!==true||paid.status!=="paid"||paid.paid!==true||!paid.amount_paid||paid.amount_paid<=0)
+       return reply("Invoice is not a verified paid invoice",503);
+    customer=id(paid.customer,"cus_");
+    const rec=paid as unknown as {parent?:{subscription_details?:{subscription?:unknown}},subscription?:unknown};
+    subscription=id(rec.parent?.subscription_details?.subscription??rec.subscription,"sub_");
+    const lines=paid.lines?.data??[];
+    if(lines.length!==1||!lines[0]?.price?.id)return reply("Ambiguous invoice line items",503);
+    price=lines[0].price.id;
+    plan=price==="price_1Ukjbn6Y3OnFo1tHtILgD77t"?"general_premium_monthly":
+      price==="price_1Ukjbp6Y3OnFo1tHLn93KS8w"?"general_premium_annual":null;
+    from=lines[0].period?.start??0;to=lines[0].period?.end??0;
+    if(!customer||!subscription||!plan||!from||!to||to<=from)return reply("Invoice evidence incomplete",503);
+    const sub=await stripe.subscriptions.retrieve(subscription);
+    if(sub.livemode!==true||sub.customer!==customer)return reply("Subscription customer mismatch",503);
+   }else{
+    const obj=event.data.object as Stripe.Checkout.Session;
+    checkout=id(obj.id,"cs_live_");if(!checkout)return reply("Checkout not identifiable",503);
+    const session=await stripe.checkout.sessions.retrieve(checkout);
+    if(session.livemode!==true||session.mode!=="payment"||session.payment_status!=="paid"||
+       session.status!=="complete")return reply("Checkout not paid",503);
+    customer=id(session.customer,"cus_");
+    const items=await stripe.checkout.sessions.listLineItems(checkout,{limit:3});
+    if(items.has_more||items.data.length!==1||items.data[0].quantity!==1||
+       items.data[0].price?.id!=="price_1Ukjbl6Y3OnFo1tHua6zVpMY")
+       return reply("Checkout price mismatch",503);
+    plan="general_pass_3d";price="price_1Ukjbl6Y3OnFo1tHua6zVpMY";
+    from=event.type==="checkout.session.async_payment_succeeded"?event.created:session.created;
+    to=from+72*3600;
+    if(!customer||!from)return reply("Checkout customer not bound",503);
+   }
+   if(event.type==="invoice.paid" && subscription && invoice && plan &&
+      Deno.env.get("GENERAL_LIVE_FULFILLMENT_VERIFIED")==="true"){
+      const expectedAmount=plan==="general_premium_monthly"?999:7999;
+      const verifiedInvoice=await stripe.invoices.retrieve(invoice);
+      const sessions=await stripe.checkout.sessions.list({subscription,limit:3});
+      const matches=sessions.data.filter(x=>
+       x.livemode===true&&x.mode==="subscription"&&x.status==="complete"&&
+       x.customer===customer&&x.subscription===subscription&&x.client_reference_id);
+      if(sessions.has_more||matches.length!==1||verifiedInvoice.customer!==customer||
+         verifiedInvoice.currency!=="aud"||verifiedInvoice.amount_paid!==expectedAmount||
+         verifiedInvoice.status!=="paid"||verifiedInvoice.paid!==true)
+        return reply("Subscription invoice or original checkout is not independently verified",503);
+      const original=matches[0];
+      const lookup=await rpc("vq_live_pending_order_lookup_v1",{
+        p_customer:customer,p_checkout:original.id,p_subscription:null
+      }) as Record<string,unknown>;
+      if(lookup.ok!==true||lookup.adult_access!==false||lookup.plan_id!==plan||
+         lookup.price_id!==price||lookup.user_id!==original.client_reference_id||
+         lookup.checkout_id!==original.id)
+        return reply("Subscription reservation does not match signed invoice",503);
+      const done=await rpc("vq_live_fulfill_subscription_v1",{
+         p_event_id:event.id,p_event_created:new Date(event.created*1000).toISOString(),
+         p_user_id:lookup.user_id,p_customer:customer,p_checkout:original.id,
+         p_subscription:subscription,p_invoice:invoice,p_plan:plan,p_price:price,
+         p_period_start:new Date(from*1000).toISOString(),
+         p_period_end:new Date(to*1000).toISOString()
+      }) as Record<string,unknown>;
+      if(done.ok===true&&done.fulfilled===true&&done.adult_access===false)
+         return reply("Verified subscription invoice durably fulfilled",200);
+      return reply("Subscription fulfillment not confirmed",503);
+   }
+   const binding=await rpc("vq_live_pending_order_lookup_v1",{
+     p_customer:customer,p_checkout:checkout,p_subscription:subscription
+   }) as Record<string,unknown>;
+   if(binding.ok!==true||binding.plan_id!==plan||binding.price_id!==price||
+      binding.adult_access!==false||typeof binding.user_id!=="string")
+      return reply("Payment owner not independently bound",503);
+   const staged=await rpc("vq_live_staging_gateway_v1",{
+    p_event_id:event.id,p_event_type:event.type,p_created_at:new Date(event.created*1000).toISOString(),
+    p_user_id:binding.user_id,p_customer:customer,p_plan:plan,p_price:price,
+    p_checkout:checkout,p_subscription:subscription,p_invoice:invoice,
+    p_start:new Date(from*1000).toISOString(),p_end:new Date(to*1000).toISOString(),p_reason:null
+   });
+   if(!["period_staged_no_access","period_staged_suppressed","already_staged"].includes(String(staged)))
+      return reply("Payment staging failed",503);
+   // The three-day pass is the only plan with an independently staged,
+   // atomic fulfillment function. All subscription events stay non-fulfilling.
+   if((event.type==="checkout.session.completed"||event.type==="checkout.session.async_payment_succeeded")&&plan==="general_pass_3d"&&checkout&&
+      Deno.env.get("GENERAL_LIVE_FULFILLMENT_VERIFIED")==="true"){
+     const session=await stripe.checkout.sessions.retrieve(checkout);
+     if(session.livemode!==true||session.payment_status!=="paid"||
+       session.amount_total!==299||session.currency!=="aud"||
+       session.client_reference_id!==binding.user_id||
+       session.customer!==customer)return reply("Checkout payment identity mismatch",503);
+     const done=await rpc("vq_live_fulfill_3day_v2",{
+       p_event_id:event.id,
+       p_event_created:new Date(event.created*1000).toISOString(),
+       p_user_id:binding.user_id,p_customer:customer,p_checkout:checkout,
+       p_period_start:new Date((event.type==="checkout.session.async_payment_succeeded"?event.created:from)*1000).toISOString(),
+       p_event_type:event.type
+     }) as Record<string,unknown>;
+     if(done.ok===true&&done.fulfilled===true&&done.adult_access===false)
+       return reply("Paid three-day membership durably fulfilled",200);
+   }
+   return reply("Payment staged; verified fulfillment not released for this plan",503);
+  }catch{return reply("Live payment verification unavailable; retry",503)}
+ }
+
+ // Refund/dispute suppression: reconcile a live Charge to its exact invoice or one-time Checkout.
+ if(event.type==="charge.refunded"||event.type==="charge.dispute.created"){
+  try{
+   const source=event.data.object as Record<string,unknown>;
+   const chargeId=event.type==="charge.refunded"?id(source.id,"ch_"):id(source.charge,"ch_");
+   if(!chargeId)return reply("Charge reference unavailable",503);
+   const charge=await stripe.charges.retrieve(chargeId);
+   if(charge.livemode!==true||charge.customer===null)return reply("Charge not live or unbound",503);
+   if(event.type==="charge.refunded"&&!charge.refunded)return reply("Stripe charge has not been refunded",503);
+   if(event.type==="charge.dispute.created"&&!charge.disputed)return reply("Stripe dispute not confirmed",503);
+   const customer=id(charge.customer,"cus_");
+   const pi=id(charge.payment_intent,"pi_");
+   if(!customer||!pi)return reply("Charge customer or payment intent missing",503);
+   let checkout:string|null=null,invoice:string|null=null,subscription:string|null=null;
+   // The modern InvoicePayment resource is authoritative for linking a
+   // refunded/disputed PaymentIntent to a subscription invoice.
+   const associations=await stripe.invoicePayments.list({
+     payment:{type:"payment_intent",payment_intent:pi},limit:2
+   });
+   if(associations.has_more||associations.data.length>1)
+     return reply("Ambiguous invoice payment association",503);
+   if(associations.data.length===1){
+     const record=associations.data[0];
+     invoice=id(record.invoice,"in_");
+     if(!invoice||record.payment?.type!=="payment_intent")
+       return reply("Invoice payment association incomplete",503);
+     const inv=await stripe.invoices.retrieve(invoice);
+     if(inv.livemode!==true||inv.customer!==customer)
+       return reply("Invoice payment customer mismatch",503);
+     const rel=inv as unknown as {
+       parent?:{subscription_details?:{subscription?:unknown}},
+       subscription?:unknown
+     };
+     subscription=id(rel.parent?.subscription_details?.subscription??rel.subscription,"sub_");
+     if(!subscription)return reply("Subscription reference unavailable",503);
+     const sub=await stripe.subscriptions.retrieve(subscription);
+     if(sub.livemode!==true||sub.customer!==customer)
+       return reply("Subscription refund customer mismatch",503);
+   }else{
+     const matches=await stripe.checkout.sessions.list({payment_intent:pi,limit:2});
+     if(matches.has_more||matches.data.length!==1)
+       return reply("Unmatched or ambiguous one-time Checkout",503);
+     const sess=matches.data[0];
+     checkout=id(sess.id,"cs_live_");
+     if(!checkout||sess.livemode!==true||sess.customer!==customer||sess.mode!=="payment")
+       return reply("One-time Checkout ownership mismatch",503);
+   }
+   const binding=await rpc("vq_live_order_binding_lookup_v1",{
+    p_customer:customer,p_checkout:checkout,p_subscription:subscription
+   }) as Record<string,unknown>;
+   if(binding.ok!==true||typeof binding.user_id!=="string"||
+     binding.adult_access!==false||binding.checkout_id!==undefined&&checkout&&binding.checkout_id!==checkout)
+    return reply("Charge not linked to verified member",503);
+   const result=await rpc("vq_live_staging_gateway_v1",{
+    p_event_id:event.id,p_event_type:event.type,
+    p_created_at:new Date(event.created*1000).toISOString(),
+    p_user_id:binding.user_id,p_customer:customer,
+    p_plan:null,p_price:null,p_checkout:checkout,p_subscription:null,p_invoice:invoice,
+    p_start:null,p_end:null,p_reason:event.type==="charge.refunded"?"refund":"dispute"
+   });
+   if(result!=="suppression_staged"&&result!=="already_staged")return reply("Revocation staging unavailable",503);
+   return reply("Signed revocation staged; no entitlement granted",200);
+  }catch{return reply("Refund/dispute reconciliation unavailable; retry",503)}
+ }
+
+ // Never acknowledge billable events unless ownership is independently validated and a durable negative event is staged.
+ // Positive checkout/invoice payments remain non-fulfilling and must be retried after a separate production cutover.
+ if(event.type!=="customer.subscription.deleted"&&event.type!=="invoice.payment_failed")
+   return reply("Fulfillment not enabled; retry event",503);
  try{
-  event=await stripe.webhooks.constructEventAsync(raw,signature,secret,
-   undefined,Stripe.createSubtleCryptoProvider());
- }catch{return result("Invalid signature",400)}
- if(event.livemode!==true||typeof event.id!=="string"||
-    !/^evt_[A-Za-z0-9]+$/.test(event.id)||!directLiveEvent(event))
-  return result("Wrong event mode",403);
- // Validate the live secret belongs to the intended merchant before any 2xx.
- let merchantId:string|undefined;
- try{merchantId=(await stripe.accounts.retrieve(null)).id}catch{return result("Merchant verification unavailable",503)}
- if(merchantId!==accountId)return result("Wrong Stripe merchant",403);
- // An independently signed non-billable event is usable for transport checks.
- if(event.type==="customer.created"&&event.data?.object?.object==="customer")
-  return result("Live transport authenticated; no payment processed",200);
- // Without an atomic durable processor, 2xx would cause Stripe to stop retries
- // even though no one was granted the purchased access. Never do that.
- return result("Live fulfillment worker not enabled; retry event",503);
+  let customer:string|null=null,subscription:string|null=null,invoiceId:string|null=null,reason:string;
+  if(event.type==="customer.subscription.deleted"){
+   const sub=event.data.object as Stripe.Subscription;
+   subscription=id(sub.id,"sub_");
+   customer=id(sub.customer,"cus_");
+   reason="cancellation";
+  }else{
+   const eventInvoice=event.data.object as Stripe.Invoice;
+   invoiceId=id(eventInvoice.id,"in_");
+   if(!invoiceId)return reply("Failed renewal invoice missing",503);
+   const verifiedInvoice=await stripe.invoices.retrieve(invoiceId);
+   if(verifiedInvoice.livemode!==true||verifiedInvoice.status==="paid")
+      return reply("Failed renewal invoice not independently verified",503);
+   const details=verifiedInvoice as unknown as {
+    parent?:{subscription_details?:{subscription?:unknown}},subscription?:unknown
+   };
+   subscription=id(details.parent?.subscription_details?.subscription??details.subscription,"sub_");
+   customer=id(verifiedInvoice.customer,"cus_");
+   reason="failed_renewal";
+  }
+  if(!customer||!subscription)return reply("Unverifiable subscription binding",503);
+  // Re-read the live Stripe subscription, rather than trusting client metadata or an unbound event object.
+  const verified=await stripe.subscriptions.retrieve(subscription);
+  if(verified.livemode!==true||verified.customer!==customer)return reply("Stripe subscription mismatch",503);
+  const binding=await rpc("vq_live_order_binding_lookup_v1",{p_customer:customer,p_checkout:null,p_subscription:subscription}) as Record<string,unknown>;
+  if(binding.ok!==true||binding.subscription_id!==subscription||binding.adult_access!==false||
+     typeof binding.user_id!=="string")return reply("Unbound membership event",503);
+  const when=new Date(event.created*1000).toISOString();
+  const staged=await rpc("vq_live_staging_gateway_v1",{
+   p_event_id:event.id,p_event_type:event.type,p_created_at:when,p_user_id:binding.user_id,
+   p_customer:customer,p_plan:null,p_price:null,p_checkout:null,
+   p_subscription:reason==="cancellation"?subscription:null,
+   p_invoice:reason==="failed_renewal"?invoiceId:null,
+   p_start:null,p_end:null,p_reason:reason
+  });
+  if(staged!=="suppression_staged"&&staged!=="already_staged")return reply("Durable staging not confirmed",503);
+  // No positive entitlement, release switch, or live checkout changes here.
+  return reply("Revocation evidence durably staged",200);
+ }catch{return reply("Live event reconciliation unavailable; retry",503)}
 });
