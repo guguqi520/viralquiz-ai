@@ -29,20 +29,20 @@ class LiveSubscriptionOwnerCrosscheckTests(unittest.TestCase):
    'Subscription or customer ownership not independently verified',
    'vq_live_pending_order_lookup_v1',
    'lookup.user_id!==original.client_reference_id',
-   'vq_live_fulfill_subscription_v1',
+   'vq_live_public_fulfill_subscription_v1',
   ):
    self.assertIn(key,EDGE)
   start=EDGE.index('const subscriptionObject=await stripe.subscriptions.retrieve(subscription)')
   cross=EDGE.index('return reply("Subscription or customer ownership not independently verified",503)',start)
   lookup=EDGE.index('const lookup=await rpc("vq_live_pending_order_lookup_v1"',start)
-  fulfilled=EDGE.index('const done=await rpc("vq_live_fulfill_subscription_v1"',start)
+  fulfilled=EDGE.index('const done=await rpc("vq_live_public_fulfill_subscription_v1"',start)
   self.assertLess(start,cross)
   self.assertLess(cross,lookup)
   self.assertLess(lookup,fulfilled)
  def test_original_signature_and_release_checks_remain(self):
   for key in (
    'GENERAL_LIVE_WEBHOOK_DIAGNOSTICS_ENABLED',
-   'GENERAL_LIVE_FULFILLMENT_VERIFIED',
+   'launch.fulfillment_authorized!==true',
    'constructEventAsync(raw,sig,secret',
    'event.livemode!==true',
    'stripe.accounts.retrieve(null)',

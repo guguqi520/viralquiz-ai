@@ -17,7 +17,8 @@ const subs={object:"list",has_more:false,data:[recurring]};
 const portal={
  id:configurationId,object:"billing_portal.configuration",livemode:true,active:true,
  default_return_url:"https://playviralquiz.com/member-login.html",
- business_profile:{privacy_policy_url:"https://playviralquiz.com/privacy.html"},
+ business_profile:{privacy_policy_url:"https://playviralquiz.com/privacy.html",
+  terms_of_service_url:"https://playviralquiz.com/premium-billing-terms.html"},
  features:{invoice_history:{enabled:true},payment_method_update:{enabled:true},
  subscription_cancel:{enabled:true,mode:"at_period_end"},
  subscription_update:{enabled:false}}
@@ -77,6 +78,7 @@ Deno.test("portal must reject immediate cancellations and price switching",()=>{
  {...portal,features:{...portal.features,invoice_history:{enabled:false}}},
  {...portal,default_return_url:"https://evil.example/"},
  {...portal,business_profile:{privacy_policy_url:"https://evil.example/privacy"}},
+ {...portal,business_profile:{...portal.business_profile,terms_of_service_url:"https://evil.example/terms"}},
  ]){
   check(!validPortalConfig(bad,configurationId),"unsafe portal accepted");
  }

@@ -1,4 +1,4 @@
-"""Verify proposed ordinary pricing remains independently usable without adult content or checkout."""
+"""Verify released ordinary pricing uses authenticated checkout without retired content."""
 from pathlib import Path
 import json
 import unittest
@@ -13,9 +13,9 @@ class GeneralPlanIsolationTests(unittest.TestCase):
     def test_general_tiers_are_never_adult_bundles(self):
         cfg = json.loads((ROOT / "general-plans.json").read_text())
         self.assertEqual(cfg["currency"], "AUD")
-        self.assertEqual(cfg["status"], "planned_not_for_sale")
-        self.assertIs(cfg["checkout_enabled"], False)
-        self.assertIs(cfg["production_billing_enabled"], False)
+        self.assertEqual(cfg["status"], "available")
+        self.assertIs(cfg["checkout_enabled"], True)
+        self.assertIs(cfg["production_billing_enabled"], True)
         self.assertIs(cfg["adult_entitlements_included"], False)
         self.assertEqual([p["id"] for p in cfg["plans"]], [
             "general_pass_3d", "general_premium_monthly", "general_premium_annual"])
@@ -26,25 +26,26 @@ class GeneralPlanIsolationTests(unittest.TestCase):
         self.assertTrue(all(p["billing"] == "recurring" for p in cfg["plans"][1:]))
         self.assertNotIn("stripe_price_id", json.dumps(cfg))
 
-    def test_pricing_preview_is_public_but_never_checkout(self):
+    def test_public_prices_use_authentication_and_explicit_checkout_choice(self):
         html = (ROOT / "plans.html").read_text()
-        self.assertIn("Coming soon — not available to buy yet.", html)
-        self.assertIn("A$2.99", html)
-        self.assertIn("A$9.99", html)
-        self.assertIn("A$79.99", html)
+        code = (ROOT / "general-live-plans.js").read_text()
+        for price in ("A$2.99", "A$9.99", "A$79.99"):
+            self.assertIn(price, html)
         self.assertEqual(html.count('class="plan-choice"'), 3)
         for plan in ("general_pass_3d", "general_premium_monthly", "general_premium_annual"):
             self.assertIn(f'data-plan="{plan}"', html)
-        self.assertIn('document.querySelectorAll(".plan-choice")', html)
-        self.assertIn("next.value=plan;", html)
-        self.assertIn("Purchases are not enabled.", html)
-        self.assertIn("Not yet. Plans shown here are previews;", html)
-        self.assertNotIn("createCheckoutSession(", html)
-        self.assertNotIn("checkout.stripe.com", html)
+        self.assertIn('src="general-live-plans.js?v=1"', html)
+        self.assertIn('id="checkout-terms" required', html)
+        self.assertIn('id="checkout-submit" type="submit" disabled', html)
+        self.assertIn('"/functions/v1/general-live-checkout"', code)
+        self.assertIn('"Authorization":"Bearer "+bearer', code)
+        self.assertNotIn("buy.stripe.com", html+code)
         self.assertNotIn("18+", html)
         self.assertNotIn("adult", html.lower())
         self.assertTrue(build_site.public_file(ROOT / "plans.html"))
         self.assertTrue(build_site.public_file(ROOT / "general-plans.json"))
+        self.assertTrue(build_site.public_file(ROOT / "general-live-plans.js"))
+        self.assertIn("general-live-plans.js", build_site.VERIFY_FILES)
 
     def test_homepage_promotes_only_regular_premium(self):
         home = (ROOT / "index.html").read_text()

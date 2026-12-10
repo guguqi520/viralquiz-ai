@@ -28,14 +28,14 @@ class LiveInvoiceLineCoverageTests(unittest.TestCase):
   for x in required:self.assertIn(x,EDGE)
   start=EDGE.index('if(event.type==="invoice.paid"){')
   guard=EDGE.index('paid.lines?.has_more!==false',start)
-  fulfil=EDGE.index('const done=await rpc("vq_live_fulfill_subscription_v1"',start)
+  fulfil=EDGE.index('const done=await rpc("vq_live_public_fulfill_subscription_v1"',start)
   self.assertLess(start,guard)
   self.assertLess(guard,fulfil)
  def test_signed_live_identity_and_release_guards_unchanged(self):
   for x in (
    "constructEventAsync(raw,sig,secret",
    "GENERAL_LIVE_WEBHOOK_DIAGNOSTICS_ENABLED",
-   "GENERAL_LIVE_FULFILLMENT_VERIFIED",
+   "launch.fulfillment_authorized!==true",
    'event.livemode!==true',
    "subscriptionObject.metadata?.viralquiz_plan_id!==plan",
    "vq_live_pending_order_lookup_v1",

@@ -30,7 +30,7 @@
     "stripe_live_webhook_event_count": 8,
     "signed_published_premium_questions": 1054,
     "real_paid_member_acceptance_verified": false,
-    "merchant_company_verification_complete": false,
+    "merchant_company_verification_complete": true,
     "stripe_au_tax_registration_id": "taxreg_1Ul8At6Y3OnFo1tHIreoLxM6",
     "stripe_au_tax_registration_status": "active",
     "premium_product_tax_code": "txcd_10000000",
@@ -93,5 +93,5 @@
     "privacy_terms_refund_consent_reviewed": false,
     "rollback_and_monitoring_verified": false
   },
-  "note": "10 December 2026: the owner confirmed ROLY-POLIES PTY LTD ABN 63 619 779 378. Official ABN Lookup records GST registration from 1 February 2021, superseding the earlier non-GST assertion. Stripe AU registration is active; all three Premium products use the verified electronically supplied services code and existing inclusive prices. Non-charging AU invoice previews returned exact gross totals 299/999/7999 cents including tax 27/91/727; a hypothetical NZ preview returned 299 total and zero tax. Company identity/contact and ACN are saved, but company/person verification remains pending. The Live webhook has all eight configured events and production has 1054 signed published questions; these are setup facts, not payment acceptance. The owner launch authorization is recorded separately, with genuine payment/member-read/revocation acceptance deferred. Public Premium buying remains closed and the historical offline acceptance flags are retained; they must not be interpreted as current provider deployment status or a request for renewed launch permission."
+  "note": "10 December 2026: the owner confirmed ROLY-POLIES PTY LTD ABN 63 619 779 378. Official ABN Lookup records GST registration from 1 February 2021, superseding the earlier non-GST assertion. Stripe AU registration is active; all three Premium products use the verified electronically supplied services code and existing inclusive prices. Non-charging AU invoice previews returned exact gross totals 299/999/7999 cents including tax 27/91/727; a hypothetical NZ preview returned 299 total and zero tax. Company identity/contact and ACN are saved; a fresh connected GetAccount read after the operator completed verification confirms zero due, overdue or pending-verification requirements, with charges and payouts enabled. The Live webhook has all eight configured events and production has 1054 signed published questions; these are setup facts, not payment acceptance. The owner launch authorization is recorded separately, with genuine payment/member-read/revocation acceptance deferred. Public Premium buying remains closed and the historical offline acceptance flags are retained; they must not be interpreted as current provider deployment status or a request for renewed launch permission."
 }

@@ -26,6 +26,9 @@ on:
       - 'supabase/design/general-live-private-signed-content-rollback.sql'
       - 'supabase/design/general-launch-authorization-reviewed.sql'
       - 'supabase/tests/general_launch_authorization_fixture.sql'
+      - 'supabase/design/general-live-public-launch-reviewed.sql'
+      - 'supabase/tests/general_live_public_launch_fixture.sql'
+      - 'tests/general_live_checkout_concurrency_test.py'
       - '.github/workflows/general-live-atomic-staging.yml'
   pull_request:
     branches: [main]
@@ -51,6 +54,9 @@ on:
       - 'supabase/design/general-live-private-signed-content-rollback.sql'
       - 'supabase/design/general-launch-authorization-reviewed.sql'
       - 'supabase/tests/general_launch_authorization_fixture.sql'
+      - 'supabase/design/general-live-public-launch-reviewed.sql'
+      - 'supabase/tests/general_live_public_launch_fixture.sql'
+      - 'tests/general_live_checkout_concurrency_test.py'
       - '.github/workflows/general-live-atomic-staging.yml'
   workflow_dispatch:
 permissions:
@@ -89,6 +95,8 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f supabase/tests/20261210_general_live_paid_fulfillment_fixture.sql
           psql -v ON_ERROR_STOP=1 -f supabase/tests/20261210_general_live_monthly_renewal_fixture.sql
           psql -v ON_ERROR_STOP=1 -f supabase/tests/20261210_general_live_expiry_fixture.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/tests/general_live_public_launch_fixture.sql
+          python3 tests/general_live_checkout_concurrency_test.py
           # Earlier ledger fixtures may leave test schemas in their own DB.
           # Use a fresh disposable database for standalone Premium selection.
           psql -v ON_ERROR_STOP=1 -c 'CREATE DATABASE vq_premium_diversity_fixture;'

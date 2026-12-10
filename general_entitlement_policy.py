@@ -26,16 +26,16 @@ def load_general_plans(path: Path = CONFIG) -> dict:
     data = json.loads(path.read_text(encoding="utf-8"))
     plans = data.get("plans", [])
     if (data.get("schema_version") != 1
-            or data.get("status") != "planned_not_for_sale"
-            or data.get("checkout_enabled") is not False
-            or data.get("production_billing_enabled") is not False
+            or data.get("status") != "available"
+            or data.get("checkout_enabled") is not True
+            or data.get("production_billing_enabled") is not True
             or data.get("adult_entitlements_included") is not False
             or data.get("currency") != "AUD"
             or not isinstance(plans, list)
             or len(plans) != 3
             or {p.get("id") for p in plans} != ALLOWED_IDS
             or any(p.get("adult_access") is not False for p in plans)):
-        raise ValueError("General plan contract must remain disabled and adult-free")
+        raise ValueError("General plan catalog must match the released ordinary-only offer")
     amounts = {p["id"]: p["amount_minor"] for p in plans}
     if amounts != {"general_pass_3d": 299,
                    "general_premium_monthly": 999,

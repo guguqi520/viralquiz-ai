@@ -37,7 +37,7 @@ class PremiumBrowserGateTests(unittest.TestCase):
         self.assertNotIn("localStorage.setItem('premium_access_allowed'", code)
         self.assertNotIn('sessionStorage.setItem("premium_access_allowed"', code)
         self.assertNotIn("correct_index", code)
-        self.assertIn("No payment has been taken.", code)
+        self.assertIn("No payment is taken on this page.", code)
         self.assertNotIn('READ_ONLY_ACTIONS=new Set(["list","get","answer"])', code)
 
 

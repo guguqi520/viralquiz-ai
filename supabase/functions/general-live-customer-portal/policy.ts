@@ -35,6 +35,7 @@ export function validPortalConfig(v:unknown,configuredId:string):boolean{
   c.object==="billing_portal.configuration"&&c.livemode===true&&c.active===true&&
   c.default_return_url===ORIGIN+"/member-login.html"&&
   row(c.business_profile).privacy_policy_url===ORIGIN+"/privacy.html"&&
+  row(c.business_profile).terms_of_service_url===ORIGIN+"/premium-billing-terms.html"&&
   row(f.invoice_history).enabled===true&&
   row(f.payment_method_update).enabled===true&&
   cancel.enabled===true&&cancel.mode==="at_period_end"&&

@@ -15,8 +15,8 @@ class GeneralTestCatalogTests(unittest.TestCase):
         for flag in ("checkout_enabled","entitlement_enabled","automatic_tax_enabled","gst_registered"):
             self.assertIs(CATALOG[flag],False)
         self.assertEqual(CATALOG["tax_behavior"],"unspecified")
-        self.assertIs(PLANS["checkout_enabled"],False)
-        self.assertIs(PLANS["production_billing_enabled"],False)
+        self.assertIs(PLANS["checkout_enabled"],True)
+        self.assertIs(PLANS["production_billing_enabled"],True)
 
     def test_exact_three_general_prices_and_no_legacy_reuse(self):
         rows=CATALOG["plans"]

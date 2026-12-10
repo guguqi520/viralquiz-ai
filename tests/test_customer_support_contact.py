@@ -37,20 +37,18 @@ class CustomerSupportContactTests(unittest.TestCase):
   self.assertIn("privacy questions",CONT)
   self.assertIn("credit-card numbers",CONT)
   self.assertIn("GitHub issues are public",CONT)
- def test_contact_publication_does_not_invent_launch_or_card_processing(self):
-  self.assertFalse(CATALOG["checkout_enabled"])
-  self.assertFalse(CATALOG["production_billing_enabled"])
-  self.assertEqual(GATE["status"],"blocked")
-  self.assertFalse(GATE["launch_approved"])
-  self.assertFalse(GATE["checklist"]["privacy_terms_refund_consent_reviewed"])
-  self.assertIn("Not available for purchase yet.",TERMS)
-  self.assertIn("Purchases are not enabled.",PLANS)
+ def test_public_contact_does_not_claim_browser_payment_or_expose_secrets(self):
+  self.assertTrue(CATALOG["checkout_enabled"])
+  self.assertTrue(CATALOG["production_billing_enabled"])
+  self.assertIn("Manage billing or cancel renewal",CONT)
+  self.assertIn("server verifies successful payment",PLANS)
+  self.assertIn("Stripe Checkout displays",TERMS)
   for page in (CONT,TERMS,PRIVACY,PLANS,MEMBER):
    self.assertNotIn("sk_live_",page)
    self.assertNotIn("whsec_",page)
  def test_business_sponsorship_does_not_become_auto_approved(self):
   self.assertIn("Private sponsorship enquiries are not open yet.",CONT)
-  self.assertIn("not yet available",TERMS)
+  self.assertIn("purchasing overlapping paid access",TERMS)
 
 if __name__=="__main__":
  unittest.main()

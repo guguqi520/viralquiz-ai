@@ -14,9 +14,9 @@ const ROOT = resolve(__dirname, '../supabase/functions/general-live-webhook');
 const USER = '11111111-1111-4111-8111-111111111111';
 const PRICE = 'price_1Ukjbl6Y3OnFo1tHua6zVpMY';
 const STAGE = 'vq_live_staging_gateway_v1';
-const FULFILL = 'vq_live_fulfill_3day_v2';
+const FULFILL = 'vq_live_public_fulfill_3day_v1';
 
-async function scenario(change = {}, laterCharge = null) {
+async function scenario(change = {}, laterCharge = null, authorization = {}) {
   const trace = [];
   const metadata = {viralquiz_user_id: USER, viralquiz_plan_id: 'general_pass_3d',
     content_bank: 'general_content', adult_access: 'false', environment: 'live'};
@@ -63,7 +63,7 @@ async function scenario(change = {}, laterCharge = null) {
   FakeStripe.createSubtleCryptoProvider = () => ({});
   const env = {GENERAL_STRIPE_LIVE_WEBHOOK_SECRET: 'whsec_offline_fixture',
     GENERAL_STRIPE_LIVE_SECRET_KEY: 'sk_live_offline_fixture',
-    GENERAL_LIVE_WEBHOOK_DIAGNOSTICS_ENABLED: 'true', GENERAL_LIVE_FULFILLMENT_VERIFIED: 'true',
+    GENERAL_LIVE_WEBHOOK_DIAGNOSTICS_ENABLED: 'true',
     SUPABASE_SECRET_KEYS: '{"default":"sb_secret_offline_fixture"}'};
   let handler;
   const context = vm.createContext({
@@ -73,6 +73,7 @@ async function scenario(change = {}, laterCharge = null) {
       const name = url.split('/').pop();
       assert.equal(url, 'https://trfnodkchvztuomvvtkm.supabase.co/rest/v1/rpc/' + name);
       trace.push(name);
+      if (name === 'vq_live_public_launch_status_v1') return Response.json({ok: true, operator_launch_authorized: true, fulfillment_authorized: true, live_e2e_verified: false, ...authorization});
       if (name === 'vq_live_pending_order_lookup_v1') return Response.json({ok: true,
         adult_access: false, plan_id: 'general_pass_3d', price_id: PRICE, user_id: USER,
         checkout_id: fixtures.session.id});
@@ -165,6 +166,12 @@ async function run() {
     const result = await scenario({}, later);
     assert.equal(result.status, 503, 'Provider reversal after staging: ' + JSON.stringify(result));
     assert.ok(result.trace.includes(STAGE) && !result.trace.includes(FULFILL));
+    count++;
+  }
+  for (const authorization of [{operator_launch_authorized: false}, {fulfillment_authorized: false}]) {
+    const result = await scenario({}, null, authorization);
+    assert.equal(result.status, 503);
+    assert.ok(!result.trace.includes(STAGE) && !result.trace.includes(FULFILL));
     count++;
   }
   console.log('PASS ' + count + ' actual webhook handler scenarios (offline provider/RPC fixtures only)');

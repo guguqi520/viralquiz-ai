@@ -95,7 +95,7 @@ class GeneralSandboxThreeDayCheckoutUITests(unittest.TestCase):
         self.assertIn('"checkout_enabled": false',CATALOG)
         self.assertIn('"entitlement_enabled": false',CATALOG)
         self.assertIn('"adult_entitlements_included": false',GENERAL)
-        self.assertIn('"production_billing_enabled": false',GENERAL)
+        self.assertIn('"production_billing_enabled": true',GENERAL)
 
 if __name__=="__main__":
     unittest.main()

@@ -1,8 +1,9 @@
-"""Fail-closed live launch readiness report for ViralQuiz ordinary Premium.
+"""Retained offline transaction-acceptance report for ViralQuiz Premium.
 
 This is a READ-ONLY CI/operator audit, not a payment endpoint or authorization.
 It never contacts Stripe/Supabase, charges, changes resources, or unlocks content.
-A green checklist is only a prerequisite for separately approved live rollout.
+This legacy checklist is not an inventory of deployed launch controls.
+Operator authorization and live rollout are recorded separately in production.
 """
 from __future__ import annotations
 
@@ -83,10 +84,24 @@ def evaluate_live_readiness(
     block_if(gate.get("legacy_live_support_link_is_separate") is not True,
              "live_support_link_not_isolated")
 
-    block_if(planned.get("production_billing_enabled") is not False or
-             planned.get("checkout_enabled") is not False or
+    # Public catalog settings never grant membership. Production independently
+    # enforces authorization, ownership and current provider payment proof.
+    website_live = (planned.get("production_billing_enabled") is True and
+                    planned.get("checkout_enabled") is True and
+                    planned.get("status") == "available")
+    website_closed = (planned.get("production_billing_enabled") is False and
+                      planned.get("checkout_enabled") is False and
+                      planned.get("status") == "planned_not_for_sale")
+    block_if(not (website_live or website_closed) or
              planned.get("adult_entitlements_included") is not False,
-             "website_must_remain_test_only")
+             "invalid_public_catalog_configuration")
+    authorization = gate.get("operator_launch_authorization")
+    recorded_authorization = (isinstance(authorization, dict) and
+        authorization.get("recorded_in_production") is True and
+        authorization.get("reference") == "operator_chat_20261210" and
+        authorization.get("status") == "authorized_with_live_e2e_deferred")
+    block_if(website_live and not recorded_authorization,
+             "public_catalog_missing_recorded_operator_authorization")
     block_if(test_catalog.get("mode") != "stripe_test" or
              test_catalog.get("checkout_enabled") is not False or
              test_catalog.get("entitlement_enabled") is not False,
@@ -176,20 +191,23 @@ def evaluate_live_readiness(
             if checks[item] is not True:
                 blockers.append("pending_" + item)
 
-    # Independent mandatory safety stop. This report is documentation and
-    # preflight; enabling actual charges needs a separate reviewed deployment
-    # and explicit user approval outside this gate.
-    blockers.append("separate_approved_live_deployment_not_installed")
+    # This report never reads deployed state or confers launch authorization.
+    # Incomplete acceptance evidence is not a fresh deployment failure.
+    blockers.append("production_deployment_not_evaluated_by_offline_report")
     blockers = sorted(set(blockers))
     return {
         "environment": "live",
         "decision": "BLOCKED",
+        "report_scope": "retained_offline_transaction_acceptance_evidence",
+        "production_deployment_evaluated": False,
+        "public_catalog_advertises_purchase": website_live,
+        "recorded_operator_authorization": recorded_authorization,
         "live_checkout_authorized": False,
         "premium_access_authorized": False,
         "adult_access_authorized": False,
         "blocker_count": len(blockers),
         "blockers": blockers,
-        "note": "Read-only safety audit. No payment or membership action performed.",
+        "note": "Offline acceptance evidence only, not current deployment availability. Real payment acceptance remains deferred by the operator. This report performs and authorizes no payment or membership action.",
     }
 
 

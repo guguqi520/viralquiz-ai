@@ -2,8 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="ViralQuiz AI general-audience Premium brain challenges and proposed membership plans.">
+<meta name="description" content="Choose a ViralQuiz AI Premium 3-Day Pass, monthly membership or annual membership. Review prices, renewal and cancellation terms before paying securely with Stripe.">
 <meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://trfnodkchvztuomvvtkm.supabase.co; script-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'self'">
 <title>ViralQuiz AI | General Premium Plans</title>
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#0c1020;color:#f5f7ff;font:16px/1.6 system-ui,sans-serif}
@@ -35,118 +36,40 @@ footer{margin:35px 0;color:#c2cde2;font-size:13px}
 .lifecycle summary{cursor:pointer;line-height:1.4}
 @media(max-width:760px){.intro h1{font-size:clamp(30px,7vw,43px)}.plan{min-width:0}.plan-choice{font-size:15px}}
 @media(max-width:400px){main{padding:15px 12px}.intro{padding:22px}.plan{padding:18px}.plan h2{font-size:20px}button,.link{font-size:14px}}
+.consent{display:flex;align-items:flex-start;gap:12px;margin:20px 0}.consent input{width:20px;height:20px;flex-shrink:0;margin:4px 0}.hidden,[hidden]{display:none!important}#checkout-status{white-space:pre-wrap;overflow-wrap:anywhere}.price small{font-size:16px;font-weight:500}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid white;outline-offset:3px}
 </style><link rel="canonical" href="https://playviralquiz.com/plans.html"></head>
 <body><main>
-<header><a href="./">← ViralQuiz AI</a><a href="member-login.html">Member sign-in</a></header>
+<header><a href="./">← ViralQuiz AI</a><a href="member-login.html">My account / Sign in</a></header>
 <section class="intro"><span class="badge">PREMIUM CHALLENGE</span><h1>Too easy so far?</h1>
-<p class="muted">Ready to go further? <strong>Coming soon — not available to buy yet.</strong></p>
-<p lang="zh-CN">敢挑战更难的吗？即将开放，暂不接受付款。</p></section>
-<section aria-label="Proposed ordinary Premium membership plans">
-<div class="grid">
-<article class="plan"><h2>3-Day Pass</h2><p class="price">A$2.99</p><p class="muted">3 days · one-time · no auto-renewal</p><ul><li>A tougher kind of fun</li><li>Try to beat your best</li><li>Ends after three days; no recurring charge</li></ul><button type="button" class="plan-choice" data-plan="general_pass_3d" aria-label="Preview 3-Day Pass details">Try the 3-day challenge →</button></article>
-<article class="plan featured"><span class="badge">KEEP IT GOING</span><h2>Premium Monthly</h2><p class="price">A$9.99</p><p class="muted">Monthly renewal · cancel under the checkout terms</p><ul><li>Never settle for easy</li><li>Keep your winning streak alive</li><li>Come back swinging</li></ul><button type="button" class="plan-choice" data-plan="general_premium_monthly" aria-label="Preview Monthly plan details">Keep playing →</button></article>
-<article class="plan"><span class="badge">THE LONG GAME</span><h2>Premium Annual</h2><p class="price">A$79.99</p><p class="muted">Annual renewal · cancel under the checkout terms</p><ul><li>For the seriously stubborn</li><li>Take on the next challenge</li><li>Save A$39.89 versus paying monthly for 12 months</li></ul><button type="button" class="plan-choice" data-plan="general_premium_annual" aria-label="Preview Annual plan details">Go all in →</button></article>
-</div>
+<p class="muted">Take on Premium brain challenges with detailed solutions. Choose a pass or membership, sign in, then review your payment securely at Stripe.</p>
+<p lang="zh-CN">选择套餐、邮箱登录，再到 Stripe 确认付款。三天通行证不自动续费；月付和年付会员会自动续费，可在账户中取消后续续费。</p></section>
+<section aria-label="Premium membership plans"><div class="grid">
+<article class="plan"><h2>3-Day Pass</h2><p class="price">A$2.99 <small>once</small></p><p class="muted">72 hours from confirmed payment.<br><strong>No automatic renewal.</strong></p><ul><li>Premium brain challenges</li><li>Detailed solutions after each answer</li><li>One payment; access ends after 3 days</li></ul><button type="button" class="plan-choice" data-plan="general_pass_3d" aria-label="Choose 3-Day Pass for A$2.99 once">Choose 3-Day Pass →</button></article>
+<article class="plan featured"><span class="badge">KEEP IT GOING</span><h2>Premium Monthly</h2><p class="price">A$9.99 <small>/ month</small></p><p class="muted"><strong>Automatically renews every month</strong> until cancelled. Cancel renewal in your account.</p><ul><li>Premium brain challenges</li><li>Detailed solutions after each answer</li><li>Access for each paid monthly period</li></ul><button type="button" class="plan-choice" data-plan="general_premium_monthly" aria-label="Choose Premium Monthly for A$9.99 per month">Choose Monthly →</button></article>
+<article class="plan"><span class="badge">THE LONG GAME</span><h2>Premium Annual</h2><p class="price">A$79.99 <small>/ year</small></p><p class="muted"><strong>Automatically renews every year</strong> until cancelled. Cancel renewal in your account.</p><ul><li>Premium brain challenges</li><li>Detailed solutions after each answer</li><li>Save A$39.89 versus 12 monthly payments</li></ul><button type="button" class="plan-choice" data-plan="general_premium_annual" aria-label="Choose Premium Annual for A$79.99 per year">Choose Annual →</button></article>
+</div><p class="muted">All prices are in Australian dollars and include Australian GST where applicable. No GST is added on top. Cancel a recurring plan before its next renewal to stop future charges; valid access continues to the end of the paid period.</p></section>
+<section class="notice" id="purchase-details" aria-labelledby="checkout-title">
+<h2 id="checkout-title">Review your choice</h2>
+<p><strong id="selected-plan">3-Day Pass — A$2.99 once</strong></p>
+<p id="selected-renewal">72 hours from confirmed payment. One payment; no automatic renewal.</p>
+<p id="checkout-account" class="muted">Checking sign-in…</p>
+<p id="checkout-sign-in"><a id="sign-in-link" class="link" href="member-login.html?plan=general_pass_3d">Sign in to continue →</a></p>
+<form id="checkout-form">
+<label class="consent" for="checkout-terms"><input type="checkbox" id="checkout-terms" required><span>I have reviewed the selected price and renewal terms above, the <a href="premium-billing-terms.html">billing, cancellation and refund terms</a>, and the <a href="privacy.html">Privacy Policy</a>.</span></label>
+<button id="checkout-submit" type="submit" disabled>Continue to secure Stripe Checkout →</button>
+</form>
+<p id="checkout-status" role="status" aria-live="polite"></p>
+<p id="pending-checkout-action" hidden><button id="review-pending-checkout" type="button">Review existing Checkout</button></p>
+<p class="muted">You confirm payment at Stripe. Signing in or selecting a plan does not charge you. Premium access starts only after the server verifies successful payment for your signed-in account.</p>
+<p><a href="member-login.html">Check membership, view billing or cancel renewal →</a></p>
+<noscript><p>JavaScript is needed for secure sign-in and Checkout. Enable it to continue, or contact support for help.</p></noscript>
 </section>
-<details class="lifecycle" id="membership-planner"><summary><strong>Curious about switching? / 想换套餐？</strong></summary>
-<div class="lifecycle-grid">
-<label for="current-plan">Current plan / 当前套餐
-<select id="current-plan">
-<option value="free">Free / 免费</option>
-<option value="general_pass_3d">3-Day Pass · A$2.99</option>
-<option value="general_premium_monthly">Monthly · A$9.99</option>
-<option value="general_premium_annual">Annual · A$79.99</option>
-</select></label>
-<label for="next-plan">Want to change to / 希望转换为
-<select id="next-plan">
-<option value="general_premium_annual">Annual · A$79.99</option>
-<option value="general_premium_monthly">Monthly · A$9.99</option>
-<option value="general_pass_3d">3-Day Pass · A$2.99</option>
-<option value="free">Free / 免费</option>
-</select></label>
-<label for="current-status">Subscription status (if known) / 订阅状态
-<select id="current-status">
-<option value="unknown">Not sure / 不确定</option>
-<option value="active">Active / 生效中</option>
-<option value="canceled">Canceled and ended / 已取消并结束</option>
-<option value="expired">Expired / 已到期</option>
-</select></label>
-</div>
-<div class="lifecycle-output" id="lifecycle-preview" role="status" aria-live="polite">
-<p>Annual membership costs A$79.99, compared with A$119.88 for twelve monthly payments.</p>
-</div>
-<p><a href="member-login.html" class="link">My account →</a></p>
-</details>
-<section class="faq" aria-label="Membership terms">
-<h2>Before you jump in</h2>
-<details><summary>Can I join now?</summary><p>Not yet. Plans shown here are previews; no payment is taken and no Premium access is unlocked.</p></details>
-<details><summary>Does the 3-day pass renew?</summary><p>No. The 3-day pass is one-time. Monthly and annual plans would renew unless cancelled under the terms shown before purchase.</p></details>
-<details><summary>What about cancelling or changing plans?</summary><p>The proposed monthly and annual subscriptions renew unless cancelled. The standard cancellation option is planned for the end of the current paid period. Subscription switching is not available yet, and this page does not alter subscriptions. <a href="premium-billing-terms.html">Read the prelaunch billing and cancellation overview</a>.</p></details>
+<section class="faq" aria-label="Membership terms"><h2>Before you jump in</h2>
+<details><summary>How do I get access after paying?</summary><p>Use the same signed-in account for the purchase and Premium challenges. After Stripe returns you to your account, the site checks your membership with the server. If payment is still being confirmed, select “Refresh status”; do not buy again to try to unlock access.</p></details>
+<details><summary>Does the 3-day pass renew?</summary><p>No. The 3-Day Pass costs A$2.99 once and lasts 72 hours from confirmed payment. It never auto-renews. Monthly and annual memberships automatically renew at A$9.99 per month or A$79.99 per year until cancelled.</p></details>
+<details><summary>How do I cancel or change plans?</summary><p>Sign in to <a href="member-login.html">your account</a> and choose “Manage billing or cancel renewal” to open the secure Stripe customer portal. Cancel before the next renewal; valid access continues until the current paid period ends. Plan switching, prorated upgrades and overlapping purchases are not available. For billing help or a refund review, contact <a href="mailto:viralquizai@gmail.com">viralquizai@gmail.com</a>.</p></details>
+<details><summary>Does an A$5 supporter tip include Premium?</summary><p>No. The optional one-time A$5 tip supports the free quiz section. It gives no Premium access or additional benefits and does not start a subscription.</p></details>
 </section>
-<section class="notice"><strong>Purchases are not enabled.</strong>
-<p>You cannot purchase a plan here. <a href="premium-billing-terms.html">Review proposed billing, cancellation and refund information</a>. Customer support is available by email at <a href="mailto:viralquizai@gmail.com">viralquizai@gmail.com</a>. Final selling business identity, consumer terms and payment operations must still be approved before public checkout is enabled.</p>
-<p lang="zh-CN">目前尚未开放付款，正式购买前会清楚显示价格、续费、取消及退款条款。</p>
-<p><a href="./" class="link">Play free challenges →</a></p></section>
-<footer><a href="premium-billing-terms.html">Premium billing & cancellation</a> · <a href="privacy.html">Privacy</a> · <a href="contact.html">Contact</a></footer>
-</main>
-<script src="general-plan-lifecycle.js?v=3" defer></script>
-<script>
-document.addEventListener("DOMContentLoaded",()=>{
- const model=window.VQPlanPreview;
- const current=document.getElementById("current-plan");
- const next=document.getElementById("next-plan");
- const status=document.getElementById("current-status");
- const target=document.getElementById("lifecycle-preview");
- if(!model||!current||!next||!status||!target)return;
- const labels={
-  free:"Free",general_pass_3d:"3-Day Pass",
-  general_premium_monthly:"Premium Monthly",
-  general_premium_annual:"Premium Annual"
- };
- function draw(){
-  // All calculations are illustrative. The browser has no verified Stripe
-  // receipts or purchase history and cannot grant any discount or entitlement.
-  const quote=model.previewTransition(current.value,next.value,{status:status.value});
-  target.replaceChildren();
-  const title=document.createElement("strong");
-  title.textContent=labels[current.value]+" → "+labels[next.value];
-  target.append(title);
-  const description=document.createElement("p");
-  let message="Nothing changes until you confirm a future purchase.";
-  if(quote.action==="schedule_change")message="Proposed: change at the end of the annual term. No early cancellation or new charge is created here.";
-  else if(quote.action==="change_subscription")message="See the exact amount before confirming.";
-  else if(quote.action==="new_subscription")message="Choose when you are ready. A 3-day pass never auto-renews.";
-  else if(quote.action==="review_then_new_subscription")message="Proposed: reconcile the ended subscription first, then opt into a new subscription only after a verified quote. / 先核对已结束的订阅，再确认新订阅。";
-  else if(quote.reason==="subscription_already_ended")message="Your previous plan has ended. / 之前的套餐已结束。";
-  else if(quote.reason==="verify_subscription_status")message="Check whether your existing subscription is active before planning a change. / 请先核实原订阅是否仍然生效，再规划转换。";
-  else if(quote.reason==="repeated_trial_not_automatic")message="A 3-day pass does not renew automatically. / 三天体验卡不会自动续费。";
-  else if(quote.action==="one_time_purchase")message="Proposed: one-time 3-day access, with no automatic renewal.";
-  else if(quote.action==="manage_existing")message="Manage your plan in your account.";
-  else if(quote.reason==="cannot_convert_subscription_to_one_time_pass")message="This switch is not offered. Manage the existing subscription first.";
-  description.textContent=message;target.append(description);
-  // Pricing and billing details remain available at the eventual checkout.
-  const warning=document.createElement("p");
-  warning.className="small";
-  warning.textContent="Preview only. Nothing is charged.";
-  target.append(warning);
- }
- document.querySelectorAll(".plan-choice").forEach(button=>{
-  button.addEventListener("click",()=>{
-   const plan=button.dataset.plan;
-   if(!Object.hasOwn(labels,plan))return;
-   next.value=plan;
-   current.value="free";
-   status.value="unknown";
-   draw();
-   const planner=document.getElementById("membership-planner");
-   if(planner){planner.open=true;planner.scrollIntoView({behavior:"smooth",block:"start"});}
-   next.focus({preventScroll:true});
-  });
- });
- current.addEventListener("change",draw);
- next.addEventListener("change",draw);
- status.addEventListener("change",draw);
- draw();
-});
-</script>
-</body></html>
+<p class="muted">Sold by <strong>ROLY-POLIES PTY LTD</strong>, ABN 63 619 779 378. Read the <a href="premium-billing-terms.html">billing, cancellation and refund terms</a>. Your rights under applicable consumer law are unaffected.</p>
+<footer><a href="premium-billing-terms.html">Premium billing &amp; cancellation</a> · <a href="privacy.html">Privacy</a> · <a href="contact.html">Contact</a> · <a href="./">Play free challenges</a></footer>
+</main><script src="general-live-plans.js?v=1" defer></script></body></html>

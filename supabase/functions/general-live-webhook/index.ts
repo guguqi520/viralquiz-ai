@@ -151,8 +151,9 @@ Deno.serve(async(req:Request)=>{
    return reply("Checkout pending; awaiting signed async payment succeeded",200);
  }
 
- // Validate and durably STAGE verified positive payments, but never acknowledge delivery.
- // Stripe will retry until the independent fulfillment worker can grant access atomically.
+ // The operator authorized public sales while deferring real-payment acceptance
+ // until actual transactions exist. Each transaction still needs independent
+ // provider evidence, an immutable private owner and atomic DB authorization.
  if(event.type==="checkout.session.completed"||event.type==="checkout.session.async_payment_succeeded"||event.type==="invoice.paid"){
   try{
    let customer:string|null=null,checkout:string|null=null,subscription:string|null=null;
@@ -224,8 +225,10 @@ Deno.serve(async(req:Request)=>{
     to=from+72*3600;
     if(!customer||!from)return reply("Checkout customer not bound",503);
    }
-   if(event.type==="invoice.paid" && subscription && invoice && plan &&
-      Deno.env.get("GENERAL_LIVE_FULFILLMENT_VERIFIED")==="true"){
+   const launch=await rpc("vq_live_public_launch_status_v1",{}) as Record<string,unknown>;
+   if(launch.ok!==true||launch.operator_launch_authorized!==true||launch.fulfillment_authorized!==true)
+     return reply("Paid fulfillment is not currently authorized",503);
+   if(event.type==="invoice.paid" && subscription && invoice && plan){
       const expectedAmount=plan==="general_premium_monthly"?999:7999;
       const verifiedInvoice=await stripe.invoices.retrieve(invoice);
       if(verifiedInvoice.lines?.has_more!==false||verifiedInvoice.lines.data.length!==1||
@@ -290,7 +293,20 @@ Deno.serve(async(req:Request)=>{
          lookup.price_id!==price||lookup.user_id!==original.client_reference_id||
          lookup.checkout_id!==original.id)
         return reply("Subscription reservation does not match signed invoice",503);
-      const done=await rpc("vq_live_fulfill_subscription_v1",{
+      // Re-read captured funds immediately before the atomic grant. An old
+      // paid event must not beat a refund/dispute whose webhook is in transit.
+      const currentInvoice=await stripe.invoices.retrieve(invoice);
+      const currentPayment=await stripe.paymentIntents.retrieve(paymentIntentId);
+      const currentChargeId=id(typeof currentPayment.latest_charge==="string"?
+        currentPayment.latest_charge:currentPayment.latest_charge?.id,"ch_");
+      if(!currentChargeId)return reply("Current invoice charge unavailable",503);
+      const currentCharge=await stripe.charges.retrieve(currentChargeId);
+      if(currentInvoice.lines?.has_more!==false||currentInvoice.lines.data.length!==1||
+         !verifiedInclusiveInvoiceTax(currentInvoice,currentInvoice.lines.data[0],expectedAmount)||
+         !verifiedInvoicePaymentProof(currentInvoice,invoicePayments.data[0],
+           currentPayment,currentCharge,invoice,customer as string,expectedAmount))
+        return reply("Current invoice payment no longer eligible",503);
+      const done=await rpc("vq_live_public_fulfill_subscription_v1",{
          p_event_id:event.id,p_event_created:new Date(event.created*1000).toISOString(),
          p_user_id:lookup.user_id,p_customer:customer,p_checkout:original.id,
          p_subscription:subscription,p_invoice:invoice,p_plan:plan,p_price:price,
@@ -321,10 +337,9 @@ Deno.serve(async(req:Request)=>{
    });
    if(!["period_staged_no_access","period_staged_suppressed","already_staged"].includes(String(staged)))
       return reply("Payment staging failed",503);
-   // The three-day pass is the only plan with an independently staged,
-   // atomic fulfillment function. All subscription events stay non-fulfilling.
-   if((event.type==="checkout.session.completed"||event.type==="checkout.session.async_payment_succeeded")&&plan==="general_pass_3d"&&checkout&&
-      Deno.env.get("GENERAL_LIVE_FULFILLMENT_VERIFIED")==="true"){
+   // Staging itself never grants access. The public wrapper locks the current
+   // authorization and calls the existing proof-bound atomic finalizer.
+   if((event.type==="checkout.session.completed"||event.type==="checkout.session.async_payment_succeeded")&&plan==="general_pass_3d"&&checkout){
      const session=await stripe.checkout.sessions.retrieve(checkout);
      const lines=await stripe.checkout.sessions.listLineItems(checkout,{limit:3});
      if(session.livemode!==true||session.payment_status!=="paid"||
@@ -341,7 +356,7 @@ Deno.serve(async(req:Request)=>{
      if(!customer||!await currentCheckoutPaymentVerified(
         stripe,session,checkout,customer,binding.user_id))
       return reply("Current one-time payment no longer eligible",503);
-     const done=await rpc("vq_live_fulfill_3day_v2",{
+     const done=await rpc("vq_live_public_fulfill_3day_v1",{
        p_event_id:event.id,
        p_event_created:new Date(event.created*1000).toISOString(),
        p_user_id:binding.user_id,p_customer:customer,p_checkout:checkout,

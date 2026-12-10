@@ -112,7 +112,7 @@ for(const status of ["active","unknown","expired","canceled"]){
 const expectedSavings=999*12-7999;
 assert.equal(engine.annualSavingMinor,expectedSavings);
 assert.equal(quote("free",annual).annualSavingsPercent,33);
-assert.equal(source.checkout_enabled,false);
-assert.equal(source.production_billing_enabled,false);
+assert.equal(source.checkout_enabled,true);
+assert.equal(source.production_billing_enabled,true);
 assert.equal(source.adult_entitlements_included,false);
 console.log("All membership lifecycle and illustrative upgrade quotes passed; no charges or entitlement grants.");

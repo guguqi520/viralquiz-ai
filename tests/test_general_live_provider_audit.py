@@ -11,7 +11,7 @@ GATE = json.loads((ROOT / "supabase/general-live-launch-gate.json").read_text())
 
 
 def hypothetical_verified_company():
-    """Synthetic cleared-requirements baseline, never an observed provider fact."""
+    """Isolated copy of the independently observed cleared-requirements baseline."""
     result = copy.deepcopy(OBS)
     for key in ("requirements_currently_due_count", "requirements_past_due_count",
                 "requirements_pending_verification_count"):
@@ -21,16 +21,16 @@ def hypothetical_verified_company():
 
 
 class LiveProviderAuditTests(unittest.TestCase):
-    def test_current_tax_and_catalog_verified_company_requirements_still_open(self):
+    def test_current_tax_catalog_and_company_verified_without_paid_acceptance(self):
         report = local_report(ROOT)
         self.assertEqual(report["decision"], "BLOCKED")
         self.assertFalse(report["permission_to_charge"])
         self.assertFalse(report["public_access_granted"])
         self.assertTrue(report["catalog_and_webhook_config_verified"])
         self.assertTrue(report["stripe_tax_config_verified"])
-        self.assertFalse(report["company_verification_complete"])
-        self.assertFalse(report["stripe_live_config_ready"])
-        self.assertIn("company_requirements_currently_due", report["issues"])
+        self.assertTrue(report["company_verification_complete"])
+        self.assertTrue(report["stripe_live_config_ready"])
+        self.assertEqual(report["issues"], [])
         self.assertEqual(len(CATALOG), 3)
         self.assertTrue(all(p["tax_behavior"] == "inclusive" and p["active"] is True
                             and p["product_tax_code"] == "txcd_10000000" for p in OBS["prices"]))

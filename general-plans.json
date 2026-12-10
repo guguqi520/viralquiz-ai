@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "status": "planned_not_for_sale",
+  "status": "available",
   "currency": "AUD",
-  "checkout_enabled": false,
-  "production_billing_enabled": false,
+  "checkout_enabled": true,
+  "production_billing_enabled": true,
   "adult_entitlements_included": false,
   "app_distribution_ready": false,
   "plans": [

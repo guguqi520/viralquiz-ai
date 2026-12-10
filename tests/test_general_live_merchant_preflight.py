@@ -11,7 +11,7 @@ G = json.loads((ROOT / "supabase/general-live-launch-gate.json").read_text())
 
 
 def hypothetical_verified_company():
-    """Synthetic fully-cleared baseline; the actual company still has 35 due fields."""
+    """Isolated copy of the independently observed cleared-requirements baseline."""
     result = copy.deepcopy(P)
     for key in ("requirements_currently_due_count", "requirements_past_due_count",
                 "requirements_pending_verification_count"):
@@ -21,20 +21,18 @@ def hypothetical_verified_company():
 
 
 class MerchantCapabilityTests(unittest.TestCase):
-    def test_enabled_account_flags_do_not_clear_remaining_company_requirements(self):
+    def test_observed_company_verification_does_not_claim_paid_acceptance(self):
         report = load_report(ROOT)
         self.assertTrue(report["charge_and_payout_flags_enabled"])
         self.assertTrue(report["company_identity_matches_confirmed_entity"])
-        self.assertFalse(report["company_verification_complete"])
-        self.assertFalse(report["account_capabilities_verified"])
+        self.assertTrue(report["company_verification_complete"])
+        self.assertTrue(report["account_capabilities_verified"])
         self.assertFalse(report["live_checkout_authorized"])
         self.assertFalse(report["live_premium_payment_verified"])
         self.assertFalse(report["live_payout_success_verified"])
         self.assertFalse(report["premium_access_authorized"])
-        self.assertEqual(report["blockers"], ["company_requirements_currently_due",
-                                            "company_verification_incomplete",
-                                            "live_merchant_capabilities_unverified"])
-        self.assertEqual(P["merchant_capabilities"]["requirements_currently_due_count"], 35)
+        self.assertEqual(report["blockers"], [])
+        self.assertEqual(P["merchant_capabilities"]["requirements_currently_due_count"], 0)
         self.assertEqual(P["merchant_capabilities"]["requirements_pending_verification_count"], 0)
         self.assertFalse(P["merchant_capabilities"]["company_registration_number_due"])
         self.assertEqual(G["status"], "blocked")

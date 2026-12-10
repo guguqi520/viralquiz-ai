@@ -185,7 +185,7 @@ async function start(){
   tempo=tempoPolicy?.initial()??null;
   el("locked").classList.add("hidden");el("courses").classList.remove("hidden");
   await loadQuestion();
- }catch{lock();message("Premium is not open or your membership is not active. No payment has been taken.","Premium 尚未开放或会员资格未生效，本页面不会扣款。")}
+ }catch{lock();message("We could not verify active Premium access. Sign in or check your membership status. No payment is taken on this page.","暂时无法确认有效 Premium 权限。请登录或检查会员状态，本页面不会扣款。")}
  finally{working=false}
 }
 paintLanguage();start();window.addEventListener("pagehide",stop);
