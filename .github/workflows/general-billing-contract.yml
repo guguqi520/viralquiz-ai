@@ -53,6 +53,8 @@ on:
       - 'supabase/functions/general-live-webhook/**'
       - 'tests/test_general_live_webhook_negative_smoke.py'
       - 'supabase/functions/general-live-checkout/**'
+      - 'supabase/functions/general-live-customer-portal/**'
+      - 'tests/test_general_live_portal_source.py'
       - 'tests/test_general_live_checkout_source.py'
       - 'tests/test_general_checkout_terms_consent.py'
       - 'general_live_evidence_contract.py'
@@ -127,6 +129,8 @@ on:
       - 'supabase/functions/general-live-webhook/**'
       - 'tests/test_general_live_webhook_negative_smoke.py'
       - 'supabase/functions/general-live-checkout/**'
+      - 'supabase/functions/general-live-customer-portal/**'
+      - 'tests/test_general_live_portal_source.py'
       - 'tests/test_general_live_checkout_source.py'
       - 'tests/test_general_checkout_terms_consent.py'
       - 'general_live_evidence_contract.py'
@@ -203,8 +207,14 @@ jobs:
         run: deno check supabase/functions/general-live-webhook/index.ts
       - name: Type-check versioned Stripe LIVE checkout (release gates still OFF)
         run: deno check supabase/functions/general-live-checkout/index.ts
+      - name: Check default-off Live existing-subscriber self-service endpoint
+        run: deno check supabase/functions/general-live-customer-portal/index.ts
       - name: Reject oversized Live Checkout requests in an offline test
         run: deno test --no-remote supabase/functions/general-live-checkout/bounded-body_test.ts
+      - name: Test Live subscriber portal ownership, scope and no-charge policy
+        run: |
+          python -m unittest tests.test_general_live_portal_source -v
+          deno test --no-remote supabase/functions/general-live-customer-portal/policy_test.ts
       - name: Test Stripe SDK signed LIVE transport using offline fixtures
         # Stripe SDK probes environment variables during import. Strip all
         # inherited environment variables; expose only runner executable/cache paths.

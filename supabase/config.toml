@@ -70,3 +70,8 @@ verify_jwt = false
 # Dedicated authenticated Stripe TEST customer management; no Live payments.
 [functions.general-test-customer-portal]
 verify_jwt = false
+
+# Existing-subscriber Stripe LIVE self-service. Handler independently verifies GoTrue JWT.
+# Explicit feature flag defaults OFF; does not depend on new-sales Checkout cutover.
+[functions.general-live-customer-portal]
+verify_jwt = false
