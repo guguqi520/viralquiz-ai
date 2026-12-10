@@ -79,13 +79,29 @@ Deno.serve(async(req:Request)=>{
   const mode=data.plan_id==="general_pass_3d"?"payment":"subscription";
   if((mode==="payment"&&price.type!=="one_time")||(mode==="subscription"&&price.type!=="recurring"))
    return answer(503,"live_price_type_mismatch");
+  // Metadata propagates only to its own Stripe resource; Checkout metadata
+  // does not automatically appear on Subscription or PaymentIntent.
+  // These fields are audit evidence, never a substitute for the private DB
+  // reservation, verified GoTrue principal or signed Stripe payment.
+  const scope={content_bank:"general_content",adult_access:"false",environment:"live"};
+  const ownership={viralquiz_user_id:user.id,viralquiz_plan_id:data.plan_id,...scope};
   let customerId:string;
   if(typeof ready.bound_customer_id==="string"&&ready.bound_customer_id.startsWith("cus_")){
    const existing=await stripe.customers.retrieve(ready.bound_customer_id);
    if(existing.deleted||existing.id!==ready.bound_customer_id)return answer(503,"bound_customer_not_valid");
+   if(existing.metadata?.viralquiz_user_id!==user.id||
+      existing.metadata?.content_bank!==scope.content_bank||
+      existing.metadata?.environment!==scope.environment||
+      existing.metadata?.adult_access!==scope.adult_access)
+     return answer(503,"bound_customer_scope_mismatch");
    customerId=existing.id;
   }else{
-   const customer=await stripe.customers.create({email:user.email,metadata:{viralquiz_user_id:user.id}},{idempotencyKey:"vq-customer-"+user.id});
+   const customer=await stripe.customers.create({email:user.email,metadata:{viralquiz_user_id:user.id,...scope}},{idempotencyKey:"vq-customer-"+user.id});
+   if(customer.metadata?.viralquiz_user_id!==user.id||
+      customer.metadata?.content_bank!==scope.content_bank||
+      customer.metadata?.environment!==scope.environment||
+      customer.metadata?.adult_access!==scope.adult_access)
+     return answer(503,"new_customer_scope_mismatch");
    customerId=customer.id;
   }
   const session=await stripe.checkout.sessions.create({
@@ -93,7 +109,10 @@ Deno.serve(async(req:Request)=>{
    success_url:ORIGIN+"/?checkout=success&session_id={CHECKOUT_SESSION_ID}",
    cancel_url:ORIGIN+"/?checkout=cancelled",
    client_reference_id:user.id,
-   metadata:{viralquiz_user_id:user.id,viralquiz_plan_id:data.plan_id,adult_access:"false"}
+   metadata:{viralquiz_user_id:user.id,viralquiz_plan_id:data.plan_id,adult_access:"false",...scope},
+   ...(mode==="subscription"
+      ? {subscription_data:{metadata:ownership}}
+      : {payment_intent_data:{metadata:ownership}})
   });
   if(session.livemode!==true||!session.id.startsWith("cs_live_")||!session.url)
    return answer(503,"live_session_invalid");

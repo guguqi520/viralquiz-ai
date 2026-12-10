@@ -48,6 +48,27 @@ class GeneralLiveCheckoutTests(unittest.TestCase):
   self.assertIn('general_pass_3d',EDGE)
   self.assertIn('general_premium_monthly',EDGE)
   self.assertIn('general_premium_annual',EDGE)
+ def test_checkout_and_subscription_have_provenance_independently(self):
+  # Session.metadata is NOT copied to Subscription or PaymentIntent by Stripe.
+  for token in (
+   'const scope={content_bank:"general_content",adult_access:"false",environment:"live"}',
+   'const ownership={viralquiz_user_id:user.id,viralquiz_plan_id:data.plan_id,...scope}',
+   'metadata:{viralquiz_user_id:user.id,...scope}',
+   'metadata:{viralquiz_user_id:user.id,viralquiz_plan_id:data.plan_id,adult_access:"false",...scope}',
+   'subscription_data:{metadata:ownership}',
+   'payment_intent_data:{metadata:ownership}',
+   'existing.metadata?.viralquiz_user_id!==user.id',
+   'existing.metadata?.content_bank!==scope.content_bank',
+   'existing.metadata?.environment!==scope.environment',
+   'existing.metadata?.adult_access!==scope.adult_access',
+   'customer.metadata?.viralquiz_user_id!==user.id',
+   'bound_customer_scope_mismatch',
+   'new_customer_scope_mismatch',
+  ):self.assertIn(token,EDGE)
+  self.assertLess(EDGE.index('GENERAL_LIVE_CHECKOUT_CUTOVER_ENABLED'),EDGE.index('const scope='))
+  self.assertLess(EDGE.index('GENERAL_LIVE_FULFILLMENT_VERIFIED'),EDGE.index('const scope='))
+  self.assertLess(EDGE.index('bound_customer_scope_mismatch'),EDGE.index('stripe.checkout.sessions.create('))
+  self.assertEqual(EDGE.count('stripe.checkout.sessions.create('),1)
  def test_deployment_and_ci_are_versioned(self):
   self.assertIn('[functions.general-live-checkout]\nverify_jwt = false',CFG)
   self.assertIn('deno check supabase/functions/general-live-checkout/index.ts',WF)
