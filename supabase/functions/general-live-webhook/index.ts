@@ -297,6 +297,33 @@ Deno.serve(async(req:Request)=>{
   // Re-read the live Stripe subscription, rather than trusting client metadata or an unbound event object.
   const verified=await stripe.subscriptions.retrieve(subscription);
   if(verified.livemode!==true||verified.customer!==customer)return reply("Stripe subscription mismatch",503);
+  // A previously failed renewal may already have been paid or superseded.
+  // Reconcile current invoice AND subscription state before staging any
+  // durable suppression. Old signed events alone must not revoke access.
+  if(reason==="failed_renewal"){
+   if(!invoiceId)return reply("Failed invoice reference required",503);
+   const current=await stripe.invoices.retrieve(invoiceId);
+   const latest=typeof verified.latest_invoice==="string"?verified.latest_invoice:verified.latest_invoice?.id;
+   const currentCustomer=typeof current.customer==="string"?current.customer:current.customer?.id;
+   const parent=current as unknown as {parent?:{subscription_details?:{subscription?:unknown}},subscription?:unknown};
+   const ownedSub=parent.parent?.subscription_details?.subscription??parent.subscription;
+   const ownedSubId=typeof ownedSub==="string"?ownedSub:(ownedSub&&typeof ownedSub==="object"&&"id" in ownedSub?ownedSub.id:null);
+   if(current.livemode!==true||current.id!==invoiceId||currentCustomer!==customer||
+      ownedSubId!==subscription||latest!==invoiceId||
+      !["past_due","unpaid"].includes(verified.status)||
+      current.status!=="open"||current.amount_paid!==0||
+      current.amount_remaining<=0||current.amount_due!==current.amount_remaining||
+      current.billing_reason!=="subscription_cycle"||
+      current.collection_method!=="charge_automatically"||
+      current.currency!=="aud"||current.attempted!==true||
+      !Number.isSafeInteger(current.attempt_count)||current.attempt_count<1)
+     return reply("Failed invoice is stale, settled or not current; retry without suppression",503);
+  }else{
+   // Only a genuinely terminated subscription can be canceled, never a
+   // cancellation scheduled for a future billing period.
+   if(verified.status!=="canceled"||!verified.ended_at)
+     return reply("Subscription termination not confirmed",503);
+  }
   const binding=await rpc("vq_live_order_binding_lookup_v1",{p_customer:customer,p_checkout:null,p_subscription:subscription}) as Record<string,unknown>;
   if(binding.ok!==true||binding.subscription_id!==subscription||binding.adult_access!==false||
      typeof binding.user_id!=="string")return reply("Unbound membership event",503);
