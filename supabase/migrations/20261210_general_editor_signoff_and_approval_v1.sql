@@ -185,4 +185,42 @@ END $fn$;
 REVOKE ALL ON FUNCTION general_content.record_verified_editorial_approval_v1(
  text,uuid,text,jsonb,text)
 FROM PUBLIC,anon,authenticated,service_role;
+
+-- For 1000-question publication, an authenticated editor's completed private
+-- review packet can be applied in cohorts of up to 100 in ONE atomic
+-- transaction. A failed item aborts the entire batch (no partial signoffs).
+CREATE FUNCTION general_content.record_verified_editorial_approvals_batch_v1(
+ p_reviewer_auth_user_id uuid,
+ p_reviews jsonb
+) RETURNS integer
+LANGUAGE plpgsql SECURITY INVOKER
+SET search_path=pg_catalog
+AS $fn$
+DECLARE one_review jsonb;
+        total integer:=0;
+BEGIN
+ IF jsonb_typeof(p_reviews) IS DISTINCT FROM 'array' THEN
+  RAISE EXCEPTION 'Expected a JSON array of individual reviewed items';
+ END IF;
+ IF jsonb_array_length(p_reviews) NOT BETWEEN 1 AND 100 THEN
+  RAISE EXCEPTION 'Batch must contain 1 to 100 reviewed questions';
+ END IF;
+ FOR one_review IN SELECT value FROM jsonb_array_elements(p_reviews) AS item(value) LOOP
+   IF jsonb_typeof(one_review) IS DISTINCT FROM 'object' THEN
+    RAISE EXCEPTION 'Every editorial record must be an object';
+   END IF;
+   PERFORM general_content.record_verified_editorial_approval_v1(
+     one_review->>'question_id',
+     p_reviewer_auth_user_id,
+     one_review->>'content_sha256',
+     one_review->'checks',
+     one_review->>'review_notes'
+   );
+   total:=total+1;
+ END LOOP;
+ RETURN total;
+END $fn$;
+REVOKE ALL ON FUNCTION general_content.record_verified_editorial_approvals_batch_v1(uuid,jsonb)
+FROM PUBLIC,anon,authenticated,service_role;
+
 COMMIT;
