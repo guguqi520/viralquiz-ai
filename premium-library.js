@@ -18,21 +18,77 @@ el("lang").onclick=()=>{
  if(currentQuestion&&!working&&!answered)refreshQuestionLanguage();
 };
 function message(en,zh){el("message").textContent=copy(en,zh);}
+const SESSION_KEY="viralquiz_auth_tab_session";
+const READ_ONLY_ACTIONS=new Set(["list","get"]);
+let renewalInFlight=null;
+function savedMemberSession(){
+ try{
+  const data=JSON.parse(sessionStorage.getItem(SESSION_KEY)||"null");
+  return data&&typeof data==="object"&&!Array.isArray(data)?data:null;
+ }catch{return null}
+}
 function token(){
- try{const state=JSON.parse(sessionStorage.getItem("viralquiz_auth_tab_session")||"null");
- return typeof state?.token==="string"?state.token:null;}catch{return null}
+ const saved=savedMemberSession();
+ return typeof saved?.token==="string"&&saved.token.split(".").length===3?saved.token:null;
+}
+async function renewMemberSession(){
+ if(renewalInFlight)return renewalInFlight;
+ renewalInFlight=(async()=>{
+  const previous=savedMemberSession();
+  const prior=previous?.refresh;
+  if(typeof prior!=="string"||prior.length<10)throw Error("session_expired");
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);
+  try{
+   const response=await fetch(BASE+"/auth/v1/token?grant_type=refresh_token",{
+    method:"POST",cache:"no-store",referrerPolicy:"no-referrer",signal:controller.signal,
+    headers:{"Content-Type":"application/json","apikey":PUB},
+    body:JSON.stringify({refresh_token:prior})
+   });
+   const next=await response.json().catch(()=>null);
+   if(!response.ok||typeof next?.access_token!=="string"||
+      next.access_token.split(".").length!==3||
+      typeof next?.refresh_token!=="string"||next.refresh_token.length<10)
+     throw Error("session_expired");
+   const current=savedMemberSession();
+   if(current?.refresh!==prior||current?.token!==previous.token)
+     throw Error("session_changed");
+   sessionStorage.setItem(SESSION_KEY,JSON.stringify({
+    token:next.access_token,refresh:next.refresh_token
+   }));
+   return next.access_token;
+  }catch(error){
+   const current=savedMemberSession();
+   if(current?.refresh===prior&&current?.token===previous.token)
+    sessionStorage.removeItem(SESSION_KEY);
+   throw error;
+  }finally{clearTimeout(timeout)}
+ })();
+ try{return await renewalInFlight}finally{renewalInFlight=null}
 }
 async function request(action,other={}){
- const key=token();
+ let key=token();
  if(!key)throw Error("login_required");
- const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),12000);
+ if(!new Set(["list","get","answer"]).has(action))
+  throw Error("invalid_action");
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);
  try{
-  const r=await fetch(BASE+"/functions/v1/general-premium-game",{method:"POST",cache:"no-store",signal:controller.signal,
-   headers:{"Content-Type":"application/json","apikey":PUB,"Authorization":"Bearer "+key},
-   body:JSON.stringify({action,...other})});
-  const data=await r.json();
-  if(!r.ok||data?.ok!==true)throw Error(data?.reason||"membership_not_available");
-  return data;
+  const invoke=async(jwt)=>{
+   const r=await fetch(BASE+"/functions/v1/general-premium-game",{
+    method:"POST",cache:"no-store",signal:controller.signal,referrerPolicy:"no-referrer",
+    headers:{"Content-Type":"application/json","apikey":PUB,"Authorization":"Bearer "+jwt},
+    body:JSON.stringify({action,...other})
+   });
+   return {r,data:await r.json().catch(()=>null)};
+  };
+  let result=await invoke(key);
+  // Only replay idempotent content reads after 401, NEVER answer submissions.
+  if(result.r.status===401&&READ_ONLY_ACTIONS.has(action)){
+   key=await renewMemberSession();
+   result=await invoke(key);
+  }
+  if(!result.r.ok||result.data?.ok!==true)
+   throw Error(result.data?.reason||"membership_not_available");
+  return result.data;
  }finally{clearTimeout(timeout)}
 }
 function node(tag,value,cls){

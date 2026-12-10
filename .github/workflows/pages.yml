@@ -58,6 +58,7 @@ on:
       - 'tests/test_mobile_pwa.py'
       - 'tests/pwa_install_test.cjs'
       - 'tests/member_login_session_refresh_test.cjs'
+      - 'tests/premium_game_session_refresh_test.cjs'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
   workflow_call:
@@ -117,6 +118,7 @@ jobs:
           python -m unittest tests.test_general_only_site -v
           node --check member-login.js
           node tests/member_login_session_refresh_test.cjs
+          node tests/premium_game_session_refresh_test.cjs
           node --check premium-library.js
           node tests/premium_game_language_test.cjs
           node --check daily.js
