@@ -112,7 +112,15 @@ Deno.serve(async (req: Request) => {
     }catch{return new Response("Probe not independently verified",{status:503,headers});}
   }
   // No signed paid event receives 2xx solely because it reached this endpoint.
-  if(intakeDisabled)return new Response("Test billing intake disabled",{status:503,headers});
+  // Restricted single-Checkout TEST E2E: only this newly reserved, verified
+  // 3-day session may be processed even with global receipt ingestion OFF.
+  // The signed event is only a locator; independent Stripe payment/customer
+  // checks AND the matching private DB reservation are still mandatory.
+  const oneShotCheckout=event.type==="checkout.session.completed" &&
+    (event.data.object as {id?:unknown;mode?:unknown})?.id==="cs_test_a0pRoHPlW51asVL3sSLi7WWsIZjhlvXxkOUIJDsUmCYNzHUmXoFIFpCWru" &&
+    (event.data.object as {mode?:unknown})?.mode==="payment";
+  if(intakeDisabled&&!oneShotCheckout)
+    return new Response("Test billing intake disabled",{status:503,headers});
 
   // Optional trusted TEST 3-day paid-pass receipt intake. Default OFF.
   // Never operate on 18+, general subscriptions, refunds or live payments.
@@ -123,7 +131,7 @@ Deno.serve(async (req: Request) => {
   // Their paid invoice is independently processed by invoice.paid.
   const checkoutMode=event.type==="checkout.session.completed"?
     (event.data?.object as {mode?:unknown})?.mode:null;
-  if (Deno.env.get("GENERAL_TEST_PAID_PASS_INGEST_ENABLED") === "true" &&
+  if ((Deno.env.get("GENERAL_TEST_PAID_PASS_INGEST_ENABLED") === "true"||oneShotCheckout) &&
       decision === "test_billing_event_unprocessed" &&
       event.type === "checkout.session.completed" &&
       checkoutMode==="payment") {
