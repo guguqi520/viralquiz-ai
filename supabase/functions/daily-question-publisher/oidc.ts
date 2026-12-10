@@ -163,7 +163,8 @@ export function createOidcVerifier(options: {
           if (modulus.length < 256 || modulus.length > 1024 ||
             decode64url(candidate.e).length > 8) throw Error("invalid_keys");
           seen.add(candidate.kid);
-          keys.push(candidate as SigningJwk);
+          keys.push({ kty: "RSA", alg: "RS256", use: "sig", kid: candidate.kid,
+            n: candidate.n, e: candidate.e });
         }
         cached = keys;
         fetchedAt = now();
