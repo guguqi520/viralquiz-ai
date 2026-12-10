@@ -16,32 +16,19 @@ function dailyValidDate(value){
 }
 function dailyNormal(value){return String(value).normalize('NFKC').toLocaleLowerCase().replace(/[^\p{L}\p{N}]/gu,'')}
 function dailyValidateGeneralOnly(status,payload){
-  // Independent general-audience release: no adult publication identifiers.
+  // General-audience release only.
   if(status?.schema_version!==2||payload?.schema_version!==2||status.status!=='published')return null;
   if(!dailyValidDate(status.date)||status.date!==payload.date||status.date>dailyPerthDay())return null;
   if(typeof status.publication_id!=='string'||!/^[a-zA-Z0-9_-]{1,100}$/.test(status.publication_id)||status.publication_id!==payload.publication_id)return null;
   if(status.counts?.general!==5||!Array.isArray(status.general_ids)||status.general_ids.length!==5||
     new Set(status.general_ids).size!==5||
     !status.general_ids.every(id=>typeof id==='string'&&/^[a-zA-Z0-9_-]{1,100}$/.test(id)))return null;
-  if('adult_ids' in status||'adult_ids' in payload)return null;
+  if(Object.keys(status).some(k=>k!=='general_ids'&&k.endsWith('_ids'))||Object.keys(payload).some(k=>k.endsWith('_ids')))return null;
   if(!Array.isArray(payload.general)||payload.general.length!==5||!payload.general.every(aiValid))return null;
   if([0,1].some(lang=>new Set(payload.general.map(q=>dailyNormal(q[lang]))).size!==5))return null;
-  return {date:status.date,publishedAt:status.published_at||null,publicationId:status.publication_id,general:payload.general,adultIds:[]};
+  return {date:status.date,publishedAt:status.published_at||null,publicationId:status.publication_id,general:payload.general};
 }
-function dailyValidate(status,payload){
-  if(status?.schema_version===2||payload?.schema_version===2)return dailyValidateGeneralOnly(status,payload);
-  if(!status||!payload||status.schema_version!==1||payload.schema_version!==1||status.status!=='published'||status.timezone!=='Australia/Perth')return null;
-  if(!dailyValidDate(status.date)||status.date!==payload.date||status.date>dailyPerthDay())return null;
-  if(typeof status.publication_id!=='string'||!/^[a-zA-Z0-9_-]{1,100}$/.test(status.publication_id)||status.publication_id!==payload.publication_id)return null;
-  if(typeof status.published_at!=='string'||!Number.isFinite(Date.parse(status.published_at)))return null;
-  if(status.counts?.general!==5||status.counts?.adult!==5)return null;
-  const ids=value=>Array.isArray(value)&&value.length===5&&new Set(value).size===5&&value.every(id=>typeof id==='string'&&/^[a-zA-Z0-9_-]{1,100}$/.test(id));
-  if(!ids(status.general_ids)||!ids(status.adult_ids)||!ids(payload.adult_ids)||JSON.stringify(status.adult_ids)!==JSON.stringify(payload.adult_ids))return null;
-  const questions=payload.general;
-  if(!Array.isArray(questions)||questions.length!==5||!questions.every(aiValid))return null;
-  if([0,1].some(lang=>new Set(questions.map(q=>dailyNormal(q[lang]))).size!==5))return null;
-  return {date:status.date,publishedAt:status.published_at,publicationId:status.publication_id,general:questions,adultIds:[]};
-}
+function dailyValidate(status,payload){return dailyValidateGeneralOnly(status,payload)}
 async function dailyGetJson(path,maxBytes=200000){
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),6000);
   try{
