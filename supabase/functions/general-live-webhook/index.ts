@@ -38,7 +38,7 @@ Deno.serve(async(req:Request)=>{
  try{event=await stripe.webhooks.constructEventAsync(raw,sig,secret,undefined,Stripe.createSubtleCryptoProvider());}
  catch{return reply("Bad Stripe signature",400)}
  if(event.livemode!==true||!id(event.id,"evt_"))return reply("Wrong event mode",403);
- try{const account=await stripe.accounts.retrieve();if(account.id!==ACCOUNT)return reply("Wrong merchant",403)}
+ try{const account=await stripe.accounts.retrieve(null);if(account.id!==ACCOUNT)return reply("Wrong merchant",403)}
  catch{return reply("Merchant verification unavailable",503)}
  if(event.type==="customer.created"&&event.data.object?.object==="customer")
    return reply("Authenticated transport only; no entitlement issued",200);
@@ -101,14 +101,17 @@ Deno.serve(async(req:Request)=>{
     const obj=event.data.object as Stripe.Invoice;
     invoice=id(obj.id,"in_"); if(!invoice)return reply("Invoice not identifiable",503);
     const paid=await stripe.invoices.retrieve(invoice,{expand:["lines.data.price"]});
-    if(paid.livemode!==true||paid.status!=="paid"||paid.paid!==true||!paid.amount_paid||paid.amount_paid<=0)
+    if(paid.livemode!==true||paid.status!=="paid"||!paid.amount_paid||paid.amount_paid<=0)
        return reply("Invoice is not a verified paid invoice",503);
     customer=id(paid.customer,"cus_");
     const rec=paid as unknown as {parent?:{subscription_details?:{subscription?:unknown}},subscription?:unknown};
     subscription=id(rec.parent?.subscription_details?.subscription??rec.subscription,"sub_");
     const lines=paid.lines?.data??[];
-    if(lines.length!==1||!lines[0]?.price?.id)return reply("Ambiguous invoice line items",503);
-    price=lines[0].price.id;
+    if(lines.length!==1)return reply("Ambiguous invoice line items",503);
+    const line=lines[0] as unknown as {pricing?:{price_details?:{price?:string}}};
+    const verifiedPrice=line.pricing?.price_details?.price;
+    if(typeof verifiedPrice!=="string")return reply("Invoice price evidence unavailable",503);
+    price=verifiedPrice;
     plan=price==="price_1Ukjbn6Y3OnFo1tHtILgD77t"?"general_premium_monthly":
       price==="price_1Ukjbp6Y3OnFo1tHLn93KS8w"?"general_premium_annual":null;
     from=lines[0].period?.start??0;to=lines[0].period?.end??0;
@@ -141,7 +144,7 @@ Deno.serve(async(req:Request)=>{
        x.customer===customer&&x.subscription===subscription&&x.client_reference_id);
       if(sessions.has_more||matches.length!==1||verifiedInvoice.customer!==customer||
          verifiedInvoice.currency!=="aud"||verifiedInvoice.amount_paid!==expectedAmount||
-         verifiedInvoice.status!=="paid"||verifiedInvoice.paid!==true)
+         verifiedInvoice.status!=="paid")
         return reply("Subscription invoice or original checkout is not independently verified",503);
       const original=matches[0];
       const lookup=await rpc("vq_live_pending_order_lookup_v1",{
@@ -202,7 +205,7 @@ Deno.serve(async(req:Request)=>{
  // Refund/dispute suppression: reconcile a live Charge to its exact invoice or one-time Checkout.
  if(event.type==="charge.refunded"||event.type==="charge.dispute.created"){
   try{
-   const source=event.data.object as Record<string,unknown>;
+   const source=event.data.object as unknown as Record<string,unknown>;
    const chargeId=event.type==="charge.refunded"?id(source.id,"ch_"):id(source.charge,"ch_");
    if(!chargeId)return reply("Charge reference unavailable",503);
    const charge=await stripe.charges.retrieve(chargeId);
