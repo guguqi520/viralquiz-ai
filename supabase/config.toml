@@ -56,3 +56,8 @@ verify_jwt = false
 # then checks server-managed app_metadata inside a service_role-only DB RPC.
 [functions.general-premium-editor]
 verify_jwt = false
+
+# Live Checkout validates the actual bearer against /auth/v1/user in the handler.
+# All charge paths require separate backend release controls and cutover secrets.
+[functions.general-live-checkout]
+verify_jwt = false

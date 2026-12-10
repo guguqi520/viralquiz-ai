@@ -38,6 +38,8 @@ on:
       - 'supabase/config.toml'
       - 'supabase/functions/general-billing-test-webhook/**'
       - 'supabase/functions/general-live-webhook/**'
+      - 'supabase/functions/general-live-checkout/**'
+      - 'tests/test_general_live_checkout_source.py'
       - 'general_live_evidence_contract.py'
       - 'supabase/functions/general-billing-test-readiness/**'
       - 'supabase/functions/general-billing-test-customer/**'
@@ -95,6 +97,8 @@ on:
       - 'supabase/config.toml'
       - 'supabase/functions/general-billing-test-webhook/**'
       - 'supabase/functions/general-live-webhook/**'
+      - 'supabase/functions/general-live-checkout/**'
+      - 'tests/test_general_live_checkout_source.py'
       - 'general_live_evidence_contract.py'
       - 'supabase/functions/general-billing-test-readiness/**'
       - 'supabase/functions/general-billing-test-customer/**'
@@ -134,7 +138,7 @@ jobs:
           python-version: '3.12'
       - name: Verify general billing constraints (offline)
         run: |
-          python -m unittest tests.test_general_premium_editor_online tests.test_general_plan_isolation tests.test_general_entitlement_policy tests.test_general_billing_foundation tests.test_general_stripe_signed_intake tests.test_general_test_customer_binding tests.test_general_atomic_writer tests.test_general_stripe_api_readonly tests.test_general_test_catalog tests.test_general_customer_reservation tests.test_general_test_readiness tests.test_general_customer_edge_bridge tests.test_general_test_console tests.test_general_test_checkout_resume tests.test_general_test_checkout_safety tests.test_general_paid_pass_webhook tests.test_general_recurring_invoices tests.test_general_membership_suppression tests.test_general_live_readiness tests.test_general_growth_lifecycle tests.test_general_test_entitlement_preview tests.test_general_sandbox_three_day_button tests.test_general_subscription_sandbox tests.test_general_checkout_paid_session_regression tests.test_general_three_day_receipt_status tests.test_general_signed_release_stage tests.test_general_test_receipt_reconciliation tests.test_general_launch_evidence tests.test_general_live_evidence_contract tests.test_general_live_webhook_shell -v
+          python -m unittest tests.test_general_premium_editor_online tests.test_general_plan_isolation tests.test_general_entitlement_policy tests.test_general_billing_foundation tests.test_general_stripe_signed_intake tests.test_general_test_customer_binding tests.test_general_atomic_writer tests.test_general_stripe_api_readonly tests.test_general_test_catalog tests.test_general_customer_reservation tests.test_general_test_readiness tests.test_general_customer_edge_bridge tests.test_general_test_console tests.test_general_test_checkout_resume tests.test_general_test_checkout_safety tests.test_general_paid_pass_webhook tests.test_general_recurring_invoices tests.test_general_membership_suppression tests.test_general_live_readiness tests.test_general_growth_lifecycle tests.test_general_test_entitlement_preview tests.test_general_sandbox_three_day_button tests.test_general_subscription_sandbox tests.test_general_checkout_paid_session_regression tests.test_general_three_day_receipt_status tests.test_general_signed_release_stage tests.test_general_test_receipt_reconciliation tests.test_general_launch_evidence tests.test_general_live_evidence_contract tests.test_general_live_webhook_shell tests.test_general_live_checkout_source -v
       - name: Audit general LIVE launch gates without using secrets
         run: python general_go_live_readiness.py
       - name: Check general TEST console JavaScript syntax
@@ -156,6 +160,8 @@ jobs:
         run: deno check supabase/functions/general-billing-test-webhook/index.ts
       - name: Type-check the inert signed Stripe LIVE webhook entrypoint
         run: deno check supabase/functions/general-live-webhook/index.ts
+      - name: Type-check versioned Stripe LIVE checkout (release gates still OFF)
+        run: deno check supabase/functions/general-live-checkout/index.ts
       - name: Test Stripe SDK signed LIVE transport using offline fixtures
         # Stripe SDK probes environment variables during import. Strip all
         # inherited environment variables; expose only runner executable/cache paths.
