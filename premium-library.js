@@ -2,7 +2,7 @@
 const BASE="https://trfnodkchvztuomvvtkm.supabase.co";
 const PUB="sb_publishable_y7LQ7UOlEN2Iwi_PD_7stg_julwZr0i";
 const el=id=>document.getElementById(id);
-let lang=localStorage.getItem("vq2lang")==="1"?"zh":"en",ids=[],position=0,score=0,working=false,clock=null,seconds=45,answered=false;
+let lang=localStorage.getItem("vq2lang")==="1"?"zh":"en",ids=[],position=0,score=0,working=false,clock=null,seconds=45,answered=false,currentQuestion=null;
 const copy=(en,zh)=>lang==="zh"?zh:en;
 function paintLanguage(){
  document.documentElement.lang=lang==="zh"?"zh-CN":"en";
@@ -10,7 +10,13 @@ function paintLanguage(){
  document.querySelectorAll("[data-en][data-zh]").forEach(node=>node.textContent=node.dataset[lang]);
  el("lang-label").textContent=lang==="zh"?"English":"中文";
 }
-el("lang").onclick=()=>{lang=lang==="zh"?"en":"zh";localStorage.setItem("vq2lang",lang==="zh"?"1":"0");paintLanguage();if(ids.length&&!working&&!answered)loadQuestion();};
+el("lang").onclick=()=>{
+ lang=lang==="zh"?"en":"zh";
+ try{localStorage.setItem("vq2lang",lang==="zh"?"1":"0")}catch{}
+ paintLanguage();
+ // Language is presentation only: no new question, request or timer restart.
+ if(currentQuestion&&!working&&!answered)refreshQuestionLanguage();
+};
 function message(en,zh){el("message").textContent=copy(en,zh);}
 function token(){
  try{const state=JSON.parse(sessionStorage.getItem("viralquiz_auth_tab_session")||"null");
@@ -38,16 +44,25 @@ function node(tag,value,cls){
 function button(label,click,cls){
  const b=node("button",label,cls||"alt");b.type="button";b.onclick=click;return b;
 }
+function refreshQuestionLanguage(){
+ const q=currentQuestion;
+ if(!q)return;
+ const title=el("question").querySelector("h3");
+ if(title)title.textContent=lang==="zh"?q.question_zh:q.question_en;
+ const options=lang==="zh"?q.options_zh:q.options_en;
+ const buttons=el("question").querySelectorAll("button.option");
+ buttons.forEach((button,i)=>{if(options[i]!=null)button.textContent=String.fromCharCode(65+i)+". "+options[i]});
+}
 function stop(){if(clock!==null){clearInterval(clock);clock=null;}}
 function lock(){
- stop();ids=[];el("courses").classList.add("hidden");el("locked").classList.remove("hidden");
+ stop();ids=[];currentQuestion=null;el("courses").classList.add("hidden");el("locked").classList.remove("hidden");
 }
 function progress(){
  el("progress").replaceChildren(node("p",copy("Challenge "+(position+1)+" of "+ids.length+" · Score "+score,
  "第 "+(position+1)+" / "+ids.length+" 题 · 得分 "+score)));
 }
 async function loadQuestion(){
- stop();answered=false;working=true;el("question").replaceChildren();
+ stop();answered=false;working=true;currentQuestion=null;el("question").replaceChildren();
  el("feedback").replaceChildren();progress();
  message("Loading your next challenge…","正在加载下一道挑战…");
  try{
@@ -55,6 +70,7 @@ async function loadQuestion(){
   const q=res.question;
   if(!q||!Array.isArray(q.options_en)||!Array.isArray(q.options_zh)||q.options_en.length!==4||q.options_zh.length!==4)
    throw Error("invalid_question");
+  currentQuestion=q;
   el("question").replaceChildren(node("h3",lang==="zh"?q.question_zh:q.question_en));
   const opts=lang==="zh"?q.options_zh:q.options_en;
   opts.forEach((value,i)=>el("question").append(button(String.fromCharCode(65+i)+". "+value,()=>submit(i),"option")));
@@ -92,7 +108,7 @@ async function submit(selected_index){
  finally{working=false}
 }
 async function start(){
- stop();working=true;message("Checking your membership…","正在验证会员权限…");
+ stop();currentQuestion=null;working=true;message("Checking your membership…","正在验证会员权限…");
  try{
   const data=await request("list");
   if(!Array.isArray(data.question_ids)||data.question_ids.length===0)throw Error("no_questions");
