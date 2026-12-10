@@ -213,6 +213,15 @@ BEGIN
  PERFORM public.fixture_assert(result->>'allowed'='true' AND (SELECT billing_day=d AND day=d-2 FROM general_content.daily_api_calls_v1 WHERE request_key='fixture-backfill-budget'),'backfill charges today budget while preserving quota date');
  UPDATE general_content.daily_automation_policy_v1 SET starts_on=d;
 
+ result:=public.vq_daily_generation_gateway_v1('reserve_call',jsonb_build_object('day',d,'request_key','fixture-precision-replay','stage','editorial','max_cost_usd',0.01999995));
+ PERFORM public.fixture_assert(result->>'allowed'='true' AND (SELECT max_cost_usd=0.020000 FROM general_content.daily_api_calls_v1 WHERE request_key='fixture-precision-replay'),'reservation rounds conservatively to stored precision');
+ result:=public.vq_daily_generation_gateway_v1('reserve_call',jsonb_build_object('day',d,'request_key','fixture-precision-replay','stage','editorial','max_cost_usd',0.01999995));
+ PERFORM public.fixture_assert(result->>'allowed'='false' AND result->>'replayed'='true','high precision reservation replays safely');
+ PERFORM public.vq_daily_generation_gateway_v1('settle_call',jsonb_build_object('day',d,'request_key','fixture-precision-replay','outcome','completed','actual_cost_usd',0.01720275));
+ result:=public.vq_daily_generation_gateway_v1('settle_call',jsonb_build_object('day',d,'request_key','fixture-precision-replay','outcome','completed','actual_cost_usd',0.01720275));
+ PERFORM public.fixture_assert(result->>'settled'='true' AND result->>'replayed'='true'
+  AND (SELECT actual_cost_usd=0.017203 FROM general_content.daily_api_calls_v1 WHERE request_key='fixture-precision-replay'),'lost settlement response replays despite input precision beyond storage');
+
  PERFORM public.vq_daily_generation_gateway_v1('record_attempt',jsonb_build_object('day',d,'tier','free','attempt_key','fixture-attempt-one','rejected_count',3,'error_code','review_failed'));
  PERFORM public.vq_daily_generation_gateway_v1('record_attempt',jsonb_build_object('day',d,'tier','free','attempt_key','fixture-attempt-one','rejected_count',3,'error_code','review_failed'));
  result:=public.vq_daily_generation_gateway_v1('status',jsonb_build_object('day',d));
