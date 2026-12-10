@@ -837,11 +837,16 @@ class AdaptiveBatchBehaviorTests(unittest.TestCase):
                 if stage == "blind" and self.mode == "blind":
                     for row in body["results"]:
                         row["unique_en"] = False
+                if stage == "editorial" and self.mode == "editorial":
+                    for row in body["results"]:
+                        row["explanation_correct"] = False
+                        row["verdict"] = "reject"
                 return body, identifier
 
         for mode, expected, stages in (
             ("structure", "quality_invalid_answer_index", ["generate"]),
             ("blind", "ambiguous_answer", ["generate", "blind"]),
+            ("editorial", "explanation_correct", ["generate", "blind", "editorial"]),
         ):
             with self.subTest(mode=mode):
                 gateway, ai = FakeGateway(), ZeroYieldAI(mode)
@@ -854,9 +859,57 @@ class AdaptiveBatchBehaviorTests(unittest.TestCase):
                 self.assertEqual(batches[0]["received_count"], 5)
                 self.assertEqual(batches[0]["accepted_this_batch"], 0)
                 self.assertEqual(batches[0]["rejected_this_batch"], 5)
-                self.assertEqual(batches[0]["rejection_reason_counts"], {expected: 5})
+                expected_reasons = {expected: 5}
+                if mode == "editorial":
+                    expected_reasons["editorial_rejected"] = 5
+                self.assertEqual(batches[0]["rejection_reason_counts"], expected_reasons)
+                self.assertEqual(len(gateway.attempts), 1)
+                self.assertEqual(gateway.attempts[0]["error_code"], "rejected_" + expected)
+                self.assertEqual(gateway.attempts[0]["rejected_count"], 5)
+                self.assertLessEqual(len(gateway.attempts[0]["error_code"]), 80)
+                self.assertEqual(sum(action == "record_attempt" for action, _ in gateway.calls), 1)
                 for stem in ai.failed_stems:
                     self.assertNotIn(stem, logs + json.dumps(gateway.calls))
+
+    def test_private_attempt_uses_batch_dominant_reason_and_keeps_partial_success_code(self):
+        class BatchDiagnosticAI(FakeAI):
+            def invoke(self, stage, tier, payload):
+                body, identifier = super().invoke(stage, tier, payload)
+                if stage == "generate":
+                    for index, row in enumerate(body["questions"]):
+                        if self.generations < 4 or index == 0:
+                            self.rejected_stems.add(row["question"][0])
+                        if self.generations <= 2:
+                            row["correct"] = True
+                elif stage == "blind" and self.generations == 3:
+                    for index, row in enumerate(body["results"]):
+                        row["unique_en"] = False
+                        if index < 2:
+                            row["answer_en"] = (row["answer_en"] + 1) % 4
+                elif stage == "editorial" and self.generations == 4:
+                    body["results"][0]["explanation_correct"] = False
+                return body, identifier
+
+        gateway, ai = FakeGateway(), BatchDiagnosticAI()
+        result, batches, logs = self.run_worker(
+            gateway, ai, {"free": 10, "premium": 10}, max_batches=4,
+        )
+        self.assertEqual(result["accepted"], {"free": 0, "premium": 4})
+        self.assertEqual(ai.calls, 7)
+        self.assertEqual([row["error_code"] for row in gateway.attempts], [
+            "rejected_quality_invalid_answer_index",
+            "rejected_quality_invalid_answer_index",
+            "rejected_ambiguous_answer",
+            "quality_replenishment",
+        ])
+        self.assertEqual([row["rejected_count"] for row in gateway.attempts], [5, 5, 5, 1])
+        self.assertEqual(sum(action == "record_attempt" for action, _ in gateway.calls), 4)
+        self.assertEqual(batches[2]["rejection_reason_counts"],
+                         {"ambiguous_answer": 5, "independent_answer_disagrees": 2})
+        self.assertEqual(len(gateway.accepted), 4)
+        self.assertEqual(len(ai.rejected_stems), 16)
+        for stem in ai.rejected_stems:
+            self.assertNotIn(stem, logs + json.dumps(gateway.calls))
 
     def test_unknown_http_400_still_pauses_without_retry_or_batch_adjustment(self):
         gateway, ai = FakeGateway(), AdaptiveBatchAI(pause=True)
