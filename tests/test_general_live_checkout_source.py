@@ -25,7 +25,7 @@ class GeneralLiveCheckoutTests(unittest.TestCase):
    'price.active',
    'return answer(503,"live_checkout_not_released")',
    'return answer(503,"payment_fulfillment_not_verified")',
-   'session.client_reference_id', 'client_reference_id:user.id',
+   'metadata:{viralquiz_user_id:user.id', 'client_reference_id:user.id',
    'saved.reserved!==true', 'session.livemode!==true',
    'adultAccess:false', 'checkout_order_binding_failed',
   ):
