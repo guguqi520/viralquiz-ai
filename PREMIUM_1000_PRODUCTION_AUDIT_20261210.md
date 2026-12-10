@@ -1,29 +1,57 @@
-# ViralQuiz 普通 Premium 1000 题：2026-12-10 生产库核验记录
+# ViralQuiz Premium 1000 — production readiness and editorial integrity (10 December 2026)
 
-> 本文件仅包含数量与风险汇总，不含任何 Premium 私有题干、选项、答案、提示或客户身份资料。
+> Independently rechecked against the connected Sydney Supabase project and Stripe Live account on 10 December 2026. Aggregate operational evidence only: no private question text, answers, user records, merchant street address, or credentials. This document is **not** authorization to charge, publish, or grant memberships.
 
-## 已实际核实的 Supabase Sydney 状态
+## Current database state — supersedes the earlier 69-signoff snapshot
 
-- 普通 Premium 私有 `general_content.questions`：**1066** 行。
-- `editorial_status=approved`：**69**；带实际编辑签核行：**69**；`pending_review`：**997**；`is_published=true`：**0**。
-- 当前后台可进入批量编辑审阅且未获批准：**985**；仍被机器重复/质量警告阻断的待审问题：**12**。
-- 2026-12-10 当天新增的两个私有准备批次：`premium_deep100_dec10_v1` 由原100条独立复算候选入库 **80**；`premium_advanced112_dec10_v1` 原112条入库 **106**；`premium_scaled850_dec10_v1` 原799条入库 **799**。三批共 **985** 条新的私有待审、双算法校验候选，不计为真人批准。
-- 已审核69道与本轮私有 staging 事务相互独立，不得改写或自动撤销签核。
-- 全部1066道具备四选项、双语题干、英文不少于120字符及中文不少于45字符的解析、三层双语提示、至少一个来源链接；1066道英文/中文题干均无精确重复。四个正确答案位置分布：A284 / B277 / C251 / D254。
-- **重要原创性风险**：按英文题干数字归一化后，只有约**425种不同模板**；其中旧数百道参数化变体占比偏高，不能将1066道直接视作1066种独立机制。整个库有84个类别；部分单一高频机制上百道。需按题型/模板分布精选，避免一次批准机械重复项。
-- **重要参考来源风险**：题库引用高度集中于 Wikipedia 数学方法资料（引用次数约1079），这些链接可作为方法参考，但不能代替题目正确性、原创性及授权可用性人工复核。
-- 所有独立答案计算结果属于**机器质量证据**，未进行本人最终签核的997道不得篡改为 `approved`；不自动署名。
-- 已实际安装并验证 `general_content` 安全编辑和批量签核通道：编辑员需真实登录，并对审核清单作出自己确认。后台网址 https://playviralquiz.com/premium-editor.html。
-- 上一版后台计数误将69道已签核题计入“blocked”，已由PR #66修正，生产 `public.vq_premium_editor_gateway_v1` 和 `public.vq_premium_release_preflight_v1` 当前均正确返回**12道待审阻断**、**69道批准**、**985道可机审待签**。
-- 内容发布、普通 Premium 计费、18+ 三类发布开关均为false；已签核题与待审题全部不对会员公开。正式付费会员读取仍硬拒绝，Stripe Live 会员授权、退款到期撤权尚未验收。**1000道正式会员可玩尚未达成。**
-- 根据用户既有指令，全部25项定时任务处于关闭状态，不得擅自重启。继续在用户当前对话中推进。
+- Project: `viralquiz-premium-au`, Sydney (`trfnodkchvztuomvvtkm`).
+- `general_content.questions`: **1,066** private questions; **1,054** `editorial_status=approved`; **12** `pending_review`; **0** `is_published=true`.
+- `general_content.editorial_signoffs`: **1,054** authenticated-editor records. All five check columns are `PASS`; reviewer IDs are present, review notes are at least 20 characters, and none of the five fields failed.
+- `general_content.premium_release_staging_v1`: **1,054** rows, each matching an existing signed editorial snapshot. Production `public.vq_premium_release_preflight_v1` independently reports `private_staging_integrity_ok=true` and `private_staged_signed_verified=1054`.
+- Independent machine check table contains 1,068 verified-answer rows, but its old `human_approved=false` and `publication_authorized=false` markers are separate from authenticated-editor signoffs; do not use them to erase or re-request the 1,054 real editorial approvals.
+- Neither content release nor billing release is enabled, and the live-membership period, live-webhook receipt and live checkout reservation tables each contain **0** rows. No Premium release took place.
 
-## 下一阶段（按优先级）
+### Current preflight blockers: 7
 
-1. 编辑员使用在线后台的批量质量摘要，优先抽查高频数字模板和来源链接，并在正确的批次选择/取消后作出真实签核；目前还需要至少**931道**进一步批准以达到1000道正式批准。
-2. 把来源、原创度、难度及解题机制多样性引入强制编辑 QA，优先修订12道旧阻断题，并保留多余私库候选作备用。
-3. 对普通 Premium 完成独立 Stripe Live 支付归属、到期/退款撤权、服务端内容读取和完全独立的18+隔离验收，随后按新发布流程开启；不得绕过保护直接让客户付款。
+The independently executed read-only production preflight reports:
+1. Content release control disabled (intentional safety hold).
+2. Live billing entitlements disabled (intentional safety hold).
+3. No verified real Live paid event.
+4. Live price/webhook delivery acceptance incomplete (price metadata has been read and verified; webhook still disabled).
+5. Real refund/expiry revocation end-to-end not verified.
+6. Separate production launch authorization not recorded.
+7. Paid user end-to-end private content read not verified.
 
-## 记录性质
+These are **launch gates**, not unfinished editorial signatures. Do not set release flags or invent real payment evidence to make the count smaller.
 
-此记录为只读核验结果及开发交接，不是销售、Stripe Live 开通、会员权益授予或发布完成证明。
+## Originality and play-value audit
+
+- English question stems with missing English explanation or correct answer: **0** (read-only aggregate).
+- Exact duplicate English question stems: **0** (read-only aggregate).
+- Among 1,054 approved questions, a simple normalization that replaces numeric literals in English stems yields **413 distinct normalized templates**.
+- **561 / 1,054** approved questions fall in just **9 templates** repeated at least 10 times; the largest template occurs **108** times.
+- Numeric normalization is a coarse proxy, not a definitive originality or correctness judgment. Nonetheless the concentration is material: editorial approval of individual items does **not** prove a diverse, compelling 1,000-question experience.
+- Next content work should emphasize genuinely distinct reasoning mechanics, balanced categories, adaptive difficulty, and independent spot-checks of repeated templates. Do **not** revoke authentic signed approvals merely because this diversity audit flags a risk. The remaining 12 pending questions may be repaired later without holding up the already signed 1,054.
+
+## Stripe Live and tax state (read-only)
+
+- Planned final AUD amounts: **A$2.99 / 3-day pass**, **A$9.99 / month**, **A$79.99 / year**.
+- The three intended Live Prices have `tax_behavior=inclusive` and remain `active=false`. `inclusive` is a fixed-consumer-price setting, **not** a claim that GST has been collected.
+- Operator confirmed the selling entity is currently **not registered for Australian GST**. Stripe Tax settings are `active` with the operator-provided business address saved; Stripe Tax Registrations count is **0**. No GST registration or automatic GST collection was enabled.
+- Intended ordinary Premium Live Webhook remains `disabled`. Supabase release controls are `false`.
+- A **separate historical A$5 support/donation product and active Payment Link exist** in the same Stripe account. They are unrelated to the three new Premium plans and must never grant Premium access. Do not claim that every Live payment route in this account is disabled; separately evaluate that support link if an absolute no-live-payments policy is required.
+- No real Live paid membership or Premium entitlement delivery has been evidenced.
+
+## Verified CI and deployment evidence
+
+- Main-branch billing contract and parallel release-lane read-only checks passed on **10 December 2026**, Actions runs `48531909251` and `48531909257`.
+- Latest observed successful public Pages deploy run is `48512770516`; this does not demonstrate real customer purchase, refund or native store approval.
+- The production editor gateway and preflight RPCs have `EXECUTE` privileges for `service_role` but not public `anon` or `authenticated` callers; trusted edge authorization remains part of the overall security boundary.
+
+## Next work — preserve the three parallel lanes
+
+1. **Content and game quality:** improve reasoning diversity and adaptive play using the already signed bank, assess the concentrated numerical templates; keep all publication flags OFF.
+2. **Billing/tax and membership:** continue non-charging tests of customer ownership, paid invoice proof, renewal, cancellation and refusal paths; preserve fixed final prices, zero Stripe Tax Registrations and disabled Live Webhook.
+3. **Production acceptance:** continue read-only web/Edge checks and native-device acceptance preparation; real payment, E2E paid-member read, refund/expiry revocation and final release signoff remain future, separately authorized milestones.
+
+**Operating constraints:** Do not enable paid Live checkout, planned prices, Webhook, billing entitlements or content publication; do not create live charges or fake receipts. Do not restart any previously stopped scheduled automations. Do not distribute private question content in public repository files. 
