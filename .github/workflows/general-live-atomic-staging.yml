@@ -18,6 +18,8 @@ on:
       - 'supabase/tests/20261210_general_premium_reader_signature_fixture.sql'
       - 'supabase/migrations/20261210_general_live_portal_owner_lookup_v1.sql'
       - 'supabase/tests/20261210_general_live_portal_owner_lookup_fixture.sql'
+      - 'supabase/tests/20261210_general_live_private_signed_content_fixture.sql'
+      - 'supabase/design/general-live-private-signed-content-rollback.sql'
       - '.github/workflows/general-live-atomic-staging.yml'
   pull_request:
     branches: [main]
@@ -35,6 +37,8 @@ on:
       - 'supabase/tests/20261210_general_premium_reader_signature_fixture.sql'
       - 'supabase/migrations/20261210_general_live_portal_owner_lookup_v1.sql'
       - 'supabase/tests/20261210_general_live_portal_owner_lookup_fixture.sql'
+      - 'supabase/tests/20261210_general_live_private_signed_content_fixture.sql'
+      - 'supabase/design/general-live-private-signed-content-rollback.sql'
       - '.github/workflows/general-live-atomic-staging.yml'
   workflow_dispatch:
 permissions:
@@ -81,3 +85,5 @@ jobs:
           PGDATABASE=vq_premium_reader_fixture psql -v ON_ERROR_STOP=1 -f supabase/tests/20261210_general_premium_reader_signature_fixture.sql
           psql -v ON_ERROR_STOP=1 -c 'CREATE DATABASE vq_live_customer_portal_fixture;'
           PGDATABASE=vq_live_customer_portal_fixture psql -v ON_ERROR_STOP=1 -f supabase/tests/20261210_general_live_portal_owner_lookup_fixture.sql
+          psql -v ON_ERROR_STOP=1 -c 'CREATE DATABASE vq_private_premium_prep_fixture;'
+          PGDATABASE=vq_private_premium_prep_fixture psql -v ON_ERROR_STOP=1 -f supabase/tests/20261210_general_live_private_signed_content_fixture.sql
