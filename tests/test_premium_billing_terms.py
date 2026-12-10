@@ -36,13 +36,26 @@ class ConsumerBillingTermsTests(unittest.TestCase):
         self.assertIn("Automatically renews",TERMS)
         self.assertIn("cancelled",TERMS)
         self.assertIn("Australian Consumer Law",TERMS)
-        self.assertIn("not registered for Australian GST",TERMS)
+        self.assertIn("is registered for Australian GST",TERMS)
+        self.assertIn("Australian GST is included where applicable",TERMS)
+        self.assertNotIn("not registered for Australian GST",TERMS)
         self.assertIn("Customer and billing support:",TERMS)
         self.assertIn("mailto:viralquizai@gmail.com",TERMS)
         self.assertIn("refund-handling process",TERMS)
         self.assertIn("premium-billing-terms.html",PLANS)
         self.assertIn("premium-billing-terms.html",PRIVACY)
         self.assertIn("Purchases are not enabled.",PLANS)
+
+    def test_confirmed_seller_and_tax_copy_preserve_gross_prices_and_consumer_rights(self):
+        self.assertIn("ROLY-POLIES PTY LTD",TERMS)
+        self.assertIn("ABN 63 619 779 378",TERMS)
+        self.assertNotIn("ROLY POLIES PTY LTD",TERMS)
+        self.assertIn("final advertised prices in Australian dollars",TERMS)
+        self.assertIn("not added on top of the advertised price",TERMS)
+        self.assertNotIn("10% GST on all",TERMS)
+        self.assertIn("Premium purchases remain unavailable",TERMS)
+        self.assertIn("This does not limit any consumer guarantee",TERMS)
+        self.assertIn("rights under applicable law",TERMS)
 
     def test_no_live_buy_route_or_false_legal_approval(self):
         bad=("sk_live_","rk_live_","whsec_","cs_live_","price_1Ukj", "buy.stripe.com",

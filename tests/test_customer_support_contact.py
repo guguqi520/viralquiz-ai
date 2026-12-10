@@ -18,6 +18,13 @@ GATE=json.loads((ROOT/"supabase/general-live-launch-gate.json").read_text())
 CATALOG=json.loads((ROOT/"general-plans.json").read_text())
 
 class CustomerSupportContactTests(unittest.TestCase):
+ def test_confirmed_company_and_abn_match_across_customer_disclosures(self):
+  for name,page in (("contact",CONT),("terms",TERMS),("privacy",PRIVACY)):
+   with self.subTest(page=name):
+    self.assertIn("ROLY-POLIES PTY LTD",page)
+    self.assertIn("ABN 63 619 779 378",page)
+    self.assertNotIn("ROLY POLIES PTY LTD",page)
+    self.assertNotIn("not registered for Australian GST",page)
  def test_authorized_private_contact_is_easy_to_find(self):
   for name,page in [
    ("contact",CONT),("terms",TERMS),("privacy",PRIVACY),
