@@ -61,3 +61,8 @@ verify_jwt = false
 # All charge paths require separate backend release controls and cutover secrets.
 [functions.general-live-checkout]
 verify_jwt = false
+
+# Dedicated signed-in Premium game: handler validates bearer with GoTrue,
+# all private question RPCs independently require verified Live entitlement.
+[functions.general-premium-game]
+verify_jwt = false

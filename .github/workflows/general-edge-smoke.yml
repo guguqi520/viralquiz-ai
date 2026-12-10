@@ -11,6 +11,7 @@ on:
       - 'supabase/functions/general-billing-test-access/**'
       - 'supabase/functions/general-billing-test-sample/**'
       - 'supabase/functions/general-premium-content-read/**'
+      - 'supabase/functions/general-premium-game/**'
       - 'supabase/functions/general-billing-test-readiness/**'
       - 'supabase/functions/general-billing-test-webhook/**'
       - 'supabase/functions/general-live-checkout/**'
@@ -117,6 +118,28 @@ jobs:
             echo "Unverified user token unexpectedly reached sample access."
             exit 1
           fi
+
+      - name: Premium game denies unauthenticated clients and forged tokens
+        env:
+          GAME_URL: https://trfnodkchvztuomvvtkm.supabase.co/functions/v1/general-premium-game
+        run: |
+          set -euo pipefail
+          for variant in none forged; do
+            opts=()
+            if [[ "$variant" == forged ]]; then
+              opts=(-H "Authorization: Bearer forged.invalid.token")
+            fi
+            status="$(curl --silent --show-error --connect-timeout 10 --max-time 20 \
+              -o /dev/null -w '%{http_code}' -X POST \
+              -H 'Content-Type: application/json' \
+              -H 'Origin: https://playviralquiz.com' \
+              "${opts[@]}" --data '{"action":"list"}' "$GAME_URL")"
+            echo "Premium game $variant HTTP $status"
+            if [[ "$status" != "401" && "$status" != "403" ]]; then
+              echo "Member game failed to deny unauthorized content access."
+              exit 1
+            fi
+          done
 
       - name: Confirm deployed Premium content shell rejects anonymous and forged callers
         env:
