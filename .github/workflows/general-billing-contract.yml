@@ -27,6 +27,9 @@ on:
       - 'member-login.js'
       - 'tests/member_login_session_refresh_test.cjs'
       - 'tests/member_live_portal_test.cjs'
+      - 'live-first-money-pilot.js'
+      - 'live-first-money-pilot.html'
+      - 'tests/live_first_money_pilot_ui_test.cjs'
       - 'member-login.html'
       - 'tests/general_test_console_session_refresh.cjs'
       - 'general-three-day-test-checkout.js'
@@ -115,6 +118,9 @@ on:
       - 'member-login.js'
       - 'tests/member_login_session_refresh_test.cjs'
       - 'tests/member_live_portal_test.cjs'
+      - 'live-first-money-pilot.js'
+      - 'live-first-money-pilot.html'
+      - 'tests/live_first_money_pilot_ui_test.cjs'
       - 'member-login.html'
       - 'tests/general_test_console_session_refresh.cjs'
       - 'general-three-day-test-checkout.js'
@@ -226,6 +232,8 @@ jobs:
           node --check member-login.js
           node tests/member_login_session_refresh_test.cjs
           node tests/member_live_portal_test.cjs
+          node --check live-first-money-pilot.js
+          node tests/live_first_money_pilot_ui_test.cjs
           node tests/premium_game_session_refresh_test.cjs
           node --check general-three-day-test-checkout.js
           node --check general-subscription-test-checkout.js

@@ -62,6 +62,7 @@ on:
       - 'tests/pwa_install_test.cjs'
       - 'tests/member_login_session_refresh_test.cjs'
       - 'tests/member_live_portal_test.cjs'
+      - 'tests/live_first_money_pilot_ui_test.cjs'
       - 'tests/premium_game_session_refresh_test.cjs'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
@@ -125,6 +126,8 @@ jobs:
           node --check member-login.js
           node tests/member_login_session_refresh_test.cjs
           node tests/member_live_portal_test.cjs
+          node --check live-first-money-pilot.js
+          node tests/live_first_money_pilot_ui_test.cjs
           node tests/premium_game_session_refresh_test.cjs
           node --check premium-library.js
           node tests/premium_game_language_test.cjs
