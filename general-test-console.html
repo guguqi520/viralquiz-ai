@@ -116,5 +116,11 @@ footer{font-size:13px;color:#b8c9de;margin-top:30px}
 <div id="sandbox-challenge-options" class="row"></div>
 </div>
 </section>
+<section class="card" aria-labelledby="delivery-audit-title">
+<h2 id="delivery-audit-title">11. Stripe TEST Webhook 真实验收状态</h2>
+<p>从 Stripe API 重新核查已订阅事件，同时读取受保护的 Supabase 测试账本。事件配置通过不代表已成功投递入库；未获得真正的验收证据时会明确显示阻碍。</p>
+<button type="button" id="delivery-audit-check">检查真实事件验收状态</button>
+<p id="delivery-audit-status" class="output" role="status" aria-live="polite">尚未检查。请用服务器批准的测试账号登录。</p>
+</section>
 <footer>仅供受控开发测试，未在网站主页推广。没有正式收费、公众购买或课程解锁功能。</footer>
 </main><script src="general-test-console.js" defer></script><script src="general-three-day-test-checkout.js" defer></script><script src="general-subscription-test-checkout.js" defer></script><script src="general-sandbox-sample.js" defer></script></body></html>
