@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+import urllib.error
 
 import daily_question_pipeline as pipeline
 import daily_question_quality as quality
@@ -243,6 +244,7 @@ class TierOutputBudgetContractTests(unittest.TestCase):
             with self.subTest(stage=stage, tier=tier):
                 cap = expected[(stage, tier)]
                 self.assertEqual(payload["max_output_tokens"], cap)
+                self.assertEqual(payload["service_tier"], "default")
                 accounting = FakeGateway()
                 observed = []
                 response = provider_response({"ok": True})
@@ -266,6 +268,165 @@ class TierOutputBudgetContractTests(unittest.TestCase):
                                  ["reserve_call", "settle_call"])
                 reservation = next(iter(accounting.reservations.values()))
                 self.assertEqual(reservation["liability"], pipeline.reported_cost(response))
+
+
+
+def diagnostic_error(status, detail):
+    return urllib.error.HTTPError(
+        "https://api.openai.com/v1/responses", status,
+        "PRIVATE_HTTP_MESSAGE_MUST_NOT_LEAK", {},
+        io.BytesIO(json.dumps({"error": detail}).encode()),
+    )
+
+
+class ProviderDiagnosticContractTests(unittest.TestCase):
+    def test_known_codes_types_and_parameters_map_to_fixed_diagnostic_labels(self):
+        cases = (
+            ({"param": "service_tier", "code": "unsupported_value"},
+             "openai_http_400_service_tier_unsupported_value"),
+            ({"param": "text.format.schema", "code": "invalid_json_schema"},
+             "openai_http_400_schema_invalid_json_schema"),
+            ({"param": "max_output_tokens", "code": "unsupported_value"},
+             "openai_http_400_max_output_tokens_unsupported_value"),
+            ({"param": "model", "code": "invalid_value"},
+             "openai_http_400_model_invalid_value"),
+            ({"param": "input", "code": "context_length_exceeded"},
+             "openai_http_400_input_context_length_exceeded"),
+            ({"param": "reasoning.effort", "code": "unsupported_value"},
+             "openai_http_400_reasoning_effort_unsupported_value"),
+            ({"param": "response_format.json_schema.schema", "type": "invalid_request_error"},
+             "openai_http_400_schema_invalid_request"),
+            ({"code": "unsupported_parameter"},
+             "openai_http_400_unsupported_parameter"),
+        )
+        for detail, expected in cases:
+            detail = {**detail, "message": "PRIVATE_QUESTION_AND_SECRET_MUST_NOT_LEAK"}
+            with self.subTest(expected=expected):
+                reason = pipeline.provider_error_reason(diagnostic_error(400, detail))
+                self.assertEqual(reason, expected)
+                self.assertNotIn("PRIVATE", reason)
+                self.assertLessEqual(len(reason), 80)
+
+    def test_credit_exhaustion_aliases_and_specific_spend_limits_remain_distinguishable(self):
+        for field in ("code", "type"):
+            for code in ("credit_balance_exhausted", "insufficient_quota", "billing_hard_limit_reached"):
+                with self.subTest(field=field, code=code):
+                    self.assertEqual(pipeline.provider_error_reason(diagnostic_error(429, {field: code})),
+                                     "openai_credit_exhausted")
+            for code in ("organization_spend_limit_exceeded", "project_spend_limit_exceeded",
+                         "api_key_spend_limit_exceeded", "organization_usage_limit_exceeded"):
+                with self.subTest(field=field, code=code):
+                    self.assertEqual(pipeline.provider_error_reason(diagnostic_error(429, {field: code})),
+                                     "openai_" + code)
+
+    def test_specific_limit_code_precedes_broad_quota_type(self):
+        for code in ("organization_spend_limit_exceeded", "project_spend_limit_exceeded",
+                     "api_key_spend_limit_exceeded", "organization_usage_limit_exceeded"):
+            with self.subTest(code=code):
+                error = diagnostic_error(429, {"code": code, "type": "insufficient_quota"})
+                self.assertEqual(pipeline.provider_error_reason(error), "openai_" + code)
+
+    def test_unknown_and_malformed_error_values_never_enter_diagnostic_output(self):
+        marker = "sk-PRIVATE_KEY_AND_PRIVATE_QUESTION_BODY"
+        cases = (
+            {"message": marker, "code": marker, "type": marker, "param": marker},
+            {"message": marker, "code": [marker], "type": {"value": marker}, "param": [marker]},
+            {"message": marker},
+        )
+        for detail in cases:
+            reason = pipeline.provider_error_reason(diagnostic_error(400, detail))
+            self.assertEqual(reason, "openai_http_400")
+            self.assertNotIn(marker, reason)
+        detail = {"message": marker, "code": "unsupported_value", "param": marker}
+        self.assertEqual(pipeline.provider_error_reason(diagnostic_error(400, detail)),
+                         "openai_http_400_unsupported_value")
+
+    def test_error_body_read_is_bounded_and_bad_json_falls_back_without_echoing(self):
+        class RecordingBody(io.BytesIO):
+            def __init__(self, body):
+                super().__init__(body)
+                self.sizes = []
+
+            def read(self, size=-1):
+                self.sizes.append(size)
+                return super().read(size)
+
+        marker = b"PRIVATE_QUESTION_BODY"
+        stream = RecordingBody(b'{"error":{"message":"' + marker * 10000 + b'"}}')
+        error = urllib.error.HTTPError("https://api.openai.com/v1/responses", 400,
+                                       "PRIVATE_HTTP_MESSAGE", {}, stream)
+        self.assertEqual(pipeline.provider_error_reason(error), "openai_http_400")
+        self.assertEqual(len(stream.sizes), 1)
+        self.assertTrue(0 < stream.sizes[0] <= 8192)
+        invalid = urllib.error.HTTPError("https://api.openai.com/v1/responses", 400,
+                                         "PRIVATE_HTTP_MESSAGE", {}, io.BytesIO(marker))
+        self.assertEqual(pipeline.provider_error_reason(invalid), "openai_http_400")
+
+    def test_http_400_pauses_once_with_default_tier_and_failed_settlement(self):
+        gateway, observed = FakeGateway(), []
+        marker = "PRIVATE_KEY_OR_QUESTION_MUST_NOT_REACH_LOGS"
+
+        def provider(*args, **kwargs):
+            observed.append(kwargs["body"]["service_tier"])
+            self.assertEqual(len(gateway.reservations), 1)
+            raise diagnostic_error(400, {"message": marker, "code": "unsupported_value",
+                                         "param": "service_tier", "type": "invalid_request_error"})
+
+        ai = pipeline.PaidAI(gateway, "2026-12-11", "sk-offline-placeholder-never-sent",
+                             transport=provider)
+        payload = pipeline.api_payload("Return an object.", {},
+                                       pipeline.object_schema({"ok": {"type": "boolean"}}),
+                                       "diagnostic_fixture", 100)
+        output, errors = io.StringIO(), io.StringIO()
+        with redirect_stdout(output), redirect_stderr(errors):
+            with self.assertRaises(pipeline.PipelinePaused) as caught:
+                ai.invoke("generate", "premium", payload)
+        self.assertEqual(observed, ["default"])
+        self.assertEqual(ai.calls, 1)
+        self.assertEqual(str(caught.exception), "openai_http_400_service_tier_unsupported_value")
+        self.assertTrue(caught.exception.__suppress_context__)
+        self.assertEqual([action for action, _ in gateway.calls], ["reserve_call", "settle_call"])
+        reservation = next(iter(gateway.reservations.values()))
+        self.assertEqual(reservation["outcome"], "failed")
+        self.assertEqual(reservation["liability"], 0)
+        combined = output.getvalue() + errors.getvalue() + str(caught.exception) + json.dumps(gateway.calls)
+        self.assertNotIn(marker, combined)
+        self.assertNotIn("PRIVATE_HTTP_MESSAGE", combined)
+        self.assertNotIn(ai.key, combined)
+
+
+class StructuralFeedbackAI(FakeAI):
+    def __init__(self, malformed_type=False):
+        super().__init__()
+        self.malformed_type = malformed_type
+        self.feedback = []
+
+    def invoke(self, stage, tier, payload):
+        if stage == "generate":
+            self.feedback.append(json.loads(payload["input"])["recent_failures"])
+        body, request_id = super().invoke(stage, tier, payload)
+        if stage == "generate" and self.generations == 1:
+            if self.malformed_type:
+                body["questions"][0] = None
+            else:
+                body["questions"][0]["correct"] = True
+        return body, request_id
+
+
+class StructuralQualityFeedbackTests(unittest.TestCase):
+    def test_replacement_receives_stable_quality_code_or_generic_structure_without_candidate_text(self):
+        for malformed_type, code in ((False, "quality_invalid_answer_index"), (True, "structure")):
+            with self.subTest(code=code), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                write_public_fixture(root)
+                gateway, ai = FakeGateway(), StructuralFeedbackAI(malformed_type)
+                with redirect_stdout(io.StringIO()):
+                    result = pipeline.DailyPipeline(gateway, ai, root).run("2026-12-11", max_batches=2)
+                self.assertEqual(result["accepted"], {"free": 4, "premium": 5})
+                self.assertEqual(ai.feedback[0], {})
+                self.assertEqual(ai.feedback[1], {code: 1})
+                for generated in ai.generated:
+                    self.assertNotIn(generated["question"][0], json.dumps(ai.feedback))
 
 
 if __name__ == "__main__":
