@@ -54,12 +54,14 @@ Deno.test("all three genuine-looking LIVE plans are only eligible in the OFFLINE
  }
 });
 Deno.test("invalid or unverified auth never passes",()=>{
- for(const value of [undefined,null,"","person",OTHER,0]){
+ for(const value of [undefined,null,"","person",0]){
   const s=proof();
   const input={...s,verifiedUserId:value};
-  if(value===OTHER) input.membership.ownerUserId=USER;
-  denied(evaluateLivePremiumRead(input as never),"unverified_principal"===null?"":"unverified_principal");
+  denied(evaluateLivePremiumRead(input as never),"unverified_principal");
  }
+ const different=proof();
+ different.verifiedUserId=OTHER;
+ denied(evaluateLivePremiumRead(different),"live_payment_identity_unverified");
 });
 Deno.test("release controls must both be true, adult off and launch reviewed",()=>{
  for(const [key,bad] of [
