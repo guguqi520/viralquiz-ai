@@ -24,6 +24,7 @@ on:
       - 'tests/general_daily_publication_test.cjs'
       - 'tests/test_general_only_site.py'
       - 'tests/test_daily_workflow_contract.py'
+      - 'tests/test_daily_readiness.py'
       - 'tests/test_premium_browser_gate.py'
       - 'tests/premium_game_language_test.cjs'
       - 'tests/test_adult_private_boundary.py'
