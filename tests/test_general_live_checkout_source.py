@@ -54,7 +54,7 @@ class GeneralLiveCheckoutTests(unittest.TestCase):
    'const scope={content_bank:"general_content",adult_access:"false",environment:"live"}',
    'const ownership={viralquiz_user_id:user.id,viralquiz_plan_id:data.plan_id,...scope}',
    'metadata:{viralquiz_user_id:user.id,...scope}',
-   'metadata:{viralquiz_user_id:user.id,viralquiz_plan_id:data.plan_id,adult_access:"false",...scope}',
+   'metadata:{viralquiz_user_id:user.id,viralquiz_plan_id:data.plan_id,...scope}',
    'subscription_data:{metadata:ownership}',
    'payment_intent_data:{metadata:ownership}',
    'existing.metadata?.viralquiz_user_id!==user.id',
