@@ -1,14 +1,14 @@
-# ViralQuiz 普通 Premium 私有题库｜50题批次的渐进式审核流程
+# ViralQuiz 普通 Premium 私有题库｜1至50题渐进式审核流程
 
 此流程用于**全年龄普通 Premium**；18+ 课程与旧 `premium_private` 不在范围内。
 
 ## 目标
 
-把一批 50 道候选题转换成可供独立复核的私有待入库材料。所有个人素材、题目、答案及审核记录只保存在用户指定的**公开 GitHub 仓库之外**。工具不调用 OpenAI、不连接 Supabase/Stripe、不发布题目、不授予会员权益。
+把一批 1–50 道候选题转换成可供独立复核的私有待入库材料。所有个人素材、题目、答案及审核记录只保存在用户指定的**公开 GitHub 仓库之外**。工具不调用 OpenAI、不连接 Supabase/Stripe、不发布题目、不授予会员权益。
 
 ## 实际操作
 
-1. 将 50 道普通 Premium 中英双语候选题 JSON 和已独立核实的完整普通 Premium 双语历史清单保存在本地私有文件夹。普通 Premium 历史文件格式为：
+1. 将 1–50 道普通 Premium 中英双语候选题 JSON 和已独立核实的完整普通 Premium 双语历史清单保存在本地私有文件夹。普通 Premium 历史文件格式为：
    `{"content_bank":"general_content","inventory_count":0,"stems":[],"translated_stems":[]}`（**仅在实际确认普通历史库为空时可用**）。
 2. 创建只包含 PENDING 审核状态的模板：
 
@@ -19,7 +19,7 @@
 
    `python general_private_import_preflight.py --candidates /private/premium-50.json --review /private/review-final.json --private-history /private/general-history.json --private-output /private/private-import-staged.json`
 
-5. 预检会核验**整批50道**候选的身份、不可变内容哈希与去重条件，但**只提取明确 APPROVE 且五项全部 PASS 的题目**。其余 PENDING 不会计为已批准或进入待入库包，REJECT 仍需真实审核理由。仅当至少一题通过时才写出私有结果，并分别记录 `approved_by_editor`、`rejected_by_editor`、`pending_by_editor`、`partial_human_review`，不得将整批标为完成。该文件标记为 `PRIVATE_PENDING_SERVER_REVIEW_NOT_IMPORTABLE`：还需受信任编辑记录和独立的数据库写入授权，**不是数据库导入指令**。
+5. 预检会核验**整批1–50道**候选的身份、不可变内容哈希与去重条件，但**只提取明确 APPROVE 且五项全部 PASS 的题目**。其余 PENDING 不会计为已批准或进入待入库包，REJECT 仍需真实审核理由。少于50道的私人批次必须100%通过逐题结构、双语、来源及跨历史去重检查；50题批次仍执行完整难度分布和答案位置检查。小批次不单独代表整套1000题的难度平衡已经达标。仅当至少一题通过时才写出私有结果，并分别记录 `approved_by_editor`、`rejected_by_editor`、`pending_by_editor`、`partial_human_review`，不得将整批标为完成。该文件标记为 `PRIVATE_PENDING_SERVER_REVIEW_NOT_IMPORTABLE`：还需受信任编辑记录和独立的数据库写入授权，**不是数据库导入指令**。
 
 ## 安全与限制
 
