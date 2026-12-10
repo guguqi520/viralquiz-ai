@@ -93,5 +93,23 @@
     "live_payment_intents_seen": 0,
     "live_payouts_seen": 0,
     "note": "Provider capability flags only; no actual Premium Live charge, paid webhook fulfillment, payout success, refund revocation, or paid-member access has been witnessed. No credentials, merchant street address, bank, person, or customer information stored."
+  },
+  "portal_config": {
+    "source": "stripe_live_api_independently_retrieved",
+    "observed_on": "2026-12-10",
+    "portal_configuration_id": "bpc_1Ul6FD6Y3OnFo1tHbZFVvrke",
+    "active": true,
+    "is_default": true,
+    "livemode": true,
+    "invoice_history": true,
+    "payment_method_update": true,
+    "subscription_cancel": true,
+    "subscription_cancel_mode": "at_period_end",
+    "subscription_update": false,
+    "customer_update": false,
+    "privacy_policy_url": "https://playviralquiz.com/privacy.html",
+    "default_return_url": "https://playviralquiz.com/member-login.html",
+    "final_terms_link_configured": false,
+    "note": "Customer self-service configuration only. The independently gated Live Edge endpoint remains default OFF, no session/customer/charge was created during this operation, and all public Premium sales and entitlement flags remain OFF. A finalized legal terms link and approved support contact are still required before selling."
   }
 }
