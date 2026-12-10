@@ -114,7 +114,7 @@ Deno.test("discovered destinations still require independent private ownership a
     value={object:"list",has_more:false,data:kind==="pass"?[{...f.values.session,payment_status:"paid"}]:[]};
    }else if(url.pathname==="/v1/invoice_payments"){
     if(url.searchParams.get("payment[payment_intent]")===P){
-     value={object:"list",has_more:false,data:kind==="pass"?[]:f.values.invoicePayments.data.map(p=>({...p,object:"invoice_payment",id:"inpay_Fixture"}))};
+     value={object:"list",has_more:false,data:kind==="pass"?[]:f.values.invoicePayments.data.map(p=>({...p as Record<string,unknown>,object:"invoice_payment",id:"inpay_Fixture"}))};
     }else{
      assert(url.searchParams.get("invoice")===I);
      value=f.values.invoicePayments;
