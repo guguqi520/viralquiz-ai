@@ -131,7 +131,10 @@ Deno.serve(async(req:Request)=>{
        items.data[0].price?.id!=="price_1Ukjbl6Y3OnFo1tHua6zVpMY")
        return reply("Checkout price mismatch",503);
     plan="general_pass_3d";price="price_1Ukjbl6Y3OnFo1tHua6zVpMY";
-    from=event.type==="checkout.session.async_payment_succeeded"?event.created:session.created;
+    // Start every 72-hour access period at Stripe’s signed confirmed-paid
+    // event time, not when the buyer opened an unpaid Checkout page.
+    // The completed snapshot was already checked for paid status above.
+    from=event.created;
     to=from+72*3600;
     if(!customer||!from)return reply("Checkout customer not bound",503);
    }
@@ -193,7 +196,7 @@ Deno.serve(async(req:Request)=>{
        p_event_id:event.id,
        p_event_created:new Date(event.created*1000).toISOString(),
        p_user_id:binding.user_id,p_customer:customer,p_checkout:checkout,
-       p_period_start:new Date((event.type==="checkout.session.async_payment_succeeded"?event.created:from)*1000).toISOString(),
+       p_period_start:new Date(from*1000).toISOString(),
        p_event_type:event.type
      }) as Record<string,unknown>;
      if(done.ok===true&&done.fulfilled===true&&done.adult_access===false)
