@@ -224,7 +224,7 @@ _PROVIDER_CREDIT_ERRORS = {
     "credit_balance_exhausted", "insufficient_quota", "billing_hard_limit_reached",
 }
 _PROVIDER_SPEND_ERRORS = {name: "openai_" + name for name in (
-    "org_spend_limit_exceeded", "project_spend_limit_exceeded",
+    "organization_spend_limit_exceeded", "project_spend_limit_exceeded",
     "api_key_spend_limit_exceeded", "organization_usage_limit_exceeded",
 )}
 
@@ -242,11 +242,13 @@ def provider_error_reason(error: urllib.error.HTTPError) -> str:
     values = {field: detail.get(field) if isinstance(detail.get(field), str) else ""
               for field in ("code", "type", "param")}
     if error.code == 429:
-        if any(values[field] in _PROVIDER_CREDIT_ERRORS for field in ("code", "type")):
-            return "openai_credit_exhausted"
+        # The specific code is authoritative; a broader type may still say
+        # insufficient_quota when a project or organization limit was reached.
         for field in ("code", "type"):
             if values[field] in _PROVIDER_SPEND_ERRORS:
                 return _PROVIDER_SPEND_ERRORS[values[field]]
+            if values[field] in _PROVIDER_CREDIT_ERRORS:
+                return "openai_credit_exhausted"
     parts = [fallback]
     parameter = _PROVIDER_ERROR_PARAMS.get(values["param"])
     category = (_PROVIDER_ERROR_CODES.get(values["code"])

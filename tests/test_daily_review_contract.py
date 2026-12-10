@@ -313,11 +313,18 @@ class ProviderDiagnosticContractTests(unittest.TestCase):
                 with self.subTest(field=field, code=code):
                     self.assertEqual(pipeline.provider_error_reason(diagnostic_error(429, {field: code})),
                                      "openai_credit_exhausted")
-            for code in ("org_spend_limit_exceeded", "project_spend_limit_exceeded",
+            for code in ("organization_spend_limit_exceeded", "project_spend_limit_exceeded",
                          "api_key_spend_limit_exceeded", "organization_usage_limit_exceeded"):
                 with self.subTest(field=field, code=code):
                     self.assertEqual(pipeline.provider_error_reason(diagnostic_error(429, {field: code})),
                                      "openai_" + code)
+
+    def test_specific_limit_code_precedes_broad_quota_type(self):
+        for code in ("organization_spend_limit_exceeded", "project_spend_limit_exceeded",
+                     "api_key_spend_limit_exceeded", "organization_usage_limit_exceeded"):
+            with self.subTest(code=code):
+                error = diagnostic_error(429, {"code": code, "type": "insufficient_quota"})
+                self.assertEqual(pipeline.provider_error_reason(error), "openai_" + code)
 
     def test_unknown_and_malformed_error_values_never_enter_diagnostic_output(self):
         marker = "sk-PRIVATE_KEY_AND_PRIVATE_QUESTION_BODY"
