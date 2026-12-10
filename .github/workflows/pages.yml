@@ -187,7 +187,7 @@ jobs:
           checkpoints = {'.ai-state/' + name for name in ['ledger.json', 'plan.json', 'history.json', 'embeddings.json', 'queue.json']}
           # Explicitly non-deployed progress documents can change during a build.
           # All other changes (including tests and build dependencies) still block.
-          non_public_docs = {'USER_ACTIONS_BATCH_ZH.md', 'PRODUCT_WEB_FIRST_APP_ROADMAP.md'}
+          non_public_docs = {'USER_ACTIONS_BATCH_ZH.md', 'PRODUCT_WEB_FIRST_APP_ROADMAP.md', 'PREMIUM_1000_PRODUCTION_AUDIT_20261210.md'}
           if any(name and name not in checkpoints | non_public_docs for name in changed):
               raise SystemExit('New public code or questions reached main. Refusing to deploy a stale build.')
           # Private budget/queue checkpoints do not alter the built public bytes.
