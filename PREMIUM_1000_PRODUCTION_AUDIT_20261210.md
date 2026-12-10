@@ -72,6 +72,8 @@ These are **launch gates**, not unfinished editorial signatures. Do not set rele
 
 **Production go-live remains BLOCKED.** Do not mix TEST proof with LIVE events: `general_content.release_control` and `general_billing.release_control` remain false; planned three LIVE Prices inactive, planned LIVE webhook disabled, no LIVE paid customer membership acceptance, no explicit final launch signoff. Production preflight still reports **7** real launch gates, which deliberately cannot be cleared merely by changing source-file checkboxes.
 
+**Read-only production preflight corrected (PR #111, 10 December 2026):** An introspection check incorrectly looked for a lower-case unqualified `is_published is true` string in the newly hardened reader. The actual function uses `q.is_published IS TRUE`. [PR #111](https://github.com/guguqi520/viralquiz-ai/pull/111) merged after billing CI success, and the verified read-only casefold preflight was installed to Sydney Supabase. Independent production SQL now reports `member_reader_rpc_wired=true`, but correctly retains `member_reader_verified=false` and `paid_member_content_reader_e2e_not_verified` until a real paid-user Live read is witnessed. Exactly **7 true production launch gates** remain; both release controls are `false`, signed questions **1,054**, and published questions **0**. Verified preflight RPC `EXECUTE` privileges service-role only, with neither `anon` nor `authenticated` direct access.
+
 ## Next work — preserve the three parallel lanes
 
 1. **Content and game quality:** improve reasoning diversity and adaptive play using the already signed bank, assess the concentrated numerical templates; keep all publication flags OFF.
