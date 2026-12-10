@@ -1,7 +1,7 @@
 import Stripe from "npm:stripe@22.0.0";
 const ACCOUNT="acct_1Ujciy6Y3OnFo1tH";
 const BASE="https://trfnodkchvztuomvvtkm.supabase.co";
-const MAX=262144;
+import {directLiveEvent,readSignedBody} from "./transport.ts";
 const reply=(message:string,status:number)=>{ if(status>=400) console.error("VQ_WEBHOOK_DIAGNOSTIC_STATUS",status,message); return new Response(message,{status,headers:{"Content-Type":"text/plain","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}}); };
 function dbKey(){
  try{const o=JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS")??"{}");if(typeof o.default==="string"&&o.default.startsWith("sb_secret_"))return o.default;}catch{}
@@ -27,17 +27,18 @@ Deno.serve(async(req:Request)=>{
  const key=Deno.env.get("GENERAL_STRIPE_LIVE_SECRET_KEY")??"";
  if(!secret.startsWith("whsec_")||!(key.startsWith("sk_live_")||key.startsWith("rk_live_")))return reply("Live credentials unavailable",503);
  if(Deno.env.get("GENERAL_LIVE_WEBHOOK_DIAGNOSTICS_ENABLED")!=="true")return reply("Live billing intake disabled",503);
- const len=Number(req.headers.get("content-length")??"0");
- if(!Number.isSafeInteger(len)||len<0||len>MAX)return reply("Payload rejected",413);
  const sig=req.headers.get("stripe-signature");
  if(!sig)return reply("Signature missing",400);
- let raw:string;
- try{raw=await req.text();if(new TextEncoder().encode(raw).length>MAX)return reply("Payload rejected",413);}catch{return reply("Invalid payload",400)}
+ // Consume actual streamed bytes, bounded before HMAC. Stripe may deliver
+ // chunked events without Content-Length; no input may be silently normalized.
+ const signed=await readSignedBody(req);
+ if(!signed.ok)return reply(signed.status===413?"Payload too large":"Invalid payload",signed.status);
+ const raw=signed.raw;
  const stripe=new Stripe(key);
  let event:Stripe.Event;
  try{event=await stripe.webhooks.constructEventAsync(raw,sig,secret,undefined,Stripe.createSubtleCryptoProvider());}
  catch{return reply("Bad Stripe signature",400)}
- if(event.livemode!==true||!id(event.id,"evt_"))return reply("Wrong event mode",403);
+ if(event.livemode!==true||!id(event.id,"evt_")||!directLiveEvent(event))return reply("Wrong event mode or account context",403);
  try{const account=await stripe.accounts.retrieve(null);if(account.id!==ACCOUNT)return reply("Wrong merchant",403)}
  catch{return reply("Merchant verification unavailable",503)}
  if(event.type==="customer.created"&&event.data.object?.object==="customer")
