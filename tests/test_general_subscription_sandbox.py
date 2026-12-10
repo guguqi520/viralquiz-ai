@@ -56,6 +56,18 @@ class GeneralSubscriptionSandboxTests(unittest.TestCase):
         self.assertIn('尚未完成受限 Stripe TEST Customer 绑定', JS)
         self.assertNotIn('sessionStorage.removeItem(MARKER)', JS)
 
+    def test_new_checkout_fails_closed_until_complete_webhook_lifecycle(self):
+        self.assertIn("GENERAL_TEST_LIFECYCLE_E2E_VERIFIED",SERVER)
+        self.assertIn("stripe.webhookEndpoints.list({limit:100})",SERVER)
+        for event in (
+            "checkout.session.completed","invoice.paid","invoice.payment_failed",
+            "customer.subscription.deleted","charge.refunded","charge.dispute.created"
+        ):
+            self.assertIn('"'+event+'"',SERVER)
+        self.assertIn('return result("test_webhook_or_revocation_not_ready",409)',SERVER)
+        self.assertLess(SERVER.index("requiredLifecycle=["),SERVER.index('admin.rpc("general_test_checkout_reserve"'))
+        self.assertLess(SERVER.index('return result("test_webhook_or_revocation_not_ready",409)'),SERVER.index("stripe.checkout.sessions.create"))
+
     def test_stripe_origin_and_entitlement_fail_closed(self):
         self.assertIn('url.hostname!=="checkout.stripe.com"',JS)
         self.assertIn('url.protocol!=="https:"',JS)
