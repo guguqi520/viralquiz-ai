@@ -68,7 +68,7 @@ class PremiumOnlineEditorTests(unittest.TestCase):
         self.assertIn('snapshot_sha256',self.js)
         self.assertIn('content_sha256',self.js)
         self.assertIn('CHECKS.every',self.edge)
-        self.assertIn('r.checks[k]==="PASS"',self.edge)
+        self.assertIn('(r.checks as Record<string,unknown>)[k]==="PASS"',self.edge)
         self.assertNotIn('defaultChecked',self.html)
         self.assertNotIn('checked>',self.html)
 
