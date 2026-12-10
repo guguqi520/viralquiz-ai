@@ -18,7 +18,7 @@ function setBusy(value){
  busy=value;
  for(const id of ["send-code","verify-code","logout","reload","submit-batch",
   "prev-page","next-page","add-review","reject-review"])$(id).disabled=value;
- if(!value){updateReviewButtons();updatePagingButtons()}
+ if(!value){updateReviewButtons();updatePagingButtons();updateCounter()}
 }
 async function auth(path,method,body,access){
  const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);
@@ -235,8 +235,15 @@ $("filter").addEventListener("change",()=>{filter=$("filter").value;page=0;loadQ
 $("reload").addEventListener("click",()=>loadQueue(true));
 $("prev-page").addEventListener("click",()=>{if(page>0){page--;loadQueue()}});
 $("next-page").addEventListener("click",()=>{if(questions.length===PAGE_SIZE){page++;loadQueue()}});
-for(const c of CHECKS)document.querySelector('[data-check="'+c+'"]').addEventListener("change",updateReviewButtons);
-$("review-notes").addEventListener("input",updateReviewButtons);
+function invalidateQueuedReview(){
+ if(current&&staged.delete(current.question_id)){
+  updateCounter();renderList();
+  feedback("item-status","你修改了审核记录：已从待提交列表移除，请重新核对后再加入。");
+ }
+ updateReviewButtons();
+}
+for(const c of CHECKS)document.querySelector('[data-check="'+c+'"]').addEventListener("change",invalidateQueuedReview);
+$("review-notes").addEventListener("input",invalidateQueuedReview);
 $("add-review").addEventListener("click",()=>{
  const record=readReviewDraft();
  if(!record){feedback("item-status","请先实际完成五项核对并填写至少20字审核说明。",true);return}
