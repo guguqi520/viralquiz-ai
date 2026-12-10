@@ -5,7 +5,7 @@
 ## Stripe Live tax state (read-only confirmation)
 
 - Stripe account: `acct_1Ujciy6Y3OnFo1tH`.
-- Stripe Tax Settings status: **active**, independently re-read after the operator supplied 1209 Hay Street, West Perth WA 6005, Australia. Default tax behavior and tax code remain unset.
+- Stripe Tax Settings status: **active**, independently re-read after the operator supplied the operator-provided Australian business address. Default tax behavior and tax code remain unset.
 - Stripe Tax Registrations: **none** returned.
 - Three intended prices (A$2.99 pass; A$9.99 monthly; A$79.99 annual) have been **independently re-read from Stripe**, remain **inactive**, and now all have `tax_behavior=inclusive`.
 - Live Stripe Webhook exists but is disabled. This report does not request activation.
@@ -14,7 +14,7 @@
 
 The operator explicitly confirmed ViralQuiz's selling entity is **not presently registered for ATO GST** and A$2.99 / A$9.99 / A$79.99 are final customer amounts. On 10 December 2026 the three existing inactive Stripe Live Prices were changed to **tax_behavior=inclusive** and independently re-read to verify exact values.
 
-**Do not add a 10% GST line or claim any GST is included or being remitted while the business remains unregistered.** Inclusive is a Stripe pricing treatment for a fixed final amount, not a statement that GST has been collected. No ATO or Stripe Tax registration was created, `automatic_tax` was not enabled, and the selling account's head-office address is now verified as **1209 Hay Street, West Perth WA 6005, Australia**, with Tax Settings status **active**. Future registration must trigger a fresh accounting/pricing review before charging tax.
+**Do not add a 10% GST line or claim any GST is included or being remitted while the business remains unregistered.** Inclusive is a Stripe pricing treatment for a fixed final amount, not a statement that GST has been collected. No ATO or Stripe Tax registration was created, `automatic_tax` was not enabled, and the selling account's head-office address is now verified as **the operator-provided Australian business address**, with Tax Settings status **active**. Future registration must trigger a fresh accounting/pricing review before charging tax.
 
 The operator-provided head-office address is now saved and verified. Default Stripe Tax code/behavior remain unset; they are not needed for the already-inclusive prices while automatic tax collection remains off. The selling legal entity, customer receipt policy, and future tax-registration decision remain independent operational reviews, not deployment switches.
 
