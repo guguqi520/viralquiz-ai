@@ -1,9 +1,8 @@
 {
   "schema_version": 1,
-  "enabled": true,
+  "enabled": false,
   "timezone": "Australia/Perth",
   "general_per_day": 5,
-  "adult_per_day": 5,
   "candidates_per_kind": 8,
   "max_attempts_per_day": 2,
   "reservation_per_attempt_usd": 0.2,
@@ -18,6 +17,5 @@
   "request_timeout_seconds": 180,
   "fresh_source_pages": 3,
   "general_active_limit": 2000,
-  "adult_active_limit": 500,
-  "notes": "Legacy combined daily job is disabled at its GitHub Actions schedule condition while 18+ questions move to private Premium. This config stays enabled for isolated safety/ledger regression tests; never execute old combined paid generation until private-only design is verified."
+  "notes": "The legacy combined generator is disabled. Use only independently validated general-audience content workflows; no old automated paid publishing is authorized."
 }
