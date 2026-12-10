@@ -246,6 +246,8 @@ jobs:
           deno test --no-remote supabase/functions/general-live-customer-portal/policy_test.ts
       - name: Bound Stripe TEST webhook signed request streams before HMAC
         run: deno test --no-remote supabase/functions/general-billing-test-webhook/bounded-raw-body_test.ts
+      - name: Prove historical A$5 support events cannot create Premium membership
+        run: deno test --no-remote supabase/functions/general-live-webhook/legacy-support-scope_test.ts
       - name: Test Stripe SDK signed LIVE transport using offline fixtures
         # Stripe SDK probes environment variables during import. Strip all
         # inherited environment variables; expose only runner executable/cache paths.

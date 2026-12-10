@@ -4,6 +4,7 @@ const BASE="https://trfnodkchvztuomvvtkm.supabase.co";
 import {directLiveEvent,readSignedBody} from "./transport.ts";
 import {matchingRefundSnapshot} from "./refund-snapshot.ts";
 import {verifiedInvoicePaymentProof} from "./invoice-payment-proof.ts";
+import {SUPPORT_LINK,isIndependentlyVerifiedLegacySupportCheckout} from "./legacy-support-scope.ts";
 const reply=(message:string,status:number)=>{ if(status>=400) console.error("VQ_WEBHOOK_DIAGNOSTIC_STATUS",status,message); return new Response(message,{status,headers:{"Content-Type":"text/plain","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}}); };
 function dbKey(){
  try{const o=JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS")??"{}");if(typeof o.default==="string"&&o.default.startsWith("sb_secret_"))return o.default;}catch{}
@@ -45,6 +46,29 @@ Deno.serve(async(req:Request)=>{
  catch{return reply("Merchant verification unavailable",503)}
  if(event.type==="customer.created"&&event.data.object?.object==="customer")
    return reply("Authenticated transport only; no entitlement issued",200);
+ // Historical A$5 support is an independent product with no Premium benefit.
+ // Refuse to grant a membership for this exact signed-and-reread checkout,
+ // while avoiding unending retries of an unrelated support payment event.
+ if(event.type==="checkout.session.completed"||
+    event.type==="checkout.session.async_payment_succeeded"){
+  const snapshot=event.data.object as Stripe.Checkout.Session;
+  const supportLink=typeof snapshot.payment_link==="string"?
+    snapshot.payment_link:snapshot.payment_link?.id;
+  if(snapshot.mode==="payment"&&supportLink===SUPPORT_LINK&&
+     (snapshot.payment_status==="paid"||
+      event.type==="checkout.session.async_payment_succeeded")){
+   try{
+    const checkout=id(snapshot.id,"cs_live_");
+    if(!checkout)return reply("Historical support checkout invalid",503);
+    const current=await stripe.checkout.sessions.retrieve(checkout);
+    const lines=await stripe.checkout.sessions.listLineItems(checkout,{limit:2});
+    if(!isIndependentlyVerifiedLegacySupportCheckout(current,lines))
+      return reply("Historical support payment scope unverified",503);
+    return reply("Verified unrelated support payment; no Premium grant",200);
+   }catch{return reply("Historical support provider verification unavailable",503);}
+  }
+ }
+
  // Initial subscription Checkout only establishes immutable ownership;
  // invoice.paid performs the separate verified payment fulfillment.
  if(event.type==="checkout.session.completed"){
