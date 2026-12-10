@@ -8,6 +8,7 @@ on:
       - 'tests/test_failed_renewal_policy.ts'
       - 'supabase/functions/general-billing-test-webhook/subscription-negative-policy.ts'
       - 'tests/test_subscription_negative_policy.ts'
+      - 'supabase/functions/general-billing-test-webhook/subscription-negative-handler.ts'
       - '.github/workflows/test-failed-renewal.yml'
   workflow_dispatch:
 permissions:
