@@ -8,17 +8,28 @@ const byId=id=>document.getElementById(id);
 const categoryPattern=/^(logic|trivia|visual|featured|ai)$/;
 const shardPattern=/^(logic|trivia|visual|featured|ai)-[0-9]{4}\.json$/;
 const labels={
- logic:["🧠 Logic","🧠 逻辑推理"],trivia:["🌍 Trivia","🌍 知识问答"],
- visual:["👀 Visual","👀 观察挑战"],featured:["🧩 Curated riddles","🧩 精选谜题"],
- ai:["✨ Brain Blitz","✨ 灵感暴击"]
+ logic:["Logic","逻辑推理"],trivia:["Trivia","知识问答"],
+ visual:["Visual","观察挑战"],featured:["Riddles","精选谜题"],
+ ai:["Brain Blitz","灵感暴击"]
+};
+const categoryDescriptions={
+ logic:["Find the rule hiding in plain sight.","看似简单的背后，藏着什么规律？"],
+ trivia:["A little knowledge. A few surprises.","你知道的，也许比想象中更多。"],
+ visual:["Look closer. Catch the tiny detail.","仔细看看，关键就在细节里。"],
+ featured:["The obvious answer might fool you.","转个弯，答案可能出乎意料。"],
+ ai:["Unexpected questions. Fresh thinking.","换个角度，给思维来点新鲜感。"]
 };
 const copy={
- heading:["Another round? Bring it on.","还敢继续？来战！"],
- intro:["Choose your challenge. No excuses.","挑一关，别找借口。"],
- home:["← All games","← 所有游戏"],round:["Choose your round","选择挑战长度"],
+ heading:["Find your next challenge.","下一场，挑战哪一关？"],
+ intro:["A little logic. A quick reaction. A fresh way to think.","动动脑，比比眼力，换个角度想一想。"],
+ kicker:["YOUR NEXT BRAIN BREAK","给大脑换个频道"],
+ accountNotice:["Verify your email to play. We link categories, completed rounds and estimated active time to your account. Marketing emails are optional.","验证邮箱后即可开始。我们会关联账户的游戏分类、完成轮次和估算的活跃时长；推广邮件自愿订阅。"],
+ accountLink:["Sign in / My account","登录 / 我的账户"],privacy:["Privacy","隐私政策"],
+ resultKicker:["ROUND COMPLETE","本轮挑战完成"],footer:["A small break. A sharper mind.","休息一小会，思维更灵活。"],
+ home:["All games","所有游戏"],round:["How long have you got?","这次想挑战几题？"],
  quick:["5 · Quick","5题 · 快速局"],standard:["10 · Standard","10题 · 标准局"],
- marathon:["20 · Marathon","20题 · 连续挑战"],categories:["← Categories","← 返回分类"],
- more:["Still standing? Go again →","不服？再来一局 →"],other:["Choose another category","换个分类"],
+ marathon:["20 · Marathon","20题 · 连续挑战"],categories:["Categories","返回分类"],
+ more:["Play another round","再来一局"],other:["Choose another category","换个分类"],
  count:["",""],perRound:[" per round","题"],
  opening:["Ready for ","准备挑战"],loading:["Getting your challenge ready…","难题正在赶来…"],
  available:["Ready when you are.","就等你了！"],
@@ -26,7 +37,7 @@ const copy={
  second:["s","秒"],right:["Nice! You spotted the answer.","答对了！状态不错嘛。"],
  wrong:["Not quite. The right answer is highlighted.","差一点！正确答案已经标出。"],
  timeout:["Time is up! The right answer is highlighted.","时间到！正确答案已标出。"],
- next:["Next question →","下一题 →"],result:["See my score →","查看成绩 →"],
+ next:["Next question","下一题"],result:["See my score","查看成绩"],
  score:["Your score: ","本局成绩："],outof:[" / "," / "],
  perfect:["Perfect round! Your brain deserves a tiny trophy.","全对！你的脑袋值得一座迷你奖杯。"],
  good:["Nice work. There are more surprises waiting.","表现不错！下一轮还有惊喜。"],
@@ -92,9 +103,10 @@ function updateCategories(){
  for(const key of Object.keys(manifest.categories)){
   const spec=manifest.categories[key];
   const button=document.createElement("button");button.type="button";button.className="category";
+  button.setAttribute("data-category",key);
   const name=document.createElement("b");name.textContent=labels[key][lang];
   const total=document.createElement("span");
-  total.textContent=tx("available");
+  total.textContent=categoryDescriptions[key][lang];
   button.append(name,total);button.addEventListener("click",()=>openCategory(key));list.append(button);
  }
  show("category-list",true);
@@ -109,6 +121,7 @@ function setRound(count){
 }
 function translate(){
  lang=1-lang;
+ if(document.documentElement)document.documentElement.lang=lang?"zh-CN":"en";
  byId("language").textContent=lang?"English":"中文";
  byId("page-heading").textContent=tx("heading");
  byId("page-intro").textContent=tx("intro");
@@ -120,6 +133,11 @@ function translate(){
  byId("back").textContent=tx("categories");
  byId("more").textContent=tx("more");
  byId("return").textContent=tx("other");
+ for(const [id,key] of [["page-kicker","kicker"],["account-notice","accountNotice"],
+  ["account-link","accountLink"],["privacy-link","privacy"],["result-kicker","resultKicker"],
+  ["page-footer","footer"]]){
+  const element=byId(id);if(element)element.textContent=tx(key);
+ }
  updateCategories();
  if(!byId("quiz").hidden)draw();
  if(!byId("result").hidden)renderResult();
@@ -206,6 +224,8 @@ function startQuestion(){
  const q=round[n].question;
  options=shuffle(q[2].map((_,i)=>i));
  startClock();draw();
+ byId("quiz").scrollIntoView?.({block:"start",behavior:"auto"});
+ byId("question").focus?.({preventScroll:true});
 }
 function draw(){
  const q=round[n].question;
@@ -213,6 +233,7 @@ function draw(){
  byId("progress-bar").style.width=(((n+1)/round.length)*100)+"%";
  byId("question").textContent=q[lang];
  const node=byId("choices");node.replaceChildren();
+ node.classList.toggle("visual-choices",q[2].length===16);
  for(const i of options){
   const button=document.createElement("button");button.type="button";
   button.textContent=q[2][i].split("|")[lang]||q[2][i].split("|")[0];
@@ -243,6 +264,7 @@ function advance(){
  if(n<round.length){startQuestion();return;}
  if(typeof VQPlayer!=="undefined")VQPlayer.end(true);
  show("quiz",false);show("result",true);renderResult();
+ byId("score").focus?.();
 }
 function renderResult(){
  byId("score").textContent=tx("score")+score+"/"+round.length;
@@ -270,10 +292,10 @@ async function load(){
  }catch{status(tx("loadFailed"));}
 }
 byId("language").addEventListener("click",translate);
-byId("back").addEventListener("click",()=>{++loadId;stopClock();if(typeof VQPlayer!=="undefined")VQPlayer.end(false);show("quiz",false);status(tx("another"))});
+byId("back").addEventListener("click",()=>{++loadId;stopClock();if(typeof VQPlayer!=="undefined")VQPlayer.end(false);show("quiz",false);status(tx("another"));byId("page-heading").focus?.()});
 byId("next").addEventListener("click",advance);
 byId("more").addEventListener("click",()=>deal());
-byId("return").addEventListener("click",()=>{stopClock();show("result",false);status(tx("another"))});
+byId("return").addEventListener("click",()=>{stopClock();show("result",false);status(tx("another"));byId("page-heading").focus?.()});
 document.querySelectorAll(".round-size").forEach(b=>b.addEventListener("click",()=>setRound(Number(b.dataset.count))));
 load();
 })();
