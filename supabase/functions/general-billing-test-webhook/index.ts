@@ -21,6 +21,7 @@ import {makeNegativePassLedger} from "./negative-pass-db-adapter.ts";
 import {recordVerifiedGeneralTestCancellation} from "./recurring-cancellation-ingestion.ts";
 import {makeCancellationStripeReads} from "./recurring-cancellation-stripe-adapter.ts";
 import {makeCancellationLedger} from "./recurring-cancellation-db-adapter.ts";
+import {verifyFailedRenewal} from "./failed-renewal-policy.ts";
 
 const cryptoProvider = Stripe.createSubtleCryptoProvider();
 const maxBytes = 262144;
@@ -35,7 +36,8 @@ Deno.serve(async (req: Request) => {
       Deno.env.get("GENERAL_TEST_PAID_PASS_INGEST_ENABLED") !== "true" &&
       Deno.env.get("GENERAL_TEST_RECURRING_INVOICES_INGEST_ENABLED") !== "true" &&
       Deno.env.get("GENERAL_TEST_NEGATIVE_PASS_INGEST_ENABLED") !== "true" &&
-      Deno.env.get("GENERAL_TEST_CANCELLATION_INGEST_ENABLED") !== "true")
+      Deno.env.get("GENERAL_TEST_CANCELLATION_INGEST_ENABLED") !== "true" &&
+      Deno.env.get("GENERAL_TEST_FAILED_RENEWAL_INGEST_ENABLED") !== "true")
     return new Response("Test intake disabled", { status: 503, headers });
 
   const key = Deno.env.get("GENERAL_STRIPE_TEST_SECRET_KEY") ?? "";
@@ -145,6 +147,83 @@ Deno.serve(async (req: Request) => {
       subscriptionId,
     },makeCancellationStripeReads(new Stripe(key)),makeCancellationLedger());
     return paidPassHttpResponse(outcome,headers);
+  }
+
+  // Opt-in TEST-only failed-renewal audit. No early revocation, no grant.
+  // The verified signed event supplies an invoice locator only. Everything
+  // else is fetched afresh, then matched to the existing paid TEST customer.
+  if(Deno.env.get("GENERAL_TEST_FAILED_RENEWAL_INGEST_ENABLED")==="true"&&
+     decision==="test_billing_event_unprocessed"&&
+     event.type==="invoice.payment_failed"){
+    try{
+      const raw=event.data.object as {id?:unknown};
+      const invoiceId=typeof raw?.id==="string"?raw.id:"";
+      if(!/^in_[A-Za-z0-9]+$/.test(invoiceId))
+        return new Response("Failed renewal locator invalid",{status:503,headers});
+      const stripe=new Stripe(key);
+      const account=await stripe.accounts.retrieve(null);
+      if(account.id!=="acct_1Ujciy6Y3OnFo1tH")
+        return new Response("Wrong TEST Stripe account",{status:503,headers});
+      const inv=await stripe.invoices.retrieve(invoiceId);
+      const parent=inv.parent as unknown as {subscription_details?:{subscription?:unknown}}|null;
+      const subValue=parent?.subscription_details?.subscription;
+      const subscriptionId=typeof subValue==="string"?subValue:
+        subValue&&typeof subValue==="object"&&"id" in subValue?
+        String((subValue as {id:unknown}).id):null;
+      const customerId=typeof inv.customer==="string"?inv.customer:
+        inv.customer&&"id" in inv.customer?inv.customer.id:null;
+      if(!subscriptionId||!customerId)
+        return new Response("Renewal owner not verified",{status:503,headers});
+      const [sub,cust]=await Promise.all([
+        stripe.subscriptions.retrieve(subscriptionId),stripe.customers.retrieve(customerId)
+      ]);
+      if(cust.deleted||sub.items.has_more||sub.items.data.length!==1)
+        return new Response("Renewal identity ambiguous",{status:503,headers});
+      const item=sub.items.data[0];
+      const product=typeof item.price.product==="string"?item.price.product:item.price.product.id;
+      const client=await (async()=>{
+        const root=Deno.env.get("SUPABASE_URL")??"";
+        const secret=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")??"";
+        if(root!=="https://trfnodkchvztuomvvtkm.supabase.co"||secret.length<24)
+          throw Error("Restricted database unavailable");
+        const response=await fetch(root+"/rest/v1/rpc/general_test_bound_user_for_customer",{
+          method:"POST",cache:"no-store",
+          headers:{"apikey":secret,"Authorization":"Bearer "+secret,"Content-Type":"application/json"},
+          body:JSON.stringify({p_customer_id:customerId})
+        });
+        if(!response.ok)throw Error("Owner lookup failed");
+        return {root,secret,user:await response.json()};
+      })();
+      const result=verifyFailedRenewal({
+        eventId:event.id,invoiceId,invoiceLive:inv.livemode,invoiceStatus:inv.status,
+        invoicePaid:inv.paid===true,reason:inv.billing_reason,
+        collection:inv.collection_method,currency:inv.currency,
+        amountDue:inv.amount_due,amountPaid:inv.amount_paid,remaining:inv.amount_remaining,
+        customerId,subscriptionId,subscriptionLive:sub.livemode,
+        subscriptionStatus:sub.status,
+        subscriptionCustomer:typeof sub.customer==="string"?sub.customer:sub.customer.id,
+        subscriptionMetadata:sub.metadata,itemPrice:item.price.id,itemProduct:product,
+        quantity:item.quantity??0,customerLive:cust.livemode,customerDeleted:false,
+        customerMetadata:cust.metadata,
+        verifiedUser:typeof client.user==="string"?client.user:null
+      });
+      if(!result.ok)
+        return new Response("Renewal evidence not accepted",{status:503,headers});
+      const saved=await fetch(client.root+"/rest/v1/rpc/general_test_record_membership_suppression",{
+        method:"POST",cache:"no-store",
+        headers:{"apikey":client.secret,"Authorization":"Bearer "+client.secret,
+          "Content-Type":"application/json"},
+        body:JSON.stringify({p_event_id:event.id,p_user_id:result.userId,
+          p_customer_id:result.customerId,p_subscription_id:result.subscriptionId,
+          p_source_type:"invoice_payment_failed",p_source_object_id:invoiceId})
+      });
+      if(!saved.ok)return new Response("Renewal audit not saved",{status:503,headers});
+      const outcome=await saved.json();
+      if(outcome!=="recorded"&&outcome!=="already_recorded")
+        return new Response("Renewal audit result invalid",{status:503,headers});
+      // Paid prior term remains eligible; event id is durably deduplicated.
+      return new Response("Verified TEST failed renewal recorded",{status:200,headers});
+    }catch{return new Response("Renewal audit unavailable",{status:503,headers})}
   }
 
   // Negative billing lifecycle events must NOT be acknowledged until a
