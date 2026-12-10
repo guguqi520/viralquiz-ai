@@ -30,6 +30,7 @@ on:
       - 'supabase/design/general-premium-read-policy.ts'
       - 'supabase/functions/general-premium-content-read/**'
       - 'supabase/functions/general-premium-game/**'
+      - 'supabase/functions/general-premium-game/request-body_test.ts'
       - 'tests/test_general_premium_game_gateway_source.py'
       - 'supabase/functions/general-premium-editor/**'
       - 'premium-editor.html'
@@ -98,6 +99,7 @@ on:
       - 'supabase/design/general-premium-read-policy.ts'
       - 'supabase/functions/general-premium-content-read/**'
       - 'supabase/functions/general-premium-game/**'
+      - 'supabase/functions/general-premium-game/request-body_test.ts'
       - 'tests/test_general_premium_game_gateway_source.py'
       - 'supabase/functions/general-premium-editor/**'
       - 'premium-editor.html'
@@ -200,5 +202,7 @@ jobs:
           deno check supabase/functions/general-premium-content-read/live-access-policy.ts
           deno check supabase/functions/general-premium-editor/index.ts
           deno check supabase/functions/general-premium-game/index.ts
+      - name: Test bounded Premium game HTTP request parser without network
+        run: deno test --no-remote supabase/functions/general-premium-game/request-body_test.ts
       - name: Verify general TEST webhook event classifier (offline)
         run: deno test --no-remote tests/general_stripe_intake_test.ts tests/general_stripe_reconciliation_test.ts tests/general_stripe_api_preflight_test.ts tests/general_stripe_catalog_ownership_test.ts tests/general_test_customer_provision_test.ts tests/general_test_readiness_audit_test.ts tests/general_test_checkout_policy_test.ts tests/general_paid_pass_ingestion_test.ts tests/general_negative_pass_ingestion_test.ts tests/general_recurring_cancellation_test.ts tests/general_recurring_invoice_test.ts tests/general_test_access_preview_test.ts tests/general_test_sample_access_test.ts tests/general_premium_read_gate_test.ts tests/general_premium_content_read_shell_test.ts tests/general_premium_live_access_policy_test.ts tests/general_premium_editor_api_test.ts

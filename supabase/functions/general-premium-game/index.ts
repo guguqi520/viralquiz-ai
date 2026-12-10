@@ -1,3 +1,4 @@
+import {readPremiumActionBody} from "./request-body.ts";
 const BASE="https://trfnodkchvztuomvvtkm.supabase.co";
 const ORIGIN="https://playviralquiz.com";
 const PUB="sb_publishable_y7LQ7UOlEN2Iwi_PD_7stg_julwZr0i";
@@ -17,16 +18,15 @@ Deno.serve(async(req)=>{
  if(req.method!=="POST")return answer(405,"method_not_allowed");
  const t=(req.headers.get("authorization")??"").replace(/^Bearer /,"");
  if(t.length<20||t.length>8192||t.split(".").length!==3)return answer(401,"login_required");
- let data;
- try{const raw=await req.text();if(raw.length>800)return answer(413,"request_too_large");data=JSON.parse(raw);}
- catch{return answer(400,"invalid_json")}
- if(!data||typeof data!=="object"||Array.isArray(data))return answer(400,"invalid_request");
+ const parsed=await readPremiumActionBody(req);
+ if(!parsed.ok)return answer(parsed.status,parsed.reason);
+ const data=parsed.data;
  let rpcName,args;
  if(data.action==="list"&&Object.keys(data).length===1){rpcName="vq_general_premium_question_index_v1";args={p_limit:5};}
  else if(data.action==="get"&&Object.keys(data).length===2&&typeof data.question_id==="string"&&QID.test(data.question_id)){
   rpcName="vq_general_premium_question_read_v1";args={p_question_id:data.question_id};
  }else if(data.action==="answer"&&Object.keys(data).length===3&&typeof data.question_id==="string"&&QID.test(data.question_id)&&
-  Number.isInteger(data.selected_index)&&data.selected_index>=0&&data.selected_index<=3){
+  typeof data.selected_index==="number"&&Number.isInteger(data.selected_index)&&data.selected_index>=0&&data.selected_index<=3){
   rpcName="vq_general_premium_answer_check_v1";args={p_question_id:data.question_id,p_selected_index:data.selected_index};
  }else return answer(400,"invalid_request");
  let userId;
