@@ -1,5 +1,5 @@
 import {verifyFailedRenewal,type FailedRenewalEvidence} from "../supabase/functions/general-billing-test-webhook/failed-renewal-policy.ts";
-import {assertEquals} from "jsr:@std/assert@1";
+import {strictEqual as assertEquals} from "node:assert/strict";
 const base:FailedRenewalEvidence={
  eventId:"evt_QaVerified20261210",invoiceId:"in_QaFailed20261210",
  invoiceLive:false,invoiceStatus:"open",invoicePaid:false,
