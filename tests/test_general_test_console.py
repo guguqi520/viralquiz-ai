@@ -92,6 +92,16 @@ class GeneralTestConsoleTests(unittest.TestCase):
         self.assertIn('d.paymentCreated!==false',SCRIPT)
         self.assertNotIn('"start_test_checkout"',SCRIPT)
 
+    def test_test_receipt_status_requires_login_and_never_grants_paid_access(self):
+        self.assertIn('id="receipt-readiness-check"',PAGE)
+        self.assertIn('id="receipt-readiness-status"',PAGE)
+        self.assertIn('general-test-receipt-status',SCRIPT)
+        self.assertIn('currentSessionToken()',SCRIPT)
+        self.assertIn('"Authorization":"Bearer "+token',SCRIPT)
+        self.assertIn('data?.production_membership_granted!==false',SCRIPT)
+        self.assertIn('data?.production_checkout_enabled!==false',SCRIPT)
+        self.assertNotIn('checkout.sessions.create',SCRIPT)
+
     def test_customer_action_is_single_shot_and_payment_never_created(self):
         self.assertIn('confirm(',SCRIPT)
         self.assertIn('"prepare_test_customer"',SCRIPT)
