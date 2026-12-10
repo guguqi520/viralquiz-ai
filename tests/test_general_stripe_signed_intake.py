@@ -8,7 +8,10 @@ CONFIG=(ROOT/"supabase/config.toml").read_text()
 class GeneralSignedStripeIntakeTests(unittest.TestCase):
     def test_signature_and_test_secret_required(self):
         self.assertIn('req.headers.get("stripe-signature")',ENTRY)
-        self.assertIn('req.text()',ENTRY)
+        self.assertIn('readSignedTestBody(req)',ENTRY)
+        self.assertIn('./bounded-raw-body.ts',ENTRY)
+        self.assertNotIn('req.text()',ENTRY)
+        self.assertNotIn('const maxBytes = 262144',ENTRY)
         self.assertIn('constructEventAsync(',ENTRY)
         self.assertIn('Stripe.createSubtleCryptoProvider()',ENTRY)
         self.assertIn('key.startsWith("sk_test_")',ENTRY)
