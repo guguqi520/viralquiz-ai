@@ -26,7 +26,7 @@ class ResumeTests(unittest.TestCase):
 
  def test_server_revalidates_owner_and_paid_state_in_stripe(self):
   for needle in (
-    '"/auth/v1/user"', 'GENERAL_TEST_ALLOWED_USER_ID',
+    '"/auth/v1/user"', "const reservation=await readReservation(userId)",
     'startsWith("sk_test_")', "stripe.accounts.retrieve(null)",
     "stripe.checkout.sessions.retrieve(checkout)",
     "stripe.checkout.sessions.listLineItems(checkout",
@@ -37,6 +37,12 @@ class ResumeTests(unittest.TestCase):
     'entitlementGranted:false', 'productionAccessGranted:false',
   ):
    self.assertIn(needle,EDGE)
+  self.assertNotIn('GENERAL_TEST_ALLOWED_USER_ID',EDGE,
+    "Restore should use verified order ownership, not the allowlist used for creating a Checkout")
+  self.assertLess(EDGE.index('"/auth/v1/user"'), EDGE.index('readReservation(userId);'))
+  self.assertLess(EDGE.index('readReservation(userId);'),
+                  EDGE.index('stripe.checkout.sessions.retrieve(checkout)'))
+  self.assertIn('if(reservation.ok!==true)return reply(404,"no_existing_checkout")',EDGE)
   for unsafe in ("checkout.sessions.create(", "customers.create(",
                  "subscriptions.create(", "paymentIntents.create(",
                  "rpc/vq_live_", "stripe.charges.create("):
