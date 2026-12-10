@@ -1,5 +1,6 @@
-/* ViralQuiz free public library player. Local-only, no API credentials,
- * adult catalog, Stripe or customer tracking. One SHA-verified category at a time.
+/* ViralQuiz free public library player. One SHA-verified category at a time.
+ * A verified account is required by the normal play UI; aggregate account
+ * measurement is handled by player-client.js without question IDs or answers.
  */
 (()=>{"use strict";
 const root="free-catalog/";
@@ -150,6 +151,7 @@ async function loadNextShard(version){
 }
 async function openCategory(key){
  if(!categoryPattern.test(key)||!manifest?.categories?.[key])return;
+ if(typeof VQPlayer!=="undefined"&&!VQPlayer.require(()=>openCategory(key),"free-library.html?category="+key+"&size="+roundSize))return;
  const version=++loadId;
  stopClock();show("quiz",false);show("result",false);
  category=key;bank=[];shardCursor=0;
@@ -169,6 +171,7 @@ async function openCategory(key){
 }
 async function deal(version=loadId){
  if(!category||loadingRound)return;
+ if(typeof VQPlayer!=="undefined"&&!VQPlayer.require(()=>deal(version),"free-library.html?category="+category+"&size="+roundSize))return;
  loadingRound=true;stopClock();
  show("result",false);show("quiz",false);
  try{
@@ -192,6 +195,7 @@ async function deal(version=loadId){
   if(version!==loadId)return;
   saveSeen(category,seen);
   n=0;score=0;timeouts=0;answered=false;selected=-1;
+  if(typeof VQPlayer!=="undefined")VQPlayer.begin(category,"free_library",round.length);
   show("quiz",true);startQuestion();
  }catch{
   if(version===loadId){status(tx("loadFailed"));show("quiz",false);}
@@ -230,12 +234,14 @@ function choose(i){
  answered=true;selected=i;stopClock();
  if(i===-1)timeouts++;
  else if(i===q[3])score++;
+ if(typeof VQPlayer!=="undefined")VQPlayer.answer(i===q[3],i===-1);
  draw();
 }
 function advance(){
  if(!answered)return;
  stopClock();n++;
  if(n<round.length){startQuestion();return;}
+ if(typeof VQPlayer!=="undefined")VQPlayer.end(true);
  show("quiz",false);show("result",true);renderResult();
 }
 function renderResult(){
@@ -244,6 +250,7 @@ function renderResult(){
   score>=Math.ceil(round.length*0.6)?tx("good"):tx("again");
 }
 async function load(){
+ if(typeof window!=="undefined"&&!window.VQPlayer){status(tx("loadFailed"));return;}
  try{
   const obj=decode(await fetchBytes(root+"manifest.json",85000));
   if(obj.schema_version!==1||obj.status!=="PUBLIC_ONLY_CATALOG_STAGE_NOT_DEPLOYED"||
@@ -255,10 +262,15 @@ async function load(){
       spec.question_count<5)throw Error("Invalid Free category");
   }
   manifest=obj;updateCategories();status(tx("available"));
+  if(typeof location!=="undefined"){
+   const params=new URLSearchParams(location.search),key=params.get("category"),size=Number(params.get("size"));
+   if([5,10,20].includes(size))setRound(size);
+   if(categoryPattern.test(key)&&manifest.categories[key])void openCategory(key);
+  }
  }catch{status(tx("loadFailed"));}
 }
 byId("language").addEventListener("click",translate);
-byId("back").addEventListener("click",()=>{++loadId;stopClock();show("quiz",false);status(tx("another"))});
+byId("back").addEventListener("click",()=>{++loadId;stopClock();if(typeof VQPlayer!=="undefined")VQPlayer.end(false);show("quiz",false);status(tx("another"))});
 byId("next").addEventListener("click",advance);
 byId("more").addEventListener("click",()=>deal());
 byId("return").addEventListener("click",()=>{stopClock();show("result",false);status(tx("another"))});

@@ -4,7 +4,7 @@ function moneyT(en,zh){return typeof l==='number'&&l===1?zh:en}
 function moneyFooter(){
  const f=document.getElementById('foot');if(!f||f.querySelector('.money-links'))return;
  const n=document.createElement('nav');n.className='money-links';n.setAttribute('aria-label','Project information');
- [['About','关于','about.html'],['Privacy','隐私','privacy.html'],['Partnerships','品牌合作','sponsor.html'],['Contact','联系','contact.html']].forEach(([en,zh,url])=>{let a=document.createElement('a');a.href=url;a.textContent=moneyT(en,zh);n.append(a)});
+ [['My account','我的账户','member-login.html'],['About','关于','about.html'],['Privacy','隐私','privacy.html'],['Partnerships','品牌合作','sponsor.html'],['Contact','联系','contact.html']].forEach(([en,zh,url])=>{let a=document.createElement('a');a.href=url;a.textContent=moneyT(en,zh);n.append(a)});
  f.append(n);
 }
 function moneyMount(){

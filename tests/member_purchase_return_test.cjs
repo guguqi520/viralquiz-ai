@@ -2,7 +2,7 @@
 const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
 const code=fs.readFileSync("member-login.js","utf8");
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
-async function fixture({query="?checkout=success",signedIn=true,allowed=false}={}){
+async function fixture({query="?checkout=success",signedIn=true,allowed=false,confirmed=true}={}){
  const nodes=new Map(),calls=[];
  const element=id=>{
   if(!nodes.has(id))nodes.set(id,{textContent:"",href:"",disabled:false,value:"",dataset:{},hidden:false,
@@ -16,7 +16,11 @@ async function fixture({query="?checkout=success",signedIn=true,allowed=false}={
   sessionStorage:{getItem:()=>signedIn?JSON.stringify({token:"old.jwt.token",refresh:"stored-refresh-token"}):null,setItem(){},removeItem(){}},
   fetch:async(url,options)=>{
    calls.push({url,options});
-   if(url.endsWith("/auth/v1/user"))return {ok:true,status:200,json:async()=>({id:"user-123",email:"member@example.com"})};
+   if(url.endsWith("/auth/v1/user"))return {ok:true,status:200,json:async()=>({id:"user-123",email:"member@example.com",email_confirmed_at:confirmed?"2026-12-10T00:00:00Z":null})};
+   if(url.endsWith("/functions/v1/player-analytics")){
+    assert.deepEqual(JSON.parse(options.body),{action:"profile_get"},"Restoring an account only reads preferences; it must not change consent");
+    return {ok:true,status:200,json:async()=>({ok:true,profile:{marketing_opt_in:false,preferred_categories:[],preferred_difficulty:"any",preferred_session_minutes:null}})};
+   }
    assert(url.endsWith("/functions/v1/general-premium-game"),"return page must only read verified membership");
    assert.deepEqual(JSON.parse(options.body),{action:"list"});
    return {ok:allowed,status:allowed?200:403,json:async()=>({ok:allowed})};
@@ -40,6 +44,11 @@ async function fixture({query="?checkout=success",signedIn=true,allowed=false}={
   const f=await fixture({allowed:true});
   assert.equal(f.element("membership-status").textContent,"Active");
   assert.match(f.element("checkout-return-note").textContent,/access is verified/);
+ }
+ {
+  const f=await fixture({confirmed:false,allowed:true});
+  assert.equal(f.calls.filter(x=>x.url.includes("general-premium-game")).length,0);
+  assert.equal(f.element("membership-status").textContent,"Not active","An unconfirmed email session cannot use a payment-return query to bypass sign-in");
  }
  {
   const f=await fixture({query:"?plan=general_premium_annual",signedIn:false});

@@ -126,6 +126,7 @@ function adaptiveDailyMessage(){
  return msg[adaptiveDailyNow.signal]?.[l]||"";
 }
 function dailyFeaturedStart(){
+ if(typeof VQPlayer!=="undefined"&&!VQPlayer.require(()=>dailyFeaturedStart(),VQPlayer.route("daily-adaptive")))return;
  const date=dailyPerthDay();
  const groups=data.filter(g=>["logic","trivia","visual"].includes(g.id))
    .concat([{id:"featured",q:FREE_FEATURED_QUESTIONS},
@@ -204,6 +205,7 @@ async function dailyPublishedAIFallback(request){
   }
 }
 async function aiDailyStart(){
+ if(typeof VQPlayer!=="undefined"&&!VQPlayer.require(()=>aiDailyStart(),VQPlayer.route("aidaily")))return;
   quizClockStop();
   const request=++aiRequest;mode='aiDailyLoading';aiDailyLoading();
   const batch=await dailyLoad(true);

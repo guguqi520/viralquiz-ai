@@ -1,0 +1,86 @@
+"use strict";
+const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
+const {create}=require("../player-clock.js");
+let ms=0;
+const clock=create({now:()=>ms});clock.start();ms=10000;
+assert.equal(clock.seconds(),10);clock.visibility(false);ms=90000;
+assert.equal(clock.seconds(),10,"Background time is never engagement");
+clock.visibility(true);ms=100000;assert.equal(clock.seconds(),10,"Returning without interaction does not count old idle time");
+clock.input();ms=120000;assert.equal(clock.seconds(),30);
+clock.focus(false);ms=180000;assert.equal(clock.seconds(),30);
+clock.focus(true);clock.input();ms=280000;assert.equal(clock.seconds(),90,"Stop after 60 seconds without interaction");
+clock.stop();ms=400000;assert.equal(clock.seconds(),90);
+const flush=async()=>{for(let i=0;i<10;i++)await new Promise(resolve=>setImmediate(resolve));};
+function fixture({session=true,confirmed=true,authStatus=200,analyticsStatus=200}={}){
+ let now=100000,uuid=0,status=authStatus,identity="account-a";
+ const calls=[],redirects=[],elements=new Map(),events=new Map(),storage=new Map();
+ const sessionStorage={getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,String(v)),removeItem:k=>storage.delete(k)};
+ if(session)sessionStorage.setItem("viralquiz_auth_tab_session",JSON.stringify({token:"old.jwt.token",refresh:"stored-refresh-token"}));
+ const node=()=>({textContent:"",children:[],setAttribute(){},append(...items){this.children.push(...items)},prepend(...items){this.children.unshift(...items)},replaceChildren(...items){this.children=items},remove(){elements.delete(this.id)}});
+ const doc={visibilityState:"visible",hasFocus:()=>true,body:node(),querySelector:()=>doc.body,
+  getElementById:id=>elements.get(id)||null,
+  createElement(){const item=node();Object.defineProperty(item,"id",{set(id){this._id=id;elements.set(id,this)},get(){return this._id}});return item;},
+  addEventListener:(name,fn)=>events.set("document:"+name,fn)};
+ const ctx={document:doc,sessionStorage,localStorage:{getItem:()=>null},
+  location:{origin:"https://playviralquiz.com",href:"https://playviralquiz.com/index.html?quiz=logic&seed=7&round=1,2,3,4,5",assign:url=>redirects.push(url)},
+  URL,URLSearchParams,AbortController,Date:{now:()=>now},performance:{now:()=>now},
+  crypto:{randomUUID:()=>"11111111-1111-4111-8111-"+String(++uuid).padStart(12,"0")},
+  setInterval:fn=>{events.set("heartbeat",fn);return 1},setTimeout:()=>1,clearTimeout(){},
+  addEventListener:(name,fn)=>events.set("window:"+name,fn),
+  fetch:async(url,options)=>{
+   const body=options.body?JSON.parse(options.body):null;calls.push({url,body,options});
+   if(url.endsWith("/auth/v1/user"))return {ok:status===200,status,json:async()=>({id:identity,email:"example@example.com",email_confirmed_at:confirmed?"2026-12-10T00:00:00Z":null})};
+   if(url.includes("/auth/v1/token?")){status=200;return {ok:true,status:200,json:async()=>({access_token:"new.jwt.token",refresh_token:"renewed-refresh-token"})};}
+   if(url.endsWith("/functions/v1/player-analytics"))return {ok:analyticsStatus===200,status:analyticsStatus,json:async()=>({ok:true,results:body.events.map(event=>({round_id:event.round_id,accepted:true}))})};
+   throw Error("Unexpected URL");
+  },
+ };
+ ctx.window=ctx;vm.createContext(ctx);
+ vm.runInContext(fs.readFileSync("player-clock.js","utf8"),ctx);vm.runInContext(fs.readFileSync("player-client.js","utf8"),ctx);
+ return {ctx,api:ctx.VQPlayer,calls,redirects,storage,events,doc,advance:delta=>{now+=delta},status:value=>{status=value},switchAccount(id){identity=id;sessionStorage.setItem("viralquiz_auth_tab_session",JSON.stringify({token:id+".jwt.token",refresh:id+"-refresh-token"}));}};
+}
+(async()=>{
+ const anonymous=fixture({session:false});let starts=0;
+ assert.equal(anonymous.api.require(()=>starts++,"index.html?quiz=logic&seed=7&round=1,2,3,4,5"),false);
+ await flush();assert.equal(starts,0);assert.equal(anonymous.calls.length,0);
+ assert.match(anonymous.redirects[0],/^member-login\.html\?next=/);
+ assert.equal(new URL(anonymous.redirects[0],anonymous.ctx.location.origin).searchParams.get("next"),"index.html?quiz=logic&seed=7&round=1%2C2%2C3%2C4%2C5");
+ for(const url of ["https://evil.example/","//evil.example/index.html","javascript:alert(1)","/admin.html","/nested/index.html"])
+  assert.equal(anonymous.api.continuation(url),null);
+ assert.equal(anonymous.api.continuation("premium-library.html?checkout=success&paid=true"),"premium-library.html");
+ assert.equal(anonymous.api.continuation("player-insights.html?role=admin"),"player-insights.html");
+ const unconfirmed=fixture({confirmed:false});assert.equal(await unconfirmed.api.ensure(),false);
+ assert.equal(unconfirmed.storage.has("viralquiz_auth_tab_session"),false,"A token string alone cannot unlock play");
+ const down=fixture({authStatus:503});down.api.require(()=>starts++);await flush();
+ assert.equal(starts,0);assert.equal(down.redirects.length,0);assert(down.storage.has("viralquiz_auth_tab_session"),"Transient errors must not destroy the session");
+ down.status(200);down.api.require(()=>starts++);down.api.require(()=>starts++);await flush();assert.equal(starts,1,"Double-click verification resumes exactly once");
+ const member=fixture({authStatus:401});assert.equal(await member.api.ensure(),true);
+ assert.equal(member.calls.filter(call=>call.url.includes("/auth/v1/token?")).length,1);
+ assert.equal(member.api.require(()=>{throw Error("Should not resume asynchronously")}),true,"A verified returning session skips OTP");
+ member.api.begin("daily-adaptive","home",5);await flush();
+ member.advance(15000);member.events.get("heartbeat")();await flush();member.api.answer(true);await flush();
+ member.doc.visibilityState="hidden";member.events.get("document:visibilitychange")();await flush();
+ member.advance(120000);member.events.get("heartbeat")();await flush();member.api.answer(false,true);await flush();member.api.end(true);await flush();
+ const measured=member.calls.flatMap(call=>call.body?.events||[]);
+ assert.equal(measured[0].type,"start");assert.equal(measured[0].active_seconds,0);assert.equal(measured[0].category,"daily");
+ assert.equal(measured.at(-1).type,"finish");assert.equal(measured.at(-1).active_seconds,15);assert.equal(measured.at(-1).answered_count,2);
+ assert.equal(measured.at(-1).correct_count,1);assert.equal(measured.at(-1).timeouts_count,1);assert.equal(measured.at(-1).completed,true);
+ assert(measured.every((item,index)=>item.sequence===index));
+ const allowed=new Set(["type","round_id","sequence","category","surface","active_seconds","answered_count","correct_count","timeouts_count","question_count","completed"]);
+ assert(measured.every(event=>Object.keys(event).every(key=>allowed.has(key))),"No PII, content, answer indices or arbitrary event properties");
+ assert(!JSON.stringify(measured).includes("example@example.com"));assert(!JSON.stringify(measured).includes("jwt"));
+ member.doc.visibilityState="visible";member.events.get("document:visibilitychange")();
+ member.api.begin("fortune-doors","home",5);member.api.answer(true,true);member.api.end(true);await flush();
+ const subjective=member.calls.flatMap(call=>call.body?.events||[]).filter(event=>event.category==="fortune");
+ assert.equal(subjective.at(-1).correct_count,0);assert.equal(subjective.at(-1).timeouts_count,0);
+ const unavailable=fixture({analyticsStatus:503});await unavailable.api.ensure();
+ assert.doesNotThrow(()=>{unavailable.api.begin("logic");unavailable.api.answer(true);unavailable.api.end(true)});await flush();
+ assert.equal(unavailable.api.require(()=>{}),true,"A reporting outage must not block an authenticated game");
+ const switched=fixture({analyticsStatus:503});await switched.api.ensure();switched.api.begin("logic");await flush();
+ const originalRound=switched.calls.find(call=>call.body?.action==="event_batch").body.events[0].round_id;
+ switched.switchAccount("account-b");switched.events.get("window:pageshow")({persisted:true});await flush();
+ switched.events.get("heartbeat")();await flush();switched.api.begin("visual");await flush();
+ const bRequests=switched.calls.filter(call=>call.body?.action==="event_batch"&&call.options.headers.Authorization==="Bearer account-b.jwt.token");
+ assert(bRequests.length>0);assert(bRequests.every(call=>call.body.events.every(event=>event.round_id!==originalRound)),"An unsent A start must never be relabelled as B after BFCache restoration");
+ console.log("PASS: verified account gates, safe continuation, session refresh, aggregate payload privacy and foreground/idle clock.");
+})().catch(error=>{console.error(error);process.exitCode=1});

@@ -66,6 +66,10 @@ on:
       - 'tests/test_mobile_pwa.py'
       - 'tests/pwa_install_test.cjs'
       - 'tests/member_login_session_refresh_test.cjs'
+      - 'tests/member_login_otp_test.cjs'
+      - 'tests/player_client_test.cjs'
+      - 'tests/player_entry_gates_test.cjs'
+      - 'tests/player_insights_ui_test.cjs'
       - 'tests/member_live_portal_test.cjs'
       - 'tests/live_first_money_pilot_ui_test.cjs'
       - 'tests/premium_game_session_refresh_test.cjs'
@@ -131,6 +135,10 @@ jobs:
           python -m unittest tests.test_customer_support_contact -v
           node --check member-login.js
           node tests/member_login_session_refresh_test.cjs
+          node tests/member_login_otp_test.cjs
+          node tests/player_client_test.cjs
+          node tests/player_entry_gates_test.cjs
+          node tests/player_insights_ui_test.cjs
           node tests/member_live_portal_test.cjs
           node --check live-first-money-pilot.js
           node tests/live_first_money_pilot_ui_test.cjs
