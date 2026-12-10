@@ -75,5 +75,23 @@
       "country": "AU",
       "operator_supplied": true
     }
+  },
+  "merchant_capabilities": {
+    "source": "connected_stripe_live_api_readonly",
+    "observed_on": "2026-12-10",
+    "account_matches_expected": true,
+    "country": "AU",
+    "charges_enabled": true,
+    "payouts_enabled": true,
+    "details_submitted": true,
+    "requirements_currently_due_count": 0,
+    "requirements_past_due_count": 0,
+    "requirements_disabled_reason": null,
+    "card_payments": "active",
+    "transfers": "active",
+    "available_balance_aud_minor": 0,
+    "live_payment_intents_seen": 0,
+    "live_payouts_seen": 0,
+    "note": "Provider capability flags only; no actual Premium Live charge, paid webhook fulfillment, payout success, refund revocation, or paid-member access has been witnessed. No credentials, merchant street address, bank, person, or customer information stored."
   }
 }
