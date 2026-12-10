@@ -11,7 +11,7 @@ class TestCustomerPortalSecurity(unittest.TestCase):
  def test_test_only_server_binding_and_verification(self):
   for needle in (
    "GENERAL_STRIPE_TEST_SECRET_KEY","GENERAL_TEST_ALLOWED_USER_ID",
-   '"/auth/v1/user"','"general_test_customer_lookup"',
+   '"/auth/v1/user"','"/rest/v1/rpc/general_test_customer_lookup"',
    "verifiedPortalCustomer","verifiedPortalConfig",
    "verifiedPortalSubscriptions","verifiedPortalSessionUrl",
    "stripe.billingPortal.sessions.create(",
