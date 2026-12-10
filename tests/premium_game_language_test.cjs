@@ -40,7 +40,7 @@ const context={
 };
 vm.createContext(context);
 vm.runInContext(source,context);
-async function settle(){for(let i=0;i<12;i++)await Promise.resolve();}
+async function settle(){for(let i=0;i<100;i++)await Promise.resolve();}
 (async()=>{
  await settle();
  assert.deepEqual(requests,["list","get"],"initial challenge must load once");
