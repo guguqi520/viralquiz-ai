@@ -162,6 +162,20 @@ def generation_schema(count: int) -> dict:
     return schema
 
 
+def review_schema(schema: dict, candidates: list[dict]) -> dict:
+    """Constrain review identities and count while retaining local pair checks."""
+    if not candidates:
+        raise quality.QualityError("empty_review_batch")
+    result = copy.deepcopy(schema)
+    results = result["properties"]["results"]
+    results.update({"minItems": len(candidates), "maxItems": len(candidates)})
+    properties = results["items"]["properties"]
+    properties["id"]["enum"] = [row["id"] for row in candidates]
+    properties["candidate_sha256"]["enum"] = [
+        quality.snapshot_fingerprint(row) for row in candidates]
+    return result
+
+
 def api_payload(instructions: str, value: object, schema: dict,
                 name: str, max_output_tokens: int) -> dict:
     payload = {"model": MODEL, "service_tier": "default", "store": False, "instructions": instructions,
@@ -668,7 +682,8 @@ class DailyPipeline:
                     continue
                 blind_body, blind_id = self.ai.invoke("blind", tier, api_payload(
                     BLIND_INSTRUCTIONS, quality.blind_review_input(structurally_valid),
-                    quality.BLIND_REVIEW_SCHEMA, "independent_solver", 8000 if tier == "premium" else 4200))
+                    review_schema(quality.BLIND_REVIEW_SCHEMA, structurally_valid),
+                    "independent_solver", 8000 if tier == "premium" else 4200))
                 blind = quality.validate_blind_results(blind_body, structurally_valid)
                 solved = [row for row in structurally_valid if blind[row["id"]]["passed"]]
                 for row in structurally_valid:
@@ -680,7 +695,8 @@ class DailyPipeline:
                     continue
                 reviewed_body, editorial_id = self.ai.invoke("editorial", tier, api_payload(
                     EDITORIAL_INSTRUCTIONS, quality.editorial_review_input(solved),
-                    quality.EDITORIAL_REVIEW_SCHEMA, "publication_quality", 6500 if tier == "premium" else 4200))
+                    review_schema(quality.EDITORIAL_REVIEW_SCHEMA, solved),
+                    "publication_quality", 6500 if tier == "premium" else 4200))
                 editorial = quality.validate_editorial_results(reviewed_body, solved)
                 for row in solved:
                     if not editorial[row["id"]]["passed"]:

@@ -936,5 +936,106 @@ class DailyWorkerConcurrencyContractTests(unittest.TestCase):
         self.assertEqual(lines[start + 2].strip(), "cancel-in-progress: false")
 
 
+class BoundReviewIdentityContractTests(unittest.TestCase):
+    def test_review_schema_copies_exact_batch_ids_hashes_and_count_without_mutating_defaults(self):
+        rows = [candidate(identifier="binding-row-" + str(index), tier="premium")
+                for index in range(3)]
+        for base in (quality.BLIND_REVIEW_SCHEMA, quality.EDITORIAL_REVIEW_SCHEMA):
+            original = copy.deepcopy(base)
+            first = pipeline.review_schema(base, rows[:2])
+            second = pipeline.review_schema(base, rows[2:])
+            for schema, batch in ((first, rows[:2]), (second, rows[2:])):
+                results = schema["properties"]["results"]
+                self.assertEqual((results["minItems"], results["maxItems"]), (len(batch), len(batch)))
+                properties = results["items"]["properties"]
+                self.assertEqual(properties["id"]["enum"], [row["id"] for row in batch])
+                self.assertEqual(properties["candidate_sha256"]["enum"],
+                                 [quality.snapshot_fingerprint(row) for row in batch])
+                self.assertEqual(results["items"]["required"],
+                                 base["properties"]["results"]["items"]["required"])
+                schema_text = json.dumps(schema, ensure_ascii=False)
+                for row in rows:
+                    for field in ("question", "explanation"):
+                        for text in row[field]:
+                            self.assertNotIn(text, schema_text)
+                    for hint in row["hints"]:
+                        for text in hint:
+                            self.assertNotIn(text, schema_text)
+            first["properties"]["results"]["items"]["properties"]["id"]["enum"].append("mutation")
+            self.assertEqual(base, original)
+            self.assertNotIn("mutation", json.dumps(second))
+            self.assertNotIn(rows[0]["id"], json.dumps(second))
+
+    def test_actual_review_requests_bind_filtered_batches_and_keep_free_blind_inputs_private(self):
+        original_blind = copy.deepcopy(quality.BLIND_REVIEW_SCHEMA)
+        original_editorial = copy.deepcopy(quality.EDITORIAL_REVIEW_SCHEMA)
+        private = candidate(identifier="existing-private-premium-record", tier="premium")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            write_public_fixture(root)
+            gateway, ai = FakeGateway(), OutputLimitRecordingAI()
+            gateway.accepted.append({"id": private["id"], "question": copy.deepcopy(private)})
+            ai.failures = True
+            with redirect_stdout(io.StringIO()):
+                result = pipeline.DailyPipeline(gateway, ai, root).run("2026-12-11", max_batches=2)
+        self.assertEqual(result["accepted"], {"free": 4, "premium": 5})
+        reviews = [(stage, tier, payload) for stage, tier, payload in ai.requests
+                   if stage in ("blind", "editorial")]
+        self.assertEqual([(stage, tier, len(json.loads(payload["input"])))
+                          for stage, tier, payload in reviews],
+                         [("blind", "free", 4), ("editorial", "free", 4),
+                          ("blind", "premium", 5), ("editorial", "premium", 4)])
+        for stage, tier, payload in reviews:
+            data = json.loads(payload["input"])
+            results = payload["text"]["format"]["schema"]["properties"]["results"]
+            properties = results["items"]["properties"]
+            self.assertEqual((results["minItems"], results["maxItems"]), (len(data), len(data)))
+            self.assertEqual(properties["id"]["enum"], [row["id"] for row in data])
+            self.assertEqual(properties["candidate_sha256"]["enum"],
+                             [row["candidate_sha256"] for row in data])
+            if stage == "blind":
+                for row in data:
+                    self.assertEqual(set(row), {"id", "candidate_sha256", "question", "options"})
+                for field in ("answer_en", "answer_zh"):
+                    self.assertEqual(properties[field]["enum"], [-1, 0, 1, 2, 3])
+            if tier == "free":
+                text = json.dumps(payload, ensure_ascii=False)
+                self.assertNotIn(private["id"], text)
+                self.assertNotIn(quality.snapshot_fingerprint(private), text)
+                for stem in private["question"]:
+                    self.assertNotIn(stem, text)
+        self.assertEqual(quality.BLIND_REVIEW_SCHEMA, original_blind)
+        self.assertEqual(quality.EDITORIAL_REVIEW_SCHEMA, original_editorial)
+
+    def test_in_enum_wrong_pair_and_duplicate_ids_still_fail_local_review_checks(self):
+        rows = [candidate(identifier="pair-binding-a"), candidate(identifier="pair-binding-b")]
+        cases = (
+            (quality.BLIND_REVIEW_SCHEMA, blind, quality.validate_blind_results),
+            (quality.EDITORIAL_REVIEW_SCHEMA, editorial, quality.validate_editorial_results),
+        )
+        for base, make_review, validate in cases:
+            schema = pipeline.review_schema(base, rows)
+            fields = schema["properties"]["results"]["items"]["properties"]
+            wrong_pair = [make_review(row) for row in rows]
+            wrong_pair[0]["candidate_sha256"] = wrong_pair[1]["candidate_sha256"]
+            self.assertIn(wrong_pair[0]["id"], fields["id"]["enum"])
+            self.assertIn(wrong_pair[0]["candidate_sha256"], fields["candidate_sha256"]["enum"])
+            with self.assertRaises(quality.QualityError) as mismatch:
+                validate({"results": wrong_pair}, rows)
+            self.assertEqual(mismatch.exception.code, "review_snapshot_mismatch")
+            duplicated = [make_review(rows[0]), make_review(rows[0])]
+            with self.assertRaises(quality.QualityError) as duplicate:
+                validate({"results": duplicated}, rows)
+            self.assertEqual(duplicate.exception.code, "unknown_or_duplicate_review_id")
+            with self.assertRaises(quality.QualityError) as incomplete:
+                validate({"results": [make_review(rows[0])]}, rows)
+            self.assertEqual(incomplete.exception.code, "incomplete_review_results")
+        disagreement = [blind(row) for row in rows]
+        disagreement[0]["answer_en"] = (rows[0]["correct"] + 1) % 4
+        decision = quality.validate_blind_results({"results": disagreement}, rows)[rows[0]["id"]]
+        self.assertFalse(decision["passed"])
+        self.assertIn("independent_answer_disagrees", decision["reason_codes"])
+
+
 if __name__ == "__main__":
     unittest.main()
