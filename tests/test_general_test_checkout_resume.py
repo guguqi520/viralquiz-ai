@@ -27,7 +27,7 @@ class ResumeTests(unittest.TestCase):
  def test_server_revalidates_owner_and_paid_state_in_stripe(self):
   for needle in (
     '"/auth/v1/user"', 'GENERAL_TEST_ALLOWED_USER_ID',
-    'startsWith("sk_test_")', "stripe.accounts.retrieve()",
+    'startsWith("sk_test_")', "stripe.accounts.retrieve(null)",
     "stripe.checkout.sessions.retrieve(checkout)",
     "stripe.checkout.sessions.listLineItems(checkout",
     "session.client_reference_id!==userId", "session.customer!==customer",
