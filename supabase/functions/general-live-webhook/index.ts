@@ -100,7 +100,7 @@ Deno.serve(async(req:Request)=>{
    if(event.type==="invoice.paid"){
     const obj=event.data.object as Stripe.Invoice;
     invoice=id(obj.id,"in_"); if(!invoice)return reply("Invoice not identifiable",503);
-    const paid=await stripe.invoices.retrieve(invoice,{expand:["lines.data.price"]});
+    const paid=await stripe.invoices.retrieve(invoice);
     if(paid.livemode!==true||paid.status!=="paid"||!paid.amount_paid||paid.amount_paid<=0)
        return reply("Invoice is not a verified paid invoice",503);
     customer=id(paid.customer,"cus_");
@@ -108,9 +108,10 @@ Deno.serve(async(req:Request)=>{
     subscription=id(rec.parent?.subscription_details?.subscription??rec.subscription,"sub_");
     const lines=paid.lines?.data??[];
     if(lines.length!==1)return reply("Ambiguous invoice line items",503);
-    const line=lines[0] as unknown as {pricing?:{price_details?:{price?:string}}};
-    const verifiedPrice=line.pricing?.price_details?.price;
-    if(typeof verifiedPrice!=="string")return reply("Invoice price evidence unavailable",503);
+    const line=lines[0] as unknown as {pricing?:{price_details?:{price?:string|{id?:string}}}};
+    const priceValue=line.pricing?.price_details?.price;
+    const verifiedPrice=typeof priceValue==="string"?priceValue:priceValue?.id;
+    if(typeof verifiedPrice!=="string"||!id(verifiedPrice,"price_"))return reply("Invoice price evidence unavailable",503);
     price=verifiedPrice;
     plan=price==="price_1Ukjbn6Y3OnFo1tHtILgD77t"?"general_premium_monthly":
       price==="price_1Ukjbp6Y3OnFo1tHLn93KS8w"?"general_premium_annual":null;
