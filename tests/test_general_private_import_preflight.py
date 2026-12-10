@@ -102,7 +102,8 @@ class PrivateImportTests(unittest.TestCase):
     def test_unreviewed_or_tampered_packet_never_creates_staging(self):
         output = self.root / "private-not-created.json"
         self.decisions["reviews"][0]["decision"] = "PENDING"
-        with self.assertRaises(ValueError):
+        self.decisions["reviews"][0]["candidate_sha256"] = "0" * 64
+        with self.assertRaisesRegex(ValueError, "Candidate changed"):
             self.execute(output)
         self.assertFalse(output.exists())
         self.data, self.decisions, self.prior = fixtures()
@@ -173,13 +174,80 @@ class PrivateImportTests(unittest.TestCase):
 
     def test_missing_human_check_or_pending_never_approves(self):
         for field, value in (("fact_check", "PENDING"), ("source_check", False),
-                             ("translation_check", "FAIL"),
-                             ("decision", "PENDING")):
+                             ("translation_check", "FAIL")):
             with self.subTest(field=field, value=value):
                 self.data, self.decisions, self.prior = fixtures()
                 self.decisions["reviews"][0][field] = value
                 with self.assertRaises(ValueError):
                     self.execute()
+
+    def test_partial_premium_review_only_stages_true_approvals(self):
+        for i, review in enumerate(self.decisions["reviews"]):
+            if i < 2:
+                continue
+            review["decision"] = "PENDING"
+            for key in gate.CHECKS:
+                review[key] = "PENDING"
+        # An editor may save the first individual check while still PENDING.
+        self.decisions["reviews"][5]["fact_check"] = "PASS"
+        output = self.root / "two-approved.json"
+        result = self.execute(output)
+        self.assertEqual(result["approved_by_editor"], 2)
+        self.assertEqual(result["pending_by_editor"], 48)
+        self.assertEqual(result["rejected_by_editor"], 0)
+        self.assertTrue(result["partial_human_review"])
+        self.assertFalse(result["database_written"])
+        private = json.loads(output.read_text())
+        self.assertEqual(private["human_approved_count"], 2)
+        self.assertEqual(private["pending_count"], 48)
+        self.assertEqual(private["rejected_count"], 0)
+        self.assertTrue(private["partial_human_review"])
+        self.assertEqual(len(private["rows"]), 2)
+        self.assertEqual({q["question_id"] for q in private["rows"]},
+                         {self.decisions["reviews"][i]["question_id"] for i in (0, 1)})
+        self.assertTrue(all(q["editorial_status"] == "pending_review" and
+                            q["is_published"] is False for q in private["rows"]))
+
+    def test_partial_review_counts_rejections_correctly(self):
+        for item in self.decisions["reviews"][3:]:
+            item["decision"] = "PENDING"
+            for key in gate.CHECKS:
+                item[key] = "PENDING"
+        self.decisions["reviews"][2]["decision"] = "REJECT"
+        self.decisions["reviews"][2]["review_notes"] = "Ambiguous clue"
+        result = self.execute(self.root / "partial-with-reject.json")
+        self.assertEqual((result["approved_by_editor"],
+                          result["rejected_by_editor"],
+                          result["pending_by_editor"]), (2, 1, 47))
+
+    def test_all_pending_reviews_cannot_be_staged_or_counted_as_approved(self):
+        for item in self.decisions["reviews"]:
+            item["decision"] = "PENDING"
+            for key in gate.CHECKS:
+                item[key] = "PENDING"
+        result = self.execute()
+        self.assertEqual(result["approved_by_editor"], 0)
+        self.assertEqual(result["pending_by_editor"], 50)
+        with self.assertRaisesRegex(ValueError, "empty approved"):
+            self.execute(self.root / "zero-pending.json")
+
+    def test_pending_review_still_requires_exact_candidate_hash_and_id(self):
+        for item in self.decisions["reviews"]:
+            item["decision"] = "PENDING"
+        self.decisions["reviews"][23]["question_id"] = "gq-unrelated-id-1234567"
+        with self.assertRaisesRegex(ValueError, "Invalid or duplicate private question ID"):
+            self.execute()
+        self.data, self.decisions, self.prior = fixtures()
+        self.decisions["reviews"][23]["decision"] = "PENDING"
+        self.data["questions"][23]["correct"] = 0
+        with self.assertRaisesRegex(ValueError, "Candidate changed"):
+            self.execute()
+
+    def test_pending_invalid_check_state_is_rejected(self):
+        self.decisions["reviews"][2]["decision"] = "PENDING"
+        self.decisions["reviews"][2]["source_check"] = "SKIP"
+        with self.assertRaisesRegex(ValueError, "Invalid incomplete"):
+            self.execute()
 
     def test_wrong_bank_unsafe_question_id_and_wrong_user_review_order(self):
         for mutation in (

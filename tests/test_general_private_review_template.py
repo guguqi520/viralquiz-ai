@@ -41,8 +41,13 @@ class PrivateTemplateTests(unittest.TestCase):
                             for r in doc["reviews"]))
         with patch("general_private_import_preflight.assess_batch",
                    return_value={"passes_heuristic_gate":True}):
-            with self.assertRaisesRegex(ValueError,"final human decision"):
-                prepare_private_import(self.candidates,self.output,self.history)
+            summary = prepare_private_import(self.candidates,self.output,self.history)
+            self.assertEqual(summary["approved_by_editor"],0)
+            self.assertEqual(summary["pending_by_editor"],50)
+            self.assertTrue(summary["partial_human_review"])
+            with self.assertRaisesRegex(ValueError,"empty approved"):
+                prepare_private_import(self.candidates,self.output,self.history,
+                                       self.output.parent/"approved.json")
         self.assertFalse((self.output.parent/"approved.json").exists())
 
     def test_templates_are_nonoverwriting_and_resistant_to_duplicate_candidates(self):
