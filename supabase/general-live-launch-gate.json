@@ -61,10 +61,10 @@
     "adult_content_fully_isolated": false,
     "live_account_payments_and_payouts_verified": false,
     "live_merchant_tax_treatment_reviewed": false,
-    "live_separate_prices_configured": false,
+    "live_separate_prices_configured": true,
     "live_separate_webhook_verified": false,
     "privacy_terms_refund_consent_reviewed": false,
     "rollback_and_monitoring_verified": false
   },
-  "note": "Stripe Live separate general-only price IDs verified from connected merchant on 2026-12-09, all active=false. This config is not permission to sell, grant access or turn on customer checkout. Require separate independent production validation and explicit final approval."
+  "note": "As of 10 December 2026, all three exact ordinary Premium Stripe Live prices were independently retrieved and verified as configured, inclusive and inactive. This checklist item means catalog configuration ONLY: it is not activated selling, tax collection, webhook validation, payment evidence, entitlement proof or launch approval. Prices, Webhook, content and billing remain OFF."
 }
