@@ -119,12 +119,19 @@ def audit(fetch=download, today: date | None = None, local_hour: int | None = No
             or status.get("publication_id") != daily.get("publication_id")
             or status.get("date") != daily.get("date")):
         raise ValueError("Mixed or invalid daily publication")
-    required_status = {"schema_version", "status", "timezone", "date",
+    required_status = {"schema_version", "status", "date",
                        "published_at", "publication_id", "counts",
                        "bank_counts", "general_ids"}
     required_daily = {"schema_version", "date", "publication_id", "general"}
-    if set(status) != required_status or set(daily) != required_daily:
+    if "generation" in status or "verification_specs" in daily:
+        required_status |= {"content_sha256", "generation"}
+        required_daily |= {"general_explanations", "verification_specs"}
+    if (not required_status <= set(status) or set(status) - required_status - {"timezone"}
+            or set(daily) != required_daily):
         raise ValueError("Unexpected daily publication fields")
+    if "generation" in status:
+        from general_daily_generator import verify_publication
+        verify_publication(daily, status)
     if status.get("status") != "published" or status.get("counts") != {"general": 5}:
         raise ValueError("Invalid published daily batch counts")
     rows = daily["general"]
@@ -146,7 +153,8 @@ def audit(fetch=download, today: date | None = None, local_hour: int | None = No
         raise ValueError("Invalid daily question identifiers")
 
     ai = json.loads(contents["ai-questions.json"])
-    ai_rows = ai.get("questions") if isinstance(ai, dict) and ai.get("source") == "openai" else None
+    ai_rows = ai.get("questions") if isinstance(ai, dict) and ai.get("source") in (
+        "openai", "mixed-reviewed-general") else None
     if not isinstance(ai_rows, list):
         raise ValueError("Invalid public general bank")
     if status.get("bank_counts") != {"general": len(ai_rows)}:

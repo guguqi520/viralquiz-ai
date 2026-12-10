@@ -1,21 +1,26 @@
 {
   "schema_version": 2,
   "status": "published",
-  "timezone": "Australia/Perth",
-  "date": "2026-12-07",
-  "published_at": "2026-12-07T01:43:55+00:00",
-  "publication_id": "e191b014662b231b74e1cdd4",
+  "date": "2026-12-10",
+  "published_at": "2026-12-10T13:54:30.606990+00:00",
+  "publication_id": "82e2963f554e7b5dc0ee2799",
   "counts": {
     "general": 5
   },
   "bank_counts": {
-    "general": 29
+    "general": 34
   },
   "general_ids": [
-    "dea17d35c80617050c03f704",
-    "eb8d6ab8586b329d4a803c39",
-    "b875135ec3f7e2a608e6782a",
-    "b1e3b2e8e215edc660ac1ab1",
-    "1b308b5c0830b99432172437"
-  ]
+    "01e6b4c7f846cc18fe383f87",
+    "0f602514b13b7dab6a77a5ef",
+    "1ad905c794201fadb6e1c9a0",
+    "d388537ef7f491aecd42a438",
+    "9ba82f0b5720d5e2a1e1ce07"
+  ],
+  "content_sha256": "d2537db1d5574aa0e2fe8b25f3b101b67539bc788e9160a8b34a5ae6c9debdaf",
+  "generation": {
+    "method": "verified-procedural-v1",
+    "external_api_calls": 0,
+    "api_spend_usd": 0
+  }
 }

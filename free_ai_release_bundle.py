@@ -79,7 +79,7 @@ def release_bundle(draft: Path, review: Path, destination: Path, root: Path) -> 
     if len({clean(q[0]) for q in candidates}) != 5 or len({clean(q[1]) for q in candidates}) != 5:
         raise ValueError("Repeated approved question")
     current = json.loads((root / "ai-questions.json").read_text(encoding="utf-8"))
-    if current.get("source") != "openai" or not isinstance(current.get("questions"), list):
+    if current.get("source") not in ("openai", "mixed-reviewed-general") or not isinstance(current.get("questions"), list):
         raise ValueError("Published AI bank invalid")
     bank = current["questions"] + candidates
     if len(bank) > 2000:
@@ -92,7 +92,7 @@ def release_bundle(draft: Path, review: Path, destination: Path, root: Path) -> 
         "requires_separate_release_authorization": True,
         "source_day": day, "draft_sha256": digest, "review_sha256": review_hash,
         "publication_id": publication_id, "new_general_count": len(candidates),
-        "public_ai_bank": {"source": "openai", "questions": bank},
+        "public_ai_bank": {**current, "questions": bank},
         "general_daily_questions": {"schema_version": 2, "date": day,
                                     "publication_id": publication_id, "general": candidates},
         "general_daily_status": {"schema_version": 2, "status": "published",

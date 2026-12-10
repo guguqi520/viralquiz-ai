@@ -2,6 +2,20 @@
 
 > Independently rechecked against the connected Sydney Supabase project and Stripe Live account on 10 December 2026. Aggregate operational evidence only: no private question text, answers, user records, merchant street address, or credentials. This document is **not** authorization to charge, publish, or grant memberships.
 
+## Current continuation state — supersedes historical gate snapshots below
+
+- Owner-confirmed website operator and proposed Premium seller: **ROLY POLIES PTY LTD**. Customer, billing and privacy contact: **viralquizai@gmail.com**. The public contact, privacy and billing pages in this revision use those details and describe how to request a billing review, cancellation assistance or a refund.
+- Production migration `20261210135929_general_live_launch_authorization_deferred_e2e_v1` records the owner's existing launch instruction as `authorized_with_live_e2e_deferred`. Independent production verification confirms `operator_launch_authorized=true`, exactly **4** remaining transaction-related blockers, no new memberships/receipts, and restrictive RLS and function privileges. PR #136's disposable PostgreSQL and billing CI passed before application.
+- Sydney production currently contains **1,054** approved, signed and published Premium rows, with both content/billing processing controls enabled. The **12** pending-review rows are unpublished. Actual public purchase availability is separate: the current checkout endpoint still admits the editor-only three-day pilot; monthly/annual database plans and the public pricing purchase controls remain closed.
+- Stripe Live has **0** observed completed payments/receipts in this audit. All actual payment, paid-member read and refund/expiry evidence remains pending. The owner explicitly deferred genuine payment acceptance until real transactions exist; do not request a new payment merely to clear the report.
+- Provider configuration was read independently: the three intended AUD prices are active; the Live webhook is enabled with all eight configured events. This setup observation is not signed payment-delivery or fulfillment evidence.
+- The existing **A$5** one-time support link was verified active, fixed quantity one, non-recurring and separate from Premium. This revision restores its site entry with clear English/Chinese no-membership wording. Advertising and commercial sponsorship entry points remain disabled.
+- The **10 December 2026** daily pack now has five new, independently solved general puzzles, publication `82e2963f554e7b5dc0ee2799`. The public mixed-source bank grows from 29 to 34. New `general-daily-publish.yml` uses ten reviewed mechanisms, deduplicates exact historical stems/specifications, verifies answers independently and invokes Pages explicitly. It spends **USD 0** and does not claim fresh external AI generation or new reasoning mechanisms each day.
+- This revision also adds `robots.txt` and `sitemap.xml`, points shared/canonical links to the established domain, fixes About text, and bumps browser asset versions. The actual deployment receipt must be checked before reporting these source changes as live.
+- **Remaining merchant configuration issue:** The merchant identity/contact settings still need to be aligned with the owner-confirmed company and approved support email through Stripe's authenticated settings and verification process. The public page update does not itself verify or change the provider's legal merchant records.
+
+The sections below are a historical chronology. Their earlier disabled-switch, missing-authorization and seven-blocker statements are superseded by this current production read and the owner's later instructions.
+
 ## Current database state — supersedes the earlier 69-signoff snapshot
 
 - Project: `viralquiz-premium-au`, Sydney (`trfnodkchvztuomvvtkm`).
@@ -171,10 +185,10 @@ These are **launch gates**, not unfinished editorial signatures. Do not set rele
 - Site hygiene findings for follow-up: missing top-level `robots.txt` and `sitemap.xml` in the repository, a minor Chinese typo in `about.html`. Keep these independent from the Live payment E2E blockers.
 - The production database Premium release preflight remains at **5** genuine Live evidence/approval blockers; the operator deferred real-payment acceptance until genuine transactions exist. Do not mark real paid-member read/refund/expiry as verified without provider-grounded signed E2E data.
 
-## Next work — preserve the three parallel lanes
+## Next work — current scope
 
-1. **Content and game quality:** improve reasoning diversity and adaptive play using the already signed bank, assess the concentrated numerical templates; keep all publication flags OFF.
-2. **Billing/tax and membership:** continue non-charging tests of customer ownership, paid invoice proof, renewal, cancellation and refusal paths; preserve fixed final prices, zero Stripe Tax Registrations and disabled Live Webhook.
-3. **Production acceptance:** continue read-only web/Edge checks and native-device acceptance preparation; real payment, E2E paid-member read, refund/expiry revocation and final release signoff remain future, separately authorized milestones.
+1. Finish deployment verification for the company/contact, A$5 support and verified daily-round changes; inspect the actual daily workflow when it next runs.
+2. Complete the authenticated Stripe merchant identity/contact alignment for the operator-confirmed company. Record verified configuration separately from real payment evidence.
+3. When a genuine Premium payment exists, correlate the Stripe event, bound member entitlement, same-owner question read/answer and refund/expiry behavior. Do not invent a payment or manufacture a verified acceptance flag.
 
-**Operating constraints:** Do not enable paid Live checkout, planned prices, Webhook, billing entitlements or content publication; do not create live charges or fake receipts. Do not restart any previously stopped scheduled automations. Do not distribute private question content in public repository files. 
+Operator authorization is already recorded. Use current connected provider/database state and explicit user instructions, rather than restoring superseded historical launch holds. Preserve private question and credential boundaries.

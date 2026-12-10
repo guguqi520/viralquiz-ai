@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "publications": {
+    "2026-12-10": {
+      "publication_id": "82e2963f554e7b5dc0ee2799",
+      "specs": [
+        {
+          "kind": "sets",
+          "parameters": [
+            31,
+            18,
+            16,
+            9
+          ]
+        },
+        {
+          "kind": "toggles",
+          "parameters": [
+            42,
+            65,
+            116
+          ]
+        },
+        {
+          "kind": "rotation",
+          "parameters": [
+            5,
+            7,
+            7,
+            1
+          ]
+        },
+        {
+          "kind": "remainders",
+          "parameters": [
+            66,
+            7,
+            5,
+            56,
+            73
+          ]
+        },
+        {
+          "kind": "queue",
+          "parameters": [
+            1,
+            3,
+            8,
+            3,
+            6,
+            5,
+            1,
+            7
+          ]
+        }
+      ],
+      "stems": [
+        "of31tiles18areblue16arecirclesand9arebluecircleshowmanytilesareblueorcirclesbutnotboth",
+        "31块拼片中18块是蓝色16块是圆形其中9块既是蓝色又是圆形只有蓝色或圆形一种特征的拼片共有几块",
+        "sevenlightsstartofftogglelights246then17then3567eachtogglereversesalightsstatehowmanyfinishon",
+        "7盏灯最初都关闭依次切换灯246173567切换一次就改变一次开关状态最后有几盏灯亮着",
+        "anarrowpointssouthwestturnit315degreesclockwise315degreescounterclockwisethen45degreesclockwisewheredoesitpoint",
+        "箭头最初朝西南依次顺时针转315度逆时针转315度顺时针转45度最后朝哪边",
+        "anintegercodeisbetween56and73inclusivedividingitby7leavesremainder3dividingitby5leavesremainder1whatisthecode",
+        "一个整数密码在56到73之间含两端它除以7余3除以5余1密码是多少",
+        "cardsread836517fromlefttorightmovetheleftmostcardtotherightendoncethenreversethewholerowwhichnumberisinposition3fromtheleft",
+        "卡片从左到右为836517把最左边的卡片移到最右边重复1次再将整排倒序从左数第3张是什么数字"
+      ],
+      "content_sha256": "d2537db1d5574aa0e2fe8b25f3b101b67539bc788e9160a8b34a5ae6c9debdaf"
+    }
+  }
+}

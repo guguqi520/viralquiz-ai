@@ -61,7 +61,7 @@ def prepare(
     if packet.get("approved_count")!=len(originals):
         raise ValueError("Approval total mismatch")
     current=json.loads((root/"ai-questions.json").read_text(encoding="utf-8"))
-    if current.get("source")!="openai" or not isinstance(current.get("questions"),list):
+    if current.get("source") not in ("openai", "mixed-reviewed-general") or not isinstance(current.get("questions"),list):
         raise ValueError("Invalid previous public AI bank")
     inventory=free_inventory(root)
     known={clean(x) for x in inventory["existing_stems"]+inventory["existing_translated_stems"]}
@@ -114,7 +114,7 @@ def prepare(
     daily={"schema_version":2,"date":release_day,
            "publication_id":publication_id,"general":featured}
     output.mkdir(parents=True)
-    for name,data in zip(FILES,({"source":"openai","questions":bank},daily,status)):
+    for name,data in zip(FILES,({**current,"questions":bank},daily,status)):
         with (output/name).open("x",encoding="utf-8") as handle:
             json.dump(data,handle,ensure_ascii=False,indent=2)
             handle.write("\n")

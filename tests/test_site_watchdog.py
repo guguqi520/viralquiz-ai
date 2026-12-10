@@ -3,6 +3,7 @@ import hashlib
 import json
 import unittest
 from datetime import date
+from pathlib import Path
 from urllib.error import HTTPError
 
 import site_watchdog as monitor
@@ -72,6 +73,24 @@ class SiteWatchdogTests(unittest.TestCase):
         self.assertEqual(result["verified_file_count"], len(monitor.FILES))
         self.assertEqual(result["daily_status"], "published")
         self.assertFalse(result["stale_daily_warning"])
+
+    def test_current_verified_procedural_round_needs_no_location_metadata(self):
+        root=Path(__file__).resolve().parents[1]
+        for name in ("daily-status.json","daily-questions.json","ai-questions.json"):
+            self.bytes[name]=(root/name).read_bytes()
+        status=json.loads(self.bytes["daily-status.json"])
+        self.assertNotIn("timezone",status)
+        self.assertEqual(status["generation"]["external_api_calls"],0)
+        self.update_manifest()
+        result=self.check(date.fromisoformat(status["date"]))
+        self.assertFalse(result["stale_daily_warning"])
+
+    def test_unknown_public_bank_provenance_rejected(self):
+        bank=json.loads(self.bytes["ai-questions.json"])
+        bank["source"]="unverified-network-input"
+        self.put("ai-questions.json",bank)
+        with self.assertRaisesRegex(ValueError,"Invalid public general bank"):
+            self.check()
 
     def test_mixed_schema_rejected(self):
         status = json.loads(self.bytes["daily-status.json"])

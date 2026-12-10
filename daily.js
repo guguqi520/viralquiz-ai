@@ -186,9 +186,9 @@ function dailyPublishedAIPicks(bank,date){
 }
 async function dailyPublishedAIFallback(request){
   try{
-    const response=await dailyGetJson("ai-questions.json",200000);
+    const response=await dailyGetJson("ai-questions.json",2000000);
     if(request!==aiRequest||mode!=="aiDailyLoading")return;
-    if(response?.source!=="openai")throw Error("AI public bank not verified");
+    if(!["openai","mixed-reviewed-general"].includes(response?.source))throw Error("Public question bank not verified");
     const date=dailyPerthDay();
     const selected=dailyPublishedAIPicks(response.questions,date);
     if(selected.length!==5)throw Error("Insufficient published AI picks");
