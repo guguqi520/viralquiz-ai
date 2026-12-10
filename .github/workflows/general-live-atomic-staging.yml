@@ -11,6 +11,7 @@ on:
       - 'supabase/tests/20261210_general_live_invoice_recovery_fixture.sql'
       - 'supabase/tests/20261210_general_live_paid_fulfillment_fixture.sql'
       - 'supabase/tests/20261210_general_live_monthly_renewal_fixture.sql'
+      - 'supabase/tests/20261210_general_live_expiry_fixture.sql'
       - '.github/workflows/general-live-atomic-staging.yml'
   pull_request:
     branches: [main]
@@ -21,6 +22,7 @@ on:
       - 'supabase/tests/20261210_general_live_invoice_recovery_fixture.sql'
       - 'supabase/tests/20261210_general_live_paid_fulfillment_fixture.sql'
       - 'supabase/tests/20261210_general_live_monthly_renewal_fixture.sql'
+      - 'supabase/tests/20261210_general_live_expiry_fixture.sql'
       - '.github/workflows/general-live-atomic-staging.yml'
   workflow_dispatch:
 permissions:
@@ -58,3 +60,4 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f supabase/tests/20261210_general_live_invoice_recovery_fixture.sql
           psql -v ON_ERROR_STOP=1 -f supabase/tests/20261210_general_live_paid_fulfillment_fixture.sql
           psql -v ON_ERROR_STOP=1 -f supabase/tests/20261210_general_live_monthly_renewal_fixture.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/tests/20261210_general_live_expiry_fixture.sql
