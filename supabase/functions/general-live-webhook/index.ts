@@ -247,8 +247,35 @@ Deno.serve(async(req:Request)=>{
    if(!chargeId)return reply("Charge reference unavailable",503);
    const charge=await stripe.charges.retrieve(chargeId);
    if(charge.livemode!==true||charge.customer===null)return reply("Charge not live or unbound",503);
-   if(event.type==="charge.refunded"&&!charge.refunded)return reply("Stripe charge has not been refunded",503);
-   if(event.type==="charge.dispute.created"&&!charge.disputed)return reply("Stripe dispute not confirmed",503);
+   // The signed event snapshot AND current provider state must point to the
+   // same charge/refund/dispute. Do not revoke from a stale or mismatched event.
+   if(event.type==="charge.refunded"){
+     const signedCustomer=id(source.customer,"cus_");
+     const signedIntent=id(source.payment_intent,"pi_");
+     const amount=source.amount_refunded;
+     if(source.object!=="charge"||source.livemode!==true||
+        signedCustomer!==id(charge.customer,"cus_")||
+        signedIntent!==id(charge.payment_intent,"pi_")||
+        source.refunded!==true||charge.refunded!==true||
+        typeof amount!=="number"||!Number.isSafeInteger(amount)||
+        amount<=0||!Number.isSafeInteger(charge.amount_refunded)||
+        charge.amount_refunded<amount||charge.amount_refunded>charge.amount)
+       return reply("Refund event or settled charge does not match",503);
+   }else{
+     const disputeId=id(source.id,"dp_");
+     if(!disputeId||source.object!=="dispute"||source.livemode!==true||
+        id(source.charge,"ch_")!==chargeId)
+       return reply("Signed dispute reference invalid",503);
+     const dispute=await stripe.disputes.retrieve(disputeId);
+     if(dispute.livemode!==true||dispute.id!==disputeId||
+        id(dispute.charge,"ch_")!==chargeId||
+        id(dispute.payment_intent,"pi_")!==id(charge.payment_intent,"pi_")||
+        !["needs_response","under_review","lost"].includes(dispute.status)||
+        dispute.currency!=="aud"||
+        !Number.isSafeInteger(dispute.amount)||dispute.amount<=0||
+        dispute.amount>charge.amount||charge.disputed!==true)
+       return reply("Dispute not independently confirmed or already resolved",503);
+   }
    const customer=id(charge.customer,"cus_");
    const pi=id(charge.payment_intent,"pi_");
    if(!customer||!pi)return reply("Charge customer or payment intent missing",503);
