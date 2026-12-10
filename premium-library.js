@@ -3,6 +3,9 @@ const BASE="https://trfnodkchvztuomvvtkm.supabase.co";
 const PUB="sb_publishable_y7LQ7UOlEN2Iwi_PD_7stg_julwZr0i";
 const el=id=>document.getElementById(id);
 let lang=localStorage.getItem("vq2lang")==="1"?"zh":"en",ids=[],position=0,score=0,working=false,clock=null,seconds=45,answered=false,currentQuestion=null;
+const tempoPolicy=window.VQPremiumTempo;
+let tempo=tempoPolicy?.initial();
+let activeDeadline=45;
 const copy=(en,zh)=>lang==="zh"?zh:en;
 function paintLanguage(){
  document.documentElement.lang=lang==="zh"?"zh-CN":"en";
@@ -130,11 +133,15 @@ async function loadQuestion(){
   el("question").replaceChildren(node("h3",lang==="zh"?q.question_zh:q.question_en));
   const opts=lang==="zh"?q.options_zh:q.options_en;
   opts.forEach((value,i)=>el("question").append(button(String.fromCharCode(65+i)+". "+value,()=>submit(i),"option")));
-  seconds=45;
+  activeDeadline=tempo?.seconds??45;
+  seconds=activeDeadline;
   const timer=node("p","", "muted");el("question").prepend(timer);
-  const tick=()=>{timer.textContent=copy("Time remaining: "+seconds+"s","剩余时间："+seconds+"秒");if(--seconds<0){stop();if(!answered){answered=true;showNext(false,true)}}};
+  const tick=()=>{timer.textContent=copy("Time remaining: "+seconds+"s","剩余时间："+seconds+"秒");if(--seconds<0){stop();if(!answered){answered=true;
+    if(tempoPolicy&&tempo)tempo=tempoPolicy.advance(tempo,{correct:false,timeout:true,elapsed:activeDeadline});
+    showNext(false,true)}}};
   tick();clock=setInterval(tick,1000);
-  message("Choose one answer before time runs out.","请在倒计时结束前选择一个答案。");
+  message("You have "+activeDeadline+" seconds. Solve it before time runs out.",
+    "限时 "+activeDeadline+" 秒，倒计时结束前选出答案。");
  }catch{lock();message("Premium content is unavailable. Please check your membership.","会员内容暂不可用，请检查会员状态。")}
  finally{working=false}
 }
@@ -143,6 +150,10 @@ function showNext(correct,timedOut=false){
  const feedback=el("feedback");
  if(timedOut)feedback.append(node("p",copy("Time is up!","时间到！")));
  else feedback.append(node("p",correct?copy("Correct!","回答正确！"):copy("Not quite. Keep going!","还差一点，继续挑战！")));
+ if(position+1<ids.length&&tempo){
+  feedback.append(node("p",copy("Next round timer: "+tempo.seconds+"s",
+    "下一题限时："+tempo.seconds+"秒"),"muted"));
+ }
  feedback.append(button(position+1<ids.length?copy("Next challenge","下一题"):copy("See results","查看成绩"),()=>{
   if(++position<ids.length){loadQuestion();return;}
   stop();el("question").replaceChildren();el("feedback").replaceChildren();
@@ -155,8 +166,10 @@ async function submit(selected_index){
  answered=true;working=true;stop();
  el("question").querySelectorAll("button").forEach(b=>b.disabled=true);
  try{
+  const elapsed=Math.max(0,Math.min(activeDeadline,activeDeadline-seconds-1));
   const res=await request("answer",{question_id:ids[position],selected_index});
   if(res.is_correct===true)score++;
+  if(tempoPolicy&&tempo)tempo=tempoPolicy.advance(tempo,{correct:res.is_correct===true,timeout:false,elapsed});
   const detail=lang==="zh"?res.explanation_zh:res.explanation_en;
   showNext(res.is_correct===true);
   if(typeof detail==="string"&&detail.trim())el("feedback").prepend(node("p",detail,"muted"));
@@ -169,6 +182,7 @@ async function start(){
   const data=await request("list");
   if(!Array.isArray(data.question_ids)||data.question_ids.length===0)throw Error("no_questions");
   ids=data.question_ids;position=0;score=0;
+  tempo=tempoPolicy?.initial()??null;
   el("locked").classList.add("hidden");el("courses").classList.remove("hidden");
   await loadQuestion();
  }catch{lock();message("Premium is not open or your membership is not active. No payment has been taken.","Premium 尚未开放或会员资格未生效，本页面不会扣款。")}
