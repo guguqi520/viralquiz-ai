@@ -1,5 +1,15 @@
 # ViralQuiz｜集中处理清单（每次只需一次人工操作会话）
 
+## 2026-12-10 普通 Premium 加速 QA｜实时已验证
+
+- 用户已暂停全部25项定时任务，仅在当前对话直接推进 Premium 1000道正式上线，不能恢复按小时巡检。
+- **生产数据库：** `general_content.questions` 81道全部 PENDING，APPROVED 0、已发布 0；`editorial_candidates` 83、`independent_answer_checks` 83。历史重复警告原12条，本轮新发现一道不同题干但**双语选项/正确答案/完整解析/来源完全相同**的七珠环形计数重复，针对后入库版本已在数据库补记警告，因此合计**13条QA重复警告**；81道私有题中11道关联警告、70道当前无已知警告。没有篡改或删除原问题证据。
+- **上线内容读取前置代码：** [PR #61](https://github.com/guguqi520/viralquiz-ai/pull/61) 已合并（aacf5fec），新增纯服务端 LIVE 普通会员资格合约和多组欺诈/取消/退款/争议/跨用户/TEST/18+负向测试，收费 CI 成功。**目前只为离线测试设计**，生产 `general-premium-content-read` 仍固定拒绝内容，不可宣称已授予会员权益。
+- **数据库重复防护：** [PR #62](https://github.com/guguqi520/viralquiz-ai/pull/62) 已合并（f4434eaf），迁移 `20261210_general_premium_solution_collision_warning.sql` 已实际应用 Sydney Supabase；私有 `independent_answer_checks` 现在通过 SECURITY INVOKER trigger 自动警告跨批次相同四选项+正确索引+中英文完整解法。迁移不含发布/收费开关修改，不改私有历史题干。已经对生产数据库执行**事务最终 ROLLBACK 的两行合成探针**：重复行自动标警告、独立行不标警告。事后确认测试探针两表均0残留、触发器存在、QA警告13、正式题库81、正式上线0、三种发布开关false、RLS匿名/普通账户读取禁止。
+- **必须注意：** 机器质量通过/原创新题候选不等于逐题真人批准；依然缺乏最终认证编辑签核、1000道达标的原创题及 Live 支付会员权益闭环。不要以历史1000+候选题数替代正式会员可玩数量；当前正式可玩仍0/1000。后续优先解决经身份认证的编辑审核、优质题补充和真正安全的正式读取。
+
+
+
 ## 2026-12-10 Premium 当前真实私有进度（81条待审；本轮已执行生产事务）
 
 - 已以一个受保护数据库事务，将25道不同推理机制的普通 Premium 私有题正式写入 `general_content.editorial_candidates`、`independent_answer_checks` 和 `questions`。事务在写入前校验三种发布开关均关闭、既有正式库56/候选58/机器验算58及跨库中英文重复冲突；三表插入均为25/25，不修改任何旧题，不涉及Stripe、App、免费区或18+。
