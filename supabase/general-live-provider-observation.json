@@ -49,9 +49,16 @@
     "status": "enabled",
     "livemode": true,
     "enabled_events": [
-      "customer.created"
+      "customer.created",
+      "checkout.session.completed",
+      "checkout.session.async_payment_succeeded",
+      "invoice.paid",
+      "invoice.payment_failed",
+      "customer.subscription.deleted",
+      "charge.refunded",
+      "charge.dispute.created"
     ],
-    "rollout_mode": "signed_transport_probe_only",
+    "rollout_mode": "all_required_event_subscriptions_enabled_payment_e2e_pending",
     "transport_probe_observation": {
       "source": "connected_stripe_event_and_supabase_edge_log",
       "observed_on": "2026-12-10",
@@ -62,7 +69,7 @@
       "provider_pending_webhooks": 0,
       "payment_or_entitlement_granted": false
     },
-    "note": "Only customer.created events are subscribed for controlled Live signature/transport verification. Payment, invoice, dispute, cancellation event types are NOT subscribed yet; broad billing intake and public launch remain blocked."
+    "note": "Independently verified all 8 expected Live billing event types now enabled at the correct dedicated Stripe destination. One REAL signed nonbilling customer.created HTTP 200 probe is independently witnessed; this is NOT proof that an actual paid Checkout, renewal, refund or cancellation event was delivered or fulfilled. The public website checkout flag remains false."
   },
   "operator_tax_confirmation": {
     "gst_registered": false,
@@ -117,5 +124,21 @@
     "final_terms_link_configured": false,
     "note": "Customer self-service configuration only. The independently gated Live Edge endpoint remains default OFF, no session/customer/charge was created during this operation, and all public Premium sales and entitlement flags remain OFF. A finalized legal terms link and approved support contact are still required before selling."
   },
-  "prices_observation_note": "All three dedicated Live products AND their exact final-price entries were activated at the provider after separate account/product/amount/metadata/tax verification. This alone cannot create Checkout or charge a customer."
+  "prices_observation_note": "All three dedicated Live products AND their exact final-price entries were activated at the provider after separate account/product/amount/metadata/tax verification. This alone cannot create Checkout or charge a customer.",
+  "live_3day_canary": {
+    "source": "verified_sydney_supabase_readonly_sql",
+    "observed_on": "2026-12-10",
+    "shared_content_gate": true,
+    "shared_billing_gate": true,
+    "private_prepared_signed_questions": 1054,
+    "enabled_private_plan_ids": [
+      "general_pass_3d"
+    ],
+    "recurring_plans_enabled": false,
+    "real_checkout_count": 0,
+    "real_paid_period_count": 0,
+    "first_money_operator_only": true,
+    "public_checkout_enabled": false,
+    "note": "Only the editor-controlled one-time first-money pilot is prepared in Postgres. Live Checkout still requires business support/terms, independent environment approvals and customer-initiated card entry. No billing production E2E has been witnessed."
+  }
 }
