@@ -8,7 +8,7 @@
 const PROJECT="https://trfnodkchvztuomvvtkm.supabase.co";
 const PUBLISHABLE="sb_publishable_y7LQ7UOlEN2Iwi_PD_7stg_julwZr0i";
 const ALLOWED=new Set(["https://playviralquiz.com","https://guguqi520.github.io"]);
-const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const QID=/^gq-[a-z0-9][a-z0-9-]{6,63}$/;
 const HASH=/^[a-f0-9]{64}$/;
 const CHECKS=["fact_check","translation_check","answer_check","source_check","play_value_check"];
