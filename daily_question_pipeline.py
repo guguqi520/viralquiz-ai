@@ -266,12 +266,64 @@ def _provider_message_category(message: object) -> str | None:
     return None
 
 
+
+_PROVIDER_CODE_WORDS = frozenset("""
+response format mismatch decode decoding generation timeout time timed out stream
+streaming completion finish reason max maximum length output tokens token budget
+exceeded invalid request bad error failed failure schema json validation unsupported
+value parameter unknown model not found context overflow input server internal rate
+limit safety policy content filter moderation refusal blocked rejected quota
+insufficient credit balance exhausted billing hard spend project organization usage
+service tier access denied permission authentication api key partial incomplete
+structured validate malformed status size too large overloaded resource unavailable
+parsing parse unexpected serialization deserialize serializing engine retry
+""".split())
+_PROVIDER_MESSAGE_HINTS = {
+    "json": r"\bjson\b", "schema": r"\bschema\b", "context": r"\bcontext\b",
+    "parameter": r"\bparameter", "unsupported": r"\bunsupported\b",
+    "timeout": r"\b(?:timeout|timed out|time limit)\b",
+    "generation": r"\bgenerat(?:e|ed|ion|ing)\b", "output": r"\boutput\b",
+    "incomplete": r"\b(?:incomplete|truncat(?:ed|ion))\b",
+    "tokens": r"\btokens?\b", "length": r"\blength\b",
+    "limit": r"\blimit", "model": r"\bmodel\b",
+    "service_tier": r"\bservice[_ ]tier\b", "quota": r"\bquota\b",
+    "billing": r"\b(?:billing|spend|budget)\b", "credit": r"\bcredits?\b",
+    "authentication": r"\b(?:authentication|credential|api key)\b",
+    "moderation": r"\b(?:moderation|safety|policy|content filter)\b",
+    "rate": r"\brate\b", "server": r"\bserver\b",
+    "validation": r"\bvalidat(?:e|ed|ion|ing)\b",
+    "parse": r"\b(?:pars(?:e|ed|ing)|decod(?:e|ed|ing))\b",
+    "structured": r"\bstructured\b", "retry": r"\b(?:retry|try again)\b",
+}
+
+
+def provider_code_shape(value: object) -> str:
+    """Expose only fixed vocabulary from machine codes, never opaque values."""
+    if value is None:
+        return "none"
+    if not isinstance(value, str) or not re.fullmatch(r"[a-z][a-z0-9_]{0,79}", value):
+        return "unrecognized"
+    parts = value.split("_")[:12]
+    if not any(part in _PROVIDER_CODE_WORDS for part in parts):
+        return "unrecognized"
+    return "_".join(part if part in _PROVIDER_CODE_WORDS else "x" for part in parts)[:80]
+
+
+def provider_message_hints(value: object) -> list[str]:
+    """Finite diagnostic flags only; flags do not classify or authorize retries."""
+    if not isinstance(value, str):
+        return []
+    return [label for label, pattern in _PROVIDER_MESSAGE_HINTS.items()
+            if re.search(pattern, value[:2048], re.IGNORECASE)]
+
+
 def provider_error_diagnostic(error: urllib.error.HTTPError) -> dict:
     """Read one bounded error body and return fixed labels and presence flags."""
     fallback = "openai_http_" + str(error.code)
     diagnostic = {"reason": fallback, "code_present": False, "code_known": False,
                   "param_present": False, "param_known": False, "message_category": "none",
-                  "has_policy_detail": False, "policy_error_type": "none"}
+                  "has_policy_detail": False, "policy_error_type": "none",
+                  "provider_code_shape": "none", "message_hints": []}
     try:
         body = json.loads(error.read(8192))
     except (ValueError, TypeError, AttributeError, OSError):
@@ -282,6 +334,8 @@ def provider_error_diagnostic(error: urllib.error.HTTPError) -> dict:
     values = {field: detail.get(field) if isinstance(detail.get(field), str) else ""
               for field in ("code", "type", "param")}
     diagnostic.update({
+        "provider_code_shape": provider_code_shape(detail.get("code")),
+        "message_hints": provider_message_hints(detail.get("message")),
         "code_present": detail.get("code") is not None,
         "param_present": detail.get("param") is not None,
         "code_known": (values["code"] in _PROVIDER_ERROR_CODES
