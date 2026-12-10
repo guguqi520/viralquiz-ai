@@ -10,6 +10,14 @@ on:
       - 'supabase/tests/20261210_general_live_subscription_binding_fixture.sql'
       - 'supabase/tests/20261210_general_live_invoice_recovery_fixture.sql'
       - '.github/workflows/general-live-atomic-staging.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'supabase/migrations/*_general_live_*.sql'
+      - 'supabase/tests/20261210_general_live_atomic_staging_fixture.sql'
+      - 'supabase/tests/20261210_general_live_subscription_binding_fixture.sql'
+      - 'supabase/tests/20261210_general_live_invoice_recovery_fixture.sql'
+      - '.github/workflows/general-live-atomic-staging.yml'
   workflow_dispatch:
 permissions:
   contents: read
