@@ -67,9 +67,13 @@
     "source": "explicit_operator_instruction"
   },
   "stripe_tax_observation": {
-    "status": "pending",
-    "head_office_configured": false,
+    "status": "active",
+    "head_office_configured": true,
     "registrations_count": 0,
-    "automatic_tax_enabled": false
+    "automatic_tax_enabled": false,
+    "head_office": {
+      "country": "AU",
+      "operator_supplied": true
+    }
   }
 }
