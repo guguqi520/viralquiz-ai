@@ -18,7 +18,12 @@ class LiveProviderAuditTests(unittest.TestCase):
   self.assertEqual(len(CATALOG),3)
   for plan in CATALOG:self.assertIn("live_price_inactive_"+plan,r["issues"])
   self.assertIn("live_webhook_disabled",r["issues"])
-  self.assertEqual(len([x for x in r["issues"] if x.startswith("live_tax_behavior_requires_review_")]),3)
+  self.assertEqual(len([x for x in r["issues"] if x.startswith("live_tax_behavior_requires_review_")]),0)
+  self.assertTrue(all(x["tax_behavior"]=="inclusive" and x["active"] is False for x in OBS["prices"]))
+  self.assertEqual(OBS["operator_tax_confirmation"]["gst_registered"],False)
+  self.assertEqual(OBS["operator_tax_confirmation"]["customer_price_behavior"],"inclusive")
+  self.assertEqual(OBS["stripe_tax_observation"]["registrations_count"],0)
+  self.assertEqual(OBS["stripe_tax_observation"]["status"],"pending")
   self.assertNotIn("missing_required_webhook_events",r["issues"])
  def test_missing_or_wrong_sources_fail_closed(self):
   for bad in (None,[],{},{"source":"browser"}):

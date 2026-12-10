@@ -16,7 +16,7 @@
       "interval": null,
       "active": false,
       "livemode": true,
-      "tax_behavior": "unspecified"
+      "tax_behavior": "inclusive"
     },
     {
       "plan_id": "general_premium_monthly",
@@ -28,7 +28,7 @@
       "interval": "month",
       "active": false,
       "livemode": true,
-      "tax_behavior": "unspecified"
+      "tax_behavior": "inclusive"
     },
     {
       "plan_id": "general_premium_annual",
@@ -40,7 +40,7 @@
       "interval": "year",
       "active": false,
       "livemode": true,
-      "tax_behavior": "unspecified"
+      "tax_behavior": "inclusive"
     }
   ],
   "webhook": {
@@ -58,5 +58,18 @@
       "charge.refunded",
       "charge.dispute.created"
     ]
+  },
+  "operator_tax_confirmation": {
+    "gst_registered": false,
+    "advertised_prices_final": true,
+    "customer_price_behavior": "inclusive",
+    "confirmed_on": "2026-12-10",
+    "source": "explicit_operator_instruction"
+  },
+  "stripe_tax_observation": {
+    "status": "pending",
+    "head_office_configured": false,
+    "registrations_count": 0,
+    "automatic_tax_enabled": false
   }
 }
