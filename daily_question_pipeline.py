@@ -154,7 +154,7 @@ GENERATION_SCHEMA = object_schema({"questions": {"type": "array", "items": objec
 
 def api_payload(instructions: str, value: object, schema: dict,
                 name: str, max_output_tokens: int) -> dict:
-    payload = {"model": MODEL, "store": False, "instructions": instructions,
+    payload = {"model": MODEL, "service_tier": "default", "store": False, "instructions": instructions,
                "input": json.dumps(value, ensure_ascii=False, separators=(",", ":")),
                "max_output_tokens": max_output_tokens,
                "reasoning": {"effort": "low"},
@@ -196,6 +196,68 @@ def reported_cost(response: dict) -> float:
     return math.ceil(inp * INPUT_USD_PER_M + out * OUTPUT_USD_PER_M) / 1_000_000
 
 
+_PROVIDER_ERROR_CODES = {name: name for name in (
+    "invalid_json_schema", "context_length_exceeded", "unsupported_value",
+    "unsupported_parameter", "invalid_value", "model_not_found", "invalid_api_key",
+    "rate_limit_exceeded", "server_error",
+)}
+_PROVIDER_ERROR_TYPES = {
+    "invalid_request_error": "invalid_request",
+    "authentication_error": "authentication",
+    "permission_error": "permission",
+    "rate_limit_error": "rate_limit",
+    "server_error": "server",
+}
+_PROVIDER_ERROR_PARAMS = {
+    "service_tier": "service_tier",
+    "text.format": "schema",
+    "text.format.schema": "schema",
+    "response_format": "schema",
+    "response_format.json_schema": "schema",
+    "response_format.json_schema.schema": "schema",
+    "max_output_tokens": "max_output_tokens",
+    "model": "model",
+    "input": "input",
+    "reasoning.effort": "reasoning_effort",
+}
+_PROVIDER_CREDIT_ERRORS = {
+    "credit_balance_exhausted", "insufficient_quota", "billing_hard_limit_reached",
+}
+_PROVIDER_SPEND_ERRORS = {name: "openai_" + name for name in (
+    "org_spend_limit_exceeded", "project_spend_limit_exceeded",
+    "api_key_spend_limit_exceeded", "organization_usage_limit_exceeded",
+)}
+
+
+def provider_error_reason(error: urllib.error.HTTPError) -> str:
+    """Map bounded provider diagnostics to fixed labels, never messages or values."""
+    fallback = "openai_http_" + str(error.code)
+    try:
+        body = json.loads(error.read(8192))
+    except (ValueError, TypeError, AttributeError, OSError):
+        return fallback
+    detail = body.get("error") if isinstance(body, dict) else None
+    if not isinstance(detail, dict):
+        return fallback
+    values = {field: detail.get(field) if isinstance(detail.get(field), str) else ""
+              for field in ("code", "type", "param")}
+    if error.code == 429:
+        if any(values[field] in _PROVIDER_CREDIT_ERRORS for field in ("code", "type")):
+            return "openai_credit_exhausted"
+        for field in ("code", "type"):
+            if values[field] in _PROVIDER_SPEND_ERRORS:
+                return _PROVIDER_SPEND_ERRORS[values[field]]
+    parts = [fallback]
+    parameter = _PROVIDER_ERROR_PARAMS.get(values["param"])
+    category = (_PROVIDER_ERROR_CODES.get(values["code"])
+                or _PROVIDER_ERROR_TYPES.get(values["type"]))
+    if parameter:
+        parts.append(parameter)
+    if category:
+        parts.append(category)
+    return "_".join(parts)
+
+
 class PaidAI:
     def __init__(self, gateway: Gateway, day: str, key: str, transport=request_json):
         if not key.startswith("sk-") or len(key) < 20:
@@ -225,15 +287,8 @@ class PaidAI:
                 "request_key": request_key, "actual_cost_usd": actual, "outcome": "completed"})
             return response_body(response), str(response.get("id") or request_key)
         except urllib.error.HTTPError as error:
-            # Do not expose the provider body: it can include request material.
-            code = "openai_http_" + str(error.code)
-            if error.code == 429:
-                try:
-                    failure = json.loads(error.read(4096)).get("error", {})
-                    if failure.get("code") in ("insufficient_quota", "billing_hard_limit_reached"):
-                        code = "openai_credit_exhausted"
-                except (ValueError, AttributeError):
-                    pass
+            # Only fixed whitelisted diagnostic labels may leave this boundary.
+            code = provider_error_reason(error)
             uncertain = error.code >= 500 or error.code == 408
             self.gateway.call("settle_call", {"day": self.day, "request_key": request_key,
                 "actual_cost_usd": cost if uncertain else 0,
@@ -417,6 +472,8 @@ class DailyPipeline:
                             rejected[reason] += 1
                             continue
                         structurally_valid.append(row)
+                    except quality.QualityError as error:
+                        rejected["quality_" + error.code] += 1
                     except (ValueError, TypeError):
                         rejected["structure"] += 1
                 if not structurally_valid:
