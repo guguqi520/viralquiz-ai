@@ -69,6 +69,15 @@ class GeneralPaidPassWebhookTests(unittest.TestCase):
         self.assertIn('const secret=privateServerKey();',EDGE)
         self.assertNotIn('const secret=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")??"";',EDGE)
 
+    def test_single_qa_checkout_requires_signed_exact_session_and_verified_receipt(self):
+        self.assertIn('const oneShotCheckout=event.type==="checkout.session.completed"',EDGE)
+        self.assertIn('cs_test_a0pRoHPlW51asVL3sSLi7WWsIZjhlvXxkOUIJDsUmCYNzHUmXoFIFpCWru',EDGE)
+        self.assertIn('(event.data.object as {mode?:unknown})?.mode==="payment"',EDGE)
+        self.assertIn('if(intakeDisabled&&!oneShotCheckout)',EDGE)
+        self.assertIn('return paidPassHttpResponse(receipt,headers)',EDGE)
+        self.assertLess(EDGE.index('constructEventAsync('),EDGE.index('const oneShotCheckout='))
+        self.assertNotIn('checkout.sessions.create(',EDGE)
+
     def test_no_direct_browser_or_adult_access_grant(self):
         for value in ("general_test_bound_user_for_customer",
                       "general_test_paid_pass_reservation_matches",
