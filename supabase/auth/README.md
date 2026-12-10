@@ -1,49 +1,54 @@
 # ViralQuiz email OTP configuration
 
-Reviewed: 2026-12-10 (Australia/Perth).
+Configuration reviewed: 2026-12-10; end-to-end acceptance completed: 2026-12-11 (UTC+8).
 
 ## Deployment status
 
-**Prepared for root review; not applied by this task.**
+**Production configuration and frontend rollout completed.** The main rollout session saved and verified the settings below; this directory records their non-secret configuration and the limits of the delivery evidence.
 
-| Item | Current production state | Proposed state |
-| --- | --- | --- |
-| Current SMTP provider, host and sender | Live Dashboard confirms custom SMTP enabled, `smtp.resend.com:465`, sender name `ViralQuizAI`; From address is masked and not verified from this readback | Verify the full current From address and actual delivered-message authentication |
-| Confirmation and magic-link templates | UNKNOWN — pending Dashboard inspection | Both use `email-otp.html` |
-| Server OTP length / expiry | UNKNOWN — pending Dashboard inspection | 6 digits / 600 seconds |
-| End-to-end mailbox and authentication verification | Pending | Complete the checks below after applying |
+| Item | Verified production state |
+| --- | --- |
+| Custom SMTP | Enabled; `smtp.resend.com:465`; sender name `ViralQuiz AI` |
+| SMTP credentials | Preserved; no credential change during this rollout |
+| Confirm sign up | Saved with subject **Your ViralQuiz sign-in code** and the body in `email-otp.html`; saved content and preview read back |
+| Magic link or OTP | Saved with the same subject and exact body in `email-otp.html` |
+| Server OTP length | **6 digits**, saved after the user's explicit at-action confirmation |
+| Server OTP expiration | Existing **600 seconds** preserved |
+| Frontend | PR **143** merged as `e1adad28458adaabd795b7bb9fb77bcba8364f93` and deployed |
+| Code transition | Client accepts new six-digit codes and previously issued eight-digit codes; validity is still determined by the server |
+| Existing-account test | Actual six-digit email received and existing administrator account signed in successfully |
+| Gameplay and consent test | Completed one five-question Logic round; dashboard showed **1 round, 5 answered, 59 seconds estimated active time**, with marketing consent **false** |
 
-The reported first-signup email/link mismatch and eight-digit UI are not a substitute for a verified production configuration snapshot. These files contain no SMTP credentials or guessed provider records. Changing the static site alone does not apply this Auth configuration.
+**Spam placement remains unverified.** The user clarified that the tested mailbox had previously marked ViralQuiz mail as non-spam. Its receipt of this message cannot assess inbox placement for a first-time recipient. No independent, untouched test mailbox is available, so that comparison was not performed. No further email test is planned in this turn, and this is not a request for additional user action. Current raw authentication headers have not been inspected.
+
+The implementable configuration fixes are complete. These files contain no SMTP credentials or guessed provider records. Publishing the static site and saving the Supabase Auth settings were separate completed steps.
 
 ## Files and intended behavior
 
-- `email-otp.html`: the single reviewed HTML source for both **Confirm sign up** and **Magic link or OTP**.
-- `email-otp-config.patch.json`: deployable Management API request body. Both template strings are exact copies of the HTML file.
-- This README: application, sender checks and acceptance criteria.
+- `email-otp.html`: the HTML saved for both **Confirm sign up** and **Magic link or OTP**.
+- `email-otp-config.patch.json`: reusable Management API request body for the deployed settings. Both template strings are exact copies of the HTML file.
+- This README: deployment evidence, sender observations and verification limits.
 
-Both subjects are **Your ViralQuiz sign-in code**. The code appears only in the body as `{{ .Token }}`. There is no magic-link button, promotion, tracking image or code in the subject. The stated ten-minute lifetime matches `mailer_otp_exp: 600`; the requested six digits match `mailer_otp_length: 6`.
+Both subjects are **Your ViralQuiz sign-in code**. The code appears only in the body as `{{ .Token }}`. There are no links, images, promotions or codes in the subject. The body uses generic wording: it does **not** claim a particular digit count or expiry. The website states the ten-minute lifetime, matching `mailer_otp_exp: 600`; `mailer_otp_length: 6` determines the new code length.
 
 Supabase uses **Confirm sign up** for new or unconfirmed email addresses when email confirmation is enabled, and **Magic link or OTP** for confirmed accounts. Both templates must contain the token. A separate welcome email is not required for this flow.
 
 This directory is excluded by the existing public build: `build_site.py` selects allowed files at the repository root and the generated public question catalog; it does not copy `supabase/`.
 
-## Apply only after review
+## Configuration maintenance reference
 
-1. Inspect the real project's Dashboard configuration and record the non-secret baseline for rollback. Keep any credentials and full configuration response outside version control and public build output.
-2. Verify custom SMTP is configured for public users and the From address is approved by that provider. If it is not configured, resolve the actual provider setup before describing public sign-in as ready.
-3. Review the six fields in `email-otp-config.patch.json`. Apply only that body through an authorized Management API client:
+The completed rollout changed both email templates and the OTP length, preserving the existing 600-second expiry and SMTP credentials. There is no outstanding application step for these artifacts.
 
-   `PATCH https://api.supabase.com/v1/projects/<PROJECT_REF>/config/auth`
+For a later authorized configuration change, the six fields in `email-otp-config.patch.json` can be read or applied through the Management API:
 
-   Use `Content-Type: application/json` and the client's authorized authentication mechanism. Do not paste access tokens or SMTP secrets into these files.
+- Read: `GET https://api.supabase.com/v1/projects/<PROJECT_REF>/config/auth`
+- Apply: `PATCH https://api.supabase.com/v1/projects/<PROJECT_REF>/config/auth`
 
-   Dashboard equivalent: set Email OTP length to **6** and Email OTP expiration to **600** under Authentication → Sign In / Providers → Email. Then paste the same HTML and subject into both email templates.
-4. Preserve enabled email confirmations and existing server-side request/verification limits. The frontend resend control should respect the server's 60-second interval.
-5. Coordinate rollout with the six-digit frontend. An eight-digit code issued before the change may need to be replaced by requesting a new code after the resend interval.
+Use the authorized client's authentication mechanism and `Content-Type: application/json`. Compare only the relevant non-secret fields; do not publish a full Auth configuration response or put credentials in version control. The Dashboard equivalent is Authentication → Sign In / Providers → Email for OTP settings and the two corresponding email-template editors.
 
-**Expiry scope:** Supabase's email OTP expiration also controls magic links and other email links, including confirmation, password recovery, email change and invitations. Review that ten-minute lifetime for those enabled flows before applying. If a different expiry is chosen, change the displayed email lifetime and JSON together.
+Preserve email confirmations and server-side request/verification limits. The frontend implements the 60-second resend cooldown and retains compatibility with valid old eight-digit codes during the transition.
 
-No provider mutations are performed by the files themselves. They do not create a provider account, change DNS, send a test email or publish the site.
+**Expiry scope:** Supabase's email OTP expiration also controls magic links and other email links, including confirmation, password recovery, email change and invitations. This rollout preserved that setting. A future expiry change must keep the website's displayed lifetime and configuration consistent.
 
 ## SMTP and DNS checks
 
@@ -57,21 +62,19 @@ These are historical observations supplied by the parent session. The host, port
 
 ### Live Dashboard observations — current task
 
-The parent session has now confirmed that Supabase **custom SMTP is enabled**, with host `smtp.resend.com`, port `465`, and sender name `ViralQuizAI`. The From field is masked, so the historical `noreply@playviralquiz.com` address has not been reread or independently confirmed as the current sender.
+The main rollout session confirmed that Supabase **custom SMTP is enabled**, with host `smtp.resend.com`, port `465`, and sender name **`ViralQuiz AI`**. SMTP credentials were left untouched. The From field was masked, so the historical `noreply@playviralquiz.com` address was not independently reread from that field.
 
-These settings establish that the project is configured to use Resend SMTP; they do not establish current credential validity, the live Resend domain-verification status, delivered-message SPF/DKIM/DMARC results or spam-folder placement. Those delivery checks remain pending. No SMTP or DNS setting was changed by this audit.
+An actual six-digit message was subsequently received and used to sign in, demonstrating that the configured sending and authentication flow worked for that existing account. This does not establish new-recipient inbox placement or SPF/DKIM/DMARC results: the test mailbox previously marked ViralQuiz non-spam, and current raw authentication headers are unavailable. The Resend domain-verification screenshot remains historical evidence; the current public DNS results are recorded below.
 
-### Verify the live service
+### Future delivery diagnostics, if new evidence becomes available
 
-1. Confirm SMTP host, port, authenticated account, verified From address and sender name in the Dashboard. Keep credentials in the provider/Supabase secret settings.
-2. Inspect the provider-specified SPF/Return-Path domain and DKIM selector. Check the exact public records and wait for the provider to report verification. Do not guess selectors or add a second independent SPF record to the same DNS name.
-3. Confirm DMARC alignment: the visible From domain must align with the domain authenticated by SPF or DKIM. The existing `p=none` policy does not by itself prove a failure or successful alignment.
-4. Check a real delivered message's authentication results for SPF, DKIM and DMARC and inspect the provider's accepted/delivered, bounce and complaint statuses. Provider acceptance alone is not proof of inbox placement.
-5. Keep authentication content focused on sign-in. Use separate sending addresses/domains for later marketing and retain the player's independent marketing consent.
+Use the actual provider's records and message headers rather than guessing DNS changes. A received message's SPF/DKIM/DMARC results, From/Return-Path alignment, and provider bounce or complaint status can distinguish authentication problems from mailbox reputation or filtering. The existing `p=none` policy does not by itself prove either successful alignment or failure. Provider acceptance alone is not proof of inbox placement.
+
+Keep authentication content focused on sign-in. Use separate sending addresses/domains for later marketing and retain the player's independent marketing consent. No additional email test or DNS change is scheduled by this document.
 
 ### Current public DNS observations
 
-The known Resend names were queried through Google Public DNS on **2026-12-10 at 23:33 Australia/Perth (15:33 UTC)**. All eight queries returned DNS status `0` (NOERROR). The apex and DMARC entries below were checked earlier on the same review date.
+The known Resend names were queried through Google Public DNS on **2026-12-10 at 23:33 UTC+8 (15:33 UTC)**. All eight queries returned DNS status `0` (NOERROR). The apex and DMARC entries below were checked earlier on the same review date.
 
 | DNS query | Observed result |
 | --- | --- |
@@ -94,29 +97,26 @@ These records corroborate that the known sending DNS configuration is present. M
 
 Reproduce individual lookups with `https://dns.google/resolve?name=<exact-name>&type=TXT` (or `CNAME`/`MX`). Do not replace these records or add a new SPF record solely because the apex has none.
 
-Supabase's default SMTP is not a production mail service: it sends only to organization member addresses and currently allows two emails per hour on every plan. With custom SMTP, verify the actual `rate_limit_email_sent`: Dashboard setup sets a default of 30/hour; Management API setup leaves two/hour until explicitly changed. Choose any rate change from expected traffic and the provider allowance, not from the OTP length.
+The project uses custom Resend SMTP, so Supabase's default-provider restrictions do not describe the observed setup. Any future rate-limit change should reflect traffic and the provider allowance, not the shorter OTP length. Correct configuration cannot guarantee that every future email avoids spam folders.
 
-New Free projects using default SMTP cannot customize templates under the 2026-06-03 policy; custom SMTP enables customization. None of these changes can guarantee that all future messages avoid spam folders.
+## Verification record and remaining evidence limits
 
-## Final configuration and flow verification
+| Check | Result |
+| --- | --- |
+| New-user template configuration | Confirm sign up saved; token-only body, subject, readback and preview verified |
+| Existing-user template configuration | Magic link or OTP saved with the same exact HTML and subject |
+| OTP settings | Length 6 saved; existing 600-second expiry preserved |
+| Production frontend | PR 143 merge `e1adad28458adaabd795b7bb9fb77bcba8364f93` deployed |
+| Actual email and existing-account login | Six-digit email received and login succeeded |
+| Production gameplay measurement | Logic round completed; report showed 1 round, 5 answered and 59 seconds estimated active time |
+| Optional marketing | Test account remained `marketing_opt_in: false` |
+| First-time signup in an untouched mailbox | Not tested: no independent test mailbox available |
+| Inbox versus spam for a new recipient | Unverified; existing mailbox had previously marked ViralQuiz non-spam |
+| Current message authentication headers | Not inspected; no SPF/DKIM/DMARC pass/fail claim made |
 
-Read back Auth settings from the Dashboard or:
+The first-signup **template fix** is verified in configuration and preview; the completed mailbox login test used an existing account. These are different verification scopes. The deployment and working six-digit login are confirmed, while the reported spam outcome remains unverified. There is no further email test planned in this turn and no outstanding request for a mailbox address.
 
-`GET https://api.supabase.com/v1/projects/<PROJECT_REF>/config/auth`
-
-Compare **only** the six patch fields with the reviewed JSON. Do not publish the full response, which may contain sensitive settings.
-
-Then use authorized test inboxes to check:
-
-- A new email address receives one authentication email with a six-digit code, no conflicting magic-link action, the correct subject and a ten-minute expiry statement.
-- An existing confirmed account receives the same code-only format.
-- Each code verifies through the real client with `type: "email"`; the intended page opens and the session is authenticated.
-- An incorrect, expired or reused code does not sign the user in. The UI gives a useful retry/resend message and respects server rate limits.
-- Resending after the allowed interval works. Do not assume how a previous code is invalidated without observing the actual provider behavior.
-- Mail headers and provider logs support the delivery observations; record the observed folder separately from authentication success.
-- Published site output has no `supabase/auth/` files or configuration response.
-
-Record the final observed length, expiry, both template matches, provider verification status and new/existing user results in the deployment review. Keep actual codes, access/refresh tokens and private mailbox data out of logs and commits. Until these checks complete, retain the pending status rather than claiming delivery or sign-in is fixed.
+Actual codes, access/refresh tokens and private mailbox details are excluded from this record. Configuration artifacts remain outside the public site build.
 
 ## Official references
 
