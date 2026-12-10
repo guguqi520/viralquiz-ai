@@ -278,13 +278,19 @@ function updateBulkActions(){
  $("bulk-all").disabled=busy||!token;
  $("bulk-clear").disabled=busy||bulkSelected.size===0;
 }
+function approximateQuestionTemplate(stem){
+ return String(stem||"").normalize("NFKC").toLowerCase()
+  .replace(/\d+(?:\.\d+)?/g,"#").replace(/\s+/g," ").trim();
+}
 function updateBulkSummary(){
  if(!$("bulk-summary"))return;
  const all=Array.from(bulkSelected.values());
- const types=new Map(),levels=new Map();
+ const types=new Map(),levels=new Map(),templates=new Map();
  let sources=0,badFormat=0,distinct=new Set(),hintLadders=0,languagePairs=0;
  for(const q of all){
   types.set(q.category||"other",(types.get(q.category||"other")||0)+1);
+  const key=approximateQuestionTemplate(q.question_en);
+  templates.set(key,(templates.get(key)||0)+1);
   levels.set(q.difficulty||"unknown",(levels.get(q.difficulty||"unknown")||0)+1);
   if(Array.isArray(q.hints_en)&&q.hints_en.length===3&&
      Array.isArray(q.hints_zh)&&q.hints_zh.length===3)hintLadders++;
@@ -296,6 +302,8 @@ function updateBulkSummary(){
   }
  }
  const top=Array.from(types).sort((a,b)=>b[1]-a[1]).slice(0,7);
+ const topTemplateCopies=Math.max(0,...templates.values());
+ const parameterVariants=all.length-templates.size;
  const summary=[
   "当前选中："+all.length+"道（上限"+BULK_MAX+"道，后台按100道一组提交）",
   "机器已标记重复或结构阻断：0道（有问题的题无法选入）",
@@ -303,6 +311,10 @@ function updateBulkSummary(){
   "三层中英文提示："+hintLadders+"/"+all.length,
   "来源链接："+sources+"个，其中HTTPS格式异常："+badFormat+"个",
   "领域与数学机制："+types.size+"类；来源域名："+distinct.size+"种",
+  "⚠ 参数化重复度：按数字归一后不同题干模板 "+templates.size+
+    " 类，重复的数字/情境变体 "+parameterVariants+
+    " 道；单个模板最多 "+topTemplateCopies+" 道。",
+  "⚠ 模板重复不能仅靠正确答案验算证明原创。请抽查变体可玩性，并排除机械重复题。",
   "难度分布："+(Array.from(levels).map(([k,v])=>k+" "+v).join("，")||"尚无"),
   "较多题型："+(top.map(([k,v])=>k+" "+v).join("，")||"尚无"),
   "需人工确认：语义是否原创、来源是否真实相关、中文自然程度及可玩性。",
