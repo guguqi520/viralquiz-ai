@@ -64,6 +64,25 @@ button:hover:not(:disabled){filter:brightness(1.08)}
 .footer-note{font-size:12px;color:var(--mute);margin-top:25px}
 @media(max-width:820px){.layout{grid-template-columns:1fr}.sidebar{max-height:330px}.metrics{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:540px){main{padding:14px 12px 50px}.metrics{grid-template-columns:repeat(2,1fr)}.card{padding:15px}.actions button{flex:1}}
+
+.batch-controls{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(240px,1fr);gap:20px}
+.bulk-note{min-height:105px}
+.bulk-steps{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.bulk-checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:8px}
+.bulk-checks label{background:#22364d;border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;gap:9px;align-items:flex-start;margin:0;font-weight:600}
+.bulk-checks input,.inline-checkbox{width:19px;height:19px;flex:none;accent-color:#b9f77a}
+.bulk-confirm{display:flex;gap:10px;align-items:center;background:#253448;border-radius:9px;padding:12px;margin-top:10px}
+.batch-summary{white-space:pre-wrap;background:#111e33;border-radius:12px;padding:14px;border:1px solid #445774;line-height:1.8}
+.question-row{display:flex;gap:8px;align-items:center}
+.question-row .question-button{flex:1;min-width:0}
+.question-row input{width:21px;flex:none;accent-color:#b9f77a}
+.release-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.release-step{border:1px solid #50617b;background:#223047;border-radius:11px;padding:14px}
+.release-step b{display:block;color:#b9f77a;margin-bottom:6px}
+.release-step small{display:block;line-height:1.6}
+.release-locked{background:#392d31;border:1px solid #9b6b6a;border-radius:11px;padding:13px}
+@media(max-width:860px){.batch-controls{grid-template-columns:1fr}}
+
 </style>
 <script src="premium-editor.js" defer></script>
 </head><body><main>
@@ -95,6 +114,43 @@ button:hover:not(:disabled){filter:brightness(1.08)}
   <div><b id="editor-email">编辑员已登录</b><div class="muted">每项签核保留用户身份、内容指纹及审核备注；批准仅转为私有已审，绝不自动收费或公开。</div></div>
   <div class="row"><span id="pending-counter">待提交：0</span><button id="submit-batch" type="button" disabled>正式提交已核对的签核</button><button id="reload" class="alt" type="button">刷新题库</button></div>
  </div>
+
+ <section id="bulk-panel" class="card">
+  <div class="row between"><div><h2>01 · 批量质量审核与正式签核</h2>
+   <p class="muted">先批量筛查候选，再排除重复或有疑问的题。机器初筛只是一项证据，最终五项审核结论必须由当前编辑员明确确认。</p></div>
+   <span id="bulk-selected-label" class="chip">已选 0 道</span></div>
+  <div class="actions" style="margin-bottom:18px">
+   <button id="bulk-page" class="alt" type="button">选择本页合格题</button>
+   <button id="bulk-all" type="button">选择所有机器预检合格题</button>
+   <button id="bulk-clear" class="alt" type="button">清空已选</button>
+  </div>
+  <div class="batch-controls">
+   <div>
+    <h3>批次自动 QA 摘要与异常</h3><div id="bulk-summary" class="batch-summary">尚未选择题目。</div>
+    <p class="muted">可从下方题目列表单独取消勾选、点开查看答案和解题过程。系统不自动确认翻译、来源真实性或可玩性。</p>
+   </div>
+   <div>
+    <h3>审核依据与签核声明</h3>
+    <label for="bulk-note">本批审核说明（至少30字，填写你实际审阅过的证据与判断；不可虚报逐题核对）</label>
+    <textarea id="bulk-note" class="bulk-note" maxlength="1400" placeholder="例如：我审阅了本批的自动答案与重复检测结果，抽查了不同题型的题干、选项和中英文解析，并核对来源可用性；确认未发现待修订事项。"></textarea>
+   </div>
+  </div>
+  <h3>对选中整批题目的五项编辑结论（需全部明确勾选）</h3>
+  <div id="bulk-checks" class="bulk-checks">
+   <label><input type="checkbox" data-bulk-check="fact_check">题干条件与事实正确</label>
+   <label><input type="checkbox" data-bulk-check="translation_check">中英文翻译符合要求</label>
+   <label><input type="checkbox" data-bulk-check="answer_check">答案唯一、解析成立</label>
+   <label><input type="checkbox" data-bulk-check="source_check">参考来源相关且可核对</label>
+   <label><input type="checkbox" data-bulk-check="play_value_check">题目有足够的挑战性与可玩性</label>
+  </div>
+  <label class="bulk-confirm"><input type="checkbox" id="bulk-attest" class="inline-checkbox">
+   我作为已登录编辑员，对选中题目的整批五项审核结论负责；理解机器审核与真人签核的区别，所有决定将留痕。</label>
+  <div class="bulk-steps">
+   <button type="button" id="bulk-sign" disabled>批量正式签核选中题目</button>
+   <span id="bulk-progress" class="muted">每次最多100道一组，失败的批次不会写入签核。</span>
+  </div>
+  <p id="bulk-message" class="status" role="status">批次操作尚未开始。</p>
+ </section>
  <div class="layout">
   <aside class="card sidebar">
    <h2>审核队列</h2>
@@ -146,6 +202,23 @@ button:hover:not(:disabled){filter:brightness(1.08)}
    </div>
   </article>
  </div>
+
+ <section class="card" id="release-panel">
+  <div class="row between"><div><h2>03 · 从正式签核到会员公开</h2><p class="muted">以下进度来自生产数据库；未通过付款、身份和退款撤权验收前不会对客户收费或展示付费题。</p></div>
+   <button id="release-check" type="button" class="alt">刷新发布验收</button></div>
+  <div class="release-steps">
+    <div class="release-step"><b>1 · 内容审核</b><span id="release-content">尚未核验</span><small>目标1000道有认证签核、原创且内容完整</small></div>
+    <div class="release-step"><b>2 · 会员权益</b><span id="release-billing">尚未核验</span><small>Stripe Live 验证、会员绑定、到期与退款撤权</small></div>
+    <div class="release-step"><b>3 · 安全读取</b><span id="release-reader">尚未核验</span><small>只有有效权益会员能读取，不混入18+题目</small></div>
+    <div class="release-step"><b>4 · 正式发布</b><span id="release-live">尚未核验</span><small>满足全部条件并独立验收后才可公开</small></div>
+  </div>
+  <div id="release-blockers" class="release-locked" role="status">请先运行发布验收检查。</div>
+  <div class="actions" style="margin-top:16px">
+   <button id="publish-premium" type="button" disabled>正式发布给会员（等待通过验收）</button>
+   <a href="premium-library.html" class="muted">查看当前 Premium 客户体验</a>
+  </div>
+  <p class="muted">发布按钮仅在真实会员付款与访问控制完整通过后才允许执行。即使已经批量签核，仍不等于正式上线；此后台不会绕过当前发布开关。</p>
+ </section>
  <p class="footer-note">所有判断在后端再次校验编辑员身份、题目 SHA-256、机器 QA、重复警告与发布开关。此页面不存放私人答案、Stripe 密钥或管理员服务凭证。浏览器刷新后未提交的勾选不会保留。</p>
 </section>
 </main></body></html>

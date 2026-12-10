@@ -12,7 +12,7 @@ const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const QID=/^gq-[a-z0-9][a-z0-9-]{6,63}$/;
 const HASH=/^[a-f0-9]{64}$/;
 const CHECKS=["fact_check","translation_check","answer_check","source_check","play_value_check"];
-export type EditorAction="status"|"list"|"approve"|"reject";
+export type EditorAction="status"|"list"|"approve"|"reject"|"release_status";
 export type EditorDependencies={
  verifyUser:(token:string)=>Promise<{id:string}|null>;
  executePrivateRpc:(userId:string,action:EditorAction,payload:Record<string,unknown>)=>Promise<unknown>;
@@ -40,8 +40,8 @@ export function validateEditorRequest(raw:unknown):{action:EditorAction;payload:
  if(!shape(raw)||!exactKeys(raw,["action","filter","limit","offset","reviews",
   "question_id","snapshot_sha256","review_notes"]))return null;
  const action=raw.action;
- if(!["status","list","approve","reject"].includes(String(action)))return null;
- if(action==="status"){
+ if(!["status","list","approve","reject","release_status"].includes(String(action)))return null;
+ if(action==="status"||action==="release_status"){
   if(Object.keys(raw).length!==1)return null;
   return {action,payload:{}} as {action:EditorAction;payload:Record<string,unknown>};
  }
@@ -103,11 +103,16 @@ async function getUser(jwt:string):Promise<{id:string}|null>{
 }
 async function dbRpc(userId:string,action:EditorAction,payload:Record<string,unknown>){
  const key=secret();
- const response=await fetch(PROJECT+"/rest/v1/rpc/vq_premium_editor_gateway_v1",{
+ const isRelease=action==="release_status";
+ const path=isRelease?"/rest/v1/rpc/vq_premium_release_preflight_v1":
+                    "/rest/v1/rpc/vq_premium_editor_gateway_v1";
+ const body=isRelease?{p_editor_user_id:userId}:
+                      {p_editor_user_id:userId,p_action:action,p_payload:payload};
+ const response=await fetch(PROJECT+path,{
   method:"POST",cache:"no-store",redirect:"error",
   headers:{"apikey":key,"Authorization":"Bearer "+key,
    "Content-Type":"application/json","Accept":"application/json"},
-  body:JSON.stringify({p_editor_user_id:userId,p_action:action,p_payload:payload})});
+  body:JSON.stringify(body)});
  // Do not return internal database or authentication errors to browsers.
  if(!response.ok)throw new Error("private_gateway_denied");
  const data:unknown=await response.json();

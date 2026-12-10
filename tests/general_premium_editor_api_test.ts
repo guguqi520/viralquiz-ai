@@ -130,3 +130,37 @@ Deno.test("preflight with missing origin or broken Auth fails without fallback",
   verifyUser:async()=>{throw Error("GoTrue failed")},executePrivateRpc:async()=>({ok:true})});
  check(authFail.status===503,"Auth outage failed open");
 });
+
+
+Deno.test("verified editor can request read-only release status, never publish",async()=>{
+ const input={action:"release_status"};
+ const parsed=validateEditorRequest(input);
+ check(parsed!==null&&parsed.action==="release_status","release status refused");
+ check(validateEditorRequest({action:"release_status",publish:true})===null,"publish field accepted");
+ check(validateEditorRequest({action:"publish"})===null,"unsafe publisher action accepted");
+ check(validateEditorRequest({action:"enable_billing"})===null,"unsafe billing action accepted");
+ let calls=0;
+ const res=await handlePremiumEditor(request(input),{
+  verifyUser:okRole,
+  executePrivateRpc:async(id,action,payload)=>{
+   calls++;
+   check(id===EDITOR&&action==="release_status","wrong release principal or action");
+   check(Object.keys(payload).length===0,"request injected release switches");
+   return {ok:true,mode:"read_only_release_preflight",can_publish:false,
+     publication_executed:false,approved:0,private_total:81,
+     blockers:["approved_private_less_than_1000","paid_member_content_reader_still_hard_denied"]};
+  }
+ });
+ const data=await res.json();
+ check(calls===1&&res.status===200&&data.can_publish===false &&
+       data.publication_executed===false,"unsafe release status");
+});
+Deno.test("release status without live editor authentication is never readable",async()=>{
+ const out=await handlePremiumEditor(request({action:"release_status"}),{
+  verifyUser:async()=>null,executePrivateRpc:async()=>({ok:true})});
+ check(out.status===401,"anonymous release-status available");
+ const refused=await handlePremiumEditor(request({action:"release_status"}),{
+  verifyUser:okRole,
+  executePrivateRpc:async()=>{throw Error("Editor account not authorized")}});
+ check(refused.status===403,"untrusted editor read release details");
+});
