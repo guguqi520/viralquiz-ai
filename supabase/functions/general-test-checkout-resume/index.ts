@@ -75,10 +75,10 @@ Deno.serve(async(req:Request)=>{
   userId=user.id;
  }catch{return reply(503,"auth_unavailable")}
 
- // One explicitly approved TEST account, never a public purchasing route.
- const allowed=Deno.env.get("GENERAL_TEST_ALLOWED_USER_ID")??"";
- if(!UUID.test(allowed)||userId.toLowerCase()!==allowed.toLowerCase())
-  return reply(403,"test_account_not_allowed");
+ // Recovery is read-only: require the authenticated user's existing,
+ // durable TEST reservation and independently confirm its Stripe ownership.
+ // A separate account-level allowlist is not applicable to restoring an
+ // already-owned order; it belongs only on endpoints that CREATE Checkouts.
  const apiKey=Deno.env.get("GENERAL_STRIPE_TEST_SECRET_KEY")??"";
  if(!apiKey.startsWith("sk_test_"))return reply(503,"test_key_unavailable");
  try{
