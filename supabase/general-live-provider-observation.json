@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "source": "connected_stripe_read_only",
+  "observed_on": "2026-12-10",
+  "environment": "live",
+  "stripe_account_id": "acct_1Ujciy6Y3OnFo1tH",
+  "livemode": true,
+  "prices": [
+    {
+      "plan_id": "general_pass_3d",
+      "product_id": "prod_VmIBZ66BrEcaJe",
+      "price_id": "price_1Ukjbl6Y3OnFo1tHua6zVpMY",
+      "unit_amount": 299,
+      "currency": "aud",
+      "type": "one_time",
+      "interval": null,
+      "active": false,
+      "livemode": true,
+      "tax_behavior": "unspecified"
+    },
+    {
+      "plan_id": "general_premium_monthly",
+      "product_id": "prod_VmIBKMsCRI59Iw",
+      "price_id": "price_1Ukjbn6Y3OnFo1tHtILgD77t",
+      "unit_amount": 999,
+      "currency": "aud",
+      "type": "recurring",
+      "interval": "month",
+      "active": false,
+      "livemode": true,
+      "tax_behavior": "unspecified"
+    },
+    {
+      "plan_id": "general_premium_annual",
+      "product_id": "prod_VmICF9hA8gtdYN",
+      "price_id": "price_1Ukjbp6Y3OnFo1tHLn93KS8w",
+      "unit_amount": 7999,
+      "currency": "aud",
+      "type": "recurring",
+      "interval": "year",
+      "active": false,
+      "livemode": true,
+      "tax_behavior": "unspecified"
+    }
+  ],
+  "webhook": {
+    "id": "we_1Ukz1c6Y3OnFo1tH1eA6fayg",
+    "url": "https://trfnodkchvztuomvvtkm.supabase.co/functions/v1/general-live-webhook",
+    "status": "disabled",
+    "livemode": true,
+    "enabled_events": [
+      "customer.created",
+      "checkout.session.completed",
+      "checkout.session.async_payment_succeeded",
+      "invoice.paid",
+      "invoice.payment_failed",
+      "customer.subscription.deleted",
+      "charge.refunded",
+      "charge.dispute.created"
+    ]
+  }
+}
