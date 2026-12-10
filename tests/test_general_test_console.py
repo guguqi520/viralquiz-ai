@@ -101,6 +101,8 @@ class GeneralTestConsoleTests(unittest.TestCase):
         self.assertIn('data?.production_membership_granted!==false',SCRIPT)
         self.assertIn("data.test_candidate_eligible===true",SCRIPT)
         self.assertIn("data.test_candidate_plan",SCRIPT)
+        self.assertIn('general_pass_3d:"3 天体验卡"',SCRIPT)
+        self.assertIn('rows.length?rows.join(',SCRIPT)
         self.assertIn("测试资格无效或已撤权",SCRIPT)
         self.assertIn('data?.production_checkout_enabled!==false',SCRIPT)
         self.assertNotIn('checkout.sessions.create',SCRIPT)
