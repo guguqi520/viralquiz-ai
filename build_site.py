@@ -18,12 +18,14 @@ ASSET_SUFFIXES = {'.js', '.css', '.png', '.jpg', '.jpeg', '.webp', '.gif', '.svg
 PUBLIC_JSON = {'monetization-config.json', 'general-plans.json', 'ai-questions.json',
                'daily-status.json', 'daily-questions.json'}
 PUBLIC_TEXT = {'premium-billing-terms.html', 'live-first-money-pilot.html', 'general-test-console.html', 'plans.html', 'premium-preview.html', 'premium-curriculum.html', 'premium-test.html', 'member-login.html', 'premium-library.html', 'premium-editor.html', 'about.html', 'privacy.html', 'sponsor.html', 'contact.html', 'index.html', 'free-library.html', 'offline.html', 'share-daily.html', 'share-logic.html', 'share-trivia.html', 'share-visual.html', 'ads.txt', 'robots.txt', 'sitemap.xml', 'CNAME', 'manifest.webmanifest'}
+PUBLIC_TEXT.add('player-insights.html')
 REMOVED_ADULT_MEDIA = {'consent.mp4', 'stress.mp4', 'consent-en.vtt', 'consent-zh.vtt',
                        'stress-en.vtt', 'stress-zh.vtt'}
 PRIVATE_18_ASSETS = {'adult.js', 'adult-bank.js', 'adult-art.js', 'adult.css',
                      'adult-questions.json', 'adult-sources.json'}
 VERIFY_FILES = {'general-live-plans.js', 'member-login.html', 'premium-library.html', 'robots.txt', 'sitemap.xml', 'premium-billing-terms.html', 'live-first-money-pilot.html', 'live-first-money-pilot.js', 'manifest.webmanifest', 'service-worker.js', 'app-icon.svg', 'app-icon-192.png', 'app-icon-512.png', 'offline.html', 'general-test-console.html', 'general-test-console.js', 'general-three-day-test-checkout.js', 'general-subscription-test-checkout.js', 'general-sandbox-sample.js', 'plans.html', 'general-plans.json', 'premium-test.html', 'premium-test.js', 'premium-preview.html', 'premium-curriculum.html', 'ads.txt','monetization.js', 'monetization-config.json', 'privacy.html', 'sponsor.html', 'about.html', 'contact.html', 'social.js', 'share-daily.html', 'share-logic.html', 'share-trivia.html', 'share-visual.html', 'index.html', 'free-library.html', 'ai.js', 'daily.js', 'adult.js', 'adult.css', 'adult-bank.js', 'member-login.js', 'premium-library.js', 'premium-adaptive-clock.js', 'premium-editor.html', 'premium-editor.js',
                 'questions.js', 'free-daily-mix.js', 'free-quest.js', 'ai-questions.json', 'adult-questions.json', 'daily-status.json', 'daily-questions.json'} - PRIVATE_18_ASSETS
+VERIFY_FILES.update({'player-insights.html', 'player-insights.js', 'player-insights.css', 'player-client.js', 'player-clock.js'})
 
 
 def digest(data: bytes) -> str:

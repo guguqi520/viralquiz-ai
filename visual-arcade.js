@@ -61,6 +61,7 @@ function selectNextFive(){
 function stop(){if(clock){clock.stop();clock=null;}}
 function text(en,zh){return typeof t==="function"?t(en,zh):en;}
 function start(){
+ if(typeof VQPlayer!=="undefined"&&!VQPlayer.require(()=>start(),VQPlayer.route("visual-arcade")))return;
  stop();if(typeof quizClockStop==="function")quizClockStop();
  current=selectNextFive();
  index=0;score=misses=0;selected=-1;done=false;feedback=null;
@@ -72,11 +73,12 @@ function choose(i){
  if(done||mode!=="visualArcade"||selected!==-1)return;
  selected=i;stop();
  if(i===current[index].answer)score++;
+ if(typeof VQPlayer!=="undefined")VQPlayer.answer(i===current[index].answer);
  render();
 }
 function expire(){
  if(done||mode!=="visualArcade"||selected!==-1)return;
- selected=-2;misses++;stop();render();
+ selected=-2;misses++;if(typeof VQPlayer!=="undefined")VQPlayer.answer(false,true);stop();render();
 }
 function advance(){
  if(mode!=="visualArcade"||selected===-1)return;

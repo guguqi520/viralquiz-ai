@@ -4,15 +4,17 @@ const PUB="sb_publishable_y7LQ7UOlEN2Iwi_PD_7stg_julwZr0i";
 const SESSION="viralquiz_auth_tab_session";
 const $=id=>document.getElementById(id);
 let lang="en";try{lang=localStorage.getItem("vq2lang")==="1"?"zh":"en"}catch{}
-let email="",token="",refresh="",lastStatus=null,active=null;
+let email="",token="",refresh="",lastStatus=null,active=null,isBusy=false,sendAfter=0,cooldownTimer=null,profileGeneration=0;
+try{sendAfter=Math.min(Date.now()+60000,Number(sessionStorage.getItem("vq_otp_send_after"))||0)}catch{}
 const t=(en,zh)=>lang==="zh"?zh:en;
 // Return URLs only select presentation. Payment and access remain server facts.
 const purchasePlans={general_pass_3d:["3-Day Pass — A$2.99 once","三天通行证 — A$2.99 一次性付款"],general_premium_monthly:["Premium Monthly — A$9.99 per month, renews until cancelled","Premium 月付 — A$9.99/月，自动续费直至取消"],general_premium_annual:["Premium Annual — A$79.99 per year, renews until cancelled","Premium 年付 — A$79.99/年，自动续费直至取消"]};
-let selectedPlan=null,checkoutReturned=false;
+let selectedPlan=null,checkoutReturned=false,continuePath="index.html";
 try{
  const params=new URL(window.location.href).searchParams;
  if(Object.hasOwn(purchasePlans,params.get("plan")))selectedPlan=params.get("plan");
  checkoutReturned=params.get("checkout")==="success";
+ if(typeof VQPlayer!=="undefined")continuePath=VQPlayer.continuation(params.get("next"))||"index.html";
 }catch{}
 function purchaseContext(){
  if(selectedPlan){
@@ -30,10 +32,14 @@ function purchaseContext(){
 }
 function language(){
  document.documentElement.lang=lang==="zh"?"zh-CN":"en";
- document.title=t("Member Sign-in | ViralQuiz AI","会员登录 | ViralQuiz AI");
+ document.title=t("Player Sign-in | ViralQuiz AI","玩家登录 | ViralQuiz AI");
  document.querySelectorAll("[data-en][data-zh]").forEach(el=>el.textContent=el.dataset[lang]);
  $("language").textContent=lang==="zh"?"English":"中文";
- status();membership();purchaseContext();
+ status();membership();purchaseContext();cooldown();
+ $("continue-play").href=continuePath;
+ if(continuePath==="player-insights.html")$("continue-play").textContent=t("Open player insights →","打开玩家统计后台 →");
+ $("code-destination").textContent=email?t("Code requested for: ","验证码已请求发送至：")+email:"";
+ document.querySelectorAll(".player-category-label").forEach(node=>node.textContent=preferenceCategories[node.dataset.category][lang==="zh"?1:0]);
 }
 function status(){
  $("status").textContent=lastStatus?t(lastStatus[0],lastStatus[1]):"";
@@ -47,11 +53,19 @@ function membership(){
  purchaseContext();
 }
 function show(id){["request","verify","account"].forEach(name=>$(name).classList.toggle("hidden",name!==id));}
-function busy(v){["send","confirm","logout","refresh-membership","manage-subscription"].forEach(k=>$(k).disabled=v);}
+function busy(v){isBusy=v;["confirm","back","logout","refresh-membership","manage-subscription"].forEach(k=>$(k).disabled=v);cooldown();}
+function cooldown(){
+ const seconds=Math.max(0,Math.ceil((sendAfter-Date.now())/1000));
+ $("send").disabled=isBusy||seconds>0;$("resend").disabled=isBusy||seconds>0;
+ $("resend").textContent=seconds>0?t("Resend in "+seconds+"s","等待 "+seconds+" 秒后重发"):t("Resend code","重新发送验证码");
+ $("resend-note").textContent=seconds>0?t("Please wait before requesting another code. Use only the latest email.","再次发送前请稍候，并使用最新一封邮件中的验证码。"):"";
+ if(seconds>0&&!cooldownTimer)cooldownTimer=setTimeout(()=>{cooldownTimer=null;cooldown()},1000);
+}
+function startCooldown(){sendAfter=Date.now()+60000;try{sessionStorage.setItem("vq_otp_send_after",String(sendAfter))}catch{}cooldown();}
 async function call(path,method,body,bearer){
  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);
  try{
-  const r=await fetch(API+path,{method,cache:"no-store",signal:controller.signal,
+  const r=await fetch(API+path,{method,cache:"no-store",credentials:"omit",redirect:"error",referrerPolicy:"no-referrer",signal:controller.signal,
    headers:{"apikey":PUB,"Content-Type":"application/json",...(bearer?{"Authorization":"Bearer "+bearer}:{})},
    ...(body!==null?{body:JSON.stringify(body)}:{})});
   const data=await r.json().catch(()=>({}));
@@ -64,7 +78,7 @@ function save(data){
  token=data.access_token;refresh=data.refresh_token;
  sessionStorage.setItem(SESSION,JSON.stringify({token,refresh}));
 }
-function clear(){token="";refresh="";sessionStorage.removeItem(SESSION);active=null;}
+function clear(){if(typeof VQPlayer!=="undefined")VQPlayer.forget();token="";refresh="";sessionStorage.removeItem(SESSION);active=null;profileGeneration++;$("preference-fields").disabled=true;$("marketing-opt-in").checked=false;}
 // Reuse the per-tab Supabase session. Retry only an idempotent, read-only
 // membership query, never a checkout, payment or membership mutation.
 let renewalInFlight=null;
@@ -104,26 +118,96 @@ async function refreshMembership(){
  finally{$("refresh-membership").disabled=false;membership()}
 }
 $("language").onclick=()=>{lang=lang==="zh"?"en":"zh";try{localStorage.setItem("vq2lang",lang==="zh"?"1":"0")}catch{}language()};
+async function sendCode(){
+ if(isBusy||Date.now()<sendAfter||!email)return;
+ busy(true);inform("Requesting your sign-in code…","正在请求发送登录验证码…");
+ try{
+  await call("/auth/v1/otp","POST",{email,create_user:true});
+  startCooldown();$("code").value="";show("verify");
+  $("code-destination").textContent=t("Code requested for: ","验证码已请求发送至：")+email;
+  inform("The email provider accepted your code request. Enter the code from the latest email. Delivery can take a moment.","邮件服务已接受验证码请求。请稍候，并输入最新一封邮件中的数字验证码。");
+  $("code").focus?.();
+ }catch(error){
+  if(error.status===429){startCooldown();inform("Too many code requests. Please wait a minute before trying again.","验证码请求过于频繁，请等待一分钟后再试。");}
+  else inform("We could not confirm that the code was sent. Check your connection and email address, then try again. Contact support if the problem continues.","暂时无法确认验证码已发送。请检查网络和邮箱地址后重试。如问题持续，请联系客服。");
+ }finally{busy(false)}
+}
 $("request").onsubmit=async e=>{
- e.preventDefault();email=$("email").value.trim().toLowerCase();if(!email)return;
- busy(true);inform("Sending code…","正在发送验证码…");
- try{await call("/auth/v1/otp","POST",{email,create_user:true});
-  show("verify");inform("Check your inbox or spam folder.","请查看收件箱或垃圾邮件。");
- }catch{inform("Could not send the code. Try again later.","验证码发送失败，请稍后再试。");}
- finally{busy(false)}
+ e.preventDefault();if(isBusy||Date.now()<sendAfter)return;email=$("email").value.trim().toLowerCase();if(!email)return;
+ await sendCode();
 };
+$("resend").onclick=sendCode;
 $("verify").onsubmit=async e=>{
  e.preventDefault();const code=$("code").value.trim();
- if(!/^[0-9]{8}$/.test(code)){inform("Enter the 8-digit code.","请输入 8 位验证码。");return}
+ if(isBusy)return;
+ // New codes contain six digits. Previously issued eight-digit codes remain usable until their server expiry.
+ if(!/^(?:[0-9]{6}|[0-9]{8})$/.test(code)){inform("Enter the numeric code from your latest sign-in email.","请输入最新登录邮件中的数字验证码。");return}
+ if(!email){show("request");inform("Enter your email to request a new code.","请输入邮箱并重新请求验证码。");return;}
  busy(true);inform("Signing in…","正在登录…");
  try{
   const r=await call("/auth/v1/verify","POST",{email,token:code,type:"email"});
+  if(!r.user?.email_confirmed_at)throw Error("email_not_verified");
   save(r);$("user-email").textContent=r.user?.email||email;$("code").value="";
-  show("account");inform("Signed in successfully.","登录成功。");await refreshMembership();
- }catch{inform("Verification failed. Check the code and try again.","验证失败，请检查验证码。")}
+  show("account");inform("Email verified. You can continue to your game; the preference survey is optional.","邮箱已验证，可以继续游戏；兴趣调查可自愿填写。");void loadPreferences();await refreshMembership();
+ }catch(error){inform(error.status===429?"Too many attempts. Wait a minute before trying again.":"This code could not be verified. It may be incorrect, expired or already used. Use the latest code, or request a new one.",error.status===429?"尝试次数过多，请等待一分钟后再试。":"验证码未通过验证，可能输入有误、已过期或已使用。请使用最新的数字验证码，或重新发送。");}
  finally{busy(false)}
 };
 $("back").onclick=()=>{email="";$("code").value="";show("request");inform("","")};
+const preferenceCategories={logic:["Logic","逻辑推理"],trivia:["Trivia","知识问答"],visual:["Visual","观察挑战"],featured:["Riddles","精选谜题"],ai:["Brain Blitz","脑力暴击"],memory:["Memory","记忆挑战"],reflex:["Reaction","反应挑战"],fortune:["Mystery doors","神秘门后"]};
+$("category-preferences").innerHTML=Object.entries(preferenceCategories).map(([id,labels])=>'<label class="check"><input type="checkbox" class="player-category-choice" value="'+id+'"><span class="player-category-label" data-category="'+id+'">'+labels[lang==="zh"?1:0]+'</span></label>').join("");
+async function profileCall(action,values={}){
+ const generation=profileGeneration,original=token,originalRefresh=refresh;
+ if(!original)throw Error("login_required");
+ try{return await call("/functions/v1/player-analytics","POST",{action,...values},original)}
+ catch(error){
+  if(error.status!==401)throw error;
+  // A delayed response from a signed-out account must never replay its choices
+  // using a different account's session or a newly loaded preference form.
+  if(generation!==profileGeneration||token!==original||refresh!==originalRefresh)throw Error("session_changed");
+  const renewed=await renewSession();
+  if(generation!==profileGeneration||token!==renewed)throw Error("session_changed");
+  return call("/functions/v1/player-analytics","POST",{action,...values},renewed);
+ }
+}
+async function loadPreferences(){
+ const generation=++profileGeneration;
+ $("preference-fields").disabled=true;$("retry-preferences").classList.toggle("hidden",true);
+ $("preferences-status").textContent=t("Loading your saved choices…","正在读取已保存的偏好…");
+ try{
+  const data=await profileCall("profile_get");
+  if(generation!==profileGeneration||!token)return;
+  if(data?.ok!==true||!data.profile)throw Error("profile_unavailable");
+  const profile=data.profile;
+  $("marketing-opt-in").checked=profile.marketing_opt_in===true;
+  document.querySelectorAll(".player-category-choice").forEach(node=>node.checked=Array.isArray(profile.preferred_categories)&&profile.preferred_categories.includes(node.value));
+  $("preferred-difficulty").value=["any","easy","medium","hard"].includes(profile.preferred_difficulty)?profile.preferred_difficulty:"any";
+  $("preferred-minutes").value=[5,10,20].includes(profile.preferred_session_minutes)?String(profile.preferred_session_minutes):"";
+  $("preference-fields").disabled=false;
+  $("preferences-status").textContent=t("Nothing changes until you save. Promotional emails are optional.","点击保存后才会更新，推广邮件可以不订阅。");
+ }catch{
+  if(generation!==profileGeneration)return;
+  $("preferences-status").textContent=t("Saved choices could not be loaded. Your existing choices have not changed; you can still play.","暂时无法读取已保存的偏好，原有选择未改变；你仍可继续游戏。");
+  $("retry-preferences").classList.toggle("hidden",false);
+ }
+}
+$("retry-preferences").onclick=()=>{if(token)void loadPreferences()};
+$("preferences").onsubmit=async event=>{
+ event.preventDefault();if(!token||$("preference-fields").disabled)return;
+ const generation=profileGeneration;
+ const values={marketing_opt_in:$("marketing-opt-in").checked===true,consent_version:"2026-12-10",
+  preferred_categories:[...document.querySelectorAll(".player-category-choice")].filter(node=>node.checked).map(node=>node.value),
+  preferred_difficulty:$("preferred-difficulty").value,
+  preferred_session_minutes:$("preferred-minutes").value?Number($("preferred-minutes").value):null};
+ $("preference-fields").disabled=true;
+ $("preferences-status").textContent=t("Saving your choices…","正在保存偏好…");
+ try{
+  const data=await profileCall("profile_update",values);
+  if(data?.ok!==true)throw Error("profile_unavailable");
+  if(generation!==profileGeneration)return;
+  $("preferences-status").textContent=values.marketing_opt_in?t("Saved. Promotional emails are enabled; you can untick this and save to stop them.","已保存，已同意接收推广邮件。取消勾选并保存即可撤回。"):t("Saved. You have not opted in to promotional emails. Security and account emails still work.","已保存，不接收推广邮件。安全验证和账户邮件仍可正常接收。");
+ }catch{if(generation===profileGeneration)$("preferences-status").textContent=t("We could not confirm the save. Reload your choices before trying again.","暂时无法确认是否保存成功，请重新读取偏好后再试。");$("retry-preferences").classList.toggle("hidden",false);}
+ finally{if(generation===profileGeneration&&token)$("preference-fields").disabled=false;}
+};
 $("refresh-membership").onclick=refreshMembership;
 // Subscriber self-service is separate from new purchases. No browser Stripe ID,
 // payment creation or automatic retry. The server verifies ownership and scope.
@@ -178,9 +262,10 @@ async function restore(){
   let user;
   token=data.token;refresh=data.refresh;
   try{user=await call("/auth/v1/user","GET",null,token)}
-  catch{await renewSession();user=await call("/auth/v1/user","GET",null,token)}
+  catch(error){if(error.status!==401)throw error;await renewSession();user=await call("/auth/v1/user","GET",null,token)}
+  if(!user.email_confirmed_at)throw Error("email_not_verified");
   $("user-email").textContent=user.email||t("Member","会员");
-  show("account");inform("Session restored.","登录状态已恢复。");await refreshMembership();
+  show("account");inform("Session restored.","登录状态已恢复。");void loadPreferences();await refreshMembership();
  }catch{clear();show("request")}
 }
 language();membership();restore();

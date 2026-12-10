@@ -9,6 +9,13 @@ on:
       - 'tests/player_analytics_edge_test.ts'
       - 'tests/run_player_edge_tests.mjs'
       - 'player-insights.*'
+      - 'player-client.js'
+      - 'player-clock.js'
+      - 'member-login.*'
+      - 'tests/player_insights_ui_test.cjs'
+      - 'tests/player_client_test.cjs'
+      - 'tests/member_login_otp_test.cjs'
+      - 'tests/player_entry_gates_test.cjs'
       - '.github/workflows/player-analytics.yml'
   pull_request:
     branches: [main]
@@ -19,6 +26,13 @@ on:
       - 'tests/player_analytics_edge_test.ts'
       - 'tests/run_player_edge_tests.mjs'
       - 'player-insights.*'
+      - 'player-client.js'
+      - 'player-clock.js'
+      - 'member-login.*'
+      - 'tests/player_insights_ui_test.cjs'
+      - 'tests/player_client_test.cjs'
+      - 'tests/member_login_otp_test.cjs'
+      - 'tests/player_entry_gates_test.cjs'
       - '.github/workflows/player-analytics.yml'
   workflow_dispatch:
 permissions:
@@ -60,3 +74,17 @@ jobs:
         run: deno check --no-config supabase/functions/player-analytics/index.ts tests/player_analytics_edge_test.ts
       - name: Verify identity and roles without network
         run: deno test --no-config --deny-net --deny-env --deny-read --deny-write tests/player_analytics_edge_test.ts
+  browser-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Verify six-digit login, active clock and private dashboard
+        run: |
+          node tests/member_login_otp_test.cjs
+          node tests/player_client_test.cjs
+          node tests/player_entry_gates_test.cjs
+          node tests/player_insights_ui_test.cjs

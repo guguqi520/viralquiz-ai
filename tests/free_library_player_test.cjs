@@ -32,8 +32,9 @@ const manifest={schema_version:1,status:"PUBLIC_ONLY_CATALOG_STAGE_NOT_DEPLOYED"
  question_count:26,categories:{logic:{question_count:26,
  shards:[{name:"logic-0000.json",count:26,sha256:digest}]}}};
 const metadata=Buffer.from(JSON.stringify(manifest));
-let fetches=[],now=100000,active=new Map(),nextTimer=0;
+let fetches=[],now=100000,active=new Map(),nextTimer=0,accountAllowed=false;
 const context={
+ VQPlayer:{require:()=>accountAllowed,begin(){},answer(){},end(){}},
  document:doc,TextDecoder,Math,Date:{now:()=>now},
  crypto:{subtle:{digest:async(algorithm,buffer)=>Uint8Array.from(crypto.createHash("sha256").update(Buffer.from(buffer)).digest()).buffer}},
  fetch:async path=>{fetches.push(path);const buffer=path==="free-catalog/manifest.json"?metadata:path==="free-catalog/logic-0000.json"?pack:null;return {ok:!!buffer,arrayBuffer:async()=>Uint8Array.from(buffer).buffer};},
@@ -50,6 +51,9 @@ vm.createContext(context);vm.runInContext(fs.readFileSync(require("node:path").j
  assert.equal(get("category-list").children[0].children[1].textContent.includes("26"),false,"Never reveal overall category inventory.");
  roundButtons[1].click();
  assert.equal(roundButtons[1].attrs["aria-pressed"],"true");
+ get("category-list").children[0].click();await settle();
+ assert.deepEqual(fetches,["free-catalog/manifest.json"],"An unverified account can browse categories but cannot start or fetch a playable shard");
+ accountAllowed=true;
  get("category-list").children[0].click();await settle();
  assert.deepEqual(fetches,["free-catalog/manifest.json","free-catalog/logic-0000.json"]);
  assert.equal(get("quiz").hidden,false);

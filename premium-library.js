@@ -114,6 +114,7 @@ function refreshQuestionLanguage(){
 }
 function stop(){if(clock!==null){clearInterval(clock);clock=null;}}
 function lock(){
+ if(typeof VQPlayer!=="undefined")VQPlayer.end(false);
  stop();ids=[];currentQuestion=null;el("courses").classList.add("hidden");el("locked").classList.remove("hidden");
 }
 function progress(){
@@ -146,6 +147,7 @@ async function loadQuestion(){
  finally{working=false}
 }
 function showNext(correct,timedOut=false){
+ if(typeof VQPlayer!=="undefined")VQPlayer.answer(correct,timedOut);
  stop();el("question").querySelectorAll("button").forEach(b=>b.disabled=true);
  const feedback=el("feedback");
  if(timedOut)feedback.append(node("p",copy("Time is up!","时间到！")));
@@ -157,6 +159,7 @@ function showNext(correct,timedOut=false){
  feedback.append(button(position+1<ids.length?copy("Next challenge","下一题"):copy("See results","查看成绩"),()=>{
   if(++position<ids.length){loadQuestion();return;}
   stop();el("question").replaceChildren();el("feedback").replaceChildren();
+  if(typeof VQPlayer!=="undefined")VQPlayer.end(true);
   el("progress").replaceChildren(node("h2",copy("Challenge complete: ","挑战完成：")+score+" / "+ids.length));
   el("feedback").append(button(copy("Try a new round","再来一轮"),start));
  }));
@@ -177,11 +180,13 @@ async function submit(selected_index){
  finally{working=false}
 }
 async function start(){
+ if(typeof VQPlayer!=="undefined"&&!VQPlayer.require(()=>start(),"premium-library.html"))return;
  stop();currentQuestion=null;working=true;message("Checking your membership…","正在验证会员权限…");
  try{
   const data=await request("list");
   if(!Array.isArray(data.question_ids)||data.question_ids.length===0)throw Error("no_questions");
   ids=data.question_ids;position=0;score=0;
+  if(typeof VQPlayer!=="undefined")VQPlayer.begin("premium","premium_library",ids.length);
   tempo=tempoPolicy?.initial()??null;
   el("locked").classList.add("hidden");el("courses").classList.remove("hidden");
   await loadQuestion();

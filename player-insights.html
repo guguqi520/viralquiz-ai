@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Cache-Control" content="no-store">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src https://trfnodkchvztuomvvtkm.supabase.co; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>玩家洞察 · 管理后台 | ViralQuiz AI</title>
+<link rel="stylesheet" href="player-insights.css">
+<script src="player-insights.js" defer></script>
+</head>
+<body>
+<main>
+  <header>
+    <div><p class="eyebrow">VIRALQUIZ · PRIVATE ADMIN</p><h1>玩家洞察</h1><p class="muted">了解玩家怎样使用题库，以及他们主动选择的兴趣。</p></div>
+    <nav aria-label="管理导航"><a href="premium-editor.html">题库审核</a><a href="member-login.html?next=player-insights.html">账户</a><a href="index.html">网站首页</a></nav>
+  </header>
+
+  <section id="access-panel" class="card" aria-labelledby="access-title">
+    <h2 id="access-title">正在核实管理权限</h2>
+    <p id="access-message" role="status">只有已授权的管理账户可以查看玩家资料。</p>
+    <a id="signin-link" class="button" href="member-login.html?next=player-insights.html" hidden>登录管理账户</a>
+    <button id="retry-access" type="button" class="secondary" hidden>重新检查</button>
+  </section>
+
+  <div id="dashboard" hidden>
+    <section class="card" aria-labelledby="filters-title">
+      <h2 id="filters-title">筛选玩家</h2>
+      <form id="filters" class="filters">
+        <label>使用时间段<select id="days" name="days"><option value="7">最近 7 天</option><option value="30" selected>最近 30 天</option><option value="90">最近 90 天</option></select></label>
+        <label>玩过的类型<select id="category" name="category"><option value="all">所有类型</option></select></label>
+        <label>营销邮件同意<select id="consent" name="consent"><option value="all">所有玩家</option><option value="opted_in">已明确同意</option><option value="not_opted_in">未同意 / 已撤回</option></select></label>
+        <label class="search">玩家邮箱<input id="search" name="search" type="search" maxlength="100" autocomplete="off" placeholder="输入邮箱的一部分"></label>
+        <button id="apply-filters" type="submit">查看结果</button>
+      </form>
+      <p id="summary" class="muted" role="status"></p>
+    </section>
+
+    <section id="metrics" class="metrics" aria-label="使用概况"></section>
+
+    <div class="two-columns">
+      <section class="card" aria-labelledby="categories-title">
+        <h2 id="categories-title">实际游玩类型</h2>
+        <p class="muted">按估计活跃时长排序；一位玩家可以出现在多个类型。</p>
+        <div class="table-scroll"><table><caption class="sr-only">所选时间段的游玩类型统计</caption><thead><tr><th scope="col">类型</th><th scope="col">玩家</th><th scope="col">完成 / 开始</th><th scope="col">活跃时长</th></tr></thead><tbody id="categories-body"></tbody></table></div>
+        <p id="categories-empty" class="empty" hidden>还没有符合筛选条件的游玩记录。</p>
+      </section>
+      <section class="card" aria-labelledby="preferences-title">
+        <h2 id="preferences-title">玩家主动选择的喜好</h2>
+        <p class="muted">来自可选偏好问卷；未填写不代表没有兴趣。</p>
+        <div id="preferences" class="preferences"></div>
+        <p id="preferences-empty" class="empty" hidden>暂时没有偏好问卷回复。</p>
+      </section>
+    </div>
+
+    <section class="card" aria-labelledby="players-title">
+      <div class="section-heading"><div><h2 id="players-title">玩家明细</h2><p class="muted">优先显示活跃时长较多的玩家。各项合计使用上方相同的筛选条件。</p></div><span id="player-count" class="badge"></span></div>
+      <div class="table-scroll"><table class="players-table"><caption class="sr-only">邮箱、使用情况、兴趣与营销同意记录</caption><thead><tr><th scope="col">玩家邮箱 / 最近访问</th><th scope="col">活跃时长 / 局数</th><th scope="col">玩过的主要类型</th><th scope="col">可选偏好问卷</th><th scope="col">营销邮件同意</th></tr></thead><tbody id="players-body"></tbody></table></div>
+      <p id="players-empty" class="empty" hidden>没有符合条件的玩家。新功能启用后的已验证玩家会陆续出现在这里。</p>
+      <div class="pagination"><button id="previous-page" type="button" class="secondary">上一页</button><span id="page-status"></span><button id="next-page" type="button" class="secondary">下一页</button></div>
+    </section>
+
+    <section class="card notes" aria-labelledby="measurement-title">
+      <h2 id="measurement-title">怎样理解这些数据</h2>
+      <p>活跃玩家指在所选时间段至少开始过一局的玩家。活跃时长是页面在前台、且玩家近期有操作时的估计时间；切走页面、空闲或网络中断可能使时长低于实际游玩时间。</p>
+      <p>游玩记录仅用于最近 90 天的统计。过期的每局记录会在后续使用系统时分批清理。偏好与营销同意记录随账户保留；删除账户时一并删除。这里不会显示每道题的作答内容、题目文本、设备指纹或位置。</p>
+      <p>答题数量与完成状态由客户端汇总，用于产品调研。类型筛选根据实际游玩记录，偏好问卷代表玩家主动表达的兴趣。邮箱登录与营销同意分别记录；“已明确同意”才表示当前允许接收相关营销邮件。本页面仅查看资料。</p>
+      <p class="muted">页面时间以 UTC+8 显示。玩家可以在<a href="member-login.html">账户页面</a>修改偏好或撤回营销邮件同意。</p>
+    </section>
+  </div>
+  <noscript><p class="card">请开启 JavaScript 以核实权限并读取管理资料。</p></noscript>
+</main>
+</body>
+</html>
