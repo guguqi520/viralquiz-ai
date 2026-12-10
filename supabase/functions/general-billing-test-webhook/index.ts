@@ -5,6 +5,7 @@
 // Cancellation and failed renewals remain retryable until their worker exists.
 // Deploy only with verify_jwt=false AND an isolated Stripe TEST destination.
 import Stripe from "npm:stripe@22.0.0";
+import {readSignedTestBody} from "./bounded-raw-body.ts";
 import { classifyVerifiedTestEvent } from "./policy.ts";
 import { inspectThreeDayPassCheckout } from "./test-stripe-api-preflight.ts";
 import { makeStripeTestReadGateway } from "./test-stripe-api-adapter.ts";
@@ -26,7 +27,6 @@ import {privateServerKey} from "./private-server-key.ts";
 import {reconcileSubscriptionNegative} from "./subscription-negative-handler.ts";
 
 const cryptoProvider = Stripe.createSubtleCryptoProvider();
-const maxBytes = 262144;
 
 Deno.serve(async (req: Request) => {
   const headers = { "Cache-Control": "no-store", "Content-Type": "text/plain" };
@@ -50,18 +50,13 @@ Deno.serve(async (req: Request) => {
 
   const signature = req.headers.get("stripe-signature");
   if (!signature) return new Response("Invalid signature", { status: 400, headers });
-  const length = Number(req.headers.get("content-length") ?? "0");
-  if (!Number.isSafeInteger(length) || length < 0 || length > maxBytes)
-    return new Response("Payload too large", { status: 413, headers });
-
-  let raw: string;
-  try {
-    raw = await req.text();
-    if (new TextEncoder().encode(raw).byteLength > maxBytes)
-      return new Response("Payload too large", { status: 413, headers });
-  } catch {
-    return new Response("Invalid request body", { status: 400, headers });
-  }
+  // Bound actual streamed bytes first, then verify Stripe's HMAC over the
+  // unchanged body. Refuse oversized chunked streams without buffering them.
+  const bounded=await readSignedTestBody(req);
+  if(!bounded.ok)return new Response(
+    bounded.status===413?"Payload too large":"Invalid request body",
+    {status:bounded.status,headers});
+  const raw=bounded.raw;
 
   let event: Stripe.Event;
   try {
