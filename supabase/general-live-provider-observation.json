@@ -78,7 +78,7 @@
       "provider_pending_webhooks": 0,
       "payment_or_entitlement_granted": false
     },
-    "note": "Independently verified all 8 expected Live billing event types now enabled at the correct dedicated Stripe destination. One REAL signed nonbilling customer.created HTTP 200 probe is independently witnessed; this is NOT proof that an actual paid Checkout, renewal, refund or cancellation event was delivered or fulfilled. The public website checkout flag remains false."
+    "note": "Independently verified all 8 expected Live billing event types now enabled at the correct dedicated Stripe destination. One REAL signed nonbilling customer.created HTTP 200 probe is independently witnessed; this is NOT proof that an actual paid Checkout, renewal, refund or cancellation event was delivered or fulfilled. Public buying was subsequently deployed in PR141; this transport snapshot remains nonbilling evidence."
   },
   "operator_tax_confirmation": {
     "legal_entity": "ROLY-POLIES PTY LTD",
@@ -306,5 +306,59 @@
     "membership_granted": false,
     "actual_paid_support_confirmed": false,
     "note": "Separate optional no-benefit support route, not a Premium purchase, charitable representation or tax-deductibility claim. Current no-supply treatment must be reconsidered if any benefit is introduced."
+  },
+  "public_launch_deployment": {
+    "source": "connected_supabase_source_readback_sql_github_actions_and_live_browser",
+    "observed_on": "2026-12-10",
+    "pr_number": 141,
+    "commit": "2933aa3dd6e4df11546f27f00c370594513bcce3",
+    "exact_ci_head": "ef4d2fcc466c6af677a6463601869c0ee923e89b",
+    "billing_ci_run": 48576305280,
+    "postgres_ci_run": 48576305485,
+    "pages_run": 48576815694,
+    "website_url": "https://playviralquiz.com/plans.html",
+    "website_public_premium_purchase_enabled": true,
+    "checkout_authorized": true,
+    "fulfillment_authorized": true,
+    "customer_self_service_authorized": true,
+    "authorization_reference": "operator_chat_20261210",
+    "configuration_version": "public_launch_20261210_v1",
+    "enabled_plan_ids": [
+      "general_pass_3d",
+      "general_premium_monthly",
+      "general_premium_annual"
+    ],
+    "edge_functions": {
+      "general-live-checkout": {
+        "version": 14,
+        "status": "ACTIVE",
+        "exact_source_match": true,
+        "ezbr_sha256": "d7c275ce2318e4bcf6bb447581fb63e687b733ff344e5c97979f3a4eb3b27fe1"
+      },
+      "general-live-webhook": {
+        "version": 32,
+        "status": "ACTIVE",
+        "exact_source_match": true,
+        "ezbr_sha256": "47ddc008b557a01f462343420d006a22ff35b2ca411320ae9eee4a39782f2b4c"
+      },
+      "general-live-customer-portal": {
+        "version": 3,
+        "status": "ACTIVE",
+        "exact_source_match": true,
+        "ezbr_sha256": "7ec3d3d1f195ab4e6db76a85c7da9549b1b4532711a2b22a01da2b02fc92dbbf"
+      }
+    },
+    "db_paid_periods_observed": 0,
+    "db_receipts_observed": 0,
+    "signed_published_questions": 1054,
+    "real_paid_member_acceptance_verified": false,
+    "negative_http_checks": {
+      "unsigned_webhook": 400,
+      "unauthenticated_checkout": 401,
+      "unauthenticated_portal": 401,
+      "anonymous_private_launch_rpc": 401
+    },
+    "security_advisory_change": "No new warning or critical issue; existing leaked-password-protection warning remains.",
+    "note": "Deployment and authorization are verified. All payment scenarios were offline; no real checkout, payment, refund, subscription or membership was created during this rollout. Real payment, same-owner paid question read and revocation acceptance remain deferred until actual transactions exist."
   }
 }

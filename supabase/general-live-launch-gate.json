@@ -25,7 +25,7 @@
     "status": "authorized_with_live_e2e_deferred"
   },
   "production_observation": {
-    "website_public_premium_purchase_enabled": false,
+    "website_public_premium_purchase_enabled": true,
     "stripe_live_webhook_enabled": true,
     "stripe_live_webhook_event_count": 8,
     "signed_published_premium_questions": 1054,
@@ -36,7 +36,20 @@
     "premium_product_tax_code": "txcd_10000000",
     "gross_aud_prices_unchanged": true,
     "tax_invoice_preview_verified": true,
-    "tax_preview_is_real_payment_evidence": false
+    "tax_preview_is_real_payment_evidence": false,
+    "public_checkout_authorized": true,
+    "public_paid_fulfillment_authorized": true,
+    "subscriber_self_service_authorized": true,
+    "enabled_plan_ids": [
+      "general_pass_3d",
+      "general_premium_monthly",
+      "general_premium_annual"
+    ],
+    "deployment_commit": "2933aa3dd6e4df11546f27f00c370594513bcce3",
+    "website_deployment_run": 48576815694,
+    "live_checkout_edge_version": 14,
+    "live_webhook_edge_version": 32,
+    "live_customer_portal_edge_version": 3
   },
   "live_prices": [
     {
@@ -93,5 +106,5 @@
     "privacy_terms_refund_consent_reviewed": false,
     "rollback_and_monitoring_verified": false
   },
-  "note": "10 December 2026: the owner confirmed ROLY-POLIES PTY LTD ABN 63 619 779 378. Official ABN Lookup records GST registration from 1 February 2021, superseding the earlier non-GST assertion. Stripe AU registration is active; all three Premium products use the verified electronically supplied services code and existing inclusive prices. Non-charging AU invoice previews returned exact gross totals 299/999/7999 cents including tax 27/91/727; a hypothetical NZ preview returned 299 total and zero tax. Company identity/contact and ACN are saved; a fresh connected GetAccount read after the operator completed verification confirms zero due, overdue or pending-verification requirements, with charges and payouts enabled. The Live webhook has all eight configured events and production has 1054 signed published questions; these are setup facts, not payment acceptance. The owner launch authorization is recorded separately, with genuine payment/member-read/revocation acceptance deferred. Public Premium buying remains closed and the historical offline acceptance flags are retained; they must not be interpreted as current provider deployment status or a request for renewed launch permission."
+  "note": "10 December 2026: confirmed seller ROLY-POLIES PTY LTD, ABN 63 619 779 378, GST registered; fresh GetAccount shows zero due, overdue and pending-verification requirements. Public Premium purchases are now deployed at playviralquiz.com/plans.html after PR141 and successful exact-head billing/PostgreSQL CI. Production independently reports checkout, paid fulfillment and subscriber self-service authorized under operator_chat_20261210; all three exact plans are enabled. Checkout v14, webhook v32 and portal v3 are ACTIVE with exact source readback. Pages run48576815694 succeeded and browser selection/terms were checked. Actual paid-member acceptance remains explicitly deferred and unverified; historical top-level offline acceptance flags are not live deployment switches or a request for renewed permission."
 }
