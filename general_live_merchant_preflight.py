@@ -59,8 +59,8 @@ def evaluate_account_capabilities(provider: Mapping, gate: Mapping) -> dict:
         if gate.get(key) is not False:
             blockers.append("unexpected_live_switch_" + key)
     for p in gate.get("live_prices", []):
-        if not isinstance(p, Mapping) or p.get("active") is not False:
-            blockers.append("unexpected_active_premium_price")
+        if not isinstance(p, Mapping) or p.get("active") is not True:
+            blockers.append("unexpected_inactive_premium_price")
     if len(gate.get("live_prices", [])) != 3:
         blockers.append("incomplete_three_tier_prices")
     # These are separate and require transactional evidence, not account flags.
