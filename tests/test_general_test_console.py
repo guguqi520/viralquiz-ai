@@ -99,6 +99,9 @@ class GeneralTestConsoleTests(unittest.TestCase):
         self.assertIn('currentSessionToken()',SCRIPT)
         self.assertIn('"Authorization":"Bearer "+token',SCRIPT)
         self.assertIn('data?.production_membership_granted!==false',SCRIPT)
+        self.assertIn("data.test_candidate_eligible===true",SCRIPT)
+        self.assertIn("data.test_candidate_plan",SCRIPT)
+        self.assertIn("测试资格无效或已撤权",SCRIPT)
         self.assertIn('data?.production_checkout_enabled!==false',SCRIPT)
         self.assertNotIn('checkout.sessions.create',SCRIPT)
 
