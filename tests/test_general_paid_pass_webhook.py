@@ -62,7 +62,7 @@ class GeneralPaidPassWebhookTests(unittest.TestCase):
                       "general_test_paid_pass_reservation_matches",
                       "general_test_record_verified_paid_pass"):
             self.assertIn(value,ADAPTER)
-        self.assertIn('SUPABASE_SERVICE_ROLE_KEY',ADAPTER)
+        self.assertIn('privateServerKey()',ADAPTER)
         self.assertIn('SUPABASE_URL',ADAPTER)
         self.assertIn('general_pass_3d',PURE)
         self.assertIn('checkout.session.completed',PURE)
