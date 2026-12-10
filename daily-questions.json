@@ -1,59 +1,59 @@
 {
   "schema_version": 2,
-  "date": "2026-12-10",
-  "publication_id": "82e2963f554e7b5dc0ee2799",
+  "date": "2026-12-11",
+  "publication_id": "6f5bcc94828b17f098fc1176",
   "general": [
     [
-      "Of 31 tiles, 18 are blue, 16 are circles, and 9 are blue circles. How many tiles are blue or circles, but not both?",
-      "31块拼片中，18块是蓝色，16块是圆形，其中9块既是蓝色又是圆形。只有蓝色或圆形一种特征的拼片共有几块？",
+      "Two triangles plus one circle total 26. One triangle plus two circles total 16. Each shape has a fixed value. What is one triangle plus one circle?",
+      "两个三角形加一个圆的值为26，一个三角形加两个圆的值为16。每种图形的值固定。一个三角形加一个圆的值是多少？",
       [
+        "10|10",
         "14|14",
-        "13|13",
-        "20|20",
-        "16|16"
-      ],
-      3
-    ],
-    [
-      "Seven lights start off. Toggle lights [2, 4, 6], then [1, 7], then [3, 5, 6, 7]. Each toggle reverses a light's state. How many finish on?",
-      "7盏灯最初都关闭。依次切换灯[2, 4, 6]、[1, 7]、[3, 5, 6, 7]。切换一次就改变一次开关状态。最后有几盏灯亮着？",
-      [
-        "1|1",
-        "5|5",
-        "2|2",
-        "4|4"
+        "11|11",
+        "20|20"
       ],
       1
     ],
     [
-      "An arrow points southwest. Turn it 315 degrees clockwise, 315 degrees counterclockwise, then 45 degrees clockwise. Where does it point?",
-      "箭头最初朝西南。依次顺时针转315度、逆时针转315度、顺时针转45度，最后朝哪边？",
+      "Choose two different numbers from [3, 5, 12, 14, 16, 18]. How many unordered pairs have a sum of 21? Count each pair only once.",
+      "从[3, 5, 12, 14, 16, 18]中选两个不同的数，有多少组数的和等于21？每组只算一次，不区分先后。",
       [
-        "south|南",
-        "southeast|东南",
-        "west|西",
-        "northwest|西北"
-      ],
-      2
-    ],
-    [
-      "An integer code is between 56 and 73, inclusive. Dividing it by 7 leaves remainder 3; dividing it by 5 leaves remainder 1. What is the code?",
-      "一个整数密码在56到73之间（含两端）。它除以7余3，除以5余1。密码是多少？",
-      [
-        "66|66",
-        "61|61",
-        "68|68",
-        "71|71"
+        "2|2",
+        "3|3",
+        "0|0",
+        "1|1"
       ],
       0
     ],
     [
-      "Cards read [8, 3, 6, 5, 1, 7] from left to right. Move the leftmost card to the right end once, then reverse the whole row. Which number is in position 3 from the left?",
-      "卡片从左到右为[8, 3, 6, 5, 1, 7]。把最左边的卡片移到最右边，重复1次，再将整排倒序。从左数第3张是什么数字？",
+      "A rectangular grid has 6 rows and 9 columns of unit squares. How many squares of all sizes have edges along the grid lines?",
+      "一个方格网有6行、9列单位小方格。沿网格线一共能数出多少个不同大小的正方形？",
       [
-        "6|6",
-        "7|7",
+        "152|152",
+        "154|154",
+        "151|151",
+        "148|148"
+      ],
+      1
+    ],
+    [
+      "A robot travels from (0,0) to (4,5), moving one square right or up each step. It cannot visit (3,3). How many routes are possible?",
+      "机器人从(0,0)走到(4,5)，每步只能向右或向上走一格，不能经过(3,3)。共有多少条路线？",
+      [
+        "71|71",
+        "66|66",
+        "65|65",
+        "62|62"
+      ],
+      1
+    ],
+    [
+      "Seven lights start off. Toggle lights [2, 3, 5, 6], then [2, 5, 7], then [3, 5, 6, 7]. Each toggle reverses a light's state. How many finish on?",
+      "7盏灯最初都关闭。依次切换灯[2, 3, 5, 6]、[2, 5, 7]、[3, 5, 6, 7]。切换一次就改变一次开关状态。最后有几盏灯亮着？",
+      [
+        "0|0",
         "3|3",
+        "4|4",
         "1|1"
       ],
       3
@@ -61,74 +61,68 @@
   ],
   "general_explanations": [
     [
-      "Blue-only tiles: 18-9=9. Circle-only tiles: 16-9=7. Add to get 16.",
-      "仅蓝色有18-9=9块，仅圆形有16-9=7块，相加为16块。"
+      "Add the two equations: three of each shape total 42. Divide by 3 to get 14.",
+      "把两个等式相加，三个三角形加三个圆等于42，再除以3，得到14。"
     ],
     [
-      "A light finishes on exactly when it is toggled an odd number of times. Counting those lights gives 5.",
-      "被切换奇数次的灯最后亮着，被切换偶数次的灯最后关闭。统计后共有5盏灯亮着。"
+      "The matching pairs are 3+18; 5+16, giving 2 pairs.",
+      "符合条件的组合为3+18; 5+16，共有2组。"
     ],
     [
-      "Clockwise turns add and counterclockwise turns subtract. The net turn is 45 degrees, so the final direction is west.",
-      "顺时针加、逆时针减，总转角为45度，因此最后朝西。"
+      "For each side length k, count (6-k+1) × (9-k+1) placements, then add all side lengths to get 154.",
+      "边长为k的正方形有(6-k+1)×(9-k+1)个，将所有可行边长的数量相加，得到154个。"
     ],
     [
-      "Check integers in the stated interval against both remainder conditions. Only 66 satisfies both.",
-      "逐个检查范围内的整数，只有66同时满足两个余数条件。"
+      "There are 126 unrestricted routes. Exactly 60 pass through the blocked point. Subtract to get 66.",
+      "不设障碍时有126条路线，其中60条经过禁行点，相减后为66条。"
     ],
     [
-      "After moving and reversing, the row is 8, 7, 1, 5, 6, 3. Position 3 contains 1.",
-      "移动再倒序后依次为8, 7, 1, 5, 6, 3，所以第3张是1。"
+      "A light finishes on exactly when it is toggled an odd number of times. Counting those lights gives 1.",
+      "被切换奇数次的灯最后亮着，被切换偶数次的灯最后关闭。统计后共有1盏灯亮着。"
     ]
   ],
   "verification_specs": [
     {
-      "kind": "sets",
+      "kind": "balance",
       "parameters": [
-        31,
-        18,
+        12,
+        2
+      ]
+    },
+    {
+      "kind": "pairs",
+      "parameters": [
+        21,
+        3,
+        5,
+        12,
+        14,
         16,
+        18
+      ]
+    },
+    {
+      "kind": "squares",
+      "parameters": [
+        6,
         9
+      ]
+    },
+    {
+      "kind": "grid",
+      "parameters": [
+        4,
+        5,
+        3,
+        3
       ]
     },
     {
       "kind": "toggles",
       "parameters": [
-        42,
-        65,
+        54,
+        82,
         116
-      ]
-    },
-    {
-      "kind": "rotation",
-      "parameters": [
-        5,
-        7,
-        7,
-        1
-      ]
-    },
-    {
-      "kind": "remainders",
-      "parameters": [
-        66,
-        7,
-        5,
-        56,
-        73
-      ]
-    },
-    {
-      "kind": "queue",
-      "parameters": [
-        1,
-        3,
-        8,
-        3,
-        6,
-        5,
-        1,
-        7
       ]
     }
   ]

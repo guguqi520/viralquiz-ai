@@ -67,6 +67,67 @@
         "卡片从左到右为836517把最左边的卡片移到最右边重复1次再将整排倒序从左数第3张是什么数字"
       ],
       "content_sha256": "d2537db1d5574aa0e2fe8b25f3b101b67539bc788e9160a8b34a5ae6c9debdaf"
+    },
+    "2026-12-11": {
+      "publication_id": "6f5bcc94828b17f098fc1176",
+      "specs": [
+        {
+          "kind": "balance",
+          "parameters": [
+            12,
+            2
+          ]
+        },
+        {
+          "kind": "pairs",
+          "parameters": [
+            21,
+            3,
+            5,
+            12,
+            14,
+            16,
+            18
+          ]
+        },
+        {
+          "kind": "squares",
+          "parameters": [
+            6,
+            9
+          ]
+        },
+        {
+          "kind": "grid",
+          "parameters": [
+            4,
+            5,
+            3,
+            3
+          ]
+        },
+        {
+          "kind": "toggles",
+          "parameters": [
+            54,
+            82,
+            116
+          ]
+        }
+      ],
+      "stems": [
+        "twotrianglesplusonecircletotal26onetriangleplustwocirclestotal16eachshapehasafixedvaluewhatisonetriangleplusonecircle",
+        "两个三角形加一个圆的值为26一个三角形加两个圆的值为16每种图形的值固定一个三角形加一个圆的值是多少",
+        "choosetwodifferentnumbersfrom3512141618howmanyunorderedpairshaveasumof21counteachpaironlyonce",
+        "从3512141618中选两个不同的数有多少组数的和等于21每组只算一次不区分先后",
+        "arectangulargridhas6rowsand9columnsofunitsquareshowmanysquaresofallsizeshaveedgesalongthegridlines",
+        "一个方格网有6行9列单位小方格沿网格线一共能数出多少个不同大小的正方形",
+        "arobottravelsfrom00to45movingonesquarerightorupeachstepitcannotvisit33howmanyroutesarepossible",
+        "机器人从00走到45每步只能向右或向上走一格不能经过33共有多少条路线",
+        "sevenlightsstartofftogglelights2356then257then3567eachtogglereversesalightsstatehowmanyfinishon",
+        "7盏灯最初都关闭依次切换灯23562573567切换一次就改变一次开关状态最后有几盏灯亮着"
+      ],
+      "content_sha256": "1471eeba9931ab8c55254c80de8d31ded55f3dd02fe7f47da2aed01733145118"
     }
   }
 }

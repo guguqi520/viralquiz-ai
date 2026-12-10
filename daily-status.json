@@ -1,23 +1,23 @@
 {
   "schema_version": 2,
   "status": "published",
-  "date": "2026-12-10",
-  "published_at": "2026-12-10T13:54:30.606990+00:00",
-  "publication_id": "82e2963f554e7b5dc0ee2799",
+  "date": "2026-12-11",
+  "published_at": "2026-12-10T17:47:58.228931+00:00",
+  "publication_id": "6f5bcc94828b17f098fc1176",
   "counts": {
     "general": 5
   },
   "bank_counts": {
-    "general": 34
+    "general": 39
   },
   "general_ids": [
-    "01e6b4c7f846cc18fe383f87",
-    "0f602514b13b7dab6a77a5ef",
-    "1ad905c794201fadb6e1c9a0",
-    "d388537ef7f491aecd42a438",
-    "9ba82f0b5720d5e2a1e1ce07"
+    "a91698d4135eecfc6a7cb3b2",
+    "519a9e879fafe9008916f2f9",
+    "142517e3bfdc3511abb1f0de",
+    "c791d4629dc5dc5ecbcf42bd",
+    "023c155a2f42c08c7369376f"
   ],
-  "content_sha256": "d2537db1d5574aa0e2fe8b25f3b101b67539bc788e9160a8b34a5ae6c9debdaf",
+  "content_sha256": "1471eeba9931ab8c55254c80de8d31ded55f3dd02fe7f47da2aed01733145118",
   "generation": {
     "method": "verified-procedural-v1",
     "external_api_calls": 0,
