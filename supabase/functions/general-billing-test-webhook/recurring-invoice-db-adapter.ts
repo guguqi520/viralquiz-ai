@@ -1,3 +1,4 @@
+import {privateServerKey} from "./private-server-key.ts";
 // Restricted service-role TEST invoice ledger, called only after Stripe
 // signature verification and fresh Stripe evidence verification.
 import type {RecurringTestLedger} from "./recurring-invoice-ingestion.ts";
@@ -6,7 +7,7 @@ const ORIGIN="https://trfnodkchvztuomvvtkm.supabase.co";
 const UID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 async function post(fn:string,params:Record<string,unknown>):Promise<unknown>{
  const base=Deno.env.get("SUPABASE_URL")??"";
- const key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")??"";
+ const key=privateServerKey();
  if(base!==ORIGIN||key.length<24)
   throw new Error("Invalid private TEST invoice ledger destination");
  const r=await fetch(base+"/rest/v1/rpc/"+fn,{
