@@ -10,16 +10,14 @@ EDGE=(ROOT/"supabase/functions/general-live-webhook/index.ts").read_text()
 CI=(ROOT/".github/workflows/general-billing-contract.yml").read_text()
 class LiveChargeSnapshotGuard(unittest.TestCase):
  def test_refund_matches_signed_snapshot_to_current_charge(self):
-  for needle in (
-   'source.object!=="charge"',
-   'source.livemode!==true',
-   'signedCustomer!==id(charge.customer,"cus_")',
-   'signedIntent!==id(charge.payment_intent,"pi_")',
-   'source.refunded!==true||charge.refunded!==true',
-   'amount<=0||!Number.isSafeInteger(charge.amount_refunded)',
-   'charge.amount_refunded<amount||charge.amount_refunded>charge.amount',
-   'Refund event or settled charge does not match',
-  ):self.assertIn(needle,EDGE)
+  self.assertIn('import {matchingRefundSnapshot} from "./refund-snapshot.ts"',EDGE)
+  self.assertIn('matchingRefundSnapshot(source,charge)',EDGE)
+  self.assertIn('Refund event or settled charge does not match',EDGE)
+  s=(ROOT/"supabase/functions/general-live-webhook/refund-snapshot.ts").read_text()
+  for needle in ('s.id!==c.id','sc!==cc','si!==ci',
+                 'b<a||b>total||a>total',
+                 's.refunded===(a===total)','c.refunded===(b===total)'):
+   self.assertIn(needle,s)
  def test_dispute_is_current_confirmed_transaction_not_stale_event(self):
   for needle in (
    'const dispute=await stripe.disputes.retrieve(disputeId)',

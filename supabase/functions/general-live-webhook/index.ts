@@ -2,6 +2,7 @@ import Stripe from "npm:stripe@22.0.0";
 const ACCOUNT="acct_1Ujciy6Y3OnFo1tH";
 const BASE="https://trfnodkchvztuomvvtkm.supabase.co";
 import {directLiveEvent,readSignedBody} from "./transport.ts";
+import {matchingRefundSnapshot} from "./refund-snapshot.ts";
 const reply=(message:string,status:number)=>{ if(status>=400) console.error("VQ_WEBHOOK_DIAGNOSTIC_STATUS",status,message); return new Response(message,{status,headers:{"Content-Type":"text/plain","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}}); };
 function dbKey(){
  try{const o=JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS")??"{}");if(typeof o.default==="string"&&o.default.startsWith("sb_secret_"))return o.default;}catch{}
@@ -250,16 +251,9 @@ Deno.serve(async(req:Request)=>{
    // The signed event snapshot AND current provider state must point to the
    // same charge/refund/dispute. Do not revoke from a stale or mismatched event.
    if(event.type==="charge.refunded"){
-     const signedCustomer=id(source.customer,"cus_");
-     const signedIntent=id(source.payment_intent,"pi_");
-     const amount=source.amount_refunded;
-     if(source.object!=="charge"||source.livemode!==true||
-        signedCustomer!==id(charge.customer,"cus_")||
-        signedIntent!==id(charge.payment_intent,"pi_")||
-        source.refunded!==true||charge.refunded!==true||
-        typeof amount!=="number"||!Number.isSafeInteger(amount)||
-        amount<=0||!Number.isSafeInteger(charge.amount_refunded)||
-        charge.amount_refunded<amount||charge.amount_refunded>charge.amount)
+     // Stripe emits charge.refunded for partial AND full refunds; refunded
+     // boolean means fully refunded only. Reconcile current cumulative amount.
+     if(!matchingRefundSnapshot(source,charge))
        return reply("Refund event or settled charge does not match",503);
    }else{
      const disputeId=id(source.id,"dp_");
