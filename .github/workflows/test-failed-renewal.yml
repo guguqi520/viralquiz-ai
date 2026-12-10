@@ -1,0 +1,27 @@
+name: Verify Stripe TEST failed renewal safely
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/functions/general-billing-test-webhook/index.ts'
+      - 'supabase/functions/general-billing-test-webhook/failed-renewal-policy.ts'
+      - 'tests/test_failed_renewal_policy.ts'
+      - '.github/workflows/test-failed-renewal.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verified-renewal-policy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Verify renewal failure remains TEST only and is fail closed
+        run: |
+          deno check supabase/functions/general-billing-test-webhook/index.ts
+          deno test --no-remote tests/test_failed_renewal_policy.ts
