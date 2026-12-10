@@ -1,3 +1,4 @@
+import {readBoundedCheckoutBody} from "./bounded-body.ts";
 import Stripe from "npm:stripe@22.0.0";
 const BASE="https://trfnodkchvztuomvvtkm.supabase.co";
 const ORIGIN="https://playviralquiz.com";
@@ -32,11 +33,9 @@ Deno.serve(async(req:Request)=>{
  if(req.method!=="POST")return answer(405,"method_not_allowed");
  const token=(req.headers.get("authorization")??"").replace(/^Bearer /,"");
  if(token.length<20||token.length>8192||token.split(".").length!==3)return answer(401,"login_required");
- let body:unknown;
- try{const s=await req.text();if(s.length>1024)return answer(413,"request_too_large");body=JSON.parse(s);}
- catch{return answer(400,"invalid_payload")}
- if(!body||typeof body!=="object"||Array.isArray(body))return answer(400,"invalid_payload");
- const data=body as Record<string,unknown>;
+ const parsed=await readBoundedCheckoutBody(req);
+ if(!parsed.ok)return answer(parsed.status,parsed.reason);
+ const data=parsed.value;
  if(Object.keys(data).length!==1||typeof data.plan_id!=="string"||!Object.hasOwn(PRICES,data.plan_id))
   return answer(400,"invalid_plan");
  let user:{id:string;email:string};
