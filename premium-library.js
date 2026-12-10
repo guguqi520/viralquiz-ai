@@ -3,7 +3,7 @@ const BASE="https://trfnodkchvztuomvvtkm.supabase.co";
 const PUB="sb_publishable_y7LQ7UOlEN2Iwi_PD_7stg_julwZr0i";
 const el=id=>document.getElementById(id);
 let lang=localStorage.getItem("vq2lang")==="1"?"zh":"en",ids=[],position=0,score=0,working=false,clock=null,seconds=45,answered=false,currentQuestion=null;
-const tempoPolicy=window.VQPremiumTempo;
+const tempoPolicy=typeof window==="undefined"?null:window.VQPremiumTempo;
 let tempo=tempoPolicy?.initial();
 let activeDeadline=45;
 const copy=(en,zh)=>lang==="zh"?zh:en;
