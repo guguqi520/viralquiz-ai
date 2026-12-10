@@ -106,8 +106,15 @@ Deno.serve(async(req:Request)=>{
     customer=id(paid.customer,"cus_");
     const rec=paid as unknown as {parent?:{subscription_details?:{subscription?:unknown}},subscription?:unknown};
     subscription=id(rec.parent?.subscription_details?.subscription??rec.subscription,"sub_");
+    // Require the COMPLETE, one-item standard renewal invoice. A truncated
+    // line page, extra adjustment, multiple quantities or credit-paid
+    // invoice is not enough to authorize one ordinary Premium period.
     const lines=paid.lines?.data??[];
-    if(lines.length!==1)return reply("Ambiguous invoice line items",503);
+    if(paid.lines?.has_more!==false||lines.length!==1||
+       lines[0].quantity!==1||lines[0].currency!=="aud"||
+       !Number.isSafeInteger(lines[0].amount)||lines[0].amount<=0||
+       paid.currency!=="aud"||paid.amount_remaining!==0)
+      return reply("Invoice line coverage or paid amount not independently verified",503);
     const line=lines[0] as unknown as {pricing?:{price_details?:{price?:string|{id?:string}}}};
     const priceValue=line.pricing?.price_details?.price;
     const verifiedPrice=typeof priceValue==="string"?priceValue:priceValue?.id;
@@ -116,7 +123,12 @@ Deno.serve(async(req:Request)=>{
     plan=price==="price_1Ukjbn6Y3OnFo1tHtILgD77t"?"general_premium_monthly":
       price==="price_1Ukjbp6Y3OnFo1tHLn93KS8w"?"general_premium_annual":null;
     from=lines[0].period?.start??0;to=lines[0].period?.end??0;
-    if(!customer||!subscription||!plan||!from||!to||to<=from)return reply("Invoice evidence incomplete",503);
+    const exactAmount=plan==="general_premium_monthly"?999:
+      plan==="general_premium_annual"?7999:0;
+    if(!customer||!subscription||!plan||!from||!to||to<=from||
+       paid.amount_paid!==exactAmount||paid.total!==exactAmount||
+       lines[0].amount!==exactAmount)
+      return reply("Invoice evidence incomplete or amount adjusted",503);
     const sub=await stripe.subscriptions.retrieve(subscription);
     if(sub.livemode!==true||sub.customer!==customer)return reply("Subscription customer mismatch",503);
    }else{
