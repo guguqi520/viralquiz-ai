@@ -22,6 +22,7 @@ import {recordVerifiedGeneralTestCancellation} from "./recurring-cancellation-in
 import {makeCancellationStripeReads} from "./recurring-cancellation-stripe-adapter.ts";
 import {makeCancellationLedger} from "./recurring-cancellation-db-adapter.ts";
 import {verifyFailedRenewal} from "./failed-renewal-policy.ts";
+import {privateServerKey} from "./private-server-key.ts";
 import {reconcileSubscriptionNegative} from "./subscription-negative-handler.ts";
 
 const cryptoProvider = Stripe.createSubtleCryptoProvider();
@@ -117,9 +118,15 @@ Deno.serve(async (req: Request) => {
   // Never operate on 18+, general subscriptions, refunds or live payments.
   // The Stripe event is signed above; payment and ownership facts are
   // retrieved again from Stripe TEST API before attempting a private write.
+  // Route by the authenticated signed Checkout snapshot's mode.
+  // Subscription checkout events must never enter the one-time pass writer.
+  // Their paid invoice is independently processed by invoice.paid.
+  const checkoutMode=event.type==="checkout.session.completed"?
+    (event.data?.object as {mode?:unknown})?.mode:null;
   if (Deno.env.get("GENERAL_TEST_PAID_PASS_INGEST_ENABLED") === "true" &&
       decision === "test_billing_event_unprocessed" &&
-      event.type === "checkout.session.completed") {
+      event.type === "checkout.session.completed" &&
+      checkoutMode==="payment") {
     const obj=event.data?.object as {id?:unknown};
     const sessionId=typeof obj?.id==="string"?obj.id:"";
     const stripe=new Stripe(key);
@@ -133,6 +140,12 @@ Deno.serve(async (req: Request) => {
     // verified TEST receipt. No course entitlements are ever granted here.
     return paidPassHttpResponse(receipt,headers);
   }
+
+  // An initial subscription checkout is only a reservation/binding signal,
+  // never proof of a paid invoice; keep retry semantics until invoice is durably
+  // verified. Do not silently acknowledge an unrecorded checkout.
+  if(event.type==="checkout.session.completed"&&checkoutMode==="subscription")
+    return new Response("Subscription Checkout awaits verified invoice",{status:503,headers});
 
   // MONTHLY/ANNUAL TEST invoices: only accept a Stripe-signed invoice.paid,
   // re-retrieve the entire invoice/payment chain and commit a private
@@ -251,7 +264,7 @@ Deno.serve(async (req: Request) => {
       const product=typeof item.price.product==="string"?item.price.product:item.price.product.id;
       const client=await (async()=>{
         const root=Deno.env.get("SUPABASE_URL")??"";
-        const secret=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")??"";
+        const secret=privateServerKey();
         if(root!=="https://trfnodkchvztuomvvtkm.supabase.co"||secret.length<24)
           throw Error("Restricted database unavailable");
         const response=await fetch(root+"/rest/v1/rpc/general_test_bound_user_for_customer",{
