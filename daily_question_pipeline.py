@@ -589,6 +589,14 @@ def approved_review(generation_id: str, blind_id: str, editorial_id: str,
     return evidence
 
 
+def batch_rejection_code(reasons: Counter, fallback: str) -> str:
+    """Persist the most frequent fixed reason from one batch, with stable ties."""
+    if not reasons:
+        return fallback
+    code = min(reasons, key=lambda value: (-reasons[value], value == "editorial_rejected", value))
+    return "rejected_" + code
+
+
 class DailyPipeline:
     def __init__(self, gateway, ai, root: Path = ROOT, clock=time.monotonic):
         self.gateway, self.ai, self.root, self.clock = gateway, ai, root, clock
@@ -655,7 +663,8 @@ class DailyPipeline:
                     except (ValueError, TypeError):
                         rejected["structure"] += 1
                 if not structurally_valid:
-                    self._record(day, tier, batch_key, len(candidates), "structure_or_duplicate")
+                    self._record(day, tier, batch_key, len(candidates),
+                        batch_rejection_code(rejected - rejection_before, "structure_or_duplicate"))
                     continue
                 blind_body, blind_id = self.ai.invoke("blind", tier, api_payload(
                     BLIND_INSTRUCTIONS, quality.blind_review_input(structurally_valid),
@@ -666,7 +675,8 @@ class DailyPipeline:
                     if not blind[row["id"]]["passed"]:
                         rejected.update(blind[row["id"]]["reason_codes"])
                 if not solved:
-                    self._record(day, tier, batch_key, len(candidates), "blind_solver_rejected")
+                    self._record(day, tier, batch_key, len(candidates),
+                        batch_rejection_code(rejected - rejection_before, "blind_solver_rejected"))
                     continue
                 reviewed_body, editorial_id = self.ai.invoke("editorial", tier, api_payload(
                     EDITORIAL_INSTRUCTIONS, quality.editorial_review_input(solved),
@@ -692,7 +702,9 @@ class DailyPipeline:
                         rejected["publication_" + outcome["reason"]] += 1
                     else:
                         raise PipelinePaused("publication_" + str(outcome.get("reason", "failed")))
-                self._record(day, tier, batch_key, len(candidates) - accepted_now, "quality_replenishment")
+                attempt_code = ("quality_replenishment" if accepted_now else
+                    batch_rejection_code(rejected - rejection_before, "quality_replenishment"))
+                self._record(day, tier, batch_key, len(candidates) - accepted_now, attempt_code)
             except quality.QualityError as error:
                 # QualityError codes are fixed identifiers, never candidate or review text.
                 code = "quality_" + error.code
