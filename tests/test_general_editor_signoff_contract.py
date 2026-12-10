@@ -72,6 +72,15 @@ class VerifiedPremiumEditorialSignoffTests(unittest.TestCase):
         self.assertIn("Bad: unsigned batch became approved",probe)
         self.assertIn("Bad: empty batch was accepted",probe)
 
+    def test_private_queue_uses_caller_rls_and_has_no_answer_data(self):
+        sql=MIGRATION.read_text(encoding="utf-8")
+        self.assertIn("CREATE VIEW general_content.editorial_review_queue_v1",sql)
+        self.assertIn("security_invoker=true",sql)
+        self.assertIn("current_snapshot_sha256",sql)
+        self.assertIn("machine_preflight_clear",sql)
+        self.assertIn("REVOKE ALL ON general_content.editorial_review_queue_v1",sql)
+        self.assertNotIn("GRANT SELECT",sql)
+
     def test_probe_is_rollback_only_and_cannot_approve(self):
         sql=PROBE.read_text(encoding="utf-8")
         self.assertTrue(sql.rstrip().endswith("ROLLBACK;"))
