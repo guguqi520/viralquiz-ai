@@ -13,6 +13,7 @@ on:
       - 'supabase/functions/general-premium-content-read/**'
       - 'supabase/functions/general-billing-test-readiness/**'
       - 'supabase/functions/general-billing-test-webhook/**'
+      - 'supabase/functions/general-live-checkout/**'
   workflow_dispatch:
 
 permissions:
@@ -51,6 +52,28 @@ jobs:
             echo "General TEST webhook failed to reject unsigned activity safely."
             exit 1
           fi
+
+      - name: Verify LIVE checkout rejects anonymous and forged callers
+        env:
+          LIVE_CHECKOUT_URL: https://trfnodkchvztuomvvtkm.supabase.co/functions/v1/general-live-checkout
+        run: |
+          set -euo pipefail
+          for mode in anonymous forged; do
+            args=()
+            if [[ "$mode" == forged ]]; then
+              args=(-H "Authorization: Bearer forged.invalid.token")
+            fi
+            code="$(curl --silent --show-error --connect-timeout 10 --max-time 20 \
+              -o /dev/null -w '%{http_code}' -X POST \
+              -H 'Content-Type: application/json' \
+              -H 'Origin: https://playviralquiz.com' \
+              "${args[@]}" --data '{"plan_id":"general_pass_3d"}' "$LIVE_CHECKOUT_URL")"
+            echo "LIVE checkout $mode HTTP $code"
+            if [[ "$code" != "401" && "$code" != "403" ]]; then
+              echo "LIVE checkout did not reject an unauthenticated caller."
+              exit 1
+            fi
+          done
 
       - name: Check checkout recovery rejects anonymous and fake sessions
         env:
