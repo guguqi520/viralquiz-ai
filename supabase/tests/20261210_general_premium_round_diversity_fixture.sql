@@ -55,7 +55,7 @@ INSERT INTO general_billing.fixture_entitlements
 INSERT INTO general_content.questions
  (question_id,question_en,question_zh,audience,editorial_status,reviewed_at)
 SELECT
- format('gq-fixture-%s-%s',cat.ordinality,n),
+ format('gq-fixture-%s-%s',cat.category,n),
  format('For %s puzzle variant %s, choose the correct answer',cat.category,n),
  format('测试 %s 题目 %s',cat.category,n),
  'general','approved',now()
