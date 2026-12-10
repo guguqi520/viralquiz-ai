@@ -42,7 +42,8 @@ def validate_general_publication(root: Path, status: dict) -> None:
             or daily.get("publication_id") != identifier):
         raise ValueError("General daily publication identifier mismatch")
     rows = daily.get("general")
-    current = bank.get("questions") if isinstance(bank, dict) and bank.get("source") == "openai" else None
+    current = bank.get("questions") if isinstance(bank, dict) and bank.get("source") in (
+        "openai", "mixed-reviewed-general") else None
     if not isinstance(rows, list) or len(rows) != 5 or not isinstance(current, list):
         raise ValueError("Invalid general-only daily questions or published bank")
     ids = status.get("general_ids")
@@ -70,3 +71,8 @@ def validate_general_publication(root: Path, status: dict) -> None:
                 raise ValueError("Repeated general daily answer option")
         if q not in current or general_audience_issue(q) or general_reasoning_issue(q):
             raise ValueError("Unpublished or unsuitable general daily question")
+    # New procedural rounds carry replayable specifications and independent
+    # solutions. A changed question/key cannot pass on metadata alone.
+    if "generation" in status or "verification_specs" in daily:
+        from general_daily_generator import verify_publication
+        verify_publication(daily, status)

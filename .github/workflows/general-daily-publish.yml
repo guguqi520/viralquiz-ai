@@ -1,0 +1,77 @@
+name: Publish five independently solved daily brain challenges
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/general-daily-publish.yml'
+      - 'general_daily_generator.py'
+      - 'general_daily_publication.py'
+  schedule:
+    # Shared daily round boundary; no location is shown to players.
+    - cron: '17 16 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: viralquiz-general-daily-publication
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && vars.GENERAL_DAILY_PUBLICATION_PAUSED != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    outputs:
+      commit: ${{ steps.publish.outputs.commit }}
+    steps:
+      - name: Check out the current published source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Verify answers, duplicate rejection and idempotence offline
+        run: python -m unittest tests.test_general_daily_generator tests.test_daily_workflow_contract -v
+      - name: Generate and verify five new general puzzles
+        id: publish
+        run: |
+          set -euo pipefail
+          # This path has no API credentials or paid calls. Existing project
+          # API reservations and limits remain untouched.
+          python general_daily_generator.py publish
+          python general_daily_generator.py verify
+          node tests/general_daily_publication_test.cjs
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git fetch origin main
+          if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
+            echo 'Source changed during generation; refusing stale publication.'
+            exit 1
+          fi
+          git add -- ai-questions.json daily-questions.json daily-status.json .general-daily-state/history.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'Publish five newly verified general daily puzzles'
+            git push origin HEAD:main
+          fi
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+  # GITHUB_TOKEN commits do not trigger push workflows. Calling Pages directly
+  # also retries a previously committed publication whose deployment failed.
+  deploy:
+    needs: publish
+    if: needs.publish.outputs.commit != ''
+    uses: ./.github/workflows/pages.yml
+    with:
+      expected_commit: ${{ needs.publish.outputs.commit }}
+    permissions:
+      contents: read
+      actions: read
+      pages: write
+      id-token: write

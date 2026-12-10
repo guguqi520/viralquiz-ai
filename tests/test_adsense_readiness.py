@@ -31,7 +31,8 @@ class AdsenseReadinessTests(unittest.TestCase):
         self.assertIn("GitHub issues are public",contact)
         self.assertIn("viralquizai@gmail.com",contact)
         self.assertEqual(config["sponsorship"]["contact_url"],"")
-        self.assertFalse(config["support"]["enabled"])
+        self.assertFalse(config["sponsorship"]["enabled"])
+        self.assertTrue(config["support"]["enabled"])
         self.assertFalse(config["adsense"]["enabled"])
     def test_unverified_approval_or_wrong_ads_txt_fails_closed(self):
         with tempfile.TemporaryDirectory() as d:

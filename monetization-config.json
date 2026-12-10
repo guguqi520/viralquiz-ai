@@ -7,16 +7,16 @@
     "cmp_ready": false
   },
   "support": {
-    "enabled": false,
-    "url": "",
+    "enabled": true,
+    "url": "https://buy.stripe.com/dRmaEQeS31778Hoa3K2sM00",
     "provider": "stripe",
-    "status": "paused_pending_explicit_live_payment_authorization",
+    "status": "active_optional_one_time_support",
     "currency": "AUD",
     "amount": 5,
-    "description": "Optional supporter tips are paused; no payment link is presented while live payments are disabled."
+    "description": "Optional one-time A$5 support for the free quiz section. No Premium access, subscription, goods or additional benefits."
   },
   "sponsorship": {
-    "enabled": true,
+    "enabled": false,
     "contact_url": ""
   }
 }

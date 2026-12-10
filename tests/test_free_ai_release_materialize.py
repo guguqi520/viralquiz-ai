@@ -47,6 +47,21 @@ class MaterializeTests(unittest.TestCase):
             materialize(self.out, self.dest, self.repo, self.sha, "2026-12-09", True)
         self.assertFalse(self.dest.exists())
 
+    def test_mixed_bank_cannot_be_relabelled_openai_by_old_bundle(self):
+        (self.repo / "ai-questions.json").write_text(json.dumps({
+            "source":"mixed-reviewed-general","questions":[]}))
+        with self.assertRaisesRegex(ValueError,"provenance differs"):
+            materialize(self.out,self.dest,self.repo,self.sha,"2026-12-09",True)
+        self.assertFalse(self.dest.exists())
+        packet=json.loads(self.out.read_text())
+        packet["public_ai_bank"]["source"]="mixed-reviewed-general"
+        self.out.write_text(json.dumps(packet))
+        digest=hashlib.sha256(self.out.read_bytes()).hexdigest()
+        materialize(self.out,self.dest,self.repo,digest,"2026-12-09",True,
+                    "2026-12-09T04:00:00+00:00")
+        self.assertEqual(json.loads((self.dest/"ai-questions.json").read_text())["source"],
+                         "mixed-reviewed-general")
+
     def test_earlier_release_day_and_public_output_blocked(self):
         with self.assertRaisesRegex(ValueError, "predate"):
             materialize(self.out, self.dest, self.repo, self.sha, "2026-12-08", True)

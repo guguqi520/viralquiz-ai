@@ -52,7 +52,7 @@ def _rows(root: Path):
     ai=json.loads(read("ai-questions.json"))
     if not isinstance(base,list) or not isinstance(featured,list) or not isinstance(ai,dict):
         raise ValueError("Invalid free catalog source")
-    if ai.get("source")!="openai" or not isinstance(ai.get("questions"),list):
+    if ai.get("source") not in ("openai", "mixed-reviewed-general") or not isinstance(ai.get("questions"),list):
         raise ValueError("Unverified published free AI catalog")
     groups=[]
     non_scored_count=0
@@ -73,7 +73,8 @@ def _rows(root: Path):
             raise ValueError("Unexpected scored public category")
         groups.append((group["id"],group["q"],"published_base"))
     groups.append(("featured",featured,"published_featured"))
-    groups.append(("ai",ai["questions"],"published_ai"))
+    groups.append(("ai",ai["questions"],
+                   "published_mixed_general" if ai["source"] == "mixed-reviewed-general" else "published_ai"))
     return groups,non_scored_count
 
 

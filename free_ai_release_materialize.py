@@ -81,11 +81,13 @@ def materialize(bundle: Path, output: Path, root: Path, expected_sha256: str,
     new = pending.get("general")
     if not isinstance(new, list) or len(new) != 5:
         raise ValueError("Expected five general questions")
-    if bank.get("source") != "openai" or not isinstance(bank.get("questions"), list):
+    if bank.get("source") not in ("openai", "mixed-reviewed-general") or not isinstance(bank.get("questions"), list):
         raise ValueError("Invalid public bank")
     current = json.loads((root / "ai-questions.json").read_text(encoding="utf-8"))
-    if current.get("source") != "openai" or not isinstance(current.get("questions"), list):
+    if current.get("source") not in ("openai", "mixed-reviewed-general") or not isinstance(current.get("questions"), list):
         raise ValueError("Invalid current published AI bank")
+    if bank["source"] != current["source"]:
+        raise ValueError("Candidate provenance differs from current main; regenerate review")
     if bank["questions"] != current["questions"] + new:
         raise ValueError("Candidate bank differs from current main; regenerate review")
     known = free_inventory(root)

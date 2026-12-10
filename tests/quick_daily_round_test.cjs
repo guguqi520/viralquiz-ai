@@ -40,7 +40,7 @@ vm.runInContext(fs.readFileSync(path.join(root,"ai.js"),"utf8"),sandbox);
 vm.runInContext(fs.readFileSync(path.join(root,"daily.js"),"utf8"),sandbox);
 const selector=vm.runInContext("dailyPublishedAIPicks",sandbox);
 const payload=JSON.parse(fs.readFileSync(path.join(root,"ai-questions.json"),"utf8"));
-assert.equal(payload.source,"openai");
+assert(["openai","mixed-reviewed-general"].includes(payload.source));
 const date="2026-12-09";
 const a=selector(payload.questions,date);
 const b=selector(payload.questions,date);
@@ -107,7 +107,7 @@ assert(!daily.slice(daily.indexOf("function dailyHomeMarkup(){"),daily.indexOf("
 assert(daily.includes("dailyPerthDay()"),"Daily selection must use the configured calendar date.");
 assert(daily.includes("dailyRefreshDate"),"Long-lived pages must refresh the daily date.");
 assert(!daily.slice(daily.indexOf("function dailyHomeMarkup(){"),daily.indexOf("function dailyRenderHome(){")).includes("newly generated"),"Do not explain AI generation status to players.");
-assert(daily.includes('response?.source!=="openai"'));
+assert(daily.includes('["openai","mixed-reviewed-general"].includes(response?.source)'));
 assert(!daily.slice(daily.indexOf("function dailyHomeMarkup(){"),daily.indexOf("function dailyRenderHome(){")).includes("published AI bank"),"Internal bank mechanics stay off the player page.");
 assert(daily.includes("quizClockStop();n=score=streak"));
 assert(!daily.includes("daily_ai.py run"));

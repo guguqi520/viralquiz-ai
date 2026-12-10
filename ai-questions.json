@@ -1,5 +1,5 @@
 {
-  "source": "openai",
+  "source": "mixed-reviewed-general",
   "questions": [
     [
       "Which planet is known as the Red Planet?",
@@ -319,8 +319,64 @@
         "Pink, brown, teal|粉、棕、青绿"
       ],
       0
+    ],
+    [
+      "Of 31 tiles, 18 are blue, 16 are circles, and 9 are blue circles. How many tiles are blue or circles, but not both?",
+      "31块拼片中，18块是蓝色，16块是圆形，其中9块既是蓝色又是圆形。只有蓝色或圆形一种特征的拼片共有几块？",
+      [
+        "14|14",
+        "13|13",
+        "20|20",
+        "16|16"
+      ],
+      3
+    ],
+    [
+      "Seven lights start off. Toggle lights [2, 4, 6], then [1, 7], then [3, 5, 6, 7]. Each toggle reverses a light's state. How many finish on?",
+      "7盏灯最初都关闭。依次切换灯[2, 4, 6]、[1, 7]、[3, 5, 6, 7]。切换一次就改变一次开关状态。最后有几盏灯亮着？",
+      [
+        "1|1",
+        "5|5",
+        "2|2",
+        "4|4"
+      ],
+      1
+    ],
+    [
+      "An arrow points southwest. Turn it 315 degrees clockwise, 315 degrees counterclockwise, then 45 degrees clockwise. Where does it point?",
+      "箭头最初朝西南。依次顺时针转315度、逆时针转315度、顺时针转45度，最后朝哪边？",
+      [
+        "south|南",
+        "southeast|东南",
+        "west|西",
+        "northwest|西北"
+      ],
+      2
+    ],
+    [
+      "An integer code is between 56 and 73, inclusive. Dividing it by 7 leaves remainder 3; dividing it by 5 leaves remainder 1. What is the code?",
+      "一个整数密码在56到73之间（含两端）。它除以7余3，除以5余1。密码是多少？",
+      [
+        "66|66",
+        "61|61",
+        "68|68",
+        "71|71"
+      ],
+      0
+    ],
+    [
+      "Cards read [8, 3, 6, 5, 1, 7] from left to right. Move the leftmost card to the right end once, then reverse the whole row. Which number is in position 3 from the left?",
+      "卡片从左到右为[8, 3, 6, 5, 1, 7]。把最左边的卡片移到最右边，重复1次，再将整排倒序。从左数第3张是什么数字？",
+      [
+        "6|6",
+        "7|7",
+        "3|3",
+        "1|1"
+      ],
+      3
     ]
   ],
   "version": "3.5",
-  "updated": "2026-12-07"
+  "updated": "2026-12-07",
+  "source_note": "Previously reviewed OpenAI questions plus independently solved procedural general puzzles."
 }

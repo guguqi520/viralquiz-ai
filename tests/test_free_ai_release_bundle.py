@@ -66,6 +66,18 @@ class ReviewBundleTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "checks incomplete"):
                 release_bundle(self.draft, self.review, self.out, self.repo)
 
+    def test_mixed_general_provenance_is_preserved_without_approval_bypass(self):
+        (self.repo / "ai-questions.json").write_text(json.dumps({
+            "source":"mixed-reviewed-general","source_note":"Reviewed sources","questions":[]}))
+        with self.assertRaisesRegex(ValueError,"checks incomplete"):
+            release_bundle(self.draft,self.review,self.out,self.repo)
+        self.approve()
+        release_bundle(self.draft,self.review,self.out,self.repo)
+        bundle=json.loads(self.out.read_text())
+        self.assertEqual(bundle["public_ai_bank"]["source"],"mixed-reviewed-general")
+        self.assertEqual(bundle["public_ai_bank"]["source_note"],"Reviewed sources")
+        self.assertFalse(bundle["publication_authorized"])
+
     def test_approval_does_not_authorize_changes_to_answers(self):
         self.approve()
         with self.review.open(encoding="utf-8-sig", newline="") as f:

@@ -79,6 +79,14 @@ class FiftyMaterializeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"Untrusted"):
             self.materialize()
 
+    def test_mixed_provenance_survives_reviewed_release(self):
+        (self.root/"ai-questions.json").write_text(json.dumps({
+            "source":"mixed-reviewed-general","source_note":"Reviewed sources","questions":[]}))
+        self.materialize()
+        bank=json.loads((self.output/"ai-questions.json").read_text())
+        self.assertEqual(bank["source"],"mixed-reviewed-general")
+        self.assertEqual(bank["source_note"],"Reviewed sources")
+
     def test_partial_approved_batch_uses_previously_published_fillers(self):
         originals=list(self.packet["general_questions"])
         self.packet["general_questions"]=originals[:2]
