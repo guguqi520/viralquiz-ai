@@ -65,8 +65,8 @@ Deno.serve(async(req:Request)=>{
   // terms have been explicitly reviewed and configured on Stripe.
   if(Deno.env.get("GENERAL_LIVE_CONSUMER_TERMS_APPROVED")!=="true"||
      merchant.charges_enabled!==true||merchant.payouts_enabled!==true||
-     merchant.business_profile?.terms_of_service_url!==TERMS_URL||
-     merchant.business_profile?.privacy_policy_url!==PRIVACY_URL||
+     Deno.env.get("GENERAL_LIVE_TERMS_URL")!==TERMS_URL||
+     Deno.env.get("GENERAL_LIVE_PRIVACY_URL")!==PRIVACY_URL||
      typeof merchant.business_profile?.support_email!=="string"||
      merchant.business_profile.support_email.trim().length<6)
    return answer(503,"merchant_billing_terms_not_approved");
