@@ -163,8 +163,7 @@ BEGIN
  END IF;
  RETURN NEW;
 END $fn$;
-DROP TRIGGER trg_general_require_editorial_signoff_v1 ON general_content.questions;
-CREATE TRIGGER trg_general_require_editorial_signoff_v1
+CREATE OR REPLACE TRIGGER trg_general_require_editorial_signoff_v1
  BEFORE INSERT OR UPDATE OF editorial_status,is_published,reviewed_at,published_at,
  question_en,question_zh,options_en,options_zh,correct_index,
  explanation_en,explanation_zh,hints_en,hints_zh,source_urls,source_mode
