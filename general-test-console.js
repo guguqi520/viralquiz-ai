@@ -374,3 +374,37 @@ deliveryButton.addEventListener("click",async()=>{
   deliveryStatus.textContent=e instanceof Error?e.message:"无法核验，请保持测试订单关闭。";
  }finally{clearTimeout(timeout);deliveryButton.disabled=false}
 });
+
+
+// Stripe TEST billing management only: signed-in existing TEST subscription.
+// Create a portal session once; never silently retry a stateful creation.
+mount("test-portal-open","test-portal-status",async()=>{
+ const slot=find("test-portal-link");
+ slot.replaceChildren();
+ if(!confirm("仅验证并打开当前登录测试账户的 Stripe TEST 订阅管理。TEST 内取消或更改付款方式会修改测试数据，确认继续？"))
+  return "已取消，未创建 TEST 管理会话。";
+ const response=await diagnostic(
+  "general-test-customer-portal","open_test_customer_portal");
+ if(!response.ok)
+  return "TEST 会员管理暂不可用（HTTP "+response.status+
+   "）。请检查是否已登录正确测试月卡/年卡账户；没有真实扣款。";
+ const d=response.data;
+ if(d?.ok!==true||d.testMode!==true||d.livePayment!==false||
+    d.checkoutCreated!==false||d.subscriptionCreated!==false||
+    d.entitlementGranted!==false||typeof d.portalUrl!=="string")
+  return "服务器返回了不符合测试隔离要求的内容，拒绝开放链接。";
+ let target;
+ try{target=new URL(d.portalUrl)}catch{return "Stripe TEST 链接无效。";}
+ if(target.protocol!=="https:"||target.hostname!=="billing.stripe.com"||
+    !target.pathname.startsWith("/p/session/test_")||
+    target.username||target.password||target.search||target.hash)
+  return "Stripe TEST 会员管理地址未通过验证，已拒绝。";
+ const link=document.createElement("a");
+ link.href=target.href;
+ link.target="_blank";
+ link.rel="noopener noreferrer";
+ link.referrerPolicy="no-referrer";
+ link.textContent="打开 Stripe TEST 会员管理（非正式收费）";
+ slot.replaceChildren(link);
+ return "TEST 管理会话已通过测试账户绑定核验。点击上方链接查看测试账单或取消测试订阅；不会开放正式收费。";
+},true);
