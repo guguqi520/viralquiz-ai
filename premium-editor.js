@@ -8,6 +8,9 @@ const CHECKS=["fact_check","translation_check","answer_check","source_check","pl
 const PAGE_SIZE=15;
 let token="",refresh="",email="",pendingEmail="",questions=[],current=null,page=0,filter="ready",busy=false;
 const staged=new Map();
+const bulkSelected=new Map();
+const BULK_MAX=1000;
+let releaseEvidence=null;
 function text(id,value){$(id).textContent=String(value??"")}
 function visible(id,show){$(id).hidden=!show}
 function feedback(id,message,isError=false){
@@ -17,8 +20,9 @@ function feedback(id,message,isError=false){
 function setBusy(value){
  busy=value;
  for(const id of ["send-code","verify-code","logout","reload","submit-batch",
-  "prev-page","next-page","add-review","reject-review"])$(id).disabled=value;
- if(!value){updateReviewButtons();updatePagingButtons();updateCounter()}
+  "prev-page","next-page","add-review","reject-review","bulk-page","bulk-all",
+  "bulk-clear","bulk-sign","release-check"])$(id).disabled=value;
+ if(!value){updateReviewButtons();updatePagingButtons();updateCounter();updateBulkActions()}
 }
 async function auth(path,method,body,access){
  const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);
@@ -41,10 +45,10 @@ function remember(session){
  try{sessionStorage.setItem(SESSION_KEY,JSON.stringify({token,refresh}))}catch{}
 }
 function clearAuth(){
- token="";refresh="";email="";questions=[];current=null;staged.clear();
+ token="";refresh="";email="";questions=[];current=null;staged.clear();bulkSelected.clear();releaseEvidence=null;
  try{sessionStorage.removeItem(SESSION_KEY)}catch{}
  visible("login-card",true);visible("dashboard",false);visible("logout",false);
- text("pending-counter","待提交：0");
+ text("pending-counter","待提交：0");updateBulkSummary();
 }
 async function tryRefresh(){
  if(!refresh)throw Error("请重新登录");
@@ -166,15 +170,26 @@ function renderList(){
  const list=$("question-list");list.replaceChildren();
  if(!questions.length){list.append(node("p","muted","该筛选条件下没有题目。"));return}
  for(const q of questions){
+  const row=node("div","question-row");
+  const input=document.createElement("input");
+  input.type="checkbox";input.className="inline-checkbox";
+  input.checked=bulkSelected.has(q.question_id);
+  input.disabled=busy||!canSelectBulk(q);
+  input.setAttribute("aria-label","选择审核题 "+q.ordinal);
+  input.addEventListener("change",()=>{
+   if(input.checked)selectBulkQuestion(q);else bulkSelected.delete(q.question_id);
+   updateBulkSummary();renderList();
+  });
   const b=node("button","question-button"+(current?.question_id===q.question_id?" active":""));
   b.type="button";
   b.append(node("span","number","#"+q.ordinal+" · "+String(q.category||"普通题")));
   b.append(node("span","",String(q.question_en||"").slice(0,110)));
-  b.append(node("small","",q.machine_ready?"待审核":
-    (q.duplicate_warning?"⚠ 已标记重复":"⚠ 质量拦截")));
-  if(staged.has(q.question_id))b.append(node("small","","✓ 已选待提交"));
+  b.append(node("small","",q.machine_ready&&q.status==="pending_review"?"待审且机器初筛通过":
+    (q.duplicate_warning?"⚠ 已标记重复":"⚠ 质量或状态拦截")));
+  if(staged.has(q.question_id))b.append(node("small","","✓ 已按单题审核加入待提交"));
+  if(bulkSelected.has(q.question_id))b.append(node("small","","✓ 已选入整批签核"));
   b.addEventListener("click",()=>{showQuestion(q);renderList()});
-  list.append(b);
+  row.append(input,b);list.append(row);
  }
 }
 async function loadQueue(keep=false){
@@ -184,6 +199,15 @@ async function loadQueue(keep=false){
  try{
   const data=await api({action:"list",filter,limit:PAGE_SIZE,offset:page*PAGE_SIZE});
   if(!Array.isArray(data.items)||!data.stats)throw Error("服务器返回的题库格式不正确");
+  // A background refresh must never preserve a queued signature when the
+  // exact private source content has changed or lost its QA-ready status.
+  for(const fresh of data.items){
+   const old=bulkSelected.get(fresh.question_id);
+   if(old&&(!fresh.machine_ready||fresh.status!=="pending_review"||
+            fresh.snapshot_sha256!==old.snapshot_sha256))
+      bulkSelected.delete(fresh.question_id);
+  }
+  updateBulkSummary();
   questions=data.items;stats(data.stats);
   text("page-number","第 "+(page+1)+" 页");
   const chosen=(keep?questions.find(q=>q.question_id===previous):null)||questions[0]||null;
@@ -197,7 +221,7 @@ async function loadQueue(keep=false){
 async function loggedIn(){
  const check=await api({action:"status"});
  stats(check.stats);
- showSignedIn();await loadQueue();
+ showSignedIn();await loadQueue();await loadReleaseStatus();
 }
 $("email-form").addEventListener("submit",async e=>{
  e.preventDefault();if(busy)return;
@@ -231,6 +255,185 @@ $("logout").addEventListener("click",async()=>{
  const old=token;clearAuth();feedback("login-status","已退出本机编辑员会话。");
  if(old)try{await auth("/auth/v1/logout","POST",null,old)}catch{}
 });
+
+function canSelectBulk(q){
+ return !!q&&q.machine_ready===true&&q.status==="pending_review"&&
+  q.duplicate_warning===false&&typeof q.snapshot_sha256==="string"&&
+  /^[a-f0-9]{64}$/.test(q.snapshot_sha256)&&typeof q.question_id==="string";
+}
+function selectBulkQuestion(q){
+ if(!canSelectBulk(q))return false;
+ if(!bulkSelected.has(q.question_id)&&bulkSelected.size>=BULK_MAX)return false;
+ bulkSelected.set(q.question_id,q);return true;
+}
+function batchChecked(){
+ return CHECKS.every(k=>document.querySelector('[data-bulk-check="'+k+'"]').checked);
+}
+function updateBulkActions(){
+ if(!$("bulk-sign"))return;
+ $("bulk-sign").disabled=busy||bulkSelected.size===0||
+   !batchChecked()||$("bulk-attest").checked!==true||
+   $("bulk-note").value.trim().length<30;
+ $("bulk-page").disabled=busy||!token;
+ $("bulk-all").disabled=busy||!token;
+ $("bulk-clear").disabled=busy||bulkSelected.size===0;
+}
+function updateBulkSummary(){
+ if(!$("bulk-summary"))return;
+ const all=Array.from(bulkSelected.values());
+ const types=new Map(),levels=new Map();
+ let sources=0,badFormat=0,distinct=new Set(),hintLadders=0,languagePairs=0;
+ for(const q of all){
+  types.set(q.category||"other",(types.get(q.category||"other")||0)+1);
+  levels.set(q.difficulty||"unknown",(levels.get(q.difficulty||"unknown")||0)+1);
+  if(Array.isArray(q.hints_en)&&q.hints_en.length===3&&
+     Array.isArray(q.hints_zh)&&q.hints_zh.length===3)hintLadders++;
+  if(q.question_en&&q.question_zh&&q.explanation_en&&q.explanation_zh)languagePairs++;
+  for(const ref of q.sources||[]){
+   sources++;
+   try{const u=new URL(ref);if(u.protocol!=="https:")badFormat++;
+        else distinct.add(u.hostname)}catch{badFormat++}
+  }
+ }
+ const top=Array.from(types).sort((a,b)=>b[1]-a[1]).slice(0,7);
+ const summary=[
+  "当前选中："+all.length+"道（上限"+BULK_MAX+"道，后台按100道一组提交）",
+  "机器已标记重复或结构阻断：0道（有问题的题无法选入）",
+  "双语题干与解析完整："+languagePairs+"/"+all.length,
+  "三层中英文提示："+hintLadders+"/"+all.length,
+  "来源链接："+sources+"个，其中HTTPS格式异常："+badFormat+"个",
+  "领域与数学机制："+types.size+"类；来源域名："+distinct.size+"种",
+  "难度分布："+(Array.from(levels).map(([k,v])=>k+" "+v).join("，")||"尚无"),
+  "较多题型："+(top.map(([k,v])=>k+" "+v).join("，")||"尚无"),
+  "需人工确认：语义是否原创、来源是否真实相关、中文自然程度及可玩性。",
+ ];
+ text("bulk-selected-label","已选 "+all.length+" 道");
+ text("bulk-summary",summary.join("\n"));
+ updateBulkActions();
+}
+async function selectAllReady(){
+ if(busy||!token)return;
+ setBusy(true);feedback("bulk-message","正在从私有库分批获取机器初筛合格题…");
+ let cursor=0,changed=0;
+ try{
+  while(cursor<BULK_MAX){
+   const data=await api({action:"list",filter:"ready",
+                          limit:50,offset:cursor});
+   if(!Array.isArray(data.items))throw Error("服务器分页格式错误");
+   for(const q of data.items){if(selectBulkQuestion(q))changed++;}
+   cursor+=data.items.length;
+   if(data.items.length<50)break;
+  }
+  updateBulkSummary();renderList();
+  feedback("bulk-message","已检索 "+cursor+" 条机器合格记录，选中 "+bulkSelected.size+
+    " 道。请检查摘要，排除不满意的题，并确认五项审核结论。");
+ }catch(e){feedback("bulk-message","批量选择失败："+e.message,true)}
+ finally{setBusy(false)}
+}
+function noteForOne(q,summary){
+ const id=String(q.question_id||"").slice(0,34);
+ const cat=String(q.category||"ordinary").slice(0,65);
+ return ("编辑员批次审核结论（非逐题独立人审）："+summary+
+         "；该记录题型："+cat+"，内容标识："+id).slice(0,1995);
+}
+async function submitBulk(){
+ const originals=Array.from(bulkSelected.values());
+ if(!originals.length||busy)return;
+ const rationale=$("bulk-note").value.trim();
+ if(rationale.length<30||!batchChecked()||!$("bulk-attest").checked){
+  feedback("bulk-message","请先查看批量质检摘要，并确认五项结论、审核说明及编辑员声明。",true);return;
+ }
+ const message="确认将 "+originals.length+
+ " 道题以你的个人编辑员账号进行批量正式签核？\n"+
+ "本操作把每一道选中题的五项审核结论记录为PASS，"+
+ "不能把机器校验冒充人审；签核内容可追溯且不会自动对会员开放。";
+ if(!window.confirm(message))return;
+ setBusy(true);
+ let success=0;
+ try{
+  for(let i=0;i<originals.length;i+=100){
+   const chunk=originals.slice(i,i+100);
+   const reviews=chunk.map(q=>({
+     question_id:q.question_id,content_sha256:q.snapshot_sha256,
+     checks:Object.fromEntries(CHECKS.map(k=>[k,"PASS"])),
+     review_notes:noteForOne(q,rationale)
+   }));
+   // Server enforces individual content hash, five check fields, role,
+   // original machine QA, duplicate flags and a single-transaction 100 cap.
+   const data=await api({action:"approve",reviews});
+   if(data.approved!==reviews.length||data.published!==false)
+      throw Error("数据库未确认整批私有签核结果，请检查状态");
+   for(const q of chunk)bulkSelected.delete(q.question_id);
+   success+=chunk.length;
+   text("bulk-progress","完成 "+success+"/"+originals.length+
+     " 道；每个已完成的100题批次独立提交。");
+  }
+  $("bulk-attest").checked=false;
+  for(const c of CHECKS)document.querySelector('[data-bulk-check="'+c+'"]').checked=false;
+  $("bulk-note").value="";
+  feedback("bulk-message","本次已正式签核 "+success+" 道，仍为私有已审，会员尚不可访问。");
+  page=0;await loadQueue();await loadReleaseStatus();
+ }catch(e){
+  feedback("bulk-message","本轮已成功签核 "+success+" 道；后续批次停止："+
+    e.message+"。剩余"+bulkSelected.size+"道仍在待选列表。",true);
+  await loadQueue();
+ }finally{setBusy(false);updateBulkSummary();renderList()}
+}
+const RELEASE_LABELS={
+ approved_private_less_than_1000:"正式审核通过且签名的普通 Premium 题不足1000道",
+ existing_public_content_requires_reconciliation:"已有发布记录需要版本对账",
+ content_release_control_disabled:"内容发布总开关仍关闭",
+ live_billing_entitlements_disabled:"Stripe Live 付费会员权益开关仍关闭",
+ adult_content_isolation_not_confirmed:"18+内容隔离尚未完成核验",
+ no_verified_live_payment_event:"未记录可验证的 Stripe Live 支付处理证据",
+ stripe_live_prices_and_webhook_not_independently_verified:"Live 价格及正式 Webhook 尚未独立验收",
+ paid_member_content_reader_still_hard_denied:"付费会员读取接口仍未开放",
+ refund_and_expiration_revocation_not_end_to_end_verified:"退款、到期、争议交易撤权尚未端到端验收",
+ separate_production_launch_authorization_not_recorded:"尚无独立生产发布验收授权"
+};
+async function loadReleaseStatus(){
+ if(!token)return;
+ $("release-check").disabled=true;
+ text("release-blockers","正在检查生产发布先决条件…");
+ try{
+  const data=await api({action:"release_status"});
+  if(data.mode!=="read_only_release_preflight"||data.can_publish!==false||
+     data.publication_executed!==false||!Array.isArray(data.blockers))
+    throw Error("发布检查未返回有效的只读报告");
+  releaseEvidence=data;
+  text("release-content",data.approved+" / 1000 道已审；签名 "+data.signoffs);
+  text("release-billing",data.ordinary_billing_release_enabled===true?
+       "已启用，但仍需验证交易撤权":"正式收费权益未启用");
+  text("release-reader",data.member_reader_verified===true?"已验证":"尚未验收");
+  text("release-live",data.published+" 道已发布 · 不可正式发布");
+  const items=data.blockers.map((key,i)=>(i+1)+". "+(RELEASE_LABELS[key]||key));
+  text("release-blockers","正式发布尚有 "+items.length+
+       " 项阻碍：\n"+items.join("\n")+
+       "\n\n审核批准≠会员公开，未完成真实付款和读取验收前继续保持关闭。");
+  $("publish-premium").disabled=true;
+ }catch(e){
+  text("release-blockers","发布验收接口尚不可用："+e.message);
+  $("publish-premium").disabled=true;
+ }finally{$("release-check").disabled=busy}
+}
+$("bulk-page").addEventListener("click",()=>{
+ for(const q of questions)selectBulkQuestion(q);
+ updateBulkSummary();renderList();
+ feedback("bulk-message","已加入本页所有机器初筛合格题；可单独取消。");
+});
+$("bulk-all").addEventListener("click",selectAllReady);
+$("bulk-clear").addEventListener("click",()=>{
+ bulkSelected.clear();updateBulkSummary();renderList();
+ feedback("bulk-message","已清空整批选择，未修改数据库。");
+});
+$("bulk-sign").addEventListener("click",submitBulk);
+for(const key of CHECKS)
+ document.querySelector('[data-bulk-check="'+key+'"]')
+   .addEventListener("change",updateBulkActions);
+$("bulk-attest").addEventListener("change",updateBulkActions);
+$("bulk-note").addEventListener("input",updateBulkActions);
+$("release-check").addEventListener("click",loadReleaseStatus);
+
 $("filter").addEventListener("change",()=>{filter=$("filter").value;page=0;loadQueue()});
 $("reload").addEventListener("click",()=>loadQueue(true));
 $("prev-page").addEventListener("click",()=>{if(page>0){page--;loadQueue()}});
