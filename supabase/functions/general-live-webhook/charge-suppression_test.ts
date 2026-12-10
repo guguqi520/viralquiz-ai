@@ -1,6 +1,7 @@
 import Stripe from "npm:stripe@22.0.0";
 import {reconcileLiveChargeNegative,makeChargeNegativeReads,type ChargeNegativeReads} from "./charge-suppression.ts";
 import {LIVE_ACCOUNT} from "./transport.ts";
+import {reconcileLocatedLiveCharge} from "./charge-locator.ts";
 import {PASS_PLAN,PASS_PRICE,PASS_PRODUCT} from "./pass-evidence.ts";
 const U="12345678-1234-1234-1234-123456789abc",C="cus_Fixture",P="pi_Fixture",H="ch_Fixture",D="dp_Fixture",S="sub_Fixture",I="in_Fixture",K="cs_live_Fixture";
 const NOW=1796850000;
@@ -93,4 +94,42 @@ Deno.test("Stripe SDK read-only adapter confirms charge dispute and recurring pa
  const a=await reconcileLiveChargeNegative(f.event,makeChargeNegativeReads(stripe),f.owner,f.locator,NOW);
  assert(a.status==="suppression_evidence_only",JSON.stringify(a));
  assert(visited.length===8&&new Set(visited).size===8);
+});
+
+Deno.test("discovered destinations still require independent private ownership and full payment evidence",async()=>{
+ for(const kind of ["pass","monthly","annual"] as const){
+  const f=fixture(kind,kind==="annual");
+  const routes:Record<string,unknown>={"/v1/account":f.values.account,
+   ["/v1/charges/"+H]:f.values.charge,["/v1/disputes/"+D]:f.values.dispute,
+   ["/v1/payment_intents/"+P]:f.values.intent,["/v1/customers/"+C]:f.values.customer,
+   ["/v1/checkout/sessions/"+K]:f.values.session,
+   ["/v1/checkout/sessions/"+K+"/line_items"]:f.values.sessionLines,
+   ["/v1/invoices/"+I]:f.values.invoice,["/v1/invoices/"+I+"/lines"]:f.values.invoiceLines};
+  const fake:typeof fetch=async(input,init)=>{
+   const req=new Request(input,init),url=new URL(req.url);
+   assert(req.method==="GET"&&req.body===null&&url.hostname==="api.stripe.com");
+   let value=routes[url.pathname];
+   if(url.pathname==="/v1/checkout/sessions"){
+    assert(url.searchParams.get("payment_intent")===P);
+    value={object:"list",has_more:false,data:kind==="pass"?[{...f.values.session,payment_status:"paid"}]:[]};
+   }else if(url.pathname==="/v1/invoice_payments"){
+    if(url.searchParams.get("payment[payment_intent]")===P){
+     value={object:"list",has_more:false,data:kind==="pass"?[]:f.values.invoicePayments.data.map(p=>({...p,object:"invoice_payment",id:"inpay_Fixture"}))};
+    }else{
+     assert(url.searchParams.get("invoice")===I);
+     value=f.values.invoicePayments;
+    }
+   }
+   assert(value!==undefined,url.pathname);
+   return new Response(JSON.stringify(value),{status:200,headers:{"content-type":"application/json"}});
+  };
+  const stripe=new Stripe("sk_test_offline_fixture",{httpClient:Stripe.createFetchHttpClient(fake),maxNetworkRetries:0});
+  const ok=await reconcileLocatedLiveCharge(f.event,stripe,f.owner,NOW);
+  assert(ok.status==="suppression_evidence_only",JSON.stringify(ok));
+  assert(ok.args.p_checkout===(kind==="pass"?K:null)&&ok.args.p_invoice===(kind==="pass"?null:I));
+  assert(!ok.acknowledge&&!ok.grantAccess&&!ok.adultAccess);
+  f.values.binding.user_id="another_user";
+  const denied=await reconcileLocatedLiveCharge(f.event,stripe,f.owner,NOW);
+  assert(denied.status==="blocked"&&!denied.acknowledge);
+ }
 });
