@@ -8,6 +8,9 @@ ROOT=Path(__file__).resolve().parents[1]
 SQL=(ROOT/"supabase/migrations/20261210_general_live_paid_proof_preflight.sql").read_text()
 
 class LivePaymentProofPreflightTests(unittest.TestCase):
+ def test_plpgsql_body_is_statement_terminated_before_acl(self):
+  self.assertIn("END $function$;\\n\\nREVOKE ALL",SQL)
+
  def test_paid_period_and_receipt_and_attestation_all_required(self):
   s=SQL.lower()
   for required in (
