@@ -63,12 +63,35 @@ export async function handleGeneralContentRead(
  if(req.headers.get("origin")!==ORIGIN)return deny("invalid_origin",403);
  if(req.method==="OPTIONS")return new Response(null,{status:204,headers:HEADERS});
  if(req.method!=="POST")return deny("method_not_allowed",405);
- const contentLength=Number(req.headers.get("content-length")??"0");
- if(!Number.isSafeInteger(contentLength)||contentLength<0||contentLength>256)
-   return deny("invalid_request",413);
+ const lengthHeader=req.headers.get("content-length");
+ if(lengthHeader!==null&&(!/^\d+$/.test(lengthHeader)||
+    !Number.isSafeInteger(Number(lengthHeader))))
+   return deny("invalid_request",400);
+ if(lengthHeader!==null&&Number(lengthHeader)>256)
+   return deny("request_too_large",413);
+ // Limit actual bytes for chunked and Content-Length-free requests.
+ if(!req.body)return deny("invalid_request",400);
+ const reader=req.body.getReader();
+ const chunks:Uint8Array[]=[];
+ let size=0,bytes:Uint8Array;
+ try{
+  while(true){
+   const next=await reader.read();
+   if(next.done)break;
+   size+=next.value.byteLength;
+   if(size>256){void reader.cancel().catch(()=>{});return deny("request_too_large",413);}
+   chunks.push(next.value);
+  }
+  if(size===0||(lengthHeader!==null&&size!==Number(lengthHeader)))
+   return deny("invalid_request",400);
+  bytes=new Uint8Array(size);
+  let offset=0;
+  for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.byteLength;}
+ }catch{return deny("invalid_request",400)}
+ finally{reader.releaseLock();}
  let action:unknown,questionId:unknown;
  try{
-  const raw:unknown=await req.json();
+  const raw:unknown=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes));
   if(!raw||typeof raw!=="object"||Array.isArray(raw)||
      Object.keys(raw).length!==2)return deny("invalid_request",400);
   action=(raw as {action?:unknown}).action;

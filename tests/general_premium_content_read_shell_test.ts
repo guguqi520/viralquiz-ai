@@ -86,3 +86,30 @@ Deno.test("malformed or unavailable private RPC never delivers content",async()=
  const down=await handleGeneralContentRead(req(action),async()=>user,async()=>{throw Error("db offline")});
  await noContent(down,503);
 });
+
+Deno.test("oversized chunked and invalid UTF-8 fail before Auth",async()=>{
+ let calls=0;
+ const verify=async()=>{calls++;return user};
+ const encoder=new TextEncoder();
+ const make=(chunks:Uint8Array[],headers:Record<string,string>={})=>
+  new Request("https://trfnodkchvztuomvvtkm.supabase.co/functions/v1/general-premium-content-read",{
+   method:"POST",headers:{"Origin":origin,"Content-Type":"application/json",...headers},
+   body:new ReadableStream<Uint8Array>({start(c){for(const ch of chunks)c.enqueue(ch);c.close();}}),
+  });
+ await noContent(await handleGeneralContentRead(make([new Uint8Array(255),new Uint8Array(2)]),verify),413);
+ await noContent(await handleGeneralContentRead(make([encoder.encode(JSON.stringify(action))],{"content-length":"1"}),verify),400);
+ await noContent(await handleGeneralContentRead(make([new Uint8Array([0xc0,0xaf])]),verify),400);
+ await noContent(await handleGeneralContentRead(make([encoder.encode(JSON.stringify(action))],{"content-length":"-1"}),verify),400);
+ equal(calls,0);
+});
+Deno.test("valid streamed bytes reach RPC only after verified Auth",async()=>{
+ const body=new TextEncoder().encode(JSON.stringify(action));
+ const request=new Request("https://trfnodkchvztuomvvtkm.supabase.co/functions/v1/general-premium-content-read",{
+  method:"POST",headers:{"Origin":origin,"Authorization":"Bearer "+token,"Content-Type":"application/json"},
+  body:new ReadableStream<Uint8Array>({start(c){c.enqueue(body.slice(0,9));c.enqueue(body.slice(9));c.close();}}),
+ });
+ let reads=0;
+ const response=await handleGeneralContentRead(request,async()=>user,async()=>{reads++;return {ok:false,reason:"entitlement_not_available"};});
+ await noContent(response,403);
+ equal(reads,1);
+});
