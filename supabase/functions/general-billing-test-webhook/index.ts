@@ -32,15 +32,15 @@ Deno.serve(async (req: Request) => {
   if (req.method !== "POST")
     return new Response("Method not allowed", { status: 405, headers: { ...headers, Allow: "POST" } });
 
-  // Fail closed by default: not a payments endpoint and not a production webhook.
-  if (Deno.env.get("GENERAL_TEST_WEBHOOK_DIAGNOSTICS_ENABLED") !== "true" &&
+  // Fail closed by default for ALL billing events, while permitting only
+  // an independently signed, paid-free archived-product transport probe.
+  const intakeDisabled = Deno.env.get("GENERAL_TEST_WEBHOOK_DIAGNOSTICS_ENABLED") !== "true" &&
       Deno.env.get("GENERAL_TEST_PAID_PASS_INGEST_ENABLED") !== "true" &&
       Deno.env.get("GENERAL_TEST_RECURRING_INVOICES_INGEST_ENABLED") !== "true" &&
       Deno.env.get("GENERAL_TEST_NEGATIVE_PASS_INGEST_ENABLED") !== "true" &&
       Deno.env.get("GENERAL_TEST_CANCELLATION_INGEST_ENABLED") !== "true" &&
       Deno.env.get("GENERAL_TEST_FAILED_RENEWAL_INGEST_ENABLED") !== "true" &&
-      Deno.env.get("GENERAL_TEST_SUBSCRIPTION_NEGATIVE_INGEST_ENABLED") !== "true")
-    return new Response("Test intake disabled", { status: 503, headers });
+      Deno.env.get("GENERAL_TEST_SUBSCRIPTION_NEGATIVE_INGEST_ENABLED") !== "true";
 
   const key = Deno.env.get("GENERAL_STRIPE_TEST_SECRET_KEY") ?? "";
   const signingSecret = Deno.env.get("GENERAL_STRIPE_TEST_WEBHOOK_SECRET") ?? "";
@@ -75,6 +75,43 @@ Deno.serve(async (req: Request) => {
   const decision = classifyVerifiedTestEvent(event);
   if (decision === "reject_live" || decision === "reject_malformed")
     return new Response("Event rejected", { status: 403, headers });
+
+  // Real Stripe TEST transport probe: no payment, no customer or entitlement.
+  // Only a signed product.updated event on our archived diagnostic TEST product.
+  if(event.type==="product.updated"&&decision==="test_nonbilling_event_unprocessed"){
+    const productId=(event.data.object as {id?:unknown})?.id;
+    if(productId!=="prod_VlOn16RNZxNTe8")return new Response("Probe product not allowed",{status:403,headers});
+    try{
+      const stripe=new Stripe(key);
+      const [account,product]=await Promise.all([
+        stripe.accounts.retrieve(null),stripe.products.retrieve(productId)
+      ]);
+      if(account.id!=="acct_1Ujciy6Y3OnFo1tH"||product.livemode!==false||
+         product.active!==false||product.id!==productId||
+         product.metadata?.viralquiz_transport_probe!=="signed_test_only")
+        return new Response("Probe identity not independently verified",{status:503,headers});
+      const dbUrl=Deno.env.get("SUPABASE_URL")??"";
+      let serviceKey="";
+      try{const keys=JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS")??"{}");
+       if(typeof keys.default==="string"&&keys.default.startsWith("sb_secret_"))serviceKey=keys.default;}catch{}
+      if(!serviceKey)serviceKey=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")??"";
+      if(dbUrl!=="https://trfnodkchvztuomvvtkm.supabase.co"||serviceKey.length<24)
+        return new Response("Probe database unavailable",{status:503,headers});
+      const saved=await fetch(dbUrl+"/rest/v1/rpc/vq_general_test_transport_probe_record_v1",{
+       method:"POST",cache:"no-store",redirect:"error",
+       headers:{"apikey":serviceKey,"Authorization":"Bearer "+serviceKey,"Content-Type":"application/json"},
+       body:JSON.stringify({p_event_id:event.id,p_product_id:productId})
+      });
+      if(!saved.ok)return new Response("Probe not persisted",{status:503,headers});
+      const status=await saved.json();
+      if(status!=="recorded"&&status!=="already_recorded")
+        return new Response("Probe record unconfirmed",{status:503,headers});
+      console.info("STRIPE_TEST_SIGNED_WEBHOOK_TRANSPORT_PROVEN");
+      return new Response("Verified TEST transport event persisted",{status:200,headers});
+    }catch{return new Response("Probe not independently verified",{status:503,headers});}
+  }
+  // No signed paid event receives 2xx solely because it reached this endpoint.
+  if(intakeDisabled)return new Response("Test billing intake disabled",{status:503,headers});
 
   // Optional trusted TEST 3-day paid-pass receipt intake. Default OFF.
   // Never operate on 18+, general subscriptions, refunds or live payments.
