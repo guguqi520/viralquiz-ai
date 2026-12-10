@@ -1,5 +1,16 @@
 # ViralQuiz｜集中处理清单（每次只需一次人工操作会话）
 
+## 2026-12-10｜Premium 在线管理员审核后台已部署（只开放审核，不开放收费）
+
+- **真实网页入口**：https://playviralquiz.com/premium-editor.html （不在网站公开导航中展示）。PR #64 已合并，主分支提交 `66909dc26b8835725fde3065067471db9d8d7876`。GitHub Pages 工作流 https://github.com/guguqi520/viralquiz-ai/actions/runs/48459932754 已成功，包含静态网页构建、Pages 部署和包括 `premium-editor.html`/`premium-editor.js` 在内的线上文件哈希验证。
+- **真实服务器**：Supabase Sydney `general-premium-editor` Edge Function v1 已部署为 ACTIVE；管理页面使用原有邮箱8位验证码登录、共享同标签页 sessionStorage 格式，服务器每次从 GoTrue `/auth/v1/user` 验证 Bearer JWT，数据库再次核查可信 `auth.users.raw_app_meta_data.premium_editor=true` 和邮箱已验证。具备读取机审队列、显示私有中英文答案/提示/解题、五项逐题人工核对及说明、累积最多100道后原子签核、拒绝并留痕。服务器用内置 Secret Key 调用唯一受限的 `public.vq_premium_editor_gateway_v1`，服务密钥绝不写入公开页面或 repo。
+- **数据库权限**：新公有 RPC 仅 `service_role` 可执行，`anon` 和普通 `authenticated` 均无 EXECUTE；新私有 `general_content.editorial_rejections_v1` 强制RLS且未给予直接读取。真实数据库已完成 `SET LOCAL ROLE service_role` 的状态 RPC 核验及回滚式伪造权限、空审批、错误摘要探针；未真实批准题目。Supabase 安全检查只发现新增拒绝表无 RLS policy 的 INFO 提示，这正是预期私有隔离；未新增普通用户可执行的 SECURITY DEFINER 警告。
+- **仍需首次本人登录验收**：测试代码和真实 DB RPC 已验证，但尚未使用用户邮箱验证码完成浏览器端真实会话，因此不能声称本人登录、提交签核已完成。请本人用 ViralQuiz 关联邮箱 OTP 登录 https://playviralquiz.com/premium-editor.html ，逐道核实并勾选五项 PASS，填写不少于20字的真实审核说明，加入待审批队列后点击顶部“正式提交已核对的签核”。如出现实际错误，优先查 Edge Logs、CORS、Auth OTP 及服务器新 Secret Key; 不得绕过检查或注入假签核。
+- **实时数量未变**：81道私有题，69道机器预检可进入编辑审核，12道质量阻断；`editorial_signoffs` 0、已正式批准0、已公开/会员可玩0；新三天/月/年卡收费、会员读取及旧成人发布仍保持关闭。25项自动任务仍未开启。
+- **下一重点**：真实编辑签核首批69题、修正阻断12题，之后扩容至1000道并完成真实 Stripe Live 会员权益/退款撤权和内容读取端到端验收。不可宣称审核页面上线等于1000道已上线。
+
+
+
 ## 2026-12-10 普通 Premium 正式审核上线｜已完成安全审批链
 
 - 用户已明确要求立即推进 **1,000道真正审核通过、付费会员可玩** 的普通 Premium 正式上线；25项定时任务保持暂停，不恢复后台每小时任务。
