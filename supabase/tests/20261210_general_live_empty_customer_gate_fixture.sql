@@ -8,8 +8,8 @@ BEGIN
 END $roles$;
 CREATE SCHEMA general_content;
 CREATE SCHEMA general_billing;
-CREATE TABLE general_content.release_control(singleton boolean PRIMARY KEY,enabled boolean NOT NULL,updated_at timestamptz);
-CREATE TABLE general_billing.release_control(singleton boolean PRIMARY KEY,enabled boolean NOT NULL,updated_at timestamptz);
+CREATE TABLE general_content.release_control(singleton boolean PRIMARY KEY,enabled boolean NOT NULL,updated_at timestamptz,CONSTRAINT release_control_enabled_check CHECK(enabled=false));
+CREATE TABLE general_billing.release_control(singleton boolean PRIMARY KEY,enabled boolean NOT NULL,updated_at timestamptz,CONSTRAINT release_control_enabled_check CHECK(enabled=false));
 INSERT INTO general_content.release_control VALUES(true,false,now());
 INSERT INTO general_billing.release_control VALUES(true,false,now());
 CREATE TABLE general_billing.plan_catalog(plan_id text,enabled boolean);
@@ -65,7 +65,7 @@ SELECT question_id,general_content.question_content_sha256_v1(q),
  'aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa'::uuid,reviewed_at
 FROM general_content.questions q WHERE editorial_status='approved';
 
-\ir ../migrations/20261210_general_live_empty_customer_gate_enable.sql
+\ir ../migrations/20261210_general_live_owner_gate_constraint_cutover_v2.sql
 DO $verify$
 BEGIN
  IF (SELECT enabled FROM general_content.release_control WHERE singleton) IS DISTINCT FROM true
@@ -74,6 +74,10 @@ BEGIN
  IF (SELECT count(*) FROM general_billing.plan_catalog WHERE enabled)<>0
  OR (SELECT count(*) FROM general_billing.live_membership_periods)<>0
  THEN RAISE EXCEPTION 'Unexpected saleable plan or paid member';END IF;
+ IF EXISTS(SELECT 1 FROM pg_catalog.pg_constraint
+   WHERE conname='release_control_enabled_check'
+   AND conrelid IN ('general_content.release_control'::regclass,'general_billing.release_control'::regclass))
+ THEN RAISE EXCEPTION 'Hard-locked release check not converted';END IF;
  IF (SELECT count(*) FROM general_content.questions WHERE is_published=true)<>1000
  THEN RAISE EXCEPTION 'Unapproved question exposed';END IF;
  RAISE NOTICE 'PASS: 1000 verified prepared questions, release checks staged, 0 paid members and 0 plans sellable';
