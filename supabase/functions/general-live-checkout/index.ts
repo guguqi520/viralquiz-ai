@@ -109,7 +109,7 @@ Deno.serve(async(req:Request)=>{
    success_url:ORIGIN+"/?checkout=success&session_id={CHECKOUT_SESSION_ID}",
    cancel_url:ORIGIN+"/?checkout=cancelled",
    client_reference_id:user.id,
-   metadata:{viralquiz_user_id:user.id,viralquiz_plan_id:data.plan_id,adult_access:"false",...scope},
+   metadata:{viralquiz_user_id:user.id,viralquiz_plan_id:data.plan_id,...scope},
    ...(mode==="subscription"
       ? {subscription_data:{metadata:ownership}}
       : {payment_intent_data:{metadata:ownership}})
