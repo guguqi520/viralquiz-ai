@@ -78,8 +78,13 @@ if len(cases) == 1:
     seconds = elapsed if re.fullmatch(r'[0-9]+(?:\.[0-9]+)?', elapsed) else '0'
     problems = list(case.findall('failure')) + list(case.findall('error'))
     if problems:
-        # Never copy raw messages, stack traces, stdout, stderr or user values.
-        found = re.findall(r'VQ_QA_[A-Z0-9_]+', problems[0].get('message', ''))
+        # Android JUnit may put an assertion in element text, without a message
+        # attribute. Prefer message attributes, then inspect private text only
+        # for complete source-defined tags. Never copy the surrounding content.
+        values = [problem.get('message', '') for problem in problems]
+        values.extend(''.join(problem.itertext()) for problem in problems)
+        found = (tag for value in values for tag in
+                 re.findall(r'(?<![A-Za-z0-9_])VQ_QA_[A-Z0-9_]+(?![A-Za-z0-9_])', value))
         failure = next((tag for tag in found if tag in tags), 'VQ_QA_TEST_FAILED')
     elif case.find('skipped') is not None:
         failure = 'VQ_QA_TEST_SKIPPED'
