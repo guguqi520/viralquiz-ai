@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from contextlib import redirect_stderr, redirect_stdout
 import copy
+from datetime import datetime, timedelta, timezone
+from email.utils import format_datetime
 import hashlib
 import io
 import json
@@ -552,7 +554,7 @@ class FailedRequestMetadataTests(unittest.TestCase):
             "event", "http_status", "stage", "tier", "elapsed_seconds", "input_bytes",
             "max_output_tokens", "schema_sha256", "reason", "code_present", "code_known",
             "param_present", "param_known", "message_category", "has_policy_detail", "policy_error_type",
-            "provider_code_shape", "message_hints",
+            "provider_code_shape", "message_hints", "retryable_overload",
         })
         self.assertEqual(metadata["event"], "provider_request_failed")
         self.assertEqual(metadata["stage"], "generate")
@@ -1035,6 +1037,262 @@ class BoundReviewIdentityContractTests(unittest.TestCase):
         decision = quality.validate_blind_results({"results": disagreement}, rows)[rows[0]["id"]]
         self.assertFalse(decision["passed"])
         self.assertIn("independent_answer_disagrees", decision["reason_codes"])
+
+
+class OverloadRetryContractTests(unittest.TestCase):
+    private_marker = "PRIVATE_PROVIDER_DETAIL_AND_QUESTION"
+    header_marker = "PRIVATE_RETRY_HEADER_MUST_NOT_BE_LOGGED"
+
+    def payload(self):
+        return pipeline.api_payload(
+            "Return an object.", {"question": self.private_marker},
+            pipeline.object_schema({"ok": {"type": "boolean"}}), "overload_fixture", 100,
+        )
+
+    def error(self, *, status=503, detail=None, header=None):
+        if detail is None:
+            detail = {"code": "server_is_overloaded", "type": "service_unavailable_error"}
+        error = diagnostic_error(status, {"message": self.private_marker, **detail})
+        error.headers["X-Private-Diagnostic"] = self.header_marker
+        if header is not None:
+            error.headers["Retry-After"] = header
+        return error
+
+    def paid(self, gateway, provider):
+        return pipeline.PaidAI(gateway, "2026-12-11",
+                               "sk-offline-placeholder-never-sent", transport=provider)
+
+    def assert_private(self, output, errors, gateway, exception=""):
+        logged = output.getvalue() + errors.getvalue() + json.dumps(gateway.calls) + str(exception)
+        self.assertNotIn(self.private_marker, logged)
+        self.assertNotIn(self.header_marker, logged)
+        self.assertNotIn("sk-offline-placeholder-never-sent", logged)
+        self.assertNotIn("PRIVATE_HTTP_MESSAGE", logged)
+
+    def test_known_overload_then_success_keeps_both_reservations_and_the_same_stage_payload(self):
+        gateway, requests = FakeGateway(), []
+        payload = self.payload()
+        response = provider_response({"ok": True})
+
+        def provider(*args, **kwargs):
+            requests.append(copy.deepcopy(kwargs["body"]))
+            self.assertEqual(len(gateway.reservations), len(requests))
+            current = list(gateway.reservations.values())[-1]
+            self.assertEqual(current["outcome"], "reserved")
+            self.assertEqual((current["stage"], current["tier"]), ("blind", "premium"))
+            if len(requests) == 1:
+                raise self.error(header=self.header_marker)
+            self.assertEqual(list(gateway.reservations.values())[0]["outcome"], "uncertain")
+            return response
+
+        ai = self.paid(gateway, provider)
+        output, errors = io.StringIO(), io.StringIO()
+        with redirect_stdout(output), redirect_stderr(errors), patch.object(pipeline.time, "sleep") as sleep:
+            body, identifier = ai.invoke("blind", "premium", payload)
+        self.assertEqual(body, {"ok": True})
+        self.assertEqual(identifier, response["id"])
+        self.assertEqual(ai.calls, 2)
+        self.assertEqual(requests, [payload, payload])
+        sleep.assert_called_once_with(2)
+        reservations = list(gateway.reservations.values())
+        self.assertEqual(len({row["request_key"] for row in reservations}), 2)
+        self.assertEqual([row["outcome"] for row in reservations], ["uncertain", "completed"])
+        self.assertEqual(reservations[0]["liability"], pipeline.maximum_cost(payload))
+        self.assertEqual(reservations[1]["liability"], pipeline.reported_cost(response))
+        self.assertEqual([action for action, _ in gateway.calls],
+                         ["reserve_call", "settle_call", "reserve_call", "settle_call"])
+        metadata = json.loads(output.getvalue())
+        self.assertEqual(metadata["reason"], "openai_http_503_server_is_overloaded")
+        self.assertTrue(metadata["code_known"])
+        self.assertTrue(metadata["retryable_overload"])
+        self.assert_private(output, errors, gateway)
+
+    def test_three_overloads_stop_without_fourth_reservation_or_third_sleep(self):
+        gateway, calls = FakeGateway(), []
+        payload = self.payload()
+
+        def provider(*args, **kwargs):
+            calls.append(True)
+            raise self.error()
+
+        ai = self.paid(gateway, provider)
+        output, errors = io.StringIO(), io.StringIO()
+        with redirect_stdout(output), redirect_stderr(errors), patch.object(pipeline.time, "sleep") as sleep:
+            with self.assertRaises(pipeline.PipelinePaused) as caught:
+                ai.invoke("blind", "premium", payload)
+        self.assertEqual(str(caught.exception), "openai_http_503_server_is_overloaded")
+        self.assertEqual(ai.calls, 3)
+        self.assertEqual(len(calls), 3)
+        self.assertEqual([call.args[0] for call in sleep.call_args_list], [2, 4])
+        self.assertEqual(len(gateway.reservations), 3)
+        self.assertTrue(all(row["outcome"] == "uncertain" and
+                            row["liability"] == pipeline.maximum_cost(payload)
+                            for row in gateway.reservations.values()))
+        self.assertEqual([action for action, _ in gateway.calls],
+                         ["reserve_call", "settle_call"] * 3)
+        self.assert_private(output, errors, gateway, caught.exception)
+
+    def test_budget_denial_before_second_transport_preserves_first_uncertain_liability(self):
+        gateway, calls = FakeGateway(), []
+        payload = self.payload()
+
+        def provider(*args, **kwargs):
+            calls.append(True)
+            gateway.budget_allowed = False
+            raise self.error()
+
+        ai = self.paid(gateway, provider)
+        output, errors = io.StringIO(), io.StringIO()
+        with redirect_stdout(output), redirect_stderr(errors), patch.object(pipeline.time, "sleep"):
+            with self.assertRaises(pipeline.PipelinePaused) as caught:
+                ai.invoke("blind", "premium", payload)
+        self.assertEqual(str(caught.exception), "monthly_budget_cap")
+        self.assertEqual(ai.calls, 1)
+        self.assertEqual(calls, [True])
+        self.assertEqual(len(gateway.reservations), 1)
+        reservation = next(iter(gateway.reservations.values()))
+        self.assertEqual(reservation["outcome"], "uncertain")
+        self.assertEqual(reservation["liability"], pipeline.maximum_cost(payload))
+        self.assertEqual([action for action, _ in gateway.calls],
+                         ["reserve_call", "settle_call", "reserve_call"])
+        self.assert_private(output, errors, gateway, caught.exception)
+
+    def test_unknown_auth_credit_param_and_policy_errors_do_not_retry(self):
+        cases = [
+            (400, {"type": "invalid_request_error", "code": self.private_marker}),
+            (401, {"type": "authentication_error", "code": "invalid_api_key"}),
+            (503, {"type": "service_unavailable_error", "code": self.private_marker}),
+            (503, {"type": "server_error", "code": "server_error"}),
+            (400, {"type": "service_unavailable_error", "code": "server_is_overloaded"}),
+            (503, {"type": "authentication_error", "code": "server_is_overloaded"}),
+            (503, {"type": "service_unavailable_error", "code": "server_is_overloaded", "param": "input"}),
+            (503, {"type": "service_unavailable_error", "code": "server_is_overloaded",
+                   "misalignment": {"error_type": "potentially_unintended_data_access",
+                                    "explanation": self.private_marker}}),
+        ]
+        cases.extend((429, {"code": code, "type": "insufficient_quota"}) for code in (
+            "credit_balance_exhausted", "insufficient_quota", "billing_hard_limit_reached",
+            "api_key_spend_limit_exceeded",
+        ))
+        for status, detail in cases:
+            with self.subTest(status=status, code=detail["code"]):
+                gateway, calls = FakeGateway(), []
+                payload = self.payload()
+
+                def provider(*args, **kwargs):
+                    calls.append(True)
+                    raise self.error(status=status, detail=detail, header="1")
+
+                ai = self.paid(gateway, provider)
+                output, errors = io.StringIO(), io.StringIO()
+                with redirect_stdout(output), redirect_stderr(errors), \
+                        patch.object(pipeline.time, "sleep") as sleep:
+                    with self.assertRaises(pipeline.PipelinePaused) as caught:
+                        ai.invoke("blind", "premium", payload)
+                self.assertEqual(ai.calls, 1)
+                self.assertEqual(calls, [True])
+                sleep.assert_not_called()
+                self.assertEqual(len(gateway.reservations), 1)
+                reservation = next(iter(gateway.reservations.values()))
+                self.assertEqual(reservation["outcome"], "uncertain" if status >= 500 else "failed")
+                self.assertEqual(reservation["liability"],
+                                 pipeline.maximum_cost(payload) if status >= 500 else 0)
+                self.assertFalse(json.loads(output.getvalue())["retryable_overload"])
+                self.assert_private(output, errors, gateway, caught.exception)
+
+    def test_retry_after_accepts_bounded_ascii_seconds_and_http_dates(self):
+        now = datetime(2026, 12, 11, 0, 0, 0, 500000, tzinfo=timezone.utc)
+        cases = (
+            ("0", 0), ("1", 1), (" 5 ", 5), ("60", 60), ("61", 61),
+            (None, None), ("-1", None), ("1.5", None), ("NaN", None), ("inf", None),
+            ("1e3", None), ("１２", None), ("5" * 129, None), (" " * 129 + "5", None),
+            (self.header_marker, None), ({"private": self.header_marker}, None),
+        )
+        for header, expected in cases:
+            with self.subTest(expected=expected):
+                self.assertEqual(pipeline.retry_after_seconds(header, now=now), expected)
+        future = format_datetime(now + timedelta(seconds=10), usegmt=True)
+        past = format_datetime(now - timedelta(seconds=10), usegmt=True)
+        self.assertEqual(pipeline.retry_after_seconds(future, now=now), 10)
+        self.assertEqual(pipeline.retry_after_seconds(past, now=now), 0)
+
+    def test_valid_retry_after_is_a_minimum_wait_with_a_sixty_second_ceiling(self):
+        for header, expected in (("0", 2), ("1", 2), ("5", 5), ("60", 60)):
+            with self.subTest(header=header):
+                gateway, calls = FakeGateway(), []
+
+                def provider(*args, **kwargs):
+                    calls.append(True)
+                    if len(calls) == 1:
+                        raise self.error(header=header)
+                    return provider_response({"ok": True})
+
+                ai = self.paid(gateway, provider)
+                with redirect_stdout(io.StringIO()), patch.object(pipeline.time, "sleep") as sleep:
+                    body, _ = ai.invoke("blind", "premium", self.payload())
+                self.assertEqual(body, {"ok": True})
+                self.assertEqual(ai.calls, 2)
+                sleep.assert_called_once_with(expected)
+        far_date = format_datetime(datetime.now(timezone.utc) + timedelta(minutes=5), usegmt=True)
+        for header in ("61", "999999999", far_date):
+            with self.subTest(header=header):
+                gateway, calls = FakeGateway(), []
+
+                def provider(*args, **kwargs):
+                    calls.append(True)
+                    raise self.error(header=header)
+
+                ai = self.paid(gateway, provider)
+                with redirect_stdout(io.StringIO()), patch.object(pipeline.time, "sleep") as sleep:
+                    with self.assertRaises(pipeline.PipelinePaused) as caught:
+                        ai.invoke("blind", "premium", self.payload())
+                self.assertEqual(str(caught.exception), "openai_http_503_server_is_overloaded")
+                self.assertEqual(ai.calls, 1)
+                self.assertEqual(calls, [True])
+                self.assertEqual(len(gateway.reservations), 1)
+                self.assertEqual(next(iter(gateway.reservations.values()))["outcome"], "uncertain")
+                sleep.assert_not_called()
+
+    def test_settlement_or_response_parsing_failure_never_starts_another_attempt(self):
+        class SettlementFailGateway(FakeGateway):
+            def call(self, action, payload):
+                if action == "settle_call":
+                    self.calls.append((action, copy.deepcopy(payload)))
+                    raise pipeline.PipelinePaused("ledger_settlement_unavailable")
+                return super().call(action, payload)
+
+        gateway, calls = SettlementFailGateway(), []
+
+        def overloaded_provider(*args, **kwargs):
+            calls.append(True)
+            raise self.error()
+
+        ai = self.paid(gateway, overloaded_provider)
+        with redirect_stdout(io.StringIO()), patch.object(pipeline.time, "sleep") as sleep:
+            with self.assertRaises(pipeline.PipelinePaused) as caught:
+                ai.invoke("blind", "premium", self.payload())
+        self.assertEqual(str(caught.exception), "ledger_settlement_unavailable")
+        self.assertEqual(calls, [True])
+        self.assertEqual(ai.calls, 1)
+        self.assertEqual(len(gateway.reservations), 1)
+        self.assertEqual(next(iter(gateway.reservations.values()))["outcome"], "reserved")
+        sleep.assert_not_called()
+
+        gateway = FakeGateway()
+        response = provider_response({"ok": True})
+        response["output"][0]["content"][0]["text"] = self.private_marker
+        ai = self.paid(gateway, lambda *args, **kwargs: response)
+        output, errors = io.StringIO(), io.StringIO()
+        with redirect_stdout(output), redirect_stderr(errors), patch.object(pipeline.time, "sleep") as sleep:
+            with self.assertRaises(ValueError):
+                ai.invoke("blind", "premium", self.payload())
+        self.assertEqual(ai.calls, 1)
+        self.assertEqual(len(gateway.reservations), 1)
+        reservation = next(iter(gateway.reservations.values()))
+        self.assertEqual(reservation["outcome"], "completed")
+        self.assertEqual(reservation["liability"], pipeline.reported_cost(response))
+        sleep.assert_not_called()
+        self.assert_private(output, errors, gateway)
 
 
 if __name__ == "__main__":

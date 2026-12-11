@@ -10,6 +10,7 @@ import argparse
 from collections import Counter
 import copy
 from datetime import date, datetime, timezone, timedelta
+from email.utils import parsedate_to_datetime
 import hashlib
 import json
 import math
@@ -229,7 +230,7 @@ def reported_cost(response: dict) -> float:
 _PROVIDER_ERROR_CODES = {name: name for name in (
     "invalid_json_schema", "context_length_exceeded", "unsupported_value",
     "unsupported_parameter", "invalid_value", "model_not_found", "invalid_api_key",
-    "rate_limit_exceeded", "server_error",
+    "rate_limit_exceeded", "server_error", "server_is_overloaded",
 )}
 _PROVIDER_ERROR_TYPES = {
     "invalid_request_error": "invalid_request",
@@ -237,6 +238,7 @@ _PROVIDER_ERROR_TYPES = {
     "permission_error": "permission",
     "rate_limit_error": "rate_limit",
     "server_error": "server",
+    "service_unavailable_error": "service_unavailable",
 }
 _PROVIDER_ERROR_PARAMS = {
     "service_tier": "service_tier",
@@ -358,7 +360,8 @@ def provider_error_diagnostic(error: urllib.error.HTTPError) -> dict:
     diagnostic = {"reason": fallback, "code_present": False, "code_known": False,
                   "param_present": False, "param_known": False, "message_category": "none",
                   "has_policy_detail": False, "policy_error_type": "none",
-                  "provider_code_shape": "none", "message_hints": []}
+                  "provider_code_shape": "none", "message_hints": [],
+                  "retryable_overload": False}
     try:
         body = json.loads(error.read(8192))
     except (ValueError, TypeError, AttributeError, OSError):
@@ -387,6 +390,11 @@ def provider_error_diagnostic(error: urllib.error.HTTPError) -> dict:
                               "potentially_unintended_destructive_activity", "other")
         if isinstance(policy, dict) and policy.get("error_type") in known_policy_types:
             diagnostic["policy_error_type"] = policy["error_type"]
+    diagnostic["retryable_overload"] = (
+        error.code == 503 and values["code"] == "server_is_overloaded"
+        and values["type"] == "service_unavailable_error"
+        and not diagnostic["param_present"] and diagnostic["has_policy_detail"] is False
+    )
     if error.code == 429:
         # Preserve precedence of a specific spend code over a broad quota type.
         for field in ("code", "type"):
@@ -438,6 +446,30 @@ def failed_request_metadata(payload: dict, stage: str, tier: str, elapsed: float
     }
 
 
+def retry_after_seconds(value: object, now: datetime | None = None) -> int | None:
+    """Parse only bounded Retry-After values; never retain or log the header."""
+    if not isinstance(value, str) or len(value) > 128:
+        return None
+    value = value.strip()
+    if re.fullmatch(r"[0-9]+", value):
+        return int(value)
+    try:
+        target = parsedate_to_datetime(value)
+        if target.tzinfo is None:
+            target = target.replace(tzinfo=timezone.utc)
+        return max(0, math.ceil((target - (now or datetime.now(timezone.utc))).total_seconds()))
+    except (ValueError, TypeError, OverflowError):
+        return None
+
+
+class _ProviderOverloaded(PipelinePaused):
+    """Private retry signal containing only a fixed code and parsed delay."""
+
+    def __init__(self, retry_after: int | None):
+        super().__init__("openai_http_503_server_is_overloaded")
+        self.retry_after = retry_after
+
+
 class PaidAI:
     def __init__(self, gateway: Gateway, day: str, key: str, transport=request_json):
         if not key.startswith("sk-") or len(key) < 20:
@@ -447,6 +479,16 @@ class PaidAI:
         self.calls = 0
 
     def invoke(self, stage: str, tier: str, payload: dict) -> tuple[dict, str]:
+        for attempt in range(3):
+            try:
+                return self._invoke_once(stage, tier, payload)
+            except _ProviderOverloaded as error:
+                if attempt == 2 or (error.retry_after is not None and error.retry_after > 60):
+                    raise PipelinePaused(str(error)) from None
+                # Retry-After is a minimum wait; short backoff also covers absent/invalid headers.
+                time.sleep(max(2 ** (attempt + 1), error.retry_after or 0))
+
+    def _invoke_once(self, stage: str, tier: str, payload: dict) -> tuple[dict, str]:
         # The provider is never retried without a fresh durable reservation.
         # A timeout keeps the maximum liability even if no usage was received.
         request_key = str(uuid.uuid4())
@@ -468,7 +510,7 @@ class PaidAI:
                 "request_key": request_key, "actual_cost_usd": actual, "outcome": "completed"})
             return response_body(response), str(response.get("id") or request_key)
         except urllib.error.HTTPError as error:
-            # Diagnostic categories never change retry or settlement decisions.
+            # Only the documented overload tuple permits a bounded retry.
             diagnostic = provider_error_diagnostic(error)
             code = diagnostic["reason"]
             print(json.dumps({"event": "provider_request_failed", "http_status": error.code,
@@ -479,6 +521,10 @@ class PaidAI:
             self.gateway.call("settle_call", {"day": self.day, "request_key": request_key,
                 "actual_cost_usd": cost if uncertain else 0,
                 "outcome": "uncertain" if uncertain else "failed"})
+            if response is None and diagnostic["retryable_overload"]:
+                # Settlement must succeed before another attempt can reserve funds.
+                header = error.headers.get("Retry-After") if error.headers is not None else None
+                raise _ProviderOverloaded(retry_after_seconds(header)) from None
             raise PipelinePaused(code) from None
         except (urllib.error.URLError, TimeoutError, OSError):
             self.gateway.call("settle_call", {"day": self.day, "request_key": request_key,
