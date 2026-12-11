@@ -18,17 +18,19 @@ const assertNonempty = (value, label) => {
   assert.ok(!/\b(?:TODO|TBD|undefined)\b/.test(value), label);
 };
 
-test('six tracks each contain two complete, original public teaching lessons in seven locales', () => {
+test('six tracks contain fifteen complete public lessons in seven authored locales', () => {
   assert.deepEqual(content.locales, requiredLocales);
   assert.deepEqual(content.tracks.map(track => track.id), requiredTracks);
-  assert.equal(content.lessons.length, 12);
-  assert.equal(new Set(content.lessons.map(lesson => lesson.id)).size, 12);
+  assert.equal(content.lessons.length, 15);
+  assert.equal(new Set(content.lessons.map(lesson => lesson.id)).size, 15);
+  const originalIds = ['logic-order', 'logic-contradiction', 'numbers-split', 'numbers-cycle', 'patterns-gaps', 'patterns-alternate', 'probability-outcomes', 'probability-complement', 'planning-routes', 'planning-states', 'words-analogy', 'words-qualifiers'];
+  for (const id of originalIds) assert(content.getLesson(id), `The original public lesson ${id} remains available`);
   const referencedIds = [];
   for (const track of content.tracks) {
-    assert.equal(track.lessonIds.length, 2);
+    assert.equal(track.lessonIds.length, track.id === 'logic' ? 4 : track.id === 'numbers' ? 3 : 2);
     referencedIds.push(...track.lessonIds);
     assert.deepEqual(content.getLessons(track.id).map(lesson => lesson.id), track.lessonIds);
-    assert.deepEqual(content.getLessons(track.id).map(lesson => lesson.level), ['foundation', 'building']);
+    if (!['logic', 'numbers'].includes(track.id)) assert.deepEqual(content.getLessons(track.id).map(lesson => lesson.level), ['foundation', 'building']);
     for (const locale of requiredLocales) {
       assert.ok(Object.hasOwn(track.copy, locale), `${track.id}: ${locale} must be authored, not fallback`);
       const localized = content.getTrack(track.id, locale);
@@ -36,7 +38,7 @@ test('six tracks each contain two complete, original public teaching lessons in 
       assertNonempty(localized.description, `${track.id}/${locale} description`);
     }
   }
-  assert.equal(new Set(referencedIds).size, 12);
+  assert.equal(new Set(referencedIds).size, 15);
   for (const lesson of content.lessons) {
     assert.equal(lesson.publicPreview, true);
     assert.ok(requiredTracks.includes(lesson.trackId));
@@ -64,6 +66,40 @@ test('six tracks each contain two complete, original public teaching lessons in 
       }
     }
   }
+});
+
+test('six course units map to authored methods, retain recommended order and disclose member locales', () => {
+  const expected = {
+    logic: [['logic-ordering', 'logic-order'], ['logic-exclusion', 'logic-exclusion'], ['logic-case-table', 'logic-case-table']],
+    numbers: [['numbers-decomposition', 'numbers-split'], ['numbers-compensation', 'numbers-compensation'], ['numbers-cycles', 'numbers-cycle']]
+  };
+  assert.equal(content.units.length, 6);
+  assert.equal(Object.isFrozen(content.units), true);
+  assert.equal(content.units.every(unit => Object.isFrozen(unit) && Object.isFrozen(unit.practiceLocales) && Object.isFrozen(unit.prerequisiteUnitIds)), true);
+  for (const [trackId, mapping] of Object.entries(expected)) {
+    for (const locale of requiredLocales) {
+      const units = content.getUnits(trackId, locale);
+      assert.deepEqual(units.map(unit => [unit.id, unit.lessonId]), mapping);
+      units.forEach((unit, index) => {
+        assert.equal(unit.trackId, trackId);
+        assert.equal(unit.sequence, index + 1);
+        assert.deepEqual(unit.prerequisiteUnitIds, index ? [mapping[index - 1][0]] : []);
+        assert.deepEqual(unit.practiceLocales, ['en', 'zh-CN']);
+        const lesson = content.getLesson(unit.lessonId, locale);
+        assert.equal(lesson.trackId, trackId);
+        assert.equal(unit.title, lesson.title);
+        assert.equal(unit.description, lesson.method);
+        assert.deepEqual(content.getUnit(unit.id, locale), unit);
+      });
+    }
+  }
+  for (const id of ['patterns', 'probability', 'planning', 'words', 'missing']) assert.deepEqual(content.getUnits(id, 'en'), []);
+  assert.equal(content.getUnit('missing', 'en'), null);
+  assert.equal(content.getUnit('logic-contradiction', 'en'), null, 'The original opposite-statements lesson remains mixed practice, not a new unit');
+  const copy = content.getUnit('logic-exclusion', 'en');
+  copy.practiceLocales.push('fr');copy.prerequisiteUnitIds[0] = 'missing';copy.title = 'Changed';
+  const unchanged = content.getUnit('logic-exclusion', 'en');
+  assert.deepEqual(unchanged.practiceLocales, ['en', 'zh-CN']);assert.deepEqual(unchanged.prerequisiteUnitIds, ['logic-ordering']);assert.notEqual(unchanged.title, 'Changed');
 });
 
 test('language aliases, missing IDs and browser export work without mutating the source catalog', () => {
@@ -103,6 +139,9 @@ test('order and contradiction checks have exactly one logically forced answer', 
 test('arithmetic, cyclic and explicitly specified pattern answers are valid', () => {
   assert.equal(Number(selected('numbers-split')), 59 + 26);
   assert.equal(48 + 20 + 7, 75);
+  assert.equal(Number(selected('numbers-compensation')), 302 - 98);
+  assert.equal(200 + 46 - 1, 199 + 46);
+  assert.equal(302 - 100 + 2, 302 - 98);
   assert.equal(selected('numbers-cycle'), 'ABCD'.repeat(5)[18]);
   assert.equal('ABCD'.repeat(4)[13], 'B');
   const terms = [3, 8, 15, 24];
@@ -112,6 +151,26 @@ test('arithmetic, cyclic and explicitly specified pattern answers are valid', ()
   const alternating = Array.from({ length: 8 }, (_, index) => (index % 2 === 0 ? 3 : 12) * (Math.floor(index / 2) + 1));
   assert.deepEqual(alternating.slice(0, 6), [3, 12, 6, 24, 9, 36]);
   assert.equal(Number(selected('patterns-alternate')), alternating[6]);
+});
+
+test('exclusion and case-table checks have one forced answer without guessing a remaining case', () => {
+  const fruits = ['Apple', 'Pear', 'Plum'];
+  const permutations = fruits.flatMap(p => fruits.filter(q => q !== p).flatMap(q => fruits.filter(r => r !== p && r !== q).map(r => ({ p, q, r }))));
+  assert.equal(permutations.length, 6);
+  const valid = permutations.filter(state => state.p === 'Pear' && state.r !== 'Plum');
+  assert.equal(valid.length, 1);
+  assert.equal(valid[0].q, selected('logic-exclusion'));
+  const worked = permutations.filter(state => state.p === 'Apple' && state.q !== 'Pear');
+  assert.equal(worked.length, 1);assert.equal(worked[0].q, 'Plum');assert.equal(worked[0].r, 'Pear');
+
+  const states = [false, true].flatMap(red => [false, true].map(blue => ({ red, blue })));
+  const remaining = states.filter(({ red, blue }) => (!red || blue) && (red || blue));
+  assert.equal(remaining.length, 2, 'The example must distinguish a possible red state from a forced blue state');
+  const conclusions = [state => state.red, state => !state.red, state => !state.blue, state => state.blue].map(predicate => remaining.every(predicate));
+  assert.equal(conclusions.filter(Boolean).length, 1);
+  assert.equal(conclusions.indexOf(true), content.getLesson('logic-case-table').demo.correctIndex);
+  const workedCases = states.filter(({ red: a, blue: b }) => (!a || b) && !b);
+  assert.deepEqual(workedCases, [{ red: false, blue: false }]);
 });
 
 test('probability checks agree with exhaustive equally likely outcome enumeration', () => {

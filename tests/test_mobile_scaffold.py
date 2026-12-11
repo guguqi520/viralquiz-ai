@@ -77,6 +77,8 @@ assert.equal(route("premium-library.html?mode=learn&lang=fr&role=admin"),"premiu
 assert.equal(route("premium-library.html?mode=challenge&paid=true"),"premium-library.html?mode=challenge");
 assert.equal(route("premium-curriculum.html?track=logic&lang=fr&paid=true"),"premium-curriculum.html?track=logic&lang=fr");
 assert.equal(route("premium-curriculum.html?track=admin&role=owner"),"premium-curriculum.html");
+assert.equal(route("premium-curriculum.html?unit=numbers-cycles&lang=zh-CN&paid=true"),"premium-curriculum.html?track=numbers&unit=numbers-cycles&lang=zh-CN");
+assert.equal(route("premium-curriculum.html?track=logic&unit=numbers-cycles"),"premium-curriculum.html?track=logic");
 for(const value of ["player-insights.html","https://evil.invalid/plans.html","https://user@localhost/plans.html"])
  assert.equal(route(value),null,"Unpackaged, external and credential-bearing routes must stay unavailable");
 delete box.document;vm.runInContext(fs.readFileSync(process.argv[2],"utf8"),box);

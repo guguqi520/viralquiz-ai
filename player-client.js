@@ -95,6 +95,10 @@
    }
    if(name==="premium-curriculum.html"){
     const track=url.searchParams.get("track");if(["logic","numbers","patterns","probability","planning","words"].includes(track))next.set("track",track);
+    const unit=url.searchParams.get("unit"),unitTracks={"logic-ordering":"logic","logic-exclusion":"logic","logic-case-table":"logic","numbers-decomposition":"numbers","numbers-compensation":"numbers","numbers-cycles":"numbers"};
+    if(Object.hasOwn(unitTracks,unit)&&(!next.has("track")||next.get("track")===unitTracks[unit])){
+     next.set("track",unitTracks[unit]);next.set("unit",unit);
+    }
    }
    const selectedLocale=url.searchParams.get("lang");
    if(["en","zh-CN","es","pt-BR","ja","de","fr"].includes(selectedLocale))next.set("lang",selectedLocale);

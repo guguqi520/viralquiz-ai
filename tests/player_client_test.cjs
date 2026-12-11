@@ -61,6 +61,15 @@ function fixture({session=true,confirmed=true,authStatus=200,analyticsStatus=200
  }
  assert.equal(anonymous.api.continuation("premium-curriculum.html?track=admin&role=owner&session_id=forged&lang=fr"),
   "premium-curriculum.html?lang=fr","Unknown skill and authority/session parameters are discarded");
+ for(const unit of ["logic-ordering","logic-exclusion","logic-case-table","numbers-decomposition","numbers-compensation","numbers-cycles"]){
+  const track=unit.startsWith("logic-")?"logic":"numbers";
+  assert.equal(anonymous.api.continuation("premium-curriculum.html?unit="+unit+"&lang=zh-CN&paid=true"),
+   "premium-curriculum.html?track="+track+"&unit="+unit+"&lang=zh-CN","A course continuation preserves only a known unit and its matching track");
+ }
+ assert.equal(anonymous.api.continuation("premium-curriculum.html?track=logic&unit=numbers-cycles&lang=en"),
+  "premium-curriculum.html?track=logic&lang=en","Conflicting units cannot replace the selected track");
+ for(const unit of ["__proto__","constructor","admin","logic-ordering%3Cscript%3E"])
+  assert.equal(anonymous.api.continuation("premium-curriculum.html?unit="+unit),"premium-curriculum.html");
  for(const url of ["https://evil.example/premium-curriculum.html?track=logic","https://attacker@playviralquiz.com/premium-curriculum.html","/nested/premium-curriculum.html"])
   assert.equal(anonymous.api.continuation(url),null,"New curriculum route cannot create an external or credential-bearing redirect");
  assert.equal(anonymous.api.continuation("player-insights.html?role=admin"),"player-insights.html");

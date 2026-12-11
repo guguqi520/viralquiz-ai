@@ -5,9 +5,9 @@ const source=fs.readFileSync(path.resolve(__dirname,"../training.js"),"utf8");
 const copyCatalog=require("../training-copy.js");
 const clone=value=>structuredClone(value);
 async function settle(){for(let i=0;i<80;i++)await Promise.resolve();}
-function fixture({locale="en",signedIn=true,size=2,activeLocale=null,failAnswerOnce=false,independent=null,responseLocale=null,holdGet=false}={}){
+function fixture({locale="en",signedIn=true,size=2,activeLocale=null,failAnswerOnce=false,independent=null,responseLocale=null,holdGet=false,graded=false,urlParams="",unitOverrides={},activeUnit=null,ignoreUnit=false,failCompletedOverviewOnce=false}={}){
  const calls=[],events=new Map(),contentLocales=[],messages=[],savedAnswers=new Map(),hintCounts=new Map(),holds=[];
- let deniedAction=null,forgetCount=0,uuid=0,failedAnswer=false;
+ let deniedAction=null,forgetCount=0,uuid=0,failedAnswer=false,failedCompletedOverview=false;
  function element(tag="div"){
   const attributes=new Map(),handlers=new Map(),extraClasses=new Set();let ownText="";
   return {tag,children:[],disabled:false,hidden:false,checked:false,className:"",id:"",
@@ -30,34 +30,48 @@ function fixture({locale="en",signedIn=true,size=2,activeLocale=null,failAnswerO
   const node=element(["refresh-progress","clear-training"].includes(id)?"button":"section");node.id=id;if(id==="training-workspace")node.hidden=true;body.append(node);
  }
  const byId=id=>body.querySelector("#"+id);
- const location=new URL("https://playviralquiz.com/premium-curriculum.html?lang="+locale);
+ const location=new URL("https://playviralquiz.com/premium-curriculum.html?lang="+locale+(urlParams?"&"+urlParams:""));
  function translated(key,vars={}){return locale+":"+key+Object.entries(vars).map(([k,v])=>" "+k+"="+v).join("");}
- function track(id,code){if(!["logic","numbers"].includes(id))return null;return {id,title:code+" "+id+" track",description:code+" strategy",lessonIds:[id+"-one"]};}
- let currentSession=activeLocale?{id:"session-active",track:"logic",mode:"learn",locale:activeLocale,question_ids:Array.from({length:size},(_,i)=>"q"+i),answered_count:0}:null;
- const stats=()=>({ok:true,totals:{completed_sessions:1},tracks:["logic","numbers"].map(id=>({id,independent_correct:2,independent_attempts:4,due_count:1,available_count:20,fresh_count:15})),active_session:currentSession?clone(currentSession):null});
+ const trackIds=graded?["logic","numbers","patterns"]:["logic","numbers"];
+ const courseUnits=[
+  ["logic-ordering","logic",1,"logic-order"],["logic-exclusion","logic",2,"logic-exclusion"],["logic-case-table","logic",3,"logic-case-table"],
+  ["numbers-decomposition","numbers",1,"numbers-split"],["numbers-compensation","numbers",2,"numbers-compensation"],["numbers-cycles","numbers",3,"numbers-cycle"]
+ ].map(([id,trackId,sequence,lessonId])=>({id,trackId,sequence,lessonId,practiceLocales:["en","zh-CN"]}));
+ function localizedUnit(item,code){return item?{...clone(item),title:code+" "+item.id,description:code+" unit method"}:null;}
+ function track(id,code){if(!trackIds.includes(id))return null;return {id,title:code+" "+id+" track",description:code+" strategy",lessonIds:[id+"-one"]};}
+ function lesson(id,code){return {id,title:code+" public method "+id,method:"PUBLIC_METHOD",example:"PUBLIC_WORKED_EXAMPLE",steps:["PUBLIC_STEP_1","PUBLIC_STEP_2"],demo:{question:"PUBLIC_DEMO",options:["Public A","Public B","Public C","Public D"],correctIndex:1,explanation:"PUBLIC_EXPLANATION"},commonMistake:"PUBLIC_MISTAKE",takeaway:"PUBLIC_TAKEAWAY"};}
+ const unitStats=id=>({id,guided_count:5,checkpoint_count:5,guided_fresh_count:5,checkpoint_fresh_count:5,due_count:0,guided_completed:false,checkpoint_completed:false,completed:false,last_guided:null,last_checkpoint:null,first_checkpoint:null,...clone(unitOverrides[id]||{})});
+ let currentSession=activeLocale?{id:"session-active",track:"logic",mode:"learn",locale:activeLocale,question_ids:Array.from({length:size},(_,i)=>"q"+i),answered_count:0,unit_id:activeUnit,fresh_count:0,repeat_count:size}:null;
+ const stats=()=>({ok:true,totals:{completed_sessions:1},tracks:trackIds.map(id=>({id,independent_correct:2,independent_attempts:4,due_count:1,available_count:20,fresh_count:15})),active_session:currentSession?clone(currentSession):null,...(graded?{units:courseUnits.map(item=>unitStats(item.id))}:{})});
  const api={hasSession:()=>signedIn,forget:()=>forgetCount++,request:async(action,params={})=>{
   calls.push({action,params:clone(params)});
   if(action===deniedAction)throw Object.assign(new Error("entitlement_not_available"),{status:403});
-  if(action==="overview")return stats();
+  if(action==="overview"){
+   if(failCompletedOverviewOnce&&!failedCompletedOverview&&currentSession?.completed_at){failedCompletedOverview=true;throw new Error("network_connection_lost");}
+   return stats();
+  }
   if(action==="start"){
-   currentSession={id:"session-"+uuid,track:params.track,mode:params.mode,locale:params.locale,question_ids:Array.from({length:size},(_,i)=>"q"+i),answered_count:0};
+   const unit=!!params.unit_id&&!ignoreUnit,roundSize=unit&&params.mode!=="review"?5:size;
+   const fresh=unit?(params.mode==="review"?0:unitStats(params.unit_id)[params.mode==="learn"?"guided_fresh_count":"checkpoint_fresh_count"]):roundSize;
+   currentSession={id:"session-"+uuid,track:params.track,mode:params.mode,locale:params.locale,question_ids:Array.from({length:roundSize},(_,i)=>"q"+i),answered_count:0,unit_id:unit?params.unit_id:null,fresh_count:fresh,repeat_count:roundSize-fresh};
    return {ok:true,session:clone(currentSession)};
   }
   if(action==="get"){
-   const saved=savedAnswers.get(params.question_id),hints=hintCounts.get(params.question_id)||0;
+   const key=params.session_id+":"+params.question_id,saved=savedAnswers.get(key),hints=hintCounts.get(key)||0;
    const data={ok:true,session:clone(currentSession),question:{question_id:params.question_id,locale:responseLocale||currentSession.locale,question:"PRIVATE_QUESTION_"+currentSession.locale+"_"+params.question_id,options:["Private A","Private B","Private C","Private D"]},hints_used:hints,can_hint:true,revealed_hints:Array.from({length:hints},(_,i)=>"PRIVATE_HINT_"+(i+1)),...(saved?{answer:clone(saved)}:{})};
    if(holdGet)await new Promise(resolve=>holds.push(resolve));
    return data;
   }
   if(action==="hint"){
-   const count=(hintCounts.get(params.question_id)||0)+1;hintCounts.set(params.question_id,count);
+   const key=params.session_id+":"+params.question_id,count=(hintCounts.get(key)||0)+1;hintCounts.set(key,count);
    return {ok:true,hints_used:count,hint:"PRIVATE_HINT_"+count};
   }
   if(action==="answer"){
+   const key=params.session_id+":"+params.question_id;
    currentSession.answered_count++;
-   if(currentSession.answered_count>=size)currentSession.completed_at="2026-12-11T01:00:00Z";
-   const grade={ok:true,is_correct:true,correct_index:2,explanation:"PRIVATE_EXPLANATION",independent:independent??(!(hintCounts.get(params.question_id)||0)&&params.confidence==="sure"),session:clone(currentSession)};
-   savedAnswers.set(params.question_id,clone(grade));
+   if(currentSession.answered_count>=currentSession.question_ids.length)currentSession.completed_at="2026-12-11T01:00:00Z";
+   const grade={ok:true,is_correct:true,correct_index:2,explanation:"PRIVATE_EXPLANATION",independent:independent??(!(hintCounts.get(key)||0)&&params.confidence==="sure"),session:clone(currentSession)};
+   savedAnswers.set(key,clone(grade));
    if(failAnswerOnce&&!failedAnswer){failedAnswer=true;throw new Error("network_connection_lost");}
    return grade;
   }
@@ -77,14 +91,18 @@ function fixture({locale="en",signedIn=true,size=2,activeLocale=null,failAnswerO
    messages.push({key,locale});return translated(key,vars);
   },withLocale:href=>{const url=new URL(href,location.href);url.searchParams.set("lang",locale);return url.href;}},
   VQTrainingContent:{
-   getTracks:code=>{contentLocales.push(code);return [track("logic",code),track("numbers",code)];},
+   getTracks:code=>{contentLocales.push(code);return trackIds.map(id=>track(id,code));},
    getTrack:(id,code)=>{contentLocales.push(code);return track(id,code);},
-   getLessons:(id,code)=>{contentLocales.push(code);return [{id:id+"-one",title:code+" public method",method:"PUBLIC_METHOD",example:"PUBLIC_WORKED_EXAMPLE",steps:["PUBLIC_STEP_1","PUBLIC_STEP_2"],demo:{question:"PUBLIC_DEMO",options:["Public A","Public B","Public C","Public D"],correctIndex:1,explanation:"PUBLIC_EXPLANATION"},commonMistake:"PUBLIC_MISTAKE",takeaway:"PUBLIC_TAKEAWAY"}];}
+   getLessons:(id,code)=>{contentLocales.push(code);return [lesson(id+"-one",code)];},
+   getLesson:(id,code)=>{contentLocales.push(code);return lesson(id,code);},
+   getUnits:(id,code)=>{contentLocales.push(code);return graded?courseUnits.filter(item=>item.trackId===id).map(item=>localizedUnit(item,code)):[];},
+   getUnit:(id,code)=>{contentLocales.push(code);return graded?localizedUnit(courseUnits.find(item=>item.id===id),code):null;}
   }
  };
  box.window=box;vm.createContext(box);vm.runInContext(source,box,{filename:"training.js"});
  const findButton=(key,container=body)=>container.querySelectorAll("button").find(button=>button.textContent===translated("training."+key))||null;
  return {box,body,byId,calls,contentLocales,messages,findButton,translated,forgetCount:()=>forgetCount,
+  updateUnit:(id,values)=>{unitOverrides[id]={...(unitOverrides[id]||{}),...clone(values)};},
   deny:action=>deniedAction=action,release:()=>{holdGet=false;for(const resolve of holds.splice(0))resolve();},
   fire:(name,event={})=>{for(const fn of events.get(name)||[])fn(event);}};
 }
@@ -212,6 +230,141 @@ async function test(name,fn){try{await fn();results.push({name,ok:true});console
   assert.equal(returned.calls.filter(call=>call.action==="start").length,0,"Returning in the saved language resumes instead of replacing the session");
   assert.equal(returned.calls.find(call=>call.action==="get").params.session_id,"session-active");
   assert.match(returned.byId("training-workspace").textContent,/PRIVATE_QUESTION_en_q0/);
+ });
+ await test("Public unit navigation is recommended, never locked, and never claims unknown completion",async()=>{
+  const f=fixture({signedIn:false,graded:true});await settle();
+  assert(!f.byId("training-tracks").textContent.includes("training.courseProgress"));
+  await openTrack(f);const map=f.byId("training-workspace").querySelector(".course-units");
+  assert.equal(map.children.length,3);assert(map.querySelectorAll("button").every(button=>!button.disabled));
+  await map.children[2].querySelector("button").click();await settle();
+  assert.equal(f.box.location.searchParams.get("unit"),"logic-case-table");
+  assert.match(f.byId("training-workspace").textContent,/public method logic-case-table/);
+  const directLogin=new URL(f.byId("training-access").querySelector("a").href);
+  assert.equal(new URL(directLogin.searchParams.get("next"),directLogin).searchParams.get("unit"),"logic-case-table","The visible sign-in link follows unit selection before a practice click");
+  f.byId("training-workspace").querySelector(".lesson-check").querySelector(".answers").children[1].click();
+  f.findButton("guidedFive",f.byId("training-workspace")).click();await settle();
+  assert.equal(f.calls.length,0,"Public methods and sign-in action do not write progress");
+  const url=new URL(f.byId("training-access").querySelector("a").href);
+  assert.equal(url.searchParams.get("lang"),"en");
+  const next=new URL(url.searchParams.get("next"),url);
+  assert.equal(next.pathname,"/premium-curriculum.html");assert.equal(next.searchParams.get("track"),"logic");assert.equal(next.searchParams.get("unit"),"logic-case-table");
+ });
+ await test("A valid unit deep link selects its track and an unknown or conflicting unit cannot select another track",async()=>{
+  const linked=fixture({graded:true,urlParams:"unit=numbers-compensation"});await settle();
+  assert.equal(linked.box.location.searchParams.get("track"),"numbers");assert.equal(linked.box.location.searchParams.get("unit"),"numbers-compensation");
+  assert.match(linked.byId("training-workspace").textContent,/public method numbers-compensation/);
+  for(const value of ["numbers-compensation","invented-unit"]){
+   const f=fixture({graded:true,urlParams:"track=logic&unit="+value});await settle();
+   assert.equal(f.box.location.searchParams.get("unit"),"logic-ordering");
+  }
+ });
+ await test("Both supported languages send the selected unit, mode and five-question round",async()=>{
+  for(const locale of ["en","zh-CN"]){
+   const f=fixture({locale,graded:true,urlParams:"unit=numbers-compensation"});await settle();
+   const action=f.findButton("guidedFive",f.byId("training-workspace"));action.click();action.click();await settle();
+   const starts=f.calls.filter(call=>call.action==="start");assert.equal(starts.length,1);
+   assert.equal(starts[0].params.track,"numbers");assert.equal(starts[0].params.mode,"learn");assert.equal(starts[0].params.unit_id,"numbers-compensation");assert.equal(starts[0].params.locale,locale);
+   assert.match(f.byId("training-workspace").textContent,/questionCount current=1 total=5/);
+   assert.match(f.byId("training-workspace").textContent,/unitRoundRecord fresh=5 repeat=0/);
+   assert(f.byId("training-hint-button"));
+  }
+ });
+ await test("Five other locales retain their public lesson and require a deliberate language switch for units",async()=>{
+  for(const locale of ["es","pt-BR","ja","de","fr"]){
+   const f=fixture({locale,graded:true,urlParams:"unit=logic-exclusion"});await settle();
+   assert.match(f.byId("training-workspace").textContent,new RegExp(locale+" public method logic-exclusion"));
+   assert.match(f.byId("training-workspace").textContent,/training.unitLanguages/);
+   assert.equal(f.findButton("guidedFive",f.byId("training-workspace")),null);
+   assert.equal(f.findButton("checkpointFive",f.byId("training-workspace")),null);
+   assert.equal(f.findButton("reviewUnit",f.byId("training-workspace")),null);
+   assert(f.contentLocales.every(code=>code===locale));
+   await f.findButton("switchEnglish",f.byId("training-workspace")).click();await settle();
+   assert.equal(f.box.location.searchParams.get("lang"),"en");assert.equal(f.box.location.searchParams.get("unit"),"logic-exclusion");
+   assert.equal(f.calls.filter(call=>call.action!=="overview").length,0,"Switching language does not start an English round silently");
+  }
+ });
+ await test("Checkpoint exhaustion permits a clearly labeled repeat and partial repeats show exact counts",async()=>{
+  for(const fresh of [0,2]){
+   const f=fixture({graded:true,unitOverrides:{"logic-ordering":{checkpoint_fresh_count:fresh}}});await settle();await openTrack(f);
+   const checkpoint=f.byId("training-workspace").querySelector(".unit-rounds").children[1];
+   assert.match(checkpoint.textContent,new RegExp("unitRepeatRecord fresh="+fresh+" repeat="+(5-fresh)));
+   assert(!checkpoint.textContent.includes("training.unitFreshRecord"));
+   assert.equal(checkpoint.textContent.includes("training.checkpointExhausted"),fresh===0);
+   const action=f.findButton("repeatCheckpointFive",checkpoint);assert(action&&!action.disabled);await action.click();await settle();
+   assert.equal(f.calls.find(call=>call.action==="start").params.unit_id,"logic-ordering");
+   assert.equal(f.byId("training-hint-button"),null);
+   assert.match(f.byId("training-workspace").textContent,new RegExp("unitRoundRecord fresh="+fresh+" repeat="+(5-fresh)));
+   assert(!f.byId("training-workspace").textContent.includes("training.unitFreshRecord"));
+  }
+ });
+ await test("Unit due review stays scoped and respects its actual question count",async()=>{
+  const f=fixture({graded:true,size:1});await settle();await openTrack(f);
+  assert.equal(f.findButton("reviewUnit",f.byId("training-workspace")).disabled,true);
+  f.updateUnit("logic-ordering",{due_count:1});await f.byId("refresh-progress").click();await settle();
+  await f.findButton("reviewUnit",f.byId("training-workspace")).click();await settle();
+  const call=f.calls.find(call=>call.action==="start");assert.equal(call.params.mode,"review");assert.equal(call.params.unit_id,"logic-ordering");
+  assert.match(f.byId("training-workspace").textContent,/questionCount current=1 total=1/);
+  assert.match(f.byId("training-workspace").textContent,/unitRoundRecord fresh=0 repeat=1/);
+ });
+ await test("Incomplete unit pools cannot start and a server that drops unit scope cannot silently fall back",async()=>{
+  const unavailable=fixture({graded:true,unitOverrides:{"logic-ordering":{guided_count:4,checkpoint_count:0}}});await settle();await openTrack(unavailable);
+  assert.equal(unavailable.findButton("guidedFive",unavailable.byId("training-workspace")).disabled,true);
+  assert.equal(unavailable.findButton("checkpointFive",unavailable.byId("training-workspace")).disabled,true);
+  assert.match(unavailable.byId("training-workspace").textContent,/training.unitUnavailable/);
+  const f=fixture({graded:true,ignoreUnit:true});await settle();await start(f,"guidedFive");
+  assert.equal(f.calls.filter(call=>call.action==="start").length,1);assert.equal(f.calls.filter(call=>call.action==="get").length,0);
+  assert.match(f.byId("training-status").textContent,/training.unitUnavailable/);assert(!f.body.textContent.includes("PRIVATE_QUESTION"));
+ });
+ await test("Course mixed practice and other tracks retain legacy requests without unit_id",async()=>{
+  const f=fixture({graded:true});await settle();await openTrack(f);
+  await f.findButton("openMixed",f.byId("training-workspace")).click();await settle();
+  assert.match(f.byId("training-workspace").textContent,/training.mixedSeparate/);assert.equal(f.box.location.searchParams.get("unit"),null);
+  await f.findButton("practice",f.byId("training-workspace")).click();await settle();
+  assert.equal(Object.hasOwn(f.calls.find(call=>call.action==="start").params,"unit_id"),false);
+  const other=fixture({graded:true});await settle();await start(other,"practice","patterns");
+  assert.equal(Object.hasOwn(other.calls.find(call=>call.action==="start").params,"unit_id"),false);
+  assert.equal(other.calls.find(call=>call.action==="start").params.track,"patterns");
+ });
+ await test("Saved unit results and completion come from overview, and first checkpoint remains distinguishable",async()=>{
+  const result={session_id:"last",completed_at:"2026-12-11T01:00:00Z",correct:5,total:5,fresh_count:0,repeat_count:5,independent_correct:0,independent_attempts:0};
+  const f=fixture({graded:true,unitOverrides:{"logic-ordering":{checkpoint_completed:true,last_checkpoint:result,first_checkpoint:{...result,session_id:"first",correct:3,fresh_count:5,repeat_count:0,independent_correct:3,independent_attempts:5}}}});await settle();await openTrack(f);
+  const saved=f.byId("training-workspace").querySelector(".unit-results");assert(saved);
+  assert.match(saved.textContent,/training.lastCheckpoint/);assert.match(saved.textContent,/training.firstCheckpoint/);
+  assert.match(saved.textContent,/unitResult correct=5 total=5 fresh=0 repeat=5/);assert.match(saved.textContent,/unitResult correct=3 total=5 fresh=5 repeat=0/);
+  assert.equal(saved.querySelector(".unit-completion"),null,"A perfect checkpoint does not invent completion or mastery");
+  f.updateUnit("logic-ordering",{guided_completed:true,completed:true,last_guided:{...result,session_id:"guided"}});
+  await f.byId("refresh-progress").click();await settle();
+  assert(f.byId("training-workspace").querySelector(".unit-completion"));
+  assert.match(f.byId("training-tracks").textContent,/courseProgress completed=1 total=3/);
+  f.deny("overview");await f.byId("refresh-progress").click();await settle();
+  assert.equal(f.byId("training-workspace").hidden,true);assert(!f.body.textContent.includes("training.lastCheckpoint"));
+ });
+ await test("A recovered answer finishes the unit round with saved results and an honest repeat continuation",async()=>{
+  const f=fixture({graded:true,failAnswerOnce:true,independent:false});await settle();await start(f,"guidedFive");
+  for(let index=0;index<5;index++){
+   await f.byId("training-options").children[2].click();await settle();
+   if(index===0){await f.findButton("reloadSaved",f.byId("training-workspace")).click();await settle();}
+   if(index===4)f.updateUnit("logic-ordering",{guided_completed:true,checkpoint_fresh_count:2,last_guided:{session_id:"session-1",completed_at:"2026-12-11T01:00:00Z",correct:5,total:5,fresh_count:5,repeat_count:0,independent_correct:0,independent_attempts:0}});
+   await f.findButton(index===4?"finish":"nextQuestion",f.byId("training-feedback")).click();await settle();
+  }
+  assert.equal(f.calls.filter(call=>call.action==="answer").length,5,"Recovery never replays the saved answer");
+  const w=f.byId("training-workspace");assert.match(w.textContent,/training.lastGuided/);assert.match(w.textContent,/unitResult correct=5 total=5 fresh=5 repeat=0/);
+  assert.match(w.textContent,/unitRepeatRecord fresh=2 repeat=3/);assert(f.findButton("repeatCheckpointFive",w));assert.equal(f.findButton("checkpointFive",w),null);
+  assert.equal(w.querySelector(".unit-completion"),null);
+ });
+ await test("A lost final progress refresh never presents a stale unit result and retries only the read",async()=>{
+  const previous={session_id:"previous",completed_at:"2026-12-10T01:00:00Z",correct:1,total:5,fresh_count:5,repeat_count:0,independent_correct:1,independent_attempts:5};
+  const f=fixture({graded:true,failCompletedOverviewOnce:true,unitOverrides:{"logic-ordering":{last_guided:previous,guided_completed:true}}});await settle();await start(f,"guidedFive");
+  for(let index=0;index<5;index++){
+   await f.byId("training-options").children[2].click();await settle();
+   if(index===4)f.updateUnit("logic-ordering",{last_guided:{...previous,session_id:"new",correct:5,fresh_count:0,repeat_count:5,independent_correct:0,independent_attempts:0}});
+   await f.findButton(index===4?"finish":"nextQuestion",f.byId("training-feedback")).click();await settle();
+  }
+  const w=f.byId("training-workspace");assert.match(w.textContent,/training.connectionError/);assert.equal(w.querySelector(".unit-results"),null);
+  const writes=f.calls.filter(call=>["start","answer","hint"].includes(call.action)).length;
+  await f.findButton("refresh",w).click();await settle();
+  assert.match(w.textContent,/unitResult correct=5 total=5 fresh=0 repeat=5/);
+  assert.equal(f.calls.filter(call=>["start","answer","hint"].includes(call.action)).length,writes,"Final-result recovery must not replay any write");
  });
  if(results.some(result=>!result.ok))process.exitCode=1;
  else console.log("PASS: all training UI scenarios use synthetic content and service responses.");

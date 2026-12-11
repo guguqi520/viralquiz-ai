@@ -1,40 +1,46 @@
 # ViralQuiz Premium: learning value and roadmap
 
-Last reviewed: **11 December 2026**. Implementation: **PR #163**. Check the PR, workflow results and development thread for deployment evidence; this document is not a production deployment receipt.
+Last reviewed: **11 December 2026**. Baseline implementation: **PR #163**. The **v2 starter-course package is prepared in source and private review files; its production installation and private-content import have not yet completed at this documentation checkpoint**. Check the release workflow, installation evidence and development thread for subsequent deployment status. This document is not a production deployment receipt.
 
-## Goal and implemented scope
+## Goal and prepared v2 scope
 
 A paying player should understand **what to practise, how to solve it, and what they can now do more reliably**. More questions alone do not deliver that value.
 
-Implemented for PR #163, subject to release checks:
+The prepared package extends the existing practice service with the following scope. These counts describe the reviewed source package, not installed production inventory:
 
-- Six tracks: logic, numbers, patterns, probability, planning and word reasoning.
-- **12 public worked methods**, two per track, fully authored in seven locales: English, Simplified Chinese, Spanish, Brazilian Portuguese, Japanese, German and French. Each includes three explanation steps, a fresh check, feedback, a common mistake and a takeaway. Public examples do not change member progress.
-- Private, approved member questions selected by track and language; five-question practice, individually revealed hints, server grading and saved history. Due reviews can contain one to five questions.
-- Hint-free checkpoints using questions never previously **opened in the recorded training history**, including unanswered exposures. Other existing game rounds are outside this record.
-- Account-linked sessions, answers, hints, confidence, review dates and aggregate results. Independent attempts require first recorded exposure, no hints and a `sure` response. Guessed-correct answers remain practice.
+- Six tracks: logic, numbers, patterns, probability, planning and word reasoning. **Logic and Numbers each have three recommended course units**. The other four tracks retain mixed practice, and Logic/Numbers also retain a separate mixed-practice entry.
+- **15 public worked methods × seven authored locales**: English, Simplified Chinese, Spanish, Brazilian Portuguese, Japanese, German and French. Logic has four public methods, Numbers three, and the other tracks two each. Each includes three explanation steps, an interactive check, feedback, a common mistake and a takeaway. The original opposite-statements lesson remains available in mixed Logic practice. Public examples do not change member progress.
+- **60 distinct private exercises, each authored in English and Simplified Chinese**: six units × five guided questions plus five separate checkpoint questions. This is 60 exercises with two language versions, not 120 different exercises. The private payloads and actual review evidence remain outside public assets and require a separately validated import.
+- Every unit links its taught method to its own guided and checkpoint pools. Guided rounds offer three individually revealed hints; checkpoints disable hints. Unit reviews contain one to five currently due questions from that unit, with no fallback to unrelated practice.
+- Unit checkpoints can deliberately repeat their five-question pool. The UI labels partial/full repeats, shows exact fresh/repeat counts, and retains the first completed checkpoint separately from the latest one. Generic mixed-track checkpoints still require five questions never previously **opened in the recorded training history**. Other games and outside exposure are outside that record.
+- Account-linked sessions, answers, hints, confidence, review dates and results. Unit/course progress is derived from saved rounds and is removed when that history is cleared. Independent attempts require first recorded exposure, no hints and a `sure` response. Repeated, hinted or uncertain answers remain practice even when correct.
+- A unit is complete after one guided round and one checkpoint have both finished, in either order and regardless of score. This records completed work, not mastery, a pass mark or measured cognitive improvement. Unit order is recommended; prior completion does not lock access.
 - Reviews using a 1/3/7/14-day product schedule, current entitlement/content checks, source and translation snapshot validation, retry protection and deletion of the user's own training history.
 
-See `training-content.js`, `training.js`, `training-api.js`, `supabase/design/premium-training-v1.sql`, `supabase/functions/premium-training/` and `docs/premium-training-api.md` for implementation.
+See `training-content.js`, `training.js`, `training-api.js`, `supabase/design/premium-training-v1.sql`, `supabase/design/premium-training-units-v1.sql`, `supabase/functions/premium-training/` and [the API contract](premium-training-api.md) for implementation. The product's v2 package uses unit catalog **version 1**; these are separate version labels.
 
-**Current limit:** the private pool includes advanced families and is not yet a complete graded curriculum. Track practice is not tightly aligned with each taught method. Introductory examples do not make the whole private track beginner-friendly. Describe mixed difficulty and actual language availability accurately.
+**Availability and limits:** private unit practice is initially EN/ZH only. The other five locales retain all public teaching, show the unit-practice limitation, and require an intentional language switch before a unit can start. Mixed-track inventory varies by locale and can contain advanced families. A mixed round does not complete a course unit. The six prepared units are a finite starter curriculum; they do not make the entire private question bank a calibrated beginner-to-advanced course.
 
-## Priority 1: staged practice aligned with each method
+## Prepared starter routes
 
-Complete one beginner-to-intermediate route in logic and numbers first, then extend the content standard across all tracks.
+Each route uses three small method units. Titles below describe the teaching sequence, not measured ability levels.
 
-| Track | Beginner | Intermediate | Advanced |
+| Track | Unit 1 | Unit 2 | Unit 3 |
 | --- | --- | --- | --- |
-| Logic | Ordering and elimination | Combined constraints | Multi-condition case tables |
-| Numbers | Decomposition and estimation | Ratios and modular reasoning | Bounded counting |
-| Patterns | Differences and alternation | Interacting rules | Constrained multi-feature patterns |
-| Probability | Outcomes and complements | Conditioning and independence | Multi-stage models |
-| Planning | Complete-route comparison | Small state tables | Scheduling and coverage |
-| Words | Relationships and qualifiers | Exceptions and counterexamples | Multi-statement inference |
+| Logic | Ordering: connect before/after clues | Exclusion: remove candidates and propagate constraints | Case tables: check all small cases and distinguish possible from forced conclusions |
+| Numbers | Decomposition: calculate with parts and recombine | Compensation: use a nearby convenient number and correct its effect | Cycles: retain the start, direction, position convention and remainder |
 
-Every lesson needs a versioned method ID, prerequisites, difficulty, matching practice, reviewed translations and held-out checks. Follow **worked example → guided attempt → new independent item → mixed methods → later fresh check**. Educational experiments support these components in their studied settings; ViralQuiz's implementation still needs evaluation.[S1–S4]
+Every unit provides a public method lesson, five matching guided questions and five separate checkpoint questions. There are only five checkpoint questions per unit in this starter pack. After exposure, another attempt is a labeled repeat, not a new independent test. Additional fresh or delayed-transfer checkpoints need additional reviewed inventory.
 
-Prioritise quality and variety over another large inventory: one defensible answer, useful graduated hints, plausible distractors, verified solutions and meaningful variation beyond changed numbers. Release each stage only when matching practice exists in its language. Viewing a lesson or repeating an explained answer must not establish mastery. Progression thresholds remain testable product assumptions.
+Production readiness still requires the final bound-review validation, approved schema installation, private import and enablement, deployment, and actual access/locale checks. Installing a schema alone neither publishes questions nor enables a unit. The [installation review manifest](premium-training-units-installation-review.md) records the separate release work.
+
+## Priority 1: extend and evaluate the starter curriculum
+
+After the prepared routes are installed and verified, evaluate whether players can apply each method to new, comparable tasks. Expand the finite checkpoint supply and add reviewed variations before promising repeated fresh checks. Then bring the same matched-method standard to Patterns, Probability, Planning and Word reasoning; those tracks currently remain mixed practice in this package.
+
+Each future unit needs a versioned method mapping, recommended predecessors, editorial difficulty, matching practice, reviewed translations and separate checks. Follow **worked example → guided attempt → new independent item → mixed methods → later fresh check** when enough reviewed items exist. Educational experiments support these components in their studied settings; ViralQuiz's implementation still needs evaluation.[S1–S4]
+
+Prioritise quality and variety over another large inventory: one defensible answer, useful graduated hints, plausible distractors, verified solutions and meaningful variation beyond changed numbers. Release each stage only when matching practice exists in its language. Viewing a lesson or repeating an explained answer must not establish mastery. Any future proficiency thresholds would need evaluation; the prepared units have no score gate.
 
 ## Priority 2: useful first three days and first week
 
