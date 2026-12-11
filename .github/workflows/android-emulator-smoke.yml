@@ -5,11 +5,29 @@ on:
   pull_request:
     paths:
       - 'mobile/**'
+      - 'premium-curriculum.html'
+      - 'training.js'
+      - 'training-api.js'
+      - 'training-content.js'
+      - 'training-copy.js'
+      - 'training.css'
+      - 'i18n.js'
+      - 'i18n-core.js'
+      - 'locale.css'
       - '.github/workflows/android-emulator-smoke.yml'
   push:
     branches: [main]
     paths:
       - 'mobile/**'
+      - 'premium-curriculum.html'
+      - 'training.js'
+      - 'training-api.js'
+      - 'training-content.js'
+      - 'training-copy.js'
+      - 'training.css'
+      - 'i18n.js'
+      - 'i18n-core.js'
+      - 'locale.css'
       - '.github/workflows/android-emulator-smoke.yml'
 
 permissions:
@@ -63,7 +81,7 @@ jobs:
           cd android
           chmod +x ./gradlew
           ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest
-      - name: Verify home, sign-in, deletion, plans and Back callback in seven languages
+      - name: Verify seven-language pages, public Skill Paths, sign-in gates and Back callback
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: '37.0'
@@ -84,5 +102,6 @@ jobs:
           retention-days: 7
           if-no-files-found: warn
 
-# This records genuine Android rendering and navigation, not paid-account or
+# This records genuine Android rendering, public worked-example interaction and
+# signed-out navigation. It does not record authenticated member practice or
 # Play Billing acceptance. Store submission still requires the remaining release gates.

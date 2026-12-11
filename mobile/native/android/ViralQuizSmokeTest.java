@@ -118,7 +118,7 @@ public class ViralQuizSmokeTest {
         screenshot.recycle();
         if ("home-en.png".equals(name)) {
             // One whole-display image additionally records the real system-bar
-            // appearance; the 35 page images above come from committed buffers.
+            // appearance; the locale page images come from committed buffers.
             Thread.sleep(250);
             Bitmap device = instrumentation.getUiAutomation().takeScreenshot();
             assertTrue("Android system-bar screenshot unavailable", device != null);
@@ -192,6 +192,61 @@ public class ViralQuizSmokeTest {
             assertEquals("true", evaluate("!!VQNative.plugin"));
             assertEquals("0", evaluate("document.querySelectorAll('#native-products button').length"));
             capture("plans-" + locale + ".png");
+        }
+    }
+
+    @Test public void publicSkillPathExampleWorksAndMemberPracticeRequiresSignInInAllLanguages() throws Exception {
+        for (String locale : LOCALES) {
+            openPage("premium-curriculum.html", locale,
+                "typeof VQTrainingContent==='object' && document.querySelectorAll('.track-card').length===6");
+            // Use the ordinary localized card button. The public worked example
+            // needs no account and is distinct from authenticated member practice.
+            assertEquals("true", evaluate("(function(){" +
+                "var title=VQTrainingContent.getTrack('logic','" + locale + "').title;" +
+                "var card=Array.from(document.querySelectorAll('.track-card')).find(function(item){" +
+                "return item.querySelector('h3').textContent===title;});" +
+                "if(!card)return false;card.querySelector('button').click();return true;})()"));
+            assertEventually("new URLSearchParams(location.search).get('track')==='logic' && " +
+                "!document.querySelector('#training-workspace').hidden && " +
+                "document.querySelectorAll('.worked-example ol li').length>0 && " +
+                "document.querySelectorAll('.lesson-check .answers button').length===4");
+            assertEquals("true", evaluate("document.documentElement.scrollWidth<=document.documentElement.clientWidth"));
+            capture("skill-path-logic-" + locale + ".png");
+
+            // Select a real public answer, then inspect the feedback produced by
+            // the shipped app. Do not insert questions, sessions or entitlement.
+            evaluate("document.querySelector('.lesson-check .answers button').click();true");
+            assertEventually("!!document.querySelector('.lesson-check .feedback strong') && " +
+                "document.querySelectorAll('.lesson-check .feedback p').length===2 && " +
+                "Array.from(document.querySelectorAll('.lesson-check .answers button')).every(function(button){return button.disabled;})");
+            assertEquals("true", evaluate("document.querySelector('.lesson-check .feedback p').textContent===" +
+                "VQTrainingContent.getLessons('logic','" + locale + "')[0].demo.explanation"));
+            assertEquals("1", evaluate("document.querySelectorAll('.lesson-check .answers button.correct').length"));
+            assertEquals("true", evaluate("VQNative.session()===null"));
+            assertEquals("true", evaluate("document.documentElement.scrollWidth<=document.documentElement.clientWidth"));
+            evaluate("document.querySelector('.lesson-check .feedback').scrollIntoView({block:'center'});true");
+            capture("skill-path-feedback-" + locale + ".png");
+
+            assertEquals("true", evaluate("(function(){" +
+                "var label=VQLocale.message('training.practice');" +
+                "var button=Array.from(document.querySelectorAll('.practice-actions button')).find(function(item){return item.textContent===label;});" +
+                "if(!button)return false;button.click();return true;})()"));
+            assertEventually("document.querySelector('#training-access p').textContent===VQLocale.message('training.signInNote') && " +
+                "!!document.querySelector('#training-access a[href*=\"member-login.html\"]')");
+            assertEquals("0", evaluate("document.querySelectorAll('#training-options').length"));
+            assertEquals("true", evaluate("VQNative.session()===null"));
+            assertEquals("true", evaluate("document.documentElement.scrollWidth<=document.documentElement.clientWidth"));
+            capture("skill-path-signin-gate-" + locale + ".png");
+            // Follow the real sign-in link and keep the selected track as its
+            // continuation; never submit credentials or request an email.
+            evaluate("document.querySelector('#training-access a[href*=\"member-login.html\"]').click();true");
+            assertEventually("location.pathname==='/member-login.html' && " +
+                "document.documentElement.dataset.localeReady==='true' && " +
+                "document.documentElement.lang==='" + locale + "' && " +
+                "!!document.querySelector('.native-password-toggle') && " +
+                "new URLSearchParams(location.search).get('next')==='premium-curriculum.html?track=logic'");
+            assertEquals("\"https://localhost\"", evaluate("location.origin"));
+            assertEquals("true", evaluate("VQNative.session()===null"));
         }
     }
 
