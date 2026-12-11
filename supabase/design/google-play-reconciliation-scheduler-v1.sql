@@ -1,4 +1,6 @@
 -- REVIEWABLE DELTA. This file is not a deployment or activation record.
+-- SUPERSEDED on the current managed project by the Cloud Scheduler OIDC path.
+-- Its private-extension prerequisite cannot be satisfied; no job was installed.
 -- Prerequisites: reviewed pg_cron and pg_net installations, existing Supabase
 -- Vault, and the installed disabled Google Play billing foundation.
 -- No extension, credential, catalog, account or entitlement is created here.

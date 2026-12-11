@@ -1,4 +1,7 @@
 -- REVIEWABLE PREREQUISITE. Not a deployment record.
+-- BLOCKED on the current managed Supabase project: owner-granted pg_net PUBLIC
+-- ACLs cannot be revoked by postgres. The attempted installation rolled back.
+-- Retained for historical/isolated fixture review; use Cloud Scheduler OIDC.
 -- Install only the currently absent, reviewed extension versions and close their
 -- default API-role access in the same transaction. No schedule/HTTP/secret is used.
 BEGIN;

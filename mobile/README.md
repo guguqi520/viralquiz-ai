@@ -15,9 +15,12 @@ until the real catalog, receipt verification, lifecycle handling, signing and
 device tests are complete. License testing uses a separate, explicitly compiled
 capability described below; it cannot enable production checkout.
 
-An APK build or unsigned AAB is development evidence, not a completed store
-submission. The user's release requirement is to finish Premium, native
-purchases and testing before uploading the application to Google Play.
+An APK build or unsigned AAB is development evidence. Version 10003 is already
+available to internal testers, as recorded in
+[`android-internal-10003-20261211.md`](../docs/android-internal-10003-20261211.md).
+That internal release does not establish a completed paid journey or production
+approval. Premium, native purchases and their acceptance tests still need to be
+completed before a production release.
 
 ## Build and test
 
@@ -57,8 +60,11 @@ dependency directories and signing material out of Git.
 
 ## Explicit license-test build
 
-Normal builds, including all existing automated build and signing workflows,
-compile `BuildConfig.VQ_LICENSE_TEST_PURCHASES=false`. The Java production
+Normal builds, including automatic push and pull-request builds, compile
+`BuildConfig.VQ_LICENSE_TEST_PURCHASES=false`. Both the unsigned and signed
+manual build workflows offer a separate `license_test_purchases` input which
+defaults to `false`; selecting `true` explicitly compiles the test capability.
+The Java production
 constant `PURCHASES_ENABLED` remains `false`; a remote response cannot change
 either compiled flag.
 
@@ -109,7 +115,11 @@ purchase without rebuilding the app.
   screenshots. It does not substitute for Play Billing or physical-device tests.
 - `android-signed-release.yml` is manual and main-only. It uses an existing
   upload key supplied through the `android-release-signing` environment and
-  never uploads to Google Play. No key is generated or stored in source.
+  never uploads to Google Play. It pins checkout to the triggering commit,
+  accepts an explicit default-off license-test mode and a required unused
+  version code, verifies the generated release manifest and test flag, and
+  saves source/mode/version evidence and checksums alongside the signed AAB.
+  No key is generated or stored in source.
 - `ios-simulator-preview.yml` builds and launches an unsigned iPhone simulator
   preview on manual request or an iOS-specific pull request. It uses the
   existing locked Capacitor 9.1.1 dependencies and the standard `xcode-27`
@@ -120,6 +130,13 @@ Signing requires `ANDROID_UPLOAD_KEYSTORE_BASE64`,
 `ANDROID_UPLOAD_KEY_PASSWORD`. Configure and verify the environment's protection
 before running the signing workflow. Credentials must not be printed in logs or
 placed in the web bundle.
+
+The signing workflow still requires `SIGN_REVIEWED_BUNDLE`. Select the exact
+reviewed main revision and an unused Play version code greater than all previous
+uploads. Version 10003 is already on the internal track; neither workflow assumes
+an old default version is available. A signed license-test candidate continues to
+require the server's approved test account and catalog. Signing alone does not
+prove Play installation, completed billing tests, or permission to publish.
 
 ## iOS simulator foundation
 
