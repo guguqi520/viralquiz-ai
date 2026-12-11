@@ -5,6 +5,7 @@
  const notice=key=>{status.textContent=native.message(key);};
  function render(value){
   list.replaceChildren();
+  if(value.active===true){notice('membershipActive');return;}
   for(const product of value.catalog){
    const card=document.createElement('section');card.className='native-card';
    const title=document.createElement('h2');title.textContent=native.message(product.plan);card.append(title);

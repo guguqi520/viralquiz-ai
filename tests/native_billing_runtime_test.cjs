@@ -49,6 +49,7 @@ const purchase=(state='purchased')=>({productId:billing.PRODUCTS.monthly,purchas
  const altered=products();altered[0].offers[0].billingPeriod='P1Y';assert.equal(billing.selectProducts(altered,context()).some(x=>x.plan==='monthly'),false);cases++;
  const wrongConfig=context();wrongConfig.catalog.monthly.productId='another_product';assert.equal(billing.selectProducts(products(),wrongConfig).some(x=>x.plan==='monthly'),false);cases++;
  let release;const held=new Promise(resolve=>release=resolve);s=scenario();s.owned([purchase()]);s.requestHook(async()=>{await held;return {ok:true,status:'verified'};});const one=s.app.handleEvent({responseCode:0,purchases:[purchase()]});const two=s.app.handleEvent({responseCode:0,purchases:[purchase()]});await new Promise(resolve=>setImmediate(resolve));release();await Promise.all([one,two]);assert.equal(s.calls.filter(x=>x[1]?.action==='verify').length,1);cases++;
+ s=scenario();s.server({...context(),active:true,purchasesEnabled:false});result=await s.app.load();assert.equal(result.active,true);assert.equal(result.purchasesEnabled,false);assert.equal(result.catalog.length,0);await assert.rejects(s.app.purchase(billing.PRODUCTS.monthly),/not_approved/);cases++;
  assert.equal(billing.receipt({...purchase(),purchaseToken:'opaque:token+/value='}),true);cases++;
  let reads=0,restores=0;
  const web=await membership.read(async()=>{reads++;return {ok:true,question_ids:['server-question']};},async()=>{restores++;throw Error('Play unavailable');});

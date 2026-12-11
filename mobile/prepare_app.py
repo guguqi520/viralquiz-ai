@@ -79,7 +79,7 @@ def inject_native_page(source: str, filename: str) -> str:
     # Sources are bundled and versioned with the APK; browser service-worker
     # cache replacement must not swap app code underneath the native bridge.
     source = source.replace('width=device-width,initial-scale=1', 'width=device-width,initial-scale=1,viewport-fit=cover')
-    additions = '<link rel="stylesheet" href="native-app.css"><script src="native-messages.js"></script><script src="native-privacy.js"></script><script src="native-billing.js"></script><script src="native-membership.js"></script>'
+    additions = '<link rel="stylesheet" href="native-app.css"><script src="native-messages.js"></script><script src="native-privacy.js"></script><script src="native-billing.js"></script><script src="native-membership.js"></script><script src="native-public-data.js"></script>'
     source = replace_once(source, '</head>', additions+'</head>', filename+' head')
     # Runtime is deferred so the original account handlers are established
     # first, then the normal password method and native account tools attach.
@@ -109,8 +109,19 @@ def prepare(destination: Path | None = None) -> dict:
             elif item.is_file(): shutil.copy2(item, target)
     for filename, replacement in REPLACEMENTS.items():
         shutil.copy2(NATIVE/replacement, destination/filename)
-    for filename in ("native-app.css", "native-messages.js", "native-privacy.js", "native-billing.js", "native-runtime.js", "native-plans.js", "native-login.js", "native-membership.js"):
+    for filename in ("native-app.css", "native-messages.js", "native-privacy.js", "native-billing.js", "native-runtime.js", "native-plans.js", "native-login.js", "native-membership.js", "native-public-data.js"):
         shutil.copy2(NATIVE/filename, destination/filename)
+    # Only reviewed public JSON has a live source; no remote JS is loaded.
+    ai = destination/"ai.js"
+    ai.write_text(replace_once(ai.read_text(), "await fetch('ai-questions.json',", "await VQNativeData.fetch('ai-questions.json',", "native approved AI data"), encoding='utf-8')
+    daily = destination/"daily.js"
+    before = """const [status,payload]=await Promise.all([dailyGetJson('daily-status.json'),dailyGetJson('daily-questions.json')]);
+      const valid=dailyValidate(status,payload);"""
+    daily.write_text(replace_once(daily.read_text(), before,
+        "const valid=await VQNativeData.daily(dailyValidate);", "native matched daily data"), encoding='utf-8')
+    free = destination/"free-library-player.js"
+    free.write_text(replace_once(free.read_text(), 'await fetch(path,{cache:"no-cache",redirect:"error"})',
+        'await VQNativeData.fetch(path,{cache:"no-cache",redirect:"error"})', "native approved catalog data"), encoding='utf-8')
     account = destination/"member-login.js"
     account.write_text(adapt_account(account.read_text()), encoding='utf-8')
     player = destination/"player-client.js"

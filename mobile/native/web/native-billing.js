@@ -46,11 +46,12 @@
    if(readiness?.platform!=='google_play')throw Error('native_billing_unavailable');
    const value=await signedRequest({action:'context'},snapshot);
    if(!validContext(value))throw Error('billing_context_unavailable');
+   if(value.active===true){context=value;owner=snapshot;return {catalog:[],active:true,purchasesEnabled:false,entitlementGranted:false};}
    const found=await bounded(plugin.queryProducts());
    if(!sameOwner(snapshot))throw Error('session_changed');
    context=value;owner=snapshot;catalog=selectProducts(found?.products,value);
    enabled=readiness.purchasesEnabled===true&&found?.purchasesEnabled===true&&value.purchasesEnabled===true;
-   return {catalog:[...catalog],purchasesEnabled:enabled,entitlementGranted:false};
+   return {catalog:[...catalog],active:false,purchasesEnabled:enabled,entitlementGranted:false};
   }
   async function purchase(productId){
    if(purchasing)throw Error('purchase_already_in_progress');

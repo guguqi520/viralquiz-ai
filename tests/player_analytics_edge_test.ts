@@ -99,7 +99,9 @@ Deno.test("installed Android origin preserves authentication and account ownersh
   assert((await handlePlayerAnalytics(request({ action: "profile_get" }, { origin: "https://localhost", token: "" }), deps)).status === 401);
   for (const origin of ["http://localhost", "https://localhost:444", "https://localhost.attacker.invalid", "null"])
     assert((await handlePlayerAnalytics(request({ action: "profile_get" }, { origin }), deps)).status === 403);
-  assert(calls.length === 0);
+  // Snapshot the pre-auth calls so TypeScript does not narrow the mutable
+  // array length across the asynchronous authenticated request below.
+  assert(calls.slice().length === 0);
   const response = await handlePlayerAnalytics(request({ action: "profile_get" }, { origin: "https://localhost" }), deps);
   assert(response.status === 200 && response.headers.get("Access-Control-Allow-Origin") === "https://localhost");
   assert(calls.length === 1 && calls[0].userId === UID);

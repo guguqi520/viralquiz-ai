@@ -70,10 +70,16 @@ public class ViralQuizSmokeTest {
 
     @Test public void packagedHomepageRendersAllSevenLanguagesWithoutOverflow() throws Exception {
         for (String locale : new String[]{"en", "zh-CN", "es", "pt-BR", "ja", "de", "fr"}) {
-            assertEquals("true", evaluate("(function(){var select=document.querySelector('select');" +
+            assertEquals("true", evaluate("(function(){var select=document.querySelector('select[data-locale-selector]');" +
                 "if(!select)return false;select.value='" + locale + "';" +
-                "select.dispatchEvent(new Event('change',{bubbles:true}));return true;})()"));
-            assertEventually("document.documentElement.lang==='" + locale + "' && document.querySelector('#hero-title').textContent.trim().length>0");
+                "setTimeout(function(){select.dispatchEvent(new Event('change',{bubbles:true}));},0);return true;})()"));
+            // The selector updates document.lang before reloading. Wait for the
+            // newly requested URL and fully localized page before capturing it.
+            assertEventually("new URLSearchParams(location.search).get('lang')==='" + locale + "'" +
+                " && document.documentElement.dataset.localeReady==='true'" +
+                " && document.documentElement.lang==='" + locale + "'" +
+                " && !!document.querySelector('#hero-title')" +
+                " && document.querySelector('#hero-title').textContent.trim().length>0");
             assertEquals("true", evaluate("document.documentElement.scrollWidth<=document.documentElement.clientWidth"));
             assertEquals("false", evaluate("!!document.querySelector('.money-cta')"));
             capture("home-" + locale + ".png");

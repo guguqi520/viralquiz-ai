@@ -14,6 +14,8 @@
   if(values.length!==keys.length)throw Error('native_locale_catalog_incomplete');
   catalog[locale]=Object.fromEntries(keys.map((key,index)=>[key,values[index]]));
  }
+ const active={en:'Your membership is active. Open the member challenges or manage your existing subscription.', 'zh-CN':'你的会员资格已有效。可以进入会员挑战，或管理已有订阅。',es:'Tu membresía está activa. Abre los retos para miembros o gestiona tu suscripción existente.', 'pt-BR':'Sua assinatura está ativa. Abra os desafios para assinantes ou gerencie a assinatura existente.',ja:'メンバーシップは有効です。メンバー向け問題を開くか、既存の定期購入を管理できます。',de:'Deine Mitgliedschaft ist aktiv. Öffne die Mitgliederaufgaben oder verwalte dein bestehendes Abo.',fr:'Votre abonnement est actif. Ouvrez les défis membres ou gérez votre abonnement existant.'};
+ keys.push('membershipActive');for(const locale of Object.keys(catalog))catalog[locale].membershipActive=active[locale];
  root.VQLocale?.register('native',catalog);root.VQNativeMessages=Object.freeze(catalog);
  if(typeof module!=='undefined'&&module.exports)module.exports={keys,catalog};
 })(typeof window!=='undefined'?window:globalThis);

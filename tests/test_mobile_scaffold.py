@@ -26,7 +26,7 @@ class MobileScaffoldTests(unittest.TestCase):
         self.assertFalse(module.STORE_RELEASE_READY)
 
     def test_native_billing_and_password_runtime_contracts(self):
-        for script in ("native_billing_runtime_test.cjs", "native_login_runtime_test.cjs"):
+        for script in ("native_billing_runtime_test.cjs", "native_login_runtime_test.cjs", "native_public_data_test.cjs"):
             result=subprocess.run(["node",str(ROOT/"tests"/script)],capture_output=True,text=True)
             self.assertEqual(result.returncode,0,result.stdout+result.stderr)
 
@@ -53,6 +53,10 @@ class MobileScaffoldTests(unittest.TestCase):
             self.assertNotIn("general-live-plans.js",(dest/"plans.html").read_text())
             self.assertIn("readMembership",(dest/"premium-library.js").read_text())
             self.assertIn("native-privacy.js",(dest/"privacy.html").read_text())
+            self.assertIn("VQNativeData.daily(dailyValidate)",(dest/"daily.js").read_text())
+            self.assertIn("VQNativeData.fetch('ai-questions.json'",(dest/"ai.js").read_text())
+            self.assertIn("VQNativeData.fetch(path",(dest/"free-library-player.js").read_text())
+            self.assertIn("await digest(bytes)!==pointer.sha256",(dest/"free-library-player.js").read_text())
             self.assertIn("native-plans.js",(dest/"plans.html").read_text())
             self.assertNotIn("buy.stripe.com",(dest/"monetization.js").read_text())
             self.assertIn('function link(){let u=new URL("https://playviralquiz.com/");',(dest/"index.html").read_text())
@@ -69,7 +73,7 @@ class MobileScaffoldTests(unittest.TestCase):
             self_outer=self
             for page in dest.glob("*.html"):
                 parser=Assets();parser.feed(page.read_text())
-            for name in ("member-login.js","native-login.js","native-runtime.js","native-billing.js","native-messages.js","native-plans.js","native-membership.js","native-privacy.js"):
+            for name in ("member-login.js","native-login.js","native-runtime.js","native-billing.js","native-messages.js","native-plans.js","native-membership.js","native-privacy.js","native-public-data.js"):
                 checked=subprocess.run(["node","--check",str(dest/name)],capture_output=True,text=True)
                 self.assertEqual(checked.returncode,0,checked.stderr)
             with self.assertRaises(FileExistsError):
