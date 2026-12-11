@@ -6,6 +6,7 @@ export type TrainingDependencies={
  executeRpc:(userId:string,action:TrainingAction,payload:Shape)=>Promise<Shape>;
 };
 export const TRACKS=["logic","numbers","patterns","probability","planning","words"] as const;
+export const UNITS=["logic-ordering","logic-exclusion","logic-case-table","numbers-decomposition","numbers-compensation","numbers-cycles"] as const;
 const LOCALES=["en","zh-CN","es","pt-BR","ja","de","fr"];
 const ORIGINS=new Set(["https://playviralquiz.com","https://localhost"]);
 const UUID=/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
@@ -22,9 +23,10 @@ export function validateTrainingRequest(raw:unknown):{action:TrainingAction;payl
  let valid=false;
  switch(raw.action){
   case "overview":valid=exact(raw,["action","locale"])&&choice(raw.locale,LOCALES);break;
-  case "start":valid=exact(raw,["action","track","mode","locale","request_id"])
+  case "start":valid=exact(raw,["action","track","mode","locale","request_id",...Object.hasOwn(raw,"unit_id")?["unit_id"]:[]])
    &&choice(raw.track,TRACKS)&&choice(raw.mode,["learn","checkpoint","review"])
-   &&choice(raw.locale,LOCALES)&&id(raw.request_id);break;
+   &&choice(raw.locale,LOCALES)&&id(raw.request_id)
+   &&(!Object.hasOwn(raw,"unit_id")||choice(raw.unit_id,UNITS));break;
   case "get":valid=exact(raw,keys)&&id(raw.session_id)&&question(raw.question_id);break;
   case "hint":valid=exact(raw,[...keys,"hint_index"])&&id(raw.session_id)&&question(raw.question_id)&&integer(raw.hint_index,1,3);break;
   case "answer":valid=exact(raw,[...keys,"selected_index","confidence"])&&id(raw.session_id)&&question(raw.question_id)
@@ -62,7 +64,7 @@ export async function handleTrainingRequest(req:Request,deps:TrainingDependencie
   if(result.ok===true)return reply(200,"ok",result);
   const reason=typeof result.reason==="string"?result.reason:"training_unavailable";
   const status=reason==="rate_limited"?429:reason==="invalid_request"?400:
-   ["track_content_unavailable","language_content_unavailable","session_expired","session_replaced","content_changed","answer_conflict","request_conflict","question_order","hint_order"].includes(reason)?409:
+   ["track_content_unavailable","unit_content_unavailable","unit_locale_unavailable","language_content_unavailable","session_expired","session_replaced","content_changed","answer_conflict","request_conflict","question_order","hint_order"].includes(reason)?409:
    reason==="session_not_available"?404:503;
   return reply(["entitlement_not_available","content_not_available","hints_disabled","verified_email_required","server_only"].includes(reason)?403:status,reason,result);
  }catch{return reply(503,"training_unavailable");}

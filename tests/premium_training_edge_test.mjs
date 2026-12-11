@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {validateTrainingRequest,handleTrainingRequest,TRACKS} from '../supabase/functions/premium-training/handler.ts';
+import {validateTrainingRequest,handleTrainingRequest,TRACKS,UNITS} from '../supabase/functions/premium-training/handler.ts';
 const member='aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa',sid='bbbbbbbb-bbbb-4bbb-bbbb-bbbbbbbbbbbb',qid='gq-training-test-question';
 const origin='https://playviralquiz.com';
 const request=body=>new Request(origin+'/training',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json',Authorization:'Bearer header.payload.signature'},body:JSON.stringify(body)});
@@ -15,6 +15,26 @@ test('all six tracks, three modes and seven locales use bounded explicit request
   assert.equal(validateTrainingRequest(data)?.action,action);
  }
  assert.equal(validateTrainingRequest({action:'reset',confirmation:'RESET_MY_TRAINING'})?.action,'reset');
+});
+test('only start accepts an optional explicit course unit; old track-only requests remain unchanged',()=>{
+ for(const unit_id of UNITS)for(const mode of ['learn','checkpoint','review']){
+  const routed=validateTrainingRequest({...start,mode,unit_id});
+  assert.equal(routed?.action,'start');assert.equal(routed?.payload.unit_id,unit_id);
+ }
+ for(const unit_id of [null,[],{},1,'','logic-unknown'])assert.equal(validateTrainingRequest({...start,unit_id}),null);
+ assert.equal(validateTrainingRequest({...start,unit_id:UNITS[0],unit_version:1}),null);
+ assert.equal(validateTrainingRequest({action:'overview',locale:'en',unit_id:UNITS[0]}),null);
+ assert.equal(validateTrainingRequest({action:'get',session_id:sid,question_id:qid,unit_id:UNITS[0]}),null);
+ assert.deepEqual(validateTrainingRequest(start).payload,{track:'logic',mode:'learn',locale:'en',request_id:sid});
+});
+test('course start forwards unit selection only after Auth and retains a precise unavailable response',async()=>{
+ const calls=[];
+ const res=await handleTrainingRequest(request({...start,unit_id:'logic-ordering'}),{
+  async verifyUser(){return {id:member,email_confirmed_at:'2026-12-11'};},
+  async executeRpc(...args){calls.push(args);return {ok:false,reason:'unit_locale_unavailable'};}
+ });
+ assert.equal(res.status,409);assert.equal(calls[0][0],member);
+ assert.equal(calls[0][2].unit_id,'logic-ordering');
 });
 test('forged ownership, scores, raw answers, incorrect types and unknown actions fail closed',()=>{
  const invalid=[null,[],true,{}, {...start,user_id:member},{...start,score:100},{...start,track:'science'},
@@ -61,7 +81,7 @@ test('unverified or forged Auth response never reaches privileged RPC',async()=>
  }
 });
 test('precise business errors survive without disguising missing locale content as lost membership',async()=>{
- for(const [reason,status] of [['track_content_unavailable',409],['entitlement_not_available',403],['rate_limited',429],['answer_conflict',409],['session_not_available',404]]){
+ for(const [reason,status] of [['track_content_unavailable',409],['unit_content_unavailable',409],['unit_locale_unavailable',409],['entitlement_not_available',403],['rate_limited',429],['answer_conflict',409],['session_not_available',404]]){
   const res=await handleTrainingRequest(request(start),{async verifyUser(){return {id:member,email_confirmed_at:'2026-12-11'};},async executeRpc(){return {ok:false,reason,available_count:0};}});
   assert.equal(res.status,status);assert.equal((await res.json()).reason,reason);
  }
