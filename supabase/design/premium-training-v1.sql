@@ -127,19 +127,20 @@ CREATE FUNCTION premium_learning.eligible(p_locale text)
 RETURNS TABLE(question_id text,track text,source_sha256 text,locale_sha256 text,
  template_key text,difficulty_rank integer,daily_source boolean)
 LANGUAGE sql STABLE SET search_path=pg_catalog AS $eligible$
- WITH metadata AS (
+ WITH editorial AS MATERIALIZED (
+  SELECT e.question_data#>>'{question,0}' AS question_en,e.question_data#>>'{question,1}' AS question_zh,
+   CASE WHEN count(DISTINCT premium_learning.track_for_category(e.question_data->>'category'))=1
+    THEN min(premium_learning.track_for_category(e.question_data->>'category')) END AS track,
+   min(e.question_data->>'difficulty') AS difficulty
+  FROM general_content.editorial_candidates e WHERE e.audience='general'
+  GROUP BY e.question_data#>>'{question,0}',e.question_data#>>'{question,1}'
+ ), metadata AS (
   SELECT q.*,a.category AS daily_category,a.reasoning_key,a.difficulty AS daily_difficulty,
    a.question_id IS NOT NULL AS daily_source,
    c.track AS editorial_track,c.difficulty AS editorial_difficulty
   FROM general_content.questions q
   LEFT JOIN general_content.daily_accepted_questions_v1 a ON a.question_id=q.question_id AND a.tier='premium'
-  LEFT JOIN LATERAL (
-   SELECT CASE WHEN count(DISTINCT premium_learning.track_for_category(e.question_data->>'category'))=1
-    THEN min(premium_learning.track_for_category(e.question_data->>'category')) END AS track,
-    min(e.question_data->>'difficulty') AS difficulty
-   FROM general_content.editorial_candidates e WHERE e.audience='general'
-    AND e.question_data#>>'{question,0}'=q.question_en AND e.question_data#>>'{question,1}'=q.question_zh
-  ) c ON true
+  LEFT JOIN editorial c ON c.question_en=q.question_en AND c.question_zh=q.question_zh
   WHERE q.audience='general' AND q.editorial_status='approved' AND q.is_published
    AND q.reviewed_at IS NOT NULL AND q.published_at IS NOT NULL
    AND general_content.is_current_review_approved_v1(q)

@@ -11,6 +11,7 @@ INSERT INTO auth.users VALUES
  ('dddddddd-dddd-4ddd-dddd-dddddddddddd',now());
 INSERT INTO general_billing.fixture_entitlements VALUES('dddddddd-dddd-4ddd-dddd-dddddddddddd');
 \ir ../supabase/design/premium-training-v1.sql
+\ir ../supabase/design/premium-training-eligibility-optimization-v1.sql
 BEGIN;
 CREATE FUNCTION public.training_assert(passed boolean,why text) RETURNS void LANGUAGE plpgsql AS $fn$
 BEGIN IF passed IS DISTINCT FROM true THEN RAISE EXCEPTION 'FAIL: %',why; END IF; END $fn$;
@@ -42,6 +43,32 @@ BEGIN
   END LOOP;
  END LOOP;
 END $seed$;
+-- Grouped candidate matching preserves exact bilingual matches, same-track
+-- aliases and rejection of a source with conflicting mapped categories.
+DO $grouping$
+DECLARE qid text:='gq-training-numbers-1';
+BEGIN
+ INSERT INTO general_content.editorial_candidates(batch_id,ordinal,question_data,audience)
+  SELECT 'training-grouped-alias',1,jsonb_build_object('category','numbers','difficulty','easy',
+   'question',jsonb_build_array(q.question_en,q.question_zh)),'general'
+  FROM general_content.questions q WHERE q.question_id=qid;
+ PERFORM public.training_assert((SELECT count(*)=1 AND bool_and(track='numbers' AND difficulty_rank=1)
+  FROM premium_learning.eligible('en') e WHERE e.question_id=qid),'same-track aliases preserve single eligibility and original minimum difficulty');
+ INSERT INTO general_content.editorial_candidates(batch_id,ordinal,question_data,audience)
+  SELECT 'training-grouped-conflict',1,jsonb_build_object('category','words','difficulty','medium',
+   'question',jsonb_build_array(q.question_en,q.question_zh)),'general'
+  FROM general_content.questions q WHERE q.question_id=qid;
+ PERFORM public.training_assert(NOT EXISTS(SELECT 1 FROM premium_learning.eligible('en') e WHERE e.question_id=qid),
+  'conflicting mapped categories remain excluded');
+ DELETE FROM general_content.editorial_candidates WHERE batch_id IN ('training-grouped-alias','training-grouped-conflict');
+ INSERT INTO general_content.editorial_candidates(batch_id,ordinal,question_data,audience)
+  SELECT 'training-grouped-other-language',1,jsonb_build_object('category','words','difficulty','easy',
+   'question',jsonb_build_array(q.question_en,q.question_zh||'不同。')),'general'
+  FROM general_content.questions q WHERE q.question_id=qid;
+ PERFORM public.training_assert((SELECT count(*)=1 AND bool_and(track='numbers' AND difficulty_rank=2)
+  FROM premium_learning.eligible('en') e WHERE e.question_id=qid),'an English-only match cannot change the mapped track');
+ DELETE FROM general_content.editorial_candidates WHERE batch_id='training-grouped-other-language';
+END $grouping$;
 INSERT INTO general_content.question_localizations_v1(question_id,locale,source_sha256,question,options,hints,explanation)
  SELECT q.question_id,'es',general_content.question_content_sha256_v1(q),
   'Esta prueba pregunta qué opción ocupa la segunda posición.',
