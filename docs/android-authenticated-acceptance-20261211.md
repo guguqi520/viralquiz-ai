@@ -1,6 +1,62 @@
 # Android normal-account acceptance — 11 December 2026
 
-## Successful run and exact evidence
+Latest member-content evidence is the positive run 6 below. Runs 3–5 remain historical records of login recovery, the ordinary nonmember boundary and the corrected paywall.
+
+## Positive member training acceptance — run 6
+
+Manual [run 6 / 48795130081](https://github.com/guguqi520/viralquiz-ai/actions/runs/48795130081) completed successfully on source [`6a30379e06e01e81327caf21d5b00903d68c94f1`](https://github.com/guguqi520/viralquiz-ai/commit/6a30379e06e01e81327caf21d5b00903d68c94f1), after the ordinary-account training checks in [PR #184](https://github.com/guguqi520/viralquiz-ai/pull/184) were reviewed and merged. The release coordinator downloaded only the curated artifact, matched its ZIP SHA-256 to GitHub's digest, and checked the receipt and sanitized JUnit. No raw credential-bearing job log was used for this acceptance.
+
+| Field | Verified value |
+| --- | --- |
+| Workflow / job | `android-authenticated-acceptance.yml` / `150018165676` |
+| Source | `6a30379e06e01e81327caf21d5b00903d68c94f1` |
+| Result / receipt `passed` | Success / `true` |
+| Mode | `require_premium=true` |
+| Environment | API 37 `google_apis` emulator, Pixel 6 profile |
+| Normal password login / ordinary account verification | `true` / `true` |
+| Free round | 5 questions; score 3; English |
+| Membership check | `real_premium_read` |
+| Training locales | `en`, `zh-CN` |
+| Guided rounds completed | 2; one per language |
+| Ongoing-practice rounds completed | 2; one per language |
+| Real training answers submitted and graded | 20 |
+| Real hint responses verified | 4 |
+| Page reload and saved-session resumption verified | 4 |
+| Newly saved results read back after reopening | 4 |
+| Normal UI sign-out | `true` |
+| JUnit | 1 test, 0 failures, 0 errors, 0 skipped; 197.935 seconds |
+| Play installation / purchase tested | `false` / `false` |
+| Evidence artifact ID | `16527068236` |
+| Artifact name | `viralquiz-android-authenticated-6a30379e06e01e81327caf21d5b00903d68c94f1` |
+| Artifact ZIP bytes | `845255` |
+| Artifact ZIP SHA-256 | `49fde334c41f185d47f2e2ae9b92e9aa59b19acf365c4a433e97b6b44d4d482f` |
+| Acceptance JSON SHA-256 | `28a2e7d76579eb4872a805664084cf6eebd84ae37fd6317cb68108da408a0703` |
+| Sanitized JUnit SHA-256 | `b48c8fe33c346172f6a655edfbd3e78467aaef0766190388dffb720f88047544` |
+
+The scenario used the normal password form and normal authenticated API. It read the published Premium library, then completed guided and ongoing practice for the `logic-ordering` unit in each language. Each round requested a real hint, submitted five answers through the existing buttons, received server feedback, reopened the page after the first answer and resumed at question two. After completion it reopened the unit and used the normal read client to confirm a new saved result with the same learning-session ID, five answers and the score observed during the round. Existing learning history was not reset.
+
+### Complimentary access was revoked after the test
+
+The release coordinator enabled the installed, restricted review-access policy for one existing ordinary QA account for this acceptance, with a maximum duration of 24 hours. This was complimentary access to published general Premium content. It added no administrator/editor role and did not create a paid membership or purchase receipt.
+
+| Access event | Recorded UTC timestamp |
+| --- | --- |
+| Approved / enabled | `2026-12-11T13:43:47.263729Z` |
+| Scheduled expiry | `2026-12-12T13:43:47.263729Z` |
+| Actually revoked | `2026-12-11T13:54:06.009837Z` |
+
+After the run completed, the coordinator revoked the matching temporary grant and independently checked that the review policy was disabled, active review-account count was zero and the ordinary QA account no longer had combined Premium content access. The account remained an ordinary Auth account. Native production purchasing, license-test purchasing and the billing worker remained closed. This is a completed, revoked acceptance window; it is not a standing store-review account grant.
+
+The curated artifact contains exactly `acceptance.json`, `junit.xml`, `free-question-en.png`, `free-feedback-en.png`, `free-result-en.png` and `premium-question-en.png`. It omits account identity, credentials, learning-session IDs and raw diagnostics.
+
+### Limits of run 6
+
+- The positive training coverage is guided and ongoing practice in one unit, in English and Simplified Chinese. It does not establish every unit, checkpoint/review mode or authenticated coverage in all seven interface languages.
+- The source was exercised in the debug emulator lane. `play_install_tested=false` and `play_purchase_tested=false`: Google Play installation, purchase, restore, renewal and refund remain separate acceptance work.
+- Normal UI sign-out and removal of local session state were checked. Global server-session invalidation, email OTP delivery, completed account deletion and physical-device behavior were not independently accepted by this run.
+- This run did not upload a store binary or approve production, Apple signing or TestFlight distribution. The separately recorded internal binary remains tracked in [Android internal 10003 evidence](android-internal-10003-20261211.md).
+
+## Ordinary nonmember baseline — run 4
 
 After the owner confirmed the password reset and securely saved the QA credential, manual [run 4 / 48781558852](https://github.com/guguqi520/viralquiz-ai/actions/runs/48781558852) completed successfully. The release coordinator checked the retained acceptance receipt and sanitized JUnit result. This is real normal-account emulator acceptance, not a Play-installed release or a purchase test.
 
@@ -36,7 +92,7 @@ The retained artifact is `16517833213`, SHA-256 `a1a6c2fcd2957ca06757b1b6c05e277
 - This verifies one English ordinary-account flow on an emulator. It does not establish seven-language authenticated coverage, physical-device behavior, email OTP delivery, completed account deletion or the live password-reset submission itself.
 - The genuine entitlement denial is the expected nonmember result. No entitled Premium course/practice journey, Google Play purchase, restore, renewal or refund was accepted by this run.
 - The original evidence exposed a separate paywall presentation issue. Track its correction and final layout check separately; this functional pass is not final layout sign-off. Preserve the original screenshots.
-- The published Play binary remains [10002](android-10002-internal-release.md), fixed to `f1fa11f0289633ac1235ce341f84be53db51f6f8`. This later-source emulator run did not update that binary. Distributing password recovery and the newer Premium client requires a separately identified, signed internal build with an unused version code greater than 10002.
+- At the historical run 4 checkpoint, the published Play binary was [10002](android-10002-internal-release.md), fixed to `f1fa11f0289633ac1235ce341f84be53db51f6f8`. This later-source emulator run did not update that binary. Distributing password recovery and the newer Premium client then required a separately identified, signed internal build with an unused version code greater than 10002.
 - Keep the existing internal tester scope and production purchasing/release closed. No new store upload, production approval, Apple signing or TestFlight distribution is established by this acceptance.
 
 Source status and remaining store work: [Android launch preparation](android-play-launch.md) and [mobile/Premium integration status](mobile-premium-integration-status.md).
@@ -67,7 +123,7 @@ The ordinary account again completed normal password login, the free five-questi
 
 The curated artifact contains `acceptance.json`, `junit.xml`, `free-question-en.png`, `free-feedback-en.png`, `free-result-en.png` and `member-paywall-en.png`. Account identity and credentials are omitted. The original run 4 screenshots remain historical evidence of the presentation issue.
 
-### Limits of this final acceptance
+### Limits of run 5
 
 - This is an English ordinary-account flow in the existing API 37 `google_apis` emulator lane. It does not establish authenticated coverage in the other six languages or physical-device behavior.
 - `play_install_tested=false` and `play_purchase_tested=false`. This is not a Google Play-installed release, purchase, restore, renewal or refund test.
