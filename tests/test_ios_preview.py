@@ -34,7 +34,7 @@ class IOSPreviewTests(unittest.TestCase):
             for page in destination.glob("*.html"):
                 self.assertNotIn('src="native-billing.js"', page.read_text())
                 self.assertNotIn("play.google.com", page.read_text())
-            for name in ("training.js", "training-api.js", "training-content.js", "training-copy.js", "questions.js"):
+            for name in ("training.js", "training-api.js", "training-content.js", "training-copy.js", "training.css", "questions.js"):
                 self.assertEqual((destination / name).read_bytes(), (ROOT / name).read_bytes(), name)
             probe = r'''
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');

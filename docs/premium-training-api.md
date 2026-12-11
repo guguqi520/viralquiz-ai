@@ -16,14 +16,14 @@ POST `/functions/v1/premium-training` with a verified account bearer token and J
 
 | Action | Exact additional fields | Response |
 | --- | --- | --- |
-| `overview` | `locale` | `tracks`, `units`, `totals`, `active_session`, `measurement` |
+| `overview` | `locale` | `tracks`, `units`, `totals`, `active_session`, `measurement`; additive `capabilities` when supported |
 | `start` | `track`, `mode`, `locale`, `request_id` (fresh UUID); optional `unit_id` | `session` |
 | `get` | `session_id`, `question_id` | `session`, sanitized `question`, `hints_used`, `can_hint`, `first_exposure`, `revealed_hints`, `answer` |
 | `hint` | `session_id`, `question_id`, `hint_index` (1–3) | One `hint`, `hint_index`, `hints_used` |
 | `answer` | `session_id`, `question_id`, `selected_index` (0–3), `confidence` (`sure` or `unsure`) | `is_correct`, `correct_index`, `explanation`, confidence/hint/exposure flags, `review_due_at`, `session` |
 | `reset` | `confirmation: "RESET_MY_TRAINING"` | `reset: true` |
 
-Every successful result has `ok:true`. Every failure has `ok:false,reason`. `session` contains `id`, `track`, `mode`, `locale`, `question_ids`, `answered_count`, `completed_at`, `expires_at`. The returned question count is authoritative: learn and checkpoint use five, review uses one to five due items. A session lasts at most 24 hours; a new successful start replaces an unfinished session. A start request UUID is idempotent within the same account and cannot be reused for another selection.
+Every successful result has `ok:true`. Every failure has `ok:false,reason`. `session` contains `id`, `track`, `mode`, `locale`, `question_ids`, `answered_count`, `completed_at`, `expires_at`. The returned question count is authoritative: learn, checkpoint and the optional unit-practice extension use five; review uses one to five due items. A session lasts at most 24 hours; a new successful start replaces an unfinished session. A start request UUID is idempotent within the same account and cannot be reused for another selection.
 
 The unit extension adds `unit_id`, `unit_version`, `fresh_count`, and `repeat_count` to `session`. Track-only sessions have null unit fields. Fresh/repeat counts are fixed when the session starts; they do not decrease as the player opens its questions. Old sessions created before this extension have null fresh/repeat counts instead of fabricated historical values. A request UUID cannot be reused to switch between generic practice and a course unit. Only `start` accepts `unit_id`; later requests use the stored session assignment.
 
@@ -116,6 +116,33 @@ The initial support interval is one day. Successful, unhinted, confident answers
 `tracks` is an array with `id`, `available_count`, `fresh_count`, `due_count`, `independent_attempts`, `independent_correct`, `practice_attempts`, `completed_sessions`. Availability/fresh counts describe the generic start pool; due counts may include eligible course items. Availability and due counts use the requested locale. Historical attempts span generic/course training sessions and locales and count recorded server grades.
 
 An independent attempt means **a confident first recorded training exposure without a hint**. The player must choose `sure`; an `unsure` answer remains practice even when correct. Confidence never rewrites whether the selected answer was correct. It affects the evidence category and next review date. Repeated, assisted or uncertain attempts count as practice. `totals` has `completed_sessions` and `answered_questions`. There is no IQ, brain age, medical outcome, population percentile or broad cognitive score. Question difficulty is mixed, so raw percentages cannot establish improvement across different pools. The first-exposure claim applies only to this service's recorded exposure; legacy games, external solutions and resets are outside its observation. This is not exam anti-cheat.
+
+## Ongoing unit practice — additive extension
+
+The `premium-training-practice-v1.sql` extension adds a private ongoing-practice bank for the existing eighteen unit IDs. Its installation and the separate reviewed content import are independent release steps; a client with the new code does not imply that either step has happened. This extension does not introduce new course units, a protected follow-up mode, a daily generation promise, or a daily practice limit.
+
+An upgraded `overview` advertises `capabilities: {"unit_practice": true}`. Each unit adds `practice_available` (at least five eligible questions for the selected locale), `practice_fresh_available` (at least one eligible base problem is unexposed in recorded training), and `last_practice` (a completed-result summary with the same fields as `last_guided`). Missing capability is normal for an older backend: the new client keeps the original course flow and omits the ongoing-practice entry. It does not probe `start` to discover support.
+
+The new request is:
+
+```json
+{
+  "action": "start",
+  "track": "logic",
+  "mode": "practice",
+  "locale": "en",
+  "request_id": "00000000-0000-4000-8000-000000000001",
+  "unit_id": "logic-ordering"
+}
+```
+
+The UUID above is an illustrative request identity; callers generate a fresh UUID for a new round. `practice` requires a matching `unit_id`. It cannot run as a generic track mode or fall back to a fixed guided/checkpoint pool. The current unit languages remain English and Simplified Chinese. Fewer than five eligible practice items returns HTTP 409 `practice_content_unavailable`; the client explains availability without treating it as an expired membership. The UI removes a stale practice button until the next successful overview refresh. If the same content error occurs during a practice `get`, `hint` or `answer`, the client clears the private question and returns to that unit instead of offering a connection-error reload loop. Transient connection failures retain read-only recovery. Fixed guided/checkpoint controls remain separate.
+
+Selection prioritises unexposed base problems and diverse families within the requested unit. Previously exposed variants can be included after fresh choices; exhaustion of fresh items is not a paid access lock. The UI clearly offers repeat practice when no fresh base remains and displays the actual session `fresh_count`/`repeat_count` after selection. On each `get`, the persisted `first_exposure` distinguishes an item counted as new in recorded training from review or a familiar variant. No raw practice-bank total is shown in the new entry. Recorded exposure does not establish that a user has never seen equivalent material outside this service.
+
+Practice permits the existing hint ladder and uses the existing `get`, `answer` and due-review operations. It can be resumed from `active_session` with no new start. A completed practice round appears as `last_practice`; it cannot mark `guided_completed` or `checkpoint_completed`, reset original completion, or replace `first_checkpoint`. Completed results are read back from overview before display, including after answer-response recovery. A practice start, hint or answer is never automatically replayed by the transport.
+
+The unit's fixed checkpoint bank remains separate from ongoing practice. This first extension does not implement the future protected-follow-up forms described in the content expansion plan. Client copy must describe only actually available practice, not the planned 1,500-item capacity or unpublished future units.
 
 ## Ownership, concurrency and deletion
 

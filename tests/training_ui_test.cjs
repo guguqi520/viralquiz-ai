@@ -5,9 +5,9 @@ const source=fs.readFileSync(path.resolve(__dirname,"../training.js"),"utf8");
 const copyCatalog=require("../training-copy.js");
 const clone=value=>structuredClone(value);
 async function settle(){for(let i=0;i<80;i++)await Promise.resolve();}
-function fixture({locale="en",signedIn=true,size=2,activeLocale=null,failAnswerOnce=false,independent=null,responseLocale=null,holdGet=false,graded=false,urlParams="",unitOverrides={},activeUnit=null,ignoreUnit=false,failCompletedOverviewOnce=false}={}){
+function fixture({locale="en",signedIn=true,size=2,activeLocale=null,failAnswerOnce=false,independent=null,responseLocale=null,holdGet=false,graded=false,urlParams="",unitOverrides={},activeUnit=null,ignoreUnit=false,failCompletedOverviewOnce=false,practiceEnabled=false,practiceFresh=5,practiceSize=5,activeMode="learn",ignorePracticeMode=false,failPracticeStart=false}={}){
  const calls=[],events=new Map(),contentLocales=[],messages=[],savedAnswers=new Map(),hintCounts=new Map(),holds=[];
- let deniedAction=null,forgetCount=0,uuid=0,failedAnswer=false,failedCompletedOverview=false;
+ let deniedAction=null,deniedReason="entitlement_not_available",deniedStatus=403,forgetCount=0,uuid=0,failedAnswer=false,failedCompletedOverview=false;
  function element(tag="div"){
   const attributes=new Map(),handlers=new Map(),extraClasses=new Set();let ownText="";
   return {tag,children:[],disabled:false,hidden:false,checked:false,className:"",id:"",
@@ -44,25 +44,26 @@ function fixture({locale="en",signedIn=true,size=2,activeLocale=null,failAnswerO
  function localizedUnit(item,code){return item?{...clone(item),title:code+" "+item.id,description:code+" unit method"}:null;}
  function track(id,code){if(!trackIds.includes(id))return null;return {id,title:code+" "+id+" track",description:code+" strategy",lessonIds:[id+"-one"]};}
  function lesson(id,code){return {id,title:code+" public method "+id,method:"PUBLIC_METHOD",example:"PUBLIC_WORKED_EXAMPLE",steps:["PUBLIC_STEP_1","PUBLIC_STEP_2"],demo:{question:"PUBLIC_DEMO",options:["Public A","Public B","Public C","Public D"],correctIndex:1,explanation:"PUBLIC_EXPLANATION"},commonMistake:"PUBLIC_MISTAKE",takeaway:"PUBLIC_TAKEAWAY"};}
- const unitStats=id=>({id,guided_count:5,checkpoint_count:5,guided_fresh_count:5,checkpoint_fresh_count:5,due_count:0,guided_completed:false,checkpoint_completed:false,completed:false,last_guided:null,last_checkpoint:null,first_checkpoint:null,...clone(unitOverrides[id]||{})});
- let currentSession=activeLocale?{id:"session-active",track:"logic",mode:"learn",locale:activeLocale,question_ids:Array.from({length:size},(_,i)=>"q"+i),answered_count:0,unit_id:activeUnit,fresh_count:0,repeat_count:size}:null;
- const stats=()=>({ok:true,totals:{completed_sessions:1},tracks:trackIds.map(id=>({id,independent_correct:2,independent_attempts:4,due_count:1,available_count:20,fresh_count:15})),active_session:currentSession?clone(currentSession):null,...(graded?{units:courseUnits.map(item=>unitStats(item.id))}:{})});
+ const unitStats=id=>({id,guided_count:5,checkpoint_count:5,guided_fresh_count:5,checkpoint_fresh_count:5,due_count:0,guided_completed:false,checkpoint_completed:false,completed:false,last_guided:null,last_checkpoint:null,first_checkpoint:null,...(practiceEnabled?{practice_available:true,practice_fresh_available:practiceFresh>0,last_practice:null}:{}),...clone(unitOverrides[id]||{})});
+ let currentSession=activeLocale?{id:"session-active",track:"logic",mode:activeMode,locale:activeLocale,question_ids:Array.from({length:size},(_,i)=>"q"+i),answered_count:0,unit_id:activeUnit,fresh_count:0,repeat_count:size}:null;
+ const stats=()=>({ok:true,totals:{completed_sessions:1},tracks:trackIds.map(id=>({id,independent_correct:2,independent_attempts:4,due_count:1,available_count:20,fresh_count:15})),active_session:currentSession?clone(currentSession):null,...(practiceEnabled?{capabilities:{unit_practice:true}}:{}),...(graded?{units:courseUnits.map(item=>unitStats(item.id))}:{})});
  const api={hasSession:()=>signedIn,forget:()=>forgetCount++,request:async(action,params={})=>{
   calls.push({action,params:clone(params)});
-  if(action===deniedAction)throw Object.assign(new Error("entitlement_not_available"),{status:403});
+  if(action===deniedAction)throw Object.assign(new Error(deniedReason),{status:deniedStatus});
   if(action==="overview"){
    if(failCompletedOverviewOnce&&!failedCompletedOverview&&currentSession?.completed_at){failedCompletedOverview=true;throw new Error("network_connection_lost");}
    return stats();
   }
   if(action==="start"){
-   const unit=!!params.unit_id&&!ignoreUnit,roundSize=unit&&params.mode!=="review"?5:size;
-   const fresh=unit?(params.mode==="review"?0:unitStats(params.unit_id)[params.mode==="learn"?"guided_fresh_count":"checkpoint_fresh_count"]):roundSize;
-   currentSession={id:"session-"+uuid,track:params.track,mode:params.mode,locale:params.locale,question_ids:Array.from({length:roundSize},(_,i)=>"q"+i),answered_count:0,unit_id:unit?params.unit_id:null,fresh_count:fresh,repeat_count:roundSize-fresh};
+   if(params.mode==="practice"&&failPracticeStart)throw Object.assign(new Error("practice_content_unavailable"),{status:409});
+   const unit=!!params.unit_id&&!ignoreUnit,roundSize=params.mode==="practice"?practiceSize:unit&&params.mode!=="review"?5:size;
+   const fresh=unit?(params.mode==="review"?0:params.mode==="practice"?practiceFresh:unitStats(params.unit_id)[params.mode==="learn"?"guided_fresh_count":"checkpoint_fresh_count"]):roundSize;
+   currentSession={id:"session-"+uuid,track:params.track,mode:params.mode==="practice"&&ignorePracticeMode?"learn":params.mode,locale:params.locale,question_ids:Array.from({length:roundSize},(_,i)=>"q"+i),answered_count:0,unit_id:unit?params.unit_id:null,fresh_count:fresh,repeat_count:roundSize-fresh};
    return {ok:true,session:clone(currentSession)};
   }
   if(action==="get"){
    const key=params.session_id+":"+params.question_id,saved=savedAnswers.get(key),hints=hintCounts.get(key)||0;
-   const data={ok:true,session:clone(currentSession),question:{question_id:params.question_id,locale:responseLocale||currentSession.locale,question:"PRIVATE_QUESTION_"+currentSession.locale+"_"+params.question_id,options:["Private A","Private B","Private C","Private D"]},hints_used:hints,can_hint:true,revealed_hints:Array.from({length:hints},(_,i)=>"PRIVATE_HINT_"+(i+1)),...(saved?{answer:clone(saved)}:{})};
+   const data={ok:true,session:clone(currentSession),question:{question_id:params.question_id,locale:responseLocale||currentSession.locale,question:"PRIVATE_QUESTION_"+currentSession.locale+"_"+params.question_id,options:["Private A","Private B","Private C","Private D"]},hints_used:hints,can_hint:true,first_exposure:currentSession.question_ids.indexOf(params.question_id)<currentSession.fresh_count,revealed_hints:Array.from({length:hints},(_,i)=>"PRIVATE_HINT_"+(i+1)),...(saved?{answer:clone(saved)}:{})};
    if(holdGet)await new Promise(resolve=>holds.push(resolve));
    return data;
   }
@@ -107,7 +108,7 @@ function fixture({locale="en",signedIn=true,size=2,activeLocale=null,failAnswerO
  const findButton=(key,container=body)=>container.querySelectorAll("button").find(button=>button.textContent===translated("training."+key))||null;
  return {box,body,byId,calls,contentLocales,messages,findButton,translated,forgetCount:()=>forgetCount,
   updateUnit:(id,values)=>{unitOverrides[id]={...(unitOverrides[id]||{}),...clone(values)};},
-  deny:action=>deniedAction=action,release:()=>{holdGet=false;for(const resolve of holds.splice(0))resolve();},
+  deny:(action,reason="entitlement_not_available",status=403)=>{deniedAction=action;deniedReason=reason;deniedStatus=status;},release:()=>{holdGet=false;for(const resolve of holds.splice(0))resolve();},
   fire:(name,event={})=>{for(const fn of events.get(name)||[])fn(event);}};
 }
 async function openTrack(f,id="logic"){
@@ -374,6 +375,102 @@ async function test(name,fn){try{await fn();results.push({name,ok:true});console
   await f.findButton("refresh",w).click();await settle();
   assert.match(w.textContent,/unitResult correct=5 total=5 fresh=0 repeat=5/);
   assert.equal(f.calls.filter(call=>["start","answer","hint"].includes(call.action)).length,writes,"Final-result recovery must not replay any write");
+ });
+ await test("Ongoing practice is gated by server capability, matching inventory and supported language",async()=>{
+  const legacy=fixture({graded:true,unitOverrides:{"logic-ordering":{practice_available:true,practice_fresh_available:true}}});await settle();await openTrack(legacy);
+  assert.equal(legacy.byId("training-workspace").querySelector(".ongoing-practice"),null,"Older servers must not show a new-mode button");
+  const empty=fixture({graded:true,practiceEnabled:true,unitOverrides:{"logic-ordering":{practice_available:false}}});await settle();await openTrack(empty);
+  const section=empty.byId("training-workspace").querySelector(".ongoing-practice");assert(section);
+  assert.match(section.textContent,/training.ongoingUnavailable/);assert.equal(section.querySelector("button"),null,"Empty banks cannot produce clickable start controls");
+  assert(empty.findButton("guidedFive",empty.byId("training-workspace")),"Fixed course rounds remain available");
+  for(const locale of ["es","pt-BR","ja","de","fr"]){
+   const f=fixture({locale,graded:true,practiceEnabled:true});await settle();await openTrack(f);
+   assert.equal(f.byId("training-workspace").querySelector(".ongoing-practice"),null);
+   assert.equal(f.findButton("continueOngoing",f.byId("training-workspace")),null);
+  }
+  const anonymous=fixture({signedIn:false,graded:true,practiceEnabled:true});await settle();await openTrack(anonymous);
+  assert.equal(anonymous.findButton("continueOngoing",anonymous.byId("training-workspace")),null);
+  assert.equal(anonymous.calls.length,0);
+ });
+ await test("Unit practice sends its own mode and preserves the selected unit, language and five-item round",async()=>{
+  const units={logic:["logic-ordering","logic-exclusion","logic-case-table"],numbers:["numbers-decomposition","numbers-compensation","numbers-cycles"],patterns:["patterns-differences","patterns-interleaving","patterns-rule-check"],probability:["probability-counting","probability-complement","probability-two-draws"],planning:["planning-routes","planning-states","planning-scheduling"],words:["words-relations","words-quantifiers","words-conditionals"]};
+  for(const locale of ["en","zh-CN"])for(const [track,ids] of Object.entries(units))for(const unit of ids){
+   const f=fixture({locale,graded:true,practiceEnabled:true,urlParams:"unit="+unit,unitOverrides:{[unit]:{practice_available_count:98765,practice_fresh_count:87654}}});await settle();
+   const card=f.byId("training-workspace").querySelector(".ongoing-practice");assert(card);assert.doesNotMatch(card.textContent,/98765|87654/,"Do not display bank totals");
+   const action=f.findButton("continueOngoing",card);assert(action&&!action.disabled);action.click();action.click();await settle();
+   const starts=f.calls.filter(call=>call.action==="start");assert.equal(starts.length,1);
+   assert.deepEqual(starts[0].params,{track,mode:"practice",locale,request_id:"00000000-0000-4000-8000-000000000001",unit_id:unit});
+   assert.match(f.byId("training-workspace").textContent,/training.ongoingTitle/);
+   assert.match(f.byId("training-workspace").textContent,/questionCount current=1 total=5/);
+   assert.match(f.byId("training-workspace").textContent,/training.ongoingNewQuestion/);
+   assert(f.byId("training-hint-button"));
+  }
+ });
+ await test("Practice identifies partial and complete repetition without blocking another round",async()=>{
+  for(const fresh of [0,2]){
+   const f=fixture({graded:true,practiceEnabled:true,practiceFresh:fresh});await settle();await openTrack(f);
+   const card=f.byId("training-workspace").querySelector(".ongoing-practice");
+   assert.equal(card.textContent.includes("training.ongoingExhausted"),fresh===0);
+   const action=f.findButton(fresh===0?"repeatOngoing":"continueOngoing",card);assert(action&&!action.disabled);await action.click();await settle();
+   assert.match(f.byId("training-workspace").textContent,new RegExp("unitRoundRecord fresh="+fresh+" repeat="+(5-fresh)));
+   assert.match(f.byId("training-workspace").textContent,new RegExp(fresh===0?"training.ongoingRepeatQuestion":"training.ongoingNewQuestion"));
+   if(fresh===2){
+    for(let i=0;i<2;i++){await f.byId("training-options").children[2].click();await settle();await f.findButton("nextQuestion",f.byId("training-feedback")).click();await settle();}
+    assert.match(f.byId("training-workspace").textContent,/training.ongoingRepeatQuestion/);
+   }
+  }
+ });
+ await test("Revoked practice availability and invalid practice responses cannot silently run a fixed course round",async()=>{
+  for(const options of [{failPracticeStart:true},{ignorePracticeMode:true},{practiceSize:4}]){
+   const f=fixture({graded:true,practiceEnabled:true,...options});await settle();await start(f,"continueOngoing");
+   assert.equal(f.calls.filter(call=>call.action==="start").length,1);assert.equal(f.calls.filter(call=>call.action==="get").length,0);
+   assert.match(f.byId("training-status").textContent,/training.ongoingUnavailable/);
+   assert.equal(f.findButton("continueOngoing",f.byId("training-workspace")),null,"Stale availability is removed until refresh");
+   assert(!f.body.textContent.includes("PRIVATE_QUESTION"));
+   assert(f.findButton("guidedFive",f.byId("training-workspace")),"Unrelated course practice stays usable");
+  }
+ });
+ await test("A saved practice session resumes by read without replacing it and retains repeat disclosure",async()=>{
+  const f=fixture({graded:true,practiceEnabled:true,activeLocale:"en",activeUnit:"logic-ordering",activeMode:"practice",size:5});await settle();
+  await f.findButton("resume",f.byId("training-next")).click();await settle();
+  assert.equal(f.calls.filter(call=>call.action==="start").length,0);
+  assert.equal(f.calls.find(call=>call.action==="get").params.session_id,"session-active");
+  assert.match(f.byId("training-workspace").textContent,/training.ongoingTitle/);
+  assert.match(f.byId("training-workspace").textContent,/unitRoundRecord fresh=0 repeat=5/);
+  assert.match(f.byId("training-workspace").textContent,/training.ongoingRepeatQuestion/);
+  await f.byId("training-hint-button").click();await settle();assert.match(f.byId("training-hints").textContent,/PRIVATE_HINT_1/);
+ });
+ await test("Practice revoked during get, hint or answer returns to the unit without a connection retry loop",async()=>{
+  for(const action of ["get","hint","answer"]){
+   const f=fixture({graded:true,practiceEnabled:true});await settle();await openTrack(f);
+   if(action==="get")f.deny(action,"practice_content_unavailable",409);
+   await f.findButton("continueOngoing",f.byId("training-workspace")).click();await settle();
+   if(action!=="get"){
+    f.deny(action,"practice_content_unavailable",409);
+    await (action==="hint"?f.byId("training-hint-button"):f.byId("training-options").children[2]).click();await settle();
+   }
+   const w=f.byId("training-workspace");
+   assert.match(f.byId("training-status").textContent,/training.ongoingUnavailable/);
+   assert.equal(f.findButton("reloadSaved",w),null);assert.equal(f.findButton("continueOngoing",w),null);
+   assert(!w.textContent.includes("training.connectionError"));assert(!w.textContent.includes("PRIVATE_QUESTION"));
+   assert(f.findButton("guidedFive",w));assert.equal(f.calls.filter(call=>call.action==="start").length,1);
+   assert.equal(f.calls.filter(call=>call.action===action).length,1,"The failed action is not replayed");
+  }
+ });
+ await test("Practice completion presents its saved result and preserves earlier course completion and first checkpoint",async()=>{
+  const original={session_id:"first-checkpoint",completed_at:"2026-12-10T01:00:00Z",correct:3,total:5,fresh_count:5,repeat_count:0,independent_correct:3,independent_attempts:5};
+  const f=fixture({graded:true,practiceEnabled:true,practiceFresh:0,independent:false,failAnswerOnce:true,urlParams:"unit=logic-ordering",unitOverrides:{"logic-ordering":{completed:true,guided_completed:true,checkpoint_completed:true,last_guided:{...original,session_id:"guided"},last_checkpoint:original,first_checkpoint:original}}});await settle();await f.findButton("repeatOngoing",f.byId("training-workspace")).click();await settle();
+  for(let i=0;i<5;i++){
+   await f.byId("training-options").children[2].click();await settle();
+   if(i===0){await f.findButton("reloadSaved",f.byId("training-workspace")).click();await settle();}
+   if(i===4)f.updateUnit("logic-ordering",{last_practice:{...original,session_id:"practice",correct:5,fresh_count:0,repeat_count:5,independent_correct:0,independent_attempts:0}});
+   await f.findButton(i===4?"finish":"nextQuestion",f.byId("training-feedback")).click();await settle();
+  }
+  assert.equal(f.calls.filter(call=>call.action==="answer").length,5,"Recovering a practice answer must not replay it");
+  const w=f.byId("training-workspace");assert.match(w.textContent,/training.lastOngoing/);assert.match(w.textContent,/unitResult correct=5 total=5 fresh=0 repeat=5/);
+  assert.match(w.textContent,/unitResult correct=3 total=5 fresh=5 repeat=0/);assert(w.querySelector(".unit-completion"));
+  assert.match(f.byId("training-tracks").textContent,/courseProgress completed=1 total=3/);
+  assert(f.findButton("repeatOngoing",w));
  });
  if(results.some(result=>!result.ok))process.exitCode=1;
  else console.log("PASS: all training UI scenarios use synthetic content and service responses.");

@@ -47,6 +47,9 @@ class MobileScaffoldTests(unittest.TestCase):
                 self.assertTrue((dest/name).is_file(),name)
             for name in module.EXCLUDE | {"adult-questions.json","adult.js","adult-bank.js"}:
                 self.assertFalse((dest/name).exists(),name)
+            for name in ("training.js", "training-api.js", "training-content.js", "training-copy.js", "training.css"):
+                self.assertEqual((dest/name).read_bytes(), (ROOT/name).read_bytes(),
+                                 name+": native package must use the same capability-gated course client")
             account=(dest/"member-login.js").read_text()
             self.assertNotIn("general-live-customer-portal",account)
             self.assertNotIn("billing.stripe.com",account)
