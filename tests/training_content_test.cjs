@@ -1,0 +1,162 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const content = require('../training-content.js');
+
+const requiredLocales = ['en', 'zh-CN', 'es', 'pt-BR', 'ja', 'de', 'fr'];
+const requiredTracks = ['logic', 'numbers', 'patterns', 'probability', 'planning', 'words'];
+const selected = id => {
+  const lesson = content.getLesson(id, 'en');
+  return lesson.demo.options[lesson.demo.correctIndex];
+};
+const assertNonempty = (value, label) => {
+  assert.equal(typeof value, 'string', label);
+  assert.ok(value.trim().length > 0, label);
+  assert.ok(!/\b(?:TODO|TBD|undefined)\b/.test(value), label);
+};
+
+test('six tracks each contain two complete, original public teaching lessons in seven locales', () => {
+  assert.deepEqual(content.locales, requiredLocales);
+  assert.deepEqual(content.tracks.map(track => track.id), requiredTracks);
+  assert.equal(content.lessons.length, 12);
+  assert.equal(new Set(content.lessons.map(lesson => lesson.id)).size, 12);
+  const referencedIds = [];
+  for (const track of content.tracks) {
+    assert.equal(track.lessonIds.length, 2);
+    referencedIds.push(...track.lessonIds);
+    assert.deepEqual(content.getLessons(track.id).map(lesson => lesson.id), track.lessonIds);
+    assert.deepEqual(content.getLessons(track.id).map(lesson => lesson.level), ['foundation', 'building']);
+    for (const locale of requiredLocales) {
+      assert.ok(Object.hasOwn(track.copy, locale), `${track.id}: ${locale} must be authored, not fallback`);
+      const localized = content.getTrack(track.id, locale);
+      assertNonempty(localized.title, `${track.id}/${locale} title`);
+      assertNonempty(localized.description, `${track.id}/${locale} description`);
+    }
+  }
+  assert.equal(new Set(referencedIds).size, 12);
+  for (const lesson of content.lessons) {
+    assert.equal(lesson.publicPreview, true);
+    assert.ok(requiredTracks.includes(lesson.trackId));
+    assert.ok(referencedIds.includes(lesson.id));
+    for (const locale of requiredLocales) {
+      assert.ok(Object.hasOwn(lesson.copy, locale), `${lesson.id}: ${locale} must be authored, not fallback`);
+      const localized = content.getLesson(lesson.id, locale);
+      for (const key of ['title', 'method', 'example', 'commonMistake', 'takeaway']) {
+        assertNonempty(localized[key], `${lesson.id}/${locale}/${key}`);
+      }
+      assert.equal(localized.steps.length, 3);
+      localized.steps.forEach(step => assertNonempty(step, `${lesson.id}/${locale}/step`));
+      assertNonempty(localized.demo.question, `${lesson.id}/${locale}/question`);
+      assertNonempty(localized.demo.explanation, `${lesson.id}/${locale}/explanation`);
+      assert.equal(localized.demo.options.length, 4);
+      assert.equal(new Set(localized.demo.options).size, 4, `${lesson.id}/${locale} ambiguous duplicate options`);
+      localized.demo.options.forEach(option => assertNonempty(option, `${lesson.id}/${locale}/option`));
+      assert.ok(Number.isInteger(localized.demo.correctIndex));
+      assert.ok(localized.demo.correctIndex >= 0 && localized.demo.correctIndex < 4);
+      assert.equal(localized.demo.correctIndex, lesson.copy.en.demo.correctIndex);
+      if (locale !== 'en') {
+        for (const key of ['title', 'method', 'example', 'commonMistake', 'takeaway']) {
+          assert.notEqual(localized[key], lesson.copy.en[key], `${lesson.id}/${locale}/${key} left in English`);
+        }
+      }
+    }
+  }
+});
+
+test('language aliases, missing IDs and browser export work without mutating the source catalog', () => {
+  assert.equal(content.resolveLocale('zh'), 'zh-CN');
+  assert.equal(content.resolveLocale('zh-Hans'), 'zh-CN');
+  assert.equal(content.resolveLocale('pt'), 'pt-BR');
+  assert.equal(content.resolveLocale('pt_BR'), 'pt-BR');
+  assert.equal(content.resolveLocale('es-MX'), 'es');
+  assert.equal(content.resolveLocale('en-AU'), 'en');
+  assert.equal(content.resolveLocale('unsupported'), 'en');
+  assert.equal(content.getLesson('missing'), null);
+  assert.equal(content.getTrack('missing'), null);
+  assert.deepEqual(content.getLessons('missing'), []);
+  const localized = content.getLesson('logic-order', 'en');
+  localized.steps[0] = 'changed';
+  localized.demo.options[0] = 'changed';
+  assert.notEqual(content.getLesson('logic-order', 'en').steps[0], 'changed');
+  assert.notEqual(content.getLesson('logic-order', 'en').demo.options[0], 'changed');
+  const sandbox = {};
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../training-content.js'), 'utf8'), sandbox);
+  assert.equal(sandbox.VQTrainingContent.getTracks('fr').length, 6);
+  assert.equal(sandbox.VQTrainingContent.getLesson('numbers-split', 'ja').demo.correctIndex, 1);
+});
+
+test('order and contradiction checks have exactly one logically forced answer', () => {
+  const order = content.getLesson('logic-order').demo;
+  const validOptions = order.options.map(text => text.split(', ')).map(order => order.indexOf('F') < order.indexOf('D') && order.indexOf('D') < order.indexOf('E'));
+  assert.equal(validOptions.filter(Boolean).length, 1);
+  assert.equal(validOptions.indexOf(true), order.correctIndex);
+  const states = [false, true].flatMap(x => [false, true].map(y => ({ x, y })));
+  const exactlyTwo = states.filter(({ x, y }) => Number(x) + Number(y) + Number(!x) === 2);
+  const universal = [s => s.x, s => !s.x, s => !s.y, s => s.y].map(predicate => exactlyTwo.every(predicate));
+  assert.equal(universal.filter(Boolean).length, 1);
+  assert.equal(universal.indexOf(true), content.getLesson('logic-contradiction').demo.correctIndex);
+});
+
+test('arithmetic, cyclic and explicitly specified pattern answers are valid', () => {
+  assert.equal(Number(selected('numbers-split')), 59 + 26);
+  assert.equal(48 + 20 + 7, 75);
+  assert.equal(selected('numbers-cycle'), 'ABCD'.repeat(5)[18]);
+  assert.equal('ABCD'.repeat(4)[13], 'B');
+  const terms = [3, 8, 15, 24];
+  const gaps = terms.slice(1).map((value, index) => value - terms[index]);
+  assert.deepEqual(gaps, [5, 7, 9]);
+  assert.equal(Number(selected('patterns-gaps')), terms.at(-1) + gaps.at(-1) + 2);
+  const alternating = Array.from({ length: 8 }, (_, index) => (index % 2 === 0 ? 3 : 12) * (Math.floor(index / 2) + 1));
+  assert.deepEqual(alternating.slice(0, 6), [3, 12, 6, 24, 9, 36]);
+  assert.equal(Number(selected('patterns-alternate')), alternating[6]);
+});
+
+test('probability checks agree with exhaustive equally likely outcome enumeration', () => {
+  const fraction = text => text.split('/').map(Number).reduce((a, b) => a / b);
+  const dice = Array.from({ length: 6 }, (_, index) => index + 1);
+  const outcomes = dice.flatMap(first => dice.map(second => [first, second]));
+  const totalThree = outcomes.filter(([first, second]) => first + second === 3).length / outcomes.length;
+  assert.equal(fraction(selected('probability-outcomes')), totalThree);
+  assert.equal(content.getLesson('probability-outcomes').demo.options.filter(option => fraction(option) === totalThree).length, 1);
+  const triples = [0, 1].flatMap(a => [0, 1].flatMap(b => [0, 1].map(c => [a, b, c])));
+  const atLeastOne = triples.filter(tosses => tosses.some(Boolean)).length / triples.length;
+  assert.equal(fraction(selected('probability-complement')), atLeastOne);
+  assert.equal(content.getLesson('probability-complement').demo.options.filter(option => fraction(option) === atLeastOne).length, 1);
+  const pairs = [0, 1].flatMap(a => [0, 1].map(b => [a, b]));
+  assert.equal(pairs.filter(([a, b]) => a + b === 1).length / pairs.length, 1 / 2);
+  assert.equal(pairs.filter(tosses => tosses.some(Boolean)).length / pairs.length, 3 / 4);
+});
+
+test('planning examples minimise whole-route cost and coin count, not the first move', () => {
+  const routeTotals = [[1, 8], [3, 4]].map(costs => costs.reduce((sum, cost) => sum + cost, 0));
+  assert.equal(routeTotals.indexOf(Math.min(...routeTotals)), content.getLesson('planning-routes').demo.correctIndex);
+  assert.ok(4 + 3 < 2 + 9);
+  const exhaustiveMinimum = target => {
+    const counts = [];
+    for (let ones = 0; ones <= target; ones++) {
+      for (let threes = 0; threes <= target; threes++) {
+        for (let fours = 0; fours <= target; fours++) {
+          if (ones + 3 * threes + 4 * fours === target) counts.push(ones + threes + fours);
+        }
+      }
+    }
+    return Math.min(...counts);
+  };
+  assert.deepEqual([2, 3, 5, 6, 8].map(exhaustiveMinimum), [2, 1, 2, 2, 2]);
+  assert.equal(Number(selected('planning-states')), exhaustiveMinimum(8));
+});
+
+test('the all-qualifier lesson allows the implication but does not reverse it', () => {
+  const values = [false, true];
+  const worlds = values.flatMap(badge0 => values.flatMap(round0 => values.flatMap(badge1 => values.map(round1 => [
+    { badge: badge0, round: round0 }, { badge: badge1, round: round1 }
+  ]))));
+  const legalWorlds = worlds.filter(world => world[0].badge && world.every(item => !item.badge || item.round));
+  const assertions = [world => world[0].round, world => world.every(item => !item.round || item.badge), world => !world[0].round, world => world.every(item => !item.badge)];
+  const alwaysTrue = assertions.map(assertion => legalWorlds.every(assertion));
+  assert.equal(alwaysTrue.filter(Boolean).length, 1);
+  assert.equal(alwaysTrue.indexOf(true), content.getLesson('words-qualifiers').demo.correctIndex);
+});

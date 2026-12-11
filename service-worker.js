@@ -1,7 +1,7 @@
 /* ViralQuiz installable app shell. Cache public offline-safe gameplay only.
    Never intercept member, Stripe, Supabase, Premium, or publication JSON. */
 "use strict";
-const CACHE="vq-public-shell-2026-12-11-v8-account-deletion";
+const CACHE="vq-public-shell-2026-12-11-v9-skill-paths";
 const SHELL=["/","/game-theme.css","/offline.html","/app-icon.svg","/questions.js","/covers.js","/player-clock.js","/player-client.js",
 "/visual.js","/fortune-play.js","/video.js","/voice.js","/relationship.js",
 "/smart.js","/pwa-install.js","/quick-round-clock.js","/quiz-coach.js","/ai.js",

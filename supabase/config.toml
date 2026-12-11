@@ -79,3 +79,7 @@ verify_jwt = false
 # Explicit feature flag defaults OFF; does not depend on new-sales Checkout cutover.
 [functions.general-live-customer-portal]
 verify_jwt = false
+
+# Private training independently verifies the bearer and confirmed email with Auth.
+[functions.premium-training]
+verify_jwt = false

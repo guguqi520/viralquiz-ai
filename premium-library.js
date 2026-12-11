@@ -6,10 +6,56 @@ let lang=localStorage.getItem("vq2lang")==="1"?"zh":"en",ids=[],position=0,score
 const tempoPolicy=typeof window==="undefined"?null:window.VQPremiumTempo;
 let tempo=tempoPolicy?.initial();
 let activeDeadline=45;
+let mode="challenge",roundActive=false,generation=0,resultShown=false,suspended=false;
+let hintCount=0,roundHints=0,independentCorrect=0,supportedCorrect=0;
+try{if(typeof location!=="undefined"&&new URL(location.href).searchParams.get("mode")==="learn")mode="learn";}catch{}
 const copy=(en,zh)=>typeof VQLocale!=="undefined"?VQLocale.t(en,zh):(lang==="zh"?zh:en);
 const localeCode=()=>typeof VQLocale!=="undefined"?VQLocale.get():(lang==="zh"?"zh-CN":"en");
 const pm=(key,vars={})=>typeof VQLocale!=="undefined"?VQLocale.message("pages."+key,vars):key;
+const learningFallback={learn:"Learn",challenge:"Timed challenge",modeReady:"Choose a mode for your next round.",modeLocked:"Finish this round to change mode.",untimed:"No countdown",learnPrompt:"Take your time. Use a hint when you need one.",hintTitle:"Step-by-step hints",revealHint:"Show hint {next} of {total}",allHints:"All available hints shown.",hintsUnavailable:"No hints supplied for this puzzle.",hintCount:"Hints used: {count}",roundDetail:"This round: {independent} solved without hints · {supported} solved with hints · {hints} hints used",roundNote:"Counts describe this round only. They are not an ability assessment.",paths:"Skill paths"};
+const lm=(key,vars={})=>{
+ const catalog=typeof window!=="undefined"?window.VQPremiumLearningCopy:null;
+ if(catalog)return catalog.message(key,localeCode(),vars);
+ return (learningFallback[key]||key).replace(/\{([A-Za-z0-9_]+)\}/g,(all,name)=>Object.prototype.hasOwnProperty.call(vars,name)?String(vars[name]):all);
+};
 const extended=()=>!["en","zh-CN"].includes(localeCode());
+function paintMode(){
+ for(const candidate of ["learn","challenge"]){
+  const control=el("mode-"+candidate);if(!control)continue;
+  control.textContent=lm(candidate);control.disabled=roundActive;
+  control.setAttribute?.("aria-pressed",String(mode===candidate));
+ }
+ const help=el("mode-help");if(help)help.textContent=lm(roundActive?"modeLocked":"modeReady");
+ const badge=el("mode-badge");if(badge)badge.textContent=lm(mode);
+}
+function chooseMode(next){
+ if(roundActive||!["learn","challenge"].includes(next))return;
+ mode=next;paintMode();
+}
+function localizedHints(){
+ const q=currentQuestion;
+ const values=extended()?(q?.locale===localeCode()?q.hints:null):(lang==="zh"?q?.hints_zh:q?.hints_en);
+ return Array.isArray(values)?values.slice(0,3).filter(value=>typeof value==="string"&&value.trim()):[];
+}
+function renderHints(){
+ const target=el("hints");if(!target)return;
+ target.replaceChildren();if(!currentQuestion)return;
+ const hints=localizedHints();
+ target.append(node("h3",lm("hintTitle")));
+ if(!hints.length){target.append(node("p",lm("hintsUnavailable"),"muted"));return;}
+ const list=node("ol");
+ hints.slice(0,hintCount).forEach(value=>list.append(node("li",value)));
+ if(hintCount)target.append(list);
+ if(hintCount<hints.length){
+  const revealed=hintCount,question=currentQuestion;
+  const reveal=button(lm("revealHint",{next:hintCount+1,total:hints.length}),()=>{
+   if(working||answered||!roundActive||currentQuestion!==question||hintCount!==revealed)return;
+   reveal.disabled=true;hintCount++;roundHints++;renderHints();progress();
+  });
+  reveal.disabled=answered||working;target.append(reveal);
+ }else target.append(node("p",lm("allHints"),"muted"));
+ target.append(node("p",lm("hintCount",{count:hintCount}),"muted"));
+}
 function localizedQuestion(q){
  if(extended()){
   if(q?.locale!==localeCode()||typeof q.question!=="string"||!Array.isArray(q.options)||q.options.length!==4)throw Error("translation_unavailable");
@@ -24,6 +70,7 @@ function paintLanguage(){
  document.querySelectorAll("[data-en][data-zh]").forEach(node=>node.textContent=copy(node.dataset.en,node.dataset.zh));
  if(typeof VQLocale!=="undefined")VQLocale.apply();
  el("lang-label").textContent=lang==="zh"?"English":"中文";
+ paintMode();
 }
 el("lang").onclick=()=>{
  lang=lang==="zh"?"en":"zh";
@@ -129,82 +176,103 @@ function refreshQuestionLanguage(){
  const options=localized.options;
  const buttons=el("question").querySelectorAll("button.option");
  buttons.forEach((button,i)=>{if(options[i]!=null)button.textContent=String.fromCharCode(65+i)+". "+options[i]});
+ renderHints();progress();
 }
 function stop(){if(clock!==null){clearInterval(clock);clock=null;}}
 function lock(){
  if(typeof VQPlayer!=="undefined")VQPlayer.end(false);
- stop();ids=[];currentQuestion=null;el("courses").classList.add("hidden");el("locked").classList.remove("hidden");
+ generation++;stop();ids=[];currentQuestion=null;answered=true;roundActive=false;working=false;
+ for(const id of ["question","feedback","progress","hints"])el(id)?.replaceChildren();
+ el("courses").classList.add("hidden");el("locked").classList.remove("hidden");paintMode();
 }
+function roundDetail(){return lm("roundDetail",{independent:independentCorrect,supported:supportedCorrect,hints:roundHints});}
 function progress(){
  el("progress").replaceChildren(node("p",typeof VQLocale!=="undefined"?pm("premiumProgress",{position:position+1,total:ids.length,score}):copy("Challenge "+(position+1)+" of "+ids.length+" · Score "+score,
  "第 "+(position+1)+" / "+ids.length+" 题 · 得分 "+score)));
+ el("progress").append(node("p",roundDetail(),"muted"));
 }
 async function loadQuestion(){
- stop();answered=false;working=true;currentQuestion=null;el("question").replaceChildren();
+ const run=generation,questionPosition=position;
+ stop();answered=false;resultShown=false;working=true;hintCount=0;currentQuestion=null;el("question").replaceChildren();el("hints")?.replaceChildren();
  el("feedback").replaceChildren();progress();
  message("Loading your next challenge…","正在加载下一道挑战…");
  try{
   const res=await request("get",{question_id:ids[position]});
+  if(run!==generation||questionPosition!==position||!roundActive)return;
   const q=res.question;
   if(!q)throw Error("invalid_question");
   const localized=localizedQuestion(q);
   if(typeof localized.question!=="string"||!Array.isArray(localized.options)||localized.options.length!==4)throw Error("invalid_question");
   currentQuestion=q;
+  paintMode();
   el("question").replaceChildren(node("h3",localized.question));
   const opts=localized.options;
   opts.forEach((value,i)=>el("question").append(button(String.fromCharCode(65+i)+". "+value,()=>submit(i),"option")));
   activeDeadline=tempo?.seconds??45;
   seconds=activeDeadline;
   const timer=node("p","", "muted");el("question").prepend(timer);
-  const tick=()=>{timer.textContent=(typeof VQLocale!=="undefined"?pm("timeRemaining",{seconds}):copy("Time remaining: "+seconds+"s","剩余时间："+seconds+"秒"));if(--seconds<0){stop();if(!answered){answered=true;
+  const tick=()=>{if(run!==generation||answered)return;timer.textContent=(typeof VQLocale!=="undefined"?pm("timeRemaining",{seconds}):copy("Time remaining: "+seconds+"s","剩余时间："+seconds+"秒"));if(--seconds<0){stop();if(!answered){answered=true;
     if(tempoPolicy&&tempo)tempo=tempoPolicy.advance(tempo,{correct:false,timeout:true,elapsed:activeDeadline});
     showNext(false,true)}}};
-  tick();clock=setInterval(tick,1000);
-  if(typeof VQLocale!=="undefined")el("message").textContent=pm("solveWithin",{seconds:activeDeadline});
-  else message("You have "+activeDeadline+" seconds. Solve it before time runs out.",
-    "限时 "+activeDeadline+" 秒，倒计时结束前选出答案。");
- }catch(error){lock();contentError(error,"Premium content is unavailable. Please check your membership.","会员内容暂不可用，请检查会员状态。")}
- finally{working=false}
+  if(mode==="challenge"){
+   tick();clock=setInterval(tick,1000);
+   if(typeof VQLocale!=="undefined")el("message").textContent=pm("solveWithin",{seconds:activeDeadline});
+   else message("You have "+activeDeadline+" seconds. Solve it before time runs out.","限时 "+activeDeadline+" 秒，倒计时结束前选出答案。");
+  }else{timer.textContent=lm("untimed");el("message").textContent=lm("learnPrompt");}
+ }catch(error){if(run!==generation)return;lock();contentError(error,"Premium content is unavailable. Please check your membership.","会员内容暂不可用，请检查会员状态。")}
+ finally{if(run===generation){working=false;renderHints();}}
 }
 function showNext(correct,timedOut=false){
+ if(resultShown||!roundActive)return;
+ resultShown=true;
  if(typeof VQPlayer!=="undefined")VQPlayer.answer(correct,timedOut);
  stop();el("question").querySelectorAll("button").forEach(b=>b.disabled=true);
  const feedback=el("feedback");
  if(timedOut)feedback.append(node("p",copy("Time is up!","时间到！")));
  else feedback.append(node("p",correct?copy("Correct!","回答正确！"):copy("Not quite. Keep going!","还差一点，继续挑战！")));
- if(position+1<ids.length&&tempo){
+ renderHints();
+ if(position+1<ids.length&&tempo&&mode==="challenge"){
   feedback.append(node("p",(typeof VQLocale!=="undefined"?pm("nextTimer",{seconds:tempo.seconds}):copy("Next round timer: "+tempo.seconds+"s",
     "下一题限时："+tempo.seconds+"秒")),"muted"));
  }
- feedback.append(button(position+1<ids.length?copy("Next challenge","下一题"):copy("See results","查看成绩"),()=>{
+ let advanced=false;
+ const next=button(position+1<ids.length?copy("Next challenge","下一题"):copy("See results","查看成绩"),()=>{
+  if(advanced||working||!roundActive)return;advanced=true;next.disabled=true;
   if(++position<ids.length){loadQuestion();return;}
-  stop();el("question").replaceChildren();el("feedback").replaceChildren();
+  stop();currentQuestion=null;roundActive=false;el("question").replaceChildren();el("feedback").replaceChildren();el("hints")?.replaceChildren();paintMode();
   if(typeof VQPlayer!=="undefined")VQPlayer.end(true);
   el("progress").replaceChildren(node("h2",copy("Challenge complete: ","挑战完成：")+score+" / "+ids.length));
+  el("progress").append(node("p",roundDetail()),node("p",lm("roundNote"),"muted"));
   el("feedback").append(button(copy("Try a new round","再来一轮"),start));
- }));
+ });feedback.append(next);
 }
 async function submit(selected_index){
- if(answered||working)return;
+ if(answered||working||!roundActive)return;
+ const run=generation,questionPosition=position;
  answered=true;working=true;stop();
  el("question").querySelectorAll("button").forEach(b=>b.disabled=true);
  try{
   const elapsed=Math.max(0,Math.min(activeDeadline,activeDeadline-seconds-1));
   const res=await request("answer",{question_id:ids[position],selected_index});
+  if(run!==generation||questionPosition!==position||!roundActive)return;
   if(extended()&&(res.locale!==localeCode()||typeof res.explanation!=="string"||!res.explanation.trim()))throw Error("translation_unavailable");
-  if(res.is_correct===true)score++;
-  if(tempoPolicy&&tempo)tempo=tempoPolicy.advance(tempo,{correct:res.is_correct===true,timeout:false,elapsed});
+  if(res.is_correct===true){score++;if(hintCount) supportedCorrect++;else independentCorrect++;}
+  if(mode==="challenge"&&tempoPolicy&&tempo)tempo=tempoPolicy.advance(tempo,{correct:res.is_correct===true,timeout:false,elapsed});
   const detail=extended()?(res.locale===localeCode()?res.explanation:null):(lang==="zh"?res.explanation_zh:res.explanation_en);
   showNext(res.is_correct===true);
+  progress();
   if(typeof detail==="string"&&detail.trim())el("feedback").prepend(node("p",detail,"muted"));
- }catch(error){lock();contentError(error,"Unable to verify your answer. Please check your membership.","无法验证答案，请检查会员状态。")}
- finally{working=false}
+ }catch(error){if(run!==generation)return;lock();contentError(error,"Unable to verify your answer. Please check your membership.","无法验证答案，请检查会员状态。")}
+ finally{if(run===generation)working=false;}
 }
 async function start(){
- if(typeof VQPlayer!=="undefined"&&!VQPlayer.require(()=>start(),"premium-library.html"))return;
+ if(suspended||working||roundActive)return;
+ if(typeof VQPlayer!=="undefined"&&!VQPlayer.require(()=>start(),"premium-library.html?mode="+mode))return;
+ const run=++generation;
  stop();currentQuestion=null;working=true;message("Checking your membership…","正在验证会员权限…");
  try{
   const data=await request("list");
+  if(run!==generation)return;
   if(extended()&&data.locale!==localeCode())throw Error("translation_unavailable");
   if(!Array.isArray(data.question_ids)||data.question_ids.length===0)throw Error(extended()?"language_content_unavailable":"no_questions");
   const availability=el("language-availability");
@@ -212,13 +280,18 @@ async function start(){
    availability.hidden=!extended();
    availability.textContent=extended()?pm("premiumAvailable",{count:Number.isInteger(data.available_count)?data.available_count:data.question_ids.length}):"";
   }
-  ids=data.question_ids;position=0;score=0;
+  ids=data.question_ids;position=0;score=0;roundHints=0;independentCorrect=0;supportedCorrect=0;roundActive=true;paintMode();
   if(typeof VQPlayer!=="undefined")VQPlayer.begin("premium","premium_library",ids.length);
   tempo=tempoPolicy?.initial()??null;
   el("locked").classList.add("hidden");el("courses").classList.remove("hidden");
   await loadQuestion();
- }catch(error){lock();contentError(error,"We could not verify active Premium access. Sign in or check your membership status. No payment is taken on this page.","暂时无法确认有效会员权限。请登录或检查会员状态，本页面不会扣款。")}
- finally{working=false}
+ }catch(error){if(run!==generation)return;lock();contentError(error,"We could not verify active Premium access. Sign in or check your membership status. No payment is taken on this page.","暂时无法确认有效会员权限。请登录或检查会员状态，本页面不会扣款。")}
+ finally{if(run===generation)working=false;}
 }
+for(const candidate of ["learn","challenge"]){const control=el("mode-"+candidate);if(control)control.onclick=()=>chooseMode(candidate);}
 paintLanguage();start();window.addEventListener("pagehide",stop);
+if(typeof window!=="undefined"){
+ window.addEventListener("pagehide",()=>{suspended=true;lock();});
+ window.addEventListener("pageshow",event=>{if(event.persisted){suspended=false;lock();start();}});
+}
 })();
