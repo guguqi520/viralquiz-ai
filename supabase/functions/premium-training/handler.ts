@@ -8,7 +8,7 @@ export type TrainingDependencies={
 export const TRACKS=["logic","numbers","patterns","probability","planning","words"] as const;
 export const UNITS=["logic-ordering","logic-exclusion","logic-case-table","numbers-decomposition","numbers-compensation","numbers-cycles"] as const;
 const LOCALES=["en","zh-CN","es","pt-BR","ja","de","fr"];
-const ORIGINS=new Set(["https://playviralquiz.com","https://localhost"]);
+const ORIGINS=new Set(["https://playviralquiz.com","https://localhost","capacitor://localhost"]);
 const UUID=/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
 const QID=/^gq-[a-z0-9][a-z0-9-]{6,63}$/;
 function object(v:unknown):v is Shape{return v!==null&&typeof v==="object"&&!Array.isArray(v);}
