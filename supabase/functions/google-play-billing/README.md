@@ -23,12 +23,14 @@ approve an account, configure Google, open production purchases or grant Premium
 access.
 
 `supabase/design/google-play-reviewer-access-v1.sql` was installed afterward as
-migration `20261211050002` (`google_play_reviewer_access_disabled_v1`). Its policy
-also remains **OFF**, and the reviewer-account table is empty. This separate
-complimentary reading path has not created a review account, password, paid
-entitlement or payment evidence. These disabled states were reconfirmed from the
-live project on 11 December 2026; do not reapply the installed deltas to activate
-them.
+migration `20261211050002` (`google_play_reviewer_access_disabled_v1`). It was
+installed OFF with an empty reviewer-account table. Installation created no
+review account, password, paid entitlement or payment evidence. The initial
+disabled state was reconfirmed earlier on 11 December 2026. Later that day the
+operator separately authorized one temporary reviewer-QA account for 24 hours;
+the native production, license-test and worker gates remain OFF. Reviewer QA is
+complimentary access, not Google payment evidence. Do not reapply the installed
+deltas to manage that approval.
 
 The deployed `google-play-billing` function remains ACTIVE at version 1 with
 gateway `verify_jwt=false`; `supabase/config.toml` records that existing setting.
@@ -87,6 +89,12 @@ purchase-option ID must be copied from Play Console, reviewed and sealed in
 `google_play_billing.release_policy`. No placeholder IDs or guessed prices are
 used. The client displays current Play product-detail prices.
 
+`supabase/design/google-play-reviewed-catalog-v1.sql` is a separate one-time
+candidate for the actual Console-reviewed IDs recorded on 11 December 2026. It
+initializes only the null catalog/seal/review-time fields while all native gates
+and release evidence remain closed. It does not change reviewer access or claim
+Google API/payment acceptance, and has not been applied live in this record.
+
 The database separates `enabled`, `test_enabled` and `worker_enabled`. Disabling
 new purchases need not stop refund/lifecycle maintenance. Production activation
 also requires catalog and release evidence hashes plus billing/device/reconciliation
@@ -131,7 +139,16 @@ Schedule the authenticated reconcile tick every minute and alert on failures,
 queue age, manual review and blocked/stale cursors. Each tick processes one scan
 page, up to four notifications and up to four due receipts, with a 45-second
 budget checked between jobs. Configure capacity and monitor backlog before
-scaling. There is no scheduler or Cloud subscription creation in this code change.
+scaling. The separate reviewable
+`supabase/design/google-play-reconciliation-scheduler-v1.sql` candidate creates
+an inactive minute job; it has not been applied to the live database. Its helper
+uses the existing server credential from Vault and does not alter release policy,
+create credentials or create a Google Cloud subscription. See the deployment
+record for the guarded installation and later activation sequence.
+The separate `google-play-reconciliation-extensions-v1.sql` prerequisite pins and
+hardens the currently absent extensions before any job or secret is configured.
+Its real ACL assertions are distinct from the scheduler's simulated SQL fixture;
+the helper also closes on later request-queue or helper permission drift.
 A completed voided scan and no overdue queued RTDN event are required within five
 minutes; individual active receipts also need a provider check within five minutes.
 Foreground restore remains available through the authenticated verification flow.
@@ -248,7 +265,7 @@ two-branch shared predicate and the two original dispatcher expressions from the
 guarded foundation before removing helper functions or tables. Preserve test
 receipt and approval evidence for review; do not rewrite it as production data.
 
-## Dedicated Play reviewer access — installed and OFF
+## Dedicated Play reviewer access — installed, independent approval
 
 The reviewer delta must follow the license-test delta. Its guarded shared
 membership body is the three-branch Stripe/production-Google/license-test version;
