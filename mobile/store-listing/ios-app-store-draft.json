@@ -45,7 +45,7 @@
     "support_email": "viralquizai@gmail.com"
   },
   "apple_identity": {
-    "developer_program_status": "awaiting_owner_account_answer",
+    "developer_program_status": "company_confirmed_account_verification_pending",
     "team_id": null,
     "app_store_app_id": null,
     "bundle_id_proposed": "com.playviralquiz.mobile",
