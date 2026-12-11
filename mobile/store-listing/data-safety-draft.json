@@ -113,8 +113,9 @@
     },
     "automatic_deletion_of_all_user_data_within_90_days": false,
     "independent_security_review_badge": false,
-    "console_form_saved_by_this_review": false,
-    "console_form_submitted": false
+    "console_form_saved_by_this_review": true,
+    "console_form_submitted": false,
+    "console_form_save_evidence_reference": "console_state_reported_by_release_owner_agent.data_safety_draft"
   },
   "data_types": [
     {
@@ -353,6 +354,26 @@
     "merchant_profile_history": {
       "prior_text": "Existing ROLY-POLIES profile not yet associated; prepared agreement submission awaits the account owner",
       "current_state_verified_by_this_refresh": false
+    },
+    "data_safety_draft": {
+      "observed_on": "2026-12-11",
+      "evidence_source": "Release owner reported the live Play Console observation and save action during this review.",
+      "operator": "Release owner; this documentation update did not operate the Console.",
+      "completed_data_type_sections": 8,
+      "purpose_changes_saved": [
+        {
+          "data_type": "User IDs",
+          "purpose_displayed_in_console": "Personalisation"
+        },
+        {
+          "data_type": "Other actions",
+          "purpose_displayed_in_console": "Personalisation"
+        }
+      ],
+      "action": "Save draft",
+      "confirmation_displayed": "Your changes have been saved",
+      "draft_saved": true,
+      "finally_submitted": false
     }
   },
   "production_training_storage_evidence": {
