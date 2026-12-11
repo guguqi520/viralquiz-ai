@@ -1,10 +1,18 @@
 # Google Play billing backend
 
-This is reviewable implementation for the fixed `com.playviralquiz.mobile`
-application. It is **not deployed or enabled**. This work creates no Google
-credentials, real charges, production memberships, release approvals or catalog
-IDs. The database policy and Android purchase build gate must remain closed until
-the actual Play integration has passed the release checks below.
+This implementation serves the fixed `com.playviralquiz.mobile` application.
+The **disabled foundation was installed on 11 December 2026** in Supabase project
+`trfnodkchvztuomvvtkm`: migration `20261211032547`
+(`google_play_billing_disabled_foundation_v1`) and Edge function
+`google-play-billing` version 1. Native production, test and worker switches remain
+false; the catalog is null. No Google credentials were created or configured, and
+the installation made no real charges or production membership grants.
+
+The database policy and Android purchase build gate remain closed until the
+actual Play integration passes the release checks below. See the
+[installation and rollback record](../../../docs/android-billing-deployment-20261211.md)
+for the verified deployment state, Stripe preservation hashes and live boundary
+checks. Deployment is not payment activation.
 
 ## Entry points and trust boundaries
 
@@ -24,11 +32,13 @@ Google OIDC can reach its route. Every route implements its own mandatory identi
 check. This is not permission to disable JWT checks on any other function. A
 scheduler key is never accepted as a substitute for the RTDN Google signature.
 
-Deploy the SQL design through a reviewed, generated migration before the Edge
-code. It creates forced-RLS private tables, no direct table privileges, and three
-server-only RPCs. It preserves the current complete Stripe predicate byte for
-byte before adding the native union branch. Existing content and publication
-gates still apply. No sample catalog, tester or payment evidence is seeded.
+The reviewed SQL migration was installed before the Edge code. Post-installation
+checks confirmed all 13 private tables force RLS, no direct table privileges for
+`anon`, `authenticated` or `service_role`, three server-only RPCs, and 11 empty
+data tables. The complete Stripe predicate is preserved byte for byte in its
+private copy; the shared entry point adds a native branch that remains false.
+Existing Stripe/content release controls were not changed. No sample catalog,
+tester or payment evidence was seeded.
 
 ## Server configuration
 
@@ -138,8 +148,9 @@ retention/deletion policy must be approved before activation.
 
 ## Isolated test access design — deliberately not activated
 
-License purchases can currently test billing, validation, pending/cancellation,
-restore, refunds and acknowledgments, but `active` remains false for test receipts.
+After isolated test configuration is approved, license purchases can exercise
+billing, validation, pending/cancellation, restore, refunds and acknowledgments,
+but `active` remains false for test receipts.
 They therefore do not yet demonstrate a real tester reading paid questions after
 purchase. A separate reviewed test-access predicate is needed for that final case.
 The proposed predicate would require an explicitly approved test account, a short
@@ -157,8 +168,9 @@ access override is not part of this design.
 ## Remaining activation evidence
 
 Confirm real catalog IDs, Google API grants, merchant association, authenticated
-RTDN identity/subscription, scheduler configuration and secure key storage. Deploy
-only after independent SQL review. Prove actual signed-app license-tester success,
+RTDN identity/subscription, scheduler configuration and secure key storage. The
+installed foundation does not satisfy these activation requirements. Prove actual
+signed-app license-tester success,
 decline, pending, restore, account switching, cancellation, expiry, refund, renewal,
 RTDN redelivery, consume recovery and repeat-pass purchase. Validate the separate
 test reading route before claiming complete Premium end-to-end testing. Confirm

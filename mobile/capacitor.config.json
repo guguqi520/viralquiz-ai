@@ -14,7 +14,8 @@
   },
   "plugins": {
     "SystemBars": {
-      "insetsHandling": "native"
+      "insetsHandling": "native",
+      "style": "DARK"
     }
   },
   "ios": {

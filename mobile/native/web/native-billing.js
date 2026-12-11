@@ -51,7 +51,7 @@
    if(!sameOwner(snapshot))throw Error('session_changed');
    context=value;owner=snapshot;catalog=selectProducts(found?.products,value);
    enabled=readiness.purchasesEnabled===true&&found?.purchasesEnabled===true&&value.purchasesEnabled===true;
-   return {catalog:[...catalog],active:false,purchasesEnabled:enabled,entitlementGranted:false};
+   return {catalog:[...catalog],active:false,purchasesEnabled:enabled,passRepurchasePending:value.passRepurchasePending===true,entitlementGranted:false};
   }
   async function purchase(productId){
    if(purchasing)throw Error('purchase_already_in_progress');
@@ -63,6 +63,8 @@
     // Obtain fresh server binding and gate at action time. Never accept an
     // identity supplied by a URL or infer identity from a receipt alone.
     const fresh=await signedRequest({action:'context'},owner);
+    if(selected.plan==='three_day'&&fresh?.passRepurchasePending===true)
+      throw Error('pass_repurchase_pending');
     if(!validContext(fresh)||fresh.purchasesEnabled!==true||fresh.obfuscatedAccountId!==context.obfuscatedAccountId||
        selectProducts([{id:selected.productId,type:selected.plan==='three_day'?'inapp':'subs',offers:[selected]}],fresh).length!==1)
       throw Error('billing_context_changed');

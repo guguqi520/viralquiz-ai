@@ -11,8 +11,10 @@
    const title=document.createElement('h2');title.textContent=native.message(product.plan);card.append(title);
    const price=document.createElement('p');price.className='native-price';price.textContent=product.formattedPrice;card.append(price);
    const period=document.createElement('p');period.className='native-period';period.textContent=native.message(product.plan==='monthly'?'monthlyPeriod':product.plan==='annual'?'annualPeriod':'once');card.append(period);
-   const action=document.createElement('button');action.type='button';action.textContent=native.message('buy');action.disabled=!value.purchasesEnabled;
-   action.onclick=async()=>{action.disabled=true;try{const result=await native.controller.purchase(product.productId);if(result.responseCode===1)notice('cancelled');else if(result.responseCode!==0)notice('failed');}catch{notice('failed');}finally{action.disabled=!value.purchasesEnabled;}};
+   const passWaiting=product.plan==='three_day'&&value.passRepurchasePending===true;
+   if(passWaiting){const waiting=document.createElement('p');waiting.className='native-muted';waiting.textContent=native.message('passRepurchasePending');card.append(waiting);}
+   const action=document.createElement('button');action.type='button';action.textContent=native.message('buy');action.disabled=!value.purchasesEnabled||passWaiting;
+   action.onclick=async()=>{action.disabled=true;try{const result=await native.controller.purchase(product.productId);if(result.responseCode===1)notice('cancelled');else if(result.responseCode!==0)notice('failed');}catch(error){notice(error.message==='pass_repurchase_pending'?'passRepurchasePending':'failed');}finally{action.disabled=!value.purchasesEnabled||passWaiting;}};
    card.append(action);list.append(card);
   }
   if(!value.purchasesEnabled||!value.catalog.length)notice('unavailable');else status.textContent=native.message('billingTerms');

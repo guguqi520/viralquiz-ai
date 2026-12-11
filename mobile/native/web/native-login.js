@@ -3,6 +3,8 @@
 (()=>{'use strict';
  const form=document.getElementById('request'),native=window.VQNative;
  if(!form||!native)return;
+ const intro=document.querySelector?.('.account-intro');
+ if(intro){for(const key of ['data-i18n','data-en','data-zh'])intro.removeAttribute(key);intro.textContent=native.message('signInIntro');}
  let passwordMode=false,working=false;
  const otpSubmit=form.onsubmit;
  const toggle=document.createElement('button');toggle.type='button';toggle.className='native-password-toggle';toggle.textContent=native.message('usePassword');

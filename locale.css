@@ -16,7 +16,7 @@ body>#locale-picker{display:flex;justify-content:flex-end;max-width:900px;margin
 body[data-i18n-title="pages.member_login_001"]>#locale-picker{max-width:760px;padding-inline:24px}
 body[data-i18n-title="pages.premium_library_001"]>#locale-picker{max-width:880px;padding-inline:24px}
 body[data-i18n-title="pages.plans_001"]>#locale-picker{max-width:1060px;padding-inline:16px}
-.locale-picker label{min-width:0;max-width:100%}.locale-picker select{min-width:0;flex:1 1 auto}
+.locale-picker label{min-width:0;max-width:100%}.locale-picker label>span{flex:0 0 auto;white-space:nowrap}.locale-picker select{min-width:0;flex:1 1 auto}
 body[data-i18n-title="pages.plans_001"] header>a:first-child{white-space:nowrap;flex:0 0 auto}
 body[data-i18n-title="pages.plans_001"] header>a:last-child{min-width:0;text-align:right}
 @media(max-width:520px){body>#locale-picker,body[data-i18n-title="pages.member_login_001"]>#locale-picker,body[data-i18n-title="pages.premium_library_001"]>#locale-picker{padding:16px 16px 0}}
