@@ -318,7 +318,7 @@ BEGIN
     CASE WHEN wanted_mode='learn' AND daily_source THEN 0 ELSE 1 END,draw,question_id),'[]'::jsonb),
     (SELECT count(*) FROM filtered) INTO picked,available FROM chosen;
   n:=jsonb_array_length(picked);
-  IF n<CASE WHEN wanted_mode='review' THEN 1 ELSE 5 END
+  IF n<(CASE WHEN wanted_mode='review' THEN 1 ELSE 5 END)
   THEN RETURN jsonb_build_object('ok',false,'reason','track_content_unavailable','track',wanted_track,'mode',wanted_mode,'locale',locale,'available_count',available); END IF;
   UPDATE premium_learning.sessions s SET superseded_at=stamp WHERE s.user_id=p_user_id AND s.completed_at IS NULL AND s.superseded_at IS NULL;
   INSERT INTO premium_learning.sessions(user_id,request_id,track,mode,locale,created_at,expires_at)

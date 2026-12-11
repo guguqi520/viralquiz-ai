@@ -10,7 +10,7 @@ function status(key,vars={}){$("training-status").textContent=key?t(key,vars):""
 function count(v){return Number.isInteger(v)&&v>=0?v:0}
 function trackStats(id){return overview?.tracks?.find(x=>x.id===id)||null}
 function workspace(){const w=$("training-workspace");w.hidden=false;return w}
-function focusWorkspace(){const w=workspace();w.setAttribute("tabindex","-1");w.focus?.({preventScroll:true});w.scrollIntoView?.({behavior:"smooth",block:"start"})}
+function focusWorkspace(){const w=workspace();w.setAttribute("tabindex","-1");w.focus?.({preventScroll:true});w.scrollIntoView?.({behavior:"instant",block:"start"})}
 function clearPrivate(){epoch++;busy=false;overview=null;session=null;question=null;sessionGrades=[];$("training-progress").replaceChildren();$("training-next").replaceChildren();$("training-workspace").replaceChildren();$("training-workspace").hidden=true;renderTracks()}
 function showAccess(){
  const box=$("training-access");box.replaceChildren();
@@ -63,7 +63,7 @@ function renderProgress(){
 async function refresh(){
  if(busy)return;
  const run=++epoch;$("refresh-progress").disabled=true;
- if(!api.hasSession()){clearPrivate();showAccess();status("signInNote");$("refresh-progress").disabled=false;return}
+ if(!api.hasSession()){clearPrivate();showAccess();status("");$("refresh-progress").disabled=false;return}
  status("checking");
  try{
   const data=await api.request("overview",{locale:locale()});if(run!==epoch)return;
@@ -107,7 +107,7 @@ function appendPractice(w,id){
 }
 async function start(track,mode){
  if(busy)return;
- if(!api.hasSession()){selected=track;showAccess();status("signInNote");$("training-status").scrollIntoView?.({block:"center"});return}
+ if(!api.hasSession()){selected=track;showAccess();status("");$("training-access").scrollIntoView?.({behavior:"instant",block:"center"});return}
  busy=true;const run=++epoch;status("starting");
  try{
   const data=await api.request("start",{track,mode,locale:locale(),request_id:crypto.randomUUID()});if(run!==epoch)return;
@@ -196,8 +196,9 @@ function confirmReset(){
 }
 $("refresh-progress").addEventListener("click",refresh);$("clear-training").addEventListener("click",confirmReset);
 renderTracks();showAccess();
-try{const requested=new URL(location.href).searchParams.get("track");if(content.getTrack(requested,locale()))openTrack(requested)}catch{}
-void refresh();
+void refresh().then(()=>{
+ try{const requested=new URL(location.href).searchParams.get("track");if(!selected&&content.getTrack(requested,locale()))openTrack(requested)}catch{}
+});
 root.addEventListener("pagehide",()=>{api.forget();clearPrivate()});
 root.addEventListener("pageshow",e=>{if(e.persisted){clearPrivate();void refresh()}});
 })(window);

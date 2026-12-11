@@ -2,6 +2,7 @@
 // DOM fixture + authored public content + synthetic API. No live member writes.
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const source=fs.readFileSync(path.resolve(__dirname,"../training.js"),"utf8");
+const copyCatalog=require("../training-copy.js");
 const clone=value=>structuredClone(value);
 async function settle(){for(let i=0;i<80;i++)await Promise.resolve();}
 function fixture({locale="en",signedIn=true,size=2,activeLocale=null,failAnswerOnce=false,independent=null,responseLocale=null,holdGet=false}={}){
@@ -71,7 +72,10 @@ function fixture({locale="en",signedIn=true,size=2,activeLocale=null,failAnswerO
   localStorage:{getItem(){throw Error("UI must not read a local progress cache");},setItem(){throw Error("UI must not store progress");}},
   sessionStorage:{getItem(){throw Error("Only the API transport handles credentials");},setItem(){throw Error("UI must not store progress");}},
   VQTrainingAPI:api,
-  VQLocale:{get:()=>locale,set:code=>{location.searchParams.set("lang",code);return true;},message:(key,vars)=>{messages.push({key,locale});return translated(key,vars);},withLocale:href=>{const url=new URL(href,location.href);url.searchParams.set("lang",locale);return url.href;}},
+  VQLocale:{get:()=>locale,set:code=>{location.searchParams.set("lang",code);return true;},message:(key,vars)=>{
+   assert.equal(typeof copyCatalog[locale]?.[key.replace(/^training\./,"")],"string","Missing authored copy: "+locale+" "+key);
+   messages.push({key,locale});return translated(key,vars);
+  },withLocale:href=>{const url=new URL(href,location.href);url.searchParams.set("lang",locale);return url.href;}},
   VQTrainingContent:{
    getTracks:code=>{contentLocales.push(code);return [track("logic",code),track("numbers",code)];},
    getTrack:(id,code)=>{contentLocales.push(code);return track(id,code);},
@@ -94,6 +98,23 @@ async function start(f,mode="practice",id="logic"){
 const results=[];
 async function test(name,fn){try{await fn();results.push({name,ok:true});console.log("PASS: "+name);}catch(error){results.push({name,ok:false});console.error("FAIL: "+name+"\n"+error.stack);}}
 (async()=>{
+ await test("Authored training copy covers all seven languages with matching placeholders",async()=>{
+  const locales=["en","zh-CN","es","pt-BR","ja","de","fr"],keys=Object.keys(copyCatalog.en).sort();
+  assert.deepEqual(Object.keys(copyCatalog).sort(),[...locales].sort());
+  const placeholders=value=>[...new Set(value.match(/\{[A-Za-z0-9_]+\}/g)||[])].sort();
+  for(const code of locales){
+   assert.deepEqual(Object.keys(copyCatalog[code]).sort(),keys,code+" must cover every message");
+   for(const key of keys){
+    assert.equal(typeof copyCatalog[code][key],"string");assert(copyCatalog[code][key].trim(),code+" "+key+" must not be blank");
+    assert.deepEqual(placeholders(copyCatalog[code][key]),placeholders(copyCatalog.en[key]),code+" "+key+" must preserve substitution values");
+   }
+  }
+  for(const file of ["premium-curriculum.html","plans.html","member-login.html","privacy.html"]){
+   const html=fs.readFileSync(path.resolve(__dirname,"..",file),"utf8");
+   for(const match of html.matchAll(/data-i18n(?:-[a-z-]+)?=["']training\.([A-Za-z0-9_]+)["']/g))
+    assert(keys.includes(match[1]),file+" references missing copy: "+match[1]);
+  }
+ });
  await test("Public teaching and example answers never write practice progress",async()=>{
   const f=fixture({signedIn:false});await settle();await openTrack(f);
   assert.match(f.byId("training-workspace").textContent,/PUBLIC_WORKED_EXAMPLE/);
@@ -186,6 +207,11 @@ async function test(name,fn){try{await fn();results.push({name,ok:true});console
    const control=f.findButton("resume",f.byId("training-next"));assert(control,"The saved session must offer a resume action");await control.click();await settle();
    assert.equal(f.box.location.searchParams.get("lang"),"en","Resume must switch to the saved session language");
   }
+  const returned=fixture({locale:"en",activeLocale:"en"});await settle();
+  const normalResume=returned.findButton("resume",returned.byId("training-next"));assert(normalResume);await normalResume.click();await settle();
+  assert.equal(returned.calls.filter(call=>call.action==="start").length,0,"Returning in the saved language resumes instead of replacing the session");
+  assert.equal(returned.calls.find(call=>call.action==="get").params.session_id,"session-active");
+  assert.match(returned.byId("training-workspace").textContent,/PRIVATE_QUESTION_en_q0/);
  });
  if(results.some(result=>!result.ok))process.exitCode=1;
  else console.log("PASS: all training UI scenarios use synthetic content and service responses.");
