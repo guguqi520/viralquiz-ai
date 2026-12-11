@@ -1,0 +1,41 @@
+<en-US>
+- Added guided Skill Paths and worked examples.
+- Improved navigation and Japanese wording.
+- In-app purchases are not yet available in this internal test.
+</en-US>
+
+<zh-CN>
+- 新增引导式能力训练路线和解题示例。
+- 优化页面导航，并修正日语文案。
+- 本次内部测试暂不提供应用内购买。
+</zh-CN>
+
+<es-ES>
+- Nuevas rutas de aprendizaje guiadas con ejemplos resueltos.
+- Mejoras de navegación y correcciones en los textos en japonés.
+- Las compras dentro de la aplicación aún no están disponibles en esta prueba interna.
+</es-ES>
+
+<pt-BR>
+- Novas trilhas de aprendizagem guiadas com exemplos resolvidos.
+- Melhorias na navegação e correções nos textos em japonês.
+- As compras no app ainda não estão disponíveis neste teste interno.
+</pt-BR>
+
+<ja-JP>
+- 分野別の学習コースと解説付きの例題を追加しました。
+- 画面の移動を改善し、日本語の表記を修正しました。
+- この内部テストでは、アプリ内購入はまだ利用できません。
+</ja-JP>
+
+<de-DE>
+- Neue geführte Lernpfade mit Lösungsbeispielen.
+- Verbesserte Navigation und überarbeitete japanische Texte.
+- In-App-Käufe sind in diesem internen Test noch nicht verfügbar.
+</de-DE>
+
+<fr-FR>
+- Nouveaux parcours guidés avec des exemples expliqués.
+- Navigation améliorée et corrections des textes japonais.
+- Les achats intégrés ne sont pas encore disponibles dans ce test interne.
+</fr-FR>
