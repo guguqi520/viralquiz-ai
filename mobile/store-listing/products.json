@@ -20,7 +20,7 @@
     },
     "signed_setup_artifact": {
       "type": "AAB",
-      "status": "UPLOADED_PARSED_INTERNAL_RELEASE_DRAFT",
+      "status": "AVAILABLE_TO_INTERNAL_TESTERS_NOT_REVIEWED",
       "version_name": "1.0.0",
       "version_code": 10000,
       "sha256": "06baeffe3007d38d07b1ea9b37f94dacc5bbd81482bea00e2af6bedaac87d0ac",
@@ -33,13 +33,48 @@
       ],
       "production_enabled": false,
       "email_list_form_filled": true,
-      "email_list_created": false,
-      "email_list_creation_status": "BLOCKED_BY_AUTOMATIC_APPROVAL_REVIEW",
-      "block_reason": "Google makes the email list available across the developer account; explicit approval for this account-wide list scope is pending.",
-      "account_wide_list_scope_approval": "PENDING",
+      "email_list_created": true,
+      "email_list_creation_status": "CREATED_SELECTED_AND_SAVED",
+      "block_reason": null,
+      "account_wide_list_scope_approval": "EXPLICITLY_APPROVED_FOR_VIRALQUIZ_INTERNAL_TESTING_ONLY",
       "app_uploaded": true,
-      "internal_release_published": false,
-      "release_warning": "No testers configured; Save and publish rejected by automatic approval review until the authorized tester scope exists."
+      "internal_release_published": true,
+      "release_warning": null,
+      "email_list_name": "ViralQuiz owner internal test",
+      "email_list_user_count": 1,
+      "email_list_selected_for_app": true,
+      "email_list_selection_verified_after_reload": true,
+      "reusable_list_authorized_use": "The owner explicitly approved creating the reusable account-level list, containing only viralquizai@gmail.com, for ViralQuiz internal testing only.",
+      "previous_approval_block": "Resolved by the owner's explicit account-level list-scope approval; no broader tester group or other app use was authorized.",
+      "release_evidence": {
+        "console_status": "Active",
+        "latest_release": "1.0.0 (10000) - internal setup",
+        "availability": "Available to internal testers",
+        "version_codes": [
+          10000
+        ],
+        "review_status": "Not reviewed",
+        "release_time_displayed": "11 Dec 14:01",
+        "release_time_note": "Literal Play Console display; timezone and converted timestamp are not inferred.",
+        "release_notes_languages": 7,
+        "setup_purchases_enabled": false,
+        "console_url": "https://play.google.com/console/u/1/developers/5029281732752181477/app/4972601771025307645/tracks/4699040484345232520?tab=releases",
+        "verification": "The release owner refreshed Ready to release with no warnings, completed Save and publish and its final confirmation, then read back the active internal-track status."
+      },
+      "invitation_evidence": {
+        "url": "https://play.google.com/apps/internaltest/4699040484345232520",
+        "approved_account": "viralquizai@gmail.com",
+        "approved_account_display": "You're invited to test com.playviralquiz.mobile (unreviewed)",
+        "accept_invite_visible": true,
+        "nonlisted_default_account_access_denied": true,
+        "invite_accepted": false,
+        "app_install_verified": false,
+        "app_sign_in_verified": false,
+        "purchase_verified": false,
+        "test_completed": false
+      },
+      "license_tester_configured": false,
+      "production_track_status": "Inactive"
     },
     "target_audience": {
       "owner_selected": "13+",
@@ -142,7 +177,7 @@
     "Review regional availability, final local prices and tax-inclusive Australian display in Play before activation. The native UI must use current Google ProductDetails prices.",
     "Question collections vary by language. Do not promise identical banks, unlimited questions, a fixed future daily supply, adult content, or a medical/IQ improvement.",
     "The owner explicitly chose a 13+ audience. Console age selection is not saved because reviewer access is a prerequisite; IARC/content rating remains separate and is not inferred from this audience choice.",
-    "The owner authorized internal upload/release only for viralquizai@gmail.com; the exact setup AAB has been uploaded and parsed, but no internal release is published. This file performs no upload, product activation, credential setup, real purchase or entitlement grant. Production remains off; the separate account-wide tester-list approval is pending."
+    "The owner authorized internal upload/release only for viralquizai@gmail.com and explicitly approved the reusable account-level tester list for ViralQuiz internal testing only. The one-user list is saved and selected; setup version 10000 is published and available to internal testers, with Not reviewed status. The approved account reached the invitation page, but has not accepted, installed, signed into the app or completed a purchase/test. Version 10001 is not uploaded, products remain Draft, Google Play license-tester setup remains incomplete, and production remains inactive with purchases disabled."
   ],
   "products": [
     {
