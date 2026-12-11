@@ -175,10 +175,152 @@ Merchant association, real catalog/offer IDs, Google API authorization, approved
 secret storage, RTDN identity/subscription, scheduler operation, actual signed-app
 payment/refund/restore/consumption acceptance and store/reviewer readiness remain
 separate activation requirements. License-test receipts remain excluded from
-production access; the separate approved test-account reading route has not been
-implemented. Native notification and refund/replacement audit retention also
+production access. The separate approved test-account reading delta was later
+installed as migration `20261211045824`; its policy remains OFF with no approved
+run/account. The complimentary reviewer delta was installed as
+`20261211050002`, independently of payment evidence. See the backend README for
+their later state; the original foundation observations above are historical.
+Native notification and refund/replacement audit retention also
 requires an approved operating policy.
 
 The [backend README](../supabase/functions/google-play-billing/README.md) records
 the configuration contracts and implementation boundaries. Do not turn release
 gates on merely because the foundation is deployed or CI is green.
+
+## Follow-up inspection and inactive scheduler candidate
+
+A read-only inspection on 11 December 2026 compared all 12 deployed
+`google-play-billing` Edge files with main commit
+`e51f37ec3cb78d5cac8f2b4c1406b73af3fda581`: their contents match. The deployed
+function remains version 1, ACTIVE, with `verify_jwt=false`; no redeployment is
+needed for the scheduler candidate. At this inspection the 15 native tables all
+forced RLS; production/test/worker policy switches were false, catalog was null,
+and receipts, notifications, test accounts and test-access accounts were empty.
+Supabase Vault was installed, while `pg_cron`, `pg_net` and `cron.job` were absent.
+This inspection did not read Edge secret values or establish which secret names
+are currently present.
+
+The operator subsequently verified and activated the actual Play catalog for
+internal license testing on the same day. Monthly
+`general_premium_monthly_google` / `monthly` is ACTIVE at AU A$9.99 (10% GST,
+175 existing regions); annual `general_premium_annual_google` / `annual` is
+ACTIVE at AU A$79.99 (10% GST, 175 existing regions); one-time
+`general_pass_3d_google` / `three-day` is ACTIVE at AU A$2.99 (10% GST,
+174 existing regions). The Console reported saved changes. The existing
+subscription pause setting stayed Enabled. This store catalog activation does
+not seal the database catalog, open native release gates or publish production.
+At the subsequent Console check RTDN was OFF with an empty Topic field and the
+default subscriptions/voided-only selection; no RTDN setting was saved. The
+three-day product also needs one-time notifications when RTDN is configured.
+
+### Configuration still to verify or supply
+
+The required Edge secret names are `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`,
+`GOOGLE_PLAY_ACCOUNT_BINDING_SECRET` and `GOOGLE_PLAY_TOKEN_KEYRING_JSON`.
+The latter two must be independent: one stable 32-byte HMAC key and a separate
+AES-256 keyring. Inspect only presence/names during readiness checks; this record
+does not claim that an uninspected secret is missing. RTDN needs configuration
+names `GOOGLE_PLAY_RTDN_SERVICE_ACCOUNT_EMAIL`,
+`GOOGLE_PLAY_RTDN_SERVICE_ACCOUNT_SUBJECT` and
+`GOOGLE_PLAY_RTDN_SUBSCRIPTION`. Their values identify the actual push service
+account and complete subscription resource. The existing server credential used
+for the scheduler is separate from these Google credentials.
+
+The minimal Google Cloud setup to establish and verify is:
+
+| Resource | Required configuration |
+| --- | --- |
+| Authorized Google Cloud project | Enable Android Publisher API and Pub/Sub API; obtain the real project ID and number. A separate Google Cloud Scheduler resource is unnecessary for this pg_cron candidate. |
+| API service account | Authorize the account in Play Console Users and permissions for `com.playviralquiz.mobile`, with the financial/order read and order/subscription management permissions required by the Billing APIs. Store its JSON only in the secure Edge environment. |
+| RTDN topic | A real `projects/PROJECT/topics/TOPIC` resource. Grant Pub/Sub Publisher on this topic to `google-play-developer-notifications@system.gserviceaccount.com`. |
+| Push identity | A separate user-managed service account in the subscription project. Record its email and immutable numeric unique ID/subject. Grant the Pub/Sub service agent the token-creation permission on this identity; the operator attaching it also needs `iam.serviceAccounts.actAs`. |
+| Authenticated push subscription | Retain the JSON wrapper; configure endpoint and audience both as `https://trfnodkchvztuomvvtkm.supabase.co/functions/v1/google-play-billing/rtdn`. Record the exact `projects/PROJECT/subscriptions/SUBSCRIPTION` name. |
+| Play RTDN configuration | Select all subscription and one-time notifications, set the real topic, and use Send test message only after the authenticated listener is configured. Verify durable inbox acceptance; a test message is not payment acceptance. |
+
+Google's current setup documentation does not require the old developer-account
+to Cloud-project linking step. Play Users and permissions authorizes the API
+identity. This does not remove the requirement for access to the Cloud project
+where APIs, service accounts and Pub/Sub resources are managed.
+
+The reviewable `supabase/design/google-play-reconciliation-scheduler-v1.sql`
+adds one private enqueue helper and one `* * * * *` cron job. It does not install
+extensions, create a credential or change an existing policy/function. In a
+single transaction it creates the job and sets `active=false`, so installation
+does not issue requests. It refuses a duplicate job name or drift in the worker
+and catalog-validator bodies. The runtime helper also returns without reading
+Vault or issuing HTTP unless the worker switch and sealed catalog are ready.
+
+**The candidate has not been applied to the live database.** Its isolated
+PostgreSQL fixture uses simulated cron/net/Vault interfaces, executes this actual
+SQL, checks the inactive job and private ACL, verifies both server credential
+formats, and verifies that error messages cannot include request headers. The
+existing native/Stripe/test/reviewer function definitions and ACLs are compared
+before and after. This verifies the SQL contract, not an actual Google API call
+or the live extensions' network delivery.
+
+### Reviewed operator sequence
+
+1. Check the current project and release policy again before applying. The delta
+   requires `postgres` and all three native switches OFF. Install the official
+   `pg_cron` and `pg_net` extensions first, through the project's approved
+   extension mechanism; keep Vault's existing access restrictions. Verify their
+   `cron.schedule`, `cron.alter_job`, `net.http_post` and Vault interfaces. This
+   delta contains no extension installation or permission expansion.
+2. Apply the reviewed scheduler delta through a migration with a CLI-generated
+   timestamp. Confirm exactly one `viralquiz-google-play-reconcile` job, minute
+   schedule, user `postgres`, `active=false`, and command
+   `SELECT google_play_billing.enqueue_reconciliation_v1();`. Recheck unchanged
+   native switches, catalogs and existing function definitions.
+3. In the secure dashboard, store the **existing server credential selected by
+   the deployed Edge runtime** in Vault under
+   `viralquiz_google_play_reconcile_service_key`. The runtime prefers the
+   `SUPABASE_SECRET_KEYS.default` secret key and otherwise accepts the existing
+   legacy `SUPABASE_SERVICE_ROLE_KEY`. Match that selection; do not rotate or
+   invent a separate key. Do not put the value in SQL source, cron text, issue
+   comments, CI logs or chat. No credential is needed merely to install the
+   inactive job, and none is created by this candidate.
+4. Complete the actual Google API/service-account and authenticated RTDN setup,
+   store the separate binding/encryption secrets, and seal the reviewed real
+   catalog. Keep `GOOGLE_PLAY_BILLING_ENABLED` and database production `enabled`
+   false. Do not approve testers or open any purchase build as a side effect of
+   scheduler installation.
+5. When maintenance operation is approved, enable the Edge reconciliation
+   switch and database `worker_enabled`, then activate only this cron job.
+   Observe successful server responses and the advancing reconciliation cursor
+   before any test-purchase authorization. RTDN transport evidence alone does
+   not prove payment/refund behavior. For a licensed test run, use the separate
+   expiring test-account approvals; keep the complimentary reviewer account
+   distinct so it cannot mask payment failures.
+
+The helper posts only to
+`https://trfnodkchvztuomvvtkm.supabase.co/functions/v1/google-play-billing/reconcile`
+with the same existing server credential in `apikey` and Bearer headers, exact
+`{"action":"run"}` JSON, no browser origin/query parameters and a 120-second
+network timeout. The timeout accommodates the worker's bounded batches; receipt
+leases protect overlapping invocations. The worker retains its one-page/four
+notification/four receipt limits and 45-second budget checks between jobs. This
+schedule never calls OpenAI or changes question-generation spending controls.
+
+After activation, inspect job outcome, request ID/status, queue age and cursor
+freshness without selecting secret values or queued request headers. Cron
+success means the HTTP request was enqueued; it does not prove the Edge handler
+or Google verification succeeded. Existing native entitlement checks close on
+stale maintenance or receipts after five minutes. Monitor backlog and manual
+review before increasing traffic. Job history and the response queue have their
+own retention behavior; this candidate adds no global cleanup or monitoring job.
+
+To pause this job, use `cron.alter_job` for its exact `jobid` with `active=false`.
+If it has been enabled, closing the database worker gate also stops future
+enqueues but may make native membership checks stale; review that operational
+effect. Do not remove other schedules, disable global extensions, or delete
+payment/audit evidence. The inactive helper/job can remain installed safely.
+
+Primary references checked for this candidate:
+[Supabase scheduled Edge Functions](https://supabase.com/docs/guides/functions/schedule-functions),
+[Cron quickstart](https://supabase.com/docs/guides/cron/quickstart),
+[Cron installation](https://supabase.com/docs/guides/cron/install),
+[pg_net](https://supabase.com/docs/guides/database/extensions/pg_net), and
+[Google Play billing setup](https://developer.android.com/google/play/billing/getting-ready),
+[Play Developer API setup](https://developers.google.com/android-publisher/getting_started),
+and [authenticated Pub/Sub push](https://docs.cloud.google.com/pubsub/docs/authenticate-push-subscriptions).
+
