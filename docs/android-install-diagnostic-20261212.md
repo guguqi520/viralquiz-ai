@@ -4,8 +4,10 @@ Status: installation of internal release 10004 remains blocked on the owner's
 Apple M4 / 16 GB ARM64 AVD. Tester enrollment is confirmed. The device reports
 that it is not Play Protect certified. The owner's SDK Manager screenshot now
 confirms **API 37.0 Google Play ARM64 system image revision 8, Installed**.
-Cold-boot certification readback is pending. This record does not establish a
-single cause for the installation error.
+The owner's follow-up still shows an uncertified device, and **Fix device issue**
+failed with a recommendation to install system updates. A new API 37.2 Google
+Play ARM64 AVD is the next controlled comparison; it has not yet been created or
+verified. This record does not establish a single cause for the installation error.
 
 ## Verified evidence
 
@@ -20,6 +22,7 @@ owner's AVD screenshots, and the retained final signed bundle.
 | Registered device | Play Library & devices lists one **Google sdk_gphone64_arm64**, with **Show in menus** enabled. Registration alone has not established app-install eligibility. |
 | AVD certification | The owner explicitly observed **Device is not certified** in Play Store. |
 | Installed system image | The 02:06 screenshot on 12 December (Australia/Perth) shows **Google Play ARM 64 v8a System Image**, API **37.0**, Revision **8**, Status **Installed**. The separate 16 KB variant is **Not installed**. |
+| Certification follow-up | Following the cold-boot instructions, the 02:12 screenshot still shows **Device is not certified**. The 02:13 **Fix device issue** result says **Couldn't fix device certification issue** and recommends checking for and installing the latest system updates. It does not identify an outdated Emulator binary or Play services version. |
 | App distribution setting | Play Console **Store listing device checks** is **off**. |
 | Native Play Store symptom | The owner encountered **Item not found**. Successful Play installation and a real license-test transaction remain unverified. |
 
@@ -65,18 +68,26 @@ The subsequent SDK Manager screenshot confirms revision **8** is installed for
 the Google Play ARM64 API 37.0 image. The image meets the documented patch
 threshold; this evidence does not support blaming an installed revision below
 5. The running AVD's selected image path has not been independently inspected.
-The certification status after a cold boot is still unknown, and neither the
-root cause of **Item not found** nor a propagation-delay diagnosis is established.
+The owner's follow-up still reports an uncertified device. The general system
+update recommendation from the repair dialog does not establish which component
+caused the failure. Neither the root cause of **Item not found** nor a
+propagation-delay diagnosis is established.
 
 ## Next verification
 
-1. Stop the current AVD, then use **Cold Boot** in its Device Manager menu. The
-   official [snapshot guide](https://developer.android.com/studio/run/emulator-snapshots?hl=en#cold-boot)
-   documents this one-time cold start. Recheck Play Store's Play Protect
-   certification under the same existing tester account after startup.
-2. If certification is still absent, inspect the specific Play certification
-   diagnostic and actual selected AVD image before choosing the next repair.
-   Revision 8 installation alone does not guarantee a certified running device.
-3. Retry installation from the accepted test invitation and record both the
-   certification result and app-install eligibility. Keep the published 10004,
-   tester membership and backend purchase gates unchanged during this diagnosis.
+1. Check **SDK Manager > SDK Tools > Android Emulator** and install an available
+   stable update. Preserve the existing AVD. Google's
+   [Android 17 QPR2 setup](https://developer.android.com/about/versions/17/qpr2/get)
+   documents updating the Emulator and creating an API 37.2 AVD.
+2. Create one separate Phone AVD with a Google Play badge, **API 37.2**, **Google
+   Play Store**, and the **ARM64** system image. The owner's SDK Manager screenshot
+   showed **16 KB Page Size Google Play ARM 64 v8a System Image**, API **37.2**,
+   Revision **7**, **Not installed**. This is the specific new image to use for
+   the comparison. No claim is made that revision 7 specifically fixes this case.
+3. Sign into the same existing tester account, read Play Protect certification,
+   and retry the accepted invitation's app-install link once. Record both
+   certification and install eligibility; certification has not been proved to
+   be the sole reason for the earlier install rejection.
+4. If the new environment also fails, preserve those results for the next
+   diagnosis rather than repeatedly recreating the same image. Keep the
+   published 10004, tester membership and backend purchase gates unchanged.
