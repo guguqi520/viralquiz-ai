@@ -23,12 +23,14 @@ approve an account, configure Google, open production purchases or grant Premium
 access.
 
 `supabase/design/google-play-reviewer-access-v1.sql` was installed afterward as
-migration `20261211050002` (`google_play_reviewer_access_disabled_v1`). Its policy
-also remains **OFF**, and the reviewer-account table is empty. This separate
-complimentary reading path has not created a review account, password, paid
-entitlement or payment evidence. These disabled states were reconfirmed from the
-live project on 11 December 2026; do not reapply the installed deltas to activate
-them.
+migration `20261211050002` (`google_play_reviewer_access_disabled_v1`). It was
+installed OFF with an empty reviewer-account table. Installation created no
+review account, password, paid entitlement or payment evidence. The initial
+disabled state was reconfirmed earlier on 11 December 2026. Later that day the
+operator separately authorized one temporary reviewer-QA account for 24 hours;
+the native production, license-test and worker gates remain OFF. Reviewer QA is
+complimentary access, not Google payment evidence. Do not reapply the installed
+deltas to manage that approval.
 
 The deployed `google-play-billing` function remains ACTIVE at version 1 with
 gateway `verify_jwt=false`; `supabase/config.toml` records that existing setting.
@@ -86,6 +88,12 @@ The three product IDs are fixed in `policy.ts`. Real base-plan IDs and the pass
 purchase-option ID must be copied from Play Console, reviewed and sealed in
 `google_play_billing.release_policy`. No placeholder IDs or guessed prices are
 used. The client displays current Play product-detail prices.
+
+`supabase/design/google-play-reviewed-catalog-v1.sql` is a separate one-time
+candidate for the actual Console-reviewed IDs recorded on 11 December 2026. It
+initializes only the null catalog/seal/review-time fields while all native gates
+and release evidence remain closed. It does not change reviewer access or claim
+Google API/payment acceptance, and has not been applied live in this record.
 
 The database separates `enabled`, `test_enabled` and `worker_enabled`. Disabling
 new purchases need not stop refund/lifecycle maintenance. Production activation
@@ -257,7 +265,7 @@ two-branch shared predicate and the two original dispatcher expressions from the
 guarded foundation before removing helper functions or tables. Preserve test
 receipt and approval evidence for review; do not rewrite it as production data.
 
-## Dedicated Play reviewer access — installed and OFF
+## Dedicated Play reviewer access — installed, independent approval
 
 The reviewer delta must follow the license-test delta. Its guarded shared
 membership body is the three-branch Stripe/production-Google/license-test version;

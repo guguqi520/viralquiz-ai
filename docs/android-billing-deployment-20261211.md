@@ -215,6 +215,11 @@ At the subsequent Console check RTDN was OFF with an empty Topic field and the
 default subscriptions/voided-only selection; no RTDN setting was saved. The
 three-day product also needs one-time notifications when RTDN is configured.
 
+After the initial inspection, the separate reviewer-QA work authorized one
+complimentary account for 24 hours. The native production, license-test and
+worker switches stayed OFF. None of the following billing candidates requires
+the reviewer policy to be OFF or changes its approval/account data.
+
 ### Configuration still to verify or supply
 
 The required Edge secret names are `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`,
@@ -301,6 +306,21 @@ credential read. This verifies the scheduler SQL contract, not the real extensio
 installation, actual live ACLs, Google API calls or network delivery. Those need
 the installer's assertions and post-installation inspection.
 
+The independent `supabase/design/google-play-reviewed-catalog-v1.sql` candidate
+can register the three actual Console-reviewed IDs while all native gates remain
+OFF. The existing catalog validator accepts an explicit human catalog review;
+it does not require provider API or payment evidence. This one-time transaction
+locks the policy row, requires its prior catalog fields to be null and all
+release evidence/test approvals/receipt records to be empty, updates only the
+catalog, its seal and review timestamp, and verifies the remaining policy fields
+are unchanged. It leaves reviewer access untouched. The PostgreSQL-derived seal
+was checked through a read-only digest query:
+`e598c4b71c3b2cfeacb0f50e30d3a69f23cdcc96d1521cba4ccf5dce51dc073e`.
+This is manual catalog identification, not Google API validation, payment
+acceptance, billing/device approval or a membership grant. Its isolated fixture
+checks closed native access, unchanged reviewer policy, empty account/receipt
+state and no job activation/HTTP. The candidate has not been applied live.
+
 ### Reviewed operator sequence
 
 1. Check the current project and release policy again before applying. Both
@@ -311,14 +331,18 @@ the installer's assertions and post-installation inspection.
    the project's `postgres` database; no restart or existing schedule change is
    included. Inspect the resulting extension versions and effective API-role
    privileges before installing the job; never inspect queued headers.
-2. Apply the reviewed scheduler delta through the migration tool and record the
+2. If the operator accepts the recorded Console review, apply the guarded
+   catalog initialization separately and verify its seal plus unchanged native
+   switches, release evidence, tester lists and reviewer state. No Google key or
+   API call is needed for this catalog-only step.
+3. Apply the reviewed scheduler delta through the migration tool and record the
    actual returned server migration ID. Neither candidate invents a migration
    timestamp; the local CLI is unavailable. Confirm exactly one
    `viralquiz-google-play-reconcile` job, minute
    schedule, user `postgres`, `active=false`, and command
    `SELECT google_play_billing.enqueue_reconciliation_v1();`. Recheck unchanged
    native switches, catalogs and existing function definitions.
-3. In the secure dashboard, store the **existing server credential selected by
+4. In the secure dashboard, store the **existing server credential selected by
    the deployed Edge runtime** in Vault under
    `viralquiz_google_play_reconcile_service_key`. The runtime prefers the
    `SUPABASE_SECRET_KEYS.default` secret key and otherwise accepts the existing
@@ -327,12 +351,12 @@ the installer's assertions and post-installation inspection.
    comments, CI logs or chat. No credential is needed merely to install the
    inactive job, and none is created by this candidate. Review the existing
    trusted `service_role` Vault access described above before storage.
-4. Complete the actual Google API/service-account and authenticated RTDN setup,
-   store the separate binding/encryption secrets, and seal the reviewed real
-   catalog. Keep `GOOGLE_PLAY_BILLING_ENABLED` and database production `enabled`
+5. Complete the actual Google API/service-account and authenticated RTDN setup,
+   store the separate binding/encryption secrets, and verify the catalog still
+   matches the actual store. Keep `GOOGLE_PLAY_BILLING_ENABLED` and database production `enabled`
    false. Do not approve testers or open any purchase build as a side effect of
    scheduler installation.
-5. When maintenance operation is approved, enable the Edge reconciliation
+6. When maintenance operation is approved, enable the Edge reconciliation
    switch and database `worker_enabled`, then activate only this cron job.
    Observe successful server responses and the advancing reconciliation cursor
    before any test-purchase authorization. RTDN transport evidence alone does

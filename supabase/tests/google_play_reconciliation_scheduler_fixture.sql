@@ -178,3 +178,27 @@ BEGIN
  RAISE NOTICE 'PASS: inactive minute scheduler, closed-gate no-op, private ACL, fixed dual-header request, Vault ambiguity and sanitized failures';
 END $scheduler_fixture$;
 ROLLBACK;
+
+-- The one-time real-ID catalog registration is safe with native release gates
+-- closed. It must not alter the independent complimentary reviewer policy.
+CREATE TEMP TABLE catalog_policy_before AS SELECT to_jsonb(p) AS policy FROM google_play_billing.release_policy p;
+CREATE TEMP TABLE catalog_reviewer_before AS SELECT to_jsonb(p) AS policy FROM general_billing.play_review_access_policy p;
+\ir ../design/google-play-reviewed-catalog-v1.sql
+DO $catalog_fixture$
+BEGIN
+ IF NOT google_play_billing.catalog_ready_v1()
+  OR (SELECT to_jsonb(p)-ARRAY['catalog','catalog_sha256','catalog_reviewed_at'] FROM google_play_billing.release_policy p)
+   IS DISTINCT FROM (SELECT policy-ARRAY['catalog','catalog_sha256','catalog_reviewed_at'] FROM catalog_policy_before)
+  OR (SELECT to_jsonb(p) FROM general_billing.play_review_access_policy p)
+   IS DISTINCT FROM (SELECT policy FROM catalog_reviewer_before)
+  OR google_play_billing.test_purchase_ready_v1('aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa'::uuid)
+  OR google_play_billing.entitlement_check_v1('aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa'::uuid)
+  OR EXISTS(SELECT 1 FROM google_play_billing.purchases)
+  OR EXISTS(SELECT 1 FROM google_play_billing.test_accounts)
+  OR EXISTS(SELECT 1 FROM google_play_billing.test_access_accounts)
+  OR EXISTS(SELECT 1 FROM net.http_request_queue)
+  OR EXISTS(SELECT 1 FROM cron.job WHERE jobname='viralquiz-google-play-reconcile' AND active) THEN
+  RAISE EXCEPTION 'Reviewed catalog registration changed access, job or payment state';
+ END IF;
+ RAISE NOTICE 'PASS: reviewed catalog sealed, native gates and account/receipt state closed, reviewer policy unchanged';
+END $catalog_fixture$;
