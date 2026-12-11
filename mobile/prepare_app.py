@@ -35,7 +35,7 @@ EXCLUDE = {
 PAGES = {
     "index.html", "free-library.html", "premium-library.html", "member-login.html",
     "plans.html", "premium-curriculum.html", "privacy.html", "about.html", "contact.html", "offline.html",
-    "premium-billing-terms.html", "account-deletion.html",
+    "premium-billing-terms.html", "account-deletion.html", "password-reset.html",
 }
 REPLACEMENTS = {
     "plans.html": "native-plans.html",
@@ -72,6 +72,12 @@ def adapt_account(source: str) -> str:
 
 
 def inject_native_page(source: str, filename: str) -> str:
+    if filename == "password-reset.html":
+        # Password changes require a fresh, page-local email verification.
+        # Never import native session restoration, player analytics or billing
+        # helpers here. Android Back already follows native WebView history.
+        source = source.replace('width=device-width,initial-scale=1', 'width=device-width,initial-scale=1,viewport-fit=cover')
+        return replace_once(source, '</head>', '<link rel="stylesheet" href="native-app.css"></head>', filename+' head')
     if "native-runtime.js" in source:
         return source
     source = re.sub(r'<script\b[^>]*\bsrc=["\']pwa-install\.js[^"\']*["\'][^>]*>\s*</script>', '', source, flags=re.I)
@@ -152,7 +158,7 @@ def prepare(destination: Path | None = None) -> dict:
     for unsafe in EXCLUDE:
         if (destination/unsafe).exists():
             raise RuntimeError("Native bundle accidentally includes a website-only asset: "+unsafe)
-    for required in ("index.html", "manifest.webmanifest", "questions.js", "service-worker.js", "i18n.js", "i18n-core.js", "i18n-pages.js", "localized-questions.js", "native-runtime.js", "native-plans.js"):
+    for required in ("index.html", "manifest.webmanifest", "questions.js", "service-worker.js", "i18n.js", "i18n-core.js", "i18n-pages.js", "localized-questions.js", "native-runtime.js", "native-plans.js", "password-reset.html", "password-reset.css", "password-reset.js", "i18n-password.js"):
         if not (destination/required).is_file():
             raise RuntimeError("Native bundle missing core "+required)
     status = {"status": "ANDROID_RELEASE_CANDIDATE_GATED", "store_submission_ready": False,

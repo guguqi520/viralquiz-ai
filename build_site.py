@@ -20,6 +20,7 @@ PUBLIC_JSON = {'monetization-config.json', 'general-plans.json', 'ai-questions.j
 PUBLIC_TEXT = {'premium-billing-terms.html', 'live-first-money-pilot.html', 'general-test-console.html', 'plans.html', 'premium-preview.html', 'premium-curriculum.html', 'premium-test.html', 'member-login.html', 'premium-library.html', 'premium-editor.html', 'about.html', 'privacy.html', 'sponsor.html', 'contact.html', 'index.html', 'free-library.html', 'offline.html', 'share-daily.html', 'share-logic.html', 'share-trivia.html', 'share-visual.html', 'ads.txt', 'robots.txt', 'sitemap.xml', 'CNAME', 'manifest.webmanifest'}
 PUBLIC_TEXT.add('player-insights.html')
 PUBLIC_TEXT.add('account-deletion.html')
+PUBLIC_TEXT.add('password-reset.html')
 REMOVED_ADULT_MEDIA = {'consent.mp4', 'stress.mp4', 'consent-en.vtt', 'consent-zh.vtt',
                        'stress-en.vtt', 'stress-zh.vtt'}
 PRIVATE_18_ASSETS = {'adult.js', 'adult-bank.js', 'adult-art.js', 'adult.css',
@@ -29,6 +30,7 @@ VERIFY_FILES = {'general-live-plans.js', 'member-login.html', 'premium-library.h
 VERIFY_FILES.update({'game-theme.css', 'player-insights.html', 'player-insights.js', 'player-insights.css', 'player-client.js', 'player-clock.js'})
 VERIFY_FILES.update({'i18n.js', 'i18n-core.js', 'i18n-pages.js', 'locale.css', 'localized-questions.js'})
 VERIFY_FILES.update({'account-deletion.html', 'i18n-account.js', 'account-deletion.js'})
+VERIFY_FILES.update({'password-reset.html', 'password-reset.css', 'password-reset.js', 'i18n-password.js'})
 VERIFY_FILES.update({'training.css', 'training.js', 'training-api.js', 'training-copy.js',
                      'training-content.js', 'premium-learning-copy.js'})
 
@@ -63,15 +65,19 @@ def validate_public_files(root: Path, expected_version: str) -> str:
     version = re.search(r'\bconst\s+VERSION\s*=\s*["\']([^"\']+)["\']', html)
     if not version or version.group(1) != expected_version:
         raise ValueError(f'Homepage must declare VERSION {expected_version}')
-    parser = AssetLinks()
-    parser.feed(html)
-    for name in parser.paths:
-        path = Path(name)
-        if path.is_absolute() or '..' in path.parts or len(path.parts) != 1:
-            raise ValueError(f'Unexpected local asset path: {name}')
-        asset = root / name
-        if not asset.is_file() or asset.is_symlink() or not public_file(asset):
-            raise ValueError(f'Missing or non-public asset: {name}')
+    for page_name in ('index.html', 'password-reset.html'):
+        page = root / page_name
+        if not page.is_file():
+            continue  # Older isolated build fixtures have no reset form.
+        parser = AssetLinks()
+        parser.feed(page.read_text(encoding='utf-8'))
+        for name in parser.paths:
+            path = Path(name)
+            if path.is_absolute() or '..' in path.parts or len(path.parts) != 1:
+                raise ValueError(f'Unexpected local asset path: {name}')
+            asset = root / name
+            if not asset.is_file() or asset.is_symlink() or not public_file(asset):
+                raise ValueError(f'Missing or non-public asset: {name}')
     if (root / 'daily-status.json').is_file() != (root / 'daily-questions.json').is_file():
         raise ValueError('Daily status and question files must be published together')
     for name in PUBLIC_JSON:
