@@ -1,0 +1,83 @@
+name: Premium skill paths verification
+
+on:
+  pull_request:
+    paths:
+      - 'training*'
+      - 'premium-library.*'
+      - 'premium-curriculum.html'
+      - 'premium-learning-copy.js'
+      - 'player-client.js'
+      - 'supabase/functions/premium-training/**'
+      - 'supabase/design/premium-training*.sql'
+      - 'tests/training*'
+      - 'tests/premium_training*'
+      - 'tests/premium_learning_modes_test.cjs'
+      - '.github/workflows/premium-training.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'training*'
+      - 'premium-library.*'
+      - 'premium-curriculum.html'
+      - 'premium-learning-copy.js'
+      - 'supabase/functions/premium-training/**'
+      - 'supabase/design/premium-training*.sql'
+      - 'tests/training*'
+      - 'tests/premium_training*'
+      - '.github/workflows/premium-training.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: premium-training-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  training:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: training_fixture
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres -d training_fixture"
+          --health-interval 10s --health-timeout 5s --health-retries 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed
+        with:
+          deno-version: v2.9.9
+      - name: Verify learning content, browser state and session access
+        run: |
+          node --test tests/training_content_test.cjs tests/premium_training_edge_test.mjs
+          node tests/training_api_test.cjs
+          node tests/training_ui_test.cjs
+          node tests/premium_learning_modes_test.cjs
+          node tests/premium_game_session_refresh_test.cjs
+          node tests/premium_game_language_test.cjs
+          node tests/player_client_test.cjs
+          node tests/locale_surface_test.cjs
+          deno check --no-config --no-remote supabase/functions/premium-training/index.ts
+      - name: Exercise actual training SQL in an isolated empty database
+        env:
+          PGHOST: localhost
+          PGPORT: '5432'
+          PGUSER: postgres
+          PGPASSWORD: postgres
+          PGDATABASE: training_fixture
+        run: psql -v ON_ERROR_STOP=1 -f tests/premium_training_db_fixture.sql
+      - name: Build the public site without private question data
+        run: python build_site.py build --output _site --commit "$(git rev-parse HEAD)" --version 3.6

@@ -49,6 +49,20 @@ function fixture({session=true,confirmed=true,authStatus=200,analyticsStatus=200
  for(const url of ["https://evil.example/","//evil.example/index.html","javascript:alert(1)","/admin.html","/nested/index.html"])
   assert.equal(anonymous.api.continuation(url),null);
  assert.equal(anonymous.api.continuation("premium-library.html?checkout=success&paid=true"),"premium-library.html");
+ for(const mode of ["learn","challenge"]){
+  assert.equal(anonymous.api.continuation("premium-library.html?mode="+mode+"&paid=true&role=admin&lang=fr"),
+   "premium-library.html?mode="+mode+"&lang=fr","Only the explicit game mode and supported locale survive login");
+ }
+ for(const mode of ["Learn","admin","https%3A%2F%2Fevil.example%2F","%3Cscript%3E"])
+  assert.equal(anonymous.api.continuation("premium-library.html?mode="+mode+"&paid=true"),"premium-library.html");
+ for(const track of ["logic","numbers","patterns","probability","planning","words"]){
+  assert.equal(anonymous.api.continuation("premium-curriculum.html?track="+track+"&mode=admin&paid=true&lang=ja"),
+   "premium-curriculum.html?track="+track+"&lang=ja","Only supported skill tracks survive login");
+ }
+ assert.equal(anonymous.api.continuation("premium-curriculum.html?track=admin&role=owner&session_id=forged&lang=fr"),
+  "premium-curriculum.html?lang=fr","Unknown skill and authority/session parameters are discarded");
+ for(const url of ["https://evil.example/premium-curriculum.html?track=logic","https://attacker@playviralquiz.com/premium-curriculum.html","/nested/premium-curriculum.html"])
+  assert.equal(anonymous.api.continuation(url),null,"New curriculum route cannot create an external or credential-bearing redirect");
  assert.equal(anonymous.api.continuation("player-insights.html?role=admin"),"player-insights.html");
  const languageStorage=new Map(),locales=["en","zh-CN","es","pt-BR","ja","de","fr"];
  const languageTabs=locales.map(locale=>fixture({session:false,locale,sharedLocaleStorage:languageStorage}));
@@ -64,6 +78,12 @@ function fixture({session=true,confirmed=true,authStatus=200,analyticsStatus=200
  }
  assert.equal(anonymous.api.continuation("premium-library.html?lang=evil&paid=true"),"premium-library.html");
  assert.equal(anonymous.api.continuation("premium-library.html?lang=fr&paid=true"),"premium-library.html?lang=fr");
+ const curriculumTab=fixture({session:false,locale:"de"});
+ assert.equal(curriculumTab.api.require(()=>{},"premium-curriculum.html?track=logic&paid=true"),false);await flush();
+ const curriculumLogin=new URL(curriculumTab.redirects[0]),curriculumNext=new URL(curriculumLogin.searchParams.get("next"));
+ assert.equal(curriculumLogin.searchParams.get("lang"),"de");
+ assert.equal(curriculumNext.pathname,"/premium-curriculum.html");assert.equal(curriculumNext.searchParams.get("track"),"logic");
+ assert.equal(curriculumNext.searchParams.get("lang"),"de");assert.equal(curriculumNext.searchParams.has("paid"),false);
  const unconfirmed=fixture({confirmed:false});assert.equal(await unconfirmed.api.ensure(),false);
  assert.equal(unconfirmed.storage.has("viralquiz_auth_tab_session"),false,"A token string alone cannot unlock play");
  const down=fixture({authStatus:503});down.api.require(()=>starts++);await flush();

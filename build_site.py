@@ -29,6 +29,8 @@ VERIFY_FILES = {'general-live-plans.js', 'member-login.html', 'premium-library.h
 VERIFY_FILES.update({'game-theme.css', 'player-insights.html', 'player-insights.js', 'player-insights.css', 'player-client.js', 'player-clock.js'})
 VERIFY_FILES.update({'i18n.js', 'i18n-core.js', 'i18n-pages.js', 'locale.css', 'localized-questions.js'})
 VERIFY_FILES.update({'account-deletion.html', 'i18n-account.js'})
+VERIFY_FILES.update({'training.css', 'training.js', 'training-api.js', 'training-copy.js',
+                     'training-content.js', 'premium-learning-copy.js'})
 
 
 def digest(data: bytes) -> str:
