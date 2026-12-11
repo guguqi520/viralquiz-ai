@@ -361,5 +361,157 @@ class PaidRequestAccountingTests(unittest.TestCase):
         self.assertEqual(ai.calls, 0)
 
 
+class PolicyReadinessGateway:
+    def __init__(self, state, selected_day="2026-12-17"):
+        self.state, self.selected_day, self.calls = copy.deepcopy(state), selected_day, []
+
+    def call(self, action, payload):
+        self.calls.append((action, copy.deepcopy(payload)))
+        if action == "resume_day":
+            # Status may observe a newer policy state than this first read.
+            return {"day": self.selected_day, "ready": False, "waiting": True}
+        if action == "status":
+            return copy.deepcopy(self.state)
+        raise AssertionError("Waiting CLI must not perform a mutation: " + action)
+
+
+class NoPaidKeyEnvironment(dict):
+    def get(self, key, default=None):
+        if key == "OPENAI_API_KEY":
+            raise AssertionError("Waiting CLI read the paid API key")
+        return super().get(key, default)
+
+
+class ScheduledPolicyCliTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.output_path = Path(self.temp.name) / "github-output"
+
+    def state(self, *, enabled=True, waiting=False, complete=False):
+        return {
+            "enabled": enabled, "waiting": waiting, "ready": enabled and not waiting,
+            "starts_on": "2026-12-17",
+            "reason": "automation_disabled" if not enabled else
+                      "scheduled_start_pending" if waiting else "ready",
+            "complete": complete,
+            "accepted": {"free": 50 if complete else 0, "premium": 100 if complete else 0},
+        }
+
+    def cli(self, command, gateway, *, day="2026-12-17", allow_ai=False):
+        self.output_path.write_text("", encoding="utf-8")
+        env = {"GITHUB_OUTPUT": str(self.output_path)}
+        if allow_ai:
+            env["OPENAI_API_KEY"] = "sk-offline-placeholder-never-sent"
+        else:
+            env = NoPaidKeyEnvironment(env)
+        output, failure = io.StringIO(), None
+        with patch.object(pipeline, "Gateway", return_value=gateway), \
+                patch.object(pipeline, "PaidAI") as paid, \
+                patch.object(pipeline, "DailyPipeline") as worker, \
+                patch.object(pipeline.os, "environ", env), \
+                patch.object(pipeline.sys, "argv", ["daily_question_pipeline.py", command, "--day", day]), \
+                redirect_stdout(output):
+            worker.return_value.run.return_value = {"day": day, "complete": False, "new_api_calls": 0}
+            try:
+                pipeline.main()
+            except pipeline.PipelinePaused as error:
+                failure = error
+        text = output.getvalue()
+        result = json.loads(text) if text else None
+        outputs = dict(line.split("=", 1) for line in self.output_path.read_text().splitlines())
+        return result, outputs, paid, worker, failure
+
+    def test_select_day_reports_waiting_and_latest_ready_state_without_claiming_completion(self):
+        for waiting, complete in ((True, False), (False, False), (False, True)):
+            with self.subTest(waiting=waiting, complete=complete):
+                gateway = PolicyReadinessGateway(self.state(waiting=waiting, complete=complete))
+                day = "2026-12-11" if waiting else "2026-12-17"
+                result, outputs, paid, worker, failure = self.cli("select-day", gateway, day=day)
+                self.assertIsNone(failure)
+                self.assertEqual(result["day"], "2026-12-17")
+                self.assertIs(result["ready"], not waiting)
+                self.assertIs(result["waiting"], waiting)
+                self.assertIs(result["complete"], complete)
+                self.assertEqual(outputs, {
+                    "day": "2026-12-17", "ready": "false" if waiting else "true",
+                    "waiting": "true" if waiting else "false", "complete": "true" if complete else "false",
+                })
+                self.assertEqual(gateway.calls, [
+                    ("resume_day", {"day": day}), ("status", {"day": "2026-12-17"}),
+                ])
+                paid.assert_not_called()
+                worker.assert_not_called()
+
+    def test_manual_run_before_start_or_disabled_does_not_read_key_or_create_worker(self):
+        for enabled, waiting in ((True, True), (False, True), (False, False)):
+            with self.subTest(enabled=enabled, waiting=waiting):
+                gateway = PolicyReadinessGateway(self.state(enabled=enabled, waiting=waiting))
+                day = "2026-12-11" if waiting else "2026-12-17"
+                result, _, paid, worker, failure = self.cli("run", gateway, day=day)
+                self.assertIsNone(failure)
+                self.assertFalse(result["ready"])
+                self.assertFalse(result["complete"])
+                self.assertEqual(result["new_api_calls"], 0)
+                self.assertEqual(result["reason"], "automation_disabled" if not enabled else
+                                 "scheduled_start_pending")
+                self.assertEqual(gateway.calls, [("status", {"day": day})])
+                paid.assert_not_called()
+                worker.assert_not_called()
+
+    def test_manual_run_can_continue_when_server_reports_start_date_ready(self):
+        gateway = PolicyReadinessGateway(self.state())
+        _, _, paid, worker, failure = self.cli("run", gateway, allow_ai=True)
+        self.assertIsNone(failure)
+        paid.assert_called_once_with(gateway, "2026-12-17", "sk-offline-placeholder-never-sent")
+        worker.assert_called_once_with(gateway, paid.return_value, pipeline.ROOT)
+        worker.return_value.run.assert_called_once_with("2026-12-17", max_seconds=2100)
+
+    def test_missing_malformed_or_inconsistent_policy_metadata_fails_closed(self):
+        variants = [{}]
+        for key, value in (("ready", "true"), ("waiting", "false"), ("enabled", 1),
+                           ("waiting", True), ("reason", "PRIVATE_POLICY_REASON"),
+                           ("starts_on", "PRIVATE_POLICY_REASON")):
+            state = self.state()
+            state[key] = value
+            variants.append(state)
+        for command in ("run", "select-day"):
+            for state in variants:
+                with self.subTest(command=command, fields=list(state)):
+                    result, outputs, paid, worker, failure = self.cli(
+                        command, PolicyReadinessGateway(state),
+                    )
+                    self.assertIsInstance(failure, pipeline.PipelinePaused)
+                    self.assertTrue(str(failure).startswith("policy_"))
+                    self.assertNotIn("PRIVATE_POLICY_REASON", str(failure))
+                    self.assertIsNone(result)
+                    self.assertEqual(outputs, {})
+                    paid.assert_not_called()
+                    worker.assert_not_called()
+
+    def test_workflow_requires_explicit_ready_and_not_waiting_at_every_mutating_stage(self):
+        source = (Path(__file__).resolve().parents[1] /
+                  ".github/workflows/daily-question-generation.yml").read_text(encoding="utf-8")
+        for name in (
+            "Generate independently solve review and publish accepted candidates",
+            "Materialize accepted Free questions from durable private state",
+            "Commit exactly the accepted public Free bank and archives",
+        ):
+            block = source.split("      - name: " + name + "\n", 1)[1]
+            condition = next(line.strip() for line in block.splitlines() if line.strip().startswith("if:"))
+            self.assertIn("steps.day.outputs.ready == 'true'", condition)
+            self.assertIn("steps.day.outputs.waiting == 'false'", condition)
+            self.assertNotIn("||", condition)
+        for job in ("deploy", "verify"):
+            block = source.split("\n  " + job + ":\n", 1)[1]
+            condition = next(line.strip() for line in block.splitlines() if line.startswith("    if:"))
+            self.assertIn("needs.generate.outputs.ready == 'true'", condition)
+            self.assertIn("needs.generate.outputs.waiting == 'false'", condition)
+            self.assertNotIn("||", condition)
+        dollar = chr(36)
+        self.assertIn("ready: " + dollar + "{{ steps.day.outputs.ready }}", source)
+        self.assertIn("waiting: " + dollar + "{{ steps.day.outputs.waiting }}", source)
+
+
 if __name__ == "__main__":
     unittest.main()

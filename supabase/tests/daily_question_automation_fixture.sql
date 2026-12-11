@@ -114,6 +114,34 @@ BEGIN
  PERFORM public.fixture_assert(result#>>'{rows,0,reasoning_key}'='' AND NOT (result->'rows'->0 ? 'correct'), 'legacy inventory is minimal with string reasoning key');
  result:=public.vq_daily_generation_gateway_v1('status',jsonb_build_object('day',d));
  PERFORM public.fixture_assert(result#>>'{accepted,premium}'='0' AND result->>'complete'='false','initial status is incomplete');
+
+ -- Readiness is controlled by the actual Perth business date, not caller input.
+ UPDATE general_content.daily_automation_policy_v1 SET enabled=true,starts_on=d+6;
+ SELECT jsonb_build_array((SELECT count(*) FROM general_content.daily_runs_v1),(SELECT count(*) FROM general_content.daily_api_calls_v1),(SELECT count(*) FROM general_content.daily_accepted_questions_v1)) INTO changed;
+ result:=public.vq_daily_generation_gateway_v1('resume_day',jsonb_build_object('day',d));
+ PERFORM public.fixture_assert(result->>'ready'='false' AND result->>'waiting'='true' AND result->>'reason'='scheduled_start_pending' AND (result->>'day')::date=d+6,'future start waits on actual server day');
+ result:=public.vq_daily_generation_gateway_v1('status',jsonb_build_object('day',d+6));
+ PERFORM public.fixture_assert(result->>'ready'='false' AND result->>'waiting'='true' AND result->>'complete'='false' AND (result->>'starts_on')::date=d+6,'future status cannot fake readiness or completion');
+ PERFORM public.fixture_assert(changed=jsonb_build_array((SELECT count(*) FROM general_content.daily_runs_v1),(SELECT count(*) FROM general_content.daily_api_calls_v1),(SELECT count(*) FROM general_content.daily_accepted_questions_v1)),'readiness reads never create future runs or reservations');
+ result:=public.vq_daily_generation_gateway_v1('reserve_call',jsonb_build_object('day',d+6,'request_key','fixture-future-date-bypass','stage','generate','max_cost_usd',0.01));
+ PERFORM public.fixture_assert(result->>'allowed'='false','future caller date cannot bypass actual billing day');
+ result:=public.vq_daily_generation_gateway_v1('reserve_call',jsonb_build_object('day',d,'request_key','fixture-current-before-start','stage','generate','max_cost_usd',0.01));
+ PERFORM public.fixture_assert(result->>'allowed'='false','today cannot reserve before scheduled start');
+ result:=public.vq_daily_generation_gateway_v1('accept',jsonb_build_object('day',d+6,'tier','premium','question',public.fixture_candidate('premium','futurestart'),'review',review));
+ PERFORM public.fixture_assert(result->>'accepted'='false','future date cannot publish early');
+ PERFORM public.fixture_assert(changed=jsonb_build_array((SELECT count(*) FROM general_content.daily_runs_v1),(SELECT count(*) FROM general_content.daily_api_calls_v1),(SELECT count(*) FROM general_content.daily_accepted_questions_v1)),'blocked calls leave no run/cost/content side effects');
+ UPDATE general_content.daily_automation_policy_v1 SET enabled=false;
+ result:=public.vq_daily_generation_gateway_v1('status',jsonb_build_object('day',d+6));
+ PERFORM public.fixture_assert(result->>'ready'='false' AND result->>'waiting'='true' AND result->>'reason'='automation_disabled','manual disabled reason has priority over future start');
+ UPDATE general_content.daily_automation_policy_v1 SET starts_on=d;
+ result:=public.vq_daily_generation_gateway_v1('resume_day',jsonb_build_object('day',d));
+ PERFORM public.fixture_assert(result->>'ready'='false' AND result->>'waiting'='false' AND result->>'reason'='automation_disabled','date arrival does not override manual kill switch');
+ UPDATE general_content.daily_automation_policy_v1 SET enabled=true;
+ result:=public.vq_daily_generation_gateway_v1('resume_day',jsonb_build_object('day',d));
+ PERFORM public.fixture_assert(result->>'ready'='true' AND result->>'waiting'='false' AND result->>'reason'='ready','armed policy becomes ready when server date reaches start');
+ result:=public.vq_daily_generation_gateway_v1('status',jsonb_build_object('day',d));
+ PERFORM public.fixture_assert(result->>'ready'='true' AND result->>'waiting'='false' AND result->>'complete'='false','ready remains separate from quota completion');
+
  PERFORM public.fixture_assert(NOT has_function_privilege('anon','public.vq_daily_generation_gateway_v1(text,jsonb)','EXECUTE')
   AND NOT has_function_privilege('authenticated','public.vq_daily_generation_gateway_v1(text,jsonb)','EXECUTE')
   AND has_function_privilege('service_role','public.vq_daily_generation_gateway_v1(text,jsonb)','EXECUTE'),'gateway restricted to service role');

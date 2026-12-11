@@ -629,6 +629,24 @@ def inventory(gateway: Gateway, root: Path) -> list[dict]:
         offset = nxt
 
 
+def policy_readiness(status: dict) -> dict:
+    """Trust only explicit, internally consistent server policy metadata."""
+    if not isinstance(status, dict) or any(
+            type(status.get(key)) is not bool for key in ("ready", "waiting", "enabled")):
+        raise PipelinePaused("policy_readiness_unavailable")
+    try:
+        starts_on = valid_day(status.get("starts_on"))
+    except (ValueError, TypeError):
+        raise PipelinePaused("policy_readiness_unavailable") from None
+    ready, waiting, enabled = status["ready"], status["waiting"], status["enabled"]
+    reason = ("automation_disabled" if not enabled else
+              "scheduled_start_pending" if waiting else "ready")
+    if ready != (enabled and not waiting) or status.get("reason") != reason:
+        raise PipelinePaused("policy_readiness_inconsistent")
+    return {"ready": ready, "waiting": waiting, "enabled": enabled,
+            "starts_on": starts_on, "reason": reason}
+
+
 def status_counts(status: dict) -> dict:
     accepted = status.get("accepted", {})
     if any(type(accepted.get(t)) is not int or not 0 <= accepted[t] <= n
@@ -821,14 +839,25 @@ def main():
     day = valid_day(args.day or calendar_day())
     gateway = Gateway()
     if args.command == "select-day":
-        result = gateway.call("resume_day", {"day": day})
-        resumed = gateway.call("status", {"day": valid_day(result["day"])})
-        result["complete"] = bool(resumed.get("complete"))
+        selected = gateway.call("resume_day", {"day": day})
+        try:
+            selected_day = valid_day(selected.get("day") if isinstance(selected, dict) else None)
+        except (ValueError, TypeError):
+            raise PipelinePaused("policy_quota_day_unavailable") from None
+        resumed = gateway.call("status", {"day": selected_day})
+        readiness = policy_readiness(resumed)
+        result = {"day": selected_day, "complete": resumed.get("complete") is True, **readiness}
     elif args.command == "status":
         result = gateway.call("status", {"day": day})
     elif args.command == "run":
-        ai = PaidAI(gateway, day, os.environ.get("OPENAI_API_KEY", ""))
-        result = DailyPipeline(gateway, ai, args.root).run(day, max_seconds=args.max_seconds)
+        state = gateway.call("status", {"day": day})
+        readiness = policy_readiness(state)
+        if readiness["ready"] and not readiness["waiting"]:
+            ai = PaidAI(gateway, day, os.environ.get("OPENAI_API_KEY", ""))
+            result = DailyPipeline(gateway, ai, args.root).run(day, max_seconds=args.max_seconds)
+        else:
+            result = {"day": day, "accepted": status_counts(state),
+                      "complete": state.get("complete") is True, "new_api_calls": 0, **readiness}
     else:
         from daily_free_publication import materialize, verify_deployment
         pending = gateway.call("pending_free", {"day": day})
@@ -850,6 +879,8 @@ def main():
         with open(output, "a", encoding="utf-8") as handle:
             handle.write("day=" + valid_day(result["day"]) + "\n")
             handle.write("complete=" + ("true" if result.get("complete") else "false") + "\n")
+            handle.write("ready=" + ("true" if result["ready"] else "false") + "\n")
+            handle.write("waiting=" + ("true" if result["waiting"] else "false") + "\n")
     if args.command == "verify-deployment" and not result.get("ok", False):
         raise SystemExit(1)
     if args.require_complete and not result.get("complete", False):

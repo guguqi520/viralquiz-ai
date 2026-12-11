@@ -84,6 +84,8 @@ jobs:
     outputs:
       day: ${{ steps.day.outputs.day }}
       complete: ${{ steps.day.outputs.complete }}
+      ready: ${{ steps.day.outputs.ready }}
+      waiting: ${{ steps.day.outputs.waiting }}
       free_ready: ${{ steps.free.outputs.ready }}
       commit: ${{ steps.commit.outputs.commit }}
     steps:
@@ -98,14 +100,14 @@ jobs:
         id: day
         run: python daily_question_pipeline.py select-day
       - name: Generate independently solve review and publish accepted candidates
-        if: steps.day.outputs.complete != 'true'
+        if: steps.day.outputs.ready == 'true' && steps.day.outputs.waiting == 'false' && steps.day.outputs.complete != 'true'
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           GENERATION_DAY: ${{ steps.day.outputs.day }}
         run: python daily_question_pipeline.py run --day "$GENERATION_DAY" --max-seconds 2100
       - name: Materialize accepted Free questions from durable private state
         id: free
-        if: always() && steps.day.outcome == 'success' && steps.day.outputs.complete != 'true'
+        if: always() && steps.day.outcome == 'success' && steps.day.outputs.ready == 'true' && steps.day.outputs.waiting == 'false' && steps.day.outputs.complete != 'true'
         env:
           GENERATION_DAY: ${{ steps.day.outputs.day }}
         run: |
@@ -115,7 +117,7 @@ jobs:
           python daily_question_pipeline.py materialize --day "$GENERATION_DAY"
       - name: Commit exactly the accepted public Free bank and archives
         id: commit
-        if: always() && steps.free.outputs.ready == 'true'
+        if: always() && steps.day.outputs.ready == 'true' && steps.day.outputs.waiting == 'false' && steps.free.outputs.ready == 'true'
         run: |
           set -euo pipefail
           git config user.name 'github-actions[bot]'
@@ -129,7 +131,7 @@ jobs:
 
   deploy:
     needs: generate
-    if: always() && needs.generate.outputs.commit != ''
+    if: always() && needs.generate.outputs.ready == 'true' && needs.generate.outputs.waiting == 'false' && needs.generate.outputs.commit != ''
     uses: ./.github/workflows/pages.yml
     with:
       expected_commit: ${{ needs.generate.outputs.commit }}
@@ -141,7 +143,7 @@ jobs:
 
   verify:
     needs: [generate, deploy]
-    if: always() && needs.generate.outputs.day != '' && needs.generate.outputs.complete != 'true'
+    if: always() && needs.generate.outputs.ready == 'true' && needs.generate.outputs.waiting == 'false' && needs.generate.outputs.day != '' && needs.generate.outputs.complete != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 8
     permissions:

@@ -296,11 +296,19 @@ BEGIN
  d:=COALESCE((p_payload->>'day')::date,billing_date);
  IF p_action='resume_day' THEN
   IF d<>billing_date THEN RAISE EXCEPTION 'Resume uses the current business day' USING ERRCODE='22023'; END IF;
+  IF NOT policy.enabled OR billing_date<policy.starts_on THEN
+   RETURN jsonb_build_object('ok',true,'day',greatest(policy.starts_on,billing_date),
+    'enabled',policy.enabled,'starts_on',policy.starts_on,'ready',false,
+    'waiting',billing_date<policy.starts_on,
+    'reason',CASE WHEN NOT policy.enabled THEN 'automation_disabled' ELSE 'scheduled_start_pending' END);
+  END IF;
   SELECT min(r.day)::date INTO d
    FROM generate_series(policy.starts_on::timestamp,billing_date::timestamp,interval '1 day') r(day)
    WHERE (SELECT count(*) FROM general_content.daily_accepted_questions_v1 a WHERE a.day=r.day::date AND a.tier='free' AND a.published_at IS NOT NULL)<50
       OR (SELECT count(*) FROM general_content.daily_accepted_questions_v1 a WHERE a.day=r.day::date AND a.tier='premium' AND a.published_at IS NOT NULL)<100;
-  RETURN jsonb_build_object('ok',true,'day',COALESCE(d,billing_date));
+  RETURN jsonb_build_object('ok',true,'day',COALESCE(d,billing_date),
+   'enabled',policy.enabled,'starts_on',policy.starts_on,'ready',true,
+   'waiting',false,'reason','ready');
  ELSIF p_action='status' THEN
   SELECT count(*) FILTER(WHERE a.tier='free'),count(*) FILTER(WHERE a.tier='premium'),
     count(*) FILTER(WHERE a.tier='free' AND a.published_at IS NOT NULL),
@@ -315,6 +323,11 @@ BEGIN
    'premium',COALESCE(jsonb_object_agg(c.category,c.cnt) FILTER(WHERE c.tier='premium'),'{}'::jsonb)) INTO counts
    FROM (SELECT a.tier,a.category,count(*) cnt FROM general_content.daily_accepted_questions_v1 a WHERE a.day=d GROUP BY a.tier,a.category)c;
   RETURN jsonb_build_object('ok',true,'day',d,'enabled',policy.enabled,
+   'starts_on',policy.starts_on,
+   'ready',policy.enabled AND billing_date>=policy.starts_on,
+   'waiting',billing_date<policy.starts_on,
+   'reason',CASE WHEN NOT policy.enabled THEN 'automation_disabled'
+     WHEN billing_date<policy.starts_on THEN 'scheduled_start_pending' ELSE 'ready' END,
    'targets',jsonb_build_object('free',50,'premium',100),
    'accepted',jsonb_build_object('free',free_count,'premium',premium_count),
    'published',jsonb_build_object('free',free_published,'premium',premium_published),
