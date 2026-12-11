@@ -1,8 +1,7 @@
 # iOS / App Store preparation
 
 Checkpoint: 11 December 2026. This is a preparation record, not a submission or
-claim that the app is ready for sale. Android and the existing Premium work
-continue in parallel.
+claim that the app is ready for sale. The existing Premium release remains available while this preparation focuses on iOS.
 
 ## Established state
 
@@ -15,7 +14,7 @@ continue in parallel.
 | Shared APIs | Root reports exact `capacitor://localhost` support deployed to three APIs, with 15 actual HTTP origin and authentication checks passed. Successful authenticated iOS gameplay is not established by those checks. |
 | Apple purchases | Off. The bridge exposes catalogue/readiness scaffolding and rejects purchases. Server verification helpers are not a complete deployed purchase, entitlement, restore or notification lifecycle. |
 | Deletion intake | [PR175](https://github.com/guguqi520/viralquiz-ai/pull/175) merged as `01c0ace34562feec9e77498dafaae7860295c4aa` with all six CI checks successful. Root reports migration `20261211084240`, three empty private FORCE RLS tables at installation, Edge v1 ACTIVE with source readback, and nine real HTTP origin/authentication/RPC checks passed. The earlier checkpoint awaited website deployment; root subsequently verified the published page, four resources matching their reviewed hashes, and its Chinese layout/anonymous sign-in gate in the browser. No real user deletion or completion email has been performed. |
-| Apple account | The owner reports an existing company account. Actual active Developer Program membership, team/legal identity, role and app record remain unverified. A newly supplied Apple screen labelled **Your Work Email** rejects a public email domain and requests an organization-domain mailbox; the cropped screen does not establish the exact portal/enrollment stage. A working company-domain address is needed for that observed step. The public support email remains `viralquizai@gmail.com`. |
+| Apple account | The live Apple Developer organization enrollment accepted the work email and emailed verification code. The company enrollment was submitted on 11 December 2026; Apple reports **Your enrollment is being processed** and will email the next steps after verifying signing authority. App Store Connect currently reports that this account is not enabled. Active membership, publishing team and app record remain unverified. No new legal agreement or enrollment payment was completed in this preparation. The public support email remains `viralquizai@gmail.com`. |
 
 ## Next concrete work
 
@@ -126,9 +125,10 @@ Authenticated play, actual member-course completion, StoreKit purchase/restore, 
 
 The stale JSON foundation failure checkpoint is now preserved under history; its
 current fields reflect the later successful simulator work and merged courses.
-The Apple account entry records the owner report separately from verified Apple
-team/enrollment facts and the observed work-email block. No email address, team ID,
-app ID, agreement acceptance or credential has been invented to close that gap.
+The Apple account entry now records the successfully verified work email and the
+submitted company enrollment separately from an active publishing membership.
+The enrollment identifier and contact phone remain in the private owner record;
+no team ID, app ID, signing completion or credential has been invented.
 
 The concrete packet contains:
 
@@ -186,3 +186,7 @@ not transformed into a free-only release by this packet. The separate
 [Apple purchase readiness audit](apple-purchase-readiness.md) records the
 native/server lifecycle and current policy questions. No store-upload readiness
 is inferred from a successful simulator run or from existing web membership.
+
+## Organization enrollment checkpoint — 11 December 2026
+
+The owner-authorized domain forwarding rule was created and its destination was verified. The Apple work-email verification message was received through that route and its code was accepted. The existing company record, website and owner-provided contact phone were then submitted through Apple’s organization enrollment form. Apple now reports that the enrollment is being processed and will send instructions after verifying signing authority. This is a submitted enrollment, not completed paid membership or an App Store app submission. No new contract was accepted and no enrollment charge was paid in this step.

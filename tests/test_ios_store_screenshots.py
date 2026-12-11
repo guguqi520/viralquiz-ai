@@ -49,6 +49,15 @@ class IOSStoreScreenshotTests(unittest.TestCase):
             with self.subTest(types=actual_types), self.assertRaises(ValueError):
                 capture.select_devices(actual_runtimes, actual_types, "16.0")
 
+    def test_newer_hardware_specific_runtime_cannot_host_ordinary_capture_devices(self):
+        runtimes, types = inventories()
+        specialized = {"identifier": "com.apple.CoreSimulator.SimRuntime.iOS-27-2-iPhone19-4",
+                       "version": "27.2", "buildversion": "unit-test-only", "isAvailable": True}
+        selected = capture.select_devices([*runtimes, specialized], types, "16.0")
+        self.assertTrue(all(row["runtime_identifier"] == RUNTIME for row in selected))
+        with self.assertRaises(ValueError):
+            capture.select_devices([specialized], types, "16.0")
+
     def test_runtime_report_requires_actual_locale_session_layout_and_native_gate(self):
         self.assertEqual(capture.validate_report(report("zh-CN"), "zh-CN")["locale"], "zh-CN")
         mutations = [{key: False} for key in capture.REQUIRED_CHECKS]

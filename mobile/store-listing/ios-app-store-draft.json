@@ -40,7 +40,7 @@
     "support_email": "viralquizai@gmail.com"
   },
   "apple_identity": {
-    "developer_program_status": "owner_reported_company_account_actual_enrollment_not_verified",
+    "developer_program_status": "organization_enrollment_submitted_processing",
     "team_id": null,
     "app_store_app_id": null,
     "bundle_id_proposed": "com.playviralquiz.mobile",
@@ -50,9 +50,11 @@
     "account_role_observed": null,
     "app_record_observed": false,
     "active_membership_verified": false,
-    "organization_work_email_status": "blocked_pending_working_company_domain_address",
-    "latest_account_observation": "An owner-provided Apple screen labelled Your Work Email rejects a public email domain and asks for an organization-domain address. The cropped screen does not establish the exact portal or enrollment stage. No active paid membership, team, role or app record is verified.",
-    "support_email_unchanged": true
+    "organization_work_email_status": "verified",
+    "latest_account_observation": "The live Apple Developer enrollment flow accepted the organization-domain work email and its emailed code. Company enrollment was submitted on 11 December 2026 and Apple displayed Your enrollment is being processed. Active paid membership, publishing team, signing role and an app record are not yet established; App Store Connect reported that the account is not enabled. No new legal agreement or enrollment payment was completed by this preparation.",
+    "support_email_unchanged": true,
+    "company_enrollment_submitted": true,
+    "company_enrollment_state": "being_processed_by_apple"
   },
   "audience": {
     "owner_selected_minimum_age": 13,
@@ -203,7 +205,7 @@
   },
   "release_gates": [
     "Verify the Apple team for the owner-reported company account, role and matching legal identity in App Store Connect.",
-    "Complete the observed organization-domain work-email verification using a functioning company mailbox; the exact Apple account stage remains to be confirmed.",
+    "Await Apple verification of the submitted company enrollment, then complete the applicable membership activation steps.",
     "Verify registered bundle ID, app record, signing, applicable agreements and final distribution territories.",
     "Use a real signed device build to verify normal account login, gameplay and intended member access.",
     "Resolve and implement the membership release purchase/restore/server lifecycle under the applicable Apple rules.",

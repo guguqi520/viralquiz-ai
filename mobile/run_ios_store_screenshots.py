@@ -30,7 +30,15 @@ REPORT_FIELDS = REQUIRED_CHECKS + ("locale", "requested_locale", "document_local
 
 
 def run(*args: str, timeout: int = 180, **kwargs) -> str:
-    return subprocess.run(args, check=True, text=True, capture_output=True, timeout=timeout, **kwargs).stdout.strip()
+    try:
+        return subprocess.run(args, check=True, text=True, capture_output=True, timeout=timeout, **kwargs).stdout.strip()
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
+        diagnostic = error.stderr or ""
+        if isinstance(diagnostic, bytes):
+            diagnostic = diagnostic.decode(errors="replace")
+        if diagnostic:
+            print(diagnostic[-2000:], flush=True)
+        raise
 
 
 def sha(path: Path) -> str:
@@ -58,7 +66,10 @@ def encoded_version(value: str) -> int:
 def select_devices(runtimes: list[dict], device_types: list[dict], minimum_ios: str) -> list[dict]:
     minimum = encoded_version(minimum_ios)
     available = [row for row in runtimes if row.get("isAvailable") is True and
-                 str(row.get("identifier", "")).startswith("com.apple.CoreSimulator.SimRuntime.iOS-") and
+                 # Hardware-specific runtimes (for example ...iOS-27-2-iPhone19-4)
+                 # cannot host an ordinary iPhone or iPad even when version bounds match.
+                 re.fullmatch(r"com\.apple\.CoreSimulator\.SimRuntime\.iOS-\d+(?:-\d+){0,2}",
+                              str(row.get("identifier", ""))) and
                  encoded_version(row.get("version")) >= minimum]
     available.sort(key=lambda row: encoded_version(row["version"]), reverse=True)
     selected = []
