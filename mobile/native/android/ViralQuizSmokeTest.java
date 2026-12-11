@@ -235,6 +235,8 @@ public class ViralQuizSmokeTest {
                 "!!document.querySelector('#training-access a[href*=\"member-login.html\"]')");
             assertEquals("0", evaluate("document.querySelectorAll('#training-options').length"));
             assertEquals("true", evaluate("VQNative.session()===null"));
+            assertEquals("true", evaluate("document.documentElement.scrollWidth<=document.documentElement.clientWidth"));
+            capture("skill-path-signin-gate-" + locale + ".png");
             // Follow the real sign-in link and keep the selected track as its
             // continuation; never submit credentials or request an email.
             evaluate("document.querySelector('#training-access a[href*=\"member-login.html\"]').click();true");
