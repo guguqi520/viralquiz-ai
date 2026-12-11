@@ -234,7 +234,10 @@ public class ViralQuizAuthenticatedTest {
         } else {
             eventually("!!document.querySelector('#training-access p') && " +
                 "document.querySelector('#training-access p').textContent===VQLocale.message('training.memberNeeded') && " +
-                "document.querySelector('#training-status').textContent===VQLocale.message('training.memberNeeded') && " +
+                "document.querySelector('#training-status').textContent==='' && " +
+                "document.querySelectorAll('#training-access p').length===1 && " +
+                "!document.querySelector('#training-access a[href*=\"member-login.html\"]') && " +
+                "!!document.querySelector('#training-access a[href*=\"plans.html\"]') && " +
                 "document.querySelector('#training-workspace').hidden && !document.querySelector('#training-options')", "VQ_QA_MEMBER_PAYWALL");
             perform("document.querySelector('#training-access').scrollIntoView({block:'center'});true", "VQ_QA_PAYWALL_VIEW");
             capture("member-paywall-en.png", "location.pathname==='/premium-curriculum.html' && !!document.querySelector('#training-access p')");

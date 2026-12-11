@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id),api=root.VQTrainingAPI,content=root.VQTrainingContent;
 const locale=()=>root.VQLocale?.get()||"en",t=(key,vars={})=>root.VQLocale.message("training."+key,vars);
 const symbols={logic:"∴",numbers:"123",patterns:"∿",probability:"%",planning:"◇",words:"Aa"};
-let overview=null,selected=null,selectedUnit=null,selectedView=null,session=null,question=null,step=0,busy=false,epoch=0,sessionGrades=[];
+let overview=null,selected=null,selectedUnit=null,selectedView=null,session=null,question=null,step=0,busy=false,epoch=0,sessionGrades=[],accessNeedsSignIn=false;
 function node(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=String(text);if(cls)e.className=cls;return e}
 function button(text,fn,cls="secondary"){const b=node("button",text,cls);b.type="button";b.addEventListener("click",fn);return b}
 function link(text,href,cls="button secondary"){const a=node("a",text,cls);a.href=root.VQLocale.withLocale(href);return a}
@@ -19,19 +19,21 @@ function setTrackLocation(id,unitId=null){
 }
 function workspace(){const w=$("training-workspace");w.hidden=false;return w}
 function focusWorkspace(){const w=workspace();w.setAttribute("tabindex","-1");w.focus?.({preventScroll:true});w.scrollIntoView?.({behavior:"instant",block:"start"})}
-function clearPrivate(){epoch++;busy=false;overview=null;session=null;question=null;selectedView=null;sessionGrades=[];$("training-progress").replaceChildren();$("training-next").replaceChildren();$("training-workspace").replaceChildren();$("training-workspace").hidden=true;renderTracks()}
+function clearPrivate(){epoch++;busy=false;overview=null;session=null;question=null;selectedView=null;sessionGrades=[];accessNeedsSignIn=false;$("training-progress").replaceChildren();$("training-next").replaceChildren();$("training-workspace").replaceChildren();$("training-workspace").hidden=true;renderTracks()}
 function showAccess(){
  const box=$("training-access");box.replaceChildren();
  if(overview)return;
- box.append(node("p",t(api.hasSession()?"memberNeeded":"signInNote"),"muted"));
+ const signInRequired=accessNeedsSignIn||!api.hasSession();
+ const notice=node("p",t(signInRequired?"signInNote":"memberNeeded"),"muted");notice.setAttribute("role","status");box.append(notice);
  const actions=node("div",undefined,"access-links");
  const next="premium-curriculum.html"+(selected?"?track="+selected+(selectedUnit?"&unit="+selectedUnit:""):"");
- actions.append(link(t("signIn"),"member-login.html?next="+encodeURIComponent(next)),link(t("plans"),"plans.html"));box.append(actions);
+ if(signInRequired)actions.append(link(t("signIn"),"member-login.html?next="+encodeURIComponent(next)));
+ actions.append(link(t("plans"),"plans.html"));box.append(actions);
 }
 function handleError(err){
  const reason=err?.message||"service_unavailable";
  if(["login_required","session_changed","entitlement_not_available","content_not_available","session_expired","session_not_available"].includes(reason)||err?.status===401||err?.status===403){
-  clearPrivate();showAccess();status(["login_required","session_changed"].includes(reason)?"signInNote":"memberNeeded");return;
+  clearPrivate();accessNeedsSignIn=["login_required","session_changed"].includes(reason)||err?.status===401;showAccess();status("");return;
  }
  if(reason==="unit_locale_unavailable")status("unitLanguages");
  else if(reason==="unit_content_unavailable")status("unitUnavailable");
@@ -80,7 +82,7 @@ async function refresh(){
  status("checking");
  try{
   const data=await api.request("overview",{locale:locale()});if(run!==epoch)return false;
-  overview=data;renderProgress();renderTracks();status("");
+  overview=data;accessNeedsSignIn=false;renderProgress();renderTracks();status("");
   if(selectedView==="course"&&!session)openTrack(selected,null,selectedUnit,false);
   return true;
  }catch(err){if(run===epoch)handleError(err);return false}finally{$("refresh-progress").disabled=false}
@@ -333,7 +335,7 @@ async function complete(){
 }
 function confirmReset(){
  if(busy)return;
- if(!api.hasSession()){status("signInNote");showAccess();return}
+ if(!api.hasSession()){status("");showAccess();return}
  const box=$("training-reset");box.replaceChildren(node("p",t("resetConfirm")));
  const actions=node("div",undefined,"actions");actions.append(button(t("cancel"),()=>box.replaceChildren()),button(t("confirmClear"),async()=>{
   if(busy)return;busy=true;const run=++epoch;

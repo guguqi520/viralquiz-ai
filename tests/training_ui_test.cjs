@@ -205,6 +205,30 @@ async function test(name,fn){try{await fn();results.push({name,ok:true});console
   assert.equal(f.byId("training-progress").children.length,0);
   assert.match(f.byId("training-access").textContent,/training.memberNeeded/);
  });
+ await test("Signed-in nonmembers see one membership notice and only the localized plans link",async()=>{
+  for(const locale of ["en","zh-CN","es","pt-BR","ja","de","fr"]){
+   const f=fixture({locale});await settle();f.deny("overview");await f.byId("refresh-progress").click();await settle();
+   const access=f.byId("training-access"),paragraphs=access.querySelectorAll("p"),links=access.querySelectorAll("a");
+   assert.equal(paragraphs.length,1);assert.equal(paragraphs[0].textContent,f.translated("training.memberNeeded"));
+   assert.equal(paragraphs[0].getAttribute("role"),"status");assert.equal(f.byId("training-status").textContent,"");
+   assert.equal(links.length,1);assert.equal(new URL(links[0].href).pathname,"/plans.html");
+   assert.equal(new URL(links[0].href).searchParams.get("lang"),locale);
+   assert.equal(f.byId("training-workspace").hidden,true);assert.equal(f.byId("training-options"),null);
+   assert(!f.body.textContent.includes("PRIVATE_"));assert(f.calls.every(call=>call.action==="overview"));
+  }
+ });
+ await test("A rejected login still offers sign-in after public lesson navigation without duplicate notices",async()=>{
+  const f=fixture();await settle();f.deny("overview","login_required",401);await f.byId("refresh-progress").click();await settle();
+  for(const navigate of [false,true]){
+   if(navigate)await openTrack(f);
+   const access=f.byId("training-access"),paragraphs=access.querySelectorAll("p"),links=access.querySelectorAll("a");
+   assert.equal(paragraphs.length,1);assert.equal(paragraphs[0].textContent,f.translated("training.signInNote"));
+   assert.equal(f.byId("training-status").textContent,"");
+   assert(links.some(link=>new URL(link.href).pathname==="/member-login.html"));
+   assert(links.some(link=>new URL(link.href).pathname==="/plans.html"));
+   assert(!f.body.textContent.includes("PRIVATE_"));assert(f.calls.every(call=>call.action==="overview"));
+  }
+ });
  await test("Pagehide suppresses a late private response; cached return rechecks access",async()=>{
   const f=fixture({holdGet:true});await settle();await start(f);
   assert.equal(f.calls.filter(x=>x.action==="get").length,1);
@@ -221,6 +245,9 @@ async function test(name,fn){try{await fn();results.push({name,ok:true});console
   const f=fixture({signedIn:false,locale:"de"});await settle();
   const signIn=f.byId("training-access").querySelectorAll("a").find(a=>a.href.includes("member-login"));
   assert.equal(new URL(signIn.href).searchParams.get("lang"),"de");
+  await f.byId("clear-training").click();await settle();
+  assert.equal(f.byId("training-status").textContent,"");assert.equal(f.byId("training-access").querySelectorAll("p").length,1);
+  assert.equal(f.calls.length,0);
  });
  await test("Resume deliberately switches to the unfinished session's language",async()=>{
   const f=fixture({locale:"fr",activeLocale:"en"});await settle();
