@@ -1,0 +1,134 @@
+#!/usr/bin/env bash
+# Manual normal-account acceptance. Raw diagnostics and credential input are
+# private temporary files; only the curator below produces uploadable evidence.
+set -euo pipefail
+umask 077
+vq_private=$(mktemp -d "${RUNNER_TEMP:-/tmp}/vq-android-auth.XXXXXX")
+cleanup() {
+  unset VQ_QA_EMAIL VQ_QA_PASSWORD
+  adb shell am force-stop com.playviralquiz.mobile >/dev/null 2>&1 || true
+  adb shell pm clear com.playviralquiz.mobile >/dev/null 2>&1 || true
+  rm -rf -- "$vq_private"
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+python - <<'PY'
+import os
+email, password = os.environ.get('VQ_QA_EMAIL', ''), os.environ.get('VQ_QA_PASSWORD', '')
+if not email or '@' not in email or len(email) > 254 or not password or len(password) > 1024 or '\n' in email or '\r' in email:
+    raise SystemExit('VQ_QA_CREDENTIAL_PREFLIGHT_FAILED')
+if os.environ.get('VQ_QA_REQUIRE_PREMIUM') not in ('true', 'false'):
+    raise SystemExit('VQ_QA_MODE_PREFLIGHT_FAILED')
+PY
+
+adb install -r mobile/android/app/build/outputs/apk/debug/app-debug.apk >"$vq_private/install.log" 2>&1
+adb shell pm clear com.playviralquiz.mobile >>"$vq_private/install.log" 2>&1
+python - <<'PY'
+import json, os, subprocess
+payload = json.dumps({'email': os.environ['VQ_QA_EMAIL'], 'password': os.environ['VQ_QA_PASSWORD'],
+                      'require_premium': os.environ['VQ_QA_REQUIRE_PREMIUM'] == 'true'}).encode()
+# No credential in process arguments, shell source, shared storage or output.
+command = "run-as com.playviralquiz.mobile sh -c 'umask 077; mkdir -p files; cat > files/qa-credentials.json'"
+try:
+    result = subprocess.run(['adb', 'shell', '-T', command], input=payload,
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=20)
+    if result.returncode != 0:
+        raise RuntimeError()
+except Exception:
+    raise SystemExit('VQ_QA_PRIVATE_INPUT_FAILED') from None
+PY
+unset VQ_QA_EMAIL VQ_QA_PASSWORD
+
+vq_test_result=0
+mobile/android/gradlew --no-daemon -p mobile/android :app:connectedDebugAndroidTest \
+  -Pandroid.testInstrumentationRunnerArguments.class=com.playviralquiz.mobile.ViralQuizAuthenticatedTest \
+  -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true \
+  >"$vq_private/gradle.log" 2>&1 || vq_test_result=$?
+mkdir -p "$vq_private/evidence"
+adb pull /sdcard/Android/data/com.playviralquiz.mobile/files/auth-evidence/. "$vq_private/evidence/" \
+  >"$vq_private/pull.log" 2>&1 || true
+
+python - "$vq_private" "$vq_test_result" <<'PY'
+import json, os, re, shutil, sys
+from pathlib import Path
+import xml.etree.ElementTree as ET
+
+private, gradle_exit = Path(sys.argv[1]), int(sys.argv[2])
+out = Path('android-authenticated-evidence')
+out.mkdir(exist_ok=True)
+# This directory is owned by this one fresh job. Never retain a stale result.
+for item in out.iterdir():
+    if item.is_file():
+        item.unlink()
+expected_class = 'com.playviralquiz.mobile.ViralQuizAuthenticatedTest'
+expected_test = 'normalLoginFreeRoundAndMembershipRead'
+tags = set(re.findall(r'"(VQ_QA_[A-Z0-9_]+)"', Path('mobile/native/android/ViralQuizAuthenticatedTest.java').read_text()))
+failure, seconds, cases = 'VQ_QA_JUNIT_MISSING', '0', []
+for source in Path('mobile/android/app/build/outputs/androidTest-results').glob('connected/**/*.xml'):
+    try:
+        root = ET.parse(source).getroot()
+        cases.extend(case for case in root.iter('testcase') if case.get('classname') == expected_class and case.get('name') == expected_test)
+    except (ET.ParseError, OSError):
+        failure = 'VQ_QA_JUNIT_INVALID'
+if len(cases) == 1:
+    case = cases[0]
+    elapsed = case.get('time', '0')
+    seconds = elapsed if re.fullmatch(r'[0-9]+(?:\.[0-9]+)?', elapsed) else '0'
+    problems = list(case.findall('failure')) + list(case.findall('error'))
+    if problems:
+        # Never copy raw messages, stack traces, stdout, stderr or user values.
+        found = re.findall(r'VQ_QA_[A-Z0-9_]+', problems[0].get('message', ''))
+        failure = next((tag for tag in found if tag in tags), 'VQ_QA_TEST_FAILED')
+    elif case.find('skipped') is not None:
+        failure = 'VQ_QA_TEST_SKIPPED'
+    elif gradle_exit == 0:
+        failure = None
+    else:
+        failure = 'VQ_QA_GRADLE_FAILED'
+elif len(cases) > 1:
+    failure = 'VQ_QA_JUNIT_AMBIGUOUS'
+
+require_premium = os.environ['VQ_QA_REQUIRE_PREMIUM'] == 'true'
+membership = 'real_premium_read' if require_premium else 'real_entitlement_denial'
+names = ['free-question-en.png', 'free-feedback-en.png', 'free-result-en.png',
+         'premium-question-en.png' if require_premium else 'member-paywall-en.png']
+receipt = None
+if failure is None:
+    try:
+        receipt = json.loads((private / 'evidence/result.json').read_text())
+        expected = {'normal_password_login', 'ordinary_account_verified', 'free_questions_completed', 'free_score', 'membership_check', 'normal_ui_signed_out', 'locale'}
+        valid = (set(receipt) == expected and receipt['normal_password_login'] is True and
+                 receipt['ordinary_account_verified'] is True and
+                 type(receipt['free_questions_completed']) is int and receipt['free_questions_completed'] == 5 and
+                 type(receipt['free_score']) is int and 0 <= receipt['free_score'] <= 5 and
+                 receipt['membership_check'] == membership and receipt['normal_ui_signed_out'] is True and receipt['locale'] == 'en')
+        if not valid:
+            raise ValueError()
+        for name in names:
+            if (private / 'evidence' / name).read_bytes()[:8] != b'\x89PNG\r\n\x1a\n':
+                raise ValueError()
+    except Exception:
+        failure = 'VQ_QA_EVIDENCE_INVALID'
+
+suite = ET.Element('testsuite', {'name': expected_class, 'tests': '1', 'failures': '1' if failure else '0',
+                               'errors': '0', 'skipped': '0', 'time': seconds})
+case = ET.SubElement(suite, 'testcase', {'classname': expected_class, 'name': expected_test, 'time': seconds})
+if failure:
+    ET.SubElement(case, 'failure', {'message': failure}).text = failure
+ET.ElementTree(suite).write(out / 'junit.xml', encoding='utf-8', xml_declaration=True)
+sha = os.environ.get('GITHUB_SHA', '')
+report = {'source_commit': sha if re.fullmatch('[0-9a-f]{40}', sha) else 'local',
+          'require_premium': require_premium, 'passed': failure is None, 'failure_code': failure,
+          'play_install_tested': False, 'play_purchase_tested': False}
+if failure is None:
+    # Only a completed, signed-out acceptance test may publish game images.
+    report.update(receipt)
+    for name in names:
+        shutil.copyfile(private / 'evidence' / name, out / name)
+    report['screenshots'] = names
+(out / 'acceptance.json').write_text(json.dumps(report, indent=2) + '\n')
+print('Authenticated acceptance passed.' if failure is None else 'Authenticated acceptance failed: ' + failure)
+raise SystemExit(0 if failure is None else 1)
+PY
