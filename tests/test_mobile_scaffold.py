@@ -41,6 +41,8 @@ class MobileScaffoldTests(unittest.TestCase):
             for name in ("index.html","questions.js","manifest.webmanifest",
                          "app-icon-192.png","app-icon-512.png","service-worker.js",
                          "i18n.js","i18n-pages.js","localized-questions.js",
+                         "premium-curriculum.html","training.js","training-api.js",
+                         "training-content.js","training-copy.js","training.css","premium-learning-copy.js",
                          "native-runtime.js","native-messages.js","native-billing.js","native-login.js"):
                 self.assertTrue((dest/name).is_file(),name)
             for name in module.EXCLUDE | {"adult-questions.json","adult.js","adult-bank.js"}:
@@ -60,11 +62,42 @@ class MobileScaffoldTests(unittest.TestCase):
             self.assertIn("native-plans.js",(dest/"plans.html").read_text())
             self.assertNotIn("buy.stripe.com",(dest/"monetization.js").read_text())
             self.assertIn('function link(){let u=new URL("https://playviralquiz.com/");',(dest/"index.html").read_text())
+            # The updated web allowlist must still narrow to supported native
+            # destinations. Execute the packaged client rather than checking
+            # a particular source-code spelling of its route list.
+            route_probe=r'''
+const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
+const box={URL,URLSearchParams,location:{origin:"https://localhost",href:"https://localhost/index.html"},
+ document:{addEventListener(){}},addEventListener(){},setInterval(){},
+ sessionStorage:{getItem:()=>null},fetch(){throw Error("No network permitted in native route test");}};
+box.window=box;vm.createContext(box);vm.runInContext(fs.readFileSync(process.argv[1],"utf8"),box);
+const route=box.VQPlayer.continuation;
+assert.equal(route("plans.html?paid=true"),"plans.html");
+assert.equal(route("premium-library.html?mode=learn&lang=fr&role=admin"),"premium-library.html?mode=learn&lang=fr");
+assert.equal(route("premium-library.html?mode=challenge&paid=true"),"premium-library.html?mode=challenge");
+assert.equal(route("premium-curriculum.html?track=logic&lang=fr&paid=true"),"premium-curriculum.html?track=logic&lang=fr");
+assert.equal(route("premium-curriculum.html?track=admin&role=owner"),"premium-curriculum.html");
+for(const value of ["player-insights.html","https://evil.invalid/plans.html","https://user@localhost/plans.html"])
+ assert.equal(route(value),null,"Unpackaged, external and credential-bearing routes must stay unavailable");
+delete box.document;vm.runInContext(fs.readFileSync(process.argv[2],"utf8"),box);
+assert.equal(box.VQNative.routeLink("premium-curriculum.html?track=logic&lang=fr"),"premium-curriculum.html?track=logic&lang=fr");
+assert.equal(box.VQNative.routeLink("https://playviralquiz.com/premium-curriculum.html?track=numbers"),"premium-curriculum.html?track=numbers");
+assert.equal(box.VQNative.routeLink("https://checkout.stripe.com/test"),null,"Skill Paths cannot reopen website checkout in the native app");
+'''
+            probe=subprocess.run(["node","-e",route_probe,str(dest/"player-client.js"),str(dest/"native-runtime.js")],
+                                 capture_output=True,text=True)
+            self.assertEqual(probe.returncode,0,probe.stdout+probe.stderr)
             # Every packaged local executable/style referenced by an HTML page
             # must exist, rather than silently shipping broken web-only imports.
             class Assets(HTMLParser):
                 def handle_starttag(self,tag,attrs):
                     attrs=dict(attrs)
+                    if tag=="a" and attrs.get("href"):
+                        target=urlsplit(attrs["href"])
+                        if not target.scheme and not target.netloc and target.path:
+                            local=target.path.removeprefix("./").lstrip("/") or "index.html"
+                            self_outer.assertTrue((dest/local).is_file(),
+                                                  str(page.name)+": missing local link "+local)
                     ref=attrs.get("src") if tag=="script" else attrs.get("href") if tag=="link" and attrs.get("rel")=="stylesheet" else None
                     if ref:
                         url=urlsplit(ref)

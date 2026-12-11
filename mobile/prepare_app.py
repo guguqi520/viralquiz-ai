@@ -28,13 +28,13 @@ EXCLUDE = {
     "live-first-money-pilot.html", "live-first-money-pilot.js",
     "monetization-config.json", "premium-editor.html", "premium-editor.js",
     "player-insights.html", "player-insights.js", "player-insights.css",
-    "premium-preview.html", "premium-curriculum.html", "sponsor.html",
+    "premium-preview.html", "sponsor.html",
     "share-adult.html", "ads.txt", "CNAME", "robots.txt", "sitemap.xml",
     "pwa-install.js",
 }
 PAGES = {
     "index.html", "free-library.html", "premium-library.html", "member-login.html",
-    "plans.html", "privacy.html", "about.html", "contact.html", "offline.html",
+    "plans.html", "premium-curriculum.html", "privacy.html", "about.html", "contact.html", "offline.html",
     "premium-billing-terms.html", "account-deletion.html",
 }
 REPLACEMENTS = {
@@ -75,6 +75,9 @@ def inject_native_page(source: str, filename: str) -> str:
     if "native-runtime.js" in source:
         return source
     source = re.sub(r'<script\b[^>]*\bsrc=["\']pwa-install\.js[^"\']*["\'][^>]*>\s*</script>', '', source, flags=re.I)
+    # Match the native runtime's existing sponsor-to-support route in the
+    # packaged links too, so no local HTML points at an omitted page.
+    source = source.replace('href="sponsor.html"', 'href="contact.html"').replace("href='sponsor.html'", "href='contact.html'")
     source = source.replace('if("serviceWorker" in navigator)', 'if(false)')
     # Sources are bundled and versioned with the APK; browser service-worker
     # cache replacement must not swap app code underneath the native bridge.
@@ -126,8 +129,8 @@ def prepare(destination: Path | None = None) -> dict:
     account.write_text(adapt_account(account.read_text()), encoding='utf-8')
     player = destination/"player-client.js"
     player.write_text(replace_once(player.read_text(),
-        '["index.html","free-library.html","premium-library.html","player-insights.html"]',
-        '["index.html","free-library.html","premium-library.html","plans.html"]',
+        '["index.html","free-library.html","premium-library.html","premium-curriculum.html","player-insights.html"]',
+        '["index.html","free-library.html","premium-library.html","premium-curriculum.html","plans.html"]',
         'native login continuation'), encoding='utf-8')
     premium = destination/"premium-library.js"
     premium.write_text(replace_once(premium.read_text(),

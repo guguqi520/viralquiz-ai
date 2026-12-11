@@ -29,11 +29,12 @@ class OptionalSupportPrivacyTest(unittest.TestCase):
         document=DocumentElements(policy)
         scripts=[attrs.get("src","").split("?")[0] for tag,attrs in document.elements if tag=="script"]
         self.assertIn("i18n-pages.js",scripts)
+        self.assertIn("training-copy.js",scripts)
         catalog=json.loads(subprocess.check_output(["node","-e",r'''
 const fs=require("node:fs"),vm=require("node:vm");const catalog={};
 const context={VQLocale:{register:(namespace,value)=>{catalog[namespace]=value;}}};
 context.window=context;
-for(const file of ["i18n-pages.js","i18n-account.js"])
+for(const file of ["i18n-pages.js","i18n-account.js","training-copy.js"])
     vm.runInNewContext(fs.readFileSync(file,"utf8"),context);
 process.stdout.write(JSON.stringify(catalog));
 '''],cwd=ROOT,text=True))
