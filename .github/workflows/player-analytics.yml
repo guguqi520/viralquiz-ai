@@ -6,6 +6,13 @@ on:
       - 'supabase/design/player-analytics-reviewed.sql'
       - 'supabase/tests/player_analytics_fixture.sql'
       - 'supabase/functions/player-analytics/**'
+      - 'supabase/design/account-deletion-request-v1.sql'
+      - 'supabase/tests/account_deletion_fixture.sql'
+      - 'supabase/functions/account-deletion-request/**'
+      - 'account-deletion.*'
+      - 'i18n-account.js'
+      - 'tests/account_deletion*'
+      - 'tests/run_account_deletion*'
       - 'tests/player_analytics_edge_test.ts'
       - 'tests/run_player_edge_tests.mjs'
       - 'player-insights.*'
@@ -23,6 +30,13 @@ on:
       - 'supabase/design/player-analytics-reviewed.sql'
       - 'supabase/tests/player_analytics_fixture.sql'
       - 'supabase/functions/player-analytics/**'
+      - 'supabase/design/account-deletion-request-v1.sql'
+      - 'supabase/tests/account_deletion_fixture.sql'
+      - 'supabase/functions/account-deletion-request/**'
+      - 'account-deletion.*'
+      - 'i18n-account.js'
+      - 'tests/account_deletion*'
+      - 'tests/run_account_deletion*'
       - 'tests/player_analytics_edge_test.ts'
       - 'tests/run_player_edge_tests.mjs'
       - 'player-insights.*'
@@ -62,6 +76,16 @@ jobs:
           PGPASSWORD: fixture-only-no-external-db
           PGDATABASE: vq_player_analytics_fixture
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/player_analytics_fixture.sql
+      - name: Verify deletion ownership and completion guards in a separate disposable database
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: 5432
+          PGUSER: postgres
+          PGPASSWORD: fixture-only-no-external-db
+          PGDATABASE: vq_player_analytics_fixture
+        run: |
+          createdb vq_deletion_fixture
+          psql -v ON_ERROR_STOP=1 -d vq_deletion_fixture -f supabase/tests/account_deletion_fixture.sql
   edge-contract:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -71,9 +95,9 @@ jobs:
         with:
           deno-version: v2.x
       - name: Type-check private Edge endpoint and tests
-        run: deno check --no-config supabase/functions/player-analytics/index.ts tests/player_analytics_edge_test.ts
+        run: deno check --no-config supabase/functions/player-analytics/index.ts tests/player_analytics_edge_test.ts supabase/functions/account-deletion-request/index.ts tests/account_deletion_edge_test.ts
       - name: Verify identity and roles without network
-        run: deno test --no-config --deny-net --deny-env --deny-read --deny-write tests/player_analytics_edge_test.ts
+        run: deno test --no-config --deny-net --deny-env --deny-read --deny-write tests/player_analytics_edge_test.ts tests/account_deletion_edge_test.ts
   browser-contract:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -88,3 +112,5 @@ jobs:
           node tests/player_client_test.cjs
           node tests/player_entry_gates_test.cjs
           node tests/player_insights_ui_test.cjs
+          node tests/account_deletion_client_test.cjs
+          node tests/account_deletion_locale_test.cjs

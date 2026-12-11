@@ -19,15 +19,22 @@ class Elements(HTMLParser):
 
 
 class PublicAccountDeletionTests(unittest.TestCase):
-    def test_request_is_public_and_has_plain_email_fallback(self):
+    def test_public_page_has_explicit_authenticated_request_and_email_fallback(self):
         page=Elements()
         page.feed((ROOT/"account-deletion.html").read_text())
         links=[a for tag,a in page.elements if tag=="a"]
         self.assertTrue(any(a.get("href")=="mailto:viralquizai@gmail.com" for a in links))
         self.assertTrue(any("data-account-deletion-mail" in a and urlsplit(a["href"]).scheme=="mailto" for a in links))
-        self.assertFalse(any(tag in {"form","input","iframe"} for tag,_ in page.elements))
+        forms=[a for tag,a in page.elements if tag=="form"]
+        self.assertEqual([a.get("id") for a in forms],["deletion-form"])
+        confirmation=[a for tag,a in page.elements if tag=="input"]
+        self.assertEqual(len(confirmation),1)
+        self.assertEqual(confirmation[0].get("type"),"checkbox")
+        self.assertIn("required",confirmation[0])
+        self.assertNotIn("checked",confirmation[0])
+        self.assertFalse(any(tag=="iframe" for tag,_ in page.elements))
         script_paths=[urlsplit(a.get("src","")).path for tag,a in page.elements if tag=="script"]
-        self.assertEqual(script_paths,["i18n.js","i18n-account.js"])
+        self.assertEqual(script_paths,["i18n.js","i18n-account.js","player-client.js","account-deletion.js"])
 
     def test_account_privacy_contact_expose_localized_request_link(self):
         for filename in ("member-login.html","privacy.html","contact.html"):
@@ -39,14 +46,14 @@ class PublicAccountDeletionTests(unittest.TestCase):
                 self.assertTrue(all(a.get("data-i18n")=="account.link" for a in links))
                 self.assertTrue(any(tag=="script" and urlsplit(a.get("src","")).path=="i18n-account.js" for tag,a in doc.elements))
 
-    def test_all_locales_generate_only_explicit_mail_drafts(self):
+    def test_all_locales_cover_request_and_optional_mail_fallback(self):
         result=subprocess.run(["node",str(ROOT/"tests/account_deletion_locale_test.cjs")],cwd=ROOT,text=True,capture_output=True)
         self.assertEqual(result.returncode,0,result.stdout+result.stderr)
 
     def test_public_manifest_contains_page_and_catalog(self):
         with tempfile.TemporaryDirectory() as tmp:
             manifest=build_site.build(ROOT,Path(tmp)/"public","a"*40)
-            for filename in ("account-deletion.html","i18n-account.js"):
+            for filename in ("account-deletion.html","i18n-account.js","account-deletion.js"):
                 self.assertIn(filename,manifest["files"])
                 self.assertIn(filename,build_site.VERIFY_FILES)
                 self.assertEqual((Path(tmp)/"public"/filename).read_bytes(),(ROOT/filename).read_bytes())

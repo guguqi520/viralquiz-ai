@@ -89,3 +89,8 @@ verify_jwt = false
 # Never remove the mandatory identity checks inside the handler.
 [functions.google-play-billing]
 verify_jwt = false
+
+# The handler always checks a normal confirmed Auth session and fresh DB ownership.
+# This endpoint only queues/reads requests; it cannot erase Auth or send mail.
+[functions.account-deletion-request]
+verify_jwt = false
