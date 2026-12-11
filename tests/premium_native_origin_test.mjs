@@ -15,14 +15,16 @@ const make = ({origin='https://localhost', method='POST', auth=true, body={actio
   ...(method==='POST'?{body:JSON.stringify(body)}:{}),
 });
 
-test('Android preflight accepts only exact local HTTPS origin, with no anonymous membership',async()=>{
+test('Android and iOS preflight accept exact bundled origins, with no anonymous membership',async()=>{
   let calls=0;
   globalThis.fetch=async()=>{calls++;throw Error('unexpected network');};
-  const preflight=await handler(make({method:'OPTIONS',auth:false}));
-  assert.equal(preflight.status,204);
-  assert.equal(preflight.headers.get('Access-Control-Allow-Origin'),'https://localhost');
-  assert.equal((await handler(make({auth:false}))).status,401);
-  for(const origin of ['http://localhost','https://localhost:444','https://localhost.attacker.invalid','null']) {
+  for(const origin of ['https://localhost','capacitor://localhost']) {
+    const preflight=await handler(make({origin,method:'OPTIONS',auth:false}));
+    assert.equal(preflight.status,204);
+    assert.equal(preflight.headers.get('Access-Control-Allow-Origin'),origin);
+    assert.equal((await handler(make({origin,auth:false}))).status,401);
+  }
+  for(const origin of ['http://localhost','https://localhost:444','https://localhost.attacker.invalid','capacitor://localhost:444','capacitor://localhost.attacker.invalid','capacitor://127.0.0.1','capacitor://localhost/','null']) {
     const response=await handler(make({origin}));
     assert.equal(response.status,403);
     assert.notEqual(response.headers.get('Access-Control-Allow-Origin'),origin);
@@ -31,7 +33,7 @@ test('Android preflight accepts only exact local HTTPS origin, with no anonymous
 });
 
 test('native and web requests share verified ownership and identical private entitlement gate',async()=>{
-  for(const origin of ['https://localhost','https://playviralquiz.com']) {
+  for(const origin of ['https://localhost','capacitor://localhost','https://playviralquiz.com']) {
     const calls=[];
     globalThis.fetch=async(url,options)=>{
       calls.push({url,options});
@@ -51,15 +53,17 @@ test('native and web requests share verified ownership and identical private ent
 });
 
 test('native origin cannot inject identity, bypass failed authentication or manufacture a question result',async()=>{
+ for(const origin of ['https://localhost','capacitor://localhost']) {
   let calls=0;
   globalThis.fetch=async()=>{calls++;return Response.json({error:'invalid_jwt'},{status:401});};
-  assert.equal((await handler(make({body:{action:'list',locale:'ja',p_user_id:USER}}))).status,400);
+  assert.equal((await handler(make({origin,body:{action:'list',locale:'ja',p_user_id:USER}}))).status,400);
   assert.equal(calls,0);
-  assert.equal((await handler(make())).status,401);
+  assert.equal((await handler(make({origin}))).status,401);
   assert.equal(calls,1);
   globalThis.fetch=async(url)=>url.endsWith('/auth/v1/user')?Response.json({id:USER}):Response.json({ok:true,questions:[],available_count:0});
-  const response=await handler(make());
+  const response=await handler(make({origin}));
   assert.equal(response.status,200);
   assert.equal(response.headers.get('Cache-Control'),'private, no-store');
   assert.deepEqual(await response.json(),{ok:true,questions:[],available_count:0});
+ }
 });

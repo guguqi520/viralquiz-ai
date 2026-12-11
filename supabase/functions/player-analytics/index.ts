@@ -4,9 +4,9 @@
  */
 const PROJECT = "https://trfnodkchvztuomvvtkm.supabase.co";
 const PUBLISHABLE = "sb_publishable_y7LQ7UOlEN2Iwi_PD_7stg_julwZr0i";
-// Capacitor serves the installed Android bundle from this exact local HTTPS
-// origin. Origin acceptance never substitutes for verified Auth ownership.
-const ORIGINS = new Set(["https://playviralquiz.com", "https://guguqi520.github.io", "https://localhost"]);
+// Capacitor uses exact local origins for bundled Android and iOS assets.
+// Origin acceptance never substitutes for verified Auth ownership.
+const ORIGINS = new Set(["https://playviralquiz.com", "https://guguqi520.github.io", "https://localhost", "capacitor://localhost"]);
 const UUID = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
 export const CATEGORIES = ["logic", "trivia", "visual", "featured", "ai", "daily", "random", "personality", "memory", "reflex", "speed", "couple", "video", "fortune", "premium"] as const;
 const SURFACES = ["home", "free_library", "premium_library"];

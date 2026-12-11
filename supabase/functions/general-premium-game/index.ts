@@ -2,7 +2,7 @@ import {readPremiumActionBody} from "./request-body.ts";
 import {premiumActionRoute} from "./action-route.ts";
 const BASE="https://trfnodkchvztuomvvtkm.supabase.co";
 const ORIGIN="https://playviralquiz.com";
-const ORIGINS=new Set([ORIGIN,"https://localhost"]);
+const ORIGINS=new Set([ORIGIN,"https://localhost","capacitor://localhost"]);
 const PUB="sb_publishable_y7LQ7UOlEN2Iwi_PD_7stg_julwZr0i";
 const UUID=/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
 const baseHeaders={"Content-Type":"application/json","Cache-Control":"private, no-store","Access-Control-Allow-Headers":"authorization,apikey,content-type,x-client-info","Access-Control-Allow-Methods":"POST,OPTIONS","Vary":"Origin","X-Content-Type-Options":"nosniff"};
