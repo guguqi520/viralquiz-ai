@@ -9,10 +9,20 @@ let catalogs;
 vm.runInNewContext(fs.readFileSync(path.join(root,"i18n-account.js"),"utf8"),{
  VQLocale:{register:(namespace,entries)=>{assert.equal(namespace,"account");catalogs=entries;}}
 });
+let deletionCatalog;
+vm.runInNewContext(fs.readFileSync(path.join(root,"account-deletion.js"),"utf8"),{
+ VQLocale:{register:(namespace,entries)=>{assert.equal(namespace,"deletion");deletionCatalog=entries;}},
+ document:{readyState:"loading",addEventListener:()=>{}}
+});
+const deletionKeys=[...html.matchAll(/data-i18n="deletion\.([^"]+)"/g)].map(m=>m[1]);
+assert(deletionKeys.length>10);
 const expectedKeys=Object.keys(catalogs.en).sort();
 for(const lang of languages){
  assert.deepEqual(Object.keys(catalogs[lang]).sort(),expectedKeys,"Missing translation keys: "+lang);
  assert(Object.values(catalogs[lang]).every(s=>typeof s==="string"&&s.trim()),lang);
+  assert.deepEqual(Object.keys(deletionCatalog[lang]).sort(),Object.keys(deletionCatalog.en).sort());
+  assert(Object.values(deletionCatalog[lang]).every(s=>typeof s==="string"&&s.trim()),"Deletion catalog: "+lang);
+  for(const key of deletionKeys)assert(deletionCatalog[lang][key],"Missing request key: "+lang+" "+key);
  const listeners={},attrs={},storage=new Map(),mail={setAttribute:(k,v)=>attrs[k]=v};
  const document={
   readyState:"loading",documentElement:{dataset:{}},
@@ -41,4 +51,4 @@ for(const lang of languages){
  assert.equal(document.documentElement.lang,lang);
  if(lang!=="en")assert.notEqual(catalogs[lang].mailSubject,catalogs.en.mailSubject);
 }
-console.log("Account deletion: seven complete catalogs, localized mail drafts, no automatic network call.");
+console.log("Account deletion: seven complete request catalogs and optional mail drafts; catalog loading does not submit a request.");

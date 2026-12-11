@@ -73,6 +73,9 @@ function fixture({session=true,confirmed=true,authStatus=200,analyticsStatus=200
  for(const url of ["https://evil.example/premium-curriculum.html?track=logic","https://attacker@playviralquiz.com/premium-curriculum.html","/nested/premium-curriculum.html"])
   assert.equal(anonymous.api.continuation(url),null,"New curriculum route cannot create an external or credential-bearing redirect");
  assert.equal(anonymous.api.continuation("player-insights.html?role=admin"),"player-insights.html");
+ assert.equal(anonymous.api.continuation("account-deletion.html?user_id=forged&confirmed=true&lang=ja"),"account-deletion.html?lang=ja");
+ for(const url of ["https://evil.example/account-deletion.html","https://attacker@playviralquiz.com/account-deletion.html","/nested/account-deletion.html"])
+  assert.equal(anonymous.api.continuation(url),null,"Deletion continuation must remain a local safe page");
  const languageStorage=new Map(),locales=["en","zh-CN","es","pt-BR","ja","de","fr"];
  const languageTabs=locales.map(locale=>fixture({session:false,locale,sharedLocaleStorage:languageStorage}));
  for(const [i,tab] of languageTabs.entries()){
