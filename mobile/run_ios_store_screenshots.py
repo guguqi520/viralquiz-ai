@@ -63,14 +63,15 @@ def encoded_version(value: str) -> int:
     return (parts[0] << 16) | (parts[1] << 8) | parts[2]
 
 
-def select_devices(runtimes: list[dict], device_types: list[dict], minimum_ios: str) -> list[dict]:
+def select_devices(runtimes: list[dict], device_types: list[dict], minimum_ios: str, simulator_sdk: str) -> list[dict]:
     minimum = encoded_version(minimum_ios)
+    maximum = encoded_version(simulator_sdk)
     available = [row for row in runtimes if row.get("isAvailable") is True and
                  # Hardware-specific runtimes (for example ...iOS-27-2-iPhone19-4)
                  # cannot host an ordinary iPhone or iPad even when version bounds match.
                  re.fullmatch(r"com\.apple\.CoreSimulator\.SimRuntime\.iOS-\d+(?:-\d+){0,2}",
                               str(row.get("identifier", ""))) and
-                 encoded_version(row.get("version")) >= minimum]
+                 minimum <= encoded_version(row.get("version")) <= maximum]
     available.sort(key=lambda row: encoded_version(row["version"]), reverse=True)
     selected = []
     for display in SIZES:
@@ -217,6 +218,39 @@ def verify_created_device(devices: dict, udid: str, selected: dict, name: str) -
             "state": device["state"], "is_available": True, "created_name": name}
 
 
+def read_created_device(udid: str, selected: dict, name: str, row: dict, save) -> dict:
+    """Allow one transient post-boot inventory timeout, never an identity mismatch."""
+    row["status"] = "verifying_simulator_identity"
+    row["identity_read_attempts"] = []
+    for attempt in (1, 2):
+        started = time.monotonic()
+        record = {"attempt": attempt, "started_at_utc": utc_now(), "timeout_seconds": 180, "outcome": "reading"}
+        row["identity_read_attempts"].append(record)
+        save()
+        print(json.dumps({"stage": row["status"], "device": selected["device_name"],
+                          "locale": row.get("locale"), **record}), flush=True)
+        try:
+            devices = json.loads(run("xcrun", "simctl", "list", "devices", "--json", timeout=180))["devices"]
+            observed = verify_created_device(devices, udid, selected, name)
+        except subprocess.TimeoutExpired:
+            record["outcome"] = "timed_out"
+            if attempt == 2:
+                raise
+        except Exception as error:
+            record.update(outcome="failed", failure_type=type(error).__name__)
+            raise
+        else:
+            record["outcome"] = "verified"
+            return observed
+        finally:
+            record.update(completed_at_utc=utc_now(), duration_seconds=round(time.monotonic() - started, 3))
+            save()
+            print(json.dumps({"stage": row["status"], "device": selected["device_name"],
+                              "locale": row.get("locale"), **record}), flush=True)
+        time.sleep(2)
+    raise RuntimeError("Simulator identity could not be read")
+
+
 def capture_case(app: Path, evidence: Path, selected: dict, locale: str, row: dict, save) -> None:
     if locale not in LOCALES:
         raise ValueError("Unsupported capture locale")
@@ -239,10 +273,11 @@ def capture_case(app: Path, evidence: Path, selected: dict, locale: str, row: di
         print(json.dumps({"stage": row["status"], "device": selected["device_name"], "locale": locale}), flush=True)
         run("xcrun", "simctl", "boot", udid)
         run("xcrun", "simctl", "bootstatus", udid, "-b", timeout=600)
-        devices = json.loads(run("xcrun", "simctl", "list", "devices", "--json"))["devices"]
-        row["observed_device"] = verify_created_device(devices, udid, selected, name)
+        row["simulator_boot_completed_at_utc"] = utc_now()
+        row["observed_device"] = read_created_device(udid, selected, name, row, save)
         row["status"] = "installing_app"
         save()
+        print(json.dumps({"stage": row["status"], "device": selected["device_name"], "locale": locale}), flush=True)
         run("xcrun", "simctl", "install", udid, str(app))
         container = Path(run("xcrun", "simctl", "get_app_container", udid, BUNDLE_ID, "data"))
         if not container.is_absolute() or not container.is_dir():
@@ -254,12 +289,14 @@ def capture_case(app: Path, evidence: Path, selected: dict, locale: str, row: di
         env.update(SIMCTL_CHILD_VQ_SIMULATOR_SMOKE="1", SIMCTL_CHILD_VQ_SIMULATOR_LOCALE=locale)
         row["status"] = "checking_homepage"
         save()
+        print(json.dumps({"stage": row["status"], "device": selected["device_name"], "locale": locale}), flush=True)
         run("xcrun", "simctl", "launch", udid, BUNDLE_ID, env=env)
         report = validate_report(wait_report(probe), locale)
         write_json(smoke, report)
         row.update(smoke_receipt=smoke.relative_to(evidence).as_posix(), smoke_sha256=sha(smoke),
                    public_launch_passed=True, status="capturing_jpeg")
         save()
+        print(json.dumps({"stage": row["status"], "device": selected["device_name"], "locale": locale}), flush=True)
         # Let the validated WebKit frame reach the display. No page/image modification.
         time.sleep(0.5)
         run("xcrun", "simctl", "io", udid, "screenshot", "--type=jpeg", str(image))
@@ -303,9 +340,11 @@ def main(app: Path, evidence: Path, expected_commit: str) -> None:
     try:
         runtimes = json.loads(run("xcrun", "simctl", "list", "runtimes", "--json"))["runtimes"]
         types = json.loads(run("xcrun", "simctl", "list", "devicetypes", "--json"))["devicetypes"]
-        selected = select_devices(runtimes, types, build["minimum_ios"])
+        sdk = run("xcrun", "--sdk", "iphonesimulator", "--show-sdk-version")
+        # A reproducible CI choice, not a claim about newer runtime support.
+        selected = select_devices(runtimes, types, build["minimum_ios"], sdk)
         receipt.update(xcode=run("xcodebuild", "-version"),
-                       simulator_sdk=run("xcrun", "--sdk", "iphonesimulator", "--show-sdk-version"),
+                       simulator_sdk=sdk, runtime_selection_policy="installed_generic_ios_not_newer_than_simulator_sdk",
                        selected_devices=selected, status="capturing")
         save()
         for locale in LOCALES:

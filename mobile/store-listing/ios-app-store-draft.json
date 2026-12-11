@@ -140,7 +140,7 @@
   },
   "assets": {
     "app_icon_1024": "mobile/native/ios/assets/AppIcon-1024.png",
-    "app_icon_status": "source_png_prepared_and_visually_reviewed_actual_distribution_archive_inclusion_pending",
+    "app_icon_status": "verified_in_actual_unsigned_release_device_archive_final_signed_build_review_pending",
     "screenshots": {
       "en-US": [],
       "zh-Hans": []
@@ -153,7 +153,15 @@
       1024
     ],
     "app_icon_source_alpha": false,
-    "app_icon_archive_verified": false
+    "app_icon_archive_verified": true,
+    "unsigned_icon_archive_evidence": {
+      "tested_source": "be62e9d700194eb76e0c89d1e8cada4be7d8d7ea",
+      "run_id": 48786332216,
+      "artifact_id": 16523923173,
+      "sha256": "2569ef7a064c4c9bb80948deccb5ed8f7acdcb6090c67299195fff9b2fdd8a21",
+      "signed": false,
+      "final_signed_build_accepted": false
+    }
   },
   "privacy_preparation": {
     "app_privacy_answers_submitted": false,

@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import plistlib
 import struct
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -20,7 +21,7 @@ COMMIT = "a" * 40
 
 def inventories():
     runtimes = [{"identifier": RUNTIME, "version": "27.0", "buildversion": "unit-test-only", "isAvailable": True},
-                {"identifier": RUNTIME + "-unavailable", "version": "27.1", "isAvailable": False}]
+                {"identifier": "com.apple.CoreSimulator.SimRuntime.iOS-27-1", "version": "27.1", "isAvailable": False}]
     names = ["iPhone 17 Pro Max", "iPhone Duo", "iPhone 17", "iPhone 16", "iPad Pro 13-inch (M4)", "iPad mini (A17 Pro)"]
     types = [{"name": name, "identifier": "com.apple.CoreSimulator.SimDeviceType." + name.replace(" ", "-"),
               "minRuntimeVersion": 26 << 16, "maxRuntimeVersion": 0xffffffff} for name in names]
@@ -36,27 +37,37 @@ def report(locale="en"):
 class IOSStoreScreenshotTests(unittest.TestCase):
     def test_selection_uses_installed_available_medium_phone_and_13_inch_ipad(self):
         runtimes, types = inventories()
-        selected = capture.select_devices(runtimes, types, "16.0")
+        selected = capture.select_devices(runtimes, types, "16.0", "27.1")
         self.assertEqual([row["device_name"] for row in selected], ["iPhone 17", "iPad Pro 13-inch (M4)"])
         self.assertTrue(all(row["runtime_identifier"] == RUNTIME for row in selected))
         self.assertTrue(all(row["ephemeral"] is True for row in selected))
         types[2]["minRuntimeVersion"] = 28 << 16
-        self.assertEqual(capture.select_devices(runtimes, types, "16.0")[0]["device_name"], "iPhone 16")
+        self.assertEqual(capture.select_devices(runtimes, types, "16.0", "27.1")[0]["device_name"], "iPhone 16")
 
     def test_unsupported_sizes_or_unavailable_runtime_do_not_fall_back_to_user_devices(self):
         runtimes, types = inventories()
         for actual_runtimes, actual_types in (([], types), (runtimes, types[:2]), (runtimes, types[-1:])):
             with self.subTest(types=actual_types), self.assertRaises(ValueError):
-                capture.select_devices(actual_runtimes, actual_types, "16.0")
+                capture.select_devices(actual_runtimes, actual_types, "16.0", "27.1")
 
     def test_newer_hardware_specific_runtime_cannot_host_ordinary_capture_devices(self):
         runtimes, types = inventories()
         specialized = {"identifier": "com.apple.CoreSimulator.SimRuntime.iOS-27-2-iPhone19-4",
                        "version": "27.2", "buildversion": "unit-test-only", "isAvailable": True}
-        selected = capture.select_devices([*runtimes, specialized], types, "16.0")
+        selected = capture.select_devices([*runtimes, specialized], types, "16.0", "27.2")
         self.assertTrue(all(row["runtime_identifier"] == RUNTIME for row in selected))
         with self.assertRaises(ValueError):
-            capture.select_devices([specialized], types, "16.0")
+            capture.select_devices([specialized], types, "16.0", "27.2")
+
+    def test_capture_runtime_does_not_exceed_installed_sdk_and_never_invents_a_fallback(self):
+        runtimes, types = inventories()
+        newer = {"identifier": "com.apple.CoreSimulator.SimRuntime.iOS-27-2", "version": "27.2",
+                 "buildversion": "unit-test-only", "isAvailable": True}
+        selected = capture.select_devices([*runtimes, newer], types, "16.0", "27.1")
+        self.assertTrue(all(row["runtime_identifier"] == RUNTIME for row in selected))
+        for available, minimum in (([newer], "16.0"), (runtimes, "27.1")):
+            with self.subTest(available=available, minimum=minimum), self.assertRaises(ValueError):
+                capture.select_devices(available, types, minimum, "27.1")
 
     def test_runtime_report_requires_actual_locale_session_layout_and_native_gate(self):
         self.assertEqual(capture.validate_report(report("zh-CN"), "zh-CN")["locale"], "zh-CN")
@@ -73,7 +84,7 @@ class IOSStoreScreenshotTests(unittest.TestCase):
             capture.validate_report(report(), "en-US")
 
     def test_observed_device_must_be_the_new_booted_type_and_runtime(self):
-        selected = capture.select_devices(*inventories(), "16.0")[0]
+        selected = capture.select_devices(*inventories(), "16.0", "27.1")[0]
         observed = {"udid": DEVICE_ID, "deviceTypeIdentifier": selected["device_type"], "name": "unit-owned",
                     "state": "Booted", "isAvailable": True}
         result = capture.verify_created_device({RUNTIME: [observed]}, DEVICE_ID, selected, "unit-owned")
@@ -83,6 +94,57 @@ class IOSStoreScreenshotTests(unittest.TestCase):
                 capture.verify_created_device({RUNTIME: [{**observed, **changed}]}, DEVICE_ID, selected, "unit-owned")
         with self.assertRaises(ValueError):
             capture.verify_created_device({"other-runtime": [observed]}, DEVICE_ID, selected, "unit-owned")
+
+    def identity_snapshot(self):
+        selected = capture.select_devices(*inventories(), "16.0", "27.1")[0]
+        observed = {"udid": DEVICE_ID, "deviceTypeIdentifier": selected["device_type"], "name": "unit-owned",
+                    "state": "Booted", "isAvailable": True}
+        return selected, {"devices": {RUNTIME: [observed]}}
+
+    def test_one_inventory_timeout_recovers_with_both_attempts_recorded(self):
+        selected, snapshot = self.identity_snapshot()
+        row = {"locale": "en"}
+        timeout = subprocess.TimeoutExpired(["xcrun", "simctl", "list", "devices", "--json"], 180)
+        with patch.object(capture, "run", side_effect=[timeout, json.dumps(snapshot)]) as command, patch.object(capture.time, "sleep") as pause:
+            result = capture.read_created_device(DEVICE_ID, selected, "unit-owned", row, lambda: None)
+        self.assertEqual(result["runtime_identifier"], RUNTIME)
+        self.assertEqual(row["status"], "verifying_simulator_identity")
+        self.assertEqual([item["outcome"] for item in row["identity_read_attempts"]], ["timed_out", "verified"])
+        self.assertEqual(command.call_count, 2)
+        for call in command.call_args_list:
+            self.assertEqual(call.args, ("xcrun", "simctl", "list", "devices", "--json"))
+            self.assertEqual(call.kwargs, {"timeout": 180})
+        for item in row["identity_read_attempts"]:
+            self.assertTrue(item["started_at_utc"].endswith("Z"))
+            self.assertTrue(item["completed_at_utc"].endswith("Z"))
+            self.assertGreaterEqual(item["duration_seconds"], 0)
+        pause.assert_called_once_with(2)
+
+    def test_repeated_inventory_timeout_fails_after_one_retry(self):
+        selected, _ = self.identity_snapshot()
+        row = {}
+        with patch.object(capture, "run", side_effect=subprocess.TimeoutExpired(["unit-only"], 180)) as command, patch.object(capture.time, "sleep") as pause:
+            with self.assertRaises(subprocess.TimeoutExpired):
+                capture.read_created_device(DEVICE_ID, selected, "unit-owned", row, lambda: None)
+        self.assertEqual(command.call_count, 2)
+        self.assertEqual([item["outcome"] for item in row["identity_read_attempts"]], ["timed_out", "timed_out"])
+        pause.assert_called_once_with(2)
+
+    def test_invalid_identity_json_and_command_failures_never_retry(self):
+        selected, snapshot = self.identity_snapshot()
+        snapshot["devices"][RUNTIME][0]["state"] = "Shutdown"
+        cases = [(json.dumps(snapshot), ValueError), ("invalid JSON", json.JSONDecodeError),
+                 (subprocess.CalledProcessError(1, ["unit-only"]), subprocess.CalledProcessError)]
+        for value, expected_error in cases:
+            with self.subTest(value=value):
+                row = {}
+                setting = {"side_effect": value} if isinstance(value, Exception) else {"return_value": value}
+                with patch.object(capture, "run", **setting) as command, patch.object(capture.time, "sleep") as pause:
+                    with self.assertRaises(expected_error):
+                        capture.read_created_device(DEVICE_ID, selected, "unit-owned", row, lambda: None)
+                self.assertEqual(command.call_count, 1)
+                self.assertEqual(row["identity_read_attempts"][0]["outcome"], "failed")
+                pause.assert_not_called()
 
     def test_actual_jpeg_geometry_must_match_display_and_running_screen(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -123,7 +185,7 @@ class IOSStoreScreenshotTests(unittest.TestCase):
                 capture.inspect_app(app, COMMIT)
 
     def test_failure_cleans_only_the_simulator_created_by_this_invocation(self):
-        selected = capture.select_devices(*inventories(), "16.0")[0]
+        selected = capture.select_devices(*inventories(), "16.0", "27.1")[0]
         calls = []
 
         def command(*args, **kwargs):
@@ -153,7 +215,7 @@ class IOSStoreScreenshotTests(unittest.TestCase):
             command.assert_not_called()
 
     def test_launch_does_not_inherit_unrelated_simulator_environment(self):
-        selected = capture.select_devices(*inventories(), "16.0")[0]
+        selected = capture.select_devices(*inventories(), "16.0", "27.1")[0]
         created_name = None
         launch_env = None
         with tempfile.TemporaryDirectory() as tmp:
