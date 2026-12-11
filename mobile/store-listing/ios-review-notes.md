@@ -6,12 +6,13 @@ submitted to Apple, and this document does not select a free-only launch.
 
 ## Company account and app record
 
-The operator shown by the app is ROLY-POLIES PTY LTD. The owner reports a company
-Apple account, but its active enrollment, team identity and App Store Connect role
-are not yet verified. An owner-provided screen labelled **Your Work Email** asks
-for an organization-domain address and rejects a public email domain. Its cropped
-URL does not establish the exact Apple portal or stage. Complete that observed
-step with a working company mailbox; keep the existing public support email.
+The operator shown by the app is ROLY-POLIES PTY LTD. Company-domain forwarding
+and Apple's work-email verification are complete, and the organization enrollment
+has been submitted. Apple currently displays **Your enrollment is being processed**;
+App Store Connect is not yet enabled. Active Developer Program membership, the
+final team identity and role, and an App Store app record remain unverified. The
+existing public support email is unchanged. The enrollment identifier and contact
+phone are retained in the private owner record.
 
 Proposed app name: **ViralQuiz AI**. Existing code bundle ID:
 `com.playviralquiz.mobile`. Proposed SKU: `viralquiz-ios`. Proposed first version:

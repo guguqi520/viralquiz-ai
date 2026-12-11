@@ -25,7 +25,9 @@ def inventories():
     names = ["iPhone 17 Pro Max", "iPhone Duo", "iPhone 17", "iPhone 16", "iPad Pro 13-inch (M4)", "iPad mini (A17 Pro)"]
     types = [{"name": name, "identifier": "com.apple.CoreSimulator.SimDeviceType." + name.replace(" ", "-"),
               "minRuntimeVersion": 26 << 16, "maxRuntimeVersion": 0xffffffff} for name in names]
-    return runtimes, types
+    devices = {RUNTIME: [{"deviceTypeIdentifier": row["identifier"], "isAvailable": True,
+                          "name": "Existing fixture only", "udid": "never-used-for-capture"} for row in types]}
+    return runtimes, types, devices
 
 
 def report(locale="en"):
@@ -36,38 +38,62 @@ def report(locale="en"):
 
 class IOSStoreScreenshotTests(unittest.TestCase):
     def test_selection_uses_installed_available_medium_phone_and_13_inch_ipad(self):
-        runtimes, types = inventories()
-        selected = capture.select_devices(runtimes, types, "16.0", "27.1")
+        runtimes, types, devices = inventories()
+        selected = capture.select_devices(runtimes, types, devices, "16.0", "27.1")
         self.assertEqual([row["device_name"] for row in selected], ["iPhone 17", "iPad Pro 13-inch (M4)"])
         self.assertTrue(all(row["runtime_identifier"] == RUNTIME for row in selected))
         self.assertTrue(all(row["ephemeral"] is True for row in selected))
         types[2]["minRuntimeVersion"] = 28 << 16
-        self.assertEqual(capture.select_devices(runtimes, types, "16.0", "27.1")[0]["device_name"], "iPhone 16")
+        self.assertEqual(capture.select_devices(runtimes, types, devices, "16.0", "27.1")[0]["device_name"], "iPhone 16")
 
     def test_unsupported_sizes_or_unavailable_runtime_do_not_fall_back_to_user_devices(self):
-        runtimes, types = inventories()
+        runtimes, types, devices = inventories()
         for actual_runtimes, actual_types in (([], types), (runtimes, types[:2]), (runtimes, types[-1:])):
             with self.subTest(types=actual_types), self.assertRaises(ValueError):
-                capture.select_devices(actual_runtimes, actual_types, "16.0", "27.1")
+                capture.select_devices(actual_runtimes, actual_types, devices, "16.0", "27.1")
 
     def test_newer_hardware_specific_runtime_cannot_host_ordinary_capture_devices(self):
-        runtimes, types = inventories()
+        runtimes, types, devices = inventories()
         specialized = {"identifier": "com.apple.CoreSimulator.SimRuntime.iOS-27-2-iPhone19-4",
                        "version": "27.2", "buildversion": "unit-test-only", "isAvailable": True}
-        selected = capture.select_devices([*runtimes, specialized], types, "16.0", "27.2")
+        devices[specialized["identifier"]] = devices[RUNTIME]
+        selected = capture.select_devices([*runtimes, specialized], types, devices, "16.0", "27.2")
         self.assertTrue(all(row["runtime_identifier"] == RUNTIME for row in selected))
         with self.assertRaises(ValueError):
-            capture.select_devices([specialized], types, "16.0", "27.2")
+            capture.select_devices([specialized], types, devices, "16.0", "27.2")
 
     def test_capture_runtime_does_not_exceed_installed_sdk_and_never_invents_a_fallback(self):
-        runtimes, types = inventories()
+        runtimes, types, devices = inventories()
         newer = {"identifier": "com.apple.CoreSimulator.SimRuntime.iOS-27-2", "version": "27.2",
                  "buildversion": "unit-test-only", "isAvailable": True}
-        selected = capture.select_devices([*runtimes, newer], types, "16.0", "27.1")
+        devices[newer["identifier"]] = devices[RUNTIME]
+        selected = capture.select_devices([*runtimes, newer], types, devices, "16.0", "27.1")
         self.assertTrue(all(row["runtime_identifier"] == RUNTIME for row in selected))
         for available, minimum in (([newer], "16.0"), (runtimes, "27.1")):
             with self.subTest(available=available, minimum=minimum), self.assertRaises(ValueError):
-                capture.select_devices(available, types, minimum, "27.1")
+                capture.select_devices(available, types, devices, minimum, "27.1")
+
+    def test_numeric_runtime_bounds_need_an_actual_available_matching_pair(self):
+        runtimes, types, devices = inventories()
+        newer = {"identifier": "com.apple.CoreSimulator.SimRuntime.iOS-27-1", "version": "27.1",
+                 "buildversion": "unit-test-only", "isAvailable": True}
+        # Generic 27.1 passes numeric bounds, but only 27.0 has an observed pair.
+        selected = capture.select_devices([runtimes[0], newer], types, devices, "16.0", "27.1")
+        self.assertEqual(selected[0]["device_name"], "iPhone 17")
+        self.assertTrue(all(row["runtime_identifier"] == RUNTIME for row in selected))
+        self.assertTrue(all(row["available_installed_pair_observed"] is True for row in selected))
+        self.assertNotIn("never-used-for-capture", json.dumps(selected))
+        self.assertNotIn("Existing fixture only", json.dumps(selected))
+
+    def test_unavailable_missing_wrong_or_malformed_pairs_never_justify_selection(self):
+        runtimes, types, devices = inventories()
+        for rows in ([], [{"deviceTypeIdentifier": types[2]["identifier"], "isAvailable": False}],
+                     [{"deviceTypeIdentifier": "com.apple.CoreSimulator.SimDeviceType.Other", "isAvailable": True}],
+                     [{"isAvailable": True}], [None], [{"deviceTypeIdentifier": [], "isAvailable": True}]):
+            with self.subTest(rows=rows), self.assertRaises(ValueError):
+                capture.select_devices(runtimes, types, {RUNTIME: rows}, "16.0", "27.1")
+        with self.assertRaises(ValueError):
+            capture.select_devices(runtimes, types, {"unknown-runtime": devices[RUNTIME]}, "16.0", "27.1")
 
     def test_runtime_report_requires_actual_locale_session_layout_and_native_gate(self):
         self.assertEqual(capture.validate_report(report("zh-CN"), "zh-CN")["locale"], "zh-CN")

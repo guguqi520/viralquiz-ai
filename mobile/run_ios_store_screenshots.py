@@ -26,7 +26,7 @@ IPHONES = ("iPhone 17", "iPhone 16", "iPhone 15", "iPhone 17 Pro", "iPhone 16 Pr
 REQUIRED_CHECKS = ("passed", "session_absent", "no_horizontal_overflow", "native_purchase_gate_closed",
                    "local_routes_valid", "native_navigation_boundary_passed", "home_localized")
 REPORT_FIELDS = REQUIRED_CHECKS + ("locale", "requested_locale", "document_locale", "page_path", "scheme", "host",
-                                  "screen_width", "screen_height", "device_pixel_ratio", "origin", "url_origin")
+                                  "screen_width", "screen_height", "device_pixel_ratio", "origin", "url_origin", "layout_diagnostics")
 
 
 def run(*args: str, timeout: int = 180, **kwargs) -> str:
@@ -63,9 +63,18 @@ def encoded_version(value: str) -> int:
     return (parts[0] << 16) | (parts[1] << 8) | parts[2]
 
 
-def select_devices(runtimes: list[dict], device_types: list[dict], minimum_ios: str, simulator_sdk: str) -> list[dict]:
+def select_devices(runtimes: list[dict], device_types: list[dict], installed_devices: dict,
+                   minimum_ios: str, simulator_sdk: str) -> list[dict]:
     minimum = encoded_version(minimum_ios)
     maximum = encoded_version(simulator_sdk)
+    if not isinstance(installed_devices, dict):
+        raise ValueError("Missing actual installed device pair inventory")
+    observed_pairs = {(runtime, row["deviceTypeIdentifier"])
+                      for runtime, rows in installed_devices.items()
+                      if isinstance(runtime, str) and isinstance(rows, list)
+                      for row in rows if isinstance(row, dict) and row.get("isAvailable") is True and
+                      isinstance(row.get("deviceTypeIdentifier"), str) and
+                      row["deviceTypeIdentifier"].startswith("com.apple.CoreSimulator.SimDeviceType.")}
     available = [row for row in runtimes if row.get("isAvailable") is True and
                  # Hardware-specific runtimes (for example ...iOS-27-2-iPhone19-4)
                  # cannot host an ordinary iPhone or iPad even when version bounds match.
@@ -93,15 +102,16 @@ def select_devices(runtimes: list[dict], device_types: list[dict], minimum_ios: 
             if type(lower) is not int or type(upper) is not int or not 0 <= lower <= upper:
                 raise ValueError("Invalid installed device type compatibility bounds")
             for runtime in available:
-                if lower <= encoded_version(runtime["version"]) <= upper:
+                if (runtime["identifier"], identifier) in observed_pairs and lower <= encoded_version(runtime["version"]) <= upper:
                     candidates.append((rank, -encoded_version(runtime["version"]), identifier, device, runtime))
                     break
         if not candidates:
-            raise ValueError("No installed compatible simulator type/runtime for " + display)
+            raise ValueError("No observed available simulator type/runtime pair within capture bounds for " + display)
         _, _, _, device, runtime = min(candidates, key=lambda item: item[:3])
         selected.append({"display": display, "device_name": device["name"], "device_type": device["identifier"],
                          "runtime_identifier": runtime["identifier"], "runtime_version": runtime["version"],
-                         "runtime_build": runtime.get("buildversion"), "ephemeral": True})
+                         "runtime_build": runtime.get("buildversion"), "available_installed_pair_observed": True,
+                         "ephemeral": True})
     return selected
 
 
@@ -340,11 +350,15 @@ def main(app: Path, evidence: Path, expected_commit: str) -> None:
     try:
         runtimes = json.loads(run("xcrun", "simctl", "list", "runtimes", "--json"))["runtimes"]
         types = json.loads(run("xcrun", "simctl", "list", "devicetypes", "--json"))["devicetypes"]
+        installed = json.loads(run("xcrun", "simctl", "list", "devices", "available", "--json"))["devices"]
         sdk = run("xcrun", "--sdk", "iphonesimulator", "--show-sdk-version")
-        # A reproducible CI choice, not a claim about newer runtime support.
-        selected = select_devices(runtimes, types, build["minimum_ios"], sdk)
+        # Read existing pairs only as selection evidence. Every capture creates
+        # a new owned simulator; existing names/UDIDs are never used or copied.
+        selected = select_devices(runtimes, types, installed, build["minimum_ios"], sdk)
         receipt.update(xcode=run("xcodebuild", "-version"),
                        simulator_sdk=sdk, runtime_selection_policy="installed_generic_ios_not_newer_than_simulator_sdk",
+                       device_pair_selection_policy="observed_available_installed_pairs_only",
+                       pair_inventory_command="xcrun simctl list devices available --json",
                        selected_devices=selected, status="capturing")
         save()
         for locale in LOCALES:
