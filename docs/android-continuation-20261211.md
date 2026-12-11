@@ -119,10 +119,21 @@ project, service account, credentials, RTDN subscription or Scheduler job there.
 
 The owner then created the project in their own browser. A screenshot at 22:34
 on 11 December 2026 (Australia/Perth), followed by the owner's explicit project-ID
-reply, confirms `viralquiz-517414` and project number `638354274936`. The agent has
-prepared an exact-project Cloud Shell batch to enable the required APIs and create
-three separate identities. Its execution and the resulting identities are not yet
-verified. See [the updated setup runbook](google-play-cloud-setup-20261211.md).
+reply, confirms `viralquiz-517414` and project number `638354274936`. The owner then ran the prepared Cloud Shell batch. The resulting screenshot
+confirms all three APIs and dedicated service accounts; their exact identifiers
+are recorded in [the updated setup runbook](google-play-cloud-setup-20261211.md).
+
+After explicit owner approval, the Play API account was added to Google Play and
+verified **Active**, with only ViralQuiz app/quality read, financial-data read and
+order/subscription management. Production/test publishing, admin, and other app
+permissions remained unselected. An initial automatic approval review blocked
+submission because it referenced a prior incorrect checkbox state. A fresh full
+permission-panel read confirmed the corrected values before the subsequent
+submission succeeded. The incorrect publishing selection was never submitted.
+
+The reviewed RTDN bootstrap script is prepared for the owner's Cloud Shell.
+Actual topic/subscription creation, server credential provisioning and transport
+acceptance remain outstanding.
 Secret keys belong in the server secret store and must not be pasted into chat
 or committed to this repository.
 

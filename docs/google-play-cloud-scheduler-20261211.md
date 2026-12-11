@@ -4,7 +4,9 @@
 
 This is the prepared replacement for the database HTTP scheduler. The owner
 created project `viralquiz-517414` (number `638354274936`) in their browser on
-11 December 2026. No service account or Scheduler job is yet verified. The agent
+11 December 2026. The dedicated scheduler account is verified as
+`viralquiz-reconcile@viralquiz-517414.iam.gserviceaccount.com`, numeric subject
+`101589922537196803165`. No Scheduler job is yet verified. The agent
 browser returned HTTP 403 on project creation. Source tests are not delivery or
 payment evidence.
 

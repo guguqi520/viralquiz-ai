@@ -1,9 +1,25 @@
 # ViralQuiz Google Play Cloud setup — project created, connection pending
 
-**Current state:** the owner created the dedicated `ViralQuiz` project in their
-own browser. A screenshot at 22:34 on 11 December 2026 (Australia/Perth) confirms
-project ID `viralquiz-517414` and project number `638354274936`. Do not create a
-second project. API, service-account, RTDN and Scheduler setup are not yet verified.
+**Current state:** the dedicated `ViralQuiz` project is `viralquiz-517414`,
+number `638354274936`. The owner's Cloud Shell screenshot on 11 December 2026
+confirms the Android Publisher, IAM and Pub/Sub APIs are enabled and the three
+service accounts below were created. Do not create another project.
+
+| Account | Immutable uniqueId | Purpose |
+| --- | --- | --- |
+| `viralquiz-play-api@viralquiz-517414.iam.gserviceaccount.com` | `107864370381016665719` | Provider receipt verification |
+| `viralquiz-rtdn-push@viralquiz-517414.iam.gserviceaccount.com` | `115245012404501665509` | Authenticated Pub/Sub push |
+| `viralquiz-reconcile@viralquiz-517414.iam.gserviceaccount.com` | `101589922537196803165` | Cloud Scheduler identity |
+
+After the owner's explicit approval, the Play API identity was granted app-scoped
+access to `com.playviralquiz.mobile`. The Play Console now shows it **Active**.
+Its four app permissions are app-information read, the implied app-quality read,
+financial-data read, and order/subscription management. Account admin, app admin,
+production publishing, test publishing and all other app permissions are OFF.
+No account-wide permission was selected. This access has no automatic expiry.
+No refund, cancellation, payment or app publication was performed.
+
+RTDN resources, the API credential, server secrets and Scheduler remain pending.
 
 The agent browser returned HTTP 403 at the project-creation page, so the owner
 will run the prepared Cloud Shell connection commands below. The live catalog is
@@ -91,44 +107,38 @@ export VQ_PROJECT_ID VQ_PROJECT_NUMBER VQ_API_SA VQ_PUSH_SA VQ_RTDN_URL
 
 ## 3. Create the topic and authenticated push subscription
 
-Only the Google Play notifications principal can publish under this new binding.
-The Pub/Sub service agent receives token-creation permission on the **single
-push identity**, rather than on all service accounts in the project. The owner
-creating the subscription must be allowed to act as that identity; resolve any
-`iam.serviceAccounts.actAs` error through normal project permissions.
+The reviewed executable is [google_play_rtdn_setup.py](../tools/google_play_rtdn_setup.py).
+Run it with the already authenticated `gcloud` in the owner's Cloud Shell. Use the
+immutable Git commit and SHA-256 supplied with the command when downloading it.
+It has not yet been executed in the real project.
 
-```bash
-gcloud pubsub topics create viralquiz-play-rtdn --project="$VQ_PROJECT_ID"
+The script checks the confirmed project number and push-account `uniqueId`
+before changing resources. It creates the topic and wrapped authenticated push
+subscription only when absent. Existing subscription configuration must match
+before reuse: exact topic, endpoint, audience, push identity, seven-day retention,
+never-expire policy and wrapped payload; detached, dead-letter, filtered,
+transformed or non-active configurations are rejected. Failed list/read calls
+stop the script rather than being interpreted as absent resources.
 
-gcloud pubsub topics add-iam-policy-binding viralquiz-play-rtdn \
-  --member='serviceAccount:google-play-developer-notifications@system.gserviceaccount.com' \
-  --role='roles/pubsub.publisher' \
-  --project="$VQ_PROJECT_ID"
+The added publisher binding grants Google's Play-notifications principal access
+to the exact topic. The added TokenCreator binding grants the Pub/Sub service
+agent access on the single push identity. Other Google-managed IAM grants are
+left unchanged. The script reads back both bindings and the subscription before
+printing `RTDN_TRANSPORT_READY`.
 
-gcloud beta services identity create \
-  --service=pubsub.googleapis.com \
-  --project="$VQ_PROJECT_ID"
+| Resource | Exact value |
+| --- | --- |
+| Topic | `projects/viralquiz-517414/topics/viralquiz-play-rtdn` |
+| Subscription | `projects/viralquiz-517414/subscriptions/viralquiz-play-rtdn-push` |
+| Publisher | `google-play-developer-notifications@system.gserviceaccount.com` |
+| Pub/Sub service agent | `service-638354274936@gcp-sa-pubsub.iam.gserviceaccount.com` |
+| Push identity | `viralquiz-rtdn-push@viralquiz-517414.iam.gserviceaccount.com` |
+| Endpoint and OIDC audience | `https://trfnodkchvztuomvvtkm.supabase.co/functions/v1/google-play-billing/rtdn` |
 
-gcloud iam service-accounts add-iam-policy-binding "$VQ_PUSH_SA" \
-  --member="serviceAccount:service-${VQ_PROJECT_NUMBER}@gcp-sa-pubsub.iam.gserviceaccount.com" \
-  --role='roles/iam.serviceAccountTokenCreator' \
-  --project="$VQ_PROJECT_ID"
-
-gcloud pubsub subscriptions create viralquiz-play-rtdn-push \
-  --topic="projects/${VQ_PROJECT_ID}/topics/viralquiz-play-rtdn" \
-  --push-endpoint="$VQ_RTDN_URL" \
-  --push-auth-service-account="$VQ_PUSH_SA" \
-  --push-auth-token-audience="$VQ_RTDN_URL" \
-  --expiration-period=never \
-  --project="$VQ_PROJECT_ID"
-```
-
-The command retains the default wrapped JSON payload; do not add
-`--push-no-wrapper`. Unacknowledged-message retention remains the default seven
-days. `never` applies to subscription inactivity expiry, not indefinite message
-retention. Play remains disconnected until its RTDN topic is explicitly saved.
-An early push would receive an unavailable response while the Edge listener is
-unconfigured; do not publish test messages at this stage.
+The Play topic stays unconfigured and no message is sent by the script. The Edge
+listener is not yet configured. Transport readiness is not successful delivery or
+payment evidence. The seven-day retention concerns unacknowledged messages;
+`never` concerns subscription inactivity expiry.
 
 ## 4. Return only non-secret configuration evidence
 
@@ -176,7 +186,7 @@ specific steps. The commands above do not perform them.
 
 | Step | Concrete result to review |
 | --- | --- |
-| Play Users and permissions | Invite the actual `viralquiz-play-api@PROJECT.iam.gserviceaccount.com` identity and restrict access to `com.playviralquiz.mobile`. Grant the financial/order read and order/subscription management permissions needed for the Billing APIs; do not grant production release or administrator access. |
+| Play Users and permissions | Completed after explicit owner approval for `viralquiz-play-api@viralquiz-517414.iam.gserviceaccount.com`, restricted to `com.playviralquiz.mobile`. The Console shows Active; only app/quality read, financial read and order/subscription management are selected. |
 | Server credential provisioning | Arrange a secure credential handoff for the already-reviewed API identity. The current Edge implementation accepts its service-account JSON. This runbook contains no key-creation command and never prints a private key. Do not paste a key into chat, the repository or CI output. |
 | Supabase private values | Store `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`, a stable independent 32-byte HMAC value as `GOOGLE_PLAY_ACCOUNT_BINDING_SECRET`, and a different AES-256 keyring as `GOOGLE_PLAY_TOKEN_KEYRING_JSON` through the secure dashboard. No real values are supplied here. |
 | Supabase RTDN metadata | Set `GOOGLE_PLAY_RTDN_SERVICE_ACCOUNT_EMAIL` to the actual push email; `GOOGLE_PLAY_RTDN_SERVICE_ACCOUNT_SUBJECT` to its `uniqueId`; and `GOOGLE_PLAY_RTDN_SUBSCRIPTION` to `projects/PROJECT/subscriptions/viralquiz-play-rtdn-push`. |
