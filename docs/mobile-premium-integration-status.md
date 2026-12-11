@@ -1,0 +1,64 @@
+# Mobile and Premium integration status — 11 December 2026
+
+## Fixed snapshots
+
+- Published Android Internal testing binary 10002: `f1fa11f0289633ac1235ce341f84be53db51f6f8`. See [release record](android-10002-internal-release.md).
+- Remote main inspected for this integration review: `031d6ca34acacde8970924cad5ad165ed9727398`.
+- [Exact comparison](https://github.com/guguqi520/viralquiz-ai/compare/f1fa11f0289633ac1235ce341f84be53db51f6f8...031d6ca34acacde8970924cad5ad165ed9727398): three later commits and 32 changed files; the fixed build source is the comparison's merge base.
+- Open pull requests at the initial snapshot: none. This is a point-in-time observation; refresh before applying another branch.
+
+| Later change | State and effect |
+| --- | --- |
+| PR #169 — `745669d20b8ea3ccd0d82f73964553ff7df4d82e` | Merged. Google Play deployment configuration and backend documentation; does not update 10002 bytes. |
+| PR #170 — `50fece684fc2b7442345551c2db8665298879673` | Merged. Private manual normal-account acceptance workflow and instrumentation. Its public smoke checks passed; the authenticated test class compiled but had not run at the recorded handoff. |
+| PR #168 — `031d6ca34acacde8970924cad5ad165ed9727398` | Merged. Matched Logic/Numbers unit UI, additional public methods, unit-aware sign-in continuation and additive training gateway/schema. |
+
+## Feature and deployment boundaries
+
+| Area | 10002 fixed package | Main / retained backend evidence | Remaining work |
+| --- | --- | --- | --- |
+| Public Skill Paths | Six tracks and 12 public examples in seven locales | Fifteen public methods in seven locales | Build a separately reviewed later Android version if these newer resources are to be distributed natively. Do not relabel 10002. |
+| Matched course units | No PR #168 unit map or unit-specific start UI | Three Logic and three Numbers units; five guided plus five separate checkpoint exercises per unit | Actual entitled-account course completion remains unverified in this record. |
+| Private exercise languages | Existing generic training client | Recorded course inventory: English 60, Simplified Chinese 60; other five locales zero | Preserve deliberate EN/ZH language choice for private unit rounds; translated public lessons do not prove private content availability. |
+| Google Play payments | License-test-capable build, production purchases disabled | Internal release available to the unchanged test group | Catalog/configuration, real licensed-device purchase, restore and backend receipt acceptance are not proved by a successful build or release. |
+| Normal account QA | Not declared passed | Private manual lane is merged; authorized account setup is incomplete at this snapshot | Run the scoped authorized lane after secure credential completion, then record its exact source separately from 10002. |
+| iOS | No iOS artifact produced by this Android release | iOS packaging and store-readiness preparation in progress from a fresh reviewed main | Separate iOS origin/navigation/purchase UI, Xcode simulator evidence, Apple signing/account/store setup and StoreKit work remain to be evidenced. |
+
+### Signed 10002 / training v2 compatibility review
+
+The actual signed AAB's `training-api.js` and `training.js` were read and compared with PR #168's edge validator and SQL gateway. All six old actions retain their accepted fields: `overview(locale)`, `start(track,mode,locale,request_id)`, `get(session_id,question_id)`, `hint(session_id,question_id,hint_index)`, `answer(session_id,question_id,selected_index,confidence)`, and `reset(confirmation)`. The existing response fields used by 10002 remain present. `unit_id` is optional only on `start`; additional session/unit fields do not remove old fields.
+
+Generic learn/checkpoint selection excludes reserved unit questions, while due review may include an authorized previously learned course question. Nullable new session columns preserve old sessions. The same live entitlement, current-source, owner, order and scoring checks remain authoritative. No breaking old request/response contract was found in this source review.
+
+Known display limits remain: 10002 can resume a unit session opened on the website using the existing session ID, but its old UI does not show the new unit title or unit progress; a new `unit_content_unavailable` error falls back to the old generic error message. These are older-client presentation limits. This review did not complete a real-account end-to-end compatibility test.
+
+## Verified existing CI and deployment
+
+These existing runs were read; this review did not dispatch or rerun them:
+
+| Main run | Result |
+| --- | --- |
+| [Website 48740956975](https://github.com/guguqi520/viralquiz-ai/actions/runs/48740956975) | Success at `031d6ca34acacde8970924cad5ad165ed9727398` |
+| [Premium Skill Paths 48740956986](https://github.com/guguqi520/viralquiz-ai/actions/runs/48740956986) | Success at the same source |
+| [Android build 48740957167](https://github.com/guguqi520/viralquiz-ai/actions/runs/48740957167) | Success at the same source; not the uploaded 10002 binary |
+| [Android emulator 48740956989](https://github.com/guguqi520/viralquiz-ai/actions/runs/48740956989) | Success at the same source; does not establish account login or billing |
+
+## Private curriculum dependency — corrected state
+
+The retained private archive is **not merely an unfinished author draft**. Its README, installation record and post-import verification describe the completed reviewed bilingual pack and installed backend, while the earlier preflight's `database_import_performed: false` describes an earlier stage.
+
+The archive `ViralQuiz_60_Course_Questions_Reviewed_20261211_PRIVATE.zip` is 746,729 bytes, SHA-256 `cb874d1c9c6e4d933254763fb2fcc1d5a3c017805d14f790e577f519461e6d33`. All 71 files listed by its archive manifest matched their declared SHA-256; the archive has 72 entries including the manifest.
+
+Retained `production_after_import.json` records six enabled units, 60 review receipts, 60 mappings, five guided and five checkpoint questions in every unit, exact reviewed receipts, EN/ZH availability only, and preserved earlier inventory hashes and policy. This review inspected that retained evidence; it did not independently rerun a production database query. The separate disposable-database record reports 120 bilingual get/answer pairs across 24 rounds and explicitly does not claim a production paid-account flow.
+
+Do not import the same batch again, copy the archive into public assets, or treat its historic unreviewed author-state field as current deployment state. The retained import transaction is historical evidence, not an instruction to execute it. Paid question payloads, answers and raw evidence remain outside this repository and all mobile bundles.
+
+## Integration sequence and ownership
+
+1. Preserve signed 10002, its upload identity and original build receipt unchanged. Append deployment observations only to release records.
+2. Before another Premium change, refresh main and compare exact source. Changes already merged through PR #168 are an existing dependency, not a branch to merge a second time.
+3. Keep unfinished iOS or Premium work isolated until its owner supplies an exact diff, applicable verification, language/content availability, and readiness review. Do not auto-merge an unfinished thread.
+4. For a later Android package, choose a new unused version code, build from the approved commit, verify the actual packaged training assets, and verify that the next release is within the user-authorized track and scope. Production remains closed unless explicitly authorized and supported by acceptance evidence.
+5. For ordinary-account QA, use the authorized normal login route and record actual login/gameplay results. Do not inject an identity, entitlement or receipt, and keep account secrets out of files and logs.
+6. iOS preparation is owned by the iOS build and store-readiness lanes. Their planned changes must preserve Android defaults, exclude private content, keep purchase capability honest, and be reviewed before CI dispatch or submission. Active isolated work includes an iOS-specific overlay/simulator lane, exact `capacitor://localhost` origin acceptance in three APIs, and an authenticated deletion-request queue with constrained manual fulfillment. None is recorded as merged/deployed by this snapshot. Existing iOS StoreKit source is catalog-only with purchases rejected; Apple server reader helpers alone are not a complete purchase/entitlement path.
+
