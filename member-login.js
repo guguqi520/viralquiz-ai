@@ -6,9 +6,18 @@ const $=id=>document.getElementById(id);
 let lang="en";try{lang=localStorage.getItem("vq2lang")==="1"?"zh":"en"}catch{}
 let email="",token="",refresh="",lastStatus=null,active=null,isBusy=false,sendAfter=0,cooldownTimer=null,profileGeneration=0;
 try{sendAfter=Math.min(Date.now()+60000,Number(sessionStorage.getItem("vq_otp_send_after"))||0)}catch{}
-const t=(en,zh)=>lang==="zh"?zh:en;
+const t=(en,zh)=>typeof VQLocale!=="undefined"?VQLocale.t(en,zh):(lang==="zh"?zh:en);
+const pm=(key,vars={})=>typeof VQLocale!=="undefined"?VQLocale.message("pages."+key,vars):key;
+// Native validation bubbles must use the selected site language as well.
+function validationMessage(input,en,zh){
+ const clear=()=>input.setCustomValidity?.("");
+ input.oninput=clear;input.onchange=clear;
+ input.oninvalid=()=>input.setCustomValidity?.(t(en,zh));
+}
+validationMessage($("email"),"Enter a valid email address.","请输入有效的邮箱地址。");
+validationMessage($("code"),"Enter the numeric code from your latest sign-in email.","请输入最新登录邮件中的数字验证码。");
 // Return URLs only select presentation. Payment and access remain server facts.
-const purchasePlans={general_pass_3d:["3-Day Pass — A$2.99 once","三天通行证 — A$2.99 一次性付款"],general_premium_monthly:["Premium Monthly — A$9.99 per month, renews until cancelled","Premium 月付 — A$9.99/月，自动续费直至取消"],general_premium_annual:["Premium Annual — A$79.99 per year, renews until cancelled","Premium 年付 — A$79.99/年，自动续费直至取消"]};
+const purchasePlans={general_pass_3d:["3-Day Pass — A$2.99 once","三天通行证 — A$2.99 一次性付款"],general_premium_monthly:["Premium Monthly — A$9.99 per month, renews until cancelled","会员月付 — A$9.99/月，自动续费直至取消"],general_premium_annual:["Premium Annual — A$79.99 per year, renews until cancelled","会员年付 — A$79.99/年，自动续费直至取消"]};
 let selectedPlan=null,checkoutReturned=false,continuePath="index.html";
 try{
  const params=new URL(window.location.href).searchParams;
@@ -26,20 +35,22 @@ function purchaseContext(){
  if(checkoutReturned){
   $("checkout-return-note").classList.toggle("hidden",false);
   $("checkout-return-note").textContent=active===true?
-   t("Your Premium access is verified. You can open Premium challenges below.","Premium 权限已核实，可从下方进入挑战。"):
+   t("Your Premium access is verified. You can open Premium challenges below.","会员权限已核实，可从下方进入挑战。"):
    t("Returned from Stripe. Your membership is checked with the server after sign-in. Payment confirmation can take a moment; use Refresh status if access is not active yet. Do not purchase again to unlock access. Contact viralquizai@gmail.com if you need help.","已从 Stripe 返回。登录后会向服务器查询会员权限。付款确认可能需要一点时间；如果尚未激活，请点击刷新状态，不要重复购买以尝试解锁。如需帮助，请联系 viralquizai@gmail.com。");
  }
 }
 function language(){
- document.documentElement.lang=lang==="zh"?"zh-CN":"en";
+ document.documentElement.lang=typeof VQLocale!=="undefined"?VQLocale.get():(lang==="zh"?"zh-CN":"en");
  document.title=t("Player Sign-in | ViralQuiz AI","玩家登录 | ViralQuiz AI");
- document.querySelectorAll("[data-en][data-zh]").forEach(el=>el.textContent=el.dataset[lang]);
+ document.querySelectorAll("[data-en][data-zh]").forEach(el=>el.textContent=t(el.dataset.en,el.dataset.zh));
+ if(typeof VQLocale!=="undefined")VQLocale.apply();
  $("language").textContent=lang==="zh"?"English":"中文";
  status();membership();purchaseContext();cooldown();
- $("continue-play").href=continuePath;
- if(continuePath==="player-insights.html")$("continue-play").textContent=t("Open player insights →","打开玩家统计后台 →");
+ $("continue-play").href=typeof VQLocale!=="undefined"?VQLocale.withLocale(continuePath):continuePath;
+ $("continue-play").textContent=t("Continue to your game →","继续游戏 →");
+ if(continuePath.split("?")[0]==="player-insights.html")$("continue-play").textContent=t("Open player insights →","打开玩家统计后台 →");
  $("code-destination").textContent=email?t("Code requested for: ","验证码已请求发送至：")+email:"";
- document.querySelectorAll(".player-category-label").forEach(node=>node.textContent=preferenceCategories[node.dataset.category][lang==="zh"?1:0]);
+ document.querySelectorAll(".player-category-label").forEach(node=>node.textContent=t(...preferenceCategories[node.dataset.category]));
 }
 function status(){
  $("status").textContent=lastStatus?t(lastStatus[0],lastStatus[1]):"";
@@ -49,7 +60,7 @@ function membership(){
  $("membership-status").textContent=active===true?t("Active","有效"):t("Not active","未激活");
  $("membership-note").textContent=active===true?
  t("Access is verified by the server. Your available puzzles depend on publication status.","权限已由服务器核实，可玩的题目取决于发布状态。"):
- t("No active Premium access has been verified for this account. Choose a plan or refresh after payment confirmation. Signing in will not charge you.","此账户尚未核实有效 Premium 权限。请选择套餐，或在付款确认后刷新状态。登录不会扣款。");
+ t("No active Premium access has been verified for this account. Choose a plan or refresh after payment confirmation. Signing in will not charge you.","此账户尚未核实有效 会员权限。请选择套餐，或在付款确认后刷新状态。登录不会扣款。");
  purchaseContext();
 }
 function show(id){["request","verify","account"].forEach(name=>$(name).classList.toggle("hidden",name!==id));}
@@ -57,7 +68,7 @@ function busy(v){isBusy=v;["confirm","back","logout","refresh-membership","manag
 function cooldown(){
  const seconds=Math.max(0,Math.ceil((sendAfter-Date.now())/1000));
  $("send").disabled=isBusy||seconds>0;$("resend").disabled=isBusy||seconds>0;
- $("resend").textContent=seconds>0?t("Resend in "+seconds+"s","等待 "+seconds+" 秒后重发"):t("Resend code","重新发送验证码");
+ $("resend").textContent=seconds>0?(typeof VQLocale!=="undefined"?pm("resendSeconds",{seconds}):t("Resend in "+seconds+"s","等待 "+seconds+" 秒后重发")):t("Resend code","重新发送验证码");
  $("resend-note").textContent=seconds>0?t("Please wait before requesting another code. Use only the latest email.","再次发送前请稍候，并使用最新一封邮件中的验证码。"):"";
  if(seconds>0&&!cooldownTimer)cooldownTimer=setTimeout(()=>{cooldownTimer=null;cooldown()},1000);
 }
@@ -66,7 +77,8 @@ async function call(path,method,body,bearer){
  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);
  try{
   const r=await fetch(API+path,{method,cache:"no-store",credentials:"omit",redirect:"error",referrerPolicy:"no-referrer",signal:controller.signal,
-   headers:{"apikey":PUB,"Content-Type":"application/json",...(bearer?{"Authorization":"Bearer "+bearer}:{})},
+   headers:{"apikey":PUB,"Content-Type":"application/json",...(bearer?{"Authorization":"Bearer "+bearer}:{}),
+    ...(path==="/functions/v1/general-live-customer-portal"&&typeof VQLocale!=="undefined"?{"Accept-Language":VQLocale.get()}:{})},
    ...(body!==null?{body:JSON.stringify(body)}:{})});
   const data=await r.json().catch(()=>({}));
   if(!r.ok){const error=Error(data.error_description||data.message||data.reason||"request_failed");error.status=r.status;throw error;}
@@ -104,11 +116,11 @@ async function refreshMembership(){
  $("refresh-membership").disabled=true;
  try{
   let r;
-  try{r=await call("/functions/v1/general-premium-game","POST",{action:"list"},token)}
+  try{r=await call("/functions/v1/general-premium-game","POST",{action:"list",...(typeof VQLocale!=="undefined"?{locale:VQLocale.get()}:{})},token)}
   catch(error){
    if(error?.status!==401)throw error;
    const renewed=await renewSession();
-   r=await call("/functions/v1/general-premium-game","POST",{action:"list"},renewed);
+   r=await call("/functions/v1/general-premium-game","POST",{action:"list",...(typeof VQLocale!=="undefined"?{locale:VQLocale.get()}:{})},renewed);
   }
   active=r.ok===true;
  }catch{
@@ -154,7 +166,7 @@ $("verify").onsubmit=async e=>{
 };
 $("back").onclick=()=>{email="";$("code").value="";show("request");inform("","")};
 const preferenceCategories={logic:["Logic","逻辑推理"],trivia:["Trivia","知识问答"],visual:["Visual","观察挑战"],featured:["Riddles","精选谜题"],ai:["Brain Blitz","脑力暴击"],memory:["Memory","记忆挑战"],reflex:["Reaction","反应挑战"],fortune:["Mystery doors","神秘门后"]};
-$("category-preferences").innerHTML=Object.entries(preferenceCategories).map(([id,labels])=>'<label class="check"><input type="checkbox" class="player-category-choice" value="'+id+'"><span class="player-category-label" data-category="'+id+'">'+labels[lang==="zh"?1:0]+'</span></label>').join("");
+$("category-preferences").innerHTML=Object.entries(preferenceCategories).map(([id,labels])=>'<label class="check"><input type="checkbox" class="player-category-choice" value="'+id+'"><span class="player-category-label" data-category="'+id+'">'+t(...labels)+'</span></label>').join("");
 async function profileCall(action,values={}){
  const generation=profileGeneration,original=token,originalRefresh=refresh;
  if(!original)throw Error("login_required");

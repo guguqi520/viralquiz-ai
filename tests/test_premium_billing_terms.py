@@ -1,6 +1,7 @@
 """Released Premium consumer disclosures and server-authorized checkout boundary."""
 from pathlib import Path
 from html.parser import HTMLParser
+from urllib.parse import urlsplit
 import json
 import unittest
 
@@ -17,16 +18,32 @@ class Links(HTMLParser):
     def __init__(self):
         super().__init__()
         self.hrefs=[]
+        self.metas=[]
+        self.scripts=[]
+        self.inline_scripts=[]
+        self.in_script=False
     def handle_starttag(self, tag, attrs):
         a=dict(attrs)
         if tag=="a" and "href" in a:
             self.hrefs.append(a["href"])
+        if tag=="meta":
+            self.metas.append(a)
+        if tag=="script":
+            self.scripts.append(a.get("src", ""))
+            self.in_script=True
+    def handle_endtag(self, tag):
+        if tag=="script":
+            self.in_script=False
+    def handle_data(self, data):
+        if self.in_script and data.strip():
+            self.inline_scripts.append(data)
 
 class ConsumerBillingTermsTests(unittest.TestCase):
     def test_public_billing_disclosures_are_present_and_linked(self):
         self.assertTrue(build_site.public_file(ROOT/"premium-billing-terms.html"))
         self.assertIn("premium-billing-terms.html",build_site.VERIFY_FILES)
-        self.assertIn('name="robots" content="noindex,follow"',TERMS)
+        page=Links(); page.feed(TERMS)
+        self.assertTrue(any(m.get('name')=='robots' and m.get('content')=='noindex,follow' for m in page.metas))
         self.assertIn("Review your price and renewal terms before paying.",TERMS)
         self.assertIn("A$2.99",TERMS)
         self.assertIn("A$9.99 per month",TERMS)
@@ -65,7 +82,11 @@ class ConsumerBillingTermsTests(unittest.TestCase):
             with self.subTest(word=word):
                 self.assertNotIn(word,TERMS)
         self.assertNotIn("<form",TERMS.lower())
-        self.assertNotIn("<script",TERMS.lower())
+        page=Links(); page.feed(TERMS)
+        self.assertFalse(page.inline_scripts, 'Billing terms must not execute inline payment code')
+        self.assertEqual({urlsplit(src).path for src in page.scripts},
+                         {'i18n.js', 'i18n-core.js', 'i18n-pages.js'})
+        self.assertTrue(all(not urlsplit(src).scheme and not urlsplit(src).netloc for src in page.scripts))
         self.assertNotIn("prelaunch",TERMS.lower())
         self.assertNotIn("purchases remain unavailable",TERMS.lower())
         self.assertIn("browser payment-success redirect alone never grants access",TERMS)

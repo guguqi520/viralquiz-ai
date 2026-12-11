@@ -8,7 +8,7 @@ function sEl(tag,text,cls){let e=document.createElement(tag);if(text!=null)e.tex
 function sBtn(text,fn,cls){let e=sEl('button',text,cls);e.type='button';e.onclick=fn;return e}
 function sBox(){document.body.classList.add('social-play');app.replaceChildren();let e=sEl('section',null,'social-box');app.append(e);return e}
 function sError(){let e=sBox();e.append(sEl('h2',t('This question is unavailable','此题暂不可用')),sBtn(t('All quizzes','返回题库'),()=>location.href=location.pathname));}
-function sUrl(card){let u=new URL(location.href);u.search='';u.searchParams.set('play','1');u.searchParams.set('quiz',sState.type);u.searchParams.set('q',String(card.index));return u.href}
+function sUrl(card){let u=new URL(location.href);u.search='';u.searchParams.set('play','1');u.searchParams.set('quiz',sState.type);u.searchParams.set('q',String(card.index));u.searchParams.set('lang',VQLocale.get());return u.href}
 function sRows(type,rows){
  if(!rows.length)return sError();
  let q=sParams.get('q'),n=0;
@@ -16,7 +16,7 @@ function sRows(type,rows){
  if(n<0||n>=rows.length)return sError();
  sState.type=type;sState.questions=Array.from({length:Math.min(5,rows.length)},(_,i)=>rows[(n+i)%rows.length]);sState.at=0;sState.score=0;sState.selected=-1;if(typeof VQPlayer!=="undefined")VQPlayer.begin(type,"home",sState.questions.length);sRender();
 }
-function sLegacy(q,i){return {index:i,question:[q[0],q[1]],options:q[2].map(v=>{let p=v.split('|');return [p[0],p[1]||p[0]]}),correct:q[3],explanation:typeof q[4]==='string'?q[4].split('|'):null}}
+function sLegacy(q,i){return {index:i,question:[q[0],q[1]],options:q[2].map(v=>{let p=v.split('|');return [p[0],p[1]||p[0]]}),correct:q[3],explanation:typeof q.explanation==='string'?[q.explanation,q.explanation]:typeof q[4]==='string'?q[4].split('|'):null}}
 async function sInit(){
  if(!sWanted())return false;
  if(typeof VQPlayer!=="undefined"&&!VQPlayer.require(()=>sInit(),location.href))return false;
@@ -24,7 +24,8 @@ async function sInit(){
  const box=sBox();box.append(sEl('p',t('Loading questions…','正在加载题目…')));
  try{
   let rows;
-  if(type==='aidaily'){let x=await dailyLoad(true);rows=x?.general||[]}
+  if(typeof VQLocale!=='undefined'&&VQLocale.isExtended()){rows=type==='personality'?[]:VQLocalQuestions.list(VQLocale.get(),type);}
+  else if(type==='aidaily'){let x=await dailyLoad(true);rows=x?.general||[]}
   else if(type==='ai'){let r=await fetch('ai-questions.json',{cache:'no-cache'});let x=await r.json();rows=x.questions.filter(aiValid)}
   else if(type==='daily')rows=data.filter(g=>g.id!=='personality').flatMap(g=>g.q);
   else rows=data.find(g=>g.id===type)?.q||[];

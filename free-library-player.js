@@ -46,7 +46,10 @@ const copy={
  another:["Pick your next challenge.","换个对手试试？"],
  waiting:["Questions per round","每局题量"]
 };
-const tx=k=>copy[k][lang];
+const localeCode=()=>typeof VQLocale!=="undefined"?VQLocale.get():(lang?"zh-CN":"en");
+const extended=()=>!["en","zh-CN"].includes(localeCode());
+const pair=values=>typeof VQLocale!=="undefined"?VQLocale.t(values[0],values[1]):values[lang];
+const tx=k=>pair(copy[k]);
 const status=text=>{byId("message").textContent=text};
 const show=(id,value)=>{byId(id).hidden=!value};
 const shuffle=input=>{const arr=[...input];for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}return arr;};
@@ -54,14 +57,14 @@ let lang=0,roundSize=5,manifest=null,category=null,bank=[],round=[],n=0,score=0,
 let shardQueue=[],shardCursor=0,loadingRound=false;
 const history=new Map();
 // Anonymous, on-device-only question IDs; no answer details or personal profile.
-const seenKey=categoryId=>"vqFreeSeenV1:"+categoryId;
+const seenKey=categoryId=>"vqFreeSeenV1:"+categoryId+(extended()?":"+localeCode():"");
 function seenFor(categoryId){
  if(history.has(categoryId))return history.get(categoryId);
  let saved=[];
  try{
   const data=JSON.parse(localStorage.getItem(seenKey(categoryId))||"[]");
   if(Array.isArray(data))saved=data.filter(id=>typeof id==="string"&&
-    id.startsWith(categoryId+"-")&&id.length<90).slice(-15000);
+    (extended()?id.includes(localeCode()):id.startsWith(categoryId+"-"))&&id.length<140).slice(-15000);
  }catch{}
  const seen=new Set(saved);history.set(categoryId,seen);return seen;
 }
@@ -104,9 +107,9 @@ function updateCategories(){
   const spec=manifest.categories[key];
   const button=document.createElement("button");button.type="button";button.className="category";
   button.setAttribute("data-category",key);
-  const name=document.createElement("b");name.textContent=labels[key][lang];
+  const name=document.createElement("b");name.textContent=pair(labels[key]);
   const total=document.createElement("span");
-  total.textContent=categoryDescriptions[key][lang];
+  total.textContent=pair(categoryDescriptions[key]);
   button.append(name,total);button.addEventListener("click",()=>openCategory(key));list.append(button);
  }
  show("category-list",true);
@@ -120,8 +123,8 @@ function setRound(count){
  updateCategories();
 }
 function translate(){
- lang=1-lang;
- if(document.documentElement)document.documentElement.lang=lang?"zh-CN":"en";
+ lang=typeof VQLocale!=="undefined"?(VQLocale.get()==="zh-CN"?1:0):1-lang;
+ if(document.documentElement)document.documentElement.lang=localeCode();
  byId("language").textContent=lang?"English":"中文";
  byId("page-heading").textContent=tx("heading");
  byId("page-intro").textContent=tx("intro");
@@ -173,9 +176,15 @@ async function openCategory(key){
  const version=++loadId;
  stopClock();show("quiz",false);show("result",false);
  category=key;bank=[];shardCursor=0;
- status(tx("opening")+labels[key][lang]+"…");
+ status(tx("opening")+pair(labels[key])+"…");
  try{
   const spec=manifest.categories[key];
+  if(extended()){
+   if(typeof VQLocalQuestions==="undefined")throw Error("translation_unavailable");
+   bank=VQLocalQuestions.getRows(localeCode(),key);
+   if(!bank.length||!bank.every(row=>row.free_only===true&&row.question?.locale===localeCode()&&validQuestion(row.question)))throw Error("translation_unavailable");
+   shardQueue=[];await deal(version);if(version===loadId)status(tx("available"));return;
+  }
   if(!Array.isArray(spec.shards)||spec.shards.length<1||spec.shards.length>1500||
      spec.shards.reduce((sum,item)=>sum+item.count,0)!==spec.question_count)
     throw Error("Invalid Free manifest");
@@ -229,7 +238,7 @@ function startQuestion(){
 }
 function draw(){
  const q=round[n].question;
- byId("progress").textContent=(n+1)+"/"+round.length+" · "+labels[category][lang];
+ byId("progress").textContent=(n+1)+"/"+round.length+" · "+pair(labels[category]);
  byId("progress-bar").style.width=(((n+1)/round.length)*100)+"%";
  byId("question").textContent=q[lang];
  const node=byId("choices");node.replaceChildren();
@@ -274,6 +283,20 @@ function renderResult(){
 async function load(){
  if(typeof window!=="undefined"&&!window.VQPlayer){status(tx("loadFailed"));return;}
  try{
+  if(extended()){
+   if(typeof VQLocalQuestions==="undefined")throw Error("translation_unavailable");
+   manifest={categories:{}};
+   for(const key of Object.keys(labels)){
+    const count=VQLocalQuestions.count(localeCode(),key);
+    if(count>=5)manifest.categories[key]={question_count:count,shards:[]};
+   }
+   if(!Object.keys(manifest.categories).length)throw Error("translation_unavailable");
+   updateCategories();status(tx("available"));
+   const params=new URLSearchParams(location.search),key=params.get("category"),size=Number(params.get("size"));
+   if([5,10,20].includes(size))setRound(size);
+   if(categoryPattern.test(key)&&manifest.categories[key])void openCategory(key);
+   return;
+  }
   const obj=decode(await fetchBytes(root+"manifest.json",85000));
   if(obj.schema_version!==1||obj.status!=="PUBLIC_ONLY_CATALOG_STAGE_NOT_DEPLOYED"||
       obj.audience!=="free"||obj.contains_premium!==false||obj.contains_adult!==false||
@@ -297,5 +320,6 @@ byId("next").addEventListener("click",advance);
 byId("more").addEventListener("click",()=>deal());
 byId("return").addEventListener("click",()=>{stopClock();show("result",false);status(tx("another"));byId("page-heading").focus?.()});
 document.querySelectorAll(".round-size").forEach(b=>b.addEventListener("click",()=>setRound(Number(b.dataset.count))));
+if(typeof VQLocale!=="undefined")translate();
 load();
 })();

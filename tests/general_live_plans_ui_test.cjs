@@ -5,7 +5,7 @@ const source=fs.readFileSync("general-live-plans.js","utf8");
 const SESSION="viralquiz_auth_tab_session";
 const ids=["general_pass_3d","general_premium_monthly","general_premium_annual"];
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
-function fixture({loggedIn=true,query="",authStatuses=[],checkoutStatus=200,response={},url="https://checkout.stripe.com/c/pay/cs_live_example123#opaque",networkError=false}={}){
+function fixture({loggedIn=true,query="",authStatuses=[],checkoutStatus=200,response={},url="https://checkout.stripe.com/c/pay/cs_live_example123#opaque",networkError=false,locale=null}={}){
  const nodes=new Map(),storage=new Map(),calls=[],navigations=[];
  if(loggedIn)storage.set(SESSION,JSON.stringify({token:"old.jwt.token",refresh:"stored-refresh-token"}));
  function element(id){
@@ -36,6 +36,7 @@ function fixture({loggedIn=true,query="",authStatuses=[],checkoutStatus=200,resp
    {ok:false,reason:"blocked",...response}};
  };
  const context=vm.createContext({document,fetch,URL,AbortController,setTimeout,clearTimeout,console,
+  ...(locale?{VQLocale:{get:()=>locale,message:key=>key,t:en=>en}}:{}),
   window:{location:{href:"https://playviralquiz.com/plans.html"+query,assign:url=>navigations.push(url)}},
   sessionStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)}});
  vm.runInContext(source,context,{timeout:2000});
@@ -53,6 +54,13 @@ function fixture({loggedIn=true,query="",authStatuses=[],checkoutStatus=200,resp
   assert.equal(f.el("checkout-submit").disabled,true);
   f.accept();await f.submit();assert.equal(f.calls.length,0);
   assert.equal(f.el("sign-in-link").href,"member-login.html?plan=general_premium_annual");
+ }
+ for(const locale of ["en","zh-CN","es","pt-BR","ja","de","fr"]){
+  const f=fixture({locale});await f.ready();f.accept();await f.submit();
+  assert.equal(f.checkoutCalls().length,1);
+  assert.equal(f.checkoutCalls()[0].options.headers["Accept-Language"],undefined,"Checkout creation stays independent of presentation language");
+  assert.deepEqual(JSON.parse(f.checkoutCalls()[0].options.body),{plan_id:ids[0]});
+  assert(f.calls.filter(call=>call.url.endsWith("/auth/v1/user")).every(call=>call.options.headers["Accept-Language"]===undefined));
  }
  for(const plan of ids){
   const f=fixture();await f.ready();

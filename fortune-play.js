@@ -27,6 +27,7 @@ function chooseFive(mode){
  return take;
 }
 function start(mode){
+ if(typeof VQLocale!=="undefined"&&VQLocale.isExtended())return localizedUnavailable();
  if(mode!=="doors"&&mode!=="luck")return;
  if(typeof VQPlayer!=="undefined"&&!VQPlayer.require(()=>start(mode),VQPlayer.route("fortune-"+mode)))return;
  category=mode;questions=chooseFive(mode);step=0;chosen=-1;outcomes=[];finished=false;ending=null;

@@ -17,7 +17,7 @@ const PLANS={
 };
 const scope={content_bank:'general_content',environment:'live',adult_access:'false'};
 async function fixture(options={}){
- const plan=options.plan??'general_pass_3d',info=PLANS[plan],trace=[],created=[],cache=new Map();
+ const plan=options.plan??'general_pass_3d',info=PLANS[plan],trace=[],created=[],cache=new Map(),payloads=new Map();
  const expires=Math.floor(Date.now()/1000)+23*3600;
  let attempt=ATTEMPT,known=!!options.existing,expired=false;
  const customer={id:'cus_Fixture',object:'customer',livemode:true,
@@ -49,11 +49,14 @@ async function fixture(options={}){
   subscriptions:{list:async()=>({has_more:false,data:options.subscription?[{
    id:'sub_Fixture',livemode:true,customer:customer.id,status:options.subscription}]:[]})},
   checkout:{sessions:{
-   list:async()=>{trace.push('session.list');return {has_more:!!options.truncated,data:stored?[stored]:[]};},
+   list:async()=>{trace.push('session.list');return {has_more:!!options.truncated,data:stored&&!(options.hideFirstRecovery&&created.length===1)?[stored]:[]};},
    retrieve:async id=>{trace.push('session.retrieve');assert.equal(id,stored.id);return structuredClone(stored);},
    listLineItems:async()=>({has_more:false,data:[{quantity:1,price:{id:info.price}}]}),
    create:async(params,request)=>{
     trace.push('session.create');created.push({params,request});
+    const serialized=JSON.stringify(params);
+    if(payloads.has(request.idempotencyKey))assert.equal(serialized,payloads.get(request.idempotencyKey),'Stripe rejects a changed creation payload under the same idempotency key');
+    else payloads.set(request.idempotencyKey,serialized);
     if(!cache.has(request.idempotencyKey)){
      stored=makeSession({...options.session,id:expired?'cs_live_Next':'cs_live_Fixture',
       ...(expired?{status:'open',payment_status:'unpaid'}:{}),
@@ -61,6 +64,7 @@ async function fixture(options={}){
       url:expired?'https://checkout.stripe.com/c/pay/cs_live_Fixture':options.session?.url??'https://checkout.stripe.com/c/pay/cs_live_Fixture'});
      cache.set(request.idempotencyKey,structuredClone(stored));
     }
+    if(options.loseFirstCreateResponse&&created.length===1)throw Error('Simulated lost Stripe response after successful creation');
     return structuredClone(cache.get(request.idempotencyKey));
    },
   }},
@@ -106,9 +110,9 @@ async function fixture(options={}){
   return mod;
  }
  await (await load(resolve(ROOT,'index.ts'))).evaluate();
- const call=async()=>{
+ const call=async(extraHeaders={})=>{
   const result=await handler(new Request(BASE+'/functions/v1/general-live-checkout',{method:'POST',
-   headers:{origin:ORIGIN,authorization:'Bearer offline.fixture.token', 'content-type':'application/json'},
+   headers:{origin:ORIGIN,authorization:'Bearer offline.fixture.token', 'content-type':'application/json',...options.requestHeaders,...extraHeaders},
    body:JSON.stringify(options.body??{plan_id:plan})}));
   return {status:result.status,body:await result.json()};
  };
@@ -131,6 +135,28 @@ async function run(){
   assert.ok(f.trace.indexOf('vq_live_public_checkout_control_v1:save')>f.trace.indexOf('session.create'));
   count++;
  }
+ const localeMap={en:'en','zh-CN':'zh',es:'es','pt-BR':'pt-BR',ja:'ja',de:'de',fr:'fr'};
+ for(const [site,stripe] of Object.entries(localeMap)){
+  const f=await fixture({requestHeaders:{'Accept-Language':site}}),r=await f.call();
+  assert.equal(r.status,200);assert.equal(f.created.length,1);
+  assert.equal(f.created[0].params.locale,undefined,'Website language cannot change immutable Checkout creation parameters');
+  assert.equal(f.created[0].request.idempotencyKey,'vq-public-checkout-'+ATTEMPT+'-inclusive-tax-v1');
+  assert.equal(f.created[0].params.line_items[0].price,PLANS.general_pass_3d.price);count++;
+ }
+ for(const value of ['auto','en-US,en;q=0.9','__proto__','fr;price=1']){
+  const f=await fixture({requestHeaders:{'Accept-Language':value}}),r=await f.call();
+  assert.equal(r.status,200);assert.equal(f.created[0].params.locale,undefined);count++;
+ }
+ const unchanged=await fixture({existing:true,session:{locale:'de'},requestHeaders:{'Accept-Language':'ja'}});
+ assert.equal((await unchanged.call()).status,200);assert.equal(unchanged.created.length,0,'Changing language never replaces a pending Checkout');count++;
+ const uncertain=await fixture({loseFirstCreateResponse:true,hideFirstRecovery:true});
+ assert.equal((await uncertain.call({'Accept-Language':'fr'})).status,503);
+ const recoveredLanguageChange=await uncertain.call({'Accept-Language':'ja'});
+ assert.equal(recoveredLanguageChange.status,200,'A language change after a lost response must still replay the original creation safely');
+ assert.equal(uncertain.created.length,2);assert.equal(uncertain.cache.size,1);
+ assert.deepEqual(uncertain.created[0],uncertain.created[1],'Creation payload and idempotency key must both stay identical');count++;
+ const extraLocale=await fixture({body:{plan_id:'general_pass_3d',locale:'es'}});
+ assert.equal((await extraLocale.call()).status,400);assert.equal(extraLocale.created.length,0,'The plan-only body stays strict');count++;
  const cases=[
   ['authorization revoked',{launch:{operator_launch_authorized:false}},503],
   ['sales paused',{launch:{checkout_authorized:false}},503],

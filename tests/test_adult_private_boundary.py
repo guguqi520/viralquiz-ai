@@ -3,6 +3,7 @@ from pathlib import Path
 import json
 import unittest
 import build_site
+from tests.html_assertions import DocumentElements
 
 ROOT = Path(__file__).resolve().parents[1]
 LEGACY = ("adult.js","adult-bank.js","adult-art.js","adult.css",
@@ -37,8 +38,12 @@ class RetiredContentBoundaryTests(unittest.TestCase):
         page=(ROOT/"premium-library.html").read_text(encoding="utf-8")
         script=(ROOT/"premium-library.js").read_text(encoding="utf-8")
         plans=(ROOT/"plans.html").read_text(encoding="utf-8")
-        self.assertIn('id="locked"',page)
-        self.assertIn('id="courses" class="hidden"',page)
+        document=DocumentElements(page)
+        _,locked=document.by_id("locked")
+        _,courses=document.by_id("courses")
+        self.assertNotIn("hidden",locked.get("class","").split())
+        self.assertNotIn("hidden",locked)
+        self.assertIn("hidden",courses.get("class","").split())
         self.assertIn("general-premium-game",script)
         self.assertIn("general-live-plans.js",plans)
         self.assertNotIn("createCheckoutSession(",plans)

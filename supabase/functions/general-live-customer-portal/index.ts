@@ -12,6 +12,12 @@ const BASE="https://trfnodkchvztuomvvtkm.supabase.co";
 const PUB="sb_publishable_y7LQ7UOlEN2Iwi_PD_7stg_julwZr0i";
 // An independently verified Live Stripe configuration, not a secret or input.
 const PORTAL_CONFIG="bpc_1Ul6FD6Y3OnFo1tHbZFVvrke";
+// Presentation only; the action-only body and verified subscriber scope stay exact.
+const STRIPE_LOCALES={en:"en","zh-CN":"zh",es:"es","pt-BR":"pt-BR",ja:"ja",de:"de",fr:"fr"} as const;
+function stripeLocale(req:Request){
+ const selected=req.headers.get("accept-language")??"";
+ return Object.hasOwn(STRIPE_LOCALES,selected)?STRIPE_LOCALES[selected as keyof typeof STRIPE_LOCALES]:undefined;
+}
 const UUID=/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
 const HEADERS={
  "Content-Type":"application/json","Cache-Control":"private, no-store",
@@ -135,8 +141,10 @@ Deno.serve(async req=>{
   if(!validPortalConfig(config,configId))
     return reply(503,"portal_cancellation_configuration_invalid");
   // Creates an ephemeral management session, never a new paid subscription.
+  const locale=stripeLocale(req);
   const session=await stripe.billingPortal.sessions.create({
-   customer:customerId,configuration:configId,return_url:ORIGIN+"/member-login.html"
+   customer:customerId,configuration:configId,return_url:ORIGIN+"/member-login.html",
+   ...(locale?{locale}:{})
   });
   const url=validPortalUrl(session,customerId,configId);
   if(!url)return reply(503,"portal_session_unverified");

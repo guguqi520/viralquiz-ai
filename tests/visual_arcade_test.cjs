@@ -55,8 +55,7 @@ assert.equal(ctx.mode,"visualArcadeResult");
 assert(render.innerHTML.includes("5/5"));
 arcade.renderResult();
 assert(render.innerHTML.includes("5/5"),"Language rerender must preserve the result.");
-assert(html.includes("mode==='visualArcade'?VQVisualArcade.relabel()"));
-assert(html.includes("mode==='visualArcadeResult'?VQVisualArcade.renderResult()"));
+require("./locale_surface_test.cjs").assertSharedLocaleReload({from:"en",to:"zh-CN",quiz:"visual-arcade"});
 assert(source.includes("Math.random()*(i+1)"),"Unbiased Fisher-Yates shuffle expected.");
 const seen=new Set();
 for(let round=0;round<2;round++){

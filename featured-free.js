@@ -1535,6 +1535,7 @@ const FREE_FEATURED_EXPLANATIONS = new Map([
   ]
 ]);
 function featuredFreeExplanation(question,language){
+  if(typeof VQLocale!=="undefined"&&VQLocale.isExtended())return question?.locale===VQLocale.get()&&typeof question.explanation==="string"?question.explanation:"";
   return FREE_FEATURED_EXPLANATIONS.get(question?.[0])?.[language] || '';
 }
 

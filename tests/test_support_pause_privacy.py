@@ -1,7 +1,9 @@
 """Optional one-time support stays separate from authenticated Premium purchases."""
 import json
 from pathlib import Path
+import subprocess
 import unittest
+from tests.html_assertions import DocumentElements
 
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -24,9 +26,21 @@ class OptionalSupportPrivacyTest(unittest.TestCase):
         self.assertIn("do not provide Premium access, goods or any additional benefits",policy)
         self.assertIn("they do not start a subscription",policy)
         self.assertIn("account-bound Stripe Checkout",policy)
-        self.assertIn("一次性支持免费区 A$5",policy)
-        self.assertIn("不会开通订阅",policy)
-        self.assertIn("不提供 Premium 会员权限、商品或任何额外权益",policy)
+        document=DocumentElements(policy)
+        scripts=[attrs.get("src","").split("?")[0] for tag,attrs in document.elements if tag=="script"]
+        self.assertIn("i18n-pages.js",scripts)
+        catalog=json.loads(subprocess.check_output(["node","-e",r'''
+const fs=require("node:fs"),vm=require("node:vm");let catalog;
+const context={VQLocale:{register:(namespace,value)=>{if(namespace==="pages")catalog=value;}}};
+context.window=context;vm.runInNewContext(fs.readFileSync("i18n-pages.js","utf8"),context);
+process.stdout.write(JSON.stringify(catalog));
+'''],cwd=ROOT,text=True))
+        keys=[attrs.get("data-i18n-html") or attrs.get("data-i18n") for _,attrs in document.elements]
+        chinese=" ".join(catalog["zh-CN"][key.removeprefix("pages.")] for key in keys if key)
+        self.assertIn("自愿一次性支持5澳元",chinese)
+        self.assertIn("不会开通订阅",chinese)
+        self.assertIn("不提供高级会员权限、商品或任何额外权益",chinese)
+        self.assertIn("与账户绑定的独立 Stripe 结账页面购买",chinese)
         self.assertNotIn("A previously issued optional A$5 supporter link",policy)
         self.assertIn("Continue to secure Stripe Checkout",plans)
         self.assertIn("It gives no Premium access or additional benefits",plans)
@@ -38,7 +52,7 @@ class OptionalSupportPrivacyTest(unittest.TestCase):
         self.assertIn("The free quiz section stays free.",script)
         self.assertIn("Tips do not include Premium access or any additional benefits",script)
         self.assertIn("do not start a subscription",script)
-        self.assertIn("支持款不提供 Premium 会员权限或任何额外权益",script)
+        self.assertIn("支持款不提供会员权限或任何额外权益",script)
         self.assertNotIn("All quizzes remain free",script)
         self.assertNotIn("Sponsor a challenge",script)
         self.assertFalse(config["sponsorship"]["enabled"])

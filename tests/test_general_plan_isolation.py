@@ -5,6 +5,7 @@ import unittest
 import textwrap
 from unittest.mock import patch
 import build_site
+from tests.html_assertions import DocumentElements
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -35,8 +36,16 @@ class GeneralPlanIsolationTests(unittest.TestCase):
         for plan in ("general_pass_3d", "general_premium_monthly", "general_premium_annual"):
             self.assertIn(f'data-plan="{plan}"', html)
         self.assertIn('src="general-live-plans.js?v=1"', html)
-        self.assertIn('id="checkout-terms" required', html)
-        self.assertIn('id="checkout-submit" type="submit" disabled', html)
+        document=DocumentElements(html)
+        consent_tag,consent=document.by_id("checkout-terms")
+        submit_tag,submit=document.by_id("checkout-submit")
+        self.assertEqual(consent_tag,"input")
+        self.assertEqual(consent.get("type"),"checkbox")
+        self.assertIn("required",consent)
+        self.assertNotIn("checked",consent)
+        self.assertEqual(submit_tag,"button")
+        self.assertEqual(submit.get("type"),"submit")
+        self.assertIn("disabled",submit)
         self.assertIn('"/functions/v1/general-live-checkout"', code)
         self.assertIn('"Authorization":"Bearer "+bearer', code)
         self.assertNotIn("buy.stripe.com", html+code)

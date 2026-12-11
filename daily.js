@@ -68,6 +68,7 @@ function dailyRenderHome(){
 }
 let dailyDateRefreshInstalled=false;
 function dailyMount(){
+ if(typeof VQLocale!=="undefined"&&VQLocale.isExtended())return;
   dailyRenderHome();dailyLoad();
   if(dailyDateRefreshInstalled)return;
   dailyDateRefreshInstalled=true;
@@ -126,6 +127,7 @@ function adaptiveDailyMessage(){
  return msg[adaptiveDailyNow.signal]?.[l]||"";
 }
 function dailyFeaturedStart(){
+ if(typeof VQLocale!=="undefined"&&VQLocale.isExtended())return start("daily");
  if(typeof VQPlayer!=="undefined"&&!VQPlayer.require(()=>dailyFeaturedStart(),VQPlayer.route("daily-adaptive")))return;
  const date=dailyPerthDay();
  const groups=data.filter(g=>["logic","trivia","visual"].includes(g.id))
@@ -205,6 +207,7 @@ async function dailyPublishedAIFallback(request){
   }
 }
 async function aiDailyStart(){
+ if(typeof VQLocale!=="undefined"&&VQLocale.isExtended())return start("aidaily");
  if(typeof VQPlayer!=="undefined"&&!VQPlayer.require(()=>aiDailyStart(),VQPlayer.route("aidaily")))return;
   quizClockStop();
   const request=++aiRequest;mode='aiDailyLoading';aiDailyLoading();

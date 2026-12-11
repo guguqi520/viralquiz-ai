@@ -14,7 +14,7 @@
  function resetMeasurement(identity=null){
   round?.clock.stop();round=null;queue.length=0;accountId=identity;
  }
- const text=(en,zh)=>{try{return localStorage.getItem("vq2lang")==="1"?zh:en}catch{return en}};
+ const text=(en,zh)=>{if(typeof VQLocale!=="undefined")return VQLocale.t(en,zh);try{return localStorage.getItem("vq2lang")==="1"?zh:en}catch{return en}};
  function saved(){try{const value=JSON.parse(sessionStorage.getItem(SESSION)||"null");return value&&typeof value.token==="string"&&typeof value.refresh==="string"?value:null}catch{return null}}
  function clearIf(previous){
   const current=saved();
@@ -90,6 +90,8 @@
     if(["logic","trivia","visual","featured","ai"].includes(category))next.set("category",category);
     if(["5","10","20"].includes(size))next.set("size",size);
    }
+   const selectedLocale=url.searchParams.get("lang");
+   if(["en","zh-CN","es","pt-BR","ja","de","fr"].includes(selectedLocale))next.set("lang",selectedLocale);
    return name+(next.size?"?"+next:"");
   }catch{return null}
  }
@@ -100,7 +102,14 @@
   if(Number.isInteger(seed)&&seed>=0)query.set("seed",String(seed));
   return continuation("index.html?"+query)||"index.html";
  }
- function accountLink(next){return "member-login.html?next="+encodeURIComponent(continuation(next)||"index.html");}
+ function accountLink(next){
+  const destination=continuation(next)||"index.html";
+  if(typeof VQLocale!=="undefined"){
+   const localizedNext=VQLocale.withLocale(destination);
+   return VQLocale.withLocale("member-login.html?next="+encodeURIComponent(localizedNext));
+  }
+  return "member-login.html?next="+encodeURIComponent(destination);
+ }
  function notice(failed=false){
   let banner=document.getElementById("player-account-notice");
   if(!banner){banner=document.createElement("section");banner.id="player-account-notice";banner.className="panel";banner.setAttribute("role","status");(document.querySelector("main")||document.body).prepend(banner);}
