@@ -193,6 +193,7 @@ def apply(android: Path) -> dict:
     android_tests = app / "src/androidTest/java/com/playviralquiz/mobile"
     android_tests.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(ROOT / "native/android/ViralQuizSmokeTest.java", android_tests / "ViralQuizSmokeTest.java")
+    shutil.copyfile(ROOT / "native/android/ViralQuizAuthenticatedTest.java", android_tests / "ViralQuizAuthenticatedTest.java")
     main.write_text(source)
     tree.write(manifest, encoding="utf-8", xml_declaration=True)
     (app / "viralquiz-release.gradle").write_text(GRADLE.replace("__VERSION__", version))

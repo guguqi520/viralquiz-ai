@@ -1,0 +1,100 @@
+name: Android normal-account acceptance (manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      require_premium:
+        description: Require existing real Premium access instead of the ordinary free-account paywall
+        type: boolean
+        default: false
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: viralquiz-android-authenticated-main
+  cancel-in-progress: false
+
+jobs:
+  authenticated:
+    if: github.ref == 'refs/heads/main'
+    environment: android-qa
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Require dedicated ordinary app credentials
+        env:
+          VQ_QA_EMAIL: ${{ secrets.VQ_QA_EMAIL }}
+          VQ_QA_PASSWORD: ${{ secrets.VQ_QA_PASSWORD }}
+        run: |
+          python - <<'PY'
+          import os
+          email, password = os.environ.get('VQ_QA_EMAIL', ''), os.environ.get('VQ_QA_PASSWORD', '')
+          if not email or '@' not in email or len(email) > 254 or not password or len(password) > 1024 or '\n' in email or '\r' in email:
+              raise SystemExit('Dedicated android-qa app credentials are missing or invalid. No login was attempted.')
+          PY
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: actions/setup-java@dded0888837ed1f317902acf8a20df0ad188d165d # v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Enable Android emulator acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=/"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Provision the supported Capacitor Android SDK
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install 'cmdline-tools;23.0'
+          mv "$ANDROID_HOME/cmdline-tools/latest" "$RUNNER_TEMP/viralquiz-sdk-tools-original"
+          ln -s "$ANDROID_HOME/cmdline-tools/23.0" "$ANDROID_HOME/cmdline-tools/latest"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.0' 'build-tools;37.0.0' 'platform-tools'
+      - name: Build the bundled app and isolated authenticated test
+        working-directory: mobile
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          python prepare_app.py
+          npx --no-install cap add android
+          npx --no-install cap sync android
+          python install_play_billing.py
+          python install_android_release.py
+          cd android
+          chmod +x ./gradlew
+          ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest
+      - name: Verify normal login, a free round and real membership response
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        env:
+          VQ_QA_EMAIL: ${{ secrets.VQ_QA_EMAIL }}
+          VQ_QA_PASSWORD: ${{ secrets.VQ_QA_PASSWORD }}
+          VQ_QA_REQUIRE_PREMIUM: ${{ inputs.require_premium }}
+        with:
+          api-level: '37.0'
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: bash mobile/run_android_authenticated.sh
+      - name: Save only curated non-credential evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: viralquiz-android-authenticated-${{ github.sha }}
+          path: android-authenticated-evidence/
+          retention-days: 7
+          if-no-files-found: warn
+
+# Configure android-qa with an exact main-only branch rule before adding
+# ordinary app credentials. No PR trigger, account creation, privilege grant,
+# email-code request, Play installation or purchase is performed by this lane.
