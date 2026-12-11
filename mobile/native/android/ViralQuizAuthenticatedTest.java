@@ -19,6 +19,7 @@ import java.util.Locale;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
+import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.After;
 import org.junit.Test;
@@ -144,6 +145,101 @@ public class ViralQuizAuthenticatedTest {
         signedOut = true;
     }
 
+    private void trainingQuestion(int number, String locale) throws Exception {
+        eventually("VQLocale.get()===" + JSONObject.quote(locale) + " && " +
+            "document.querySelector('.question-top span')?.textContent===VQLocale.message('training.questionCount',{current:" + number + ",total:5}) && " +
+            "!!document.querySelector('.training-question')?.textContent.trim() && " +
+            "document.querySelectorAll('#training-options button').length===4 && " +
+            "Array.from(document.querySelectorAll('#training-options button')).every(b=>!b.disabled)", "VQ_QA_TRAINING_QUESTION");
+    }
+
+    private void openTraining(String page) throws Exception {
+        // The same route is reopened for resumption and saved-result checks.
+        // Require a fresh document, not a matching DOM from the outgoing page.
+        perform("window.__vqQaLeavingTraining=true;true", "VQ_QA_TRAINING_NAVIGATION_MARK");
+        open(page);
+        eventually("window.__vqQaLeavingTraining!==true && location.pathname==='/premium-curriculum.html' && " +
+            "typeof VQTrainingAPI==='object'", "VQ_QA_TRAINING_NAVIGATION");
+    }
+
+    private void trainingRound(String locale, boolean ongoing) throws Exception {
+        String page = "premium-curriculum.html?lang=" + locale + "&track=logic&unit=logic-ordering";
+        String mode = ongoing ? "practice" : "learn";
+        String resultKey = ongoing ? "last_practice" : "last_guided";
+        String titleKey = ongoing ? "lastOngoing" : "lastGuided";
+        String action = ongoing ? ".ongoing-practice button" : ".unit-practice .unit-round button";
+        openTraining(page);
+        eventually("VQLocale.get()===" + JSONObject.quote(locale) + " && " +
+            "document.querySelectorAll('#training-progress .metric').length===3 && " +
+            "!!document.querySelector('#training-workspace .course-units li.selected') && " +
+            "!!document.querySelector('" + action + "') && !document.querySelector('" + action + "').disabled", "VQ_QA_TRAINING_READY");
+        // Keep only opaque learning-session IDs and counters in this private
+        // app tab. They establish that a new result was saved after reload;
+        // no Auth token, question text or user object is copied or replaced.
+        perform("(()=>{sessionStorage.removeItem('vq-qa-training-round');window.__vqQaTrainingCheck='pending';" +
+            "VQTrainingAPI.request('overview',{locale:" + JSONObject.quote(locale) + "}).then(r=>{" +
+            "const u=r.units?.find(x=>x.id==='logic-ordering');if(r.ok!==true||r.locale!==" + JSONObject.quote(locale) +
+            "||!u||!Number.isInteger(r.totals?.completed_sessions))throw Error();" +
+            "sessionStorage.setItem('vq-qa-training-round',JSON.stringify({previous:u['" + resultKey + "']?.session_id||null," +
+            "completed:r.totals.completed_sessions}));window.__vqQaTrainingCheck='ready';" +
+            "}).catch(()=>{window.__vqQaTrainingCheck='unexpected'});return true})()", "VQ_QA_TRAINING_BASELINE_READ");
+        eventually("window.__vqQaTrainingCheck==='ready'", "VQ_QA_TRAINING_BASELINE");
+        perform("document.querySelector('" + action + "').click();true", "VQ_QA_TRAINING_START");
+        int correct = 0;
+        for (int number = 1; number <= 5; number++) {
+            trainingQuestion(number, locale);
+            if (number == 1) {
+                eventually("!!document.querySelector('#training-hint-button') && !document.querySelector('#training-hint-button').disabled", "VQ_QA_TRAINING_HINT_READY");
+                perform("document.querySelector('#training-hint-button').click();true", "VQ_QA_TRAINING_HINT_CLICK");
+                eventually("document.querySelectorAll('#training-hints p').length===1 && " +
+                    "!!document.querySelector('#training-hints p').textContent.trim() && " +
+                    "Array.from(document.querySelectorAll('#training-options button')).every(b=>!b.disabled)", "VQ_QA_TRAINING_HINT");
+            }
+            perform("document.querySelector('#training-options button').click();true", "VQ_QA_TRAINING_ANSWER");
+            eventually("document.querySelectorAll('#training-options button.correct').length===1 && " +
+                "Array.from(document.querySelectorAll('#training-options button')).every(b=>b.disabled) && " +
+                "!!document.querySelector('#training-feedback strong') && " +
+                "!!document.querySelector('#training-feedback p:not(.small-note)')?.textContent.trim() && " +
+                "!!document.querySelector('#training-feedback button')", "VQ_QA_TRAINING_FEEDBACK");
+            if (evaluateBoolean("document.querySelector('#training-options button').classList.contains('correct')")) correct++;
+            perform("document.querySelector('#training-feedback button').click();true", "VQ_QA_TRAINING_NEXT");
+            if (number == 1) {
+                trainingQuestion(2, locale);
+                perform("(()=>{window.__vqQaTrainingCheck='pending';VQTrainingAPI.request('overview',{locale:" + JSONObject.quote(locale) + "}).then(r=>{" +
+                    "const a=r.active_session,s=JSON.parse(sessionStorage.getItem('vq-qa-training-round'));" +
+                    "if(r.ok!==true||!s||a?.unit_id!=='logic-ordering'||a.track!=='logic'||a.mode!=='" + mode + "'||" +
+                    "a.locale!==" + JSONObject.quote(locale) + "||a.answered_count!==1||a.question_ids?.length!==5||" +
+                    "typeof a.id!=='string'||a.id===s.previous)throw Error();s.active=a.id;" +
+                    "sessionStorage.setItem('vq-qa-training-round',JSON.stringify(s));window.__vqQaTrainingCheck='recorded';" +
+                    "}).catch(()=>{window.__vqQaTrainingCheck='unexpected'});return true})()", "VQ_QA_TRAINING_PROGRESS_READ");
+                eventually("window.__vqQaTrainingCheck==='recorded'", "VQ_QA_TRAINING_PROGRESS");
+                openTraining(page);
+                eventually("document.querySelectorAll('#training-progress .metric').length===3 && " +
+                    "document.querySelector('#training-next .recommendation button')?.textContent===VQLocale.message('training.resume')", "VQ_QA_TRAINING_RESUME_READY");
+                perform("document.querySelector('#training-next .recommendation button').click();true", "VQ_QA_TRAINING_RESUME_CLICK");
+                trainingQuestion(2, locale);
+                perform("(()=>{window.__vqQaTrainingCheck='pending';VQTrainingAPI.request('overview',{locale:" + JSONObject.quote(locale) + "}).then(r=>{" +
+                    "const a=r.active_session,s=JSON.parse(sessionStorage.getItem('vq-qa-training-round'));" +
+                    "window.__vqQaTrainingCheck=r.ok===true&&a?.id===s?.active&&a?.answered_count===1?'resumed':'unexpected';" +
+                    "}).catch(()=>{window.__vqQaTrainingCheck='unexpected'});return true})()", "VQ_QA_TRAINING_RESUME_READ");
+                eventually("window.__vqQaTrainingCheck==='resumed'", "VQ_QA_TRAINING_RESUMED");
+            }
+        }
+        eventually("document.querySelector('#training-workspace .workspace-heading h2')?.textContent===VQLocale.message('training.roundComplete') && " +
+            "Array.from(document.querySelectorAll('.unit-saved-result h4')).some(e=>e.textContent===VQLocale.message('training." + titleKey + "'))", "VQ_QA_TRAINING_COMPLETE");
+        openTraining(page);
+        eventually("document.querySelectorAll('#training-progress .metric').length===3 && " +
+            "Array.from(document.querySelectorAll('.unit-saved-result h4')).some(e=>e.textContent===VQLocale.message('training." + titleKey + "'))", "VQ_QA_TRAINING_SAVED_UI");
+        perform("(()=>{window.__vqQaTrainingCheck='pending';VQTrainingAPI.request('overview',{locale:" + JSONObject.quote(locale) + "}).then(r=>{" +
+            "const u=r.units?.find(x=>x.id==='logic-ordering'),v=u?.['" + resultKey + "'],s=JSON.parse(sessionStorage.getItem('vq-qa-training-round'));" +
+            "window.__vqQaTrainingCheck=r.ok===true&&r.locale===" + JSONObject.quote(locale) + "&&!!s?.active&&v?.session_id===s.active&&" +
+            "v.session_id!==s.previous&&v.total===5&&v.correct===" + correct + "&&Number.isFinite(Date.parse(v.completed_at))&&" +
+            "r.totals?.completed_sessions>=s.completed+1&&!r.active_session?'saved':'unexpected';" +
+            "}).catch(()=>{window.__vqQaTrainingCheck='unexpected'});return true})()", "VQ_QA_TRAINING_SAVED_READ");
+        eventually("window.__vqQaTrainingCheck==='saved'", "VQ_QA_TRAINING_SAVED_RESULT");
+        perform("sessionStorage.removeItem('vq-qa-training-round');delete window.__vqQaTrainingCheck;true", "VQ_QA_TRAINING_CLEANUP");
+    }
+
     @After public void close() {
         if (activity == null) return;
         try {
@@ -231,6 +327,10 @@ public class ViralQuizAuthenticatedTest {
                 "document.querySelectorAll('#question button.option').length===4 && !!document.querySelector('#question h3')", "VQ_QA_PREMIUM_QUESTION");
             perform("document.querySelector('#question').scrollIntoView({block:'center'});true", "VQ_QA_PREMIUM_VIEW");
             capture("premium-question-en.png", "location.pathname==='/premium-library.html' && !!document.querySelector('#question h3')");
+            for (String locale : new String[]{"en", "zh-CN"}) {
+                trainingRound(locale, false);
+                trainingRound(locale, true);
+            }
         } else {
             eventually("!!document.querySelector('#training-access p') && " +
                 "document.querySelector('#training-access p').textContent===VQLocale.message('training.memberNeeded') && " +
@@ -247,8 +347,14 @@ public class ViralQuizAuthenticatedTest {
         receipt.put("normal_password_login", true).put("ordinary_account_verified", true).put("free_questions_completed", 5).put("free_score", score)
             .put("membership_check", requirePremium ? "real_premium_read" : "real_entitlement_denial")
             .put("normal_ui_signed_out", signedOut).put("locale", "en");
+        if (requirePremium) {
+            receipt.put("training", new JSONObject().put("locales", new JSONArray(new String[]{"en", "zh-CN"}))
+                .put("guided_rounds_completed", 2).put("ongoing_rounds_completed", 2).put("questions_answered", 20)
+                .put("hints_verified", 4).put("resumes_verified", 4).put("saved_results_verified", 4));
+        }
         try (FileOutputStream output = new FileOutputStream(evidence("result.json"))) {
             output.write(receipt.toString().getBytes(StandardCharsets.UTF_8));
         }
     }
 }
+
