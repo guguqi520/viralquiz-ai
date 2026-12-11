@@ -1,54 +1,75 @@
 (()=>{'use strict';
  const native=window.VQNative,status=document.getElementById('native-billing-status'),list=document.getElementById('native-products'),restore=document.getElementById('native-restore');
+ const buy=document.getElementById('native-purchase'),offers=document.getElementById('native-offer-section'),terms=document.getElementById('native-selected-terms');
+ const signIn=document.getElementById('native-account-action'),memberAccess=document.getElementById('native-member-access');
  document.title=native.message('title')+' · ViralQuiz AI';
  document.getElementById('native-quantity').hidden=!VQLocale.isExtended();
- const notice=key=>{status.textContent=native.message(key);};
- let buttons=[],loading=false,restoring=false,purchaseAttempt=null,paymentPending=false,loadRevision=0;
+ const notice=key=>{status.textContent=key?native.message(key):'';status.hidden=!key;};
+ let choices=[],selectedId=null,loading=false,restoring=false,purchaseAttempt=null,paymentPending=false,loadRevision=0;
+ function selected(){return choices.find(choice=>choice.product.productId===selectedId);}
  function updateControls(){
-  for(const {button,available} of buttons)button.disabled=!available||loading||restoring||purchaseAttempt!==null||paymentPending;
+  const busy=loading||restoring||purchaseAttempt!==null||paymentPending;
+  for(const choice of choices){
+   choice.input.checked=choice.product.productId===selectedId;
+   choice.input.disabled=busy||choice.passWaiting;
+   choice.card.setAttribute('data-selected',String(choice.input.checked));
+  }
+  buy.disabled=busy||selected()?.available!==true;
   restore.disabled=loading||restoring||(purchaseAttempt!==null&&!purchaseAttempt.launched);
  }
- async function purchase(productId){
+ function select(productId){
   if(loading||restoring||purchaseAttempt!==null||paymentPending)return;
+  const choice=choices.find(item=>item.product.productId===productId);
+  if(!choice||choice.passWaiting)return;
+  selectedId=productId;terms.textContent=native.message(choice.product.plan==='three_day'?'passTerms':'renewal');updateControls();
+ }
+ async function purchase(){
+  const choice=selected();
+  if(!choice?.available||loading||restoring||purchaseAttempt!==null||paymentPending)return;
   const attempt={launched:false};purchaseAttempt=attempt;updateControls();
   try{
-   const result=await native.controller.purchase(productId);
-   // The Play callback can arrive before the launch promise. It owns the
-   // final result; a late launch response must not overwrite that result.
+   const result=await native.controller.purchase(choice.product.productId);
+   // A callback can finish before the native launch promise resolves.
    if(purchaseAttempt!==attempt)return;
    if(result.responseCode!==0){purchaseAttempt=null;notice(result.responseCode===1?'cancelled':'failed');}
    else attempt.launched=true;
-   // OK only means the payment panel opened. Keep purchases unavailable
-   // until the purchase callback has been processed by the server.
+   // Launch OK does not establish a payment or unlock another purchase.
   }catch(error){
    if(purchaseAttempt===attempt){purchaseAttempt=null;notice(error.message==='pass_repurchase_pending'?'passRepurchasePending':'failed');}
   }finally{updateControls();}
  }
+ buy.onclick=purchase;
  function render(value){
-  list.replaceChildren();buttons=[];
+  list.replaceChildren();choices=[];
+  signIn.hidden=true;memberAccess.hidden=value.active!==true;
+  offers.hidden=value.active===true||!value.catalog.length;buy.hidden=offers.hidden;
   if(value.active===true){notice('membershipActive');return;}
   for(const product of value.catalog){
-   const card=document.createElement('section');card.className='native-card';
-   const title=document.createElement('h2');title.textContent=native.message(product.plan);card.append(title);
-   const price=document.createElement('p');price.className='native-price';price.textContent=product.formattedPrice;card.append(price);
-   const period=document.createElement('p');period.className='native-period';period.textContent=native.message(product.plan==='monthly'?'monthlyPeriod':product.plan==='annual'?'annualPeriod':'once');card.append(period);
    const passWaiting=product.plan==='three_day'&&value.passRepurchasePending===true;
-   if(passWaiting){const waiting=document.createElement('p');waiting.className='native-muted';waiting.textContent=native.message('passRepurchasePending');card.append(waiting);}
-   const action=document.createElement('button');action.type='button';action.textContent=native.message('buy');
-   buttons.push({button:action,available:value.purchasesEnabled===true&&!passWaiting});
-   action.onclick=()=>purchase(product.productId);
-   card.append(action);list.append(card);
+   const card=document.createElement('label');card.className='native-plan-option';card.setAttribute('data-unavailable',String(passWaiting));
+   const input=document.createElement('input');input.type='radio';input.name='native-plan';input.value=product.productId;input.setAttribute('aria-describedby','native-selected-terms');
+   input.onchange=()=>select(product.productId);
+   const content=document.createElement('span');content.className='native-plan-label';
+   const name=document.createElement('span');name.className='native-plan-name';name.textContent=native.message(product.plan);
+   const price=document.createElement('span');price.className='native-plan-price';price.textContent=product.formattedPrice;
+   const period=document.createElement('span');period.className='native-plan-period';period.textContent=native.message(product.plan==='monthly'?'monthlyPeriod':product.plan==='annual'?'annualPeriod':'once');
+   content.append(name,price,period);
+   if(passWaiting){const waiting=document.createElement('span');waiting.className='native-plan-waiting';waiting.textContent=native.message('passRepurchasePending');content.append(waiting);}
+   card.append(input,content);list.append(card);
+   choices.push({card,input,product,passWaiting,available:value.purchasesEnabled===true&&!passWaiting});
   }
-  if(!value.purchasesEnabled||!value.catalog.length)notice('unavailable');else status.textContent=native.message('billingTerms');
+  if(!choices.some(choice=>choice.product.productId===selectedId&&!choice.passWaiting))selectedId=choices.find(choice=>!choice.passWaiting)?.product.productId??null;
+  terms.textContent=selected()?native.message(selected().product.plan==='three_day'?'passTerms':'renewal'):'';
+  notice(!value.purchasesEnabled||!value.catalog.length?'unavailable':null);
  }
  async function load(resultNotice){
-  const revision=++loadRevision;loading=true;list.replaceChildren();buttons=[];updateControls();notice('loading');
+  const revision=++loadRevision;loading=true;list.replaceChildren();choices=[];offers.hidden=true;buy.hidden=true;memberAccess.hidden=true;signIn.hidden=true;updateControls();notice('loading');
   try{
    const value=await native.controller.load();
    if(revision!==loadRevision)return;
    render(value);
    if(value.active!==true&&resultNotice&&(resultNotice!=='restored'||(value.purchasesEnabled&&value.catalog.length)))notice(resultNotice);
-  }catch(error){if(revision===loadRevision)notice(error.message==='login_required'?'signIn':'unavailable');}
+  }catch(error){if(revision===loadRevision){const loginRequired=error.message==='login_required';signIn.hidden=!loginRequired;notice(loginRequired?'signIn':'unavailable');}}
   finally{if(revision===loadRevision){loading=false;updateControls();}}
  }
  restore.onclick=async()=>{
@@ -58,15 +79,18 @@
    const value=await native.controller.restore();paymentPending=value.pending===true;
    if(value.purchaseFlowFinished===true)purchaseAttempt=null;
    await load(paymentPending?'pending':'restored');
-  }catch(error){notice(error.message==='login_required'?'signIn':'failed');}
+  }catch(error){
+   if(error.message==='login_required'){
+    choices=[];list.replaceChildren();offers.hidden=true;buy.hidden=true;memberAccess.hidden=true;signIn.hidden=false;notice('signIn');
+   }else notice('failed');
+  }
   finally{restoring=false;updateControls();}
  };
  window.addEventListener('vq:native-purchase-result',event=>{
   purchaseAttempt=null;
   if(event.detail?.cancelled||event.detail?.failed){notice(event.detail.cancelled?'cancelled':'failed');updateControls();return;}
   paymentPending=event.detail?.pending===true;
-  // Receipts never activate membership in the UI. Reload the authoritative
-  // server context to remove stale offers only when access is confirmed.
+  // Only a fresh authoritative context can display active membership.
   void load(paymentPending?'pending':'restored');
  });
  void load();

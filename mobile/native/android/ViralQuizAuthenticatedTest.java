@@ -310,6 +310,15 @@ public class ViralQuizAuthenticatedTest {
         perform("document.querySelector('.result-panel').scrollIntoView({block:'start'});true", "VQ_QA_RESULT_VIEW");
         capture("free-result-en.png", "location.pathname==='/index.html' && !!document.querySelector('.result-panel')");
 
+        // Exercise Android Back after the real signed-in game. The compact
+        // shell hides its bottom tabs during play, so do not click hidden UI.
+        eventually("document.body.dataset.nativeScreen==='game' && document.querySelector('#native-tabbar').getClientRects().length===0", "VQ_QA_GAME_SHELL");
+        instrumentation.runOnMainSync(() -> activity.getOnBackPressedDispatcher().onBackPressed());
+        eventually("document.body.dataset.nativeScreen==='home' && !!document.querySelector('#hero-daily-play') && " +
+            "document.querySelector('#native-tabbar [data-native-tab=home]').getClientRects().length>0 && " +
+            "document.querySelector('#native-tabbar [data-native-tab=home]').getAttribute('aria-current')==='page' && " +
+            "VQNative.session()!==null", "VQ_QA_GAME_TO_HOME");
+
         open("premium-curriculum.html?lang=en");
         eventually("typeof VQTrainingAPI==='object' && document.querySelectorAll('.track-card').length===6", "VQ_QA_MEMBER_PAGE");
         // Use the shipped read-only client and the session created by the real

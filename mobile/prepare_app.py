@@ -71,7 +71,24 @@ def adapt_account(source: str) -> str:
     return source
 
 
-def inject_native_page(source: str, filename: str) -> str:
+def inject_android_shell(source: str, filename: str) -> str:
+    """Keep the compact Android UI out of the website and iOS preview."""
+    page = "home" if filename == "index.html" else "account" if filename == "member-login.html" else "premium" if filename in {"plans.html", "premium-library.html", "premium-curriculum.html"} else "content"
+    def body_tag(match):
+        attrs = match.group(1)
+        if re.search(r'\bclass=["\']', attrs):
+            attrs = re.sub(r'\bclass=(["\'])(.*?)\1', lambda value: 'class='+value.group(1)+value.group(2)+' native-shell'+value.group(1), attrs, count=1)
+        else:
+            attrs += ' class="native-shell"'
+        return '<body'+attrs+' data-native-page="'+page+'">'
+    source, count = re.subn(r'<body\b([^>]*)>', body_tag, source, count=1)
+    if count != 1:
+        raise RuntimeError("Native shell body anchor changed: " + filename)
+    source = replace_once(source, '</head>', '<script src="native-shell-copy.js"></script></head>', filename+' shell copy')
+    return replace_once(source, '</body>', '<script defer src="native-shell.js"></script></body>', filename+' shell runtime')
+
+
+def inject_native_page(source: str, filename: str, android_shell: bool = True) -> str:
     if filename == "password-reset.html":
         # Password changes require a fresh, page-local email verification.
         # Never import native session restoration, player analytics or billing
@@ -79,7 +96,7 @@ def inject_native_page(source: str, filename: str) -> str:
         source = source.replace('width=device-width,initial-scale=1', 'width=device-width,initial-scale=1,viewport-fit=cover')
         return replace_once(source, '</head>', '<link rel="stylesheet" href="native-app.css"></head>', filename+' head')
     if "native-runtime.js" in source:
-        return source
+        return inject_android_shell(source, filename) if android_shell else source
     source = re.sub(r'<script\b[^>]*\bsrc=["\']pwa-install\.js[^"\']*["\'][^>]*>\s*</script>', '', source, flags=re.I)
     # Match the native runtime's existing sponsor-to-support route in the
     # packaged links too, so no local HTML points at an omitted page.
@@ -96,10 +113,10 @@ def inject_native_page(source: str, filename: str) -> str:
     if filename == "member-login.html":
         tail += '<script defer src="native-login.js"></script>'
     source = replace_once(source, '</body>', tail+'</body>', filename+' body')
-    return source
+    return inject_android_shell(source, filename) if android_shell else source
 
 
-def prepare(destination: Path | None = None) -> dict:
+def prepare(destination: Path | None = None, *, android_shell: bool = True) -> dict:
     if STORE_RELEASE_READY:
         raise RuntimeError("Native store distribution requires reviewed platform billing")
     destination = (destination or MOBILE/"www").resolve()
@@ -118,8 +135,11 @@ def prepare(destination: Path | None = None) -> dict:
             elif item.is_file(): shutil.copy2(item, target)
     for filename, replacement in REPLACEMENTS.items():
         shutil.copy2(NATIVE/replacement, destination/filename)
-    for filename in ("native-app.css", "native-messages.js", "native-privacy.js", "native-billing.js", "native-runtime.js", "native-plans.js", "native-login.js", "native-membership.js", "native-public-data.js"):
+    for filename in ("native-app.css", "native-plans.css", "native-messages.js", "native-privacy.js", "native-billing.js", "native-runtime.js", "native-plans.js", "native-login.js", "native-membership.js", "native-public-data.js"):
         shutil.copy2(NATIVE/filename, destination/filename)
+    if android_shell:
+        for filename in ("native-shell-copy.js", "native-shell.js"):
+            shutil.copy2(NATIVE/filename, destination/filename)
     # Only reviewed public JSON has a live source; no remote JS is loaded.
     ai = destination/"ai.js"
     ai.write_text(replace_once(ai.read_text(), "await fetch('ai-questions.json',", "await VQNativeData.fetch('ai-questions.json',", "native approved AI data"), encoding='utf-8')
@@ -151,7 +171,7 @@ def prepare(destination: Path | None = None) -> dict:
         'native public result link'), encoding='utf-8')
     for page in destination.glob('*.html'):
         source = page.read_text()
-        page.write_text(inject_native_page(source, page.name), encoding='utf-8')
+        page.write_text(inject_native_page(source, page.name, android_shell), encoding='utf-8')
     # Native apps do not register this worker. Preserve the manifest entry as
     # an inert compatibility asset so existing installability checks remain valid.
     (destination/'service-worker.js').write_text('/* Native bundle: no service worker is registered. */\n', encoding='utf-8')

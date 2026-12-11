@@ -8,6 +8,9 @@ import android.graphics.Bitmap;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
+import android.view.InputDevice;
+import android.view.MotionEvent;
 import android.view.PixelCopy;
 import android.view.View;
 import android.webkit.WebView;
@@ -23,6 +26,8 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 /** Runs against the packaged app in Android, with no login, payment or fake entitlement. */
 @RunWith(AndroidJUnit4.class)
@@ -36,7 +41,8 @@ public class ViralQuizSmokeTest {
         Intent intent = new Intent(instrumentation.getTargetContext(), MainActivity.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         activity = (MainActivity) instrumentation.startActivitySync(intent);
-        assertEventually("document.documentElement.dataset.localeReady==='true' && !!document.querySelector('#hero-title')");
+        assertEventually("document.documentElement.dataset.localeReady==='true' && !!document.querySelector('#hero-title') && " +
+            "document.body.dataset.nativeScreen==='home' && document.querySelectorAll('#native-tabbar a').length===3");
         awaitVisualFrame();
     }
 
@@ -146,6 +152,82 @@ public class ViralQuizSmokeTest {
         awaitVisualFrame();
     }
 
+    private void assertNativeTabs(String active, String locale) throws Exception {
+        assertEventually("(function(){var tabs=Array.from(document.querySelectorAll('#native-tabbar [data-native-tab]'));" +
+            "var paths={home:'/index.html',premium:'/plans.html',account:'/member-login.html'};" +
+            "return tabs.length===3 && tabs.every(function(tab){var key=tab.dataset.nativeTab,url=new URL(tab.href);" +
+            "return url.origin===location.origin && url.pathname===paths[key] && url.searchParams.get('lang')==='" + locale + "' && " +
+            "tab.querySelector('span').textContent===VQLocale.message('nativeShell.'+key) && tab.getClientRects().length>0;}) && " +
+            "tabs.filter(function(tab){return tab.getAttribute('aria-current')==='page';}).length===1 && " +
+            "document.querySelector('#native-tabbar [data-native-tab=\"" + active + "\"]').getAttribute('aria-current')==='page';})()");
+        assertEquals("true", evaluate("VQNative.session()===null"));
+        assertEquals("true", evaluate("document.documentElement.scrollWidth<=document.documentElement.clientWidth"));
+    }
+
+    private void tapVisible(String selector) throws Exception {
+        String quoted = JSONObject.quote(selector);
+        // Use the real Android touch path, including hit testing. A scripted
+        // click on a hidden or covered element must not count as navigation.
+        assertEventually("(function(){var node=document.querySelector(" + quoted + ");" +
+            "if(!node || node.disabled || !node.getClientRects().length)return false;" +
+            "var r=node.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;" +
+            "var hit=document.elementFromPoint(x,y);return r.width>0 && r.height>0 && " +
+            "x>=0 && x<innerWidth && y>=0 && y<innerHeight && (hit===node || node.contains(hit));})()");
+        JSONArray point = new JSONArray(evaluate("(function(){var r=document.querySelector(" + quoted + ").getBoundingClientRect();" +
+            "return [r.left+r.width/2,r.top+r.height/2,innerWidth];})()"));
+        float cssX = (float) point.getDouble(0), cssY = (float) point.getDouble(1);
+        float viewportWidth = (float) point.getDouble(2);
+        AtomicReference<float[]> position = new AtomicReference<>();
+        instrumentation.runOnMainSync(() -> {
+            WebView view = activity.getBridge().getWebView();
+            int[] origin = new int[2];
+            view.getLocationOnScreen(origin);
+            float scale = view.getWidth() / viewportWidth;
+            position.set(new float[]{origin[0] + cssX * scale, origin[1] + cssY * scale});
+        });
+        float[] target = position.get();
+        long downTime = SystemClock.uptimeMillis();
+        MotionEvent down = MotionEvent.obtain(downTime, downTime, MotionEvent.ACTION_DOWN, target[0], target[1], 0);
+        MotionEvent up = MotionEvent.obtain(downTime, downTime + 60, MotionEvent.ACTION_UP, target[0], target[1], 0);
+        down.setSource(InputDevice.SOURCE_TOUCHSCREEN);
+        up.setSource(InputDevice.SOURCE_TOUCHSCREEN);
+        try {
+            instrumentation.sendPointerSync(down);
+            Thread.sleep(60);
+            instrumentation.sendPointerSync(up);
+        } finally { down.recycle(); up.recycle(); }
+        instrumentation.waitForIdleSync();
+    }
+
+    @Test public void compactTabsNavigateRealPagesAndPreserveLanguageWithoutSigningIn() throws Exception {
+        for (String locale : LOCALES) {
+            openPage("index.html", locale, "document.body.dataset.nativeScreen==='home' && !!document.querySelector('#native-tabbar')");
+            assertNativeTabs("home", locale);
+            tapVisible("#native-tabbar [data-native-tab='premium']");
+            assertEventually("location.pathname==='/plans.html' && document.documentElement.lang==='" + locale + "' && " +
+                "document.querySelector('#native-billing-status')?.textContent===VQNative.message('signIn')");
+            assertNativeTabs("premium", locale);
+            assertEquals("0", evaluate("document.querySelectorAll('#native-products input,#native-products button').length"));
+            assertEquals("true", evaluate("document.querySelector('#native-purchase').hidden && document.querySelector('#native-purchase').disabled"));
+
+            tapVisible("#native-tabbar [data-native-tab='account']");
+            assertEventually("location.pathname==='/member-login.html' && document.documentElement.lang==='" + locale + "' && " +
+                "document.body.dataset.nativeAccount==='signed-out' && !!document.querySelector('.native-password-toggle')");
+            assertNativeTabs("account", locale);
+            assertEquals("true", evaluate("document.querySelector('#request').getClientRects().length>0 && document.querySelector('#account').classList.contains('hidden')"));
+
+            tapVisible("#native-tabbar [data-native-tab='home']");
+            assertEventually("location.pathname==='/index.html' && document.documentElement.lang==='" + locale + "' && " +
+                "document.body.dataset.nativeScreen==='home' && !!document.querySelector('#hero-daily-play')");
+            assertNativeTabs("home", locale);
+        }
+        // The compact primary action still goes through the ordinary account
+        // gate. Do not create a session or submit account information here.
+        tapVisible("#hero-daily-play");
+        assertEventually("location.pathname==='/member-login.html' && document.body.dataset.nativeAccount==='signed-out' && " +
+            "new URLSearchParams(location.search).get('next')?.startsWith('index.html?quiz=') && VQNative.session()===null");
+    }
+
     @Test public void packagedHomepageRendersAllSevenLanguagesWithoutOverflow() throws Exception {
         for (String locale : LOCALES) {
             assertEquals("true", evaluate("(function(){var select=document.querySelector('select[data-locale-selector]');" +
@@ -190,7 +272,8 @@ public class ViralQuizSmokeTest {
                 "!!document.querySelector('#native-billing-status') && " +
                 "document.querySelector('#native-billing-status').textContent===VQNative.message('signIn')");
             assertEquals("true", evaluate("!!VQNative.plugin"));
-            assertEquals("0", evaluate("document.querySelectorAll('#native-products button').length"));
+            assertEquals("0", evaluate("document.querySelectorAll('#native-products input,#native-products button').length"));
+            assertEquals("true", evaluate("document.querySelector('#native-purchase').hidden && document.querySelector('#native-purchase').disabled"));
             capture("plans-" + locale + ".png");
         }
     }

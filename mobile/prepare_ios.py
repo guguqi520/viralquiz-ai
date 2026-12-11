@@ -18,7 +18,7 @@ LOCALES = ("en", "zh-CN", "es", "pt-BR", "ja", "de", "fr")
 
 def prepare(destination: Path | None = None) -> dict:
     destination = (destination or ROOT / "www").resolve()
-    status = prepare_app.prepare(destination)
+    status = prepare_app.prepare(destination, android_shell=False)
     source = subprocess.check_output(["node", "-e", """
 const native=require(process.argv[1]).catalog;
 global.VQNativeMessages=native;

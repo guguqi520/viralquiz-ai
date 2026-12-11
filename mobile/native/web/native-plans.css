@@ -1,0 +1,32 @@
+/* Compact native purchase sheet. Product prices still come only from Play. */
+.native-plans-page{max-width:560px;line-height:1.45}
+.native-plan-heading{margin:24px 0 16px}
+.native-plan-heading h1{margin:0 0 8px;font-size:30px;letter-spacing:-.7px}
+.native-plan-heading p{margin:0;font-size:15px}
+.native-plan-status{margin:0 0 18px;padding:12px 14px;border:1px solid #35425d;border-radius:12px;color:#c8d3e5;background:#121c2e;font-size:14px;overflow-wrap:anywhere}
+.native-plan-picker{min-width:0;margin:0;padding:0;border:0}
+.native-plan-picker legend{margin-bottom:10px;color:#c8d3e5;font-size:13px;font-weight:600}
+.native-plan-options{display:grid;gap:10px}
+.native-plan-option{display:grid;grid-template-columns:20px minmax(0,1fr);align-items:center;gap:12px;min-height:82px;padding:14px 16px;border:1px solid #35425d;border-radius:16px;background:#121c2e;cursor:pointer}
+.native-plan-option[data-selected="true"]{border-color:#b7ff4c;background:#172725;box-shadow:inset 0 0 0 1px #b7ff4c}
+.native-plan-option[data-unavailable="true"]{opacity:.6}
+.native-plan-option input{width:18px;height:18px;margin:0;accent-color:#b7ff4c}
+.native-plan-option input:focus-visible{outline:3px solid #b7ff4c;outline-offset:4px}
+.native-plan-label{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px;min-width:0}
+.native-plan-name{font-size:16px;font-weight:700;overflow-wrap:anywhere}
+.native-plan-price{font-size:21px;font-weight:800;letter-spacing:-.3px;overflow-wrap:anywhere;text-align:right}
+.native-plan-period{grid-column:1/-1;color:#b1bfd4;font-size:13px}
+.native-plan-waiting{grid-column:1/-1;color:#c8d3e5;font-size:13px}
+.native-selected-terms{min-height:2.9em;margin:14px 2px 0;font-size:13px;line-height:1.45;color:#b1bfd4}
+.native-plans-page .native-action{margin-top:12px;min-height:52px;box-sizing:border-box;text-decoration:none}
+.native-plans-page .native-action:disabled{opacity:.45;cursor:not-allowed}
+.native-plan-actions{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 18px;margin-top:18px}
+.native-plan-actions button,.native-plan-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 0;border:0;background:transparent;color:#c8d3e5;font:500 13px/1.4 system-ui,sans-serif;text-align:center;text-decoration:none;cursor:pointer}
+.native-plan-actions button:disabled{opacity:.45;cursor:not-allowed}
+.native-plan-details{margin-top:12px;border-top:1px solid #28374c;border-bottom:1px solid #28374c;color:#b1bfd4;font-size:13px}
+.native-plan-details summary{min-height:44px;box-sizing:border-box;padding:13px 0;cursor:pointer;color:#d0dbeb;font-weight:600}
+.native-plan-details p{margin:0 0 12px}
+.native-plan-details>a{display:inline-flex;min-height:44px;align-items:center;margin-bottom:4px}
+.native-plans-page .native-plan-footer{justify-content:center;gap:24px;margin-top:14px;padding-top:0;border:0;font-size:12px}
+.native-plan-footer a{display:inline-flex;align-items:center;min-height:44px;color:#9baec7;text-decoration:none}
+@media(max-width:360px){.native-plan-option{padding:13px 12px;gap:10px}.native-plan-label{gap:3px 8px}.native-plan-price{font-size:19px}.native-plan-heading h1{font-size:28px}}

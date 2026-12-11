@@ -1,3 +1,102 @@
 /* Native-only spacing and controls; browser site styles are unchanged. */
 [hidden]{display:none!important}
 html{overscroll-behavior-y:none;scroll-padding-top:24px}body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);-webkit-tap-highlight-color:transparent}button,a,input,select{touch-action:manipulation}input,select,textarea{font-size:16px}button,.action{min-height:48px}.native-page{max-width:920px;margin:auto;padding:24px max(20px,env(safe-area-inset-right)) 40px max(20px,env(safe-area-inset-left));font:16px/1.65 system-ui,sans-serif;color:#f4f7ff}.native-page h1{font-size:clamp(30px,7vw,46px);line-height:1.2;text-wrap:balance}.native-page a{color:#c6ff6b}.native-page .native-nav,.native-actions{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.native-nav{justify-content:space-between}.native-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:16px;margin:25px 0}.native-card{padding:24px;border:1px solid #35425d;border-radius:24px;background:#121c2e;min-width:0}.native-card h2{margin-top:0;font-size:24px;line-height:1.3;overflow-wrap:anywhere}.native-price{font-size:30px;font-weight:800;line-height:1.3;margin:18px 0 4px;overflow-wrap:anywhere}.native-period,.native-muted{color:#bac7db}.native-card button,.native-action{display:inline-flex;justify-content:center;align-items:center;min-height:52px;width:100%;padding:12px 18px;margin-top:15px;border:0;border-radius:14px;background:#c6ff6b;color:#142315;font:700 16px/1.4 system-ui;cursor:pointer;white-space:normal}.native-card button:disabled{opacity:.5;cursor:not-allowed}.native-secondary{background:#253451;color:#f4f7ff}.native-notice{border:1px solid #475670;border-radius:14px;padding:16px;background:#182438;overflow-wrap:anywhere}.native-offline{position:sticky;top:0;z-index:1000;margin:0;padding:12px 18px;background:#624811;color:#fff;font:14px/1.5 system-ui}.native-offline[hidden]{display:none!important}.native-page footer{display:flex;gap:18px;flex-wrap:wrap;margin-top:36px;padding-top:24px;border-top:1px solid #33425b}.native-account-tools{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-top:18px}.native-password-panel[hidden]{display:none!important}.native-password-toggle{background:transparent!important;color:#c6ff6b!important;font-size:14px!important;border-color:#43536c!important}.native-password-panel input{margin:10px 0}.native-password-panel p{font-size:14px;color:#bac7db}.native-page :focus-visible{outline:3px solid #c6ff6b;outline-offset:4px}body{background-color:#090e1a}.money-card,#install-app,button[onclick="downloadCard()"]{display:none!important}@media(max-width:380px){.native-page{padding-left:16px;padding-right:16px}.native-card{padding:19px}.native-nav{align-items:flex-start}.native-price{font-size:27px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+/* Compact Android shell. The website and iOS preview never receive this class. */
+body.native-shell{margin:0;padding:0;background:#0c1020;color:#f4f7ff;font:16px/1.5 system-ui,sans-serif;min-height:100dvh}
+.native-shell *{box-sizing:border-box}
+.native-shell>main{width:100%;max-width:680px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) calc(94px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+.native-shell button,.native-shell .action,.native-shell summary{min-height:48px;touch-action:manipulation}
+.native-shell :focus-visible{outline:3px solid #c6ff6b;outline-offset:3px}
+.native-shell .native-shell-header{display:flex;align-items:center;flex-wrap:nowrap;gap:10px;min-height:48px;margin:0 0 20px;padding:0;border:0;background:none}
+.native-shell .native-shell-header>a{flex:1;min-width:0;margin:0;color:#f4f7ff;font-size:18px;font-weight:750;text-decoration:none}
+.native-shell .native-shell-header .brand{gap:8px;letter-spacing:-.02em}
+.native-shell .native-shell-header .brand>span{font-size:18px}
+.native-shell .native-shell-header .brand img,.native-shell .native-shell-header .brand-mark{width:30px;height:30px;flex:0 0 30px;border-radius:9px;font-size:22px}
+.native-shell .native-shell-header .brand small,.native-shell .native-shell-header #brand-tagline,.native-shell .native-shell-header>nav,.native-shell .native-shell-header>.header-actions{display:none}
+.native-shell .native-shell-header #locale-picker{margin:0 0 0 auto;padding:0;max-width:44%;min-width:0;flex:0 1 138px}
+.native-shell .native-shell-header .locale-picker label{margin:0;min-width:0}
+.native-shell .native-shell-header .locale-picker label>span{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.native-shell .native-shell-header .locale-picker select{width:100%;min-height:44px;margin:0;font-size:13px;padding:10px 28px 10px 10px;border-color:#35425d;background-position:right 9px center;border-radius:12px}
+.native-shell .native-shell-back{display:grid;place-items:center;flex:0 0 44px;width:44px;min-height:44px;padding:10px;margin:0;background:transparent;color:#e2e8f3;border:1px solid #35425d;border-radius:12px}
+.native-shell-back svg,.native-tabbar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.native-shell[data-native-page="home"][data-native-screen="home"] .native-shell-back{display:none}
+.native-tabbar{position:fixed;z-index:80;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;border-top:1px solid #2b364e;background:#11192b;padding:7px max(14px,env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));box-shadow:0 -8px 24px #05091655}
+.native-tabbar>a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:55px;max-width:190px;width:100%;justify-self:center;padding:5px 8px;color:#9cacc4;text-decoration:none;font-size:12px;font-weight:650;line-height:1.2;text-align:center;border-radius:14px;overflow-wrap:anywhere}
+.native-tabbar>a[aria-current="page"]{background:#c6ff6b12;color:#c6ff6b}
+.native-shell[data-native-screen="game"] .native-tabbar,.native-shell.native-keyboard .native-tabbar{display:none}
+.native-shell[data-native-screen="game"]>main{padding-bottom:max(20px,env(safe-area-inset-bottom))}
+.native-shell .native-offline{font-size:13px;padding-top:max(10px,env(safe-area-inset-top));line-height:1.45}
+
+/* One daily action, then small expandable game lists. */
+.native-shell[data-native-page="home"] #foot,.native-shell[data-native-page="home"] .account-strip,.native-shell[data-native-page="home"] .premium-entry{display:none}
+.native-shell[data-native-page="home"] .lobby-hero{display:block;min-height:0;margin:0 0 12px;padding:24px;border:1px solid #3b4d61;border-radius:22px;background:linear-gradient(135deg,#223b42,#1b293f);box-shadow:none}
+.native-shell[data-native-page="home"] .hero-copy{padding:0;max-width:none}
+.native-shell[data-native-page="home"] .lobby-hero h1{max-width:none;margin:0;font-size:clamp(25px,6.5vw,32px);line-height:1.25;letter-spacing:-.025em;color:#f4f7ff}
+.native-shell[data-native-page="home"] .lobby-hero .hero-art,.native-shell[data-native-page="home"] .lobby-hero .hero-facts,.native-shell[data-native-page="home"] .lobby-hero .hero-description,.native-shell[data-native-page="home"] .lobby-hero .eyebrow{display:none}
+.native-shell .native-daily-note{margin:8px 0 22px;color:#c4d1dc;font-size:14px;line-height:1.5}
+.native-shell[data-native-page="home"] .hero-actions{display:block;margin:0}
+.native-shell[data-native-page="home"] .hero-actions button{width:100%;min-height:52px;margin:0;font-size:16px;padding:14px 18px;background:#c6ff6b;color:#12240f;border-radius:14px}
+.native-shell .native-quick-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 26px}
+.native-shell .native-quick-actions>button,.native-shell .native-quick-actions>a{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin:0;padding:12px 10px;border:1px solid #35425d;border-radius:14px;background:#171f33;color:#e0e7f3;text-decoration:none;text-align:center;font-size:14px;line-height:1.4;font-weight:650;white-space:normal}
+.native-shell[data-native-page="home"] .challenge-hub{margin:0 0 14px}
+.native-shell #games-heading{font-size:18px;margin:0 0 12px;letter-spacing:0;line-height:1.4}
+.native-shell .native-game-group,.native-shell .native-settings-group{margin:0 0 10px;border:1px solid #303f59;border-radius:16px;background:#141e31;overflow:hidden}
+.native-shell .native-game-group>summary,.native-shell .native-settings-group>summary{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:58px;padding:16px;font-size:16px;font-weight:650;line-height:1.45;cursor:pointer;list-style:none}
+.native-shell summary::-webkit-details-marker{display:none}
+.native-shell .native-game-group>summary::after,.native-shell .native-settings-group>summary::after{content:'+';flex:none;font-size:22px;font-weight:400;line-height:1;color:#b7c7dc}
+.native-shell .native-game-group[open]>summary::after,.native-shell .native-settings-group[open]>summary::after{content:'−'}
+.native-shell .native-game-group>.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0;padding:0 10px 12px}
+.native-shell .native-game-group .tile{display:flex;flex-direction:column;align-items:flex-start;gap:9px;min-height:112px;width:100%;padding:14px;background:#202c43;border:1px solid #394960;border-radius:12px;box-shadow:none;transform:none}
+.native-shell .native-game-group .tile>b{margin:0;font-size:14px;line-height:1.4;letter-spacing:0;text-wrap:pretty}
+.native-shell .native-game-group .tile>.cover,.native-shell .native-game-group .tile>span:first-child{width:36px;height:36px;aspect-ratio:1;flex:none;object-fit:cover;margin:0;padding:0;background:none;border-radius:8px;font-size:28px;line-height:36px;text-align:left}
+.native-shell .native-game-group .tile-subtitle,.native-shell .native-game-group .tile-meta,.native-shell .native-game-group .featured-level{display:none}
+.native-shell .native-more-games .lobby-support{display:block;margin:0;padding:0 14px 14px}
+.native-shell .native-more-games .panel,.native-shell .native-more-games .quest-progress{min-height:0;margin:0 0 12px;padding:16px;border:1px solid #35425d;border-radius:12px;background:#1b263b;box-shadow:none}
+.native-shell .native-more-games .panel:last-child,.native-shell .native-more-games .quest-progress:last-child{margin-bottom:0}
+.native-shell .native-more-games .support-icon,.native-shell .native-more-games .eyebrow,.native-shell .native-more-games .panel>p,.native-shell .native-more-games .quest-progress>p{display:none}
+.native-shell .native-more-games h2{font-size:18px;line-height:1.4;margin:0 0 12px}
+.native-shell .native-more-games .support-actions{display:flex;gap:10px;flex-wrap:wrap}
+.native-shell .native-more-games .support-actions button,.native-shell .native-more-games .quest-bottom button{font-size:14px;min-height:44px;margin:0}
+.native-shell[data-native-page="home"] .session-strip{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:20px 0 0;padding:0;border:0;background:none}
+.native-shell[data-native-page="home"] .session-strip .stats{gap:14px;margin:0;font-size:12px;color:#aebbd0}
+.native-shell[data-native-page="home"] .session-strip button{padding:10px;font-size:13px;min-height:44px}
+
+/* Account keeps the original forms and status nodes, with secondary settings folded. */
+.native-shell[data-native-page="account"] .account-card{padding:0;margin:0 0 18px;border:0;border-radius:0;background:none;box-shadow:none}
+.native-shell[data-native-page="account"] .account-card>small,.native-shell[data-native-page="account"] #account>h2{display:none}
+.native-shell[data-native-page="account"] h1{font-size:28px;margin:8px 0 12px;line-height:1.25;letter-spacing:-.02em}
+.native-shell[data-native-page="account"] .account-intro{margin:0 0 22px;font-size:14px;line-height:1.5;color:#b8c5d9}
+.native-shell[data-native-page="account"] #user-email{margin:0 0 18px;color:#bdcadd;font-size:14px;overflow-wrap:anywhere}
+.native-shell[data-native-page="account"] #continue-play{width:100%;margin:0 0 10px;min-height:50px}
+.native-shell[data-native-page="account"] #account>.native-settings-group{margin:12px 0}
+.native-shell .native-membership-value{flex:1;min-width:0;color:#b7c7dc;font-size:12px;font-weight:500;line-height:1.5;text-align:right;overflow-wrap:anywhere}
+.native-shell[data-native-page="account"] .native-settings-group>form{margin:0;padding:0 16px 16px;border:0;background:none}
+.native-shell[data-native-page="account"] .native-settings-group>form>p:first-child{font-size:13px;margin:0 0 14px}
+.native-shell[data-native-page="account"] .native-settings-group>p,.native-shell[data-native-page="account"] .native-settings-group>#billing-section{margin:0 16px 14px;font-size:14px}
+.native-shell[data-native-page="account"] .native-settings-group>button{margin:0 16px 14px;max-width:calc(100% - 32px)}
+.native-shell[data-native-page="account"] .membership-actions{display:grid;gap:8px}
+.native-shell[data-native-page="account"] .membership-actions .action{width:100%;margin:0;font-size:14px}
+.native-shell[data-native-page="account"] #account>#logout{background:transparent;border:1px solid #3b4960;color:#d6dfed;width:100%;margin:12px 0 0;font-size:14px}
+.native-shell .native-account-privacy{font-size:12px;line-height:1.55;color:#97a9c2;margin:18px 0 4px}
+.native-shell .native-account-privacy a{color:#bbd0e6}
+.native-shell[data-native-account="signed-in"] .native-account-privacy{display:none}
+.native-shell #native-account-help>.account-notice,.native-shell #native-account-help>.security-card,.native-shell #native-account-help>.deletion-request-entry{margin:0;padding:12px 16px;border:0;border-top:1px solid #303f59;border-radius:0;background:none;box-shadow:none;font-size:13px;line-height:1.6}
+.native-shell #native-account-help>.deletion-request-entry h2{font-size:16px}
+.native-shell #native-account-help>footer{display:flex;gap:14px;flex-wrap:wrap;margin:0;padding:14px 16px;border-top:1px solid #303f59;font-size:13px}
+.native-shell[data-native-page="account"] .native-password-toggle{width:100%;margin:12px 0 0;font-size:14px}
+.native-shell[data-native-page="account"] .native-password-panel p{font-size:13px;line-height:1.5}
+.native-shell[data-native-page="account"] .native-password-panel button[type="submit"]{width:100%;margin-right:0}
+
+/* Shared challenge pages keep their functional controls in a compact app frame. */
+.native-shell .game-card,.native-shell .training-hero,.native-shell #lobby{padding:20px;border-radius:18px;margin:0 0 18px}
+.native-shell .premium-intro h1,.native-shell .training-hero h1,.native-shell #page-heading{font-size:28px;line-height:1.3;margin:0 0 12px}
+.native-shell .premium-intro .premium-label,.native-shell .premium-intro .intro-description,.native-shell .training-hero .eyebrow,.native-shell .training-hero .hero-description,.native-shell .training-hero .journey,.native-shell #lobby .lobby-art,.native-shell #lobby #page-kicker{display:none}
+.native-shell .training-hero{display:block}
+.native-shell .training-hero .button{margin:6px 0 0;font-size:14px;min-height:44px}
+.native-shell .training-notes{padding:0 16px 16px;margin:0}
+.native-shell .training-notes .notes-grid{display:block}
+.native-shell .training-notes article{margin:0 0 16px;padding:0;border:0;background:none}
+.native-shell .training-notes article h3{font-size:16px}
+.native-shell .training-notes article p{font-size:14px;line-height:1.6}
+@media(max-width:360px){.native-shell>main{padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}.native-shell .native-shell-header{gap:7px}.native-shell .native-shell-header .brand img,.native-shell .native-shell-header .brand-mark{display:none}.native-shell .native-shell-header>a,.native-shell .native-shell-header .brand>span{font-size:16px}.native-shell[data-native-page="home"] .lobby-hero{padding:20px}.native-shell .native-game-group .tile{padding:12px}.native-tabbar>a{font-size:11px}}

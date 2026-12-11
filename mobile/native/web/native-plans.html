@@ -1,1 +1,56 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://trfnodkchvztuomvvtkm.supabase.co; base-uri 'none'; form-action 'self'"><title>ViralQuiz AI</title><link rel="stylesheet" href="locale.css"><link rel="stylesheet" href="native-app.css"><script src="i18n.js"></script><script src="i18n-core.js"></script><script src="i18n-pages.js"></script><script src="native-messages.js"></script><script src="native-billing.js"></script><script src="native-membership.js"></script><script defer src="player-client.js"></script><script defer src="native-runtime.js"></script><script defer src="native-plans.js"></script></head><body><main class="native-page"><header class="native-nav"><a href="index.html">ViralQuiz AI</a><div id="locale-picker"></div></header><h1 data-native="title"></h1><p class="native-muted" data-native="intro"></p><p class="native-notice" id="native-quantity" data-native="reviewQuantity" hidden></p><p class="native-notice" id="native-billing-status" role="status" aria-live="polite" data-native="loading"></p><div class="native-grid" id="native-products"></div><div class="native-actions"><button class="native-action native-secondary" id="native-restore" data-native="restore" type="button"></button><a href="member-login.html?next=plans.html" data-native="checkAccount"></a><a href="premium-library.html" data-native="playMembers"></a></div><section class="native-card"><h2 data-native="billingTitle"></h2><p data-native="billingTerms"></p><p data-native="renewal"></p><p data-native="passTerms"></p><a href="https://play.google.com/store/account/subscriptions?package=com.playviralquiz.mobile" data-native="manage"></a></section><footer><a href="privacy.html" data-native="privacy"></a><a href="account-deletion.html" data-native="deleteAccount"></a><a href="contact.html" data-native="support"></a></footer></main></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://trfnodkchvztuomvvtkm.supabase.co; base-uri 'none'; form-action 'self'">
+  <title>ViralQuiz AI</title>
+  <link rel="stylesheet" href="locale.css">
+  <link rel="stylesheet" href="native-app.css">
+  <link rel="stylesheet" href="native-plans.css">
+  <script src="i18n.js"></script>
+  <script src="i18n-core.js"></script>
+  <script src="i18n-pages.js"></script>
+  <script src="native-messages.js"></script>
+  <script src="native-billing.js"></script>
+  <script src="native-membership.js"></script>
+  <script defer src="player-client.js"></script>
+  <script defer src="native-runtime.js"></script>
+  <script defer src="native-plans.js"></script>
+</head>
+<body>
+  <main class="native-page native-plans-page">
+    <header class="native-nav"><a href="index.html">ViralQuiz AI</a><div id="locale-picker"></div></header>
+    <div class="native-plan-heading">
+      <h1 data-native="title"></h1>
+      <p class="native-muted" data-native="intro"></p>
+    </div>
+    <p class="native-plan-status" id="native-billing-status" role="status" aria-live="polite" data-native="loading"></p>
+    <a class="native-action" id="native-account-action" href="member-login.html?next=plans.html" data-native="signIn" hidden></a>
+    <a class="native-action" id="native-member-access" href="premium-library.html" data-native="playMembers" hidden></a>
+    <section id="native-offer-section" hidden>
+      <fieldset class="native-plan-picker">
+        <legend data-native="choosePlan"></legend>
+        <div id="native-products" class="native-plan-options"></div>
+      </fieldset>
+      <p class="native-selected-terms" id="native-selected-terms"></p>
+      <button class="native-action" id="native-purchase" type="button" data-native="buy" disabled hidden></button>
+    </section>
+    <div class="native-plan-actions">
+      <button id="native-restore" data-native="restore" type="button"></button>
+      <a href="https://play.google.com/store/account/subscriptions?package=com.playviralquiz.mobile" data-native="manage"></a>
+    </div>
+    <details class="native-plan-details">
+      <summary data-native="billingDetails"></summary>
+      <p data-native="billingTerms"></p>
+      <p class="native-muted" id="native-quantity" data-native="reviewQuantity" hidden></p>
+      <a href="premium-billing-terms.html" data-native="billingTitle"></a>
+    </details>
+    <footer class="native-plan-footer">
+      <a href="privacy.html" data-native="privacy"></a>
+      <a href="contact.html" data-native="support"></a>
+    </footer>
+  </main>
+</body>
+</html>
