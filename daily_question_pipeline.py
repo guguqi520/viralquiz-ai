@@ -499,7 +499,12 @@ def generation_prompt(tier: str, count: int, category: str) -> str:
     return (
         f"Create exactly {count} ORIGINAL {tier.upper()} bilingual reasoning puzzles, category {category}. "
         + complexity +
-        "Use English and accurate Simplified Chinese pairs. These are self-contained puzzles: "
+        "Every bilingual pair is ordered [English, Simplified Chinese]. Questions, explanations, "
+        "and every Premium hint must contain meaningful prose in the corresponding language: "
+        "English text with ordinary ASCII English letters, and accurate Simplified Chinese text "
+        "with Chinese characters. Do not use only numbers, formulas, units, labels, or quoted "
+        "English tokens in these prose fields. Answer options may remain language-neutral numbers, "
+        "formulas, units, or quoted English tokens when appropriate. These are self-contained puzzles: "
         "include every needed rule and fact in the prompt. No current events, unverified trivia, "
         "medical/legal/financial advice, famous recycled riddles, copyrighted wording, or personal data. "
         "One uniquely provable correct option, three plausible but false distractors. Independently solve "
@@ -507,7 +512,8 @@ def generation_prompt(tier: str, count: int, category: str) -> str:
         "numbers or names in the same template. Use varied reasoning mechanisms and situations. "
         "Avoid bare one-step arithmetic, unbounded sequences, liar/truth-teller ambiguity and wordplay "
         "that does not work equally in both languages. English letter/word puzzles must explicitly "
-        "retain the same quoted English tokens in Chinese. Science puzzles must state all assumptions. "
+        "retain the same quoted English tokens inside a Chinese explanatory sentence. "
+        "Science puzzles must state all assumptions. "
         "Each question <=350 characters per language; each option <=160 characters. "
         "Explanation must prove uniqueness and explain the trap, EN120-800 characters and ZH45-500 "
         "characters. Keep complete reasoning, not just a restated answer. Correct index0..3, vary positions. "
