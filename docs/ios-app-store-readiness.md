@@ -1,0 +1,110 @@
+# iOS / App Store preparation
+
+Checkpoint: 11 December 2026. This is a preparation record, not a submission or
+claim that the app is ready for sale. Android and the existing Premium work
+continue in parallel.
+
+## Established state
+
+| Area | State at this checkpoint |
+| --- | --- |
+| Operator | ROLY-POLIES PTY LTD, ABN 63 619 779 378; `viralquizai@gmail.com`; `https://playviralquiz.com` |
+| Audience / language | Owner-selected audience: 13+. Seven interface languages: English, Simplified Chinese, Spanish, Brazilian Portuguese, Japanese, German and French. Apple's rating questionnaire is not completed. |
+| Source | Source inspected at `0836753f2ccfd77739d38ef26e74b808ba1f2d90`, including matched Premium course units; root subsequently reports PR175 merged as `01c0ace34562feec9e77498dafaae7860295c4aa`. Older signed Android 10002 does not include all later changes. |
+| iOS foundation | [PR174](https://github.com/guguqi520/viralquiz-ai/pull/174), head `331ab069c7581dcaf91c348280eb0475ce84979e`, was open at inspection. Root reports the actual Xcode build passed. The simulator cold boot failed at `simctl bootstatus` after 180 seconds, before app installation or launch; shutdown also timed out. The iOS agent is improving cold-boot handling and diagnostics. This is not evidence of an app crash or completed preview acceptance. |
+| Shared APIs | Root reports exact `capacitor://localhost` support deployed to three APIs, with 15 actual HTTP origin and authentication checks passed. Successful authenticated iOS gameplay is not established by those checks. |
+| Apple purchases | Off. The bridge exposes catalogue/readiness scaffolding and rejects purchases. Server verification helpers are not a complete deployed purchase, entitlement, restore or notification lifecycle. |
+| Deletion intake | [PR175](https://github.com/guguqi520/viralquiz-ai/pull/175) merged as `01c0ace34562feec9e77498dafaae7860295c4aa` with all six CI checks successful. Root reports migration `20261211084240`, three empty private FORCE RLS tables at installation, Edge v1 ACTIVE with source readback, and nine real HTTP origin/authentication/RPC checks passed. The earlier checkpoint awaited website deployment; root subsequently verified the published page, four resources matching their reviewed hashes, and its Chinese layout/anonymous sign-in gate in the browser. No real user deletion or completion email has been performed. |
+| Apple account | Awaiting the owner's account/team answer. This work has not established enrollment, agreements, signing, an App Store Connect record, TestFlight upload or submission. |
+
+## Next concrete work
+
+1. **Finish the simulator evidence**, then verify normal account login, free play,
+   authorized training access, navigation and each language's layout. The project
+   uses Capacitor 9, requiring Xcode 27+ and iOS 16+; do not confuse that framework
+   requirement with Apple's upload minimum. Public preview screens alone do not
+   establish authenticated or paid-content behavior.
+   [Capacitor requirements](https://capacitorjs.com/docs/ios) ·
+   [Apple upload requirements](https://developer.apple.com/support/upcoming-requirements/)
+2. **Establish the Apple publishing identity** after the outstanding answer:
+   appropriate company team, registered bundle ID, app record, review contact and
+   distribution signing. Complete the applicable agreements, tax and banking
+   details before offering paid products. Google merchant setup does not establish
+   these Apple records.
+   [App Store Connect workflow](https://developer.apple.com/help/app-store-connect/get-started/app-store-connect-workflow/)
+3. **Complete and test StoreKit before offering purchases**: product registration,
+   authenticated transaction binding, server verification, durable entitlements,
+   restore, renewal and refund/revocation handling. Exercise the configured app
+   with Apple's real sandbox and server notifications. A catalogue lookup or local
+   StoreKit test file is insufficient. Production purchasing remains off.
+   [Sandbox testing](https://developer.apple.com/documentation/storekit/testing-in-app-purchases-with-sandbox)
+4. **Review privacy against the actual archive**: app/SDK manifests,
+   required-reason APIs, and Apple-specific data declarations. Source-confirmed
+   application flows include email/account identity, aggregate round statistics,
+   individual training answers, hint use, confidence and review records, and
+   marketing consent/preferences explicitly saved by the user. Training records
+   are not limited to aggregate statistics.
+
+   `privacy.html` discloses possible provider network/security logs, which may
+   include IP-derived region and technical information. The providers' actual
+   logging configuration, retention, and Apple classifications still need
+   verification; do not present coarse location or diagnostics as established
+   application collection from that disclosure alone. Also review the new
+   deletion-request records and any shared purchase/entitlement data against
+   the final release, using Apple's categories rather than Google's labels.
+
+   Root's read-only audit of the locked 9.1.1 SDK found `PrivacyInfo.xcprivacy`
+   files for both Capacitor and Cordova. Each declares empty collected-data and
+   accessed-API lists, with tracking false. These are SDK declarations only:
+   which resources appear in the final archive and the complete app declaration
+   remain pending. They do not mean ViralQuiz collects no data. First-party
+   marketing consent is also separate from Apple's cross-company tracking
+   definition.
+   [App Privacy](https://developer.apple.com/app-store/app-privacy-details/) ·
+   [Privacy manifests](https://developer.apple.com/documentation/bundleresources/privacy-manifest-files)
+5. **Exercise actual deletion fulfillment** now that intake is published. The queue's
+   normal 30-day target requires operator handling, authorized account/data
+   removal and a final confirmation. A queued receipt is not completed deletion.
+   Apple permits reasonable manual processing with stated timing and completion
+   confirmation; normal initiation must not require a support email, call or chat.
+   [Apple deletion guidance](https://developer.apple.com/help/app-review/guideline-reference/5-1-1-account-deletion)
+6. **Prepare assets and review access**: branded 1024 × 1024 app-icon source,
+   verified archived icon, and real iOS gameplay/training screenshots separately
+   for each language. Existing brand files are SVG and 192/512 PNGs; the Play
+   feature graphic is a different asset. Use current accepted screenshot sizes,
+   including the required iPhone display and 13-inch iPad display if iPad support
+   is retained. Provide ordinary nonadmin review credentials privately in App
+   Store Connect, with sufficient legitimate feature access. Never use the
+   owner's editor account or store a password in Git.
+   [App icon](https://developer.apple.com/help/app-store-connect/manage-app-information/add-an-app-icon/) ·
+   [Screenshots](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/) ·
+   [Review information](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/)
+
+App Review should see working games and guided interactions. Native packaging
+alone does not prove the utility or app-like experience assessed under Guideline
+4.2. Complete Apple's content/age questionnaire from actual behavior, then check
+review access, privacy/support links and the final purchase behavior.
+[App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/)
+
+## Draft metadata
+
+`mobile/store-listing/ios-app-store-draft.json` contains English and Simplified
+Chinese copy only; Apple's `zh-Hans` maps to the app's `zh-CN`. It describes free
+logic, number, visual and memory games plus optional guided practice. It does not
+promise Apple purchasing, daily counts, unlimited/offline access, medical
+benefits or guaranteed intelligence gains. Retained Premium import evidence
+covers six units/60 questions in English and Chinese, not equal course content
+in all seven languages; no production database refresh was performed here.
+
+Validate the draft against the final signed app before publishing. Name/subtitle
+use a 30-character ceiling, promotional text 170 characters, description 4,000,
+and keywords a conservative **100 UTF-8 bytes**. The first version has no
+“What's New” field. Apple IDs, final rating/privacy answers, reviewer name/phone,
+credentials and approved assets remain unset rather than invented.
+[Apple metadata reference](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/)
+
+## Integrated simulator checkpoint — 11 December 2026
+
+[Run 48748596748](https://github.com/guguqi520/viralquiz-ai/actions/runs/48748596748) compiled and launched source `4799c4ad5e9194380b585a363447721121113c3e` on iPhone Duo / iOS 27.1 using Xcode 27.1. The actual public-runtime report passed its signed-out homepage, layout, local routing and native closed-purchase/navigation checks. The final screenshot command returned exit code 22, so the complete preview workflow did not pass and no screenshot was produced. The historical receipt retained `built_not_launched` after this later failure; the separate original public-smoke report is the evidence of the successful runtime checks. Do not rewrite either original artifact.
+
+Inspection of that actual compiled simulator archive found `Capacitor_Capacitor.bundle/PrivacyInfo.xcprivacy` with empty required-reason API/data/domain arrays and tracking false. No Cordova privacy manifest was found in this archive. These SDK declarations do not replace the operator's final App Privacy answers or the final signed distribution audit.

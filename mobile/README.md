@@ -110,13 +110,57 @@ purchase without rebuilding the app.
 - `android-signed-release.yml` is manual and main-only. It uses an existing
   upload key supplied through the `android-release-signing` environment and
   never uploads to Google Play. No key is generated or stored in source.
-- iOS simulator work is manual while Android is the launch priority.
+- `ios-simulator-preview.yml` builds and launches an unsigned iPhone simulator
+  preview on manual request or an iOS-specific pull request. It uses the
+  existing locked Capacitor 9.1.1 dependencies and the standard `xcode-27`
+  Apple silicon runner. Android remains the first store-launch target.
 
 Signing requires `ANDROID_UPLOAD_KEYSTORE_BASE64`,
 `ANDROID_UPLOAD_STORE_PASSWORD`, `ANDROID_UPLOAD_KEY_ALIAS` and
 `ANDROID_UPLOAD_KEY_PASSWORD`. Configure and verify the environment's protection
 before running the signing workflow. Credentials must not be printed in logs or
 placed in the web bundle.
+
+## iOS simulator foundation
+
+Run `npm ci --ignore-scripts --no-audit --no-fund`, `python3 prepare_ios.py`,
+`npx --no-install cap add ios`, `npx --no-install cap sync ios` and
+`python3 install_ios_preview.py` from `mobile/` in a fresh checkout. The iOS
+preparation reuses the current approved public quiz assets, applies seven-language
+iOS preview copy, and replaces the Google-specific runtime only in that generated
+bundle. Android sources and purchase flags are unchanged. Local navigation uses
+the exact `capacitor://localhost` scheme/host and retains locale and allowed login
+continuations without treating a serialized `null` origin as authorization.
+The native navigation hook also enforces this boundary for programmatic loads,
+blocks Stripe and remote frames, and sends allowed external links to the system.
+Remote live reload and nonempty navigation allowlists are rejected before build.
+
+The workflow requires Apple silicon, macOS 26.6+ and Xcode 27+, builds with
+`CODE_SIGNING_ALLOWED=NO`, installs the app on one available iOS 27 iPhone
+simulator and checks the actual homepage and native purchase-disabled bridge.
+Its observer is compiled only for a debug simulator and runs only with the
+explicit preview environment flag. No account credentials or session insertion
+are used. The archive preserves the `.app` executable and its exact source/toolchain
+receipt records whether launch passed. A failed cold start retains a clearly marked
+build-only archive; the real screenshot requires successful public runtime checks.
+This is a simulator archive, not an IPA for iPhones or App Store Connect.
+
+The existing StoreKit bridge is catalogue-only; its purchase method rejects every
+call. There is no Apple transaction verification, restore acceptance, registered
+catalogue, signed distribution or store approval in this preview. Existing server
+membership checks remain authoritative. Shared API support for the exact iOS
+origin must be deployed and verified separately; a successful public launch
+does not prove authenticated play. The unfinished Premium work must be integrated
+and tested from a later exact source commit before a release candidate is selected.
+App Store assets, app privacy declarations, a real account-deletion request path,
+reviewer access, Apple Developer/App Store Connect setup and StoreKit sandbox
+acceptance remain separate release work. The generated template app icon is not
+a finished App Store icon.
+
+Official references: [Capacitor 9 requirements](https://capacitorjs.com/docs/updating/9-0),
+[iOS scheme configuration](https://capacitorjs.com/docs/config),
+[Xcode 27 runner image](https://github.com/actions/runner-images/blob/main/images/macos/xcode-27-arm64-Readme.md),
+[Apple upload SDK requirements](https://developer.apple.com/support/upcoming-requirements/).
 
 ## Store and backend completion
 
