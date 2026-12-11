@@ -1,7 +1,7 @@
 /* ViralQuiz installable app shell. Cache public offline-safe gameplay only.
    Never intercept member, Stripe, Supabase, Premium, or publication JSON. */
 "use strict";
-const CACHE="vq-public-shell-2026-12-11-v11-all-skill-courses";
+const CACHE="vq-public-shell-2026-12-11-v12-password-reset-boundary";
 const SHELL=["/","/game-theme.css","/offline.html","/app-icon.svg","/questions.js","/covers.js","/player-clock.js","/player-client.js",
 "/visual.js","/fortune-play.js","/video.js","/voice.js","/relationship.js",
 "/smart.js","/pwa-install.js","/quick-round-clock.js","/quiz-coach.js","/ai.js",
@@ -10,11 +10,14 @@ const SHELL=["/","/game-theme.css","/offline.html","/app-icon.svg","/questions.j
 "/free-quest.js","/daily.js","/social.js","/monetization.js",
 "/i18n.js","/i18n-core.js","/i18n-pages.js","/i18n-account.js","/account-deletion.html","/locale.css","/localized-questions.js"];
 const ALLOWED=new Set(SHELL);
+// A password form and its client must always come from the current network
+// version, even if someone later adds their paths to the public shell list.
+const AUTH_NETWORK_ONLY=new Set(["/member-login.html","/password-reset.html","/password-reset.css","/password-reset.js","/i18n-password.js"]);
 self.addEventListener("install",event=>{
  event.waitUntil((async()=>{
   const cache=await caches.open(CACHE);
   await cache.add("/offline.html");
-  await Promise.allSettled(SHELL.filter(p=>p!=="/offline.html").map(path=>cache.add(path)));
+  await Promise.allSettled(SHELL.filter(p=>p!=="/offline.html"&&!AUTH_NETWORK_ONLY.has(p)).map(path=>cache.add(path)));
   await self.skipWaiting();
  })());
 });
@@ -32,6 +35,7 @@ self.addEventListener("fetch",event=>{
  const url=new URL(request.url);
  if(url.origin!==self.location.origin)return;
  const path=url.pathname==="/index.html"?"/":url.pathname;
+ if(AUTH_NETWORK_ONLY.has(path))return;
  if(!ALLOWED.has(path))return;
  if(url.searchParams.has("quiz")||url.searchParams.has("seed")||url.searchParams.has("round"))return;
  // Dynamic publication and all authentication/billing requests remain network-only.
