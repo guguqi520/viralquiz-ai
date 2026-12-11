@@ -1,0 +1,21 @@
+{
+  "kind": "google_play_feature_graphic",
+  "source": "Built-in imagegen original brand-only design",
+  "source_sha256": "f97fcae62ae67185b51d8c6c23d2bc9ce732e351aff5b4f536bf982d17c5f8f9",
+  "owner_approved_local_size_adaptation": true,
+  "processing": "Proportional resize 1774x887 to1024x512, crop6px top and6px bottom. No design or text modifications.",
+  "width": 1024,
+  "height": 500,
+  "mode": "RGB",
+  "alpha": false,
+  "sha256": "b0a9f8ec656531e588d1f152568fe8a62cd3ec2054ecf4483d46328c031f640f",
+  "bytes": 586320,
+  "uploaded_to_console": true,
+  "contains_gameplay_screenshot": false,
+  "text": "ViralQuiz",
+  "console_attachment": "Default store listing / Feature graphic",
+  "console_state": "SAVED_AS_DRAFT",
+  "console_filename": "ViralQuiz_Google_Play_Feature_Graphic_1024x500.png",
+  "verified_dimensions": "1024x500",
+  "production_published": false
+}

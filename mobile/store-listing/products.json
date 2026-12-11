@@ -1,0 +1,484 @@
+{
+  "schema_version": 1,
+  "status": "ALL_PRODUCTS_CREATED_DRAFT_NOT_LIVE",
+  "review_date": "2026-12-11",
+  "application_id": "com.playviralquiz.mobile",
+  "operator": "ROLY-POLIES PTY LTD",
+  "default_language": "en-US",
+  "not_a_google_play_import_or_runtime_catalog": true,
+  "reported_console_state": {
+    "merchant_associated": true,
+    "billing_artifact_uploaded": true,
+    "one_time_product_creation": "Unlocked after the exact signed BILLING-capable AAB was uploaded. The three-day pass and BUY option are saved as DRAFT; no activation or purchase occurred.",
+    "source": "Release owner verified Console/artifact state and explicit user authorization, 2026-12-11",
+    "payout_bank_method_configured": false,
+    "github_sign_in": "SUCCEEDED",
+    "prior_merged_baseline": {
+      "pull_request": 160,
+      "main_commit": "cfda3ea309d2c3bbcfea1f2a2efa252132beae83",
+      "note": "This is the prior merged baseline, not an inferred source commit for the later signed setup artifact."
+    },
+    "signed_setup_artifact": {
+      "type": "AAB",
+      "status": "UPLOADED_PARSED_INTERNAL_RELEASE_DRAFT",
+      "version_name": "1.0.0",
+      "version_code": 10000,
+      "sha256": "06baeffe3007d38d07b1ea9b37f94dacc5bbd81482bea00e2af6bedaac87d0ac",
+      "private_signing_identity": "Persisted outside Git; no private material or secret location is recorded here."
+    },
+    "internal_testing": {
+      "owner_authorized_upload_and_release": true,
+      "allowed_tester_emails": [
+        "viralquizai@gmail.com"
+      ],
+      "production_enabled": false,
+      "email_list_form_filled": true,
+      "email_list_created": false,
+      "email_list_creation_status": "BLOCKED_BY_AUTOMATIC_APPROVAL_REVIEW",
+      "block_reason": "Google makes the email list available across the developer account; explicit approval for this account-wide list scope is pending.",
+      "account_wide_list_scope_approval": "PENDING",
+      "app_uploaded": true,
+      "internal_release_published": false,
+      "release_warning": "No testers configured; Save and publish rejected by automatic approval review until the authorized tester scope exists."
+    },
+    "target_audience": {
+      "owner_selected": "13+",
+      "console_saved": false,
+      "blocking_prerequisite": "Reviewer access",
+      "iarc_content_rating": "Not inferred from the target audience; separate completion remains pending."
+    },
+    "google_cloud": {
+      "console_status": "HTTP_403_AFTER_ONE_RECOVERY_ATTEMPT",
+      "service_account_configured": false,
+      "api_authorization_configured": false,
+      "rtdn_configured": false
+    },
+    "public_pages": {
+      "privacy_url": "https://playviralquiz.com/privacy.html",
+      "privacy_http_status": 200,
+      "deletion_url": "https://playviralquiz.com/account-deletion.html",
+      "deletion_http_status": 200,
+      "deployed": true,
+      "supported_languages": 7,
+      "controlled_deletion_fulfilment_verified": false
+    },
+    "data_safety": {
+      "types": 8,
+      "draft_saved": true,
+      "final_review_submitted": false
+    },
+    "subscription_creation": "Monthly and annual subscriptions, base plans and seven-language details saved as DRAFT. No activation or purchase occurred.",
+    "australia_tax_info": {
+      "previous_gst_registered": false,
+      "owner_approved_correction": true,
+      "gst_registered": true,
+      "abn": "63619779378",
+      "status": "Accepted",
+      "source": "Live Google Payments tax centre readback, 2026-12-11",
+      "sale_price_tax_status": "VERIFIED_ALL_THREE_AU_FINAL_PRICES_WITH_10_PERCENT_GST"
+    },
+    "australia_transaction_tax": {
+      "category": "Digital app sales",
+      "responsibility": "Seller configurable",
+      "option": "Custom rate",
+      "percent": 10,
+      "all_three_final_prices_unchanged": true,
+      "verification": "Actual saved transaction-tax row and each product AU price row read back."
+    },
+    "current_implementation": {
+      "pull_request": 161,
+      "merged_main_commit": "21317642286660a4c18420de686f744f66d8db4b",
+      "tree": "0b46b89dd07c17fedd45a4381fcdd6ac788e30c7",
+      "main_push_checks": "5_SUCCESS",
+      "license_test_build_run": 48716866375,
+      "license_test_version_code": 10001,
+      "license_test_build_status": "SUCCESS",
+      "production_purchases_enabled": false,
+      "license_test_signed_aab_sha256": "25fca1e1fb315a87c71415bb070acbcc52c3417ebacc535843dea7c2ecbc6ff1",
+      "license_test_uploaded": false,
+      "real_purchase_verified": false
+    },
+    "inactive_backend_access": {
+      "license_migration": "20261211045824_google_play_license_test_access_disabled_v1",
+      "reviewer_migration": "20261211050002_google_play_reviewer_access_disabled_v1",
+      "license_policy_enabled": false,
+      "reviewer_policy_enabled": false,
+      "approved_test_accounts": 0,
+      "approved_reviewer_accounts": 0,
+      "existing_stripe_and_google_functions_preserved": true,
+      "existing_shared_gates_unchanged": true
+    },
+    "store_assets": {
+      "icon_saved": true,
+      "feature_graphic_saved": true,
+      "feature_graphic_width": 1024,
+      "feature_graphic_height": 500,
+      "feature_graphic_sha256": "b0a9f8ec656531e588d1f152568fe8a62cd3ec2054ecf4483d46328c031f640f",
+      "feature_graphic_status": "DEFAULT_LISTING_DRAFT",
+      "genuine_gameplay_screenshots_saved": false
+    }
+  },
+  "source_files": [
+    "general-plans.json",
+    "plans.html",
+    "premium-billing-terms.html",
+    "mobile/native/web/native-messages.js",
+    "mobile/native/web/native-billing.js",
+    "mobile/native/android/ViralQuizBillingPlugin.java",
+    "supabase/functions/google-play-billing/policy.ts",
+    "supabase/functions/google-play-billing/README.md"
+  ],
+  "official_sources": {
+    "subscriptions": "https://support.google.com/googleplay/android-developer/answer/140504?hl=en",
+    "one_time_products": "https://support.google.com/googleplay/android-developer/answer/16430488?hl=en",
+    "preview_assets": "https://support.google.com/googleplay/android-developer/answer/9866151?hl=en"
+  },
+  "scope_notes": [
+    "Prices reuse the established advertised AUD final amounts. All three are saved as Play draft prices, not active purchase offers.",
+    "Names match existing native locale copy exactly. Short descriptions and benefits are newly assembled from existing member-quiz, explanation and renewal terms; they do not add new entitlements.",
+    "Use three separate fixed product IDs, not one subscription with monthly and annual base plans: the shipped Java and backend distinguish these product IDs.",
+    "All three actual base-plan and purchase-option IDs were read from saved Console drafts. Separately seal the reviewed backend catalog only after tax and release review; this file is not a runtime deployment.",
+    "Current code accepts one approved base plan per subscription and one approved BUY option for the pass. No free trials, discounted offers, rentals, pre-orders, prepaid plans, installments or multi-quantity purchases are configured here.",
+    "Review regional availability, final local prices and tax-inclusive Australian display in Play before activation. The native UI must use current Google ProductDetails prices.",
+    "Question collections vary by language. Do not promise identical banks, unlimited questions, a fixed future daily supply, adult content, or a medical/IQ improvement.",
+    "The owner explicitly chose a 13+ audience. Console age selection is not saved because reviewer access is a prerequisite; IARC/content rating remains separate and is not inferred from this audience choice.",
+    "The owner authorized internal upload/release only for viralquizai@gmail.com; the exact setup AAB has been uploaded and parsed, but no internal release is published. This file performs no upload, product activation, credential setup, real purchase or entitlement grant. Production remains off; the separate account-wide tester-list approval is pending."
+  ],
+  "products": [
+    {
+      "plan_key": "monthly",
+      "product_id": "general_premium_monthly_google",
+      "product_type": "subscription",
+      "console_state": "DRAFT",
+      "price": {
+        "status": "SAVED_DRAFT_NOT_ACTIVE",
+        "currency": "AUD",
+        "amount_minor": 999,
+        "display_reference": "A$9.99",
+        "reference_region": "AU",
+        "source_file": "general-plans.json",
+        "source_plan_id": "general_premium_monthly",
+        "other_regions": "Review Play-converted local prices and supported app regions before activation; no invented local prices.",
+        "console_au_display": "AUD 9.99",
+        "tax_review": "VERIFIED: Google Payments GST registration Yes and ABN 63619779378 accepted; Digital app sales Australian transaction tax 10%; exact saved AU price unchanged.",
+        "gst_percent": 10,
+        "gst_inclusive_final_price": true
+      },
+      "duration": {
+        "iso_8601": "P1M",
+        "auto_renews": true,
+        "billing_period": "Monthly",
+        "entitlement": "Use the verified Google-paid period, not a fixed 30-day or 365-day client calculation."
+      },
+      "base_plan": {
+        "proposed_id": "monthly",
+        "actual_id": "monthly",
+        "type": "auto_renewing",
+        "offers": [],
+        "free_trial": false,
+        "introductory_pricing": false,
+        "installments": false,
+        "prepaid": false,
+        "grace_period_days": 7,
+        "account_hold_days": 53,
+        "account_hold_mode": "automatic",
+        "resubscribe": "allow",
+        "plan_change_behavior": "charge_at_next_billing_date"
+      },
+      "locale_descriptions_scope": "Optional subscription description is internal-only in current Play Console; localized titles and benefits are user-visible. This description is also reviewed supporting copy.",
+      "locales": {
+        "en-US": {
+          "native_locale": "en",
+          "title": "Monthly membership",
+          "description": "Member quizzes with explanations. Renews monthly until cancelled.",
+          "benefits": [
+            "Additional member quizzes",
+            "Detailed answer explanations"
+          ],
+          "title_source_key": "native.monthly"
+        },
+        "zh-CN": {
+          "native_locale": "zh-CN",
+          "title": "月度会员",
+          "description": "会员题目与详细解析。按月自动续费，直至取消。",
+          "benefits": [
+            "更多会员题目",
+            "详细答案解析"
+          ],
+          "title_source_key": "native.monthly"
+        },
+        "es-ES": {
+          "native_locale": "es",
+          "title": "Membresía mensual",
+          "description": "Retos con explicaciones. Renovación mensual hasta la cancelación.",
+          "benefits": [
+            "Más preguntas para miembros",
+            "Explicaciones detalladas"
+          ],
+          "title_source_key": "native.monthly"
+        },
+        "pt-BR": {
+          "native_locale": "pt-BR",
+          "title": "Assinatura mensal",
+          "description": "Desafios com explicações. Renovação mensal até o cancelamento.",
+          "benefits": [
+            "Mais perguntas para assinantes",
+            "Explicações detalhadas"
+          ],
+          "title_source_key": "native.monthly"
+        },
+        "ja-JP": {
+          "native_locale": "ja",
+          "title": "月額メンバーシップ",
+          "description": "会員向けクイズと詳しい解説。解約するまで毎月自動更新されます。",
+          "benefits": [
+            "会員向けの追加問題",
+            "詳しい答えの解説"
+          ],
+          "title_source_key": "native.monthly"
+        },
+        "de-DE": {
+          "native_locale": "de",
+          "title": "Monatsmitgliedschaft",
+          "description": "Mitgliederfragen mit Erklärungen. Monatliche Verlängerung bis zur Kündigung.",
+          "benefits": [
+            "Zusätzliche Mitgliederfragen",
+            "Ausführliche Antworterklärungen"
+          ],
+          "title_source_key": "native.monthly"
+        },
+        "fr-FR": {
+          "native_locale": "fr",
+          "title": "Abonnement mensuel",
+          "description": "Quiz membres et explications. Renouvellement mensuel jusqu’à résiliation.",
+          "benefits": [
+            "Questions membres supplémentaires",
+            "Explications détaillées"
+          ],
+          "title_source_key": "native.monthly"
+        }
+      }
+    },
+    {
+      "plan_key": "annual",
+      "product_id": "general_premium_annual_google",
+      "product_type": "subscription",
+      "console_state": "DRAFT",
+      "price": {
+        "status": "SAVED_DRAFT_NOT_ACTIVE",
+        "currency": "AUD",
+        "amount_minor": 7999,
+        "display_reference": "A$79.99",
+        "reference_region": "AU",
+        "source_file": "general-plans.json",
+        "source_plan_id": "general_premium_annual",
+        "other_regions": "Review Play-converted local prices and supported app regions before activation; no invented local prices.",
+        "console_au_display": "AUD 79.99",
+        "tax_review": "VERIFIED: Google Payments GST registration Yes and ABN 63619779378 accepted; Digital app sales Australian transaction tax 10%; exact saved AU price unchanged.",
+        "gst_percent": 10,
+        "gst_inclusive_final_price": true
+      },
+      "duration": {
+        "iso_8601": "P1Y",
+        "auto_renews": true,
+        "billing_period": "Yearly",
+        "entitlement": "Use the verified Google-paid period, not a fixed 30-day or 365-day client calculation."
+      },
+      "base_plan": {
+        "proposed_id": "annual",
+        "actual_id": "annual",
+        "type": "auto_renewing",
+        "offers": [],
+        "free_trial": false,
+        "introductory_pricing": false,
+        "installments": false,
+        "prepaid": false
+      },
+      "locale_descriptions_scope": "Optional subscription description is internal-only in current Play Console; localized titles and benefits are user-visible. This description is also reviewed supporting copy.",
+      "locales": {
+        "en-US": {
+          "native_locale": "en",
+          "title": "Annual membership",
+          "description": "Member quizzes with explanations. Renews annually until cancelled.",
+          "benefits": [
+            "Additional member quizzes",
+            "Detailed answer explanations"
+          ],
+          "title_source_key": "native.annual"
+        },
+        "zh-CN": {
+          "native_locale": "zh-CN",
+          "title": "年度会员",
+          "description": "会员题目与详细解析。按年自动续费，直至取消。",
+          "benefits": [
+            "更多会员题目",
+            "详细答案解析"
+          ],
+          "title_source_key": "native.annual"
+        },
+        "es-ES": {
+          "native_locale": "es",
+          "title": "Membresía anual",
+          "description": "Retos con explicaciones. Renovación anual hasta la cancelación.",
+          "benefits": [
+            "Más preguntas para miembros",
+            "Explicaciones detalladas"
+          ],
+          "title_source_key": "native.annual"
+        },
+        "pt-BR": {
+          "native_locale": "pt-BR",
+          "title": "Assinatura anual",
+          "description": "Desafios com explicações. Renovação anual até o cancelamento.",
+          "benefits": [
+            "Mais perguntas para assinantes",
+            "Explicações detalhadas"
+          ],
+          "title_source_key": "native.annual"
+        },
+        "ja-JP": {
+          "native_locale": "ja",
+          "title": "年間メンバーシップ",
+          "description": "会員向けクイズと詳しい解説。解約するまで毎年自動更新されます。",
+          "benefits": [
+            "会員向けの追加問題",
+            "詳しい答えの解説"
+          ],
+          "title_source_key": "native.annual"
+        },
+        "de-DE": {
+          "native_locale": "de",
+          "title": "Jahresmitgliedschaft",
+          "description": "Mitgliederfragen mit Erklärungen. Jährliche Verlängerung bis zur Kündigung.",
+          "benefits": [
+            "Zusätzliche Mitgliederfragen",
+            "Ausführliche Antworterklärungen"
+          ],
+          "title_source_key": "native.annual"
+        },
+        "fr-FR": {
+          "native_locale": "fr",
+          "title": "Abonnement annuel",
+          "description": "Quiz membres et explications. Renouvellement annuel jusqu’à résiliation.",
+          "benefits": [
+            "Questions membres supplémentaires",
+            "Explications détaillées"
+          ],
+          "title_source_key": "native.annual"
+        }
+      }
+    },
+    {
+      "plan_key": "three_day",
+      "product_id": "general_pass_3d_google",
+      "product_type": "one_time_product",
+      "console_state": "DRAFT",
+      "price": {
+        "status": "SAVED_DRAFT_NOT_ACTIVE",
+        "currency": "AUD",
+        "amount_minor": 299,
+        "display_reference": "A$2.99",
+        "reference_region": "AU",
+        "source_file": "general-plans.json",
+        "source_plan_id": "general_pass_3d",
+        "other_regions": "Review Play-converted local prices and supported app regions before activation; no invented local prices.",
+        "console_au_display": "AUD 2.99",
+        "regional_draft_count": 174,
+        "regional_prices": "Google-converted draft prices; not activated or fully reviewed for release.",
+        "tax_review": "VERIFIED: Google Payments GST registration Yes and ABN 63619779378 accepted; Digital app sales Australian transaction tax 10%; exact saved AU price unchanged.",
+        "gst_percent": 10,
+        "gst_inclusive_final_price": true
+      },
+      "duration": {
+        "iso_8601": "P3D",
+        "auto_renews": false,
+        "hours": 72,
+        "starts": "Google-confirmed purchase completion timestamp",
+        "entitlement": "Server-controlled 72-hour access; never a recurring subscription."
+      },
+      "purchase_option": {
+        "proposed_id": "three-day",
+        "actual_id": "three-day",
+        "purchase_type": "BUY",
+        "multi_quantity_enabled": false,
+        "allowed_quantity": 1,
+        "offers": [],
+        "preorder": false,
+        "rental": false,
+        "digital_content_or_service": "Digital content",
+        "consumption": "Backend only, after the 72-hour entitlement expires and the original order is reverified. An active pass cannot be consumed or extended by another purchase."
+      },
+      "locale_descriptions_scope": "User-visible one-time product description.",
+      "locales": {
+        "en-US": {
+          "native_locale": "en",
+          "title": "3-day pass",
+          "description": "Member quizzes with explanations for 72 hours. No automatic renewal.",
+          "benefits": [],
+          "title_source_key": "native.three_day"
+        },
+        "zh-CN": {
+          "native_locale": "zh-CN",
+          "title": "三天通行证",
+          "description": "付款确认后享72小时会员题目与详细解析，不自动续费。",
+          "benefits": [],
+          "title_source_key": "native.three_day"
+        },
+        "es-ES": {
+          "native_locale": "es",
+          "title": "Pase de 3 días",
+          "description": "Retos con explicaciones durante 72 horas. Sin renovación automática.",
+          "benefits": [],
+          "title_source_key": "native.three_day"
+        },
+        "pt-BR": {
+          "native_locale": "pt-BR",
+          "title": "Passe de 3 dias",
+          "description": "Desafios com explicações por 72 horas. Sem renovação automática.",
+          "benefits": [],
+          "title_source_key": "native.three_day"
+        },
+        "ja-JP": {
+          "native_locale": "ja",
+          "title": "3日間パス",
+          "description": "支払い確認後72時間、会員向けクイズと詳しい解説を利用できます。自動更新はありません。",
+          "benefits": [],
+          "title_source_key": "native.three_day"
+        },
+        "de-DE": {
+          "native_locale": "de",
+          "title": "3-Tage-Pass",
+          "description": "Mitgliederfragen mit Erklärungen für 72 Stunden. Keine Verlängerung.",
+          "benefits": [],
+          "title_source_key": "native.three_day"
+        },
+        "fr-FR": {
+          "native_locale": "fr",
+          "title": "Pass 3 jours",
+          "description": "Quiz membres et explications pendant 72 heures. Sans renouvellement automatique.",
+          "benefits": [],
+          "title_source_key": "native.three_day"
+        }
+      }
+    }
+  ],
+  "backend_registry_after_console_creation": {
+    "status": "CONSOLE_IDS_AND_AU_TAX_VERIFIED_REGIONAL_RELEASE_REVIEW_PENDING_DO_NOT_DEPLOY",
+    "destination": "google_play_billing.release_policy.catalog",
+    "catalog": {
+      "monthly": {
+        "productId": "general_premium_monthly_google",
+        "basePlanId": "monthly"
+      },
+      "annual": {
+        "productId": "general_premium_annual_google",
+        "basePlanId": "annual"
+      },
+      "three_day": {
+        "productId": "general_pass_3d_google",
+        "purchaseOptionId": "three-day"
+      }
+    },
+    "additional_requirements": "Real Console identifiers, reviewed catalog hash and separate test/release approvals. Purchases remain behind existing gates."
+  }
+}
