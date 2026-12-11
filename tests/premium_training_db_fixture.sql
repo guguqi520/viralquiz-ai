@@ -210,7 +210,7 @@ BEGIN
   WHERE l.question_id=id AND l.locale='es';
  result:=public.vq_premium_training_gateway_v1(member,'answer',data);
  PERFORM public.training_assert(result->>'reason'='content_changed','reapproved changed translation cannot change an active session snapshot');
- UPDATE premium_learning.sessions SET created_at=clock_timestamp()-interval '2 days',expires_at=clock_timestamp()-interval '1 second' WHERE id=spanish_id;
+ UPDATE premium_learning.sessions s SET created_at=clock_timestamp()-interval '2 days',expires_at=clock_timestamp()-interval '1 second' WHERE s.id=spanish_id;
  result:=public.vq_premium_training_gateway_v1(member,'get',jsonb_build_object('session_id',spanish_id,'question_id',id));
  PERFORM public.training_assert(result->>'reason'='session_expired','sessions expire before any private read');
 
@@ -224,15 +224,15 @@ BEGIN
  PERFORM public.training_assert(result->>'reset'='true'
   AND NOT EXISTS(SELECT 1 FROM premium_learning.sessions WHERE user_id=member)
   AND NOT EXISTS(SELECT 1 FROM premium_learning.review_queue WHERE user_id=member)
-  AND EXISTS(SELECT 1 FROM premium_learning.sessions WHERE id=other_id)
+  AND EXISTS(SELECT 1 FROM premium_learning.sessions s WHERE s.id=other_id)
   AND (SELECT count(*) FROM general_content.questions)=before_count
   AND EXISTS(SELECT 1 FROM general_billing.fixture_entitlements WHERE user_id=other_member),'expired member reset deletes only own learning');
  UPDATE premium_learning.request_limits SET request_count=300,window_at=clock_timestamp() WHERE user_id=other_member;
  result:=public.vq_premium_training_gateway_v1(other_member,'overview','{"locale":"en"}');
  PERFORM public.training_assert(result->>'reason'='rate_limited','bounded per-account request rate');
- DELETE FROM auth.users WHERE id=other_member;
- PERFORM public.training_assert(NOT EXISTS(SELECT 1 FROM premium_learning.sessions WHERE id=other_id)
-  AND NOT EXISTS(SELECT 1 FROM premium_learning.items WHERE session_id=other_id)
+ DELETE FROM auth.users u WHERE u.id=other_member;
+ PERFORM public.training_assert(NOT EXISTS(SELECT 1 FROM premium_learning.sessions s WHERE s.id=other_id)
+  AND NOT EXISTS(SELECT 1 FROM premium_learning.items i WHERE i.session_id=other_id)
   AND NOT EXISTS(SELECT 1 FROM premium_learning.request_limits WHERE user_id=other_member),'account deletion cascades learning and limits');
  PERFORM set_config('request.jwt.claim.sub',member::text,true);
  result:=public.vq_premium_training_gateway_v1(member,'overview','{"locale":"en"}');
