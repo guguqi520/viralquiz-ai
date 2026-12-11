@@ -6,8 +6,9 @@ This continuation improves the Android purchase client and Google Play backend.
 It does not activate native production or license-test purchases, submit an app
 to Google Play, or establish real billing acceptance. The owner created the
 dedicated Cloud project during this continuation and completed the authenticated
-RTDN transport resources. Server configuration import, actual notification
-delivery and maintenance connection remain pending.
+RTDN transport resources, the 13-value Supabase configuration import and an
+authenticated Google Play test notification. Android Publisher OAuth, maintenance
+connection and a real license-test purchase remain pending.
 
 At preparation time the deployed Google billing function was version 1, with all
 12 TypeScript files matching main commit
@@ -91,7 +92,7 @@ secret value or release policy was changed by deployment.
 | User context without a session | HTTP 401, `login_required` |
 | Reconcile without an identity | HTTP 401, `server_only` |
 | Reconcile from a browser origin | HTTP 400, `invalid_worker_request` |
-| Unconfigured RTDN listener | HTTP 503, `rtdn_not_configured` |
+| RTDN listener before configuration import | HTTP 503, `rtdn_not_configured` |
 
 The post-deployment database read confirmed production/test/worker switches OFF,
 the same reviewed catalog seal, and zero purchase, notification, tester and
@@ -113,7 +114,7 @@ documented in [Cloud Scheduler setup](google-play-cloud-scheduler-20261211.md).
 The older extension/scheduler SQL files are historical fixtures and must not be
 installed into this project.
 
-## Cloud project and RTDN transport completed; server import pending
+## Cloud setup, Supabase import and authenticated RTDN test completed
 
 The available browser returned HTTP 403 / “Site Unavailable” for the Google Cloud
 project-creation page, including one reload. No login form was available in that browser. The agent did not create a
@@ -144,33 +145,59 @@ The subscription uses wrapped messages, seven-day retention and no inactivity
 expiry, and the setup verified the required resource-scoped IAM bindings.
 
 That receipt records `playTopicConfiguredByThisScript=false`,
-`testMessageSent=false` and `paymentEnabled=false`. Cloud transport readiness
-therefore does not establish Edge delivery or payment acceptance. The latest
-Supabase secrets listing/search still returned no `GOOGLE_PLAY_` names; no secret
-values were read. Play topic registration, an accepted test notification and
-Cloud Scheduler operation remain outstanding.
+`testMessageSent=false` and `paymentEnabled=false`. It records the transport
+setup only; the configuration import, Play topic registration and test action
+were completed separately afterward.
 
 The prepared [private configuration script](../tools/google_play_prepare_secrets.py)
-has not yet been run by the owner or imported. It is intended to create at most
-one API credential plus independent stable HMAC/AES values in an owner-only
-Cloud Shell directory, reusing validated existing material on retries. It writes
+was run by the owner. It creates at most one API credential plus independent
+stable HMAC/AES values in an owner-only Cloud Shell directory, reusing validated
+existing material on retries. It writes
 `~/viralquiz-google-play-private/viralquiz-google-play-secrets.txt` with 13 names
 and prints only a non-secret receipt; it performs no upload.
 
-After review, the owner runs the pinned script and bulk-pastes the complete
-private file into the Supabase Secrets **Name** field, **not Value**. Preserve its
-quoting and JSON-escaped private-key `\n` sequences. The import sets only
-`GOOGLE_PLAY_RTDN_ENABLED=true`; production billing, test mode and both
-reconciliation flags remain false. Verify 13 entries and the save confirmation
-without sharing their values. Do not send the file or keys to chat or commit them;
-preserve the private directory and reuse it on retries. The
-[setup runbook](google-play-cloud-setup-20261211.md#5-pending-owner-run-private-preparation-and-supabase-import)
-contains the exact pending preparation/import sequence.
+The owner bulk-pasted the private file into the Supabase Secrets **Name** field
+and saved all 13 Google Play configurations at `2026-12-11T15:20:02Z`
+(23:20:02 Australia/Perth). A read-only inspection checked names and SHA-256
+digests: all ten non-secret identity/metadata and flag digests match the intended
+values. The three private entries have stored digests; their values were not read.
+The import sets `GOOGLE_PLAY_RTDN_ENABLED=true`; production billing, test mode
+and both reconciliation flags remain false. Preserve the private directory and
+reuse its values on retries. Do not share or commit the file or keys. The
+[setup runbook](google-play-cloud-setup-20261211.md#5-completed-private-preparation-supabase-import-and-rtdn-test)
+records the completed import and recovery precautions.
 
-After connection, the remaining acceptance work is a real Play license-test
-purchase, restoration, expiry/renewal/refund lifecycle checks and an approved
-signed build installed through the Play test track. Public release follows those
-results; source-level checks cannot substitute for them.
+An anonymous post-import RTDN probe returned HTTP 401,
+`invalid_push_identity`. Play Console saved the exact topic
+`projects/viralquiz-517414/topics/viralquiz-play-rtdn` and enabled the option
+covering all subscription, voided-purchase and one-time-product notifications.
+A test sent from Play produced this durable inbox record:
+
+| Evidence | Observed value |
+| --- | --- |
+| Message ID | `23767981681135721` |
+| Notification kind / status | `test` / `done` |
+| Provider event time | `2026-12-11T15:23:33.319Z` |
+| Received and finished time | `2026-12-11T15:23:36.156154Z` |
+| Attempts | `0` |
+| Encrypted envelope | Ciphertext present; key ID `play-v1` |
+
+This proves authenticated notification ingestion and durable encrypted
+persistence. It does not establish Android Publisher OAuth or purchase receipt
+verification, a real payment, payment acknowledgment or entitlement access.
+The test notification completed without scheduled worker processing.
+
+The subsequent database read found zero purchases and zero approved test
+accounts. `enabled`, `test_enabled` and `worker_enabled` remain `false`, and
+`reconciliation_ready` remains `false`. The catalog seal remains
+`e598c4b71c3b2cfeacb0f50e30d3a69f23cdcc96d1521cba4ccf5dce51dc073e`.
+Cloud Scheduler configuration and operation remain pending.
+
+The remaining acceptance work includes Android Publisher OAuth/API verification,
+a real Play license-test purchase, restoration, expiry/renewal/refund lifecycle
+checks and an approved signed build installed through the Play test track.
+Public release follows those results; source and notification transport checks
+cannot substitute for payment acceptance.
 
 ## Primary references
 

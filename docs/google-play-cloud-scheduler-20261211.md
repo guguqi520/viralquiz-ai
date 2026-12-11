@@ -1,180 +1,225 @@
 # Google Play reconciliation through Cloud Scheduler OIDC
 
-## Status and reason for this connection
+## Current status and reason for this connection
 
-This is the prepared replacement for the database HTTP scheduler. The owner
-created project `viralquiz-517414` (number `638354274936`) in their browser on
-11 December 2026. The dedicated scheduler account is verified as
-`viralquiz-reconcile@viralquiz-517414.iam.gserviceaccount.com`, numeric subject
-`101589922537196803165`. No Scheduler job is yet verified. The agent
-browser returned HTTP 403 on project creation. Source tests are not delivery or
-payment evidence.
+The confirmed project is `viralquiz-517414`, number `638354274936`. The existing
+Scheduler identity is `viralquiz-reconcile@viralquiz-517414.iam.gserviceaccount.com`,
+immutable subject `101589922537196803165`. No Scheduler job or execution is yet
+verified. The agent's Cloud browser returns HTTP 403, so the prepared Cloud-side
+steps run in the owner's existing Cloud Shell.
 
-The earlier pg_cron/pg_net prerequisite could not close its effective ACLs on
-the managed Supabase database. Its transaction guard aborted installation.
-Subsequent read-only checks confirmed `pg_cron`, `pg_net`, their schemas and the
-enqueue helper are absent; native, Stripe and content function definitions and
-ACLs retain the same fingerprint. Do not retry that candidate or remove its
-privacy checks. Supabase documents that pg_net's grants belong to
-`supabase_admin` and cannot be revoked by the project's `postgres` role.
+Authenticated RTDN transport has passed independently: Play test message
+`23767981681135721`, event time `2026-12-11T15:23:33.319Z`, reached the durable
+inbox and finished at `2026-12-11T15:23:36.156154Z` as `kind=test`, `status=done`,
+with an encrypted `play-v1` envelope. At that check there were zero purchases,
+zero test accounts, and all native database release gates were false. This proves
+notification delivery; it does not prove Scheduler execution or purchase behavior.
 
-The replacement uses a Google-signed, short-lived OIDC ID token from a dedicated
-Scheduler identity. It sends no Supabase server key and requires no database
-HTTP queue or new database migration. RTDN remains a separate Pub/Sub path.
+The earlier pg_cron/pg_net prerequisite failed its effective-ACL guard and rolled
+back. Read-only checks confirmed the extensions, their schemas and the enqueue
+helper are absent, with existing function/ACL fingerprints unchanged. Do not
+retry that candidate or remove its privacy checks. Supabase documents that the
+managed pg_net grants belong to `supabase_admin`, beyond tenant `postgres` control.
+
+Cloud Scheduler instead sends a short-lived Google-signed OIDC token. It sends no
+Supabase server key and needs no database HTTP queue or schema migration.
 
 ## Three separate Google identities
 
-| Identity | Scope |
-| --- | --- |
-| `viralquiz-play-api` | Server receipt verification; the existing app-scoped Play billing permissions |
-| `viralquiz-rtdn-push` | Authenticated Pub/Sub delivery to `/rtdn` |
-| `viralquiz-reconcile` | Authenticated Scheduler delivery only to `/reconcile` |
+| Identity | Immutable subject | Purpose |
+| --- | --- | --- |
+| `viralquiz-play-api` | `107864370381016665719` | Server receipt/API reads; existing app-scoped Play permissions |
+| `viralquiz-rtdn-push` | `115245012404501665509` | Authenticated Pub/Sub delivery to `/rtdn` |
+| `viralquiz-reconcile` | `101589922537196803165` | Authenticated Scheduler delivery to `/reconcile` |
 
-Use the actual project ID and immutable `uniqueId` values. The scheduler's
-email and subject must both differ from the RTDN identity. The scheduler
-identity needs no Play order-management permission and no downloaded key.
-It is not the Google-managed Cloud Scheduler service agent.
+All three are in `viralquiz-517414.iam.gserviceaccount.com`. The Scheduler identity
+needs no Play order-management access or downloaded key. It is distinct from the
+Google-managed service agent
+`service-638354274936@gcp-sa-cloudscheduler.iam.gserviceaccount.com`.
 
-## Prepare the identity after creating the dedicated project
+## 1. Check the existing Play API credential with read-only calls
 
-First complete the project/API/RTDN resources in
-[the Cloud setup runbook](google-play-cloud-setup-20261211.md). In the same Cloud
-Shell, inspect the selected project and billing account before enabling another
-service. A new billing-account association or paid-service commitment is a
-separate owner decision; none was performed here.
-
-Cloud Scheduler's published price is USD 0.10 per job per 31 days, with three
-free jobs per billing account. Free usage is shared across projects, and paused
-jobs still count. The account's remaining allowance has not been verified.
-Other Cloud API/transport usage follows its own pricing.
-
-The following commands prepare the approved project only; they do not create
-or execute a schedule:
+Run the reviewed [google_play_check_api.py](../tools/google_play_check_api.py) in
+the owner's existing Cloud Shell:
 
 ```bash
-set -euo pipefail
-: "${VQ_PROJECT_ID:?Use the already-created ViralQuiz project ID}"
-gcloud projects describe "$VQ_PROJECT_ID" \
-  --format='yaml(projectId,projectNumber,name,lifecycleState)'
-
-gcloud services enable cloudscheduler.googleapis.com --project="$VQ_PROJECT_ID"
-# The main bootstrap prepares viralquiz-reconcile. Inspect that identity;
-# do not create a duplicate or silently replace it.
-
-VQ_SCHEDULER_SA="viralquiz-reconcile@${VQ_PROJECT_ID}.iam.gserviceaccount.com"
-VQ_RECONCILE_URL='https://trfnodkchvztuomvvtkm.supabase.co/functions/v1/google-play-billing/reconcile'
-export VQ_SCHEDULER_SA VQ_RECONCILE_URL
-gcloud iam service-accounts describe "$VQ_SCHEDULER_SA" \
-  --project="$VQ_PROJECT_ID" --format='yaml(email,uniqueId,disabled)'
+python3 tools/google_play_check_api.py
 ```
 
-An already-existing account requires inspection before reuse. The job creator
-needs `iam.serviceAccounts.actAs` for this identity. Preserve the normal Cloud
-Scheduler Service Agent role on Google's service agent; do not grant project
-Owner/Editor or reuse a broad human identity to resolve an IAM error.
+It reads the existing owner-only
+`~/viralquiz-google-play-private/google-play-service-account.json`; it creates no
+key and does not switch the active gcloud account. The owner's Python environment
+must already contain the official `google-auth` and `requests` packages. Missing
+dependencies stop the check; the script does not install packages automatically.
 
-## Configure the server using the actual identity
+The script pins the project, API account email/subject, package
+`com.playviralquiz.mobile`, Google OAuth token endpoint and API host. It obtains
+an access token in memory and makes these four Android Publisher GET requests:
 
-Use the existing secure Edge configuration interface. These values are
-metadata/switches, not private keys:
-
-| Variable | Value |
+| Read | Required reviewed result |
 | --- | --- |
-| `GOOGLE_PLAY_RECONCILIATION_OIDC_ENABLED` | Exact `true`, only after the actual identity is reviewed |
-| `GOOGLE_PLAY_RECONCILIATION_SERVICE_ACCOUNT_EMAIL` | Actual `viralquiz-reconcile@PROJECT.iam.gserviceaccount.com` |
-| `GOOGLE_PLAY_RECONCILIATION_SERVICE_ACCOUNT_SUBJECT` | Actual numeric service-account `uniqueId` |
+| Monthly subscription | `general_premium_monthly_google`, active auto-renewing base plan `monthly`, period `P1M` |
+| Annual subscription | `general_premium_annual_google`, active auto-renewing base plan `annual`, period `P1Y` |
+| One-time product | `general_pass_3d_google`, active buy option `three-day` |
+| Voided purchases | One sample page from the valid last-30-day window; `type=1`, quantity-based partial refunds included |
 
-The existing `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`, independent HMAC binding key
-and AES token keyring must also be configured. The OIDC identity is not a
-replacement for the Google Play API credential. No secret belongs in this
-document, a job body, source control, CI output or chat.
+The only output is sanitized catalog metadata, timestamps and a count/pagination
+boolean. No key, access token, order ID, purchase token or raw provider error is
+printed. The result is a credential-and-catalog readiness check. An inactive or
+mismatched product stops it before subsequent reads. Even a complete pass does
+not prove full voided-history reconciliation, regional availability, pricing,
+purchase acknowledgment, restore, refund handling or membership access.
 
-The handler verifies Google's signature and key, issuer, full audience, email,
-verified-email claim, subject, optional authorized party and time bounds. Its
-audience is fixed to the complete URL above; it accepts no query string or
-browser `Origin`. Cloud Scheduler metadata headers are not trusted as identity.
-Requests containing an `apikey` use only the existing server-key branch; an
-invalid supplied key never falls back to OIDC.
+## 2. Inspect Scheduler prerequisites without changing them
 
-The OIDC branch defaults to disabled. Enabling it only authorizes the caller;
-the existing Edge `GOOGLE_PLAY_RECONCILIATION_ENABLED` and database
-`worker_enabled` gates must independently permit work. Keep production billing
-and license-test approval gates closed throughout connection setup.
-
-## Create the schedule only when maintenance is ready
-
-This is an **activation step**, not an inactive-install command. `gcloud
-scheduler jobs create http` creates an enabled job. Do not execute it until the
-Cloud cost/account decision, service identity, provider credentials, deployed
-handler, sealed catalog and worker operation are ready for review. This work
-has not executed it.
-
-Use the supported project region chosen by the owner. The example selects
-`australia-southeast1` for the service already based in Australia; that setting
-is infrastructure metadata and is not shown to players.
+Run the reviewed
+[google_play_prepare_scheduler.py](../tools/google_play_prepare_scheduler.py):
 
 ```bash
-: "${VQ_PROJECT_ID:?}"
-: "${VQ_SCHEDULER_SA:?}"
-: "${VQ_RECONCILE_URL:?}"
-VQ_SCHEDULER_REGION='australia-southeast1'
-export VQ_SCHEDULER_REGION
-
-gcloud scheduler jobs create http viralquiz-play-reconcile \
-  --project="$VQ_PROJECT_ID" \
-  --location="$VQ_SCHEDULER_REGION" \
-  --schedule='* * * * *' \
-  --time-zone='Etc/UTC' \
-  --uri="$VQ_RECONCILE_URL" \
-  --http-method=POST \
-  --headers='Content-Type=application/json' \
-  --message-body='{"action":"run"}' \
-  --oidc-service-account-email="$VQ_SCHEDULER_SA" \
-  --oidc-token-audience="$VQ_RECONCILE_URL" \
-  --attempt-deadline=120s \
-  --max-retry-attempts=0
-
-gcloud scheduler jobs describe viralquiz-play-reconcile \
-  --project="$VQ_PROJECT_ID" --location="$VQ_SCHEDULER_REGION" \
-  --format='yaml(name,state,schedule,timeZone,attemptDeadline,httpTarget.uri,httpTarget.httpMethod,httpTarget.oidcToken)'
+python3 tools/google_play_prepare_scheduler.py
 ```
 
-Do not add `apikey` or a copied Bearer credential. Google mints the token.
-The fixed request body only asks for one bounded reconciliation tick. The
-existing worker limits, receipt leases and idempotence still apply. Google ID
-tokens may be reused until expiry; this implementation does not claim one-time
-token replay prevention. With retries set to zero, the next scheduled tick
-still occurs, so monitor the backlog and cursor before increasing traffic.
+The default mode is read-only. It verifies the exact active project ID/number,
+existing enabled Cloud Billing association and Scheduler account email/subject.
+It then reports Scheduler API/job metadata. A billing-disabled, unauthorized,
+malformed or conflicting result stops preparation. No billing account is linked,
+upgraded or selected by this script.
 
-## Acceptance and pause
+Cloud Scheduler counts paused jobs. Its published price is USD 0.10 per job per
+31 days, with three free jobs per billing account. The shared account allowance
+has not been established by the project billing check. Review that small job
+charge/free allowance before running the mutation mode. Any new billing-account
+association remains a separate owner decision. Other transport and API usage
+follows the corresponding service pricing.
 
-Confirm the actual Scheduler execution, the handler's `ok` result and the
-advancing `google_play_billing.reconciliation_state` cursor. HTTP 200 alone is
-insufficient: the existing handler can return a disabled/blocked outcome in a
-successful HTTP response. Inspect only sanitized outcomes and timestamps.
-Do not log ID tokens, Google receipts, decrypted envelopes or server keys.
+## 3. Prepare the job in paused state
 
-Then verify one authenticated RTDN test notification separately. Transport
-success is not proof of purchase, renewal, refund, restore, or membership access.
-The licensed payment run must use Google's test payment method and the separate
-expiring tester/build approval. An ordinary complimentary reviewer grant cannot
-serve as payment evidence.
+After the project billing status and job cost are reviewed:
 
-To pause the exact created job:
+```bash
+python3 tools/google_play_prepare_scheduler.py --prepare-paused
+```
+
+This may enable only `cloudscheduler.googleapis.com` when absent. It checks the
+caller's job create/get/list/pause/update permissions, `serviceusage.services.use`
+for the fixed quota project, and `iam.serviceAccounts.actAs` on the dedicated
+Scheduler identity. It also verifies Google's normal
+`roles/cloudscheduler.serviceAgent` grant. Missing IAM permissions cause a stop;
+the script adds no IAM roles and does not create or replace service accounts.
+
+The pinned job configuration is:
+
+| Field | Value |
+| --- | --- |
+| Project | `viralquiz-517414` / `638354274936` |
+| Region | `australia-southeast1` |
+| Job | `viralquiz-play-reconcile` |
+| OIDC identity | `viralquiz-reconcile@viralquiz-517414.iam.gserviceaccount.com` / `101589922537196803165` |
+| Endpoint and audience | `https://trfnodkchvztuomvvtkm.supabase.co/functions/v1/google-play-billing/reconcile` |
+| Method and body | `POST`, `{"action":"run"}` |
+| Content type | `application/json` |
+| Final schedule/time zone | `* * * * *`, `Etc/UTC` |
+| Deadline | 120 seconds |
+| Retry count/duration | 0 / 0 seconds |
+| Final state | `PAUSED` |
+
+Google's create command has no create-paused option, and the API `state` is output
+only. **Do not create an every-minute enabled job and then try to pause it.** The
+script first schedules a bootstrap date 30 days ahead, immediately pauses the
+job, reads back `PAUSED`, and only then updates it to every minute. Google
+documents that editing a paused job keeps it paused until explicitly resumed.
+
+The script reads before creating. It reuses an exact existing paused job or safely
+recovers its own interrupted future bootstrap. An unexpected enabled job, changed
+target, wrong identity, extra credential/custom header or conflicting schedule
+stops processing. HTTP target headers permit only the reviewed content type and
+documented computed values: exact `Google-Cloud-Scheduler` User-Agent, endpoint
+Host and body byte length when present. App Engine User-Agent variants do not
+apply to this HTTP target. No `apikey` or copied Bearer credential belongs in a
+job; Google mints its OIDC token at dispatch.
+
+Creation and pausing are not atomic. If the process stops after creation, a job
+can remain enabled with its future bootstrap date. Preserve it and rerun the same
+script, or pause the exact job:
 
 ```bash
 gcloud scheduler jobs pause viralquiz-play-reconcile \
-  --project="$VQ_PROJECT_ID" --location="$VQ_SCHEDULER_REGION"
+  --project=viralquiz-517414 --location=australia-southeast1
 ```
 
-Pausing maintenance can make native entitlement checks stale after their existing
-freshness window. Review that operational effect before pausing a live service.
-No job, credential or purchase was activated by this preparation.
+Do not edit the job concurrently with the script. A successful
+`SCHEDULER_PREPARED_PAUSED` receipt proves the read-back configuration and paused
+state, not execution. No setup mode calls `jobs run`, `jobs resume`, Supabase or
+any payment API. The source review includes 17 offline safety checks with mocked
+Cloud responses and unusable local credential fixtures; these are not live evidence.
+
+## 4. Activate maintenance only after independent gate verification
+
+The current imported configuration has both reconciliation flags false. Before
+any dispatch, freshly verify the deployed handler, actual provider-read check,
+the same server API credential/keyring, pinned identity, reviewed catalog seal,
+and database reconciliation state. Then enable the maintenance gates together:
+
+| Gate | Maintenance setting |
+| --- | --- |
+| `GOOGLE_PLAY_RECONCILIATION_SERVICE_ACCOUNT_EMAIL` | Exact dedicated email above |
+| `GOOGLE_PLAY_RECONCILIATION_SERVICE_ACCOUNT_SUBJECT` | `101589922537196803165` |
+| `GOOGLE_PLAY_RECONCILIATION_OIDC_ENABLED` | Exact `true` |
+| `GOOGLE_PLAY_RECONCILIATION_ENABLED` | Exact `true` |
+| Database `release_policy.worker_enabled` | `true` |
+
+Keep `GOOGLE_PLAY_BILLING_ENABLED=false`, `GOOGLE_PLAY_TEST_MODE=false`, database
+production `enabled=false` and `test_enabled=false`. The paused preparation script
+does not set any of these values. A later licensed purchase run needs its separate
+bounded tester/build approval.
+
+The handler verifies Google's signature, key, issuer, full audience, exact email,
+verified-email claim, numeric subject, optional authorized party and time bounds.
+The Scheduler email and subject must both differ from RTDN's. Requests containing
+an `apikey` use only the existing manual server-key branch; an invalid key never
+falls back to OIDC. ID tokens are reusable within their allowed lifetime; receipt
+leases and idempotence remain necessary.
+
+After verifying that the reconciliation environment and database worker gates
+are actually enabled, run one deliberate tick while the job is paused:
+
+```bash
+gcloud scheduler jobs run viralquiz-play-reconcile \
+  --project=viralquiz-517414 --location=australia-southeast1
+```
+
+`jobs run` forces a real request; it is not a connection probe for disabled
+workers. Confirm the actual Scheduler delivery, successful worker result and
+advancing `google_play_billing.reconciliation_state` cursor. HTTP 200 alone is
+insufficient. Require both `last_completed_at` and `cursor_until` within five
+minutes, no blocked history gap, and no queued/processing notification older than
+five minutes. Once this first tick succeeds, resume the prepared minute schedule:
+
+```bash
+gcloud scheduler jobs resume viralquiz-play-reconcile \
+  --project=viralquiz-517414 --location=australia-southeast1
+```
+
+The one-minute interval gives margin within the backend's strict five-minute
+freshness window. With retries disabled, subsequent scheduled ticks still occur.
+Monitor backlog, scan failures and cursor freshness before any purchase test.
+Never log ID tokens, decrypted envelopes, receipts or server keys. Pausing a live
+maintenance job later can make native entitlement checks stale after that window.
 
 ## Primary references
 
 - [Supabase pg_net grant ownership](https://supabase.com/kb/troubleshooting/revoking-access-to-pg_net-objects-has-no-effect-0bbc16)
-- [Cloud Scheduler HTTP target authentication](https://docs.cloud.google.com/scheduler/docs/http-target-auth)
-- [Cloud Scheduler create command](https://docs.cloud.google.com/sdk/gcloud/reference/scheduler/jobs/create/http)
+- [Project billing status](https://docs.cloud.google.com/sdk/gcloud/reference/billing/projects/describe)
+- [Cloud Scheduler HTTP authentication](https://docs.cloud.google.com/scheduler/docs/http-target-auth)
+- [Create HTTP job](https://docs.cloud.google.com/sdk/gcloud/reference/scheduler/jobs/create/http)
+- [Update HTTP job](https://docs.cloud.google.com/sdk/gcloud/reference/scheduler/jobs/update/http)
+- [Run a job](https://docs.cloud.google.com/sdk/gcloud/reference/scheduler/jobs/run)
+- [Pause a job](https://docs.cloud.google.com/sdk/gcloud/reference/scheduler/jobs/pause)
+- [Editing preserves pause](https://docs.cloud.google.com/scheduler/docs/creating#pause_a_job)
+- [Job state and HTTP headers](https://docs.cloud.google.com/scheduler/docs/reference/rest/v1/projects.locations.jobs)
 - [Cloud Scheduler pricing](https://cloud.google.com/scheduler/pricing)
-- [Cloud Scheduler retry behavior](https://docs.cloud.google.com/scheduler/docs/configuring/retry-jobs)
+- [Owner access-token quota project](https://docs.cloud.google.com/sdk/gcloud/reference/auth/print-access-token)
+- [Subscription catalog read](https://developers.google.com/android-publisher/api-ref/rest/v3/monetization.subscriptions/get)
+- [One-time catalog read](https://developers.google.com/android-publisher/api-ref/rest/v3/monetization.onetimeproducts/get)
+- [Voided-purchases read and query fields](https://developers.google.com/android-publisher/api-ref/rest/v3/purchases.voidedpurchases/list)
+- [Official Python service-account authentication](https://google-auth.readthedocs.io/en/latest/reference/google.oauth2.service_account.html)
