@@ -61,6 +61,8 @@ class AndroidReleaseConfigurationTests(unittest.TestCase):
             self.assertEqual(result["release_signing_default"], "unsigned")
             self.assertFalse(result["store_submission_ready"])
             self.assertFalse(result["upload_key_created"])
+            self.assertFalse(result["production_purchases_enabled"])
+            self.assertFalse(result["license_test_purchases_default"])
             activity = (java / "MainActivity.java").read_text()
             self.assertEqual(activity.count("registerPlugin(ViralQuizBillingPlugin.class);"), 1)
             self.assertLess(activity.index("registerPlugin("), activity.index("super.onCreate("))
@@ -73,6 +75,19 @@ class AndroidReleaseConfigurationTests(unittest.TestCase):
             self.assertNotIn(release.ANDROID + "debuggable", application.attrib)
             for xml in (app / "src/main/res").rglob("*.xml"):
                 ET.parse(xml)
+
+    def test_license_test_capability_requires_an_explicit_validated_build_property(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            app, _ = make_project(root)
+            release.apply(root)
+            gradle = (app / "viralquiz-release.gradle").read_text()
+            self.assertIn("gradleProperty('viralquizLicenseTestPurchases').orElse('false')", gradle)
+            self.assertIn("if (!(vqLicenseTestPurchases in ['true', 'false']))", gradle)
+            self.assertIn("buildConfig true", gradle)
+            self.assertIn("buildConfigField 'boolean', 'VQ_LICENSE_TEST_PURCHASES', vqLicenseTestPurchases", gradle)
+            self.assertIn("? '-license-test' : ''", gradle)
+            self.assertNotIn("VQ_PRODUCTION_PURCHASES", gradle)
 
     def test_foreign_application_rejected_without_writes(self):
         with tempfile.TemporaryDirectory() as tmp:

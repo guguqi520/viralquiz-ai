@@ -6,7 +6,12 @@ on:
     paths:
       - 'supabase/functions/google-play-billing/**'
       - 'supabase/design/google-play-native-billing-v1.sql'
+      - 'supabase/design/google-play-test-entitlement-v1.sql'
+      - 'supabase/design/google-play-reviewer-access-v1.sql'
+      - 'supabase/migrations/20261210214240_daily_question_automation_member_reads_v1.sql'
+      - 'supabase/design/premium-localization-v1.sql'
       - 'supabase/tests/google_play_native_billing_fixture.sql'
+      - 'supabase/tests/google_play_reviewer_access_fixture.sql'
       - 'tests/google_play_billing_*_test.cjs'
       - '.github/workflows/native-google-billing.yml'
   push:
@@ -14,7 +19,12 @@ on:
     paths:
       - 'supabase/functions/google-play-billing/**'
       - 'supabase/design/google-play-native-billing-v1.sql'
+      - 'supabase/design/google-play-test-entitlement-v1.sql'
+      - 'supabase/design/google-play-reviewer-access-v1.sql'
+      - 'supabase/migrations/20261210214240_daily_question_automation_member_reads_v1.sql'
+      - 'supabase/design/premium-localization-v1.sql'
       - 'supabase/tests/google_play_native_billing_fixture.sql'
+      - 'supabase/tests/google_play_reviewer_access_fixture.sql'
       - 'tests/google_play_billing_*_test.cjs'
       - '.github/workflows/native-google-billing.yml'
 
@@ -63,7 +73,7 @@ jobs:
           PGUSER: postgres
           PGPASSWORD: postgres
           PGDATABASE: viralquiz_native_billing_fixture
-        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/google_play_native_billing_fixture.sql
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/google_play_reviewer_access_fixture.sql
 
 # The service database is disposable. These tests use simulated Google replies,
 # require no production credentials and do not make purchases or publish an app.

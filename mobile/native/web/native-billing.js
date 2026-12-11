@@ -4,7 +4,8 @@
  const ids=new Set(Object.values(PRODUCTS));
  const periods={monthly:'P1M',annual:'P1Y',three_day:'P3D'};
  function bounded(operation){let timer;return Promise.race([Promise.resolve(operation),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('google_play_billing_timeout')),20000);})]).finally(()=>clearTimeout(timer));}
- function validContext(value){return value?.ok===true&&typeof value.purchasesEnabled==='boolean'&&/^[0-9a-f]{64}$/.test(value.obfuscatedAccountId||'')&&value.catalog&&typeof value.catalog==='object';}
+ function validContext(value){return value?.ok===true&&['test','production'].includes(value.mode)&&typeof value.purchasesEnabled==='boolean'&&/^[0-9a-f]{64}$/.test(value.obfuscatedAccountId||'')&&value.catalog&&typeof value.catalog==='object';}
+ function sameMode(nativeMode,context){return ['test','production'].includes(nativeMode)&&context?.mode===nativeMode;}
  function selectProducts(products,context){
   if(!Array.isArray(products)||!validContext(context))return [];
   const result=[];
@@ -28,7 +29,7 @@
   typeof value.purchaseToken==='string'&&/^[!-~]{8,4096}$/.test(value.purchaseToken)&&
   value.quantity===1&&['purchased','pending'].includes(value.state);}
  function create({plugin,request,session,ensure,changed=()=>{}}){
-  let context=null,catalog=[],owner=null,enabled=false,purchasing=false,restoring=null;
+  let context=null,catalog=[],owner=null,enabled=false,purchasing=false,restoring=null,nativeMode='disabled',generation=0;
   const inflight=new Map();
   function sameOwner(snapshot){const current=session();return snapshot&&current&&current.token===snapshot.token&&current.refresh===snapshot.refresh;}
   async function signedRequest(body,snapshot){
@@ -38,37 +39,45 @@
    return value;
   }
   async function load(){
-   enabled=false;context=null;catalog=[];owner=null;
+   const revision=++generation;
+   enabled=false;context=null;catalog=[];owner=null;nativeMode='disabled';
    if(!plugin)throw Error('native_billing_unavailable');
    if(!await ensure())throw Error('login_required');
    const snapshot=session();if(!snapshot)throw Error('login_required');
    const readiness=await bounded(plugin.readiness());
    if(readiness?.platform!=='google_play')throw Error('native_billing_unavailable');
    const value=await signedRequest({action:'context'},snapshot);
+   if(revision!==generation)throw Error('billing_context_changed');
    if(!validContext(value))throw Error('billing_context_unavailable');
-   if(value.active===true){context=value;owner=snapshot;return {catalog:[],active:true,purchasesEnabled:false,entitlementGranted:false};}
+   if(value.active===true){context=value;owner=snapshot;return {catalog:[],active:true,purchaseMode:readiness.purchaseMode,purchasesEnabled:false,entitlementGranted:false};}
    const found=await bounded(plugin.queryProducts());
    if(!sameOwner(snapshot))throw Error('session_changed');
+   if(revision!==generation)throw Error('billing_context_changed');
    context=value;owner=snapshot;catalog=selectProducts(found?.products,value);
-   enabled=readiness.purchasesEnabled===true&&found?.purchasesEnabled===true&&value.purchasesEnabled===true;
-   return {catalog:[...catalog],active:false,purchasesEnabled:enabled,passRepurchasePending:value.passRepurchasePending===true,entitlementGranted:false};
+   nativeMode=readiness.purchaseMode;
+   enabled=readiness.purchasesEnabled===true&&found?.purchasesEnabled===true&&value.purchasesEnabled===true&&
+    sameMode(nativeMode,value)&&found.purchaseMode===nativeMode;
+   return {catalog:[...catalog],active:false,purchaseMode:nativeMode,purchasesEnabled:enabled,passRepurchasePending:value.passRepurchasePending===true,entitlementGranted:false};
   }
   async function purchase(productId){
    if(purchasing)throw Error('purchase_already_in_progress');
    if(!enabled||!context||!sameOwner(owner))throw Error('native_purchase_release_not_approved');
    const selected=catalog.find(item=>item.productId===productId);
    if(!selected)throw Error('product_catalog_unavailable');
+   const snapshot=owner,loaded=context,mode=nativeMode,revision=generation;
    purchasing=true;
    try{
     // Obtain fresh server binding and gate at action time. Never accept an
     // identity supplied by a URL or infer identity from a receipt alone.
-    const fresh=await signedRequest({action:'context'},owner);
+    const fresh=await signedRequest({action:'context'},snapshot);
+    if(revision!==generation||loaded!==context)throw Error('billing_context_changed');
     if(selected.plan==='three_day'&&fresh?.passRepurchasePending===true)
       throw Error('pass_repurchase_pending');
-    if(!validContext(fresh)||fresh.purchasesEnabled!==true||fresh.obfuscatedAccountId!==context.obfuscatedAccountId||
+    if(!validContext(fresh)||fresh.purchasesEnabled!==true||fresh.active===true||!sameMode(mode,fresh)||fresh.mode!==loaded.mode||
+       fresh.obfuscatedAccountId!==loaded.obfuscatedAccountId||
        selectProducts([{id:selected.productId,type:selected.plan==='three_day'?'inapp':'subs',offers:[selected]}],fresh).length!==1)
       throw Error('billing_context_changed');
-    const result=await bounded(plugin.purchase({productId:selected.productId,offerToken:selected.offerToken,obfuscatedAccountId:fresh.obfuscatedAccountId}));
+    const result=await bounded(plugin.purchase({productId:selected.productId,offerToken:selected.offerToken,obfuscatedAccountId:fresh.obfuscatedAccountId,billingMode:fresh.mode}));
     if(result?.responseCode!==0)purchasing=false;
     return {responseCode:result?.responseCode,entitlementGranted:false};
    }catch(error){purchasing=false;throw error;}

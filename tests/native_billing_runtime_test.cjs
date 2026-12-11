@@ -8,7 +8,7 @@ const expectedLocales=['en','zh-CN','es','pt-BR','ja','de','fr'];
 assert.deepEqual(Object.keys(messages.catalog),expectedLocales);
 for(const locale of expectedLocales){for(const key of messages.keys)assert.ok(messages.catalog[locale][key]?.trim(),locale+':'+key);for(const key of ['privacy_017','privacy_018','privacy_020','privacy_024','privacy_025'])assert.ok(privacy[locale][key]?.trim(),locale+':'+key);}
 const binding='a'.repeat(64);
-const context=()=>({ok:true,purchasesEnabled:true,obfuscatedAccountId:binding,catalog:{
+const context=()=>({ok:true,mode:'test',purchasesEnabled:true,obfuscatedAccountId:binding,catalog:{
  monthly:{productId:billing.PRODUCTS.monthly,basePlanId:'monthly'},
  annual:{productId:billing.PRODUCTS.annual,basePlanId:'annual'},
  three_day:{productId:billing.PRODUCTS.three_day,purchaseOptionId:'three-day'}
@@ -19,13 +19,14 @@ const products=()=>Object.entries(billing.PRODUCTS).map(([plan,id])=>({id,type:p
 }]}));
 let cases=0;
 function scenario(){
- let current={token:'user-A',refresh:'refresh-A'},signedIn=true,nativeGate=true,server=context(),owned=[],eventCount=0;
+ let current={token:'user-A',refresh:'refresh-A'},signedIn=true,nativeGate=true,nativeMode='test',queriedMode='test',server=context(),owned=[],eventCount=0;
  const calls=[];let purchaseHook=null,requestHook=null,restoreHook=null;
- const plugin={readiness:async()=>({platform:'google_play',purchasesEnabled:nativeGate}),queryProducts:async()=>({products:products(),purchasesEnabled:nativeGate}),
+ const plugin={readiness:async()=>({platform:'google_play',purchaseMode:nativeMode,purchasesEnabled:nativeGate}),queryProducts:async()=>({products:products(),purchaseMode:queriedMode,purchasesEnabled:nativeGate}),
   purchase:async value=>{calls.push(['purchase',value]);return purchaseHook?purchaseHook(value):{responseCode:0,entitlementGranted:false};},
   restore:async()=>{calls.push(['restore']);return restoreHook?restoreHook():{purchases:owned};}};
  const app=billing.create({plugin,request:async(body,token)=>{calls.push(['request',body,token]);return requestHook?requestHook(body,token):body.action==='context'?server:{ok:true,status:'verified',active:true};},session:()=>current,ensure:async()=>signedIn,changed:()=>eventCount++});
  return {app,calls,setSession:x=>current=x,loggedIn:x=>signedIn=x,gate:x=>nativeGate=x,server:x=>server=x,owned:x=>owned=x,
+  mode:x=>{nativeMode=x;queriedMode=x;},queryMode:x=>queriedMode=x,
   requestHook:x=>requestHook=x,purchaseHook:x=>purchaseHook=x,restoreHook:x=>restoreHook=x,events:()=>eventCount};
 }
 const purchase=(state='purchased')=>({productId:billing.PRODUCTS.monthly,purchaseToken:'valid_token_123',state,quantity:1});
@@ -34,7 +35,7 @@ const purchase=(state='purchased')=>({productId:billing.PRODUCTS.monthly,purchas
  s=scenario();s.gate(false);result=await s.app.load();assert.equal(result.purchasesEnabled,false);await assert.rejects(s.app.purchase(billing.PRODUCTS.monthly),/not_approved/);assert.equal(s.calls.filter(x=>x[0]==='purchase').length,0);cases++;
  s=scenario();s.server({...context(),purchasesEnabled:false});await s.app.load();await assert.rejects(s.app.purchase(billing.PRODUCTS.monthly),/not_approved/);cases++;
  s=scenario();s.loggedIn(false);await assert.rejects(s.app.load(),/login_required/);await assert.rejects(s.app.restore(),/login_required/);assert.equal(s.calls.length,0);cases++;
- s=scenario();await s.app.load();result=await s.app.purchase(billing.PRODUCTS.monthly);assert.equal(result.entitlementGranted,false);assert.deepEqual(s.calls.find(x=>x[0]==='purchase')[1],{productId:billing.PRODUCTS.monthly,offerToken:'play-offer-monthly',obfuscatedAccountId:binding});await assert.rejects(s.app.purchase(billing.PRODUCTS.monthly),/in_progress/);cases++;
+ s=scenario();await s.app.load();result=await s.app.purchase(billing.PRODUCTS.monthly);assert.equal(result.entitlementGranted,false);assert.deepEqual(s.calls.find(x=>x[0]==='purchase')[1],{productId:billing.PRODUCTS.monthly,offerToken:'play-offer-monthly',obfuscatedAccountId:binding,billingMode:'test'});assert.equal(s.calls.filter(x=>x[1]?.action==='context').length,2);await assert.rejects(s.app.purchase(billing.PRODUCTS.monthly),/in_progress/);cases++;
  result=await s.app.handleEvent({responseCode:1,cancelled:true,purchases:[purchase()]});assert.equal(result.cancelled,true);assert.equal(s.calls.filter(x=>x[1]?.action==='verify').length,0);cases++;
  s=scenario();await s.app.load();s.setSession({token:'user-B',refresh:'refresh-B'});await assert.rejects(s.app.purchase(billing.PRODUCTS.monthly),/not_approved/);assert.equal(s.calls.filter(x=>x[0]==='purchase').length,0);cases++;
  s=scenario();await s.app.load();s.server({...context(),obfuscatedAccountId:'b'.repeat(64)});await assert.rejects(s.app.purchase(billing.PRODUCTS.monthly),/context_changed/);assert.equal(s.calls.filter(x=>x[0]==='purchase').length,0);cases++;
@@ -53,6 +54,45 @@ const purchase=(state='purchased')=>({productId:billing.PRODUCTS.monthly,purchas
  s=scenario();s.server({...context(),passRepurchasePending:true});result=await s.app.load();assert.equal(result.passRepurchasePending,true);assert.equal(result.purchasesEnabled,true);await assert.rejects(s.app.purchase(billing.PRODUCTS.three_day),/pass_repurchase_pending/);assert.equal(s.calls.filter(x=>x[0]==='purchase').length,0);await s.app.purchase(billing.PRODUCTS.monthly);assert.equal(s.calls.filter(x=>x[0]==='purchase').length,1);cases++;
  s=scenario();await s.app.load();s.server({...context(),passRepurchasePending:true});await assert.rejects(s.app.purchase(billing.PRODUCTS.three_day),/pass_repurchase_pending/);s.server(context());await s.app.purchase(billing.PRODUCTS.three_day);assert.equal(s.calls.filter(x=>x[0]==='purchase').length,1);cases++;
  assert.equal(billing.receipt({...purchase(),purchaseToken:'opaque:token+/value='}),true);cases++;
+ // A compiled test capability is required. Missing or malformed mode cannot be
+ // supplied by remote configuration, even if another flag reports true.
+ for(const mode of [undefined,null,'disabled','unknown']){
+  s=scenario();s.mode(mode);result=await s.app.load();assert.equal(result.purchasesEnabled,false);
+  await assert.rejects(s.app.purchase(billing.PRODUCTS.monthly),/not_approved/);
+  assert.equal(s.calls.filter(x=>x[0]==='purchase').length,0);cases++;
+ }
+ for(const mode of [undefined,'disabled','unknown']){
+  s=scenario();s.server({...context(),mode});await assert.rejects(s.app.load(),/context_unavailable/);
+  assert.equal(s.calls.filter(x=>x[0]==='purchase').length,0);cases++;
+ }
+ s=scenario();s.server({...context(),mode:'production'});result=await s.app.load();assert.equal(result.purchasesEnabled,false);
+ await assert.rejects(s.app.purchase(billing.PRODUCTS.monthly),/not_approved/);cases++;
+ s=scenario();s.queryMode('production');result=await s.app.load();assert.equal(result.purchasesEnabled,false);
+ await assert.rejects(s.app.purchase(billing.PRODUCTS.monthly),/not_approved/);cases++;
+ // An earlier successful context is not reusable after a server approval closes,
+ // a mode changes, membership starts, or the signed-in account changes.
+ for(const change of [{purchasesEnabled:false},{mode:'production'},{mode:undefined},{active:true}]){
+  s=scenario();await s.app.load();s.server({...context(),...change});
+  await assert.rejects(s.app.purchase(billing.PRODUCTS.monthly),/context_changed/);
+  assert.equal(s.calls.filter(x=>x[1]?.action==='context').length,2);
+  assert.equal(s.calls.filter(x=>x[0]==='purchase').length,0);cases++;
+ }
+ s=scenario();await s.app.load();s.requestHook(async()=>{s.setSession({token:'other',refresh:'other'});return context();});
+ await assert.rejects(s.app.purchase(billing.PRODUCTS.monthly),/session_changed/);
+ assert.equal(s.calls.filter(x=>x[0]==='purchase').length,0);cases++;
+ // A late response from a replaced catalog request cannot reopen a closed gate.
+ let deliverOldContext;s=scenario();s.requestHook(()=>new Promise(resolve=>deliverOldContext=resolve));
+ const oldLoad=s.app.load();await new Promise(resolve=>setImmediate(resolve));
+ s.requestHook(null);s.server({...context(),purchasesEnabled:false});await s.app.load();
+ deliverOldContext(context());await assert.rejects(oldLoad,/context_changed/);
+ await assert.rejects(s.app.purchase(billing.PRODUCTS.monthly),/not_approved/);cases++;
+ // Nor can a click already refreshing its context reuse the previous catalog
+ // after another load invalidates that state, even with the same auth token.
+ s=scenario();await s.app.load();s.requestHook(()=>new Promise(resolve=>deliverOldContext=resolve));
+ const oldPurchase=s.app.purchase(billing.PRODUCTS.monthly);await new Promise(resolve=>setImmediate(resolve));
+ s.requestHook(null);s.server({...context(),purchasesEnabled:false});await s.app.load();
+ deliverOldContext(context());await assert.rejects(oldPurchase,/context_changed/);
+ assert.equal(s.calls.filter(x=>x[0]==='purchase').length,0);cases++;
  let reads=0,restores=0;
  const web=await membership.read(async()=>{reads++;return {ok:true,question_ids:['server-question']};},async()=>{restores++;throw Error('Play unavailable');});
  assert.equal(web.ok,true);assert.equal(reads,1);assert.equal(restores,0);cases++;

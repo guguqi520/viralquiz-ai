@@ -10,8 +10,10 @@ Android version code `10000`.
 The project packages the reviewed seven-language quiz interface as local
 Capacitor assets. Native Google Play catalog, purchase and restore code replaces
 website payment navigation. Membership remains a server decision. The Java
-purchase switch and server release policy stay closed until the real catalog,
-receipt verification, lifecycle handling, signing and device tests are complete.
+production purchase switch and server production release policy stay closed
+until the real catalog, receipt verification, lifecycle handling, signing and
+device tests are complete. License testing uses a separate, explicitly compiled
+capability described below; it cannot enable production checkout.
 
 An APK build or unsigned AAB is development evidence, not a completed store
 submission. The user's release requirement is to finish Premium, native
@@ -52,6 +54,51 @@ From the generated `mobile/android/` directory:
 The preparation script refuses to replace an existing output directory. Use a
 fresh checkout for a reproducible build; keep generated `www/`, `android/`,
 dependency directories and signing material out of Git.
+
+## Explicit license-test build
+
+Normal builds, including all existing automated build and signing workflows,
+compile `BuildConfig.VQ_LICENSE_TEST_PURCHASES=false`. The Java production
+constant `PURCHASES_ENABLED` remains `false`; a remote response cannot change
+either compiled flag.
+
+After the same preparation steps above, an operator can create an **unsigned
+license-test AAB** from a reviewed checkout with this explicit Gradle property.
+Set `VQ_LICENSE_TEST_VERSION_CODE` to an unused positive Play version code before
+running the command:
+
+```sh
+./gradlew --no-daemon bundleRelease \
+  -PviralquizLicenseTestPurchases=true \
+  -PviralquizVersionCode="$VQ_LICENSE_TEST_VERSION_CODE"
+```
+
+The test build keeps the application ID and adds `-license-test` to the visible
+version name. Only exact `true` or `false` values are accepted. Signing, if
+needed, still requires the separate existing upload identity and
+`-PviralquizSignRelease=true`; this command neither signs nor uploads the AAB.
+Do not replace a purchase-disabled setup artifact with this build or submit it
+to a production track. The user's upload approval is a separate release step.
+
+Both the native readiness and product response must report `purchaseMode=test`.
+The bundled client also requires an authenticated server context with
+`mode=test` and `purchasesEnabled=true`, backed by the server's current approved
+test account, sealed catalog and healthy worker gates. Each click obtains a
+fresh `no-store` context and checks that the login session, mode, account binding
+and selected offer still match. Old load responses cannot reopen a gate after
+the client reloads it. A server context in production mode is rejected by this
+build even if it reports purchases enabled.
+
+The native `billingMode` parameter selects the compiled branch; it is not
+cryptographic approval or membership proof. The test capability also cannot
+verify which Google account is currently paying on the device. Actual license
+testing requires the intended Play license-tester account and Google's test
+payment method in the purchase panel. Stop if a real payment method appears.
+Native calls older than 15 seconds cannot launch a late checkout. Receipts
+still go through authenticated server verification and acknowledgment; the
+client never grants Premium access and cannot bypass the authoritative member
+and question endpoints. An expired or closed server approval blocks another
+purchase without rebuilding the app.
 
 ## Automated evidence
 

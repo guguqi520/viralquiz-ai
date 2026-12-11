@@ -1,5 +1,8 @@
 package com.playviralquiz.mobile;
 
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
 import com.android.billingclient.api.BillingClient;
 import com.android.billingclient.api.BillingClientStateListener;
 import com.android.billingclient.api.BillingFlowParams;
@@ -24,8 +27,9 @@ import java.util.List;
 /**
  * Google Play Billing bridge. Provider prices and offers are read from Play.
  * No receipt is acknowledged, consumed, or converted to access by this client.
- * Keep purchases disabled until signed builds, server grants and lifecycle tests
- * have passed with the actual merchant catalog. Remote JS cannot enable it.
+ * Production purchases stay disabled until the release gates have passed.
+ * License tests require a separate compiled flag and a fresh authenticated
+ * server test context. Remote JS cannot change either compiled purchase flag.
  */
 @CapacitorPlugin(name = "ViralQuizBilling")
 public final class ViralQuizBillingPlugin extends Plugin implements PurchasesUpdatedListener {
@@ -33,9 +37,18 @@ public final class ViralQuizBillingPlugin extends Plugin implements PurchasesUpd
     private static final String ANNUAL = "general_premium_annual_google";
     private static final String PASS_3D = "general_pass_3d_google";
     private static final boolean PURCHASES_ENABLED = false;
+    private static final boolean LICENSE_TEST_PURCHASES_ENABLED = BuildConfig.VQ_LICENSE_TEST_PURCHASES;
+    // Shorter than the JS transport's 20s deadline: a delayed Play connection
+    // must not launch a stale checkout after the caller has already timed out.
+    private static final long PURCHASE_CONTEXT_MAX_AGE_MS = 15000;
     private BillingClient client;
     private boolean connecting = false;
-    private boolean purchaseInFlight = false;
+    private final Handler purchaseHandler = new Handler(Looper.getMainLooper());
+    private final PurchaseGate purchaseGate = new PurchaseGate(SystemClock::elapsedRealtime,
+        new PurchaseGate.Scheduler() {
+            @Override public void after(Runnable action, long delay) { purchaseHandler.postDelayed(action, delay); }
+            @Override public void cancel(Runnable action) { purchaseHandler.removeCallbacks(action); }
+        });
     private final List<Runnable> readyActions = new ArrayList<>();
     private final List<PluginCall> readyCalls = new ArrayList<>();
 
@@ -46,6 +59,8 @@ public final class ViralQuizBillingPlugin extends Plugin implements PurchasesUpd
     }
 
     @Override protected void handleOnDestroy() {
+        purchaseGate.cancel();
+        purchaseHandler.removeCallbacksAndMessages(null);
         if (client != null) client.endConnection();
         for (PluginCall call : readyCalls) call.reject("billing_unavailable");
         readyCalls.clear(); readyActions.clear();
@@ -57,6 +72,16 @@ public final class ViralQuizBillingPlugin extends Plugin implements PurchasesUpd
     }
     private static String productType(String id) {
         return PASS_3D.equals(id) ? BillingClient.ProductType.INAPP : BillingClient.ProductType.SUBS;
+    }
+    private static String purchaseMode() {
+        if (LICENSE_TEST_PURCHASES_ENABLED) return "test";
+        return PURCHASES_ENABLED ? "production" : "disabled";
+    }
+    private static boolean purchaseModeAllowed(String mode) {
+        // Mode selects a compiled branch, not an entitlement or server approval.
+        // Test builds must never fall through to a production checkout.
+        if (LICENSE_TEST_PURCHASES_ENABLED) return "test".equals(mode);
+        return PURCHASES_ENABLED && "production".equals(mode);
     }
     private void whenReady(PluginCall call, Runnable action) {
         if (client == null || getActivity() == null) { call.reject("billing_unavailable"); return; }
@@ -84,7 +109,8 @@ public final class ViralQuizBillingPlugin extends Plugin implements PurchasesUpd
         JSObject value = new JSObject();
         value.put("platform", "google_play"); value.put("billingLibrary", "9.2.1");
         value.put("playConnected", client != null && client.isReady());
-        value.put("purchasesEnabled", PURCHASES_ENABLED);
+        value.put("purchaseMode", purchaseMode());
+        value.put("purchasesEnabled", purchaseModeAllowed(purchaseMode()));
         value.put("serverVerificationRequired", true); value.put("clientEntitlementGranted", false);
         call.resolve(value);
     }
@@ -97,7 +123,8 @@ public final class ViralQuizBillingPlugin extends Plugin implements PurchasesUpd
                 () -> queryType(call, Collections.singletonList(PASS_3D), BillingClient.ProductType.INAPP, found,
                     () -> {
                         JSObject out = new JSObject(); out.put("products", found);
-                        out.put("purchasesEnabled", PURCHASES_ENABLED); out.put("entitlementGranted", false);
+                        out.put("purchaseMode", purchaseMode());
+                        out.put("purchasesEnabled", purchaseModeAllowed(purchaseMode())); out.put("entitlementGranted", false);
                         call.resolve(out);
                     }));
         });
@@ -153,7 +180,7 @@ public final class ViralQuizBillingPlugin extends Plugin implements PurchasesUpd
     }
 
     @PluginMethod public void purchase(PluginCall call) {
-        if (!PURCHASES_ENABLED) { call.reject("native_purchase_release_not_approved"); return; }
+        if (!purchaseModeAllowed(call.getString("billingMode"))) { call.reject("native_purchase_release_not_approved"); return; }
         String productId = call.getString("productId");
         String offerToken = call.getString("offerToken");
         String binding = call.getString("obfuscatedAccountId");
@@ -161,38 +188,62 @@ public final class ViralQuizBillingPlugin extends Plugin implements PurchasesUpd
                 binding == null || !binding.matches("[0-9a-f]{64}")) {
             call.reject("invalid_purchase_context"); return;
         }
+        final long requestedAt = SystemClock.elapsedRealtime();
         whenReady(call, () -> {
-            if (purchaseInFlight) { call.reject("purchase_already_in_progress"); return; }
-            purchaseInFlight = true;
-            // Refresh before purchase; an old cached offer must never silently change.
-            QueryProductDetailsParams.Product product = QueryProductDetailsParams.Product.newBuilder()
-                .setProductId(productId).setProductType(productType(productId)).build();
-            client.queryProductDetailsAsync(QueryProductDetailsParams.newBuilder()
-                .setProductList(Collections.singletonList(product)).build(), (result, details) -> {
-                    if (result.getResponseCode() != BillingClient.BillingResponseCode.OK || details.getProductDetailsList().size() != 1) {
-                        purchaseInFlight = false; call.reject("product_catalog_unavailable"); return;
-                    }
-                    ProductDetails detail = details.getProductDetailsList().get(0);
-                    JSArray available = offers(detail); boolean matched = false;
-                    for (int index = 0; index < available.length(); index++) {
-                        if (offerToken.equals(available.optJSONObject(index).optString("offerToken"))) matched = true;
-                    }
-                    if (!productId.equals(detail.getProductId()) || !matched) {
-                        purchaseInFlight = false; call.reject("product_offer_changed"); return;
-                    }
-                    BillingFlowParams.ProductDetailsParams item = BillingFlowParams.ProductDetailsParams.newBuilder()
-                        .setProductDetails(detail).setOfferToken(offerToken).build();
-                    BillingFlowParams params = BillingFlowParams.newBuilder()
-                        .setProductDetailsParamsList(Collections.singletonList(item)).setObfuscatedAccountId(binding).build();
-                    if (getActivity() == null) { purchaseInFlight = false; call.reject("billing_unavailable"); return; }
-                    getActivity().runOnUiThread(() -> {
-                        BillingResult launched = client.launchBillingFlow(getActivity(), params);
-                        JSObject out = new JSObject(); out.put("responseCode", launched.getResponseCode());
-                        out.put("entitlementGranted", false);
-                        if (launched.getResponseCode() != BillingClient.BillingResponseCode.OK) purchaseInFlight = false;
-                        call.resolve(out);
-                    });
-                });
+            if (SystemClock.elapsedRealtime() - requestedAt >= PURCHASE_CONTEXT_MAX_AGE_MS) {
+                call.reject("billing_context_expired"); return;
+            }
+            final PurchaseGate.Attempt attempt = purchaseGate.begin(requestedAt + PURCHASE_CONTEXT_MAX_AGE_MS,
+                () -> call.reject("billing_context_expired"));
+            if (attempt == null) { call.reject("purchase_already_in_progress"); return; }
+            if (!purchaseGate.preparing(attempt)) return;
+            try {
+                // Refresh before purchase; an old cached offer must never silently change.
+                QueryProductDetailsParams.Product product = QueryProductDetailsParams.Product.newBuilder()
+                    .setProductId(productId).setProductType(productType(productId)).build();
+                client.queryProductDetailsAsync(QueryProductDetailsParams.newBuilder()
+                    .setProductList(Collections.singletonList(product)).build(), (result, details) -> purchaseHandler.post(() -> {
+                        // Every callback owns one attempt. A timeout or later attempt
+                        // makes all earlier success/error callbacks inert.
+                        if (!purchaseGate.preparing(attempt)) return;
+                        try {
+                            if (result.getResponseCode() != BillingClient.BillingResponseCode.OK || details.getProductDetailsList().size() != 1) {
+                                if (purchaseGate.abortPreparation(attempt)) call.reject("product_catalog_unavailable"); return;
+                            }
+                            ProductDetails detail = details.getProductDetailsList().get(0);
+                            JSArray available = offers(detail); boolean matched = false;
+                            for (int index = 0; index < available.length(); index++) {
+                                if (offerToken.equals(available.optJSONObject(index).optString("offerToken"))) matched = true;
+                            }
+                            if (!productId.equals(detail.getProductId()) || !matched) {
+                                if (purchaseGate.abortPreparation(attempt)) call.reject("product_offer_changed"); return;
+                            }
+                            BillingFlowParams.ProductDetailsParams item = BillingFlowParams.ProductDetailsParams.newBuilder()
+                                .setProductDetails(detail).setOfferToken(offerToken).build();
+                            BillingFlowParams params = BillingFlowParams.newBuilder()
+                                .setProductDetailsParamsList(Collections.singletonList(item)).setObfuscatedAccountId(binding).build();
+                            if (getActivity() == null) {
+                                if (purchaseGate.abortPreparation(attempt)) call.reject("billing_unavailable"); return;
+                            }
+                            // This main-thread transition cancels only the preparation
+                            // timer. An open Play payment panel stays mutually exclusive.
+                            if (!purchaseGate.launch(attempt)) return;
+                            BillingResult launched;
+                            try { launched = client.launchBillingFlow(getActivity(), params); }
+                            catch (RuntimeException error) {
+                                if (purchaseGate.launchFailed(attempt)) call.reject("google_play_billing_not_ready"); return;
+                            }
+                            JSObject out = new JSObject(); out.put("responseCode", launched.getResponseCode());
+                            out.put("entitlementGranted", false);
+                            if (launched.getResponseCode() != BillingClient.BillingResponseCode.OK) purchaseGate.launchFailed(attempt);
+                            call.resolve(out);
+                        } catch (RuntimeException error) {
+                            if (purchaseGate.abortPreparation(attempt)) call.reject("product_catalog_unavailable");
+                        }
+                    }));
+            } catch (RuntimeException error) {
+                if (purchaseGate.abortPreparation(attempt)) call.reject("product_catalog_unavailable");
+            }
         });
     }
 
@@ -225,7 +276,7 @@ public final class ViralQuizBillingPlugin extends Plugin implements PurchasesUpd
         out.put("entitlementGranted", false); return out;
     }
     @Override public void onPurchasesUpdated(BillingResult result, List<Purchase> purchases) {
-        purchaseInFlight = false;
+        purchaseGate.purchaseUpdated();
         JSObject event = new JSObject(); event.put("responseCode", result.getResponseCode());
         event.put("cancelled", result.getResponseCode() == BillingClient.BillingResponseCode.USER_CANCELED);
         JSArray receipts = new JSArray();
@@ -234,5 +285,62 @@ public final class ViralQuizBillingPlugin extends Plugin implements PurchasesUpd
         event.put("purchases", receipts); event.put("entitlementGranted", false);
         // No logging or persistent client queue of bearer purchase tokens.
         notifyListeners("billingPurchasesChanged", event);
+    }
+
+    /** Identity-scoped purchase preparation; no Android or membership decisions. */
+    static final class PurchaseGate {
+        interface Clock { long now(); }
+        interface Scheduler { void after(Runnable action, long delay); void cancel(Runnable action); }
+        static final class Attempt {
+            final long deadline;
+            final Runnable expired;
+            Runnable watchdog;
+            boolean launched;
+            Attempt(long deadline, Runnable expired) { this.deadline = deadline; this.expired = expired; }
+        }
+        private final Clock clock;
+        private final Scheduler scheduler;
+        private Attempt current;
+        PurchaseGate(Clock clock, Scheduler scheduler) { this.clock = clock; this.scheduler = scheduler; }
+        synchronized Attempt begin(long deadline, Runnable expired) {
+            if (current != null) return null;
+            Attempt attempt = new Attempt(deadline, expired);
+            attempt.watchdog = () -> timeout(attempt);
+            current = attempt;
+            scheduler.after(attempt.watchdog, Math.max(0, deadline - clock.now()));
+            return attempt;
+        }
+        private synchronized void timeout(Attempt attempt) {
+            if (current != attempt || attempt.launched) return;
+            long remaining = attempt.deadline - clock.now();
+            if (remaining > 0) { scheduler.after(attempt.watchdog, remaining); return; }
+            clear();
+            attempt.expired.run();
+        }
+        synchronized boolean preparing(Attempt attempt) {
+            if (current != attempt || attempt.launched) return false;
+            if (clock.now() >= attempt.deadline) { timeout(attempt); return false; }
+            return true;
+        }
+        synchronized boolean launch(Attempt attempt) {
+            if (!preparing(attempt)) return false;
+            attempt.launched = true;
+            scheduler.cancel(attempt.watchdog);
+            return true;
+        }
+        synchronized boolean abortPreparation(Attempt attempt) {
+            if (current != attempt || attempt.launched) return false;
+            clear(); return true;
+        }
+        synchronized boolean launchFailed(Attempt attempt) {
+            if (current != attempt || !attempt.launched) return false;
+            clear(); return true;
+        }
+        synchronized void purchaseUpdated() {
+            // An unsolicited receipt update cannot release a different preparation.
+            if (current != null && current.launched) clear();
+        }
+        synchronized void cancel() { if (current != null) clear(); }
+        private void clear() { scheduler.cancel(current.watchdog); current = null; }
     }
 }
