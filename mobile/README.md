@@ -140,9 +140,10 @@ The workflow requires Apple silicon, macOS 26.6+ and Xcode 27+, builds with
 simulator and checks the actual homepage and native purchase-disabled bridge.
 Its observer is compiled only for a debug simulator and runs only with the
 explicit preview environment flag. No account credentials or session insertion
-are used. A real screenshot, an archive preserving the `.app` executable and an
-exact source/toolchain receipt are saved after successful launch. This is a
-simulator archive, not an IPA for iPhones or App Store Connect.
+are used. The archive preserves the `.app` executable and its exact source/toolchain
+receipt records whether launch passed. A failed cold start retains a clearly marked
+build-only archive; the real screenshot requires successful public runtime checks.
+This is a simulator archive, not an IPA for iPhones or App Store Connect.
 
 The existing StoreKit bridge is catalogue-only; its purchase method rejects every
 call. There is no Apple transaction verification, restore acceptance, registered
