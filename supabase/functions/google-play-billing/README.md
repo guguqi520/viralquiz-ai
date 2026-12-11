@@ -137,6 +137,10 @@ an inactive minute job; it has not been applied to the live database. Its helper
 uses the existing server credential from Vault and does not alter release policy,
 create credentials or create a Google Cloud subscription. See the deployment
 record for the guarded installation and later activation sequence.
+The separate `google-play-reconciliation-extensions-v1.sql` prerequisite pins and
+hardens the currently absent extensions before any job or secret is configured.
+Its real ACL assertions are distinct from the scheduler's simulated SQL fixture;
+the helper also closes on later request-queue or helper permission drift.
 A completed voided scan and no overdue queued RTDN event are required within five
 minutes; individual active receipts also need a provider check within five minutes.
 Foreground restore remains available through the authenticated verification flow.

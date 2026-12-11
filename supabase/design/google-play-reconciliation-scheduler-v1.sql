@@ -5,7 +5,7 @@
 BEGIN;
 
 DO $guard$
-DECLARE actual text;
+DECLARE actual text; api_role text;
 BEGIN
  IF current_user<>'postgres' THEN
   RAISE EXCEPTION 'Install the private reconciliation job as postgres';
@@ -24,6 +24,16 @@ BEGIN
  IF EXISTS(SELECT 1 FROM cron.job WHERE jobname='viralquiz-google-play-reconcile') THEN
   RAISE EXCEPTION 'Reconciliation job already exists; review it instead of replacing it';
  END IF;
+ FOREACH api_role IN ARRAY ARRAY['anon','authenticated','service_role'] LOOP
+  IF has_schema_privilege(api_role,'net','USAGE,CREATE') OR has_schema_privilege(api_role,'cron','USAGE,CREATE')
+   OR EXISTS(SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+    WHERE n.nspname IN ('net','cron') AND c.relkind IN ('r','p','v','m','f')
+     AND has_table_privilege(api_role,c.oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER'))
+   OR EXISTS(SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
+    WHERE n.nspname IN ('net','cron') AND has_function_privilege(api_role,p.oid,'EXECUTE')) THEN
+   RAISE EXCEPTION 'Review scheduler extension ACLs before installing the private job';
+  END IF;
+ END LOOP;
  SELECT encode(extensions.digest(convert_to(prosrc,'UTF8'),'sha256'),'hex') INTO actual
  FROM pg_proc WHERE oid='public.vq_google_play_worker_v1(text,jsonb)'::regprocedure;
  IF actual IS DISTINCT FROM '84339f340f03d2b8c9db4289a3dc5637bf756f653c29d9aaa2772d6a8f678895' THEN
@@ -38,7 +48,7 @@ END $guard$;
 
 CREATE FUNCTION google_play_billing.enqueue_reconciliation_v1()
 RETURNS bigint LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $fn$
-DECLARE credential_count bigint; service_key text; request_id bigint;
+DECLARE credential_count bigint; service_key text; request_id bigint; api_role text;
 BEGIN
  -- An accidental job activation cannot bypass the independent database gate.
  -- Do not require maintenance_ready_v1(): the worker must bootstrap/recover it.
@@ -47,6 +57,16 @@ BEGIN
   RETURN NULL;
  END IF;
 
+ -- Extension upgrades can restore PUBLIC grants. Refuse to read a credential
+ -- or enqueue another request if queue/header or helper access has drifted.
+ FOREACH api_role IN ARRAY ARRAY['anon','authenticated','service_role'] LOOP
+  IF has_table_privilege(api_role,'net.http_request_queue','SELECT')
+   OR has_any_column_privilege(api_role,'net.http_request_queue','SELECT')
+   OR has_function_privilege(api_role,'google_play_billing.enqueue_reconciliation_v1()','EXECUTE') THEN
+   RAISE EXCEPTION 'Google Play reconciliation permissions require review';
+  END IF;
+ END LOOP;
+
  BEGIN
   SELECT count(*),min(decrypted_secret) INTO credential_count,service_key
   FROM vault.decrypted_secrets WHERE name='viralquiz_google_play_reconcile_service_key';
@@ -54,7 +74,7 @@ BEGIN
   RAISE EXCEPTION 'Google Play reconciliation credential unavailable';
  END;
  IF credential_count<>1 OR service_key IS NULL OR length(service_key)>4096
-  OR NOT (service_key ~ '^sb_secret_[A-Za-z0-9_-]{16,256}$'
+  OR NOT (service_key ~ '^sb_secret_[A-Za-z0-9_-]{16,255}$'
    OR service_key ~ '^eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$') THEN
   RAISE EXCEPTION 'Google Play reconciliation credential unavailable';
  END IF;

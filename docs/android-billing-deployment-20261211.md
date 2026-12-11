@@ -197,8 +197,10 @@ needed for the scheduler candidate. At this inspection the 15 native tables all
 forced RLS; production/test/worker policy switches were false, catalog was null,
 and receipts, notifications, test accounts and test-access accounts were empty.
 Supabase Vault was installed, while `pg_cron`, `pg_net` and `cron.job` were absent.
-This inspection did not read Edge secret values or establish which secret names
-are currently present.
+That database inspection did not read Edge secret values. A subsequent complete
+Dashboard Custom secrets listing and `GOOGLE_PLAY_` search returned no matching
+names. The Google Play custom secret/configuration entries are therefore absent;
+no secret value was viewed or changed.
 
 The operator subsequently verified and activated the actual Play catalog for
 internal license testing on the same day. Monthly
@@ -218,8 +220,8 @@ three-day product also needs one-time notifications when RTDN is configured.
 The required Edge secret names are `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`,
 `GOOGLE_PLAY_ACCOUNT_BINDING_SECRET` and `GOOGLE_PLAY_TOKEN_KEYRING_JSON`.
 The latter two must be independent: one stable 32-byte HMAC key and a separate
-AES-256 keyring. Inspect only presence/names during readiness checks; this record
-does not claim that an uninspected secret is missing. RTDN needs configuration
+AES-256 keyring. The later Dashboard metadata check confirmed these Google Play
+entries are absent without viewing any values. RTDN needs configuration
 names `GOOGLE_PLAY_RTDN_SERVICE_ACCOUNT_EMAIL`,
 `GOOGLE_PLAY_RTDN_SERVICE_ACCOUNT_SUBJECT` and
 `GOOGLE_PLAY_RTDN_SUBSCRIPTION`. Their values identify the actual push service
@@ -242,6 +244,14 @@ to Cloud-project linking step. Play Users and permissions authorizes the API
 identity. This does not remove the requirement for access to the Cloud project
 where APIs, service accounts and Pub/Sub resources are managed.
 
+The user then confirmed there is no existing Cloud project and requested a
+dedicated ViralQuiz project. The project-create browser page returned HTTP 403 /
+Site Unavailable, and no Cloud resource was created. The staged
+[Cloud Shell runbook](google-play-cloud-setup-20261211.md) prepares project/API,
+two service accounts and authenticated Pub/Sub setup. It contains no billing
+account association, key-generation/output, final Play authorization or release
+activation command.
+
 The reviewable `supabase/design/google-play-reconciliation-scheduler-v1.sql`
 adds one private enqueue helper and one `* * * * *` cron job. It does not install
 extensions, create a credential or change an existing policy/function. In a
@@ -249,25 +259,62 @@ single transaction it creates the job and sets `active=false`, so installation
 does not issue requests. It refuses a duplicate job name or drift in the worker
 and catalog-validator bodies. The runtime helper also returns without reading
 Vault or issuing HTTP unless the worker switch and sealed catalog are ready.
+Before a Vault read it also rejects API-role access to the request queue
+(including column-only grants) or to the private enqueue helper. This detects
+later privilege drift and prevents another credential-bearing request.
+
+The separate `supabase/design/google-play-reconciliation-extensions-v1.sql`
+is the reviewable prerequisite for this currently extension-free project. It
+pins `pg_cron` 1.6.4 and `pg_net` 0.20.4, installs both and removes PUBLIC and
+`anon`/`authenticated`/`service_role` access to their schemas, tables, sequences
+and functions **in the same transaction**. It restores the necessary postgres
+interfaces, preserves the platform restriction against direct writes to
+`cron.job`, verifies actual effective privileges, and requires empty job/request
+queues. Any failed assertion rolls back that entire installation. It refuses to
+change already-installed extensions or existing cron/net schemas; it does not
+rewrite existing Vault or application privileges.
+
+This hardening follows the actual released extension SQL, not the mock fixture:
+pg_net's 0.11-to-0.12 upgrade grants PUBLIC access to all net tables/sequences and
+sets HTTP functions to invoker mode. The remaining upgrade files through the
+v0.20.4 tag (`698fb055f666366a78c112b0578b0a5652ddbcfa`) do not revoke those
+grants. The live platform hook additionally grants net schema usage to the three
+API roles. The request queue holds headers, so those defaults cannot be retained
+for a credential-bearing scheduler. pg_cron defaults to PUBLIC SELECT on
+`cron.job` with a username row policy; the candidate removes the PUBLIC/API-role
+access and retains that policy. Future extension upgrades must re-review and
+close their grants in the same transaction before maintenance resumes.
+
+Existing Vault metadata was checked separately without selecting secrets:
+`anon`/`authenticated` have no Vault usage/read access, while the existing trusted
+`service_role` can use Vault and read its secret/decrypted-secret relations. The
+candidate leaves that existing boundary unchanged and does not claim Vault is
+postgres-only. Review this boundary before provisioning the scheduler credential.
 
 **The candidate has not been applied to the live database.** Its isolated
 PostgreSQL fixture uses simulated cron/net/Vault interfaces, executes this actual
 SQL, checks the inactive job and private ACL, verifies both server credential
 formats, and verifies that error messages cannot include request headers. The
 existing native/Stripe/test/reviewer function definitions and ACLs are compared
-before and after. This verifies the SQL contract, not an actual Google API call
-or the live extensions' network delivery.
+before and after. Runtime queue/helper ACL drift is exercised before any
+credential read. This verifies the scheduler SQL contract, not the real extension
+installation, actual live ACLs, Google API calls or network delivery. Those need
+the installer's assertions and post-installation inspection.
 
 ### Reviewed operator sequence
 
-1. Check the current project and release policy again before applying. The delta
-   requires `postgres` and all three native switches OFF. Install the official
-   `pg_cron` and `pg_net` extensions first, through the project's approved
-   extension mechanism; keep Vault's existing access restrictions. Verify their
-   `cron.schedule`, `cron.alter_job`, `net.http_post` and Vault interfaces. This
-   delta contains no extension installation or permission expansion.
-2. Apply the reviewed scheduler delta through a migration with a CLI-generated
-   timestamp. Confirm exactly one `viralquiz-google-play-reconcile` job, minute
+1. Check the current project and release policy again before applying. Both
+   candidates require `postgres` and all three native switches OFF. Apply the
+   reviewed extension prerequisite first through the migration tool. It checks
+   the available versions and database settings, installs and hardens atomically,
+   and verifies actual permissions. Both extensions are already preloaded for
+   the project's `postgres` database; no restart or existing schedule change is
+   included. Inspect the resulting extension versions and effective API-role
+   privileges before installing the job; never inspect queued headers.
+2. Apply the reviewed scheduler delta through the migration tool and record the
+   actual returned server migration ID. Neither candidate invents a migration
+   timestamp; the local CLI is unavailable. Confirm exactly one
+   `viralquiz-google-play-reconcile` job, minute
    schedule, user `postgres`, `active=false`, and command
    `SELECT google_play_billing.enqueue_reconciliation_v1();`. Recheck unchanged
    native switches, catalogs and existing function definitions.
@@ -278,7 +325,8 @@ or the live extensions' network delivery.
    legacy `SUPABASE_SERVICE_ROLE_KEY`. Match that selection; do not rotate or
    invent a separate key. Do not put the value in SQL source, cron text, issue
    comments, CI logs or chat. No credential is needed merely to install the
-   inactive job, and none is created by this candidate.
+   inactive job, and none is created by this candidate. Review the existing
+   trusted `service_role` Vault access described above before storage.
 4. Complete the actual Google API/service-account and authenticated RTDN setup,
    store the separate binding/encryption secrets, and seal the reviewed real
    catalog. Keep `GOOGLE_PLAY_BILLING_ENABLED` and database production `enabled`
@@ -323,4 +371,10 @@ Primary references checked for this candidate:
 [Google Play billing setup](https://developer.android.com/google/play/billing/getting-ready),
 [Play Developer API setup](https://developers.google.com/android-publisher/getting_started),
 and [authenticated Pub/Sub push](https://docs.cloud.google.com/pubsub/docs/authenticate-push-subscriptions).
+
+Extension ACL source references:
+[pg_net v0.20.4 privilege change](https://github.com/supabase/pg_net/blob/v0.20.4/sql/pg_net--0.11.0--0.12.0.sql),
+[pg_net v0.20.4 SQL directory](https://github.com/supabase/pg_net/tree/v0.20.4/sql),
+[pg_cron v1.6.4 base grants and row policy](https://github.com/citusdata/pg_cron/blob/v1.6.4/pg_cron.sql),
+and [pg_cron administrative function grants](https://github.com/citusdata/pg_cron/blob/v1.6.4/pg_cron--1.3--1.4.sql).
 
