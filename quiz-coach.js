@@ -126,6 +126,11 @@ function draw(key,choices){
   return choices[next];
 }
 function make({score=0,total=5,streak=0,timeouts=0,personality=false}={}){
+  if(typeof VQLocale!=="undefined"&&VQLocale.isExtended()){
+   const messages=score===5?[["Five out of five. Brilliant work!","五题全对，太棒了！"],["Perfect round. Ready for another challenge?","满分通关，再来一局？"]]:score>=3?[["Great effort. Keep that momentum going!","表现不错，继续保持！"],["Every round makes your thinking sharper.","每一轮都让思路更清晰。"]]:[["Every attempt helps you learn. Try again!","每次尝试都有收获，再试一次！"],["Take a breath, read carefully, and have another go.","放松一下，仔细读题，再挑战一次。"]];
+   const pair=draw("localized-"+Math.min(score,5),messages),value=VQLocale.pair(pair);return [value,value];
+  }
+
   const bucket=personality?"personality":["zero","one","two","three","four","five"][Math.max(0,Math.min(5,Math.floor(Number.isFinite(score)?score:0)))];
   const usePlayful=!personality&&Object.hasOwn(playful,bucket)&&!previousPlayful&&Math.random()<0.3;
   const main=usePlayful?draw("playful-"+bucket,playful[bucket]):draw(bucket,lines[bucket]);

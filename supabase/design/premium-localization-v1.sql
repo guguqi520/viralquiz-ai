@@ -112,7 +112,8 @@ BEGIN
   ) SELECT (SELECT count(*) FROM eligible),
    COALESCE(jsonb_agg(question_id ORDER BY category_rank,draw,question_id),'[]'::jsonb)
    INTO available,ids FROM picked;
-  IF available=0 THEN RETURN jsonb_build_object('ok',false,'reason','language_content_unavailable','locale',p_locale); END IF;
+  -- A paid account remains active when its selected language has no approved
+  -- translations. An empty index is content availability, not lost membership.
   RETURN jsonb_build_object('ok',true,'locale',p_locale,'question_ids',ids,'count',jsonb_array_length(ids),'available_count',available);
  END IF;
 

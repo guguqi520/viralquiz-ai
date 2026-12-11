@@ -149,6 +149,8 @@ jobs:
           node tests/premium_game_session_refresh_test.cjs
           node --check premium-library.js
           node tests/premium_game_language_test.cjs
+          node tests/localized_questions_test.cjs
+          node tests/locale_surface_test.cjs
           node tests/premium_adaptive_clock_test.cjs
           node --check daily.js
           node --check social.js

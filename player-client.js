@@ -14,7 +14,7 @@
  function resetMeasurement(identity=null){
   round?.clock.stop();round=null;queue.length=0;accountId=identity;
  }
- const text=(en,zh)=>{try{return localStorage.getItem("vq2lang")==="1"?zh:en}catch{return en}};
+ const text=(en,zh)=>{if(typeof VQLocale!=="undefined")return VQLocale.t(en,zh);try{return localStorage.getItem("vq2lang")==="1"?zh:en}catch{return en}};
  function saved(){try{const value=JSON.parse(sessionStorage.getItem(SESSION)||"null");return value&&typeof value.token==="string"&&typeof value.refresh==="string"?value:null}catch{return null}}
  function clearIf(previous){
   const current=saved();

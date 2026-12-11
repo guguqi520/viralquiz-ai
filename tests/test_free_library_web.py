@@ -51,7 +51,8 @@ class PublicLibraryWebTests(unittest.TestCase):
         code=script.read_text(encoding="utf-8")
         self.assertIn("setInterval(timerTick,250)",code)
         self.assertIn("roundSize=5",code)
-        self.assertIn("lang=1-lang",code)
+        self.assertIn('VQLocale.get()',code)
+        self.assertIn('VQLocalQuestions.getRows(localeCode(),key)',code)
         self.assertIn("function remaining()",code)
         for forbidden in ("sk_live_", "OPENAI_API_KEY", "supabase.co", "stripe.checkout", "adult-questions.json"):
             self.assertNotIn(forbidden,code)

@@ -43,6 +43,10 @@ jobs:
           node-version: '24'
       - name: Verify bounded locale routing and caller identity isolation
         run: node --test tests/premium_locale_route_test.mjs
+      - name: Verify complete localized questions and answer rules
+        run: node tests/localized_questions_test.cjs
+      - name: Verify rendered language consistency and persistent selection
+        run: node tests/locale_surface_test.cjs
       - name: Verify private translations in an isolated database
         env:
           PGHOST: localhost

@@ -1,9 +1,9 @@
 /* Optional visitor tips for free general-audience quiz content; third-party ads remain disabled. */
 const money={settings:null};
-function moneyT(en,zh){return typeof l==='number'&&l===1?zh:en}
+function moneyT(en,zh){return typeof VQLocale!=='undefined'?VQLocale.t(en,zh):typeof l==='number'&&l===1?zh:en}
 function moneyFooter(){
  const f=document.getElementById('foot');if(!f||f.querySelector('.money-links'))return;
- const n=document.createElement('nav');n.className='money-links';n.setAttribute('aria-label','Project information');
+ const n=document.createElement('nav');n.className='money-links';n.setAttribute('aria-label',moneyT('Project information','网站信息'));
  [['My account','我的账户','member-login.html'],['About','关于','about.html'],['Privacy','隐私','privacy.html'],['Partnerships','品牌合作','sponsor.html'],['Contact','联系','contact.html']].forEach(([en,zh,url])=>{let a=document.createElement('a');a.href=url;a.textContent=moneyT(en,zh);n.append(a)});
  f.append(n);
 }
@@ -18,11 +18,11 @@ function moneyMount(){
  const kicker=document.createElement('span');kicker.className='money-kicker';kicker.textContent=moneyT('POWERED BY PLAYERS','感谢每一份支持');copy.append(kicker);
  const h=document.createElement('h2');h.id='money-heading';h.textContent=moneyT('Enjoyed the free quizzes?','喜欢这些免费题目？');copy.append(h);
  const p=document.createElement('p');p.className='money-description';p.textContent=moneyT('The free quiz section stays free. If you enjoy playing, you can leave a voluntary one-time tip.','免费题目继续免费。玩得开心的话，可以自愿支持我们。');copy.append(p);
- const terms=document.createElement('p');terms.className='money-terms';terms.id='money-terms';terms.textContent=moneyT('Tips do not include Premium access or any additional benefits and do not start a subscription.','支持款不提供 Premium 会员权限或任何额外权益，也不会开通订阅。');copy.append(terms);
+ const terms=document.createElement('p');terms.className='money-terms';terms.id='money-terms';terms.textContent=moneyT('Tips do not include Premium access or any additional benefits and do not start a subscription.','支持款不提供会员权限或任何额外权益，也不会开通订阅。');copy.append(terms);
  const payment=document.createElement('div');payment.className='money-payment';
- const price=document.createElement('p');price.className='money-price';const currency=document.createElement('span');currency.textContent='A$';const amount=document.createElement('strong');amount.textContent='5';price.append(currency,amount);payment.append(price);
+ const price=document.createElement('p');price.className='money-price';const currency=document.createElement('span');currency.textContent=moneyT('AUD','澳元');const amount=document.createElement('strong');amount.textContent='5';if(typeof VQLocale!=='undefined'&&['zh-CN','ja'].includes(VQLocale.get()))currency.style.order='2';price.append(currency,amount);payment.append(price);
  const once=document.createElement('p');once.className='money-once';once.textContent=moneyT('One time · entirely optional','一次性 · 自愿支持');payment.append(once);
- const help=document.createElement('a');help.className='money-cta';help.href=cfg.url;help.rel='noopener noreferrer';help.target='_blank';help.setAttribute('aria-describedby','money-terms money-checkout');help.textContent=moneyT('Support A$5','支持 A$5');payment.append(help);
+ const help=document.createElement('a');help.className='money-cta';help.href=cfg.url;help.rel='noopener noreferrer';help.target='_blank';help.setAttribute('aria-describedby','money-terms money-checkout');help.textContent=moneyT('Support A$5','支持5澳元');payment.append(help);
  const checkout=document.createElement('p');checkout.className='money-checkout';checkout.id='money-checkout';checkout.textContent=moneyT('Pay with Stripe · opens a new tab','通过 Stripe 付款 · 在新窗口打开');payment.append(checkout);
  div.append(copy,payment);app.append(div);
 }

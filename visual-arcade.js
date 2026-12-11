@@ -113,7 +113,7 @@ function render(seconds=15){
 }
 function renderResult(){
  if(mode!=="visualArcadeResult"||!feedback)return;
- app.innerHTML='<section class="panel"><small>'+text("YOUR VISUAL SCORE","你的观察力成绩")+'</small><h1>'+score+'/5</h1><p class="result-encouragement">'+text(feedback[0],feedback[1])+'</p><div class="actions"><button onclick="VQVisualArcade.start()">'+text("Try another five","再挑战五题")+'</button><button class="secondary" onclick="home()">'+text("Other free games","其他免费挑战")+'</button></div></section>';
+ app.innerHTML='<section class="panel"><small>'+text("YOUR VISUAL SCORE","你的观察力成绩")+'</small><h1>'+score+'/5</h1><p class="result-encouragement">'+(root.VQLocale?root.VQLocale.pair(feedback):text(feedback[0],feedback[1]))+'</p><div class="actions"><button onclick="VQVisualArcade.start()">'+text("Try another five","再挑战五题")+'</button><button class="secondary" onclick="home()">'+text("Other free games","其他免费挑战")+'</button></div></section>';
 }
 function finish(){
  stop();done=true;mode="visualArcadeResult";
