@@ -45,7 +45,13 @@ jobs:
       - name: Provision the supported Capacitor 9 Android SDK
         run: |
           test -d "$ANDROID_HOME"
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37' 'build-tools;37.0.0' 'platform-tools'
+          # API 37 packages use the official Major.Minor path. Tools >= 20 also
+          # prevent avdmanager silently creating an invalid android-0 target.
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install 'cmdline-tools;23.0'
+          mv "$ANDROID_HOME/cmdline-tools/latest" "$RUNNER_TEMP/viralquiz-sdk-tools-original"
+          ln -s "$ANDROID_HOME/cmdline-tools/23.0" "$ANDROID_HOME/cmdline-tools/latest"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --version
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.0' 'build-tools;37.0.0' 'platform-tools'
       - name: Validate packaging, billing boundary and release configuration
         run: |
           python -m unittest tests.test_mobile_scaffold tests.test_mobile_billing_plugin tests.test_android_release_config tests.test_account_deletion -v

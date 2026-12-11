@@ -25,10 +25,10 @@
   return result;
  }
  function receipt(value){return value&&typeof value==='object'&&ids.has(value.productId)&&
-  typeof value.purchaseToken==='string'&&/^[A-Za-z0-9._~-]{8,4096}$/.test(value.purchaseToken)&&
+  typeof value.purchaseToken==='string'&&/^[!-~]{8,4096}$/.test(value.purchaseToken)&&
   value.quantity===1&&['purchased','pending'].includes(value.state);}
  function create({plugin,request,session,ensure,changed=()=>{}}){
-  let context=null,catalog=[],owner=null,enabled=false,purchasing=false;
+  let context=null,catalog=[],owner=null,enabled=false,purchasing=false,restoring=null;
   const inflight=new Map();
   function sameOwner(snapshot){const current=session();return snapshot&&current&&current.token===snapshot.token&&current.refresh===snapshot.refresh;}
   async function signedRequest(body,snapshot){
@@ -93,12 +93,16 @@
    return {verifiedRequests:count,pending,entitlementGranted:false};
   }
   async function restore(){
-   if(!plugin)throw Error('native_billing_unavailable');
-   if(!await ensure())throw Error('login_required');
-   const snapshot=session();
-   const result=await bounded(plugin.restore());
-   if(!sameOwner(snapshot))throw Error('session_changed');
-   return verify(result?.purchases);
+   if(restoring)return restoring;
+   restoring=(async()=>{
+    if(!plugin)throw Error('native_billing_unavailable');
+    if(!await ensure())throw Error('login_required');
+    const snapshot=session();
+    const result=await bounded(plugin.restore());
+    if(!sameOwner(snapshot))throw Error('session_changed');
+    return verify(result?.purchases);
+   })();
+   try{return await restoring;}finally{restoring=null;}
   }
   async function handleEvent(value){
    purchasing=false;

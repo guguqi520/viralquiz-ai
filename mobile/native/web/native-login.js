@@ -29,4 +29,10 @@
   finally{input.value='';working=false;submit.disabled=false;toggle.disabled=false;busy(false);}
  };
  window.addEventListener('vq:native-purchase-checked',()=>{if(token)void refreshMembership();});
+ const account=document.getElementById('account');
+ if(account&&typeof MutationObserver==='function')new MutationObserver(()=>{if(!account.classList.contains('hidden'))void native.refreshOwned();}).observe(account,{attributes:true,attributeFilter:['class']});
+ document.getElementById('refresh-membership').onclick=async()=>{
+  if(!token)return;const button=document.getElementById('refresh-membership');button.disabled=true;
+  try{await native.controller?.restore();}catch{}finally{await refreshMembership();}
+ };
 })();

@@ -53,7 +53,13 @@ jobs:
           node tests/native_billing_runtime_test.cjs
       - name: Provision Android SDK
         run: |
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37' 'build-tools;37.0.0' 'platform-tools'
+          # API 37 packages use the official Major.Minor path. Tools >= 20 also
+          # prevent avdmanager silently creating an invalid android-0 target.
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install 'cmdline-tools;23.0'
+          mv "$ANDROID_HOME/cmdline-tools/latest" "$RUNNER_TEMP/viralquiz-sdk-tools-original"
+          ln -s "$ANDROID_HOME/cmdline-tools/23.0" "$ANDROID_HOME/cmdline-tools/latest"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --version
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.0' 'build-tools;37.0.0' 'platform-tools'
       - name: Prepare the reviewed native source without signing credentials
         working-directory: mobile
         run: |

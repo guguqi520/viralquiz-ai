@@ -37,7 +37,7 @@
   }catch{return null;}
  }
  function blockPurchaseLink(value){return routeLink(value)===null;}
- root.VQNative=Object.freeze({message,session,link,controller,plugin,manage,blockPurchaseLink,routeLink});
+ root.VQNative=Object.freeze({message,session,link,controller,plugin,manage,blockPurchaseLink,routeLink,refreshOwned,readMembership:read=>root.VQNativeMembership.read(read,plugin&&controller?()=>controller.restore():null)});
  if(!root.document)return;
  function applyNativeCopy(){
   root.document.querySelectorAll('[data-native]').forEach(node=>{node.textContent=message(node.dataset.native);});
@@ -72,6 +72,8 @@
  root.addEventListener('online',offline);root.addEventListener('offline',offline);
  let lastCheck=0,checking=false;
  async function refreshOwned(){
+  const account=root.document.getElementById('account');
+  if(account?.classList.contains('hidden'))return;
   if(!controller||!session()||root.document.visibilityState==='hidden'||root.navigator.onLine===false||checking||Date.now()-lastCheck<110000)return;
   checking=true;lastCheck=Date.now();
   try{await controller.restore();}catch{/* A background Play check never interrupts a free game or claims access. */}

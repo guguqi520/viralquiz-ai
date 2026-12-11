@@ -2,9 +2,11 @@
 const assert=require('node:assert/strict');
 const billing=require('../mobile/native/web/native-billing.js');
 const messages=require('../mobile/native/web/native-messages.js');
+const privacy=require('../mobile/native/web/native-privacy.js');
+const membership=require('../mobile/native/web/native-membership.js');
 const expectedLocales=['en','zh-CN','es','pt-BR','ja','de','fr'];
 assert.deepEqual(Object.keys(messages.catalog),expectedLocales);
-for(const locale of expectedLocales)for(const key of messages.keys)assert.ok(messages.catalog[locale][key]?.trim(),locale+':'+key);
+for(const locale of expectedLocales){for(const key of messages.keys)assert.ok(messages.catalog[locale][key]?.trim(),locale+':'+key);for(const key of ['privacy_017','privacy_018','privacy_020','privacy_024','privacy_025'])assert.ok(privacy[locale][key]?.trim(),locale+':'+key);}
 const binding='a'.repeat(64);
 const context=()=>({ok:true,purchasesEnabled:true,obfuscatedAccountId:binding,catalog:{
  monthly:{productId:billing.PRODUCTS.monthly,basePlanId:'monthly'},
@@ -47,5 +49,15 @@ const purchase=(state='purchased')=>({productId:billing.PRODUCTS.monthly,purchas
  const altered=products();altered[0].offers[0].billingPeriod='P1Y';assert.equal(billing.selectProducts(altered,context()).some(x=>x.plan==='monthly'),false);cases++;
  const wrongConfig=context();wrongConfig.catalog.monthly.productId='another_product';assert.equal(billing.selectProducts(products(),wrongConfig).some(x=>x.plan==='monthly'),false);cases++;
  let release;const held=new Promise(resolve=>release=resolve);s=scenario();s.owned([purchase()]);s.requestHook(async()=>{await held;return {ok:true,status:'verified'};});const one=s.app.handleEvent({responseCode:0,purchases:[purchase()]});const two=s.app.handleEvent({responseCode:0,purchases:[purchase()]});await new Promise(resolve=>setImmediate(resolve));release();await Promise.all([one,two]);assert.equal(s.calls.filter(x=>x[1]?.action==='verify').length,1);cases++;
+ assert.equal(billing.receipt({...purchase(),purchaseToken:'opaque:token+/value='}),true);cases++;
+ let reads=0,restores=0;
+ const web=await membership.read(async()=>{reads++;return {ok:true,question_ids:['server-question']};},async()=>{restores++;throw Error('Play unavailable');});
+ assert.equal(web.ok,true);assert.equal(reads,1);assert.equal(restores,0);cases++;
+ reads=0;restores=0;
+ const native=await membership.read(async()=>{if(++reads===1)throw Error('stale');return {ok:true};},async()=>{restores++;return {verifiedRequests:1,entitlementGranted:false};});
+ assert.equal(native.ok,true);assert.equal(reads,2);assert.equal(restores,1);cases++;
+ reads=0;await assert.rejects(membership.read(async()=>{reads++;throw Error('server_denied');},async()=>({active:true})),/server_denied/);assert.equal(reads,2);cases++;
+ reads=0;await assert.rejects(membership.read(async()=>{reads++;throw Error('server_denied');},async()=>{throw Error('restore_failed');}),/server_denied/);assert.equal(reads,1);cases++;
+ await assert.rejects(membership.read(async()=>{throw Error('server_denied');},()=>new Promise(()=>{}),{timeoutMs:5}),/server_denied/);cases++;
  console.log(JSON.stringify({nativeBillingCases:cases,completeLocales:expectedLocales.length,clientGrants:0}));
 })().catch(error=>{console.error(error);process.exitCode=1;});

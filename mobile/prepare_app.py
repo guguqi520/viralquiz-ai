@@ -79,7 +79,7 @@ def inject_native_page(source: str, filename: str) -> str:
     # Sources are bundled and versioned with the APK; browser service-worker
     # cache replacement must not swap app code underneath the native bridge.
     source = source.replace('width=device-width,initial-scale=1', 'width=device-width,initial-scale=1,viewport-fit=cover')
-    additions = '<link rel="stylesheet" href="native-app.css"><script src="native-messages.js"></script><script src="native-billing.js"></script>'
+    additions = '<link rel="stylesheet" href="native-app.css"><script src="native-messages.js"></script><script src="native-privacy.js"></script><script src="native-billing.js"></script><script src="native-membership.js"></script>'
     source = replace_once(source, '</head>', additions+'</head>', filename+' head')
     # Runtime is deferred so the original account handlers are established
     # first, then the normal password method and native account tools attach.
@@ -109,7 +109,7 @@ def prepare(destination: Path | None = None) -> dict:
             elif item.is_file(): shutil.copy2(item, target)
     for filename, replacement in REPLACEMENTS.items():
         shutil.copy2(NATIVE/replacement, destination/filename)
-    for filename in ("native-app.css", "native-messages.js", "native-billing.js", "native-runtime.js", "native-plans.js", "native-login.js"):
+    for filename in ("native-app.css", "native-messages.js", "native-privacy.js", "native-billing.js", "native-runtime.js", "native-plans.js", "native-login.js", "native-membership.js"):
         shutil.copy2(NATIVE/filename, destination/filename)
     account = destination/"member-login.js"
     account.write_text(adapt_account(account.read_text()), encoding='utf-8')
@@ -118,6 +118,11 @@ def prepare(destination: Path | None = None) -> dict:
         '["index.html","free-library.html","premium-library.html","player-insights.html"]',
         '["index.html","free-library.html","premium-library.html","plans.html"]',
         'native login continuation'), encoding='utf-8')
+    premium = destination/"premium-library.js"
+    premium.write_text(replace_once(premium.read_text(),
+        'const data=await request("list");',
+        'const data=await (window.VQNative?.readMembership?window.VQNative.readMembership(()=>request("list")):request("list"));',
+        'native authoritative membership recovery'), encoding='utf-8')
     # Shared result URLs must point to a public game, never https://localhost.
     main = destination/"index.html"
     main.write_text(replace_once(main.read_text(),

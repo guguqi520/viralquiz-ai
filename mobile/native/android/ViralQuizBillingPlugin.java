@@ -217,7 +217,7 @@ public final class ViralQuizBillingPlugin extends Plugin implements PurchasesUpd
     }
     private JSObject receipt(Purchase purchase) {
         List<String> products = purchase.getProducts(); String token = purchase.getPurchaseToken();
-        if (products.size() != 1 || !allowed(products.get(0)) || token == null || token.length() < 8 || token.length() > 4096) return null;
+        if (products.size() != 1 || !allowed(products.get(0)) || token == null || !token.matches("[!-~]{8,4096}")) return null;
         JSObject out = new JSObject(); out.put("productId", products.get(0)); out.put("purchaseToken", token);
         out.put("state", purchase.getPurchaseState() == Purchase.PurchaseState.PURCHASED ? "purchased" :
             purchase.getPurchaseState() == Purchase.PurchaseState.PENDING ? "pending" : "unspecified");
