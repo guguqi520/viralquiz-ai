@@ -61,8 +61,15 @@ function fixture({session=true,confirmed=true,authStatus=200,analyticsStatus=200
  }
  assert.equal(anonymous.api.continuation("premium-curriculum.html?track=admin&role=owner&session_id=forged&lang=fr"),
   "premium-curriculum.html?lang=fr","Unknown skill and authority/session parameters are discarded");
- for(const unit of ["logic-ordering","logic-exclusion","logic-case-table","numbers-decomposition","numbers-compensation","numbers-cycles"]){
-  const track=unit.startsWith("logic-")?"logic":"numbers";
+ const courseUnits={
+  logic:["logic-ordering","logic-exclusion","logic-case-table"],
+  numbers:["numbers-decomposition","numbers-compensation","numbers-cycles"],
+  patterns:["patterns-differences","patterns-interleaving","patterns-rule-check"],
+  probability:["probability-counting","probability-complement","probability-two-draws"],
+  planning:["planning-routes","planning-states","planning-scheduling"],
+  words:["words-relations","words-quantifiers","words-conditionals"]
+ };
+ for(const [track,units] of Object.entries(courseUnits))for(const unit of units){
   assert.equal(anonymous.api.continuation("premium-curriculum.html?unit="+unit+"&lang=zh-CN&paid=true"),
    "premium-curriculum.html?track="+track+"&unit="+unit+"&lang=zh-CN","A course continuation preserves only a known unit and its matching track");
  }

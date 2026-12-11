@@ -79,6 +79,15 @@ assert.equal(route("premium-curriculum.html?track=logic&lang=fr&paid=true"),"pre
 assert.equal(route("premium-curriculum.html?track=admin&role=owner"),"premium-curriculum.html");
 assert.equal(route("premium-curriculum.html?unit=numbers-cycles&lang=zh-CN&paid=true"),"premium-curriculum.html?track=numbers&unit=numbers-cycles&lang=zh-CN");
 assert.equal(route("premium-curriculum.html?track=logic&unit=numbers-cycles"),"premium-curriculum.html?track=logic");
+vm.runInContext(fs.readFileSync(process.argv[3],"utf8"),box);
+assert.equal(box.VQTrainingContent.units.length,18);
+for(const unit of box.VQTrainingContent.units){
+ assert.equal(route("premium-curriculum.html?unit="+unit.id+"&lang=fr&paid=true"),
+  "premium-curriculum.html?track="+unit.trackId+"&unit="+unit.id+"&lang=fr");
+ const otherTrack=unit.trackId==="logic"?"numbers":"logic";
+ assert.equal(route("premium-curriculum.html?track="+otherTrack+"&unit="+unit.id),
+  "premium-curriculum.html?track="+otherTrack);
+}
 for(const value of ["player-insights.html","https://evil.invalid/plans.html","https://user@localhost/plans.html"])
  assert.equal(route(value),null,"Unpackaged, external and credential-bearing routes must stay unavailable");
 delete box.document;vm.runInContext(fs.readFileSync(process.argv[2],"utf8"),box);
@@ -86,7 +95,7 @@ assert.equal(box.VQNative.routeLink("premium-curriculum.html?track=logic&lang=fr
 assert.equal(box.VQNative.routeLink("https://playviralquiz.com/premium-curriculum.html?track=numbers"),"premium-curriculum.html?track=numbers");
 assert.equal(box.VQNative.routeLink("https://checkout.stripe.com/test"),null,"Skill Paths cannot reopen website checkout in the native app");
 '''
-            probe=subprocess.run(["node","-e",route_probe,str(dest/"player-client.js"),str(dest/"native-runtime.js")],
+            probe=subprocess.run(["node","-e",route_probe,str(dest/"player-client.js"),str(dest/"native-runtime.js"),str(dest/"training-content.js")],
                                  capture_output=True,text=True)
             self.assertEqual(probe.returncode,0,probe.stdout+probe.stderr)
             # Every packaged local executable/style referenced by an HTML page

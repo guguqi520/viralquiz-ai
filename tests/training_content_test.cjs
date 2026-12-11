@@ -18,19 +18,19 @@ const assertNonempty = (value, label) => {
   assert.ok(!/\b(?:TODO|TBD|undefined)\b/.test(value), label);
 };
 
-test('six tracks contain fifteen complete public lessons in seven authored locales', () => {
+test('six tracks contain nineteen complete public lessons in seven authored locales', () => {
   assert.deepEqual(content.locales, requiredLocales);
   assert.deepEqual(content.tracks.map(track => track.id), requiredTracks);
-  assert.equal(content.lessons.length, 15);
-  assert.equal(new Set(content.lessons.map(lesson => lesson.id)).size, 15);
-  const originalIds = ['logic-order', 'logic-contradiction', 'numbers-split', 'numbers-cycle', 'patterns-gaps', 'patterns-alternate', 'probability-outcomes', 'probability-complement', 'planning-routes', 'planning-states', 'words-analogy', 'words-qualifiers'];
+  assert.equal(content.lessons.length, 19);
+  assert.equal(new Set(content.lessons.map(lesson => lesson.id)).size, 19);
+  const originalIds = ['logic-order', 'logic-exclusion', 'logic-case-table', 'logic-contradiction', 'numbers-split', 'numbers-compensation', 'numbers-cycle', 'patterns-gaps', 'patterns-alternate', 'probability-outcomes', 'probability-complement', 'planning-routes', 'planning-states', 'words-analogy', 'words-qualifiers'];
   for (const id of originalIds) assert(content.getLesson(id), `The original public lesson ${id} remains available`);
   const referencedIds = [];
   for (const track of content.tracks) {
-    assert.equal(track.lessonIds.length, track.id === 'logic' ? 4 : track.id === 'numbers' ? 3 : 2);
+    assert.equal(track.lessonIds.length, track.id === 'logic' ? 4 : 3);
     referencedIds.push(...track.lessonIds);
     assert.deepEqual(content.getLessons(track.id).map(lesson => lesson.id), track.lessonIds);
-    if (!['logic', 'numbers'].includes(track.id)) assert.deepEqual(content.getLessons(track.id).map(lesson => lesson.level), ['foundation', 'building']);
+    if (track.id !== 'logic') assert.deepEqual(content.getLessons(track.id).map(lesson => lesson.level), ['foundation', 'building', 'building']);
     for (const locale of requiredLocales) {
       assert.ok(Object.hasOwn(track.copy, locale), `${track.id}: ${locale} must be authored, not fallback`);
       const localized = content.getTrack(track.id, locale);
@@ -38,7 +38,7 @@ test('six tracks contain fifteen complete public lessons in seven authored local
       assertNonempty(localized.description, `${track.id}/${locale} description`);
     }
   }
-  assert.equal(new Set(referencedIds).size, 15);
+  assert.equal(new Set(referencedIds).size, 19);
   for (const lesson of content.lessons) {
     assert.equal(lesson.publicPreview, true);
     assert.ok(requiredTracks.includes(lesson.trackId));
@@ -68,12 +68,16 @@ test('six tracks contain fifteen complete public lessons in seven authored local
   }
 });
 
-test('six course units map to authored methods, retain recommended order and disclose member locales', () => {
+test('eighteen course units map to authored methods, retain recommended order and disclose member locales', () => {
   const expected = {
     logic: [['logic-ordering', 'logic-order'], ['logic-exclusion', 'logic-exclusion'], ['logic-case-table', 'logic-case-table']],
-    numbers: [['numbers-decomposition', 'numbers-split'], ['numbers-compensation', 'numbers-compensation'], ['numbers-cycles', 'numbers-cycle']]
+    numbers: [['numbers-decomposition', 'numbers-split'], ['numbers-compensation', 'numbers-compensation'], ['numbers-cycles', 'numbers-cycle']],
+    patterns: [['patterns-differences', 'patterns-gaps'], ['patterns-interleaving', 'patterns-alternate'], ['patterns-rule-check', 'patterns-rules']],
+    probability: [['probability-counting', 'probability-outcomes'], ['probability-complement', 'probability-complement'], ['probability-two-draws', 'probability-without-replacement']],
+    planning: [['planning-routes', 'planning-routes'], ['planning-states', 'planning-states'], ['planning-scheduling', 'planning-scheduling']],
+    words: [['words-relations', 'words-analogy'], ['words-quantifiers', 'words-qualifiers'], ['words-conditionals', 'words-conditionals']]
   };
-  assert.equal(content.units.length, 6);
+  assert.equal(content.units.length, 18);
   assert.equal(Object.isFrozen(content.units), true);
   assert.equal(content.units.every(unit => Object.isFrozen(unit) && Object.isFrozen(unit.practiceLocales) && Object.isFrozen(unit.prerequisiteUnitIds)), true);
   for (const [trackId, mapping] of Object.entries(expected)) {
@@ -93,7 +97,7 @@ test('six course units map to authored methods, retain recommended order and dis
       });
     }
   }
-  for (const id of ['patterns', 'probability', 'planning', 'words', 'missing']) assert.deepEqual(content.getUnits(id, 'en'), []);
+  assert.deepEqual(content.getUnits('missing', 'en'), []);
   assert.equal(content.getUnit('missing', 'en'), null);
   assert.equal(content.getUnit('logic-contradiction', 'en'), null, 'The original opposite-statements lesson remains mixed practice, not a new unit');
   const copy = content.getUnit('logic-exclusion', 'en');
@@ -218,4 +222,70 @@ test('the all-qualifier lesson allows the implication but does not reverse it', 
   const alwaysTrue = assertions.map(assertion => legalWorlds.every(assertion));
   assert.equal(alwaysTrue.filter(Boolean).length, 1);
   assert.equal(alwaysTrue.indexOf(true), content.getLesson('words-qualifiers').demo.correctIndex);
+});
+
+test('finite candidate rules are checked against every transition, not just the first', () => {
+  const sequence = [2, 7, 22, 67];
+  const candidates = [n => n + 5, n => n * 3, n => n * 3 + 1, n => n * 3 - 1];
+  const matches = candidates.map(rule => sequence.slice(1).every((next, index) => rule(sequence[index]) === next));
+  assert.equal(matches.filter(Boolean).length, 1);
+  assert.equal(matches.indexOf(true), content.getLesson('patterns-rules').demo.correctIndex);
+  assert.equal(candidates[0](sequence[0]), sequence[1], 'The tempting addition rule really matches the first transition');
+  assert.notEqual(candidates[0](sequence[1]), sequence[2], 'Later evidence must rule that candidate out');
+  const worked = [4, 9, 19, 39];
+  assert.deepEqual([n => n + 5, n => n * 2, n => n * 2 + 1, n => n * n]
+    .map(rule => worked.slice(1).every((next, index) => rule(worked[index]) === next)), [false, false, true, false]);
+});
+
+test('without-replacement preview counts distinct ordered draws and both allowed colour orders', () => {
+  const fraction = text => text.split('/').map(Number).reduce((a, b) => a / b);
+  const balls = ['R1', 'R2', 'R3', 'G1', 'G2'];
+  const ordered = balls.flatMap(first => balls.filter(second => first !== second).map(second => [first, second]));
+  assert.equal(ordered.length, 20);
+  const differentColours = ordered.filter(([first, second]) => first[0] !== second[0]).length / ordered.length;
+  assert.equal(differentColours, 3 / 5);
+  assert.equal(fraction(selected('probability-without-replacement')), differentColours);
+  assert.equal(content.getLesson('probability-without-replacement').demo.options.filter(option => fraction(option) === differentColours).length, 1);
+  const workedBalls = ['B1', 'B2', 'B3', 'B4', 'Y1', 'Y2'];
+  const workedPairs = workedBalls.flatMap(first => workedBalls.filter(second => first !== second).map(second => [first, second]));
+  assert.equal(workedPairs.filter(([first, second]) => first[0] === 'B' && second[0] === 'Y').length / workedPairs.length, 4 / 15);
+});
+
+test('parallel scheduling preview agrees with all feasible small start-time assignments', () => {
+  const earliest = (a, b, c, d) => {
+    const finishes = [];
+    for (let startB = 0; startB <= 16; startB++) {
+      for (let startC = 0; startC <= 16; startC++) {
+        for (let startD = 0; startD <= 16; startD++) {
+          if (startB >= a && startC >= a && startD >= startB + b && startD >= startC + c) finishes.push(startD + d);
+        }
+      }
+    }
+    return Math.min(...finishes);
+  };
+  assert.equal(earliest(3, 4, 6, 2), 11);
+  const answer = earliest(2, 5, 4, 2);
+  assert.equal(answer, 9);
+  assert.equal(Number(selected('planning-scheduling').match(/\d+/)[0]), answer);
+  assert.notEqual(answer, 2 + 5 + 4 + 2, 'Parallel branches are not forced into a sequential sum');
+});
+
+test('conditional preview preserves marking semantics and rejects reversal in a complete small model', () => {
+  const values = [false, true];
+  const worlds = values.flatMap(marked0 => values.flatMap(red0 => values.flatMap(marked1 => values.map(red1 => [
+    { marked: marked0, red: red0 }, { marked: marked1, red: red1 }
+  ]))));
+  const legal = worlds.filter(world => !world[0].red && world.every(parcel => !parcel.marked || parcel.red));
+  assert(legal.length > 0);
+  const claims = [
+    legal.every(world => world[0].marked),
+    legal.every(world => !world[0].marked),
+    legal.every(world => world.every(parcel => !parcel.red || parcel.marked)),
+    legal.some(world => world[0].marked) && legal.some(world => !world[0].marked)
+  ];
+  assert.deepEqual(claims, [false, true, false, false]);
+  assert.equal(claims.indexOf(true), content.getLesson('words-conditionals').demo.correctIndex);
+  const states = values.flatMap(lit => values.map(active => ({ lit, active }))).filter(({ lit, active }) => !lit || active);
+  assert(states.filter(state => state.lit).every(state => state.active));
+  assert(states.some(state => state.active && !state.lit), 'Only-if does not make the converse necessary');
 });

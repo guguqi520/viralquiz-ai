@@ -32,10 +32,14 @@ function fixture({locale="en",signedIn=true,size=2,activeLocale=null,failAnswerO
  const byId=id=>body.querySelector("#"+id);
  const location=new URL("https://playviralquiz.com/premium-curriculum.html?lang="+locale+(urlParams?"&"+urlParams:""));
  function translated(key,vars={}){return locale+":"+key+Object.entries(vars).map(([k,v])=>" "+k+"="+v).join("");}
- const trackIds=graded?["logic","numbers","patterns"]:["logic","numbers"];
+ const trackIds=graded?["logic","numbers","patterns","probability","planning","words"]:["logic","numbers"];
  const courseUnits=[
   ["logic-ordering","logic",1,"logic-order"],["logic-exclusion","logic",2,"logic-exclusion"],["logic-case-table","logic",3,"logic-case-table"],
-  ["numbers-decomposition","numbers",1,"numbers-split"],["numbers-compensation","numbers",2,"numbers-compensation"],["numbers-cycles","numbers",3,"numbers-cycle"]
+  ["numbers-decomposition","numbers",1,"numbers-split"],["numbers-compensation","numbers",2,"numbers-compensation"],["numbers-cycles","numbers",3,"numbers-cycle"],
+  ["patterns-differences","patterns",1,"patterns-gaps"],["patterns-interleaving","patterns",2,"patterns-alternate"],["patterns-rule-check","patterns",3,"patterns-rules"],
+  ["probability-counting","probability",1,"probability-outcomes"],["probability-complement","probability",2,"probability-complement"],["probability-two-draws","probability",3,"probability-without-replacement"],
+  ["planning-routes","planning",1,"planning-routes"],["planning-states","planning",2,"planning-states"],["planning-scheduling","planning",3,"planning-scheduling"],
+  ["words-relations","words",1,"words-analogy"],["words-quantifiers","words",2,"words-qualifiers"],["words-conditionals","words",3,"words-conditionals"]
  ].map(([id,trackId,sequence,lessonId])=>({id,trackId,sequence,lessonId,practiceLocales:["en","zh-CN"]}));
  function localizedUnit(item,code){return item?{...clone(item),title:code+" "+item.id,description:code+" unit method"}:null;}
  function track(id,code){if(!trackIds.includes(id))return null;return {id,title:code+" "+id+" track",description:code+" strategy",lessonIds:[id+"-one"]};}
@@ -258,28 +262,34 @@ async function test(name,fn){try{await fn();results.push({name,ok:true});console
    assert.equal(f.box.location.searchParams.get("unit"),"logic-ordering");
   }
  });
- await test("Both supported languages send the selected unit, mode and five-question round",async()=>{
-  for(const locale of ["en","zh-CN"]){
-   const f=fixture({locale,graded:true,urlParams:"unit=numbers-compensation"});await settle();
+ await test("All eighteen units send their matching track, mode, locale and five-question round",async()=>{
+  const units={
+   logic:["logic-ordering","logic-exclusion","logic-case-table"],numbers:["numbers-decomposition","numbers-compensation","numbers-cycles"],
+   patterns:["patterns-differences","patterns-interleaving","patterns-rule-check"],probability:["probability-counting","probability-complement","probability-two-draws"],
+   planning:["planning-routes","planning-states","planning-scheduling"],words:["words-relations","words-quantifiers","words-conditionals"]
+  };
+  for(const locale of ["en","zh-CN"])for(const [track,ids] of Object.entries(units))for(const unit of ids){
+   const f=fixture({locale,graded:true,urlParams:"unit="+unit});await settle();
+   assert.equal(f.byId("training-workspace").querySelector(".course-units").children.length,3);
    const action=f.findButton("guidedFive",f.byId("training-workspace"));action.click();action.click();await settle();
    const starts=f.calls.filter(call=>call.action==="start");assert.equal(starts.length,1);
-   assert.equal(starts[0].params.track,"numbers");assert.equal(starts[0].params.mode,"learn");assert.equal(starts[0].params.unit_id,"numbers-compensation");assert.equal(starts[0].params.locale,locale);
+   assert.equal(starts[0].params.track,track);assert.equal(starts[0].params.mode,"learn");assert.equal(starts[0].params.unit_id,unit);assert.equal(starts[0].params.locale,locale);
    assert.match(f.byId("training-workspace").textContent,/questionCount current=1 total=5/);
    assert.match(f.byId("training-workspace").textContent,/unitRoundRecord fresh=5 repeat=0/);
    assert(f.byId("training-hint-button"));
   }
  });
  await test("Five other locales retain their public lesson and require a deliberate language switch for units",async()=>{
-  for(const locale of ["es","pt-BR","ja","de","fr"]){
-   const f=fixture({locale,graded:true,urlParams:"unit=logic-exclusion"});await settle();
-   assert.match(f.byId("training-workspace").textContent,new RegExp(locale+" public method logic-exclusion"));
+  for(const locale of ["es","pt-BR","ja","de","fr"])for(const unit of ["logic-exclusion","words-conditionals"]){
+   const f=fixture({locale,graded:true,urlParams:"unit="+unit});await settle();
+   assert.match(f.byId("training-workspace").textContent,new RegExp(locale+" public method "+unit));
    assert.match(f.byId("training-workspace").textContent,/training.unitLanguages/);
    assert.equal(f.findButton("guidedFive",f.byId("training-workspace")),null);
    assert.equal(f.findButton("checkpointFive",f.byId("training-workspace")),null);
    assert.equal(f.findButton("reviewUnit",f.byId("training-workspace")),null);
    assert(f.contentLocales.every(code=>code===locale));
    await f.findButton("switchEnglish",f.byId("training-workspace")).click();await settle();
-   assert.equal(f.box.location.searchParams.get("lang"),"en");assert.equal(f.box.location.searchParams.get("unit"),"logic-exclusion");
+   assert.equal(f.box.location.searchParams.get("lang"),"en");assert.equal(f.box.location.searchParams.get("unit"),unit);
    assert.equal(f.calls.filter(call=>call.action!=="overview").length,0,"Switching language does not start an English round silently");
   }
  });
@@ -315,15 +325,14 @@ async function test(name,fn){try{await fn();results.push({name,ok:true});console
   assert.equal(f.calls.filter(call=>call.action==="start").length,1);assert.equal(f.calls.filter(call=>call.action==="get").length,0);
   assert.match(f.byId("training-status").textContent,/training.unitUnavailable/);assert(!f.body.textContent.includes("PRIVATE_QUESTION"));
  });
- await test("Course mixed practice and other tracks retain legacy requests without unit_id",async()=>{
-  const f=fixture({graded:true});await settle();await openTrack(f);
-  await f.findButton("openMixed",f.byId("training-workspace")).click();await settle();
-  assert.match(f.byId("training-workspace").textContent,/training.mixedSeparate/);assert.equal(f.box.location.searchParams.get("unit"),null);
-  await f.findButton("practice",f.byId("training-workspace")).click();await settle();
-  assert.equal(Object.hasOwn(f.calls.find(call=>call.action==="start").params,"unit_id"),false);
-  const other=fixture({graded:true});await settle();await start(other,"practice","patterns");
-  assert.equal(Object.hasOwn(other.calls.find(call=>call.action==="start").params,"unit_id"),false);
-  assert.equal(other.calls.find(call=>call.action==="start").params.track,"patterns");
+ await test("All six courses retain separate mixed-practice requests without unit_id",async()=>{
+  for(const track of ["logic","numbers","patterns","probability","planning","words"]){
+   const f=fixture({graded:true});await settle();await openTrack(f,track);
+   await f.findButton("openMixed",f.byId("training-workspace")).click();await settle();
+   assert.match(f.byId("training-workspace").textContent,/training.mixedSeparate/);assert.equal(f.box.location.searchParams.get("unit"),null);
+   await f.findButton("practice",f.byId("training-workspace")).click();await settle();
+   const call=f.calls.find(call=>call.action==="start");assert.equal(Object.hasOwn(call.params,"unit_id"),false);assert.equal(call.params.track,track);
+  }
  });
  await test("Saved unit results and completion come from overview, and first checkpoint remains distinguishable",async()=>{
   const result={session_id:"last",completed_at:"2026-12-11T01:00:00Z",correct:5,total:5,fresh_count:0,repeat_count:5,independent_correct:0,independent_attempts:0};
