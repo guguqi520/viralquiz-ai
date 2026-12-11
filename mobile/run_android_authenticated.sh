@@ -104,11 +104,20 @@ if failure is None:
     try:
         receipt = json.loads((private / 'evidence/result.json').read_text())
         expected = {'normal_password_login', 'ordinary_account_verified', 'free_questions_completed', 'free_score', 'membership_check', 'normal_ui_signed_out', 'locale'}
+        if require_premium:
+            expected.add('training')
         valid = (set(receipt) == expected and receipt['normal_password_login'] is True and
                  receipt['ordinary_account_verified'] is True and
                  type(receipt['free_questions_completed']) is int and receipt['free_questions_completed'] == 5 and
                  type(receipt['free_score']) is int and 0 <= receipt['free_score'] <= 5 and
                  receipt['membership_check'] == membership and receipt['normal_ui_signed_out'] is True and receipt['locale'] == 'en')
+        if require_premium:
+            training = receipt.get('training')
+            counts = {'guided_rounds_completed': 2, 'ongoing_rounds_completed': 2, 'questions_answered': 20,
+                      'hints_verified': 4, 'resumes_verified': 4, 'saved_results_verified': 4}
+            valid = (valid and type(training) is dict and set(training) == set(counts) | {'locales'} and
+                     training['locales'] == ['en', 'zh-CN'] and
+                     all(type(training[key]) is int and training[key] == value for key, value in counts.items()))
         if not valid:
             raise ValueError()
         for name in names:
@@ -137,3 +146,4 @@ if failure is None:
 print('Authenticated acceptance passed.' if failure is None else 'Authenticated acceptance failed: ' + failure)
 raise SystemExit(0 if failure is None else 1)
 PY
+

@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       require_premium:
-        description: Require existing real Premium access instead of the ordinary free-account paywall
+        description: Verify existing Premium content access and English/Chinese training (no purchase)
         type: boolean
         default: false
         required: true
@@ -41,6 +41,8 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.12'
+      - name: Verify evidence rejects incomplete or private training results
+        run: python -m unittest discover -s tests -p 'test_mobile_authenticated_evidence.py' -v
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '24'
@@ -73,7 +75,7 @@ jobs:
           cd android
           chmod +x ./gradlew
           ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest
-      - name: Verify normal login, a free round and real membership response
+      - name: Verify normal login, free play and the requested membership flows
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         env:
           VQ_QA_EMAIL: ${{ secrets.VQ_QA_EMAIL }}
@@ -98,3 +100,4 @@ jobs:
 # Configure android-qa with an exact main-only branch rule before adding
 # ordinary app credentials. No PR trigger, account creation, privilege grant,
 # email-code request, Play installation or purchase is performed by this lane.
+
