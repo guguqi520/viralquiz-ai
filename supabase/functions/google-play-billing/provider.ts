@@ -1,4 +1,5 @@
-import {PACKAGE,TOKEN,planFor,object} from "./policy.ts";
+import {PACKAGE,PRODUCTS,TOKEN,planFor,object} from "./policy.ts";
+import {boundedJson} from "./transport.ts";
 const API="https://androidpublisher.googleapis.com/androidpublisher/v3/applications/"+PACKAGE;
 const OAUTH="https://oauth2.googleapis.com/token";
 const SCOPE="https://www.googleapis.com/auth/androidpublisher";
@@ -9,10 +10,7 @@ export function serviceAccountFrom(raw:string|undefined):ServiceAccount|null{
 const base64url=(v:Uint8Array)=>btoa(String.fromCharCode(...v)).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");
 const encode=(v:unknown)=>base64url(new TextEncoder().encode(JSON.stringify(v)));
 async function json(response:Response,max=262144):Promise<any>{
- if(!response.ok||!response.body)throw Error("provider_unavailable");
- const reader=response.body.getReader(),chunks:Uint8Array[]=[];let total=0;
- try{for(;;){const {value,done}=await reader.read();if(done)break;total+=value.byteLength;if(total>max){await reader.cancel();throw Error("provider_response_too_large");}chunks.push(value);}}finally{reader.releaseLock();}
- const data=new Uint8Array(total);let offset=0;for(const c of chunks){data.set(c,offset);offset+=c.length;}return JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(data));
+ if(!response.ok)throw Error("provider_unavailable");return boundedJson(response,max);
 }
 export function createGoogleProvider(credentials:ServiceAccount,fetchImpl:typeof fetch=fetch,clock=Date.now){
  let cached:{token:string;until:number}|null=null;let pending:Promise<string>|null=null;
@@ -30,11 +28,18 @@ export function createGoogleProvider(credentials:ServiceAccount,fetchImpl:typeof
    cached={token:value.access_token,until:clock()+(value.expires_in-30)*1000};return value.access_token;
   })();try{return await pending;}finally{pending=null;}
  }
- async function request(path:string,method="GET"):Promise<Response>{
-  return fetchImpl(API+path,{method,headers:{Authorization:"Bearer "+await accessToken(),Accept:"application/json",...(method==="POST"?{"Content-Type":"application/json"}:{})},...(method==="POST"?{body:"{}"}:{}),redirect:"error",cache:"no-store",signal:AbortSignal.timeout(10000)});
+ async function request(path:string,method="GET",empty=false):Promise<Response>{
+  return fetchImpl(API+path,{method,headers:{Authorization:"Bearer "+await accessToken(),Accept:"application/json",...(method==="POST"&&!empty?{"Content-Type":"application/json"}:{})},...(method==="POST"&&!empty?{body:"{}"}:{}),redirect:"error",cache:"no-store",signal:AbortSignal.timeout(10000)});
  }
  return Object.freeze({
   async read(productId:string,token:string){const plan=planFor(productId);if(!plan||!TOKEN.test(token))throw Error("invalid_provider_request");return json(await request("/purchases/"+(plan==="three_day"?"productsv2":"subscriptionsv2")+"/tokens/"+encodeURIComponent(token)));},
   async acknowledge(productId:string,token:string){const plan=planFor(productId);if(!plan||!TOKEN.test(token))throw Error("invalid_provider_request");const r=await request("/purchases/"+(plan==="three_day"?"products":"subscriptions")+"/"+encodeURIComponent(productId)+"/tokens/"+encodeURIComponent(token)+":acknowledge","POST");if(!r.ok)throw Error("provider_acknowledgement_unavailable");},
+  async consume(productId:string,token:string){if(productId!==PRODUCTS.three_day||!TOKEN.test(token))throw Error("invalid_provider_request");const r=await request("/purchases/products/"+encodeURIComponent(productId)+"/tokens/"+encodeURIComponent(token)+":consume","POST",true);if(!r.ok)throw Error("provider_consumption_unavailable");},
+  async scanVoidedPage(start:number,end:number,pageToken?:string){
+   const now=clock();if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||(!pageToken&&start<now-30*86400000)||start>=end||end>now||(pageToken!=null&&(typeof pageToken!=="string"||!/^[\x21-\x7e]{1,8192}$/.test(pageToken))))throw Error("invalid_voided_window");
+   const q=new URLSearchParams({type:"1",includeQuantityBasedPartialRefund:"true","pageSelection.maxResults":"100"});
+   if(pageToken)q.set("pageSelection.token",pageToken);else {q.set("startTime",String(start));q.set("endTime",String(end));}
+   return json(await request("/purchases/voidedpurchases?"+q),1048576);
+  },
  });
 }

@@ -1,84 +1,180 @@
 # Google Play billing backend
 
-This directory contains the authenticated Android `context` and `verify` routes.
-It is prepared code, not an enabled or deployed payment service. No developer
-credentials, registered base-plan IDs, upload keys or genuine receipt evidence
-are included in the repository.
+This is reviewable implementation for the fixed `com.playviralquiz.mobile`
+application. It is **not deployed or enabled**. This work creates no Google
+credentials, real charges, production memberships, release approvals or catalog
+IDs. The database policy and Android purchase build gate must remain closed until
+the actual Play integration has passed the release checks below.
 
-## Configuration
+## Entry points and trust boundaries
 
-Deploy the reviewed SQL design first, using a normal generated migration. It
-creates private tables with forced RLS and no direct client/service table grants,
-two server-only RPCs, and a Google-or-Stripe access predicate. The full existing
-Stripe predicate is preserved unchanged before the shared entry point changes.
-The empty native release policy starts disabled.
+| Public POST path | Required identity | Purpose |
+| --- | --- | --- |
+| `/functions/v1/google-play-billing` | Confirmed non-anonymous user, verified using Supabase Auth; exact website/native origin | `context` and `verify` |
+| `/functions/v1/google-play-billing/rtdn` | Google-signed RS256 OIDC, exact issuer/audience/service-account email/subject | Durable encrypted Pub/Sub inbox |
+| `/functions/v1/google-play-billing/reconcile` | Existing Supabase server credential in both `apikey` and Bearer headers; no browser origin | Bounded `{"action":"run"}` reconciliation tick |
 
-Required server secrets:
+Supabase strips `/functions/v1` before dispatch in the deployed runtime. Both
+that documented runtime form and the full public form are accepted; arbitrary
+paths and service-route query parameters are rejected. The OIDC audience remains
+the **full fixed public RTDN URL**, regardless of runtime path normalization.
 
-- `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`: an existing server-only Google service
-  account authorized for this Play application. Only the official OAuth token
-  endpoint is accepted; keys must never enter the APK, browser or Git.
-- `GOOGLE_PLAY_ACCOUNT_BINDING_SECRET`: a separate 32-byte secret represented by
-  64 lowercase hexadecimal characters. Account bindings are HMAC-SHA256 values,
-  not email addresses. Keep this stable; rotation needs a receipt migration.
-- `GOOGLE_PLAY_BILLING_ENABLED=true`: the server production switch. It is
-  insufficient without the independent reviewed database release policy.
-- Optional isolated testing: `GOOGLE_PLAY_TEST_MODE=true`, a reviewed test
-  account entry and database `test_enabled=true`. Test receipts remain test
-  records and never satisfy the production Premium access predicate.
+Gateway JWT verification must be disabled for this single Edge function so that
+Google OIDC can reach its route. Every route implements its own mandatory identity
+check. This is not permission to disable JWT checks on any other function. A
+scheduler key is never accepted as a substitute for the RTDN Google signature.
 
-The three exact product IDs are already fixed in the app. Base plans and the
-three-day purchase option must be copied from the existing Play Console catalog,
-independently reviewed and sealed in `google_play_billing.release_policy`.
-There are deliberately no invented default base-plan IDs or prices. The client
-displays prices from the current Play Billing product details.
+Deploy the SQL design through a reviewed, generated migration before the Edge
+code. It creates forced-RLS private tables, no direct table privileges, and three
+server-only RPCs. It preserves the current complete Stripe predicate byte for
+byte before adding the native union branch. Existing content and publication
+gates still apply. No sample catalog, tester or payment evidence is seeded.
 
-## Receipt handling
+## Server configuration
 
-Every request authenticates the session with Supabase Auth and requires a
-confirmed non-anonymous account. Only the exact website/native origins are
-accepted. The client cannot provide an owner UUID, API URL, mode or paid state.
+| Variable | Required value or purpose |
+| --- | --- |
+| `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` | Existing Play-authorized service-account JSON; fixed Google OAuth endpoint only |
+| `GOOGLE_PLAY_ACCOUNT_BINDING_SECRET` | Stable 32-byte HMAC key, represented as 64 lowercase hex characters |
+| `GOOGLE_PLAY_TOKEN_KEYRING_JSON` | `{"active":"key-id","keys":{"key-id":"64-lowercase-hex"}}`; one to four AES-256 keys for rotation |
+| `GOOGLE_PLAY_BILLING_ENABLED` | Exact `true` enables the server production switch, subject to database release approval |
+| `GOOGLE_PLAY_RTDN_ENABLED` | Exact `true` enables the authenticated push listener |
+| `GOOGLE_PLAY_RTDN_SERVICE_ACCOUNT_EMAIL` | Exact configured Pub/Sub push service-account email |
+| `GOOGLE_PLAY_RTDN_SERVICE_ACCOUNT_SUBJECT` | Exact immutable Google subject for that push identity |
+| `GOOGLE_PLAY_RTDN_SUBSCRIPTION` | Exact `projects/.../subscriptions/...` resource |
+| `GOOGLE_PLAY_RECONCILIATION_ENABLED` | Exact `true` permits scheduler work, independently of new purchases |
+| `GOOGLE_PLAY_TEST_MODE` | Optional exact `true`; still requires database test policy and an unexpired approved tester |
 
-A server-created HMAC binds Google's receipt to the authenticated account.
-Receipt reads use only the fixed Google API host and application package. Token
-hashes are permanently associated with the confirmed owner; raw tokens are not
-written to the ledger, logs or responses. A short verification lease prevents
-stale concurrent workers from replacing newer receipt state. Current provider
-evidence is persisted before the backend acknowledges a new purchase. Lost
-acknowledgment responses are recovered by reading the current provider state.
-Pending transactions grant no access. Revoked/expired periods close access, and
-exact-order refund fences cannot be cleared by replaying an old positive receipt.
+The AES keyring is separate from the HMAC binding secret; reusing that key is
+rejected. Keep the HMAC key stable: changing it requires a reviewed receipt-binding
+migration. AES rotation retains old keys until their ciphertext has been migrated.
+Secrets belong only in the Edge server environment, never an APK, browser bundle,
+source repository or public response.
 
-The native membership predicate requires production evidence, server-confirmed
-acknowledgment, a current period and a provider check within five minutes. The
-Android runtime restores and verifies on foreground and while active. All
-existing content approval, language and publication gates continue to apply.
+The three product IDs are fixed in `policy.ts`. Real base-plan IDs and the pass
+purchase-option ID must be copied from Play Console, reviewed and sealed in
+`google_play_billing.release_policy`. No placeholder IDs or guessed prices are
+used. The client displays current Play product-detail prices.
 
-## Release work still required
+The database separates `enabled`, `test_enabled` and `worker_enabled`. Disabling
+new purchases need not stop refund/lifecycle maintenance. Production activation
+also requires catalog and release evidence hashes plus billing/device/reconciliation
+approval. License test records never satisfy the production Premium predicate.
 
-- Confirm the real Play products/base plans and Google API permissions.
-- Configure and prove authenticated RTDN delivery and the voided-order worker.
-  Existing provider readers in `mobile/server/` and the narrow refund-fence RPC
-  prepare this work; this directory does not yet expose an RTDN HTTP listener or
-  schedule a voided-order scan. `reconciliation_ready` must remain false until
-  the complete worker is deployed and tested. A short receipt TTL bounds stale
-  access but does not replace the asynchronous refund/lifecycle worker.
-- Run license-tester success, decline, pending, restore, cancellation, expiry,
-  refund and account-switch scenarios against the actual signed app and Play
-  catalog. Mocked tests do not satisfy this release gate.
-- Verify how the one-time three-day product can be repurchased. This version
-  acknowledges it but never consumes it. Do not promise repeat purchases until
-  a server-side expiry/consumption workflow has passed review.
-- Confirm release signing, device testing, reviewer access and store materials.
+## Receipt and refund lifecycle
 
-The SQL design seeds no activation evidence. Do not mark the policy enabled or
-the Android compile-time purchase gate true based only on a successful build.
+User requests cannot choose an owner UUID, environment, remote URL or paid state.
+The server computes a HMAC account binding and records its association with the
+Supabase user. Each provider-verified token has one durable owner, product and
+environment. Pending transactions grant no access. Payment acknowledgment happens
+only after an account-bound receipt and encrypted token have been committed.
+
+Foreground and background verification share the same leased pipeline. A lease
+prevents a slow or retrying worker from overwriting a newer observation. Expired,
+on-hold, paused and revoked periods close access. A replaced token receives a
+permanent tombstone even if that predecessor has never reached the ledger.
+Exact-order refund fences prevent old positive receipts from reopening refunded
+periods; different renewals sharing a token remain separate orders.
+
+RTDN is a signal to requery Google, not positive payment evidence. Verified pushes
+are acknowledged only after encrypted durable inbox insertion. Redelivery is
+idempotent by subscription and message ID; a conflicting body cannot replace the
+original. Workers lease inbox messages, retry failures with backoff, and verify
+current Google receipt/account state before completing them. Google test pushes
+are transport evidence only. Pending refund review messages are retained for
+manual review and do not automatically refund or grant membership.
+
+The voided-purchases scan uses fixed Google/package endpoints, both purchase
+types, partial-refund inclusion and bounded pages. Exact order fences and a page's
+cursor update commit together. A failed record rolls back the whole page; a
+replayed or repeated page cannot advance the watermark. A history gap beyond the
+provider's 30-day available window closes the native gate and requires reviewed
+recovery. The first scan starts with a five-minute margin inside that window to
+avoid a request aging outside Google's bound. This bootstrap is for the currently
+unlaunched app; any pre-existing payment history needs an explicit backfill and
+approval before activation, not an assumption that older refunds were checked.
+
+Schedule the authenticated reconcile tick every minute and alert on failures,
+queue age, manual review and blocked/stale cursors. Each tick processes one scan
+page, up to four notifications and up to four due receipts, with a 45-second
+budget checked between jobs. Configure capacity and monitor backlog before
+scaling. There is no scheduler or Cloud subscription creation in this code change.
+A completed voided scan and no overdue queued RTDN event are required within five
+minutes; individual active receipts also need a provider check within five minutes.
+Foreground restore remains available through the authenticated verification flow.
+
+## Three-day pass repurchase
+
+The original pass lasts exactly 72 hours from Google's completion timestamp.
+The server does not consume it while that period is active. After expiry it checks
+the exact original order, completion time, account, option, quantity, refund state
+and acknowledgment, persists a consumption intent, calls Google's empty-body
+consume endpoint, and rereads the provider state before confirming completion.
+
+If a consume response or its following read is lost, the next lease resumes that
+persisted intent. Already-consumed state without an earlier intent cannot invent
+one. Historical order, period, receipt evidence and consumption confirmation stay
+traceable. Consumption does not reset the 72-hour interval or create membership.
+The optional context `passRepurchasePending` lets the UI hold only the three-day
+purchase button while cleanup finishes. The Android client never consumes tokens.
+
+## Stored data and deletion
+
+Raw purchase tokens are available transiently to the server for Google calls.
+Their retained form is AES-256-GCM ciphertext in `purchases.token_envelope`, with
+key ID, random 96-bit nonce and 128-bit authentication tag. Associated data binds
+the package, token SHA-256, user UUID, product and environment. Raw RTDN JSON,
+which can itself contain a token, is similarly encrypted in `notifications.envelope`
+and bound to subscription/message ID. Plaintext tokens and credential material
+are not written to application logs or user responses.
+
+The private receipt ledger also stores token hashes, account bindings, orders,
+periods, status, provider timestamps and lease/retry metadata. Account deletion
+cascades to owned purchases, receipt history, orders, consumption records and
+binding mappings. Notifications, replacement/refund tombstones and voided audit
+records have no automatic TTL in this design and are not all removed by account
+cascade. Do not describe them as transient or immediately deleted; a production
+retention/deletion policy must be approved before activation.
+
+## Isolated test access design — deliberately not activated
+
+License purchases can currently test billing, validation, pending/cancellation,
+restore, refunds and acknowledgments, but `active` remains false for test receipts.
+They therefore do not yet demonstrate a real tester reading paid questions after
+purchase. A separate reviewed test-access predicate is needed for that final case.
+The proposed predicate would require an explicitly approved test account, a short
+approval expiry, test policy, a fresh Google test receipt, exact account binding,
+current paid period and the shared content release gates. It must not modify
+production payment evidence or provide a generic access bypass. Google receipt
+responses do not attest the app's distribution track, so a client-provided track
+flag cannot authorize this access; controlled test builds/installations and release
+evidence are also necessary. This proposal is not implemented here.
+
+Google reviewer access also needs a legitimate dedicated account and a documented,
+reviewed full-feature access route. A reusable master password or universal paid
+access override is not part of this design.
+
+## Remaining activation evidence
+
+Confirm real catalog IDs, Google API grants, merchant association, authenticated
+RTDN identity/subscription, scheduler configuration and secure key storage. Deploy
+only after independent SQL review. Prove actual signed-app license-tester success,
+decline, pending, restore, account switching, cancellation, expiry, refund, renewal,
+RTDN redelivery, consume recovery and repeat-pass purchase. Validate the separate
+test reading route before claiming complete Premium end-to-end testing. Confirm
+retention, reviewer access, release signing and store readiness. Mocked tests or a
+successful build do not satisfy those external release gates.
 
 ## Verification
 
-`node --test tests/google_play_billing_runtime_test.cjs` runs isolated provider,
-handler and acknowledgment-order tests without network calls or charges.
+```sh
+node --test tests/google_play_billing_*_test.cjs
+deno check --no-config --no-remote supabase/functions/google-play-billing/index.ts
+psql -v ON_ERROR_STOP=1 -f supabase/tests/google_play_native_billing_fixture.sql
+```
 
-`psql -v ON_ERROR_STOP=1 -f supabase/tests/google_play_native_billing_fixture.sql`
-runs the ownership, replay, lease, ACL/RLS, revocation, test-isolation and Stripe
-preservation fixture in a disposable PostgreSQL database only.
+Node tests use generated local RSA keys, fake Google responses and synthetic
+receipts. The PostgreSQL fixture runs only in a disposable database and exercises
+ownership, ACL/RLS, Stripe preservation, replacement tombstones, queue/scan leases,
+page atomicity, refund-first events, expiry and consumption recovery. No command
+needs a genuine payment, production database or Google credential.

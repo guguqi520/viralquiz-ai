@@ -4,8 +4,11 @@
 set -uo pipefail
 
 vq_test_result=0
-mobile/android/gradlew --no-daemon -p mobile/android connectedDebugAndroidTest \
+# AGP otherwise uninstalls the app and removes its screenshots before adb can
+# pull them. The ephemeral CI emulator is terminated after evidence collection.
+mobile/android/gradlew --no-daemon -p mobile/android :app:connectedDebugAndroidTest \
   -Pandroid.testInstrumentationRunnerArguments.class=com.playviralquiz.mobile.ViralQuizSmokeTest \
+  -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true \
   || vq_test_result=$?
 
 mkdir -p android-emulator-screenshots

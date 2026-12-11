@@ -42,10 +42,12 @@ export function assessReceipt(body:unknown,productId:string,expectedAccount:stri
  if(!["ACKNOWLEDGEMENT_STATE_PENDING","ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED"].includes(b.acknowledgementState))return result("denied","unknown_acknowledgement_state");
  if(plan==="three_day"){
   const state=b.purchaseStateContext?.purchaseState;
+  if(!Array.isArray(b.productLineItem)||b.productLineItem.length!==1)return result("denied","malformed_pass");
+  const item=b.productLineItem[0],offer=item?.productOfferDetails;
+  if(item?.productId!==productId||!object(offer)||offer.purchaseOptionId!==catalog.three_day.purchaseOptionId||offer.offerId!=null||offer.rentOfferDetails!=null||offer.preorderOfferDetails!=null||offer.quantity!==1)return result("denied","unapproved_pass_offer_or_refund");
   if(state==="PENDING")return result("pending","payment_pending");
   if(state==="CANCELLED")return result("revoked","payment_cancelled",{orderId:typeof b.orderId==="string"&&ORDER.test(b.orderId)?b.orderId:undefined});
-  if(state!=="PURCHASED"||!Array.isArray(b.productLineItem)||b.productLineItem.length!==1)return result("denied","malformed_pass");
-  const item=b.productLineItem[0],offer=item?.productOfferDetails;
+  if(state!=="PURCHASED")return result("denied","malformed_pass");
   if(item?.productId!==productId||!object(offer)||offer.purchaseOptionId!==catalog.three_day.purchaseOptionId||offer.offerId!=null||offer.rentOfferDetails!=null||offer.preorderOfferDetails!=null||offer.quantity!==1||![0,1].includes(offer.refundableQuantity)||offer.consumptionState!=="CONSUMPTION_STATE_YET_TO_BE_CONSUMED")return result("denied","unapproved_pass_offer_or_refund");
   if(typeof b.orderId!=="string"||!ORDER.test(b.orderId))return result("denied","missing_order");
   if(offer.refundableQuantity===0)return result("revoked","pass_refunded",{orderId:b.orderId});
@@ -55,13 +57,14 @@ export function assessReceipt(body:unknown,productId:string,expectedAccount:stri
   return result("verified","paid",{orderId:b.orderId,periodStart:new Date(start).toISOString(),periodEnd:new Date(end).toISOString(),acknowledged,autoRenew:false});
  }
  if(b.kind!=="androidpublisher#subscriptionPurchaseV2")return result("denied","malformed_subscription");
+ if(!Array.isArray(b.lineItems)||b.lineItems.length!==1)return result("denied","ambiguous_subscription_items");
+ const item=b.lineItems[0];
+ if(!object(item)||item.productId!==productId||!object(item.offerDetails)||item.offerDetails.basePlanId!==catalog[plan].basePlanId||item.offerDetails.offerId!=null||item.prepaidPlan!=null)return result("denied","unapproved_subscription_offer");
  const state=b.subscriptionState;
  if(state==="SUBSCRIPTION_STATE_PENDING")return result("pending","payment_pending");
  if(["SUBSCRIPTION_STATE_EXPIRED","SUBSCRIPTION_STATE_ON_HOLD","SUBSCRIPTION_STATE_PAUSED","SUBSCRIPTION_STATE_PENDING_PURCHASE_CANCELED"].includes(state))return result("revoked","subscription_not_current");
  const userCanceled=state==="SUBSCRIPTION_STATE_CANCELED"&&object(b.canceledStateContext?.userInitiatedCancellation)&&b.canceledStateContext?.systemInitiatedCancellation==null&&b.canceledStateContext?.developerInitiatedCancellation==null&&b.canceledStateContext?.replacementCancellation==null;
  if(!["SUBSCRIPTION_STATE_ACTIVE","SUBSCRIPTION_STATE_IN_GRACE_PERIOD"].includes(state)&&!userCanceled)return result("revoked","subscription_revoked_or_replaced");
- if(!Array.isArray(b.lineItems)||b.lineItems.length!==1)return result("denied","ambiguous_subscription_items");
- const item=b.lineItems[0];
  if(!object(item)||item.productId!==productId||!object(item.autoRenewingPlan)||typeof item.autoRenewingPlan.autoRenewEnabled!=="boolean"||(userCanceled&&item.autoRenewingPlan.autoRenewEnabled)||item.prepaidPlan!=null||item.deferredItemReplacement!=null||item.deferredItemRemoval!=null||item.itemReplacement!=null||!object(item.offerDetails)||item.offerDetails.basePlanId!==catalog[plan].basePlanId||item.offerDetails.offerId!=null)return result("denied","unapproved_subscription_offer");
  if(typeof item.latestSuccessfulOrderId!=="string"||!ORDER.test(item.latestSuccessfulOrderId))return result("denied","missing_order");
  const start=instant(b.startTime),end=instant(item.expiryTime);

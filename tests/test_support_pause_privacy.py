@@ -30,13 +30,17 @@ class OptionalSupportPrivacyTest(unittest.TestCase):
         scripts=[attrs.get("src","").split("?")[0] for tag,attrs in document.elements if tag=="script"]
         self.assertIn("i18n-pages.js",scripts)
         catalog=json.loads(subprocess.check_output(["node","-e",r'''
-const fs=require("node:fs"),vm=require("node:vm");let catalog;
-const context={VQLocale:{register:(namespace,value)=>{if(namespace==="pages")catalog=value;}}};
-context.window=context;vm.runInNewContext(fs.readFileSync("i18n-pages.js","utf8"),context);
+const fs=require("node:fs"),vm=require("node:vm");const catalog={};
+const context={VQLocale:{register:(namespace,value)=>{catalog[namespace]=value;}}};
+context.window=context;
+for(const file of ["i18n-pages.js","i18n-account.js"])
+    vm.runInNewContext(fs.readFileSync(file,"utf8"),context);
 process.stdout.write(JSON.stringify(catalog));
 '''],cwd=ROOT,text=True))
         keys=[attrs.get("data-i18n-html") or attrs.get("data-i18n") for _,attrs in document.elements]
-        chinese=" ".join(catalog["zh-CN"][key.removeprefix("pages.")] for key in keys if key)
+        chinese=" ".join(catalog[namespace]["zh-CN"][message]
+                         for key in keys if key
+                         for namespace,message in [key.split(".",1)])
         self.assertIn("自愿一次性支持5澳元",chinese)
         self.assertIn("不会开通订阅",chinese)
         self.assertIn("不提供高级会员权限、商品或任何额外权益",chinese)

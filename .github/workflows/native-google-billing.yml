@@ -7,7 +7,7 @@ on:
       - 'supabase/functions/google-play-billing/**'
       - 'supabase/design/google-play-native-billing-v1.sql'
       - 'supabase/tests/google_play_native_billing_fixture.sql'
-      - 'tests/google_play_billing_runtime_test.cjs'
+      - 'tests/google_play_billing_*_test.cjs'
       - '.github/workflows/native-google-billing.yml'
   push:
     branches: [main]
@@ -15,7 +15,7 @@ on:
       - 'supabase/functions/google-play-billing/**'
       - 'supabase/design/google-play-native-billing-v1.sql'
       - 'supabase/tests/google_play_native_billing_fixture.sql'
-      - 'tests/google_play_billing_runtime_test.cjs'
+      - 'tests/google_play_billing_*_test.cjs'
       - '.github/workflows/native-google-billing.yml'
 
 permissions:
@@ -49,8 +49,13 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '24'
-      - name: Verify Google receipt and account boundary behavior
-        run: node --test tests/google_play_billing_runtime_test.cjs
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2
+        with:
+          deno-version: v2.9.9
+      - name: Type-check the complete Edge Function including service routes
+        run: deno check --no-config --no-remote supabase/functions/google-play-billing/index.ts
+      - name: Verify Google receipt, worker authentication and account boundaries
+        run: node --test tests/google_play_billing_*_test.cjs
       - name: Verify SQL policies, idempotence and entitlement changes in an isolated database
         env:
           PGHOST: localhost
