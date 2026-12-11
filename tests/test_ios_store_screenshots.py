@@ -1,0 +1,177 @@
+"""Offline boundary checks only; actual images and launch evidence come from macOS CI."""
+import json
+import os
+from pathlib import Path
+import plistlib
+import struct
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "mobile"))
+import run_ios_store_screenshots as capture
+
+RUNTIME = "com.apple.CoreSimulator.SimRuntime.iOS-27-0"
+DEVICE_ID = "F07CE705-C5DD-498F-9BDA-CE9412661079"
+COMMIT = "a" * 40
+
+
+def inventories():
+    runtimes = [{"identifier": RUNTIME, "version": "27.0", "buildversion": "unit-test-only", "isAvailable": True},
+                {"identifier": RUNTIME + "-unavailable", "version": "27.1", "isAvailable": False}]
+    names = ["iPhone 17 Pro Max", "iPhone Duo", "iPhone 17", "iPhone 16", "iPad Pro 13-inch (M4)", "iPad mini (A17 Pro)"]
+    types = [{"name": name, "identifier": "com.apple.CoreSimulator.SimDeviceType." + name.replace(" ", "-"),
+              "minRuntimeVersion": 26 << 16, "maxRuntimeVersion": 0xffffffff} for name in names]
+    return runtimes, types
+
+
+def report(locale="en"):
+    return {**dict.fromkeys(capture.REQUIRED_CHECKS, True), "locale": locale, "requested_locale": locale,
+            "document_locale": locale, "scheme": "capacitor:", "host": "localhost", "page_path": "/index.html",
+            "screen_width": 402, "screen_height": 874, "device_pixel_ratio": 3}
+
+
+class IOSStoreScreenshotTests(unittest.TestCase):
+    def test_selection_uses_installed_available_medium_phone_and_13_inch_ipad(self):
+        runtimes, types = inventories()
+        selected = capture.select_devices(runtimes, types, "16.0")
+        self.assertEqual([row["device_name"] for row in selected], ["iPhone 17", "iPad Pro 13-inch (M4)"])
+        self.assertTrue(all(row["runtime_identifier"] == RUNTIME for row in selected))
+        self.assertTrue(all(row["ephemeral"] is True for row in selected))
+        types[2]["minRuntimeVersion"] = 28 << 16
+        self.assertEqual(capture.select_devices(runtimes, types, "16.0")[0]["device_name"], "iPhone 16")
+
+    def test_unsupported_sizes_or_unavailable_runtime_do_not_fall_back_to_user_devices(self):
+        runtimes, types = inventories()
+        for actual_runtimes, actual_types in (([], types), (runtimes, types[:2]), (runtimes, types[-1:])):
+            with self.subTest(types=actual_types), self.assertRaises(ValueError):
+                capture.select_devices(actual_runtimes, actual_types, "16.0")
+
+    def test_runtime_report_requires_actual_locale_session_layout_and_native_gate(self):
+        self.assertEqual(capture.validate_report(report("zh-CN"), "zh-CN")["locale"], "zh-CN")
+        mutations = [{key: False} for key in capture.REQUIRED_CHECKS]
+        mutations += [{"locale": "en"}, {"document_locale": "en"}, {"requested_locale": "en"},
+                      {"host": "remote.invalid"}, {"page_path": "/plans.html"}, {"device_pixel_ratio": True}]
+        for mutation in mutations:
+            with self.subTest(mutation=mutation), self.assertRaises(ValueError):
+                capture.validate_report({**report("zh-CN"), **mutation}, "zh-CN")
+        clean = capture.validate_report({**report(), "account_email": "not-real@example.invalid", "token": "unit-only"}, "en")
+        self.assertNotIn("account_email", clean)
+        self.assertNotIn("token", clean)
+        with self.assertRaises(ValueError):
+            capture.validate_report(report(), "en-US")
+
+    def test_observed_device_must_be_the_new_booted_type_and_runtime(self):
+        selected = capture.select_devices(*inventories(), "16.0")[0]
+        observed = {"udid": DEVICE_ID, "deviceTypeIdentifier": selected["device_type"], "name": "unit-owned",
+                    "state": "Booted", "isAvailable": True}
+        result = capture.verify_created_device({RUNTIME: [observed]}, DEVICE_ID, selected, "unit-owned")
+        self.assertEqual(result["runtime_identifier"], RUNTIME)
+        for changed in ({"state": "Shutdown"}, {"deviceTypeIdentifier": "other"}, {"name": "user-owned"}):
+            with self.subTest(changed=changed), self.assertRaises(ValueError):
+                capture.verify_created_device({RUNTIME: [{**observed, **changed}]}, DEVICE_ID, selected, "unit-owned")
+        with self.assertRaises(ValueError):
+            capture.verify_created_device({"other-runtime": [observed]}, DEVICE_ID, selected, "unit-owned")
+
+    def test_actual_jpeg_geometry_must_match_display_and_running_screen(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "parser-unit-fixture.jpg"
+            # JPEG frame parser fixture only, never a screenshot or uploaded artifact.
+            frame = struct.pack(">BHHB", 8, 2622, 1206, 3) + bytes((1, 17, 0, 2, 17, 0, 3, 17, 0))
+            path.write_bytes(b"\xff\xd8\xff\xc0" + struct.pack(">H", len(frame) + 2) + frame + b"\xff\xd9")
+            self.assertEqual(capture.jpeg_dimensions(path), (1206, 2622))
+            self.assertFalse(capture.validate_capture(path, "iphone", report())["alpha"])
+            with self.assertRaises(ValueError):
+                capture.validate_capture(path, "ipad", report())
+            with self.assertRaises(ValueError):
+                capture.validate_capture(path, "iphone", {**report(), "screen_width": 393})
+            path.write_bytes(path.read_bytes()[:-2])
+            with self.assertRaises(ValueError):
+                capture.jpeg_dimensions(path)
+            path.write_bytes(b"\x89PNG\r\n\x1a\n")
+            with self.assertRaises(ValueError):
+                capture.jpeg_dimensions(path)
+
+    def test_build_receipt_rejects_wrong_commit_or_purchase_state(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            app = Path(tmp) / "App.app"
+            public = app / "public"
+            public.mkdir(parents=True)
+            (app / "Info.plist").write_bytes(plistlib.dumps({"CFBundleIdentifier": capture.BUNDLE_ID,
+                "CFBundleSupportedPlatforms": ["iPhoneSimulator"], "UIDeviceFamily": [1, 2], "MinimumOSVersion": "16.0",
+                "CFBundleExecutable": "App", "CFBundleShortVersionString": "1.0.0", "CFBundleVersion": "1"}))
+            (app / "App").write_bytes(b"unit-only-executable-not-a-build")
+            build = {"source_commit": COMMIT, "status": "IOS_SIMULATOR_PREVIEW_GATED", "paid_access_enabled": False,
+                     "store_submission_ready": False, "native_billing": "apple_storekit2_catalog_only", "platform": "ios"}
+            (public / "native-build.json").write_text(json.dumps(build))
+            self.assertEqual(capture.inspect_app(app, COMMIT)["source_commit"], COMMIT)
+            with self.assertRaises(ValueError):
+                capture.inspect_app(app, "b" * 40)
+            (public / "native-build.json").write_text(json.dumps({**build, "paid_access_enabled": True}))
+            with self.assertRaises(ValueError):
+                capture.inspect_app(app, COMMIT)
+
+    def test_failure_cleans_only_the_simulator_created_by_this_invocation(self):
+        selected = capture.select_devices(*inventories(), "16.0")[0]
+        calls = []
+
+        def command(*args, **kwargs):
+            calls.append(args)
+            if args[2] == "create":
+                return DEVICE_ID
+            if args[2] == "boot":
+                raise RuntimeError("unit-only boot failure")
+            return ""
+
+        with tempfile.TemporaryDirectory() as tmp, patch.object(capture, "run", side_effect=command):
+            row = {}
+            with self.assertRaisesRegex(RuntimeError, "unit-only"):
+                capture.capture_case(Path(tmp) / "unused.app", Path(tmp), selected, "en", row, lambda: None)
+            self.assertEqual(row["status"], "failed")
+            self.assertEqual(row["failure_stage"], "booting_simulator")
+            self.assertEqual(row["simulator_cleanup"], {"shutdown": "completed", "delete": "completed"})
+            self.assertEqual(calls[-2:], [("xcrun", "simctl", "shutdown", DEVICE_ID), ("xcrun", "simctl", "delete", DEVICE_ID)])
+            self.assertTrue(row["started_at_utc"].endswith("Z"))
+            self.assertTrue(row["completed_at_utc"].endswith("Z"))
+            self.assertNotIn("erase", [call[2] for call in calls])
+
+    def test_invalid_locale_never_creates_a_simulator(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(capture, "run") as command:
+            with self.assertRaises(ValueError):
+                capture.capture_case(Path(tmp), Path(tmp), {}, "invalid", {}, lambda: None)
+            command.assert_not_called()
+
+    def test_launch_does_not_inherit_unrelated_simulator_environment(self):
+        selected = capture.select_devices(*inventories(), "16.0")[0]
+        created_name = None
+        launch_env = None
+        with tempfile.TemporaryDirectory() as tmp:
+            container = Path(tmp) / "container"
+            container.mkdir()
+
+            def command(*args, **kwargs):
+                nonlocal created_name, launch_env
+                if args[2] == "create":
+                    created_name = args[3]
+                    return DEVICE_ID
+                if args[2] == "list":
+                    return json.dumps({"devices": {RUNTIME: [{"udid": DEVICE_ID, "name": created_name,
+                        "state": "Booted", "isAvailable": True, "deviceTypeIdentifier": selected["device_type"]}]}})
+                if args[2] == "get_app_container":
+                    return str(container)
+                if args[2] == "launch":
+                    launch_env = kwargs["env"]
+                    raise RuntimeError("unit-only stop before launch")
+                return ""
+
+            with patch.object(capture, "run", side_effect=command), patch.dict(os.environ, {"SIMCTL_CHILD_UNRELATED": "unit-only"}):
+                with self.assertRaisesRegex(RuntimeError, "unit-only"):
+                    capture.capture_case(Path(tmp) / "unused.app", Path(tmp), selected, "zh-CN", {}, lambda: None)
+            child = {key: value for key, value in launch_env.items() if key.startswith("SIMCTL_CHILD_")}
+            self.assertEqual(child, {"SIMCTL_CHILD_VQ_SIMULATOR_SMOKE": "1", "SIMCTL_CHILD_VQ_SIMULATOR_LOCALE": "zh-CN"})
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,274 @@
+{
+  "schema_version": "vq_ios_privacy_map_v1",
+  "reviewed_on": "2026-12-11",
+  "status": "source_audited_mapping_draft_not_submitted",
+  "basis_commit": "a732c8bae318f1ae7327f433e1b472a312afc094",
+  "app_privacy_answers_submitted": false,
+  "complete_application_declaration": false,
+  "tracking": {
+    "source_observation": "No advertising SDK or third-party advertising network is enabled in the examined native path. First-party marketing consent is a separate feature.",
+    "final_answer": null,
+    "pending": "Confirm the final archive, provider practices and all enabled services before submitting the Apple answer."
+  },
+  "data_flows": [
+    {
+      "id": "account_email",
+      "status": "confirmed_source_flow",
+      "data": "Email address supplied for sign-in, verification and account recovery.",
+      "apple_data_types_proposed": [
+        "Email Address"
+      ],
+      "linked_to_user": true,
+      "purposes_proposed": [
+        "App Functionality"
+      ],
+      "conditional_purposes": [
+        {
+          "purpose": "Developer’s Advertising or Marketing",
+          "condition": "Only when the player explicitly opts in and the operator uses that address for promotional email."
+        }
+      ],
+      "processors": [
+        "Supabase Auth",
+        "Resend"
+      ],
+      "source_paths": [
+        "member-login.js",
+        "password-reset.js",
+        "privacy.html"
+      ],
+      "retention": "Account identity remains until account deletion is processed, subject to necessary security/legal records. Provider delivery/log retention must be confirmed."
+    },
+    {
+      "id": "account_identifiers",
+      "status": "confirmed_source_flow",
+      "data": "Auth user UUID, session ownership and account-linked service identifiers.",
+      "apple_data_types_proposed": [
+        "User ID"
+      ],
+      "linked_to_user": true,
+      "purposes_proposed": [
+        "App Functionality",
+        "Analytics"
+      ],
+      "conditional_purposes": [
+        {
+          "purpose": "Developer’s Advertising or Marketing",
+          "condition": "Account-linked interests are used for opted-in recommendations or offers."
+        }
+      ],
+      "processors": [
+        "Supabase"
+      ],
+      "source_paths": [
+        "supabase/functions/player-analytics/index.ts",
+        "supabase/design/player-analytics-reviewed.sql",
+        "supabase/design/premium-training-v1.sql"
+      ],
+      "retention": "Linked profile, consent, training and service records follow their respective retention/deletion rules."
+    },
+    {
+      "id": "round_statistics",
+      "status": "confirmed_source_flow",
+      "data": "Category, round start/finish, answered/correct/timeout counts, last activity and estimated active seconds.",
+      "apple_data_types_proposed": [
+        "Product Interaction"
+      ],
+      "linked_to_user": true,
+      "purposes_proposed": [
+        "Analytics",
+        "App Functionality"
+      ],
+      "conditional_purposes": [
+        {
+          "purpose": "Developer’s Advertising or Marketing",
+          "condition": "Category interests are used for recommendations/offers only for players who opted in."
+        }
+      ],
+      "processors": [
+        "Supabase"
+      ],
+      "source_paths": [
+        "player-client.js",
+        "supabase/functions/player-analytics/index.ts",
+        "supabase/design/player-analytics-reviewed.sql"
+      ],
+      "retention": "Most recent 90 days; older round rows are removed in bounded activity-triggered cleanup, not a guaranteed nightly deletion job."
+    },
+    {
+      "id": "training_records",
+      "status": "confirmed_source_flow",
+      "data": "Owned training sessions, question IDs, selected options, correctness, hints, confidence, exposure, review dates and derived unit progress.",
+      "apple_data_types_proposed": [
+        "Gameplay Content",
+        "Product Interaction"
+      ],
+      "linked_to_user": true,
+      "purposes_proposed": [
+        "App Functionality",
+        "Product Personalization"
+      ],
+      "conditional_purposes": [],
+      "processors": [
+        "Supabase"
+      ],
+      "source_paths": [
+        "training-api.js",
+        "supabase/design/premium-training-v1.sql",
+        "supabase/design/premium-training-practice-v1.sql"
+      ],
+      "retention": "Until the player clears Skill Paths records or the account deletion is processed. This is distinct from 90-day aggregate round reporting."
+    },
+    {
+      "id": "saved_preferences",
+      "status": "confirmed_source_flow",
+      "data": "Optional preferred game categories, difficulty and session length chosen by the player.",
+      "apple_data_types_proposed": [
+        "Other User Content"
+      ],
+      "linked_to_user": true,
+      "purposes_proposed": [
+        "App Functionality"
+      ],
+      "conditional_purposes": [
+        {
+          "purpose": "Product Personalization",
+          "condition": "When these saved preferences actually select recommendations."
+        },
+        {
+          "purpose": "Developer’s Advertising or Marketing",
+          "condition": "When used for communications after explicit marketing opt-in."
+        }
+      ],
+      "processors": [
+        "Supabase"
+      ],
+      "source_paths": [
+        "member-login.js",
+        "supabase/design/player-analytics-reviewed.sql"
+      ],
+      "retention": "Until changed or account deletion is processed. The survey currently does not automatically change game difficulty or timers."
+    },
+    {
+      "id": "consent_history",
+      "status": "confirmed_source_flow",
+      "data": "Opt-in/withdrawal state, consent version, source and recorded time.",
+      "apple_data_types_proposed": [
+        "Other Data Types"
+      ],
+      "linked_to_user": true,
+      "purposes_proposed": [
+        "App Functionality"
+      ],
+      "conditional_purposes": [
+        {
+          "purpose": "Developer’s Advertising or Marketing",
+          "condition": "When the recorded permission is used for promotional communication."
+        }
+      ],
+      "processors": [
+        "Supabase"
+      ],
+      "source_paths": [
+        "member-login.js",
+        "supabase/design/player-analytics-reviewed.sql"
+      ],
+      "retention": "Until account deletion is processed, subject to necessary legal/security records."
+    },
+    {
+      "id": "deletion_requests",
+      "status": "confirmed_source_flow",
+      "data": "Deletion request ID, associated user, locale, confirmation version, status, target time and operator event history.",
+      "apple_data_types_proposed": [
+        "Customer Support",
+        "User ID"
+      ],
+      "linked_to_user": true,
+      "purposes_proposed": [
+        "App Functionality"
+      ],
+      "conditional_purposes": [],
+      "processors": [
+        "Supabase"
+      ],
+      "source_paths": [
+        "account-deletion.js",
+        "supabase/functions/account-deletion-request/index.ts",
+        "supabase/design/account-deletion-request-v1.sql"
+      ],
+      "retention": "User references become null after Auth deletion; verify the actual operator handling and remaining receipt/event retention before final declarations."
+    }
+  ],
+  "pending_classification": [
+    {
+      "id": "provider_network_and_security_records",
+      "status": "provider_evidence_required",
+      "data": "The policy discloses provider handling of IP addresses, technical request/session information and possible IP-derived region.",
+      "candidate_apple_data_types": null,
+      "decision_needed": "Inspect enabled provider fields, retention and uses before classifying location, diagnostics or identifiers. The disclosure alone does not establish a specific Apple category.",
+      "source_paths": [
+        "privacy.html"
+      ]
+    },
+    {
+      "id": "authentication_secrets",
+      "status": "service_scope_and_classification_required",
+      "data": "Passwords entered for ordinary sign-in or verified recovery go to Supabase Auth. The reviewed client does not add them to gameplay event bodies or deliberately persist passwords locally.",
+      "candidate_apple_data_types": null,
+      "decision_needed": "Confirm authentication service handling and the final Apple classification; do not describe all account-service traffic as anonymous analytics.",
+      "source_paths": [
+        "password-reset.js",
+        "member-login.js"
+      ]
+    },
+    {
+      "id": "purchase_metadata",
+      "status": "final_release_scope_required",
+      "data": "Current iOS preview cannot purchase or restore; the shared service may evaluate existing membership. The final Apple transaction flow is incomplete.",
+      "candidate_apple_data_types": [
+        "Purchase History",
+        "User ID"
+      ],
+      "decision_needed": "Map only the actual final release collection, signed transaction/binding data and enabled server lifecycle. Do not infer card-number collection from a purchase-history record.",
+      "source_paths": [
+        "mobile/native/ios/preview-plans.js",
+        "mobile/native/ios/ViralQuizStoreKitPlugin.swift",
+        "mobile/server/apple-subscription-reader.cjs"
+      ]
+    },
+    {
+      "id": "optional_support_mail",
+      "status": "actual_support_process_required",
+      "data": "A player can use the contact email for account/support/privacy matters.",
+      "candidate_apple_data_types": [
+        "Email Address",
+        "Customer Support"
+      ],
+      "decision_needed": "Confirm actual support handling and whether all conditions for Apple optional disclosure apply; do not assume optional support is automatically exempt.",
+      "source_paths": [
+        "contact.html",
+        "privacy.html"
+      ]
+    }
+  ],
+  "local_only_state": {
+    "data": [
+      "language preference",
+      "local quiz scores/seen IDs",
+      "temporary WebView access session"
+    ],
+    "note": "On-device storage alone is not a claim of server collection. Tokens are transmitted to the account service for authentication; associated server flows are mapped separately."
+  },
+  "sdk_and_archive": {
+    "first_party_manifest_authored": false,
+    "final_archive_inventory_verified": false,
+    "required_reason_api_review": "pending_actual_device_archive_and_source_inventory",
+    "sdk_manifests_are_not_application_privacy_answers": true
+  },
+  "classification_note": "Apple category and purpose choices above are a source-audited proposal, not saved App Store Connect answers. Source-confirmed account-linked records must not be labelled anonymous or data-not-collected. A missing final declaration is an explicit submission blocker.",
+  "official_sources": {
+    "app_privacy": "https://developer.apple.com/app-store/app-privacy-details/",
+    "privacy_manifest": "https://developer.apple.com/documentation/bundleresources/privacy-manifest-files",
+    "account_deletion": "https://developer.apple.com/help/app-review/guideline-reference/5-1-1-account-deletion"
+  }
+}

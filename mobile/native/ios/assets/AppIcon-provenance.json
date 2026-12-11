@@ -1,0 +1,13 @@
+{
+  "source": "app-icon.svg",
+  "source_sha256": "f0c9a88e92c8eabfb8a4130d3e954e5378783694b300bd7491833fa761a83f7f",
+  "output": "mobile/native/ios/assets/AppIcon-1024.png",
+  "output_sha256": "cc686b40caecac411c27b7b1792701d822af1f7f72656aae4a0ae5fad33faca3",
+  "width": 1024,
+  "height": 1024,
+  "png_color_type": 2,
+  "alpha": false,
+  "background": "#17213b",
+  "method": "Deterministic raster export of the existing canonical SVG with opaque background and lossless RGB PNG encoding; no visual redesign",
+  "renderer": "Inkscape 1.4 (e7c3feb100, 2024-10-09)"
+}

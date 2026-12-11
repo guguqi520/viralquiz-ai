@@ -1,0 +1,151 @@
+{
+  "schema_version": "vq_ios_screenshot_plan_v1",
+  "checked_on": "2026-12-11",
+  "status": "capture_plan_no_approved_store_assets",
+  "basis": "Current Apple specifications and the intended retained iPhone+iPad family; verify final archived UIDeviceFamily.",
+  "supported_device_families": [
+    1,
+    2
+  ],
+  "final_archive_device_families_verified": false,
+  "listing_locales": [
+    "en-US",
+    "zh-Hans"
+  ],
+  "minimum_per_required_display": 1,
+  "maximum_per_display": 10,
+  "formats": [
+    "png",
+    "jpg",
+    "jpeg"
+  ],
+  "alpha_allowed": false,
+  "required_displays": [
+    {
+      "id": "iphone_dynamic_island_medium",
+      "required": true,
+      "preferred_portrait": [
+        1206,
+        2622
+      ],
+      "accepted_portrait": [
+        [
+          1179,
+          2556
+        ],
+        [
+          1206,
+          2622
+        ]
+      ],
+      "orientation": "portrait_for_this_plan",
+      "device_example": "iPhone 17",
+      "status": "needs_final_release_capture",
+      "capture_output_filename": "iphone-home.jpg"
+    },
+    {
+      "id": "ipad_13",
+      "required_if_device_family": 2,
+      "preferred_portrait": [
+        2064,
+        2752
+      ],
+      "accepted_portrait": [
+        [
+          2064,
+          2752
+        ],
+        [
+          2048,
+          2732
+        ]
+      ],
+      "orientation": "portrait_for_this_plan",
+      "device_example": "13-inch iPad Pro",
+      "status": "needs_final_release_capture",
+      "capture_output_filename": "ipad-home.jpg"
+    }
+  ],
+  "capture_sequence": [
+    {
+      "order": 1,
+      "scene": "Game selection",
+      "route": "index.html",
+      "access": "public",
+      "caption_en": "Pick your next challenge",
+      "caption_zh": "选一项挑战，马上开玩",
+      "must_show": "Real game cards and navigation from the iOS app."
+    },
+    {
+      "order": 2,
+      "scene": "Free puzzle round",
+      "route": "free-library.html",
+      "access": "verified_review_account",
+      "caption_en": "Think it through, one puzzle at a time",
+      "caption_zh": "一步一步，找出答案",
+      "must_show": "An actual available puzzle in the selected locale, not a mock question."
+    },
+    {
+      "order": 3,
+      "scene": "Visual or memory game",
+      "route": "index.html",
+      "access": "verified_review_account",
+      "caption_en": "Switch from logic to memory",
+      "caption_zh": "换个玩法，挑战记忆",
+      "must_show": "A real active game state without account identifiers."
+    },
+    {
+      "order": 4,
+      "scene": "Worked method example",
+      "route": "premium-curriculum.html",
+      "access": "public_example",
+      "caption_en": "See a method, then try it",
+      "caption_zh": "先学方法，再来练习",
+      "must_show": "A genuine public lesson example and its supported interface language."
+    },
+    {
+      "order": 5,
+      "scene": "Member guided or skill practice",
+      "route": "premium-curriculum.html",
+      "access": "verified_entitled_review_account",
+      "caption_en": "Practise a skill with helpful hints",
+      "caption_zh": "逐步提示，练熟解题方法",
+      "must_show": "Actual member practice after legitimate access; use only once the final membership release behavior is ready."
+    },
+    {
+      "order": 6,
+      "scene": "Saved practice result",
+      "route": "premium-curriculum.html",
+      "access": "verified_entitled_review_account",
+      "caption_en": "Return to the methods you want to practise",
+      "caption_zh": "回看记录，继续巩固",
+      "must_show": "A result produced by real test play, with honest hint/repeat labels and no invented score."
+    }
+  ],
+  "approved_assets": [],
+  "capture_rules": [
+    "Capture from the exact final iOS release source on an accepted simulator/device size.",
+    "Use each selected listing language in the actual app; do not label English screens as Chinese.",
+    "Use genuine game/results states and safe ordinary test accounts; do not expose emails, passwords, OTPs, private messages or production customer records.",
+    "Do not resize or crop an unrelated screenshot to imitate a required device class.",
+    "Keep original capture bytes and record source commit, device, OS, dimensions, locale and scene.",
+    "A successful screenshot-size check does not establish gameplay, membership or review acceptance."
+  ],
+  "future_requirement_note": "Apple currently states that iPhone Duo screenshots become required in April 2027 for apps using iOS 27.1 SDK or later; recheck at the actual submission date.",
+  "official_source": "https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/",
+  "candidate_capture_lane": {
+    "scope": "Actual signed-out home screens on iPhone and iPad in English and Simplified Chinese",
+    "artifact_root": "ios-store-screenshot-evidence",
+    "receipt": "capture-receipt.json",
+    "output_files": [
+      "en-US/iphone-home.jpg",
+      "en-US/ipad-home.jpg",
+      "zh-Hans/iphone-home.jpg",
+      "zh-Hans/ipad-home.jpg"
+    ],
+    "per_case_receipts": "Public runtime smoke JSON files beside the JPEG captures",
+    "status": "workflow_preparation_actual_assets_not_yet_received",
+    "is_store_approved": false,
+    "authenticated_gameplay_proved": false
+  }
+}

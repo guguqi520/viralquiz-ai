@@ -1,0 +1,102 @@
+name: Capture iOS store screenshot candidates (never publish)
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '*.html'
+      - '*.js'
+      - '*.css'
+      - 'locales/**'
+      - 'mobile/native/ios/**'
+      - 'mobile/native/web/**'
+      - 'mobile/prepare_app.py'
+      - 'mobile/prepare_ios.py'
+      - 'mobile/install_storekit.py'
+      - 'mobile/install_ios_preview.py'
+      - 'mobile/run_ios_store_screenshots.py'
+      - 'mobile/package*.json'
+      - 'mobile/capacitor.config.json'
+      - 'tests/test_ios_store_screenshots.py'
+      - '.github/workflows/ios-store-screenshots.yml'
+
+# Public, signed-out captures only. No Apple credentials, app archive, signing,
+# purchase, TestFlight upload, App Store upload or publication occurs here.
+permissions:
+  contents: read
+
+concurrency:
+  group: viralquiz-ios-store-screenshots-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  screenshots:
+    runs-on: xcode-27
+    timeout-minutes: 45
+    env:
+      VQ_EXPECTED_COMMIT: ${{ github.sha }}
+    steps:
+      - name: Check out the exact screenshot candidate
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Set up Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - name: Check the exact source and installed Apple toolchain
+        run: |
+          python - <<'PY'
+          import os, platform, re, subprocess
+          assert subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip() == os.environ['VQ_EXPECTED_COMMIT']
+          subprocess.run(['git', 'diff', '--exit-code'], check=True)
+          assert platform.machine() == 'arm64'
+          assert tuple(map(int, platform.mac_ver()[0].split('.')[:2])) >= (26, 6)
+          xcode = subprocess.check_output(['xcodebuild', '-version'], text=True)
+          assert int(re.search(r'Xcode (\d+)', xcode).group(1)) >= 27
+          print(xcode)
+          PY
+      - name: Verify capture boundaries and unchanged preview defaults
+        run: python -m unittest tests.test_ios_store_screenshots tests.test_ios_preview tests.test_mobile_storekit_plugin -v
+      - name: Prepare the current public simulator app
+        working-directory: mobile
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          python prepare_ios.py
+          npx --no-install cap add ios
+          npx --no-install cap sync ios
+          python install_ios_preview.py
+      - name: Build Debug only for the simulator
+        working-directory: mobile/ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App \
+            -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "${RUNNER_TEMP}/ViralQuizStoreScreenshots" \
+            CODE_SIGNING_ALLOWED=NO TARGETED_DEVICE_FAMILY=1,2 \
+            MARKETING_VERSION=1.0.0 CURRENT_PROJECT_VERSION=1 build
+      - name: Capture four original JPEGs on fresh disposable simulators
+        run: |
+          python mobile/run_ios_store_screenshots.py \
+            --app "${RUNNER_TEMP}/ViralQuizStoreScreenshots/Build/Products/Debug-iphonesimulator/App.app" \
+            --evidence ios-store-screenshot-evidence \
+            --expected-commit "$VQ_EXPECTED_COMMIT"
+      - name: Retain only candidate JPEGs and their receipts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: viralquiz-ios-store-screenshot-candidates-${{ github.sha }}
+          path: |
+            ios-store-screenshot-evidence/capture-receipt.json
+            ios-store-screenshot-evidence/en-US/*.jpg
+            ios-store-screenshot-evidence/en-US/*.json
+            ios-store-screenshot-evidence/zh-Hans/*.jpg
+            ios-store-screenshot-evidence/zh-Hans/*.json
+          retention-days: 7
+          if-no-files-found: warn

@@ -1,0 +1,82 @@
+# ViralQuiz App Review packet draft
+
+This packet is prepared for the existing membership product. The current native
+build is a purchase-disabled preparation build. It has not been uploaded or
+submitted to Apple, and this document does not select a free-only launch.
+
+## Company account and app record
+
+The operator shown by the app is ROLY-POLIES PTY LTD. The owner reports a company
+Apple account, but its active enrollment, team identity and App Store Connect role
+are not yet verified. An owner-provided screen labelled **Your Work Email** asks
+for an organization-domain address and rejects a public email domain. Its cropped
+URL does not establish the exact Apple portal or stage. Complete that observed
+step with a working company mailbox; keep the existing public support email.
+
+Proposed app name: **ViralQuiz AI**. Existing code bundle ID:
+`com.playviralquiz.mobile`. Proposed SKU: `viralquiz-ios`. Proposed first version:
+`1.0.0`. Verify identifier registration and name availability in the actual company
+team before creating or linking a store record. No Team ID, numerical app ID or
+signing identity is fabricated here.
+
+## Review walk-through to execute on the final signed build
+
+| Step | Route and action | Evidence needed |
+| --- | --- | --- |
+| 1 | Launch, switch English/Simplified Chinese, browse game selection and a public worked example. | Correct layout and local navigation on iPhone and iPad; no blank/error state. |
+| 2 | Sign in with an ordinary account supplied privately in App Store Connect. | Successful normal login without an owner inbox/OTP handoff; no admin/editor privilege. |
+| 3 | Play a free library round and a visual or memory game, then see the actual result. | Functional gameplay, timers where applicable and correct return navigation. |
+| 4 | With legitimate reviewer access, open Skill Paths, choose a unit and complete guided/checkpoint rounds. | Actual server-owned questions, hints and grades; correct private language choice. |
+| 5 | Open available “Continue practising this skill”, complete a round and return to saved results. | Unseen/repeat and hint labels match real activity; refresh/resume preserves the record. |
+| 6 | Exercise the final Apple purchase and restore flow with the intended account state. | The final implemented StoreKit/server behavior and sandbox lifecycle; the current disabled preview cannot satisfy this step. |
+| 7 | Save and withdraw the optional marketing preference. | Separate voluntary choice and a persisted account state; no automatic opt-in. |
+| 8 | Start Account and data deletion from My account or Privacy. | A clear receipt/time estimate, then actual authorized removal and completion confirmation through the supported process. |
+
+The deletion test needs a separate ordinary disposable account. Deleting the
+active App Review account would remove the reviewer’s access. Existing
+subscription management and account deletion are separate actions and must be
+explained in the final release.
+
+## App Store Connect review information
+
+The plain-text `review_information_draft.notes` in `ios-app-store-draft.json` is
+the prepared review-field text. It is within Apple’s 4,000-byte limit and records
+the present preparation boundary. Replace that boundary with exact final tested
+behavior when the signed release and purchase flow are ready.
+
+Enter the contact person’s real name and international-format phone in App Store
+Connect. `viralquizai@gmail.com` is the existing support/review contact email.
+Credentials must be supplied privately through Apple’s review fields and must
+remain valid for review. This repository intentionally stores no password, OTP,
+access token or owner's editor account.
+
+## Privacy and age decisions still to record
+
+The separate privacy map distinguishes account identity, aggregate round usage,
+individual saved training records, optional preferences/consent, and deletion
+requests. Final provider logging, archive APIs/manifests, authentication-service
+classification and the final purchase scope still need evidence. Empty SDK
+declarations do not establish that the app collects no data.
+
+Complete the actual content/interactive-feature rating questionnaire from the
+final app. The owner-selected audience is 13+; no calculated Apple or regional
+rating has been saved. Distribution territories, any applicable trader details,
+export answers and accessibility claims also remain unset until supported by the
+actual company account and tested release.
+
+## Screenshots
+
+`ios-screenshot-plan.json` specifies EN/zh-Hans scenes and retained iPhone/iPad
+sizes. Signed-out home captures can provide genuine listing candidates, but they
+do not establish authenticated games or member access. Capture gameplay and
+results from real test activity once the intended ordinary review account works.
+Keep capture-source receipts and original pixels; avoid showing account details.
+
+## Official references
+
+- [Apple metadata and review information](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/)
+- [Apple screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/)
+- [App Privacy categories and purposes](https://developer.apple.com/app-store/app-privacy-details/)
+- [Account deletion guidance](https://developer.apple.com/help/app-review/guideline-reference/5-1-1-account-deletion)
+- [Age rating and overrides](https://developer.apple.com/help/app-store-connect/manage-app-information/set-an-app-age-rating/)
+- [App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/)

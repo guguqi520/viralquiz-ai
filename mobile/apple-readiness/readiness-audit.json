@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "reviewed_at": "2026-12-11T12:32:04.002841+00:00",
+  "source_commit": "a732c8bae318f1ae7327f433e1b472a312afc094",
+  "scope": "repository source and current official Apple documentation; no Apple account or live billing service inspection",
+  "conclusion": "not_ready_for_ios_premium_submission",
+  "product_identifiers": {
+    "bundle": "com.playviralquiz.mobile",
+    "monthly": "general_premium_monthly_apple",
+    "annual": "general_premium_annual_apple",
+    "three_day": "general_pass_3d_apple",
+    "registration_verified": false
+  },
+  "source_observations": {
+    "catalog_lookup_implemented": true,
+    "purchase_enabled": false,
+    "purchase_implementation": "always_rejects",
+    "plugin_restore_method": false,
+    "transaction_updates_or_finish_path": false,
+    "ios_restore_control": "hidden",
+    "ios_purchase_cards": "removed",
+    "apple_reader_environment": "Production only",
+    "apple_subscription_status_accepted": "uniquely active status 1 only",
+    "apple_family_shared_ownership_accepted": false,
+    "apple_grace_or_billing_retry_access_established": false,
+    "reader_grants_entitlement": false,
+    "notification_reader_acknowledges_delivery": false,
+    "tracked_apple_receipt_edge_route_found": false,
+    "tracked_apple_durable_membership_integration_found": false,
+    "database_source_scan": [
+      "supabase/functions",
+      "supabase/design",
+      "supabase/migrations"
+    ],
+    "own_email_login_present": true,
+    "social_oauth_route_found_in_js": false,
+    "account_deletion_initiation_present": true,
+    "deletion_fulfillment_tested_in_audit": false
+  },
+  "unknown_not_asserted_false": [
+    "Apple team and signing ownership",
+    "App Store app and product registration",
+    "final prices and agreements",
+    "any uninspected external Apple billing deployment",
+    "real sandbox and device acceptance"
+  ],
+  "offline_verification": {
+    "command": "node --test --test-reporter=spec mobile/server/apple-subscription-reader.test.cjs mobile/server/apple-notification-reader.test.cjs",
+    "passed": 17,
+    "failed": 0,
+    "test_doubles": true,
+    "apple_network_calls": false,
+    "real_receipts": false
+  },
+  "changes_made_by_audit": {
+    "billing_or_entitlement_changes": false,
+    "account_or_credential_changes": false,
+    "store_upload_or_submission": false,
+    "free_only_launch_selected": false
+  },
+  "release_blockers": [
+    "verified Apple publishing and product identity",
+    "authenticated environment-bound purchase context and explicit sandbox path",
+    "StoreKit purchase/updates/restore/finish lifecycle",
+    "durable Apple receipt ownership and authoritative membership reconciliation",
+    "durable notification HTTP processor and recovery",
+    "real sandbox/device/member/deletion acceptance"
+  ],
+  "source_sha256": {
+    "mobile/native/ios/ViralQuizStoreKitPlugin.swift": "fb91ebe6baf6cda494a018979f83cd89f59383164a0881584563c3b6849cfcac",
+    "mobile/native/ios/preview-plans.js": "59b0eed06bdb8c005cfa420bf40a5fd8303e0f05a4555c88b25b202a79925fe2",
+    "mobile/native/ios/preview-runtime.js": "711a6c56f6fe007a31bb4f44c2a6d182c61e340b7832d77e4314c166269eba3a",
+    "mobile/prepare_ios.py": "071f0fdc61ccbcf312ca3a3a17211ebc8351248f0b3b1ef3a68f93ec5a2113d0",
+    "mobile/server/apple-subscription-reader.cjs": "d2fdf1f2671226961470c0c550e2d48025cb47a6cf16b302a210faf3c5da0ec9",
+    "mobile/server/apple-notification-reader.cjs": "6b6dc857af6ce8e5e3eedb0a4bc8c54078dc769b0a53cd4428846d7b2ceddf76",
+    "mobile/server/apple-subscription-reader.test.cjs": "f3ab90ab8e51810a97bb89fcd867cd2e06ee7c502ceddffaa1e02dd55284a76f",
+    "mobile/server/apple-notification-reader.test.cjs": "abebb61214d74bb96620e0e72a5f30c46ccd474b73d8c905506a2c76a21ce197",
+    "mobile/server/package.json": "59a10e5607252cf2efc42be862d2b3332fb222287810d65e6117d8029139b84f",
+    "mobile/store-purchase-contract.js": "8819b5c3dff8aa916aa8814d33527c045e99a814defd1ba90ac0a679393c095d",
+    "member-login.js": "e6c387bee43718b0cfc88167ebda0e5f65448fd61d35dd3d7ae9c5059c539be3",
+    "account-deletion.js": "d52b794ff57f5253ed820747f3c434c90bdff9ce0226322950fc3c3685d2b75e",
+    "supabase/functions/account-deletion-request/index.ts": "bbed59dcd8e40495ad3269e79bce40429e1515f98a0e4bfab8b04efdb3cf7e19"
+  },
+  "official_sources": [
+    {
+      "topic": "purchase, multiplatform, subscriptions and own-account exception",
+      "url": "https://developer.apple.com/app-store/review/guidelines/",
+      "sections": [
+        "3.1.1",
+        "3.1.2",
+        "3.1.3(b)",
+        "4.8"
+      ]
+    },
+    {
+      "topic": "restore and sync",
+      "url": "https://developer.apple.com/documentation/storekit/appstore/sync()"
+    },
+    {
+      "topic": "transaction updates",
+      "url": "https://developer.apple.com/documentation/storekit/transaction/updates"
+    },
+    {
+      "topic": "finish after delivery",
+      "url": "https://developer.apple.com/documentation/storekit/transaction/finish()"
+    },
+    {
+      "topic": "notification HTTP responses and retry limits",
+      "url": "https://developer.apple.com/documentation/appstoreservernotifications/responding-to-app-store-server-notifications"
+    },
+    {
+      "topic": "account deletion",
+      "url": "https://developer.apple.com/help/app-review/guideline-reference/5-1-1-account-deletion/"
+    },
+    {
+      "topic": "review access",
+      "url": "https://developer.apple.com/help/app-review/before-submitting-for-review/complete-review/"
+    }
+  ]
+}

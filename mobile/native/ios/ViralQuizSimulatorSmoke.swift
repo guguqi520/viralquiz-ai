@@ -5,19 +5,36 @@ import Foundation
 
 @MainActor
 enum VQSimulatorSmoke {
-    static func start(_ controller: CAPBridgeViewController) {
-        guard ProcessInfo.processInfo.environment["VQ_SIMULATOR_SMOKE"] == "1" else { return }
-        poll(controller, remaining: 120)
+    private enum CaptureLocale: String {
+        case english = "en"
+        case simplifiedChinese = "zh-CN"
     }
 
-    private static func poll(_ controller: CAPBridgeViewController, remaining: Int) {
+    static func start(_ controller: CAPBridgeViewController) {
+        guard ProcessInfo.processInfo.environment["VQ_SIMULATOR_SMOKE"] == "1" else { return }
+        let locale = ProcessInfo.processInfo.environment["VQ_SIMULATOR_LOCALE"]
+        if let locale, CaptureLocale(rawValue: locale) == nil {
+            write(["passed": false, "failure": "invalid_capture_locale"])
+            return
+        }
+        poll(controller, remaining: 120, locale: locale)
+    }
+
+    private static func poll(_ controller: CAPBridgeViewController, remaining: Int, locale: String?) {
         guard remaining > 0 else {
             write(["passed": false, "failure": "public_runtime_not_ready"])
             return
         }
+        // Only the two enum values can enter JavaScript. Normal previews keep
+        // their existing locale; store candidates use the app's own selector API.
+        let requestedLocale = locale.map { "\"\($0)\"" } ?? "null"
         let script = """
         (()=>{
           if(!window.VQNative||!window.VQLocale||document.documentElement.dataset.localeReady!=='true'||!document.querySelector('#hero-title'))return null;
+          const requestedLocale=\(requestedLocale);
+          if(requestedLocale&&(VQLocale.get()!==requestedLocale||new URL(location.href).searchParams.get('lang')!==requestedLocale)){
+            VQLocale.set(requestedLocale);return null;
+          }
           if(!window.__vqIOSPreviewBridge){
             window.__vqIOSPreviewBridge='pending';
             VQNative.plugin?.readiness?.().then(r=>{
@@ -30,8 +47,11 @@ enum VQSimulatorSmoke {
           const gate=window.__vqIOSPreviewBridge==='closed';
           const local=location.protocol==='capacitor:'&&location.hostname==='localhost';
           const routes=VQNative.routeLink('plans.html')?.includes('plans.html?lang=')===true&&VQNative.routeLink('https://checkout.stripe.com/test')===null;
-          return {passed:clean&&layout&&gate&&local&&routes,session_absent:clean,no_horizontal_overflow:layout,
+          const translated=document.documentElement.lang===VQLocale.get()&&document.querySelector('#hero-title').getAttribute('aria-label')===VQLocale.t('Think you can get all five?','五题全对？敢试吗？');
+          return {passed:clean&&layout&&gate&&local&&routes&&(!requestedLocale||translated),session_absent:clean,no_horizontal_overflow:layout,
             native_purchase_gate_closed:gate,local_routes_valid:routes,locale:VQLocale.get(),
+            requested_locale:requestedLocale,document_locale:document.documentElement.lang,home_localized:translated,
+            page_path:location.pathname,screen_width:screen.width,screen_height:screen.height,device_pixel_ratio:devicePixelRatio,
             scheme:location.protocol,host:location.hostname,origin:String(location.origin),url_origin:new URL(location.href).origin};
         })()
         """
@@ -43,7 +63,7 @@ enum VQSimulatorSmoke {
                 write(report)
             } else {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
-                    poll(controller, remaining: remaining - 1)
+                    poll(controller, remaining: remaining - 1, locale: locale)
                 }
             }
         }

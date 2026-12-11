@@ -10,12 +10,12 @@ continue in parallel.
 | --- | --- |
 | Operator | ROLY-POLIES PTY LTD, ABN 63 619 779 378; `viralquizai@gmail.com`; `https://playviralquiz.com` |
 | Audience / language | Owner-selected audience: 13+. Seven interface languages: English, Simplified Chinese, Spanish, Brazilian Portuguese, Japanese, German and French. Apple's rating questionnaire is not completed. |
-| Source | PR174 merged as `c2884ee3a4ef4b427f6e735dcd8074754de40943`. The final preview tested merge source `be06b51699a9c8df11dfe6960e70c9315c2f4382`, combining main `01c0ace34562feec9e77498dafaae7860295c4aa` with reviewed PR174 head `305a53733f42a963bc3b36cb94f349fc892069c9`. It includes the completed six-unit Premium interface and PR175 deletion intake. Older signed Android 10002 does not include all later changes. |
+| Source | Current preparation starts from main `a732c8bae318f1ae7327f433e1b472a312afc094`, including PR174 iOS foundation, PR175 deletion intake, the 18-unit course, PR178 ongoing practice, and PR179 password recovery. Earlier exact simulator receipts remain historical evidence below. |
 | iOS foundation | [PR174](https://github.com/guguqi520/viralquiz-ai/pull/174) is merged. Final [run 48751278360](https://github.com/guguqi520/viralquiz-ai/actions/runs/48751278360) passed actual Xcode compilation, iPhone 17 launch, anonymous public-runtime checks and a real homepage screenshot. The receipt is `preview_complete`. This does not establish authenticated gameplay, Apple purchases or signed distribution. Earlier failed-run evidence is retained unchanged below. |
 | Shared APIs | Root reports exact `capacitor://localhost` support deployed to three APIs, with 15 actual HTTP origin and authentication checks passed. Successful authenticated iOS gameplay is not established by those checks. |
 | Apple purchases | Off. The bridge exposes catalogue/readiness scaffolding and rejects purchases. Server verification helpers are not a complete deployed purchase, entitlement, restore or notification lifecycle. |
 | Deletion intake | [PR175](https://github.com/guguqi520/viralquiz-ai/pull/175) merged as `01c0ace34562feec9e77498dafaae7860295c4aa` with all six CI checks successful. Root reports migration `20261211084240`, three empty private FORCE RLS tables at installation, Edge v1 ACTIVE with source readback, and nine real HTTP origin/authentication/RPC checks passed. The earlier checkpoint awaited website deployment; root subsequently verified the published page, four resources matching their reviewed hashes, and its Chinese layout/anonymous sign-in gate in the browser. No real user deletion or completion email has been performed. |
-| Apple account | On 11 December 2026 the owner confirmed an existing company Apple Developer Program account. The actual Apple team/legal name, Team ID, role, enrollment status, agreements and signing have not yet been checked in the account. No App Store Connect app record, TestFlight upload or submission is established by this confirmation. |
+| Apple account | The owner reports an existing company account. Actual active Developer Program membership, team/legal identity, role and app record remain unverified. A newly supplied Apple screen labelled **Your Work Email** rejects a public email domain and requests an organization-domain mailbox; the cropped screen does not establish the exact portal/enrollment stage. A working company-domain address is needed for that observed step. The public support email remains `viralquizai@gmail.com`. |
 
 ## Next concrete work
 
@@ -26,7 +26,7 @@ continue in parallel.
    establish authenticated or paid-content behavior.
    [Capacitor requirements](https://capacitorjs.com/docs/ios) ·
    [Apple upload requirements](https://developer.apple.com/support/upcoming-requirements/)
-2. **Verify the confirmed company account's publishing identity**:
+2. **Verify the owner-reported company account's publishing identity**:
    appropriate company team, registered bundle ID, app record, review contact and
    distribution signing. Complete the applicable agreements, tax and banking
    details before offering paid products. Google merchant setup does not establish
@@ -68,9 +68,9 @@ continue in parallel.
    Apple permits reasonable manual processing with stated timing and completion
    confirmation; normal initiation must not require a support email, call or chat.
    [Apple deletion guidance](https://developer.apple.com/help/app-review/guideline-reference/5-1-1-account-deletion)
-6. **Prepare assets and review access**: branded 1024 × 1024 app-icon source,
-   verified archived icon, and real iOS gameplay/training screenshots separately
-   for each language. Existing brand files are SVG and 192/512 PNGs; the Play
+6. **Complete assets and review access**: the branded 1024 × 1024 icon source is
+   prepared. Verify its compiled archive inclusion and capture real iOS
+   gameplay/training screenshots separately for each listing language. The Play
    feature graphic is a different asset. Use current accepted screenshot sizes,
    including the required iPhone display and 13-inch iPad display if iPad support
    is retained. Provide ordinary nonadmin review credentials privately in App
@@ -92,9 +92,10 @@ review access, privacy/support links and the final purchase behavior.
 Chinese copy only; Apple's `zh-Hans` maps to the app's `zh-CN`. It describes free
 logic, number, visual and memory games plus optional guided practice. It does not
 promise Apple purchasing, daily counts, unlimited/offline access, medical
-benefits or guaranteed intelligence gains. Retained Premium import evidence
-covers six units/60 questions in English and Chinese, not equal course content
-in all seven languages; no production database refresh was performed here.
+benefits or guaranteed intelligence gains. Retained current Premium release evidence covers 18 units/180 fixed exercises
+and 60 additional practice exercises across six units in English and Chinese.
+Seven interface languages do not establish equal private content availability;
+this metadata refresh performed no production database mutation.
 
 Validate the draft against the final signed app before publishing. Name/subtitle
 use a 30-character ceiling, promotional text 170 characters, description 4,000,
@@ -120,3 +121,68 @@ Final Android [build 48751278371](https://github.com/guguqi520/viralquiz-ai/acti
 Artifact `16503562468` has SHA-256 `325632d6b1aed51dc65a0039ef938bb621e412e3e699d8840b3eed78fa3565d1`. The inner simulator `.app` archive has SHA-256 `bac08fed7e3540cfdc30a6cbb9371417bfc27657e3345407672f173fbf84081f`. The screenshot, simulator archive, original final build receipt and original public-smoke report are retained separately. The archive is an unsigned simulator package, not an iPhone-installable IPA or a store upload.
 
 Authenticated play, actual member-course completion, StoreKit purchase/restore, signed distribution and store readiness remain unverified/false in this receipt. No user account, purchase, subscription, deletion, credential or Apple account was created or changed by this simulator acceptance.
+
+## Current store packet — preparation, not submission
+
+The stale JSON foundation failure checkpoint is now preserved under history; its
+current fields reflect the later successful simulator work and merged courses.
+The Apple account entry records the owner report separately from verified Apple
+team/enrollment facts and the observed work-email block. No email address, team ID,
+app ID, agreement acceptance or credential has been invented to close that gap.
+
+The concrete packet contains:
+
+- `mobile/store-listing/ios-app-store-draft.json`: updated EN/zh-Hans copy,
+  private-language limits, public links, an App Review note draft and unresolved
+  account, contact, distribution and review-access fields.
+- `mobile/store-listing/ios-app-privacy-map.json`: seven confirmed source flows
+  mapped to proposed Apple categories/purposes. Account-linked records remain
+  linked in the proposal. Provider logs, authentication-secret classification,
+  final Apple purchases and optional support processing are separate unresolved
+  checks. This is not a submitted privacy label or a complete app manifest.
+- `mobile/store-listing/ios-screenshot-plan.json`: actual capture requirements,
+  localized scenes and evidence rules for the retained iPhone+iPad family.
+  The signed-out EN/ZH homepage candidate lane uses the
+  `ios-store-screenshot-evidence` artifact with `capture-receipt.json` and
+  locale-specific `iphone-home.jpg` / `ipad-home.jpg` files. It does not prove
+  member gameplay or supply the final approved screenshot portfolio.
+- `mobile/store-listing/ios-review-notes.md`: a reviewer walk-through and the
+  exact items still needed before the public draft can become a final review packet.
+
+The canonical `mobile/native/ios/assets/AppIcon-1024.png` is now a reviewed
+1024×1024 RGB source with no alpha, derived from the existing brand asset. Its
+inclusion and compiled icon representation must still be verified in the actual
+device archive. It is not a screenshot and is not evidence of signed distribution.
+
+Run `python mobile/validate_ios_store_packet.py` to validate the local draft.
+It checks field limits, UTF-8 keyword/review-note bytes, language mappings,
+credential exclusion, source-backed privacy references and any declared actual
+screenshot headers/hashes. A passing draft produces `submission_ready: false`.
+`--require-submission-ready` therefore fails this unfinished preparation packet;
+the validator cannot authorize an Apple upload or submission.
+
+Current Apple screenshot guidance calls for a Dynamic Island medium iPhone image
+(1179×2556 or 1206×2622 portrait) and, for the retained iPad support, a 13-inch image
+(2064×2752 or 2048×2732 portrait). Provide between one and ten PNG/JPEG screenshots
+per required display, without alpha. Capture the real app in the stated language;
+do not stretch an unrelated image into a device-size claim.
+[Current screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/)
+
+Apple's version reference limits keywords to 100 UTF-8 bytes, review notes to 4000
+bytes, promotional text to 170 characters and descriptions to 4000 characters.
+The account used by App Review must work throughout review; the ordinary-account
+walk-through must not depend on the reviewer obtaining a code from the owner's
+inbox. Keep any credentials private in App Store Connect rather than this repo.
+[Metadata and review fields](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/)
+
+The owner-selected 13+ audience is not a saved Apple rating. Complete the actual
+questionnaire and apply a higher-rating override if the final terms require it;
+regional results are determined by Apple. No Kids-category selection is made by
+this preparation.
+[Age rating and override](https://developer.apple.com/help/app-store-connect/manage-app-information/set-an-app-age-rating/)
+
+StoreKit remains a material membership-release dependency. The current game is
+not transformed into a free-only release by this packet. The separate
+[Apple purchase readiness audit](apple-purchase-readiness.md) records the
+native/server lifecycle and current policy questions. No store-upload readiness
+is inferred from a successful simulator run or from existing web membership.
