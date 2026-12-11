@@ -14,6 +14,17 @@ actual Play integration passes the release checks below. See the
 for the verified deployment state, Stripe preservation hashes and live boundary
 checks. Deployment is not payment activation.
 
+The separate `supabase/design/google-play-test-entitlement-v1.sql` delta is
+prepared and tested locally, **not deployed**. It adds a default-OFF, expiring
+license-test reading path to the installed foundation. Applying that delta alone
+does not approve an account, configure Google, open production purchases or grant
+Premium access.
+
+`supabase/design/google-play-reviewer-access-v1.sql` is a second prepared,
+**undeployed, default-OFF** delta. It follows the license-test delta and adds
+separately approved complimentary content access for a dedicated Play reviewer.
+It creates no Auth user, password, paid entitlement or payment evidence.
+
 ## Entry points and trust boundaries
 
 | Public POST path | Required identity | Purpose |
@@ -70,6 +81,8 @@ The database separates `enabled`, `test_enabled` and `worker_enabled`. Disabling
 new purchases need not stop refund/lifecycle maintenance. Production activation
 also requires catalog and release evidence hashes plus billing/device/reconciliation
 approval. License test records never satisfy the production Premium predicate.
+The separate test-access delta can admit an approved tester through the shared
+content-reading predicate while keeping the production predicate unchanged.
 
 ## Receipt and refund lifecycle
 
@@ -146,24 +159,145 @@ records have no automatic TTL in this design and are not all removed by account
 cascade. Do not describe them as transient or immediately deleted; a production
 retention/deletion policy must be approved before activation.
 
-## Isolated test access design — deliberately not activated
+The test-access delta adds a global run/build approval record and account UUID
+approvals. Account approvals cascade on account deletion; the global approval
+record has no automatic TTL. Expiry closes authorization without deleting the
+approval evidence.
 
-After isolated test configuration is approved, license purchases can exercise
-billing, validation, pending/cancellation, restore, refunds and acknowledgments,
-but `active` remains false for test receipts.
-They therefore do not yet demonstrate a real tester reading paid questions after
-purchase. A separate reviewed test-access predicate is needed for that final case.
-The proposed predicate would require an explicitly approved test account, a short
-approval expiry, test policy, a fresh Google test receipt, exact account binding,
-current paid period and the shared content release gates. It must not modify
-production payment evidence or provide a generic access bypass. Google receipt
-responses do not attest the app's distribution track, so a client-provided track
-flag cannot authorize this access; controlled test builds/installations and release
-evidence are also necessary. This proposal is not implemented here.
+## Isolated license-test access — prepared, OFF and undeployed
 
-Google reviewer access also needs a legitimate dedicated account and a documented,
-reviewed full-feature access route. A reusable master password or universal paid
-access override is not part of this design.
+The delta requires the exact installed foundation function hashes before making
+two narrow dispatcher changes and adding a third branch to the shared membership
+predicate. It leaves the production native predicate and private Stripe predicate
+byte for byte unchanged. No approval, tester, receipt or catalog is seeded. The two
+new tables force RLS and expose no direct access to `anon`, `authenticated` or
+`service_role`; the three new helper functions are private. There is no public
+approval or access-grant endpoint.
+
+`test_access_policy` approves one explicit run, catalog hash, installed-build hash
+and review-evidence hash for at most 24 hours. `test_access_accounts` requires an
+independent approval for the exact authenticated Supabase UUID and run, also for
+at most 24 hours. Both windows must be current; a revoked account closes
+immediately. The existing `test_accounts` UUID allowlist remains mandatory. An
+email address, client-provided track, build flag or `active` value cannot approve
+an account.
+
+The existing context contract remains
+`{ok, mode, purchasesEnabled, active, obfuscatedAccountId, catalog, passRepurchasePending}`.
+For an eligible account, `mode: "test"` and `purchasesEnabled: true` can allow the
+first test purchase while production remains disabled. Context readiness also
+requires a confirmed, non-anonymous, non-deleted, non-banned Auth account, the
+sealed catalog, healthy maintenance, test and worker switches, and shared content
+and billing release gates. It does **not** grant content access before payment.
+The native client must fetch fresh authenticated context before each purchase
+and must not reuse approval across account changes.
+
+After purchase, the independent test-access predicate requires an actual
+Google-verified **test** receipt, the exact server-bound owner, a matching test
+order, durable encrypted token storage, acknowledgment and a current provider
+period. Provider evidence must be newer than the run/account/catalog approvals
+and no more than five minutes old. Expiry, revocation, replacement tombstones,
+exact-order refund fences, stale maintenance or any closed gate deny access.
+`active: true` is returned only after that server decision. Existing protected
+list/get/answer and localization RPCs apply their normal content-approval checks.
+Test evidence stays `environment='test'` and never becomes production payment
+evidence. Reapproval does not reset a receipt period or a three-day pass.
+
+To activate one controlled test run, an operator must first:
+
+1. Review and apply the delta against the guarded foundation, keeping its new
+   policy disabled until the remaining configuration is ready.
+2. Configure the real reviewed Play catalog, least-privilege API credentials,
+   separate server keys, authenticated RTDN and reconciliation. Enable only the
+   required test/worker switches and `GOOGLE_PLAY_TEST_MODE`; keep production
+   `enabled` and `GOOGLE_PLAY_BILLING_ENABLED` false. Complete a fresh reconciliation
+   cycle so the maintenance predicate is healthy.
+3. Configure the Google license-tester account and controlled internal-testing
+   installation. Review the signed test-build hash and catalog hash, then approve
+   one bounded run and the verified Supabase UUID in both allowlists. Record the
+   evidence and explicit expiries; do not infer approval from matching emails.
+4. On the real signed app, confirm the Google payment sheet offers a **test**
+   payment instrument. Complete a real Google license-test purchase, verify it on
+   the server, then prove that protected question reads and answer submission
+   succeed. Exercise denial, expiry and revocation without opening production.
+
+Use a different dedicated UUID from the reviewer account and any existing paid
+member for purchase acceptance. An independent complimentary or paid membership
+would mask the loss of access being tested after a failed or revoked test payment.
+
+Google receipt responses do not attest the app's distribution track or the device
+account before purchase. The build hash is reviewed provenance, not cryptographic
+track attestation. A native test build alone therefore cannot guarantee that a
+purchase will be a license test. Production-environment receipts are rejected in
+test mode and cannot grant test access.
+
+Setting `test_access_policy.enabled=false`, expiring the run or revoking its
+account immediately closes this additional reading path; the production native
+and Stripe branches remain unchanged. A structural rollback should restore the
+two-branch shared predicate and the two original dispatcher expressions from the
+guarded foundation before removing helper functions or tables. Preserve test
+receipt and approval evidence for review; do not rewrite it as production data.
+
+## Dedicated Play reviewer access — prepared, OFF and undeployed
+
+The reviewer delta must follow the license-test delta. Its guarded shared
+membership body is the three-branch Stripe/production-Google/license-test version;
+the delta adds only a fourth complimentary reading branch. Existing Stripe,
+Google production, Google test and receipt-dispatcher definitions and ACLs are
+left unchanged. No payment row, test receipt, purchase switch or Auth role is
+created or modified.
+
+`general_billing.play_review_access_policy` starts disabled with no approval
+window. `general_billing.play_review_accounts` starts empty and approves only an
+exact Supabase UUID for `google_play_app_review` and the fixed
+`com.playviralquiz.mobile` package. Both the global approval and the account
+approval need explicit finite start/end times, a review-evidence SHA-256 and a
+window of at most **90 days**. Access ends at the earlier expiry. This is not a
+24-hour license-test window; any renewal requires another explicit operator
+approval and evidence. There is no automatic renewal. Any non-null account
+revocation timestamp immediately closes the approval.
+
+Both new tables force RLS and deny direct table access to `anon`, `authenticated`
+and `service_role`. The new helper is private. Administration uses a reviewed
+privileged database operation; no public grant endpoint is introduced. Neither
+the tables nor the migration store passwords, OTPs, tokens or email-domain rules.
+The account continues to sign in through normal confirmed, non-anonymous Auth
+password authentication. Unconfirmed, anonymous, banned, deleted, unapproved and
+expired accounts are denied on every protected content request.
+
+The complimentary branch retains the shared content and billing release gates.
+Existing protected list/get/answer functions still require a published, currently
+approved general-audience question and the normal translation checks. It gives
+no editor, administrator, adult-content or purchase privilege. It does not satisfy
+the production or license-test payment predicates and is not purchase acceptance
+evidence.
+
+Because the existing read predicate is shared, the approved account can read the
+same eligible content on the website during its approval window. Native plans
+also see the account as `active`, so the existing active-member guard prevents a
+new purchase offer; the existing website checkout guard likewise rejects a new
+checkout for an already-active account. This is intentional complimentary reviewer
+access, not a provider-paid membership. The fixed purpose/package and evidence hash document
+the operator's decision; they do not attest the device, distribution track or
+Google reviewer's identity.
+
+Before claiming the Play Sign-in details are ready, configure a legitimate
+dedicated confirmed account with a normal password and no editor/admin role,
+approve the global and UUID windows, and verify repeat sign-in plus actual
+protected gameplay on the submitted build. Provide its private credentials and
+instructions only through the approved
+Play Console review-access flow; do not add them to Git, store-listing artifacts,
+screenshots, logs or this document. Reviewer account creation, approval and device
+acceptance have **not** been performed by this code change.
+
+The global switch, either expiry or the account revocation closes this branch
+without altering Stripe or Google behavior. Account deletion cascades to its
+approval. Approval records otherwise have no automatic TTL; retain the operator's
+review evidence under the approved retention policy. For structural rollback,
+first disable the reviewer policy, restore the exact three-branch shared
+predicate from the license-test delta, then remove the private helper/tables only
+after preserving any needed approval evidence. Keep the license-test and native
+foundation installations intact.
 
 ## Remaining activation evidence
 
@@ -173,7 +307,8 @@ installed foundation does not satisfy these activation requirements. Prove actua
 signed-app license-tester success,
 decline, pending, restore, account switching, cancellation, expiry, refund, renewal,
 RTDN redelivery, consume recovery and repeat-pass purchase. Validate the separate
-test reading route before claiming complete Premium end-to-end testing. Confirm
+test reading route on the signed app before claiming complete Premium end-to-end
+testing. Confirm
 retention, reviewer access, release signing and store readiness. Mocked tests or a
 successful build do not satisfy those external release gates.
 
@@ -182,11 +317,19 @@ successful build do not satisfy those external release gates.
 ```sh
 node --test tests/google_play_billing_*_test.cjs
 deno check --no-config --no-remote supabase/functions/google-play-billing/index.ts
-psql -v ON_ERROR_STOP=1 -f supabase/tests/google_play_native_billing_fixture.sql
+psql -v ON_ERROR_STOP=1 -f supabase/tests/google_play_reviewer_access_fixture.sql
 ```
 
 Node tests use generated local RSA keys, fake Google responses and synthetic
 receipts. The PostgreSQL fixture runs only in a disposable database and exercises
 ownership, ACL/RLS, Stripe preservation, replacement tombstones, queue/scan leases,
-page atomicity, refund-first events, expiry and consumption recovery. No command
-needs a genuine payment, production database or Google credential.
+page atomicity, refund-first events, expiry and consumption recovery. It also
+applies the test-access delta, proves its short-lived authorization boundaries,
+and exercises the actual versioned Premium list/get/answer and localization
+functions with synthetic content approvals. The reviewer fixture includes that
+native/license fixture once, then checks its independent 90-day approval limits,
+exact UUID authorization, normal Auth restrictions, protected gameplay, default-OFF
+state, unchanged payment functions/ACLs and absence of fabricated receipts. These
+isolated tests do not prove actual Google purchase, reviewer sign-in or device
+behavior. No command needs a genuine payment, production database or Google
+credential.

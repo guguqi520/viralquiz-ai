@@ -2,6 +2,17 @@ name: Build Android APK and unsigned release bundle
 
 on:
   workflow_dispatch:
+    inputs:
+      license_test_purchases:
+        description: 'Compile license-test purchases only; production purchases remain disabled'
+        type: boolean
+        required: true
+        default: false
+      version_code:
+        description: 'Unused Play versionCode; 10001 is the next license-test candidate'
+        type: string
+        required: true
+        default: '10001'
   pull_request:
     paths:
       - 'mobile/**'
@@ -20,19 +31,60 @@ permissions:
   contents: read
 
 concurrency:
-  group: viralquiz-android-build-${{ github.ref }}
+  group: viralquiz-android-build-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && inputs.license_test_purchases && 'license-test' || 'purchases-disabled' }}
   cancel-in-progress: true
 
 jobs:
   android-build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      VQ_SOURCE_SHA: ${{ github.sha }}
+      VQ_BUILD_EVENT: ${{ github.event_name }}
+      VQ_BUILD_REF: ${{ github.ref }}
+      VQ_BUILD_RUN_ID: ${{ github.run_id }}
     steps:
       - name: Check out the reviewed source
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.12'
+      - name: Resolve explicit build mode and version
+        id: build_options
+        env:
+          VQ_LICENSE_TEST_INPUT: ${{ inputs.license_test_purchases }}
+          VQ_VERSION_CODE_INPUT: ${{ inputs.version_code }}
+        run: |
+          python - <<'PY'
+          import json, os, re
+          from pathlib import Path
+          manual = os.environ['VQ_BUILD_EVENT'] == 'workflow_dispatch'
+          if manual and os.environ['VQ_BUILD_REF'] != 'refs/heads/main':
+              raise SystemExit('Manual candidates must use the reviewed main branch.')
+          enabled = os.environ.get('VQ_LICENSE_TEST_INPUT', 'false') if manual else 'false'
+          if enabled not in ('true', 'false'):
+              raise SystemExit('License-test input must be an explicit boolean.')
+          code = os.environ.get('VQ_VERSION_CODE_INPUT', '') if manual else '10000'
+          if not re.fullmatch(r'[1-9][0-9]{0,8}', code):
+              raise SystemExit('Version code must be a positive integer below one billion.')
+          if enabled == 'true' and int(code) <= 10000:
+              raise SystemExit('License-test candidates must follow setup versionCode 10000.')
+          version = json.loads(Path('mobile/package.json').read_text())['version']
+          if not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', version):
+              raise SystemExit('Unexpected app version.')
+          variant = 'license-test' if enabled == 'true' else 'purchases-disabled'
+          actual_name = version + ('-license-test' if enabled == 'true' else '')
+          values = {'VQ_LICENSE_TEST_PURCHASES': enabled, 'VQ_ANDROID_VERSION_CODE': code,
+                    'VQ_EXPECTED_VERSION_NAME': actual_name, 'VQ_BUILD_VARIANT': variant,
+                    'VQ_ARTIFACT_PREFIX': f'viralquiz-{actual_name}-{code}'}
+          with open(os.environ['GITHUB_ENV'], 'a') as handle:
+              for key, value in values.items():
+                  handle.write(f'{key}={value}\n')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as handle:
+              handle.write(f'variant={variant}\nversion_code={code}\n')
+          print(json.dumps({'variant': variant, 'version_name': actual_name, 'version_code': int(code),
+                            'production_purchases_enabled': False, 'signing': 'unsigned'}))
+          PY
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '24'
@@ -69,11 +121,13 @@ jobs:
         working-directory: mobile/android
         run: |
           chmod +x ./gradlew
-          ./gradlew --no-daemon assembleDebug assembleRelease bundleRelease
+          ./gradlew --no-daemon assembleDebug assembleRelease bundleRelease \
+            -PviralquizLicenseTestPurchases="$VQ_LICENSE_TEST_PURCHASES" \
+            -PviralquizVersionCode="$VQ_ANDROID_VERSION_CODE"
           test -s app/build/outputs/apk/debug/app-debug.apk
           test -s app/build/outputs/apk/release/app-release-unsigned.apk
           test -s app/build/outputs/bundle/release/app-release.aab
-      - name: Inspect the actual release manifest and unsigned bundle
+      - name: Inspect actual manifest, compiled mode and unsigned bundle
         working-directory: mobile/android
         run: |
           APK_ANALYZER="$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer"
@@ -83,30 +137,62 @@ jobs:
           test "$("$APK_ANALYZER" manifest debuggable "$RELEASE_APK")" = 'false'
           "$APK_ANALYZER" manifest print "$RELEASE_APK" > release-manifest.xml
           python - <<'PY'
-          import zipfile, xml.etree.ElementTree as ET
+          import hashlib, json, os, re, shutil, zipfile, xml.etree.ElementTree as ET
+          from pathlib import Path
           a='{http://schemas.android.com/apk/res/android}'
           root=ET.parse('release-manifest.xml').getroot()
           app=root.find('application')
+          assert root.get(a+'versionCode') == os.environ['VQ_ANDROID_VERSION_CODE']
+          assert root.get(a+'versionName') == os.environ['VQ_EXPECTED_VERSION_NAME']
           assert app.get(a+'usesCleartextTraffic')=='false'
           assert app.get(a+'allowBackup')=='false'
+          assert any(item.get(a+'name') == 'com.android.vending.BILLING' for item in root.findall('uses-permission'))
+          expected = os.environ['VQ_LICENSE_TEST_PURCHASES']
+          generated = {}
+          for path in Path('app/build/generated').rglob('BuildConfig.java'):
+              if not path.as_posix().endswith('/com/playviralquiz/mobile/BuildConfig.java'):
+                  continue
+              kind = next((name for name in ('debug', 'release') if name in path.parts), None)
+              if not kind:
+                  continue
+              source = path.read_text()
+              match = re.search(r'\bVQ_LICENSE_TEST_PURCHASES\s*=\s*(true|false)\s*;', source)
+              assert match and match.group(1) == expected, f'Unexpected compiled test flag: {path}'
+              assert re.search(r'\bVERSION_CODE\s*=\s*' + re.escape(os.environ['VQ_ANDROID_VERSION_CODE']) + r'\s*;', source)
+              generated[kind] = {'path': str(path), 'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
+              if kind == 'release':
+                  shutil.copyfile(path, 'release-BuildConfig.java')
+          assert set(generated) == {'debug', 'release'}, 'Both compiled variant flags must be recorded'
+          bridge = Path('app/src/main/java/com/playviralquiz/mobile/ViralQuizBillingPlugin.java').read_text()
+          assert 'private static final boolean PURCHASES_ENABLED = false;' in bridge
           with zipfile.ZipFile('app/build/outputs/bundle/release/app-release.aab') as bundle:
               assert not any(n.startswith('META-INF/') and n.upper().endswith(('.RSA','.DSA','.EC','.SF')) for n in bundle.namelist())
               assert 'base/manifest/AndroidManifest.xml' in bundle.namelist()
-          print('Verified actual release manifest, package, target SDK and unsigned AAB.')
+          info_path = Path('viralquiz-build-info.json')
+          info = json.loads(info_path.read_text())
+          info.update({'version_name': root.get(a+'versionName'), 'version_code': int(root.get(a+'versionCode')),
+                       'build_variant': os.environ['VQ_BUILD_VARIANT'], 'purchase_mode': 'test' if expected == 'true' else 'disabled',
+                       'license_test_purchases_enabled': expected == 'true', 'production_purchases_enabled': False,
+                       'source_commit': os.environ['VQ_SOURCE_SHA'], 'source_ref': os.environ['VQ_BUILD_REF'],
+                       'workflow_event': os.environ['VQ_BUILD_EVENT'], 'workflow_run_id': os.environ['VQ_BUILD_RUN_ID'],
+                       'generated_build_configs': generated, 'device_payment_acceptance_complete': False,
+                       'store_submission_ready': False})
+          info_path.write_text(json.dumps(info, indent=2) + '\n')
+          print('Verified actual release identity, compiled test mode, closed production gate and unsigned AAB.')
           PY
       - name: Collect development artifacts with checksums
         working-directory: mobile/android
         run: |
           mkdir -p ../../android-build-artifacts
-          cp app/build/outputs/apk/debug/app-debug.apk ../../android-build-artifacts/viralquiz-1.0.0-debug.apk
-          cp app/build/outputs/bundle/release/app-release.aab ../../android-build-artifacts/viralquiz-1.0.0-unsigned.aab
-          cp viralquiz-build-info.json release-manifest.xml ../../android-build-artifacts/
+          cp app/build/outputs/apk/debug/app-debug.apk "../../android-build-artifacts/${VQ_ARTIFACT_PREFIX}-debug.apk"
+          cp app/build/outputs/bundle/release/app-release.aab "../../android-build-artifacts/${VQ_ARTIFACT_PREFIX}-unsigned.aab"
+          cp viralquiz-build-info.json release-manifest.xml release-BuildConfig.java ../../android-build-artifacts/
           cd ../../android-build-artifacts
-          sha256sum viralquiz-1.0.0-debug.apk viralquiz-1.0.0-unsigned.aab > SHA256SUMS.txt
+          sha256sum "${VQ_ARTIFACT_PREFIX}-debug.apk" "${VQ_ARTIFACT_PREFIX}-unsigned.aab" > SHA256SUMS.txt
       - name: Save installable test APK and unsigned bundle for review
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: viralquiz-android-development-${{ github.sha }}
+          name: viralquiz-android-${{ steps.build_options.outputs.variant }}-${{ steps.build_options.outputs.version_code }}-${{ github.sha }}
           path: android-build-artifacts/
           retention-days: 7
           if-no-files-found: error

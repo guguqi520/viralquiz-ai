@@ -1,6 +1,8 @@
 """Android Play Billing integration tests: real Gradle/Capacitor bridge, no charges."""
 from pathlib import Path
 import importlib.util
+import shutil
+import subprocess
 import tempfile
 import unittest
 
@@ -46,12 +48,17 @@ class AndroidPlayBillingBridgeTests(unittest.TestCase):
    installer.apply(Path(tmp))
    self.assertEqual(main.read_text(),source)
 
- def test_provider_purchase_not_enabled_on_device(self):
+ def test_production_purchase_stays_closed_and_test_mode_is_compiled(self):
   source=PLUGIN.read_text()
   for must in ("@CapacitorPlugin(name = \"ViralQuizBilling\")",
                "BillingClient.newBuilder", "queryProductDetailsAsync",
                "enableAutoServiceReconnection", "PURCHASES_ENABLED = false",
+               "LICENSE_TEST_PURCHASES_ENABLED = BuildConfig.VQ_LICENSE_TEST_PURCHASES",
+               'if (LICENSE_TEST_PURCHASES_ENABLED) return "test".equals(mode);',
+               'return PURCHASES_ENABLED && "production".equals(mode);',
+               'purchaseModeAllowed(call.getString("billingMode"))',
                'call.reject("native_purchase_release_not_approved")',
+               'call.reject("billing_context_expired")',
                "entitlementGranted\", false", "queryPurchasesAsync", "setObfuscatedAccountId"):
    self.assertIn(must,source)
   for forbidden in ("acknowledgePurchase(", "consumeAsync(", "sk_live_", "STRIPE_SECRET_KEY"):
@@ -64,5 +71,143 @@ class AndroidPlayBillingBridgeTests(unittest.TestCase):
    (Path(tmp)/"app/build.gradle").write_text("dependencies {}")
    with self.assertRaisesRegex(ValueError,"Unexpected Android application ID"):
     installer.apply(Path(tmp))
+
+ @unittest.skipUnless(shutil.which("java"), "Java 21 runtime required for native purchase gate tests")
+ def test_native_purchase_watchdog_and_attempt_isolation_on_jvm(self):
+  # Run the actual pure-Java state machine extracted from the shipped plugin.
+  # A fake clock and scheduler reproduce missing/late callbacks without sleeps,
+  # Android, Google credentials, or any purchase call.
+  source=PLUGIN.read_text()
+  start=source.index("    static final class PurchaseGate {")
+  depth=0
+  for index in range(source.index("{",start),len(source)):
+   depth += (source[index]=="{") - (source[index]=="}")
+   if depth==0:
+    gate=source[start:index+1]
+    break
+  else:
+   self.fail("PurchaseGate class is not balanced")
+  harness='''import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.Map;
+class PurchaseGateHarness {
+__GATE__
+ static final class Clock implements PurchaseGate.Clock {
+  long time;
+  public long now() { return time; }
+ }
+ static final class Scheduler implements PurchaseGate.Scheduler {
+  final Clock clock;
+  final Map<Runnable,Long> queue = new LinkedHashMap<>();
+  Scheduler(Clock clock) { this.clock=clock; }
+  public void after(Runnable action,long delay) { queue.put(action,clock.time+delay); }
+  public void cancel(Runnable action) { queue.remove(action); }
+  void due() {
+   for(Runnable action:new ArrayList<>(queue.keySet())) {
+    Long deadline=queue.get(action);
+    if(deadline!=null && deadline<=clock.time) { queue.remove(action); action.run(); }
+   }
+  }
+ }
+ static final class Fixture {
+  final Clock clock=new Clock();
+  final Scheduler scheduler=new Scheduler(clock);
+  final PurchaseGate gate=new PurchaseGate(clock,scheduler);
+  int expired;
+  PurchaseGate.Attempt begin() { return gate.begin(clock.time+15000,()->expired++); }
+ }
+ static void check(boolean condition,String reason) {
+  if(!condition) throw new AssertionError(reason);
+ }
+ public static void main(String[] args) {
+  int cases=0;
+  Fixture f=new Fixture();
+  PurchaseGate.Attempt old=f.begin();
+  check(old!=null && f.gate.preparing(old),"first preparation starts");
+  check(f.begin()==null && f.scheduler.queue.size()==1,"another preparation cannot replace it");
+  cases++;
+
+  f.clock.time=14999; f.scheduler.due();
+  check(f.expired==0 && f.gate.preparing(old),"no early timeout");
+  f.clock.time=15000; f.scheduler.due();
+  check(f.expired==1 && f.scheduler.queue.isEmpty(),"missing callback releases at deadline");
+  PurchaseGate.Attempt next=f.begin();
+  check(next!=null && next!=old,"retry has a distinct identity");
+  cases++;
+
+  check(!f.gate.preparing(old) && !f.gate.launch(old),"late success cannot launch");
+  check(!f.gate.abortPreparation(old) && !f.gate.launchFailed(old),"late failure cannot release retry");
+  check(f.gate.preparing(next),"retry remains current");
+  cases++;
+
+  old.watchdog.run();
+  check(f.expired==1 && f.gate.preparing(next),"old watchdog cannot release retry or expire twice");
+  cases++;
+
+  check(f.gate.launch(next) && f.scheduler.queue.isEmpty(),"launch cancels preparation timeout");
+  check(!f.gate.launch(next),"duplicate product callback cannot launch twice");
+  check(!f.gate.abortPreparation(next),"late preparation error cannot cancel open UI");
+  cases++;
+
+  f.clock.time=90000; f.scheduler.due(); next.watchdog.run(); old.watchdog.run();
+  check(f.expired==1 && f.begin()==null,"open Play UI never times out to allow a second checkout");
+  check(!f.gate.preparing(next),"launched attempt is no longer preparation");
+  cases++;
+
+  f.gate.purchaseUpdated();
+  PurchaseGate.Attempt afterUi=f.begin();
+  check(afterUi!=null,"legitimate purchase callback releases the active UI");
+  cases++;
+
+  f=new Fixture(); old=f.begin();
+  f.gate.purchaseUpdated();
+  check(f.gate.preparing(old) && f.begin()==null,"unsolicited update cannot release an unlaunched preparation");
+  cases++;
+
+  check(f.gate.abortPreparation(old) && f.scheduler.queue.isEmpty(),"catalog failure releases its preparation");
+  next=f.begin(); old.watchdog.run();
+  check(!f.gate.abortPreparation(old) && f.gate.preparing(next),"previous failure cannot release newer preparation");
+  cases++;
+
+  check(!f.gate.launchFailed(next),"launch failure cannot release an attempt never launched");
+  check(f.gate.launch(next) && f.gate.launchFailed(next),"immediate Play launch rejection releases its UI reservation");
+  PurchaseGate.Attempt afterFailure=f.begin();
+  check(afterFailure!=null && !f.gate.launchFailed(next) && f.gate.preparing(afterFailure),"late launch result cannot release retry");
+  cases++;
+
+  f=new Fixture(); old=f.begin(); f.clock.time=15000;
+  check(!f.gate.launch(old) && f.expired==1,"late result checks clock even before queued watchdog runs");
+  old.watchdog.run();
+  check(f.expired==1 && f.begin()!=null,"deadline expiration is single-shot and allows retry");
+  cases++;
+
+  f=new Fixture(); old=f.begin(); f.clock.time=500; old.watchdog.run();
+  check(f.expired==0 && f.gate.preparing(old),"early timer delivery preserves preparation");
+  check(f.scheduler.queue.get(old.watchdog)==15000L,"early timer rearms remaining budget");
+  f.clock.time=15000; f.scheduler.due();
+  check(f.expired==1 && f.begin()!=null,"rearmed deadline releases missing callback");
+  cases++;
+
+  f=new Fixture(); old=f.begin(); f.gate.cancel();
+  next=f.begin(); old.watchdog.run();
+  check(!f.gate.launch(old) && f.gate.preparing(next) && f.expired==0,"destroyed preparation cannot act on new lifecycle");
+  check(f.gate.launch(next),"fresh lifecycle can launch"); f.gate.cancel();
+  check(f.begin()!=null,"destroy clears launched reservation");
+  cases++;
+  System.out.println("nativePurchaseGateCases="+cases);
+ }
+}
+'''.replace("__GATE__",gate)
+  with tempfile.TemporaryDirectory() as tmp:
+   path=Path(tmp)/"PurchaseGateHarness.java"
+   path.write_text(harness)
+   result=subprocess.run([shutil.which("java"),str(path)],capture_output=True,text=True,timeout=25)
+  self.assertEqual(result.returncode,0,result.stdout+result.stderr)
+  self.assertEqual(result.stdout.strip(),"nativePurchaseGateCases=13")
+  # Integration boundaries: the token guard executes before any Play launch;
+  # all product callbacks return to the watchdog's main-thread handler.
+  self.assertNotIn("purchaseInFlight",source)
+  self.assertIn("(result, details) -> purchaseHandler.post(() ->",source)
+  self.assertLess(source.index("if (!purchaseGate.launch(attempt)) return;"),source.index("client.launchBillingFlow"))
 
 if __name__=="__main__":unittest.main()

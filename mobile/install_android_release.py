@@ -3,7 +3,9 @@
 Normal builds produce a debug APK or an UNSIGNED release AAB. The release is
 signed only when Gradle is explicitly passed -PviralquizSignRelease=true and
 all four upload-key environment values are supplied by the protected workflow.
-This installer never enables purchases or uploads anything to Google Play.
+Purchases remain disabled by default. A separate explicit license-test build
+flag is restricted to server-approved test contexts; production stays closed.
+This installer never uploads anything to Google Play.
 """
 from pathlib import Path
 import argparse
@@ -30,11 +32,19 @@ def vqSignRelease = providers.gradleProperty('viralquizSignRelease').orElse('fal
 if (!(vqSignRelease in ['true', 'false'])) {
     throw new GradleException('viralquizSignRelease must be true or false')
 }
+def vqLicenseTestPurchases = providers.gradleProperty('viralquizLicenseTestPurchases').orElse('false').get()
+if (!(vqLicenseTestPurchases in ['true', 'false'])) {
+    throw new GradleException('viralquizLicenseTestPurchases must be true or false')
+}
 android {
+    buildFeatures {
+        buildConfig true
+    }
     defaultConfig {
         applicationId 'com.playviralquiz.mobile'
         versionCode vqVersionCodeRaw.toInteger()
-        versionName '__VERSION__'
+        versionName '__VERSION__' + (vqLicenseTestPurchases == 'true' ? '-license-test' : '')
+        buildConfigField 'boolean', 'VQ_LICENSE_TEST_PURCHASES', vqLicenseTestPurchases
     }
     buildTypes {
         release {
@@ -192,6 +202,8 @@ def apply(android: Path) -> dict:
         "application_id": APPLICATION_ID, "version_name": version,
         "default_version_code": DEFAULT_VERSION_CODE, "sdk": sdk,
         "release_signing_default": "unsigned", "upload_key_created": False,
+        "production_purchases_enabled": False, "license_test_purchases_default": False,
+        "license_test_gradle_property": "viralquizLicenseTestPurchases",
         "store_submission_ready": False,
         "source_icon": "app-icon-512.png", "native_back_event": "vq:native-back",
     }

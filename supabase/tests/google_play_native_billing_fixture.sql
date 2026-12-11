@@ -8,6 +8,9 @@ DO $$ BEGIN CREATE ROLE authenticated NOLOGIN; EXCEPTION WHEN duplicate_object T
 DO $$ BEGIN CREATE ROLE service_role NOLOGIN; EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 CREATE SCHEMA auth;
 CREATE TABLE auth.users(id uuid PRIMARY KEY);
+ALTER TABLE auth.users ADD COLUMN email_confirmed_at timestamptz,
+ ADD COLUMN is_anonymous boolean NOT NULL DEFAULT false,
+ ADD COLUMN banned_until timestamptz, ADD COLUMN deleted_at timestamptz;
 CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$
  SELECT NULLIF(current_setting('request.jwt.claim.sub',true),'')::uuid
 $$;
@@ -17,7 +20,7 @@ CREATE TABLE general_content.release_control(singleton boolean PRIMARY KEY,enabl
 CREATE TABLE general_billing.release_control(singleton boolean PRIMARY KEY,enabled boolean NOT NULL);
 INSERT INTO general_content.release_control VALUES(true,true);
 INSERT INTO general_billing.release_control VALUES(true,true);
-INSERT INTO auth.users VALUES('aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa'),('bbbbbbbb-bbbb-4bbb-bbbb-bbbbbbbbbbbb'),
+INSERT INTO auth.users(id) VALUES('aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa'),('bbbbbbbb-bbbb-4bbb-bbbb-bbbbbbbbbbbb'),
  ('cccccccc-cccc-4ccc-cccc-cccccccccccc'),('dddddddd-dddd-4ddd-dddd-dddddddddddd');
 -- A synthetic original Stripe predicate. The design preserves its entire body,
 -- while actual Stripe receipt invariants continue to have their own fixtures.
@@ -33,6 +36,37 @@ $$;
 CREATE TABLE public.stripe_before AS SELECT prosrc FROM pg_proc
  WHERE oid='general_billing.live_general_entitlement_check_v1(uuid)'::regprocedure;
 \ir ../design/google-play-native-billing-v1.sql
+CREATE TEMP TABLE native_foundation_predicates_before AS
+ SELECT oid::regprocedure::text AS signature,prosrc FROM pg_proc
+ WHERE oid IN ('google_play_billing.entitlement_check_v1(uuid)'::regprocedure,
+  'general_billing.live_stripe_general_entitlement_check_v1(uuid)'::regprocedure,
+  'public.vq_google_play_billing_v1(text,uuid,text,text,uuid,jsonb,text)'::regprocedure);
+\ir ../design/google-play-test-entitlement-v1.sql
+
+-- Minimal synthetic content/approval storage for the actual versioned member
+-- list/get/answer and localization RPCs. No fixture grant replaces membership.
+CREATE TABLE general_content.questions(
+ question_id text PRIMARY KEY,question_en text NOT NULL,question_zh text NOT NULL,
+ options_en jsonb NOT NULL,options_zh jsonb NOT NULL,correct_index smallint NOT NULL,
+ explanation_en text,explanation_zh text,hints_en jsonb,hints_zh jsonb,
+ audience text NOT NULL,editorial_status text NOT NULL,is_published boolean NOT NULL DEFAULT false,
+ reviewed_at timestamptz,published_at timestamptz
+);
+CREATE TABLE general_content.editorial_candidates(audience text,question_data jsonb);
+CREATE TABLE general_content.daily_accepted_questions_v1(question_id text PRIMARY KEY,category text,tier text);
+CREATE TABLE general_content.fixture_content_signoffs(question_id text PRIMARY KEY,content_sha256 text NOT NULL,approved boolean NOT NULL);
+CREATE FUNCTION general_content.question_content_sha256_v1(q general_content.questions)
+RETURNS text LANGUAGE sql IMMUTABLE STRICT AS $hash$
+ SELECT encode(extensions.digest(convert_to(jsonb_build_array(q.question_id,q.question_en,q.question_zh,
+  q.options_en,q.options_zh,q.correct_index,q.explanation_en,q.explanation_zh,q.hints_en,q.hints_zh)::text,'UTF8'),'sha256'),'hex')
+$hash$;
+CREATE FUNCTION general_content.is_current_review_approved_v1(q general_content.questions)
+RETURNS boolean LANGUAGE sql STABLE STRICT AS $approved$
+ SELECT EXISTS(SELECT 1 FROM general_content.fixture_content_signoffs s WHERE s.question_id=q.question_id
+  AND s.approved AND s.content_sha256=general_content.question_content_sha256_v1(q))
+$approved$;
+\ir ../migrations/20261210214240_daily_question_automation_member_reads_v1.sql
+\ir ../design/premium-localization-v1.sql
 
 BEGIN;
 CREATE FUNCTION public.assert_true(passed boolean,message text) RETURNS void LANGUAGE plpgsql AS $$
@@ -309,4 +343,197 @@ BEGIN
  PERFORM set_config('request.jwt.claim.sub','',true);
  RAISE NOTICE 'PASS: replacement tombstones, leased RTDN inbox, refund-first fences, atomic voided pagination, history-gap closure, expiration-only consumption and response-loss recovery';
 END $worker_fixture$;
+
+-- Actual protected reader RPCs; all identities/observations/content are synthetic.
+CREATE FUNCTION public.assert_google_test_denied(p_user uuid,why text)
+RETURNS void LANGUAGE plpgsql AS $fn$
+DECLARE result jsonb;
+BEGIN
+ PERFORM public.assert_true(NOT google_play_billing.test_entitlement_check_v1(p_user),why||': test predicate closed');
+ result:=public.vq_general_premium_question_read_v1(p_user,'gq-license-fixture-0001');
+ PERFORM public.assert_true(result->>'ok'='false' AND NOT result ? 'question',why||': protected question withheld');
+ result:=public.vq_general_premium_answer_check_v1(p_user,'gq-license-fixture-0001',1);
+ PERFORM public.assert_true(result->>'ok'='false' AND NOT result ? 'correct_index',why||': protected answer withheld');
+END $fn$;
+
+DO $test_access_fixture$
+DECLARE tester uuid:='cccccccc-cccc-4ccc-cccc-cccccccccccc'; outsider uuid:='bbbbbbbb-bbbb-4bbb-bbbb-bbbbbbbbbbbb';
+ stripe uuid:='dddddddd-dddd-4ddd-dddd-dddddddddddd'; run uuid:='eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
+ token text:=repeat('a1',32); binding text:=repeat('c',64); seal text; result jsonb; receipt jsonb; lease uuid;
+ envelope jsonb:='{"keyId":"fixture","nonce":"AAAAAAAAAAAAAAAA","ciphertext":"AAAAAAAAAAAAAAAAAAAAAAAA"}';
+ starts timestamptz:=statement_timestamp()-interval '1 minute'; original_observed timestamptz; original_end timestamptz;
+ caught boolean; before_body text; production_body text; dispatcher_body text;
+BEGIN
+ SELECT prosrc INTO before_body FROM native_foundation_predicates_before
+  WHERE signature='general_billing.live_stripe_general_entitlement_check_v1(uuid)';
+ SELECT prosrc INTO production_body FROM native_foundation_predicates_before
+  WHERE signature='google_play_billing.entitlement_check_v1(uuid)';
+ SELECT prosrc INTO dispatcher_body FROM native_foundation_predicates_before
+  WHERE signature LIKE '%vq_google_play_billing_v1(%';
+ PERFORM public.assert_true(before_body=(SELECT prosrc FROM pg_proc WHERE oid='general_billing.live_stripe_general_entitlement_check_v1(uuid)'::regprocedure)
+  AND production_body=(SELECT prosrc FROM pg_proc WHERE oid='google_play_billing.entitlement_check_v1(uuid)'::regprocedure),'test delta preserves Stripe and production native predicate bytes');
+ PERFORM public.assert_true((SELECT prosrc FROM pg_proc WHERE oid='public.vq_google_play_billing_v1(text,uuid,text,text,uuid,jsonb,text)'::regprocedure)=
+  replace(replace(dispatcher_body,'''active'',google_play_billing.entitlement_check_v1(p_user_id)',
+   '''active'',google_play_billing.native_read_access_check_v1(p_user_id)'),
+   '''purchasesEnabled'',allowed AND google_play_billing.maintenance_ready_v1()',
+   '''purchasesEnabled'',allowed AND google_play_billing.maintenance_ready_v1() AND (mode<>''test'' OR google_play_billing.test_purchase_ready_v1(p_user_id))'),
+  'only readiness and post-ack response change in the receipt dispatcher');
+ PERFORM public.assert_true((SELECT NOT enabled AND run_id IS NULL AND catalog_sha256 IS NULL FROM google_play_billing.test_access_policy)
+  AND NOT EXISTS(SELECT 1 FROM google_play_billing.test_access_accounts),'test access starts off with no approvals');
+ PERFORM public.assert_true(NOT has_function_privilege('authenticated','google_play_billing.test_entitlement_check_v1(uuid)','EXECUTE')
+  AND NOT has_function_privilege('service_role','google_play_billing.test_purchase_ready_v1(uuid)','EXECUTE'),'private test functions do not expose a new grant RPC');
+ UPDATE general_content.release_control SET enabled=true;
+ UPDATE general_billing.release_control SET enabled=true;
+ UPDATE google_play_billing.release_policy SET enabled=false,test_enabled=true,worker_enabled=true;
+ UPDATE google_play_billing.reconciliation_state SET blocked=false,cursor_until=clock_timestamp()-interval '1 minute',last_completed_at=clock_timestamp();
+ UPDATE google_play_billing.purchases SET status='revoked' WHERE owner_id=tester;
+ UPDATE auth.users SET email_confirmed_at=statement_timestamp()-interval '1 day',is_anonymous=false,deleted_at=NULL,banned_until=NULL
+  WHERE id IN (tester,outsider);
+ SELECT catalog_sha256 INTO seal FROM google_play_billing.release_policy;
+ INSERT INTO general_content.questions VALUES('gq-license-fixture-0001','Which fixture option is second?','哪个测试选项排在第二？',
+  '["Alpha","Beta","Gamma","Delta"]','["甲","乙","丙","丁"]',1,'Beta is second.','乙排在第二。',
+  '["Read the given order.","Start counting at one.","Select the second item."]',
+  '["阅读给出的顺序。","从一开始数。","选择第二个项目。"]','general','approved',true,clock_timestamp(),clock_timestamp());
+ INSERT INTO general_content.fixture_content_signoffs SELECT question_id,general_content.question_content_sha256_v1(q),true
+  FROM general_content.questions q WHERE question_id='gq-license-fixture-0001';
+ result:=public.vq_google_play_billing_v1('context',tester);
+ PERFORM public.assert_true(result->>'mode'='test' AND result->>'purchasesEnabled'='false' AND result->>'active'='false',
+  'legacy license allowlist alone enables neither new purchase context nor access');
+ PERFORM public.assert_google_test_denied(tester,'missing new test run');
+ UPDATE google_play_billing.test_access_policy SET enabled=true,run_id=run,approved_at=starts,expires_at=starts+interval '2 hours',
+  catalog_sha256=seal,build_artifact_sha256=repeat('1',64),approval_evidence_sha256=repeat('2',64);
+ PERFORM public.assert_google_test_denied(tester,'global run alone is insufficient');
+ INSERT INTO google_play_billing.test_access_accounts VALUES(run,tester,starts,starts+interval '1 hour',repeat('3',64),NULL);
+ result:=public.vq_google_play_billing_v1('context',tester);
+ PERFORM public.assert_true(result->>'mode'='test' AND result->>'purchasesEnabled'='true' AND result->>'active'='false'
+  AND (SELECT NOT enabled FROM google_play_billing.release_policy),'approved tester may start a license purchase while production gate stays closed');
+ result:=public.vq_google_play_billing_v1('context',outsider);
+ PERFORM public.assert_true(result->>'mode'='production' AND result->>'purchasesEnabled'='false','ordinary user cannot use test-run purchase readiness');
+ PERFORM public.assert_google_test_denied(tester,'approval without Google receipt');
+ caught:=false;
+ BEGIN UPDATE google_play_billing.test_access_policy SET expires_at=approved_at+interval '25 hours';
+ EXCEPTION WHEN check_violation THEN caught:=true; END;
+ PERFORM public.assert_true(caught,'global approval cannot exceed 24 hours');
+ caught:=false;
+ BEGIN UPDATE google_play_billing.test_access_accounts SET expires_at=approved_at+interval '25 hours' WHERE user_id=tester;
+ EXCEPTION WHEN check_violation THEN caught:=true; END;
+ PERFORM public.assert_true(caught,'account approval cannot exceed 24 hours');
+
+ result:=public.vq_google_play_billing_v1('claim',tester,token,'general_premium_monthly_google',NULL,NULL,seal);lease:=(result->>'leaseId')::uuid;
+ receipt:=jsonb_build_object('decision','pending','reason','payment_pending','productId','general_premium_monthly_google',
+  'environment','test','accountBinding',binding,'observedAt',clock_timestamp(),'tokenEnvelope',envelope);
+ result:=public.vq_google_play_billing_v1('commit',tester,token,'general_premium_monthly_google',lease,receipt,seal);
+ PERFORM public.assert_true(result->>'ok'='true','pending test receipt can be stored without a grant');
+ PERFORM public.assert_google_test_denied(tester,'pending license payment');
+ result:=public.vq_google_play_billing_v1('claim',tester,token,'general_premium_monthly_google',NULL,NULL,seal);lease:=(result->>'leaseId')::uuid;
+ receipt:=receipt||jsonb_build_object('decision','verified','reason','paid','periodStart',clock_timestamp()-interval '1 minute',
+  'periodEnd',clock_timestamp()+interval '5 minutes','orderId','GPA.license-fixture-order-1','observedAt',clock_timestamp(),'acknowledged',false,'autoRenew',true);
+ result:=public.vq_google_play_billing_v1('commit',tester,token,'general_premium_monthly_google',lease,receipt,seal);
+ PERFORM public.assert_true(result->>'durablyCommitted'='true','provider-verified test receipt is durable');
+ PERFORM public.assert_google_test_denied(tester,'unacknowledged license purchase');
+ result:=public.vq_google_play_billing_v1('acknowledged',tester,token,'general_premium_monthly_google',lease,NULL,seal);
+ PERFORM public.assert_true(result->>'active'='true' AND google_play_billing.test_entitlement_check_v1(tester)
+  AND NOT google_play_billing.entitlement_check_v1(tester),'only isolated test branch opens after durable acknowledgment');
+ result:=public.vq_general_premium_question_index_v1(tester,5);
+ PERFORM public.assert_true(result->>'ok'='true' AND result->>'count'='1','real protected index accepts verified license tester');
+ result:=public.vq_general_premium_localized_action_v1(tester,'get','en','gq-license-fixture-0001');
+ PERFORM public.assert_true(result->>'ok'='true' AND result#>>'{question,question}'='Which fixture option is second?'
+  AND NOT result->'question' ? 'correct_index','real localized reader opens content without exposing answers');
+ result:=public.vq_general_premium_localized_action_v1(tester,'answer','en','gq-license-fixture-0001',1);
+ PERFORM public.assert_true(result->>'ok'='true' AND result->>'is_correct'='true','real protected answer RPC accepts verified license tester');
+ result:=public.vq_general_premium_localized_action_v1(tester,'get','fr','gq-license-fixture-0001');
+ PERFORM public.assert_true(result->>'reason'='language_content_unavailable','test membership cannot bypass translation approval');
+ PERFORM public.assert_google_test_denied(outsider,'receipt belongs to another auth UUID');
+ UPDATE general_content.fixture_content_signoffs SET approved=false;
+ result:=public.vq_general_premium_question_read_v1(tester,'gq-license-fixture-0001');
+ PERFORM public.assert_true(result->>'reason'='content_not_available','test membership cannot bypass editorial approval');
+ UPDATE general_content.fixture_content_signoffs SET approved=true;
+ SELECT provider_checked_at,period_end INTO original_observed,original_end FROM google_play_billing.purchases WHERE token_hash=token;
+
+ UPDATE google_play_billing.test_access_accounts SET expires_at=statement_timestamp()-interval '1 second' WHERE user_id=tester;
+ PERFORM public.assert_google_test_denied(tester,'account approval expiry');
+ result:=public.vq_google_play_billing_v1('context',tester);
+ PERFORM public.assert_true(result->>'purchasesEnabled'='false','expired approval also closes new purchase context');
+ UPDATE google_play_billing.test_access_accounts SET expires_at=starts+interval '1 hour' WHERE user_id=tester;
+ UPDATE google_play_billing.test_access_policy SET expires_at=statement_timestamp()-interval '1 second';
+ PERFORM public.assert_google_test_denied(tester,'run approval expiry');
+ UPDATE google_play_billing.test_access_policy SET expires_at=starts+interval '2 hours';
+ UPDATE google_play_billing.test_access_accounts SET revoked_at=clock_timestamp() WHERE user_id=tester;
+ PERFORM public.assert_google_test_denied(tester,'explicit test-account revocation');
+ UPDATE google_play_billing.test_access_accounts SET revoked_at=NULL WHERE user_id=tester;
+ UPDATE google_play_billing.test_access_policy SET run_id='ffffffff-ffff-4fff-8fff-ffffffffffff';
+ PERFORM public.assert_google_test_denied(tester,'new run cannot reuse old account approval');
+ UPDATE google_play_billing.test_access_policy SET run_id=run,catalog_sha256=repeat('f',64);
+ PERFORM public.assert_google_test_denied(tester,'catalog approval mismatch');
+ UPDATE google_play_billing.test_access_policy SET catalog_sha256=seal,enabled=false;
+ PERFORM public.assert_google_test_denied(tester,'test-access kill switch');
+ UPDATE google_play_billing.test_access_policy SET enabled=true;
+ UPDATE google_play_billing.test_accounts SET expires_at=statement_timestamp()-interval '1 second' WHERE user_id=tester;
+ PERFORM public.assert_google_test_denied(tester,'license allowlist expiry');
+ UPDATE google_play_billing.test_accounts SET expires_at=clock_timestamp()+interval '1 hour' WHERE user_id=tester;
+
+ UPDATE auth.users SET email_confirmed_at=NULL WHERE id=tester;
+ PERFORM public.assert_google_test_denied(tester,'unconfirmed auth identity');
+ UPDATE auth.users SET email_confirmed_at=starts,is_anonymous=true WHERE id=tester;
+ PERFORM public.assert_google_test_denied(tester,'anonymous auth identity');
+ UPDATE auth.users SET is_anonymous=false,banned_until=clock_timestamp()+interval '1 hour' WHERE id=tester;
+ PERFORM public.assert_google_test_denied(tester,'banned auth identity');
+ UPDATE auth.users SET banned_until=NULL,deleted_at=clock_timestamp() WHERE id=tester;
+ PERFORM public.assert_google_test_denied(tester,'soft-deleted auth identity');
+ UPDATE auth.users SET deleted_at=NULL WHERE id=tester;
+ UPDATE google_play_billing.purchases SET provider_checked_at=statement_timestamp()-interval '6 minutes' WHERE token_hash=token;
+ PERFORM public.assert_google_test_denied(tester,'stale provider observation');
+ UPDATE google_play_billing.purchases SET provider_checked_at=starts-interval '1 second' WHERE token_hash=token;
+ PERFORM public.assert_google_test_denied(tester,'receipt predates the reviewed test approval');
+ UPDATE google_play_billing.purchases SET provider_checked_at=original_observed,period_end=statement_timestamp()-interval '1 second' WHERE token_hash=token;
+ PERFORM public.assert_google_test_denied(tester,'Google test period expired');
+ UPDATE google_play_billing.purchases SET period_end=original_end,environment='production' WHERE token_hash=token;
+ PERFORM public.assert_google_test_denied(tester,'production receipt cannot masquerade as license evidence');
+ UPDATE google_play_billing.purchases SET environment='test' WHERE token_hash=token;
+ DELETE FROM google_play_billing.account_bindings WHERE owner_id=tester;
+ PERFORM public.assert_google_test_denied(tester,'missing server account binding');
+ PERFORM public.vq_google_play_billing_v1('bind',tester,NULL,NULL,NULL,jsonb_build_object('accountBinding',binding));
+ UPDATE google_play_billing.release_policy SET worker_enabled=false;
+ PERFORM public.assert_google_test_denied(tester,'maintenance worker disabled');
+ UPDATE google_play_billing.release_policy SET worker_enabled=true,test_enabled=false;
+ PERFORM public.assert_google_test_denied(tester,'license billing mode disabled');
+ UPDATE google_play_billing.release_policy SET test_enabled=true;
+ UPDATE google_play_billing.reconciliation_state SET last_completed_at=statement_timestamp()-interval '6 minutes';
+ PERFORM public.assert_google_test_denied(tester,'refund reconciliation stale');
+ UPDATE google_play_billing.reconciliation_state SET last_completed_at=clock_timestamp();
+ UPDATE general_content.release_control SET enabled=false;
+ PERFORM public.assert_google_test_denied(tester,'shared publication gate closed');
+ UPDATE general_content.release_control SET enabled=true;
+ UPDATE general_billing.release_control SET enabled=false;
+ PERFORM public.assert_google_test_denied(tester,'shared billing gate closed');
+ UPDATE general_billing.release_control SET enabled=true;
+ PERFORM public.assert_true(google_play_billing.test_entitlement_check_v1(tester),'valid independent test conditions can recover after temporary denial');
+
+ result:=public.vq_google_play_billing_v1('worker_claim',tester,token,'general_premium_monthly_google',NULL,NULL,seal);lease:=(result->>'leaseId')::uuid;
+ result:=public.vq_google_play_billing_v1('worker_commit',tester,token,'general_premium_monthly_google',lease,
+  receipt||jsonb_build_object('decision','revoked','reason','subscription_not_current','observedAt',clock_timestamp()),seal);
+ PERFORM public.assert_true(result->>'ok'='true','provider revocation stored');
+ PERFORM public.assert_google_test_denied(tester,'provider revoked license subscription');
+ result:=public.vq_google_play_billing_v1('worker_claim',tester,token,'general_premium_monthly_google',NULL,NULL,seal);lease:=(result->>'leaseId')::uuid;
+ receipt:=receipt||jsonb_build_object('acknowledged',true,'observedAt',clock_timestamp());
+ PERFORM public.vq_google_play_billing_v1('worker_commit',tester,token,'general_premium_monthly_google',lease,receipt,seal);
+ PERFORM public.vq_google_play_billing_v1('worker_acknowledged',tester,token,'general_premium_monthly_google',lease,NULL,seal);
+ PERFORM public.assert_true(google_play_billing.test_entitlement_check_v1(tester),'fresh valid provider restoration reopens only approved test access');
+ PERFORM public.vq_google_play_fence_order_v1('GPA.license-fixture-order-1',token,'chargeback');
+ PERFORM public.assert_google_test_denied(tester,'exact-order refund fence');
+ result:=public.vq_google_play_billing_v1('worker_claim',tester,token,'general_premium_monthly_google',NULL,NULL,seal);lease:=(result->>'leaseId')::uuid;
+ receipt:=receipt||jsonb_build_object('orderId','GPA.license-fixture-order-2','observedAt',clock_timestamp());
+ PERFORM public.vq_google_play_billing_v1('worker_commit',tester,token,'general_premium_monthly_google',lease,receipt,seal);
+ PERFORM public.vq_google_play_billing_v1('worker_acknowledged',tester,token,'general_premium_monthly_google',lease,NULL,seal);
+ PERFORM public.assert_true(google_play_billing.test_entitlement_check_v1(tester),'different current provider renewal is distinct from refunded old order');
+ INSERT INTO google_play_billing.token_fences(token_hash,replaced_by_token_hash,owner_id,environment)
+  VALUES(token,repeat('a2',32),tester,'test');
+ PERFORM public.assert_google_test_denied(tester,'replaced license token tombstone');
+ PERFORM public.assert_true(NOT google_play_billing.entitlement_check_v1(tester)
+  AND (SELECT NOT enabled FROM google_play_billing.release_policy)
+  AND general_billing.live_general_entitlement_check_v1(stripe),'test lifecycle never enables production or disables existing Stripe membership');
+ PERFORM public.assert_true(before_body=(SELECT prosrc FROM pg_proc WHERE oid='general_billing.live_stripe_general_entitlement_check_v1(uuid)'::regprocedure)
+  AND production_body=(SELECT prosrc FROM pg_proc WHERE oid='google_play_billing.entitlement_check_v1(uuid)'::regprocedure),'production and Stripe definitions remain byte-identical after test lifecycle');
+ RAISE NOTICE 'PASS: default-off 24h test approval, UUID/auth binding, actual protected list/get/answer, acknowledgment, expiry, revocation/refund/replacement, and unchanged production/Stripe predicates';
+END $test_access_fixture$;
 ROLLBACK;
