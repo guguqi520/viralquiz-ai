@@ -13,6 +13,7 @@ function unitsFor(id){return typeof content?.getUnits==="function"?content.getUn
 function unitFor(id){return typeof content?.getUnit==="function"?content.getUnit(id,locale()):null}
 function unitStats(id){return overview?.units?.find(x=>x.id===id)||null}
 function unitSupported(unit){return !!unit&&Array.isArray(unit.practiceLocales)&&unit.practiceLocales.includes(locale())}
+function ongoingPracticeAvailable(unit){return unitSupported(unit)&&overview?.capabilities?.unit_practice===true&&unitStats(unit.id)?.practice_available===true}
 function setTrackLocation(id,unitId=null){
  try{const url=new URL(location.href);url.searchParams.set("track",id);if(unitId)url.searchParams.set("unit",unitId);else url.searchParams.delete("unit");history.replaceState(null,"",url.href)}catch{}
 }
@@ -34,6 +35,7 @@ function handleError(err){
  }
  if(reason==="unit_locale_unavailable")status("unitLanguages");
  else if(reason==="unit_content_unavailable")status("unitUnavailable");
+ else if(reason==="practice_content_unavailable")status("ongoingUnavailable");
  else if(["track_content_unavailable","no_review_due"].includes(reason))status("notEnough");
  else if(reason==="language_content_unavailable")status("languageUnavailable");
  else if(reason==="rate_limited")status("slowDown");
@@ -164,7 +166,20 @@ function appendUnitPractice(w,unit){
   action.disabled=!!stats&&available<5;card.append(action);rounds.append(card);
  }section.append(rounds);
  const review=button(t("reviewUnit"),()=>start(unit.trackId,"review",unit.id));review.disabled=!!stats&&count(stats.due_count)===0;
- section.append(review);w.append(section);
+ section.append(review);w.append(section);appendOngoingPractice(w,unit);
+}
+function appendOngoingPractice(w,unit){
+ if(!unitSupported(unit)||overview?.capabilities?.unit_practice!==true)return;
+ const stats=unitStats(unit.id);if(!stats)return;
+ const section=node("section",undefined,"practice-actions ongoing-practice");
+ section.append(node("h3",t("ongoingTitle")));
+ if(!ongoingPracticeAvailable(unit)){
+  section.append(node("p",t("ongoingUnavailable"),"small-note"));w.append(section);return;
+ }
+ const repeat=stats.practice_fresh_available===false;
+ section.append(node("p",t(repeat?"ongoingExhausted":"ongoingNote"),repeat?"repeat-notice":"small-note"));
+ section.append(button(t(repeat?"repeatOngoing":"continueOngoing"),()=>start(unit.trackId,"practice",unit.id),""));
+ w.append(section);
 }
 function appendSavedResult(parent,title,result){
  if(!result)return;
@@ -175,10 +190,11 @@ function appendSavedResult(parent,title,result){
  parent.append(box);
 }
 function appendUnitResults(w,unit){
- const stats=unitStats(unit.id);if(!stats?.last_guided&&!stats?.last_checkpoint)return;
+ const stats=unitStats(unit.id);if(!stats?.last_guided&&!stats?.last_checkpoint&&!stats?.last_practice)return;
  const section=node("section",undefined,"unit-results");section.append(node("h3",t("savedUnitResults")));
  if(stats.completed)section.append(node("p",t("unitCompleted"),"unit-completion"));
  const rows=node("div",undefined,"unit-result-grid");appendSavedResult(rows,"lastGuided",stats.last_guided);appendSavedResult(rows,"lastCheckpoint",stats.last_checkpoint);
+ appendSavedResult(rows,"lastOngoing",stats.last_practice);
  if(stats.first_checkpoint&&stats.last_checkpoint?.session_id!==stats.first_checkpoint.session_id)appendSavedResult(rows,"firstCheckpoint",stats.first_checkpoint);
  section.append(rows,node("p",t("unitResultContext"),"small-note"));w.append(section);
 }
@@ -197,14 +213,24 @@ async function start(track,mode,unitId=null){
  const unit=unitId?unitFor(unitId):null;
  if(unitId&&(!unit||unit.trackId!==track))return;
  if(unit&&!unitSupported(unit)){status("unitLanguages");return}
+ if(mode==="practice"&&(!unit||!ongoingPracticeAvailable(unit))){status("ongoingUnavailable");return}
  if(!api.hasSession()){selected=track;selectedUnit=unitId;showAccess();status("");$("training-access").scrollIntoView?.({behavior:"instant",block:"center"});return}
  busy=true;const run=++epoch;status("starting");
  try{
   const data=await api.request("start",{track,mode,locale:locale(),request_id:crypto.randomUUID(),...(unitId?{unit_id:unitId}:{})});if(run!==epoch)return;
   if(unitId&&data.session?.unit_id!==unitId)throw new Error("unit_content_unavailable");
+  if(mode==="practice"&&(data.session?.mode!==mode||data.session?.track!==track||data.session?.locale!==locale()
+   ||!Array.isArray(data.session?.question_ids)||data.session.question_ids.length!==5))throw new Error("practice_content_unavailable");
   session=data.session;selected=track;selectedUnit=session.unit_id||null;sessionGrades=[];step=count(session.answered_count);busy=false;
   await loadQuestion();
- }catch(err){if(run===epoch){busy=false;handleError(err)}}finally{if(run===epoch)busy=false}
+ }catch(err){if(run===epoch){
+  busy=false;
+  if(mode==="practice"&&err?.message==="practice_content_unavailable"){
+   const stale=unitStats(unitId);if(stale)stale.practice_available=false;
+   openTrack(track,null,unitId,false);
+  }
+  handleError(err);
+ }}finally{if(run===epoch)busy=false}
 }
 async function resume(active){
  if(busy)return;
@@ -219,17 +245,26 @@ async function loadQuestion(){
   session=data.session||session;
   if(data.question?.locale!==locale()||!Array.isArray(data.question?.options)||data.question.options.length!==4)throw new Error("language_content_unavailable");
   question=data;busy=false;renderQuestion();focusWorkspace();
- }catch(err){if(run===epoch){busy=false;handleError(err);if(session)recovery(w)}}finally{if(run===epoch)busy=false}
+ }catch(err){if(run===epoch){busy=false;handleError(err);if(session)recoverSessionError(err,w)}}finally{if(run===epoch)busy=false}
 }
 function recovery(w){w.replaceChildren(node("p",t("connectionError")),button(t("reloadSaved"),()=>loadQuestion()));}
+function recoverSessionError(err,w){
+ if(err?.message==="practice_content_unavailable"&&session?.mode==="practice"&&session.unit_id){
+  const track=session.track,unitId=session.unit_id,stale=unitStats(unitId);
+  if(stale)stale.practice_available=false;
+  openTrack(track,null,unitId,false);status("ongoingUnavailable");return;
+ }
+ recovery(w);
+}
 function renderQuestion(){
  if(!question||!session)return;
  const w=workspace(),q=question.question;w.replaceChildren();
- const track=content.getTrack(session.track,locale());heading(w,track.title,t(session.mode==="checkpoint"?"checkpoint":session.mode==="review"?"review":"practice"));
+ const track=content.getTrack(session.track,locale());heading(w,track.title,t(session.mode==="checkpoint"?"checkpoint":session.mode==="review"?"review":session.mode==="practice"?"ongoingTitle":"practice"));
  const unit=session.unit_id?unitFor(session.unit_id):null;
  if(unit){w.append(node("h3",t("unitLabel",{number:unit.sequence,title:unit.title}),"active-unit-title"));
   w.append(node("p",t("unitRoundRecord",{fresh:count(session.fresh_count),repeat:count(session.repeat_count)}),"round-exposure"));}
  const top=node("div",undefined,"question-top");top.append(node("span",t("questionCount",{current:step+1,total:session.question_ids.length})),node("span",t("untimed")));w.append(top);
+ if(session.mode==="practice"&&typeof question.first_exposure==="boolean")w.append(node("p",t(question.first_exposure?"ongoingNewQuestion":"ongoingRepeatQuestion"),"round-exposure"));
  w.append(node("p",q.question,"training-question"));
  const confidence=node("label",undefined,"confidence"),input=node("input");input.type="checkbox";input.id="training-unsure";confidence.append(input,node("span",t("unsure")));w.append(confidence);
  const options=node("div",undefined,"answers");options.id="training-options";
@@ -249,7 +284,7 @@ async function showHint(){
   question.hints_used=result.hints_used;question.revealed_hints??=[];question.revealed_hints.push(result.hint);
   $("training-hints").append(node("p",result.hint));setQuestionBusy(false);
   const b=$("training-hint-button");if(b){b.textContent=t("hint",{count:count(question.hints_used)+1});b.hidden=count(question.hints_used)>=3}
- }catch(err){if(run===epoch){busy=false;handleError(err);if(session)recovery(workspace())}}
+ }catch(err){if(run===epoch){busy=false;handleError(err);if(session)recoverSessionError(err,workspace())}}
 }
 async function answer(index,unsure){
  if(busy||!session||!question||question.answer)return;
@@ -257,7 +292,7 @@ async function answer(index,unsure){
  try{
   const grade=await api.request("answer",{session_id:session.id,question_id:question.question.question_id,selected_index:index,confidence:unsure?"unsure":"sure"});if(run!==epoch)return;
   question.answer=grade;session=grade.session||session;sessionGrades.push(grade);busy=false;showGrade(grade);
- }catch(err){if(run===epoch){busy=false;handleError(err);if(session)recovery(workspace())}}
+ }catch(err){if(run===epoch){busy=false;handleError(err);if(session)recoverSessionError(err,workspace())}}
 }
 function showGrade(grade){
  for(const [i,b] of Array.from($("training-options").children).entries()){b.disabled=true;if(i===grade.correct_index)b.classList.add("correct")}
@@ -292,6 +327,7 @@ async function complete(){
   const next=unitsFor(unit.trackId).find(item=>item.sequence===unit.sequence+1);
   if(finished.mode==="checkpoint"&&next)actions.append(button(t("nextUnit"),()=>openTrack(unit.trackId,null,next.id),""));
   actions.append(button(t("backToUnit"),()=>openTrack(unit.trackId,null,unit.id)));w.append(actions,node("p",t("unitCompletionNote"),"small-note"));
+  appendOngoingPractice(w,unit);
  }else w.append(node("p",t("keepLearning"),"muted"),button(t("backToTrack"),()=>openMixedTrack(finished.track)));
  w.append(link(t("timed"),"premium-library.html"));focusWorkspace();
 }

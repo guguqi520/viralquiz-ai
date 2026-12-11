@@ -6,6 +6,8 @@ on:
       - 'training*'
       - 'curated_training_review.py'
       - 'tests/test_curated_training_review.py'
+      - 'curated_practice_review.py'
+      - 'tests/test_curated_practice_review.py'
       - 'premium-library.*'
       - 'premium-curriculum.html'
       - 'premium-learning-copy.js'
@@ -22,6 +24,8 @@ on:
       - 'training*'
       - 'curated_training_review.py'
       - 'tests/test_curated_training_review.py'
+      - 'curated_practice_review.py'
+      - 'tests/test_curated_practice_review.py'
       - 'premium-library.*'
       - 'premium-curriculum.html'
       - 'premium-learning-copy.js'
@@ -66,8 +70,8 @@ jobs:
           deno-version: v2.9.9
       - name: Verify learning content, browser state and session access
         run: |
-          python -m unittest tests.test_curated_training_review -v
-          node --test tests/training_content_test.cjs tests/premium_training_edge_test.mjs tests/premium_training_course_contract_test.mjs
+          python -m unittest tests.test_curated_training_review tests.test_curated_practice_review -v
+          node --test tests/training_content_test.cjs tests/premium_training_edge_test.mjs tests/premium_training_course_contract_test.mjs tests/premium_training_practice_edge_test.mjs
           node tests/training_api_test.cjs
           node tests/training_ui_test.cjs
           node tests/premium_learning_modes_test.cjs
@@ -83,6 +87,6 @@ jobs:
           PGUSER: postgres
           PGPASSWORD: postgres
           PGDATABASE: training_fixture
-        run: psql -v ON_ERROR_STOP=1 -f tests/premium_training_all_tracks_db_fixture.sql
+        run: psql -v ON_ERROR_STOP=1 -f tests/premium_training_practice_db_fixture.sql
       - name: Build the public site without private question data
         run: python build_site.py build --output _site --commit "$(git rev-parse HEAD)" --version 3.6

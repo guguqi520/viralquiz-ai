@@ -30,7 +30,8 @@ export function validateTrainingRequest(raw:unknown):{action:TrainingAction;payl
  switch(raw.action){
   case "overview":valid=exact(raw,["action","locale"])&&choice(raw.locale,LOCALES);break;
   case "start":valid=exact(raw,["action","track","mode","locale","request_id",...Object.hasOwn(raw,"unit_id")?["unit_id"]:[]])
-   &&choice(raw.track,TRACKS)&&choice(raw.mode,["learn","checkpoint","review"])
+   &&choice(raw.track,TRACKS)&&choice(raw.mode,["learn","checkpoint","review","practice"])
+   &&(raw.mode!=="practice"||Object.hasOwn(raw,"unit_id"))
    &&choice(raw.locale,LOCALES)&&id(raw.request_id)
    &&(!Object.hasOwn(raw,"unit_id")||choice(raw.unit_id,UNITS));break;
   case "get":valid=exact(raw,keys)&&id(raw.session_id)&&question(raw.question_id);break;
@@ -70,7 +71,7 @@ export async function handleTrainingRequest(req:Request,deps:TrainingDependencie
   if(result.ok===true)return reply(200,"ok",result);
   const reason=typeof result.reason==="string"?result.reason:"training_unavailable";
   const status=reason==="rate_limited"?429:reason==="invalid_request"?400:
-   ["track_content_unavailable","unit_content_unavailable","unit_locale_unavailable","language_content_unavailable","session_expired","session_replaced","content_changed","answer_conflict","request_conflict","question_order","hint_order"].includes(reason)?409:
+   ["practice_content_unavailable","track_content_unavailable","unit_content_unavailable","unit_locale_unavailable","language_content_unavailable","session_expired","session_replaced","content_changed","answer_conflict","request_conflict","question_order","hint_order"].includes(reason)?409:
    reason==="session_not_available"?404:503;
   return reply(["entitlement_not_available","content_not_available","hints_disabled","verified_email_required","server_only"].includes(reason)?403:status,reason,result);
  }catch{return reply(503,"training_unavailable");}

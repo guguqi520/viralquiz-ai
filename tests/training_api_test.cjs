@@ -90,5 +90,13 @@ function fixture(handler,{session=old}={}){
  assert.equal(successful.writes.length,0,"Successful progress responses are not persisted in browser storage");
  await assert.rejects(successful.api.request("delete_everything"),/invalid_request/);
  assert.equal(successful.calls.length,2);
+ const practiceParams={track:"logic",mode:"practice",locale:"zh-CN",request_id:"00000000-0000-4000-8000-000000000001",unit_id:"logic-ordering"};
+ const practice=fixture(async()=>response(200,{ok:true,session:{id:"synthetic-practice",mode:"practice",unit_id:"logic-ordering"}}));
+ await practice.api.request("start",practiceParams);
+ assert.deepEqual(practice.calls[0].body,{...practiceParams,action:"start"},"The existing transport preserves the additive unit-practice request without a new endpoint");
+ assert.equal(practice.writes.length,0,"Practice does not add a browser progress cache");
+ const practiceDenied=fixture(async()=>response(401,{ok:false,reason:"login_required"}));
+ await assert.rejects(practiceDenied.api.request("start",practiceParams),/login_required/);
+ assert.equal(practiceDenied.calls.length,1,"A practice start remains a non-replayed write");
  console.log("PASS: training read-only refresh, no write replay, owner/lifecycle guards, bounded renewal and no browser progress cache.");
 })().catch(error=>{console.error(error);process.exitCode=1;});
