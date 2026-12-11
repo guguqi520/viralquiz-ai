@@ -5,7 +5,9 @@
 This continuation improves the Android purchase client and Google Play backend.
 It does not activate native production or license-test purchases, submit an app
 to Google Play, or establish real billing acceptance. The owner created the
-dedicated Cloud project during this continuation; its connection remains pending.
+dedicated Cloud project during this continuation and completed the authenticated
+RTDN transport resources. Server configuration import, actual notification
+delivery and maintenance connection remain pending.
 
 At preparation time the deployed Google billing function was version 1, with all
 12 TypeScript files matching main commit
@@ -111,7 +113,7 @@ documented in [Cloud Scheduler setup](google-play-cloud-scheduler-20261211.md).
 The older extension/scheduler SQL files are historical fixtures and must not be
 installed into this project.
 
-## Cloud project created; connection still required
+## Cloud project and RTDN transport completed; server import pending
 
 The available browser returned HTTP 403 / “Site Unavailable” for the Google Cloud
 project-creation page, including one reload. No login form was available in that browser. The agent did not create a
@@ -131,11 +133,39 @@ submission because it referenced a prior incorrect checkbox state. A fresh full
 permission-panel read confirmed the corrected values before the subsequent
 submission succeeded. The incorrect publishing selection was never submitted.
 
-The reviewed RTDN bootstrap script is prepared for the owner's Cloud Shell.
-Actual topic/subscription creation, server credential provisioning and transport
-acceptance remain outstanding.
-Secret keys belong in the server secret store and must not be pasted into chat
-or committed to this repository.
+The owner's later Cloud Shell screenshot confirms successful RTDN setup with
+`RTDN_TRANSPORT_READY`. The topic is
+`projects/viralquiz-517414/topics/viralquiz-play-rtdn`; the subscription is
+`projects/viralquiz-517414/subscriptions/viralquiz-play-rtdn-push`. The push
+identity is `viralquiz-rtdn-push@viralquiz-517414.iam.gserviceaccount.com`, subject
+`115245012404501665509`. The endpoint and OIDC audience both equal
+`https://trfnodkchvztuomvvtkm.supabase.co/functions/v1/google-play-billing/rtdn`.
+The subscription uses wrapped messages, seven-day retention and no inactivity
+expiry, and the setup verified the required resource-scoped IAM bindings.
+
+That receipt records `playTopicConfiguredByThisScript=false`,
+`testMessageSent=false` and `paymentEnabled=false`. Cloud transport readiness
+therefore does not establish Edge delivery or payment acceptance. The latest
+Supabase secrets listing/search still returned no `GOOGLE_PLAY_` names; no secret
+values were read. Play topic registration, an accepted test notification and
+Cloud Scheduler operation remain outstanding.
+
+The prepared [private configuration script](../tools/google_play_prepare_secrets.py)
+has not yet been run by the owner or imported. It is intended to create at most
+one API credential plus independent stable HMAC/AES values in an owner-only
+Cloud Shell directory, reusing validated existing material on retries. It writes
+`~/viralquiz-google-play-private/viralquiz-google-play-secrets.txt` with 13 names
+and prints only a non-secret receipt; it performs no upload.
+
+After review, the owner runs the pinned script and bulk-pastes the complete
+private file into the Supabase Secrets **Name** field, **not Value**. Preserve its
+quoting and JSON-escaped private-key `\n` sequences. The import sets only
+`GOOGLE_PLAY_RTDN_ENABLED=true`; production billing, test mode and both
+reconciliation flags remain false. Verify 13 entries and the save confirmation
+without sharing their values. Do not send the file or keys to chat or commit them;
+preserve the private directory and reuse it on retries. The
+[setup runbook](google-play-cloud-setup-20261211.md#5-pending-owner-run-private-preparation-and-supabase-import)
+contains the exact pending preparation/import sequence.
 
 After connection, the remaining acceptance work is a real Play license-test
 purchase, restoration, expiry/renewal/refund lifecycle checks and an approved
