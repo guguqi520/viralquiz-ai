@@ -2,10 +2,11 @@
 
 ## Status and reason for this connection
 
-This is the prepared replacement for the database HTTP scheduler. No Google
-Cloud project, service account or Scheduler job has been created by this work.
-The project-creation page returned HTTP 403 in the available browser on
-11 December 2026. Source tests are not delivery or payment evidence.
+This is the prepared replacement for the database HTTP scheduler. The owner
+created project `viralquiz-517414` (number `638354274936`) in their browser on
+11 December 2026. No service account or Scheduler job is yet verified. The agent
+browser returned HTTP 403 on project creation. Source tests are not delivery or
+payment evidence.
 
 The earlier pg_cron/pg_net prerequisite could not close its effective ACLs on
 the managed Supabase database. Its transaction guard aborted installation.
@@ -55,9 +56,8 @@ gcloud projects describe "$VQ_PROJECT_ID" \
   --format='yaml(projectId,projectNumber,name,lifecycleState)'
 
 gcloud services enable cloudscheduler.googleapis.com --project="$VQ_PROJECT_ID"
-gcloud iam service-accounts create viralquiz-reconcile \
-  --display-name='ViralQuiz Google Play reconciliation' \
-  --project="$VQ_PROJECT_ID"
+# The main bootstrap prepares viralquiz-reconcile. Inspect that identity;
+# do not create a duplicate or silently replace it.
 
 VQ_SCHEDULER_SA="viralquiz-reconcile@${VQ_PROJECT_ID}.iam.gserviceaccount.com"
 VQ_RECONCILE_URL='https://trfnodkchvztuomvvtkm.supabase.co/functions/v1/google-play-billing/reconcile'

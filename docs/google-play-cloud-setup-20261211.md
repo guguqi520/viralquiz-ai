@@ -1,19 +1,15 @@
-# ViralQuiz Google Play Cloud setup — prepared, not executed
+# ViralQuiz Google Play Cloud setup — project created, connection pending
 
-**Latest continuation:** the project-creation page again returned HTTP 403 on
-11 December 2026. No Cloud resources were created. The live catalog is already
-sealed with the reviewed IDs. The earlier pg_cron/pg_net installation proposal
-is blocked by managed-platform ownership and was fully rolled back; use the
-separate [Cloud Scheduler OIDC setup](google-play-cloud-scheduler-20261211.md)
-for maintenance. That optional implementation does not create a Cloud job or
-open payment gates by itself.
+**Current state:** the owner created the dedicated `ViralQuiz` project in their
+own browser. A screenshot at 22:34 on 11 December 2026 (Australia/Perth) confirms
+project ID `viralquiz-517414` and project number `638354274936`. Do not create a
+second project. API, service-account, RTDN and Scheduler setup are not yet verified.
 
-The user confirmed on 11 December 2026 that there is no existing Google Cloud
-project and requested preparation of a dedicated ViralQuiz project. The Cloud
-project-creation page returned HTTP 403 / Site Unavailable in the agent browser.
-No project, API, service account, key, topic, subscription or Cloud IAM binding
-was created through that attempt. The following staged Cloud Shell commands are
-for the account owner to review and run; they are not a completion record.
+The agent browser returned HTTP 403 at the project-creation page, so the owner
+will run the prepared Cloud Shell connection commands below. The live catalog is
+already sealed with the reviewed IDs. The earlier pg_cron/pg_net proposal was
+fully rolled back because of managed-platform ownership; use the separate
+[Cloud Scheduler OIDC setup](google-play-cloud-scheduler-20261211.md) for maintenance.
 
 The Play app is `com.playviralquiz.mobile`. Its three real products are ACTIVE
 for internal license testing, while production remains unpublished and native
@@ -28,57 +24,70 @@ release gate or send a test notification. If Google requires a billing-account
 association or rejects an action, stop at that step and review the exact request.
 Do not substitute a different existing project without reviewing its resources.
 
-## 1. Create the dedicated project
+## 1. Open Cloud Shell in the confirmed project
 
-Open Cloud Shell while signed into the company account that should own the
-project. Run the phases in the same shell. Choose a globally unique project ID
-with 6–30 lowercase letters, digits or hyphens, starting with a letter and ending
-with a letter or digit. This prompt deliberately does not invent an existing
-project ID.
+Open Cloud Shell from the owner's `ViralQuiz` dashboard. The batch below checks
+the actual project number before changing that project. It enables the API
+services and creates three dedicated service accounts when absent. Repeating it
+lists and inspects the existing accounts instead of inventing a new project.
+
+## 2. Prepare the APIs and three separate identities
+
+Every command names the confirmed project explicitly. The IAM API supports
+service-account administration; the other APIs support receipt verification and
+purchase notifications. The scheduler identity can be prepared without creating
+a paid Scheduler job. No service-account key is created or printed.
 
 ```bash
+(
 set -euo pipefail
-read -r -p 'New ViralQuiz Google Cloud project ID: ' VQ_PROJECT_ID
-if [[ ! "$VQ_PROJECT_ID" =~ ^[a-z][a-z0-9-]{4,28}[a-z0-9]$ ]]; then
-  printf 'Invalid project ID; stop and choose a valid ID.\n' >&2
-  exit 1
-fi
-export VQ_PROJECT_ID
-gcloud projects create "$VQ_PROJECT_ID" --name='ViralQuiz Play'
-gcloud projects describe "$VQ_PROJECT_ID" --format='yaml(projectId,projectNumber,name,lifecycleState)'
+VQ_PROJECT_ID='viralquiz-517414'
+VQ_PROJECT_NUMBER="$(gcloud projects describe "$VQ_PROJECT_ID" --format='value(projectNumber)')"
+test "$VQ_PROJECT_NUMBER" = '638354274936'
+
+gcloud services enable androidpublisher.googleapis.com pubsub.googleapis.com iam.googleapis.com \
+  --project="$VQ_PROJECT_ID"
+
+for VQ_SA_NAME in viralquiz-play-api viralquiz-rtdn-push viralquiz-reconcile; do
+  VQ_SA_EMAIL="${VQ_SA_NAME}@${VQ_PROJECT_ID}.iam.gserviceaccount.com"
+  VQ_SA_FOUND="$(gcloud iam service-accounts list --project="$VQ_PROJECT_ID" \
+    --filter="email=$VQ_SA_EMAIL" --format='value(email)')"
+  if [ -z "$VQ_SA_FOUND" ]; then
+    gcloud iam service-accounts create "$VQ_SA_NAME" \
+      --display-name="ViralQuiz ${VQ_SA_NAME}" --project="$VQ_PROJECT_ID" \
+      --format='yaml(email,uniqueId,disabled)'
+  else
+    test "$VQ_SA_FOUND" = "$VQ_SA_EMAIL"
+    gcloud iam service-accounts describe "$VQ_SA_EMAIL" \
+      --project="$VQ_PROJECT_ID" --format='yaml(email,uniqueId,disabled)'
+  fi
+done
+
+gcloud services list --enabled --project="$VQ_PROJECT_ID" \
+  --filter='config.name=androidpublisher.googleapis.com OR config.name=pubsub.googleapis.com OR config.name=iam.googleapis.com' \
+  --format='value(config.name)'
+)
 ```
 
-An ID-already-used error is not permission to continue against that project.
-Select another ID and repeat this phase. Organization policies may require the
-owner to choose a permitted parent in the Console; do not bypass those policies.
+Return the displayed account metadata before continuing with the notification
+resources. The API account will later receive app-scoped Play permissions. The
+push and scheduler accounts are separate OIDC identities and require no Play
+order-management permission or downloaded key. Their immutable numeric `uniqueId`
+values become the expected JWT subjects. A disabled existing identity needs review. New-account metadata is returned by
+the create operation itself; an immediate separate read can be affected by IAM
+propagation. If an earlier batch stopped at that read, inspect the already-created
+accounts and rerun this idempotent batch after propagation.
 
-## 2. Enable the two APIs and create two separate identities
-
-Every command names the new project explicitly. No account-wide or project
-Editor/Owner role is granted to these service accounts.
+For the following phases, set these variables in the same Cloud Shell:
 
 ```bash
-gcloud services enable androidpublisher.googleapis.com pubsub.googleapis.com \
-  --project="$VQ_PROJECT_ID"
-
-gcloud iam service-accounts create viralquiz-play-api \
-  --display-name='ViralQuiz Play receipt verification' \
-  --project="$VQ_PROJECT_ID"
-
-gcloud iam service-accounts create viralquiz-rtdn-push \
-  --display-name='ViralQuiz authenticated RTDN push' \
-  --project="$VQ_PROJECT_ID"
-
+VQ_PROJECT_ID='viralquiz-517414'
+VQ_PROJECT_NUMBER='638354274936'
 VQ_API_SA="viralquiz-play-api@${VQ_PROJECT_ID}.iam.gserviceaccount.com"
 VQ_PUSH_SA="viralquiz-rtdn-push@${VQ_PROJECT_ID}.iam.gserviceaccount.com"
-VQ_PROJECT_NUMBER="$(gcloud projects describe "$VQ_PROJECT_ID" --format='value(projectNumber)')"
 VQ_RTDN_URL='https://trfnodkchvztuomvvtkm.supabase.co/functions/v1/google-play-billing/rtdn'
-export VQ_API_SA VQ_PUSH_SA VQ_PROJECT_NUMBER VQ_RTDN_URL
+export VQ_PROJECT_ID VQ_PROJECT_NUMBER VQ_API_SA VQ_PUSH_SA VQ_RTDN_URL
 ```
-
-The API account will later receive app-scoped Play permissions. The push account
-is an OIDC identity and needs no Play order-management permission or downloaded
-key. Its immutable numeric `uniqueId` is the expected JWT subject.
 
 ## 3. Create the topic and authenticated push subscription
 
@@ -124,7 +133,7 @@ unconfigured; do not publish test messages at this stage.
 ## 4. Return only non-secret configuration evidence
 
 These commands output resource metadata, not private keys, passwords or access
-tokens. The project ID/number, two service-account emails, push `uniqueId`, topic
+tokens. The project ID/number, three service-account emails, push/scheduler `uniqueId`, topic
 name and subscription configuration are safe to provide for the next setup step.
 
 ```bash

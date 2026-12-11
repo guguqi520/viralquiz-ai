@@ -3,8 +3,9 @@
 ## Scope and current evidence
 
 This continuation improves the Android purchase client and Google Play backend.
-It does not activate native production or license-test purchases, create a Cloud
-project, submit an app to Google Play, or establish real billing acceptance.
+It does not activate native production or license-test purchases, submit an app
+to Google Play, or establish real billing acceptance. The owner created the
+dedicated Cloud project during this continuation; its connection remains pending.
 
 At preparation time the deployed Google billing function was version 1, with all
 12 TypeScript files matching main commit
@@ -45,9 +46,55 @@ assets and **18 extracted Java purchase-gate scenarios**. Google and database
 transports are simulated in the backend behavioral suite. These results are not
 a physical-device or Play payment test.
 
-Full Android compilation, emulator and backend type/SQL CI results will be recorded
-after the submitted source completes those checks. No signed build or deploy is
-claimed by this preparation record.
+## Submitted source and completed CI
+
+- Pull request: [#187](https://github.com/guguqi520/viralquiz-ai/pull/187)
+- Source head: `daf63563f708131d36eddc00b0175bce3eba47e4`
+- Merged main commit: `6502658c98d43d2abbd2b2801d4157a9823b21ce`
+- Tested PR merge revision: `33cddc5546cd69f384fb02aeea5bacec506ca86f`
+- [Backend CI](https://github.com/guguqi520/viralquiz-ai/actions/runs/48803224278):
+  passed full Deno type checking, all 77 behavioral tests and the composed
+  disposable PostgreSQL policy/reviewer/scheduler fixtures.
+- [Android build](https://github.com/guguqi520/viralquiz-ai/actions/runs/48803224277):
+  compiled the debug APK and unsigned release APK/AAB; actual manifest, compiled
+  purchase mode and bundle checks passed.
+- [Emulator CI](https://github.com/guguqi520/viralquiz-ai/actions/runs/48803224260):
+  passed actual API 37 / Pixel 6 packaged-app and instrumentation checks for
+  seven-language pages, public Skill Paths, sign-in gates and Back behavior.
+  The runner collected 62 evidence files.
+
+The build artifact is
+`viralquiz-android-purchases-disabled-10000-33cddc5546cd69f384fb02aeea5bacec506ca86f`,
+[artifact 16533235547](https://github.com/guguqi520/viralquiz-ai/actions/runs/48803224277/artifacts/16533235547).
+Its GitHub ZIP digest is
+`sha256:545612d1fe0e9c8fad593a03879f745342f736e1ea1bedc697ade8603e92a583`.
+The emulator evidence artifact is
+[16534090724](https://github.com/guguqi520/viralquiz-ai/actions/runs/48803224260/artifacts/16534090724),
+with ZIP digest
+`sha256:11f9834de286ddecb4a6f91cf437877bce74a8ca51fdb6c0b3f40f22c1b46c03`.
+
+This is a development build with purchases disabled, not a signed upload
+candidate. Its version code 10000 must not be reused for a newer Play upload.
+
+## Backend deployment and live checks
+
+`google-play-billing` version **2** was deployed ACTIVE at
+`2026-12-11T14:32:48.543Z`. The existing gateway setting `verify_jwt=false` was
+preserved because each route performs its own authentication. All 12 retrieved
+TypeScript files match the tested source after deployment. No database schema,
+secret value or release policy was changed by deployment.
+
+| Live probe | Observed result |
+| --- | --- |
+| User context without a session | HTTP 401, `login_required` |
+| Reconcile without an identity | HTTP 401, `server_only` |
+| Reconcile from a browser origin | HTTP 400, `invalid_worker_request` |
+| Unconfigured RTDN listener | HTTP 503, `rtdn_not_configured` |
+
+The post-deployment database read confirmed production/test/worker switches OFF,
+the same reviewed catalog seal, and zero purchase, notification, tester and
+test-access records. Device, billing and reconciliation approvals remain false.
+These are live boundary checks, not Google purchase acceptance.
 
 ## Scheduler prerequisite and rollback
 
@@ -64,17 +111,20 @@ documented in [Cloud Scheduler setup](google-play-cloud-scheduler-20261211.md).
 The older extension/scheduler SQL files are historical fixtures and must not be
 installed into this project.
 
-## External connection still required
+## Cloud project created; connection still required
 
 The available browser returned HTTP 403 / “Site Unavailable” for the Google Cloud
-project-creation page, including one reload. No login form or Cloud project was
-available. No project, service account, credentials, RTDN subscription or Scheduler
-job was created in this continuation.
+project-creation page, including one reload. No login form was available in that browser. The agent did not create a
+project, service account, credentials, RTDN subscription or Scheduler job there.
 
-The owner must create the dedicated ViralQuiz project or provide access through
-a working Cloud console before its actual project ID and dedicated service-account
-identities can be connected. Secret keys belong in the server secret store and
-must not be pasted into chat or committed to this repository.
+The owner then created the project in their own browser. A screenshot at 22:34
+on 11 December 2026 (Australia/Perth), followed by the owner's explicit project-ID
+reply, confirms `viralquiz-517414` and project number `638354274936`. The agent has
+prepared an exact-project Cloud Shell batch to enable the required APIs and create
+three separate identities. Its execution and the resulting identities are not yet
+verified. See [the updated setup runbook](google-play-cloud-setup-20261211.md).
+Secret keys belong in the server secret store and must not be pasted into chat
+or committed to this repository.
 
 After connection, the remaining acceptance work is a real Play license-test
 purchase, restoration, expiry/renewal/refund lifecycle checks and an approved
