@@ -29,7 +29,7 @@
    if(!['https:','http:'].includes(target.protocol))return null;
    if(target.origin===root.location.origin||target.hostname==='playviralquiz.com'){
     const name=target.pathname==='/'?'index.html':target.pathname.slice(1);
-    const supported=new Set(['index.html','free-library.html','premium-library.html','member-login.html','plans.html','privacy.html','about.html','contact.html','offline.html','premium-billing-terms.html','account-deletion.html']);
+    const supported=new Set(['index.html','free-library.html','premium-library.html','premium-curriculum.html','member-login.html','plans.html','privacy.html','about.html','contact.html','offline.html','premium-billing-terms.html','account-deletion.html']);
     const page=supported.has(name)?name:name==='sponsor.html'?'contact.html':'index.html';
     return link(page+target.search+target.hash);
    }
