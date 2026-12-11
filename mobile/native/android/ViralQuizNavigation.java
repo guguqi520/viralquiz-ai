@@ -55,6 +55,10 @@ public final class ViralQuizNavigation {
             String host = url.getHost() == null ? "" : url.getHost().toLowerCase(Locale.ROOT);
             if (host.equals("stripe.com") || host.endsWith(".stripe.com")) return true;
             if (!scheme.equals("https") && !scheme.equals("mailto")) return true;
+            // Capacitor's host matcher does not compare ports. Other localhost
+            // services must never inherit this app's trusted WebView context.
+            if (host.equals("localhost") &&
+                ((url.getPort() != -1 && url.getPort() != 443) || url.getUserInfo() != null)) return true;
             // Capacitor's allowNavigation is empty: its native bridge stays local;
             // ordinary HTTPS and mailto links are opened in the system handler.
             return bridge.launchIntent(url);

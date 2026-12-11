@@ -5,6 +5,7 @@ import static org.junit.Assert.assertTrue;
 import android.app.Instrumentation;
 import android.content.Intent;
 import android.graphics.Bitmap;
+import android.webkit.WebView;
 import androidx.test.platform.app.InstrumentationRegistry;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import java.util.concurrent.CountDownLatch;
@@ -20,15 +21,17 @@ import org.junit.runner.RunWith;
 /** Runs against the packaged app in Android, with no login, payment or fake entitlement. */
 @RunWith(AndroidJUnit4.class)
 public class ViralQuizSmokeTest {
+    private static final String[] LOCALES = {"en", "zh-CN", "es", "pt-BR", "ja", "de", "fr"};
     private Instrumentation instrumentation;
     private MainActivity activity;
 
-    @Before public void launch() {
+    @Before public void launch() throws Exception {
         instrumentation = InstrumentationRegistry.getInstrumentation();
         Intent intent = new Intent(instrumentation.getTargetContext(), MainActivity.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         activity = (MainActivity) instrumentation.startActivitySync(intent);
         assertEventually("document.documentElement.dataset.localeReady==='true' && !!document.querySelector('#hero-title')");
+        awaitVisualFrame();
     }
 
     @After public void close() {
@@ -42,8 +45,21 @@ public class ViralQuizSmokeTest {
             value.set(result);
             latch.countDown();
         }));
-        assertTrue("WebView did not finish JavaScript evaluation", latch.await(5, TimeUnit.SECONDS));
+        // A fresh API37 emulator recorded a six-second first-frame stall. Keep
+        // the callback bound finite while allowing the actual cold renderer.
+        assertTrue("WebView did not finish JavaScript evaluation: " + script, latch.await(15, TimeUnit.SECONDS));
         return value.get();
+    }
+
+    private void awaitVisualFrame() throws Exception {
+        CountDownLatch frame = new CountDownLatch(1);
+        instrumentation.runOnMainSync(() -> activity.getBridge().getWebView().postVisualStateCallback(
+            System.nanoTime(), new WebView.VisualStateCallback() {
+                @Override public void onComplete(long requestId) { frame.countDown(); }
+            }
+        ));
+        assertTrue("WebView did not render the requested visual state", frame.await(15, TimeUnit.SECONDS));
+        instrumentation.waitForIdleSync();
     }
 
     private void assertEventually(String condition) {
@@ -59,7 +75,7 @@ public class ViralQuizSmokeTest {
     }
 
     private void capture(String name) throws Exception {
-        instrumentation.waitForIdleSync();
+        awaitVisualFrame();
         Bitmap screenshot = instrumentation.getUiAutomation().takeScreenshot();
         assertTrue("Android screenshot unavailable", screenshot != null);
         try (FileOutputStream file = new FileOutputStream(new File(activity.getExternalFilesDir(null), name))) {
@@ -68,8 +84,25 @@ public class ViralQuizSmokeTest {
         screenshot.recycle();
     }
 
+    private void openPage(String page, String locale, String ready) throws Exception {
+        instrumentation.runOnMainSync(() -> activity.getBridge().getWebView().loadUrl(
+            "https://localhost/" + page + "?lang=" + locale
+        ));
+        assertEventually("location.pathname==='/" + page + "'" +
+            " && new URLSearchParams(location.search).get('lang')==='" + locale + "'" +
+            " && document.documentElement.dataset.localeReady==='true'" +
+            " && document.documentElement.lang==='" + locale + "'" +
+            " && typeof window.VQNative==='object'" +
+            " && !!document.querySelector('h1') && document.querySelector('h1').textContent.trim().length>0" +
+            " && (" + ready + ")");
+        assertEquals("\"https://localhost\"", evaluate("location.origin"));
+        assertEquals("true", evaluate("VQNative.session()===null"));
+        assertEquals("true", evaluate("document.documentElement.scrollWidth<=document.documentElement.clientWidth"));
+        awaitVisualFrame();
+    }
+
     @Test public void packagedHomepageRendersAllSevenLanguagesWithoutOverflow() throws Exception {
-        for (String locale : new String[]{"en", "zh-CN", "es", "pt-BR", "ja", "de", "fr"}) {
+        for (String locale : LOCALES) {
             assertEquals("true", evaluate("(function(){var select=document.querySelector('select[data-locale-selector]');" +
                 "if(!select)return false;select.value='" + locale + "';" +
                 "setTimeout(function(){select.dispatchEvent(new Event('change',{bubbles:true}));},0);return true;})()"));
@@ -86,10 +119,49 @@ public class ViralQuizSmokeTest {
         }
     }
 
+    @Test public void packagedAccountDeletionAndPlansRenderAllSevenLanguages() throws Exception {
+        for (String locale : LOCALES) {
+            openPage("member-login.html", locale,
+                "!!document.querySelector('#email') && !!document.querySelector('.native-password-toggle')");
+            assertEquals("\"email\"", evaluate("document.querySelector('#email').type"));
+            assertEquals("true", evaluate("document.querySelector('#request').getClientRects().length>0"));
+            capture("signin-" + locale + ".png");
+
+            // Show the ordinary password form without entering or submitting
+            // any account information, creating a session or requesting email.
+            evaluate("document.querySelector('.native-password-toggle').click();true");
+            assertEventually("!document.querySelector('.native-password-panel').hidden");
+            assertEquals("\"password\"", evaluate("document.querySelector('#native-password').type"));
+            assertEquals("true", evaluate("document.documentElement.scrollWidth<=document.documentElement.clientWidth"));
+            capture("signin-password-" + locale + ".png");
+
+            openPage("account-deletion.html", locale,
+                "!!document.querySelector('[data-account-deletion-mail]')");
+            assertEquals("true", evaluate("document.querySelector('[data-account-deletion-mail]').href.startsWith('mailto:viralquizai@gmail.com?subject=')"));
+            capture("delete-account-" + locale + ".png");
+
+            openPage("plans.html", locale,
+                "!!document.querySelector('#native-billing-status') && " +
+                "document.querySelector('#native-billing-status').textContent===VQNative.message('signIn')");
+            assertEquals("true", evaluate("!!VQNative.plugin"));
+            assertEquals("0", evaluate("document.querySelectorAll('#native-products button').length"));
+            capture("plans-" + locale + ".png");
+        }
+    }
+
     @Test public void launcherUsesBundledHttpsOriginAndPreservesBackHandling() throws Exception {
         assertEquals("\"https://localhost\"", evaluate("location.origin"));
         assertEquals("true", evaluate("typeof window.Capacitor==='object'"));
         assertEquals("false", evaluate("!!document.querySelector('script[src*=\"general-live-checkout\"]')"));
+        AtomicReference<Boolean> alternatePortBlocked = new AtomicReference<>();
+        AtomicReference<Boolean> webCheckoutBlocked = new AtomicReference<>();
+        instrumentation.runOnMainSync(() -> {
+            WebView view = activity.getBridge().getWebView();
+            alternatePortBlocked.set(view.getWebViewClient().shouldOverrideUrlLoading(view, "https://localhost:8443/"));
+            webCheckoutBlocked.set(view.getWebViewClient().shouldOverrideUrlLoading(view, "https://checkout.stripe.com/"));
+        });
+        assertEquals(Boolean.TRUE, alternatePortBlocked.get());
+        assertEquals(Boolean.TRUE, webCheckoutBlocked.get());
         evaluate("window.addEventListener('vq:native-back',function(e){e.preventDefault();document.documentElement.dataset.androidBackTest='handled';},{once:true})");
         instrumentation.runOnMainSync(() -> activity.getOnBackPressedDispatcher().onBackPressed());
         assertEventually("document.documentElement.dataset.androidBackTest==='handled'");

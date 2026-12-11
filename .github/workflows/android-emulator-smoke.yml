@@ -63,7 +63,7 @@ jobs:
           cd android
           chmod +x ./gradlew
           ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest
-      - name: Verify packaged pages, languages, overflow and Back callback on Android
+      - name: Verify home, sign-in, deletion, plans and Back callback in seven languages
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: '37.0'
@@ -71,9 +71,7 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
-          script: |
-            mobile/android/gradlew --no-daemon -p mobile/android connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.playviralquiz.mobile.ViralQuizSmokeTest
-            adb pull /sdcard/Android/data/com.playviralquiz.mobile/files android-emulator-screenshots
+          script: bash mobile/run_android_smoke.sh
       - name: Save emulator test evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
