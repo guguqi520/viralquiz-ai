@@ -13,11 +13,18 @@ function moneyMount(){
  const cfg=money.settings.support;
  const tipEnabled=cfg?.enabled===true&&cfg.provider==='stripe'&&cfg.currency==='AUD'&&cfg.amount===5&&typeof cfg.url==='string'&&/^https:\/\/buy\.stripe\.com\/[A-Za-z0-9]+$/.test(cfg.url);
  if(!tipEnabled)return;
- const div=document.createElement('section');div.className='money-card';
- const h=document.createElement('h2');h.textContent=moneyT('Enjoyed the free quizzes?','喜欢我们的免费答题吗？');div.append(h);
- const p=document.createElement('p');p.textContent=moneyT('The free quiz section stays free. If you enjoy it, you can leave an optional one-time A$5 tip. Tips do not include Premium access or any additional benefits and do not start a subscription.','免费区继续免费。如果你喜欢这些题目，可以自愿一次性支持 A$5。支持款不提供 Premium 会员权限或任何额外权益，也不会开通订阅。');div.append(p);
- const help=document.createElement('a');help.href=cfg.url;help.rel='noopener noreferrer';help.target='_blank';help.textContent=moneyT('Support with A$5 · one time','一次性支持 A$5');div.append(help);
- app.append(div);
+ const div=document.createElement('section');div.className='money-card';div.setAttribute('aria-labelledby','money-heading');
+ const copy=document.createElement('div');copy.className='money-copy';
+ const kicker=document.createElement('span');kicker.className='money-kicker';kicker.textContent=moneyT('POWERED BY PLAYERS','感谢每一份支持');copy.append(kicker);
+ const h=document.createElement('h2');h.id='money-heading';h.textContent=moneyT('Enjoyed the free quizzes?','喜欢这些免费题目？');copy.append(h);
+ const p=document.createElement('p');p.className='money-description';p.textContent=moneyT('The free quiz section stays free. If you enjoy playing, you can leave a voluntary one-time tip.','免费题目继续免费。玩得开心的话，可以自愿支持我们。');copy.append(p);
+ const terms=document.createElement('p');terms.className='money-terms';terms.id='money-terms';terms.textContent=moneyT('Tips do not include Premium access or any additional benefits and do not start a subscription.','支持款不提供 Premium 会员权限或任何额外权益，也不会开通订阅。');copy.append(terms);
+ const payment=document.createElement('div');payment.className='money-payment';
+ const price=document.createElement('p');price.className='money-price';const currency=document.createElement('span');currency.textContent='A$';const amount=document.createElement('strong');amount.textContent='5';price.append(currency,amount);payment.append(price);
+ const once=document.createElement('p');once.className='money-once';once.textContent=moneyT('One time · entirely optional','一次性 · 自愿支持');payment.append(once);
+ const help=document.createElement('a');help.className='money-cta';help.href=cfg.url;help.rel='noopener noreferrer';help.target='_blank';help.setAttribute('aria-describedby','money-terms money-checkout');help.textContent=moneyT('Support A$5','支持 A$5');payment.append(help);
+ const checkout=document.createElement('p');checkout.className='money-checkout';checkout.id='money-checkout';checkout.textContent=moneyT('Pay with Stripe · opens a new tab','通过 Stripe 付款 · 在新窗口打开');payment.append(checkout);
+ div.append(copy,payment);app.append(div);
 }
 async function moneyBoot(){
  try{const r=await fetch('monetization-config.json',{cache:'no-store'});const c=await r.json();if(c.schema_version!==1)throw Error();money.settings=c}catch{money.settings={support:{enabled:false,url:''}}}
