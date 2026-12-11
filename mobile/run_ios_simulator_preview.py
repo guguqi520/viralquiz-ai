@@ -10,7 +10,15 @@ import time
 
 
 def run(*args, **kwargs):
-    return subprocess.run(args, check=True, text=True, capture_output=True, timeout=180, **kwargs).stdout.strip()
+    try:
+        return subprocess.run(args, check=True, text=True, capture_output=True, timeout=180, **kwargs).stdout.strip()
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
+        diagnostic = error.stderr or ""
+        if isinstance(diagnostic, bytes):
+            diagnostic = diagnostic.decode(errors="replace")
+        if diagnostic:
+            print(diagnostic[-4000:], flush=True)
+        raise
 
 
 def main(app: Path, evidence: Path):
@@ -27,10 +35,13 @@ def main(app: Path, evidence: Path):
     sdk = run("xcrun", "--sdk", "iphonesimulator", "--show-sdk-version")
     sdk_runtime = "com.apple.CoreSimulator.SimRuntime.iOS-" + sdk.replace(".", "-")
     candidates = [(runtime, device) for runtime, rows in devices.items() if ".iOS-27" in runtime
-                  for device in rows if device.get("isAvailable") and device["name"].startswith("iPhone")]
-    candidates.sort(key=lambda pair: (pair[0] != sdk_runtime, pair[1]["name"] != "iPhone 17", pair[0], pair[1]["name"]))
+                  for device in rows if device.get("isAvailable") and device["name"].startswith("iPhone")
+                  and "Duo" not in device["name"]]
+    # This preview needs one ordinary phone screenshot, not multi-display QA.
+    # SDK and runtime versions are recorded separately and need not be identical.
+    candidates.sort(key=lambda pair: (pair[1]["name"] != "iPhone 17", pair[0] != sdk_runtime, pair[0], pair[1]["name"]))
     if not candidates:
-        raise ValueError("No available iOS 27 iPhone simulator on this runner")
+        raise ValueError("No available single-screen iOS 27 iPhone simulator on this runner")
     runtime, device = candidates[0]
     udid = device["udid"]
     archive = (evidence / "ViralQuiz-iOS-simulator-not-for-store.zip").resolve()
@@ -40,7 +51,8 @@ def main(app: Path, evidence: Path):
                "device": device["name"], "runtime": runtime,
                "xcode": run("xcodebuild", "-version"), "simulator_sdk": sdk,
                "archive_sha256": hashlib.sha256(archive.read_bytes()).hexdigest(),
-               "status": "built_not_launched", "public_launch_passed": False,
+               "status": "built_not_launched", "app_launched": False,
+               "public_launch_passed": False, "screenshot_captured": False,
                "authenticated_play_tested": False, "purchases_enabled": False,
                "storekit_purchase_tested": False, "signed_distribution": False,
                "store_submission_ready": False}
@@ -64,6 +76,8 @@ def main(app: Path, evidence: Path):
         env["SIMCTL_CHILD_VQ_SIMULATOR_SMOKE"] = "1"
         stage = "app_launch"
         run("xcrun", "simctl", "launch", "--terminate-running-process", udid, app_id, env=env)
+        receipt.update(status="app_launched", app_launched=True)
+        receipt_file.write_text(json.dumps(receipt, indent=2) + "\n")
         stage = "public_runtime_checks"
         deadline = time.monotonic() + 90
         while not probe.is_file() and time.monotonic() < deadline:
@@ -74,10 +88,12 @@ def main(app: Path, evidence: Path):
         (evidence / "public-smoke.json").write_text(json.dumps(report, indent=2) + "\n")
         if report.get("passed") is not True or report.get("session_absent") is not True:
             raise RuntimeError("Simulator public runtime checks failed")
+        receipt.update(status="public_checks_passed", public_launch_passed=True)
+        receipt_file.write_text(json.dumps(receipt, indent=2) + "\n")
         stage = "public_screenshot"
         time.sleep(0.5)
         run("xcrun", "simctl", "io", udid, "screenshot", str((evidence / "iphone-home.png").resolve()))
-        receipt.update(status="public_launch_passed", public_launch_passed=True)
+        receipt.update(status="preview_complete", screenshot_captured=True)
         receipt_file.write_text(json.dumps(receipt, indent=2) + "\n")
         print(json.dumps(receipt, indent=2))
     except Exception as error:

@@ -12,14 +12,32 @@
     "deletion_intake_head": "c639355fa32cca9ae6f8fcfa01d4ff14b52577a7",
     "deletion_migration_installed": "20261211084240",
     "deletion_edge": "version_1_active_source_readback_verified_by_release_owner",
-    "deletion_page": "merged_automatic_website_deployment_awaiting_acceptance",
+    "deletion_page": "published_four_resources_match_reviewed_hashes_chinese_layout_and_anonymous_gate_reviewed",
     "real_account_erasure_and_completion_notification": "not_performed",
     "deletion_http_verification": "nine_real_origin_authentication_and_rpc_access_checks_passed_as_reported_by_release_owner",
     "main_inspected_sha": "0836753f2ccfd77739d38ef26e74b808ba1f2d90",
     "latest_main_reported_by_release_owner": "01c0ace34562feec9e77498dafaae7860295c4aa",
     "deletion_intake_merged_commit": "01c0ace34562feec9e77498dafaae7860295c4aa",
     "deletion_intake_ci": "six_checks_successful",
-    "simulator_failure_details": "simctl bootstatus timed out after 180 seconds; shutdown also timed out. The iOS agent is improving cold-boot handling and diagnostics. No app-crash claim is supported."
+    "simulator_failure_details": "simctl bootstatus timed out after 180 seconds; shutdown also timed out. The iOS agent is improving cold-boot handling and diagnostics. No app-crash claim is supported.",
+    "deletion_page_history": [
+      {
+        "stage": "post_PR175_merge_checkpoint",
+        "state": "merged_automatic_website_deployment_awaiting_acceptance",
+        "evidence_source": "release_owner_report"
+      },
+      {
+        "stage": "subsequent_publication_acceptance",
+        "state": "published_four_resources_match_reviewed_hashes_chinese_layout_and_anonymous_gate_reviewed",
+        "verified_resource_count": 4,
+        "browser_locale": "zh-CN",
+        "browser_checks": [
+          "published page layout",
+          "anonymous sign-in gate"
+        ],
+        "evidence_source": "release_owner_report"
+      }
+    ]
   },
   "operator": {
     "legal_name": "ROLY-POLIES PTY LTD",
@@ -121,14 +139,45 @@
     "archive_privacy_manifest_review": "pending",
     "known_data_flows_to_map": [
       "email and account identity",
-      "gameplay measurements and account-linked training records",
-      "optional marketing consent and preferences",
-      "IP-derived coarse region and technical diagnostics",
-      "shared entitlement/payment records and future Apple transactions, if present in the final release",
-      "account deletion receipt and operator processing history"
+      "aggregate gameplay round statistics",
+      "individual training answers, hint use, confidence and review records linked to an account",
+      "marketing consent and preferences explicitly saved by the user"
     ],
     "tracking_answer": "Confirm from the final app and service inventory; first-party marketing consent alone is not Apple's cross-company tracking definition.",
-    "deletion_completion_status": "Authenticated intake and manual queue preparation do not establish completed account/data deletion or confirmation delivery."
+    "deletion_completion_status": "Published authenticated intake and the manual queue do not establish completed account/data deletion or confirmation delivery.",
+    "provider_logs_to_verify": {
+      "disclosure_source": "privacy.html",
+      "possible_data": "Provider network/security logs may include IP-derived region and technical request information.",
+      "verification_status": "Actual provider logging configuration, retention and Apple data classifications remain pending.",
+      "not_a_confirmed_application_collection_claim": true
+    },
+    "locked_sdk_manifest_review": {
+      "sdk_version": "9.1.1",
+      "evidence_source": "release_owner_read_only_audit_of_locked_sdk_files",
+      "sdk_manifests": [
+        {
+          "sdk": "Capacitor",
+          "file_name": "PrivacyInfo.xcprivacy",
+          "declared_collected_data_types": [],
+          "declared_accessed_api_types": [],
+          "declared_tracking": false
+        },
+        {
+          "sdk": "Cordova",
+          "file_name": "PrivacyInfo.xcprivacy",
+          "declared_collected_data_types": [],
+          "declared_accessed_api_types": [],
+          "declared_tracking": false
+        }
+      ],
+      "scope": "SDK declarations only; they do not state that the ViralQuiz application collects no data.",
+      "final_archive_resource_inclusion": "pending_verification",
+      "complete_application_privacy_declaration": "pending"
+    },
+    "additional_flows_to_review_for_final_release": [
+      "account deletion receipt and operator processing history when the implemented request flow is used",
+      "shared entitlement/payment records and future Apple transactions, if present in the final release"
+    ]
   },
   "release_gates": [
     "Establish the Apple Developer team and required App Store Connect access.",
@@ -137,7 +186,7 @@
     "Implement and verify actual StoreKit purchase, restore, server entitlement and notification lifecycle before offering Apple purchases.",
     "Verify the 1024x1024 app icon and real localized iOS screenshots at required device sizes.",
     "Complete Apple-specific privacy/manifest and content-rating declarations from the final app.",
-    "Publish deletion intake and exercise actual authorized account/data removal plus completion notification.",
+    "Exercise the published deletion intake through actual authorized account/data removal plus completion notification.",
     "Reconcile draft copy with the final available features, languages and reviewer access before submission."
   ],
   "official_sources": {
