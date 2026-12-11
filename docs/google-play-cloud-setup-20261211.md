@@ -38,8 +38,11 @@ Play RTDN is now enabled with topic
 subscription, voided-purchase and one-time-product notifications. A test sent from
 Play was authenticated, encrypted, persisted and completed in the database inbox.
 The exact notification evidence appears in phase 5. This confirms the notification
-ingestion path; Android Publisher OAuth, a real license-test purchase and Cloud
-Scheduler operation still require separate verification.
+ingestion path. The owner's subsequent read-only API check passed for the three
+exact active product options and the voided-purchase list (zero sampled rows,
+no next page). A real license-test purchase and Cloud Scheduler operation still
+require separate verification. Both Scheduler attempts stopped at
+`BILLING_NOT_ENABLED`; no Scheduler API enablement or job creation occurred.
 
 The agent browser returned HTTP 403 at the project-creation page; the owner
 completed the Cloud-side phases in their own Cloud Shell. The resource sections
@@ -294,17 +297,17 @@ accounts. `enabled`, `test_enabled` and `worker_enabled` remain `false`;
 
 ## 6. Remaining connection and acceptance steps
 
-Private preparation, the Supabase import, Play topic registration and the
-authenticated test notification are complete. Android Publisher API access,
+Private preparation, the Supabase import, Play topic registration, authenticated
+test notification and the separate read-only Publisher API check are complete.
 Scheduler operation and license-test payment acceptance still need their own
 completion evidence.
 
 | Step | Concrete result to review |
 | --- | --- |
 | Play Users and permissions | Completed after explicit owner approval for `viralquiz-play-api@viralquiz-517414.iam.gserviceaccount.com`, restricted to `com.playviralquiz.mobile`. The Console shows Active; only app/quality read, financial read and order/subscription management are selected. |
-| Server credential and private values | Saved at `2026-12-11T15:20:02Z`; all three private entries have stored digests without value disclosure. Android Publisher OAuth and receipt API access remain unverified by this notification test. |
+| Server credential and private values | Saved at `2026-12-11T15:20:02Z`; all three private entries have stored digests without value disclosure. A separate owner-run OAuth check read all three reviewed ACTIVE product options and the voided-purchase list; actual purchase receipt verification remains pending. |
 | Supabase RTDN metadata | Saved; the confirmed push email, subject `115245012404501665509` and `projects/viralquiz-517414/subscriptions/viralquiz-play-rtdn-push` have matching digests. Authenticated test ingestion succeeded. |
-| Maintenance identity | Follow the Cloud Scheduler OIDC runbook with a third, dedicated service account. Do not install the old pg_net candidate or place a Supabase server key in a scheduler request. |
+| Maintenance identity | The dedicated account is configured. Scheduler preparation stopped at `BILLING_NOT_ENABLED` before creating a job; owner billing association is pending. Follow the Cloud Scheduler OIDC runbook; do not install the old pg_net candidate or put a Supabase server key in a job. |
 | Listener and maintenance activation | The RTDN listener is enabled and its test was accepted. Reconciliation flags and database worker policy stay OFF until the separate Scheduler configuration and verification are complete. Production and tester purchase gates stay closed. |
 | Play RTDN | Enabled with `projects/viralquiz-517414/topics/viralquiz-play-rtdn` and all subscription, voided-purchase and one-time-product notifications. Test message `23767981681135721` is `done` with encrypted persistence. |
 | Internal payment acceptance | Approve a separate expiring license-test account/build, then test actual Google test receipts, restoration, cancellation/refund and pass expiry/repurchase. Complimentary reviewer access must not mask those outcomes. |

@@ -5,8 +5,11 @@
 The confirmed project is `viralquiz-517414`, number `638354274936`. The existing
 Scheduler identity is `viralquiz-reconcile@viralquiz-517414.iam.gserviceaccount.com`,
 immutable subject `101589922537196803165`. No Scheduler job or execution is yet
-verified. The agent's Cloud browser returns HTTP 403, so the prepared Cloud-side
-steps run in the owner's existing Cloud Shell.
+verified. The latest owner-run preflight and `--prepare-paused` attempt both
+stopped at `BILLING_NOT_ENABLED`, before any Scheduler API enablement or job
+creation. The project still needs an effective active billing association.
+The agent's Cloud browser returns HTTP 403, so the prepared Cloud-side steps run
+in the owner's existing Cloud Shell.
 
 Authenticated RTDN transport has passed independently: Play test message
 `23767981681135721`, event time `2026-12-11T15:23:33.319Z`, reached the durable
@@ -39,8 +42,12 @@ Google-managed service agent
 
 ## 1. Check the existing Play API credential with read-only calls
 
-Run the reviewed [google_play_check_api.py](../tools/google_play_check_api.py) in
-the owner's existing Cloud Shell:
+The owner ran the reviewed
+[google_play_check_api.py](../tools/google_play_check_api.py) in the existing
+Cloud Shell. The screenshot confirms all three reviewed options ACTIVE,
+`voidedListReadable=true`, `voidedSampleCount=0` and `voidedHasMore=false`.
+This verifies actual OAuth and the four authorized reads. The command is retained
+for a deliberate recheck when needed:
 
 ```bash
 python3 tools/google_play_check_api.py

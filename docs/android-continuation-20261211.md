@@ -2,13 +2,15 @@
 
 ## Scope and current evidence
 
-This continuation improves the Android purchase client and Google Play backend.
-It does not activate native production or license-test purchases, submit an app
-to Google Play, or establish real billing acceptance. The owner created the
+This continuation improves the Android purchase client and Google Play backend
+and, after explicit owner approval, publishes version 10004 to the existing
+internal test track. It does not activate native production or license-test
+purchases or establish real billing acceptance. The owner created the
 dedicated Cloud project during this continuation and completed the authenticated
 RTDN transport resources, the 13-value Supabase configuration import and an
-authenticated Google Play test notification. Android Publisher OAuth, maintenance
-connection and a real license-test purchase remain pending.
+authenticated Google Play test notification. The owner's read-only Publisher
+check subsequently passed for all three products and the voided-purchase list.
+Maintenance connection and a real license-test purchase remain pending.
 
 At preparation time the deployed Google billing function was version 1, with all
 12 TypeScript files matching main commit
@@ -191,13 +193,27 @@ The subsequent database read found zero purchases and zero approved test
 accounts. `enabled`, `test_enabled` and `worker_enabled` remain `false`, and
 `reconciliation_ready` remains `false`. The catalog seal remains
 `e598c4b71c3b2cfeacb0f50e30d3a69f23cdcc96d1521cba4ccf5dce51dc073e`.
-Cloud Scheduler configuration and operation remain pending.
+Cloud Scheduler configuration and operation remain pending. The owner's later
+API-check screenshot confirms all three reviewed product options ACTIVE,
+`voidedListReadable=true`, zero sampled voided purchases and no next page. This
+establishes actual OAuth and those authorized reads, not purchase lifecycle tests.
+Both the initial Scheduler preflight and a later `--prepare-paused` attempt
+stopped at `BILLING_NOT_ENABLED`; neither created a job.
 
-The remaining acceptance work includes Android Publisher OAuth/API verification,
-a real Play license-test purchase, restoration, expiry/renewal/refund lifecycle
-checks and an approved signed build installed through the Play test track.
+The remaining acceptance work includes working reconciliation, installation of
+the approved signed build through Play, a real Play license-test purchase,
+restoration and expiry/renewal/refund lifecycle checks.
 Public release follows those results; source and notification transport checks
 cannot substitute for payment acceptance.
+
+## Published internal release 10004
+
+[Release 10004 evidence](android-internal-10004-20261211.md) records the successful
+manual build from `6059c2d72beba15286ab09499eedac208c0dfd45`, reuse of the existing
+upload identity, strict signature verification and owner-approved publication.
+Google Play showed Active, Available to internal testers and Not reviewed for
+release 4, with the existing one-person tester list unchanged. This replaces
+10003 only on the internal test track; production purchasing remains closed.
 
 ## Primary references
 
