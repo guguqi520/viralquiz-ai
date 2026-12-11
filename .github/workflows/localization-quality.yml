@@ -47,6 +47,10 @@ jobs:
         run: node tests/localized_questions_test.cjs
       - name: Verify rendered language consistency and persistent selection
         run: node tests/locale_surface_test.cjs
+      - name: Verify hosted payment language and unchanged account ownership
+        run: |
+          node --experimental-vm-modules tests/general_live_checkout_runtime_test.cjs
+          node --experimental-vm-modules tests/general_live_portal_locale_runtime_test.cjs
       - name: Verify private translations in an isolated database
         env:
           PGHOST: localhost

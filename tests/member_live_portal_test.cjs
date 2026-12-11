@@ -10,13 +10,17 @@ assert(html.includes('id="billing-link"'));
 assert(html.includes('id="billing-note"'));
 assert(!html.includes("checkout.stripe.com"));
 assert(!html.includes("buy.stripe.com"));
+let translations;
+const catalogContext={VQLocale:{register:(_namespace,catalog)=>{translations=catalog;}}};catalogContext.window=catalogContext;
+vm.createContext(catalogContext);vm.runInContext(fs.readFileSync(path.join(__dirname,"../i18n-pages.js"),"utf8"),catalogContext);
+function localized(locale,english){const key=Object.keys(translations.en).find(key=>translations.en[key]===english);return key?translations[locale][key]:english;}
 const withoutBoot=script.replace("language();membership();restore();","");
 assert(withoutBoot!==script);
-function fixture({status=200,data={},url="https://billing.stripe.com/p/session/live_EXAMPLE123"}={}){
+function fixture({status=200,data={},url="https://billing.stripe.com/p/session/live_EXAMPLE123",locale=null}={}){
  const records=[],elements=new Map();
  const el=id=>{
   if(!elements.has(id))elements.set(id,{id,disabled:false,textContent:"",
-    dataset:{},classList:{toggle(){}},
+    dataset:{},classList:{toggle(){}},setCustomValidity(value){this.validationMessage=value},
     replaceChildren(...children){this.children=children},
     children:[],onclick:null,onsubmit:null});
   return elements.get(id);
@@ -38,6 +42,7 @@ function fixture({status=200,data={},url="https://billing.stripe.com/p/session/l
     {ok:false,reason:"subscription_management_not_released"}};
  };
  const ctx=vm.createContext({document,fetch,URL,console,
+  ...(locale?{VQLocale:{get:()=>locale,t:en=>localized(locale,en),message:key=>key}}:{}),
   sessionStorage:{getItem:()=>null,setItem(){},removeItem(){}},
   localStorage:{getItem:()=>null,setItem(){}},
   AbortController,setTimeout,clearTimeout});
@@ -56,6 +61,17 @@ function fixture({status=200,data={},url="https://billing.stripe.com/p/session/l
   assert.equal(a.rel,"noopener noreferrer");
   assert.equal(a.referrerPolicy,"no-referrer");
   assert.match(f.el("billing-note").textContent,/No new purchase/);
+ }
+ for(const locale of ["en","zh-CN","es","pt-BR","ja","de","fr"]){
+  const f=fixture({locale});
+  for(const [id,message] of [["email","Enter a valid email address."],["code","Enter the numeric code from your latest sign-in email."]]){
+   f.el(id).oninvalid();assert.equal(f.el(id).validationMessage,localized(locale,message));
+   f.el(id).oninput();assert.equal(f.el(id).validationMessage,"");
+   f.el(id).oninvalid();f.el(id).onchange();assert.equal(f.el(id).validationMessage,"");
+  }
+  await f.click();
+  assert.equal(f.records.length,1);assert.equal(f.records[0].headers["Accept-Language"],locale);
+  assert.deepEqual(JSON.parse(f.records[0].body),{action:"manage_subscription"});
  }
  for(const url of [
   "https://bad.example/p/session/live_FAKE",

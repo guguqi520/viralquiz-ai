@@ -11,18 +11,18 @@ clock.focus(false);ms=180000;assert.equal(clock.seconds(),30);
 clock.focus(true);clock.input();ms=280000;assert.equal(clock.seconds(),90,"Stop after 60 seconds without interaction");
 clock.stop();ms=400000;assert.equal(clock.seconds(),90);
 const flush=async()=>{for(let i=0;i<10;i++)await new Promise(resolve=>setImmediate(resolve));};
-function fixture({session=true,confirmed=true,authStatus=200,analyticsStatus=200}={}){
+function fixture({session=true,confirmed=true,authStatus=200,analyticsStatus=200,locale=null,sharedLocaleStorage=new Map()}={}){
  let now=100000,uuid=0,status=authStatus,identity="account-a";
  const calls=[],redirects=[],elements=new Map(),events=new Map(),storage=new Map();
  const sessionStorage={getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,String(v)),removeItem:k=>storage.delete(k)};
  if(session)sessionStorage.setItem("viralquiz_auth_tab_session",JSON.stringify({token:"old.jwt.token",refresh:"stored-refresh-token"}));
  const node=()=>({textContent:"",children:[],setAttribute(){},append(...items){this.children.push(...items)},prepend(...items){this.children.unshift(...items)},replaceChildren(...items){this.children=items},remove(){elements.delete(this.id)}});
- const doc={visibilityState:"visible",hasFocus:()=>true,body:node(),querySelector:()=>doc.body,
+ const doc={documentElement:{dataset:{},lang:"en"},visibilityState:"visible",hasFocus:()=>true,body:node(),querySelector:()=>doc.body,
   getElementById:id=>elements.get(id)||null,
   createElement(){const item=node();Object.defineProperty(item,"id",{set(id){this._id=id;elements.set(id,this)},get(){return this._id}});return item;},
   addEventListener:(name,fn)=>events.set("document:"+name,fn)};
- const ctx={document:doc,sessionStorage,localStorage:{getItem:()=>null},
-  location:{origin:"https://playviralquiz.com",href:"https://playviralquiz.com/index.html?quiz=logic&seed=7&round=1,2,3,4,5",assign:url=>redirects.push(url)},
+ const ctx={document:doc,sessionStorage,localStorage:{getItem:key=>sharedLocaleStorage.get(key)??null,setItem:(key,value)=>sharedLocaleStorage.set(key,String(value))},
+  location:{origin:"https://playviralquiz.com",href:"https://playviralquiz.com/index.html?quiz=logic&seed=7&round=1,2,3,4,5"+(locale?"&lang="+locale:""),assign:url=>redirects.push(url)},
   URL,URLSearchParams,AbortController,Date:{now:()=>now},performance:{now:()=>now},
   crypto:{randomUUID:()=>"11111111-1111-4111-8111-"+String(++uuid).padStart(12,"0")},
   setInterval:fn=>{events.set("heartbeat",fn);return 1},setTimeout:()=>1,clearTimeout(){},
@@ -36,6 +36,7 @@ function fixture({session=true,confirmed=true,authStatus=200,analyticsStatus=200
   },
  };
  ctx.window=ctx;vm.createContext(ctx);
+ if(locale){vm.runInContext(fs.readFileSync("i18n.js","utf8"),ctx);vm.runInContext(fs.readFileSync("i18n-core.js","utf8"),ctx);}
  vm.runInContext(fs.readFileSync("player-clock.js","utf8"),ctx);vm.runInContext(fs.readFileSync("player-client.js","utf8"),ctx);
  return {ctx,api:ctx.VQPlayer,calls,redirects,storage,events,doc,advance:delta=>{now+=delta},status:value=>{status=value},switchAccount(id){identity=id;sessionStorage.setItem("viralquiz_auth_tab_session",JSON.stringify({token:id+".jwt.token",refresh:id+"-refresh-token"}));}};
 }
@@ -49,6 +50,20 @@ function fixture({session=true,confirmed=true,authStatus=200,analyticsStatus=200
   assert.equal(anonymous.api.continuation(url),null);
  assert.equal(anonymous.api.continuation("premium-library.html?checkout=success&paid=true"),"premium-library.html");
  assert.equal(anonymous.api.continuation("player-insights.html?role=admin"),"player-insights.html");
+ const languageStorage=new Map(),locales=["en","zh-CN","es","pt-BR","ja","de","fr"];
+ const languageTabs=locales.map(locale=>fixture({session:false,locale,sharedLocaleStorage:languageStorage}));
+ for(const [i,tab] of languageTabs.entries()){
+  assert.equal(tab.api.require(()=>{},"premium-library.html"),false);
+  await flush();
+  const login=new URL(tab.redirects[0]);
+  assert.equal(login.pathname,"/member-login.html");assert.equal(login.searchParams.get("lang"),locales[i]);
+  const next=new URL(login.searchParams.get("next"));
+  assert.equal(next.origin,tab.ctx.location.origin);assert.equal(next.pathname,"/premium-library.html");
+  assert.equal(next.searchParams.get("lang"),locales[i],"Another tab must not overwrite auth continuation language");
+  assert.equal(tab.api.continuation(next.href),"premium-library.html?lang="+locales[i]);
+ }
+ assert.equal(anonymous.api.continuation("premium-library.html?lang=evil&paid=true"),"premium-library.html");
+ assert.equal(anonymous.api.continuation("premium-library.html?lang=fr&paid=true"),"premium-library.html?lang=fr");
  const unconfirmed=fixture({confirmed:false});assert.equal(await unconfirmed.api.ensure(),false);
  assert.equal(unconfirmed.storage.has("viralquiz_auth_tab_session"),false,"A token string alone cannot unlock play");
  const down=fixture({authStatus:503});down.api.require(()=>starts++);await flush();

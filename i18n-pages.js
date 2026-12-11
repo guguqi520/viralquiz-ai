@@ -440,7 +440,8 @@ const catalog={
     "legacyInformation": "How we use your information",
     "legacyMemberPlay": "Play Premium challenges",
     "legacyPlans": "View membership plans",
-    "legacyExplorePlans": "Explore Premium plans"
+    "legacyExplorePlans": "Explore Premium plans",
+    "validationEmail": "Enter a valid email address."
   },
   "zh-CN": {
     "member_login_004": "你的答题账户",
@@ -879,7 +880,8 @@ const catalog={
     "legacyInformation": "隐私政策",
     "legacyMemberPlay": "进入会员挑战",
     "legacyPlans": "查看会员套餐",
-    "legacyExplorePlans": "查看会员套餐"
+    "legacyExplorePlans": "查看会员套餐",
+    "validationEmail": "请输入有效的邮箱地址。"
   },
   "es": {
     "sponsor_026": "Privacidad",
@@ -1318,7 +1320,8 @@ const catalog={
     "legacyInformation": "Política de privacidad",
     "legacyMemberPlay": "Jugar retos para miembros",
     "legacyPlans": "Ver planes de membresía",
-    "legacyExplorePlans": "Ver planes de membresía"
+    "legacyExplorePlans": "Ver planes de membresía",
+    "validationEmail": "Introduce una dirección de correo electrónico válida."
   },
   "pt-BR": {
     "sponsor_026": "Privacidade",
@@ -1757,7 +1760,8 @@ const catalog={
     "legacyInformation": "Política de Privacidade",
     "legacyMemberPlay": "Jogar desafios para assinantes",
     "legacyPlans": "Ver planos de assinatura",
-    "legacyExplorePlans": "Ver planos de assinatura"
+    "legacyExplorePlans": "Ver planos de assinatura",
+    "validationEmail": "Digite um endereço de e-mail válido."
   },
   "ja": {
     "sponsor_026": "プライバシー",
@@ -2196,7 +2200,8 @@ const catalog={
     "legacyInformation": "プライバシーポリシー",
     "legacyMemberPlay": "会員向けチャレンジで遊ぶ",
     "legacyPlans": "会員プランを見る",
-    "legacyExplorePlans": "会員プランを見る"
+    "legacyExplorePlans": "会員プランを見る",
+    "validationEmail": "有効なメールアドレスを入力してください。"
   },
   "de": {
     "sponsor_026": "Datenschutz",
@@ -2635,7 +2640,8 @@ const catalog={
     "legacyInformation": "Datenschutzerklärung",
     "legacyMemberPlay": "Mitgliederaufgaben spielen",
     "legacyPlans": "Mitgliedschaftspläne ansehen",
-    "legacyExplorePlans": "Mitgliedschaftspläne ansehen"
+    "legacyExplorePlans": "Mitgliedschaftspläne ansehen",
+    "validationEmail": "Geben Sie eine gültige E-Mail-Adresse ein."
   },
   "fr": {
     "sponsor_026": "Confidentialité",
@@ -3074,7 +3080,8 @@ const catalog={
     "legacyInformation": "Politique de confidentialité",
     "legacyMemberPlay": "Jouer aux défis pour les membres",
     "legacyPlans": "Voir les formules d’abonnement",
-    "legacyExplorePlans": "Voir les formules d’abonnement"
+    "legacyExplorePlans": "Voir les formules d’abonnement",
+    "validationEmail": "Saisissez une adresse e-mail valide."
   }
 };
 root.VQLocale.register("pages",catalog);

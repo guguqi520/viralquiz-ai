@@ -20,11 +20,42 @@ function pair(values){if(!Array.isArray(values))return unavailable("invalid_pair
 function set(code,{reload=true}={}){const next=normalize(code);if(!next)return false;locale=next;remember();syncDocument();if(reload&&root.location){const url=new URL(root.location.href);url.searchParams.set("lang",locale);root.location.assign(url.href);}return true;}
 function formatNumber(value,options={}){return new Intl.NumberFormat(locale,options).format(value);}
 function formatAUD(value,options={}){return new Intl.NumberFormat(locale,{style:"currency",currency:"AUD",currencyDisplay:"code",...options}).format(value);}
-function withLocale(url){try{const target=new URL(url,root.location.href);if(target.origin===root.location.origin)target.searchParams.set("lang",locale);return target.href}catch{return url}}
+function withLocale(url){
+ if(typeof url!=="string"||!url.trim()||url.trim().startsWith("#"))return url;
+ try{
+  const target=new URL(url,root.location.href);
+  // Only this static site's pages and home route carry a display locale. Leave
+  // payment services, API endpoints, assets and non-HTTP links exactly as given.
+  if(!["http:","https:"].includes(target.protocol)||target.origin!==root.location.origin
+   ||target.username||target.password||!(target.pathname==="/"||/\.html?$/i.test(target.pathname)))return url;
+  // Preserve existing query values and their encoding, including checkout
+  // return state and nested continuation URLs. Replace only the lang field.
+  let replaced=false;
+  const query=target.search.slice(1),parts=[];
+  for(const part of query?query.split("&"):[]){
+   let key=part.split("=",1)[0];try{key=decodeURIComponent(key.replace(/\+/g," "))}catch{}
+   if(key==="lang"){if(!replaced)parts.push("lang="+encodeURIComponent(locale));replaced=true;}
+   else parts.push(part);
+  }
+  if(!replaced)parts.push("lang="+encodeURIComponent(locale));
+  target.search=parts.join("&");
+  return target.href;
+ }catch{return url}
+}
+function localizePageLink(anchor){
+ if(!anchor||anchor.hasAttribute?.("download"))return;
+ const href=anchor.getAttribute?.("href");if(typeof href!=="string")return;
+ const localized=withLocale(href);if(localized!==href)anchor.setAttribute("href",localized);
+}
+function localizeClickedLink(event){
+ if(event.defaultPrevented||(event.type==="auxclick"?event.button!==1:event.button!=null&&event.button!==0))return;
+ const target=event.target?.closest?event.target:event.target?.parentElement;
+ localizePageLink(target?.closest?.("a[href]"));
+}
 function mountSelector(target){if(!root.document)return null;let box=typeof target==="string"?root.document.getElementById(target):target;if(!box)return null;if(box.querySelector?.("select[data-locale-selector]"))return box.querySelector("select[data-locale-selector]");if(box.tagName==="BUTTON"){const replacement=root.document.createElement("div");replacement.id=box.id;box.replaceWith(replacement);box=replacement;}box.classList.add("locale-picker");const label=root.document.createElement("label"),caption=root.document.createElement("span"),select=root.document.createElement("select");caption.textContent=languageLabels[locale];select.setAttribute("data-locale-selector","");select.setAttribute("aria-label",languageLabels[locale]);let names=null;try{names=new Intl.DisplayNames([locale],{type:"language"})}catch{};for(const code of supported){const option=root.document.createElement("option");option.value=code;option.textContent=names?.of(code)||code;option.selected=code===locale;select.append(option);}select.addEventListener("change",()=>set(select.value));label.append(caption,select);box.replaceChildren(label);return select;}
 function selectedNodes(scope,selector){const nodes=Array.from(scope.querySelectorAll?.(selector)||[]);if(scope.matches?.(selector))nodes.unshift(scope);return nodes;}
-function apply(scope=root.document){if(!scope)return;syncDocument();for(const node of selectedNodes(scope,"[data-i18n]"))node.textContent=message(node.getAttribute("data-i18n"));for(const node of selectedNodes(scope,"[data-i18n-html]")){const key=node.getAttribute("data-i18n-html");const value=dictionaries[locale]?.[key];if(typeof value==="string")node.innerHTML=value;else node.textContent=unavailable(key);}for(const [attribute,keyAttribute] of [["placeholder","data-i18n-placeholder"],["aria-label","data-i18n-aria-label"],["title","data-i18n-tooltip"]])for(const node of selectedNodes(scope,"["+keyAttribute+"]"))node.setAttribute(attribute,message(node.getAttribute(keyAttribute)));for(const node of selectedNodes(scope,"[data-en][data-zh]"))if(!node.hasAttribute("data-i18n"))node.textContent=t(node.dataset.en,node.dataset.zh);const title=scope.querySelector?.("[data-i18n-title]")||(scope.hasAttribute?.("data-i18n-title")?scope:null);if(title)root.document.title=message(title.getAttribute("data-i18n-title"));}
+function apply(scope=root.document){if(!scope)return;syncDocument();for(const node of selectedNodes(scope,"[data-i18n]"))node.textContent=message(node.getAttribute("data-i18n"));for(const node of selectedNodes(scope,"[data-i18n-html]")){const key=node.getAttribute("data-i18n-html");const value=dictionaries[locale]?.[key];if(typeof value==="string")node.innerHTML=value;else node.textContent=unavailable(key);}for(const [attribute,keyAttribute] of [["placeholder","data-i18n-placeholder"],["aria-label","data-i18n-aria-label"],["title","data-i18n-tooltip"]])for(const node of selectedNodes(scope,"["+keyAttribute+"]"))node.setAttribute(attribute,message(node.getAttribute(keyAttribute)));for(const node of selectedNodes(scope,"[data-en][data-zh]"))if(!node.hasAttribute("data-i18n"))node.textContent=t(node.dataset.en,node.dataset.zh);const title=scope.querySelector?.("[data-i18n-title]")||(scope.hasAttribute?.("data-i18n-title")?scope:null);if(title)root.document.title=message(title.getAttribute("data-i18n-title"));for(const anchor of selectedNodes(scope,"a[href]"))localizePageLink(anchor);}
 const api=Object.freeze({get:()=>locale,supported,normalize,isExtended:()=>locale!=="en"&&locale!=="zh-CN",t,pair,message,register,apply,mountSelector,set,formatNumber,formatAUD,withLocale,unavailable:()=>fallback[locale],getMissing:()=>Array.from(missing),clearMissing:()=>missing.clear()});
 function initializeDocument(){try{apply();mountSelector("locale-picker");}finally{if(root.document?.documentElement)root.document.documentElement.dataset.localeReady="true";}}
-root.VQLocale=api;remember();syncDocument();if(root.document?.addEventListener){if(["interactive","complete"].includes(root.document.readyState))initializeDocument();else root.document.addEventListener("DOMContentLoaded",initializeDocument,{once:true});}if(typeof module!=="undefined"&&module.exports)module.exports=api;
+root.VQLocale=api;remember();syncDocument();if(root.document?.addEventListener){root.document.addEventListener("click",localizeClickedLink,true);root.document.addEventListener("auxclick",localizeClickedLink,true);if(["interactive","complete"].includes(root.document.readyState))initializeDocument();else root.document.addEventListener("DOMContentLoaded",initializeDocument,{once:true});}if(typeof module!=="undefined"&&module.exports)module.exports=api;
 })(typeof window!=="undefined"?window:globalThis);

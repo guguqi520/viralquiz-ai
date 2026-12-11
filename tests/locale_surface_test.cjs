@@ -24,7 +24,7 @@ class Element {
   setAttribute(key,value) { this.attributes[key] = String(value); }
   getAttribute(key) { return this.attributes[key] ?? null; }
   hasAttribute(key) { return Object.hasOwn(this.attributes,key); }
-  append(...children) { for(const child of children) { this.children.push(child); if(child.selected)this.value=child.value; } }
+  append(...children) { for(const child of children) { this.children.push(child); child.parentElement=this; if(child.selected)this.value=child.value; } }
   appendChild(child) { this.append(child); return child; }
   replaceChildren(...children) { this._html = ""; this._text = ""; this.children = []; this.append(...children); }
   querySelector(selector) {
@@ -35,7 +35,13 @@ class Element {
     }
     return null;
   }
-  querySelectorAll() { return []; }
+  matches(selector) { return selector === "a[href]" && this.tagName === "A" && this.hasAttribute("href"); }
+  closest(selector) { for(let node=this;node;node=node.parentElement)if(node.matches?.(selector))return node; return null; }
+  querySelectorAll(selector) {
+    const found=[];
+    for(const child of this.children) { if(child.matches?.(selector))found.push(child); found.push(...(child.querySelectorAll?.(selector)||[])); }
+    return found;
+  }
   addEventListener(type,callback) { this.events[type] = callback; }
   dispatch(type) { assert.equal(typeof this.events[type],"function",`Missing ${type} handler`); this.events[type]({target:this}); }
   remove() { this.removed = true; }
@@ -45,7 +51,7 @@ class Element {
 }
 
 function fixture(locale, options = {}) {
-  const elements = new Map(), selectors = new Map(), documentEvents = new Map(), assigned = [], clipboard = [], shared = [];
+  const elements = new Map(), selectors = new Map(), documentEvents = new Map(), eventOptions = new Map(), assigned = [], clipboard = [], shared = [];
   const storage = options.storage || new Map([["vq.locale",locale],["vq2lang",locale === "zh-CN"?"1":"0"]]);
   const href = options.href || `https://playviralquiz.com/?lang=${locale}`;
   const url = new URL(href);
@@ -53,7 +59,8 @@ function fixture(locale, options = {}) {
     documentElement:new Element("html"), body:new Element("body"), readyState:options.readyState || "loading",
     getElementById(id) { if(!elements.has(id))elements.set(id,new Element()); return elements.get(id); },
     querySelector(key) { if(key.startsWith("[data-i18n"))return null; if(!selectors.has(key))selectors.set(key,new Element()); return selectors.get(key); },
-    querySelectorAll(){return [];}, createElement(tag){return new Element(tag);}, addEventListener(name,callback){documentEvents.set(name,callback);}
+    querySelectorAll(selector){return this.body.querySelectorAll(selector);}, createElement(tag){return new Element(tag);},
+    addEventListener(name,callback,options){documentEvents.set(name,callback);eventOptions.set(name,options);}
   };
   const context = {
     document, location:{href, search:url.search, pathname:url.pathname, origin:url.origin, assign:value=>assigned.push(value)},
@@ -70,7 +77,11 @@ function fixture(locale, options = {}) {
   const load = name=>vm.runInContext(fs.readFileSync(path.join(root,name+".js"),"utf8"),context,{filename:name+".js"});
   load("i18n");
   const ready=()=>{document.readyState="interactive";documentEvents.get("DOMContentLoaded")?.();};
-  return {context,elements,selectors,storage,assigned,clipboard,shared,run,load,ready};
+  const dispatchDocument=(type,event={})=>{
+    assert.equal(typeof documentEvents.get(type),"function",`Missing delegated ${type} handler`);
+    documentEvents.get(type)({type,button:type==="auxclick"?1:0,...event});
+  };
+  return {context,elements,selectors,storage,assigned,clipboard,shared,run,load,ready,dispatchDocument,eventOptions};
 }
 
 function homeFixture(locale, options) {
@@ -149,8 +160,62 @@ function checkFirstPaint() {
   assert.equal(broken.context.document.documentElement.dataset.localeReady,"true","A render exception cannot leave the entire page permanently hidden");
 }
 
+function checkPageLinkLocales() {
+  const f=fixture("fr",{href:"https://playviralquiz.com/member-login.html?lang=fr"});
+  const api=f.context.VQLocale,body=f.context.document.body;
+  const anchor=(href,attributes={})=>{
+    const node=new Element("a"); node.setAttribute("href",href);
+    for(const [key,value] of Object.entries(attributes))node.setAttribute(key,value);
+    body.append(node); return node;
+  };
+  const plan=anchor("plans.html?plan=general_premium_monthly&offer=a%20b~c&token=A%2FB%2BC#choose");
+  const home=anchor("./#games"),replacement=anchor("privacy.html?l%61ng=ja&ref=x+y&lang=en");
+  const checkoutReturn=anchor("member-login.html?payment=success&session_id=cs_test_x&continue=%2F%3Fquiz%3Dlogic%26seed%3D73#account");
+  const unchanged=[
+    ["#games",{}],["",{}],["https://buy.stripe.com/test123?prefilled_email=a%2Bb%40example.com",{}],
+    ["https://billing.stripe.com/p/session/test?flow_data=x%20y",{}],["https://example.org/plans.html?lang=en",{}],
+    ["mailto:viralquizai@gmail.com?subject=Account%20help",{}],["tel:+61000000000",{}],
+    ["/api/checkout?session_id=cs_test_x",{}],["/checkout/",{}],["questions.json?version=7",{}],
+    ["app-icon.svg",{}],["data:text/plain,download",{}],["javascript:void(0)",{}],
+    ["privacy.html?download=1",{download:"privacy.html"}]
+  ].map(([href,attributes])=>({href,node:anchor(href,attributes)}));
+  // Another tab may change shared storage after this page chose French.
+  f.storage.set("vq.locale","ja"); f.storage.set("vq2lang","0"); f.ready();
+  assert.equal(api.get(),"fr","An open page keeps its own explicitly chosen language");
+  assert.equal(plan.getAttribute("href"),"https://playviralquiz.com/plans.html?plan=general_premium_monthly&offer=a%20b~c&token=A%2FB%2BC&lang=fr#choose","Only language is added; existing parameter bytes and fragment survive");
+  assert.equal(home.getAttribute("href"),"https://playviralquiz.com/?lang=fr#games");
+  assert.equal(replacement.getAttribute("href"),"https://playviralquiz.com/privacy.html?lang=fr&ref=x+y","An existing or duplicate encoded language key becomes the page locale");
+  assert.equal(checkoutReturn.getAttribute("href"),"https://playviralquiz.com/member-login.html?payment=success&session_id=cs_test_x&continue=%2F%3Fquiz%3Dlogic%26seed%3D73&lang=fr#account","Payment-return and nested continuation state are not reserialized");
+  for(const {href,node} of unchanged) {
+    assert.equal(node.getAttribute("href"),href,`Initial pass leaves ${href} unchanged`);
+    f.dispatchDocument("click",{target:node}); f.dispatchDocument("auxclick",{target:node});
+    assert.equal(node.getAttribute("href"),href,`Delegated clicks leave ${href} unchanged`);
+  }
+  for(const [type,properties] of [["click",{}],["click",{ctrlKey:true}],["click",{metaKey:true}],["auxclick",{button:1}]]) {
+    const dynamic=anchor("free-library.html?category=logic&seed=73#questions"),child=new Element("span");
+    dynamic.append(child);
+    f.dispatchDocument(type,{target:child,...properties});
+    const url=new URL(dynamic.getAttribute("href"));
+    assert.equal(url.searchParams.get("lang"),"fr",`${type}: a dynamically inserted nested link uses this window's language`);
+    assert.equal(url.searchParams.get("category"),"logic"); assert.equal(url.searchParams.get("seed"),"73");
+    assert.equal(url.hash,"#questions");
+    assert.equal(fixture("ja",{href:url.href,storage:f.storage}).context.VQLocale.get(),"fr","The destination honors the carried page locale despite another tab's preference");
+    f.storage.set("vq.locale","ja");
+  }
+  const right=anchor("contact.html"),cancelled=anchor("about.html"),scoped=anchor("premium-billing-terms.html");
+  f.dispatchDocument("auxclick",{target:right,button:2});
+  f.dispatchDocument("click",{target:cancelled,defaultPrevented:true});
+  assert.equal(right.getAttribute("href"),"contact.html","Right-click does not rewrite dynamically inserted links");
+  assert.equal(cancelled.getAttribute("href"),"about.html","Already-cancelled navigation is untouched");
+  api.apply(scoped);
+  assert.equal(new URL(scoped.getAttribute("href")).searchParams.get("lang"),"fr","Applying an individual anchor also carries the locale");
+  assert.equal(f.eventOptions.get("click"),true); assert.equal(f.eventOptions.get("auxclick"),true);
+  assert.equal(f.assigned.length,0,"Link propagation leaves normal browser navigation and modifier-key behavior in control");
+  assert.equal(f.context.document.documentElement.dataset.localeReady,"true","Link propagation preserves the first-paint readiness flag");
+}
+
 async function checkSurfaces() {
-  checkCatalogs(); checkFirstPaint();
+  checkCatalogs(); checkFirstPaint(); checkPageLinkLocales();
   const numbers={en:"1,234.5","zh-CN":"1,234.5",es:"1234,5","pt-BR":"1.234,5",ja:"1,234.5",de:"1.234,5",fr:"1 234,5"};
   const amounts={en:"AUD 5.00","zh-CN":"AUD 5.00",es:"5,00 AUD","pt-BR":"AUD 5,00",ja:"AUD 5.00",de:"5,00 AUD",fr:"5,00 AUD"};
   let questions=0;

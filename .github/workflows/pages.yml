@@ -144,6 +144,7 @@ jobs:
           node tests/player_entry_gates_test.cjs
           node tests/player_insights_ui_test.cjs
           node tests/member_live_portal_test.cjs
+          node --experimental-vm-modules tests/general_live_portal_locale_runtime_test.cjs
           node --check live-first-money-pilot.js
           node tests/live_first_money_pilot_ui_test.cjs
           node tests/premium_game_session_refresh_test.cjs

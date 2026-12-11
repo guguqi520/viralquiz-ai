@@ -8,6 +8,14 @@ let email="",token="",refresh="",lastStatus=null,active=null,isBusy=false,sendAf
 try{sendAfter=Math.min(Date.now()+60000,Number(sessionStorage.getItem("vq_otp_send_after"))||0)}catch{}
 const t=(en,zh)=>typeof VQLocale!=="undefined"?VQLocale.t(en,zh):(lang==="zh"?zh:en);
 const pm=(key,vars={})=>typeof VQLocale!=="undefined"?VQLocale.message("pages."+key,vars):key;
+// Native validation bubbles must use the selected site language as well.
+function validationMessage(input,en,zh){
+ const clear=()=>input.setCustomValidity?.("");
+ input.oninput=clear;input.onchange=clear;
+ input.oninvalid=()=>input.setCustomValidity?.(t(en,zh));
+}
+validationMessage($("email"),"Enter a valid email address.","请输入有效的邮箱地址。");
+validationMessage($("code"),"Enter the numeric code from your latest sign-in email.","请输入最新登录邮件中的数字验证码。");
 // Return URLs only select presentation. Payment and access remain server facts.
 const purchasePlans={general_pass_3d:["3-Day Pass — A$2.99 once","三天通行证 — A$2.99 一次性付款"],general_premium_monthly:["Premium Monthly — A$9.99 per month, renews until cancelled","会员月付 — A$9.99/月，自动续费直至取消"],general_premium_annual:["Premium Annual — A$79.99 per year, renews until cancelled","会员年付 — A$79.99/年，自动续费直至取消"]};
 let selectedPlan=null,checkoutReturned=false,continuePath="index.html";
@@ -38,9 +46,9 @@ function language(){
  if(typeof VQLocale!=="undefined")VQLocale.apply();
  $("language").textContent=lang==="zh"?"English":"中文";
  status();membership();purchaseContext();cooldown();
- $("continue-play").href=continuePath;
+ $("continue-play").href=typeof VQLocale!=="undefined"?VQLocale.withLocale(continuePath):continuePath;
  $("continue-play").textContent=t("Continue to your game →","继续游戏 →");
- if(continuePath==="player-insights.html")$("continue-play").textContent=t("Open player insights →","打开玩家统计后台 →");
+ if(continuePath.split("?")[0]==="player-insights.html")$("continue-play").textContent=t("Open player insights →","打开玩家统计后台 →");
  $("code-destination").textContent=email?t("Code requested for: ","验证码已请求发送至：")+email:"";
  document.querySelectorAll(".player-category-label").forEach(node=>node.textContent=t(...preferenceCategories[node.dataset.category]));
 }
@@ -69,7 +77,8 @@ async function call(path,method,body,bearer){
  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);
  try{
   const r=await fetch(API+path,{method,cache:"no-store",credentials:"omit",redirect:"error",referrerPolicy:"no-referrer",signal:controller.signal,
-   headers:{"apikey":PUB,"Content-Type":"application/json",...(bearer?{"Authorization":"Bearer "+bearer}:{})},
+   headers:{"apikey":PUB,"Content-Type":"application/json",...(bearer?{"Authorization":"Bearer "+bearer}:{}),
+    ...(path==="/functions/v1/general-live-customer-portal"&&typeof VQLocale!=="undefined"?{"Accept-Language":VQLocale.get()}:{})},
    ...(body!==null?{body:JSON.stringify(body)}:{})});
   const data=await r.json().catch(()=>({}));
   if(!r.ok){const error=Error(data.error_description||data.message||data.reason||"request_failed");error.status=r.status;throw error;}
