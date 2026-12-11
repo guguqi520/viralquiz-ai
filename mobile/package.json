@@ -1,12 +1,15 @@
 {
   "name": "viralquiz-mobile",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
-  "description": "ViralQuiz AI iOS/Android development scaffold; not store-distribution-ready",
+  "description": "ViralQuiz AI native app; Android release candidate pending store and device acceptance",
   "scripts": {
     "prepare:web": "python3 prepare_app.py",
     "add:ios": "cap add ios",
     "add:android": "cap add android",
+    "configure:android": "python3 install_play_billing.py && python3 install_android_release.py",
+    "build:android:debug": "npm run configure:android && cd android && ./gradlew --no-daemon assembleDebug",
+    "build:android:bundle": "npm run configure:android && cd android && ./gradlew --no-daemon bundleRelease",
     "sync": "cap sync",
     "open:ios": "cap open ios",
     "open:android": "cap open android"

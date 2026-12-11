@@ -92,6 +92,18 @@ Deno.test("server verified UUID is the only identity passed to the private gatew
   assert(response.headers.get("Cache-Control") === "private, no-store");
   assert(response.headers.get("Access-Control-Allow-Origin") === ORIGIN);
 });
+Deno.test("installed Android origin preserves authentication and account ownership", async () => {
+  const { deps, calls } = dependencies();
+  const preflight = await handlePlayerAnalytics(request(null, { origin: "https://localhost", method: "OPTIONS", token: "" }), deps);
+  assert(preflight.status === 204 && preflight.headers.get("Access-Control-Allow-Origin") === "https://localhost");
+  assert((await handlePlayerAnalytics(request({ action: "profile_get" }, { origin: "https://localhost", token: "" }), deps)).status === 401);
+  for (const origin of ["http://localhost", "https://localhost:444", "https://localhost.attacker.invalid", "null"])
+    assert((await handlePlayerAnalytics(request({ action: "profile_get" }, { origin }), deps)).status === 403);
+  assert(calls.length === 0);
+  const response = await handlePlayerAnalytics(request({ action: "profile_get" }, { origin: "https://localhost" }), deps);
+  assert(response.status === 200 && response.headers.get("Access-Control-Allow-Origin") === "https://localhost");
+  assert(calls.length === 1 && calls[0].userId === UID);
+});
 Deno.test("admin needs both Auth app_metadata and fresh database authorization", async () => {
   const admin = { ...verified, app_metadata: { premium_editor: true } };
   const revoked = dependencies(admin, { ok: false, error: "admin_required" });

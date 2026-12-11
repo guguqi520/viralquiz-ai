@@ -52,9 +52,9 @@ class AndroidPlayBillingBridgeTests(unittest.TestCase):
                "BillingClient.newBuilder", "queryProductDetailsAsync",
                "enableAutoServiceReconnection", "PURCHASES_ENABLED = false",
                'call.reject("native_purchase_release_not_approved")',
-               "entitlementGranted\", false", "adultAccess\", false"):
+               "entitlementGranted\", false", "queryPurchasesAsync", "setObfuscatedAccountId"):
    self.assertIn(must,source)
-  for forbidden in ("acknowledgePurchase(", "consumeAsync(", "sk_live_", "STRIPE_SECRET_KEY", "launchBillingFlow("):
+  for forbidden in ("acknowledgePurchase(", "consumeAsync(", "sk_live_", "STRIPE_SECRET_KEY"):
    self.assertNotIn(forbidden,source)
  def test_unknown_generated_activity_fails_closed(self):
   with tempfile.TemporaryDirectory() as tmp:

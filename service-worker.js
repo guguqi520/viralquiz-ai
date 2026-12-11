@@ -1,14 +1,14 @@
 /* ViralQuiz installable app shell. Cache public offline-safe gameplay only.
    Never intercept member, Stripe, Supabase, Premium, or publication JSON. */
 "use strict";
-const CACHE="vq-public-shell-2026-12-11-v7-languages";
+const CACHE="vq-public-shell-2026-12-11-v8-account-deletion";
 const SHELL=["/","/game-theme.css","/offline.html","/app-icon.svg","/questions.js","/covers.js","/player-clock.js","/player-client.js",
 "/visual.js","/fortune-play.js","/video.js","/voice.js","/relationship.js",
 "/smart.js","/pwa-install.js","/quick-round-clock.js","/quiz-coach.js","/ai.js",
 "/free-daily-mix.js","/adaptive-daily.js","/speed-reasoning.js",
 "/featured-free.js","/featured-progression.js","/visual-arcade.js",
 "/free-quest.js","/daily.js","/social.js","/monetization.js",
-"/i18n.js","/i18n-core.js","/i18n-pages.js","/locale.css","/localized-questions.js"];
+"/i18n.js","/i18n-core.js","/i18n-pages.js","/i18n-account.js","/account-deletion.html","/locale.css","/localized-questions.js"];
 const ALLOWED=new Set(SHELL);
 self.addEventListener("install",event=>{
  event.waitUntil((async()=>{

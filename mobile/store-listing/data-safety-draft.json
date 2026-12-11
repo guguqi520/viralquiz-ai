@@ -1,0 +1,87 @@
+{
+  "status": "draft_not_submitted",
+  "review_date": "2026-12-11",
+  "application_id": "com.playviralquiz.mobile",
+  "operator": "ROLY-POLIES PTY LTD",
+  "support_email": "viralquizai@gmail.com",
+  "profile": "full_native_google_play_billing_release_candidate",
+  "source_files_reviewed": [
+    "player-client.js",
+    "player-clock.js",
+    "member-login.js",
+    "privacy.html",
+    "mobile/capacitor.config.json",
+    "mobile/native/android/ViralQuizBillingPlugin.java"
+  ],
+  "policy_url": "https://support.google.com/googleplay/android-developer/answer/10787469?hl=en",
+  "not_a_completed_console_form": true,
+  "collection_candidates": [
+    {
+      "google_category": "Personal info",
+      "google_type": "Email address",
+      "collected": true,
+      "required_for_normal_play": true,
+      "purposes_to_confirm": ["Account management", "App functionality", "Fraud prevention, security, and compliance"],
+      "optional_additional_purpose": "Developer communications only when the player separately opts in to promotional email",
+      "evidence": "Email OTP authenticates the player through Supabase; Resend delivers sign-in email."
+    },
+    {
+      "google_category": "Personal info",
+      "google_type": "User IDs",
+      "collected": true,
+      "required_for_normal_play": true,
+      "purposes_to_confirm": ["Account management", "App functionality", "Analytics", "Fraud prevention, security, and compliance"],
+      "evidence": "Authenticated user identity links aggregate game events and preferences to the account."
+    },
+    {
+      "google_category": "App activity",
+      "google_type": "App interactions",
+      "collected": true,
+      "required_for_normal_play": true,
+      "purposes_to_confirm": ["Analytics", "App functionality"],
+      "evidence": "Category, game surface, round starts, completion and estimated active time are sent to the first-party analytics endpoint."
+    },
+    {
+      "google_category": "App activity",
+      "google_type": "Other actions",
+      "collected": true,
+      "required_for_normal_play": true,
+      "purposes_to_confirm": ["Analytics", "App functionality"],
+      "evidence": "Aggregate answered, correct and timeout counters are collected. The reporting payload excludes individual answer text and question IDs."
+    }
+  ],
+  "conditional_items_requiring_final_review": [
+    "Declare Financial info / Purchase history for native billing when implemented; inspect the verified package, product, purchase token, timestamps, entitlement, renewal, cancellation, refund and revocation records. Purposes include app functionality, account management and fraud prevention/security/compliance.",
+    "Review network/server logs and every bundled SDK for device identifiers, diagnostics, approximate location derivation and other collection.",
+    "Decide whether gameplay-preference analysis is actually used for advertising or marketing; declare that purpose if it is implemented. Optional email consent does not make required gameplay analytics optional.",
+    "Evaluate service-provider exceptions individually. Supabase and transactional-email delivery still count as collection even if an applicable sharing exception is used.",
+    "Verify the final Android package contains no advertising SDK, advertising identifier access, payment-card form, contacts, location, microphone or camera collection. Do not select no collection based only on the permission manifest.",
+    "Confirm data practices across every active Play-distributed version; one global Data safety form represents the package."
+  ],
+  "local_only_data_in_baseline": [
+    "Language preference",
+    "General local scores and already-seen question IDs"
+  ],
+  "retention_baseline": {
+    "gameplay_activity": "Reports use the latest 90 days; older records are cleaned in bounded batches when the analytics service is used, not by a guaranteed nightly deletion job.",
+    "identity_preferences_consent": "Retained until changed or a verified account-deletion request is processed, subject to necessary security and legal records.",
+    "billing": "Separate legal and payment recordkeeping requirements; disclose specific retained categories in the public deletion resource."
+  },
+  "deletion": {
+    "in_app_entry_required": true,
+    "public_web_resource_required": true,
+    "verified_public_web_url": null,
+    "request_method_to_verify": "A prominent in-app link and public resource allowing a request to viralquizai@gmail.com or a verified request form",
+    "must_delete_associated_data": true,
+    "clear_local_data_is_not_account_deletion": true,
+    "policy_url": "https://support.google.com/googleplay/android-developer/answer/13327111?hl=en"
+  },
+  "release_checks": {
+    "transport_encryption": "Confirm HTTPS for every final network endpoint and no cleartext fallback.",
+    "independent_security_review_badge": "Do not claim without applicable independent certification.",
+    "privacy_policy_url": "https://playviralquiz.com/privacy.html",
+    "privacy_policy_must_cover_native_app": true,
+    "console_form_reviewed": false,
+    "console_form_submitted": false
+  }
+}

@@ -38,7 +38,8 @@ class PremiumGameGatewayTests(unittest.TestCase):
   self.assertIn('deno check supabase/functions/general-premium-game/index.ts',WF)
   self.assertIn('tests.test_general_premium_game_gateway_source',WF)
   self.assertIn('const ORIGIN="https://playviralquiz.com";',EDGE)
-  self.assertIn('req.headers.get("origin")!==ORIGIN',EDGE)
+  self.assertIn('const ORIGINS=new Set([ORIGIN,"https://localhost"]);',EDGE)
+  self.assertIn('if(!ORIGINS.has(origin))return answer(403,"invalid_origin")',EDGE)
   self.assertIn('req.method!=="POST"',EDGE)
   self.assertIn('status,headers',EDGE)
 

@@ -1,0 +1,56 @@
+{
+  "status": "draft_not_uploaded",
+  "application_id": "com.playviralquiz.mobile",
+  "profile": "full_native_google_play_billing_release_candidate",
+  "notes": [
+    "Use the full description only after the stated features pass native release QA.",
+    "Append planned_membership_paragraph only after native Google Play purchases and membership access are enabled and verified in the submitted build.",
+    "The owner requires a completed app with Premium, native payments and tests before upload; these drafts do not authorize an unfinished upload.",
+    "The copy does not promise offline play, automatic daily additions, full historical-bank translations, cash prizes, or a public release date.",
+    "Account deletion, privacy, contact and actual native screenshots are separate release requirements."
+  ],
+  "listings": {
+    "en-US": {
+      "title": "ViralQuiz: Brain Challenges",
+      "short_description": "Logic puzzles, number patterns, trivia and quick visual challenges",
+      "full_description": "Make room for a little curiosity. ViralQuiz brings together logic puzzles, number patterns, general knowledge and visual challenges in short quiz rounds.\n\nChoose a quick five-question round or explore the question library with 5, 10 or 20 questions. Read explanations, check your score and try another category. Memory and reaction games offer a different way to play.\n\nChoose English, Simplified Chinese, Spanish, Brazilian Portuguese, Japanese, German or French. Menus and supported questions follow your selected language. Available game modes and question collections vary by language.\n\nVerify your email to start playing. Your account links game categories, completed rounds and estimated active time so we can understand how ViralQuiz is used. Promotional emails are a separate, optional choice. An internet connection is needed for account verification and online content.\n\nViralQuiz is made for entertainment. Play at your own pace, explore a new question and enjoy the next challenge.\n\nSupport: viralquizai@gmail.com",
+      "planned_membership_paragraph": "Explore additional questions with a membership. Eligible plans and prices are shown through Google Play before purchase. Monthly and annual subscriptions renew automatically unless cancelled; the three-day pass is a one-time purchase. Available membership questions vary by language. Manage Google Play subscriptions through your Google Play account."
+    },
+    "zh-CN": {
+      "title": "ViralQuiz：脑力挑战",
+      "short_description": "逻辑推理、数字规律、知识问答和眼力挑战，享受短局答题乐趣",
+      "full_description": "给日常留一点好奇心。ViralQuiz 将逻辑推理、数字规律、知识问答和眼力挑战放进轻松的短局游戏里。\n\n来一轮五题热身，或在题库中选择5题、10题、20题挑战。查看解析和成绩，再试试其他分类。记忆和反应小游戏，也能带来不同的乐趣。\n\n支持英语、简体中文、西班牙语、巴西葡萄牙语、日语、德语和法语。菜单及已支持的题目跟随你选择的语言；不同语言的玩法和题库内容有所不同。\n\n验证邮箱后即可开始游戏。账户会关联游戏分类、完成轮次和估算的活跃时长，帮助我们了解使用情况。推广邮件为单独的自愿订阅。邮箱验证和在线内容需要网络连接。\n\nViralQuiz 供休闲娱乐。按自己的节奏探索题目，享受下一次挑战。\n\n客服邮箱：viralquizai@gmail.com",
+      "planned_membership_paragraph": "会员可探索更多题目。购买前会显示通过 Google Play 提供的可选套餐与价格。月度和年度订阅会自动续费，直至取消；三天体验卡为一次性购买。不同语言的会员题量有所不同。通过 Google Play 账户可管理相应订阅。"
+    },
+    "es-ES": {
+      "title": "ViralQuiz: Retos mentales",
+      "short_description": "Lógica, patrones numéricos, cultura general y retos visuales",
+      "full_description": "Haz espacio para la curiosidad. ViralQuiz reúne acertijos de lógica, patrones numéricos, cultura general y retos visuales en partidas cortas.\n\nJuega una ronda rápida de cinco preguntas o explora la biblioteca con partidas de 5, 10 o 20 preguntas. Consulta las explicaciones, revisa tu puntuación y prueba otra categoría. Los juegos de memoria y reacción ofrecen otra forma de divertirte.\n\nElige inglés, chino simplificado, español, portugués de Brasil, japonés, alemán o francés. Los menús y las preguntas disponibles siguen el idioma elegido. Los modos de juego y las colecciones de preguntas varían según el idioma.\n\nVerifica tu correo electrónico para jugar. Tu cuenta vincula categorías, rondas completadas y tiempo activo estimado para ayudarnos a entender el uso de ViralQuiz. Los correos promocionales son una opción independiente y voluntaria. La verificación de la cuenta y el contenido en línea requieren conexión a internet.\n\nViralQuiz está pensado para el entretenimiento. Juega a tu ritmo, descubre una pregunta y disfruta del siguiente reto.\n\nAyuda: viralquizai@gmail.com",
+      "planned_membership_paragraph": "Explora más preguntas con una membresía. Los planes disponibles y sus precios se muestran a través de Google Play antes de comprar. Las suscripciones mensuales y anuales se renuevan automáticamente hasta su cancelación; el pase de tres días es un pago único. Las preguntas para miembros varían según el idioma. Gestiona las suscripciones de Google Play desde tu cuenta de Google Play."
+    },
+    "pt-BR": {
+      "title": "ViralQuiz: Desafios mentais",
+      "short_description": "Lógica, padrões numéricos, conhecimentos gerais e desafios visuais",
+      "full_description": "Abra espaço para a curiosidade. O ViralQuiz reúne desafios de lógica, padrões numéricos, conhecimentos gerais e desafios visuais em partidas curtas.\n\nJogue uma rodada rápida de cinco perguntas ou explore a biblioteca com partidas de 5, 10 ou 20 perguntas. Confira as explicações, veja sua pontuação e experimente outra categoria. Os jogos de memória e reação oferecem outra maneira de se divertir.\n\nEscolha inglês, chinês simplificado, espanhol, português do Brasil, japonês, alemão ou francês. Os menus e as perguntas disponíveis seguem o idioma escolhido. Os modos de jogo e as coleções de perguntas variam conforme o idioma.\n\nVerifique seu e-mail para começar a jogar. Sua conta associa categorias, rodadas concluídas e tempo ativo estimado para nos ajudar a entender o uso do ViralQuiz. Os e-mails promocionais são uma escolha separada e opcional. A verificação da conta e o conteúdo on-line precisam de conexão com a internet.\n\nO ViralQuiz foi feito para entretenimento. Jogue no seu ritmo, descubra uma pergunta e aproveite o próximo desafio.\n\nSuporte: viralquizai@gmail.com",
+      "planned_membership_paragraph": "Explore mais perguntas com acesso de membro. Os planos disponíveis e os preços são mostrados pelo Google Play antes da compra. As assinaturas mensais e anuais são renovadas automaticamente até o cancelamento; o passe de três dias é uma compra única. As perguntas para membros variam conforme o idioma. Gerencie as assinaturas do Google Play pela sua conta do Google Play."
+    },
+    "ja-JP": {
+      "title": "ViralQuiz：ひらめきチャレンジ",
+      "short_description": "論理パズル、数の規則、雑学、観察力。短いクイズで気軽に挑戦。",
+      "full_description": "毎日に、ちょっとした好奇心を。ViralQuizでは、論理パズル、数の規則、雑学、観察力を使う問題を短いラウンドで楽しめます。\n\nまずは5問に挑戦。問題集では5問、10問、20問から選べます。解説とスコアを確認したら、別のカテゴリも試してみましょう。記憶力や反応のミニゲームも楽しめます。\n\n英語、簡体字中国語、スペイン語、ブラジルポルトガル語、日本語、ドイツ語、フランス語に対応。メニューと対応する問題は、選んだ言語で表示されます。遊べるゲームや問題集の内容は言語によって異なります。\n\nプレイにはメールアドレスの確認が必要です。利用状況を把握するため、ゲームのカテゴリ、完了したラウンド、推定の利用時間をアカウントに関連付けます。案内メールの購読は別途任意で選べます。アカウント確認とオンラインコンテンツの利用にはインターネット接続が必要です。\n\nViralQuizは娯楽のためのアプリです。自分のペースで問題を楽しみ、次のチャレンジへ。\n\nお問い合わせ：viralquizai@gmail.com",
+      "planned_membership_paragraph": "会員プランで、さらに多くの問題を楽しめます。購入前に、Google Playで利用できるプランと価格が表示されます。月額・年額プランは解約するまで自動更新され、3日間パスは買い切りです。会員向けの問題数は言語によって異なります。Google Playの定期購入はGoogle Playアカウントから管理できます。"
+    },
+    "de-DE": {
+      "title": "ViralQuiz: Denkspiele",
+      "short_description": "Logikrätsel, Zahlenmuster, Wissensfragen und visuelle Aufgaben",
+      "full_description": "Mach Platz für ein wenig Neugier. ViralQuiz verbindet Logikrätsel, Zahlenmuster, Allgemeinwissen und visuelle Aufgaben in kurzen Quizrunden.\n\nSpiele eine schnelle Runde mit fünf Fragen oder wähle in der Fragensammlung 5, 10 oder 20 Fragen. Lies die Erklärungen, sieh dir dein Ergebnis an und probiere eine andere Kategorie. Gedächtnis- und Reaktionsspiele sorgen für Abwechslung.\n\nWähle Englisch, vereinfachtes Chinesisch, Spanisch, brasilianisches Portugiesisch, Japanisch, Deutsch oder Französisch. Menüs und verfügbare Fragen folgen deiner Sprachwahl. Spielmodi und Fragensammlungen unterscheiden sich je nach Sprache.\n\nBestätige deine E-Mail-Adresse, um zu spielen. Dein Konto verknüpft Spielkategorien, abgeschlossene Runden und die geschätzte aktive Zeit, damit wir die Nutzung von ViralQuiz verstehen können. Werbe-E-Mails sind eine separate, freiwillige Wahl. Für die Kontobestätigung und Online-Inhalte brauchst du eine Internetverbindung.\n\nViralQuiz dient der Unterhaltung. Spiele in deinem Tempo, entdecke eine neue Frage und freue dich auf die nächste Herausforderung.\n\nHilfe: viralquizai@gmail.com",
+      "planned_membership_paragraph": "Entdecke weitere Fragen mit einer Mitgliedschaft. Verfügbare Angebote und Preise werden vor dem Kauf über Google Play angezeigt. Monats- und Jahresabonnements verlängern sich automatisch bis zur Kündigung; der Drei-Tage-Pass ist ein einmaliger Kauf. Die verfügbaren Mitgliederfragen unterscheiden sich je nach Sprache. Verwalte Google-Play-Abonnements über dein Google-Play-Konto."
+    },
+    "fr-FR": {
+      "title": "ViralQuiz : Défis cérébraux",
+      "short_description": "Énigmes de logique, suites de nombres, culture générale et défis visuels",
+      "full_description": "Faites une place à la curiosité. ViralQuiz réunit des énigmes de logique, des suites de nombres, de la culture générale et des défis visuels dans des parties courtes.\n\nLancez une partie rapide de cinq questions ou choisissez 5, 10 ou 20 questions dans la bibliothèque. Consultez les explications, regardez votre score et essayez une autre catégorie. Les jeux de mémoire et de réaction proposent une autre façon de s’amuser.\n\nChoisissez l’anglais, le chinois simplifié, l’espagnol, le portugais du Brésil, le japonais, l’allemand ou le français. Les menus et les questions disponibles suivent la langue choisie. Les modes de jeu et les collections de questions varient selon la langue.\n\nVérifiez votre adresse e-mail pour jouer. Votre compte associe les catégories, les parties terminées et une estimation du temps actif pour nous aider à comprendre l’utilisation de ViralQuiz. Les e-mails promotionnels font l’objet d’un choix distinct et facultatif. La vérification du compte et les contenus en ligne nécessitent une connexion internet.\n\nViralQuiz est conçu pour le divertissement. Jouez à votre rythme, découvrez une nouvelle question et profitez du prochain défi.\n\nAssistance : viralquizai@gmail.com",
+      "planned_membership_paragraph": "Explorez davantage de questions avec un abonnement. Les formules disponibles et leurs prix sont affichés via Google Play avant l’achat. Les abonnements mensuels et annuels sont renouvelés automatiquement jusqu’à résiliation ; le pass de trois jours est un achat unique. Les questions réservées aux membres varient selon la langue. Gérez les abonnements Google Play depuis votre compte Google Play."
+    }
+  }
+}

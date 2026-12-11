@@ -1,69 +1,109 @@
-name: Build Android internal debug APK (never publish)
+name: Build Android APK and unsigned release bundle
 
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - 'mobile/**'
+      - 'tests/test_android_release_config.py'
+      - 'tests/test_mobile_scaffold.py'
+      - '.github/workflows/android-*.yml'
   push:
     branches: [main]
     paths:
       - 'mobile/**'
+      - 'tests/test_android_release_config.py'
       - 'tests/test_mobile_scaffold.py'
-      - '.github/workflows/android-debug-device-build.yml'
+      - '.github/workflows/android-*.yml'
 
 permissions:
   contents: read
 
 concurrency:
-  group: viralquiz-android-debug
+  group: viralquiz-android-build-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  debug-apk:
+  android-build:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
-      - name: Check out reviewed main
+      - name: Check out the reviewed source
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-      - name: Set up Python
-        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.12'
-      - name: Set up Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '24'
-      - name: Set up JDK
-        uses: actions/setup-java@dded0888837ed1f317902acf8a20df0ad188d165d # v4
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: actions/setup-java@dded0888837ed1f317902acf8a20df0ad188d165d # v4
         with:
           distribution: temurin
           java-version: '21'
-      - name: Validate GitHub runner Android SDK
+      - name: Provision the supported Capacitor 9 Android SDK
         run: |
-          echo "Android SDK root: ${ANDROID_HOME}"
-          test -d "${ANDROID_HOME}"
-          find "${ANDROID_HOME}/cmdline-tools" -name sdkmanager -type f | head -5
-      - name: Verify native preview excludes private and adult material
-        run: python -m unittest tests.test_mobile_scaffold tests.test_mobile_billing_plugin -v
-      - name: Generate public-only native preview and Android project
+          test -d "$ANDROID_HOME"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37' 'build-tools;37.0.0' 'platform-tools'
+      - name: Validate packaging, billing boundary and release configuration
+        run: |
+          python -m unittest tests.test_mobile_scaffold tests.test_mobile_billing_plugin tests.test_android_release_config tests.test_account_deletion -v
+          node tests/native_billing_runtime_test.cjs
+      - name: Generate the bundled Android app from locked dependencies
         working-directory: mobile
         run: |
+          npm ci --ignore-scripts --no-audit --no-fund
           python prepare_app.py
-          npm install --no-audit --no-fund
-          npx cap add android
-          npx cap sync android
+          npx --no-install cap add android
+          npx --no-install cap sync android
           python install_play_billing.py
-      - name: Compile debug APK only
+          python install_android_release.py
+      - name: Compile installable debug APK and unsigned release artifacts
         working-directory: mobile/android
         run: |
           chmod +x ./gradlew
-          ./gradlew --no-daemon assembleDebug
+          ./gradlew --no-daemon assembleDebug assembleRelease bundleRelease
           test -s app/build/outputs/apk/debug/app-debug.apk
-      - name: Upload restricted internal debug APK for physical-device testing
+          test -s app/build/outputs/apk/release/app-release-unsigned.apk
+          test -s app/build/outputs/bundle/release/app-release.aab
+      - name: Inspect the actual release manifest and unsigned bundle
+        working-directory: mobile/android
+        run: |
+          APK_ANALYZER="$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer"
+          RELEASE_APK=app/build/outputs/apk/release/app-release-unsigned.apk
+          test "$("$APK_ANALYZER" manifest application-id "$RELEASE_APK")" = 'com.playviralquiz.mobile'
+          test "$("$APK_ANALYZER" manifest target-sdk "$RELEASE_APK")" = '37'
+          test "$("$APK_ANALYZER" manifest debuggable "$RELEASE_APK")" = 'false'
+          "$APK_ANALYZER" manifest print "$RELEASE_APK" > release-manifest.xml
+          python - <<'PY'
+          import zipfile, xml.etree.ElementTree as ET
+          a='{http://schemas.android.com/apk/res/android}'
+          root=ET.parse('release-manifest.xml').getroot()
+          app=root.find('application')
+          assert app.get(a+'usesCleartextTraffic')=='false'
+          assert app.get(a+'allowBackup')=='false'
+          with zipfile.ZipFile('app/build/outputs/bundle/release/app-release.aab') as bundle:
+              assert not any(n.startswith('META-INF/') and n.upper().endswith(('.RSA','.DSA','.EC','.SF')) for n in bundle.namelist())
+              assert 'base/manifest/AndroidManifest.xml' in bundle.namelist()
+          print('Verified actual release manifest, package, target SDK and unsigned AAB.')
+          PY
+      - name: Collect development artifacts with checksums
+        working-directory: mobile/android
+        run: |
+          mkdir -p ../../android-build-artifacts
+          cp app/build/outputs/apk/debug/app-debug.apk ../../android-build-artifacts/viralquiz-1.0.0-debug.apk
+          cp app/build/outputs/bundle/release/app-release.aab ../../android-build-artifacts/viralquiz-1.0.0-unsigned.aab
+          cp viralquiz-build-info.json release-manifest.xml ../../android-build-artifacts/
+          cd ../../android-build-artifacts
+          sha256sum viralquiz-1.0.0-debug.apk viralquiz-1.0.0-unsigned.aab > SHA256SUMS.txt
+      - name: Save installable test APK and unsigned bundle for review
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: viralquiz-android-debug-not-for-store
-          path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
-          retention-days: 3
+          name: viralquiz-android-development-${{ github.sha }}
+          path: android-build-artifacts/
+          retention-days: 7
           if-no-files-found: error
 
-# Do not upload to Play Store, build a release AAB, or advertise Premium
-# purchase support. A successful build is not physical-device QA.
+# An unsigned AAB is not accepted by Google Play. This workflow has no signing
+# secrets or store-upload credentials and does not imply completed device/payment QA.

@@ -1,0 +1,106 @@
+name: Build Android signed upload bundle (manual, no publication)
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirmation:
+        description: 'Type SIGN_REVIEWED_BUNDLE after reviewing the exact main commit'
+        required: true
+        type: string
+      version_code:
+        description: 'Unused Google Play versionCode; greater than every prior upload'
+        default: '10000'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: viralquiz-android-upload-signing
+  cancel-in-progress: false
+
+jobs:
+  signed-bundle:
+    if: github.ref == 'refs/heads/main' && inputs.confirmation == 'SIGN_REVIEWED_BUNDLE'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: android-release-signing
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: actions/setup-java@dded0888837ed1f317902acf8a20df0ad188d165d # v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Validate requested version and release source
+        env:
+          VQ_REQUESTED_VERSION_CODE: ${{ inputs.version_code }}
+        run: |
+          python - <<'PY'
+          import os,re
+          value=os.environ['VQ_REQUESTED_VERSION_CODE']
+          assert re.fullmatch(r'[1-9][0-9]{0,8}',value),'Invalid version code'
+          PY
+          python -m unittest tests.test_mobile_scaffold tests.test_mobile_billing_plugin tests.test_android_release_config tests.test_account_deletion -v
+          node tests/native_billing_runtime_test.cjs
+      - name: Provision Android SDK
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37' 'build-tools;37.0.0' 'platform-tools'
+      - name: Prepare the reviewed native source without signing credentials
+        working-directory: mobile
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          python prepare_app.py
+          npx --no-install cap add android
+          npx --no-install cap sync android
+          python install_play_billing.py
+          python install_android_release.py
+      - name: Sign with the existing upload identity
+        working-directory: mobile/android
+        env:
+          VQ_KEYSTORE_BASE64: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 }}
+          VQ_ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_UPLOAD_STORE_PASSWORD }}
+          VQ_ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_UPLOAD_KEY_ALIAS }}
+          VQ_ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEY_PASSWORD }}
+          VQ_REQUESTED_VERSION_CODE: ${{ inputs.version_code }}
+        run: |
+          set -euo pipefail
+          test -n "$VQ_KEYSTORE_BASE64"
+          test -n "$VQ_ANDROID_STORE_PASSWORD"
+          test -n "$VQ_ANDROID_KEY_ALIAS"
+          test -n "$VQ_ANDROID_KEY_PASSWORD"
+          export VQ_ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/viralquiz-upload-keystore"
+          trap 'rm -f "$VQ_ANDROID_KEYSTORE_PATH"' EXIT
+          umask 077
+          python - <<'PY'
+          import os,base64,pathlib
+          pathlib.Path(os.environ['VQ_ANDROID_KEYSTORE_PATH']).write_bytes(base64.b64decode(os.environ['VQ_KEYSTORE_BASE64'],validate=True))
+          PY
+          chmod +x ./gradlew
+          ./gradlew --no-daemon bundleRelease -PviralquizSignRelease=true -PviralquizVersionCode="$VQ_REQUESTED_VERSION_CODE"
+          test -s app/build/outputs/bundle/release/app-release.aab
+          jarsigner -verify app/build/outputs/bundle/release/app-release.aab
+          python - <<'PY'
+          import zipfile
+          with zipfile.ZipFile('app/build/outputs/bundle/release/app-release.aab') as bundle:
+              assert any(n.startswith('META-INF/') and n.upper().endswith(('.RSA','.DSA','.EC')) for n in bundle.namelist()),'Missing AAB signature'
+          PY
+      - name: Save signed upload candidate
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: viralquiz-android-signed-upload-${{ inputs.version_code }}-${{ github.sha }}
+          path: mobile/android/app/build/outputs/bundle/release/app-release.aab
+          retention-days: 7
+          if-no-files-found: error
+
+# Configure approval protection and the four existing-key secrets on the
+# android-release-signing environment before use. This workflow creates no key,
+# accepts no store terms, and never uploads or publishes an app to Google Play.

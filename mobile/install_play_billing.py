@@ -1,5 +1,5 @@
 """Patch generated Capacitor Android preview with real Play Billing 9.2.1
-catalog-only plugin. Never publishes or signs a store AAB.
+catalog, restore and release-gated purchase plugin. Never publishes or signs a store AAB.
 """
 from pathlib import Path
 import argparse

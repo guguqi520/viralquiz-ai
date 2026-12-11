@@ -1,0 +1,51 @@
+'use strict';
+const assert=require('node:assert/strict');
+const billing=require('../mobile/native/web/native-billing.js');
+const messages=require('../mobile/native/web/native-messages.js');
+const expectedLocales=['en','zh-CN','es','pt-BR','ja','de','fr'];
+assert.deepEqual(Object.keys(messages.catalog),expectedLocales);
+for(const locale of expectedLocales)for(const key of messages.keys)assert.ok(messages.catalog[locale][key]?.trim(),locale+':'+key);
+const binding='a'.repeat(64);
+const context=()=>({ok:true,purchasesEnabled:true,obfuscatedAccountId:binding,catalog:{
+ monthly:{productId:billing.PRODUCTS.monthly,basePlanId:'monthly'},
+ annual:{productId:billing.PRODUCTS.annual,basePlanId:'annual'},
+ three_day:{productId:billing.PRODUCTS.three_day,purchaseOptionId:'three-day'}
+}});
+const products=()=>Object.entries(billing.PRODUCTS).map(([plan,id])=>({id,type:plan==='three_day'?'inapp':'subs',offers:[{
+ offerToken:'play-offer-'+plan,basePlanId:plan==='three_day'?undefined:plan,purchaseOptionId:plan==='three_day'?'three-day':undefined,
+ formattedPrice:plan==='monthly'?'€8,99':plan==='annual'?'€69,99':'€2,49',currency:'EUR',billingPeriod:plan==='monthly'?'P1M':plan==='annual'?'P1Y':'P3D'
+}]}));
+let cases=0;
+function scenario(){
+ let current={token:'user-A',refresh:'refresh-A'},signedIn=true,nativeGate=true,server=context(),owned=[],eventCount=0;
+ const calls=[];let purchaseHook=null,requestHook=null,restoreHook=null;
+ const plugin={readiness:async()=>({platform:'google_play',purchasesEnabled:nativeGate}),queryProducts:async()=>({products:products(),purchasesEnabled:nativeGate}),
+  purchase:async value=>{calls.push(['purchase',value]);return purchaseHook?purchaseHook(value):{responseCode:0,entitlementGranted:false};},
+  restore:async()=>{calls.push(['restore']);return restoreHook?restoreHook():{purchases:owned};}};
+ const app=billing.create({plugin,request:async(body,token)=>{calls.push(['request',body,token]);return requestHook?requestHook(body,token):body.action==='context'?server:{ok:true,status:'verified',active:true};},session:()=>current,ensure:async()=>signedIn,changed:()=>eventCount++});
+ return {app,calls,setSession:x=>current=x,loggedIn:x=>signedIn=x,gate:x=>nativeGate=x,server:x=>server=x,owned:x=>owned=x,
+  requestHook:x=>requestHook=x,purchaseHook:x=>purchaseHook=x,restoreHook:x=>restoreHook=x,events:()=>eventCount};
+}
+const purchase=(state='purchased')=>({productId:billing.PRODUCTS.monthly,purchaseToken:'valid_token_123',state,quantity:1});
+(async()=>{
+ let s=scenario();let result=await s.app.load();assert.equal(result.catalog.length,3);assert.equal(result.catalog[0].formattedPrice,'€8,99');assert.equal(result.entitlementGranted,false);cases++;
+ s=scenario();s.gate(false);result=await s.app.load();assert.equal(result.purchasesEnabled,false);await assert.rejects(s.app.purchase(billing.PRODUCTS.monthly),/not_approved/);assert.equal(s.calls.filter(x=>x[0]==='purchase').length,0);cases++;
+ s=scenario();s.server({...context(),purchasesEnabled:false});await s.app.load();await assert.rejects(s.app.purchase(billing.PRODUCTS.monthly),/not_approved/);cases++;
+ s=scenario();s.loggedIn(false);await assert.rejects(s.app.load(),/login_required/);await assert.rejects(s.app.restore(),/login_required/);assert.equal(s.calls.length,0);cases++;
+ s=scenario();await s.app.load();result=await s.app.purchase(billing.PRODUCTS.monthly);assert.equal(result.entitlementGranted,false);assert.deepEqual(s.calls.find(x=>x[0]==='purchase')[1],{productId:billing.PRODUCTS.monthly,offerToken:'play-offer-monthly',obfuscatedAccountId:binding});await assert.rejects(s.app.purchase(billing.PRODUCTS.monthly),/in_progress/);cases++;
+ result=await s.app.handleEvent({responseCode:1,cancelled:true,purchases:[purchase()]});assert.equal(result.cancelled,true);assert.equal(s.calls.filter(x=>x[1]?.action==='verify').length,0);cases++;
+ s=scenario();await s.app.load();s.setSession({token:'user-B',refresh:'refresh-B'});await assert.rejects(s.app.purchase(billing.PRODUCTS.monthly),/not_approved/);assert.equal(s.calls.filter(x=>x[0]==='purchase').length,0);cases++;
+ s=scenario();await s.app.load();s.server({...context(),obfuscatedAccountId:'b'.repeat(64)});await assert.rejects(s.app.purchase(billing.PRODUCTS.monthly),/context_changed/);assert.equal(s.calls.filter(x=>x[0]==='purchase').length,0);cases++;
+ s=scenario();s.owned([purchase('pending')]);result=await s.app.restore();assert.equal(result.pending,true);assert.equal(result.verifiedRequests,0);assert.equal(s.calls.filter(x=>x[1]?.action==='verify').length,0);cases++;
+ s=scenario();s.owned([purchase()]);result=await s.app.restore();assert.equal(result.entitlementGranted,false);assert.equal(s.events(),1);assert.deepEqual(s.calls.find(x=>x[1]?.action==='verify').slice(1),[{action:'verify',productId:billing.PRODUCTS.monthly,purchaseToken:'valid_token_123'},'user-A']);cases++;
+ s=scenario();s.owned([{...purchase(),quantity:2},{...purchase(),productId:'unregistered'},{...purchase(),purchaseToken:'bad token'}]);result=await s.app.restore();assert.equal(result.verifiedRequests,0);cases++;
+ s=scenario();s.owned([purchase()]);s.requestHook(async()=>({ok:true,status:'unverified',active:true}));await assert.rejects(s.app.restore(),/verification_unavailable/);assert.equal(s.events(),0);cases++;
+ s=scenario();s.restoreHook(async()=>{s.setSession({token:'other',refresh:'other'});return {purchases:[purchase()]};});await assert.rejects(s.app.restore(),/session_changed/);assert.equal(s.calls.filter(x=>x[1]?.action==='verify').length,0);cases++;
+ s=scenario();s.owned([purchase()]);s.requestHook(async()=>{s.setSession({token:'other',refresh:'other'});return {ok:true,status:'verified',active:true};});await assert.rejects(s.app.restore(),/session_changed/);assert.equal(s.events(),0);cases++;
+ s=scenario();s.requestHook(async()=>({ok:true,status:'pending',active:false}));result=await s.app.handleEvent({responseCode:0,purchases:[purchase()]});assert.equal(result.pending,true);assert.equal(result.entitlementGranted,false);cases++;
+ const ambiguous=products();ambiguous[0].offers.push({...ambiguous[0].offers[0]});assert.equal(billing.selectProducts(ambiguous,context()).some(x=>x.plan==='monthly'),false);cases++;
+ const altered=products();altered[0].offers[0].billingPeriod='P1Y';assert.equal(billing.selectProducts(altered,context()).some(x=>x.plan==='monthly'),false);cases++;
+ const wrongConfig=context();wrongConfig.catalog.monthly.productId='another_product';assert.equal(billing.selectProducts(products(),wrongConfig).some(x=>x.plan==='monthly'),false);cases++;
+ let release;const held=new Promise(resolve=>release=resolve);s=scenario();s.owned([purchase()]);s.requestHook(async()=>{await held;return {ok:true,status:'verified'};});const one=s.app.handleEvent({responseCode:0,purchases:[purchase()]});const two=s.app.handleEvent({responseCode:0,purchases:[purchase()]});await new Promise(resolve=>setImmediate(resolve));release();await Promise.all([one,two]);assert.equal(s.calls.filter(x=>x[1]?.action==='verify').length,1);cases++;
+ console.log(JSON.stringify({nativeBillingCases:cases,completeLocales:expectedLocales.length,clientGrants:0}));
+})().catch(error=>{console.error(error);process.exitCode=1;});
