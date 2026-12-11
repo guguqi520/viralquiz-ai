@@ -4,6 +4,11 @@ on:
   workflow_dispatch:
   pull_request:
     paths:
+      - 'training*'
+      - 'player-client.js'
+      - 'premium-curriculum.html'
+      - 'member-login.html'
+      - 'mobile/prepare_app.py'
       - 'mobile/native/ios/**'
       - 'mobile/prepare_ios.py'
       - 'mobile/install_ios_preview.py'

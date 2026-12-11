@@ -1,5 +1,21 @@
 # Premium course units: installation review manifest
 
+## Additive eighteen-unit extension
+
+`supabase/design/premium-training-all-tracks-v1.sql` applies after the original six-unit installation below. It is a separate migration, not an edit to an applied migration. It changes the bounded catalog checks from six to eighteen explicit IDs, accepts exactly two course batches, binds each unit to its intended batch and track, and validates the four explicit content categories. It inserts twelve new version-1 rows with `enabled=false`. The existing six units, sixty reviewed questions, immutable receipts/mappings and all personal history remain untouched.
+
+The added batch is `four_tracks_starter_v1`: three units each in Patterns, Probability, Planning and Words. The category mapping is `patterns → patterns`, `probability → math`, `planning → logic`, `words → words`. These daily-shaped categories describe question structure; the immutable unit track is authoritative for course selection. Generic category mapping is unchanged. All catalog positions, lesson IDs and recommended predecessors are listed in [the API contract](premium-training-api.md).
+
+The existing review function changes only its curriculum batch allowlist to the two bounded batches. Its human and daily branches, collision exclusions, current-source/payload binding, exact checks and one-way revocation remain identical. The gateway function changes only its eighteen-unit input allowlist. A contract test compares both complete function bodies with their predecessors after those exact substitutions. Eligibility, rate limits, entitlement checks, ownership, server grading, hint rules, review scheduling and progress/reset behavior are unchanged. No RLS policy or grant is broadened.
+
+DDL uses a five-second local lock timeout and a 120-second statement timeout. Installation must abort and be retried safely if active transactions prevent the required locks. The migration creates no question/review/mapping row and enables no new unit; a failure rolls back the catalog/check/function changes together.
+
+The append import requires a private sealed `vq_curated_course_v1` pack for exactly these twelve units and 120 distinct questions, retaining the original receipt/mapping column contract below. It must verify actual author, blind and third editorial evidence, each full payload/assignment, all new source seals, the complete old sixty-question course and control snapshots, and all twelve 5+5 pools in one transaction. Only then may it enable the new units. It must never overwrite old content/evidence, republish the old sixty as new approvals, rewrite user history, or alter daily acceptance, entitlements, billing/release controls. Production and fixture baselines must remain explicitly separate artifacts.
+
+Validation now uses `tests/premium_training_all_tracks_db_fixture.sql` in a new disposable database. It includes both previous suites, creates preexisting synthetic course/progress rows, verifies their complete preservation across the additive migration, and completes 48 new-unit bilingual guided/checkpoint rounds. Real private append-import verification remains separate from these synthetic schema tests. The PostgreSQL17 workflow runs this combined entry point.
+
+The merged edge handler preserves the production `https://playviralquiz.com` and Android `https://localhost` origins and the iOS preview's configured `capacitor://localhost` origin. These three exact origins share the same verified Auth and private entitlement checks; origin matching grants no membership. Native-origin and packaged-route checks cover this integration, but do not establish a completed real paid-account iOS training session. The course extension changes no App Store or payment setup.
+
 ## Scope and authorization boundary
 
 `supabase/design/premium-training-units-v1.sql` is an additive extension to the installed training foundation and eligibility optimization. It creates six version-1 catalog rows, all disabled, and three private tables. It creates no questions, review evidence, paid grants or training history. It does not enable units, call a provider, modify a release gate, change daily automation, or make any network request.

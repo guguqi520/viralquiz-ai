@@ -2,19 +2,17 @@
 
 This additive service teaches and records practice against approved ordinary Premium questions. It changes no prices, payments, entitlements or legacy game routes. The versioned course extension adds a separately reviewed private curriculum ledger; it does not change either existing human/daily review branch or daily automation policies. Design SQL requires independent review and a passing disposable PostgreSQL fixture before installation. Installing the unit schema does not publish questions or enable a unit.
 
-## Installed backend and frontend rollout — 11 December 2026
+## Course extension and verified baseline — 11 December 2026
 
-The **production unit schema, v2 training Edge Function and reviewed 60-exercise private import are installed**. Production reads verify the enabled catalog and exact reviewed assignments. Frontend deployment is tracked separately in **PR #168**; this backend installation does not establish that the new course pages are live. A real paid-account end-to-end completion is not claimed. The product package is v2; its initial immutable unit catalog is **version 1**.
+The prior v2 deployment installed six matched Logic/Numbers units and their independently reviewed 60-exercise private pack. Production reads verified six enabled 5+5 pools, current source/assignment receipts, English/Simplified Chinese availability, and unchanged legacy inventory, review gates and daily policy. The same real pack passed 120 bilingual `get`/`answer` pairs in an isolated database. These checks do not establish a completed real paid-account browser session.
 
-The installed catalog contains six enabled matched units: three in Logic and three in Numbers. Production reads confirm five private guided exercises and five separate private checkpoint exercises per unit, for **60 distinct exercises available in both English and Simplified Chinese**, with zero course exercises in the other five locales. Current curriculum receipts exactly match the reviewed assignments. The prior eligibility hashes for all seven locales, existing human/daily review gates and daily automation policy remain unchanged.
+This source extension adds twelve unit definitions for Patterns, Probability, Planning and Word reasoning, bringing the supported catalog to **18 units across six tracks**. `premium-training-all-tracks-v1.sql` is a new additive migration; the previously applied unit migration is preserved. The new twelve rows are installed **disabled**, with no new question, review, assignment, training-history, billing or daily-policy write. Availability requires a separately sealed, independently reviewed 120-question append import. The intended full catalog contains 180 distinct questions, each in English and Simplified Chinese; this is a deployment target until the reviewed import and live verification are recorded.
 
-The frontend source contains **15 public methods in each of seven app languages**; reading those lessons or answering their public examples makes no training API write. Private unit availability in the other five languages is explicitly unavailable and requires a deliberate switch, even though their public lessons are translated. The actual bilingual pack also passed **120 question-level `get`/`answer` pairs in a disposable database**, one per exercise and language. This isolated gateway validation is separate from the production read verification and from a real paid-account browser test.
-
-Patterns, Probability, Planning and Word reasoning retain mixed-track practice. The PR #168 UI also exposes mixed practice separately within Logic and Numbers; a request without `unit_id` cannot complete a course unit. The six-unit payload, answer keys and actual review evidence stay outside public assets. See [the roadmap](premium-learning-roadmap.md) for scope and [the installation review manifest](premium-training-units-installation-review.md) for the schema and private-import contract; check PR #168 and its deployment evidence for frontend rollout.
+Each unit keeps five guided questions and five separate checkpoint questions. Mixed-track practice remains available separately and cannot complete a course unit. Public methods/examples make no training API write. All paid payloads, answer keys and actual review evidence stay outside public assets and the public repository. See [the roadmap](premium-learning-roadmap.md) for product scope and [the installation manifest](premium-training-units-installation-review.md) for the exact schema/import boundary.
 
 ## Public contract
 
-POST `/functions/v1/premium-training` with a verified account bearer token and JSON. Exact accepted origins are the production website and the existing Android `https://localhost` origin. Origin is not authentication. Unknown fields, caller-provided identity and score are rejected. Bodies are limited to 800 bytes. The edge reads the actual user from Auth and injects that ID into the service-only gateway.
+POST `/functions/v1/premium-training` with a verified account bearer token and JSON. Exact accepted origins are the production website `https://playviralquiz.com`, Android `https://localhost` and the configured iOS WKWebView origin `capacitor://localhost`. The merged iOS preview uses that exact local origin; host, port, scheme and trailing-slash variants remain rejected. Origin is not authentication. Native-origin tests verify preflight handling, verified Auth identity and the unchanged private entitlement gate; they do not establish a completed real paid-account iOS training session. Unknown fields, caller-provided identity and score are rejected. Bodies are limited to 800 bytes. The edge reads the actual user from Auth and injects that ID into the service-only gateway.
 
 | Action | Exact additional fields | Response |
 | --- | --- | --- |
@@ -55,6 +53,20 @@ Version 1 defines the following metadata. The order is a recommendation; the ser
 | `numbers-decomposition` | `numbers` | 1 | `numbers-split` | — |
 | `numbers-compensation` | `numbers` | 2 | `numbers-compensation` | `numbers-decomposition` |
 | `numbers-cycles` | `numbers` | 3 | `numbers-cycle` | `numbers-compensation` |
+| `patterns-differences` | `patterns` | 1 | `patterns-gaps` | — |
+| `patterns-interleaving` | `patterns` | 2 | `patterns-alternate` | `patterns-differences` |
+| `patterns-rule-check` | `patterns` | 3 | `patterns-rules` | `patterns-interleaving` |
+| `probability-counting` | `probability` | 1 | `probability-outcomes` | — |
+| `probability-complement` | `probability` | 2 | `probability-complement` | `probability-counting` |
+| `probability-two-draws` | `probability` | 3 | `probability-without-replacement` | `probability-complement` |
+| `planning-routes` | `planning` | 1 | `planning-routes` | — |
+| `planning-states` | `planning` | 2 | `planning-states` | `planning-routes` |
+| `planning-scheduling` | `planning` | 3 | `planning-scheduling` | `planning-states` |
+| `words-relations` | `words` | 1 | `words-analogy` | — |
+| `words-quantifiers` | `words` | 2 | `words-qualifiers` | `words-relations` |
+| `words-conditionals` | `words` | 3 | `words-conditionals` | `words-quantifiers` |
+
+The first six units belong to immutable batch `logic_numbers_starter_v1`; the added twelve belong to `four_tracks_starter_v1`. A database constraint plus the receipt's unit/version/batch foreign key prevents moving a question between these batches. Metadata stays version 1; adding course definitions does not reset or reinterpret earlier progress.
 
 A unit start selects the latest enabled version on the server and stores it on the session. Clients cannot provide `unit_version`. The supplied track must match the unit. A unit learn session uses exactly five ordered questions from its `guided` pool; a unit checkpoint uses exactly five ordered questions from its separate `checkpoint` pool. Each question ID belongs to only one pool and position across this catalog. Checkpoints disable hints, but can be repeated deliberately after all five items have been seen. A repeated question remains practice under the existing first-exposure rules. Unit review uses one to five currently due questions from either pool of that unit.
 
@@ -119,9 +131,9 @@ Rate limits are 300 gateway calls in five minutes and 120 session starts in 24 h
 
 ## Validation
 
-Run `node --test tests/premium_training_edge_test.mjs` for strict request shapes, verified Auth injection, origins, byte limits, clean error handling and transport failures.
+Run `node --test tests/premium_training_edge_test.mjs tests/premium_training_course_contract_test.mjs` for strict request shapes, verified Auth injection, origins, byte limits, clean error handling and transport failures.
 
-Run `psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f tests/premium_training_units_db_fixture.sql` against a **new disposable empty PostgreSQL database**. This combined fixture first includes the entire original `premium_training_db_fixture.sql`, then installs the real unit extension and tests it. Do not run both fixture entry points sequentially in the same database.
+Run `psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f tests/premium_training_all_tracks_db_fixture.sql` against a **new disposable empty PostgreSQL database**. This combined fixture includes both original training and six-unit suites, seeds an existing synthetic 60-question course plus completed progress, and then applies the real additive eighteen-unit extension. It asserts every prior row in the catalog, reviews, mappings, source bank, learning history, daily records, gates and fixture entitlements remains identical. It then tests all twelve added units in both five-question modes and both supported languages (48 completed rounds), with unavailable languages, fixed pools, cross-locale repeat counts, checkpoint hints, saved first/latest results and revocation. Do not run these fixture entry points sequentially in the same database; the combined entry point already includes its predecessors.
 
 The original suite covers approved track selection, per-locale availability, ownership, order, hint leakage/replay, source-authoritative grades, answer idempotence, honest first-exposure counts, checkpoint shortages, one-item review, 1/3/7/14-day scheduling, entitlement/source revocation, account-only reset, cascade deletion and database privileges. The unit suite adds disabled-by-default installation, immutable catalog/review/mapping behavior, unit/pool/version/source binding, EN/ZH availability, generic pool exclusion, same-session resume, partially exposed checkpoint restarts, fully repeated checkpoints, first/latest saved results, completion, generic/unit due review, review revocation and derived-progress deletion. Both suites contain only explicitly synthetic data and evidence; they never contact payment providers or production.
 

@@ -59,6 +59,19 @@ assert.equal(box.VQLocale.message('pages.privacy_027'),box.VQNativeMessages.ja.b
 box.document={addEventListener(){}};
 vm.runInContext(fs.readFileSync(dir+'/player-client.js','utf8'),box);
 assert.equal(box.VQPlayer.continuation('premium-curriculum.html?track=logic&lang=ja'),'premium-curriculum.html?track=logic&lang=ja');
+vm.runInContext(fs.readFileSync(dir+'/training-content.js','utf8'),box);
+assert.equal(box.VQTrainingContent.units.length,18);
+assert.equal(box.VQTrainingContent.lessons.length,19);
+for(const unit of box.VQTrainingContent.units){
+ const route=new URL(box.VQNative.routeLink('premium-curriculum.html?track='+unit.trackId+'&unit='+unit.id));
+ assert.equal(route.protocol,'capacitor:');assert.equal(route.hostname,'localhost');
+ assert.equal(route.pathname,'/premium-curriculum.html');
+ assert.equal(route.searchParams.get('track'),unit.trackId);
+ assert.equal(route.searchParams.get('unit'),unit.id);assert.equal(route.searchParams.get('lang'),'ja');
+ const next=new URL(box.VQPlayer.continuation('premium-curriculum.html?unit='+unit.id+'&lang=ja'),'capacitor://localhost/');
+ assert.equal(next.searchParams.get('track'),unit.trackId);assert.equal(next.searchParams.get('unit'),unit.id);
+ assert.equal(next.searchParams.get('lang'),'ja');
+}
 for(const value of ['https://localhost/index.html','capacitor://other/index.html','capacitor://localhost:8443/index.html','capacitor://user@localhost/index.html'])assert.equal(box.VQPlayer.continuation(value),null);
 '''
             result = subprocess.run(["node", "-e", probe, str(destination)], capture_output=True, text=True)

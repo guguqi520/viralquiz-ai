@@ -6,7 +6,13 @@ export type TrainingDependencies={
  executeRpc:(userId:string,action:TrainingAction,payload:Shape)=>Promise<Shape>;
 };
 export const TRACKS=["logic","numbers","patterns","probability","planning","words"] as const;
-export const UNITS=["logic-ordering","logic-exclusion","logic-case-table","numbers-decomposition","numbers-compensation","numbers-cycles"] as const;
+export const UNITS=[
+ "logic-ordering","logic-exclusion","logic-case-table","numbers-decomposition","numbers-compensation","numbers-cycles",
+ "patterns-differences","patterns-interleaving","patterns-rule-check",
+ "probability-counting","probability-complement","probability-two-draws",
+ "planning-routes","planning-states","planning-scheduling",
+ "words-relations","words-quantifiers","words-conditionals"
+] as const;
 const LOCALES=["en","zh-CN","es","pt-BR","ja","de","fr"];
 const ORIGINS=new Set(["https://playviralquiz.com","https://localhost","capacitor://localhost"]);
 const UUID=/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;

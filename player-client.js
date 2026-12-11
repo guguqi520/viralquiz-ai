@@ -95,7 +95,14 @@
    }
    if(name==="premium-curriculum.html"){
     const track=url.searchParams.get("track");if(["logic","numbers","patterns","probability","planning","words"].includes(track))next.set("track",track);
-    const unit=url.searchParams.get("unit"),unitTracks={"logic-ordering":"logic","logic-exclusion":"logic","logic-case-table":"logic","numbers-decomposition":"numbers","numbers-compensation":"numbers","numbers-cycles":"numbers"};
+    const unit=url.searchParams.get("unit"),unitTracks={
+     "logic-ordering":"logic","logic-exclusion":"logic","logic-case-table":"logic",
+     "numbers-decomposition":"numbers","numbers-compensation":"numbers","numbers-cycles":"numbers",
+     "patterns-differences":"patterns","patterns-interleaving":"patterns","patterns-rule-check":"patterns",
+     "probability-counting":"probability","probability-complement":"probability","probability-two-draws":"probability",
+     "planning-routes":"planning","planning-states":"planning","planning-scheduling":"planning",
+     "words-relations":"words","words-quantifiers":"words","words-conditionals":"words"
+    };
     if(Object.hasOwn(unitTracks,unit)&&(!next.has("track")||next.get("track")===unitTracks[unit])){
      next.set("track",unitTracks[unit]);next.set("unit",unit);
     }
