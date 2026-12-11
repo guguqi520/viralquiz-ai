@@ -2,8 +2,21 @@
   "appId": "com.playviralquiz.mobile",
   "appName": "ViralQuiz AI",
   "webDir": "www",
+  "backgroundColor": "#0a0e1a",
+  "loggingBehavior": "debug",
   "server": {
-    "androidScheme": "https"
+    "androidScheme": "https",
+    "cleartext": false
+  },
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "native",
+      "style": "DARK"
+    }
   },
   "ios": {
     "contentInset": "automatic"

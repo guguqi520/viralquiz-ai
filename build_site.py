@@ -19,6 +19,7 @@ PUBLIC_JSON = {'monetization-config.json', 'general-plans.json', 'ai-questions.j
                'daily-status.json', 'daily-questions.json'}
 PUBLIC_TEXT = {'premium-billing-terms.html', 'live-first-money-pilot.html', 'general-test-console.html', 'plans.html', 'premium-preview.html', 'premium-curriculum.html', 'premium-test.html', 'member-login.html', 'premium-library.html', 'premium-editor.html', 'about.html', 'privacy.html', 'sponsor.html', 'contact.html', 'index.html', 'free-library.html', 'offline.html', 'share-daily.html', 'share-logic.html', 'share-trivia.html', 'share-visual.html', 'ads.txt', 'robots.txt', 'sitemap.xml', 'CNAME', 'manifest.webmanifest'}
 PUBLIC_TEXT.add('player-insights.html')
+PUBLIC_TEXT.add('account-deletion.html')
 REMOVED_ADULT_MEDIA = {'consent.mp4', 'stress.mp4', 'consent-en.vtt', 'consent-zh.vtt',
                        'stress-en.vtt', 'stress-zh.vtt'}
 PRIVATE_18_ASSETS = {'adult.js', 'adult-bank.js', 'adult-art.js', 'adult.css',
@@ -27,6 +28,7 @@ VERIFY_FILES = {'general-live-plans.js', 'member-login.html', 'premium-library.h
                 'questions.js', 'free-daily-mix.js', 'free-quest.js', 'ai-questions.json', 'adult-questions.json', 'daily-status.json', 'daily-questions.json'} - PRIVATE_18_ASSETS
 VERIFY_FILES.update({'game-theme.css', 'player-insights.html', 'player-insights.js', 'player-insights.css', 'player-client.js', 'player-clock.js'})
 VERIFY_FILES.update({'i18n.js', 'i18n-core.js', 'i18n-pages.js', 'locale.css', 'localized-questions.js'})
+VERIFY_FILES.update({'account-deletion.html', 'i18n-account.js'})
 
 
 def digest(data: bytes) -> str:

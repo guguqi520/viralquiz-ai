@@ -2,16 +2,9 @@ name: Build iOS Simulator Preview (never publish)
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'mobile/**'
-      # Server-only receipt reader edits must not replace a queued macOS build.
-      - '!mobile/server/**'
-      - '!mobile/native/android/**'
-      - '!mobile/install_play_billing.py'
-      - 'tests/test_mobile_storekit_plugin.py'
-      - '.github/workflows/ios-simulator-preview.yml'
+
+# Android is the current launch priority. iOS preview is manual only and does
+# not participate in Android release readiness or run on each Android edit.
 
 permissions:
   contents: read

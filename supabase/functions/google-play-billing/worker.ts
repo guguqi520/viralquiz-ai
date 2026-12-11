@@ -1,0 +1,80 @@
+import {accountBinding,catalogFrom,HASH,object,planFor,PRODUCTS,sha256,TOKEN,UUID} from "./policy.ts";
+import {assertToken,notificationAAD,tokenAAD} from "./crypto.ts";
+import {consumeExpiredPass} from "./consumption.ts";
+import {parseNotification} from "./rtdn.ts";
+import type {Runtime} from "./runtime.ts";
+import {verifyPurchase} from "./verification.ts";
+export async function parseVoidedPage(value:unknown,now:number){
+ if(!object(value)||(value.voidedPurchases!=null&&!Array.isArray(value.voidedPurchases)))throw Error("invalid_voided_page");
+ const records=value.voidedPurchases??[];if(records.length>100)throw Error("invalid_voided_page");
+ const next=value.tokenPagination?.nextPageToken;
+ if(next!=null&&(typeof next!=="string"||!/^[\x21-\x7e]{1,8192}$/.test(next)))throw Error("invalid_voided_pagination");
+ const entries=[];
+ for(const v of records){
+  if(!object(v)||v.kind!=="androidpublisher#voidedPurchase"||typeof v.purchaseToken!=="string"||!TOKEN.test(v.purchaseToken)||typeof v.orderId!=="string"||!/^GPA\.[A-Za-z0-9.-]{5,128}$/.test(v.orderId)||typeof v.voidedTimeMillis!=="string"||!/^\d{1,16}$/.test(v.voidedTimeMillis)||!Number.isSafeInteger(Number(v.voidedTimeMillis))||Number(v.voidedTimeMillis)<=0||Number(v.voidedTimeMillis)>now+300000||![0,1,2].includes(v.voidedSource)||!Number.isInteger(v.voidedReason)||v.voidedReason<0||v.voidedReason>8||(v.voidedQuantity!=null&&(!Number.isSafeInteger(v.voidedQuantity)||v.voidedQuantity<1)))throw Error("invalid_voided_record");
+  entries.push({orderId:v.orderId,tokenHash:await sha256(v.purchaseToken),voidedAt:new Date(Number(v.voidedTimeMillis)).toISOString(),reason:v.voidedReason===7?"chargeback":"voided_order",providerReason:v.voidedReason,providerSource:v.voidedSource,...(v.voidedQuantity!=null?{quantity:v.voidedQuantity}:{})});
+ }
+ return {entries,nextPageToken:next??null};
+}
+export async function runReconciliation(runtime:Runtime){
+ const {provider,vault,worker,clock}=runtime;
+ if(!runtime.configured||!provider||!vault||runtime.env("GOOGLE_PLAY_RECONCILIATION_ENABLED")!=="true")throw Error("reconciliation_not_configured");
+ const settings=await worker("context"),catalog=catalogFrom(settings.catalog);
+ if(settings.workerEnabled!==true||!catalog||!HASH.test(settings.catalogHash??""))throw Error("reconciliation_not_ready");
+ const deadline=clock()+45000,counts={scannedPages:0,notifications:0,receipts:0,consumedPasses:0,failures:0};
+ let scan:any;
+ try{
+  scan=await worker("scan_claim");
+  if(scan.ok===true){
+   if(!UUID.test(scan.leaseId??""))throw Error("invalid_scan_lease");
+   const page=await parseVoidedPage(await provider.scanVoidedPage(Date.parse(scan.start),Date.parse(scan.end),scan.pageToken??undefined),clock());
+   if(page.nextPageToken&&page.nextPageToken===scan.pageToken)throw Error("repeated_voided_page");
+   const committed=await worker("scan_page",{leaseId:scan.leaseId,...page});if(committed.ok!==true)throw Error("voided_page_not_committed");counts.scannedPages++;
+  }else if(scan.reason!=="scan_busy")throw Error("voided_scan_blocked");
+ }catch{counts.failures++;if(UUID.test(scan?.leaseId??""))try{await worker("scan_fail",{leaseId:scan.leaseId});}catch{}}
+ // RTDN conveys a token, never positive payment authority. Resolve its owner
+ // from Google's current API, then re-read under the normal verification lease.
+ for(let n=0;n<4&&clock()<deadline;n++){
+  let job:any;
+  try{
+   job=await worker("notification_claim");if(job.ok!==true||!job.notification)break;
+   const j=job.notification;if(!UUID.test(j.leaseId??""))throw Error("invalid_notification_lease");
+   const canonical=await vault.open(j.envelope,notificationAAD(j.subscription,j.id));
+   if(await sha256(canonical)!==j.digest)throw Error("notification_digest_mismatch");
+   const message=await parseNotification({subscription:j.subscription,message:{messageId:j.id,data:btoa(String.fromCharCode(...new TextEncoder().encode(canonical)))}},j.subscription,clock());
+   let completed=false;
+   if(message.kind==="voided"){
+    const state=await worker("order_fenced",{orderId:message.orderId,tokenHash:await sha256(message.token!)});completed=state.fenced===true;
+   }else if(message.kind==="subscription"||message.kind==="one_time"){
+    const token=message.token!,body=await provider.read(message.productId??PRODUCTS.monthly,token);
+    const productId=message.kind==="one_time"?PRODUCTS.three_day:Array.isArray(body?.lineItems)&&body.lineItems.length===1?body.lineItems[0]?.productId:null;
+    const binding=productId===PRODUCTS.three_day?body?.obfuscatedExternalAccountId:body?.externalAccountIdentifiers?.obfuscatedExternalAccountId;
+    const mode=body?.testPurchase!=null||body?.testPurchaseContext!=null?"test":"production";
+    if(!planFor(productId)||!HASH.test(binding??"")||(mode==="test"&&runtime.env("GOOGLE_PLAY_TEST_MODE")!=="true"))throw Error("unapproved_notification_receipt");
+    const owner=await worker("resolve",{accountBinding:binding,tokenHash:await sha256(token),productId,mode});
+    if(owner.ok!==true||!UUID.test(owner.userId??"")||await accountBinding(owner.userId,runtime.secret)!==binding)throw Error("notification_owner_unresolved");
+    const result=await verifyPurchase(runtime,runtime.billing(owner.userId),{userId:owner.userId,productId,token,catalog,catalogHash:settings.catalogHash,mode,worker:true});
+    completed=result.http===200||result.body.reason==="receipt_suppressed";
+   }
+   if(!completed)throw Error("notification_requires_retry");
+   const done=await worker("notification_done",{subscription:j.subscription,id:j.id,leaseId:j.leaseId});if(done.ok!==true)throw Error("notification_lease_expired");counts.notifications++;
+  }catch{counts.failures++;const j=job?.notification;if(j)try{await worker("notification_fail",{subscription:j.subscription,id:j.id,leaseId:j.leaseId});}catch{}else break;}
+ }
+ if(clock()<deadline){
+  const due=await worker("due");if(due.ok!==true||!Array.isArray(due.purchases)||due.purchases.length>4)throw Error("invalid_due_receipts");
+  for(const item of due.purchases){
+   if(clock()>=deadline)break;
+   try{
+    if(!UUID.test(item.userId??"")||!HASH.test(item.tokenHash??"")||!planFor(item.productId)||!["production","test"].includes(item.mode)||(item.mode==="test"&&runtime.env("GOOGLE_PLAY_TEST_MODE")!=="true"))throw Error("invalid_due_receipt");
+    const token=assertToken(await vault.open(item.envelope,tokenAAD(item.tokenHash,item.userId,item.productId,item.mode)));
+    if(await sha256(token)!==item.tokenHash)throw Error("token_fingerprint_mismatch");
+    const args={userId:item.userId,token,catalog,catalogHash:settings.catalogHash,mode:item.mode as "production"|"test"};
+    if(item.productId===PRODUCTS.three_day&&item.acknowledged===true&&Date.parse(item.periodEnd)<=clock()){
+     if(await consumeExpiredPass(runtime,runtime.billing(item.userId),args)){counts.consumedPasses++;continue;}
+    }
+    const result=await verifyPurchase(runtime,runtime.billing(item.userId),{...args,productId:item.productId,worker:true});if(result.http!==200)throw Error("receipt_requires_retry");counts.receipts++;
+   }catch{counts.failures++;if(HASH.test(item.tokenHash??""))try{await worker("receipt_failed",{tokenHash:item.tokenHash});}catch{}}
+  }
+ }
+ return {ok:true,...counts};
+}

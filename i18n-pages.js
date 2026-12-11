@@ -27,8 +27,8 @@ const catalog={
     "contact_013": "<a href=\"premium-billing-terms.html\">Premium billing</a> · <a href=\"privacy.html\">Privacy</a> · <a href=\"sponsor.html\">Sponsorship</a>",
     "privacy_001": "Privacy Policy | ViralQuiz AI",
     "privacy_002": "Privacy Policy",
-    "privacy_003": "Last updated: 10 December 2026.",
-    "privacy_004": "Website operator",
+    "privacy_003": "Last updated: 11 December 2026.",
+    "privacy_004": "Website and app operator",
     "privacy_005": "ViralQuiz AI is operated by <strong>ROLY-POLIES PTY LTD</strong> (ABN 63 619 779 378). Privacy and personal-information enquiries can be sent to <a href=\"mailto:viralquizai@gmail.com\">viralquizai@gmail.com</a>.",
     "privacy_006": "Player accounts and gameplay information",
     "privacy_007": "The normal quiz play flow requires a verified email account. Landing pages, information about the games, billing terms and this policy remain publicly readable. Free games remain free; creating an account does not purchase a plan or grant Premium access. The site may keep general quiz scores, already-seen question IDs and language preferences in browser local storage.",
@@ -441,7 +441,12 @@ const catalog={
     "legacyMemberPlay": "Play Premium challenges",
     "legacyPlans": "View membership plans",
     "legacyExplorePlans": "Explore Premium plans",
-    "validationEmail": "Enter a valid email address."
+    "validationEmail": "Enter a valid email address.",
+    "privacy_026": "Android purchases",
+    "privacy_027": "Any Premium purchase inside the Android app is processed by Google Play. Google receives an account reference that does not contain your email address. Our service processes purchase and order identifiers, purchase tokens or their protected representations, product and plan details, payment status, membership periods, renewal, cancellation and refund information to verify payment, restore access and prevent misuse. We do not receive or store full payment-card numbers. Google processes payment information under its <a href=\"https://policies.google.com/privacy\">Privacy Policy</a>. You manage Google Play subscriptions through Google Play.",
+    "privacy_028": "Technical connection and security records",
+    "privacy_029": "Our hosting and authentication providers process IP addresses, browser or app details, session identifiers and technical service logs for service delivery, account security and troubleshooting. Gateway logs can include a country or city estimated from an IP address. These records are separate from gameplay event bodies and can be retained under the providers’ security and operational policies. The app does not request GPS location, and we do not use these technical location estimates to target marketing.",
+    "privacy_030": "For Premium questions checked by the server, we also send the question identifier, your selected answer option and language to our service to check the answer and return feedback. These submissions are separate from the aggregate gameplay measurements described above."
   },
   "zh-CN": {
     "member_login_004": "你的答题账户",
@@ -753,8 +758,8 @@ const catalog={
     "redirectPlay": "立即开始",
     "privacy_001": "隐私政策 | ViralQuiz AI",
     "privacy_002": "隐私政策",
-    "privacy_003": "最后更新：2026年12月10日。",
-    "privacy_004": "网站运营主体",
+    "privacy_003": "最后更新：2026年12月11日。",
+    "privacy_004": "网站及应用经营主体",
     "privacy_005": "ViralQuiz AI 由 <strong>ROLY-POLIES PTY LTD</strong>（澳大利亚商业号码 63 619 779 378）运营。如需咨询隐私或个人信息问题，请发送邮件至 <a href=\"mailto:viralquizai@gmail.com\">viralquizai@gmail.com</a>。",
     "privacy_006": "玩家账户与游戏信息",
     "privacy_007": "正常答题流程需要使用已验证邮箱的账户。首页、游戏介绍、收费条款及本政策仍可公开阅读。免费游戏继续免费；创建账户不会购买套餐，也不会获得高级会员权限。网站可能在浏览器本地存储中保存普通答题成绩、已看过的题目编号及语言偏好。",
@@ -881,7 +886,12 @@ const catalog={
     "legacyMemberPlay": "进入会员挑战",
     "legacyPlans": "查看会员套餐",
     "legacyExplorePlans": "查看会员套餐",
-    "validationEmail": "请输入有效的邮箱地址。"
+    "validationEmail": "请输入有效的邮箱地址。",
+    "privacy_026": "安卓应用内购买",
+    "privacy_027": "安卓应用内的会员购买由 Google Play 处理。Google 会接收一个不包含你邮箱地址的账户参考标识。我们的服务会处理购买及订单标识、购买令牌或其受保护的表示形式、商品与套餐信息、付款状态、会员期限、续订、取消及退款记录，用于核实付款、恢复权限和防止滥用。我们不接收或保存完整银行卡号。Google 按其<a href=\"https://policies.google.com/privacy\">隐私政策</a>处理付款信息。通过 Google Play 购买的订阅在 Google Play 中管理。",
+    "privacy_028": "连接与安全技术记录",
+    "privacy_029": "托管和身份认证服务商会处理 IP 地址、浏览器或应用信息、会话标识和技术日志，用于提供服务、保护账户和排查故障。网关日志可能包含根据 IP 地址估算的国家或城市。这些记录与游戏统计事件的正文分开保存，并可能按照服务商的安全及运营政策保留。应用不申请 GPS 定位权限，我们也不会使用这些技术记录中的位置估算进行定向营销。",
+    "privacy_030": "对于由服务器核对答案的会员题目，我们还会把题目标识、你选择的答案选项和语言发送给服务端，用于核对答案并返回反馈。这些提交与上述汇总游戏统计分开处理。"
   },
   "es": {
     "sponsor_026": "Privacidad",
@@ -1193,8 +1203,8 @@ const catalog={
     "redirectPlay": "Jugar ahora",
     "privacy_001": "Política de privacidad | ViralQuiz AI",
     "privacy_002": "Política de privacidad",
-    "privacy_003": "Última actualización: 10 de diciembre de 2026.",
-    "privacy_004": "Operador del sitio web",
+    "privacy_003": "Última actualización: 11 de diciembre de 2026.",
+    "privacy_004": "Operador del sitio y la aplicación",
     "privacy_005": "ViralQuiz AI está operado por <strong>ROLY-POLIES PTY LTD</strong> (ABN 63 619 779 378). Las consultas sobre privacidad y datos personales pueden enviarse a <a href=\"mailto:viralquizai@gmail.com\">viralquizai@gmail.com</a>.",
     "privacy_006": "Cuentas de jugadores e información de juego",
     "privacy_007": "Para jugar a los cuestionarios mediante el proceso habitual se necesita una cuenta con correo electrónico verificado. Las páginas de presentación, la información sobre los juegos, las condiciones de pago y esta política siguen siendo de acceso público. Los juegos gratuitos siguen siendo gratuitos; crear una cuenta no compra un plan ni concede acceso a la membresía de pago. El sitio puede guardar puntuaciones generales, identificadores de preguntas ya vistas y preferencias de idioma en el almacenamiento local del navegador.",
@@ -1321,7 +1331,12 @@ const catalog={
     "legacyMemberPlay": "Jugar retos para miembros",
     "legacyPlans": "Ver planes de membresía",
     "legacyExplorePlans": "Ver planes de membresía",
-    "validationEmail": "Introduce una dirección de correo electrónico válida."
+    "validationEmail": "Introduce una dirección de correo electrónico válida.",
+    "privacy_026": "Compras en Android",
+    "privacy_027": "Las compras de membresía dentro de la aplicación Android se procesan mediante Google Play. Google recibe una referencia de cuenta que no contiene tu correo electrónico. Nuestro servicio trata identificadores de compra y pedido, tokens de compra o sus representaciones protegidas, datos del producto y del plan, estado del pago, periodos de membresía, renovaciones, cancelaciones y reembolsos para verificar pagos, restaurar el acceso y evitar usos indebidos. No recibimos ni guardamos números completos de tarjetas. Google trata los datos de pago conforme a su <a href=\"https://policies.google.com/privacy\">Política de Privacidad</a>. Las suscripciones de Google Play se gestionan en Google Play.",
+    "privacy_028": "Registros técnicos de conexión y seguridad",
+    "privacy_029": "Nuestros proveedores de alojamiento y autenticación tratan direcciones IP, datos del navegador o de la aplicación, identificadores de sesión y registros técnicos para prestar el servicio, proteger las cuentas y resolver errores. Los registros de la pasarela pueden incluir un país o una ciudad estimados a partir de la dirección IP. Estos registros son independientes de los eventos de juego y pueden conservarse conforme a las políticas de seguridad y funcionamiento de los proveedores. La aplicación no solicita ubicación GPS y no usamos estas estimaciones técnicas de ubicación para dirigir publicidad.",
+    "privacy_030": "Para las preguntas de miembros que se corrigen en el servidor, enviamos también el identificador de la pregunta, la opción que eliges y el idioma para comprobar la respuesta y ofrecer comentarios. Estos envíos son independientes de las mediciones agregadas de juego descritas arriba."
   },
   "pt-BR": {
     "sponsor_026": "Privacidade",
@@ -1633,8 +1648,8 @@ const catalog={
     "redirectPlay": "Jogar agora",
     "privacy_001": "Política de privacidade | ViralQuiz AI",
     "privacy_002": "Política de privacidade",
-    "privacy_003": "Última atualização: 10 de dezembro de 2026.",
-    "privacy_004": "Operadora do site",
+    "privacy_003": "Última atualização: 11 de dezembro de 2026.",
+    "privacy_004": "Operadora do site e do aplicativo",
     "privacy_005": "O ViralQuiz AI é operado pela <strong>ROLY-POLIES PTY LTD</strong> (ABN 63 619 779 378). Dúvidas sobre privacidade e dados pessoais podem ser enviadas para <a href=\"mailto:viralquizai@gmail.com\">viralquizai@gmail.com</a>.",
     "privacy_006": "Contas de jogadores e informações de jogo",
     "privacy_007": "O fluxo normal dos jogos de perguntas exige uma conta com e-mail verificado. As páginas de apresentação, informações sobre os jogos, condições de pagamento e esta política continuam disponíveis publicamente. Os jogos gratuitos continuam gratuitos; criar uma conta não compra um plano nem concede acesso à assinatura paga. O site pode guardar pontuações gerais, identificadores de perguntas já vistas e preferências de idioma no armazenamento local do navegador.",
@@ -1761,7 +1776,12 @@ const catalog={
     "legacyMemberPlay": "Jogar desafios para assinantes",
     "legacyPlans": "Ver planos de assinatura",
     "legacyExplorePlans": "Ver planos de assinatura",
-    "validationEmail": "Digite um endereço de e-mail válido."
+    "validationEmail": "Digite um endereço de e-mail válido.",
+    "privacy_026": "Compras no Android",
+    "privacy_027": "As compras de assinatura no aplicativo Android são processadas pelo Google Play. O Google recebe uma referência da conta que não contém seu e-mail. Nosso serviço processa identificadores de compra e pedido, tokens de compra ou suas representações protegidas, informações do produto e do plano, status do pagamento, períodos de acesso, renovações, cancelamentos e reembolsos para verificar pagamentos, restaurar o acesso e evitar uso indevido. Não recebemos nem armazenamos números completos de cartões. O Google trata os dados de pagamento conforme sua <a href=\"https://policies.google.com/privacy\">Política de Privacidade</a>. As assinaturas do Google Play são gerenciadas no Google Play.",
+    "privacy_028": "Registros técnicos de conexão e segurança",
+    "privacy_029": "Nossos provedores de hospedagem e autenticação processam endereços IP, informações do navegador ou aplicativo, identificadores de sessão e registros técnicos para fornecer o serviço, proteger contas e investigar erros. Os registros do gateway podem incluir um país ou uma cidade estimados pelo endereço IP. Esses registros são separados dos eventos de jogo e podem ser mantidos conforme as políticas de segurança e operação dos provedores. O aplicativo não solicita localização GPS e não usamos essas estimativas técnicas de localização para direcionar marketing.",
+    "privacy_030": "Nas perguntas de membros corrigidas pelo servidor, também enviamos o identificador da pergunta, a alternativa escolhida e o idioma para verificar a resposta e mostrar comentários. Esses envios são separados das estatísticas agregadas de jogo descritas acima."
   },
   "ja": {
     "sponsor_026": "プライバシー",
@@ -2073,8 +2093,8 @@ const catalog={
     "redirectPlay": "今すぐ遊ぶ",
     "privacy_001": "プライバシーポリシー | ViralQuiz AI",
     "privacy_002": "プライバシーポリシー",
-    "privacy_003": "最終更新日：2026年12月10日。",
-    "privacy_004": "ウェブサイトの運営者",
+    "privacy_003": "最終更新日：2026年12月11日。",
+    "privacy_004": "ウェブサイトとアプリの運営者",
     "privacy_005": "ViralQuiz AIは、<strong>ROLY-POLIES PTY LTD</strong>（ABN 63 619 779 378）が運営しています。プライバシーおよび個人情報に関するお問い合わせは、<a href=\"mailto:viralquizai@gmail.com\">viralquizai@gmail.com</a>までお送りください。",
     "privacy_006": "プレイヤーのアカウントとプレイ情報",
     "privacy_007": "通常のクイズをプレイするには、メールアドレスの確認が済んだアカウントが必要です。入口となるページ、ゲームの説明、課金条件および本ポリシーは、引き続きどなたでも閲覧できます。無料ゲームは引き続き無料です。アカウントの作成によってプランが購入されたり、有料会員向けの利用権が付与されたりすることはありません。当サイトは、一般的なクイズの得点、表示済みの問題ID、言語設定をブラウザーのローカルストレージに保存することがあります。",
@@ -2201,7 +2221,12 @@ const catalog={
     "legacyMemberPlay": "会員向けチャレンジで遊ぶ",
     "legacyPlans": "会員プランを見る",
     "legacyExplorePlans": "会員プランを見る",
-    "validationEmail": "有効なメールアドレスを入力してください。"
+    "validationEmail": "有効なメールアドレスを入力してください。",
+    "privacy_026": "Android アプリ内の購入",
+    "privacy_027": "Android アプリ内のメンバーシップ購入は Google Play が処理します。Google にはメールアドレスを含まないアカウント参照情報を送信します。当サービスは、購入・注文識別子、購入トークンまたは保護された形式の情報、商品とプラン、支払い状況、利用期間、更新、解約、返金の情報を、支払い確認、利用権限の復元、不正利用の防止のために処理します。カード番号全体を受け取ったり保存したりしません。Google は同社の<a href=\"https://policies.google.com/privacy\">プライバシーポリシー</a>に従って決済情報を処理します。Google Play の定期購入は Google Play で管理してください。",
+    "privacy_028": "接続とセキュリティに関する技術記録",
+    "privacy_029": "ホスティングと認証の提供事業者は、サービスの提供、アカウントの保護、障害調査のために、IP アドレス、ブラウザやアプリの情報、セッション識別子、技術ログを処理します。ゲートウェイのログには、IP アドレスから推定した国や都市が含まれる場合があります。これらはゲーム利用イベントの本文とは別の記録で、事業者のセキュリティと運用の方針に従って保存されることがあります。アプリは GPS 位置情報を要求せず、これらの技術的な推定位置を広告のターゲティングには使用しません。",
+    "privacy_030": "サーバーで答えを確認する会員向け問題では、問題の識別子、選択した回答、言語も当サービスに送信し、正誤の確認と解説の表示に使用します。これらの送信は、上記のゲーム利用集計とは別に処理されます。"
   },
   "de": {
     "sponsor_026": "Datenschutz",
@@ -2513,8 +2538,8 @@ const catalog={
     "redirectPlay": "Jetzt spielen",
     "privacy_001": "Datenschutzerklärung | ViralQuiz AI",
     "privacy_002": "Datenschutzerklärung",
-    "privacy_003": "Zuletzt aktualisiert: 10. Dezember 2026.",
-    "privacy_004": "Betreiber der Website",
+    "privacy_003": "Zuletzt aktualisiert: 11. Dezember 2026.",
+    "privacy_004": "Betreiber von Website und App",
     "privacy_005": "ViralQuiz AI wird von <strong>ROLY-POLIES PTY LTD</strong> (ABN 63 619 779 378) betrieben. Anfragen zum Datenschutz und zu personenbezogenen Daten können an <a href=\"mailto:viralquizai@gmail.com\">viralquizai@gmail.com</a> gesendet werden.",
     "privacy_006": "Spielerkonten und Spieldaten",
     "privacy_007": "Für den regulären Quizbetrieb ist ein Konto mit bestätigter E-Mail-Adresse erforderlich. Einstiegsseiten, Informationen zu den Spielen, die Zahlungsbedingungen und diese Erklärung bleiben öffentlich zugänglich. Kostenlose Spiele bleiben kostenlos; durch das Erstellen eines Kontos wird weder ein Tarif gekauft noch Zugang zum kostenpflichtigen Mitgliederbereich gewährt. Die Website kann allgemeine Quizergebnisse, Kennungen bereits gesehener Fragen und Spracheinstellungen im lokalen Browserspeicher ablegen.",
@@ -2641,7 +2666,12 @@ const catalog={
     "legacyMemberPlay": "Mitgliederaufgaben spielen",
     "legacyPlans": "Mitgliedschaftspläne ansehen",
     "legacyExplorePlans": "Mitgliedschaftspläne ansehen",
-    "validationEmail": "Geben Sie eine gültige E-Mail-Adresse ein."
+    "validationEmail": "Geben Sie eine gültige E-Mail-Adresse ein.",
+    "privacy_026": "Käufe in der Android-App",
+    "privacy_027": "Mitgliedschaftskäufe in der Android-App werden über Google Play abgewickelt. Google erhält eine Kontoreferenz, die deine E-Mail-Adresse nicht enthält. Unser Dienst verarbeitet Kauf- und Bestellkennungen, Kauftokens oder ihre geschützten Darstellungen, Produkt- und Tarifdaten, Zahlungsstatus, Mitgliedschaftszeiträume sowie Verlängerungen, Kündigungen und Erstattungen, um Zahlungen zu prüfen, den Zugang wiederherzustellen und Missbrauch zu verhindern. Vollständige Kartennummern erhalten oder speichern wir nicht. Google verarbeitet Zahlungsdaten gemäß seiner <a href=\"https://policies.google.com/privacy\">Datenschutzerklärung</a>. Google-Play-Abonnements verwaltest du bei Google Play.",
+    "privacy_028": "Technische Verbindungs- und Sicherheitsdaten",
+    "privacy_029": "Unsere Hosting- und Authentifizierungsanbieter verarbeiten IP-Adressen, Browser- oder App-Informationen, Sitzungskennungen und technische Protokolle zur Bereitstellung des Dienstes, zum Kontoschutz und zur Fehleranalyse. Gateway-Protokolle können ein aus der IP-Adresse geschätztes Land oder eine Stadt enthalten. Diese Daten werden getrennt von Spielereignissen verarbeitet und können gemäß den Sicherheits- und Betriebsrichtlinien der Anbieter gespeichert werden. Die App fordert keinen GPS-Standort an. Wir verwenden diese technischen Standortschätzungen nicht für gezieltes Marketing.",
+    "privacy_030": "Bei Mitgliederfragen mit serverseitiger Antwortprüfung senden wir außerdem die Fragenkennung, deine gewählte Antwortoption und die Sprache an unseren Dienst, um die Antwort zu prüfen und Feedback zu liefern. Diese Übermittlungen werden getrennt von den oben beschriebenen zusammengefassten Spielstatistiken verarbeitet."
   },
   "fr": {
     "sponsor_026": "Confidentialité",
@@ -2953,8 +2983,8 @@ const catalog={
     "redirectPlay": "Jouer maintenant",
     "privacy_001": "Politique de confidentialité | ViralQuiz AI",
     "privacy_002": "Politique de confidentialité",
-    "privacy_003": "Dernière mise à jour : 10 décembre 2026.",
-    "privacy_004": "Exploitant du site",
+    "privacy_003": "Dernière mise à jour : 11 décembre 2026.",
+    "privacy_004": "Exploitant du site et de l’application",
     "privacy_005": "ViralQuiz AI est exploité par <strong>ROLY-POLIES PTY LTD</strong> (ABN 63 619 779 378). Les demandes concernant la confidentialité et les données personnelles peuvent être envoyées à <a href=\"mailto:viralquizai@gmail.com\">viralquizai@gmail.com</a>.",
     "privacy_006": "Comptes des joueurs et données de jeu",
     "privacy_007": "Le parcours de jeu habituel nécessite un compte avec une adresse e-mail vérifiée. Les pages d’accueil, les informations sur les jeux, les conditions de facturation et cette politique restent accessibles au public. Les jeux gratuits restent gratuits ; créer un compte n’achète aucune formule et ne donne pas accès à l’espace membres payant. Le site peut conserver les scores généraux des quiz, les identifiants des questions déjà vues et les préférences linguistiques dans le stockage local du navigateur.",
@@ -3081,7 +3111,12 @@ const catalog={
     "legacyMemberPlay": "Jouer aux défis pour les membres",
     "legacyPlans": "Voir les formules d’abonnement",
     "legacyExplorePlans": "Voir les formules d’abonnement",
-    "validationEmail": "Saisissez une adresse e-mail valide."
+    "validationEmail": "Saisissez une adresse e-mail valide.",
+    "privacy_026": "Achats dans l’application Android",
+    "privacy_027": "Les achats d’abonnement dans l’application Android sont traités par Google Play. Google reçoit une référence de compte qui ne contient pas votre adresse e-mail. Notre service traite les identifiants d’achat et de commande, les jetons d’achat ou leurs représentations protégées, les informations de produit et de formule, le statut du paiement, les périodes d’accès, les renouvellements, les résiliations et les remboursements pour vérifier les paiements, rétablir l’accès et prévenir les abus. Nous ne recevons ni ne conservons les numéros complets de carte. Google traite les informations de paiement selon ses <a href=\"https://policies.google.com/privacy\">Règles de confidentialité</a>. Les abonnements Google Play se gèrent dans Google Play.",
+    "privacy_028": "Registres techniques de connexion et de sécurité",
+    "privacy_029": "Nos prestataires d’hébergement et d’authentification traitent les adresses IP, les informations du navigateur ou de l’application, les identifiants de session et les journaux techniques pour fournir le service, protéger les comptes et résoudre les problèmes. Les journaux de la passerelle peuvent inclure un pays ou une ville estimés à partir de l’adresse IP. Ces registres sont distincts des événements de jeu et peuvent être conservés selon les politiques de sécurité et d’exploitation des prestataires. L’application ne demande pas de localisation GPS et nous n’utilisons pas ces estimations techniques pour cibler le marketing.",
+    "privacy_030": "Pour les questions réservées aux membres dont la réponse est vérifiée par le serveur, nous envoyons aussi l’identifiant de la question, l’option choisie et la langue afin de vérifier la réponse et de fournir une explication. Ces envois sont distincts des mesures agrégées de jeu décrites ci-dessus."
   }
 };
 root.VQLocale.register("pages",catalog);

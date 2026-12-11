@@ -1,4 +1,7 @@
 """Capacitor skeleton must package only verified public material."""
+from html.parser import HTMLParser
+from urllib.parse import urlsplit
+import subprocess
 import importlib.util
 import json
 from pathlib import Path
@@ -22,19 +25,57 @@ class MobileScaffoldTests(unittest.TestCase):
         self.assertEqual(config["appName"],"ViralQuiz AI")
         self.assertFalse(module.STORE_RELEASE_READY)
 
+    def test_native_billing_and_password_runtime_contracts(self):
+        for script in ("native_billing_runtime_test.cjs", "native_login_runtime_test.cjs", "native_public_data_test.cjs"):
+            result=subprocess.run(["node",str(ROOT/"tests"/script)],capture_output=True,text=True)
+            self.assertEqual(result.returncode,0,result.stdout+result.stderr)
+
     def test_native_preview_uses_only_public_assets_and_is_reproducible(self):
         with tempfile.TemporaryDirectory(prefix="viralquiz-mobile-test-") as tmp:
             dest=Path(tmp)/"www"
             status=module.prepare(dest)
-            self.assertEqual(status["status"],"LOCAL_NATIVE_SCAFFOLD_ONLY")
+            self.assertEqual(status["status"],"ANDROID_RELEASE_CANDIDATE_GATED")
             self.assertFalse(status["store_submission_ready"])
             self.assertFalse(status["paid_access_enabled"])
             self.assertFalse(status["adult_content_included"])
             for name in ("index.html","questions.js","manifest.webmanifest",
-                         "app-icon-192.png","app-icon-512.png","service-worker.js"):
+                         "app-icon-192.png","app-icon-512.png","service-worker.js",
+                         "i18n.js","i18n-pages.js","localized-questions.js",
+                         "native-runtime.js","native-messages.js","native-billing.js","native-login.js"):
                 self.assertTrue((dest/name).is_file(),name)
             for name in module.EXCLUDE | {"adult-questions.json","adult.js","adult-bank.js"}:
                 self.assertFalse((dest/name).exists(),name)
+            account=(dest/"member-login.js").read_text()
+            self.assertNotIn("general-live-customer-portal",account)
+            self.assertNotIn("billing.stripe.com",account)
+            self.assertIn("/auth/v1/verify",account)
+            self.assertIn("/auth/v1/token?grant_type=password",(dest/"native-login.js").read_text())
+            self.assertNotIn("general-live-plans.js",(dest/"plans.html").read_text())
+            self.assertIn("readMembership",(dest/"premium-library.js").read_text())
+            self.assertIn("native-privacy.js",(dest/"privacy.html").read_text())
+            self.assertIn("VQNativeData.daily(dailyValidate)",(dest/"daily.js").read_text())
+            self.assertIn("VQNativeData.fetch('ai-questions.json'",(dest/"ai.js").read_text())
+            self.assertIn("VQNativeData.fetch(path",(dest/"free-library-player.js").read_text())
+            self.assertIn("await digest(bytes)!==pointer.sha256",(dest/"free-library-player.js").read_text())
+            self.assertIn("native-plans.js",(dest/"plans.html").read_text())
+            self.assertNotIn("buy.stripe.com",(dest/"monetization.js").read_text())
+            self.assertIn('function link(){let u=new URL("https://playviralquiz.com/");',(dest/"index.html").read_text())
+            # Every packaged local executable/style referenced by an HTML page
+            # must exist, rather than silently shipping broken web-only imports.
+            class Assets(HTMLParser):
+                def handle_starttag(self,tag,attrs):
+                    attrs=dict(attrs)
+                    ref=attrs.get("src") if tag=="script" else attrs.get("href") if tag=="link" and attrs.get("rel")=="stylesheet" else None
+                    if ref:
+                        url=urlsplit(ref)
+                        if not url.scheme and not url.netloc:
+                            self_outer.assertTrue((dest/url.path).is_file(),str(page.name)+": "+url.path)
+            self_outer=self
+            for page in dest.glob("*.html"):
+                parser=Assets();parser.feed(page.read_text())
+            for name in ("member-login.js","native-login.js","native-runtime.js","native-billing.js","native-messages.js","native-plans.js","native-membership.js","native-privacy.js","native-public-data.js"):
+                checked=subprocess.run(["node","--check",str(dest/name)],capture_output=True,text=True)
+                self.assertEqual(checked.returncode,0,checked.stderr)
             with self.assertRaises(FileExistsError):
                 module.prepare(dest)
 

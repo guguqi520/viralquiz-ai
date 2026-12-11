@@ -1,0 +1,40 @@
+/* Normal Supabase password authentication for existing accounts, native only.
+ * No review bypass, universal credential, stored password or special entitlement. */
+(()=>{'use strict';
+ const form=document.getElementById('request'),native=window.VQNative;
+ if(!form||!native)return;
+ const intro=document.querySelector?.('.account-intro');
+ if(intro){for(const key of ['data-i18n','data-en','data-zh'])intro.removeAttribute(key);intro.textContent=native.message('signInIntro');}
+ let passwordMode=false,working=false;
+ const otpSubmit=form.onsubmit;
+ const toggle=document.createElement('button');toggle.type='button';toggle.className='native-password-toggle';toggle.textContent=native.message('usePassword');
+ const box=document.createElement('div');box.className='native-password-panel';box.hidden=true;
+ const label=document.createElement('label');label.htmlFor='native-password';label.textContent=native.message('password');
+ const input=document.createElement('input');input.type='password';input.id='native-password';input.autocomplete='current-password';input.maxLength=1024;input.disabled=true;
+ const note=document.createElement('p');note.textContent=native.message('passwordNote');
+ const submit=document.createElement('button');submit.type='submit';submit.textContent=native.message('passwordSubmit');
+ const status=document.createElement('p');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
+ box.append(label,input,note,submit,status);form.append(box,toggle);
+ input.addEventListener('input',()=>input.setCustomValidity(''));
+ input.addEventListener('invalid',()=>input.setCustomValidity(native.message('passwordRequired')));
+ toggle.onclick=()=>{if(working)return;passwordMode=!passwordMode;box.hidden=!passwordMode;input.required=passwordMode;input.disabled=!passwordMode;input.setCustomValidity('');input.value='';document.getElementById('send').hidden=passwordMode;toggle.textContent=native.message(passwordMode?'useCode':'usePassword');};
+ form.onsubmit=async event=>{
+  if(!passwordMode){return otpSubmit?.call(form,event);}
+  event.preventDefault();if(working)return;
+  if(!form.reportValidity())return;
+  working=true;submit.disabled=true;toggle.disabled=true;busy(true);status.textContent=native.message('passwordWorking');
+  try{
+   const result=await call('/auth/v1/token?grant_type=password','POST',{email:document.getElementById('email').value.trim(),password:input.value});
+   if(!result?.user?.email_confirmed_at)throw Error('email_not_verified');
+   clear();save(result);input.value='';await restore();status.textContent='';
+  }catch{status.textContent=native.message('passwordFailed');}
+  finally{input.value='';working=false;submit.disabled=false;toggle.disabled=false;busy(false);}
+ };
+ window.addEventListener('vq:native-purchase-checked',()=>{if(token)void refreshMembership();});
+ const account=document.getElementById('account');
+ if(account&&typeof MutationObserver==='function')new MutationObserver(()=>{if(!account.classList.contains('hidden'))void native.refreshOwned();}).observe(account,{attributes:true,attributeFilter:['class']});
+ document.getElementById('refresh-membership').onclick=async()=>{
+  if(!token)return;const button=document.getElementById('refresh-membership');button.disabled=true;
+  try{await native.controller?.restore();}catch{}finally{await refreshMembership();}
+ };
+})();

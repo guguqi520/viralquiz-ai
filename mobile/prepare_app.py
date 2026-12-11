@@ -1,57 +1,163 @@
-"""Produce a local Capacitor web bundle from reviewed public assets only.
+"""Build the Android web bundle from the reviewed public game assets.
 
-Does not build IPA/AAB, register stores, charge customers, or ship private data.
+Native-specific pages replace web payment entry points. This preparation step
+never signs, submits, charges, or grants access. Store submission remains gated
+until actual Play catalog, signing, receipts, lifecycle and device checks pass.
 """
 from pathlib import Path
+import json
+import re
 import subprocess
 import tempfile
 import sys
 import shutil
 
-ROOT=Path(__file__).resolve().parents[1]
-MOBILE=Path(__file__).resolve().parent
-sys.path.insert(0,str(ROOT))
+ROOT = Path(__file__).resolve().parents[1]
+MOBILE = Path(__file__).resolve().parent
+NATIVE = MOBILE / "native/web"
+sys.path.insert(0, str(ROOT))
 import build_site
 
-# Developer consoles and old checkout experiments never enter a native build.
-EXCLUDE={
-    "general-test-console.html","general-test-console.js",
-    "general-three-day-test-checkout.js","general-subscription-test-checkout.js",
-    "general-sandbox-sample.js","premium-test.html","premium-test.js",
-    "share-adult.html","ads.txt","CNAME","robots.txt","sitemap.xml",
+# Public website administration, test consoles and website checkout paths are
+# deliberately absent from the Android package. No private bank enters it.
+EXCLUDE = {
+    "general-test-console.html", "general-test-console.js",
+    "general-three-day-test-checkout.js", "general-subscription-test-checkout.js",
+    "general-sandbox-sample.js", "premium-test.html", "premium-test.js",
+    "general-live-plans.js", "general-plan-lifecycle.js", "general-plans.json",
+    "live-first-money-pilot.html", "live-first-money-pilot.js",
+    "monetization-config.json", "premium-editor.html", "premium-editor.js",
+    "player-insights.html", "player-insights.js", "player-insights.css",
+    "premium-preview.html", "premium-curriculum.html", "sponsor.html",
+    "share-adult.html", "ads.txt", "CNAME", "robots.txt", "sitemap.xml",
+    "pwa-install.js",
 }
-STORE_RELEASE_READY=False
+PAGES = {
+    "index.html", "free-library.html", "premium-library.html", "member-login.html",
+    "plans.html", "privacy.html", "about.html", "contact.html", "offline.html",
+    "premium-billing-terms.html", "account-deletion.html",
+}
+REPLACEMENTS = {
+    "plans.html": "native-plans.html",
+    "premium-billing-terms.html": "native-billing-terms.html",
+    "monetization.js": "native-monetization.js",
+}
+STORE_RELEASE_READY = False
+
+
+def replace_once(source: str, before: str, after: str, label: str) -> str:
+    if source.count(before) != 1:
+        raise RuntimeError("Native adaptation anchor changed: " + label)
+    return source.replace(before, after, 1)
+
+
+def adapt_account(source: str) -> str:
+    # Keep the original authenticated session, OTP, preferences and membership
+    # reads. Strip web-only purchase copy and the complete Stripe portal action.
+    source, count = re.subn(r"const purchasePlans=\{[^\n]+\};", "const purchasePlans={};", source)
+    if count != 1:
+        raise RuntimeError("Native account purchase catalog anchor changed")
+    source, count = re.subn(r"function purchaseContext\(\)\{.*?\n\}\nfunction language\(\)",
+                            "function purchaseContext(){}\nfunction language()", source, flags=re.S)
+    if count != 1:
+        raise RuntimeError("Native account purchase context anchor changed")
+    source, count = re.subn(r'\$\("manage-subscription"\)\.onclick=async\(\)=>\{.*?\n\};\n(?=\$\("logout"\))',
+                            '$("manage-subscription").onclick=()=>window.VQNative?.manage();\n', source, flags=re.S)
+    if count != 1:
+        raise RuntimeError("Native account billing management anchor changed")
+    source = source.replace('...(path==="/functions/v1/general-live-customer-portal"&&typeof VQLocale!=="undefined"?{"Accept-Language":VQLocale.get()}:{})', '')
+    if "general-live-customer-portal" in source or "billing.stripe.com" in source:
+        raise RuntimeError("Website billing action entered native account")
+    return source
+
+
+def inject_native_page(source: str, filename: str) -> str:
+    if "native-runtime.js" in source:
+        return source
+    source = re.sub(r'<script\b[^>]*\bsrc=["\']pwa-install\.js[^"\']*["\'][^>]*>\s*</script>', '', source, flags=re.I)
+    source = source.replace('if("serviceWorker" in navigator)', 'if(false)')
+    # Sources are bundled and versioned with the APK; browser service-worker
+    # cache replacement must not swap app code underneath the native bridge.
+    source = source.replace('width=device-width,initial-scale=1', 'width=device-width,initial-scale=1,viewport-fit=cover')
+    additions = '<link rel="stylesheet" href="native-app.css"><script src="native-messages.js"></script><script src="native-privacy.js"></script><script src="native-billing.js"></script><script src="native-membership.js"></script><script src="native-public-data.js"></script>'
+    source = replace_once(source, '</head>', additions+'</head>', filename+' head')
+    # Runtime is deferred so the original account handlers are established
+    # first, then the normal password method and native account tools attach.
+    tail = '<script defer src="native-runtime.js"></script>'
+    if filename == "member-login.html":
+        tail += '<script defer src="native-login.js"></script>'
+    source = replace_once(source, '</body>', tail+'</body>', filename+' body')
+    return source
 
 
 def prepare(destination: Path | None = None) -> dict:
     if STORE_RELEASE_READY:
         raise RuntimeError("Native store distribution requires reviewed platform billing")
-    destination=(destination or MOBILE/"www").resolve()
+    destination = (destination or MOBILE/"www").resolve()
     if destination.exists():
         raise FileExistsError("Refusing to overwrite a prior native package without explicit cleanup")
-    sha=subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
+    sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     with tempfile.TemporaryDirectory(prefix="vq-native-public-") as tmp:
-        stage=Path(tmp)/"public"
-        build_site.build(ROOT,stage,sha)
+        stage = Path(tmp)/"public"
+        build_site.build(ROOT, stage, sha)
         destination.mkdir(parents=True)
         for item in stage.iterdir():
-            if item.name in EXCLUDE or item.name=="deployment.json":
+            if item.name in EXCLUDE or item.name == "deployment.json" or (item.suffix == '.html' and item.name not in PAGES):
                 continue
-            target=destination/item.name
-            if item.is_dir():
-                shutil.copytree(item,target)
-            elif item.is_file():
-                shutil.copy2(item,target)
+            target = destination/item.name
+            if item.is_dir(): shutil.copytree(item, target)
+            elif item.is_file(): shutil.copy2(item, target)
+    for filename, replacement in REPLACEMENTS.items():
+        shutil.copy2(NATIVE/replacement, destination/filename)
+    for filename in ("native-app.css", "native-messages.js", "native-privacy.js", "native-billing.js", "native-runtime.js", "native-plans.js", "native-login.js", "native-membership.js", "native-public-data.js"):
+        shutil.copy2(NATIVE/filename, destination/filename)
+    # Only reviewed public JSON has a live source; no remote JS is loaded.
+    ai = destination/"ai.js"
+    ai.write_text(replace_once(ai.read_text(), "await fetch('ai-questions.json',", "await VQNativeData.fetch('ai-questions.json',", "native approved AI data"), encoding='utf-8')
+    daily = destination/"daily.js"
+    before = """const [status,payload]=await Promise.all([dailyGetJson('daily-status.json'),dailyGetJson('daily-questions.json')]);
+      const valid=dailyValidate(status,payload);"""
+    daily.write_text(replace_once(daily.read_text(), before,
+        "const valid=await VQNativeData.daily(dailyValidate);", "native matched daily data"), encoding='utf-8')
+    free = destination/"free-library-player.js"
+    free.write_text(replace_once(free.read_text(), 'await fetch(path,{cache:"no-cache",redirect:"error"})',
+        'await VQNativeData.fetch(path,{cache:"no-cache",redirect:"error"})', "native approved catalog data"), encoding='utf-8')
+    account = destination/"member-login.js"
+    account.write_text(adapt_account(account.read_text()), encoding='utf-8')
+    player = destination/"player-client.js"
+    player.write_text(replace_once(player.read_text(),
+        '["index.html","free-library.html","premium-library.html","player-insights.html"]',
+        '["index.html","free-library.html","premium-library.html","plans.html"]',
+        'native login continuation'), encoding='utf-8')
+    premium = destination/"premium-library.js"
+    premium.write_text(replace_once(premium.read_text(),
+        'const data=await request("list");',
+        'const data=await (window.VQNative?.readMembership?window.VQNative.readMembership(()=>request("list")):request("list"));',
+        'native authoritative membership recovery'), encoding='utf-8')
+    # Shared result URLs must point to a public game, never https://localhost.
+    main = destination/"index.html"
+    main.write_text(replace_once(main.read_text(),
+        'function link(){let u=new URL(location.href);',
+        'function link(){let u=new URL("https://playviralquiz.com/");',
+        'native public result link'), encoding='utf-8')
+    for page in destination.glob('*.html'):
+        source = page.read_text()
+        page.write_text(inject_native_page(source, page.name), encoding='utf-8')
+    # Native apps do not register this worker. Preserve the manifest entry as
+    # an inert compatibility asset so existing installability checks remain valid.
+    (destination/'service-worker.js').write_text('/* Native bundle: no service worker is registered. */\n', encoding='utf-8')
     for unsafe in EXCLUDE:
         if (destination/unsafe).exists():
-            raise RuntimeError("Native bundle accidentally includes a developer console")
-    for required in ("index.html","manifest.webmanifest","questions.js","service-worker.js"):
+            raise RuntimeError("Native bundle accidentally includes a website-only asset: "+unsafe)
+    for required in ("index.html", "manifest.webmanifest", "questions.js", "service-worker.js", "i18n.js", "i18n-core.js", "i18n-pages.js", "localized-questions.js", "native-runtime.js", "native-plans.js"):
         if not (destination/required).is_file():
-            raise RuntimeError("Native bundle missing public core "+required)
-    return {"status":"LOCAL_NATIVE_SCAFFOLD_ONLY","store_submission_ready":False,
-            "paid_access_enabled":False,"adult_content_included":False,
-            "source_commit":sha}
+            raise RuntimeError("Native bundle missing core "+required)
+    status = {"status": "ANDROID_RELEASE_CANDIDATE_GATED", "store_submission_ready": False,
+              "paid_access_enabled": False, "adult_content_included": False,
+              "native_billing": "google_play_release_gate_closed", "source_commit": sha}
+    (destination/'native-build.json').write_text(json.dumps(status, sort_keys=True, indent=2)+'\n', encoding='utf-8')
+    return status
 
 
-if __name__=="__main__":
+if __name__ == "__main__":
     print(prepare())

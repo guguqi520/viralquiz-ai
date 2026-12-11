@@ -1,0 +1,328 @@
+{
+  "status": "source_and_production_log_backed_draft_not_submitted",
+  "review_date": "2026-12-11",
+  "application_id": "com.playviralquiz.mobile",
+  "operator": "ROLY-POLIES PTY LTD",
+  "support_email": "viralquizai@gmail.com",
+  "profile": "full_native_google_play_billing_release_candidate",
+  "not_a_completed_console_form": true,
+  "scope": "Proposed declarations for the complete native Google Play Billing release. Purchase code exists; registration, deployment and real Play purchase tests must not be inferred. Recheck the exact signed artifact and all active Play versions before submission.",
+  "official_sources": {
+    "google_data_safety": "https://support.google.com/googleplay/android-developer/answer/10787469?hl=en",
+    "android_data_use": "https://developer.android.com/privacy-and-security/declare-data-use",
+    "google_account_deletion": "https://support.google.com/googleplay/android-developer/answer/13327111?hl=en",
+    "supabase_auth_audit": "https://supabase.com/docs/guides/auth/audit-logs",
+    "supabase_log_fields": "https://supabase.com/docs/guides/observability/log-field-reference",
+    "supabase_data_processing_addendum": "https://supabase.com/legal/customer-resources/data-processing-addendum",
+    "resend_data_processing_addendum": "https://resend.com/legal/dpa",
+    "github_pages_data_collection": "https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages"
+  },
+  "source_files_reviewed": [
+    "player-client.js",
+    "player-clock.js",
+    "member-login.html",
+    "member-login.js",
+    "privacy.html",
+    "account-deletion.html",
+    "mobile/capacitor.config.json",
+    "mobile/install_android_release.py",
+    "mobile/native/android/ViralQuizBillingPlugin.java",
+    "mobile/native/web/native-billing.js",
+    "mobile/native/web/native-runtime.js",
+    "mobile/native/web/native-login.js",
+    "mobile/native/web/native-privacy.js",
+    "mobile/native/web/native-public-data.js",
+    "supabase/functions/player-analytics/index.ts",
+    "supabase/design/player-analytics-reviewed.sql",
+    "supabase/functions/general-premium-game/action-route.ts",
+    "supabase/migrations/20261210_general_premium_reader_current_signature.sql",
+    "supabase/design/premium-localization-v1.sql",
+    "supabase/functions/google-play-billing/handler.ts",
+    "supabase/functions/google-play-billing/provider.ts",
+    "supabase/functions/google-play-billing/rtdn.ts",
+    "supabase/design/google-play-native-billing-v1.sql"
+  ],
+  "production_evidence_reported_by_release_owner_agent": {
+    "inspection_date": "2026-12-11",
+    "method": "Read-only counts and field-presence aggregates; no actual IP addresses, locations, email addresses, user-agent strings, durations or purchase tokens returned.",
+    "auth_sessions": {
+      "rows": 14,
+      "rows_with_nonempty_ip": 14,
+      "rows_with_nonempty_user_agent": 14
+    },
+    "edge_logs_last_hour": {
+      "rows": 4,
+      "rows_with_nonempty_request_cf_city": 4,
+      "rows_with_nonempty_request_cf_country": 4,
+      "rows_with_nonempty_cf_connecting_ip": 4,
+      "rows_with_nonempty_user_agent": 4
+    },
+    "diagnostic_fields_last_hour": {
+      "execution_time_ms": {
+        "rows": 26,
+        "nonempty": 26
+      },
+      "response_status_code": {
+        "rows": 30,
+        "nonempty": 30
+      }
+    },
+    "interpretation": "Production services actually retain network/session identifiers, IP-derived city/country and service diagnostic records. These are not hypothetical SDK capabilities, on-device-only records or ephemeral processing. These counts do not establish provider retention duration."
+  },
+  "console_answers": {
+    "collects_or_shares_required_data_types": true,
+    "collects_data": true,
+    "proposed_shares_data": false,
+    "sharing_qualification": "Uses the service-provider exception for processors acting only on ViralQuiz's behalf and the user-initiated, reasonably expected purchase exception for Google Play. This does not mean data never leaves ViralQuiz's servers. Confirm provider terms, final SDK and actual destinations before finalizing.",
+    "encrypted_in_transit": {
+      "proposed_answer": true,
+      "evidence": "Reviewed client and billing-provider requests use HTTPS. Release configuration disables Android cleartext traffic. This is transport encryption, not an end-to-end-encryption claim.",
+      "final_signed_artifact_verified_here": false
+    },
+    "account_creation": "Email plus a verification code creates an account. An already configured password is an additional existing-account login method, not an anonymous reviewer bypass.",
+    "account_deletion_request": {
+      "proposed_answer_after_public_deployment_check": true,
+      "web_url": "https://playviralquiz.com/account-deletion.html",
+      "in_app_path": "My account / Delete account and data; also prominently linked from Privacy and available before login.",
+      "request_method": "Email viralquizai@gmail.com from the registered address, or use the published support route when that address is unavailable. Staff verify ownership and process deletion; opening a mail draft does not delete data.",
+      "source_implemented": true,
+      "public_url_live_verified_here": false,
+      "operational_fulfilment_tested_here": false
+    },
+    "automatic_deletion_of_all_user_data_within_90_days": false,
+    "independent_security_review_badge": false,
+    "console_form_saved_by_this_review": false,
+    "console_form_submitted": false
+  },
+  "data_types": [
+    {
+      "google_category": "Personal info",
+      "google_type": "Email address",
+      "collected": true,
+      "shared_under_google_definition": false,
+      "processed_ephemerally": false,
+      "collection_optional": false,
+      "collection_purposes": [
+        "App functionality",
+        "Account management",
+        "Analytics",
+        "Fraud prevention, security, and compliance",
+        "Developer communications",
+        "Advertising or marketing"
+      ],
+      "data_and_evidence": "Verified-email login through Supabase; Resend delivers sign-in codes. Authorized player reports join account email to usage aggregates. The opt-in cohort/report supports the owner's stated relevant-email purpose.",
+      "purpose_limits": "News, recommendations and promotional offers are a separate, optional use. Authentication/service messages remain independent. No automated marketing sender exists in the reviewed candidate; no campaign is claimed to have been sent. Email collection itself is required to play."
+    },
+    {
+      "google_category": "Personal info",
+      "google_type": "User IDs",
+      "collected": true,
+      "shared_under_google_definition": false,
+      "processed_ephemerally": false,
+      "collection_optional": false,
+      "collection_purposes": [
+        "App functionality",
+        "Account management",
+        "Analytics",
+        "Fraud prevention, security, and compliance",
+        "Advertising or marketing"
+      ],
+      "data_and_evidence": "Supabase account UUID and authentication identity link profiles, consent, gameplay and entitlements. A server-derived obfuscated account reference binds Play purchases to an account. The opt-in report associates interests with that account.",
+      "purpose_limits": "The obfuscated Play reference identifies an account, not hardware. Hashing does not make linkable data anonymous. Marketing use is limited to opted-in accounts. Passwords, when used, go to authentication over HTTPS and are not saved by the app."
+    },
+    {
+      "google_category": "App activity",
+      "google_type": "App interactions",
+      "collected": true,
+      "shared_under_google_definition": false,
+      "processed_ephemerally": false,
+      "collection_optional": false,
+      "collection_purposes": [
+        "Analytics",
+        "Advertising or marketing"
+      ],
+      "data_and_evidence": "Account-linked category/surface, round starts/completions, last activity and estimated active seconds reach player-analytics. Admin reports support category and opt-in cohort filters.",
+      "purpose_limits": "Gameplay reporting is required and has no telemetry opt-out. Only promotional use is optional. Declining marketing does not stop gameplay reporting. No sensitive-trait inference or technical-location marketing is implemented."
+    },
+    {
+      "google_category": "App activity",
+      "google_type": "Other actions",
+      "collected": true,
+      "shared_under_google_definition": false,
+      "processed_ephemerally": false,
+      "collection_optional": false,
+      "collection_purposes": [
+        "App functionality",
+        "Account management",
+        "Analytics",
+        "Advertising or marketing"
+      ],
+      "data_and_evidence": "Stored gameplay counts include answered/correct/timeouts. Optional structured survey and consent choices are saved. Separately, Premium answer checking sends question_id, selected_index and locale to the authenticated gameplay service.",
+      "purpose_limits": "Analytics event bodies omit individual answers/question IDs; that statement does not cover Premium answer-check requests. Survey/marketing choices are optional, but mandatory gameplay belongs to this same type, so mark collection required. Collecting preferences does not by itself establish in-app personalization."
+    },
+    {
+      "google_category": "Financial info",
+      "google_type": "Purchase history",
+      "collected": true,
+      "shared_under_google_definition": false,
+      "processed_ephemerally": false,
+      "collection_optional": true,
+      "collection_purposes": [
+        "App functionality",
+        "Account management",
+        "Fraud prevention, security, and compliance"
+      ],
+      "data_and_evidence": "Native purchase verification sends product ID and purchase token to the authenticated backend. Private PostgreSQL records retain AES-256-GCM-encrypted purchase tokens in purchases.token_envelope and encrypted RTDN notification payloads, which may contain tokens, in notifications.envelope. Other evidence includes token/linked-token hashes, account binding, order ID, product, membership periods, status, renewal, acknowledgement, replacement and refund/revocation information.",
+      "purpose_limits": "Users can play free quizzes without buying, so this data type is optional at app level. Validation/restore remains necessary for paid entitlements. The backend can decrypt retained token envelopes for provider reconciliation using its server-only keyring; no plaintext purchase-token column or explicit token logging is implemented. Encryption at rest does not make retained tokens anonymous or ephemeral. The full-release declaration is not evidence of configured products or real purchase tests."
+    },
+    {
+      "google_category": "Device or other IDs",
+      "google_type": "Device or other IDs",
+      "collected": true,
+      "shared_under_google_definition": false,
+      "processed_ephemerally": false,
+      "collection_optional": false,
+      "collection_purposes": [
+        "App functionality",
+        "Fraud prevention, security, and compliance"
+      ],
+      "data_and_evidence": "Authentication sessions and gateway records retain connecting IP and user-agent details used for network/session identification, service delivery, account protection and suspicious-request investigation. Production field-presence aggregates confirm retention.",
+      "purpose_limits": "This is the observed network/session practice, not a claim of advertising-ID, IMEI or hardware-fingerprint access. A round/event UUID or purchase token is not automatically a device identifier. No marketing purpose is selected for technical identifiers."
+    },
+    {
+      "google_category": "Location",
+      "google_type": "Approximate location",
+      "collected": true,
+      "shared_under_google_definition": false,
+      "processed_ephemerally": false,
+      "collection_optional": false,
+      "collection_purposes": [
+        "App functionality",
+        "Fraud prevention, security, and compliance"
+      ],
+      "data_and_evidence": "Production gateway logs contain city and country derived from connecting IP for service delivery and network/security operations.",
+      "purpose_limits": "No GPS permission is needed for this derived collection. Precise location is not evidenced. The operator excludes these technical estimates from marketing targeting."
+    },
+    {
+      "google_category": "App info and performance",
+      "google_type": "Diagnostics",
+      "collected": true,
+      "shared_under_google_definition": false,
+      "processed_ephemerally": false,
+      "collection_optional": false,
+      "collection_purposes": [
+        "App functionality",
+        "Analytics",
+        "Fraud prevention, security, and compliance"
+      ],
+      "data_and_evidence": "Production service logs contain execution_time_ms and response.status_code; nonempty field counts were verified without reading actual request records. These technical diagnostics support delivery, failures/performance investigation and security.",
+      "purpose_limits": "This selection is supported by retained service diagnostics, not a presumed crash SDK. No marketing purpose is selected. Gateway errors or response status codes do not automatically establish device Crash logs collection."
+    }
+  ],
+  "marketing_and_preferences": {
+    "required_collection": "Account identity and gameplay aggregates remain required for normal play.",
+    "optional_survey": "Category, difficulty and session length can be skipped. These are predefined choices, not open-ended biographies or sensitive-trait assessment.",
+    "optional_promotional_use": "The initially unchecked, saved and withdrawable choice controls email and interest-based quiz recommendations, app features and offers. The admin report already provides an opted-in cohort.",
+    "purpose_selection_rationale": "Advertising or marketing covers the app-specific promotional purpose requested by the owner, disclosed to players and supported by the cohort/report. Developer communications covers opted-in app news; it is not a substitute for marketing when promoting offers.",
+    "automation_status": "No campaign sender, advertising network or automated promotional delivery is implemented in player-analytics. This review did not send any marketing message.",
+    "personalization_selected": false,
+    "personalization_reason": "The survey does not automatically change difficulty, timing or in-app recommendations. Add this purpose when a release actually customizes the app from that data."
+  },
+  "provider_review": [
+    {
+      "provider": "Supabase and service subprocessors",
+      "data": "Authentication, account-linked gameplay/preferences, technical logs and transaction evidence.",
+      "proposed_sharing_treatment": "Service-provider exception for processing on the operator's behalf; still collected.",
+      "remaining_check": "Confirm applicable terms, log exports and additional integrations. No third-party advertising destination was found.",
+      "terms_evidence": "Supabase's published DPA includes copies of customer personal data in system logs as covered data. Distinguish player data from the developer's own Supabase account/billing telemetry."
+    },
+    {
+      "provider": "Resend",
+      "data": "Recipient email and transactional sign-in delivery records.",
+      "proposed_sharing_treatment": "Service-provider exception for transactional delivery on the operator's behalf; still collected.",
+      "remaining_check": "Recheck purposes/settings if promotional delivery or another email provider is enabled.",
+      "terms_evidence": "Resend's published DPA describes customer-directed processing of recipient/customer data and restricted use. Distinguish recipient data from the developer's own Resend account/usage data."
+    },
+    {
+      "provider": "Google Play / Android Publisher API",
+      "data": "Obfuscated account reference and purchase verification/restore identifiers; Google handles payment instruments directly.",
+      "proposed_sharing_treatment": "User-initiated, reasonably expected purchase/restore processing. Disclose information received by ViralQuiz as User IDs and Purchase history; do not claim a card number never accessed by ViralQuiz.",
+      "remaining_check": "Match the exact shipped Billing Library and its documented handling. Complete Play configuration and real tests before release."
+    },
+    {
+      "provider": "Public question hosting",
+      "data": "Technical metadata on HTTPS requests for approved public question updates; credentials and referrer are omitted.",
+      "proposed_sharing_treatment": "Service delivery on the operator's behalf. native-public-data.js sends no player profile, marketing cohort or answer payload to this host.",
+      "remaining_check": "Confirm deployed host retention and service terms. Network requests are not on-device-only processing.",
+      "terms_evidence": "GitHub's Pages documentation confirms visitor IP logging for security. The general GitHub privacy statement is broader than Pages and should not be treated as proof that advertising cookies run in this app."
+    }
+  ],
+  "not_selected_from_reviewed_data_flows": [
+    {
+      "google_type": "Precise location",
+      "reason": "No GPS/location access or precise derivation evidenced; gateway city/country is declared as approximate."
+    },
+    {
+      "google_type": "User payment info",
+      "reason": "Google Play handles payment instruments; ViralQuiz receives purchase/entitlement evidence rather than full card or bank account numbers."
+    },
+    {
+      "google_type": "Credit score / Other financial info",
+      "reason": "No credit score, salary or debt collection found."
+    },
+    {
+      "google_type": "Contacts / Calendar events / Installed apps / Web browsing history",
+      "reason": "No corresponding access/transmission found; gameplay category/surface records are separately declared."
+    },
+    {
+      "google_type": "Photos / Videos / Audio files / Files and docs",
+      "reason": "No player upload, capture or device-media access flow found."
+    },
+    {
+      "google_type": "Health info / Fitness info / sensitive personal traits",
+      "reason": "No corresponding collection or inference implemented. Quiz category interests are not sensitive-trait assessments."
+    },
+    {
+      "google_type": "Emails / SMS or MMS / Other in-app messages",
+      "reason": "No inbox/message access. Sign-in delivery uses the declared email address; support opens the user's chosen mail app."
+    },
+    {
+      "google_type": "Other user-generated content",
+      "reason": "The survey has predefined choices; no open-ended biography, note or upload is implemented."
+    },
+    {
+      "google_type": "Crash logs",
+      "reason": "No custom crash SDK/upload evidenced. Recheck final runtime dependencies; server HTTP errors do not prove device crash collection."
+    }
+  ],
+  "local_data_boundary": {
+    "local_only": "Some general score/seen-question records remain on device. Session tokens are held in WebView session storage while authentication itself communicates with the server.",
+    "not_entirely_local": "Language preference is local but locale is sent for Premium content. Premium question ID and selected answer are sent for answer checking, separate from aggregate analytics. Do not describe all preferences or gameplay as local-only."
+  },
+  "retention_and_deletion": {
+    "gameplay_activity": "Reports use the latest 90 days. Old round rows are removed in bounded batches on service use; there is no exact 90-day or nightly deletion guarantee.",
+    "account_preferences_consent": "Remain until changed or verified deletion, subject to necessary legal/security records. Auth-user deletion cascades to the reviewed player profile, rounds and consent tables.",
+    "native_billing": "Auth deletion cascades through owner-linked purchases, their encrypted token envelopes, orders, receipt history and pass-consumption records in the candidate schema. Encrypted RTDN notifications, order/replacement fences and voided-purchase audit records do not currently have an automatic deletion TTL or an auth-user deletion cascade. They support refund and replay investigations; the operator must confirm their retention policy. Do not promise that every token-bearing notification or provider transaction record is erased immediately on account deletion.",
+    "technical_logs": "Actual retention is established, but exact project provider log/session retention duration is unverified. Do not reuse gameplay's 90 days for technical records.",
+    "support_process": "The deletion page explains verification, removed data, retained exceptions and local clearing versus server deletion. Recurring subscription cancellation is separate and managed through Google Play.",
+    "must_test_before_release": "Verify the public resource without login, in-app route, staff ownership verification and complete account-linked deletion with a controlled account."
+  },
+  "release_gates": [
+    "Reconcile this worksheet against the exact signed Android artifact and all active Play variants, including final runtime dependencies and merged permissions.",
+    "Confirm provider retention and service-provider sharing assumptions, including any log exports, without inspecting private raw records.",
+    "Deploy and verify native-aware privacy and account-deletion pages plus an operational deletion process before claiming the request path is live.",
+    "Complete Play product/base-plan registration, merchant association, server deployment/configuration and native license-tester purchase/restore/lifecycle tests. Source implementation does not prove these gates passed.",
+    "Review the final Console preview for every data type, purpose and required/optional setting. This JSON does not save or submit the form."
+  ],
+  "console_state_reported_by_release_owner_agent": {
+    "ads": "No ads saved",
+    "government": "Not a government app saved",
+    "financial_features": "No financial functionality saved; membership sales still require the separate Purchase history disclosure",
+    "health_features": "No health functionality saved",
+    "category": "Game / Trivia saved",
+    "tags": "Five tags saved",
+    "contact": "Support email and HTTPS website saved",
+    "merchant_profile": "Existing ROLY-POLIES profile not yet associated; prepared agreement submission awaits the account owner",
+    "review_submitted": false
+  }
+}

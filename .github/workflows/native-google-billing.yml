@@ -1,0 +1,69 @@
+name: Native Google Play billing verification
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'supabase/functions/google-play-billing/**'
+      - 'supabase/design/google-play-native-billing-v1.sql'
+      - 'supabase/tests/google_play_native_billing_fixture.sql'
+      - 'tests/google_play_billing_*_test.cjs'
+      - '.github/workflows/native-google-billing.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/functions/google-play-billing/**'
+      - 'supabase/design/google-play-native-billing-v1.sql'
+      - 'supabase/tests/google_play_native_billing_fixture.sql'
+      - 'tests/google_play_billing_*_test.cjs'
+      - '.github/workflows/native-google-billing.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: viralquiz-native-billing-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verification-boundaries:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: viralquiz_native_billing_fixture
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d viralquiz_native_billing_fixture"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Check out the source under review
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2
+        with:
+          deno-version: v2.9.9
+      - name: Type-check the complete Edge Function including service routes
+        run: deno check --no-config --no-remote supabase/functions/google-play-billing/index.ts
+      - name: Verify Google receipt, worker authentication and account boundaries
+        run: node --test tests/google_play_billing_*_test.cjs
+      - name: Verify SQL policies, idempotence and entitlement changes in an isolated database
+        env:
+          PGHOST: localhost
+          PGPORT: '5432'
+          PGUSER: postgres
+          PGPASSWORD: postgres
+          PGDATABASE: viralquiz_native_billing_fixture
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/google_play_native_billing_fixture.sql
+
+# The service database is disposable. These tests use simulated Google replies,
+# require no production credentials and do not make purchases or publish an app.
