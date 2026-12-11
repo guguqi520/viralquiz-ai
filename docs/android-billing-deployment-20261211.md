@@ -1,5 +1,19 @@
 # Android billing disabled deployment — 11 December 2026
 
+> **Continuation update — 11 December 2026:** the live catalog was already sealed
+> at `2026-12-11T13:55:12.424444Z` with hash
+> `e598c4b71c3b2cfeacb0f50e30d3a69f23cdcc96d1521cba4ccf5dce51dc073e`.
+> Do not reapply the catalog initialization. The guarded pg_cron/pg_net
+> prerequisite was attempted later and rolled back because the managed
+> platform does not let the project owner revoke pg_net's owner-granted PUBLIC
+> access. An additional diagnostic attempt also rolled back. Read-only checks
+> confirm both extensions, schemas and the enqueue helper remain absent, and
+> existing native/Stripe/content function definitions and ACLs are unchanged.
+> The old scheduler installation sequence below is historical and must not be
+> executed on this project. Use the prepared
+> [Cloud Scheduler OIDC connection](google-play-cloud-scheduler-20261211.md).
+> Production, test and worker switches remain OFF; no payment evidence exists.
+
 ## Recorded installation
 
 | Item | Installed or verified state |
@@ -401,4 +415,3 @@ Extension ACL source references:
 [pg_net v0.20.4 SQL directory](https://github.com/supabase/pg_net/tree/v0.20.4/sql),
 [pg_cron v1.6.4 base grants and row policy](https://github.com/citusdata/pg_cron/blob/v1.6.4/pg_cron.sql),
 and [pg_cron administrative function grants](https://github.com/citusdata/pg_cron/blob/v1.6.4/pg_cron--1.3--1.4.sql).
-

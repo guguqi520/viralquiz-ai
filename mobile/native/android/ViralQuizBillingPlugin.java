@@ -67,6 +67,15 @@ public final class ViralQuizBillingPlugin extends Plugin implements PurchasesUpd
         super.handleOnDestroy();
     }
 
+    @Override protected void handleOnPause() {
+        purchaseGate.activityPaused();
+        super.handleOnPause();
+    }
+    @Override protected void handleOnResume() {
+        super.handleOnResume();
+        purchaseGate.activityResumed();
+    }
+
     private static boolean allowed(String id) {
         return MONTHLY.equals(id) || ANNUAL.equals(id) || PASS_3D.equals(id);
     }
@@ -249,12 +258,17 @@ public final class ViralQuizBillingPlugin extends Plugin implements PurchasesUpd
 
     @PluginMethod public void restore(PluginCall call) {
         whenReady(call, () -> {
+            final PurchaseGate.Attempt restoringAttempt = purchaseGate.currentAttempt();
             JSArray receipts = new JSArray();
             restoreType(call, BillingClient.ProductType.SUBS, receipts,
-                () -> restoreType(call, BillingClient.ProductType.INAPP, receipts, () -> {
+                () -> restoreType(call, BillingClient.ProductType.INAPP, receipts, () -> purchaseHandler.post(() -> {
                     JSObject out = new JSObject(); out.put("purchases", receipts);
+                    // A successful ownership query can recover a lost payment
+                    // callback only after the app has returned from Play's UI.
+                    out.put("purchaseFlowFinished", purchaseGate.restoreFinished(restoringAttempt,
+                        getActivity() != null && getActivity().hasWindowFocus()));
                     out.put("entitlementGranted", false); call.resolve(out);
-                }));
+                })));
         });
     }
     private void restoreType(PluginCall call, String type, JSArray receipts, Runnable done) {
@@ -296,6 +310,8 @@ public final class ViralQuizBillingPlugin extends Plugin implements PurchasesUpd
             final Runnable expired;
             Runnable watchdog;
             boolean launched;
+            boolean leftActivity;
+            boolean returnedToApp;
             Attempt(long deadline, Runnable expired) { this.deadline = deadline; this.expired = expired; }
         }
         private final Clock clock;
@@ -339,6 +355,18 @@ public final class ViralQuizBillingPlugin extends Plugin implements PurchasesUpd
         synchronized void purchaseUpdated() {
             // An unsolicited receipt update cannot release a different preparation.
             if (current != null && current.launched) clear();
+        }
+        synchronized Attempt currentAttempt() { return current; }
+        synchronized void activityPaused() {
+            if (current != null && current.launched) { current.leftActivity = true; current.returnedToApp = false; }
+        }
+        synchronized void activityResumed() {
+            if (current != null && current.launched && current.leftActivity) current.returnedToApp = true;
+        }
+        synchronized boolean restoreFinished(Attempt snapshot, boolean appHasFocus) {
+            if (current == null) return true;
+            if (current != snapshot || !current.launched || !current.returnedToApp || !appHasFocus) return false;
+            clear(); return true;
         }
         synchronized void cancel() { if (current != null) clear(); }
         private void clear() { scheduler.cancel(current.watchdog); current = null; }

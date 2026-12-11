@@ -9,14 +9,14 @@ on:
         required: true
         default: false
       version_code:
-        description: 'Unused Play versionCode; 10001 is the next license-test candidate'
+        description: 'Unused Play versionCode; greater than every prior upload'
         type: string
         required: true
-        default: '10001'
   pull_request:
     paths:
       - 'mobile/**'
       - 'tests/test_android_release_config.py'
+      - 'tests/test_android_build_workflows.py'
       - 'tests/test_mobile_scaffold.py'
       - '.github/workflows/android-*.yml'
   push:
@@ -24,6 +24,7 @@ on:
     paths:
       - 'mobile/**'
       - 'tests/test_android_release_config.py'
+      - 'tests/test_android_build_workflows.py'
       - 'tests/test_mobile_scaffold.py'
       - '.github/workflows/android-*.yml'
 
@@ -106,7 +107,7 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.0' 'build-tools;37.0.0' 'platform-tools'
       - name: Validate packaging, billing boundary and release configuration
         run: |
-          python -m unittest tests.test_mobile_scaffold tests.test_mobile_billing_plugin tests.test_android_release_config tests.test_account_deletion -v
+          python -m unittest tests.test_mobile_scaffold tests.test_mobile_billing_plugin tests.test_android_release_config tests.test_android_build_workflows tests.test_account_deletion -v
           node tests/native_billing_runtime_test.cjs
       - name: Generate the bundled Android app from locked dependencies
         working-directory: mobile

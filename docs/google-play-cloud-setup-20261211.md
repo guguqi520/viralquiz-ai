@@ -1,5 +1,13 @@
 # ViralQuiz Google Play Cloud setup — prepared, not executed
 
+**Latest continuation:** the project-creation page again returned HTTP 403 on
+11 December 2026. No Cloud resources were created. The live catalog is already
+sealed with the reviewed IDs. The earlier pg_cron/pg_net installation proposal
+is blocked by managed-platform ownership and was fully rolled back; use the
+separate [Cloud Scheduler OIDC setup](google-play-cloud-scheduler-20261211.md)
+for maintenance. That optional implementation does not create a Cloud job or
+open payment gates by itself.
+
 The user confirmed on 11 December 2026 that there is no existing Google Cloud
 project and requested preparation of a dedicated ViralQuiz project. The Cloud
 project-creation page returned HTTP 403 / Site Unavailable in the agent browser.
@@ -163,16 +171,18 @@ specific steps. The commands above do not perform them.
 | Server credential provisioning | Arrange a secure credential handoff for the already-reviewed API identity. The current Edge implementation accepts its service-account JSON. This runbook contains no key-creation command and never prints a private key. Do not paste a key into chat, the repository or CI output. |
 | Supabase private values | Store `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`, a stable independent 32-byte HMAC value as `GOOGLE_PLAY_ACCOUNT_BINDING_SECRET`, and a different AES-256 keyring as `GOOGLE_PLAY_TOKEN_KEYRING_JSON` through the secure dashboard. No real values are supplied here. |
 | Supabase RTDN metadata | Set `GOOGLE_PLAY_RTDN_SERVICE_ACCOUNT_EMAIL` to the actual push email; `GOOGLE_PLAY_RTDN_SERVICE_ACCOUNT_SUBJECT` to its `uniqueId`; and `GOOGLE_PLAY_RTDN_SUBSCRIPTION` to `projects/PROJECT/subscriptions/viralquiz-play-rtdn-push`. |
-| Inactive maintenance installation | Review/apply the separate extension hardening and inactive scheduler candidates; verify their actual ACLs and OFF job before provisioning its Vault credential. Installation requires no credential and issues no HTTP. |
+| Maintenance identity | Follow the Cloud Scheduler OIDC runbook with a third, dedicated service account. Do not install the old pg_net candidate or place a Supabase server key in a scheduler request. |
 | Reviewed listener/maintenance activation | Set only the RTDN/reconciliation switches when their identities and worker/catalog configuration are ready. Keep `GOOGLE_PLAY_BILLING_ENABLED=false`, production DB `enabled=false`, and tester approval gates closed until the controlled test is ready. |
 | Play RTDN | Save `projects/PROJECT/topics/viralquiz-play-rtdn`, select subscription **and one-time** notifications, and verify a test message through the authenticated durable inbox. |
 | Internal payment acceptance | Approve a separate expiring license-test account/build, then test actual Google test receipts, restoration, cancellation/refund and pass expiry/repurchase. Complimentary reviewer access must not mask those outcomes. |
 
 The catalog IDs remain `general_premium_monthly_google` / `monthly`,
 `general_premium_annual_google` / `annual`, and `general_pass_3d_google` /
-`three-day`. Store activation alone does not seal the database catalog; its
-approval hash uses PostgreSQL's `catalog::text` representation. Do not substitute
-a JavaScript compact-JSON hash.
+`three-day`. The live database seal was verified as
+`e598c4b71c3b2cfeacb0f50e30d3a69f23cdcc96d1521cba4ccf5dce51dc073e`;
+its review timestamp is `2026-12-11T13:55:12.424444Z`. Do not reinitialize it.
+Its hash uses PostgreSQL's `catalog::text` representation, not JavaScript compact
+JSON. All production, license-test and worker switches remain false.
 
 Current primary references:
 [Play API setup](https://developers.google.com/android-publisher/getting_started),

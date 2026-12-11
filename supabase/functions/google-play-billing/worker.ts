@@ -1,4 +1,4 @@
-import {accountBinding,catalogFrom,HASH,object,planFor,PRODUCTS,sha256,TOKEN,UUID} from "./policy.ts";
+import {accountBinding,catalogFrom,HASH,object,planFor,PRODUCTS,providerAccount,sha256,TOKEN,UUID} from "./policy.ts";
 import {assertToken,notificationAAD,tokenAAD} from "./crypto.ts";
 import {consumeExpiredPass} from "./consumption.ts";
 import {parseNotification} from "./rtdn.ts";
@@ -48,7 +48,7 @@ export async function runReconciliation(runtime:Runtime){
    }else if(message.kind==="subscription"||message.kind==="one_time"){
     const token=message.token!,body=await provider.read(message.productId??PRODUCTS.monthly,token);
     const productId=message.kind==="one_time"?PRODUCTS.three_day:Array.isArray(body?.lineItems)&&body.lineItems.length===1?body.lineItems[0]?.productId:null;
-    const binding=productId===PRODUCTS.three_day?body?.obfuscatedExternalAccountId:body?.externalAccountIdentifiers?.obfuscatedExternalAccountId;
+    const binding=providerAccount(body,productId)?.binding;
     const mode=body?.testPurchase!=null||body?.testPurchaseContext!=null?"test":"production";
     if(!planFor(productId)||!HASH.test(binding??"")||(mode==="test"&&runtime.env("GOOGLE_PLAY_TEST_MODE")!=="true"))throw Error("unapproved_notification_receipt");
     const owner=await worker("resolve",{accountBinding:binding,tokenHash:await sha256(token),productId,mode});
