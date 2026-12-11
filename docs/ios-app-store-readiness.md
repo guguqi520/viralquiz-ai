@@ -10,23 +10,23 @@ continue in parallel.
 | --- | --- |
 | Operator | ROLY-POLIES PTY LTD, ABN 63 619 779 378; `viralquizai@gmail.com`; `https://playviralquiz.com` |
 | Audience / language | Owner-selected audience: 13+. Seven interface languages: English, Simplified Chinese, Spanish, Brazilian Portuguese, Japanese, German and French. Apple's rating questionnaire is not completed. |
-| Source | Source inspected at `0836753f2ccfd77739d38ef26e74b808ba1f2d90`, including matched Premium course units; root subsequently reports PR175 merged as `01c0ace34562feec9e77498dafaae7860295c4aa`. Older signed Android 10002 does not include all later changes. |
-| iOS foundation | [PR174](https://github.com/guguqi520/viralquiz-ai/pull/174), head `331ab069c7581dcaf91c348280eb0475ce84979e`, was open at inspection. Root reports the actual Xcode build passed. The simulator cold boot failed at `simctl bootstatus` after 180 seconds, before app installation or launch; shutdown also timed out. The iOS agent is improving cold-boot handling and diagnostics. This is not evidence of an app crash or completed preview acceptance. |
+| Source | PR174 merged as `c2884ee3a4ef4b427f6e735dcd8074754de40943`. The final preview tested merge source `be06b51699a9c8df11dfe6960e70c9315c2f4382`, combining main `01c0ace34562feec9e77498dafaae7860295c4aa` with reviewed PR174 head `305a53733f42a963bc3b36cb94f349fc892069c9`. It includes the completed six-unit Premium interface and PR175 deletion intake. Older signed Android 10002 does not include all later changes. |
+| iOS foundation | [PR174](https://github.com/guguqi520/viralquiz-ai/pull/174) is merged. Final [run 48751278360](https://github.com/guguqi520/viralquiz-ai/actions/runs/48751278360) passed actual Xcode compilation, iPhone 17 launch, anonymous public-runtime checks and a real homepage screenshot. The receipt is `preview_complete`. This does not establish authenticated gameplay, Apple purchases or signed distribution. Earlier failed-run evidence is retained unchanged below. |
 | Shared APIs | Root reports exact `capacitor://localhost` support deployed to three APIs, with 15 actual HTTP origin and authentication checks passed. Successful authenticated iOS gameplay is not established by those checks. |
 | Apple purchases | Off. The bridge exposes catalogue/readiness scaffolding and rejects purchases. Server verification helpers are not a complete deployed purchase, entitlement, restore or notification lifecycle. |
 | Deletion intake | [PR175](https://github.com/guguqi520/viralquiz-ai/pull/175) merged as `01c0ace34562feec9e77498dafaae7860295c4aa` with all six CI checks successful. Root reports migration `20261211084240`, three empty private FORCE RLS tables at installation, Edge v1 ACTIVE with source readback, and nine real HTTP origin/authentication/RPC checks passed. The earlier checkpoint awaited website deployment; root subsequently verified the published page, four resources matching their reviewed hashes, and its Chinese layout/anonymous sign-in gate in the browser. No real user deletion or completion email has been performed. |
-| Apple account | Awaiting the owner's account/team answer. This work has not established enrollment, agreements, signing, an App Store Connect record, TestFlight upload or submission. |
+| Apple account | On 11 December 2026 the owner confirmed an existing company Apple Developer Program account. The actual Apple team/legal name, Team ID, role, enrollment status, agreements and signing have not yet been checked in the account. No App Store Connect app record, TestFlight upload or submission is established by this confirmation. |
 
 ## Next concrete work
 
-1. **Finish the simulator evidence**, then verify normal account login, free play,
+1. **Extend the completed public simulator check** to normal account login, free play,
    authorized training access, navigation and each language's layout. The project
    uses Capacitor 9, requiring Xcode 27+ and iOS 16+; do not confuse that framework
    requirement with Apple's upload minimum. Public preview screens alone do not
    establish authenticated or paid-content behavior.
    [Capacitor requirements](https://capacitorjs.com/docs/ios) ·
    [Apple upload requirements](https://developer.apple.com/support/upcoming-requirements/)
-2. **Establish the Apple publishing identity** after the outstanding answer:
+2. **Verify the confirmed company account's publishing identity**:
    appropriate company team, registered bundle ID, app record, review contact and
    distribution signing. Complete the applicable agreements, tax and banking
    details before offering paid products. Google merchant setup does not establish
@@ -108,3 +108,15 @@ credentials and approved assets remain unset rather than invented.
 [Run 48748596748](https://github.com/guguqi520/viralquiz-ai/actions/runs/48748596748) compiled and launched source `4799c4ad5e9194380b585a363447721121113c3e` on iPhone Duo / iOS 27.1 using Xcode 27.1. The actual public-runtime report passed its signed-out homepage, layout, local routing and native closed-purchase/navigation checks. The final screenshot command returned exit code 22, so the complete preview workflow did not pass and no screenshot was produced. The historical receipt retained `built_not_launched` after this later failure; the separate original public-smoke report is the evidence of the successful runtime checks. Do not rewrite either original artifact.
 
 Inspection of that actual compiled simulator archive found `Capacitor_Capacitor.bundle/PrivacyInfo.xcprivacy` with empty required-reason API/data/domain arrays and tracking false. No Cordova privacy manifest was found in this archive. These SDK declarations do not replace the operator's final App Privacy answers or the final signed distribution audit.
+
+## Final public simulator acceptance — 11 December 2026
+
+[Run 48751278360](https://github.com/guguqi520/viralquiz-ai/actions/runs/48751278360) completed successfully for the exact tested merge source `be06b51699a9c8df11dfe6960e70c9315c2f4382`. Xcode 27.1 (27A9275), Simulator SDK 27.1, and an installed ordinary iPhone 17 / iOS 27.0 runtime produced the actual launch and 1206 × 2622 screenshot. Runtime and SDK versions are recorded separately; the workflow downloaded no new runtime.
+
+The final receipt reports `preview_complete`, with `app_launched`, `public_launch_passed` and `screenshot_captured` all true and simulator cleanup completed. The public report confirms `capacitor://localhost`, English locale, no active account session, no horizontal overflow, valid local routes, the actual native navigation boundary and the closed native purchase gate. Both the implementation reviewer and the integrating reviewer viewed the screenshot. The earlier failed artifacts remain historical records and are not relabeled.
+
+Final Android [build 48751278371](https://github.com/guguqi520/viralquiz-ai/actions/runs/48751278371) and [emulator 48751278378](https://github.com/guguqi520/viralquiz-ai/actions/runs/48751278378) also passed. The resulting reviewed PR174 head `305a53733f42a963bc3b36cb94f349fc892069c9` was then merged as `c2884ee3a4ef4b427f6e735dcd8074754de40943`.
+
+Artifact `16503562468` has SHA-256 `325632d6b1aed51dc65a0039ef938bb621e412e3e699d8840b3eed78fa3565d1`. The inner simulator `.app` archive has SHA-256 `bac08fed7e3540cfdc30a6cbb9371417bfc27657e3345407672f173fbf84081f`. The screenshot, simulator archive, original final build receipt and original public-smoke report are retained separately. The archive is an unsigned simulator package, not an iPhone-installable IPA or a store upload.
+
+Authenticated play, actual member-course completion, StoreKit purchase/restore, signed distribution and store readiness remain unverified/false in this receipt. No user account, purchase, subscription, deletion, credential or Apple account was created or changed by this simulator acceptance.
