@@ -39,7 +39,8 @@ verify_jwt = true
 # never use this endpoint for live payments or adult content.
 [functions.general-billing-test-checkout]
 verify_jwt = true
-\n# Ordinary only, signed-in, read-only Stripe TEST billing candidate preview.
+
+# Ordinary only, signed-in, read-only Stripe TEST billing candidate preview.
 # No paid access or course unlock; any source user ID comes from verified JWT.
 [functions.general-billing-test-access]
 verify_jwt = true
@@ -82,4 +83,9 @@ verify_jwt = false
 
 # Private training independently verifies the bearer and confirmed email with Auth.
 [functions.premium-training]
+verify_jwt = false
+
+# Matches deployed version 1: exact routes verify Auth, Google OIDC or the scheduler.
+# Never remove the mandatory identity checks inside the handler.
+[functions.google-play-billing]
 verify_jwt = false
