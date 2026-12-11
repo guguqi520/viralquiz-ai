@@ -1,0 +1,119 @@
+"""Launch the unsigned app on one available iPhone simulator; no account input."""
+from pathlib import Path
+import argparse
+import hashlib
+import json
+import os
+import plistlib
+import subprocess
+import time
+
+
+def run(*args, **kwargs):
+    try:
+        return subprocess.run(args, check=True, text=True, capture_output=True, timeout=180, **kwargs).stdout.strip()
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
+        diagnostic = error.stderr or ""
+        if isinstance(diagnostic, bytes):
+            diagnostic = diagnostic.decode(errors="replace")
+        if diagnostic:
+            print(diagnostic[-4000:], flush=True)
+        raise
+
+
+def main(app: Path, evidence: Path):
+    app = app.resolve()
+    evidence.mkdir(parents=True, exist_ok=True)
+    info = plistlib.loads((app / "Info.plist").read_bytes())
+    app_id = info["CFBundleIdentifier"]
+    if app_id != "com.playviralquiz.mobile" or info.get("CFBundleSupportedPlatforms") != ["iPhoneSimulator"]:
+        raise ValueError("Expected the simulator app, not an installable signed iPhone release")
+    build = json.loads((app / "public/native-build.json").read_text())
+    if build["status"] != "IOS_SIMULATOR_PREVIEW_GATED" or build["paid_access_enabled"] is not False:
+        raise ValueError("Expected the purchase-disabled iOS bundle")
+    devices = json.loads(run("xcrun", "simctl", "list", "devices", "available", "--json"))["devices"]
+    sdk = run("xcrun", "--sdk", "iphonesimulator", "--show-sdk-version")
+    sdk_runtime = "com.apple.CoreSimulator.SimRuntime.iOS-" + sdk.replace(".", "-")
+    candidates = [(runtime, device) for runtime, rows in devices.items() if ".iOS-27" in runtime
+                  for device in rows if device.get("isAvailable") and device["name"].startswith("iPhone")
+                  and "Duo" not in device["name"]]
+    # This preview needs one ordinary phone screenshot, not multi-display QA.
+    # SDK and runtime versions are recorded separately and need not be identical.
+    candidates.sort(key=lambda pair: (pair[1]["name"] != "iPhone 17", pair[0] != sdk_runtime, pair[0], pair[1]["name"]))
+    if not candidates:
+        raise ValueError("No available single-screen iOS 27 iPhone simulator on this runner")
+    runtime, device = candidates[0]
+    udid = device["udid"]
+    archive = (evidence / "ViralQuiz-iOS-simulator-not-for-store.zip").resolve()
+    run("ditto", "-c", "-k", "--keepParent", str(app), str(archive))
+    receipt = {"source_commit": build["source_commit"], "app_id": app_id,
+               "version": info["CFBundleShortVersionString"], "build": info["CFBundleVersion"],
+               "device": device["name"], "runtime": runtime,
+               "xcode": run("xcodebuild", "-version"), "simulator_sdk": sdk,
+               "archive_sha256": hashlib.sha256(archive.read_bytes()).hexdigest(),
+               "status": "built_not_launched", "app_launched": False,
+               "public_launch_passed": False, "screenshot_captured": False,
+               "authenticated_play_tested": False, "purchases_enabled": False,
+               "storekit_purchase_tested": False, "signed_distribution": False,
+               "store_submission_ready": False}
+    receipt_file = evidence / "build-receipt.json"
+    receipt_file.write_text(json.dumps(receipt, indent=2) + "\n")
+    stage = "simulator_boot"
+    print(json.dumps({"stage": stage, "device": device["name"], "runtime": runtime,
+                      "simulator_sdk": sdk, "boot_deadline_seconds": 600}), flush=True)
+    try:
+        if device["state"] != "Booted":
+            run("xcrun", "simctl", "boot", udid)
+        # Cold first boot includes runtime migration. Keep its progress visible,
+        # with a bounded deadline; a timeout never counts as app acceptance.
+        subprocess.run(["xcrun", "simctl", "bootstatus", udid, "-b"], check=True, timeout=600)
+        stage = "app_install"
+        run("xcrun", "simctl", "install", udid, str(app))
+        container = Path(run("xcrun", "simctl", "get_app_container", udid, app_id, "data"))
+        probe = container / "Documents/ios-simulator-smoke.json"
+        probe.unlink(missing_ok=True)
+        env = os.environ.copy()
+        env["SIMCTL_CHILD_VQ_SIMULATOR_SMOKE"] = "1"
+        stage = "app_launch"
+        run("xcrun", "simctl", "launch", "--terminate-running-process", udid, app_id, env=env)
+        receipt.update(status="app_launched", app_launched=True)
+        receipt_file.write_text(json.dumps(receipt, indent=2) + "\n")
+        stage = "public_runtime_checks"
+        deadline = time.monotonic() + 90
+        while not probe.is_file() and time.monotonic() < deadline:
+            time.sleep(0.5)
+        if not probe.is_file():
+            raise RuntimeError("Simulator app did not report public runtime readiness")
+        report = json.loads(probe.read_text())
+        (evidence / "public-smoke.json").write_text(json.dumps(report, indent=2) + "\n")
+        if report.get("passed") is not True or report.get("session_absent") is not True:
+            raise RuntimeError("Simulator public runtime checks failed")
+        receipt.update(status="public_checks_passed", public_launch_passed=True)
+        receipt_file.write_text(json.dumps(receipt, indent=2) + "\n")
+        stage = "public_screenshot"
+        time.sleep(0.5)
+        run("xcrun", "simctl", "io", udid, "screenshot", str((evidence / "iphone-home.png").resolve()))
+        receipt.update(status="preview_complete", screenshot_captured=True)
+        receipt_file.write_text(json.dumps(receipt, indent=2) + "\n")
+        print(json.dumps(receipt, indent=2))
+    except Exception as error:
+        receipt.update(failure_stage=stage, failure_type=type(error).__name__)
+        receipt_file.write_text(json.dumps(receipt, indent=2) + "\n")
+        raise
+    finally:
+        try:
+            result = subprocess.run(["xcrun", "simctl", "shutdown", udid], capture_output=True, timeout=60)
+            cleanup = "completed" if result.returncode == 0 else "nonzero_exit"
+        except (subprocess.TimeoutExpired, OSError) as error:
+            cleanup = type(error).__name__
+        receipt["simulator_cleanup"] = cleanup
+        receipt_file.write_text(json.dumps(receipt, indent=2) + "\n")
+        print(json.dumps({"simulator_cleanup": cleanup}), flush=True)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--app", required=True, type=Path)
+    parser.add_argument("--evidence", required=True, type=Path)
+    args = parser.parse_args()
+    main(args.app, args.evidence)

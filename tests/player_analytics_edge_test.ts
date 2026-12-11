@@ -92,19 +92,21 @@ Deno.test("server verified UUID is the only identity passed to the private gatew
   assert(response.headers.get("Cache-Control") === "private, no-store");
   assert(response.headers.get("Access-Control-Allow-Origin") === ORIGIN);
 });
-Deno.test("installed Android origin preserves authentication and account ownership", async () => {
+Deno.test("installed Android and iOS origins preserve authentication and account ownership", async () => {
+ for (const origin of ["https://localhost", "capacitor://localhost"]) {
   const { deps, calls } = dependencies();
-  const preflight = await handlePlayerAnalytics(request(null, { origin: "https://localhost", method: "OPTIONS", token: "" }), deps);
-  assert(preflight.status === 204 && preflight.headers.get("Access-Control-Allow-Origin") === "https://localhost");
-  assert((await handlePlayerAnalytics(request({ action: "profile_get" }, { origin: "https://localhost", token: "" }), deps)).status === 401);
-  for (const origin of ["http://localhost", "https://localhost:444", "https://localhost.attacker.invalid", "null"])
+  const preflight = await handlePlayerAnalytics(request(null, { origin, method: "OPTIONS", token: "" }), deps);
+  assert(preflight.status === 204 && preflight.headers.get("Access-Control-Allow-Origin") === origin);
+  assert((await handlePlayerAnalytics(request({ action: "profile_get" }, { origin, token: "" }), deps)).status === 401);
+  for (const origin of ["http://localhost", "https://localhost:444", "https://localhost.attacker.invalid", "capacitor://localhost:444", "capacitor://localhost.attacker.invalid", "capacitor://127.0.0.1", "capacitor://localhost/", "null"])
     assert((await handlePlayerAnalytics(request({ action: "profile_get" }, { origin }), deps)).status === 403);
   // Snapshot the pre-auth calls so TypeScript does not narrow the mutable
   // array length across the asynchronous authenticated request below.
   assert(calls.slice().length === 0);
-  const response = await handlePlayerAnalytics(request({ action: "profile_get" }, { origin: "https://localhost" }), deps);
-  assert(response.status === 200 && response.headers.get("Access-Control-Allow-Origin") === "https://localhost");
+  const response = await handlePlayerAnalytics(request({ action: "profile_get" }, { origin }), deps);
+  assert(response.status === 200 && response.headers.get("Access-Control-Allow-Origin") === origin);
   assert(calls.length === 1 && calls[0].userId === UID);
+ }
 });
 Deno.test("admin needs both Auth app_metadata and fresh database authorization", async () => {
   const admin = { ...verified, app_metadata: { premium_editor: true } };

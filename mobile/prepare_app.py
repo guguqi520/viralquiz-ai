@@ -129,8 +129,8 @@ def prepare(destination: Path | None = None) -> dict:
     account.write_text(adapt_account(account.read_text()), encoding='utf-8')
     player = destination/"player-client.js"
     player.write_text(replace_once(player.read_text(),
-        '["index.html","free-library.html","premium-library.html","premium-curriculum.html","player-insights.html"]',
-        '["index.html","free-library.html","premium-library.html","premium-curriculum.html","plans.html"]',
+        '["index.html","free-library.html","premium-library.html","premium-curriculum.html","player-insights.html","account-deletion.html"]',
+        '["index.html","free-library.html","premium-library.html","premium-curriculum.html","plans.html","account-deletion.html"]',
         'native login continuation'), encoding='utf-8')
     premium = destination/"premium-library.js"
     premium.write_text(replace_once(premium.read_text(),

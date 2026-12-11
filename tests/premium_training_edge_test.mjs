@@ -92,8 +92,28 @@ test('network/provider failures expose no internal exception or credential',asyn
  const rpcFail=await handleTrainingRequest(request(start),{async verifyUser(){return {id:member,email_confirmed_at:'2026-12-11'};},async executeRpc(){throw Error('secret SQL diagnostic');}});
  assert.equal(rpcFail.status,503);assert.deepEqual(await rpcFail.json(),{ok:false,reason:'training_unavailable'});
 });
-test('exact native origin is accepted while origin never substitutes for authentication',async()=>{
- const req=new Request('https://localhost',{method:'POST',headers:{Origin:'https://localhost','Content-Type':'application/json'},body:JSON.stringify(start)});
- const res=await handleTrainingRequest(req,{async verifyUser(){assert.fail('missing token');},async executeRpc(){assert.fail('missing token');}});
- assert.equal(res.status,401);assert.equal(res.headers.get('access-control-allow-origin'),'https://localhost');
+test('exact native origins preserve Auth identity and the private entitlement gate',async()=>{
+ for(const nativeOrigin of ['https://localhost','capacitor://localhost']){
+  const headers={Origin:nativeOrigin,'Content-Type':'application/json'};
+  const blocked={async verifyUser(){assert.fail('missing token');},async executeRpc(){assert.fail('missing token');}};
+  const preflight=await handleTrainingRequest(new Request(origin,{method:'OPTIONS',headers}),blocked);
+  assert.equal(preflight.status,204);assert.equal(preflight.headers.get('access-control-allow-origin'),nativeOrigin);
+  const req=new Request(origin,{method:'POST',headers,body:JSON.stringify(start)});
+  const res=await handleTrainingRequest(req,blocked);
+  assert.equal(res.status,401);assert.equal(res.headers.get('access-control-allow-origin'),nativeOrigin);
+  const calls=[];
+  const signed=new Request(origin,{method:'POST',headers:{...headers,Authorization:'Bearer header.payload.signature'},body:JSON.stringify(start)});
+  const denied=await handleTrainingRequest(signed,{
+   async verifyUser(token){assert.equal(token,'header.payload.signature');return {id:member,email_confirmed_at:'2026-12-11'};},
+   async executeRpc(...args){calls.push(args);return {ok:false,reason:'entitlement_not_available'};}
+  });
+  assert.equal(denied.status,403);assert.equal(denied.headers.get('access-control-allow-origin'),nativeOrigin);
+  assert.deepEqual(await denied.json(),{ok:false,reason:'entitlement_not_available'});
+  assert.deepEqual(calls,[[member,'start',{track:'logic',mode:'learn',locale:'en',request_id:sid}]]);
+ }
+ for(const invalidOrigin of ['http://localhost','https://localhost:444','https://localhost.attacker.invalid','capacitor://localhost:444','capacitor://localhost.attacker.invalid','capacitor://127.0.0.1','capacitor://localhost/','null']){
+  const req=new Request(origin,{method:'OPTIONS',headers:{Origin:invalidOrigin}});
+  const res=await handleTrainingRequest(req,{async verifyUser(){assert.fail('invalid origin');},async executeRpc(){assert.fail('invalid origin');}});
+  assert.equal(res.status,403);assert.notEqual(res.headers.get('access-control-allow-origin'),invalidOrigin);
+ }
 });

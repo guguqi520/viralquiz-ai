@@ -12,7 +12,7 @@ Each unit keeps five guided questions and five separate checkpoint questions. Mi
 
 ## Public contract
 
-POST `/functions/v1/premium-training` with a verified account bearer token and JSON. Exact accepted origins are the production website and the existing Android `https://localhost` origin. Origin is not authentication. Future iOS WKWebView acceptance must be verified against the actual configured scheme/origin before end-to-end signoff; Android origin compatibility is not evidence of iOS compatibility. No speculative iOS origin is allowed by this course change. Unknown fields, caller-provided identity and score are rejected. Bodies are limited to 800 bytes. The edge reads the actual user from Auth and injects that ID into the service-only gateway.
+POST `/functions/v1/premium-training` with a verified account bearer token and JSON. Exact accepted origins are the production website `https://playviralquiz.com`, Android `https://localhost` and the configured iOS WKWebView origin `capacitor://localhost`. The merged iOS preview uses that exact local origin; host, port, scheme and trailing-slash variants remain rejected. Origin is not authentication. Native-origin tests verify preflight handling, verified Auth identity and the unchanged private entitlement gate; they do not establish a completed real paid-account iOS training session. Unknown fields, caller-provided identity and score are rejected. Bodies are limited to 800 bytes. The edge reads the actual user from Auth and injects that ID into the service-only gateway.
 
 | Action | Exact additional fields | Response |
 | --- | --- | --- |

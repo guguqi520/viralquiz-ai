@@ -14,7 +14,7 @@ The append import requires a private sealed `vq_curated_course_v1` pack for exac
 
 Validation now uses `tests/premium_training_all_tracks_db_fixture.sql` in a new disposable database. It includes both previous suites, creates preexisting synthetic course/progress rows, verifies their complete preservation across the additive migration, and completes 48 new-unit bilingual guided/checkpoint rounds. Real private append-import verification remains separate from these synthetic schema tests. The PostgreSQL17 workflow runs this combined entry point.
 
-The web/Android shared origin behavior remains unchanged. Future iOS WKWebView verification must use the actual configured origin/scheme before claiming authenticated end-to-end compatibility; this extension adds no speculative origin or App Store/payment setup.
+The merged edge handler preserves the production `https://playviralquiz.com` and Android `https://localhost` origins and the iOS preview's configured `capacitor://localhost` origin. These three exact origins share the same verified Auth and private entitlement checks; origin matching grants no membership. Native-origin and packaged-route checks cover this integration, but do not establish a completed real paid-account iOS training session. The course extension changes no App Store or payment setup.
 
 ## Scope and authorization boundary
 

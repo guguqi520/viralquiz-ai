@@ -5,26 +5,47 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Request deletion of your ViralQuiz AI account and associated personal data.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src https://trfnodkchvztuomvvtkm.supabase.co; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
 <title>Delete your account | ViralQuiz AI</title>
 <link rel="canonical" href="https://playviralquiz.com/account-deletion.html">
 <style>
 :root{color-scheme:dark;--page:#090e1a;--surface:#121b2c;--text:#f4f7ff;--muted:#b5c2d7;--line:#33445f;--lime:#c6ff6b}
 *{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--text);font:17px/1.65 system-ui,-apple-system,sans-serif}main{max-width:800px;margin:auto;padding:24px 24px max(40px,env(safe-area-inset-bottom))}a{color:var(--lime);text-underline-offset:4px;overflow-wrap:anywhere}h1,h2{line-height:1.25;letter-spacing:-.025em;text-wrap:balance}h1{font-size:clamp(30px,6vw,44px);margin:20px 0 14px}h2{font-size:clamp(22px,4.5vw,28px);margin:0 0 15px}p{margin:14px 0}.brand{text-decoration:none;font-weight:800}.intro{font-size:18px;color:var(--muted)}.card{min-width:0;margin:24px 0;border:1px solid var(--line);border-radius:22px;padding:clamp(20px,4vw,30px);background:var(--surface)}.request-card{border-top:3px solid var(--lime)}.action{display:inline-flex;align-items:center;justify-content:center;min-height:52px;width:100%;padding:14px 18px;border-radius:12px;background:var(--lime);color:#142315;font:inherit;font-weight:800;text-align:center;text-decoration:none;line-height:1.45;white-space:normal}.email,.subject{overflow-wrap:anywhere;font-weight:700}.subject{padding:12px 14px;border-radius:10px;background:#0b1423;border:1px solid var(--line)}.muted{color:var(--muted)}ol,ul{padding-left:24px}li{margin:10px 0}a:focus-visible{outline:3px solid var(--lime);outline-offset:5px}footer{display:flex;flex-wrap:wrap;gap:12px 22px;margin-top:30px}footer a{font-size:15px}body>#locale-picker{max-width:800px}html:lang(zh) h1,html:lang(ja) h1{letter-spacing:0}
 @media(max-width:440px){main{padding:20px 16px 32px}.card{border-radius:18px;padding:20px 18px}.intro{font-size:17px}ol,ul{padding-left:21px}}
+[hidden]{display:none!important}.confirmation{display:flex;gap:12px;align-items:flex-start;margin:18px 0}.confirmation input{flex:0 0 auto;width:22px;height:22px;margin:3px 0 0;accent-color:var(--lime)}button{border:0;cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}.secondary{background:#26364d;color:var(--text);border:1px solid #607590}.actions{display:flex;flex-wrap:wrap;gap:12px}.actions>*{flex:1;min-width:140px}dt{font-weight:750;margin-top:10px}dd{margin:0;overflow-wrap:anywhere;color:var(--muted)}.operator-request{margin:20px 0;padding:18px;border:1px solid var(--line);border-radius:16px}button:focus-visible,input:focus-visible{outline:3px solid var(--lime);outline-offset:4px}#deletion-message{min-height:1.65em}
 </style>
 <link rel="stylesheet" href="locale.css?v=20261211">
 <script src="i18n.js?v=20261211"></script>
 <script src="i18n-account.js?v=20261211"></script>
+<script src="player-client.js?v=20261211"></script>
+<script src="account-deletion.js?v=20261211"></script>
 </head>
 <body data-i18n-title="account.title">
 <div id="locale-picker"></div>
 <main>
 <a class="brand" href="index.html">ViralQuiz AI</a>
 <h1 data-i18n="account.heading">Delete your account and data</h1>
-<p class="intro" data-i18n="account.intro">You can request deletion of your ViralQuiz AI account and associated personal data without signing in or reinstalling the app.</p>
+<p class="intro" data-i18n="deletion.intro">Sign in to submit a request to delete your account and its associated personal data. You do not need to reinstall the app.</p>
 <p class="muted" data-i18n="account.operator">ViralQuiz AI is operated by ROLY-POLIES PTY LTD (ABN 63 619 779 378).</p>
-<section class="card request-card" aria-labelledby="request-heading">
+<section class="card request-card" aria-labelledby="online-request-heading">
+<h2 id="online-request-heading" data-i18n="deletion.heading">Submit a deletion request</h2>
+<p data-i18n="deletion.timeframe">We normally process requests within 30 days. Your receipt shows the target date. We will email confirmation after deletion is complete.</p>
+<p id="deletion-message" role="status" aria-live="polite" data-i18n="deletion.loading">Checking your sign-in and request status…</p>
+<div id="deletion-signin" hidden><p data-i18n="deletion.signInHelp">Use the normal sign-in flow to verify the account you want deleted. No request is submitted just by opening this page.</p><a id="deletion-signin-link" class="action" href="member-login.html?next=account-deletion.html" data-i18n="deletion.signIn">Sign in to continue</a></div>
+<form id="deletion-form" hidden>
+<label class="confirmation"><input id="deletion-confirm" type="checkbox" required><span data-i18n="deletion.confirm">I request deletion of my currently signed-in account and its associated personal data. I understand that subscription renewal must be cancelled separately.</span></label>
+<button id="deletion-submit" class="action" type="submit" disabled data-i18n="deletion.submit">Submit deletion request</button>
+</form>
+<div id="deletion-receipt"></div>
+<p><button id="deletion-refresh" class="action secondary" type="button" data-i18n="deletion.refresh">Refresh status</button></p>
+<p class="muted" data-i18n="deletion.recordRetention">A minimal request receipt and processing history are retained for 90 days after completion or withdrawal, then deleted during routine cleanup.</p>
+</section>
+<section id="deletion-admin" class="card" hidden aria-labelledby="deletion-admin-heading">
+<h2 id="deletion-admin-heading" data-i18n="deletion.adminHeading">Deletion request queue</h2>
+<p class="muted" data-i18n="deletion.adminInfo">Authorized operators only. These controls do not delete accounts, remove data or send email. Complete those steps through the approved operator process before marking a request completed.</p>
+<div id="deletion-queue"></div><div class="actions"><button id="deletion-previous" class="action secondary" type="button" disabled data-i18n="deletion.previous">Previous</button><button id="deletion-next" class="action secondary" type="button" disabled data-i18n="deletion.next">Next</button></div>
+</section>
+<section class="card" aria-labelledby="request-heading">
 <h2 id="request-heading" data-i18n="account.requestHeading">Request deletion by email</h2>
 <ol>
 <li data-i18n="account.stepEmail">Send the request from the email address registered to your ViralQuiz AI account. Ask us to delete your account and associated personal data.</li>
@@ -45,6 +66,7 @@
 <li data-i18n="account.dataIdentity">Your sign-in account, account profile and associated email identity.</li>
 <li data-i18n="account.dataPreferences">Saved game preferences and marketing-consent records, except records we must retain for legal reasons.</li>
 <li data-i18n="account.dataGameplay">Account-linked gameplay activity, category history, round statistics and estimated active play time.</li>
+<li data-i18n="deletion.training">Account-linked Skill Paths sessions, answers, hints, confidence, review dates and course progress are included in the deletion request.</li>
 </ul>
 <p class="muted" data-i18n="account.retention">We retain only billing, transaction, security or other records that are still necessary for legal, fraud-prevention or security obligations. Those records are restricted to their required purpose and kept only for as long as necessary. Payment providers may retain their own records under their policies and legal obligations.</p>
 <p data-i18n="account.localData">Uninstalling the app or clearing browser data does not delete your server account. To remove scores and preferences stored only on a device, also clear that app’s storage or the website’s browser data.</p>

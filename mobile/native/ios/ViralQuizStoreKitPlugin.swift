@@ -2,6 +2,7 @@
 // StoreKit 2 catalogue only; no purchase, transaction finishing or access grant.
 import StoreKit
 import Capacitor
+import WebKit
 
 @objc(ViralQuizStoreKitPlugin)
 public final class ViralQuizStoreKitPlugin: CAPPlugin, CAPBridgedPlugin {
@@ -20,6 +21,31 @@ public final class ViralQuizStoreKitPlugin: CAPPlugin, CAPBridgedPlugin {
         "general_premium_annual_apple": .autoRenewable,
         "general_pass_3d_apple": .nonRenewable
     ]
+
+    // Apply the same boundary to programmatic and user-initiated navigation.
+    // nil delegates approved external links to Capacitor's system-browser path.
+    static func navigationDecision(for url: URL, isTopLevel: Bool) -> NSNumber? {
+        guard let parts = URLComponents(url: url, resolvingAgainstBaseURL: false),
+              parts.user == nil, parts.password == nil else { return true }
+        let scheme = parts.scheme?.lowercased()
+        let host = parts.host?.lowercased()
+        let billingHost = host?.trimmingCharacters(in: CharacterSet(charactersIn: "."))
+        if billingHost == "stripe.com" || billingHost?.hasSuffix(".stripe.com") == true { return true }
+        if scheme == "capacitor", host == "localhost", parts.port == nil { return false }
+        guard isTopLevel else { return true }
+        if scheme == "https", let host, !host.isEmpty {
+            if host == "playviralquiz.com", let port = parts.port, port != 443 { return true }
+            return nil
+        }
+        if (scheme == "mailto" || scheme == "tel"), !parts.path.isEmpty { return nil }
+        return true
+    }
+
+    public override func shouldOverrideLoad(_ navigationAction: WKNavigationAction) -> NSNumber? {
+        guard let url = navigationAction.request.url else { return true }
+        let topLevel = navigationAction.targetFrame == nil || navigationAction.targetFrame?.isMainFrame == true
+        return Self.navigationDecision(for: url, isTopLevel: topLevel)
+    }
 
     @objc public func readiness(_ call: CAPPluginCall) {
         call.resolve([

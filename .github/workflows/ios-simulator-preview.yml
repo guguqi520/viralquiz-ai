@@ -1,25 +1,53 @@
-name: Build iOS Simulator Preview (never publish)
+name: Build and launch iOS Simulator Preview (never publish)
 
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - 'training*'
+      - 'player-client.js'
+      - 'premium-curriculum.html'
+      - 'member-login.html'
+      - 'mobile/prepare_app.py'
+      - 'mobile/native/ios/**'
+      - 'mobile/prepare_ios.py'
+      - 'mobile/install_ios_preview.py'
+      - 'mobile/install_storekit.py'
+      - 'mobile/run_ios_simulator_preview.py'
+      - 'mobile/package*.json'
+      - 'mobile/capacitor.config.json'
+      - 'tests/test_ios_preview.py'
+      - '.github/workflows/ios-simulator-preview.yml'
 
-# Android is the current launch priority. iOS preview is manual only and does
-# not participate in Android release readiness or run on each Android edit.
+# No Apple account, signing credentials or store upload is used by this job.
 
 permissions:
   contents: read
 
 concurrency:
-  group: viralquiz-ios-simulator-preview
+  group: viralquiz-ios-simulator-preview-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   simulator:
-    runs-on: macos-latest
+    runs-on: xcode-27
     timeout-minutes: 30
     steps:
       - name: Check out public source
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Verify the required Apple silicon and Xcode toolchain
+        run: |
+          python3 - <<'PY'
+          import platform, re, subprocess
+          assert platform.machine() == 'arm64', 'Xcode 27 requires Apple silicon'
+          assert tuple(map(int, platform.mac_ver()[0].split('.')[:2])) >= (26, 6)
+          version = subprocess.check_output(['xcodebuild', '-version'], text=True)
+          assert int(re.search(r'Xcode (\d+)', version).group(1)) >= 27
+          print(version)
+          print(subprocess.check_output(['xcrun', '--sdk', 'iphonesimulator', '--show-sdk-version'], text=True))
+          PY
       - name: Set up Python
         uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
@@ -28,20 +56,18 @@ jobs:
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '24'
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
       - name: Verify public-only native assets
-        run: python -m unittest tests.test_mobile_scaffold tests.test_mobile_storekit_plugin -v
+        run: python -m unittest tests.test_ios_preview tests.test_mobile_storekit_plugin -v
       - name: Create iOS simulator project (no Apple signing)
         working-directory: mobile
         run: |
-          python prepare_app.py
-          npm install --no-audit --no-fund
-          npx cap add ios
-          npx cap sync ios
-          python install_storekit.py
-      - name: Verify Xcode and simulator SDK
-        run: |
-          xcodebuild -version
-          xcrun --sdk iphonesimulator --show-sdk-version
+          npm ci --ignore-scripts --no-audit --no-fund
+          python prepare_ios.py
+          npx --no-install cap add ios
+          npx --no-install cap sync ios
+          python install_ios_preview.py
       - name: Build iOS simulator app, not an IPA
         working-directory: mobile/ios/App
         run: |
@@ -49,14 +75,21 @@ jobs:
             -configuration Debug -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' \
             CODE_SIGNING_ALLOWED=NO \
+            MARKETING_VERSION=1.0.0 CURRENT_PROJECT_VERSION=1 \
             -derivedDataPath "${RUNNER_TEMP}/ViralQuizSimulator" build
-      - name: Archive simulator build for engineer testing
+      - name: Launch and inspect the real simulator app without an account
+        run: |
+          python mobile/run_ios_simulator_preview.py \
+            --app "${RUNNER_TEMP}/ViralQuizSimulator/Build/Products/Debug-iphonesimulator/App.app" \
+            --evidence ios-preview-evidence
+      - name: Save simulator archive, screenshot and exact build receipt
+        if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: viralquiz-ios-simulator-not-for-store
-          path: ${{ runner.temp }}/ViralQuizSimulator/Build/Products/Debug-iphonesimulator/App.app
-          retention-days: 3
-          if-no-files-found: error
+          name: viralquiz-ios-simulator-${{ github.sha }}
+          path: ios-preview-evidence/
+          retention-days: 7
+          if-no-files-found: warn
 
 # This cannot substitute for real iPhone, Apple StoreKit Sandbox,
 # App Store Connect configuration or signed IPA testing.

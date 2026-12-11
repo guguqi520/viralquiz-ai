@@ -14,7 +14,7 @@ export const UNITS=[
  "words-relations","words-quantifiers","words-conditionals"
 ] as const;
 const LOCALES=["en","zh-CN","es","pt-BR","ja","de","fr"];
-const ORIGINS=new Set(["https://playviralquiz.com","https://localhost"]);
+const ORIGINS=new Set(["https://playviralquiz.com","https://localhost","capacitor://localhost"]);
 const UUID=/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
 const QID=/^gq-[a-z0-9][a-z0-9-]{6,63}$/;
 function object(v:unknown):v is Shape{return v!==null&&typeof v==="object"&&!Array.isArray(v);}

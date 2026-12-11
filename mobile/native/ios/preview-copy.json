@@ -1,0 +1,65 @@
+{
+  "en": {
+    "intro": "Free quizzes and your existing account, together in the iPhone app.",
+    "unavailable": "In-app purchases and purchase restoration are not available in this preview.",
+    "billingTitle": "Membership information",
+    "billingTerms": "This preview does not sell memberships or passes. Signing in is free. Any existing member access is checked by the service before private questions are shown.",
+    "manage": "Membership information",
+    "privacy": "This iPhone preview does not offer purchases, website checkout or supporter payments. Account and gameplay reports use the app’s existing services and are access-controlled. No third-party advertising network is enabled. The app does not receive or store full payment-card numbers.",
+    "renewalBody": "An account-deletion request does not automatically cancel a recurring subscription or request a refund. Manage any existing subscription with the provider that issued it. Contact support if you need help identifying that provider."
+  },
+  "zh-CN": {
+    "intro": "在苹果手机应用中，使用现有账户畅玩免费题目。",
+    "unavailable": "此预览版暂不提供应用内购买或恢复购买。",
+    "billingTitle": "会员说明",
+    "billingTerms": "此预览版不出售会员或通行证，登录免费。已有会员资格由服务器核实，通过后才能显示会员题目。",
+    "manage": "查看会员说明",
+    "privacy": "此苹果手机预览版不提供应用内购买、网页结账或支持款支付。账户和答题统计由应用现有服务处理，并设有访问权限控制。未启用第三方广告网络，应用不会接收或保存完整银行卡号。",
+    "renewalBody": "提交账户删除申请不会自动取消定期订阅，也不会自动申请退款。请通过原购买服务管理已有订阅；如果不确定由哪家服务提供，请联系客服。"
+  },
+  "es": {
+    "intro": "Tus cuestionarios gratuitos y tu cuenta habitual, juntos en la aplicación para iPhone.",
+    "unavailable": "Esta versión de prueba no permite compras integradas ni restaurar compras.",
+    "billingTitle": "Información de membresía",
+    "billingTerms": "Esta versión no vende membresías ni pases. Iniciar sesión es gratuito. El servicio verifica cualquier acceso de miembro existente antes de mostrar preguntas privadas.",
+    "manage": "Información de membresía",
+    "privacy": "Esta versión para iPhone no ofrece compras, pagos del sitio web ni aportaciones. Los informes de cuenta y juego utilizan los servicios existentes y tienen acceso restringido. No hay redes publicitarias externas activadas. La aplicación no recibe ni guarda números completos de tarjetas.",
+    "renewalBody": "Solicitar la eliminación de la cuenta no cancela automáticamente una suscripción ni solicita un reembolso. Gestiona cualquier suscripción existente con el proveedor que la emitió. Si necesitas identificarlo, contacta con asistencia."
+  },
+  "pt-BR": {
+    "intro": "Seus quizzes gratuitos e sua conta habitual, juntos no aplicativo para iPhone.",
+    "unavailable": "Esta prévia não oferece compras no aplicativo nem restauração de compras.",
+    "billingTitle": "Informações da assinatura",
+    "billingTerms": "Esta prévia não vende assinaturas nem passes. Entrar é gratuito. O serviço verifica qualquer acesso de assinante existente antes de mostrar perguntas privadas.",
+    "manage": "Informações da assinatura",
+    "privacy": "Esta prévia para iPhone não oferece compras, pagamentos pelo site nem contribuições de apoio. Os relatórios da conta e dos jogos usam os serviços existentes e têm acesso restrito. Nenhuma rede externa de publicidade está ativa. O aplicativo não recebe nem armazena números completos de cartões.",
+    "renewalBody": "Solicitar a exclusão da conta não cancela automaticamente uma assinatura nem solicita um reembolso. Gerencie qualquer assinatura existente com o fornecedor responsável. Se precisar identificá-lo, fale com o suporte."
+  },
+  "ja": {
+    "intro": "無料クイズとお使いのアカウントを、iPhoneアプリで楽しめます。",
+    "unavailable": "このプレビュー版では、アプリ内購入や購入の復元は利用できません。",
+    "billingTitle": "会員サービスのご案内",
+    "billingTerms": "このプレビュー版では会員資格やパスを販売していません。ログインは無料です。会員向けの問題を表示する前に、既存の利用資格をサーバーで確認します。",
+    "manage": "会員サービスのご案内",
+    "privacy": "このiPhoneプレビュー版では、購入、ウェブサイトでの決済、支援金の支払いは提供していません。アカウントとプレイの記録は既存のサービスで処理し、アクセスを制限しています。第三者の広告ネットワークは使用していません。カード番号全体を受け取ったり保存したりすることはありません。",
+    "renewalBody": "アカウントの削除申請だけでは、定期購入の解約や返金の申請は行われません。既存の定期購入は購入元で管理してください。購入元が不明な場合はサポートにお問い合わせください。"
+  },
+  "de": {
+    "intro": "Kostenlose Quizspiele und dein bestehendes Konto, zusammen in der iPhone-App.",
+    "unavailable": "In dieser Vorschau sind Käufe und die Wiederherstellung von Käufen nicht verfügbar.",
+    "billingTitle": "Informationen zur Mitgliedschaft",
+    "billingTerms": "Diese Vorschau verkauft keine Mitgliedschaften oder Pässe. Die Anmeldung ist kostenlos. Der Dienst prüft einen bestehenden Mitgliederzugang, bevor private Fragen angezeigt werden.",
+    "manage": "Informationen zur Mitgliedschaft",
+    "privacy": "Diese iPhone-Vorschau bietet keine Käufe, Website-Zahlungen oder Unterstützungszahlungen an. Konto- und Spielberichte werden über die bestehenden Dienste verarbeitet und sind zugriffsgeschützt. Es ist kein externes Werbenetzwerk aktiv. Die App empfängt oder speichert keine vollständigen Kartennummern.",
+    "renewalBody": "Ein Antrag auf Kontolöschung kündigt nicht automatisch ein Abonnement und beantragt keine Erstattung. Verwalte ein bestehendes Abonnement beim zuständigen Anbieter. Wenn du nicht weißt, wer das ist, wende dich an den Support."
+  },
+  "fr": {
+    "intro": "Vos quiz gratuits et votre compte habituel, réunis dans l’application iPhone.",
+    "unavailable": "Les achats intégrés et leur restauration ne sont pas disponibles dans cet aperçu.",
+    "billingTitle": "Informations sur l’abonnement",
+    "billingTerms": "Cet aperçu ne vend ni abonnements ni pass. La connexion est gratuite. Le service vérifie tout accès membre existant avant d’afficher les questions privées.",
+    "manage": "Informations sur l’abonnement",
+    "privacy": "Cet aperçu iPhone ne propose ni achats, ni paiements sur le site, ni contributions de soutien. Les rapports de compte et de jeu utilisent les services existants et leur accès est limité. Aucun réseau publicitaire tiers n’est activé. L’application ne reçoit ni ne conserve les numéros complets de carte bancaire.",
+    "renewalBody": "Une demande de suppression du compte ne résilie pas automatiquement un abonnement et ne demande pas de remboursement. Gérez tout abonnement existant auprès du fournisseur concerné. Contactez l’assistance si vous avez besoin de l’identifier."
+  }
+}

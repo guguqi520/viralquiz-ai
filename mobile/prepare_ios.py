@@ -1,0 +1,87 @@
+"""Create a purchase-disabled iOS preview from the current shared public bundle.
+
+Android preparation and its output are unchanged. Only this fresh destination
+receives the iOS runtime/copy and custom-scheme routing adaptations.
+"""
+from pathlib import Path
+import json
+from html import escape
+import subprocess
+import shutil
+
+import prepare_app
+
+ROOT = Path(__file__).resolve().parent
+IOS = ROOT / "native/ios"
+LOCALES = ("en", "zh-CN", "es", "pt-BR", "ja", "de", "fr")
+
+
+def prepare(destination: Path | None = None) -> dict:
+    destination = (destination or ROOT / "www").resolve()
+    status = prepare_app.prepare(destination)
+    source = subprocess.check_output(["node", "-e", """
+const native=require(process.argv[1]).catalog;
+global.VQNativeMessages=native;
+process.stdout.write(JSON.stringify({native,pages:require(process.argv[2])}));
+""", str(ROOT / "native/web/native-messages.js"), str(ROOT / "native/web/native-privacy.js")], text=True)
+    catalog = json.loads(source)
+    overrides = json.loads((IOS / "preview-copy.json").read_text())
+    if set(overrides) != set(LOCALES):
+        raise ValueError("Incomplete iOS locale overrides")
+    accounts = {}
+    for locale in LOCALES:
+        row = overrides[locale]
+        if set(row) != {"intro", "unavailable", "billingTitle", "billingTerms", "manage", "privacy", "renewalBody"}:
+            raise ValueError("Unexpected iOS copy fields")
+        if any(not isinstance(value, str) or not value.strip() for value in row.values()):
+            raise ValueError("Empty iOS copy")
+        native = catalog["native"][locale]
+        for key in ("intro", "unavailable", "billingTitle", "billingTerms", "manage"):
+            native[key] = row[key]
+        for key in ("loading", "restoring", "buy", "renewal", "passTerms"):
+            native[key] = row["unavailable"]
+        if "Google" in json.dumps(native, ensure_ascii=False):
+            raise ValueError("Google purchase copy remains in iOS catalog")
+        catalog["pages"][locale]["privacy_018"] = row["privacy"]
+        catalog["pages"][locale]["privacy_018_text"] = row["privacy"]
+        catalog["pages"][locale]["privacy_026"] = row["billingTitle"]
+        catalog["pages"][locale]["privacy_027"] = row["billingTerms"]
+        catalog["pages"][locale]["privacy_025"] = (
+            '<a href="premium-billing-terms.html">' + escape(native["billingTitle"]) + '</a> · '
+            '<a href="account-deletion.html">' + escape(native["deleteAccount"]) + '</a> · '
+            '<a href="contact.html">' + escape(native["support"]) + '</a>')
+        accounts[locale] = {"renewalBody": row["renewalBody"]}
+    (destination / "native-messages.js").write_text(
+        "(function(root){'use strict';const catalog=" + json.dumps(catalog["native"], ensure_ascii=False) +
+        ";root.VQLocale?.register('native',catalog);root.VQNativeMessages=Object.freeze(catalog);})(window);\n")
+    (destination / "native-privacy.js").write_text(
+        "(function(root){'use strict';root.VQLocale?.register('pages'," + json.dumps(catalog["pages"], ensure_ascii=False) +
+        ");root.VQLocale?.register('account'," + json.dumps(accounts, ensure_ascii=False) + ");})(window);\n")
+    shutil.copyfile(IOS / "preview-runtime.js", destination / "native-runtime.js")
+    shutil.copyfile(IOS / "preview-plans.js", destination / "native-plans.js")
+    (destination / "native-billing.js").unlink()
+    for page in destination.glob("*.html"):
+        text = page.read_text().replace('<script src="native-billing.js"></script>', "")
+        text = text.replace("https://play.google.com/store/account/subscriptions?package=com.playviralquiz.mobile", "premium-billing-terms.html")
+        text = text.replace('<p data-native="renewal"></p>', '').replace('<p data-native="passTerms"></p>', '')
+        if page.name == "premium-billing-terms.html":
+            text = text.replace('<p><a href="premium-billing-terms.html" data-native="manage"></a></p>', '')
+        page.write_text(text)
+    # Custom schemes have inconsistent URL.origin serialization across engines.
+    # Compare exact scheme, host and port instead of accepting null origins.
+    player = destination / "player-client.js"
+    before = 'const url=new URL(value,location.origin+"/");\n   if(url.origin!==location.origin||url.username||url.password)return null;'
+    after = 'const base=new URL(location.href),url=new URL(value,base);\n   if(url.protocol!==base.protocol||url.hostname!==base.hostname||url.port!==base.port||url.username||url.password)return null;'
+    player.write_text(prepare_app.replace_once(player.read_text(), before, after, "iOS account continuation origin"))
+    locale_file = destination / "i18n.js"
+    before = 'if(!["http:","https:"].includes(target.protocol)||target.origin!==root.location.origin'
+    after = 'const local=new URL(root.location.href);\n  if(target.protocol!==local.protocol||target.hostname!==local.hostname||target.port!==local.port'
+    locale_file.write_text(prepare_app.replace_once(locale_file.read_text(), before, after, "iOS locale route origin"))
+    status.update(status="IOS_SIMULATOR_PREVIEW_GATED", native_billing="apple_storekit2_catalog_only",
+                  platform="ios", expected_origin="capacitor://localhost", authenticated_acceptance=False)
+    (destination / "native-build.json").write_text(json.dumps(status, sort_keys=True, indent=2) + "\n")
+    return status
+
+
+if __name__ == "__main__":
+    print(prepare())

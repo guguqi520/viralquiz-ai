@@ -1,0 +1,202 @@
+{
+  "status": "draft_for_local_review_not_submitted",
+  "review_date": "2026-12-11",
+  "publishable_without_further_validation": false,
+  "source_checkpoint": {
+    "ios_foundation_pr": 174,
+    "ios_foundation_head": "331ab069c7581dcaf91c348280eb0475ce84979e",
+    "ios_foundation_merged_at_check": false,
+    "xcode_build": "passed_as_reported_by_release_owner",
+    "simulator_execution": "cold_boot_timeout_before_app_installation_or_launch_not_accepted",
+    "deletion_intake_pr": 175,
+    "deletion_intake_head": "c639355fa32cca9ae6f8fcfa01d4ff14b52577a7",
+    "deletion_migration_installed": "20261211084240",
+    "deletion_edge": "version_1_active_source_readback_verified_by_release_owner",
+    "deletion_page": "published_four_resources_match_reviewed_hashes_chinese_layout_and_anonymous_gate_reviewed",
+    "real_account_erasure_and_completion_notification": "not_performed",
+    "deletion_http_verification": "nine_real_origin_authentication_and_rpc_access_checks_passed_as_reported_by_release_owner",
+    "main_inspected_sha": "0836753f2ccfd77739d38ef26e74b808ba1f2d90",
+    "latest_main_reported_by_release_owner": "01c0ace34562feec9e77498dafaae7860295c4aa",
+    "deletion_intake_merged_commit": "01c0ace34562feec9e77498dafaae7860295c4aa",
+    "deletion_intake_ci": "six_checks_successful",
+    "simulator_failure_details": "simctl bootstatus timed out after 180 seconds; shutdown also timed out. The iOS agent is improving cold-boot handling and diagnostics. No app-crash claim is supported.",
+    "deletion_page_history": [
+      {
+        "stage": "post_PR175_merge_checkpoint",
+        "state": "merged_automatic_website_deployment_awaiting_acceptance",
+        "evidence_source": "release_owner_report"
+      },
+      {
+        "stage": "subsequent_publication_acceptance",
+        "state": "published_four_resources_match_reviewed_hashes_chinese_layout_and_anonymous_gate_reviewed",
+        "verified_resource_count": 4,
+        "browser_locale": "zh-CN",
+        "browser_checks": [
+          "published page layout",
+          "anonymous sign-in gate"
+        ],
+        "evidence_source": "release_owner_report"
+      }
+    ]
+  },
+  "operator": {
+    "legal_name": "ROLY-POLIES PTY LTD",
+    "abn": "63 619 779 378",
+    "support_email": "viralquizai@gmail.com"
+  },
+  "apple_identity": {
+    "developer_program_status": "awaiting_owner_account_answer",
+    "team_id": null,
+    "app_store_app_id": null,
+    "bundle_id_proposed": "com.playviralquiz.mobile",
+    "bundle_id_registered": "not_verified",
+    "agreements_signing_and_submission": "not_completed_or_changed_by_this_preparation"
+  },
+  "audience": {
+    "owner_selected_minimum_age": 13,
+    "app_store_age_rating": null,
+    "age_rating_questionnaire_status": "not_completed",
+    "note": "The intended audience is 13+. Apple and regional ratings must be determined from the actual content questionnaire; this is not a saved Apple rating."
+  },
+  "categories_proposed": {
+    "primary": "Games",
+    "game_subcategories": [
+      "Puzzle",
+      "Trivia"
+    ]
+  },
+  "interface_locales": [
+    "en",
+    "zh-CN",
+    "es",
+    "pt-BR",
+    "ja",
+    "de",
+    "fr"
+  ],
+  "draft_store_locales": [
+    "en-US",
+    "zh-Hans"
+  ],
+  "purchases": {
+    "native_purchasing_enabled": false,
+    "apple_products_registered": "not_verified",
+    "storekit_purchase_restore_server_lifecycle": "not_complete",
+    "prices_in_public_copy": false,
+    "note": "Eligible optional training access is distinct from an available Apple purchase. Do not submit a membership release while Apple purchase verification and lifecycle handling are incomplete."
+  },
+  "field_limits": {
+    "name_characters": 30,
+    "subtitle_characters": 30,
+    "promotional_text_characters": 170,
+    "description_characters": 4000,
+    "keywords_utf8_bytes": 100
+  },
+  "listings": {
+    "en-US": {
+      "ui_locale": "en",
+      "name": "ViralQuiz AI",
+      "subtitle": "Logic, numbers & visual games",
+      "promotional_text": "Play free logic, number, visual and memory games. Explore worked examples and optional guided practice, with clear menus in seven languages.",
+      "description": "Make room for a little curiosity. ViralQuiz AI brings logic, number, visual and memory challenges into short, approachable games.\n\nChoose a free game or explore a question library with 5, 10 or 20 questions. Check your score, read available explanations and try another kind of challenge. Memory and reaction games offer a different way to play.\n\nExplore public worked examples and optional Skill Paths for structured practice in logic, numbers, patterns, probability, planning and word problems. Some additional course exercises require eligible membership access. Available exercises and game modes vary by language.\n\nChoose English, Simplified Chinese, Spanish, Brazilian Portuguese, Japanese, German or French. Menus and supported content follow your chosen language.\n\nVerify your email to use the normal game flow and account features. Public information and worked examples can be explored before signing in. Promotional emails are a separate, optional choice. Account verification and online content need an internet connection.\n\nEnjoy a short round, explore an explanation and come back for a different challenge.\n\nSupport: viralquizai@gmail.com",
+      "keywords": "puzzles,logic,numbers,memory,visual,patterns,trivia,reasoning,practice",
+      "support_url": "https://playviralquiz.com/contact.html?lang=en",
+      "marketing_url": "https://playviralquiz.com/?lang=en",
+      "privacy_policy_url": "https://playviralquiz.com/privacy.html?lang=en"
+    },
+    "zh-Hans": {
+      "ui_locale": "zh-CN",
+      "name": "ViralQuiz AI",
+      "subtitle": "逻辑、数字、视觉与记忆小游戏",
+      "promotional_text": "免费畅玩逻辑、数字、视觉和记忆小游戏，探索解题示例与可选的分步能力训练。界面提供七种语言，内容会随语言而有所不同。",
+      "description": "给日常留一点好奇心。ViralQuiz AI 将逻辑推理、数字规律、视觉观察和记忆挑战放进容易上手的短局游戏里。\n\n选择免费小游戏，或在题库中开启5题、10题、20题挑战。查看成绩和已有解析，再换一个分类试试。记忆与反应小游戏，也能带来不同的乐趣。\n\n浏览公开解题示例，或选择分步能力训练，练习逻辑、数字、规律、概率、规划和文字推理。部分进阶课程练习需要有效的会员权限；不同语言可用的练习和玩法有所不同。\n\n界面支持英语、简体中文、西班牙语、巴西葡萄牙语、日语、德语和法语。菜单与已支持的内容跟随你选择的语言。\n\n正常游戏流程和账户功能需要验证邮箱。无需登录也可浏览公开介绍和解题示例。推广邮件需要单独自愿订阅。邮箱验证与在线内容需要网络连接。\n\n来一轮短局，了解一道题的解法，再探索不同的挑战。\n\n客服邮箱：viralquizai@gmail.com",
+      "keywords": "逻辑题,数字题,记忆力,观察力,规律题,知识问答,推理游戏,益智游戏",
+      "support_url": "https://playviralquiz.com/contact.html?lang=zh-CN",
+      "marketing_url": "https://playviralquiz.com/?lang=zh-CN",
+      "privacy_policy_url": "https://playviralquiz.com/privacy.html?lang=zh-CN"
+    }
+  },
+  "review_information_draft": {
+    "contact_email": "viralquizai@gmail.com",
+    "contact_name": null,
+    "contact_phone": null,
+    "sign_in_required_for_account_features": true,
+    "credentials": null,
+    "credential_handling": "Provide a working ordinary nonadmin review account privately in App Store Connect. Never put passwords, OTPs or owner editor access in this file.",
+    "notes": "Preparation checkpoint only: native purchasing is disabled in the iOS preview. Public worked examples do not demonstrate authenticated or paid-content access. Before submission, verify ordinary login, intended content access, actual deletion fulfillment, required asset sizes and StoreKit lifecycle for the final signed build."
+  },
+  "assets": {
+    "app_icon_1024": null,
+    "app_icon_status": "Existing SVG and 192/512 PNG brand assets are available; an archived iOS 1024x1024 asset remains to be prepared and verified.",
+    "screenshots": {
+      "en-US": [],
+      "zh-Hans": []
+    },
+    "screenshot_status": "No approved App Store screenshots selected. Capture real iOS screens separately for each language and the device sizes required for the final supported platforms. Do not reuse Android UI as iOS evidence."
+  },
+  "privacy_preparation": {
+    "app_privacy_answers_submitted": false,
+    "archive_privacy_manifest_review": "pending",
+    "known_data_flows_to_map": [
+      "email and account identity",
+      "aggregate gameplay round statistics",
+      "individual training answers, hint use, confidence and review records linked to an account",
+      "marketing consent and preferences explicitly saved by the user"
+    ],
+    "tracking_answer": "Confirm from the final app and service inventory; first-party marketing consent alone is not Apple's cross-company tracking definition.",
+    "deletion_completion_status": "Published authenticated intake and the manual queue do not establish completed account/data deletion or confirmation delivery.",
+    "provider_logs_to_verify": {
+      "disclosure_source": "privacy.html",
+      "possible_data": "Provider network/security logs may include IP-derived region and technical request information.",
+      "verification_status": "Actual provider logging configuration, retention and Apple data classifications remain pending.",
+      "not_a_confirmed_application_collection_claim": true
+    },
+    "locked_sdk_manifest_review": {
+      "sdk_version": "9.1.1",
+      "evidence_source": "release_owner_read_only_audit_of_locked_sdk_files",
+      "sdk_manifests": [
+        {
+          "sdk": "Capacitor",
+          "file_name": "PrivacyInfo.xcprivacy",
+          "declared_collected_data_types": [],
+          "declared_accessed_api_types": [],
+          "declared_tracking": false
+        },
+        {
+          "sdk": "Cordova",
+          "file_name": "PrivacyInfo.xcprivacy",
+          "declared_collected_data_types": [],
+          "declared_accessed_api_types": [],
+          "declared_tracking": false
+        }
+      ],
+      "scope": "SDK declarations only; they do not state that the ViralQuiz application collects no data.",
+      "final_archive_resource_inclusion": "pending_verification",
+      "complete_application_privacy_declaration": "pending"
+    },
+    "additional_flows_to_review_for_final_release": [
+      "account deletion receipt and operator processing history when the implemented request flow is used",
+      "shared entitlement/payment records and future Apple transactions, if present in the final release"
+    ]
+  },
+  "release_gates": [
+    "Establish the Apple Developer team and required App Store Connect access.",
+    "Complete applicable agreements, signing and the app record before distribution.",
+    "Preserve actual simulator results and verify the final signed app's normal login and game behavior.",
+    "Implement and verify actual StoreKit purchase, restore, server entitlement and notification lifecycle before offering Apple purchases.",
+    "Verify the 1024x1024 app icon and real localized iOS screenshots at required device sizes.",
+    "Complete Apple-specific privacy/manifest and content-rating declarations from the final app.",
+    "Exercise the published deletion intake through actual authorized account/data removal plus completion notification.",
+    "Reconcile draft copy with the final available features, languages and reviewer access before submission."
+  ],
+  "official_sources": {
+    "metadata": "https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/",
+    "screenshots": "https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/",
+    "app_privacy": "https://developer.apple.com/app-store/app-privacy-details/",
+    "privacy_manifest": "https://developer.apple.com/documentation/bundleresources/privacy-manifest-files",
+    "account_deletion": "https://developer.apple.com/help/app-review/guideline-reference/5-1-1-account-deletion",
+    "review_guidelines": "https://developer.apple.com/app-store/review/guidelines/",
+    "capacitor_ios": "https://capacitorjs.com/docs/ios",
+    "app_icon": "https://developer.apple.com/help/app-store-connect/manage-app-information/add-an-app-icon/"
+  }
+}
