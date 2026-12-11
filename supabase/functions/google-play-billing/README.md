@@ -14,16 +14,26 @@ actual Play integration passes the release checks below. See the
 for the verified deployment state, Stripe preservation hashes and live boundary
 checks. Deployment is not payment activation.
 
-The separate `supabase/design/google-play-test-entitlement-v1.sql` delta is
-prepared and tested locally, **not deployed**. It adds a default-OFF, expiring
-license-test reading path to the installed foundation. Applying that delta alone
-does not approve an account, configure Google, open production purchases or grant
-Premium access.
+The separate `supabase/design/google-play-test-entitlement-v1.sql` delta was
+installed on 11 December 2026 as migration `20261211045824`
+(`google_play_license_test_access_disabled_v1`). It adds an expiring license-test
+reading path. Its policy remains **OFF**, with no approved run or account; both
+`test_accounts` and `test_access_accounts` are empty. Installation alone does not
+approve an account, configure Google, open production purchases or grant Premium
+access.
 
-`supabase/design/google-play-reviewer-access-v1.sql` is a second prepared,
-**undeployed, default-OFF** delta. It follows the license-test delta and adds
-separately approved complimentary content access for a dedicated Play reviewer.
-It creates no Auth user, password, paid entitlement or payment evidence.
+`supabase/design/google-play-reviewer-access-v1.sql` was installed afterward as
+migration `20261211050002` (`google_play_reviewer_access_disabled_v1`). Its policy
+also remains **OFF**, and the reviewer-account table is empty. This separate
+complimentary reading path has not created a review account, password, paid
+entitlement or payment evidence. These disabled states were reconfirmed from the
+live project on 11 December 2026; do not reapply the installed deltas to activate
+them.
+
+The deployed `google-play-billing` function remains ACTIVE at version 1 with
+gateway `verify_jwt=false`; `supabase/config.toml` records that existing setting.
+Each route still performs its own mandatory identity verification as documented
+below. This configuration does not enable purchases or relax the live handlers.
 
 ## Entry points and trust boundaries
 
@@ -164,7 +174,7 @@ approvals. Account approvals cascade on account deletion; the global approval
 record has no automatic TTL. Expiry closes authorization without deleting the
 approval evidence.
 
-## Isolated license-test access — prepared, OFF and undeployed
+## Isolated license-test access — installed and OFF
 
 The delta requires the exact installed foundation function hashes before making
 two narrow dispatcher changes and adding a third branch to the shared membership
@@ -205,8 +215,8 @@ evidence. Reapproval does not reset a receipt period or a three-day pass.
 
 To activate one controlled test run, an operator must first:
 
-1. Review and apply the delta against the guarded foundation, keeping its new
-   policy disabled until the remaining configuration is ready.
+1. Verify the installed delta and guarded foundation, keeping its policy disabled
+   until the remaining configuration is ready.
 2. Configure the real reviewed Play catalog, least-privilege API credentials,
    separate server keys, authenticated RTDN and reconciliation. Enable only the
    required test/worker switches and `GOOGLE_PLAY_TEST_MODE`; keep production
@@ -238,7 +248,7 @@ two-branch shared predicate and the two original dispatcher expressions from the
 guarded foundation before removing helper functions or tables. Preserve test
 receipt and approval evidence for review; do not rewrite it as production data.
 
-## Dedicated Play reviewer access — prepared, OFF and undeployed
+## Dedicated Play reviewer access — installed and OFF
 
 The reviewer delta must follow the license-test delta. Its guarded shared
 membership body is the three-branch Stripe/production-Google/license-test version;

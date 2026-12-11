@@ -207,7 +207,9 @@ public class ViralQuizSmokeTest {
                 "return item.querySelector('h3').textContent===title;});" +
                 "if(!card)return false;card.querySelector('button').click();return true;})()"));
             assertEventually("new URLSearchParams(location.search).get('track')==='logic' && " +
+                "new URLSearchParams(location.search).get('unit')==='logic-ordering' && " +
                 "!document.querySelector('#training-workspace').hidden && " +
+                "document.querySelectorAll('.course-units button').length===3 && " +
                 "document.querySelectorAll('.worked-example ol li').length>0 && " +
                 "document.querySelectorAll('.lesson-check .answers button').length===4");
             assertEquals("true", evaluate("document.documentElement.scrollWidth<=document.documentElement.clientWidth"));
@@ -227,24 +229,55 @@ public class ViralQuizSmokeTest {
             evaluate("document.querySelector('.lesson-check .feedback').scrollIntoView({block:'center'});true");
             capture("skill-path-feedback-" + locale + ".png");
 
+            String practiceLocale = locale;
+            if (!"en".equals(locale) && !"zh-CN".equals(locale)) {
+                // Public teaching remains localized in all seven languages.
+                // Course practice currently offers only reviewed EN/ZH content;
+                // use its real language choice before attempting a guided round.
+                assertEquals("true", evaluate("document.querySelector('.unit-language-note').textContent===" +
+                    "VQLocale.message('training.unitLanguages')"));
+                assertEquals("0", evaluate("document.querySelectorAll('.unit-practice .unit-round').length"));
+                assertEquals("true", evaluate("(function(){" +
+                    "var buttons=Array.from(document.querySelectorAll('.unit-practice button'));" +
+                    "return buttons.length===2 && ['switchEnglish','switchChinese'].every(function(key){" +
+                    "return buttons.some(function(item){return !item.disabled && item.textContent===VQLocale.message('training.'+key);});});})()"));
+                assertEquals("0", evaluate("document.querySelectorAll('#training-options').length"));
+                assertEquals("true", evaluate("VQNative.session()===null"));
+                evaluate("document.querySelector('.unit-practice').scrollIntoView({block:'center'});true");
+                capture("skill-path-language-choice-" + locale + ".png");
+                assertEquals("true", evaluate("(function(){" +
+                    "var button=Array.from(document.querySelectorAll('.unit-practice button')).find(function(item){" +
+                    "return item.textContent===VQLocale.message('training.switchEnglish');});" +
+                    "if(!button || button.disabled)return false;" +
+                    "setTimeout(function(){button.click();},0);return true;})()"));
+                practiceLocale = "en";
+                assertEventually("location.pathname==='/premium-curriculum.html' && " +
+                    "new URLSearchParams(location.search).get('lang')==='en' && " +
+                    "new URLSearchParams(location.search).get('track')==='logic' && " +
+                    "new URLSearchParams(location.search).get('unit')==='logic-ordering' && " +
+                    "document.documentElement.dataset.localeReady==='true' && document.documentElement.lang==='en' && " +
+                    "document.querySelectorAll('.unit-practice .unit-round').length===2");
+            }
+            assertEquals("true", evaluate("document.documentElement.scrollWidth<=document.documentElement.clientWidth"));
             assertEquals("true", evaluate("(function(){" +
-                "var label=VQLocale.message('training.practice');" +
-                "var button=Array.from(document.querySelectorAll('.practice-actions button')).find(function(item){return item.textContent===label;});" +
-                "if(!button)return false;button.click();return true;})()"));
+                "var label=VQLocale.message('training.guidedFive');" +
+                "var button=Array.from(document.querySelectorAll('.unit-practice .unit-round button')).find(function(item){return item.textContent===label;});" +
+                "if(!button || button.disabled)return false;button.click();return true;})()"));
             assertEventually("document.querySelector('#training-access p').textContent===VQLocale.message('training.signInNote') && " +
                 "!!document.querySelector('#training-access a[href*=\"member-login.html\"]')");
             assertEquals("0", evaluate("document.querySelectorAll('#training-options').length"));
             assertEquals("true", evaluate("VQNative.session()===null"));
             assertEquals("true", evaluate("document.documentElement.scrollWidth<=document.documentElement.clientWidth"));
-            capture("skill-path-signin-gate-" + locale + ".png");
-            // Follow the real sign-in link and keep the selected track as its
-            // continuation; never submit credentials or request an email.
+            capture("skill-path-signin-gate-" +
+                (locale.equals(practiceLocale) ? locale : locale + "-to-" + practiceLocale) + ".png");
+            // Follow the real sign-in link and keep the selected unit and track
+            // as its continuation; never submit credentials or request an email.
             evaluate("document.querySelector('#training-access a[href*=\"member-login.html\"]').click();true");
             assertEventually("location.pathname==='/member-login.html' && " +
                 "document.documentElement.dataset.localeReady==='true' && " +
-                "document.documentElement.lang==='" + locale + "' && " +
+                "document.documentElement.lang==='" + practiceLocale + "' && " +
                 "!!document.querySelector('.native-password-toggle') && " +
-                "new URLSearchParams(location.search).get('next')==='premium-curriculum.html?track=logic'");
+                "new URLSearchParams(location.search).get('next')==='premium-curriculum.html?track=logic&unit=logic-ordering'");
             assertEquals("\"https://localhost\"", evaluate("location.origin"));
             assertEquals("true", evaluate("VQNative.session()===null"));
         }
