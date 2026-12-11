@@ -32,6 +32,12 @@ PERMISSIONS = (["cloudscheduler.jobs." + x for x in ("create", "get", "list", "p
                + ["serviceusage.services.use"])
 RECOVERY = (f"gcloud scheduler jobs pause {JOB} --project={PROJECT} "
             f"--location={REGION}")
+PERMISSION_STAGES = {"PROJECT_PERMISSIONS", "SCHEDULER_ACCOUNT_ACT_AS"}
+ERROR_REASONS = {"SERVICE_DISABLED", "BILLING_DISABLED", "USER_PROJECT_DENIED",
+    "CONSUMER_INVALID", "IAM_PERMISSION_DENIED", "ACCESS_TOKEN_EXPIRED",
+    "ACCESS_TOKEN_SCOPE_INSUFFICIENT", "CREDENTIALS_MISSING"}
+ERROR_SERVICES = {"cloudresourcemanager.googleapis.com", "iam.googleapis.com",
+    "cloudscheduler.googleapis.com", "serviceusage.googleapis.com"}
 
 
 class Stop(Exception):
@@ -69,7 +75,39 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def permission_read(url, permissions, token):
+def permission_http_failure(stage, error):
+    # Only fixed enum/service allowlists may leave this parser. Never echo the
+    # provider's message, metadata.consumer, URLs, headers, or exception string.
+    diagnostic = {"stage": stage, "http_status": error.code,
+                  "reason": "UNKNOWN", "service": "UNKNOWN"}
+    try:
+        raw = error.read(16385)
+        if len(raw) > 16384:
+            return diagnostic
+        value = json.loads(raw)
+        details = value.get("error", {}).get("details", [])
+        if not isinstance(details, list):
+            return diagnostic
+        for detail in details:
+            if (not isinstance(detail, dict)
+                or detail.get("@type") != "type.googleapis.com/google.rpc.ErrorInfo"
+                or detail.get("domain") not in ({"googleapis.com"} | ERROR_SERVICES)):
+                continue
+            reason, metadata = detail.get("reason"), detail.get("metadata", {})
+            if isinstance(reason, str) and reason in ERROR_REASONS:
+                diagnostic["reason"] = reason
+            if isinstance(metadata, dict):
+                service = metadata.get("service")
+                if isinstance(service, str) and service in ERROR_SERVICES:
+                    diagnostic["service"] = service
+            break
+    except (OSError, ValueError, TypeError, AttributeError):
+        pass
+    return diagnostic
+
+
+def permission_read(stage, url, permissions, token):
+    require(stage in PERMISSION_STAGES, "INVALID_PERMISSION_CHECK_STAGE")
     request = urllib.request.Request(url, method="POST",
         headers={"Authorization": "Bearer " + token, "Content-Type": "application/json",
                  "X-Goog-User-Project": PROJECT},
@@ -80,19 +118,26 @@ def permission_read(url, permissions, token):
             raw = response.read(65537)
             require(len(raw) <= 65536, "INVALID_IAM_RESPONSE")
             value = json.loads(raw)
+    except urllib.error.HTTPError as error:
+        diagnostic = permission_http_failure(stage, error)
+        raise Stop("IAM_PERMISSION_CHECK_FAILED: " + json.dumps(diagnostic, sort_keys=True)) from None
     except (OSError, urllib.error.URLError, ValueError):
-        raise Stop("IAM_PERMISSION_CHECK_FAILED; no IAM grant was attempted.") from None
-    require(isinstance(value, dict) and isinstance(value.get("permissions", []), list), "INVALID_IAM_RESPONSE")
-    require(set(value.get("permissions", [])) >= set(permissions), "REQUIRED_PREPARATION_PERMISSIONS_MISSING")
+        raise Stop("IAM_PERMISSION_CHECK_FAILED: " + json.dumps({"stage": stage,
+            "http_status": None, "reason": "NETWORK_OR_INVALID_JSON", "service": "UNKNOWN"})) from None
+    require(isinstance(value, dict) and isinstance(value.get("permissions", []), list)
+            and all(isinstance(p, str) for p in value.get("permissions", [])), "INVALID_IAM_RESPONSE: " + stage)
+    missing = sorted(set(permissions) - set(value.get("permissions", [])))
+    require(not missing, "REQUIRED_PREPARATION_PERMISSIONS_MISSING: "
+            + json.dumps({"stage": stage, "missing": missing}, sort_keys=True))
 
 
 def check_permissions():
     # Token exists only in captured process output and memory, never in argv/files/output.
     token = gcloud(["auth", "print-access-token"], parse=False)
     require(bool(re.fullmatch(r"[A-Za-z0-9._~+/-]{10,8192}", token)), "INVALID_OWNER_TOKEN")
-    permission_read(f"https://cloudresourcemanager.googleapis.com/v1/projects/{PROJECT}:testIamPermissions",
+    permission_read("PROJECT_PERMISSIONS", f"https://cloudresourcemanager.googleapis.com/v1/projects/{PROJECT}:testIamPermissions",
                     PERMISSIONS, token)
-    permission_read(f"https://iam.googleapis.com/v1/projects/{PROJECT}/serviceAccounts/{EMAIL}:testIamPermissions",
+    permission_read("SCHEDULER_ACCOUNT_ACT_AS", f"https://iam.googleapis.com/v1/projects/{PROJECT}/serviceAccounts/{EMAIL}:testIamPermissions",
                     ["iam.serviceAccounts.actAs"], token)
 
 
@@ -171,7 +216,9 @@ def receipt(job, status):
         "dispatchPerformedByScript": False, "paymentGatesChangedByScript": False}, indent=2))
 
 
-def main(prepare=False):
+def main(prepare=False, diagnose=False, attempt=None):
+    attempt = {} if attempt is None else attempt
+    attempt["creation_attempted"] = False
     project = gcloud(["projects", "describe", PROJECT])
     require(isinstance(project, dict) and project.get("projectId") == PROJECT
             and str(project.get("projectNumber")) == PROJECT_NUMBER
@@ -185,6 +232,12 @@ def main(prepare=False):
     require(isinstance(identity, dict) and identity.get("email") == EMAIL
             and str(identity.get("uniqueId")) == SUBJECT and identity.get("disabled", False) is False,
             "SCHEDULER_IDENTITY_MISMATCH; existing account was not replaced.")
+    if diagnose:
+        check_permissions()
+        print(json.dumps({"status": "SCHEDULER_PERMISSIONS_CONFIRMED_READ_ONLY", "project": PROJECT,
+            "projectNumber": PROJECT_NUMBER, "email": EMAIL, "subject": SUBJECT,
+            "jobCreationAttempted": False, "resourceMutationPerformed": False}, indent=2))
+        return
     enabled = service_enabled()
     if not enabled and not prepare:
         receipt(None, "SCHEDULER_API_NOT_ENABLED_READ_ONLY")
@@ -209,6 +262,7 @@ def main(prepare=False):
         instant = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(days=30)).replace(second=0, microsecond=0)
         schedule = f"{instant.minute} {instant.hour} {instant.day} {instant.month} *"
         description = BOOTSTRAP_PREFIX + instant.strftime("%Y-%m-%dT%H:%M:%SZ")
+        attempt["creation_attempted"] = True
         try:
             gcloud(["scheduler", "jobs", "create", "http", JOB, f"--location={REGION}",
                 "--schedule=" + schedule, "--time-zone=Etc/UTC", "--uri=" + URL,
@@ -235,17 +289,28 @@ def main(prepare=False):
     receipt(job, "SCHEDULER_PREPARED_PAUSED")
 
 
-if __name__ == "__main__":
+def cli(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--prepare-paused", action="store_true",
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--prepare-paused", action="store_true",
         help="Enable Scheduler API if absent, then prepare the exact PAUSED job; paused jobs count toward pricing.")
-    args = parser.parse_args()
+    mode.add_argument("--diagnose-permissions", action="store_true",
+        help="Read-only permission checks with sanitized HTTP/ErrorInfo diagnostics; enables no API and creates no job.")
+    args = parser.parse_args(argv)
+    attempt = {"creation_attempted": False}
     try:
-        main(args.prepare_paused)
+        main(args.prepare_paused, args.diagnose_permissions, attempt)
+        return 0
     except Stop as error:
         print("PREPARATION_STOPPED: " + str(error), file=sys.stderr)
-        print("If creation may have succeeded, inspect the named job; recovery: " + RECOVERY, file=sys.stderr)
-        sys.exit(2)
     except (KeyboardInterrupt, Exception):
-        print("PREPARATION_INTERRUPTED; no diagnostic payload is printed. If creation began, inspect and pause: " + RECOVERY, file=sys.stderr)
-        sys.exit(2)
+        print("PREPARATION_INTERRUPTED; no diagnostic payload is printed.", file=sys.stderr)
+    if attempt["creation_attempted"]:
+        print("Creation was attempted; inspect the named job if its state is uncertain. Recovery: " + RECOVERY, file=sys.stderr)
+    else:
+        print("Job creation was not attempted in this run.", file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(cli())

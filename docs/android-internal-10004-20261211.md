@@ -61,8 +61,11 @@ actual licensed purchase, restoration, renewal, expiry or refund behavior.
 Separately, the authenticated RTDN test was received and encrypted in the
 database; the owner's read-only API check successfully read the three active
 reviewed products and a voided-purchase sample page (zero rows, no next page).
-The latest Scheduler preparation stopped with `BILLING_NOT_ENABLED`, before
-enabling an API or creating a job. Actual maintenance remains unverified.
+Earlier Scheduler preparations stopped with `BILLING_NOT_ENABLED`. After the
+owner linked a billing account, the next preparation passed billing but stopped
+with `IAM_PERMISSION_CHECK_FAILED` before job creation or any IAM grant. The
+specific cause still requires the new read-only diagnostic. Actual maintenance
+remains unverified.
 Post-publication database inspection still found production/test/worker gates
 false, zero purchases and zero approved test accounts.
 

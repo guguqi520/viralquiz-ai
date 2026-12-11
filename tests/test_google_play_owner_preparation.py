@@ -10,7 +10,7 @@ from pathlib import Path
 import tempfile
 import types
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 
 def module(name, filename):
@@ -195,6 +195,98 @@ class SchedulerSafety(unittest.TestCase):
         self.assertTrue(run.call_args.kwargs["capture_output"])
         self.assertNotIn("shell", run.call_args.kwargs)
         self.assertEqual(run.call_args.kwargs["env"]["CLOUDSDK_CORE_LOG_HTTP"], "false")
+
+
+class PermissionDiagnostics(unittest.TestCase):
+    stage = "PROJECT_PERMISSIONS"
+    url = f"https://cloudresourcemanager.googleapis.com/v1/projects/{s.PROJECT}:testIamPermissions"
+
+    def failure(self, body, status=403):
+        raw = body if isinstance(body, bytes) else json.dumps(body).encode()
+        error = s.urllib.error.HTTPError(self.url, status, "fixture-private-error", {}, io.BytesIO(raw))
+        opener = types.SimpleNamespace(open=Mock(side_effect=error))
+        with patch.object(s.urllib.request, "build_opener", return_value=opener):
+            with self.assertRaises(s.Stop) as raised:
+                s.permission_read(self.stage, self.url, s.PERMISSIONS, "fixture-access-token")
+        return str(raised.exception)
+
+    def test_http_error_reports_stage_and_allowlisted_reason_service_only(self):
+        message = self.failure({"error": {"message": "fixture-secret-body", "details": [{
+            "@type": "type.googleapis.com/google.rpc.ErrorInfo", "domain": "googleapis.com",
+            "reason": "SERVICE_DISABLED", "metadata": {"service": "cloudresourcemanager.googleapis.com",
+                "consumer": "fixture-private-consumer", "activationUrl": "https://fixture-private.example",
+                "access_token": "fixture-access-token"}}]}})
+        diagnostic = json.loads(message.split(": ", 1)[1])
+        self.assertEqual(diagnostic, {"stage": self.stage, "http_status": 403,
+            "reason": "SERVICE_DISABLED", "service": "cloudresourcemanager.googleapis.com"})
+        self.assertNotIn("fixture", message)
+
+    def test_unknown_details_domains_and_oversized_errors_are_not_echoed(self):
+        detail = {"@type": "type.googleapis.com/google.rpc.ErrorInfo", "domain": "googleapis.com",
+                  "reason": "SERVICE_DISABLED", "metadata": {"service": "cloudresourcemanager.googleapis.com"}}
+        bodies = [b"fixture-secret-not-json", b"fixture-secret" * 2000,
+                  {"error": {"details": "fixture-secret"}},
+                  {"error": {"details": [{**detail, "domain": "fixture-private.example"}]}},
+                  {"error": {"details": [{**detail, "@type": "fixture-private-type"}]}},
+                  {"error": {"details": [{**detail, "reason": "fixture-secret-reason",
+                                         "metadata": {"service": "fixture-private.example"}}]}}]
+        for body in bodies:
+            message = self.failure(body)
+            diagnostic = json.loads(message.split(": ", 1)[1])
+            self.assertEqual(diagnostic["reason"], "UNKNOWN")
+            self.assertEqual(diagnostic["service"], "UNKNOWN")
+            self.assertNotIn("fixture", message)
+
+    def test_known_reason_survives_absent_service_metadata(self):
+        message = self.failure({"error": {"details": [{"@type": "type.googleapis.com/google.rpc.ErrorInfo",
+            "domain": "googleapis.com", "reason": "ACCESS_TOKEN_EXPIRED"}]}}, status=401)
+        diagnostic = json.loads(message.split(": ", 1)[1])
+        self.assertEqual(diagnostic["http_status"], 401)
+        self.assertEqual(diagnostic["reason"], "ACCESS_TOKEN_EXPIRED")
+        self.assertEqual(diagnostic["service"], "UNKNOWN")
+
+    def test_network_error_does_not_leak_exception_text(self):
+        opener = types.SimpleNamespace(open=Mock(side_effect=s.urllib.error.URLError("fixture-secret-network")))
+        with patch.object(s.urllib.request, "build_opener", return_value=opener):
+            with self.assertRaises(s.Stop) as raised:
+                s.permission_read(self.stage, self.url, s.PERMISSIONS, "fixture-access-token")
+        self.assertNotIn("fixture", str(raised.exception))
+        self.assertIn("NETWORK_OR_INVALID_JSON", str(raised.exception))
+
+    def test_missing_permissions_remain_fail_closed_with_fixed_missing_names(self):
+        response = io.BytesIO(json.dumps({"permissions": ["cloudscheduler.jobs.get"]}).encode())
+        opener = types.SimpleNamespace(open=Mock(return_value=response))
+        with patch.object(s.urllib.request, "build_opener", return_value=opener):
+            with self.assertRaises(s.Stop) as raised:
+                s.permission_read(self.stage, self.url, ["cloudscheduler.jobs.get", "cloudscheduler.jobs.pause"], "fixture-access-token")
+        self.assertEqual(json.loads(str(raised.exception).split(": ", 1)[1]),
+                         {"stage": self.stage, "missing": ["cloudscheduler.jobs.pause"]})
+
+    def test_diagnostic_mode_never_enables_services_or_creates_jobs(self):
+        cloud = Cloud(enabled=False)
+        output = io.StringIO()
+        with patch.object(s, "gcloud", cloud.call), patch.object(s, "check_permissions") as check, contextlib.redirect_stdout(output):
+            s.main(diagnose=True)
+        check.assert_called_once_with()
+        self.assertEqual(cloud.mutations, [])
+        self.assertFalse(any(c[:2] == ["scheduler", "jobs"] for c in cloud.calls))
+        self.assertEqual(json.loads(output.getvalue())["status"], "SCHEDULER_PERMISSIONS_CONFIRMED_READ_ONLY")
+
+    def test_no_pause_recovery_advice_before_creation_attempt(self):
+        error = io.StringIO()
+        with patch.object(s, "main", side_effect=s.Stop("IAM_PERMISSION_CHECK_FAILED")), contextlib.redirect_stderr(error):
+            self.assertEqual(s.cli(["--diagnose-permissions"]), 2)
+        self.assertIn("Job creation was not attempted", error.getvalue())
+        self.assertNotIn(s.RECOVERY, error.getvalue())
+
+    def test_uncertain_creation_still_shows_exact_recovery(self):
+        def fail_after_create(prepare, diagnose, attempt):
+            attempt["creation_attempted"] = True
+            raise s.Stop("SYNTHETIC_CREATION_INTERRUPTED")
+        error = io.StringIO()
+        with patch.object(s, "main", side_effect=fail_after_create), contextlib.redirect_stderr(error):
+            self.assertEqual(s.cli(["--prepare-paused"]), 2)
+        self.assertIn(s.RECOVERY, error.getvalue())
 
 
 class ReadOnlyAPI(unittest.TestCase):

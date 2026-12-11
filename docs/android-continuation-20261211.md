@@ -198,7 +198,21 @@ API-check screenshot confirms all three reviewed product options ACTIVE,
 `voidedListReadable=true`, zero sampled voided purchases and no next page. This
 establishes actual OAuth and those authorized reads, not purchase lifecycle tests.
 Both the initial Scheduler preflight and a later `--prepare-paused` attempt
-stopped at `BILLING_NOT_ENABLED`; neither created a job.
+stopped at `BILLING_NOT_ENABLED`; neither created a job. After the owner linked
+an account and the Billing page confirmed the project association, the next
+attempt passed billing but stopped at `IAM_PERMISSION_CHECK_FAILED`, before job
+creation or any IAM grant. A new read-only `--diagnose-permissions` mode reports
+only the fixed stage, HTTP status and allowlisted Google ErrorInfo reason/service.
+Its 25 offline checks pass; the actual Cloud cause still needs the owner's
+diagnostic result. Scheduler operation remains unverified.
+
+A subsequent backend readback found `google-play-billing` ACTIVE at version 3,
+with `verify_jwt=false` and all 12 source files still matching the reviewed code.
+The ordinary app QA account has no current or future reviewer grant, no native
+purchase, and no Stripe, production Google, test Google or reviewer content
+access. No test window has been opened. The owner has no Android phone and has
+not yet confirmed Android Studio installation, so a persistent Play Store
+emulator is the next device prerequisite.
 
 The remaining acceptance work includes working reconciliation, installation of
 the approved signed build through Play, a real Play license-test purchase,

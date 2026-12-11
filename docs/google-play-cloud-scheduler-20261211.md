@@ -5,9 +5,14 @@
 The confirmed project is `viralquiz-517414`, number `638354274936`. The existing
 Scheduler identity is `viralquiz-reconcile@viralquiz-517414.iam.gserviceaccount.com`,
 immutable subject `101589922537196803165`. No Scheduler job or execution is yet
-verified. The latest owner-run preflight and `--prepare-paused` attempt both
-stopped at `BILLING_NOT_ENABLED`, before any Scheduler API enablement or job
-creation. The project still needs an effective active billing association.
+verified. Earlier owner-run attempts stopped at `BILLING_NOT_ENABLED`, before
+Scheduler API enablement or job creation. The owner then linked a billing account;
+the Billing page confirmed the association at 23:48 on 11 December 2026
+(Australia/Perth). The next `--prepare-paused` attempt passed billing and stopped
+at `IAM_PERMISSION_CHECK_FAILED` before any job-creation attempt or IAM grant.
+That attempt may have enabled the Scheduler API; its current enabled state has
+not been independently read back. The cause of the permission-check failure is
+not yet known. Use the diagnostic mode below before selecting any remedy.
 The agent's Cloud browser returns HTTP 403, so the prepared Cloud-side steps run
 in the owner's existing Cloud Shell.
 
@@ -92,6 +97,28 @@ It then reports Scheduler API/job metadata. A billing-disabled, unauthorized,
 malformed or conflicting result stops preparation. No billing account is linked,
 upgraded or selected by this script.
 
+If preparation stops at its IAM permission check, use the read-only diagnostic
+mode from the newly reviewed, pinned script:
+
+```bash
+python3 tools/google_play_prepare_scheduler.py --diagnose-permissions
+```
+
+This reports the failing stage (`PROJECT_PERMISSIONS` or
+`SCHEDULER_ACCOUNT_ACT_AS`), HTTP status, and only allowlisted Google ErrorInfo
+reason/service values. Unknown details remain `UNKNOWN`; raw errors, URLs,
+consumer metadata and tokens are suppressed. A successful HTTP response that
+lacks a required permission still fails closed and lists only the expected
+missing permission names. The mode enables no API, grants no role and creates no
+job. A pre-creation failure now explicitly says creation was not attempted; it
+does not suggest pausing a job that this run never tried to create.
+
+`SERVICE_DISABLED`, quota-project permission denial and expired/insufficient
+credentials are different causes. Inspect the actual sanitized result before
+choosing a remedy. The fixed `X-Goog-User-Project` header requires the called API
+to be enabled and the caller to have `serviceusage.services.use` on this project.
+The script does not silently enable Resource Manager, IAM or Service Usage APIs.
+
 Cloud Scheduler counts paused jobs. Its published price is USD 0.10 per job per
 31 days, with three free jobs per billing account. The shared account allowance
 has not been established by the project billing check. Review that small job
@@ -157,7 +184,7 @@ gcloud scheduler jobs pause viralquiz-play-reconcile \
 Do not edit the job concurrently with the script. A successful
 `SCHEDULER_PREPARED_PAUSED` receipt proves the read-back configuration and paused
 state, not execution. No setup mode calls `jobs run`, `jobs resume`, Supabase or
-any payment API. The source review includes 17 offline safety checks with mocked
+any payment API. The source review includes 25 offline safety checks with mocked
 Cloud responses and unusable local credential fixtures; these are not live evidence.
 
 ## 4. Activate maintenance only after independent gate verification
@@ -226,6 +253,9 @@ maintenance job later can make native entitlement checks stale after that window
 - [Job state and HTTP headers](https://docs.cloud.google.com/scheduler/docs/reference/rest/v1/projects.locations.jobs)
 - [Cloud Scheduler pricing](https://cloud.google.com/scheduler/pricing)
 - [Owner access-token quota project](https://docs.cloud.google.com/sdk/gcloud/reference/auth/print-access-token)
+- [Google structured error contract](https://google.aip.dev/193)
+- [Google infrastructure error reasons](https://github.com/googleapis/googleapis/blob/master/google/api/error_reason.proto)
+- [Quota-project troubleshooting](https://docs.cloud.google.com/docs/authentication/troubleshoot-adc)
 - [Subscription catalog read](https://developers.google.com/android-publisher/api-ref/rest/v3/monetization.subscriptions/get)
 - [One-time catalog read](https://developers.google.com/android-publisher/api-ref/rest/v3/monetization.onetimeproducts/get)
 - [Voided-purchases read and query fields](https://developers.google.com/android-publisher/api-ref/rest/v3/purchases.voidedpurchases/list)

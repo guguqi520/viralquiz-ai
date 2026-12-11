@@ -41,8 +41,13 @@ The exact notification evidence appears in phase 5. This confirms the notificati
 ingestion path. The owner's subsequent read-only API check passed for the three
 exact active product options and the voided-purchase list (zero sampled rows,
 no next page). A real license-test purchase and Cloud Scheduler operation still
-require separate verification. Both Scheduler attempts stopped at
-`BILLING_NOT_ENABLED`; no Scheduler API enablement or job creation occurred.
+require separate verification. Earlier Scheduler attempts stopped at
+`BILLING_NOT_ENABLED`, before any API enablement or job creation. The owner then
+linked a billing account. The next attempt passed billing but stopped at
+`IAM_PERMISSION_CHECK_FAILED`, before job creation or any IAM grant. Scheduler
+API enablement may have occurred in that later attempt; the failure cause and
+current API state remain unverified. Use the reviewed read-only diagnostic mode
+in the Scheduler runbook before changing permissions or enabling another API.
 
 The agent browser returned HTTP 403 at the project-creation page; the owner
 completed the Cloud-side phases in their own Cloud Shell. The resource sections
@@ -307,7 +312,7 @@ completion evidence.
 | Play Users and permissions | Completed after explicit owner approval for `viralquiz-play-api@viralquiz-517414.iam.gserviceaccount.com`, restricted to `com.playviralquiz.mobile`. The Console shows Active; only app/quality read, financial read and order/subscription management are selected. |
 | Server credential and private values | Saved at `2026-12-11T15:20:02Z`; all three private entries have stored digests without value disclosure. A separate owner-run OAuth check read all three reviewed ACTIVE product options and the voided-purchase list; actual purchase receipt verification remains pending. |
 | Supabase RTDN metadata | Saved; the confirmed push email, subject `115245012404501665509` and `projects/viralquiz-517414/subscriptions/viralquiz-play-rtdn-push` have matching digests. Authenticated test ingestion succeeded. |
-| Maintenance identity | The dedicated account is configured. Scheduler preparation stopped at `BILLING_NOT_ENABLED` before creating a job; owner billing association is pending. Follow the Cloud Scheduler OIDC runbook; do not install the old pg_net candidate or put a Supabase server key in a job. |
+| Maintenance identity | The dedicated account and owner billing association are confirmed. The latest Scheduler preparation passed billing but stopped at `IAM_PERMISSION_CHECK_FAILED` before job creation or any IAM grant. Follow the runbook's read-only permission diagnostic; do not install the old pg_net candidate or put a Supabase server key in a job. |
 | Listener and maintenance activation | The RTDN listener is enabled and its test was accepted. Reconciliation flags and database worker policy stay OFF until the separate Scheduler configuration and verification are complete. Production and tester purchase gates stay closed. |
 | Play RTDN | Enabled with `projects/viralquiz-517414/topics/viralquiz-play-rtdn` and all subscription, voided-purchase and one-time-product notifications. Test message `23767981681135721` is `done` with encrypted persistence. |
 | Internal payment acceptance | Approve a separate expiring license-test account/build, then test actual Google test receipts, restoration, cancellation/refund and pass expiry/repurchase. Complimentary reviewer access must not mask those outcomes. |
