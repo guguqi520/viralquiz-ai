@@ -10,7 +10,10 @@ dedicated Cloud project during this continuation and completed the authenticated
 RTDN transport resources, the 13-value Supabase configuration import and an
 authenticated Google Play test notification. The owner's read-only Publisher
 check subsequently passed for all three products and the voided-purchase list.
-Maintenance connection and a real license-test purchase remain pending.
+Maintenance gates are enabled and the owner confirmed the Scheduler job was
+resumed. Two automatic scans passed their database health checks with advancing
+cursor and completion timestamps, establishing scheduled recurrence. A real
+license-test purchase remains pending.
 
 At preparation time the deployed Google billing function was version 1, with all
 12 TypeScript files matching main commit
@@ -163,8 +166,9 @@ and saved all 13 Google Play configurations at `2026-12-11T15:20:02Z`
 (23:20:02 Australia/Perth). A read-only inspection checked names and SHA-256
 digests: all ten non-secret identity/metadata and flag digests match the intended
 values. The three private entries have stored digests; their values were not read.
-The import sets `GOOGLE_PLAY_RTDN_ENABLED=true`; production billing, test mode
-and both reconciliation flags remain false. Preserve the private directory and
+The initial import set `GOOGLE_PLAY_RTDN_ENABLED=true`; production billing, test
+mode and both reconciliation flags were false. The later maintenance activation
+is recorded below. Preserve the private directory and
 reuse its values on retries. Do not share or commit the file or keys. The
 [setup runbook](google-play-cloud-setup-20261211.md#5-completed-private-preparation-supabase-import-and-rtdn-test)
 records the completed import and recovery precautions.
@@ -189,33 +193,69 @@ persistence. It does not establish Android Publisher OAuth or purchase receipt
 verification, a real payment, payment acknowledgment or entitlement access.
 The test notification completed without scheduled worker processing.
 
-The subsequent database read found zero purchases and zero approved test
-accounts. `enabled`, `test_enabled` and `worker_enabled` remain `false`, and
-`reconciliation_ready` remains `false`. The catalog seal remains
+The database read after the RTDN test found zero purchases and zero approved test
+accounts. At that point, `enabled`, `test_enabled`, `worker_enabled` and
+`reconciliation_ready` were `false`. The catalog seal was
 `e598c4b71c3b2cfeacb0f50e30d3a69f23cdcc96d1521cba4ccf5dce51dc073e`.
-Cloud Scheduler configuration and operation remain pending. The owner's later
-API-check screenshot confirms all three reviewed product options ACTIVE,
+The owner's later API-check screenshot confirms all three reviewed product options ACTIVE,
 `voidedListReadable=true`, zero sampled voided purchases and no next page. This
 establishes actual OAuth and those authorized reads, not purchase lifecycle tests.
 Both the initial Scheduler preflight and a later `--prepare-paused` attempt
 stopped at `BILLING_NOT_ENABLED`; neither created a job. After the owner linked
 an account and the Billing page confirmed the project association, the next
 attempt passed billing but stopped at `IAM_PERMISSION_CHECK_FAILED`, before job
-creation or any IAM grant. A new read-only `--diagnose-permissions` mode reports
-only the fixed stage, HTTP status and allowlisted Google ErrorInfo reason/service.
-Its 25 offline checks pass; the actual Cloud cause still needs the owner's
-diagnostic result. Scheduler operation remains unverified.
+creation or any IAM grant. At 00:03:26 on 12 December 2026 (Australia/Perth), the
+owner's read-only diagnostic from SHA-256-verified commit `216250c4` returned
+HTTP 403 / `SERVICE_DISABLED` for `cloudresourcemanager.googleapis.com`, stage
+`PROJECT_PERMISSIONS`; no job creation was attempted. The remedy is now complete:
+the owner's 00:06:47 screenshot confirms successful API enablement
+and `SCHEDULER_PREPARED_PAUSED` from the unchanged pinned script. The fixed
+`viralquiz-play-reconcile` job in `australia-southeast1` had the exact reviewed
+email, subject, endpoint and audience, minute schedule and state `PAUSED` at
+preparation.
+No dispatch, additional IAM grant or payment-gate activation occurred.
+
+The guarded maintenance SQL subsequently passed its function-hash, ACL and state
+preconditions and changed only `worker_enabled` to `true`. Sanitized readback at
+`2026-12-11T16:09:11.693417Z` confirmed production/test gates and approval evidence
+false, the unchanged catalog, zero purchases/test accounts, and null scan cursor
+and completion time. At `2026-12-11T16:09:52Z`, only the two reconciliation
+environment flags were saved true; their SHA-256 digests match `true`, while the
+other 11 digests remain unchanged. Billing and test-mode environment flags remain
+false. At 00:10:52 on 12 December 2026 (Australia/Perth), a manual run while
+`PAUSED` failed with `FAILED_PRECONDITION`: `Job.state must be ENABLED for RunJob`.
+No dispatch occurred; readback at `2026-12-11T16:10:58Z` still showed null cursor
+and completion. The corrected flow resumes the prepared job after maintenance
+activation and then observes its first scheduled scan. The owner resumed the job
+and confirmed success at 00:13:13: `Job has been resumed.` The CLI did
+not print YAML state/schedule metadata. The first post-resume database read at
+`2026-12-11T16:13:33Z`, before the next minute tick, still had null cursor and
+completion, no error and no active lease. The first scheduled scan subsequently
+passed: readback at `2026-12-11T16:14:43.897393Z` found cursor
+`2026-12-11T16:13:33.585027Z`, completion `2026-12-11T16:14:04.597852Z` and
+`maintenance_healthy=true`. There was no blocked scan, active scan/page/lease,
+last error or backlog; page count was zero, with one completed test notification.
+Orders, purchases, fences, history and test accounts remained zero. Worker is
+true; production/test gates and approval flags remain false, with the same
+catalog. A second automatic cycle was verified at `2026-12-11T16:15:47.089145Z`:
+cursor advanced to `2026-12-11T16:14:35.283144Z`, completion advanced to
+`2026-12-11T16:15:05.793786Z`, and `maintenance_healthy` remained true. There was
+no blocked scan, active scan/page/lease, error or backlog; all zero-record counts
+were unchanged. Production/test gates, release evidence and device/billing/
+reconciliation approval flags remained false. This verifies scheduled recurrence;
+it does not approve purchases. A delivery or scan failure requires pausing and
+diagnosis, without repeated manual runs.
 
 A subsequent backend readback found `google-play-billing` ACTIVE at version 3,
 with `verify_jwt=false` and all 12 source files still matching the reviewed code.
 The ordinary app QA account has no current or future reviewer grant, no native
 purchase, and no Stripe, production Google, test Google or reviewer content
 access. No test window has been opened. The owner has no Android phone and has
-not yet confirmed Android Studio installation, so a persistent Play Store
-emulator is the next device prerequisite.
+now confirmed Android Studio is installed. A persistent Play Store AVD has not
+yet been verified and remains the next device prerequisite.
 
-The remaining acceptance work includes working reconciliation, installation of
-the approved signed build through Play, a real Play license-test purchase,
+The remaining acceptance work includes installation of the approved signed build
+through Play, a real Play license-test purchase,
 restoration and expiry/renewal/refund lifecycle checks.
 Public release follows those results; source and notification transport checks
 cannot substitute for payment acceptance.

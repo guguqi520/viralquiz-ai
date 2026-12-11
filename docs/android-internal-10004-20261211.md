@@ -64,10 +64,45 @@ reviewed products and a voided-purchase sample page (zero rows, no next page).
 Earlier Scheduler preparations stopped with `BILLING_NOT_ENABLED`. After the
 owner linked a billing account, the next preparation passed billing but stopped
 with `IAM_PERMISSION_CHECK_FAILED` before job creation or any IAM grant. The
-specific cause still requires the new read-only diagnostic. Actual maintenance
-remains unverified.
-Post-publication database inspection still found production/test/worker gates
-false, zero purchases and zero approved test accounts.
+owner's SHA-256-verified `216250c4` diagnostic at 00:03:26 on 12 December 2026
+(Australia/Perth) identified HTTP 403 / `SERVICE_DISABLED` for
+`cloudresourcemanager.googleapis.com` at `PROJECT_PERMISSIONS`; it attempted no
+job creation. At 00:06:47 the owner confirmed successful API enablement and
+`SCHEDULER_PREPARED_PAUSED` from the unchanged pinned script. The fixed job in
+`australia-southeast1` had the reviewed identity, endpoint/audience and minute
+schedule, with state `PAUSED` at preparation. No dispatch, additional IAM grant or payment-gate
+change occurred during job preparation.
+
+Subsequent guarded maintenance activation changed only `worker_enabled` to true.
+Readback at `2026-12-11T16:09:11.693417Z` confirmed production/test gates and
+approval evidence false, the unchanged catalog, zero purchases/test accounts,
+and null scan cursor/completion. Only the two reconciliation environment flags
+were saved true at `2026-12-11T16:09:52Z`; their digests match `true`, and the other
+11 configuration digests are unchanged. Billing and test-mode flags remain
+false. At 00:10:52 on 12 December 2026 (Australia/Perth), a manual run while
+`PAUSED` was rejected with `FAILED_PRECONDITION`: `Job.state must be ENABLED for
+RunJob`. No dispatch occurred; readback at `2026-12-11T16:10:58Z` still had null
+cursor/completion. At 00:13:13 the owner confirmed `Job has been resumed.`;
+the CLI printed no YAML state/schedule. Initial readback at
+`2026-12-11T16:13:33Z`, before the next minute tick, had null cursor/completion,
+no error and no active lease. Worker remains true and purchase gates remain false.
+The first scheduled scan was subsequently verified at
+`2026-12-11T16:14:43.897393Z`: cursor `2026-12-11T16:13:33.585027Z`, completion
+`2026-12-11T16:14:04.597852Z` and `maintenance_healthy=true`, with no blocked scan,
+active scan/page/lease, error or backlog. Page count was zero; one test notification
+was done. Orders, purchases, fences, history and test accounts remained zero;
+production/test gates and approval flags remained false and the catalog unchanged.
+A second automatic cycle was verified at `2026-12-11T16:15:47.089145Z`, with
+cursor advanced to `2026-12-11T16:14:35.283144Z`, completion advanced to
+`2026-12-11T16:15:05.793786Z`, and `maintenance_healthy=true`. The same absence
+of blocked work, active scan/page/lease, errors and backlog held; zero-record
+counts were unchanged. Scheduled recurrence is accepted. Production/test gates,
+release evidence and device/billing/reconciliation approval flags remain false;
+license-test purchase acceptance is still pending. Any delivery/scan error calls
+for pause and diagnosis.
+
+The owner confirmed Android Studio is installed. A persistent Play Store AVD and
+installation of 10004 through Play have not yet been verified.
 
 The signed AAB, exact CI ZIP and provenance were retained in the delivery archive
 `ViralQuiz_Android_Internal_10004_20261211.zip`; its SHA-256 is

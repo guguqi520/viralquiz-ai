@@ -1,4 +1,4 @@
-# ViralQuiz Google Play Cloud setup — authenticated RTDN test accepted
+# ViralQuiz Google Play Cloud setup — RTDN and scheduled maintenance verified
 
 **Current state:** the dedicated `ViralQuiz` project is `viralquiz-517414`,
 number `638354274936`. The owner's Cloud Shell screenshot on 11 December 2026
@@ -40,14 +40,34 @@ Play was authenticated, encrypted, persisted and completed in the database inbox
 The exact notification evidence appears in phase 5. This confirms the notification
 ingestion path. The owner's subsequent read-only API check passed for the three
 exact active product options and the voided-purchase list (zero sampled rows,
-no next page). A real license-test purchase and Cloud Scheduler operation still
-require separate verification. Earlier Scheduler attempts stopped at
+no next page). A real license-test purchase still requires separate verification.
+Earlier Scheduler attempts stopped at
 `BILLING_NOT_ENABLED`, before any API enablement or job creation. The owner then
 linked a billing account. The next attempt passed billing but stopped at
-`IAM_PERMISSION_CHECK_FAILED`, before job creation or any IAM grant. Scheduler
-API enablement may have occurred in that later attempt; the failure cause and
-current API state remain unverified. Use the reviewed read-only diagnostic mode
-in the Scheduler runbook before changing permissions or enabling another API.
+`IAM_PERMISSION_CHECK_FAILED`, before job creation or any IAM grant. The owner's
+read-only diagnostic at 00:03:26 on 12 December 2026 (Australia/Perth), using
+SHA-256-verified commit `216250c4`, identified HTTP 403 / `SERVICE_DISABLED` for
+`cloudresourcemanager.googleapis.com` at `PROJECT_PERMISSIONS`. It attempted no
+job creation. The owner's 00:06:47 screenshot confirms successful API enablement
+and `SCHEDULER_PREPARED_PAUSED` from the unchanged pinned script. The fixed job
+and region, identity, endpoint/audience, minute schedule and `PAUSED` state match
+the Scheduler runbook. No dispatch, additional IAM grant or payment-gate change
+occurred during setup. Maintenance gates were subsequently enabled, with the
+database worker read back true at `2026-12-11T16:09:11.693417Z` and both
+reconciliation environment flags saved true at `2026-12-11T16:09:52Z`. A manual
+run while `PAUSED` failed at 00:10:52 (Australia/Perth) with
+`FAILED_PRECONDITION`: `Job.state must be ENABLED for RunJob`; no dispatch occurred.
+Readback at `2026-12-11T16:10:58Z` still had null cursor/completion. The owner then
+confirmed resume at 00:13:13 with `Job has been resumed.`; no YAML state/schedule
+was printed. The first database read at `2026-12-11T16:13:33Z`, before the next
+minute tick, had null cursor/completion, no error and no active lease. The first
+scheduled scan then passed: readback at `2026-12-11T16:14:43.897393Z` showed
+`maintenance_healthy=true`, cursor `2026-12-11T16:13:33.585027Z` and completion
+`2026-12-11T16:14:04.597852Z`, without error or backlog. A second automatic cycle
+was verified at `2026-12-11T16:15:47.089145Z`, with cursor advanced to
+`2026-12-11T16:14:35.283144Z`, completion advanced to
+`2026-12-11T16:15:05.793786Z` and health still true. Scheduled recurrence is
+accepted; production/test gates and all release-approval flags remain false.
 
 The agent browser returned HTTP 403 at the project-creation page; the owner
 completed the Cloud-side phases in their own Cloud Shell. The resource sections
@@ -58,7 +78,8 @@ fully rolled back because of managed-platform ownership; use the separate
 
 The Play app is `com.playviralquiz.mobile`. Its three real products are ACTIVE
 for internal license testing, while production remains unpublished and native
-purchase/reconciliation gates remain closed. Play topic registration and the
+production and license-test purchase gates remain closed. Maintenance gates are
+enabled and two automatic scan cycles have passed. Play topic registration and the
 authenticated listener test were completed after the Cloud transport setup.
 
 Phases 1–4 create or inspect non-secret resources. The separate owner-run private
@@ -246,6 +267,10 @@ RTDN and reconciliation identities, and these five flags:
 | `GOOGLE_PLAY_RECONCILIATION_ENABLED` | `false` |
 | `GOOGLE_PLAY_RECONCILIATION_OIDC_ENABLED` | `false` |
 
+This table records the initial import. The later maintenance activation changed
+the two reconciliation flags to true. Reimporting the original file resets those
+two values to false; current maintenance settings are recorded in phase 6.
+
 The script prints only a `PRIVATE_CONFIG_READY` receipt with metadata, flags and
 value digests. It does not upload the file. The owner completed the following
 import sequence; retain the same private material for any recovery or retry:
@@ -263,8 +288,9 @@ import sequence; retain the same private material for any recovery or retry:
    or add them to the repository.
 4. Return only the non-secret preparation receipt and whether Supabase saved the
    entries. Listener verification, Play topic registration and the test message
-   were separate steps, now completed as recorded below. Import enabled only the
-   RTDN listener; reconciliation and payment access remain disabled.
+   were separate steps, now completed as recorded below. That initial import
+   enabled only the RTDN listener. Maintenance was enabled later; payment access
+   remains disabled.
 
 ### Saved configuration and authenticated notification evidence
 
@@ -295,25 +321,27 @@ Google Play test notification. A test notification does not verify Android
 Publisher OAuth, a real purchase receipt, payment acknowledgment, membership
 access or scheduled reconciliation.
 
-The database read after the test found zero purchases and zero approved test
-accounts. `enabled`, `test_enabled` and `worker_enabled` remain `false`;
-`reconciliation_ready` remains `false`. The reviewed catalog seal remains
+The database read after the RTDN test found zero purchases and zero approved test
+accounts. At that point, `enabled`, `test_enabled`, `worker_enabled` and
+`reconciliation_ready` were `false`. The reviewed catalog seal was
 `e598c4b71c3b2cfeacb0f50e30d3a69f23cdcc96d1521cba4ccf5dce51dc073e`.
+The later worker activation and accepted scheduled recurrence are recorded below.
 
 ## 6. Remaining connection and acceptance steps
 
 Private preparation, the Supabase import, Play topic registration, authenticated
 test notification and the separate read-only Publisher API check are complete.
-Scheduler operation and license-test payment acceptance still need their own
-completion evidence.
+Maintenance gates are enabled, Scheduler resume is confirmed and two automatic
+cycles show advancing cursor/completion with healthy maintenance. License-test
+payment acceptance still needs its own completion evidence.
 
 | Step | Concrete result to review |
 | --- | --- |
 | Play Users and permissions | Completed after explicit owner approval for `viralquiz-play-api@viralquiz-517414.iam.gserviceaccount.com`, restricted to `com.playviralquiz.mobile`. The Console shows Active; only app/quality read, financial read and order/subscription management are selected. |
 | Server credential and private values | Saved at `2026-12-11T15:20:02Z`; all three private entries have stored digests without value disclosure. A separate owner-run OAuth check read all three reviewed ACTIVE product options and the voided-purchase list; actual purchase receipt verification remains pending. |
 | Supabase RTDN metadata | Saved; the confirmed push email, subject `115245012404501665509` and `projects/viralquiz-517414/subscriptions/viralquiz-play-rtdn-push` have matching digests. Authenticated test ingestion succeeded. |
-| Maintenance identity | The dedicated account and owner billing association are confirmed. The latest Scheduler preparation passed billing but stopped at `IAM_PERMISSION_CHECK_FAILED` before job creation or any IAM grant. Follow the runbook's read-only permission diagnostic; do not install the old pg_net candidate or put a Supabase server key in a job. |
-| Listener and maintenance activation | The RTDN listener is enabled and its test was accepted. Reconciliation flags and database worker policy stay OFF until the separate Scheduler configuration and verification are complete. Production and tester purchase gates stay closed. |
+| Maintenance identity | The owner resolved the disabled Resource Manager API and obtained `SCHEDULER_PREPARED_PAUSED` at 00:06:47 on 12 December 2026 (Australia/Perth). The exact fixed job and all pinned fields matched. Resume succeeded at 00:13:13; two verified automatic cycles establish recurrence. |
+| Listener and maintenance activation | The RTDN test passed. Worker and both reconciliation environment flags are true; the other 11 configuration digests are unchanged. Healthy scans were read back at `2026-12-11T16:14:43.897393Z` and `2026-12-11T16:15:47.089145Z`; the latest cursor is `2026-12-11T16:14:35.283144Z` and completion `2026-12-11T16:15:05.793786Z`. No blocked scan, active scan/page/lease, error or backlog; page count zero. Orders/purchases/fences/history/test approvals remain zero. Production/test gates, release evidence and device/billing/reconciliation approval flags remain false, catalog unchanged. |
 | Play RTDN | Enabled with `projects/viralquiz-517414/topics/viralquiz-play-rtdn` and all subscription, voided-purchase and one-time-product notifications. Test message `23767981681135721` is `done` with encrypted persistence. |
 | Internal payment acceptance | Approve a separate expiring license-test account/build, then test actual Google test receipts, restoration, cancellation/refund and pass expiry/repurchase. Complimentary reviewer access must not mask those outcomes. |
 
@@ -323,7 +351,9 @@ The catalog IDs remain `general_premium_monthly_google` / `monthly`,
 `e598c4b71c3b2cfeacb0f50e30d3a69f23cdcc96d1521cba4ccf5dce51dc073e`;
 its review timestamp is `2026-12-11T13:55:12.424444Z`. Do not reinitialize it.
 Its hash uses PostgreSQL's `catalog::text` representation, not JavaScript compact
-JSON. All production, license-test and worker switches remain false.
+JSON. Production and license-test switches remain false; only maintenance worker
+and reconciliation gates have been enabled. Purchases and approved test accounts
+remain zero at the activation readback.
 
 Current primary references:
 [Play API setup](https://developers.google.com/android-publisher/getting_started),

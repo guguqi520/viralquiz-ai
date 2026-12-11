@@ -4,15 +4,31 @@
 
 The confirmed project is `viralquiz-517414`, number `638354274936`. The existing
 Scheduler identity is `viralquiz-reconcile@viralquiz-517414.iam.gserviceaccount.com`,
-immutable subject `101589922537196803165`. No Scheduler job or execution is yet
-verified. Earlier owner-run attempts stopped at `BILLING_NOT_ENABLED`, before
-Scheduler API enablement or job creation. The owner then linked a billing account;
-the Billing page confirmed the association at 23:48 on 11 December 2026
-(Australia/Perth). The next `--prepare-paused` attempt passed billing and stopped
-at `IAM_PERMISSION_CHECK_FAILED` before any job-creation attempt or IAM grant.
-That attempt may have enabled the Scheduler API; its current enabled state has
-not been independently read back. The cause of the permission-check failure is
-not yet known. Use the diagnostic mode below before selecting any remedy.
+immutable subject `101589922537196803165`. The owner's screenshot at 00:06:47 on
+12 December 2026 (Australia/Perth) confirms successful Cloud Resource Manager API
+enablement and `SCHEDULER_PREPARED_PAUSED`. The exact fixed job in
+`australia-southeast1` had the reviewed identity, endpoint and audience, minute
+schedule and state `PAUSED` at that step. No dispatch or payment-gate change
+occurred during preparation.
+Maintenance was subsequently enabled: the database worker gate was verified true
+at `2026-12-11T16:09:11.693417Z`, and both reconciliation environment flags were
+saved true at `2026-12-11T16:09:52Z`. A manual run while paused was rejected
+because `RunJob` requires state `ENABLED`, with no dispatch. The owner's 00:13:13
+receipt then confirmed `Job has been resumed.` The CLI printed that success
+message, without a YAML state/schedule readback. Two automatic scan cycles have
+now been verified. The latest sanitized read at `2026-12-11T16:15:47.089145Z`
+confirmed cursor advancement to `2026-12-11T16:14:35.283144Z`, completion
+advancement to `2026-12-11T16:15:05.793786Z` and `maintenance_healthy=true`, with
+no error or backlog. Worker remains true; production/test gates, release evidence
+and device/billing/reconciliation approval flags remain false. This establishes
+scheduled recurrence without opening purchase access.
+
+Earlier preparation stopped first at `BILLING_NOT_ENABLED`, resolved by the
+owner's billing association, then at `IAM_PERMISSION_CHECK_FAILED`. The
+00:03:26 read-only diagnostic from verified commit `216250c4` identified HTTP 403
+/ `SERVICE_DISABLED` for `cloudresourcemanager.googleapis.com` at
+`PROJECT_PERMISSIONS`, before job creation. Explicit API enablement resolved that
+blocker; no additional IAM-role binding was granted.
 The agent's Cloud browser returns HTTP 403, so the prepared Cloud-side steps run
 in the owner's existing Cloud Shell.
 
@@ -97,12 +113,17 @@ It then reports Scheduler API/job metadata. A billing-disabled, unauthorized,
 malformed or conflicting result stops preparation. No billing account is linked,
 upgraded or selected by this script.
 
-If preparation stops at its IAM permission check, use the read-only diagnostic
-mode from the newly reviewed, pinned script:
+The owner completed the read-only diagnostic mode from pinned commit `216250c4`:
 
 ```bash
 python3 tools/google_play_prepare_scheduler.py --diagnose-permissions
 ```
+
+The verified script SHA-256 was
+`d45143462912dbcee7d055e813be9ceb3a29d8fefc6907f073292219c92c5f68`.
+The result was HTTP 403 / `SERVICE_DISABLED` for
+`cloudresourcemanager.googleapis.com` at `PROJECT_PERMISSIONS`, before any
+job-creation attempt.
 
 This reports the failing stage (`PROJECT_PERMISSIONS` or
 `SCHEDULER_ACCOUNT_ACT_AS`), HTTP status, and only allowlisted Google ErrorInfo
@@ -113,11 +134,22 @@ missing permission names. The mode enables no API, grants no role and creates no
 job. A pre-creation failure now explicitly says creation was not attempted; it
 does not suggest pausing a job that this run never tried to create.
 
-`SERVICE_DISABLED`, quota-project permission denial and expired/insufficient
-credentials are different causes. Inspect the actual sanitized result before
-choosing a remedy. The fixed `X-Goog-User-Project` header requires the called API
+The observed blocker was the disabled Cloud Resource Manager API. The fixed
+`X-Goog-User-Project` header requires the called API
 to be enabled and the caller to have `serviceusage.services.use` on this project.
 The script does not silently enable Resource Manager, IAM or Service Usage APIs.
+
+The owner completed the remedy by enabling that API explicitly and rerunning
+the same pinned script in preparation mode:
+
+```bash
+gcloud services enable cloudresourcemanager.googleapis.com --project=viralquiz-517414 --quiet
+python3 tools/google_play_prepare_scheduler.py --prepare-paused
+```
+
+The 00:06:47 screenshot confirms the enable operation succeeded and the script
+returned `SCHEDULER_PREPARED_PAUSED`. These steps added no IAM-role binding and
+did not activate a Supabase or database gate.
 
 Cloud Scheduler counts paused jobs. Its published price is USD 0.10 per job per
 31 days, with three free jobs per billing account. The shared account allowance
@@ -126,9 +158,10 @@ charge/free allowance before running the mutation mode. Any new billing-account
 association remains a separate owner decision. Other transport and API usage
 follows the corresponding service pricing.
 
-## 3. Prepare the job in paused state
+## 3. Prepared job confirmed paused
 
-After the project billing status and job cost are reviewed:
+The owner completed this command after reviewing billing and the job cost. It
+is retained for a deliberate recheck or recovery of the same configuration:
 
 ```bash
 python3 tools/google_play_prepare_scheduler.py --prepare-paused
@@ -141,7 +174,7 @@ Scheduler identity. It also verifies Google's normal
 `roles/cloudscheduler.serviceAgent` grant. Missing IAM permissions cause a stop;
 the script adds no IAM roles and does not create or replace service accounts.
 
-The pinned job configuration is:
+The owner receipt confirms this pinned job configuration:
 
 | Field | Value |
 | --- | --- |
@@ -187,12 +220,22 @@ state, not execution. No setup mode calls `jobs run`, `jobs resume`, Supabase or
 any payment API. The source review includes 25 offline safety checks with mocked
 Cloud responses and unusable local credential fixtures; these are not live evidence.
 
-## 4. Activate maintenance only after independent gate verification
+## 4. Maintenance enabled; scheduled recurrence verified
 
-The current imported configuration has both reconciliation flags false. Before
-any dispatch, freshly verify the deployed handler, actual provider-read check,
-the same server API credential/keyring, pinned identity, reviewed catalog seal,
-and database reconciliation state. Then enable the maintenance gates together:
+The guarded activation SQL, SHA-256
+`3357c720a83a824008596ac9beedeca90a7712b2148df5d0b50d85aa55673db5`, passed its
+embedded function-hash, ACL and state preconditions and changed only
+`release_policy.worker_enabled` to `true`. The sanitized database read at
+`2026-12-11T16:09:11.693417Z` confirmed worker enabled, production/test gates and
+approval evidence false, the unchanged catalog seal, zero purchases and zero
+test accounts. Both scan cursor and completion time were null.
+
+At `2026-12-11T16:09:52Z`, the Supabase UI updated only
+`GOOGLE_PLAY_RECONCILIATION_OIDC_ENABLED` and
+`GOOGLE_PLAY_RECONCILIATION_ENABLED` to `true`. Their read-back digest is
+`b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b`.
+The other 11 configuration digests are unchanged; billing and test-mode
+environment flags remain false. The confirmed maintenance configuration is:
 
 | Gate | Maintenance setting |
 | --- | --- |
@@ -214,23 +257,47 @@ an `apikey` use only the existing manual server-key branch; an invalid key never
 falls back to OIDC. ID tokens are reusable within their allowed lifetime; receipt
 leases and idempotence remain necessary.
 
-After verifying that the reconciliation environment and database worker gates
-are actually enabled, run one deliberate tick while the job is paused:
+At 00:10:52 on 12 December 2026 (Australia/Perth), the attempted `jobs run` while
+paused returned `FAILED_PRECONDITION`: `Job.state must be ENABLED for RunJob`.
+It dispatched no request, and database readback at `2026-12-11T16:10:58Z` still
+showed null cursor and completion. The earlier paused-run instruction was
+incorrect and is superseded by this flow: prepare paused, verify and activate
+backend maintenance, resume, then observe the first scheduled scan.
 
-```bash
-gcloud scheduler jobs run viralquiz-play-reconcile \
-  --project=viralquiz-517414 --location=australia-southeast1
-```
-
-`jobs run` forces a real request; it is not a connection probe for disabled
-workers. Confirm the actual Scheduler delivery, successful worker result and
-advancing `google_play_billing.reconciliation_state` cursor. HTTP 200 alone is
-insufficient. Require both `last_completed_at` and `cursor_until` within five
-minutes, no blocked history gap, and no queued/processing notification older than
-five minutes. Once this first tick succeeds, resume the prepared minute schedule:
+After maintenance-gate verification, the owner executed the following resume.
+The 00:13:13 screenshot confirms `Job has been resumed.`; the CLI emitted only
+that success message. The command was:
 
 ```bash
 gcloud scheduler jobs resume viralquiz-play-reconcile \
+  --project=viralquiz-517414 --location=australia-southeast1
+```
+
+The initial read at `2026-12-11T16:13:33Z` preceded the next minute tick and had
+null cursor/completion without an error or active lease. The first completed
+scheduled scan was then verified by sanitized SQL:
+
+| Evidence | First verified cycle | Second automatic cycle |
+| --- | --- | --- |
+| Checked at | `2026-12-11T16:14:43.897393Z` | `2026-12-11T16:15:47.089145Z` |
+| `cursor_until` | `2026-12-11T16:13:33.585027Z` | `2026-12-11T16:14:35.283144Z` |
+| `last_completed_at` | `2026-12-11T16:14:04.597852Z` | `2026-12-11T16:15:05.793786Z` |
+| `maintenance_healthy` | `true` | `true` |
+| Blocked / active scan / active page / active lease | All false | All false |
+| Page count / last error | `0` (no active pagination) / null | `0` / null |
+| Orders / purchases / fences / history / test accounts or approvals | All zero | All zero |
+| Notification inbox | One completed test notification; no backlog | No backlog |
+| Release state | Worker true; production/test and approval flags false; catalog unchanged | Same; release evidence and device/billing/reconciliation approval flags remain false |
+
+Both cursor and completion advanced on the second automatic cycle, establishing
+scheduled recurrence. No release-approval flag was set by this verification.
+The health requirement remains completion and cursor within five minutes, no
+blocked history gap and no queued/processing notification older than five
+minutes. If delivery or scanning fails, pause the exact job and diagnose the
+failure; do not issue repeated manual runs:
+
+```bash
+gcloud scheduler jobs pause viralquiz-play-reconcile \
   --project=viralquiz-517414 --location=australia-southeast1
 ```
 
