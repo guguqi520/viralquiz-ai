@@ -164,6 +164,28 @@ public class ViralQuizSmokeTest {
         assertEquals("true", evaluate("document.documentElement.scrollWidth<=document.documentElement.clientWidth"));
     }
 
+    private void assertDailyCardInsets() throws Exception {
+        assertEquals("true", evaluate("(function(){var hero=document.querySelector('#app > .lobby-hero').getBoundingClientRect();" +
+            "var nodes=['#hero-title','.native-daily-note','#hero-daily-play'].map(function(selector){return document.querySelector(selector).getBoundingClientRect();});" +
+            "return nodes.every(function(r){return r.left>=hero.left+16 && r.right<=hero.right-16;}) && " +
+            "nodes[0].top>=hero.top+16 && nodes[2].bottom<=hero.bottom-16;})()"));
+    }
+
+    private void assertPlanActionContrast() throws Exception {
+        // Check the actual cascade: a green anchor on the green action
+        // background can retain its textContent while being unreadable.
+        assertEquals("true", evaluate("(function(){var signIn=document.querySelector('#native-account-action');" +
+            "if(!signIn || !signIn.getClientRects().length || !signIn.textContent.trim())return false;" +
+            "function luminance(value){var channels=value.match(/[\\d.]+/g)?.map(Number);" +
+            "if(!channels || channels.length<3 || (channels.length>3 && channels[3]!==1))return null;" +
+            "var c=channels.slice(0,3).map(function(n){n/=255;return n<=0.04045?n/12.92:Math.pow((n+0.055)/1.055,2.4);});" +
+            "return 0.2126*c[0]+0.7152*c[1]+0.0722*c[2];}" +
+            "return ['native-account-action','native-member-access'].every(function(id){var node=document.getElementById(id),style=getComputedStyle(node);" +
+            "var foreground=luminance(style.color),background=luminance(style.backgroundColor);" +
+            "return node.textContent.trim().length>0 && foreground!==null && background!==null && " +
+            "(Math.max(foreground,background)+0.05)/(Math.min(foreground,background)+0.05)>=4.5;});})()"));
+    }
+
     private void tapVisible(String selector) throws Exception {
         String quoted = JSONObject.quote(selector);
         // Use the real Android touch path, including hit testing. A scripted
@@ -223,9 +245,15 @@ public class ViralQuizSmokeTest {
         }
         // The compact primary action still goes through the ordinary account
         // gate. Do not create a session or submit account information here.
+        String dailyLocale = LOCALES[LOCALES.length - 1];
+        String dailyQuiz = "en".equals(dailyLocale) || "zh-CN".equals(dailyLocale) ? "daily-adaptive" : "daily";
         tapVisible("#hero-daily-play");
-        assertEventually("location.pathname==='/member-login.html' && document.body.dataset.nativeAccount==='signed-out' && " +
-            "new URLSearchParams(location.search).get('next')?.startsWith('index.html?quiz=') && VQNative.session()===null");
+        assertEventually("location.pathname==='/member-login.html' && document.body?.dataset.nativeAccount==='signed-out' && " +
+            "document.documentElement.lang==='" + dailyLocale + "' && VQNative.session()===null && " +
+            "(function(){var value=new URLSearchParams(location.search).get('next');if(!value)return false;" +
+            "var next=new URL(value,location.href);return next.origin===location.origin && !next.username && !next.password && " +
+            "next.pathname==='/index.html' && next.searchParams.get('quiz')==='" + dailyQuiz + "' && " +
+            "next.searchParams.get('lang')==='" + dailyLocale + "';})()");
     }
 
     @Test public void packagedHomepageRendersAllSevenLanguagesWithoutOverflow() throws Exception {
@@ -239,9 +267,12 @@ public class ViralQuizSmokeTest {
                 " && document.documentElement.dataset.localeReady==='true'" +
                 " && document.documentElement.lang==='" + locale + "'" +
                 " && !!document.querySelector('#hero-title')" +
-                " && document.querySelector('#hero-title').textContent.trim().length>0");
+                " && document.querySelector('#hero-title').textContent.trim().length>0" +
+                " && (function(){var select=document.querySelector('select[data-locale-selector]');return select && " +
+                "select.value==='" + locale + "' && select.selectedOptions.length===1 && select.selectedOptions[0].textContent.trim().length>0;})()");
             assertEquals("true", evaluate("document.documentElement.scrollWidth<=document.documentElement.clientWidth"));
             assertEquals("false", evaluate("!!document.querySelector('.money-cta')"));
+            assertDailyCardInsets();
             capture("home-" + locale + ".png");
         }
     }
@@ -274,6 +305,7 @@ public class ViralQuizSmokeTest {
             assertEquals("true", evaluate("!!VQNative.plugin"));
             assertEquals("0", evaluate("document.querySelectorAll('#native-products input,#native-products button').length"));
             assertEquals("true", evaluate("document.querySelector('#native-purchase').hidden && document.querySelector('#native-purchase').disabled"));
+            assertPlanActionContrast();
             capture("plans-" + locale + ".png");
         }
     }

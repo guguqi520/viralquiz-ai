@@ -18,7 +18,7 @@
 .native-plan-period{grid-column:1/-1;color:#b1bfd4;font-size:13px}
 .native-plan-waiting{grid-column:1/-1;color:#c8d3e5;font-size:13px}
 .native-selected-terms{min-height:2.9em;margin:14px 2px 0;font-size:13px;line-height:1.45;color:#b1bfd4}
-.native-plans-page .native-action{margin-top:12px;min-height:52px;box-sizing:border-box;text-decoration:none}
+.native-plans-page .native-action{margin-top:12px;min-height:52px;box-sizing:border-box;text-decoration:none;color:#10210a}
 .native-plans-page .native-action:disabled{opacity:.45;cursor:not-allowed}
 .native-plan-actions{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 18px;margin-top:18px}
 .native-plan-actions button,.native-plan-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 0;border:0;background:transparent;color:#c8d3e5;font:500 13px/1.4 system-ui,sans-serif;text-align:center;text-decoration:none;cursor:pointer}
