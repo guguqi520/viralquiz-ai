@@ -10,7 +10,8 @@ export async function verifyPurchase(runtime:Runtime,rpc:BillingRPC,args:{userId
  const hash=await sha256(token),prefix=args.worker?"worker_":"";let leaseId:string|undefined;
  const fail=async()=>{if(leaseId)try{await rpc("fail",{p_token_hash:hash,p_lease_id:leaseId});}catch{}};
  try{
-  const claim=await rpc(prefix+"claim",{p_token_hash:hash,p_product_id:productId,p_catalog_hash:catalogHash});
+  const workerApproval=()=>args.worker?{p_receipt:{environment:mode,testModeEnabled:runtime.env("GOOGLE_PLAY_TEST_MODE")==="true"}}:{};
+  const claim=await rpc(prefix+"claim",{p_token_hash:hash,p_product_id:productId,p_catalog_hash:catalogHash,...workerApproval()});
   if(claim.ok!==true||!UUID.test(claim.leaseId??""))return {http:claim.reason==="verification_busy"?409:403,body:{ok:false,reason:claim.reason??"verification_unavailable",status:"denied",active:false}};
   leaseId=claim.leaseId;
   const expected=await accountBinding(userId,secret);
@@ -22,13 +23,13 @@ export async function verifyPurchase(runtime:Runtime,rpc:BillingRPC,args:{userId
    // mapping. A known old token must also have the same owner/product/mode.
    const previousHash=await sha256(identity.expiredPurchaseToken!);
    if(previousHash===hash){await fail();return {http:403,body:{ok:false,reason:"invalid_resubscription_context",status:"denied",active:false}};}
-   const owner=await runtime.worker("resolve",{accountBinding:expected,tokenHash:previousHash,productId,mode});
+   const owner=await runtime.worker(mode==="test"?"resolve_prior":"resolve",{accountBinding:expected,tokenHash:previousHash,productId,mode,...(mode==="test"?{currentTokenHash:hash,testModeEnabled:runtime.env("GOOGLE_PLAY_TEST_MODE")==="true"}:{})});
    if(owner.ok!==true||owner.userId!==userId){await fail();return {http:403,body:{ok:false,reason:"resubscription_owner_unresolved",status:"denied",active:false}};}
   }
   const envelope=await vault.seal(token,tokenAAD(hash,userId,productId,mode));
   const commit=async(current:Receipt)=>{
    const {linkedPurchaseToken,...evidence}=current;
-   return rpc(prefix+"commit",{p_token_hash:hash,p_product_id:productId,p_lease_id:leaseId,p_catalog_hash:catalogHash,p_receipt:{...evidence,accountBinding:expected,tokenEnvelope:envelope,...(linkedPurchaseToken?{linkedTokenHash:await sha256(linkedPurchaseToken)}:{})}});
+   return rpc(prefix+"commit",{p_token_hash:hash,p_product_id:productId,p_lease_id:leaseId,p_catalog_hash:catalogHash,p_receipt:{...evidence,accountBinding:expected,tokenEnvelope:envelope,...(args.worker?{testModeEnabled:runtime.env("GOOGLE_PLAY_TEST_MODE")==="true"}:{}),...(linkedPurchaseToken?{linkedTokenHash:await sha256(linkedPurchaseToken)}:{})}});
   };
   let stored=await commit(receipt);
   if(stored.ok!==true){await fail();return {http:403,body:{ok:false,reason:stored.reason??"receipt_not_committed",status:"denied",active:false}};}
@@ -51,7 +52,7 @@ export async function verifyPurchase(runtime:Runtime,rpc:BillingRPC,args:{userId
    if(receipt.decision==="pending")return {http:200,body:{ok:true,status:"pending",active:false}};
    if(receipt.decision!=="verified")return {http:200,body:{ok:true,status:"denied",active:false,reason:receipt.reason}};
   }else if(!receipt.acknowledged)await provider.acknowledge(productId,token);
-  const final=await rpc(prefix+"acknowledged",{p_token_hash:hash,p_lease_id:leaseId,p_product_id:productId,p_catalog_hash:catalogHash});
+  const final=await rpc(prefix+"acknowledged",{p_token_hash:hash,p_lease_id:leaseId,p_product_id:productId,p_catalog_hash:catalogHash,...workerApproval()});
   if(final.ok!==true){await fail();return {http:503,body:{ok:false,reason:"receipt_reconciliation_required",status:"pending",active:false}};}
   return {http:200,body:{ok:true,status:"verified",active:final.active===true,mode}};
  }catch{await fail();return {http:503,body:{ok:false,reason:"purchase_verification_unavailable",status:"pending",active:false}};}

@@ -76,7 +76,7 @@ test('scheduler OIDC is disabled without explicit approval and a separate comple
 test('a verified scheduler identity reaches only existing reconciliation with purchase gates closed',async()=>{
  for(const url of [audience,audience.replace('/functions/v1','')]){
   const h=await harness(),response=await h.request({url});assert.equal(response.status,200);
-  assert.deepEqual(await response.json(),{ok:true,scannedPages:0,notifications:0,receipts:0,consumedPasses:0,failures:0});
+  assert.deepEqual(await response.json(),{ok:true,scannedPages:0,notifications:0,quarantinedNotifications:0,receipts:0,consumedPasses:0,failures:0});
   assert.deepEqual(h.actions,['context','scan_claim','notification_claim','due']);
   assert.equal(h.calls[0],'https://www.googleapis.com/oauth2/v3/certs');
  }

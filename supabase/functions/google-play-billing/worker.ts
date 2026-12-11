@@ -1,4 +1,4 @@
-import {accountBinding,catalogFrom,HASH,object,planFor,PRODUCTS,providerAccount,sha256,TOKEN,UUID} from "./policy.ts";
+import {accountBinding,assessReceipt,catalogFrom,HASH,object,planFor,PRODUCTS,providerAccount,sha256,TOKEN,UUID} from "./policy.ts";
 import {assertToken,notificationAAD,tokenAAD} from "./crypto.ts";
 import {consumeExpiredPass} from "./consumption.ts";
 import {parseNotification} from "./rtdn.ts";
@@ -21,7 +21,7 @@ export async function runReconciliation(runtime:Runtime){
  if(!runtime.configured||!provider||!vault||runtime.env("GOOGLE_PLAY_RECONCILIATION_ENABLED")!=="true")throw Error("reconciliation_not_configured");
  const settings=await worker("context"),catalog=catalogFrom(settings.catalog);
  if(settings.workerEnabled!==true||!catalog||!HASH.test(settings.catalogHash??""))throw Error("reconciliation_not_ready");
- const deadline=clock()+45000,counts={scannedPages:0,notifications:0,receipts:0,consumedPasses:0,failures:0};
+ const deadline=clock()+45000,counts={scannedPages:0,notifications:0,quarantinedNotifications:0,receipts:0,consumedPasses:0,failures:0};
  let scan:any;
  try{
   scan=await worker("scan_claim");
@@ -50,9 +50,29 @@ export async function runReconciliation(runtime:Runtime){
     const productId=message.kind==="one_time"?PRODUCTS.three_day:Array.isArray(body?.lineItems)&&body.lineItems.length===1?body.lineItems[0]?.productId:null;
     const binding=providerAccount(body,productId)?.binding;
     const mode=body?.testPurchase!=null||body?.testPurchaseContext!=null?"test":"production";
-    if(!planFor(productId)||!HASH.test(binding??"")||(mode==="test"&&runtime.env("GOOGLE_PLAY_TEST_MODE")!=="true"))throw Error("unapproved_notification_receipt");
-    const owner=await worker("resolve",{accountBinding:binding,tokenHash:await sha256(token),productId,mode});
+    if(!planFor(productId)||!HASH.test(binding??""))throw Error("unapproved_notification_receipt");
+    // A provider-validated test marker alone cannot admit a new purchase after
+    // approval closes. Existing receipts are identified by the exact token,
+    // owner, product and encrypted token, never just an old account binding.
+    const evidence=assessReceipt(body,productId,binding!,catalog,clock());
+    if(evidence.decision==="denied"||evidence.environment!==mode)throw Error("invalid_notification_receipt");
+    const resolution={accountBinding:binding,tokenHash:await sha256(token),productId,mode,testModeEnabled:runtime.env("GOOGLE_PLAY_TEST_MODE")==="true"};
+    const owner=await worker("resolve",resolution);
+    if(mode==="test"&&owner.ok===false&&owner.reason==="test_intake_closed"){
+     // This is retained for review, not acknowledged as processed payment
+     // evidence. SQL rechecks the lease and closure, including a concurrent
+     // receipt admission, before removing it from the automatic retry queue.
+     const review=await worker("notification_review",{...resolution,testModeEnabled:runtime.env("GOOGLE_PLAY_TEST_MODE")==="true",subscription:j.subscription,id:j.id,leaseId:j.leaseId,observedAt:evidence.observedAt});
+     if(review.ok!==true||review.status!=="manual_review")throw Error("notification_review_not_committed");
+     counts.quarantinedNotifications++;continue;
+    }
     if(owner.ok!==true||!UUID.test(owner.userId??"")||await accountBinding(owner.userId,runtime.secret)!==binding)throw Error("notification_owner_unresolved");
+    if(mode==="test"){
+     if(owner.maintenance===true){
+      const stored=assertToken(await vault.open(owner.envelope,tokenAAD(resolution.tokenHash,owner.userId,productId,mode)));
+      if(stored!==token)throw Error("notification_token_mismatch");
+     }else if(runtime.env("GOOGLE_PLAY_TEST_MODE")!=="true")throw Error("test_intake_closed");
+    }
     const result=await verifyPurchase(runtime,runtime.billing(owner.userId),{userId:owner.userId,productId,token,catalog,catalogHash:settings.catalogHash,mode,worker:true});
     completed=result.http===200||result.body.reason==="receipt_suppressed";
    }
@@ -65,7 +85,7 @@ export async function runReconciliation(runtime:Runtime){
   for(const item of due.purchases){
    if(clock()>=deadline)break;
    try{
-    if(!UUID.test(item.userId??"")||!HASH.test(item.tokenHash??"")||!planFor(item.productId)||!["production","test"].includes(item.mode)||(item.mode==="test"&&runtime.env("GOOGLE_PLAY_TEST_MODE")!=="true"))throw Error("invalid_due_receipt");
+    if(!UUID.test(item.userId??"")||!HASH.test(item.tokenHash??"")||!planFor(item.productId)||!["production","test"].includes(item.mode)||(item.mode==="test"&&item.maintenance!==true))throw Error("invalid_due_receipt");
     const token=assertToken(await vault.open(item.envelope,tokenAAD(item.tokenHash,item.userId,item.productId,item.mode)));
     if(await sha256(token)!==item.tokenHash)throw Error("token_fingerprint_mismatch");
     const args={userId:item.userId,token,catalog,catalogHash:settings.catalogHash,mode:item.mode as "production"|"test"};

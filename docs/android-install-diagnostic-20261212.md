@@ -1,30 +1,53 @@
 # Android Play installation diagnostic — 12 December 2026
 
-Status: installation of internal release 10004 remains blocked on the owner's
-Apple M4 / 16 GB ARM64 AVD. Tester enrollment is confirmed. The device reports
-that it is not Play Protect certified. The owner's SDK Manager screenshot now
-confirms **API 37.0 Google Play ARM64 system image revision 8, Installed**.
-The owner's follow-up still shows an uncertified device, and **Fix device issue**
-failed with a recommendation to install system updates. A new API 37.2 Google
-Play ARM64 AVD is the next controlled comparison; it has not yet been created or
-verified. This record does not establish a single cause for the installation error.
+Status: internal release **10004 was successfully installed from Google Play**
+on a new **API 37.2 Google Play ARM64 AVD**, running on the owner's Apple M4 /
+16 GB computer. The app opened its home page and the existing ordinary app QA
+account signed in. Membership prices are displayed, but the license-test window
+remains closed and no purchase has been made. The new AVD's Play Protect
+certification status has not been separately observed.
 
-## Verified evidence
+## Current acceptance checkpoint
+
+The owner's installation and app screenshots establish the following results.
+
+| Check | Observed result |
+| --- | --- |
+| Installed version | `versionCode=10004`; `versionName=1.0.0-license-test` |
+| Installer | `installerPackageName=com.android.vending` |
+| Installed SDK values | `minSdk=32`; `targetSdk=37`. The difference from the uploaded AAB's minimum API 26 is recorded below. |
+| App startup | ViralQuiz opened its home page in the new API 37.2 AVD. |
+| App authentication | Normal sign-in with the existing ordinary QA app account completed. This is separate from the Google account used for Play tester enrollment. |
+| Membership catalog | The page displays monthly **$9.99** and annual **$79.99**, supplied by Google Play `ProductDetails`; no native membership price fallback is used. The screenshot alone does not identify the currency code or a test payment instrument. |
+| Purchase availability | **Continue with Google Play** is disabled. The test window and backend purchase gates remain closed; no real license-test transaction has occurred. |
+| New AVD certification | Not separately checked or evidenced. Successful installation is not recorded as a certification check. |
+
+Build 10004 displays: **Purchases are not available in this build. You can still
+sign in and check any existing membership.** This is a generic unavailable
+message, not proof that the compiled license-test flag is off. The native
+[product query](../mobile/native/android/ViralQuizBillingPlugin.java) supplies
+the formatted prices; the [membership page](../mobile/native/web/native-plans.js)
+uses the combined native and backend availability result to disable purchasing.
+Catalog display is not evidence of an enabled test window or a completed payment.
+
+## Earlier failed environment: retained evidence
 
 These observations come from live Play Console and Play website checks, the
-owner's AVD screenshots, and the retained final signed bundle.
+owner's earlier API 37.0 AVD screenshots, and the retained final signed bundle.
+They describe the earlier installation failure, which is no longer the current
+blocker after installation on the new AVD.
 
 | Check | Observed result |
 | --- | --- |
 | Internal release | Version 10004 is **Active** and **Available to internal testers**. See the [release record](android-internal-10004-20261211.md). |
 | Tester eligibility | The existing selected list has one member, the existing owner license-test account. Under that account, the invitation page explicitly showed **You're a tester**. |
 | Installation page | The invitation's **Download test app** link opened `com.playviralquiz.mobile (unreviewed)` with an **Install** button, alongside **This app is not available for your device**. The install dialog showed **No eligible devices for app install**. |
-| Registered device | Play Library & devices lists one **Google sdk_gphone64_arm64**, with **Show in menus** enabled. Registration alone has not established app-install eligibility. |
-| AVD certification | The owner explicitly observed **Device is not certified** in Play Store. |
-| Installed system image | The 02:06 screenshot on 12 December (Australia/Perth) shows **Google Play ARM 64 v8a System Image**, API **37.0**, Revision **8**, Status **Installed**. The separate 16 KB variant is **Not installed**. |
+| Registered device | At that checkpoint, Play Library & devices listed one **Google sdk_gphone64_arm64**, with **Show in menus** enabled. Registration alone did not establish app-install eligibility. |
+| Earlier AVD certification | The owner explicitly observed **Device is not certified** in Play Store. |
+| Installed system image | The owner's SDK Manager screenshot on 12 December shows **Google Play ARM 64 v8a System Image**, API **37.0**, Revision **8**, Status **Installed**. The separate 16 KB variant is **Not installed**. |
 | Certification follow-up | Following the cold-boot instructions, the 02:12 screenshot still shows **Device is not certified**. The 02:13 **Fix device issue** result says **Couldn't fix device certification issue** and recommends checking for and installing the latest system updates. It does not identify an outdated Emulator binary or Play services version. |
 | App distribution setting | Play Console **Store listing device checks** is **off**. |
-| Native Play Store symptom | The owner encountered **Item not found**. Successful Play installation and a real license-test transaction remain unverified. |
+| Native Play Store symptom | The owner encountered **Item not found** in the earlier environment. Installation subsequently succeeded on the new API 37.2 AVD; a license-test transaction remains pending. |
 
 ## Exact 10004 bundle inspection
 
@@ -52,8 +75,24 @@ actual release APK by `apkanalyzer`.
 
 No explicit bundle hardware or SDK restriction was found that explains exclusion
 of this ARM64 phone AVD. This result does not certify the device or prove that
-Play must offer installation. It provides no basis for changing the release or
-issuing a replacement build at this stage.
+Play must offer installation. The same published release subsequently installed
+on the new AVD; this investigation provides no basis for replacing the build to
+resolve the earlier installation failure.
+
+## Installed minimum SDK: non-blocking distribution difference
+
+The uploaded AAB and retained CI release manifest declare minimum API **26**,
+while the owner's report for the Play-installed app shows minimum API **32**
+and target API **37**. Both observations are retained; the exact distribution
+transformation has not been attributed conclusively.
+
+The AAB records bundletool **1.18.3**. Google's
+[release notes for that version](https://github.com/google/bundletool/releases/tag/1.18.3)
+describe default sparse-resource encoding for SDK 32 and above, providing a
+possible APK-variant explanation. This is a diagnostic lead, not proof of the
+installed APK's transformation or an attribution to automatic protection.
+Installation, startup and normal QA sign-in have succeeded, so this difference
+does not reopen the installation blocker.
 
 ## Older-image hypothesis checked; cause remains open
 
@@ -68,26 +107,22 @@ The subsequent SDK Manager screenshot confirms revision **8** is installed for
 the Google Play ARM64 API 37.0 image. The image meets the documented patch
 threshold; this evidence does not support blaming an installed revision below
 5. The running AVD's selected image path has not been independently inspected.
-The owner's follow-up still reports an uncertified device. The general system
-update recommendation from the repair dialog does not establish which component
-caused the failure. Neither the root cause of **Item not found** nor a
+The owner's follow-up for the earlier AVD still reported an uncertified device.
+The general system update recommendation from the repair dialog does not
+establish which component caused the failure. Neither the root cause of **Item not found** nor a
 propagation-delay diagnosis is established.
 
-## Next verification
+The controlled comparison with a new API 37.2 Google Play ARM64 AVD has now
+succeeded in installing and opening the app. The earlier SDK Manager screenshot
+showed the API 37.2 revision 7 image as **Not installed**; it is not evidence of
+the new AVD's final installed revision. Read **Revision** together with **Status**
+if checking an image again. No claim is made that a particular image revision
+fixed the failure or that the earlier certification symptom was its sole cause.
 
-1. Check **SDK Manager > SDK Tools > Android Emulator** and install an available
-   stable update. Preserve the existing AVD. Google's
-   [Android 17 QPR2 setup](https://developer.android.com/about/versions/17/qpr2/get)
-   documents updating the Emulator and creating an API 37.2 AVD.
-2. Create one separate Phone AVD with a Google Play badge, **API 37.2**, **Google
-   Play Store**, and the **ARM64** system image. The owner's SDK Manager screenshot
-   showed **16 KB Page Size Google Play ARM 64 v8a System Image**, API **37.2**,
-   Revision **7**, **Not installed**. This is the specific new image to use for
-   the comparison. No claim is made that revision 7 specifically fixes this case.
-3. Sign into the same existing tester account, read Play Protect certification,
-   and retry the accepted invitation's app-install link once. Record both
-   certification and install eligibility; certification has not been proved to
-   be the sole reason for the earlier install rejection.
-4. If the new environment also fails, preserve those results for the next
-   diagnosis rather than repeatedly recreating the same image. Keep the
-   published 10004, tester membership and backend purchase gates unchanged.
+## Remaining acceptance
+
+The next stage is the separately approved, bounded Google Play license test.
+Confirmation of a test payment instrument, a completed purchase, server-verified
+entitlement, restore and protected-content access remain pending. Price display
+and successful login do not satisfy those checks. No test window was opened by
+this diagnostic work; production purchases remain disabled.
