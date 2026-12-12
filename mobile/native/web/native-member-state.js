@@ -39,7 +39,7 @@
  }
  function read(){
   if(owner&&!same(owner,session())){invalidate(session()?'checking':'signed-out');schedule();}
-  else if(status==='active'&&Date.now()-checkedAt>=maxAge){invalidate('checking');schedule();}
+  else if((status==='active'||(shared&&status==='free'))&&Date.now()-checkedAt>=maxAge){invalidate('checking');schedule();}
   return view();
  }
  function current(task){
@@ -89,6 +89,7 @@
    // native-login asks us to refresh as soon as that account becomes visible.
    const account=doc?.getElementById?.('account');
    if(account?.classList.contains('hidden')){owner=expected;checkedAt=0;complete('checking');return;}
+   if(root.navigator?.onLine===false){complete('unavailable');return;}
    const cached=shared&&!task.purchaseRefresh&&!task.force?loadCache():null;
    if(cached){owner=expected;checkedAt=cached.at;task.acceptingProgress=false;publish(cached.status);return;}
    const keep=(status==='active'||(shared&&status==='free'))&&same(owner,expected)&&Date.now()-checkedAt<maxAge;
@@ -149,7 +150,7 @@
   // Subsequent same-generation progress is drained by that check, not restarted.
   invalidate(session()?'checking':'signed-out',true);if(visible())void refresh(true);
  }
- root.VQNativeMemberState=Object.freeze({read,refresh});
+ root.VQNativeMemberState=Object.freeze({read,refresh,refreshAuthoritative:()=>refresh(false,true)});
  root.addEventListener?.('vq:native-session-changed',event=>{
   const cleared=event.detail?.reason==='cleared';
   if(cleared||event.detail?.reason==='saved')forgetCache();
@@ -169,7 +170,7 @@
   if(doc.visibilityState==='hidden'){wasHidden=true;invalidate('checking');return;}
   if(wasHidden){wasHidden=false;invalidate('checking');void refresh();}
  });
- root.setInterval?.(()=>{if(visible())void refresh();},shared?SHARED_AGE:POLL);
+ root.setInterval?.(()=>{if(visible())void refresh(false,shared);},shared?SHARED_AGE:POLL);
  if(doc?.readyState==='loading')doc.addEventListener('DOMContentLoaded',()=>{void refresh();},{once:true});
  else void refresh();
 })(typeof window!=='undefined'?window:globalThis);
