@@ -26,7 +26,7 @@ class MobileScaffoldTests(unittest.TestCase):
         self.assertFalse(module.STORE_RELEASE_READY)
 
     def test_native_billing_and_password_runtime_contracts(self):
-        for script in ("native_billing_runtime_test.cjs", "native_plans_runtime_test.cjs", "native_login_runtime_test.cjs", "native_public_data_test.cjs", "native_session_runtime_test.cjs", "member_session_persistence_test.cjs", "native_member_state_test.cjs"):
+        for script in ("native_billing_runtime_test.cjs", "native_membership_recovery_test.cjs", "native_plans_runtime_test.cjs", "native_login_runtime_test.cjs", "native_public_data_test.cjs", "native_session_runtime_test.cjs", "member_session_persistence_test.cjs", "native_member_state_test.cjs"):
             result=subprocess.run(["node",str(ROOT/"tests"/script)],capture_output=True,text=True)
             self.assertEqual(result.returncode,0,result.stdout+result.stderr)
 

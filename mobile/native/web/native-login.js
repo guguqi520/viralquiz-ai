@@ -34,7 +34,9 @@
   }catch{status.textContent=native.message('passwordFailed');}
   finally{input.value='';working=false;submit.disabled=false;toggle.disabled=false;busy(false);}
  };
- window.addEventListener('vq:native-purchase-checked',()=>{if(token)void refreshMembership();});
+ // The shared member controller already consumes receipt progress. Do not
+ // start a second legacy membership request for every restored receipt.
+ window.addEventListener('vq:native-purchase-checked',()=>{if(token&&!window.VQNativeMemberState)void refreshMembership();});
  const account=document.getElementById('account');
  if(account&&typeof MutationObserver==='function')new MutationObserver(()=>{
   if(!account.classList.contains('hidden')){void native.refreshOwned();void window.VQNativeMemberState?.refresh();}
@@ -48,6 +50,9 @@
  };}
  document.getElementById('refresh-membership').onclick=async()=>{
   if(!token)return;const button=document.getElementById('refresh-membership');button.disabled=true;
-  try{await native.controller?.restore();}catch{}finally{await refreshMembership();await window.VQNativeMemberState?.refresh();}
+  try{await native.controller?.restore();}catch{}finally{
+   try{if(window.VQNativeMemberState)await window.VQNativeMemberState.refresh();else await refreshMembership();}
+   finally{button.disabled=false;}
+  }
  };
 })();

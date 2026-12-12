@@ -155,7 +155,7 @@ const purchase=(state='purchased')=>({productId:billing.PRODUCTS.monthly,purchas
  const native=await membership.read(async()=>{if(++reads===1)throw Error('stale');return {ok:true};},async()=>{restores++;return {verifiedRequests:1,entitlementGranted:false};});
  assert.equal(native.ok,true);assert.equal(reads,2);assert.equal(restores,1);cases++;
  reads=0;await assert.rejects(membership.read(async()=>{reads++;throw Error('server_denied');},async()=>({active:true})),/server_denied/);assert.equal(reads,2);cases++;
- reads=0;await assert.rejects(membership.read(async()=>{reads++;throw Error('server_denied');},async()=>{throw Error('restore_failed');}),/server_denied/);assert.equal(reads,1);cases++;
+ reads=0;await assert.rejects(membership.read(async()=>{reads++;throw Error('server_denied');},async()=>{throw Error('restore_failed');}),/server_denied/);assert.equal(reads,2);cases++;
  await assert.rejects(membership.read(async()=>{throw Error('server_denied');},()=>new Promise(()=>{}),{timeoutMs:5}),/server_denied/);cases++;
  console.log(JSON.stringify({nativeBillingCases:cases,completeLocales:expectedLocales.length,clientGrants:0}));
 })().catch(error=>{console.error(error);process.exitCode=1;});

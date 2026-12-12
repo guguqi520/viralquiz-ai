@@ -37,7 +37,30 @@
   }catch{return null;}
  }
  function blockPurchaseLink(value){return routeLink(value)===null;}
- root.VQNative=Object.freeze({message,session,link,controller,plugin,manage,blockPurchaseLink,routeLink,refreshOwned,readMembership:read=>root.VQNativeMembership.read(read,plugin&&controller?()=>controller.restore():null)});
+ async function readMembership(read){
+  let pageActive=true,notifyScope=null;
+  const leave=()=>{pageActive=false;void notifyScope?.();};
+  root.addEventListener?.('pagehide',leave);
+  try{
+   if(root.VQNativeSession)await root.VQNativeSession.ready;
+   if(!pageActive)throw Error('page_changed');
+   return await root.VQNativeMembership.read(read,plugin&&controller?()=>controller.restore():null,{
+    scope:()=>pageActive?(root.VQNativeSession&&Object.hasOwn(root.VQNativeSession,'identityScope')?
+     root.VQNativeSession.identityScope:session()):null,
+    subscribe:notify=>{
+     notifyScope=notify;const progress=()=>{void notify();};
+     root.addEventListener?.('vq:native-purchase-checked',progress);
+     root.addEventListener?.('vq:native-session-changed',progress);
+     return ()=>{
+      notifyScope=null;
+      root.removeEventListener?.('vq:native-purchase-checked',progress);
+      root.removeEventListener?.('vq:native-session-changed',progress);
+     };
+    }
+   });
+  }finally{root.removeEventListener?.('pagehide',leave);}
+ }
+ root.VQNative=Object.freeze({message,session,link,controller,plugin,manage,blockPurchaseLink,routeLink,refreshOwned,readMembership});
  if(!root.document)return;
  function applyNativeCopy(){
   root.document.querySelectorAll('[data-native]').forEach(node=>{node.textContent=message(node.dataset.native);});
