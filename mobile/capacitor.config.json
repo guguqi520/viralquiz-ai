@@ -9,6 +9,7 @@
     "cleartext": false
   },
   "android": {
+    "loggingBehavior": "none",
     "allowMixedContent": false,
     "webContentsDebuggingEnabled": false
   },
