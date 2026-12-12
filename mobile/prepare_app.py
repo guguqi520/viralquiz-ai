@@ -31,6 +31,8 @@ EXCLUDE = {
     "premium-preview.html", "sponsor.html",
     "share-adult.html", "ads.txt", "CNAME", "robots.txt", "sitemap.xml",
     "pwa-install.js",
+    # Public hosting for the approved social Reel; not an in-app asset.
+    "social-p01-percentage-swap-20261212.mp4",
 }
 # Optional social presentation is introduced on iOS first. Keep it distinct
 # from private/admin/payment exclusions, which also apply to iOS packages.
