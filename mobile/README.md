@@ -16,9 +16,10 @@ test context on the same binary. Production server activation still requires
 the reviewed catalog, receipt verification, lifecycle handling, signing and
 device evidence. A license-test build cannot enable production checkout.
 
-An APK build or unsigned AAB is development evidence. Version 10012 is already
-available to internal testers, as recorded in
-[`android-parallel-checkpoint-20261212.md`](../docs/android-parallel-checkpoint-20261212.md).
+An APK build or unsigned AAB is development evidence. Version 10013 is already
+available to internal testers, with owner-confirmed layout, reopening and Restore
+recorded in
+[`android-10013-owner-acceptance-20261212.md`](../docs/android-10013-owner-acceptance-20261212.md).
 That internal release does not establish a completed paid journey or production
 approval. Premium, native purchases and their acceptance tests still need to be
 completed before a production release.
@@ -194,7 +195,7 @@ placed in the web bundle.
 
 The signing workflow still requires `SIGN_REVIEWED_BUNDLE`. Select the exact
 reviewed main revision and an unused Play version code greater than all previous
-uploads. Version 10012 is already on the internal track; neither workflow assumes
+uploads. Version 10013 is already on the internal track; neither workflow assumes
 an old default version is available. A signed license-test candidate continues to
 require the server's approved test account and catalog. Signing alone does not
 prove Play installation, completed billing tests, or permission to publish.

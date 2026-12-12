@@ -5,7 +5,15 @@ launch notes. Historical screenshot times follow their supplied labels. It is a
 status record, not permission to reopen a test window, charge customers, or
 publish another build.
 
-## Current internal testing release
+## Latest checkpoint
+
+Version **10013 / 1.0.0** is now available internally. The owner confirmed
+normal layout, reopening and Restore, and the ledger retained the original
+three-day order and period. A Production candidate has been saved but not sent
+for review. See the [10013 acceptance and production preparation checkpoint](android-10013-owner-acceptance-20261212.md)
+for the current state. The 10012 observations below remain historical evidence.
+
+## Historical 10012 internal testing release
 
 The separately authorized **10012** upload and **Save / Publish** steps are
 complete. The release owner reported the final Console read-back:

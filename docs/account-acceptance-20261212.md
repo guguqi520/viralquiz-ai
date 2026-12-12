@@ -1,6 +1,7 @@
 # Account and privacy acceptance for Android launch
 
-Prepared on 12 December 2026. This document distinguishes isolated contracts,
+Updated on 12 December 2026 after the strict Android acceptance retry. This
+document distinguishes isolated contracts,
 the ordinary-account Android workflow, and destructive disposable-account
 acceptance. Adding a test to source does not mean its device run passed.
 
@@ -70,12 +71,29 @@ and content, and remains available after entitlement expiry:
 `tests/premium_training_db_fixture.sql` and
 `tests/premium_training_units_db_fixture.sql`.
 
-At preparation time these additions have local contract validation only. A
-fresh Android workflow run on the integrated commit is still required for
-the new two-process test. Prior 10012 free-state/device observations do not
-prove the new age-control, process-restart or restore checks. The emulator lane
-does not test a Play-installed signed build, a real Play receipt, purchase,
-refund, renewal, or restoration of a paid subscription.
+The integrated two-process test has now passed with `require_premium=true`:
+[run 48982225890, attempt 2, job 150664136600](https://github.com/guguqi520/viralquiz-ai/actions/runs/48982225890/job/150664136600),
+using source `a152b92a4d9d10c5223c09115e3946d5009815b8`. All 18 job steps
+completed successfully. The curated aggregate JUnit reports no failures,
+errors or skipped tests; the receipt confirms normal ordinary-account login,
+five free questions, real Premium access, English/Chinese training, a different
+process after restart, stored-session restoration, matching membership
+presentation, a fresh read after manual status refresh, unsaved profile checks,
+training-clear cancellation and normal UI sign-out.
+
+The new artifact is `16620359920`, created at `2026-12-12T14:23:32Z`, with ZIP
+SHA-256 `dea2402d0e8253cdea1a88a702e82f4e79476ab79bd12d2cf122882a161ace77`.
+The first attempt's `VQ_QA_COLD_MEMBER_UNAVAILABLE` failure remains historical
+evidence. The retry followed the deployed Premium category-query optimization;
+it did not relax the required membership assertion or change entitlement.
+
+This is Android emulator debug instrumentation. Its receipt still records
+zero age/marketing writes and zero training-reset requests, and explicitly
+does not claim a Play-installed signed build, a real Play receipt, purchase,
+refund, renewal or restoration of a paid subscription. Separately, the owner
+reported that the installed 10013 build's layout, reopening and Restore worked
+normally. That device report does not change the emulator receipt's scope or
+complete the live age-persistence, data-erasure or account-deletion checks.
 
 ## Isolated live fixture required for mutation acceptance
 
@@ -107,6 +125,37 @@ before/after counts for this UUID only, confirm the UI's exact
 `RESET_MY_TRAINING` action once, and prove other fixture accounts, the public
 content bank, Auth identity and membership state remain intact. Do not restore
 real history by inserting guessed rows.
+
+### Live fixture checkpoint on 12 December 2026
+
+A fresh read-only check of the existing, privately allowlisted fixture found
+exactly one matching Auth account. It remains email-unconfirmed, has never
+signed in, is nonanonymous with the ordinary authenticated role, and has no
+editor/admin flag, reviewer assignment or shared entitlement. The query was
+restricted to that exact fixture; it did not enumerate unrelated accounts.
+
+Its profile, gameplay, consent, training sessions/items/review queue, training
+rate records, deletion requests/rate records, Stripe live membership periods
+and test purchase events, Play purchases/orders/account bindings, and Play
+test-account/access assignments are all zero. Thus it remains isolated from
+the existing owner and purchase-test accounts, but it has no nonempty training
+history whose erasure could be demonstrated.
+
+The only Gmail lookup used the exact controlled alias and a narrow time window
+around the original OTP request. It still returned `UNAUTHORIZED` with
+an explicit reconnection requirement. The connector's recovery request was
+issued; authentication has not been bypassed. No new OTP, password, credential,
+marketing subscription or outgoing email was created during this recheck, and
+no account or production gate was changed.
+
+Live profile saves and reversible deletion-intake checks cannot proceed until
+the ordinary product login is completed through the restored authorized email
+channel. After confirmation, the fixture can exercise age persistence while
+keeping marketing false. A nonempty training-erasure test additionally needs
+an approved way to create fixture training history without granting artificial
+membership or changing production access rules. Permanent reset/deletion and
+completion-notice steps were not executed in this follow-up. These pending
+items must not be marked passed because the non-destructive Android run passed.
 
 ## Deletion request: deployment is established; fulfillment is separate
 
