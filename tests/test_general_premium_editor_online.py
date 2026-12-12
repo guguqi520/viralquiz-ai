@@ -31,7 +31,7 @@ class PremiumOnlineEditorTests(unittest.TestCase):
         self.assertIn('content="noindex,nofollow,noarchive"',self.html)
         self.assertIn('script-src \'self\'',self.html)
         self.assertIn('connect-src https://trfnodkchvztuomvvtkm.supabase.co',self.html)
-        self.assertIn('src="premium-editor.js"',self.html)
+        self.assertRegex(self.html, r'src="premium-editor\.js\?v=[A-Za-z0-9_-]+"')
         for forbidden in ("service_role", "sb_secret_", "SUPABASE_DB_URL",
                           "questions.json", "private-candidates", "adult-questions"):
             self.assertNotIn(forbidden,self.html)
