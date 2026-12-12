@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "status": "ALL_PRODUCTS_CREATED_DRAFT_NOT_LIVE",
-  "review_date": "2026-12-11",
+  "status": "INTERNAL_TESTING_10007_APPROVED_FOLLOWUP_TESTS_IN_PROGRESS_PRODUCTION_DISABLED",
+  "review_date": "2026-12-12",
   "application_id": "com.playviralquiz.mobile",
   "operator": "ROLY-POLIES PTY LTD",
   "default_language": "en-US",
@@ -515,5 +515,213 @@
       }
     },
     "additional_requirements": "Real Console identifiers, reviewed catalog hash and separate test/release approvals. Purchases remain behind existing gates."
+  },
+  "historical_console_state_notice": "reported_console_state preserves the original 2026-12-11 setup snapshot. For the latest verified release and acceptance state use current_evidence and docs/android-internal-10007-20261212.md.",
+  "current_evidence": {
+    "record": "../../docs/android-internal-10007-20261212.md",
+    "latest_internal_version_code": 10007,
+    "latest_internal_version_name": "1.0.0-license-test",
+    "latest_internal_release_name": "1.0.0-license-test (10007) - Stay signed in",
+    "latest_internal_source_commit": "e2ddae0889dd1585cae4b61bcf46651ed47d3675",
+    "latest_internal_aab_sha256": "de50f04237a6ac8f0cbd306b59c69e3551b2ef665e3d342f0784c19a7a97c668",
+    "availability": "Available to internal testers",
+    "review_status": "Not reviewed",
+    "production_enabled": false,
+    "license_tester_configured": true,
+    "service_accounts_api_access_rtdn_and_scheduler_verified": true,
+    "registered_product_options_last_verified_status": "ACTIVE",
+    "monthly_initial_test_purchase_verified": true,
+    "monthly_test_renewals_observed": 6,
+    "natural_test_subscription_expiry_revocation_verified": true,
+    "same_device_reopen_keeps_login": "USER_CONFIRMED_AFTER_10007_INSTRUCTIONS",
+    "positive_restore_verified": false,
+    "cancellation_with_remaining_access_verified": false,
+    "refund_revocation_verified": false,
+    "annual_purchase_verified": false,
+    "three_day_pass_verified": false,
+    "expired_window_cleanup": {
+      "committed_at_utc": "2026-12-12T06:43:01.911271Z",
+      "readback_at_utc": "2026-12-12T06:43:12.237635Z",
+      "test_enabled": false,
+      "test_access_enabled": false,
+      "worker_enabled": true,
+      "original_history_preserved": true,
+      "subsequent_healthy_scheduler_completion": "2026-12-12T06:43:03.783616Z"
+    },
+    "store_listing": {
+      "status": "Ready to send for review",
+      "submitted": false,
+      "phone_screenshots": 18,
+      "locales": {
+        "en-US": 3,
+        "zh-CN": 3,
+        "fr-FR": 2,
+        "de-DE": 3,
+        "ja-JP": 3,
+        "pt-BR": 2,
+        "es-ES": 2
+      },
+      "dimensions": [
+        1080,
+        2400
+      ],
+      "format": "24-bit RGB PNG",
+      "source": "Actual Android emulator screenshots from the tested tree matching 10007; lossless RGB format conversion only.",
+      "ai_declared_assets": [
+        "feature_graphic",
+        "en-US_home",
+        "zh-CN_home",
+        "de-DE_home",
+        "ja-JP_home"
+      ],
+      "ai_declaration_saved": true
+    },
+    "console_setup_tasks_complete": 8,
+    "console_setup_tasks_total": 12,
+    "remaining_console_tasks": [
+      "Sign-in details",
+      "Target audience",
+      "Data safety",
+      "Trader status"
+    ],
+    "payout_readiness": "NOT_REVALIDATED",
+    "note": "The original test window was closed at 06:43 UTC and its history preserved. A separately approved same-tester follow-up was activated at 07:02 UTC; no new annual purchase was observed in the independent 07:02:23 UTC readback. No production activation or public review submission is claimed.",
+    "followup_test_window": {
+      "approved": true,
+      "same_original_tester_only": true,
+      "started_at_utc": "2026-12-12T07:02:06.422764Z",
+      "expires_at_utc": "2026-12-12T09:02:06.422764Z",
+      "duration_seconds": 7200,
+      "independent_readback_at_utc": "2026-12-12T07:02:23.939179Z",
+      "production_enabled": false,
+      "test_enabled": true,
+      "test_access_enabled": true,
+      "worker_enabled": true,
+      "target_approval_current": true,
+      "target_purchase_ready": true,
+      "other_approved_users": 0,
+      "shared_membership": false,
+      "legacy_current_slot_rows": 1,
+      "per_run_history_rows": 2,
+      "prior_access_history_unchanged": true,
+      "purchase_count": 1,
+      "order_count": 7,
+      "maintenance_healthy": true,
+      "annual_purchase_observed": false,
+      "authorized_operational_scope": [
+        "annual test purchase",
+        "in-app restore",
+        "subscription cancellation",
+        "refund and revoke only a newly created test order"
+      ],
+      "maximum_initiated_annual_test_purchases": 2,
+      "payment_instrument": "Google Play license-test instrument only; no real charges",
+      "database_enforces_annual_product_or_count_limit": false,
+      "automatic_extension_authorized": false,
+      "activation_sql_sha256": "fe3e1ad4d09edf13b92dfd95b9f41b01152ec8d012ebbda0c2b2dcaed9c8e59c"
+    },
+    "iarc_current_checkpoint": {
+      "terms_approved_by_user": true,
+      "terms_accepted": true,
+      "questionnaire_status": "COMPLETED_AND_SAVED",
+      "questionnaire_url": "https://play.google.com/console/u/1/developers/5029281732752181477/app/4972601771025307645/app-content/content-rating-iarc-questionnaire?source=dashboard",
+      "category": "Game",
+      "save_confirmation": "Change saved. Send for review in Publishing overview.",
+      "later_prompt_response": "Not now",
+      "app_review_submitted": false,
+      "declarations": {
+        "violence_or_fear": false,
+        "sexuality": false,
+        "gambling": false,
+        "offensive_language": false,
+        "crude_humour": false,
+        "ordinary_premium_digital_goods": true,
+        "paid_random_items": false,
+        "trading": false,
+        "cash_rewards": false,
+        "nft": false,
+        "miscellaneous_all_no": true,
+        "native_user_communications": false,
+        "precise_location_sharing": false,
+        "extremism": false,
+        "crime_techniques": false,
+        "alcohol": {
+          "kind": "Reference",
+          "frequency": "Rarely",
+          "lexical_option": "CIDER",
+          "public_question_id": "ai-3b6f21064e08c03471b4",
+          "daily_question_id": "fq-auto-46a202ab19370cc4143366d30e89848d",
+          "drinking_depiction_or_encouragement": false
+        }
+      },
+      "calculated_ratings": [
+        {
+          "region": "Australia",
+          "displayed_rating": "General — very mild themes; in-game purchases"
+        },
+        {
+          "region": "Brazil",
+          "displayed_rating": "14+"
+        },
+        {
+          "region": "North America",
+          "displayed_rating": "Everyone — Alcohol reference"
+        },
+        {
+          "region": "South Korea",
+          "displayed_rating": "15+"
+        },
+        {
+          "region": "Taiwan",
+          "displayed_rating": "Parental guidance 15"
+        },
+        {
+          "region": "Saudi Arabia",
+          "displayed_rating": "12"
+        },
+        {
+          "region": "Indonesia",
+          "displayed_rating": "13+"
+        },
+        {
+          "region": "Europe",
+          "displayed_rating": "PEGI 3"
+        },
+        {
+          "region": "Germany",
+          "displayed_rating": "All ages"
+        },
+        {
+          "region": "Rest of world",
+          "displayed_rating": "3+"
+        },
+        {
+          "region": "Russia",
+          "displayed_rating": "3+"
+        }
+      ],
+      "final_calculated_ratings_recorded": true,
+      "interpretation": "A rare lexical alcohol reference affects regional classifications; no drinking depiction or encouragement was observed. Intended target audience is separate from calculated IARC ratings."
+    },
+    "iarc_historical_checkpoints": [
+      {
+        "stage": "terms_accepted_questionnaire_in_progress_before_final_save",
+        "terms_approved_by_user": true,
+        "terms_accepted": true,
+        "questionnaire_status": "IN_PROGRESS",
+        "final_rating_claimed": false
+      }
+    ],
+    "target_audience_checkpoint": {
+      "url": "https://play.google.com/console/u/1/developers/5029281732752181477/app/4972601771025307645/app-content/target-audience-content?source=dashboard",
+      "blocked": true,
+      "message": "You must complete the sign-in details section before starting the target audience and content questionnaire",
+      "new_account_or_grant_created": false
+    },
+    "documentation_publication": {
+      "remote_push_status": "BLOCKED_BY_AUTOMATIC_APPROVAL_REVIEW",
+      "additional_evidence_changes_local_only": true,
+      "new_remote_push_pr_or_merge_claimed": false
+    }
   }
 }
