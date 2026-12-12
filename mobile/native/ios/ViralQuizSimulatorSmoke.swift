@@ -77,7 +77,8 @@ enum VQSimulatorSmoke {
     private static func inspect(_ controller: CAPBridgeViewController, page: String, locale: String, home: Bool) async throws -> [String: Any] {
         let script = """
         (()=>{
-          if(!window.VQNative||!window.VQLocale||document.documentElement.dataset.localeReady!=='true'||location.pathname!=='/\(page)'||VQLocale.get()!=='\(locale)'||!document.querySelector('#native-tabbar'))return null;
+          const pathMatches=location.pathname==='/\(page)'||('\(page)'==='index.html'&&\(home ? "true" : "false")&&location.pathname==='/');
+          if(!window.VQNative||!window.VQLocale||document.documentElement.dataset.localeReady!=='true'||!pathMatches||VQLocale.get()!=='\(locale)'||!document.querySelector('#native-tabbar'))return null;
           if(!window.__vqIOSPreviewBridge){window.__vqIOSPreviewBridge='pending';VQNative.plugin?.readiness?.().then(r=>{window.__vqIOSPreviewBridge=r.platform==='apple_storekit2'&&r.purchasesEnabled===false&&r.clientEntitlementGranted===false?'closed':'invalid'}).catch(()=>window.__vqIOSPreviewBridge='invalid');}
           if(window.__vqIOSPreviewBridge==='pending')return null;
           const tabs=[...document.querySelectorAll('#native-tabbar>a')],paths={home:'/index.html',premium:'/plans.html',account:'/member-login.html'};
@@ -119,7 +120,8 @@ enum VQSimulatorSmoke {
             }
             try await Task.sleep(nanoseconds: 250_000_000)
         }
-        throw failure("page_not_ready_\(page)_\(locale)")
+        let observed = (try? await evaluate(controller, "JSON.stringify({pathname:location.pathname,locale:window.VQLocale?.get()||null,locale_ready:document.documentElement.dataset.localeReady||null,tab_count:document.querySelectorAll('#native-tabbar>a').length})")) as? String ?? "unavailable"
+        throw failure("page_not_ready_\(page)_\(locale): \(observed)")
     }
 
     private static func screenshot(_ controller: CAPBridgeViewController, name: String) async throws {
