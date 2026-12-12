@@ -368,3 +368,69 @@ boundary; the historical receipt does not prove why its frame callbacks failed.
 Read-only lifecycle diagnostics distinguish a skipped/cancelled transition, a
 scroll request, its immediate return value and the currently observed offset.
 They stay outside the geometry stability hash and never grant acceptance.
+
+## Post-reset drift and isolated iOS scroll policy — 12 December 2026
+
+Candidate `f739bb490906697eb6c2dedbe3afab4d17544985` was tested as
+`f5ec6c725f04378d4c017de03de1d32f4797f498`, with identical tree
+`ef23be2665f3f25bb08b6a89a29ad8dd2e4e71cb`.
+Its [ordinary preview](https://github.com/guguqi520/viralquiz-ai/actions/runs/48922429808)
+passed the seven initial home inspections, then failed at `memory_back_inspect`.
+The lifecycle receipt now proves that the microtask executed: the single instant
+scroll request returned at zero, followed by an observed scroll of 33 CSS pixels
+and native offset 33.333 points. The header reached 43 window points, outside the
+unchanged 62-point top safe area. Readiness was complete with no blocked predicate;
+the actual original system image confirms clipping. This is post-reset drift,
+not evidence that the reset failed to run. Login and focus checks were not reached.
+
+The source exposes default-scrolling `summary.focus()` in the shared More-back
+handler and root `scroll-behavior:smooth` in the website theme. The next iOS-only
+packaging change adds `ios-home.css` after the shared stylesheet on `index.html`
+only, setting root programmatic scrolling to `auto`. It preserves the single
+guarded return reset, normal user scrolling, the shared shell and every other
+route. Independent before/after packaging comparison found only the homepage
+changed, the one stylesheet added and all other 94 files unchanged. This removes
+a concrete scrolling contributor; neither the receipt nor that comparison proves
+the exact WebKit mechanism or successful runtime repair. Native checks decide it.
+
+The same tested source passed [device archive verification](https://github.com/guguqi520/viralquiz-ai/actions/runs/48922430035)
+and [Apple offline verification](https://github.com/guguqi520/viralquiz-ai/actions/runs/48922429819).
+The [four-home capture](https://github.com/guguqi520/viralquiz-ai/actions/runs/48922429861)
+reached English iPhone JPEG capture, then remained at the English iPad simulator
+identity query long beyond its advertised 180-second command timeout. The visible
+live log's last attempt began at 03:08:58 UTC. Normal cancellation was requested
+at approximately 03:27:48 UTC; the capture step ended cancelled at 03:28:57 and
+the existing `always()` artifact uploader started. The run ended cancelled at
+03:32:48 with no finalized capture artifact; completed-job logs were unavailable.
+The English iPhone progress is therefore live-log evidence only, not a recovered
+image or receipt. No complete four-image result is claimed, and no exact
+operating-system cause is inferred from that boundary. The separate ordinary
+preview artifact and its seven initial images plus failure image remain intact.
+
+[CSS scrolling behavior](https://drafts.csswg.org/css-overflow-3/#scroll-behavior)
+and [HTML focus behavior](https://html.spec.whatwg.org/multipage/interaction.html#dom-focus)
+support this limited policy change. No extra correction loop or weaker safe-area
+acceptance has been introduced.
+
+The English/Simplified Chinese preparation metadata now explicitly labels guided
+practice, checkpoints and skill exercises as requiring paid Premium membership.
+The two planned member screenshots carry the same disclosure. This addresses
+[App Review Guideline 2.3.2](https://developer.apple.com/app-store/review/guidelines/#accurate-metadata)
+without adding a price, purchase capability, new content promise or approved
+screenshot. Six existing metadata tests and the draft validator pass; the packet
+remains `submission_ready=false` and cannot authorize an upload.
+
+The store-capture command wrapper now creates an owned client process session,
+keeps the existing command deadline, and bounds direct-child cleanup to five
+seconds after a timeout or cancellation. It does not use an implicit context
+manager wait or a second output-pipe drain. Only the owned, unreaped process group
+can be signaled; an already-reaped leader cannot authorize a group signal.
+The primary exception and limited stderr survive cleanup errors. Exact simulator
+identity, image, locale, readiness and safe-area acceptance remain unchanged.
+Five new process regressions include a real stuck client and descendant, direct
+child reaping and unrelated-process survival. The integrated local suite passes
+64 Python checks and 10 JavaScript navigation checks; these are not macOS runtime
+acceptance. The workflow retains its 45-minute job limit with a 35-minute capture
+step and five-minute `always()` upload step. Initial process creation and kernel
+stalls are not claimed to have an absolute Python deadline, and the prior missing
+capture artifact is not relabeled as recovered.

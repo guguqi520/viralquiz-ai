@@ -1,14 +1,18 @@
 """Offline boundary checks only; actual images and launch evidence come from macOS CI."""
+import contextlib
+import io
 import json
 import os
 from pathlib import Path
 import plistlib
+import signal
 import struct
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "mobile"))
@@ -573,6 +577,158 @@ class IOSStoreScreenshotTests(unittest.TestCase):
                 self.assertEqual(len([call for call in calls if call[2] == "io"]), 1)
                 self.assertEqual(calls[-2:], [("xcrun", "simctl", "shutdown", DEVICE_ID), ("xcrun", "simctl", "delete", DEVICE_ID)])
                 self.assertEqual(row["simulator_cleanup"], {"shutdown": "completed", "delete": "completed"})
+
+
+@unittest.skipUnless(os.name == "posix", "The capture lane uses POSIX process groups on macOS")
+class IOSCaptureCommandTests(unittest.TestCase):
+    def test_success_and_nonzero_keep_output_contracts_with_bounded_stderr_logging(self):
+        self.assertEqual(capture.run(sys.executable, "-c", "print('  unit-value  ')", timeout=3), "unit-value")
+        code = "import sys; print('stdout-value'); sys.stderr.write('x' * 2500 + 'TAIL'); sys.exit(7)"
+        logged = io.StringIO()
+        with contextlib.redirect_stdout(logged), self.assertRaises(subprocess.CalledProcessError) as caught:
+            capture.run(sys.executable, "-c", code, timeout=3)
+        self.assertEqual(caught.exception.returncode, 7)
+        self.assertEqual(caught.exception.stdout, "stdout-value\n")
+        self.assertEqual(caught.exception.stderr, "x" * 2500 + "TAIL")
+        self.assertEqual(logged.getvalue(), caught.exception.stderr[-2000:] + "\n")
+
+    def test_real_timeout_stops_owned_pipe_holders_reaps_client_and_spares_unrelated_process(self):
+        real_popen = subprocess.Popen
+        sentinel = real_popen([sys.executable, "-c", "import time; time.sleep(30)"],
+                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        clients = []
+        logged = io.StringIO()
+
+        def launch(*args, **kwargs):
+            client = real_popen(*args, **kwargs)
+            clients.append(client)
+            return client
+
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                child_receipt = Path(tmp) / "owned-descendant.json"
+                code = (
+                    "import json, os, signal, subprocess, sys, time\n"
+                    "signal.signal(signal.SIGTERM, signal.SIG_IGN)\n"
+                    "child = subprocess.Popen([sys.executable, '-c', "
+                    "'import signal, time; signal.signal(signal.SIGTERM, signal.SIG_IGN); time.sleep(60)'])\n"
+                    "with open(sys.argv[1], 'w') as output:\n"
+                    "    json.dump({'descendant_pid': child.pid, 'group': os.getpgrp()}, output)\n"
+                    "sys.stderr.write('held-stderr\\n'); sys.stderr.flush()\n"
+                    "time.sleep(60)\n"
+                )
+                started = time.monotonic()
+                with patch.object(capture.subprocess, "Popen", side_effect=launch), \
+                     contextlib.redirect_stdout(logged), self.assertRaises(subprocess.TimeoutExpired):
+                    capture.run(sys.executable, "-c", code, str(child_receipt), timeout=2)
+                elapsed = time.monotonic() - started
+                self.assertLess(elapsed, 2 + capture.COMMAND_CLEANUP_SECONDS + 3)
+                self.assertEqual(len(clients), 1)
+                client = clients[0]
+                receipt = json.loads(child_receipt.read_text())
+                self.assertEqual(receipt["group"], client.pid)
+                self.assertEqual(client.returncode, -signal.SIGKILL)
+                with self.assertRaises(ChildProcessError):
+                    os.waitpid(client.pid, os.WNOHANG)
+                cleanup = json.loads(logged.getvalue().splitlines()[0])["command_cleanup"]
+                self.assertTrue(cleanup["client_reaped"])
+                self.assertEqual(cleanup["group_signal"], "sent")
+                self.assertIn("held-stderr", logged.getvalue())
+                self.assertIsNone(sentinel.poll())
+                # Only the direct child is ours to reap. A terminated orphan
+                # may briefly remain a zombie until its system parent reaps it.
+                # Group signal delivery does not make parent/descendant exit
+                # simultaneous; inspect only this fixture PID with a short bound.
+                terminal_deadline = time.monotonic() + 2
+                status = "not observed"
+                with contextlib.redirect_stdout(io.StringIO()):
+                    while True:
+                        remaining = terminal_deadline - time.monotonic()
+                        self.assertGreater(remaining, 0, "Owned descendant did not become terminal: " + status)
+                        try:
+                            status = capture.run("ps", "-o", "stat=", "-p", str(receipt["descendant_pid"]),
+                                                 timeout=min(0.5, remaining))
+                        except subprocess.CalledProcessError as error:
+                            self.assertEqual(error.returncode, 1)
+                            break
+                        except subprocess.TimeoutExpired:
+                            continue
+                        if not status or status.startswith("Z"):
+                            break
+                        time.sleep(min(0.05, max(0, terminal_deadline - time.monotonic())))
+        finally:
+            for client in clients:
+                if client.returncode is None:
+                    capture.stop_owned_command(client)
+            if sentinel.poll() is None:
+                sentinel.kill()
+            sentinel.wait(timeout=3)
+
+    def test_cleanup_failures_and_unreapable_client_preserve_original_timeout(self):
+        original = subprocess.TimeoutExpired(("unit-client",), 0.1, stderr=b"partial stderr")
+        process = MagicMock(pid=43210, returncode=None)
+        process.communicate.side_effect = original
+        process.kill.side_effect = OSError("unit-only client signal failure")
+        process.wait.side_effect = subprocess.TimeoutExpired(("unit-client",), capture.COMMAND_CLEANUP_SECONDS)
+        process.stdout.close.side_effect = OSError("unit-only pipe error")
+        process.stderr.close.side_effect = KeyboardInterrupt()
+        logged = io.StringIO()
+        with patch.object(capture.subprocess, "Popen", return_value=process) as opened, \
+             patch.object(capture.os, "killpg", side_effect=PermissionError("unit-only group error")) as kill_group, \
+             contextlib.redirect_stdout(logged), self.assertRaises(subprocess.TimeoutExpired) as caught:
+            capture.run("unit-client", timeout=0.1)
+        self.assertIs(caught.exception, original)
+        self.assertTrue(opened.call_args.kwargs["start_new_session"])
+        kill_group.assert_called_once_with(process.pid, signal.SIGKILL)
+        process.poll.assert_not_called()
+        process.communicate.assert_called_once_with(timeout=0.1)
+        process.wait.assert_called_once_with(timeout=capture.COMMAND_CLEANUP_SECONDS)
+        process.stdout.close.assert_called_once()
+        process.stderr.close.assert_called_once()
+        cleanup = json.loads(logged.getvalue().splitlines()[0])["command_cleanup"]
+        self.assertEqual(cleanup["wait"], "TimeoutExpired")
+        self.assertFalse(cleanup["client_reaped"])
+        self.assertEqual(cleanup["stdout_close_error"], "OSError")
+        self.assertEqual(cleanup["stderr_close_error"], "KeyboardInterrupt")
+
+    def test_cancellation_keeps_identical_interrupt_after_owned_cleanup(self):
+        original = KeyboardInterrupt("unit-only cancellation")
+        process = MagicMock(pid=43211, returncode=None)
+        process.communicate.side_effect = original
+
+        def reap(*, timeout):
+            self.assertEqual(timeout, capture.COMMAND_CLEANUP_SECONDS)
+            process.returncode = -signal.SIGKILL
+            return process.returncode
+
+        process.wait.side_effect = reap
+        with patch.object(capture.subprocess, "Popen", return_value=process), \
+             patch.object(capture.os, "killpg") as kill_group, contextlib.redirect_stdout(io.StringIO()), \
+             self.assertRaises(KeyboardInterrupt) as caught:
+            capture.run("unit-client", timeout=0.1)
+        self.assertIs(caught.exception, original)
+        kill_group.assert_called_once_with(process.pid, signal.SIGKILL)
+        process.poll.assert_not_called()
+        process.communicate.assert_called_once_with(timeout=0.1)
+        process.wait.assert_called_once_with(timeout=capture.COMMAND_CLEANUP_SECONDS)
+        process.stdout.close.assert_called_once()
+        process.stderr.close.assert_called_once()
+
+    def test_already_reaped_leader_never_authorizes_a_group_signal(self):
+        original = subprocess.TimeoutExpired(("unit-client",), 0.1)
+        process = MagicMock(pid=43212, returncode=0)
+        process.communicate.side_effect = original
+        with patch.object(capture.subprocess, "Popen", return_value=process), \
+             patch.object(capture.os, "killpg") as kill_group, contextlib.redirect_stdout(io.StringIO()), \
+             self.assertRaises(subprocess.TimeoutExpired) as caught:
+            capture.run("unit-client", timeout=0.1)
+        self.assertIs(caught.exception, original)
+        kill_group.assert_not_called()
+        process.kill.assert_not_called()
+        process.wait.assert_not_called()
+        process.poll.assert_not_called()
+        process.stdout.close.assert_called_once()
+        process.stderr.close.assert_called_once()
 
 
 if __name__ == "__main__":

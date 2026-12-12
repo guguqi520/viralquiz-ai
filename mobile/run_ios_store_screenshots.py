@@ -14,12 +14,14 @@ import os
 from pathlib import Path
 import plistlib
 import re
+import signal
 import struct
 import subprocess
 import time
 import uuid
 
 BUNDLE_ID = "com.playviralquiz.mobile"
+COMMAND_CLEANUP_SECONDS = 5
 LOCALES = {"en": "en-US", "zh-CN": "zh-Hans"}
 SIZES = {"iphone": {(1179, 2556), (1206, 2622)}, "ipad": {(2064, 2752), (2048, 2732)}}
 # Exact ordinary/medium models exclude SE, e, Air, Plus, Max and multi-display devices.
@@ -282,16 +284,78 @@ def launch_output_evidence(output: str, app_id: str) -> dict:
     return {"output_shape": "empty" if not output.strip() else "unrecognized"}
 
 
-def run(*args: str, timeout: int = 180, **kwargs) -> str:
+def command_diagnostic(value: str) -> None:
+    # Logging during failure/cancellation must not replace the primary error.
     try:
-        return subprocess.run(args, check=True, text=True, capture_output=True, timeout=timeout, **kwargs).stdout.strip()
-    except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
-        diagnostic = error.stderr or ""
-        if isinstance(diagnostic, bytes):
-            diagnostic = diagnostic.decode(errors="replace")
-        if diagnostic:
-            print(diagnostic[-2000:], flush=True)
+        print(value, flush=True)
+    except BaseException:
+        pass
+
+
+def stop_owned_command(process: subprocess.Popen) -> dict:
+    """Stop only this client's new process group; reap only its direct child."""
+    result = {"client_pid": process.pid, "wait_timeout_seconds": COMMAND_CLEANUP_SECONDS}
+    # Do not poll before signaling: poll can reap the leader and release its PID.
+    # A completed/reaped leader no longer establishes safe group ownership.
+    if process.returncode is None:
+        try:
+            os.killpg(process.pid, signal.SIGKILL)
+            result["group_signal"] = "sent"
+        except ProcessLookupError:
+            result["group_signal"] = "not_found"
+        except BaseException as error:
+            result["group_signal"] = type(error).__name__
+        if result["group_signal"] != "sent":
+            try:
+                process.kill()
+                result["client_signal"] = "requested"
+            except BaseException as error:
+                result["client_signal"] = type(error).__name__
+        try:
+            process.wait(timeout=COMMAND_CLEANUP_SECONDS)
+            result["wait"] = "completed"
+        except BaseException as error:
+            result["wait"] = type(error).__name__
+    else:
+        result.update(group_signal="skipped_already_reaped", wait="already_reaped")
+    result["client_reaped"] = process.returncode is not None
+    # Do not drain again: a descendant may retain a pipe after the client dies.
+    for name in ("stdout", "stderr"):
+        stream = getattr(process, name, None)
+        if stream is not None:
+            try:
+                stream.close()
+            except BaseException as error:
+                result[name + "_close_error"] = type(error).__name__
+    return result
+
+
+def run(*args: str, timeout: int = 180, **kwargs) -> str:
+    # Popen construction and kernel operations cannot promise a hard wall-clock
+    # bound. The workflow has a separate capture-step limit and retention step.
+    # Avoid subprocess.run/Popen's context manager: their timeout exit can wait
+    # without a timeout for a killed POSIX child.
+    process = subprocess.Popen(args, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                               start_new_session=True, **kwargs)
+    try:
+        stdout, stderr = process.communicate(timeout=timeout)
+    except BaseException as error:
+        cleanup = stop_owned_command(process)
+        command_diagnostic(json.dumps({"command_cleanup": cleanup}, sort_keys=True))
+        if isinstance(error, subprocess.TimeoutExpired):
+            diagnostic = error.stderr or ""
+            if isinstance(diagnostic, bytes):
+                diagnostic = diagnostic.decode(errors="replace")
+            if diagnostic:
+                command_diagnostic(diagnostic[-2000:])
         raise
+    # Successful communicate has closed the pipes and reaped the direct child.
+    if process.returncode:
+        error = subprocess.CalledProcessError(process.returncode, args, output=stdout, stderr=stderr)
+        if stderr:
+            command_diagnostic(stderr[-2000:])
+        raise error
+    return stdout.strip()
 
 
 def sha(path: Path) -> str:

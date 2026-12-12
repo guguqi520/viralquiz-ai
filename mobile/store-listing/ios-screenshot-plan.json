@@ -108,8 +108,8 @@
       "scene": "Member guided or skill practice",
       "route": "premium-curriculum.html",
       "access": "verified_entitled_review_account",
-      "caption_en": "Practise a skill with helpful hints",
-      "caption_zh": "逐步提示，练熟解题方法",
+      "caption_en": "Practise a skill with helpful hints — paid Premium required",
+      "caption_zh": "逐步提示，练熟方法 · 需付费 Premium 会员",
       "must_show": "Actual member practice after legitimate access; use only once the final membership release behavior is ready."
     },
     {
@@ -117,8 +117,8 @@
       "scene": "Saved practice result",
       "route": "premium-curriculum.html",
       "access": "verified_entitled_review_account",
-      "caption_en": "Return to the methods you want to practise",
-      "caption_zh": "回看记录，继续巩固",
+      "caption_en": "Revisit saved practice results — paid Premium required",
+      "caption_zh": "回看记录，继续巩固 · 需付费 Premium 会员",
       "must_show": "A result produced by real test play, with honest hint/repeat labels and no invented score."
     }
   ],
