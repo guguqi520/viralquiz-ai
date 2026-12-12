@@ -7,3 +7,13 @@
 .ongoing-practice{padding:22px;border:1px solid #77dcd439;border-radius:16px;background:#77dcd407}.ongoing-practice .small-note{margin:0 0 18px}.ongoing-practice>button{max-width:100%;overflow-wrap:anywhere}
 @media(max-width:560px){.ongoing-practice{padding:18px}.ongoing-practice>button{width:100%}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+/* Saved answer labels distinguish the chosen option from the solution. */
+#training-options button{flex-wrap:wrap;gap:.5rem 1rem}
+#training-options .answer-text{flex:1 1 12rem;min-width:0}
+#training-options .answer-labels{display:flex;flex-wrap:wrap;gap:.375rem;max-width:100%;min-width:0}
+#training-options .answer-label{max-width:100%;padding:.25rem .55rem;border:1px solid currentColor;border-radius:999px;font-size:.875rem;font-weight:750;line-height:1.4;white-space:normal;overflow-wrap:anywhere}
+#training-options button.correct:disabled,#training-options button.incorrect:disabled{opacity:1}
+#training-options button.correct .answer-labels{color:var(--lime)}
+#training-options button.incorrect{border-color:#ff8c8c;background:#ff65651a}
+#training-options button.incorrect .answer-labels{color:#ffabab}
+@media(max-width:560px){#training-options .answer-text{flex-basis:100%}#training-options .answer-labels{flex-basis:100%}}

@@ -5,7 +5,7 @@ const source=fs.readFileSync(path.resolve(__dirname,"../training.js"),"utf8");
 const copyCatalog=require("../training-copy.js");
 const clone=value=>structuredClone(value);
 async function settle(){for(let i=0;i<80;i++)await Promise.resolve();}
-function fixture({locale="en",signedIn=true,size=2,activeLocale=null,failAnswerOnce=false,independent=null,responseLocale=null,holdGet=false,graded=false,urlParams="",unitOverrides={},activeUnit=null,ignoreUnit=false,failCompletedOverviewOnce=false,practiceEnabled=false,practiceFresh=5,practiceSize=5,activeMode="learn",ignorePracticeMode=false,failPracticeStart=false}={}){
+function fixture({locale="en",signedIn=true,size=2,activeLocale=null,failAnswerOnce=false,independent=null,responseLocale=null,holdGet=false,graded=false,urlParams="",unitOverrides={},activeUnit=null,ignoreUnit=false,failCompletedOverviewOnce=false,practiceEnabled=false,practiceFresh=5,practiceSize=5,activeMode="learn",ignorePracticeMode=false,failPracticeStart=false,includeSelectedIndex=true}={}){
  const calls=[],events=new Map(),contentLocales=[],messages=[],savedAnswers=new Map(),hintCounts=new Map(),holds=[];
  let deniedAction=null,deniedReason="entitlement_not_available",deniedStatus=403,forgetCount=0,uuid=0,failedAnswer=false,failedCompletedOverview=false;
  function element(tag="div"){
@@ -75,7 +75,7 @@ function fixture({locale="en",signedIn=true,size=2,activeLocale=null,failAnswerO
    const key=params.session_id+":"+params.question_id;
    currentSession.answered_count++;
    if(currentSession.answered_count>=currentSession.question_ids.length)currentSession.completed_at="2026-12-11T01:00:00Z";
-   const grade={ok:true,is_correct:true,correct_index:2,explanation:"PRIVATE_EXPLANATION",independent:independent??(!(hintCounts.get(key)||0)&&params.confidence==="sure"),session:clone(currentSession)};
+   const grade={ok:true,is_correct:params.selected_index===2,correct_index:2,explanation:"PRIVATE_EXPLANATION",independent:independent??(!(hintCounts.get(key)||0)&&params.confidence==="sure"),session:clone(currentSession),...(includeSelectedIndex?{selected_index:params.selected_index}:{})};
    savedAnswers.set(key,clone(grade));
    if(failAnswerOnce&&!failedAnswer){failedAnswer=true;throw new Error("network_connection_lost");}
    return grade;
@@ -190,6 +190,59 @@ async function test(name,fn){try{await fn();results.push({name,ok:true});console
   assert(f.byId("training-options").children.every(button=>button.disabled));
   assert.equal(f.calls.filter(x=>x.action==="answer").length,1,"Recovery must not replay the answer write");
   assert.equal(f.calls.filter(x=>x.action==="get").length,2);
+ });
+ await test("Wrong answers identify the selected option and the correct option in all seven languages",async()=>{
+  for(const locale of ["en","zh-CN","es","pt-BR","ja","de","fr"]){
+   const f=fixture({locale});await settle();await start(f);
+   await f.byId("training-options").children[0].click();await settle();
+   const options=f.byId("training-options").children;
+   assert(options[0].classList.contains("incorrect"),"Selected A must be marked wrong");
+   assert(!options[0].classList.contains("correct"));
+   assert.equal(options[0].querySelector(".answer-label").textContent,f.translated("training.yourAnswer"));
+   assert(options[2].classList.contains("correct"),"Correct C must remain distinct from selected A");
+   assert(!options[2].classList.contains("incorrect"));
+   assert.equal(options[2].querySelector(".answer-label").textContent,f.translated("training.correctAnswer"));
+   assert.equal(options[1].querySelector(".answer-label"),null);assert.equal(options[3].querySelector(".answer-label"),null);
+   assert(options.every(option=>option.disabled));
+   assert.equal(f.byId("training-feedback").querySelector("strong").textContent,f.translated("training.notQuite"));
+   assert.equal(f.calls.filter(call=>call.action==="answer").length,1);
+  }
+ });
+ await test("A correct selection has both text labels and no wrong-answer marker",async()=>{
+  const f=fixture();await settle();await start(f);
+  await f.byId("training-options").children[2].click();await settle();
+  const options=f.byId("training-options").children;
+  assert.deepEqual(options[2].querySelectorAll(".answer-label").map(label=>label.textContent),
+   [f.translated("training.yourAnswer"),f.translated("training.correctAnswer")]);
+  assert(options[2].classList.contains("correct"));assert(!options.some(option=>option.classList.contains("incorrect")));
+  assert.equal(f.byId("training-feedback").querySelector("strong").textContent,f.translated("training.correct"));
+ });
+ await test("Reloading a saved wrong answer restores its selected option without another submission",async()=>{
+  const f=fixture({failAnswerOnce:true});await settle();await start(f);
+  await f.byId("training-options").children[0].click();await settle();
+  await f.findButton("reloadSaved",f.byId("training-workspace")).click();await settle();
+  const options=f.byId("training-options").children;
+  assert(options[0].classList.contains("incorrect"));assert(options[2].classList.contains("correct"));
+  assert.equal(options[0].querySelector(".answer-label").textContent,f.translated("training.yourAnswer"));
+  assert.equal(options[2].querySelector(".answer-label").textContent,f.translated("training.correctAnswer"));
+  assert.equal(f.byId("training-feedback").querySelector("strong").textContent,f.translated("training.notQuite"));
+  assert.equal(f.calls.filter(call=>call.action==="answer").length,1);
+  assert.equal(f.calls.filter(call=>call.action==="get").length,2);
+ });
+ await test("Old responses use only the immediate submitted selection; saved reads never guess it",async()=>{
+  const immediate=fixture({includeSelectedIndex:false});await settle();await start(immediate);
+  await immediate.byId("training-options").children[0].click();await settle();
+  const selected=immediate.byId("training-options").children[0];
+  assert(selected.classList.contains("incorrect"));
+  assert.equal(selected.querySelector(".answer-label").textContent,immediate.translated("training.yourAnswer"));
+  const recovered=fixture({includeSelectedIndex:false,failAnswerOnce:true});await settle();await start(recovered);
+  await recovered.byId("training-options").children[0].click();await settle();
+  await recovered.findButton("reloadSaved",recovered.byId("training-workspace")).click();await settle();
+  const options=recovered.byId("training-options").children;
+  assert(options[2].classList.contains("correct"));assert(!options.some(option=>option.classList.contains("incorrect")));
+  assert.deepEqual(recovered.byId("training-options").querySelectorAll(".answer-label").map(label=>label.textContent),
+   [recovered.translated("training.correctAnswer")],"A saved incorrect grade alone cannot identify the selected option");
+  assert.equal(recovered.calls.filter(call=>call.action==="answer").length,1);
  });
  await test("Checkpoint never offers a hint even if a synthetic get says hints are available",async()=>{
   const f=fixture();await settle();await start(f,"checkpoint");

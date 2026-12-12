@@ -293,11 +293,23 @@ async function answer(index,unsure){
  setQuestionBusy(true);const run=epoch;
  try{
   const grade=await api.request("answer",{session_id:session.id,question_id:question.question.question_id,selected_index:index,confidence:unsure?"unsure":"sure"});if(run!==epoch)return;
-  question.answer=grade;session=grade.session||session;sessionGrades.push(grade);busy=false;showGrade(grade);
+  // An older backend may omit the selection in this response. The submitted
+  // index is known for this completed request only; saved reads must supply it.
+  const displayGrade=Object.hasOwn(grade,"selected_index")?grade:{...grade,selected_index:index};
+  question.answer=displayGrade;session=grade.session||session;sessionGrades.push(grade);busy=false;showGrade(displayGrade);
  }catch(err){if(run===epoch){busy=false;handleError(err);if(session)recoverSessionError(err,workspace())}}
 }
 function showGrade(grade){
- for(const [i,b] of Array.from($("training-options").children).entries()){b.disabled=true;if(i===grade.correct_index)b.classList.add("correct")}
+ const selectedIndex=Number.isInteger(grade.selected_index)&&grade.selected_index>=0&&grade.selected_index<4?grade.selected_index:null;
+ for(const [i,b] of Array.from($("training-options").children).entries()){
+  b.disabled=true;b.classList.remove("correct");b.classList.remove("incorrect");
+  b.replaceChildren(node("span",String.fromCharCode(65+i)+". "+question.question.options[i],"answer-text"));
+  const labels=node("span",undefined,"answer-labels");
+  if(i===selectedIndex)labels.append(node("span",t("yourAnswer"),"answer-label"));
+  if(i===grade.correct_index){b.classList.add("correct");labels.append(node("span",t("correctAnswer"),"answer-label"))}
+  else if(i===selectedIndex)b.classList.add("incorrect");
+  if(labels.children.length)b.append(labels);
+ }
  if($("training-hint-button"))$("training-hint-button").hidden=true;
  if($("training-unsure"))$("training-unsure").disabled=true;
  const box=$("training-feedback");box.replaceChildren(node("strong",t(grade.is_correct?"correct":"notQuite")),node("p",grade.explanation));
