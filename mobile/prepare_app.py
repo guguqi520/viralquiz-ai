@@ -17,6 +17,7 @@ MOBILE = Path(__file__).resolve().parent
 NATIVE = MOBILE / "native/web"
 sys.path.insert(0, str(ROOT))
 import build_site
+from mobile import adapt_age_signals, adapt_age_free, adapt_age_minigames
 
 # Public website administration, test consoles and website checkout paths are
 # deliberately absent from the Android package. No private bank enters it.
@@ -73,7 +74,7 @@ def adapt_account(source: str) -> str:
     source = source.replace('...(path==="/functions/v1/general-live-customer-portal"&&typeof VQLocale!=="undefined"?{"Accept-Language":VQLocale.get()}:{})', '')
     if "general-live-customer-portal" in source or "billing.stripe.com" in source:
         raise RuntimeError("Website billing action entered native account")
-    return source
+    return adapt_age_signals.account(source)
 
 
 def inject_native_shell(source: str, filename: str) -> str:
@@ -104,7 +105,8 @@ def inject_native_page(source: str, filename: str, native_shell: bool = True) ->
         source = source.replace('width=device-width,initial-scale=1', 'width=device-width,initial-scale=1,viewport-fit=cover')
         return replace_once(source, '</head>', '<link rel="stylesheet" href="native-app.css"></head>', filename+' head')
     if "native-runtime.js" in source:
-        source, count = re.subn(r'<script\b', '<script src="native-session.js"></script><script', source, count=1)
+        source = replace_once(source, '</head>', '<link rel="stylesheet" href="native-age.css"></head>', filename+' age style')
+        source, count = re.subn(r'<script\b', '<script src="native-session.js"></script><script src="native-age-copy.js"></script><script src="native-age-signals.js"></script><script', source, count=1)
         if count != 1:
             raise RuntimeError("Native session bootstrap anchor changed: " + filename)
         return inject_native_shell(source, filename) if native_shell else source
@@ -116,12 +118,12 @@ def inject_native_page(source: str, filename: str, native_shell: bool = True) ->
     # Sources are bundled and versioned with the APK; browser service-worker
     # cache replacement must not swap app code underneath the native bridge.
     source = source.replace('width=device-width,initial-scale=1', 'width=device-width,initial-scale=1,viewport-fit=cover')
-    additions = '<link rel="stylesheet" href="native-app.css"><script src="native-messages.js"></script><script src="native-privacy.js"></script><script src="native-billing.js"></script><script src="native-membership.js"></script><script src="native-public-data.js"></script>'
+    additions = '<link rel="stylesheet" href="native-app.css"><link rel="stylesheet" href="native-age.css"><script src="native-messages.js"></script><script src="native-privacy.js"></script><script src="native-billing.js"></script><script src="native-membership.js"></script><script src="native-public-data.js"></script>'
     source = replace_once(source, '</head>', additions+'</head>', filename+' head')
     # Start encrypted Android restoration before even synchronous account
     # consumers. Each auth entry point awaits its ready barrier. The adapter
     # is inert on iOS/browser previews; password recovery never loads it.
-    source, count = re.subn(r'<script\b', '<script src="native-session.js"></script><script', source, count=1)
+    source, count = re.subn(r'<script\b', '<script src="native-session.js"></script><script src="native-age-copy.js"></script><script src="native-age-signals.js"></script><script', source, count=1)
     if count != 1:
         raise RuntimeError("Native session bootstrap anchor changed: " + filename)
     # Runtime is deferred so the original account handlers are established
@@ -152,7 +154,7 @@ def prepare(destination: Path | None = None, *, native_shell: bool = True) -> di
             elif item.is_file(): shutil.copy2(item, target)
     for filename, replacement in REPLACEMENTS.items():
         shutil.copy2(NATIVE/replacement, destination/filename)
-    for filename in ("native-app.css", "native-plans.css", "native-messages.js", "native-privacy.js", "native-billing.js", "native-runtime.js", "native-plans.js", "native-login.js", "native-membership.js", "native-public-data.js", "native-session.js"):
+    for filename in ("native-app.css", "native-plans.css", "native-messages.js", "native-privacy.js", "native-billing.js", "native-runtime.js", "native-plans.js", "native-login.js", "native-membership.js", "native-public-data.js", "native-session.js", "native-age.css", "native-age-copy.js", "native-age-signals.js"):
         shutil.copy2(NATIVE/filename, destination/filename)
     if native_shell:
         for filename in ("native-shell-copy.js", "native-member-state.js", "native-shell.js"):
@@ -171,15 +173,18 @@ def prepare(destination: Path | None = None, *, native_shell: bool = True) -> di
     account = destination/"member-login.js"
     account.write_text(adapt_account(account.read_text()), encoding='utf-8')
     player = destination/"player-client.js"
-    player.write_text(replace_once(player.read_text(),
+    player.write_text(adapt_age_signals.player(replace_once(player.read_text(),
         '["index.html","free-library.html","premium-library.html","premium-curriculum.html","player-insights.html","account-deletion.html"]',
         '["index.html","free-library.html","premium-library.html","premium-curriculum.html","plans.html","account-deletion.html"]',
-        'native login continuation'), encoding='utf-8')
+        'native login continuation')), encoding='utf-8')
     premium = destination/"premium-library.js"
-    premium.write_text(replace_once(premium.read_text(),
+    premium.write_text(adapt_age_signals.premium(replace_once(premium.read_text(),
         'const data=await request("list");',
         'const data=await (window.VQNative?.readMembership?window.VQNative.readMembership(()=>request("list")):request("list"));',
-        'native authoritative membership recovery'), encoding='utf-8')
+        'native authoritative membership recovery')), encoding='utf-8')
+    for name, adapter in (("training-api.js", adapt_age_signals.training_api), ("training.js", adapt_age_signals.training_ui)):
+        client=destination/name
+        client.write_text(adapter(client.read_text()), encoding='utf-8')
     # Shared result URLs must point to a public game, never https://localhost.
     main = destination/"index.html"
     main_source = replace_once(main.read_text(),
@@ -202,6 +207,10 @@ def prepare(destination: Path | None = None, *, native_shell: bool = True) -> di
     # Native apps do not register this worker. Preserve the manifest entry as
     # an inert compatibility asset so existing installability checks remain valid.
     (destination/'service-worker.js').write_text('/* Native bundle: no service worker is registered. */\n', encoding='utf-8')
+    # A foreground age restriction must pause real answers and clocks too,
+    # rather than merely suppressing the shared analytics client.
+    adapt_age_free.apply(destination)
+    adapt_age_minigames.apply(destination)
     for unsafe in EXCLUDE | IOS_ONLY_ASSETS:
         if (destination/unsafe).exists():
             raise RuntimeError("Native bundle accidentally includes a website-only asset: "+unsafe)

@@ -123,7 +123,7 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.0' 'build-tools;37.0.0' 'platform-tools'
       - name: Validate packaging, billing boundary and release configuration
         run: |
-          python -m unittest tests.test_mobile_scaffold tests.test_mobile_billing_plugin tests.test_mobile_age_signals tests.test_android_release_config tests.test_android_build_workflows tests.test_account_deletion -v
+          python -m unittest tests.test_mobile_scaffold tests.test_mobile_billing_plugin tests.test_mobile_age_signals tests.test_native_age_minigames tests.test_android_release_config tests.test_android_build_workflows tests.test_account_deletion -v
           node tests/native_billing_runtime_test.cjs
       - name: Generate the bundled Android app from locked dependencies
         working-directory: mobile

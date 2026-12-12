@@ -26,6 +26,9 @@ completed before a production release.
 
 ## Build and test
 
+Android platform suitability checks and their separate real-provider acceptance
+boundary are documented in [AGE_SIGNALS.md](AGE_SIGNALS.md).
+
 Requirements: Node.js 24+, Python 3.12, Java 21 and the Android SDK. Capacitor
 9.1.1 is locked in `package-lock.json`; its generated Android template uses
 minimum API 26 and compile/target API 37. Keep the framework and SDK pairing

@@ -102,7 +102,7 @@ jobs:
           PY
       - name: Validate release source before using signing credentials
         run: |
-          python -m unittest tests.test_mobile_scaffold tests.test_mobile_billing_plugin tests.test_android_release_config tests.test_android_build_workflows tests.test_account_deletion -v
+          python -m unittest tests.test_mobile_scaffold tests.test_mobile_billing_plugin tests.test_mobile_age_signals tests.test_native_age_minigames tests.test_android_release_config tests.test_android_build_workflows tests.test_account_deletion -v
           node tests/native_billing_runtime_test.cjs
       - name: Provision Android SDK
         run: |

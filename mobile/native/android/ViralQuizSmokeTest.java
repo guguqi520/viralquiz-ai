@@ -35,7 +35,8 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 /** Runs against the packaged app in Android, without login, payments or member access.
- * The member-shell test supplies presentation status only; it never creates a session. */
+ * Member-shell status and the explicitly marked lesson age prerequisite are
+ * synthetic UI fixtures, not live Play provider or entitlement acceptance. */
 @RunWith(AndroidJUnit4.class)
 public class ViralQuizSmokeTest {
     private static final String[] LOCALES = {"en", "zh-CN", "es", "pt-BR", "ja", "de", "fr"};
@@ -593,6 +594,103 @@ public class ViralQuizSmokeTest {
         }
     }
 
+    @Test public void uncheckedAgeNoticeRemainsReadableAndReachableWithLargeText() throws Exception {
+        openPage("index.html", "en", "window.VQNativeAge?.enabled===true && VQNative.session()===null");
+        double originalCssWidth = Double.parseDouble(evaluate("document.documentElement.clientWidth"));
+        AtomicReference<int[]> previous = new AtomicReference<>();
+        JSONArray evidence = new JSONArray();
+        instrumentation.runOnMainSync(() -> {
+            WebView view = activity.getBridge().getWebView();
+            ViewGroup.LayoutParams layout = view.getLayoutParams();
+            previous.set(new int[]{layout.width, view.getSettings().getTextZoom()});
+            layout.width = (int) Math.round(view.getWidth() * 320.0 / originalCssWidth);
+            view.setLayoutParams(layout);
+            view.getSettings().setTextZoom(200);
+            view.requestLayout();
+        });
+        String[][] controls = {
+            {"check", "#native-age-notice .native-age-actions > button"},
+            {"account", "#native-age-notice a[href*='member-login.html']"},
+            {"deletion", "#native-age-notice a[href*='account-deletion.html']"}
+        };
+        try {
+            for (String locale : LOCALES) {
+                // Every navigation reinstates the real age controller. Showing
+                // its unchecked prompt neither queries Play nor grants access.
+                openPage("index.html", locale, "window.VQNativeAge?.enabled===true && VQNative.session()===null");
+                assertEventually("Math.abs(document.documentElement.clientWidth-320)<=1.5");
+                assertEquals("true", evaluate("typeof window.__vqSyntheticAgePrerequisite==='undefined' && " +
+                    "VQNativeAge.state().started===false && VQNativeAge.allowed()===false"));
+                assertEquals("true", evaluate("VQNativeAge.show();VQNativeAge.state().started===false"));
+                assertEventually("!!document.querySelector('#native-age-notice:not([hidden])') && " +
+                    "document.querySelector('#native-age-heading').textContent===VQNativeAge.message('title')");
+                awaitVisualFrame();
+                JSONObject geometry = new JSONObject(evaluate("(function(){var errors=[],epsilon=2,width=document.documentElement.clientWidth," +
+                    "notice=document.querySelector('#native-age-notice'),outer=notice.getBoundingClientRect(),actions=notice.querySelector('.native-age-actions');" +
+                    "function fail(value){errors.push(value);}function inside(r,b){return r.left>=b.left-epsilon && r.right<=b.right+epsilon && r.top>=b.top-epsilon && r.bottom<=b.bottom+epsilon;}" +
+                    "if(document.documentElement.scrollWidth>width+epsilon)fail('page-overflow');" +
+                    "if(outer.left<-epsilon || outer.right>width+epsilon)fail('notice-outside-viewport');" +
+                    "if(notice.scrollWidth>notice.clientWidth+epsilon)fail('notice-clipped');" +
+                    "Array.from(notice.querySelectorAll('h2,p,summary,button,a')).forEach(function(node){" +
+                    "var closed=node.closest('details:not([open])');if(!node.getClientRects().length || (closed && node!==closed.querySelector(':scope > summary')))return;var r=node.getBoundingClientRect(),name=node.tagName;" +
+                    "if(!inside(r,outer))fail(name+':outside-notice');if(node.scrollWidth>node.clientWidth+epsilon)fail(name+':clipped');" +
+                    "var walker=document.createTreeWalker(node,NodeFilter.SHOW_TEXT),text;while((text=walker.nextNode())){" +
+                    "if(!text.textContent.trim())continue;var range=document.createRange();range.selectNodeContents(text);" +
+                    "Array.from(range.getClientRects()).forEach(function(line){if(line.width>0&&line.height>0&&!inside(line,r))fail(name+':text-outside-control');});}});" +
+                    "var items=Array.from(actions.children),boxes=items.map(function(node){return node.getBoundingClientRect();});" +
+                    "boxes.forEach(function(a,i){if(a.width<44||a.height<44)fail('small-action-'+i);boxes.slice(i+1).forEach(function(b){" +
+                    "if(!(a.right<=b.left+epsilon||b.right<=a.left+epsilon||a.bottom<=b.top+epsilon||b.bottom<=a.top+epsilon))fail('actions-overlap');});});" +
+                    "var check=actions.querySelector('button'),account=actions.querySelector('a[href*=\"member-login.html\"]'),deletion=actions.querySelector('a[href*=\"account-deletion.html\"]');" +
+                    "if(!check||check.disabled||check.textContent!==VQNativeAge.message('check'))fail('check-action');" +
+                    "if(!account||new URL(account.href).origin!==location.origin||new URL(account.href).searchParams.get('access')!=='manage')fail('account-management-route');" +
+                    "if(!deletion||new URL(deletion.href).origin!==location.origin||new URL(deletion.href).pathname!=='/account-deletion.html')fail('deletion-route');" +
+                    "return {ok:errors.length===0,errors:errors,width:width,documentWidth:document.documentElement.scrollWidth," +
+                    "sessionAbsent:VQNative.session()===null,ageRequestStarted:VQNativeAge.state().started,syntheticUi:true};})()"));
+                geometry.put("locale", locale); geometry.put("textZoomPercent", 200); evidence.put(geometry);
+                assertTrue("Age notice reflow / " + locale + ": " + geometry, geometry.getBoolean("ok"));
+                assertTrue(geometry.getBoolean("sessionAbsent"));
+                assertEquals(false, geometry.getBoolean("ageRequestStarted"));
+                JSONArray reachable = new JSONArray();
+                for (String[] control : controls) {
+                    String selector = JSONObject.quote(control[1]);
+                    evaluate("document.querySelector(" + selector + ").scrollIntoView({block:'center',behavior:'instant'});true");
+                    awaitVisualFrame();
+                    assertEventually("(function(){var node=document.querySelector(" + selector + "),r=node.getBoundingClientRect()," +
+                        "x=r.left+r.width/2,y=r.top+r.height/2,hit=document.elementFromPoint(x,y),style=getComputedStyle(node);" +
+                        "node.focus({preventScroll:true});return !node.disabled && node.tabIndex>=0 && document.activeElement===node && " +
+                        "r.width>=44 && r.height>=44 && x>=0 && x<innerWidth && y>=0 && y<innerHeight && " +
+                        "style.visibility!=='hidden' && style.pointerEvents!=='none' && Number(style.opacity)>0 && " +
+                        "(hit===node||node.contains(hit));})()");
+                    reachable.put(control[0]);
+                }
+                geometry.put("focusableHitTestedControls", reachable);
+                assertEquals("true", evaluate("VQNativeAge.state().started===false && VQNativeAge.allowed()===false && VQNative.session()===null"));
+                if ("en".equals(locale) || "zh-CN".equals(locale) || "de".equals(locale)) {
+                    evaluate("document.querySelector('#native-age-notice').scrollIntoView({block:'start',behavior:'instant'});true");
+                    capture("age-notice-" + locale + "-320css-200text-top-synthetic-ui.png");
+                    evaluate("document.querySelector('#native-age-notice .native-age-actions').scrollIntoView({block:'start',behavior:'instant'});true");
+                    capture("age-notice-" + locale + "-320css-200text-actions-synthetic-ui.png");
+                }
+            }
+        } finally {
+            JSONObject report = new JSONObject(); report.put("cases", evidence);
+            report.put("actualAndroidWebView", true); report.put("synthetic_ui", true);
+            report.put("synthetic_age_prerequisite", false); report.put("real_age_signals_verified", false);
+            report.put("provider_requests_performed", false); report.put("authenticatedSession", false);
+            report.put("scope", "Unchecked age prompt layout, focus and hit testing only");
+            try (FileOutputStream file = new FileOutputStream(new File(activity.getExternalFilesDir(null), "native-age-notice-layout-evidence.json"))) {
+                file.write(report.toString(2).getBytes("UTF-8"));
+            }
+            instrumentation.runOnMainSync(() -> {
+                WebView view = activity.getBridge().getWebView();
+                ViewGroup.LayoutParams layout = view.getLayoutParams();
+                layout.width = previous.get()[0]; view.setLayoutParams(layout);
+                view.getSettings().setTextZoom(previous.get()[1]); view.requestLayout();
+            });
+            awaitVisualFrame();
+        }
+    }
+
     @Test public void memberPresentationKeepsAccountActionsVisibleAndReplacesPlanUpsell() throws Exception {
         for (String locale : new String[]{"en", "zh-CN"}) {
             openPage("member-login.html", locale, "window.VQNativeMemberState?.read().status==='signed-out' && !!document.querySelector('#account')");
@@ -767,9 +865,25 @@ public class ViralQuizSmokeTest {
     }
 
     @Test public void publicSkillPathExampleWorksAndMemberPracticeRequiresSignInInAllLanguages() throws Exception {
+        // This existing lesson UI test is not an Age Signals provider test.
+        // A deliberately synthetic prerequisite is confined to each test page;
+        // navigating away restores the real fail-closed production controller.
+        JSONObject fixture = new JSONObject(); fixture.put("synthetic_age_prerequisite", true);
+        fixture.put("real_age_signals_verified", false);
+        fixture.put("scope", "Public lesson UI and ordinary account gate; use JUnit for the result");
+        try (FileOutputStream file = new FileOutputStream(new File(activity.getExternalFilesDir(null), "skill-path-age-fixture.json"))) {
+            file.write(fixture.toString(2).getBytes("UTF-8"));
+        }
+        System.out.println("VQ_SKILL_PATH_FIXTURE synthetic_age_prerequisite=true real_age_signals_verified=false");
         for (String locale : LOCALES) {
             openPage("premium-curriculum.html", locale,
                 "typeof VQTrainingContent==='object' && document.querySelectorAll('.track-card').length===6");
+            assertEquals("true", evaluate("(function(){if(!window.VQNativeAge?.enabled || VQNative.session()!==null)return false;" +
+                "window.__vqSyntheticAgePrerequisite=true;window.VQNativeAge=Object.freeze(Object.assign({},window.VQNativeAge,{" +
+                "enabled:true,allowed:function(){return true;},require:function(){return true;}," +
+                "ensure:function(){return Promise.resolve(true);},guard:function(){return Promise.resolve(0);},assertCurrent:function(){},show:function(){}," +
+                "state:function(){return {allowed:true,reason:'synthetic-prerequisite',required:null,started:false,revision:0};}}));" +
+                "return window.__vqSyntheticAgePrerequisite===true && VQNative.session()===null;})()"));
             // Use the ordinary localized card button. The public worked example
             // needs no account and is distinct from authenticated member practice.
             assertEquals("true", evaluate("(function(){" +

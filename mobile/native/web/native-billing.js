@@ -41,7 +41,7 @@
  function receipt(value){return value&&typeof value==='object'&&ids.has(value.productId)&&
   typeof value.purchaseToken==='string'&&/^[!-~]{8,4096}$/.test(value.purchaseToken)&&
   value.quantity===1&&['purchased','pending'].includes(value.state);}
- function create({plugin,request,session,ensure,changed=()=>{}}){
+ function create({plugin,request,session,ensure,beforePurchase=()=>Promise.resolve(0),checkPurchase=()=>{},changed=()=>{}}){
   let context=null,catalog=[],owner=null,enabled=false,purchaseAttempt=null,restoring=null,nativeMode='disabled',generation=0;
   const inflight=new Map(),verificationWaiters=[];let verifying=0;
   function acquireVerification(){
@@ -93,6 +93,7 @@
    const snapshot=owner,loaded=context,mode=nativeMode,revision=generation;
    const attempt={launched:false};purchaseAttempt=attempt;
    try{
+    const ageRevision=await beforePurchase();
     // Obtain fresh server binding and gate at action time. Never accept an
     // identity supplied by a URL or infer identity from a receipt alone.
     const fresh=await signedRequest({action:'context'},snapshot);
@@ -103,6 +104,7 @@
        fresh.obfuscatedAccountId!==loaded.obfuscatedAccountId||
        selectProducts([{id:selected.productId,type:selected.plan==='three_day'?'inapp':'subs',offers:[selected]}],fresh).length!==1)
       throw Error('billing_context_changed');
+    checkPurchase(ageRevision);
     const result=await bounded(plugin.purchase({productId:selected.productId,offerToken:selected.offerToken,obfuscatedAccountId:fresh.obfuscatedAccountId,billingMode:fresh.mode}));
     if(purchaseAttempt===attempt){
      if(result?.responseCode===0)attempt.launched=true;

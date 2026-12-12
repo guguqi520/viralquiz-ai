@@ -7,8 +7,9 @@ const NEXT=Object.freeze({token:'next.jwt.signature',refresh:'next-refresh-fixtu
 const OTHER=Object.freeze({token:'other.jwt.signature',refresh:'other-refresh-fixture'});
 const copy=value=>value?{...value}:null;
 const response=(status,data={})=>({ok:status>=200&&status<300,status,json:async()=>data});
-const allowed=()=>response(200,{ok:true,question_ids:['gq-synthetic-fixture'],count:1});
-const denied=()=>response(403,{ok:false,reason:'entitlement_not_available'});
+const allowed=()=>response(200,{ok:true,active:true,question_ids:['gq-synthetic-fixture'],count:1});
+// This helper represents an authoritative free account in either transport.
+const denied=()=>Object.assign(response(403,{ok:false,reason:'entitlement_not_available'}),{fixtureEntitlement:false});
 const deferred=()=>{let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b;});return {promise,resolve,reject};};
 const tick=async()=>{for(let i=0;i<80;i++)await Promise.resolve();};
 function fixture({initial=OLD,native=true,account=false,accountHidden=false,ready=async()=>{},fetch=async()=>allowed(),renew,accountRenew,ensure,premiumRenew,training=false,sharedCache=null,revision='revision-a'}={}){
@@ -29,7 +30,7 @@ function fixture({initial=OLD,native=true,account=false,accountHidden=false,read
   sessionStorage:{getItem:()=>stored?JSON.stringify(stored):null,setItem(){throw Error('Member presentation must not persist credentials or entitlements');},removeItem(){throw Error('Member presentation must not mutate auth storage');}},
   localStorage:{getItem(){throw Error('No persistent membership cache');},setItem(){throw Error('No persistent membership cache');}},
   VQNative:{session:()=>copy(stored)},
-  fetch:async(url,options)=>{requests.push({url,options});return fetch(url,options,requests.length);},
+  fetch:async(url,options)=>{requests.push({url,options});const result=await fetch(url,options,requests.length);return sharedCache&&result.fixtureEntitlement===false?response(200,{ok:true,active:false}):result;},
  };
  if(sharedCache){box.Capacitor={getPlatform:()=> 'android',isNativePlatform:()=>true};box.sessionStorage={getItem:key=>sharedCache.get(key)??null,setItem:(key,value)=>sharedCache.set(key,value),removeItem:key=>sharedCache.delete(key)};}
  box.window=box;
