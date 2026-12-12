@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id),api=root.VQTrainingAPI,content=root.VQTrainingContent;
 const locale=()=>root.VQLocale?.get()||"en",t=(key,vars={})=>root.VQLocale.message("training."+key,vars);
 const symbols={logic:"∴",numbers:"123",patterns:"∿",probability:"%",planning:"◇",words:"Aa"};
-let overview=null,selected=null,selectedUnit=null,selectedView=null,session=null,question=null,step=0,busy=false,epoch=0,sessionGrades=[],accessNeedsSignIn=false;
+let overview=null,selected=null,selectedUnit=null,selectedView=null,session=null,question=null,step=0,busy=false,epoch=0,sessionGrades=[],accessNeedsSignIn=false,sessionReady=!root.VQNativeSession;
 function node(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=String(text);if(cls)e.className=cls;return e}
 function button(text,fn,cls="secondary"){const b=node("button",text,cls);b.type="button";b.addEventListener("click",fn);return b}
 function link(text,href,cls="button secondary"){const a=node("a",text,cls);a.href=root.VQLocale.withLocale(href);return a}
@@ -22,7 +22,7 @@ function focusWorkspace(){const w=workspace();w.setAttribute("tabindex","-1");w.
 function clearPrivate(){epoch++;busy=false;overview=null;session=null;question=null;selectedView=null;sessionGrades=[];accessNeedsSignIn=false;$("training-progress").replaceChildren();$("training-next").replaceChildren();$("training-workspace").replaceChildren();$("training-workspace").hidden=true;renderTracks()}
 function showAccess(){
  const box=$("training-access");box.replaceChildren();
- if(overview)return;
+ if(overview||!sessionReady)return;
  const signInRequired=accessNeedsSignIn||!api.hasSession();
  const notice=node("p",t(signInRequired?"signInNote":"memberNeeded"),"muted");notice.setAttribute("role","status");box.append(notice);
  const actions=node("div",undefined,"access-links");
@@ -78,9 +78,10 @@ function renderProgress(){
 async function refresh(){
  if(busy)return false;
  const run=++epoch;$("refresh-progress").disabled=true;
- if(!api.hasSession()){clearPrivate();showAccess();status("");$("refresh-progress").disabled=false;return false}
  status("checking");
  try{
+  await api.ready;if(run!==epoch)return false;sessionReady=true;
+  if(!api.hasSession()){clearPrivate();showAccess();status("");return false}
   const data=await api.request("overview",{locale:locale()});if(run!==epoch)return false;
   overview=data;accessNeedsSignIn=false;renderProgress();renderTracks();status("");
   if(selectedView==="course"&&!session)openTrack(selected,null,selectedUnit,false);
@@ -212,6 +213,8 @@ function appendPractice(w,id){
 }
 async function start(track,mode,unitId=null){
  if(busy)return;
+ const waiting=epoch;try{await api.ready;sessionReady=true;}catch(err){if(waiting===epoch)handleError(err);return}
+ if(busy||waiting!==epoch)return;
  const unit=unitId?unitFor(unitId):null;
  if(unitId&&(!unit||unit.trackId!==track))return;
  if(unit&&!unitSupported(unit)){status("unitLanguages");return}
@@ -345,8 +348,10 @@ async function complete(){
  }else w.append(node("p",t("keepLearning"),"muted"),button(t("backToTrack"),()=>openMixedTrack(finished.track)));
  w.append(link(t("timed"),"premium-library.html"));focusWorkspace();
 }
-function confirmReset(){
+async function confirmReset(){
  if(busy)return;
+ const waiting=epoch;try{await api.ready;sessionReady=true;}catch(err){if(waiting===epoch)handleError(err);return}
+ if(busy||waiting!==epoch)return;
  if(!api.hasSession()){status("");showAccess();return}
  const box=$("training-reset");box.replaceChildren(node("p",t("resetConfirm")));
  const actions=node("div",undefined,"actions");actions.append(button(t("cancel"),()=>box.replaceChildren()),button(t("confirmClear"),async()=>{

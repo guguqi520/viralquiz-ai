@@ -4,7 +4,10 @@ const PUB="sb_publishable_y7LQ7UOlEN2Iwi_PD_7stg_julwZr0i";
 const SESSION="viralquiz_auth_tab_session";
 const $=id=>document.getElementById(id);
 let lang="en";try{lang=localStorage.getItem("vq2lang")==="1"?"zh":"en"}catch{}
-let email="",token="",refresh="",lastStatus=null,active=null,isBusy=false,sendAfter=0,cooldownTimer=null,profileGeneration=0;
+let email="",token="",refresh="",lastStatus=null,active=null,isBusy=false,sendAfter=0,cooldownTimer=null,profileGeneration=0,authGeneration=0,signOutPending=false;
+const nativeSession=()=>typeof VQNativeSession!=="undefined"?VQNativeSession:null;
+function savedSession(){if(nativeSession())return nativeSession().read();try{return JSON.parse(sessionStorage.getItem(SESSION)||"null")}catch{return null}}
+function sameSession(a,b){return !!a&&!!b&&a.token===b.token&&a.refresh===b.refresh;}
 try{sendAfter=Math.min(Date.now()+60000,Number(sessionStorage.getItem("vq_otp_send_after"))||0)}catch{}
 const t=(en,zh)=>typeof VQLocale!=="undefined"?VQLocale.t(en,zh):(lang==="zh"?zh:en);
 const pm=(key,vars={})=>typeof VQLocale!=="undefined"?VQLocale.message("pages."+key,vars):key;
@@ -85,27 +88,45 @@ async function call(path,method,body,bearer){
   return data;
  }finally{clearTimeout(timeout)}
 }
-function save(data){
+async function save(data,generation=authGeneration){
  if(typeof data.access_token!=="string"||typeof data.refresh_token!=="string")throw Error("invalid_session");
- token=data.access_token;refresh=data.refresh_token;
- sessionStorage.setItem(SESSION,JSON.stringify({token,refresh}));
+ if(generation!==authGeneration)throw Error("session_changed");
+ if(nativeSession())await nativeSession().save({token:data.access_token,refresh:data.refresh_token});
+ else sessionStorage.setItem(SESSION,JSON.stringify({token:data.access_token,refresh:data.refresh_token}));
+ if(generation!==authGeneration)throw Error("session_changed");
+ token=data.access_token;refresh=data.refresh_token;signOutPending=false;
 }
-function clear(){if(typeof VQPlayer!=="undefined")VQPlayer.forget();token="";refresh="";sessionStorage.removeItem(SESSION);active=null;profileGeneration++;$("preference-fields").disabled=true;$("marketing-opt-in").checked=false;}
-// Reuse the per-tab Supabase session. Retry only an idempotent, read-only
+function clearLocal(){if(typeof VQPlayer!=="undefined")VQPlayer.forget();token="";refresh="";active=null;profileGeneration++;authGeneration++;$("preference-fields").disabled=true;$("marketing-opt-in").checked=false;}
+function clear(){clearLocal();if(nativeSession())return nativeSession().clear();sessionStorage.removeItem(SESSION);return Promise.resolve();}
+async function clearCurrent(previous,generation){
+ if(generation!==authGeneration||!sameSession(previous,{token,refresh})||!sameSession(previous,savedSession()))return;
+ if(nativeSession()){if(!await nativeSession().clearIf(previous))return;}else sessionStorage.removeItem(SESSION);
+ if(generation===authGeneration&&sameSession(previous,{token,refresh}))clearLocal();
+}
+// Reuse the current Supabase session. Retry only an idempotent, read-only
 // membership query, never a checkout, payment or membership mutation.
 let renewalInFlight=null;
 async function renewSession(){
  if(renewalInFlight)return renewalInFlight;
  renewalInFlight=(async()=>{
-  const previous=refresh;
-  if(typeof previous!=="string"||previous.length<10)throw Error("missing_refresh");
+  const previous={token,refresh},generation=authGeneration;
+  if(typeof previous.refresh!=="string"||previous.refresh.length<10)throw Error("missing_refresh");
   try{
-   const next=await call("/auth/v1/token?grant_type=refresh_token","POST",{refresh_token:previous},null);
-   if(refresh!==previous||!token)throw Error("stale_session");
-   save(next);
+   if(nativeSession()){
+    const renewed=await nativeSession().refresh(previous),next=nativeSession().read();
+    if(generation!==authGeneration||!sameSession(previous,{token,refresh})||next?.token!==renewed)throw Error("session_changed");
+    token=next.token;refresh=next.refresh;return token;
+   }
+   const next=await call("/auth/v1/token?grant_type=refresh_token","POST",{refresh_token:previous.refresh},null);
+   if(generation!==authGeneration||!sameSession(previous,{token,refresh}))throw Error("stale_session");
+   await save(next,generation);
    return token;
   }catch(error){
-   if(refresh===previous)clear();
+   if(error.message!=="session_changed"&&[400,401,403].includes(error.status)){
+    if(nativeSession()&&!nativeSession().read()&&generation===authGeneration&&sameSession(previous,{token,refresh}))clearLocal();
+    else await clearCurrent(previous,generation);
+    if(!token&&authGeneration===generation+1){show("request");inform("Session expired. Sign in again.","会话已过期，请重新登录。");}
+   }
    throw error;
   }
  })();
@@ -113,21 +134,26 @@ async function renewSession(){
 }
 async function refreshMembership(){
  if(!token){active=false;membership();return}
+ const generation=authGeneration;let key=token;
  $("refresh-membership").disabled=true;
  try{
   let r;
-  try{r=await call("/functions/v1/general-premium-game","POST",{action:"list",...(typeof VQLocale!=="undefined"?{locale:VQLocale.get()}:{})},token)}
+  try{r=await call("/functions/v1/general-premium-game","POST",{action:"list",...(typeof VQLocale!=="undefined"?{locale:VQLocale.get()}:{})},key)}
   catch(error){
+   if(generation!==authGeneration||token!==key)return;
    if(error?.status!==401)throw error;
-   const renewed=await renewSession();
-   r=await call("/functions/v1/general-premium-game","POST",{action:"list",...(typeof VQLocale!=="undefined"?{locale:VQLocale.get()}:{})},renewed);
+   key=await renewSession();
+   if(generation!==authGeneration)return;
+   r=await call("/functions/v1/general-premium-game","POST",{action:"list",...(typeof VQLocale!=="undefined"?{locale:VQLocale.get()}:{})},key);
   }
+  if(generation!==authGeneration||token!==key||savedSession()?.token!==key)return;
   active=r.ok===true;
  }catch{
+  if(generation!==authGeneration)return;
   active=false;
   if(!token){show("request");inform("Session expired. Sign in again.","会话已过期，请重新登录。");}
  }
- finally{$("refresh-membership").disabled=false;membership()}
+ finally{if(generation===authGeneration||!token){$("refresh-membership").disabled=false;membership()}}
 }
 $("language").onclick=()=>{lang=lang==="zh"?"en":"zh";try{localStorage.setItem("vq2lang",lang==="zh"?"1":"0")}catch{}language()};
 async function sendCode(){
@@ -156,10 +182,14 @@ $("verify").onsubmit=async e=>{
  if(!/^(?:[0-9]{6}|[0-9]{8})$/.test(code)){inform("Enter the numeric code from your latest sign-in email.","请输入最新登录邮件中的数字验证码。");return}
  if(!email){show("request");inform("Enter your email to request a new code.","请输入邮箱并重新请求验证码。");return;}
  busy(true);inform("Signing in…","正在登录…");
+ const generation=authGeneration;
  try{
+  if(nativeSession())await nativeSession().ready;
+  if(generation!==authGeneration)return;
   const r=await call("/auth/v1/verify","POST",{email,token:code,type:"email"});
+  if(generation!==authGeneration)return;
   if(!r.user?.email_confirmed_at)throw Error("email_not_verified");
-  save(r);$("user-email").textContent=r.user?.email||email;$("code").value="";
+  await save(r,generation);authGeneration++;$("user-email").textContent=r.user?.email||email;$("code").value="";
   show("account");inform("Email verified. You can continue to your game; the preference survey is optional.","邮箱已验证，可以继续游戏；兴趣调查可自愿填写。");void loadPreferences();await refreshMembership();
  }catch(error){inform(error.status===429?"Too many attempts. Wait a minute before trying again.":"This code could not be verified. It may be incorrect, expired or already used. Use the latest code, or request a new one.",error.status===429?"尝试次数过多，请等待一分钟后再试。":"验证码未通过验证，可能输入有误、已过期或已使用。请使用最新的数字验证码，或重新发送。");}
  finally{busy(false)}
@@ -264,20 +294,79 @@ $("manage-subscription").onclick=async()=>{
  }finally{button.disabled=false}
 };
 $("logout").onclick=async()=>{
- const before=token;clear();show("request");$("billing-link").textContent="";$("billing-note").textContent="";inform("Signed out on this device.","已在本机退出登录。");membership();
- if(before)try{await call("/auth/v1/logout","POST",null,before)}catch{}
+ const before=token;signOutPending=true;busy(true);
+ try{await clear();signOutPending=false;show("request");if($("retry-session"))$("retry-session").hidden=true;$("billing-link").textContent="";$("billing-note").textContent="";inform("Signed out on this device.","已在本机退出登录。");membership();}
+ catch{show("request");signOutUnavailable();}
+ finally{busy(false);}
+ if(before)try{await call("/auth/v1/logout?scope=local","POST",null,before)}catch{}
 };
+function sessionRetry(action,label){
+ if(typeof document.createElement!=="function")return;
+ let retry=$("retry-session");
+ if(!retry){retry=document.createElement("button");retry.id="retry-session";retry.type="button";retry.className="secondary";$("request").append(retry);}
+ retry.textContent=label;retry.hidden=false;
+ retry.onclick=async()=>{retry.disabled=true;try{await action();}finally{retry.disabled=false;}};
+}
+function restoreUnavailable(){
+ inform("We could not check your sign-in. Check your connection and try your game again.","暂时无法核实登录状态。请检查网络后重新点击挑战。");
+ sessionRetry(restore,t("Refresh status","刷新状态"));
+}
+function signOutUnavailable(){
+ inform("We could not finish signing out on this device. Please try again.","未能完成本机退出登录，请重试。");
+ sessionRetry(()=>$("logout").onclick(),t("Retry sign out","重试退出登录"));
+}
 async function restore(){
- let data;try{data=JSON.parse(sessionStorage.getItem(SESSION)||"null")}catch{}
- if(!data?.token||!data?.refresh)return;
+ if(signOutPending)return;
+ const generation=authGeneration;let expected;
  try{
+  if(nativeSession())await nativeSession().ready;
+  if(generation!==authGeneration)return;
+  const data=savedSession();if(!data?.token||!data?.refresh){show("request");inform("","");return;}
+  expected={token:data.token,refresh:data.refresh};
   let user;
   token=data.token;refresh=data.refresh;
   try{user=await call("/auth/v1/user","GET",null,token)}
-  catch(error){if(error.status!==401)throw error;await renewSession();user=await call("/auth/v1/user","GET",null,token)}
+  catch(error){
+   if(generation!==authGeneration||!sameSession(expected,savedSession()))return;
+   if(error.status!==401)throw error;await renewSession();expected={token,refresh};
+   if(generation!==authGeneration)return;user=await call("/auth/v1/user","GET",null,token);
+  }
+  if(generation!==authGeneration||!sameSession(expected,savedSession()))return;
   if(!user.email_confirmed_at)throw Error("email_not_verified");
   $("user-email").textContent=user.email||t("Member","会员");
+  if($("retry-session"))$("retry-session").hidden=true;
   show("account");inform("Session restored.","登录状态已恢复。");void loadPreferences();await refreshMembership();
- }catch{clear();show("request")}
+ }catch(error){
+  if(generation!==authGeneration)return;
+  if(expected&&!sameSession(expected,savedSession()))return;
+  if(error.message!=="session_changed"&&([400,401,403].includes(error.status)||error.message==="email_not_verified"))await clearCurrent(expected,generation);
+  show("request");restoreUnavailable();
+ }
 }
+function resumeAccount(){
+ if(!nativeSession()||signOutPending)return;
+ if(!token){
+  // Checking an email code (or password manager) must not replace a pending
+  // signed-out form. Only a newly restored account changes that flow.
+  const generation=authGeneration;
+  void nativeSession().ready.then(()=>{
+   if(generation!==authGeneration||signOutPending||!savedSession())return;
+   resumeSignedInAccount();
+  }).catch(()=>{});
+  return;
+ }
+ resumeSignedInAccount();
+}
+function resumeSignedInAccount(){
+ // The early native adapter has invalidated its mirror. Drop page-local
+ // identity as well, before any old response can restore private account UI.
+ clearLocal();$("user-email").textContent="";show("");
+ inform("Checking your sign-in…","正在核实登录状态…");void restore();
+}
+if(typeof window!=="undefined")window.addEventListener?.("pageshow",event=>{if(event.persisted)resumeAccount();});
+let accountWasHidden=document.visibilityState==="hidden";
+document.addEventListener?.("visibilitychange",()=>{
+ if(document.visibilityState==="hidden"){accountWasHidden=true;return;}
+ if(accountWasHidden){accountWasHidden=false;resumeAccount();}
+});
 language();membership();restore();

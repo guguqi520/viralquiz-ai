@@ -26,7 +26,7 @@ class MobileScaffoldTests(unittest.TestCase):
         self.assertFalse(module.STORE_RELEASE_READY)
 
     def test_native_billing_and_password_runtime_contracts(self):
-        for script in ("native_billing_runtime_test.cjs", "native_plans_runtime_test.cjs", "native_login_runtime_test.cjs", "native_public_data_test.cjs"):
+        for script in ("native_billing_runtime_test.cjs", "native_plans_runtime_test.cjs", "native_login_runtime_test.cjs", "native_public_data_test.cjs", "native_session_runtime_test.cjs", "member_session_persistence_test.cjs"):
             result=subprocess.run(["node",str(ROOT/"tests"/script)],capture_output=True,text=True)
             self.assertEqual(result.returncode,0,result.stdout+result.stderr)
 
@@ -43,7 +43,7 @@ class MobileScaffoldTests(unittest.TestCase):
                          "i18n.js","i18n-pages.js","localized-questions.js",
                          "premium-curriculum.html","training.js","training-api.js",
                          "training-content.js","training-copy.js","training.css","premium-learning-copy.js",
-                         "native-runtime.js","native-messages.js","native-billing.js","native-login.js",
+                         "native-runtime.js","native-messages.js","native-billing.js","native-login.js","native-session.js",
                          "native-shell.js","native-shell-copy.js","native-plans.css"):
                 self.assertTrue((dest/name).is_file(),name)
             for name in module.EXCLUDE | {"adult-questions.json","adult.js","adult-bank.js"}:
@@ -121,7 +121,7 @@ assert.equal(box.VQNative.routeLink("https://checkout.stripe.com/test"),null,"Sk
             self_outer=self
             for page in dest.glob("*.html"):
                 parser=Assets();parser.feed(page.read_text())
-            for name in ("member-login.js","native-login.js","native-runtime.js","native-billing.js","native-messages.js","native-plans.js","native-membership.js","native-privacy.js","native-public-data.js","native-shell.js","native-shell-copy.js"):
+            for name in ("member-login.js","native-login.js","native-runtime.js","native-billing.js","native-messages.js","native-plans.js","native-membership.js","native-privacy.js","native-public-data.js","native-shell.js","native-shell-copy.js","native-session.js"):
                 checked=subprocess.run(["node","--check",str(dest/name)],capture_output=True,text=True)
                 self.assertEqual(checked.returncode,0,checked.stderr)
             with self.assertRaises(FileExistsError):
@@ -146,8 +146,11 @@ assert.equal(box.VQNative.routeLink("https://checkout.stripe.com/test"),null,"Sk
                 a.feed((android/name).read_text()); b.feed((shared/name).read_text())
                 if name == "password-reset.html":
                     self.assertNotIn("native-shell.js", a.scripts)
+                    self.assertNotIn("native-session.js", a.scripts)
                     self.assertNotIn("native-shell", a.body.get("class", "").split())
                 else:
+                    self.assertEqual(a.scripts[0], "native-session.js", name+": restoration must precede synchronous auth consumers")
+                    self.assertEqual(a.scripts.count("native-session.js"), 1, name)
                     self.assertIn("native-shell", a.body.get("class", "").split(), name)
                     self.assertEqual(a.scripts.count("native-shell.js"), 1, name)
                     self.assertEqual(a.scripts.count("native-shell-copy.js"), 1, name)

@@ -4,6 +4,8 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import android.app.Instrumentation;
 import android.content.Intent;
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.os.Build;
 import android.os.Handler;
@@ -22,6 +24,8 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import java.io.File;
 import java.io.FileOutputStream;
+import java.security.KeyStore;
+import java.util.UUID;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -35,6 +39,106 @@ public class ViralQuizSmokeTest {
     private static final String[] LOCALES = {"en", "zh-CN", "es", "pt-BR", "ja", "de", "fr"};
     private Instrumentation instrumentation;
     private MainActivity activity;
+
+    /** Real Android Keystore tests use an isolated store, never app credentials. */
+    private final class SessionFixture implements AutoCloseable {
+        final Context context = instrumentation.getTargetContext();
+        final String name = "vq_session_test_" + UUID.randomUUID().toString();
+        final String alias = "com.playviralquiz.mobile.test.session." + UUID.randomUUID().toString();
+        final SharedPreferences preferences = context.getSharedPreferences(name, Context.MODE_PRIVATE);
+        ViralQuizSessionStore fresh() { return new ViralQuizSessionStore(context, name, alias); }
+        @Override public void close() throws Exception {
+            preferences.edit().clear().commit();
+            context.deleteSharedPreferences(name);
+            KeyStore keys = KeyStore.getInstance("AndroidKeyStore");
+            keys.load(null);
+            if (keys.containsAlias(alias)) keys.deleteEntry(alias);
+        }
+    }
+
+    @Test public void encryptedSessionSurvivesFreshStoreAndRotatesCiphertext() throws Exception {
+        try (SessionFixture fixture = new SessionFixture()) {
+            ViralQuizSessionStore store = fixture.fresh();
+            ViralQuizSessionStore.Snapshot empty = store.load();
+            assertTrue(empty.session == null);
+            String token = "e30.eyJzdWIiOiJzdG9yZS10ZXN0In0.c2lnbmF0dXJl";
+            String refresh = "synthetic-store-refresh-0000000001";
+            String saved = store.save(token, refresh, empty.revision);
+            String first = fixture.preferences.getString(ViralQuizSessionStore.RECORD_KEY, "");
+            assertTrue("The preferences record must be encrypted", first.startsWith("v1."));
+            assertTrue("Tokens must not appear in preferences", !fixture.preferences.getAll().toString().contains(token));
+            assertTrue("Refresh tokens must not appear in preferences", !fixture.preferences.getAll().toString().contains(refresh));
+            ViralQuizSessionStore.Snapshot restored = fixture.fresh().load();
+            assertEquals(saved, restored.revision);
+            assertEquals(token, restored.session.token);
+            assertEquals(refresh, restored.session.refresh);
+            String rotated = fixture.fresh().save(token, refresh, restored.revision);
+            String second = fixture.preferences.getString(ViralQuizSessionStore.RECORD_KEY, "");
+            assertTrue("Repeated writes require a fresh IV", !first.split("\\.")[1].equals(second.split("\\.")[1]));
+            assertTrue("Repeated writes must not reuse ciphertext", !first.equals(second));
+            assertTrue("Rotation must advance the durable revision", !saved.equals(rotated));
+            assertEquals(rotated, fixture.fresh().load().revision);
+        }
+    }
+
+    @Test public void encryptedSessionRejectsStaleSaveAndStaleConditionalLogout() throws Exception {
+        try (SessionFixture fixture = new SessionFixture()) {
+            ViralQuizSessionStore oldView = fixture.fresh(), newView = fixture.fresh();
+            String token = "e30.eyJzdWIiOiJzdG9yZS1jYXMifQ.c2lnbmF0dXJl";
+            String first = oldView.save(token, "synthetic-store-refresh-first", oldView.load().revision);
+            String newer = newView.save(token, "synthetic-store-refresh-second", first);
+            try {
+                oldView.clear(first);
+                throw new AssertionError("An old invalid-refresh callback cleared a newer session");
+            } catch (ViralQuizSessionStore.StoreException expected) {
+                assertEquals("session_conflict", expected.code);
+            }
+            assertEquals("synthetic-store-refresh-second", fixture.fresh().load().session.refresh);
+            String loggedOut = newView.clear();
+            assertTrue("Logout must advance the durable revision", !newer.equals(loggedOut));
+            assertTrue("Logout must remove ciphertext", !fixture.preferences.contains(ViralQuizSessionStore.RECORD_KEY));
+            try {
+                oldView.save(token, "synthetic-store-refresh-too-late", newer);
+                throw new AssertionError("A late refresh resurrected a signed-out session");
+            } catch (ViralQuizSessionStore.StoreException expected) {
+                assertEquals("session_conflict", expected.code);
+            }
+            ViralQuizSessionStore.Snapshot empty = fixture.fresh().load();
+            assertTrue(empty.session == null);
+            assertEquals(loggedOut, empty.revision);
+            assertTrue("Clearing an empty store must also fence older callers", !loggedOut.equals(newView.clear()));
+        }
+    }
+
+    @Test public void encryptedSessionRejectsTamperingUntilExplicitClear() throws Exception {
+        try (SessionFixture fixture = new SessionFixture()) {
+            ViralQuizSessionStore store = fixture.fresh();
+            String initial = store.load().revision;
+            try {
+                store.save("not-a-token", "synthetic-store-refresh-invalid", initial);
+                throw new AssertionError("Malformed token was persisted");
+            } catch (ViralQuizSessionStore.StoreException expected) {
+                assertEquals("session_invalid", expected.code);
+            }
+            assertEquals(initial, fixture.fresh().load().revision);
+            store.save("e30.eyJzdWIiOiJzdG9yZS10YW1wZXIifQ.c2lnbmF0dXJl", "synthetic-store-refresh-tamper", initial);
+            String record = fixture.preferences.getString(ViralQuizSessionStore.RECORD_KEY, "");
+            String tampered = record.substring(0, 3) + (record.charAt(3) == 'A' ? 'B' : 'A') + record.substring(4);
+            assertTrue(fixture.preferences.edit().putString(ViralQuizSessionStore.RECORD_KEY, tampered).commit());
+            try {
+                fixture.fresh().load();
+                throw new AssertionError("Tampered ciphertext was accepted");
+            } catch (ViralQuizSessionStore.StoreException expected) {
+                assertEquals("session_storage_unavailable", expected.code);
+            }
+            assertEquals("A failed read must not silently replace persisted data", tampered,
+                fixture.preferences.getString(ViralQuizSessionStore.RECORD_KEY, ""));
+            String cleared = fixture.fresh().clear();
+            ViralQuizSessionStore.Snapshot empty = fixture.fresh().load();
+            assertTrue(empty.session == null);
+            assertEquals(cleared, empty.revision);
+        }
+    }
 
     @Before public void launch() throws Exception {
         instrumentation = InstrumentationRegistry.getInstrumentation();
@@ -459,6 +563,15 @@ public class ViralQuizSmokeTest {
     @Test public void launcherUsesBundledHttpsOriginAndPreservesBackHandling() throws Exception {
         assertEquals("\"https://localhost\"", evaluate("location.origin"));
         assertEquals("true", evaluate("typeof window.Capacitor==='object'"));
+        assertEventually("!!window.VQNativeSession && typeof VQNativeSession.ready?.then==='function'");
+        evaluate("window.__vqSessionBridgeState='pending';" +
+            "var sessionPlugin=Capacitor.registerPlugin?.('ViralQuizSession')||Capacitor.Plugins?.ViralQuizSession;" +
+            "Promise.all([VQNativeSession.ready,sessionPlugin.load()]).then(function(values){" +
+            "var saved=values[1];window.__vqSessionBridgeState=(saved.session===null && typeof saved.revision==='string' && " +
+            "saved.revision.length===36 && VQNative.session()===null)?'ready':'invalid';" +
+            "},function(){window.__vqSessionBridgeState='failed';});true");
+        assertEventually("window.__vqSessionBridgeState==='ready'");
+        evaluate("delete window.__vqSessionBridgeState;true");
         assertEquals("false", evaluate("!!document.querySelector('script[src*=\"general-live-checkout\"]')"));
         AtomicReference<Boolean> alternatePortBlocked = new AtomicReference<>();
         AtomicReference<Boolean> webCheckoutBlocked = new AtomicReference<>();

@@ -21,7 +21,7 @@ function fixture({confirmed=true,profileOk=true,optIn=false,sendStatus=200}={}){
    if(url.endsWith("/auth/v1/verify"))return {ok:true,status:200,json:async()=>({access_token:"user.jwt.token",refresh_token:"refresh-token-value",user:{email:"player@example.com",email_confirmed_at:confirmed?"2026-12-10T00:00:00Z":null}})};
    if(url.endsWith("/functions/v1/general-premium-game"))return {ok:false,status:403,json:async()=>({reason:"membership_not_available"})};
    if(url.endsWith("/functions/v1/player-analytics"))return {ok:profileOk,status:profileOk?200:503,json:async()=>({ok:profileOk,profile:{marketing_opt_in:optIn,preferred_categories:[],preferred_difficulty:"any",preferred_session_minutes:null}})};
-   if(url.endsWith("/auth/v1/logout"))return {ok:true,status:200,json:async()=>({})};
+   if(url.endsWith("/auth/v1/logout?scope=local"))return {ok:true,status:200,json:async()=>({})};
    throw Error("Unexpected request");
   },
  };

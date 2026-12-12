@@ -204,6 +204,23 @@ test('one explicit password submit updates only password, clears the existing se
   assert.equal(s.$('complete').hidden, false); assert.equal(s.$('verified-email').textContent, ''); s.safe();
 });
 
+test('Android recovery clears the encrypted store only after fresh verification, without reading it', async () => {
+  const s = setup(), gate = deferred(); let clears = 0;
+  s.window.Capacitor = {getPlatform: () => 'android', isNativePlatform: () => true,
+    registerPlugin(name) {
+      assert.equal(name, 'ViralQuizSession');
+      return {load() { throw Error('Recovery must not load native credentials'); },
+        save() { throw Error('Recovery must not persist its fresh authority'); },
+        async clear(...args) { assert.equal(args.length, 0); clears++; await gate.promise; }};
+    }};
+  await s.authenticated(); assert.equal(clears, 0);
+  s.plan('/user', 'PUT', response(USER)); s.plan('/logout?scope=global', 'POST');
+  s.enterPassword(); s.$('password-form').emit('submit'); await s.flush();
+  assert.equal(clears, 1); assert.equal(s.calls.some(call => call.url.endsWith('/logout?scope=global')), false);
+  gate.resolve(); await s.flush(); s.status('complete'); s.safe();
+  assert.equal(s.calls.filter(call => call.url.endsWith('/logout?scope=global')).length, 1);
+});
+
 test('successful password change remains successful when global logout or local cleanup fails', async () => {
   for (const storageFails of [false, true]) {
     const s = setup('en', storageFails); await s.authenticated();

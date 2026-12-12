@@ -4,7 +4,7 @@
  const PUB='sb_publishable_y7LQ7UOlEN2Iwi_PD_7stg_julwZr0i';
  const STORE='viralquiz_auth_tab_session';
  function message(key){return root.VQLocale?.message('native.'+key)||root.VQNativeMessages?.en?.[key]||'';}
- function session(){try{const value=JSON.parse(root.sessionStorage.getItem(STORE)||'null');return value&&typeof value.token==='string'&&typeof value.refresh==='string'?value:null;}catch{return null;}}
+ function session(){if(root.VQNativeSession)return root.VQNativeSession.read();try{const value=JSON.parse(root.sessionStorage.getItem(STORE)||'null');return value&&typeof value.token==='string'&&typeof value.refresh==='string'?value:null;}catch{return null;}}
  function link(value){return root.VQLocale?.withLocale(value)||value;}
  function nativePlugin(){try{return root.Capacitor?.isNativePlatform?.()?(root.Capacitor.registerPlugin?.('ViralQuizBilling')||root.Capacitor.Plugins?.ViralQuizBilling):null;}catch{return null;}}
  async function request(body,bearer){
@@ -72,6 +72,7 @@
  root.addEventListener('online',offline);root.addEventListener('offline',offline);
  let lastCheck=0,checking=false;
  async function refreshOwned(){
+  try{if(root.VQNativeSession)await root.VQNativeSession.ready;}catch{return;}
   const account=root.document.getElementById('account');
   if(account?.classList.contains('hidden'))return;
   if(!controller||!session()||root.document.visibilityState==='hidden'||root.navigator.onLine===false||checking||Date.now()-lastCheck<110000)return;

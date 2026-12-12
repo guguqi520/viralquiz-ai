@@ -3,12 +3,17 @@ catalog, restore and release-gated purchase plugin. Never publishes or signs a s
 """
 from pathlib import Path
 import argparse
+import re
 import shutil
 
 ROOT=Path(__file__).resolve().parent
 JAVA=ROOT/"native/android/ViralQuizBillingPlugin.java"
+SESSION_JAVA=ROOT/"native/android/ViralQuizSessionPlugin.java"
+SESSION_STORE=ROOT/"native/android/ViralQuizSessionStore.java"
 DEPENDENCY='implementation "com.android.billingclient:billing:9.2.1"'
 REGISTRATION='registerPlugin(ViralQuizBillingPlugin.class);'
+SESSION_REGISTRATION='registerPlugin(ViralQuizSessionPlugin.class);'
+REGISTRATIONS=(REGISTRATION, SESSION_REGISTRATION)
 
 def apply(android:Path):
     android=android.resolve()
@@ -18,7 +23,7 @@ def apply(android:Path):
         raise ValueError("Expected a single generated MainActivity")
     main=main_candidates[0]
     gradle=app/"build.gradle"
-    if not gradle.is_file() or not JAVA.is_file():
+    if not gradle.is_file() or not all(path.is_file() for path in (JAVA, SESSION_JAVA, SESSION_STORE)):
         raise ValueError("Missing generated Gradle project or native plugin")
     raw=main.read_text()
     build=gradle.read_text()
@@ -26,8 +31,10 @@ def apply(android:Path):
         raise ValueError("Unexpected Android application ID or template")
     if "dependencies {" not in build:
         raise ValueError("Cannot locate Gradle dependencies")
-    if REGISTRATION not in raw:
-        if "registerPlugin(" in raw:
+    missing=[registration for registration in REGISTRATIONS if registration not in raw]
+    if missing:
+        existing=re.findall(r'registerPlugin\([^)]*\);', raw)
+        if any(registration not in REGISTRATIONS for registration in existing):
             raise ValueError("Refusing to overwrite unrelated native registration")
         if "void onCreate(" in raw:
             # Capacitor 9 templates can contain an onCreate already.
@@ -35,7 +42,9 @@ def apply(android:Path):
             call="super.onCreate(savedInstanceState);"
             if raw.count(call)!=1:
                 raise ValueError("Unexpected existing onCreate body")
-            raw=raw.replace(call,REGISTRATION+"\n    "+call,1)
+            if any(raw.index(registration)>raw.index(call) for registration in existing):
+                raise ValueError("Native registration must precede bridge initialization")
+            raw=raw.replace(call,"\n    ".join(missing)+"\n    "+call,1)
         else:
             if "import android.os.Bundle;" not in raw:
                 raw=raw.replace("import com.getcapacitor.BridgeActivity;",
@@ -47,6 +56,7 @@ def apply(android:Path):
   @Override
   public void onCreate(Bundle savedInstanceState) {
     registerPlugin(ViralQuizBillingPlugin.class);
+    registerPlugin(ViralQuizSessionPlugin.class);
     super.onCreate(savedInstanceState);
   }
 """)
@@ -55,11 +65,12 @@ def apply(android:Path):
             "dependencies {\n    "+DEPENDENCY,1)
     main.write_text(raw)
     gradle.write_text(build)
-    target=main.with_name("ViralQuizBillingPlugin.java")
-    shutil.copyfile(JAVA,target)
-    assert REGISTRATION in main.read_text()
+    for source in (JAVA, SESSION_JAVA, SESSION_STORE):
+        shutil.copyfile(source,main.with_name(source.name))
+    assert all(registration in main.read_text() for registration in REGISTRATIONS)
     assert DEPENDENCY in gradle.read_text()
     return {"plugin_installed":True,
+            "encrypted_session_storage_installed":True,
             "google_play_billing_version":"9.2.1",
             "purchases_enabled":False,
             "entitlements_granted":False,
