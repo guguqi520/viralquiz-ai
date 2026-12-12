@@ -1,5 +1,7 @@
 package com.playviralquiz.mobile;
 
+import android.app.Activity;
+import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
@@ -24,27 +26,33 @@ import com.google.android.play.agesignals.model.SignificantChangeStatus;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.concurrent.Executor;
+import java.util.function.Supplier;
 import org.json.JSONObject;
 
 /** Play-provided signals only; no persistence, account mutation or entitlement grant. */
 @CapacitorPlugin(name = "ViralQuizAgeSignals")
 public final class ViralQuizAgeSignalsPlugin extends Plugin {
     private final Handler handler = new Handler(Looper.getMainLooper());
-    private final Executor callbacks = action -> handler.post(action);
     private ViralQuizAgeSignalsFlow flow;
 
     @Override public void load() {
         try {
-            AgeSignalsManager manager = AgeSignalsManagerFactory.create(getContext().getApplicationContext());
-            flow = new ViralQuizAgeSignalsFlow(new PlayProvider(manager), SystemClock::elapsedRealtime,
-                new ViralQuizAgeSignalsFlow.Scheduler() {
-                    @Override public void after(Runnable action, long delay) { handler.postDelayed(action, delay); }
-                    @Override public void cancel(Runnable action) { handler.removeCallbacks(action); }
-                });
+            flow = createFlow(getContext(), this::getActivity, handler);
         } catch (RuntimeException error) {
             // No exception message, provider result or signal is logged.
             flow = null;
         }
+    }
+
+    // Billing creates a separate, non-UI reader using this exact provider and
+    // flow. Neither caller can supply a web-provided age result or share a cache.
+    static ViralQuizAgeSignalsFlow createFlow(Context context, Supplier<Activity> activity, Handler handler) {
+        AgeSignalsManager manager = AgeSignalsManagerFactory.create(context.getApplicationContext());
+        return new ViralQuizAgeSignalsFlow(new PlayProvider(manager, activity, action -> handler.post(action)),
+            SystemClock::elapsedRealtime, new ViralQuizAgeSignalsFlow.Scheduler() {
+                @Override public void after(Runnable action, long delay) { handler.postDelayed(action, delay); }
+                @Override public void cancel(Runnable action) { handler.removeCallbacks(action); }
+            });
     }
 
     @PluginMethod public void read(PluginCall call) { dispatch(call, false); }
@@ -95,9 +103,15 @@ public final class ViralQuizAgeSignalsPlugin extends Plugin {
         super.handleOnDestroy();
     }
 
-    private final class PlayProvider implements ViralQuizAgeSignalsFlow.Provider {
+    private static final class PlayProvider implements ViralQuizAgeSignalsFlow.Provider {
         private final AgeSignalsManager manager;
-        PlayProvider(AgeSignalsManager manager) { this.manager = manager; }
+        private final Supplier<Activity> activity;
+        private final Executor callbacks;
+        PlayProvider(AgeSignalsManager manager, Supplier<Activity> activity, Executor callbacks) {
+            this.manager = manager;
+            this.activity = activity;
+            this.callbacks = callbacks;
+        }
 
         @Override public void features(ViralQuizAgeSignalsFlow.Callback<Set<String>> callback) {
             receive(manager.getApplicableAgeFeatures(ApplicableAgeFeaturesRequest.builder().build()),
@@ -115,11 +129,12 @@ public final class ViralQuizAgeSignalsPlugin extends Plugin {
         }
 
         @Override public void access(ViralQuizAgeSignalsFlow.Callback<String> callback) {
-            if (getActivity() == null || getActivity().isFinishing() || getActivity().isDestroyed()) {
+            Activity current = activity.get();
+            if (current == null || current.isFinishing() || current.isDestroyed()) {
                 callback.failure("LIFECYCLE_CHANGED");
                 return;
             }
-            receive(manager.requestAgeSignalsAccess(AgeSignalsAccessRequest.builder().setActivity(getActivity()).build()),
+            receive(manager.requestAgeSignalsAccess(AgeSignalsAccessRequest.builder().setActivity(current).build()),
                 new ViralQuizAgeSignalsFlow.Callback<com.google.android.play.agesignals.AgeSignalsAccessResult>() {
                     @Override public void success(com.google.android.play.agesignals.AgeSignalsAccessResult result) {
                         callback.success(result == null ? null : sharing(result.ageSignalsStatus()));

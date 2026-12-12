@@ -55,6 +55,25 @@ A null significant-change status is not an assertion of parental approval.
 `DECLINED` concerns a significant change; `NOT_SHARED` concerns sharing.
 Neither is serialized as a generic app-approval revocation.
 
+## Native purchase boundary
+
+The native Billing `purchase()` method runs a fresh, non-UI read through the
+same provider/flow after matching the current product and offer, immediately
+before the final launch transition. JavaScript age or approval flags are not
+accepted. Only an explicitly optional result, or a valid required range with
+lower bound at least 13 and no pending/declined significant change, permits
+that transition. Unknown/error/missing results reject the new checkout.
+
+This is an additional prerequisite, not a replacement for compiled purchase
+mode, server context, account binding, offer, or membership verification. The
+original 15-second checkout deadline includes both product lookup and this
+age check; an age callback cannot extend it. Backgrounding cancels an
+unlaunched preparation and invalidates queued purchase contexts, so an old
+click cannot launch after returning to the app. An already-open Play payment
+panel keeps its existing exclusivity and restore-recovery behavior. Restore,
+receipt delivery, account management and cancellation are not age-gated by
+this native new-purchase check.
+
 ## Lifecycle and data handling
 
 One request runs at a time, with a 15-second deadline and no automatic retries.
@@ -89,6 +108,10 @@ flow with synthetic callbacks and installer contracts. These tests cover
 optional non-collection, required sharing states, malformed/unknown results,
 all source and significant-change values, under-13 ranges, timeout, concurrent
 calls, background transitions and stale responses. They do not contact Play.
+The direct native purchase guard is exercised on the JVM with the actual
+shipped flow and purchase gate, including fresh-read, deadline and pause
+cases. The Android build workflow runs this required module after provisioning
+Java; missing Java fails instead of silently skipping the gate.
 The Android build must separately compile against the real pinned SDK.
 
 Before activating a new release, review the SDK terms and applicable Play

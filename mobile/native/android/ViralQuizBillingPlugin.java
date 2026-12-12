@@ -45,6 +45,7 @@ public final class ViralQuizBillingPlugin extends Plugin implements PurchasesUpd
     // must not launch a stale checkout after the caller has already timed out.
     private static final long PURCHASE_CONTEXT_MAX_AGE_MS = 15000;
     private BillingClient client;
+    private ViralQuizAgeSignalsFlow ageSignals;
     private boolean connecting = false;
     private final Handler purchaseHandler = new Handler(Looper.getMainLooper());
     private final PurchaseGate purchaseGate = new PurchaseGate(SystemClock::elapsedRealtime,
@@ -59,10 +60,13 @@ public final class ViralQuizBillingPlugin extends Plugin implements PurchasesUpd
         client = BillingClient.newBuilder(getContext()).setListener(this)
             .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
             .enableAutoServiceReconnection().build();
+        try { ageSignals = ViralQuizAgeSignalsPlugin.createFlow(getContext(), this::getActivity, purchaseHandler); }
+        catch (RuntimeException error) { ageSignals = null; }
     }
 
     @Override protected void handleOnDestroy() {
         purchaseGate.cancel();
+        if (ageSignals != null) ageSignals.destroy();
         purchaseHandler.removeCallbacksAndMessages(null);
         if (client != null) client.endConnection();
         for (PluginCall call : readyCalls) call.reject("billing_unavailable");
@@ -72,11 +76,13 @@ public final class ViralQuizBillingPlugin extends Plugin implements PurchasesUpd
 
     @Override protected void handleOnPause() {
         purchaseGate.activityPaused();
+        if (ageSignals != null) ageSignals.pause();
         super.handleOnPause();
     }
     @Override protected void handleOnResume() {
         super.handleOnResume();
         purchaseGate.activityResumed();
+        if (ageSignals != null) ageSignals.resume();
     }
 
     private static boolean allowed(String id) {
@@ -227,12 +233,17 @@ public final class ViralQuizBillingPlugin extends Plugin implements PurchasesUpd
             call.reject("invalid_purchase_context"); return;
         }
         final long requestedAt = SystemClock.elapsedRealtime();
+        final long lifecycle = purchaseGate.lifecycleRevision();
         whenReady(call, () -> {
-            if (SystemClock.elapsedRealtime() - requestedAt >= PURCHASE_CONTEXT_MAX_AGE_MS) {
+            if (!purchaseGate.contextCurrent(lifecycle)
+                    || SystemClock.elapsedRealtime() - requestedAt >= PURCHASE_CONTEXT_MAX_AGE_MS) {
                 call.reject("billing_context_expired"); return;
             }
             final PurchaseGate.Attempt attempt = purchaseGate.begin(requestedAt + PURCHASE_CONTEXT_MAX_AGE_MS,
-                () -> call.reject("billing_context_expired"));
+                () -> {
+                    if (ageSignals != null) ageSignals.cancel();
+                    call.reject("billing_context_expired");
+                });
             if (attempt == null) { call.reject("purchase_already_in_progress"); return; }
             if (!purchaseGate.preparing(attempt)) return;
             try {
@@ -260,21 +271,12 @@ public final class ViralQuizBillingPlugin extends Plugin implements PurchasesUpd
                                 .setProductDetails(detail).setOfferToken(offerToken).build();
                             BillingFlowParams params = BillingFlowParams.newBuilder()
                                 .setProductDetailsParamsList(Collections.singletonList(item)).setObfuscatedAccountId(binding).build();
-                            if (getActivity() == null) {
-                                if (purchaseGate.abortPreparation(attempt)) call.reject("billing_unavailable"); return;
-                            }
-                            // This main-thread transition cancels only the preparation
-                            // timer. An open Play payment panel stays mutually exclusive.
-                            if (!purchaseGate.launch(attempt)) return;
-                            BillingResult launched;
-                            try { launched = client.launchBillingFlow(getActivity(), params); }
-                            catch (RuntimeException error) {
-                                if (purchaseGate.launchFailed(attempt)) call.reject("google_play_billing_not_ready"); return;
-                            }
-                            JSObject out = new JSObject(); out.put("responseCode", launched.getResponseCode());
-                            out.put("entitlementGranted", false);
-                            if (launched.getResponseCode() != BillingClient.BillingResponseCode.OK) purchaseGate.launchFailed(attempt);
-                            call.resolve(out);
+                            // This native guard also runs for callers that bypass
+                            // the web UI. It reads Play afresh after offer matching;
+                            // no JavaScript age/approval flag is accepted as proof.
+                            AgePurchaseGuard.check(ageSignals, purchaseGate, attempt,
+                                () -> launchPreparedPurchase(call, attempt, params),
+                                () -> call.reject("age_signals_restricted"));
                         } catch (RuntimeException error) {
                             if (purchaseGate.abortPreparation(attempt)) call.reject("product_catalog_unavailable");
                         }
@@ -283,6 +285,48 @@ public final class ViralQuizBillingPlugin extends Plugin implements PurchasesUpd
                 if (purchaseGate.abortPreparation(attempt)) call.reject("product_catalog_unavailable");
             }
         });
+    }
+
+    private void launchPreparedPurchase(PluginCall call, PurchaseGate.Attempt attempt, BillingFlowParams params) {
+        if (!purchaseGate.preparing(attempt)) return;
+        if (getActivity() == null || getActivity().isFinishing() || getActivity().isDestroyed()) {
+            if (purchaseGate.abortPreparation(attempt)) call.reject("billing_unavailable");
+            return;
+        }
+        // The original checkout deadline still bounds the full catalog + age
+        // chain. Once launched, the Play panel remains mutually exclusive.
+        if (!purchaseGate.launch(attempt)) return;
+        BillingResult launched;
+        try { launched = client.launchBillingFlow(getActivity(), params); }
+        catch (RuntimeException error) {
+            if (purchaseGate.launchFailed(attempt)) call.reject("google_play_billing_not_ready");
+            return;
+        }
+        JSObject out = new JSObject(); out.put("responseCode", launched.getResponseCode());
+        out.put("entitlementGranted", false);
+        if (launched.getResponseCode() != BillingClient.BillingResponseCode.OK) purchaseGate.launchFailed(attempt);
+        call.resolve(out);
+    }
+
+    // Pure Java: the direct native purchase path is tested without a Play
+    // payment, and cannot be authorized by a caller-supplied age object.
+    static final class AgePurchaseGuard {
+        static void check(ViralQuizAgeSignalsFlow reader, PurchaseGate gate, PurchaseGate.Attempt attempt,
+                Runnable launch, Runnable rejected) {
+            if (!gate.preparing(attempt)) return;
+            if (reader == null) {
+                if (gate.abortPreparation(attempt)) rejected.run();
+                return;
+            }
+            reader.read(result -> {
+                if (!gate.preparing(attempt)) return;
+                if (!ViralQuizAgeSignalsFlow.allowsNewActivity(result)) {
+                    if (gate.abortPreparation(attempt)) rejected.run();
+                    return;
+                }
+                launch.run();
+            });
+        }
     }
 
     @PluginMethod public void restore(PluginCall call) {
@@ -346,9 +390,11 @@ public final class ViralQuizBillingPlugin extends Plugin implements PurchasesUpd
         private final Clock clock;
         private final Scheduler scheduler;
         private Attempt current;
+        private boolean foreground = true;
+        private long lifecycleRevision;
         PurchaseGate(Clock clock, Scheduler scheduler) { this.clock = clock; this.scheduler = scheduler; }
         synchronized Attempt begin(long deadline, Runnable expired) {
-            if (current != null) return null;
+            if (current != null || !foreground) return null;
             Attempt attempt = new Attempt(deadline, expired);
             attempt.watchdog = () -> timeout(attempt);
             current = attempt;
@@ -386,10 +432,21 @@ public final class ViralQuizBillingPlugin extends Plugin implements PurchasesUpd
             if (current != null && current.launched) clear();
         }
         synchronized Attempt currentAttempt() { return current; }
+        synchronized long lifecycleRevision() { return lifecycleRevision; }
+        synchronized boolean contextCurrent(long revision) { return foreground && revision == lifecycleRevision; }
         synchronized void activityPaused() {
-            if (current != null && current.launched) { current.leftActivity = true; current.returnedToApp = false; }
+            foreground = false;
+            lifecycleRevision++;
+            if (current == null) return;
+            if (current.launched) { current.leftActivity = true; current.returnedToApp = false; }
+            else {
+                Attempt expired = current;
+                clear();
+                expired.expired.run();
+            }
         }
         synchronized void activityResumed() {
+            foreground = true;
             if (current != null && current.launched && current.leftActivity) current.returnedToApp = true;
         }
         synchronized boolean restoreFinished(Attempt snapshot, boolean appHasFocus) {

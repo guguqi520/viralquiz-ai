@@ -108,6 +108,10 @@ final class ViralQuizAgeSignalsFlow {
                     if (features == null) { fail(request, "INVALID_RESPONSE"); return; }
                     if (features.contains("MANDATORY_SHARING")) {
                         request.applicability = "required";
+                        // A future feature could impose another restriction.
+                        // Keep the known mandatory requirement, but do not
+                        // silently ignore an unrecognized feature beside it.
+                        if (features.size() != 1) { fail(request, "INVALID_RESPONSE"); return; }
                         if (request.requestAccess) access(request);
                         else signals(request);
                     } else if (features.isEmpty()) {
@@ -167,6 +171,19 @@ final class ViralQuizAgeSignalsFlow {
             || "PENDING".equals(value.significantChange) || "DECLINED".equals(value.significantChange);
     }
 
+    // App age policy only. This cannot grant membership or approve a purchase
+    // context. The native launch path obtains this Result from a fresh read,
+    // never from a JavaScript argument or a previous successful decision.
+    static boolean allowsNewActivity(Result result) {
+        if (result == null || result.errorCode != null) return false;
+        if ("optional".equals(result.applicability))
+            return result.signals == null && result.accessStatus == null;
+        if (!"required".equals(result.applicability) || !valid(result.signals)) return false;
+        if (result.accessStatus != null && !"SHARED".equals(result.accessStatus)) return false;
+        return result.signals.lower >= 13 && (result.signals.significantChange == null
+            || "APPROVED".equals(result.signals.significantChange));
+    }
+
     private boolean live(Request request) {
         if (current != request) return false;
         if (clock.now() >= request.deadline) { fail(request, "TIMEOUT"); return false; }
@@ -191,6 +208,7 @@ final class ViralQuizAgeSignalsFlow {
         foreground = false;
         if (current != null) fail(current, "LIFECYCLE_CHANGED");
     }
+    void cancel() { if (current != null) fail(current, "REQUEST_CANCELED"); }
     void resume() { if (!destroyed) foreground = true; }
     void destroy() {
         destroyed = true;
