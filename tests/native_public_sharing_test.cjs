@@ -1,6 +1,10 @@
 "use strict";
 const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
-const [path,origin,expected]=process.argv.slice(2);
+const args=process.argv.slice(2);
+assert(args.length===0||(args.length===3&&args.every(value=>value.length>0)),
+ "Usage: native_public_sharing_test.cjs [source-path origin expected-origin]");
+// The native_* CI glob runs this file directly; Python also supplies packaged sources.
+const [path,origin,expected]=args.length?args:[require("node:path").join(__dirname,"..","index.html"),"https://preview.example","https://preview.example"];
 const source=fs.readFileSync(path,"utf8"),start=source.indexOf("async function shareExtra(){"),end=source.indexOf("\nfooter();",start);
 assert(start>=0&&end>start,"Expected the actual packaged extra-game share handler");
 (async()=>{
