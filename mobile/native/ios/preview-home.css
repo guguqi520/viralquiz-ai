@@ -1,0 +1,4 @@
+/* iOS homepage only. Keep programmatic navigation/focus scrolling immediate
+   when the shared shell replaces a game with the home screen. User gestures
+   retain their normal scrolling behavior. */
+html { scroll-behavior: auto; }

@@ -870,7 +870,11 @@ def main():
             receipt = verify_deployment(args.root, day, rows)
             result = gateway.call("mark_free_published", {"day": day,
                 "question_ids": [row["id"] for row in rows], "release_ref": receipt["commit"]})
-    print(json.dumps(result, sort_keys=True), flush=True)
+    # Workflow logs are public; keep private budget configuration inside the
+    # gateway response while preserving the original result for control flow.
+    output_result = ({key: value for key, value in result.items() if key != "budget"}
+                     if args.command == "status" else result)
+    print(json.dumps(output_result, sort_keys=True), flush=True)
     output = os.environ.get("GITHUB_OUTPUT")
     if output and args.command == "materialize":
         with open(output, "a", encoding="utf-8") as handle:

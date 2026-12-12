@@ -9,6 +9,9 @@ on:
       - 'daily_question_quality.py'
       - 'tests/test_daily_review_contract.py'
       - 'daily_free_publication.py'
+      - 'tests/daily_question_campaign_postgres.py'
+      - 'supabase/tests/daily_question_campaign_fixture.sql'
+      - 'supabase/migrations/*_daily_question_credit_campaign_guard_v1.sql'
   pull_request:
     paths:
       - '.github/workflows/daily-question-generation.yml'
@@ -21,6 +24,9 @@ on:
       - 'tests/test_daily_free_publication.py'
       - 'supabase/functions/daily-question-publisher/**'
       - 'supabase/design/daily-question-automation-v1.sql'
+      - 'tests/daily_question_campaign_postgres.py'
+      - 'supabase/tests/daily_question_campaign_fixture.sql'
+      - 'supabase/migrations/*_daily_question_credit_campaign_guard_v1.sql'
   schedule:
     # The first run after midnight UTC+8 starts the day's quota. Every hour
     # recovers unfinished work; completed days use no OpenAI requests.
@@ -72,6 +78,13 @@ jobs:
           PGPASSWORD: fixture-only-no-external-db
           PGDATABASE: vq_daily_review_fixture
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/daily_question_automation_fixture.sql
+      - name: Verify cumulative credit cap cutoff and concurrent reservations offline
+        env:
+          PGHOST: localhost
+          PGPORT: '5432'
+          PGUSER: postgres
+          PGPASSWORD: fixture-only-no-external-db
+        run: python tests/daily_question_campaign_postgres.py
 
   generate:
     needs: quality

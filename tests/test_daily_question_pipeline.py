@@ -513,5 +513,57 @@ class ScheduledPolicyCliTests(unittest.TestCase):
         self.assertIn("waiting: " + dollar + "{{ steps.day.outputs.waiting }}", source)
 
 
+class StatusBudgetPrivacyTests(unittest.TestCase):
+    def test_status_cli_omits_all_private_budget_fields_without_mutating_gateway_result(self):
+        state = {
+            "ok": True, "day": DAY, "complete": False,
+            "accepted": {"free": 5, "premium": 7},
+            "budget": {
+                "campaign_limit_usd": 42.123456,
+                "campaign_started_at": "2080-02-03T04:05:06Z",
+                "campaign_ends_at": "2081-03-04T05:06:07Z",
+                "campaign_used_or_reserved_usd": 6.54321,
+                "daily_limit_usd": 2.345678,
+                "monthly_limit_usd": 12.345678,
+            },
+        }
+        original = copy.deepcopy(state)
+        output = io.StringIO()
+        with patch("sys.argv", ["daily_question_pipeline.py", "status", "--day", DAY]), \
+             patch.object(pipeline, "Gateway") as gateway, \
+             patch.object(pipeline, "PaidAI") as paid, \
+             patch.dict(pipeline.os.environ, {"GITHUB_OUTPUT": ""}), redirect_stdout(output):
+            gateway.return_value.call.return_value = state
+            pipeline.main()
+            gateway.return_value.call.assert_called_once_with("status", {"day": DAY})
+            paid.assert_not_called()
+        result = json.loads(output.getvalue())
+        self.assertNotIn("budget", result)
+        self.assertNotIn("2081-03-04", output.getvalue())
+        self.assertNotIn("42.123456", output.getvalue())
+        self.assertEqual(result["accepted"], original["accepted"])
+        self.assertEqual(state, original)
+
+    def test_require_complete_still_rejects_incomplete_status_with_private_budget_removed(self):
+        for complete in (False, True):
+            with self.subTest(complete=complete):
+                output = io.StringIO()
+                with patch("sys.argv", ["daily_question_pipeline.py", "status", "--day", DAY, "--require-complete"]), \
+                     patch.object(pipeline, "Gateway") as gateway, \
+                     patch.object(pipeline, "PaidAI") as paid, \
+                     patch.dict(pipeline.os.environ, {"GITHUB_OUTPUT": ""}), redirect_stdout(output):
+                    gateway.return_value.call.return_value = {
+                        "ok": True, "complete": complete, "budget": {"private_marker": "PRIVATE_BUDGET"},
+                    }
+                    if complete:
+                        pipeline.main()
+                    else:
+                        with self.assertRaisesRegex(SystemExit, "Daily quota remains incomplete"):
+                            pipeline.main()
+                    paid.assert_not_called()
+                self.assertEqual(json.loads(output.getvalue()), {"ok": True, "complete": complete})
+                self.assertNotIn("PRIVATE_BUDGET", output.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()

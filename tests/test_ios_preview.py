@@ -36,8 +36,15 @@ class IOSPreviewTests(unittest.TestCase):
                 self.assertNotIn("Google Play", content)
                 subprocess.run(["node", "--check", str(destination / name)], check=True, capture_output=True)
             for page in destination.glob("*.html"):
-                self.assertNotIn('src="native-billing.js"', page.read_text())
-                self.assertNotIn("play.google.com", page.read_text())
+                page_text = page.read_text()
+                self.assertNotIn('src="native-billing.js"', page_text)
+                self.assertNotIn("play.google.com", page_text)
+                if page.name == "index.html":
+                    self.assertEqual(page_text.count('href="ios-home.css"'), 1)
+                    self.assertIn('<link rel="stylesheet" href="native-app.css"><link rel="stylesheet" href="ios-home.css">', page_text)
+                    self.assertLess(page_text.index('href="game-theme.css'), page_text.index('href="ios-home.css"'))
+                else:
+                    self.assertNotIn('href="ios-home.css"', page_text)
                 if page.name != "password-reset.html":
                     self.assertIn('native-shell', page.read_text(), page.name)
                     self.assertIn('src="native-shell.js"', page.read_text(), page.name)
@@ -46,6 +53,7 @@ class IOSPreviewTests(unittest.TestCase):
                 self.assertEqual((destination / name).read_bytes(), (ROOT / "mobile/native/web" / name).read_bytes(), name)
                 if name.endswith('.js'):
                     subprocess.run(["node", "--check", str(destination / name)], check=True, capture_output=True)
+            self.assertEqual((destination / "ios-home.css").read_bytes(), (ROOT / "mobile/native/ios/preview-home.css").read_bytes())
             self.assertEqual((destination / 'ai-cover.png').read_bytes(), (ROOT / 'ai-cover.png').read_bytes())
             self.assertEqual((destination / 'covers.js').read_bytes(), (ROOT / 'covers.js').read_bytes())
             for name in ("training.js", "training-api.js", "training-content.js", "training-copy.js", "training.css", "questions.js"):
