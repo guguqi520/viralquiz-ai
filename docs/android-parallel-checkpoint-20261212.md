@@ -1,0 +1,130 @@
+# Android release checkpoint — 12 December 2026
+
+This checkpoint separates the latest supplied evidence from older launch notes.
+Times below follow the supplied screenshot labels. It is a status record, not
+permission to reopen a test window, charge customers, or publish another build.
+
+## Play Console declarations
+
+The supplied dashboard capture at **19:28:07** shows **9 of 12 setup tasks
+complete** and marks sign-in details complete. The three outstanding items on
+that dashboard are **Target audience**, **Data safety**, and **Trader status**.
+This supersedes the earlier 8/12 dashboard count in `android-play-launch.md`.
+
+The supplied target-audience summary capture at **19:29:19** shows the selected
+13–15, 16–17, and 18-and-over age groups. That capture does not establish that
+the summary was subsequently saved or submitted. Sign-in details being marked
+complete likewise does not by itself establish successful Google reviewer
+authentication or access to a private question.
+
+## Closed test window and refund evidence
+
+`ViralQuiz_Android_Retest_Closure_20261212.json` records an independent backend
+readback at **18:27:29**. Both test access and test purchase intake were already
+disabled; the production purchase gate was disabled; the reconciliation worker
+remained enabled. Test membership and shared membership both read false.
+
+The report records revoked annual test receipts. The refunded annual receipt
+also had an exact-order denial fence and matching voided-purchase history. It
+does not establish the exact time or actor that closed the test window, and the
+verification run made no duplicate closure write. It does not establish the
+app's behavior after a fresh restart and Restore purchases action. That device
+acceptance item needs its own observed evidence.
+
+The same readback still has `device_tests_passed`, `billing_tests_passed`, and
+`reconciliation_ready` false. Source-level tests below do not turn those release
+gates on. This public note deliberately omits private account and order IDs.
+
+## Navigation repair candidate and automated verification
+
+[PR #202](https://github.com/guguqi520/viralquiz-ai/pull/202) starts from main
+revision `2fa7a78a1c6e6a0df9fb7d182b53a38c6a3a2422`. Its initial reviewed candidate
+was `3e19aeccb46a3f2503cb0eab2e3b2d69f50c361a`; subsequent fixes must be checked
+against their own source revision.
+
+At that initial candidate, the following GitHub jobs completed successfully:
+
+| Evidence | Run | Scope |
+| --- | --- | --- |
+| Android APK and unsigned release bundle | [48969946046](https://github.com/guguqi520/viralquiz-ai/actions/runs/48969946046) | Compiled app, actual manifest and purchase-disabled build checks; no signing or upload |
+| Android packaged app and seven-language smoke | [48969946033](https://github.com/guguqi520/viralquiz-ai/actions/runs/48969946033) | Emulator launch, localized public pages, navigation and sign-in gates; no Play purchase |
+| iOS unsigned device archive | [48969946034](https://github.com/guguqi520/viralquiz-ai/actions/runs/48969946034) | Unsigned archive; no App Store upload |
+| iOS simulator preview | [48969946064](https://github.com/guguqi520/viralquiz-ai/actions/runs/48969946064) | Simulator preview build and launch; no App Store upload |
+| Password-reset verification | [48969946059](https://github.com/guguqi520/viralquiz-ai/actions/runs/48969946059) | Offline fresh-verification behavior |
+
+The iOS screenshot run was still running at this checkpoint. Check its final
+status before using it as acceptance evidence.
+
+Local Node.js 24 verification of that same initial candidate passed:
+
+| Command scope | Result | What it establishes |
+| --- | --- | --- |
+| `tests/google_play_billing_*_test.cjs` | 104 tests passed | Simulated provider receipts, account binding, restoration, refund/revocation, worker authentication and reconciliation behavior |
+| Native, member, player, training API/UI and native-origin runtime tests | 106 Node test entries passed | Offline session and page behavior, including older grouped assertion suites; not 106 device journeys |
+
+The integrated working copy subsequently passed **127 Node runtime test entries**
+after the navigation fixes, including the real billing-controller race during an
+account change. The billing simulation suite remained **104/104**, and the
+selected Python/JVM checks were **21/21**, as run by the integration owner. These
+results describe the integrated local files, not the older `3e19aecc` CI source.
+The final commit and its own CI checks must be recorded after integration.
+
+The three-day pass tests cover the 72-hour period anchored to Google's purchase
+completion, exact product/offer/account matching, full-refund revocation,
+consumption only after expiry, durable consumption intent, and retries after
+lost consume/read responses without extending the original period. These are
+simulated receipts, not evidence of a completed Play license purchase.
+
+An audit found that the existing PR build workflows did not run the native
+member-state, plans, membership-recovery, or session runtime suites. The new
+`native-ui-runtime.yml` workflow adds those suites and related shared account
+flows to pull-request and main-push checks. It uses fixtures and no app secrets.
+
+## Local presentation records and age-policy draft
+
+The navigation candidate adds two WebView `sessionStorage` records. Membership
+presentation stores only `{revision, status, at}` for the same native session
+revision and is reusable for at most five minutes. The automatic-restore attempt
+stores only `{revision, at}` and suppresses repeat background attempts for 110
+seconds. Manual Restore purchases remains available. Neither record contains
+access tokens, refresh tokens, passwords or purchase receipts, and neither
+authorizes protected content or a purchase.
+
+These two records are separate from the Android encrypted credential store.
+The earlier statement that the credential store does not cache entitlements
+still applies to that store; it must not be read as a claim that no membership
+presentation is cached anywhere. The time limits govern reuse, not guaranteed
+physical deletion at the exact deadline. The Data safety draft now makes these
+distinctions explicit.
+
+The separate age-policy work is **pending deployment**. Its proposed profile
+stores a coarse self-declared `age_band` (`13_17`, `18_or_over`, or unknown) and
+policy timestamps. It does not collect a date of birth or identity document and
+does not claim verified age. The intended backend rule limits promotional
+opt-in to a declared adult; changing an age band alone does not restore an old
+opt-in. The Data safety draft records this as a future data flow rather than
+adding an unverified age-collection claim to the current eight data types.
+The database, gateway, UI and Console disclosures must agree before release.
+
+The iOS bundle no longer imports Android's encrypted-session and five-minute
+presentation-cache paragraph. It retains the existing seven-language tab-session
+description from `i18n-pages.js`. A targeted test executes the generated privacy
+page's locale scripts in their actual order and verifies both HTML and plain-text
+messages in all seven languages. That test first reproduced the incorrect
+Android paragraph and then passed with the adaptation; the existing public
+assets/custom-scheme packaging test also passed. This is local packaging
+verification, not a new simulator or authenticated-device result.
+
+## Next release evidence
+
+The current changes need their own passing runtime and packaged-app results,
+then observed member navigation and post-refund restoration behavior. A signed
+candidate must identify its exact reviewed main revision and an unused version
+code. The existing `android-signed-release.yml` builds with the established
+upload key and never uploads to Play.
+
+The user's earlier approval covers build **10011** on the existing internal
+test track. It does not establish approval to upload or publish **10012**. A
+future candidate should be built and verified before the distinct upload step
+described in `mobile/README.md`. None of this checkpoint authorizes production
+charging or a production store release.

@@ -47,6 +47,10 @@ process.stdout.write(JSON.stringify({native,pages:require(process.argv[2])}));
             native[key] = row["unavailable"]
         if "Google" in json.dumps(native, ensure_ascii=False):
             raise ValueError("Google purchase copy remains in iOS catalog")
+        # iOS uses tab-scoped auth, not Android's encrypted session vault or
+        # cross-page presentation cache. Preserve the earlier i18n-pages copy.
+        for key in ("privacy_020", "privacy_020_text"):
+            catalog["pages"][locale].pop(key, None)
         catalog["pages"][locale]["privacy_018"] = row["privacy"]
         catalog["pages"][locale]["privacy_018_text"] = row["privacy"]
         catalog["pages"][locale]["privacy_026"] = row["billingTitle"]

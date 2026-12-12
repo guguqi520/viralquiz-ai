@@ -11,7 +11,7 @@ const allowed=()=>response(200,{ok:true,question_ids:['gq-synthetic-fixture'],co
 const denied=()=>response(403,{ok:false,reason:'entitlement_not_available'});
 const deferred=()=>{let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b;});return {promise,resolve,reject};};
 const tick=async()=>{for(let i=0;i<80;i++)await Promise.resolve();};
-function fixture({initial=OLD,native=true,account=false,accountHidden=false,ready=async()=>{},fetch=async()=>allowed(),renew,accountRenew,ensure,premiumRenew,training=false}={}){
+function fixture({initial=OLD,native=true,account=false,accountHidden=false,ready=async()=>{},fetch=async()=>allowed(),renew,accountRenew,ensure,premiumRenew,training=false,sharedCache=null,revision='revision-a'}={}){
  let stored=copy(initial),clock=1000,sequence=0,hidden=accountHidden;
  const events=new Map(),documentEvents=new Map(),sent=[],requests=[],renewals=[],timeouts=new Map(),intervals=new Map();
  const add=(collection,type,listener)=>{if(!collection.has(type))collection.set(type,[]);collection.get(type).push(listener);};
@@ -31,10 +31,11 @@ function fixture({initial=OLD,native=true,account=false,accountHidden=false,read
   VQNative:{session:()=>copy(stored)},
   fetch:async(url,options)=>{requests.push({url,options});return fetch(url,options,requests.length);},
  };
+ if(sharedCache){box.Capacitor={getPlatform:()=> 'android',isNativePlatform:()=>true};box.sessionStorage={getItem:key=>sharedCache.get(key)??null,setItem:(key,value)=>sharedCache.set(key,value),removeItem:key=>sharedCache.delete(key)};}
  box.window=box;
  const event=(type,detail={})=>box.dispatchEvent({type,...detail});
  const setSession=(value,reason)=>{stored=copy(value);if(reason)event('vq:native-session-changed',{detail:{reason}});};
- if(native)box.VQNativeSession={get ready(){return ready();},read:()=>copy(stored),refresh:async expected=>{
+ if(native)box.VQNativeSession={get presentationRevision(){return stored?revision:null;},get ready(){return ready();},read:()=>copy(stored),refresh:async expected=>{
   renewals.push(copy(expected));
   if(renew)return renew({expected,setSession});
   setSession(NEXT,'saved');return NEXT.token;
@@ -285,4 +286,55 @@ test('a failed in-flight read still drains later receipt progress through a new 
  assert.equal(f.requests.length,3);assert.equal(f.status(),'checking');
  latest.resolve(allowed());await f.api.refresh();assert.equal(f.status(),'active');
  assert.ok(f.requests.every(request=>request.url.endsWith('/functions/v1/general-premium-game')));
+});
+
+ test('Android navigation reuses only fresh presentation for the exact session revision',async()=>{
+ const sharedCache=new Map();const a=fixture({sharedCache});await a.api.refresh();assert.equal(a.status(),'active');assert.equal(a.requests.length,1);
+ const b=fixture({sharedCache});await b.api.refresh();assert.equal(b.status(),'active');assert.equal(b.requests.length,0);
+ const c=fixture({sharedCache,revision:'revision-b',fetch:async()=>denied()});await c.api.refresh();assert.equal(c.status(),'free');assert.equal(c.requests.length,1);
+ assert.equal(JSON.stringify([...sharedCache]).includes(OLD.token),false);
+ c.setSession(null,'cleared');assert.equal(sharedCache.size,0);assert.equal(c.status(),'signed-out');
+ });
+ test('Android receipt progress bypasses presentation cache and applies server denial',async()=>{
+ const sharedCache=new Map();const a=fixture({sharedCache});await a.api.refresh();
+ const b=fixture({sharedCache,fetch:async()=>denied()});await b.api.refresh();assert.equal(b.requests.length,0);
+ b.event('vq:native-purchase-checked');await tick();assert.equal(b.requests.length,1);assert.equal(b.status(),'free');
+ b.advance(300001);b.poll();await tick();assert.equal(b.requests.length,2);assert.equal(b.status(),'free');
+ });
+
+test('an authoritative refresh upgrades a navigation check waiting for the native session',async()=>{
+ const sharedCache=new Map(),first=fixture({sharedCache});await first.api.refresh();
+ const ready=deferred(),f=fixture({sharedCache,ready:()=>ready.promise,fetch:async()=>denied()});
+ await tick();assert.equal(f.requests.length,0);
+ const a=f.api.refreshAuthoritative(),b=f.api.refreshAuthoritative();assert.equal(a,b);
+ ready.resolve();await a;
+ assert.equal(f.requests.length,1);assert.equal(f.status(),'free');
+ const next=fixture({sharedCache});await next.api.refresh();
+ assert.equal(next.status(),'free','Confirmed denial must replace the cached active status');
+ assert.equal(next.requests.length,0);
+});
+
+for(const delivery of ['synchronously','in the next microtask'])test('an authoritative refresh after cached publication '+delivery+' waits for the server',async()=>{
+ const sharedCache=new Map(),first=fixture({sharedCache});await first.api.refresh();
+ const read=deferred(),f=fixture({sharedCache,fetch:()=>read.promise});let completion,queued=false,finished=false;
+ f.box.addEventListener('vq:member-state',event=>{
+  if(event.detail.status!=='active'||queued)return;queued=true;
+  const force=()=>{completion=f.api.refreshAuthoritative().then(()=>{finished=true;});};
+  if(delivery==='synchronously')force();else Promise.resolve().then(force);
+ });
+ await tick();assert.equal(queued,true);assert.equal(f.requests.length,1);assert.equal(finished,false);
+ read.resolve(denied());await completion;
+ assert.equal(f.status(),'free');assert.equal(f.requests.length,1);assert.equal(finished,true);
+});
+
+test('navigation reads cannot renew a cache timestamp and transport failure removes the cached claim',async()=>{
+ const sharedCache=new Map(),first=fixture({sharedCache});await first.api.refresh();
+ const original=sharedCache.get('vq_android_member_presentation_v1');
+ const next=fixture({sharedCache,fetch:async()=>{throw Error('synthetic offline');}});
+ next.advance(299999);await next.api.refresh();
+ assert.equal(next.status(),'active');assert.equal(next.requests.length,0);
+ assert.equal(sharedCache.get('vq_android_member_presentation_v1'),original);
+ await next.api.refreshAuthoritative();assert.equal(next.status(),'unavailable');assert.equal(sharedCache.size,0);
+ const later=fixture({sharedCache,fetch:async()=>denied()});await later.api.refresh();
+ assert.equal(later.requests.length,1);assert.equal(later.status(),'free');
 });

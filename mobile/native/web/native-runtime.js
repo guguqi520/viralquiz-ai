@@ -93,15 +93,43 @@
   }
  });
  root.addEventListener('online',offline);root.addEventListener('offline',offline);
- let lastCheck=0,checking=false;
+ let lastCheck=0,lastOwner=null,checking=false;
+ function sameRestoreOwner(owner,current,revision){
+  return !!owner&&!!current&&owner.revision===revision&&owner.token===current.token&&owner.refresh===current.refresh;
+ }
  async function refreshOwned(){
   try{if(root.VQNativeSession)await root.VQNativeSession.ready;}catch{return;}
   const account=root.document.getElementById('account');
   if(account?.classList.contains('hidden'))return;
-  if(!controller||!session()||root.document.visibilityState==='hidden'||root.navigator.onLine===false||checking||Date.now()-lastCheck<110000)return;
-  checking=true;lastCheck=Date.now();
-  try{await controller.restore();}catch{/* A background Play check never interrupts a free game or claims access. */}
-  finally{checking=false;}
+  const current=session(),revision=root.VQNativeSession?.presentationRevision,now=Date.now();
+  if(!controller||!current||root.document.visibilityState==='hidden'||root.navigator.onLine===false||checking)return;
+  if(sameRestoreOwner(lastOwner,current,revision)&&now>=lastCheck&&now-lastCheck<110000)return;
+  // A WebView navigation creates a new JS context. Share only the timestamp
+  // and opaque auth revision, never receipts or entitlement, across pages.
+  const key='vq_android_restore_attempt_v1';
+  if(revision){
+   try{
+    const prior=JSON.parse(root.sessionStorage.getItem(key)||'null');
+    if(prior?.revision===revision&&Number.isFinite(prior.at)&&now>=prior.at&&now-prior.at<110000)return;
+    root.sessionStorage.setItem(key,JSON.stringify({revision,at:now}));
+   }catch{/* The original per-document guard remains available. */}
+  }
+  checking=true;lastCheck=now;lastOwner={revision,token:current.token,refresh:current.refresh};
+  try{await controller.restore();}catch(error){
+   // The controller may have coalesced this request into a manual restore
+   // started by the previous account. Once that stale flight settles, make
+   // one fresh attempt for the still-current account, without a retry loop.
+   if(error?.message==='session_changed'&&sameRestoreOwner(lastOwner,session(),root.VQNativeSession?.presentationRevision)){
+    try{await controller.restore();}catch{/* Background failures never claim access. */}
+   }
+  }
+  finally{
+   checking=false;
+   // An account change may have arrived while the old account's Play query
+   // was still running. Its controller fences the result; check the new
+   // account once instead of inheriting the old account's throttle window.
+   if(session()&&!sameRestoreOwner(lastOwner,session(),root.VQNativeSession?.presentationRevision))void refreshOwned();
+  }
  }
  if(plugin&&controller){
   plugin.addListener?.('billingPurchasesChanged',event=>{
@@ -109,6 +137,7 @@
     .catch(()=>root.dispatchEvent(new CustomEvent('vq:native-purchase-result',{detail:{failed:true}})));
   });
   root.addEventListener('focus',refreshOwned);
+  root.addEventListener('vq:native-session-changed',refreshOwned);
   root.document.addEventListener('visibilitychange',refreshOwned);
   root.setInterval(refreshOwned,120000);
  }
