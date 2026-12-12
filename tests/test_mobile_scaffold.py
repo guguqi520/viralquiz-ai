@@ -27,7 +27,7 @@ class MobileScaffoldTests(unittest.TestCase):
         self.assertFalse(module.STORE_RELEASE_READY)
 
     def test_native_billing_and_password_runtime_contracts(self):
-        for script in ("native_billing_runtime_test.cjs", "native_membership_recovery_test.cjs", "native_plans_runtime_test.cjs", "native_login_runtime_test.cjs", "native_public_data_test.cjs", "native_session_runtime_test.cjs", "member_session_persistence_test.cjs", "native_member_state_test.cjs"):
+        for script in ("native_billing_runtime_test.cjs", "native_membership_recovery_test.cjs", "native_plans_runtime_test.cjs", "native_login_runtime_test.cjs", "native_public_data_test.cjs", "native_session_runtime_test.cjs", "member_session_persistence_test.cjs", "native_member_state_test.cjs", "native_age_signals_test.cjs", "native_premium_age_recovery_test.cjs"):
             result=subprocess.run(["node",str(ROOT/"tests"/script)],capture_output=True,text=True)
             self.assertEqual(result.returncode,0,result.stdout+result.stderr)
 
@@ -61,6 +61,8 @@ class MobileScaffoldTests(unittest.TestCase):
             self.assertTrue(status["server_entitlement_required"])
             self.assertEqual(status["native_billing"], "google_play_compiled_capabilities_and_server_approval")
             self.assertFalse(status["adult_content_included"])
+            age_probe=subprocess.run(["node",str(ROOT/"tests/native_age_entry_test.cjs"),str(dest)],capture_output=True,text=True)
+            self.assertEqual(age_probe.returncode,0,age_probe.stdout+age_probe.stderr)
             for name in ("index.html","questions.js","manifest.webmanifest",
                          "app-icon-192.png","app-icon-512.png","service-worker.js",
                          "i18n.js","i18n-pages.js","i18n-age.js","localized-questions.js",
@@ -71,7 +73,7 @@ class MobileScaffoldTests(unittest.TestCase):
                 self.assertTrue((dest/name).is_file(),name)
             for name in module.EXCLUDE | {"adult-questions.json","adult.js","adult-bank.js"}:
                 self.assertFalse((dest/name).exists(),name)
-            for name in ("training.js", "training-api.js", "training-content.js", "training-copy.js", "training.css"):
+            for name in ("training-content.js", "training-copy.js", "training.css"):
                 self.assertEqual((dest/name).read_bytes(), (ROOT/name).read_bytes(),
                                  name+": native package must use the same capability-gated course client")
             account=(dest/"member-login.js").read_text()

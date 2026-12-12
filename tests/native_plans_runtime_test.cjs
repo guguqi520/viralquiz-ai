@@ -272,7 +272,7 @@ test('a failed catalog discards the member preview and cannot be replaced by a l
 
 for(const outcome of ['empty','failed'])test('manual '+outcome+' restore refreshes the shared member controller and the next page observes server denial',async()=>{
  const storage=new Map([['vq_android_member_presentation_v1',JSON.stringify({revision:'synthetic-account-revision',status:'active',at:Date.now()})]]);
- let reads=0;const nativeMember={storage,fetch:async()=>{reads++;return {status:403,ok:false,json:async()=>({ok:false,reason:'entitlement_not_available'})};}};
+ let reads=0;const nativeMember={storage,fetch:async(url,options)=>{reads++;assert.match(url,/google-play-billing$/);assert.deepEqual(JSON.parse(options.body),{action:'context'});return {status:200,ok:true,json:async()=>({ok:true,active:false})};}};
  let current=context({active:true,purchasesEnabled:false,catalog:[]});
  const p=page({nativeMember,load:()=>current,restore:async()=>{
   if(outcome==='failed')throw Error('synthetic Play failure');

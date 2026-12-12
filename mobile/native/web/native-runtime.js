@@ -18,7 +18,9 @@
   }finally{clearTimeout(timeout);}
  }
  const plugin=nativePlugin();
- const controller=root.VQNativeBilling?.create({plugin,request,session,ensure:()=>root.VQPlayer?.ensure?.()||Promise.resolve(false),changed:()=>root.dispatchEvent(new CustomEvent('vq:native-purchase-checked'))});
+ const controller=root.VQNativeBilling?.create({plugin,request,session,ensure:()=>root.VQPlayer?.ensure?.()||Promise.resolve(false),
+  beforePurchase:()=>root.VQNativeAge?.guard({interactive:true})??Promise.resolve(0),checkPurchase:revision=>root.VQNativeAge?.assertCurrent(revision),
+  changed:()=>root.dispatchEvent(new CustomEvent('vq:native-purchase-checked'))});
  const manageUrl='https://play.google.com/store/account/subscriptions?package=com.playviralquiz.mobile';
  function manage(){root.location.assign(manageUrl);}
  function routeLink(value){
@@ -38,6 +40,7 @@
  }
  function blockPurchaseLink(value){return routeLink(value)===null;}
  async function readMembership(read){
+  if(root.VQNativeAge?.enabled)await root.VQNativeAge.guard();
   let pageActive=true,notifyScope=null;
   const leave=()=>{pageActive=false;void notifyScope?.();};
   root.addEventListener?.('pagehide',leave);

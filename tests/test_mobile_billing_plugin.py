@@ -273,7 +273,9 @@ __GATE__
 
   f=new Fixture(); old=f.begin();
   f.gate.activityPaused(); f.gate.activityResumed();
-  check(!f.gate.restoreFinished(old,true) && f.gate.preparing(old),"restore cannot release a preparation");
+  check(f.expired==1 && !f.gate.preparing(old),"backgrounding cancels unlaunched preparation");
+  old=f.begin();
+  check(!f.gate.restoreFinished(old,true) && f.gate.preparing(old),"restore cannot release the new preparation");
   cases++;
 
   check(f.gate.launch(old),"recovery scenario launches");

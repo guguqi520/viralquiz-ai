@@ -36,7 +36,9 @@
    else attempt.launched=true;
    // Launch OK does not establish a payment or unlock another purchase.
   }catch(error){
-   if(purchaseAttempt===attempt){purchaseAttempt=null;notice(error.message==='pass_repurchase_pending'?'passRepurchasePending':'failed');}
+   if(purchaseAttempt===attempt){purchaseAttempt=null;if(error.nativeAge||error.message==='age_signals_restricted'){
+    notice('');if(error.nativeAge)window.VQNativeAge?.show();else window.VQNativeAge?.recheckRequired();
+   }else notice(error.message==='pass_repurchase_pending'?'passRepurchasePending':'failed');}
   }finally{updateControls();}
  }
  buy.onclick=purchase;

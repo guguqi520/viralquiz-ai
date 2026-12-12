@@ -52,11 +52,11 @@
  async function request(task){
   const control=new AbortController(),timer=setTimeout(()=>control.abort(),TIMEOUT);task.control=control;
   try{
-   const response=await root.fetch(API,{method:'POST',cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:control.signal,
+   const response=await root.fetch(shared?API.replace('general-premium-game','google-play-billing'):API,{method:'POST',cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:control.signal,
     headers:{apikey:PUB,'Content-Type':'application/json',Authorization:'Bearer '+task.expected.token},
-    // English is an entitlement metadata probe. A selected language's content
-    // availability must not turn an existing membership into an expiry claim.
-    body:JSON.stringify({action:'list',locale:'en'})});
+    // Android account management reads shared entitlement metadata only.
+    // The context's active field uses live_general_entitlement_check_v1.
+    body:JSON.stringify(shared?{action:'context'}:{action:'list',locale:'en'})});
    const data=await response.json().catch(()=>null);
    return {response,data};
   }finally{clearTimeout(timer);if(task.control===control)task.control=null;}
@@ -119,8 +119,9 @@
     if(failure)throw failure;
    }while(task.recheck);
    const {response,data}=result;
-   if(response.ok===true&&data?.ok===true){checkedAt=Date.now();complete('active');}
-   else if(response.status===403&&data?.ok===false&&data.reason==='entitlement_not_available'){
+   if(shared&&response.ok===true&&data?.ok===true&&typeof data.active==='boolean'){checkedAt=Date.now();complete(data.active?'active':'free');}
+   else if(!shared&&response.ok===true&&data?.ok===true){checkedAt=Date.now();complete('active');}
+   else if(!shared&&response.status===403&&data?.ok===false&&data.reason==='entitlement_not_available'){
     checkedAt=Date.now();complete('free');
    }else{checkedAt=0;complete('unavailable');}
   }catch{

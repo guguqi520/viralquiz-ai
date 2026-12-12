@@ -1,5 +1,5 @@
-"""Patch generated Capacitor Android preview with real Play Billing 9.2.1
-catalog, restore and release-gated purchase plugin. Never publishes or signs a store AAB.
+"""Install Play Billing 9.2.1, encrypted sessions and Age Signals 0.0.6.
+Never publishes, signs a store AAB, or verifies a live provider age signal.
 """
 from pathlib import Path
 import argparse
@@ -10,10 +10,15 @@ ROOT=Path(__file__).resolve().parent
 JAVA=ROOT/"native/android/ViralQuizBillingPlugin.java"
 SESSION_JAVA=ROOT/"native/android/ViralQuizSessionPlugin.java"
 SESSION_STORE=ROOT/"native/android/ViralQuizSessionStore.java"
+AGE_PLUGIN=ROOT/"native/android/ViralQuizAgeSignalsPlugin.java"
+AGE_FLOW=ROOT/"native/android/ViralQuizAgeSignalsFlow.java"
 DEPENDENCY='implementation "com.android.billingclient:billing:9.2.1"'
+AGE_DEPENDENCY='implementation "com.google.android.play:age-signals:0.0.6"'
 REGISTRATION='registerPlugin(ViralQuizBillingPlugin.class);'
 SESSION_REGISTRATION='registerPlugin(ViralQuizSessionPlugin.class);'
-REGISTRATIONS=(REGISTRATION, SESSION_REGISTRATION)
+AGE_REGISTRATION='registerPlugin(ViralQuizAgeSignalsPlugin.class);'
+REGISTRATIONS=(REGISTRATION, SESSION_REGISTRATION, AGE_REGISTRATION)
+SOURCES=(JAVA, SESSION_JAVA, SESSION_STORE, AGE_PLUGIN, AGE_FLOW)
 
 def apply(android:Path):
     android=android.resolve()
@@ -23,7 +28,7 @@ def apply(android:Path):
         raise ValueError("Expected a single generated MainActivity")
     main=main_candidates[0]
     gradle=app/"build.gradle"
-    if not gradle.is_file() or not all(path.is_file() for path in (JAVA, SESSION_JAVA, SESSION_STORE)):
+    if not gradle.is_file() or not all(path.is_file() for path in SOURCES):
         raise ValueError("Missing generated Gradle project or native plugin")
     raw=main.read_text()
     build=gradle.read_text()
@@ -57,21 +62,27 @@ def apply(android:Path):
   public void onCreate(Bundle savedInstanceState) {
     registerPlugin(ViralQuizBillingPlugin.class);
     registerPlugin(ViralQuizSessionPlugin.class);
+    registerPlugin(ViralQuizAgeSignalsPlugin.class);
     super.onCreate(savedInstanceState);
   }
 """)
-    if DEPENDENCY not in build:
-        build=build.replace("dependencies {",
-            "dependencies {\n    "+DEPENDENCY,1)
+    for dependency in (DEPENDENCY, AGE_DEPENDENCY):
+        if dependency not in build:
+            build=build.replace("dependencies {",
+                "dependencies {\n    "+dependency,1)
     main.write_text(raw)
     gradle.write_text(build)
-    for source in (JAVA, SESSION_JAVA, SESSION_STORE):
+    for source in SOURCES:
         shutil.copyfile(source,main.with_name(source.name))
     assert all(registration in main.read_text() for registration in REGISTRATIONS)
     assert DEPENDENCY in gradle.read_text()
+    assert AGE_DEPENDENCY in gradle.read_text()
     return {"plugin_installed":True,
             "encrypted_session_storage_installed":True,
             "google_play_billing_version":"9.2.1",
+            "google_play_age_signals_version":"0.0.6",
+            "age_signals_installed":True,
+            "live_age_signals_verified":False,
             "purchases_enabled":False,
             "entitlements_granted":False,
             "store_submission_ready":False}

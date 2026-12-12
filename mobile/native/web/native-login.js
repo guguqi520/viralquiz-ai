@@ -6,6 +6,15 @@
  const intro=document.querySelector?.('.account-intro');
  if(intro){for(const key of ['data-i18n','data-en','data-zh'])intro.removeAttribute(key);intro.textContent=native.message('signInIntro');}
  let passwordMode=false,working=false;
+ const management=window.VQNativeAge?.managementOnly()===true;
+ if(management){
+  document.body.dataset.nativeAgeManagement='true';
+  const preferences=document.getElementById('preferences');if(preferences)preferences.hidden=true;
+  const ageFields=document.getElementById('login-age-fields');if(ageFields)ageFields.hidden=true;
+  const info=document.createElement('p');info.className='native-age-management-note';info.textContent=window.VQNativeAge.message('management');
+  const play=document.createElement('a');play.href=native.link('member-login.html');play.textContent=window.VQNativeAge.message('playSignIn');
+  form.prepend(info,play);
+ }
  const otpSubmit=form.onsubmit;
  const toggle=document.createElement('button');toggle.type='button';toggle.className='native-password-toggle';toggle.textContent=native.message('usePassword');
  const box=document.createElement('div');box.className='native-password-panel';box.hidden=true;
@@ -21,7 +30,7 @@
   if(working)return;
   passwordMode=!passwordMode;box.hidden=!passwordMode;input.required=passwordMode;input.disabled=!passwordMode;input.setCustomValidity('');input.value='';
   document.getElementById('send').hidden=passwordMode;
-  const ageFields=document.getElementById('login-age-fields');if(ageFields)ageFields.hidden=passwordMode;
+  const ageFields=document.getElementById('login-age-fields');if(ageFields)ageFields.hidden=passwordMode||management;
   toggle.textContent=native.message(passwordMode?'useCode':'usePassword');
  };
  form.onsubmit=async event=>{
