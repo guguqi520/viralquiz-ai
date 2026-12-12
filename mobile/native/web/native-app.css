@@ -28,29 +28,43 @@ body.native-shell{margin:0;padding:0;background:#0c1020;color:#f4f7ff;font:16px/
 .native-shell[data-native-screen="game"]>main{padding-bottom:max(20px,env(safe-area-inset-bottom))}
 .native-shell .native-offline{font-size:13px;padding-top:max(10px,env(safe-area-inset-top));line-height:1.45}
 
-/* One daily action, then small expandable game lists. */
+/* A compact illustrated daily card, four visual game choices, then more games. */
 .native-shell[data-native-page="home"] #foot,.native-shell[data-native-page="home"] .account-strip,.native-shell[data-native-page="home"] .premium-entry{display:none}
-.native-shell[data-native-page="home"] .lobby-hero{display:block;min-height:0;margin:0 0 12px;padding:24px;border:1px solid #3b4d61;border-radius:22px;background:linear-gradient(135deg,#223b42,#1b293f);box-shadow:none}
-.native-shell[data-native-page="home"] .hero-copy{padding:24px;max-width:none}
-.native-shell[data-native-page="home"] .lobby-hero h1{max-width:none;margin:0;font-size:clamp(25px,6.5vw,32px);line-height:1.25;letter-spacing:-.025em;color:#f4f7ff}
-.native-shell[data-native-page="home"] .lobby-hero .hero-art,.native-shell[data-native-page="home"] .lobby-hero .hero-facts,.native-shell[data-native-page="home"] .lobby-hero .hero-description,.native-shell[data-native-page="home"] .lobby-hero .eyebrow{display:none}
-.native-shell .native-daily-note{margin:8px 0 22px;color:#c4d1dc;font-size:14px;line-height:1.5}
-.native-shell[data-native-page="home"] .hero-actions{display:block;margin:0}
+.native-shell[data-native-page="home"] .lobby-hero{display:block;min-height:0;margin:0 0 22px;padding:0;border:1px solid #3e4d68;border-radius:22px;background:linear-gradient(135deg,#243343,#1b2640);box-shadow:none}
+.native-shell .native-daily-top{display:grid;grid-template-columns:minmax(0,1fr) 112px;align-items:center;gap:16px;padding:20px 20px 16px}
+.native-shell[data-native-page="home"] .hero-copy{padding:0;min-width:0;max-width:none}
+.native-shell[data-native-page="home"] .lobby-hero h1{max-width:none;margin:0;font-size:clamp(24px,6.4vw,29px);line-height:1.2;letter-spacing:-.025em;color:#f4f7ff;overflow-wrap:anywhere}
+.native-shell[data-native-page="home"] .lobby-hero .hero-art{display:block;position:relative;align-self:center;width:112px;height:112px;min-height:0;max-height:none;margin:0;border:1px solid #ffffff1a;border-radius:18px;overflow:hidden;background:#13233d}
+.native-shell[data-native-page="home"] .lobby-hero .hero-art>img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;opacity:1}
+.native-shell[data-native-page="home"] .lobby-hero .hero-facts,.native-shell[data-native-page="home"] .lobby-hero .hero-description,.native-shell[data-native-page="home"] .lobby-hero .eyebrow{display:none}
+.native-shell .native-daily-note{margin:10px 0 0;max-width:22ch;color:#c4d1dc;font-size:13px;line-height:1.5}
+.native-shell[data-native-page="home"] .hero-actions{display:block;margin:0;padding:0 20px 20px}
 .native-shell[data-native-page="home"] .hero-actions button{width:100%;min-height:52px;margin:0;font-size:16px;padding:14px 18px;background:#c6ff6b;color:#12240f;border-radius:14px}
-.native-shell .native-quick-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 26px}
+.native-shell .native-quick-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 14px}
 .native-shell .native-quick-actions>button,.native-shell .native-quick-actions>a{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin:0;padding:12px 10px;border:1px solid #35425d;border-radius:14px;background:#171f33;color:#e0e7f3;text-decoration:none;text-align:center;font-size:14px;line-height:1.4;font-weight:650;white-space:normal}
 .native-shell[data-native-page="home"] .challenge-hub{margin:0 0 14px}
 .native-shell #games-heading{font-size:18px;margin:0 0 12px;letter-spacing:0;line-height:1.4}
+.native-shell .native-featured-games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 14px}
+.native-shell .native-featured-games .tile{display:flex;flex-direction:column;align-items:stretch;gap:9px;min-width:0;min-height:0;width:100%;height:100%;margin:0;padding:9px 9px 12px;border:1px solid #34435c;border-radius:17px;background:#162137;color:#f4f7ff;box-shadow:none;transform:none;text-align:left;overflow:hidden}
+.native-shell .native-featured-games .tile>.cover{display:block;width:100%;height:auto;aspect-ratio:2/1;flex:none;margin:0;border-radius:11px;opacity:1}
+.native-shell .native-featured-games .tile>b{display:block;min-height:40px;margin:0 3px;font-size:14px;font-weight:700;line-height:1.4;letter-spacing:0;text-wrap:pretty;overflow-wrap:anywhere}
+.native-shell .native-featured-games .tile-subtitle,.native-shell .native-featured-games .tile-meta,.native-shell .native-featured-games .featured-level{display:none}
+.native-shell .native-featured-games [data-native-game="logic"] .cover>rect:first-child{fill:#302746}
+.native-shell .native-featured-games [data-native-game="trivia"] .cover>rect:first-child{fill:#163b4d}
+.native-shell .native-featured-games [data-native-game="visual"] .cover>rect:first-child{fill:#243252}
+.native-shell .native-featured-games [data-native-game="memory"] .cover>rect:first-child{fill:#342d49}
 .native-shell .native-game-group,.native-shell .native-settings-group{margin:0 0 10px;border:1px solid #303f59;border-radius:16px;background:#141e31;overflow:hidden}
 .native-shell .native-game-group>summary,.native-shell .native-settings-group>summary{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:58px;padding:16px;font-size:16px;font-weight:650;line-height:1.45;cursor:pointer;list-style:none}
 .native-shell summary::-webkit-details-marker{display:none}
 .native-shell .native-game-group>summary::after,.native-shell .native-settings-group>summary::after{content:'+';flex:none;font-size:22px;font-weight:400;line-height:1;color:#b7c7dc}
 .native-shell .native-game-group[open]>summary::after,.native-shell .native-settings-group[open]>summary::after{content:'−'}
 .native-shell .native-game-group>.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0;padding:0 10px 12px}
-.native-shell .native-game-group .tile{display:flex;flex-direction:column;align-items:flex-start;gap:9px;min-height:112px;width:100%;padding:14px;background:#202c43;border:1px solid #394960;border-radius:12px;box-shadow:none;transform:none}
+.native-shell .native-game-group .tile{display:flex;flex-direction:column;align-items:stretch;gap:9px;min-width:0;min-height:0;width:100%;padding:10px;background:#202c43;border:1px solid #394960;border-radius:12px;box-shadow:none;transform:none}
 .native-shell .native-game-group .tile>b{margin:0;font-size:14px;line-height:1.4;letter-spacing:0;text-wrap:pretty}
-.native-shell .native-game-group .tile>.cover,.native-shell .native-game-group .tile>span:first-child{width:36px;height:36px;aspect-ratio:1;flex:none;object-fit:cover;margin:0;padding:0;background:none;border-radius:8px;font-size:28px;line-height:36px;text-align:left}
+.native-shell .native-game-group .tile>.cover,.native-shell .native-game-group .tile>span:first-child{display:block;width:100%;height:auto;aspect-ratio:2/1;flex:none;object-fit:cover;margin:0;padding:0;background:none;border-radius:8px;font-size:28px;line-height:36px;text-align:left}
 .native-shell .native-game-group .tile-subtitle,.native-shell .native-game-group .tile-meta,.native-shell .native-game-group .featured-level{display:none}
+.native-shell .native-all-games>.native-game-group{margin:0 10px 10px;border-color:#33415a;border-radius:12px;background:#18243a}
+.native-shell .native-all-games>.native-game-group>summary{font-size:14px;min-height:52px;padding:14px}
 .native-shell .native-more-games .lobby-support{display:block;margin:0;padding:0 14px 14px}
 .native-shell .native-more-games .panel,.native-shell .native-more-games .quest-progress{min-height:0;margin:0 0 12px;padding:16px;border:1px solid #35425d;border-radius:12px;background:#1b263b;box-shadow:none}
 .native-shell .native-more-games .panel:last-child,.native-shell .native-more-games .quest-progress:last-child{margin-bottom:0}
@@ -99,4 +113,4 @@ body.native-shell{margin:0;padding:0;background:#0c1020;color:#f4f7ff;font:16px/
 .native-shell .training-notes article{margin:0 0 16px;padding:0;border:0;background:none}
 .native-shell .training-notes article h3{font-size:16px}
 .native-shell .training-notes article p{font-size:14px;line-height:1.6}
-@media(max-width:360px){.native-shell>main{padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}.native-shell .native-shell-header{gap:7px}.native-shell .native-shell-header .brand img,.native-shell .native-shell-header .brand-mark{display:none}.native-shell .native-shell-header>a,.native-shell .native-shell-header .brand>span{font-size:16px}.native-shell[data-native-page="home"] .hero-copy{padding:20px}.native-shell .native-game-group .tile{padding:12px}.native-tabbar>a{font-size:11px}}
+@media(max-width:360px){.native-shell>main{padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}.native-shell .native-shell-header{gap:7px}.native-shell .native-shell-header .brand img,.native-shell .native-shell-header .brand-mark{display:none}.native-shell .native-shell-header>a,.native-shell .native-shell-header .brand>span{font-size:16px}.native-shell .native-daily-top{grid-template-columns:minmax(0,1fr) 96px;gap:12px}.native-shell[data-native-page="home"] .lobby-hero .hero-art{width:96px;height:96px;border-radius:16px}.native-shell .native-featured-games{gap:10px}.native-shell .native-featured-games .tile{padding:8px 8px 10px}.native-tabbar>a{font-size:11px}}

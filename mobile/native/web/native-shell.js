@@ -57,32 +57,49 @@
   doc.body.dataset.nativeScreen=hero?'home':'game';
   if(!hero||hero.dataset.nativeCompact)return;
   hero.dataset.nativeCompact='true';
-  for(const node of hero.querySelectorAll('.hero-art,.hero-facts,.hero-description,.eyebrow'))node.remove();
+  for(const node of hero.querySelectorAll('.hero-facts,.hero-description,.eyebrow,.hero-art-tag,.hero-art-shade'))node.remove();
   const title=hero.querySelector('#hero-title');setText(title,'daily');title?.removeAttribute('aria-label');
   const note=doc.createElement('p');note.className='native-daily-note';note.textContent=text('dailyNote');title?.after(note);
   setText(hero.querySelector('#hero-daily-play'),'start');
   const secondary=doc.createElement('div');secondary.className='native-quick-actions';
   const random=hero.querySelector('.hero-actions .secondary');if(random){setText(random,'random');secondary.append(random);}
   const library=doc.querySelector('#app .library-card a');if(library){setText(library,'library');secondary.append(library);}
-  hero.after(secondary);
+  const dailyTop=doc.createElement('div');dailyTop.className='native-daily-top';
+  const copy=hero.querySelector('.hero-copy'),art=hero.querySelector('.hero-art'),actions=hero.querySelector('.hero-actions');
+  if(copy)dailyTop.append(copy);
+  if(art){art.querySelector('img')?.setAttribute('decoding','async');dailyTop.append(art);}
+  hero.append(dailyTop);if(actions)hero.append(actions);
   doc.querySelector('#app > .account-strip')?.remove();
   doc.querySelector('#app > .premium-entry')?.remove();
   const hub=doc.getElementById('games');
+  const more=group('more','native-game-group native-all-games native-more-games');
   if(hub){
    const heading=doc.createElement('h2');heading.id='games-heading';heading.textContent=text('games');
    hub.querySelector('.hub-intro')?.replaceWith(heading);
+   const featured=doc.createElement('div');featured.className='native-featured-games';
+   // Move the existing controls: their handlers, locale and sign-in routes stay intact.
+   for(const [key,action] of [['logic',"start('logic')"],['trivia',"start('trivia')"],['visual',"start('visual')"],['memory',"extraHome('memory')"]]){
+    const tile=[...hub.querySelectorAll('.tile')].find(node=>node.getAttribute('onclick')===action);
+    if(tile){tile.dataset.nativeGame=key;if(key==='trivia')setText(tile.querySelector('b'),'gameTrivia');tile.querySelector('.cover')?.setAttribute('focusable','false');featured.append(tile);}
+   }
    for(const section of [...hub.querySelectorAll('.challenge-section')]){
+    const grid=section.querySelector('.grid');
+    if(!grid?.children.length){section.remove();continue;}
     const box=doc.createElement('details');box.className='native-game-group';box.id=section.id;box.setAttribute('name','native-games');
     const summary=doc.createElement('summary');summary.textContent=section.querySelector('h3')?.textContent||text('games');box.append(summary);
-    const grid=section.querySelector('.grid');if(grid)box.append(grid);section.replaceWith(box);
-    box.addEventListener('toggle',()=>{if(box.open)for(const other of hub.querySelectorAll('details'))if(other!==box)other.open=false;});
+    box.append(grid);section.remove();more.append(box);
+    box.addEventListener('toggle',()=>{if(box.open)for(const other of more.querySelectorAll(':scope > details.native-game-group'))if(other!==box)other.open=false;});
    }
+   hub.append(featured,secondary,more);
+  }else{
+   hero.after(secondary,more);
   }
   const support=doc.querySelector('#app > .lobby-support');
   if(support){
    support.querySelector('.library-card')?.remove();
-   const more=group('more','native-game-group native-more-games');support.before(more);more.append(support);
+   more.append(support);
   }
+  more.addEventListener('toggle',()=>{if(!more.open)for(const box of more.querySelectorAll('details[open]'))box.open=false;});
  }
  function mountAccount(){
   const account=doc.getElementById('account');if(!account)return;

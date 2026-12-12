@@ -171,6 +171,29 @@ public class ViralQuizSmokeTest {
             "nodes[0].top>=hero.top+16 && nodes[2].bottom<=hero.bottom-16;})()"));
     }
 
+    private void assertHomeArtworkAndGameCards() throws Exception {
+        // Verify the packaged image actually loads, not just that an image
+        // element survived the Android-only home transformation.
+        assertEventually("(function(){var image=document.querySelector('.lobby-hero .hero-art img');" +
+            "if(!image || !image.complete || image.naturalWidth===0)return false;" +
+            "var r=image.getBoundingClientRect(),style=getComputedStyle(image);" +
+            "return r.width>=88 && r.height>=88 && style.visibility==='visible' && Number(style.opacity)>0;})()");
+        assertEquals("true", evaluate("(function(){var cards=Array.from(document.querySelectorAll('.native-featured-games > .tile'));" +
+            "if(cards.length!==4)return false;" +
+            "var boxes=cards.map(function(card){return card.getBoundingClientRect();});" +
+            "var twoColumns=Math.abs(boxes[0].top-boxes[1].top)<4 && Math.abs(boxes[2].top-boxes[3].top)<4 && " +
+            "Math.abs(boxes[0].left-boxes[2].left)<4 && Math.abs(boxes[1].left-boxes[3].left)<4 && " +
+            "boxes[0].right<=boxes[1].left+1 && boxes[2].top>=boxes[0].bottom-1;" +
+            "return twoColumns && cards.every(function(card,index){var art=card.querySelector('svg.cover'),label=card.querySelector('b');" +
+            "if(!art || !label || !label.textContent.trim())return false;" +
+            "var r=boxes[index],a=art.getBoundingClientRect(),style=getComputedStyle(art),range=document.createRange();" +
+            "range.selectNodeContents(label);var lines=Array.from(range.getClientRects());" +
+            "return a.width>=88 && a.height>=40 && a.width/a.height>1.7 && a.width/a.height<2.3 && " +
+            "style.visibility==='visible' && Number(style.opacity)>0 && lines.length>0 && " +
+            "lines.every(function(line){return line.left>=r.left-1 && line.right<=r.right+1 && " +
+            "line.top>=a.bottom-1 && line.bottom<=r.bottom+1;});});})()"));
+    }
+
     private void assertPlanActionContrast() throws Exception {
         // Check the actual cascade: a green anchor on the green action
         // background can retain its textContent while being unreadable.
@@ -254,6 +277,40 @@ public class ViralQuizSmokeTest {
             "var next=new URL(value,location.href);return next.origin===location.origin && !next.username && !next.password && " +
             "next.pathname==='/index.html' && next.searchParams.get('quiz')==='" + dailyQuiz + "' && " +
             "next.searchParams.get('lang')==='" + dailyLocale + "';})()");
+
+        // Moving an existing game button into the image grid must preserve its
+        // ordinary touch handler and same-origin sign-in return route.
+        openPage("index.html", "en", "document.querySelectorAll('.native-featured-games > .tile').length===4");
+        String logicCard = ".native-featured-games > .tile[onclick=\"start('logic')\"]";
+        evaluate("document.querySelector(" + JSONObject.quote(logicCard) + ").scrollIntoView({block:'center'});true");
+        awaitVisualFrame();
+        tapVisible(logicCard);
+        assertEventually("location.pathname==='/member-login.html' && document.body?.dataset.nativeAccount==='signed-out' && " +
+            "VQNative.session()===null && (function(){var value=new URLSearchParams(location.search).get('next');" +
+            "if(!value)return false;var next=new URL(value,location.href);" +
+            "return next.origin===location.origin && !next.username && !next.password && next.pathname==='/index.html' && " +
+            "next.searchParams.get('quiz')==='logic' && next.searchParams.get('lang')==='en';})()");
+        tapVisible("#native-tabbar [data-native-tab='home']");
+        assertEventually("location.pathname==='/index.html' && document.body.dataset.nativeScreen==='home' && " +
+            "!!document.querySelector('details.native-all-games > summary')");
+
+        // Nested categories must remain usable when the compact More entry is
+        // opened; opening a child must not close its own parent accordion.
+        String moreGames = "details.native-all-games > summary";
+        evaluate("document.querySelector(" + JSONObject.quote(moreGames) + ").scrollIntoView({block:'center'});true");
+        awaitVisualFrame();
+        tapVisible(moreGames);
+        assertEventually("document.querySelector('details.native-all-games').open");
+        evaluate("document.querySelector('#think-games > summary').scrollIntoView({block:'center'});true");
+        awaitVisualFrame();
+        tapVisible("#think-games > summary");
+        assertEventually("document.querySelector('details.native-all-games').open && document.querySelector('#think-games').open && " +
+            "document.querySelector('#think-games .tile').getClientRects().length>0");
+        capture("home-more-games-en.png");
+        evaluate("document.querySelector(" + JSONObject.quote(moreGames) + ").scrollIntoView({block:'center'});true");
+        awaitVisualFrame();
+        tapVisible(moreGames);
+        assertEventually("!document.querySelector('details.native-all-games').open && VQNative.session()===null");
     }
 
     @Test public void packagedHomepageRendersAllSevenLanguagesWithoutOverflow() throws Exception {
@@ -273,6 +330,7 @@ public class ViralQuizSmokeTest {
             assertEquals("true", evaluate("document.documentElement.scrollWidth<=document.documentElement.clientWidth"));
             assertEquals("false", evaluate("!!document.querySelector('.money-cta')"));
             assertDailyCardInsets();
+            assertHomeArtworkAndGameCards();
             capture("home-" + locale + ".png");
         }
     }
