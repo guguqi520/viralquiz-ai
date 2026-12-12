@@ -22,3 +22,6 @@ body[data-i18n-title="pages.plans_001"]>#locale-picker{max-width:1060px;padding-
 body[data-i18n-title="pages.plans_001"] header>a:first-child{white-space:nowrap;flex:0 0 auto}
 body[data-i18n-title="pages.plans_001"] header>a:last-child{min-width:0;text-align:right}
 @media(max-width:520px){body>#locale-picker,body[data-i18n-title="pages.member_login_001"]>#locale-picker,body[data-i18n-title="pages.premium_library_001"]>#locale-picker{padding:16px 16px 0}}
+
+/* These standalone pages already provide their own horizontal body padding. */
+body.community-page>#locale-picker,body[data-i18n-title="pages.sponsor_001"]>#locale-picker{padding-inline:0}

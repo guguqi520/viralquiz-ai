@@ -2,6 +2,7 @@
 from html.parser import HTMLParser
 from urllib.parse import urlsplit
 import subprocess
+import sys
 import importlib.util
 import json
 from pathlib import Path
@@ -29,6 +30,24 @@ class MobileScaffoldTests(unittest.TestCase):
         for script in ("native_billing_runtime_test.cjs", "native_membership_recovery_test.cjs", "native_plans_runtime_test.cjs", "native_login_runtime_test.cjs", "native_public_data_test.cjs", "native_session_runtime_test.cjs", "member_session_persistence_test.cjs", "native_member_state_test.cjs"):
             result=subprocess.run(["node",str(ROOT/"tests"/script)],capture_output=True,text=True)
             self.assertEqual(result.returncode,0,result.stdout+result.stderr)
+
+    def test_extra_game_share_targets_for_both_native_bundles_and_web(self):
+        sys.path.insert(0, str(MOBILE))
+        import prepare_ios
+        with tempfile.TemporaryDirectory(prefix="vq-public-sharing-") as tmp:
+            cases = [("web", ROOT / "index.html", "https://preview.example", "https://preview.example")]
+            for name, builder, origin in (("android", module.prepare, "https://localhost"),
+                                          ("ios", prepare_ios.prepare, "capacitor://localhost")):
+                destination = Path(tmp) / name
+                builder(destination)
+                cases.append((name, destination / "index.html", origin, "https://playviralquiz.com"))
+            for name, path, origin, expected in cases:
+                check = subprocess.run(["node", str(ROOT / "tests/native_public_sharing_test.cjs"),
+                                        str(path), origin, expected], capture_output=True, text=True)
+                self.assertEqual(check.returncode, 0, name + ": " + check.stdout + check.stderr)
+                social = subprocess.run(["node", str(ROOT / "tests/native_social_sharing_test.cjs"),
+                                         str(path.with_name("social.js")), origin, expected], capture_output=True, text=True)
+                self.assertEqual(social.returncode, 0, name + ": " + social.stdout + social.stderr)
 
     def test_native_preview_uses_only_public_assets_and_is_reproducible(self):
         with tempfile.TemporaryDirectory(prefix="viralquiz-mobile-test-") as tmp:

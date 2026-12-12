@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-12",
+  "status": "local_public_ui_checks_completed_pending_integrated_android_gate",
+  "base_source_commit": "a61890bf3b138e71750f375f2be1e78c4e32131d",
+  "implementation_commits": [
+    "f914a9b36f0fa4bf14eff97715377abe516b4f78",
+    "88b1135b779f19baa44429e911e737832c392fd0",
+    "7ea015769f65f20c5a0aa0fcf00f59d110eb8c1c",
+    "2596484a7ca9863b7081c879cc89fbde12d10320"
+  ],
+  "environment": {
+    "engine": "local Chromium",
+    "prepared_android_web_assets": true,
+    "font_200_percent": "computed-font proxy; not Android textZoom",
+    "external_network_blocked": true,
+    "gameplay_account_and_analytics_stubbed": true,
+    "share_payload_captured_only": true
+  },
+  "page_layout": {
+    "cases": 252,
+    "baseline_problem_combinations": 42,
+    "after_first_fix_problem_combinations": 0,
+    "these_are_not_unique_bug_counts": true
+  },
+  "ordinary_games": {
+    "candidates": 112,
+    "completed": 102,
+    "not_offered": 10,
+    "functional_failures": 0,
+    "original_geometry_cases": 1,
+    "targeted_geometry_fix_verified": true
+  },
+  "extra_games": {
+    "scenarios": 36,
+    "functional_failures": 0,
+    "original_nonpublic_share_cases": 21,
+    "original_geometry_cases": 1,
+    "targeted_fixes_verified": true
+  },
+  "free_library": {
+    "scenarios": 37,
+    "functional_failures": 0,
+    "geometry_problem_cases": 0
+  },
+  "published_daily": {
+    "locale_presence_checks": 7,
+    "offered_rounds_completed": 2,
+    "not_offered": 5,
+    "functional_failures": 0
+  },
+  "sharing_contracts": {
+    "android_ios_web_extra_game_cases": 189,
+    "android_ios_web_social_question_cases": 294,
+    "total": 483,
+    "passed": true,
+    "external_delivery_claimed": false
+  },
+  "web_only_followups": {
+    "original_problem_cases": 3,
+    "targeted_after_problem_cases": 0,
+    "android_pages_affected": false
+  },
+  "excluded_claims": [
+    "real account login or persistence",
+    "real native share delivery",
+    "actual audio playback or speech",
+    "Android or iOS device rendering",
+    "Play-installed app or restore",
+    "purchase or production gate changes",
+    "post-login legacy social gameplay"
+  ]
+}
