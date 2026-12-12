@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 import plistlib
+import shutil
 import subprocess
 import time
 
@@ -79,16 +80,28 @@ def main(app: Path, evidence: Path):
         receipt.update(status="app_launched", app_launched=True)
         receipt_file.write_text(json.dumps(receipt, indent=2) + "\n")
         stage = "public_runtime_checks"
-        deadline = time.monotonic() + 90
+        deadline = time.monotonic() + 180
         while not probe.is_file() and time.monotonic() < deadline:
             time.sleep(0.5)
         if not probe.is_file():
             raise RuntimeError("Simulator app did not report public runtime readiness")
         report = json.loads(probe.read_text())
         (evidence / "public-smoke.json").write_text(json.dumps(report, indent=2) + "\n")
+        for snapshot in (container / "Documents").glob("iphone-home-*.png"):
+            shutil.copy2(snapshot, evidence / snapshot.name)
         if report.get("passed") is not True or report.get("session_absent") is not True:
             raise RuntimeError("Simulator public runtime checks failed")
+        homes = report.get("seven_language_home_checks", [])
+        if ({row.get("locale") for row in homes} != {"en", "zh-CN", "ja", "es", "fr", "de", "pt-BR"}
+                or any(row.get("illustrated_home_passed") is not True or row.get("native_safe_area_passed") is not True for row in homes)
+                or report.get("illustrated_navigation_passed") is not True
+                or report.get("game_back_passed") is not True or report.get("more_nested_back_passed") is not True):
+            raise RuntimeError("Simulator illustrated shell checks are incomplete")
         receipt.update(status="public_checks_passed", public_launch_passed=True)
+        receipt.update(illustrated_home_locales=sorted(row["locale"] for row in homes),
+                       illustrated_navigation_passed=True, game_back_passed=True,
+                       native_safe_area_passed=True,
+                       control_activation=report["control_activation"])
         receipt_file.write_text(json.dumps(receipt, indent=2) + "\n")
         stage = "public_screenshot"
         time.sleep(0.5)

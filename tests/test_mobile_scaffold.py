@@ -127,7 +127,7 @@ assert.equal(box.VQNative.routeLink("https://checkout.stripe.com/test"),null,"Sk
             with self.assertRaises(FileExistsError):
                 module.prepare(dest)
 
-    def test_compact_ui_is_android_only_and_does_not_enter_password_recovery(self):
+    def test_compact_ui_is_packaging_only_and_does_not_enter_password_recovery(self):
         original = {name: (ROOT/name).read_bytes() for name in
                     ("index.html", "member-login.html", "premium-library.html")}
         class Page(HTMLParser):
@@ -140,7 +140,7 @@ assert.equal(box.VQNative.routeLink("https://checkout.stripe.com/test"),null,"Sk
         with tempfile.TemporaryDirectory(prefix="viralquiz-native-shell-") as tmp:
             android, shared = Path(tmp)/"android", Path(tmp)/"shared"
             module.prepare(android)
-            module.prepare(shared, android_shell=False)
+            module.prepare(shared, native_shell=False)
             for name in module.PAGES:
                 a, b = Page(), Page()
                 a.feed((android/name).read_text()); b.feed((shared/name).read_text())
@@ -157,7 +157,7 @@ assert.equal(box.VQNative.routeLink("https://checkout.stripe.com/test"),null,"Sk
             self.assertFalse((shared/"native-shell-copy.js").exists())
         for name, contents in original.items():
             self.assertEqual((ROOT/name).read_bytes(), contents,
-                             "Android preparation changed the public website: "+name)
+                             "Native preparation changed the public website: "+name)
 
 
 if __name__=="__main__":

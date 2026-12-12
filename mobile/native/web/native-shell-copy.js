@@ -1,4 +1,4 @@
-/* Android-only navigation and compact page copy. No entitlement or price data. */
+/* Shared native navigation and compact page copy. No entitlement or price data. */
 (function(root){'use strict';
  const catalog={
   en:{home:'Home',premium:'Premium',account:'Account',navigation:'Main navigation',back:'Back',daily:'Daily challenge',dailyNote:'5 questions. One quick round.',start:'Start',games:'Choose a game',gameTrivia:'World Trivia',more:'More to play',random:'Random round',library:'Browse questions',preferences:'Preferences',privacyHelp:'Privacy & help',privacyNote:'Your quiz activity is linked to your account.',accountTitle:'Your account',signInTitle:'Sign in',signInNote:'Sign in to play and keep your progress.',continuePlay:'Continue playing',membership:'Membership',memberGames:'Member challenges',skillPaths:'Skill paths'},

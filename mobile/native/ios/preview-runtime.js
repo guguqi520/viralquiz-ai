@@ -45,6 +45,13 @@
   if(target===null){event.preventDefault();event.stopImmediatePropagation();}
   else if(target!==anchor.href){anchor.href=target;anchor.removeAttribute('target');}
  },true);
+ root.addEventListener('vq:native-back',event=>{
+  if(event.defaultPrevented)return;
+  const pathname=root.location.pathname;
+  if((pathname==='/'||pathname.endsWith('/index.html'))&&typeof home==='function'&&typeof mode==='string'&&mode!=='home'){
+   event.preventDefault();home();
+  }
+ });
  root.addEventListener('online',offline);root.addEventListener('offline',offline);
  if(root.document.readyState==='loading')root.document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
 })(typeof window!=='undefined'?window:globalThis);

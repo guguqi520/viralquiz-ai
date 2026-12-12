@@ -1,4 +1,4 @@
-/* Android-only presentation. Reuses the existing game, account and billing handlers. */
+/* Shared Android and iOS presentation. Reuses the existing game, account and billing handlers. */
 (function(root){'use strict';
  const doc=root.document;
  if(!doc)return;

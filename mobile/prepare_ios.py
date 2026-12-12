@@ -2,6 +2,7 @@
 
 Android preparation and its output are unchanged. Only this fresh destination
 receives the iOS runtime/copy and custom-scheme routing adaptations.
+Both platforms use the same illustrated app shell and navigation assets.
 """
 from pathlib import Path
 import json
@@ -18,7 +19,7 @@ LOCALES = ("en", "zh-CN", "es", "pt-BR", "ja", "de", "fr")
 
 def prepare(destination: Path | None = None) -> dict:
     destination = (destination or ROOT / "www").resolve()
-    status = prepare_app.prepare(destination, android_shell=False)
+    status = prepare_app.prepare(destination)
     source = subprocess.check_output(["node", "-e", """
 const native=require(process.argv[1]).catalog;
 global.VQNativeMessages=native;

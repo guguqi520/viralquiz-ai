@@ -34,6 +34,16 @@ class IOSPreviewTests(unittest.TestCase):
             for page in destination.glob("*.html"):
                 self.assertNotIn('src="native-billing.js"', page.read_text())
                 self.assertNotIn("play.google.com", page.read_text())
+                if page.name != "password-reset.html":
+                    self.assertIn('native-shell', page.read_text(), page.name)
+                    self.assertIn('src="native-shell.js"', page.read_text(), page.name)
+                    self.assertIn('src="native-shell-copy.js"', page.read_text(), page.name)
+            for name in ("native-shell.js", "native-shell-copy.js", "native-app.css"):
+                self.assertEqual((destination / name).read_bytes(), (ROOT / "mobile/native/web" / name).read_bytes(), name)
+                if name.endswith('.js'):
+                    subprocess.run(["node", "--check", str(destination / name)], check=True, capture_output=True)
+            self.assertEqual((destination / 'ai-cover.png').read_bytes(), (ROOT / 'ai-cover.png').read_bytes())
+            self.assertEqual((destination / 'covers.js').read_bytes(), (ROOT / 'covers.js').read_bytes())
             for name in ("training.js", "training-api.js", "training-content.js", "training-copy.js", "training.css", "questions.js"):
                 self.assertEqual((destination / name).read_bytes(), (ROOT / name).read_bytes(), name)
             probe = r'''
