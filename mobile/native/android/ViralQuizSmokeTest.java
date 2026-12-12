@@ -254,8 +254,10 @@ public class ViralQuizSmokeTest {
             " && (" + ready + ")");
         assertEquals("\"https://localhost\"", evaluate("location.origin"));
         assertEquals("true", evaluate("VQNative.session()===null"));
-        assertEquals("true", evaluate("document.documentElement.scrollWidth<=document.documentElement.clientWidth"));
         awaitVisualFrame();
+        assertEquals("Page overflow " + page + " / " + locale + ": " +
+            evaluate("JSON.stringify({width:document.documentElement.clientWidth,documentWidth:document.documentElement.scrollWidth})"),
+            "true", evaluate("document.documentElement.scrollWidth<=document.documentElement.clientWidth"));
     }
 
     private void assertNativeTabs(String active, String locale) throws Exception {
@@ -546,6 +548,8 @@ public class ViralQuizSmokeTest {
                         evaluate("document.querySelector('#training-tracks button').click();true");
                         assertEventually("!!document.querySelector('#training-workspace:not([hidden]) .workspace-heading button')");
                     }
+                    assertEventually("(function(){var bar=document.querySelector('#native-tabbar'),main=document.querySelector('main');" +
+                        "return !bar || !!main && Math.abs(parseFloat(getComputedStyle(main).getPropertyValue('--native-tabbar-height'))-Math.ceil(bar.getBoundingClientRect().height))<=1;})()");
                     JSONObject geometry = new JSONObject(evaluate("(function(){var errors=[],width=document.documentElement.clientWidth;" +
                         "if(document.documentElement.scrollWidth>width+1)errors.push('page-overflow');" +
                         "Array.from(document.querySelectorAll('main h1,main h2,main h3,main p,main button,main input,main select,main summary,main .category b,main .category span')).forEach(function(el){" +
@@ -558,11 +562,13 @@ public class ViralQuizSmokeTest {
                     geometry.put("textZoomPercent", 200); evidence.put(geometry);
                     assertTrue("Public reflow " + route[0] + " / " + locale + ": " + geometry, geometry.getBoolean("ok"));
                     assertTrue(geometry.getBoolean("sessionAbsent"));
-                    evaluate("scrollTo(0,document.documentElement.scrollHeight);true");
+                    // The course page enables smooth scrolling. Inspect its final
+                    // position, rather than an intermediate animation frame.
+                    evaluate("scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'});true");
                     awaitVisualFrame();
                     JSONObject bottom = new JSONObject(evaluate("(function(){var bar=document.querySelector('#native-tabbar'),links=Array.from(document.querySelectorAll('main a,main button')).filter(function(el){return el.getClientRects().length>0;});" +
                         "var last=links[links.length-1],r=last?.getBoundingClientRect(),b=bar?.getBoundingClientRect();" +
-                        "return {ok:!r||!b||r.bottom<=b.top+1,lastBottom:r?.bottom||null,barTop:b?.top||null};})()"));
+                        "return {applicable:!!r&&!!b,ok:!r||!b||r.bottom<=b.top+1,lastBottom:r?.bottom||null,barTop:b?.top||null};})()"));
                     geometry.put("bottomReachability", bottom);
                     assertTrue("Bottom control hidden " + route[0] + " / " + locale + ": " + bottom, bottom.getBoolean("ok"));
                     if ("en".equals(locale) || "de".equals(locale)) {
