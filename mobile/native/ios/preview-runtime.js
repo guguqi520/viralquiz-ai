@@ -45,11 +45,35 @@
   if(target===null){event.preventDefault();event.stopImmediatePropagation();}
   else if(target!==anchor.href){anchor.href=target;anchor.removeAttribute('target');}
  },true);
+ const homePage=()=>root.location.pathname==='/'||root.location.pathname==='/index.html';
+ let cancelHomeScroll=null;
+ function restoreHomeScroll(){
+  cancelHomeScroll?.();
+  let frame;
+  const inputs=['wheel','touchmove','pointerdown','keydown','pagehide'];
+  const cancel=()=>{
+   root.cancelAnimationFrame(frame);
+   for(const type of inputs)root.removeEventListener(type,cancel,true);
+   if(cancelHomeScroll===cancel)cancelHomeScroll=null;
+  };
+  cancelHomeScroll=cancel;
+  for(const type of inputs)root.addEventListener(type,cancel,{capture:true,passive:true});
+  // home() rebuilds #app; the native shell's MutationObserver then compacts it.
+  // Wait for that rebuild before the one-time reset, without overriding new input.
+  frame=root.requestAnimationFrame(()=>{
+   frame=root.requestAnimationFrame(()=>{
+    cancel();
+    if(homePage()&&typeof mode==='string'&&mode==='home'&&
+       root.document.body.dataset.nativeScreen==='home'&&root.document.querySelector('#app > .lobby-hero')){
+     root.scrollTo({top:0,left:0,behavior:'instant'});
+    }
+   });
+  });
+ }
  root.addEventListener('vq:native-back',event=>{
   if(event.defaultPrevented)return;
-  const pathname=root.location.pathname;
-  if((pathname==='/'||pathname.endsWith('/index.html'))&&typeof home==='function'&&typeof mode==='string'&&mode!=='home'){
-   event.preventDefault();home();
+  if(homePage()&&typeof home==='function'&&typeof mode==='string'&&mode!=='home'){
+   event.preventDefault();home();restoreHomeScroll();
   }
  });
  root.addEventListener('online',offline);root.addEventListener('offline',offline);

@@ -32,13 +32,36 @@ REPORT_FIELDS = REQUIRED_CHECKS + ("locale", "requested_locale", "document_local
                                   "inspection_mode", "failure", "control_activation", "viewport_width", "header_top",
                                   "tab_content_bottom", "safe_area_top", "safe_area_bottom", "native_safe_area_measurement",
                                   "layout_diagnostics", "before_locale_selection_layout_diagnostics", "locale_document",
-                                  "document_time_origin", "document_ready_state", "web_view_loading", "layout_stable_samples")
+                                  "document_time_origin", "document_ready_state", "web_view_loading", "layout_stable_samples",
+                                  "failed_phase", "seven_language_home_checks")
 GEOMETRY_FIELDS = {"native_safe_area_measurement", "layout_diagnostics", "before_locale_selection_layout_diagnostics"}
+PUBLIC_LOCALES = ("en", "zh-CN", "ja", "es", "fr", "de", "pt-BR")
+PROGRESS_SCHEMA = "vq_ios_simulator_smoke_progress_v1"
+PROGRESS_MAX_BYTES = 1024 * 1024
+PROGRESS_PHASES = {
+    "starting", "final_receipt", "capture_initial_home_wait", "capture_baseline_layout", "capture_inspect",
+    "reset_english_inspect", "more_open_request", "more_open_wait", "nested_more_open_request", "nested_more_open_wait",
+    "nested_back_request", "nested_back_wait", "more_back_request", "more_back_wait", "memory_entry_request",
+    "memory_entry_wait", "memory_back_request", "memory_back_inspect", "logic_login_request", "logic_login_inspect",
+    "logic_signin_continuation", "premium_request", "premium_inspect", "plans_account_action", "account_request",
+    "account_inspect", "signin_form_wait", "signin_focus_request", "signin_focus_wait", "signin_focus_layout",
+    "signin_blur_request", "signin_blur_wait", "signin_blur_layout", "final_home_request", "final_home_inspect",
+    "evidence_serialization", "evidence_write",
+}
 
 
-def geometry_evidence(value):
+def progress_phase(value) -> bool:
+    if not isinstance(value, str) or len(value) > 80:
+        return False
+    locales = r"(?:en|zh_cn|ja|es|fr|de|pt_br)"
+    return value in PROGRESS_PHASES or bool(re.fullmatch(
+        r"(?:(?:capture|reset_english|home_" + locales + r")_(?:locale_selector|locale_identity|locale_request|locale_new_document)"
+        r"|home_" + locales + r"_(?:inspect|snapshot))", value))
+
+
+def geometry_evidence(value, depth=0):
     """Keep only numeric layout observations, never DOM text, URLs or account fields."""
-    if not isinstance(value, dict):
+    if not isinstance(value, dict) or depth > 8:
         return None
     numbers = {"schema_version", "x", "y", "width", "height", "top", "left", "bottom", "right", "scroll_y",
                "inner_height", "document_client_height", "offset_top", "page_top", "scale",
@@ -48,15 +71,15 @@ def geometry_evidence(value):
                   "content_inset", "adjusted_content_inset", "content_offset", "frame_in_window"}
     clean = {}
     for key, item in value.items():
-        if key in numbers and type(item) in (int, float) and math.isfinite(item):
+        if key in numbers and type(item) in (int, float) and abs(item) <= 1_000_000_000 and math.isfinite(item):
             clean[key] = item
         elif key in containers and (item is None or isinstance(item, dict)):
-            clean[key] = geometry_evidence(item)
+            clean[key] = geometry_evidence(item, depth + 1)
         elif key == "units" and item in ("points", "css_pixels"):
             clean[key] = item
         elif key == "adjustment_mode" and item in ("automatic", "scrollableAxes", "never", "always", "unknown"):
             clean[key] = item
-        elif key == "main_padding_top" and isinstance(item, str) and re.fullmatch(r"\d+(?:\.\d+)?px", item):
+        elif key == "main_padding_top" and isinstance(item, str) and len(item) <= 32 and re.fullmatch(r"\d+(?:\.\d+)?px", item):
             clean[key] = item
         elif key == "unavailable" and item is True:
             clean[key] = True
@@ -74,7 +97,104 @@ def report_evidence(report: dict) -> dict:
             if (key in ("reload_requested", "new_document_observed") and type(value) is bool) or
                (key in ("before_time_origin", "time_origin") and type(value) in (int, float) and math.isfinite(value)) or
                (key == "document_ready_state" and value == "complete")} if isinstance(observed, dict) else {}
+    if "failed_phase" in clean and not progress_phase(clean["failed_phase"]):
+        del clean["failed_phase"]
+    if "seven_language_home_checks" in clean:
+        clean["seven_language_home_checks"] = completed_home_evidence(clean["seven_language_home_checks"])
     return clean
+
+
+def completed_home_evidence(homes) -> list[dict]:
+    clean = []
+    if not isinstance(homes, list):
+        return clean
+    for report in homes[:7]:
+        if not isinstance(report, dict) or report.get("locale") not in PUBLIC_LOCALES:
+            continue
+        home = {"locale": report["locale"]}
+        for key in REQUIRED_CHECKS + ("web_view_loading",):
+            if type(report.get(key)) is bool:
+                home[key] = report[key]
+        for key in ("document_locale", "requested_locale"):
+            if report.get(key) in PUBLIC_LOCALES:
+                home[key] = report[key]
+        for key in ("viewport_width", "header_top", "tab_content_bottom", "safe_area_top", "safe_area_bottom",
+                    "screen_width", "screen_height", "device_pixel_ratio", "document_time_origin", "layout_stable_samples"):
+            item = report.get(key)
+            bound = 10**15 if key == "document_time_origin" else 10**9
+            if type(item) in (int, float) and abs(item) <= bound and math.isfinite(item):
+                home[key] = item
+        if report.get("document_ready_state") == "complete":
+            home["document_ready_state"] = "complete"
+        for key in GEOMETRY_FIELDS:
+            if isinstance(report.get(key), dict):
+                home[key] = geometry_evidence(report[key])
+        clean.append(home)
+    return clean
+
+
+def progress_evidence(value: dict) -> dict:
+    """Progress is bounded diagnostic evidence and can never grant acceptance."""
+    if not isinstance(value, dict) or value.get("schema_version") != PROGRESS_SCHEMA:
+        raise ValueError("Unexpected simulator progress schema")
+    clean = {"schema_version": PROGRESS_SCHEMA, "final_acceptance": False}
+    if progress_phase(value.get("phase")):
+        clean["phase"] = value["phase"]
+    failure = value.get("failure")
+    if isinstance(failure, str) and re.fullmatch(r"[a-z0-9_]{1,120}", failure):
+        clean["failure"] = failure
+    if value.get("phase_status") in ("started", "completed", "failed"):
+        clean["phase_status"] = value["phase_status"]
+    if value.get("inspection_mode") in ("store_capture", "ordinary_preview"):
+        clean["inspection_mode"] = value["inspection_mode"]
+    for key in ("requested_locale", "current_locale"):
+        if value.get(key) in PUBLIC_LOCALES or value.get(key) is None:
+            clean[key] = value.get(key)
+    if value.get("current_page") in ("index.html", "member-login.html", "plans.html", None):
+        clean["current_page"] = value.get("current_page")
+    if type(value.get("phase_sequence")) is int and 0 <= value["phase_sequence"] <= 10000:
+        clean["phase_sequence"] = value["phase_sequence"]
+    for key in ("elapsed_seconds", "phase_elapsed_seconds"):
+        item = value.get(key)
+        if type(item) in (int, float) and 0 <= item <= 86400 and math.isfinite(item):
+            clean[key] = item
+    checks = value.get("completed_checks")
+    if isinstance(checks, list):
+        clean["completed_checks"] = [item for item in checks[:128] if progress_phase(item)]
+    for key in ("native_layout", "layout_diagnostics"):
+        if isinstance(value.get(key), dict):
+            clean[key] = geometry_evidence(value[key])
+    if isinstance(value.get("completed_home_checks"), list):
+        clean["completed_home_checks"] = completed_home_evidence(value["completed_home_checks"])
+    return clean
+
+
+def retain_progress(container: Path, destination: Path, evidence: Path, receipt: dict) -> None:
+    """A missing or malformed progress file must not replace the original failure."""
+    source = container / "Documents/ios-simulator-smoke-progress.json"
+    try:
+        if not source.exists():
+            return
+        if source.is_symlink() or not source.is_file() or not source.resolve().is_relative_to(container.resolve()):
+            raise ValueError("Progress must remain inside the app container")
+        if destination.is_symlink():
+            raise ValueError("Progress evidence target must be local")
+        if source.stat().st_size > PROGRESS_MAX_BYTES:
+            raise ValueError("Simulator progress is too large")
+        clean = progress_evidence(json.loads(source.read_text()))
+        destination.write_text(json.dumps(clean, indent=2, sort_keys=True, allow_nan=False) + "\n")
+        receipt["observer_progress"] = {"file": destination.relative_to(evidence).as_posix(),
+            "sha256": sha(destination), "bytes": destination.stat().st_size, "final_acceptance": False}
+    except Exception as error:
+        receipt["observer_progress_retention_failure_type"] = type(error).__name__
+
+
+def launch_output_evidence(output: str, app_id: str) -> dict:
+    """Retain only simctl's bundle/PID shape, never arbitrary launch output."""
+    match = re.fullmatch(re.escape(app_id) + r": ([1-9][0-9]{0,9})", output.strip())
+    if match and int(match[1]) <= 2**31 - 1:
+        return {"output_shape": "bundle_identifier_pid", "pid": int(match[1])}
+    return {"output_shape": "empty" if not output.strip() else "unrecognized"}
 
 
 def run(*args: str, timeout: int = 180, **kwargs) -> str:
@@ -338,8 +458,10 @@ def capture_case(app: Path, evidence: Path, selected: dict, locale: str, row: di
     if image.exists() or smoke.exists():
         raise FileExistsError("Candidate evidence already exists")
     udid = None
+    container = None
     try:
-        row.update(status="creating_simulator", started_at_utc=utc_now(), locale=locale, store_locale=LOCALES[locale], **selected)
+        row.update(status="creating_simulator", started_at_utc=utc_now(), locale=locale, store_locale=LOCALES[locale],
+                   app_launched=False, public_launch_passed=False, **selected)
         save()
         name = "ViralQuiz-StoreCapture-" + uuid.uuid4().hex[:12]
         created = run("xcrun", "simctl", "create", name, selected["device_type"], selected["runtime_identifier"])
@@ -360,35 +482,33 @@ def capture_case(app: Path, evidence: Path, selected: dict, locale: str, row: di
         if not container.is_absolute() or not container.is_dir():
             raise ValueError("Fresh simulator app container was not found")
         probe = container / "Documents/ios-simulator-smoke.json"
-        if probe.exists():
+        if probe.exists() or (container / "Documents/ios-simulator-smoke-progress.json").exists():
             raise ValueError("Fresh simulator unexpectedly contains an earlier runtime report")
         env = {key: value for key, value in os.environ.items() if not key.startswith("SIMCTL_CHILD_")}
         env.update(SIMCTL_CHILD_VQ_SIMULATOR_SMOKE="1", SIMCTL_CHILD_VQ_SIMULATOR_MODE="store_capture",
                    SIMCTL_CHILD_VQ_SIMULATOR_LOCALE=locale)
         row["status"] = "checking_homepage"
+        row["launch_started_at_utc"] = utc_now()
         save()
         print(json.dumps({"stage": row["status"], "device": selected["device_name"], "locale": locale}), flush=True)
-        run("xcrun", "simctl", "launch", udid, BUNDLE_ID, env=env)
-        raw_report = wait_report(probe)
+        try:
+            launched = run("xcrun", "simctl", "launch", udid, BUNDLE_ID, env=env)
+            row.update(app_launched=True, launch_output=launch_output_evidence(launched, BUNDLE_ID))
+        finally:
+            row["launch_completed_at_utc"] = utc_now()
+            save()
+        row.update(report_wait_started_at_utc=utc_now(), report_wait_deadline_seconds=90)
+        save()
+        try:
+            raw_report = wait_report(probe)
+        finally:
+            row["report_wait_completed_at_utc"] = utc_now()
+            save()
         # Persist failed geometry before validation; it must not disappear on an overlap.
         write_json(smoke, report_evidence(raw_report))
         row.update(smoke_receipt=smoke.relative_to(evidence).as_posix(), smoke_sha256=sha(smoke), public_launch_passed=False)
         save()
-        try:
-            report = validate_report(raw_report, locale)
-        except ValueError:
-            diagnostic = output / (selected["display"] + "-home-diagnostic.jpg")
-            try:
-                run("xcrun", "simctl", "io", udid, "screenshot", "--type=jpeg", str(diagnostic))
-                width, height = jpeg_dimensions(diagnostic)
-                row.update(diagnostic_image=diagnostic.relative_to(evidence).as_posix(), diagnostic_capture={
-                    "width": width, "height": height, "sha256": sha(diagnostic), "bytes": diagnostic.stat().st_size,
-                    "format": "jpeg", "alpha": False, "original_simctl_bytes": True, "resized_or_composited": False,
-                    "purpose": "Failed homepage check; not a store screenshot candidate"})
-            except Exception as error:
-                row["diagnostic_capture_failure_type"] = type(error).__name__
-            save()
-            raise
+        report = validate_report(raw_report, locale)
         row.update(public_launch_passed=True, status="capturing_jpeg")
         save()
         print(json.dumps({"stage": row["status"], "device": selected["device_name"], "locale": locale}), flush=True)
@@ -397,8 +517,25 @@ def capture_case(app: Path, evidence: Path, selected: dict, locale: str, row: di
         run("xcrun", "simctl", "io", udid, "screenshot", "--type=jpeg", str(image))
         row.update(image=image.relative_to(evidence).as_posix(), capture=validate_capture(image, selected["display"], report),
                    captured_at_utc=utc_now(), status="captured_candidate")
+        retain_progress(container, output / (selected["display"] + "-home-progress.json"), evidence, row)
     except Exception as error:
         row.update(failure_stage=row.get("status"), failure_type=type(error).__name__, status="failed")
+        if container is not None:
+            retain_progress(container, output / (selected["display"] + "-home-progress.json"), evidence, row)
+        if udid and "launch_started_at_utc" in row and "diagnostic_capture_attempted" not in row:
+            # Includes launch/report timeouts. Keep the original system frame
+            # before deleting the owned simulator; never turn it into a candidate.
+            row["diagnostic_capture_attempted"] = True
+            diagnostic = output / (selected["display"] + "-home-diagnostic.jpg")
+            try:
+                run("xcrun", "simctl", "io", udid, "screenshot", "--type=jpeg", str(diagnostic))
+                width, height = jpeg_dimensions(diagnostic)
+                row.update(diagnostic_image=diagnostic.relative_to(evidence).as_posix(), diagnostic_capture={
+                    "width": width, "height": height, "sha256": sha(diagnostic), "bytes": diagnostic.stat().st_size,
+                    "format": "jpeg", "alpha": False, "original_simctl_bytes": True, "resized_or_composited": False,
+                    "purpose": "Failed runtime check; not a store screenshot candidate"})
+            except Exception as diagnostic_error:
+                row["diagnostic_capture_failure_type"] = type(diagnostic_error).__name__
         raise
     finally:
         if udid:

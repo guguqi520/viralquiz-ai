@@ -30,6 +30,8 @@ on:
       - 'mobile/prepare_ios.py'
       - 'mobile/prepare_ios_distribution.py'
       - 'mobile/inspect_ios_archive.py'
+      - 'mobile/run_ios_simulator_preview.py'
+      - 'mobile/run_ios_store_screenshots.py'
       - 'mobile/validate_ios_store_packet.py'
       - 'mobile/store-listing/ios-*.json'
       - 'mobile/install_storekit.py'
@@ -38,6 +40,7 @@ on:
       - 'mobile/capacitor.config.json'
       - 'tests/test_ios_distribution.py'
       - 'tests/test_ios_store_packet.py'
+      - 'tests/ios_preview_navigation_test.cjs'
       - '.github/workflows/ios-device-archive.yml'
 
 # Builds public source without any Apple account or signing/upload credential.
@@ -93,6 +96,7 @@ jobs:
       - name: Verify device-preparation guards and unchanged simulator behavior
         run: |
           python -m unittest tests.test_ios_distribution tests.test_ios_preview tests.test_mobile_storekit_plugin tests.test_ios_store_packet -v
+          node --test tests/ios_preview_navigation_test.cjs
           python mobile/validate_ios_store_packet.py
       - name: Generate a fresh device project without simulator instrumentation
         working-directory: mobile

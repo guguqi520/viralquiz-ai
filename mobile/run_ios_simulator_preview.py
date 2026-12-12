@@ -9,6 +9,8 @@ import shutil
 import subprocess
 import time
 
+from run_ios_store_screenshots import PUBLIC_LOCALES, launch_output_evidence, retain_progress, utc_now
+
 
 def run(*args, **kwargs):
     try:
@@ -20,6 +22,42 @@ def run(*args, **kwargs):
         if diagnostic:
             print(diagnostic[-4000:], flush=True)
         raise
+
+
+def wait_report(probe: Path) -> dict:
+    deadline = time.monotonic() + 180
+    while not probe.is_file() and time.monotonic() < deadline:
+        time.sleep(0.5)
+    if not probe.is_file():
+        raise RuntimeError("Simulator app did not report public runtime readiness")
+    return json.loads(probe.read_text())
+
+
+def retain_runtime_evidence(container: Path, evidence: Path, receipt: dict) -> None:
+    retain_progress(container, evidence / "ios-simulator-smoke-progress.json", evidence, receipt)
+    completed = []
+    failures = []
+    for locale in PUBLIC_LOCALES:
+        source = container / "Documents" / ("iphone-home-" + locale + ".png")
+        try:
+            if not source.exists():
+                continue
+            if (source.is_symlink() or not source.is_file() or
+                    not source.resolve().is_relative_to(container.resolve()) or source.stat().st_size > 20 * 1024 * 1024):
+                raise ValueError("Unexpected completed locale snapshot")
+            target = evidence / source.name
+            if target.is_symlink():
+                raise ValueError("Snapshot evidence target must be local")
+            shutil.copy2(source, target)
+            completed.append({"locale": locale, "file": target.name,
+                "sha256": hashlib.sha256(target.read_bytes()).hexdigest(), "bytes": target.stat().st_size,
+                "original_app_snapshot_bytes": True, "standalone_acceptance": False})
+        except Exception as error:
+            failures.append({"locale": locale, "failure_type": type(error).__name__})
+    if completed:
+        receipt["retained_locale_snapshots"] = completed
+    if failures:
+        receipt["locale_snapshot_retention_failures"] = failures
 
 
 def main(app: Path, evidence: Path):
@@ -62,6 +100,7 @@ def main(app: Path, evidence: Path):
     stage = "simulator_boot"
     print(json.dumps({"stage": stage, "device": device["name"], "runtime": runtime,
                       "simulator_sdk": sdk, "boot_deadline_seconds": 600}), flush=True)
+    container = None
     try:
         if device["state"] != "Booted":
             run("xcrun", "simctl", "boot", udid)
@@ -73,22 +112,27 @@ def main(app: Path, evidence: Path):
         container = Path(run("xcrun", "simctl", "get_app_container", udid, app_id, "data"))
         probe = container / "Documents/ios-simulator-smoke.json"
         probe.unlink(missing_ok=True)
+        (container / "Documents/ios-simulator-smoke-progress.json").unlink(missing_ok=True)
         env = os.environ.copy()
         env["SIMCTL_CHILD_VQ_SIMULATOR_SMOKE"] = "1"
         stage = "app_launch"
-        run("xcrun", "simctl", "launch", "--terminate-running-process", udid, app_id, env=env)
-        receipt.update(status="app_launched", app_launched=True)
+        receipt["launch_started_at_utc"] = utc_now()
         receipt_file.write_text(json.dumps(receipt, indent=2) + "\n")
+        try:
+            launched = run("xcrun", "simctl", "launch", "--terminate-running-process", udid, app_id, env=env)
+            receipt.update(status="app_launched", app_launched=True, launch_output=launch_output_evidence(launched, app_id))
+        finally:
+            receipt["launch_completed_at_utc"] = utc_now()
+            receipt_file.write_text(json.dumps(receipt, indent=2) + "\n")
         stage = "public_runtime_checks"
-        deadline = time.monotonic() + 180
-        while not probe.is_file() and time.monotonic() < deadline:
-            time.sleep(0.5)
-        if not probe.is_file():
-            raise RuntimeError("Simulator app did not report public runtime readiness")
-        report = json.loads(probe.read_text())
+        receipt.update(report_wait_started_at_utc=utc_now(), report_wait_deadline_seconds=180)
+        receipt_file.write_text(json.dumps(receipt, indent=2) + "\n")
+        try:
+            report = wait_report(probe)
+        finally:
+            receipt["report_wait_completed_at_utc"] = utc_now()
+            receipt_file.write_text(json.dumps(receipt, indent=2) + "\n")
         (evidence / "public-smoke.json").write_text(json.dumps(report, indent=2) + "\n")
-        for snapshot in (container / "Documents").glob("iphone-home-*.png"):
-            shutil.copy2(snapshot, evidence / snapshot.name)
         if report.get("passed") is not True or report.get("session_absent") is not True:
             raise RuntimeError("Simulator public runtime checks failed")
         homes = report.get("seven_language_home_checks", [])
@@ -107,6 +151,7 @@ def main(app: Path, evidence: Path):
                        native_safe_area_passed=True,
                        sign_in_input_focus_passed=True, software_keyboard_verified=False,
                        control_activation=report["control_activation"])
+        retain_runtime_evidence(container, evidence, receipt)
         receipt_file.write_text(json.dumps(receipt, indent=2) + "\n")
         stage = "public_screenshot"
         time.sleep(0.5)
@@ -116,9 +161,13 @@ def main(app: Path, evidence: Path):
         print(json.dumps(receipt, indent=2))
     except Exception as error:
         receipt.update(failure_stage=stage, failure_type=type(error).__name__)
-        if stage == "public_runtime_checks":
+        if container is not None:
+            retain_runtime_evidence(container, evidence, receipt)
+        if "launch_started_at_utc" in receipt and "diagnostic_screenshot_attempted" not in receipt:
+            # Includes launch/report timeouts, before simulator cleanup.
             # Preserve the full original system frame on a failed safety check.
             # This is diagnostic evidence, never a passing preview screenshot.
+            receipt["diagnostic_screenshot_attempted"] = True
             diagnostic = evidence / "iphone-home-diagnostic.png"
             try:
                 run("xcrun", "simctl", "io", udid, "screenshot", "--type=png", str(diagnostic.resolve()))

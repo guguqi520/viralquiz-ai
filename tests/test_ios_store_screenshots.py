@@ -49,6 +49,15 @@ def report(locale="en"):
             "layout_stable_samples": 3}
 
 
+def progress():
+    return {"schema_version": capture.PROGRESS_SCHEMA, "final_acceptance": False,
+            "inspection_mode": "store_capture", "requested_locale": "en", "current_locale": "en",
+            "current_page": "index.html", "phase": "capture_locale_new_document", "phase_status": "started",
+            "phase_sequence": 4, "elapsed_seconds": 18.5, "phase_elapsed_seconds": 1.25,
+            "completed_checks": ["capture_initial_home_wait"], "completed_home_checks": [report()],
+            "native_layout": geometry()["native"], "layout_diagnostics": geometry()}
+
+
 class IOSStoreScreenshotTests(unittest.TestCase):
     def test_selection_uses_installed_available_medium_phone_and_13_inch_ipad(self):
         runtimes, types, devices = inventories()
@@ -136,6 +145,81 @@ class IOSStoreScreenshotTests(unittest.TestCase):
         self.assertEqual(saved["layout_diagnostics"]["native"]["web_view"]["scroll_view"]["content_offset"]["y"], -62)
         self.assertNotIn("unit-only", json.dumps(saved))
         self.assertNotIn("scroll_y", saved["layout_diagnostics"]["web"])
+
+    def test_progress_is_bounded_sanitized_and_never_final_acceptance(self):
+        raw = progress()
+        raw.update(final_acceptance=True, passed=True, account_email="unit-secret@example.invalid",
+                   elapsed_seconds=float("nan"), phase_elapsed_seconds=float("inf"),
+                   phase_sequence=True, failure="private query?token=unit-secret")
+        raw["layout_diagnostics"]["web"].update(scroll_y=float("inf"), page_url="unit-secret")
+        raw["completed_home_checks"][0].update(origin="unit-secret", host="unit-secret", token="unit-secret",
+                                                screen_width=float("nan"))
+        raw["completed_home_checks"] *= 20
+        raw["completed_checks"] = ["capture_initial_home_wait"] * 200 + ["unit-secret@example.invalid"]
+        clean = capture.progress_evidence(raw)
+        self.assertFalse(clean["final_acceptance"])
+        self.assertNotIn("passed", clean)
+        self.assertNotIn("phase_sequence", clean)
+        self.assertNotIn("elapsed_seconds", clean)
+        self.assertNotIn("phase_elapsed_seconds", clean)
+        self.assertNotIn("failure", clean)
+        self.assertEqual(clean["phase"], "capture_locale_new_document")
+        self.assertEqual(len(clean["completed_home_checks"]), 7)
+        self.assertEqual(len(clean["completed_checks"]), 128)
+        self.assertTrue(clean["completed_home_checks"][0]["passed"])
+        self.assertNotIn("scroll_y", clean["layout_diagnostics"]["web"])
+        self.assertNotIn("unit-secret", json.dumps(clean, allow_nan=False))
+        self.assertNotIn("phase", capture.progress_evidence({**progress(), "phase": "private_identifier"}))
+        for phase in ("evidence_serialization", "evidence_write"):
+            fallback = capture.progress_evidence({"schema_version": capture.PROGRESS_SCHEMA, "final_acceptance": False,
+                                                  "phase": phase, "phase_status": "failed", "failure": phase})
+            self.assertEqual(fallback["phase"], phase)
+            self.assertFalse(fallback["final_acceptance"])
+        final = capture.report_evidence({**report(), "passed": False, "failed_phase": "final_home_inspect",
+                                         "seven_language_home_checks": raw["completed_home_checks"]})
+        self.assertFalse(final["passed"])
+        self.assertEqual(final["failed_phase"], "final_home_inspect")
+        self.assertEqual(len(final["seven_language_home_checks"]), 7)
+        self.assertNotIn("unit-secret", json.dumps(final, allow_nan=False))
+        with self.assertRaises(ValueError):
+            capture.progress_evidence({"schema_version": "unrecognized"})
+
+    def test_launch_output_retains_only_expected_bundle_and_positive_pid(self):
+        self.assertEqual(capture.launch_output_evidence(capture.BUNDLE_ID + ": 4321\n", capture.BUNDLE_ID),
+                         {"output_shape": "bundle_identifier_pid", "pid": 4321})
+        for output in ("unit-secret@example.invalid: 4321", capture.BUNDLE_ID + ": -1",
+                       capture.BUNDLE_ID + ": 99999999999999999", "token=unit-secret\nextra"):
+            self.assertEqual(capture.launch_output_evidence(output, capture.BUNDLE_ID), {"output_shape": "unrecognized"})
+
+    def test_progress_inspection_errors_and_destination_symlinks_do_not_replace_primary_failure(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            container, evidence = root / "container", root / "evidence"
+            (container / "Documents").mkdir(parents=True)
+            evidence.mkdir()
+            source = container / "Documents/ios-simulator-smoke-progress.json"
+            destination = evidence / "progress.json"
+            source.write_text(json.dumps(progress()))
+            receipt = {}
+            with patch.object(Path, "exists", side_effect=PermissionError("unit-only source inspection")):
+                with self.assertRaisesRegex(RuntimeError, "original readiness timeout"):
+                    try:
+                        raise RuntimeError("original readiness timeout")
+                    except RuntimeError:
+                        capture.retain_progress(container, destination, evidence, receipt)
+                        raise
+            self.assertEqual(receipt["observer_progress_retention_failure_type"], "PermissionError")
+            self.assertNotIn("observer_progress", receipt)
+            self.assertFalse(destination.exists())
+            external = root / "unrelated.json"
+            external.write_bytes(b"must remain unchanged")
+            destination.symlink_to(external)
+            receipt = {}
+            capture.retain_progress(container, destination, evidence, receipt)
+            self.assertEqual(receipt["observer_progress_retention_failure_type"], "ValueError")
+            self.assertNotIn("observer_progress", receipt)
+            self.assertEqual(external.read_bytes(), b"must remain unchanged")
+            self.assertTrue(destination.is_symlink())
 
     def test_query_only_locale_change_or_unsettled_document_cannot_be_captured(self):
         base = report()
@@ -352,6 +436,72 @@ class IOSStoreScreenshotTests(unittest.TestCase):
             self.assertFalse(saved["native_safe_area_passed"])
             self.assertEqual(saved["layout_diagnostics"], failed["layout_diagnostics"])
             self.assertEqual(calls[-2:], [("xcrun", "simctl", "shutdown", DEVICE_ID), ("xcrun", "simctl", "delete", DEVICE_ID)])
+            self.assertEqual(len([call for call in calls if call[2] == "io"]), 1)
+
+    def test_report_timeout_retains_progress_and_original_diagnostic_before_owned_cleanup(self):
+        selected = capture.select_devices(*inventories(), "16.0", "27.1")[0]
+        for diagnostic_fails in (False, True):
+            with self.subTest(diagnostic_fails=diagnostic_fails), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                container = root / "container"
+                (container / "Documents").mkdir(parents=True)
+                frame = struct.pack(">BHHB", 8, 2622, 1206, 3) + b"\x01\x11\x00\x02\x11\x00\x03\x11\x00"
+                fixture = b"\xff\xd8\xff\xc0" + struct.pack(">H", len(frame) + 2) + frame + b"\xff\xd9"
+                calls = []
+                created_name = None
+
+                def command(*args, **kwargs):
+                    nonlocal created_name
+                    calls.append(args)
+                    if args[2] == "create":
+                        created_name = args[3]
+                        return DEVICE_ID
+                    if args[2] == "list":
+                        return json.dumps({"devices": {RUNTIME: [{"udid": DEVICE_ID, "name": created_name,
+                            "state": "Booted", "isAvailable": True, "deviceTypeIdentifier": selected["device_type"]}]}})
+                    if args[2] == "get_app_container":
+                        return str(container)
+                    if args[2] == "launch":
+                        (container / "Documents/ios-simulator-smoke-progress.json").write_text(json.dumps(progress()))
+                        return capture.BUNDLE_ID + ": 4321"
+                    if args[2] == "io":
+                        if diagnostic_fails:
+                            raise OSError("unit-only diagnostic failure")
+                        Path(args[-1]).write_bytes(fixture)
+                    return ""
+
+                row = {}
+                # The real 90-second wait expires; the first two clock reads
+                # belong to the existing simulator identity receipt.
+                with patch.object(capture, "run", side_effect=command), \
+                     patch.object(capture.time, "monotonic", side_effect=[0, 0, 0, 91]), patch.object(capture.time, "sleep"):
+                    with self.assertRaisesRegex(RuntimeError, "App did not report homepage readiness"):
+                        capture.capture_case(root / "unused.app", root, selected, "en", row, lambda: None)
+                self.assertEqual(row["failure_type"], "RuntimeError")
+                self.assertEqual(row["failure_stage"], "checking_homepage")
+                self.assertFalse(row["public_launch_passed"])
+                self.assertTrue(row["app_launched"])
+                self.assertEqual(row["launch_output"], {"output_shape": "bundle_identifier_pid", "pid": 4321})
+                self.assertEqual(row["report_wait_deadline_seconds"], 90)
+                for key in ("launch_started_at_utc", "launch_completed_at_utc",
+                            "report_wait_started_at_utc", "report_wait_completed_at_utc"):
+                    self.assertTrue(row[key].endswith("Z"))
+                saved = json.loads((root / row["observer_progress"]["file"]).read_text())
+                self.assertFalse(saved["final_acceptance"])
+                self.assertEqual(saved["phase"], "capture_locale_new_document")
+                self.assertEqual(len(saved["completed_home_checks"]), 1)
+                self.assertNotIn("smoke_receipt", row)
+                self.assertNotIn("image", row)
+                self.assertNotIn("capture", row)
+                if diagnostic_fails:
+                    self.assertEqual(row["diagnostic_capture_failure_type"], "OSError")
+                    self.assertNotIn("diagnostic_image", row)
+                else:
+                    self.assertEqual((root / row["diagnostic_image"]).read_bytes(), fixture)
+                    self.assertTrue(row["diagnostic_capture"]["original_simctl_bytes"])
+                self.assertEqual(len([call for call in calls if call[2] == "io"]), 1)
+                self.assertEqual(calls[-2:], [("xcrun", "simctl", "shutdown", DEVICE_ID), ("xcrun", "simctl", "delete", DEVICE_ID)])
+                self.assertEqual(row["simulator_cleanup"], {"shutdown": "completed", "delete": "completed"})
 
 
 if __name__ == "__main__":

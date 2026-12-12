@@ -15,6 +15,7 @@ import prepare_ios
 import install_ios_preview
 import run_ios_simulator_preview as preview
 from tests.test_mobile_storekit_plugin import TEMPLATE, APP_TEMPLATE
+from tests.test_ios_store_screenshots import progress as progress_fixture
 
 
 class IOSPreviewTests(unittest.TestCase):
@@ -268,6 +269,86 @@ box.location.href='capacitor://localhost/?lang=en';box.VQLocale.get=()=> 'zh-CN'
                 self.assertFalse(receipt["store_submission_ready"])
                 self.assertEqual((evidence / receipt["diagnostic_screenshot"]["file"]).read_bytes(), fixture)
                 self.assertFalse((evidence / "iphone-home.png").exists())
+
+    def test_missing_report_keeps_progress_and_completed_locale_without_masking_timeout(self):
+        for diagnostic_fails in (False, True):
+            with self.subTest(diagnostic_fails=diagnostic_fails), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                app = root / "App.app"
+                (app / "public").mkdir(parents=True)
+                (app / "Info.plist").write_bytes(plistlib.dumps({"CFBundleIdentifier": "com.playviralquiz.mobile",
+                    "CFBundleSupportedPlatforms": ["iPhoneSimulator"], "CFBundleShortVersionString": "1.0.0", "CFBundleVersion": "1"}))
+                (app / "public/native-build.json").write_text(json.dumps({"source_commit": "a" * 40,
+                    "status": "IOS_SIMULATOR_PREVIEW_GATED", "paid_access_enabled": False}))
+                container = root / "container"
+                (container / "Documents").mkdir(parents=True)
+                evidence = root / "evidence"
+                fixture = b"unit-test-only-original-simctl-output-not-a-real-screenshot"
+                locale_snapshot = b"unit-test-only-completed-locale-snapshot"
+                calls = []
+
+                def command(*args, **kwargs):
+                    calls.append(args)
+                    if args[:2] == ("ditto", "-c"):
+                        Path(args[-1]).write_bytes(b"unit-test-only-archive")
+                    elif args[:3] == ("xcrun", "simctl", "list"):
+                        return json.dumps({"devices": {"com.apple.CoreSimulator.SimRuntime.iOS-27-0": [
+                            {"name": "iPhone 17", "udid": "unit-owned", "isAvailable": True, "state": "Booted"}]}})
+                    elif args[:2] == ("xcrun", "--sdk"):
+                        return "27.1"
+                    elif args[:2] == ("xcodebuild", "-version"):
+                        return "unit-test-only-toolchain"
+                    elif args[2] == "get_app_container":
+                        return str(container)
+                    elif args[2] == "launch":
+                        progress = progress_fixture()
+                        progress.update(inspection_mode="ordinary_preview", requested_locale=None, phase="home_fr_inspect")
+                        (container / "Documents/ios-simulator-smoke-progress.json").write_text(json.dumps(progress))
+                        (container / "Documents/iphone-home-en.png").write_bytes(locale_snapshot)
+                        (container / "Documents/iphone-home-unexpected.png").write_bytes(b"must not be copied")
+                        return "com.playviralquiz.mobile: 4321"
+                    elif args[2] == "io":
+                        if diagnostic_fails:
+                            raise OSError("unit-only diagnostic failure")
+                        Path(args[-1]).write_bytes(fixture)
+                    return ""
+
+                with patch.object(preview, "run", side_effect=command), \
+                     patch.object(preview.subprocess, "run", return_value=subprocess.CompletedProcess([], 0)) as native, \
+                     patch.object(preview.time, "monotonic", side_effect=[0, 181]), patch.object(preview.time, "sleep"):
+                    with self.assertRaisesRegex(RuntimeError, "Simulator app did not report public runtime readiness"):
+                        preview.main(app, evidence)
+                receipt = json.loads((evidence / "build-receipt.json").read_text())
+                self.assertEqual(receipt["failure_type"], "RuntimeError")
+                self.assertEqual(receipt["failure_stage"], "public_runtime_checks")
+                self.assertTrue(receipt["app_launched"])
+                self.assertFalse(receipt["public_launch_passed"])
+                self.assertFalse(receipt["screenshot_captured"])
+                self.assertFalse(receipt["store_submission_ready"])
+                self.assertEqual(receipt["launch_output"], {"output_shape": "bundle_identifier_pid", "pid": 4321})
+                self.assertEqual(receipt["report_wait_deadline_seconds"], 180)
+                for key in ("launch_started_at_utc", "launch_completed_at_utc",
+                            "report_wait_started_at_utc", "report_wait_completed_at_utc"):
+                    self.assertTrue(receipt[key].endswith("Z"))
+                progress = json.loads((evidence / receipt["observer_progress"]["file"]).read_text())
+                self.assertFalse(progress["final_acceptance"])
+                self.assertEqual(progress["phase"], "home_fr_inspect")
+                self.assertEqual(len(progress["completed_home_checks"]), 1)
+                self.assertEqual((evidence / "iphone-home-en.png").read_bytes(), locale_snapshot)
+                self.assertEqual([row["locale"] for row in receipt["retained_locale_snapshots"]], ["en"])
+                self.assertFalse(receipt["retained_locale_snapshots"][0]["standalone_acceptance"])
+                self.assertFalse((evidence / "iphone-home-unexpected.png").exists())
+                self.assertFalse((evidence / "public-smoke.json").exists())
+                self.assertFalse((evidence / "iphone-home.png").exists())
+                if diagnostic_fails:
+                    self.assertEqual(receipt["diagnostic_screenshot_failure_type"], "OSError")
+                    self.assertNotIn("diagnostic_screenshot", receipt)
+                else:
+                    self.assertEqual((evidence / receipt["diagnostic_screenshot"]["file"]).read_bytes(), fixture)
+                    self.assertTrue(receipt["diagnostic_screenshot"]["original_simctl_bytes"])
+                self.assertEqual(len([call for call in calls if call[:3] == ("xcrun", "simctl", "io")]), 1)
+                self.assertEqual(native.call_args_list[-1].args[0], ["xcrun", "simctl", "shutdown", "unit-owned"])
+                self.assertEqual(receipt["simulator_cleanup"], "completed")
 
 
 if __name__ == "__main__":

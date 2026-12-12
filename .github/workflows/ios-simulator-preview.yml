@@ -21,9 +21,11 @@ on:
       - 'mobile/install_ios_preview.py'
       - 'mobile/install_storekit.py'
       - 'mobile/run_ios_simulator_preview.py'
+      - 'mobile/run_ios_store_screenshots.py'
       - 'mobile/package*.json'
       - 'mobile/capacitor.config.json'
       - 'tests/test_ios_preview.py'
+      - 'tests/ios_preview_navigation_test.cjs'
       - '.github/workflows/ios-simulator-preview.yml'
 
 # No Apple account, signing credentials or store upload is used by this job.
@@ -66,7 +68,9 @@ jobs:
           cache: npm
           cache-dependency-path: mobile/package-lock.json
       - name: Verify public-only native assets
-        run: python -m unittest tests.test_ios_preview tests.test_mobile_storekit_plugin -v
+        run: |
+          python -m unittest tests.test_ios_preview tests.test_mobile_storekit_plugin -v
+          node --test tests/ios_preview_navigation_test.cjs
       - name: Create iOS simulator project (no Apple signing)
         working-directory: mobile
         run: |

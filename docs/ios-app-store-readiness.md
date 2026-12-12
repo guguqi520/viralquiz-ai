@@ -285,3 +285,45 @@ compliance. SDK and app required-reason declarations must describe their actual
 respective usage; an SDK cannot rely on an unrelated app declaration.
 [Apple required-reason guidance](https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api) ·
 [Apple listed SDK requirements](https://developer.apple.com/support/third-party-SDK-requirements/)
+
+## Native safe-area follow-up — 12 December 2026
+
+Candidate `7ac086849bd38b017d560df3cf83dcec054d7a1b` was tested as
+`383fa09be8a1f9b916bb16ba6e9bb5d489ffc88b`; both have tree
+`a7a01e017bee33c648abe26c19a1bce887c403fd`.
+The [device archive](https://github.com/guguqi520/viralquiz-ai/actions/runs/48918369235)
+and [Apple evidence tests](https://github.com/guguqi520/viralquiz-ai/actions/runs/48918369144)
+passed. Direct archive inspection confirmed arm64 iOS, both device families,
+compiled opaque phone/pad icons, the unchanged closed purchase gate and exclusion
+of the simulator observer. The generated wrapper hash matches the compiled
+source provenance; it is not a substitute for rendering evidence.
+
+The [ordinary preview](https://github.com/guguqi520/viralquiz-ai/actions/runs/48918369170)
+produced all seven locale WebView snapshots after their individual checks, then
+failed a later English home inspection. The native WebView now occupies
+`y=62`, height `778` within the `402 x 874` window and has zero internal adjusted
+insets. Its bottom tabs satisfy the original safety criterion. The later report
+records `scrollY=34`, header top `-20` CSS pixels / `42` window points and three
+stable samples. The original system screenshot visibly confirms top clipping.
+The failed report did not retain the precise post-loop phase, so attribution to
+a particular navigation action remains an inference. The seven `1206 x 2334`
+WebView-only images are not full-system store screenshots or evidence of complete
+navigation/focus acceptance.
+
+The [store capture](https://github.com/guguqi520/viralquiz-ai/actions/runs/48918369184)
+timed out waiting for the first English iPhone observer report. Its original
+artifact contains only the failed capture receipt. No Chinese/iPad case,
+accepted image, geometry or crash diagnosis is established by that run.
+These two failures remain separate observations. The follow-up adds explicit
+iOS game-to-home scroll behavior and bounded observer phase/failure evidence;
+it preserves the native wrapper and numeric safety criterion. Runtime acceptance
+of that follow-up remains pending.
+
+The iOS game-back handler now schedules one return-to-top after the native shell
+rebuilds the homepage. New user input or a changed route/game cancels that pending
+reset. It does not impose a global scroll position on the homepage or alter
+Android's runtime. The integrated local checks pass 55 Python tests and seven
+actual-JavaScript navigation tests. The observer records separate progress and
+primary failures before optional WebKit diagnostics; callback deadlines bound
+JavaScript/polling work, while the outer runner retains its 90/180-second report
+deadlines. The existing snapshot await still relies on that outer deadline.

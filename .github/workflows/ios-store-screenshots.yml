@@ -25,6 +25,8 @@ on:
       - 'mobile/package*.json'
       - 'mobile/capacitor.config.json'
       - 'tests/test_ios_store_screenshots.py'
+      - 'tests/test_ios_preview.py'
+      - 'tests/ios_preview_navigation_test.cjs'
       - '.github/workflows/ios-store-screenshots.yml'
 
 # Public, signed-out captures only. No Apple credentials, app archive, signing,
@@ -70,7 +72,9 @@ jobs:
           print(xcode)
           PY
       - name: Verify capture boundaries and unchanged preview defaults
-        run: python -m unittest tests.test_ios_store_screenshots tests.test_ios_preview tests.test_mobile_storekit_plugin -v
+        run: |
+          python -m unittest tests.test_ios_store_screenshots tests.test_ios_preview tests.test_mobile_storekit_plugin -v
+          node --test tests/ios_preview_navigation_test.cjs
       - name: Prepare the current public simulator app
         working-directory: mobile
         run: |
