@@ -5,6 +5,13 @@
  const PUB='sb_publishable_y7LQ7UOlEN2Iwi_PD_7stg_julwZr0i',STORE='viralquiz_auth_tab_session';
  const MAX_AGE=60000,POLL=30000,TIMEOUT=12000;
  const doc=root.document;
+ const shared=root.Capacitor?.getPlatform?.()==='android'&&root.Capacitor?.isNativePlatform?.()===true;
+ const CACHE='vq_android_member_presentation_v1',SHARED_AGE=300000;
+ function cacheRevision(){return shared?root.VQNativeSession?.presentationRevision:null;}
+ function forgetCache(){if(shared)try{root.sessionStorage.removeItem(CACHE);}catch{}}
+ function loadCache(){try{const rev=cacheRevision(),v=JSON.parse(root.sessionStorage.getItem(CACHE)||'null');if(rev&&v?.revision===rev&&['active','free'].includes(v.status)&&Number.isFinite(v.at)&&Date.now()>=v.at&&Date.now()-v.at<SHARED_AGE)return v;}catch{}return null;}
+ function saveCache(next){const rev=cacheRevision();if(!rev)return;try{root.sessionStorage.setItem(CACHE,JSON.stringify({revision:rev,status:next,at:checkedAt}));}catch{}}
+ const maxAge=shared?SHARED_AGE:MAX_AGE;
  let status='checking',owner=null,checkedAt=0,generation=0,inFlight=null,queued=false,pageActive=true;
  const same=(a,b)=>!!a&&!!b&&a.token===b.token&&a.refresh===b.refresh;
  const view=()=>Object.freeze({status});
@@ -23,7 +30,7 @@
  function visible(){return pageActive&&doc?.visibilityState!=='hidden';}
  function invalidate(next,keepFresh=false){
   generation++;inFlight?.control?.abort();
-  if(keepFresh&&status==='active'&&same(owner,session())&&Date.now()-checkedAt<MAX_AGE)return;
+  if(keepFresh&&status==='active'&&same(owner,session())&&Date.now()-checkedAt<maxAge)return;
   owner=null;checkedAt=0;publish(next);
  }
  function schedule(){
@@ -32,7 +39,7 @@
  }
  function read(){
   if(owner&&!same(owner,session())){invalidate(session()?'checking':'signed-out');schedule();}
-  else if(status==='active'&&Date.now()-checkedAt>=MAX_AGE){invalidate('checking');schedule();}
+  else if(status==='active'&&Date.now()-checkedAt>=maxAge){invalidate('checking');schedule();}
   return view();
  }
  function current(task){
@@ -72,7 +79,7 @@
   // Once a terminal result is being published this run can no longer drain
   // progress. A receipt event from that publication (or the next microtask)
   // must start a new read, even before this promise's finally clears inFlight.
-  function complete(next){task.acceptingProgress=false;publish(next);}
+  function complete(next){task.acceptingProgress=false;if(shared){if(['active','free'].includes(next))saveCache(next);else if(next!=='checking')forgetCache();}publish(next);}
   try{
    if(root.VQNativeSession)await root.VQNativeSession.ready;
    if(!current(task))return;
@@ -82,7 +89,9 @@
    // native-login asks us to refresh as soon as that account becomes visible.
    const account=doc?.getElementById?.('account');
    if(account?.classList.contains('hidden')){owner=expected;checkedAt=0;complete('checking');return;}
-   const keep=status==='active'&&same(owner,expected)&&Date.now()-checkedAt<MAX_AGE;
+   const cached=shared&&!task.purchaseRefresh&&!task.force?loadCache():null;
+   if(cached){owner=expected;checkedAt=cached.at;task.acceptingProgress=false;publish(cached.status);return;}
+   const keep=(status==='active'||(shared&&status==='free'))&&same(owner,expected)&&Date.now()-checkedAt<maxAge;
    task.expected=expected;owner=expected;if(!keep)publish('checking');
    if(root.navigator?.onLine===false){complete('unavailable');return;}
    let result;
@@ -119,11 +128,11 @@
    checkedAt=0;complete(!task.expected||session()?'unavailable':'signed-out');
   }finally{task.acceptingProgress=false;}
  }
- function refresh(purchaseRefresh=false){
+ function refresh(purchaseRefresh=false,force=false){
   read();
   if(!visible())return Promise.resolve(view());
   if(inFlight?.generation===generation)return inFlight.promise;
-  const task={generation,expected:null,control:null,promise:null,purchaseRefresh,recheck:false,acceptingProgress:true};
+  const task={generation,expected:null,control:null,promise:null,purchaseRefresh,force,recheck:false,acceptingProgress:true};
   task.promise=Promise.resolve().then(()=>run(task)).then(()=>{
    // A native token rotation may have already started the replacement read.
    // Let an explicit refresh wait for that read rather than return stale state.
@@ -132,8 +141,9 @@
   }).finally(()=>{if(inFlight===task)inFlight=null;});
   inFlight=task;return task.promise;
  }
- function fresh(){invalidate(session()?'checking':'signed-out',true);if(visible())void refresh();}
+ function fresh(){forgetCache();invalidate(session()?'checking':'signed-out',true);if(visible())void refresh(false,true);}
  function purchaseProgress(){
+  forgetCache();
   if(inFlight?.generation===generation&&inFlight.purchaseRefresh&&inFlight.acceptingProgress){inFlight.recheck=true;return;}
   // The first event must discard any request that began before the purchase.
   // Subsequent same-generation progress is drained by that check, not restarted.
@@ -142,6 +152,7 @@
  root.VQNativeMemberState=Object.freeze({read,refresh});
  root.addEventListener?.('vq:native-session-changed',event=>{
   const cleared=event.detail?.reason==='cleared';
+  if(cleared||event.detail?.reason==='saved')forgetCache();
   invalidate(cleared?'signed-out':'checking');
   if(!cleared)schedule();
  });
@@ -150,7 +161,7 @@
  root.addEventListener?.('vq:native-purchase-result',purchaseProgress);
  root.addEventListener?.('focus',()=>{if(visible())void refresh();});
  root.addEventListener?.('online',fresh);
- root.addEventListener?.('offline',()=>invalidate(session()?'unavailable':'signed-out'));
+ root.addEventListener?.('offline',()=>{forgetCache();invalidate(session()?'unavailable':'signed-out');});
  root.addEventListener?.('pagehide',()=>{pageActive=false;invalidate('checking');});
  root.addEventListener?.('pageshow',event=>{pageActive=true;if(event.persisted)invalidate('checking');void refresh();});
  let wasHidden=doc?.visibilityState==='hidden';
@@ -158,7 +169,7 @@
   if(doc.visibilityState==='hidden'){wasHidden=true;invalidate('checking');return;}
   if(wasHidden){wasHidden=false;invalidate('checking');void refresh();}
  });
- root.setInterval?.(()=>{if(visible())void refresh();},POLL);
+ root.setInterval?.(()=>{if(visible())void refresh();},shared?SHARED_AGE:POLL);
  if(doc?.readyState==='loading')doc.addEventListener('DOMContentLoaded',()=>{void refresh();},{once:true});
  else void refresh();
 })(typeof window!=='undefined'?window:globalThis);
