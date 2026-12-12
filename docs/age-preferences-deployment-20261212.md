@@ -162,6 +162,15 @@ five-question round, session continuity across documents and Android Back,
 the non-member 403 gate, and UI sign-out. It did not cover cold process restart,
 Play installation, purchase/refund, or an authenticated age write.
 
+The user subsequently answered the **10012** device-retest request with
+**“免费状态，会员训练被拦截”** — free state, with member training denied.
+This single check is **passed, owner-reported**. The 10012 version association
+comes from the retest context. No new screenshot or log was provided, so this
+does not independently verify installation, the exact Restore purchases sequence,
+cold-start recovery or the purchase/renewal/expiry/refund lifecycle. It does not
+exercise the age-declaration flow or change any global billing/device readiness
+flags.
+
 The release agent independently read both Android runs' completed status and
 full source SHA through GitHub. The integration owner supplied the signing
 digest, certificate comparison, archive-entry comparison and test-step summary.
@@ -239,7 +248,9 @@ This change did not modify the Auth password protection configuration.
 | Real-account login followed by a saved age declaration | Pending |
 | Authenticated adult opt-in, teen correction, withdrawal and account-switch acceptance | Pending |
 | Existing ordinary-account password login and free/non-member flows | Passed in run 48973473300; not a Play-installed signed-package or Google reviewer session |
-| Cold-start recovery and Play-installed purchase/refund acceptance | Pending |
+| Free state and member-training denial in the 10012 retest context | Passed, owner-reported: “免费状态，会员训练被拦截”; no new screenshot/log or independent installed-version read-back |
+| Exact Restore execution and cold-start recovery | Pending; the owner response does not establish those steps |
+| Full Play purchase/renewal/expiry/refund lifecycle | Pending |
 | Actual account/partial-data deletion and completion-notification journey | Not performed by this record |
 
 The feature records a coarse self-declared age group, not independently verified

@@ -72,12 +72,29 @@ The report records revoked annual test receipts. The refunded annual receipt
 also had an exact-order denial fence and matching voided-purchase history. It
 does not establish the exact time or actor that closed the test window, and the
 verification run made no duplicate closure write. It does not establish the
-app's behavior after a fresh restart and Restore purchases action. That device
-acceptance item needs its own observed evidence.
+app's behavior after a fresh restart and Restore purchases action. The later
+owner-reported result below closes the free-state/training-denial observation;
+the exact restart and Restore execution sequence still needs its own evidence.
 
 The same readback still has `device_tests_passed`, `billing_tests_passed`, and
 `reconciliation_ready` false. Source-level tests below do not turn those release
 gates on. This public note deliberately omits private account and order IDs.
+
+### Owner-reported free-state and training-denial retest
+
+In response to the **10012** device-retest request, the user directly confirmed:
+**“免费状态，会员训练被拦截”** — free state, with member training denied.
+Record this single check as **passed, owner-reported**. The version association
+comes from the current 10012 retest context, rather than an independent installed
+version read-back.
+
+No new screenshot or log accompanied the response. It confirms the reported
+free state and training denial, without establishing a separate Play installation
+check, an exact Restore purchases execution log, cold-start recovery or the full
+purchase/renewal/expiry/refund lifecycle. Age-declaration and iOS acceptance
+remain separate. The global `device_tests_passed`, `billing_tests_passed` and
+`reconciliation_ready` flags remain false; this documentation update does not
+change backend state.
 
 ## Navigation repair candidate and automated verification
 
