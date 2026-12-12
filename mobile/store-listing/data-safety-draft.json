@@ -1,5 +1,5 @@
 {
-  "status": "internal_test_10012_published_website_and_console_current_device_billing_and_age_acceptance_pending",
+  "status": "internal_test_10012_published_owner_reported_free_gate_passed_remaining_acceptance_pending",
   "review_date": "2026-12-12",
   "application_id": "com.playviralquiz.mobile",
   "operator": "ROLY-POLIES PTY LTD",
@@ -402,7 +402,7 @@
     "Public deletion instructions and partial-training navigation are live and browser-verified. Verify the final signed app entry and complete real authorized deletion fulfillment/notification before claiming the full deletion process passed.",
     "Complete Play product/base-plan registration, merchant association, server deployment/configuration and native license-tester purchase/restore/lifecycle tests. Source implementation does not prove these gates passed.",
     "The final Console Preview was reviewed and saved with nine types and both deletion URLs; changes have not been sent for review. Recheck it if final artifact data handling changes.",
-    "Database, Edge and website age UI are live. Signed version 10012 is available to internal testers and 10011 is deactivated. Ordinary-account QA passed, but Play-installed device purchase/refund, cold-start recovery and a real-account age declaration/consent-correction journey remain untested."
+    "Database, Edge and website age UI are live. Signed version 10012 is available to internal testers and 10011 is deactivated. Ordinary-account QA passed. In the 10012 retest context the user directly confirmed free state and member-training denial; that single check passed as owner-reported evidence. Full Play purchase/renewal/expiry/refund lifecycle, exact Restore execution, cold-start recovery and a real-account age declaration/consent-correction journey remain unverified."
   ],
   "console_state_reported_by_release_owner_agent": {
     "ads": "No ads saved",
@@ -620,7 +620,7 @@
       "record_scope": "Historical direct read-back immediately after Data safety Save and before the separately authorized internal-track release."
     }
   ],
-  "snapshot_note": "Current snapshot after the separately authorized upload and publication of signed 10012 to the existing internal testing track. Console shows Available to internal testers and Released on 12 Dec 20:32; 10011 is deactivated. The website age/partial-deletion UI is live and the nine-type Data safety form with two deletion URLs is saved, not sent for review. Production/open/closed tracks remain inactive. Play-device purchase/refund, cold-start recovery and a real-account saved age journey remain unverified. Earlier awaiting-upload/authorization states are historical.",
+  "snapshot_note": "Current snapshot after the separately authorized upload and publication of signed 10012 to the existing internal testing track. Console shows Available to internal testers and Released on 12 Dec 20:32; 10011 is deactivated. The website age/partial-deletion UI is live and the nine-type Data safety form with two deletion URLs is saved, not sent for review. Production/open/closed tracks remain inactive. The user directly confirmed free state and member-training denial in the 10012 retest context; this is a single owner-reported pass without new screenshot/log evidence. Full Play purchase/renewal/expiry/refund lifecycle, exact Restore execution, cold-start recovery and a real-account saved age journey remain unverified. Global billing/device/reconciliation readiness flags are unchanged. Earlier awaiting-upload/authorization states are historical.",
   "age_declaration_change": {
     "status": "backend_and_website_deployed_console_saved_internal_play_10012_published_age_acceptance_pending",
     "date_of_birth_collected": false,
@@ -808,6 +808,21 @@
       "Play purchase or refund",
       "Authenticated saved age declaration and consent/correction journey"
     ],
+    "owner_reported_free_state_training_denial_retest": {
+      "reported_on": "2026-12-12",
+      "version_code_context": 10012,
+      "version_basis": "The user's reply to the current 10012 device-retest request; no independent installed-version read-back accompanied it.",
+      "evidence_source": "Direct user response relayed by the integration owner",
+      "verbatim_response": "免费状态，会员训练被拦截",
+      "result": "passed_owner_reported",
+      "free_state_confirmed": true,
+      "member_training_denied_confirmed": true,
+      "new_screenshot_or_log_provided": false,
+      "installation_independently_verified": false,
+      "restore_execution_log_verified": false,
+      "scope": "Closes only the reported free-state and member-training-denial check. It does not establish exact Restore execution, cold-start recovery, the full purchase/renewal/expiry/refund lifecycle, age-declaration acceptance or iOS acceptance.",
+      "backend_state_or_global_readiness_flags_changed": false
+    },
     "internal_track_upload_and_release_authorized": true,
     "authorization_scope": "Version 10012 to the existing internal testing track only; no production track, production charging or Data safety review submission.",
     "authorization_is_not_upload_evidence": true,
