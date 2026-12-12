@@ -301,3 +301,40 @@ test('a failed in-flight read still drains later receipt progress through a new 
  b.event('vq:native-purchase-checked');await tick();assert.equal(b.requests.length,1);assert.equal(b.status(),'free');
  b.advance(300001);b.poll();await tick();assert.equal(b.requests.length,2);assert.equal(b.status(),'free');
  });
+
+test('an authoritative refresh upgrades a navigation check waiting for the native session',async()=>{
+ const sharedCache=new Map(),first=fixture({sharedCache});await first.api.refresh();
+ const ready=deferred(),f=fixture({sharedCache,ready:()=>ready.promise,fetch:async()=>denied()});
+ await tick();assert.equal(f.requests.length,0);
+ const a=f.api.refreshAuthoritative(),b=f.api.refreshAuthoritative();assert.equal(a,b);
+ ready.resolve();await a;
+ assert.equal(f.requests.length,1);assert.equal(f.status(),'free');
+ const next=fixture({sharedCache});await next.api.refresh();
+ assert.equal(next.status(),'free','Confirmed denial must replace the cached active status');
+ assert.equal(next.requests.length,0);
+});
+
+for(const delivery of ['synchronously','in the next microtask'])test('an authoritative refresh after cached publication '+delivery+' waits for the server',async()=>{
+ const sharedCache=new Map(),first=fixture({sharedCache});await first.api.refresh();
+ const read=deferred(),f=fixture({sharedCache,fetch:()=>read.promise});let completion,queued=false,finished=false;
+ f.box.addEventListener('vq:member-state',event=>{
+  if(event.detail.status!=='active'||queued)return;queued=true;
+  const force=()=>{completion=f.api.refreshAuthoritative().then(()=>{finished=true;});};
+  if(delivery==='synchronously')force();else Promise.resolve().then(force);
+ });
+ await tick();assert.equal(queued,true);assert.equal(f.requests.length,1);assert.equal(finished,false);
+ read.resolve(denied());await completion;
+ assert.equal(f.status(),'free');assert.equal(f.requests.length,1);assert.equal(finished,true);
+});
+
+test('navigation reads cannot renew a cache timestamp and transport failure removes the cached claim',async()=>{
+ const sharedCache=new Map(),first=fixture({sharedCache});await first.api.refresh();
+ const original=sharedCache.get('vq_android_member_presentation_v1');
+ const next=fixture({sharedCache,fetch:async()=>{throw Error('synthetic offline');}});
+ next.advance(299999);await next.api.refresh();
+ assert.equal(next.status(),'active');assert.equal(next.requests.length,0);
+ assert.equal(sharedCache.get('vq_android_member_presentation_v1'),original);
+ await next.api.refreshAuthoritative();assert.equal(next.status(),'unavailable');assert.equal(sharedCache.size,0);
+ const later=fixture({sharedCache,fetch:async()=>denied()});await later.api.refresh();
+ assert.equal(later.requests.length,1);assert.equal(later.status(),'free');
+});

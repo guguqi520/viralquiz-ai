@@ -91,10 +91,9 @@
    if(account?.classList.contains('hidden')){owner=expected;checkedAt=0;complete('checking');return;}
    if(root.navigator?.onLine===false){complete('unavailable');return;}
    const cached=shared&&!task.purchaseRefresh&&!task.force?loadCache():null;
-   if(cached){owner=expected;checkedAt=cached.at;task.acceptingProgress=false;publish(cached.status);return;}
+   if(cached){owner=expected;checkedAt=cached.at;task.fromCache=true;task.acceptingProgress=false;publish(cached.status);return;}
    const keep=(status==='active'||(shared&&status==='free'))&&same(owner,expected)&&Date.now()-checkedAt<maxAge;
    task.expected=expected;owner=expected;if(!keep)publish('checking');
-   if(root.navigator?.onLine===false){complete('unavailable');return;}
    let result;
    do{
     task.recheck=false;let failure;
@@ -132,8 +131,18 @@
  function refresh(purchaseRefresh=false,force=false){
   read();
   if(!visible())return Promise.resolve(view());
-  if(inFlight?.generation===generation)return inFlight.promise;
-  const task={generation,expected:null,control:null,promise:null,purchaseRefresh,force,recheck:false,acceptingProgress:true};
+  if(inFlight?.generation===generation){
+   const task=inFlight;
+   if(force){
+    // A manual check may arrive while the native vault is loading or just
+    // after a cache hit was published. Neither path may return that cache as
+    // the result of an authoritative refresh.
+    task.force=true;
+    if(task.fromCache)return task.promise.then(()=>refresh(false,true));
+   }
+   return task.promise;
+  }
+  const task={generation,expected:null,control:null,promise:null,purchaseRefresh,force,fromCache:false,recheck:false,acceptingProgress:true};
   task.promise=Promise.resolve().then(()=>run(task)).then(()=>{
    // A native token rotation may have already started the replacement read.
    // Let an explicit refresh wait for that read rather than return stale state.

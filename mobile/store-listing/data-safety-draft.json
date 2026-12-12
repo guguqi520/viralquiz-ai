@@ -1,6 +1,6 @@
 {
   "status": "source_and_production_log_backed_draft_not_submitted",
-  "review_date": "2026-12-11",
+  "review_date": "2026-12-12",
   "application_id": "com.playviralquiz.mobile",
   "operator": "ROLY-POLIES PTY LTD",
   "support_email": "viralquizai@gmail.com",
@@ -51,18 +51,24 @@
     "training-api.js",
     "supabase/functions/premium-training/index.ts",
     "supabase/design/premium-training-v1.sql",
-    "supabase/design/premium-training-practice-v1.sql"
+    "supabase/design/premium-training-practice-v1.sql",
+    "mobile/native/web/native-member-state.js",
+    "mobile/native/web/native-plans.js"
   ],
   "android_session_persistence_change": {
     "review_date": "2026-12-12",
     "purpose": "Keep the same device signed in across ordinary app restarts and updates.",
-    "stored_fields": ["token", "refresh"],
+    "stored_fields": [
+      "token",
+      "refresh"
+    ],
     "storage": "AES-256-GCM ciphertext in app-private SharedPreferences with an Android Keystore-managed key. Android backup remains disabled.",
     "passwords_saved": false,
     "premium_entitlement_cached": false,
     "sign_out_behavior": "Explicit sign-out removes the saved on-device session. Password reset clears it without importing the prior session into the reset page.",
     "authorization": "Server authentication and membership checks still determine access. Temporary network failures preserve the local session so the user can retry.",
-    "console_declarations_changed": false
+    "console_declarations_changed": false,
+    "premium_entitlement_cached_scope": "This false value describes only the encrypted native credential store. Separate WebView sessionStorage now holds short-lived membership presentation; it is not authorization and is described in android_navigation_presentation_change."
   },
   "production_evidence_reported_by_release_owner_agent": {
     "inspection_date": "2026-12-11",
@@ -127,9 +133,11 @@
     },
     "automatic_deletion_of_all_user_data_within_90_days": false,
     "independent_security_review_badge": false,
-    "console_form_saved_by_this_review": true,
+    "console_form_saved_by_this_review": false,
     "console_form_submitted": false,
-    "console_form_save_evidence_reference": "console_state_reported_by_release_owner_agent.data_safety_draft"
+    "console_form_save_evidence_reference": "console_state_reported_by_release_owner_agent.data_safety_draft",
+    "historical_console_draft_save_reported": true,
+    "current_review_note": "This source review did not operate Play Console. The retained save evidence refers to the earlier 11 December draft, not a new save or final submission."
   },
   "data_types": [
     {
@@ -335,7 +343,7 @@
     }
   ],
   "local_data_boundary": {
-    "local_only": "Some general score/seen-question records remain on device. Android access and refresh tokens are saved encrypted on the device to preserve sign-in across app restarts; authentication itself still communicates with the server. Passwords and Premium entitlement flags are not saved in this session store.",
+    "local_only": "Some general score/seen-question records remain on device. Android access and refresh tokens are saved encrypted on the device to preserve sign-in across app restarts; authentication itself still communicates with the server. Passwords and Premium entitlement flags are not saved in that encrypted credential store. Separately, WebView sessionStorage holds an opaque session revision, a timestamp and a short-lived active/free presentation label, plus a same-session automatic-restore timestamp. These presentation records are not credentials or access grants and are not sent off device.",
     "not_entirely_local": "Language preference is local but locale is sent for Premium content. Premium question ID and selected answer are sent for answer checking, separate from aggregate analytics. Do not describe all preferences or gameplay as local-only. Skill Paths additionally stores individual training answers, hints, confidence, review dates and progress on the server; these are not only transient answer-check requests."
   },
   "retention_and_deletion": {
@@ -346,14 +354,16 @@
     "support_process": "The authenticated in-app request intake and restricted manual queue are deployed. The page distinguishes local clearing from server deletion and explains retained exceptions. A normally valid request does not require sending an email. Operator erasure and completion notification still need an authorized end-to-end acceptance test. Recurring Google Play subscription cancellation is a separate action.",
     "must_test_before_release": "Verify the current public deletion resource without login and the final signed app entry, then complete an authorized disposable account's request, actual account-linked profile/gameplay/training erasure and completion notification. Recheck necessary retained billing/security records. The existing intake deployment does not establish fulfillment.",
     "skill_paths_training": "Persisted sessions/items, answers, hints, confidence, review dates and derived progress remain until the player clears their Skill Paths records or account deletion is processed. The installed reset deletes that user's sessions/items and review queue; Auth deletion cascades to those records. A session expires for resuming after its configured lifetime, but that does not itself delete saved history. Do not apply the aggregate gameplay reports' 90-day window to these records.",
-    "deletion_request_receipts": "Completed or withdrawn requests and their events become eligible for cleanup after 90 days. The installed authenticated gateway removes up to 50 eligible receipts per accepted call; request-event rows cascade. No pg_cron extension or cron.job table was present in this read-only audit. There is no guaranteed exact-day or nightly purge. Open requests remain until processed or withdrawn. Auth deletion nulls request/actor references and cascades rate-limit rows."
+    "deletion_request_receipts": "Completed or withdrawn requests and their events become eligible for cleanup after 90 days. The installed authenticated gateway removes up to 50 eligible receipts per accepted call; request-event rows cascade. No pg_cron extension or cron.job table was present in this read-only audit. There is no guaranteed exact-day or nightly purge. Open requests remain until processed or withdrawn. Auth deletion nulls request/actor references and cascades rate-limit rows.",
+    "android_navigation_records": "Presentation is reusable for at most five minutes and automatic-restore timestamps for 110 seconds, only for the same native session revision. These are freshness limits, not exact deletion deadlines. The short-lived records belong to the WebView page session; credential sign-out and server account deletion remain separate operations."
   },
   "release_gates": [
     "Reconcile this worksheet against the exact signed Android artifact and all active Play variants, including final runtime dependencies and merged permissions.",
     "Confirm provider retention and service-provider sharing assumptions, including any log exports, without inspecting private raw records.",
     "The authenticated deletion intake is deployed. Verify the final public/native presentation and complete real authorized deletion fulfillment and notification before claiming the full deletion process has passed.",
     "Complete Play product/base-plan registration, merchant association, server deployment/configuration and native license-tester purchase/restore/lifecycle tests. Source implementation does not prove these gates passed.",
-    "Review the final Console preview for every data type, purpose and required/optional setting. This JSON does not save or submit the form."
+    "Review the final Console preview for every data type, purpose and required/optional setting. This JSON does not save or submit the form.",
+    "If the proposed age-band flow is deployed or included in an active release, add and verify its account-linked personal-information disclosure; the planned_pending_deployment section is not evidence of current collection or enforcement."
   ],
   "console_state_reported_by_release_owner_agent": {
     "ads": "No ads saved",
@@ -411,13 +421,110 @@
     "limitation": "This establishes deployed persistence and reset code, not a completed real account erasure or a new signed-artifact acceptance test."
   },
   "current_dashboard_observation_reported_by_release_owner": {
-    "observed_on": "2026-12-11",
-    "source": "Release owner reported live Google Play Console observation during this refresh.",
-    "setup_steps_complete": 6,
+    "observed_on": "2026-12-12",
+    "observed_time_local": "19:28:07",
+    "time_basis": "Time displayed in the supplied screenshot",
+    "source": "User-supplied screenshot reviewed by the release owner in this work session; no Console action performed by this source review.",
+    "setup_steps_complete": 9,
     "setup_steps_total": 12,
-    "target_audience": "Blocked by unfinished Sign-in details in the observed console.",
-    "production": "Inactive",
+    "sign_in_details_marked_complete": true,
+    "remaining_tasks": [
+      "Target audience",
+      "Data safety",
+      "Trader status"
+    ],
+    "target_audience_followup": "The 19:29:19 supplied summary shows 13–15, 16–17 and 18-and-over selected. It does not establish that the summary was subsequently saved or submitted.",
+    "reviewer_login_or_private_access_proven_by_dashboard": false,
+    "production_submission_or_enablement_verified_by_this_review": false,
     "merchant_association": "Not reverified; no new association or agreement action in this refresh.",
     "review_or_production_submission_performed_by_this_refresh": false
-  }
+  },
+  "android_navigation_presentation_change": {
+    "review_date": "2026-12-12",
+    "status": "source_candidate_pending_signed_artifact_verification",
+    "purpose": "Reduce repeated member labels and automatic receipt queries during same-session navigation.",
+    "storage": "App WebView sessionStorage, separate from the encrypted native credential store.",
+    "membership_presentation": {
+      "key": "vq_android_member_presentation_v1",
+      "stored_fields": [
+        "revision",
+        "status",
+        "at"
+      ],
+      "status_values": [
+        "active",
+        "free"
+      ],
+      "maximum_reuse_ms": 300000,
+      "owner_binding": "The record is reusable only when its opaque revision matches the currently loaded native session revision.",
+      "invalidation": "Explicit local sign-out, a saved replacement session, receipt-progress events and offline state discard the presentation entry. An expired, malformed, future-dated or wrong-revision entry cannot establish a fresh presentation.",
+      "authorization": "This record changes presentation only. The protected Premium and training endpoints still authorize requests; purchase gates require their current server context."
+    },
+    "automatic_restore_attempt": {
+      "key": "vq_android_restore_attempt_v1",
+      "stored_fields": [
+        "revision",
+        "at"
+      ],
+      "maximum_reuse_ms": 110000,
+      "purpose": "Throttle automatic receipt-query attempts across pages for the same native session. Manual Restore purchases remains available.",
+      "owner_binding": "Another native session revision cannot reuse this attempt timestamp."
+    },
+    "access_or_refresh_tokens_in_these_two_records": false,
+    "passwords_or_purchase_tokens_in_these_two_records": false,
+    "purchase_receipts_in_these_two_records": false,
+    "cache_fields_sent_off_device": false,
+    "data_safety_treatment": "These particular cache fields are processed only on the device and do not by themselves add an off-device collected data type. Existing authentication, membership and billing requests remain covered by their current disclosures.",
+    "retention_boundary": "The time limits restrict reuse, not physical deletion at an exact deadline. Stale entries can remain in sessionStorage until overwritten, explicitly invalidated or the WebView page session ends.",
+    "console_declarations_changed_by_this_review": false
+  },
+  "planned_pending_deployment": {
+    "age_band_and_marketing_protection": {
+      "status": "implementation_in_progress_not_deployed_or_claimed_as_current_collection",
+      "current_data_types_array_includes_this_future_collection": false,
+      "planned_profile_fields": [
+        "age_band",
+        "age_declared_at",
+        "age_policy_version",
+        "marketing_age_paused_at"
+      ],
+      "planned_storage": "Restricted player_insights.profiles linked to the verified Auth user; relevant consent transitions recorded in consent_history.",
+      "planned_age_band_values": {
+        "unknown": null,
+        "self_declared_teen": "13_17",
+        "self_declared_adult": "18_or_over"
+      },
+      "planned_policy_version": "2026-12-12",
+      "date_of_birth_collected": false,
+      "identity_document_collected": false,
+      "verified_age_claimed": false,
+      "planned_collection_point": "The account page asks for a coarse self-declared band; an allowed band is submitted after normal email authentication. Existing password accounts can sign in and provide their band in account preferences.",
+      "under_13_handling": "The proposed under-13 choice stops the email-code request locally and does not upload that choice or the email entered for that attempt. This is a self-declaration flow, not verified age assurance or a new server identity-verification service.",
+      "planned_marketing_rule": "The database and authenticated gateway permit promotional opt-in only with the adult band. Unknown and 13_17 profiles cannot keep marketing_opt_in true. Previously opted-in unknown-age profiles are paused with an age-policy history event rather than a fabricated user withdrawal. An adult declaration does not automatically restore an old opt-in.",
+      "proposed_google_category_after_deployment": "Personal info",
+      "proposed_google_type_after_deployment": "Other info",
+      "proposed_disclosure_note": "A coarse self-declared age band and its policy timestamps will be account-linked personal information if transmitted and retained. Reconcile required/optional status and final purposes with the deployed flow and every active release before changing the current Console declarations.",
+      "planned_retention": "Age/profile records follow the Auth-user cascade and the existing account preference/deletion process; no age-specific exact-day deletion deadline is claimed.",
+      "deployment_prerequisites": [
+        "Review and apply the age-policy database migration",
+        "Deploy the matching authenticated gateway",
+        "Ship the matching account UI and verify the capability version",
+        "Verify teen/unknown opt-in refusal, adult explicit opt-in, and deletion behavior against the deployed implementation"
+      ],
+      "production_deployment_verified": false,
+      "console_form_updated": false
+    }
+  },
+  "dashboard_observation_history": [
+    {
+      "observed_on": "2026-12-11",
+      "source": "Release owner reported live Google Play Console observation during this refresh.",
+      "setup_steps_complete": 6,
+      "setup_steps_total": 12,
+      "target_audience": "Blocked by unfinished Sign-in details in the observed console.",
+      "production": "Inactive",
+      "merchant_association": "Not reverified; no new association or agreement action in this refresh.",
+      "review_or_production_submission_performed_by_this_refresh": false
+    }
+  ]
 }

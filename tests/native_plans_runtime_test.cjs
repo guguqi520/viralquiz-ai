@@ -5,6 +5,7 @@ const path=require('node:path');
 const vm=require('node:vm');
 const test=require('node:test');
 const source=fs.readFileSync(path.join(__dirname,'../mobile/native/web/native-plans.js'),'utf8');
+const memberSource=fs.readFileSync(path.join(__dirname,'../mobile/native/web/native-member-state.js'),'utf8');
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 function deferred(){let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});return {promise,resolve,reject};}
 function context(overrides={}){return {active:false,purchasesEnabled:true,catalog:[
@@ -12,7 +13,7 @@ function context(overrides={}){return {active:false,purchasesEnabled:true,catalo
  {plan:'annual',productId:'general_premium_annual_google',formattedPrice:'A$79.99'},
  {plan:'three_day',productId:'general_pass_3d_google',formattedPrice:'A$2.99'}
 ],...overrides};}
-function page({load,purchase,restore}={}){
+function page({load,purchase,restore,membership,nativeMember}={}){
  class Element{
   constructor(tag){this.tagName=tag;this.children=[];this.disabled=false;this.hidden=false;this.textContent='';this.attributes={};}
   append(...items){this.children.push(...items);}
@@ -22,21 +23,39 @@ function page({load,purchase,restore}={}){
  const ids=['native-billing-status','native-products','native-restore','native-quantity','native-purchase','native-offer-section','native-selected-terms','native-account-action','native-member-access'];
  const elements=Object.fromEntries(ids.map(id=>[id,new Element(id)]));
  const listeners=new Map(),calls={load:0,purchase:[],restore:0};
+ const add=(name,fn)=>{const values=listeners.get(name)||[];values.push(fn);listeners.set(name,values);};
+ const dispatch=event=>{for(const fn of listeners.get(event.type)||[])fn(event);};
  let current=context();
  const controller={
   load:async()=>{calls.load++;return load?load():current;},
   purchase:async productId=>{calls.purchase.push(productId);return purchase?purchase(productId):{responseCode:0};},
   restore:async()=>{calls.restore++;return restore?restore():{pending:false,purchaseFlowFinished:true};}
  };
- const window={VQNative:{message:key=>key,controller},addEventListener:(name,fn)=>listeners.set(name,fn)};
- vm.runInNewContext(source,{window,document:{title:'',getElementById:id=>elements[id],createElement:tag=>new Element(tag)},VQLocale:{isExtended:()=>false}});
+ const window={VQNative:{message:key=>key,controller},addEventListener:add,dispatchEvent:dispatch};
+ if(membership){
+  window.VQNativeSession={get presentationRevision(){return membership.revision;}};
+  window.VQNativeMemberState={read:()=>({status:membership.status})};
+ }
+ const document={title:'',readyState:'complete',visibilityState:'visible',getElementById:id=>elements[id],createElement:tag=>new Element(tag)};
+ const sandbox={window,document,VQLocale:{isExtended:()=>false},AbortController,setTimeout,clearTimeout};
+ if(nativeMember){
+  Object.assign(window,{document,navigator:{onLine:true},fetch:nativeMember.fetch,
+   Capacitor:{getPlatform:()=> 'android',isNativePlatform:()=>true},
+   CustomEvent:class{constructor(type,{detail}){this.type=type;this.detail=detail;}},setInterval:()=>1,
+   sessionStorage:{getItem:key=>nativeMember.storage.get(key)??null,setItem:(key,value)=>nativeMember.storage.set(key,value),removeItem:key=>nativeMember.storage.delete(key)},
+   VQNativeSession:{ready:Promise.resolve(),presentationRevision:'synthetic-account-revision',read:()=>({token:'synthetic.jwt.signature',refresh:'synthetic-refresh'})}});
+  document.addEventListener=()=>{};
+ }
+ vm.createContext(sandbox);if(nativeMember)vm.runInContext(memberSource,sandbox);vm.runInContext(source,sandbox);
  const options=()=>elements['native-products'].children.map(card=>card.children[0]);
  return {calls,elements,setContext:value=>current=value,options,
   choose:index=>options()[index].onchange(),
   buy:()=>elements['native-purchase'].onclick(),
   locked:()=>elements['native-purchase'].disabled,
   status:()=>elements['native-billing-status'].textContent,
-  emit:detail=>listeners.get('vq:native-purchase-result')({detail}),
+  emit:detail=>dispatch({type:'vq:native-purchase-result',detail}),
+  memberChanged:detail=>dispatch({type:'vq:member-state',detail}),
+  memberState:()=>window.VQNativeMemberState?.read()?.status,
   restore:()=>elements['native-restore'].onclick()};
 }
 function assertActive(p){
@@ -201,4 +220,61 @@ test('an expired session during restore removes stale offers and exposes sign in
  assert.equal(p.elements['native-offer-section'].hidden,true);assert.equal(p.elements['native-purchase'].hidden,true);
  assert.equal(p.options().length,0);assert.equal(p.locked(),true);
  await p.buy();assert.equal(p.calls.purchase.length,0);
+});
+
+test('member presentation arriving after native readiness is shown during catalog load with purchases locked',async()=>{
+ const catalog=deferred(),membership={revision:null,status:'checking'};
+ const p=page({load:()=>catalog.promise,membership});await tick();
+ assert.equal(p.status(),'loading');assert.equal(p.elements['native-member-access'].hidden,true);
+ membership.revision='synthetic-account-revision';membership.status='active';p.memberChanged({status:'active'});
+ assertActive(p);assert.equal(p.locked(),true);assert.equal(p.elements['native-restore'].disabled,true);
+ await p.buy();assert.equal(p.calls.purchase.length,0);assert.equal(p.calls.load,1);
+ catalog.resolve(context({purchasesEnabled:false}));await tick();
+ assert.equal(p.elements['native-member-access'].hidden,true);assert.equal(p.status(),'unavailable');assert.equal(p.locked(),true);
+ p.memberChanged({status:'active'});
+ assert.equal(p.elements['native-member-access'].hidden,true,'A late cache event cannot override the final server context');
+ assert.equal(p.locked(),true);
+});
+
+test('a changed or unavailable session removes the in-flight member preview and event payload cannot reactivate it',async()=>{
+ const catalog=deferred(),membership={revision:'synthetic-account-revision',status:'active'};
+ const p=page({load:()=>catalog.promise,membership});assertActive(p);
+ for(const state of ['checking','free','unavailable','signed-out']){
+  membership.status=state;p.memberChanged({status:'active',entitlementGranted:true});
+  assert.equal(p.elements['native-member-access'].hidden,true,state);
+  assert.equal(p.status(),'loading');assert.equal(p.locked(),true);
+ }
+ membership.status='active';membership.revision=null;p.memberChanged({status:'active'});
+ assert.equal(p.elements['native-member-access'].hidden,true);
+ catalog.reject(Error('login_required'));await tick();
+ assert.equal(p.status(),'signIn');assert.equal(p.elements['native-account-action'].hidden,false);
+ membership.revision='another-account-revision';p.memberChanged({status:'active'});
+ assert.equal(p.elements['native-member-access'].hidden,true);assert.equal(p.status(),'signIn');
+});
+
+test('a failed catalog discards the member preview and cannot be replaced by a late active cache event',async()=>{
+ const catalog=deferred(),membership={revision:'synthetic-account-revision',status:'active'};
+ const p=page({load:()=>catalog.promise,membership});assertActive(p);
+ catalog.reject(Error('synthetic offline'));await tick();
+ p.memberChanged({status:'active'});
+ assert.equal(p.status(),'unavailable');assert.equal(p.elements['native-member-access'].hidden,true);
+ assert.equal(p.options().length,0);assert.equal(p.locked(),true);assert.equal(p.calls.load,1);
+});
+
+for(const outcome of ['empty','failed'])test('manual '+outcome+' restore refreshes the shared member controller and the next page observes server denial',async()=>{
+ const storage=new Map([['vq_android_member_presentation_v1',JSON.stringify({revision:'synthetic-account-revision',status:'active',at:Date.now()})]]);
+ let reads=0;const nativeMember={storage,fetch:async()=>{reads++;return {status:403,ok:false,json:async()=>({ok:false,reason:'entitlement_not_available'})};}};
+ let current=context({active:true,purchasesEnabled:false,catalog:[]});
+ const p=page({nativeMember,load:()=>current,restore:async()=>{
+  if(outcome==='failed')throw Error('synthetic Play failure');
+  return {verifiedRequests:0,pending:false,purchaseFlowFinished:true};
+ }});
+ await tick();assert.equal(p.memberState(),'active');assert.equal(reads,0);
+ current=context({purchasesEnabled:false});await p.restore();
+ assert.equal(p.calls.restore,1,'Authoritative presentation refresh must not start another Play restore');
+ assert.equal(reads,1);assert.equal(p.memberState(),'free');assert.equal(p.locked(),true);
+ assert.equal(JSON.parse(storage.get('vq_android_member_presentation_v1')).status,'free');
+ const next=page({nativeMember,load:()=>current});await tick();
+ assert.equal(next.memberState(),'free');assert.equal(reads,1,'The next page can reuse the corrected presentation');
+ assert.equal(next.elements['native-member-access'].hidden,true);
 });

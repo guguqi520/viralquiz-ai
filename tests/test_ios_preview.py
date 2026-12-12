@@ -142,6 +142,50 @@ for(const value of ['https://localhost/index.html','capacitor://other/index.html
             with self.assertRaises(FileExistsError):
                 prepare_ios.prepare(destination)
 
+    def test_ios_privacy_uses_tab_session_copy_in_all_locales(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            destination = Path(tmp) / "www"
+            prepare_ios.prepare(destination)
+            probe = r'''
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const dir=process.argv[1],html=fs.readFileSync(dir+'/privacy.html','utf8');
+const selected=new Set(['i18n.js','i18n-pages.js','native-messages.js','native-privacy.js']);
+const scripts=[...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/g)]
+ .map(match=>match[1].split('?')[0]).filter(name=>selected.has(name));
+assert.deepEqual(scripts,['i18n.js','i18n-pages.js','native-messages.js','native-privacy.js']);
+const box={URL,URLSearchParams,Intl,location:{href:'capacitor://localhost/privacy.html?lang=en',origin:'capacitor://localhost'},
+ localStorage:{getItem:()=>null,setItem(){}},addEventListener(){}};
+box.window=box;vm.createContext(box);
+const locales=['en','zh-CN','es','pt-BR','ja','de','fr'],keys=['privacy_020','privacy_020_text'],expected={};
+for(const name of scripts){
+ if(name==='native-privacy.js')for(const locale of locales){
+  box.VQLocale.set(locale,{reload:false});expected[locale]={};
+  for(const key of keys)expected[locale][key]=box.VQLocale.message('pages.'+key);
+ }
+ vm.runInContext(fs.readFileSync(dir+'/'+name,'utf8'),box);
+}
+const actual={};
+for(const locale of locales){
+ box.VQLocale.set(locale,{reload:false});actual[locale]={};
+ for(const key of keys){
+  const text=box.VQLocale.message('pages.'+key);
+  assert.ok(text.length>100,locale+' '+key+' must resolve to real copy');
+  assert.equal(text,expected[locale][key],locale+' '+key+' must retain the tab-scoped session disclosure');
+  actual[locale][key]=text;
+ }
+ assert.match(actual[locale].privacy_020,/<a href="https:\/\/supabase\.com\/privacy">/);
+ assert.doesNotMatch(actual[locale].privacy_020_text,/<[^>]+>/);
+}
+assert.match(actual.en.privacy_020,/browser tab session storage/);
+assert.doesNotMatch(actual.en.privacy_020,/Android|encrypted|five minutes|5 minutes/i);
+process.stdout.write(JSON.stringify(actual));
+'''
+            result = subprocess.run(["node", "-e", probe, str(destination)], capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            actual = json.loads(result.stdout)
+            self.assertEqual(set(actual), set(prepare_ios.LOCALES))
+            self.assertIn("browser tab session storage", actual["en"]["privacy_020_text"])
+
     def test_generated_swiftui_install_is_idempotent_and_purchase_disabled(self):
         with tempfile.TemporaryDirectory() as tmp:
             ios = Path(tmp)

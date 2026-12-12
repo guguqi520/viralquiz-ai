@@ -66,14 +66,21 @@
   terms.textContent=selected()?native.message(selected().product.plan==='three_day'?'passTerms':'renewal'):'';
   notice(!value.purchasesEnabled||!value.catalog.length?'unavailable':null);
  }
+ function previewMembership(){
+  if(!loading)return;
+  // Native restoration and the presentation read can finish after this page
+  // starts loading. Their event only updates this locked loading view; a late
+  // cache event cannot replace the final signed catalog response.
+  const active=!!window.VQNativeSession?.presentationRevision&&window.VQNativeMemberState?.read()?.status==='active';
+  memberAccess.hidden=!active;notice(active?'membershipActive':'loading');
+ }
+ window.addEventListener('vq:member-state',previewMembership);
  async function load(resultNotice){
   const revision=++loadRevision;loading=true;list.replaceChildren();choices=[];offers.hidden=true;buy.hidden=true;memberAccess.hidden=true;signIn.hidden=true;updateControls();notice('loading');
   try{
    // Presentation only: show a recent account-bound member state immediately.
    // The purchase controls remain locked until the signed catalog is loaded.
-   if(window.VQNativeSession?.presentationRevision&&window.VQNativeMemberState?.read()?.status==='active'){
-    memberAccess.hidden=false;notice('membershipActive');
-   }
+   previewMembership();
    const value=await native.controller.load();
    if(revision!==loadRevision)return;
    render(value);
@@ -81,17 +88,25 @@
   }catch(error){if(revision===loadRevision){const loginRequired=error.message==='login_required';memberAccess.hidden=true;signIn.hidden=!loginRequired;notice(loginRequired?'signIn':'unavailable');}}
   finally{if(revision===loadRevision){loading=false;updateControls();}}
  }
+ async function refreshMemberPresentation(){
+  // A Play restore can return no receipts or fail without a progress event.
+  // Re-read the shared Premium authority instead of inferring free/paid state
+  // from that result or from the Google catalog alone.
+  const state=window.VQNativeMemberState;
+  try{if(state)await (state.refreshAuthoritative?.()??state.refresh?.());}catch{}
+ }
  restore.onclick=async()=>{
   if(loading||restoring||(purchaseAttempt!==null&&!purchaseAttempt.launched))return;
   restoring=true;updateControls();notice('restoring');
   try{
    const value=await native.controller.restore();paymentPending=value.pending===true;
    if(value.purchaseFlowFinished===true)purchaseAttempt=null;
-   await load(paymentPending?'pending':'restored');
+   await Promise.all([load(paymentPending?'pending':'restored'),refreshMemberPresentation()]);
   }catch(error){
    if(error.message==='login_required'){
     choices=[];list.replaceChildren();offers.hidden=true;buy.hidden=true;memberAccess.hidden=true;signIn.hidden=false;notice('signIn');
    }else notice('failed');
+   await refreshMemberPresentation();
   }
   finally{restoring=false;updateControls();}
  };

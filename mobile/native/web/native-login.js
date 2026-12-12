@@ -17,7 +17,13 @@
  box.append(label,input,note,submit,status);form.append(box,toggle);
  input.addEventListener('input',()=>input.setCustomValidity(''));
  input.addEventListener('invalid',()=>input.setCustomValidity(native.message('passwordRequired')));
- toggle.onclick=()=>{if(working)return;passwordMode=!passwordMode;box.hidden=!passwordMode;input.required=passwordMode;input.disabled=!passwordMode;input.setCustomValidity('');input.value='';document.getElementById('send').hidden=passwordMode;toggle.textContent=native.message(passwordMode?'useCode':'usePassword');};
+ toggle.onclick=()=>{
+  if(working)return;
+  passwordMode=!passwordMode;box.hidden=!passwordMode;input.required=passwordMode;input.disabled=!passwordMode;input.setCustomValidity('');input.value='';
+  document.getElementById('send').hidden=passwordMode;
+  const ageFields=document.getElementById('login-age-fields');if(ageFields)ageFields.hidden=passwordMode;
+  toggle.textContent=native.message(passwordMode?'useCode':'usePassword');
+ };
  form.onsubmit=async event=>{
   if(!passwordMode){return otpSubmit?.call(form,event);}
   event.preventDefault();if(working)return;
@@ -51,7 +57,13 @@
  document.getElementById('refresh-membership').onclick=async()=>{
   if(!token)return;const button=document.getElementById('refresh-membership');button.disabled=true;
   try{await native.controller?.restore();}catch{}finally{
-   try{if(window.VQNativeMemberState)await window.VQNativeMemberState.refresh();else await refreshMembership();}
+   try{
+    const memberState=window.VQNativeMemberState;
+    // An empty receipt list after a refund emits no purchase-progress event.
+    // The player's explicit refresh must still bypass the navigation cache.
+    if(memberState)await (memberState.refreshAuthoritative?.()??memberState.refresh());
+    else await refreshMembership();
+   }
    finally{button.disabled=false;}
   }
  };
