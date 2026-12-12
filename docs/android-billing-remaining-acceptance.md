@@ -6,6 +6,23 @@ Production purchasing, the reviewed catalog and global readiness flags remain
 unchanged. A prepared operation, local fixture or rendered SQL is not a live
 activation or a passed device test.
 
+## Latest 10013 owner checkpoint
+
+The owner has now confirmed **layout, reopening and explicit Restore normal**
+on the current 10013 retest. At 14:55:56 UTC on 12 December, the original pass
+remained one acknowledged/verified test receipt and one order with unchanged
+259200-second period, and server membership was true. Record those three
+device results as passed, owner-reported; do not repeat them as unperformed.
+The fixed artifact and saved, unsubmitted Production candidate are described
+in the [10013 checkpoint](android-10013-owner-acceptance-20261212.md).
+
+Live declined/pending outcomes, actual original-pass expiry/consumption and
+repeat purchase remain distinct. The current 10013 window is existing-order
+retest only. An active pass masks a no-access assertion for another payment;
+prepare a later no-other-membership baseline and separately approved checkout
+window without changing the original pass period. The older sequence below
+is retained as a runbook, not an instruction to repeat completed purchases.
+
 ## Preserve the completed evidence
 
 The 12 December 2026 read-only ledger check found the following existing results:
