@@ -88,7 +88,7 @@
    // Account restore verifies its user and owns any initial token renewal.
    // native-login asks us to refresh as soon as that account becomes visible.
    const account=doc?.getElementById?.('account');
-   if(account?.classList.contains('hidden')){owner=expected;checkedAt=0;complete('checking');return;}
+   if(account?.classList.contains('hidden')){task.waitingForAccount=true;owner=expected;checkedAt=0;complete('checking');return;}
    if(root.navigator?.onLine===false){complete('unavailable');return;}
    const cached=shared&&!task.purchaseRefresh&&!task.force?loadCache():null;
    if(cached){owner=expected;checkedAt=cached.at;task.fromCache=true;task.acceptingProgress=false;publish(cached.status);return;}
@@ -133,6 +133,12 @@
   if(!visible())return Promise.resolve(view());
   if(inFlight?.generation===generation){
    const task=inFlight;
+   // Account restoration may reveal its panel after this run returned
+   // checking, while its promise is still awaiting finally cleanup. That
+   // visibility notification must not reuse the completed hidden check.
+   const account=doc?.getElementById?.('account');
+   if(task.waitingForAccount&&account&&!account.classList.contains('hidden'))
+    return task.promise.then(()=>refresh(task.purchaseRefresh||purchaseRefresh,task.force||force));
    if(force){
     // A manual check may arrive while the native vault is loading or just
     // after a cache hit was published. Neither path may return that cache as
@@ -142,7 +148,7 @@
    }
    return task.promise;
   }
-  const task={generation,expected:null,control:null,promise:null,purchaseRefresh,force,fromCache:false,recheck:false,acceptingProgress:true};
+  const task={generation,expected:null,control:null,promise:null,purchaseRefresh,force,fromCache:false,waitingForAccount:false,recheck:false,acceptingProgress:true};
   task.promise=Promise.resolve().then(()=>run(task)).then(()=>{
    // A native token rotation may have already started the replacement read.
    // Let an explicit refresh wait for that read rather than return stale state.

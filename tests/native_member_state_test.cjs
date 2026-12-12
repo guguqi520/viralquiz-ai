@@ -170,6 +170,77 @@ test('account restore owns initial authentication and its existing refresh coord
  assert.equal(f.status(),'active');assert.equal(accountRenewals,1);assert.equal(f.renewals.length,0);
 });
 
+test('account visibility during a completed hidden check starts a protected read before the Android poll',async()=>{
+ const f=fixture({account:true,accountHidden:true,sharedCache:new Map()});
+ const node=f.box.document.getElementById('account'),contains=node.classList.contains;
+ let notified=false,visible;
+ node.classList.contains=name=>{
+  const hidden=contains(name);
+  if(hidden&&!notified){
+   notified=true;
+   // Model the visible-account MutationObserver in the microtask immediately
+   // after the hidden branch, before the current promise's finally cleanup.
+   Promise.resolve().then(()=>{f.setAccountVisible();visible=Promise.all([f.api.refresh(),f.api.refresh(),f.api.refresh()]);});
+  }
+  return hidden;
+ };
+ await f.api.refresh();await visible;
+ assert.equal(notified,true);
+ assert.equal(f.requests.length,1,'Account restoration must not wait five minutes for the presentation poll');
+ assert.equal(f.status(),'active');
+});
+
+test('a hidden-account authoritative check keeps its cache bypass when visibility follows',async()=>{
+ const sharedCache=new Map(),seed=fixture({sharedCache});await seed.api.refresh();
+ const f=fixture({account:true,accountHidden:true,sharedCache,fetch:async()=>denied()});
+ const node=f.box.document.getElementById('account'),contains=node.classList.contains;
+ let notified=false,visible;
+ node.classList.contains=name=>{
+  const hidden=contains(name);
+  if(hidden&&!notified){notified=true;Promise.resolve().then(()=>{f.setAccountVisible();visible=f.api.refresh();});}
+  return hidden;
+ };
+ await f.api.refreshAuthoritative();await visible;
+ assert.equal(f.requests.length,1,'Visibility must preserve the authoritative request instead of reusing cached access');
+ assert.equal(f.status(),'free');
+});
+
+test('an account switch before the queued visible check uses only the replacement session',async()=>{
+ const f=fixture({account:true,accountHidden:true,sharedCache:new Map(),
+  fetch:async(url,options)=>options.headers.Authorization==='Bearer '+OTHER.token?denied():allowed()});
+ const node=f.box.document.getElementById('account'),contains=node.classList.contains;
+ let notified=false,visible;
+ node.classList.contains=name=>{
+  const hidden=contains(name);
+  if(hidden&&!notified){
+   notified=true;Promise.resolve().then(()=>{f.setAccountVisible();visible=f.api.refresh();f.setSession(OTHER,'saved');});
+  }
+  return hidden;
+ };
+ await f.api.refresh();await visible;await tick();
+ assert.equal(f.requests.length,1);
+ assert.equal(f.requests[0].options.headers.Authorization,'Bearer '+OTHER.token);
+ assert.equal(f.status(),'free');
+ assert.equal(f.sent.some(event=>event.type==='vq:member-state'&&event.detail.status==='active'),false);
+});
+
+test('leaving before the queued visible check makes no hidden protected request',async()=>{
+ const f=fixture({account:true,accountHidden:true,sharedCache:new Map()});
+ const node=f.box.document.getElementById('account'),contains=node.classList.contains;
+ let notified=false,visible;
+ node.classList.contains=name=>{
+  const hidden=contains(name);
+  if(hidden&&!notified){
+   notified=true;Promise.resolve().then(()=>{f.setAccountVisible();visible=f.api.refresh();f.event('pagehide');});
+  }
+  return hidden;
+ };
+ await f.api.refresh();await visible;await tick();
+ assert.equal(f.requests.length,0);assert.equal(f.status(),'checking');
+ f.event('pageshow',{persisted:true});await tick();
+ assert.equal(f.requests.length,1);assert.equal(f.status(),'active');
+});
+
 test('tab-scoped iOS reuses the player auth coordinator without treating sign-in as membership',async()=>{
  let ensured=0;
  const f=fixture({native:false,ensure:async({setSession})=>{ensured++;setSession(NEXT);return true;},
