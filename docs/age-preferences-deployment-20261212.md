@@ -1,10 +1,16 @@
-# Age preferences backend deployment — 12 December 2026
+# Age preferences and deletion disclosures — 12 December 2026
 
-The age-preferences database migration and matching Edge function are deployed
-and their configuration has been read back. The matching frontend, newly built
-app packages and a real-account age-declaration journey are still pending at
-this checkpoint. Backend deployment does not establish completed app acceptance
-or a Google Play production release.
+The age-preferences database migration, matching Edge function and website UI
+are deployed. The final Play Data safety declaration was saved with nine data
+types and both account/partial-data deletion links. Android candidate 10012 is
+built, signed and strictly verified, and ordinary-account Android acceptance has
+passed. It has not been uploaded: active Play build 10011 still lacks the new
+age interface. A real-account saved age-declaration journey remains untested.
+
+The first backend-only checkpoint had the frontend, app build and final Console
+save pending. The backend evidence below preserves that checkpoint; the later
+website, Console and candidate results are recorded in their own sections.
+None of these results establishes a Google Play production release.
 
 This record contains aggregate operational evidence. It does not include account
 identifiers, email addresses, credentials or private backup material.
@@ -33,9 +39,9 @@ aligned with that actual history entry without changing the SQL, so the first
 candidate does not remain as an apparently unapplied duplicate. This is a
 filename/history alignment, not a second application of the schema change.
 
-## Database read-back
+## Database read-back at the backend deployment checkpoint
 
-| Check | Result at the checkpoint |
+| Check | Result at the backend checkpoint |
 | --- | --- |
 | Player profiles | 3 |
 | Current marketing opt-ins | 0 |
@@ -49,10 +55,11 @@ filename/history alignment, not a second application of the schema change.
 | Private profile tables | No direct service-role access |
 | Gateway probe with a zero UUID | `verified_email_required` |
 
-The zero age-declaration count means no real-account age write is evidenced by
-this checkpoint. The zero opt-in and pause counts do not prove that a real
-subscription, withdrawal or correction journey has been exercised. Synthetic
-fixture coverage is recorded separately below.
+The zero age-declaration count means no real-account age write was evidenced by
+that read-back. The zero opt-in and pause counts do not prove that a real
+subscription, withdrawal or correction journey has been exercised. They are
+not continuously updated counts after the website rollout. Synthetic fixture
+coverage is recorded separately below.
 
 ## Public HTTP checks
 
@@ -65,6 +72,106 @@ fixture coverage is recorded separately below.
 
 These checks verify the observed anonymous and origin-denial behavior. No real
 account's authenticated `age_update` was performed as part of this record.
+
+## Website deployment and public pages
+
+[Deploy and verify website run 48973393922](https://github.com/guguqi520/viralquiz-ai/actions/runs/48973393922)
+completed successfully from final main
+`805e32806991d0f3d157b8fa8a7037f33065a040`. The integration owner checked HTTP
+200 responses and the expected markers on all four pages:
+
+| Public page | Marker or behavior verified |
+| --- | --- |
+| [Account page](https://playviralquiz.com/member-login.html) | `login-age-band` and `i18n-age.js` present |
+| [Privacy policy](https://playviralquiz.com/privacy.html) | Age declaration and marketing-eligibility explanation present |
+| [Deletion instructions](https://playviralquiz.com/account-deletion.html#training-data-deletion) | `training-data-deletion` section and link to `premium-curriculum.html#training-data` present |
+| [Training data controls](https://playviralquiz.com/premium-curriculum.html#training-data) | Target `training-data` element present |
+
+The release agent also opened the public deletion URL in a browser without
+signing in. The rendered instructions explained that a verified account can
+clear its training sessions, answers, hints, confidence, review dates and derived
+progress while retaining the account and subscription. They required an
+explicit confirmation and stated that active Premium is not required. The
+ordinary account-deletion request information remained visible separately. This
+was a read-only presentation check; no training records or account were deleted.
+
+## Saved Play Data safety declaration
+
+After that deployment, the release agent read and saved the final Console form:
+
+| Item | Saved and read-back result |
+| --- | --- |
+| Data types | Nine; the existing eight plus Personal info / Other info |
+| Other info handling | Collected, not Shared, not ephemeral, Required |
+| Other info purposes | App functionality; Account management; Advertising or marketing; Fraud prevention, security and compliance |
+| Account deletion URL | `https://playviralquiz.com/account-deletion.html` |
+| Partial-data deletion without account deletion | Yes |
+| Partial-data deletion URL | `https://playviralquiz.com/account-deletion.html#training-data-deletion` |
+| Final Preview | All nine types, both deletion links, no third-party sharing and encryption in transit read back |
+| Final action | Save to Publishing overview; choose Not now in the following prompt |
+| Sent for review | No |
+
+The saved marketing purpose for the coarse age field describes **age-based
+eligibility for optional marketing consent**. It does not claim that a marketing
+sender exists, that advertisements or questions are targeted by age, or that age
+has been independently verified. The security/compliance purpose describes the
+product's privacy-policy guard rather than a conclusion about all jurisdictions.
+
+The page displayed **Change saved. Send for review in Publishing overview.**
+The modal separately confirmed **Your change has been saved**. The later
+dashboard still displayed **Production: Inactive** and **Draft app**. Its
+previous 11/12 setup card disappeared and the next section was **Release your
+app**. No literal `12/12` count was displayed, so this record does not claim that
+number was observed. Earlier eight-type draft and 11/12 observations remain in
+the Data safety worksheet's history.
+
+## Android candidate and current package boundary
+
+[Android build run 48973563502](https://github.com/guguqi520/viralquiz-ai/actions/runs/48973563502)
+completed successfully from main `805e328`, with `version_code=10012` and
+`license_test_purchases=true`. The integration owner then signed the candidate
+using the existing upload certificate and verified the signature strictly:
+
+| Evidence | Value |
+| --- | --- |
+| Signed AAB SHA-256 | `b4cec57e2edcc7eb78a7d956b8f997e66f139c3ff8657b7e310d60502910f5c5` |
+| Upload certificate SHA-256, matched to 10011 | `51d921758b9e1be35e8b853f765664b856917e317a0aaf0947ccd633343a92fe` |
+| Non-signature entries | All 478 byte-identical to the unsigned build |
+| Play upload | Not performed |
+
+[Normal-account acceptance run 48973473300](https://github.com/guguqi520/viralquiz-ai/actions/runs/48973473300)
+also completed successfully from main `805e328`, with `require_premium=false`.
+It covered ordinary password login and real identity verification, a full
+five-question round, session continuity across documents and Android Back,
+the non-member 403 gate, and UI sign-out. It did not cover cold process restart,
+Play installation, purchase/refund, or an authenticated age write.
+
+The release agent independently read both Android runs' completed status and
+full source SHA through GitHub. The integration owner supplied the signing
+digest, certificate comparison, archive-entry comparison and test-step summary.
+No private signing material or account credentials are recorded here.
+
+The public website now has the age UI. Active Play **10011 does not**. Signed
+candidate **10012 does**, but signing does not deploy it to Play or establish
+the outstanding real-account age-declaration journey.
+
+The user subsequently approved uploading and releasing **10012 to the existing
+internal testing track**. At this documentation handoff, that authorization is
+recorded separately from completion: no upload/release result is yet evidenced.
+It does not authorize production charging, production-track publication or
+sending the Data safety changes for review.
+
+## Current iOS boundary
+
+At PR 203 head `4be5866ee9a7d703fd2e50c996ca713d2e60af88`,
+[unsigned archive run 48972810582](https://github.com/guguqi520/viralquiz-ai/actions/runs/48972810582)
+passed. [Simulator run 48972810580](https://github.com/guguqi520/viralquiz-ai/actions/runs/48972810580)
+failed during `simctl install` after 180 seconds and did not reach UI checks.
+The integration owner verified that this source tree matches final main
+`805e328` (tree prefix `33845fa5`); the release agent read both run conclusions
+and source SHAs. Screenshot run `48972810613` is not used as passing evidence.
+The older PR 202 iOS successes remain historical and do not establish this
+round's simulator UI acceptance. No iOS package was uploaded.
 
 ## Automated verification
 
@@ -97,11 +204,16 @@ This change did not modify the Auth password protection configuration.
 | Database migration and read-back | Complete |
 | Matching Edge deployment and source comparison | Complete |
 | PostgreSQL 16 and Deno CI | Complete |
-| Matching account UI and seven-language privacy copy on the live frontend | Pending |
-| New Android/iOS package containing the account UI | Pending |
+| Matching account UI and seven-language privacy copy on the live frontend | Complete; deployed from main `805e328`, four HTTP checks and public deletion-browser read-back |
+| Final Play Data safety form | Saved with nine types and both deletion URLs; not sent for review |
+| Android 10012 build, signature and content preservation | Complete; not uploaded to Play |
+| Current iOS unsigned archive | Complete |
+| Current iOS simulator UI acceptance | Not completed; installation timed out before UI checks |
 | Real-account login followed by a saved age declaration | Pending |
 | Authenticated adult opt-in, teen correction, withdrawal and account-switch acceptance | Pending |
-| Existing reviewer password-login acceptance on the new package | Pending |
+| Existing ordinary-account password login and free/non-member flows | Passed in run 48973473300; not a Play-installed signed-package or Google reviewer session |
+| Cold-start recovery and Play-installed purchase/refund acceptance | Pending |
+| Actual account/partial-data deletion and completion-notification journey | Not performed by this record |
 
 The feature records a coarse self-declared age group, not independently verified
 age. The under-13 email-code screen is a client eligibility declaration; it does

@@ -1,12 +1,12 @@
 {
-  "status": "source_and_deployed_backend_candidate_console_completion_pending",
+  "status": "backend_and_website_live_console_saved_signed_10012_qa_passed_play_upload_and_age_acceptance_pending",
   "review_date": "2026-12-12",
   "application_id": "com.playviralquiz.mobile",
   "operator": "ROLY-POLIES PTY LTD",
   "support_email": "viralquizai@gmail.com",
   "profile": "full_native_google_play_billing_release_candidate",
-  "not_a_completed_console_form": true,
-  "scope": "Proposed declarations for the complete native Google Play Billing release. Purchase code exists; registration, deployment and real Play purchase tests must not be inferred. Recheck the exact signed artifact and all active Play versions before submission.",
+  "not_a_completed_console_form": false,
+  "scope": "Reviewed declarations saved in Play Console for the website and Android release candidate. Saving the form is distinct from sending changes for review, uploading version 10012 or enabling production purchases. Reconcile the exact signed artifact and all active Play versions before release.",
   "official_sources": {
     "google_data_safety": "https://support.google.com/googleplay/android-developer/answer/10787469?hl=en",
     "android_data_use": "https://developer.android.com/privacy-and-security/declare-data-use",
@@ -71,7 +71,8 @@
     "sign_out_behavior": "Explicit sign-out removes the saved on-device session. Password reset clears it without importing the prior session into the reset page.",
     "authorization": "Server authentication and membership checks still determine access. Temporary network failures preserve the local session so the user can retry.",
     "console_declarations_changed": false,
-    "premium_entitlement_cached_scope": "This false value describes only the encrypted native credential store. Separate WebView sessionStorage now holds short-lived membership presentation; it is not authorization and is described in android_navigation_presentation_change."
+    "premium_entitlement_cached_scope": "This false value describes only the encrypted native credential store. Separate WebView sessionStorage now holds short-lived membership presentation; it is not authorization and is described in android_navigation_presentation_change.",
+    "console_declarations_changed_scope": "This false value concerns only the local credential-store fields; the separate age/deletion Console update is recorded in data_safety_saved."
   },
   "production_evidence_reported_by_release_owner_agent": {
     "inspection_date": "2026-12-11",
@@ -103,21 +104,19 @@
   "console_answers": {
     "collects_or_shares_required_data_types": true,
     "collects_data": true,
-    "proposed_shares_data": false,
-    "sharing_qualification": "Uses the service-provider exception for processors acting only on ViralQuiz's behalf and the user-initiated, reasonably expected purchase exception for Google Play. This does not mean data never leaves ViralQuiz's servers. Confirm provider terms, final SDK and actual destinations before finalizing.",
+    "sharing_qualification": "The saved No-sharing answer uses the service-provider exception for processors acting on ViralQuiz's behalf and the user-initiated, reasonably expected purchase exception for Google Play. It does not mean data never leaves ViralQuiz's servers. Final artifact/provider changes still require reconciliation.",
     "encrypted_in_transit": {
-      "proposed_answer": true,
       "evidence": "Reviewed client and billing-provider requests use HTTPS. Release configuration disables Android cleartext traffic. This is transport encryption, not an end-to-end-encryption claim.",
-      "final_signed_artifact_verified_here": false
+      "final_signed_artifact_verified_here": false,
+      "console_saved_answer": true
     },
     "account_creation": "Email plus a verification code creates an account. An already configured password is an additional existing-account login method, not an anonymous reviewer bypass.",
     "account_deletion_request": {
-      "proposed_answer_after_public_deployment_check": true,
       "web_url": "https://playviralquiz.com/account-deletion.html",
       "in_app_path": "My account / Account and data deletion, also linked from Privacy. The public information page is reachable before login; the online request requires the normal verified-account sign-in.",
       "request_method": "Sign in with the account to delete, confirm the request, and submit it through the in-app Account and data deletion form. The deployed service records a request receipt, status and target date in a restricted manual queue. Email to viralquizai@gmail.com is an optional fallback for account-access problems; it is no longer the sole request method. Submission itself does not erase data or cancel a subscription.",
       "source_implemented": true,
-      "public_url_live_verified_here": false,
+      "public_url_live_verified_here": true,
       "operational_fulfilment_tested_here": false,
       "authenticated_intake_deployment_verified_here": true,
       "deployment_evidence": {
@@ -130,27 +129,33 @@
         "observed_on": "2026-12-11",
         "method": "Read-only deployed Edge source, database function definitions, migration history and table/foreign-key metadata; no request submitted or account erased."
       },
-      "public_url_verification_note": "This source/deployment audit could not independently retrieve the public URL through the public-web retrieval tool. That retrieval limitation is not evidence that the URL is down. Reconcile with the release owner's live-browser evidence before changing public_url_live_verified_here.",
+      "public_url_verification_note": "On 12 December the release agent opened the public account-deletion page in the browser without signing in. The account-deletion explanation, verified-account request entry and separate training-deletion instructions were visible. The integration owner also reported HTTP 200 from the deployed source. No deletion request was submitted.",
       "processing_target_days": 30,
-      "fulfilment_boundary": "The deployed intake has no Auth deletion or completion-email operation. Completion requires the Auth reference already absent and explicit operator cleanup/notification attestations. A controlled end-to-end deletion and confirmation-delivery test remains outstanding."
+      "fulfilment_boundary": "The deployed intake has no Auth deletion or completion-email operation. Completion requires the Auth reference already absent and explicit operator cleanup/notification attestations. A controlled end-to-end deletion and confirmation-delivery test remains outstanding.",
+      "console_saved_answer": true
     },
     "automatic_deletion_of_all_user_data_within_90_days": false,
     "independent_security_review_badge": false,
-    "console_form_saved_by_this_review": false,
+    "console_form_saved_by_this_review": true,
     "console_form_submitted": false,
-    "console_form_save_evidence_reference": "console_state_reported_by_release_owner_agent.data_safety_draft",
+    "console_form_save_evidence_reference": "console_state_reported_by_release_owner_agent.data_safety_saved",
     "historical_console_draft_save_reported": true,
-    "current_review_note": "On 12 December a release agent read all eight saved data sections and the final Preview; values matched this worksheet before the new age type. No new final save at this snapshot. Ninth type and partial-deletion navigation await matching frontend deployment and a final live read-back.",
+    "current_review_note": "After website deployment, the release agent added Other info, changed partial-data deletion to Yes and read the final expanded Preview. Nine data types, both deletion URLs, no sharing and encrypted transit were confirmed. Final Save succeeded; the send-for-review prompt was dismissed with Not now. The historical eight-type draft remains recorded separately.",
     "partial_data_deletion_without_account_deletion": {
-      "proposed_answer": true,
       "web_url": "https://playviralquiz.com/account-deletion.html#training-data-deletion",
       "scope": "Skill Paths training sessions, answers, hints, confidence, review queue and derived unit/course progress only. This does not delete the account or cancel subscription renewal.",
       "request_method": "Open the public explanation, follow the training-data link, sign in, choose Clear my training records, and explicitly confirm. An active Premium membership is not required. Opening the page or link does not erase anything.",
       "deployed_gateway_read_only_verified": true,
       "gateway_verification": "Reset requires a verified account and RESET_MY_TRAINING; its own-session/review deletion runs before membership authorization and related items cascade. No real records were deleted by this verification.",
-      "public_navigation_candidate": true,
-      "public_navigation_live_verified_at_snapshot": false
-    }
+      "public_navigation_candidate": false,
+      "public_navigation_live_verified_at_snapshot": true,
+      "console_saved_answer": true,
+      "public_navigation_evidence": "The browser displayed the public training-data-deletion section: sign in, open My training data, explicitly confirm clearing training records, no active Premium required, and retain the account and subscription. The link targeted premium-curriculum.html#training-data; the integration owner separately verified the destination id in the deployed page."
+    },
+    "saved_shares_data": false,
+    "console_selected_account_creation_methods": [
+      "Username and other authentication"
+    ]
   },
   "data_types": [
     {
@@ -202,10 +207,12 @@
         "Advertising or marketing",
         "Fraud prevention, security, and compliance"
       ],
-      "data_and_evidence": "The matching account candidate sends a coarse self-declared age band after verified email authentication. The private player profile holds age_band, age_declared_at, age_policy_version and marketing_age_paused_at; policy changes can also create restricted consent history. The database and Edge are deployed; this snapshot does not claim a real account age write or a 10011 app age form.",
-      "purpose_limits": "Used to handle the account age declaration and enforce the product marketing-age policy. The age band is not a birthday, document, independently verified age, analytics segmentation or personalized-question input. Marketing eligibility checks the declared adult band, but adult status alone never opts the player in.",
-      "required_rationale": "The new email-code flow requires a permitted age-group choice. Existing password accounts can retain unknown age, but not all users can choose to avoid collection, so the candidate disclosure is Required.",
-      "candidate_frontend_deployment_pending_at_snapshot": true
+      "data_and_evidence": "The deployed website and version 10012 candidate send a coarse self-declared age band after verified email authentication. The private profile holds age_band, age_declared_at, age_policy_version and marketing_age_paused_at; policy changes can create restricted consent history. Database, Edge and website deployment are verified. No real-account age write is claimed; active Play version 10011 does not contain the age form.",
+      "purpose_limits": "Used for account age declarations and age-based eligibility for optional marketing consent. Advertising or marketing is the reviewed classification of that eligibility control, not evidence of a sender, campaign, age-targeted ads or recommendations. Security/compliance describes the product privacy policy guard, not independent age verification or a conclusion about every jurisdiction. The band is not a birthday, identity document, analytics segment or personalized-question input. Adult status alone never opts the player in.",
+      "required_rationale": "The deployed new email-code flow requires a permitted age-group choice. Existing password accounts can retain unknown age, but not all users can avoid collection, so the saved declaration is Required.",
+      "candidate_frontend_deployment_pending_at_snapshot": false,
+      "website_deployment_verified": true,
+      "console_section_saved": true
     },
     {
       "google_category": "App activity",
@@ -384,7 +391,7 @@
     "native_billing": "Auth deletion cascades through owner-linked purchases, their encrypted token envelopes, orders, receipt history and pass-consumption records in the candidate schema. Encrypted RTDN notifications, order/replacement fences and voided-purchase audit records do not currently have an automatic deletion TTL or an auth-user deletion cascade. They support refund and replay investigations; the operator must confirm their retention policy. Do not promise that every token-bearing notification or provider transaction record is erased immediately on account deletion.",
     "technical_logs": "Actual retention is established, but exact project provider log/session retention duration is unverified. Do not reuse gameplay's 90 days for technical records.",
     "support_process": "The authenticated in-app request intake and restricted manual queue are deployed. The page distinguishes local clearing from server deletion and explains retained exceptions. A normally valid request does not require sending an email. Operator erasure and completion notification still need an authorized end-to-end acceptance test. Recurring Google Play subscription cancellation is a separate action.",
-    "must_test_before_release": "Verify the current public deletion resource without login and the final signed app entry, then complete an authorized disposable account's request, actual account-linked profile/gameplay/training erasure and completion notification. Recheck necessary retained billing/security records. The existing intake deployment does not establish fulfillment.",
+    "must_test_before_release": "The public deletion explanation and separate training-data link were verified without login. Still verify the final signed app entry and complete an authorized disposable account's request, actual profile/gameplay/training erasure and completion notification. Recheck necessary retained billing/security records; intake deployment and a Console save do not establish fulfillment.",
     "skill_paths_training": "Persisted sessions/items, answers, hints, confidence, review dates and derived progress remain until the player clears their Skill Paths records or account deletion is processed. The installed reset deletes that user's sessions/items and review queue; Auth deletion cascades to those records. A session expires for resuming after its configured lifetime, but that does not itself delete saved history. Do not apply the aggregate gameplay reports' 90-day window to these records.",
     "deletion_request_receipts": "Completed or withdrawn requests and their events become eligible for cleanup after 90 days. The installed authenticated gateway removes up to 50 eligible receipts per accepted call; request-event rows cascade. No pg_cron extension or cron.job table was present in this read-only audit. There is no guaranteed exact-day or nightly purge. Open requests remain until processed or withdrawn. Auth deletion nulls request/actor references and cascades rate-limit rows.",
     "android_navigation_records": "Presentation is reusable for at most five minutes and automatic-restore timestamps for 110 seconds, only for the same native session revision. These are freshness limits, not exact deletion deadlines. The short-lived records belong to the WebView page session; credential sign-out and server account deletion remain separate operations."
@@ -392,10 +399,10 @@
   "release_gates": [
     "Reconcile this worksheet against the exact signed Android artifact and all active Play variants, including final runtime dependencies and merged permissions.",
     "Confirm provider retention and service-provider sharing assumptions, including any log exports, without inspecting private raw records.",
-    "The authenticated deletion intake is deployed. Verify the final public/native presentation and complete real authorized deletion fulfillment and notification before claiming the full deletion process has passed.",
+    "Public deletion instructions and partial-training navigation are live and browser-verified. Verify the final signed app entry and complete real authorized deletion fulfillment/notification before claiming the full deletion process passed.",
     "Complete Play product/base-plan registration, merchant association, server deployment/configuration and native license-tester purchase/restore/lifecycle tests. Source implementation does not prove these gates passed.",
-    "Review the final Console preview for every data type, purpose and required/optional setting. This JSON does not save or submit the form.",
-    "Confirm the matching age UI is deployed and reconcile the new Other info type plus the partial-training-deletion URL in the final Console preview. Backend deployment alone does not prove the new app package or real-account age journey."
+    "The final Console Preview was reviewed and saved with nine types and both deletion URLs; changes have not been sent for review. Recheck it if final artifact data handling changes.",
+    "Database, Edge and matching website age UI are live. Version 10012 is built, signed and strictly verified; ordinary-account QA passed, but it is not uploaded and active Play 10011 has no age UI. A real-account age declaration and consent/correction journey remain untested."
   ],
   "console_state_reported_by_release_owner_agent": {
     "ads": "No ads saved",
@@ -429,7 +436,39 @@
       "action": "Save draft",
       "confirmation_displayed": "Your changes have been saved",
       "draft_saved": true,
-      "finally_submitted": false
+      "finally_submitted": false,
+      "record_scope": "Historical 11 December eight-type draft save; superseded by data_safety_saved for the current Console state."
+    },
+    "data_safety_saved": {
+      "observed_on": "2026-12-12",
+      "method": "Direct browser operation and read-back by the release agent after matching website deployment.",
+      "completed_data_type_sections": 9,
+      "new_type": "Personal info / Other info",
+      "new_type_handling": {
+        "collected": true,
+        "shared": false,
+        "processed_ephemerally": false,
+        "collection_optional": false,
+        "collection_purposes": [
+          "App functionality",
+          "Advertising or marketing",
+          "Fraud prevention, security and compliance",
+          "Account management"
+        ]
+      },
+      "account_deletion_url": "https://playviralquiz.com/account-deletion.html",
+      "partial_data_deletion_answer": true,
+      "partial_data_deletion_url": "https://playviralquiz.com/account-deletion.html#training-data-deletion",
+      "final_preview_all_nine_types_and_both_urls_read_back": true,
+      "no_data_shared_preview": true,
+      "encrypted_in_transit_preview": true,
+      "action": "Final Save to Publishing overview",
+      "page_confirmation": "Change saved. Send for review in Publishing overview.",
+      "modal_confirmation": "Your change has been saved. To send it to Google for review, go to Publishing overview.",
+      "post_save_prompt_action": "Not now",
+      "saved": true,
+      "sent_for_review": false,
+      "production_release_performed": false
     }
   },
   "production_training_storage_evidence": {
@@ -454,25 +493,28 @@
   },
   "current_dashboard_observation_reported_by_release_owner": {
     "observed_on": "2026-12-12",
-    "source": "Live Play Console read-back after saving the previously approved audience and trader settings. Success notices and dashboard completion were observed.",
-    "setup_steps_complete": 11,
-    "setup_steps_total": 12,
-    "remaining_tasks": [
-      "Data safety"
-    ],
+    "source": "Direct browser accessibility and screenshot read-back after the final Data safety Save and Not now prompt dismissal.",
+    "setup_tasks_card_visible": false,
+    "numeric_setup_completion_count_displayed": false,
+    "setup_steps_complete": null,
+    "previous_displayed_setup_count": "11 of 12 before the Data safety save; retained in dashboard_observation_history.",
+    "remaining_setup_tasks_displayed": [],
+    "next_visible_section": "Release your app",
+    "interpretation": "The last outstanding declaration was saved and the Set up your app task card disappeared. Do not report that the page displayed 12/12; no numeric count was present in this final view.",
     "target_audience": [
       "13-15",
       "16-17",
       "18 and over"
     ],
-    "trader_status": "Existing Yes retained and saved; optional Terms URL left blank. No company-profile details changed.",
+    "trader_status": "Previously saved existing Yes retained; optional Terms URL remained blank. No company profile details changed.",
     "production": "Inactive",
+    "app_status": "Draft app",
     "review_or_production_submission_performed_by_this_refresh": false,
     "reviewer_login_or_private_access_proven_by_dashboard": false
   },
   "android_navigation_presentation_change": {
     "review_date": "2026-12-12",
-    "status": "source_candidate_pending_signed_artifact_verification",
+    "status": "signed_10012_candidate_verified_pending_play_and_cold_start_acceptance",
     "purpose": "Reduce repeated member labels and automatic receipt queries during same-session navigation.",
     "storage": "App WebView sessionStorage, separate from the encrypted native credential store.",
     "membership_presentation": {
@@ -507,7 +549,7 @@
     "cache_fields_sent_off_device": false,
     "data_safety_treatment": "These particular cache fields are processed only on the device and do not by themselves add an off-device collected data type. Existing authentication, membership and billing requests remain covered by their current disclosures.",
     "retention_boundary": "The time limits restrict reuse, not physical deletion at an exact deadline. Stale entries can remain in sessionStorage until overwritten, explicitly invalidated or the WebView page session ends.",
-    "console_declarations_changed_by_this_review": false
+    "additional_collected_data_type_for_these_local_cache_records": false
   },
   "dashboard_observation_history": [
     {
@@ -538,46 +580,38 @@
       "production_submission_or_enablement_verified_by_this_review": false,
       "merchant_association": "Not reverified; no new association or agreement action in this refresh.",
       "review_or_production_submission_performed_by_this_refresh": false
+    },
+    {
+      "observed_on": "2026-12-12",
+      "source": "Live Play Console read-back after saving the previously approved audience and trader settings. Success notices and dashboard completion were observed.",
+      "setup_steps_complete": 11,
+      "setup_steps_total": 12,
+      "remaining_tasks": [
+        "Data safety"
+      ],
+      "target_audience": [
+        "13-15",
+        "16-17",
+        "18 and over"
+      ],
+      "trader_status": "Existing Yes retained and saved; optional Terms URL left blank. No company-profile details changed.",
+      "production": "Inactive",
+      "review_or_production_submission_performed_by_this_refresh": false,
+      "reviewer_login_or_private_access_proven_by_dashboard": false,
+      "record_scope": "Historical read-back before the final Data safety save; the 11/12 count was visible at that stage."
     }
   ],
-  "snapshot_note": "Snapshot after the 12 December backend deployment and 11/12 Console setup verification. Matching account UI, partial-deletion navigation and ninth data type are part of this candidate. See docs/age-preferences-deployment-20261212.md for subsequent deployment and Console evidence.",
+  "snapshot_note": "Current snapshot after website deployment from main 805e328, final Data safety Save, verified 10012 signing and successful ordinary-account Android QA. The Console has nine declared types and two deletion URLs; changes have not been sent for review. The website age/partial-deletion UI is live, active Play 10011 has no age form, and signed 10012 has not been uploaded. Real-account age-declaration acceptance remains pending. Earlier screenshot, draft and intermediate rollout observations are preserved as history.",
   "age_declaration_change": {
-    "status": "backend_deployed_matching_frontend_in_candidate_console_pending",
-    "planned_profile_fields": [
-      "age_band",
-      "age_declared_at",
-      "age_policy_version",
-      "marketing_age_paused_at"
-    ],
-    "planned_storage": "Restricted player_insights.profiles linked to the verified Auth user; relevant consent transitions recorded in consent_history.",
-    "planned_age_band_values": {
-      "unknown": null,
-      "self_declared_teen": "13_17",
-      "self_declared_adult": "18_or_over"
-    },
-    "planned_policy_version": "2026-12-12",
+    "status": "backend_and_website_deployed_console_saved_signed_10012_qa_passed_play_rollout_pending",
     "date_of_birth_collected": false,
     "identity_document_collected": false,
     "verified_age_claimed": false,
-    "planned_collection_point": "The account page asks for a coarse self-declared band; an allowed band is submitted after normal email authentication. Existing password accounts can sign in and provide their band in account preferences.",
-    "under_13_handling": "The proposed under-13 choice stops the email-code request locally and does not upload that choice or the email entered for that attempt. This is a self-declaration flow, not verified age assurance or a new server identity-verification service.",
-    "planned_marketing_rule": "The database and authenticated gateway permit promotional opt-in only with the adult band. Unknown and 13_17 profiles cannot keep marketing_opt_in true. Previously opted-in unknown-age profiles are paused with an age-policy history event rather than a fabricated user withdrawal. An adult declaration does not automatically restore an old opt-in.",
-    "proposed_google_category_after_deployment": "Personal info",
-    "proposed_google_type_after_deployment": "Other info",
-    "proposed_disclosure_note": "A coarse self-declared age band and its policy timestamps will be account-linked personal information if transmitted and retained. Reconcile required/optional status and final purposes with the deployed flow and every active release before changing the current Console declarations.",
-    "planned_retention": "Age/profile records follow the Auth-user cascade and the existing account preference/deletion process; no age-specific exact-day deletion deadline is claimed.",
-    "deployment_prerequisites": [
-      "Review and apply the age-policy database migration",
-      "Deploy the matching authenticated gateway",
-      "Ship the matching account UI and verify the capability version",
-      "Verify teen/unknown opt-in refusal, adult explicit opt-in, and deletion behavior against the deployed implementation"
-    ],
-    "production_deployment_verified": false,
-    "console_form_updated": false,
+    "under_13_handling": "The deployed website under-13 choice stops the email-code request locally and does not upload that choice or the email entered for that attempt. It is a self-declaration flow, not verified age assurance or a change to the public Supabase Auth endpoint.",
+    "console_form_updated": true,
     "candidate_data_types_array_includes_age_declaration": true,
     "active_play_10011_contains_age_form": false,
     "backend_deployment_verified": true,
-    "production_deployment_verified_meaning": "Full frontend and app rollout has not been established by this source snapshot; database and Edge deployments are independently verified below.",
     "backend_evidence": {
       "migration_version": "20261212120606",
       "migration_name": "player_age_preferences_v1",
@@ -588,7 +622,184 @@
       "age_declaration_count": 0,
       "marketing_opt_in_count": 0,
       "forced_rls_and_private_function_permissions_verified": true,
-      "reference": "docs/age-preferences-deployment-20261212.md"
+      "reference": "docs/age-preferences-deployment-20261212.md",
+      "aggregate_count_observation_scope": "Counts at the earlier backend deployment read-back, before the matching website rollout; not continuously monitored current counts."
+    },
+    "profile_fields": [
+      "age_band",
+      "age_declared_at",
+      "age_policy_version",
+      "marketing_age_paused_at"
+    ],
+    "storage": "Restricted player_insights.profiles linked to the verified Auth user; relevant consent transitions recorded in consent_history.",
+    "age_band_values": {
+      "unknown": null,
+      "self_declared_teen": "13_17",
+      "self_declared_adult": "18_or_over"
+    },
+    "policy_version": "2026-12-12",
+    "collection_point": "The account page asks for a coarse self-declared band; an allowed band is submitted after normal email authentication. Existing password accounts can sign in and provide their band in account preferences.",
+    "marketing_rule": "The database and authenticated gateway permit promotional opt-in only with the adult band. Unknown and 13_17 profiles cannot keep marketing_opt_in true. Previously opted-in unknown-age profiles are paused with an age-policy history event rather than a fabricated user withdrawal. An adult declaration does not automatically restore an old opt-in.",
+    "retention": "Age/profile records follow the Auth-user cascade and the existing account preference/deletion process; no age-specific exact-day deletion deadline is claimed.",
+    "saved_google_category": "Personal info",
+    "saved_google_type": "Other info",
+    "saved_disclosure_note": "The account-linked coarse age band and policy timestamps are declared as Other info, Collected, not Shared, not ephemeral and Required. Purposes are app functionality, account management, optional-marketing eligibility and the product privacy-policy guard. Active Play 10011 lacks this UI; website deployment and the 10012 candidate are tracked separately.",
+    "deployment_completed": [
+      "Age-policy database migration and read-back",
+      "Matching authenticated Edge gateway deployment",
+      "Matching website account UI and seven-language age/privacy copy",
+      "Final Play Data safety Save with nine types and partial-data deletion URL"
+    ],
+    "remaining_acceptance": [
+      "Verify a real-account age declaration and unknown/teen opt-in refusal, explicit adult opt-in, correction and withdrawal",
+      "Verify account switching with declared-age/consent changes and cold-start behavior on the signed Play-installed candidate",
+      "Version 10012 is built, signed and verified. The user has separately authorized upload/release to the existing internal test track; the actual upload/release result is not yet evidenced at this documentation handoff.",
+      "Complete authorized actual deletion fulfillment and completion-notification acceptance"
+    ],
+    "console_form_saved": true,
+    "console_form_sent_for_review": false,
+    "website_deployment_verified": true,
+    "candidate_10012_contains_age_form": true,
+    "play_age_ui_rollout_completed": false,
+    "real_account_age_declaration_end_to_end_tested": false,
+    "rollout_boundary": "The backend and public website are live. Play still serves 10011 without the new age interface. Candidate 10012 is built, signed and strictly verified but not uploaded. Ordinary-account password-login/free/non-member QA passed; a real-account saved age journey and Play purchase/refund acceptance have not been performed."
+  },
+  "checkpoint_history": [
+    {
+      "stage": "backend_deployed_before_matching_website_and_final_console_save",
+      "observed_on": "2026-12-12",
+      "status": "source_and_deployed_backend_candidate_console_completion_pending",
+      "website_age_ui_verified": false,
+      "console_form_saved_by_that_review": false,
+      "console_data_type_sections": 8,
+      "setup_steps_complete_displayed": 11,
+      "setup_steps_total_displayed": 12,
+      "note": "The candidate worksheet already contained the ninth type, but the Console still held eight types. This historical state is superseded by the website and final-save evidence below."
+    },
+    {
+      "stage": "website_and_console_saved_before_signing_and_qa_completed",
+      "observed_on": "2026-12-12",
+      "status": "backend_and_website_live_console_saved_android_candidate_signing_and_acceptance_pending",
+      "website_age_ui_verified": true,
+      "console_form_saved": true,
+      "console_data_type_sections": 9,
+      "candidate_version_code": 10012,
+      "candidate_unsigned_build_complete": true,
+      "signing_verified_complete": false,
+      "normal_account_acceptance_status": "in_progress",
+      "note": "Intermediate state reported by the integration owner; superseded by the completed signing and QA evidence in android_release_state_at_snapshot."
     }
+  ],
+  "website_deployment_evidence": {
+    "observed_on": "2026-12-12",
+    "source_sha": "805e32806991d0f3d157b8fa8a7037f33065a040",
+    "run_id": 48973393922,
+    "run_url": "https://github.com/guguqi520/viralquiz-ai/actions/runs/48973393922",
+    "conclusion": "success",
+    "evidence_owner": "Integration owner verified the deployment run and HTTP 200 plus key markers on all four pages; the release agent separately read the public deletion explanation in the browser.",
+    "http_checks": [
+      {
+        "url": "https://playviralquiz.com/member-login.html",
+        "status": 200,
+        "markers": [
+          "login-age-band",
+          "i18n-age.js"
+        ]
+      },
+      {
+        "url": "https://playviralquiz.com/privacy.html",
+        "status": 200,
+        "markers": [
+          "age explanation"
+        ]
+      },
+      {
+        "url": "https://playviralquiz.com/account-deletion.html",
+        "status": 200,
+        "markers": [
+          "training-data-deletion",
+          "premium-curriculum.html#training-data"
+        ]
+      },
+      {
+        "url": "https://playviralquiz.com/premium-curriculum.html",
+        "status": 200,
+        "markers": [
+          "training-data id"
+        ]
+      }
+    ],
+    "public_deletion_explanation_browser_verified": true,
+    "authenticated_age_write_performed_by_this_review": false,
+    "actual_training_or_account_deletion_performed_by_this_review": false
+  },
+  "android_release_state_at_snapshot": {
+    "observed_on": "2026-12-12",
+    "active_play_version_code": 10011,
+    "active_play_version_has_age_ui": false,
+    "candidate_version_code": 10012,
+    "candidate_source_sha": "805e32806991d0f3d157b8fa8a7037f33065a040",
+    "candidate_has_age_ui": true,
+    "unsigned_build_run_id": 48973563502,
+    "unsigned_build_run_url": "https://github.com/guguqi520/viralquiz-ai/actions/runs/48973563502",
+    "unsigned_build_conclusion": "success",
+    "unsigned_build_evidence_owner": "The release agent independently read GitHub success and source SHA; it also dispatched and read back the exact inputs.",
+    "license_test_purchases_compiled": true,
+    "production_purchases_enabled": false,
+    "signing_verified_complete": true,
+    "candidate_uploaded_to_play": false,
+    "normal_account_acceptance_run_id": 48973473300,
+    "normal_account_acceptance_run_url": "https://github.com/guguqi520/viralquiz-ai/actions/runs/48973473300",
+    "normal_account_acceptance_status": "completed",
+    "normal_account_require_premium": false,
+    "acceptance_status_boundary": "The release agent independently read GitHub success and exact source SHA; the integration owner reported the passed test-step scope. This ordinary-account lane does not exercise Play billing or an age declaration.",
+    "strict_signature_verification_passed": true,
+    "signed_aab_sha256": "b4cec57e2edcc7eb78a7d956b8f997e66f139c3ff8657b7e310d60502910f5c5",
+    "upload_certificate_sha256": "51d921758b9e1be35e8b853f765664b856917e317a0aaf0947ccd633343a92fe",
+    "upload_certificate_matches_10011": true,
+    "non_signature_entries_byte_identical": 478,
+    "signing_evidence_owner": "Integration owner verified the existing 10011 certificate baseline, signed 10012, performed strict verification and compared all 478 non-signature entries. No private key or backup location is included.",
+    "normal_account_acceptance_conclusion": "success",
+    "normal_account_acceptance_source_sha": "805e32806991d0f3d157b8fa8a7037f33065a040",
+    "normal_account_acceptance_passed_scope": [
+      "Ordinary password sign-in and real authenticated identity verification",
+      "Complete five-question round",
+      "Session continuity across documents and Android Back",
+      "Non-member 403 access gate",
+      "UI sign-out"
+    ],
+    "normal_account_acceptance_not_tested": [
+      "Cold process restart",
+      "Play installation of the signed candidate",
+      "Play purchase or refund",
+      "Authenticated saved age declaration and consent/correction journey"
+    ],
+    "internal_track_upload_and_release_authorized": true,
+    "authorization_scope": "Version 10012 to the existing internal testing track only; no production track, production charging or Data safety review submission.",
+    "authorization_is_not_upload_evidence": true,
+    "upload_status_boundary": "The user authorization arrived during documentation. Upload/release is being handled separately; completion is not yet evidenced in this snapshot."
+  },
+  "current_ios_evidence": {
+    "source_sha": "4be5866ee9a7d703fd2e50c996ca713d2e60af88",
+    "source_tree_matches_final_main": true,
+    "tree_prefix": "33845fa5",
+    "tree_comparison_evidence_owner": "Integration owner",
+    "run_metadata_verified_by_release_agent": true,
+    "unsigned_archive": {
+      "run_id": 48972810582,
+      "run_url": "https://github.com/guguqi520/viralquiz-ai/actions/runs/48972810582",
+      "conclusion": "success"
+    },
+    "simulator": {
+      "run_id": 48972810580,
+      "run_url": "https://github.com/guguqi520/viralquiz-ai/actions/runs/48972810580",
+      "conclusion": "failure",
+      "failed_step_reported_by_integration_owner": "simctl install timeout after 180 seconds",
+      "ui_checks_reached": false
+    },
+    "screenshot_run_id": 48972810613,
+    "screenshot_run_used_as_passing_evidence": false,
+    "ios_upload_performed": false,
+    "historical_boundary": "Earlier PR 202 iOS successes remain historical and do not establish this round's simulator UI acceptance."
   }
 }
