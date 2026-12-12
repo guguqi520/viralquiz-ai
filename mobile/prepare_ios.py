@@ -61,6 +61,8 @@ process.stdout.write(JSON.stringify({native,pages:require(process.argv[2])}));
     shutil.copyfile(IOS / "preview-runtime.js", destination / "native-runtime.js")
     shutil.copyfile(IOS / "preview-plans.js", destination / "native-plans.js")
     shutil.copyfile(IOS / "preview-home.css", destination / "ios-home.css")
+    for name in ("discovery.js", "discovery-copy.js", "discovery.css"):
+        shutil.copyfile(IOS / name, destination / ("ios-" + name))
     (destination / "native-billing.js").unlink()
     for page in destination.glob("*.html"):
         text = page.read_text().replace('<script src="native-billing.js"></script>', "")
@@ -69,6 +71,15 @@ process.stdout.write(JSON.stringify({native,pages:require(process.argv[2])}));
             text = prepare_app.replace_once(
                 text, stylesheet, stylesheet + '<link rel="stylesheet" href="ios-home.css">',
                 "iOS homepage scroll policy")
+        if page.name in {"index.html", "premium-curriculum.html"}:
+            text = prepare_app.replace_once(
+                text, '</head>', '<link rel="stylesheet" href="ios-discovery.css"></head>',
+                page.name + " iOS learning presentation")
+            shell = '<script defer src="native-shell.js"></script>'
+            text = prepare_app.replace_once(
+                text, shell, shell + '<script defer src="ios-discovery-copy.js"></script>'
+                '<script defer src="ios-discovery.js"></script>',
+                page.name + " iOS learning discovery")
         text = text.replace("https://play.google.com/store/account/subscriptions?package=com.playviralquiz.mobile", "premium-billing-terms.html")
         text = text.replace('<p data-native="renewal"></p>', '').replace('<p data-native="passTerms"></p>', '')
         if page.name == "premium-billing-terms.html":
