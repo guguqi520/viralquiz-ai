@@ -1,0 +1,31 @@
+/* Loaded only in the iOS home and Skill Paths pages. */
+.native-shell .ios-discovery-card{position:relative;margin:-6px 0 24px;padding:15px 16px 13px;border:1px solid #71638f;border-radius:20px;background:radial-gradient(ellipse at 100% 0,#a99bff21,transparent 64%),linear-gradient(115deg,#22293b,#20233a);overflow:hidden}
+.native-shell .ios-discovery-card::before{content:'';position:absolute;top:16px;bottom:16px;left:0;width:3px;border-radius:0 3px 3px 0;background:linear-gradient(#c6ff6b,#a99bff)}
+.native-shell .ios-discovery-heading{display:grid;grid-template-columns:minmax(0,1fr) 36px;gap:12px;align-items:center}
+.native-shell .ios-discovery-eyebrow{margin:0 0 4px;color:#d2c6ff;font-size:11px;font-weight:750;line-height:1.35;letter-spacing:.055em}
+.native-shell .ios-discovery-card h2{margin:0;color:#f6f5ff;font-size:21px;font-weight:780;line-height:1.23;letter-spacing:-.025em;text-wrap:pretty;overflow-wrap:anywhere}
+.native-shell .ios-discovery-intro{margin:7px 0 0;color:#c3cddd;font-size:13px;line-height:1.5}
+.native-shell .ios-discovery-mark{position:relative;display:block;width:36px;height:36px;border:1px solid #a99bff66;border-radius:11px;background:#a99bff12;transform:rotate(-8deg)}
+.native-shell .ios-discovery-mark::before,.native-shell .ios-discovery-mark::after{content:'';position:absolute;width:11px;height:11px;border:1.5px solid;border-radius:3px;transform:rotate(45deg)}
+.native-shell .ios-discovery-mark::before{top:7px;left:7px;border-color:#c6ff6b;background:#c6ff6b18}
+.native-shell .ios-discovery-mark::after{right:6px;bottom:6px;border-color:#b6a8ff;background:#b6a8ff18}
+.native-shell .ios-discovery-actions{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:10px 0 0}
+.native-shell .ios-discovery-actions a{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;max-width:100%;padding:10px 13px;border-radius:12px;font-size:13px;font-weight:720;line-height:1.4;text-decoration:none;overflow-wrap:anywhere}
+.native-shell .ios-discovery-actions .ios-discovery-primary{background:#c6ff6b;color:#18240f}
+.native-shell .ios-discovery-primary::after{content:'';display:block;flex:none;width:6px;height:6px;margin-left:1px;border-top:1.5px solid currentColor;border-right:1.5px solid currentColor;transform:rotate(45deg)}
+.native-shell .ios-discovery-actions .ios-discovery-secondary{padding-right:0;padding-left:0;color:#e1daf6;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#a99bff80}
+
+.native-shell .training-hero:has(.ios-learning-sequence){padding:19px;border:1px solid #514565;background:radial-gradient(ellipse at 100% 0,#a99bff15,transparent 65%),#151d30}
+.native-shell .training-hero:has(.ios-learning-sequence) .hero-description{display:block;max-width:520px;margin:0 0 10px;font-size:14px;line-height:1.6;color:#c0cce0}
+.native-shell .training-hero:has(.ios-learning-sequence)>.journey{display:none}
+.native-shell .ios-learning-sequence{margin:20px 0 0;padding:18px 0 0;border-top:1px solid #b4a2e438}
+.native-shell .ios-learning-sequence>h2{margin:0 0 14px;color:#e5dfff;font-size:15px;line-height:1.45;letter-spacing:0;font-weight:750}
+.native-shell .ios-learning-sequence ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 18px;margin:0;padding:0;list-style:none}
+.native-shell .ios-learning-sequence li{display:flex;align-items:flex-start;gap:9px;min-width:0;margin:0;padding:0}
+.native-shell .ios-learning-sequence li>div{min-width:0}
+.native-shell .ios-learning-number{flex:none;margin-top:1px;color:#c6ff6b;font-size:10px;font-weight:750;line-height:1.7;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.native-shell .ios-learning-sequence h3{margin:0 0 4px;color:#edf0f8;font-size:13px;line-height:1.4;font-weight:720;overflow-wrap:anywhere}
+.native-shell .ios-learning-sequence li p{margin:0;color:#b6c3d7;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.native-shell .ios-learning-language{margin:16px 0 0;padding-top:12px;border-top:1px solid #a99bff20;color:#aebbd0;font-size:11px;line-height:1.55}
+@media(min-width:600px){.native-shell .ios-learning-sequence ol{grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}.native-shell .ios-learning-sequence li{display:block}.native-shell .ios-learning-number{display:block;margin:0 0 6px}.native-shell .ios-discovery-card{padding:17px 20px 15px}.native-shell .ios-discovery-heading{grid-template-columns:minmax(0,1fr) 40px}.native-shell .ios-discovery-mark{width:40px;height:40px}}
+@media(max-width:360px){.native-shell .ios-discovery-card{padding:14px}.native-shell .ios-discovery-heading{gap:9px;grid-template-columns:minmax(0,1fr) 32px}.native-shell .ios-discovery-card h2{font-size:20px}.native-shell .ios-discovery-mark{width:32px;height:32px}.native-shell .ios-discovery-actions{gap:3px 12px}.native-shell .ios-learning-sequence ol{gap:16px 12px}.native-shell .ios-learning-sequence li{gap:6px}.native-shell .training-hero:has(.ios-learning-sequence){padding:17px}}

@@ -55,15 +55,29 @@ class IOSPreviewTests(unittest.TestCase):
                     self.assertLess(page_text.index('href="game-theme.css'), page_text.index('href="ios-home.css"'))
                 else:
                     self.assertNotIn('href="ios-home.css"', page_text)
+                if page.name in {"index.html", "premium-curriculum.html"}:
+                    self.assertEqual(page_text.count('href="ios-discovery.css"'), 1)
+                    self.assertEqual(page_text.count('src="ios-discovery-copy.js"'), 1)
+                    self.assertEqual(page_text.count('src="ios-discovery.js"'), 1)
+                    self.assertLess(page_text.index('href="native-app.css"'), page_text.index('href="ios-discovery.css"'))
+                    self.assertIn('<script defer src="native-shell.js"></script>'
+                                  '<script defer src="ios-discovery-copy.js"></script>'
+                                  '<script defer src="ios-discovery.js"></script>', page_text)
+                else:
+                    self.assertNotIn('ios-discovery', page_text)
                 if page.name != "password-reset.html":
                     self.assertIn('native-shell', page.read_text(), page.name)
                     self.assertIn('src="native-shell.js"', page.read_text(), page.name)
                     self.assertIn('src="native-shell-copy.js"', page.read_text(), page.name)
-            for name in ("native-shell.js", "native-shell-copy.js", "native-app.css"):
+            for name in ("native-shell.js", "native-shell-copy.js", "native-app.css", "native-session.js"):
                 self.assertEqual((destination / name).read_bytes(), (ROOT / "mobile/native/web" / name).read_bytes(), name)
                 if name.endswith('.js'):
                     subprocess.run(["node", "--check", str(destination / name)], check=True, capture_output=True)
             self.assertEqual((destination / "ios-home.css").read_bytes(), (ROOT / "mobile/native/ios/preview-home.css").read_bytes())
+            for name in ("discovery.js", "discovery-copy.js", "discovery.css"):
+                self.assertEqual((destination / ("ios-" + name)).read_bytes(), (ROOT / "mobile/native/ios" / name).read_bytes())
+                if name.endswith('.js'):
+                    subprocess.run(["node", "--check", str(destination / ("ios-" + name))], check=True, capture_output=True)
             self.assertEqual((destination / 'ai-cover.png').read_bytes(), (ROOT / 'ai-cover.png').read_bytes())
             self.assertEqual((destination / 'covers.js').read_bytes(), (ROOT / 'covers.js').read_bytes())
             for name in ("training.js", "training-api.js", "training-content.js", "training-copy.js", "training.css", "questions.js"):
@@ -88,6 +102,16 @@ for(const code of ['en','zh-CN','es','pt-BR','ja','de','fr']){
 }
 assert.equal(box.VQLocale.message('pages.privacy_026'),box.VQNativeMessages.ja.billingTitle);
 assert.equal(box.VQLocale.message('pages.privacy_027'),box.VQNativeMessages.ja.billingTerms);
+for(const code of ['en','zh-CN','es','pt-BR','ja','de','fr']){
+ box.VQLocale.set(code,{reload:false});
+ const method=new URL(box.VQNative.link('premium-curriculum.html?track=logic&unit=logic-ordering'));
+ assert.equal(method.protocol,'capacitor:');assert.equal(method.hostname,'localhost');
+ assert.equal(method.pathname,'/premium-curriculum.html');assert.equal(method.searchParams.get('track'),'logic');
+ assert.equal(method.searchParams.get('unit'),'logic-ordering');assert.equal(method.searchParams.get('lang'),code);
+ const paths=new URL(box.VQNative.link('premium-curriculum.html#paths'));
+ assert.equal(paths.pathname,'/premium-curriculum.html');assert.equal(paths.hash,'#paths');assert.equal(paths.searchParams.get('lang'),code);
+}
+box.VQLocale.set('ja',{reload:false});
 box.document={addEventListener(){}};
 vm.runInContext(fs.readFileSync(dir+'/player-client.js','utf8'),box);
 assert.equal(box.VQPlayer.continuation('premium-curriculum.html?track=logic&lang=ja'),'premium-curriculum.html?track=logic&lang=ja');
