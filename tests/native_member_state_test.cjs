@@ -11,7 +11,7 @@ const allowed=()=>response(200,{ok:true,question_ids:['gq-synthetic-fixture'],co
 const denied=()=>response(403,{ok:false,reason:'entitlement_not_available'});
 const deferred=()=>{let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b;});return {promise,resolve,reject};};
 const tick=async()=>{for(let i=0;i<80;i++)await Promise.resolve();};
-function fixture({initial=OLD,native=true,account=false,accountHidden=false,ready=async()=>{},fetch=async()=>allowed(),renew,accountRenew,ensure,premiumRenew,training=false}={}){
+function fixture({initial=OLD,native=true,account=false,accountHidden=false,ready=async()=>{},fetch=async()=>allowed(),renew,accountRenew,ensure,premiumRenew,training=false,sharedCache=null,revision='revision-a'}={}){
  let stored=copy(initial),clock=1000,sequence=0,hidden=accountHidden;
  const events=new Map(),documentEvents=new Map(),sent=[],requests=[],renewals=[],timeouts=new Map(),intervals=new Map();
  const add=(collection,type,listener)=>{if(!collection.has(type))collection.set(type,[]);collection.get(type).push(listener);};
@@ -31,10 +31,11 @@ function fixture({initial=OLD,native=true,account=false,accountHidden=false,read
   VQNative:{session:()=>copy(stored)},
   fetch:async(url,options)=>{requests.push({url,options});return fetch(url,options,requests.length);},
  };
+ if(sharedCache){box.Capacitor={getPlatform:()=> 'android',isNativePlatform:()=>true};box.sessionStorage={getItem:key=>sharedCache.get(key)??null,setItem:(key,value)=>sharedCache.set(key,value),removeItem:key=>sharedCache.delete(key)};}
  box.window=box;
  const event=(type,detail={})=>box.dispatchEvent({type,...detail});
  const setSession=(value,reason)=>{stored=copy(value);if(reason)event('vq:native-session-changed',{detail:{reason}});};
- if(native)box.VQNativeSession={get ready(){return ready();},read:()=>copy(stored),refresh:async expected=>{
+ if(native)box.VQNativeSession={get presentationRevision(){return stored?revision:null;},get ready(){return ready();},read:()=>copy(stored),refresh:async expected=>{
   renewals.push(copy(expected));
   if(renew)return renew({expected,setSession});
   setSession(NEXT,'saved');return NEXT.token;
@@ -286,3 +287,17 @@ test('a failed in-flight read still drains later receipt progress through a new 
  latest.resolve(allowed());await f.api.refresh();assert.equal(f.status(),'active');
  assert.ok(f.requests.every(request=>request.url.endsWith('/functions/v1/general-premium-game')));
 });
+
+ test('Android navigation reuses only fresh presentation for the exact session revision',async()=>{
+ const sharedCache=new Map();const a=fixture({sharedCache});await a.api.refresh();assert.equal(a.status(),'active');assert.equal(a.requests.length,1);
+ const b=fixture({sharedCache});await b.api.refresh();assert.equal(b.status(),'active');assert.equal(b.requests.length,0);
+ const c=fixture({sharedCache,revision:'revision-b',fetch:async()=>denied()});await c.api.refresh();assert.equal(c.status(),'free');assert.equal(c.requests.length,1);
+ assert.equal(JSON.stringify([...sharedCache]).includes(OLD.token),false);
+ c.setSession(null,'cleared');assert.equal(sharedCache.size,0);assert.equal(c.status(),'signed-out');
+ });
+ test('Android receipt progress bypasses presentation cache and applies server denial',async()=>{
+ const sharedCache=new Map();const a=fixture({sharedCache});await a.api.refresh();
+ const b=fixture({sharedCache,fetch:async()=>denied()});await b.api.refresh();assert.equal(b.requests.length,0);
+ b.event('vq:native-purchase-checked');await tick();assert.equal(b.requests.length,1);assert.equal(b.status(),'free');
+ b.advance(300001);b.poll();await tick();assert.equal(b.requests.length,2);assert.equal(b.status(),'free');
+ });
