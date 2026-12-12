@@ -136,14 +136,18 @@ before/after counts for this UUID only, confirm the UI's exact
 content bank, Auth identity and membership state remain intact. Do not restore
 real history by inserting guessed rows.
 
-### Live website fixture acceptance on 12 December 2026
+### Historical website profile/intake phase on 12 December 2026
+
+This section records the earlier account-present phase. The subsequent completed
+reset, deletion and notice delivery are already documented in the
+[live fulfillment record](account-deletion-fulfillment-20261212.md).
 
 The earlier unconfirmed-account, zero-profile and Gmail `UNAUTHORIZED` checks
 remain historical pre-login evidence. The Gmail connection was subsequently
 verified, and the new message for the exact controlled alias was read in INBOX.
 The owner separately authorized use of that OTP. The fixture then signed in
 through the ordinary product email-code flow; no session or entitlement was
-injected. The current exact-account read-backs show one email-confirmed,
+injected. The exact-account read-backs at that phase showed one email-confirmed,
 nonanonymous ordinary Auth account, without editor/admin privileges, reviewer
 assignment, purchases, Play test assignments or shared entitlement.
 
@@ -187,10 +191,11 @@ grant was created. This prepares actual account-linked data for later separately
 authorized deletion acceptance; it is neither an Android rerun nor evidence of
 erasure. Keep the earlier zero counts attached to their original snapshots.
 
-Nonempty training erasure still needs an approved fixture-data path without
-artificial membership or changes to production access rules. Permanent account
-erasure and completion-notice delivery were not performed. The owner and
-purchase-test accounts were not modified, and production charging stayed off.
+At the end of this earlier phase, nonempty training erasure, permanent account
+erasure and completion-notice delivery had not yet been performed. The later
+[live fulfillment record](account-deletion-fulfillment-20261212.md) documents
+their completion on the same isolated fixture. The owner and original
+purchase-test accounts were outside that deletion scope.
 
 ## Deletion request: deployment is established; fulfillment is separate
 
@@ -249,13 +254,16 @@ or deadline extension on retry. Completed/withdrawn receipts become eligible
 for cleanup after 90 days; up to 50 are removed on an accepted gateway call.
 There is no independent scheduled purge or promise of exact-day deletion.
 
-**Current acceptance boundary:** ordinary OTP login, live website age
-persistence with marketing false, reload, and deletion request/cancellation
-have passed on the isolated fixture. One real free-play record has been prepared.
-Nonempty training erasure, final account erasure and completion-notice delivery
-remain pending; actual marketing opt-in/withdrawal and account-switch acceptance
-are also outside this run. Do not change the Data safety operational-fulfillment
-flag or claim production readiness from intake/withdrawal or data preparation.
+**Current acceptance boundary:** the earlier profile/intake checks and the later
+nonempty synthetic training reset, exact account/data erasure, original protected
+session rejection, delivered completion notice and normal operator completion
+have passed on the isolated fixture; see the
+[live fulfillment record](account-deletion-fulfillment-20261212.md). This was a
+website/product and server check, not an Android device rerun or an independent
+refresh-token replay. Actual marketing opt-in/withdrawal and account-switch
+acceptance remain outside this record. Historical Data safety `tested_here`
+flags retain their original reviewer scope; the later fulfillment evidence is
+linked separately. These checks do not establish production readiness.
 
 Google Play's account-deletion guidance requires an in-app path and functioning
 web resource for apps with account creation, includes account-associated data,
