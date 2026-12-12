@@ -2,11 +2,14 @@
 
 The age-preferences database migration, matching Edge function and website UI
 are deployed. The final Play Data safety declaration was saved with nine data
-types and both account/partial-data deletion links. Android 10012 is built,
-signed, strictly verified and published to the existing internal testing track
+types and both account/partial-data deletion links. At the original checkpoint,
+Android 10012 had been built, signed, strictly verified and published internally
 after separate user authorization. Ordinary-account Android acceptance passed;
-the Console shows 10012 available to internal testers and 10011 deactivated.
-A real-account saved age-declaration journey remains untested.
+the Console then showed 10012 available to internal testers and 10011 deactivated.
+The current 10013 release is recorded in the [10013 checkpoint](android-10013-owner-acceptance-20261212.md).
+A later isolated live website run has now passed ordinary OTP login, saved
+adult/teen/adult age declarations with marketing false, reload, and deletion
+intake/cancellation. Actual erasure and completion notification remain separate.
 
 The first backend-only checkpoint had the frontend, app build and final Console
 save pending. The backend evidence below preserves that checkpoint; the later
@@ -72,7 +75,8 @@ coverage is recorded separately below.
 | `POST` from a foreign origin | HTTP 403, `invalid_origin`; `Access-Control-Allow-Origin: null` |
 
 These checks verify the observed anonymous and origin-denial behavior. No real
-account's authenticated `age_update` was performed as part of this record.
+account's authenticated `age_update` was performed at that public HTTP
+checkpoint; the later authenticated website acceptance is recorded below.
 
 ## Website deployment and public pages
 
@@ -180,10 +184,41 @@ At the previous documentation handoff, the public website had the age UI,
 active Play **10011** did not, and signed **10012** was awaiting upload. The user
 then explicitly approved uploading and releasing **10012 to the existing
 internal testing track**. That publication is now complete, so the previous
-awaiting-upload/approval statements are historical. Internal testers can receive
-the 10012 age UI; a real-account saved age-declaration journey remains untested.
+awaiting-upload/approval statements are historical. That 10012 publication alone
+did not exercise a saved age-declaration journey; the later live website run
+below supplies that separate evidence.
 This action did not enable production charging, publish to the production track
 or send the Data safety changes for review.
+
+## Later live website age and request acceptance
+
+The isolated fixture completed ordinary OTP login after the Gmail connection
+was verified, the exact controlled message was received in INBOX, and the owner
+separately authorized use of its OTP. Real product actions and exact-account
+backend checks are preserved in `ViralQuiz_Account_Live_Acceptance_20261212.json`;
+see the detailed [account acceptance record](account-acceptance-20261212.md).
+
+The observed sequence was `18_or_over` -> `13_17` -> `18_or_over` -> reload.
+Declaration timestamps advanced on each change and remained unchanged on
+reload; age-policy version `2026-12-12` was retained. The teen marketing checkbox
+was disabled and unchecked. Adult eligibility returned without opt-in.
+`marketing_opt_in` stayed false, `marketing_opt_in_at` stayed null, and opted-in
+history stayed zero. One false `player-preferences` history entry was retained;
+this was not a marketing subscription or a withdrawal from an active enrollment.
+
+The deletion request then moved from `requested` to `cancelled`, retaining its
+receipt identity, original request time and original 30-day target. Open requests
+became zero; Auth and profile remained present, and cleanup/notification
+confirmations stayed false. The request/cancellation snapshots had no gameplay
+or training records. A later normal free challenge prepared one real gameplay
+round, observed at 15:28:42.569894 UTC (23:28:42, UTC+8); training
+remained empty and no purchase or entitlement grant was added. Preparation and
+cancellation do not prove deletion.
+
+This is a live website fixture result, separate from Android instrumentation
+and owner-reported Play checks. It neither verifies actual age nor changes the
+earlier debug receipt's zero-write results. Nonempty training erasure, permanent
+account erasure and completion-notice delivery remain pending.
 
 ## Current iOS boundary
 
@@ -242,16 +277,18 @@ This change did not modify the Auth password protection configuration.
 | Matching account UI and seven-language privacy copy on the live frontend | Complete; deployed from main `805e328`, four HTTP checks and public deletion-browser read-back |
 | Final Play Data safety form | Saved with nine types and both deletion URLs; not sent for review |
 | Android 10012 build, signature and content preservation | Complete |
-| Existing internal testing track release | Complete; 10012 available to internal testers, 10011 deactivated, 7/7 notes |
+| Original 10012 internal testing release | Complete at that checkpoint; 10012 available, 10011 deactivated, 7/7 notes. Current 10013 is recorded separately. |
 | Current iOS unsigned archive | Complete |
 | Current iOS simulator UI acceptance | Not completed; installation timed out before UI checks |
-| Real-account login followed by a saved age declaration | Pending |
-| Authenticated adult opt-in, teen correction, withdrawal and account-switch acceptance | Pending |
+| Real-account login followed by a saved age declaration | Passed on the isolated live website fixture: ordinary OTP login, adult/teen/adult saves and reload, with marketing false throughout |
+| Actual adult marketing opt-in, withdrawal and account-switch acceptance | Pending; saving false preferences and correcting the age band do not establish these journeys |
 | Existing ordinary-account password login and free/non-member flows | Passed in run 48973473300; not a Play-installed signed-package or Google reviewer session |
 | Free state and member-training denial in the 10012 retest context | Passed, owner-reported: “免费状态，会员训练被拦截”; no new screenshot/log or independent installed-version read-back |
-| Exact Restore execution and cold-start recovery | Pending; the owner response does not establish those steps |
+| Restore and cold-start recovery in the historical 10012 response | Not established by that response; later 10013 owner-confirmed reopening/Restore is recorded in the separate checkpoint |
 | Full Play purchase/renewal/expiry/refund lifecycle | Pending |
-| Actual account/partial-data deletion and completion-notification journey | Not performed by this record |
+| Live deletion request and cancellation | Passed on the isolated website fixture; receipt/target preserved, Auth/profile retained, zero open requests |
+| Nonempty account-data preparation | One normal free gameplay round created; training remains empty, no artificial purchase or membership |
+| Actual account/partial-data deletion and completion-notification journey | Pending; intake/cancellation and data preparation are not erasure or notice delivery |
 
 The feature records a coarse self-declared age group, not independently verified
 age. The under-13 email-code screen is a client eligibility declaration; it does

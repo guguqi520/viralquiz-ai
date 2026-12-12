@@ -1,7 +1,8 @@
 # Account and privacy acceptance for Android launch
 
-Updated on 12 December 2026 after the strict Android acceptance retry. This
-document distinguishes isolated contracts,
+Updated on 12 December 2026 after the strict Android acceptance retry and
+isolated live website profile/request checks. This document distinguishes
+isolated contracts,
 the ordinary-account Android workflow, and destructive disposable-account
 acceptance. Adding a test to source does not mean its device run passed.
 
@@ -93,7 +94,9 @@ does not claim a Play-installed signed build, a real Play receipt, purchase,
 refund, renewal or restoration of a paid subscription. Separately, the owner
 reported that the installed 10013 build's layout, reopening and Restore worked
 normally. That device report does not change the emulator receipt's scope or
-complete the live age-persistence, data-erasure or account-deletion checks.
+establish live profile mutation or erasure. The separate website fixture below
+now supplies age-persistence and reversible deletion-intake evidence; it does
+not change the debug receipt's zero-write results.
 
 ## Isolated live fixture required for mutation acceptance
 
@@ -126,36 +129,61 @@ before/after counts for this UUID only, confirm the UI's exact
 content bank, Auth identity and membership state remain intact. Do not restore
 real history by inserting guessed rows.
 
-### Live fixture checkpoint on 12 December 2026
+### Live website fixture acceptance on 12 December 2026
 
-A fresh read-only check of the existing, privately allowlisted fixture found
-exactly one matching Auth account. It remains email-unconfirmed, has never
-signed in, is nonanonymous with the ordinary authenticated role, and has no
-editor/admin flag, reviewer assignment or shared entitlement. The query was
-restricted to that exact fixture; it did not enumerate unrelated accounts.
+The earlier unconfirmed-account, zero-profile and Gmail `UNAUTHORIZED` checks
+remain historical pre-login evidence. The Gmail connection was subsequently
+verified, and the new message for the exact controlled alias was read in INBOX.
+The owner separately authorized use of that OTP. The fixture then signed in
+through the ordinary product email-code flow; no session or entitlement was
+injected. The current exact-account read-backs show one email-confirmed,
+nonanonymous ordinary Auth account, without editor/admin privileges, reviewer
+assignment, purchases, Play test assignments or shared entitlement.
 
-Its profile, gameplay, consent, training sessions/items/review queue, training
-rate records, deletion requests/rate records, Stripe live membership periods
-and test purchase events, Play purchases/orders/account bindings, and Play
-test-account/access assignments are all zero. Thus it remains isolated from
-the existing owner and purchase-test accounts, but it has no nonempty training
-history whose erasure could be demonstrated.
+The curated record is `ViralQuiz_Account_Live_Acceptance_20261212.json`.
+It combines real website actions with backend queries restricted to the exact
+allowlisted fixture. Profile and request observations ran from 15:24:44 to
+15:26:28 UTC (23:24:44 to 23:26:28, UTC+8). It excludes email,
+account/request UUIDs, OTPs, credentials and tokens. Its age bands are synthetic
+fixture declarations, not independently verified age.
 
-The only Gmail lookup used the exact controlled alias and a narrow time window
-around the original OTP request. It still returned `UNAUTHORIZED` with
-an explicit reconnection requirement. The connector's recovery request was
-issued; authentication has not been bypassed. No new OTP, password, credential,
-marketing subscription or outgoing email was created during this recheck, and
-no account or production gate was changed.
+The saved age sequence was `18_or_over` -> `13_17` -> `18_or_over`, followed by
+a reload. Each change advanced `age_declared_at`; the final adult declaration
+at `2026-12-12T15:25:04.332498Z` remained unchanged after reload. The age-policy
+version stayed `2026-12-12`. The teen response was marketing-ineligible and its
+checkbox disabled and unchecked; returning to adult restored eligibility
+without selecting marketing. Session restoration after reload also passed.
 
-Live profile saves and reversible deletion-intake checks cannot proceed until
-the ordinary product login is completed through the restored authorized email
-channel. After confirmation, the fixture can exercise age persistence while
-keeping marketing false. A nonempty training-erasure test additionally needs
-an approved way to create fixture training history without granting artificial
-membership or changing production access rules. Permanent reset/deletion and
-completion-notice steps were not executed in this follow-up. These pending
-items must not be marked passed because the non-destructive Android run passed.
+Every stage retained `marketing_opt_in=false`, `marketing_opt_in_at=null` and
+zero opted-in history entries. After the preference save there was one
+`player-preferences` false history entry, not zero total consent history;
+`marketing_withdrawn_at` and `marketing_age_paused_at` remained null. This proves
+age persistence and continued non-enrollment, not actual marketing subscription,
+withdrawal from a subscription, or account-switch acceptance.
+
+The same ordinary account submitted a deletion request and then withdrew it
+through the product UI. The actual receipt states were **`requested` ->
+`cancelled`**. The curated identity-preservation check passed; the original
+`requested_at=2026-12-12T15:25:46.927829Z` and
+`target_by=2027-01-11T15:25:46.927829Z` were unchanged, exactly 30 days apart.
+Cancellation recorded `closed_at=2026-12-12T15:26:04.733636Z`. Open requests fell
+from one to zero, while the single receipt remained and its event count rose
+from one to two. Auth and the profile remained present; both cleanup and
+notification confirmations were false. This is successful intake/withdrawal,
+not account erasure, processing completion or notice delivery.
+
+At the request/cancellation snapshots, gameplay and training counts were zero.
+Later, the normal free daily challenge was completed with five answered
+questions, score five and no timeout. The `15:28:42.569894 UTC` read-back showed
+one real gameplay round; training remained empty and no purchase or entitlement
+grant was created. This prepares actual account-linked data for later separately
+authorized deletion acceptance; it is neither an Android rerun nor evidence of
+erasure. Keep the earlier zero counts attached to their original snapshots.
+
+Nonempty training erasure still needs an approved fixture-data path without
+artificial membership or changes to production access rules. Permanent account
+erasure and completion-notice delivery were not performed. The owner and
+purchase-test accounts were not modified, and production charging stayed off.
 
 ## Deletion request: deployment is established; fulfillment is separate
 
@@ -214,11 +242,13 @@ or deadline extension on retry. Completed/withdrawn receipts become eligible
 for cleanup after 90 days; up to 50 are removed on an accepted gateway call.
 There is no independent scheduled purge or promise of exact-day deletion.
 
-**Current acceptance boundary:** live fixture age persistence, nonempty
-training erasure, final account erasure and completion-notice delivery are
-pending until an isolated run produces the evidence above. Do not change the
-Data safety operational-fulfillment flag or claim production readiness solely
-because offline fixtures or intake deployment passed.
+**Current acceptance boundary:** ordinary OTP login, live website age
+persistence with marketing false, reload, and deletion request/cancellation
+have passed on the isolated fixture. One real free-play record has been prepared.
+Nonempty training erasure, final account erasure and completion-notice delivery
+remain pending; actual marketing opt-in/withdrawal and account-switch acceptance
+are also outside this run. Do not change the Data safety operational-fulfillment
+flag or claim production readiness from intake/withdrawal or data preparation.
 
 Google Play's account-deletion guidance requires an in-app path and functioning
 web resource for apps with account creation, includes account-associated data,
