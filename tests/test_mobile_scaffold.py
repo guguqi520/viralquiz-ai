@@ -36,7 +36,11 @@ class MobileScaffoldTests(unittest.TestCase):
             status=module.prepare(dest)
             self.assertEqual(status["status"],"ANDROID_RELEASE_CANDIDATE_GATED")
             self.assertFalse(status["store_submission_ready"])
-            self.assertFalse(status["paid_access_enabled"])
+            self.assertEqual(status["phase"], "prepared_assets")
+            self.assertNotIn("paid_access_enabled", status)
+            self.assertFalse(status["server_activation_performed"])
+            self.assertTrue(status["server_entitlement_required"])
+            self.assertEqual(status["native_billing"], "google_play_compiled_capabilities_and_server_approval")
             self.assertFalse(status["adult_content_included"])
             for name in ("index.html","questions.js","manifest.webmanifest",
                          "app-icon-192.png","app-icon-512.png","service-worker.js",

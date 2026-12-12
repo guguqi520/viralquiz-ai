@@ -21,7 +21,7 @@ jobs:
     if: github.ref == 'refs/heads/main'
     environment: android-qa
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - name: Require dedicated ordinary app credentials
         env:
@@ -41,13 +41,20 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.12'
-      - name: Verify evidence rejects incomplete or private training results
-        run: python -m unittest discover -s tests -p 'test_mobile_authenticated_evidence.py' -v
+      - name: Verify evidence rejects missing restart phases and private or incomplete results
+        run: python -m unittest discover -s tests -p 'test_mobile_authenticated_*.py' -v
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '24'
           cache: npm
           cache-dependency-path: mobile/package-lock.json
+      - name: Verify isolated account, training-clear and restore contracts
+        run: |
+          node --test tests/member_age_client_test.cjs tests/native_login_runtime_test.cjs tests/native_session_runtime_test.cjs
+          node tests/training_ui_test.cjs
+          node tests/training_api_test.cjs
+          node tests/account_deletion_client_test.cjs
+          node tests/run_account_deletion_edge_tests.mjs
       - uses: actions/setup-java@dded0888837ed1f317902acf8a20df0ad188d165d # v4
         with:
           distribution: temurin
@@ -75,7 +82,7 @@ jobs:
           cd android
           chmod +x ./gradlew
           ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest
-      - name: Verify normal login, free play and the requested membership flows
+      - name: Verify login, cold start, account controls and manual restore status
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         env:
           VQ_QA_EMAIL: ${{ secrets.VQ_QA_EMAIL }}
@@ -100,4 +107,7 @@ jobs:
 # Configure android-qa with an exact main-only branch rule before adding
 # ordinary app credentials. No PR trigger, account creation, privilege grant,
 # email-code request, Play installation or purchase is performed by this lane.
+# Age/marketing choices are inspected without saving. Training clear is opened
+# and cancelled, with any reset blocked. A separate disposable fixture is needed
+# for actual age persistence, record erasure and deletion-queue fulfillment.
 

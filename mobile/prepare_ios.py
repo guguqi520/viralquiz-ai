@@ -113,7 +113,7 @@ process.stdout.write(JSON.stringify({native,pages:require(process.argv[2])}));
     before = 'if(!["http:","https:"].includes(target.protocol)||target.origin!==root.location.origin'
     after = 'const local=new URL(root.location.href);\n  if(target.protocol!==local.protocol||target.hostname!==local.hostname||target.port!==local.port'
     locale_file.write_text(prepare_app.replace_once(locale_file.read_text(), before, after, "iOS locale route origin"))
-    status.update(status="IOS_SIMULATOR_PREVIEW_GATED", native_billing="apple_storekit2_catalog_only",
+    status.update(status="IOS_SIMULATOR_PREVIEW_GATED", native_billing="apple_storekit2_catalog_only", paid_access_enabled=False,
                   platform="ios", expected_origin="capacitor://localhost", authenticated_acceptance=False)
     (destination / "native-build.json").write_text(json.dumps(status, sort_keys=True, indent=2) + "\n")
     return status

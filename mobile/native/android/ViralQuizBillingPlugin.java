@@ -27,17 +27,20 @@ import java.util.List;
 /**
  * Google Play Billing bridge. Provider prices and offers are read from Play.
  * No receipt is acknowledged, consumed, or converted to access by this client.
- * Production purchases stay disabled until the release gates have passed.
- * License tests require a separate compiled flag and a fresh authenticated
- * server test context. Remote JS cannot change either compiled purchase flag.
+ * Build capabilities and authenticated server release gates are independent.
+ * A production candidate can exercise an explicitly approved test context on
+ * the same binary. A license-test build can never select production checkout.
+ * Remote JS cannot change either compiled purchase flag or approve an account.
  */
 @CapacitorPlugin(name = "ViralQuizBilling")
 public final class ViralQuizBillingPlugin extends Plugin implements PurchasesUpdatedListener {
     private static final String MONTHLY = "general_premium_monthly_google";
     private static final String ANNUAL = "general_premium_annual_google";
     private static final String PASS_3D = "general_pass_3d_google";
-    private static final boolean PURCHASES_ENABLED = false;
+    private static final boolean PURCHASES_ENABLED = BuildConfig.VQ_PRODUCTION_PURCHASES;
     private static final boolean LICENSE_TEST_PURCHASES_ENABLED = BuildConfig.VQ_LICENSE_TEST_PURCHASES;
+    private static final PurchaseModePolicy PURCHASE_MODES = new PurchaseModePolicy(
+        PURCHASES_ENABLED, LICENSE_TEST_PURCHASES_ENABLED);
     // Shorter than the JS transport's 20s deadline: a delayed Play connection
     // must not launch a stale checkout after the caller has already timed out.
     private static final long PURCHASE_CONTEXT_MAX_AGE_MS = 15000;
@@ -83,14 +86,38 @@ public final class ViralQuizBillingPlugin extends Plugin implements PurchasesUpd
         return PASS_3D.equals(id) ? BillingClient.ProductType.INAPP : BillingClient.ProductType.SUBS;
     }
     private static String purchaseMode() {
-        if (LICENSE_TEST_PURCHASES_ENABLED) return "test";
-        return PURCHASES_ENABLED ? "production" : "disabled";
+        return PURCHASE_MODES.mode();
     }
     private static boolean purchaseModeAllowed(String mode) {
-        // Mode selects a compiled branch, not an entitlement or server approval.
-        // Test builds must never fall through to a production checkout.
-        if (LICENSE_TEST_PURCHASES_ENABLED) return "test".equals(mode);
-        return PURCHASES_ENABLED && "production".equals(mode);
+        return PURCHASE_MODES.allows(mode);
+    }
+    private static JSArray supportedPurchaseModes() {
+        JSArray modes = new JSArray();
+        for (String mode : PURCHASE_MODES.supported()) modes.put(mode);
+        return modes;
+    }
+    // Pure Java so the exact shipped build-policy matrix runs on the JVM in CI.
+    // The server still authorizes each account and validates the receipt's real
+    // environment. "test" cannot identify the Google account or payment method.
+    static final class PurchaseModePolicy {
+        private final boolean production;
+        private final boolean licenseTest;
+        PurchaseModePolicy(boolean production, boolean licenseTest) {
+            // Gradle rejects this conflict; keep malformed binaries closed too.
+            this.production = production && !licenseTest;
+            this.licenseTest = licenseTest && !production;
+        }
+        String mode() {
+            return licenseTest ? "test" : production ? "production" : "disabled";
+        }
+        boolean allows(String requested) {
+            if (licenseTest) return "test".equals(requested);
+            return production && ("production".equals(requested) || "test".equals(requested));
+        }
+        String[] supported() {
+            return production ? new String[]{"production", "test"} :
+                licenseTest ? new String[]{"test"} : new String[]{};
+        }
     }
     private void whenReady(PluginCall call, Runnable action) {
         if (client == null || getActivity() == null) { call.reject("billing_unavailable"); return; }
@@ -119,6 +146,7 @@ public final class ViralQuizBillingPlugin extends Plugin implements PurchasesUpd
         value.put("platform", "google_play"); value.put("billingLibrary", "9.2.1");
         value.put("playConnected", client != null && client.isReady());
         value.put("purchaseMode", purchaseMode());
+        value.put("supportedPurchaseModes", supportedPurchaseModes());
         value.put("purchasesEnabled", purchaseModeAllowed(purchaseMode()));
         value.put("serverVerificationRequired", true); value.put("clientEntitlementGranted", false);
         call.resolve(value);
@@ -133,6 +161,7 @@ public final class ViralQuizBillingPlugin extends Plugin implements PurchasesUpd
                     () -> {
                         JSObject out = new JSObject(); out.put("products", found);
                         out.put("purchaseMode", purchaseMode());
+                        out.put("supportedPurchaseModes", supportedPurchaseModes());
                         out.put("purchasesEnabled", purchaseModeAllowed(purchaseMode())); out.put("entitlementGranted", false);
                         call.resolve(out);
                     }));

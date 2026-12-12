@@ -61,7 +61,10 @@ class AndroidReleaseConfigurationTests(unittest.TestCase):
             self.assertEqual(result["release_signing_default"], "unsigned")
             self.assertFalse(result["store_submission_ready"])
             self.assertFalse(result["upload_key_created"])
-            self.assertFalse(result["production_purchases_enabled"])
+            self.assertEqual(result["phase"], "generated_android_project")
+            self.assertNotIn("production_purchases_enabled", result)
+            self.assertFalse(result["production_purchases_default"])
+            self.assertEqual(result["production_gradle_property"], "viralquizProductionPurchases")
             self.assertFalse(result["license_test_purchases_default"])
             activity = (java / "MainActivity.java").read_text()
             self.assertEqual(activity.count("registerPlugin(ViralQuizBillingPlugin.class);"), 1)
@@ -76,7 +79,7 @@ class AndroidReleaseConfigurationTests(unittest.TestCase):
             for xml in (app / "src/main/res").rglob("*.xml"):
                 ET.parse(xml)
 
-    def test_license_test_capability_requires_an_explicit_validated_build_property(self):
+    def test_purchase_capabilities_require_explicit_exclusive_build_properties(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             app, _ = make_project(root)
@@ -87,7 +90,11 @@ class AndroidReleaseConfigurationTests(unittest.TestCase):
             self.assertIn("buildConfig true", gradle)
             self.assertIn("buildConfigField 'boolean', 'VQ_LICENSE_TEST_PURCHASES', vqLicenseTestPurchases", gradle)
             self.assertIn("? '-license-test' : ''", gradle)
-            self.assertNotIn("VQ_PRODUCTION_PURCHASES", gradle)
+            self.assertIn("gradleProperty('viralquizProductionPurchases').orElse('false')", gradle)
+            self.assertIn("if (!(vqProductionPurchases in ['true', 'false']))", gradle)
+            self.assertIn("buildConfigField 'boolean', 'VQ_PRODUCTION_PURCHASES', vqProductionPurchases", gradle)
+            self.assertIn("if (vqLicenseTestPurchases == 'true' && vqProductionPurchases == 'true')", gradle)
+            self.assertIn("throw new GradleException('Choose either license-test or production build capability, never both')", gradle)
 
     def test_foreign_application_rejected_without_writes(self):
         with tempfile.TemporaryDirectory() as tmp:

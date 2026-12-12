@@ -6,6 +6,19 @@
  function bounded(operation){let timer;return Promise.race([Promise.resolve(operation),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('google_play_billing_timeout')),20000);})]).finally(()=>clearTimeout(timer));}
  function validContext(value){return value?.ok===true&&['test','production'].includes(value.mode)&&typeof value.purchasesEnabled==='boolean'&&/^[0-9a-f]{64}$/.test(value.obfuscatedAccountId||'')&&value.catalog&&typeof value.catalog==='object';}
  function sameMode(nativeMode,context){return ['test','production'].includes(nativeMode)&&context?.mode===nativeMode;}
+ function supportedModes(value){
+  const mode=value?.purchaseMode;
+  if(!['disabled','test','production'].includes(mode))return null;
+  // Old bridges advertise one mode only. Missing capability metadata must not
+  // give an old production bridge permission to select a test context.
+  const fallback=mode==='disabled'?[]:[mode],modes=value.supportedPurchaseModes;
+  if(modes===undefined)return fallback;
+  if(!Array.isArray(modes)||new Set(modes).size!==modes.length)return null;
+  if(mode==='disabled')return modes.length===0?[]:null;
+  if(!modes.includes(mode)||[...modes].some(item=>item!=='test'&&item!=='production'))return null;
+  if(mode==='test')return modes.length===1?['test']:null;
+  return modes.includes('test')?['production','test']:['production'];
+ }
  function selectProducts(products,context){
   if(!Array.isArray(products)||!validContext(context))return [];
   const result=[];
@@ -53,18 +66,24 @@
    const snapshot=session();if(!snapshot)throw Error('login_required');
    const readiness=await bounded(plugin.readiness());
    if(readiness?.platform!=='google_play')throw Error('native_billing_unavailable');
+    const readyModes=supportedModes(readiness);
    const value=await signedRequest({action:'context'},snapshot);
    if(revision!==generation)throw Error('billing_context_changed');
    if(!validContext(value))throw Error('billing_context_unavailable');
-   if(value.active===true){context=value;owner=snapshot;return {catalog:[],active:true,purchaseMode:readiness.purchaseMode,purchasesEnabled:false,entitlementGranted:false};}
+    if(value.active===true){context=value;owner=snapshot;return {catalog:[],active:true,buildPurchaseMode:readiness.purchaseMode,purchaseMode:readyModes?.includes(value.mode)?value.mode:'disabled',purchasesEnabled:false,entitlementGranted:false};}
    const found=await bounded(plugin.queryProducts());
    if(!sameOwner(snapshot))throw Error('session_changed');
    if(revision!==generation)throw Error('billing_context_changed');
    context=value;owner=snapshot;catalog=selectProducts(found?.products,value);
-   nativeMode=readiness.purchaseMode;
+    const productModes=supportedModes(found);
+    const sameCapabilities=readyModes&&productModes&&readiness.purchaseMode===found.purchaseMode&&readyModes.join(',')===productModes.join(',');
+    // A production binary can select test only when BOTH native responses
+    // explicitly advertise that capability and this account's server context
+    // selects it. Never retry a rejected test context as production.
+    nativeMode=sameCapabilities&&readyModes.includes(value.mode)?value.mode:'disabled';
    enabled=readiness.purchasesEnabled===true&&found?.purchasesEnabled===true&&value.purchasesEnabled===true&&
-    sameMode(nativeMode,value)&&found.purchaseMode===nativeMode;
-   return {catalog:[...catalog],active:false,purchaseMode:nativeMode,purchasesEnabled:enabled,passRepurchasePending:value.passRepurchasePending===true,entitlementGranted:false};
+     sameMode(nativeMode,value);
+    return {catalog:[...catalog],active:false,buildPurchaseMode:readiness.purchaseMode,purchaseMode:nativeMode,purchasesEnabled:enabled,passRepurchasePending:value.passRepurchasePending===true,entitlementGranted:false};
   }
   async function purchase(productId){
    if(purchaseAttempt||restoring)throw Error('purchase_already_in_progress');

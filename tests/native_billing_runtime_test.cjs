@@ -20,13 +20,14 @@ const products=()=>Object.entries(billing.PRODUCTS).map(([plan,id])=>({id,type:p
 let cases=0;
 function scenario(){
  let current={token:'user-A',refresh:'refresh-A'},signedIn=true,nativeGate=true,nativeMode='test',queriedMode='test',server=context(),owned=[],eventCount=0;
- const calls=[];let purchaseHook=null,requestHook=null,restoreHook=null;
- const plugin={readiness:async()=>({platform:'google_play',purchaseMode:nativeMode,purchasesEnabled:nativeGate}),queryProducts:async()=>({products:products(),purchaseMode:queriedMode,purchasesEnabled:nativeGate}),
+ const calls=[];let purchaseHook=null,requestHook=null,restoreHook=null,nativeModes,queriedModes;
+ const plugin={readiness:async()=>({platform:'google_play',purchaseMode:nativeMode,purchasesEnabled:nativeGate,supportedPurchaseModes:nativeModes}),queryProducts:async()=>({products:products(),purchaseMode:queriedMode,purchasesEnabled:nativeGate,supportedPurchaseModes:queriedModes}),
   purchase:async value=>{calls.push(['purchase',value]);return purchaseHook?purchaseHook(value):{responseCode:0,entitlementGranted:false};},
   restore:async()=>{calls.push(['restore']);return restoreHook?restoreHook():{purchases:owned,purchaseFlowFinished:true};}};
  const app=billing.create({plugin,request:async(body,token)=>{calls.push(['request',body,token]);return requestHook?requestHook(body,token):body.action==='context'?server:{ok:true,status:'verified',active:true};},session:()=>current,ensure:async()=>signedIn,changed:()=>eventCount++});
  return {app,calls,setSession:x=>current=x,loggedIn:x=>signedIn=x,gate:x=>nativeGate=x,server:x=>server=x,owned:x=>owned=x,
   mode:x=>{nativeMode=x;queriedMode=x;},queryMode:x=>queriedMode=x,
+  capabilities:(...values)=>{nativeModes=values[0];queriedModes=values.length>1?values[1]:values[0];},
   requestHook:x=>requestHook=x,purchaseHook:x=>purchaseHook=x,restoreHook:x=>restoreHook=x,events:()=>eventCount};
 }
 const purchase=(state='purchased')=>({productId:billing.PRODUCTS.monthly,purchaseToken:'valid_token_123',state,quantity:1});
@@ -124,6 +125,44 @@ const purchase=(state='purchased')=>({productId:billing.PRODUCTS.monthly,purchas
  await assert.rejects(s.app.purchase(billing.PRODUCTS.monthly),/not_approved/);cases++;
  s=scenario();s.queryMode('production');result=await s.app.load();assert.equal(result.purchasesEnabled,false);
  await assert.rejects(s.app.purchase(billing.PRODUCTS.monthly),/not_approved/);cases++;
+ // The production candidate is the SAME binary in a bounded license test and
+ // after production approval. Actual context and receipt environment stay test
+ // for the approved tester; only explicit matching native capabilities allow it.
+ for(const serverMode of ['test','production']){
+  s=scenario();s.mode('production');s.capabilities(['production','test']);s.server({...context(),mode:serverMode});
+  result=await s.app.load();assert.equal(result.buildPurchaseMode,'production');assert.equal(result.purchaseMode,serverMode);assert.equal(result.purchasesEnabled,true);
+  await s.app.purchase(billing.PRODUCTS.monthly);
+  assert.equal(s.calls.find(x=>x[0]==='purchase')[1].billingMode,serverMode);
+  assert.equal(s.calls.filter(x=>x[1]?.action==='context').length,2);cases++;
+ }
+ // Legacy production metadata can select production only. Missing metadata
+ // never invents support for the new production-candidate test-context branch.
+ s=scenario();s.mode('production');result=await s.app.load();assert.equal(result.purchasesEnabled,false);cases++;
+ s=scenario();s.mode('production');s.server({...context(),mode:'production'});result=await s.app.load();assert.equal(result.purchasesEnabled,true);cases++;
+ for(const [mode,capabilities] of [
+  ['test',['test','production']],['test',['production']],['disabled',['test']],['disabled',['production','test']],
+  ['production',null],['production','test'],['production',{}],['production',[]],['production',['test']],
+  ['production',['production','test','test']],['production',['production','unknown']],['production',['production',null]],['production',['production',,]]
+ ]){
+  s=scenario();s.mode(mode);s.capabilities(capabilities);result=await s.app.load();assert.equal(result.purchasesEnabled,false);
+  await assert.rejects(s.app.purchase(billing.PRODUCTS.monthly),/not_approved/);assert.equal(s.calls.filter(x=>x[0]==='purchase').length,0);cases++;
+ }
+ for(const [ready,queried] of [[['production','test'],undefined],[undefined,['production','test']],[['production','test'],['production']]]){
+  s=scenario();s.mode('production');s.capabilities(ready,queried);result=await s.app.load();assert.equal(result.purchasesEnabled,false);cases++;
+ }
+ s=scenario();s.server({...context(),mode:'production',supportedPurchaseModes:['production','test']});result=await s.app.load();
+ assert.equal(result.purchasesEnabled,false);await assert.rejects(s.app.purchase(billing.PRODUCTS.monthly),/not_approved/);cases++;
+ // Even a binary supporting both contexts cannot change environment during a
+ // click, fall back after approval closes, or reuse another account's approval.
+ for(const [before,after] of [['test','production'],['production','test']]){
+  s=scenario();s.mode('production');s.capabilities(['production','test']);s.server({...context(),mode:before});await s.app.load();
+  s.server({...context(),mode:after});await assert.rejects(s.app.purchase(billing.PRODUCTS.monthly),/context_changed/);
+  assert.equal(s.calls.filter(x=>x[1]?.action==='context').length,2);assert.equal(s.calls.filter(x=>x[0]==='purchase').length,0);cases++;
+ }
+ s=scenario();s.mode('production');s.capabilities(['production','test']);await s.app.load();s.server({...context(),purchasesEnabled:false});
+ await assert.rejects(s.app.purchase(billing.PRODUCTS.monthly),/context_changed/);assert.equal(s.calls.filter(x=>x[0]==='purchase').length,0);cases++;
+ s=scenario();s.mode('production');s.capabilities(['production','test']);await s.app.load();s.setSession({token:'user-B',refresh:'refresh-B'});
+ await assert.rejects(s.app.purchase(billing.PRODUCTS.monthly),/not_approved/);assert.equal(s.calls.filter(x=>x[0]==='purchase').length,0);cases++;
  // An earlier successful context is not reusable after a server approval closes,
  // a mode changes, membership starts, or the signed-in account changes.
  for(const change of [{purchasesEnabled:false},{mode:'production'},{mode:undefined},{active:true}]){

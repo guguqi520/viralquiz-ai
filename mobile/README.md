@@ -10,14 +10,15 @@ Android version code `10000`.
 The project packages the reviewed seven-language quiz interface as local
 Capacitor assets. Native Google Play catalog, purchase and restore code replaces
 website payment navigation. Membership remains a server decision. The Java
-production purchase switch and server production release policy stay closed
-until the real catalog, receipt verification, lifecycle handling, signing and
-device tests are complete. License testing uses a separate, explicitly compiled
-capability described below; it cannot enable production checkout.
+purchase capabilities are default-off and independent of the server release
+policy. An explicit production candidate can be tested with an approved server
+test context on the same binary. Production server activation still requires
+the reviewed catalog, receipt verification, lifecycle handling, signing and
+device evidence. A license-test build cannot enable production checkout.
 
-An APK build or unsigned AAB is development evidence. Version 10003 is already
+An APK build or unsigned AAB is development evidence. Version 10012 is already
 available to internal testers, as recorded in
-[`android-internal-10003-20261211.md`](../docs/android-internal-10003-20261211.md).
+[`android-parallel-checkpoint-20261212.md`](../docs/android-parallel-checkpoint-20261212.md).
 That internal release does not establish a completed paid journey or production
 approval. Premium, native purchases and their acceptance tests still need to be
 completed before a production release.
@@ -60,13 +61,26 @@ dependency directories and signing material out of Git.
 
 ## Explicit license-test build
 
-Normal builds, including automatic push and pull-request builds, compile
-`BuildConfig.VQ_LICENSE_TEST_PURCHASES=false`. Both the unsigned and signed
-manual build workflows offer a separate `license_test_purchases` input which
-defaults to `false`; selecting `true` explicitly compiles the test capability.
-The Java production
-constant `PURCHASES_ENABLED` remains `false`; a remote response cannot change
-either compiled flag.
+Normal builds, including automatic push and pull-request builds, compile both
+`BuildConfig.VQ_LICENSE_TEST_PURCHASES=false` and
+`BuildConfig.VQ_PRODUCTION_PURCHASES=false`. Both unsigned and signed manual
+workflows expose default-off `license_test_purchases` and `production_purchases`
+inputs. Build choices are mutually exclusive; both `true` fails before artifact
+generation. Gradle independently rejects that conflict, and the native policy
+also fails closed if a malformed binary contains both flags.
+
+| Build selection | License flag | Production flag | Native `purchaseMode` | Supported server contexts |
+| --- | --- | --- | --- | --- |
+| Default / automatic | false | false | disabled | None |
+| License test | true | false | test | test only |
+| Production candidate | false | true | production | production and explicitly approved test |
+
+The last column is the native `supportedPurchaseModes` capability. A production
+build deliberately supports both server contexts; **build selection**, not its
+supported contexts, is mutually exclusive. A remote response cannot change the
+compiled capability or approve an account. Missing capability metadata on an
+older bridge permits only its original single mode, never the new test-context
+path on a production bridge.
 
 After the same preparation steps above, an operator can create an **unsigned
 license-test AAB** from a reviewed checkout with this explicit Gradle property.
@@ -86,7 +100,8 @@ needed, still requires the separate existing upload identity and
 Do not replace a purchase-disabled setup artifact with this build or submit it
 to a production track. The user's upload approval is a separate release step.
 
-Both the native readiness and product response must report `purchaseMode=test`.
+For a license-test build, both native readiness and product response must report
+`purchaseMode=test` with no production capability.
 The bundled client also requires an authenticated server context with
 `mode=test` and `purchasesEnabled=true`, backed by the server's current approved
 test account, sealed catalog and healthy worker gates. Each click obtains a
@@ -106,6 +121,52 @@ client never grants Premium access and cannot bypass the authoritative member
 and question endpoints. An expired or closed server approval blocks another
 purchase without rebuilding the app.
 
+## Explicit production candidate and same-binary license testing
+
+After the same preparation steps, a reviewed production candidate uses:
+
+```sh
+./gradlew --no-daemon bundleRelease \
+  -PviralquizLicenseTestPurchases=false \
+  -PviralquizProductionPurchases=true \
+  -PviralquizVersionCode="$VQ_PRODUCTION_VERSION_CODE"
+```
+
+Use an unused version code greater than all previous Play uploads. Manual
+workflow candidates remain restricted to the exact reviewed main revision.
+Production artifacts use the `production-candidate` label in their artifact
+and file names; the app version name has no `-license-test` suffix. Signing uses
+the existing upload identity through the same separate signing controls. Neither
+workflow changes a database/Edge switch, uploads to Play, or grants membership.
+
+The production binary advertises `purchaseMode=production` and
+`supportedPurchaseModes=[production,test]` in **both** native readiness and
+product-query responses. The bundled client requires matching capability
+reports, selects only the authenticated server context's mode, and obtains a
+fresh context before each click. Its `load()` result distinguishes
+`buildPurchaseMode=production` from the selected `purchaseMode=test` or
+`production`. A mode, account, binding, offer or approval change during that
+click rejects the attempt; there is no automatic retry in the other mode.
+
+To test this same AAB without opening production, keep the production server
+policy closed and use the existing independently approved test account and
+bounded test window. That account receives `mode=test`; the compiled production
+candidate can launch this explicitly supported context. Google license testing
+still requires the correct Play license-tester account and Google's **test**
+payment instrument. The native binary cannot attest those facts before payment.
+Stop if the Google sheet shows a real payment instrument. The server validates
+the actual provider receipt as `environment=test`; test receipts and test
+membership remain isolated and never become production payment evidence.
+Ordinary accounts remain unable to purchase while production approval is closed.
+
+Record the exact AAB hash, build mode, both compiled flags, supported contexts,
+selected server context and actual Google test result. A production candidate
+is capable of real checkout once production is separately approved, so its
+metadata must not claim that production capability is compiled off. Build
+receipts still keep `device_payment_acceptance_complete=false` and
+`store_submission_ready=false`; building or signing does not complete those
+gates. Passing a test context alone also does not assert production activation.
+
 ## Automated evidence
 
 - `android-debug-device-build.yml` builds the debug APK and unsigned release
@@ -116,8 +177,8 @@ purchase without rebuilding the app.
 - `android-signed-release.yml` is manual and main-only. It uses an existing
   upload key supplied through the `android-release-signing` environment and
   never uploads to Google Play. It pins checkout to the triggering commit,
-  accepts an explicit default-off license-test mode and a required unused
-  version code, verifies the generated release manifest and test flag, and
+  accepts explicit default-off license-test or production build selection and a
+  required unused version code, verifies the release manifest and both flags, and
   saves source/mode/version evidence and checksums alongside the signed AAB.
   No key is generated or stored in source.
 - `ios-simulator-preview.yml` builds and launches an unsigned iPhone simulator
@@ -133,7 +194,7 @@ placed in the web bundle.
 
 The signing workflow still requires `SIGN_REVIEWED_BUNDLE`. Select the exact
 reviewed main revision and an unused Play version code greater than all previous
-uploads. Version 10003 is already on the internal track; neither workflow assumes
+uploads. Version 10012 is already on the internal track; neither workflow assumes
 an old default version is available. A signed license-test candidate continues to
 require the server's approved test account and catalog. Signing alone does not
 prove Play installation, completed billing tests, or permission to publish.
