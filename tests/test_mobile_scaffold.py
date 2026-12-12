@@ -40,7 +40,7 @@ class MobileScaffoldTests(unittest.TestCase):
             self.assertFalse(status["adult_content_included"])
             for name in ("index.html","questions.js","manifest.webmanifest",
                          "app-icon-192.png","app-icon-512.png","service-worker.js",
-                         "i18n.js","i18n-pages.js","localized-questions.js",
+                         "i18n.js","i18n-pages.js","i18n-age.js","localized-questions.js",
                          "premium-curriculum.html","training.js","training-api.js",
                          "training-content.js","training-copy.js","training.css","premium-learning-copy.js",
                          "native-runtime.js","native-messages.js","native-billing.js","native-login.js","native-session.js",

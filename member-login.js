@@ -5,6 +5,9 @@ const SESSION="viralquiz_auth_tab_session";
 const $=id=>document.getElementById(id);
 let lang="en";try{lang=localStorage.getItem("vq2lang")==="1"?"zh":"en"}catch{}
 let email="",token="",refresh="",lastStatus=null,active=null,isBusy=false,sendAfter=0,cooldownTimer=null,profileGeneration=0,authGeneration=0,signOutPending=false;
+const AGE_POLICY_VERSION="2026-12-12";
+let loginAgeBand="",savedAgeBand="",ageCapability=false;
+const validAgeBand=value=>["13_17","18_or_over"].includes(value);
 const nativeSession=()=>typeof VQNativeSession!=="undefined"?VQNativeSession:null;
 function savedSession(){if(nativeSession())return nativeSession().read();try{return JSON.parse(sessionStorage.getItem(SESSION)||"null")}catch{return null}}
 function sameSession(a,b){return !!a&&!!b&&a.token===b.token&&a.refresh===b.refresh;}
@@ -54,6 +57,7 @@ function language(){
  if(continuePath.split("?")[0]==="player-insights.html")$("continue-play").textContent=t("Open player insights →","打开玩家统计后台 →");
  $("code-destination").textContent=email?t("Code requested for: ","验证码已请求发送至：")+email:"";
  document.querySelectorAll(".player-category-label").forEach(node=>node.textContent=t(...preferenceCategories[node.dataset.category]));
+ ageControls();
 }
 function status(){
  $("status").textContent=lastStatus?t(lastStatus[0],lastStatus[1]):"";
@@ -96,7 +100,7 @@ async function save(data,generation=authGeneration){
  if(generation!==authGeneration)throw Error("session_changed");
  token=data.access_token;refresh=data.refresh_token;signOutPending=false;
 }
-function clearLocal(){if(typeof VQPlayer!=="undefined")VQPlayer.forget();token="";refresh="";active=null;profileGeneration++;authGeneration++;$("preference-fields").disabled=true;$("marketing-opt-in").checked=false;}
+function clearLocal(){if(typeof VQPlayer!=="undefined")VQPlayer.forget();token="";refresh="";active=null;profileGeneration++;authGeneration++;$("preference-fields").disabled=true;$("marketing-opt-in").checked=false;$("marketing-opt-in").disabled=true;loginAgeBand="";savedAgeBand="";ageCapability=false;if($("login-age-band"))$("login-age-band").value="";if($("profile-age-band"))$("profile-age-band").value="";}
 function clear(){clearLocal();if(nativeSession())return nativeSession().clear();sessionStorage.removeItem(SESSION);return Promise.resolve();}
 async function clearCurrent(previous,generation){
  if(generation!==authGeneration||!sameSession(previous,{token,refresh})||!sameSession(previous,savedSession()))return;
@@ -158,6 +162,13 @@ async function refreshMembership(){
 $("language").onclick=()=>{lang=lang==="zh"?"en":"zh";try{localStorage.setItem("vq2lang",lang==="zh"?"1":"0")}catch{}language()};
 async function sendCode(){
  if(isBusy||Date.now()<sendAfter||!email)return;
+ const selectedAge=$("login-age-band")?.value;
+ if(!validAgeBand(selectedAge)){
+  inform(...(selectedAge==="under_13"?
+   ["ViralQuiz accounts are for ages 13 and over. No sign-in email was requested.","ViralQuiz 账户仅限 13 岁及以上用户使用。未请求发送登录邮件。"]:
+   ["Choose your age group to continue.","请选择年龄组后继续。"]));return;
+ }
+ loginAgeBand=selectedAge;
  busy(true);inform("Requesting your sign-in code…","正在请求发送登录验证码…");
  try{
   await call("/auth/v1/otp","POST",{email,create_user:true});
@@ -194,7 +205,7 @@ $("verify").onsubmit=async e=>{
  }catch(error){inform(error.status===429?"Too many attempts. Wait a minute before trying again.":"This code could not be verified. It may be incorrect, expired or already used. Use the latest code, or request a new one.",error.status===429?"尝试次数过多，请等待一分钟后再试。":"验证码未通过验证，可能输入有误、已过期或已使用。请使用最新的数字验证码，或重新发送。");}
  finally{busy(false)}
 };
-$("back").onclick=()=>{email="";$("code").value="";show("request");inform("","")};
+$("back").onclick=()=>{email="";loginAgeBand="";if($("login-age-band"))$("login-age-band").value="";$("code").value="";show("request");inform("","")};
 const preferenceCategories={logic:["Logic","逻辑推理"],trivia:["Trivia","知识问答"],visual:["Visual","观察挑战"],featured:["Riddles","精选谜题"],ai:["Brain Blitz","脑力暴击"],memory:["Memory","记忆挑战"],reflex:["Reaction","反应挑战"],fortune:["Mystery doors","神秘门后"]};
 $("category-preferences").innerHTML=Object.entries(preferenceCategories).map(([id,labels])=>'<label class="check"><input type="checkbox" class="player-category-choice" value="'+id+'"><span class="player-category-label" data-category="'+id+'">'+t(...labels)+'</span></label>').join("");
 async function profileCall(action,values={}){
@@ -211,16 +222,47 @@ async function profileCall(action,values={}){
   return call("/functions/v1/player-analytics","POST",{action,...values},renewed);
  }
 }
+function ageControls(){
+ const selected=$("profile-age-band")?.value;
+ const eligible=ageCapability&&selected==="18_or_over";
+ $("marketing-opt-in").disabled=!eligible;
+ if(!eligible)$("marketing-opt-in").checked=false;
+ if($("account-age-fields"))$("account-age-fields").hidden=!ageCapability;
+ if($("marketing-age-note"))$("marketing-age-note").textContent=!ageCapability?
+  t("Email preferences are unavailable right now. Your account and games still work.","邮件偏好暂不可用，账户和游戏仍可正常使用。"):
+  selected==="13_17"?t("Promotional emails are off for players under 18.","未满 18 岁的玩家不接收推广邮件。"):
+  selected==="18_or_over"?t("Promotional emails are optional. Choose the checkbox only if you want them.","推广邮件为自愿订阅，只有想接收时才勾选。"):
+  t("Choose your age group before opting in to promotional emails.","订阅推广邮件前，请先选择年龄组。");
+}
+function applyAgeProfile(profile){
+ ageCapability=profile.age_policy_version===AGE_POLICY_VERSION;
+ savedAgeBand=ageCapability&&validAgeBand(profile.age_band)?profile.age_band:"";
+ if($("profile-age-band"))$("profile-age-band").value=savedAgeBand;
+ $("marketing-opt-in").checked=ageCapability&&savedAgeBand==="18_or_over"&&profile.marketing_opt_in===true;
+ ageControls();
+}
+if($("profile-age-band"))$("profile-age-band").onchange=ageControls;
 async function loadPreferences(){
  const generation=++profileGeneration;
  $("preference-fields").disabled=true;$("retry-preferences").classList.toggle("hidden",true);
  $("preferences-status").textContent=t("Loading your saved choices…","正在读取已保存的偏好…");
  try{
-  const data=await profileCall("profile_get");
+  let data=await profileCall("profile_get");
   if(generation!==profileGeneration||!token)return;
   if(data?.ok!==true||!data.profile)throw Error("profile_unavailable");
+  // The login form submitted this coarse declaration. Save it only after
+  // verified authentication and a server response advertising this policy.
+  // Older backends/Reviewer logins remain usable without inventing a record.
+  if(validAgeBand(loginAgeBand)&&data.profile.age_policy_version===AGE_POLICY_VERSION){
+   if(data.profile.age_band!==loginAgeBand){
+    data=await profileCall("age_update",{age_band:loginAgeBand,age_policy_version:AGE_POLICY_VERSION});
+    if(generation!==profileGeneration||!token)return;
+    if(data?.ok!==true||!data.profile||data.profile.age_policy_version!==AGE_POLICY_VERSION)throw Error("profile_unavailable");
+   }
+   loginAgeBand="";
+  }
   const profile=data.profile;
-  $("marketing-opt-in").checked=profile.marketing_opt_in===true;
+  applyAgeProfile(profile);
   document.querySelectorAll(".player-category-choice").forEach(node=>node.checked=Array.isArray(profile.preferred_categories)&&profile.preferred_categories.includes(node.value));
   $("preferred-difficulty").value=["any","easy","medium","hard"].includes(profile.preferred_difficulty)?profile.preferred_difficulty:"any";
   $("preferred-minutes").value=[5,10,20].includes(profile.preferred_session_minutes)?String(profile.preferred_session_minutes):"";
@@ -236,17 +278,26 @@ $("retry-preferences").onclick=()=>{if(token)void loadPreferences()};
 $("preferences").onsubmit=async event=>{
  event.preventDefault();if(!token||$("preference-fields").disabled)return;
  const generation=profileGeneration;
- const values={marketing_opt_in:$("marketing-opt-in").checked===true,consent_version:"2026-12-10",
+ const selectedAge=$("profile-age-band")?.value;
+ const values={...(ageCapability?{marketing_opt_in:selectedAge==="18_or_over"&&$("marketing-opt-in").checked===true,consent_version:"2026-12-10"}:{}),
   preferred_categories:[...document.querySelectorAll(".player-category-choice")].filter(node=>node.checked).map(node=>node.value),
   preferred_difficulty:$("preferred-difficulty").value,
   preferred_session_minutes:$("preferred-minutes").value?Number($("preferred-minutes").value):null};
  $("preference-fields").disabled=true;
  $("preferences-status").textContent=t("Saving your choices…","正在保存偏好…");
  try{
+  if(ageCapability&&validAgeBand(selectedAge)&&selectedAge!==savedAgeBand){
+   const age=await profileCall("age_update",{age_band:selectedAge,age_policy_version:AGE_POLICY_VERSION});
+   if(generation!==profileGeneration||!token)return;
+   if(age?.ok!==true||age.profile?.age_band!==selectedAge||age.profile?.age_policy_version!==AGE_POLICY_VERSION)throw Error("profile_unavailable");
+   savedAgeBand=selectedAge;
+  }
   const data=await profileCall("profile_update",values);
   if(data?.ok!==true)throw Error("profile_unavailable");
   if(generation!==profileGeneration)return;
-  $("preferences-status").textContent=values.marketing_opt_in?t("Saved. Promotional emails are enabled; you can untick this and save to stop them.","已保存，已同意接收推广邮件。取消勾选并保存即可撤回。"):t("Saved. You have not opted in to promotional emails. Security and account emails still work.","已保存，不接收推广邮件。安全验证和账户邮件仍可正常接收。");
+  if(data.profile)applyAgeProfile(data.profile);
+  $("preferences-status").textContent=!ageCapability?t("Your game preferences are saved. Email preferences are unavailable right now.","游戏偏好已保存，邮件偏好暂不可用。"):
+   values.marketing_opt_in?t("Saved. Promotional emails are enabled; you can untick this and save to stop them.","已保存，已同意接收推广邮件。取消勾选并保存即可撤回。"):t("Saved. You have not opted in to promotional emails. Security and account emails still work.","已保存，不接收推广邮件。安全验证和账户邮件仍可正常接收。");
  }catch{if(generation===profileGeneration)$("preferences-status").textContent=t("We could not confirm the save. Reload your choices before trying again.","暂时无法确认是否保存成功，请重新读取偏好后再试。");$("retry-preferences").classList.toggle("hidden",false);}
  finally{if(generation===profileGeneration&&token)$("preference-fields").disabled=false;}
 };

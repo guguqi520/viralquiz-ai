@@ -143,6 +143,7 @@ test('switching to email and back preserves the pending OTP form and entered cod
  const native={ready:Promise.resolve(),read:()=>null};
  const f=fixture({session:null,native,handler:async()=>response(200)});await tick();
  f.nodes.get('email').value='owner@example.invalid';
+ f.nodes.get('login-age-band').value='18_or_over';
  await f.nodes.get('request').onsubmit({preventDefault(){}});await tick();
  assert.equal(f.nodes.get('verify').classList.contains('hidden'),false);
  f.nodes.get('code').value='123456';const generation=f.run('authGeneration'),calls=f.calls.length;

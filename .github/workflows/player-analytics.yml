@@ -4,6 +4,9 @@ on:
     branches: [main]
     paths:
       - 'supabase/design/player-analytics-reviewed.sql'
+      - 'supabase/design/player-age-preferences-v1.sql'
+      - 'supabase/migrations/*player_age_preferences*'
+      - 'supabase/tests/player_age_preferences_fixture.sql'
       - 'supabase/tests/player_analytics_fixture.sql'
       - 'supabase/functions/player-analytics/**'
       - 'supabase/design/account-deletion-request-v1.sql'
@@ -19,6 +22,8 @@ on:
       - 'player-client.js'
       - 'player-clock.js'
       - 'member-login.*'
+      - 'i18n-age.js'
+      - 'tests/member_age_*'
       - 'tests/player_insights_ui_test.cjs'
       - 'tests/player_client_test.cjs'
       - 'tests/member_login_otp_test.cjs'
@@ -28,6 +33,9 @@ on:
     branches: [main]
     paths:
       - 'supabase/design/player-analytics-reviewed.sql'
+      - 'supabase/design/player-age-preferences-v1.sql'
+      - 'supabase/migrations/*player_age_preferences*'
+      - 'supabase/tests/player_age_preferences_fixture.sql'
       - 'supabase/tests/player_analytics_fixture.sql'
       - 'supabase/functions/player-analytics/**'
       - 'supabase/design/account-deletion-request-v1.sql'
@@ -43,6 +51,8 @@ on:
       - 'player-client.js'
       - 'player-clock.js'
       - 'member-login.*'
+      - 'i18n-age.js'
+      - 'tests/member_age_*'
       - 'tests/player_insights_ui_test.cjs'
       - 'tests/player_client_test.cjs'
       - 'tests/member_login_otp_test.cjs'
@@ -86,6 +96,16 @@ jobs:
         run: |
           createdb vq_deletion_fixture
           psql -v ON_ERROR_STOP=1 -d vq_deletion_fixture -f supabase/tests/account_deletion_fixture.sql
+      - name: Verify age declarations, legacy consent and marketing guards in a separate database
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: 5432
+          PGUSER: postgres
+          PGPASSWORD: fixture-only-no-external-db
+          PGDATABASE: vq_player_analytics_fixture
+        run: |
+          createdb vq_age_fixture
+          psql -v ON_ERROR_STOP=1 -d vq_age_fixture -f supabase/tests/player_age_preferences_fixture.sql
   edge-contract:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -109,6 +129,7 @@ jobs:
       - name: Verify six-digit login, active clock and private dashboard
         run: |
           node tests/member_login_otp_test.cjs
+          node --test tests/member_age_*.cjs
           node tests/player_client_test.cjs
           node tests/player_entry_gates_test.cjs
           node tests/player_insights_ui_test.cjs

@@ -76,6 +76,8 @@ function renderPlayer(player){
  }
  if(player.marketing_opt_in===true){
   consent.append(element("strong","已明确同意","good"),element("small","同意："+date(player.marketing_opt_in_at)),element("small","账户偏好页 · 版本 "+(player.consent_version||"—")));
+ }else if(player.consent_source==="age-policy"){
+  consent.append(element("strong","因年龄条件暂停","warm"),element("small","推广邮件订阅已暂停；这不是玩家主动撤回"));
  }else{
   consent.append(element("strong",player.marketing_withdrawn_at?"已撤回":"未同意","warm"),element("small",player.marketing_withdrawn_at?"撤回："+date(player.marketing_withdrawn_at):"未订阅营销邮件"));
  }

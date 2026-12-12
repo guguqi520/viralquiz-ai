@@ -40,6 +40,32 @@ Deno.test("profile preferences do not manufacture marketing consent", () => {
   ]) assert(validatePlayerRequest(body) === null);
   assert(validatePlayerRequest({ action: "profile_update", marketing_opt_in: false, consent_version: "2026-12-10", preferred_session_minutes: null }));
 });
+Deno.test("age declaration permits only a coarse group and a current version", () => {
+  for (const age_band of ["13_17", "18_or_over"]) {
+    const parsed = validatePlayerRequest({ action: "age_update", age_band, age_policy_version: "2026-12-12" });
+    assert(parsed?.action === "age_update" && parsed.payload.age_band === age_band);
+  }
+  for (const body of [
+    { age_band: "under_13", age_policy_version: "2026-12-12" },
+    { age_band: "unknown", age_policy_version: "2026-12-12" },
+    { age_band: ["18_or_over"], age_policy_version: "2026-12-12" },
+    { age_band: "18_or_over" },
+    { age_band: "18_or_over", age_policy_version: "old" },
+    { age_band: "18_or_over", age_policy_version: "2026-12-12", date_of_birth: "2000-01-01" },
+    { age_band: "18_or_over", age_policy_version: "2026-12-12", user_id: UID },
+    { age_band: "18_or_over", age_policy_version: "2026-12-12", marketing_opt_in: true },
+  ]) assert(validatePlayerRequest({ action: "age_update", ...body }) === null);
+});
+Deno.test("age and marketing use only the verified account and database eligibility", async () => {
+  const { deps, calls } = dependencies();
+  const response = await handlePlayerAnalytics(request({ action: "age_update", age_band: "13_17", age_policy_version: "2026-12-12" }), deps);
+  assert(response.status === 200 && calls.length === 1 && calls[0].userId === UID);
+  assert(calls[0].action === "age_update" && calls[0].payload.age_band === "13_17");
+  const denied = dependencies(verified, { ok: false, error: "marketing_age_required" });
+  const attempt = await handlePlayerAnalytics(request({ action: "profile_update", marketing_opt_in: true, consent_version: "2026-12-10" }), denied.deps);
+  assert(attempt.status === 403 && (await attempt.json()).error === "marketing_age_required");
+  assert((await handlePlayerAnalytics(request({ action: "age_update", age_band: "18_or_over", age_policy_version: "2026-12-12" }, { token: "" }), deps)).status === 401);
+});
 Deno.test("telemetry only permits bounded aggregate counters", () => {
   assert(validatePlayerRequest({ action: "event_batch", events: [start] }));
   assert(validatePlayerRequest({ action: "event_batch", events: [{ ...start, type: "finish", sequence: 1, active_seconds: 15, answered_count: 5, correct_count: 4, timeouts_count: 1, completed: true }] }));
