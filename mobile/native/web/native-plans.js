@@ -69,11 +69,16 @@
  async function load(resultNotice){
   const revision=++loadRevision;loading=true;list.replaceChildren();choices=[];offers.hidden=true;buy.hidden=true;memberAccess.hidden=true;signIn.hidden=true;updateControls();notice('loading');
   try{
+   // Presentation only: show a recent account-bound member state immediately.
+   // The purchase controls remain locked until the signed catalog is loaded.
+   if(window.VQNativeSession?.presentationRevision&&window.VQNativeMemberState?.read()?.status==='active'){
+    memberAccess.hidden=false;notice('membershipActive');
+   }
    const value=await native.controller.load();
    if(revision!==loadRevision)return;
    render(value);
    if(value.active!==true&&resultNotice&&(resultNotice!=='restored'||(value.purchasesEnabled&&value.catalog.length)))notice(resultNotice);
-  }catch(error){if(revision===loadRevision){const loginRequired=error.message==='login_required';signIn.hidden=!loginRequired;notice(loginRequired?'signIn':'unavailable');}}
+  }catch(error){if(revision===loadRevision){const loginRequired=error.message==='login_required';memberAccess.hidden=true;signIn.hidden=!loginRequired;notice(loginRequired?'signIn':'unavailable');}}
   finally{if(revision===loadRevision){loading=false;updateControls();}}
  }
  restore.onclick=async()=>{
