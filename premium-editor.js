@@ -238,7 +238,7 @@ $("email-form").addEventListener("submit",async e=>{
 $("otp-form").addEventListener("submit",async e=>{
  e.preventDefault();if(busy)return;
  const code=$("otp-code").value.trim();
- if(!/^[0-9]{8}$/.test(code)){feedback("login-status","请输入8位数字验证码。",true);return}
+ if(!/^(?:[0-9]{6}|[0-9]{8})$/.test(code)){feedback("login-status","请输入邮箱收到的6位或8位数字验证码。",true);return}
  setBusy(true);feedback("login-status","正在验证登录与编辑员权限…");
  try{
   const session=await auth("/auth/v1/verify","POST",

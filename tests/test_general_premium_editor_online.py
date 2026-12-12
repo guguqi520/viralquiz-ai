@@ -95,6 +95,11 @@ class PremiumOnlineEditorTests(unittest.TestCase):
         r=subprocess.run(["node","--check",str(JS)],capture_output=True,text=True,check=False)
         self.assertEqual(r.returncode,0,r.stderr)
 
+    def test_editor_otp_formats_and_permissions(self):
+        r=subprocess.run(["node","tests/premium_editor_otp_test.cjs"],cwd=ROOT,
+                         capture_output=True,text=True,check=False)
+        self.assertEqual(r.returncode,0,r.stdout+r.stderr)
+
     def test_batch_qa_is_explicit_owner_attestation_and_never_auto_publish(self):
         html=self.html
         script=self.js
