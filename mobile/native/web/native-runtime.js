@@ -99,7 +99,18 @@
   const account=root.document.getElementById('account');
   if(account?.classList.contains('hidden'))return;
   if(!controller||!session()||root.document.visibilityState==='hidden'||root.navigator.onLine===false||checking||Date.now()-lastCheck<110000)return;
-  checking=true;lastCheck=Date.now();
+  // A WebView navigation creates a new JS context. Share only the timestamp
+  // and opaque auth revision, never receipts or entitlement, across pages.
+  const revision=root.VQNativeSession?.presentationRevision;
+  const key='vq_android_restore_attempt_v1',now=Date.now();
+  if(revision){
+   try{
+    const prior=JSON.parse(root.sessionStorage.getItem(key)||'null');
+    if(prior?.revision===revision&&Number.isFinite(prior.at)&&now>=prior.at&&now-prior.at<110000)return;
+    root.sessionStorage.setItem(key,JSON.stringify({revision,at:now}));
+   }catch{/* The original per-document guard remains available. */}
+  }
+  checking=true;lastCheck=now;
   try{await controller.restore();}catch{/* A background Play check never interrupts a free game or claims access. */}
   finally{checking=false;}
  }
