@@ -1,5 +1,5 @@
 {
-  "status": "internal_test_10012_published_owner_reported_free_gate_passed_remaining_acceptance_pending",
+  "status": "historical_internal_test_10012_snapshot_with_public_fulfilment_reference",
   "review_date": "2026-12-12",
   "application_id": "com.playviralquiz.mobile",
   "operator": "ROLY-POLIES PTY LTD",
@@ -131,8 +131,9 @@
       },
       "public_url_verification_note": "On 12 December the release agent opened the public account-deletion page in the browser without signing in. The account-deletion explanation, verified-account request entry and separate training-deletion instructions were visible. The integration owner also reported HTTP 200 from the deployed source. No deletion request was submitted.",
       "processing_target_days": 30,
-      "fulfilment_boundary": "The deployed intake has no Auth deletion or completion-email operation. Completion requires the Auth reference already absent and explicit operator cleanup/notification attestations. A controlled end-to-end deletion and confirmation-delivery test remains outstanding.",
-      "console_saved_answer": true
+      "fulfilment_boundary": "The deployed intake has no Auth deletion or completion-email operation. Completion requires the Auth reference already absent and explicit operator cleanup/notification attestations. Later approved isolated-fixture fulfillment, including delivered notice and normal operator completion, is documented in docs/account-deletion-fulfillment-20261212.md. The historical operational_fulfilment_tested_here flag retains the original review scope.",
+      "console_saved_answer": true,
+      "subsequent_public_fulfilment_reference": "docs/account-deletion-fulfillment-20261212.md"
     },
     "automatic_deletion_of_all_user_data_within_90_days": false,
     "independent_security_review_badge": false,
@@ -150,7 +151,8 @@
       "public_navigation_candidate": false,
       "public_navigation_live_verified_at_snapshot": true,
       "console_saved_answer": true,
-      "public_navigation_evidence": "The browser displayed the public training-data-deletion section: sign in, open My training data, explicitly confirm clearing training records, no active Premium required, and retain the account and subscription. The link targeted premium-curriculum.html#training-data; the integration owner separately verified the destination id in the deployed page."
+      "public_navigation_evidence": "The browser displayed the public training-data-deletion section: sign in, open My training data, explicitly confirm clearing training records, no active Premium required, and retain the account and subscription. The link targeted premium-curriculum.html#training-data; the integration owner separately verified the destination id in the deployed page.",
+      "subsequent_public_reset_reference": "docs/account-deletion-fulfillment-20261212.md; the approved synthetic fixture reset is separate from the original read-only gateway verification."
     },
     "saved_shares_data": false,
     "console_selected_account_creation_methods": [
@@ -399,7 +401,7 @@
   "release_gates": [
     "Keep this worksheet synchronized with the exact signed Android artifact and active Play versions, including runtime dependencies and permissions; version 10012 is now published on the existing internal testing track.",
     "Confirm provider retention and service-provider sharing assumptions, including any log exports, without inspecting private raw records.",
-    "Public deletion instructions and partial-training navigation are live and browser-verified. Verify the final signed app entry and complete real authorized deletion fulfillment/notification before claiming the full deletion process passed.",
+    "Public deletion instructions and partial-training navigation are live and browser-verified. The later approved isolated-fixture reset, account/data erasure, original protected-session denial, delivered notice and normal queue completion are documented in docs/account-deletion-fulfillment-20261212.md; this is not an Android device rerun or a claim about every retained audit record.",
     "Complete Play product/base-plan registration, merchant association, server deployment/configuration and native license-tester purchase/restore/lifecycle tests. Source implementation does not prove these gates passed.",
     "The final Console Preview was reviewed and saved with nine types and both deletion URLs; changes have not been sent for review. Recheck it if final artifact data handling changes.",
     "Database, Edge and website age UI are live. Signed version 10012 is available to internal testers and 10011 is deactivated. Ordinary-account QA passed. In the 10012 retest context the user directly confirmed free state and member-training denial; that single check passed as owner-reported evidence. Full Play purchase/renewal/expiry/refund lifecycle, exact Restore execution, cold-start recovery and a real-account age declaration/consent-correction journey remain unverified."
@@ -507,7 +509,8 @@
     "internal_track_publication_performed": true,
     "data_safety_sent_for_review": false,
     "production_publication_performed": false,
-    "reviewer_login_or_private_access_proven_by_dashboard": false
+    "reviewer_login_or_private_access_proven_by_dashboard": false,
+    "historical_snapshot": true
   },
   "android_navigation_presentation_change": {
     "review_date": "2026-12-12",
@@ -546,7 +549,8 @@
     "cache_fields_sent_off_device": false,
     "data_safety_treatment": "These particular cache fields are processed only on the device and do not by themselves add an off-device collected data type. Existing authentication, membership and billing requests remain covered by their current disclosures.",
     "retention_boundary": "The time limits restrict reuse, not physical deletion at an exact deadline. Stale entries can remain in sessionStorage until overwritten, explicitly invalidated or the WebView page session ends.",
-    "additional_collected_data_type_for_these_local_cache_records": false
+    "additional_collected_data_type_for_these_local_cache_records": false,
+    "historical_acceptance_snapshot": true
   },
   "dashboard_observation_history": [
     {
@@ -620,7 +624,7 @@
       "record_scope": "Historical direct read-back immediately after Data safety Save and before the separately authorized internal-track release."
     }
   ],
-  "snapshot_note": "Current snapshot after the separately authorized upload and publication of signed 10012 to the existing internal testing track. Console shows Available to internal testers and Released on 12 Dec 20:32; 10011 is deactivated. The website age/partial-deletion UI is live and the nine-type Data safety form with two deletion URLs is saved, not sent for review. Production/open/closed tracks remain inactive. The user directly confirmed free state and member-training denial in the 10012 retest context; this is a single owner-reported pass without new screenshot/log evidence. Full Play purchase/renewal/expiry/refund lifecycle, exact Restore execution, cold-start recovery and a real-account saved age journey remain unverified. Global billing/device/reconciliation readiness flags are unchanged. Earlier awaiting-upload/authorization states are historical.",
+  "snapshot_note": "Historical 10012 checkpoint: after the separately authorized upload and publication of signed 10012 to the existing internal testing track. Console shows Available to internal testers and Released on 12 Dec 20:32; 10011 is deactivated. The website age/partial-deletion UI is live and the nine-type Data safety form with two deletion URLs is saved, not sent for review. Production/open/closed tracks remain inactive. The user directly confirmed free state and member-training denial in the 10012 retest context; this is a single owner-reported pass without new screenshot/log evidence. Full Play purchase/renewal/expiry/refund lifecycle, exact Restore execution, cold-start recovery and a real-account saved age journey remain unverified. Global billing/device/reconciliation readiness flags are unchanged. Earlier awaiting-upload/authorization states are historical. The later completed isolated-fixture fulfillment supersedes the corresponding pending-deletion state; see docs/account-deletion-fulfillment-20261212.md. Other observations here retain their original snapshot scope.",
   "age_declaration_change": {
     "status": "backend_and_website_deployed_console_saved_internal_play_10012_published_age_acceptance_pending",
     "date_of_birth_collected": false,
@@ -672,7 +676,7 @@
       "Verify a real-account age declaration and unknown/teen opt-in refusal, explicit adult opt-in, correction and withdrawal",
       "Verify account switching with declared-age/consent changes and cold-start behavior on the signed Play-installed candidate",
       "Record authorized Play-installed device purchase/refund and post-revocation restoration evidence; internal-track publication and the ordinary-account QA run do not exercise these flows.",
-      "Complete authorized actual deletion fulfillment and completion-notification acceptance"
+      "Historical pending fulfillment is superseded by the completed isolated-fixture acceptance in docs/account-deletion-fulfillment-20261212.md."
     ],
     "console_form_saved": true,
     "console_form_sent_for_review": false,
@@ -684,7 +688,8 @@
     "historical_10011_contains_age_form": false,
     "released_10012_contains_age_form": true,
     "active_internal_play_version_code": 10012,
-    "play_age_ui_rollout_scope": "Existing internal testing track only; production, open and closed testing remain inactive."
+    "play_age_ui_rollout_scope": "Existing internal testing track only; production, open and closed testing remain inactive.",
+    "historical_acceptance_snapshot": true
   },
   "checkpoint_history": [
     {
@@ -863,7 +868,8 @@
       "device_tests_passed": false,
       "reconciliation_ready": false,
       "flags_changed_by_this_release": false
-    }
+    },
+    "historical_snapshot": true
   },
   "current_ios_evidence": {
     "source_sha": "4be5866ee9a7d703fd2e50c996ca713d2e60af88",
@@ -887,5 +893,6 @@
     "screenshot_run_used_as_passing_evidence": false,
     "ios_upload_performed": false,
     "historical_boundary": "Earlier PR 202 iOS successes remain historical and do not establish this round's simulator UI acceptance."
-  }
+  },
+  "snapshot_scope": "The 10012 release and original review-specific fields are historical. Later completed fixture fulfillment is already documented in docs/account-deletion-fulfillment-20261212.md. This consistency update adds no new release or account observation."
 }
