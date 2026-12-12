@@ -254,8 +254,10 @@ public class ViralQuizSmokeTest {
             " && (" + ready + ")");
         assertEquals("\"https://localhost\"", evaluate("location.origin"));
         assertEquals("true", evaluate("VQNative.session()===null"));
-        assertEquals("true", evaluate("document.documentElement.scrollWidth<=document.documentElement.clientWidth"));
         awaitVisualFrame();
+        assertEquals("Page overflow " + page + " / " + locale + ": " +
+            evaluate("JSON.stringify({width:document.documentElement.clientWidth,documentWidth:document.documentElement.scrollWidth})"),
+            "true", evaluate("document.documentElement.scrollWidth<=document.documentElement.clientWidth"));
     }
 
     private void assertNativeTabs(String active, String locale) throws Exception {
@@ -500,6 +502,97 @@ public class ViralQuizSmokeTest {
         }
     }
 
+    @Test public void publicRoutesRemainReadableAndReachableWithLargeText() throws Exception {
+        openPage("index.html", "en", "window.VQNativeMemberState?.read().status==='signed-out'");
+        double originalCssWidth = Double.parseDouble(evaluate("document.documentElement.clientWidth"));
+        AtomicReference<int[]> previous = new AtomicReference<>();
+        JSONArray evidence = new JSONArray();
+        instrumentation.runOnMainSync(() -> {
+            WebView view = activity.getBridge().getWebView();
+            ViewGroup.LayoutParams layout = view.getLayoutParams();
+            previous.set(new int[]{layout.width, view.getSettings().getTextZoom()});
+            layout.width = (int) Math.round(view.getWidth() * 320.0 / originalCssWidth);
+            view.setLayoutParams(layout);
+            view.getSettings().setTextZoom(200);
+            view.requestLayout();
+        });
+        String[][] routes = {
+            {"free-library.html", "!!document.querySelector('#category-list:not([hidden])')"},
+            {"about.html", "!!document.querySelector('main')"},
+            {"contact.html", "!!document.querySelector('main')"},
+            {"privacy.html", "!!document.querySelector('main')"},
+            {"offline.html", "!!document.querySelector('main')"},
+            {"password-reset.html", "!!document.querySelector('#reset-request:not([hidden])')"},
+            {"plans.html", "!!document.querySelector('#native-plan-preview:not([hidden])') && document.querySelector('#native-purchase').hidden"},
+            {"account-deletion.html", "!!document.querySelector('#deletion-signin:not([hidden])')"},
+            {"premium-curriculum.html", "document.querySelectorAll('#training-tracks button').length===6"}
+        };
+        try {
+            assertEventually("Math.abs(document.documentElement.clientWidth-320)<=1.5");
+            for (String locale : LOCALES) {
+                for (String[] route : routes) {
+                    boolean isolatedRecovery = "password-reset.html".equals(route[0]);
+                    if (isolatedRecovery) {
+                        // Recovery intentionally has no ordinary account runtime.
+                        // Verify that isolation instead of injecting a session bridge.
+                        instrumentation.runOnMainSync(() -> activity.getBridge().getWebView().loadUrl(
+                            "https://localhost/password-reset.html?lang=" + locale));
+                        assertEventually("location.pathname==='/password-reset.html' && " +
+                            "new URLSearchParams(location.search).get('lang')==='" + locale + "' && " +
+                            "document.documentElement.dataset.localeReady==='true' && document.documentElement.lang==='" + locale + "' && " +
+                            "typeof window.VQNative==='undefined' && typeof window.VQNativeSession==='undefined' && " +
+                            "!!document.querySelector('h1') && (" + route[1] + ")");
+                        awaitVisualFrame();
+                    } else openPage(route[0], locale, route[1]);
+                    if ("premium-curriculum.html".equals(route[0])) {
+                        evaluate("document.querySelector('#training-tracks button').click();true");
+                        assertEventually("!!document.querySelector('#training-workspace:not([hidden]) .workspace-heading button')");
+                    }
+                    assertEventually("(function(){var bar=document.querySelector('#native-tabbar'),main=document.querySelector('main');" +
+                        "return !bar || !!main && Math.abs(parseFloat(getComputedStyle(main).getPropertyValue('--native-tabbar-height'))-Math.ceil(bar.getBoundingClientRect().height))<=1;})()");
+                    JSONObject geometry = new JSONObject(evaluate("(function(){var errors=[],width=document.documentElement.clientWidth;" +
+                        "if(document.documentElement.scrollWidth>width+1)errors.push('page-overflow');" +
+                        "Array.from(document.querySelectorAll('main h1,main h2,main h3,main p,main button,main input,main select,main summary,main .category b,main .category span')).forEach(function(el){" +
+                        "if(!el.getClientRects().length)return;var r=el.getBoundingClientRect();" +
+                        "if(r.left < -1 || r.right > width+1)errors.push((el.id||el.tagName)+':outside-viewport');" +
+                        "if(el.tagName!=='INPUT' && el.tagName!=='SELECT' && el.scrollWidth>el.clientWidth+2)errors.push((el.id||el.tagName)+':clipped-content');});" +
+                        "return {ok:errors.length===0,errors:errors,width:width,documentWidth:document.documentElement.scrollWidth,sessionAbsent:" +
+                        (isolatedRecovery ? "typeof window.VQNative==='undefined' && typeof window.VQNativeSession==='undefined'" : "VQNative.session()===null") + "};})()"));
+                    geometry.put("page", route[0]); geometry.put("locale", locale);
+                    geometry.put("textZoomPercent", 200); evidence.put(geometry);
+                    assertTrue("Public reflow " + route[0] + " / " + locale + ": " + geometry, geometry.getBoolean("ok"));
+                    assertTrue(geometry.getBoolean("sessionAbsent"));
+                    // The course page enables smooth scrolling. Inspect its final
+                    // position, rather than an intermediate animation frame.
+                    evaluate("scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'});true");
+                    awaitVisualFrame();
+                    JSONObject bottom = new JSONObject(evaluate("(function(){var bar=document.querySelector('#native-tabbar'),links=Array.from(document.querySelectorAll('main a,main button')).filter(function(el){return el.getClientRects().length>0;});" +
+                        "var last=links[links.length-1],r=last?.getBoundingClientRect(),b=bar?.getBoundingClientRect();" +
+                        "return {applicable:!!r&&!!b,ok:!r||!b||r.bottom<=b.top+1,lastBottom:r?.bottom||null,barTop:b?.top||null};})()"));
+                    geometry.put("bottomReachability", bottom);
+                    assertTrue("Bottom control hidden " + route[0] + " / " + locale + ": " + bottom, bottom.getBoolean("ok"));
+                    if ("en".equals(locale) || "de".equals(locale)) {
+                        capture("public-reflow-" + route[0].replace(".html", "") + "-" + locale + "-320css-200text-bottom.png");
+                    }
+                }
+            }
+        } finally {
+            JSONObject report = new JSONObject(); report.put("cases", evidence);
+            report.put("actualAndroidWebView", true); report.put("authenticatedSession", false);
+            report.put("paymentOrMembershipAcceptance", false);
+            try (FileOutputStream file = new FileOutputStream(new File(activity.getExternalFilesDir(null), "public-reflow-evidence.json"))) {
+                file.write(report.toString(2).getBytes("UTF-8"));
+            }
+            instrumentation.runOnMainSync(() -> {
+                WebView view = activity.getBridge().getWebView();
+                ViewGroup.LayoutParams layout = view.getLayoutParams();
+                layout.width = previous.get()[0]; view.setLayoutParams(layout);
+                view.getSettings().setTextZoom(previous.get()[1]); view.requestLayout();
+            });
+            awaitVisualFrame();
+        }
+    }
+
     @Test public void memberPresentationKeepsAccountActionsVisibleAndReplacesPlanUpsell() throws Exception {
         for (String locale : new String[]{"en", "zh-CN"}) {
             openPage("member-login.html", locale, "window.VQNativeMemberState?.read().status==='signed-out' && !!document.querySelector('#account')");
@@ -528,15 +621,24 @@ public class ViralQuizSmokeTest {
             memberPresentationFixture("signed-out");
             assertEquals("true", evaluate("!document.body.classList.contains('native-member') && !document.querySelector('#native-account-member-actions')?.getClientRects().length && VQNative.session()===null"));
 
-            openPage("plans.html", locale, "window.VQNativeMemberState?.read().status==='signed-out'");
+            openPage("plans.html", locale, "window.VQNativeMemberState?.read().status==='signed-out' && " +
+                "document.querySelector('#native-billing-status')?.textContent===VQNative.message('signIn') && " +
+                "!!document.querySelector('#native-plan-preview')?.getClientRects().length");
+            assertEquals("Signed-out plan preview / " + locale, "true", evaluate(
+                "document.querySelector('#native-purchase').hidden && document.querySelector('#native-purchase').disabled && VQNative.session()===null"));
             for (String status : new String[]{"active", "checking", "unavailable"}) {
                 memberPresentationFixture(status);
-                assertEquals("true", evaluate("(function(){return ['.native-plan-heading','.native-benefits','#native-plan-preview','#native-offer-section'].every(function(selector){" +
+                assertEquals("Plan visibility / " + locale + " / " + status + ": " +
+                    evaluate("JSON.stringify({visible:['.native-plan-heading','.native-benefits','#native-plan-preview','#native-offer-section'].filter(function(selector){" +
+                        "return !!document.querySelector(selector)?.getClientRects().length;}),width:document.documentElement.clientWidth,documentWidth:document.documentElement.scrollWidth})"),
+                    "true", evaluate("(function(){return ['.native-plan-heading','.native-benefits','#native-plan-preview','#native-offer-section'].every(function(selector){" +
                     "return !document.querySelector(selector)?.getClientRects().length;}) && VQNative.session()===null && " +
                     "document.documentElement.scrollWidth<=document.documentElement.clientWidth;})()"));
             }
             memberPresentationFixture("free");
-            assertEquals("true", evaluate("!!document.querySelector('.native-plan-heading')?.getClientRects().length && VQNative.session()===null"));
+            assertEquals("Free plan preview / " + locale, "true", evaluate("!!document.querySelector('.native-plan-heading')?.getClientRects().length && " +
+                "!!document.querySelector('#native-plan-preview')?.getClientRects().length && " +
+                "document.querySelector('#native-purchase').hidden && document.querySelector('#native-purchase').disabled && VQNative.session()===null"));
         }
     }
 

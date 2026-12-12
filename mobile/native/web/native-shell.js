@@ -6,7 +6,7 @@
  const text=key=>root.VQLocale?.message('nativeShell.'+key)||root.VQNativeShellCopy?.en?.[key]||key;
  const link=value=>root.VQNative?.link(value)||value;
  const memberStates=['signed-out','checking','active','free','unavailable'];
- let memberStatus='signed-out',updateAccount=()=>{};
+ let memberStatus='signed-out',updateAccount=()=>{},queueTabbarMeasure=()=>{};
  function readMemberStatus(){
   try{const status=root.VQNativeMemberState?.read()?.status;return memberStates.includes(status)?status:'unavailable';}catch{return 'unavailable';}
  }
@@ -63,6 +63,36 @@
   const bar=doc.createElement('nav');bar.id='native-tabbar';bar.className='native-tabbar';bar.setAttribute('aria-label',text('navigation'));
   for(const [key,path] of [['home','index.html'],['premium','plans.html'],['account','member-login.html']])bar.append(makeTab(key,path));
   doc.body.append(bar);
+  watchTabbarSpace(bar);
+ }
+ function watchTabbarSpace(bar){
+  const main=doc.querySelector('body > main');if(!main)return;
+  let queued=false,lastHeight=-1;
+  const measure=()=>{
+   queued=false;
+   const height=Math.ceil(bar.getBoundingClientRect().height);
+   if(!Number.isFinite(height)||height<0||height===lastHeight)return;
+   lastHeight=height;main.style.setProperty('--native-tabbar-height',height+'px');
+  };
+  const schedule=()=>{
+   if(queued)return;queued=true;
+   if(typeof root.requestAnimationFrame==='function')root.requestAnimationFrame(measure);
+   else root.setTimeout(measure,0);
+  };
+  queueTabbarMeasure=schedule;
+  if(typeof root.ResizeObserver==='function')new root.ResizeObserver(schedule).observe(bar);
+  // Text/locale changes and explicit font styles also work on older WebViews.
+  // The measured property lives on main, outside these observed attributes.
+  if(typeof root.MutationObserver==='function'){
+   new root.MutationObserver(schedule).observe(bar,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class','style','hidden']});
+   new root.MutationObserver(schedule).observe(doc.body,{attributes:true,attributeFilter:['class','style','data-native-screen']});
+   new root.MutationObserver(schedule).observe(doc.documentElement,{attributes:true,attributeFilter:['class','style','lang']});
+  }
+  for(const event of ['resize','orientationchange','pageshow'])root.addEventListener(event,schedule);
+  root.visualViewport?.addEventListener?.('resize',schedule);
+  doc.addEventListener('visibilitychange',()=>{if(!doc.hidden)schedule();});
+  doc.fonts?.ready?.then(schedule,()=>{});doc.fonts?.addEventListener?.('loadingdone',schedule);
+  schedule();
  }
  function updateTabs(){
   const bar=doc.getElementById('native-tabbar');if(!bar)return;
@@ -78,6 +108,7 @@
    const current=new URL(item.href,root.location.href).pathname===root.location.pathname;
    if(current)item.setAttribute('aria-current','page');else item.removeAttribute('aria-current');
   }
+  queueTabbarMeasure();
  }
  function mountMemberStatus(){
   const header=doc.querySelector('.native-shell-header');if(!header)return;

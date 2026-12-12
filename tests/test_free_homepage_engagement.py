@@ -99,10 +99,18 @@ class FreeHomepageEngagementTests(unittest.TestCase):
         self.assertIn('text-wrap:balance', SOURCE)
         self.assertIn('@media(max-width:440px)', SOURCE)
         self.assertIn('.grid{grid-template-columns:1fr', SOURCE)
-        self.assertIn('.answers button{line-height:1.5;overflow-wrap:break-word', SOURCE)
+        self.assertIn('.answers button{line-height:1.5;overflow-wrap:anywhere', SOURCE)
         self.assertNotIn('white-space:nowrap}.answers', SOURCE)
         for phrase in ('五题全对？敢试吗？', '满分？没那么容易。', '你怕哪一关？'):
             self.assertIn(phrase, SOURCE)
+
+    def test_result_navigation_preserves_score_and_keyboard_focus(self):
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("Node is not installed on this runner")
+        check = subprocess.run([node, "tests/public_game_navigation_test.cjs"],
+                               cwd=ROOT, capture_output=True, text=True)
+        self.assertEqual(check.returncode, 0, check.stderr)
 
     def test_inline_javascript_parses(self):
         scripts = re.findall(r"<script(?:\s[^>]*)?>(.*?)</script>",

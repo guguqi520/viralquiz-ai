@@ -321,5 +321,6 @@ byId("more").addEventListener("click",()=>deal());
 byId("return").addEventListener("click",()=>{stopClock();show("result",false);status(tx("another"));byId("page-heading").focus?.()});
 document.querySelectorAll(".round-size").forEach(b=>b.addEventListener("click",()=>setRound(Number(b.dataset.count))));
 if(typeof VQLocale!=="undefined")translate();
+status(tx("loading"));
 load();
 })();

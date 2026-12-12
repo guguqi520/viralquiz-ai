@@ -6,6 +6,13 @@ isolated contracts,
 the ordinary-account Android workflow, and destructive disposable-account
 acceptance. Adding a test to source does not mean its device run passed.
 
+The later, separately approved disposable-account fulfillment is now complete:
+nonempty synthetic training reset, exact permanent account deletion, original
+protected-session denial, delivered completion notice and normal queue completion.
+See [the live fulfillment record](account-deletion-fulfillment-20261212.md).
+Earlier pending/zero-row snapshots below remain historical evidence, not the
+current status of that fixture. The Android acceptance scope is unchanged.
+
 ## What the normal-account workflow now checks
 
 Run **Android normal-account acceptance (manual)** on `main`, using the existing

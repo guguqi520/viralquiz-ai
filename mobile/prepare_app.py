@@ -182,10 +182,20 @@ def prepare(destination: Path | None = None, *, native_shell: bool = True) -> di
         'native authoritative membership recovery'), encoding='utf-8')
     # Shared result URLs must point to a public game, never https://localhost.
     main = destination/"index.html"
-    main.write_text(replace_once(main.read_text(),
+    main_source = replace_once(main.read_text(),
         'function link(){let u=new URL(location.href);',
         'function link(){let u=new URL("https://playviralquiz.com/");',
-        'native public result link'), encoding='utf-8')
+        'native public result link')
+    main_source = replace_once(main_source,
+        'async function shareExtra(){const u=new URL(location.href);',
+        'async function shareExtra(){const u=new URL("https://playviralquiz.com/");',
+        'native public extra-game share link')
+    main.write_text(main_source, encoding='utf-8')
+    social = destination/"social.js"
+    social.write_text(replace_once(social.read_text(),
+        'function sUrl(card){let u=new URL(location.href);',
+        'function sUrl(card){let u=new URL("https://playviralquiz.com/");',
+        'native public social-question share link'), encoding='utf-8')
     for page in destination.glob('*.html'):
         source = page.read_text()
         page.write_text(inject_native_page(source, page.name, native_shell), encoding='utf-8')
