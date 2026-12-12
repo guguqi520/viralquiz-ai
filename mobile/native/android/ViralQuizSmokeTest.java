@@ -565,7 +565,8 @@ public class ViralQuizSmokeTest {
         assertEquals("true", evaluate("typeof window.Capacitor==='object'"));
         assertEventually("!!window.VQNativeSession && typeof VQNativeSession.ready?.then==='function'");
         evaluate("window.__vqSessionBridgeState='pending';" +
-            "Promise.all([VQNativeSession.ready,Capacitor.registerPlugin('ViralQuizSession').load()]).then(function(values){" +
+            "var sessionPlugin=Capacitor.registerPlugin?.('ViralQuizSession')||Capacitor.Plugins?.ViralQuizSession;" +
+            "Promise.all([VQNativeSession.ready,sessionPlugin.load()]).then(function(values){" +
             "var saved=values[1];window.__vqSessionBridgeState=(saved.session===null && typeof saved.revision==='string' && " +
             "saved.revision.length===36 && VQNative.session()===null)?'ready':'invalid';" +
             "},function(){window.__vqSessionBridgeState='failed';});true");

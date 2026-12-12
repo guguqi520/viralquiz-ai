@@ -16,6 +16,17 @@ public final class ViralQuizSessionPlugin extends Plugin {
         store = new ViralQuizSessionStore(getContext());
     }
 
+    private void resolve(PluginCall call, JSObject result) {
+        // Capacitor installs the current page's reply proxy after dispatching
+        // plugin work. Deliver only after that main-thread listener returns;
+        // an immediate empty-store result must not reach the previous page.
+        getBridge().executeOnMainThread(() -> call.resolve(result));
+    }
+
+    private void reject(PluginCall call, String code) {
+        getBridge().executeOnMainThread(() -> call.reject(code));
+    }
+
     @PluginMethod public void load(PluginCall call) {
         try {
             ViralQuizSessionStore.Snapshot snapshot = store.load();
@@ -28,11 +39,11 @@ public final class ViralQuizSessionPlugin extends Plugin {
                 session.put("refresh", snapshot.session.refresh);
                 result.put("session", session);
             }
-            call.resolve(result);
+            resolve(call, result);
         } catch (ViralQuizSessionStore.StoreException error) {
-            call.reject(error.code);
+            reject(call, error.code);
         } catch (Exception error) {
-            call.reject("session_storage_unavailable");
+            reject(call, "session_storage_unavailable");
         }
     }
 
@@ -40,7 +51,7 @@ public final class ViralQuizSessionPlugin extends Plugin {
         if (!(call.getData().opt("token") instanceof String)
                 || !(call.getData().opt("refresh") instanceof String)
                 || !(call.getData().opt("expectedRevision") instanceof String)) {
-            call.reject("session_invalid");
+            reject(call, "session_invalid");
             return;
         }
         try {
@@ -48,29 +59,29 @@ public final class ViralQuizSessionPlugin extends Plugin {
                 call.getString("expectedRevision"));
             JSObject result = new JSObject();
             result.put("revision", revision);
-            call.resolve(result);
+            resolve(call, result);
         } catch (ViralQuizSessionStore.StoreException error) {
-            call.reject(error.code);
+            reject(call, error.code);
         } catch (Exception error) {
-            call.reject("session_storage_unavailable");
+            reject(call, "session_storage_unavailable");
         }
     }
 
     @PluginMethod public void clear(PluginCall call) {
         if (call.getData().has("expectedRevision")
                 && !(call.getData().opt("expectedRevision") instanceof String)) {
-            call.reject("session_conflict");
+            reject(call, "session_conflict");
             return;
         }
         try {
             String revision = store.clear(call.getString("expectedRevision"));
             JSObject result = new JSObject();
             result.put("revision", revision);
-            call.resolve(result);
+            resolve(call, result);
         } catch (ViralQuizSessionStore.StoreException error) {
-            call.reject(error.code);
+            reject(call, error.code);
         } catch (Exception error) {
-            call.reject("session_storage_unavailable");
+            reject(call, "session_storage_unavailable");
         }
     }
 }
