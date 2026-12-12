@@ -5,16 +5,40 @@ launch notes. Historical screenshot times follow their supplied labels. It is a
 status record, not permission to reopen a test window, charge customers, or
 publish another build.
 
+## Current internal testing release
+
+The separately authorized **10012** upload and **Save / Publish** steps are
+complete. The release owner reported the final Console read-back:
+
+| Field | Final Console result |
+| --- | --- |
+| Version | `10012` / `1.0.0-license-test` |
+| Release name | `10012 - Membership and account fixes` |
+| Track | Existing internal testing track |
+| Availability | **Available to internal testers** |
+| Release time displayed | **Released on 12 Dec 20:32** |
+| Previous version | `10011` — **Deactivated** |
+| Localized release notes | **7 of 7** |
+| Dashboard | **Internal testing: Active**, **Not reviewed** |
+| Other tracks | **Production, Open testing and Closed testing: Inactive** |
+
+The release reused the verified AAB recorded below. Its source-file SHA-256 was
+unchanged before and after upload. Tester settings, prices, the billing test
+window and production settings were not changed. This is internal availability;
+it does not establish a Play-device installation, purchase/refund or cold-start
+recovery result.
+
 ## Play Console declarations
 
-The latest live Console operation completed the final **Data safety Save** after
-the matching website was deployed. The expanded Preview showed **nine data
-types**, including **Personal info / Other info**, and both the account-deletion
+Before the internal release, the live Console operation completed the final
+**Data safety Save** after the matching website was deployed. The Preview showed
+**nine data types**, including **Personal info / Other info**, and both the account-deletion
 URL and the separate training-data-deletion URL. The page and modal confirmed
 that the change was saved; the agent chose **Not now** at the prompt to visit
 Publishing overview. Nothing was sent for review.
 
-The subsequent dashboard showed **Production: Inactive** and **Draft app**.
+The immediate post-save, pre-release dashboard showed **Production: Inactive**
+and **Draft app**.
 The previous **Set up your app** task card had disappeared, leaving the
 **Release your app** section. Both accessibility text and a screenshot confirmed
 this view. It did **not** display a literal `12/12` count; that number must not be
@@ -172,9 +196,11 @@ personalized questions, marketing sender or independent age verification is
 claimed. A real-account saved age declaration and consent/correction journey
 remain outstanding.
 
-Active Play build **10011 does not contain the age UI**. The new **10012**
-candidate contains it and is built and signed, but has **not been uploaded**.
-The website and active Play package must not be described as the same rollout.
+At the earlier documentation handoff, the website age UI was live while active
+Play build **10011** lacked it and signed **10012** was awaiting upload. That
+state is now historical: **10012**, containing the age UI, is available on the
+existing internal testing track, and **10011 is deactivated**. No real-account
+saved age journey or production-track rollout is established by that publication.
 Deployment and acceptance evidence is recorded in
 [the age-preferences deployment record](age-preferences-deployment-20261212.md).
 
@@ -197,9 +223,9 @@ Android paragraph and then passed with the adaptation; the existing public
 assets/custom-scheme packaging test also passed. This is local packaging
 verification, not a new simulator or authenticated-device result.
 
-## Next release evidence
+## Signed 10012 and internal release evidence
 
-The final **10012** candidate has been signed using the existing upload
+The released **10012** build was signed using the existing upload
 certificate and passed strict signature verification, as reported by the
 integration owner. Its evidence is:
 
@@ -210,7 +236,8 @@ integration owner. Its evidence is:
 | Signed AAB SHA-256 | `b4cec57e2edcc7eb78a7d956b8f997e66f139c3ff8657b7e310d60502910f5c5` |
 | Upload certificate SHA-256 | `51d921758b9e1be35e8b853f765664b856917e317a0aaf0947ccd633343a92fe` |
 | Content preservation | All 478 non-signature archive entries remained byte-identical to the unsigned build |
-| Play upload | Not performed |
+| Play upload and internal publication | Complete; available to internal testers |
+| Upload source AAB before/after SHA-256 | Both match the signed AAB digest above |
 
 The certificate was matched to the 10011 baseline. No private key, password or
 backup location is included here. The manual GitHub signing workflow was not
@@ -218,10 +245,24 @@ used in this round. Signing and ordinary-account QA do not establish Play
 installation, cold-start recovery, post-refund restoration or real billing
 acceptance; those still require their own observed evidence.
 
-The user's earlier approval covered build **10011** on the existing internal
-test track. The user has now separately approved uploading and releasing
-**10012 to that existing internal testing track**. Approval is recorded here;
-the upload/release result is not yet evidenced at this documentation handoff.
-The verified candidate is ready for that distinct step in `mobile/README.md`.
-This authorization does not cover production charging or a production store
-release, and it does not mean the Play Data safety changes were sent for review.
+The user's earlier approval covered **10011**. The later explicit approval for
+**10012 on the existing internal testing track** authorized the upload and
+publication now recorded above. The previous documentation's awaiting-upload
+state is historical. This action did not send Data safety changes for review,
+enable production charging or publish to the production track.
+
+After publication, the integration owner performed a fresh read-only check of
+the **Google Play billing** controls:
+
+| Control | Post-release value |
+| --- | --- |
+| `production_enabled` | `false` |
+| `test_intake_enabled` | `false` |
+| `test_access_enabled` | `false` |
+| `worker_enabled` | `true` |
+| `billing_tests_passed` | `false` |
+| `device_tests_passed` | `false` |
+| `reconciliation_ready` | `false` |
+
+These are Google Play controls. Internal-track publication did not change them
+or convert the ordinary-account QA result into Play billing/device acceptance.

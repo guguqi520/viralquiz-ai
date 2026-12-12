@@ -1,12 +1,12 @@
 {
-  "status": "backend_and_website_live_console_saved_signed_10012_qa_passed_play_upload_and_age_acceptance_pending",
+  "status": "internal_test_10012_published_website_and_console_current_device_billing_and_age_acceptance_pending",
   "review_date": "2026-12-12",
   "application_id": "com.playviralquiz.mobile",
   "operator": "ROLY-POLIES PTY LTD",
   "support_email": "viralquizai@gmail.com",
-  "profile": "full_native_google_play_billing_release_candidate",
+  "profile": "native_google_play_billing_internal_test_release_10012",
   "not_a_completed_console_form": false,
-  "scope": "Reviewed declarations saved in Play Console for the website and Android release candidate. Saving the form is distinct from sending changes for review, uploading version 10012 or enabling production purchases. Reconcile the exact signed artifact and all active Play versions before release.",
+  "scope": "Reviewed declarations saved in Play Console, matching the deployed website and signed Android 10012 release on the existing internal testing track. The separately authorized upload and internal publication are complete. Data safety changes were not sent for review; production, open and closed testing remain inactive. Play availability does not establish a physical-device installation, purchase/refund, cold-start recovery or saved age journey.",
   "official_sources": {
     "google_data_safety": "https://support.google.com/googleplay/android-developer/answer/10787469?hl=en",
     "android_data_use": "https://developer.android.com/privacy-and-security/declare-data-use",
@@ -207,7 +207,7 @@
         "Advertising or marketing",
         "Fraud prevention, security, and compliance"
       ],
-      "data_and_evidence": "The deployed website and version 10012 candidate send a coarse self-declared age band after verified email authentication. The private profile holds age_band, age_declared_at, age_policy_version and marketing_age_paused_at; policy changes can create restricted consent history. Database, Edge and website deployment are verified. No real-account age write is claimed; active Play version 10011 does not contain the age form.",
+      "data_and_evidence": "The deployed website and internally released Android 10012 contain the coarse self-declared age-band flow after verified email authentication. The private profile holds age_band, age_declared_at, age_policy_version and marketing_age_paused_at; policy changes can create restricted consent history. Database, Edge, website deployment and internal release are verified. No real-account age write is claimed. The older 10011 package lacked this form and is now deactivated.",
       "purpose_limits": "Used for account age declarations and age-based eligibility for optional marketing consent. Advertising or marketing is the reviewed classification of that eligibility control, not evidence of a sender, campaign, age-targeted ads or recommendations. Security/compliance describes the product privacy policy guard, not independent age verification or a conclusion about every jurisdiction. The band is not a birthday, identity document, analytics segment or personalized-question input. Adult status alone never opts the player in.",
       "required_rationale": "The deployed new email-code flow requires a permitted age-group choice. Existing password accounts can retain unknown age, but not all users can avoid collection, so the saved declaration is Required.",
       "candidate_frontend_deployment_pending_at_snapshot": false,
@@ -397,12 +397,12 @@
     "android_navigation_records": "Presentation is reusable for at most five minutes and automatic-restore timestamps for 110 seconds, only for the same native session revision. These are freshness limits, not exact deletion deadlines. The short-lived records belong to the WebView page session; credential sign-out and server account deletion remain separate operations."
   },
   "release_gates": [
-    "Reconcile this worksheet against the exact signed Android artifact and all active Play variants, including final runtime dependencies and merged permissions.",
+    "Keep this worksheet synchronized with the exact signed Android artifact and active Play versions, including runtime dependencies and permissions; version 10012 is now published on the existing internal testing track.",
     "Confirm provider retention and service-provider sharing assumptions, including any log exports, without inspecting private raw records.",
     "Public deletion instructions and partial-training navigation are live and browser-verified. Verify the final signed app entry and complete real authorized deletion fulfillment/notification before claiming the full deletion process passed.",
     "Complete Play product/base-plan registration, merchant association, server deployment/configuration and native license-tester purchase/restore/lifecycle tests. Source implementation does not prove these gates passed.",
     "The final Console Preview was reviewed and saved with nine types and both deletion URLs; changes have not been sent for review. Recheck it if final artifact data handling changes.",
-    "Database, Edge and matching website age UI are live. Version 10012 is built, signed and strictly verified; ordinary-account QA passed, but it is not uploaded and active Play 10011 has no age UI. A real-account age declaration and consent/correction journey remain untested."
+    "Database, Edge and website age UI are live. Signed version 10012 is available to internal testers and 10011 is deactivated. Ordinary-account QA passed, but Play-installed device purchase/refund, cold-start recovery and a real-account age declaration/consent-correction journey remain untested."
   ],
   "console_state_reported_by_release_owner_agent": {
     "ads": "No ads saved",
@@ -493,28 +493,25 @@
   },
   "current_dashboard_observation_reported_by_release_owner": {
     "observed_on": "2026-12-12",
-    "source": "Direct browser accessibility and screenshot read-back after the final Data safety Save and Not now prompt dismissal.",
-    "setup_tasks_card_visible": false,
-    "numeric_setup_completion_count_displayed": false,
-    "setup_steps_complete": null,
-    "previous_displayed_setup_count": "11 of 12 before the Data safety save; retained in dashboard_observation_history.",
-    "remaining_setup_tasks_displayed": [],
-    "next_visible_section": "Release your app",
-    "interpretation": "The last outstanding declaration was saved and the Set up your app task card disappeared. Do not report that the page displayed 12/12; no numeric count was present in this final view.",
-    "target_audience": [
-      "13-15",
-      "16-17",
-      "18 and over"
-    ],
-    "trader_status": "Previously saved existing Yes retained; optional Terms URL remained blank. No company profile details changed.",
+    "source": "Release owner reported the final live Console read-back after the authorized 10012 upload, Save and Publish steps.",
+    "internal_testing": "Active",
+    "app_review_status": "Not reviewed",
     "production": "Inactive",
-    "app_status": "Draft app",
-    "review_or_production_submission_performed_by_this_refresh": false,
+    "open_testing": "Inactive",
+    "closed_testing": "Inactive",
+    "active_internal_version_code": 10012,
+    "active_internal_release_status": "Available to internal testers",
+    "previous_version_code": 10011,
+    "previous_version_status": "Deactivated",
+    "data_safety_final_save_observation": "The preceding direct Data safety Save read-back remains in dashboard_observation_history: the setup card disappeared and no numeric 12/12 label was displayed.",
+    "internal_track_publication_performed": true,
+    "data_safety_sent_for_review": false,
+    "production_publication_performed": false,
     "reviewer_login_or_private_access_proven_by_dashboard": false
   },
   "android_navigation_presentation_change": {
     "review_date": "2026-12-12",
-    "status": "signed_10012_candidate_verified_pending_play_and_cold_start_acceptance",
+    "status": "signed_10012_internal_release_published_pending_play_device_and_cold_start_acceptance",
     "purpose": "Reduce repeated member labels and automatic receipt queries during same-session navigation.",
     "storage": "App WebView sessionStorage, separate from the encrypted native credential store.",
     "membership_presentation": {
@@ -599,18 +596,38 @@
       "review_or_production_submission_performed_by_this_refresh": false,
       "reviewer_login_or_private_access_proven_by_dashboard": false,
       "record_scope": "Historical read-back before the final Data safety save; the 11/12 count was visible at that stage."
+    },
+    {
+      "observed_on": "2026-12-12",
+      "source": "Direct browser accessibility and screenshot read-back after the final Data safety Save and Not now prompt dismissal.",
+      "setup_tasks_card_visible": false,
+      "numeric_setup_completion_count_displayed": false,
+      "setup_steps_complete": null,
+      "previous_displayed_setup_count": "11 of 12 before the Data safety save; retained in dashboard_observation_history.",
+      "remaining_setup_tasks_displayed": [],
+      "next_visible_section": "Release your app",
+      "interpretation": "The last outstanding declaration was saved and the Set up your app task card disappeared. Do not report that the page displayed 12/12; no numeric count was present in this final view.",
+      "target_audience": [
+        "13-15",
+        "16-17",
+        "18 and over"
+      ],
+      "trader_status": "Previously saved existing Yes retained; optional Terms URL remained blank. No company profile details changed.",
+      "production": "Inactive",
+      "app_status": "Draft app",
+      "review_or_production_submission_performed_by_this_refresh": false,
+      "reviewer_login_or_private_access_proven_by_dashboard": false,
+      "record_scope": "Historical direct read-back immediately after Data safety Save and before the separately authorized internal-track release."
     }
   ],
-  "snapshot_note": "Current snapshot after website deployment from main 805e328, final Data safety Save, verified 10012 signing and successful ordinary-account Android QA. The Console has nine declared types and two deletion URLs; changes have not been sent for review. The website age/partial-deletion UI is live, active Play 10011 has no age form, and signed 10012 has not been uploaded. Real-account age-declaration acceptance remains pending. Earlier screenshot, draft and intermediate rollout observations are preserved as history.",
+  "snapshot_note": "Current snapshot after the separately authorized upload and publication of signed 10012 to the existing internal testing track. Console shows Available to internal testers and Released on 12 Dec 20:32; 10011 is deactivated. The website age/partial-deletion UI is live and the nine-type Data safety form with two deletion URLs is saved, not sent for review. Production/open/closed tracks remain inactive. Play-device purchase/refund, cold-start recovery and a real-account saved age journey remain unverified. Earlier awaiting-upload/authorization states are historical.",
   "age_declaration_change": {
-    "status": "backend_and_website_deployed_console_saved_signed_10012_qa_passed_play_rollout_pending",
+    "status": "backend_and_website_deployed_console_saved_internal_play_10012_published_age_acceptance_pending",
     "date_of_birth_collected": false,
     "identity_document_collected": false,
     "verified_age_claimed": false,
     "under_13_handling": "The deployed website under-13 choice stops the email-code request locally and does not upload that choice or the email entered for that attempt. It is a self-declaration flow, not verified age assurance or a change to the public Supabase Auth endpoint.",
     "console_form_updated": true,
-    "candidate_data_types_array_includes_age_declaration": true,
-    "active_play_10011_contains_age_form": false,
     "backend_deployment_verified": true,
     "backend_evidence": {
       "migration_version": "20261212120606",
@@ -643,26 +660,31 @@
     "retention": "Age/profile records follow the Auth-user cascade and the existing account preference/deletion process; no age-specific exact-day deletion deadline is claimed.",
     "saved_google_category": "Personal info",
     "saved_google_type": "Other info",
-    "saved_disclosure_note": "The account-linked coarse age band and policy timestamps are declared as Other info, Collected, not Shared, not ephemeral and Required. Purposes are app functionality, account management, optional-marketing eligibility and the product privacy-policy guard. Active Play 10011 lacks this UI; website deployment and the 10012 candidate are tracked separately.",
+    "saved_disclosure_note": "The account-linked coarse age band and policy timestamps are declared as Other info, Collected, not Shared, not ephemeral and Required. Purposes are app functionality, account management, optional-marketing eligibility and the product privacy-policy guard. Website and Android 10012 internal release contain the age UI; no real-account saved age declaration is established by deployment or publication.",
     "deployment_completed": [
       "Age-policy database migration and read-back",
       "Matching authenticated Edge gateway deployment",
       "Matching website account UI and seven-language age/privacy copy",
-      "Final Play Data safety Save with nine types and partial-data deletion URL"
+      "Final Play Data safety Save with nine types and partial-data deletion URL",
+      "Separately authorized signed 10012 upload and publication to the existing internal testing track; Console read-back Available to internal testers"
     ],
     "remaining_acceptance": [
       "Verify a real-account age declaration and unknown/teen opt-in refusal, explicit adult opt-in, correction and withdrawal",
       "Verify account switching with declared-age/consent changes and cold-start behavior on the signed Play-installed candidate",
-      "Version 10012 is built, signed and verified. The user has separately authorized upload/release to the existing internal test track; the actual upload/release result is not yet evidenced at this documentation handoff.",
+      "Record authorized Play-installed device purchase/refund and post-revocation restoration evidence; internal-track publication and the ordinary-account QA run do not exercise these flows.",
       "Complete authorized actual deletion fulfillment and completion-notification acceptance"
     ],
     "console_form_saved": true,
     "console_form_sent_for_review": false,
     "website_deployment_verified": true,
-    "candidate_10012_contains_age_form": true,
-    "play_age_ui_rollout_completed": false,
+    "play_age_ui_rollout_completed": true,
     "real_account_age_declaration_end_to_end_tested": false,
-    "rollout_boundary": "The backend and public website are live. Play still serves 10011 without the new age interface. Candidate 10012 is built, signed and strictly verified but not uploaded. Ordinary-account password-login/free/non-member QA passed; a real-account saved age journey and Play purchase/refund acceptance have not been performed."
+    "rollout_boundary": "Backend and public website are live, and Android 10012 with the age interface is now available to internal testers. Version 10011 is deactivated. Ordinary-account password-login/free/non-member QA passed; publication does not prove a Play-device installation, cold-start recovery, purchase/refund or a saved age-declaration journey.",
+    "data_types_array_includes_age_declaration": true,
+    "historical_10011_contains_age_form": false,
+    "released_10012_contains_age_form": true,
+    "active_internal_play_version_code": 10012,
+    "play_age_ui_rollout_scope": "Existing internal testing track only; production, open and closed testing remain inactive."
   },
   "checkpoint_history": [
     {
@@ -688,6 +710,18 @@
       "signing_verified_complete": false,
       "normal_account_acceptance_status": "in_progress",
       "note": "Intermediate state reported by the integration owner; superseded by the completed signing and QA evidence in android_release_state_at_snapshot."
+    },
+    {
+      "stage": "signed_10012_qa_passed_and_internal_release_authorized_but_not_yet_uploaded",
+      "observed_on": "2026-12-12",
+      "status": "backend_and_website_live_console_saved_signed_10012_qa_passed_play_upload_and_age_acceptance_pending",
+      "candidate_version_code": 10012,
+      "signing_verified_complete": true,
+      "normal_account_acceptance_conclusion": "success",
+      "internal_track_upload_and_release_authorized": true,
+      "candidate_uploaded_to_play": false,
+      "active_play_version_code": 10011,
+      "note": "Historical state at documentation commit 62c8f28. The later Save and Publish plus final Console read-back now establish internal release completion."
     }
   ],
   "website_deployment_evidence": {
@@ -735,8 +769,8 @@
   },
   "android_release_state_at_snapshot": {
     "observed_on": "2026-12-12",
-    "active_play_version_code": 10011,
-    "active_play_version_has_age_ui": false,
+    "active_play_version_code": 10012,
+    "active_play_version_has_age_ui": true,
     "candidate_version_code": 10012,
     "candidate_source_sha": "805e32806991d0f3d157b8fa8a7037f33065a040",
     "candidate_has_age_ui": true,
@@ -747,7 +781,7 @@
     "license_test_purchases_compiled": true,
     "production_purchases_enabled": false,
     "signing_verified_complete": true,
-    "candidate_uploaded_to_play": false,
+    "candidate_uploaded_to_play": true,
     "normal_account_acceptance_run_id": 48973473300,
     "normal_account_acceptance_run_url": "https://github.com/guguqi520/viralquiz-ai/actions/runs/48973473300",
     "normal_account_acceptance_status": "completed",
@@ -777,7 +811,44 @@
     "internal_track_upload_and_release_authorized": true,
     "authorization_scope": "Version 10012 to the existing internal testing track only; no production track, production charging or Data safety review submission.",
     "authorization_is_not_upload_evidence": true,
-    "upload_status_boundary": "The user authorization arrived during documentation. Upload/release is being handled separately; completion is not yet evidenced in this snapshot."
+    "upload_status_boundary": "Upload and internal publication are completed and read back, superseding the historical awaiting-upload stage. This does not establish review approval, production release or physical-device acceptance.",
+    "uploaded": true,
+    "internal_published": true,
+    "production_published": false,
+    "release_version_code": 10012,
+    "version_name": "1.0.0-license-test",
+    "release_name": "10012 - Membership and account fixes",
+    "release_track": "Existing internal testing track",
+    "release_status": "Available to internal testers",
+    "released_on_console_display": "12 Dec 20:32",
+    "displayed_release_time_basis": "Exactly as displayed by Play Console; not converted.",
+    "previous_version_code": 10011,
+    "previous_version_status": "Deactivated",
+    "release_notes_completed": 7,
+    "release_notes_total": 7,
+    "save_and_publish_completed": true,
+    "publication_evidence_owner": "Integration owner relayed the final live Console read-back after the release agent uploaded the authorized AAB and completed Save and Publish.",
+    "upload_source_aab_sha256": "b4cec57e2edcc7eb78a7d956b8f997e66f139c3ff8657b7e310d60502910f5c5",
+    "shared_upload_source_sha256_before": "b4cec57e2edcc7eb78a7d956b8f997e66f139c3ff8657b7e310d60502910f5c5",
+    "shared_upload_source_sha256_after": "b4cec57e2edcc7eb78a7d956b8f997e66f139c3ff8657b7e310d60502910f5c5",
+    "upload_source_hash_unchanged": true,
+    "upload_source_hash_scope": "The shared upload source AAB was hashed before and after upload. This is not a hash claim about Play-generated distribution APKs.",
+    "testers_modified": false,
+    "prices_modified": false,
+    "billing_test_window_modified": false,
+    "production_settings_modified": false,
+    "google_play_post_release_flags": {
+      "evidence_owner": "Integration owner performed a fresh read-only check after internal publication.",
+      "scope": "Google Play billing controls only",
+      "production_enabled": false,
+      "test_intake_enabled": false,
+      "test_access_enabled": false,
+      "worker_enabled": true,
+      "billing_tests_passed": false,
+      "device_tests_passed": false,
+      "reconciliation_ready": false,
+      "flags_changed_by_this_release": false
+    }
   },
   "current_ios_evidence": {
     "source_sha": "4be5866ee9a7d703fd2e50c996ca713d2e60af88",

@@ -2,14 +2,15 @@
 
 The age-preferences database migration, matching Edge function and website UI
 are deployed. The final Play Data safety declaration was saved with nine data
-types and both account/partial-data deletion links. Android candidate 10012 is
-built, signed and strictly verified, and ordinary-account Android acceptance has
-passed. It has not been uploaded: active Play build 10011 still lacks the new
-age interface. A real-account saved age-declaration journey remains untested.
+types and both account/partial-data deletion links. Android 10012 is built,
+signed, strictly verified and published to the existing internal testing track
+after separate user authorization. Ordinary-account Android acceptance passed;
+the Console shows 10012 available to internal testers and 10011 deactivated.
+A real-account saved age-declaration journey remains untested.
 
 The first backend-only checkpoint had the frontend, app build and final Console
 save pending. The backend evidence below preserves that checkpoint; the later
-website, Console and candidate results are recorded in their own sections.
+website, Console and internal-release results are recorded in their own sections.
 None of these results establishes a Google Play production release.
 
 This record contains aggregate operational evidence. It does not include account
@@ -118,14 +119,14 @@ has been independently verified. The security/compliance purpose describes the
 product's privacy-policy guard rather than a conclusion about all jurisdictions.
 
 The page displayed **Change saved. Send for review in Publishing overview.**
-The modal separately confirmed **Your change has been saved**. The later
-dashboard still displayed **Production: Inactive** and **Draft app**. Its
+The modal separately confirmed **Your change has been saved**. The immediate
+post-save, pre-release dashboard displayed **Production: Inactive** and **Draft app**. Its
 previous 11/12 setup card disappeared and the next section was **Release your
 app**. No literal `12/12` count was displayed, so this record does not claim that
 number was observed. Earlier eight-type draft and 11/12 observations remain in
 the Data safety worksheet's history.
 
-## Android candidate and current package boundary
+## Android build, internal release and acceptance boundary
 
 [Android build run 48973563502](https://github.com/guguqi520/viralquiz-ai/actions/runs/48973563502)
 completed successfully from main `805e328`, with `version_code=10012` and
@@ -137,7 +138,22 @@ using the existing upload certificate and verified the signature strictly:
 | Signed AAB SHA-256 | `b4cec57e2edcc7eb78a7d956b8f997e66f139c3ff8657b7e310d60502910f5c5` |
 | Upload certificate SHA-256, matched to 10011 | `51d921758b9e1be35e8b853f765664b856917e317a0aaf0947ccd633343a92fe` |
 | Non-signature entries | All 478 byte-identical to the unsigned build |
-| Play upload | Not performed |
+| Play upload and internal publication | Complete; available to internal testers |
+| Upload source AAB hash before/after | Both match the signed AAB SHA-256 above |
+
+The release owner reported the final live Console read-back after **Save** and
+**Publish**: version `10012`, version name `1.0.0-license-test`, release name
+**10012 - Membership and account fixes**, **Available to internal testers**,
+and **Released on 12 Dec 20:32** as displayed. Release notes were complete in
+**7 of 7** languages. Version **10011 was Deactivated**. The dashboard showed
+**Internal testing: Active / Not reviewed**, with **Production, Open testing
+and Closed testing: Inactive**.
+
+The shared source AAB's hash was checked before and after upload and remained
+`b4cec57e2edcc7eb78a7d956b8f997e66f139c3ff8657b7e310d60502910f5c5`.
+This verifies the upload source file; it is not a digest claim about
+Play-generated APKs. The release did not change testers, prices, the billing
+test window or production settings.
 
 [Normal-account acceptance run 48973473300](https://github.com/guguqi520/viralquiz-ai/actions/runs/48973473300)
 also completed successfully from main `805e328`, with `require_premium=false`.
@@ -151,15 +167,14 @@ full source SHA through GitHub. The integration owner supplied the signing
 digest, certificate comparison, archive-entry comparison and test-step summary.
 No private signing material or account credentials are recorded here.
 
-The public website now has the age UI. Active Play **10011 does not**. Signed
-candidate **10012 does**, but signing does not deploy it to Play or establish
-the outstanding real-account age-declaration journey.
-
-The user subsequently approved uploading and releasing **10012 to the existing
-internal testing track**. At this documentation handoff, that authorization is
-recorded separately from completion: no upload/release result is yet evidenced.
-It does not authorize production charging, production-track publication or
-sending the Data safety changes for review.
+At the previous documentation handoff, the public website had the age UI,
+active Play **10011** did not, and signed **10012** was awaiting upload. The user
+then explicitly approved uploading and releasing **10012 to the existing
+internal testing track**. That publication is now complete, so the previous
+awaiting-upload/approval statements are historical. Internal testers can receive
+the 10012 age UI; a real-account saved age-declaration journey remains untested.
+This action did not enable production charging, publish to the production track
+or send the Data safety changes for review.
 
 ## Current iOS boundary
 
@@ -187,11 +202,22 @@ verified age or a device's complete account journey.
 
 ## Other observed release controls
 
-The deployment read-back also confirmed the existing Google billing production,
-test-intake and test-access switches are all `false`. The worker is `true`.
-The three existing billing acceptance flags remain `false`. This age-preferences
-deployment is not evidence that billing acceptance or production release is
-complete.
+The original backend deployment read-back confirmed closed Google Play purchase
+and test-access gates. After the 10012 internal release, the integration owner
+performed another actual read-only check of **Google Play billing** controls:
+
+| Control | Post-release result |
+| --- | --- |
+| `production_enabled` | `false` |
+| `test_intake_enabled` | `false` |
+| `test_access_enabled` | `false` |
+| `worker_enabled` | `true` |
+| `billing_tests_passed` | `false` |
+| `device_tests_passed` | `false` |
+| `reconciliation_ready` | `false` |
+
+These values describe Google Play only. Internal publication did not change
+them, establish real billing acceptance or open a new purchase test window.
 
 The advisor warning reported at this checkpoint is the pre-existing Auth
 [leaked-password-protection warning](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection).
@@ -206,7 +232,8 @@ This change did not modify the Auth password protection configuration.
 | PostgreSQL 16 and Deno CI | Complete |
 | Matching account UI and seven-language privacy copy on the live frontend | Complete; deployed from main `805e328`, four HTTP checks and public deletion-browser read-back |
 | Final Play Data safety form | Saved with nine types and both deletion URLs; not sent for review |
-| Android 10012 build, signature and content preservation | Complete; not uploaded to Play |
+| Android 10012 build, signature and content preservation | Complete |
+| Existing internal testing track release | Complete; 10012 available to internal testers, 10011 deactivated, 7/7 notes |
 | Current iOS unsigned archive | Complete |
 | Current iOS simulator UI acceptance | Not completed; installation timed out before UI checks |
 | Real-account login followed by a saved age declaration | Pending |
