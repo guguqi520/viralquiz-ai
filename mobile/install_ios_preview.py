@@ -4,6 +4,7 @@ import argparse
 import json
 import plistlib
 
+import brand_assets
 import install_storekit
 
 ROOT = Path(__file__).resolve().parent
@@ -15,6 +16,8 @@ HOOK = ORIGINAL + "\n#if DEBUG && targetEnvironment(simulator)\n        VQSimula
 
 def apply(ios: Path) -> dict:
     ios = ios.resolve()
+    icon = brand_assets.reviewed_icon()
+    brand_assets.icon_destination(ios)
     config = ios / "App/App/capacitor.config.json"
     view = ios / "App/App/CapacitorView.swift"
     info = ios / "App/App/Info.plist"
@@ -59,7 +62,9 @@ def apply(ios: Path) -> dict:
     info.write_bytes(plistlib.dumps(data, sort_keys=False))
     server.update(iosScheme="capacitor", hostname="localhost")
     config.write_text(json.dumps(settings, indent=2) + "\n")
+    brand_assets.install_icon(ios)
     return {"ios_preview_configured": True, "purchases_enabled": False,
+            "app_icon_sha256": icon["sha256"],
             "signing_configured": False, "store_submission_ready": False}
 
 

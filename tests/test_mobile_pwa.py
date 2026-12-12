@@ -24,7 +24,7 @@ class MobileInstallTests(unittest.TestCase):
             self.assertEqual(raw[12:16],b"IHDR")
             self.assertEqual(struct.unpack(">II",raw[16:24]),(size,size))
             self.assertGreater(len(raw),100)
-        self.assertIn("any",icons)
+        self.assertEqual(set(icons), {"192x192", "512x512"})
 
     def test_mobile_entry_and_no_automatic_premium_access(self):
         home=(ROOT/"index.html").read_text()
@@ -56,7 +56,7 @@ class MobileInstallTests(unittest.TestCase):
     def test_pwa_is_part_of_real_public_build(self):
         import build_site
         for name in ("service-worker.js","manifest.webmanifest","offline.html",
-                     "app-icon-192.png","app-icon-512.png","app-icon.svg"):
+                     "brand-mark-192.png","app-icon-192.png","app-icon-512.png"):
             self.assertTrue(build_site.public_file(ROOT/name),name)
             self.assertIn(name,build_site.VERIFY_FILES)
 
