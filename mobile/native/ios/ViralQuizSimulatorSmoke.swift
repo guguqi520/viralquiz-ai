@@ -41,7 +41,8 @@ enum VQSimulatorSmoke {
 
         func record(_ phase: String, _ status: String, startedAt: Double? = nil,
                     locale: String? = nil, page: String? = nil,
-                    diagnostics: [String: Any]? = nil, error: String? = nil) {
+                    diagnostics: [String: Any]? = nil, readiness: [String: Any]? = nil,
+                    navigation: [String: Any]? = nil, error: String? = nil) {
             let now = ProcessInfo.processInfo.systemUptime
             if self.phase != phase || status == "started" { phaseStarted = startedAt ?? now }
             else if let startedAt { phaseStarted = startedAt }
@@ -61,6 +62,8 @@ enum VQSimulatorSmoke {
                 "native_layout": VQSimulatorSmoke.nativeLayout(controller)
             ]
             if let diagnostics { report["layout_diagnostics"] = diagnostics }
+            if let readiness { report["readiness_diagnostics"] = readiness }
+            if let navigation { report["navigation_diagnostics"] = navigation }
             if let error { report["failure"] = error }
             VQSimulatorSmoke.write(report, fileName: "ios-simulator-smoke-progress.json")
         }
@@ -74,7 +77,7 @@ enum VQSimulatorSmoke {
                 "page_path", "screen_width", "screen_height", "device_pixel_ratio", "home_localized", "illustrated_home_passed",
                 "viewport_width", "header_top", "tab_content_bottom", "layout_diagnostics", "layout_stable_samples",
                 "web_view_loading", "native_safe_area_passed", "safe_area_top", "safe_area_bottom",
-                "native_safe_area_measurement", "locale_document"]
+                "native_safe_area_measurement", "locale_document", "readiness_diagnostics", "navigation_diagnostics"]
             return report.filter { keys.contains($0.key) }
         }
     }
@@ -134,9 +137,18 @@ enum VQSimulatorSmoke {
             progress.record("starting", "started")
             do {
                 if let locale = captureLocale?.rawValue {
-                    _ = try await stage(progress, "capture_initial_home_wait", locale: locale, page: "index.html") {
-                        try await wait(controller, "window.VQNative&&window.VQLocale&&document.documentElement.dataset.localeReady==='true'&&document.querySelector('select[data-locale-selector]')&&document.querySelector('.native-shell-header')&&document.querySelectorAll('.native-featured-games>.tile').length===4", "capture_home_ready", progress: progress)
+                    let initialLocale = try await stage(progress, "capture_initial_home_wait", locale: locale, page: "index.html") {
+                        _ = try await wait(controller, "window.VQNative&&window.VQLocale&&document.documentElement.dataset.localeReady==='true'&&document.querySelector('select[data-locale-selector]')&&document.querySelector('.native-shell-header')&&document.querySelectorAll('.native-featured-games>.tile').length===4", "capture_home_ready", progress: progress)
+                        guard let value = try await evaluate(controller, "VQLocale.get()", progress: progress) as? String,
+                              ["en", "zh-CN", "ja", "es", "fr", "de", "pt-BR"].contains(value) else {
+                            throw failure("capture_initial_locale_unavailable")
+                        }
+                        return value
                     }
+                    // Verify the initial native handshake and layout before deliberately
+                    // replacing the document, as the ordinary preview already does.
+                    _ = try await inspect(controller, page: "index.html", locale: initialLocale, home: true,
+                                          progress: progress, phase: "capture_initial_home_inspect")
                     // Read-only baseline before the ordinary language control reloads the page.
                     context["before_locale_selection_layout_diagnostics"] = try await stage(progress, "capture_baseline_layout") {
                         await layoutDiagnostics(controller, progress: progress)
@@ -263,13 +275,15 @@ enum VQSimulatorSmoke {
                                                      "native": nativeLayout(controller)]
                 }
                 report.merge(context) { _, new in new }
-                progress.record(failedPhase, "failed", error: code)
+                let readiness = report["readiness_diagnostics"] as? [String: Any]
+                let navigation = report["navigation_diagnostics"] as? [String: Any]
+                progress.record(failedPhase, "failed", readiness: readiness, navigation: navigation, error: code)
                 write(report)
                 if !hasFailedGeometry {
                     let diagnostics = await layoutDiagnostics(controller, progress: progress, timeout: 2)
                     report["layout_diagnostics"] = diagnostics
                     write(report)
-                    progress.record(failedPhase, "failed", diagnostics: diagnostics, error: code)
+                    progress.record(failedPhase, "failed", diagnostics: diagnostics, readiness: readiness, navigation: navigation, error: code)
                 }
             }
         }
@@ -336,25 +350,83 @@ enum VQSimulatorSmoke {
         let started = ProcessInfo.processInfo.systemUptime
         progress.record(phase, "started", locale: locale, page: page)
         let deadline = started + min(40, progress.remaining)
+        if let expectedDocumentOrigin, !expectedDocumentOrigin.isFinite { throw failure("invalid_expected_document_identity") }
         let documentOrigin = expectedDocumentOrigin.map { String($0) } ?? "null"
         let script = """
         (()=>{
-          const expectedOrigin=\(documentOrigin);
-          if(document.readyState!=='complete'||(expectedOrigin!==null&&performance.timeOrigin!==expectedOrigin))return null;
-          const pathMatches=location.pathname==='/\(page)'||('\(page)'==='index.html'&&\(home ? "true" : "false")&&location.pathname==='/');
-          if(!window.VQNative||!window.VQLocale||document.documentElement.dataset.localeReady!=='true'||!pathMatches||VQLocale.get()!=='\(locale)'||!document.querySelector('#native-tabbar')||(\(requireLocaleQuery ? "true" : "false")&&new URL(location.href).searchParams.get('lang')!=='\(locale)'))return null;
-          if(!window.__vqIOSPreviewBridge){window.__vqIOSPreviewBridge='pending';VQNative.plugin?.readiness?.().then(r=>{window.__vqIOSPreviewBridge=r.platform==='apple_storekit2'&&r.purchasesEnabled===false&&r.clientEntitlementGranted===false?'closed':'invalid'}).catch(()=>window.__vqIOSPreviewBridge='invalid');}
-          if(window.__vqIOSPreviewBridge==='pending')return null;
+          const expectedOrigin=\(documentOrigin),homeRequired=\(home ? "true" : "false"),queryRequired=\(requireLocaleQuery ? "true" : "false");
+          const native=window.VQNative,localeAPI=window.VQLocale;
+          const navigation=(()=>{
+            let value;try{value=typeof native?.navigationDiagnostics==='function'?native.navigationDiagnostics():null;}catch{return null;}
+            if(!value||typeof value!=='object'||value.schema_version!==1)return null;
+            const result={schema_version:1},enums={
+              stage:['idle','received','skipped_prevented','skipped_route','skipped_mode','home_failed','scheduled','cancelled','guard_changed','reset_requested','reset_returned','scroll_failed'],
+              action:['none','native_back','wheel','touchmove','pointerdown','keydown','pagehide','superseded'],
+              mode_at_attempt:['home','extra','quiz','result','other','unavailable'],mode:['home','extra','quiz','result','other','unavailable']};
+            for(const [key,allowed] of Object.entries(enums))if(allowed.includes(value[key]))result[key]=value[key];
+            if(Number.isInteger(value.attempt)&&value.attempt>=0&&value.attempt<=1e9)result.attempt=value.attempt;
+            for(const key of ['home_callable','microtask_completed'])if(typeof value[key]==='boolean')result[key]=value[key];
+            for(const key of ['scroll_y','scroll_before_request','scroll_after_request'])if(value[key]===null||Number.isFinite(value[key]))result[key]=value[key];
+            if(value.requested_scroll_y===null||value.requested_scroll_y===0)result.requested_scroll_y=value.requested_scroll_y;
+            return result;
+          })();
+          const art=document.querySelector('.native-daily-top .hero-art img'),cards=[...document.querySelectorAll('.native-featured-games>.tile')];
+          const ready={
+            schema_version:1,document_ready_state:['loading','interactive','complete'].includes(document.readyState)?document.readyState:'unavailable',
+            document_time_origin:Number.isFinite(performance.timeOrigin)?performance.timeOrigin:null,
+            expected_document_time_origin:expectedOrigin,document_complete:document.readyState==='complete',
+            document_identity_matches:expectedOrigin===null||performance.timeOrigin===expectedOrigin,
+            path_matches:location.pathname==='/\(page)'||('\(page)'==='index.html'&&homeRequired&&location.pathname==='/'),
+            native_runtime_present:!!native,locale_runtime_present:!!localeAPI,
+            locale_ready:document.documentElement.dataset.localeReady==='true',locale_matches:localeAPI?.get?.()==='\(locale)',
+            locale_query_required:queryRequired,locale_query_matches:!queryRequired||new URL(location.href).searchParams.get('lang')==='\(locale)',
+            tabbar_present:!!document.querySelector('#native-tabbar'),native_plugin_present:!!native?.plugin,
+            native_readiness_present:typeof native?.plugin?.readiness==='function',home_required:homeRequired,
+            art_complete:homeRequired?art?.complete===true:null,art_has_width:homeRequired?!!art?.naturalWidth:null,
+            featured_cards_ready:homeRequired?cards.length===4:null,
+            document_locale_matches:homeRequired?document.documentElement.lang==='\(locale)':null,
+            selector_locale_matches:homeRequired?document.querySelector('select[data-locale-selector]')?.value==='\(locale)':null,
+            hero_title_matches:homeRequired?typeof localeAPI?.message==='function'&&document.querySelector('#hero-title')?.textContent===localeAPI.message('nativeShell.daily'):null,
+            daily_note_matches:homeRequired?typeof localeAPI?.message==='function'&&document.querySelector('.native-daily-note')?.textContent===localeAPI.message('nativeShell.dailyNote'):null,
+            native_bridge_state:'not_requested',inspection_ready:false,blocked_predicates:[]
+          };
+          const beforeBridge=['document_complete','document_identity_matches','path_matches','native_runtime_present','locale_runtime_present','locale_ready','locale_matches','locale_query_matches','tabbar_present'];
+          const homeChecks=['art_complete','art_has_width','featured_cards_ready','document_locale_matches','selector_locale_matches','hero_title_matches','daily_note_matches'];
+          const bridgeState=()=>['not_requested','plugin_missing','readiness_missing','pending','closed','invalid'].includes(window.__vqIOSPreviewBridge)?window.__vqIOSPreviewBridge:(window.__vqIOSPreviewBridge?'invalid':'not_requested');
+          const result=report=>{
+            ready.native_bridge_state=bridgeState();
+            ready.blocked_predicates=beforeBridge.filter(key=>ready[key]!==true);
+            if(!ready.native_plugin_present)ready.blocked_predicates.push('native_plugin_present');
+            if(!ready.native_readiness_present)ready.blocked_predicates.push('native_readiness_present');
+            if(ready.native_bridge_state!=='closed')ready.blocked_predicates.push('native_bridge_state');
+            if(homeRequired)ready.blocked_predicates.push(...homeChecks.filter(key=>ready[key]!==true));
+            ready.inspection_ready=ready.blocked_predicates.length===0;
+            return {report,readiness_diagnostics:ready,navigation_diagnostics:navigation};
+          };
+          if(beforeBridge.some(key=>ready[key]!==true))return result(null);
+          // Never describe an optional call that was not made as a pending handshake.
+          if(!window.__vqIOSPreviewBridge||['plugin_missing','readiness_missing'].includes(window.__vqIOSPreviewBridge)){
+            if(!ready.native_plugin_present)window.__vqIOSPreviewBridge='plugin_missing';
+            else if(!ready.native_readiness_present)window.__vqIOSPreviewBridge='readiness_missing';
+            else{
+              window.__vqIOSPreviewBridge='pending';
+              try{
+                const response=native.plugin.readiness();
+                if(!response||typeof response.then!=='function')window.__vqIOSPreviewBridge='invalid';
+                else response.then(r=>{window.__vqIOSPreviewBridge=r.platform==='apple_storekit2'&&r.purchasesEnabled===false&&r.clientEntitlementGranted===false?'closed':'invalid'}).catch(()=>window.__vqIOSPreviewBridge='invalid');
+              }catch{window.__vqIOSPreviewBridge='invalid';}
+            }
+          }
+          if(['pending','plugin_missing','readiness_missing'].includes(window.__vqIOSPreviewBridge))return result(null);
           const tabs=[...document.querySelectorAll('#native-tabbar>a')],paths={home:'/index.html',premium:'/plans.html',account:'/member-login.html'};
           const routes=tabs.length===3&&tabs.every(a=>{const u=new URL(a.href);return u.protocol==='capacitor:'&&u.hostname==='localhost'&&!u.port&&!u.username&&!u.password&&u.pathname===paths[a.dataset.nativeTab]&&u.searchParams.get('lang')==='\(locale)'})&&VQNative.routeLink('https://checkout.stripe.com/test')===null;
           const clean=VQNative.session()===null,layout=document.documentElement.scrollWidth<=document.documentElement.clientWidth;
           const gate=window.__vqIOSPreviewBridge==='closed',local=location.protocol==='capacitor:'&&location.hostname==='localhost'&&!location.port;
           const report={passed:clean&&layout&&gate&&local&&routes,document_time_origin:performance.timeOrigin,document_ready_state:document.readyState,session_absent:clean,no_horizontal_overflow:layout,native_purchase_gate_closed:gate,local_routes_valid:routes,locale:VQLocale.get(),document_locale:document.documentElement.lang,page_path:location.pathname,screen_width:screen.width,screen_height:screen.height,device_pixel_ratio:devicePixelRatio,scheme:location.protocol,host:location.hostname,origin:String(location.origin),url_origin:new URL(location.href).origin};
-          if(\(home ? "true" : "false")){
-            const art=document.querySelector('.native-daily-top .hero-art img'),cards=[...document.querySelectorAll('.native-featured-games>.tile')];
-            if(!art?.complete||!art.naturalWidth||cards.length!==4)return null;
-            const localized=document.documentElement.lang==='\(locale)'&&document.querySelector('select[data-locale-selector]')?.value==='\(locale)'&&document.querySelector('#hero-title')?.textContent===VQLocale.message('nativeShell.daily')&&document.querySelector('.native-daily-note')?.textContent===VQLocale.message('nativeShell.dailyNote');
-            if(!localized)return null;
+          if(homeRequired){
+            if(!ready.art_complete||!ready.art_has_width||!ready.featured_cards_ready)return result(null);
+            const localized=ready.document_locale_matches&&ready.selector_locale_matches&&ready.hero_title_matches&&ready.daily_note_matches;
+            if(!localized)return result(null);
             report.home_localized=localized;
             const box=n=>n.getBoundingClientRect(),r=cards.map(box),a=box(art);
             const images=cards.every(c=>{const cover=c.querySelector('svg.cover'),title=c.querySelector('b');if(!cover||!title)return false;const x=box(cover),t=box(title),b=box(c);return x.width>80&&Math.abs(x.width/x.height-2)<0.1&&t.top>=x.bottom-1&&t.left>=b.left&&t.right<=b.right+1&&t.bottom<=b.bottom+1});
@@ -364,22 +436,70 @@ enum VQSimulatorSmoke {
             report.viewport_width=document.documentElement.clientWidth;report.header_top=header.top;report.tab_content_bottom=tabBottom;
             report.passed=report.passed&&report.illustrated_home_passed;
           }
-          return report;
+          return result(report);
         })()
         """
+        func unavailableReadiness(_ outcome: String) -> [String: Any] {
+            let loading = controller.webView?.isLoading ?? true
+            return ["schema_version": 1, "document_ready_state": "unavailable", "document_time_origin": NSNull(),
+                    "expected_document_time_origin": expectedDocumentOrigin.map { $0 as Any } ?? NSNull(),
+                    "native_bridge_state": "unavailable", "javascript_evaluation": outcome,
+                    "web_view_loading": loading, "layout_stable_samples": 0, "inspection_ready": false,
+                    "blocked_predicates": [loading ? "web_view_loading" : "javascript_evaluation"]]
+        }
+        var lastReadiness = unavailableReadiness("not_attempted")
+        var lastNavigation: [String: Any]?
+        var previousReadiness: Data?
+        func retainReadiness(_ value: [String: Any], navigation: [String: Any]? = nil) {
+            lastReadiness = value
+            lastNavigation = navigation
+            let evidence: [String: Any] = ["readiness": value, "navigation": navigation.map { $0 as Any } ?? NSNull()]
+            if JSONSerialization.isValidJSONObject(evidence),
+               let encoded = try? JSONSerialization.data(withJSONObject: evidence, options: [.sortedKeys]),
+               encoded != previousReadiness {
+                previousReadiness = encoded
+                progress.record(phase, "started", startedAt: started, readiness: value, navigation: navigation)
+            }
+        }
         var previousGeometry: Data?
         var stableSamples = 0
+        retainReadiness(lastReadiness)
         while ProcessInfo.processInfo.systemUptime < deadline {
-            if controller.webView?.isLoading == false,
-               var report = try? await evaluate(controller, script, progress: progress, deadline: deadline) as? [String: Any] {
+            var readiness = unavailableReadiness("not_attempted")
+            var envelope: [String: Any]?
+            if controller.webView?.isLoading == false {
+                do {
+                    envelope = try await evaluate(controller, script, progress: progress, deadline: deadline) as? [String: Any]
+                    readiness = envelope?["readiness_diagnostics"] as? [String: Any] ?? unavailableReadiness("error")
+                    readiness["javascript_evaluation"] = envelope == nil ? "error" : "returned"
+                    readiness["web_view_loading"] = controller.webView?.isLoading ?? true
+                } catch {
+                    readiness = unavailableReadiness(safeFailureCode(error) == "javascript_evaluation_timeout" ? "timed_out" : "error")
+                }
+            }
+            let navigation = envelope?["navigation_diagnostics"] as? [String: Any]
+            if var report = envelope?["report"] as? [String: Any] {
+                if let navigation { report["navigation_diagnostics"] = navigation }
                 let diagnostics = await layoutDiagnostics(controller, progress: progress, deadline: deadline)
                 report["layout_diagnostics"] = diagnostics
                 let sample: [String: Any] = ["layout": diagnostics, "document": report["document_time_origin"] ?? NSNull(),
                                              "header": report["header_top"] ?? NSNull(), "tabs": report["tab_content_bottom"] ?? NSNull()]
-                guard JSONSerialization.isValidJSONObject(sample) else { throw failure("invalid_layout_json") }
+                guard JSONSerialization.isValidJSONObject(sample) else {
+                    report["readiness_diagnostics"] = readiness
+                    throw failure("invalid_layout_json", report: report)
+                }
                 let geometry = try JSONSerialization.data(withJSONObject: sample, options: [.sortedKeys])
                 stableSamples = geometry == previousGeometry && controller.webView?.isLoading == false ? stableSamples + 1 : 1
                 previousGeometry = geometry
+                readiness["layout_stable_samples"] = stableSamples
+                readiness["web_view_loading"] = controller.webView?.isLoading ?? true
+                var blocked = readiness["blocked_predicates"] as? [String] ?? []
+                if controller.webView?.isLoading != false { blocked.append("web_view_loading") }
+                if stableSamples < 3 { blocked.append("layout_stable_samples") }
+                readiness["blocked_predicates"] = blocked
+                readiness["inspection_ready"] = blocked.isEmpty
+                retainReadiness(readiness, navigation: navigation)
+                report["readiness_diagnostics"] = readiness
                 if stableSamples < 3 {
                     try await Task.sleep(nanoseconds: 250_000_000)
                     continue
@@ -405,15 +525,20 @@ enum VQSimulatorSmoke {
                         throw failure("safe_area_overlap_\(locale)", report: report)
                     }
                 }
-                progress.record(phase, "completed", startedAt: started, diagnostics: diagnostics)
+                progress.record(phase, "completed", startedAt: started, diagnostics: diagnostics, readiness: readiness, navigation: navigation)
                 return report
             }
             previousGeometry = nil
             stableSamples = 0
+            readiness["layout_stable_samples"] = 0
+            readiness["inspection_ready"] = false
+            retainReadiness(readiness, navigation: navigation)
             try await Task.sleep(nanoseconds: 250_000_000)
         }
-        guard progress.remaining > 0 else { throw failure("observer_deadline_exceeded") }
-        throw failure("page_not_ready_\(page)_\(locale)")
+        var partial: [String: Any] = ["readiness_diagnostics": lastReadiness]
+        if let lastNavigation { partial["navigation_diagnostics"] = lastNavigation }
+        guard progress.remaining > 0 else { throw failure("observer_deadline_exceeded", report: partial) }
+        throw failure("page_not_ready_\(page)_\(locale)", report: partial)
     }
 
     private static func selectLocale(_ controller: CAPBridgeViewController, locale: String, forceReload: Bool = false,

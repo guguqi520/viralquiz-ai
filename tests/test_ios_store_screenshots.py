@@ -184,6 +184,77 @@ class IOSStoreScreenshotTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             capture.progress_evidence({"schema_version": "unrecognized"})
 
+    def test_readiness_predicates_survive_failures_without_private_text_or_acceptance(self):
+        state = {"schema_version": 1, "document_ready_state": "complete",
+                 "document_time_origin": 1797043533566, "expected_document_time_origin": 1797043533566,
+                 "document_complete": True, "document_identity_matches": True,
+                 "native_bridge_state": "pending", "native_plugin_present": True,
+                 "native_readiness_present": True, "javascript_evaluation": "returned",
+                 "web_view_loading": False, "layout_stable_samples": 0, "inspection_ready": False,
+                 "art_complete": None, "blocked_predicates": ["native_bridge_state", "native_bridge_state",
+                     "unit-secret-query", {"token": "unit-secret"}],
+                 "page_url": "unit-secret-query", "exception": "unit-secret-stack", "passed": True}
+        failed = {"passed": False, "failure": "page_not_ready_index_html_en",
+                  "failed_phase": "capture_inspect", "readiness_diagnostics": state}
+        saved = capture.report_evidence(failed)
+        self.assertFalse(saved["passed"])
+        self.assertEqual(saved["readiness_diagnostics"]["native_bridge_state"], "pending")
+        self.assertEqual(saved["readiness_diagnostics"]["blocked_predicates"], ["native_bridge_state"])
+        self.assertEqual(saved["readiness_diagnostics"]["document_time_origin"], 1797043533566)
+        self.assertIsNone(saved["readiness_diagnostics"]["art_complete"])
+        progress_saved = capture.progress_evidence({**progress(), "phase": "capture_initial_home_inspect",
+                                                   "final_acceptance": True, "readiness_diagnostics": state})
+        self.assertFalse(progress_saved["final_acceptance"])
+        self.assertEqual(progress_saved["phase"], "capture_initial_home_inspect")
+        self.assertEqual(progress_saved["readiness_diagnostics"], saved["readiness_diagnostics"])
+        homes = capture.completed_home_evidence([{**report(), "readiness_diagnostics": state}])
+        self.assertEqual(homes[0]["readiness_diagnostics"], saved["readiness_diagnostics"])
+        self.assertNotIn("unit-secret", json.dumps([saved, progress_saved, homes], allow_nan=False))
+        self.assertNotIn("passed", saved["readiness_diagnostics"])
+
+    def test_readiness_values_are_typed_and_bounded(self):
+        for value in (None, [], {"schema_version": True}, {"schema_version": 2}):
+            self.assertEqual(capture.readiness_evidence(value), {})
+        malformed = {"schema_version": 1, "document_time_origin": float("nan"),
+                     "expected_document_time_origin": float("inf"), "layout_stable_samples": True,
+                     "document_complete": "true", "native_bridge_state": ["closed"],
+                     "document_ready_state": "unit-secret", "javascript_evaluation": {"token": "unit-secret"},
+                     "blocked_predicates": ["document_complete"] * 1000}
+        clean = capture.readiness_evidence(malformed)
+        self.assertEqual(clean, {"schema_version": 1, "blocked_predicates": ["document_complete"]})
+        for value in (-1, 0, 10**16, True):
+            self.assertNotIn("document_time_origin", capture.readiness_evidence({"schema_version": 1,
+                                                                                "document_time_origin": value}))
+        self.assertEqual(capture.readiness_evidence({"schema_version": 1, "expected_document_time_origin": None}),
+                         {"schema_version": 1, "expected_document_time_origin": None})
+
+    def test_navigation_diagnostics_are_bounded_and_cannot_override_a_failed_report(self):
+        state = {"schema_version": 1, "attempt": 4, "stage": "reset_returned", "action": "native_back",
+                 "mode_at_attempt": "extra", "mode": "home", "home_callable": True,
+                 "microtask_completed": True, "scroll_y": 193, "scroll_before_request": 193,
+                 "scroll_after_request": 0, "requested_scroll_y": 0,
+                 "exception": "unit-secret-stack", "page_url": "unit-secret-query", "passed": True}
+        failed = {**report(), "passed": False, "failure": "safe_area_overlap_en", "navigation_diagnostics": state}
+        saved = capture.report_evidence(failed)
+        self.assertFalse(saved["passed"])
+        self.assertEqual(saved["navigation_diagnostics"]["scroll_y"], 193)
+        self.assertEqual(saved["navigation_diagnostics"]["scroll_after_request"], 0)
+        with self.assertRaises(ValueError):
+            capture.validate_report(failed, "en")
+        progress_saved = capture.progress_evidence({**progress(), "navigation_diagnostics": state})
+        self.assertFalse(progress_saved["final_acceptance"])
+        self.assertEqual(progress_saved["navigation_diagnostics"], saved["navigation_diagnostics"])
+        self.assertNotIn("unit-secret", json.dumps(saved, allow_nan=False))
+        malformed = {"schema_version": 1, "attempt": True, "stage": ["reset_returned"], "action": "unit-secret",
+                     "mode": {"token": "unit-secret"}, "microtask_completed": 1, "home_callable": "true",
+                     "scroll_y": float("nan"), "scroll_before_request": float("inf"),
+                     "scroll_after_request": 10**10, "requested_scroll_y": 20}
+        self.assertEqual(capture.navigation_evidence(malformed), {"schema_version": 1})
+        for key in ("scroll_y", "scroll_before_request", "scroll_after_request", "requested_scroll_y"):
+            self.assertEqual(capture.navigation_evidence({"schema_version": 1, key: 10**400}), {"schema_version": 1})
+        for value in (None, [], {"schema_version": True}, {"schema_version": 2}):
+            self.assertEqual(capture.navigation_evidence(value), {})
+
     def test_launch_output_retains_only_expected_bundle_and_positive_pid(self):
         self.assertEqual(capture.launch_output_evidence(capture.BUNDLE_ID + ": 4321\n", capture.BUNDLE_ID),
                          {"output_shape": "bundle_identifier_pid", "pid": 4321})

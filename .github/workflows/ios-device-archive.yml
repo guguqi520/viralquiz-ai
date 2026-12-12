@@ -40,6 +40,8 @@ on:
       - 'mobile/capacitor.config.json'
       - 'tests/test_ios_distribution.py'
       - 'tests/test_ios_store_packet.py'
+      - 'tests/test_ios_preview.py'
+      - 'tests/test_ios_store_screenshots.py'
       - 'tests/ios_preview_navigation_test.cjs'
       - '.github/workflows/ios-device-archive.yml'
 

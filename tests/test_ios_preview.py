@@ -189,7 +189,7 @@ for(const value of ['https://localhost/index.html','capacitor://other/index.html
                     .replace(r'\(requireLocaleQuery ? "true" : "false")', str(query).lower())
                     .replace(r'\(documentOrigin)', "null"))
         program = r'''
-const assert=require('node:assert/strict'),vm=require('node:vm'),input=JSON.parse(process.argv[1]);
+const assert=require('node:assert/strict'),vm=require('node:vm'),input=JSON.parse(require('node:fs').readFileSync(0,'utf8'));
 for(const script of input.scripts)new vm.Script(script);
 const bounds={x:18,y:62,width:366,height:48},node={getBoundingClientRect:()=>bounds};
 const box={window:{scrollY:0,innerHeight:874,visualViewport:{offsetTop:0,pageTop:0,width:402,height:874,scale:1},
@@ -201,7 +201,78 @@ assert.equal(result.units,'css_pixels');assert.equal(result.main_padding_top,'62
 assert.equal(result.header_bounds.y,62);assert.equal(result.visual_viewport.height,874);
 assert.equal(result.scroll_y,0);assert.ok(!('text' in result));
 '''
-        result = subprocess.run(["node", "-e", program, json.dumps({"geometry": geometry, "scripts": scripts})], text=True, capture_output=True)
+        result = subprocess.run(["node", "-e", program], input=json.dumps({"geometry": geometry, "scripts": scripts}), text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_runtime_inspection_identifies_blockers_and_keeps_native_gate_closed(self):
+        source = (ROOT / "mobile/native/ios/ViralQuizSimulatorSmoke.swift").read_text()
+        script = re.search(r'let script = """\n(.*?)\n        """', source, re.S).group(1)
+        scripts = {}
+        for home in (False, True):
+            scripts[str(home).lower()] = (script.replace(r'\(page)', "index.html" if home else "plans.html")
+                .replace(r'\(locale)', "en").replace(r'\(home ? "true" : "false")', str(home).lower())
+                .replace(r'\(requireLocaleQuery ? "true" : "false")', "true")
+                .replace(r'\(documentOrigin)', "2000"))
+        program = r'''
+const assert=require('node:assert/strict'),vm=require('node:vm');
+const scripts=JSON.parse(require('node:fs').readFileSync(0,'utf8'));
+const closed={platform:'apple_storekit2',purchasesEnabled:false,clientEntitlementGranted:false};
+function fixture(home=false){
+ const box={URL,performance:{timeOrigin:2000},location:new URL('capacitor://localhost/'+(home?'index.html':'plans.html')+'?lang=en'),
+  screen:{width:402,height:874},devicePixelRatio:3};box.window=box;
+ const art={complete:true,naturalWidth:128,getBoundingClientRect:()=>({width:100,height:100})};
+ const nodes={'#native-tabbar':{},'select[data-locale-selector]':{value:'en'},'.native-daily-top .hero-art img':art,
+  '#hero-title':{textContent:'daily'},'.native-daily-note':{textContent:'note'},
+  '.native-shell-header':{getBoundingClientRect:()=>({top:14})}};
+ const tabs=['home','premium','account'].map((name,i)=>({href:'capacitor://localhost/'+['index.html','plans.html','member-login.html'][i]+'?lang=en',dataset:{nativeTab:name},getBoundingClientRect:()=>({bottom:771})}));
+ const cards=Array.from({length:4},(_,i)=>{const x=(i%2)*190,y=Math.floor(i/2)*200;
+  return{getBoundingClientRect:()=>({left:x,right:x+180,top:y,bottom:y+180}),
+   querySelector:q=>({getBoundingClientRect:()=>q==='svg.cover'?{left:x,right:x+160,top:y,bottom:y+80,width:160,height:80}:{left:x,right:x+170,top:y+100,bottom:y+130}})};});
+ box.document={readyState:'complete',documentElement:{lang:'en',dataset:{localeReady:'true'},scrollWidth:402,clientWidth:402},
+  querySelector:q=>nodes[q]??null,querySelectorAll:q=>q==='#native-tabbar>a'?tabs:q==='.native-featured-games>.tile'?cards:[]};
+ box.VQLocale={get:()=> 'en',message:key=>key==='nativeShell.daily'?'daily':'note'};
+ box.VQNative={plugin:{readiness:()=>Promise.resolve(closed)},session:()=>null,routeLink:()=>null};
+ vm.createContext(box);return{box,nodes,art,read:()=>vm.runInContext(scripts[String(home)],box)};
+}
+(async()=>{
+ let f=fixture();f.box.VQNative.plugin=null;
+ let result=f.read();assert.equal(result.report,null);assert.equal(result.readiness_diagnostics.native_bridge_state,'plugin_missing');
+ assert.equal(result.readiness_diagnostics.native_readiness_present,false);assert.equal(f.box.__vqIOSPreviewBridge,'plugin_missing');
+ f.box.VQNative.plugin={};result=f.read();assert.equal(result.readiness_diagnostics.native_bridge_state,'readiness_missing');
+ let resolve,calls=0;f.box.VQNative.plugin={readiness:()=>{calls++;return new Promise(r=>resolve=r)}};
+ result=f.read();assert.equal(result.readiness_diagnostics.native_bridge_state,'pending');assert.equal(result.report,null);
+ f.read();assert.equal(calls,1);resolve(closed);await new Promise(r=>setImmediate(r));
+ result=f.read();assert.equal(result.report.passed,true);assert.equal(result.report.native_purchase_gate_closed,true);
+ assert.equal(result.readiness_diagnostics.inspection_ready,true);
+ f=fixture();f.box.performance.timeOrigin=1000;calls=0;f.box.VQNative.plugin.readiness=()=>{calls++;return Promise.resolve(closed)};
+ result=f.read();assert.equal(result.report,null);assert.equal(calls,0);
+ assert.ok(result.readiness_diagnostics.blocked_predicates.includes('document_identity_matches'));
+ f.box.performance.timeOrigin=2000;f.box.location=new URL('capacitor://localhost/plans.html');result=f.read();
+ assert.equal(result.report,null);assert.ok(result.readiness_diagnostics.blocked_predicates.includes('locale_query_matches'));
+ assert.equal(calls,0);
+ for(const readiness of [()=>undefined,()=>{throw Error('unit-secret-stack')},()=>Promise.resolve({...closed,purchasesEnabled:true})]){
+  f=fixture();f.box.VQNative.plugin.readiness=readiness;f.read();await new Promise(r=>setImmediate(r));result=f.read();
+  assert.equal(result.report.passed,false);assert.equal(result.report.native_purchase_gate_closed,false);
+  assert.equal(result.readiness_diagnostics.native_bridge_state,'invalid');assert.ok(!JSON.stringify(result).includes('unit-secret'));
+ }
+ f=fixture(true);f.read();await new Promise(r=>setImmediate(r));result=f.read();assert.equal(result.report.passed,true);
+ f.art.complete=false;result=f.read();assert.equal(result.report,null);assert.ok(result.readiness_diagnostics.blocked_predicates.includes('art_complete'));
+ f.art.complete=true;f.nodes['#hero-title'].textContent='wrong';result=f.read();assert.equal(result.report,null);
+ assert.ok(result.readiness_diagnostics.blocked_predicates.includes('hero_title_matches'));
+ // A preloaded bridge result cannot make an authenticated page pass.
+ f=fixture();f.box.__vqIOSPreviewBridge='closed';f.box.VQNative.session=()=>({token:'unit-secret'});
+ result=f.read();assert.equal(result.report.passed,false);assert.equal(result.report.session_absent,false);
+ assert.ok(!JSON.stringify(result).includes('unit-secret'));
+ f.box.VQNative.navigationDiagnostics=()=>({schema_version:1,attempt:3,stage:'reset_returned',action:'native_back',
+  mode_at_attempt:'extra',mode:'home',home_callable:true,microtask_completed:true,scroll_y:193,
+  scroll_before_request:193,scroll_after_request:0,requested_scroll_y:0,token:'unit-secret',page_url:'unit-secret'});
+ result=f.read();assert.equal(result.report.passed,false);assert.equal(result.navigation_diagnostics.scroll_y,193);
+ assert.equal(result.navigation_diagnostics.scroll_after_request,0);assert.ok(!JSON.stringify(result).includes('unit-secret'));
+ f.box.VQNative.navigationDiagnostics=()=>{throw Error('unit-secret')};result=f.read();
+ assert.equal(result.navigation_diagnostics,null);assert.equal(result.report.passed,false);
+})().catch(error=>{console.error(error);process.exitCode=1});
+'''
+        result = subprocess.run(["node", "-e", program], input=json.dumps(scripts), text=True, capture_output=True)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_locale_reload_requires_new_document_identity_not_only_changed_query(self):

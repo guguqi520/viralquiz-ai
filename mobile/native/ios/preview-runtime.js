@@ -24,8 +24,13 @@
   }catch{return null;}
  }
  function manage(){root.location.assign(link('premium-billing-terms.html'));}
+ const navigation={attempt:0,stage:'idle',action:'none',mode_at_attempt:'unavailable',microtask_completed:false,
+  requested_scroll_y:null,scroll_before_request:null,scroll_after_request:null};
+ function navigationMode(){return typeof mode!=='string'?'unavailable':['home','extra','quiz','result'].includes(mode)?mode:'other';}
+ function scrollPosition(){return Number.isFinite(root.scrollY)?root.scrollY:null;}
+ function navigationDiagnostics(){return Object.freeze({schema_version:1,...navigation,mode:navigationMode(),home_callable:typeof home==='function',scroll_y:scrollPosition()});}
  root.VQNative=Object.freeze({message,session,link,plugin:nativePlugin(),controller:null,manage,routeLink,
-  blockPurchaseLink:value=>routeLink(value)===null,refreshOwned:async()=>{},readMembership:read=>read()});
+  blockPurchaseLink:value=>routeLink(value)===null,refreshOwned:async()=>{},readMembership:read=>read(),navigationDiagnostics});
  if(!root.document)return;
  function offline(){const node=root.document.getElementById('native-offline');if(node){node.textContent=message('offline');node.hidden=root.navigator.onLine!==false;}}
  function mount(){
@@ -47,34 +52,49 @@
  },true);
  const homePage=()=>root.location.pathname==='/'||root.location.pathname==='/index.html';
  let cancelHomeScroll=null;
- function restoreHomeScroll(){
-  cancelHomeScroll?.();
-  let frame;
+ function restoreHomeScroll(hero){
+  let active=true;
   const inputs=['wheel','touchmove','pointerdown','keydown','pagehide'];
-  const cancel=()=>{
-   root.cancelAnimationFrame(frame);
+  const stop=()=>{
+   active=false;
    for(const type of inputs)root.removeEventListener(type,cancel,true);
    if(cancelHomeScroll===cancel)cancelHomeScroll=null;
   };
+  const cancel=event=>{
+   if(!active)return;
+   stop();navigation.stage='cancelled';navigation.action=typeof event==='string'?event:event.type;
+  };
   cancelHomeScroll=cancel;
   for(const type of inputs)root.addEventListener(type,cancel,{capture:true,passive:true});
-  // home() rebuilds #app; the native shell's MutationObserver then compacts it.
-  // Wait for that rebuild before the one-time reset, without overriding new input.
-  frame=root.requestAnimationFrame(()=>{
-   frame=root.requestAnimationFrame(()=>{
-    cancel();
-    if(homePage()&&typeof mode==='string'&&mode==='home'&&
-       root.document.body.dataset.nativeScreen==='home'&&root.document.querySelector('#app > .lobby-hero')){
-     root.scrollTo({top:0,left:0,behavior:'instant'});
-    }
-   });
+  navigation.stage='scheduled';
+  // home() synchronously replaces #app, queuing the shared shell's mutation
+  // delivery first. Run after that compaction, without waiting for a paint clock.
+  root.queueMicrotask(()=>{
+   if(!active)return;
+   navigation.microtask_completed=true;stop();
+   if(!homePage()||typeof mode!=='string'||mode!=='home'||!hero||
+      root.document.body.dataset.nativeScreen!=='home'||hero.dataset.nativeCompact!=='true'||
+      root.document.querySelector('#app > .lobby-hero')!==hero){
+    navigation.stage='guard_changed';return;
+   }
+   navigation.stage='reset_requested';navigation.requested_scroll_y=0;navigation.scroll_before_request=scrollPosition();
+   try{
+    // A navigation reset must also stop an earlier focus-driven smooth scroll.
+    root.scrollTo({top:0,left:0,behavior:'instant'});
+    navigation.scroll_after_request=scrollPosition();navigation.stage='reset_returned';
+   }catch{navigation.stage='scroll_failed';}
   });
  }
  root.addEventListener('vq:native-back',event=>{
-  if(event.defaultPrevented)return;
-  if(homePage()&&typeof home==='function'&&typeof mode==='string'&&mode!=='home'){
-   event.preventDefault();home();restoreHomeScroll();
-  }
+  cancelHomeScroll?.('superseded');
+  Object.assign(navigation,{attempt:Math.min(navigation.attempt+1,1e9),stage:'received',action:'native_back',
+   mode_at_attempt:navigationMode(),microtask_completed:false,requested_scroll_y:null,scroll_before_request:null,scroll_after_request:null});
+  if(event.defaultPrevented){navigation.stage='skipped_prevented';return;}
+  if(!homePage()){navigation.stage='skipped_route';return;}
+  if(typeof home!=='function'||typeof mode!=='string'||mode==='home'){navigation.stage='skipped_mode';return;}
+  event.preventDefault();
+  try{home();}catch(error){navigation.stage='home_failed';throw error;}
+  restoreHomeScroll(root.document.querySelector('#app > .lobby-hero'));
  });
  root.addEventListener('online',offline);root.addEventListener('offline',offline);
  if(root.document.readyState==='loading')root.document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();

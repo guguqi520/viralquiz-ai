@@ -319,7 +319,7 @@ iOS game-to-home scroll behavior and bounded observer phase/failure evidence;
 it preserves the native wrapper and numeric safety criterion. Runtime acceptance
 of that follow-up remains pending.
 
-The iOS game-back handler now schedules one return-to-top after the native shell
+That candidate's iOS game-back handler schedules one return-to-top after the native shell
 rebuilds the homepage. New user input or a changed route/game cancels that pending
 reset. It does not impose a global scroll position on the homepage or alter
 Android's runtime. The integrated local checks pass 55 Python tests and seven
@@ -327,3 +327,44 @@ actual-JavaScript navigation tests. The observer records separate progress and
 primary failures before optional WebKit diagnostics; callback deadlines bound
 JavaScript/polling work, while the outer runner retains its 90/180-second report
 deadlines. The existing snapshot await still relies on that outer deadline.
+
+## Recorded navigation and inspection failures — 12 December 2026
+
+Candidate `25ca1f170b74efc3e7f8ce069c3fe9bb1133c77e` was tested as
+`8d64951973067686f087e43ca76a9b19df9074e7`, with identical tree
+`7a83ccb44b62bff76918853ebeadba46e559ae52`.
+The [ordinary preview](https://github.com/guguqi520/viralquiz-ai/actions/runs/48920350833)
+compiled successfully and passed all seven initial locale inspections. Its new
+phase record establishes a later failure at `memory_back_inspect`, after both
+More-menu back checks and the memory entry/return controls completed. The native
+wrapper remains correct; the homepage instead retains `scrollY=193`, placing its
+header at `-117` window points. The original system image confirms the header is
+out of view. The intended return helper is present byte-for-byte in the actual
+simulator package. Login/focus and final navigation acceptance were not reached.
+
+The separate [capture run](https://github.com/guguqi520/viralquiz-ai/actions/runs/48920350844)
+also compiled successfully. It completed the forced English reload and confirmed
+a replacement document, then failed at `capture_inspect` after 40.198 seconds.
+The retained original diagnostic image has a clear header and tabs, with zero
+scroll offset. No individual readiness predicate was recorded, so a native
+bridge race or a geometry cause is not established. There are zero accepted
+captures; Chinese and iPad cases were not attempted.
+
+The same source passed the [unsigned device archive](https://github.com/guguqi520/viralquiz-ai/actions/runs/48920350855)
+and [Apple offline verification](https://github.com/guguqi520/viralquiz-ai/actions/runs/48920350836).
+These passes do not supersede the two runtime failures. The follow-up retains
+bounded readiness booleans/enums and document identity in progress and final
+failure reports, explicitly distinguishes missing readiness methods from an
+invoked pending call, and checks initial homepage readiness before the deliberate
+capture reload. Existing safety checks and report deadlines remain in place.
+Runtime acceptance of that follow-up must be recorded against its actual CI source.
+
+The follow-up return handler queues its single reset after the synchronous
+homepage replacement and the already-queued native-shell mutation delivery. It
+checks the exact rebuilt hero and completed shell compaction instead of waiting
+for two rendering frames. New input, page exit, another transition, or a changed
+page/game cancels or invalidates the reset. This is a source-defined transition
+boundary; the historical receipt does not prove why its frame callbacks failed.
+Read-only lifecycle diagnostics distinguish a skipped/cancelled transition, a
+scroll request, its immediate return value and the currently observed offset.
+They stay outside the geometry stability hash and never grant acceptance.

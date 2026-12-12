@@ -33,13 +33,13 @@ REPORT_FIELDS = REQUIRED_CHECKS + ("locale", "requested_locale", "document_local
                                   "tab_content_bottom", "safe_area_top", "safe_area_bottom", "native_safe_area_measurement",
                                   "layout_diagnostics", "before_locale_selection_layout_diagnostics", "locale_document",
                                   "document_time_origin", "document_ready_state", "web_view_loading", "layout_stable_samples",
-                                  "failed_phase", "seven_language_home_checks")
+                                  "failed_phase", "seven_language_home_checks", "readiness_diagnostics", "navigation_diagnostics")
 GEOMETRY_FIELDS = {"native_safe_area_measurement", "layout_diagnostics", "before_locale_selection_layout_diagnostics"}
 PUBLIC_LOCALES = ("en", "zh-CN", "ja", "es", "fr", "de", "pt-BR")
 PROGRESS_SCHEMA = "vq_ios_simulator_smoke_progress_v1"
 PROGRESS_MAX_BYTES = 1024 * 1024
 PROGRESS_PHASES = {
-    "starting", "final_receipt", "capture_initial_home_wait", "capture_baseline_layout", "capture_inspect",
+    "starting", "final_receipt", "capture_initial_home_wait", "capture_initial_home_inspect", "capture_baseline_layout", "capture_inspect",
     "reset_english_inspect", "more_open_request", "more_open_wait", "nested_more_open_request", "nested_more_open_wait",
     "nested_back_request", "nested_back_wait", "more_back_request", "more_back_wait", "memory_entry_request",
     "memory_entry_wait", "memory_back_request", "memory_back_inspect", "logic_login_request", "logic_login_inspect",
@@ -48,6 +48,79 @@ PROGRESS_PHASES = {
     "signin_blur_request", "signin_blur_wait", "signin_blur_layout", "final_home_request", "final_home_inspect",
     "evidence_serialization", "evidence_write",
 }
+READINESS_FLAGS = {
+    "document_complete", "document_identity_matches", "path_matches", "native_runtime_present",
+    "locale_runtime_present", "locale_ready", "locale_matches", "locale_query_required", "locale_query_matches",
+    "tabbar_present", "native_plugin_present", "native_readiness_present", "home_required", "art_complete",
+    "art_has_width", "featured_cards_ready", "document_locale_matches", "selector_locale_matches",
+    "hero_title_matches", "daily_note_matches", "web_view_loading", "inspection_ready",
+}
+READINESS_ENUMS = {
+    "document_ready_state": {"loading", "interactive", "complete", "unavailable"},
+    "native_bridge_state": {"not_requested", "plugin_missing", "readiness_missing", "pending", "closed", "invalid", "unavailable"},
+    "javascript_evaluation": {"not_attempted", "returned", "error", "timed_out"},
+}
+READINESS_BLOCKERS = READINESS_FLAGS | {"native_bridge_state", "layout_stable_samples", "javascript_evaluation"}
+NAVIGATION_ENUMS = {
+    "stage": {"idle", "received", "skipped_prevented", "skipped_route", "skipped_mode", "home_failed", "scheduled",
+              "cancelled", "guard_changed", "reset_requested", "reset_returned", "scroll_failed"},
+    "action": {"none", "native_back", "wheel", "touchmove", "pointerdown", "keydown", "pagehide", "superseded"},
+    "mode_at_attempt": {"home", "extra", "quiz", "result", "other", "unavailable"},
+    "mode": {"home", "extra", "quiz", "result", "other", "unavailable"},
+}
+
+
+def navigation_evidence(value) -> dict:
+    """Observe the iOS return lifecycle without granting acceptance or retaining arbitrary data."""
+    if not isinstance(value, dict) or type(value.get("schema_version")) is not int or value["schema_version"] != 1:
+        return {}
+    clean = {"schema_version": 1}
+    for key, choices in NAVIGATION_ENUMS.items():
+        item = value.get(key)
+        if isinstance(item, str) and item in choices:
+            clean[key] = item
+    attempt = value.get("attempt")
+    if type(attempt) is int and 0 <= attempt <= 10**9:
+        clean["attempt"] = attempt
+    for key in ("home_callable", "microtask_completed"):
+        if type(value.get(key)) is bool:
+            clean[key] = value[key]
+    for key in ("scroll_y", "scroll_before_request", "scroll_after_request", "requested_scroll_y"):
+        item = value.get(key)
+        if key in value and item is None:
+            clean[key] = None
+        elif type(item) in (int, float) and abs(item) <= 10**9 and math.isfinite(item):
+            if key != "requested_scroll_y" or item == 0:
+                clean[key] = item
+    return clean
+
+
+def readiness_evidence(value) -> dict:
+    """Retain explicit inspection predicates without page text, query data or exceptions."""
+    if not isinstance(value, dict) or type(value.get("schema_version")) is not int or value["schema_version"] != 1:
+        return {}
+    clean = {"schema_version": 1}
+    for key in READINESS_FLAGS:
+        if key in value and (type(value[key]) is bool or value[key] is None):
+            clean[key] = value[key]
+    for key, choices in READINESS_ENUMS.items():
+        item = value.get(key)
+        if isinstance(item, str) and item in choices:
+            clean[key] = item
+    for key in ("document_time_origin", "expected_document_time_origin"):
+        item = value.get(key)
+        if key in value and item is None:
+            clean[key] = None
+        elif type(item) in (int, float) and 0 < item <= 10**15 and math.isfinite(item):
+            clean[key] = item
+    item = value.get("layout_stable_samples")
+    if type(item) is int and 0 <= item <= 10000:
+        clean["layout_stable_samples"] = item
+    blocked = value.get("blocked_predicates")
+    if isinstance(blocked, list):
+        clean["blocked_predicates"] = list(dict.fromkeys(
+            item for item in blocked[:32] if isinstance(item, str) and item in READINESS_BLOCKERS))
+    return clean
 
 
 def progress_phase(value) -> bool:
@@ -101,6 +174,10 @@ def report_evidence(report: dict) -> dict:
         del clean["failed_phase"]
     if "seven_language_home_checks" in clean:
         clean["seven_language_home_checks"] = completed_home_evidence(clean["seven_language_home_checks"])
+    if "readiness_diagnostics" in clean:
+        clean["readiness_diagnostics"] = readiness_evidence(clean["readiness_diagnostics"])
+    if "navigation_diagnostics" in clean:
+        clean["navigation_diagnostics"] = navigation_evidence(clean["navigation_diagnostics"])
     return clean
 
 
@@ -129,6 +206,10 @@ def completed_home_evidence(homes) -> list[dict]:
         for key in GEOMETRY_FIELDS:
             if isinstance(report.get(key), dict):
                 home[key] = geometry_evidence(report[key])
+        if "readiness_diagnostics" in report:
+            home["readiness_diagnostics"] = readiness_evidence(report["readiness_diagnostics"])
+        if "navigation_diagnostics" in report:
+            home["navigation_diagnostics"] = navigation_evidence(report["navigation_diagnostics"])
         clean.append(home)
     return clean
 
@@ -166,6 +247,10 @@ def progress_evidence(value: dict) -> dict:
             clean[key] = geometry_evidence(value[key])
     if isinstance(value.get("completed_home_checks"), list):
         clean["completed_home_checks"] = completed_home_evidence(value["completed_home_checks"])
+    if "readiness_diagnostics" in value:
+        clean["readiness_diagnostics"] = readiness_evidence(value["readiness_diagnostics"])
+    if "navigation_diagnostics" in value:
+        clean["navigation_diagnostics"] = navigation_evidence(value["navigation_diagnostics"])
     return clean
 
 

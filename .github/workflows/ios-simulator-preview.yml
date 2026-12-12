@@ -25,6 +25,7 @@ on:
       - 'mobile/package*.json'
       - 'mobile/capacitor.config.json'
       - 'tests/test_ios_preview.py'
+      - 'tests/test_ios_store_screenshots.py'
       - 'tests/ios_preview_navigation_test.cjs'
       - '.github/workflows/ios-simulator-preview.yml'
 
