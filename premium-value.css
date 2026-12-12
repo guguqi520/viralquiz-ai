@@ -1,0 +1,31 @@
+/* Shared Premium copy, arranged for the website's wider plan comparison. */
+.intro .badge{font-size:14px;color:#d6ffae;letter-spacing:.06em}
+.intro h1{max-width:750px;margin-bottom:18px}
+.intro p{max-width:720px;font-size:18px;line-height:1.6}
+.value-preview{display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-underline-offset:5px}
+.value-section{margin:30px 0 24px}
+.value-section h2{margin-bottom:18px;font-size:26px}
+.value-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.value-card{min-width:0;background:#15233b;border:1px solid #384f70;border-radius:18px;padding:20px}
+.value-symbol{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;background:#293f3d;color:#c0fc82;font-size:24px;font-weight:700}
+.value-card h3{font-size:18px;line-height:1.4;margin:14px 0 8px;text-wrap:balance}
+.value-card p{font-size:16px;color:#c4cee2;margin:0;line-height:1.6}
+.value-card h3,.value-card p{overflow-wrap:anywhere}
+.value-skills{font-size:16px;color:#dde8fb;margin:18px 2px 8px;text-wrap:balance}
+.value-language{font-size:14px;line-height:1.6;color:#b8c6dd;margin:0 2px}
+.value-comparison{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:20px 22px;background:#101b30;border:1px solid #354860;border-radius:18px;margin:24px 0}
+.value-comparison h3{font-size:18px;line-height:1.4;margin:0 0 8px}
+.value-comparison>div:last-child h3{color:#c0fc82}
+.value-comparison p{font-size:16px;color:#c4cee2;margin:0}
+.value-same-access{font-size:16px;font-weight:600;margin:28px 0 12px;color:#dde8fb}
+.plan .badge{align-self:flex-start;font-size:14px;line-height:1.4}
+.plan h2{margin:18px 0 10px}
+.plan-purpose{font-size:16px;color:#dae5f7;line-height:1.5;margin:0 0 20px;min-height:4.5em}
+.plan ul{margin-top:4px;margin-bottom:24px}.plan li{margin:8px 0;font-size:16px}
+.plan .muted{font-size:14px;line-height:1.6}
+.plan-equivalent{font-size:14px;color:#dae5f7;margin:4px 0 0;line-height:1.5}
+.plan-saving{color:#c0fc82;font-weight:650}
+.plan-choice{font-size:16px}
+@media(max-width:900px){.value-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.plan-purpose{min-height:0}}
+@media(max-width:540px){.value-comparison{grid-template-columns:1fr;gap:18px}.value-comparison>div+div{border-top:1px solid #354860;padding-top:18px}.value-card{padding:16px}.intro p{font-size:16px}.value-section h2{font-size:24px}}
+@media(max-width:380px){.value-grid{grid-template-columns:1fr}.value-card{display:grid;grid-template-columns:34px minmax(0,1fr);column-gap:12px;row-gap:4px}.value-symbol{grid-row:1/3}.value-card h3{margin:0}.value-card p{grid-column:2}.plan-choice{font-size:16px}}

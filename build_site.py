@@ -33,6 +33,7 @@ VERIFY_FILES.update({'account-deletion.html', 'i18n-account.js', 'account-deleti
 VERIFY_FILES.update({'password-reset.html', 'password-reset.css', 'password-reset.js', 'i18n-password.js'})
 VERIFY_FILES.update({'training.css', 'training.js', 'training-api.js', 'training-copy.js',
                      'training-content.js', 'premium-learning-copy.js'})
+VERIFY_FILES.update({'premium-value-copy.js', 'premium-value.css'})
 
 
 def digest(data: bytes) -> str:

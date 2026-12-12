@@ -54,6 +54,10 @@
    const price=document.createElement('span');price.className='native-plan-price';price.textContent=product.formattedPrice;
    const period=document.createElement('span');period.className='native-plan-period';period.textContent=native.message(product.plan==='monthly'?'monthlyPeriod':product.plan==='annual'?'annualPeriod':'once');
    content.append(name,price,period);
+   for(const [suffix,className] of [['Tag','native-plan-tag'],['Summary','native-plan-summary']]){
+    const text=VQLocale.message?.('premiumValue.'+product.plan+suffix);
+    if(text){const detail=document.createElement('span');detail.className=className;detail.textContent=text;content.append(detail);}
+   }
    if(passWaiting){const waiting=document.createElement('span');waiting.className='native-plan-waiting';waiting.textContent=native.message('passRepurchasePending');content.append(waiting);}
    card.append(input,content);list.append(card);
    choices.push({card,input,product,passWaiting,available:value.purchasesEnabled===true&&!passWaiting});

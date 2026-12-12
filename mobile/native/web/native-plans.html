@@ -12,6 +12,7 @@
   <script src="i18n.js"></script>
   <script src="i18n-core.js"></script>
   <script src="i18n-pages.js"></script>
+  <script src="premium-value-copy.js"></script>
   <script src="native-messages.js"></script>
   <script src="native-billing.js"></script>
   <script src="native-membership.js"></script>
@@ -23,13 +24,48 @@
   <main class="native-page native-plans-page">
     <header class="native-nav"><a href="index.html">ViralQuiz AI</a><div id="locale-picker"></div></header>
     <div class="native-plan-heading">
-      <h1 data-native="title"></h1>
-      <p class="native-muted" data-native="intro"></p>
+      <span class="native-value-eyebrow" data-i18n="premiumValue.eyebrow">ViralQuiz Premium</span>
+      <h1 data-i18n="premiumValue.title">Go from guessing to getting it.</h1>
+      <p class="native-muted" data-i18n="premiumValue.intro">Pick a skill, find your next step with hints, then see what you can solve on your own.</p>
     </div>
+    <section class="native-benefits" aria-labelledby="native-benefits-title">
+      <h2 id="native-benefits-title" data-i18n="premiumValue.benefitsTitle">Make every challenge count.</h2>
+      <ul class="native-benefit-list">
+        <li><span class="native-benefit-mark" aria-hidden="true">✓</span><div><h3 data-i18n="premiumValue.practiceTitle">Choose your next challenge</h3><p data-i18n="premiumValue.practiceBody">Focus on a skill or jump into members-only mixed challenges.</p></div></li>
+        <li><span class="native-benefit-mark" aria-hidden="true">✓</span><div><h3 data-i18n="premiumValue.hintTitle">Get unstuck</h3><p data-i18n="premiumValue.hintBody">Use step-by-step hints in guided practice, then see how the answer works.</p></div></li>
+        <li><span class="native-benefit-mark" aria-hidden="true">✓</span><div><h3 data-i18n="premiumValue.checkpointTitle">Can you solve it solo?</h3><p data-i18n="premiumValue.checkpointBody">Try a separate set without hints and check what you can do on your own.</p></div></li>
+        <li><span class="native-benefit-mark" aria-hidden="true">✓</span><div><h3 data-i18n="premiumValue.reviewTitle">Keep your momentum</h3><p data-i18n="premiumValue.reviewBody">Keep your progress, resume unfinished training and revisit questions due for review.</p></div></li>
+      </ul>
+      <a class="native-value-preview" href="premium-curriculum.html" data-i18n="premiumValue.preview">Preview the skill paths</a>
+    </section>
+    <p class="native-value-language" data-i18n="premiumValue.languageNote">Guided skill practice is in English and Chinese; other languages currently have a smaller member question collection.</p>
+    <p class="native-value-language" id="native-quantity" data-native="reviewQuantity" hidden></p>
     <p class="native-plan-status" id="native-billing-status" role="status" aria-live="polite" data-native="loading"></p>
     <a class="native-action" id="native-account-action" href="member-login.html?next=plans.html" data-native="signIn" hidden></a>
     <a class="native-action" id="native-member-access" href="premium-library.html" data-native="playMembers" hidden></a>
+    <section class="native-plan-preview" id="native-plan-preview" aria-labelledby="native-plan-preview-title" hidden>
+      <h2 id="native-plan-preview-title" data-native="title">Premium</h2>
+      <p class="native-value-access" data-i18n="premiumValue.sameAccess">Every plan includes the same Premium benefits; choose how long you want to play.</p>
+      <div class="native-plan-options">
+        <article class="native-plan-preview-card">
+          <h3 data-native="three_day">3-day pass</h3>
+          <span class="native-plan-tag" data-i18n="premiumValue.three_dayTag">Try it out</span>
+          <p data-i18n="premiumValue.three_daySummary">Three days to explore Premium and find your favourite challenge.</p>
+        </article>
+        <article class="native-plan-preview-card">
+          <h3 data-native="monthly">Monthly</h3>
+          <span class="native-plan-tag" data-i18n="premiumValue.monthlyTag">Build a routine</span>
+          <p data-i18n="premiumValue.monthlySummary">Make room for a regular challenge, one month at a time.</p>
+        </article>
+        <article class="native-plan-preview-card">
+          <h3 data-native="annual">Yearly</h3>
+          <span class="native-plan-tag" data-i18n="premiumValue.annualTag">A year of challenges</span>
+          <p data-i18n="premiumValue.annualSummary">Keep your favourite skills in play, with a full year to explore.</p>
+        </article>
+      </div>
+    </section>
     <section id="native-offer-section" hidden>
+      <p class="native-value-access" data-i18n="premiumValue.sameAccess">Every plan includes the same Premium benefits; choose how long you want to play.</p>
       <fieldset class="native-plan-picker">
         <legend data-native="choosePlan"></legend>
         <div id="native-products" class="native-plan-options"></div>
@@ -44,7 +80,6 @@
     <details class="native-plan-details">
       <summary data-native="billingDetails"></summary>
       <p data-native="billingTerms"></p>
-      <p class="native-muted" id="native-quantity" data-native="reviewQuantity" hidden></p>
       <a href="premium-billing-terms.html" data-native="billingTitle"></a>
     </details>
     <footer class="native-plan-footer">

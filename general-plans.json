@@ -14,9 +14,10 @@
       "duration_days": 3,
       "billing": "one_time",
       "features": [
-        "Premium general-audience puzzles",
-        "Detailed solutions",
-        "3-day access"
+        "Six skill paths with guided practice and independent checkpoints",
+        "Step-by-step hints and clear solutions",
+        "Saved training progress and scheduled review",
+        "Member mixed puzzles; access for 72 hours"
       ],
       "adult_access": false
     },
@@ -27,9 +28,10 @@
       "billing": "recurring",
       "interval": "month",
       "features": [
-        "Premium general-audience puzzles",
-        "Detailed solutions",
-        "Member progress"
+        "Six skill paths with guided practice and independent checkpoints",
+        "Step-by-step hints and clear solutions",
+        "Saved training progress and scheduled review",
+        "Member mixed puzzles; access for each paid monthly period"
       ],
       "adult_access": false
     },
@@ -40,9 +42,10 @@
       "billing": "recurring",
       "interval": "year",
       "features": [
-        "All ordinary Premium features",
-        "Member progress",
-        "Annual membership"
+        "Six skill paths with guided practice and independent checkpoints",
+        "Step-by-step hints and clear solutions",
+        "Saved training progress and scheduled review",
+        "Member mixed puzzles; access for each paid annual period"
       ],
       "adult_access": false
     }
