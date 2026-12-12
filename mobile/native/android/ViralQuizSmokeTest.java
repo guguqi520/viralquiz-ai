@@ -621,15 +621,24 @@ public class ViralQuizSmokeTest {
             memberPresentationFixture("signed-out");
             assertEquals("true", evaluate("!document.body.classList.contains('native-member') && !document.querySelector('#native-account-member-actions')?.getClientRects().length && VQNative.session()===null"));
 
-            openPage("plans.html", locale, "window.VQNativeMemberState?.read().status==='signed-out'");
+            openPage("plans.html", locale, "window.VQNativeMemberState?.read().status==='signed-out' && " +
+                "document.querySelector('#native-billing-status')?.textContent===VQNative.message('signIn') && " +
+                "!!document.querySelector('#native-plan-preview')?.getClientRects().length");
+            assertEquals("Signed-out plan preview / " + locale, "true", evaluate(
+                "document.querySelector('#native-purchase').hidden && document.querySelector('#native-purchase').disabled && VQNative.session()===null"));
             for (String status : new String[]{"active", "checking", "unavailable"}) {
                 memberPresentationFixture(status);
-                assertEquals("true", evaluate("(function(){return ['.native-plan-heading','.native-benefits','#native-plan-preview','#native-offer-section'].every(function(selector){" +
+                assertEquals("Plan visibility / " + locale + " / " + status + ": " +
+                    evaluate("JSON.stringify({visible:['.native-plan-heading','.native-benefits','#native-plan-preview','#native-offer-section'].filter(function(selector){" +
+                        "return !!document.querySelector(selector)?.getClientRects().length;}),width:document.documentElement.clientWidth,documentWidth:document.documentElement.scrollWidth})"),
+                    "true", evaluate("(function(){return ['.native-plan-heading','.native-benefits','#native-plan-preview','#native-offer-section'].every(function(selector){" +
                     "return !document.querySelector(selector)?.getClientRects().length;}) && VQNative.session()===null && " +
                     "document.documentElement.scrollWidth<=document.documentElement.clientWidth;})()"));
             }
             memberPresentationFixture("free");
-            assertEquals("true", evaluate("!!document.querySelector('.native-plan-heading')?.getClientRects().length && VQNative.session()===null"));
+            assertEquals("Free plan preview / " + locale, "true", evaluate("!!document.querySelector('.native-plan-heading')?.getClientRects().length && " +
+                "!!document.querySelector('#native-plan-preview')?.getClientRects().length && " +
+                "document.querySelector('#native-purchase').hidden && document.querySelector('#native-purchase').disabled && VQNative.session()===null"));
         }
     }
 
