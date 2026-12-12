@@ -13,6 +13,13 @@ three-day order and period. A Production candidate has been saved but not sent
 for review. See the [10013 acceptance and production preparation checkpoint](android-10013-owner-acceptance-20261212.md)
 for the current state. The 10012 observations below remain historical evidence.
 
+The isolated live website fixture has since completed ordinary OTP login,
+saved adult/teen/adult age declarations with marketing false, reload, and a
+deletion request followed by cancellation. A normal free challenge subsequently
+created one gameplay record for later deletion acceptance; training stays empty.
+See [account acceptance](account-acceptance-20261212.md). No permanent erasure,
+completion notice, purchase or entitlement grant is established by those checks.
+
 ## Historical 10012 internal testing release
 
 The separately authorized **10012** upload and **Save / Publish** steps are
@@ -218,8 +225,10 @@ as Collected, not Shared, non-ephemeral and Required. Its purposes are app
 functionality, account management, age-based eligibility for optional marketing
 consent, and the product's privacy-policy guard. No age-based analytics,
 personalized questions, marketing sender or independent age verification is
-claimed. A real-account saved age declaration and consent/correction journey
-remain outstanding.
+claimed. At that deployment checkpoint a saved real-account age journey was
+still outstanding. The later isolated website run now verifies adult/teen/adult
+persistence and reload with marketing continuously false. Actual marketing
+enrollment, withdrawal and account-switch acceptance remain separate.
 
 At the earlier documentation handoff, the website age UI was live while active
 Play build **10011** lacked it and signed **10012** was awaiting upload. That

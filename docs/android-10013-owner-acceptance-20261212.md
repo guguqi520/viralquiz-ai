@@ -28,6 +28,7 @@ These facts do not imply that a new upload is needed for a documentation change.
 | Strict account run [48982225890, attempt 2](https://github.com/guguqi520/viralquiz-ai/actions/runs/48982225890/attempts/2) | Same Android source, ordinary password login, real Premium API access, bilingual training, different-process restart and current membership display. Debug instrumentation does not claim Play receipt restoration. |
 | Owner device confirmation | The user reported **“排版正常、重开正常、Restore 正常”**. Layout, reopening and explicit Restore are **passed, owner-reported**. This confirmation was observed at 2026-12-12T14:55:07Z; actual device action times, installed-package logs and a particular force-stop method were not independently supplied. |
 | Read-only ledger after the report | At 14:55:56.525818Z, test and combined membership were true. The original three-day test receipt remained verified/paid/acknowledged, with one order and no change to its original period. The snapshot does not attribute a particular provider check to the Restore button. |
+| Isolated live website fixture | Ordinary OTP login, saved adult/teen/adult age declarations with marketing false, reload, and deletion request/cancellation passed. A later normal free challenge created one gameplay record for future deletion acceptance. These website actions do not amend the Android debug receipt or establish erasure; see [account acceptance](account-acceptance-20261212.md). |
 
 The earlier cold-start checking race was repaired by PR 208. Strict acceptance
 attempt 1 then exposed a database timeout; PR 209 deployed a category aggregate
@@ -82,10 +83,12 @@ availability claim, and real billing was not enabled.
 - The original pass's real expiry, durable consumption and repeat purchase
   remain timed observations. Do not alter its period or use test-window expiry
   as a substitute. Other release preparation can continue meanwhile.
-- Live profile persistence, nonempty training erasure and full account deletion
-  remain separate; see [account acceptance](account-acceptance-20261212.md).
-  The isolated fixture has no purchases or privileged membership, and ordinary
-  login is blocked by Gmail connector reauthentication.
+- Live website age persistence and deletion intake/cancellation have now passed
+  after the isolated fixture's ordinary OTP login. One free gameplay record is
+  prepared, while training remains empty and no purchase or privileged membership
+  was added. Nonempty training erasure, permanent account deletion and completion
+  notice remain pending; see [account acceptance](account-acceptance-20261212.md).
+  Actual marketing enrollment/withdrawal and account switching remain separate.
 - Region-specific and earnings-payout prerequisites still need their recorded
   follow-through. Saving target markets is not proof of legal eligibility in
   every market.
