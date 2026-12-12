@@ -15,6 +15,7 @@ import android.view.InputDevice;
 import android.view.MotionEvent;
 import android.view.PixelCopy;
 import android.view.View;
+import android.view.ViewGroup;
 import android.webkit.WebView;
 import androidx.core.view.WindowCompat;
 import androidx.test.platform.app.InstrumentationRegistry;
@@ -378,20 +379,61 @@ public class ViralQuizSmokeTest {
         assertEquals("true", evaluate("VQNative.session()===null && document.documentElement.scrollWidth<=document.documentElement.clientWidth"));
     }
 
+    private void assertMemberHomeGeometry(String locale, String variant) throws Exception {
+        assertEventually("(function(){var image=document.querySelector('#native-member-challenges .native-member-action-art img');" +
+            "return !!image && image.complete && image.naturalWidth>0;})()");
+        awaitVisualFrame();
+        // Measure rendered rectangles and text fragments, not DOM presence or
+        // expected CSS declarations. The fixture remains signed out throughout.
+        JSONObject geometry = new JSONObject(evaluate("(function(){var errors=[],bounds={},epsilon=1.5;" +
+            "function fail(name){errors.push(name);}function box(node,name){if(!node||!node.getClientRects().length){fail(name+':missing');return null;}" +
+            "var r=node.getBoundingClientRect();bounds[name]={left:r.left,top:r.top,right:r.right,bottom:r.bottom};" +
+            "if(r.width<=0||r.height<=0)fail(name+':empty');return r;}" +
+            "function inside(inner,outer,name){if(!inner||!outer||inner.left<outer.left-epsilon||inner.right>outer.right+epsilon||" +
+            "inner.top<outer.top-epsilon||inner.bottom>outer.bottom+epsilon)fail(name+':outside');}" +
+            "function apart(a,b){return a&&b&&(a.right<=b.left+epsilon||b.right<=a.left+epsilon||a.bottom<=b.top+epsilon||b.bottom<=a.top+epsilon);}" +
+            "function textFits(node,outer,name){if(!node||!outer)return;var walker=document.createTreeWalker(node,NodeFilter.SHOW_TEXT),text,count=0;" +
+            "while((text=walker.nextNode())){if(!text.textContent.trim())continue;var range=document.createRange();range.selectNodeContents(text);" +
+            "Array.from(range.getClientRects()).forEach(function(r){if(r.width>0&&r.height>0){count++;inside(r,outer,name+':text');}});}if(!count)fail(name+':no-text');}" +
+            "function noOverflow(node,name){if(node&&(node.scrollWidth>node.clientWidth+epsilon||node.scrollHeight>node.clientHeight+epsilon))fail(name+':clipped-content');}" +
+            "var hub=document.querySelector('#native-member-hub'),status=document.querySelector('#native-member-status'),intro=hub?.querySelector('.native-member-intro'),actions=hub?.querySelector('.native-member-actions');" +
+            "var h=box(hub,'hub'),s=box(status,'status'),i=box(intro,'intro'),a=box(actions,'actions');" +
+            "if(!h||!s||!i||!a)return {ok:false,errors:errors,bounds:bounds};" +
+            "if(s.bottom>h.top+epsilon)fail('status-overlaps-hub');if(i.bottom>a.top+epsilon)fail('intro-overlaps-actions');" +
+            "inside(i,h,'intro');inside(a,h,'actions');textFits(status,s,'status');noOverflow(status,'status');" +
+            "var introCopy=intro.querySelector('div'),introArt=intro.querySelector('img'),ic=box(introCopy,'intro-copy'),ia=box(introArt,'intro-art');" +
+            "inside(ic,i,'intro-copy');inside(ia,i,'intro-art');if(!apart(ic,ia))fail('intro-copy-overlaps-art');textFits(introCopy,ic,'intro-copy');noOverflow(introCopy,'intro-copy');" +
+            "var cards=Array.from(actions.querySelectorAll('.native-member-action'));if(cards.length!==2)fail('expected-two-cards');" +
+            "var boxes=cards.map(function(card,index){var name='card-'+index,c=box(card,name),art=card.querySelector('.native-member-action-art'),copy=card.querySelector('.native-member-action-copy');" +
+            "var ar=box(art,name+'-art'),cr=box(copy,name+'-copy');inside(c,a,name);inside(ar,c,name+'-art');inside(cr,c,name+'-copy');" +
+            "if(!apart(ar,cr))fail(name+':art-overlaps-copy');noOverflow(copy,name+'-copy');" +
+            "var title=copy?.querySelector('h3'),note=copy?.querySelector('p'),open=copy?.querySelector('.native-member-action-open');" +
+            "var tr=box(title,name+'-title'),nr=box(note,name+'-note'),or=box(open,name+'-open');" +
+            "[[title,tr,'title'],[note,nr,'note'],[open,or,'open']].forEach(function(part){inside(part[1],cr,name+'-'+part[2]);inside(part[1],c,name+'-'+part[2]);" +
+            "if(!apart(part[1],ar))fail(name+':'+part[2]+'-overlaps-art');textFits(part[0],part[1],name+'-'+part[2]);});" +
+            "if(tr&&nr&&tr.bottom>nr.top+epsilon)fail(name+':title-overlaps-note');if(nr&&or&&nr.bottom>or.top+epsilon)fail(name+':note-overlaps-open');" +
+            "var tag=art?.querySelector('.native-member-action-tag'),tagBox=box(tag,name+'-tag');inside(tagBox,ar,name+'-tag');textFits(tag,tagBox,name+'-tag');" +
+            "Array.from(art?.querySelectorAll('.native-member-steps span')||[]).forEach(function(step,n){var r=box(step,name+'-step-'+n);inside(r,ar,name+'-step-'+n);textFits(step,r,name+'-step-'+n);});" +
+            "return c;});if(boxes.length===2&&!apart(boxes[0],boxes[1]))fail('cards-overlap');" +
+            "if(h.left<-epsilon||h.right>document.documentElement.clientWidth+epsilon)fail('hub-outside-viewport');" +
+            "if(document.documentElement.scrollWidth>document.documentElement.clientWidth+epsilon)fail('horizontal-overflow');" +
+            "if(VQNative.session()!==null)fail('unexpected-authenticated-session');return {ok:errors.length===0,errors:errors,bounds:bounds};})()"));
+        assertTrue("Member home geometry " + locale + " / " + variant + ": " + geometry, geometry.getBoolean("ok"));
+    }
+
     @Test public void memberPresentationProvidesDirectRoutesAndResetsWithoutGrantingAccess() throws Exception {
         for (String locale : LOCALES) {
             openPage("index.html", locale,
                 "document.body.dataset.nativeScreen==='home' && window.VQNativeMemberState?.read().status==='signed-out'");
             memberPresentationFixture("active");
             assertMemberPresentationTabs("home", locale);
+            assertMemberHomeGeometry(locale, "default");
             assertEquals("true", evaluate("(function(){var hub=document.querySelector('#native-member-hub'),status=document.querySelector('#native-member-status');" +
                 "if(!hub?.getClientRects().length || !status?.getClientRects().length || !document.body.classList.contains('native-member'))return false;" +
                 "return [['#native-member-challenges','/premium-library.html'],['#native-member-training','/premium-curriculum.html']].every(function(pair){" +
                 "var a=document.querySelector(pair[0]);if(!a?.getClientRects().length || !a.textContent.trim())return false;var url=new URL(a.href);" +
                 "return url.origin===location.origin && url.pathname===pair[1] && url.searchParams.get('lang')==='" + locale + "';});})()"));
-            if ("en".equals(locale) || "zh-CN".equals(locale)) {
-                capture("member-home-" + locale + "-presentation-only.png");
-            }
+            capture("member-home-" + locale + "-presentation-only.png");
             // A UI event is not evidence of a completed purchase. Reading the
             // presentation adapter prevents an arbitrary event from painting it.
             memberPresentationFixture("free");
@@ -418,6 +460,44 @@ public class ViralQuizSmokeTest {
         tapVisible("#native-tabbar [data-native-tab='premium']");
         assertEventually("location.pathname==='/member-login.html' && document.documentElement.lang==='en' && VQNative.session()===null && " +
             "new URL(new URLSearchParams(location.search).get('next'),location.origin+'/').pathname==='/premium-library.html'");
+    }
+
+    @Test public void memberPresentationHomeRemainsContainedAtNarrowWidthAndLargeText() throws Exception {
+        for (String locale : LOCALES) {
+            openPage("index.html", locale, "window.VQNativeMemberState?.read().status==='signed-out'");
+            memberPresentationFixture("active");
+            double originalCssWidth = Double.parseDouble(evaluate("document.documentElement.clientWidth"));
+            AtomicReference<int[]> previous = new AtomicReference<>();
+            instrumentation.runOnMainSync(() -> {
+                WebView view = activity.getBridge().getWebView();
+                ViewGroup.LayoutParams layout = view.getLayoutParams();
+                previous.set(new int[]{layout.width, view.getSettings().getTextZoom()});
+                // Resize the actual Android WebView. A CSS max-width alone
+                // would not exercise the viewport or its media queries.
+                layout.width = (int) Math.round(view.getWidth() * 320.0 / originalCssWidth);
+                view.setLayoutParams(layout);
+                view.getSettings().setTextZoom(200);
+                view.requestLayout();
+            });
+            try {
+                assertEventually("Math.abs(document.documentElement.clientWidth-320)<=1.5");
+                assertMemberHomeGeometry(locale, "320-css-px-200-percent-text");
+                assertEquals("true", evaluate("scrollTo(0,0);VQNative.session()===null"));
+                capture("member-home-" + locale + "-320css-200text-top-presentation-only.png");
+                assertEquals("true", evaluate("document.querySelector('.native-member-actions').scrollIntoView({block:'start'});VQNative.session()===null"));
+                capture("member-home-" + locale + "-320css-200text-actions-presentation-only.png");
+            } finally {
+                instrumentation.runOnMainSync(() -> {
+                    WebView view = activity.getBridge().getWebView();
+                    ViewGroup.LayoutParams layout = view.getLayoutParams();
+                    layout.width = previous.get()[0];
+                    view.setLayoutParams(layout);
+                    view.getSettings().setTextZoom(previous.get()[1]);
+                    view.requestLayout();
+                });
+                awaitVisualFrame();
+            }
+        }
     }
 
     @Test public void memberPresentationKeepsAccountActionsVisibleAndReplacesPlanUpsell() throws Exception {

@@ -68,6 +68,24 @@ The native bridge uses Google's formatted price and currency rather than a
 fixed AUD amount. These Console reads do not replace an installed app's
 representative-region checkout acceptance.
 
+## Advertising ID declaration
+
+The coordinator found one outstanding Advertising ID declaration in App content.
+The 10012 merged release manifest contains Internet, Play Billing, the app's
+non-exported receiver permission and network-state access; it does not contain
+`com.google.android.gms.permission.AD_ID`. The reviewed mobile source and locked
+dependencies contain no advertising-ID client or advertising SDK.
+
+The declaration was therefore saved as **No**. Console confirmed the save; the
+coordinator chose **Not now** for review submission. App content then showed
+**11 actioned declarations** and no declaration requiring attention. This is a
+saved policy declaration, not Google review approval or verification of every
+market's additional requirements.
+
+The existing **ViralQuiz Premium Review Account** sign-in details entry is
+present. Its presence does not by itself prove that reviewer membership remains
+valid at the time of Google review.
+
 ## Remaining release work
 
 The production purchase build, the remaining three-day/restore/device checks,

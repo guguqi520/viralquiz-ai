@@ -24,6 +24,27 @@ This run concentrates on the remaining scenarios, rather than repeating the
 successful monthly and annual purchases. See the [10007 evidence](android-internal-10007-20261212.md)
 and [current checkpoint](android-parallel-checkpoint-20261212.md) for their scope.
 
+## Live checkpoint: first three-day test pass
+
+The coordinating task opened the reviewed 10012 window at
+`2026-12-12T13:08:43.569128Z`, expiring exactly 90 minutes later at
+`2026-12-12T14:38:43.569128Z`. Independent readback confirmed that production
+remained disabled, the reviewed catalog and global acceptance fields were
+unchanged, and the single existing approved account was ready for test purchases.
+
+At `2026-12-12T13:15:13.574746Z`, the provider-backed ledger showed one three-day
+**test** receipt and one order, acknowledged and verified/paid, with the original
+period `2026-12-12T13:11:07.308Z` to `2026-12-15T13:11:07.308Z`: exactly
+**259200 seconds**. Test and combined member checks were true; there were no
+receipt check failures, queued notifications or manual-review notifications.
+
+The owner reported using only a test card and being able to enter the member
+area. The attached member-home screenshot exposed overlapping/cut-off content,
+so layout correction and the final candidate's device regression remain open.
+That report did not establish an explicit Restore, force-stop/reopen, declined
+or pending payment step. Those results remain separate, as does the pass's real
+72-hour expiry/consumption observation. No global acceptance flag was changed.
+
 ## Prepare the exact window
 
 `tools/google_play_test_window.py` only renders SQL to standard output. It has no
