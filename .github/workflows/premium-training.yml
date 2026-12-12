@@ -87,6 +87,6 @@ jobs:
           PGUSER: postgres
           PGPASSWORD: postgres
           PGDATABASE: training_fixture
-        run: psql -v ON_ERROR_STOP=1 -f tests/premium_training_practice_db_fixture.sql
+        run: psql -v ON_ERROR_STOP=1 -f tests/premium_training_selected_answer_db_fixture.sql
       - name: Build the public site without private question data
         run: python build_site.py build --output _site --commit "$(git rev-parse HEAD)" --version 3.6
