@@ -105,7 +105,7 @@
   operation.then(()=>{if(renewing===task)renewing=null;},()=>{if(renewing===task)renewing=null;});
   return operation;
  }
- root.VQNativeSession=Object.freeze({get ready(){return ready();},get identityScope(){return loaded&&current?identityScope:null;},read,save,clear,clearIf,refresh});
+ root.VQNativeSession=Object.freeze({get ready(){return ready();},get identityScope(){return loaded&&current?identityScope:null;},get presentationRevision(){return loaded&&current?revision:null;},read,save,clear,clearIf,refresh});
  function resume(){
   // A retained document must not reuse its mirror after another page signed
   // out or changed accounts. This listener loads before consumer handlers.
