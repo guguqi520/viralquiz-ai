@@ -32,6 +32,7 @@ VERIFY_FILES.update({'game-theme.css', 'player-insights.html', 'player-insights.
 VERIFY_FILES.update({'i18n.js', 'i18n-core.js', 'i18n-pages.js', 'locale.css', 'localized-questions.js'})
 VERIFY_FILES.update({'account-deletion.html', 'i18n-account.js', 'account-deletion.js'})
 VERIFY_FILES.update({'password-reset.html', 'password-reset.css', 'password-reset.js', 'i18n-password.js'})
+VERIFY_FILES.add('i18n-age.js')
 VERIFY_FILES.update({'training.css', 'training.js', 'training-api.js', 'training-copy.js',
                      'training-content.js', 'premium-learning-copy.js'})
 VERIFY_FILES.update({'premium-value-copy.js', 'premium-value.css'})

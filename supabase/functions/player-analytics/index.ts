@@ -11,8 +11,9 @@ const UUID = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
 export const CATEGORIES = ["logic", "trivia", "visual", "featured", "ai", "daily", "random", "personality", "memory", "reflex", "speed", "couple", "video", "fortune", "premium"] as const;
 const SURFACES = ["home", "free_library", "premium_library"];
 const CONSENT_VERSION = "2026-12-10";
+const AGE_POLICY_VERSION = "2026-12-12";
 const MAX_BODY = 16384;
-export type PlayerAction = "profile_get" | "profile_update" | "event_batch" | "admin_dashboard";
+export type PlayerAction = "profile_get" | "profile_update" | "age_update" | "event_batch" | "admin_dashboard";
 type Shape = Record<string, unknown>;
 export type VerifiedPlayer = { id: string; email_confirmed_at: string; app_metadata?: Shape };
 export type PlayerDependencies = {
@@ -35,6 +36,13 @@ export function validatePlayerRequest(raw: unknown): { action: PlayerAction; pay
   if (!shape(raw)) return null;
   if (raw.action === "profile_get") {
     return keys(raw, ["action"]) ? { action: "profile_get", payload: {} } : null;
+  }
+  // A coarse, self-declared age group, never a date of birth or verified age.
+  // Under-13 choices are handled before the client requests an email code.
+  if (raw.action === "age_update") {
+    if (!keys(raw, ["action", "age_band", "age_policy_version"]) ||
+      typeof raw.age_band !== "string" || !["13_17", "18_or_over"].includes(raw.age_band) || raw.age_policy_version !== AGE_POLICY_VERSION) return null;
+    return { action: "age_update", payload: { age_band: raw.age_band, age_policy_version: raw.age_policy_version } };
   }
   if (raw.action === "profile_update") {
     if (!keys(raw, ["action", "marketing_opt_in", "consent_version", "preferred_categories", "preferred_difficulty", "preferred_session_minutes"]) || Object.keys(raw).length < 2) return null;
@@ -155,8 +163,8 @@ export async function handlePlayerAnalytics(req: Request, deps: PlayerDependenci
     if (parsed.action === "admin_dashboard" && user.app_metadata?.premium_editor !== true) return reply(origin, 403, "admin_required");
     const result = await deps.executeRpc(user.id, parsed.action, parsed.payload);
     if (result.ok !== true) {
-      const reason = ["invalid_request", "verified_email_required", "admin_required", "rate_limited", "consent_version_required"].includes(String(result.error)) ? String(result.error) : "service_unavailable";
-      const status = reason === "admin_required" ? 403 : reason === "verified_email_required" ? 401 : reason === "rate_limited" ? 429 : reason === "service_unavailable" ? 503 : 400;
+      const reason = ["invalid_request", "verified_email_required", "admin_required", "rate_limited", "consent_version_required", "marketing_age_required"].includes(String(result.error)) ? String(result.error) : "service_unavailable";
+      const status = ["admin_required", "marketing_age_required"].includes(reason) ? 403 : reason === "verified_email_required" ? 401 : reason === "rate_limited" ? 429 : reason === "service_unavailable" ? 503 : 400;
       return reply(origin, status, reason);
     }
     return reply(origin, 200, "", result);

@@ -4,6 +4,7 @@ const source=fs.readFileSync("member-login.js","utf8");
 const flush=async()=>{for(let i=0;i<10;i++)await new Promise(resolve=>setImmediate(resolve));};
 function fixture({confirmed=true,profileOk=true,optIn=false,sendStatus=200}={}){
  let now=100000,timerId=0;
+ let ageBand="18_or_over",marketing=optIn;
  const calls=[],nodes=new Map(),storage=new Map(),timers=new Map();
  const element=id=>{
   if(!nodes.has(id)){const hidden=new Set();nodes.set(id,{id,textContent:"",innerHTML:"",value:"",checked:false,disabled:false,dataset:{},
@@ -20,11 +21,16 @@ function fixture({confirmed=true,profileOk=true,optIn=false,sendStatus=200}={}){
    if(url.endsWith("/auth/v1/otp"))return {ok:sendStatus===200,status:sendStatus,json:async()=>({})};
    if(url.endsWith("/auth/v1/verify"))return {ok:true,status:200,json:async()=>({access_token:"user.jwt.token",refresh_token:"refresh-token-value",user:{email:"player@example.com",email_confirmed_at:confirmed?"2026-12-10T00:00:00Z":null}})};
    if(url.endsWith("/functions/v1/general-premium-game"))return {ok:false,status:403,json:async()=>({reason:"membership_not_available"})};
-   if(url.endsWith("/functions/v1/player-analytics"))return {ok:profileOk,status:profileOk?200:503,json:async()=>({ok:profileOk,profile:{marketing_opt_in:optIn,preferred_categories:[],preferred_difficulty:"any",preferred_session_minutes:null}})};
+   if(url.endsWith("/functions/v1/player-analytics")){
+    if(body.action==="age_update")ageBand=body.age_band;
+    if(body.action==="profile_update"&&"marketing_opt_in"in body)marketing=body.marketing_opt_in;
+    return {ok:profileOk,status:profileOk?200:503,json:async()=>({ok:profileOk,profile:{age_policy_version:"2026-12-12",age_band:ageBand,marketing_opt_in:marketing,preferred_categories:[],preferred_difficulty:"any",preferred_session_minutes:null}})};
+   }
    if(url.endsWith("/auth/v1/logout?scope=local"))return {ok:true,status:200,json:async()=>({})};
    throw Error("Unexpected request");
   },
  };
+ element("login-age-band").value="18_or_over";
  vm.createContext(ctx);vm.runInContext(source,ctx);
  return {ctx,calls,nodes,storage,get:element,advance(delta){now+=delta;for(const [id,item] of [...timers])if(item.at<=now){timers.delete(id);item.fn();}}};
 }

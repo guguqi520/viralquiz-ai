@@ -1,5 +1,5 @@
 {
-  "status": "source_and_production_log_backed_draft_not_submitted",
+  "status": "source_and_deployed_backend_candidate_console_completion_pending",
   "review_date": "2026-12-12",
   "application_id": "com.playviralquiz.mobile",
   "operator": "ROLY-POLIES PTY LTD",
@@ -53,7 +53,10 @@
     "supabase/design/premium-training-v1.sql",
     "supabase/design/premium-training-practice-v1.sql",
     "mobile/native/web/native-member-state.js",
-    "mobile/native/web/native-plans.js"
+    "mobile/native/web/native-plans.js",
+    "i18n-age.js",
+    "supabase/design/player-age-preferences-v1.sql",
+    "supabase/migrations/20261212120606_player_age_preferences_v1.sql"
   ],
   "android_session_persistence_change": {
     "review_date": "2026-12-12",
@@ -137,7 +140,17 @@
     "console_form_submitted": false,
     "console_form_save_evidence_reference": "console_state_reported_by_release_owner_agent.data_safety_draft",
     "historical_console_draft_save_reported": true,
-    "current_review_note": "This source review did not operate Play Console. The retained save evidence refers to the earlier 11 December draft, not a new save or final submission."
+    "current_review_note": "On 12 December a release agent read all eight saved data sections and the final Preview; values matched this worksheet before the new age type. No new final save at this snapshot. Ninth type and partial-deletion navigation await matching frontend deployment and a final live read-back.",
+    "partial_data_deletion_without_account_deletion": {
+      "proposed_answer": true,
+      "web_url": "https://playviralquiz.com/account-deletion.html#training-data-deletion",
+      "scope": "Skill Paths training sessions, answers, hints, confidence, review queue and derived unit/course progress only. This does not delete the account or cancel subscription renewal.",
+      "request_method": "Open the public explanation, follow the training-data link, sign in, choose Clear my training records, and explicitly confirm. An active Premium membership is not required. Opening the page or link does not erase anything.",
+      "deployed_gateway_read_only_verified": true,
+      "gateway_verification": "Reset requires a verified account and RESET_MY_TRAINING; its own-session/review deletion runs before membership authorization and related items cascade. No real records were deleted by this verification.",
+      "public_navigation_candidate": true,
+      "public_navigation_live_verified_at_snapshot": false
+    }
   },
   "data_types": [
     {
@@ -175,6 +188,24 @@
       ],
       "data_and_evidence": "Supabase account UUID and authentication identity link profiles, consent, gameplay and entitlements. A server-derived obfuscated account reference binds Play purchases to an account. The opt-in report associates interests with that account. The same verified account owns persisted Skill Paths sessions, review queues and progress, and deletion-request receipts.",
       "purpose_limits": "The obfuscated Play reference identifies an account, not hardware. Hashing does not make linkable data anonymous. Marketing use is limited to opted-in accounts. Passwords, when used, go to authentication over HTTPS and are not saved by the app. Personalization here is the account-linked Skill Paths seen/unseen and review-due selection; it is not a claim that the optional survey changes game settings."
+    },
+    {
+      "google_category": "Personal info",
+      "google_type": "Other info",
+      "collected": true,
+      "shared_under_google_definition": false,
+      "processed_ephemerally": false,
+      "collection_optional": false,
+      "collection_purposes": [
+        "App functionality",
+        "Account management",
+        "Advertising or marketing",
+        "Fraud prevention, security, and compliance"
+      ],
+      "data_and_evidence": "The matching account candidate sends a coarse self-declared age band after verified email authentication. The private player profile holds age_band, age_declared_at, age_policy_version and marketing_age_paused_at; policy changes can also create restricted consent history. The database and Edge are deployed; this snapshot does not claim a real account age write or a 10011 app age form.",
+      "purpose_limits": "Used to handle the account age declaration and enforce the product marketing-age policy. The age band is not a birthday, document, independently verified age, analytics segmentation or personalized-question input. Marketing eligibility checks the declared adult band, but adult status alone never opts the player in.",
+      "required_rationale": "The new email-code flow requires a permitted age-group choice. Existing password accounts can retain unknown age, but not all users can choose to avoid collection, so the candidate disclosure is Required.",
+      "candidate_frontend_deployment_pending_at_snapshot": true
     },
     {
       "google_category": "App activity",
@@ -273,7 +304,8 @@
     "purpose_selection_rationale": "Advertising or marketing covers the app-specific promotional purpose requested by the owner, disclosed to players and supported by the cohort/report. Developer communications covers opted-in app news; it is not a substitute for marketing when promoting offers.",
     "automation_status": "No campaign sender, advertising network or automated promotional delivery is implemented in player-analytics. This review did not send any marketing message.",
     "personalization_selected": true,
-    "personalization_reason": "Persisted Skill Paths history determines seen/unseen selection and due-review questions, so Personalization applies to the associated User IDs and Other actions. The optional category/difficulty/session-length survey still does not automatically change a game's difficulty or timer; this refresh adds no new personalization behavior."
+    "personalization_reason": "Persisted Skill Paths history determines seen/unseen selection and due-review questions, so Personalization applies to the associated User IDs and Other actions. The optional category/difficulty/session-length survey still does not automatically change a game's difficulty or timer; this refresh adds no new personalization behavior.",
+    "age_eligibility": "The deployed database rejects marketing opt-in for unknown age and 13_17. A self-declared adult must separately choose and save marketing consent. No automated marketing sender was added."
   },
   "provider_review": [
     {
@@ -363,7 +395,7 @@
     "The authenticated deletion intake is deployed. Verify the final public/native presentation and complete real authorized deletion fulfillment and notification before claiming the full deletion process has passed.",
     "Complete Play product/base-plan registration, merchant association, server deployment/configuration and native license-tester purchase/restore/lifecycle tests. Source implementation does not prove these gates passed.",
     "Review the final Console preview for every data type, purpose and required/optional setting. This JSON does not save or submit the form.",
-    "If the proposed age-band flow is deployed or included in an active release, add and verify its account-linked personal-information disclosure; the planned_pending_deployment section is not evidence of current collection or enforcement."
+    "Confirm the matching age UI is deployed and reconcile the new Other info type plus the partial-training-deletion URL in the final Console preview. Backend deployment alone does not prove the new app package or real-account age journey."
   ],
   "console_state_reported_by_release_owner_agent": {
     "ads": "No ads saved",
@@ -422,22 +454,21 @@
   },
   "current_dashboard_observation_reported_by_release_owner": {
     "observed_on": "2026-12-12",
-    "observed_time_local": "19:28:07",
-    "time_basis": "Time displayed in the supplied screenshot",
-    "source": "User-supplied screenshot reviewed by the release owner in this work session; no Console action performed by this source review.",
-    "setup_steps_complete": 9,
+    "source": "Live Play Console read-back after saving the previously approved audience and trader settings. Success notices and dashboard completion were observed.",
+    "setup_steps_complete": 11,
     "setup_steps_total": 12,
-    "sign_in_details_marked_complete": true,
     "remaining_tasks": [
-      "Target audience",
-      "Data safety",
-      "Trader status"
+      "Data safety"
     ],
-    "target_audience_followup": "The 19:29:19 supplied summary shows 13–15, 16–17 and 18-and-over selected. It does not establish that the summary was subsequently saved or submitted.",
-    "reviewer_login_or_private_access_proven_by_dashboard": false,
-    "production_submission_or_enablement_verified_by_this_review": false,
-    "merchant_association": "Not reverified; no new association or agreement action in this refresh.",
-    "review_or_production_submission_performed_by_this_refresh": false
+    "target_audience": [
+      "13-15",
+      "16-17",
+      "18 and over"
+    ],
+    "trader_status": "Existing Yes retained and saved; optional Terms URL left blank. No company-profile details changed.",
+    "production": "Inactive",
+    "review_or_production_submission_performed_by_this_refresh": false,
+    "reviewer_login_or_private_access_proven_by_dashboard": false
   },
   "android_navigation_presentation_change": {
     "review_date": "2026-12-12",
@@ -478,43 +509,6 @@
     "retention_boundary": "The time limits restrict reuse, not physical deletion at an exact deadline. Stale entries can remain in sessionStorage until overwritten, explicitly invalidated or the WebView page session ends.",
     "console_declarations_changed_by_this_review": false
   },
-  "planned_pending_deployment": {
-    "age_band_and_marketing_protection": {
-      "status": "implementation_in_progress_not_deployed_or_claimed_as_current_collection",
-      "current_data_types_array_includes_this_future_collection": false,
-      "planned_profile_fields": [
-        "age_band",
-        "age_declared_at",
-        "age_policy_version",
-        "marketing_age_paused_at"
-      ],
-      "planned_storage": "Restricted player_insights.profiles linked to the verified Auth user; relevant consent transitions recorded in consent_history.",
-      "planned_age_band_values": {
-        "unknown": null,
-        "self_declared_teen": "13_17",
-        "self_declared_adult": "18_or_over"
-      },
-      "planned_policy_version": "2026-12-12",
-      "date_of_birth_collected": false,
-      "identity_document_collected": false,
-      "verified_age_claimed": false,
-      "planned_collection_point": "The account page asks for a coarse self-declared band; an allowed band is submitted after normal email authentication. Existing password accounts can sign in and provide their band in account preferences.",
-      "under_13_handling": "The proposed under-13 choice stops the email-code request locally and does not upload that choice or the email entered for that attempt. This is a self-declaration flow, not verified age assurance or a new server identity-verification service.",
-      "planned_marketing_rule": "The database and authenticated gateway permit promotional opt-in only with the adult band. Unknown and 13_17 profiles cannot keep marketing_opt_in true. Previously opted-in unknown-age profiles are paused with an age-policy history event rather than a fabricated user withdrawal. An adult declaration does not automatically restore an old opt-in.",
-      "proposed_google_category_after_deployment": "Personal info",
-      "proposed_google_type_after_deployment": "Other info",
-      "proposed_disclosure_note": "A coarse self-declared age band and its policy timestamps will be account-linked personal information if transmitted and retained. Reconcile required/optional status and final purposes with the deployed flow and every active release before changing the current Console declarations.",
-      "planned_retention": "Age/profile records follow the Auth-user cascade and the existing account preference/deletion process; no age-specific exact-day deletion deadline is claimed.",
-      "deployment_prerequisites": [
-        "Review and apply the age-policy database migration",
-        "Deploy the matching authenticated gateway",
-        "Ship the matching account UI and verify the capability version",
-        "Verify teen/unknown opt-in refusal, adult explicit opt-in, and deletion behavior against the deployed implementation"
-      ],
-      "production_deployment_verified": false,
-      "console_form_updated": false
-    }
-  },
   "dashboard_observation_history": [
     {
       "observed_on": "2026-12-11",
@@ -525,6 +519,76 @@
       "production": "Inactive",
       "merchant_association": "Not reverified; no new association or agreement action in this refresh.",
       "review_or_production_submission_performed_by_this_refresh": false
+    },
+    {
+      "observed_on": "2026-12-12",
+      "observed_time_local": "19:28:07",
+      "time_basis": "Time displayed in the supplied screenshot",
+      "source": "User-supplied screenshot reviewed by the release owner in this work session; no Console action performed by this source review.",
+      "setup_steps_complete": 9,
+      "setup_steps_total": 12,
+      "sign_in_details_marked_complete": true,
+      "remaining_tasks": [
+        "Target audience",
+        "Data safety",
+        "Trader status"
+      ],
+      "target_audience_followup": "The 19:29:19 supplied summary shows 13–15, 16–17 and 18-and-over selected. It does not establish that the summary was subsequently saved or submitted.",
+      "reviewer_login_or_private_access_proven_by_dashboard": false,
+      "production_submission_or_enablement_verified_by_this_review": false,
+      "merchant_association": "Not reverified; no new association or agreement action in this refresh.",
+      "review_or_production_submission_performed_by_this_refresh": false
     }
-  ]
+  ],
+  "snapshot_note": "Snapshot after the 12 December backend deployment and 11/12 Console setup verification. Matching account UI, partial-deletion navigation and ninth data type are part of this candidate. See docs/age-preferences-deployment-20261212.md for subsequent deployment and Console evidence.",
+  "age_declaration_change": {
+    "status": "backend_deployed_matching_frontend_in_candidate_console_pending",
+    "planned_profile_fields": [
+      "age_band",
+      "age_declared_at",
+      "age_policy_version",
+      "marketing_age_paused_at"
+    ],
+    "planned_storage": "Restricted player_insights.profiles linked to the verified Auth user; relevant consent transitions recorded in consent_history.",
+    "planned_age_band_values": {
+      "unknown": null,
+      "self_declared_teen": "13_17",
+      "self_declared_adult": "18_or_over"
+    },
+    "planned_policy_version": "2026-12-12",
+    "date_of_birth_collected": false,
+    "identity_document_collected": false,
+    "verified_age_claimed": false,
+    "planned_collection_point": "The account page asks for a coarse self-declared band; an allowed band is submitted after normal email authentication. Existing password accounts can sign in and provide their band in account preferences.",
+    "under_13_handling": "The proposed under-13 choice stops the email-code request locally and does not upload that choice or the email entered for that attempt. This is a self-declaration flow, not verified age assurance or a new server identity-verification service.",
+    "planned_marketing_rule": "The database and authenticated gateway permit promotional opt-in only with the adult band. Unknown and 13_17 profiles cannot keep marketing_opt_in true. Previously opted-in unknown-age profiles are paused with an age-policy history event rather than a fabricated user withdrawal. An adult declaration does not automatically restore an old opt-in.",
+    "proposed_google_category_after_deployment": "Personal info",
+    "proposed_google_type_after_deployment": "Other info",
+    "proposed_disclosure_note": "A coarse self-declared age band and its policy timestamps will be account-linked personal information if transmitted and retained. Reconcile required/optional status and final purposes with the deployed flow and every active release before changing the current Console declarations.",
+    "planned_retention": "Age/profile records follow the Auth-user cascade and the existing account preference/deletion process; no age-specific exact-day deletion deadline is claimed.",
+    "deployment_prerequisites": [
+      "Review and apply the age-policy database migration",
+      "Deploy the matching authenticated gateway",
+      "Ship the matching account UI and verify the capability version",
+      "Verify teen/unknown opt-in refusal, adult explicit opt-in, and deletion behavior against the deployed implementation"
+    ],
+    "production_deployment_verified": false,
+    "console_form_updated": false,
+    "candidate_data_types_array_includes_age_declaration": true,
+    "active_play_10011_contains_age_form": false,
+    "backend_deployment_verified": true,
+    "production_deployment_verified_meaning": "Full frontend and app rollout has not been established by this source snapshot; database and Edge deployments are independently verified below.",
+    "backend_evidence": {
+      "migration_version": "20261212120606",
+      "migration_name": "player_age_preferences_v1",
+      "edge_version": 7,
+      "edge_status": "ACTIVE",
+      "sql_sha256": "0c55c7b51212a44a43ee76c498169e627c7a215ce8a78136845605a710bd4cf1",
+      "profile_count": 3,
+      "age_declaration_count": 0,
+      "marketing_opt_in_count": 0,
+      "forced_rls_and_private_function_permissions_verified": true,
+      "reference": "docs/age-preferences-deployment-20261212.md"
+    }
+  }
 }

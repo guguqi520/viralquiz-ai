@@ -34,7 +34,7 @@ class OptionalSupportPrivacyTest(unittest.TestCase):
 const fs=require("node:fs"),vm=require("node:vm");const catalog={};
 const context={VQLocale:{register:(namespace,value)=>{catalog[namespace]=value;}}};
 context.window=context;
-for(const file of ["i18n-pages.js","i18n-account.js","training-copy.js"])
+for(const file of ["i18n-pages.js","i18n-account.js","i18n-age.js","training-copy.js"])
     vm.runInNewContext(fs.readFileSync(file,"utf8"),context);
 process.stdout.write(JSON.stringify(catalog));
 '''],cwd=ROOT,text=True))
