@@ -3,6 +3,8 @@
 .intro h1{max-width:750px;margin-bottom:18px}
 .intro p{max-width:720px;font-size:18px;line-height:1.6}
 .value-preview{display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-underline-offset:5px}
+.value-intro-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px 22px;margin-top:22px}
+.value-plan-jump{font-size:16px}.value-same-access{scroll-margin-top:20px}
 .value-section{margin:30px 0 24px}
 .value-section h2{margin-bottom:18px;font-size:26px}
 .value-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
