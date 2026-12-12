@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "status": "PROPOSAL_PENDING_APPLE_ACCOUNT",
+  "reviewedOn": "2026-12-12",
+  "scope": "Offline Apple price-point proposal; not a checkout catalog or remote configuration",
+  "baseStorefront": "AUS",
+  "baseCurrency": "AUD",
+  "baseProducts": {
+    "three_day": {
+      "productId": "general_pass_3d_apple",
+      "type": "NON_RENEWING_SUBSCRIPTION",
+      "accessDurationHours": 72,
+      "amountMinorUnits": 299
+    },
+    "monthly": {
+      "productId": "general_premium_monthly_apple",
+      "type": "AUTO_RENEWABLE_SUBSCRIPTION",
+      "period": "P1M",
+      "amountMinorUnits": 999
+    },
+    "annual": {
+      "productId": "general_premium_annual_apple",
+      "type": "AUTO_RENEWABLE_SUBSCRIPTION",
+      "period": "P1Y",
+      "amountMinorUnits": 7999
+    }
+  },
+  "selection": {
+    "maxCharmAdjustmentBasisPoints": 500,
+    "tieBreak": "lower_amount_then_price_point_id",
+    "noNearbyCharmPoint": "nearest_supplied_price_point",
+    "override": "supplied_price_point_id_only",
+    "emptyCatalog": "error",
+    "unsupportedCurrency": "error"
+  },
+  "currencies": {
+    "AUD": { "minorUnitDigits": 2, "preferredMinorEndings": [99, 90, 0, 95] },
+    "USD": { "minorUnitDigits": 2, "preferredMinorEndings": [99, 90, 0, 95] },
+    "GBP": { "minorUnitDigits": 2, "preferredMinorEndings": [99, 90, 0, 95] },
+    "EUR": { "minorUnitDigits": 2, "preferredMinorEndings": [99, 90, 0, 95] },
+    "JPY": { "minorUnitDigits": 0, "preferredMultipleMinorUnits": 100 },
+    "SGD": { "minorUnitDigits": 2, "preferredMinorEndings": [99, 90, 0, 95] },
+    "NZD": { "minorUnitDigits": 2, "preferredMinorEndings": [99, 90, 0, 95] },
+    "CAD": { "minorUnitDigits": 2, "preferredMinorEndings": [99, 90, 0, 95] }
+  },
+  "display": {
+    "priceAuthority": "StoreKit.Product.displayPrice",
+    "billingPeriodAuthority": "StoreKit product subscription period",
+    "appLanguageSelectsCurrency": false,
+    "clientFxConversion": false,
+    "hardcodedForeignCheckoutPrices": false
+  },
+  "autoRenewableSubscriptionMaintenance": {
+    "automaticFxTaxRetailAdjustments": false,
+    "mode": "manual_review_of_storefront_prices",
+    "priceDecreases": "Existing subscribers renew at the lower price; a higher existing price cannot be preserved.",
+    "priceIncreases": "Review preservation of existing cohorts and Apple's territory-specific notice/consent requirements before scheduling.",
+    "pendingChanges": "At most one future change per storefront and billing-plan type; a replacement can overwrite an existing schedule."
+  },
+  "remoteConfiguration": {
+    "appleAccountVerified": false,
+    "productsApproved": false,
+    "storefrontPricePointsReadBack": false,
+    "livePricesChanged": false
+  },
+  "sources": [
+    "https://developer.apple.com/help/app-store-connect/manage-subscriptions/manage-pricing-for-auto-renewable-subscriptions",
+    "https://developer.apple.com/documentation/appstoreconnectapi/configuring-subscription-prices-across-territories",
+    "https://developer.apple.com/documentation/storekit/product/displayprice",
+    "https://www.apple.com/newsroom/pdfs/App-Store-Pricing-Update.pdf"
+  ]
+}

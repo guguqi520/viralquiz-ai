@@ -20,6 +20,10 @@ LOCALES = ("en", "zh-CN", "es", "pt-BR", "ja", "de", "fr")
 def prepare(destination: Path | None = None) -> dict:
     destination = (destination or ROOT / "www").resolve()
     status = prepare_app.prepare(destination)
+    for name in ("community.html", "community.js", "community-copy.js", "community.css"):
+        shutil.copyfile(ROOT.parent / name, destination / name)
+    community_page = destination / "community.html"
+    community_page.write_text(prepare_app.inject_native_page(community_page.read_text(), "community.html"))
     source = subprocess.check_output(["node", "-e", """
 const native=require(process.argv[1]).catalog;
 global.VQNativeMessages=native;
@@ -63,6 +67,7 @@ process.stdout.write(JSON.stringify({native,pages:require(process.argv[2])}));
     shutil.copyfile(IOS / "preview-home.css", destination / "ios-home.css")
     for name in ("discovery.js", "discovery-copy.js", "discovery.css"):
         shutil.copyfile(IOS / name, destination / ("ios-" + name))
+    shutil.copyfile(IOS / "community-entry.js", destination / "ios-community-entry.js")
     (destination / "native-billing.js").unlink()
     for page in destination.glob("*.html"):
         text = page.read_text().replace('<script src="native-billing.js"></script>', "")
@@ -80,6 +85,15 @@ process.stdout.write(JSON.stringify({native,pages:require(process.argv[2])}));
                 text, shell, shell + '<script defer src="ios-discovery-copy.js"></script>'
                 '<script defer src="ios-discovery.js"></script>',
                 page.name + " iOS learning discovery")
+        if page.name in {"index.html", "member-login.html", "contact.html", "free-library.html"}:
+            text = prepare_app.replace_once(
+                text, '</head>', '<link rel="stylesheet" href="community.css"></head>',
+                page.name + " iOS community presentation")
+            shell = '<script defer src="ios-discovery.js"></script>' if page.name == "index.html" else '<script defer src="native-shell.js"></script>'
+            text = prepare_app.replace_once(
+                text, shell, shell + '<script defer src="community-copy.js"></script>'
+                '<script defer src="ios-community-entry.js"></script>',
+                page.name + " iOS community links")
         text = text.replace("https://play.google.com/store/account/subscriptions?package=com.playviralquiz.mobile", "premium-billing-terms.html")
         text = text.replace('<p data-native="renewal"></p>', '').replace('<p data-native="passTerms"></p>', '')
         if page.name == "premium-billing-terms.html":
