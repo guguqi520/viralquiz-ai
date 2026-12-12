@@ -1,6 +1,6 @@
 # Apple purchase and member-access readiness
 
-Reviewed 11 December 2026 against source `a732c8bae318f1ae7327f433e1b472a312afc094`. This is a repository and official-documentation review. It does not inspect Apple account records, deployed credentials or customer transactions. The source hashes and completed offline checks are recorded in `mobile/apple-readiness/readiness-audit.json`.
+Reviewed 12 December 2026 against main `648c557474266de64271eed3d42a9cc09baca6fd` plus the Apple-only Sandbox reader changes described below. This is a repository and official-documentation review. It does not inspect deployed credentials or customer transactions. Exact reader source hashes and completed offline checks are recorded in `mobile/apple-readiness/readiness-audit.json`; the earlier 11 December audit remains historical evidence there.
 
 ## Release decision
 
@@ -15,8 +15,9 @@ No alternative free-only business model is selected by this document. No purchas
 | `mobile/native/ios/ViralQuizStoreKitPlugin.swift` | Exposes `readiness`, `queryProducts` and `purchase`. It can request three proposed StoreKit products and check their types. Both readiness and catalogue results disable purchasing; `purchase` always rejects. | Product discovery is scaffolding. There is no purchase result handling, transaction observer, restore method or transaction finish path. |
 | `mobile/native/ios/preview-plans.js` | Removes product cards and hides the Restore control. | The current iOS page intentionally offers no functioning purchase or restoration UI. |
 | `mobile/prepare_ios.py` and `preview-runtime.js` | Build the iOS preview from shared public assets, remove Google billing transport, preserve local account/training routes and reject website checkout navigation. | An iOS billing transport must be integrated with the native plugin and existing authenticated APIs; the Android transport cannot simply be renamed. |
-| `mobile/server/apple-subscription-reader.cjs` | Uses the pinned official Apple SDK, checks production app/product/account binding and current signed state; returns reconciliation evidence without granting membership. A non-renewing pass is bounded to 72 hours from the original purchase. | Useful verification foundation, not a deployed billing endpoint or durable membership update. Its production-only factory cannot serve real sandbox acceptance unchanged. |
-| `mobile/server/apple-notification-reader.cjs` | Verifies notification and nested transaction signatures; identifies a transaction chain to reconcile; does not acknowledge HTTP delivery or mutate access. | Requires a durable, idempotent notification processor and reconciliation service. |
+| `mobile/server/apple-subscription-reader.cjs` | Uses the pinned official Apple SDK through distinct, server-selected Production and Sandbox factories. Checks app/product/account/environment binding and current signed state; returns environment-tagged reconciliation evidence without granting membership. A non-renewing pass is bounded to 72 hours from the original purchase. | Sandbox verification policy is implemented and tested offline. No deployed Apple endpoint or durable membership update is established. |
+| `mobile/server/apple-notification-reader.cjs` | Verifies notification and nested transaction signatures in one fixed server-selected environment; identifies a transaction chain to reconcile; does not acknowledge HTTP delivery or mutate access. | Requires a durable, idempotent notification processor and reconciliation service, with environment-separated storage. |
+| `mobile/server/ledger/staged-ledger.sql` | Contains Apple chain/order/inbox shapes in a review-only, disposable-database design. The Apple inbox is Production-only and chain/order keys do not separate environments. | Do not feed Sandbox evidence into this ledger. It is not a deployed Apple membership lifecycle. |
 | Tracked Supabase functions and SQL | No Apple purchase verification route, Apple transaction ledger or Apple membership integration was found in the inspected function/design/migration sources. | Implement and review these components before claiming Apple purchases grant the shared Premium entitlement. This source observation does not assert that an uninspected external deployment exists or does not exist. |
 | Login and deletion | Current login uses the app's own email-based account flow. The iOS bundle retains the in-app account-deletion initiation page and an operator workflow for recording manual completion. | Real device login/member acceptance and actual deletion fulfillment still need evidence. A queued request is not completed deletion. |
 
@@ -41,6 +42,43 @@ Apple allows [manual deletion processing](https://developer.apple.com/help/app-r
 
 This sequence is an implementation recommendation. The existing verification readers are not evidence that steps 2–6 are complete.
 
+## Implemented Sandbox evidence boundary — 12 December 2026
+
+The existing `createAppleSubscriptionReader` and
+`createAppleNotificationReader` factories remain fixed to Production.
+`createAppleSandboxSubscriptionReader` and
+`createAppleSandboxNotificationReader` are separate trusted server entry points.
+Each fixes the official SDK API client/verifier to its environment and retains
+online certificate verification. Request fields and signed payload text cannot
+choose an environment, and a failed Production lookup never falls back to
+Sandbox. `Xcode` and `LocalTesting` evidence are rejected by these server paths.
+
+Production still requires a positive numerical App Store app ID. Sandbox may
+omit it, matching the official SDK contract; an explicitly configured ID remains
+pinned in the authoritative status response and verified notification data.
+The bundle, allowed product/type, signed account ownership, transaction chain,
+revocation, current period and 72-hour pass rules remain enforced in both lanes.
+Successful transaction and notification evidence always carries `environment`.
+Evidence is not an entitlement grant, a delivery acknowledgement or a transaction
+finish instruction.
+
+The 32 offline tests include the existing 17 Production cases and 15 added
+Sandbox cases. They exercise cross-environment failures at every signed/status
+layer, foreign account/app/product evidence, family ownership, pass replay and
+expiry, explicit app-ID binding, rejected local testing environments, and fixed
+SDK constructor configuration. They use explicit test doubles. The separate
+Apple CI job also instantiates the actual pinned SDK for both environments and
+requires malformed signatures to be rejected; this still does not establish a
+real Apple-issued receipt or Sandbox purchase.
+
+There is no runtime route or native billing activation in this increment.
+Future context, storage, deduplication and membership adapters must preserve
+environment separation. Development-signed apps and TestFlight use Apple's
+Sandbox; actual testing still requires an active developer membership,
+applicable agreement, registered products and test-account setup.
+[Official verifier contract](https://apple.github.io/app-store-server-library-node/classes/SignedDataVerifier.html) ·
+[Apple Sandbox preparation](https://developer.apple.com/documentation/storekit/testing-in-app-purchases-with-sandbox)
+
 ## Acceptance cases that need real evidence
 
 | Case | Required observation |
@@ -60,7 +98,7 @@ Record source commit, binary identifier, Apple environment, device/OS and redact
 
 ## Verification performed in this audit
 
-The existing Node suites `apple-subscription-reader.test.cjs` and `apple-notification-reader.test.cjs` passed **17/17** tests. They exercise isolated evidence-validation boundaries using test doubles; no Apple network request, purchase, sandbox transaction, membership grant or account mutation occurred. No new mirror tests were added for this document.
+The Node suites `apple-subscription-reader.test.cjs` and `apple-notification-reader.test.cjs` passed **32/32** tests in the integrated candidate. They exercise isolated evidence-validation boundaries using test doubles; no Apple network request, purchase, real Sandbox transaction, membership grant or account mutation occurred. The earlier 17-test result applies to the historical Production-only audit.
 
 ## Primary implementation references
 

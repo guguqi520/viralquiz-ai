@@ -31,13 +31,30 @@ function bindingEqual(actual:unknown,expected:string):boolean {
  if(typeof actual!=="string"||!HASH.test(actual)||!HASH.test(expected))return false;
  let diff=0;for(let i=0;i<64;i++)diff|=actual.charCodeAt(i)^expected.charCodeAt(i);return diff===0;
 }
+// Google supplies the old binding only until a Play Store resubscription is
+// acknowledged. Never infer this identity from the app's request or a raw token.
+export function providerAccount(body:unknown,productId:string):{binding:string;restoreOnAcknowledgement:boolean;expiredPurchaseToken?:string}|null {
+ if(!object(body)||!planFor(productId))return null;
+ if(productId===PRODUCTS.three_day){const binding=body.obfuscatedExternalAccountId;return typeof binding==="string"&&HASH.test(binding)?{binding,restoreOnAcknowledgement:false}:null;}
+ if(body.externalAccountIdentifiers!=null&&!object(body.externalAccountIdentifiers))return null;
+ const direct=body.externalAccountIdentifiers?.obfuscatedExternalAccountId;
+ if(object(body.externalAccountIdentifiers)&&Object.hasOwn(body.externalAccountIdentifiers,"obfuscatedExternalAccountId")&&(typeof direct!=="string"||!HASH.test(direct)))return null;
+ const context=body.outOfAppPurchaseContext;
+ if(context!=null){
+  if(body.kind!=="androidpublisher#subscriptionPurchaseV2"||body.acknowledgementState!=="ACKNOWLEDGEMENT_STATE_PENDING"||!object(context)||!object(context.expiredExternalAccountIdentifiers)||typeof context.expiredPurchaseToken!=="string"||!TOKEN.test(context.expiredPurchaseToken)||body.linkedPurchaseToken!=null)return null;
+  const expired=context.expiredExternalAccountIdentifiers.obfuscatedExternalAccountId;
+  if(typeof expired!=="string"||!HASH.test(expired)||(direct!=null&&!bindingEqual(direct,expired)))return null;
+  return {binding:expired,restoreOnAcknowledgement:true,expiredPurchaseToken:context.expiredPurchaseToken};
+ }
+ return typeof direct==="string"&&HASH.test(direct)?{binding:direct,restoreOnAcknowledgement:false}:null;
+}
 export function assessReceipt(body:unknown,productId:string,expectedAccount:string,catalog:Catalog,now:number):Receipt {
  const plan=planFor(productId),b=object(body)?body:null;
  const base={productId,environment:(b&&(b.testPurchase!=null||b.testPurchaseContext!=null)?"test":"production") as "test"|"production",observedAt:Number.isSafeInteger(now)?new Date(now).toISOString():""};
  const result=(decision:Receipt["decision"],reason:string,extra:Partial<Receipt>={}):Receipt=>({...base,decision,reason,...extra});
  if(!plan||!b||!Number.isSafeInteger(now)||!catalogFrom(catalog))return result("denied","malformed_provider_response");
- const account=plan==="three_day"?b.obfuscatedExternalAccountId:b.externalAccountIdentifiers?.obfuscatedExternalAccountId;
- if(!bindingEqual(account,expectedAccount))return result("denied","account_binding_mismatch");
+ const account=providerAccount(b,productId);
+ if(!account||!bindingEqual(account.binding,expectedAccount))return result("denied","account_binding_mismatch");
  const acknowledged=b.acknowledgementState==="ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED";
  if(!["ACKNOWLEDGEMENT_STATE_PENDING","ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED"].includes(b.acknowledgementState))return result("denied","unknown_acknowledgement_state");
  if(plan==="three_day"){
@@ -63,9 +80,14 @@ export function assessReceipt(body:unknown,productId:string,expectedAccount:stri
  const state=b.subscriptionState;
  if(state==="SUBSCRIPTION_STATE_PENDING")return result("pending","payment_pending");
  if(["SUBSCRIPTION_STATE_EXPIRED","SUBSCRIPTION_STATE_ON_HOLD","SUBSCRIPTION_STATE_PAUSED","SUBSCRIPTION_STATE_PENDING_PURCHASE_CANCELED"].includes(state))return result("revoked","subscription_not_current");
- const userCanceled=state==="SUBSCRIPTION_STATE_CANCELED"&&object(b.canceledStateContext?.userInitiatedCancellation)&&b.canceledStateContext?.systemInitiatedCancellation==null&&b.canceledStateContext?.developerInitiatedCancellation==null&&b.canceledStateContext?.replacementCancellation==null;
- if(!["SUBSCRIPTION_STATE_ACTIVE","SUBSCRIPTION_STATE_IN_GRACE_PERIOD"].includes(state)&&!userCanceled)return result("revoked","subscription_revoked_or_replaced");
- if(!object(item)||item.productId!==productId||!object(item.autoRenewingPlan)||typeof item.autoRenewingPlan.autoRenewEnabled!=="boolean"||(userCanceled&&item.autoRenewingPlan.autoRenewEnabled)||item.prepaidPlan!=null||item.deferredItemReplacement!=null||item.deferredItemRemoval!=null||item.itemReplacement!=null||!object(item.offerDetails)||item.offerDetails.basePlanId!==catalog[plan].basePlanId||item.offerDetails.offerId!=null)return result("denied","unapproved_subscription_offer");
+ // Cancellation stops renewal; Google's future expiry still represents paid
+ // access, including developer/system cancellations. Replacement is different:
+ // its old token must not keep a second entitlement alive.
+ const cancellation=b.canceledStateContext;
+ const cancellationKind=object(cancellation)&&Object.keys(cancellation).length===1?Object.keys(cancellation)[0]:"";
+ const canceledWithoutReplacement=state==="SUBSCRIPTION_STATE_CANCELED"&&["userInitiatedCancellation","systemInitiatedCancellation","developerInitiatedCancellation"].includes(cancellationKind)&&object(cancellation[cancellationKind]);
+ if(!["SUBSCRIPTION_STATE_ACTIVE","SUBSCRIPTION_STATE_IN_GRACE_PERIOD"].includes(state)&&!canceledWithoutReplacement)return result("revoked","subscription_revoked_or_replaced");
+ if(!object(item)||item.productId!==productId||!object(item.autoRenewingPlan)||typeof item.autoRenewingPlan.autoRenewEnabled!=="boolean"||(canceledWithoutReplacement&&item.autoRenewingPlan.autoRenewEnabled)||item.prepaidPlan!=null||item.deferredItemReplacement!=null||item.deferredItemRemoval!=null||item.itemReplacement!=null||!object(item.offerDetails)||item.offerDetails.basePlanId!==catalog[plan].basePlanId||item.offerDetails.offerId!=null)return result("denied","unapproved_subscription_offer");
  if(typeof item.latestSuccessfulOrderId!=="string"||!ORDER.test(item.latestSuccessfulOrderId))return result("denied","missing_order");
  const start=instant(b.startTime),end=instant(item.expiryTime);
  if(!Number.isFinite(start)||!Number.isFinite(end)||start>now||start>=end)return result("denied","invalid_subscription_period");

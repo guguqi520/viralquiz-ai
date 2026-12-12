@@ -23,7 +23,7 @@ function scenario(){
  const calls=[];let purchaseHook=null,requestHook=null,restoreHook=null;
  const plugin={readiness:async()=>({platform:'google_play',purchaseMode:nativeMode,purchasesEnabled:nativeGate}),queryProducts:async()=>({products:products(),purchaseMode:queriedMode,purchasesEnabled:nativeGate}),
   purchase:async value=>{calls.push(['purchase',value]);return purchaseHook?purchaseHook(value):{responseCode:0,entitlementGranted:false};},
-  restore:async()=>{calls.push(['restore']);return restoreHook?restoreHook():{purchases:owned};}};
+  restore:async()=>{calls.push(['restore']);return restoreHook?restoreHook():{purchases:owned,purchaseFlowFinished:true};}};
  const app=billing.create({plugin,request:async(body,token)=>{calls.push(['request',body,token]);return requestHook?requestHook(body,token):body.action==='context'?server:{ok:true,status:'verified',active:true};},session:()=>current,ensure:async()=>signedIn,changed:()=>eventCount++});
  return {app,calls,setSession:x=>current=x,loggedIn:x=>signedIn=x,gate:x=>nativeGate=x,server:x=>server=x,owned:x=>owned=x,
   mode:x=>{nativeMode=x;queriedMode=x;},queryMode:x=>queriedMode=x,
@@ -37,6 +37,61 @@ const purchase=(state='purchased')=>({productId:billing.PRODUCTS.monthly,purchas
  s=scenario();s.loggedIn(false);await assert.rejects(s.app.load(),/login_required/);await assert.rejects(s.app.restore(),/login_required/);assert.equal(s.calls.length,0);cases++;
  s=scenario();await s.app.load();result=await s.app.purchase(billing.PRODUCTS.monthly);assert.equal(result.entitlementGranted,false);assert.deepEqual(s.calls.find(x=>x[0]==='purchase')[1],{productId:billing.PRODUCTS.monthly,offerToken:'play-offer-monthly',obfuscatedAccountId:binding,billingMode:'test'});assert.equal(s.calls.filter(x=>x[1]?.action==='context').length,2);await assert.rejects(s.app.purchase(billing.PRODUCTS.monthly),/in_progress/);cases++;
  result=await s.app.handleEvent({responseCode:1,cancelled:true,purchases:[purchase()]});assert.equal(result.cancelled,true);assert.equal(s.calls.filter(x=>x[1]?.action==='verify').length,0);cases++;
+ // Recovery must release the real controller latch, not merely the page's
+ // button. Native confirmation is required so an open panel stays exclusive.
+ s=scenario();await s.app.load();await s.app.purchase(billing.PRODUCTS.monthly);
+ result=await s.app.restore();assert.equal(result.purchaseFlowFinished,true);
+ await s.app.load();await s.app.purchase(billing.PRODUCTS.annual);
+ assert.equal(s.calls.filter(x=>x[0]==='purchase').length,2);cases++;
+ for(const finished of [false,undefined]){
+  s=scenario();await s.app.load();await s.app.purchase(billing.PRODUCTS.monthly);
+  s.restoreHook(async()=>({purchases:[],purchaseFlowFinished:finished}));
+  result=await s.app.restore();assert.equal(result.purchaseFlowFinished,false);
+  await assert.rejects(s.app.purchase(billing.PRODUCTS.annual),/in_progress/);cases++;
+ }
+ s=scenario();await s.app.load();await s.app.purchase(billing.PRODUCTS.monthly);s.owned([purchase()]);
+ s.requestHook(async()=>({ok:true,status:'unverified'}));await assert.rejects(s.app.restore(),/verification_unavailable/);
+ await assert.rejects(s.app.purchase(billing.PRODUCTS.annual),/in_progress/);cases++;
+ // A native restore may finish while server verification is still pending.
+ // Its old idle snapshot must not release any purchase started in that gap.
+ let finishRestoreVerification;
+ s=scenario();await s.app.load();s.owned([purchase()]);
+ s.requestHook(body=>body.action==='verify'?new Promise(resolve=>finishRestoreVerification=resolve):context());
+ const delayedRestore=s.app.restore();await new Promise(resolve=>setImmediate(resolve));
+ await assert.rejects(s.app.purchase(billing.PRODUCTS.monthly),/in_progress/);
+ assert.equal(s.calls.filter(x=>x[0]==='purchase').length,0);
+ finishRestoreVerification({ok:true,status:'verified'});await delayedRestore;
+ await s.app.purchase(billing.PRODUCTS.monthly);
+ await assert.rejects(s.app.purchase(billing.PRODUCTS.annual),/in_progress/);
+ assert.equal(s.calls.filter(x=>x[0]==='purchase').length,1);cases++;
+ // Restore cannot observe "no native purchase" while the purchase call is
+ // still refreshing its signed context, then clear that newer JS attempt.
+ let finishPurchaseContext;
+ s=scenario();await s.app.load();s.requestHook(()=>new Promise(resolve=>finishPurchaseContext=resolve));
+ const preparingPurchase=s.app.purchase(billing.PRODUCTS.monthly);await new Promise(resolve=>setImmediate(resolve));
+ await assert.rejects(s.app.restore(),/in_progress/);
+ assert.equal(s.calls.filter(x=>x[0]==='restore').length,0);
+ finishPurchaseContext(context());await preparingPurchase;s.requestHook(null);
+ await s.app.restore();await s.app.purchase(billing.PRODUCTS.annual);
+ assert.equal(s.calls.filter(x=>x[0]==='purchase').length,2);cases++;
+ // The same boundary holds while native launch has not returned; once it
+ // reports OK, a deliberate restore may recover the missed callback.
+ let finishNativeLaunch;
+ s=scenario();await s.app.load();s.purchaseHook(()=>new Promise(resolve=>finishNativeLaunch=resolve));
+ const launchingPurchase=s.app.purchase(billing.PRODUCTS.monthly);await new Promise(resolve=>setImmediate(resolve));
+ await assert.rejects(s.app.restore(),/in_progress/);
+ assert.equal(s.calls.filter(x=>x[0]==='restore').length,0);
+ finishNativeLaunch({responseCode:0});await launchingPurchase;s.purchaseHook(null);
+ await s.app.restore();await s.app.purchase(billing.PRODUCTS.annual);
+ assert.equal(s.calls.filter(x=>x[0]==='purchase').length,2);cases++;
+ // A callback can settle the old flow before its native promise resolves.
+ // The later response must not clear a distinct newer purchase reservation.
+ s=scenario();await s.app.load();s.purchaseHook(()=>new Promise(resolve=>finishNativeLaunch=resolve));
+ const oldLaunch=s.app.purchase(billing.PRODUCTS.monthly);await new Promise(resolve=>setImmediate(resolve));
+ await s.app.handleEvent({responseCode:1,cancelled:true});s.purchaseHook(null);
+ await s.app.purchase(billing.PRODUCTS.annual);finishNativeLaunch({responseCode:1});await oldLaunch;
+ await assert.rejects(s.app.purchase(billing.PRODUCTS.three_day),/in_progress/);
+ assert.equal(s.calls.filter(x=>x[0]==='purchase').length,2);cases++;
  s=scenario();await s.app.load();s.setSession({token:'user-B',refresh:'refresh-B'});await assert.rejects(s.app.purchase(billing.PRODUCTS.monthly),/not_approved/);assert.equal(s.calls.filter(x=>x[0]==='purchase').length,0);cases++;
  s=scenario();await s.app.load();s.server({...context(),obfuscatedAccountId:'b'.repeat(64)});await assert.rejects(s.app.purchase(billing.PRODUCTS.monthly),/context_changed/);assert.equal(s.calls.filter(x=>x[0]==='purchase').length,0);cases++;
  s=scenario();s.owned([purchase('pending')]);result=await s.app.restore();assert.equal(result.pending,true);assert.equal(result.verifiedRequests,0);assert.equal(s.calls.filter(x=>x[1]?.action==='verify').length,0);cases++;

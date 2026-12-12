@@ -29,7 +29,7 @@
   typeof value.purchaseToken==='string'&&/^[!-~]{8,4096}$/.test(value.purchaseToken)&&
   value.quantity===1&&['purchased','pending'].includes(value.state);}
  function create({plugin,request,session,ensure,changed=()=>{}}){
-  let context=null,catalog=[],owner=null,enabled=false,purchasing=false,restoring=null,nativeMode='disabled',generation=0;
+  let context=null,catalog=[],owner=null,enabled=false,purchaseAttempt=null,restoring=null,nativeMode='disabled',generation=0;
   const inflight=new Map();
   function sameOwner(snapshot){const current=session();return snapshot&&current&&current.token===snapshot.token&&current.refresh===snapshot.refresh;}
   async function signedRequest(body,snapshot){
@@ -60,17 +60,17 @@
    return {catalog:[...catalog],active:false,purchaseMode:nativeMode,purchasesEnabled:enabled,passRepurchasePending:value.passRepurchasePending===true,entitlementGranted:false};
   }
   async function purchase(productId){
-   if(purchasing)throw Error('purchase_already_in_progress');
+   if(purchaseAttempt||restoring)throw Error('purchase_already_in_progress');
    if(!enabled||!context||!sameOwner(owner))throw Error('native_purchase_release_not_approved');
    const selected=catalog.find(item=>item.productId===productId);
    if(!selected)throw Error('product_catalog_unavailable');
    const snapshot=owner,loaded=context,mode=nativeMode,revision=generation;
-   purchasing=true;
+   const attempt={launched:false};purchaseAttempt=attempt;
    try{
     // Obtain fresh server binding and gate at action time. Never accept an
     // identity supplied by a URL or infer identity from a receipt alone.
     const fresh=await signedRequest({action:'context'},snapshot);
-    if(revision!==generation||loaded!==context)throw Error('billing_context_changed');
+    if(purchaseAttempt!==attempt||revision!==generation||loaded!==context)throw Error('billing_context_changed');
     if(selected.plan==='three_day'&&fresh?.passRepurchasePending===true)
       throw Error('pass_repurchase_pending');
     if(!validContext(fresh)||fresh.purchasesEnabled!==true||fresh.active===true||!sameMode(mode,fresh)||fresh.mode!==loaded.mode||
@@ -78,9 +78,12 @@
        selectProducts([{id:selected.productId,type:selected.plan==='three_day'?'inapp':'subs',offers:[selected]}],fresh).length!==1)
       throw Error('billing_context_changed');
     const result=await bounded(plugin.purchase({productId:selected.productId,offerToken:selected.offerToken,obfuscatedAccountId:fresh.obfuscatedAccountId,billingMode:fresh.mode}));
-    if(result?.responseCode!==0)purchasing=false;
+    if(purchaseAttempt===attempt){
+     if(result?.responseCode===0)attempt.launched=true;
+     else purchaseAttempt=null;
+    }
     return {responseCode:result?.responseCode,entitlementGranted:false};
-   }catch(error){purchasing=false;throw error;}
+   }catch(error){if(purchaseAttempt===attempt)purchaseAttempt=null;throw error;}
   }
   async function verify(values){
    if(!await ensure())throw Error('login_required');
@@ -106,18 +109,27 @@
   }
   async function restore(){
    if(restoring)return restoring;
+   // A restore snapshot taken before native launch must not release an app
+   // purchase that is still refreshing its context or opening the Play panel.
+   if(purchaseAttempt&&!purchaseAttempt.launched)throw Error('purchase_already_in_progress');
+   const restoringAttempt=purchaseAttempt;
    restoring=(async()=>{
     if(!plugin)throw Error('native_billing_unavailable');
     if(!await ensure())throw Error('login_required');
     const snapshot=session();
     const result=await bounded(plugin.restore());
     if(!sameOwner(snapshot))throw Error('session_changed');
-    return verify(result?.purchases);
+    const verified=await verify(result?.purchases);
+    // A receipt query alone cannot prove that the Play payment panel closed.
+    // The native gate also checks the activity lifecycle and attempt identity.
+    const purchaseFlowFinished=result?.purchaseFlowFinished===true;
+    if(purchaseFlowFinished&&purchaseAttempt===restoringAttempt)purchaseAttempt=null;
+    return {...verified,purchaseFlowFinished};
    })();
    try{return await restoring;}finally{restoring=null;}
   }
   async function handleEvent(value){
-   purchasing=false;
+   purchaseAttempt=null;
    if(value?.cancelled===true||value?.responseCode===1)return {cancelled:true,entitlementGranted:false};
    if(value?.responseCode!==0)throw Error('purchase_not_completed');
    return verify(value.purchases);

@@ -1,5 +1,5 @@
 // Included only in the generated simulator preview, never in Android.
-// This observer reads the public homepage and the real native closed gate.
+// Activates real WKWebView controls without accounts, purchases or fake sessions.
 #if DEBUG && targetEnvironment(simulator)
 import Foundation
 import UIKit
@@ -12,81 +12,200 @@ enum VQSimulatorSmoke {
     }
 
     static func start(_ controller: CAPBridgeViewController) {
-        guard ProcessInfo.processInfo.environment["VQ_SIMULATOR_SMOKE"] == "1" else { return }
-        let locale = ProcessInfo.processInfo.environment["VQ_SIMULATOR_LOCALE"]
-        if let locale, CaptureLocale(rawValue: locale) == nil {
-            write(["passed": false, "failure": "invalid_capture_locale"])
+        let environment = ProcessInfo.processInfo.environment
+        guard environment["VQ_SIMULATOR_SMOKE"] == "1" else { return }
+        let storeCapture = environment["VQ_SIMULATOR_MODE"] == "store_capture"
+        guard environment["VQ_SIMULATOR_MODE"] == nil || storeCapture else {
+            write(["passed": false, "failure": "invalid_inspection_mode"])
             return
         }
-        poll(controller, remaining: 120, locale: locale)
-    }
-
-    private static func poll(_ controller: CAPBridgeViewController, remaining: Int, locale: String?) {
-        guard remaining > 0 else {
-            write(["passed": false, "failure": "public_runtime_not_ready"])
-            return
+        let captureLocale: CaptureLocale?
+        if storeCapture {
+            guard let value = environment["VQ_SIMULATOR_LOCALE"], let locale = CaptureLocale(rawValue: value) else {
+                write(["passed": false, "failure": "invalid_capture_locale", "inspection_mode": "store_capture"])
+                return
+            }
+            captureLocale = locale
+        } else {
+            guard environment["VQ_SIMULATOR_LOCALE"] == nil else {
+                write(["passed": false, "failure": "capture_locale_requires_store_capture_mode"])
+                return
+            }
+            captureLocale = nil
         }
-        // Only the two enum values can enter JavaScript. Normal previews keep
-        // their existing locale; store candidates use the app's own selector API.
-        let requestedLocale = locale.map { "\"\($0)\"" } ?? "null"
-        let script = """
-        (()=>{
-          if(!window.VQNative||!window.VQLocale||document.documentElement.dataset.localeReady!=='true'||!document.querySelector('#hero-title'))return null;
-          const requestedLocale=\(requestedLocale);
-          if(requestedLocale&&(VQLocale.get()!==requestedLocale||new URL(location.href).searchParams.get('lang')!==requestedLocale)){
-            VQLocale.set(requestedLocale);return null;
-          }
-          if(!window.__vqIOSPreviewBridge){
-            window.__vqIOSPreviewBridge='pending';
-            VQNative.plugin?.readiness?.().then(r=>{
-              window.__vqIOSPreviewBridge=r.platform==='apple_storekit2'&&r.purchasesEnabled===false&&r.clientEntitlementGranted===false?'closed':'invalid';
-            }).catch(()=>{window.__vqIOSPreviewBridge='invalid'});
-          }
-          if(window.__vqIOSPreviewBridge==='pending')return null;
-          const clean=VQNative.session()===null;
-          const layout=document.documentElement.scrollWidth<=document.documentElement.clientWidth;
-          const gate=window.__vqIOSPreviewBridge==='closed';
-          const local=location.protocol==='capacitor:'&&location.hostname==='localhost';
-          const routes=VQNative.routeLink('plans.html')?.includes('plans.html?lang=')===true&&VQNative.routeLink('https://checkout.stripe.com/test')===null;
-          const translated=document.documentElement.lang===VQLocale.get()&&document.querySelector('#hero-title').getAttribute('aria-label')===VQLocale.t('Think you can get all five?','五题全对？敢试吗？');
-          // Geometry only: no scrolling, style changes, text or account data.
-          const bounds=node=>{if(!node)return null;const r=node.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};};
-          const main=document.querySelector('main'),viewport=window.visualViewport;
-          const webLayout={units:'css_pixels',scroll_y:window.scrollY,inner_height:window.innerHeight,
-            document_client_height:document.documentElement.clientHeight,
-            visual_viewport:viewport?{offset_top:viewport.offsetTop,page_top:viewport.pageTop,width:viewport.width,height:viewport.height,scale:viewport.scale}:null,
-            main_padding_top:main?getComputedStyle(main).paddingTop:null,main_bounds:bounds(main),
-            header_bounds:bounds(document.querySelector('.site-header')),brand_bounds:bounds(document.querySelector('.brand'))};
-          return {passed:clean&&layout&&gate&&local&&routes&&(!requestedLocale||translated),session_absent:clean,no_horizontal_overflow:layout,
-            native_purchase_gate_closed:gate,local_routes_valid:routes,locale:VQLocale.get(),
-            requested_locale:requestedLocale,document_locale:document.documentElement.lang,home_localized:translated,
-            page_path:location.pathname,screen_width:screen.width,screen_height:screen.height,device_pixel_ratio:devicePixelRatio,
-            scheme:location.protocol,host:location.hostname,origin:String(location.origin),url_origin:new URL(location.href).origin,
-            layout_diagnostics:{schema_version:1,web:webLayout}};
-        })()
-        """
-        controller.webView?.evaluateJavaScript(script) { result, _ in
-            if var report = result as? [String: Any] {
+        Task { @MainActor in
+            var context: [String: Any] = ["inspection_mode": storeCapture ? "store_capture" : "ordinary_preview",
+                                          "requested_locale": captureLocale.map { $0.rawValue as Any } ?? NSNull()]
+            do {
+                if let locale = captureLocale?.rawValue {
+                    _ = try await wait(controller, "window.VQNative&&window.VQLocale&&document.documentElement.dataset.localeReady==='true'&&document.querySelector('select[data-locale-selector]')&&document.querySelector('.native-shell-header')&&document.querySelectorAll('.native-featured-games>.tile').length===4", "capture_home_ready")
+                    // Read-only baseline before the ordinary language control reloads the page.
+                    context["before_locale_selection_layout_diagnostics"] = await layoutDiagnostics(controller)
+                    _ = try await evaluate(controller, "(()=>{const s=document.querySelector('select[data-locale-selector]');if(VQLocale.get()!=='\(locale)'||new URL(location.href).searchParams.get('lang')!=='\(locale)'){s.value='\(locale)';setTimeout(()=>s.dispatchEvent(new Event('change',{bubbles:true})),0);}return true})()")
+                    var report = try await inspect(controller, page: "index.html", locale: locale, home: true, requireLocaleQuery: true)
+                    let navigation = navigationBoundaryPassed()
+                    report["native_navigation_boundary_passed"] = navigation
+                    report["passed"] = report["passed"] as? Bool == true && navigation
+                    report["control_activation"] = "Homepage locale selector only; not seven-language navigation or authenticated play"
+                    report.merge(context) { _, new in new }
+                    write(report)
+                    return
+                }
+                var homes: [[String: Any]] = []
+                for locale in ["en", "zh-CN", "ja", "es", "fr", "de", "pt-BR"] {
+                    _ = try await wait(controller, "window.VQNative&&window.VQLocale&&document.querySelector('select[data-locale-selector]')", "locale_selector")
+                    _ = try await evaluate(controller, "(()=>{const s=document.querySelector('select[data-locale-selector]');if(VQLocale.get()!=='\(locale)'){s.value='\(locale)';setTimeout(()=>s.dispatchEvent(new Event('change',{bubbles:true})),0);}return true})()")
+                    let report = try await inspect(controller, page: "index.html", locale: locale, home: true)
+                    homes.append(report)
+                    try await screenshot(controller, name: "iphone-home-\(locale).png")
+                }
+                _ = try await evaluate(controller, "(()=>{const s=document.querySelector('select[data-locale-selector]');s.value='en';setTimeout(()=>s.dispatchEvent(new Event('change',{bubbles:true})),0);return true})()")
+                _ = try await inspect(controller, page: "index.html", locale: "en", home: true)
+                _ = try await evaluate(controller, "document.querySelector('.native-more-games>summary').click();true")
+                _ = try await wait(controller, "document.querySelector('.native-more-games')?.open", "more_open")
+                _ = try await evaluate(controller, "document.querySelector('.native-more-games>details>summary').click();true")
+                _ = try await wait(controller, "document.querySelector('.native-more-games')?.open&&document.querySelector('.native-more-games>details')?.open", "nested_more_open")
+                _ = try await evaluate(controller, "window.dispatchEvent(new CustomEvent('vq:native-back',{cancelable:true}));true")
+                _ = try await wait(controller, "document.querySelector('.native-more-games')?.open&&!document.querySelector('.native-more-games>details')?.open", "nested_back")
+                _ = try await evaluate(controller, "window.dispatchEvent(new CustomEvent('vq:native-back',{cancelable:true}));true")
+                _ = try await wait(controller, "!document.querySelector('.native-more-games')?.open", "more_back")
+                _ = try await evaluate(controller, "document.querySelector('[data-native-game=memory]').click();true")
+                _ = try await wait(controller, "document.body.dataset.nativeScreen==='game'&&typeof mode==='string'&&mode==='extra'&&getComputedStyle(document.getElementById('native-tabbar')).display==='none'", "memory_intro")
+                _ = try await evaluate(controller, "document.querySelector('.native-shell-back').click();true")
+                _ = try await inspect(controller, page: "index.html", locale: "en", home: true)
+                _ = try await evaluate(controller, "setTimeout(()=>document.querySelector('[data-native-game=logic]').click(),0);true")
+                _ = try await inspect(controller, page: "member-login.html", locale: "en", home: false)
+                _ = try await wait(controller, "(()=>{const v=new URLSearchParams(location.search).get('next');if(!v)return false;const u=new URL(v,location.href);return u.protocol==='capacitor:'&&u.hostname==='localhost'&&!u.port&&!u.username&&!u.password&&u.pathname==='/index.html'&&u.searchParams.get('quiz')==='logic'&&u.searchParams.get('lang')==='en'&&document.body.dataset.nativeAccount==='signed-out'})()", "logic_signin_continuation")
+                _ = try await evaluate(controller, "setTimeout(()=>document.querySelector('[data-native-tab=premium]').click(),0);true")
+                _ = try await inspect(controller, page: "plans.html", locale: "en", home: false)
+                _ = try await wait(controller, "(()=>{const a=document.getElementById('native-account-action');if(!a||a.hidden)return false;const u=new URL(a.href);return u.protocol==='capacitor:'&&u.hostname==='localhost'&&u.pathname==='/member-login.html'&&u.searchParams.get('lang')==='en'&&u.searchParams.get('next')==='plans.html'})()", "plans_account_action")
+                _ = try await evaluate(controller, "setTimeout(()=>document.querySelector('[data-native-tab=account]').click(),0);true")
+                _ = try await inspect(controller, page: "member-login.html", locale: "en", home: false)
+                _ = try await evaluate(controller, "setTimeout(()=>document.querySelector('[data-native-tab=home]').click(),0);true")
+                var report = try await inspect(controller, page: "index.html", locale: "en", home: true)
                 let navigation = navigationBoundaryPassed()
                 report["native_navigation_boundary_passed"] = navigation
-                report["passed"] = report["passed"] as? Bool == true && navigation
-                var diagnostics = report["layout_diagnostics"] as? [String: Any] ?? [:]
-                diagnostics["native"] = nativeLayout(controller)
-                report["layout_diagnostics"] = diagnostics
+                report["seven_language_home_checks"] = homes
+                report["illustrated_navigation_passed"] = true
+                report["game_back_passed"] = true
+                report["more_nested_back_passed"] = true
+                report["control_activation"] = "WKWebView DOM controls; not physical touch or authenticated play"
+                report["passed"] = navigation && homes.count == 7
+                report.merge(context) { _, new in new }
                 write(report)
-            } else {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
-                    poll(controller, remaining: remaining - 1, locale: locale)
+            } catch {
+                // A failed safety check must retain the geometry that failed.
+                var report = (error as NSError).userInfo["smoke_report"] as? [String: Any] ?? [:]
+                report["passed"] = false
+                report["failure"] = (error as NSError).localizedDescription
+                if report["layout_diagnostics"] == nil {
+                    report["layout_diagnostics"] = await layoutDiagnostics(controller)
                 }
+                report.merge(context) { _, new in new }
+                write(report)
             }
         }
     }
 
+    private static func failure(_ message: String, report: [String: Any]? = nil) -> NSError {
+        var info: [String: Any] = [NSLocalizedDescriptionKey: message]
+        if let report { info["smoke_report"] = report }
+        return NSError(domain: "ViralQuizSimulatorSmoke", code: 1, userInfo: info)
+    }
+
+    private static func evaluate(_ controller: CAPBridgeViewController, _ script: String) async throws -> Any {
+        guard let webView = controller.webView else { throw failure("missing_webview") }
+        return try await webView.evaluateJavaScript(script)
+    }
+
+    private static func wait(_ controller: CAPBridgeViewController, _ condition: String, _ stage: String) async throws -> Bool {
+        for _ in 0..<160 {
+            if let result = try? await evaluate(controller, "Boolean(\(condition))"), result as? Bool == true { return true }
+            try await Task.sleep(nanoseconds: 250_000_000)
+        }
+        throw failure("timeout_" + stage)
+    }
+
+    private static func inspect(_ controller: CAPBridgeViewController, page: String, locale: String, home: Bool, requireLocaleQuery: Bool = false) async throws -> [String: Any] {
+        let script = """
+        (()=>{
+          const pathMatches=location.pathname==='/\(page)'||('\(page)'==='index.html'&&\(home ? "true" : "false")&&location.pathname==='/');
+          if(!window.VQNative||!window.VQLocale||document.documentElement.dataset.localeReady!=='true'||!pathMatches||VQLocale.get()!=='\(locale)'||!document.querySelector('#native-tabbar')||(\(requireLocaleQuery ? "true" : "false")&&new URL(location.href).searchParams.get('lang')!=='\(locale)'))return null;
+          if(!window.__vqIOSPreviewBridge){window.__vqIOSPreviewBridge='pending';VQNative.plugin?.readiness?.().then(r=>{window.__vqIOSPreviewBridge=r.platform==='apple_storekit2'&&r.purchasesEnabled===false&&r.clientEntitlementGranted===false?'closed':'invalid'}).catch(()=>window.__vqIOSPreviewBridge='invalid');}
+          if(window.__vqIOSPreviewBridge==='pending')return null;
+          const tabs=[...document.querySelectorAll('#native-tabbar>a')],paths={home:'/index.html',premium:'/plans.html',account:'/member-login.html'};
+          const routes=tabs.length===3&&tabs.every(a=>{const u=new URL(a.href);return u.protocol==='capacitor:'&&u.hostname==='localhost'&&!u.port&&!u.username&&!u.password&&u.pathname===paths[a.dataset.nativeTab]&&u.searchParams.get('lang')==='\(locale)'})&&VQNative.routeLink('https://checkout.stripe.com/test')===null;
+          const clean=VQNative.session()===null,layout=document.documentElement.scrollWidth<=document.documentElement.clientWidth;
+          const gate=window.__vqIOSPreviewBridge==='closed',local=location.protocol==='capacitor:'&&location.hostname==='localhost'&&!location.port;
+          const report={passed:clean&&layout&&gate&&local&&routes,session_absent:clean,no_horizontal_overflow:layout,native_purchase_gate_closed:gate,local_routes_valid:routes,locale:VQLocale.get(),document_locale:document.documentElement.lang,page_path:location.pathname,screen_width:screen.width,screen_height:screen.height,device_pixel_ratio:devicePixelRatio,scheme:location.protocol,host:location.hostname,origin:String(location.origin),url_origin:new URL(location.href).origin};
+          if(\(home ? "true" : "false")){
+            const art=document.querySelector('.native-daily-top .hero-art img'),cards=[...document.querySelectorAll('.native-featured-games>.tile')];
+            if(!art?.complete||!art.naturalWidth||cards.length!==4)return null;
+            const localized=document.documentElement.lang==='\(locale)'&&document.querySelector('select[data-locale-selector]')?.value==='\(locale)'&&document.querySelector('#hero-title')?.textContent===VQLocale.message('nativeShell.daily')&&document.querySelector('.native-daily-note')?.textContent===VQLocale.message('nativeShell.dailyNote');
+            if(!localized)return null;
+            report.home_localized=localized;
+            const box=n=>n.getBoundingClientRect(),r=cards.map(box),a=box(art);
+            const images=cards.every(c=>{const cover=c.querySelector('svg.cover'),title=c.querySelector('b');if(!cover||!title)return false;const x=box(cover),t=box(title),b=box(c);return x.width>80&&Math.abs(x.width/x.height-2)<0.1&&t.top>=x.bottom-1&&t.left>=b.left&&t.right<=b.right+1&&t.bottom<=b.bottom+1});
+            const grid=Math.abs(r[0].top-r[1].top)<2&&Math.abs(r[2].top-r[3].top)<2&&r[1].left>r[0].left&&r[2].top>=r[0].bottom;
+            const header=box(document.querySelector('.native-shell-header')),tabBottom=Math.max(...tabs.map(t=>box(t).bottom));
+            report.illustrated_home_passed=images&&grid&&a.width>=88&&a.height>=88;
+            report.viewport_width=document.documentElement.clientWidth;report.header_top=header.top;report.tab_content_bottom=tabBottom;
+            report.passed=report.passed&&report.illustrated_home_passed;
+          }
+          return report;
+        })()
+        """
+        for _ in 0..<160 {
+            if var report = try? await evaluate(controller, script) as? [String: Any] {
+                report["layout_diagnostics"] = await layoutDiagnostics(controller)
+                guard report["passed"] as? Bool == true else { throw failure("page_check_failed_\(page)_\(locale)", report: report) }
+                if home {
+                    guard let web = controller.webView, let window = web.window,
+                          let width = report["viewport_width"] as? Double,
+                          let headerTop = report["header_top"] as? Double,
+                          let tabBottom = report["tab_content_bottom"] as? Double, width > 0 else { throw failure("safe_area_not_ready", report: report) }
+                    let frame = web.convert(web.bounds, to: window), scale = frame.width / CGFloat(width)
+                    let top = frame.minY + CGFloat(headerTop) * scale, bottom = frame.minY + CGFloat(tabBottom) * scale
+                    let safe = top >= window.safeAreaInsets.top - 2 && bottom <= window.bounds.height - window.safeAreaInsets.bottom + 2
+                    report["native_safe_area_passed"] = safe
+                    report["safe_area_top"] = window.safeAreaInsets.top
+                    report["safe_area_bottom"] = window.safeAreaInsets.bottom
+                    report["native_safe_area_measurement"] = ["units": "points", "header_top_in_window": Double(top),
+                        "tab_content_bottom_in_window": Double(bottom), "css_to_native_scale": Double(scale)]
+                    guard safe else {
+                        report["passed"] = false
+                        throw failure("safe_area_overlap_\(locale)", report: report)
+                    }
+                }
+                return report
+            }
+            try await Task.sleep(nanoseconds: 250_000_000)
+        }
+        let observed = (try? await evaluate(controller, "JSON.stringify({pathname:location.pathname,locale:window.VQLocale?.get()||null,locale_ready:document.documentElement.dataset.localeReady||null,tab_count:document.querySelectorAll('#native-tabbar>a').length})")) as? String ?? "unavailable"
+        throw failure("page_not_ready_\(page)_\(locale): \(observed)")
+    }
+
+    // Diagnostic only: no scrolling, style changes, text, query strings or account data.
+    private static let webLayoutScript = """
+    (()=>{
+      const bounds=node=>{if(!node)return null;const r=node.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};};
+      const main=document.querySelector('body>main'),viewport=window.visualViewport;
+      return {units:'css_pixels',scroll_y:window.scrollY,inner_height:window.innerHeight,
+        document_client_height:document.documentElement.clientHeight,
+        visual_viewport:viewport?{offset_top:viewport.offsetTop,page_top:viewport.pageTop,width:viewport.width,height:viewport.height,scale:viewport.scale}:null,
+        main_padding_top:main?getComputedStyle(main).paddingTop:null,main_bounds:bounds(main),
+        header_bounds:bounds(document.querySelector('.native-shell-header')),brand_bounds:bounds(document.querySelector('.native-shell-header .brand'))};
+    })()
+    """
+
+    private static func layoutDiagnostics(_ controller: CAPBridgeViewController) async -> [String: Any] {
+        let web = (try? await evaluate(controller, webLayoutScript)) as? [String: Any]
+        return ["schema_version": 1, "web": web ?? ["unavailable": true], "native": nativeLayout(controller)]
+    }
+
     private static func nativeLayout(_ controller: CAPBridgeViewController) -> [String: Any] {
         var result: [String: Any] = ["units": "points", "controller": NSNull(), "web_view": NSNull(), "window": NSNull()]
-        if let view = controller.viewIfLoaded {
-            result["controller"] = viewGeometry(view)
-        }
+        if let view = controller.viewIfLoaded { result["controller"] = viewGeometry(view) }
         if let webView = controller.webView {
             var geometry = viewGeometry(webView)
             let scroll = webView.scrollView
@@ -102,14 +221,10 @@ enum VQSimulatorSmoke {
                 "content_inset": insets(scroll.contentInset), "adjusted_content_inset": insets(scroll.adjustedContentInset),
                 "content_offset": ["x": Double(scroll.contentOffset.x), "y": Double(scroll.contentOffset.y)],
                 "adjustment_mode": mode]
-            if let window = webView.window {
-                geometry["frame_in_window"] = rect(webView.convert(webView.bounds, to: window))
-            }
+            if let window = webView.window { geometry["frame_in_window"] = rect(webView.convert(webView.bounds, to: window)) }
             result["web_view"] = geometry
         }
-        if let window = controller.viewIfLoaded?.window ?? controller.webView?.window {
-            result["window"] = viewGeometry(window)
-        }
+        if let window = controller.viewIfLoaded?.window ?? controller.webView?.window { result["window"] = viewGeometry(window) }
         return result
     }
 
@@ -125,14 +240,21 @@ enum VQSimulatorSmoke {
         ["top": Double(value.top), "left": Double(value.left), "bottom": Double(value.bottom), "right": Double(value.right)]
     }
 
+    private static func screenshot(_ controller: CAPBridgeViewController, name: String) async throws {
+        guard let web = controller.webView,
+              let directory = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else { throw failure("missing_snapshot_destination") }
+        let image = try await web.takeSnapshot(configuration: nil)
+        guard let data = image.pngData() else { throw failure("snapshot_encoding") }
+        try data.write(to: directory.appendingPathComponent(name), options: [.atomic])
+    }
+
     private static func navigationBoundaryPassed() -> Bool {
         let local = URL(string: "capacitor://localhost/plans.html")!
         guard ViralQuizStoreKitPlugin.navigationDecision(for: local, isTopLevel: true) == false else { return false }
         for value in ["capacitor://localhost.evil.invalid/", "capacitor://localhost:8443/",
                       "capacitor://user@localhost/", "capacitor://other.invalid/",
                       "https://checkout.stripe.com/test", "https://playviralquiz.com:8443/",
-                      "https://checkout.stripe.com./test",
-                      "javascript:alert(1)"] {
+                      "https://checkout.stripe.com./test", "javascript:alert(1)"] {
             guard ViralQuizStoreKitPlugin.navigationDecision(for: URL(string: value)!, isTopLevel: true) == true else { return false }
         }
         let external = URL(string: "https://support.apple.com/")!

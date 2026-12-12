@@ -7,6 +7,13 @@ on:
       - '*.html'
       - '*.js'
       - '*.css'
+      - '*.png'
+      - '*.jpg'
+      - '*.jpeg'
+      - '*.webp'
+      - '*.svg'
+      - '*.json'
+      - 'build_site.py'
       - 'locales/**'
       - 'mobile/native/ios/**'
       - 'mobile/native/web/**'
@@ -87,7 +94,7 @@ jobs:
             --app "${RUNNER_TEMP}/ViralQuizStoreScreenshots/Build/Products/Debug-iphonesimulator/App.app" \
             --evidence ios-store-screenshot-evidence \
             --expected-commit "$VQ_EXPECTED_COMMIT"
-      - name: Retain only candidate JPEGs and their receipts
+      - name: Retain original candidate or diagnostic JPEGs and their receipts
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:

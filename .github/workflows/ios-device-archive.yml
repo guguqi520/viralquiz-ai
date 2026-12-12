@@ -15,8 +15,18 @@ on:
         type: string
   pull_request:
     paths:
-      - 'app-icon.svg'
+      - '*.html'
+      - '*.js'
+      - '*.css'
+      - '*.png'
+      - '*.jpg'
+      - '*.jpeg'
+      - '*.webp'
+      - '*.svg'
+      - '*.json'
+      - 'build_site.py'
       - 'mobile/native/ios/**'
+      - 'mobile/native/web/**'
       - 'mobile/prepare_ios.py'
       - 'mobile/prepare_ios_distribution.py'
       - 'mobile/inspect_ios_archive.py'

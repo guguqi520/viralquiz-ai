@@ -194,6 +194,32 @@ __GATE__
   check(f.gate.launch(next),"fresh lifecycle can launch"); f.gate.cancel();
   check(f.begin()!=null,"destroy clears launched reservation");
   cases++;
+
+  f=new Fixture(); old=f.begin();
+  f.gate.activityPaused(); f.gate.activityResumed();
+  check(!f.gate.restoreFinished(old,true) && f.gate.preparing(old),"restore cannot release a preparation");
+  cases++;
+
+  check(f.gate.launch(old),"recovery scenario launches");
+  f.gate.activityResumed();
+  check(!f.gate.restoreFinished(old,true) && f.begin()==null,"focus alone before Play opens cannot release checkout");
+  cases++;
+
+  f.gate.activityPaused();
+  check(!f.gate.restoreFinished(old,true) && f.begin()==null,"background ownership query cannot release Play UI");
+  f.gate.activityResumed();
+  check(!f.gate.restoreFinished(old,false) && f.begin()==null,"returning without focus cannot release Play UI");
+  cases++;
+
+  check(f.gate.restoreFinished(old,true),"successful restore after return recovers missed callback");
+  next=f.begin();check(next!=null,"new checkout can begin after recovered cancellation");
+  check(!f.gate.restoreFinished(old,true) && f.gate.preparing(next),"old restore cannot release a newer preparation");
+  cases++;
+
+  check(f.gate.launch(next),"new attempt launches");f.gate.activityPaused();f.gate.activityResumed();
+  check(!f.gate.restoreFinished(old,true) && f.begin()==null,"old restore cannot release a newer launched attempt");
+  check(f.gate.restoreFinished(next,true) && f.gate.restoreFinished(null,false),"matching restore recovers and idle checks are safe");
+  cases++;
   System.out.println("nativePurchaseGateCases="+cases);
  }
 }
@@ -203,7 +229,7 @@ __GATE__
    path.write_text(harness)
    result=subprocess.run([shutil.which("java"),str(path)],capture_output=True,text=True,timeout=25)
   self.assertEqual(result.returncode,0,result.stdout+result.stderr)
-  self.assertEqual(result.stdout.strip(),"nativePurchaseGateCases=13")
+  self.assertEqual(result.stdout.strip(),"nativePurchaseGateCases=18")
   # Integration boundaries: the token guard executes before any Play launch;
   # all product callbacks return to the watchdog's main-thread handler.
   self.assertNotIn("purchaseInFlight",source)

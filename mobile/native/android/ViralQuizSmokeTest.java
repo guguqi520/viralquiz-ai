@@ -8,6 +8,9 @@ import android.graphics.Bitmap;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
+import android.view.InputDevice;
+import android.view.MotionEvent;
 import android.view.PixelCopy;
 import android.view.View;
 import android.webkit.WebView;
@@ -23,6 +26,8 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 /** Runs against the packaged app in Android, with no login, payment or fake entitlement. */
 @RunWith(AndroidJUnit4.class)
@@ -36,7 +41,8 @@ public class ViralQuizSmokeTest {
         Intent intent = new Intent(instrumentation.getTargetContext(), MainActivity.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         activity = (MainActivity) instrumentation.startActivitySync(intent);
-        assertEventually("document.documentElement.dataset.localeReady==='true' && !!document.querySelector('#hero-title')");
+        assertEventually("document.documentElement.dataset.localeReady==='true' && !!document.querySelector('#hero-title') && " +
+            "document.body.dataset.nativeScreen==='home' && document.querySelectorAll('#native-tabbar a').length===3");
         awaitVisualFrame();
     }
 
@@ -146,6 +152,167 @@ public class ViralQuizSmokeTest {
         awaitVisualFrame();
     }
 
+    private void assertNativeTabs(String active, String locale) throws Exception {
+        assertEventually("(function(){var tabs=Array.from(document.querySelectorAll('#native-tabbar [data-native-tab]'));" +
+            "var paths={home:'/index.html',premium:'/plans.html',account:'/member-login.html'};" +
+            "return tabs.length===3 && tabs.every(function(tab){var key=tab.dataset.nativeTab,url=new URL(tab.href);" +
+            "return url.origin===location.origin && url.pathname===paths[key] && url.searchParams.get('lang')==='" + locale + "' && " +
+            "tab.querySelector('span').textContent===VQLocale.message('nativeShell.'+key) && tab.getClientRects().length>0;}) && " +
+            "tabs.filter(function(tab){return tab.getAttribute('aria-current')==='page';}).length===1 && " +
+            "document.querySelector('#native-tabbar [data-native-tab=\"" + active + "\"]').getAttribute('aria-current')==='page';})()");
+        assertEquals("true", evaluate("VQNative.session()===null"));
+        assertEquals("true", evaluate("document.documentElement.scrollWidth<=document.documentElement.clientWidth"));
+    }
+
+    private void assertDailyCardInsets() throws Exception {
+        assertEquals("true", evaluate("(function(){var hero=document.querySelector('#app > .lobby-hero').getBoundingClientRect();" +
+            "var nodes=['#hero-title','.native-daily-note','#hero-daily-play'].map(function(selector){return document.querySelector(selector).getBoundingClientRect();});" +
+            "return nodes.every(function(r){return r.left>=hero.left+16 && r.right<=hero.right-16;}) && " +
+            "nodes[0].top>=hero.top+16 && nodes[2].bottom<=hero.bottom-16;})()"));
+    }
+
+    private void assertHomeArtworkAndGameCards() throws Exception {
+        // Verify the packaged image actually loads, not just that an image
+        // element survived the Android-only home transformation.
+        assertEventually("(function(){var image=document.querySelector('.lobby-hero .hero-art img');" +
+            "if(!image || !image.complete || image.naturalWidth===0)return false;" +
+            "var r=image.getBoundingClientRect(),style=getComputedStyle(image);" +
+            "return r.width>=88 && r.height>=88 && style.visibility==='visible' && Number(style.opacity)>0;})()");
+        assertEquals("true", evaluate("(function(){var cards=Array.from(document.querySelectorAll('.native-featured-games > .tile'));" +
+            "if(cards.length!==4)return false;" +
+            "var boxes=cards.map(function(card){return card.getBoundingClientRect();});" +
+            "var twoColumns=Math.abs(boxes[0].top-boxes[1].top)<4 && Math.abs(boxes[2].top-boxes[3].top)<4 && " +
+            "Math.abs(boxes[0].left-boxes[2].left)<4 && Math.abs(boxes[1].left-boxes[3].left)<4 && " +
+            "boxes[0].right<=boxes[1].left+1 && boxes[2].top>=boxes[0].bottom-1;" +
+            "return twoColumns && cards.every(function(card,index){var art=card.querySelector('svg.cover'),label=card.querySelector('b');" +
+            "if(!art || !label || !label.textContent.trim())return false;" +
+            "var r=boxes[index],a=art.getBoundingClientRect(),style=getComputedStyle(art),range=document.createRange();" +
+            "range.selectNodeContents(label);var lines=Array.from(range.getClientRects());" +
+            "return a.width>=88 && a.height>=40 && a.width/a.height>1.7 && a.width/a.height<2.3 && " +
+            "style.visibility==='visible' && Number(style.opacity)>0 && lines.length>0 && " +
+            "lines.every(function(line){return line.left>=r.left-1 && line.right<=r.right+1 && " +
+            "line.top>=a.bottom-1 && line.bottom<=r.bottom+1;});});})()"));
+    }
+
+    private void assertPlanActionContrast() throws Exception {
+        // Check the actual cascade: a green anchor on the green action
+        // background can retain its textContent while being unreadable.
+        assertEquals("true", evaluate("(function(){var signIn=document.querySelector('#native-account-action');" +
+            "if(!signIn || !signIn.getClientRects().length || !signIn.textContent.trim())return false;" +
+            "function luminance(value){var channels=value.match(/[\\d.]+/g)?.map(Number);" +
+            "if(!channels || channels.length<3 || (channels.length>3 && channels[3]!==1))return null;" +
+            "var c=channels.slice(0,3).map(function(n){n/=255;return n<=0.04045?n/12.92:Math.pow((n+0.055)/1.055,2.4);});" +
+            "return 0.2126*c[0]+0.7152*c[1]+0.0722*c[2];}" +
+            "return ['native-account-action','native-member-access'].every(function(id){var node=document.getElementById(id),style=getComputedStyle(node);" +
+            "var foreground=luminance(style.color),background=luminance(style.backgroundColor);" +
+            "return node.textContent.trim().length>0 && foreground!==null && background!==null && " +
+            "(Math.max(foreground,background)+0.05)/(Math.min(foreground,background)+0.05)>=4.5;});})()"));
+    }
+
+    private void tapVisible(String selector) throws Exception {
+        String quoted = JSONObject.quote(selector);
+        // Use the real Android touch path, including hit testing. A scripted
+        // click on a hidden or covered element must not count as navigation.
+        assertEventually("(function(){var node=document.querySelector(" + quoted + ");" +
+            "if(!node || node.disabled || !node.getClientRects().length)return false;" +
+            "var r=node.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;" +
+            "var hit=document.elementFromPoint(x,y);return r.width>0 && r.height>0 && " +
+            "x>=0 && x<innerWidth && y>=0 && y<innerHeight && (hit===node || node.contains(hit));})()");
+        JSONArray point = new JSONArray(evaluate("(function(){var r=document.querySelector(" + quoted + ").getBoundingClientRect();" +
+            "return [r.left+r.width/2,r.top+r.height/2,innerWidth];})()"));
+        float cssX = (float) point.getDouble(0), cssY = (float) point.getDouble(1);
+        float viewportWidth = (float) point.getDouble(2);
+        AtomicReference<float[]> position = new AtomicReference<>();
+        instrumentation.runOnMainSync(() -> {
+            WebView view = activity.getBridge().getWebView();
+            int[] origin = new int[2];
+            view.getLocationOnScreen(origin);
+            float scale = view.getWidth() / viewportWidth;
+            position.set(new float[]{origin[0] + cssX * scale, origin[1] + cssY * scale});
+        });
+        float[] target = position.get();
+        long downTime = SystemClock.uptimeMillis();
+        MotionEvent down = MotionEvent.obtain(downTime, downTime, MotionEvent.ACTION_DOWN, target[0], target[1], 0);
+        MotionEvent up = MotionEvent.obtain(downTime, downTime + 60, MotionEvent.ACTION_UP, target[0], target[1], 0);
+        down.setSource(InputDevice.SOURCE_TOUCHSCREEN);
+        up.setSource(InputDevice.SOURCE_TOUCHSCREEN);
+        try {
+            instrumentation.sendPointerSync(down);
+            Thread.sleep(60);
+            instrumentation.sendPointerSync(up);
+        } finally { down.recycle(); up.recycle(); }
+        instrumentation.waitForIdleSync();
+    }
+
+    @Test public void compactTabsNavigateRealPagesAndPreserveLanguageWithoutSigningIn() throws Exception {
+        for (String locale : LOCALES) {
+            openPage("index.html", locale, "document.body.dataset.nativeScreen==='home' && !!document.querySelector('#native-tabbar')");
+            assertNativeTabs("home", locale);
+            tapVisible("#native-tabbar [data-native-tab='premium']");
+            assertEventually("location.pathname==='/plans.html' && document.documentElement.lang==='" + locale + "' && " +
+                "document.querySelector('#native-billing-status')?.textContent===VQNative.message('signIn')");
+            assertNativeTabs("premium", locale);
+            assertEquals("0", evaluate("document.querySelectorAll('#native-products input,#native-products button').length"));
+            assertEquals("true", evaluate("document.querySelector('#native-purchase').hidden && document.querySelector('#native-purchase').disabled"));
+
+            tapVisible("#native-tabbar [data-native-tab='account']");
+            assertEventually("location.pathname==='/member-login.html' && document.documentElement.lang==='" + locale + "' && " +
+                "document.body.dataset.nativeAccount==='signed-out' && !!document.querySelector('.native-password-toggle')");
+            assertNativeTabs("account", locale);
+            assertEquals("true", evaluate("document.querySelector('#request').getClientRects().length>0 && document.querySelector('#account').classList.contains('hidden')"));
+
+            tapVisible("#native-tabbar [data-native-tab='home']");
+            assertEventually("location.pathname==='/index.html' && document.documentElement.lang==='" + locale + "' && " +
+                "document.body.dataset.nativeScreen==='home' && !!document.querySelector('#hero-daily-play')");
+            assertNativeTabs("home", locale);
+        }
+        // The compact primary action still goes through the ordinary account
+        // gate. Do not create a session or submit account information here.
+        String dailyLocale = LOCALES[LOCALES.length - 1];
+        String dailyQuiz = "en".equals(dailyLocale) || "zh-CN".equals(dailyLocale) ? "daily-adaptive" : "daily";
+        tapVisible("#hero-daily-play");
+        assertEventually("location.pathname==='/member-login.html' && document.body?.dataset.nativeAccount==='signed-out' && " +
+            "document.documentElement.lang==='" + dailyLocale + "' && VQNative.session()===null && " +
+            "(function(){var value=new URLSearchParams(location.search).get('next');if(!value)return false;" +
+            "var next=new URL(value,location.href);return next.origin===location.origin && !next.username && !next.password && " +
+            "next.pathname==='/index.html' && next.searchParams.get('quiz')==='" + dailyQuiz + "' && " +
+            "next.searchParams.get('lang')==='" + dailyLocale + "';})()");
+
+        // Moving an existing game button into the image grid must preserve its
+        // ordinary touch handler and same-origin sign-in return route.
+        openPage("index.html", "en", "document.querySelectorAll('.native-featured-games > .tile').length===4");
+        String logicCard = ".native-featured-games > .tile[onclick=\"start('logic')\"]";
+        evaluate("document.querySelector(" + JSONObject.quote(logicCard) + ").scrollIntoView({block:'center'});true");
+        awaitVisualFrame();
+        tapVisible(logicCard);
+        assertEventually("location.pathname==='/member-login.html' && document.body?.dataset.nativeAccount==='signed-out' && " +
+            "VQNative.session()===null && (function(){var value=new URLSearchParams(location.search).get('next');" +
+            "if(!value)return false;var next=new URL(value,location.href);" +
+            "return next.origin===location.origin && !next.username && !next.password && next.pathname==='/index.html' && " +
+            "next.searchParams.get('quiz')==='logic' && next.searchParams.get('lang')==='en';})()");
+        tapVisible("#native-tabbar [data-native-tab='home']");
+        assertEventually("location.pathname==='/index.html' && document.body.dataset.nativeScreen==='home' && " +
+            "!!document.querySelector('details.native-all-games > summary')");
+
+        // Nested categories must remain usable when the compact More entry is
+        // opened; opening a child must not close its own parent accordion.
+        String moreGames = "details.native-all-games > summary";
+        evaluate("document.querySelector(" + JSONObject.quote(moreGames) + ").scrollIntoView({block:'center'});true");
+        awaitVisualFrame();
+        tapVisible(moreGames);
+        assertEventually("document.querySelector('details.native-all-games').open");
+        evaluate("document.querySelector('#think-games > summary').scrollIntoView({block:'center'});true");
+        awaitVisualFrame();
+        tapVisible("#think-games > summary");
+        assertEventually("document.querySelector('details.native-all-games').open && document.querySelector('#think-games').open && " +
+            "document.querySelector('#think-games .tile').getClientRects().length>0");
+        capture("home-more-games-en.png");
+        evaluate("document.querySelector(" + JSONObject.quote(moreGames) + ").scrollIntoView({block:'center'});true");
+        awaitVisualFrame();
+        tapVisible(moreGames);
+        assertEventually("!document.querySelector('details.native-all-games').open && VQNative.session()===null");
+    }
+
     @Test public void packagedHomepageRendersAllSevenLanguagesWithoutOverflow() throws Exception {
         for (String locale : LOCALES) {
             assertEquals("true", evaluate("(function(){var select=document.querySelector('select[data-locale-selector]');" +
@@ -157,9 +324,13 @@ public class ViralQuizSmokeTest {
                 " && document.documentElement.dataset.localeReady==='true'" +
                 " && document.documentElement.lang==='" + locale + "'" +
                 " && !!document.querySelector('#hero-title')" +
-                " && document.querySelector('#hero-title').textContent.trim().length>0");
+                " && document.querySelector('#hero-title').textContent.trim().length>0" +
+                " && (function(){var select=document.querySelector('select[data-locale-selector]');return select && " +
+                "select.value==='" + locale + "' && select.selectedOptions.length===1 && select.selectedOptions[0].textContent.trim().length>0;})()");
             assertEquals("true", evaluate("document.documentElement.scrollWidth<=document.documentElement.clientWidth"));
             assertEquals("false", evaluate("!!document.querySelector('.money-cta')"));
+            assertDailyCardInsets();
+            assertHomeArtworkAndGameCards();
             capture("home-" + locale + ".png");
         }
     }
@@ -190,7 +361,9 @@ public class ViralQuizSmokeTest {
                 "!!document.querySelector('#native-billing-status') && " +
                 "document.querySelector('#native-billing-status').textContent===VQNative.message('signIn')");
             assertEquals("true", evaluate("!!VQNative.plugin"));
-            assertEquals("0", evaluate("document.querySelectorAll('#native-products button').length"));
+            assertEquals("0", evaluate("document.querySelectorAll('#native-products input,#native-products button').length"));
+            assertEquals("true", evaluate("document.querySelector('#native-purchase').hidden && document.querySelector('#native-purchase').disabled"));
+            assertPlanActionContrast();
             capture("plans-" + locale + ".png");
         }
     }

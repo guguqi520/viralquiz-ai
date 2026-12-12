@@ -30,10 +30,19 @@ def inventories():
     return runtimes, types, devices
 
 
+def geometry():
+    return {"schema_version": 1, "web": {"units": "css_pixels", "scroll_y": 0, "main_padding_top": "62px",
+                "header_bounds": {"x": 18, "y": 62, "width": 366, "height": 48}},
+            "native": {"units": "points", "window": {"safe_area_insets": {"top": 62, "bottom": 34, "left": 0, "right": 0}},
+                "web_view": {"frame_in_window": {"x": 0, "y": 0, "width": 402, "height": 874},
+                    "scroll_view": {"content_offset": {"x": 0, "y": -62}, "adjustment_mode": "automatic"}}}}
+
+
 def report(locale="en"):
     return {**dict.fromkeys(capture.REQUIRED_CHECKS, True), "locale": locale, "requested_locale": locale,
             "document_locale": locale, "scheme": "capacitor:", "host": "localhost", "page_path": "/index.html",
-            "screen_width": 402, "screen_height": 874, "device_pixel_ratio": 3}
+            "screen_width": 402, "screen_height": 874, "device_pixel_ratio": 3, "inspection_mode": "store_capture",
+            "layout_diagnostics": geometry(), "before_locale_selection_layout_diagnostics": geometry()}
 
 
 class IOSStoreScreenshotTests(unittest.TestCase):
@@ -99,7 +108,9 @@ class IOSStoreScreenshotTests(unittest.TestCase):
         self.assertEqual(capture.validate_report(report("zh-CN"), "zh-CN")["locale"], "zh-CN")
         mutations = [{key: False} for key in capture.REQUIRED_CHECKS]
         mutations += [{"locale": "en"}, {"document_locale": "en"}, {"requested_locale": "en"},
-                      {"host": "remote.invalid"}, {"page_path": "/plans.html"}, {"device_pixel_ratio": True}]
+                      {"host": "remote.invalid"}, {"page_path": "/plans.html"}, {"device_pixel_ratio": True},
+                      {"inspection_mode": "ordinary_preview"}, {"layout_diagnostics": None},
+                      {"before_locale_selection_layout_diagnostics": {}}]
         for mutation in mutations:
             with self.subTest(mutation=mutation), self.assertRaises(ValueError):
                 capture.validate_report({**report("zh-CN"), **mutation}, "zh-CN")
@@ -108,6 +119,19 @@ class IOSStoreScreenshotTests(unittest.TestCase):
         self.assertNotIn("token", clean)
         with self.assertRaises(ValueError):
             capture.validate_report(report(), "en-US")
+
+    def test_layout_evidence_retains_failed_geometry_without_dom_text_or_accounts(self):
+        raw = report()
+        raw.update(passed=False, native_safe_area_passed=False, failure="safe_area_overlap_en")
+        raw["layout_diagnostics"]["web"]["account_email"] = "unit-only@example.invalid"
+        raw["layout_diagnostics"]["native"]["web_view"]["page_url"] = "unit-only-private-query"
+        raw["layout_diagnostics"]["web"]["scroll_y"] = float("nan")
+        saved = capture.report_evidence(raw)
+        self.assertFalse(saved["passed"])
+        self.assertEqual(saved["failure"], "safe_area_overlap_en")
+        self.assertEqual(saved["layout_diagnostics"]["native"]["web_view"]["scroll_view"]["content_offset"]["y"], -62)
+        self.assertNotIn("unit-only", json.dumps(saved))
+        self.assertNotIn("scroll_y", saved["layout_diagnostics"]["web"])
 
     def test_observed_device_must_be_the_new_booted_type_and_runtime(self):
         selected = capture.select_devices(*inventories(), "16.0", "27.1")[0]
@@ -267,7 +291,52 @@ class IOSStoreScreenshotTests(unittest.TestCase):
                 with self.assertRaisesRegex(RuntimeError, "unit-only"):
                     capture.capture_case(Path(tmp) / "unused.app", Path(tmp), selected, "zh-CN", {}, lambda: None)
             child = {key: value for key, value in launch_env.items() if key.startswith("SIMCTL_CHILD_")}
-            self.assertEqual(child, {"SIMCTL_CHILD_VQ_SIMULATOR_SMOKE": "1", "SIMCTL_CHILD_VQ_SIMULATOR_LOCALE": "zh-CN"})
+            self.assertEqual(child, {"SIMCTL_CHILD_VQ_SIMULATOR_SMOKE": "1", "SIMCTL_CHILD_VQ_SIMULATOR_MODE": "store_capture",
+                                     "SIMCTL_CHILD_VQ_SIMULATOR_LOCALE": "zh-CN"})
+
+    def test_failed_safe_area_keeps_original_diagnostic_and_never_becomes_a_candidate(self):
+        selected = capture.select_devices(*inventories(), "16.0", "27.1")[0]
+        created_name = None
+        calls = []
+        failed = {**report(), "passed": False, "native_safe_area_passed": False, "failure": "safe_area_overlap_en"}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            container = root / "container"
+            container.mkdir()
+            frame = struct.pack(">BHHB", 8, 2622, 1206, 3) + b"\x01\x11\x00\x02\x11\x00\x03\x11\x00"
+            fixture = b"\xff\xd8\xff\xc0" + struct.pack(">H", len(frame) + 2) + frame + b"\xff\xd9"
+
+            def command(*args, **kwargs):
+                nonlocal created_name
+                calls.append(args)
+                if args[2] == "create":
+                    created_name = args[3]
+                    return DEVICE_ID
+                if args[2] == "list":
+                    return json.dumps({"devices": {RUNTIME: [{"udid": DEVICE_ID, "name": created_name,
+                        "state": "Booted", "isAvailable": True, "deviceTypeIdentifier": selected["device_type"]}]}})
+                if args[2] == "get_app_container":
+                    return str(container)
+                if args[2] == "io":
+                    self.assertEqual(args[3:6], (DEVICE_ID, "screenshot", "--type=jpeg"))
+                    Path(args[-1]).write_bytes(fixture)
+                return ""
+
+            row = {}
+            with patch.object(capture, "run", side_effect=command), patch.object(capture, "wait_report", return_value=failed):
+                with self.assertRaisesRegex(ValueError, "homepage checks failed"):
+                    capture.capture_case(root / "unused.app", root, selected, "en", row, lambda: None)
+            self.assertEqual(row["status"], "failed")
+            self.assertEqual(row["failure_stage"], "checking_homepage")
+            self.assertFalse(row["public_launch_passed"])
+            self.assertNotIn("image", row)
+            self.assertNotIn("capture", row)
+            self.assertEqual((root / row["diagnostic_image"]).read_bytes(), fixture)
+            self.assertTrue(row["diagnostic_capture"]["original_simctl_bytes"])
+            saved = json.loads((root / row["smoke_receipt"]).read_text())
+            self.assertFalse(saved["native_safe_area_passed"])
+            self.assertEqual(saved["layout_diagnostics"], failed["layout_diagnostics"])
+            self.assertEqual(calls[-2:], [("xcrun", "simctl", "shutdown", DEVICE_ID), ("xcrun", "simctl", "delete", DEVICE_ID)])
 
 
 if __name__ == "__main__":

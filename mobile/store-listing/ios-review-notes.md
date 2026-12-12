@@ -8,8 +8,11 @@ submitted to Apple, and this document does not select a free-only launch.
 
 The operator shown by the app is ROLY-POLIES PTY LTD. Company-domain forwarding
 and Apple's work-email verification are complete, and the organization enrollment
-has been submitted. Apple currently displays **Your enrollment is being processed**;
-App Store Connect is not yet enabled. Active Developer Program membership, the
+has been submitted. On 12 December 2026 the owner supplied Apple's request for
+photo ID, company-association verification and a company registration or ABR
+document. A supporting director letter has been prepared privately; its upload
+and Apple's acceptance are not established. The last App Store Connect check
+reported that the account is not enabled. Active Developer Program membership, the
 final team identity and role, and an App Store app record remain unverified. The
 existing public support email is unchanged. The enrollment identifier and contact
 phone are retained in the private owner record.

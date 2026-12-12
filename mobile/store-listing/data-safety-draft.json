@@ -40,7 +40,15 @@
     "supabase/functions/google-play-billing/handler.ts",
     "supabase/functions/google-play-billing/provider.ts",
     "supabase/functions/google-play-billing/rtdn.ts",
-    "supabase/design/google-play-native-billing-v1.sql"
+    "supabase/design/google-play-native-billing-v1.sql",
+    "account-deletion.js",
+    "supabase/functions/account-deletion-request/index.ts",
+    "supabase/functions/account-deletion-request/README.md",
+    "supabase/design/account-deletion-request-v1.sql",
+    "training-api.js",
+    "supabase/functions/premium-training/index.ts",
+    "supabase/design/premium-training-v1.sql",
+    "supabase/design/premium-training-practice-v1.sql"
   ],
   "production_evidence_reported_by_release_owner_agent": {
     "inspection_date": "2026-12-11",
@@ -83,16 +91,31 @@
     "account_deletion_request": {
       "proposed_answer_after_public_deployment_check": true,
       "web_url": "https://playviralquiz.com/account-deletion.html",
-      "in_app_path": "My account / Delete account and data; also prominently linked from Privacy and available before login.",
-      "request_method": "Email viralquizai@gmail.com from the registered address, or use the published support route when that address is unavailable. Staff verify ownership and process deletion; opening a mail draft does not delete data.",
+      "in_app_path": "My account / Account and data deletion, also linked from Privacy. The public information page is reachable before login; the online request requires the normal verified-account sign-in.",
+      "request_method": "Sign in with the account to delete, confirm the request, and submit it through the in-app Account and data deletion form. The deployed service records a request receipt, status and target date in a restricted manual queue. Email to viralquizai@gmail.com is an optional fallback for account-access problems; it is no longer the sole request method. Submission itself does not erase data or cancel a subscription.",
       "source_implemented": true,
       "public_url_live_verified_here": false,
-      "operational_fulfilment_tested_here": false
+      "operational_fulfilment_tested_here": false,
+      "authenticated_intake_deployment_verified_here": true,
+      "deployment_evidence": {
+        "function_slug": "account-deletion-request",
+        "status": "ACTIVE",
+        "version": 1,
+        "sha256": "c377e5e9e7322df860c09dc6b3a05002596cf8cdfa451705f0747381c88329fe",
+        "migration_version": "20261211084240",
+        "migration_name": "account_deletion_request_v1",
+        "observed_on": "2026-12-11",
+        "method": "Read-only deployed Edge source, database function definitions, migration history and table/foreign-key metadata; no request submitted or account erased."
+      },
+      "public_url_verification_note": "This source/deployment audit could not independently retrieve the public URL through the public-web retrieval tool. That retrieval limitation is not evidence that the URL is down. Reconcile with the release owner's live-browser evidence before changing public_url_live_verified_here.",
+      "processing_target_days": 30,
+      "fulfilment_boundary": "The deployed intake has no Auth deletion or completion-email operation. Completion requires the Auth reference already absent and explicit operator cleanup/notification attestations. A controlled end-to-end deletion and confirmation-delivery test remains outstanding."
     },
     "automatic_deletion_of_all_user_data_within_90_days": false,
     "independent_security_review_badge": false,
-    "console_form_saved_by_this_review": false,
-    "console_form_submitted": false
+    "console_form_saved_by_this_review": true,
+    "console_form_submitted": false,
+    "console_form_save_evidence_reference": "console_state_reported_by_release_owner_agent.data_safety_draft"
   },
   "data_types": [
     {
@@ -125,10 +148,11 @@
         "Account management",
         "Analytics",
         "Fraud prevention, security, and compliance",
-        "Advertising or marketing"
+        "Advertising or marketing",
+        "Personalization"
       ],
-      "data_and_evidence": "Supabase account UUID and authentication identity link profiles, consent, gameplay and entitlements. A server-derived obfuscated account reference binds Play purchases to an account. The opt-in report associates interests with that account.",
-      "purpose_limits": "The obfuscated Play reference identifies an account, not hardware. Hashing does not make linkable data anonymous. Marketing use is limited to opted-in accounts. Passwords, when used, go to authentication over HTTPS and are not saved by the app."
+      "data_and_evidence": "Supabase account UUID and authentication identity link profiles, consent, gameplay and entitlements. A server-derived obfuscated account reference binds Play purchases to an account. The opt-in report associates interests with that account. The same verified account owns persisted Skill Paths sessions, review queues and progress, and deletion-request receipts.",
+      "purpose_limits": "The obfuscated Play reference identifies an account, not hardware. Hashing does not make linkable data anonymous. Marketing use is limited to opted-in accounts. Passwords, when used, go to authentication over HTTPS and are not saved by the app. Personalization here is the account-linked Skill Paths seen/unseen and review-due selection; it is not a claim that the optional survey changes game settings."
     },
     {
       "google_category": "App activity",
@@ -155,10 +179,11 @@
         "App functionality",
         "Account management",
         "Analytics",
-        "Advertising or marketing"
+        "Advertising or marketing",
+        "Personalization"
       ],
-      "data_and_evidence": "Stored gameplay counts include answered/correct/timeouts. Optional structured survey and consent choices are saved. Separately, Premium answer checking sends question_id, selected_index and locale to the authenticated gameplay service.",
-      "purpose_limits": "Analytics event bodies omit individual answers/question IDs; that statement does not cover Premium answer-check requests. Survey/marketing choices are optional, but mandatory gameplay belongs to this same type, so mark collection required. Collecting preferences does not by itself establish in-app personalization."
+      "data_and_evidence": "Stored gameplay counts include answered/correct/timeouts. Optional structured survey and consent choices are saved. Separately, Premium answer checking sends question_id, selected_index and locale to the authenticated gameplay service. Separately, Skill Paths persists session and question identifiers, selected option, correctness, hints used, confidence choice, first exposure, timestamps, review due dates and derived unit progress in premium_learning. Authenticated deletion requests retain confirmation/version, locale, status and processing history.",
+      "purpose_limits": "Analytics event bodies omit individual answers/question IDs; that statement does not cover Premium answer-check requests. Survey/marketing choices are optional, but mandatory gameplay belongs to this same type, so mark collection required. Collecting preferences does not by itself establish in-app personalization. Skill Paths records support saved learning and account-specific practice/review selection. Their raw answers are not part of aggregate event bodies and do not use the aggregate reports' 90-day retention. No promotional use of individual training answers is implemented or claimed."
     },
     {
       "google_category": "Financial info",
@@ -225,8 +250,8 @@
     "optional_promotional_use": "The initially unchecked, saved and withdrawable choice controls email and interest-based quiz recommendations, app features and offers. The admin report already provides an opted-in cohort.",
     "purpose_selection_rationale": "Advertising or marketing covers the app-specific promotional purpose requested by the owner, disclosed to players and supported by the cohort/report. Developer communications covers opted-in app news; it is not a substitute for marketing when promoting offers.",
     "automation_status": "No campaign sender, advertising network or automated promotional delivery is implemented in player-analytics. This review did not send any marketing message.",
-    "personalization_selected": false,
-    "personalization_reason": "The survey does not automatically change difficulty, timing or in-app recommendations. Add this purpose when a release actually customizes the app from that data."
+    "personalization_selected": true,
+    "personalization_reason": "Persisted Skill Paths history determines seen/unseen selection and due-review questions, so Personalization applies to the associated User IDs and Other actions. The optional category/difficulty/session-length survey still does not automatically change a game's difficulty or timer; this refresh adds no new personalization behavior."
   },
   "provider_review": [
     {
@@ -297,20 +322,22 @@
   ],
   "local_data_boundary": {
     "local_only": "Some general score/seen-question records remain on device. Session tokens are held in WebView session storage while authentication itself communicates with the server.",
-    "not_entirely_local": "Language preference is local but locale is sent for Premium content. Premium question ID and selected answer are sent for answer checking, separate from aggregate analytics. Do not describe all preferences or gameplay as local-only."
+    "not_entirely_local": "Language preference is local but locale is sent for Premium content. Premium question ID and selected answer are sent for answer checking, separate from aggregate analytics. Do not describe all preferences or gameplay as local-only. Skill Paths additionally stores individual training answers, hints, confidence, review dates and progress on the server; these are not only transient answer-check requests."
   },
   "retention_and_deletion": {
     "gameplay_activity": "Reports use the latest 90 days. Old round rows are removed in bounded batches on service use; there is no exact 90-day or nightly deletion guarantee.",
     "account_preferences_consent": "Remain until changed or verified deletion, subject to necessary legal/security records. Auth-user deletion cascades to the reviewed player profile, rounds and consent tables.",
     "native_billing": "Auth deletion cascades through owner-linked purchases, their encrypted token envelopes, orders, receipt history and pass-consumption records in the candidate schema. Encrypted RTDN notifications, order/replacement fences and voided-purchase audit records do not currently have an automatic deletion TTL or an auth-user deletion cascade. They support refund and replay investigations; the operator must confirm their retention policy. Do not promise that every token-bearing notification or provider transaction record is erased immediately on account deletion.",
     "technical_logs": "Actual retention is established, but exact project provider log/session retention duration is unverified. Do not reuse gameplay's 90 days for technical records.",
-    "support_process": "The deletion page explains verification, removed data, retained exceptions and local clearing versus server deletion. Recurring subscription cancellation is separate and managed through Google Play.",
-    "must_test_before_release": "Verify the public resource without login, in-app route, staff ownership verification and complete account-linked deletion with a controlled account."
+    "support_process": "The authenticated in-app request intake and restricted manual queue are deployed. The page distinguishes local clearing from server deletion and explains retained exceptions. A normally valid request does not require sending an email. Operator erasure and completion notification still need an authorized end-to-end acceptance test. Recurring Google Play subscription cancellation is a separate action.",
+    "must_test_before_release": "Verify the current public deletion resource without login and the final signed app entry, then complete an authorized disposable account's request, actual account-linked profile/gameplay/training erasure and completion notification. Recheck necessary retained billing/security records. The existing intake deployment does not establish fulfillment.",
+    "skill_paths_training": "Persisted sessions/items, answers, hints, confidence, review dates and derived progress remain until the player clears their Skill Paths records or account deletion is processed. The installed reset deletes that user's sessions/items and review queue; Auth deletion cascades to those records. A session expires for resuming after its configured lifetime, but that does not itself delete saved history. Do not apply the aggregate gameplay reports' 90-day window to these records.",
+    "deletion_request_receipts": "Completed or withdrawn requests and their events become eligible for cleanup after 90 days. The installed authenticated gateway removes up to 50 eligible receipts per accepted call; request-event rows cascade. No pg_cron extension or cron.job table was present in this read-only audit. There is no guaranteed exact-day or nightly purge. Open requests remain until processed or withdrawn. Auth deletion nulls request/actor references and cascades rate-limit rows."
   },
   "release_gates": [
     "Reconcile this worksheet against the exact signed Android artifact and all active Play variants, including final runtime dependencies and merged permissions.",
     "Confirm provider retention and service-provider sharing assumptions, including any log exports, without inspecting private raw records.",
-    "Deploy and verify native-aware privacy and account-deletion pages plus an operational deletion process before claiming the request path is live.",
+    "The authenticated deletion intake is deployed. Verify the final public/native presentation and complete real authorized deletion fulfillment and notification before claiming the full deletion process has passed.",
     "Complete Play product/base-plan registration, merchant association, server deployment/configuration and native license-tester purchase/restore/lifecycle tests. Source implementation does not prove these gates passed.",
     "Review the final Console preview for every data type, purpose and required/optional setting. This JSON does not save or submit the form."
   ],
@@ -322,7 +349,61 @@
     "category": "Game / Trivia saved",
     "tags": "Five tags saved",
     "contact": "Support email and HTTPS website saved",
-    "merchant_profile": "Existing ROLY-POLIES profile not yet associated; prepared agreement submission awaits the account owner",
-    "review_submitted": false
+    "merchant_profile": "Historical pending-association note requires recheck. This refresh did not establish the current merchant association or agreement state; do not treat the earlier note as a current blocker or a completed step.",
+    "review_submitted": false,
+    "merchant_profile_history": {
+      "prior_text": "Existing ROLY-POLIES profile not yet associated; prepared agreement submission awaits the account owner",
+      "current_state_verified_by_this_refresh": false
+    },
+    "data_safety_draft": {
+      "observed_on": "2026-12-11",
+      "evidence_source": "Release owner reported the live Play Console observation and save action during this review.",
+      "operator": "Release owner; this documentation update did not operate the Console.",
+      "completed_data_type_sections": 8,
+      "purpose_changes_saved": [
+        {
+          "data_type": "User IDs",
+          "purpose_displayed_in_console": "Personalisation"
+        },
+        {
+          "data_type": "Other actions",
+          "purpose_displayed_in_console": "Personalisation"
+        }
+      ],
+      "action": "Save draft",
+      "confirmation_displayed": "Your changes have been saved",
+      "draft_saved": true,
+      "finally_submitted": false
+    }
+  },
+  "production_training_storage_evidence": {
+    "observed_on": "2026-12-11",
+    "method": "Read-only database schema, foreign keys and vq_premium_training_gateway_v1 definition; no individual training rows inspected.",
+    "tables": [
+      "premium_learning.sessions",
+      "premium_learning.items",
+      "premium_learning.review_queue"
+    ],
+    "confirmed_writes": [
+      "sessions owned by verified user UUID",
+      "question identifiers and exposure",
+      "selected_index, correctness and confidence",
+      "hints_used",
+      "answer and review timestamps",
+      "review queue and derived unit progress"
+    ],
+    "confirmed_selection": "The installed gateway uses the signed-in user's prior exposure and review_due_at/due_at to select and order practice or review questions.",
+    "confirmed_clear_path": "Authenticated reset deletes the current user's sessions and review_queue; items cascade from sessions. These records also cascade from Auth-user deletion.",
+    "limitation": "This establishes deployed persistence and reset code, not a completed real account erasure or a new signed-artifact acceptance test."
+  },
+  "current_dashboard_observation_reported_by_release_owner": {
+    "observed_on": "2026-12-11",
+    "source": "Release owner reported live Google Play Console observation during this refresh.",
+    "setup_steps_complete": 6,
+    "setup_steps_total": 12,
+    "target_audience": "Blocked by unfinished Sign-in details in the observed console.",
+    "production": "Inactive",
+    "merchant_association": "Not reverified; no new association or agreement action in this refresh.",
+    "review_or_production_submission_performed_by_this_refresh": false
   }
 }

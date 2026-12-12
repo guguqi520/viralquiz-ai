@@ -26,7 +26,7 @@ class MobileScaffoldTests(unittest.TestCase):
         self.assertFalse(module.STORE_RELEASE_READY)
 
     def test_native_billing_and_password_runtime_contracts(self):
-        for script in ("native_billing_runtime_test.cjs", "native_login_runtime_test.cjs", "native_public_data_test.cjs"):
+        for script in ("native_billing_runtime_test.cjs", "native_plans_runtime_test.cjs", "native_login_runtime_test.cjs", "native_public_data_test.cjs"):
             result=subprocess.run(["node",str(ROOT/"tests"/script)],capture_output=True,text=True)
             self.assertEqual(result.returncode,0,result.stdout+result.stderr)
 
@@ -43,7 +43,8 @@ class MobileScaffoldTests(unittest.TestCase):
                          "i18n.js","i18n-pages.js","localized-questions.js",
                          "premium-curriculum.html","training.js","training-api.js",
                          "training-content.js","training-copy.js","training.css","premium-learning-copy.js",
-                         "native-runtime.js","native-messages.js","native-billing.js","native-login.js"):
+                         "native-runtime.js","native-messages.js","native-billing.js","native-login.js",
+                         "native-shell.js","native-shell-copy.js","native-plans.css"):
                 self.assertTrue((dest/name).is_file(),name)
             for name in module.EXCLUDE | {"adult-questions.json","adult.js","adult-bank.js"}:
                 self.assertFalse((dest/name).exists(),name)
@@ -120,11 +121,43 @@ assert.equal(box.VQNative.routeLink("https://checkout.stripe.com/test"),null,"Sk
             self_outer=self
             for page in dest.glob("*.html"):
                 parser=Assets();parser.feed(page.read_text())
-            for name in ("member-login.js","native-login.js","native-runtime.js","native-billing.js","native-messages.js","native-plans.js","native-membership.js","native-privacy.js","native-public-data.js"):
+            for name in ("member-login.js","native-login.js","native-runtime.js","native-billing.js","native-messages.js","native-plans.js","native-membership.js","native-privacy.js","native-public-data.js","native-shell.js","native-shell-copy.js"):
                 checked=subprocess.run(["node","--check",str(dest/name)],capture_output=True,text=True)
                 self.assertEqual(checked.returncode,0,checked.stderr)
             with self.assertRaises(FileExistsError):
                 module.prepare(dest)
+
+    def test_compact_ui_is_packaging_only_and_does_not_enter_password_recovery(self):
+        original = {name: (ROOT/name).read_bytes() for name in
+                    ("index.html", "member-login.html", "premium-library.html")}
+        class Page(HTMLParser):
+            def __init__(self):
+                super().__init__(); self.body = {}; self.scripts = []
+            def handle_starttag(self, tag, attrs):
+                attrs = dict(attrs)
+                if tag == "body": self.body = attrs
+                if tag == "script" and attrs.get("src"): self.scripts.append(attrs["src"])
+        with tempfile.TemporaryDirectory(prefix="viralquiz-native-shell-") as tmp:
+            android, shared = Path(tmp)/"android", Path(tmp)/"shared"
+            module.prepare(android)
+            module.prepare(shared, native_shell=False)
+            for name in module.PAGES:
+                a, b = Page(), Page()
+                a.feed((android/name).read_text()); b.feed((shared/name).read_text())
+                if name == "password-reset.html":
+                    self.assertNotIn("native-shell.js", a.scripts)
+                    self.assertNotIn("native-shell", a.body.get("class", "").split())
+                else:
+                    self.assertIn("native-shell", a.body.get("class", "").split(), name)
+                    self.assertEqual(a.scripts.count("native-shell.js"), 1, name)
+                    self.assertEqual(a.scripts.count("native-shell-copy.js"), 1, name)
+                self.assertNotIn("native-shell.js", b.scripts, name)
+                self.assertNotIn("native-shell", b.body.get("class", "").split(), name)
+            self.assertFalse((shared/"native-shell.js").exists())
+            self.assertFalse((shared/"native-shell-copy.js").exists())
+        for name, contents in original.items():
+            self.assertEqual((ROOT/name).read_bytes(), contents,
+                             "Native preparation changed the public website: "+name)
 
 
 if __name__=="__main__":

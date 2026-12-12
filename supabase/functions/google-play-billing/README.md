@@ -1,5 +1,30 @@
 # Google Play billing backend
 
+## Current continuation state
+
+The live catalog was subsequently sealed at `2026-12-11T13:55:12.424444Z`, with
+hash `e598c4b71c3b2cfeacb0f50e30d3a69f23cdcc96d1521cba4ccf5dce51dc073e`.
+The temporary content-review grant was revoked. Production, license-test and
+worker switches are OFF, with no approved tester or native purchase records.
+The earlier installation observations below remain historical.
+
+The database scheduler prerequisite was attempted and fully rolled back: managed
+Supabase owns pg_net's PUBLIC grants, so the project cannot establish the
+private queue required by that candidate. Neither extension nor job is installed.
+Use the optional [Cloud Scheduler OIDC connection](../../../docs/google-play-cloud-scheduler-20261211.md)
+instead. It is disabled unless its exact flag and real dedicated identity are
+configured, and it does not change any purchase or worker gate.
+
+This source also preserves valid remaining paid access for user, system and
+developer cancellations, while replacement, expired, paused, on-hold and malformed
+evidence remains ineligible. It also restores the account binding for a verified
+post-expiry Play Store resubscription before confirming membership. Consult the
+[continuation record](../../../docs/android-continuation-20261211.md) for actual
+deployed source and CI evidence; source tests do not establish Google payment
+acceptance.
+
+## Original inactive installation
+
 This implementation serves the fixed `com.playviralquiz.mobile` application.
 The **disabled foundation was installed on 11 December 2026** in Supabase project
 `trfnodkchvztuomvvtkm`: migration `20261211032547`
@@ -23,14 +48,16 @@ approve an account, configure Google, open production purchases or grant Premium
 access.
 
 `supabase/design/google-play-reviewer-access-v1.sql` was installed afterward as
-migration `20261211050002` (`google_play_reviewer_access_disabled_v1`). Its policy
-also remains **OFF**, and the reviewer-account table is empty. This separate
-complimentary reading path has not created a review account, password, paid
-entitlement or payment evidence. These disabled states were reconfirmed from the
-live project on 11 December 2026; do not reapply the installed deltas to activate
-them.
+migration `20261211050002` (`google_play_reviewer_access_disabled_v1`). It was
+installed OFF with an empty reviewer-account table. Installation created no
+review account, password, paid entitlement or payment evidence. The initial
+disabled state was reconfirmed earlier on 11 December 2026. Later that day the
+operator separately authorized one temporary reviewer-QA account for 24 hours;
+the native production, license-test and worker gates remain OFF. Reviewer QA is
+complimentary access, not Google payment evidence. Do not reapply the installed
+deltas to manage that approval.
 
-The deployed `google-play-billing` function remains ACTIVE at version 1 with
+The original `google-play-billing` deployment was ACTIVE at version 1 with
 gateway `verify_jwt=false`; `supabase/config.toml` records that existing setting.
 Each route still performs its own mandatory identity verification as documented
 below. This configuration does not enable purchases or relax the live handlers.
@@ -41,12 +68,12 @@ below. This configuration does not enable purchases or relax the live handlers.
 | --- | --- | --- |
 | `/functions/v1/google-play-billing` | Confirmed non-anonymous user, verified using Supabase Auth; exact website/native origin | `context` and `verify` |
 | `/functions/v1/google-play-billing/rtdn` | Google-signed RS256 OIDC, exact issuer/audience/service-account email/subject | Durable encrypted Pub/Sub inbox |
-| `/functions/v1/google-play-billing/reconcile` | Existing Supabase server credential in both `apikey` and Bearer headers; no browser origin | Bounded `{"action":"run"}` reconciliation tick |
+| `/functions/v1/google-play-billing/reconcile` | Existing server credential in both `apikey` and Bearer headers, or the explicitly enabled dedicated Google Scheduler OIDC identity with no `apikey`; no browser origin | Bounded `{"action":"run"}` reconciliation tick |
 
 Supabase strips `/functions/v1` before dispatch in the deployed runtime. Both
 that documented runtime form and the full public form are accepted; arbitrary
 paths and service-route query parameters are rejected. The OIDC audience remains
-the **full fixed public RTDN URL**, regardless of runtime path normalization.
+the **full fixed public URL of its own route**, regardless of runtime path normalization.
 
 Gateway JWT verification must be disabled for this single Edge function so that
 Google OIDC can reach its route. Every route implements its own mandatory identity
@@ -74,6 +101,9 @@ tester or payment evidence was seeded.
 | `GOOGLE_PLAY_RTDN_SERVICE_ACCOUNT_SUBJECT` | Exact immutable Google subject for that push identity |
 | `GOOGLE_PLAY_RTDN_SUBSCRIPTION` | Exact `projects/.../subscriptions/...` resource |
 | `GOOGLE_PLAY_RECONCILIATION_ENABLED` | Exact `true` permits scheduler work, independently of new purchases |
+| `GOOGLE_PLAY_RECONCILIATION_OIDC_ENABLED` | Optional exact `true` permits the separately pinned Scheduler identity; defaults closed |
+| `GOOGLE_PLAY_RECONCILIATION_SERVICE_ACCOUNT_EMAIL` | Actual dedicated Scheduler identity; must differ from RTDN email |
+| `GOOGLE_PLAY_RECONCILIATION_SERVICE_ACCOUNT_SUBJECT` | Actual numeric Scheduler service-account `uniqueId`; must differ from RTDN subject |
 | `GOOGLE_PLAY_TEST_MODE` | Optional exact `true`; still requires database test policy and an unexpired approved tester |
 
 The AES keyring is separate from the HMAC binding secret; reusing that key is
@@ -86,6 +116,13 @@ The three product IDs are fixed in `policy.ts`. Real base-plan IDs and the pass
 purchase-option ID must be copied from Play Console, reviewed and sealed in
 `google_play_billing.release_policy`. No placeholder IDs or guessed prices are
 used. The client displays current Play product-detail prices.
+
+`supabase/design/google-play-reviewed-catalog-v1.sql` is a separate one-time
+candidate for the actual Console-reviewed IDs recorded on 11 December 2026. It
+initializes only the null catalog/seal/review-time fields while all native gates
+and release evidence remain closed. This catalog was sealed later that day at the
+time recorded above; do not reapply the one-time initialization. The seal does not
+establish Google API/payment acceptance or change reviewer access.
 
 The database separates `enabled`, `test_enabled` and `worker_enabled`. Disabling
 new purchases need not stop refund/lifecycle maintenance. Production activation
@@ -109,6 +146,17 @@ permanent tombstone even if that predecessor has never reached the ledger.
 Exact-order refund fences prevent old positive receipts from reopening refunded
 periods; different renewals sharing a token remain separate orders.
 
+A post-expiry resubscription made in the Play Store may initially expose the
+account identifier only in Google's temporary `outOfAppPurchaseContext`. The
+server checks that provider-supplied identifier against the expected HMAC and
+private durable account mapping, including the prior token's owner, product and
+environment when that token is already known. It commits the new unacknowledged
+receipt before acknowledging with `externalAccountIds.obfuscatedAccountId`.
+It then reads Google again and requires the retained account identity. The latest
+provider period, order and negative state are committed before any access can be
+reported. Lost acknowledgment responses can recover through this read; uncertain
+results remain pending. The expired token is never queried against Google.
+
 RTDN is a signal to requery Google, not positive payment evidence. Verified pushes
 are acknowledged only after encrypted durable inbox insertion. Redelivery is
 idempotent by subscription and message ID; a conflicting body cannot replace the
@@ -131,7 +179,15 @@ Schedule the authenticated reconcile tick every minute and alert on failures,
 queue age, manual review and blocked/stale cursors. Each tick processes one scan
 page, up to four notifications and up to four due receipts, with a 45-second
 budget checked between jobs. Configure capacity and monitor backlog before
-scaling. There is no scheduler or Cloud subscription creation in this code change.
+scaling. The current prepared transport is a dedicated Google Cloud Scheduler
+OIDC identity; see the linked setup runbook. It sends no Supabase key or caller
+chosen identity. The old `google-play-reconciliation-scheduler-v1.sql` and
+extension prerequisite remain historical fixture material. Their live attempt
+rolled back because managed pg_net grants cannot be made private by this project.
+Do not install that candidate or store a credential for its queue.
+The OIDC handler rejects incomplete configuration, shared RTDN identity, invalid
+claims and signatures, browser origins and query strings. Valid Google ID tokens
+may be retried within their lifetime; durable worker leases handle repeated work.
 A completed voided scan and no overdue queued RTDN event are required within five
 minutes; individual active receipts also need a provider check within five minutes.
 Foreground restore remains available through the authenticated verification flow.
@@ -248,7 +304,7 @@ two-branch shared predicate and the two original dispatcher expressions from the
 guarded foundation before removing helper functions or tables. Preserve test
 receipt and approval evidence for review; do not rewrite it as production data.
 
-## Dedicated Play reviewer access — installed and OFF
+## Dedicated Play reviewer access — installed, independent approval
 
 The reviewer delta must follow the license-test delta. Its guarded shared
 membership body is the three-branch Stripe/production-Google/license-test version;

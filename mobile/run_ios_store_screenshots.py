@@ -9,6 +9,7 @@ import argparse
 from datetime import datetime, timezone
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import plistlib
@@ -24,9 +25,48 @@ SIZES = {"iphone": {(1179, 2556), (1206, 2622)}, "ipad": {(2064, 2752), (2048, 2
 # Exact ordinary/medium models exclude SE, e, Air, Plus, Max and multi-display devices.
 IPHONES = ("iPhone 17", "iPhone 16", "iPhone 15", "iPhone 17 Pro", "iPhone 16 Pro", "iPhone 15 Pro", "iPhone 14 Pro")
 REQUIRED_CHECKS = ("passed", "session_absent", "no_horizontal_overflow", "native_purchase_gate_closed",
-                   "local_routes_valid", "native_navigation_boundary_passed", "home_localized")
+                   "local_routes_valid", "native_navigation_boundary_passed", "home_localized",
+                   "illustrated_home_passed", "native_safe_area_passed")
 REPORT_FIELDS = REQUIRED_CHECKS + ("locale", "requested_locale", "document_locale", "page_path", "scheme", "host",
-                                  "screen_width", "screen_height", "device_pixel_ratio", "origin", "url_origin", "layout_diagnostics")
+                                  "screen_width", "screen_height", "device_pixel_ratio", "origin", "url_origin",
+                                  "inspection_mode", "failure", "control_activation", "viewport_width", "header_top",
+                                  "tab_content_bottom", "safe_area_top", "safe_area_bottom", "native_safe_area_measurement",
+                                  "layout_diagnostics", "before_locale_selection_layout_diagnostics")
+GEOMETRY_FIELDS = {"native_safe_area_measurement", "layout_diagnostics", "before_locale_selection_layout_diagnostics"}
+
+
+def geometry_evidence(value):
+    """Keep only numeric layout observations, never DOM text, URLs or account fields."""
+    if not isinstance(value, dict):
+        return None
+    numbers = {"schema_version", "x", "y", "width", "height", "top", "left", "bottom", "right", "scroll_y",
+               "inner_height", "document_client_height", "offset_top", "page_top", "scale",
+               "header_top_in_window", "tab_content_bottom_in_window", "css_to_native_scale"}
+    containers = {"web", "native", "controller", "web_view", "window", "visual_viewport", "main_bounds",
+                  "header_bounds", "brand_bounds", "frame", "bounds", "safe_area_insets", "scroll_view",
+                  "content_inset", "adjusted_content_inset", "content_offset", "frame_in_window"}
+    clean = {}
+    for key, item in value.items():
+        if key in numbers and type(item) in (int, float) and math.isfinite(item):
+            clean[key] = item
+        elif key in containers and (item is None or isinstance(item, dict)):
+            clean[key] = geometry_evidence(item)
+        elif key == "units" and item in ("points", "css_pixels"):
+            clean[key] = item
+        elif key == "adjustment_mode" and item in ("automatic", "scrollableAxes", "never", "always", "unknown"):
+            clean[key] = item
+        elif key == "main_padding_top" and isinstance(item, str) and re.fullmatch(r"\d+(?:\.\d+)?px", item):
+            clean[key] = item
+        elif key == "unavailable" and item is True:
+            clean[key] = True
+    return clean
+
+
+def report_evidence(report: dict) -> dict:
+    if not isinstance(report, dict):
+        return {"passed": False, "failure": "invalid_runtime_report"}
+    return {key: geometry_evidence(report[key]) if key in GEOMETRY_FIELDS else report[key]
+            for key in REPORT_FIELDS if key in report}
 
 
 def run(*args: str, timeout: int = 180, **kwargs) -> str:
@@ -152,6 +192,7 @@ def validate_report(report: dict, locale: str) -> dict:
     if not isinstance(report, dict) or any(report.get(key) is not True for key in REQUIRED_CHECKS):
         raise ValueError("Actual app homepage checks failed")
     if (any(report.get(key) != locale for key in ("locale", "requested_locale", "document_locale")) or
+            report.get("inspection_mode") != "store_capture" or
             report.get("scheme") != "capacitor:" or report.get("host") != "localhost" or
             report.get("page_path") not in ("/", "/index.html")):
         raise ValueError("Actual app locale or local homepage differs from the requested capture")
@@ -159,8 +200,17 @@ def validate_report(report: dict, locale: str) -> dict:
         value = report.get(key)
         if type(value) not in (int, float) or not 0 < value <= 5000:
             raise ValueError("Missing actual simulator screen metrics")
+    clean = report_evidence(report)
+    for name in ("layout_diagnostics", "before_locale_selection_layout_diagnostics"):
+        observed = clean.get(name) or {}
+        web, native = observed.get("web") or {}, observed.get("native") or {}
+        window, view = native.get("window") or {}, native.get("web_view") or {}
+        if (observed.get("schema_version") != 1 or web.get("units") != "css_pixels" or native.get("units") != "points" or
+                "scroll_y" not in web or "main_padding_top" not in web or not web.get("header_bounds") or
+                not window.get("safe_area_insets") or not view.get("frame_in_window") or not view.get("scroll_view")):
+            raise ValueError("Missing actual homepage safe-area geometry")
     # Never copy unexpected account/session fields into downloadable evidence.
-    return {key: report[key] for key in REPORT_FIELDS if key in report}
+    return clean
 
 
 def jpeg_dimensions(path: Path) -> tuple[int, int]:
@@ -296,15 +346,33 @@ def capture_case(app: Path, evidence: Path, selected: dict, locale: str, row: di
         if probe.exists():
             raise ValueError("Fresh simulator unexpectedly contains an earlier runtime report")
         env = {key: value for key, value in os.environ.items() if not key.startswith("SIMCTL_CHILD_")}
-        env.update(SIMCTL_CHILD_VQ_SIMULATOR_SMOKE="1", SIMCTL_CHILD_VQ_SIMULATOR_LOCALE=locale)
+        env.update(SIMCTL_CHILD_VQ_SIMULATOR_SMOKE="1", SIMCTL_CHILD_VQ_SIMULATOR_MODE="store_capture",
+                   SIMCTL_CHILD_VQ_SIMULATOR_LOCALE=locale)
         row["status"] = "checking_homepage"
         save()
         print(json.dumps({"stage": row["status"], "device": selected["device_name"], "locale": locale}), flush=True)
         run("xcrun", "simctl", "launch", udid, BUNDLE_ID, env=env)
-        report = validate_report(wait_report(probe), locale)
-        write_json(smoke, report)
-        row.update(smoke_receipt=smoke.relative_to(evidence).as_posix(), smoke_sha256=sha(smoke),
-                   public_launch_passed=True, status="capturing_jpeg")
+        raw_report = wait_report(probe)
+        # Persist failed geometry before validation; it must not disappear on an overlap.
+        write_json(smoke, report_evidence(raw_report))
+        row.update(smoke_receipt=smoke.relative_to(evidence).as_posix(), smoke_sha256=sha(smoke), public_launch_passed=False)
+        save()
+        try:
+            report = validate_report(raw_report, locale)
+        except ValueError:
+            diagnostic = output / (selected["display"] + "-home-diagnostic.jpg")
+            try:
+                run("xcrun", "simctl", "io", udid, "screenshot", "--type=jpeg", str(diagnostic))
+                width, height = jpeg_dimensions(diagnostic)
+                row.update(diagnostic_image=diagnostic.relative_to(evidence).as_posix(), diagnostic_capture={
+                    "width": width, "height": height, "sha256": sha(diagnostic), "bytes": diagnostic.stat().st_size,
+                    "format": "jpeg", "alpha": False, "original_simctl_bytes": True, "resized_or_composited": False,
+                    "purpose": "Failed homepage check; not a store screenshot candidate"})
+            except Exception as error:
+                row["diagnostic_capture_failure_type"] = type(error).__name__
+            save()
+            raise
+        row.update(public_launch_passed=True, status="capturing_jpeg")
         save()
         print(json.dumps({"stage": row["status"], "device": selected["device_name"], "locale": locale}), flush=True)
         # Let the validated WebKit frame reach the display. No page/image modification.

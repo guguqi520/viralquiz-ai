@@ -1,6 +1,6 @@
 # iOS / App Store preparation
 
-Checkpoint: 11 December 2026. This is a preparation record, not a submission or
+Checkpoint: 12 December 2026. This is a preparation record, not a submission or
 claim that the app is ready for sale. The existing Premium release remains available while this preparation focuses on iOS.
 
 ## Established state
@@ -9,12 +9,12 @@ claim that the app is ready for sale. The existing Premium release remains avail
 | --- | --- |
 | Operator | ROLY-POLIES PTY LTD, ABN 63 619 779 378; `viralquizai@gmail.com`; `https://playviralquiz.com` |
 | Audience / language | Owner-selected audience: 13+. Seven interface languages: English, Simplified Chinese, Spanish, Brazilian Portuguese, Japanese, German and French. Apple's rating questionnaire is not completed. |
-| Source | Current preparation starts from main `a732c8bae318f1ae7327f433e1b472a312afc094`, including PR174 iOS foundation, PR175 deletion intake, the 18-unit course, PR178 ongoing practice, and PR179 password recovery. Earlier exact simulator receipts remain historical evidence below. |
+| Source | Current iOS integration starts from main `648c557474266de64271eed3d42a9cc09baca6fd`, retaining the illustrated native home, iOS synchronization, existing account/training flows and shared Android changes. Earlier exact simulator receipts remain historical evidence below. This workstream owns iOS; Android implementation continues separately. |
 | iOS foundation | [PR174](https://github.com/guguqi520/viralquiz-ai/pull/174) is merged. Final [run 48751278360](https://github.com/guguqi520/viralquiz-ai/actions/runs/48751278360) passed actual Xcode compilation, iPhone 17 launch, anonymous public-runtime checks and a real homepage screenshot. The receipt is `preview_complete`. This does not establish authenticated gameplay, Apple purchases or signed distribution. Earlier failed-run evidence is retained unchanged below. |
 | Shared APIs | Root reports exact `capacitor://localhost` support deployed to three APIs, with 15 actual HTTP origin and authentication checks passed. Successful authenticated iOS gameplay is not established by those checks. |
 | Apple purchases | Off. The bridge exposes catalogue/readiness scaffolding and rejects purchases. Server verification helpers are not a complete deployed purchase, entitlement, restore or notification lifecycle. |
 | Deletion intake | [PR175](https://github.com/guguqi520/viralquiz-ai/pull/175) merged as `01c0ace34562feec9e77498dafaae7860295c4aa` with all six CI checks successful. Root reports migration `20261211084240`, three empty private FORCE RLS tables at installation, Edge v1 ACTIVE with source readback, and nine real HTTP origin/authentication/RPC checks passed. The earlier checkpoint awaited website deployment; root subsequently verified the published page, four resources matching their reviewed hashes, and its Chinese layout/anonymous sign-in gate in the browser. No real user deletion or completion email has been performed. |
-| Apple account | The live Apple Developer organization enrollment accepted the work email and emailed verification code. The company enrollment was submitted on 11 December 2026; Apple reports **Your enrollment is being processed** and will email the next steps after verifying signing authority. App Store Connect currently reports that this account is not enabled. Active membership, publishing team and app record remain unverified. No new legal agreement or enrollment payment was completed in this preparation. The public support email remains `viralquizai@gmail.com`. |
+| Apple account | The company enrollment was submitted on 11 December 2026 after successful work-email verification. On 12 December, the owner supplied Apple's request for applicant photo ID, employment/association verification and a company registration or ABR document. A director verification letter has been prepared privately for the owner to sign; upload and Apple's acceptance are not established. Active membership, publishing team and app record remain unverified. The last App Store Connect observation was account not enabled. No new legal agreement or enrollment payment was completed in this preparation. |
 
 ## Next concrete work
 
@@ -25,7 +25,7 @@ claim that the app is ready for sale. The existing Premium release remains avail
    establish authenticated or paid-content behavior.
    [Capacitor requirements](https://capacitorjs.com/docs/ios) ·
    [Apple upload requirements](https://developer.apple.com/support/upcoming-requirements/)
-2. **Verify the owner-reported company account's publishing identity**:
+2. **Complete Apple's requested identity and company-association verification**, then verify the company account's publishing identity:
    appropriate company team, registered bundle ID, app record, review contact and
    distribution signing. Complete the applicable agreements, tax and banking
    details before offering paid products. Google merchant setup does not establish
@@ -125,8 +125,9 @@ Authenticated play, actual member-course completion, StoreKit purchase/restore, 
 
 The stale JSON foundation failure checkpoint is now preserved under history; its
 current fields reflect the later successful simulator work and merged courses.
-The Apple account entry now records the successfully verified work email and the
-submitted company enrollment separately from an active publishing membership.
+The Apple account entry records the successfully verified work email, submitted
+company enrollment and subsequent request for identity/company-association
+documents separately from an active publishing membership.
 The enrollment identifier and contact phone remain in the private owner record;
 no team ID, app ID, signing completion or credential has been invented.
 
@@ -201,4 +202,36 @@ The separate four-capture run48786332253 produced an actual EN iPhone JPEG on ge
 
 The next capture run48790010269 compiled successfully but created no screenshots: CoreSimulator rejected the numeric-compatible iPhone17/iOS27.1 combination with `Incompatible device`. Its original zero-capture receipt remains unchanged. Runtime selection now requires an actually observed available installed device-type/runtime pair, in addition to the app minimum, generic-runtime, actual Simulator SDK ceiling and accepted display-size guards. The inventory is read-only; captures still create and clean up only new owned simulators. This is a conservative CI selection policy, not a statement that an unobserved pair or newer runtime is unsupported. The post-boot read retains one bounded timeout-only retry and both real attempt outcomes.
 
-The DEBUG simulator observer records read-only native inset/scroll geometry and JavaScript viewport/header geometry to investigate the observed vertical shift. These metrics do not alter page layout or the existing runtime acceptance criteria, and the observer remains excluded from device distribution. Actual image review and cross-runtime/language-reload checks remain necessary.
+The historical DEBUG observer added read-only native inset/scroll and JavaScript viewport/header geometry. The newer main observer adds seven-language illustrated-home, native safe-area and navigation checks. The current integration preserves those stronger checks while adding the optional EN/ZH capture path. The observer remains excluded from device distribution. Actual image review and same-source/runtime language-reload checks remain necessary.
+
+## Company verification and iOS integration — 12 December 2026
+
+The owner's Apple email requests additional identity and company-association
+documents. The prepared director letter is a private, unsigned supporting
+document. This repository contains neither the letter nor applicant identity
+documents, phone number or enrollment identifier. Document upload and approval
+have not been observed; account-dependent signing and real Apple Sandbox tests
+remain pending.
+
+The user-approved illustrated native home was added in `99dc09e2d426435e5ca15cd321777b0b0b5bffb6`
+and synchronized to iOS in `c2938f75de7037b57d3ef777dbc501884d5a3b73`.
+The current preparation integrates the existing PR181 distribution/metadata
+work onto that newer main. It does not restore the older text-only home or the
+older, less complete simulator observer.
+
+The former PR181 head `9004564181fbba880ce2d6ab6b25ecbeb10a8b3d`
+has no executed macOS acceptance result: device run `48791651943`, preview
+`48791651987` and screenshot run `48791651932` were cancelled without artifacts.
+The device job had no allocated runner or executed steps. Those observations do
+not establish a native compile failure. Earlier successful unsigned archives
+remain evidence for their original source only.
+
+Current-main [preview 48914580475](https://github.com/guguqi520/viralquiz-ai/actions/runs/48914580475)
+built and launched source `648c557474266de64271eed3d42a9cc09baca6fd`
+on iPhone 17 / iOS 27.0 with Xcode 27.1 / SDK 27.1, then failed
+`safe_area_overlap_en`. Artifact `16590758014` contains the actual simulator
+app and failed receipts, with no screenshot or retained geometry. The current
+candidate therefore preserves failure geometry and original diagnostic system
+screenshots while retaining the safety predicate. These diagnostics do not
+turn a failed run into accepted visual evidence; a native layout fix remains
+dependent on the measured edge and actual rendered result.

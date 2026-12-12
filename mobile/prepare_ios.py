@@ -2,6 +2,7 @@
 
 Android preparation and its output are unchanged. Only this fresh destination
 receives the iOS runtime/copy and custom-scheme routing adaptations.
+Both platforms use the same illustrated app shell and navigation assets.
 """
 from pathlib import Path
 import json

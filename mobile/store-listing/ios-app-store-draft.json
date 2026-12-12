@@ -1,17 +1,22 @@
 {
   "status": "draft_prepared_not_submitted",
-  "review_date": "2026-12-11",
+  "review_date": "2026-12-12",
   "publishable_without_further_validation": false,
   "source_checkpoint": {
-    "main_inspected_sha": "a732c8bae318f1ae7327f433e1b472a312afc094",
+    "main_inspected_sha": "648c557474266de64271eed3d42a9cc09baca6fd",
+    "illustrated_home_commit": "99dc09e2d426435e5ca15cd321777b0b0b5bffb6",
+    "illustrated_home_ios_sync_commit": "c2938f75de7037b57d3ef777dbc501884d5a3b73",
     "ios_foundation_pr": 174,
     "ios_foundation_merged_commit": "c2884ee3a4ef4b427f6e735dcd8074754de40943",
     "ios_foundation_merged_at_check": true,
     "latest_observed_ios_ci": {
-      "run_id": 48778082137,
-      "source_sha": "249db201ac6eadde6bd660afcb8238282d83558c",
-      "status": "success",
-      "scope": "Xcode simulator build and anonymous launch; not signed distribution or authenticated gameplay"
+      "run_id": 48914580475,
+      "source_sha": "648c557474266de64271eed3d42a9cc09baca6fd",
+      "status": "failure",
+      "scope": "Simulator build and app launch passed; public safe-area assertion failed. No screenshot was produced.",
+      "failure": "safe_area_overlap_en",
+      "artifact_id": 16590758014,
+      "current_candidate_runtime_verified": false
     },
     "premium_release_pr": 178,
     "premium_release_commit": "96f02ac40fac77ea501af6063f55d9cbb423ab6b",
@@ -32,7 +37,13 @@
     "real_account_erasure_and_completion_notification": "not_performed",
     "positive_authenticated_ios_gameplay": "not_verified",
     "signed_distribution_archive": "not_verified",
-    "evidence_scope": "Read repository state and retained release evidence. This metadata refresh did not run Apple account operations or a paid-device acceptance test."
+    "evidence_scope": "Read the current repository and retained release evidence. Historical CI entries apply only to their recorded source. This metadata refresh did not run Apple account operations or a paid-device acceptance test.",
+    "historical_successful_ios_ci": {
+      "run_id": 48778082137,
+      "source_sha": "249db201ac6eadde6bd660afcb8238282d83558c",
+      "status": "success",
+      "scope": "Xcode simulator build and anonymous launch; not signed distribution or authenticated gameplay"
+    }
   },
   "operator": {
     "legal_name": "ROLY-POLIES PTY LTD",
@@ -40,7 +51,7 @@
     "support_email": "viralquizai@gmail.com"
   },
   "apple_identity": {
-    "developer_program_status": "organization_enrollment_submitted_processing",
+    "developer_program_status": "additional_identity_and_association_documents_requested",
     "team_id": null,
     "app_store_app_id": null,
     "bundle_id_proposed": "com.playviralquiz.mobile",
@@ -51,10 +62,12 @@
     "app_record_observed": false,
     "active_membership_verified": false,
     "organization_work_email_status": "verified",
-    "latest_account_observation": "The live Apple Developer enrollment flow accepted the organization-domain work email and its emailed code. Company enrollment was submitted on 11 December 2026 and Apple displayed Your enrollment is being processed. Active paid membership, publishing team, signing role and an app record are not yet established; App Store Connect reported that the account is not enabled. No new legal agreement or enrollment payment was completed by this preparation.",
+    "latest_account_observation": "Company enrollment was submitted on 11 December 2026 after successful work-email verification. On 12 December the owner supplied Apple's request for photo ID, applicant employment/company-association verification and a company registration or ABR document. A director verification letter was prepared privately for signature. Document upload and Apple's acceptance are not established. Active membership, publishing team, signing role and an app record remain unverified; the last App Store Connect observation was account not enabled. No new agreement or enrollment payment was completed by this preparation.",
     "support_email_unchanged": true,
     "company_enrollment_submitted": true,
-    "company_enrollment_state": "being_processed_by_apple"
+    "company_enrollment_state": "additional_verification_documents_requested",
+    "verification_documents_uploaded": "not_observed",
+    "verification_documents_accepted": "not_verified"
   },
   "audience": {
     "owner_selected_minimum_age": 13,
@@ -213,7 +226,7 @@
   },
   "release_gates": [
     "Verify the Apple team for the owner-reported company account, role and matching legal identity in App Store Connect.",
-    "Await Apple verification of the submitted company enrollment, then complete the applicable membership activation steps.",
+    "Supply Apple's requested identity and company-association documents, await verification, then complete the applicable membership activation steps.",
     "Verify registered bundle ID, app record, signing, applicable agreements and final distribution territories.",
     "Use a real signed device build to verify normal account login, gameplay and intended member access.",
     "Resolve and implement the membership release purchase/restore/server lifecycle under the applicable Apple rules.",

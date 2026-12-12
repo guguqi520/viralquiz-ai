@@ -2,15 +2,18 @@
 from pathlib import Path
 import json
 import plistlib
+import re
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "mobile"))
 import prepare_ios
 import install_ios_preview
+import run_ios_simulator_preview as preview
 from tests.test_mobile_storekit_plugin import TEMPLATE
 
 
@@ -34,6 +37,16 @@ class IOSPreviewTests(unittest.TestCase):
             for page in destination.glob("*.html"):
                 self.assertNotIn('src="native-billing.js"', page.read_text())
                 self.assertNotIn("play.google.com", page.read_text())
+                if page.name != "password-reset.html":
+                    self.assertIn('native-shell', page.read_text(), page.name)
+                    self.assertIn('src="native-shell.js"', page.read_text(), page.name)
+                    self.assertIn('src="native-shell-copy.js"', page.read_text(), page.name)
+            for name in ("native-shell.js", "native-shell-copy.js", "native-app.css"):
+                self.assertEqual((destination / name).read_bytes(), (ROOT / "mobile/native/web" / name).read_bytes(), name)
+                if name.endswith('.js'):
+                    subprocess.run(["node", "--check", str(destination / name)], check=True, capture_output=True)
+            self.assertEqual((destination / 'ai-cover.png').read_bytes(), (ROOT / 'ai-cover.png').read_bytes())
+            self.assertEqual((destination / 'covers.js').read_bytes(), (ROOT / 'covers.js').read_bytes())
             for name in ("training.js", "training-api.js", "training-content.js", "training-copy.js", "training.css", "questions.js"):
                 self.assertEqual((destination / name).read_bytes(), (ROOT / name).read_bytes(), name)
             probe = r'''
@@ -113,6 +126,79 @@ for(const value of ['https://localhost/index.html','capacitor://other/index.html
                 with self.assertRaises(ValueError):
                     install_ios_preview.apply(ios)
                 self.assertEqual(view.read_text(), TEMPLATE)
+
+    def test_simulator_web_geometry_is_read_only_and_scripts_remain_valid_for_all_locales(self):
+        source = (ROOT / "mobile/native/ios/ViralQuizSimulatorSmoke.swift").read_text()
+        geometry = re.search(r'private static let webLayoutScript = """\n(.*?)\n    """', source, re.S).group(1)
+        inspect = re.search(r'let script = """\n(.*?)\n        """', source, re.S).group(1)
+        scripts = []
+        for locale in ("en", "zh-CN", "ja", "es", "fr", "de", "pt-BR"):
+            for home, query in ((True, False), (True, True), (False, False)):
+                scripts.append(inspect.replace(r'\(page)', "index.html" if home else "plans.html")
+                    .replace(r'\(locale)', locale).replace(r'\(home ? "true" : "false")', str(home).lower())
+                    .replace(r'\(requireLocaleQuery ? "true" : "false")', str(query).lower()))
+        program = r'''
+const assert=require('node:assert/strict'),vm=require('node:vm'),input=JSON.parse(process.argv[1]);
+for(const script of input.scripts)new vm.Script(script);
+const bounds={x:18,y:62,width:366,height:48},node={getBoundingClientRect:()=>bounds};
+const box={window:{scrollY:0,innerHeight:874,visualViewport:{offsetTop:0,pageTop:0,width:402,height:874,scale:1},
+ scrollTo(){throw Error('diagnostics must not scroll')}},
+ document:{documentElement:{clientHeight:874},querySelector:()=>node},
+ getComputedStyle:()=>Object.freeze({paddingTop:'62px'})};
+const result=vm.runInNewContext(input.geometry,box);
+assert.equal(result.units,'css_pixels');assert.equal(result.main_padding_top,'62px');
+assert.equal(result.header_bounds.y,62);assert.equal(result.visual_viewport.height,874);
+assert.equal(result.scroll_y,0);assert.ok(!('text' in result));
+'''
+        result = subprocess.run(["node", "-e", program, json.dumps({"geometry": geometry, "scripts": scripts})], text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_failed_or_capture_only_report_preserves_diagnostic_without_passing_ordinary_preview(self):
+        cases = [{"passed": False, "failure": "safe_area_overlap_en"},
+                 {"passed": True, "session_absent": True, "inspection_mode": "store_capture"}]
+        for report in cases:
+            with self.subTest(report=report), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                app = root / "App.app"
+                (app / "public").mkdir(parents=True)
+                (app / "Info.plist").write_bytes(plistlib.dumps({"CFBundleIdentifier": "com.playviralquiz.mobile",
+                    "CFBundleSupportedPlatforms": ["iPhoneSimulator"], "CFBundleShortVersionString": "1.0.0", "CFBundleVersion": "1"}))
+                (app / "public/native-build.json").write_text(json.dumps({"source_commit": "a" * 40,
+                    "status": "IOS_SIMULATOR_PREVIEW_GATED", "paid_access_enabled": False}))
+                container = root / "container"
+                (container / "Documents").mkdir(parents=True)
+                evidence = root / "evidence"
+                fixture = b"unit-test-only-original-simctl-output-not-a-real-screenshot"
+
+                def command(*args, **kwargs):
+                    if args[:2] == ("ditto", "-c"):
+                        Path(args[-1]).write_bytes(b"unit-test-only-archive")
+                    elif args[:3] == ("xcrun", "simctl", "list"):
+                        return json.dumps({"devices": {"com.apple.CoreSimulator.SimRuntime.iOS-27-0": [
+                            {"name": "iPhone 17", "udid": "unit-owned", "isAvailable": True, "state": "Booted"}]}})
+                    elif args[:2] == ("xcrun", "--sdk"):
+                        return "27.1"
+                    elif args[:2] == ("xcodebuild", "-version"):
+                        return "unit-test-only-toolchain"
+                    elif args[2] == "get_app_container":
+                        return str(container)
+                    elif args[2] == "launch":
+                        (container / "Documents/ios-simulator-smoke.json").write_text(json.dumps(report))
+                    elif args[2] == "io":
+                        self.assertEqual(args[3:6], ("unit-owned", "screenshot", "--type=png"))
+                        Path(args[-1]).write_bytes(fixture)
+                    return ""
+
+                with patch.object(preview, "run", side_effect=command), patch.object(preview.subprocess, "run", return_value=subprocess.CompletedProcess([], 0)):
+                    with self.assertRaises(RuntimeError):
+                        preview.main(app, evidence)
+                receipt = json.loads((evidence / "build-receipt.json").read_text())
+                self.assertEqual(receipt["failure_stage"], "public_runtime_checks")
+                self.assertFalse(receipt["public_launch_passed"])
+                self.assertFalse(receipt["screenshot_captured"])
+                self.assertFalse(receipt["store_submission_ready"])
+                self.assertEqual((evidence / receipt["diagnostic_screenshot"]["file"]).read_bytes(), fixture)
+                self.assertFalse((evidence / "iphone-home.png").exists())
 
 
 if __name__ == "__main__":
