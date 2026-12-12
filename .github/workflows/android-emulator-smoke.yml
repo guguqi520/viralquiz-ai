@@ -5,6 +5,12 @@ on:
   pull_request:
     paths:
       - 'mobile/**'
+      - 'build_site.py'
+      - 'member-login.*'
+      - 'password-reset.*'
+      - 'account-deletion.*'
+      - 'player-client.js'
+      - 'privacy.html'
       - 'premium-curriculum.html'
       - 'training.js'
       - 'training-api.js'
@@ -13,12 +19,22 @@ on:
       - 'training.css'
       - 'i18n.js'
       - 'i18n-core.js'
+      - 'i18n-pages.js'
+      - 'i18n-account.js'
+      - 'i18n-age.js'
+      - 'i18n-password.js'
       - 'locale.css'
       - '.github/workflows/android-emulator-smoke.yml'
   push:
     branches: [main]
     paths:
       - 'mobile/**'
+      - 'build_site.py'
+      - 'member-login.*'
+      - 'password-reset.*'
+      - 'account-deletion.*'
+      - 'player-client.js'
+      - 'privacy.html'
       - 'premium-curriculum.html'
       - 'training.js'
       - 'training-api.js'
@@ -27,6 +43,10 @@ on:
       - 'training.css'
       - 'i18n.js'
       - 'i18n-core.js'
+      - 'i18n-pages.js'
+      - 'i18n-account.js'
+      - 'i18n-age.js'
+      - 'i18n-password.js'
       - 'locale.css'
       - '.github/workflows/android-emulator-smoke.yml'
 

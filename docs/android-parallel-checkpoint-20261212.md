@@ -6,6 +6,13 @@ permission to reopen a test window, charge customers, or publish another build.
 
 ## Play Console declarations
 
+The later live Console review in this round saved the approved **13–15,
+16–17, and 18-and-over** audience and the existing **Yes** trader setting.
+Both save notices and the dashboard were read back: **11 of 12 setup tasks
+complete**, with only **Data safety** outstanding. Production remained
+**Inactive**, and the post-save prompts were dismissed without sending changes
+for review. The historical screenshots below do not replace this live result.
+
 The supplied dashboard capture at **19:28:07** shows **9 of 12 setup tasks
 complete** and marks sign-in details complete. The three outstanding items on
 that dashboard are **Target audience**, **Data safety**, and **Trader status**.
@@ -69,6 +76,16 @@ selected Python/JVM checks were **21/21**, as run by the integration owner. Thes
 results describe the integrated local files, not the older `3e19aecc` CI source.
 The final commit and its own CI checks must be recorded after integration.
 
+The final PR 202 head was `9e6ecabe36285894ce2e345cbb1aefc6e36ea849`.
+Its Android build [48971148508](https://github.com/guguqi520/viralquiz-ai/actions/runs/48971148508),
+packaged seven-language emulator smoke [48971148514](https://github.com/guguqi520/viralquiz-ai/actions/runs/48971148514),
+native runtime [48971148595](https://github.com/guguqi520/viralquiz-ai/actions/runs/48971148595),
+password-reset, iOS archive and iOS simulator checks all completed successfully.
+PR 202 was merged as `5c1f2c220229a49c1a31babdee0ce5fbd01093b3`.
+This merge did not upload a Play build. The age/account integration then passed
+137 local Node runtime entries and its own PostgreSQL/Deno CI; it is tracked
+separately in [PR 203](https://github.com/guguqi520/viralquiz-ai/pull/203).
+
 The three-day pass tests cover the 72-hour period anchored to Google's purchase
 completion, exact product/offer/account matching, full-refund revocation,
 consumption only after expiry, durable consumption intent, and retries after
@@ -80,7 +97,7 @@ member-state, plans, membership-recovery, or session runtime suites. The new
 `native-ui-runtime.yml` workflow adds those suites and related shared account
 flows to pull-request and main-push checks. It uses fixtures and no app secrets.
 
-## Local presentation records and age-policy draft
+## Local presentation records and age-policy rollout
 
 The navigation candidate adds two WebView `sessionStorage` records. Membership
 presentation stores only `{revision, status, at}` for the same native session
@@ -97,14 +114,23 @@ presentation is cached anywhere. The time limits govern reuse, not guaranteed
 physical deletion at the exact deadline. The Data safety draft now makes these
 distinctions explicit.
 
-The separate age-policy work is **pending deployment**. Its proposed profile
+The age-policy **database and Edge service are deployed**, with the matching
+account UI and new app package still pending at this checkpoint. The profile
 stores a coarse self-declared `age_band` (`13_17`, `18_or_over`, or unknown) and
 policy timestamps. It does not collect a date of birth or identity document and
-does not claim verified age. The intended backend rule limits promotional
-opt-in to a declared adult; changing an age band alone does not restore an old
-opt-in. The Data safety draft records this as a future data flow rather than
-adding an unverified age-collection claim to the current eight data types.
-The database, gateway, UI and Console disclosures must agree before release.
+does not claim verified age. The backend limits promotional opt-in to a
+declared adult with separate explicit consent. Read-back showed three profiles,
+zero age declarations and zero marketing opt-ins. The Data safety worksheet now
+includes the candidate's ninth type, **Personal info / Other info**; the live
+Console still held eight completed draft types before the matching UI rollout.
+Deployment and acceptance evidence is recorded in
+[the age-preferences deployment record](age-preferences-deployment-20261212.md).
+
+The existing training reset was also verified from the live function definition:
+it requires a verified account and explicit confirmation, deletes only that
+account's training records, and runs before the membership check. The candidate
+adds a public, seven-language explanation and navigation for this partial
+deletion option. It does not perform a deletion merely by opening a page.
 
 The iOS bundle no longer imports Android's encrypted-session and five-minute
 presentation-cache paragraph. It retains the existing seven-language tab-session

@@ -1,6 +1,10 @@
 # Coarse age declarations and optional email offers
 
-This is implementation and test evidence, not a production deployment receipt.
+This document describes the implementation and rollout behavior. Database and
+Edge deployment on 12 December 2026 is recorded separately in
+[the backend deployment evidence](age-preferences-deployment-20261212.md).
+The matching frontend, new app packages and real-account declaration journey
+remain pending at that checkpoint.
 The product serves ages 13 and over. Promotional emails are limited to players
 who declare they are at least 18 and separately choose the existing optional
 email checkbox. This is a product privacy control; it is not a claim that Google
@@ -44,22 +48,30 @@ export in this change.
 
 ## Compatibility and deployment order
 
-The migration filename was generated locally with the verified official CLI
-`supabase@3.6.0` using `supabase migration new player_age_preferences_v1`. The
-reviewed SQL was copied into that generated file without changing its contents.
-File creation is not a database deployment or applied migration record.
+The candidate filename was first generated locally with the verified official
+CLI `supabase@3.6.0` using `supabase migration new player_age_preferences_v1`:
+`20261212115809_player_age_preferences_v1.sql`. The reviewed SQL was copied into
+that generated file without changing its contents. The subsequent successful
+remote application was recorded as version `20261212120606`, named
+`player_age_preferences_v1`. The repository filename is now aligned with that
+actual history entry as `20261212120606_player_age_preferences_v1.sql`, with
+identical SQL. Keeping both filenames would make the original candidate appear
+to be a separate pending migration; do not reapply it under the earlier version.
 
 1. Run the existing analytics fixture and the new
    `supabase/tests/player_age_preferences_fixture.sql` in separate disposable
    PostgreSQL databases, plus the Edge and client tests.
-2. Review and apply `20261212115809_player_age_preferences_v1.sql` to the intended
-   project. This moves the original gateway implementation into a private helper,
-   retains its public signature, adds the age guard, and records policy pauses.
-   The reviewed design SQL and migration must remain byte-identical.
-3. Deploy the matching `player-analytics` Edge code so `age_update` passes its
-   strict request validation. Existing profile, gameplay and admin actions keep
-   their payloads. The migration is compatible with an older Edge while this
-   step is pending, but that older Edge cannot accept an age update.
+2. Apply the reviewed database migration first. This step completed on
+   12 December 2026 and is recorded as
+   `20261212120606_player_age_preferences_v1.sql`; verify that history entry
+   instead of applying it again. It moves the original gateway implementation
+   into a private helper, retains its public signature and adds the age guard.
+   The reviewed design SQL and migration remain byte-identical.
+3. Deploy the matching `player-analytics` Edge code next. Version 7 is active at
+   the recorded checkpoint, with `verify_jwt=false` and the existing in-function
+   Auth verification retained. Existing profile, gameplay and admin actions keep
+   their payloads. During a rolling upgrade, the new database is compatible with
+   the older Edge, but that older Edge cannot accept an age update.
 4. Publish the matching seven-language account page and package it for Android
    and iOS. The native password adapter hides the optional OTP age fields in
    password mode. The select has no HTML `required` attribute, so a hidden
