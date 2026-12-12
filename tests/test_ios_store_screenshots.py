@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import plistlib
+import shutil
 import signal
 import struct
 import subprocess
@@ -781,6 +782,356 @@ class IOSCaptureCommandTests(unittest.TestCase):
         process.poll.assert_not_called()
         process.stdout.close.assert_called_once()
         process.stderr.close.assert_called_once()
+
+
+class IOSStoreCaseCollectionTests(unittest.TestCase):
+    """Synthetic parser fixtures exercise aggregation; these are never store assets."""
+
+    @staticmethod
+    def write_jpeg_fixture(path, width, height):
+        frame = struct.pack(">BHHB", 8, height, width, 3) + bytes((1, 17, 0, 2, 17, 0, 3, 17, 0))
+        path.write_bytes(b"\xff\xd8\xff\xc0" + struct.pack(">H", len(frame) + 2) + frame + b"\xff\xd9")
+
+    def collection_fixture(self, directory):
+        artifacts = directory / "inputs"
+        artifacts.mkdir()
+        profiles = {item["display"]: item for item in capture.select_devices(*inventories(), "16.0", "27.1")}
+        receipts = {}
+        for index, (case, (locale, display)) in enumerate(capture.CAPTURE_CASES.items(), 1):
+            root = artifacts / capture.artifact_name(COMMIT, case)
+            output = root / capture.LOCALES[locale]
+            output.mkdir(parents=True)
+            raw = report(locale)
+            if display == "ipad":
+                raw.update(screen_width=1032, screen_height=1376, device_pixel_ratio=2)
+            smoke = output / (display + "-home-smoke.json")
+            capture.write_json(smoke, raw)
+            image = output / (display + "-home.jpg")
+            self.write_jpeg_fixture(image, int(raw["screen_width"] * raw["device_pixel_ratio"]),
+                                    int(raw["screen_height"] * raw["device_pixel_ratio"]))
+            profile = dict(profiles[display])
+            row = {"case": case, "status": "captured_candidate", "locale": locale, "store_locale": capture.LOCALES[locale],
+                   **profile, "app_launched": True, "public_launch_passed": True,
+                   "simulator_udid": f"{index:08X}-0000-4000-8000-000000000001",
+                   "observed_device": {"runtime_identifier": profile["runtime_identifier"], "device_type": profile["device_type"],
+                       "state": "Booted", "is_available": True, "created_name": f"ViralQuiz-StoreCapture-{index:012x}"},
+                   "identity_read_attempts": [{"attempt": 1, "outcome": "verified"}],
+                   "simulator_cleanup": {"shutdown": "completed", "delete": "completed"},
+                   "smoke_receipt": smoke.relative_to(root).as_posix(), "smoke_sha256": capture.sha(smoke),
+                   "image": image.relative_to(root).as_posix(), "capture": capture.validate_capture(image, display, raw)}
+            receipt = {"schema_version": "vq_ios_store_screenshot_candidates_v1", "status": "one_homepage_candidate_captured",
+                       "request_scope": "single_case", "requested_cases": [case], "expected_capture_count": 1,
+                       "candidate_assets_only": True, **dict.fromkeys(capture.CANDIDATE_FALSE_FLAGS, False),
+                       "build": {"source_commit": COMMIT, "bundle_identifier": capture.BUNDLE_ID, "version": "1.0.0",
+                           "build_number": "1", "minimum_ios": "16.0", "device_families": [1, 2],
+                           "executable_sha256": f"{index:064x}", "native_build_sha256": "b" * 64,
+                           "public_files_manifest_sha256": "c" * 64, "public_files_count": 112, "debug_simulator_build": True},
+                       "xcode": "Xcode 27.1\nBuild version 18B77", "simulator_sdk": "27.1",
+                       "runtime_selection_policy": "installed_generic_ios_not_newer_than_simulator_sdk",
+                       "device_pair_selection_policy": "observed_available_installed_pairs_only",
+                       "pair_inventory_command": "xcrun simctl list devices available --json",
+                       "selected_devices": [profile], "captures": [row]}
+            capture.write_json(root / "capture-receipt.json", receipt)
+            receipts[case] = (root, receipt)
+        return artifacts, receipts
+
+    def collect(self, artifacts, output, result="success"):
+        with contextlib.redirect_stdout(io.StringIO()):
+            receipt = capture.aggregate_cases(artifacts, output, COMMIT, result)
+        self.assertEqual(json.loads((output / "collection-receipt.json").read_text()), receipt)
+        self.assertTrue(receipt["completed_at_utc"].endswith("Z"))
+        return receipt
+
+    def test_capture_default_order_and_explicit_one_case_do_not_claim_the_same_scope(self):
+        runtimes, types, devices = inventories()
+        for case in (None, *capture.CAPTURE_CASES):
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as tmp:
+                # A single phone case does not depend on a usable iPad pair.
+                actual_types = types if case is None or case.endswith("ipad") else types[:4]
+                responses = {
+                    ("xcrun", "simctl", "list", "runtimes", "--json"): json.dumps({"runtimes": runtimes}),
+                    ("xcrun", "simctl", "list", "devicetypes", "--json"): json.dumps({"devicetypes": actual_types}),
+                    ("xcrun", "simctl", "list", "devices", "available", "--json"): json.dumps({"devices": devices}),
+                    ("xcrun", "--sdk", "iphonesimulator", "--show-sdk-version"): "27.1",
+                    ("xcodebuild", "-version"): "Xcode 27.1\nBuild version 18B77",
+                }
+                def captured(_app, _evidence, _device, _locale, row, _save):
+                    row["status"] = "captured_candidate"
+                output = Path(tmp) / "capture"
+                with patch.object(capture, "inspect_app", return_value={"minimum_ios": "16.0"}), \
+                     patch.object(capture, "run", side_effect=lambda *args, **kwargs: responses[args]), \
+                     patch.object(capture, "capture_case", side_effect=captured) as invoked, \
+                     contextlib.redirect_stdout(io.StringIO()):
+                    capture.main(Path(tmp) / "App.app", output, COMMIT, case)
+                expected = [case] if case else list(capture.CAPTURE_CASES)
+                self.assertEqual([call.args[4]["case"] for call in invoked.call_args_list], expected)
+                self.assertEqual([(call.args[3], call.args[2]["display"]) for call in invoked.call_args_list],
+                                 [capture.CAPTURE_CASES[item] for item in expected])
+                receipt = json.loads((output / "capture-receipt.json").read_text())
+                self.assertEqual(receipt["expected_capture_count"], len(expected))
+                self.assertEqual(receipt["requested_cases"], expected)
+                self.assertEqual(receipt["request_scope"], "single_case" if case else "all_cases")
+                self.assertEqual(receipt["status"], "one_homepage_candidate_captured" if case else "four_homepage_candidates_captured")
+        with tempfile.TemporaryDirectory() as tmp, patch.object(capture, "run") as command, \
+             patch.object(capture, "inspect_app") as inspect, self.assertRaises(ValueError):
+            capture.main(Path(tmp) / "App.app", Path(tmp) / "output", COMMIT, "en-US-max")
+        command.assert_not_called()
+        inspect.assert_not_called()
+
+    def test_exact_four_cases_preserve_originals_and_distinct_executable_hashes_without_release_claims(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            artifacts, _ = self.collection_fixture(Path(tmp))
+            before = {path.relative_to(artifacts): path.read_bytes() for path in artifacts.rglob("*") if path.is_file()}
+            result = self.collect(artifacts, Path(tmp) / "collection")
+            self.assertTrue(result["complete"])
+            self.assertEqual(result["validated_capture_count"], 4)
+            self.assertEqual([item["case"] for item in result["cases"]], list(capture.CAPTURE_CASES))
+            self.assertEqual(len({item["build"]["executable_sha256"] for item in result["cases"]}), 4)
+            self.assertTrue(all(result[key] is False for key in capture.CANDIDATE_FALSE_FLAGS))
+            self.assertEqual(result["errors"], [])
+            self.assertEqual(before, {path.relative_to(artifacts): path.read_bytes()
+                                      for path in artifacts.rglob("*") if path.is_file()})
+
+    def test_missing_extra_duplicate_and_wrong_case_fail_but_keep_valid_partial_evidence(self):
+        for mode in ("missing", "duplicate", "wrong_case", "extra_file", "missing_root"):
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory() as tmp:
+                artifacts, receipts = self.collection_fixture(Path(tmp))
+                root, receipt = receipts["zh-Hans-ipad"]
+                if mode == "missing":
+                    shutil.rmtree(root)
+                elif mode == "duplicate":
+                    shutil.copytree(root, artifacts / "duplicate-case")
+                elif mode == "wrong_case":
+                    receipt["captures"][0]["case"] = "en-US-ipad"
+                    capture.write_json(root / "capture-receipt.json", receipt)
+                elif mode == "extra_file":
+                    (artifacts / "unexpected-unit-only-file").write_text("not a case")
+                else:
+                    shutil.rmtree(artifacts)
+                result = self.collect(artifacts, Path(tmp) / "collection")
+                self.assertFalse(result["complete"])
+                self.assertTrue(result["errors"])
+                self.assertEqual(result["validated_capture_count"], 0 if mode == "missing_root" else
+                                 3 if mode in ("missing", "wrong_case") else 4)
+
+    def test_wrong_source_resource_hashes_or_package_identity_cannot_form_a_set(self):
+        mutations = (("source_commit", "d" * 40), ("native_build_sha256", "d" * 64),
+                     ("public_files_manifest_sha256", "d" * 64), ("public_files_count", 113),
+                     ("build_number", "2"), ("bundle_identifier", "unit.invalid"), ("device_families", [1]),
+                     ("debug_simulator_build", False))
+        for key, value in mutations:
+            with self.subTest(field=key), tempfile.TemporaryDirectory() as tmp:
+                artifacts, receipts = self.collection_fixture(Path(tmp))
+                root, receipt = receipts["zh-Hans-ipad"]
+                receipt["build"][key] = value
+                capture.write_json(root / "capture-receipt.json", receipt)
+                self.assertFalse(self.collect(artifacts, Path(tmp) / "collection")["complete"])
+
+    def test_per_display_locale_profiles_must_match_and_actual_device_bounds_remain_required(self):
+        for mode in ("runtime_build", "model", "sdk", "pixels", "observed_type", "runtime_id", "newer_runtime"):
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory() as tmp:
+                artifacts, receipts = self.collection_fixture(Path(tmp))
+                root, receipt = receipts["zh-Hans-iphone"]
+                row, selected = receipt["captures"][0], receipt["selected_devices"][0]
+                if mode == "runtime_build":
+                    row["runtime_build"] = selected["runtime_build"] = "different-build"
+                elif mode == "model":
+                    row["device_name"] = selected["device_name"] = "iPhone 16"
+                    row["device_type"] = selected["device_type"] = "com.apple.CoreSimulator.SimDeviceType.iPhone-16"
+                    row["observed_device"]["device_type"] = row["device_type"]
+                elif mode == "sdk":
+                    receipt["simulator_sdk"] = "27.2"
+                elif mode == "pixels":
+                    smoke, image = root / row["smoke_receipt"], root / row["image"]
+                    raw = json.loads(smoke.read_text())
+                    raw.update(screen_width=393, screen_height=852)
+                    capture.write_json(smoke, raw)
+                    row["smoke_sha256"] = capture.sha(smoke)
+                    self.write_jpeg_fixture(image, 1179, 2556)
+                    row["capture"] = capture.validate_capture(image, "iphone", raw)
+                elif mode == "observed_type":
+                    row["observed_device"]["device_type"] = "com.apple.CoreSimulator.SimDeviceType.iPhone-16"
+                elif mode == "runtime_id":
+                    row["runtime_identifier"] = selected["runtime_identifier"] = RUNTIME + "-iPhone19-4"
+                    row["observed_device"]["runtime_identifier"] = row["runtime_identifier"]
+                else:
+                    row["runtime_version"] = selected["runtime_version"] = "27.2"
+                    row["runtime_identifier"] = selected["runtime_identifier"] = RUNTIME.replace("27-0", "27-2")
+                    row["observed_device"]["runtime_identifier"] = row["runtime_identifier"]
+                capture.write_json(root / "capture-receipt.json", receipt)
+                result = self.collect(artifacts, Path(tmp) / "collection")
+                self.assertFalse(result["complete"])
+                if mode in ("runtime_build", "model", "sdk", "pixels"):
+                    self.assertIn({"code": "locale_device_profiles_differ", "display": "iphone"}, result["errors"])
+
+    def test_smoke_and_jpeg_bytes_and_existing_runtime_predicates_are_revalidated(self):
+        for mode in ("smoke_hash", "image_hash", "locale", "safe_area", "session", "document", "dimensions"):
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory() as tmp:
+                artifacts, receipts = self.collection_fixture(Path(tmp))
+                root, receipt = receipts["en-US-iphone"]
+                row = receipt["captures"][0]
+                smoke, image = root / row["smoke_receipt"], root / row["image"]
+                if mode == "smoke_hash":
+                    smoke.write_text(smoke.read_text() + "\n")
+                elif mode == "image_hash":
+                    row["capture"]["sha256"] = "e" * 64
+                elif mode == "dimensions":
+                    self.write_jpeg_fixture(image, 100, 200)
+                else:
+                    raw = json.loads(smoke.read_text())
+                    if mode == "locale":
+                        raw["document_locale"] = "zh-CN"
+                    elif mode == "safe_area":
+                        raw["native_safe_area_passed"] = False
+                    elif mode == "session":
+                        raw["session_absent"] = False
+                    else:
+                        raw["document_id"] = BEFORE_DOCUMENT_ID
+                    capture.write_json(smoke, raw)
+                    row["smoke_sha256"] = capture.sha(smoke)
+                capture.write_json(root / "capture-receipt.json", receipt)
+                result = self.collect(artifacts, Path(tmp) / "collection")
+                self.assertFalse(result["complete"])
+                self.assertEqual(result["validated_capture_count"], 3)
+
+    def test_absolute_traversal_and_symlink_paths_and_diagnostics_never_become_candidates(self):
+        for mode in ("absolute", "traversal", "file_link", "case_link", "diagnostic_path", "diagnostic_row"):
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory() as tmp:
+                artifacts, receipts = self.collection_fixture(Path(tmp))
+                root, receipt = receipts["en-US-iphone"]
+                row = receipt["captures"][0]
+                if mode == "absolute":
+                    row["image"] = "/tmp/unit-only-private-path.jpg"
+                elif mode == "traversal":
+                    row["smoke_receipt"] = "../unit-only-private-path.json"
+                elif mode == "file_link":
+                    image = root / row["image"]
+                    outside = Path(tmp) / "outside.jpg"
+                    image.rename(outside)
+                    image.symlink_to(outside)
+                elif mode == "case_link":
+                    outside = Path(tmp) / "outside-case"
+                    root.rename(outside)
+                    root.symlink_to(outside, target_is_directory=True)
+                elif mode == "diagnostic_path":
+                    row["image"] = "en-US/iphone-home-diagnostic.jpg"
+                else:
+                    row["diagnostic_capture_attempted"] = True
+                capture.write_json(root / "capture-receipt.json", receipt)
+                result = self.collect(artifacts, Path(tmp) / "collection")
+                self.assertFalse(result["complete"])
+                self.assertNotIn("unit-only-private", json.dumps(result))
+
+    def test_owned_deletion_and_distinct_simulators_required_but_shutdown_error_is_retained(self):
+        for mode in ("delete_failed", "duplicate_uuid", "duplicate_name", "identity_failed", "shutdown_failed"):
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory() as tmp:
+                artifacts, receipts = self.collection_fixture(Path(tmp))
+                root, receipt = receipts["zh-Hans-ipad"]
+                row = receipt["captures"][0]
+                first = receipts["en-US-iphone"][1]["captures"][0]
+                if mode == "delete_failed":
+                    row["simulator_cleanup"]["delete"] = "TimeoutExpired"
+                elif mode == "duplicate_uuid":
+                    row["simulator_udid"] = first["simulator_udid"]
+                elif mode == "duplicate_name":
+                    row["observed_device"]["created_name"] = first["observed_device"]["created_name"]
+                elif mode == "identity_failed":
+                    row["identity_read_attempts"][0]["outcome"] = "timed_out"
+                else:
+                    row["simulator_cleanup"]["shutdown"] = "CalledProcessError"
+                capture.write_json(root / "capture-receipt.json", receipt)
+                result = self.collect(artifacts, Path(tmp) / "collection")
+                self.assertEqual(result["complete"], mode == "shutdown_failed")
+                if mode == "shutdown_failed":
+                    self.assertEqual(result["cases"][-1]["simulator_cleanup"]["shutdown"], "CalledProcessError")
+
+    def test_optional_progress_is_hash_bound_diagnostic_only_and_cannot_be_orphaned(self):
+        for mode in ("valid_failed_progress", "changed_bytes", "wrong_path", "wrong_size", "claimed_acceptance",
+                     "row_claimed_acceptance", "missing_file", "orphan_file", "duplicate_key", "nonfinite"):
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory() as tmp:
+                artifacts, receipts = self.collection_fixture(Path(tmp))
+                root, receipt = receipts["en-US-iphone"]
+                row = receipt["captures"][0]
+                path = root / "en-US/iphone-home-progress.json"
+                diagnostic = {**progress(), "phase_status": "failed", "failure": "diagnostic_only_fixture"}
+                capture.write_json(path, diagnostic)
+                reference = {"file": path.relative_to(root).as_posix(), "sha256": capture.sha(path),
+                             "bytes": path.stat().st_size, "final_acceptance": False}
+                row["observer_progress"] = reference
+                if mode == "changed_bytes":
+                    path.write_text(path.read_text() + "\n")
+                elif mode == "wrong_path":
+                    reference["file"] = "../outside-progress.json"
+                elif mode == "wrong_size":
+                    reference["bytes"] += 1
+                elif mode == "claimed_acceptance":
+                    diagnostic["final_acceptance"] = True
+                    capture.write_json(path, diagnostic)
+                    reference.update(sha256=capture.sha(path), bytes=path.stat().st_size)
+                elif mode == "row_claimed_acceptance":
+                    reference["final_acceptance"] = True
+                elif mode == "missing_file":
+                    path.unlink()
+                elif mode == "orphan_file":
+                    del row["observer_progress"]
+                elif mode in ("duplicate_key", "nonfinite"):
+                    path.write_text('{"final_acceptance":true,"final_acceptance":false}' if mode == "duplicate_key"
+                                    else '{"final_acceptance":false,"elapsed_seconds":NaN}')
+                    reference.update(sha256=capture.sha(path), bytes=path.stat().st_size)
+                capture.write_json(root / "capture-receipt.json", receipt)
+                result = self.collect(artifacts, Path(tmp) / "collection")
+                self.assertEqual(result["complete"], mode == "valid_failed_progress")
+                if mode == "valid_failed_progress":
+                    self.assertEqual(result["cases"][0]["observer_progress"], reference)
+                    self.assertNotIn("diagnostic_only_fixture", json.dumps(result))
+
+    def test_incomplete_case_or_matrix_failure_cannot_pass_even_with_four_valid_files(self):
+        for mode in ("status", "count", "extra_row", "paid_gate", "matrix_failed", "matrix_cancelled", "matrix_skipped"):
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory() as tmp:
+                artifacts, receipts = self.collection_fixture(Path(tmp))
+                root, receipt = receipts["en-US-iphone"]
+                matrix_result = "success"
+                if mode == "status":
+                    receipt["status"] = "failed"
+                elif mode == "count":
+                    receipt["expected_capture_count"] = 4
+                elif mode == "extra_row":
+                    receipt["captures"].append(dict(receipt["captures"][0]))
+                elif mode == "paid_gate":
+                    receipt["purchases_enabled"] = True
+                else:
+                    matrix_result = {"matrix_failed": "failure", "matrix_cancelled": "cancelled", "matrix_skipped": "skipped"}[mode]
+                capture.write_json(root / "capture-receipt.json", receipt)
+                result = self.collect(artifacts, Path(tmp) / "collection", matrix_result)
+                self.assertFalse(result["complete"])
+                self.assertFalse(result["store_submission_ready"])
+
+    def test_malformed_duplicate_key_nonfinite_and_oversized_json_fail_closed(self):
+        for contents in ('{"status":"failed","status":"one_homepage_candidate_captured"}', '{"value":NaN}',
+                         '{"value":Infinity}', '{"value":1e999}', '[]', '{',
+                         '{"padding":"' + "x" * capture.PROGRESS_MAX_BYTES + '"}'):
+            with self.subTest(contents=contents[:35]), tempfile.TemporaryDirectory() as tmp:
+                artifacts, receipts = self.collection_fixture(Path(tmp))
+                (receipts["en-US-iphone"][0] / "capture-receipt.json").write_text(contents)
+                self.assertFalse(self.collect(artifacts, Path(tmp) / "collection")["complete"])
+
+    def test_cli_keeps_default_and_refuses_mixed_modes_and_reports_failed_collection_nonzero(self):
+        common = ["--evidence", "unused-output", "--expected-commit", COMMIT]
+        with patch.object(capture, "main") as invoked:
+            self.assertEqual(capture.cli(["--app", "unit.app", *common]), 0)
+            invoked.assert_called_once_with(Path("unit.app"), Path("unused-output"), COMMIT, None)
+        for arguments in (["--app", "unit.app", "--aggregate", "inputs"],
+                          ["--app", "unit.app", "--matrix-result", "success"],
+                          ["--aggregate", "inputs"], ["--aggregate", "inputs", "--matrix-result", "success", "--case", "en-US-iphone"],
+                          ["--app", "unit.app", "--case", "invalid"]):
+            with self.subTest(arguments=arguments), contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as error:
+                capture.cli([*arguments, *common])
+            self.assertEqual(error.exception.code, 2)
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+            output = Path(tmp) / "collection"
+            self.assertEqual(capture.cli(["--aggregate", str(Path(tmp) / "missing"), "--evidence", str(output),
+                                          "--expected-commit", COMMIT, "--matrix-result", "failure"]), 1)
+            self.assertFalse(json.loads((output / "collection-receipt.json").read_text())["complete"])
 
 
 if __name__ == "__main__":

@@ -24,6 +24,14 @@ BUNDLE_ID = "com.playviralquiz.mobile"
 COMMAND_CLEANUP_SECONDS = 5
 LOCALES = {"en": "en-US", "zh-CN": "zh-Hans"}
 SIZES = {"iphone": {(1179, 2556), (1206, 2622)}, "ipad": {(2064, 2752), (2048, 2732)}}
+CAPTURE_CASES = {"en-US-iphone": ("en", "iphone"), "en-US-ipad": ("en", "ipad"),
+                 "zh-Hans-iphone": ("zh-CN", "iphone"), "zh-Hans-ipad": ("zh-CN", "ipad")}
+CANDIDATE_FALSE_FLAGS = ("authenticated_play_tested", "purchases_enabled", "storekit_purchase_tested",
+                         "signed_distribution", "app_archive_uploaded", "store_submission_ready", "visual_review_complete")
+PROFILE_FIELDS = ("display", "device_name", "device_type", "runtime_identifier", "runtime_version", "runtime_build",
+                  "available_installed_pair_observed", "ephemeral")
+COMMON_BUILD_FIELDS = ("source_commit", "bundle_identifier", "version", "build_number", "minimum_ios", "device_families",
+                       "native_build_sha256", "public_files_manifest_sha256", "public_files_count", "debug_simulator_build")
 # Exact ordinary/medium models exclude SE, e, Air, Plus, Max and multi-display devices.
 IPHONES = ("iPhone 17", "iPhone 16", "iPhone 15", "iPhone 17 Pro", "iPhone 16 Pro", "iPhone 15 Pro", "iPhone 14 Pro")
 REQUIRED_CHECKS = ("passed", "session_absent", "no_horizontal_overflow", "native_purchase_gate_closed",
@@ -399,7 +407,9 @@ def encoded_version(value: str) -> int:
 
 
 def select_devices(runtimes: list[dict], device_types: list[dict], installed_devices: dict,
-                   minimum_ios: str, simulator_sdk: str) -> list[dict]:
+                   minimum_ios: str, simulator_sdk: str, *, displays=("iphone", "ipad")) -> list[dict]:
+    if not displays or len(set(displays)) != len(displays) or any(display not in SIZES for display in displays):
+        raise ValueError("Unsupported or duplicate requested display")
     minimum = encoded_version(minimum_ios)
     maximum = encoded_version(simulator_sdk)
     if not isinstance(installed_devices, dict):
@@ -418,7 +428,7 @@ def select_devices(runtimes: list[dict], device_types: list[dict], installed_dev
                  minimum <= encoded_version(row.get("version")) <= maximum]
     available.sort(key=lambda row: encoded_version(row["version"]), reverse=True)
     selected = []
-    for display in SIZES:
+    for display in displays:
         candidates = []
         for device in device_types:
             name, identifier = device.get("name", ""), device.get("identifier", "")
@@ -720,7 +730,249 @@ def capture_case(app: Path, evidence: Path, selected: dict, locale: str, row: di
         raise RuntimeError("Disposable simulator cleanup did not complete")
 
 
-def main(app: Path, evidence: Path, expected_commit: str) -> None:
+class CollectionValidationError(ValueError):
+    """A fixed public failure code, never an exception containing downloaded data."""
+
+
+def collection_require(condition: bool, code: str) -> None:
+    if not condition:
+        raise CollectionValidationError(code)
+
+
+def strict_json(path: Path) -> dict:
+    def pairs(items):
+        result = {}
+        for key, value in items:
+            if key in result:
+                raise CollectionValidationError("duplicate_json_key")
+            result[key] = value
+        return result
+
+    def constant(_value):
+        raise CollectionValidationError("non_finite_json_number")
+
+    def finite_float(value):
+        number = float(value)
+        collection_require(math.isfinite(number), "non_finite_json_number")
+        return number
+
+    collection_require(path.is_file() and not path.is_symlink() and path.stat().st_size <= PROGRESS_MAX_BYTES,
+                       "invalid_or_oversized_json_file")
+    result = json.loads(path.read_text(), object_pairs_hook=pairs, parse_constant=constant, parse_float=finite_float)
+    collection_require(isinstance(result, dict), "json_object_required")
+    return result
+
+
+def artifact_name(expected_commit: str, case: str) -> str:
+    return "viralquiz-ios-store-case-" + expected_commit + "-" + case
+
+
+def validate_case_artifact(root: Path, case: str, expected_commit: str) -> dict:
+    """Recheck original case evidence; this does not attest an App Store-ready build."""
+    locale, display = CAPTURE_CASES[case]
+    store_locale = LOCALES[locale]
+    image_path = store_locale + "/" + display + "-home.jpg"
+    smoke_path = store_locale + "/" + display + "-home-smoke.json"
+    progress_path = store_locale + "/" + display + "-home-progress.json"
+    allowed_files = {"capture-receipt.json", image_path, smoke_path, progress_path}
+    collection_require(root.is_dir() and not root.is_symlink(), "missing_or_linked_case_artifact")
+    resolved = root.resolve()
+    for path in root.rglob("*"):
+        collection_require(not path.is_symlink() and path.resolve().is_relative_to(resolved), "linked_or_escaping_case_path")
+        relative = path.relative_to(root).as_posix()
+        collection_require((path.is_file() and relative in allowed_files) or
+                           (path.is_dir() and relative == store_locale), "unexpected_case_path")
+    receipt = strict_json(root / "capture-receipt.json")
+    collection_require(receipt.get("schema_version") == "vq_ios_store_screenshot_candidates_v1" and
+                       receipt.get("status") == "one_homepage_candidate_captured" and
+                       receipt.get("request_scope") == "single_case" and receipt.get("requested_cases") == [case] and
+                       type(receipt.get("expected_capture_count")) is int and receipt["expected_capture_count"] == 1,
+                       "case_scope_or_completion_mismatch")
+    collection_require(receipt.get("candidate_assets_only") is True and
+                       all(receipt.get(key) is False for key in CANDIDATE_FALSE_FLAGS), "candidate_boundary_mismatch")
+    collection_require(not receipt.get("failure_type"), "failed_case_receipt")
+    build = receipt.get("build")
+    collection_require(isinstance(build, dict), "missing_build_receipt")
+    collection_require(build.get("source_commit") == expected_commit and build.get("bundle_identifier") == BUNDLE_ID and
+                       build.get("debug_simulator_build") is True, "source_or_build_mode_mismatch")
+    families = build.get("device_families")
+    collection_require(isinstance(families, list) and len(families) == 2 and
+                       all(type(value) is int for value in families) and set(families) == {1, 2}, "device_family_mismatch")
+    for key in ("executable_sha256", "native_build_sha256", "public_files_manifest_sha256"):
+        collection_require(isinstance(build.get(key), str) and re.fullmatch(r"[a-f0-9]{64}", build[key]) is not None,
+                           "invalid_build_digest")
+    collection_require(type(build.get("public_files_count")) is int and build["public_files_count"] > 0,
+                       "invalid_public_file_count")
+    for key in ("version", "build_number"):
+        collection_require(isinstance(build.get(key), str) and re.fullmatch(r"\d+(?:\.\d+){0,2}", build[key]) is not None,
+                           "invalid_build_version")
+    minimum = encoded_version(build.get("minimum_ios"))
+    sdk = receipt.get("simulator_sdk")
+    maximum = encoded_version(sdk)
+    xcode = receipt.get("xcode")
+    collection_require(isinstance(xcode, str) and len(xcode) <= 160 and
+                       re.fullmatch(r"Xcode \d+(?:\.\d+){0,2}\nBuild version [A-Za-z0-9]+", xcode) is not None,
+                       "invalid_toolchain_profile")
+    collection_require(receipt.get("runtime_selection_policy") == "installed_generic_ios_not_newer_than_simulator_sdk" and
+                       receipt.get("device_pair_selection_policy") == "observed_available_installed_pairs_only" and
+                       receipt.get("pair_inventory_command") == "xcrun simctl list devices available --json",
+                       "selection_policy_mismatch")
+    rows, selected = receipt.get("captures"), receipt.get("selected_devices")
+    collection_require(isinstance(rows, list) and len(rows) == 1 and isinstance(rows[0], dict) and
+                       isinstance(selected, list) and len(selected) == 1 and isinstance(selected[0], dict),
+                       "case_row_count_mismatch")
+    row = rows[0]
+    collection_require(row.get("case") == case and row.get("locale") == locale and row.get("store_locale") == store_locale and
+                       row.get("display") == display and row.get("status") == "captured_candidate" and
+                       row.get("app_launched") is True and row.get("public_launch_passed") is True,
+                       "case_row_identity_or_acceptance_mismatch")
+    collection_require(not any(key in row for key in ("failure_type", "failure_stage", "diagnostic_image",
+                                                     "diagnostic_capture", "diagnostic_capture_attempted")),
+                       "diagnostic_or_failed_capture")
+    profile = {key: row.get(key) for key in PROFILE_FIELDS}
+    collection_require(json.dumps(profile, sort_keys=True) == json.dumps(selected[0], sort_keys=True) and profile["ephemeral"] is True and
+                       profile["available_installed_pair_observed"] is True, "selected_profile_mismatch")
+    name, device_type = profile["device_name"], profile["device_type"]
+    collection_require(isinstance(name, str) and
+                       (name in IPHONES if display == "iphone" else re.fullmatch(r"iPad (Pro|Air) 13-inch \(M\d+\)", name)),
+                       "unsupported_device_profile")
+    collection_require(isinstance(device_type, str) and
+                       re.fullmatch(r"com\.apple\.CoreSimulator\.SimDeviceType\.[A-Za-z0-9().-]+", device_type) is not None,
+                       "invalid_device_type")
+    runtime_id, runtime_version = profile["runtime_identifier"], profile["runtime_version"]
+    collection_require(isinstance(runtime_id, str) and
+                       re.fullmatch(r"com\.apple\.CoreSimulator\.SimRuntime\.iOS-\d+(?:-\d+){0,2}", runtime_id) is not None,
+                       "non_generic_runtime")
+    version = encoded_version(runtime_version)
+    collection_require(minimum <= version <= maximum and
+                       encoded_version(runtime_id.split(".iOS-", 1)[1].replace("-", ".")) == version,
+                       "runtime_outside_capture_bounds")
+    collection_require(isinstance(profile["runtime_build"], str) and
+                       re.fullmatch(r"[A-Za-z0-9.-]{1,80}", profile["runtime_build"]) is not None, "invalid_runtime_build")
+    observed, cleanup = row.get("observed_device"), row.get("simulator_cleanup")
+    collection_require(isinstance(observed, dict) and observed.get("runtime_identifier") == runtime_id and
+                       observed.get("device_type") == device_type and observed.get("state") == "Booted" and
+                       observed.get("is_available") is True, "observed_device_mismatch")
+    created_name, udid = observed.get("created_name"), row.get("simulator_udid")
+    collection_require(isinstance(created_name, str) and
+                       re.fullmatch(r"ViralQuiz-StoreCapture-[a-f0-9]{12}", created_name) is not None and
+                       isinstance(udid, str) and
+                       re.fullmatch(r"[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}", udid) is not None,
+                       "invalid_owned_simulator_identity")
+    # Deletion is the existing capture gate. Preserve a shutdown failure even
+    # when deletion succeeded; do not introduce a stricter cleanup condition.
+    collection_require(isinstance(cleanup, dict) and cleanup.get("delete") == "completed" and
+                       isinstance(cleanup.get("shutdown"), str) and
+                       re.fullmatch(r"[A-Za-z]{1,80}", cleanup["shutdown"]) is not None, "owned_cleanup_incomplete")
+    attempts = row.get("identity_read_attempts")
+    collection_require(isinstance(attempts, list) and 1 <= len(attempts) <= 2 and
+                       all(isinstance(item, dict) and type(item.get("attempt")) is int and item["attempt"] == index + 1 and
+                           item.get("outcome") == ("verified" if index == len(attempts) - 1 else "timed_out")
+                           for index, item in enumerate(attempts)), "identity_read_not_verified")
+    collection_require(row.get("image") == image_path and row.get("smoke_receipt") == smoke_path,
+                       "unexpected_candidate_path")
+    smoke_file, image_file = root / smoke_path, root / image_path
+    raw = strict_json(smoke_file)
+    collection_require(row.get("smoke_sha256") == sha(smoke_file), "smoke_digest_mismatch")
+    collection_require(not raw.get("failure") and not raw.get("failed_phase"), "failed_smoke_report")
+    clean = validate_report(raw, locale)
+    actual_image = validate_capture(image_file, display, clean)
+    collection_require(json.dumps(row.get("capture"), sort_keys=True) == json.dumps(actual_image, sort_keys=True),
+                       "image_evidence_mismatch")
+    observed_progress = None
+    progress_file = root / progress_path
+    collection_require(progress_file.exists() == ("observer_progress" in row), "orphan_or_missing_progress_file")
+    if "observer_progress" in row:
+        raw_progress = strict_json(progress_file)
+        collection_require(raw_progress.get("schema_version") == PROGRESS_SCHEMA and
+                           raw_progress.get("final_acceptance") is False, "invalid_progress_boundary")
+        observed_progress = {"file": progress_path, "sha256": sha(progress_file),
+                             "bytes": progress_file.stat().st_size, "final_acceptance": False}
+        collection_require(json.dumps(row["observer_progress"], sort_keys=True) == json.dumps(observed_progress, sort_keys=True),
+                           "progress_evidence_mismatch")
+    result = {"case": case, "artifact": root.name, "receipt_sha256": sha(root / "capture-receipt.json"),
+            "build": {key: build[key] for key in (*COMMON_BUILD_FIELDS, "executable_sha256")},
+            "profile": profile, "xcode": xcode, "simulator_sdk": sdk, "simulator_udid": udid, "created_name": created_name,
+            "simulator_cleanup": {key: cleanup[key] for key in ("shutdown", "delete")}, "document_id": clean["document_id"],
+            "image": image_path, "capture": actual_image, "smoke_receipt": smoke_path, "smoke_sha256": sha(smoke_file)}
+    if observed_progress is not None:
+        result["observer_progress"] = observed_progress
+    return result
+
+
+def aggregate_cases(artifacts: Path, evidence: Path, expected_commit: str, matrix_result: str) -> dict:
+    """Validate a same-run four-case collection without altering any original media."""
+    if not re.fullmatch(r"[a-f0-9]{40}", expected_commit):
+        raise ValueError("An exact expected source commit is required")
+    if matrix_result not in ("success", "failure", "cancelled", "skipped"):
+        raise ValueError("An actual matrix job result is required")
+    if evidence.is_symlink() or (evidence.exists() and (not evidence.is_dir() or any(evidence.iterdir()))):
+        raise FileExistsError("Use a new empty collection evidence directory")
+    output, source = evidence.resolve(), artifacts.resolve()
+    if output.is_relative_to(source) or source.is_relative_to(output):
+        raise ValueError("Collection evidence must be outside the original artifacts")
+    output.mkdir(parents=True, exist_ok=True)
+    receipt = {"schema_version": "vq_ios_store_screenshot_collection_v1", "status": "validating",
+               "source_commit": expected_commit, "matrix_result": matrix_result, "started_at_utc": utc_now(),
+               "expected_cases": list(CAPTURE_CASES), "expected_capture_count": 4, "validated_capture_count": 0,
+               "complete": False, "candidate_assets_only": True, **dict.fromkeys(CANDIDATE_FALSE_FLAGS, False),
+               "cases": [], "errors": [], "executable_hash_policy": "retained_per_case_not_required_identical",
+               "resource_hash_policy": "case_recorded_native_build_and_public_manifest_hashes_must_match",
+               "scope": "Signed-out homepage candidates only; original media remains in the four case artifacts"}
+    errors = receipt["errors"]
+    try:
+        expected_names = {artifact_name(expected_commit, case) for case in CAPTURE_CASES}
+        if artifacts.is_symlink() or not artifacts.is_dir():
+            errors.append({"code": "missing_or_linked_artifact_collection"})
+        else:
+            if any(path.name not in expected_names or not path.is_dir() or path.is_symlink() for path in artifacts.iterdir()):
+                errors.append({"code": "unexpected_or_duplicate_artifact"})
+            for case in CAPTURE_CASES:
+                try:
+                    receipt["cases"].append(validate_case_artifact(artifacts / artifact_name(expected_commit, case), case,
+                                                                  expected_commit))
+                except Exception as error:
+                    errors.append({"case": case, "code": str(error) if isinstance(error, CollectionValidationError)
+                                   else "case_validation_failed", "failure_type": type(error).__name__})
+        cases = receipt["cases"]
+        receipt["validated_capture_count"] = len(cases)
+        if matrix_result != "success":
+            errors.append({"code": "matrix_jobs_not_successful"})
+        if len(cases) != 4:
+            errors.append({"code": "four_valid_cases_required"})
+        if cases:
+            baseline = {key: cases[0]["build"][key] for key in COMMON_BUILD_FIELDS}
+            if any({key: item["build"][key] for key in COMMON_BUILD_FIELDS} != baseline for item in cases):
+                errors.append({"code": "source_or_public_resource_identity_differs"})
+            if len({item["simulator_udid"] for item in cases}) != len(cases) or len({item["created_name"] for item in cases}) != len(cases):
+                errors.append({"code": "owned_simulator_identity_reused"})
+            for display in SIZES:
+                matching = [item for item in cases if item["profile"]["display"] == display]
+                if len(matching) == 2:
+                    def same_display_profile(item):
+                        return (item["profile"], item["xcode"], item["simulator_sdk"],
+                                item["capture"]["width"], item["capture"]["height"])
+                    if same_display_profile(matching[0]) != same_display_profile(matching[1]):
+                        errors.append({"code": "locale_device_profiles_differ", "display": display})
+        receipt["complete"] = len(cases) == 4 and not errors
+        receipt["status"] = ("four_homepage_candidates_verified" if receipt["complete"]
+                             else "incomplete_or_invalid_capture_collection")
+    except Exception as error:
+        errors.append({"code": "collection_validation_failed", "failure_type": type(error).__name__})
+        receipt.update(complete=False, status="incomplete_or_invalid_capture_collection")
+    finally:
+        receipt["completed_at_utc"] = utc_now()
+        write_json(output / "collection-receipt.json", receipt)
+    print(json.dumps({key: receipt[key] for key in ("status", "source_commit", "validated_capture_count", "complete",
+                                                  "store_submission_ready")}), flush=True)
+    return receipt
+
+
+def main(app: Path, evidence: Path, expected_commit: str, case: str | None = None) -> None:
+    if case is not None and case not in CAPTURE_CASES:
+        raise ValueError("Unsupported capture case")
+    requested_cases = [case] if case is not None else list(CAPTURE_CASES)
+    displays = tuple(dict.fromkeys(CAPTURE_CASES[item][1] for item in requested_cases))
     app = app.resolve()
     if evidence.is_symlink() or (evidence.exists() and any(evidence.iterdir())):
         raise FileExistsError("Use a new empty evidence directory")
@@ -731,6 +983,8 @@ def main(app: Path, evidence: Path, expected_commit: str) -> None:
     evidence.mkdir(parents=True, exist_ok=True)
     receipt = {"schema_version": "vq_ios_store_screenshot_candidates_v1", "status": "preparing", "started_at_utc": utc_now(),
                "build": build, "captures": [], "candidate_assets_only": True,
+               "request_scope": "single_case" if case is not None else "all_cases",
+               "requested_cases": requested_cases, "expected_capture_count": len(requested_cases),
                "authenticated_play_tested": False, "purchases_enabled": False, "storekit_purchase_tested": False,
                "signed_distribution": False, "app_archive_uploaded": False, "store_submission_ready": False,
                "visual_review_complete": False, "scope": "Signed-out homepage only; not a final release portfolio"}
@@ -743,19 +997,20 @@ def main(app: Path, evidence: Path, expected_commit: str) -> None:
         sdk = run("xcrun", "--sdk", "iphonesimulator", "--show-sdk-version")
         # Read existing pairs only as selection evidence. Every capture creates
         # a new owned simulator; existing names/UDIDs are never used or copied.
-        selected = select_devices(runtimes, types, installed, build["minimum_ios"], sdk)
+        selected = select_devices(runtimes, types, installed, build["minimum_ios"], sdk, displays=displays)
         receipt.update(xcode=run("xcodebuild", "-version"),
                        simulator_sdk=sdk, runtime_selection_policy="installed_generic_ios_not_newer_than_simulator_sdk",
                        device_pair_selection_policy="observed_available_installed_pairs_only",
                        pair_inventory_command="xcrun simctl list devices available --json",
                        selected_devices=selected, status="capturing")
         save()
-        for locale in LOCALES:
-            for device in selected:
-                row = {}
-                receipt["captures"].append(row)
-                capture_case(app, evidence, device, locale, row, save)
-        receipt["status"] = "four_homepage_candidates_captured"
+        for requested_case in requested_cases:
+            locale, display = CAPTURE_CASES[requested_case]
+            device = next(device for device in selected if device["display"] == display)
+            row = {"case": requested_case}
+            receipt["captures"].append(row)
+            capture_case(app, evidence, device, locale, row, save)
+        receipt["status"] = "one_homepage_candidate_captured" if case is not None else "four_homepage_candidates_captured"
     except Exception as error:
         receipt.update(status="failed", failure_type=type(error).__name__)
         raise
@@ -767,10 +1022,25 @@ def main(app: Path, evidence: Path, expected_commit: str) -> None:
                           "store_submission_ready": False}), flush=True)
 
 
-if __name__ == "__main__":
+def cli(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--app", required=True, type=Path)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--app", type=Path)
+    mode.add_argument("--aggregate", type=Path, help="Downloaded, separate same-run case artifact directories")
     parser.add_argument("--evidence", required=True, type=Path)
     parser.add_argument("--expected-commit", required=True)
-    args = parser.parse_args()
-    main(args.app, args.evidence, args.expected_commit)
+    parser.add_argument("--case", choices=CAPTURE_CASES, help="Capture one case; omission preserves the four-case run")
+    parser.add_argument("--matrix-result", choices=("success", "failure", "cancelled", "skipped"))
+    args = parser.parse_args(argv)
+    if args.aggregate is not None:
+        if args.case is not None or args.matrix_result is None:
+            parser.error("--aggregate requires --matrix-result and does not accept --case")
+        return 0 if aggregate_cases(args.aggregate, args.evidence, args.expected_commit, args.matrix_result)["complete"] else 1
+    if args.matrix_result is not None:
+        parser.error("--matrix-result is only valid with --aggregate")
+    main(args.app, args.evidence, args.expected_commit, args.case)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(cli())

@@ -9,7 +9,7 @@ claim that the app is ready for sale. The existing Premium release remains avail
 | --- | --- |
 | Operator | ROLY-POLIES PTY LTD, ABN 63 619 779 378; `viralquizai@gmail.com`; `https://playviralquiz.com` |
 | Audience / language | Owner-selected audience: 13+. Seven interface languages: English, Simplified Chinese, Spanish, Brazilian Portuguese, Japanese, German and French. Apple's rating questionnaire is not completed. |
-| Source | Current iOS integration starts from main `648c557474266de64271eed3d42a9cc09baca6fd`, retaining the illustrated native home, iOS synchronization, existing account/training flows and shared Android changes. Earlier exact simulator receipts remain historical evidence below. This workstream owns iOS; Android implementation continues separately. |
+| Source | Current iOS integration preserves main `ae1547aa3b83e5294db4a1af47f70454e63642fd`, including the illustrated native home and latest saved-answer training feedback. Earlier exact simulator receipts remain historical evidence for their own source below. This workstream owns iOS; Android implementation continues separately. |
 | iOS foundation | [PR174](https://github.com/guguqi520/viralquiz-ai/pull/174) is merged. Final [run 48751278360](https://github.com/guguqi520/viralquiz-ai/actions/runs/48751278360) passed actual Xcode compilation, iPhone 17 launch, anonymous public-runtime checks and a real homepage screenshot. The receipt is `preview_complete`. This does not establish authenticated gameplay, Apple purchases or signed distribution. Earlier failed-run evidence is retained unchanged below. |
 | Shared APIs | Root reports exact `capacitor://localhost` support deployed to three APIs, with 15 actual HTTP origin and authentication checks passed. Successful authenticated iOS gameplay is not established by those checks. |
 | Apple purchases | Off. The bridge exposes catalogue/readiness scaffolding and rejects purchases. Server verification helpers are not a complete deployed purchase, entitlement, restore or notification lifecycle. |
@@ -478,3 +478,103 @@ checks. Executed source-derived tests cover clock drift, equal timestamps across
 distinct documents, stale documents, conditional reloads, copied or malformed
 markers, UUID collisions and bounded diagnostic values; they do not replace the
 next Swift compilation or actual WKWebView run.
+
+## Completed public navigation acceptance — 12 December 2026
+
+Candidate `5e8bc54c2f275ac0d5080fbae4440d469f06c8fc` was tested as
+`8126d91c31787750c9fdd13d80c064ed22743a66`; both have tree
+`af470e56f974a2fe7b750f0452e12a13b4b0e64b`. Its
+[ordinary iPhone preview](https://github.com/guguqi520/viralquiz-ai/actions/runs/48927593617)
+passed actual compilation and the complete signed-out WKWebView observer.
+All seven language homes, the memory-game return, nested More/back navigation,
+the logic sign-in continuation, Premium/account routing and the native navigation
+boundary passed. The final homepage has zero scroll, a header at 76 window points
+and tab content ending at 833 points inside the 62/34-point native safe areas.
+The original final system PNG and all seven original WebView snapshots were
+visually reviewed. Headers, illustrated cards and bottom navigation are clear.
+The existing fixed-width selector truncates the long Portuguese display name;
+the localized page itself has no horizontal overflow.
+
+Artifact `16597355054` has SHA-256
+`42c7c47bd5de29e2d5e7eaa3e50ec0cea676db2826e565f90d3d0f0e4d1f89c9`.
+Its original inner simulator archive has SHA-256
+`32493625f6f7aad2045893dfad37d0baf3a056d317f05b325d8d6be15c81e362`.
+Both ZIP integrity checks and the packaged source manifest were verified.
+The final original system PNG is 1206 x 2622; its SHA-256 is
+`61c9cd4024295cc609a14946eb842ce01a183d304733197ff25148292b847773`.
+The seven 1206 x 2334 WebView snapshots exclude the system area and are runtime
+evidence, not a complete App Store screenshot portfolio.
+
+DOM input focus/blur and tabbar hide/restore passed. No credentials were entered,
+and `software_keyboard_verified` remains false. These controls were activated
+programmatically in the actual WebView, not by physical touch. Authenticated
+gameplay, paid training completion and a physical-device keyboard check remain
+separate acceptance work. This run establishes the tested public navigation
+repair; it does not retroactively turn the preceding failed runs into passes.
+
+The same source passed the
+[unsigned device archive](https://github.com/guguqi520/viralquiz-ai/actions/runs/48927593579)
+and [Apple offline evidence checks](https://github.com/guguqi520/viralquiz-ai/actions/runs/48927593566).
+The device artifact `16596214309` was independently downloaded and checked. Its
+arm64 iOS executable, both compiled opaque icons and all application files except
+the source-commit field in `public/native-build.json` match the preceding device
+candidate. Simulator Document markers and observer code are excluded. Signing,
+native purchases, durable Apple membership and submission gates remain false.
+
+## Isolated screenshot cases and strict collection
+
+The preceding serial
+[capture run](https://github.com/guguqi520/viralquiz-ai/actions/runs/48926091268)
+ended cancelled after the next candidate superseded it. Artifact `16595764099`
+preserves exactly one original English iPhone JPEG, 1206 x 2622, with SHA-256
+`2e75d253d21c9581ac6caca9f7ce2512d863db3e0bb20b06179e4d8a0070bec4`.
+Its receipt and image hashes match; the forced English reload and safe-area
+checks passed and the original image was visually reviewed. It belongs to source
+`2e2d06d39d0c5baf1ceea361073dec8bf48f705a`, not the later navigation candidate.
+English iPad never launched, and there is no Chinese or iPad image in that artifact.
+
+The first iPad identity query lasted 347.444 seconds despite a nominal 180-second
+command deadline. Its owned-client cleanup reports the process group signaled
+and direct child reaped within the bounded cleanup. This evidence does not
+localize the additional time to process creation, kernel scheduling or another
+host operation. The previous serial run also stalled after the first simulator.
+
+The follow-up therefore isolates English/Chinese iPhone/iPad capture cases in
+four independent macOS jobs. Each job builds the same exact source, boots only
+its own fresh simulator and retains its own original image and receipts. The
+matrix does not stop sibling cases when one fails. A separate collection job
+must validate all four distinct cases, expected source and shared public-resource
+hashes, original media/receipt hashes, runtime/device identity and cleanup before
+the matrix is complete. Independently linked native executables may have distinct
+hashes; those hashes are retained without asserting binary reproducibility.
+Missing, duplicate, failed or diagnostic-only cases cannot pass collection.
+Local default invocation remains the existing sequential four-case path.
+
+This is a change to capture isolation and evidence retention, not a proven cure
+for the host delay. It retains the original command/report deadlines, document
+identity, readiness, locale, route, no-session, closed-purchase, native safe-area
+and three-stable-sample requirements. Complete collection still leaves
+`visual_review_complete` and `store_submission_ready` false until their separate
+requirements are actually fulfilled. The next native run must establish whether
+each isolated case completes; no four-image acceptance is inferred from the
+successful ordinary iPhone preview.
+[GitHub matrix jobs](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/run-job-variations)
+
+The next candidate also integrates main
+`ae1547aa3b83e5294db4a1af47f70454e63642fd` without changing its eight updated
+paths. Its training page distinguishes the saved selected answer from the
+correct answer, restores the selected option after a saved-result read and uses
+localized labels. The 36 synthetic training UI scenarios pass after integration.
+This does not perform or verify a production database mutation in this iOS
+workstream. Subsequent archive comparisons must include the three changed
+training assets and the new source manifest; the preceding 112-file identity
+observation applies only to the two earlier device candidates.
+
+The integrated local suite passes 79 Python checks and 10 JavaScript navigation
+tests. The 12 added case/collection checks exercise default four-case ordering,
+single-device selection, complete and partial collections, wrong-source and
+resource mismatches, language/device profile differences, malformed or modified
+receipt/image data, unsafe paths, diagnostics, owned cleanup and failed matrix
+conclusions. The optional observer-progress file is hash/path/size bound when
+present and remains diagnostic only. These tests use synthetic fixtures; none is
+an Apple screenshot, a real simulator run or a substitute for the next matrix.
