@@ -5,7 +5,7 @@
  const KEY='viralquiz_auth_tab_session',API='https://trfnodkchvztuomvvtkm.supabase.co';
  const PUB='sb_publishable_y7LQ7UOlEN2Iwi_PD_7stg_julwZr0i';
  let plugin;try{plugin=root.Capacitor.registerPlugin?.('ViralQuizSession')||root.Capacitor.Plugins?.ViralQuizSession;}catch{}
- let current=null,revision=null,loaded=false,loading=null,queue=Promise.resolve(),epoch=0,renewing=null;
+ let current=null,revision=null,loaded=false,loading=null,queue=Promise.resolve(),epoch=0,renewing=null,identityScope=0;
  const fail=(reason,status=0)=>Object.assign(Error(reason),{status});
  const valid=value=>value&&typeof value.token==='string'&&value.token.length<=16384&&/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(value.token)&&
   typeof value.refresh==='string'&&value.refresh.length>=10&&value.refresh.length<=16384&&!/[\x00-\x20\x7f]/.test(value.refresh);
@@ -23,7 +23,7 @@
   revision=value.revision;current=value.session?{token:value.session.token,refresh:value.session.refresh}:null;loaded=true;forgetTab();changed('loaded');
  }
  async function reloadAfterConflict(){
-  const serialEpoch=++epoch;current=null;loaded=false;revision=null;changed('invalidated');
+  const serialEpoch=++epoch;identityScope++;current=null;loaded=false;revision=null;changed('invalidated');
   try{accept(await plugin.load(),serialEpoch);}catch{throw fail('session_storage_unavailable');}
   throw fail('session_changed',401);
  }
@@ -40,7 +40,7 @@
   operation.then(()=>{if(loading===operation)loading=null;},()=>{if(loading===operation)loading=null;});
   return operation.then(()=>loaded?undefined:ready());
  }
- async function save(value,expected=read()){
+ async function persist(value,expected,preserveScope){
   if(!valid(value))throw fail('invalid_session');
   const serialEpoch=epoch;
   await ready();
@@ -51,12 +51,14 @@
    catch(error){if(conflict(error))return reloadAfterConflict();throw fail('session_storage_unavailable');}
    if(serialEpoch!==epoch)throw fail('session_changed',401);
    if(typeof result?.revision!=='string'||!result.revision)throw fail('session_storage_unavailable');
+   if(!preserveScope)identityScope++;
    current={token:value.token,refresh:value.refresh};revision=result.revision;loaded=true;forgetTab();changed('saved');
    return read();
   });
  }
+ function save(value,expected=read()){return persist(value,expected,false);}
  function clear(){
-  const serialEpoch=++epoch;current=null;forgetTab();changed('cleared');
+  const serialEpoch=++epoch;identityScope++;current=null;forgetTab();changed('cleared');
   return serial(async()=>{
    let result;try{result=await plugin.clear();}catch{loaded=false;throw fail('session_storage_unavailable');}
    if(typeof result?.revision!=='string'||!result.revision){loaded=false;throw fail('session_storage_unavailable');}
@@ -72,7 +74,7 @@
    catch(error){if(conflict(error))return reloadAfterConflict();throw fail('session_storage_unavailable');}
    if(serialEpoch!==epoch)return false;
    if(typeof result?.revision!=='string'||!result.revision)throw fail('session_storage_unavailable');
-   epoch++;current=null;revision=result.revision;loaded=true;forgetTab();changed('cleared');return true;
+   epoch++;identityScope++;current=null;revision=result.revision;loaded=true;forgetTab();changed('cleared');return true;
   });
  }
  async function refresh(expected){
@@ -94,18 +96,20 @@
     }
     const next={token:data?.access_token,refresh:data?.refresh_token};
     if(!valid(next))throw fail('session_unavailable');
-    await save(next,previous);return next.token;
+    // Only a verified refresh of this exact saved session preserves the
+    // in-memory identity scope. Public save cannot request that exception.
+    await persist(next,previous,true);return next.token;
    }finally{clearTimeout(timer);}
   })();
   const task={previous,promise:operation};renewing=task;
   operation.then(()=>{if(renewing===task)renewing=null;},()=>{if(renewing===task)renewing=null;});
   return operation;
  }
- root.VQNativeSession=Object.freeze({get ready(){return ready();},read,save,clear,clearIf,refresh});
+ root.VQNativeSession=Object.freeze({get ready(){return ready();},get identityScope(){return loaded&&current?identityScope:null;},read,save,clear,clearIf,refresh});
  function resume(){
   // A retained document must not reuse its mirror after another page signed
   // out or changed accounts. This listener loads before consumer handlers.
-  epoch++;current=null;loaded=false;revision=null;loading=null;changed('invalidated');
+  epoch++;identityScope++;current=null;loaded=false;revision=null;loading=null;changed('invalidated');
   void ready().catch(()=>{});
  }
  root.addEventListener?.('pageshow',event=>{if(event.persisted)resume();});

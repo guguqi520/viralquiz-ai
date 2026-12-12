@@ -104,6 +104,43 @@ test('concurrent consumers share one refresh and persist the rotated refresh tok
  const reopened=fixture({store:f.store,legacy:null});await reopened.api.ready;assert.deepEqual(plain(reopened.api.read()),NEXT);
 });
 
+test('only the authenticated internal refresh preserves the read-only in-memory identity scope',async()=>{
+ const gate=deferred(),f=fixture({fetch:()=>gate.promise});await f.api.ready;
+ const initial=f.api.identityScope;assert.equal(typeof initial,'number');
+ const refreshing=f.api.refresh(f.api.read());await tick();assert.equal(f.api.identityScope,initial);
+ gate.resolve(response(200,{access_token:NEXT.token,refresh_token:NEXT.refresh}));await refreshing;
+ assert.equal(f.api.identityScope,initial);assert.deepEqual(plain(f.api.read()),NEXT);
+ assert.equal(Object.getOwnPropertyDescriptor(f.api,'identityScope').set,undefined);
+ assert.equal(Object.isFrozen(f.api),true);
+ // Extra public arguments cannot request preservation for an explicit new login.
+ await f.api.save(OTHER,f.api.read(),true);
+ assert.notEqual(f.api.identityScope,initial);assert.deepEqual(plain(f.api.read()),OTHER);
+ assert.deepEqual(Object.keys(f.store.read()).sort(),['refresh','token']);
+});
+
+test('an explicit identity scope changes only after durable save, and failed storage cannot publish the replacement',async()=>{
+ const f=fixture();await f.api.ready;const initial=f.api.identityScope,gate=deferred();
+ f.store.hooks.save=()=>gate.promise;
+ const saving=f.api.save(OTHER);await tick();assert.equal(f.api.identityScope,initial);assert.deepEqual(plain(f.api.read()),OLD);
+ gate.resolve();await saving;const replacement=f.api.identityScope;assert.notEqual(replacement,initial);
+ f.store.hooks.save=()=>{throw Error('fixture storage failure');};
+ await assert.rejects(f.api.save(NEXT),/storage_unavailable/);
+ assert.equal(f.api.identityScope,replacement);assert.deepEqual(plain(f.api.read()),OTHER);
+ const clearing=f.api.clear();assert.equal(f.api.identityScope,null);await clearing;
+});
+
+test('conflicting vault ownership and lifecycle restoration invalidate old identity scopes',async()=>{
+ const conflict=fixture();await conflict.api.ready;const original=conflict.api.identityScope;
+ conflict.store.replace(OTHER);await assert.rejects(conflict.api.save(NEXT),/session_changed/);
+ assert.notEqual(conflict.api.identityScope,original);assert.deepEqual(plain(conflict.api.read()),OTHER);
+ const gate=deferred(),f=fixture({fetch:()=>gate.promise});await f.api.ready;const before=f.api.identityScope;
+ const refreshing=f.api.refresh(f.api.read());await tick();
+ f.visibility('hidden');f.store.replace(OTHER);f.visibility('visible');assert.equal(f.api.identityScope,null);
+ await f.api.ready;const after=f.api.identityScope;assert.notEqual(after,before);
+ gate.resolve(response(200,{access_token:NEXT.token,refresh_token:NEXT.refresh}));
+ await assert.rejects(refreshing,/session_changed/);assert.equal(f.api.identityScope,after);assert.deepEqual(plain(f.api.read()),OTHER);
+});
+
 test('explicit logout cannot be resurrected by a delayed refresh response',async()=>{
  const gate=deferred(),f=fixture({fetch:()=>gate.promise});await f.api.ready;
  const refreshing=f.api.refresh(f.api.read());await tick();

@@ -30,7 +30,14 @@
   value.quantity===1&&['purchased','pending'].includes(value.state);}
  function create({plugin,request,session,ensure,changed=()=>{}}){
   let context=null,catalog=[],owner=null,enabled=false,purchaseAttempt=null,restoring=null,nativeMode='disabled',generation=0;
-  const inflight=new Map();
+  const inflight=new Map(),verificationWaiters=[];let verifying=0;
+  function acquireVerification(){
+   if(verifying<3){verifying++;return Promise.resolve();}
+   return new Promise(resolve=>verificationWaiters.push(resolve));
+  }
+  function releaseVerification(){
+   const next=verificationWaiters.shift();if(next)next();else verifying--;
+  }
   function sameOwner(snapshot){const current=session();return snapshot&&current&&current.token===snapshot.token&&current.refresh===snapshot.refresh;}
   async function signedRequest(body,snapshot){
    if(!sameOwner(snapshot))throw Error('session_changed');
@@ -88,24 +95,37 @@
   async function verify(values){
    if(!await ensure())throw Error('login_required');
    const snapshot=session();if(!snapshot)throw Error('login_required');
-   let count=0,pending=false;
+   let pending=false;const unique=new Map();
    for(const value of Array.isArray(values)?values:[]){
     if(!receipt(value))continue;
     if(value.state==='pending'){pending=true;continue;}
     const key=value.productId+':'+value.purchaseToken;
-    if(inflight.has(key)){await inflight.get(key);continue;}
-    const operation=(async()=>{
-     const data=await signedRequest({action:'verify',productId:value.productId,purchaseToken:value.purchaseToken},snapshot);
-     if(data?.ok!==true||!['verified','pending'].includes(data.status))throw Error('purchase_verification_unavailable');
-     if(data.status==='pending')pending=true;
-     // Even a valid provider response never sets membership in browser state.
-     // Existing member-status/content endpoints remain authoritative.
-     changed({status:data.status});
-    })();
-    inflight.set(key,operation);
-    try{await operation;count++;}finally{inflight.delete(key);}
+    if(!unique.has(key))unique.set(key,value);
    }
-   return {verifiedRequests:count,pending,entitlementGranted:false};
+   const outcomes=await Promise.allSettled([...unique].map(async([key,value])=>{
+    const prior=inflight.get(key);
+    if(prior&&prior.owner.token===snapshot.token&&prior.owner.refresh===snapshot.refresh)
+     return {status:await prior.promise,performed:false};
+    const operation=(async()=>{
+     await acquireVerification();
+     try{
+      const data=await signedRequest({action:'verify',productId:value.productId,purchaseToken:value.purchaseToken},snapshot);
+      if(data?.ok!==true||!['verified','pending'].includes(data.status))throw Error('purchase_verification_unavailable');
+      // Progress can request a fresh membership read while other receipts are
+      // still being checked. It never grants access or finishes the restore.
+      changed({status:data.status});return data.status;
+     }finally{releaseVerification();}
+    })();
+    const task={owner:snapshot,promise:operation};inflight.set(key,task);
+    try{return {status:await operation,performed:true};}
+    finally{if(inflight.get(key)===task)inflight.delete(key);}
+   }));
+   // An old receipt must not prevent a current receipt from reaching the
+   // server. Keep the restore/purchase reservation until every item settles.
+   const failed=outcomes.find(result=>result.status==='rejected');if(failed)throw failed.reason;
+   const accepted=outcomes.map(result=>result.value);
+   return {verifiedRequests:accepted.filter(result=>result.performed).length,
+    pending:pending||accepted.some(result=>result.status==='pending'),entitlementGranted:false};
   }
   async function restore(){
    if(restoring)return restoring;

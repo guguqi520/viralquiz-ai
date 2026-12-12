@@ -199,3 +199,90 @@ test('purchase completion starts a fresh check and cannot reuse a request begun 
  assert.equal(f.requests.length,2);assert.equal(f.status(),'free');
  gate.resolve(allowed());await tick();assert.equal(f.status(),'free');
 });
+
+test('receipt progress bursts keep one running check and require a read after the final event',async()=>{
+ const before=deferred(),during=deferred(),after=deferred(),gates=[before,during,after];
+ const f=fixture({fetch:(url,options,count)=>{assert.ok(gates[count-1],'Unexpected duplicate membership request');return gates[count-1].promise;}});
+ await tick();f.event('vq:native-purchase-checked');await tick();
+ assert.equal(f.requests.length,2);assert.equal(f.requests[0].options.signal.aborted,true);
+ const running=f.requests[1];
+ for(const type of ['vq:native-purchase-checked','vq:native-purchase-checked','vq:native-purchase-result'])
+  f.event(type,{detail:{active:true,entitlementGranted:true}});
+ await tick();assert.equal(f.requests.length,2);assert.equal(running.options.signal.aborted,false);
+ assert.equal(f.status(),'checking');
+ let finished=false;const completion=f.api.refresh().then(()=>{finished=true;});
+ during.resolve(allowed());await tick();
+ assert.equal(f.requests.length,3);assert.equal(running.options.signal.aborted,false);
+ assert.equal(f.status(),'checking');assert.equal(finished,false);
+ assert.equal(f.sent.some(event=>event.type==='vq:member-state'&&event.detail.status==='active'),false);
+ after.resolve(denied());await completion;assert.equal(f.status(),'free');
+ before.resolve(allowed());await tick();assert.equal(f.status(),'free');assert.equal(f.requests.length,3);
+});
+
+test('progress arriving during the trailing read cannot be acknowledged by that older response',async()=>{
+ const first=deferred(),trailing=deferred(),latest=deferred(),gates=[first,trailing,latest];
+ const f=fixture({fetch:(url,options,count)=>count===1?denied():gates[count-2].promise});
+ await f.api.refresh();assert.equal(f.status(),'free');
+ f.event('vq:native-purchase-checked');await tick();
+ f.event('vq:native-purchase-checked');first.resolve(denied());await tick();
+ assert.equal(f.requests.length,3);
+ f.event('vq:native-purchase-result',{detail:{active:true}});await tick();
+ assert.equal(f.requests[2].options.signal.aborted,false);assert.equal(f.requests.length,3);
+ trailing.resolve(allowed());await tick();assert.equal(f.requests.length,4);assert.equal(f.status(),'checking');
+ assert.equal(f.sent.some(event=>event.type==='vq:member-state'&&event.detail.status==='active'),false);
+ latest.resolve(denied());await f.api.refresh();assert.equal(f.status(),'free');
+});
+
+for(const delivery of ['synchronously','in the next microtask'])test('receipt progress after publication '+delivery+' still gets a new protected read',async()=>{
+ const checking=deferred();let queued=false;
+ const f=fixture({fetch:(url,options,count)=>count===2?checking.promise:denied()});
+ await f.api.refresh();assert.equal(f.status(),'free');
+ f.box.addEventListener('vq:member-state',event=>{
+  if(event.detail.status==='active'&&!queued){
+   queued=true;
+   if(delivery==='synchronously')f.event('vq:native-purchase-checked');
+   else Promise.resolve().then(()=>f.event('vq:native-purchase-checked'));
+  }
+ });
+ f.event('vq:native-purchase-checked');await tick();assert.equal(f.requests.length,2);
+ checking.resolve(allowed());await tick();
+ assert.equal(queued,true);assert.equal(f.requests.length,3,'A receipt event during cleanup must not disappear');
+ assert.equal(f.status(),'free','The later authoritative denial replaces the earlier active presentation');
+});
+
+test('an account switch immediately invalidates a purchase check with queued progress',async()=>{
+ const oldRead=deferred(),newRead=deferred();
+ const f=fixture({fetch:(url,options,count)=>count===1?allowed():options.headers.Authorization==='Bearer '+OLD.token?oldRead.promise:newRead.promise});
+ await f.api.refresh();assert.equal(f.status(),'active');
+ f.event('vq:native-purchase-checked');await tick();f.event('vq:native-purchase-result');
+ f.setSession(OTHER,'saved');assert.equal(f.status(),'checking');
+ assert.equal(f.requests[1].options.signal.aborted,true);await tick();
+ assert.equal(f.requests.length,3);assert.equal(f.requests[2].options.headers.Authorization,'Bearer '+OTHER.token);
+ oldRead.resolve(allowed());await tick();assert.equal(f.status(),'checking');assert.equal(f.requests.length,3);
+ newRead.resolve(denied());await f.api.refresh();assert.equal(f.status(),'free');
+ assert.equal(f.sent.filter(event=>event.type==='vq:member-state'&&event.detail.status==='active').length,1);
+});
+
+test('hiding or leaving a page cancels a dirty purchase check without a hidden trailing request',async()=>{
+ for(const lifecycle of ['visibility','pagehide']){
+  const pending=deferred();
+  const f=fixture({fetch:(url,options,count)=>count===1?allowed():count===2?pending.promise:denied()});
+  await f.api.refresh();f.event('vq:native-purchase-checked');await tick();f.event('vq:native-purchase-result');
+  if(lifecycle==='visibility')f.visibility('hidden');else f.event('pagehide');
+  assert.equal(f.status(),'checking',lifecycle);assert.equal(f.requests[1].options.signal.aborted,true,lifecycle);
+  pending.resolve(allowed());await tick();assert.equal(f.status(),'checking',lifecycle);assert.equal(f.requests.length,2,lifecycle);
+  assert.equal(f.sent.filter(event=>event.type==='vq:member-state'&&event.detail.status==='active').length,1,lifecycle);
+  if(lifecycle==='visibility')f.visibility('visible');else f.event('pageshow',{persisted:true});
+  await tick();assert.equal(f.status(),'free',lifecycle);assert.equal(f.requests.length,3,lifecycle);
+ }
+});
+
+test('a failed in-flight read still drains later receipt progress through a new protected request',async()=>{
+ const pending=deferred(),latest=deferred();
+ const f=fixture({fetch:(url,options,count)=>count===1?denied():count===2?pending.promise:latest.promise});
+ await f.api.refresh();f.event('vq:native-purchase-checked');await tick();
+ f.event('vq:native-purchase-result');pending.reject(Error('synthetic transport failure'));await tick();
+ assert.equal(f.requests.length,3);assert.equal(f.status(),'checking');
+ latest.resolve(allowed());await f.api.refresh();assert.equal(f.status(),'active');
+ assert.ok(f.requests.every(request=>request.url.endsWith('/functions/v1/general-premium-game')));
+});

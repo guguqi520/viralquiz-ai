@@ -69,46 +69,61 @@
   else throw Error('session_unavailable');
  }
  async function run(task){
+  // Once a terminal result is being published this run can no longer drain
+  // progress. A receipt event from that publication (or the next microtask)
+  // must start a new read, even before this promise's finally clears inFlight.
+  function complete(next){task.acceptingProgress=false;publish(next);}
   try{
    if(root.VQNativeSession)await root.VQNativeSession.ready;
    if(!current(task))return;
    const expected=session();
-   if(!expected){owner=null;checkedAt=0;publish('signed-out');return;}
+   if(!expected){owner=null;checkedAt=0;complete('signed-out');return;}
    // Account restore verifies its user and owns any initial token renewal.
    // native-login asks us to refresh as soon as that account becomes visible.
    const account=doc?.getElementById?.('account');
-   if(account?.classList.contains('hidden')){owner=expected;checkedAt=0;publish('checking');return;}
+   if(account?.classList.contains('hidden')){owner=expected;checkedAt=0;complete('checking');return;}
    const keep=status==='active'&&same(owner,expected)&&Date.now()-checkedAt<MAX_AGE;
    task.expected=expected;owner=expected;if(!keep)publish('checking');
-   if(root.navigator?.onLine===false){publish('unavailable');return;}
-   let result=await request(task);
-   if(!current(task))return;
-   if(result.response.status===401){
-    await renew(task);
-    if(task.generation!==generation)return;
-    const next=session();
-    if(!next){owner=null;checkedAt=0;publish('signed-out');return;}
-    // Token rotation is not a membership signal. Only the following fresh
-    // protected server read can establish active presentation for this session.
-    if(!same(task.expected,next)){task.expected=next;owner=next;checkedAt=0;publish('checking');}
-    result=await request(task);
+   if(root.navigator?.onLine===false){complete('unavailable');return;}
+   let result;
+   do{
+    task.recheck=false;let failure;
+    try{
+     result=await request(task);
+     if(!current(task))return;
+     if(result.response.status===401){
+      await renew(task);
+      if(task.generation!==generation)return;
+      const next=session();
+      if(!next){owner=null;checkedAt=0;complete('signed-out');return;}
+      // Token rotation is not a membership signal. Only the following fresh
+      // protected server read can establish active presentation for this session.
+      if(!same(task.expected,next)){task.expected=next;owner=next;checkedAt=0;publish('checking');}
+      result=await request(task);
+      if(!current(task))return;
+     }
+    }catch(error){failure=error;}
     if(!current(task))return;
-   }
+    // Later receipt progress requires a read begun after that progress, but
+    // must not repeatedly abort an otherwise healthy membership request.
+    if(task.recheck)continue;
+    if(failure)throw failure;
+   }while(task.recheck);
    const {response,data}=result;
-   if(response.ok===true&&data?.ok===true){checkedAt=Date.now();publish('active');}
+   if(response.ok===true&&data?.ok===true){checkedAt=Date.now();complete('active');}
    else if(response.status===403&&data?.ok===false&&data.reason==='entitlement_not_available'){
-    checkedAt=Date.now();publish('free');
-   }else{checkedAt=0;publish('unavailable');}
+    checkedAt=Date.now();complete('free');
+   }else{checkedAt=0;complete('unavailable');}
   }catch{
    if(!current(task))return;
-   checkedAt=0;publish(!task.expected||session()?'unavailable':'signed-out');
-  }
+   checkedAt=0;complete(!task.expected||session()?'unavailable':'signed-out');
+  }finally{task.acceptingProgress=false;}
  }
- function refresh(){
+ function refresh(purchaseRefresh=false){
   read();
   if(!visible())return Promise.resolve(view());
   if(inFlight?.generation===generation)return inFlight.promise;
-  const task={generation,expected:null,control:null,promise:null};
+  const task={generation,expected:null,control:null,promise:null,purchaseRefresh,recheck:false,acceptingProgress:true};
   task.promise=Promise.resolve().then(()=>run(task)).then(()=>{
    // A native token rotation may have already started the replacement read.
    // Let an explicit refresh wait for that read rather than return stale state.
@@ -118,6 +133,12 @@
   inFlight=task;return task.promise;
  }
  function fresh(){invalidate(session()?'checking':'signed-out',true);if(visible())void refresh();}
+ function purchaseProgress(){
+  if(inFlight?.generation===generation&&inFlight.purchaseRefresh&&inFlight.acceptingProgress){inFlight.recheck=true;return;}
+  // The first event must discard any request that began before the purchase.
+  // Subsequent same-generation progress is drained by that check, not restarted.
+  invalidate(session()?'checking':'signed-out',true);if(visible())void refresh(true);
+ }
  root.VQNativeMemberState=Object.freeze({read,refresh});
  root.addEventListener?.('vq:native-session-changed',event=>{
   const cleared=event.detail?.reason==='cleared';
@@ -125,8 +146,8 @@
   if(!cleared)schedule();
  });
  // These events only request verification; their payload is deliberately ignored.
- root.addEventListener?.('vq:native-purchase-checked',fresh);
- root.addEventListener?.('vq:native-purchase-result',fresh);
+ root.addEventListener?.('vq:native-purchase-checked',purchaseProgress);
+ root.addEventListener?.('vq:native-purchase-result',purchaseProgress);
  root.addEventListener?.('focus',()=>{if(visible())void refresh();});
  root.addEventListener?.('online',fresh);
  root.addEventListener?.('offline',()=>invalidate(session()?'unavailable':'signed-out'));
