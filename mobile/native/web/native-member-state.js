@@ -1,0 +1,143 @@
+/* Member presentation only. The Premium and training endpoints still authorize
+ * every protected read. No purchase callback, URL or cached flag grants access. */
+(function(root){'use strict';
+ const API='https://trfnodkchvztuomvvtkm.supabase.co/functions/v1/general-premium-game';
+ const PUB='sb_publishable_y7LQ7UOlEN2Iwi_PD_7stg_julwZr0i',STORE='viralquiz_auth_tab_session';
+ const MAX_AGE=60000,POLL=30000,TIMEOUT=12000;
+ const doc=root.document;
+ let status='checking',owner=null,checkedAt=0,generation=0,inFlight=null,queued=false,pageActive=true;
+ const same=(a,b)=>!!a&&!!b&&a.token===b.token&&a.refresh===b.refresh;
+ const view=()=>Object.freeze({status});
+ function session(){
+  try{
+   const value=root.VQNativeSession?root.VQNativeSession.read():root.VQNative?.session?.()??JSON.parse(root.sessionStorage?.getItem(STORE)||'null');
+   return value&&typeof value.token==='string'&&value.token&&typeof value.refresh==='string'&&value.refresh?
+    {token:value.token,refresh:value.refresh}:null;
+  }catch{return null;}
+ }
+ function publish(next){
+  if(status===next)return;
+  status=next;
+  if(typeof root.CustomEvent==='function')root.dispatchEvent?.(new root.CustomEvent('vq:member-state',{detail:view()}));
+ }
+ function visible(){return pageActive&&doc?.visibilityState!=='hidden';}
+ function invalidate(next,keepFresh=false){
+  generation++;inFlight?.control?.abort();
+  if(keepFresh&&status==='active'&&same(owner,session())&&Date.now()-checkedAt<MAX_AGE)return;
+  owner=null;checkedAt=0;publish(next);
+ }
+ function schedule(){
+  if(queued)return;queued=true;
+  Promise.resolve().then(()=>{queued=false;if(visible())void refresh();});
+ }
+ function read(){
+  if(owner&&!same(owner,session())){invalidate(session()?'checking':'signed-out');schedule();}
+  else if(status==='active'&&Date.now()-checkedAt>=MAX_AGE){invalidate('checking');schedule();}
+  return view();
+ }
+ function current(task){
+  if(task.generation!==generation)return false;
+  if(task.expected&&!same(task.expected,session())){
+   invalidate(session()?'checking':'signed-out');schedule();return false;
+  }
+  return true;
+ }
+ async function request(task){
+  const control=new AbortController(),timer=setTimeout(()=>control.abort(),TIMEOUT);task.control=control;
+  try{
+   const response=await root.fetch(API,{method:'POST',cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:control.signal,
+    headers:{apikey:PUB,'Content-Type':'application/json',Authorization:'Bearer '+task.expected.token},
+    // English is an entitlement metadata probe. A selected language's content
+    // availability must not turn an existing membership into an expiry claim.
+    body:JSON.stringify({action:'list',locale:'en'})});
+   const data=await response.json().catch(()=>null);
+   return {response,data};
+  }finally{clearTimeout(timer);if(task.control===control)task.control=null;}
+ }
+ async function renew(task){
+  // The account page owns its authGeneration and token mirror. Use its existing
+  // single-flight refresh; Android's other pages share the encrypted adapter.
+  if(doc?.getElementById?.('account')&&typeof root.renewSession==='function')await root.renewSession();
+  else if(root.VQNativeSession)await root.VQNativeSession.refresh(task.expected);
+  else if(typeof root.renewMemberSession==='function')await root.renewMemberSession();
+  // Training owns a private refresh coordinator. Its own protected reads will
+  // renew that tab; a neutral state is safer than racing another refresh here.
+  else if(root.VQTrainingAPI)throw Error('session_unavailable');
+  // iOS keeps tab-scoped auth. Reuse the existing player account coordinator;
+  // this controller never starts a competing refresh-token request of its own.
+  else if(typeof root.VQPlayer?.ensure==='function')await root.VQPlayer.ensure();
+  else throw Error('session_unavailable');
+ }
+ async function run(task){
+  try{
+   if(root.VQNativeSession)await root.VQNativeSession.ready;
+   if(!current(task))return;
+   const expected=session();
+   if(!expected){owner=null;checkedAt=0;publish('signed-out');return;}
+   // Account restore verifies its user and owns any initial token renewal.
+   // native-login asks us to refresh as soon as that account becomes visible.
+   const account=doc?.getElementById?.('account');
+   if(account?.classList.contains('hidden')){owner=expected;checkedAt=0;publish('checking');return;}
+   const keep=status==='active'&&same(owner,expected)&&Date.now()-checkedAt<MAX_AGE;
+   task.expected=expected;owner=expected;if(!keep)publish('checking');
+   if(root.navigator?.onLine===false){publish('unavailable');return;}
+   let result=await request(task);
+   if(!current(task))return;
+   if(result.response.status===401){
+    await renew(task);
+    if(task.generation!==generation)return;
+    const next=session();
+    if(!next){owner=null;checkedAt=0;publish('signed-out');return;}
+    // Token rotation is not a membership signal. Only the following fresh
+    // protected server read can establish active presentation for this session.
+    if(!same(task.expected,next)){task.expected=next;owner=next;checkedAt=0;publish('checking');}
+    result=await request(task);
+    if(!current(task))return;
+   }
+   const {response,data}=result;
+   if(response.ok===true&&data?.ok===true){checkedAt=Date.now();publish('active');}
+   else if(response.status===403&&data?.ok===false&&data.reason==='entitlement_not_available'){
+    checkedAt=Date.now();publish('free');
+   }else{checkedAt=0;publish('unavailable');}
+  }catch{
+   if(!current(task))return;
+   checkedAt=0;publish(!task.expected||session()?'unavailable':'signed-out');
+  }
+ }
+ function refresh(){
+  read();
+  if(!visible())return Promise.resolve(view());
+  if(inFlight?.generation===generation)return inFlight.promise;
+  const task={generation,expected:null,control:null,promise:null};
+  task.promise=Promise.resolve().then(()=>run(task)).then(()=>{
+   // A native token rotation may have already started the replacement read.
+   // Let an explicit refresh wait for that read rather than return stale state.
+   if(task.generation!==generation&&inFlight&&inFlight!==task)return inFlight.promise;
+   return view();
+  }).finally(()=>{if(inFlight===task)inFlight=null;});
+  inFlight=task;return task.promise;
+ }
+ function fresh(){invalidate(session()?'checking':'signed-out',true);if(visible())void refresh();}
+ root.VQNativeMemberState=Object.freeze({read,refresh});
+ root.addEventListener?.('vq:native-session-changed',event=>{
+  const cleared=event.detail?.reason==='cleared';
+  invalidate(cleared?'signed-out':'checking');
+  if(!cleared)schedule();
+ });
+ // These events only request verification; their payload is deliberately ignored.
+ root.addEventListener?.('vq:native-purchase-checked',fresh);
+ root.addEventListener?.('vq:native-purchase-result',fresh);
+ root.addEventListener?.('focus',()=>{if(visible())void refresh();});
+ root.addEventListener?.('online',fresh);
+ root.addEventListener?.('offline',()=>invalidate(session()?'unavailable':'signed-out'));
+ root.addEventListener?.('pagehide',()=>{pageActive=false;invalidate('checking');});
+ root.addEventListener?.('pageshow',event=>{pageActive=true;if(event.persisted)invalidate('checking');void refresh();});
+ let wasHidden=doc?.visibilityState==='hidden';
+ doc?.addEventListener?.('visibilitychange',()=>{
+  if(doc.visibilityState==='hidden'){wasHidden=true;invalidate('checking');return;}
+  if(wasHidden){wasHidden=false;invalidate('checking');void refresh();}
+ });
+ root.setInterval?.(()=>{if(visible())void refresh();},POLL);
+ if(doc?.readyState==='loading')doc.addEventListener('DOMContentLoaded',()=>{void refresh();},{once:true});
+ else void refresh();
+})(typeof window!=='undefined'?window:globalThis);

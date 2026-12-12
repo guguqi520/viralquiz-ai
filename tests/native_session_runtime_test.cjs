@@ -29,14 +29,15 @@ function vault(session=OLD){
  return {plugin,calls,hooks,read:()=>value?{...value}:null,replace(next){value=next?{...next}:null;revision='revision-'+(++sequence);}};
 }
 function fixture({store=vault(),platform='android',native=true,fetch=async()=>{throw Error('Unexpected fixture request');},legacy=OLD}={}){
- const values=new Map(legacy?[[KEY,JSON.stringify(legacy)],['unrelated-tab-value','kept']]:[]),requests=[],events=new Map(),documentEvents=new Map();
+ const values=new Map(legacy?[[KEY,JSON.stringify(legacy)],['unrelated-tab-value','kept']]:[]),requests=[],events=new Map(),documentEvents=new Map(),signals=[];
  const box={Capacitor:{getPlatform:()=>platform,isNativePlatform:()=>native,registerPlugin:name=>{assert.equal(name,'ViralQuizSession');return store.plugin;}},
+  CustomEvent:class{constructor(type,{detail}){this.type=type;this.detail=detail;}},dispatchEvent:event=>{signals.push(event);events.get(event.type)?.(event);},
   addEventListener:(name,handler)=>events.set(name,handler),document:{visibilityState:'visible',addEventListener:(name,handler)=>documentEvents.set(name,handler)},
   sessionStorage:{getItem:key=>values.get(key)??null,removeItem:key=>values.delete(key),setItem(){throw Error('Native credentials must not be written to WebView storage');}},
   localStorage:{getItem(){throw Error('No durable plaintext token reads');},setItem(){throw Error('No durable plaintext token writes');}},
   fetch:async(url,options)=>{requests.push({url,options});return fetch(url,options);},AbortController,setTimeout,clearTimeout};
  box.window=box;vm.createContext(box);vm.runInContext(source,box);
- return {box,api:box.VQNativeSession,store,values,requests,event:(name,detail)=>events.get(name)?.(detail),visibility(value){box.document.visibilityState=value;documentEvents.get('visibilitychange')?.();}};
+ return {box,api:box.VQNativeSession,store,values,requests,signals,event:(name,detail)=>events.get(name)?.(detail),visibility(value){box.document.visibilityState=value;documentEvents.get('visibilitychange')?.();}};
 }
 const plain=value=>value?JSON.parse(JSON.stringify(value)):value;
 
@@ -76,8 +77,21 @@ test('new sign-in waits for durable save before publishing the session',async()=
  const gate=deferred();store.hooks.save=()=>gate.promise;let done=false;
  const saving=f.api.save(NEXT).then(()=>{done=true;});await tick();
  assert.equal(done,false);assert.equal(f.api.read(),null);assert.equal(store.read(),null);
+ assert.equal(f.signals.some(event=>event.detail.reason==='saved'),false);
  gate.resolve();await saving;assert.deepEqual(plain(f.api.read()),NEXT);
  const reopened=fixture({store,legacy:null});await reopened.api.ready;assert.deepEqual(plain(reopened.api.read()),NEXT);
+});
+
+test('presentation lifecycle signals contain no credentials and clear synchronously before durable logout finishes',async()=>{
+ const f=fixture();await f.api.ready;await f.api.save(NEXT);
+ const gate=deferred();f.store.hooks.clear=()=>gate.promise;
+ const clearing=f.api.clear();assert.equal(f.api.read(),null);
+ assert.equal(f.signals.at(-1).detail.reason,'cleared');
+ gate.resolve();await clearing;
+ f.event('pageshow',{persisted:true});assert.equal(f.signals.at(-1).detail.reason,'invalidated');await f.api.ready;
+ assert.equal(f.signals.at(-1).detail.reason,'loaded');
+ for(const event of f.signals){assert.equal(event.type,'vq:native-session-changed');assert.deepEqual(Object.keys(event.detail),['reason']);}
+ assert.equal(JSON.stringify(f.signals).includes(OLD.token),false);assert.equal(JSON.stringify(f.signals).includes(NEXT.refresh),false);
 });
 
 test('concurrent consumers share one refresh and persist the rotated refresh token',async()=>{

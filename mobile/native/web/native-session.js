@@ -11,6 +11,8 @@
   typeof value.refresh==='string'&&value.refresh.length>=10&&value.refresh.length<=16384&&!/[\x00-\x20\x7f]/.test(value.refresh);
  const same=(a,b)=>!!a&&!!b&&a.token===b.token&&a.refresh===b.refresh;
  const read=()=>loaded&&current?{...current}:null;
+ // Presentation consumers receive lifecycle signals only, never credentials.
+ function changed(reason){if(typeof root.CustomEvent==='function')root.dispatchEvent?.(new root.CustomEvent('vq:native-session-changed',{detail:{reason}}));}
  const conflict=error=>error?.message==='session_conflict'||error?.code==='session_conflict';
  function forgetTab(){try{root.sessionStorage.removeItem(KEY);}catch{}}
  function serial(task){const result=queue.then(task,task);queue=result.catch(()=>{});return result;}
@@ -18,10 +20,10 @@
   if(!value||typeof value.revision!=='string'||!value.revision||value.revision.length>128||
      (value.session!==null&&!valid(value.session)))throw fail('session_storage_unavailable');
   if(serialEpoch!==epoch)return;
-  revision=value.revision;current=value.session?{token:value.session.token,refresh:value.session.refresh}:null;loaded=true;forgetTab();
+  revision=value.revision;current=value.session?{token:value.session.token,refresh:value.session.refresh}:null;loaded=true;forgetTab();changed('loaded');
  }
  async function reloadAfterConflict(){
-  const serialEpoch=++epoch;current=null;loaded=false;revision=null;
+  const serialEpoch=++epoch;current=null;loaded=false;revision=null;changed('invalidated');
   try{accept(await plugin.load(),serialEpoch);}catch{throw fail('session_storage_unavailable');}
   throw fail('session_changed',401);
  }
@@ -49,12 +51,12 @@
    catch(error){if(conflict(error))return reloadAfterConflict();throw fail('session_storage_unavailable');}
    if(serialEpoch!==epoch)throw fail('session_changed',401);
    if(typeof result?.revision!=='string'||!result.revision)throw fail('session_storage_unavailable');
-   current={token:value.token,refresh:value.refresh};revision=result.revision;loaded=true;forgetTab();
+   current={token:value.token,refresh:value.refresh};revision=result.revision;loaded=true;forgetTab();changed('saved');
    return read();
   });
  }
  function clear(){
-  const serialEpoch=++epoch;current=null;forgetTab();
+  const serialEpoch=++epoch;current=null;forgetTab();changed('cleared');
   return serial(async()=>{
    let result;try{result=await plugin.clear();}catch{loaded=false;throw fail('session_storage_unavailable');}
    if(typeof result?.revision!=='string'||!result.revision){loaded=false;throw fail('session_storage_unavailable');}
@@ -70,7 +72,7 @@
    catch(error){if(conflict(error))return reloadAfterConflict();throw fail('session_storage_unavailable');}
    if(serialEpoch!==epoch)return false;
    if(typeof result?.revision!=='string'||!result.revision)throw fail('session_storage_unavailable');
-   epoch++;current=null;revision=result.revision;loaded=true;forgetTab();return true;
+   epoch++;current=null;revision=result.revision;loaded=true;forgetTab();changed('cleared');return true;
   });
  }
  async function refresh(expected){
@@ -103,7 +105,7 @@
  function resume(){
   // A retained document must not reuse its mirror after another page signed
   // out or changed accounts. This listener loads before consumer handlers.
-  epoch++;current=null;loaded=false;revision=null;loading=null;
+  epoch++;current=null;loaded=false;revision=null;loading=null;changed('invalidated');
   void ready().catch(()=>{});
  }
  root.addEventListener?.('pageshow',event=>{if(event.persisted)resume();});

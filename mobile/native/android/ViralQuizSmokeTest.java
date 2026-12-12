@@ -33,7 +33,8 @@ import org.junit.runner.RunWith;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-/** Runs against the packaged app in Android, with no login, payment or fake entitlement. */
+/** Runs against the packaged app in Android, without login, payments or member access.
+ * The member-shell test supplies presentation status only; it never creates a session. */
 @RunWith(AndroidJUnit4.class)
 public class ViralQuizSmokeTest {
     private static final String[] LOCALES = {"en", "zh-CN", "es", "pt-BR", "ja", "de", "fr"};
@@ -349,6 +350,114 @@ public class ViralQuizSmokeTest {
             instrumentation.sendPointerSync(up);
         } finally { down.recycle(); up.recycle(); }
         instrumentation.waitForIdleSync();
+    }
+
+    private void memberPresentationFixture(String status) throws Exception {
+        // This replaces only the read-only presentation adapter in this isolated
+        // test WebView. No token, account, receipt or server permission is created.
+        String value = JSONObject.quote(status);
+        assertEquals("true", evaluate("(function(){var status=" + value + ";" +
+            "window.VQNativeMemberState=Object.freeze({read:function(){return {status:status};}," +
+            "refresh:function(){return Promise.resolve({status:status});}});" +
+            "window.dispatchEvent(new CustomEvent('vq:member-state',{detail:{status:status}}));" +
+            "return VQNative.session()===null;})()"));
+        assertEventually("document.body.dataset.nativeMember===" + value);
+        awaitVisualFrame();
+    }
+
+    private void assertMemberPresentationTabs(String active, String locale) throws Exception {
+        assertEquals("true", evaluate("(function(){var tabs=Array.from(document.querySelectorAll('#native-tabbar [data-native-tab]'));" +
+            "var paths={home:'/index.html',premium:'/premium-library.html',training:'/premium-curriculum.html',account:'/member-login.html'};" +
+            "var labels={home:'home',premium:'memberTabChallenges',training:'memberTabTraining',account:'account'};" +
+            "return tabs.length===4 && tabs.every(function(tab){var key=tab.dataset.nativeTab,url=new URL(tab.href),r=tab.getBoundingClientRect();" +
+            "return url.origin===location.origin && url.pathname===paths[key] && url.searchParams.get('lang')==='" + locale + "' && " +
+            "tab.querySelector('span').textContent===VQLocale.message('nativeShell.'+labels[key]) && " +
+            "r.width>=44 && r.height>=44 && r.left>=0 && r.right<=innerWidth+1;}) && " +
+            "tabs.filter(function(tab){return tab.getAttribute('aria-current')==='page';}).length===1 && " +
+            "document.querySelector('#native-tabbar [data-native-tab=\"" + active + "\"]').getAttribute('aria-current')==='page';})()"));
+        assertEquals("true", evaluate("VQNative.session()===null && document.documentElement.scrollWidth<=document.documentElement.clientWidth"));
+    }
+
+    @Test public void memberPresentationProvidesDirectRoutesAndResetsWithoutGrantingAccess() throws Exception {
+        for (String locale : LOCALES) {
+            openPage("index.html", locale,
+                "document.body.dataset.nativeScreen==='home' && window.VQNativeMemberState?.read().status==='signed-out'");
+            memberPresentationFixture("active");
+            assertMemberPresentationTabs("home", locale);
+            assertEquals("true", evaluate("(function(){var hub=document.querySelector('#native-member-hub'),status=document.querySelector('#native-member-status');" +
+                "if(!hub?.getClientRects().length || !status?.getClientRects().length || !document.body.classList.contains('native-member'))return false;" +
+                "return [['#native-member-challenges','/premium-library.html'],['#native-member-training','/premium-curriculum.html']].every(function(pair){" +
+                "var a=document.querySelector(pair[0]);if(!a?.getClientRects().length || !a.textContent.trim())return false;var url=new URL(a.href);" +
+                "return url.origin===location.origin && url.pathname===pair[1] && url.searchParams.get('lang')==='" + locale + "';});})()"));
+            if ("en".equals(locale) || "zh-CN".equals(locale)) {
+                capture("member-home-" + locale + "-presentation-only.png");
+            }
+            // A UI event is not evidence of a completed purchase. Reading the
+            // presentation adapter prevents an arbitrary event from painting it.
+            memberPresentationFixture("free");
+            assertNativeTabs("home", locale);
+            assertEquals("true", evaluate("(function(){window.dispatchEvent(new CustomEvent('vq:member-state',{detail:{status:'active'}}));" +
+                "return !document.body.classList.contains('native-member') && document.body.dataset.nativeMember==='free' && " +
+                "!document.querySelector('#native-member-hub')?.getClientRects().length && !!document.querySelector('#hero-daily-play')?.getClientRects().length;})()"));
+            for (String uncertain : new String[]{"checking", "unavailable"}) {
+                memberPresentationFixture(uncertain);
+                assertEquals("true", evaluate("(function(){var strip=document.querySelector('#native-member-status'),premium=document.querySelector('#native-tabbar [data-native-tab=premium]');" +
+                    "return !document.body.classList.contains('native-member') && strip?.getClientRects().length>0 && " +
+                    "document.querySelectorAll('#native-tabbar a').length===3 && new URL(premium.href).pathname==='/premium-library.html' && " +
+                    "VQNative.session()===null && document.documentElement.scrollWidth<=document.documentElement.clientWidth;})()"));
+            }
+            memberPresentationFixture("active");
+            memberPresentationFixture("signed-out");
+            assertNativeTabs("home", locale);
+            assertEquals("true", evaluate("!document.body.classList.contains('native-member') && !document.querySelector('#native-member-status')?.getClientRects().length"));
+        }
+        // Use the real Android touch path for the direct member question tab.
+        // Its destination still has no session and cannot authorize content.
+        openPage("index.html", "en", "window.VQNativeMemberState?.read().status==='signed-out'");
+        memberPresentationFixture("active");
+        tapVisible("#native-tabbar [data-native-tab='premium']");
+        assertEventually("location.pathname==='/member-login.html' && document.documentElement.lang==='en' && VQNative.session()===null && " +
+            "new URL(new URLSearchParams(location.search).get('next'),location.origin+'/').pathname==='/premium-library.html'");
+    }
+
+    @Test public void memberPresentationKeepsAccountActionsVisibleAndReplacesPlanUpsell() throws Exception {
+        for (String locale : new String[]{"en", "zh-CN"}) {
+            openPage("member-login.html", locale, "window.VQNativeMemberState?.read().status==='signed-out' && !!document.querySelector('#account')");
+            // DOM-only account fixture lets the real layout be checked. Login
+            // handlers are not invoked and the native credential store is empty.
+            assertEquals("true", evaluate("(function(){document.querySelector('#request').classList.add('hidden');" +
+                "document.querySelector('#account').classList.remove('hidden');return VQNative.session()===null;})()"));
+            memberPresentationFixture("active");
+            assertMemberPresentationTabs("account", locale);
+            assertEquals("true", evaluate("(function(){var actions=document.querySelector('#native-account-member-actions');" +
+                "if(!actions?.getClientRects().length || actions.closest('details'))return false;" +
+                "return ['/premium-library.html','/premium-curriculum.html'].every(function(path){return Array.from(actions.querySelectorAll('a')).some(function(a){" +
+                "return new URL(a.href).pathname===path && a.getClientRects().length>0 && !a.closest('details:not([open])');});});})()"));
+            // A late legacy account response must not replace verified or
+            // uncertain shared presentation with an incorrect expired label.
+            evaluate("document.querySelector('#membership-status').textContent='Not active';" +
+                "document.querySelector('#membership-note').textContent='Legacy status write';true");
+            assertEventually("document.querySelector('#membership-status').textContent===VQLocale.message('nativeShell.memberStatus') && " +
+                "document.querySelector('#membership-note').textContent===VQLocale.message('nativeShell.memberHomeNote')");
+            for (String uncertain : new String[]{"checking", "unavailable"}) {
+                memberPresentationFixture(uncertain);
+                String key = "checking".equals(uncertain) ? "memberChecking" : "memberUnavailable";
+                assertEquals("true", evaluate("!document.querySelector('#native-account-member-actions')?.getClientRects().length && " +
+                    "document.querySelector('#membership-note').textContent===VQLocale.message('nativeShell." + key + "') && VQNative.session()===null"));
+            }
+            memberPresentationFixture("signed-out");
+            assertEquals("true", evaluate("!document.body.classList.contains('native-member') && !document.querySelector('#native-account-member-actions')?.getClientRects().length && VQNative.session()===null"));
+
+            openPage("plans.html", locale, "window.VQNativeMemberState?.read().status==='signed-out'");
+            for (String status : new String[]{"active", "checking", "unavailable"}) {
+                memberPresentationFixture(status);
+                assertEquals("true", evaluate("(function(){return ['.native-plan-heading','.native-benefits','#native-plan-preview','#native-offer-section'].every(function(selector){" +
+                    "return !document.querySelector(selector)?.getClientRects().length;}) && VQNative.session()===null && " +
+                    "document.documentElement.scrollWidth<=document.documentElement.clientWidth;})()"));
+            }
+            memberPresentationFixture("free");
+            assertEquals("true", evaluate("!!document.querySelector('.native-plan-heading')?.getClientRects().length && VQNative.session()===null"));
+        }
     }
 
     @Test public void compactTabsNavigateRealPagesAndPreserveLanguageWithoutSigningIn() throws Exception {

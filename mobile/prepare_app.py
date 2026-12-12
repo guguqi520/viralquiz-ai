@@ -90,6 +90,9 @@ def inject_native_shell(source: str, filename: str) -> str:
     if count != 1:
         raise RuntimeError("Native shell body anchor changed: " + filename)
     source = replace_once(source, '</head>', '<script src="native-shell-copy.js"></script></head>', filename+' shell copy')
+    source = replace_once(source, '<script defer src="native-runtime.js"></script>',
+                          '<script defer src="native-runtime.js"></script>'
+                          '<script defer src="native-member-state.js"></script>', filename+' member state')
     return replace_once(source, '</body>', '<script defer src="native-shell.js"></script></body>', filename+' shell runtime')
 
 
@@ -152,7 +155,7 @@ def prepare(destination: Path | None = None, *, native_shell: bool = True) -> di
     for filename in ("native-app.css", "native-plans.css", "native-messages.js", "native-privacy.js", "native-billing.js", "native-runtime.js", "native-plans.js", "native-login.js", "native-membership.js", "native-public-data.js", "native-session.js"):
         shutil.copy2(NATIVE/filename, destination/filename)
     if native_shell:
-        for filename in ("native-shell-copy.js", "native-shell.js"):
+        for filename in ("native-shell-copy.js", "native-member-state.js", "native-shell.js"):
             shutil.copy2(NATIVE/filename, destination/filename)
     # Only reviewed public JSON has a live source; no remote JS is loaded.
     ai = destination/"ai.js"

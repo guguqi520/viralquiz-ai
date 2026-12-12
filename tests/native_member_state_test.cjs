@@ -1,0 +1,201 @@
+'use strict';
+// Synthetic sessions and responses only. No account, purchase or backend state.
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const source=fs.readFileSync(require.resolve('../mobile/native/web/native-member-state.js'),'utf8');
+const OLD=Object.freeze({token:'old.jwt.signature',refresh:'old-refresh-fixture'});
+const NEXT=Object.freeze({token:'next.jwt.signature',refresh:'next-refresh-fixture'});
+const OTHER=Object.freeze({token:'other.jwt.signature',refresh:'other-refresh-fixture'});
+const copy=value=>value?{...value}:null;
+const response=(status,data={})=>({ok:status>=200&&status<300,status,json:async()=>data});
+const allowed=()=>response(200,{ok:true,question_ids:['gq-synthetic-fixture'],count:1});
+const denied=()=>response(403,{ok:false,reason:'entitlement_not_available'});
+const deferred=()=>{let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b;});return {promise,resolve,reject};};
+const tick=async()=>{for(let i=0;i<80;i++)await Promise.resolve();};
+function fixture({initial=OLD,native=true,account=false,accountHidden=false,ready=async()=>{},fetch=async()=>allowed(),renew,accountRenew,ensure,premiumRenew,training=false}={}){
+ let stored=copy(initial),clock=1000,sequence=0,hidden=accountHidden;
+ const events=new Map(),documentEvents=new Map(),sent=[],requests=[],renewals=[],timeouts=new Map(),intervals=new Map();
+ const add=(collection,type,listener)=>{if(!collection.has(type))collection.set(type,[]);collection.get(type).push(listener);};
+ const accountNode={classList:{contains:name=>name==='hidden'&&hidden}};
+ const box={
+  Date:class extends Date{static now(){return clock;}},AbortController,
+  CustomEvent:class{constructor(type,options={}){this.type=type;this.detail=options.detail;}},
+  document:{readyState:'complete',visibilityState:'visible',getElementById:id=>account&&id==='account'?accountNode:null,
+   addEventListener:(type,listener)=>add(documentEvents,type,listener)},
+  navigator:{onLine:true},VQLocale:{get:()=> 'ja'},
+  addEventListener:(type,listener)=>add(events,type,listener),
+  dispatchEvent(event){sent.push(event);for(const listener of events.get(event.type)||[])listener(event);},
+  setTimeout:(fn,ms)=>{const id=++sequence;timeouts.set(id,{fn,ms});return id;},clearTimeout:id=>timeouts.delete(id),
+  setInterval:(fn,ms)=>{const id=++sequence;intervals.set(id,{fn,ms});return id;},
+  sessionStorage:{getItem:()=>stored?JSON.stringify(stored):null,setItem(){throw Error('Member presentation must not persist credentials or entitlements');},removeItem(){throw Error('Member presentation must not mutate auth storage');}},
+  localStorage:{getItem(){throw Error('No persistent membership cache');},setItem(){throw Error('No persistent membership cache');}},
+  VQNative:{session:()=>copy(stored)},
+  fetch:async(url,options)=>{requests.push({url,options});return fetch(url,options,requests.length);},
+ };
+ box.window=box;
+ const event=(type,detail={})=>box.dispatchEvent({type,...detail});
+ const setSession=(value,reason)=>{stored=copy(value);if(reason)event('vq:native-session-changed',{detail:{reason}});};
+ if(native)box.VQNativeSession={get ready(){return ready();},read:()=>copy(stored),refresh:async expected=>{
+  renewals.push(copy(expected));
+  if(renew)return renew({expected,setSession});
+  setSession(NEXT,'saved');return NEXT.token;
+ }};
+ if(accountRenew)box.renewSession=()=>accountRenew({setSession});
+ if(premiumRenew)box.renewMemberSession=()=>premiumRenew({setSession});
+ if(training)box.VQTrainingAPI={request:async()=>{throw Error('Presentation must not trigger training actions');}};
+ if(ensure)box.VQPlayer={ensure:()=>ensure({setSession})};
+ vm.createContext(box);vm.runInContext(source,box);
+ return {box,api:box.VQNativeMemberState,sent,requests,renewals,event,setSession,timeouts,intervals,
+  status:()=>box.VQNativeMemberState.read().status,stored:()=>copy(stored),setAccountVisible:()=>{hidden=false;},
+  advance:ms=>{clock+=ms;},poll:()=>{for(const timer of intervals.values())timer.fn();},
+  visibility(value){box.document.visibilityState=value;for(const listener of documentEvents.get('visibilitychange')||[])listener();}};
+}
+
+test('active presentation requires a fresh successful protected read and exposes status only',async()=>{
+ const gate=deferred(),f=fixture({fetch:()=>gate.promise});
+ const a=f.api.refresh(),b=f.api.refresh();assert.equal(a,b);await tick();
+ assert.equal(f.status(),'checking');assert.equal(f.requests.length,1);
+ const request=f.requests[0];assert.ok(request.url.endsWith('/functions/v1/general-premium-game'));
+ assert.deepEqual(JSON.parse(request.options.body),{action:'list',locale:'en'});
+ assert.equal(request.options.headers.Authorization,'Bearer '+OLD.token);
+ assert.equal(request.options.cache,'no-store');assert.equal(request.options.credentials,'omit');
+ gate.resolve(allowed());await a;assert.equal(f.status(),'active');
+ assert.deepEqual(Object.keys(f.api.read()),['status']);
+ for(const event of f.sent.filter(item=>item.type==='vq:member-state'))assert.deepEqual(Object.keys(event.detail),['status']);
+ assert.equal(JSON.stringify(f.sent).includes(OLD.token),false);assert.deepEqual(f.stored(),OLD);
+});
+
+test('only explicit entitlement denial is free; publication, transport and malformed success remain unavailable',async()=>{
+ const cases=[
+  [403,{ok:false,reason:'entitlement_not_available'},'free'],
+  [403,{ok:false,reason:'content_not_available'},'unavailable'],
+  [403,{ok:false,reason:'locale_not_available'},'unavailable'],
+  [403,{ok:true},'unavailable'],[200,{ok:'true'},'unavailable'],
+  [200,{ok:false,reason:'entitlement_not_available'},'unavailable'],
+  [503,{ok:true},'unavailable'],[200,null,'unavailable'],[429,{ok:false},'unavailable'],
+ ];
+ for(const [status,data,expected] of cases){
+  const f=fixture({fetch:async()=>response(status,data)});await f.api.refresh();
+  assert.equal(f.status(),expected,JSON.stringify({status,data}));assert.deepEqual(f.stored(),OLD);
+ }
+});
+
+test('native restoration completes before reading a session; an unavailable vault is not a free account',async()=>{
+ const gate=deferred(),f=fixture({ready:()=>gate.promise});await tick();
+ assert.equal(f.status(),'checking');assert.equal(f.requests.length,0);
+ gate.resolve();await f.api.refresh();assert.equal(f.status(),'active');
+ const failed=fixture({ready:async()=>{throw Error('session_storage_unavailable');}});
+ await failed.api.refresh();assert.equal(failed.status(),'unavailable');assert.equal(failed.requests.length,0);
+});
+
+test('signed-out presentation makes no protected request and cannot be activated by a purchase event',async()=>{
+ const f=fixture({initial:null});await f.api.refresh();assert.equal(f.status(),'signed-out');
+ f.event('vq:native-purchase-result',{detail:{active:true,entitlementGranted:true,verifiedRequests:10}});await tick();
+ assert.equal(f.status(),'signed-out');assert.equal(f.requests.length,0);
+ const signedIn=fixture({fetch:async()=>denied()});await signedIn.api.refresh();
+ signedIn.event('vq:native-purchase-checked',{detail:{active:true}});await tick();
+ assert.equal(signedIn.status(),'free');assert.equal(signedIn.requests.length,2);
+ assert.equal(signedIn.sent.some(event=>event.type==='vq:member-state'&&event.detail.status==='active'),false);
+});
+
+test('local logout invalidates pending success immediately and a late response cannot resurrect member UI',async()=>{
+ const gate=deferred(),f=fixture({fetch:()=>gate.promise});await tick();
+ f.setSession(null,'cleared');assert.equal(f.status(),'signed-out');
+ gate.resolve(allowed());await tick();assert.equal(f.status(),'signed-out');
+ assert.equal(f.sent.some(event=>event.type==='vq:member-state'&&event.detail.status==='active'),false);
+});
+
+test('an account switch discards the former owner response even when no lifecycle signal was delivered',async()=>{
+ const gate=deferred(),f=fixture({fetch:async(url,options)=>options.headers.Authorization==='Bearer '+OLD.token?gate.promise:denied()});
+ await tick();f.setSession(OTHER);gate.resolve(allowed());await tick();
+ assert.equal(f.status(),'free');assert.equal(f.requests.length,2);
+ assert.equal(f.requests[1].options.headers.Authorization,'Bearer '+OTHER.token);
+ assert.equal(f.sent.some(event=>event.type==='vq:member-state'&&event.detail.status==='active'),false);
+});
+
+test('a new saved identity loses the former member theme before its own protected read completes',async()=>{
+ const gate=deferred(),f=fixture({fetch:async(url,options)=>options.headers.Authorization==='Bearer '+OTHER.token?gate.promise:allowed()});
+ await f.api.refresh();assert.equal(f.status(),'active');
+ f.setSession(OTHER,'saved');assert.equal(f.status(),'checking');await tick();
+ gate.resolve(denied());await tick();assert.equal(f.status(),'free');
+});
+
+test('routine visible refresh retains a fresh active theme while pending then applies confirmed expiry',async()=>{
+ const gate=deferred(),f=fixture({fetch:async(url,options,count)=>count===1?allowed():gate.promise});
+ await f.api.refresh();f.advance(30000);f.poll();await tick();
+ assert.equal(f.status(),'active');assert.equal(f.requests.length,2);
+ gate.resolve(denied());await tick();assert.equal(f.status(),'free');
+});
+
+test('an active claim expires within its freshness bound even if an earlier refresh never returns',async()=>{
+ const gate=deferred(),f=fixture({fetch:async(url,options,count)=>count===1?allowed():count===2?gate.promise:response(503,{ok:false})});
+ await f.api.refresh();f.advance(30000);f.poll();await tick();assert.equal(f.status(),'active');
+ f.advance(30001);assert.equal(f.status(),'checking');await tick();assert.equal(f.status(),'unavailable');
+ gate.resolve(allowed());await tick();assert.equal(f.status(),'unavailable');
+});
+
+test('offline and timed-out reads never report expiry or erase the renewable session',async()=>{
+ const f=fixture();await f.api.refresh();f.box.navigator.onLine=false;f.event('offline');
+ assert.equal(f.status(),'unavailable');assert.deepEqual(f.stored(),OLD);
+ f.box.navigator.onLine=true;f.event('online');await tick();assert.equal(f.status(),'active');
+ const timed=fixture({fetch:(url,options)=>new Promise((resolve,reject)=>options.signal.addEventListener('abort',()=>reject(Error('fixture_timeout'))))});
+ await tick();for(const timer of [...timed.timeouts.values()])timer.fn();await tick();
+ assert.equal(timed.status(),'unavailable');assert.deepEqual(timed.stored(),OLD);
+});
+
+test('retained pages and foreground restoration discard old presentation before checking the latest identity',async()=>{
+ const f=fixture({fetch:async(url,options)=>options.headers.Authorization==='Bearer '+OLD.token?allowed():denied()});
+ await f.api.refresh();f.event('pagehide');assert.equal(f.status(),'checking');
+ f.setSession(OTHER);f.poll();await tick();assert.equal(f.requests.length,1);
+ f.event('pageshow',{persisted:true});assert.equal(f.status(),'checking');await tick();assert.equal(f.status(),'free');
+ f.visibility('hidden');f.setSession(OLD);f.visibility('visible');assert.equal(f.status(),'checking');await tick();assert.equal(f.status(),'active');
+});
+
+test('a 401 uses the shared native refresh and only a new protected read can make the rotated session active',async()=>{
+ const f=fixture({fetch:async(url,options)=>options.headers.Authorization==='Bearer '+OLD.token?response(401,{ok:false}):allowed()});
+ await f.api.refresh();await tick();assert.equal(f.status(),'active');
+ assert.deepEqual(f.renewals,[OLD]);assert.equal(f.requests.length,2);
+ assert.equal(f.requests[1].options.headers.Authorization,'Bearer '+NEXT.token);
+ assert.ok(f.requests.every(request=>request.url.endsWith('/functions/v1/general-premium-game')));
+});
+
+test('account restore owns initial authentication and its existing refresh coordinator owns later renewal',async()=>{
+ let accountRenewals=0;
+ const f=fixture({account:true,accountHidden:true,
+  renew:async()=>{throw Error('Account must own its authGeneration');},
+  accountRenew:async({setSession})=>{accountRenewals++;setSession(NEXT,'saved');return NEXT.token;},
+  fetch:async(url,options)=>options.headers.Authorization==='Bearer '+OLD.token?response(401,{ok:false}):allowed()});
+ await f.api.refresh();assert.equal(f.status(),'checking');assert.equal(f.requests.length,0);
+ f.setAccountVisible();await f.api.refresh();await tick();
+ assert.equal(f.status(),'active');assert.equal(accountRenewals,1);assert.equal(f.renewals.length,0);
+});
+
+test('tab-scoped iOS reuses the player auth coordinator without treating sign-in as membership',async()=>{
+ let ensured=0;
+ const f=fixture({native:false,ensure:async({setSession})=>{ensured++;setSession(NEXT);return true;},
+  fetch:async(url,options)=>options.headers.Authorization==='Bearer '+OLD.token?response(401,{ok:false}):denied()});
+ await f.api.refresh();assert.equal(f.status(),'free');assert.equal(ensured,1);assert.equal(f.requests.length,2);
+ const noRotation=fixture({native:false,ensure:async()=>true,fetch:async()=>response(401,{ok:false})});
+ await noRotation.api.refresh();assert.equal(noRotation.status(),'unavailable');
+});
+
+test('iOS Premium reuses its content coordinator and iOS training never starts a competing token refresh',async()=>{
+ let premiumRenewals=0,playerRenewals=0;
+ const f=fixture({native:false,premiumRenew:async({setSession})=>{premiumRenewals++;setSession(NEXT);return NEXT.token;},
+  ensure:async()=>{playerRenewals++;throw Error('Wrong account coordinator');},
+  fetch:async(url,options)=>options.headers.Authorization==='Bearer '+OLD.token?response(401,{ok:false}):allowed()});
+ await f.api.refresh();assert.equal(f.status(),'active');assert.equal(premiumRenewals,1);assert.equal(playerRenewals,0);
+ const training=fixture({native:false,training:true,ensure:async()=>{playerRenewals++;throw Error('Racing training refresh');},
+  fetch:async(url,options)=>options.headers.Authorization==='Bearer '+OLD.token?response(401,{ok:false}):allowed()});
+ await training.api.refresh();assert.equal(training.status(),'unavailable');assert.equal(playerRenewals,0);
+ assert.equal(training.requests.length,1);assert.deepEqual(training.stored(),OLD);
+ // The training reader may rotate its own session. The next presentation check
+ // uses that session and still waits for an independent entitlement response.
+ training.setSession(NEXT);await training.api.refresh();assert.equal(training.status(),'active');
+});
+
+test('purchase completion starts a fresh check and cannot reuse a request begun before that event',async()=>{
+ const gate=deferred(),f=fixture({fetch:async(url,options,count)=>count===1?gate.promise:denied()});await tick();
+ f.event('vq:native-purchase-result',{detail:{active:true}});await tick();
+ assert.equal(f.requests.length,2);assert.equal(f.status(),'free');
+ gate.resolve(allowed());await tick();assert.equal(f.status(),'free');
+});

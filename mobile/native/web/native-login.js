@@ -36,9 +36,18 @@
  };
  window.addEventListener('vq:native-purchase-checked',()=>{if(token)void refreshMembership();});
  const account=document.getElementById('account');
- if(account&&typeof MutationObserver==='function')new MutationObserver(()=>{if(!account.classList.contains('hidden'))void native.refreshOwned();}).observe(account,{attributes:true,attributeFilter:['class']});
+ if(account&&typeof MutationObserver==='function')new MutationObserver(()=>{
+  if(!account.classList.contains('hidden')){void native.refreshOwned();void window.VQNativeMemberState?.refresh();}
+ }).observe(account,{attributes:true,attributeFilter:['class']});
+ // Also invalidate tab-scoped iOS presentation synchronously on local sign-out.
+ const logout=document.getElementById('logout');
+ if(logout){const signOut=logout.onclick;logout.onclick=event=>{
+  const operation=signOut?.call(logout,event);
+  window.dispatchEvent(new CustomEvent('vq:native-session-changed',{detail:{reason:'cleared'}}));
+  return operation;
+ };}
  document.getElementById('refresh-membership').onclick=async()=>{
   if(!token)return;const button=document.getElementById('refresh-membership');button.disabled=true;
-  try{await native.controller?.restore();}catch{}finally{await refreshMembership();}
+  try{await native.controller?.restore();}catch{}finally{await refreshMembership();await window.VQNativeMemberState?.refresh();}
  };
 })();
