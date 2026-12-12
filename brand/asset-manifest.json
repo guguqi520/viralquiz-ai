@@ -1,0 +1,32 @@
+{
+  "brand": "ViralQuiz AI",
+  "design": "Puzzle Q",
+  "source": "brand/viralquiz-mark-master.png",
+  "background": "#17213b",
+  "files": {
+    "brand/viralquiz-mark-master.png": {
+      "sha256": "c4893d23b70b4d06ab918c6ded206a750f7cb3b199f0e3263aaa9f04b7bc7ef1",
+      "bytes": 611758
+    },
+    "brand-mark-192.png": {
+      "sha256": "5460577177b685106529eb3b076bc37f8a0831ff3525efe4439eb92e25ec6bb5",
+      "bytes": 27837
+    },
+    "app-icon-192.png": {
+      "sha256": "54ea586991fa5a4019c9af4e6998dbab728f5175fb8c660ec0e19e92fcfe7846",
+      "bytes": 21557
+    },
+    "app-icon-512.png": {
+      "sha256": "5376bf6f541c60e501e5f451d0c180e3c6d6f12133c9a982c8eb2d6cd91157ad",
+      "bytes": 99842
+    },
+    "app-icon.svg": {
+      "sha256": "9fc98eca0ea6595151aced2e46150344d78f108ef8d53bd1f9798867b6780b7c",
+      "bytes": 133382
+    },
+    "mobile/native/ios/assets/AppIcon-1024.png": {
+      "sha256": "4a356beb0baa3cdd1a97bde6ee2439144b8a726db1fd5c767b0aa780345cfd81",
+      "bytes": 314223
+    }
+  }
+}

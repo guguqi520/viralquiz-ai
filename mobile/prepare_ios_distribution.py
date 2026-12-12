@@ -6,23 +6,19 @@ native bridge. The simulator observer is deliberately never installed here.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 from pathlib import Path
 import plistlib
 import re
-import shutil
-import struct
-import zlib
 
+import brand_assets
+from brand_assets import ICON, ICON_SOURCE, PROVENANCE, file_sha, opaque_icon, reviewed_icon
 import install_storekit
 import prepare_ios
 
 ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parent
 BUNDLE_ID = "com.playviralquiz.mobile"
-ICON = ROOT / "native/ios/assets/AppIcon-1024.png"
-PROVENANCE = ROOT / "native/ios/assets/AppIcon-provenance.json"
 STATUS = "IOS_UNSIGNED_DEVICE_ARCHIVE_PREPARATION_GATED"
 SMOKE_MARKERS = ("VQSimulatorSmoke", "VQ_SIMULATOR_SMOKE", "ios-simulator-smoke.json",
                  "BEGIN VQ SIMULATOR PUBLIC SMOKE")
@@ -44,50 +40,6 @@ def release_numbers(version: str, build_number: str) -> tuple[str, str]:
     if not isinstance(build_number, str) or not re.fullmatch(r"[1-9][0-9]{0,3}", build_number):
         raise ValueError("Build number must be a positive integer from 1 to 9999")
     return version, build_number
-
-
-def file_sha(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def opaque_icon(path: Path) -> dict:
-    raw = path.read_bytes()
-    if raw[:8] != b"\x89PNG\r\n\x1a\n":
-        raise ValueError("App icon is not a PNG")
-    offset, chunks = 8, []
-    while offset < len(raw):
-        if offset + 12 > len(raw):
-            raise ValueError("Truncated app icon")
-        size = struct.unpack(">I", raw[offset:offset + 4])[0]
-        end = offset + 12 + size
-        if end > len(raw):
-            raise ValueError("Truncated app icon chunk")
-        kind, payload = raw[offset + 4:offset + 8], raw[offset + 8:offset + 8 + size]
-        expected = struct.unpack(">I", raw[offset + 8 + size:end])[0]
-        if zlib.crc32(kind + payload) & 0xffffffff != expected:
-            raise ValueError("Invalid app icon chunk checksum")
-        chunks.append((kind, payload))
-        offset = end
-        if kind == b"IEND":
-            break
-    if offset != len(raw) or not chunks or chunks[0][0] != b"IHDR" or chunks[-1] != (b"IEND", b""):
-        raise ValueError("Invalid app icon structure")
-    width, height, depth, colour, compression, filtering, interlace = struct.unpack(">IIBBBBB", chunks[0][1])
-    if (width, height, depth, colour, compression, filtering, interlace) != (1024, 1024, 8, 2, 0, 0, 0):
-        raise ValueError("App icon must be a 1024-square, opaque RGB PNG")
-    if any(kind == b"tRNS" for kind, _ in chunks) or not any(kind == b"IDAT" for kind, _ in chunks):
-        raise ValueError("App icon cannot have transparency or missing image data")
-    return {"width": width, "height": height, "alpha": False, "sha256": file_sha(path)}
-
-
-def reviewed_icon() -> dict:
-    provenance = json.loads(PROVENANCE.read_text())
-    icon = opaque_icon(ICON)
-    if (provenance.get("source") != "app-icon.svg" or
-            provenance.get("source_sha256") != file_sha(REPO / "app-icon.svg") or
-            provenance.get("output_sha256") != icon["sha256"]):
-        raise ValueError("Canonical brand source or exported icon changed; review a fresh export")
-    return icon
 
 
 def prepare(destination: Path, version: str, build_number: str) -> dict:
@@ -140,10 +92,7 @@ def configure(ios: Path, version: str, build_number: str) -> dict:
     if (not isinstance(ats, dict) or ats.get("NSAllowsArbitraryLoads") is True or
             ats.get("NSAllowsArbitraryLoadsInWebContent") is True or ats.get("NSExceptionDomains")):
         raise ValueError("Unexpected transport-security exceptions")
-    icon_set = app / "Assets.xcassets/AppIcon.appiconset"
-    if (icon_set.is_symlink() or not icon_set.resolve().is_relative_to(app.resolve()) or
-            (icon_set / ICON.name).is_symlink() or (icon_set / "Contents.json").is_symlink()):
-        raise ValueError("App icon asset directory must be local")
+    brand_assets.icon_destination(ios)
     # All guards above run before mutating the fresh generated target.
     install_storekit.apply(ios)
     settings["loggingBehavior"] = "none"
@@ -156,12 +105,7 @@ def configure(ios: Path, version: str, build_number: str) -> dict:
                 CFBundleLocalizations=list(prepare_ios.LOCALES), UIFileSharingEnabled=False)
     # Export-compliance and privacy declarations are not invented here.
     paths[1].write_bytes(plistlib.dumps(info, sort_keys=False))
-    icon_set.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(ICON, icon_set / ICON.name)
-    (icon_set / "Contents.json").write_text(json.dumps({
-        "images": [{"filename": ICON.name, "idiom": "universal", "platform": "ios", "size": "1024x1024"}],
-        "info": {"author": "xcode", "version": 1},
-    }, indent=2) + "\n")
+    brand_assets.install_icon(ios)
     result = {"status": "unsigned_device_project_prepared", "source_commit": metadata["source_commit"],
               "bundle_identifier": BUNDLE_ID, "version": version, "build_number": build_number,
               "device_family": [1, 2], "icon": icon,

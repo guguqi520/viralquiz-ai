@@ -148,11 +148,20 @@ for(const value of ['https://localhost/index.html','capacitor://other/index.html
             result = install_ios_preview.apply(ios)
             self.assertFalse(result["purchases_enabled"])
             self.assertFalse(result["signing_configured"])
+            icon_set = app / "Assets.xcassets/AppIcon.appiconset"
+            icon = icon_set / "AppIcon-1024.png"
+            expected_icon = install_ios_preview.brand_assets.reviewed_icon()
+            self.assertEqual(install_ios_preview.brand_assets.opaque_icon(icon), expected_icon)
+            self.assertEqual(result["app_icon_sha256"], expected_icon["sha256"])
+            self.assertEqual(json.loads((icon_set / "Contents.json").read_text())["images"], [
+                {"filename": icon.name, "idiom": "universal", "platform": "ios", "size": "1024x1024"},
+            ])
             before = view.read_text()
             wrapper = (app / "App.swift").read_text()
             install_ios_preview.apply(ios)
             self.assertEqual(view.read_text(), before)
             self.assertEqual((app / "App.swift").read_text(), wrapper)
+            self.assertEqual(install_ios_preview.brand_assets.opaque_icon(icon), expected_icon)
             self.assertIn("#if DEBUG && targetEnvironment(simulator)", before)
             self.assertIn('"VQ_SIMULATOR_SMOKE"', before)
             self.assertNotIn(".purchase(", before)
@@ -178,7 +187,8 @@ for(const value of ['https://localhost/index.html','capacitor://other/index.html
             self.assertEqual((app / "App.swift").read_text(), APP_TEMPLATE)
 
     def test_preview_path_hook_and_anchor_failures_happen_before_any_write(self):
-        for kind in ("info_symlink", "config_symlink", "view_symlink", "missing_hook", "anchor_comment"):
+        for kind in ("info_symlink", "config_symlink", "view_symlink", "icon_directory", "icon_symlink", "icon_contents",
+                     "missing_hook", "anchor_comment"):
             with self.subTest(kind=kind), tempfile.TemporaryDirectory() as tmp:
                 ios = Path(tmp) / "ios"
                 app = ios / "App/App"
@@ -189,7 +199,19 @@ for(const value of ['https://localhost/index.html','capacitor://other/index.html
                 info.write_bytes(plistlib.dumps({}))
                 config.write_text(json.dumps({"server": {"cleartext": False}}))
                 external = None
-                if kind.endswith("_symlink"):
+                if kind.startswith("icon_"):
+                    icon_set = app / "Assets.xcassets/AppIcon.appiconset"
+                    outside = Path(tmp) / "outside-assets"
+                    outside.mkdir()
+                    external = outside / "sentinel"
+                    external.write_text("unchanged")
+                    if kind == "icon_directory":
+                        (app / "Assets.xcassets").symlink_to(outside, target_is_directory=True)
+                    else:
+                        icon_set.mkdir(parents=True)
+                        name = "AppIcon-1024.png" if kind == "icon_symlink" else "Contents.json"
+                        (icon_set / name).symlink_to(external)
+                elif kind.endswith("_symlink"):
                     target = {"info_symlink": info, "config_symlink": config, "view_symlink": view}[kind]
                     external = Path(tmp) / "outside-target"
                     external.write_bytes(target.read_bytes())

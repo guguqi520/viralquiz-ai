@@ -176,7 +176,7 @@ function checkPageLinkLocales() {
     ["https://billing.stripe.com/p/session/test?flow_data=x%20y",{}],["https://example.org/plans.html?lang=en",{}],
     ["mailto:viralquizai@gmail.com?subject=Account%20help",{}],["tel:+61000000000",{}],
     ["/api/checkout?session_id=cs_test_x",{}],["/checkout/",{}],["questions.json?version=7",{}],
-    ["app-icon.svg",{}],["data:text/plain,download",{}],["javascript:void(0)",{}],
+    ["brand-mark-192.png",{}],["data:text/plain,download",{}],["javascript:void(0)",{}],
     ["privacy.html?download=1",{download:"privacy.html"}]
   ].map(([href,attributes])=>({href,node:anchor(href,attributes)}));
   // Another tab may change shared storage after this page chose French.

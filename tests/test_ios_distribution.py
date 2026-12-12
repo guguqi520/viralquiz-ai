@@ -5,6 +5,7 @@ import plistlib
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "mobile"))
@@ -109,6 +110,20 @@ class IOSDistributionTests(unittest.TestCase):
             altered=Path(tmp)/"icon.png"
             raw=bytearray(distribution.ICON.read_bytes());raw[50]^=1;altered.write_bytes(raw)
             with self.assertRaises(ValueError):distribution.opaque_icon(altered)
+            provenance=json.loads(distribution.PROVENANCE.read_text())
+            checked=Path(tmp)/"provenance.json"
+            for key,value in (("source","app-icon.svg"),("source_sha256","0"*64),("output_sha256","0"*64)):
+                with self.subTest(changed=key):
+                    checked.write_text(json.dumps({**provenance,key:value}))
+                    with patch.object(distribution.brand_assets,"PROVENANCE",checked):
+                        with self.assertRaisesRegex(ValueError,"Canonical brand source"):
+                            distribution.reviewed_icon()
+            source=Path(tmp)/distribution.ICON_SOURCE
+            source.parent.mkdir(parents=True)
+            source.write_bytes((ROOT/distribution.ICON_SOURCE).read_bytes()+b"changed")
+            with patch.object(distribution.brand_assets,"REPO",Path(tmp)):
+                with self.assertRaisesRegex(ValueError,"Canonical brand source"):
+                    distribution.reviewed_icon()
 
     def test_sdk_manifest_inventory_does_not_claim_first_party_completion(self):
         with tempfile.TemporaryDirectory() as tmp:
