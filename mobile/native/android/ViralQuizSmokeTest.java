@@ -303,11 +303,14 @@ public class ViralQuizSmokeTest {
         // background can retain its textContent while being unreadable.
         assertEquals("true", evaluate("(function(){var signIn=document.querySelector('#native-account-action');" +
             "if(!signIn || !signIn.getClientRects().length || !signIn.textContent.trim())return false;" +
+            "var hero=document.querySelector('.native-value-jump');" +
+            "if(!hero || !hero.getClientRects().length || !hero.textContent.trim())return false;" +
             "function luminance(value){var channels=value.match(/[\\d.]+/g)?.map(Number);" +
             "if(!channels || channels.length<3 || (channels.length>3 && channels[3]!==1))return null;" +
             "var c=channels.slice(0,3).map(function(n){n/=255;return n<=0.04045?n/12.92:Math.pow((n+0.055)/1.055,2.4);});" +
             "return 0.2126*c[0]+0.7152*c[1]+0.0722*c[2];}" +
-            "return ['native-account-action','native-member-access'].every(function(id){var node=document.getElementById(id),style=getComputedStyle(node);" +
+            "return ['#native-account-action','#native-member-access','.native-value-jump'].every(function(selector){" +
+            "var node=document.querySelector(selector);if(!node)return false;var style=getComputedStyle(node);" +
             "var foreground=luminance(style.color),background=luminance(style.backgroundColor);" +
             "return node.textContent.trim().length>0 && foreground!==null && background!==null && " +
             "(Math.max(foreground,background)+0.05)/(Math.min(foreground,background)+0.05)>=4.5;});})()"));
