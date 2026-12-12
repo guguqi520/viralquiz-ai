@@ -243,10 +243,16 @@ public class ViralQuizSmokeTest {
     }
 
     private void openPage(String page, String locale, String ready) throws Exception {
+        // loadUrl is asynchronous, including a reload of the same page/locale.
+        // Fence the old document so its already-ready DOM cannot satisfy this
+        // navigation before the replacement JavaScript context is installed.
+        String previousDocument = JSONObject.quote(UUID.randomUUID().toString());
+        assertEquals(previousDocument, evaluate("window.__vqSmokePreviousDocument=" + previousDocument));
         instrumentation.runOnMainSync(() -> activity.getBridge().getWebView().loadUrl(
             "https://localhost/" + page + "?lang=" + locale
         ));
-        assertEventually("location.pathname==='/" + page + "'" +
+        assertEventually("window.__vqSmokePreviousDocument!==" + previousDocument +
+            " && location.pathname==='/" + page + "'" +
             " && new URLSearchParams(location.search).get('lang')==='" + locale + "'" +
             " && document.documentElement.dataset.localeReady==='true'" +
             " && document.documentElement.lang==='" + locale + "'" +
