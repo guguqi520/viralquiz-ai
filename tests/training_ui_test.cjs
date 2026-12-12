@@ -7,7 +7,7 @@ const clone=value=>structuredClone(value);
 async function settle(){for(let i=0;i<80;i++)await Promise.resolve();}
 function fixture({locale="en",signedIn=true,size=2,activeLocale=null,failAnswerOnce=false,independent=null,responseLocale=null,holdGet=false,graded=false,urlParams="",unitOverrides={},activeUnit=null,ignoreUnit=false,failCompletedOverviewOnce=false,practiceEnabled=false,practiceFresh=5,practiceSize=5,activeMode="learn",ignorePracticeMode=false,failPracticeStart=false,includeSelectedIndex=true}={}){
  const calls=[],events=new Map(),contentLocales=[],messages=[],savedAnswers=new Map(),hintCounts=new Map(),holds=[];
- let deniedAction=null,deniedReason="entitlement_not_available",deniedStatus=403,forgetCount=0,uuid=0,failedAnswer=false,failedCompletedOverview=false,completedSessions=1;
+ let deniedAction=null,deniedReason="entitlement_not_available",deniedStatus=403,forgetCount=0,uuid=0,failedAnswer=false,failedCompletedOverview=false,completedSessions=1,holdOverview=false;
  function element(tag="div"){
   const attributes=new Map(),handlers=new Map(),extraClasses=new Set();let ownText="";
   return {tag,children:[],disabled:false,hidden:false,checked:false,className:"",id:"",
@@ -51,6 +51,7 @@ function fixture({locale="en",signedIn=true,size=2,activeLocale=null,failAnswerO
   calls.push({action,params:clone(params)});
   if(action===deniedAction)throw Object.assign(new Error(deniedReason),{status:deniedStatus});
   if(action==="overview"){
+   if(holdOverview)await new Promise(resolve=>holds.push(resolve));
    if(failCompletedOverviewOnce&&!failedCompletedOverview&&currentSession?.completed_at){failedCompletedOverview=true;throw new Error("network_connection_lost");}
    return stats();
   }
@@ -108,7 +109,7 @@ function fixture({locale="en",signedIn=true,size=2,activeLocale=null,failAnswerO
  const findButton=(key,container=body)=>container.querySelectorAll("button").find(button=>button.textContent===translated("training."+key))||null;
  return {box,body,byId,calls,contentLocales,messages,findButton,translated,forgetCount:()=>forgetCount,
   updateUnit:(id,values)=>{unitOverrides[id]={...(unitOverrides[id]||{}),...clone(values)};},
-  deny:(action,reason="entitlement_not_available",status=403)=>{deniedAction=action;deniedReason=reason;deniedStatus=status;},release:()=>{holdGet=false;for(const resolve of holds.splice(0))resolve();},
+  deny:(action,reason="entitlement_not_available",status=403)=>{deniedAction=action;deniedReason=reason;deniedStatus=status;},holdOverview:()=>{holdOverview=true;},release:()=>{holdGet=false;holdOverview=false;for(const resolve of holds.splice(0))resolve();},
   fire:(name,event={})=>{for(const fn of events.get(name)||[])fn(event);}};
 }
 async function openTrack(f,id="logic"){
@@ -562,13 +563,60 @@ async function test(name,fn){try{await fn();results.push({name,ok:true});console
   assert.equal(f.calls.filter(call=>call.action==="reset").length,0);assert.equal(f.forgetCount(),0);
   assert.equal(f.box.VQTrainingAPI.hasSession(),true);
  });
+ await test("Closing an unfinished round refreshes and exposes a read-only Resume action",async()=>{
+  const f=fixture({graded:true});await settle();await openTrack(f);
+  await f.findButton("guidedFive",f.byId("training-workspace")).click();await settle();
+  assert.equal(f.findButton("resume",f.byId("training-next")),null);
+  await f.findButton("close",f.byId("training-workspace")).click();await settle();
+  assert.equal(f.byId("training-workspace").hidden,true);
+  assert.equal(f.calls.filter(call=>call.action==="overview").length,2);
+  const resume=f.findButton("resume",f.byId("training-next"));assert(resume);
+  await resume.click();await settle();
+  assert.match(f.byId("training-workspace").textContent,/PRIVATE_QUESTION/);
+  assert.equal(f.calls.filter(call=>call.action==="start").length,1);
+  assert.equal(f.calls.filter(call=>call.action==="get").length,2);
+  assert.equal(f.calls.filter(call=>["answer","reset"].includes(call.action)).length,0);
+  const publicView=fixture({signedIn:false,graded:true});await settle();await openTrack(publicView);
+  await publicView.findButton("close",publicView.byId("training-workspace")).click();await settle();
+  assert.equal(publicView.calls.length,0,"Closing public examples never requests member progress");
+ });
+ await test("Close refresh failures remove the stale suggestion without claiming saved progress",async()=>{
+  for(const [reason,status] of [["network_connection_lost",503],["entitlement_not_available",403],["session_changed",401]]){
+   const f=fixture();await settle();await start(f);f.deny("overview",reason,status);
+   await f.findButton("close",f.byId("training-workspace")).click();await settle();
+   assert.equal(f.byId("training-workspace").hidden,true);
+   assert.equal(f.findButton("resume",f.byId("training-next")),null);
+   assert.equal(f.byId("training-next").children.length,0);
+   assert(!f.body.textContent.includes("PRIVATE_QUESTION"));
+   if(status===503)assert.match(f.byId("training-status").textContent,/training.connectionError/);
+   else assert.match(f.byId("training-access").textContent,status===401?/training.signInNote/:/training.memberNeeded/);
+   assert.equal(f.calls.filter(call=>["answer","reset"].includes(call.action)).length,0);
+  }
+ });
+ await test("A delayed close refresh cannot replace a later course, session or a page that has been left",async()=>{
+  for(const next of ["course","session","pagehide"]){
+   const f=fixture({graded:true});await settle();await openTrack(f);
+   await f.findButton("guidedFive",f.byId("training-workspace")).click();await settle();f.holdOverview();
+   const pending=f.findButton("close",f.byId("training-workspace")).click();await settle();
+   if(next!=="pagehide"){
+    await openTrack(f,"numbers");
+    if(next==="session"){await f.findButton("guidedFive",f.byId("training-workspace")).click();await settle();}
+   }else f.fire("pagehide");
+   f.release();await pending;await settle();
+   assert.equal(f.findButton("resume",f.byId("training-next")),null);
+   if(next!=="pagehide")assert.match(f.byId("training-workspace").textContent,/numbers track/);
+   else {assert.equal(f.byId("training-workspace").hidden,true);assert.equal(f.byId("training-progress").children.length,0);}
+   assert.equal(f.calls.filter(call=>call.action==="start").length,next==="session"?2:1);
+  }
+ });
  await test("Confirmed clear sends one exact owner-scoped reset and removes the private workspace without signing out",async()=>{
   const f=fixture();await settle();await start(f);assert.match(f.byId("training-workspace").textContent,/PRIVATE_QUESTION/);
   await f.byId("clear-training").click();await settle();
   const confirm=f.findButton("confirmClear",f.byId("training-reset"));confirm.click();confirm.click();await settle();
   assert.deepEqual(f.calls.filter(call=>call.action==="reset"),[{action:"reset",params:{confirmation:"RESET_MY_TRAINING"}}]);
   assert.equal(f.byId("training-workspace").hidden,true);assert.equal(f.byId("training-workspace").children.length,0);
-  assert.equal(f.byId("training-reset").children.length,0);assert.equal(f.forgetCount(),0);assert.equal(f.box.VQTrainingAPI.hasSession(),true);
+  assert.match(f.byId("training-reset").textContent,/training.cleared/);assert.equal(f.findButton("confirmClear",f.byId("training-reset")),null);
+  assert.equal(f.forgetCount(),0);assert.equal(f.box.VQTrainingAPI.hasSession(),true);
   assert.equal(f.calls.at(-1).action,"overview","UI rereads authoritative progress after clearing");
   assert.match(f.byId("training-progress").textContent,/0/);
  });
@@ -579,6 +627,20 @@ async function test(name,fn){try{await fn();results.push({name,ok:true});console
   assert.deepEqual(f.calls.filter(call=>call.action==="reset"),[{action:"reset",params:{confirmation:"RESET_MY_TRAINING"}}]);
   assert.equal(f.box.VQTrainingAPI.hasSession(),true);assert.equal(f.forgetCount(),0);
   assert.match(f.byId("training-access").textContent,/training.memberNeeded/);
+  assert.match(f.byId("training-reset").textContent,/training.cleared/,"Entitlement denial after the successful reset must not erase its confirmation");
+ });
+ await test("Successful clear remains confirmed when the follow-up read fails but not after leaving or changing account",async()=>{
+  for(const [reason,status] of [["network_connection_lost",503],["session_changed",401]]){
+   const f=fixture();await settle();f.deny("overview",reason,status);
+   await f.byId("clear-training").click();await settle();await f.findButton("confirmClear",f.byId("training-reset")).click();await settle();
+   assert.equal(f.calls.filter(call=>call.action==="reset").length,1);
+   if(status===503){
+    assert.match(f.byId("training-reset").textContent,/training.cleared/);
+    assert.equal(f.byId("training-reset").children[0].getAttribute("role"),"status");
+    assert.match(f.byId("training-status").textContent,/training.connectionError/);
+   }else assert.equal(f.byId("training-reset").children.length,0,"A different account must not inherit the completion message");
+   f.fire("pagehide");assert.equal(f.byId("training-reset").children.length,0);
+  }
  });
  await test("A failed clear stays unconfirmed and an anonymous page cannot submit it",async()=>{
   const f=fixture();await settle();await start(f);f.deny("reset","service_unavailable",503);

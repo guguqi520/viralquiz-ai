@@ -12,7 +12,9 @@ html:lang(fr) .lobby-hero h1{font-size:clamp(2rem,4.4vw,3.5rem);letter-spacing:-
 html[data-locale]:not([data-locale-ready="true"]) body{visibility:hidden}
 
 /* Standalone pages keep the language control aligned with their content. */
-body>#locale-picker{display:flex;justify-content:flex-end;max-width:900px;margin-inline:auto;padding:18px 18px 0}
+body>#locale-picker{box-sizing:border-box;display:flex;justify-content:flex-end;width:100%;max-width:900px;margin-inline:auto;padding:18px 18px 0}
+body>#locale-picker label{flex-wrap:wrap;justify-content:flex-end}
+body>#locale-picker select{field-sizing:content;flex:0 1 auto;width:auto;max-width:100%;padding-left:8px;padding-right:26px;background-position:right 8px center}
 body[data-i18n-title="pages.member_login_001"]>#locale-picker{max-width:760px;padding-inline:24px}
 body[data-i18n-title="pages.premium_library_001"]>#locale-picker{max-width:880px;padding-inline:24px}
 body[data-i18n-title="pages.plans_001"]>#locale-picker{max-width:1060px;padding-inline:16px}

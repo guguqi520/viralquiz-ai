@@ -20,8 +20,9 @@ function page({load,purchase,restore,membership,nativeMember}={}){
   replaceChildren(...items){this.children=[...items];}
   setAttribute(key,value){this.attributes[key]=value;}
  }
- const ids=['native-billing-status','native-products','native-restore','native-quantity','native-purchase','native-offer-section','native-selected-terms','native-account-action','native-member-access'];
+ const ids=['native-billing-status','native-products','native-restore','native-quantity','native-purchase','native-offer-section','native-selected-terms','native-account-action','native-member-access','native-plan-preview','native-plan-jump'];
  const elements=Object.fromEntries(ids.map(id=>[id,new Element(id)]));
+ elements['native-plan-preview'].hidden=true;
  const listeners=new Map(),calls={load:0,purchase:[],restore:0};
  const add=(name,fn)=>{const values=listeners.get(name)||[];values.push(fn);listeners.set(name,values);};
  const dispatch=event=>{for(const fn of listeners.get(event.type)||[])fn(event);};
@@ -64,6 +65,7 @@ function assertActive(p){
  assert.equal(p.elements['native-offer-section'].hidden,true);
  assert.equal(p.elements['native-purchase'].hidden,true);
  assert.equal(p.elements['native-member-access'].hidden,false);
+ assert.equal(p.elements['native-plan-preview'].hidden,true);
 }
 
 test('keeps the single purchase action and selection locked until the Play callback, including after launch OK',async()=>{
@@ -136,6 +138,7 @@ test('failed context refresh leaves no stale purchase action or active-membershi
  let loads=0;const p=page({load:async()=>{if(++loads>1)throw Error('offline');return context();}});
  await tick();await p.restore();
  assert.equal(p.status(),'unavailable');assert.equal(p.options().length,0);
+ assert.equal(p.elements['native-plan-preview'].hidden,false);
  assert.equal(p.elements['native-purchase'].hidden,true);assert.equal(p.locked(),true);
  assert.equal(p.elements['native-member-access'].hidden,true);
  assert.equal(p.elements['native-restore'].disabled,false);
@@ -178,6 +181,8 @@ test('compact offers preserve each exact store price and billing period',async()
  const p=page({load:()=>context({catalog:products})});await tick();
  const rows=p.elements['native-products'].children;
  assert.equal(rows.length,3);
+ assert.equal(p.elements['native-plan-preview'].hidden,true);
+ assert.equal(p.elements['native-plan-jump'].attributes.href,'#native-offer-section');
  rows.forEach((row,index)=>{
   const [name,price,period]=row.children[1].children;
   assert.equal(name.textContent,products[index].plan);assert.equal(price.textContent,products[index].formattedPrice);
@@ -207,9 +212,11 @@ test('a pass awaiting reconciliation cannot be selected or purchased',async()=>{
  await p.buy();assert.deepEqual(p.calls.purchase,['general_premium_monthly_google']);
 });
 
-test('login required shows the local account action with no purchase offer',async()=>{
+test('login required shows unpriced plan comparison and the local account action with no purchase offer',async()=>{
  const p=page({load:()=>{throw Error('login_required');}});await tick();
  assert.equal(p.status(),'signIn');assert.equal(p.elements['native-account-action'].hidden,false);
+ assert.equal(p.elements['native-plan-preview'].hidden,false);
+ assert.equal(p.elements['native-plan-jump'].attributes.href,'#native-plan-preview');
  assert.equal(p.elements['native-offer-section'].hidden,true);assert.equal(p.elements['native-purchase'].hidden,true);
  await p.buy();assert.equal(p.calls.purchase.length,0);
 });
@@ -217,6 +224,7 @@ test('login required shows the local account action with no purchase offer',asyn
 test('an expired session during restore removes stale offers and exposes sign in',async()=>{
  const p=page({restore:()=>{throw Error('login_required');}});await tick();await p.restore();
  assert.equal(p.status(),'signIn');assert.equal(p.elements['native-account-action'].hidden,false);
+ assert.equal(p.elements['native-plan-preview'].hidden,false);
  assert.equal(p.elements['native-offer-section'].hidden,true);assert.equal(p.elements['native-purchase'].hidden,true);
  assert.equal(p.options().length,0);assert.equal(p.locked(),true);
  await p.buy();assert.equal(p.calls.purchase.length,0);
@@ -248,6 +256,7 @@ test('a changed or unavailable session removes the in-flight member preview and 
  assert.equal(p.elements['native-member-access'].hidden,true);
  catalog.reject(Error('login_required'));await tick();
  assert.equal(p.status(),'signIn');assert.equal(p.elements['native-account-action'].hidden,false);
+ assert.equal(p.elements['native-plan-preview'].hidden,false);
  membership.revision='another-account-revision';p.memberChanged({status:'active'});
  assert.equal(p.elements['native-member-access'].hidden,true);assert.equal(p.status(),'signIn');
 });
@@ -277,4 +286,28 @@ for(const outcome of ['empty','failed'])test('manual '+outcome+' restore refresh
  const next=page({nativeMember,load:()=>current});await tick();
  assert.equal(next.memberState(),'free');assert.equal(reads,1,'The next page can reuse the corrected presentation');
  assert.equal(next.elements['native-member-access'].hidden,true);
+});
+
+
+test('an empty signed catalog keeps plan comparison readable without enabling checkout or claiming membership',async()=>{
+ const p=page({load:()=>context({catalog:[],purchasesEnabled:false})});await tick();
+ assert.equal(p.elements['native-plan-preview'].hidden,false);
+ assert.equal(p.elements['native-plan-jump'].attributes.href,'#native-plan-preview');
+ assert.equal(p.elements['native-offer-section'].hidden,true);
+ assert.equal(p.elements['native-purchase'].hidden,true);
+ assert.equal(p.elements['native-member-access'].hidden,true);
+ assert.equal(p.options().length,0);assert.equal(p.locked(),true);assert.equal(p.status(),'unavailable');
+ await p.buy();assert.equal(p.calls.purchase.length,0);
+});
+
+test('an unavailable catalog replaces an active loading preview with unpriced comparison, never an active claim',async()=>{
+ const catalog=deferred(),membership={revision:'synthetic-account-revision',status:'active'};
+ const p=page({load:()=>catalog.promise,membership});assertActive(p);
+ catalog.reject(Error('offline'));await tick();
+ assert.equal(p.elements['native-plan-preview'].hidden,false);
+ assert.equal(p.elements['native-member-access'].hidden,true);assert.equal(p.locked(),true);
+ p.memberChanged({status:'active'});
+ assert.equal(p.elements['native-plan-preview'].hidden,false);
+ assert.equal(p.elements['native-member-access'].hidden,true);
+ await p.buy();assert.equal(p.calls.purchase.length,0);
 });

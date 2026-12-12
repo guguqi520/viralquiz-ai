@@ -33,6 +33,7 @@ function showAccess(){
 function handleError(err){
  const reason=err?.message||"service_unavailable";
  if(["login_required","session_changed","entitlement_not_available","content_not_available","session_expired","session_not_available"].includes(reason)||err?.status===401||err?.status===403){
+  if(["login_required","session_changed","session_expired","session_not_available"].includes(reason)||err?.status===401)$("training-reset").replaceChildren();
   clearPrivate();accessNeedsSignIn=["login_required","session_changed"].includes(reason)||err?.status===401;showAccess();status("");return;
  }
  if(reason==="unit_locale_unavailable")status("unitLanguages");
@@ -88,7 +89,24 @@ async function refresh(){
   return true;
  }catch(err){if(run===epoch)handleError(err);return false}finally{$("refresh-progress").disabled=false}
 }
-function heading(w,title,eyebrow){const h=node("div",undefined,"workspace-heading"),copy=node("div");copy.append(node("p",eyebrow,"eyebrow"),node("h2",title));h.append(copy,button(t("close"),()=>{epoch++;busy=false;question=null;session=null;selectedView=null;w.replaceChildren();w.hidden=true}));w.append(h)}
+async function closeWorkspace(){
+ const unfinished=!!session,w=$("training-workspace");
+ epoch++;busy=false;question=null;session=null;selectedView=null;w.replaceChildren();w.hidden=true;
+ if(!unfinished){
+  const choice=$("training-tracks").querySelector(".selected")?.querySelector("button");
+  choice?.focus?.({preventScroll:true});choice?.scrollIntoView?.({behavior:"instant",block:"center"});return;
+ }
+ // A started round may now be resumable. Re-read it without starting a round
+ // or claiming that an unsubmitted choice was saved. Hide the older suggestion.
+ $("training-next").replaceChildren();
+ const anchor=$("progress-heading")||$("refresh-progress");anchor.setAttribute("tabindex","-1");
+ anchor.focus?.({preventScroll:true});anchor.scrollIntoView?.({behavior:"instant",block:"center"});
+ const run=epoch+1,updated=await refresh();
+ if(!updated||epoch!==run||selectedView!==null||session)return;
+ const next=$("training-next").querySelector("button")||$("refresh-progress");
+ next.focus?.({preventScroll:true});next.scrollIntoView?.({behavior:"instant",block:"center"});
+}
+function heading(w,title,eyebrow){const h=node("div",undefined,"workspace-heading"),copy=node("div");copy.append(node("p",eyebrow,"eyebrow"),node("h2",title));h.append(copy,button(t("close"),closeWorkspace));w.append(h)}
 function openTrack(id,lessonId,unitId,focus=true){
  const units=unitsFor(id);
  if(units.length){openCourse(id,unitId,focus);return}
@@ -356,7 +374,13 @@ async function confirmReset(){
  const box=$("training-reset");box.replaceChildren(node("p",t("resetConfirm")));
  const actions=node("div",undefined,"actions");actions.append(button(t("cancel"),()=>box.replaceChildren()),button(t("confirmClear"),async()=>{
   if(busy)return;busy=true;const run=++epoch;
-  try{await api.request("reset",{confirmation:"RESET_MY_TRAINING"});if(run!==epoch)return;clearPrivate();box.replaceChildren();status("cleared");showAccess();await refresh()}
+  try{
+   await api.request("reset",{confirmation:"RESET_MY_TRAINING"});if(run!==epoch)return;clearPrivate();
+   // This completed operation is separate from the following membership read.
+   // A free account can clear its records even when overview remains unavailable.
+   const notice=node("p",t("cleared"),"reset-success");notice.setAttribute("role","status");box.replaceChildren(notice);
+   showAccess();await refresh();
+  }
   catch(err){if(run===epoch){busy=false;handleError(err)}}finally{if(run===epoch)busy=false}
  },"secondary danger"));box.append(actions);
 }
@@ -366,6 +390,6 @@ void refresh().then(()=>{
  try{const params=new URL(location.href).searchParams,unit=unitFor(params.get("unit")),requested=params.get("track")||unit?.trackId;
   if(!selected&&content.getTrack(requested,locale()))openTrack(requested,null,unit?.trackId===requested?unit.id:null)}catch{}
 });
-root.addEventListener("pagehide",()=>{api.forget();clearPrivate()});
+root.addEventListener("pagehide",()=>{api.forget();clearPrivate();$("training-reset").replaceChildren()});
 root.addEventListener("pageshow",e=>{if(e.persisted){clearPrivate();void refresh()}});
 })(window);

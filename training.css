@@ -17,3 +17,9 @@
 #training-options button.incorrect{border-color:#ff8c8c;background:#ff65651a}
 #training-options button.incorrect .answer-labels{color:#ffabab}
 @media(max-width:560px){#training-options .answer-text{flex-basis:100%}#training-options .answer-labels{flex-basis:100%}}
+/* Keep translated headings and the close control inside narrow, enlarged layouts. */
+.section-heading>div,.workspace-heading>div{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.workspace-heading{flex-wrap:wrap}
+.workspace-heading button{flex:0 0 auto;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+#training-reset:has(.reset-success){border-color:#77dcd445}
+.reset-success{margin:0;color:var(--cyan)}

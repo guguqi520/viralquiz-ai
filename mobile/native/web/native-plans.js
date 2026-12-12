@@ -1,7 +1,8 @@
 (()=>{'use strict';
  const native=window.VQNative,status=document.getElementById('native-billing-status'),list=document.getElementById('native-products'),restore=document.getElementById('native-restore');
  const buy=document.getElementById('native-purchase'),offers=document.getElementById('native-offer-section'),terms=document.getElementById('native-selected-terms');
- const signIn=document.getElementById('native-account-action'),memberAccess=document.getElementById('native-member-access');
+ const signIn=document.getElementById('native-account-action'),memberAccess=document.getElementById('native-member-access'),planPreview=document.getElementById('native-plan-preview');
+ const planJump=document.getElementById('native-plan-jump');
  document.title=native.message('title')+' · ViralQuiz AI';
  document.getElementById('native-quantity').hidden=!VQLocale.isExtended();
  const notice=key=>{status.textContent=key?native.message(key):'';status.hidden=!key;};
@@ -43,6 +44,10 @@
   list.replaceChildren();choices=[];
   signIn.hidden=true;memberAccess.hidden=value.active!==true;
   offers.hidden=value.active===true||!value.catalog.length;buy.hidden=offers.hidden;
+  // This comparison contains benefits and durations only. Prices and checkout
+  // remain exclusive to the signed context and native product catalog.
+  planPreview.hidden=value.active===true||value.catalog.length>0;
+  planJump.setAttribute('href',offers.hidden?'#native-plan-preview':'#native-offer-section');
   if(value.active===true){notice('membershipActive');return;}
   for(const product of value.catalog){
    const passWaiting=product.plan==='three_day'&&value.passRepurchasePending===true;
@@ -76,7 +81,8 @@
  }
  window.addEventListener('vq:member-state',previewMembership);
  async function load(resultNotice){
-  const revision=++loadRevision;loading=true;list.replaceChildren();choices=[];offers.hidden=true;buy.hidden=true;memberAccess.hidden=true;signIn.hidden=true;updateControls();notice('loading');
+  const revision=++loadRevision;loading=true;list.replaceChildren();choices=[];offers.hidden=true;buy.hidden=true;memberAccess.hidden=true;planPreview.hidden=true;signIn.hidden=true;updateControls();notice('loading');
+  planJump.setAttribute('href','#native-plan-start');
   try{
    // Presentation only: show a recent account-bound member state immediately.
    // The purchase controls remain locked until the signed catalog is loaded.
@@ -85,7 +91,7 @@
    if(revision!==loadRevision)return;
    render(value);
    if(value.active!==true&&resultNotice&&(resultNotice!=='restored'||(value.purchasesEnabled&&value.catalog.length)))notice(resultNotice);
-  }catch(error){if(revision===loadRevision){const loginRequired=error.message==='login_required';memberAccess.hidden=true;signIn.hidden=!loginRequired;notice(loginRequired?'signIn':'unavailable');}}
+  }catch(error){if(revision===loadRevision){const loginRequired=error.message==='login_required';memberAccess.hidden=true;planPreview.hidden=false;planJump.setAttribute('href','#native-plan-preview');signIn.hidden=!loginRequired;notice(loginRequired?'signIn':'unavailable');}}
   finally{if(revision===loadRevision){loading=false;updateControls();}}
  }
  async function refreshMemberPresentation(){
@@ -104,7 +110,7 @@
    await Promise.all([load(paymentPending?'pending':'restored'),refreshMemberPresentation()]);
   }catch(error){
    if(error.message==='login_required'){
-    choices=[];list.replaceChildren();offers.hidden=true;buy.hidden=true;memberAccess.hidden=true;signIn.hidden=false;notice('signIn');
+    choices=[];list.replaceChildren();offers.hidden=true;buy.hidden=true;memberAccess.hidden=true;planPreview.hidden=false;planJump.setAttribute('href','#native-plan-preview');signIn.hidden=false;notice('signIn');
    }else notice('failed');
    await refreshMemberPresentation();
   }
