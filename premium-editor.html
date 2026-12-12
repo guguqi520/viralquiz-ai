@@ -95,8 +95,8 @@ button:hover:not(:disabled){filter:brightness(1.08)}
   <button type="submit" id="send-code">发送邮箱验证码</button>
  </form>
  <form id="otp-form" hidden>
-  <label for="otp-code">邮箱收到的 8 位验证码</label>
-  <input id="otp-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" pattern="[0-9]{8}" placeholder="12345678" required>
+  <label for="otp-code">邮箱收到的验证码（6 位或 8 位）</label>
+  <input id="otp-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" pattern="[0-9]{6}|[0-9]{8}" placeholder="123456" required>
   <div class="row"><button type="submit" id="verify-code">验证并进入审核后台</button><button id="change-email" class="alt" type="button">更换邮箱</button></div>
  </form>
  <p id="login-status" class="status" role="status">请登录后加载私有题目。</p>
