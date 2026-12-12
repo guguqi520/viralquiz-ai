@@ -69,7 +69,14 @@ class IOSPreviewTests(unittest.TestCase):
                     self.assertIn('native-shell', page.read_text(), page.name)
                     self.assertIn('src="native-shell.js"', page.read_text(), page.name)
                     self.assertIn('src="native-shell-copy.js"', page.read_text(), page.name)
-            for name in ("native-shell.js", "native-shell-copy.js", "native-app.css", "native-session.js"):
+                    self.assertEqual(page_text.count('src="native-member-state.js"'), 1, page.name)
+                    self.assertLess(page_text.index('src="native-runtime.js"'), page_text.index('src="native-member-state.js"'), page.name)
+                    self.assertLess(page_text.index('src="native-member-state.js"'), page_text.index('src="native-shell.js"'), page.name)
+                    if 'src="native-login.js"' in page_text:
+                        self.assertLess(page_text.index('src="native-member-state.js"'), page_text.index('src="native-login.js"'), page.name)
+                else:
+                    self.assertNotIn('native-member-state.js', page_text)
+            for name in ("native-shell.js", "native-shell-copy.js", "native-app.css", "native-session.js", "native-member-state.js"):
                 self.assertEqual((destination / name).read_bytes(), (ROOT / "mobile/native/web" / name).read_bytes(), name)
                 if name.endswith('.js'):
                     subprocess.run(["node", "--check", str(destination / name)], check=True, capture_output=True)

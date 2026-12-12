@@ -113,4 +113,82 @@ body.native-shell{margin:0;padding:0;background:#0c1020;color:#f4f7ff;font:16px/
 .native-shell .training-notes article{margin:0 0 16px;padding:0;border:0;background:none}
 .native-shell .training-notes article h3{font-size:16px}
 .native-shell .training-notes article p{font-size:14px;line-height:1.6}
+
+/* Verified membership changes the app's presentation, never its content permissions. */
+body.native-shell.native-member{background:radial-gradient(ellipse at 80% 0,#1c303b 0,transparent 360px),#0c1020}
+.native-shell #native-member-status{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;min-height:38px;margin:-6px 0 18px;padding:8px 12px;border:1px solid #34455c;border-radius:12px;background:#152135;color:#bdcadd;font-size:12px;line-height:1.4}
+.native-shell .native-member-badge{display:inline-flex;align-items:center;gap:7px;min-width:0;font-weight:700;overflow-wrap:anywhere}
+.native-shell .native-member-badge svg{width:16px;height:16px;flex:0 0 16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.native-shell .native-member-status-detail{flex:none;font-size:11px;font-weight:650;color:#c5dbad}
+.native-shell.native-member #native-member-status{border-color:#53694a;background:linear-gradient(110deg,#263c32,#1c2c38);color:#d6ffb1}
+.native-shell .native-member-retry{flex:none;min-height:44px;max-width:42%;margin:-4px -6px -4px 0;padding:8px 10px;border:1px solid #526580;border-radius:9px;background:#25344c;color:#f4f7ff;font:650 12px/1.4 system-ui;white-space:normal}
+.native-shell[data-native-member="checking"] .native-member-badge svg,.native-shell[data-native-member="unavailable"] .native-member-badge svg{display:none}
+.native-shell[data-native-screen="game"] #native-member-status{display:none}
+.native-shell.native-member .native-tabbar{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;border-top-color:#3d504a}
+.native-shell.native-member .native-tabbar>a{padding-left:3px;padding-right:3px}
+.native-shell.native-member .native-tabbar>a[aria-current="page"]{background:#c6ff6b19}
+
+.native-shell #native-member-hub{margin:0 0 22px;padding:0;border:1px solid #516452;border-radius:22px;background:linear-gradient(145deg,#253b37,#17253b 62%);overflow:hidden;box-shadow:0 12px 30px #05091630}
+.native-shell .native-member-intro{display:grid;grid-template-columns:minmax(0,1fr) 64px;align-items:center;gap:14px;padding:20px 18px 16px}
+.native-shell .native-member-intro>div{min-width:0}
+.native-shell #native-member-heading{margin:0;color:#f0ffe6;font-size:clamp(22px,6.1vw,27px);font-weight:750;line-height:1.2;letter-spacing:-.025em;overflow-wrap:anywhere;text-wrap:pretty}
+.native-shell .native-member-intro p{margin:9px 0 0;color:#c1d4cf;font-size:13px;line-height:1.5}
+.native-shell .native-member-intro>img{display:block;width:64px;height:64px;filter:drop-shadow(0 8px 16px #040c1433)}
+.native-shell .native-member-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 12px 12px}
+.native-shell .native-member-action{display:flex;flex-direction:column;min-width:0;margin:0;border:1px solid #4d6268;border-radius:16px;background:#152637;color:#f5f9ff;text-decoration:none;overflow:hidden;box-shadow:0 4px 14px #080f1a2b}
+.native-shell .native-member-action-art{position:relative;height:88px;overflow:hidden;background:#1a3344}
+.native-shell .native-member-action-art>img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 43%;opacity:.9}
+.native-shell .native-member-action-art::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#142338aa,transparent 65%);pointer-events:none}
+.native-shell .native-member-action-tag{position:absolute;z-index:1;left:10px;bottom:8px;padding:3px 7px;border:1px solid #c6ff6b70;border-radius:6px;background:#172e2ce6;color:#d8ffb4;font-size:10px;line-height:1.4;font-weight:750;letter-spacing:.04em}
+.native-shell .native-member-action-copy{display:flex;flex:1;flex-direction:column;gap:8px;min-width:0;padding:12px}
+.native-shell .native-member-action h3{min-height:2.6em;margin:0;color:#f4f9f6;font-size:16px;font-weight:750;line-height:1.3;letter-spacing:-.015em;overflow-wrap:anywhere;text-wrap:pretty}
+.native-shell .native-member-action p{margin:0 0 5px;color:#bbccd7;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.native-shell .native-member-action-open{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px;margin-top:auto;color:#d0ff9c;font-size:12px;font-weight:750;line-height:1.4}
+.native-shell .native-member-action-open>span{display:grid;place-items:center;width:26px;height:26px;border:1px solid #79956355;border-radius:50%;background:#c6ff6b12;font-size:18px;font-weight:500}
+.native-shell .native-member-action-training{border-color:#5f5a7b;background:#20283e}
+.native-shell .native-member-action-training .native-member-action-art{background:linear-gradient(120deg,#28324d,#51466b)}
+.native-shell .native-member-action-training .native-member-action-tag{border-color:#beaeff75;background:#2d2845e6;color:#e1d8ff}
+.native-shell .native-member-action-training .native-member-action-open{color:#dfd2ff}
+.native-shell .native-member-action-training .native-member-action-open>span{border-color:#b7a1ed55;background:#cab7ff16}
+.native-shell .native-member-steps{position:absolute;inset:12px 12px 0;display:flex;align-items:flex-end;justify-content:center;gap:6px;transform:rotate(-8deg);transform-origin:center}
+.native-shell .native-member-steps>span{display:grid;place-items:start center;flex:1;max-width:42px;height:38px;padding-top:4px;border:1px solid #d2c4ff70;border-radius:7px 7px 0 0;background:#8b7fa977;color:#eee7ff;font:750 17px/1.4 system-ui;box-shadow:0 0 16px #d6c9ff0c}
+.native-shell .native-member-steps>span:nth-child(2){height:52px;background:#9b91bc80}
+.native-shell .native-member-steps>span:nth-child(3){height:66px;background:#b8acdb88}
+.native-shell .native-member-manage{display:flex;align-items:center;justify-content:center;min-height:44px;margin:0 12px 10px;padding:10px;color:#c4d3df;font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px;text-align:center}
+.native-shell.native-member[data-native-page="home"] .lobby-hero{border-color:#35465d;background:#162238;box-shadow:none}
+.native-shell.native-member .native-daily-top{grid-template-columns:minmax(0,1fr);padding:16px 18px 12px}
+.native-shell.native-member[data-native-page="home"] .lobby-hero h1{font-size:20px;line-height:1.3}
+.native-shell.native-member[data-native-page="home"] .lobby-hero .hero-art{display:none}
+.native-shell.native-member .native-daily-note{max-width:none;margin-top:5px;font-size:12px}
+.native-shell.native-member[data-native-page="home"] .hero-actions{padding:0 18px 16px}
+.native-shell.native-member[data-native-page="home"] .hero-actions button{min-height:46px;padding:11px 16px;border:1px solid #566881;background:#23344b;color:#edf4ff;font-size:14px}
+.native-shell.native-member #ios-skill-discovery{display:none}
+
+.native-shell #native-account-member-actions{margin:0 0 16px;padding:16px;border:1px solid #516452;border-radius:18px;background:linear-gradient(135deg,#263b33,#192b40)}
+.native-shell #native-account-member-heading{margin:0 0 12px;color:#e2f9d3;font-size:16px;font-weight:750;line-height:1.4}
+.native-shell .native-account-member-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.native-shell .native-account-member-links>.action{display:flex;align-items:center;justify-content:center;min-width:0;min-height:64px;width:100%;margin:0;padding:12px 10px;border:1px solid #c6ff6b66;border-radius:12px;background:#c6ff6b;color:#162813;font-size:14px;font-weight:750;line-height:1.4;text-align:center;overflow-wrap:anywhere}
+.native-shell .native-account-member-links>.native-account-member-training{border-color:#baa4f070;background:#51466c;color:#f1eaff}
+.native-shell.native-member[data-native-page="account"] #continue-play{border:1px solid #435674;background:#1c2c43;color:#dce8f7;font-size:14px}
+.native-shell.native-member .native-membership-value{color:#caff9b}
+
+/* A member or an unverified session must not land on an upgrade pitch. */
+.native-shell:is(.native-member,[data-native-member="checking"],[data-native-member="unavailable"]) :is(.native-plan-heading,.native-benefits,#native-plan-start,#native-quantity,#native-plan-preview,#native-offer-section){display:none!important}
+.native-shell.native-member #native-member-access{display:none!important}
+.native-shell.native-member .native-plan-actions{margin-top:16px}
+@media(max-width:360px){
+ .native-shell .native-member-intro{grid-template-columns:minmax(0,1fr) 52px;gap:10px;padding:18px 14px 14px}
+ .native-shell .native-member-intro>img{width:52px;height:52px}
+ .native-shell .native-member-intro p{font-size:12px}
+ .native-shell .native-member-actions{gap:8px;padding:0 10px 10px}
+ .native-shell .native-member-action-art{height:80px}
+ .native-shell .native-member-action-copy{padding:11px 10px}
+ .native-shell .native-member-action h3{font-size:15px}
+ .native-shell .native-member-action-tag{left:8px}
+ .native-shell .native-member-steps{left:10px;right:10px;gap:5px}
+ .native-shell.native-member .native-tabbar{padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
+ .native-shell #native-account-member-actions{padding:14px}
+ .native-shell .native-account-member-links{gap:8px}
+ .native-shell .native-account-member-links>.action{font-size:13px}
+}
 @media(max-width:360px){.native-shell>main{padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}.native-shell .native-shell-header{gap:7px}.native-shell .native-shell-header .brand{gap:6px}.native-shell .native-shell-header .brand img,.native-shell .native-shell-header .brand-mark{width:28px;height:28px;flex:0 0 28px}.native-shell .native-shell-header>a,.native-shell .native-shell-header .brand>span{font-size:16px}.native-shell .native-shell-header .brand>span:not(.brand-mark){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.native-shell .native-shell-header #locale-picker{flex:0 1 104px;max-width:34%}.native-shell .native-daily-top{grid-template-columns:minmax(0,1fr) 96px;gap:12px}.native-shell[data-native-page="home"] .lobby-hero .hero-art{width:96px;height:96px;border-radius:16px}.native-shell .native-featured-games{gap:10px}.native-shell .native-featured-games .tile{padding:8px 8px 10px}.native-tabbar>a{font-size:11px}}
