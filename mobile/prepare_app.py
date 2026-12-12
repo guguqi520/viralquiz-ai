@@ -96,6 +96,9 @@ def inject_native_page(source: str, filename: str, native_shell: bool = True) ->
         source = source.replace('width=device-width,initial-scale=1', 'width=device-width,initial-scale=1,viewport-fit=cover')
         return replace_once(source, '</head>', '<link rel="stylesheet" href="native-app.css"></head>', filename+' head')
     if "native-runtime.js" in source:
+        source, count = re.subn(r'<script\b', '<script src="native-session.js"></script><script', source, count=1)
+        if count != 1:
+            raise RuntimeError("Native session bootstrap anchor changed: " + filename)
         return inject_native_shell(source, filename) if native_shell else source
     source = re.sub(r'<script\b[^>]*\bsrc=["\']pwa-install\.js[^"\']*["\'][^>]*>\s*</script>', '', source, flags=re.I)
     # Match the native runtime's existing sponsor-to-support route in the
@@ -107,6 +110,12 @@ def inject_native_page(source: str, filename: str, native_shell: bool = True) ->
     source = source.replace('width=device-width,initial-scale=1', 'width=device-width,initial-scale=1,viewport-fit=cover')
     additions = '<link rel="stylesheet" href="native-app.css"><script src="native-messages.js"></script><script src="native-privacy.js"></script><script src="native-billing.js"></script><script src="native-membership.js"></script><script src="native-public-data.js"></script>'
     source = replace_once(source, '</head>', additions+'</head>', filename+' head')
+    # Start encrypted Android restoration before even synchronous account
+    # consumers. Each auth entry point awaits its ready barrier. The adapter
+    # is inert on iOS/browser previews; password recovery never loads it.
+    source, count = re.subn(r'<script\b', '<script src="native-session.js"></script><script', source, count=1)
+    if count != 1:
+        raise RuntimeError("Native session bootstrap anchor changed: " + filename)
     # Runtime is deferred so the original account handlers are established
     # first, then the normal password method and native account tools attach.
     tail = '<script defer src="native-runtime.js"></script>'
@@ -135,7 +144,7 @@ def prepare(destination: Path | None = None, *, native_shell: bool = True) -> di
             elif item.is_file(): shutil.copy2(item, target)
     for filename, replacement in REPLACEMENTS.items():
         shutil.copy2(NATIVE/replacement, destination/filename)
-    for filename in ("native-app.css", "native-plans.css", "native-messages.js", "native-privacy.js", "native-billing.js", "native-runtime.js", "native-plans.js", "native-login.js", "native-membership.js", "native-public-data.js"):
+    for filename in ("native-app.css", "native-plans.css", "native-messages.js", "native-privacy.js", "native-billing.js", "native-runtime.js", "native-plans.js", "native-login.js", "native-membership.js", "native-public-data.js", "native-session.js"):
         shutil.copy2(NATIVE/filename, destination/filename)
     if native_shell:
         for filename in ("native-shell-copy.js", "native-shell.js"):

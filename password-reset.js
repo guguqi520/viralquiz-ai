@@ -168,8 +168,19 @@
       else if (!rate(error)) message("verifyFailed");
     } finally { candidate = ""; finishOperation(serial); }
   }
-  function clearExistingSession() {
-    try { window.sessionStorage.removeItem("viralquiz_auth_tab_session"); return true; }
+  async function clearExistingSession() {
+    let cleared = true;
+    try { window.sessionStorage.removeItem("viralquiz_auth_tab_session"); } catch { cleared = false; }
+    try {
+      // Recovery stays fresh-OTP-only: clear the vault without reading it or
+      // importing ordinary account, billing or player runtimes onto this page.
+      if(window.Capacitor?.getPlatform?.()==="android"&&window.Capacitor?.isNativePlatform?.()){
+        const plugin=window.Capacitor.registerPlugin?.("ViralQuizSession")||window.Capacitor.Plugins?.ViralQuizSession;
+        if(!plugin?.clear)return false;
+        await plugin.clear();
+      }
+      return cleared;
+    }
     catch { return false; }
   }
   async function savePassword() {
@@ -188,7 +199,9 @@
       if (!current(serial)) return;
       if (now() >= sessionUntil) { invalidate("saveUncertain"); return; }
       if (!confirmedUser(user, expectedEmail, expectedId)) { invalidate("saveUncertain"); return; }
-      changed = true; cleared = clearExistingSession(); clearIdentity(); stage = "complete";
+      changed = true; cleared = await clearExistingSession();
+      if (!current(serial)) return;
+      clearIdentity(); stage = "complete";
       operation = "logout"; message("signingOut"); render();
       await request("/logout?scope=global", "POST", null, access, serial);
       if (current(serial)) message(cleared ? "complete" : "completeSignoutUncertain");

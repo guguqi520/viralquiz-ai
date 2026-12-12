@@ -27,6 +27,9 @@
     "mobile/capacitor.config.json",
     "mobile/install_android_release.py",
     "mobile/native/android/ViralQuizBillingPlugin.java",
+    "mobile/native/android/ViralQuizSessionPlugin.java",
+    "mobile/native/android/ViralQuizSessionStore.java",
+    "mobile/native/web/native-session.js",
     "mobile/native/web/native-billing.js",
     "mobile/native/web/native-runtime.js",
     "mobile/native/web/native-login.js",
@@ -50,6 +53,17 @@
     "supabase/design/premium-training-v1.sql",
     "supabase/design/premium-training-practice-v1.sql"
   ],
+  "android_session_persistence_change": {
+    "review_date": "2026-12-12",
+    "purpose": "Keep the same device signed in across ordinary app restarts and updates.",
+    "stored_fields": ["token", "refresh"],
+    "storage": "AES-256-GCM ciphertext in app-private SharedPreferences with an Android Keystore-managed key. Android backup remains disabled.",
+    "passwords_saved": false,
+    "premium_entitlement_cached": false,
+    "sign_out_behavior": "Explicit sign-out removes the saved on-device session. Password reset clears it without importing the prior session into the reset page.",
+    "authorization": "Server authentication and membership checks still determine access. Temporary network failures preserve the local session so the user can retry.",
+    "console_declarations_changed": false
+  },
   "production_evidence_reported_by_release_owner_agent": {
     "inspection_date": "2026-12-11",
     "method": "Read-only counts and field-presence aggregates; no actual IP addresses, locations, email addresses, user-agent strings, durations or purchase tokens returned.",
@@ -321,7 +335,7 @@
     }
   ],
   "local_data_boundary": {
-    "local_only": "Some general score/seen-question records remain on device. Session tokens are held in WebView session storage while authentication itself communicates with the server.",
+    "local_only": "Some general score/seen-question records remain on device. Android access and refresh tokens are saved encrypted on the device to preserve sign-in across app restarts; authentication itself still communicates with the server. Passwords and Premium entitlement flags are not saved in this session store.",
     "not_entirely_local": "Language preference is local but locale is sent for Premium content. Premium question ID and selected answer are sent for answer checking, separate from aggregate analytics. Do not describe all preferences or gameplay as local-only. Skill Paths additionally stores individual training answers, hints, confidence, review dates and progress on the server; these are not only transient answer-check requests."
   },
   "retention_and_deletion": {

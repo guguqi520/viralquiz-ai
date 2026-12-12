@@ -93,5 +93,12 @@
   // Only a fresh authoritative context can display active membership.
   void load(paymentPending?'pending':'restored');
  });
+ // Resume only re-reads signed context; it never repeats a purchase.
+ window.addEventListener('pageshow',event=>{if(event.persisted&&window.VQNativeSession)void load();});
+ let wasHidden=document.visibilityState==='hidden';
+ document.addEventListener?.('visibilitychange',()=>{
+  if(document.visibilityState==='hidden'){wasHidden=true;return;}
+  if(wasHidden){wasHidden=false;if(window.VQNativeSession)void load();}
+ });
  void load();
 })();

@@ -49,6 +49,7 @@ function fixture({firstStatus=401,renewOk=true,secondStatus=200,secondOk=true}={
   AbortController,setTimeout,clearTimeout,console});
  vm.runInContext(code,ctx,{timeout:2000});
  vm.runInContext('token="old.jwt.token";refresh="stored-refresh-token";',ctx);
+ storage.set("viralquiz_auth_tab_session",JSON.stringify({token:"old.jwt.token",refresh:"stored-refresh-token"}));
  return {ctx,calls,nodes,storage,async click(){await nodes.get("refresh-membership").onclick()}};
 }
 

@@ -9,6 +9,8 @@ import unittest
 ROOT=Path(__file__).resolve().parents[1]
 INSTALL=ROOT/"mobile"/"install_play_billing.py"
 PLUGIN=ROOT/"mobile"/"native/android/ViralQuizBillingPlugin.java"
+SESSION_PLUGIN=ROOT/"mobile"/"native/android/ViralQuizSessionPlugin.java"
+SESSION_STORE=ROOT/"mobile"/"native/android/ViralQuizSessionStore.java"
 spec=importlib.util.spec_from_file_location("vq_billing_installer",INSTALL)
 installer=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(installer)
@@ -27,9 +29,15 @@ class AndroidPlayBillingBridgeTests(unittest.TestCase):
     status=installer.apply(Path(tmp))
     self.assertFalse(status["purchases_enabled"])
     self.assertFalse(status["entitlements_granted"])
+    self.assertTrue(status["encrypted_session_storage_installed"])
    self.assertEqual(gradle.read_text().count("com.android.billingclient:billing:9.2.1"),1)
    self.assertEqual(main.read_text().count("registerPlugin(ViralQuizBillingPlugin.class);"),1)
+   self.assertEqual(main.read_text().count("registerPlugin(ViralQuizSessionPlugin.class);"),1)
+   self.assertLess(main.read_text().index("registerPlugin(ViralQuizSessionPlugin.class);"),
+                   main.read_text().index("super.onCreate(savedInstanceState);"))
    self.assertEqual((java/"ViralQuizBillingPlugin.java").read_bytes(),PLUGIN.read_bytes())
+   self.assertEqual((java/"ViralQuizSessionPlugin.java").read_bytes(),SESSION_PLUGIN.read_bytes())
+   self.assertEqual((java/"ViralQuizSessionStore.java").read_bytes(),SESSION_STORE.read_bytes())
  def test_capacitor_nine_existing_oncreate_is_supported(self):
   with tempfile.TemporaryDirectory() as tmp:
    java=Path(tmp)/"app/src/main/java/com/playviralquiz/mobile"
@@ -43,10 +51,29 @@ class AndroidPlayBillingBridgeTests(unittest.TestCase):
    installer.apply(Path(tmp))
    source=main.read_text()
    self.assertEqual(source.count("registerPlugin(ViralQuizBillingPlugin.class);"),1)
+   self.assertEqual(source.count("registerPlugin(ViralQuizSessionPlugin.class);"),1)
    self.assertLess(source.index("registerPlugin(ViralQuizBillingPlugin.class);"),
                    source.index("super.onCreate(savedInstanceState);"))
    installer.apply(Path(tmp))
    self.assertEqual(main.read_text(),source)
+
+ def test_existing_billing_install_adds_session_plugin_without_duplicate_registration(self):
+  with tempfile.TemporaryDirectory() as tmp:
+   java=Path(tmp)/"app/src/main/java/com/playviralquiz/mobile"
+   java.mkdir(parents=True)
+   main=java/"MainActivity.java"
+   main.write_text("package com.playviralquiz.mobile;\nimport com.getcapacitor.BridgeActivity;\n"
+     "import android.os.Bundle;\npublic class MainActivity extends BridgeActivity {\n"
+     " @Override public void onCreate(Bundle savedInstanceState) {\n"
+     "  registerPlugin(ViralQuizBillingPlugin.class);\n"
+     "  super.onCreate(savedInstanceState);\n }\n}\n")
+   (Path(tmp)/"app/build.gradle").write_text("dependencies {\n}\n")
+   for _ in range(2): installer.apply(Path(tmp))
+   source=main.read_text()
+   self.assertEqual(source.count("registerPlugin(ViralQuizBillingPlugin.class);"),1)
+   self.assertEqual(source.count("registerPlugin(ViralQuizSessionPlugin.class);"),1)
+   self.assertLess(source.index("registerPlugin(ViralQuizSessionPlugin.class);"),source.index("super.onCreate(savedInstanceState);"))
+   self.assertEqual((java/"ViralQuizSessionStore.java").read_bytes(),SESSION_STORE.read_bytes())
 
  def test_production_purchase_stays_closed_and_test_mode_is_compiled(self):
   source=PLUGIN.read_text()

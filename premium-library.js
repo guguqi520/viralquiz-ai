@@ -89,6 +89,7 @@ const SESSION_KEY="viralquiz_auth_tab_session";
 const READ_ONLY_ACTIONS=new Set(["list","get"]);
 let renewalInFlight=null;
 function savedMemberSession(){
+ if(typeof VQNativeSession!=="undefined")return VQNativeSession.read();
  try{
   const data=JSON.parse(sessionStorage.getItem(SESSION_KEY)||"null");
   return data&&typeof data==="object"&&!Array.isArray(data)?data:null;
@@ -99,6 +100,7 @@ function token(){
  return typeof saved?.token==="string"&&saved.token.split(".").length===3?saved.token:null;
 }
 async function renewMemberSession(){
+ if(typeof VQNativeSession!=="undefined")return VQNativeSession.refresh(savedMemberSession());
  if(renewalInFlight)return renewalInFlight;
  renewalInFlight=(async()=>{
   const previous=savedMemberSession();
@@ -112,7 +114,8 @@ async function renewMemberSession(){
     body:JSON.stringify({refresh_token:prior})
    });
    const next=await response.json().catch(()=>null);
-   if(!response.ok||typeof next?.access_token!=="string"||
+   if(!response.ok)throw Object.assign(Error("session_expired"),{status:response.status});
+   if(typeof next?.access_token!=="string"||
       next.access_token.split(".").length!==3||
       typeof next?.refresh_token!=="string"||next.refresh_token.length<10)
      throw Error("session_expired");
@@ -125,7 +128,7 @@ async function renewMemberSession(){
    return next.access_token;
   }catch(error){
    const current=savedMemberSession();
-   if(current?.refresh===prior&&current?.token===previous.token)
+   if([400,401,403].includes(error.status)&&current?.refresh===prior&&current?.token===previous.token)
     sessionStorage.removeItem(SESSION_KEY);
    throw error;
   }finally{clearTimeout(timeout)}
@@ -133,6 +136,7 @@ async function renewMemberSession(){
  try{return await renewalInFlight}finally{renewalInFlight=null}
 }
 async function request(action,other={}){
+ if(typeof VQNativeSession!=="undefined")await VQNativeSession.ready;
  let key=token();
  if(!key)throw Error("login_required");
  if(!new Set(["list","get","answer"]).has(action))

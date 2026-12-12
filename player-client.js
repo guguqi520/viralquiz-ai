@@ -15,10 +15,11 @@
   round?.clock.stop();round=null;queue.length=0;accountId=identity;
  }
  const text=(en,zh)=>{if(typeof VQLocale!=="undefined")return VQLocale.t(en,zh);try{return localStorage.getItem("vq2lang")==="1"?zh:en}catch{return en}};
- function saved(){try{const value=JSON.parse(sessionStorage.getItem(SESSION)||"null");return value&&typeof value.token==="string"&&typeof value.refresh==="string"?value:null}catch{return null}}
- function clearIf(previous){
+ const nativeSession=()=>typeof VQNativeSession!=="undefined"?VQNativeSession:null;
+ function saved(){if(nativeSession())return nativeSession().read();try{const value=JSON.parse(sessionStorage.getItem(SESSION)||"null");return value&&typeof value.token==="string"&&typeof value.refresh==="string"?value:null}catch{return null}}
+ async function clearIf(previous){
   const current=saved();
-  if(current?.token===previous?.token&&current?.refresh===previous?.refresh){sessionStorage.removeItem(SESSION);verified=null;}
+  if(current?.token===previous?.token&&current?.refresh===previous?.refresh){if(nativeSession())await nativeSession().clearIf(previous);else sessionStorage.removeItem(SESSION);verified=null;}
  }
  async function request(path,body,key,keepalive=false){
   const control=new AbortController(),timer=setTimeout(()=>control.abort(),12000);
@@ -35,13 +36,14 @@
   }finally{clearTimeout(timer)}
  }
  async function renew(){
+  if(nativeSession()){const key=await nativeSession().refresh(saved());verified=null;return key;}
   if(renewing)return renewing;
   renewing=(async()=>{
    const previous=saved();
    if(!previous){const error=Error("login_required");error.status=401;throw error;}
    let data;
    try{data=await request("/auth/v1/token?grant_type=refresh_token",{refresh_token:previous.refresh});}
-   catch(error){if([400,401,403].includes(error.status))clearIf(previous);throw error;}
+   catch(error){if([400,401,403].includes(error.status))await clearIf(previous);throw error;}
    if(typeof data?.access_token!=="string"||typeof data?.refresh_token!=="string")throw Error("invalid_session");
    if(saved()?.token!==previous.token||saved()?.refresh!==previous.refresh)throw Error("session_changed");
    sessionStorage.setItem(SESSION,JSON.stringify({token:data.access_token,refresh:data.refresh_token}));
@@ -52,6 +54,7 @@
  }
  function ready(){return verified&&saved()?.token===verified.token&&Date.now()-verified.checked<120000;}
  async function ensure(){
+  if(nativeSession())await nativeSession().ready;
   if(ready())return true;
   if(checking)return checking;
   checking=(async()=>{
@@ -62,10 +65,10 @@
     if(error.status!==401)throw error;
     if(saved()?.token!==previous.token||saved()?.refresh!==previous.refresh)return false;
     try{key=await renew();currentSession=saved();user=await request("/auth/v1/user",null,key);}
-    catch(next){if([400,401,403].includes(next.status)){clearIf(currentSession);return false;}throw next;}
+    catch(next){if(next.message!=="session_changed"&&[400,401,403].includes(next.status)){await clearIf(currentSession);return false;}throw next;}
    }
    if(saved()?.token!==key)return false;
-   if(typeof user?.id!=="string"||!user.id||typeof user?.email!=="string"||!user.email_confirmed_at){clearIf(currentSession);return false;}
+   if(typeof user?.id!=="string"||!user.id||typeof user?.email!=="string"||!user.email_confirmed_at){await clearIf(currentSession);return false;}
    if(accountId!==user.id)resetMeasurement(user.id);
    verified={token:key,checked:Date.now(),userId:user.id};return true;
   })();

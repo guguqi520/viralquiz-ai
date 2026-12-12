@@ -23,10 +23,14 @@
   event.preventDefault();if(working)return;
   if(!form.reportValidity())return;
   working=true;submit.disabled=true;toggle.disabled=true;busy(true);status.textContent=native.message('passwordWorking');
+  const generation=typeof authGeneration==='number'?authGeneration:null;
   try{
+   if(window.VQNativeSession)await window.VQNativeSession.ready;
+   if(generation!==null&&generation!==authGeneration)throw Error('session_changed');
    const result=await call('/auth/v1/token?grant_type=password','POST',{email:document.getElementById('email').value.trim(),password:input.value});
+   if(generation!==null&&generation!==authGeneration)throw Error('session_changed');
    if(!result?.user?.email_confirmed_at)throw Error('email_not_verified');
-   clear();save(result);input.value='';await restore();status.textContent='';
+   await clear();await save(result);input.value='';await restore();status.textContent='';
   }catch{status.textContent=native.message('passwordFailed');}
   finally{input.value='';working=false;submit.disabled=false;toggle.disabled=false;busy(false);}
  };

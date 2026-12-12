@@ -52,7 +52,7 @@ const $=id=>document.getElementById(id),t=key=>VQLocale.message("deletion."+key)
 const API="https://trfnodkchvztuomvvtkm.supabase.co/functions/v1/account-deletion-request";
 const PUB="sb_publishable_y7LQ7UOlEN2Iwi_PD_7stg_julwZr0i",SESSION="viralquiz_auth_tab_session";
 let current=null,admin=false,busy=false,offset=0,generation=0,suspended=false;
-function session(){try{return JSON.parse(sessionStorage.getItem(SESSION)||"null")}catch{return null}}
+function session(){if(typeof VQNativeSession!=="undefined")return VQNativeSession.read();try{return JSON.parse(sessionStorage.getItem(SESSION)||"null")}catch{return null}}
 function message(key){$("deletion-message").textContent=t(key);}
 function button(key,handler){const b=document.createElement("button");b.type="button";b.className="action secondary";b.textContent=t(key);b.addEventListener("click",handler);return b;}
 function paragraph(text,cls=""){const p=document.createElement("p");p.textContent=text;if(cls)p.className=cls;return p;}
