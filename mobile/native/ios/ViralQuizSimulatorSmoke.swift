@@ -11,6 +11,11 @@ enum VQSimulatorSmoke {
         case simplifiedChinese = "zh-CN"
     }
 
+    private struct SelectedDocument {
+        let id: String
+        let evidence: [String: Any]
+    }
+
     // This file is separate from the final acceptance receipt. A phase breadcrumb
     // is written synchronously before an await, including when WebKit never replies.
     @MainActor
@@ -28,6 +33,8 @@ enum VQSimulatorSmoke {
         var currentPage: String?
         var completedChecks: [String] = []
         var homes: [[String: Any]] = []
+        let documentKey = "__vq_ios_smoke_document_" + UUID().uuidString.lowercased()
+        var documentIDs: Set<String> = []
 
         init(_ controller: CAPBridgeViewController, storeCapture: Bool, locale: String?) {
             self.controller = controller
@@ -72,7 +79,7 @@ enum VQSimulatorSmoke {
 
         private func progressHome(_ report: [String: Any]) -> [String: Any] {
             // Home facts and geometry only; omit URL/origin fields from progress.
-            let keys: Set<String> = ["passed", "document_time_origin", "document_ready_state", "session_absent",
+            let keys: Set<String> = ["passed", "document_id", "document_time_origin", "document_ready_state", "session_absent",
                 "no_horizontal_overflow", "native_purchase_gate_closed", "local_routes_valid", "locale", "document_locale",
                 "page_path", "screen_width", "screen_height", "device_pixel_ratio", "home_localized", "illustrated_home_passed",
                 "viewport_width", "header_top", "tab_content_bottom", "layout_diagnostics", "layout_stable_samples",
@@ -155,9 +162,9 @@ enum VQSimulatorSmoke {
                     }
                     let document = try await selectLocale(controller, locale: locale, forceReload: true,
                                                           progress: progress, phasePrefix: "capture")
-                    context["locale_document"] = document
+                    context["locale_document"] = document.evidence
                     var report = try await inspect(controller, page: "index.html", locale: locale, home: true,
-                                                   requireLocaleQuery: true, expectedDocumentOrigin: document["time_origin"] as? Double,
+                                                   requireLocaleQuery: true, expectedDocumentID: document.id,
                                                    progress: progress, phase: "capture_inspect")
                     let navigation = navigationBoundaryPassed()
                     report["native_navigation_boundary_passed"] = navigation
@@ -172,16 +179,17 @@ enum VQSimulatorSmoke {
                     let prefix = "home_" + locale.lowercased().replacingOccurrences(of: "-", with: "_")
                     let document = try await selectLocale(controller, locale: locale, progress: progress, phasePrefix: prefix)
                     var report = try await inspect(controller, page: "index.html", locale: locale, home: true,
-                                                   expectedDocumentOrigin: document["time_origin"] as? Double,
+                                                   expectedDocumentID: document.id,
                                                    progress: progress, phase: prefix + "_inspect")
-                    report["locale_document"] = document
+                    report["locale_document"] = document.evidence
                     progress.homes.append(report)
                     try await stage(progress, prefix + "_snapshot") {
                         try await screenshot(controller, name: "iphone-home-\(locale).png")
                     }
                 }
-                _ = try await selectLocale(controller, locale: "en", progress: progress, phasePrefix: "reset_english")
+                let englishDocument = try await selectLocale(controller, locale: "en", progress: progress, phasePrefix: "reset_english")
                 _ = try await inspect(controller, page: "index.html", locale: "en", home: true,
+                                      expectedDocumentID: englishDocument.id,
                                       progress: progress, phase: "reset_english_inspect")
                 _ = try await stage(progress, "more_open_request") {
                     try await evaluate(controller, "document.querySelector('.native-more-games>summary').click();true", progress: progress)
@@ -344,17 +352,60 @@ enum VQSimulatorSmoke {
         throw failure("timeout_" + stage)
     }
 
+    // A Document owns its marker. WebKit timeOrigin can drift within that same
+    // Document (https://bugs.webkit.org/show_bug.cgi?id=258572); it is diagnostic only.
+    private static let documentIdentityFunction = """
+    (key,candidate,known)=>{
+      const owner=document,valid=value=>typeof value==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(value);
+      try{
+        const descriptor=Object.getOwnPropertyDescriptor(owner,key);
+        if(descriptor){
+          if(!('value' in descriptor)||descriptor.writable!==false||descriptor.configurable!==false||descriptor.enumerable!==false)return null;
+          const marker=descriptor.value;
+          if(!marker||typeof marker!=='object'||!Object.isFrozen(marker)||Reflect.ownKeys(marker).length!==2)return null;
+          const id=Object.getOwnPropertyDescriptor(marker,'id'),reference=Object.getOwnPropertyDescriptor(marker,'owner');
+          if(!id||!reference||!('value' in id)||!('value' in reference)||reference.value!==owner||!valid(id.value)||!known.includes(id.value))return null;
+          return id.value;
+        }
+        if(key in owner||!valid(candidate)||known.includes(candidate))return null;
+        Object.defineProperty(owner,key,{value:Object.freeze({id:candidate,owner}),writable:false,configurable:false,enumerable:false});
+        return candidate;
+      }catch{return null;}
+    }
+    """
+
+    private static func validDocumentID(_ value: String) -> Bool {
+        UUID(uuidString: value)?.uuidString.lowercased() == value
+    }
+
+    private static func rememberDocument(_ value: String, candidate: String?, progress: Progress) -> Bool {
+        guard validDocumentID(value), value == candidate || progress.documentIDs.contains(value) else { return false }
+        progress.documentIDs.insert(value)
+        return true
+    }
+
+    private static func documentProbe(_ progress: Progress, candidate: String?) -> String {
+        // Keys and IDs are native-generated UUIDs, never URL/DOM/account input.
+        let proposed = candidate.map { "'\($0)'" } ?? "null"
+        let known = progress.documentIDs.sorted().map { "'\($0)'" }.joined(separator: ",")
+        return "(\(documentIdentityFunction))('\(progress.documentKey)',\(proposed),[\(known)])"
+    }
+
     private static func inspect(_ controller: CAPBridgeViewController, page: String, locale: String, home: Bool,
-                                requireLocaleQuery: Bool = false, expectedDocumentOrigin: Double? = nil,
+                                requireLocaleQuery: Bool = false, expectedDocumentID: String? = nil,
                                 progress: Progress, phase: String) async throws -> [String: Any] {
         let started = ProcessInfo.processInfo.systemUptime
         progress.record(phase, "started", locale: locale, page: page)
         let deadline = started + min(40, progress.remaining)
-        if let expectedDocumentOrigin, !expectedDocumentOrigin.isFinite { throw failure("invalid_expected_document_identity") }
-        let documentOrigin = expectedDocumentOrigin.map { String($0) } ?? "null"
+        if let expectedDocumentID,
+           !validDocumentID(expectedDocumentID) || !progress.documentIDs.contains(expectedDocumentID) {
+            throw failure("invalid_expected_document_identity")
+        }
+        let expectedID = expectedDocumentID.map { "'\($0)'" } ?? "null"
         let script = """
         (()=>{
-          const expectedOrigin=\(documentOrigin),homeRequired=\(home ? "true" : "false"),queryRequired=\(requireLocaleQuery ? "true" : "false");
+          const expectedID=\(expectedID),homeRequired=\(home ? "true" : "false"),queryRequired=\(requireLocaleQuery ? "true" : "false");
+          const documentID=__VQ_DOCUMENT_PROBE__,timeOrigin=performance.timeOrigin;
           const native=window.VQNative,localeAPI=window.VQLocale;
           const navigation=(()=>{
             let value;try{value=typeof native?.navigationDiagnostics==='function'?native.navigationDiagnostics():null;}catch{return null;}
@@ -373,9 +424,9 @@ enum VQSimulatorSmoke {
           const art=document.querySelector('.native-daily-top .hero-art img'),cards=[...document.querySelectorAll('.native-featured-games>.tile')];
           const ready={
             schema_version:1,document_ready_state:['loading','interactive','complete'].includes(document.readyState)?document.readyState:'unavailable',
-            document_time_origin:Number.isFinite(performance.timeOrigin)?performance.timeOrigin:null,
-            expected_document_time_origin:expectedOrigin,document_complete:document.readyState==='complete',
-            document_identity_matches:expectedOrigin===null||performance.timeOrigin===expectedOrigin,
+            document_time_origin:Number.isFinite(timeOrigin)?timeOrigin:null,
+            document_id:documentID,expected_document_id:expectedID,document_complete:document.readyState==='complete',
+            document_identity_matches:documentID!==null&&(expectedID===null||documentID===expectedID),
             path_matches:location.pathname==='/\(page)'||('\(page)'==='index.html'&&homeRequired&&location.pathname==='/'),
             native_runtime_present:!!native,locale_runtime_present:!!localeAPI,
             locale_ready:document.documentElement.dataset.localeReady==='true',locale_matches:localeAPI?.get?.()==='\(locale)',
@@ -422,7 +473,7 @@ enum VQSimulatorSmoke {
           const routes=tabs.length===3&&tabs.every(a=>{const u=new URL(a.href);return u.protocol==='capacitor:'&&u.hostname==='localhost'&&!u.port&&!u.username&&!u.password&&u.pathname===paths[a.dataset.nativeTab]&&u.searchParams.get('lang')==='\(locale)'})&&VQNative.routeLink('https://checkout.stripe.com/test')===null;
           const clean=VQNative.session()===null,layout=document.documentElement.scrollWidth<=document.documentElement.clientWidth;
           const gate=window.__vqIOSPreviewBridge==='closed',local=location.protocol==='capacitor:'&&location.hostname==='localhost'&&!location.port;
-          const report={passed:clean&&layout&&gate&&local&&routes,document_time_origin:performance.timeOrigin,document_ready_state:document.readyState,session_absent:clean,no_horizontal_overflow:layout,native_purchase_gate_closed:gate,local_routes_valid:routes,locale:VQLocale.get(),document_locale:document.documentElement.lang,page_path:location.pathname,screen_width:screen.width,screen_height:screen.height,device_pixel_ratio:devicePixelRatio,scheme:location.protocol,host:location.hostname,origin:String(location.origin),url_origin:new URL(location.href).origin};
+          const report={passed:clean&&layout&&gate&&local&&routes,document_id:documentID,document_time_origin:ready.document_time_origin,document_ready_state:document.readyState,session_absent:clean,no_horizontal_overflow:layout,native_purchase_gate_closed:gate,local_routes_valid:routes,locale:VQLocale.get(),document_locale:document.documentElement.lang,page_path:location.pathname,screen_width:screen.width,screen_height:screen.height,device_pixel_ratio:devicePixelRatio,scheme:location.protocol,host:location.hostname,origin:String(location.origin),url_origin:new URL(location.href).origin};
           if(homeRequired){
             if(!ready.art_complete||!ready.art_has_width||!ready.featured_cards_ready)return result(null);
             const localized=ready.document_locale_matches&&ready.selector_locale_matches&&ready.hero_title_matches&&ready.daily_note_matches;
@@ -442,7 +493,7 @@ enum VQSimulatorSmoke {
         func unavailableReadiness(_ outcome: String) -> [String: Any] {
             let loading = controller.webView?.isLoading ?? true
             return ["schema_version": 1, "document_ready_state": "unavailable", "document_time_origin": NSNull(),
-                    "expected_document_time_origin": expectedDocumentOrigin.map { $0 as Any } ?? NSNull(),
+                    "document_id": NSNull(), "expected_document_id": expectedDocumentID.map { $0 as Any } ?? NSNull(),
                     "native_bridge_state": "unavailable", "javascript_evaluation": outcome,
                     "web_view_loading": loading, "layout_stable_samples": 0, "inspection_ready": false,
                     "blocked_predicates": [loading ? "web_view_loading" : "javascript_evaluation"]]
@@ -469,11 +520,21 @@ enum VQSimulatorSmoke {
             var envelope: [String: Any]?
             if controller.webView?.isLoading == false {
                 do {
-                    envelope = try await evaluate(controller, script, progress: progress, deadline: deadline) as? [String: Any]
+                    // Every initializer evaluation proposes a fresh ID. Expected-document
+                    // inspection is read-only and cannot bless a replacement Document.
+                    let candidate = expectedDocumentID == nil ? UUID().uuidString.lowercased() : nil
+                    let currentScript = script.replacingOccurrences(of: "__VQ_DOCUMENT_PROBE__",
+                                                                   with: documentProbe(progress, candidate: candidate))
+                    envelope = try await evaluate(controller, currentScript, progress: progress, deadline: deadline) as? [String: Any]
                     readiness = envelope?["readiness_diagnostics"] as? [String: Any] ?? unavailableReadiness("error")
+                    if let observed = readiness["document_id"] as? String,
+                       !rememberDocument(observed, candidate: candidate, progress: progress) {
+                        throw failure("invalid_document_identity")
+                    }
                     readiness["javascript_evaluation"] = envelope == nil ? "error" : "returned"
                     readiness["web_view_loading"] = controller.webView?.isLoading ?? true
                 } catch {
+                    envelope = nil
                     readiness = unavailableReadiness(safeFailureCode(error) == "javascript_evaluation_timeout" ? "timed_out" : "error")
                 }
             }
@@ -482,7 +543,7 @@ enum VQSimulatorSmoke {
                 if let navigation { report["navigation_diagnostics"] = navigation }
                 let diagnostics = await layoutDiagnostics(controller, progress: progress, deadline: deadline)
                 report["layout_diagnostics"] = diagnostics
-                let sample: [String: Any] = ["layout": diagnostics, "document": report["document_time_origin"] ?? NSNull(),
+                let sample: [String: Any] = ["layout": diagnostics, "document": report["document_id"] ?? NSNull(),
                                              "header": report["header_top"] ?? NSNull(), "tabs": report["tab_content_bottom"] ?? NSNull()]
                 guard JSONSerialization.isValidJSONObject(sample) else {
                     report["readiness_diagnostics"] = readiness
@@ -542,15 +603,35 @@ enum VQSimulatorSmoke {
     }
 
     private static func selectLocale(_ controller: CAPBridgeViewController, locale: String, forceReload: Bool = false,
-                                     progress: Progress, phasePrefix: String) async throws -> [String: Any] {
-        _ = try await stage(progress, phasePrefix + "_locale_selector", locale: locale, page: "index.html") {
-            try await wait(controller, "document.readyState==='complete'&&window.VQLocale&&document.documentElement.dataset.localeReady==='true'&&document.querySelector('select[data-locale-selector]')", "locale_selector", progress: progress)
+                                     progress: Progress, phasePrefix: String) async throws -> SelectedDocument {
+        let identityScript = """
+        (()=>{
+          if(!(document.readyState==='complete'&&window.VQLocale&&document.documentElement.dataset.localeReady==='true'&&document.querySelector('select[data-locale-selector]')))return null;
+          const documentID=__VQ_DOCUMENT_PROBE__,timeOrigin=performance.timeOrigin;
+          return {document_id:documentID,locale:VQLocale.get(),time_origin:Number.isFinite(timeOrigin)?timeOrigin:null,document_ready_state:document.readyState};
+        })()
+        """
+        let before: [String: Any] = try await stage(progress, phasePrefix + "_locale_identity", locale: locale, page: "index.html") {
+            let deadline = ProcessInfo.processInfo.systemUptime + min(40, progress.remaining)
+            while ProcessInfo.processInfo.systemUptime < deadline {
+                if controller.webView?.isLoading == false {
+                    let candidate = UUID().uuidString.lowercased()
+                    let script = identityScript.replacingOccurrences(of: "__VQ_DOCUMENT_PROBE__",
+                                                                    with: documentProbe(progress, candidate: candidate))
+                    if let snapshot = try? await evaluate(controller, script, progress: progress, deadline: deadline) as? [String: Any] {
+                        guard let observed = snapshot["document_id"] as? String,
+                              rememberDocument(observed, candidate: candidate, progress: progress) else {
+                            throw failure("invalid_document_identity")
+                        }
+                        return snapshot
+                    }
+                }
+                try await Task.sleep(nanoseconds: 250_000_000)
+            }
+            guard progress.remaining > 0 else { throw failure("observer_deadline_exceeded") }
+            throw failure("timeout_locale_selector")
         }
-        let identity = try await stage(progress, phasePrefix + "_locale_identity") {
-            try await evaluate(controller, "({time_origin:performance.timeOrigin,locale:VQLocale.get()})", progress: progress)
-        }
-        guard let before = identity as? [String: Any],
-              let timeOrigin = before["time_origin"] as? Double, timeOrigin.isFinite, timeOrigin > 0 else {
+        guard let beforeID = before["document_id"] as? String, progress.documentIDs.contains(beforeID) else {
             throw failure("missing_document_identity")
         }
         let reload = forceReload || (before["locale"] as? String) != locale
@@ -559,25 +640,40 @@ enum VQSimulatorSmoke {
                 try await evaluate(controller, "(()=>{const s=document.querySelector('select[data-locale-selector]');s.value='\(locale)';setTimeout(()=>s.dispatchEvent(new Event('change',{bubbles:true})),0);return true})()", progress: progress)
             }
         }
-        let previousTimeOrigin = reload ? timeOrigin : -1
         let readyScript = """
         (()=>{
-          const previous=\(previousTimeOrigin);
-          return document.readyState==='complete'&&performance.timeOrigin>0&&performance.timeOrigin!==previous&&
+          const previous='\(beforeID)',reload=\(reload ? "true" : "false");
+          if(!(document.readyState==='complete'&&
             !!window.VQLocale&&VQLocale.get()==='\(locale)'&&document.documentElement.dataset.localeReady==='true'&&
             document.querySelector('select[data-locale-selector]')?.value==='\(locale)'&&
-            (\(reload ? "true" : "false")===false||new URL(location.href).searchParams.get('lang')==='\(locale)');
+            (!reload||new URL(location.href).searchParams.get('lang')==='\(locale)')))return null;
+          const documentID=__VQ_DOCUMENT_PROBE__,timeOrigin=performance.timeOrigin;
+          if(documentID===null)return {identity_invalid:true};
+          if(reload?documentID===previous:documentID!==previous)return null;
+          return {document_id:documentID,time_origin:Number.isFinite(timeOrigin)?timeOrigin:null,document_ready_state:document.readyState};
         })()
         """
         return try await stage(progress, phasePrefix + "_locale_new_document") {
             let deadline = ProcessInfo.processInfo.systemUptime + min(40, progress.remaining)
             while ProcessInfo.processInfo.systemUptime < deadline {
-                if controller.webView?.isLoading == false,
-                   let ready = try? await evaluate(controller, readyScript, progress: progress, deadline: deadline), ready as? Bool == true,
-                   let current = try? await evaluate(controller, "performance.timeOrigin", progress: progress, deadline: deadline) as? Double,
-                   current.isFinite, current > 0 {
-                    return ["reload_requested": reload, "new_document_observed": reload && current != timeOrigin,
-                            "before_time_origin": timeOrigin, "time_origin": current, "document_ready_state": "complete"]
+                if controller.webView?.isLoading == false {
+                    let candidate = reload ? UUID().uuidString.lowercased() : nil
+                    let script = readyScript.replacingOccurrences(of: "__VQ_DOCUMENT_PROBE__",
+                                                                 with: documentProbe(progress, candidate: candidate))
+                    // Readiness and the ID are one synchronous JavaScript observation.
+                    if let current = try? await evaluate(controller, script, progress: progress, deadline: deadline) as? [String: Any] {
+                        guard current["identity_invalid"] as? Bool != true,
+                              let observed = current["document_id"] as? String,
+                              rememberDocument(observed, candidate: candidate, progress: progress),
+                              (reload ? observed != beforeID : observed == beforeID) else {
+                            throw failure("invalid_document_identity")
+                        }
+                        return SelectedDocument(id: observed, evidence: [
+                            "reload_requested": reload, "new_document_observed": reload && observed != beforeID,
+                            "before_document_id": beforeID, "document_id": observed,
+                            "before_time_origin": before["time_origin"] ?? NSNull(),
+                            "time_origin": current["time_origin"] ?? NSNull(), "document_ready_state": "complete"])
+                    }
                 }
                 try await Task.sleep(nanoseconds: 250_000_000)
             }

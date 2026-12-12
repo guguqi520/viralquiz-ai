@@ -21,6 +21,8 @@ import run_ios_store_screenshots as capture
 RUNTIME = "com.apple.CoreSimulator.SimRuntime.iOS-27-0"
 DEVICE_ID = "F07CE705-C5DD-498F-9BDA-CE9412661079"
 COMMIT = "a" * 40
+BEFORE_DOCUMENT_ID = "83b071eb-66d4-4e99-9624-0a603de40550"
+DOCUMENT_ID = "b9c28006-c951-4644-86c2-9bba233721a2"
 
 
 def inventories():
@@ -48,8 +50,9 @@ def report(locale="en"):
             "screen_width": 402, "screen_height": 874, "device_pixel_ratio": 3, "inspection_mode": "store_capture",
             "layout_diagnostics": geometry(), "before_locale_selection_layout_diagnostics": geometry(),
             "locale_document": {"reload_requested": True, "new_document_observed": True, "before_time_origin": 1000,
+                                "before_document_id": BEFORE_DOCUMENT_ID, "document_id": DOCUMENT_ID,
                                 "time_origin": 2000, "document_ready_state": "complete"},
-            "document_time_origin": 2000, "document_ready_state": "complete", "web_view_loading": False,
+            "document_id": DOCUMENT_ID, "document_time_origin": 2000, "document_ready_state": "complete", "web_view_loading": False,
             "layout_stable_samples": 3}
 
 
@@ -190,6 +193,7 @@ class IOSStoreScreenshotTests(unittest.TestCase):
 
     def test_readiness_predicates_survive_failures_without_private_text_or_acceptance(self):
         state = {"schema_version": 1, "document_ready_state": "complete",
+                 "document_id": DOCUMENT_ID, "expected_document_id": DOCUMENT_ID,
                  "document_time_origin": 1797043533566, "expected_document_time_origin": 1797043533566,
                  "document_complete": True, "document_identity_matches": True,
                  "native_bridge_state": "pending", "native_plugin_present": True,
@@ -205,6 +209,8 @@ class IOSStoreScreenshotTests(unittest.TestCase):
         self.assertEqual(saved["readiness_diagnostics"]["native_bridge_state"], "pending")
         self.assertEqual(saved["readiness_diagnostics"]["blocked_predicates"], ["native_bridge_state"])
         self.assertEqual(saved["readiness_diagnostics"]["document_time_origin"], 1797043533566)
+        self.assertEqual(saved["readiness_diagnostics"]["document_id"], DOCUMENT_ID)
+        self.assertEqual(saved["readiness_diagnostics"]["expected_document_id"], DOCUMENT_ID)
         self.assertIsNone(saved["readiness_diagnostics"]["art_complete"])
         progress_saved = capture.progress_evidence({**progress(), "phase": "capture_initial_home_inspect",
                                                    "final_acceptance": True, "readiness_diagnostics": state})
@@ -300,12 +306,58 @@ class IOSStoreScreenshotTests(unittest.TestCase):
         base = report()
         changes = [{"locale_document": {}},
                    {"locale_document": {**base["locale_document"], "new_document_observed": False}},
-                   {"locale_document": {**base["locale_document"], "before_time_origin": 2000}},
-                   {"document_time_origin": 3000}, {"document_ready_state": "interactive"},
+                   {"locale_document": {**base["locale_document"], "reload_requested": False}},
+                   {"locale_document": {**base["locale_document"], "before_document_id": DOCUMENT_ID}},
+                   {"document_id": BEFORE_DOCUMENT_ID}, {"document_ready_state": "interactive"},
                    {"web_view_loading": True}, {"layout_stable_samples": 2}]
         for change in changes:
             with self.subTest(change=change), self.assertRaisesRegex(ValueError, "completed new locale document"):
                 capture.validate_report({**base, **change}, "en")
+
+    def test_document_identity_is_exact_while_wall_clock_samples_are_diagnostic(self):
+        base = report()
+        # Same clock value can belong to two documents. Drift within the new one
+        # must not invalidate the exact, separately observed Document identity.
+        base["locale_document"]["before_time_origin"] = 2000
+        base["document_time_origin"] = 2020
+        saved = capture.validate_report(base, "en")
+        self.assertEqual(saved["locale_document"]["document_id"], saved["document_id"])
+        self.assertNotEqual(saved["locale_document"]["before_document_id"], saved["document_id"])
+        self.assertEqual(saved["document_time_origin"], 2020)
+        # Numeric values alone can no longer establish a replacement document.
+        legacy = report()
+        legacy.pop("document_id")
+        legacy["locale_document"].pop("document_id")
+        legacy["locale_document"].pop("before_document_id")
+        with self.assertRaisesRegex(ValueError, "completed new locale document"):
+            capture.validate_report(legacy, "en")
+
+    def test_document_identity_evidence_rejects_malformed_private_or_mutated_values(self):
+        for value in (None, True, 2000, [], {"token": "unit-secret"}, "unit-secret", DOCUMENT_ID.upper(),
+                      DOCUMENT_ID + "?token=unit-secret", "x" * 10000):
+            with self.subTest(value=value):
+                raw = report()
+                raw["document_id"] = value
+                raw["locale_document"].update(document_id=value, before_document_id=value)
+                raw["readiness_diagnostics"] = {"schema_version": 1, "document_id": value, "expected_document_id": value}
+                with self.assertRaisesRegex(ValueError, "completed new locale document"):
+                    capture.validate_report(raw, "en")
+                saved = capture.report_evidence(raw)
+                self.assertNotIn("document_id", saved)
+                self.assertNotIn("document_id", saved["locale_document"])
+                self.assertNotIn("unit-secret", json.dumps(saved, allow_nan=False))
+                if value is not None:
+                    self.assertNotIn("document_id", saved["readiness_diagnostics"])
+        for name, value in (("nan", float("nan")), ("huge_integer", 10**10000), ("infinity", float("inf"))):
+            with self.subTest(diagnostic=name):
+                raw = report()
+                raw["document_time_origin"] = value
+                raw["locale_document"].update(before_time_origin=value, time_origin=value)
+                saved = capture.report_evidence(raw)
+                self.assertNotIn("document_time_origin", saved)
+                self.assertNotIn("time_origin", saved["locale_document"])
+                self.assertNotIn("before_time_origin", saved["locale_document"])
+                json.dumps(saved, allow_nan=False)
 
     def test_observed_device_must_be_the_new_booted_type_and_runtime(self):
         selected = capture.select_devices(*inventories(), "16.0", "27.1")[0]

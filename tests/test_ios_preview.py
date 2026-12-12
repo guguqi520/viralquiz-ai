@@ -17,6 +17,16 @@ import run_ios_simulator_preview as preview
 from tests.test_mobile_storekit_plugin import TEMPLATE, APP_TEMPLATE
 from tests.test_ios_store_screenshots import progress as progress_fixture
 
+DOCUMENT_KEY = "__vq_ios_smoke_document_unit_test"
+DOCUMENT_A = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+DOCUMENT_B = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
+DOCUMENT_C = "cccccccc-cccc-4ccc-8ccc-cccccccccccc"
+
+
+def document_probe(source, candidate=None, known=()):
+    function = re.search(r'private static let documentIdentityFunction = """\n(.*?)\n    """', source, re.S).group(1)
+    return f"({function})({json.dumps(DOCUMENT_KEY)},{json.dumps(candidate)},{json.dumps(list(known))})"
+
 
 class IOSPreviewTests(unittest.TestCase):
     def test_public_assets_and_strict_custom_scheme_routes(self):
@@ -195,7 +205,8 @@ for(const value of ['https://localhost/index.html','capacitor://other/index.html
                 scripts.append(inspect.replace(r'\(page)', "index.html" if home else "plans.html")
                     .replace(r'\(locale)', locale).replace(r'\(home ? "true" : "false")', str(home).lower())
                     .replace(r'\(requireLocaleQuery ? "true" : "false")', str(query).lower())
-                    .replace(r'\(documentOrigin)', "null"))
+                    .replace(r'\(expectedID)', "null")
+                    .replace("__VQ_DOCUMENT_PROBE__", document_probe(source, DOCUMENT_A)))
         program = r'''
 const assert=require('node:assert/strict'),vm=require('node:vm'),input=JSON.parse(require('node:fs').readFileSync(0,'utf8'));
 for(const script of input.scripts)new vm.Script(script);
@@ -215,12 +226,13 @@ assert.equal(result.scroll_y,0);assert.ok(!('text' in result));
     def test_runtime_inspection_identifies_blockers_and_keeps_native_gate_closed(self):
         source = (ROOT / "mobile/native/ios/ViralQuizSimulatorSmoke.swift").read_text()
         script = re.search(r'let script = """\n(.*?)\n        """', source, re.S).group(1)
-        scripts = {}
+        scripts = {"mark_a": document_probe(source, DOCUMENT_A), "mark_b": document_probe(source, DOCUMENT_B)}
         for home in (False, True):
             scripts[str(home).lower()] = (script.replace(r'\(page)', "index.html" if home else "plans.html")
                 .replace(r'\(locale)', "en").replace(r'\(home ? "true" : "false")', str(home).lower())
                 .replace(r'\(requireLocaleQuery ? "true" : "false")', "true")
-                .replace(r'\(documentOrigin)', "2000"))
+                .replace(r'\(expectedID)', json.dumps(DOCUMENT_A))
+                .replace("__VQ_DOCUMENT_PROBE__", document_probe(source, known=(DOCUMENT_A, DOCUMENT_B))))
         program = r'''
 const assert=require('node:assert/strict'),vm=require('node:vm');
 const scripts=JSON.parse(require('node:fs').readFileSync(0,'utf8'));
@@ -240,7 +252,8 @@ function fixture(home=false){
   querySelector:q=>nodes[q]??null,querySelectorAll:q=>q==='#native-tabbar>a'?tabs:q==='.native-featured-games>.tile'?cards:[]};
  box.VQLocale={get:()=> 'en',message:key=>key==='nativeShell.daily'?'daily':'note'};
  box.VQNative={plugin:{readiness:()=>Promise.resolve(closed)},session:()=>null,routeLink:()=>null};
- vm.createContext(box);return{box,nodes,art,read:()=>vm.runInContext(scripts[String(home)],box)};
+ vm.createContext(box);vm.runInContext(scripts.mark_a,box);
+ return{box,nodes,art,read:()=>vm.runInContext(scripts[String(home)],box)};
 }
 (async()=>{
  let f=fixture();f.box.VQNative.plugin=null;
@@ -252,10 +265,17 @@ function fixture(home=false){
  f.read();assert.equal(calls,1);resolve(closed);await new Promise(r=>setImmediate(r));
  result=f.read();assert.equal(result.report.passed,true);assert.equal(result.report.native_purchase_gate_closed,true);
  assert.equal(result.readiness_diagnostics.inspection_ready,true);
- f=fixture();f.box.performance.timeOrigin=1000;calls=0;f.box.VQNative.plugin.readiness=()=>{calls++;return Promise.resolve(closed)};
+ const observedID=result.report.document_id;f.box.performance.timeOrigin+=20;result=f.read();
+ assert.equal(result.report.passed,true);assert.equal(result.report.document_id,observedID);
+ assert.equal(result.readiness_diagnostics.document_identity_matches,true);
+ assert.equal(result.report.document_time_origin,2020);
+ f=fixture();const previousDocument=f.box.document;f.box.document={...previousDocument};
+ calls=0;f.box.VQNative.plugin.readiness=()=>{calls++;return Promise.resolve(closed)};
  result=f.read();assert.equal(result.report,null);assert.equal(calls,0);
  assert.ok(result.readiness_diagnostics.blocked_predicates.includes('document_identity_matches'));
- f.box.performance.timeOrigin=2000;f.box.location=new URL('capacitor://localhost/plans.html');result=f.read();
+ vm.runInContext(scripts.mark_b,f.box);result=f.read();assert.equal(result.report,null);assert.equal(calls,0);
+ assert.ok(result.readiness_diagnostics.blocked_predicates.includes('document_identity_matches'));
+ f.box.document=previousDocument;f.box.location=new URL('capacitor://localhost/plans.html');result=f.read();
  assert.equal(result.report,null);assert.ok(result.readiness_diagnostics.blocked_predicates.includes('locale_query_matches'));
  assert.equal(calls,0);
  for(const readiness of [()=>undefined,()=>{throw Error('unit-secret-stack')},()=>Promise.resolve({...closed,purchasesEnabled:true})]){
@@ -286,20 +306,111 @@ function fixture(home=false){
     def test_locale_reload_requires_new_document_identity_not_only_changed_query(self):
         source = (ROOT / "mobile/native/ios/ViralQuizSimulatorSmoke.swift").read_text()
         ready = re.search(r'let readyScript = """\n(.*?)\n        """', source, re.S).group(1)
-        ready = ready.replace(r'\(previousTimeOrigin)', "1000").replace(r'\(locale)', "en").replace(r'\(reload ? "true" : "false")', "true")
+        initial = re.search(r'let identityScript = """\n(.*?)\n        """', source, re.S).group(1)
+        scripts = {"initial": initial.replace("__VQ_DOCUMENT_PROBE__", document_probe(source, DOCUMENT_A)),
+                   "key": DOCUMENT_KEY, "a": DOCUMENT_A, "b": DOCUMENT_B, "c": DOCUMENT_C}
+        for name, reload, candidate, known in (("reload_b", True, DOCUMENT_B, (DOCUMENT_A,)),
+                                               ("reload_c", True, DOCUMENT_C, (DOCUMENT_A, DOCUMENT_B)),
+                                               ("unchanged", False, None, (DOCUMENT_A, DOCUMENT_B, DOCUMENT_C))):
+            scripts[name] = (ready.replace(r'\(beforeID)', DOCUMENT_A).replace(r'\(locale)', "en")
+                .replace(r'\(reload ? "true" : "false")', str(reload).lower())
+                .replace("__VQ_DOCUMENT_PROBE__", document_probe(source, candidate, known)))
         program = r'''
-const assert=require('node:assert/strict'),vm=require('node:vm'),script=process.argv[1];
+const assert=require('node:assert/strict'),vm=require('node:vm');
+const scripts=JSON.parse(require('node:fs').readFileSync(0,'utf8'));
+function page(){return{readyState:'complete',documentElement:{dataset:{localeReady:'true'}},querySelector:()=>({value:'en'})};}
 const box={URL,performance:{timeOrigin:1000},location:{href:'capacitor://localhost/?lang=en'},
- document:{readyState:'complete',documentElement:{dataset:{localeReady:'true'}},querySelector:()=>({value:'en'})},
+ document:page(),
  VQLocale:{get:()=> 'en'}};box.window=box;vm.createContext(box);
-// The old document can already expose ?lang=en while navigation is pending.
-assert.equal(vm.runInContext(script,box),false);
-box.performance.timeOrigin=2000;assert.equal(vm.runInContext(script,box),true);
-box.document.readyState='interactive';assert.equal(vm.runInContext(script,box),false);
-box.document.readyState='complete';box.location.href='capacitor://localhost/';assert.equal(vm.runInContext(script,box),false);
-box.location.href='capacitor://localhost/?lang=en';box.VQLocale.get=()=> 'zh-CN';assert.equal(vm.runInContext(script,box),false);
+const read=name=>vm.runInContext(scripts[name],box);
+const before=read('initial'),original=box.document;
+assert.equal(before.document_id,scripts.a);assert.equal(before.locale,'en');
+// The same Document can already expose the new query/locale and a drifting clock.
+assert.equal(read('reload_b'),null);
+box.performance.timeOrigin+=20;assert.equal(read('reload_b'),null);
+assert.equal(read('unchanged').document_id,scripts.a);
+assert.equal(read('unchanged').time_origin,1020);
+// A genuinely different Document is accepted even when its timestamp is equal.
+box.document=page();box.performance.timeOrigin=1000;
+let current=read('reload_b');assert.equal(current.document_id,scripts.b);
+assert.equal(current.time_origin,before.time_origin);assert.equal(current.document_ready_state,'complete');
+const second=box.document;
+assert.equal(read('unchanged'),null); // An existing different ID cannot satisfy no-reload.
+box.document=original;assert.equal(read('reload_c'),null); // Restoring the original Document is not a reload.
+box.performance.timeOrigin=NaN;current=read('unchanged');
+assert.equal(current.document_id,scripts.a);assert.equal(current.time_origin,null); // Clock is diagnostic only.
+box.document=page();current=read('unchanged');
+assert.equal(current.identity_invalid,true);assert.equal(Object.hasOwn(box.document,scripts.key),false);
+// Readiness and the selected ID are returned atomically, not by a later clock read.
+let clockReads=0;Object.defineProperty(box.performance,'timeOrigin',{get(){clockReads++;return 1000+clockReads;}});
+box.document=page();current=read('reload_c');
+assert.equal(current.document_id,scripts.c);assert.equal(clockReads,1);
+for(const change of [
+ ()=>box.document.readyState='interactive',
+ ()=>box.document.documentElement.dataset.localeReady='false',
+ ()=>box.document.querySelector=()=>({value:'zh-CN'}),
+ ()=>box.location.href='capacitor://localhost/',
+ ()=>box.VQLocale.get=()=> 'zh-CN'
+]){
+ box.document=page();box.location.href='capacitor://localhost/?lang=en';box.VQLocale.get=()=> 'en';change();
+ assert.equal(read('reload_b'),null);assert.equal(Object.hasOwn(box.document,scripts.key),false);
+}
+// The second Document keeps its exact identity; proposing another UUID does not relabel it.
+box.document=second;box.location.href='capacitor://localhost/?lang=en';box.VQLocale.get=()=> 'en';
+assert.equal(read('reload_c').document_id,scripts.b);
 '''
-        result = subprocess.run(["node", "-e", program, ready], text=True, capture_output=True)
+        result = subprocess.run(["node", "-e", program], input=json.dumps(scripts), text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_document_marker_rejects_copied_inherited_malformed_or_colliding_identity(self):
+        source = (ROOT / "mobile/native/ios/ViralQuizSimulatorSmoke.swift").read_text()
+        helper = re.search(r'private static let documentIdentityFunction = """\n(.*?)\n    """', source, re.S).group(1)
+        program = r'''
+const assert=require('node:assert/strict'),vm=require('node:vm');
+const input=JSON.parse(require('node:fs').readFileSync(0,'utf8'));
+const box={document:{}};vm.createContext(box);
+const read=(candidate,known=[])=>vm.runInContext('('+input.helper+')('+JSON.stringify(input.key)+','+JSON.stringify(candidate)+','+JSON.stringify(known)+')',box);
+const original=box.document;
+assert.equal(read(input.a),input.a);
+const descriptor=Object.getOwnPropertyDescriptor(original,input.key);
+assert.equal(descriptor.writable,false);assert.equal(descriptor.configurable,false);assert.equal(descriptor.enumerable,false);
+assert.equal(Object.isFrozen(descriptor.value),true);assert.equal(descriptor.value.owner,original);
+assert.equal(Object.keys(original).includes(input.key),false);
+assert.equal(read(input.b,[input.a]),input.a);assert.equal(read(null,[input.a]),input.a);
+box.document={};Object.defineProperty(box.document,input.key,descriptor);
+assert.equal(read(input.b,[input.a]),null); // Copying a marker does not copy its Document.
+box.document=Object.create(original);assert.equal(read(input.b,[input.a]),null);
+assert.equal(Object.hasOwn(box.document,input.key),false);
+for(const [id,known] of [['malformed',[input.a]],[input.a.toUpperCase(),[input.a]],[input.b,[input.a]]]){
+ box.document={};
+ Object.defineProperty(box.document,input.key,{value:Object.freeze({id,owner:box.document})});
+ assert.equal(read(input.c,known),null);
+}
+for(const flag of ['writable','configurable','enumerable']){
+ box.document={};Object.defineProperty(box.document,input.key,{value:Object.freeze({id:input.a,owner:box.document}),[flag]:true});
+ assert.equal(read(input.c,[input.a]),null);
+}
+let invoked=0;
+box.document={};Object.defineProperty(box.document,input.key,{get(){invoked++;throw Error('must not read');}});
+assert.equal(read(input.c,[input.a]),null);assert.equal(invoked,0);
+box.document={};const accessor={owner:box.document};
+Object.defineProperty(accessor,'id',{get(){invoked++;throw Error('must not read');}});
+Object.defineProperty(box.document,input.key,{value:Object.freeze(accessor)});
+assert.equal(read(input.c,[input.a]),null);assert.equal(invoked,0);
+box.document={};Object.defineProperty(box.document,input.key,{value:Object.freeze({id:input.a,owner:box.document,extra:true})});
+assert.equal(read(input.c,[input.a]),null);
+box.document=Object.preventExtensions({});assert.equal(read(input.c),null);
+for(const candidate of [null,'wrong',input.a.toUpperCase()]){
+ box.document={};assert.equal(read(candidate,[input.a]),null);assert.equal(Object.hasOwn(box.document,input.key),false);
+}
+box.document={};assert.equal(read(input.a,[input.a]),null);
+assert.equal(Object.hasOwn(box.document,input.key),false); // A fresh Document cannot reuse an observed UUID.
+box.document={};assert.equal(read(input.b),input.b);
+assert.notEqual(box.document,original);assert.notEqual(read(input.c,[input.b]),input.a);
+'''
+        result = subprocess.run(["node", "-e", program], input=json.dumps({
+            "helper": helper, "key": DOCUMENT_KEY, "a": DOCUMENT_A, "b": DOCUMENT_B, "c": DOCUMENT_C,
+        }), text=True, capture_output=True)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_failed_or_capture_only_report_preserves_diagnostic_without_passing_ordinary_preview(self):

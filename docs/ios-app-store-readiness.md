@@ -434,3 +434,47 @@ acceptance. The workflow retains its 45-minute job limit with a 35-minute captur
 step and five-minute `always()` upload step. Initial process creation and kernel
 stalls are not claimed to have an absolute Python deadline, and the prior missing
 capture artifact is not relabeled as recovered.
+
+## Document identity in simulator evidence — 12 December 2026
+
+Candidate `ef3eb800e027dc5cb0ccefa4f5ba91802cd9369a` was tested as
+`2e2d06d39d0c5baf1ceea361073dec8bf48f705a`, with identical tree
+`bdb3d1ef16c12662a549e70d688755aa23e5db11`. Its
+[ordinary preview](https://github.com/guguqi520/viralquiz-ai/actions/runs/48926091310)
+stopped at the initial English inspection, before game navigation. The only
+readiness blocker was the timestamp identity comparison: the selected
+`performance.timeOrigin` was 1797046844873, while a later sample was
+1797046844893. All other predicates were ready, the native bridge was closed,
+navigation had zero attempts and scroll was zero. The original diagnostic image
+shows the full header and tabs inside the native safe frame. This failed run does
+not establish that the preceding game-return repair works.
+
+[WebKit bug 258572](https://bugs.webkit.org/show_bug.cgi?id=258572) documents
+`timeOrigin` drift within a Document; the current WebKit implementation computes
+an approximate wall-clock projection on each getter. That supports removing a
+clock value from the identity contract, without proving the exact cause of this
+run's 20-millisecond difference. The simulator observer now uses an immutable
+Document-owned UUID, checks readiness and identity in one JavaScript evaluation,
+and requires the selected document's exact identifier throughout inspection.
+Forced locale reloads must expose a different Document identifier; a changed
+query string or time value alone cannot satisfy that requirement. Clock values
+remain diagnostic and do not determine geometry stability. The capture runner
+validates matching canonical UUIDs and distinct before/after documents while
+retaining the original locale, route, safe-area and three-sample criteria.
+
+The same candidate's [unsigned device archive](https://github.com/guguqi520/viralquiz-ai/actions/runs/48926091248)
+and [Apple offline verification](https://github.com/guguqi520/viralquiz-ai/actions/runs/48926091246)
+passed. The actual archive includes the reviewed iOS-only homepage stylesheet;
+it remains unsigned with purchase, membership and upload gates closed. Direct
+unauthenticated HTTP checks also returned 200 without redirects for the configured
+English support, privacy, account-deletion and billing-terms pages. That checks
+public page reachability, not authenticated account deletion or billing behavior.
+
+The document-identity repair is simulator-only instrumentation. Its next actual
+native run must still complete navigation and the four-image capture before any
+rendered acceptance or complete store-artwork claim.
+The integrated local suite passes 67 Python checks and 10 JavaScript navigation
+checks. Executed source-derived tests cover clock drift, equal timestamps across
+distinct documents, stale documents, conditional reloads, copied or malformed
+markers, UUID collisions and bounded diagnostic values; they do not replace the
+next Swift compilation or actual WKWebView run.

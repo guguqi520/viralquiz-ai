@@ -34,7 +34,7 @@ REPORT_FIELDS = REQUIRED_CHECKS + ("locale", "requested_locale", "document_local
                                   "inspection_mode", "failure", "control_activation", "viewport_width", "header_top",
                                   "tab_content_bottom", "safe_area_top", "safe_area_bottom", "native_safe_area_measurement",
                                   "layout_diagnostics", "before_locale_selection_layout_diagnostics", "locale_document",
-                                  "document_time_origin", "document_ready_state", "web_view_loading", "layout_stable_samples",
+                                  "document_id", "document_time_origin", "document_ready_state", "web_view_loading", "layout_stable_samples",
                                   "failed_phase", "seven_language_home_checks", "readiness_diagnostics", "navigation_diagnostics")
 GEOMETRY_FIELDS = {"native_safe_area_measurement", "layout_diagnostics", "before_locale_selection_layout_diagnostics"}
 PUBLIC_LOCALES = ("en", "zh-CN", "ja", "es", "fr", "de", "pt-BR")
@@ -70,6 +70,12 @@ NAVIGATION_ENUMS = {
     "mode_at_attempt": {"home", "extra", "quiz", "result", "other", "unavailable"},
     "mode": {"home", "extra", "quiz", "result", "other", "unavailable"},
 }
+
+
+def valid_document_id(value) -> bool:
+    """An observer-owned, per-Document UUID; wall-clock samples are diagnostics only."""
+    return isinstance(value, str) and re.fullmatch(
+        r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", value) is not None
 
 
 def navigation_evidence(value) -> dict:
@@ -109,6 +115,9 @@ def readiness_evidence(value) -> dict:
         item = value.get(key)
         if isinstance(item, str) and item in choices:
             clean[key] = item
+    for key in ("document_id", "expected_document_id"):
+        if key in value and (value[key] is None or valid_document_id(value[key])):
+            clean[key] = value[key]
     for key in ("document_time_origin", "expected_document_time_origin"):
         item = value.get(key)
         if key in value and item is None:
@@ -166,11 +175,18 @@ def report_evidence(report: dict) -> dict:
         return {"passed": False, "failure": "invalid_runtime_report"}
     clean = {key: geometry_evidence(report[key]) if key in GEOMETRY_FIELDS else report[key]
              for key in REPORT_FIELDS if key in report}
+    if "document_id" in clean and not valid_document_id(clean["document_id"]):
+        del clean["document_id"]
+    if "document_time_origin" in clean:
+        value = clean["document_time_origin"]
+        if value is not None and (type(value) not in (int, float) or not 0 < value <= 10**15 or not math.isfinite(value)):
+            del clean["document_time_origin"]
     if "locale_document" in clean:
         observed = clean["locale_document"]
         clean["locale_document"] = {key: value for key, value in observed.items()
             if (key in ("reload_requested", "new_document_observed") and type(value) is bool) or
-               (key in ("before_time_origin", "time_origin") and type(value) in (int, float) and math.isfinite(value)) or
+               (key in ("before_document_id", "document_id") and valid_document_id(value)) or
+               (key in ("before_time_origin", "time_origin") and type(value) in (int, float) and 0 < value <= 10**15 and math.isfinite(value)) or
                (key == "document_ready_state" and value == "complete")} if isinstance(observed, dict) else {}
     if "failed_phase" in clean and not progress_phase(clean["failed_phase"]):
         del clean["failed_phase"]
@@ -205,6 +221,8 @@ def completed_home_evidence(homes) -> list[dict]:
                 home[key] = item
         if report.get("document_ready_state") == "complete":
             home["document_ready_state"] = "complete"
+        if valid_document_id(report.get("document_id")):
+            home["document_id"] = report["document_id"]
         for key in GEOMETRY_FIELDS:
             if isinstance(report.get(key), dict):
                 home[key] = geometry_evidence(report[key])
@@ -479,10 +497,10 @@ def validate_report(report: dict, locale: str) -> dict:
             raise ValueError("Missing actual simulator screen metrics")
     clean = report_evidence(report)
     document = clean.get("locale_document") or {}
-    previous, current = document.get("before_time_origin"), document.get("time_origin")
+    previous, current = document.get("before_document_id"), document.get("document_id")
     if (document.get("reload_requested") is not True or document.get("new_document_observed") is not True or
-            any(type(value) not in (int, float) or not math.isfinite(value) or value <= 0 for value in (previous, current)) or
-            previous == current or current != report.get("document_time_origin") or
+            not all(valid_document_id(value) for value in (previous, current)) or
+            previous == current or current != clean.get("document_id") or
             document.get("document_ready_state") != "complete" or report.get("document_ready_state") != "complete" or
             report.get("web_view_loading") is not False or type(report.get("layout_stable_samples")) is not int or
             not 3 <= report["layout_stable_samples"] <= 160):
