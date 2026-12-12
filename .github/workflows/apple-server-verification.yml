@@ -1,0 +1,59 @@
+name: Verify Apple billing evidence boundaries (offline)
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'mobile/server/apple-*.cjs'
+      - 'mobile/server/package.json'
+      - '.github/workflows/apple-server-verification.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: viralquiz-apple-evidence-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Check out the exact candidate source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - name: Exercise Apple environment, ownership and signed-state policy with test doubles
+        run: node --test --test-reporter=spec mobile/server/apple-*.test.cjs
+      - name: Install the pinned provider SDK without install scripts
+        working-directory: mobile/server
+        run: npm install --ignore-scripts --no-audit --no-fund --package-lock=false
+      - name: Check the actual SDK constructors and malformed-signature rejection
+        working-directory: mobile/server
+        run: |
+          openssl req -x509 -newkey rsa:2048 -nodes -keyout "$RUNNER_TEMP/vq-test.key" -out "$RUNNER_TEMP/vq-test.pem" -days 1 -subj '/CN=VQ CI TEST ROOT NOT APPLE'
+          openssl x509 -in "$RUNNER_TEMP/vq-test.pem" -outform der -out "$RUNNER_TEMP/vq-test.der"
+          node <<'JS'
+          const sdk = require('@apple/app-store-server-library');
+          const fs = require('node:fs');
+          const assert = require('node:assert/strict');
+          const roots = [fs.readFileSync(process.env.RUNNER_TEMP + '/vq-test.der')];
+          (async () => {
+            assert.equal(typeof sdk.AppStoreServerAPIClient, 'function');
+            for (const environment of [sdk.Environment.PRODUCTION, sdk.Environment.SANDBOX]) {
+              const appAppleId = environment === sdk.Environment.PRODUCTION ? 123456789 : undefined;
+              const verifier = new sdk.SignedDataVerifier(roots, true, environment, 'com.playviralquiz.mobile', appAppleId);
+              await assert.rejects(verifier.verifyAndDecodeTransaction('fake.payload.signature'));
+              await assert.rejects(verifier.verifyAndDecodeNotification('fake.payload.signature'));
+              console.log(environment + ': actual SDK rejected malformed transaction and notification');
+            }
+          })().catch(() => { console.error('Apple SDK verification smoke failed'); process.exitCode = 1; });
+          JS
+
+# No Apple credentials, real receipts, provider API call, membership write,
+# purchase, account operation or store upload is part of these offline checks.

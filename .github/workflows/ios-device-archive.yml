@@ -1,0 +1,145 @@
+name: Build iOS unsigned device archive (never upload)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Preparation version only; App Store availability is not established
+        required: true
+        default: '1.0.0'
+        type: string
+      build_number:
+        description: Preparation build number only; check the real app record before signing
+        required: true
+        default: '1'
+        type: string
+  pull_request:
+    paths:
+      - '*.html'
+      - '*.js'
+      - '*.css'
+      - '*.png'
+      - '*.jpg'
+      - '*.jpeg'
+      - '*.webp'
+      - '*.svg'
+      - '*.json'
+      - 'build_site.py'
+      - 'mobile/native/ios/**'
+      - 'mobile/native/web/**'
+      - 'mobile/prepare_ios.py'
+      - 'mobile/prepare_ios_distribution.py'
+      - 'mobile/inspect_ios_archive.py'
+      - 'mobile/run_ios_simulator_preview.py'
+      - 'mobile/run_ios_store_screenshots.py'
+      - 'mobile/validate_ios_store_packet.py'
+      - 'mobile/store-listing/ios-*.json'
+      - 'mobile/install_storekit.py'
+      - 'mobile/prepare_app.py'
+      - 'mobile/package*.json'
+      - 'mobile/capacitor.config.json'
+      - 'tests/test_ios_distribution.py'
+      - 'tests/test_ios_store_packet.py'
+      - 'tests/test_ios_preview.py'
+      - 'tests/test_ios_store_screenshots.py'
+      - 'tests/ios_preview_navigation_test.cjs'
+      - '.github/workflows/ios-device-archive.yml'
+
+# Builds public source without any Apple account or signing/upload credential.
+# No archive export, TestFlight upload, store submission or purchase is performed.
+permissions:
+  contents: read
+
+concurrency:
+  group: viralquiz-ios-device-archive-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  archive:
+    runs-on: xcode-27
+    timeout-minutes: 30
+    env:
+      VQ_IOS_VERSION: ${{ inputs.version || '1.0.0' }}
+      VQ_IOS_BUILD_NUMBER: ${{ inputs.build_number || '1' }}
+    steps:
+      - name: Check out the exact candidate source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Set up Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - name: Validate device-preparation inputs and installed toolchain
+        run: |
+          python - <<'PY'
+          import json, os, platform, re, subprocess, sys
+          from pathlib import Path
+          sys.path.insert(0, 'mobile')
+          import prepare_ios_distribution as preparation
+          preparation.release_numbers(os.environ['VQ_IOS_VERSION'], os.environ['VQ_IOS_BUILD_NUMBER'])
+          subprocess.run(['git', 'diff', '--exit-code'], check=True)
+          subprocess.run(['git', 'diff', '--cached', '--exit-code'], check=True)
+          assert platform.machine() == 'arm64'
+          assert tuple(map(int, platform.mac_ver()[0].split('.')[:2])) >= (26, 6)
+          xcode = subprocess.check_output(['xcodebuild', '-version'], text=True)
+          assert int(re.search(r'Xcode (\d+)', xcode).group(1)) >= 27
+          sdk = subprocess.check_output(['xcrun', '--sdk', 'iphoneos', '--show-sdk-version'], text=True).strip()
+          destination = Path('ios-archive-evidence')
+          destination.mkdir()
+          (destination / 'toolchain.json').write_text(json.dumps({'xcode':xcode, 'device_sdk':sdk, 'macos':platform.mac_ver()[0], 'machine':platform.machine()},indent=2)+'\n')
+          PY
+      - name: Verify device-preparation guards and unchanged simulator behavior
+        run: |
+          python -m unittest tests.test_ios_distribution tests.test_ios_preview tests.test_mobile_storekit_plugin tests.test_ios_store_packet -v
+          node --test tests/ios_preview_navigation_test.cjs
+          python mobile/validate_ios_store_packet.py
+      - name: Generate a fresh device project without simulator instrumentation
+        working-directory: mobile
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          python prepare_ios_distribution.py prepare --version "$VQ_IOS_VERSION" --build-number "$VQ_IOS_BUILD_NUMBER"
+          npx --no-install cap add ios
+          npx --no-install cap sync ios
+          python prepare_ios_distribution.py configure --version "$VQ_IOS_VERSION" --build-number "$VQ_IOS_BUILD_NUMBER"
+          cp ios/distribution-preparation.json ../ios-archive-evidence/
+      - name: Archive Release for a generic iOS device without signing
+        working-directory: mobile/ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App \
+            -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -archivePath "${RUNNER_TEMP}/ViralQuizDevice.xcarchive" \
+            -derivedDataPath "${RUNNER_TEMP}/ViralQuizDeviceDerivedData" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO DEVELOPMENT_TEAM= \
+            PRODUCT_BUNDLE_IDENTIFIER=com.playviralquiz.mobile \
+            TARGETED_DEVICE_FAMILY=1,2 ASSETCATALOG_COMPILER_APPICON_NAME=AppIcon \
+            MARKETING_VERSION="$VQ_IOS_VERSION" CURRENT_PROJECT_VERSION="$VQ_IOS_BUILD_NUMBER" archive
+      - name: Inspect the actual device binary, compiled icon and privacy manifests
+        run: |
+          python mobile/inspect_ios_archive.py \
+            --archive "${RUNNER_TEMP}/ViralQuizDevice.xcarchive" \
+            --preparation mobile/ios/distribution-preparation.json \
+            --evidence ios-archive-evidence
+      - name: Retain the actual unsigned archive when compilation produced it
+        if: always()
+        run: |
+          if [ -d "${RUNNER_TEMP}/ViralQuizDevice.xcarchive" ]; then
+            mkdir -p ios-archive-evidence
+            ditto -c -k --sequesterRsrc --keepParent \
+              "${RUNNER_TEMP}/ViralQuizDevice.xcarchive" ios-archive-evidence/ViralQuiz-unsigned-device.xcarchive.zip
+          fi
+      - name: Retain unsigned preparation evidence only
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: viralquiz-ios-unsigned-device-${{ github.sha }}
+          path: ios-archive-evidence/
+          retention-days: 7
+          if-no-files-found: warn

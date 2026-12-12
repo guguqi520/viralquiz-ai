@@ -60,9 +60,15 @@ process.stdout.write(JSON.stringify({native,pages:require(process.argv[2])}));
         ");root.VQLocale?.register('account'," + json.dumps(accounts, ensure_ascii=False) + ");})(window);\n")
     shutil.copyfile(IOS / "preview-runtime.js", destination / "native-runtime.js")
     shutil.copyfile(IOS / "preview-plans.js", destination / "native-plans.js")
+    shutil.copyfile(IOS / "preview-home.css", destination / "ios-home.css")
     (destination / "native-billing.js").unlink()
     for page in destination.glob("*.html"):
         text = page.read_text().replace('<script src="native-billing.js"></script>', "")
+        if page.name == "index.html":
+            stylesheet = '<link rel="stylesheet" href="native-app.css">'
+            text = prepare_app.replace_once(
+                text, stylesheet, stylesheet + '<link rel="stylesheet" href="ios-home.css">',
+                "iOS homepage scroll policy")
         text = text.replace("https://play.google.com/store/account/subscriptions?package=com.playviralquiz.mobile", "premium-billing-terms.html")
         text = text.replace('<p data-native="renewal"></p>', '').replace('<p data-native="passTerms"></p>', '')
         if page.name == "premium-billing-terms.html":

@@ -2,16 +2,30 @@
 from pathlib import Path
 import json
 import plistlib
+import re
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "mobile"))
 import prepare_ios
 import install_ios_preview
-from tests.test_mobile_storekit_plugin import TEMPLATE
+import run_ios_simulator_preview as preview
+from tests.test_mobile_storekit_plugin import TEMPLATE, APP_TEMPLATE
+from tests.test_ios_store_screenshots import progress as progress_fixture
+
+DOCUMENT_KEY = "__vq_ios_smoke_document_unit_test"
+DOCUMENT_A = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+DOCUMENT_B = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
+DOCUMENT_C = "cccccccc-cccc-4ccc-8ccc-cccccccccccc"
+
+
+def document_probe(source, candidate=None, known=()):
+    function = re.search(r'private static let documentIdentityFunction = """\n(.*?)\n    """', source, re.S).group(1)
+    return f"({function})({json.dumps(DOCUMENT_KEY)},{json.dumps(candidate)},{json.dumps(list(known))})"
 
 
 class IOSPreviewTests(unittest.TestCase):
@@ -32,8 +46,15 @@ class IOSPreviewTests(unittest.TestCase):
                 self.assertNotIn("Google Play", content)
                 subprocess.run(["node", "--check", str(destination / name)], check=True, capture_output=True)
             for page in destination.glob("*.html"):
-                self.assertNotIn('src="native-billing.js"', page.read_text())
-                self.assertNotIn("play.google.com", page.read_text())
+                page_text = page.read_text()
+                self.assertNotIn('src="native-billing.js"', page_text)
+                self.assertNotIn("play.google.com", page_text)
+                if page.name == "index.html":
+                    self.assertEqual(page_text.count('href="ios-home.css"'), 1)
+                    self.assertIn('<link rel="stylesheet" href="native-app.css"><link rel="stylesheet" href="ios-home.css">', page_text)
+                    self.assertLess(page_text.index('href="game-theme.css'), page_text.index('href="ios-home.css"'))
+                else:
+                    self.assertNotIn('href="ios-home.css"', page_text)
                 if page.name != "password-reset.html":
                     self.assertIn('native-shell', page.read_text(), page.name)
                     self.assertIn('src="native-shell.js"', page.read_text(), page.name)
@@ -42,6 +63,7 @@ class IOSPreviewTests(unittest.TestCase):
                 self.assertEqual((destination / name).read_bytes(), (ROOT / "mobile/native/web" / name).read_bytes(), name)
                 if name.endswith('.js'):
                     subprocess.run(["node", "--check", str(destination / name)], check=True, capture_output=True)
+            self.assertEqual((destination / "ios-home.css").read_bytes(), (ROOT / "mobile/native/ios/preview-home.css").read_bytes())
             self.assertEqual((destination / 'ai-cover.png').read_bytes(), (ROOT / 'ai-cover.png').read_bytes())
             self.assertEqual((destination / 'covers.js').read_bytes(), (ROOT / 'covers.js').read_bytes())
             for name in ("training.js", "training-api.js", "training-content.js", "training-copy.js", "training.css", "questions.js"):
@@ -96,20 +118,69 @@ for(const value of ['https://localhost/index.html','capacitor://other/index.html
             app.mkdir(parents=True)
             view = app / "CapacitorView.swift"
             view.write_text(TEMPLATE)
+            (app / "App.swift").write_text(APP_TEMPLATE)
             (app / "Info.plist").write_bytes(plistlib.dumps({"CFBundleIdentifier": "com.playviralquiz.mobile"}))
             (app / "capacitor.config.json").write_text(json.dumps({"server": {"cleartext": False}}))
             result = install_ios_preview.apply(ios)
             self.assertFalse(result["purchases_enabled"])
             self.assertFalse(result["signing_configured"])
             before = view.read_text()
+            wrapper = (app / "App.swift").read_text()
             install_ios_preview.apply(ios)
             self.assertEqual(view.read_text(), before)
+            self.assertEqual((app / "App.swift").read_text(), wrapper)
             self.assertIn("#if DEBUG && targetEnvironment(simulator)", before)
             self.assertIn('"VQ_SIMULATOR_SMOKE"', before)
             self.assertNotIn(".purchase(", before)
             view.write_text(before.replace('"purchasesEnabled": false', '"purchasesEnabled": true'))
             with self.assertRaises(ValueError):
                 install_ios_preview.apply(ios)
+
+    def test_existing_preview_cannot_skip_wrapper_validation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ios = Path(tmp)
+            app = ios / "App/App"
+            app.mkdir(parents=True)
+            (app / "CapacitorView.swift").write_text(TEMPLATE)
+            (app / "App.swift").write_text(APP_TEMPLATE)
+            (app / "Info.plist").write_bytes(plistlib.dumps({}))
+            (app / "capacitor.config.json").write_text(json.dumps({"server": {"cleartext": False}}))
+            install_ios_preview.apply(ios)
+            before = (app / "CapacitorView.swift").read_bytes()
+            (app / "App.swift").write_text(APP_TEMPLATE)
+            with self.assertRaisesRegex(ValueError, "safe-area wrapper"):
+                install_ios_preview.apply(ios)
+            self.assertEqual((app / "CapacitorView.swift").read_bytes(), before)
+            self.assertEqual((app / "App.swift").read_text(), APP_TEMPLATE)
+
+    def test_preview_path_hook_and_anchor_failures_happen_before_any_write(self):
+        for kind in ("info_symlink", "config_symlink", "view_symlink", "missing_hook", "anchor_comment"):
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as tmp:
+                ios = Path(tmp) / "ios"
+                app = ios / "App/App"
+                app.mkdir(parents=True)
+                view, info, config = app / "CapacitorView.swift", app / "Info.plist", app / "capacitor.config.json"
+                view.write_text(TEMPLATE)
+                (app / "App.swift").write_text(APP_TEMPLATE)
+                info.write_bytes(plistlib.dumps({}))
+                config.write_text(json.dumps({"server": {"cleartext": False}}))
+                external = None
+                if kind.endswith("_symlink"):
+                    target = {"info_symlink": info, "config_symlink": config, "view_symlink": view}[kind]
+                    external = Path(tmp) / "outside-target"
+                    external.write_bytes(target.read_bytes())
+                    target.unlink()
+                    target.symlink_to(external)
+                elif kind == "missing_hook":
+                    install_ios_preview.apply(ios)
+                    view.write_text(view.read_text().replace(install_ios_preview.HOOK, install_ios_preview.ORIGINAL))
+                else:
+                    view.write_text(TEMPLATE + "\n// " + install_ios_preview.ORIGINAL + "\n")
+                paths = [view, info, config, app / "App.swift"] + ([external] if external else [])
+                before = {path: path.read_bytes() for path in paths}
+                with self.assertRaises(ValueError):
+                    install_ios_preview.apply(ios)
+                self.assertEqual({path: path.read_bytes() for path in paths}, before)
 
     def test_remote_server_and_navigation_allowlists_fail_before_mutation(self):
         for server in ({"url": "https://example.invalid"}, {"url": ""}, {"allowNavigation": ["*"]}):
@@ -123,6 +194,351 @@ for(const value of ['https://localhost/index.html','capacitor://other/index.html
                 with self.assertRaises(ValueError):
                     install_ios_preview.apply(ios)
                 self.assertEqual(view.read_text(), TEMPLATE)
+
+    def test_simulator_web_geometry_is_read_only_and_scripts_remain_valid_for_all_locales(self):
+        source = (ROOT / "mobile/native/ios/ViralQuizSimulatorSmoke.swift").read_text()
+        geometry = re.search(r'private static let webLayoutScript = """\n(.*?)\n    """', source, re.S).group(1)
+        inspect = re.search(r'let script = """\n(.*?)\n        """', source, re.S).group(1)
+        scripts = []
+        for locale in ("en", "zh-CN", "ja", "es", "fr", "de", "pt-BR"):
+            for home, query in ((True, False), (True, True), (False, False)):
+                scripts.append(inspect.replace(r'\(page)', "index.html" if home else "plans.html")
+                    .replace(r'\(locale)', locale).replace(r'\(home ? "true" : "false")', str(home).lower())
+                    .replace(r'\(requireLocaleQuery ? "true" : "false")', str(query).lower())
+                    .replace(r'\(expectedID)', "null")
+                    .replace("__VQ_DOCUMENT_PROBE__", document_probe(source, DOCUMENT_A)))
+        program = r'''
+const assert=require('node:assert/strict'),vm=require('node:vm'),input=JSON.parse(require('node:fs').readFileSync(0,'utf8'));
+for(const script of input.scripts)new vm.Script(script);
+const bounds={x:18,y:62,width:366,height:48},node={getBoundingClientRect:()=>bounds};
+const box={window:{scrollY:0,innerHeight:874,visualViewport:{offsetTop:0,pageTop:0,width:402,height:874,scale:1},
+ scrollTo(){throw Error('diagnostics must not scroll')}},
+ document:{documentElement:{clientHeight:874},querySelector:()=>node},
+ getComputedStyle:()=>Object.freeze({paddingTop:'62px'})};
+const result=vm.runInNewContext(input.geometry,box);
+assert.equal(result.units,'css_pixels');assert.equal(result.main_padding_top,'62px');
+assert.equal(result.header_bounds.y,62);assert.equal(result.visual_viewport.height,874);
+assert.equal(result.scroll_y,0);assert.ok(!('text' in result));
+'''
+        result = subprocess.run(["node", "-e", program], input=json.dumps({"geometry": geometry, "scripts": scripts}), text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_runtime_inspection_identifies_blockers_and_keeps_native_gate_closed(self):
+        source = (ROOT / "mobile/native/ios/ViralQuizSimulatorSmoke.swift").read_text()
+        script = re.search(r'let script = """\n(.*?)\n        """', source, re.S).group(1)
+        scripts = {"mark_a": document_probe(source, DOCUMENT_A), "mark_b": document_probe(source, DOCUMENT_B)}
+        for home in (False, True):
+            scripts[str(home).lower()] = (script.replace(r'\(page)', "index.html" if home else "plans.html")
+                .replace(r'\(locale)', "en").replace(r'\(home ? "true" : "false")', str(home).lower())
+                .replace(r'\(requireLocaleQuery ? "true" : "false")', "true")
+                .replace(r'\(expectedID)', json.dumps(DOCUMENT_A))
+                .replace("__VQ_DOCUMENT_PROBE__", document_probe(source, known=(DOCUMENT_A, DOCUMENT_B))))
+        program = r'''
+const assert=require('node:assert/strict'),vm=require('node:vm');
+const scripts=JSON.parse(require('node:fs').readFileSync(0,'utf8'));
+const closed={platform:'apple_storekit2',purchasesEnabled:false,clientEntitlementGranted:false};
+function fixture(home=false){
+ const box={URL,performance:{timeOrigin:2000},location:new URL('capacitor://localhost/'+(home?'index.html':'plans.html')+'?lang=en'),
+  screen:{width:402,height:874},devicePixelRatio:3};box.window=box;
+ const art={complete:true,naturalWidth:128,getBoundingClientRect:()=>({width:100,height:100})};
+ const nodes={'#native-tabbar':{},'select[data-locale-selector]':{value:'en'},'.native-daily-top .hero-art img':art,
+  '#hero-title':{textContent:'daily'},'.native-daily-note':{textContent:'note'},
+  '.native-shell-header':{getBoundingClientRect:()=>({top:14})}};
+ const tabs=['home','premium','account'].map((name,i)=>({href:'capacitor://localhost/'+['index.html','plans.html','member-login.html'][i]+'?lang=en',dataset:{nativeTab:name},getBoundingClientRect:()=>({bottom:771})}));
+ const cards=Array.from({length:4},(_,i)=>{const x=(i%2)*190,y=Math.floor(i/2)*200;
+  return{getBoundingClientRect:()=>({left:x,right:x+180,top:y,bottom:y+180}),
+   querySelector:q=>({getBoundingClientRect:()=>q==='svg.cover'?{left:x,right:x+160,top:y,bottom:y+80,width:160,height:80}:{left:x,right:x+170,top:y+100,bottom:y+130}})};});
+ box.document={readyState:'complete',documentElement:{lang:'en',dataset:{localeReady:'true'},scrollWidth:402,clientWidth:402},
+  querySelector:q=>nodes[q]??null,querySelectorAll:q=>q==='#native-tabbar>a'?tabs:q==='.native-featured-games>.tile'?cards:[]};
+ box.VQLocale={get:()=> 'en',message:key=>key==='nativeShell.daily'?'daily':'note'};
+ box.VQNative={plugin:{readiness:()=>Promise.resolve(closed)},session:()=>null,routeLink:()=>null};
+ vm.createContext(box);vm.runInContext(scripts.mark_a,box);
+ return{box,nodes,art,read:()=>vm.runInContext(scripts[String(home)],box)};
+}
+(async()=>{
+ let f=fixture();f.box.VQNative.plugin=null;
+ let result=f.read();assert.equal(result.report,null);assert.equal(result.readiness_diagnostics.native_bridge_state,'plugin_missing');
+ assert.equal(result.readiness_diagnostics.native_readiness_present,false);assert.equal(f.box.__vqIOSPreviewBridge,'plugin_missing');
+ f.box.VQNative.plugin={};result=f.read();assert.equal(result.readiness_diagnostics.native_bridge_state,'readiness_missing');
+ let resolve,calls=0;f.box.VQNative.plugin={readiness:()=>{calls++;return new Promise(r=>resolve=r)}};
+ result=f.read();assert.equal(result.readiness_diagnostics.native_bridge_state,'pending');assert.equal(result.report,null);
+ f.read();assert.equal(calls,1);resolve(closed);await new Promise(r=>setImmediate(r));
+ result=f.read();assert.equal(result.report.passed,true);assert.equal(result.report.native_purchase_gate_closed,true);
+ assert.equal(result.readiness_diagnostics.inspection_ready,true);
+ const observedID=result.report.document_id;f.box.performance.timeOrigin+=20;result=f.read();
+ assert.equal(result.report.passed,true);assert.equal(result.report.document_id,observedID);
+ assert.equal(result.readiness_diagnostics.document_identity_matches,true);
+ assert.equal(result.report.document_time_origin,2020);
+ f=fixture();const previousDocument=f.box.document;f.box.document={...previousDocument};
+ calls=0;f.box.VQNative.plugin.readiness=()=>{calls++;return Promise.resolve(closed)};
+ result=f.read();assert.equal(result.report,null);assert.equal(calls,0);
+ assert.ok(result.readiness_diagnostics.blocked_predicates.includes('document_identity_matches'));
+ vm.runInContext(scripts.mark_b,f.box);result=f.read();assert.equal(result.report,null);assert.equal(calls,0);
+ assert.ok(result.readiness_diagnostics.blocked_predicates.includes('document_identity_matches'));
+ f.box.document=previousDocument;f.box.location=new URL('capacitor://localhost/plans.html');result=f.read();
+ assert.equal(result.report,null);assert.ok(result.readiness_diagnostics.blocked_predicates.includes('locale_query_matches'));
+ assert.equal(calls,0);
+ for(const readiness of [()=>undefined,()=>{throw Error('unit-secret-stack')},()=>Promise.resolve({...closed,purchasesEnabled:true})]){
+  f=fixture();f.box.VQNative.plugin.readiness=readiness;f.read();await new Promise(r=>setImmediate(r));result=f.read();
+  assert.equal(result.report.passed,false);assert.equal(result.report.native_purchase_gate_closed,false);
+  assert.equal(result.readiness_diagnostics.native_bridge_state,'invalid');assert.ok(!JSON.stringify(result).includes('unit-secret'));
+ }
+ f=fixture(true);f.read();await new Promise(r=>setImmediate(r));result=f.read();assert.equal(result.report.passed,true);
+ f.art.complete=false;result=f.read();assert.equal(result.report,null);assert.ok(result.readiness_diagnostics.blocked_predicates.includes('art_complete'));
+ f.art.complete=true;f.nodes['#hero-title'].textContent='wrong';result=f.read();assert.equal(result.report,null);
+ assert.ok(result.readiness_diagnostics.blocked_predicates.includes('hero_title_matches'));
+ // A preloaded bridge result cannot make an authenticated page pass.
+ f=fixture();f.box.__vqIOSPreviewBridge='closed';f.box.VQNative.session=()=>({token:'unit-secret'});
+ result=f.read();assert.equal(result.report.passed,false);assert.equal(result.report.session_absent,false);
+ assert.ok(!JSON.stringify(result).includes('unit-secret'));
+ f.box.VQNative.navigationDiagnostics=()=>({schema_version:1,attempt:3,stage:'reset_returned',action:'native_back',
+  mode_at_attempt:'extra',mode:'home',home_callable:true,microtask_completed:true,scroll_y:193,
+  scroll_before_request:193,scroll_after_request:0,requested_scroll_y:0,token:'unit-secret',page_url:'unit-secret'});
+ result=f.read();assert.equal(result.report.passed,false);assert.equal(result.navigation_diagnostics.scroll_y,193);
+ assert.equal(result.navigation_diagnostics.scroll_after_request,0);assert.ok(!JSON.stringify(result).includes('unit-secret'));
+ f.box.VQNative.navigationDiagnostics=()=>{throw Error('unit-secret')};result=f.read();
+ assert.equal(result.navigation_diagnostics,null);assert.equal(result.report.passed,false);
+})().catch(error=>{console.error(error);process.exitCode=1});
+'''
+        result = subprocess.run(["node", "-e", program], input=json.dumps(scripts), text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_locale_reload_requires_new_document_identity_not_only_changed_query(self):
+        source = (ROOT / "mobile/native/ios/ViralQuizSimulatorSmoke.swift").read_text()
+        ready = re.search(r'let readyScript = """\n(.*?)\n        """', source, re.S).group(1)
+        initial = re.search(r'let identityScript = """\n(.*?)\n        """', source, re.S).group(1)
+        scripts = {"initial": initial.replace("__VQ_DOCUMENT_PROBE__", document_probe(source, DOCUMENT_A)),
+                   "key": DOCUMENT_KEY, "a": DOCUMENT_A, "b": DOCUMENT_B, "c": DOCUMENT_C}
+        for name, reload, candidate, known in (("reload_b", True, DOCUMENT_B, (DOCUMENT_A,)),
+                                               ("reload_c", True, DOCUMENT_C, (DOCUMENT_A, DOCUMENT_B)),
+                                               ("unchanged", False, None, (DOCUMENT_A, DOCUMENT_B, DOCUMENT_C))):
+            scripts[name] = (ready.replace(r'\(beforeID)', DOCUMENT_A).replace(r'\(locale)', "en")
+                .replace(r'\(reload ? "true" : "false")', str(reload).lower())
+                .replace("__VQ_DOCUMENT_PROBE__", document_probe(source, candidate, known)))
+        program = r'''
+const assert=require('node:assert/strict'),vm=require('node:vm');
+const scripts=JSON.parse(require('node:fs').readFileSync(0,'utf8'));
+function page(){return{readyState:'complete',documentElement:{dataset:{localeReady:'true'}},querySelector:()=>({value:'en'})};}
+const box={URL,performance:{timeOrigin:1000},location:{href:'capacitor://localhost/?lang=en'},
+ document:page(),
+ VQLocale:{get:()=> 'en'}};box.window=box;vm.createContext(box);
+const read=name=>vm.runInContext(scripts[name],box);
+const before=read('initial'),original=box.document;
+assert.equal(before.document_id,scripts.a);assert.equal(before.locale,'en');
+// The same Document can already expose the new query/locale and a drifting clock.
+assert.equal(read('reload_b'),null);
+box.performance.timeOrigin+=20;assert.equal(read('reload_b'),null);
+assert.equal(read('unchanged').document_id,scripts.a);
+assert.equal(read('unchanged').time_origin,1020);
+// A genuinely different Document is accepted even when its timestamp is equal.
+box.document=page();box.performance.timeOrigin=1000;
+let current=read('reload_b');assert.equal(current.document_id,scripts.b);
+assert.equal(current.time_origin,before.time_origin);assert.equal(current.document_ready_state,'complete');
+const second=box.document;
+assert.equal(read('unchanged'),null); // An existing different ID cannot satisfy no-reload.
+box.document=original;assert.equal(read('reload_c'),null); // Restoring the original Document is not a reload.
+box.performance.timeOrigin=NaN;current=read('unchanged');
+assert.equal(current.document_id,scripts.a);assert.equal(current.time_origin,null); // Clock is diagnostic only.
+box.document=page();current=read('unchanged');
+assert.equal(current.identity_invalid,true);assert.equal(Object.hasOwn(box.document,scripts.key),false);
+// Readiness and the selected ID are returned atomically, not by a later clock read.
+let clockReads=0;Object.defineProperty(box.performance,'timeOrigin',{get(){clockReads++;return 1000+clockReads;}});
+box.document=page();current=read('reload_c');
+assert.equal(current.document_id,scripts.c);assert.equal(clockReads,1);
+for(const change of [
+ ()=>box.document.readyState='interactive',
+ ()=>box.document.documentElement.dataset.localeReady='false',
+ ()=>box.document.querySelector=()=>({value:'zh-CN'}),
+ ()=>box.location.href='capacitor://localhost/',
+ ()=>box.VQLocale.get=()=> 'zh-CN'
+]){
+ box.document=page();box.location.href='capacitor://localhost/?lang=en';box.VQLocale.get=()=> 'en';change();
+ assert.equal(read('reload_b'),null);assert.equal(Object.hasOwn(box.document,scripts.key),false);
+}
+// The second Document keeps its exact identity; proposing another UUID does not relabel it.
+box.document=second;box.location.href='capacitor://localhost/?lang=en';box.VQLocale.get=()=> 'en';
+assert.equal(read('reload_c').document_id,scripts.b);
+'''
+        result = subprocess.run(["node", "-e", program], input=json.dumps(scripts), text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_document_marker_rejects_copied_inherited_malformed_or_colliding_identity(self):
+        source = (ROOT / "mobile/native/ios/ViralQuizSimulatorSmoke.swift").read_text()
+        helper = re.search(r'private static let documentIdentityFunction = """\n(.*?)\n    """', source, re.S).group(1)
+        program = r'''
+const assert=require('node:assert/strict'),vm=require('node:vm');
+const input=JSON.parse(require('node:fs').readFileSync(0,'utf8'));
+const box={document:{}};vm.createContext(box);
+const read=(candidate,known=[])=>vm.runInContext('('+input.helper+')('+JSON.stringify(input.key)+','+JSON.stringify(candidate)+','+JSON.stringify(known)+')',box);
+const original=box.document;
+assert.equal(read(input.a),input.a);
+const descriptor=Object.getOwnPropertyDescriptor(original,input.key);
+assert.equal(descriptor.writable,false);assert.equal(descriptor.configurable,false);assert.equal(descriptor.enumerable,false);
+assert.equal(Object.isFrozen(descriptor.value),true);assert.equal(descriptor.value.owner,original);
+assert.equal(Object.keys(original).includes(input.key),false);
+assert.equal(read(input.b,[input.a]),input.a);assert.equal(read(null,[input.a]),input.a);
+box.document={};Object.defineProperty(box.document,input.key,descriptor);
+assert.equal(read(input.b,[input.a]),null); // Copying a marker does not copy its Document.
+box.document=Object.create(original);assert.equal(read(input.b,[input.a]),null);
+assert.equal(Object.hasOwn(box.document,input.key),false);
+for(const [id,known] of [['malformed',[input.a]],[input.a.toUpperCase(),[input.a]],[input.b,[input.a]]]){
+ box.document={};
+ Object.defineProperty(box.document,input.key,{value:Object.freeze({id,owner:box.document})});
+ assert.equal(read(input.c,known),null);
+}
+for(const flag of ['writable','configurable','enumerable']){
+ box.document={};Object.defineProperty(box.document,input.key,{value:Object.freeze({id:input.a,owner:box.document}),[flag]:true});
+ assert.equal(read(input.c,[input.a]),null);
+}
+let invoked=0;
+box.document={};Object.defineProperty(box.document,input.key,{get(){invoked++;throw Error('must not read');}});
+assert.equal(read(input.c,[input.a]),null);assert.equal(invoked,0);
+box.document={};const accessor={owner:box.document};
+Object.defineProperty(accessor,'id',{get(){invoked++;throw Error('must not read');}});
+Object.defineProperty(box.document,input.key,{value:Object.freeze(accessor)});
+assert.equal(read(input.c,[input.a]),null);assert.equal(invoked,0);
+box.document={};Object.defineProperty(box.document,input.key,{value:Object.freeze({id:input.a,owner:box.document,extra:true})});
+assert.equal(read(input.c,[input.a]),null);
+box.document=Object.preventExtensions({});assert.equal(read(input.c),null);
+for(const candidate of [null,'wrong',input.a.toUpperCase()]){
+ box.document={};assert.equal(read(candidate,[input.a]),null);assert.equal(Object.hasOwn(box.document,input.key),false);
+}
+box.document={};assert.equal(read(input.a,[input.a]),null);
+assert.equal(Object.hasOwn(box.document,input.key),false); // A fresh Document cannot reuse an observed UUID.
+box.document={};assert.equal(read(input.b),input.b);
+assert.notEqual(box.document,original);assert.notEqual(read(input.c,[input.b]),input.a);
+'''
+        result = subprocess.run(["node", "-e", program], input=json.dumps({
+            "helper": helper, "key": DOCUMENT_KEY, "a": DOCUMENT_A, "b": DOCUMENT_B, "c": DOCUMENT_C,
+        }), text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_failed_or_capture_only_report_preserves_diagnostic_without_passing_ordinary_preview(self):
+        cases = [{"passed": False, "failure": "safe_area_overlap_en"},
+                 {"passed": True, "session_absent": True, "inspection_mode": "store_capture"}]
+        for report in cases:
+            with self.subTest(report=report), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                app = root / "App.app"
+                (app / "public").mkdir(parents=True)
+                (app / "Info.plist").write_bytes(plistlib.dumps({"CFBundleIdentifier": "com.playviralquiz.mobile",
+                    "CFBundleSupportedPlatforms": ["iPhoneSimulator"], "CFBundleShortVersionString": "1.0.0", "CFBundleVersion": "1"}))
+                (app / "public/native-build.json").write_text(json.dumps({"source_commit": "a" * 40,
+                    "status": "IOS_SIMULATOR_PREVIEW_GATED", "paid_access_enabled": False}))
+                container = root / "container"
+                (container / "Documents").mkdir(parents=True)
+                evidence = root / "evidence"
+                fixture = b"unit-test-only-original-simctl-output-not-a-real-screenshot"
+
+                def command(*args, **kwargs):
+                    if args[:2] == ("ditto", "-c"):
+                        Path(args[-1]).write_bytes(b"unit-test-only-archive")
+                    elif args[:3] == ("xcrun", "simctl", "list"):
+                        return json.dumps({"devices": {"com.apple.CoreSimulator.SimRuntime.iOS-27-0": [
+                            {"name": "iPhone 17", "udid": "unit-owned", "isAvailable": True, "state": "Booted"}]}})
+                    elif args[:2] == ("xcrun", "--sdk"):
+                        return "27.1"
+                    elif args[:2] == ("xcodebuild", "-version"):
+                        return "unit-test-only-toolchain"
+                    elif args[2] == "get_app_container":
+                        return str(container)
+                    elif args[2] == "launch":
+                        (container / "Documents/ios-simulator-smoke.json").write_text(json.dumps(report))
+                    elif args[2] == "io":
+                        self.assertEqual(args[3:6], ("unit-owned", "screenshot", "--type=png"))
+                        Path(args[-1]).write_bytes(fixture)
+                    return ""
+
+                with patch.object(preview, "run", side_effect=command), patch.object(preview.subprocess, "run", return_value=subprocess.CompletedProcess([], 0)):
+                    with self.assertRaises(RuntimeError):
+                        preview.main(app, evidence)
+                receipt = json.loads((evidence / "build-receipt.json").read_text())
+                self.assertEqual(receipt["failure_stage"], "public_runtime_checks")
+                self.assertFalse(receipt["public_launch_passed"])
+                self.assertFalse(receipt["screenshot_captured"])
+                self.assertFalse(receipt["store_submission_ready"])
+                self.assertEqual((evidence / receipt["diagnostic_screenshot"]["file"]).read_bytes(), fixture)
+                self.assertFalse((evidence / "iphone-home.png").exists())
+
+    def test_missing_report_keeps_progress_and_completed_locale_without_masking_timeout(self):
+        for diagnostic_fails in (False, True):
+            with self.subTest(diagnostic_fails=diagnostic_fails), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                app = root / "App.app"
+                (app / "public").mkdir(parents=True)
+                (app / "Info.plist").write_bytes(plistlib.dumps({"CFBundleIdentifier": "com.playviralquiz.mobile",
+                    "CFBundleSupportedPlatforms": ["iPhoneSimulator"], "CFBundleShortVersionString": "1.0.0", "CFBundleVersion": "1"}))
+                (app / "public/native-build.json").write_text(json.dumps({"source_commit": "a" * 40,
+                    "status": "IOS_SIMULATOR_PREVIEW_GATED", "paid_access_enabled": False}))
+                container = root / "container"
+                (container / "Documents").mkdir(parents=True)
+                evidence = root / "evidence"
+                fixture = b"unit-test-only-original-simctl-output-not-a-real-screenshot"
+                locale_snapshot = b"unit-test-only-completed-locale-snapshot"
+                calls = []
+
+                def command(*args, **kwargs):
+                    calls.append(args)
+                    if args[:2] == ("ditto", "-c"):
+                        Path(args[-1]).write_bytes(b"unit-test-only-archive")
+                    elif args[:3] == ("xcrun", "simctl", "list"):
+                        return json.dumps({"devices": {"com.apple.CoreSimulator.SimRuntime.iOS-27-0": [
+                            {"name": "iPhone 17", "udid": "unit-owned", "isAvailable": True, "state": "Booted"}]}})
+                    elif args[:2] == ("xcrun", "--sdk"):
+                        return "27.1"
+                    elif args[:2] == ("xcodebuild", "-version"):
+                        return "unit-test-only-toolchain"
+                    elif args[2] == "get_app_container":
+                        return str(container)
+                    elif args[2] == "launch":
+                        progress = progress_fixture()
+                        progress.update(inspection_mode="ordinary_preview", requested_locale=None, phase="home_fr_inspect")
+                        (container / "Documents/ios-simulator-smoke-progress.json").write_text(json.dumps(progress))
+                        (container / "Documents/iphone-home-en.png").write_bytes(locale_snapshot)
+                        (container / "Documents/iphone-home-unexpected.png").write_bytes(b"must not be copied")
+                        return "com.playviralquiz.mobile: 4321"
+                    elif args[2] == "io":
+                        if diagnostic_fails:
+                            raise OSError("unit-only diagnostic failure")
+                        Path(args[-1]).write_bytes(fixture)
+                    return ""
+
+                with patch.object(preview, "run", side_effect=command), \
+                     patch.object(preview.subprocess, "run", return_value=subprocess.CompletedProcess([], 0)) as native, \
+                     patch.object(preview.time, "monotonic", side_effect=[0, 181]), patch.object(preview.time, "sleep"):
+                    with self.assertRaisesRegex(RuntimeError, "Simulator app did not report public runtime readiness"):
+                        preview.main(app, evidence)
+                receipt = json.loads((evidence / "build-receipt.json").read_text())
+                self.assertEqual(receipt["failure_type"], "RuntimeError")
+                self.assertEqual(receipt["failure_stage"], "public_runtime_checks")
+                self.assertTrue(receipt["app_launched"])
+                self.assertFalse(receipt["public_launch_passed"])
+                self.assertFalse(receipt["screenshot_captured"])
+                self.assertFalse(receipt["store_submission_ready"])
+                self.assertEqual(receipt["launch_output"], {"output_shape": "bundle_identifier_pid", "pid": 4321})
+                self.assertEqual(receipt["report_wait_deadline_seconds"], 180)
+                for key in ("launch_started_at_utc", "launch_completed_at_utc",
+                            "report_wait_started_at_utc", "report_wait_completed_at_utc"):
+                    self.assertTrue(receipt[key].endswith("Z"))
+                progress = json.loads((evidence / receipt["observer_progress"]["file"]).read_text())
+                self.assertFalse(progress["final_acceptance"])
+                self.assertEqual(progress["phase"], "home_fr_inspect")
+                self.assertEqual(len(progress["completed_home_checks"]), 1)
+                self.assertEqual((evidence / "iphone-home-en.png").read_bytes(), locale_snapshot)
+                self.assertEqual([row["locale"] for row in receipt["retained_locale_snapshots"]], ["en"])
+                self.assertFalse(receipt["retained_locale_snapshots"][0]["standalone_acceptance"])
+                self.assertFalse((evidence / "iphone-home-unexpected.png").exists())
+                self.assertFalse((evidence / "public-smoke.json").exists())
+                self.assertFalse((evidence / "iphone-home.png").exists())
+                if diagnostic_fails:
+                    self.assertEqual(receipt["diagnostic_screenshot_failure_type"], "OSError")
+                    self.assertNotIn("diagnostic_screenshot", receipt)
+                else:
+                    self.assertEqual((evidence / receipt["diagnostic_screenshot"]["file"]).read_bytes(), fixture)
+                    self.assertTrue(receipt["diagnostic_screenshot"]["original_simctl_bytes"])
+                self.assertEqual(len([call for call in calls if call[:3] == ("xcrun", "simctl", "io")]), 1)
+                self.assertEqual(native.call_args_list[-1].args[0], ["xcrun", "simctl", "shutdown", "unit-owned"])
+                self.assertEqual(receipt["simulator_cleanup"], "completed")
 
 
 if __name__ == "__main__":
