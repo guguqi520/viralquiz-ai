@@ -112,7 +112,7 @@ def configure(ios: Path, version: str, build_number: str) -> dict:
     if app.is_symlink() or not app.resolve().is_relative_to(ios):
         raise ValueError("Generated app target must stay inside the iOS project")
     paths = [app / "CapacitorView.swift", app / "Info.plist", app / "capacitor.config.json",
-             app / "public/native-build.json"]
+             app / "public/native-build.json", app / "App.swift"]
     if any(not p.is_file() or p.is_symlink() or not p.resolve().is_relative_to(app.resolve()) for p in paths):
         raise ValueError("Expected a fresh generated iOS project with prepared public assets")
     for source in app.rglob("*.swift"):
@@ -165,7 +165,8 @@ def configure(ios: Path, version: str, build_number: str) -> dict:
     result = {"status": "unsigned_device_project_prepared", "source_commit": metadata["source_commit"],
               "bundle_identifier": BUNDLE_ID, "version": version, "build_number": build_number,
               "device_family": [1, 2], "icon": icon,
-              "native_bridge_sha256": file_sha(paths[0]), "simulator_observer_installed": False,
+              "native_bridge_sha256": file_sha(paths[0]), "swiftui_wrapper_sha256": file_sha(paths[4]),
+              "native_safe_area_policy": "container_vertical_keyboard_ignored", "simulator_observer_installed": False,
               "signing_configured": False, "upload_performed": False, "store_submission_ready": False,
               "remaining_release_blockers": BLOCKERS}
     (ios / "distribution-preparation.json").write_text(json.dumps(result, indent=2) + "\n")

@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT / "mobile"))
 import prepare_ios
 import install_ios_preview
 import run_ios_simulator_preview as preview
-from tests.test_mobile_storekit_plugin import TEMPLATE
+from tests.test_mobile_storekit_plugin import TEMPLATE, APP_TEMPLATE
 
 
 class IOSPreviewTests(unittest.TestCase):
@@ -99,20 +99,69 @@ for(const value of ['https://localhost/index.html','capacitor://other/index.html
             app.mkdir(parents=True)
             view = app / "CapacitorView.swift"
             view.write_text(TEMPLATE)
+            (app / "App.swift").write_text(APP_TEMPLATE)
             (app / "Info.plist").write_bytes(plistlib.dumps({"CFBundleIdentifier": "com.playviralquiz.mobile"}))
             (app / "capacitor.config.json").write_text(json.dumps({"server": {"cleartext": False}}))
             result = install_ios_preview.apply(ios)
             self.assertFalse(result["purchases_enabled"])
             self.assertFalse(result["signing_configured"])
             before = view.read_text()
+            wrapper = (app / "App.swift").read_text()
             install_ios_preview.apply(ios)
             self.assertEqual(view.read_text(), before)
+            self.assertEqual((app / "App.swift").read_text(), wrapper)
             self.assertIn("#if DEBUG && targetEnvironment(simulator)", before)
             self.assertIn('"VQ_SIMULATOR_SMOKE"', before)
             self.assertNotIn(".purchase(", before)
             view.write_text(before.replace('"purchasesEnabled": false', '"purchasesEnabled": true'))
             with self.assertRaises(ValueError):
                 install_ios_preview.apply(ios)
+
+    def test_existing_preview_cannot_skip_wrapper_validation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ios = Path(tmp)
+            app = ios / "App/App"
+            app.mkdir(parents=True)
+            (app / "CapacitorView.swift").write_text(TEMPLATE)
+            (app / "App.swift").write_text(APP_TEMPLATE)
+            (app / "Info.plist").write_bytes(plistlib.dumps({}))
+            (app / "capacitor.config.json").write_text(json.dumps({"server": {"cleartext": False}}))
+            install_ios_preview.apply(ios)
+            before = (app / "CapacitorView.swift").read_bytes()
+            (app / "App.swift").write_text(APP_TEMPLATE)
+            with self.assertRaisesRegex(ValueError, "safe-area wrapper"):
+                install_ios_preview.apply(ios)
+            self.assertEqual((app / "CapacitorView.swift").read_bytes(), before)
+            self.assertEqual((app / "App.swift").read_text(), APP_TEMPLATE)
+
+    def test_preview_path_hook_and_anchor_failures_happen_before_any_write(self):
+        for kind in ("info_symlink", "config_symlink", "view_symlink", "missing_hook", "anchor_comment"):
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as tmp:
+                ios = Path(tmp) / "ios"
+                app = ios / "App/App"
+                app.mkdir(parents=True)
+                view, info, config = app / "CapacitorView.swift", app / "Info.plist", app / "capacitor.config.json"
+                view.write_text(TEMPLATE)
+                (app / "App.swift").write_text(APP_TEMPLATE)
+                info.write_bytes(plistlib.dumps({}))
+                config.write_text(json.dumps({"server": {"cleartext": False}}))
+                external = None
+                if kind.endswith("_symlink"):
+                    target = {"info_symlink": info, "config_symlink": config, "view_symlink": view}[kind]
+                    external = Path(tmp) / "outside-target"
+                    external.write_bytes(target.read_bytes())
+                    target.unlink()
+                    target.symlink_to(external)
+                elif kind == "missing_hook":
+                    install_ios_preview.apply(ios)
+                    view.write_text(view.read_text().replace(install_ios_preview.HOOK, install_ios_preview.ORIGINAL))
+                else:
+                    view.write_text(TEMPLATE + "\n// " + install_ios_preview.ORIGINAL + "\n")
+                paths = [view, info, config, app / "App.swift"] + ([external] if external else [])
+                before = {path: path.read_bytes() for path in paths}
+                with self.assertRaises(ValueError):
+                    install_ios_preview.apply(ios)
+                self.assertEqual({path: path.read_bytes() for path in paths}, before)
 
     def test_remote_server_and_navigation_allowlists_fail_before_mutation(self):
         for server in ({"url": "https://example.invalid"}, {"url": ""}, {"allowNavigation": ["*"]}):
@@ -136,7 +185,8 @@ for(const value of ['https://localhost/index.html','capacitor://other/index.html
             for home, query in ((True, False), (True, True), (False, False)):
                 scripts.append(inspect.replace(r'\(page)', "index.html" if home else "plans.html")
                     .replace(r'\(locale)', locale).replace(r'\(home ? "true" : "false")', str(home).lower())
-                    .replace(r'\(requireLocaleQuery ? "true" : "false")', str(query).lower()))
+                    .replace(r'\(requireLocaleQuery ? "true" : "false")', str(query).lower())
+                    .replace(r'\(documentOrigin)', "null"))
         program = r'''
 const assert=require('node:assert/strict'),vm=require('node:vm'),input=JSON.parse(process.argv[1]);
 for(const script of input.scripts)new vm.Script(script);
@@ -151,6 +201,25 @@ assert.equal(result.header_bounds.y,62);assert.equal(result.visual_viewport.heig
 assert.equal(result.scroll_y,0);assert.ok(!('text' in result));
 '''
         result = subprocess.run(["node", "-e", program, json.dumps({"geometry": geometry, "scripts": scripts})], text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_locale_reload_requires_new_document_identity_not_only_changed_query(self):
+        source = (ROOT / "mobile/native/ios/ViralQuizSimulatorSmoke.swift").read_text()
+        ready = re.search(r'let readyScript = """\n(.*?)\n        """', source, re.S).group(1)
+        ready = ready.replace(r'\(previousTimeOrigin)', "1000").replace(r'\(locale)', "en").replace(r'\(reload ? "true" : "false")', "true")
+        program = r'''
+const assert=require('node:assert/strict'),vm=require('node:vm'),script=process.argv[1];
+const box={URL,performance:{timeOrigin:1000},location:{href:'capacitor://localhost/?lang=en'},
+ document:{readyState:'complete',documentElement:{dataset:{localeReady:'true'}},querySelector:()=>({value:'en'})},
+ VQLocale:{get:()=> 'en'}};box.window=box;vm.createContext(box);
+// The old document can already expose ?lang=en while navigation is pending.
+assert.equal(vm.runInContext(script,box),false);
+box.performance.timeOrigin=2000;assert.equal(vm.runInContext(script,box),true);
+box.document.readyState='interactive';assert.equal(vm.runInContext(script,box),false);
+box.document.readyState='complete';box.location.href='capacitor://localhost/';assert.equal(vm.runInContext(script,box),false);
+box.location.href='capacitor://localhost/?lang=en';box.VQLocale.get=()=> 'zh-CN';assert.equal(vm.runInContext(script,box),false);
+'''
+        result = subprocess.run(["node", "-e", program, ready], text=True, capture_output=True)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_failed_or_capture_only_report_preserves_diagnostic_without_passing_ordinary_preview(self):

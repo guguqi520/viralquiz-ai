@@ -31,7 +31,8 @@ REPORT_FIELDS = REQUIRED_CHECKS + ("locale", "requested_locale", "document_local
                                   "screen_width", "screen_height", "device_pixel_ratio", "origin", "url_origin",
                                   "inspection_mode", "failure", "control_activation", "viewport_width", "header_top",
                                   "tab_content_bottom", "safe_area_top", "safe_area_bottom", "native_safe_area_measurement",
-                                  "layout_diagnostics", "before_locale_selection_layout_diagnostics")
+                                  "layout_diagnostics", "before_locale_selection_layout_diagnostics", "locale_document",
+                                  "document_time_origin", "document_ready_state", "web_view_loading", "layout_stable_samples")
 GEOMETRY_FIELDS = {"native_safe_area_measurement", "layout_diagnostics", "before_locale_selection_layout_diagnostics"}
 
 
@@ -65,8 +66,15 @@ def geometry_evidence(value):
 def report_evidence(report: dict) -> dict:
     if not isinstance(report, dict):
         return {"passed": False, "failure": "invalid_runtime_report"}
-    return {key: geometry_evidence(report[key]) if key in GEOMETRY_FIELDS else report[key]
-            for key in REPORT_FIELDS if key in report}
+    clean = {key: geometry_evidence(report[key]) if key in GEOMETRY_FIELDS else report[key]
+             for key in REPORT_FIELDS if key in report}
+    if "locale_document" in clean:
+        observed = clean["locale_document"]
+        clean["locale_document"] = {key: value for key, value in observed.items()
+            if (key in ("reload_requested", "new_document_observed") and type(value) is bool) or
+               (key in ("before_time_origin", "time_origin") and type(value) in (int, float) and math.isfinite(value)) or
+               (key == "document_ready_state" and value == "complete")} if isinstance(observed, dict) else {}
+    return clean
 
 
 def run(*args: str, timeout: int = 180, **kwargs) -> str:
@@ -201,6 +209,15 @@ def validate_report(report: dict, locale: str) -> dict:
         if type(value) not in (int, float) or not 0 < value <= 5000:
             raise ValueError("Missing actual simulator screen metrics")
     clean = report_evidence(report)
+    document = clean.get("locale_document") or {}
+    previous, current = document.get("before_time_origin"), document.get("time_origin")
+    if (document.get("reload_requested") is not True or document.get("new_document_observed") is not True or
+            any(type(value) not in (int, float) or not math.isfinite(value) or value <= 0 for value in (previous, current)) or
+            previous == current or current != report.get("document_time_origin") or
+            document.get("document_ready_state") != "complete" or report.get("document_ready_state") != "complete" or
+            report.get("web_view_loading") is not False or type(report.get("layout_stable_samples")) is not int or
+            not 3 <= report["layout_stable_samples"] <= 160):
+        raise ValueError("Capture did not observe a completed new locale document with settled geometry")
     for name in ("layout_diagnostics", "before_locale_selection_layout_diagnostics"):
         observed = clean.get(name) or {}
         web, native = observed.get("web") or {}, observed.get("native") or {}

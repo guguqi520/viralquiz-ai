@@ -42,7 +42,11 @@ def report(locale="en"):
     return {**dict.fromkeys(capture.REQUIRED_CHECKS, True), "locale": locale, "requested_locale": locale,
             "document_locale": locale, "scheme": "capacitor:", "host": "localhost", "page_path": "/index.html",
             "screen_width": 402, "screen_height": 874, "device_pixel_ratio": 3, "inspection_mode": "store_capture",
-            "layout_diagnostics": geometry(), "before_locale_selection_layout_diagnostics": geometry()}
+            "layout_diagnostics": geometry(), "before_locale_selection_layout_diagnostics": geometry(),
+            "locale_document": {"reload_requested": True, "new_document_observed": True, "before_time_origin": 1000,
+                                "time_origin": 2000, "document_ready_state": "complete"},
+            "document_time_origin": 2000, "document_ready_state": "complete", "web_view_loading": False,
+            "layout_stable_samples": 3}
 
 
 class IOSStoreScreenshotTests(unittest.TestCase):
@@ -132,6 +136,17 @@ class IOSStoreScreenshotTests(unittest.TestCase):
         self.assertEqual(saved["layout_diagnostics"]["native"]["web_view"]["scroll_view"]["content_offset"]["y"], -62)
         self.assertNotIn("unit-only", json.dumps(saved))
         self.assertNotIn("scroll_y", saved["layout_diagnostics"]["web"])
+
+    def test_query_only_locale_change_or_unsettled_document_cannot_be_captured(self):
+        base = report()
+        changes = [{"locale_document": {}},
+                   {"locale_document": {**base["locale_document"], "new_document_observed": False}},
+                   {"locale_document": {**base["locale_document"], "before_time_origin": 2000}},
+                   {"document_time_origin": 3000}, {"document_ready_state": "interactive"},
+                   {"web_view_loading": True}, {"layout_stable_samples": 2}]
+        for change in changes:
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, "completed new locale document"):
+                capture.validate_report({**base, **change}, "en")
 
     def test_observed_device_must_be_the_new_booted_type_and_runtime(self):
         selected = capture.select_devices(*inventories(), "16.0", "27.1")[0]

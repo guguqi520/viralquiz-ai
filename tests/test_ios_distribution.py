@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "mobile"))
 import prepare_ios_distribution as distribution
 import inspect_ios_archive as inspector
-from tests.test_mobile_storekit_plugin import TEMPLATE
+from tests.test_mobile_storekit_plugin import TEMPLATE, APP_TEMPLATE
 
 
 class IOSDistributionTests(unittest.TestCase):
@@ -19,6 +19,7 @@ class IOSDistributionTests(unittest.TestCase):
         app = ios / "App/App"
         (app / "public").mkdir(parents=True)
         (app / "CapacitorView.swift").write_text(TEMPLATE)
+        (app / "App.swift").write_text(APP_TEMPLATE)
         (app / "Info.plist").write_bytes(plistlib.dumps({"CFBundleIdentifier": "$(PRODUCT_BUNDLE_IDENTIFIER)"}))
         (app / "capacitor.config.json").write_text(json.dumps({"appId":distribution.BUNDLE_ID,"server":{"cleartext":False}}))
         metadata = {"status":distribution.STATUS,"source_commit":"a"*40,"version":"1.0.0","build_number":"12",
@@ -53,6 +54,10 @@ class IOSDistributionTests(unittest.TestCase):
             self.assertNotIn(".purchase(",source)
             self.assertFalse(result["simulator_observer_installed"])
             self.assertFalse(result["store_submission_ready"])
+            self.assertEqual(result["native_safe_area_policy"], "container_vertical_keyboard_ignored")
+            wrapper = (app / "App.swift").read_text()
+            self.assertIn(".ignoresSafeArea(.container, edges: .horizontal)", wrapper)
+            self.assertIn(".ignoresSafeArea(.keyboard)", wrapper)
             image = app / "Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png"
             self.assertEqual(distribution.opaque_icon(image),distribution.reviewed_icon())
             config=json.loads((app / "capacitor.config.json").read_text())
@@ -63,6 +68,7 @@ class IOSDistributionTests(unittest.TestCase):
             self.assertNotIn("ITSAppUsesNonExemptEncryption",info)
             distribution.configure(ios,"1.0.0","12")
             self.assertEqual((app / "CapacitorView.swift").read_text(),source)
+            self.assertEqual((app / "App.swift").read_text(),wrapper)
 
     def test_preview_or_remote_project_is_rejected_before_bridge_mutation(self):
         for kind in ("preview","remote","navigation","transport","version","symlink","public_symlink"):

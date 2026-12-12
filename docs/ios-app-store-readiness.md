@@ -235,3 +235,53 @@ candidate therefore preserves failure geometry and original diagnostic system
 screenshots while retaining the safety predicate. These diagnostics do not
 turn a failed run into accepted visual evidence; a native layout fix remains
 dependent on the measured edge and actual rendered result.
+
+The first integrated candidate `2108fcb1405ae6e5bf28c983968546b037e53969`
+was tested as merge source `29c5a69c7199e6634dc1a0fbcfdad6f11fd89c5e`.
+Its [unsigned device archive](https://github.com/guguqi520/viralquiz-ai/actions/runs/48916152647)
+passed, including the compiled phone/pad icons and exclusion of simulator
+instrumentation. Artifact `16591057362` has SHA-256
+`b5463e5fc2ad1642170009a9d36478d50bb09099d6c5e6c945e137d53a1ecb0e`.
+Its [Apple evidence CI](https://github.com/guguqi520/viralquiz-ai/actions/runs/48916152609)
+passed 32 offline policy tests and installed-SDK malformed-signature checks in
+both environments. Neither result establishes real Apple purchasing or signing.
+
+The instrumented [ordinary preview](https://github.com/guguqi520/viralquiz-ai/actions/runs/48916152571)
+and [explicit English capture](https://github.com/guguqi520/viralquiz-ai/actions/runs/48916152547)
+both failed the existing safe-area assertion on that same source and iPhone 17 /
+iOS 27.0. Their original full screenshots now distinguish two issues: ordinary
+launch is visually clear despite the assertion, while the explicit language
+reload places the header under the status bar and tab content in the bottom
+unsafe region. Flow content moves upward while fixed tabs move downward; a
+single compensating offset is not justified. The before/after reports were
+identical and did not establish a completed new document or its final rendered
+geometry. The query-only navigation guard could admit an old ready document;
+the captured images and the earlier sampled geometry must not be treated as
+simultaneous observations.
+
+The follow-up correction constrains the generated iOS container to the native
+top and bottom safe areas, preserves the existing keyboard policy, and requires
+a new document generation before inspecting a language reload. It retains the
+existing numerical safety requirement and shared CSS. New runtime images and
+geometry must verify the corrected candidate; the preceding failed artifacts
+remain unchanged and are not approved store images.
+
+## Bounded native required-reason API review
+
+The actual unsigned archive from source `29c5a69c...` was compared with the pinned
+Capacitor 9.1.1 sources and the app's native Swift files. A bounded source and
+Mach-O import/string review found no concrete covered API call requiring an
+additional reason entry. In this SDK version, `KeyValueStore` persists JSON in
+an app-local file store; its name does not establish `UserDefaults` use.
+The local HTTP Range handler reads `.fileSizeKey`, which is distinct from the
+covered file-timestamp and available-disk-space APIs. This observation does not
+justify adding unrelated reason codes.
+
+The packaged Capacitor manifest matches the pinned SDK resource, SHA-256
+`1bac827f49b2b8a5358491b9698203bf191791a6f1ba3a3ace3b1285d52d2d17`.
+Preserve that manifest. This bounded review does not establish complete app data
+collection, provider logging, tracking answers or final signed-archive
+compliance. SDK and app required-reason declarations must describe their actual
+respective usage; an SDK cannot rely on an unrelated app declaration.
+[Apple required-reason guidance](https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api) ·
+[Apple listed SDK requirements](https://developer.apple.com/support/third-party-SDK-requirements/)

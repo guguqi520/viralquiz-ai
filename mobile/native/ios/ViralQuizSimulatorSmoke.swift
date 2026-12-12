@@ -41,8 +41,10 @@ enum VQSimulatorSmoke {
                     _ = try await wait(controller, "window.VQNative&&window.VQLocale&&document.documentElement.dataset.localeReady==='true'&&document.querySelector('select[data-locale-selector]')&&document.querySelector('.native-shell-header')&&document.querySelectorAll('.native-featured-games>.tile').length===4", "capture_home_ready")
                     // Read-only baseline before the ordinary language control reloads the page.
                     context["before_locale_selection_layout_diagnostics"] = await layoutDiagnostics(controller)
-                    _ = try await evaluate(controller, "(()=>{const s=document.querySelector('select[data-locale-selector]');if(VQLocale.get()!=='\(locale)'||new URL(location.href).searchParams.get('lang')!=='\(locale)'){s.value='\(locale)';setTimeout(()=>s.dispatchEvent(new Event('change',{bubbles:true})),0);}return true})()")
-                    var report = try await inspect(controller, page: "index.html", locale: locale, home: true, requireLocaleQuery: true)
+                    let document = try await selectLocale(controller, locale: locale, forceReload: true)
+                    context["locale_document"] = document
+                    var report = try await inspect(controller, page: "index.html", locale: locale, home: true,
+                                                   requireLocaleQuery: true, expectedDocumentOrigin: document["time_origin"] as? Double)
                     let navigation = navigationBoundaryPassed()
                     report["native_navigation_boundary_passed"] = navigation
                     report["passed"] = report["passed"] as? Bool == true && navigation
@@ -53,13 +55,14 @@ enum VQSimulatorSmoke {
                 }
                 var homes: [[String: Any]] = []
                 for locale in ["en", "zh-CN", "ja", "es", "fr", "de", "pt-BR"] {
-                    _ = try await wait(controller, "window.VQNative&&window.VQLocale&&document.querySelector('select[data-locale-selector]')", "locale_selector")
-                    _ = try await evaluate(controller, "(()=>{const s=document.querySelector('select[data-locale-selector]');if(VQLocale.get()!=='\(locale)'){s.value='\(locale)';setTimeout(()=>s.dispatchEvent(new Event('change',{bubbles:true})),0);}return true})()")
-                    let report = try await inspect(controller, page: "index.html", locale: locale, home: true)
+                    let document = try await selectLocale(controller, locale: locale)
+                    var report = try await inspect(controller, page: "index.html", locale: locale, home: true,
+                                                   expectedDocumentOrigin: document["time_origin"] as? Double)
+                    report["locale_document"] = document
                     homes.append(report)
                     try await screenshot(controller, name: "iphone-home-\(locale).png")
                 }
-                _ = try await evaluate(controller, "(()=>{const s=document.querySelector('select[data-locale-selector]');s.value='en';setTimeout(()=>s.dispatchEvent(new Event('change',{bubbles:true})),0);return true})()")
+                _ = try await selectLocale(controller, locale: "en")
                 _ = try await inspect(controller, page: "index.html", locale: "en", home: true)
                 _ = try await evaluate(controller, "document.querySelector('.native-more-games>summary').click();true")
                 _ = try await wait(controller, "document.querySelector('.native-more-games')?.open", "more_open")
@@ -81,6 +84,7 @@ enum VQSimulatorSmoke {
                 _ = try await wait(controller, "(()=>{const a=document.getElementById('native-account-action');if(!a||a.hidden)return false;const u=new URL(a.href);return u.protocol==='capacitor:'&&u.hostname==='localhost'&&u.pathname==='/member-login.html'&&u.searchParams.get('lang')==='en'&&u.searchParams.get('next')==='plans.html'})()", "plans_account_action")
                 _ = try await evaluate(controller, "setTimeout(()=>document.querySelector('[data-native-tab=account]').click(),0);true")
                 _ = try await inspect(controller, page: "member-login.html", locale: "en", home: false)
+                let focusChecks = try await signInFocusChecks(controller)
                 _ = try await evaluate(controller, "setTimeout(()=>document.querySelector('[data-native-tab=home]').click(),0);true")
                 var report = try await inspect(controller, page: "index.html", locale: "en", home: true)
                 let navigation = navigationBoundaryPassed()
@@ -89,6 +93,7 @@ enum VQSimulatorSmoke {
                 report["illustrated_navigation_passed"] = true
                 report["game_back_passed"] = true
                 report["more_nested_back_passed"] = true
+                report["sign_in_focus_checks"] = focusChecks
                 report["control_activation"] = "WKWebView DOM controls; not physical touch or authenticated play"
                 report["passed"] = navigation && homes.count == 7
                 report.merge(context) { _, new in new }
@@ -126,9 +131,13 @@ enum VQSimulatorSmoke {
         throw failure("timeout_" + stage)
     }
 
-    private static func inspect(_ controller: CAPBridgeViewController, page: String, locale: String, home: Bool, requireLocaleQuery: Bool = false) async throws -> [String: Any] {
+    private static func inspect(_ controller: CAPBridgeViewController, page: String, locale: String, home: Bool,
+                                requireLocaleQuery: Bool = false, expectedDocumentOrigin: Double? = nil) async throws -> [String: Any] {
+        let documentOrigin = expectedDocumentOrigin.map { String($0) } ?? "null"
         let script = """
         (()=>{
+          const expectedOrigin=\(documentOrigin);
+          if(document.readyState!=='complete'||(expectedOrigin!==null&&performance.timeOrigin!==expectedOrigin))return null;
           const pathMatches=location.pathname==='/\(page)'||('\(page)'==='index.html'&&\(home ? "true" : "false")&&location.pathname==='/');
           if(!window.VQNative||!window.VQLocale||document.documentElement.dataset.localeReady!=='true'||!pathMatches||VQLocale.get()!=='\(locale)'||!document.querySelector('#native-tabbar')||(\(requireLocaleQuery ? "true" : "false")&&new URL(location.href).searchParams.get('lang')!=='\(locale)'))return null;
           if(!window.__vqIOSPreviewBridge){window.__vqIOSPreviewBridge='pending';VQNative.plugin?.readiness?.().then(r=>{window.__vqIOSPreviewBridge=r.platform==='apple_storekit2'&&r.purchasesEnabled===false&&r.clientEntitlementGranted===false?'closed':'invalid'}).catch(()=>window.__vqIOSPreviewBridge='invalid');}
@@ -137,7 +146,7 @@ enum VQSimulatorSmoke {
           const routes=tabs.length===3&&tabs.every(a=>{const u=new URL(a.href);return u.protocol==='capacitor:'&&u.hostname==='localhost'&&!u.port&&!u.username&&!u.password&&u.pathname===paths[a.dataset.nativeTab]&&u.searchParams.get('lang')==='\(locale)'})&&VQNative.routeLink('https://checkout.stripe.com/test')===null;
           const clean=VQNative.session()===null,layout=document.documentElement.scrollWidth<=document.documentElement.clientWidth;
           const gate=window.__vqIOSPreviewBridge==='closed',local=location.protocol==='capacitor:'&&location.hostname==='localhost'&&!location.port;
-          const report={passed:clean&&layout&&gate&&local&&routes,session_absent:clean,no_horizontal_overflow:layout,native_purchase_gate_closed:gate,local_routes_valid:routes,locale:VQLocale.get(),document_locale:document.documentElement.lang,page_path:location.pathname,screen_width:screen.width,screen_height:screen.height,device_pixel_ratio:devicePixelRatio,scheme:location.protocol,host:location.hostname,origin:String(location.origin),url_origin:new URL(location.href).origin};
+          const report={passed:clean&&layout&&gate&&local&&routes,document_time_origin:performance.timeOrigin,document_ready_state:document.readyState,session_absent:clean,no_horizontal_overflow:layout,native_purchase_gate_closed:gate,local_routes_valid:routes,locale:VQLocale.get(),document_locale:document.documentElement.lang,page_path:location.pathname,screen_width:screen.width,screen_height:screen.height,device_pixel_ratio:devicePixelRatio,scheme:location.protocol,host:location.hostname,origin:String(location.origin),url_origin:new URL(location.href).origin};
           if(\(home ? "true" : "false")){
             const art=document.querySelector('.native-daily-top .hero-art img'),cards=[...document.querySelectorAll('.native-featured-games>.tile')];
             if(!art?.complete||!art.naturalWidth||cards.length!==4)return null;
@@ -155,9 +164,24 @@ enum VQSimulatorSmoke {
           return report;
         })()
         """
+        var previousGeometry: Data?
+        var stableSamples = 0
         for _ in 0..<160 {
-            if var report = try? await evaluate(controller, script) as? [String: Any] {
-                report["layout_diagnostics"] = await layoutDiagnostics(controller)
+            if controller.webView?.isLoading == false,
+               var report = try? await evaluate(controller, script) as? [String: Any] {
+                let diagnostics = await layoutDiagnostics(controller)
+                report["layout_diagnostics"] = diagnostics
+                let sample: [String: Any] = ["layout": diagnostics, "document": report["document_time_origin"] ?? NSNull(),
+                                             "header": report["header_top"] ?? NSNull(), "tabs": report["tab_content_bottom"] ?? NSNull()]
+                let geometry = try JSONSerialization.data(withJSONObject: sample, options: [.sortedKeys])
+                stableSamples = geometry == previousGeometry && controller.webView?.isLoading == false ? stableSamples + 1 : 1
+                previousGeometry = geometry
+                if stableSamples < 3 {
+                    try await Task.sleep(nanoseconds: 250_000_000)
+                    continue
+                }
+                report["layout_stable_samples"] = stableSamples
+                report["web_view_loading"] = false
                 guard report["passed"] as? Bool == true else { throw failure("page_check_failed_\(page)_\(locale)", report: report) }
                 if home {
                     guard let web = controller.webView, let window = web.window,
@@ -179,10 +203,58 @@ enum VQSimulatorSmoke {
                 }
                 return report
             }
+            previousGeometry = nil
+            stableSamples = 0
             try await Task.sleep(nanoseconds: 250_000_000)
         }
         let observed = (try? await evaluate(controller, "JSON.stringify({pathname:location.pathname,locale:window.VQLocale?.get()||null,locale_ready:document.documentElement.dataset.localeReady||null,tab_count:document.querySelectorAll('#native-tabbar>a').length})")) as? String ?? "unavailable"
         throw failure("page_not_ready_\(page)_\(locale): \(observed)")
+    }
+
+    private static func selectLocale(_ controller: CAPBridgeViewController, locale: String, forceReload: Bool = false) async throws -> [String: Any] {
+        _ = try await wait(controller, "document.readyState==='complete'&&window.VQLocale&&document.documentElement.dataset.localeReady==='true'&&document.querySelector('select[data-locale-selector]')", "locale_selector")
+        guard let before = try await evaluate(controller, "({time_origin:performance.timeOrigin,locale:VQLocale.get()})") as? [String: Any],
+              let timeOrigin = before["time_origin"] as? Double, timeOrigin.isFinite, timeOrigin > 0 else {
+            throw failure("missing_document_identity")
+        }
+        let reload = forceReload || (before["locale"] as? String) != locale
+        if reload {
+            _ = try await evaluate(controller, "(()=>{const s=document.querySelector('select[data-locale-selector]');s.value='\(locale)';setTimeout(()=>s.dispatchEvent(new Event('change',{bubbles:true})),0);return true})()")
+        }
+        let previousTimeOrigin = reload ? timeOrigin : -1
+        let readyScript = """
+        (()=>{
+          const previous=\(previousTimeOrigin);
+          return document.readyState==='complete'&&performance.timeOrigin>0&&performance.timeOrigin!==previous&&
+            !!window.VQLocale&&VQLocale.get()==='\(locale)'&&document.documentElement.dataset.localeReady==='true'&&
+            document.querySelector('select[data-locale-selector]')?.value==='\(locale)'&&
+            (\(reload ? "true" : "false")===false||new URL(location.href).searchParams.get('lang')==='\(locale)');
+        })()
+        """
+        for _ in 0..<160 {
+            if controller.webView?.isLoading == false,
+               let ready = try? await evaluate(controller, readyScript), ready as? Bool == true,
+               let current = try? await evaluate(controller, "performance.timeOrigin") as? Double {
+                return ["reload_requested": reload, "new_document_observed": reload && current != timeOrigin,
+                        "before_time_origin": timeOrigin, "time_origin": current, "document_ready_state": "complete"]
+            }
+            try await Task.sleep(nanoseconds: 250_000_000)
+        }
+        throw failure("locale_new_document_not_ready_\(locale)")
+    }
+
+    private static func signInFocusChecks(_ controller: CAPBridgeViewController) async throws -> [String: Any] {
+        // Exercise the actual empty public form without typing or submitting.
+        _ = try await wait(controller, "document.getElementById('email')?.type==='email'&&document.getElementById('email').value===''&&VQNative.session()===null", "empty_signin_form")
+        _ = try await evaluate(controller, "document.getElementById('email').focus({preventScroll:true});true")
+        _ = try await wait(controller, "document.activeElement===document.getElementById('email')&&document.body.classList.contains('native-keyboard')&&getComputedStyle(document.getElementById('native-tabbar')).display==='none'", "signin_focus_hides_tabs")
+        let focused = await layoutDiagnostics(controller)
+        _ = try await evaluate(controller, "document.getElementById('email').blur();true")
+        _ = try await wait(controller, "document.activeElement!==document.getElementById('email')&&!document.body.classList.contains('native-keyboard')&&getComputedStyle(document.getElementById('native-tabbar')).display!=='none'&&document.getElementById('email').value===''", "signin_blur_restores_tabs")
+        return ["input_focus_passed": true, "tabbar_hidden_while_focused": true, "tabbar_restored_after_blur": true,
+                "credentials_entered": false, "software_keyboard_verified": false,
+                "activation": "Programmatic DOM focus/blur; software keyboard not independently verified",
+                "focused_layout_diagnostics": focused, "blurred_layout_diagnostics": await layoutDiagnostics(controller)]
     }
 
     // Diagnostic only: no scrolling, style changes, text, query strings or account data.

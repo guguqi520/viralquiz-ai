@@ -97,10 +97,15 @@ def main(app: Path, evidence: Path):
                 or report.get("illustrated_navigation_passed") is not True
                 or report.get("game_back_passed") is not True or report.get("more_nested_back_passed") is not True):
             raise RuntimeError("Simulator illustrated shell checks are incomplete")
+        focus = report.get("sign_in_focus_checks", {})
+        if (any(focus.get(key) is not True for key in ("input_focus_passed", "tabbar_hidden_while_focused", "tabbar_restored_after_blur"))
+                or focus.get("credentials_entered") is not False):
+            raise RuntimeError("Simulator empty sign-in input focus checks are incomplete")
         receipt.update(status="public_checks_passed", public_launch_passed=True)
         receipt.update(illustrated_home_locales=sorted(row["locale"] for row in homes),
                        illustrated_navigation_passed=True, game_back_passed=True,
                        native_safe_area_passed=True,
+                       sign_in_input_focus_passed=True, software_keyboard_verified=False,
                        control_activation=report["control_activation"])
         receipt_file.write_text(json.dumps(receipt, indent=2) + "\n")
         stage = "public_screenshot"
