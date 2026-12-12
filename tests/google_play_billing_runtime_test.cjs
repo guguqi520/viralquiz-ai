@@ -36,6 +36,51 @@ test('user, system and developer cancellations retain only the remaining paid pe
  }
  assert.equal((await assess(await subscription({subscriptionState:'SUBSCRIPTION_STATE_IN_GRACE_PERIOD'}))).decision,'verified');
 });
+for(const kind of ['userInitiatedCancellation','systemInitiatedCancellation','developerInitiatedCancellation']){
+ test(kind+' accepts omitted default false exactly like explicit false',async()=>{
+  const explicit=await subscription({subscriptionState:'SUBSCRIPTION_STATE_CANCELED',canceledStateContext:{[kind]:{}},acknowledgementState:'ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED'});
+  explicit.lineItems[0].autoRenewingPlan.autoRenewEnabled=false;
+  const omitted=structuredClone(explicit);delete omitted.lineItems[0].autoRenewingPlan.autoRenewEnabled;
+  const expected=await assess(explicit),actual=await assess(omitted);
+  assert.equal(expected.decision,'verified');assert.equal(expected.autoRenew,false);
+  assert.deepEqual(actual,expected);
+ });
+}
+test('canceled default false normalization rejects explicit invalid values and missing plans',async()=>{
+ for(const value of [null,undefined,'false',0,1,true]){
+  const s=await subscription({subscriptionState:'SUBSCRIPTION_STATE_CANCELED',canceledStateContext:{developerInitiatedCancellation:{}}});
+  s.lineItems[0].autoRenewingPlan.autoRenewEnabled=value;
+  assert.equal(Object.hasOwn(s.lineItems[0].autoRenewingPlan,'autoRenewEnabled'),true);
+  assert.equal((await assess(s)).reason,'unapproved_subscription_offer');
+ }
+ for(const plan of [undefined,null,[],false,'auto-renewing']){
+  const s=await subscription({subscriptionState:'SUBSCRIPTION_STATE_CANCELED',canceledStateContext:{developerInitiatedCancellation:{}}});
+  if(plan===undefined)delete s.lineItems[0].autoRenewingPlan;else s.lineItems[0].autoRenewingPlan=plan;
+  assert.equal((await assess(s)).reason,'unapproved_subscription_offer');
+ }
+});
+test('omitted auto-renew is still rejected for active and grace-period subscriptions',async()=>{
+ for(const state of ['SUBSCRIPTION_STATE_ACTIVE','SUBSCRIPTION_STATE_IN_GRACE_PERIOD']){
+  const s=await subscription({subscriptionState:state});delete s.lineItems[0].autoRenewingPlan.autoRenewEnabled;
+  const result=await assess(s);assert.equal(result.decision,'denied');assert.equal(result.reason,'unapproved_subscription_offer');
+ }
+});
+test('omitted canceled auto-renew never bypasses owner, expiry, offer or replacement checks',async()=>{
+ for(const [mutate,decision,reason] of [
+  [s=>s.externalAccountIdentifiers.obfuscatedExternalAccountId='ff'.repeat(32),'denied','account_binding_mismatch'],
+  [s=>s.lineItems[0].expiryTime=iso(now),'revoked','period_expired'],
+  [s=>s.subscriptionState='SUBSCRIPTION_STATE_EXPIRED','revoked','subscription_not_current'],
+  [s=>s.canceledStateContext={replacementCancellation:{}},'revoked','subscription_revoked_or_replaced'],
+  [s=>s.canceledStateContext.userInitiatedCancellation={},'revoked','subscription_revoked_or_replaced'],
+  [s=>s.lineItems[0].deferredItemReplacement={},'denied','unapproved_subscription_offer'],
+  [s=>s.lineItems[0].offerDetails.basePlanId='other','denied','unapproved_subscription_offer'],
+  [s=>s.lineItems[0].offerDetails.offerId='promotion','denied','unapproved_subscription_offer'],
+ ]){
+  const s=await subscription({subscriptionState:'SUBSCRIPTION_STATE_CANCELED',canceledStateContext:{developerInitiatedCancellation:{}}});
+  delete s.lineItems[0].autoRenewingPlan.autoRenewEnabled;mutate(s);
+  const result=await assess(s);assert.equal(result.decision,decision);assert.equal(result.reason,reason);
+ }
+});
 test('replacement and malformed cancellation evidence cannot preserve access',async()=>{
  for(const context of [{replacementCancellation:{}},{developerInitiatedCancellation:{},userInitiatedCancellation:{}},{systemInitiatedCancellation:'invalid'},{unknownCancellation:{}}]){
   const s=await subscription({subscriptionState:'SUBSCRIPTION_STATE_CANCELED',canceledStateContext:context});s.lineItems[0].autoRenewingPlan.autoRenewEnabled=false;assert.equal((await assess(s)).decision,'revoked');
@@ -74,9 +119,12 @@ test('failed durable commit never acknowledges purchase',async()=>{for(const opt
 test('pending purchase persists pending evidence without acknowledgment or grant',async()=>{const h=await harness({receipt:await subscription({subscriptionState:'SUBSCRIPTION_STATE_PENDING'})});const v=await(await h.request()).json();assert.equal(v.status,'pending');assert.equal(v.active,false);assert.ok(h.events.includes('rpc_commit'));assert.ok(!h.events.includes('provider_ack'));});
 test('revoked purchase persists negative state and closes access',async()=>{const h=await harness({receipt:await subscription({subscriptionState:'SUBSCRIPTION_STATE_EXPIRED'})});const v=await(await h.request()).json();assert.equal(v.status,'denied');assert.equal(v.active,false);assert.equal(h.rpcBodies.find(x=>x.p_action==='commit').p_receipt.decision,'revoked');assert.ok(!h.events.includes('provider_ack'));});
 test('restoring a developer-canceled paid subscription retains server-authorized access until expiry',async()=>{
- const receipt=await subscription({subscriptionState:'SUBSCRIPTION_STATE_CANCELED',canceledStateContext:{developerInitiatedCancellation:{}},acknowledgementState:'ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED'});receipt.lineItems[0].autoRenewingPlan.autoRenewEnabled=false;
- const h=await harness({receipt}),v=await(await h.request()).json();assert.equal(v.status,'verified');assert.equal(v.active,true);
- const saved=h.rpcBodies.find(x=>x.p_action==='commit').p_receipt;assert.equal(saved.decision,'verified');assert.equal(saved.autoRenew,false);assert.equal(saved.periodEnd,receipt.lineItems[0].expiryTime);assert.ok(!h.events.includes('provider_ack'));
+ for(const omitted of [false,true]){
+  const receipt=await subscription({subscriptionState:'SUBSCRIPTION_STATE_CANCELED',canceledStateContext:{developerInitiatedCancellation:{}},acknowledgementState:'ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED'});
+  if(omitted)delete receipt.lineItems[0].autoRenewingPlan.autoRenewEnabled;else receipt.lineItems[0].autoRenewingPlan.autoRenewEnabled=false;
+  const h=await harness({receipt}),response=await h.request(),v=await response.json();assert.equal(response.status,200);assert.equal(v.status,'verified');assert.equal(v.active,true);
+  const saved=h.rpcBodies.find(x=>x.p_action==='commit').p_receipt;assert.equal(saved.decision,'verified');assert.equal(saved.autoRenew,false);assert.equal(saved.observedAt,iso(now));assert.equal(saved.periodEnd,receipt.lineItems[0].expiryTime);assert.ok(!h.events.includes('provider_ack'));assert.ok(!h.events.includes('rpc_fail'));
+ }
 });
 test('wrong account cannot mutate a legitimate token or acknowledge it',async()=>{const [p]=await modules;const h=await harness({receipt:await subscription({externalAccountIdentifiers:{obfuscatedExternalAccountId:await p.accountBinding(other,secret)}})});const v=await(await h.request()).json();assert.equal(v.reason,'account_binding_mismatch');assert.ok(!h.events.includes('rpc_commit'));assert.ok(!h.events.includes('provider_ack'));assert.ok(h.events.includes('rpc_fail'));});
 test('test receipt rejected from production; server-denied tester access stays closed',async()=>{let h=await harness({receipt:await subscription({testPurchase:{}})});assert.equal((await(await h.request()).json()).reason,'purchase_environment_mismatch');assert.ok(!h.events.includes('rpc_commit'));h=await harness({receipt:await subscription({testPurchase:{}}),env:{GOOGLE_PLAY_TEST_MODE:'true'},settings:{mode:'test'}});const value=await(await h.request()).json();assert.equal(value.status,'verified');assert.equal(value.mode,'test');assert.equal(value.active,false);});

@@ -87,13 +87,17 @@ export function assessReceipt(body:unknown,productId:string,expectedAccount:stri
  const cancellationKind=object(cancellation)&&Object.keys(cancellation).length===1?Object.keys(cancellation)[0]:"";
  const canceledWithoutReplacement=state==="SUBSCRIPTION_STATE_CANCELED"&&["userInitiatedCancellation","systemInitiatedCancellation","developerInitiatedCancellation"].includes(cancellationKind)&&object(cancellation[cancellationKind]);
  if(!["SUBSCRIPTION_STATE_ACTIVE","SUBSCRIPTION_STATE_IN_GRACE_PERIOD"].includes(state)&&!canceledWithoutReplacement)return result("revoked","subscription_revoked_or_replaced");
- if(!object(item)||item.productId!==productId||!object(item.autoRenewingPlan)||typeof item.autoRenewingPlan.autoRenewEnabled!=="boolean"||(canceledWithoutReplacement&&item.autoRenewingPlan.autoRenewEnabled)||item.prepaidPlan!=null||item.deferredItemReplacement!=null||item.deferredItemRemoval!=null||item.itemReplacement!=null||!object(item.offerDetails)||item.offerDetails.basePlanId!==catalog[plan].basePlanId||item.offerDetails.offerId!=null)return result("denied","unapproved_subscription_offer");
+ // Google may omit the default false boolean after cancellation. Normalize
+ // only this recognized state with an actual plan; explicit invalid values
+ // and an absent flag on active/grace-period subscriptions remain rejected.
+ const autoRenew=canceledWithoutReplacement&&object(item.autoRenewingPlan)&&!Object.hasOwn(item.autoRenewingPlan,"autoRenewEnabled")?false:item.autoRenewingPlan?.autoRenewEnabled;
+ if(!object(item)||item.productId!==productId||!object(item.autoRenewingPlan)||typeof autoRenew!=="boolean"||(canceledWithoutReplacement&&autoRenew)||item.prepaidPlan!=null||item.deferredItemReplacement!=null||item.deferredItemRemoval!=null||item.itemReplacement!=null||!object(item.offerDetails)||item.offerDetails.basePlanId!==catalog[plan].basePlanId||item.offerDetails.offerId!=null)return result("denied","unapproved_subscription_offer");
  if(typeof item.latestSuccessfulOrderId!=="string"||!ORDER.test(item.latestSuccessfulOrderId))return result("denied","missing_order");
  const start=instant(b.startTime),end=instant(item.expiryTime);
  if(!Number.isFinite(start)||!Number.isFinite(end)||start>now||start>=end)return result("denied","invalid_subscription_period");
  if(end<=now)return result("revoked","period_expired",{orderId:item.latestSuccessfulOrderId});
  if(b.linkedPurchaseToken!=null&&(typeof b.linkedPurchaseToken!=="string"||!TOKEN.test(b.linkedPurchaseToken)))return result("denied","invalid_linked_token");
- return result("verified","paid",{orderId:item.latestSuccessfulOrderId,periodStart:new Date(start).toISOString(),periodEnd:new Date(end).toISOString(),acknowledged,autoRenew:item.autoRenewingPlan.autoRenewEnabled,...(b.linkedPurchaseToken?{linkedPurchaseToken:b.linkedPurchaseToken}:{})});
+ return result("verified","paid",{orderId:item.latestSuccessfulOrderId,periodStart:new Date(start).toISOString(),periodEnd:new Date(end).toISOString(),acknowledged,autoRenew,...(b.linkedPurchaseToken?{linkedPurchaseToken:b.linkedPurchaseToken}:{})});
 }
 export async function sha256(value:string):Promise<string>{return [...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value)))].map(x=>x.toString(16).padStart(2,"0")).join("");}
 export async function accountBinding(userId:string,secret:string):Promise<string>{
