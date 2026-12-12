@@ -16,7 +16,7 @@
    const website=target.protocol==='https:'&&target.hostname==='playviralquiz.com'&&target.port==='';
    if(local||website){
     const name=target.pathname==='/'?'index.html':target.pathname.slice(1);
-    const supported=new Set(['index.html','free-library.html','premium-library.html','premium-curriculum.html','member-login.html','password-reset.html','plans.html','privacy.html','about.html','contact.html','offline.html','premium-billing-terms.html','account-deletion.html']);
+    const supported=new Set(['index.html','free-library.html','premium-library.html','premium-curriculum.html','member-login.html','password-reset.html','plans.html','privacy.html','about.html','contact.html','offline.html','premium-billing-terms.html','account-deletion.html','community.html']);
     const page=supported.has(name)?name:name==='sponsor.html'?'contact.html':'index.html';
     return link(page+target.search+target.hash);
    }

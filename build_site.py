@@ -21,6 +21,7 @@ PUBLIC_TEXT = {'premium-billing-terms.html', 'live-first-money-pilot.html', 'gen
 PUBLIC_TEXT.add('player-insights.html')
 PUBLIC_TEXT.add('account-deletion.html')
 PUBLIC_TEXT.add('password-reset.html')
+PUBLIC_TEXT.add('community.html')
 REMOVED_ADULT_MEDIA = {'consent.mp4', 'stress.mp4', 'consent-en.vtt', 'consent-zh.vtt',
                        'stress-en.vtt', 'stress-zh.vtt'}
 PRIVATE_18_ASSETS = {'adult.js', 'adult-bank.js', 'adult-art.js', 'adult.css',
@@ -34,6 +35,7 @@ VERIFY_FILES.update({'password-reset.html', 'password-reset.css', 'password-rese
 VERIFY_FILES.update({'training.css', 'training.js', 'training-api.js', 'training-copy.js',
                      'training-content.js', 'premium-learning-copy.js'})
 VERIFY_FILES.update({'premium-value-copy.js', 'premium-value.css'})
+VERIFY_FILES.update({'community.html', 'community.js', 'community-copy.js', 'community.css'})
 
 
 def digest(data: bytes) -> str:

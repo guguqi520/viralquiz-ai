@@ -32,6 +32,9 @@ EXCLUDE = {
     "share-adult.html", "ads.txt", "CNAME", "robots.txt", "sitemap.xml",
     "pwa-install.js",
 }
+# Optional social presentation is introduced on iOS first. Keep it distinct
+# from private/admin/payment exclusions, which also apply to iOS packages.
+IOS_ONLY_ASSETS = {"community.html", "community.js", "community-copy.js", "community.css"}
 PAGES = {
     "index.html", "free-library.html", "premium-library.html", "member-login.html",
     "plans.html", "premium-curriculum.html", "privacy.html", "about.html", "contact.html", "offline.html",
@@ -137,7 +140,7 @@ def prepare(destination: Path | None = None, *, native_shell: bool = True) -> di
         build_site.build(ROOT, stage, sha)
         destination.mkdir(parents=True)
         for item in stage.iterdir():
-            if item.name in EXCLUDE or item.name == "deployment.json" or (item.suffix == '.html' and item.name not in PAGES):
+            if item.name in EXCLUDE | IOS_ONLY_ASSETS or item.name == "deployment.json" or (item.suffix == '.html' and item.name not in PAGES):
                 continue
             target = destination/item.name
             if item.is_dir(): shutil.copytree(item, target)
@@ -184,7 +187,7 @@ def prepare(destination: Path | None = None, *, native_shell: bool = True) -> di
     # Native apps do not register this worker. Preserve the manifest entry as
     # an inert compatibility asset so existing installability checks remain valid.
     (destination/'service-worker.js').write_text('/* Native bundle: no service worker is registered. */\n', encoding='utf-8')
-    for unsafe in EXCLUDE:
+    for unsafe in EXCLUDE | IOS_ONLY_ASSETS:
         if (destination/unsafe).exists():
             raise RuntimeError("Native bundle accidentally includes a website-only asset: "+unsafe)
     for required in ("index.html", "manifest.webmanifest", "questions.js", "service-worker.js", "i18n.js", "i18n-core.js", "i18n-pages.js", "localized-questions.js", "native-runtime.js", "native-plans.js", "password-reset.html", "password-reset.css", "password-reset.js", "i18n-password.js"):
