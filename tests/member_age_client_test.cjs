@@ -103,6 +103,31 @@ test('age markup has no preselected adult, no birth date, and cannot block an ex
  assert.equal(/required|selected/.test(select),false);assert.equal(/date_of_birth|type="date"/.test(html),false);
  assert.match(html,/id="marketing-opt-in" type="checkbox" disabled/);
 });
+test('unsaved age choices and reload preserve existing server consent and declaration',async()=>{
+ for(const original of [{ageBand:null,optIn:false},{ageBand:'13_17',optIn:false},{ageBand:'18_or_over',optIn:true}]){
+  const f=fixture({...original,restored:true});await settle();const before=f.profile();
+  for(const band of ['13_17','18_or_over','']){
+   f.get('profile-age-band').value=band;f.get('profile-age-band').onchange();
+   assert.equal(f.get('marketing-opt-in').checked,false);
+   assert.equal(f.get('marketing-opt-in').disabled,band!=='18_or_over');
+  }
+  await f.get('retry-preferences').onclick();await settle();
+  assert.deepEqual(f.profile(),before);assert.equal(f.get('profile-age-band').value,original.ageBand||'');
+  assert.equal(f.get('marketing-opt-in').checked,original.optIn);
+  assert.equal(f.calls.some(call=>['age_update','profile_update'].includes(call.body?.action)),false);
+ }
+});
+test('a disposable adult-to-teen-to-adult save sequence never opts into marketing or sends email',async()=>{
+ const f=fixture({restored:true});await settle();
+ for(const band of ['18_or_over','13_17','18_or_over']){
+  f.get('profile-age-band').value=band;f.get('profile-age-band').onchange();
+  await f.submit('preferences');assert.equal(f.profile().age_band,band);assert.equal(f.profile().marketing_opt_in,false);
+ }
+ assert.deepEqual(f.calls.filter(call=>call.body?.action==='age_update').map(call=>call.body.age_band),['18_or_over','13_17','18_or_over']);
+ assert.equal(f.calls.filter(call=>call.body?.action==='profile_update').length,3);
+ assert(f.calls.filter(call=>call.body?.action==='profile_update').every(call=>call.body.marketing_opt_in===false));
+ assert.equal(f.calls.some(call=>/\/auth\/v1\/(otp|verify|invite|recover)/.test(call.url)),false);
+});
 test('all seven locales include every account-age and privacy message',()=>{
  let catalog;vm.runInNewContext(fs.readFileSync('i18n-age.js','utf8'),{VQLocale:{register:(name,value)=>{assert.equal(name,'age');catalog=value;}}});
  const keys=Object.keys(catalog.en).sort();

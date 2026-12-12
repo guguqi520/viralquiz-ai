@@ -198,9 +198,10 @@ def prepare(destination: Path | None = None, *, native_shell: bool = True) -> di
     for required in ("index.html", "manifest.webmanifest", "questions.js", "service-worker.js", "i18n.js", "i18n-core.js", "i18n-pages.js", "localized-questions.js", "native-runtime.js", "native-plans.js", "password-reset.html", "password-reset.css", "password-reset.js", "i18n-password.js"):
         if not (destination/required).is_file():
             raise RuntimeError("Native bundle missing core "+required)
-    status = {"status": "ANDROID_RELEASE_CANDIDATE_GATED", "store_submission_ready": False,
-              "paid_access_enabled": False, "adult_content_included": False,
-              "native_billing": "google_play_release_gate_closed", "source_commit": sha}
+    status = {"status": "ANDROID_RELEASE_CANDIDATE_GATED", "phase": "prepared_assets",
+              "store_submission_ready": False, "adult_content_included": False,
+              "server_entitlement_required": True, "server_activation_performed": False,
+              "native_billing": "google_play_compiled_capabilities_and_server_approval", "source_commit": sha}
     (destination/'native-build.json').write_text(json.dumps(status, sort_keys=True, indent=2)+'\n', encoding='utf-8')
     return status
 

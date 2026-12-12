@@ -5,14 +5,18 @@ processing queue. It **does not delete an Auth user, erase application data,
 cancel a subscription, grant access, or send email**. A saved request means
 `requested`, never `completed`.
 
-## Source and installation
+## Source and recorded deployment
 
-The reviewed SQL is `supabase/design/account-deletion-request-v1.sql`. It is a
-design candidate, not a claimed installed migration. Install it only after the
-SQL/Edge/UI checks and operator workflow review; record the actual migration
-identifier supplied by the deployment tool/history. Do not invent a timestamp.
+The reviewed SQL is `supabase/design/account-deletion-request-v1.sql`. The
+[tracked deployment readback](../../../mobile/store-listing/data-safety-draft.json)
+records the installed migration `20261211084240_account_deletion_request_v1`
+and ACTIVE Edge version 1, observed on 11 December 2026. The deployed Edge source
+SHA-256 is `c377e5e9e7322df860c09dc6b3a05002596cf8cdfa451705f0747381c88329fe`.
+This is a recorded deployment checkpoint, not a fresh production health check.
+Do not reinstall that design as a new migration or infer actual deletion from
+the installation. Operational fulfillment remains a separate acceptance step.
 
-Deploy `index.ts` as `account-deletion-request` with `verify_jwt=false`, matching
+The deployment uses `index.ts` as `account-deletion-request` with `verify_jwt=false`, matching
 `supabase/config.toml`. The handler independently verifies the bearer with
 GoTrue `GET /auth/v1/user`, requires a normal confirmed, nonanonymous account,
 and passes only that verified UUID to the server-only RPC. Exact permitted
@@ -53,7 +57,12 @@ eligible receipts are removed on an authenticated gateway call. There is no
 independent scheduled purge, so do not claim deletion exactly at the 90-day
 boundary. Open requests remain until processed or withdrawn.
 
-## Actual operator fulfillment required before App Store submission
+## Actual operator fulfillment for account deletion
+
+Use the [account acceptance runbook](../../../docs/account-acceptance-20261212.md)
+for the disposable-fixture boundaries and evidence needed before claiming this
+flow passed. The default Android normal-account QA never submits or fulfills a
+deletion request against its existing account.
 
 1. Open `account-deletion.html` using an ordinary sign-in session with the
    already-authorized operator role. Review the pending queue and mark the
@@ -93,6 +102,14 @@ exercised on an authorized disposable account.
 
 Official guidance reviewed 11 December 2026:
 <https://developer.apple.com/help/app-review/guideline-reference/5-1-1-account-deletion>.
+
+Google Play also requires an in-app deletion path and a functioning web resource
+when the app supports account creation, and account-associated data is in scope.
+Google's guidance allows disclosed legitimate retention and requires users to
+know what to expect from fulfillment. The product's 30-day processing target
+is its own commitment; it is not a Google guarantee that a queued request has
+been fulfilled. Guidance reviewed 12 December 2026:
+<https://support.google.com/googleplay/android-developer/answer/13327111?hl=en>.
 
 ## Focused verification
 

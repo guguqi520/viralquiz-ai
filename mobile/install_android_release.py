@@ -3,8 +3,9 @@
 Normal builds produce a debug APK or an UNSIGNED release AAB. The release is
 signed only when Gradle is explicitly passed -PviralquizSignRelease=true and
 all four upload-key environment values are supplied by the protected workflow.
-Purchases remain disabled by default. A separate explicit license-test build
-flag is restricted to server-approved test contexts; production stays closed.
+Purchases remain disabled by default. Explicit license-test and production
+build selections are mutually exclusive. A production candidate also supports
+server-approved test contexts, without approving purchases or membership itself.
 This installer never uploads anything to Google Play.
 """
 from pathlib import Path
@@ -36,6 +37,13 @@ def vqLicenseTestPurchases = providers.gradleProperty('viralquizLicenseTestPurch
 if (!(vqLicenseTestPurchases in ['true', 'false'])) {
     throw new GradleException('viralquizLicenseTestPurchases must be true or false')
 }
+def vqProductionPurchases = providers.gradleProperty('viralquizProductionPurchases').orElse('false').get()
+if (!(vqProductionPurchases in ['true', 'false'])) {
+    throw new GradleException('viralquizProductionPurchases must be true or false')
+}
+if (vqLicenseTestPurchases == 'true' && vqProductionPurchases == 'true') {
+    throw new GradleException('Choose either license-test or production build capability, never both')
+}
 android {
     buildFeatures {
         buildConfig true
@@ -45,6 +53,7 @@ android {
         versionCode vqVersionCodeRaw.toInteger()
         versionName '__VERSION__' + (vqLicenseTestPurchases == 'true' ? '-license-test' : '')
         buildConfigField 'boolean', 'VQ_LICENSE_TEST_PURCHASES', vqLicenseTestPurchases
+        buildConfigField 'boolean', 'VQ_PRODUCTION_PURCHASES', vqProductionPurchases
     }
     buildTypes {
         release {
@@ -200,10 +209,11 @@ def apply(android: Path) -> dict:
     if GRADLE_APPLY not in gradle:
         build.write_text(gradle.rstrip() + "\n\n" + GRADLE_APPLY + "\n")
     metadata = {
-        "application_id": APPLICATION_ID, "version_name": version,
+        "application_id": APPLICATION_ID, "version_name": version, "phase": "generated_android_project",
         "default_version_code": DEFAULT_VERSION_CODE, "sdk": sdk,
         "release_signing_default": "unsigned", "upload_key_created": False,
-        "production_purchases_enabled": False, "license_test_purchases_default": False,
+        "production_purchases_default": False,
+        "production_gradle_property": "viralquizProductionPurchases", "license_test_purchases_default": False,
         "license_test_gradle_property": "viralquizLicenseTestPurchases",
         "store_submission_ready": False,
         "source_icon": "app-icon-512.png", "native_back_event": "vq:native-back",

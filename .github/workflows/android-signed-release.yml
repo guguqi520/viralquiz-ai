@@ -12,6 +12,11 @@ on:
         type: boolean
         required: true
         default: false
+      production_purchases:
+        description: 'Compile a production candidate with approved test-context support; server approval still required'
+        type: boolean
+        required: true
+        default: false
       version_code:
         description: 'Unused Google Play versionCode; greater than every prior upload'
         required: true
@@ -56,6 +61,7 @@ jobs:
         id: build_options
         env:
           VQ_LICENSE_TEST_INPUT: ${{ inputs.license_test_purchases }}
+          VQ_PRODUCTION_INPUT: ${{ inputs.production_purchases }}
           VQ_VERSION_CODE_INPUT: ${{ inputs.version_code }}
         run: |
           test "$(git rev-parse HEAD)" = "$VQ_SOURCE_SHA"
@@ -65,28 +71,34 @@ jobs:
           if os.environ['VQ_BUILD_EVENT'] != 'workflow_dispatch' or os.environ['VQ_BUILD_REF'] != 'refs/heads/main':
               raise SystemExit('Signed candidates require a manual run of the reviewed main branch.')
           enabled = os.environ.get('VQ_LICENSE_TEST_INPUT', 'false')
-          if enabled not in ('true', 'false'):
-              raise SystemExit('License-test input must be an explicit boolean.')
+          production = os.environ.get('VQ_PRODUCTION_INPUT', 'false')
+          if enabled not in ('true', 'false') or production not in ('true', 'false'):
+              raise SystemExit('Purchase build inputs must be explicit booleans.')
+          if enabled == 'true' and production == 'true':
+              raise SystemExit('Choose either license-test or production build capability, never both.')
           code = os.environ.get('VQ_VERSION_CODE_INPUT', '')
           if not re.fullmatch(r'[1-9][0-9]{0,8}', code):
               raise SystemExit('Version code must be a positive integer below one billion.')
-          if enabled == 'true' and int(code) <= 10000:
-              raise SystemExit('License-test candidates must follow setup versionCode 10000.')
+          if (enabled == 'true' or production == 'true') and int(code) <= 10000:
+              raise SystemExit('Purchase-capable candidates must follow setup versionCode 10000.')
           version = json.loads(Path('mobile/package.json').read_text())['version']
           if not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', version):
               raise SystemExit('Unexpected app version.')
-          variant = 'license-test' if enabled == 'true' else 'purchases-disabled'
+          variant = 'production-candidate' if production == 'true' else 'license-test' if enabled == 'true' else 'purchases-disabled'
           actual_name = version + ('-license-test' if enabled == 'true' else '')
-          values = {'VQ_LICENSE_TEST_PURCHASES': enabled, 'VQ_ANDROID_VERSION_CODE': code,
+          artifact_name = actual_name + ('-production-candidate' if production == 'true' else '')
+          values = {'VQ_LICENSE_TEST_PURCHASES': enabled, 'VQ_PRODUCTION_PURCHASES': production, 'VQ_ANDROID_VERSION_CODE': code,
                     'VQ_EXPECTED_VERSION_NAME': actual_name, 'VQ_BUILD_VARIANT': variant,
-                    'VQ_ARTIFACT_PREFIX': f'viralquiz-{actual_name}-{code}'}
+                    'VQ_ARTIFACT_PREFIX': f'viralquiz-{artifact_name}-{code}'}
           with open(os.environ['GITHUB_ENV'], 'a') as handle:
               for key, value in values.items():
                   handle.write(f'{key}={value}\n')
           with open(os.environ['GITHUB_OUTPUT'], 'a') as handle:
               handle.write(f'variant={variant}\nversion_code={code}\n')
           print(json.dumps({'variant': variant, 'version_name': actual_name, 'version_code': int(code),
-                            'production_purchases_enabled': False, 'signing': 'existing-upload-key'}))
+                            'production_purchases_enabled': production == 'true',
+                            'supported_purchase_modes': ['production', 'test'] if production == 'true' else ['test'] if enabled == 'true' else [],
+                            'server_purchase_approval_required': True, 'signing': 'existing-upload-key'}))
           PY
       - name: Validate release source before using signing credentials
         run: |
@@ -134,6 +146,7 @@ jobs:
           ./gradlew --no-daemon assembleRelease bundleRelease \
             -PviralquizSignRelease=true \
             -PviralquizLicenseTestPurchases="$VQ_LICENSE_TEST_PURCHASES" \
+            -PviralquizProductionPurchases="$VQ_PRODUCTION_PURCHASES" \
             -PviralquizVersionCode="$VQ_ANDROID_VERSION_CODE"
           test -s app/build/outputs/apk/release/app-release.apk
           test -s app/build/outputs/bundle/release/app-release.aab
@@ -160,15 +173,20 @@ jobs:
           assert app.get(a+'allowBackup') == 'false'
           assert any(item.get(a+'name') == 'com.android.vending.BILLING' for item in root.findall('uses-permission'))
           expected = os.environ['VQ_LICENSE_TEST_PURCHASES']
+          production_expected = os.environ['VQ_PRODUCTION_PURCHASES']
+          assert expected in ('true', 'false') and production_expected in ('true', 'false')
+          assert not (expected == 'true' and production_expected == 'true'), 'Conflicting purchase build capabilities'
           configs = [path for path in Path('app/build/generated').rglob('BuildConfig.java')
                      if 'release' in path.parts and path.as_posix().endswith('/com/playviralquiz/mobile/BuildConfig.java')]
           assert len(configs) == 1, 'Expected exactly one compiled release configuration'
           source = configs[0].read_text()
           match = re.search(r'\bVQ_LICENSE_TEST_PURCHASES\s*=\s*(true|false)\s*;', source)
           assert match and match.group(1) == expected, 'Unexpected compiled license-test mode'
+          production_match = re.search(r'\bVQ_PRODUCTION_PURCHASES\s*=\s*(true|false)\s*;', source)
+          assert production_match and production_match.group(1) == production_expected, 'Unexpected compiled production mode'
           assert re.search(r'\bVERSION_CODE\s*=\s*' + re.escape(os.environ['VQ_ANDROID_VERSION_CODE']) + r'\s*;', source)
           bridge = Path('app/src/main/java/com/playviralquiz/mobile/ViralQuizBillingPlugin.java').read_text()
-          assert 'private static final boolean PURCHASES_ENABLED = false;' in bridge
+          assert 'private static final boolean PURCHASES_ENABLED = BuildConfig.VQ_PRODUCTION_PURCHASES;' in bridge
           bundle_path = Path('app/build/outputs/bundle/release/app-release.aab')
           with zipfile.ZipFile(bundle_path) as bundle:
               assert any(n.startswith('META-INF/') and n.upper().endswith(('.RSA','.DSA','.EC')) for n in bundle.namelist()),'Missing AAB signature'
@@ -180,9 +198,12 @@ jobs:
           shutil.copyfile('release-manifest.xml', artifacts / 'release-manifest.xml')
           shutil.copyfile(configs[0], artifacts / 'release-BuildConfig.java')
           info = json.loads(Path('viralquiz-build-info.json').read_text())
-          info.update({'version_name': root.get(a+'versionName'), 'version_code': int(root.get(a+'versionCode')),
-                       'build_variant': os.environ['VQ_BUILD_VARIANT'], 'purchase_mode': 'test' if expected == 'true' else 'disabled',
-                       'license_test_purchases_enabled': expected == 'true', 'production_purchases_enabled': False,
+          info.update({'phase': 'verified_compiled_artifact', 'version_name': root.get(a+'versionName'), 'version_code': int(root.get(a+'versionCode')),
+                       'build_variant': os.environ['VQ_BUILD_VARIANT'], 'purchase_mode': 'production' if production_expected == 'true' else 'test' if expected == 'true' else 'disabled',
+                       'license_test_purchases_enabled': expected == 'true', 'production_purchases_enabled': production_expected == 'true',
+                       'supported_purchase_modes': ['production', 'test'] if production_expected == 'true' else ['test'] if expected == 'true' else [],
+                       'server_approved_test_context_supported': expected == 'true' or production_expected == 'true',
+                       'server_purchase_approval_required': True,
                        'source_commit': os.environ['VQ_SOURCE_SHA'], 'source_ref': os.environ['VQ_BUILD_REF'],
                        'workflow_event': os.environ['VQ_BUILD_EVENT'], 'workflow_run_id': os.environ['VQ_BUILD_RUN_ID'],
                        'signing': 'signed-existing-upload-key', 'device_payment_acceptance_complete': False,
@@ -190,7 +211,7 @@ jobs:
                        'signed_bundle': {'name': bundle_name, 'size_bytes': bundle_path.stat().st_size,
                                          'sha256': hashlib.sha256(bundle_path.read_bytes()).hexdigest()}})
           (artifacts / 'viralquiz-build-info.json').write_text(json.dumps(info, indent=2) + '\n')
-          print('Verified signed candidate identity, selected test mode and closed production gate. No store upload.')
+          print('Verified signed candidate identity, both compiled purchase flags and supported context modes. Server gates unchanged; no store upload.')
           PY
           cd ../../android-signed-artifacts
           sha256sum "${VQ_ARTIFACT_PREFIX}-signed.aab" viralquiz-build-info.json release-manifest.xml release-BuildConfig.java > SHA256SUMS.txt

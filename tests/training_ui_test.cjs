@@ -7,7 +7,7 @@ const clone=value=>structuredClone(value);
 async function settle(){for(let i=0;i<80;i++)await Promise.resolve();}
 function fixture({locale="en",signedIn=true,size=2,activeLocale=null,failAnswerOnce=false,independent=null,responseLocale=null,holdGet=false,graded=false,urlParams="",unitOverrides={},activeUnit=null,ignoreUnit=false,failCompletedOverviewOnce=false,practiceEnabled=false,practiceFresh=5,practiceSize=5,activeMode="learn",ignorePracticeMode=false,failPracticeStart=false,includeSelectedIndex=true}={}){
  const calls=[],events=new Map(),contentLocales=[],messages=[],savedAnswers=new Map(),hintCounts=new Map(),holds=[];
- let deniedAction=null,deniedReason="entitlement_not_available",deniedStatus=403,forgetCount=0,uuid=0,failedAnswer=false,failedCompletedOverview=false;
+ let deniedAction=null,deniedReason="entitlement_not_available",deniedStatus=403,forgetCount=0,uuid=0,failedAnswer=false,failedCompletedOverview=false,completedSessions=1;
  function element(tag="div"){
   const attributes=new Map(),handlers=new Map(),extraClasses=new Set();let ownText="";
   return {tag,children:[],disabled:false,hidden:false,checked:false,className:"",id:"",
@@ -46,7 +46,7 @@ function fixture({locale="en",signedIn=true,size=2,activeLocale=null,failAnswerO
  function lesson(id,code){return {id,title:code+" public method "+id,method:"PUBLIC_METHOD",example:"PUBLIC_WORKED_EXAMPLE",steps:["PUBLIC_STEP_1","PUBLIC_STEP_2"],demo:{question:"PUBLIC_DEMO",options:["Public A","Public B","Public C","Public D"],correctIndex:1,explanation:"PUBLIC_EXPLANATION"},commonMistake:"PUBLIC_MISTAKE",takeaway:"PUBLIC_TAKEAWAY"};}
  const unitStats=id=>({id,guided_count:5,checkpoint_count:5,guided_fresh_count:5,checkpoint_fresh_count:5,due_count:0,guided_completed:false,checkpoint_completed:false,completed:false,last_guided:null,last_checkpoint:null,first_checkpoint:null,...(practiceEnabled?{practice_available:true,practice_fresh_available:practiceFresh>0,last_practice:null}:{}),...clone(unitOverrides[id]||{})});
  let currentSession=activeLocale?{id:"session-active",track:"logic",mode:activeMode,locale:activeLocale,question_ids:Array.from({length:size},(_,i)=>"q"+i),answered_count:0,unit_id:activeUnit,fresh_count:0,repeat_count:size}:null;
- const stats=()=>({ok:true,totals:{completed_sessions:1},tracks:trackIds.map(id=>({id,independent_correct:2,independent_attempts:4,due_count:1,available_count:20,fresh_count:15})),active_session:currentSession?clone(currentSession):null,...(practiceEnabled?{capabilities:{unit_practice:true}}:{}),...(graded?{units:courseUnits.map(item=>unitStats(item.id))}:{})});
+ const stats=()=>({ok:true,totals:{completed_sessions:completedSessions},tracks:trackIds.map(id=>({id,independent_correct:2,independent_attempts:4,due_count:1,available_count:20,fresh_count:15})),active_session:currentSession?clone(currentSession):null,...(practiceEnabled?{capabilities:{unit_practice:true}}:{}),...(graded?{units:courseUnits.map(item=>unitStats(item.id))}:{})});
  const api={hasSession:()=>signedIn,forget:()=>forgetCount++,request:async(action,params={})=>{
   calls.push({action,params:clone(params)});
   if(action===deniedAction)throw Object.assign(new Error(deniedReason),{status:deniedStatus});
@@ -80,7 +80,7 @@ function fixture({locale="en",signedIn=true,size=2,activeLocale=null,failAnswerO
    if(failAnswerOnce&&!failedAnswer){failedAnswer=true;throw new Error("network_connection_lost");}
    return grade;
   }
-  if(action==="reset")return {ok:true};
+  if(action==="reset"){currentSession=null;completedSessions=0;savedAnswers.clear();hintCounts.clear();return {ok:true};}
   throw new Error("Unexpected synthetic action: "+action);
  }};
  const box={
@@ -551,6 +551,43 @@ async function test(name,fn){try{await fn();results.push({name,ok:true});console
   assert.match(w.textContent,/unitResult correct=3 total=5 fresh=5 repeat=0/);assert(w.querySelector(".unit-completion"));
   assert.match(f.byId("training-tracks").textContent,/courseProgress completed=1 total=3/);
   assert(f.findButton("repeatOngoing",w));
+ });
+ await test("Training clear requires a separate confirmation and Cancel preserves private progress",async()=>{
+  const f=fixture();await settle();await start(f);const before=f.byId("training-workspace").textContent;
+  await f.byId("clear-training").click();await settle();
+  assert(f.findButton("confirmClear",f.byId("training-reset")));assert(f.findButton("cancel",f.byId("training-reset")));
+  assert.equal(f.calls.filter(call=>call.action==="reset").length,0,"Opening the confirmation must not erase records");
+  await f.findButton("cancel",f.byId("training-reset")).click();await settle();
+  assert.equal(f.byId("training-reset").children.length,0);assert.equal(f.byId("training-workspace").textContent,before);
+  assert.equal(f.calls.filter(call=>call.action==="reset").length,0);assert.equal(f.forgetCount(),0);
+  assert.equal(f.box.VQTrainingAPI.hasSession(),true);
+ });
+ await test("Confirmed clear sends one exact owner-scoped reset and removes the private workspace without signing out",async()=>{
+  const f=fixture();await settle();await start(f);assert.match(f.byId("training-workspace").textContent,/PRIVATE_QUESTION/);
+  await f.byId("clear-training").click();await settle();
+  const confirm=f.findButton("confirmClear",f.byId("training-reset"));confirm.click();confirm.click();await settle();
+  assert.deepEqual(f.calls.filter(call=>call.action==="reset"),[{action:"reset",params:{confirmation:"RESET_MY_TRAINING"}}]);
+  assert.equal(f.byId("training-workspace").hidden,true);assert.equal(f.byId("training-workspace").children.length,0);
+  assert.equal(f.byId("training-reset").children.length,0);assert.equal(f.forgetCount(),0);assert.equal(f.box.VQTrainingAPI.hasSession(),true);
+  assert.equal(f.calls.at(-1).action,"overview","UI rereads authoritative progress after clearing");
+  assert.match(f.byId("training-progress").textContent,/0/);
+ });
+ await test("An expired membership can still request its own confirmed training clear",async()=>{
+  const f=fixture();await settle();f.deny("overview");await f.byId("refresh-progress").click();await settle();
+  assert.match(f.byId("training-access").textContent,/training.memberNeeded/);
+  await f.byId("clear-training").click();await settle();await f.findButton("confirmClear",f.byId("training-reset")).click();await settle();
+  assert.deepEqual(f.calls.filter(call=>call.action==="reset"),[{action:"reset",params:{confirmation:"RESET_MY_TRAINING"}}]);
+  assert.equal(f.box.VQTrainingAPI.hasSession(),true);assert.equal(f.forgetCount(),0);
+  assert.match(f.byId("training-access").textContent,/training.memberNeeded/);
+ });
+ await test("A failed clear stays unconfirmed and an anonymous page cannot submit it",async()=>{
+  const f=fixture();await settle();await start(f);f.deny("reset","service_unavailable",503);
+  await f.byId("clear-training").click();await settle();await f.findButton("confirmClear",f.byId("training-reset")).click();await settle();
+  assert.equal(f.calls.filter(call=>call.action==="reset").length,1);assert.equal(f.messages.some(item=>item.key==="training.cleared"),false);
+  assert(f.findButton("confirmClear",f.byId("training-reset")),"Failure keeps explicit retry, never silently replays a destructive write");
+  assert.equal(f.box.VQTrainingAPI.hasSession(),true);
+  const anonymous=fixture({signedIn:false});await settle();await anonymous.byId("clear-training").click();await settle();
+  assert.equal(anonymous.byId("training-reset").children.length,0);assert.equal(anonymous.calls.length,0);
  });
  if(results.some(result=>!result.ok))process.exitCode=1;
  else console.log("PASS: all training UI scenarios use synthetic content and service responses.");

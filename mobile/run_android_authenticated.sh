@@ -42,10 +42,32 @@ PY
 unset VQ_QA_EMAIL VQ_QA_PASSWORD
 
 vq_test_result=0
-mobile/android/gradlew --no-daemon -p mobile/android :app:connectedDebugAndroidTest \
-  -Pandroid.testInstrumentationRunnerArguments.class=com.playviralquiz.mobile.ViralQuizAuthenticatedTest \
-  -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true \
-  >"$vq_private/gradle.log" 2>&1 || vq_test_result=$?
+run_phase() {
+  local phase="$1" method="$2"
+  mobile/android/gradlew --no-daemon -p mobile/android :app:connectedDebugAndroidTest \
+    "-Pandroid.testInstrumentationRunnerArguments.class=com.playviralquiz.mobile.ViralQuizAuthenticatedTest#$method" \
+    -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true \
+    >"$vq_private/gradle-$phase.log" 2>&1 || vq_test_result=$?
+  python - "$vq_private" "$phase" <<'PY'
+from pathlib import Path
+import shutil, sys
+destination = Path(sys.argv[1]) / 'junit' / sys.argv[2]
+destination.mkdir(parents=True)
+source = Path('mobile/android/app/build/outputs/androidTest-results/connected')
+for index, path in enumerate(sorted(source.glob('**/*.xml'))):
+    shutil.copyfile(path, destination / (str(index) + '.xml'))
+    # The next Gradle selection must produce its own result, never reuse this
+    # phase's JUnit when a test is skipped or the process fails to start.
+    path.unlink()
+PY
+}
+run_phase login normalLoginFreeRoundAndMembershipRead
+if [ "$vq_test_result" -eq 0 ]; then
+  # No app-data clear or credential injection here. The second instrumentation
+  # test also rejects a same-process checkpoint. Gradle reinstall uses -r.
+  adb shell am force-stop com.playviralquiz.mobile >"$vq_private/force-stop.log" 2>&1
+  run_phase cold-start coldStartAndRestoreRead
+fi
 mkdir -p "$vq_private/evidence"
 adb pull /sdcard/Android/data/com.playviralquiz.mobile/files/auth-evidence/. "$vq_private/evidence/" \
   >"$vq_private/pull.log" 2>&1 || true
@@ -63,19 +85,28 @@ for item in out.iterdir():
     if item.is_file():
         item.unlink()
 expected_class = 'com.playviralquiz.mobile.ViralQuizAuthenticatedTest'
-expected_test = 'normalLoginFreeRoundAndMembershipRead'
+expected_test = 'normalAccountAcceptanceAcrossColdStart'
+phases = {'login': 'normalLoginFreeRoundAndMembershipRead', 'cold-start': 'coldStartAndRestoreRead'}
 tags = set(re.findall(r'"(VQ_QA_[A-Z0-9_]+)"', Path('mobile/native/android/ViralQuizAuthenticatedTest.java').read_text()))
-failure, seconds, cases = 'VQ_QA_JUNIT_MISSING', '0', []
-for source in Path('mobile/android/app/build/outputs/androidTest-results').glob('connected/**/*.xml'):
-    try:
-        root = ET.parse(source).getroot()
-        cases.extend(case for case in root.iter('testcase') if case.get('classname') == expected_class and case.get('name') == expected_test)
-    except (ET.ParseError, OSError):
-        failure = 'VQ_QA_JUNIT_INVALID'
-if len(cases) == 1:
+failure, duration = None, 0.0
+for phase, method in phases.items():
+    cases = []
+    for source in (private / 'junit' / phase).glob('*.xml'):
+        try:
+            cases.extend(ET.parse(source).getroot().iter('testcase'))
+        except (ET.ParseError, OSError):
+            failure = 'VQ_QA_JUNIT_INVALID'
+    if failure:
+        break
+    if len(cases) != 1:
+        failure = 'VQ_QA_JUNIT_MISSING' if not cases else 'VQ_QA_JUNIT_AMBIGUOUS'
+        break
     case = cases[0]
+    if case.get('classname') != expected_class or case.get('name') != method:
+        failure = 'VQ_QA_JUNIT_UNEXPECTED_PHASE'
+        break
     elapsed = case.get('time', '0')
-    seconds = elapsed if re.fullmatch(r'[0-9]+(?:\.[0-9]+)?', elapsed) else '0'
+    duration += float(elapsed) if re.fullmatch(r'[0-9]{1,5}(?:\.[0-9]{1,6})?', elapsed) else 0
     problems = list(case.findall('failure')) + list(case.findall('error'))
     if problems:
         # Android JUnit may put an assertion in element text, without a message
@@ -88,12 +119,11 @@ if len(cases) == 1:
         failure = next((tag for tag in found if tag in tags), 'VQ_QA_TEST_FAILED')
     elif case.find('skipped') is not None:
         failure = 'VQ_QA_TEST_SKIPPED'
-    elif gradle_exit == 0:
-        failure = None
-    else:
-        failure = 'VQ_QA_GRADLE_FAILED'
-elif len(cases) > 1:
-    failure = 'VQ_QA_JUNIT_AMBIGUOUS'
+    if failure:
+        break
+if failure is None and gradle_exit != 0:
+    failure = 'VQ_QA_GRADLE_FAILED'
+seconds = str(duration)
 
 require_premium = os.environ['VQ_QA_REQUIRE_PREMIUM'] == 'true'
 membership = 'real_premium_read' if require_premium else 'real_entitlement_denial'
@@ -103,7 +133,8 @@ receipt = None
 if failure is None:
     try:
         receipt = json.loads((private / 'evidence/result.json').read_text())
-        expected = {'normal_password_login', 'ordinary_account_verified', 'free_questions_completed', 'free_score', 'membership_check', 'normal_ui_signed_out', 'locale'}
+        expected = {'normal_password_login', 'ordinary_account_verified', 'free_questions_completed', 'free_score', 'membership_check', 'normal_ui_signed_out', 'locale',
+                    'cold_start', 'account_controls', 'manual_restore'}
         if require_premium:
             expected.add('training')
         valid = (set(receipt) == expected and receipt['normal_password_login'] is True and
@@ -111,6 +142,19 @@ if failure is None:
                  type(receipt['free_questions_completed']) is int and receipt['free_questions_completed'] == 5 and
                  type(receipt['free_score']) is int and 0 <= receipt['free_score'] <= 5 and
                  receipt['membership_check'] == membership and receipt['normal_ui_signed_out'] is True and receipt['locale'] == 'en')
+        sections = {
+            'cold_start': {'different_process': True, 'stored_session_restored': True, 'same_ordinary_account_verified': True,
+                           'membership_presentation_verified': True},
+            'account_controls': {'profile_matches_server': True, 'teen_marketing_disabled': True, 'unknown_marketing_disabled': True,
+                                 'adult_not_auto_subscribed': True, 'unsaved_profile_unchanged': True, 'age_or_marketing_writes': 0,
+                                 'training_clear_confirmation_cancelled': True, 'training_reset_requests': 0},
+            'manual_restore': {'control_completed': True, 'post_control_server_read': True, 'presentation_matches_server': True,
+                               'play_receipt_restoration': 'not_tested'},
+        }
+        for name, values in sections.items():
+            actual = receipt.get(name)
+            valid = (valid and type(actual) is dict and set(actual) == set(values) and
+                     all(type(actual[key]) is type(value) and actual[key] == value for key, value in values.items()))
         if require_premium:
             training = receipt.get('training')
             counts = {'guided_rounds_completed': 2, 'ongoing_rounds_completed': 2, 'questions_answered': 20,
@@ -135,7 +179,9 @@ ET.ElementTree(suite).write(out / 'junit.xml', encoding='utf-8', xml_declaration
 sha = os.environ.get('GITHUB_SHA', '')
 report = {'source_commit': sha if re.fullmatch('[0-9a-f]{40}', sha) else 'local',
           'require_premium': require_premium, 'passed': failure is None, 'failure_code': failure,
-          'play_install_tested': False, 'play_purchase_tested': False}
+          'play_install_tested': False, 'play_purchase_tested': False, 'play_purchase_restore_tested': False,
+          'live_age_declaration_saved': False, 'live_training_records_cleared': False,
+          'live_account_deletion_fulfilled': False}
 if failure is None:
     # Only a completed, signed-out acceptance test may publish game images.
     report.update(receipt)

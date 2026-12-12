@@ -75,14 +75,16 @@ class AndroidPlayBillingBridgeTests(unittest.TestCase):
    self.assertLess(source.index("registerPlugin(ViralQuizSessionPlugin.class);"),source.index("super.onCreate(savedInstanceState);"))
    self.assertEqual((java/"ViralQuizSessionStore.java").read_bytes(),SESSION_STORE.read_bytes())
 
- def test_production_purchase_stays_closed_and_test_mode_is_compiled(self):
+ def test_purchase_capabilities_are_compiled_and_server_verification_is_retained(self):
   source=PLUGIN.read_text()
   for must in ("@CapacitorPlugin(name = \"ViralQuizBilling\")",
                "BillingClient.newBuilder", "queryProductDetailsAsync",
-               "enableAutoServiceReconnection", "PURCHASES_ENABLED = false",
+               "enableAutoServiceReconnection", "PURCHASES_ENABLED = BuildConfig.VQ_PRODUCTION_PURCHASES",
                "LICENSE_TEST_PURCHASES_ENABLED = BuildConfig.VQ_LICENSE_TEST_PURCHASES",
-               'if (LICENSE_TEST_PURCHASES_ENABLED) return "test".equals(mode);',
-               'return PURCHASES_ENABLED && "production".equals(mode);',
+               'PURCHASES_ENABLED, LICENSE_TEST_PURCHASES_ENABLED',
+               'return PURCHASE_MODES.allows(mode);',
+               'value.put("supportedPurchaseModes", supportedPurchaseModes())',
+               'out.put("supportedPurchaseModes", supportedPurchaseModes())',
                'purchaseModeAllowed(call.getString("billingMode"))',
                'call.reject("native_purchase_release_not_approved")',
                'call.reject("billing_context_expired")',
@@ -90,6 +92,53 @@ class AndroidPlayBillingBridgeTests(unittest.TestCase):
    self.assertIn(must,source)
   for forbidden in ("acknowledgePurchase(", "consumeAsync(", "sk_live_", "STRIPE_SECRET_KEY"):
    self.assertNotIn(forbidden,source)
+
+ @unittest.skipUnless(shutil.which("java"), "Java runtime required for native build policy tests")
+ def test_shipped_purchase_mode_policy_on_jvm(self):
+  source=PLUGIN.read_text()
+  start=source.index("    static final class PurchaseModePolicy {")
+  depth=0
+  for index in range(source.index("{",start),len(source)):
+   depth += (source[index]=="{") - (source[index]=="}")
+   if depth==0:
+    policy=source[start:index+1]
+    break
+  else: self.fail("PurchaseModePolicy class is not balanced")
+  harness='''import java.util.Arrays;
+class PurchaseModeHarness {
+__POLICY__
+ static void check(boolean condition,String reason) {
+  if(!condition) throw new AssertionError(reason);
+ }
+ public static void main(String[] args) {
+  int cases=0;
+  for(boolean production:new boolean[]{false,true}) {
+   for(boolean testing:new boolean[]{false,true}) {
+    PurchaseModePolicy p=new PurchaseModePolicy(production,testing);
+    boolean validProduction=production&&!testing, validTest=testing&&!production;
+    String mode=validProduction?"production":validTest?"test":"disabled";
+    check(p.mode().equals(mode),"compiled selection "+production+"/"+testing);
+    check(p.allows("production")==validProduction,"a test or conflicting binary cannot buy in production");
+    check(p.allows("test")==(validProduction||validTest),"production candidate explicitly supports approved test contexts");
+    check(Arrays.equals(p.supported(),validProduction?new String[]{"production","test"}:validTest?new String[]{"test"}:new String[]{}),"advertised capabilities equal enforced capabilities");
+    for(String invalid:new String[]{null,"","disabled","TEST","Production","true"})
+     check(!p.allows(invalid),"no implicit mode fallback");
+    String[] exposed=p.supported();
+    if(exposed.length>0) exposed[0]="forged";
+    check(p.mode().equals(mode)&&!p.allows("forged"),"caller cannot mutate compiled policy");
+    cases++;
+   }
+  }
+  System.out.println("nativePurchaseModeCases="+cases);
+ }
+}
+'''.replace("__POLICY__",policy)
+  with tempfile.TemporaryDirectory() as tmp:
+   path=Path(tmp)/"PurchaseModeHarness.java"
+   path.write_text(harness)
+   result=subprocess.run([shutil.which("java"),str(path)],capture_output=True,text=True,timeout=25)
+  self.assertEqual(result.returncode,0,result.stdout+result.stderr)
+  self.assertEqual(result.stdout.strip(),"nativePurchaseModeCases=4")
  def test_unknown_generated_activity_fails_closed(self):
   with tempfile.TemporaryDirectory() as tmp:
    java=Path(tmp)/"app/src/main/java/com/foreign"
