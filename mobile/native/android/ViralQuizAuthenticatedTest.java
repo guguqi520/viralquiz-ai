@@ -129,7 +129,28 @@ public class ViralQuizAuthenticatedTest {
 
     private void verifyManualRestoreStatus(boolean requirePremium) throws Exception {
         String expected = requirePremium ? "active" : "free";
-        eventually("VQNativeMemberState.read().status==='" + expected + "' && document.body.dataset.nativeMember==='" + expected + "'", "VQ_QA_COLD_MEMBER_PRESENTATION");
+        try {
+            eventually("VQNativeMemberState.read().status==='" + expected + "' && document.body.dataset.nativeMember==='" + expected + "'", "VQ_QA_COLD_MEMBER_PRESENTATION");
+        } catch (AssertionError failure) {
+            // Export only fixed source-defined tags. These distinguish a
+            // stalled startup, an unavailable read and a repaint mismatch;
+            // no DOM text, account identity or network response is retained.
+            if (!evaluateBoolean("!!window.VQNativeMemberState && typeof VQNativeMemberState.read==='function'"))
+                throw new AssertionError("VQ_QA_COLD_MEMBER_CONTROLLER_MISSING");
+            if (evaluateBoolean("VQNativeMemberState.read().status==='checking'"))
+                throw new AssertionError("VQ_QA_COLD_MEMBER_CHECKING");
+            if (evaluateBoolean("VQNativeMemberState.read().status==='unavailable'"))
+                throw new AssertionError("VQ_QA_COLD_MEMBER_UNAVAILABLE");
+            if (evaluateBoolean("VQNativeMemberState.read().status==='signed-out'"))
+                throw new AssertionError("VQ_QA_COLD_MEMBER_SIGNED_OUT");
+            if (evaluateBoolean("VQNativeMemberState.read().status==='" + expected + "'"))
+                throw new AssertionError("VQ_QA_COLD_MEMBER_BODY_MISMATCH");
+            if (evaluateBoolean("VQNativeMemberState.read().status==='free'"))
+                throw new AssertionError("VQ_QA_COLD_MEMBER_FREE_UNEXPECTED");
+            if (evaluateBoolean("VQNativeMemberState.read().status==='active'"))
+                throw new AssertionError("VQ_QA_COLD_MEMBER_ACTIVE_UNEXPECTED");
+            throw failure;
+        }
         perform("(()=>{const original=window.fetch;window.__vqQaRestore={original,reads:0,outcome:''};" +
             "window.fetch=async function(url,options){const probe=String(url).endsWith('/functions/v1/general-premium-game')&&JSON.parse(options?.body||'{}').action==='list';" +
             "const response=await original.apply(this,arguments);if(probe){const q=window.__vqQaRestore,d=await response.clone().json();q.reads++;" +
