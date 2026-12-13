@@ -62,6 +62,15 @@ receipt or temporarily closed membership gate cannot label an apparently paid
 three-day account as free. Invalidate account state on logout, account change,
 purchase completion and restore. Do not persist a local permanent entitlement.
 
+When server test mode is explicitly enabled but new test purchases are closed,
+an already admitted test pass still inside its original 72 hours yields an
+unknown test decision, not a free production decision. This requires historical
+independent approval covering the original payment time, a verified and
+acknowledged exact test receipt and no refund/replacement fence. The Edge response
+is 503/`entitlement_unavailable`; it does not grant Premium, reopen purchases,
+create permanent sources or turn test evidence into production rights. Existing
+confirmed production benefits take precedence over this conservative guard.
+
 Exact website and Android origins are supported. The exact iOS local origin
 `capacitor://localhost` may read ad status, but cannot enter Google checkout.
 

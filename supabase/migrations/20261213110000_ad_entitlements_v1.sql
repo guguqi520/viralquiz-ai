@@ -241,6 +241,32 @@ BEGIN
    'reason',CASE WHEN pass_end IS NOT NULL THEN 'three_day' ELSE 'active_membership' END,
    'expiresAt',pass_end,'environment',mode,'checkedAt',checked);
  END IF;
+ -- Closing test checkout does not prove that an already admitted test pass is
+ -- free. Preserve an unknown ad decision only in the server-enabled test mode,
+ -- with an independent historical approval covering the original purchase.
+ -- This grants neither test content access nor production ad-removal rights.
+ -- A stale provider observation is still uncertainty, never proof of expiry.
+ IF p_test_mode_enabled AND mode='production' AND EXISTS(
+  SELECT 1 FROM google_play_billing.purchases p
+  WHERE p.owner_id=p_user_id AND p.environment='test' AND p.product_id='general_pass_3d_google'
+   AND p.status='verified' AND p.acknowledged AND p.replaced_by_token_hash IS NULL
+   AND p.period_start<=statement_timestamp() AND p.period_end>statement_timestamp()
+   AND p.period_end-p.period_start=interval '72 hours'
+   AND google_play_billing.bound_test_receipt_v1(p_user_id,p.token_hash,p.product_id,p.account_binding)
+   AND EXISTS(SELECT 1 FROM google_play_billing.test_access_accounts a
+    WHERE a.user_id=p_user_id AND a.revoked_at IS NULL
+     AND a.approved_at<=p.period_start AND a.expires_at>p.period_start)
+   AND EXISTS(SELECT 1 FROM google_play_billing.receipt_history h WHERE h.token_hash=p.token_hash
+    AND h.evidence->>'decision'='verified' AND h.evidence->>'reason'='paid'
+    AND h.evidence->>'orderId'=p.order_id AND h.evidence->>'environment'='test'
+    AND h.evidence->>'productId'=p.product_id AND h.evidence->>'accountBinding'=p.account_binding)
+   AND NOT EXISTS(SELECT 1 FROM google_play_billing.order_fences f WHERE f.order_id=p.order_id)
+   AND NOT EXISTS(SELECT 1 FROM ad_entitlements.google_revocations r WHERE r.order_id=p.order_id)
+   AND NOT EXISTS(SELECT 1 FROM google_play_billing.token_fences f WHERE f.token_hash=p.token_hash)
+ ) THEN
+  RETURN jsonb_build_object('ok',false,'verified',false,'reason','entitlement_unavailable',
+   'environment','test','checkedAt',checked);
+ END IF;
  -- An unhealthy refund/receipt worker is unknown, never affirmative evidence
  -- that an account is free. Clients keep ads and promotion hidden in this case.
  IF NOT google_play_billing.maintenance_ready_v1()

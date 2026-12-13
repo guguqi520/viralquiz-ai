@@ -9,6 +9,8 @@ import importlib.util
 import json
 import tempfile
 import unittest
+from unittest.mock import patch
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location("vq_test_ads_artifact", ROOT / "mobile/verify_test_ads_apk.py")
@@ -57,6 +59,27 @@ Verified using v3 scheme (APK Signature Scheme v3): false
 Number of signers: 1
 Signer #1 certificate DN: C=US, O=Android, CN=Android Debug
 Signer #1 certificate SHA-256 digest: {CERT}
+'''
+SIGNING_REPORT = '''> Task :app:signingReport
+Variant: debug
+Config: debug
+Store: /runner/actual/android/config/debug.keystore
+Alias: AndroidDebugKey
+SHA-256: ''' + ":".join(["AA"] * 32) + '''
+Valid until: Friday, 1 January 2055
+----------
+Variant: release
+Config: null
+Store: null
+Alias: null
+----------
+Variant: debugAndroidTest
+Config: debug
+Store: /runner/actual/android/config/debug.keystore
+Alias: AndroidDebugKey
+SHA-256: ''' + ":".join(["BB"] * 32) + '''
+----------
+BUILD SUCCESSFUL in 2s
 '''
 
 
@@ -146,6 +169,31 @@ class TestAdsArtifactTests(unittest.TestCase):
                 verify.check_signature(SIGNATURE.replace(before, after), CERT)
         with self.assertRaises(ValueError):
             verify.check_signature(SIGNATURE + f"Signer #2 certificate SHA-256 digest: {CERT}\n", CERT)
+
+    def test_uses_actual_app_debug_certificate_not_assumed_home_or_test_variant(self):
+        actual = verify.check_signing_report(SIGNING_REPORT)
+        self.assertEqual(actual["store"], "/runner/actual/android/config/debug.keystore")
+        self.assertEqual(actual["certificate_sha256"], CERT)
+        self.assertEqual(verify.check_signature(SIGNATURE, actual["certificate_sha256"])["certificate_sha256"], CERT)
+
+    def test_signing_report_rejects_missing_wrong_or_ambiguous_debug_configuration(self):
+        for before, after in (
+            (":app:signingReport", ":capacitor-android:signingReport"),
+            ("Variant: debug\n", "Variant: releaseOnly\n"),
+            ("Config: debug", "Config: release"),
+            ("Alias: AndroidDebugKey", "Alias: upload"),
+            ("/runner/actual/android/config/debug.keystore", "/runner/release.keystore"),
+            (":".join(["AA"] * 32), "missing"),
+            ("Variant: debugAndroidTest", "Variant: debug"),
+        ):
+            with self.subTest(before=before), self.assertRaises(ValueError):
+                verify.check_signing_report(SIGNING_REPORT.replace(before, after))
+
+    def test_failed_tool_keeps_bounded_diagnostics_instead_of_hiding_the_error(self):
+        result = SimpleNamespace(returncode=1, stdout=b"", stderr=b"fixture SDK path missing")
+        with patch.object(verify.subprocess, "run", return_value=result):
+            with self.assertRaisesRegex(ValueError, "fixture SDK path missing"):
+                verify.command(["/sdk/apkanalyzer", "manifest", "print", "fixture.apk"])
 
     def test_provenance_requires_exact_checkout_and_unambiguous_attempt(self):
         sha, head = "a" * 40, "b" * 40

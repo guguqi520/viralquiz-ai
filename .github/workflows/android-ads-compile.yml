@@ -72,7 +72,6 @@ jobs:
         run: |
           python mobile/verify_test_ads_apk.py \
             --android mobile/android --sdk "$ANDROID_HOME" \
-            --debug-keystore "${ANDROID_USER_HOME:-$HOME/.android}/debug.keystore" \
             --source-sha "$VQ_TEST_ADS_SOURCE_SHA" \
             --pr-head-sha "$VQ_TEST_ADS_PR_HEAD_SHA" \
             --run-id "$VQ_TEST_ADS_RUN_ID" --run-attempt "$VQ_TEST_ADS_RUN_ATTEMPT" \

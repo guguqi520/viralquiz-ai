@@ -1,5 +1,8 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
+const originalFetch=globalThis.fetch;
+globalThis.fetch=async()=>{throw new Error('External network is forbidden in ad-entitlement tests');};
+test.after(()=>{globalThis.fetch=originalFetch;});
 const modules=Promise.all([
  import('../../supabase/functions/google-play-billing/policy.ts'),
  import('../../supabase/functions/google-play-billing/handler.ts'),
@@ -94,6 +97,33 @@ test('permanent purchase does not expire, uses its own seal, commits before ack,
  assert.ok(h.events.indexOf('rpc_commit')<h.events.indexOf('provider_ack'));assert.ok(h.events.indexOf('provider_ack')<h.events.indexOf('rpc_acknowledged'));
  assert.equal(h.bodies.find(x=>x.p_action==='claim').p_catalog_hash,'b'.repeat(64));
  assert.ok(!JSON.stringify(h.bodies).includes(token));
+});
+test('three-day pass ends exactly 72 hours after provider completion and restore cannot restart its clock',async()=>{
+ const [p]=await modules,b=await receipt(),product=catalog.three_day;
+ const completed=now-72*3600000+1,binding=await p.accountBinding(user,key);
+ b.purchaseCompletionTime=iso(completed);
+ b.productLineItem[0].productId=product.productId;
+ b.productLineItem[0].productOfferDetails.purchaseOptionId=product.purchaseOptionId;
+ const current=p.assessReceipt(b,product.productId,binding,catalog,now);
+ assert.equal(current.decision,'verified');
+ assert.equal(Date.parse(current.periodEnd)-Date.parse(current.periodStart),259200000);
+ assert.equal(current.periodStart,iso(completed));
+ assert.equal(current.periodEnd,iso(now+1));
+ for(const checked of [now+1,now+86400000]){
+  const restored=p.assessReceipt(b,product.productId,binding,catalog,checked);
+  assert.equal(restored.decision,'revoked');assert.equal(restored.reason,'period_expired');
+  assert.equal(restored.periodEnd,undefined);
+ }
+});
+test('only server test configuration is forwarded to the entitlement RPC; a production receipt is rejected in test billing',async()=>{
+ const h=await harness({env:{GOOGLE_PLAY_TEST_MODE:'true'},state:{ok:true,verified:true,isAdFree:true,
+  activeMembership:false,reason:'permanent_monthly',expiresAt:null,environment:'test',checkedAt:iso(now)},
+  settings:{mode:'test'}});
+ assert.equal((await(await h.request()).json()).environment,'test');
+ assert.deepEqual(h.bodies[0],{p_user_id:user,p_test_mode_enabled:true});
+ const result=await h.request({action:'verify',productId:remove.productId,purchaseToken:token});
+ assert.equal(result.status,403);assert.equal((await result.json()).reason,'purchase_environment_mismatch');
+ assert.ok(!h.events.includes('provider_ack'));assert.ok(!h.events.includes('rpc_commit'));
 });
 test('owned permanent benefit is not sold again while internal metadata still allows receipt restoration',async()=>{
  const h=await harness({settings:{catalog,removeAdsPurchasesEnabled:false,removeAdsOwned:true,removeAdsRestoreCatalog:remove}});

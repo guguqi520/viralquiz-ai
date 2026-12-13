@@ -1,0 +1,55 @@
+name: Ad entitlement backend verification
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'supabase/functions/google-play-billing/**'
+      - 'supabase/migrations/20261213110000_ad_entitlements_v1.sql'
+      - 'supabase/migrations/20261213110100_remove_ads_billing_v1.sql'
+      - 'supabase/design/google-play-*.sql'
+      - 'supabase/tests/google_play_*_fixture.sql'
+      - 'mobile/server/ad-entitlements*'
+      - 'mobile/server/test-deps/**'
+      - '.github/workflows/ad-entitlements.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/functions/google-play-billing/**'
+      - 'supabase/migrations/20261213110000_ad_entitlements_v1.sql'
+      - 'supabase/migrations/20261213110100_remove_ads_billing_v1.sql'
+      - 'supabase/design/google-play-*.sql'
+      - 'supabase/tests/google_play_*_fixture.sql'
+      - 'mobile/server/ad-entitlements*'
+      - 'mobile/server/test-deps/**'
+      - '.github/workflows/ad-entitlements.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: viralquiz-ad-entitlements-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  offline-edge-and-postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the exact source under review
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: mobile/server/test-deps/package-lock.json
+      - name: Install the locked disposable PostgreSQL runtime
+        run: npm ci --prefix mobile/server/test-deps --ignore-scripts --no-audit --no-fund
+      - name: Verify server identity, receipt boundaries and ad-status responses
+        run: node --test mobile/server/ad-entitlements-edge.test.cjs
+      - name: Verify SQL execution boundaries and the actual entitlement migrations
+        run: node --test mobile/server/ad-entitlements-sql-runner.test.mjs mobile/server/ad-entitlements-postgres.test.mjs
+
+# PGlite runs the actual SQL in disposable PostgreSQL/WASM with synthetic users.
+# Auth/provider replies are injected; no secret, paid API, deployed database,
+# purchase, entitlement grant to a real user, signing or store action is used.

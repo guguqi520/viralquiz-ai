@@ -14,7 +14,8 @@ different debug keys. Use a clean, dedicated emulator for each artifact.
 
 - `viralquiz-test-ads-10000-debug.apk`, installable with development signing.
 - The actual decoded APK manifest and compiled DEX BuildConfig constants.
-- Generated debug/release BuildConfig source and the APK signature report.
+- Generated debug/release BuildConfig source, the APK signature report and the
+  public certificate fingerprint from Gradle's actual app debug configuration.
 - `test-ads-build-receipt.json`, with exact source/PR SHA, run/attempt, APK hash,
   test modes, permissions, signer fingerprint, and unfinished device gates.
 - `SHA256SUMS.txt`, covering the APK and every evidence file.
@@ -22,13 +23,14 @@ different debug keys. Use a clean, dedicated emulator for each artifact.
 The workflow verifies both Google demo IDs inside the package. It rejects
 production advertising mode, either enabled purchase capability, an unexpected
 package/version, advertising-ID or broad storage permissions, and a signature
-that differs from the same runner's default debug certificate. It produces no
+that differs from Gradle's actual app debug certificate. It produces no
 release APK or AAB, uses no release signing credentials, and uploads nothing
 to Google Play. The separate Release Java task checks SDK API compilation only.
 DEX may omit a trailing `false` initializer; the verifier accepts that only for
 an existing public static final boolean with no executable write. Missing
-fields or dynamically assigned flags still fail. The debug-key location follows
-`ANDROID_USER_HOME` when set, otherwise the SDK default `$HOME/.android`.
+fields or dynamically assigned flags still fail. The verifier reads
+`:app:signingReport` with the same disabled production/purchase flags; it does
+not guess a runner keystore path or export/read a private key.
 
 ## Build selection
 

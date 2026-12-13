@@ -5,10 +5,14 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {resolve,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {runSqlScript} from './ad-entitlements-sql-runner.mjs';
+import {createHandler} from '../../supabase/functions/google-play-billing/handler.ts';
+import {BASE} from '../../supabase/functions/google-play-billing/runtime.ts';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'../..');
-const {PGlite}=await import(process.env.VQ_PGLITE_MODULE||'@electric-sql/pglite');
-const {pgcrypto}=await import(process.env.VQ_PGLITE_PGCRYPTO_MODULE||'@electric-sql/pglite/contrib/pgcrypto');
+const {PGlite}=await import(process.env.VQ_PGLITE_MODULE||new URL('./test-deps/node_modules/@electric-sql/pglite/dist/index.js',import.meta.url).href);
+const {pgcrypto}=await import(process.env.VQ_PGLITE_PGCRYPTO_MODULE||new URL('./test-deps/node_modules/@electric-sql/pglite/dist/contrib/pgcrypto.js',import.meta.url).href);
 const db=new PGlite({extensions:{pgcrypto}});
+let originalBilling,originalWorker,policyBeforeMigration,policyAfterMigration;
 const A='aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa',B='bbbbbbbb-bbbb-4bbb-bbbb-bbbbbbbbbbbb';
 const envelope={keyId:'fixture',nonce:'AAAAAAAAAAAAAAAA',ciphertext:'AAAAAAAAAAAAAAAAAAAAAAAA'};
 const read=f=>readFileSync(resolve(root,f),'utf8');
@@ -20,23 +24,25 @@ const rpc=async(action,user,token=null,product=null,lease=null,receipt=null,seal
  'SELECT public.vq_google_play_billing_v1($1,$2::uuid,$3,$4,$5::uuid,$6::jsonb,$7) AS result',
  [action,user,token,product,lease,receipt,seal]))[0].result;
 before(async()=>{
- await db.exec(expand(resolve(root,'supabase/tests/google_play_reviewer_access_fixture.sql')));
- await db.exec(expand(resolve(root,'supabase/tests/google_play_closed_test_maintenance_fixture.sql')));
+ await runSqlScript(db,expand(resolve(root,'supabase/tests/google_play_reviewer_access_fixture.sql')),'Google native and reviewer fixture');
+ await runSqlScript(db,expand(resolve(root,'supabase/tests/google_play_closed_test_maintenance_fixture.sql')),'Google closed-test maintenance fixture');
  // Only the read columns used by the new bridge are modeled here. The existing
  // Stripe writer/attestation constraints have separate fixture suites.
  await db.exec(`
  CREATE TABLE general_billing.live_membership_periods(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),user_id uuid,plan_id text,
   stripe_customer_id text,stripe_subscription_id text,stripe_invoice_id text,stripe_checkout_id text,period_start timestamptz,
   period_end timestamptz,payment_verified boolean,access_eligible boolean,adult_access boolean DEFAULT false);
- CREATE TABLE general_billing.live_customer_bindings(user_id uuid,stripe_customer_id text,stripe_account_id text,provider_verified boolean);
+ CREATE TABLE general_billing.live_customer_bindings(user_id uuid,stripe_customer_id text,stripe_account_id text,provider_verified boolean,
+  UNIQUE(user_id,stripe_customer_id));
  CREATE TABLE general_billing.live_checkout_reservations(user_id uuid,stripe_customer_id text,stripe_subscription_id text,
   plan_id text,customer_charge_authorized boolean,adult_access boolean DEFAULT false);
- CREATE TABLE general_billing.live_webhook_receipts(stripe_event_id text,event_type text,provider_object_id text,subject_user_id uuid,
+ CREATE TABLE general_billing.live_webhook_receipts(stripe_event_id text PRIMARY KEY,event_type text,provider_object_id text,subject_user_id uuid,
   verified_livemode boolean,processing_state text,evidence_sha256 text,recorded_at timestamptz DEFAULT now());
  CREATE TABLE general_billing.live_fulfillment_attestations(stripe_event_id text,kind text,user_id uuid,stripe_customer_id text,
   stripe_invoice_id text,evidence_sha256 text);
  CREATE TABLE general_billing.live_membership_suppressions(user_id uuid,stripe_customer_id text,stripe_subscription_id text,
-  stripe_invoice_id text,suppression_reason text);
+  stripe_invoice_id text,suppression_reason text,
+  CHECK(num_nonnulls(stripe_subscription_id,stripe_invoice_id)=1));
  CREATE TABLE general_billing.test_customer_bindings(user_id uuid,stripe_customer_id text,stripe_account_id text,livemode boolean,verified_source text);
  CREATE TABLE general_billing.test_subscription_invoice_receipts(invoice_id text,event_id text,user_id uuid,plan_id text,
   stripe_account_id text,stripe_customer_id text,stripe_subscription_id text,stripe_charge_id text,amount_minor integer,
@@ -44,8 +50,21 @@ before(async()=>{
  CREATE TABLE general_billing.test_membership_suppressions(user_id uuid,stripe_customer_id text,source_type text,source_object_id text,livemode boolean);
  UPDATE auth.users SET email_confirmed_at=now()-interval '1 day';
  `);
+ // Optionally replay exact read-only dispatcher exports in this disposable DB.
+ // No credentials, remote URL, live data or database connection are accepted.
+ if(process.env.VQ_AD_BASELINE_SQL_DIR){
+  for(const name of ['vq_google_play_billing_v1','vq_google_play_worker_v1']){
+   const definition=readFileSync(resolve(process.env.VQ_AD_BASELINE_SQL_DIR,name+'.sql'),'utf8');
+   assert.ok(definition.startsWith('CREATE OR REPLACE FUNCTION public.'+name+'('));
+   await runSqlScript(db,definition,'Exported baseline '+name);
+  }
+ }
+ originalBilling=(await q("SELECT pg_get_functiondef('public.vq_google_play_billing_v1(text,uuid,text,text,uuid,jsonb,text)'::regprocedure) AS definition"))[0].definition;
+ originalWorker=(await q("SELECT pg_get_functiondef('public.vq_google_play_worker_v1(text,jsonb)'::regprocedure) AS definition"))[0].definition;
+ policyBeforeMigration=(await q('SELECT to_jsonb(p) AS policy FROM google_play_billing.release_policy p'))[0].policy;
  await db.exec(read('supabase/migrations/20261213110000_ad_entitlements_v1.sql'));
  await db.exec(read('supabase/migrations/20261213110100_remove_ads_billing_v1.sql'));
+ policyAfterMigration=(await q('SELECT to_jsonb(p) AS policy FROM google_play_billing.release_policy p'))[0].policy;
 });
 after(async()=>{await db.close();});
 async function reset(){
@@ -75,31 +94,70 @@ async function googleSource({user=A,token='a'.repeat(64),order='GPA.fixture-hist
  await q('INSERT INTO google_play_billing.account_bindings(account_binding,owner_id) VALUES($1,$2::uuid) ON CONFLICT DO NOTHING',[token,user]);
  await q(`INSERT INTO google_play_billing.purchases(token_hash,owner_id,product_id,environment,account_binding,order_id,status,
   period_start,period_end,acknowledged,token_envelope,provider_checked_at,last_reason)
-  VALUES($1,$2::uuid,$3,$4,$1,$5,$6,now()-interval '72 hours',CASE WHEN $7 THEN now()-interval '1 second' ELSE now()+interval '1 hour' END,
+  VALUES($1,$2::uuid,$3,$4,$1,$5,$6,CASE WHEN $7 THEN now()-interval '72 hours 1 second' ELSE now()-interval '71 hours' END,
+   CASE WHEN $7 THEN now()-interval '1 second' ELSE now()+interval '1 hour' END,
    $8,$9::jsonb,now(),CASE WHEN $7 THEN 'subscription_not_current' ELSE 'paid' END)`,
   [token,user,product,environment,order,expired?'revoked':'verified',expired,ack,envelope]);
  await q('INSERT INTO google_play_billing.orders(order_id,token_hash,owner_id,environment) VALUES($1,$2,$3::uuid,$4)',[order,token,user,environment]);
  await q(`INSERT INTO google_play_billing.receipt_history(token_hash,evidence) VALUES($1,jsonb_build_object(
   'decision',$2::text,'reason',$3::text,'productId',$4::text,'environment',$5::text,'accountBinding',$1::text,
-  'orderId',$6::text,'acknowledged',false,'periodStart',now()-interval '40 days','periodEnd',now()-interval '10 days'))`,
+  'orderId',$6::text,'acknowledged',false,'observedAt',now(),'periodStart',now()-interval '40 days','periodEnd',now()-interval '10 days'))`,
  [token,positive?'verified':'pending',positive?'paid':'payment_pending',product,environment,order]);
 }
 async function stripeSource({user=A,invoice='in_fixturePaid',plan='monthly',verified=true,attested=true}={}){
- await q(`INSERT INTO general_billing.live_customer_bindings VALUES($1::uuid,'cus_fixture','acct_1Ujciy6Y3OnFo1tH',true);
+ const event='evt_'+invoice;
+ await q(`INSERT INTO general_billing.live_customer_bindings VALUES($1::uuid,'cus_fixture','acct_1Ujciy6Y3OnFo1tH',true) ON CONFLICT DO NOTHING;
  `,[user]);
  await q(`INSERT INTO general_billing.live_checkout_reservations(user_id,stripe_customer_id,stripe_subscription_id,plan_id,customer_charge_authorized)
   VALUES($1::uuid,'cus_fixture','sub_fixture',$2,true)`,[user,'general_premium_'+plan]);
  await q(`INSERT INTO general_billing.live_membership_periods(user_id,plan_id,stripe_customer_id,stripe_subscription_id,
   stripe_invoice_id,period_start,period_end,payment_verified,access_eligible) VALUES($1::uuid,$2,'cus_fixture','sub_fixture',$3,
   now()-interval '60 days',now()-interval '30 days',$4,false)`,[user,'general_premium_'+plan,invoice,verified]);
- await q(`INSERT INTO general_billing.live_webhook_receipts VALUES('evt_fixturePaid','invoice.paid',$1,$2::uuid,true,'verified',repeat('e',64),now())`,[invoice,user]);
- if(attested)await q(`INSERT INTO general_billing.live_fulfillment_attestations VALUES('evt_fixturePaid','paid',$1::uuid,'cus_fixture',$2,repeat('e',64))`,[user,invoice]);
+ await q(`INSERT INTO general_billing.live_webhook_receipts VALUES($3,'invoice.paid',$1,$2::uuid,true,'verified',repeat('e',64),now())`,[invoice,user,event]);
+ if(attested)await q(`INSERT INTO general_billing.live_fulfillment_attestations VALUES($3,'paid',$1::uuid,'cus_fixture',$2,repeat('e',64))`,[user,invoice,event]);
 }
 async function configureRemoveAds(){
  await db.exec(`UPDATE ad_entitlements.remove_ads_policy SET purchase_option_id='remove-ads-lifetime',reviewed_at=now(),production_enabled=false;
   UPDATE ad_entitlements.remove_ads_policy SET catalog_sha256=encode(extensions.digest(convert_to(
    jsonb_build_object('productId',product_id,'purchaseOptionId',purchase_option_id)::text,'UTF8'),'sha256'),'hex'),production_enabled=true;`);
 }
+async function approveTestContext(){
+ await db.exec(`UPDATE google_play_billing.release_policy SET test_enabled=true;
+  INSERT INTO google_play_billing.test_accounts VALUES('${A}',now()-interval '1 hour',now()+interval '1 hour');
+  UPDATE google_play_billing.test_access_policy SET enabled=true,run_id='eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
+   approved_at=now()-interval '1 hour',expires_at=now()+interval '1 hour',catalog_sha256=(SELECT catalog_sha256 FROM google_play_billing.release_policy),
+   build_artifact_sha256=repeat('d',64),approval_evidence_sha256=repeat('f',64);
+  INSERT INTO google_play_billing.test_access_accounts SELECT run_id,'${A}'::uuid,approved_at,expires_at,approval_evidence_sha256,NULL
+   FROM google_play_billing.test_access_policy;`);
+}
+async function closedTestPassFixture(){
+ await reset();await googleSource({plan:'three_day',environment:'test',expired:false});
+ await db.exec(`UPDATE google_play_billing.release_policy SET enabled=false,test_enabled=false;
+  UPDATE google_play_billing.purchases SET period_start=now()-interval '24 hours',period_end=now()+interval '48 hours';
+  UPDATE google_play_billing.receipt_history h SET evidence=h.evidence||jsonb_build_object(
+   'periodStart',p.period_start,'periodEnd',p.period_end,'observedAt',p.period_start+interval '1 minute')
+  FROM google_play_billing.purchases p WHERE p.token_hash=h.token_hash;
+  INSERT INTO google_play_billing.test_access_accounts
+   SELECT 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee'::uuid,owner_id,period_start-interval '10 minutes',
+    period_start+interval '80 minutes',repeat('f',64),NULL FROM google_play_billing.purchases;
+ `);
+}
+
+test('migrations preserve the installed dispatcher bodies, maintenance patches and every existing release-policy field',async()=>{
+ assert.deepEqual(policyAfterMigration,policyBeforeMigration);
+ const old="(p_payload->>'productId'='general_pass_3d_google')";
+ const replacement="(p_payload->>'productId' IN ('general_pass_3d_google','general_remove_ads_google'))";
+ assert.equal(originalWorker.split(old).length-1,1,'the single installed one-time quarantine check is identified exactly');
+ const expectedBilling=originalBilling.replace('CREATE OR REPLACE FUNCTION public.vq_google_play_billing_v1(',
+  'CREATE OR REPLACE FUNCTION ad_entitlements.membership_billing_delegate_v1(');
+ const expectedWorker=originalWorker.replace(old,replacement).replace('CREATE OR REPLACE FUNCTION public.vq_google_play_worker_v1(',
+  'CREATE OR REPLACE FUNCTION ad_entitlements.membership_worker_delegate_v1(');
+ assert.equal((await q("SELECT pg_get_functiondef('ad_entitlements.membership_billing_delegate_v1(text,uuid,text,text,uuid,jsonb,text)'::regprocedure) AS definition"))[0].definition,expectedBilling);
+ assert.equal((await q("SELECT pg_get_functiondef('ad_entitlements.membership_worker_delegate_v1(text,jsonb)'::regprocedure) AS definition"))[0].definition,expectedWorker);
+ for(const signature of ['ad_entitlements.membership_billing_delegate_v1(text,uuid,text,text,uuid,jsonb,text)','ad_entitlements.membership_worker_delegate_v1(text,jsonb)']){
+  assert.equal((await q("SELECT has_function_privilege('service_role',$1,'EXECUTE') AS exposed",[signature]))[0].exposed,false);
+ }
+});
 
 test('new schema is private, policies are OFF and client cannot select an entitlement owner',async()=>{
  await reset();
@@ -135,6 +193,25 @@ test('exact-order refund, revocation and chargeback revoke only their source; an
  assert.equal((await q('SELECT count(*)::int AS n FROM ad_entitlements.permanent_sources'))[0].n,2);
  await state();assert.equal((await state()).isAdFree,false,'replay must not erase refund fences');
 });
+test('two renewal orders on one Google token remain independent after an old-order refund',async()=>{
+ await reset();await googleSource();
+ const token='a'.repeat(64),renewal='GPA.fixture-same-token-renewal';
+ await q('INSERT INTO google_play_billing.orders(order_id,token_hash,owner_id,environment) VALUES($1,$2,$3::uuid,\'production\')',[renewal,token,A]);
+ await q(`INSERT INTO google_play_billing.receipt_history(token_hash,evidence)
+  SELECT token_hash,evidence||jsonb_build_object('orderId',$2::text) FROM google_play_billing.receipt_history
+  WHERE token_hash=$1 ORDER BY id LIMIT 1`,[token,renewal]);
+ await q('UPDATE google_play_billing.purchases SET order_id=$2 WHERE token_hash=$1',[token,renewal]);
+ assert.equal((await state()).reason,'permanent_monthly');
+ assert.equal((await q('SELECT count(*)::int AS n FROM ad_entitlements.permanent_sources'))[0].n,2);
+ await q("SELECT public.vq_google_play_fence_order_v1($1,$2,'provider_refund')",['GPA.fixture-history',token]);
+ assert.equal((await state()).isAdFree,true);
+ const sources=await q(`SELECT source_id,ad_entitlements.source_revoked_v1(s) AS revoked
+  FROM ad_entitlements.permanent_sources s ORDER BY source_id`);
+ assert.deepEqual(sources,[{source_id:'GPA.fixture-history',revoked:true},{source_id:renewal,revoked:false}]);
+ await q('SELECT public.vq_ad_google_revoke_v1($1,$2)',[renewal,token]);
+ assert.equal((await state()).isAdFree,false);
+ assert.equal((await q('SELECT count(*)::int AS n FROM ad_entitlements.permanent_sources'))[0].n,2);
+});
 
 test('fresh purchase context hides lifetime product for expired paid members and retains protection until every paid source is revoked',async()=>{
  await reset();await configureRemoveAds();
@@ -165,10 +242,13 @@ test('benefit lookup failures close only the standalone purchase gate and preser
 
 test('three-day card loses ad removal at expiry and reviewer access never creates a permanent source',async()=>{
  await reset();await googleSource({plan:'three_day',expired:false});
+ assert.equal((await q('SELECT extract(epoch FROM period_end-period_start)::int AS seconds FROM google_play_billing.purchases'))[0].seconds,259200);
  let result=await state();assert.equal(result.reason,'three_day');assert.equal(result.activeMembership,true);assert.ok(result.expiresAt);
+ const originalEnd=result.expiresAt;
+ assert.equal((await state()).expiresAt,originalEnd,'reading the benefit never starts a new 72-hour interval');
  await db.exec("UPDATE google_play_billing.purchases SET provider_checked_at=now()-interval '6 minutes'");
  result=await state();assert.equal(result.ok,false);assert.equal(result.reason,'entitlement_unavailable');
- await db.exec("UPDATE google_play_billing.purchases SET period_end=now()-interval '1 second',status='revoked',last_reason='period_expired'");
+ await db.exec("UPDATE google_play_billing.purchases SET period_start=now()-interval '72 hours 1 second',period_end=now()-interval '1 second',status='revoked',last_reason='period_expired'");
  result=await state();assert.equal(result.isAdFree,false);
  assert.equal((await q('SELECT count(*)::int AS n FROM ad_entitlements.permanent_sources'))[0].n,0);
  await db.exec(`UPDATE general_billing.play_review_access_policy SET enabled=true,approved_at=now()-interval '1 hour',
@@ -192,23 +272,131 @@ test('Stripe permanent sources require paid verified invoice and independent att
  await reset();await stripeSource({verified:false});assert.equal((await state()).isAdFree,false);
  await reset();await stripeSource({attested:false});assert.equal((await state()).isAdFree,false);
 });
+test('two paid Stripe invoices on one subscription are separate sources and only the refunded invoice is revoked',async()=>{
+ await reset();await configureRemoveAds();
+ await stripeSource({invoice:'in_fixtureFirst'});await stripeSource({invoice:'in_fixtureSecond'});
+ let result=await state();assert.equal(result.reason,'permanent_monthly');assert.equal(result.activeMembership,false);
+ assert.equal((await q('SELECT count(*)::int AS n FROM ad_entitlements.permanent_sources'))[0].n,2);
+ // The real Stripe writer supplies an invoice scope and NULL subscription for
+ // a charge refund. The underlying schema permits exactly one suppression scope.
+ await q(`INSERT INTO general_billing.live_membership_suppressions VALUES($1::uuid,'cus_fixture',NULL,'in_fixtureFirst','refund')`,[A]);
+ result=await state();assert.equal(result.isAdFree,true);assert.equal(result.expiresAt,null);
+ assert.deepEqual(await q(`SELECT source_id,ad_entitlements.source_revoked_v1(s) AS revoked
+  FROM ad_entitlements.permanent_sources s ORDER BY source_id`),[
+  {source_id:'in_fixtureFirst',revoked:true},{source_id:'in_fixtureSecond',revoked:false},
+ ]);
+ let context=await rpc('context',A);assert.equal(context.removeAdsPurchasesEnabled,false);assert.equal(context.catalog.remove_ads,undefined);
+ await state();assert.equal((await q('SELECT count(*)::int AS n FROM ad_entitlements.permanent_sources'))[0].n,2);
+ await q(`INSERT INTO general_billing.live_membership_suppressions VALUES($1::uuid,'cus_fixture',NULL,'in_fixtureSecond','dispute')`,[A]);
+ assert.equal((await state()).isAdFree,false);
+ context=await rpc('context',A);assert.equal(context.removeAdsPurchasesEnabled,true);assert.ok(context.catalog.remove_ads);
+ // A later independently paid renewal survives both older invoice suppressions.
+ await stripeSource({invoice:'in_fixtureThird'});assert.equal((await state()).isAdFree,true);
+ assert.equal((await q('SELECT count(*)::int AS n FROM ad_entitlements.permanent_sources'))[0].n,3);
+ await assert.rejects(q(`INSERT INTO general_billing.live_membership_suppressions VALUES($1::uuid,'cus_fixture','sub_fixture','in_fixtureThird','refund')`,[A]),error=>error.code==='23514');
+});
 
 test('test receipts remain test-only and no status on a stale worker is permission to show ads',async()=>{
  await reset();await googleSource({environment:'test'});
  assert.equal((await state()).isAdFree,false);
- await db.exec(`UPDATE google_play_billing.release_policy SET test_enabled=true;
-  INSERT INTO google_play_billing.test_accounts VALUES('${A}',now()-interval '1 hour',now()+interval '1 hour');
-  UPDATE google_play_billing.test_access_policy SET enabled=true,run_id='eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
-   approved_at=now()-interval '1 hour',expires_at=now()+interval '1 hour',catalog_sha256=(SELECT catalog_sha256 FROM google_play_billing.release_policy),
-   build_artifact_sha256=repeat('d',64),approval_evidence_sha256=repeat('f',64);
-  INSERT INTO google_play_billing.test_access_accounts SELECT run_id,'${A}'::uuid,approved_at,expires_at,approval_evidence_sha256,NULL
-   FROM google_play_billing.test_access_policy;`);
+ await approveTestContext();
  let result=await state(A,true);assert.equal(result.environment,'test');assert.equal(result.isAdFree,true);
  result=await state(A,false);assert.equal(result.environment,'production');assert.equal(result.isAdFree,false);
  await db.exec("UPDATE google_play_billing.test_access_policy SET enabled=false");
  result=await state(A,true);assert.equal(result.environment,'production');assert.equal(result.isAdFree,false);
  await db.exec("UPDATE google_play_billing.reconciliation_state SET last_completed_at=now()-interval '10 minutes'");
  result=await state();assert.equal(result.ok,false);assert.equal(result.verified,false);assert.equal(result.reason,'entitlement_unavailable');
+});
+test('closing new test purchases preserves unknown ad status for an admitted original 72-hour pass without extending membership',async()=>{
+ await closedTestPassFixture();
+ const policy=(await q('SELECT to_jsonb(p) AS value FROM google_play_billing.release_policy p'))[0].value;
+ const predicates=(await q('SELECT google_play_billing.test_purchase_ready_v1($1::uuid) AS purchase,google_play_billing.test_entitlement_check_v1($1::uuid) AS membership',[A]))[0];
+ assert.deepEqual(predicates,{purchase:false,membership:false});
+ let result=await state(A,true);
+ assert.equal(result.ok,false);assert.equal(result.verified,false);assert.equal(result.environment,'test');
+ assert.equal(result.reason,'entitlement_unavailable');assert.equal(result.isAdFree,undefined);
+ assert.equal((await q('SELECT count(*)::int AS n FROM ad_entitlements.permanent_sources'))[0].n,0);
+ assert.deepEqual((await q('SELECT to_jsonb(p) AS value FROM google_play_billing.release_policy p'))[0].value,policy);
+ result=await state(A,false);assert.equal(result.environment,'production');assert.equal(result.isAdFree,false);
+ result=await state(B,true);assert.equal(result.environment,'production');assert.equal(result.isAdFree,false);
+ // Receipt staleness cannot reinterpret an unexpired, admitted payment as free.
+ await db.exec("UPDATE google_play_billing.purchases SET provider_checked_at=now()-interval '6 minutes'");
+ result=await state(A,true);assert.equal(result.environment,'test');assert.equal(result.ok,false);
+ // A genuine production benefit keeps its confirmed status ahead of the guard.
+ await googleSource({token:'b'.repeat(64),order:'GPA.fixture-production-monthly'});
+ result=await state(A,true);assert.equal(result.environment,'production');assert.equal(result.reason,'permanent_monthly');
+ assert.equal(result.isAdFree,true);assert.equal(result.activeMembership,false);
+});
+test('closed-test ad guard rejects missing or revoked admission, wrong owners, unpaid, expired and fenced evidence',async()=>{
+ const mutations=[
+  ['missing historical admission','DELETE FROM google_play_billing.test_access_accounts'],
+  ['revoked historical admission','UPDATE google_play_billing.test_access_accounts SET revoked_at=now()'],
+  ['another approved owner',`UPDATE google_play_billing.test_access_accounts SET user_id='${B}'`],
+  ['approval outside original purchase','UPDATE google_play_billing.test_access_accounts SET approved_at=now()-interval \'30 minutes\',expires_at=now()+interval \'30 minutes\''],
+  ['unacknowledged receipt','UPDATE google_play_billing.purchases SET acknowledged=false'],
+  ['pending receipt',"UPDATE google_play_billing.purchases SET status='pending'"],
+  ['wrong exact paid order',"UPDATE google_play_billing.receipt_history SET evidence=evidence||'{\"orderId\":\"GPA.fixture-another-order\"}'::jsonb"],
+  ['not the original 72-hour duration',"UPDATE google_play_billing.purchases SET period_start=period_start-interval '1 second'"],
+  ['expired original pass',"UPDATE google_play_billing.purchases SET period_start=now()-interval '72 hours 1 second',period_end=now()-interval '1 second'"],
+  ['replaced token',"UPDATE google_play_billing.purchases SET replaced_by_token_hash=repeat('b',64)"],
+  ['token fence',`INSERT INTO google_play_billing.token_fences(token_hash,replaced_by_token_hash,owner_id,environment)
+   VALUES(repeat('a',64),repeat('b',64),'${A}','test')`],
+  ['exact order refund',"SELECT public.vq_google_play_fence_order_v1('GPA.fixture-history',repeat('a',64),'provider_refund')"],
+  ['explicit order revocation',"SELECT public.vq_ad_google_revoke_v1('GPA.fixture-history',repeat('a',64))"],
+ ];
+ for(const [name,sql] of mutations){
+  await closedTestPassFixture();await db.exec(sql);
+  const result=await state(A,true);
+  assert.equal(result.environment,'production',name);assert.equal(result.isAdFree,false,name);assert.equal(result.reason,'none',name);
+  assert.equal((await q('SELECT count(*)::int AS n FROM ad_entitlements.permanent_sources'))[0].n,0,name);
+ }
+});
+test('Stripe test invoices never create production ad rights and a charge dispute revokes only test evidence',async()=>{
+ await reset();await approveTestContext();
+ await q(`INSERT INTO general_billing.test_customer_bindings VALUES($1::uuid,'cus_fixtureTest','acct_fixture',false,'stripe_test_api_independent_lookup')`,[A]);
+ await q(`INSERT INTO general_billing.test_subscription_invoice_receipts VALUES('in_fixtureTest','evt_fixtureTest',$1::uuid,
+  'general_premium_monthly','acct_fixture','cus_fixtureTest','sub_fixtureTest','ch_fixtureTest',299,false,now()-interval '1 day',now())`,[A]);
+ assert.equal((await state()).isAdFree,false);
+ const result=await state(A,true);assert.equal(result.environment,'test');assert.equal(result.reason,'permanent_monthly');
+ assert.equal(result.activeMembership,false);assert.equal((await state(B,true)).isAdFree,false);
+ assert.deepEqual(await q('SELECT DISTINCT environment FROM ad_entitlements.permanent_sources'),[{environment:'test'}]);
+ await q(`INSERT INTO general_billing.test_membership_suppressions VALUES($1::uuid,'cus_fixtureTest','charge_disputed','ch_fixtureTest',false)`,[A]);
+ assert.equal((await state(A,true)).isAdFree,false);assert.equal((await state()).isAdFree,false);
+});
+
+test('actual Edge handler and actual SQL return the same authenticated free, permanent and refunded contract without provider access',async()=>{
+ await reset();
+ let serverTestMode=false;
+ const calls=[],jwt='eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJmaXh0dXJlIn0.fixture-signature';
+ const handler=createHandler({
+  env:name=>name==='SUPABASE_SECRET_KEYS'?JSON.stringify({default:'sb_secret_offline_fixture'}):
+   name==='GOOGLE_PLAY_TEST_MODE'&&serverTestMode?'true':undefined,
+  fetchImpl:async(url,init={})=>{
+   calls.push(url);
+   if(url===BASE+'/auth/v1/user')return Response.json({id:A,email_confirmed_at:new Date().toISOString()});
+   assert.equal(url,BASE+'/rest/v1/rpc/vq_ad_entitlement_v1','no real Auth, database or Google call is allowed');
+   const args=JSON.parse(init.body);assert.deepEqual(args,{p_user_id:A,p_test_mode_enabled:serverTestMode});
+   return Response.json(await state(args.p_user_id,args.p_test_mode_enabled));
+  },
+  providerFactory:()=>{throw new Error('No provider is needed for ad status');},
+ });
+ const request=()=>handler(new Request('https://fixture.invalid/functions/v1/google-play-billing',{
+  method:'POST',headers:{origin:'https://localhost',Authorization:'Bearer '+jwt,'content-type':'application/json'},
+  body:JSON.stringify({action:'ad_entitlement'}),
+ }));
+ let response=await request();assert.equal(response.status,200);assert.equal(response.headers.get('cache-control'),'private, no-store');
+ let result=await response.json();assert.equal(result.reason,'none');assert.equal(result.isAdFree,false);
+ await googleSource();result=await(await request()).json();
+ assert.equal(result.reason,'permanent_monthly');assert.equal(result.isAdFree,true);assert.equal(result.activeMembership,false);
+ assert.equal(result.expiresAt,null);assert.equal(result.environment,'production');
+ assert.deepEqual(Object.keys(result).sort(),['activeMembership','checkedAt','environment','expiresAt','isAdFree','ok','reason','verified']);
+ await q("SELECT public.vq_google_play_fence_order_v1($1,$2,'chargeback')",['GPA.fixture-history','a'.repeat(64)]);
+ result=await(await request()).json();assert.equal(result.reason,'none');assert.equal(result.isAdFree,false);
+ assert.equal(calls.length,6);
+ await closedTestPassFixture();serverTestMode=true;
+ response=await request();assert.equal(response.status,503);
+ assert.deepEqual(await response.json(),{ok:false,verified:false,reason:'entitlement_unavailable'});
+ assert.equal(calls.length,8);
 });
 
 test('standalone product commits before acknowledgement, is non-expiring, restores idempotently, never grants Premium, and refunds cannot replay',async()=>{

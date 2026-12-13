@@ -128,6 +128,28 @@ def check_signature(report, debug_certificate_sha256):
     return {"kind": "android_default_debug", "verified": True, "certificate_sha256": digests[0].lower()}
 
 
+def check_signing_report(report):
+    """Use the actual app debug signing configuration, not a guessed home path."""
+    tasks = re.findall(r"^> Task :app:signingReport[^\n]*\n(.*?)(?=^> Task |\Z)", report, re.M | re.S)
+    require(len(tasks) == 1, "Expected the app signing-report task")
+    variants = re.split(r"^Variant:[ \t]*", tasks[0], flags=re.M)[1:]
+    debug = [block for block in variants if block.splitlines()[0].strip() == "debug"]
+    require(len(debug) == 1, "Expected one app debug signing variant")
+    details = {}
+    for key in ("Config", "Store", "Alias", "SHA-256"):
+        values = re.findall(rf"^{re.escape(key)}:[ \t]*(.+)$", debug[0], re.M)
+        require(len(values) == 1, "Missing or duplicate debug signing field: " + key)
+        details[key] = values[0].strip()
+    require(details["Config"] == "debug", "Unexpected debug signing configuration")
+    require(details["Alias"].lower() == "androiddebugkey", "Unexpected debug signing alias")
+    require(Path(details["Store"]).is_absolute() and Path(details["Store"]).name == "debug.keystore",
+            "Unexpected debug signing store")
+    require(re.fullmatch(r"(?:[0-9a-fA-F]{2}:){31}[0-9a-fA-F]{2}", details["SHA-256"]),
+            "Missing verified debug signing fingerprint")
+    return {"variant": "debug", "configuration": details["Config"], "alias": details["Alias"],
+            "store": details["Store"], "certificate_sha256": details["SHA-256"].replace(":", "").lower()}
+
+
 def check_provenance(source_sha, pr_head_sha, run_id, run_attempt, checked_out_sha):
     require(re.fullmatch(r"[0-9a-f]{40}", source_sha or ""), "Invalid source SHA")
     require(re.fullmatch(r"[0-9a-f]{40}", pr_head_sha or ""), "Invalid PR head SHA")
@@ -138,10 +160,14 @@ def check_provenance(source_sha, pr_head_sha, run_id, run_attempt, checked_out_s
             "workflow_run_id": run_id, "workflow_run_attempt": int(run_attempt)}
 
 
-def command(args, *, binary=False):
+def command(args):
     result = subprocess.run([str(item) for item in args], capture_output=True, timeout=90)
-    require(result.returncode == 0, "Verification command failed: " + Path(str(args[0])).name)
-    return result.stdout if binary else result.stdout.decode("utf-8")
+    if result.returncode != 0:
+        # These commands receive no passwords or account credentials. Preserve a
+        # bounded SDK error so a failed verification can be diagnosed from CI.
+        detail = (result.stderr or result.stdout).decode("utf-8", errors="replace").strip()[:1500]
+        raise ValueError(f"Verification command failed: {Path(str(args[0])).name} ({result.returncode}): {detail}")
+    return result.stdout.decode("utf-8")
 
 
 def write_artifact(output, apk, evidence, receipt):
@@ -170,7 +196,6 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--android", type=Path, required=True)
     parser.add_argument("--sdk", type=Path, required=True)
-    parser.add_argument("--debug-keystore", type=Path, required=True)
     parser.add_argument("--source-sha", required=True)
     parser.add_argument("--pr-head-sha", required=True)
     parser.add_argument("--run-id", required=True)
@@ -203,13 +228,18 @@ def main():
     dex = command([analyzer, "dex", "code", "--class", APP_ID + ".BuildConfig", apk])
     fields = check_constants(dex, "debug", version, dex=True)
     signature = command([signer, "verify", "--verbose", "--print-certs", apk])
-    # Export only the public certificate of the disposable runner's default debug
-    # key. The well-known debug password is not a release credential. No key is saved.
-    certificate = command(["keytool", "-exportcert", "-keystore", args.debug_keystore,
-                           "-alias", "androiddebugkey", "-storepass", "android"], binary=True)
-    signing = check_signature(signature, hashlib.sha256(certificate).hexdigest())
+    # Ask Gradle for the configuration that signed this app. This avoids guessing
+    # an AGP/runner keystore location, exports no key and compares independent
+    # configured-certificate evidence with cryptographic verification of the APK.
+    signing_report = command([android / "gradlew", "--no-daemon", "--console=plain", "--project-dir", android,
+                              ":app:signingReport", "-PviralquizAdsMode=test", "-PviralquizEnableProductionAds=false",
+                              "-PviralquizLicenseTestPurchases=false", "-PviralquizProductionPurchases=false",
+                              "-PviralquizSignRelease=false", "-PviralquizVersionCode=10000"])
+    signing_config = check_signing_report(signing_report)
+    signing = check_signature(signature, signing_config["certificate_sha256"])
     evidence.update({"debug-manifest.xml": manifest, "debug-BuildConfig.smali": dex,
                      "debug-signature.txt": signature,
+                     "debug-signing-config.json": json.dumps(signing_config, indent=2) + "\n",
                      "README.md": (ROOT / "mobile/ANDROID_TEST_ADS_APK.md").read_text()})
     receipt = {"phase": "verified_test_ads_debug_apk", **provenance,
                "application_id": APP_ID, "version_code": 10000, "version_name": version,
