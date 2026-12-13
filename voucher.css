@@ -1,0 +1,10 @@
+.voucher-box{margin:18px 0;padding:0 16px;border:1px solid #526581;border-radius:14px;background:#17243d;color:#d0dbeb;font:400 14px/1.5 system-ui,sans-serif}
+.voucher-box summary{padding:14px 0;min-height:48px;cursor:pointer;font-size:16px;font-weight:700}
+.voucher-box p{margin:0 0 12px;overflow-wrap:break-word}
+.voucher-box label{display:block;margin-bottom:6px;font-weight:600}
+.voucher-box input{box-sizing:border-box;display:block;width:100%;min-height:48px;margin-bottom:12px;padding:10px 12px;border:1px solid #71809a;border-radius:10px;background:#0c1020;color:#fff;font:400 16px/1.5 system-ui,sans-serif}
+.voucher-box input:focus-visible,.voucher-box button:focus-visible,.voucher-box summary:focus-visible{outline:3px solid #b9f77a;outline-offset:3px}
+.voucher-box button{min-height:44px;max-width:100%;margin:0 8px 12px 0;padding:10px 14px;border:1px solid #60728e;border-radius:10px;background:#26384d;color:#f5f7ff;font:600 14px/1.5 system-ui,sans-serif;cursor:pointer;overflow-wrap:break-word}
+.voucher-box button:disabled{opacity:.5;cursor:not-allowed}
+.voucher-box a,.plans-help{display:inline-flex;align-items:center;min-height:44px;color:#c6ff6b;text-underline-offset:4px}
+.voucher-box [hidden]{display:none!important}
