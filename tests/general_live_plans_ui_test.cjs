@@ -5,7 +5,7 @@ const source=fs.readFileSync("general-live-plans.js","utf8");
 const SESSION="viralquiz_auth_tab_session";
 const ids=["general_pass_3d","general_premium_monthly","general_premium_annual"];
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
-function fixture({loggedIn=true,query="",authStatuses=[],checkoutStatus=200,response={},url="https://checkout.stripe.com/c/pay/cs_live_example123#opaque",networkError=false,locale=null}={}){
+function fixture({loggedIn=true,query="",authStatuses=[],checkoutStatus=200,response={},url="https://checkout.stripe.com/c/pay/cs_live_example123#opaque",networkError=false,locale=null,code=undefined}={}){
  const nodes=new Map(),storage=new Map(),calls=[],navigations=[];
  if(loggedIn)storage.set(SESSION,JSON.stringify({token:"old.jwt.token",refresh:"stored-refresh-token"}));
  function element(id){
@@ -37,7 +37,8 @@ function fixture({loggedIn=true,query="",authStatuses=[],checkoutStatus=200,resp
  };
  const context=vm.createContext({document,fetch,URL,AbortController,setTimeout,clearTimeout,console,
   ...(locale?{VQLocale:{get:()=>locale,message:key=>key,t:en=>en}}:{}),
-  window:{location:{href:"https://playviralquiz.com/plans.html"+query,assign:url=>navigations.push(url)}},
+  window:{location:{href:"https://playviralquiz.com/plans.html"+query,assign:url=>navigations.push(url)},
+   ...(code!==undefined?{VQVoucher:{mount:()=>({value:()=>code,disable:()=>{},notice:key=>element('voucher-status').textContent=key}),message:key=>key}}:{})},
   sessionStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)}});
  vm.runInContext(source,context,{timeout:2000});
  return {calls,navigations,storage,el:element,ready:tick,select:plan=>element(plan).events.click(),
@@ -121,6 +122,22 @@ function fixture({loggedIn=true,query="",authStatuses=[],checkoutStatus=200,resp
  }
  for(const response of [{ok:false},{adultAccess:true},{liveCheckoutCreated:false},{reason:"checkout_unverified"}]){
   const f=fixture({response});await f.ready();f.accept();await f.submit();assert.equal(f.navigations.length,0);
+ }
+ {
+  const f=fixture({code:'SYNTHETIC-CODE'});await f.ready();await f.submit();
+  assert.equal(f.checkoutCalls().length,0,'A code never bypasses consent');
+  f.accept();await f.submit();assert.deepEqual(JSON.parse(f.checkoutCalls()[0].options.body),{plan_id:ids[0],promotion_code:'SYNTHETIC-CODE'});
+  assert.deepEqual([...f.storage.keys()],[SESSION],'The code and membership state are never persisted');
+ }
+ {
+  const f=fixture({code:null});await f.ready();f.accept();await f.submit();
+  assert.equal(f.checkoutCalls().length,0,'Malformed code cannot be submitted as an empty, full-price choice');
+ }
+ for(const [reason,key] of [['invalid_plan','unavailable'],['promotion_code_invalid','notFound'],['promotion_code_expired','expired'],
+  ['promotion_code_not_applicable','rejected'],['promotion_code_unavailable','unavailable'],['promotion_code_conflict','pending'],['promotion_code_pending','processing']]){
+  const f=fixture({code:'SYNTHETIC-CODE',checkoutStatus:400,response:{reason}});await f.ready();f.accept();await f.submit();
+  assert.equal(f.checkoutCalls().length,1,'Old or new server rejection never falls back to full price');
+  assert.equal(f.navigations.length,0);assert.equal(f.el('checkout-status').textContent,key);
  }
  {
   const f=fixture({networkError:true});await f.ready();f.accept();await f.submit();
