@@ -157,7 +157,33 @@ a guaranteed growth outcome. Disconnected metrics and padded zero history are
 not forecast. The scenario calculator uses the administrator's stated growth
 and conversion assumptions and is labeled separately from actual data.
 
-## AI configuration and private working context
+## ChatGPT development entry and new-topic handoff
+
+The sidebar and overview link directly to `https://chatgpt.com/` in a new tab.
+The owner chose the ChatGPT home/new-topic entry instead of binding the dashboard
+to one conversation. `noopener noreferrer` keeps the admin page separate and
+does not send its referrer. No private conversation URL, ChatGPT password or
+ChatGPT session credential is stored by ViralQuiz.
+
+In the same browser profile, ChatGPT can reuse its existing sign-in session.
+ChatGPT controls expiry and reauthentication; the dashboard cannot guarantee
+permanent sign-in or keep a ChatGPT session alive. This is a direct link to the
+ChatGPT website, not an embedded conversation, proxy or automatic instruction
+relay. ChatGPT usage is governed by the owner's ChatGPT account and plan.
+
+The `新话题交接` page provides a user-clicked copy button for a project brief with
+the website, repository, key documentation and current operating requirements.
+It includes no account credentials or business records and makes no network or
+model request. If the clipboard is blocked, the text is selected for manual
+copying. The owner pastes it into ChatGPT and adds their instruction. New chats
+must inspect current repository/deployment evidence; the brief does not claim
+to carry full prior conversation history or a live project status snapshot.
+
+Dashboard refresh, charts, export, statistical forecasts, the ChatGPT links and
+the handoff-copy action do not invoke OpenAI. The existing independent API chat
+is labeled optional; only an explicit submission there requests an API answer.
+
+## Optional API configuration and private working context
 
 This is a separate OpenAI API conversation, not an embedded copy of the owner's
 ChatGPT account or automatic history synchronization. Administrators can save
