@@ -1,0 +1,37 @@
+{
+  "date": "2026-12-13",
+  "synthetic_only": true,
+  "production_writes": false,
+  "deployment_performed": false,
+  "postgres": {
+    "version": "17.12",
+    "statements": 76,
+    "assertions": 271,
+    "real_separate_connection_races": [
+      "same request UUID creates exactly one ticket and spends one rate token",
+      "two new requests competing for last global-minute token yield one success and one rate_limited"
+    ]
+  },
+  "edge": {
+    "runtime": "Node 24.24.0",
+    "test_cases": 19,
+    "all_network_mocked": true
+  },
+  "type_check": {
+    "runtime": "Deno 2.9.9",
+    "command": "deno check --no-config --no-remote supabase/functions/player-feedback/index.ts",
+    "passed": true
+  },
+  "file_sha256": {
+    "supabase/migrations/20261213031546_player_feedback_inbox_v1.sql": "edb1973f798218981b2bd36b1842560522bf2c09434e530c0c0678cc2f4d78b1",
+    "supabase/functions/player-feedback/handler.ts": "fd1ea71940031e056c4eabbbf05985a61ebe9b1f5ad1a4724f57df6f10d4dc8a",
+    "supabase/functions/player-feedback/index.ts": "375786f9106ad3d736a8f85c88c960f62a127157065100311683f4212a085fba",
+    "tests/player_feedback_db_fixture.sql": "319013f759be201d3525b1bcea1d00cf8b4504395bd024a7ea37fe1693aad982",
+    "tests/player_feedback_edge_test.mjs": "550fc70d0f526ccc54affa4d295fea1085b1990247f36c7f4e83c36b606ed1fd"
+  },
+  "not_verified_here": [
+    "production Edge routing and runtime",
+    "live Auth and existing editor UI session",
+    "whole-project Supabase Security Advisor after migration"
+  ]
+}
