@@ -1015,15 +1015,15 @@ public class ViralQuizSmokeTest {
                     "VQLocale.message('training.unitLanguages')"));
                 assertEquals("0", evaluate("document.querySelectorAll('.unit-practice .unit-round').length"));
                 assertEquals("true", evaluate("(function(){" +
-                    "var buttons=Array.from(document.querySelectorAll('.unit-practice button'));" +
+                    "var buttons=Array.from(document.querySelectorAll('.unit-language-availability button'));" +
                     "return buttons.length===2 && ['switchEnglish','switchChinese'].every(function(key){" +
                     "return buttons.some(function(item){return !item.disabled && item.textContent===VQLocale.message('training.'+key);});});})()"));
                 assertEquals("0", evaluate("document.querySelectorAll('#training-options').length"));
                 assertEquals("true", evaluate("VQNative.session()===null"));
-                evaluate("document.querySelector('.unit-practice').scrollIntoView({behavior:'instant',block:'center'});true");
+                evaluate("document.querySelector('.unit-language-availability').scrollIntoView({behavior:'instant',block:'center'});true");
                 capture("skill-path-language-choice-" + locale + ".png");
                 assertEquals("true", evaluate("(function(){" +
-                    "var button=Array.from(document.querySelectorAll('.unit-practice button')).find(function(item){" +
+                    "var button=Array.from(document.querySelectorAll('.unit-language-availability button')).find(function(item){" +
                     "return item.textContent===VQLocale.message('training.switchEnglish');});" +
                     "if(!button || button.disabled)return false;" +
                     "setTimeout(function(){button.click();},0);return true;})()"));
