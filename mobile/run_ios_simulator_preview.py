@@ -139,7 +139,7 @@ def main(app: Path, evidence: Path):
         if ({row.get("locale") for row in homes} != {"en", "zh-CN", "ja", "es", "fr", "de", "pt-BR"}
                 or any(row.get("illustrated_home_passed") is not True or row.get("native_safe_area_passed") is not True for row in homes)
                 or report.get("illustrated_navigation_passed") is not True
-                or report.get("game_back_passed") is not True or report.get("more_nested_back_passed") is not True):
+                or report.get("game_back_passed") is not True or report.get("more_direct_games_back_passed") is not True):
             raise RuntimeError("Simulator illustrated shell checks are incomplete")
         focus = report.get("sign_in_focus_checks", {})
         if (any(focus.get(key) is not True for key in ("input_focus_passed", "tabbar_hidden_while_focused", "tabbar_restored_after_blur"))

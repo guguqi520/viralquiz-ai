@@ -149,94 +149,11 @@ function nativeArcadeAction(resume){
     return once(source, "function advance(){", "function advance(){\n if(!nativeArcadeAction(()=>advance()))return;", "arcade advance/result")
 
 
-VIDEO_HELPERS = r'''
-function nativeVideoAllowed(){return !window.VQNativeAge?.enabled||window.VQNativeAge.allowed();}
-function nativeVideoAction(resume){
- if(nativeVideoAllowed())return true;
- const clip=clipIndex,answer=clipAnswer,scene=mode,view=app.lastElementChild;
- window.VQNativeAge.require(()=>{if(clipIndex===clip&&clipAnswer===answer&&mode===scene&&(!view||view===app.lastElementChild))resume();});
- return false;
-}
-function nativeVideoPause(){
- if(nativeVideoAllowed())return false;
- document.getElementById('clip')?.pause();stopVoice();return true;
-}
-function nativeVideoPlay(){
- if(!nativeVideoAction(()=>nativeVideoPlay()))return;
- document.getElementById('clip')?.play()?.catch(()=>{});
-}
-function nativeVideoReady(){
- if(!nativeVideoAction(()=>nativeVideoReady()))return;
- clipReady=true;videoQuestion();
-}
-function nativeVideoPick(i){
- if(clipAnswer>=0||!Number.isInteger(i)||!clips[clipIndex]?.a[i]||!nativeVideoAction(()=>nativeVideoPick(i)))return;
- clipAnswer=i;videoQuestion();
-}
-window.addEventListener('vq:native-age-state',()=>{if(mode==='video')nativeVideoPause();});
-window.addEventListener('pagehide',()=>{document.getElementById('clip')?.pause();stopVoice();});
-'''
-
-
-def video(source):
-    source = once(source, "function videoOpen(i){", VIDEO_HELPERS + "\nfunction videoOpen(i){if(!nativeVideoAction(()=>videoOpen(i)))return;", "video entry")
-    source = once(source, "function reelMove(delta){", "function reelMove(delta){if(!nativeVideoAction(()=>reelMove(delta)))return;", "video navigation")
-    source = once(source, "clipReady=true;videoQuestion()\">", "nativeVideoReady()\">", "video ready inline")
-    source = once(source, "clipAnswer=${i};videoQuestion()", "nativeVideoPick(${i})", "video answer inline")
-    source = once(source, "v.onplay=()=>{if(v.currentTime<.5)narrateClip()};",
-                  "v.addEventListener('timeupdate',nativeVideoPause);v.onplay=()=>{if(nativeVideoPause()){window.VQNativeAge?.show();return;}if(v.currentTime<.5)narrateClip(true)};", "video automatic play")
-    source = once(source, "v.onended=()=>{stopVoice();clipReady=true;",
-                  "v.onended=()=>{stopVoice();if(!nativeVideoAllowed())return;clipReady=true;", "video automatic completion")
-    source = once(source, "function videoQuestion(){if(clipAnswer>=0&&!clipTracked){",
-                  "function videoQuestion(){if(!nativeVideoAllowed()&&!clipReady&&!clipTracked)return;if(clipAnswer>=0&&!clipTracked){if(!nativeVideoAllowed())return;", "video result fence")
-    return once(source, "${voicePanel()}<button onclick=\"nativeVideoReady()\">",
-                "${voicePanel()}${window.VQNativeAge?.enabled?`<button onclick=\"nativeVideoPlay()\">${t('Play video','播放视频')}</button>`:''}<button onclick=\"nativeVideoReady()\">", "video explicit play control")
-
-
-VOICE_HELPERS = r'''
-let nativeVoiceTimer=null,nativeVoiceEpoch=0,nativeVoiceIntent=0;
-function nativeVoiceAllowed(){return !window.VQNativeAge?.enabled||window.VQNativeAge.allowed();}
-// Passive checking events stop playback without cancelling an explicit Listen.
-function nativeVoiceCancel(){nativeVoiceIntent++;stopVoice();}
-function nativeVoiceWatch(epoch){
- if(!window.VQNativeAge?.enabled)return;
- if(nativeVoiceTimer!==null)clearInterval(nativeVoiceTimer);
- nativeVoiceTimer=setInterval(()=>{
-  if(epoch!==nativeVoiceEpoch)return;
-  if(mode!=='video'||!nativeVoiceAllowed())stopVoice();
- },100);
-}
-function nativeVoiceEnded(epoch){
- if(epoch!==nativeVoiceEpoch)return;
- if(nativeVoiceTimer!==null)clearInterval(nativeVoiceTimer);nativeVoiceTimer=null;
-}
-window.addEventListener('vq:native-age-state',()=>{if(!nativeVoiceAllowed())stopVoice();});
-window.addEventListener('pagehide',()=>nativeVoiceCancel());
-'''
-
-
-def voice(source):
-    source = once(source, "function stopVoice(){", VOICE_HELPERS + "\nfunction stopVoice(){nativeVoiceEpoch++;if(nativeVoiceTimer!==null)clearInterval(nativeVoiceTimer);nativeVoiceTimer=null;", "voice stop")
-    source = once(source, "if(!voiceEnabled)stopVoice()\">", "if(!voiceEnabled)nativeVoiceCancel()\">", "voice disabled by user")
-    source = once(source, "voiceName=this.value;stopVoice()\">", "voiceName=this.value;nativeVoiceCancel()\">", "voice changed by user")
-    source = once(source, 'onclick="stopVoice()">', 'onclick="nativeVoiceCancel()">', "voice cancelled by user")
-    source = once(source, "function narrateClip(){",
-                  "function narrateClip(automatic=false){if(!automatic)nativeVoiceIntent++;if(!nativeVoiceAllowed()){stopVoice();if(!automatic){const intent=nativeVoiceIntent,clip=clipIndex,scene=mode;window.VQNativeAge.require(()=>{if(intent===nativeVoiceIntent&&clipIndex===clip&&mode===scene)narrateClip();});}return;}", "voice explicit/automatic entry")
-    source = once(source, "generatedAudio=a;a.volume=voiceVolume;",
-                  "generatedAudio=a;const epoch=nativeVoiceEpoch;nativeVoiceWatch(epoch);a.addEventListener('ended',()=>nativeVoiceEnded(epoch),{once:true});a.volume=voiceVolume;", "audio watch")
-    source = once(source, "if(generatedAudio===a)generatedAudio=null",
-                  "if(generatedAudio===a){generatedAudio=null;nativeVoiceEnded(epoch)}", "audio rejection cleanup")
-    return once(source, "speechSynthesis.speak(u)",
-                "const epoch=nativeVoiceEpoch;nativeVoiceWatch(epoch);u.onend=u.onerror=()=>nativeVoiceEnded(epoch);speechSynthesis.speak(u)", "speech watch")
-
-
 ADAPTERS = {
     "index.html": extra,
     "fortune-play.js": fortune,
     "relationship.js": relationship,
     "visual-arcade.js": arcade,
-    "video.js": video,
-    "voice.js": voice,
 }
 
 
@@ -249,3 +166,6 @@ def apply(destination):
     # speed-reasoning.js is a pure generator consumed by the core quiz gate;
     # visual.js only forwards to the guarded fortune/arcade entry points.
     return tuple(prepared)
+
+# puzzle-lab.js owns token-bound action guards directly; retired video.js only
+# forwards old links to that guarded entry. No video/audio player is packaged.

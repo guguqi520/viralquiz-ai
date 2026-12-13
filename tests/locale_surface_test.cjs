@@ -86,7 +86,7 @@ function fixture(locale, options = {}) {
 
 function homeFixture(locale, options) {
   const result=fixture(locale,options);
-  for(const name of ["i18n-core","localized-questions","covers","questions","visual","fortune-play","video","voice","relationship","smart","quick-round-clock","quiz-coach","ai","free-daily-mix","adaptive-daily","speed-reasoning","featured-free","featured-progression","visual-arcade","free-quest","daily","social","monetization"])result.load(name);
+  for(const name of ["i18n-core","localized-questions","covers","questions","visual","fortune-play","video","voice","relationship","smart","quick-round-clock","quiz-coach","ai","free-daily-mix","adaptive-daily","speed-reasoning","featured-free","featured-progression","visual-arcade","puzzle-lab-copy","puzzle-lab","home-puzzle-discovery","free-quest","daily","social","monetization"])result.load(name);
   result.run("dailyMount=()=>{}");
   const html=fs.readFileSync(path.join(root,"index.html"),"utf8");
   const inline=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].find(match=>match[1].includes("const VERSION"));

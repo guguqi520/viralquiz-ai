@@ -182,7 +182,7 @@ test('compact offers preserve each exact store price and billing period',async()
  const rows=p.elements['native-products'].children;
  assert.equal(rows.length,3);
  assert.equal(p.elements['native-plan-preview'].hidden,true);
- assert.equal(p.elements['native-plan-jump'].attributes.href,'#native-offer-section');
+ assert.equal(p.elements['native-plan-jump'].attributes.href,'#native-plan-comparison');
  rows.forEach((row,index)=>{
   const [name,price,period]=row.children[1].children;
   assert.equal(name.textContent,products[index].plan);assert.equal(price.textContent,products[index].formattedPrice);
@@ -216,7 +216,7 @@ test('login required shows unpriced plan comparison and the local account action
  const p=page({load:()=>{throw Error('login_required');}});await tick();
  assert.equal(p.status(),'signIn');assert.equal(p.elements['native-account-action'].hidden,false);
  assert.equal(p.elements['native-plan-preview'].hidden,false);
- assert.equal(p.elements['native-plan-jump'].attributes.href,'#native-plan-preview');
+ assert.equal(p.elements['native-plan-jump'].attributes.href,'#native-plan-comparison');
  assert.equal(p.elements['native-offer-section'].hidden,true);assert.equal(p.elements['native-purchase'].hidden,true);
  await p.buy();assert.equal(p.calls.purchase.length,0);
 });
@@ -292,7 +292,7 @@ for(const outcome of ['empty','failed'])test('manual '+outcome+' restore refresh
 test('an empty signed catalog keeps plan comparison readable without enabling checkout or claiming membership',async()=>{
  const p=page({load:()=>context({catalog:[],purchasesEnabled:false})});await tick();
  assert.equal(p.elements['native-plan-preview'].hidden,false);
- assert.equal(p.elements['native-plan-jump'].attributes.href,'#native-plan-preview');
+ assert.equal(p.elements['native-plan-jump'].attributes.href,'#native-plan-comparison');
  assert.equal(p.elements['native-offer-section'].hidden,true);
  assert.equal(p.elements['native-purchase'].hidden,true);
  assert.equal(p.elements['native-member-access'].hidden,true);

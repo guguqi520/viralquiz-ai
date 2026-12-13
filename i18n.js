@@ -7,7 +7,12 @@ const fallback={en:"This content is not available in this language yet.","zh-CN"
 const languageLabels={en:"Language","zh-CN":"语言",es:"Idioma","pt-BR":"Idioma",ja:"言語",de:"Sprache",fr:"Langue"};
 function normalize(value){if(typeof value!=="string")return null;const v=value.trim().toLowerCase().replace(/_/g,"-");if(v==="zh"||v.startsWith("zh-"))return "zh-CN";if(v==="pt"||v.startsWith("pt-"))return "pt-BR";return supported.find(code=>code.toLowerCase()===v)||supported.find(code=>code===v.split("-")[0])||null;}
 function readStorage(key){try{return root.localStorage?.getItem(key)}catch{return null}}
-function initial(){let query=null;try{query=normalize(new URL(root.location.href).searchParams.get("lang"))}catch{};const stored=normalize(readStorage("vq.locale"));const legacy=readStorage("vq2lang");return query||stored||(legacy==="1"?"zh-CN":legacy==="0"?"en":null)||normalize(root.navigator?.language)||"en";}
+function deviceLocale(){
+ const preferred=root.navigator?.languages;
+ if(Array.isArray(preferred))for(const value of preferred){const code=normalize(value);if(code)return code;}
+ return normalize(root.navigator?.language);
+}
+function initial(){let query=null;try{query=normalize(new URL(root.location.href).searchParams.get("lang"))}catch{};const stored=normalize(readStorage("vq.locale"));const legacy=readStorage("vq2lang");return query||stored||(legacy==="1"?"zh-CN":legacy==="0"?"en":null)||deviceLocale()||"en";}
 let locale=initial();
 function remember(){try{root.localStorage?.setItem("vq.locale",locale);root.localStorage?.setItem("vq2lang",locale==="zh-CN"?"1":"0")}catch{}}
 function syncDocument(){if(!root.document?.documentElement)return;root.document.documentElement.lang=locale;root.document.documentElement.dir="ltr";root.document.documentElement.dataset.locale=locale;}

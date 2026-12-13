@@ -87,7 +87,12 @@ class IOSPreviewTests(unittest.TestCase):
                     subprocess.run(["node", "--check", str(destination / ("ios-" + name))], check=True, capture_output=True)
             self.assertEqual((destination / 'ai-cover.png').read_bytes(), (ROOT / 'ai-cover.png').read_bytes())
             self.assertEqual((destination / 'covers.js').read_bytes(), (ROOT / 'covers.js').read_bytes())
-            for name in ("training.js", "training-api.js", "training-content.js", "training-copy.js", "training.css", "questions.js"):
+            # iOS is derived from the shared native bundle. Training code now
+            # includes the reviewed conditional age hooks; content stays identical.
+            for name, adapter in (("training.js", prepare_ios.prepare_app.adapt_age_signals.training_ui),
+                                  ("training-api.js", prepare_ios.prepare_app.adapt_age_signals.training_api)):
+                self.assertEqual((destination / name).read_text(), adapter((ROOT / name).read_text()), name)
+            for name in ("training-content.js", "training-copy.js", "training.css", "questions.js"):
                 self.assertEqual((destination / name).read_bytes(), (ROOT / name).read_bytes(), name)
             probe = r'''
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
@@ -342,7 +347,7 @@ function fixture(home=false){
   '#hero-title':{textContent:'daily'},'.native-daily-note':{textContent:'note'},
   '.native-shell-header':{getBoundingClientRect:()=>({top:14})}};
  const tabs=['home','premium','account'].map((name,i)=>({href:'capacitor://localhost/'+['index.html','plans.html','member-login.html'][i]+'?lang=en',dataset:{nativeTab:name},getBoundingClientRect:()=>({bottom:771})}));
- const cards=Array.from({length:4},(_,i)=>{const x=(i%2)*190,y=Math.floor(i/2)*200;
+ const cards=Array.from({length:6},(_,i)=>{const x=(i%2)*190,y=Math.floor(i/2)*200;
   return{getBoundingClientRect:()=>({left:x,right:x+180,top:y,bottom:y+180}),
    querySelector:q=>({getBoundingClientRect:()=>q==='svg.cover'?{left:x,right:x+160,top:y,bottom:y+80,width:160,height:80}:{left:x,right:x+170,top:y+100,bottom:y+130}})};});
  box.document={readyState:'complete',documentElement:{lang:'en',dataset:{localeReady:'true'},scrollWidth:402,clientWidth:402},

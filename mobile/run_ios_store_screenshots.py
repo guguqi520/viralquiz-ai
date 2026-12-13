@@ -50,6 +50,7 @@ PROGRESS_SCHEMA = "vq_ios_simulator_smoke_progress_v1"
 PROGRESS_MAX_BYTES = 1024 * 1024
 PROGRESS_PHASES = {
     "starting", "final_receipt", "capture_initial_home_wait", "capture_initial_home_inspect", "capture_baseline_layout", "capture_inspect",
+    "all_games_visible_without_nested_disclosure",
     "reset_english_inspect", "more_open_request", "more_open_wait", "nested_more_open_request", "nested_more_open_wait",
     "nested_back_request", "nested_back_wait", "more_back_request", "more_back_wait", "memory_entry_request",
     "memory_entry_wait", "memory_back_request", "memory_back_inspect", "logic_login_request", "logic_login_inspect",

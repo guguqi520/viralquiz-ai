@@ -111,7 +111,7 @@ def premium(source):
     source=once(source,'async function start(){', 'async function start(interactiveAge=true){', 'premium bootstrap intent')
     source=once(source,'if(typeof VQPlayer!=="undefined"&&!VQPlayer.require(()=>start(),"premium-library.html?mode="+mode))return;',
         'if(typeof VQPlayer!=="undefined"&&!VQPlayer.require(()=>start(interactiveAge),"premium-library.html?mode="+mode,{ageInteractive:interactiveAge}))return;\n nativeStartPending=false;', 'premium passive bootstrap gate')
-    source=once(source,'function stop(){', 'let nativeTickResume=null,nativePendingAnswer=null;\nfunction stop(){', 'premium retained timer')
+    source=once(source,'function stop(){', 'let nativePendingAnswer=null;\nfunction stop(){', 'premium retained answer')
     source=once(source,'function lock(){', 'function lock(){\n nativePendingAnswer=null;', 'discard obsolete pending grade')
     source=once(source,'async function loadQuestion(){', 'async function loadQuestion(){\n nativePendingAnswer=null;', 'new question discards pending grade')
     source=once(source,' if(answered||working||!roundActive)return;\n const run=generation,questionPosition=position;',
@@ -123,11 +123,12 @@ def premium(source):
         '  if(window.VQNativeAge?.enabled&&(!window.VQNativeAge.allowed()||answerScope!==(window.VQNativeSession?.identityScope??null)))throw window.VQNativeAge.error();', 'answer presentation fence')
     source=once(source,'  if(advanced||working||!roundActive)return;advanced=true;next.disabled=true;',
         '  if(advanced||working||!roundActive)return;\n if(window.VQNativeAge?.enabled&&!window.VQNativeAge.require(()=>next.click()))return;\n advanced=true;next.disabled=true;', 'premium next action')
-    source=once(source,'const tick=()=>{if(run!==generation||answered)return;timer.textContent=',
-        'const tick=()=>{if(run!==generation||answered)return;if(window.VQNativeAge?.enabled&&!window.VQNativeAge.allowed()){stop();window.VQNativeAge.show();return;}timer.textContent=', 'premium timeout pause')
-    source=once(source,'  if(mode==="challenge"){\n   tick();clock=setInterval(tick,1000);',
-        '  nativeTickResume=()=>{if(run===generation&&roundActive&&!answered&&!working&&mode==="challenge"&&clock===null)clock=setInterval(tick,1000);};\n'
-        '  if(mode==="challenge"){\n   tick();if(!window.VQNativeAge?.enabled||window.VQNativeAge.allowed())clock=setInterval(tick,1000);', 'premium resume remaining seconds')
+    source=once(source,'   seconds=Math.max(0,seconds-1);paintTimer();',
+        '   if(window.VQNativeAge?.enabled&&!window.VQNativeAge.allowed()){stop();window.VQNativeAge.show();return;}\n'
+        '   seconds=Math.max(0,seconds-1);paintTimer();', 'premium timeout pause')
+    source=once(source,' const epoch=clockEpoch;\n',
+        ' if(window.VQNativeAge?.enabled&&!window.VQNativeAge.allowed()){window.VQNativeAge.show();return;}\n'
+        ' const epoch=clockEpoch;\n', 'premium resume remaining seconds')
     source=once(source,'async function request(action,other={}){',
         'async function request(action,other={}){\n'
         ' const age=window.VQNativeAge?.enabled?window.VQNativeAge:null;\n'
@@ -139,7 +140,7 @@ def premium(source):
     # Premium answer is a stateless grade lookup, unlike training's persisted
     # answer action. Preserve the selected choice and require an explicit,
     # same-choice recheck; never treat a discarded reply as an unchosen question.
-    source=once(source,'async function submit(selected_index){', '''function nativePauseAnswer(saved){
+    source=once(source,'async function submit(selected_index,answerMode=mode){', '''function nativePauseAnswer(saved){
  nativePendingAnswer=saved;answered=true;working=false;stop();
  el("question").querySelectorAll("button").forEach(b=>b.disabled=true);
  el("feedback").replaceChildren(node("p",window.VQNativeAge.message("answerPaused")),
@@ -153,11 +154,11 @@ function nativeRetryAnswer(saved){
   lock();el("message").textContent=window.VQNativeAge.message("answerSessionChanged");return;
  }
  if(!window.VQNativeAge.require(()=>nativeRetryAnswer(saved)))return;
- nativePendingAnswer=null;answered=false;void submit(saved.selected);
+ nativePendingAnswer=null;answered=false;el("feedback").replaceChildren();void submit(saved.selected,saved.mode);
 }
-async function submit(selected_index){''', 'explicit same-choice recovery')
+async function submit(selected_index,answerMode=mode){''', 'explicit same-choice recovery')
     source=once(source,'}catch(error){if(run!==generation)return;lock();contentError(error,"Unable to verify your answer.',
-        '}catch(error){if(run!==generation)return;if(error?.nativeAge){nativePauseAnswer({run,position:questionPosition,question:answerQuestion,selected:selected_index,scope:answerScope,locale:answerLocale});return;}lock();contentError(error,"Unable to verify your answer.', 'keep answer locked after age loss')
+        '}catch(error){if(run!==generation)return;if(error?.nativeAge){nativePauseAnswer({run,position:questionPosition,question:answerQuestion,selected:selected_index,scope:answerScope,locale:answerLocale,mode:answerMode});return;}lock();contentError(error,"Unable to verify your answer.', 'keep answer locked after age loss')
     before='if(run!==generation)return;lock();contentError(error,'
     if source.count(before)!=2:
         raise RuntimeError('Native age adaptation anchor changed: premium error paths')
@@ -168,7 +169,7 @@ async function submit(selected_index){''', 'explicit same-choice recovery')
         ' try{if(window.VQNativeSession)await window.VQNativeSession.ready;if(suspended)return;\n'
         '  if(!token()){void start(false);return;}await window.VQNativeAge.guard({protectedRead:true});\n'
         ' }catch{if(!suspended)window.VQNativeAge.show();}\n }\n'
-        'window.addEventListener("vq:native-age-state",()=>{if(!window.VQNativeAge?.enabled)return;if(!window.VQNativeAge.allowed())stop();else if(nativeStartPending)void start(false);else if(roundActive&&!currentQuestion&&!working&&!answered)void loadQuestion();else nativeTickResume?.();});\n'
+        'window.addEventListener("vq:native-age-state",()=>{if(!window.VQNativeAge?.enabled)return;if(!window.VQNativeAge.allowed())stop();else if(nativeStartPending)void start(false);else if(roundActive&&!currentQuestion&&!working&&!answered)void loadQuestion();else resumeQuestionClock();});\n'
         'paintLanguage();if(nativeStartPending)void nativePrime();else start();window.addEventListener("pagehide",stop);', 'premium passive initial check')
     source=once(source,'if(event.persisted){suspended=false;lock();start();}',
         'if(event.persisted){suspended=false;lock();if(window.VQNativeAge?.enabled){nativeStartPending=true;void nativePrime();}else start();}', 'premium cached navigation')
