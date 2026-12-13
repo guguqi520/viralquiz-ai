@@ -94,3 +94,8 @@ verify_jwt = false
 # This endpoint only queues/reads requests; it cannot erase Auth or send mail.
 [functions.account-deletion-request]
 verify_jwt = false
+
+# Anonymous feedback is allowed. Any optional Bearer is verified with Auth;
+# manager inbox actions additionally require server-managed premium_editor.
+[functions.player-feedback]
+verify_jwt = false
