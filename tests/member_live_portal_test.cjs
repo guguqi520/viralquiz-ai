@@ -14,7 +14,9 @@ let translations;
 const catalogContext={VQLocale:{register:(_namespace,catalog)=>{translations=catalog;}}};catalogContext.window=catalogContext;
 vm.createContext(catalogContext);vm.runInContext(fs.readFileSync(path.join(__dirname,"../i18n-pages.js"),"utf8"),catalogContext);
 function localized(locale,english){const key=Object.keys(translations.en).find(key=>translations.en[key]===english);return key?translations[locale][key]:english;}
-const withoutBoot=script.replace("language();membership();restore();","");
+// This fixture isolates the explicit billing action. Shared account/OAuth
+// startup is exercised separately by member_social_integration_test.cjs.
+const withoutBoot=script.replace("language();membership();void initialiseSocial();","");
 assert(withoutBoot!==script);
 function fixture({status=200,data={},url="https://billing.stripe.com/p/session/live_EXAMPLE123",locale=null}={}){
  const records=[],elements=new Map();
