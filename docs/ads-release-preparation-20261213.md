@@ -6,7 +6,7 @@ submitted binary, its release track, the live database, the public website,
 store products, or advertising campaigns. After the owner accepted AdMob terms
 and verified the phone, the Android app record and one protected interstitial
 unit were created. See `admob-setup-20261213.md` for the observed identifiers,
-provider-side frequency limits and pending organization-payment confirmation.
+provider-side frequency limits and the completed organization-payment profile.
 
 ## Product behaviour
 
@@ -113,11 +113,11 @@ runtime checks and standalone visual review files are available.
 
 ## Remaining activation sequence
 
-1. Complete the pending AdMob payment confirmation. The owner accepted terms
-   and verified the phone. The payment form now offers the existing
-   `ROLY-POLIES PTY LTD` Organization profile used for Play and Cloud; it has not
-   yet been submitted to AdMob. Do not create a duplicate profile or modify its
-   shared address/contact details without the owner's review.
+1. Wait for publisher account review. The owner accepted terms, verified the
+   phone and associated the existing `ROLY-POLIES PTY LTD` Organization profile
+   used for Play and Cloud. After a fresh page reload, AdMob confirms the payment
+   profile is complete and the account is being verified. The separate bank test
+   deposit is still pending; do not guess its amount or recreate the profile.
 2. The Android app and interstitial unit now exist with actual provider IDs.
    Link `com.playviralquiz.mobile` after the supported store listing is publicly
    available. Publish the exact AdMob-supplied line from
