@@ -4,14 +4,19 @@ No Gradle build, login, consent action, advertising call or purchase is made.
 Failure diagnostics never contain an APK; delivery gates change only on success.
 """
 from pathlib import Path
+from collections import Counter
 import argparse
 import hashlib
+import io
 import json
 import re
 import shutil
 import subprocess
 import tempfile
 import time
+import uuid
+import xml.etree.ElementTree as ET
+from PIL import Image
 
 APP_ID = "com.playviralquiz.mobile"
 COMPONENT = APP_ID + "/.MainActivity"
@@ -50,7 +55,7 @@ def read_artifact(root):
             and receipt.get("version_code") == 10000, "Unexpected test-ad artifact identity")
     require(receipt.get("installation_scope") == "dedicated_emulator_only", "Unexpected installation scope")
     for key in ("production_ads_enabled", "production_purchases_enabled", "license_test_purchases_enabled",
-                "device_install_verified", "cold_start_verified", "ads_display_acceptance_complete",
+                "device_install_verified", "cold_start_verified", "home_visible_verified", "ads_display_acceptance_complete",
                 "membership_acceptance_complete", "store_submission_ready", "store_uploaded"):
         require(receipt.get(key) is False, "Unexpected artifact gate: " + key)
     require(receipt.get("entitlement_verification_required") is True, "Missing server entitlement requirement")
@@ -78,6 +83,112 @@ def check_crashes(crashes, events):
     require(not bad, "Application crash or ANR observed: " + " | ".join(bad)[:1000])
 
 
+def bounds(node):
+    match = re.fullmatch(r"\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]", node.get("bounds", ""))
+    if match:
+        rectangle = tuple(map(int, match.groups()))
+        if rectangle[2] > rectangle[0] and rectangle[3] > rectangle[1]:
+            return rectangle
+    return None
+
+
+def check_home_tree(source):
+    """Read Android accessibility evidence; never inject JS or interact with controls."""
+    require(len(source.encode("utf-8")) <= 2 * 1024 * 1024
+            and "<!DOCTYPE" not in source and "<!ENTITY" not in source, "Invalid UI XML size or declarations")
+    try:
+        tree = ET.fromstring(source)
+    except ET.ParseError as error:
+        raise ValueError("Invalid UI XML") from error
+    require(tree.tag == "hierarchy", "Expected Android UI hierarchy")
+    webviews = [node for node in tree.iter("node") if node.get("class") == "android.webkit.WebView"
+                and node.get("package") == APP_ID and bounds(node)
+                and node.get("visible-to-user") != "false"]
+    require(len(webviews) == 1, "Expected one visible app WebView")
+    webview, rows = webviews[0], []
+    view_bounds = bounds(webview)
+
+    def visible_rectangle(node):
+        rectangle = bounds(node)
+        if rectangle and max(rectangle[0], view_bounds[0]) < min(rectangle[2], view_bounds[2]) \
+                and max(rectangle[1], view_bounds[1]) < min(rectangle[3], view_bounds[3]):
+            return rectangle
+        return None
+
+    def visit(node, ancestors):
+        if node.get("visible-to-user") == "false" or node.get("package", APP_ID) not in ("", APP_ID):
+            return
+        rectangle = visible_rectangle(node)
+        label = " ".join((node.get("text") or node.get("content-desc") or "").split()).casefold().rstrip(" →›»")
+        path = ancestors + [node]
+        if rectangle and label:
+            control = next((item for item in reversed(path) if item is not webview
+                            and item.get("clickable") == "true" and item.get("enabled") != "false"
+                            and visible_rectangle(item)), None)
+            if any(item.get("enabled") == "false" for item in path):
+                control = None
+            rows.append((label, rectangle, control))
+        for child in node:
+            visit(child, path)
+
+    visit(webview, [])
+    require("can you get all five?" in " ".join(label for label, _, _ in rows), "Home title is not visible")
+    found, controls = {}, set()
+    for expected in ("take the challenge", "home", "premium", "account"):
+        matches = [(rectangle, control) for label, rectangle, control in rows if label == expected and control is not None]
+        require(matches, "Visible home control is missing: " + expected)
+        rectangle, control = matches[0]
+        require(id(control) not in controls, "Home controls must be distinct clickable elements")
+        controls.add(id(control))
+        found[expected] = list(rectangle)
+    return {"webview_bounds": list(view_bounds), "home_title_visible": True, "controls": found}
+
+
+def check_home_pixels(png):
+    require(png.startswith(b"\x89PNG\r\n\x1a\n") and 128 < len(png) < 16 * 1024 * 1024,
+            "Invalid emulator screenshot")
+    try:
+        with Image.open(io.BytesIO(png)) as picture:
+            width, height = picture.size
+            require(picture.format == "PNG" and 320 <= width <= 4096 and 480 <= height <= 8192,
+                    "Unexpected emulator screenshot dimensions")
+            # The middle two-thirds exclude status/navigation bars and their
+            # icons. This is a blank-frame guard, not a pixel-perfect UI oracle.
+            crop = (width // 20, height // 6, width - width // 20, height * 5 // 6)
+            sample = picture.convert("RGB").crop(crop).resize((120, 200), Image.Resampling.BILINEAR)
+            colors = Counter(tuple(channel >> 4 for channel in pixel) for pixel in sample.getdata())
+            dominant = max(colors.values()) / (120 * 200)
+            contrast = max(high - low for low, high in sample.getextrema())
+    except (OSError, Image.DecompressionBombError) as error:
+        raise ValueError("Unreadable emulator screenshot") from error
+    require(len(colors) >= 16 and dominant < 0.98 and contrast >= 40,
+            "Home screenshot is blank or lacks visible content")
+    return {"crop": list(crop), "quantized_colors": len(colors),
+            "dominant_color_fraction": round(dominant, 4), "channel_range": contrast}
+
+
+def remaining_timeout(deadline, maximum):
+    remaining = deadline - time.monotonic()
+    require(remaining > 0, "Home visibility did not become ready within sixty seconds")
+    return min(maximum, remaining)
+
+
+def read_fresh_ui_tree(name, diagnostics, deadline):
+    # A unique path for every observation makes a failed dump unable to reuse
+    # an older tree. The disposable emulator owns these temporary public files.
+    remote = "/sdcard/vq-home-" + uuid.uuid4().hex + ".xml"
+    result = adb("shell", "uiautomator", "dump", "--compressed", remote,
+                 allow_failure=True, timeout=remaining_timeout(deadline, 12))
+    output = (result.stdout + result.stderr).decode("utf-8", errors="replace")
+    (diagnostics / (name + "-ui-dump.txt")).write_text(output[-10000:] + "\n")
+    require(result.returncode == 0 and remote in output and "ERROR:" not in output, "UI hierarchy dump did not complete")
+    raw = adb("shell", "cat", remote, timeout=remaining_timeout(deadline, 5)).stdout
+    require(0 < len(raw) <= 2 * 1024 * 1024, "Missing or oversized fresh UI hierarchy")
+    source = raw.decode("utf-8")
+    (diagnostics / (name + "-ui.xml")).write_text(source)
+    return source
+
+
 def preserve_failure_diagnostics(diagnostics):
     # A failed assertion must still retain the actual Android format/crash
     # evidence. These are public logs from a fresh emulator with no login.
@@ -85,12 +196,11 @@ def preserve_failure_diagnostics(diagnostics):
         ("failure-activity.txt", ("shell", "dumpsys", "activity", "activities")),
         ("failure-crash.txt", ("logcat", "-b", "crash", "-d", "-v", "threadtime")),
         ("failure-events.txt", ("logcat", "-b", "events", "-d", "-v", "threadtime")),
+        ("failure-main-system.txt", ("logcat", "-b", "main", "-b", "system", "-d", "-v", "threadtime", "-t", "2000")),
     ):
         try:
             result = adb(*args, allow_failure=True, timeout=10)
             value = result.stdout.decode("utf-8", errors="replace")
-            if name == "failure-events.txt":
-                value = "\n".join(line for line in value.splitlines() if APP_ID in line)
             (diagnostics / name).write_text(value[-100000:] + "\n")
         except (OSError, subprocess.SubprocessError):
             pass
@@ -108,8 +218,8 @@ def adb_text(*args, **kwargs):
     return adb(*args, **kwargs).stdout.decode("utf-8", errors="replace").strip()
 
 
-def process_id():
-    result = adb("shell", "pidof", APP_ID, allow_failure=True)
+def process_id(timeout=60):
+    result = adb("shell", "pidof", APP_ID, allow_failure=True, timeout=timeout)
     raw = result.stdout.decode("utf-8").strip()
     if result.returncode == 1 and not raw:
         return None
@@ -121,38 +231,65 @@ def launch_phase(name, diagnostics):
     adb("shell", "am", "force-stop", APP_ID)
     require(process_id() is None, "Application did not stop before a cold start")
     started = adb_text("shell", "am", "start", "-W", "-n", COMPONENT)
+    launch_returned = time.monotonic()
     (diagnostics / (name + "-start.txt")).write_text(started[:10000] + "\n")
     require(re.search(r"(?m)^Status: ok\s*$", started), "Activity launch did not report success")
-    deadline, stable_since, observed_pid, foreground = time.monotonic() + 40, None, None, None
+    deadline, stable_since, observed_pid, foreground = launch_returned + 60, None, None, None
+    home_tree, home_pixels, last_reason = None, None, "Main activity is not ready"
+    ready_seconds = None
     while time.monotonic() < deadline:
-        pid = process_id()
+        pid = process_id(timeout=remaining_timeout(deadline, 5))
         if observed_pid is not None:
             require(pid == observed_pid, "Application process exited or restarted during cold launch")
         elif pid is not None:
             observed_pid = pid
-        foreground = foreground_activity(adb_text("shell", "dumpsys", "activity", "activities"))
+        foreground = foreground_activity(adb_text("shell", "dumpsys", "activity", "activities",
+                                                  timeout=remaining_timeout(deadline, 5)))
         if pid is not None and foreground:
             stable_since = stable_since or time.monotonic()
             if time.monotonic() - stable_since >= 10:
-                break
+                source, screenshot = None, None
+                try:
+                    source = read_fresh_ui_tree(name, diagnostics, deadline)
+                except (ValueError, OSError, subprocess.SubprocessError) as error:
+                    last_reason = str(error)
+                # Capture even when the UI tree is unavailable, so a failed
+                # attempt retains actual pixels instead of only a timeout.
+                try:
+                    screenshot = adb("exec-out", "screencap", "-p", timeout=remaining_timeout(deadline, 8)).stdout
+                    (diagnostics / (name + ".png")).write_bytes(screenshot)
+                    pixels = check_home_pixels(screenshot)
+                    require(source is not None, last_reason)
+                    tree = check_home_tree(source)
+                    require(process_id(timeout=remaining_timeout(deadline, 5)) == observed_pid,
+                            "Application process changed during home capture")
+                    require(foreground_activity(adb_text("shell", "dumpsys", "activity", "activities",
+                                                        timeout=remaining_timeout(deadline, 5))),
+                            "Application left the foreground during home capture")
+                    home_tree, home_pixels = tree, pixels
+                    ready_seconds = round(time.monotonic() - launch_returned, 3)
+                    break
+                except (ValueError, OSError, subprocess.SubprocessError) as error:
+                    last_reason = str(error)
         else:
             stable_since = None
-        time.sleep(1)
+        time.sleep(min(1, max(0, deadline - time.monotonic())))
     require(observed_pid is not None and foreground and stable_since is not None
             and time.monotonic() - stable_since >= 10, "Main activity did not remain foreground for ten seconds")
+    require(home_tree is not None and home_pixels is not None, "Home visibility check failed: " + last_reason[:1000])
     crashes = adb_text("logcat", "-b", "crash", "-d", "-v", "threadtime")
     events = adb_text("logcat", "-b", "events", "-d", "-v", "threadtime")
     (diagnostics / (name + "-crash.txt")).write_text(crashes[-100000:] + "\n")
-    (diagnostics / (name + "-events.txt")).write_text("\n".join(line for line in events.splitlines() if APP_ID in line)[-100000:] + "\n")
+    (diagnostics / (name + "-events.txt")).write_text(events[-100000:] + "\n")
+    runtime = adb_text("logcat", "-b", "main", "-b", "system", "-d", "-v", "threadtime", "-t", "2000")
+    (diagnostics / (name + "-main-system.txt")).write_text(runtime[-200000:] + "\n")
     check_crashes(crashes, events)
-    screenshot = adb("exec-out", "screencap", "-p").stdout
-    require(screenshot.startswith(b"\x89PNG\r\n\x1a\n") and 128 < len(screenshot) < 16 * 1024 * 1024,
-            "Invalid emulator screenshot")
-    (diagnostics / (name + ".png")).write_bytes(screenshot)
-    require(process_id() == observed_pid and foreground_activity(adb_text("shell", "dumpsys", "activity", "activities")),
+    require(process_id(timeout=10) == observed_pid and foreground_activity(adb_text("shell", "dumpsys", "activity", "activities", timeout=10)),
             "Application was no longer foreground after capture")
     return {"phase": name, "pid": observed_pid, "foreground_activity": foreground,
-            "stable_seconds": 10, "crash_free": True, "screenshot": name + ".png"}
+            "stable_seconds": 10, "crash_free": True, "screenshot": name + ".png",
+            "home_visible_verified": True, "ready_seconds": ready_seconds, "ui_tree": name + "-ui.xml",
+            "home_accessibility": home_tree, "home_pixels": home_pixels}
 
 
 def finish_artifact(root, diagnostics, installed_hash, phases):
@@ -161,6 +298,8 @@ def finish_artifact(root, diagnostics, installed_hash, phases):
     require(len(phases) == 2 and [item.get("phase") for item in phases] == ["first-cold-start", "second-cold-start"],
             "Both cold-start phases are required")
     require(all(type(item.get("pid")) is int and item["pid"] > 0 and item.get("crash_free") is True
+                and item.get("home_visible_verified") is True
+                and type(item.get("ready_seconds")) in (int, float) and 10 <= item["ready_seconds"] <= 60
                 and item.get("stable_seconds", 0) >= 10
                 and foreground_activity(item.get("foreground_activity", "")) for item in phases)
             and phases[0]["pid"] != phases[1]["pid"], "Two distinct stable processes are required")
@@ -168,22 +307,26 @@ def finish_artifact(root, diagnostics, installed_hash, phases):
     for item in phases:
         name = item["phase"]
         require(item.get("screenshot") == name + ".png", "Unexpected screenshot evidence")
+        require(item.get("ui_tree") == name + "-ui.xml", "Unexpected UI tree evidence")
         png = diagnostics / item["screenshot"]
         require(png.is_file() and png.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"), "Missing startup screenshot")
-        required_evidence.update(name + suffix for suffix in ("-start.txt", "-crash.txt", "-events.txt", ".png"))
+        check_home_pixels(png.read_bytes())
+        check_home_tree((diagnostics / item["ui_tree"]).read_text())
+        required_evidence.update(name + suffix for suffix in ("-start.txt", "-crash.txt", "-events.txt", ".png",
+                                                             "-ui.xml", "-ui-dump.txt", "-main-system.txt"))
     require({path.name for path in diagnostics.iterdir()} == required_evidence, "Incomplete startup evidence")
     startup = {"source_commit": receipt["source_commit"], "workflow_run_id": receipt["workflow_run_id"],
                "workflow_run_attempt": receipt["workflow_run_attempt"], "application_id": APP_ID,
                "installed_apk_sha256": installed_hash, "device": "disposable_api37_google_apis_x86_64_emulator",
-               "device_install_verified": True, "cold_start_verified": True, "phases": phases,
+               "device_install_verified": True, "cold_start_verified": True, "home_visible_verified": True, "phases": phases,
                "credentials_used": False, "ad_display_exercised": False, "purchase_exercised": False,
                "dom_or_membership_acceptance": False}
     for path in diagnostics.iterdir():
-        require(path.is_file() and not path.is_symlink() and path.suffix in (".txt", ".png"), "Unexpected startup evidence")
+        require(path.is_file() and not path.is_symlink() and path.suffix in (".txt", ".png", ".xml"), "Unexpected startup evidence")
         require(not (root / path.name).exists(), "Startup evidence already exists")
         shutil.copyfile(path, root / path.name)
     (root / "test-ads-startup-receipt.json").write_text(json.dumps(startup, indent=2) + "\n")
-    receipt.update({"device_install_verified": True, "cold_start_verified": True,
+    receipt.update({"device_install_verified": True, "cold_start_verified": True, "home_visible_verified": True,
                     "installed_apk_sha256": installed_hash, "startup_evidence": "test-ads-startup-receipt.json"})
     (root / RECEIPT).write_text(json.dumps(receipt, indent=2) + "\n")
     checksums = [f"{digest(path)}  {path.name}\n" for path in sorted(root.iterdir()) if path.name != "SHA256SUMS.txt"]
@@ -220,7 +363,7 @@ def main():
             adb("pull", packages[0][len("package:"):], pulled)
             installed_hash = digest(pulled)
         require(installed_hash == receipt["apk"]["sha256"], "Installed base APK is not the verified APK")
-        adb("logcat", "-b", "crash", "-b", "events", "-c")
+        adb("logcat", "-b", "main", "-b", "system", "-b", "crash", "-b", "events", "-c")
         phases = [launch_phase(name, diagnostics) for name in ("first-cold-start", "second-cold-start")]
         result = finish_artifact(root, diagnostics, installed_hash, phases)
         print(json.dumps(result, indent=2))
@@ -228,7 +371,7 @@ def main():
         if emulator_verified:
             preserve_failure_diagnostics(diagnostics)
         failure = {"stage": "test_ad_apk_startup_failed", "device_install_verified": False,
-                   "cold_start_verified": False, "reason": str(error)[:2000]}
+                   "cold_start_verified": False, "home_visible_verified": False, "reason": str(error)[:2000]}
         (diagnostics / "failure.json").write_text(json.dumps(failure, indent=2) + "\n")
         print(json.dumps(failure))
         raise SystemExit(1) from error

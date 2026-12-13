@@ -271,7 +271,8 @@ def main():
                "production_ads_enabled": False, "production_purchases_enabled": False,
                "license_test_purchases_enabled": False, "entitlement_verification_required": True,
                "installation_scope": "dedicated_emulator_only", "not_a_10020_update": True,
-               "device_install_verified": False, "cold_start_verified": False, "ads_display_acceptance_complete": False,
+               "device_install_verified": False, "cold_start_verified": False, "home_visible_verified": False,
+               "ads_display_acceptance_complete": False,
                "membership_acceptance_complete": False, "store_submission_ready": False,
                "store_uploaded": False}
     result = write_artifact(args.output.resolve(), apk, evidence, receipt)

@@ -1,9 +1,13 @@
 """Test delivery gates and Android output parsing; these are not device results."""
 from pathlib import Path
 import importlib.util
+import io
 import json
 import tempfile
 import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
+from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location("vq_test_ads_launch", ROOT / "mobile/check_test_ads_launch.py")
@@ -11,7 +15,31 @@ launch = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(launch)
 
 FOREGROUND = "topResumedActivity=ActivityRecord{abc u0 com.playviralquiz.mobile/.MainActivity t12}"
-PNG = b"\x89PNG\r\n\x1a\n" + b"fixture, not a screenshot" * 8
+
+def image_fixture(blank=False):
+    picture = Image.new("RGB", (360, 640), "#0c1020")
+    draw = ImageDraw.Draw(picture)
+    if not blank:
+        for row in range(16):
+            draw.rectangle((20, 110 + row * 25, 340, 135 + row * 25),
+                           fill=(row * 15, 240 - row * 12, 40 + row * 10))
+    # System-bar decoration must never make a blank app pass.
+    draw.rectangle((10, 10, 150, 30), fill="white")
+    draw.rectangle((100, 615, 260, 625), fill="white")
+    data = io.BytesIO()
+    picture.save(data, format="PNG")
+    return data.getvalue()
+
+
+PNG = image_fixture()
+UI = '''<?xml version="1.0" encoding="UTF-8"?>
+<hierarchy rotation="0"><node package="com.playviralquiz.mobile" class="android.webkit.WebView" bounds="[0,50][360,610]">
+ <node text="Can you get all five?" bounds="[20,120][340,200]" />
+ <node text="Take the challenge →" class="android.widget.Button" clickable="true" enabled="true" bounds="[20,250][340,300]" />
+ <node clickable="true" enabled="true" bounds="[0,550][120,610]"><node text="Home" bounds="[10,570][110,600]" /></node>
+ <node clickable="true" enabled="true" bounds="[120,550][240,610]"><node content-desc="Premium" bounds="[130,570][230,600]" /></node>
+ <node clickable="true" enabled="true" bounds="[240,550][360,610]"><node text="Account" bounds="[250,570][350,600]" /></node>
+</node></hierarchy>'''
 
 
 def checksums(root):
@@ -32,7 +60,7 @@ def fixture(root):
         "apk": {"name": launch.APK_NAME, "sha256": launch.digest(apk)},
     }
     for key in ("production_ads_enabled", "production_purchases_enabled", "license_test_purchases_enabled",
-                "device_install_verified", "cold_start_verified", "ads_display_acceptance_complete",
+                "device_install_verified", "cold_start_verified", "home_visible_verified", "ads_display_acceptance_complete",
                 "membership_acceptance_complete", "store_submission_ready", "store_uploaded"):
         receipt[key] = False
     (root / launch.RECEIPT).write_text(json.dumps(receipt))
@@ -44,11 +72,13 @@ def evidence(root):
     root.mkdir()
     phases = []
     for index, name in enumerate(("first-cold-start", "second-cold-start")):
-        for suffix in ("-start.txt", "-crash.txt", "-events.txt"):
+        for suffix in ("-start.txt", "-crash.txt", "-events.txt", "-ui-dump.txt", "-main-system.txt"):
             (root / (name + suffix)).write_text("fixture log\n")
         (root / (name + ".png")).write_bytes(PNG)
+        (root / (name + "-ui.xml")).write_text(UI)
         phases.append({"phase": name, "pid": 1000 + index, "foreground_activity": FOREGROUND,
-                       "stable_seconds": 10, "crash_free": True, "screenshot": name + ".png"})
+                       "stable_seconds": 10, "crash_free": True, "screenshot": name + ".png",
+                       "home_visible_verified": True, "ready_seconds": 12.5, "ui_tree": name + "-ui.xml"})
     return phases
 
 
@@ -66,7 +96,7 @@ class TestAdsLaunchTests(unittest.TestCase):
                 launch.read_artifact(root)
 
     def test_delivery_gate_cannot_preclaim_acceptance_or_enable_production(self):
-        mutations = ({"device_install_verified": True}, {"cold_start_verified": True},
+        mutations = ({"device_install_verified": True}, {"cold_start_verified": True}, {"home_visible_verified": True},
                      {"production_ads_enabled": True}, {"production_purchases_enabled": True},
                      {"license_test_purchases_enabled": True}, {"entitlement_verification_required": False},
                      {"ads_display_acceptance_complete": True}, {"membership_acceptance_complete": True},
@@ -99,7 +129,7 @@ class TestAdsLaunchTests(unittest.TestCase):
                 launch.check_crashes(line, "")
 
     def test_two_distinct_launches_and_installed_hash_are_required_before_delivery(self):
-        for problem in ("same_pid", "one_phase", "different_apk", "missing_png"):
+        for problem in ("same_pid", "one_phase", "different_apk", "missing_png", "blank_png", "missing_home", "not_ready"):
             with self.subTest(problem=problem), tempfile.TemporaryDirectory() as directory:
                 root, diagnostic = Path(directory) / "artifact", Path(directory) / "diagnostics"
                 receipt = fixture(root)
@@ -111,6 +141,12 @@ class TestAdsLaunchTests(unittest.TestCase):
                     phases.pop()
                 elif problem == "different_apk":
                     apk_hash = "b" * 64
+                elif problem == "blank_png":
+                    (diagnostic / phases[1]["screenshot"]).write_bytes(image_fixture(blank=True))
+                elif problem == "missing_home":
+                    (diagnostic / phases[1]["ui_tree"]).write_text(UI.replace('text="Account"', 'text="Something else"'))
+                elif problem == "not_ready":
+                    phases[1]["home_visible_verified"] = False
                 else:
                     (diagnostic / phases[0]["screenshot"]).unlink()
                 with self.assertRaises(ValueError):
@@ -126,6 +162,7 @@ class TestAdsLaunchTests(unittest.TestCase):
             after = json.loads((root / launch.RECEIPT).read_text())
             self.assertTrue(after["device_install_verified"])
             self.assertTrue(after["cold_start_verified"])
+            self.assertTrue(after["home_visible_verified"])
             for key in ("production_ads_enabled", "production_purchases_enabled", "license_test_purchases_enabled",
                         "ads_display_acceptance_complete", "membership_acceptance_complete",
                         "store_submission_ready", "store_uploaded"):
@@ -133,6 +170,58 @@ class TestAdsLaunchTests(unittest.TestCase):
             self.assertEqual(after["apk"]["sha256"], before["apk"]["sha256"])
             launch.check_checksums(root)
             self.assertTrue((root / after["startup_evidence"]).is_file())
+
+    def test_home_tree_requires_app_webview_visible_title_and_distinct_live_controls(self):
+        actual = launch.check_home_tree(UI)
+        self.assertTrue(actual["home_title_visible"])
+        self.assertEqual(set(actual["controls"]), {"take the challenge", "home", "premium", "account"})
+        replacements = (
+            (launch.APP_ID, "com.other.app"), ("android.webkit.WebView", "android.widget.FrameLayout"),
+            ("Can you get all five?", "Loading"), ("Take the challenge →", "Please wait"),
+            ('text="Account"', 'text="Other"'), ('content-desc="Premium"', 'content-desc="Other"'),
+            ('bounds="[250,570][350,600]"', 'bounds="[250,570][250,600]"'),
+            ('bounds="[250,570][350,600]"', 'bounds="[250,700][350,750]"'),
+            ('text="Account"', 'text="Account" visible-to-user="false"'),
+            ('clickable="true"', 'clickable="false"'), ('enabled="true"', 'enabled="false"'),
+        )
+        for before, after in replacements:
+            with self.subTest(before=before), self.assertRaises(ValueError):
+                launch.check_home_tree(UI.replace(before, after))
+        with self.assertRaises(ValueError):
+            launch.check_home_tree("not XML")
+
+    def test_pixel_guard_ignores_system_bars_and_rejects_pure_background(self):
+        self.assertGreaterEqual(launch.check_home_pixels(PNG)["quantized_colors"], 16)
+        with self.assertRaisesRegex(ValueError, "blank"):
+            launch.check_home_pixels(image_fixture(blank=True))
+
+    def test_failed_ui_dump_never_reads_a_previous_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            diagnostics = Path(directory)
+            calls = []
+            def fake_adb(*args, **kwargs):
+                calls.append(args)
+                if args[:3] == ("shell", "uiautomator", "dump"):
+                    return SimpleNamespace(returncode=0, stdout=b"ERROR: null root node", stderr=b"")
+                raise AssertionError("A failed dump must not cat any file")
+            with patch.object(launch, "adb", side_effect=fake_adb), self.assertRaises(ValueError):
+                launch.read_fresh_ui_tree("fixture", diagnostics, launch.time.monotonic() + 60)
+            self.assertEqual(len(calls), 1)
+            self.assertFalse((diagnostics / "fixture-ui.xml").exists())
+
+    def test_each_ui_observation_uses_a_new_device_path(self):
+        with tempfile.TemporaryDirectory() as directory:
+            diagnostics, paths = Path(directory), []
+            def fake_adb(*args, **kwargs):
+                if args[:3] == ("shell", "uiautomator", "dump"):
+                    paths.append(args[-1])
+                    return SimpleNamespace(returncode=0, stdout=("UI hierarchy dumped to: " + args[-1]).encode(), stderr=b"")
+                self.assertEqual(args, ("shell", "cat", paths[-1]))
+                return SimpleNamespace(returncode=0, stdout=UI.encode(), stderr=b"")
+            with patch.object(launch, "adb", side_effect=fake_adb):
+                for _ in range(2):
+                    self.assertEqual(launch.read_fresh_ui_tree("fixture", diagnostics, launch.time.monotonic() + 60), UI)
+            self.assertNotEqual(paths[0], paths[1])
 
 
 if __name__ == "__main__":

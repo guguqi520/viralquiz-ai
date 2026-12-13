@@ -19,8 +19,10 @@ different debug keys. Use a clean, dedicated emulator for each artifact.
 - `test-ads-build-receipt.json`, with exact source/PR SHA, run/attempt, APK hash,
   test modes, permissions, signer fingerprint, and separate acceptance gates.
 - `test-ads-startup-receipt.json`, with the installed APK hash, two different
-  process IDs and their foreground MainActivity observations; two emulator PNGs
-  and bounded start/crash/event logs accompany this receipt.
+  process IDs, their foreground MainActivity observations and measured
+  `ready_seconds` after each `am start` returns; two emulator PNGs, actual UI
+  hierarchy XML files and bounded start/crash/event/main/system logs accompany
+  this receipt.
 - `SHA256SUMS.txt`, covering the APK and every evidence file.
 
 The workflow verifies both Google demo IDs inside the package. It rejects
@@ -69,12 +71,29 @@ It never runs Gradle or rebuilds/replaces the app for the startup check.
 
 The script force-stops and normally launches MainActivity twice. Each launch
 must use a different process, remain in the foreground for at least ten seconds,
-produce a PNG, and show no app crash or ANR in the cleared crash/event buffers.
+and show no app crash or ANR in the cleared crash/event buffers. It then requires
+the actual public English homepage to be visible in the same process. It polls
+for readiness within sixty seconds of `am start` returning; there is no touch,
+reload, locale override, JavaScript injection or forced visibility change.
+
+Every accessibility observation uses a new UIAutomator dump path, so a failed
+dump cannot reuse an old tree. The tree must contain this app's WebView, the
+visible home title, the enabled clickable **Take the challenge** control and
+distinct **Home / Premium / Account** navigation, with positive visible bounds.
+The screenshot must independently show varied content in its middle body area;
+Pillow checks exclude the system status/navigation bars. A flat background with
+system icons fails. These checks catch the previously observed blank second
+launch without assuming why that frame was blank. The recorded `ready_seconds`
+reports actual waiting time, not an asserted diagnosis.
+
 Only after both launches pass does the build receipt change
-`device_install_verified` and `cold_start_verified` to `true`; all evidence files
-and the updated receipt are then covered by a new checksum list. Advertising,
-membership and store-submission acceptance fields remain `false`. These checks
-do not inspect the quiz DOM or establish that a logged-in game works.
+`device_install_verified`, `cold_start_verified` and `home_visible_verified` to
+`true`; all evidence files and the updated receipt are then covered by a new
+checksum list. The last field means the public homepage was visible in this
+emulator. Advertising, membership and store-submission acceptance fields remain
+`false`. These checks do not inspect the quiz DOM or establish that a logged-in
+game works. Main/system logs retain bounded Chromium and WebView diagnostics
+from the fresh device; neither phase logs into an account or uses credentials.
 
 The normal APK artifact upload runs only after this gate succeeds. On failure,
 bounded emulator diagnostics may be saved separately; that failure artifact
