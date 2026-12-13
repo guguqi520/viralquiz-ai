@@ -15,6 +15,7 @@ on:
       - 'tests/fortune_play_test.cjs'
       - 'tests/test_free_homepage_engagement.py'
       - 'tests/test_adsense_readiness.py'
+      - 'tests/web_advertising_test.cjs'
       - 'adsense_readiness.py'
       - 'tests/test_free_library_web.py'
       - 'tests/free_library_player_test.cjs'
@@ -166,6 +167,8 @@ jobs:
           node tests/free_round_selection_test.cjs
           node tests/free_library_lazy_deck_test.cjs
           python -m unittest tests.test_adsense_readiness -v
+          node --check web-advertising.js
+          node --test tests/web_advertising_test.cjs
           python adsense_readiness.py
           node tests/smart_deck_dedupe_test.cjs
           node tests/quick_daily_round_test.cjs

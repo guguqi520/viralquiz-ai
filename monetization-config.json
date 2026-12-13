@@ -3,6 +3,13 @@
   "adsense": {
     "enabled": false,
     "publisher_id": "pub-5562307363801558",
+    "ad_unit": {
+      "name": "VQ_Web_Home_Bottom_v1",
+      "slot_id": "3140285063",
+      "placement": "home_bottom",
+      "format": "auto",
+      "full_width_responsive": true
+    },
     "site_approved": false,
     "cmp_ready": false
   },

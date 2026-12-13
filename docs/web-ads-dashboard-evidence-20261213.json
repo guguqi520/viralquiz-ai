@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "observation_date": "2026-12-13",
+  "source": "Authenticated AdSense browser UI, observed by the primary agent",
+  "site": "playviralquiz.com",
+  "publisher_id": "pub-5562307363801558",
+  "site_review": {
+    "status": "Getting ready",
+    "review_requested_at": "2026-12-06T17:50:00+08:00",
+    "ads_txt_status": "Authorised",
+    "payments_profile": "Your profile is complete",
+    "ready_to_serve_confirmed": false,
+    "review_resubmitted": false
+  },
+  "display_unit": {
+    "created_and_verified_in_list": true,
+    "name": "VQ_Web_Home_Bottom_v1",
+    "slot_id": "3140285063",
+    "client": "ca-pub-5562307363801558",
+    "format": "auto",
+    "full_width_responsive": true
+  },
+  "automatic_placements": {
+    "auto_ads": "OFF",
+    "auto_optimise_before": "ON",
+    "auto_optimise_after": "OFF",
+    "save_success_confirmed": true,
+    "ui_propagation_notice": "Changes can take up to an hour to reflect on your site."
+  },
+  "european_privacy_message": {
+    "name": "ViralQuiz Web Privacy v1",
+    "status": "Draft",
+    "published": false,
+    "site_name": "ViralQuiz AI",
+    "privacy_url": "https://playviralquiz.com/privacy.html",
+    "default_language": "en",
+    "additional_languages": ["zh-CN", "en-GB", "fr", "de", "it", "ja", "pt-PT", "es"],
+    "consent": true,
+    "manage_options": true,
+    "do_not_consent": "all supported regions",
+    "close_without_consent": true,
+    "optimise_consent_message": false,
+    "logo_enabled": false
+  },
+  "us_privacy_message": {
+    "name": "ViralQuiz Web US Privacy v1",
+    "status": "Draft",
+    "published": false,
+    "default_language": "en-US",
+    "all_current_and_future_supported_states": true,
+    "opt_out_link": "Do Not Sell or Share My Personal Information"
+  },
+  "activation": {
+    "web_ad_serving_enabled": false,
+    "cmp_published": false,
+    "real_ad_impression_verified": false,
+    "web_runtime_consent_verified": false,
+    "member_ad_isolation_verified_in_real_browser": false,
+    "note": "Account preparation is complete for the recorded items only. Site review and actual web integration acceptance remain pending."
+  }
+}
