@@ -1,0 +1,45 @@
+name: Social sign-in draft contracts
+
+on:
+  pull_request:
+    paths:
+      - 'social-auth*'
+      - 'member-login.*'
+      - 'service-worker.js'
+      - 'build_site.py'
+      - 'tests/social_auth*'
+      - 'tests/member_social*'
+      - '.github/workflows/social-sign-in.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'social-auth*'
+      - 'member-login.*'
+      - 'tests/social_auth*'
+      - 'tests/member_social*'
+      - '.github/workflows/social-sign-in.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: social-sign-in-draft-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Check default-off authentication and host lifecycle
+        run: |
+          node --test tests/social_auth_runtime_test.cjs
+          node --test tests/social_auth_copy_test.cjs
+          node --test tests/member_social_integration_test.cjs
+          node tests/member_login_otp_test.cjs
+          node tests/member_login_session_refresh_test.cjs
+          node tests/member_age_client_test.cjs

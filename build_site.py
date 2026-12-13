@@ -42,6 +42,7 @@ VERIFY_FILES.update({'voucher-copy.js', 'voucher-entry.js', 'voucher.css'})
 VERIFY_FILES.update({'community.html', 'community.js', 'community-copy.js', 'community.css'})
 VERIFY_FILES.add('feedback-inbox.js')
 VERIFY_FILES.update({'question-feedback.js', 'question-feedback-copy.js', 'question-feedback.css', 'contact.js', 'contact.css'})
+VERIFY_FILES.update({'social-auth.js', 'social-auth-ui.js', 'social-auth-copy.js', 'social-auth.css'})
 
 
 def digest(data: bytes) -> str:

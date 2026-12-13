@@ -14,7 +14,7 @@ const SHELL=["/","/game-theme.css","/offline.html","/brand-mark-192.png","/app-i
 const ALLOWED=new Set(SHELL);
 // Account and password forms and their clients must use the current network
 // version, even if someone later adds their paths to the public shell list.
-const AUTH_NETWORK_ONLY=new Set(["/member-login.html","/member-login.js","/i18n-age.js","/password-reset.html","/password-reset.css","/password-reset.js","/i18n-password.js"]);
+const AUTH_NETWORK_ONLY=new Set(["/member-login.html","/member-login.js","/social-auth.js","/social-auth-ui.js","/social-auth-copy.js","/social-auth.css","/i18n-age.js","/password-reset.html","/password-reset.css","/password-reset.js","/i18n-password.js"]);
 self.addEventListener("install",event=>{
  event.waitUntil((async()=>{
   const cache=await caches.open(CACHE);

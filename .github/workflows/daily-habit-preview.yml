@@ -1,0 +1,47 @@
+name: Daily habit design preview
+
+on:
+  pull_request:
+    paths:
+      - 'daily-habit-rules.js'
+      - 'design/daily-habit-preview.html'
+      - 'tests/daily_habit*'
+      - '.github/workflows/daily-habit-preview.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: daily-habit-preview-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Check daily boundaries and canonical question exclusions
+        run: node --test tests/daily_habit_rules_test.cjs
+      - name: Install the pinned browser test runtime
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/vq-habit-browsers
+        run: |
+          npm install --prefix "$RUNNER_TEMP/vq-habit-browser" --no-audit --no-fund playwright@1.62.1
+          "$RUNNER_TEMP/vq-habit-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Exercise the synthetic preview without any live account calls
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/vq-habit-browsers
+          VQ_HABIT_TEST_OUTPUT: ${{ runner.temp }}/vq-habit-artifacts
+        run: NODE_PATH="$RUNNER_TEMP/vq-habit-browser/node_modules" node tests/daily_habit_preview_browser_test.cjs
+      - name: Save design preview evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: daily-habit-preview-${{ github.run_id }}
+          path: ${{ runner.temp }}/vq-habit-artifacts
+          if-no-files-found: warn
+          retention-days: 7
