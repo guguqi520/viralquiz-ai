@@ -3,7 +3,10 @@
 "use strict";
 const assert=require("node:assert/strict"),http=require("node:http"),fs=require("node:fs"),path=require("node:path");
 const {chromium}=require("playwright");
-const root=path.resolve(__dirname,".."),locales=["en","zh-CN","es","pt-BR","ja","de","fr"],requests=[];
+const root=path.resolve(__dirname,".."),locales=["en","zh-CN","es","pt-BR","ja","de","fr"],requests=[],premiumRequests=[];
+// Non-secret fixture with the three-part shape required by the Premium client.
+// Every authentication and Premium request is still intercepted below.
+const syntheticSession={token:"synthetic.browser.fixture",refresh:"synthetic-browser-test-refresh"};
 const output=process.env.VQ_FEEDBACK_TEST_OUTPUT||"/tmp/vq-feedback-browser";
 fs.mkdirSync(output,{recursive:true});
 let feedbackReply="success",counter=0,currentPage=null,checkpoint="browser startup",failureEvidence=null;
@@ -46,6 +49,7 @@ async function mock(route){
   response={ok:true,ticket_reference:"VQ-"+(++counter).toString(16).toUpperCase().padStart(20,"0"),received_at:"2026-12-13T08:00:00.000Z",duplicate:false};
  }else if(url.pathname==="/auth/v1/user")response={id:"00000000-0000-4000-8000-000000000007",email:"synthetic@example.test",email_confirmed_at:"2026-01-01T00:00:00Z"};
  else if(url.pathname.endsWith("/general-premium-game")){
+  premiumRequests.push({action:body.action,question_id:body.question_id||null});
   if(body.action==="list")response={ok:true,question_ids:Array.from({length:5},(_,i)=>"gq-synthetic-"+(i+1))};
   if(body.action==="get")response={ok:true,question:{question_id:body.question_id,question_en:"Synthetic question: choose the first option.",question_zh:"合成测试：选择第一项。",options_en:["First","Second","Third","Fourth"],options_zh:["第一","第二","第三","第四"],hints_en:["Synthetic hint 1","Synthetic hint 2","Synthetic hint 3"],hints_zh:["测试提示一","测试提示二","测试提示三"]}};
   if(body.action==="answer")response={ok:true,is_correct:body.selected_index===0,explanation_en:"Synthetic explanation.",explanation_zh:"合成解析。"};
@@ -58,7 +62,7 @@ async function mock(route){
  try{
   const context=await browser.newContext({viewport:{width:320,height:740},serviceWorkers:"block"});
   await context.route("https://**/*",mock);
-  await context.addInitScript(()=>sessionStorage.setItem("viralquiz_auth_tab_session",JSON.stringify({token:"synthetic-browser-test-token",refresh:"synthetic-browser-test-refresh"})));
+  await context.addInitScript(session=>sessionStorage.setItem("viralquiz_auth_tab_session",JSON.stringify(session)),syntheticSession);
   const page=await context.newPage(),errors=[];currentPage=page;page.on("pageerror",error=>errors.push(error.message));
   for(const locale of locales){
    checkpoint="contact "+locale;
@@ -101,7 +105,7 @@ async function mock(route){
   assert.equal(await page.evaluate(()=>Object.values({...localStorage,...sessionStorage}).some(value=>String(value).includes("Synthetic anonymous support message"))),false);
   // Re-enter through the normal local account gate using synthetic API data.
   checkpoint="timed question reference and focus";
-  await page.goto(base+"/index.html?lang=en");await page.evaluate(()=>sessionStorage.setItem("viralquiz_auth_tab_session",JSON.stringify({token:"synthetic-browser-test-token",refresh:"synthetic-browser-test-refresh"})));
+  await page.goto(base+"/index.html?lang=en");await page.evaluate(session=>sessionStorage.setItem("viralquiz_auth_tab_session",JSON.stringify(session)),syntheticSession);
   await page.clock.install();await page.evaluate(()=>start("logic",12345));await page.locator(".answers button").first().waitFor();
   await page.locator(".vq-feedback-trigger:not(:disabled)").click();await page.locator("dialog[open]").waitFor();
   const oldRef=await page.locator('dialog input[name="question_id"]').inputValue();assert(oldRef.startsWith("legacy:v1:"));
@@ -130,14 +134,16 @@ async function mock(route){
   const freeRef=await other.locator("#quiz .vq-question-tools").getAttribute("data-question-reference");assert(freeRef.includes("local-ja-"));
   await other.locator("#choices button").first().click();await other.locator("#quiz .vq-feedback-trigger:not(:disabled)").click();assert.equal(await other.locator('dialog input[name="question_id"]').inputValue(),freeRef);await other.keyboard.press("Escape");assert(await other.locator("#choices button").first().isDisabled());
   checkpoint="premium answer state";await other.goto(base+"/premium-library.html?mode=learn&lang=en");await other.locator("#question button.option").first().waitFor();
-  assert.equal(await other.locator("#mode-learn").getAttribute("aria-pressed"),"true");await other.locator("#question button.option").first().click();await other.locator("#question .vq-feedback-trigger:not(:disabled)").waitFor();
+  assert(premiumRequests.some(request=>request.action==="list"),"The actual Premium client reaches the mocked list endpoint");assert(premiumRequests.some(request=>request.action==="get"&&request.question_id==="gq-synthetic-1"),"The actual Premium client loads the synthetic question through get");
+  assert.equal(await other.locator("#mode-learn").getAttribute("aria-pressed"),"true");await other.locator("#question button.option").first().click();await other.getByText("Synthetic explanation.",{exact:true}).waitFor();await other.locator("#question .vq-feedback-trigger:not(:disabled)").waitFor();
+  assert.equal(premiumRequests.filter(request=>request.action==="answer"&&request.question_id==="gq-synthetic-1").length,1,"Exactly one actual answer action reaches the mock");
   assert(await other.locator("#question button.option").first().isDisabled());await other.locator("#question .vq-feedback-trigger").click();assert.equal(await other.locator('dialog input[name="question_id"]').inputValue(),"gq-synthetic-1");await other.keyboard.press("Escape");
   assert.equal(await other.locator("#mode-learn").getAttribute("aria-pressed"),"true");assert(await other.locator("#question button.option").first().isDisabled());
   checkpoint="account links de";await other.goto(base+"/member-login.html?lang=de");await other.locator(".account-shortcuts").waitFor();await assertFits(other,"member navigation de");
   const redeem=await other.locator('.account-shortcuts a[href*="redeem-code"]').getAttribute("href");assert(redeem.includes("lang=de")&&redeem.endsWith("#redeem-code"));
   assert.deepEqual(errors,[]);
   for(const request of requests){assert.equal(request.headers.authorization,undefined);assert(!Object.hasOwn(request.body,"question_text"));assert(!Object.hasOwn(request.body,"answer"));assert(!Object.hasOwn(request.body,"options"));}
-  const summary={status:"PASS",locales:7,viewport:320,synthetic_feedback_requests:requests.length,checks:["anonymous delivery","failure draft retained","malformed success rejected","idempotent retry","timed re-render keeps original reference","escape and focus return","visual authored references","seeded puzzle references","free answer state","premium learning mode and answer lock","redeem navigation locale"],production_requests:0};
+  const summary={status:"PASS",locales:7,viewport:320,synthetic_feedback_requests:requests.length,premium_actions:premiumRequests,checks:["anonymous delivery","failure draft retained","malformed success rejected","idempotent retry","timed re-render keeps original reference","escape and focus return","visual authored references","seeded puzzle references","free answer state","premium learning mode and answer lock","redeem navigation locale"],production_requests:0};
   fs.writeFileSync(path.join(output,"result.json"),JSON.stringify(summary,null,2)+"\n");console.log(JSON.stringify(summary));await context.close();
  }catch(error){failureEvidence=await captureFailure(currentPage,checkpoint,error);throw error;}finally{await browser.close();}
 })().catch(error=>{console.error(error);fs.writeFileSync(path.join(output,"result.json"),JSON.stringify({status:"FAIL",error:String(error),checkpoint,evidence:failureEvidence,production_requests:0},null,2)+"\n");process.exitCode=1;}).finally(()=>server.close());
