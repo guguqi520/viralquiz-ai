@@ -145,7 +145,7 @@ enum VQSimulatorSmoke {
             do {
                 if let locale = captureLocale?.rawValue {
                     let initialLocale = try await stage(progress, "capture_initial_home_wait", locale: locale, page: "index.html") {
-                        _ = try await wait(controller, "window.VQNative&&window.VQLocale&&document.documentElement.dataset.localeReady==='true'&&document.querySelector('select[data-locale-selector]')&&document.querySelector('.native-shell-header')&&document.querySelectorAll('.native-featured-games>.tile').length===4", "capture_home_ready", progress: progress)
+                        _ = try await wait(controller, "window.VQNative&&window.VQLocale&&document.documentElement.dataset.localeReady==='true'&&document.querySelector('select[data-locale-selector]')&&document.querySelector('.native-shell-header')&&document.querySelectorAll('.native-featured-games>.tile').length===6", "capture_home_ready", progress: progress)
                         guard let value = try await evaluate(controller, "VQLocale.get()", progress: progress) as? String,
                               ["en", "zh-CN", "ja", "es", "fr", "de", "pt-BR"].contains(value) else {
                             throw failure("capture_initial_locale_unavailable")
@@ -197,17 +197,8 @@ enum VQSimulatorSmoke {
                 _ = try await stage(progress, "more_open_wait") {
                     try await wait(controller, "document.querySelector('.native-more-games')?.open", "more_open", progress: progress)
                 }
-                _ = try await stage(progress, "nested_more_open_request") {
-                    try await evaluate(controller, "document.querySelector('.native-more-games>details>summary').click();true", progress: progress)
-                }
-                _ = try await stage(progress, "nested_more_open_wait") {
-                    try await wait(controller, "document.querySelector('.native-more-games')?.open&&document.querySelector('.native-more-games>details')?.open", "nested_more_open", progress: progress)
-                }
-                _ = try await stage(progress, "nested_back_request") {
-                    try await evaluate(controller, "window.dispatchEvent(new CustomEvent('vq:native-back',{cancelable:true}));true", progress: progress)
-                }
-                _ = try await stage(progress, "nested_back_wait") {
-                    try await wait(controller, "document.querySelector('.native-more-games')?.open&&!document.querySelector('.native-more-games>details')?.open", "nested_back", progress: progress)
+                _ = try await stage(progress, "all_games_visible_without_nested_disclosure") {
+                    try await wait(controller, "document.querySelector('.native-more-games')?.open&&document.querySelectorAll('.native-more-games>details').length===0&&Array.from(document.querySelectorAll('.native-game-category .tile')).every(x=>x.getClientRects().length>0)", "all_games_visible", progress: progress)
                 }
                 _ = try await stage(progress, "more_back_request") {
                     try await evaluate(controller, "window.dispatchEvent(new CustomEvent('vq:native-back',{cancelable:true}));true", progress: progress)
@@ -227,7 +218,7 @@ enum VQSimulatorSmoke {
                 _ = try await inspect(controller, page: "index.html", locale: "en", home: true,
                                       progress: progress, phase: "memory_back_inspect")
                 context["game_back_passed"] = true
-                context["more_nested_back_passed"] = true
+                context["more_direct_games_back_passed"] = true
                 _ = try await stage(progress, "logic_login_request", page: "member-login.html") {
                     try await evaluate(controller, "setTimeout(()=>document.querySelector('[data-native-game=logic]').click(),0);true", progress: progress)
                 }
@@ -261,7 +252,7 @@ enum VQSimulatorSmoke {
                 report["seven_language_home_checks"] = progress.homes
                 report["illustrated_navigation_passed"] = true
                 report["game_back_passed"] = true
-                report["more_nested_back_passed"] = true
+                report["more_direct_games_back_passed"] = true
                 report["sign_in_focus_checks"] = focusChecks
                 report["control_activation"] = "WKWebView DOM controls; not physical touch or authenticated play"
                 report["passed"] = navigation && progress.homes.count == 7
@@ -434,7 +425,7 @@ enum VQSimulatorSmoke {
             tabbar_present:!!document.querySelector('#native-tabbar'),native_plugin_present:!!native?.plugin,
             native_readiness_present:typeof native?.plugin?.readiness==='function',home_required:homeRequired,
             art_complete:homeRequired?art?.complete===true:null,art_has_width:homeRequired?!!art?.naturalWidth:null,
-            featured_cards_ready:homeRequired?cards.length===4:null,
+            featured_cards_ready:homeRequired?cards.length===6:null,
             document_locale_matches:homeRequired?document.documentElement.lang==='\(locale)':null,
             selector_locale_matches:homeRequired?document.querySelector('select[data-locale-selector]')?.value==='\(locale)':null,
             hero_title_matches:homeRequired?typeof localeAPI?.message==='function'&&document.querySelector('#hero-title')?.textContent===localeAPI.message('nativeShell.daily'):null,

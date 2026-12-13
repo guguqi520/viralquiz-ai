@@ -21,6 +21,9 @@ class NativeAgeMiniGamesTests(unittest.TestCase):
         adapter.apply(destination)
 
     def test_only_prepared_copies_change_and_anchor_failure_is_atomic(self):
+        self.assertEqual(tuple(adapter.ADAPTERS),
+                         ("index.html", "fortune-play.js", "relationship.js", "visual-arcade.js"),
+                         "Every retained mini-game keeps its native age adapter")
         original = {name: (ROOT / name).read_bytes() for name in adapter.ADAPTERS}
         with tempfile.TemporaryDirectory() as tmp:
             target = Path(tmp)
@@ -36,7 +39,9 @@ class NativeAgeMiniGamesTests(unittest.TestCase):
             target = Path(tmp)
             for name in adapter.ADAPTERS:
                 shutil.copy2(ROOT / name, target / name)
-            (target / "voice.js").write_text("/* incompatible future source */")
+            # Damage the last retained adapter: earlier successful transforms
+            # must still remain unwritten when any later anchor fails.
+            (target / "visual-arcade.js").write_text("/* incompatible future source */")
             before = {name: (target / name).read_bytes() for name in adapter.ADAPTERS}
             with self.assertRaisesRegex(RuntimeError, "anchor changed"):
                 adapter.apply(target)
@@ -65,7 +70,6 @@ class NativeAgeMiniGamesTests(unittest.TestCase):
                 "extra_pause_and_elapsed": "passed",
                 "fortune_and_relationship": "passed",
                 "arcade_preserves_round": "passed",
-                "video_and_voice": "passed",
                 "disabled_baseline": "passed",
                 "real_play_sdk": "not_used",
             })
@@ -74,16 +78,12 @@ class NativeAgeMiniGamesTests(unittest.TestCase):
 HARNESS = r'''
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const source=JSON.parse(fs.readFileSync(process.argv[2]));
-for(const name of ['index-script','fortune-play.js','relationship.js','visual-arcade.js','video.js','voice.js'])new vm.Script(source[name],{filename:name});
+for(const name of ['index-script','fortune-play.js','relationship.js','visual-arcade.js']){assert.equal(typeof source[name],'string',name+' must be prepared');new vm.Script(source[name],{filename:name});}
 function setup(enabled=true){
- let now=0,id=0,allowed=true,requests=0,shown=0,answers=0,ended=0,begins=0,played=0,paused=0;
- let pending=[],audio=[];const jobs=new Map(),events=new Map(),nodes=new Map();
+ let now=0,id=0,allowed=true,requests=0,shown=0,answers=0,ended=0,begins=0;
+ let pending=[];const jobs=new Map(),events=new Map(),nodes=new Map();
  const app={_html:'',lastElementChild:null};Object.defineProperty(app,'innerHTML',{get(){return this._html;},set(v){this._html=v;this.lastElementChild={};}});
  const timer={textContent:'',classList:{toggle(){}}};nodes.set('vq-visual-time',timer);
- const question={innerHTML:'',scrollIntoView(){}};nodes.set('clipQuestion',question);
- const clip={currentTime:0,onplay:null,onpause:null,onended:null,events:{},
-  addEventListener(name,fn){this.events[name]=fn;},play(){played++;this.onplay?.();return Promise.resolve();},pause(){paused++;this.onpause?.();}};
- nodes.set('clip',clip);
  const context={console,window:null,globalThis:null,app,mode:'home',timer:null,l:0,t:en=>en,label:a=>a[0],
   Math:Object.assign(Object.create(Math),{random:()=>0}),performance:{now:()=>now},
   document:{getElementById:id=>nodes.get(id)||null},
@@ -94,19 +94,17 @@ function setup(enabled=true){
   VQPlayer:{require:()=>true,route:id=>id,begin(){begins++;},answer(){answers++;},end(){ended++;}},
   VQQuizClock:{createQuizCountdown({seconds,onTick,onExpire}){const clock={start(){onTick(seconds);},stop(){},remaining:()=>seconds,expire:onExpire};context.currentClock=clock;return clock;}},
   trackGame(){},quizClockStop(){},shuffle:a=>Array.from(a),home(){context.mode='home';app.innerHTML='home';},
-  Option:function(){},speechSynthesis:{getVoices:()=>[],cancel(){},addEventListener(){},speak(){}},SpeechSynthesisUtterance:function(){},
-  Audio:function(){this.paused=false;this.listeners={};this.addEventListener=(n,fn)=>this.listeners[n]=fn;this.play=()=>{played++;return Promise.resolve();};this.pause=()=>{this.paused=true;paused++;};audio.push(this);}
  };
  context.window=context;context.globalThis=context;vm.createContext(context);
  const emit=name=>{for(const fn of events.get(name)||[])fn({});};
- return {c:context,app,clip,question,audio,
+ return {c:context,app,
   load(...names){for(const name of names)vm.runInContext(source[name],context,{filename:name});},
   run(code){return vm.runInContext(code,context);},
   set(value,notify=true){allowed=value;if(notify)emit('vq:native-age-state');},
   grant(){allowed=true;emit('vq:native-age-state');const next=pending.pop();pending=[];next?.();},
   emit,
   advance(ms){const end=now+ms;let guard=0;while(true){let choice=null;for(const pair of jobs){if(pair[1].due<=end&&(!choice||pair[1].due<choice[1].due))choice=pair;}if(!choice)break;if(++guard>20000)throw Error('busy timer loop');const [key,job]=choice;now=job.due;if(job.repeat)job.due+=job.repeat;else jobs.delete(key);job.fn();}now=end;},
-  counts:()=>({requests,shown,answers,ended,begins,played,paused}),jobs,
+  counts:()=>({requests,shown,answers,ended,begins}),jobs,
  };
 }
 
@@ -157,31 +155,12 @@ f.set(false);arcade.advance();assert.equal(f.app.innerHTML,feedback);f.grant();
 for(let i=0;i<4;i++){q=arcade.items.find(q=>f.app.innerHTML.includes(q.prompt[0]));arcade.choose(q.answer);arcade.advance();}
 assert.equal(f.c.mode,'visualArcadeResult');assert(f.app.innerHTML.includes('5/5'),'earlier completed round and score are retained');
 
-f=setup();f.load('voice.js','video.js');f.c.videoOpen(0);assert(f.app.innerHTML.includes('nativeVideoReady()'));
-assert(f.app.innerHTML.includes('nativeVideoPlay()'));f.c.nativeVideoPlay();assert(f.audio.length>0);
-f.set(false);assert(f.audio.at(-1).paused);const mediaRequests=f.counts().requests;
-f.clip.onended();f.clip.onplay();f.c.narrateClip(true);
-assert.equal(f.run('clipReady'),false);assert.equal(f.counts().requests,mediaRequests,'media callbacks never ask access');
-f.c.nativeVideoReady();assert.equal(f.run('clipReady'),false);f.grant();assert.equal(f.run('clipReady'),true);
-assert(f.question.innerHTML.includes('nativeVideoPick('));f.set(false);f.c.nativeVideoPick(1);
-assert.equal(f.run('clipAnswer'),-1);assert.equal(f.counts().answers,0);f.grant();
-assert.equal(f.run('clipAnswer'),1);assert.equal(f.counts().answers,1);assert.equal(f.counts().ended,1);
-f.c.videoQuestion();assert.equal(f.counts().answers,1,'result rerender cannot duplicate completion');
-f.c.narrateClip();const playing=f.audio.at(-1);f.set(false,false);f.advance(100);
-assert(playing.paused,'passive audio watcher handles age freshness expiry without an event');
-const afterWatch=f.counts().requests;f.advance(10000);assert.equal(f.counts().requests,afterWatch);
-
-f=setup();f.load('voice.js','video.js');f.c.videoOpen(0);f.set(false);f.c.narrateClip();
-assert.equal(f.counts().requests,1);assert.equal(f.audio.length,0);
-const stopAction=f.app.innerHTML.match(/onclick="([^"]+)">Stop voice</)[1];f.run(stopAction);
-f.grant();assert.equal(f.audio.length,0,'Stop cancels pending Listen after age permission returns');
-f.set(false);f.c.narrateClip();assert.equal(f.counts().requests,2);
-f.grant();assert.equal(f.audio.length,1,'passive checking stop must not cancel a new explicit Listen');
-assert.equal(f.counts().played,1);
+// Retired video/audio playback is no longer a mini-game. Its compatibility
+// entry is exercised with the real account gate in player_entry_gates_test.cjs.
 
 f=setup(false);f.load('extra');f.set(false);f.c.extraHome('speed');f.c.extraStart();f.advance(5000);
 assert.equal(f.run('phase'),'done');assert.equal(f.counts().answers,1);assert.equal(f.counts().requests,0);
-process.stdout.write(JSON.stringify({extra_pause_and_elapsed:'passed',fortune_and_relationship:'passed',arcade_preserves_round:'passed',video_and_voice:'passed',disabled_baseline:'passed',real_play_sdk:'not_used'}));
+process.stdout.write(JSON.stringify({extra_pause_and_elapsed:'passed',fortune_and_relationship:'passed',arcade_preserves_round:'passed',disabled_baseline:'passed',real_play_sdk:'not_used'}));
 '''
 
 

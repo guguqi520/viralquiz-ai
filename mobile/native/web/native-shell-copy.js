@@ -19,6 +19,100 @@
   fr:{memberBadge:'Membre Premium',memberStatus:'Actif',memberHomeTitle:'Votre espace membre',memberHomeNote:'Vos défis et exercices sont prêts à jouer.',memberPlay:'Défis membres',memberPlayNote:'Variez les défis. Battez le chrono.',memberTraining:'Entraînement ciblé',memberTrainingNote:'Apprenez une méthode et essayez-la.',memberChallengeTag:'Jouer',memberTrainingTag:'Pratiquer',memberOpen:'Ouvrir',memberOtherGames:'Autres façons de jouer',memberChecking:'Vérification de l’abonnement…',memberUnavailable:'Impossible de vérifier l’abonnement',memberRetry:'Réessayer',memberAccountTitle:'Votre compte Premium',memberManage:'Gérer l’abonnement',memberTabChallenges:'Défis',memberTabTraining:'Pratique',memberFree:'Aucun abonnement actif',memberFreeNote:'Choisissez une offre pour accéder aux défis et exercices membres.',memberSignedOut:'Connectez-vous pour voir votre abonnement'}
  };
  for(const [locale,values] of Object.entries(memberCatalog))Object.assign(catalog[locale],values);
+ const engagementCatalog={
+  "en": {
+    "daily": "Can you get all five?",
+    "dailyNote": "Five questions. One perfect round?",
+    "dailyLabel": "TODAY’S CHALLENGE",
+    "start": "Take the challenge →",
+    "games": "What will you beat today?",
+    "more": "Explore all games",
+    "logicNote": "Spot the twist.",
+    "visualNote": "Trust your eyes?",
+    "memoryNote": "Look once. Remember it.",
+    "memberHomeTitle": "Your next challenge",
+    "memberHomeNote": "Play a round or practise a skill."
+  },
+  "zh-CN": {
+    "daily": "五题全对？敢试吗？",
+    "dailyNote": "五道题，看看你能过几关。",
+    "dailyLabel": "今日挑战",
+    "start": "不服来挑战 →",
+    "games": "今天，先拿下哪一关？",
+    "more": "探索全部玩法",
+    "logicNote": "别被第一感觉骗了。",
+    "visualNote": "你的眼睛够尖吗？",
+    "memoryNote": "看一遍，记住了吗？",
+    "memberHomeTitle": "下一关，你来选",
+    "memberHomeNote": "直接挑战，或挑一项专项练习。"
+  },
+  "es": {
+    "daily": "¿Puedes acertar las cinco?",
+    "dailyNote": "Cinco preguntas. ¿Logras una ronda perfecta?",
+    "dailyLabel": "RETO DE HOY",
+    "start": "Acepta el reto →",
+    "games": "¿Qué reto superarás hoy?",
+    "more": "Explora todos los juegos",
+    "logicNote": "Encuentra el giro.",
+    "visualNote": "¿Confías en tus ojos?",
+    "memoryNote": "Mira una vez. Recuérdalo.",
+    "memberHomeTitle": "Tu próximo reto",
+    "memberHomeNote": "Juega una ronda o practica una habilidad."
+  },
+  "pt-BR": {
+    "daily": "Consegue acertar as cinco?",
+    "dailyNote": "Cinco perguntas. Uma rodada perfeita?",
+    "dailyLabel": "DESAFIO DE HOJE",
+    "start": "Encare o desafio →",
+    "games": "Qual desafio vai vencer hoje?",
+    "more": "Explore todos os jogos",
+    "logicNote": "Descubra a pegadinha.",
+    "visualNote": "Confia nos seus olhos?",
+    "memoryNote": "Olhe uma vez. Lembre depois.",
+    "memberHomeTitle": "Seu próximo desafio",
+    "memberHomeNote": "Jogue uma rodada ou treine uma habilidade."
+  },
+  "ja": {
+    "daily": "5問全問正解、できる？",
+    "dailyNote": "まずは5問。最後まで見抜こう。",
+    "dailyLabel": "今日のチャレンジ",
+    "start": "挑戦する →",
+    "games": "今日はどれに挑戦する？",
+    "more": "すべてのゲームを見る",
+    "logicNote": "ひねりを見抜こう。",
+    "visualNote": "その目、信じられる？",
+    "memoryNote": "一度見て、覚えよう。",
+    "memberHomeTitle": "次の挑戦を選ぼう",
+    "memberHomeNote": "問題に挑戦するか、スキルを練習。"
+  },
+  "de": {
+    "daily": "Schaffst du alle fünf?",
+    "dailyNote": "Fünf Fragen. Eine perfekte Runde?",
+    "dailyLabel": "DEINE TAGESAUFGABE",
+    "start": "Herausforderung starten →",
+    "games": "Was knackst du heute?",
+    "more": "Alle Spiele entdecken",
+    "logicNote": "Entdecke den Kniff.",
+    "visualNote": "Traust du deinen Augen?",
+    "memoryNote": "Einmal sehen. Gut merken.",
+    "memberHomeTitle": "Deine nächste Aufgabe",
+    "memberHomeNote": "Eine Runde spielen oder gezielt üben."
+  },
+  "fr": {
+    "daily": "Les cinq bonnes réponses ?",
+    "dailyNote": "Cinq questions. À toi le sans-faute !",
+    "dailyLabel": "LE DÉFI DU JOUR",
+    "start": "Relève le défi →",
+    "games": "Quel défi vas-tu relever ?",
+    "more": "Découvrir tous les jeux",
+    "logicNote": "Trouve le piège.",
+    "visualNote": "Tu crois tes yeux ?",
+    "memoryNote": "Regarde une fois. Retiens bien.",
+    "memberHomeTitle": "Ton prochain défi",
+    "memberHomeNote": "Joue une partie ou entraîne une compétence."
+  }
+};
+ for(const [locale,values] of Object.entries(engagementCatalog))Object.assign(catalog[locale],values);
  const keys=Object.keys(catalog.en);
  for(const values of Object.values(catalog))if(keys.some(key=>typeof values[key]!=='string'||!values[key].trim())||Object.keys(values).length!==keys.length)throw Error('native_shell_locale_incomplete');
  root.VQLocale?.register('nativeShell',catalog);root.VQNativeShellCopy=Object.freeze(catalog);

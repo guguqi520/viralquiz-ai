@@ -7,12 +7,13 @@ const tempoPolicy=typeof window==="undefined"?null:window.VQPremiumTempo;
 let tempo=tempoPolicy?.initial();
 let activeDeadline=45;
 let mode="challenge",roundActive=false,generation=0,resultShown=false,suspended=false;
+let questionTimer=null,questionTick=null,clockEpoch=0;
 let hintCount=0,roundHints=0,independentCorrect=0,supportedCorrect=0;
 try{if(typeof location!=="undefined"&&new URL(location.href).searchParams.get("mode")==="learn")mode="learn";}catch{}
 const copy=(en,zh)=>typeof VQLocale!=="undefined"?VQLocale.t(en,zh):(lang==="zh"?zh:en);
 const localeCode=()=>typeof VQLocale!=="undefined"?VQLocale.get():(lang==="zh"?"zh-CN":"en");
 const pm=(key,vars={})=>typeof VQLocale!=="undefined"?VQLocale.message("pages."+key,vars):key;
-const learningFallback={learn:"Learn",challenge:"Timed challenge",modeReady:"Choose a mode for your next round.",modeLocked:"Finish this round to change mode.",untimed:"No countdown",learnPrompt:"Take your time. Use a hint when you need one.",hintTitle:"Step-by-step hints",revealHint:"Show hint {next} of {total}",allHints:"All available hints shown.",hintsUnavailable:"No hints supplied for this puzzle.",hintCount:"Hints used: {count}",roundDetail:"This round: {independent} solved without hints · {supported} solved with hints · {hints} hints used",roundNote:"Counts describe this round only. They are not an ability assessment.",paths:"Skill paths"};
+const learningFallback={learn:"Learn",challenge:"Timed challenge",modeReady:"Switch anytime. Your progress stays.",modeAnswered:"Answer kept. This mode applies to the next question.",untimed:"No countdown",learnPrompt:"Take your time. Use a hint when you need one.",hintTitle:"Step-by-step hints",revealHint:"Show hint {next} of {total}",allHints:"All available hints shown.",hintsUnavailable:"No hints supplied for this puzzle.",hintCount:"Hints used: {count}",roundDetail:"This round: {independent} solved without hints · {supported} solved with hints · {hints} hints used",roundNote:"Counts describe this round only. They are not an ability assessment.",paths:"Skill paths"};
 const lm=(key,vars={})=>{
  const catalog=typeof window!=="undefined"?window.VQPremiumLearningCopy:null;
  if(catalog)return catalog.message(key,localeCode(),vars);
@@ -22,15 +23,18 @@ const extended=()=>!["en","zh-CN"].includes(localeCode());
 function paintMode(){
  for(const candidate of ["learn","challenge"]){
   const control=el("mode-"+candidate);if(!control)continue;
-  control.textContent=lm(candidate);control.disabled=roundActive;
+  control.textContent=lm(candidate);control.disabled=false;
   control.setAttribute?.("aria-pressed",String(mode===candidate));
  }
- const help=el("mode-help");if(help)help.textContent=lm(roundActive?"modeLocked":"modeReady");
+ const help=el("mode-help");if(help)help.textContent=lm(roundActive&&answered?"modeAnswered":"modeReady");
  const badge=el("mode-badge");if(badge)badge.textContent=lm(mode);
 }
 function chooseMode(next){
- if(roundActive||!["learn","challenge"].includes(next))return;
- mode=next;paintMode();
+ if(!["learn","challenge"].includes(next)||next===mode)return;
+ stop();mode=next;paintMode();
+ // Mode is local presentation: keep the same question, answer, score and hints.
+ // Loading uses the latest choice; an already submitted answer stays locked.
+ paintTimer();resumeQuestionClock();
 }
 function localizedHints(){
  const q=currentQuestion;
@@ -182,10 +186,21 @@ function refreshQuestionLanguage(){
  buttons.forEach((button,i)=>{if(options[i]!=null)button.textContent=String.fromCharCode(65+i)+". "+options[i]});
  renderHints();progress();
 }
-function stop(){if(clock!==null){clearInterval(clock);clock=null;}}
+function stop(){clockEpoch++;if(clock!==null){clearInterval(clock);clock=null;}}
+function paintTimer(){
+ if(!questionTimer||!roundActive||answered)return;
+ questionTimer.textContent=mode==="learn"?lm("untimed"):
+  (typeof VQLocale!=="undefined"?pm("timeRemaining",{seconds}):copy("Time remaining: "+seconds+"s","剩余时间："+seconds+"秒"));
+}
+function resumeQuestionClock(){
+ if(clock!==null||!questionTick||!roundActive||!currentQuestion||answered||working||suspended||mode!=="challenge")return;
+ const epoch=clockEpoch;
+ // A queued callback from a cleared interval must not spend time after a switch.
+ clock=setInterval(()=>{if(epoch===clockEpoch)questionTick();},1000);
+}
 function lock(){
  if(typeof VQPlayer!=="undefined")VQPlayer.end(false);
- generation++;stop();ids=[];currentQuestion=null;answered=true;roundActive=false;working=false;
+ generation++;stop();ids=[];currentQuestion=null;questionTimer=null;questionTick=null;answered=true;roundActive=false;working=false;
  for(const id of ["question","feedback","progress","hints"])el(id)?.replaceChildren();
  el("courses").classList.add("hidden");el("locked").classList.remove("hidden");paintMode();
 }
@@ -193,11 +208,10 @@ function roundDetail(){return lm("roundDetail",{independent:independentCorrect,s
 function progress(){
  el("progress").replaceChildren(node("p",typeof VQLocale!=="undefined"?pm("premiumProgress",{position:position+1,total:ids.length,score}):copy("Challenge "+(position+1)+" of "+ids.length+" · Score "+score,
  "第 "+(position+1)+" / "+ids.length+" 题 · 得分 "+score)));
- el("progress").append(node("p",roundDetail(),"muted"));
 }
 async function loadQuestion(){
  const run=generation,questionPosition=position;
- stop();answered=false;resultShown=false;working=true;hintCount=0;currentQuestion=null;el("question").replaceChildren();el("hints")?.replaceChildren();
+ stop();answered=false;resultShown=false;working=true;hintCount=0;currentQuestion=null;questionTimer=null;questionTick=null;el("question").replaceChildren();el("hints")?.replaceChildren();
  el("feedback").replaceChildren();progress();
  message("Loading your next challenge…","正在加载下一道挑战…");
  try{
@@ -214,23 +228,20 @@ async function loadQuestion(){
   opts.forEach((value,i)=>el("question").append(button(String.fromCharCode(65+i)+". "+value,()=>submit(i),"option")));
   activeDeadline=tempo?.seconds??45;
   seconds=activeDeadline;
-  const timer=node("p","", "muted");el("question").prepend(timer);
-  const tick=()=>{if(run!==generation||answered)return;timer.textContent=(typeof VQLocale!=="undefined"?pm("timeRemaining",{seconds}):copy("Time remaining: "+seconds+"s","剩余时间："+seconds+"秒"));if(--seconds<0){stop();if(!answered){answered=true;
+  questionTimer=node("p","", "muted");el("question").prepend(questionTimer);
+  questionTick=()=>{if(run!==generation||questionPosition!==position||answered||suspended||mode!=="challenge")return;
+   seconds=Math.max(0,seconds-1);paintTimer();if(seconds===0){stop();if(!answered){answered=true;
     if(tempoPolicy&&tempo)tempo=tempoPolicy.advance(tempo,{correct:false,timeout:true,elapsed:activeDeadline});
     showNext(false,true)}}};
-  if(mode==="challenge"){
-   tick();clock=setInterval(tick,1000);
-   if(typeof VQLocale!=="undefined")el("message").textContent=pm("solveWithin",{seconds:activeDeadline});
-   else message("You have "+activeDeadline+" seconds. Solve it before time runs out.","限时 "+activeDeadline+" 秒，倒计时结束前选出答案。");
-  }else{timer.textContent=lm("untimed");el("message").textContent=lm("learnPrompt");}
+  paintTimer();el("message").textContent="";
  }catch(error){if(run!==generation)return;lock();contentError(error,"Premium content is unavailable. Please check your membership.","会员内容暂不可用，请检查会员状态。")}
- finally{if(run===generation){working=false;renderHints();}}
+ finally{if(run===generation){working=false;renderHints();resumeQuestionClock();}}
 }
 function showNext(correct,timedOut=false){
  if(resultShown||!roundActive)return;
  resultShown=true;
  if(typeof VQPlayer!=="undefined")VQPlayer.answer(correct,timedOut);
- stop();el("question").querySelectorAll("button").forEach(b=>b.disabled=true);
+ stop();paintMode();el("question").querySelectorAll("button").forEach(b=>b.disabled=true);
  const feedback=el("feedback");
  if(timedOut)feedback.append(node("p",copy("Time is up!","时间到！")));
  else feedback.append(node("p",correct?copy("Correct!","回答正确！"):copy("Not quite. Keep going!","还差一点，继续挑战！")));
@@ -250,18 +261,18 @@ function showNext(correct,timedOut=false){
   el("feedback").append(button(copy("Try a new round","再来一轮"),start));
  });feedback.append(next);
 }
-async function submit(selected_index){
+async function submit(selected_index,answerMode=mode){
  if(answered||working||!roundActive)return;
  const run=generation,questionPosition=position;
  answered=true;working=true;stop();
  el("question").querySelectorAll("button").forEach(b=>b.disabled=true);
  try{
-  const elapsed=Math.max(0,Math.min(activeDeadline,activeDeadline-seconds-1));
+  const elapsed=Math.max(0,Math.min(activeDeadline,activeDeadline-seconds));
   const res=await request("answer",{question_id:ids[position],selected_index});
   if(run!==generation||questionPosition!==position||!roundActive)return;
   if(extended()&&(res.locale!==localeCode()||typeof res.explanation!=="string"||!res.explanation.trim()))throw Error("translation_unavailable");
   if(res.is_correct===true){score++;if(hintCount) supportedCorrect++;else independentCorrect++;}
-  if(mode==="challenge"&&tempoPolicy&&tempo)tempo=tempoPolicy.advance(tempo,{correct:res.is_correct===true,timeout:false,elapsed});
+  if(answerMode==="challenge"&&tempoPolicy&&tempo)tempo=tempoPolicy.advance(tempo,{correct:res.is_correct===true,timeout:false,elapsed});
   const detail=extended()?(res.locale===localeCode()?res.explanation:null):(lang==="zh"?res.explanation_zh:res.explanation_en);
   showNext(res.is_correct===true);
   progress();

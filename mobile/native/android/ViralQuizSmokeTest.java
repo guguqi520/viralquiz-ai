@@ -35,7 +35,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 /** Runs against the packaged app in Android, without login, payments or member access.
- * Member-shell status and the explicitly marked lesson age prerequisite are
+ * Member-shell status and explicitly marked public-game prerequisites are
  * synthetic UI fixtures, not live Play provider or entitlement acceptance. */
 @RunWith(AndroidJUnit4.class)
 public class ViralQuizSmokeTest {
@@ -294,19 +294,18 @@ public class ViralQuizSmokeTest {
             "var r=image.getBoundingClientRect(),style=getComputedStyle(image);" +
             "return r.width>=88 && r.height>=88 && style.visibility==='visible' && Number(style.opacity)>0;})()");
         assertEquals("true", evaluate("(function(){var cards=Array.from(document.querySelectorAll('.native-featured-games > .tile'));" +
-            "if(cards.length!==4)return false;" +
+            "if(cards.length!==6)return false;" +
             "var boxes=cards.map(function(card){return card.getBoundingClientRect();});" +
-            "var twoColumns=Math.abs(boxes[0].top-boxes[1].top)<4 && Math.abs(boxes[2].top-boxes[3].top)<4 && " +
-            "Math.abs(boxes[0].left-boxes[2].left)<4 && Math.abs(boxes[1].left-boxes[3].left)<4 && " +
-            "boxes[0].right<=boxes[1].left+1 && boxes[2].top>=boxes[0].bottom-1;" +
-            "return twoColumns && cards.every(function(card,index){var art=card.querySelector('svg.cover'),label=card.querySelector('b');" +
-            "if(!art || !label || !label.textContent.trim())return false;" +
+            "var twoColumns=boxes.every(function(box,i){if(i%2===1)return Math.abs(box.top-boxes[i-1].top)<4 && boxes[i-1].right<=box.left+1;" +
+            "return i===0 || Math.abs(box.left-boxes[i-2].left)<4 && box.top>=boxes[i-2].bottom-1;});" +
+            "return twoColumns && cards.every(function(card,index){var art=card.querySelector('svg.cover'),label=card.querySelector('b'),note=card.querySelector('.tile-subtitle');" +
+            "if(!art || !label || !note || !label.textContent.trim() || !note.textContent.trim() || !note.getClientRects().length)return false;" +
             "var r=boxes[index],a=art.getBoundingClientRect(),style=getComputedStyle(art),range=document.createRange();" +
-            "range.selectNodeContents(label);var lines=Array.from(range.getClientRects());" +
+            "range.selectNodeContents(label);var labels=Array.from(range.getClientRects());range.selectNodeContents(note);var notes=Array.from(range.getClientRects());" +
             "return a.width>=88 && a.height>=40 && a.width/a.height>1.7 && a.width/a.height<2.3 && " +
-            "style.visibility==='visible' && Number(style.opacity)>0 && lines.length>0 && " +
-            "lines.every(function(line){return line.left>=r.left-1 && line.right<=r.right+1 && " +
-            "line.top>=a.bottom-1 && line.bottom<=r.bottom+1;});});})()"));
+            "style.visibility==='visible' && Number(style.opacity)>0 && labels.length>0 && notes.length>0 && " +
+            "labels.concat(notes).every(function(line){return line.left>=r.left-1 && line.right<=r.right+1 && " +
+            "line.top>=a.bottom-1 && line.bottom<=r.bottom+1;}) && Math.min.apply(null,notes.map(x=>x.top))>=Math.max.apply(null,labels.map(x=>x.bottom))-1;});})()"));
     }
 
     private void assertPlanActionContrast() throws Exception {
@@ -505,6 +504,93 @@ public class ViralQuizSmokeTest {
                     view.requestLayout();
                 });
                 awaitVisualFrame();
+            }
+        }
+    }
+
+    private JSONObject puzzleGeometry(String locale, String kind, String phase) throws Exception {
+        JSONObject result = new JSONObject(evaluate("(function(){var errors=[],root=document.querySelector('.puzzle-lab'),width=document.documentElement.clientWidth;" +
+            "if(!root)errors.push('missing-puzzle');if(document.documentElement.scrollWidth>width+1)errors.push('page-overflow');" +
+            "Array.from(root?.querySelectorAll('h2,h3,h4,p,li,button,summary,.puzzle-equation,.puzzle-grid-number')||[]).forEach(function(el){" +
+            "var closed=el.closest('details:not([open])');if(!el.getClientRects().length || (closed&&el!==closed.querySelector(':scope > summary')))return;" +
+            "var r=el.getBoundingClientRect(),name=el.dataset.puzzleAction||el.className||el.tagName;" +
+            "if(r.left < -1 || r.right > width+1)errors.push(name+':outside-viewport');" +
+            "if(el.scrollWidth>el.clientWidth+2)errors.push(name+':clipped-content');" +
+            "if(el.tagName==='BUTTON'&&(r.width<47.5||r.height<47.5))errors.push(name+':small-touch-target');" +
+            "var walk=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),node;while(node=walk.nextNode()){if(!node.textContent.trim())continue;" +
+            "var range=document.createRange();range.selectNodeContents(node);Array.from(range.getClientRects()).forEach(function(t){" +
+            "if(t.left<r.left-2||t.right>r.right+2||t.top<r.top-2||t.bottom>r.bottom+2)errors.push(name+':text-outside-box');});}});" +
+            "return {ok:errors.length===0,errors:errors,width:width,documentWidth:document.documentElement.scrollWidth," +
+            "sessionAbsent:VQNative.session()===null,syntheticPrerequisites:window.__vqPuzzleUiFixture===true};})()"));
+        result.put("locale", locale); result.put("game", kind); result.put("phase", phase); result.put("textZoomPercent", 200);
+        assertTrue("Puzzle reflow " + kind + " / " + locale + " / " + phase + ": " + result, result.getBoolean("ok"));
+        assertTrue(result.getBoolean("sessionAbsent")); assertTrue(result.getBoolean("syntheticPrerequisites"));
+        return result;
+    }
+
+    @Test public void originalPuzzlesReflowAndRespondToTouchesInAllSevenLanguages() throws Exception {
+        // First exercise the shipped account gate for all three continuation routes.
+        for (String kind : new String[]{"rules", "balance", "repair"}) {
+            openPage("index.html", "en", "!!window.VQPuzzleLab && document.querySelectorAll('.native-featured-games>.tile').length===6");
+            String card = "[data-native-game='" + kind + "']";
+            evaluate("document.querySelector(" + JSONObject.quote(card) + ").scrollIntoView({block:'center'});true");
+            awaitVisualFrame(); tapVisible(card);
+            assertEventually("location.pathname==='/member-login.html' && VQNative.session()===null && " +
+                "(function(){var next=new URL(new URLSearchParams(location.search).get('next'),location.origin+'/');" +
+                "return next.origin===location.origin&&next.pathname==='/index.html'&&next.searchParams.get('quiz')==='puzzle-" + kind + "';})()");
+        }
+        openPage("index.html", "en", "!!window.VQPuzzleLab");
+        double originalCssWidth = Double.parseDouble(evaluate("document.documentElement.clientWidth"));
+        AtomicReference<int[]> previous = new AtomicReference<>();
+        JSONArray evidence = new JSONArray();
+        instrumentation.runOnMainSync(() -> {
+            WebView view = activity.getBridge().getWebView();
+            ViewGroup.LayoutParams layout = view.getLayoutParams();
+            previous.set(new int[]{layout.width, view.getSettings().getTextZoom()});
+            layout.width = (int) Math.round(view.getWidth() * 320.0 / originalCssWidth);
+            view.setLayoutParams(layout); view.getSettings().setTextZoom(200); view.requestLayout();
+        });
+        try {
+            assertEventually("Math.abs(document.documentElement.clientWidth-320)<=1.5");
+            for (String locale : LOCALES) {
+                openPage("index.html", locale, "!!window.VQPuzzleLab");
+                // Public, bundled questions only. These ephemeral frontend fixtures
+                // let geometry/touch testing run without an account or provider call.
+                // No fixture is injected by the release app, and no session is saved.
+                assertEquals("true", evaluate("(function(){window.__vqPuzzleUiFixture=true;" +
+                    "window.VQPlayer={require:()=>true,route:id=>'index.html?quiz='+id,begin:()=>{},answer:()=>{},end:()=>{}};" +
+                    "window.VQNativeAge={enabled:true,allowed:()=>true,require:()=>true};return VQNative.session()===null;})()"));
+                for (String kind : new String[]{"rules", "balance", "repair"}) {
+                    evaluate("VQPuzzleLab.start('" + kind + "');true");
+                    assertEventually("mode==='puzzleLab'&&document.body.dataset.nativeScreen==='game'&&!!document.querySelector('[data-puzzle-kind=\"" + kind + "\"]')");
+                    evidence.put(puzzleGeometry(locale, kind, "question"));
+                    evaluate("scrollTo(0,0);true"); capture("puzzle-" + kind + "-" + locale + "-320css-200text-question-ui-fixture.png");
+                    String answer = ".puzzle-lab [data-puzzle-action='answer'][data-puzzle-index='0']";
+                    evaluate("document.querySelector(" + JSONObject.quote(answer) + ").scrollIntoView({block:'center'});true");
+                    awaitVisualFrame(); tapVisible(answer);
+                    assertEventually("!!document.querySelector('#puzzle-feedback-title')&&Array.from(document.querySelectorAll('[data-puzzle-action=answer]')).every(x=>x.disabled)");
+                    evidence.put(puzzleGeometry(locale, kind, "explanation"));
+                    evaluate("document.querySelector('#puzzle-feedback-title').scrollIntoView({block:'start'});true");
+                    capture("puzzle-" + kind + "-" + locale + "-320css-200text-feedback-ui-fixture.png");
+                    String next = "[data-puzzle-action='next']";
+                    evaluate("document.querySelector(" + JSONObject.quote(next) + ").scrollIntoView({block:'center'});true");
+                    awaitVisualFrame(); tapVisible(next);
+                    assertEventually("document.querySelector('.puzzle-progress-label')?.textContent===VQLocale.message('puzzleLab.progress',{current:2,total:5})&&!document.querySelector('#puzzle-feedback-title')");
+                    evaluate("document.querySelector('[data-puzzle-action=home]').scrollIntoView({block:'center'});true");
+                    awaitVisualFrame(); tapVisible("[data-puzzle-action='home']");
+                    assertEventually("mode==='home'&&document.body.dataset.nativeScreen==='home'&&document.querySelectorAll('.native-featured-games>.tile').length===6");
+                }
+            }
+        } finally {
+            instrumentation.runOnMainSync(() -> {
+                WebView view = activity.getBridge().getWebView(); ViewGroup.LayoutParams layout = view.getLayoutParams();
+                layout.width = previous.get()[0]; view.setLayoutParams(layout);
+                view.getSettings().setTextZoom(previous.get()[1]); view.requestLayout();
+            });
+            JSONObject report = new JSONObject(); report.put("cases", evidence); report.put("actualAndroidWebView", true);
+            report.put("syntheticPrerequisites", true); report.put("scope", "Public puzzle rendering and touch only; shipped signed-out route gates checked separately");
+            try (FileOutputStream file = new FileOutputStream(new File(activity.getExternalFilesDir(null), "puzzle-reflow-evidence.json"))) {
+                file.write(report.toString(2).getBytes(java.nio.charset.StandardCharsets.UTF_8));
             }
         }
     }
@@ -782,7 +868,7 @@ public class ViralQuizSmokeTest {
 
         // Moving an existing game button into the image grid must preserve its
         // ordinary touch handler and same-origin sign-in return route.
-        openPage("index.html", "en", "document.querySelectorAll('.native-featured-games > .tile').length===4");
+        openPage("index.html", "en", "document.querySelectorAll('.native-featured-games > .tile').length===6");
         String logicCard = ".native-featured-games > .tile[onclick=\"start('logic')\"]";
         evaluate("document.querySelector(" + JSONObject.quote(logicCard) + ").scrollIntoView({block:'center'});true");
         awaitVisualFrame();
@@ -796,18 +882,15 @@ public class ViralQuizSmokeTest {
         assertEventually("location.pathname==='/index.html' && document.body.dataset.nativeScreen==='home' && " +
             "!!document.querySelector('details.native-all-games > summary')");
 
-        // Nested categories must remain usable when the compact More entry is
-        // opened; opening a child must not close its own parent accordion.
+        // One disclosure exposes every remaining category without another tap.
         String moreGames = "details.native-all-games > summary";
         evaluate("document.querySelector(" + JSONObject.quote(moreGames) + ").scrollIntoView({block:'center'});true");
         awaitVisualFrame();
         tapVisible(moreGames);
-        assertEventually("document.querySelector('details.native-all-games').open");
-        evaluate("document.querySelector('#think-games > summary').scrollIntoView({block:'center'});true");
-        awaitVisualFrame();
-        tapVisible("#think-games > summary");
-        assertEventually("document.querySelector('details.native-all-games').open && document.querySelector('#think-games').open && " +
-            "document.querySelector('#think-games .tile').getClientRects().length>0");
+        assertEventually("document.querySelector('details.native-all-games').open && " +
+            "document.querySelectorAll('.native-more-games > details').length===0 && " +
+            "document.querySelectorAll('.native-game-category .tile').length>0 && " +
+            "Array.from(document.querySelectorAll('.native-game-category .tile')).every(x=>x.getClientRects().length>0)");
         capture("home-more-games-en.png");
         evaluate("document.querySelector(" + JSONObject.quote(moreGames) + ").scrollIntoView({block:'center'});true");
         awaitVisualFrame();

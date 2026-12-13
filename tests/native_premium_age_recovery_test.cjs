@@ -50,6 +50,7 @@ for(const chosen of [0,1])test('a discarded grade locks original choice '+chosen
  const original=options(f)[chosen],other=options(f)[chosen===0?1:0];original.onclick();await tick();assert.equal(f.held.length,1);
  f.restrict();f.release();await tick();
  assert.equal(f.reported.length,0);assert.ok(options(f).every(b=>b.disabled));assert.match(text(f.byId('feedback')),/answerPaused/);
+ f.byId('mode-learn').click();assert.equal(f.intervals.size,0,'Changing mode never reopens an interrupted answer');
  other.onclick();await tick();assert.equal(f.calls.filter(x=>x.action==='answer').length,1,'A different answer stays locked');
  const retry=f.byId('feedback').querySelector('button');assert.equal(retry.textContent,'retryAnswer');retry.onclick();await tick();assert.equal(f.calls.filter(x=>x.action==='answer').length,1,'No grade read while age restricted');
  f.allow();await tick();assert.equal(f.calls.filter(x=>x.action==='answer').length,1,'Age success alone never resubmits the answer');assert.equal(f.intervals.size,0,'Pending answer does not resume a timeout');
@@ -57,6 +58,10 @@ for(const chosen of [0,1])test('a discarded grade locks original choice '+chosen
  assert.deepEqual(f.calls.filter(x=>x.action==='answer').map(x=>x.selected_index),[chosen,chosen]);assert.equal(f.reported.length,1);
  assert.match(text(f.byId('progress')),new RegExp('Score '+(chosen===0?1:0)));
  retry.onclick();other.onclick();await tick();assert.equal(f.calls.filter(x=>x.action==='answer').length,2);assert.equal(f.reported.length,1);
+ f.byId('feedback').querySelector('button').click();await tick();
+ assert.equal(f.intervals.size,0,'The next question follows the selected Learn mode');
+ f.byId('mode-challenge').click();
+ assert.match(f.byId('question').children[0].textContent,new RegExp(chosen===0?'35':'55'),'Same-choice recovery keeps the original timed answer context');
 });
 test('account replacement prevents the old selected answer from being queried or scored for the new identity',async()=>{
  const f=fixture();await tick();options(f)[0].onclick();await tick();f.switchAccount();f.release();await tick();

@@ -24,6 +24,7 @@ PUBLIC_TEXT.add('password-reset.html')
 PUBLIC_TEXT.add('community.html')
 REMOVED_ADULT_MEDIA = {'consent.mp4', 'stress.mp4', 'consent-en.vtt', 'consent-zh.vtt',
                        'stress-en.vtt', 'stress-zh.vtt'}
+RETIRED_VIDEO_ASSETS = {"voice.js", "orbit.mp4", "orbit-en.vtt", "orbit-zh.vtt", "ai-orbit.mp3"}
 PRIVATE_18_ASSETS = {'adult.js', 'adult-bank.js', 'adult-art.js', 'adult.css',
                      'adult-questions.json', 'adult-sources.json'}
 VERIFY_FILES = {'general-live-plans.js', 'member-login.html', 'premium-library.html', 'robots.txt', 'sitemap.xml', 'premium-billing-terms.html', 'live-first-money-pilot.html', 'live-first-money-pilot.js', 'manifest.webmanifest', 'service-worker.js', 'app-icon.svg', 'brand-mark-192.png', 'app-icon-192.png', 'app-icon-512.png', 'offline.html', 'general-test-console.html', 'general-test-console.js', 'general-three-day-test-checkout.js', 'general-subscription-test-checkout.js', 'general-sandbox-sample.js', 'plans.html', 'general-plans.json', 'premium-test.html', 'premium-test.js', 'premium-preview.html', 'premium-curriculum.html', 'ads.txt','monetization.js', 'monetization-config.json', 'privacy.html', 'sponsor.html', 'about.html', 'contact.html', 'social.js', 'share-daily.html', 'share-logic.html', 'share-trivia.html', 'share-visual.html', 'index.html', 'free-library.html', 'ai.js', 'daily.js', 'adult.js', 'adult.css', 'adult-bank.js', 'member-login.js', 'premium-library.js', 'premium-adaptive-clock.js', 'premium-editor.html', 'premium-editor.js',
@@ -33,6 +34,7 @@ VERIFY_FILES.update({'i18n.js', 'i18n-core.js', 'i18n-pages.js', 'locale.css', '
 VERIFY_FILES.update({'account-deletion.html', 'i18n-account.js', 'account-deletion.js'})
 VERIFY_FILES.update({'password-reset.html', 'password-reset.css', 'password-reset.js', 'i18n-password.js'})
 VERIFY_FILES.add('i18n-age.js')
+VERIFY_FILES.update({'puzzle-lab.js', 'puzzle-lab-copy.js', 'puzzle-lab.css', 'home-puzzle-discovery.js', 'video.js'})
 VERIFY_FILES.update({'training.css', 'training.js', 'training-api.js', 'training-copy.js',
                      'training-content.js', 'premium-learning-copy.js'})
 VERIFY_FILES.update({'premium-value-copy.js', 'premium-value.css'})
@@ -45,7 +47,7 @@ def digest(data: bytes) -> str:
 
 def public_file(path: Path) -> bool:
     return (not path.name.startswith('.') and path.name not in REMOVED_ADULT_MEDIA
-            and path.name not in PRIVATE_18_ASSETS
+            and path.name not in PRIVATE_18_ASSETS and path.name not in RETIRED_VIDEO_ASSETS
             and (path.suffix.lower() in ASSET_SUFFIXES or path.name in PUBLIC_JSON
                  or path.name in PUBLIC_TEXT))
 

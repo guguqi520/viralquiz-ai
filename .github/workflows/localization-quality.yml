@@ -45,6 +45,8 @@ jobs:
         run: node --test tests/premium_locale_route_test.mjs
       - name: Verify complete localized questions and answer rules
         run: node tests/localized_questions_test.cjs
+      - name: Verify first supported device preference and saved language precedence
+        run: node --test tests/locale_selection_test.cjs
       - name: Verify rendered language consistency and persistent selection
         run: node tests/locale_surface_test.cjs
       - name: Verify hosted payment language and unchanged account ownership
