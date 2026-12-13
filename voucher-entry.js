@@ -19,7 +19,9 @@
   };
   input.addEventListener?.('input',()=>notice(''));
   root.addEventListener?.('pagehide',()=>{input.value='';notice('');});
-  if(root.location?.hash==='#redeem-code')box.open=true;
+  function openFromHash(){if(root.location?.hash==='#redeem-code')box.open=true;}
+  root.addEventListener?.('hashchange',openFromHash);
+  openFromHash();
   return Object.freeze({value,notice,disable:busy=>{input.disabled=busy===true;if(copy)copy.disabled=busy===true;}});
  }
  const api=Object.freeze({normalize,message,mount});root.VQVoucher=api;
