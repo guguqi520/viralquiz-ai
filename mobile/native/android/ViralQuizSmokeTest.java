@@ -4,22 +4,32 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import android.app.Instrumentation;
 import android.app.LocaleManager;
+import android.app.UiModeManager;
 import android.content.Intent;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.Resources;
+import android.content.res.Configuration;
 import android.graphics.Bitmap;
+import android.graphics.Color;
+import android.graphics.Rect;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.LocaleList;
 import android.os.SystemClock;
 import android.view.InputDevice;
+import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.PixelCopy;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.inspector.WindowInspector;
 import android.webkit.WebView;
+import android.widget.ListView;
+import android.widget.TextView;
+import android.util.TypedValue;
+import androidx.core.graphics.ColorUtils;
 import androidx.core.view.WindowCompat;
 import androidx.test.platform.app.InstrumentationRegistry;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -480,6 +490,149 @@ public class ViralQuizSmokeTest {
             instrumentation.sendPointerSync(up);
         } finally { down.recycle(); up.recycle(); }
         instrumentation.waitForIdleSync();
+    }
+
+    private ListView selectList(View view) {
+        if (!view.isShown()) return null;
+        if (view instanceof ListView) return (ListView) view;
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                ListView found = selectList(group.getChildAt(i));
+                if (found != null) return found;
+            }
+        }
+        return null;
+    }
+
+    private ListView nativeSelectList() {
+        AtomicReference<ListView> found = new AtomicReference<>();
+        instrumentation.runOnMainSync(() -> {
+            for (View root : WindowInspector.getGlobalWindowViews()) {
+                if (root != activity.getWindow().getDecorView()) {
+                    ListView list = selectList(root);
+                    if (list != null) { found.set(list); break; }
+                }
+            }
+        });
+        return found.get();
+    }
+
+    private void inspectNativeSelectPopup(String selector, String name, JSONArray cases) throws Exception {
+        String quoted = JSONObject.quote(selector);
+        String before = evaluate("[location.href,VQLocale.getPreference(),document.querySelector(" + quoted + ").value]");
+        JSONArray labels = new JSONArray(evaluate("Array.from(document.querySelector(" + quoted + ").options,o=>o.textContent)"));
+        JSONObject result = new JSONObject().put("control", selector).put("screenshot", name);
+        cases.put(result);
+        evaluate("document.querySelector(" + quoted + ").scrollIntoView({behavior:'instant',block:'center'});true");
+        awaitVisualFrame();
+        tapVisible(selector);
+        long deadline = SystemClock.elapsedRealtime() + 10000;
+        ListView list;
+        while ((list = nativeSelectList()) == null && SystemClock.elapsedRealtime() < deadline) Thread.sleep(50);
+        assertTrue("Touch did not open the native select list: " + selector, list != null);
+        instrumentation.waitForIdleSync();
+        Thread.sleep(250); // Let the platform dialog's opening animation finish.
+        Bitmap display = instrumentation.getUiAutomation().takeScreenshot();
+        assertTrue("Native popup display screenshot unavailable", display != null);
+        if (display.getConfig() == Bitmap.Config.HARDWARE) {
+            Bitmap readable = display.copy(Bitmap.Config.ARGB_8888, false);
+            display.recycle(); display = readable;
+        }
+        final Bitmap pixels = display;
+        final ListView actualList = list;
+        try {
+            // Main-window PixelCopy omits this separate framework dialog window.
+            try (FileOutputStream file = new FileOutputStream(new File(activity.getExternalFilesDir(null), name))) {
+                assertTrue(display.compress(Bitmap.CompressFormat.PNG, 100, file));
+            }
+            AtomicReference<Throwable> failure = new AtomicReference<>();
+            instrumentation.runOnMainSync(() -> {
+                try {
+                    assertEquals("Native option count", labels.length(), actualList.getCount());
+                    assertTrue("Native list must display options", actualList.getChildCount() > 1);
+                    JSONArray rows = new JSONArray(); result.put("rows", rows);
+                    for (int i = 0; i < actualList.getChildCount(); i++) {
+                        View child = actualList.getChildAt(i);
+                        assertTrue("Native option is a text control", child instanceof TextView);
+                        TextView row = (TextView) child;
+                        Rect visible = new Rect(); assertTrue(row.getLocalVisibleRect(visible));
+                        int[] screen = new int[2]; row.getLocationOnScreen(screen);
+                        float density = row.getResources().getDisplayMetrics().density;
+                        float expectedText = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 16,
+                            row.getResources().getDisplayMetrics());
+                        int x = screen[0] + visible.centerX();
+                        int y = screen[1] + visible.top + Math.min(visible.height() / 4, Math.max(1, Math.round(3 * density)));
+                        assertTrue("Native row sample must be inside the display", x >= 0 && x < pixels.getWidth() && y >= 0 && y < pixels.getHeight());
+                        int background = pixels.getPixel(x, y);
+                        TypedValue surface = new TypedValue();
+                        assertTrue(row.getContext().getTheme().resolveAttribute(android.R.attr.colorBackground, surface, true));
+                        JSONObject evidence = new JSONObject().put("text", row.getText().toString())
+                            .put("textPixels", row.getTextSize()).put("expected16spPixels", expectedText)
+                            .put("rowHeightDp", row.getHeight() / density)
+                            .put("foreground", String.format(Locale.ROOT, "#%08x", row.getCurrentTextColor()))
+                            .put("sampledBackground", String.format(Locale.ROOT, "#%08x", background));
+                        rows.put(evidence);
+                        assertEquals(labels.getString(actualList.getFirstVisiblePosition() + i), row.getText().toString());
+                        assertEquals("Native row must retain scaled 16sp text: " + evidence, expectedText, row.getTextSize(), 1f);
+                        assertTrue("Native row touch height: " + evidence, row.getHeight() / density >= 47.5f);
+                        assertEquals("Dialog must use the app navy surface", Color.rgb(18, 28, 46), surface.data);
+                        assertTrue("Native popup must render dark navy: " + evidence,
+                            ColorUtils.calculateLuminance(background) < 0.12 && Color.blue(background) > Color.red(background));
+                        assertTrue("Native popup text contrast: " + evidence,
+                            ColorUtils.calculateContrast(row.getCurrentTextColor(), background) >= 4.5);
+                    }
+                } catch (Throwable error) { failure.set(error); }
+            });
+            if (failure.get() != null) throw new AssertionError("Native popup inspection " + selector + ": " + result, failure.get());
+        } finally {
+            display.recycle();
+            instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK);
+        }
+        deadline = SystemClock.elapsedRealtime() + 10000;
+        while (nativeSelectList() != null && SystemClock.elapsedRealtime() < deadline) Thread.sleep(50);
+        assertTrue("Back must dismiss the native menu", nativeSelectList() == null);
+        assertEquals("Dismissing must not change the value, locale preference or page", before,
+            evaluate("[location.href,VQLocale.getPreference(),document.querySelector(" + quoted + ").value]"));
+        result.put("dismissedWithoutChange", true);
+    }
+
+    private void setSystemNightMode(UiModeManager manager, int mode) {
+        instrumentation.getUiAutomation().adoptShellPermissionIdentity("android.permission.MODIFY_DAY_NIGHT_MODE");
+        try { manager.setNightMode(mode); }
+        finally { instrumentation.getUiAutomation().dropShellPermissionIdentity(); }
+    }
+
+    private void inspectSelectPopupsWithLightSystemTheme() throws Exception {
+        UiModeManager manager = instrumentation.getTargetContext().getSystemService(UiModeManager.class);
+        int originalMode = manager.getNightMode();
+        float originalFontScale = Resources.getSystem().getConfiguration().fontScale;
+        JSONArray cases = new JSONArray();
+        JSONObject report = new JSONObject().put("cases", cases).put("originalNightMode", originalMode)
+            .put("fontScale", originalFontScale).put("actualNativePopups", true);
+        try {
+            setSystemNightMode(manager, UiModeManager.MODE_NIGHT_NO);
+            restartLocaleActivity();
+            assertEquals(UiModeManager.MODE_NIGHT_NO, manager.getNightMode());
+            assertEquals(Configuration.UI_MODE_NIGHT_NO,
+                Resources.getSystem().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK);
+            report.put("systemTheme", "light");
+            openPage("index.html", "zh-CN", "!!document.querySelector('select[data-locale-selector]')");
+            inspectNativeSelectPopup("select[data-locale-selector]", "native-language-popup-light-zh-CN.png", cases);
+            openPage("member-login.html", "zh-CN", "!!document.querySelector('#login-age-band') && document.querySelector('#login-age-band').getClientRects().length>0");
+            inspectNativeSelectPopup("#login-age-band", "native-age-popup-light-zh-CN.png", cases);
+            assertEquals("true", evaluate("VQNative.session()===null && document.querySelector('#email').value==='' && document.querySelector('#login-age-band').value===''") );
+            assertEquals(originalFontScale, Resources.getSystem().getConfiguration().fontScale, 0f);
+            report.put("passed", true);
+        } finally {
+            setSystemNightMode(manager, originalMode);
+            restartLocaleActivity();
+            assertEquals("Restore the original system night-mode setting", originalMode, manager.getNightMode());
+            report.put("originalNightModeRestored", true);
+            try (FileOutputStream file = new FileOutputStream(new File(activity.getExternalFilesDir(null), "native-select-popup-evidence.json"))) {
+                file.write(report.toString(2).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            }
+        }
     }
 
     private void memberPresentationFixture(String status) throws Exception {
@@ -1050,6 +1203,7 @@ public class ViralQuizSmokeTest {
     }
 
     @Test public void packagedAccountDeletionAndPlansRenderAllTenLanguages() throws Exception {
+        inspectSelectPopupsWithLightSystemTheme();
         for (String locale : LOCALES) {
             openPage("member-login.html", locale,
                 "!!document.querySelector('#email') && !!document.querySelector('.native-password-toggle')");

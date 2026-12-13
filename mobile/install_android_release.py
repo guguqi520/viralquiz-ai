@@ -89,13 +89,34 @@ if (vqSignRelease == 'true') {
 
 STYLES = """<?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
+  <style name="AppTheme" parent="Theme.AppCompat.NoActionBar">
     <item name="colorPrimary">#17213b</item>
     <item name="colorPrimaryDark">#0a0e1a</item>
     <item name="colorAccent">#c6ff6b</item>
     <item name="android:windowLightStatusBar">false</item>
     <item name="android:windowLightNavigationBar">false</item>
     <item name="android:windowBackground">#0a0e1a</item>
+    <!-- WebView's phone select popup uses framework AlertDialog, not AppCompat. -->
+    <item name="android:alertDialogTheme">@style/ViralQuiz.SelectDialog</item>
+  </style>
+  <style name="ViralQuiz.SelectDialog" parent="android:style/Theme.Material.Dialog.Alert">
+    <item name="android:colorBackground">#121c2e</item>
+    <item name="android:colorBackgroundFloating">#121c2e</item>
+    <item name="android:windowBackground">@drawable/vq_select_dialog_background</item>
+    <item name="android:colorAccent">#c6ff6b</item>
+    <item name="android:textColorPrimary">#f4f7ff</item>
+    <item name="android:textColorSecondary">#bac7db</item>
+    <item name="android:textColorAlertDialogListItem">#f4f7ff</item>
+    <!-- Framework single-choice rows use Medium; other list layouts use ListItem. -->
+    <item name="android:textAppearanceMedium">@style/ViralQuiz.SelectText</item>
+    <item name="android:textAppearanceListItem">@style/ViralQuiz.SelectText</item>
+    <item name="android:textAppearanceListItemSmall">@style/ViralQuiz.SelectText</item>
+    <item name="android:listPreferredItemHeight">48dp</item>
+    <item name="android:listPreferredItemHeightSmall">48dp</item>
+  </style>
+  <style name="ViralQuiz.SelectText" parent="android:style/TextAppearance.Material.Body1">
+    <!-- sp preserves Android's user font scaling; row height remains a minimum. -->
+    <item name="android:textSize">16sp</item>
   </style>
   <style name="AppTheme.NoActionBar" parent="AppTheme">
     <item name="windowActionBar">false</item>
@@ -200,6 +221,13 @@ def apply(android: Path) -> dict:
     (res / "mipmap-anydpi-v26/ic_launcher.xml").write_text(ICON)
     (res / "mipmap-anydpi-v26/ic_launcher_round.xml").write_text(ICON)
     (res / "values/styles.xml").write_text(STYLES)
+    (res / "drawable/vq_select_dialog_background.xml").write_text('''<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+  <solid android:color="#121c2e" />
+  <corners android:radius="18dp" />
+  <stroke android:width="1dp" android:color="#35425d" />
+</shape>
+''')
     (res / "xml/vq_data_extraction_rules.xml").write_text('''<?xml version="1.0" encoding="utf-8"?>
 <data-extraction-rules>
   <cloud-backup disableIfNoEncryptionCapabilities="true">
