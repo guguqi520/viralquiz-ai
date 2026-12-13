@@ -66,6 +66,7 @@ const catalog={
  }
 };
 const redeem={en:"Redeem code","zh-CN":"兑换码",es:"Canjear código","pt-BR":"Resgatar código",ja:"コードを利用",de:"Code einlösen",fr:"Utiliser un code"};
+const emailShort={en:"A draft for you to send.","zh-CN":"打开草稿，由你发送。",es:"Abre un borrador que tú envías.","pt-BR":"Abre um rascunho para você enviar.",ja:"下書きを開きます。送信はご自身で。",de:"Den Entwurf sendest du selbst.",fr:"À vous d’envoyer le brouillon."};
 const privacy={
  en:{privacyTitle:"Feedback and support",privacyBody:"When you submit feedback, we store the topic, your optional message and reply email, any question reference, the language, game mode, platform and app version. Authorized administrators can read this private inbox to investigate and respond. Feedback is stored separately from aggregate gameplay records and does not subscribe you to marketing emails. This form sends no sign-in session.",privacyUpdated:"Last updated: 13 December 2026."},
  "zh-CN":{privacyTitle:"反馈与支持",privacyBody:"提交反馈时，我们会保存主题、你选填的说明和回复邮箱、题目编号（如有）、语言、玩法、平台及应用版本。授权管理者可查看这些私密反馈，以便调查和处理。反馈与游戏汇总记录分开保存，不会自动订阅推广邮件。此表单不发送登录会话。",privacyUpdated:"最后更新：2026年12月13日。"},
@@ -75,7 +76,7 @@ const privacy={
  de:{privacyTitle:"Feedback und Support",privacyBody:"Bei einer Rückmeldung speichern wir das Thema, die freiwillige Nachricht und Antwortadresse, eine vorhandene Fragenreferenz, Sprache, Spielmodus, Plattform und App-Version. Berechtigte Administratoren können dieses private Postfach zur Prüfung und Bearbeitung lesen. Rückmeldungen werden getrennt von zusammengefassten Spieldaten gespeichert und abonnieren keine Werbe-E-Mails. Dieses Formular sendet keine Anmeldesitzung.",privacyUpdated:"Zuletzt aktualisiert: 13. Dezember 2026."},
  fr:{privacyTitle:"Commentaires et assistance",privacyBody:"Lors d’un envoi, nous enregistrons le sujet, le message et l’e-mail facultatifs, la référence de question éventuelle, la langue, le mode de jeu, la plateforme et la version de l’application. Les administrateurs autorisés peuvent lire cette boîte privée pour examiner les demandes et y répondre. Les commentaires sont séparés des données de jeu agrégées et ne vous inscrivent pas aux e-mails promotionnels. Ce formulaire n’envoie aucune session de connexion.",privacyUpdated:"Dernière mise à jour : 13 décembre 2026."}
 };
-for(const code of Object.keys(catalog))Object.assign(catalog[code],privacy[code],{redeemCode:redeem[code]});
+for(const code of Object.keys(catalog))Object.assign(catalog[code],privacy[code],{redeemCode:redeem[code],emailShort:emailShort[code]});
 root.VQLocale?.register("questionFeedback",catalog);
 root.VQQuestionFeedbackCopy=Object.freeze({catalog,message(key,locale,vars={}){
  const text=catalog[locale]?.[key]??catalog.en[key]??"";
