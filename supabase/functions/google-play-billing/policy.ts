@@ -1,6 +1,6 @@
 // Google Play receipt policy. No network, credentials, database or client grants.
 export const PACKAGE = "com.playviralquiz.mobile";
-export const PRODUCTS = Object.freeze({monthly:"general_premium_monthly_google",annual:"general_premium_annual_google",three_day:"general_pass_3d_google"});
+export const PRODUCTS = Object.freeze({monthly:"general_premium_monthly_google",annual:"general_premium_annual_google",three_day:"general_pass_3d_google",remove_ads:"general_remove_ads_google"});
 export const UUID = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 // Provider tokens are opaque and can contain ':' and base64 punctuation.
 // They are length-bounded, never interpreted as URLs, and always URL-encoded.
@@ -10,12 +10,13 @@ export const ORIGINS = new Set(["https://localhost","https://playviralquiz.com"]
 const ID = /^[a-z][a-z0-9-]{0,62}$/;
 const ORDER = /^GPA\.[A-Za-z0-9.-]{5,128}$/;
 export const object = (v:unknown):v is Record<string,any> => v!==null&&typeof v==="object"&&!Array.isArray(v);
-export type Catalog = {monthly:{productId:string;basePlanId:string};annual:{productId:string;basePlanId:string};three_day:{productId:string;purchaseOptionId:string}};
+export type Catalog = {monthly:{productId:string;basePlanId:string};annual:{productId:string;basePlanId:string};three_day:{productId:string;purchaseOptionId:string};remove_ads?:{productId:string;purchaseOptionId:string}};
 export type Receipt = {decision:"verified"|"pending"|"revoked"|"denied";reason:string;productId:string;environment:"production"|"test";observedAt:string;orderId?:string;periodStart?:string;periodEnd?:string;acknowledged?:boolean;autoRenew?:boolean;linkedPurchaseToken?:string};
 export function catalogFrom(value:unknown):Catalog|null {
- if(!object(value)||Object.keys(value).sort().join()!=="annual,monthly,three_day")return null;
+ if(!object(value)||!["annual,monthly,three_day","annual,monthly,remove_ads,three_day"].includes(Object.keys(value).sort().join()))return null;
  for(const [plan,id] of Object.entries(PRODUCTS)){
-  const p=value[plan],field=plan==="three_day"?"purchaseOptionId":"basePlanId";
+  if(plan==="remove_ads"&&!Object.hasOwn(value,plan))continue;
+  const p=value[plan],field=plan==="three_day"||plan==="remove_ads"?"purchaseOptionId":"basePlanId";
   if(!object(p)||Object.keys(p).sort().join()!==[field,"productId"].sort().join()||p.productId!==id||typeof p[field]!=="string"||!ID.test(p[field]))return null;
  }
  return value as Catalog;
@@ -35,7 +36,7 @@ function bindingEqual(actual:unknown,expected:string):boolean {
 // acknowledged. Never infer this identity from the app's request or a raw token.
 export function providerAccount(body:unknown,productId:string):{binding:string;restoreOnAcknowledgement:boolean;expiredPurchaseToken?:string}|null {
  if(!object(body)||!planFor(productId))return null;
- if(productId===PRODUCTS.three_day){const binding=body.obfuscatedExternalAccountId;return typeof binding==="string"&&HASH.test(binding)?{binding,restoreOnAcknowledgement:false}:null;}
+ if(productId===PRODUCTS.three_day||productId===PRODUCTS.remove_ads){const binding=body.obfuscatedExternalAccountId;return typeof binding==="string"&&HASH.test(binding)?{binding,restoreOnAcknowledgement:false}:null;}
  if(body.externalAccountIdentifiers!=null&&!object(body.externalAccountIdentifiers))return null;
  const direct=body.externalAccountIdentifiers?.obfuscatedExternalAccountId;
  if(object(body.externalAccountIdentifiers)&&Object.hasOwn(body.externalAccountIdentifiers,"obfuscatedExternalAccountId")&&(typeof direct!=="string"||!HASH.test(direct)))return null;
@@ -57,19 +58,22 @@ export function assessReceipt(body:unknown,productId:string,expectedAccount:stri
  if(!account||!bindingEqual(account.binding,expectedAccount))return result("denied","account_binding_mismatch");
  const acknowledged=b.acknowledgementState==="ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED";
  if(!["ACKNOWLEDGEMENT_STATE_PENDING","ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED"].includes(b.acknowledgementState))return result("denied","unknown_acknowledgement_state");
- if(plan==="three_day"){
+ if(plan==="three_day"||plan==="remove_ads"){
+  const oneTimeCatalog=catalog[plan];
+  if(!oneTimeCatalog)return result("denied","unapproved_one_time_product");
   const state=b.purchaseStateContext?.purchaseState;
   if(!Array.isArray(b.productLineItem)||b.productLineItem.length!==1)return result("denied","malformed_pass");
   const item=b.productLineItem[0],offer=item?.productOfferDetails;
-  if(item?.productId!==productId||!object(offer)||offer.purchaseOptionId!==catalog.three_day.purchaseOptionId||offer.offerId!=null||offer.rentOfferDetails!=null||offer.preorderOfferDetails!=null||offer.quantity!==1)return result("denied","unapproved_pass_offer_or_refund");
+  if(item?.productId!==productId||!object(offer)||offer.purchaseOptionId!==oneTimeCatalog.purchaseOptionId||offer.offerId!=null||offer.rentOfferDetails!=null||offer.preorderOfferDetails!=null||offer.quantity!==1)return result("denied","unapproved_pass_offer_or_refund");
   if(state==="PENDING")return result("pending","payment_pending");
   if(state==="CANCELLED")return result("revoked","payment_cancelled",{orderId:typeof b.orderId==="string"&&ORDER.test(b.orderId)?b.orderId:undefined});
   if(state!=="PURCHASED")return result("denied","malformed_pass");
-  if(item?.productId!==productId||!object(offer)||offer.purchaseOptionId!==catalog.three_day.purchaseOptionId||offer.offerId!=null||offer.rentOfferDetails!=null||offer.preorderOfferDetails!=null||offer.quantity!==1||![0,1].includes(offer.refundableQuantity)||offer.consumptionState!=="CONSUMPTION_STATE_YET_TO_BE_CONSUMED")return result("denied","unapproved_pass_offer_or_refund");
+  if(item?.productId!==productId||!object(offer)||offer.purchaseOptionId!==oneTimeCatalog.purchaseOptionId||offer.offerId!=null||offer.rentOfferDetails!=null||offer.preorderOfferDetails!=null||offer.quantity!==1||![0,1].includes(offer.refundableQuantity)||offer.consumptionState!=="CONSUMPTION_STATE_YET_TO_BE_CONSUMED")return result("denied","unapproved_pass_offer_or_refund");
   if(typeof b.orderId!=="string"||!ORDER.test(b.orderId))return result("denied","missing_order");
-  if(offer.refundableQuantity===0)return result("revoked","pass_refunded",{orderId:b.orderId});
+  if(offer.refundableQuantity===0)return result("revoked",plan==="remove_ads"?"purchase_refunded":"pass_refunded",{orderId:b.orderId});
   const start=instant(b.purchaseCompletionTime),end=start+72*3600000;
   if(!Number.isFinite(start)||start>now)return result("denied","invalid_purchase_time");
+  if(plan==="remove_ads")return result("verified","paid",{orderId:b.orderId,periodStart:new Date(start).toISOString(),acknowledged,autoRenew:false});
   if(end<=now)return result("revoked","period_expired",{orderId:b.orderId});
   return result("verified","paid",{orderId:b.orderId,periodStart:new Date(start).toISOString(),periodEnd:new Date(end).toISOString(),acknowledged,autoRenew:false});
  }

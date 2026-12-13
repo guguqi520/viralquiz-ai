@@ -27,8 +27,14 @@ AGE_REGISTRATION='registerPlugin(ViralQuizAgeSignalsPlugin.class);'
 REMINDER_REGISTRATION='registerPlugin(ViralQuizRemindersPlugin.class);'
 LOCALE_REGISTRATION='registerPlugin(ViralQuizLocalePlugin.class);'
 UPDATE_REGISTRATION='registerPlugin(ViralQuizUpdatesPlugin.class);'
-REGISTRATIONS=(REGISTRATION, SESSION_REGISTRATION, AGE_REGISTRATION, REMINDER_REGISTRATION, LOCALE_REGISTRATION, UPDATE_REGISTRATION)
-SOURCES=(JAVA, SESSION_JAVA, SESSION_STORE, AGE_PLUGIN, AGE_FLOW, LOCALE_JAVA)+REMINDER_SOURCES+UPDATE_SOURCES
+ADS_REGISTRATION='registerPlugin(ViralQuizAdsPlugin.class);'
+SHARE_REGISTRATION='registerPlugin(ViralQuizSharePlugin.class);'
+REGISTRATIONS=(REGISTRATION, SESSION_REGISTRATION, AGE_REGISTRATION, REMINDER_REGISTRATION, LOCALE_REGISTRATION, UPDATE_REGISTRATION, ADS_REGISTRATION, SHARE_REGISTRATION)
+ADS_SHARE_SOURCES=tuple(ROOT/"native/android"/name for name in (
+    "ViralQuizNativeOrigin.java", "ViralQuizAdsPolicy.java", "ViralQuizAdsDriver.java",
+    "ViralQuizAdsPlugin.java", "ViralQuizGmaAdsDriver.java", "ViralQuizShareImagePolicy.java",
+    "ViralQuizShareProvider.java", "ViralQuizSharePlugin.java"))
+SOURCES=(JAVA, SESSION_JAVA, SESSION_STORE, AGE_PLUGIN, AGE_FLOW, LOCALE_JAVA)+REMINDER_SOURCES+UPDATE_SOURCES+ADS_SHARE_SOURCES
 
 def apply(android:Path):
     android=android.resolve()
@@ -76,6 +82,8 @@ def apply(android:Path):
     registerPlugin(ViralQuizRemindersPlugin.class);
     registerPlugin(ViralQuizLocalePlugin.class);
     registerPlugin(ViralQuizUpdatesPlugin.class);
+    registerPlugin(ViralQuizAdsPlugin.class);
+    registerPlugin(ViralQuizSharePlugin.class);
     super.onCreate(savedInstanceState);
   }
 """)

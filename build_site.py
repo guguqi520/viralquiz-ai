@@ -35,6 +35,7 @@ VERIFY_FILES.update({'localized-content-new-locales.js', 'i18n-new-locales.js', 
 VERIFY_FILES.update({'account-deletion.html', 'i18n-account.js', 'account-deletion.js'})
 VERIFY_FILES.update({'password-reset.html', 'password-reset.css', 'password-reset.js', 'i18n-password.js'})
 VERIFY_FILES.add('i18n-age.js')
+VERIFY_FILES.update({'achievement-share.js','achievement-share.css'})
 VERIFY_FILES.update({'puzzle-lab.js', 'puzzle-lab-copy.js', 'puzzle-lab.css', 'home-puzzle-discovery.js', 'video.js'})
 VERIFY_FILES.update({'training.css', 'training.js', 'training-api.js', 'training-copy.js',
                      'training-content.js', 'premium-learning-copy.js'})

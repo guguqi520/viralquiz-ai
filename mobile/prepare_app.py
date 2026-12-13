@@ -92,10 +92,15 @@ def inject_native_shell(source: str, filename: str) -> str:
         raise RuntimeError("Native shell body anchor changed: " + filename)
     source = replace_once(source, '</head>', '<script src="native-shell-copy.js"></script>'
                           '<script src="native-update-copy.js"></script>'
-                          '<link rel="stylesheet" href="native-updates.css"></head>', filename+' shell copy')
+                          '<link rel="stylesheet" href="native-updates.css">'
+                          '<link rel="stylesheet" href="native-ad-offer.css">'
+                          '<script src="native-ad-copy.js"></script>'
+                          '<script src="native-ad-policy.js"></script></head>', filename+' shell copy')
     source = replace_once(source, '<script defer src="native-runtime.js"></script>',
                           '<script defer src="native-runtime.js"></script>'
-                          '<script defer src="native-member-state.js"></script>', filename+' member state')
+                          '<script defer src="native-member-state.js"></script>'
+                          '<script defer src="native-ad-offer.js"></script>'
+                          '<script defer src="native-ad-experience.js"></script>', filename+' member state')
     return replace_once(source, '</body>', '<script defer src="native-shell.js"></script>'
                         '<script defer src="native-updates.js"></script></body>', filename+' shell runtime')
 
@@ -167,7 +172,7 @@ def prepare(destination: Path | None = None, *, native_shell: bool = True) -> di
     for filename in ("native-app.css", "native-plans.css", "native-messages.js", "native-privacy.js", "native-billing.js", "native-runtime.js", "native-plans.js", "native-login.js", "native-membership.js", "native-public-data.js", "native-session.js", "native-reminders.js", "native-locale.js", "native-age.css", "native-age-copy.js", "native-age-signals.js"):
         shutil.copy2(NATIVE/filename, destination/filename)
     if native_shell:
-        for filename in ("native-shell-copy.js", "native-member-state.js", "native-shell.js", "native-update-copy.js", "native-updates.js", "native-updates.css"):
+        for filename in ("native-shell-copy.js", "native-member-state.js", "native-shell.js", "native-update-copy.js", "native-updates.js", "native-updates.css", "native-ad-copy.js", "native-ad-policy.js", "native-ad-offer.js", "native-ad-offer.css", "native-ad-experience.js"):
             shutil.copy2(NATIVE/filename, destination/filename)
     # Only reviewed public JSON has a live source; no remote JS is loaded.
     ai = destination/"ai.js"

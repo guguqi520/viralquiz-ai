@@ -1,0 +1,196 @@
+/* Native-only, account-bound advertising. Unknown rights never mean free.
+ * A purchase card and a third-party ad have independent, durable frequency caps. */
+(function(root){'use strict';
+ const doc=root.document,policy=root.VQAdPolicy;
+ if(!doc||!policy||root.Capacitor?.isNativePlatform?.()!==true||root.Capacitor?.getPlatform?.()!=='android')return;
+ let plugin;try{plugin=root.Capacitor.registerPlugin?.('ViralQuizAds')||root.Capacitor.Plugins?.ViralQuizAds;}catch{return;}
+ if(!plugin)return;
+ const API='https://trfnodkchvztuomvvtkm.supabase.co/functions/v1/google-play-billing',PUB='sb_publishable_y7LQ7UOlEN2Iwi_PD_7stg_julwZr0i';
+ const SESSION='vq_ad_session_v1',COUNTS='vq_ad_counts_v1',OFFER='vq_ad_offer_day_v1';
+ const state={entitlement:null,readiness:null,owner:null,epoch:0,inflight:null,refreshTask:null,dialog:null,operation:false,billingBusy:false,
+  game:false,hidden:false,round:null,entry:true,consent:false,homeTask:false};
+ function stored(storage,key,fallback){try{const value=JSON.parse(storage.getItem(key)||'null');return value&&typeof value==='object'&&!Array.isArray(value)?value:fallback;}catch{return fallback;}}
+ function durable(key){try{const raw=root.localStorage.getItem(key);if(raw===null)return {};const value=JSON.parse(raw);return value&&typeof value==='object'&&!Array.isArray(value)?value:null;}catch{return null;}}
+ function put(storage,key,value){try{const raw=JSON.stringify(value);storage.setItem(key,raw);return storage.getItem(key)===raw;}catch{return false;}}
+ const now=Date.now(),saved=stored(root.sessionStorage,SESSION,{});
+ const time=value=>Number.isFinite(value)&&value>=0&&value<=now?value:0;
+ const run={startedAt:time(saved.startedAt)||now,rounds:Number.isSafeInteger(saved.rounds)&&saved.rounds>=0?Math.min(saved.rounds,100000):0,
+  lastAdAt:time(saved.lastAdAt),lastOfferAt:time(saved.lastOfferAt),opportunity:saved.opportunity===true,protectedResult:saved.protectedResult===true};
+ if(now-run.startedAt>86400000){run.startedAt=now;run.rounds=0;run.opportunity=false;}
+ function persist(){return put(root.sessionStorage,SESSION,run);}
+ function session(){return root.VQNativeSession?.read?.()||root.VQNative?.session?.()||null;}
+ function scope(){return root.VQPlayer?.identityScope||null;}
+ function same(owner){const value=session();return !!owner&&value?.token===owner.token&&value?.refresh===owner.refresh;}
+ function configured(){return state.readiness?.configured===true&&['test','production'].includes(state.readiness.mode);}
+ function busy(){return state.operation||state.billingBusy||root.VQNative?.controller?.isBusy?.()===true;}
+ function visible(){return !state.hidden&&doc.visibilityState!=='hidden'&&root.navigator?.onLine!==false;}
+ function atHome(){return doc.body?.dataset.nativePage==='home'&&typeof root.VQIsHome==='function'&&root.VQIsHome()&&!state.game;}
+ function atBreak(){return !state.game&&(atHome()||root.VQIsSafeAdBreak?.()===true);}
+ function close(){state.dialog?.close();state.dialog=null;}
+ function discard(){void Promise.resolve(plugin.discard()).catch(()=>{});}
+ function suspend(){try{void Promise.resolve(plugin.suspendPresentation?.({})??plugin.discard()).catch(discard);}catch{discard();}}
+ function protect({keepBreak=false,keepCache=false,keepDialog=false}={}){
+  state.epoch++;state.inflight?.abort();state.inflight=null;
+  if(!keepBreak){run.opportunity=false;persist();}
+  if(!keepDialog)close();
+  if(keepCache)suspend();else discard();
+ }
+ function notify(){root.dispatchEvent(new CustomEvent('vq:ad-entitlement',{detail:state.entitlement?{isAdFree:state.entitlement.isAdFree,reason:state.entitlement.reason,expiresAt:state.entitlement.expiresAt}:null}));}
+ function unknown(){state.entitlement=null;state.owner=null;close();discard();notify();}
+ function refresh(){
+  if(!configured())return Promise.resolve(null);
+  const epoch=state.epoch;
+  if(state.refreshTask?.epoch===epoch)return state.refreshTask.promise;
+  const task={epoch,promise:null};
+  task.promise=(async()=>{
+   try{
+    if(root.VQNativeSession)await root.VQNativeSession.ready;
+    const ready=await root.VQPlayer?.ensure?.();
+    if(epoch!==state.epoch)return null;
+    const owner=session();if(!ready||!owner||!visible()){unknown();return null;}
+    const control=new AbortController();state.inflight=control;
+    const timer=setTimeout(()=>control.abort(),8000);let response,value;
+    try{response=await root.fetch(API,{method:'POST',cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:control.signal,
+     headers:{apikey:PUB,'Content-Type':'application/json',Authorization:'Bearer '+owner.token},body:JSON.stringify({action:'ad_entitlement'})});value=await response.json().catch(()=>null);}
+    finally{clearTimeout(timer);if(state.inflight===control)state.inflight=null;}
+    if(epoch!==state.epoch||!same(owner))return null;
+    state.entitlement=response.ok&&policy.valid(value)?Object.freeze(value):null;state.owner=owner;
+    if(!state.entitlement||!policy.free(state.entitlement)){close();discard();}
+    notify();return state.entitlement;
+   }catch{if(epoch===state.epoch)unknown();return null;}
+   finally{if(state.refreshTask===task)state.refreshTask=null;}
+  })();state.refreshTask=task;return task.promise;
+ }
+ function guard(place='home'){return configured()&&visible()&&(place==='home'?atHome():atBreak())&&!busy()&&!state.dialog&&same(state.owner)&&policy.free(state.entitlement);}
+ async function catalog(){
+  const value=await root.VQNative?.controller?.load();
+  const product=value?.catalog?.find(item=>item.plan==='remove_ads'&&item.productId==='general_remove_ads_google');
+  return value?.active!==true&&value?.removeAdsPurchasesEnabled===true&&product&&typeof product.formattedPrice==='string'&&product.formattedPrice.trim()?product:null;
+ }
+ async function purchase(product){
+  if(busy()||!state.dialog)return;
+  state.operation=true;state.dialog.setBusy(true);discard();
+  try{
+   const fresh=await refresh();if(!policy.free(fresh)||!same(state.owner)){close();return;}
+   const value=await root.VQNative.controller.purchase(product.productId);
+   if(value?.responseCode===0){close();return;}
+   state.dialog?.setStatus(root.VQAdCopy.text(value?.responseCode===1?'cancelled':'unavailable'));
+  }catch{state.dialog?.setStatus(root.VQAdCopy.text('unavailable'));}
+  finally{state.operation=false;state.dialog?.setBusy(false);}
+ }
+ async function restore(){
+  if(busy())return;state.operation=true;state.dialog?.setBusy(true);discard();
+  try{await root.VQNative.controller.restore();await refresh();if(policy.free(state.entitlement))state.dialog?.setStatus(root.VQAdCopy.text('checked'));}
+  catch{state.dialog?.setStatus(root.VQAdCopy.text('restoreFailed'));}
+  finally{state.operation=false;state.dialog?.setBusy(false);}
+ }
+ async function maybeOffer(){
+  if(!state.entry||!guard()||!root.VQAdOffer)return;
+  const epoch=state.epoch,identity=scope();if(typeof identity!=='string'||!identity)return;
+  const prior=durable(OFFER);if(!prior)return;
+  if(prior[identity]===policy.day()){state.entry=false;return;}
+  let product;try{product=await catalog();}catch{return;}
+  if(epoch!==state.epoch||!guard()||scope()!==identity)return;
+  if(!policy.offer({entitlement:state.entitlement,readiness:state.readiness,atHome:atHome(),visible:visible(),busy:busy(),shownDay:prior[identity],priceReady:!!product}))return;
+  // Count a display, even if the player simply closes it. Broken storage
+  // suppresses promotions instead of showing the card on every navigation.
+  const today=policy.day(),recent=Object.fromEntries(Object.entries(prior).filter(([,value])=>value===today));recent[identity]=today;
+  run.lastOfferAt=Date.now();run.opportunity=false;
+  if(!persist()||!put(root.localStorage,OFFER,recent))return;
+  state.entry=false;discard();
+  state.dialog=root.VQAdOffer.open({formattedPrice:product.formattedPrice,onPurchase:()=>purchase(product),onRestore:()=>restore(),onClose:()=>{state.dialog=null;}});
+ }
+ function mountPrivacy(){
+  const account=doc.getElementById('native-account-help')||doc.getElementById('native-account-tools');if(!account)return;
+  let button=doc.getElementById('native-ad-privacy');
+  if(!button){button=doc.createElement('button');button.id='native-ad-privacy';button.type='button';button.className='secondary';button.onclick=()=>void privacy();account.append(button);}
+  button.textContent=root.VQAdCopy.text('privacy');button.hidden=!configured();
+ }
+ async function prepare(){
+  if(!guard()||state.consent||state.readiness?.firstSession!==false)return;
+  const epoch=state.epoch;state.consent=true;
+  try{
+   const value=await plugin.requestConsent({entitlement:state.entitlement});
+   if(epoch!==state.epoch||!guard())return;
+   state.readiness={...state.readiness,...value};mountPrivacy();
+   if(value?.consentReady===true)await plugin.loadInterstitial({entitlement:state.entitlement});
+  }catch{/* Gameplay never waits for an advertising service. */}
+  finally{state.consent=false;}
+ }
+ async function warmAfterRound(){
+  const epoch=state.epoch;
+  if(state.game||busy()||!visible()||state.readiness?.consentReady!==true)return;
+  await refresh();
+  if(epoch!==state.epoch||state.game||busy()||!visible()||!policy.free(state.entitlement)||!same(state.owner))return;
+  try{await plugin.loadInterstitial({entitlement:state.entitlement});}catch{}
+ }
+ async function betweenRounds(){
+  if(!run.opportunity||!guard('break'))return;
+  const epoch=state.epoch;run.opportunity=false;if(!persist())return;
+  await refresh();if(epoch!==state.epoch||!guard('break'))return;
+  try{state.readiness={...state.readiness,...await plugin.readiness()};}catch{return;}
+  if(epoch!==state.epoch||!guard('break')||state.readiness.interstitialReady!==true)return;
+  const storedCount=durable(COUNTS);if(!storedCount)return;const today=policy.day();
+  const count=storedCount.day===today?(Number.isSafeInteger(storedCount.count)&&storedCount.count>=0?storedCount.count:policy.LIMITS.daily):0;
+  if(!policy.interstitial({entitlement:state.entitlement,readiness:state.readiness,safeBreak:atBreak(),visible:visible(),busy:busy(),
+   completedRounds:run.rounds,startedAt:run.startedAt,lastAdAt:run.lastAdAt,lastOfferAt:run.lastOfferAt,dailyCount:count,dailyDate:today,
+   protectedResult:run.protectedResult}))return;
+  // Reserve before presentation. If storage is unavailable, skip. On a crash
+  // this may under-serve an ad; it cannot exceed the daily allowance.
+  if(!put(root.localStorage,COUNTS,{day:today,count:count+1}))return;
+  state.operation=true;
+  try{
+   const result=await plugin.showInterstitial({entitlement:state.entitlement,placement:'between_rounds',roundCompleted:true});
+   if(result?.state==='shown'){run.rounds=0;run.lastAdAt=Date.now();persist();}
+   else put(root.localStorage,COUNTS,{day:today,count});
+  }catch{/* Keep the reserved count when the outcome is uncertain. */}
+  finally{state.operation=false;}
+ }
+ async function home(){
+  if(!configured()||state.homeTask||!visible()||!atHome()||busy())return;
+  state.homeTask=true;const epoch=state.epoch;
+  try{await refresh();if(epoch!==state.epoch||!guard())return;await maybeOffer();if(epoch!==state.epoch||!guard())return;await betweenRounds();if(guard())void prepare();}
+  finally{state.homeTask=false;}
+ }
+ function onGame(event){
+  const value=event.detail;if(value?.type==='start'){
+   state.game=true;state.entry=false;state.round=value.id;protect({keepCache:true});
+  }else if(value?.type==='finish'){
+   state.game=false;
+   if(value.completed===true&&value.id===state.round&&value.surface!=='premium_library'){
+    run.rounds=Math.min(run.rounds+1,100000);run.protectedResult=value.perfect===true;run.opportunity=true;persist();
+    if(!run.protectedResult)void warmAfterRound();
+   }
+   state.round=null;
+  }
+ }
+ async function privacy(){
+  if(busy()||!visible()||!configured())return;
+  protect();state.operation=true;
+  try{if(visible()){state.readiness={...state.readiness,...await plugin.privacyOptions({})};mountPrivacy();}}
+  catch{}finally{state.operation=false;}
+ }
+ root.VQNativeAds=Object.freeze({refresh,protect,home,privacy,read:()=>state.entitlement});
+ root.addEventListener('vq:game-state',onGame);
+ root.addEventListener('vq:home',()=>{void home();});
+ root.addEventListener('vq:between-rounds',()=>{void betweenRounds();});
+ root.addEventListener('vq:share-open',()=>{state.entry=false;protect();});
+ root.addEventListener('vq:achievement',()=>{run.protectedResult=true;protect();});
+ root.addEventListener('vq:native-session-changed',()=>{protect();unknown();state.billingBusy=false;run.rounds=0;persist();if(atHome())void home();});
+ root.addEventListener('vq:native-billing-activity',event=>{
+  state.billingBusy=event.detail?.busy===true;
+  if(state.billingBusy)protect({keepDialog:state.operation});
+  else if(state.entry&&atHome()&&!state.operation)void home();else void refresh();
+ });
+ root.addEventListener('vq:native-purchase-checked',()=>{protect({keepDialog:state.operation});void refresh();});
+ root.addEventListener('offline',()=>{protect();unknown();});
+ doc.addEventListener('visibilitychange',()=>{state.hidden=doc.visibilityState==='hidden';protect();if(!state.hidden)void refresh();});
+ root.addEventListener('pagehide',()=>{state.hidden=true;protect({keepBreak:true,keepCache:true});});
+ doc.addEventListener('click',event=>{const link=event.target.closest?.('a[href]');if(link&&/member-login|plans|premium|privacy|password/.test(link.getAttribute('href')||''))protect();},true);
+ async function boot(){
+  try{state.readiness=await plugin.readiness();}catch{return;}
+  if(!configured())return;persist();mountPrivacy();
+  if(atHome())void home();else void refresh();
+ }
+ if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',()=>void boot(),{once:true});else void boot();
+})(typeof window!=='undefined'?window:globalThis);

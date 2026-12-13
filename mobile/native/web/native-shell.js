@@ -264,6 +264,7 @@
   }
   for(const selector of ['.security-card','.deletion-request-entry','main > footer']){const node=doc.querySelector(selector);if(node)help.append(node);}
   // The original public deletion entry remains available inside Help even when signed out.
+  const adPrivacy=doc.getElementById('native-ad-privacy');if(adPrivacy)help.append(adPrivacy);
   doc.getElementById('native-account-tools')?.remove();
   updateAccount=function(){
    const signedIn=!account.classList.contains('hidden');

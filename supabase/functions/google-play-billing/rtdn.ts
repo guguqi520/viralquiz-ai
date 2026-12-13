@@ -16,7 +16,7 @@ export async function parseNotification(body:unknown,subscription:string,now:num
  if(typeof v.purchaseToken!=="string"||!TOKEN.test(v.purchaseToken))throw Error("invalid_notification_token");
  if(name==='voidedPurchaseNotification'){if(typeof v.orderId!=="string"||!/^GPA\.[A-Za-z0-9.-]{5,128}$/.test(v.orderId)||![1,2].includes(v.productType)||![1,2].includes(v.refundType)||(v.productType===1&&v.refundType===2))throw Error("invalid_voided_notification");return {...base,kind:"voided",token:v.purchaseToken,orderId:v.orderId};}
  if(v.version!=="1.0")throw Error("invalid_notification_version");
- if(name==='oneTimeProductNotification'){if(v.sku!=="general_pass_3d_google"||![1,2].includes(v.notificationType))throw Error("unsupported_one_time_notification");return {...base,kind:"one_time",token:v.purchaseToken,productId:v.sku,notificationType:v.notificationType};}
+ if(name==='oneTimeProductNotification'){if(!["general_pass_3d_google","general_remove_ads_google"].includes(v.sku)||![1,2].includes(v.notificationType))throw Error("unsupported_one_time_notification");return {...base,kind:"one_time",token:v.purchaseToken,productId:v.sku,notificationType:v.notificationType};}
  if(![1,2,3,4,5,6,7,8,9,10,11,12,13,17,18,19,20,21,22].includes(v.notificationType))throw Error("unsupported_subscription_notification");
  return {...base,kind:"subscription",token:v.purchaseToken,notificationType:v.notificationType};
 }

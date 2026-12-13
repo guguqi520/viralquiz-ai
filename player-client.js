@@ -192,6 +192,11 @@
   if(queue.length>=50){const removable=queue.findIndex(item=>item.event.type==="progress");if(removable>=0)queue.splice(removable,1);else return;}
   queue.push({ownerId:round.ownerId,event});void flush(keepalive);
  }
+ function gameEvent(type,completed=false){
+  if(!round||typeof window.dispatchEvent!=="function"||typeof CustomEvent!=="function")return;
+  window.dispatchEvent(new CustomEvent("vq:game-state",{detail:{type,id:round.id,surface:round.surface,
+   completed:completed===true,perfect:completed===true&&round.answered===round.count&&round.correct===round.count}}));
+ }
  function begin(id,surface="home",count=5){
   const key=category(id);
   if(!key||!saved()||!accountId||!["home","free_library","premium_library"].includes(surface)||!window.VQPlayerClock)return;
@@ -199,7 +204,7 @@
   round={id:crypto.randomUUID(),ownerId:accountId,sequence:0,category:key,surface,count:Math.max(1,Math.min(1000,Number.isInteger(count)?count:5)),answered:0,correct:0,timeouts:0,clock:window.VQPlayerClock.create()};
   round.clock.visibility(document.visibilityState!=="hidden");
   round.clock.focus(typeof document.hasFocus!=="function"||document.hasFocus());
-  round.clock.start();snapshot("start");
+  round.clock.start();snapshot("start");gameEvent("start");
  }
  function answer(correct=false,timedOut=false){
   if(!round||round.answered>=round.count)return;
@@ -211,7 +216,7 @@
   // Aggregate counts are sent by the 15-second heartbeat or final result.
   // Answer-by-answer requests would spend the account's rate-limit budget.
  }
- function end(completed=false,keepalive=false){if(!round)return;round.clock.stop();snapshot("finish",completed===true,keepalive);round=null;}
+ function end(completed=false,keepalive=false){if(!round)return;round.clock.stop();snapshot("finish",completed===true,keepalive);gameEvent("finish",completed);round=null;}
  function tick(){if(round)snapshot("progress");else if(queue.length)void flush();}
  document.addEventListener("visibilitychange",()=>{
   round?.clock.visibility(document.visibilityState!=="hidden");

@@ -1,8 +1,10 @@
 /* Native purchase transport. Provider receipts are evidence, never access grants. */
 (function(root){'use strict';
- const PRODUCTS=Object.freeze({monthly:'general_premium_monthly_google',annual:'general_premium_annual_google',three_day:'general_pass_3d_google'});
+ const PRODUCTS=Object.freeze({monthly:'general_premium_monthly_google',annual:'general_premium_annual_google',three_day:'general_pass_3d_google',remove_ads:'general_remove_ads_google'});
  const ids=new Set(Object.values(PRODUCTS));
- const periods={monthly:'P1M',annual:'P1Y',three_day:'P3D'};
+ const periods={monthly:'P1M',annual:'P1Y',three_day:'P3D',remove_ads:'lifetime'};
+ const oneTime=plan=>plan==='three_day'||plan==='remove_ads';
+ const allowed=(context,plan)=>plan==='remove_ads'?context?.removeAdsPurchasesEnabled===true:context?.purchasesEnabled===true;
  function bounded(operation){let timer;return Promise.race([Promise.resolve(operation),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('google_play_billing_timeout')),20000);})]).finally(()=>clearTimeout(timer));}
  function validContext(value){return value?.ok===true&&['test','production'].includes(value.mode)&&typeof value.purchasesEnabled==='boolean'&&/^[0-9a-f]{64}$/.test(value.obfuscatedAccountId||'')&&value.catalog&&typeof value.catalog==='object';}
  function sameMode(nativeMode,context){return ['test','production'].includes(nativeMode)&&context?.mode===nativeMode;}
@@ -25,10 +27,10 @@
   for(const [plan,productId] of Object.entries(PRODUCTS)){
    const config=context.catalog[plan];
    if(!config||config.productId!==productId)continue;
-   const matches=products.filter(item=>item?.id===productId&&item.type===(plan==='three_day'?'inapp':'subs'));
+   const matches=products.filter(item=>item?.id===productId&&item.type===(oneTime(plan)?'inapp':'subs'));
    if(matches.length!==1||!Array.isArray(matches[0].offers))continue;
    const offers=matches[0].offers.filter(offer=>{
-    const key=plan==='three_day'?'purchaseOptionId':'basePlanId';
+    const key=oneTime(plan)?'purchaseOptionId':'basePlanId';
     return typeof config[key]==='string'&&config[key].length>0&&offer?.[key]===config[key]&&
      typeof offer.offerToken==='string'&&offer.offerToken.length>0&&offer.offerToken.length<=4096&&
      typeof offer.formattedPrice==='string'&&offer.formattedPrice.trim().length>0&&offer.formattedPrice.length<=128&&
@@ -41,8 +43,8 @@
  function receipt(value){return value&&typeof value==='object'&&ids.has(value.productId)&&
   typeof value.purchaseToken==='string'&&/^[!-~]{8,4096}$/.test(value.purchaseToken)&&
   value.quantity===1&&['purchased','pending'].includes(value.state);}
- function create({plugin,request,session,ensure,beforePurchase=()=>Promise.resolve(0),checkPurchase=()=>{},changed=()=>{}}){
-  let context=null,catalog=[],owner=null,enabled=false,purchaseAttempt=null,restoring=null,nativeMode='disabled',generation=0;
+ function create({plugin,request,session,ensure,beforePurchase=()=>Promise.resolve(0),checkPurchase=()=>{},changed=()=>{},activity=()=>{}}){
+  let context=null,catalog=[],owner=null,enabled=false,removeAdsEnabled=false,purchaseAttempt=null,restoring=null,nativeMode='disabled',generation=0;
   const inflight=new Map(),verificationWaiters=[];let verifying=0;
   function acquireVerification(){
    if(verifying<3){verifying++;return Promise.resolve();}
@@ -60,7 +62,7 @@
   }
   async function load(){
    const revision=++generation;
-   enabled=false;context=null;catalog=[];owner=null;nativeMode='disabled';
+   enabled=false;removeAdsEnabled=false;context=null;catalog=[];owner=null;nativeMode='disabled';
    if(!plugin)throw Error('native_billing_unavailable');
    if(!await ensure())throw Error('login_required');
    const snapshot=session();if(!snapshot)throw Error('login_required');
@@ -70,7 +72,7 @@
    const value=await signedRequest({action:'context'},snapshot);
    if(revision!==generation)throw Error('billing_context_changed');
    if(!validContext(value))throw Error('billing_context_unavailable');
-    if(value.active===true){context=value;owner=snapshot;return {catalog:[],active:true,buildPurchaseMode:readiness.purchaseMode,purchaseMode:readyModes?.includes(value.mode)?value.mode:'disabled',purchasesEnabled:false,entitlementGranted:false};}
+    if(value.active===true){context=value;owner=snapshot;return {catalog:[],active:true,buildPurchaseMode:readiness.purchaseMode,purchaseMode:readyModes?.includes(value.mode)?value.mode:'disabled',purchasesEnabled:false,removeAdsPurchasesEnabled:false,entitlementGranted:false};}
    const found=await bounded(plugin.queryProducts());
    if(!sameOwner(snapshot))throw Error('session_changed');
    if(revision!==generation)throw Error('billing_context_changed');
@@ -81,17 +83,19 @@
     // explicitly advertise that capability and this account's server context
     // selects it. Never retry a rejected test context as production.
     nativeMode=sameCapabilities&&readyModes.includes(value.mode)?value.mode:'disabled';
-   enabled=readiness.purchasesEnabled===true&&found?.purchasesEnabled===true&&value.purchasesEnabled===true&&
-     sameMode(nativeMode,value);
-    return {catalog:[...catalog],active:false,buildPurchaseMode:readiness.purchaseMode,purchaseMode:nativeMode,purchasesEnabled:enabled,passRepurchasePending:value.passRepurchasePending===true,entitlementGranted:false};
+   const bridgeEnabled=readiness.purchasesEnabled===true&&found?.purchasesEnabled===true&&sameMode(nativeMode,value);
+   enabled=bridgeEnabled&&value.purchasesEnabled===true;
+   removeAdsEnabled=bridgeEnabled&&value.removeAdsPurchasesEnabled===true;
+    return {catalog:[...catalog],active:false,buildPurchaseMode:readiness.purchaseMode,purchaseMode:nativeMode,purchasesEnabled:enabled,removeAdsPurchasesEnabled:removeAdsEnabled,passRepurchasePending:value.passRepurchasePending===true,entitlementGranted:false};
   }
   async function purchase(productId){
    if(purchaseAttempt||restoring)throw Error('purchase_already_in_progress');
-   if(!enabled||!context||!sameOwner(owner))throw Error('native_purchase_release_not_approved');
+   if((!enabled&&!removeAdsEnabled)||!context||!sameOwner(owner))throw Error('native_purchase_release_not_approved');
    const selected=catalog.find(item=>item.productId===productId);
    if(!selected)throw Error('product_catalog_unavailable');
+   if(!(selected.plan==='remove_ads'?removeAdsEnabled:enabled))throw Error('native_purchase_release_not_approved');
    const snapshot=owner,loaded=context,mode=nativeMode,revision=generation;
-   const attempt={launched:false};purchaseAttempt=attempt;
+   const attempt={launched:false};purchaseAttempt=attempt;activity({busy:true,kind:'purchase'});
    try{
     const ageRevision=await beforePurchase();
     // Obtain fresh server binding and gate at action time. Never accept an
@@ -100,18 +104,18 @@
     if(purchaseAttempt!==attempt||revision!==generation||loaded!==context)throw Error('billing_context_changed');
     if(selected.plan==='three_day'&&fresh?.passRepurchasePending===true)
       throw Error('pass_repurchase_pending');
-    if(!validContext(fresh)||fresh.purchasesEnabled!==true||fresh.active===true||!sameMode(mode,fresh)||fresh.mode!==loaded.mode||
+    if(!validContext(fresh)||!allowed(fresh,selected.plan)||fresh.active===true||!sameMode(mode,fresh)||fresh.mode!==loaded.mode||
        fresh.obfuscatedAccountId!==loaded.obfuscatedAccountId||
-       selectProducts([{id:selected.productId,type:selected.plan==='three_day'?'inapp':'subs',offers:[selected]}],fresh).length!==1)
+       selectProducts([{id:selected.productId,type:oneTime(selected.plan)?'inapp':'subs',offers:[selected]}],fresh).length!==1)
       throw Error('billing_context_changed');
     checkPurchase(ageRevision);
     const result=await bounded(plugin.purchase({productId:selected.productId,offerToken:selected.offerToken,obfuscatedAccountId:fresh.obfuscatedAccountId,billingMode:fresh.mode}));
     if(purchaseAttempt===attempt){
      if(result?.responseCode===0)attempt.launched=true;
-     else purchaseAttempt=null;
+     else {purchaseAttempt=null;activity({busy:false,kind:'purchase'});}
     }
     return {responseCode:result?.responseCode,entitlementGranted:false};
-   }catch(error){if(purchaseAttempt===attempt)purchaseAttempt=null;throw error;}
+   }catch(error){if(purchaseAttempt===attempt)purchaseAttempt=null;activity({busy:!!purchaseAttempt,kind:'purchase'});throw error;}
   }
   async function verify(values){
    if(!await ensure())throw Error('login_required');
@@ -153,7 +157,7 @@
    // A restore snapshot taken before native launch must not release an app
    // purchase that is still refreshing its context or opening the Play panel.
    if(purchaseAttempt&&!purchaseAttempt.launched)throw Error('purchase_already_in_progress');
-   const restoringAttempt=purchaseAttempt;
+   const restoringAttempt=purchaseAttempt;activity({busy:true,kind:'restore'});
    restoring=(async()=>{
     if(!plugin)throw Error('native_billing_unavailable');
     if(!await ensure())throw Error('login_required');
@@ -167,15 +171,17 @@
     if(purchaseFlowFinished&&purchaseAttempt===restoringAttempt)purchaseAttempt=null;
     return {...verified,purchaseFlowFinished};
    })();
-   try{return await restoring;}finally{restoring=null;}
+   try{return await restoring;}finally{restoring=null;activity({busy:!!purchaseAttempt,kind:'restore'});}
   }
   async function handleEvent(value){
    purchaseAttempt=null;
-   if(value?.cancelled===true||value?.responseCode===1)return {cancelled:true,entitlementGranted:false};
-   if(value?.responseCode!==0)throw Error('purchase_not_completed');
-   return verify(value.purchases);
+   try{
+    if(value?.cancelled===true||value?.responseCode===1)return {cancelled:true,entitlementGranted:false};
+    if(value?.responseCode!==0)throw Error('purchase_not_completed');
+    return await verify(value.purchases);
+   }finally{activity({busy:false,kind:'purchase'});}
   }
-  return Object.freeze({load,purchase,restore,handleEvent});
+  return Object.freeze({load,purchase,restore,handleEvent,isBusy:()=>Boolean(purchaseAttempt||restoring)});
  }
  const api=Object.freeze({PRODUCTS,selectProducts,validContext,receipt,create});
  root.VQNativeBilling=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;

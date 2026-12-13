@@ -254,6 +254,13 @@ def apply(android: Path) -> dict:
     (app / "viralquiz-release.gradle").write_text(GRADLE.replace("__VERSION__", version))
     if GRADLE_APPLY not in gradle:
         build.write_text(gradle.rstrip() + "\n\n" + GRADLE_APPLY + "\n")
+    # Optional ads and image sharing are installed only after the generated
+    # manifest/release configuration exists; advertising remains compiled off.
+    import importlib.util
+    ads_spec = importlib.util.spec_from_file_location("vq_ads_share_installer", ROOT / "install_ads_share.py")
+    ads_installer = importlib.util.module_from_spec(ads_spec)
+    ads_spec.loader.exec_module(ads_installer)
+    ads_metadata = ads_installer.apply(android)
     metadata = {
         "application_id": APPLICATION_ID, "version_name": version, "phase": "generated_android_project",
         "default_version_code": DEFAULT_VERSION_CODE, "sdk": sdk,
@@ -264,6 +271,7 @@ def apply(android: Path) -> dict:
         "store_submission_ready": False,
         "source_icon": "app-icon-512.png", "native_back_event": "vq:native-back",
         "local_reminders": "explicit_opt_in_inexact_alarm", "exact_alarm_permission": False,
+        "advertising": ads_metadata,
     }
     (android / "viralquiz-build-info.json").write_text(json.dumps(metadata, indent=2) + "\n")
     return metadata

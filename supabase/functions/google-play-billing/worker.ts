@@ -4,6 +4,17 @@ import {consumeExpiredPass} from "./consumption.ts";
 import {parseNotification} from "./rtdn.ts";
 import type {Runtime} from "./runtime.ts";
 import {verifyPurchase} from "./verification.ts";
+// A subscription RTDN is only a signal. An explicit REVOKED event can fence
+// its exact latest order only when the freshly fetched provider state is also
+// expired at that event time. A delayed event about an older renewal cannot
+// revoke a newer current order; the exact-order voided scan handles that case.
+export function explicitRevokedOrder(message:{kind:string;notificationType?:number;eventAt:string},body:unknown):string|null{
+ if(message.kind!=="subscription"||message.notificationType!==12||!object(body)||body.subscriptionState!=="SUBSCRIPTION_STATE_EXPIRED"||
+  !Array.isArray(body.lineItems)||body.lineItems.length!==1)return null;
+ const item=body.lineItems[0],eventAt=Date.parse(message.eventAt),expiry=Date.parse(item?.expiryTime);
+ return typeof item?.latestSuccessfulOrderId==="string"&&/^GPA\.[A-Za-z0-9.-]{5,128}$/.test(item.latestSuccessfulOrderId)&&
+  Number.isFinite(eventAt)&&Number.isFinite(expiry)&&Math.abs(eventAt-expiry)<=5000?item.latestSuccessfulOrderId:null;
+}
 export async function parseVoidedPage(value:unknown,now:number){
  if(!object(value)||(value.voidedPurchases!=null&&!Array.isArray(value.voidedPurchases)))throw Error("invalid_voided_page");
  const records=value.voidedPurchases??[];if(records.length>100)throw Error("invalid_voided_page");
@@ -47,7 +58,7 @@ export async function runReconciliation(runtime:Runtime){
     const state=await worker("order_fenced",{orderId:message.orderId,tokenHash:await sha256(message.token!)});completed=state.fenced===true;
    }else if(message.kind==="subscription"||message.kind==="one_time"){
     const token=message.token!,body=await provider.read(message.productId??PRODUCTS.monthly,token);
-    const productId=message.kind==="one_time"?PRODUCTS.three_day:Array.isArray(body?.lineItems)&&body.lineItems.length===1?body.lineItems[0]?.productId:null;
+    const productId=message.kind==="one_time"?message.productId:Array.isArray(body?.lineItems)&&body.lineItems.length===1?body.lineItems[0]?.productId:null;
     const binding=providerAccount(body,productId)?.binding;
     const mode=body?.testPurchase!=null||body?.testPurchaseContext!=null?"test":"production";
     if(!planFor(productId)||!HASH.test(binding??""))throw Error("unapproved_notification_receipt");
@@ -73,7 +84,14 @@ export async function runReconciliation(runtime:Runtime){
       if(stored!==token)throw Error("notification_token_mismatch");
      }else if(runtime.env("GOOGLE_PLAY_TEST_MODE")!=="true")throw Error("test_intake_closed");
     }
-    const result=await verifyPurchase(runtime,runtime.billing(owner.userId),{userId:owner.userId,productId,token,catalog,catalogHash:settings.catalogHash,mode,worker:true});
+    const revokedOrder=explicitRevokedOrder(message,body);
+    if(revokedOrder){
+     const revoked=await runtime.revokeAdOrder(revokedOrder,resolution.tokenHash);
+     if(revoked.ok!==true)throw Error("revocation_not_committed");
+    }
+    const selectedHash=productId===PRODUCTS.remove_ads?settings.removeAdsCatalogHash:settings.catalogHash;
+    if(!HASH.test(selectedHash??""))throw Error("unapproved_notification_catalog");
+    const result=await verifyPurchase(runtime,runtime.billing(owner.userId),{userId:owner.userId,productId,token,catalog,catalogHash:selectedHash,mode,worker:true});
     completed=result.http===200||result.body.reason==="receipt_suppressed";
    }
    if(!completed)throw Error("notification_requires_retry");
@@ -88,7 +106,9 @@ export async function runReconciliation(runtime:Runtime){
     if(!UUID.test(item.userId??"")||!HASH.test(item.tokenHash??"")||!planFor(item.productId)||!["production","test"].includes(item.mode)||(item.mode==="test"&&item.maintenance!==true))throw Error("invalid_due_receipt");
     const token=assertToken(await vault.open(item.envelope,tokenAAD(item.tokenHash,item.userId,item.productId,item.mode)));
     if(await sha256(token)!==item.tokenHash)throw Error("token_fingerprint_mismatch");
-    const args={userId:item.userId,token,catalog,catalogHash:settings.catalogHash,mode:item.mode as "production"|"test"};
+    const selectedHash=item.productId===PRODUCTS.remove_ads?settings.removeAdsCatalogHash:settings.catalogHash;
+    if(!HASH.test(selectedHash??""))throw Error("unapproved_receipt_catalog");
+    const args={userId:item.userId,token,catalog,catalogHash:selectedHash,mode:item.mode as "production"|"test"};
     if(item.productId===PRODUCTS.three_day&&item.acknowledged===true&&Date.parse(item.periodEnd)<=clock()){
      if(await consumeExpiredPass(runtime,runtime.billing(item.userId),args)){counts.consumedPasses++;continue;}
     }

@@ -1,0 +1,16 @@
+.vq-achievement-dialog{box-sizing:border-box;width:min(94vw,430px);max-height:94vh;max-height:94dvh;padding:20px;background:radial-gradient(ellipse at 100% 0,#a99bff18,transparent 50%),#142039;color:#f6f7ff;border:1px solid #53617c;border-radius:26px;overflow:auto;overscroll-behavior:contain;box-shadow:0 30px 100px #0009}
+.vq-achievement-dialog *{box-sizing:border-box}
+.vq-achievement-dialog::backdrop{background:rgba(5,9,22,.8);backdrop-filter:blur(8px)}
+.vq-achievement-dialog h2{font-size:1.2rem;line-height:1.4;margin:0 45px 16px 0}
+.vq-achievement-close{position:absolute;right:13px;top:10px;min-width:44px;min-height:44px;padding:0;border:1px solid #566481;border-radius:50%;background:#26334d;color:#fff;font-size:28px;cursor:pointer}
+.vq-achievement-preview{width:100%;overflow:hidden;border-radius:18px;background:#111c33}
+.vq-achievement-preview canvas{display:block;width:100%;height:auto;max-height:58vh;max-height:58dvh;object-fit:contain}
+.vq-achievement-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.vq-achievement-actions button{min-height:48px;line-height:1.25;padding:12px 10px;border-radius:14px;font:700 1rem system-ui;cursor:pointer;background:#c9ff8b;color:#15243b;border:1px solid #c9ff8b}
+.vq-achievement-actions .secondary{background:#293650;color:#f7f8ff;border-color:#65728d}
+.vq-achievement-actions button:disabled{opacity:.55;cursor:wait}
+.vq-achievement-status{font-size:.88rem;line-height:1.5;color:#cbd3e8;margin:10px 0 0;overflow-wrap:anywhere}
+.vq-achievement-dialog button:focus-visible{outline:3px solid #bda0ff;outline-offset:3px}
+.vq-achievement-button{margin-top:14px}
+@media(max-height:650px){.vq-achievement-dialog{max-height:96dvh;padding:14px}.vq-achievement-preview canvas{max-height:49dvh}}
+@media(max-width:350px){.vq-achievement-dialog{padding:14px}.vq-achievement-actions{grid-template-columns:1fr}.vq-achievement-actions button{font-size:.94rem}.vq-achievement-dialog h2{font-size:1.1rem}}
