@@ -196,6 +196,37 @@ class DailyPipelineBehaviorTests(unittest.TestCase):
             result = pipeline.DailyPipeline(gateway, ai, self.root).run(DAY, **kwargs)
         return result, output.getvalue()
 
+    def test_mismatched_letter_tokens_are_rejected_before_paid_review_or_persistence(self):
+        from tests.test_daily_question_quality import spelling_candidate
+
+        class MismatchedLetterAI:
+            def __init__(self):
+                self.calls = 0
+                self.stages = []
+
+            def invoke(self, stage, tier, payload):
+                self.calls += 1
+                self.stages.append(stage)
+                if stage != "generate":
+                    raise AssertionError("Invalid bilingual tokens reached an independent review request")
+                row = spelling_candidate(tier)
+                row.pop("id"); row.pop("tier")
+                row.setdefault("hints", [])
+                row["options"][0][1] = "NORA"
+                return {"questions": [row]}, "synthetic-letter-generation"
+
+        gateway, ai = FakeGateway(), MismatchedLetterAI()
+        result, logs = self.run_worker(gateway, ai, max_batches=1)
+        self.assertEqual(ai.stages, ["generate"])
+        self.assertEqual(result["accepted"], {"free": 0, "premium": 0})
+        self.assertEqual(gateway.accepted, [])
+        self.assertFalse(any(action == "accept" for action, _ in gateway.calls))
+        evidence = json.dumps(gateway.calls, ensure_ascii=False)
+        self.assertIn("quality_letter_option_token_mismatch", evidence)
+        for private_token in ("BACE", "NORA"):
+            self.assertNotIn(private_token, evidence)
+            self.assertNotIn(private_token, logs)
+
     def test_full_daily_quota_replaces_bad_rows_and_never_persists_failed_bodies(self):
         gateway, ai = FakeGateway(), FakeAI(failures=True)
         result, logs = self.run_worker(gateway, ai)
