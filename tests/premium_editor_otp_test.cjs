@@ -5,7 +5,7 @@ const html=fs.readFileSync("premium-editor.html","utf8");
 const SESSION_KEY="viralquiz_auth_tab_session";
 
 function fixture({editorAllowed=true}={}){
- const calls=[],nodes=new Map(),storage=new Map();
+ const calls=[],nodes=new Map(),storage=new Map(),inboxEvents=[],pageEvents=new Map();
  function element(id){
   if(!nodes.has(id)){
    const listeners=new Map(),classes=new Set();
@@ -21,7 +21,9 @@ function fixture({editorAllowed=true}={}){
  const ctx={AbortController,URL,setTimeout,clearTimeout,
   document:{getElementById:element,querySelector:element,createElement:tag=>element("created:"+tag)},
   sessionStorage:{getItem:key=>storage.get(key)||null,setItem:(key,value)=>storage.set(key,String(value)),removeItem:key=>storage.delete(key)},
-  window:{confirm(){throw Error("OTP login must not request a content change")}},
+  window:{confirm(){throw Error("OTP login must not request a content change")},
+   addEventListener:(name,fn)=>pageEvents.set(name,fn),
+   VQFeedbackInbox:{mount:()=>({enable:()=>inboxEvents.push("enable"),clear:()=>inboxEvents.push("clear")})}},
   fetch:async(url,options)=>{
    const body=options.body?JSON.parse(options.body):null;calls.push({url,body});
    if(url.endsWith("/auth/v1/otp"))return response(200,{});
@@ -39,7 +41,7 @@ function fixture({editorAllowed=true}={}){
   }
  };
  vm.runInNewContext(source,ctx);
- return {calls,storage,get:element};
+ return {calls,storage,get:element,inboxEvents,pageEvents};
 }
 const submit=async(f,id)=>f.get(id).listeners.get("submit")({preventDefault(){}});
 async function requestCode(f){f.get("email").value=" Editor@example.com ";await submit(f,"email-form")}
@@ -54,6 +56,7 @@ async function requestCode(f){f.get("email").value=" Editor@example.com ";await 
   assert(verify,code.length+"-digit OTP must reach verification");
   assert.deepEqual(verify.body,{email:"editor@example.com",token:code,type:"email"},"Preserve leading zeroes in the code");
   assert(f.storage.has(SESSION_KEY));assert.equal(f.get("dashboard").hidden,false);
+  assert.deepEqual(f.inboxEvents,["enable"],"Inbox is enabled only after the editor role is verified");
   assert.deepEqual(f.calls.filter(call=>call.url.includes("/functions/")).map(call=>call.body.action),["status","list","release_status"],"Login must only read editorial state, never write age, consent or permissions");
  }
  const invalid=fixture();await requestCode(invalid);
@@ -66,6 +69,7 @@ async function requestCode(f){f.get("email").value=" Editor@example.com ";await 
  denied.get("otp-code").value="001234";await submit(denied,"otp-form");
  assert.equal(denied.storage.has(SESSION_KEY),false,"An OTP cannot bypass the server editor permission check");
  assert.equal(denied.get("dashboard").hidden,true);
+ assert(!denied.inboxEvents.includes("enable"),"An account without editor permission never enables the private inbox");
  assert.deepEqual(denied.calls.filter(call=>call.url.includes("/functions/")).map(call=>call.body.action),["status"]);
  const input=html.match(/<input\b[^>]*id="otp-code"[^>]*>/)?.[0];assert(input);
  const pattern=new RegExp("^(?:"+input.match(/pattern="([^"]+)"/)[1]+")$");
