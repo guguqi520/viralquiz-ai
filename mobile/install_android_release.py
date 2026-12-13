@@ -107,7 +107,8 @@ STYLES = """<?xml version="1.0" encoding="utf-8"?>
     <item name="android:textColorPrimary">#f4f7ff</item>
     <item name="android:textColorSecondary">#bac7db</item>
     <item name="android:textColorAlertDialogListItem">#f4f7ff</item>
-    <!-- Framework single-choice rows use Medium; other list layouts use ListItem. -->
+    <!-- Chromium uses the public select_dialog_singlechoice row (Large), not the Material row (Medium). -->
+    <item name="android:textAppearanceLarge">@style/ViralQuiz.SelectText</item>
     <item name="android:textAppearanceMedium">@style/ViralQuiz.SelectText</item>
     <item name="android:textAppearanceListItem">@style/ViralQuiz.SelectText</item>
     <item name="android:textAppearanceListItemSmall">@style/ViralQuiz.SelectText</item>
