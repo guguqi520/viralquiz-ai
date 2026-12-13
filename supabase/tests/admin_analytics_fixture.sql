@@ -36,6 +36,12 @@ alter default privileges grant all on sequences to service_role;
 alter default privileges grant all on functions to service_role;
 \ir ../migrations/20261213105947_admin_command_center_v1.sql
 
+-- Reproduce observations emitted by unreleased native QA before the scope fix.
+insert into admin_analytics.traffic(event_id,session_id,page,platform,language,device,referrer) values
+('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb3','index.html','android','en','mobile','direct'),
+('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb2','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb4','index.html','ios','en','mobile','direct');
+\ir ../migrations/20261213113115_admin_web_traffic_scope_v1.sql
+
 -- Canonical entitlement boundaries are separate from raw paid-period counting.
 create table fixture_entitlements(user_id uuid,provider text,active boolean);
 create function google_play_billing.entitlement_check_v1(p_user_id uuid) returns boolean language sql as $$select exists(select 1 from public.fixture_entitlements where user_id=p_user_id and provider='google' and active)$$;
@@ -86,7 +92,15 @@ select fixture.assert(public.vq_admin_analytics_gateway_v1('33333333-3333-4333-8
 
 select fixture.assert(public.vq_admin_analytics_gateway_v1(null,'traffic','{"event_id":"eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee1","session_id":"ffffffff-ffff-4fff-8fff-fffffffffff1","page":"index.html","platform":"web","language":"en","device":"desktop","referrer":"direct"}')->>'ok'='true','anonymous page event accepted');
 select fixture.assert(public.vq_admin_analytics_gateway_v1(null,'traffic','{"event_id":"eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee1","session_id":"ffffffff-ffff-4fff-8fff-fffffffffff1","page":"index.html","platform":"web","language":"en","device":"desktop","referrer":"direct"}')->>'duplicate'='true','page replay idempotent');
-select fixture.assert((select count(*)=1 from admin_analytics.traffic),'one page event after retry');
+select fixture.assert((select count(*)=1 from admin_analytics.traffic where platform='web'),'one page event after retry');
+select fixture.assert((select count(*)=2 and bool_and(is_internal) from admin_analytics.traffic where platform in ('android','ios')),'pre-release QA rows preserved and annotated');
+select fixture.assert(public.vq_admin_analytics_gateway_v1('33333333-3333-4333-8333-333333333333','dashboard','{}')#>>'{kpis,page_views}'='1','live traffic excludes native QA rows');
+select fixture.assert(public.vq_admin_analytics_gateway_v1('33333333-3333-4333-8333-333333333333','dashboard','{"environment":"test"}')#>>'{kpis,page_views}'='2','test traffic includes preserved native QA rows');
+select fixture.assert(public.vq_admin_analytics_gateway_v1('33333333-3333-4333-8333-333333333333','dashboard','{"environment":"all"}')#>>'{kpis,page_views}'='3','all traffic preserves both live and internal observations');
+select fixture.assert(public.vq_admin_analytics_gateway_v1('33333333-3333-4333-8333-333333333333','dashboard','{"platform":"android"}')#>'{kpis,page_views}'='null'::jsonb,'unsupported Android traffic is unavailable not zero');
+select fixture.assert(public.vq_admin_analytics_gateway_v1('33333333-3333-4333-8333-333333333333','dashboard','{"platform":"ios"}')#>'{series,0,traffic_sessions}'='null'::jsonb,'unsupported iOS traffic series unavailable');
+select fixture.assert(public.vq_admin_analytics_gateway_v1('33333333-3333-4333-8333-333333333333','dashboard','{}')#>'{coverage,traffic_platforms}'='["web"]'::jsonb,'traffic coverage explicitly web only');
+select fixture.assert(public.vq_admin_analytics_gateway_v1(null,'traffic','{"event_id":"eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee3","session_id":"ffffffff-ffff-4fff-8fff-fffffffffff3","page":"index.html","platform":"android","language":"en","device":"mobile","referrer":"direct"}')->>'error'='invalid_request','database rejects new unmarked native traffic');
 select fixture.assert(public.vq_admin_analytics_gateway_v1(null,'traffic','{"event_id":"eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee2","session_id":"ffffffff-ffff-4fff-8fff-fffffffffff1","page":"index.html?email=private","platform":"web","language":"en","device":"desktop","referrer":"direct"}')->>'error'='invalid_request','raw query parameters rejected');
 update admin_analytics.request_limits set calls=100000 where key like 'traffic-day:%';
 select fixture.assert(public.vq_admin_analytics_gateway_v1(null,'traffic','{"event_id":"eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee2","session_id":"ffffffff-ffff-4fff-8fff-fffffffffff2","page":"index.html","platform":"web","language":"en","device":"desktop","referrer":"direct"}')->>'error'='rate_limited','global cap denies new session');

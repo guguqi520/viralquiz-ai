@@ -21,7 +21,7 @@
   const metricNames = {downloads:"安装 / 首次下载",redownloads:"重新下载",updates:"更新",uninstalls:"卸载",store_visitors:"商店访问",purchases:"购买数量",gross_sales:"销售金额",refunds:"退款金额",net_proceeds:"平台报告收益"};
   const sourceInfo = {
     player_activity:{name:"游戏活跃",glyph:"VQ",description:"从已验证账号的游戏记录汇总玩家活跃、完成局数与前台活跃时长。",timing:"收到游戏记录后更新；后台每分钟刷新",coverage:"已记录的游戏会话，最近 90 天"},
-    web_traffic:{name:"网站访问",glyph:"W",description:"统计页面访问与本次浏览器会话。会话数不是独立人数，也不是应用下载量。",timing:"收到访问记录后更新",coverage:"自采集启用起，不补造历史访问"},
+    web_traffic:{name:"网站访问",glyph:"W",description:"目前只采集正式网站的页面访问和浏览器会话。原生 App 页面访问尚未接入；会话数不是独立人数或下载量。",timing:"收到访问记录后更新",coverage:"自采集启用起，不补造历史访问；已识别的开发流量单独归类"},
     google_play_downloads:{name:"Google Play 下载",glyph:"G",description:"接收官方商店下载报表。下载数据的授权与内购验证授权分别配置。",timing:"官方日报可能延迟 3–7 天",coverage:"目前通过官方报告导入；保留太平洋报告日期"},
     apple_downloads:{name:"App Store 下载",glyph:"A",description:"接收 App Store Connect 下载报告。首次下载、重新下载和更新分别记录。",timing:"日报通常需最多两天完成",coverage:"准备好 Apple 应用与报告授权后接入"},
     google_play_purchases:{name:"Google Play 购买",glyph:"G",description:"读取服务端验证的内购记录；测试购买与正式购买分别显示。",timing:"跟随购买验证与订单核对更新",coverage:"购买与会员状态；实际付款金额需官方财务报告"},

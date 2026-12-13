@@ -5,7 +5,7 @@ function harness(options={}) {
   const storage=new Map(), requests=[], events={}; let sequence=0;
   if(options.token)storage.set("viralquiz_auth_tab_session",JSON.stringify({token:options.token,refresh:"private-refresh"}));
   const root={location:new URL(options.url||"https://playviralquiz.com/free-library.html?email=private@example.test&token=secret"),
-    navigator:{language:"en-AU",globalPrivacyControl:options.gpc||false,doNotTrack:options.dnt||null},
+    navigator:{language:"en-AU",webdriver:options.automated||false,globalPrivacyControl:options.gpc||false,doNotTrack:options.dnt||null},
     document:{readyState:"loading",visibilityState:"visible",documentElement:{lang:"en"},referrer:"https://www.example.org/search?private=do-not-send",addEventListener:(name,fn)=>{events[name]=fn;}},
     VQLocale:{get:()=>"zh-CN"}, crypto:{randomUUID:()=>"10000000-0000-4000-8000-"+String(++sequence).padStart(12,"0")},
     sessionStorage:{getItem:key=>storage.get(key)||null,setItem:(key,value)=>{if(options.storageFailure)throw Error("blocked");storage.set(key,value);}},
@@ -22,6 +22,9 @@ function harness(options={}) {
   const first=h.requests[0].body;await h.api.observe();assert.equal(h.requests[1].body.session_id,first.session_id);assert.notEqual(h.requests[1].body.event_id,first.event_id);
   h=harness({gpc:true});await h.api.observe();assert.equal(h.requests.length,0);assert.equal(h.storage.size,0);
   h=harness({dnt:"1"});await h.api.observe();assert.equal(h.requests.length,0);
+  h=harness({automated:true});await h.api.observe();assert.equal(h.requests.length,0);assert.equal(h.storage.size,0);
+  for(const origin of ["https://localhost","capacitor://localhost"]){h=harness({url:origin+"/index.html"});await h.api.observe();assert.equal(h.requests.length,0);assert.equal(h.storage.size,0);}
+  h=harness();h.root.Capacitor={getPlatform:()=>"android"};await h.api.observe();assert.equal(h.requests.length,0);assert.equal(h.storage.size,0);
   h=harness({url:"https://playviralquiz.com/admin.html"});await h.api.observe();assert.equal(h.requests.length,0);
   h=harness({url:"https://unrelated.example/index.html"});await h.api.observe();assert.equal(h.requests.length,0);
   h=harness({storageFailure:true});await h.api.observe();assert.equal(h.requests.length,0);

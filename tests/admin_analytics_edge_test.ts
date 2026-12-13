@@ -38,6 +38,17 @@ Deno.test("anonymous traffic cannot reach any private action or forge user assoc
  assert((await handleAdminAnalytics(req({action:"threads"},{token:""}),d.value)).status===401);
  assert((await handleAdminAnalytics(req(traffic,{token:"bad-token"}),d.value)).status===401);
 });
+Deno.test("unreleased native origins and native platform claims cannot pollute web traffic",async()=>{
+ const d=deps();
+ for(const origin of ["https://localhost","capacitor://localhost","http://localhost"]){
+  assert((await handleAdminAnalytics(req(traffic,{token:"",origin}),d.value)).status===403);
+  assert((await handleAdminAnalytics(req(null,{method:"OPTIONS",token:"",origin}),d.value)).status===403);
+ }
+ for(const platform of ["android","ios"]){assert(validateRequest({...traffic,platform})===null);assert((await handleAdminAnalytics(req({...traffic,platform},{token:""}),d.value)).status===400);}
+ assert(validateRequest({...traffic,is_internal:true})===null);
+ assert(d.calls.length===0);
+ assert((await handleAdminAnalytics(req(traffic,{token:"",origin:"https://guguqi520.github.io"}),d.value)).status===200);
+});
 Deno.test("traffic rejects raw links, personal fields, dimensions and client timestamps",()=>{
  assert(validateRequest(traffic));
  for(const patch of [{page:"index.html?email=private"},{referrer:"https://external.test/path?secret=1"},{ip:"127.0.0.1"},{country:"AU"},{email:"a@b.test"},{received_at:"2025-01-01"},{language:"EN"},{platform:"unknown"},{session_id:"device-fingerprint"}])assert(validateRequest({...traffic,...patch})===null);
