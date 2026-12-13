@@ -104,3 +104,11 @@ verify_jwt = false
 # inside this handler/private gateway; no anonymous daily-habit operations.
 [functions.daily-habit]
 verify_jwt = false
+
+# These handlers freshly verify Supabase sessions and the server-managed
+# analytics_admin role. Only the bounded public traffic action is anonymous.
+[functions.admin-analytics]
+verify_jwt = false
+
+[functions.admin-ai]
+verify_jwt = false

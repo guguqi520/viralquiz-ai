@@ -60,6 +60,7 @@ function language(){
  $("continue-play").href=typeof VQLocale!=="undefined"?VQLocale.withLocale(continuePath):continuePath;
  $("continue-play").textContent=t("Continue to your game →","继续游戏 →");
  if(continuePath.split("?")[0]==="player-insights.html")$("continue-play").textContent=t("Open player insights →","打开玩家统计后台 →");
+ if(continuePath.split("?")[0]==="admin.html")$("continue-play").textContent=t("Open management dashboard →","打开管理中心 →");
  $("code-destination").textContent=email?t("Code requested for: ","验证码已请求发送至：")+email:"";
  document.querySelectorAll(".player-category-label").forEach(node=>node.textContent=t(...preferenceCategories[node.dataset.category]));
  ageControls();

@@ -88,7 +88,11 @@
    removeAdsEnabled=bridgeEnabled&&value.removeAdsPurchasesEnabled===true;
     return {catalog:[...catalog],active:false,buildPurchaseMode:readiness.purchaseMode,purchaseMode:nativeMode,purchasesEnabled:enabled,removeAdsPurchasesEnabled:removeAdsEnabled,passRepurchasePending:value.passRepurchasePending===true,entitlementGranted:false};
   }
-  async function purchase(productId){
+  async function purchase(productId,{signal}={}){
+   // Closing an offer revokes only checkout work that has not reached Play.
+   // A purchase already handed to the store still completes through receipts.
+   const checkCancelled=()=>{if(signal?.aborted===true)throw Error('purchase_cancelled');};
+   checkCancelled();
    if(purchaseAttempt||restoring)throw Error('purchase_already_in_progress');
    if((!enabled&&!removeAdsEnabled)||!context||!sameOwner(owner))throw Error('native_purchase_release_not_approved');
    const selected=catalog.find(item=>item.productId===productId);
@@ -98,9 +102,11 @@
    const attempt={launched:false};purchaseAttempt=attempt;activity({busy:true,kind:'purchase'});
    try{
     const ageRevision=await beforePurchase();
+    checkCancelled();
     // Obtain fresh server binding and gate at action time. Never accept an
     // identity supplied by a URL or infer identity from a receipt alone.
     const fresh=await signedRequest({action:'context'},snapshot);
+    checkCancelled();
     if(purchaseAttempt!==attempt||revision!==generation||loaded!==context)throw Error('billing_context_changed');
     if(selected.plan==='three_day'&&fresh?.passRepurchasePending===true)
       throw Error('pass_repurchase_pending');
@@ -109,6 +115,7 @@
        selectProducts([{id:selected.productId,type:oneTime(selected.plan)?'inapp':'subs',offers:[selected]}],fresh).length!==1)
       throw Error('billing_context_changed');
     checkPurchase(ageRevision);
+    checkCancelled();
     const result=await bounded(plugin.purchase({productId:selected.productId,offerToken:selected.offerToken,obfuscatedAccountId:fresh.obfuscatedAccountId,billingMode:fresh.mode}));
     if(purchaseAttempt===attempt){
      if(result?.responseCode===0)attempt.launched=true;

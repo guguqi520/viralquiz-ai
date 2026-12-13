@@ -1,0 +1,110 @@
+# Android demo-ad APK — dedicated emulator only
+
+This artifact is a development APK for a new, disposable Android emulator. It
+is not the submitted 10020 app, a Play update, a production-ad build, or proof
+that advertising or membership acceptance has passed. Keep the installed
+10020 app. **Do not uninstall it or try to replace it with this APK.**
+
+The package remains `com.playviralquiz.mobile` so the application identity and
+native guards are unchanged. A fresh runner's default Android debug key signs
+the APK; it cannot replace the Play-signed app. Different CI runs can also use
+different debug keys. Use a clean, dedicated emulator for each artifact.
+
+## What the artifact contains
+
+- `viralquiz-test-ads-10000-debug.apk`, installable with development signing.
+- The actual decoded APK manifest and compiled DEX BuildConfig constants.
+- Generated debug/release BuildConfig source and the APK signature report.
+- `test-ads-build-receipt.json`, with exact source/PR SHA, run/attempt, APK hash,
+  test modes, permissions, signer fingerprint, and unfinished device gates.
+- `SHA256SUMS.txt`, covering the APK and every evidence file.
+
+The workflow verifies both Google demo IDs inside the package. It rejects
+production advertising mode, either enabled purchase capability, an unexpected
+package/version, advertising-ID or broad storage permissions, and a signature
+that differs from the same runner's default debug certificate. It produces no
+release APK or AAB, uses no release signing credentials, and uploads nothing
+to Google Play. The separate Release Java task checks SDK API compilation only.
+DEX may omit a trailing `false` initializer; the verifier accepts that only for
+an existing public static final boolean with no executable write. Missing
+fields or dynamically assigned flags still fail. The debug-key location follows
+`ANDROID_USER_HOME` when set, otherwise the SDK default `$HOME/.android`.
+
+## Build selection
+
+The pull-request workflow `android-ads-compile.yml` automatically runs when its
+file, `mobile/**`, or its artifact-verifier test changes. It uses the PR merge
+commit recorded by GitHub; both that SHA and the PR head SHA are in the receipt.
+Artifact names include source SHA, workflow run ID and attempt so retries do
+not reuse an old artifact name. Retention is seven days.
+
+```sh
+./gradlew --no-daemon :app:assembleDebug :app:compileReleaseJavaWithJavac \
+  -PviralquizAdsMode=test -PviralquizEnableProductionAds=false \
+  -PviralquizLicenseTestPurchases=false -PviralquizProductionPurchases=false \
+  -PviralquizSignRelease=false -PviralquizVersionCode=10000
+```
+
+All advertising uses Google's documented demo App ID and interstitial ID. A
+bank deposit or publisher-account approval is not needed to build this package.
+No real advertising request, account creation or banking action is performed
+by this workflow.
+
+## Install on a clean emulator
+
+Choose a new, disposable Android emulator with Google APIs; the existing
+project emulator tooling uses API 37. Keep it separate from the owner's phone
+and from the installed Play test app. With only that emulator connected:
+
+```sh
+sha256sum -c SHA256SUMS.txt
+adb -e shell getprop ro.kernel.qemu
+adb -e shell pm list packages com.playviralquiz.mobile
+```
+
+The first device command must return `1`. The package command must return no
+installed app; if it returns an existing package, use a new disposable emulator.
+Then install without an update, downgrade or uninstall option:
+
+```sh
+adb -e install viralquiz-test-ads-10000-debug.apk
+```
+
+Open ViralQuiz normally. No credentials are included in the APK or artifact.
+Do not turn on developer shortcuts that fake an age decision or paid rights.
+An SDK/provider or authentication failure remains a failed/blocked acceptance
+step and must not be reported as a successful advertising test.
+
+## What can be checked now
+
+Installation, normal free-game navigation and the first complete process
+session can be checked without making a purchase. Signed-out, offline,
+unverified, stale or unavailable rights must suppress ads and the sales card.
+On an eligible later session, the five-minute warmup, four completed free
+rounds, five-minute spacing, and daily cap remain in force. There is no forced
+show button or shortened test timing. Ads never show from a load callback.
+
+The app still asks its authenticated backend for `ad_entitlement`; this test
+build does not invent a response or grant Premium. Until the matching backend
+is deployed and returns a fresh verified state for a normal test account, no
+ad should appear. This is safe suppression, not successful display acceptance.
+An isolated backend may be used only through a separately reviewed build
+configuration and real authenticated verification; none is substituted here.
+
+An existing server-verified free test account can exercise demo-ad eligibility.
+Existing valid three-day, monthly/yearly or complimentary test entitlements can
+exercise suppression when the backend supports them. A monthly/yearly expiry
+test needs the server's actual retained paid source. Do not fabricate or age
+production receipts to create those states. Both purchase capabilities are
+compiled off, so this artifact cannot validate new purchases or their refunds.
+
+Record the receipt SHA and actual device results for first session, background
+and return, no-fill/offline, safe between-rounds placement, membership changes,
+privacy choices and image sharing/saving. A successful build does not set those
+acceptance fields to true or authorize a production release.
+
+## Tool references
+
+- https://developer.android.com/tools/apkanalyzer — inspect packaged manifest and DEX.
+- https://developer.android.com/tools/apksigner — verify APK signatures.
+- https://developers.google.com/admob/android/test-ads — Google demo advertising IDs.

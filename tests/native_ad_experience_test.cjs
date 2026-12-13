@@ -9,6 +9,7 @@ const path=require('node:path');
 const ROOT=path.resolve(__dirname,'..');
 const POLICY=fs.readFileSync(path.join(ROOT,'mobile/native/web/native-ad-policy.js'),'utf8');
 const RUNTIME=fs.readFileSync(path.join(ROOT,'mobile/native/web/native-ad-experience.js'),'utf8');
+const BILLING=require('../mobile/native/web/native-billing.js');
 const SESSION='vq_ad_session_v1',COUNTS='vq_ad_counts_v1',OFFER='vq_ad_offer_day_v1';
 const START=Date.UTC(2026,11,13,12,0,0),FIVE_MINUTES=300000;
 const RealDate=Date;
@@ -134,6 +135,37 @@ test('late entitlement and price callbacks cannot open a promotion after a game 
  p.emit('vq:game-state',{type:'start',id:'running'});price.resolve(p.catalog);await p.flush();assert.equal(p.calls.offers.length,0);
 });
 
+test('closing the offer cancels pending entitlement, age and billing-context checks before Play checkout',async()=>{
+ for(const phase of ['entitlement','age','context','keep_open']){
+  const pending=deferred();let h;
+  h=harness({fetch:async(_url,_request,n)=>phase==='entitlement'&&n===2?pending.promise:{ok:true,json:async()=>freshFree(h.clock.now)}});
+  await h.flush();assert.equal(h.calls.offers.length,1);
+  const product={id:BILLING.PRODUCTS.remove_ads,type:'inapp',offers:[{purchaseOptionId:'remove-ads-lifetime',offerToken:'store-offer',formattedPrice:'US$4.99',currency:'USD',billingPeriod:'lifetime'}]};
+  const context={ok:true,mode:'test',active:false,purchasesEnabled:false,removeAdsPurchasesEnabled:true,obfuscatedAccountId:'a'.repeat(64),catalog:{remove_ads:{productId:product.id,purchaseOptionId:'remove-ads-lifetime'}}};
+  let contextReads=0,launches=0;
+  const ready={platform:'google_play',purchaseMode:'test',supportedPurchaseModes:['test'],purchasesEnabled:true};
+  const controller=BILLING.create({
+   plugin:{readiness:async()=>ready,queryProducts:async()=>({...ready,products:[product]}),purchase:async()=>{launches++;return {responseCode:0};}},
+   ensure:async()=>true,session:()=>h.root.VQNativeSession.read(),
+   beforePurchase:()=>phase==='age'?pending.promise:Promise.resolve(0),
+   request:async()=>phase==='context'&&++contextReads===2?pending.promise:structuredClone(context),
+   activity:detail=>h.emit('vq:native-billing-activity',detail),
+  });
+  await controller.load();h.root.VQNative.controller=controller;
+  const purchase=h.calls.offers[0].dialog.config.onPurchase();await h.flush();
+  if(phase!=='keep_open'){
+   assert.equal(controller.isBusy(),phase!=='entitlement',phase+' reaches the intended asynchronous boundary');
+   h.closeOffer();
+   pending.resolve(phase==='entitlement'?{ok:true,json:async()=>freshFree(h.clock.now)}:phase==='age'?0:structuredClone(context));
+  }
+  await purchase;await h.flush();
+  assert.equal(launches,phase==='keep_open'?1:0,phase+' native launch count');
+  assert.equal(h.calls.offers[0].dialog.closed,true);
+  assert.equal(controller.isBusy(),phase==='keep_open',phase+' leaves no cancelled checkout latch');
+  if(phase==='keep_open')await controller.handleEvent({responseCode:1,cancelled:true,purchases:[]});
+ }
+});
+
 test('a daily promotion requires the standalone product gate and a real localized store price',async()=>{
  const product={plan:'remove_ads',productId:'general_remove_ads_google',formattedPrice:'US$4.99'};
  for(const catalog of [
@@ -212,6 +244,9 @@ test('incomplete, duplicate or Premium-library finishes do not earn ad rounds; p
  await h.between();assert.equal(h.calls.show.length,0);
  await h.complete('perfect',{perfect:true});await h.between();assert.equal(h.calls.show.length,0);
  const first=harness({page:'game',safeBreak:true,sessionStore:dueSession(),ready:{firstSession:true}});await first.flush();await first.between();assert.equal(first.calls.show.length,0);
+ const abandoned=harness({page:'game',safeBreak:true,sessionStore:dueSession()});await abandoned.flush();
+ await abandoned.complete('abandoned-after-an-earlier-completion',{completed:false});await abandoned.between();
+ assert.equal(abandoned.calls.show.length,0,'abandoning a new round cannot reuse an earlier completed-round opportunity');
 });
 
 test('safe-break opportunity and frequency state survive pagehide and navigation without replay',async()=>{

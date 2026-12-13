@@ -1,0 +1,83 @@
+name: Verify private admin dashboard
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'admin.*'
+      - 'traffic*.js'
+      - 'supabase/functions/admin-*/**'
+      - 'supabase/migrations/*admin_command_center*'
+      - 'supabase/migrations/*admin_web_traffic_scope*'
+      - 'supabase/migrations/*admin_ai_limits*'
+      - 'supabase/tests/admin_analytics_fixture.sql'
+      - 'tests/admin*'
+      - 'tests/traffic_client_test.cjs'
+      - '.github/workflows/admin-analytics.yml'
+  pull_request:
+    paths:
+      - 'admin.*'
+      - 'traffic*.js'
+      - 'supabase/functions/admin-*/**'
+      - 'supabase/migrations/*admin_command_center*'
+      - 'supabase/migrations/*admin_web_traffic_scope*'
+      - 'supabase/migrations/*admin_ai_limits*'
+      - 'supabase/tests/admin_analytics_fixture.sql'
+      - 'tests/admin*'
+      - 'tests/traffic_client_test.cjs'
+      - '.github/workflows/admin-analytics.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  private-database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: fixture-only-no-production-access
+          POSTGRES_DB: admin_analytics_fixture
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres -d admin_analytics_fixture"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - name: Verify private access, import corrections and AI budget in disposable PostgreSQL
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: 5432
+          PGUSER: postgres
+          PGPASSWORD: fixture-only-no-production-access
+          PGDATABASE: admin_analytics_fixture
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/admin_analytics_fixture.sql
+  endpoints-and-client:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check backend handlers
+        run: deno check --no-config supabase/functions/admin-analytics/index.ts supabase/functions/admin-ai/index.ts
+      - name: Test AI authorization, budget and redacted context without real provider calls
+        run: node --test tests/admin_ai_edge_test.mjs
+      - name: Test dashboard authorization and report validation
+        run: deno test --no-config tests/admin_analytics_edge_test.ts
+      - name: Test report parsing, exports, forecast coverage and session-change races
+        run: node --test tests/admin_utilities_test.cjs tests/admin_auth_race_test.cjs
+      - name: Test anonymous telemetry privacy and expiry handling
+        run: node tests/traffic_client_test.cjs
+      - name: Check dashboard and privacy scripts
+        run: |
+          node --check admin.js
+          node --check traffic-privacy.js

@@ -80,7 +80,7 @@
    const url=new URL(value,location.origin+"/");
    if(url.origin!==location.origin||url.username||url.password)return null;
    const name=url.pathname==="/"?"index.html":url.pathname.slice(1);
-    if(!["index.html","free-library.html","premium-library.html","premium-curriculum.html","player-insights.html","account-deletion.html","daily-journey.html"].includes(name))return null;
+    if(!["index.html","free-library.html","premium-library.html","premium-curriculum.html","player-insights.html","admin.html","account-deletion.html","daily-journey.html"].includes(name))return null;
    const next=new URLSearchParams();
    if(name==="index.html"){
     const id=url.searchParams.get("quiz");if(PLAY_IDS.has(id))next.set("quiz",id);

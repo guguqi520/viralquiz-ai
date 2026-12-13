@@ -1,0 +1,233 @@
+"""Verify the actual test-ad APK and collect a narrowly scoped emulator artifact.
+
+The SDK tools inspect the packaged manifest, DEX constants and APK signature.
+This script never installs an app, contacts a backend or requests an ad.
+"""
+from pathlib import Path
+import argparse
+import hashlib
+import json
+import re
+import shutil
+import subprocess
+import tempfile
+import xml.etree.ElementTree as ET
+import zipfile
+
+ROOT = Path(__file__).resolve().parents[1]
+ANDROID = "{http://schemas.android.com/apk/res/android}"
+APP_ID = "com.playviralquiz.mobile"
+DEMO_APP_ID = "ca-app-pub-3940256099942544~3347511713"
+DEMO_UNIT_ID = "ca-app-pub-3940256099942544/1033173712"
+APK_NAME = "viralquiz-test-ads-10000-debug.apk"
+FORBIDDEN_PERMISSIONS = {
+    "com.google.android.gms.permission.AD_ID",
+    "android.permission.READ_EXTERNAL_STORAGE", "android.permission.WRITE_EXTERNAL_STORAGE",
+    "android.permission.MANAGE_EXTERNAL_STORAGE", "android.permission.READ_MEDIA_IMAGES",
+    "android.permission.READ_MEDIA_VIDEO", "android.permission.READ_MEDIA_AUDIO",
+    "android.permission.CAMERA", "android.permission.RECORD_AUDIO",
+    "android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_COARSE_LOCATION",
+    "android.permission.SCHEDULE_EXACT_ALARM", "android.permission.USE_EXACT_ALARM",
+    "android.permission.USE_FULL_SCREEN_INTENT",
+}
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def expected_fields(variant, version):
+    return {
+        "APPLICATION_ID": APP_ID, "BUILD_TYPE": variant, "VERSION_CODE": 10000,
+        "VERSION_NAME": version, "VQ_ADS_ENABLED": True, "VQ_ADS_MODE": "test",
+        "VQ_ADMOB_INTERSTITIAL_ID": DEMO_UNIT_ID,
+        "VQ_LICENSE_TEST_PURCHASES": False, "VQ_PRODUCTION_PURCHASES": False,
+    }
+
+
+def check_constants(source, variant, version, *, dex=False):
+    """Inspect required static constants without treating source as executable code."""
+    fields = expected_fields(variant, version)
+    if dex:
+        require(re.search(r"^\.class\b[^\n]* Lcom/playviralquiz/mobile/BuildConfig;$", source, re.M),
+                "Unexpected packaged BuildConfig class")
+    for name, expected in fields.items():
+        if dex:
+            descriptor = "Z" if isinstance(expected, bool) else "I" if isinstance(expected, int) else "Ljava/lang/String;"
+            pattern = (rf"^\.field[ \t]+([^\n]*?)[ \t]+{re.escape(name)}:{re.escape(descriptor)}"
+                       rf"(?:[ \t]*=[ \t]*([^\n]+))?[ \t]*$")
+            declarations = list(re.finditer(pattern, source, re.M))
+            require(len(declarations) == 1, f"Missing or duplicate {variant} constant: {name}")
+            require({"public", "static", "final"}.issubset(declarations[0].group(1).split()),
+                    "Unexpected DEX field modifiers: " + name)
+            write = rf"\bsput(?:-[a-z]+)?[ \t]+[^\n]*Lcom/playviralquiz/mobile/BuildConfig;->{re.escape(name)}:{re.escape(descriptor)}(?=[ \t\r\n]|$)"
+            require(not re.search(write, source), "DEX constant is assigned by executable code: " + name)
+            raw = declarations[0].group(2)
+            if raw is None:
+                # DEX static_values may omit trailing zero/default values. An
+                # existing final boolean with no initializer and no sput is false.
+                # https://source.android.com/docs/core/runtime/dex-format
+                require(expected is False, "Missing non-default DEX value: " + name)
+                raw = "false"
+        else:
+            kind = "boolean" if isinstance(expected, bool) else "int" if isinstance(expected, int) else "String"
+            pattern = rf"\bpublic\s+static\s+final\s+{kind}\s+{re.escape(name)}\s*=\s*([^;\n]+);"
+            values = re.findall(pattern, source, re.M)
+            require(len(values) == 1, f"Missing or duplicate {variant} constant: {name}")
+            raw = values[0]
+        raw = raw.strip()
+        if isinstance(expected, bool):
+            require(raw in ("true", "false"), f"Nonliteral boolean: {name}")
+            actual = raw == "true"
+        elif isinstance(expected, int):
+            actual = int(raw, 0)
+        else:
+            actual = json.loads(raw)
+        require(actual == expected, f"Unexpected {variant} constant: {name}")
+    return fields
+
+
+def check_manifest(source, version):
+    root = ET.fromstring(source)
+    require(root.tag == "manifest" and root.get("package") == APP_ID, "Unexpected APK package")
+    require(root.get(ANDROID + "versionCode") == "10000", "Unexpected APK version code")
+    require(root.get(ANDROID + "versionName") == version, "Unexpected APK version name")
+    sdk = root.find("uses-sdk")
+    require(sdk is not None and sdk.get(ANDROID + "minSdkVersion") == "26"
+            and sdk.get(ANDROID + "targetSdkVersion") == "37", "Unexpected APK SDK range")
+    app = root.find("application")
+    require(app is not None, "Missing APK application")
+    for key, value in {"debuggable": "true", "allowBackup": "false", "usesCleartextTraffic": "false"}.items():
+        require(app.get(ANDROID + key) == value, "Unexpected application flag: " + key)
+    for key, value in {
+        "com.google.android.gms.ads.APPLICATION_ID": DEMO_APP_ID,
+        "com.google.android.gms.ads.DELAY_APP_MEASUREMENT_INIT": "true",
+    }.items():
+        matches = [item for item in app.findall("meta-data") if item.get(ANDROID + "name") == key]
+        require(len(matches) == 1 and matches[0].get(ANDROID + "value") == value,
+                "Unexpected packaged advertising metadata: " + key)
+    permissions = sorted({node.get(ANDROID + "name", "") for node in root
+                          if node.tag in ("uses-permission", "uses-permission-sdk-23")})
+    require("android.permission.INTERNET" in permissions, "Missing network permission")
+    require(not FORBIDDEN_PERMISSIONS.intersection(permissions), "Forbidden APK permission")
+    return permissions
+
+
+def check_signature(report, debug_certificate_sha256):
+    require(re.search(r"^Verifies\s*$", report, re.M), "APK signature did not verify")
+    require(re.search(r"^Verified using v2 scheme \(APK Signature Scheme v2\): true\s*$", report, re.M),
+            "Expected APK v2 signature")
+    require(re.search(r"^Number of signers: 1\s*$", report, re.M), "Expected one debug signer")
+    names = re.findall(r"^Signer #1 certificate DN: (.+)$", report, re.M)
+    require(len(names) == 1 and "CN=Android Debug" in [part.strip() for part in names[0].split(",")],
+            "Expected Android Debug certificate")
+    digests = re.findall(r"^Signer #\d+ certificate SHA-256 digest: ([0-9a-fA-F]{64})\s*$", report, re.M)
+    require(len(digests) == 1 and digests[0].lower() == debug_certificate_sha256,
+            "APK signer differs from this runner's generated debug certificate")
+    return {"kind": "android_default_debug", "verified": True, "certificate_sha256": digests[0].lower()}
+
+
+def check_provenance(source_sha, pr_head_sha, run_id, run_attempt, checked_out_sha):
+    require(re.fullmatch(r"[0-9a-f]{40}", source_sha or ""), "Invalid source SHA")
+    require(re.fullmatch(r"[0-9a-f]{40}", pr_head_sha or ""), "Invalid PR head SHA")
+    require(source_sha == checked_out_sha, "Checked-out source does not match the workflow SHA")
+    require(re.fullmatch(r"[1-9][0-9]*", run_id or ""), "Invalid workflow run ID")
+    require(re.fullmatch(r"[1-9][0-9]*", run_attempt or ""), "Invalid workflow attempt")
+    return {"source_commit": source_sha, "pull_request_head": pr_head_sha,
+            "workflow_run_id": run_id, "workflow_run_attempt": int(run_attempt)}
+
+
+def command(args, *, binary=False):
+    result = subprocess.run([str(item) for item in args], capture_output=True, timeout=90)
+    require(result.returncode == 0, "Verification command failed: " + Path(str(args[0])).name)
+    return result.stdout if binary else result.stdout.decode("utf-8")
+
+
+def write_artifact(output, apk, evidence, receipt):
+    """Publish a fresh evidence directory only after every check has succeeded."""
+    require(not output.exists(), "Refusing to mix an artifact with a previous attempt")
+    require(apk.is_file() and apk.stat().st_size > 0, "Missing APK")
+    apk_hash = hashlib.sha256(apk.read_bytes()).hexdigest()
+    receipt = {**receipt, "apk": {"name": APK_NAME, "sha256": apk_hash, "size_bytes": apk.stat().st_size}}
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="vq-test-ads-", dir=output.parent) as temporary:
+        staged = Path(temporary) / "artifact"
+        staged.mkdir()
+        shutil.copyfile(apk, staged / APK_NAME)
+        for name, text in evidence.items():
+            require(Path(name).name == name, "Invalid evidence filename")
+            (staged / name).write_text(text, encoding="utf-8")
+        (staged / "test-ads-build-receipt.json").write_text(json.dumps(receipt, indent=2) + "\n")
+        checksums = [f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\n"
+                     for path in sorted(staged.iterdir())]
+        (staged / "SHA256SUMS.txt").write_text("".join(checksums))
+        staged.rename(output)
+    return receipt
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--android", type=Path, required=True)
+    parser.add_argument("--sdk", type=Path, required=True)
+    parser.add_argument("--debug-keystore", type=Path, required=True)
+    parser.add_argument("--source-sha", required=True)
+    parser.add_argument("--pr-head-sha", required=True)
+    parser.add_argument("--run-id", required=True)
+    parser.add_argument("--run-attempt", required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    provenance = check_provenance(args.source_sha, args.pr_head_sha, args.run_id, args.run_attempt,
+                                 command(["git", "-C", ROOT, "rev-parse", "HEAD"]).strip())
+    require(not args.output.exists(), "Artifact output must be new")
+    android = args.android.resolve()
+    apk = android / "app/build/outputs/apk/debug/app-debug.apk"
+    require(apk.is_file(), "Missing compiled debug APK")
+    with zipfile.ZipFile(apk) as archive:
+        require({"AndroidManifest.xml", "classes.dex", "assets/public/index.html"}.issubset(archive.namelist()),
+                "Incomplete Android APK")
+    version = json.loads((ROOT / "mobile/package.json").read_text())["version"]
+    require(re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version), "Unexpected source version")
+    evidence = {}
+    for variant in ("debug", "release"):
+        configs = [path for path in (android / "app/build/generated").rglob("BuildConfig.java")
+                   if variant in path.parts and path.as_posix().endswith("/com/playviralquiz/mobile/BuildConfig.java")]
+        require(len(configs) == 1, "Expected one generated " + variant + " BuildConfig")
+        source = configs[0].read_text()
+        check_constants(source, variant, version)
+        evidence[variant + "-BuildConfig.java"] = source
+    analyzer = args.sdk / "cmdline-tools/latest/bin/apkanalyzer"
+    signer = args.sdk / "build-tools/37.0.0/apksigner"
+    manifest = command([analyzer, "manifest", "print", apk])
+    permissions = check_manifest(manifest, version)
+    dex = command([analyzer, "dex", "code", "--class", APP_ID + ".BuildConfig", apk])
+    fields = check_constants(dex, "debug", version, dex=True)
+    signature = command([signer, "verify", "--verbose", "--print-certs", apk])
+    # Export only the public certificate of the disposable runner's default debug
+    # key. The well-known debug password is not a release credential. No key is saved.
+    certificate = command(["keytool", "-exportcert", "-keystore", args.debug_keystore,
+                           "-alias", "androiddebugkey", "-storepass", "android"], binary=True)
+    signing = check_signature(signature, hashlib.sha256(certificate).hexdigest())
+    evidence.update({"debug-manifest.xml": manifest, "debug-BuildConfig.smali": dex,
+                     "debug-signature.txt": signature,
+                     "README.md": (ROOT / "mobile/ANDROID_TEST_ADS_APK.md").read_text()})
+    receipt = {"phase": "verified_test_ads_debug_apk", **provenance,
+               "application_id": APP_ID, "version_code": 10000, "version_name": version,
+               "compiled_debug_constants": fields, "admob_app_id": DEMO_APP_ID,
+               "permissions": permissions, "signing": signing,
+               "production_ads_enabled": False, "production_purchases_enabled": False,
+               "license_test_purchases_enabled": False, "entitlement_verification_required": True,
+               "installation_scope": "dedicated_emulator_only", "not_a_10020_update": True,
+               "device_install_verified": False, "ads_display_acceptance_complete": False,
+               "membership_acceptance_complete": False, "store_submission_ready": False,
+               "store_uploaded": False}
+    result = write_artifact(args.output.resolve(), apk, evidence, receipt)
+    print(json.dumps({"artifact": str(args.output), "source_commit": args.source_sha,
+                      "apk": result["apk"], "device_install_verified": False}, indent=2))
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (ValueError, OSError, subprocess.SubprocessError, zipfile.BadZipFile, ET.ParseError) as error:
+        raise SystemExit("Test-ad artifact verification failed: " + str(error)) from error

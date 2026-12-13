@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Cache-Control" content="no-store">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src https://trfnodkchvztuomvvtkm.supabase.co; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>管理中心 | ViralQuiz AI</title>
+  <link rel="icon" href="app-icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="admin.css">
+  <script src="admin.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳转到内容</a>
+<aside class="sidebar" aria-label="管理导航">
+  <a class="brand" href="admin.html"><img src="brand-mark-192.png" alt="" width="42" height="42"><span>ViralQuiz <b>AI</b><small>管理中心</small></span></a>
+  <span class="nav-label">工作空间</span>
+  <nav id="main-nav">
+    <button type="button" class="nav-item active" data-view="overview" aria-current="page"><span class="nav-icon" aria-hidden="true">▦</span>经营概览</button>
+    <button type="button" class="nav-item" data-view="traffic"><span class="nav-icon" aria-hidden="true">⌁</span>流量与活跃</button>
+    <button type="button" class="nav-item" data-view="stores"><span class="nav-icon" aria-hidden="true">⇩</span>商店与下载</button>
+    <button type="button" class="nav-item" data-view="audience"><span class="nav-icon" aria-hidden="true">◎</span>玩家画像</button>
+    <button type="button" class="nav-item" data-view="revenue"><span class="nav-icon" aria-hidden="true">▤</span>购买与收入</button>
+    <button type="button" class="nav-item" data-view="operations"><span class="nav-icon" aria-hidden="true">◇</span>游戏与运营</button>
+    <button type="button" class="nav-item" data-view="forecast"><span class="nav-icon" aria-hidden="true">↗</span>趋势与预测</button>
+  </nav>
+  <span class="nav-label">决策助手</span>
+  <button type="button" class="nav-item ai-nav" data-view="assistant"><span class="nav-icon" aria-hidden="true">✦</span>AI 策略顾问<span class="nav-pill">AI</span></button>
+  <button type="button" class="nav-item" data-view="sources"><span class="nav-icon" aria-hidden="true">⌘</span>数据连接</button>
+  <div class="sidebar-bottom">
+    <a href="player-insights.html">玩家明细</a><a href="premium-editor.html">题库审核与反馈</a><a href="index.html" target="_blank" rel="noopener noreferrer">打开游戏网站</a>
+    <div class="owner-card"><span class="owner-avatar" aria-hidden="true">VQ</span><div><strong>私有管理空间</strong><small id="role-label">正在核实权限</small></div><button id="logout" type="button" class="icon-button" title="退出登录" aria-label="退出登录" hidden>⏻</button></div>
+  </div>
+</aside>
+<main id="main" tabindex="-1">
+  <header class="topbar"><div class="breadcrumb">ViralQuiz AI <span>/</span> <strong id="breadcrumb-current">经营概览</strong></div><div class="topbar-right"><span class="secure-badge"><span aria-hidden="true">▣</span> 管理员专属</span><span id="connection-badge" class="badge neutral">等待连接</span></div></header>
+  <div class="workspace">
+    <section id="access-panel" class="access-panel" aria-labelledby="access-title">
+      <div class="access-symbol" aria-hidden="true">✦</div><p class="eyebrow">ViralQuiz AI · 管理中心</p><h1 id="access-title">正在核实管理权限</h1><p id="access-message" role="status">正在连接你的业务数据，请稍候。</p>
+      <div class="access-actions"><a id="signin-link" class="button primary" href="member-login.html?next=admin.html" hidden>登录管理账户</a><button id="retry-access" type="button" class="button secondary" hidden>重新连接</button></div>
+      <div class="access-features"><span>流量与玩家</span><span>下载与购买</span><span>趋势与策略</span></div>
+    </section>
+    <div id="dashboard" hidden>
+      <div class="page-heading"><div><p class="eyebrow" id="section-kicker">每日经营，一目了然</p><h1 id="page-title">经营概览</h1><p id="page-subtitle">从访问、游戏到购买，看清每一步的变化。</p></div><button class="button secondary export-button" id="export-report" type="button"><span aria-hidden="true">⇩</span> 导出报表</button></div>
+      <form id="filters" class="filterbar"><div class="filter-fields"><label>时间范围<select id="days" name="days"><option value="7">最近 7 天</option><option value="30" selected>最近 30 天</option><option value="90">最近 90 天</option></select></label><label>使用平台<select id="platform" name="platform"><option value="all">全部平台</option><option value="web">网站</option><option value="android">Android</option><option value="ios">iOS</option></select></label><label>购买环境<select id="environment" name="environment"><option value="live" selected>正式交易</option><option value="test">测试交易</option><option value="all">全部交易</option></select></label><button type="submit" class="button primary compact" id="apply-filters">应用筛选</button></div><div class="refresh-box"><span id="last-updated">尚未更新</span><button type="button" class="refresh-button" id="refresh" aria-label="刷新数据">↻</button><label class="auto-refresh"><input id="auto-refresh" type="checkbox" checked>每分钟刷新</label></div></form>
+      <p id="global-notice" class="notice" role="status" hidden></p>
+
+      <section class="view" id="view-overview" aria-label="经营概览">
+        <div class="overview-banner"><div><span class="banner-icon" aria-hidden="true">✦</span><div><strong id="overview-headline">你的业务，正在这里汇聚</strong><p id="overview-summary">数据来源与更新时间会持续显示在每个模块中。</p></div></div><button class="button banner-button" type="button" data-view="assistant">让 AI 帮我分析</button></div>
+        <div id="overview-metrics" class="metrics-grid"></div>
+        <div class="chart-grid"><article class="card chart-card"><div class="card-heading"><div><h2>玩家活跃趋势</h2><p>开始游戏的账号数与完成局数</p></div><span class="badge purple">游戏记录</span></div><div id="overview-chart" class="chart-container"></div><div class="chart-legend"><span class="legend-purple">活跃玩家</span><span class="legend-green">完成局数</span></div></article><article class="card"><div class="card-heading"><div><h2>数据连接概况</h2><p>实时记录与平台报表分别更新</p></div></div><div id="source-summary" class="source-summary"></div><button type="button" data-view="sources" class="text-button full-width">查看全部数据连接</button></article></div>
+        <div class="two-columns"><article class="card"><div class="card-heading"><div><h2>玩家最常玩的游戏</h2><p>按已开始的局数排列</p></div><button type="button" class="text-button" data-view="operations">查看明细</button></div><div id="top-games" class="bar-list"></div></article><article class="card"><div class="card-heading"><div><h2>今日关注</h2><p>根据当前可用数据生成</p></div><span class="attention-icon" aria-hidden="true">◎</span></div><div id="attention-list" class="attention-list"></div></article></div>
+      </section>
+
+      <section class="view" id="view-traffic" aria-label="流量与活跃" hidden>
+        <div id="traffic-metrics" class="metrics-grid"></div>
+        <article class="card chart-card"><div class="card-heading"><div><h2>网站访问与游戏活跃</h2><p id="traffic-coverage">统计已接收的访问和游玩记录。</p></div><div class="chart-metric-tabs"><button class="chip active" data-traffic-metric="visits" type="button">网站访问</button><button class="chip" data-traffic-metric="players" type="button">游戏活跃</button></div></div><div id="traffic-chart" class="chart-container tall"></div><div id="traffic-legend" class="chart-legend"></div></article>
+        <div class="two-columns"><article class="card"><div class="card-heading"><div><h2>页面访问</h2><p>仅保留页面路径，不显示查询参数</p></div></div><div id="page-breakdown" class="bar-list"></div></article><article class="card"><div class="card-heading"><div><h2>平台分布</h2><p>按可识别的访问平台分类</p></div></div><div id="platform-breakdown" class="bar-list"></div></article></div>
+        <article class="card"><div class="card-heading"><div><h2>每日数据</h2><p>当日数据为截至最近一次接收的累计值；历史未采集日不会补成零。</p></div></div><div id="traffic-table" class="table-scroll"></div></article>
+      </section>
+
+      <section class="view" id="view-stores" aria-label="商店与下载" hidden>
+        <div id="store-cards" class="two-columns"></div>
+        <article class="card chart-card"><div class="card-heading"><div><h2>每日商店下载</h2><p>Google Play 与 App Store 的官方报表分别展示</p></div><span class="badge neutral">官方报表</span></div><div id="store-chart" class="chart-container tall"></div><div class="chart-legend"><span class="legend-purple">Google Play</span><span class="legend-blue">App Store</span></div></article>
+        <div class="two-columns"><article class="card"><div class="card-heading"><div><h2>下载地区</h2><p>以商店报表的国家或地区为准</p></div></div><div id="store-country-breakdown" class="bar-list"></div></article><article class="card"><div class="card-heading"><div><h2>下载报表说明</h2><p>让不同平台的数据保持可比</p></div></div><ul class="plain-list"><li>首次下载、重新下载、安装与首次打开分别记录。</li><li>平台报表有延迟；最近报告日期与导入日期会单独显示。</li><li>未接入、缺失与隐私门槛导致的空值保留为“不可用”。</li><li>报表按来源时区归日，不能直接当作玩家所在地的一天。</li></ul></article></div>
+        <article class="card"><div class="card-heading"><div><h2>导入商店报表</h2><p>上传后先检查预览，再保存到私有后台。</p></div><button type="button" id="download-template" class="button secondary compact">下载导入模板</button></div><form id="store-import-form" class="import-form"><div class="form-row"><label>数据来源<select id="import-source"><option value="google_play">Google Play</option><option value="apple">App Store</option></select></label><label>报告文件<input id="import-file" type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain" required></label></div><div class="form-row import-options"><label>报告维度<select id="import-dimension"><option value="total">全部汇总</option><option value="country">国家或地区</option><option value="language">语言</option><option value="app_version">应用版本</option><option value="product">商品</option></select></label><label>报告标识<input id="import-key" type="text" maxlength="120" placeholder="上传后自动填入，可修改" required></label></div><div class="form-row import-options"><label>报告日期时区<select id="import-timezone"><option value="America/Los_Angeles">太平洋时间（Google）</option><option value="UTC">UTC（Apple / 规范报表）</option></select></label></div><p class="help-text">支持规范 CSV 模板；可自动识别部分 Google 安装统计及 Apple 下载报表。最多 1,000 行，文件不超过 1 MB。同一报告标识再次导入会替换该报告前一版；不同报告的相同单元会更新，不重复累加。财务报告时区按来源标注选择。</p><div id="import-preview" hidden><div id="import-preview-summary" class="notice"></div><div id="import-preview-table" class="table-scroll"></div><button type="submit" id="import-submit" class="button primary">确认导入</button></div><p id="import-status" role="status" class="form-status"></p></form></article>
+      </section>
+
+      <section class="view" id="view-audience" aria-label="玩家画像" hidden>
+        <div id="audience-metrics" class="metrics-grid"></div>
+        <div class="two-columns"><article class="card"><div class="card-heading"><div><h2>国家与地区</h2><p id="country-method">只显示数据源真实提供的粗略地区。</p></div></div><div id="country-breakdown" class="bar-list"></div></article><article class="card"><div class="card-heading"><div><h2>使用语言</h2><p>游戏选择的界面语言；与商店设备语言分开统计</p></div></div><div id="language-breakdown" class="bar-list"></div></article></div>
+        <div class="two-columns"><article class="card"><div class="card-heading"><div><h2>注册玩家年龄分组</h2><p>来自玩家自行声明的分组，不推断真实年龄</p></div><span class="badge neutral">自报数据</span></div><div id="age-breakdown" class="bar-list"></div></article><article class="card"><div class="card-heading"><div><h2>画像覆盖范围</h2><p>缺少资料的玩家也会保留在统计中</p></div></div><div id="audience-coverage" class="definition-list"></div><p class="help-text">年龄、地区和语言来自不同数据源，不能默认把三个分布交叉成个人画像。详细玩家记录仍需管理员权限。</p><a class="button secondary" href="player-insights.html">打开玩家明细</a></article></div>
+      </section>
+
+      <section class="view" id="view-revenue" aria-label="购买与收入" hidden>
+        <div id="revenue-metrics" class="metrics-grid"></div><p id="revenue-note" class="notice"></p>
+        <article class="card chart-card"><div class="card-heading"><div><h2>购买记录趋势</h2><p>按订单在本地账本的记录日期统计；正式与测试环境分别筛选</p></div></div><div id="revenue-chart" class="chart-container"></div><div class="chart-legend"><span class="legend-purple">购买记录</span></div></article>
+        <article class="card"><div class="card-heading"><div><h2>按币种汇总</h2><p>销售、退款与平台结算保留各自口径</p></div><span class="badge neutral">不混合币种</span></div><div id="revenue-table" class="table-scroll"></div></article>
+        <div class="two-columns"><article class="card"><div class="card-heading"><div><h2>商品与会员</h2><p>依据已验证内购与会员记录</p></div></div><div id="products-table" class="table-scroll"></div></article><article class="card"><div class="card-heading"><div><h2>交易状态</h2><p>退款、撤销和过期不等于新增收入</p></div></div><div id="purchase-statuses" class="bar-list"></div></article></div>
+      </section>
+
+      <section class="view" id="view-operations" aria-label="游戏与运营" hidden>
+        <div id="operations-metrics" class="metrics-grid"></div>
+        <article class="card"><div class="card-heading"><div><h2>游戏表现</h2><p>观察各题型的游玩、完成、答对与活跃时长</p></div><a href="player-insights.html" class="text-button">玩家明细</a></div><div id="games-table" class="table-scroll"></div></article>
+        <div class="two-columns"><article class="card"><div class="card-heading"><div><h2>题库与每日内容</h2><p>后台全平台总量，不包含本地未发布草稿</p></div></div><div id="content-summary" class="definition-list"></div><a href="premium-editor.html" class="button secondary">打开题库审核</a></article><article class="card"><div class="card-heading"><div><h2>玩家反馈</h2><p>全平台反馈，用于发现卡点、题目问题和购买疑问</p></div></div><div id="support-summary" class="definition-list"></div><a href="premium-editor.html#feedback" class="button secondary">处理玩家反馈</a></article></div>
+      </section>
+
+      <section class="view" id="view-forecast" aria-label="趋势与预测" hidden>
+        <div class="forecast-header card"><div class="forecast-symbol" aria-hidden="true">⌁</div><div><h2>用真实历史，判断下一步</h2><p>数据充足后展示未来 7 天趋势；样本不足时提供可调节的经营情景。</p></div><span id="forecast-status" class="badge neutral">正在检查历史覆盖</span></div>
+        <article class="card chart-card"><div class="card-heading"><div><h2>活跃玩家趋势预测</h2><p id="forecast-method">仅使用完整日期，要求至少 28 天连续可用记录。</p></div><span class="badge purple">未来 7 天</span></div><div id="forecast-chart" class="chart-container tall"></div><div class="chart-legend"><span class="legend-purple">历史实际值</span><span class="legend-dashed">预测值</span><span class="legend-band">参考区间</span></div><p id="forecast-detail" class="help-text"></p></article>
+        <article class="card"><div class="card-heading"><div><h2>经营情景计算器</h2><p>以下为假设计算，不属于实际收入或统计预测。</p></div><span class="badge amber">自定义假设</span></div><form id="scenario-form" class="scenario-form"><label>预计每日新增玩家<input id="scenario-users" type="number" min="0" max="1000000" step="1" value="100"></label><label>预计付费转化率（%）<input id="scenario-conversion" type="number" min="0" max="100" step="0.1" value="2"></label><label>每次购买均价<input id="scenario-price" type="number" min="0" max="1000000" step="0.01" value="9.99"></label><label>币种<select id="scenario-currency"><option>AUD</option><option>USD</option><option>EUR</option><option>GBP</option><option>CNY</option></select></label></form><div id="scenario-result" class="scenario-results"></div><p class="help-text">按 30 天计算，未扣退款、税、商店手续费或广告成本；不预测续费与留存。改动仅用于本页计算。</p></article>
+      </section>
+
+      <section class="view" id="view-assistant" aria-label="AI 策略顾问" hidden>
+        <div class="assistant-grid"><aside class="card conversation-panel"><button type="button" id="new-thread" class="button primary full-width">新建对话</button><h2 class="small-heading">历史对话</h2><div id="thread-list" class="thread-list"></div><div class="assistant-about"><span aria-hidden="true">✦</span><strong>基于你的业务数据</strong><p>使用 OpenAI API，读取当前汇总数据提供建议。历史 ChatGPT 话题可以手动导入。</p></div></aside><article class="card chat-panel"><div class="chat-heading"><div><h2 id="chat-title">AI 策略顾问</h2><p id="ai-state">正在检查服务连接</p></div><span class="badge purple">OpenAI API</span></div><div class="ai-usage-panel"><p id="ai-usage" role="status">正在读取今日额度…</p><details class="ai-limits"><summary>用量与对话范围</summary><p id="ai-last-success"></p><p id="ai-reset"></p><p id="ai-output-limit"></p><p>后台保存对话；每次分析只带入近期对话片段和项目背景摘要。已有 ChatGPT 话题需手动导入。</p><p>此处费用为保守估算，包含正在处理或待确认的预留，不是 OpenAI 账户余额或账单。</p><p id="ai-provider-limits"></p></details></div><div id="chat-messages" class="chat-messages" role="log" aria-label="对话记录" aria-live="polite"><div class="chat-welcome"><span aria-hidden="true">✦</span><h3>今天，先看什么？</h3><p>一起分析数据变化、找到玩家流失的环节，或制定下一周的增长计划。</p></div></div><div id="chat-prompts" class="chat-prompts"><button type="button" data-prompt="请根据目前可用的真实数据，分析今天最需要我关注的三件事，说明缺失的数据。">分析今天的重点</button><button type="button" data-prompt="请分析哪些游戏值得优先改进，区分数据证据和你的假设，给出可执行的下一步。">找到游戏改进机会</button><button type="button" data-prompt="请帮我制定未来七天的增长策略，说明目标、衡量指标、风险和需要补齐的数据。">制定七天增长计划</button></div><form id="chat-form" class="chat-form"><label for="chat-input" class="sr-only">向 AI 策略顾问提问</label><textarea id="chat-input" aria-describedby="chat-input-limit" rows="3" maxlength="4000" placeholder="例如：玩家最近更喜欢哪类游戏？我该如何提高付费转化？" required></textarea><p id="chat-input-limit" class="chat-input-limit">0 / 4,000 字节 · 中文约 1,300 字以内</p><div class="chat-submit-row"><span id="chat-status" role="status">建议不会自动修改价格、投放或发布设置。</span><button type="submit" class="button primary" id="send-message">发送</button></div></form></article></div>
+        <div class="two-columns"><article class="card"><div class="card-heading"><div><h2>导入话题与项目背景</h2><p>把需要延续的 ChatGPT 讨论贴到这里，作为后续对话参考。</p></div></div><form id="context-form" class="stacked-form"><label>标题<input id="context-title" type="text" maxlength="150" placeholder="例如：广告与永久去广告方案" required></label><label>讨论摘录或决策摘要<textarea id="context-content" rows="6" maxlength="12000" placeholder="粘贴与你的经营策略有关的内容。请不要粘贴密码、API 密钥或付款卡信息。" required></textarea></label><button type="submit" class="button secondary" id="save-context">保存项目背景</button><p id="context-status" class="form-status" role="status"></p></form><div id="context-list" class="context-list"></div></article><article class="card"><div class="card-heading"><div><h2>策略行动清单</h2><p>把建议变成有状态的执行计划。</p></div></div><form id="task-form" class="task-form"><label for="task-title" class="sr-only">新策略行动</label><input id="task-title" type="text" maxlength="150" placeholder="例如：改善新玩家的第一局体验" required><button type="submit" class="button secondary compact">添加</button></form><div id="task-list" class="task-list"></div><p id="task-status" class="form-status" role="status"></p><p class="help-text">清单用于记录决策与进度。标记完成不会代替产品发布、支付配置或广告操作。</p></article></div>
+      </section>
+
+      <section class="view" id="view-sources" aria-label="数据连接" hidden>
+        <div class="notice">每一项指标都保留数据来源、报告日期和更新时间。缺失的数据不会显示成零。</div><div id="sources-list" class="sources-grid"></div>
+        <article class="card"><div class="card-heading"><div><h2>指标口径</h2><p>读懂数据，才能正确调整策略。</p></div></div><div class="definitions-grid"><div><strong>下载 ≠ 活跃玩家</strong><p>商店下载来自官方报表；活跃玩家来自游戏记录，首次打开也不等于下载。</p></div><div><strong>购买 ≠ 到账</strong><p>已验证内购记录、销售金额、扣费后的收益和最终打款分别记录。</p></div><div><strong>年龄来自主动声明</strong><p>后台保留现有年龄分组；未填写或不可获取的资料显示为未知。</p></div><div><strong>预测有适用范围</strong><p>完整历史不足时不画预测曲线；情景计算器只展示你输入的假设。</p></div></div></article>
+      </section>
+      <footer class="workspace-footer"><span>ViralQuiz AI · 私有管理中心</span><span id="report-timezone">报告时间基准以各数据源说明为准</span><span>数据仅向已授权管理员开放</span></footer>
+    </div>
+    <noscript><section class="card"><h1>请开启 JavaScript</h1><p>管理中心需要 JavaScript 核实账户权限并读取私有数据。</p></section></noscript>
+  </div>
+</main>
+<div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>

@@ -1,9 +1,10 @@
-name: Compile Android test advertising APIs
+name: Build Android test advertising APK
 
 on:
   pull_request:
     paths:
       - 'mobile/**'
+      - 'tests/test_android_test_ads_artifact.py'
       - '.github/workflows/android-ads-compile.yml'
 
 permissions:
@@ -17,6 +18,11 @@ jobs:
   test-ad-sdk-compile:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      VQ_TEST_ADS_SOURCE_SHA: ${{ github.sha }}
+      VQ_TEST_ADS_PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      VQ_TEST_ADS_RUN_ID: ${{ github.run_id }}
+      VQ_TEST_ADS_RUN_ATTEMPT: ${{ github.run_attempt }}
     steps:
       - name: Check out the pull request source
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -26,6 +32,8 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.12'
+      - name: Check artifact verification before building
+        run: python -m unittest tests.test_android_test_ads_artifact -v
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '24'
@@ -52,14 +60,31 @@ jobs:
           npx --no-install cap sync android
           python install_play_billing.py
           python install_android_release.py
-      - name: Compile Google demo advertising APIs in both variants
+      - name: Build the demo-ad debug APK and compile release APIs
         working-directory: mobile/android
         run: |
           chmod +x ./gradlew
-          ./gradlew --no-daemon :app:compileDebugJavaWithJavac :app:compileReleaseJavaWithJavac \
+          ./gradlew --no-daemon :app:assembleDebug :app:compileReleaseJavaWithJavac \
             -PviralquizAdsMode=test -PviralquizEnableProductionAds=false \
             -PviralquizLicenseTestPurchases=false -PviralquizProductionPurchases=false \
             -PviralquizSignRelease=false -PviralquizVersionCode=10000
+      - name: Verify the packaged demo IDs, disabled purchases and debug signature
+        run: |
+          python mobile/verify_test_ads_apk.py \
+            --android mobile/android --sdk "$ANDROID_HOME" \
+            --debug-keystore "${ANDROID_USER_HOME:-$HOME/.android}/debug.keystore" \
+            --source-sha "$VQ_TEST_ADS_SOURCE_SHA" \
+            --pr-head-sha "$VQ_TEST_ADS_PR_HEAD_SHA" \
+            --run-id "$VQ_TEST_ADS_RUN_ID" --run-attempt "$VQ_TEST_ADS_RUN_ATTEMPT" \
+            --output android-test-ads-artifacts
+      - name: Save the verified APK for a dedicated emulator
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: viralquiz-android-test-ads-10000-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: android-test-ads-artifacts/
+          retention-days: 7
+          if-no-files-found: error
 
-# Compile only: no APK/AAB packaging, signing environment, stored credentials,
-# artifact upload, store upload or publication. All ad IDs are Google's demo IDs.
+# Only the default debug key signs this installable emulator APK. No release
+# signing, AAB, secrets, store upload, publication or account login is requested.
+# All ad IDs are Google's demo IDs; server entitlement checks remain mandatory.

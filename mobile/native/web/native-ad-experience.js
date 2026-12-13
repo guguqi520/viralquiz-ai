@@ -7,7 +7,7 @@
  if(!plugin)return;
  const API='https://trfnodkchvztuomvvtkm.supabase.co/functions/v1/google-play-billing',PUB='sb_publishable_y7LQ7UOlEN2Iwi_PD_7stg_julwZr0i';
  const SESSION='vq_ad_session_v1',COUNTS='vq_ad_counts_v1',OFFER='vq_ad_offer_day_v1';
- const state={entitlement:null,readiness:null,owner:null,epoch:0,inflight:null,refreshTask:null,dialog:null,operation:false,billingBusy:false,
+ const state={entitlement:null,readiness:null,owner:null,epoch:0,inflight:null,refreshTask:null,dialog:null,purchaseAbort:null,operation:false,billingBusy:false,
   game:false,hidden:false,round:null,entry:true,consent:false,homeTask:false};
  function stored(storage,key,fallback){try{const value=JSON.parse(storage.getItem(key)||'null');return value&&typeof value==='object'&&!Array.isArray(value)?value:fallback;}catch{return fallback;}}
  function durable(key){try{const raw=root.localStorage.getItem(key);if(raw===null)return {};const value=JSON.parse(raw);return value&&typeof value==='object'&&!Array.isArray(value)?value:null;}catch{return null;}}
@@ -26,7 +26,8 @@
  function visible(){return !state.hidden&&doc.visibilityState!=='hidden'&&root.navigator?.onLine!==false;}
  function atHome(){return doc.body?.dataset.nativePage==='home'&&typeof root.VQIsHome==='function'&&root.VQIsHome()&&!state.game;}
  function atBreak(){return !state.game&&(atHome()||root.VQIsSafeAdBreak?.()===true);}
- function close(){state.dialog?.close();state.dialog=null;}
+ function cancelPendingPurchase(){state.purchaseAbort?.abort();state.purchaseAbort=null;}
+ function close(){cancelPendingPurchase();state.dialog?.close();state.dialog=null;}
  function discard(){void Promise.resolve(plugin.discard()).catch(()=>{});}
  function suspend(){try{void Promise.resolve(plugin.suspendPresentation?.({})??plugin.discard()).catch(discard);}catch{discard();}}
  function protect({keepBreak=false,keepCache=false,keepDialog=false}={}){
@@ -69,14 +70,17 @@
  }
  async function purchase(product){
   if(busy()||!state.dialog)return;
-  state.operation=true;state.dialog.setBusy(true);discard();
+  const dialog=state.dialog,owner=state.owner,control=new AbortController();
+  state.purchaseAbort=control;state.operation=true;dialog.setBusy(true);discard();
   try{
-   const fresh=await refresh();if(!policy.free(fresh)||!same(state.owner)){close();return;}
-   const value=await root.VQNative.controller.purchase(product.productId);
+   const fresh=await refresh();
+   if(control.signal.aborted||state.dialog!==dialog)return;
+   if(!policy.free(fresh)||!same(owner)){close();return;}
+   const value=await root.VQNative.controller.purchase(product.productId,{signal:control.signal});
    if(value?.responseCode===0){close();return;}
-   state.dialog?.setStatus(root.VQAdCopy.text(value?.responseCode===1?'cancelled':'unavailable'));
-  }catch{state.dialog?.setStatus(root.VQAdCopy.text('unavailable'));}
-  finally{state.operation=false;state.dialog?.setBusy(false);}
+   if(!control.signal.aborted&&state.dialog===dialog)dialog.setStatus(root.VQAdCopy.text(value?.responseCode===1?'cancelled':'unavailable'));
+  }catch{if(!control.signal.aborted&&state.dialog===dialog)dialog.setStatus(root.VQAdCopy.text('unavailable'));}
+  finally{if(state.purchaseAbort===control)state.purchaseAbort=null;state.operation=false;if(state.dialog===dialog)dialog.setBusy(false);}
  }
  async function restore(){
   if(busy())return;state.operation=true;state.dialog?.setBusy(true);discard();
@@ -98,7 +102,7 @@
   run.lastOfferAt=Date.now();run.opportunity=false;
   if(!persist()||!put(root.localStorage,OFFER,recent))return;
   state.entry=false;discard();
-  state.dialog=root.VQAdOffer.open({formattedPrice:product.formattedPrice,onPurchase:()=>purchase(product),onRestore:()=>restore(),onClose:()=>{state.dialog=null;}});
+  state.dialog=root.VQAdOffer.open({formattedPrice:product.formattedPrice,onPurchase:()=>purchase(product),onRestore:()=>restore(),onClose:()=>{cancelPendingPurchase();state.dialog=null;}});
  }
  function mountPrivacy(){
   const account=doc.getElementById('native-account-help')||doc.getElementById('native-account-tools');if(!account)return;

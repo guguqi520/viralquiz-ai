@@ -46,8 +46,9 @@ function fixture({session=true,confirmed=true,authStatus=200,analyticsStatus=200
  await flush();assert.equal(starts,0);assert.equal(anonymous.calls.length,0);
  assert.match(anonymous.redirects[0],/^member-login\.html\?next=/);
  assert.equal(new URL(anonymous.redirects[0],anonymous.ctx.location.origin).searchParams.get("next"),"index.html?quiz=logic&seed=7&round=1%2C2%2C3%2C4%2C5");
- for(const url of ["https://evil.example/","//evil.example/index.html","javascript:alert(1)","/admin.html","/nested/index.html"])
+ for(const url of ["https://evil.example/","//evil.example/index.html","javascript:alert(1)","/unknown-admin.html","/nested/index.html"])
   assert.equal(anonymous.api.continuation(url),null);
+ assert.equal(anonymous.api.continuation("admin.html?role=owner&token=forged"),"admin.html");
  assert.equal(anonymous.api.continuation("premium-library.html?checkout=success&paid=true"),"premium-library.html");
  for(const mode of ["learn","challenge"]){
   assert.equal(anonymous.api.continuation("premium-library.html?mode="+mode+"&paid=true&role=admin&lang=fr"),
@@ -95,7 +96,7 @@ function fixture({session=true,confirmed=true,authStatus=200,analyticsStatus=200
   "A direct continuation keeps Follow system while discarding authority, nested redirects and fragment credentials");
  for(const lang of ["System","SYSTEM"," system","system ","system/en","system\u0000","unsupported"])
   assert.equal(anonymous.api.continuation("daily-journey.html?lang="+encodeURIComponent(lang)+"&paid=true"),"daily-journey.html","Only the literal system value is accepted");
- for(const url of ["https://evil.example/daily-journey.html?lang=system","https://attacker@playviralquiz.com/daily-journey.html?lang=system","/functions/v1/daily-habit?lang=system","/admin.html?lang=system"])
+ for(const url of ["https://evil.example/daily-journey.html?lang=system","https://attacker@playviralquiz.com/daily-journey.html?lang=system","/functions/v1/daily-habit?lang=system","/unknown-admin.html?lang=system"])
   assert.equal(anonymous.api.continuation(url),null,"Follow system cannot widen the allowed origin or page list");
  const systemStorage=new Map([["vq.locale.mode","system"]]),systemTab=fixture({session:false,locale:"system",languages:["de-DE"],sharedLocaleStorage:systemStorage});
  assert.equal(systemTab.ctx.VQLocale.get(),"de");
