@@ -20,7 +20,7 @@ function configFromEnvironment(getEnv: RuntimeDependencies["getEnv"]): AiConfig 
   // conservatively includes the highest listed Luna cache-write input rate.
   // Changing models requires explicit server-side rate configuration.
   return {
-    apiKey: getEnv("OPENAI_API_KEY") ?? "", model,
+    apiKey: (getEnv("OPENAI_API_KEY") ?? "").trim(), model,
     dailyBudgetUsd: Number(getEnv("ADMIN_AI_DAILY_BUDGET_USD") ?? DEFAULT_DAILY_BUDGET_USD),
     inputUpperUsdPerMillion: Number(getEnv("ADMIN_AI_INPUT_UPPER_USD_PER_MILLION") ?? (model === DEFAULT_MODEL ? "0.25" : "NaN")),
     outputUsdPerMillion: Number(getEnv("ADMIN_AI_OUTPUT_USD_PER_MILLION") ?? (model === DEFAULT_MODEL ? "0.50" : "NaN")),

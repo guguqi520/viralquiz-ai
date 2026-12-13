@@ -165,11 +165,13 @@ selected project notes as context. Thread and context access is owner-scoped,
 even between separately authorized administrators. Strategy tasks are records
 of planned work; changing their status does not execute business changes.
 
-The initial deployment has no configured OpenAI API key in this Edge runtime.
-The status endpoint reports that condition without making a provider request.
-Conversation generation remains unavailable until a valid key is configured;
-notes and action items can still be saved. A GitHub Actions secret of the same
-name does not automatically exist in Supabase Edge secrets.
+The owner saved the OpenAI API key in the correct Edge runtime on 2026-12-13.
+An authenticated owner conversation completed at 12:17 UTC using `gpt-6-luna`:
+1,321 input tokens, 74 output tokens and a conservative US$0.00036725 estimate.
+The status endpoint reads configuration and stored usage without making a
+provider request. Historical success is displayed separately from configuration:
+replacing a key requires a new successful call to verify that replacement.
+A GitHub Actions secret does not automatically exist in Supabase Edge secrets.
 
 | Server environment variable | Meaning |
 | --- | --- |
@@ -188,10 +190,27 @@ that may already have been spent. The UI retries the same request ID to avoid
 duplicate generation. Recorded request costs are conservative token estimates,
 not a provider invoice or account-balance reading.
 
+The UI displays daily usage, UTC reset time, recent successful calls, and the
+4,000-byte question limit (about 1,300 Chinese characters). Each answer is capped
+at 2,048 output tokens including reasoning. A response stopped at that limit is
+saved with an explicit incompleteness notice when it has readable text; a request
+with no readable output reports a specific length-limit error. Continuing is a
+new counted request. Insufficient provider quota is reported separately from
+temporary rate limiting. Validated rate-limit response headers are shown only
+when the provider supplies them; they are not an account balance.
+
+AI snapshots now use the selected days, platform and environment. New request
+hashes include that scope, so retries cannot relabel an earlier response with a
+different range. Budget checks and reservations use one UTC day captured after
+the global budget lock, including calls waiting across midnight. The compact
+prompt still selects a limited amount of recent context; it is not unlimited
+conversation memory.
+
 ## Release, verification and recovery
 
 Apply `20261213105947_admin_command_center_v1.sql`, followed by
-`20261213113115_admin_web_traffic_scope_v1.sql`, once through the existing
+`20261213113115_admin_web_traffic_scope_v1.sql` and
+`20261213122500_admin_ai_limits_v1.sql`, once through the existing
 Supabase migration process. The second migration preserves native QA rows,
 marks them internal, and limits current traffic coverage to the website; it
 does not rewrite the applied first migration. Deploy matching `admin-analytics`
@@ -201,7 +220,7 @@ not make private actions anonymous. Publish the static assets through the
 existing GitHub Pages workflow after the backend is ready.
 
 Before publishing a revision, run the dedicated CI workflow. Its disposable
-PostgreSQL fixture is self-contained and includes both migrations; never run that
+PostgreSQL fixture is self-contained and includes all three migrations; never run that
 fixture against production. It checks private grants, role boundaries, report
 corrections, quota enforcement, native QA preservation/isolation and owner-scoped
 chat state. Endpoint tests avoid
