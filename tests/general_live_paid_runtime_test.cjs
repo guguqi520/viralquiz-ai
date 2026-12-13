@@ -16,7 +16,7 @@ const PRICE = 'price_1Ukjbl6Y3OnFo1tHua6zVpMY';
 const STAGE = 'vq_live_staging_gateway_v1';
 const FULFILL = 'vq_live_public_fulfill_3day_v1';
 
-async function scenario(change = {}, laterCharge = null, authorization = {}) {
+async function scenario(change = {}, laterCharge = null, authorization = {}, promotion = null) {
   const trace = [];
   const metadata = {viralquiz_user_id: USER, viralquiz_plan_id: 'general_pass_3d',
     content_bank: 'general_content', adult_access: 'false', environment: 'live'};
@@ -77,6 +77,8 @@ async function scenario(change = {}, laterCharge = null, authorization = {}) {
       if (name === 'vq_live_pending_order_lookup_v1') return Response.json({ok: true,
         adult_access: false, plan_id: 'general_pass_3d', price_id: PRICE, user_id: USER,
         checkout_id: fixtures.session.id});
+      if(name==='vq_live_promotion_lookup_v1')return Response.json(promotion?{ok:true,user_id:USER,
+       customer_id:'cus_Fixture',checkout_id:fixtures.session.id,plan_id:'general_pass_3d',price_id:PRICE,selection:promotion}:{ok:false});
       if (name === STAGE) return Response.json('period_staged_no_access');
       if (name === FULFILL) return Response.json({ok: true, fulfilled: true, adult_access: false});
       throw Error('Unexpected offline RPC: ' + name);
@@ -88,13 +90,13 @@ async function scenario(change = {}, laterCharge = null, authorization = {}) {
   const modules = new Map();
   async function load(file) {
     if (modules.has(file)) return modules.get(file);
-    assert.ok(file.startsWith(ROOT + '/'), 'Only local webhook modules may load');
+    assert.ok((file.startsWith(ROOT + '/')||file===resolve(ROOT,'../general-live-checkout/promotion.ts')), 'Only local webhook modules may load');
     const source = stripTypeScriptTypes(readFileSync(file, 'utf8'), {mode: 'strip'});
     const mod = new vm.SourceTextModule(source, {context, identifier: file});
     modules.set(file, mod);
     await mod.link((spec, parent) => {
       if (spec === 'npm:stripe@22.0.0') return stripe;
-      assert.ok(spec.startsWith('./'), 'Unexpected module dependency: ' + spec);
+      assert.ok((spec.startsWith('./')||spec==='../general-live-checkout/promotion.ts'), 'Unexpected module dependency: ' + spec);
       return load(resolve(dirname(parent.identifier), spec));
     });
     return mod;
@@ -173,6 +175,26 @@ async function run() {
     assert.equal(result.status, 503);
     assert.ok(!result.trace.includes(STAGE) && !result.trace.includes(FULFILL));
     count++;
+  }
+  const promotion={version:1,promotion_id:'promo_Fixture',coupon_id:'fixture_coupon',code_fingerprint:'a'.repeat(64),gross:299,kind:'amount',value:100,duration:'once',duration_months:null};
+  const discounted={
+   session:{amount_total:199,discounts:[{promotion_code:'promo_Fixture',coupon:null}],allow_promotion_codes:false,total_details:{amount_tax:18,amount_discount:100,amount_shipping:0}},
+   line:{amount_total:199,amount_discount:100,amount_tax:18},
+   intent:{amount:199,amount_received:199},charge:{amount:199,amount_captured:199}
+  };
+  const promoted=await scenario(discounted,null,{},promotion);
+  assert.equal(promoted.status,200,JSON.stringify(promoted));assert.ok(promoted.trace.includes(FULFILL));count++;
+  for(const [label,change,later,selection] of [
+   ['unbound discount',discounted,null,null],
+   ['wrong promotion',discounted,null,{...promotion,promotion_id:'promo_Other'}],
+   ['wrong coupon amount',discounted,null,{...promotion,value:101}],
+   ['unsettled discounted intent',{...discounted,intent:{amount:199,amount_received:198}},null,promotion],
+   ['discounted partial refund',discounted,{amount_refunded:1},promotion],
+   ['discounted dispute',discounted,{disputed:true},promotion],
+   ['tax mismatch',{...discounted,line:{...discounted.line,amount_tax:17}},null,promotion],
+  ]){
+   const result=await scenario(change,later,{},selection);assert.equal(result.status,503,label+JSON.stringify(result));
+   assert.ok(!result.trace.includes(FULFILL),label);count++;
   }
   console.log('PASS ' + count + ' actual webhook handler scenarios (offline provider/RPC fixtures only)');
 }
