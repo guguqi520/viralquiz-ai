@@ -20,7 +20,9 @@ class ThreeDayLivePeriodTests(unittest.TestCase):
   self.assertNotIn('event.type==="checkout.session.async_payment_succeeded"?event.created:from',WEBHOOK)
   self.assertIn('vq_live_public_fulfill_3day_v1',WEBHOOK)
   self.assertIn('p_event_created:new Date(event.created*1000).toISOString()',WEBHOOK)
-  self.assertIn('session.amount_total!==299',WEBHOOK)
+  self.assertIn('passPaidAmount=await checkoutPaidCents(session,items.data[0],299)',WEBHOOK)
+  self.assertIn('if(verifiedInclusiveCheckoutTax(session,line,gross))return gross',WEBHOOK)
+  self.assertIn('session.amount_total!==passPaidAmount',WEBHOOK)
  def test_ci_and_live_safety_guards(self):
   self.assertIn('tests.test_general_live_three_day_period',WF)
   self.assertIn('launch.fulfillment_authorized!==true',WEBHOOK)
