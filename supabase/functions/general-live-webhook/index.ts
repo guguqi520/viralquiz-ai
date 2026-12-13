@@ -7,6 +7,8 @@ import {verifiedInvoicePaymentProof} from "./invoice-payment-proof.ts";
 import {verifiedCheckoutPaymentProof} from "./checkout-payment-proof.ts";
 import {completedAutomaticTax,verifiedInclusiveCheckoutTax,verifiedInclusiveInvoiceTax} from "./inclusive-tax.ts";
 import {SUPPORT_LINK,isIndependentlyVerifiedLegacySupportCheckout} from "./legacy-support-scope.ts";
+import {validSelection} from "../general-live-checkout/promotion.ts";
+import {verifiedPromotionCheckout,verifiedPromotionInvoice} from "./promotion-evidence.ts";
 const reply=(message:string,status:number)=>{ if(status>=400) console.error("VQ_WEBHOOK_DIAGNOSTIC_STATUS",status,message); return new Response(message,{status,headers:{"Content-Type":"text/plain","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}}); };
 function dbKey(){
  try{const o=JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS")??"{}");if(typeof o.default==="string"&&o.default.startsWith("sb_secret_"))return o.default;}catch{}
@@ -37,8 +39,44 @@ function inclusivePriceMatches(p:Stripe.Price,expectedId:string,gross:number):bo
   p.unit_amount===gross&&p.tax_behavior==="inclusive"&&
   product===PRODUCT_BY_PRICE[expectedId];
 }
+// A discount is accepted only when the provider result matches the immutable
+// private choice recorded before this Checkout. No amount comes from a URL,
+// browser code or webhook metadata alone. Legacy full-price checks stay exact.
+async function checkoutPaidCents(session:Stripe.Checkout.Session,line:unknown,gross:number):Promise<number|null>{
+ if(verifiedInclusiveCheckoutTax(session,line,gross))return gross;
+ const discount=session.total_details?.amount_discount;
+ if(!Number.isSafeInteger(discount)||!discount||discount<=0||discount>=gross||
+  session.amount_total!==gross-discount||session.amount_subtotal!==gross||session.total_details?.amount_shipping!==0||
+  !completedAutomaticTax(session.automatic_tax))return null;
+ const customer=id(typeof session.customer==="string"?session.customer:session.customer?.id,"cus_");
+ if(!customer||!id(session.id,"cs_live_"))return null;
+ const proof=await rpc("vq_live_promotion_lookup_v1",{p_customer:customer,p_checkout:session.id});
+ if(proof?.ok!==true||proof.customer_id!==customer||proof.checkout_id!==session.id||
+  proof.user_id!==session.client_reference_id||proof.plan_id!==session.metadata?.viralquiz_plan_id||
+  !validSelection(proof.selection,gross))return null;
+ return verifiedPromotionCheckout(session,line,proof.selection);
+}
+async function invoicePaidCents(stripe:Stripe,invoice:Stripe.Invoice,line:unknown,gross:number):Promise<number|null>{
+ if(verifiedInclusiveInvoiceTax(invoice,line,gross))return gross;
+ if(!Number.isSafeInteger(invoice.total)||invoice.total<=0||invoice.total>=gross||
+  !completedAutomaticTax(invoice.automatic_tax))return null;
+ const customer=id(typeof invoice.customer==="string"?invoice.customer:invoice.customer?.id,"cus_");
+ const subValue=invoice.parent?.subscription_details?.subscription;
+ const subscription=id(typeof subValue==="string"?subValue:subValue?.id,"sub_");
+ if(!customer||!subscription)return null;
+ const sessions=await stripe.checkout.sessions.list({subscription,limit:3});
+ if(sessions.has_more||sessions.data.length!==1)return null;
+ const original=sessions.data[0];
+ if(original.livemode!==true||original.mode!=="subscription"||original.status!=="complete"||
+  original.customer!==customer||original.subscription!==subscription)return null;
+ const proof=await rpc("vq_live_promotion_lookup_v1",{p_customer:customer,p_checkout:original.id});
+ if(proof?.ok!==true||proof.customer_id!==customer||proof.checkout_id!==original.id||
+  proof.user_id!==original.client_reference_id||proof.plan_id!==original.metadata?.viralquiz_plan_id||
+  !validSelection(proof.selection,gross))return null;
+ return verifiedPromotionInvoice(invoice,line,proof.selection,customer,subscription);
+}
 async function currentCheckoutPaymentVerified(
- stripe:Stripe,session:Stripe.Checkout.Session,checkout:string,customer:string,user:string
+ stripe:Stripe,session:Stripe.Checkout.Session,checkout:string,customer:string,user:string,paidCents=299
 ):Promise<boolean>{
  const paymentIntentId=id(typeof session.payment_intent==="string"?
   session.payment_intent:session.payment_intent?.id,"pi_");
@@ -48,7 +86,7 @@ async function currentCheckoutPaymentVerified(
   paymentIntent.latest_charge:paymentIntent.latest_charge?.id,"ch_");
  if(!chargeId)return false;
  const charge=await stripe.charges.retrieve(chargeId);
- return verifiedCheckoutPaymentProof(session,paymentIntent,charge,checkout,customer,user,299);
+ return verifiedCheckoutPaymentProof(session,paymentIntent,charge,checkout,customer,user,paidCents);
 }
 Deno.serve(async(req:Request)=>{
  if(req.method!=="POST")return reply("Method not allowed",405);
@@ -122,7 +160,7 @@ Deno.serve(async(req:Request)=>{
     const gross=plan==="general_premium_monthly"?999:7999;
     const catalog=await stripe.prices.retrieve(price as string);
     if(!inclusivePriceMatches(catalog,price as string,gross)||
-       !verifiedInclusiveCheckoutTax(session,items.data[0],gross))
+       await checkoutPaidCents(session,items.data[0],gross)===null)
       return reply("Subscription Checkout inclusive tax not verified",503);
     const binding=await rpc("vq_live_pending_order_lookup_v1",{
       p_customer:customer,p_checkout:checkout,p_subscription:null
@@ -160,10 +198,11 @@ Deno.serve(async(req:Request)=>{
    let invoice:string|null=null,price:string|null=null,from=0,to=0;
    let plan:string|null=null;
    let passSession:Stripe.Checkout.Session|null=null;
+   let passPaidAmount:number|null=null;
    if(event.type==="invoice.paid"){
     const obj=event.data.object as Stripe.Invoice;
     invoice=id(obj.id,"in_"); if(!invoice)return reply("Invoice not identifiable",503);
-    const paid=await stripe.invoices.retrieve(invoice);
+    const paid=await stripe.invoices.retrieve(invoice,{expand:["discounts"]});
     if(paid.livemode!==true||paid.status!=="paid"||!paid.amount_paid||paid.amount_paid<=0)
        return reply("Invoice is not a verified paid invoice",503);
     customer=id(paid.customer,"cus_");
@@ -188,13 +227,14 @@ Deno.serve(async(req:Request)=>{
     from=lines[0].period?.start??0;to=lines[0].period?.end??0;
     const exactAmount=plan==="general_premium_monthly"?999:
       plan==="general_premium_annual"?7999:0;
-    if(!customer||!subscription||!plan||!from||!to||to<=from||
-       paid.amount_paid!==exactAmount||paid.total!==exactAmount||
+    const paidAmount=await invoicePaidCents(stripe,paid,lines[0],exactAmount);
+    if(!customer||!subscription||!plan||!from||!to||to<=from||paidAmount===null||
+       paid.amount_paid!==paidAmount||paid.total!==paidAmount||
        lines[0].amount!==exactAmount)
       return reply("Invoice evidence incomplete or amount adjusted",503);
     const catalog=await stripe.prices.retrieve(verifiedPrice);
     if(!inclusivePriceMatches(catalog,verifiedPrice,exactAmount)||
-       !verifiedInclusiveInvoiceTax(paid,lines[0],exactAmount))
+       paidAmount===null)
       return reply("Invoice inclusive automatic tax not verified",503);
     const sub=await stripe.subscriptions.retrieve(subscription);
     if(sub.livemode!==true||sub.customer!==customer)return reply("Subscription customer mismatch",503);
@@ -214,8 +254,8 @@ Deno.serve(async(req:Request)=>{
        return reply("Checkout price mismatch",503);
     plan="general_pass_3d";price="price_1Ukjbl6Y3OnFo1tHua6zVpMY";
     const catalog=await stripe.prices.retrieve(price);
-    if(!inclusivePriceMatches(catalog,price,299)||
-       !verifiedInclusiveCheckoutTax(session,items.data[0],299))
+    passPaidAmount=await checkoutPaidCents(session,items.data[0],299);
+    if(!inclusivePriceMatches(catalog,price,299)||passPaidAmount===null)
       return reply("One-time Checkout inclusive automatic tax not verified",503);
     passSession=session;
     // Start every 72-hour access period at Stripe’s signed confirmed-paid
@@ -229,10 +269,10 @@ Deno.serve(async(req:Request)=>{
    if(launch.ok!==true||launch.operator_launch_authorized!==true||launch.fulfillment_authorized!==true)
      return reply("Paid fulfillment is not currently authorized",503);
    if(event.type==="invoice.paid" && subscription && invoice && plan){
-      const expectedAmount=plan==="general_premium_monthly"?999:7999;
-      const verifiedInvoice=await stripe.invoices.retrieve(invoice);
-      if(verifiedInvoice.lines?.has_more!==false||verifiedInvoice.lines.data.length!==1||
-         !verifiedInclusiveInvoiceTax(verifiedInvoice,verifiedInvoice.lines.data[0],expectedAmount))
+      const grossAmount=plan==="general_premium_monthly"?999:7999;
+      const verifiedInvoice=await stripe.invoices.retrieve(invoice,{expand:["discounts"]});
+      const expectedAmount=await invoicePaidCents(stripe,verifiedInvoice,verifiedInvoice.lines?.data?.[0],grossAmount);
+      if(expectedAmount===null||verifiedInvoice.lines?.has_more!==false||verifiedInvoice.lines.data.length!==1)
         return reply("Settled invoice tax evidence changed or incomplete",503);
       // A manually marked paid invoice cannot authorize a Live membership.
       // Independently prove an actual captured Stripe customer payment.
@@ -295,14 +335,14 @@ Deno.serve(async(req:Request)=>{
         return reply("Subscription reservation does not match signed invoice",503);
       // Re-read captured funds immediately before the atomic grant. An old
       // paid event must not beat a refund/dispute whose webhook is in transit.
-      const currentInvoice=await stripe.invoices.retrieve(invoice);
+      const currentInvoice=await stripe.invoices.retrieve(invoice,{expand:["discounts"]});
       const currentPayment=await stripe.paymentIntents.retrieve(paymentIntentId);
       const currentChargeId=id(typeof currentPayment.latest_charge==="string"?
         currentPayment.latest_charge:currentPayment.latest_charge?.id,"ch_");
       if(!currentChargeId)return reply("Current invoice charge unavailable",503);
       const currentCharge=await stripe.charges.retrieve(currentChargeId);
       if(currentInvoice.lines?.has_more!==false||currentInvoice.lines.data.length!==1||
-         !verifiedInclusiveInvoiceTax(currentInvoice,currentInvoice.lines.data[0],expectedAmount)||
+         await invoicePaidCents(stripe,currentInvoice,currentInvoice.lines.data[0],grossAmount)!==expectedAmount||
          !verifiedInvoicePaymentProof(currentInvoice,invoicePayments.data[0],
            currentPayment,currentCharge,invoice,customer as string,expectedAmount))
         return reply("Current invoice payment no longer eligible",503);
@@ -327,7 +367,7 @@ Deno.serve(async(req:Request)=>{
    // disabled. A delayed paid event cannot outrun an existing refund/dispute.
    if(checkout&&plan==="general_pass_3d"&&
       (binding.checkout_id!==checkout||!customer||!passSession||
-       !await currentCheckoutPaymentVerified(stripe,passSession,checkout,customer,binding.user_id)))
+       passPaidAmount===null||!await currentCheckoutPaymentVerified(stripe,passSession,checkout,customer,binding.user_id,passPaidAmount)))
       return reply("Independent successful one-time payment proof failed",503);
    const staged=await rpc("vq_live_staging_gateway_v1",{
     p_event_id:event.id,p_event_type:event.type,p_created_at:new Date(event.created*1000).toISOString(),
@@ -343,9 +383,9 @@ Deno.serve(async(req:Request)=>{
      const session=await stripe.checkout.sessions.retrieve(checkout);
      const lines=await stripe.checkout.sessions.listLineItems(checkout,{limit:3});
      if(session.livemode!==true||session.payment_status!=="paid"||
-       session.amount_total!==299||session.currency!=="aud"||
+       session.amount_total!==passPaidAmount||session.currency!=="aud"||
        lines.has_more||lines.data.length!==1||
-       !verifiedInclusiveCheckoutTax(session,lines.data[0],299)||
+       await checkoutPaidCents(session,lines.data[0],299)!==passPaidAmount||
        session.client_reference_id!==binding.user_id||
        session.customer!==customer||
        session.consent_collection?.terms_of_service!=="required"||
@@ -353,8 +393,8 @@ Deno.serve(async(req:Request)=>{
       return reply("Checkout payment identity or legal consent mismatch",503);
      // Staging is non-granting. Re-read the intent and charge immediately
      // before the atomic grant so a changed negative state stops fulfillment.
-     if(!customer||!await currentCheckoutPaymentVerified(
-        stripe,session,checkout,customer,binding.user_id))
+     if(!customer||passPaidAmount===null||!await currentCheckoutPaymentVerified(
+        stripe,session,checkout,customer,binding.user_id,passPaidAmount))
       return reply("Current one-time payment no longer eligible",503);
      const done=await rpc("vq_live_public_fulfill_3day_v1",{
        p_event_id:event.id,
@@ -416,7 +456,7 @@ Deno.serve(async(req:Request)=>{
      invoice=id(record.invoice,"in_");
      if(!invoice||record.payment?.type!=="payment_intent")
        return reply("Invoice payment association incomplete",503);
-     const inv=await stripe.invoices.retrieve(invoice);
+     const inv=await stripe.invoices.retrieve(invoice,{expand:["discounts"]});
      if(inv.livemode!==true||inv.customer!==customer)
        return reply("Invoice payment customer mismatch",503);
      const rel=inv as unknown as {
