@@ -159,6 +159,7 @@ function appendLesson(w,lesson){
   feedback.append(node("strong",t(i===lesson.demo.correctIndex?"correct":"notQuite")),node("p",lesson.demo.explanation),node("p",t("previewUnrecorded"),"small-note"));
  },"")));
  demo.append(options,feedback);w.append(demo);
+ root.VQQuestionFeedback?.attach(demo,{surface:"training",questionRef:"lesson-demo:v1:"+lesson.id,locale:locale(),mode:"lesson-preview"});
  for(const [key,value] of [["avoid",lesson.commonMistake],["remember",lesson.takeaway]]){const note=node("div",undefined,"takeaway");note.append(node("strong",t(key)),node("p",value));w.append(note)}
 }
 function openCourse(id,unitId,focus=true){
@@ -329,6 +330,7 @@ function renderQuestion(){
  for(const h of question.revealed_hints||[])hints.append(node("p",typeof h==="string"?h:h.hint));w.append(hints);
  if(session.mode!=="checkpoint"&&!question.answer&&question.can_hint!==false&&count(question.hints_used)<3){const b=button(t("hint",{count:count(question.hints_used)+1}),showHint);b.id="training-hint-button";w.append(b)}
  const feedback=node("div",undefined,"feedback");feedback.id="training-feedback";w.append(feedback);
+ root.VQQuestionFeedback?.attach(w,{surface:"training",questionRef:q.question_id,locale:locale(),mode:"training-"+session.mode});
  if(question.answer)showGrade(question.answer);
 }
 function setQuestionBusy(value){busy=value;for(const b of $("training-options")?.children||[])b.disabled=value;if($("training-hint-button"))$("training-hint-button").disabled=value;if($("training-unsure"))$("training-unsure").disabled=value}
