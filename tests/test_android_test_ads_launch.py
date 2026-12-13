@@ -5,6 +5,7 @@ import io
 import json
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 from types import SimpleNamespace
 from unittest.mock import patch
 from PIL import Image, ImageDraw
@@ -194,6 +195,41 @@ class TestAdsLaunchTests(unittest.TestCase):
         self.assertGreaterEqual(launch.check_home_pixels(PNG)["quantized_colors"], 16)
         with self.assertRaisesRegex(ValueError, "blank"):
             launch.check_home_pixels(image_fixture(blank=True))
+
+    def test_nested_webview_wrapper_keeps_the_same_home_requirements(self):
+        # Run 49120601046 exposed the native wrapper and rendered document as
+        # nested, same-package WebViews with the same bounds, not two pages.
+        tree = ET.fromstring(UI)
+        rendered = tree[0]
+        wrapper = ET.Element("node", {"package": launch.APP_ID, "class": "android.webkit.WebView",
+                                     "bounds": rendered.get("bounds"), "clickable": "false"})
+        tree.remove(rendered)
+        wrapper.append(rendered)
+        tree.append(wrapper)
+        source = ET.tostring(tree, encoding="unicode")
+        self.assertEqual(launch.check_home_tree(source), launch.check_home_tree(UI))
+        with self.assertRaisesRegex(ValueError, "control is missing"):
+            launch.check_home_tree(source.replace('text="Account"', 'text="Other"'))
+
+    def test_sibling_or_different_bounds_webviews_remain_ambiguous(self):
+        for problem in ("root_sibling", "nested_sibling", "different_bounds"):
+            with self.subTest(problem=problem):
+                tree = ET.fromstring(UI)
+                rendered = tree[0]
+                wrapper = ET.Element("node", {"package": launch.APP_ID, "class": "android.webkit.WebView",
+                                             "bounds": rendered.get("bounds")})
+                if problem == "root_sibling":
+                    tree.append(wrapper)
+                else:
+                    tree.remove(rendered)
+                    wrapper.append(rendered)
+                    tree.append(wrapper)
+                    if problem == "nested_sibling":
+                        wrapper.append(ET.fromstring(UI)[0])
+                    else:
+                        wrapper.set("bounds", "[0,0][360,640]")
+                with self.assertRaises(ValueError):
+                    launch.check_home_tree(ET.tostring(tree, encoding="unicode"))
 
     def test_failed_ui_dump_never_reads_a_previous_file(self):
         with tempfile.TemporaryDirectory() as directory:

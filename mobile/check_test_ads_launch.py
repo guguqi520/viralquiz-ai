@@ -104,9 +104,19 @@ def check_home_tree(source):
     webviews = [node for node in tree.iter("node") if node.get("class") == "android.webkit.WebView"
                 and node.get("package") == APP_ID and bounds(node)
                 and node.get("visible-to-user") != "false"]
-    require(len(webviews) == 1, "Expected one visible app WebView")
-    webview, rows = webviews[0], []
+    require(webviews, "Expected a visible app WebView")
+    # Android can expose both a native wrapper and its rendered accessibility
+    # WebView. Accept only one ancestor chain with identical visible bounds.
+    # The last candidate in document order is its unique innermost WebView.
+    parents = {child: parent for parent in tree.iter() for child in parent}
+    webview, rows = webviews[-1], []
+    ancestors, current = set(), webview
+    while current is not None:
+        ancestors.add(current)
+        current = parents.get(current)
+    require(all(node in ancestors for node in webviews), "App WebViews must form one ancestor chain")
     view_bounds = bounds(webview)
+    require(all(bounds(node) == view_bounds for node in webviews), "Nested app WebView bounds must match")
 
     def visible_rectangle(node):
         rectangle = bounds(node)
