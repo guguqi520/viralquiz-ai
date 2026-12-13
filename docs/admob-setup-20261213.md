@@ -68,11 +68,20 @@ The exact line shown by AdMob's **How to set up app-ads.txt** dialog is:
 google.com, pub-5375565155568595, DIRECT, f08c47fec0942fa0
 ```
 
-It is saved as `docs/admob/app-ads.txt.prepared`. It still needs to be published
-at `https://playviralquiz.com/app-ads.txt` through the normal site deployment,
-followed by crawler verification. Do not copy the separately observed personal
-web AdSense publisher into this application file. Do not replace the existing
-web `ads.txt` as part of this preparation.
+It is saved as `docs/admob/app-ads.txt.prepared` and was independently published
+by PR 232. That change adds exactly three lines across the root `app-ads.txt`,
+the public-text build allowlist and the Pages push-path filter. Its reviewed
+merge is `638e13f68b02a13b4f76ccd27882aa11b04d685f`; website workflow
+`49102859908` completed successfully. Live verification confirmed:
+
+- `https://playviralquiz.com/app-ads.txt`: HTTPS 200, text/plain, exact 59 bytes.
+- SHA-256 `a5fe1b0da2d4f79360d17ef332719ad3f779fe9368be08f0af5ebd096c14c70d`.
+- `deployment.json` reports the same reviewed merge commit.
+- The original web `ads.txt` remains byte-for-byte unchanged.
+
+This establishes public availability, not an AdMob crawler-verification result.
+No ad requests were made to force discovery. Google verification and the public
+store association remain pending; the SDK and runtime advertising gates are off.
 
 After the public Play listing is available, link the correct package
 `com.playviralquiz.mobile` and finish app readiness. Account approval, app

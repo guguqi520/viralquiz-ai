@@ -2,8 +2,9 @@
 
 Prepared on 13 December 2026 from the submitted 10020 source
 `8b97523f67c44589e9fbbfc777314eb7f33340fe`. This branch does not modify that
-submitted binary, its release track, the live database, the public website,
-store products, or advertising campaigns. After the owner accepted AdMob terms
+submitted binary, its release track, the live database, store products, or
+advertising campaigns. The feature changes remain undeployed; separate PR 232
+published only the app-ads.txt verification record and its build hooks. After the owner accepted AdMob terms
 and verified the phone, the Android app record and one protected interstitial
 unit were created. See `admob-setup-20261213.md` for the observed identifiers,
 provider-side frequency limits and the completed organization-payment profile.
@@ -120,10 +121,11 @@ runtime checks and standalone visual review files are available.
    deposit is still pending; do not guess its amount or recreate the profile.
 2. The Android app and interstitial unit now exist with actual provider IDs.
    Link `com.playviralquiz.mobile` after the supported store listing is publicly
-   available. Publish the exact AdMob-supplied line from
-   `docs/admob/app-ads.txt.prepared` at the developer website, then verify it and
-   complete app-readiness review. The prepared file is not deployed; existing
-   web `ads.txt` is not a substitute, and no publisher ID has been guessed.
+   available. The exact AdMob-supplied line is now live at
+   `https://playviralquiz.com/app-ads.txt` through isolated PR 232, with HTTPS 200
+   and exact bytes verified. Wait for Google's crawler, verify the association
+   and complete app readiness. Existing web `ads.txt` is unchanged and is not a
+   substitute; no publisher ID has been guessed.
 3. Create a non-consumable one-time product `general_remove_ads_google`, proposed
    buy option `remove-ads-lifetime`, and base USD 4.99/local store prices. Review
    the live product response before sealing the independent backend catalog.

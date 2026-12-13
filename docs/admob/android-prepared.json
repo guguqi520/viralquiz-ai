@@ -43,13 +43,18 @@
     "exactProviderLine": "google.com, pub-5375565155568595, DIRECT, f08c47fec0942fa0",
     "preparedFile": "docs/admob/app-ads.txt.prepared",
     "targetUrl": "https://playviralquiz.com/app-ads.txt",
-    "published": false,
-    "verified": false
+    "published": true,
+    "verified": false,
+    "httpStatus": 200,
+    "contentSha256": "a5fe1b0da2d4f79360d17ef332719ad3f779fe9368be08f0af5ebd096c14c70d",
+    "deployedCommit": "638e13f68b02a13b4f76ccd27882aa11b04d685f",
+    "deploymentWorkflowRun": 49102859908,
+    "publicationPullRequest": 232
   },
   "activationRequirements": [
     "publisher_account_approved",
     "public_store_listing_linked",
-    "app_ads_txt_published_and_verified",
+    "app_ads_txt_verified_by_google",
     "app_readiness_approved",
     "matching_ad_entitlement_backend_deployed_and_verified",
     "test_ad_and_purchase_device_acceptance",
