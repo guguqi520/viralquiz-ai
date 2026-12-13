@@ -82,9 +82,17 @@ button:hover:not(:disabled){filter:brightness(1.08)}
 .release-step small{display:block;line-height:1.6}
 .release-locked{background:#392d31;border:1px solid #9b6b6a;border-radius:11px;padding:13px}
 @media(max-width:860px){.batch-controls{grid-template-columns:1fr}}
+.feedback-inbox summary{font-size:20px;font-weight:750;cursor:pointer;min-height:40px}
+.feedback-inbox .row select{width:auto;max-width:100%}.feedback-inbox .row label{margin:0}
+.feedback-inbox-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin:14px 0}
+.feedback-inbox-row,.feedback-inbox-detail{padding:15px;border:1px solid var(--line);border-radius:12px;overflow-wrap:anywhere;background:#152136}
+.feedback-inbox-row p{margin:5px 0}.feedback-inbox-row button{display:block;margin-top:12px}.feedback-inbox-row code{font-size:12px}
+.feedback-inbox-detail{margin-top:16px}.feedback-inbox-detail dt{color:var(--mute);margin-top:9px}.feedback-inbox-detail dd{margin:3px 0}
+.feedback-inbox-message{white-space:pre-wrap;overflow-wrap:anywhere}
 
 </style>
-<script src="premium-editor.js?v=20261212-otp6" defer></script>
+<script src="feedback-inbox.js?v=20261213" defer></script>
+<script src="premium-editor.js?v=20261213-feedback" defer></script>
 </head><body><main>
 <header><div><small>VIRALQUIZ AI / PRIVATE EDITORIAL</small><h1>Premium 管理审核</h1><small>仅授权编辑员登录 · 题目留在 Supabase 私有库</small></div><div class="row"><a href="./">回到网站</a><button type="button" id="logout" class="alt" hidden>退出登录</button></div></header>
 <section id="login-card" class="card">
@@ -115,6 +123,7 @@ button:hover:not(:disabled){filter:brightness(1.08)}
   <div class="row"><span id="pending-counter">待提交：0</span><button id="submit-batch" type="button" disabled>正式提交已核对的签核</button><button id="reload" class="alt" type="button">刷新题库</button></div>
  </div>
 
+ <div id="feedback-inbox"></div>
  <section id="bulk-panel" class="card">
   <div class="row between"><div><h2>01 · 批量质量审核与正式签核</h2>
    <p class="muted">先批量筛查候选，再排除重复或有疑问的题。机器初筛只是一项证据，最终五项审核结论必须由当前编辑员明确确认。</p></div>
