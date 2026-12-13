@@ -39,7 +39,7 @@ import org.json.JSONObject;
  * synthetic UI fixtures, not live Play provider or entitlement acceptance. */
 @RunWith(AndroidJUnit4.class)
 public class ViralQuizSmokeTest {
-    private static final String[] LOCALES = {"en", "zh-CN", "es", "pt-BR", "ja", "de", "fr"};
+    private static final String[] LOCALES = {"en", "zh-CN", "zh-TW", "es", "pt-BR", "ja", "de", "fr", "id", "ko"};
     private Instrumentation instrumentation;
     private MainActivity activity;
 
@@ -1014,7 +1014,7 @@ public class ViralQuizSmokeTest {
 
             String practiceLocale = locale;
             if (!"en".equals(locale) && !"zh-CN".equals(locale)) {
-                // Public teaching remains localized in all seven languages.
+                // Exercise the public teaching view in each configured UI locale.
                 // Course practice currently offers only reviewed EN/ZH content;
                 // use its real language choice before attempting a guided round.
                 assertEquals("true", evaluate("document.querySelector('.unit-language-note').textContent===" +

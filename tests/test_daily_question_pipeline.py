@@ -40,6 +40,11 @@ def puzzle(number, tier="free", category="logic"):
         ],
         "reasoning_key": f"directed-label-composition-{a}-{c}",
     }
+    if category == "patterns":
+        row["question"] = [
+            f"Read the displayed arrow path: {a} → {b} → {c} → {e}. Start at {a} and follow exactly two arrows. Which label do you reach?",
+            f"观察显示的箭头路径：{a} → {b} → {c} → {e}。从{a}开始，恰好沿两条箭头移动后，到达哪个标签？",
+        ]
     if tier == "premium":
         row["hints"] = [
             ["First find the outgoing connection from the starting label.", "先找出发标签连接到哪个标签。"],
@@ -133,11 +138,14 @@ class FakeAI:
         data = json.loads(payload["input"])
         if stage == "generate":
             self.generations += 1
-            category = next(category for category in pipeline.CATEGORIES
-                            if "category " + category + "." in payload["instructions"])
+            requested = data.get("requested_categories")
+            if requested is None:
+                category = next(category for category in pipeline.CATEGORIES
+                                if "category " + category + "." in payload["instructions"])
+                requested = [category] * data["count"]
             rows = []
             for index in range(data["count"]):
-                row = puzzle(self.next_number, tier, category)
+                row = puzzle(self.next_number, tier, requested[index])
                 self.next_number += 1
                 row.pop("id"); row.pop("tier")
                 row.setdefault("hints", [])

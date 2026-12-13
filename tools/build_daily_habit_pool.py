@@ -36,7 +36,9 @@ def git(root, *args):
 
 def verify_inputs(root):
     names = ["questions.js", "featured-free.js", "ai-questions.json",
-             "localized-questions.js", "free_catalog_shards.py"]
+             "localized-questions.js", "localized-content-new-locales.js", "free_catalog_shards.py", "public_free_routing.py"]
+    if (root / "free-reviewed-expansion.json").exists():
+        names.append("free-reviewed-expansion.json")
     archive = root / "free-daily-archive"
     if archive.is_symlink():
         raise ValueError("Public archive must not be a symlink")
@@ -55,6 +57,7 @@ def verify_inputs(root):
 
 
 def public_reader(root):
+    sys.path.insert(0, str(root))
     spec = importlib.util.spec_from_file_location("vq_committed_free_catalog", root / "free_catalog_shards.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -66,7 +69,7 @@ def generated_references(root, reader):
     archive = root / "free-daily-archive"
     for path in sorted(archive.glob("????-??-??.json")):
         obj = json.loads(path.read_text(encoding="utf-8"))
-        if (obj.get("schema_version") != 1 or obj.get("audience") != "free"
+        if (obj.get("schema_version") not in (1, 2) or obj.get("audience") != "free"
                 or obj.get("review_policy") != "ai_independent_review_v1"
                 or obj.get("date") != path.stem or obj.get("accepted_count") != 50
                 or not isinstance(obj.get("rows"), list) or len(obj["rows"]) != 50):
@@ -118,6 +121,7 @@ def prepare(root):
     reader = public_reader(root)
     generated = generated_references(root, reader)
     groups, non_scored = reader._rows(root)
+    reviewed = reader.reviewed_expansion(root)
     rows, seen, duplicates = [], set(), 0
     for category, items, provenance in groups:
         for raw in items:
@@ -140,7 +144,8 @@ def prepare(root):
                     if len(pieces) > 2:
                         raise ValueError("Ambiguous bilingual option")
                     options.append(pieces[index] if len(pieces) == 2 and pieces[index] else pieces[0])
-                locales[locale] = (q[index], options, q[3], "")
+                explanation=reviewed[fingerprint]["explanation"][index] if fingerprint in reviewed else ""
+                locales[locale] = (q[index], options, q[3], explanation)
             rows.append(record(identity, "public-catalog-v1", category + "-" + fingerprint[:20],
                                category, {"question": q, "provenance": provenance}, locales))
     program = """

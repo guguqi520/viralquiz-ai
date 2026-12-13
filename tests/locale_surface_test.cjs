@@ -68,7 +68,8 @@ function fixture(locale, options = {}) {
     history:{replaceState(){}}, navigator:{language:locale, clipboard:{writeText:async value=>clipboard.push(value)}, share:async value=>shared.push(value)},
     localStorage:{getItem:key=>storage.get(key) ?? null, setItem:(key,value)=>storage.set(key,String(value))},
     console, URL, URLSearchParams, Intl, Math, JSON, Map, Set, Object, Array, Date, AbortSignal, AbortController,
-    performance:{now:()=>0}, setTimeout:()=>1, clearTimeout(){}, setInterval:()=>1, clearInterval(){},
+    TextEncoder,crypto:require('node:crypto').webcrypto,
+    performance:{now:()=>0}, setTimeout:()=>1, clearTimeout(){}, setInterval:()=>1, clearInterval(){}, addEventListener(){},
     // Offline fixtures only. No test can call a live service or spend API credit.
     fetch:async()=>({ok:true,json:async()=>({schema_version:1,support:{enabled:true,provider:"stripe",currency:"AUD",amount:5,url:"https://buy.stripe.com/test123"}})}),
     VQPlayer:{end(){},begin(){},answer(){},require:()=>true,route:value=>value}
@@ -88,7 +89,7 @@ function fixture(locale, options = {}) {
 
 function homeFixture(locale, options) {
   const result=fixture(locale,options);
-  for(const name of ["i18n-core","localized-questions","covers","questions","visual","fortune-play","video","voice","relationship","smart","quick-round-clock","quiz-coach","ai","free-daily-mix","adaptive-daily","speed-reasoning","featured-free","featured-progression","visual-arcade","puzzle-lab-copy","puzzle-lab","home-puzzle-discovery","free-quest","daily","social","monetization"])result.load(name);
+  for(const name of ["i18n-core","daily-habit-copy","free-exhaustion-copy","free-question-history","localized-questions","covers","questions","visual","fortune-play","video","voice","relationship","smart","quick-round-clock","quiz-coach","ai","free-daily-mix","adaptive-daily","speed-reasoning","featured-free","featured-progression","visual-arcade","puzzle-lab-copy","puzzle-lab","home-puzzle-discovery","free-quest","daily","social","monetization"])result.load(name);
   result.run("dailyMount=()=>{}");
   const html=fs.readFileSync(path.join(root,"index.html"),"utf8");
   const inline=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].find(match=>match[1].includes("const VERSION"));

@@ -7,6 +7,9 @@ on:
       - 'daily-journey.html'
       - 'free-question-history.js'
       - 'free-exhaustion-copy.js'
+      - 'free-library*'
+      - 'free-round-selection.js'
+      - 'tests/free_library_exhaustion_browser_test.cjs'
       - 'supabase/functions/daily-habit/**'
       - 'supabase/migrations/*daily_habit*'
       - 'design/daily-habit-preview.html'
@@ -44,6 +47,7 @@ jobs:
         run: |
           NODE_PATH="$RUNNER_TEMP/vq-habit-browser/node_modules" node tests/daily_habit_preview_browser_test.cjs
           NODE_PATH="$RUNNER_TEMP/vq-habit-browser/node_modules" node tests/daily_habit_journey_browser_test.cjs
+          VQ_FREE_LIBRARY_TEST_OUTPUT="$VQ_HABIT_TEST_OUTPUT/free-library" NODE_PATH="$RUNNER_TEMP/vq-habit-browser/node_modules" node tests/free_library_exhaustion_browser_test.cjs
       - name: Save design preview evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

@@ -7,7 +7,7 @@ Android version code `10000`.
 
 ## Current release boundary
 
-The project packages the reviewed seven-language quiz interface as local
+The current source packages the reviewed ten-language quiz interface as local
 Capacitor assets. Native Google Play catalog, purchase and restore code replaces
 website payment navigation. Membership remains a server decision. The Java
 purchase capabilities are default-off and independent of the server release
@@ -16,13 +16,28 @@ test context on the same binary. Production server activation still requires
 the reviewed catalog, receipt verification, lifecycle handling, signing and
 device evidence. A license-test build cannot enable production checkout.
 
-An APK build or unsigned AAB is development evidence. Version 10013 is already
-available to internal testers, with owner-confirmed layout, reopening and Restore
+Version 10017 is published on the existing Google Play Internal testing track,
+and the owner has confirmed that the update is installed. Earlier
+owner-confirmed layout, reopening and Restore observations for version 10013 are
 recorded in
 [`android-10013-owner-acceptance-20261212.md`](../docs/android-10013-owner-acceptance-20261212.md).
-That internal release does not establish a completed paid journey or production
+These internal releases do not establish a completed paid journey or production
 approval. Premium, native purchases and their acceptance tests still need to be
 completed before a production release.
+
+The version 10018 source update includes the ten UI locales `en`, `zh-CN`,
+`zh-TW`, `es`, `pt-BR`, `ja`, `de`, `fr`, `id` and `ko`, together with the
+expanded public free catalog, daily journey and optional reminders. The three
+new locales, Traditional Chinese, Indonesian and Korean, have reviewed public
+free content; their private Premium question and course pools are not open.
+Language availability continues to follow the actual reviewed content pool.
+
+Version 10018 is a pending Internal testing candidate. Its final reviewed main
+revision still requires a build, signing with the existing upload identity,
+artifact verification and upload/publication to the existing Internal testing
+track. It has not been published. An APK build or unsigned AAB is development
+evidence; the existing signing, purchase and release approval gates remain in
+force.
 
 ## Build and test
 
@@ -175,9 +190,12 @@ gates. Passing a test context alone also does not assert production activation.
 
 - `android-debug-device-build.yml` builds the debug APK and unsigned release
   AAB, inspects the compiled manifest and records checksums.
-- `android-emulator-smoke.yml` runs the packaged app in Android, checks all
-  seven homepage languages, navigation and layout, and captures real emulator
-  screenshots. It does not substitute for Play Billing or physical-device tests.
+- `android-emulator-smoke.yml` runs the packaged app in Android, checks the
+  ten configured homepage languages, navigation and layout, and captures real
+  emulator screenshots. The locale list now includes Traditional Chinese,
+  Indonesian and Korean; this expanded ten-language coverage awaits CI
+  verification for the 10018 candidate. It does not substitute for Play Billing
+  or physical-device tests.
 - `android-signed-release.yml` is manual and main-only. It uses an existing
   upload key supplied through the `android-release-signing` environment and
   never uploads to Google Play. It pins checkout to the triggering commit,
@@ -198,7 +216,7 @@ placed in the web bundle.
 
 The signing workflow still requires `SIGN_REVIEWED_BUNDLE`. Select the exact
 reviewed main revision and an unused Play version code greater than all previous
-uploads. Version 10013 is already on the internal track; neither workflow assumes
+uploads. Version 10017 is already on the internal track; neither workflow assumes
 an old default version is available. A signed license-test candidate continues to
 require the server's approved test account and catalog. Signing alone does not
 prove Play installation, completed billing tests, or permission to publish.

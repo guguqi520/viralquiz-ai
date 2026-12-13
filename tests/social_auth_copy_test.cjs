@@ -4,8 +4,9 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const copy=require('../social-auth-copy.js');
 const copySource=fs.readFileSync(path.join(__dirname,'../social-auth-copy.js'),'utf8');
+const localeSource=fs.readFileSync(path.join(__dirname,'../i18n-new-locales.js'),'utf8');
 const uiSource=fs.readFileSync(path.join(__dirname,'../social-auth-ui.js'),'utf8');
-const locales=['en','zh-CN','es','pt-BR','ja','de','fr'];
+const locales=['en','zh-CN','es','pt-BR','ja','de','fr','zh-TW','id','ko'];
 const keys=['methodsTitle','securityTitle','signIn','link','linked','unavailable','cancel','workingSignIn','workingLink',
  'cancelled','signInFailed','linkFailed','existingAccountWarning','linkWarning','accountChanged','linkedElsewhere'];
 const brands={google:'Google',facebook:'Facebook',apple:'Apple'};
@@ -37,7 +38,7 @@ function fixture({locale='en',native=false,controller:overrides={}}={}){
   Capacitor:{isNativePlatform:()=>native,getPlatform:()=>native?'android':'web'},
   fetch(){io.push('fetch');throw Error('Unexpected network call');}};
  for(const key of ['localStorage','sessionStorage'])Object.defineProperty(context,key,{get(){io.push(key);throw Error('Unexpected credential/storage read');}});
- context.window=context;vm.createContext(context);vm.runInContext(copySource,context);vm.runInContext(uiSource,context);
+ context.window=context;vm.createContext(context);vm.runInContext(localeSource,context);vm.runInContext(copySource,context);vm.runInContext(uiSource,context);
  const controller={beginSignIn:name=>calls.push(['signin',name]),beginLink:name=>calls.push(['link',name]),cancel:()=>calls.push(['cancel']),...overrides};
  const ui=context.VQSocialAuthUI.mount({signInHost,accountHost,controller});
  return {context,signInHost,accountHost,controller,ui,calls,registrations,io};
@@ -45,7 +46,7 @@ function fixture({locale='en',native=false,controller:overrides={}}={}){
 let passed=0;
 async function check(name,fn){await fn();passed++;console.log('PASS: '+name);}
 (async()=>{
- await check('all seven catalogs have complete plain-text keys and matching interpolation fields',()=>{
+ await check('all ten catalogs have complete plain-text keys and matching interpolation fields',()=>{
   assert.deepEqual(Object.keys(copy).sort(),[...locales].sort());
   for(const locale of locales){
    assert.deepEqual(Object.keys(copy[locale]).sort(),[...keys].sort(),locale);
@@ -55,10 +56,10 @@ async function check(name,fn){await fn();passed++;console.log('PASS: '+name);}
     assert.deepEqual(copy[locale][key].match(/\{[^}]+\}/g)||[],copy.en[key].match(/\{[^}]+\}/g)||[],locale+'.'+key);
     assert(!/Google Play|App Store/.test(copy[locale][key]),'Sign-in copy must not describe store login');
    }
-   assert(Object.isFrozen(copy[locale]));
+   assert(Object.isFrozen(copy[locale]),locale+' catalog must stay immutable');
   }
  });
- await check('all seven languages render real sign-in labels with explicit button types',()=>{
+ await check('all ten languages render real sign-in labels with explicit button types',()=>{
   for(const locale of locales){
    const f=fixture({locale});f.ui.update(base);
    assert.equal(f.registrations.length,1);assert.equal(f.registrations[0].namespace,'socialAuth');

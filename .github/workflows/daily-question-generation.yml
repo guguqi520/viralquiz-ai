@@ -9,6 +9,10 @@ on:
       - 'daily_question_quality.py'
       - 'tests/test_daily_review_contract.py'
       - 'daily_free_publication.py'
+      - 'public_free_routing.py'
+      - 'free_catalog_shards.py'
+      - 'tests/test_public_free_routing.py'
+      - 'tests/test_free_catalog_shards.py'
       - 'tests/daily_question_campaign_postgres.py'
       - 'supabase/tests/daily_question_campaign_fixture.sql'
       - 'supabase/migrations/*_daily_question_credit_campaign_guard_v1.sql'
@@ -19,6 +23,10 @@ on:
       - 'daily_question_quality.py'
       - 'tests/test_daily_review_contract.py'
       - 'daily_free_publication.py'
+      - 'public_free_routing.py'
+      - 'free_catalog_shards.py'
+      - 'tests/test_public_free_routing.py'
+      - 'tests/test_free_catalog_shards.py'
       - 'tests/test_daily_question_pipeline.py'
       - 'tests/test_daily_question_quality.py'
       - 'tests/test_daily_free_publication.py'
@@ -64,7 +72,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Verify rejection replacement resume and public isolation
-        run: python -m unittest tests.test_daily_review_contract tests.test_daily_question_quality tests.test_daily_question_pipeline tests.test_daily_free_publication -v
+        run: python -m unittest tests.test_daily_review_contract tests.test_daily_question_quality tests.test_daily_question_pipeline tests.test_daily_free_publication tests.test_public_free_routing tests.test_free_catalog_shards -v
       - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2
         with:
           deno-version: v2.9.9

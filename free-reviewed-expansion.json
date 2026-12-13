@@ -1,0 +1,1214 @@
+{
+  "schema_version": 1,
+  "audience": "free",
+  "release_id": "free-expansion-20261213-v1",
+  "review_policy": "independent_editorial_review_v1",
+  "counts": {
+    "ai": 20,
+    "visual": 10,
+    "featured": 20,
+    "trivia": 10
+  },
+  "rows": [
+    {
+      "id": "free-ai-one-true-label-v1",
+      "category": "ai",
+      "question": [
+        "One token is in exactly one box: A, B, C or D. A says “The token is in C or D.” B says “The token is in A or B.” C says “The token is not in A.” D says “The token is in C.” Exactly one statement is true. Which box contains the token?",
+        "一枚标记恰好放在 A、B、C、D 四个盒子中的一个。A 的标签说“标记在 C 或 D”；B 说“标记在 A 或 B”；C 说“标记不在 A”；D 说“标记在 C”。四句话恰有一句为真。标记在哪个盒子？",
+        [
+          "B|B",
+          "D|D",
+          "A|A",
+          "C|C"
+        ],
+        2
+      ],
+      "explanation": [
+        "A and B make opposite claims, so one of them is already true. C and D must both be false. C being false places the token in A, where only B’s statement is true.",
+        "A 与 B 的说法互为否定，必有一句为真，因此 C 和 D 都必须为假。C 为假意味着标记在 A；此时只有 B 的话为真。"
+      ],
+      "approved_content_sha256": "e7156637d39c127fe33784deac9f9a893da8a17c66905094ca255491f42f26e4"
+    },
+    {
+      "id": "free-ai-undo-after-mark-v1",
+      "category": "ai",
+      "question": [
+        "A counter starts at 2. ADD n adds n and records that addition. UNDO reverses the latest recorded addition and removes it from the history; with no history it does nothing. MARK clears the history without changing the counter. Run: ADD 5, ADD 3, UNDO, MARK, ADD 4, UNDO, UNDO. What is the final value?",
+        "计数器从 2 开始。ADD n 表示加 n，并记录这次加法；UNDO 撤销最近一次有记录的加法，并从记录中删掉它，没有记录时不操作；MARK 只清空记录，不改变数值。依次执行：ADD 5、ADD 3、UNDO、MARK、ADD 4、UNDO、UNDO。最后的数值是多少？",
+        [
+          "5|5",
+          "7|7",
+          "9|9",
+          "11|11"
+        ],
+        1
+      ],
+      "explanation": [
+        "The values are 2 → 7 → 10 → 7 → 7 → 11 → 7 → 7. MARK erases the earlier ADD 5 record, so the last UNDO has nothing left to reverse.",
+        "数值依次为 2→7→10→7→7→11→7→7。MARK 已删除早先 ADD 5 的记录，因此最后一次 UNDO 无事可做。"
+      ],
+      "approved_content_sha256": "d2133548bd03601fc71a58eba981b569a554bbdddb0de17a00756a961ed1e6b6"
+    },
+    {
+      "id": "free-ai-stamp-before-exit-v1",
+      "category": "ai",
+      "question": [
+        "A courier must travel from S to E and visit C before entering E. The only directed routes, with travel times, are S→A: 2, S→B: 4, A→C: 5, B→C: 1, C→E: 3 and A→E: 1. What is the shortest permitted total time?",
+        "信使要从 S 到 E，而且进入 E 前必须经过 C。唯一可走的有向路线及耗时是：S→A：2，S→B：4，A→C：5，B→C：1，C→E：3，A→E：1。符合条件的最短总耗时是多少？",
+        [
+          "3|3",
+          "7|7",
+          "10|10",
+          "8|8"
+        ],
+        3
+      ],
+      "explanation": [
+        "S→B→C→E takes 4+1+3=8. The other route through C takes 2+5+3=10. The tempting S→A→E route takes 3 but misses C.",
+        "S→B→C→E 耗时 4+1+3=8；另一条经过 C 的路线耗时 2+5+3=10。S→A→E 虽然只需 3，却没有经过 C。"
+      ],
+      "approved_content_sha256": "c5bce2087a6b383ef26d532e04dce5806b833a855a2582e29b44579d8182fd9d"
+    },
+    {
+      "id": "free-ai-cut-then-paint-v1",
+      "category": "ai",
+      "question": [
+        "Two pieces must each be cut, then painted. A needs 2 minutes of cutting and 5 of painting; B needs 4 minutes of cutting and 1 of painting. There is one cutter and one painter. They may work on different pieces at the same time, but no task can be interrupted. Both pieces are ready at time 0. What is the earliest time both can be finished?",
+        "两件作品都必须先切割，再上色。A 切割需 2 分钟、上色需 5 分钟；B 切割需 4 分钟、上色需 1 分钟。只有一台切割机和一名上色员，两者可以同时处理不同作品，但任何一道工序都不能中断。两件作品在时刻 0 都已准备好。最早多少分钟能全部完成？",
+        [
+          "8 minutes|8 分钟",
+          "7 minutes|7 分钟",
+          "9 minutes|9 分钟",
+          "11 minutes|11 分钟"
+        ],
+        0
+      ],
+      "explanation": [
+        "Cut A from 0–2 and B from 2–6. Paint A from 2–7, then B from 7–8. If B is cut first, A cannot finish painting before 11. If A is cut first, the six minutes of painting cannot start before time 2, so 8 is also a lower bound.",
+        "先在 0–2 分钟切割 A，再在 2–6 分钟切割 B；上色员在 2–7 分钟处理 A，再在 7–8 分钟处理 B。若先切割 B，A 最早到第 11 分钟才上色完。若先切割 A，总共 6 分钟的上色最早从第 2 分钟开始，所以 8 也是下界。"
+      ],
+      "approved_content_sha256": "fdaf8f4a014cd8539cae8af9319b6faa8fa363fdf020627b8d275031892dbbd5"
+    },
+    {
+      "id": "free-ai-code-card-observation-v1",
+      "category": "ai",
+      "question": [
+        "Five cards read KLL, KLK, LKK, LLK and LLL. One card is chosen uniformly at random. You learn that its last letter is K. What is the probability that its first letter is L?",
+        "五张卡分别写着 KLL、KLK、LKK、LLK、LLL。等概率随机选一张，并得知最后一个字母是 K。第一个字母是 L 的概率是多少？",
+        [
+          "1/3|1/3",
+          "2/3|2/3",
+          "1/2|1/2",
+          "3/5|3/5"
+        ],
+        1
+      ],
+      "explanation": [
+        "Only KLK, LKK and LLK end in K. These three cards remain equally likely, and two begin with L. The probability is 2/3.",
+        "末尾为 K 的只有 KLK、LKK、LLK，条件成立后这三张仍等可能，其中两张以 L 开头，所以概率为 2/3。"
+      ],
+      "approved_content_sha256": "662e05af1ced77055c64ffde45b8430712b50705ded0dfd32f465af4adbedc83"
+    },
+    {
+      "id": "free-ai-best-first-question-v1",
+      "category": "ai",
+      "question": [
+        "A hidden code is one of A1, A2, A3, B1, B2 or C1. You may ask one of the yes/no questions below. You want the largest possible number of candidates left after the answer to be as small as possible. Which question should you ask?",
+        "隐藏代码是 A1、A2、A3、B1、B2、C1 中的一个。你可以问下面一个是非问题。你希望无论得到哪个回答，剩余候选的最多数量都尽可能少。应该问哪一个？",
+        [
+          "Is its letter B?|字母是 B 吗？",
+          "Is its digit 3?|数字是 3 吗？",
+          "Is its letter A?|字母是 A 吗？",
+          "Is its letter C?|字母是 C 吗？"
+        ],
+        2
+      ],
+      "explanation": [
+        "Asking about A splits the candidates 3–3. The other questions split them 2–4, 1–5 and 1–5. Its worst case leaves only three candidates, fewer than every alternative.",
+        "问字母是否为 A，可分成 3 对 3。其余三个问题分别分成 2 对 4、1 对 5、1 对 5，因此问 A 的最坏情况只剩 3 个候选，是唯一最优选择。"
+      ],
+      "approved_content_sha256": "5c9be385f58e600e5d16206234e715c857520eca82a7470381a563e152af35a2"
+    },
+    {
+      "id": "free-ai-badge-implication-v1",
+      "category": "ai",
+      "question": [
+        "In a club, everyone with a silver badge also has a triangular badge. Nobody with a triangular badge has a round badge. At least one member has a silver badge. Which statement must be true?",
+        "某社团中，凡有银色徽章的人也有三角形徽章；有三角形徽章的人都没有圆形徽章；至少有一人有银色徽章。哪句话一定成立？",
+        [
+          "At least one member has no round badge.|至少有一人没有圆形徽章。",
+          "Everyone without a round badge has a silver badge.|没有圆形徽章的人都有银色徽章。",
+          "At least one member has a round badge.|至少有一人有圆形徽章。",
+          "Everyone with a triangular badge has a silver badge.|有三角形徽章的人都有银色徽章。"
+        ],
+        0
+      ],
+      "explanation": [
+        "Take a member known to have a silver badge. That member must have a triangular badge, so cannot have a round badge. The rules do not reverse either implication or require any round badge.",
+        "取那位已知有银色徽章的成员：此人一定有三角形徽章，因此一定没有圆形徽章。题目不允许把包含关系反过来，也没有要求必须有人有圆形徽章。"
+      ],
+      "approved_content_sha256": "bc74f5e91d22ea6c115eea035b862a73279c09b9478bc9b909f61d8e229c8fa4"
+    },
+    {
+      "id": "free-ai-two-checks-one-error-v1",
+      "category": "ai",
+      "question": [
+        "A four-digit record uses only digits 0–6. Its third digit must be the remainder of (first + second) ÷ 7. Its fourth must be the remainder of (first − second) ÷ 7, using a remainder from 0 to 6. The record 5 3 2 2 contains exactly one wrong digit. Which repair makes both checks pass?",
+        "一个四位记录只使用数字 0–6。第三位必须等于“第一位＋第二位”除以 7 的余数；第四位必须等于“第一位－第二位”除以 7 的余数，余数取 0–6。记录 5 3 2 2 恰有一位写错。怎样修正才能同时通过两项检查？",
+        [
+          "Change the first digit to 6.|把第一位改为 6。",
+          "Change the second digit to 4.|把第二位改为 4。",
+          "Change the fourth digit to 1.|把第四位改为 1。",
+          "Change the third digit to 1.|把第三位改为 1。"
+        ],
+        3
+      ],
+      "explanation": [
+        "(5+3) mod 7=1 and (5−3) mod 7=2, giving 5 3 1 2. Changing only the first digit would require both 6 and 5; changing only the second would require both 4 and 3. Changing only the fourth cannot fix the sum check.",
+        "（5＋3）除以 7 余 1，（5－3）除以 7 余 2，所以应为 5 3 1 2。若只改第一位，两项校验分别要求它是 6 和 5；若只改第二位，则分别要求是 4 和 3。只改第四位又无法修复加法校验。"
+      ],
+      "approved_content_sha256": "f92e671da2680deedf87a0bef773ca2cb6964a51ba954db5c79f370f8920fbec"
+    },
+    {
+      "id": "free-ai-packet-boundaries-v1",
+      "category": "ai",
+      "question": [
+        "A message consists of packets joined without spaces. Each packet starts with 1, 2 or 3, followed by exactly that many letters, each A or B. The whole message must be used. Which message is valid?",
+        "一条信息由若干数据包直接连接而成，中间没有空格。每个包以 1、2 或 3 开头，后面恰好跟着该数量的字母，每个字母只能是 A 或 B。整条信息必须恰好解析完。哪条信息有效？",
+        [
+          "2A1B3ABA|2A1B3ABA",
+          "3ABA2B|3ABA2B",
+          "2AB1B3ABA|2AB1B3ABA",
+          "1AB2AB|1AB2AB"
+        ],
+        2
+      ],
+      "explanation": [
+        "The valid message splits as 2AB | 1B | 3ABA. The first option contains a digit where its first packet still needs a letter; the second ends too soon; the fourth leaves B where the next length digit should be.",
+        "有效信息可分为 2AB｜1B｜3ABA。第一项首包还需要字母时却遇到数字；第二项最后一包缺字母；第四项下一包应以长度数字开头，却遇到了 B。"
+      ],
+      "approved_content_sha256": "5ff8e8386750a9d20757d21ce26322bcf72b2ba936042e7ada700e5f66cbad28"
+    },
+    {
+      "id": "free-ai-parallel-rewrite-v1",
+      "category": "ai",
+      "question": [
+        "In one pass, replace every A by AB and every B by A, all at the same time. Newly created letters wait until the next pass. Start with BA and perform exactly two passes. What is the result?",
+        "每一轮都同时把原有的每个 A 换成 AB、每个 B 换成 A。新生成的字母要等下一轮才处理。从 BA 开始，恰好进行两轮，结果是什么？",
+        [
+          "AABAB|AABAB",
+          "ABABA|ABABA",
+          "ABAAB|ABAAB",
+          "BAABA|BAABA"
+        ],
+        1
+      ],
+      "explanation": [
+        "First BA becomes A+AB=AAB. In the second pass, AAB becomes AB+AB+A=ABABA. Replacing newly generated letters during the same pass would break the rule.",
+        "第一轮 BA 变为 A＋AB＝AAB。第二轮 AAB 变为 AB＋AB＋A＝ABABA。同一轮内不能继续替换刚生成的字母。"
+      ],
+      "approved_content_sha256": "409da1a3e044ea49c5370905da2a63e38666b34e43dc260bc5ddfd8f82060ae2"
+    },
+    {
+      "id": "free-ai-weighted-test-results-v1",
+      "category": "ai",
+      "question": [
+        "Machine A passes 1 of 2 blue tests and 9 of 10 gold tests. Machine B passes 3 of 5 blue tests and 1 of 1 gold test. Every individual test counts equally. Which machine has the higher overall pass rate?",
+        "机器 A 在蓝色测试中通过 2 次里的 1 次，在金色测试中通过 10 次里的 9 次。机器 B 在蓝色测试中通过 5 次里的 3 次，在金色测试中通过 1 次里的 1 次。每一次测试的权重相同。哪台机器的总体通过率更高？",
+        [
+          "B, with an overall rate of 2/3.|B，总通过率为 2/3。",
+          "They have the same overall rate.|两者总通过率相同。",
+          "The overall rates cannot be determined.|无法确定总通过率。",
+          "A, with an overall rate of 5/6.|A，总通过率为 5/6。"
+        ],
+        3
+      ],
+      "explanation": [
+        "A passes 10 of 12 tests, or 5/6. B passes 4 of 6, or 2/3. Average the individual results, not the two category percentages with equal weight.",
+        "A 共通过 12 次中的 10 次，即 5/6；B 共通过 6 次中的 4 次，即 2/3。应汇总每次测试，不能把两个类别的百分比简单平均。"
+      ],
+      "approved_content_sha256": "d7e07297256aa67ada88d1c7a0cd890077de843d4ecc1068a14f6644daf1021e"
+    },
+    {
+      "id": "free-ai-four-legal-trades-v1",
+      "category": "ai",
+      "question": [
+        "You start with 3 red tokens and 1 blue token. A legal trade is either R: give 1 red and receive 2 blue, or B: give 3 blue and receive 2 red. You cannot give tokens you do not have. After exactly four legal trades, which final stock is possible?",
+        "你起初有 3 枚红筹码和 1 枚蓝筹码。合法交易只有两种：R：交出 1 红，得到 2 蓝；B：交出 3 蓝，得到 2 红。不能交出自己没有的筹码。恰好完成四次合法交易后，哪种最终库存可能出现？",
+        [
+          "2 red, 4 blue|2 红、4 蓝",
+          "5 red, 0 blue|5 红、0 蓝",
+          "3 red, 3 blue|3 红、3 蓝",
+          "1 red, 6 blue|1 红、6 蓝"
+        ],
+        0
+      ],
+      "explanation": [
+        "One valid sequence is R,R,R,B: (3,1)→(2,3)→(1,5)→(0,7)→(2,4). If x of the four trades are R, the final stock is (11−3x, 5x−11). Both counts nonnegative force x=3, so no other final stock is possible.",
+        "一种合法顺序是 R、R、R、B：（3，1）→（2，3）→（1，5）→（0，7）→（2，4）。若四次中有 x 次 R，则最终为（11−3x，5x−11）。两种筹码数都不能为负，迫使 x＝3，因此只能得到 2 红、4 蓝。"
+      ],
+      "approved_content_sha256": "8f504ba90b2f5926d5c00f24c2a26da527837ad47b5f7b8c592701319f962e17"
+    },
+    {
+      "id": "free-ai-keep-ties-in-order-v1",
+      "category": "ai",
+      "question": [
+        "Cards begin in this order: P(2), Q(1), R(2), S(1). The number in brackets is a score. Sort from lowest score to highest; cards with equal scores must keep their original relative order. Which order results?",
+        "卡片起初按 P（2）、Q（1）、R（2）、S（1）排列，括号里是分数。按分数从小到大排序；同分卡片必须保留原先的相对顺序。最终顺序是什么？",
+        [
+          "Q S P R|Q S P R",
+          "S Q P R|S Q P R",
+          "Q S R P|Q S R P",
+          "P R Q S|P R Q S"
+        ],
+        0
+      ],
+      "explanation": [
+        "The score-1 cards are Q then S. The score-2 cards are P then R. Keeping the order within each group gives Q,S,P,R.",
+        "1 分组中原先是 Q 在 S 前；2 分组中原先是 P 在 R 前。按分组排序并保留组内顺序，得到 Q、S、P、R。"
+      ],
+      "approved_content_sha256": "58b16487839128c0e0f6256283870021f397b4519523e3b9a707f8647f7ccd8f"
+    },
+    {
+      "id": "free-ai-one-skipped-operation-v1",
+      "category": "ai",
+      "question": [
+        "A counter starts at 3. Its four commands should run in this order: add 4, multiply by 2, subtract 5, multiply by 3. Exactly one command is skipped; the other three run normally. The final value is 6. Which command was skipped?",
+        "计数器从 3 开始，应依次执行：加 4、乘 2、减 5、乘 3。恰有一个指令被跳过，其余三个正常执行。最终数值是 6。跳过的是哪个指令？",
+        [
+          "Add 4|加 4",
+          "Subtract 5|减 5",
+          "Multiply by 2|乘 2",
+          "Multiply by 3|乘 3"
+        ],
+        2
+      ],
+      "explanation": [
+        "Skipping multiplication by 2 gives (3+4−5)×3=6. Skipping add 4 gives 3; skipping subtract 5 gives 42; skipping the final multiply gives 9.",
+        "跳过“乘 2”时，（3＋4－5）×3＝6。跳过“加 4”得到 3；跳过“减 5”得到 42；跳过最后的“乘 3”得到 9。"
+      ],
+      "approved_content_sha256": "8ab4b50448504151f14fe519292f51990e1b01f58027790654bf6038ba36314b"
+    },
+    {
+      "id": "free-ai-three-seat-rotation-v1",
+      "category": "ai",
+      "question": [
+        "Four cards begin as A B C D. One move chooses any three positions. Read their cards left to right as x,y,z, then replace them by y,z,x; the fourth card stays put. You may make any number of moves. Which target order is impossible?",
+        "四张卡起初是 A B C D。每一步任选三个位置，把这三个位置从左到右的卡 x、y、z 改为 y、z、x，第四张不动。可以操作任意多步。哪个目标顺序不可能达到？",
+        [
+          "B C A D|B C A D",
+          "B A C D|B A C D",
+          "D C B A|D C B A",
+          "A D B C|A D B C"
+        ],
+        1
+      ],
+      "explanation": [
+        "Each three-card rotation is equivalent to two swaps, so it preserves permutation parity. B A C D requires an odd number of swaps. The other targets are reachable by one or two allowed rotations.",
+        "每次三张轮换等价于两次交换，因此不会改变排列的奇偶性。B A C D 相当于只交换 A、B，奇偶性不同。其余三个目标用一到两次允许的轮换即可达到。"
+      ],
+      "approved_content_sha256": "e46cfe9867ea291bbcb064b6eb620233bbdf2225cfb980816c4cbd0f746d8d9f"
+    },
+    {
+      "id": "free-ai-replace-only-red-v1",
+      "category": "ai",
+      "question": [
+        "A bag contains two red tokens and one blue token. Draw one uniformly. If it is red, put it back; if it is blue, keep it out. Then draw uniformly from what is now in the bag. What is the probability that the second token is blue?",
+        "袋中有两枚红筹码和一枚蓝筹码。第一次等概率抽一枚：若是红色就放回，若是蓝色就不放回。然后从此时袋内的筹码中等概率再抽一枚。第二枚是蓝色的概率是多少？",
+        [
+          "2/9|2/9",
+          "1/3|1/3",
+          "1/6|1/6",
+          "4/9|4/9"
+        ],
+        0
+      ],
+      "explanation": [
+        "If the first draw is red (probability 2/3), all three tokens are present for the second draw, whose blue chance is 1/3. If the first is blue, no blue remains. Thus the chance is (2/3)(1/3)+(1/3)0=2/9.",
+        "首次抽红的概率为 2/3，放回后第二次抽蓝的概率是 1/3；若首次抽蓝，袋中就不再有蓝色。总概率为（2/3）×（1/3）＋（1/3）×0＝2/9。"
+      ],
+      "approved_content_sha256": "587cb90ea4341a8e8497fc3076b37c84d9fa16d6f1eb8d24c95de1b5123c68d5"
+    },
+    {
+      "id": "free-ai-alternation-by-deletion-v1",
+      "category": "ai",
+      "question": [
+        "You may delete letters from ABBAAAB, but may not reorder or replace them. The remaining nonempty string must alternate A and B: no equal neighboring letters. What is the fewest deletions needed?",
+        "你可以从 ABBAAAB 中删除字母，但不能重排或替换。剩下的非空字符串必须让 A、B 交替出现，也就是相邻字母不能相同。最少要删几个字母？",
+        [
+          "2|2",
+          "4|4",
+          "5|5",
+          "3|3"
+        ],
+        3
+      ],
+      "explanation": [
+        "The four runs are A | BB | AAA | B. An alternating subsequence can keep at most one letter from each run, so at most four of the seven letters remain. Keeping ABAB achieves this: delete three.",
+        "连续同字母段为 A｜BB｜AAA｜B。交替子序列在每段中最多保留一个字母，因此 7 个字母最多保留 4 个。保留 ABAB 正好可行，所以最少删 3 个。"
+      ],
+      "approved_content_sha256": "828a28b86646dba9419b7313ecd7f5734594ff178beb27369630fe4b0f504896"
+    },
+    {
+      "id": "free-ai-redundant-order-clue-v1",
+      "category": "ai",
+      "question": [
+        "Four different jobs A,B,C,D occur in a strict order. The clues are: (1) A before B; (2) B before C; (3) C before D; (4) A before D. “Before” does not mean immediately before. Which single clue can be removed without changing the set of permitted orders?",
+        "四项不同任务 A、B、C、D 按先后顺序进行。条件：（1）A 在 B 前；（2）B 在 C 前；（3）C 在 D 前；（4）A 在 D 前。“在前”不要求紧邻。单独删去哪条条件，不会改变允许的排列集合？",
+        [
+          "Clue 1|条件 1",
+          "Clue 2|条件 2",
+          "Clue 4|条件 4",
+          "Clue 3|条件 3"
+        ],
+        2
+      ],
+      "explanation": [
+        "Clues 1–3 already imply A before B before C before D, so clue 4 adds nothing. Removing any of clues 1–3 permits at least one new ordering.",
+        "条件 1–3 已经推出 A 在 B 前、B 在 C 前、C 在 D 前，自然也有 A 在 D 前，因此条件 4 多余。删掉前三条中的任意一条，都能出现新的排列。"
+      ],
+      "approved_content_sha256": "35dda312483a7d4f6da721eb5aeea0c1b18cc0fb9a5ef772c8b66a21a48ce115"
+    },
+    {
+      "id": "free-ai-grouping-changes-value-v1",
+      "category": "ai",
+      "question": [
+        "Define x◇y = 2x+y. Parentheses specify which operation is done first. By how much is (2◇3)◇1 greater than 2◇(3◇1)?",
+        "定义 x◇y＝2x＋y，括号表示先算其中的运算。（2◇3）◇1 比 2◇（3◇1）大多少？",
+        [
+          "2|2",
+          "4|4",
+          "6|6",
+          "8|8"
+        ],
+        1
+      ],
+      "explanation": [
+        "(2◇3)◇1=7◇1=15. But 2◇(3◇1)=2◇7=11. The difference is 4; this operation does not allow regrouping without changing the value.",
+        "（2◇3）◇1＝7◇1＝15；而 2◇（3◇1）＝2◇7＝11，相差 4。这个自定义运算不能随意改变括号。"
+      ],
+      "approved_content_sha256": "359908828d00a7f1fde01350eb772943cf7f34979fda2c74065befc7d3768625"
+    },
+    {
+      "id": "free-ai-one-position-not-enough-v1",
+      "category": "ai",
+      "question": [
+        "A hidden three-character code uses only 0 and 1 and contains exactly two 1s. You may choose one position and see its character, but may not inspect another position. Which statement is correct?",
+        "一个隐藏的三位代码只用 0、1，且恰有两个 1。你可以选择一个位置查看该位字符，但不能再看其他位置。哪句话正确？",
+        [
+          "No position guarantees that you can identify the whole code.|无论选哪个位置，都不能保证识别完整代码。",
+          "Reading the first position always identifies the code.|查看第一位总能识别代码。",
+          "Reading the middle position always identifies the code.|查看中间一位总能识别代码。",
+          "Reading the last position always identifies the code.|查看最后一位总能识别代码。"
+        ],
+        0
+      ],
+      "explanation": [
+        "The possible codes are 110, 101 and 011. At each position, two of these show 1. Seeing 0 would identify the code, but seeing 1 would leave two possibilities, so no position always works.",
+        "可能的代码只有 110、101、011。在每个位置，都有两个候选显示 1。看到 0 可以确定，但看到 1 就仍有两个可能，因此任何位置都不能保证成功。"
+      ],
+      "approved_content_sha256": "49482a79764e8008b1f5e714e0b4248343cc14868077e119d618e70003dc3ebd"
+    },
+    {
+      "id": "free-visual-one-layer-only-v1",
+      "category": "visual",
+      "question": [
+        "Overlay the two 3×3 panels without rotating them. A result cell is filled (●) only when exactly one panel has ● there; otherwise it is empty (○). Which result is correct?\nPanel A:\n● ○ ●\n○ ● ○\n● ○ ○\nPanel B:\n○ ● ●\n○ ● ○\n● ○ ●",
+        "将两个 3×3 面板原位叠加，不旋转。某格只有在两个面板中恰好一个为 ● 时，结果才是 ●；其余情况都为 ○。哪个结果正确？\n面板 A：\n● ○ ●\n○ ● ○\n● ○ ○\n面板 B：\n○ ● ●\n○ ● ○\n● ○ ●",
+        [
+          "● ● ●\n○ ● ○\n● ○ ●|● ● ●\n○ ● ○\n● ○ ●",
+          "○ ○ ●\n○ ● ○\n● ○ ○|○ ○ ●\n○ ● ○\n● ○ ○",
+          "● ● ○\n○ ○ ○\n○ ○ ●|● ● ○\n○ ○ ○\n○ ○ ●",
+          "○ ○ ●\n● ● ●\n● ● ○|○ ○ ●\n● ● ●\n● ● ○"
+        ],
+        2
+      ],
+      "explanation": [
+        "The panels differ only at row 1 column 1, row 1 column 2, and row 3 column 3. Only those three cells are filled in the result.",
+        "两个面板只有第 1 行第 1 列、第 1 行第 2 列、第 3 行第 3 列不同，所以结果只有这三格为实心。"
+      ],
+      "approved_content_sha256": "695a033b1e52e3147ea993e9b6590f4055dc393d62a1702a9fdf2192f90959a4"
+    },
+    {
+      "id": "free-visual-half-turn-panel-v1",
+      "category": "visual",
+      "question": [
+        "Rotate this entire 2×3 panel by 180°, without reflecting it. Filled and empty circles keep their fill. Which panel results?\n● ○ ○\n● ● ○",
+        "把下面整个 2×3 面板旋转 180°，不要镜像翻转。圆点的实心或空心状态不变。结果是哪个面板？\n● ○ ○\n● ● ○",
+        [
+          "○ ○ ●\n○ ● ●|○ ○ ●\n○ ● ●",
+          "● ● ○\n● ○ ○|● ● ○\n● ○ ○",
+          "○ ● ○\n○ ● ●|○ ● ○\n○ ● ●",
+          "○ ● ●\n○ ○ ●|○ ● ●\n○ ○ ●"
+        ],
+        3
+      ],
+      "explanation": [
+        "A half-turn sends (row r, column c) to (3−r, 4−c). The filled cells (1,1), (2,1), (2,2) become (2,3), (1,3), (1,2).",
+        "旋转半圈会把（第 r 行，第 c 列）移到（第 3−r 行，第 4−c 列）。原来的实心格（1，1）、（2，1）、（2，2）变成（2，3）、（1，3）、（1，2）。"
+      ],
+      "approved_content_sha256": "25cd531b7ca4ce0603270324a166fca016f7f8e2d94957df89571ccdb83dc33e"
+    },
+    {
+      "id": "free-visual-two-axis-completion-v1",
+      "category": "visual",
+      "question": [
+        "You may fill empty cells (○→●), but may not erase filled cells. Make this 4×4 panel match its own left-right reflection AND its own top-bottom reflection. What is the fewest cells you must fill?\n● ○ ○ ○\n○ ● ○ ○\n○ ○ ○ ○\n○ ○ ○ ○",
+        "你只能把空心格填满（○→●），不能擦掉已有的实心格。要让这个 4×4 面板同时满足左右镜像对称和上下镜像对称，最少还要填几格？\n● ○ ○ ○\n○ ● ○ ○\n○ ○ ○ ○\n○ ○ ○ ○",
+        [
+          "2|2",
+          "4|4",
+          "6|6",
+          "8|8"
+        ],
+        2
+      ],
+      "explanation": [
+        "The corner dot requires the other three corners. The dot at (2,2) requires (2,3), (3,2), (3,3). These are six different new cells, and filling them makes both symmetries hold.",
+        "角上的点要求补齐另外三个角；（2，2）的点要求补上（2，3）、（3，2）、（3，3）。两组互不重叠，共补六格即可同时满足两种对称。"
+      ],
+      "approved_content_sha256": "4b5c37c907ca9045ab91f17ac42e6aa3cb8876df0bef744e3a6332c2dc0e9c4e"
+    },
+    {
+      "id": "free-visual-stop-before-repeat-v1",
+      "category": "visual",
+      "question": [
+        "Start at row 1, column 1. Follow each cell’s arrow one cell at a time. Stop before entering any cell you have already visited. Rows count from the top and columns from the left. Which cell are you on when you stop?\n→ ↓ ←\n↑ → ↓\n→ ↑ ←",
+        "从第 1 行第 1 列出发，每次沿当前格的箭头移动一格。若下一步将进入已经走过的格子，就先停止。行从上往下数，列从左往右数。停下时在哪一格？\n→ ↓ ←\n↑ → ↓\n→ ↑ ←",
+        [
+          "Row 2, column 2|第 2 行第 2 列",
+          "Row 1, column 3|第 1 行第 3 列",
+          "Row 3, column 2|第 3 行第 2 列",
+          "Row 3, column 3|第 3 行第 3 列"
+        ],
+        2
+      ],
+      "explanation": [
+        "The visited cells are (1,1)→(1,2)→(2,2)→(2,3)→(3,3)→(3,2). The arrow there points back to (2,2), so you stop at (3,2) before repeating it.",
+        "路径为（1，1）→（1，2）→（2，2）→（2，3）→（3，3）→（3，2）。此处箭头将带你回到（2，2），所以在（3，2）停止。"
+      ],
+      "approved_content_sha256": "f1b5cc00a6feec62cd98b54b44846d6e49963b09c9f2a70139ffd4fe334b07a5"
+    },
+    {
+      "id": "free-visual-side-connected-islands-v1",
+      "category": "visual",
+      "question": [
+        "Filled cells (●) belong to the same group when you can travel between them using only side-sharing filled cells. Diagonal contact does not connect groups. How many groups are in this panel?\n● ○ ● ●\n● ○ ○ ●\n○ ● ○ ○\n● ● ○ ●",
+        "若能只沿共用边的实心格移动，两格就属于同一组；对角接触不算连接。这个面板中的 ● 一共分成几组？\n● ○ ● ●\n● ○ ○ ●\n○ ● ○ ○\n● ● ○ ●",
+        [
+          "3|3",
+          "4|4",
+          "5|5",
+          "6|6"
+        ],
+        1
+      ],
+      "explanation": [
+        "There are four groups: the two upper-left dots, the three upper-right dots, the three joined lower-left dots, and the isolated lower-right dot.",
+        "共四组：左上角的两个点、右上角的三个点、左下区域连在一起的三个点，以及右下角孤立的一个点。"
+      ],
+      "approved_content_sha256": "2e7cb6923cb665b83ee29268ffa4f1cb6caf5c178fc9bc8836247a4f4ec032fe"
+    },
+    {
+      "id": "free-visual-three-hole-stencil-v1",
+      "category": "visual",
+      "question": [
+        "Place the 2×2 stencil on the letter board without turning it, with its top-left cell over F. Read only letters under ●, from left to right within each row, then top to bottom. What do you read?\nBoard:\nA B C D\nE F G H\nI J K L\nStencil:\n● ○\n● ●",
+        "把 2×2 模板原向放在字母板上，让模板左上角盖住 F，不要旋转。只读 ● 下的字母，按每行从左到右、再从上到下的顺序读取。读到什么？\n字母板：\nA B C D\nE F G H\nI J K L\n模板：\n● ○\n● ●",
+        [
+          "F J K|F J K",
+          "F G K|F G K",
+          "E I J|E I J",
+          "F G J|F G J"
+        ],
+        0
+      ],
+      "explanation": [
+        "The stencil covers F G on its top row and J K on its bottom row. The top-right position is empty, so G is skipped. The readout is F,J,K.",
+        "模板盖住上排 F、G，下排 J、K；右上角是空心，因此跳过 G，读到 F、J、K。"
+      ],
+      "approved_content_sha256": "aacfe1d27d65a4b9f74c2fa7fdf929524e80f5d25befa2e8dbb655abd3277c2b"
+    },
+    {
+      "id": "free-visual-row-column-and-diagonal-v1",
+      "category": "visual",
+      "question": [
+        "A 3×3 panel must have filled-cell counts 2,1,2 in its rows from top to bottom, and 1,3,1 in its columns from left to right. All three cells on the top-left-to-bottom-right diagonal must also be filled. Which panel satisfies every rule? ● is filled; ○ is empty.",
+        "一个 3×3 面板从上到下三行的实心格数必须是 2、1、2，从左到右三列的实心格数必须是 1、3、1；左上至右下的三个对角格也都必须为实心。哪个面板符合全部条件？● 表示实心，○ 表示空心。",
+        [
+          "○ ● ●\n○ ● ○\n● ● ○|○ ● ●\n○ ● ○\n● ● ○",
+          "● ● ○\n○ ● ○\n○ ● ●|● ● ○\n○ ● ○\n○ ● ●",
+          "● ○ ●\n○ ● ○\n○ ● ●|● ○ ●\n○ ● ○\n○ ● ●",
+          "● ● ○\n● ● ○\n○ ○ ●|● ● ○\n● ● ○\n○ ○ ●"
+        ],
+        1
+      ],
+      "explanation": [
+        "The middle column must be completely filled. The diagonal adds the top-left and bottom-right cells. The required row counts then force every remaining cell to be empty.",
+        "中间一列必须全部实心；对角线条件再确定左上角和右下角为实心。此时每行数量已经满足要求，其余格都只能空着。"
+      ],
+      "approved_content_sha256": "840cb14aaf3d5c731153f4907f6ef0b4307d530fdc26df3db6ed37e47d9db5a5"
+    },
+    {
+      "id": "free-visual-seven-mirror-route-v1",
+      "category": "visual",
+      "question": [
+        "A ray enters from the left of row 3, moving right through this 4×4 grid. It moves one cell at a time. · keeps its direction. / changes travel direction right↔up and left↔down. \\ changes right↔down and left↔up. At which edge does the ray first leave? Columns are 1–4 from the left.\n1: · / · \\\n2: / · / ·\n3: · / · ·\n4: \\ · · /",
+        "光线从第 3 行左边进入这个 4×4 网格，初始向右，每次前进一格。· 不改变方向；/ 把行进方向“右↔上、左↔下”互换；\\ 把“右↔下、左↔上”互换。光线第一次从哪一边离开？列从左往右编号 1–4。\n1: · / · \\\n2: / · / ·\n3: · / · ·\n4: \\ · · /",
+        [
+          "Top edge, column 3|上边缘，第 3 列",
+          "Top edge, column 2|上边缘，第 2 列",
+          "Right edge, row 2|右边缘，第 2 行",
+          "Bottom edge, column 3|下边缘，第 3 列"
+        ],
+        0
+      ],
+      "explanation": [
+        "The turning cells are (3,2), (1,2), (1,4), (4,4), (4,1), (2,1), (2,3). The final turn sends the ray upward through (1,3), then out of the top in column 3.",
+        "转向点依次是（3，2）、（1，2）、（1，4）、（4，4）、（4，1）、（2，1）、（2，3）。最后一次转向使光线向上经过（1，3），再从第 3 列上边缘离开。"
+      ],
+      "approved_content_sha256": "cf633400537a03dab6061811797bd5d7d654868cc1736fd29d87cbb9e7752681"
+    },
+    {
+      "id": "free-visual-full-lines-only-v1",
+      "category": "visual",
+      "question": [
+        "In this 3×3 panel, a line means one whole row, one whole column, or one of the two corner-to-corner diagonals. Count only lines containing three filled cells (●). How many are there?\n● ● ●\n○ ● ○\n● ● ●",
+        "在这个 3×3 面板中，一条线只指完整的一行、完整的一列，或两条角到角的长对角线之一。只计三格全是 ● 的线，一共有几条？\n● ● ●\n○ ● ○\n● ● ●",
+        [
+          "3|3",
+          "4|4",
+          "5|5",
+          "6|6"
+        ],
+        2
+      ],
+      "explanation": [
+        "The top and bottom rows give two lines. The middle column gives one, and both long diagonals give two more. Total: 2+1+2=5.",
+        "最上和最下两行共两条，中间一列一条，两条长对角线也都满足，合计 2＋1＋2＝5 条。"
+      ],
+      "approved_content_sha256": "8a6154d13efcb60e7f191f8d1a7628d941d07806c7ffeee30fec031b8ee871ff"
+    },
+    {
+      "id": "free-visual-move-into-original-gaps-v1",
+      "category": "visual",
+      "question": [
+        "In this seven-cell row, every filled cell (●) tries to move one place right. It moves only if that destination was empty (○) at the start of the step. All moves happen simultaneously; nothing can move past the right edge. What is the row after exactly one step?\n● ● ○ ● ○ ○ ●",
+        "这排共有七格。每个实心点 ● 都尝试向右移动一格，但只有目标格在这一步开始时就是空心 ○，才能移动。所有移动同时发生，不能越过右端。恰好一步后是哪一排？\n● ● ○ ● ○ ○ ●",
+        [
+          "○ ● ● ○ ● ○ ●|○ ● ● ○ ● ○ ●",
+          "● ○ ● ● ○ ○ ●|● ○ ● ● ○ ○ ●",
+          "● ● ○ ○ ● ○ ●|● ● ○ ○ ● ○ ●",
+          "● ○ ● ○ ● ○ ●|● ○ ● ○ ● ○ ●"
+        ],
+        3
+      ],
+      "explanation": [
+        "The dots in positions 2 and 4 move to 3 and 5. Position 1 cannot move because position 2 was occupied at the start; position 7 is blocked by the edge. Filled positions become 1,3,5,7.",
+        "第 2、4 格的点分别移到第 3、5 格。第 1 格不能动，因为第 2 格在本步开始时仍被占着；第 7 格受右边界阻挡。最终实心位置为 1、3、5、7。"
+      ],
+      "approved_content_sha256": "146aac63ad370e9e1fb1ce47f461c63f11ddf98e9c01451edb7c6b51cf198b03"
+    },
+    {
+      "id": "featured-expansion-20261213-01",
+      "category": "featured",
+      "question": [
+        "A label must contain both LIMA and MALT as consecutive blocks of letters, in those exact orders. The blocks may overlap. What is the shortest possible label length?",
+        "一个标签必须同时包含 LIMA 和 MALT 这两个连续的英文字母串，两个串内部的字母顺序都不能改变。它们可以重叠。标签最少有几个字母？",
+        [
+          "4|4",
+          "5|5",
+          "6|6",
+          "8|8"
+        ],
+        2
+      ],
+      "explanation": [
+        "LIMALT contains both strings: their MA blocks overlap. That saves two letters, giving 4 + 4 − 2 = 6. No three-letter overlap works in either order.",
+        "LIMALT 同时包含两个字母串，重叠部分是 MA。因此共有 4＋4－2＝6 个字母。无论哪一个串在前，都无法重叠三个字母。"
+      ],
+      "approved_content_sha256": "454dd561c0a59d1e9dd7f8fa22cd2bc19ffdfb7e9258fc6dbeb1dc44188036b2"
+    },
+    {
+      "id": "featured-expansion-20261213-02",
+      "category": "featured",
+      "question": [
+        "Collect badges A, B, C, D, E and F. Pack P contains A, B, C; Q contains C, D; R contains D, E; S contains E, F; T contains A, F. What is the fewest packs needed to obtain all six badges?",
+        "你要收集 A、B、C、D、E、F 六种徽章。P 包有 A、B、C；Q 包有 C、D；R 包有 D、E；S 包有 E、F；T 包有 A、F。最少买几包才能集齐六种？",
+        [
+          "3|3",
+          "2|2",
+          "4|4",
+          "5|5"
+        ],
+        0
+      ],
+      "explanation": [
+        "P, R and S cover all six badges. Two packs cannot suffice: even the largest pack plus any other contains at most five different badges. The minimum is three.",
+        "P、R、S 三包能集齐六种。两包不够：最大的 P 包加上任意另一包，最多也只有五种不同徽章。因此最少是三包。"
+      ],
+      "approved_content_sha256": "1cd520ac7e177ff8950691514dd3a3ad36022e3b8ad87d9aceca26446593e825"
+    },
+    {
+      "id": "featured-expansion-20261213-03",
+      "category": "featured",
+      "question": [
+        "Four helpers must do tasks A, B, C and D, one different task per helper. P can do only A; Q can do A or B; R can do only B; S can do C or D. Which one new skill would make a complete assignment possible?",
+        "四名帮手要分别完成 A、B、C、D 四项任务，每人一项，不能重复。P 只会 A；Q 会 A 或 B；R 只会 B；S 会 C 或 D。只增加下列哪一项技能，就能分配好全部任务？",
+        [
+          "P also learns B|P 也学会 B",
+          "R also learns A|R 也学会 A",
+          "S also learns B|S 也学会 B",
+          "Q also learns C|Q 也学会 C"
+        ],
+        3
+      ],
+      "explanation": [
+        "If Q learns C, assign P→A, Q→C, R→B and S→D. Each other choice still leaves S as the only helper able to do either C or D, so both tasks cannot be filled.",
+        "让 Q 学会 C 后，可以分配 P→A、Q→C、R→B、S→D。其他选项都仍然只有 S 会 C 或 D，而 S 只能做一项，所以无法完成全部分配。"
+      ],
+      "approved_content_sha256": "4260a094c7c922ad3fee463d8f558145d6d7e2fbcdfeda08e6c200c6bd1e9e69"
+    },
+    {
+      "id": "featured-expansion-20261213-04",
+      "category": "featured",
+      "question": [
+        "Four positive whole numbers are written in order: A, B, C, D. The first three sum to 18, the last three sum to 22, and all four sum to 27. What is A + D?",
+        "四个正整数按 A、B、C、D 排列。前三个数的和是 18，后三个数的和是 22，四个数的总和是 27。A＋D 等于多少？",
+        [
+          "13|13",
+          "14|14",
+          "9|9",
+          "18|18"
+        ],
+        1
+      ],
+      "explanation": [
+        "D = 27 − 18 = 9, while A = 27 − 22 = 5. Therefore A + D = 14. The middle two numbers need not be known separately.",
+        "D＝27－18＝9，A＝27－22＝5，所以 A＋D＝14。不必分别求出中间的 B 和 C。"
+      ],
+      "approved_content_sha256": "072166d885aca724848870bb9dcf96e67880f246a6d1f29c278a4527c9ccc091"
+    },
+    {
+      "id": "featured-expansion-20261213-05",
+      "category": "featured",
+      "question": [
+        "Four strips have lengths 1, 2, 4 and 7. Join any two end-to-end; each join costs as many tokens as the new strip's length. Repeat until only one strip remains. You may choose the order, but cannot cut strips. What is the least total cost?",
+        "四根纸条的长度分别为 1、2、4、7，单位相同。每次将任意两根首尾相接，花费的代币数等于新纸条的长度。重复直到合成一根；可以选择拼接顺序，但不能裁剪。总花费最少是多少枚代币？",
+        [
+          "14 tokens|14 枚",
+          "24 tokens|24 枚",
+          "28 tokens|28 枚",
+          "38 tokens|38 枚"
+        ],
+        1
+      ],
+      "explanation": [
+        "Join 1+2 first, costing 3. Join that strip to 4, costing 7. Join the two length-7 strips, costing 14. Total: 3+7+14=24. Checking the six possible first pairs shows that none can lead to a lower total.",
+        "先把 1 与 2 拼成 3，花 3 枚；再把 3 与 4 拼成 7，花 7 枚；最后把两根长 7 的纸条拼起来，花 14 枚。总计 3＋7＋14＝24。检查六种首次拼接后，各自能达到的最低总花费都不会低于 24。"
+      ],
+      "approved_content_sha256": "6c2625387f64e489bca113da933c51b8ffa8f39ec9de5e0a793d299cc62df564"
+    },
+    {
+      "id": "featured-expansion-20261213-06",
+      "category": "featured",
+      "question": [
+        "Nine seats form a circle. Every occupied seat must have an empty seat immediately on both sides. What is the largest number of people who can sit down?",
+        "九个座位围成一圈。每个有人坐的座位，其左右紧邻的座位都必须空着。最多能坐几个人？",
+        [
+          "3|3",
+          "5|5",
+          "4|4",
+          "6|6"
+        ],
+        2
+      ],
+      "explanation": [
+        "Each person needs a different empty seat immediately clockwise, so five people would need at least ten seats. Four people fit, for example in seats 1, 3, 5 and 7 around the nine-seat circle.",
+        "每个人顺时针方向紧邻的空位都不能与另一个人共用，所以五个人至少需要十个座位。四个人可以坐在依次编号的 1、3、5、7 号位，满足条件。"
+      ],
+      "approved_content_sha256": "40e2a7a74ee4364eb3654023ca702e258a44c5b45287a6dd0ab869037f97d17c"
+    },
+    {
+      "id": "featured-expansion-20261213-07",
+      "category": "featured",
+      "question": [
+        "A robot travels 6 metres from A to B at 2 metres per second, then immediately returns along the same path at 3 metres per second. Average speed means total distance divided by total time. What is its average speed for the whole trip?",
+        "机器人从 A 到 B 走了 6 米，速度为每秒 2 米；随后立即沿原路返回，速度为每秒 3 米。平均速率按总路程除以总时间计算。整个往返过程的平均速率是多少？",
+        [
+          "2 m/s|每秒 2 米",
+          "2.5 m/s|每秒 2.5 米",
+          "3 m/s|每秒 3 米",
+          "2.4 m/s|每秒 2.4 米"
+        ],
+        3
+      ],
+      "explanation": [
+        "The outward trip takes 6 ÷ 2 = 3 seconds and the return takes 6 ÷ 3 = 2 seconds. The total is 12 metres in 5 seconds, so the average is 12 ÷ 5 = 2.4 m/s.",
+        "去程需要 6÷2＝3 秒，回程需要 6÷3＝2 秒。总路程 12 米，总时间 5 秒，因此平均速率是 12÷5＝每秒 2.4 米。"
+      ],
+      "approved_content_sha256": "f25f3762fa99d364519e4130cc89d434ebf202b23de6cb4c2f64353ff2239300"
+    },
+    {
+      "id": "featured-expansion-20261213-08",
+      "category": "featured",
+      "question": [
+        "A moving walkway carries people toward B at 0.5 metres per second. A robot walks at 1 metre per second relative to the walkway. A and B are 12 metres apart. It walks A→B and then B→A while the walkway keeps moving. Turning takes no time. How long does the round trip take?",
+        "自动步道以每秒 0.5 米的速度朝 B 方向移动。机器人相对步道的行走速度为每秒 1 米。A、B 相距 12 米。步道始终同向移动，机器人从 A 走到 B，再从 B 走回 A，转身不耗时。整个往返共需要多久？",
+        [
+          "16 seconds|16 秒",
+          "32 seconds|32 秒",
+          "24 seconds|24 秒",
+          "48 seconds|48 秒"
+        ],
+        1
+      ],
+      "explanation": [
+        "Toward B, the ground speed is 1 + 0.5 = 1.5 m/s, so the trip takes 8 seconds. Returning, it is 1 − 0.5 = 0.5 m/s, taking 24 seconds. Total: 32 seconds.",
+        "去程相对地面的速度为 1＋0.5＝每秒 1.5 米，需要 8 秒；回程为 1－0.5＝每秒 0.5 米，需要 24 秒。合计 32 秒。"
+      ],
+      "approved_content_sha256": "a98425671d8feb76b76c30e05d1f87bcb5ce3759c072497d3a8e8f3997417606"
+    },
+    {
+      "id": "featured-expansion-20261213-09",
+      "category": "featured",
+      "question": [
+        "Nine voters rank three games. Four rank A > B > C; three rank B > C > A; two rank C > B > A. The two games with the most first-place votes reach a final, where everyone votes for their preferred finalist. Which game wins?",
+        "九名投票者给三个游戏排序：四人选 A＞B＞C，三人选 B＞C＞A，两人选 C＞B＞A。先让第一选择票数最多的两个游戏进入决选，再由所有人投给自己更喜欢的决选游戏。哪个游戏最终获胜？",
+        [
+          "A|A",
+          "B|B",
+          "C|C",
+          "The final is tied|决选平票"
+        ],
+        1
+      ],
+      "explanation": [
+        "A and B reach the final with four and three first-place votes. The two C-first voters prefer B to A, so B wins the final by five votes to four.",
+        "A 和 B 分别得到四张、三张第一选择票，进入决选。把 C 排第一的两个人都更喜欢 B 而非 A，因此 B 以五票对四票获胜。"
+      ],
+      "approved_content_sha256": "dac06b9458af11c9198d1e3850bd014f378d4e93bed9c5bdd70faa42ac7d0824"
+    },
+    {
+      "id": "featured-expansion-20261213-10",
+      "category": "featured",
+      "question": [
+        "A counter starts at 0. Robot A reads it once, then later writes the value it read plus 2. Robot B does the same with plus 3. Each read happens before that robot's write, but the four steps may otherwise interleave. No steps happen simultaneously. Which list gives all possible final values?",
+        "计数器初始为 0。机器人 A 读一次数值，稍后把读到的数值加 2 后写回；B 同样读一次，稍后把读到的数值加 3 后写回。各自必须先读后写，四个步骤可穿插，且不会同时发生。两次写回都结束后，所有可能的最终数值是哪一组？",
+        [
+          "Only 5|只有 5",
+          "2 or 3 only|只有 2 或 3",
+          "0, 2, 3 or 5|0、2、3 或 5",
+          "2, 3 or 5|2、3 或 5"
+        ],
+        3
+      ],
+      "explanation": [
+        "If one robot finishes before the other reads, the final value is 5. If both read the initial 0, their later writes are 2 and 3, so the last write leaves either 2 or 3. These cover all cases; the last write cannot leave 0.",
+        "如果一个机器人写完后，另一个才读取，最终值就是 5。如果两者都先读到了初始值 0，之后分别写入 2 和 3，最后一次写入决定结果为 2 或 3。所有情况都属于这两类，最后一次写入不可能留下 0。"
+      ],
+      "approved_content_sha256": "1f20070097a732053dfcc7a5edae52b46bc8e7002b8bd0a56a630398d52aa0e6"
+    },
+    {
+      "id": "featured-expansion-20261213-11",
+      "category": "featured",
+      "question": [
+        "Four islands A, B, C and D have exactly four bridges: A–B, B–C, C–A and A–D. A walker crosses every bridge exactly once, without teleporting. Islands may be revisited. Which two islands must be the start and finish, in either order?",
+        "A、B、C、D 四座岛之间只有四座桥：A—B、B—C、C—A、A—D。一个人要连续行走，把每座桥恰好走一次，不能瞬间移动，但可以重复到访岛屿。起点和终点必须是哪两座岛？顺序不限。",
+        [
+          "A and D|A 与 D",
+          "A and C|A 与 C",
+          "B and D|B 与 D",
+          "B and C|B 与 C"
+        ],
+        0
+      ],
+      "explanation": [
+        "At an intermediate island, arriving and leaving use bridges in pairs. A has three bridges and D has one, so they must be the endpoints. One valid walk is D→A→B→C→A.",
+        "经过中途岛屿时，进入和离开要成对使用桥。A 连着三座桥，D 连着一座桥，所以它们必须是两端。可行路线例如 D→A→B→C→A。"
+      ],
+      "approved_content_sha256": "46cbbd51d200d270cffec3e3aa92cf23700cf3537de0e0e7678fa27a26edab23"
+    },
+    {
+      "id": "featured-expansion-20261213-12",
+      "category": "featured",
+      "question": [
+        "Four straight lines are drawn across a rectangular sheet. Every pair of lines crosses inside the sheet, and no three meet at one point. Each line runs from one edge of the sheet to another. Into how many regions do the lines divide the sheet?",
+        "在一张长方形纸上画四条直线，每条都从纸的一边画到另一边。任意两条线都在纸内相交，而且没有三条线交于同一点。这些线把纸分成多少个区域？",
+        [
+          "8|8",
+          "10|10",
+          "16|16",
+          "11|11"
+        ],
+        3
+      ],
+      "explanation": [
+        "Start with one region. The lines add 1, 2, 3 and 4 regions: each new line is split into that many segments by its earlier crossings. Total: 1 + 1 + 2 + 3 + 4 = 11.",
+        "一开始只有一个区域。四条线依次新增 1、2、3、4 个区域，因为之前的交点会把新线分成相应数量的线段。总数为 1＋1＋2＋3＋4＝11。"
+      ],
+      "approved_content_sha256": "9b98f63068bcf44584786a888e9726b804481a5e8fa1177dfc690cd6a3245b7b"
+    },
+    {
+      "id": "featured-expansion-20261213-13",
+      "category": "featured",
+      "question": [
+        "Arrange all 24 identical square tiles, each 1 cm on a side, edge-to-edge in rows and columns to make one filled rectangle without gaps or overlaps. What is the smallest possible outside perimeter?",
+        "把 24 块边长为 1 厘米的相同正方形砖按行列对齐、边贴边地拼成一个实心长方形，不能有空隙或重叠。最小的外边界周长是多少？",
+        [
+          "22 cm|22 厘米",
+          "20 cm|20 厘米",
+          "24 cm|24 厘米",
+          "28 cm|28 厘米"
+        ],
+        1
+      ],
+      "explanation": [
+        "The whole-number side pairs are 1×24, 2×12, 3×8 and 4×6. Their perimeters are 50, 28, 22 and 20 cm. A 4×6 rectangle gives the minimum, 20 cm.",
+        "边长的整数搭配为 1×24、2×12、3×8、4×6，对应周长为 50、28、22、20 厘米。4×6 的长方形周长最小，是 20 厘米。"
+      ],
+      "approved_content_sha256": "8caeff79324cd7dc4848b9f52039685c801b5b45145a93c9ed163a3064346c86"
+    },
+    {
+      "id": "featured-expansion-20261213-14",
+      "category": "featured",
+      "question": [
+        "Cards A, B and C arrive in that order. At each step, you may put the next arriving card on top of a stack, or remove the top card and write its letter in the output. Each card is used once. Which output is impossible?",
+        "A、B、C 三张卡按这个顺序到来。每一步，你可以把下一张卡放到牌堆顶部，也可以取走顶部的卡，把它的字母写入输出。每张卡只能用一次。下列哪个输出不可能出现？",
+        [
+          "CAB|CAB",
+          "ABC|ABC",
+          "BAC|BAC",
+          "ACB|ACB"
+        ],
+        0
+      ],
+      "explanation": [
+        "To output C first, A and B must already be underneath it, with B above A. After C, B must therefore come out before A, so CAB is impossible. The other three orders can be produced by suitable pushes and removals.",
+        "要先输出 C，就必须先把 A、B 压在它下面，而 B 在 A 上方。取走 C 后，B 必须先于 A 被取出，所以 CAB 不可能。通过适当安排放入和取出，可以得到另外三个顺序。"
+      ],
+      "approved_content_sha256": "a4c4b2c6b7516cedb8261b57cee552197bf0eaa8f36e9a8312c1c7cae79caa26"
+    },
+    {
+      "id": "featured-expansion-20261213-15",
+      "category": "featured",
+      "question": [
+        "Three spinners each have three equally likely sectors: A has 2, 2, 5; B has 1, 4, 4; C has 3, 3, 3. Two spins are independent, and the higher number wins. You choose after your opponent. Which rule gives you a greater-than-half chance of winning against every choice?",
+        "三个转盘各有三个等概率扇区：A 为 2、2、5；B 为 1、4、4；C 为 3、3、3。双方各转一次，结果相互独立，数字较大者获胜。对手先选转盘，你后选。哪种选择规则能让你面对每一种选择时，获胜概率都超过一半？",
+        [
+          "Choose B against A, C against B, A against C|对 A 选 B，对 B 选 C，对 C 选 A",
+          "Always choose A|始终选 A",
+          "Always choose C|始终选 C",
+          "Choose C against A, A against B, B against C|对 A 选 C，对 B 选 A，对 C 选 B"
+        ],
+        3
+      ],
+      "explanation": [
+        "C beats A whenever A lands on 2: probability 2/3. A beats B in 5 of the 9 equally likely sector pairs. B beats C whenever B lands on 4: probability 2/3. All three winning chances exceed 1/2.",
+        "C 对 A：A 转到 2 时 C 获胜，概率为 2/3。A 对 B：九种等概率扇区组合中有五种由 A 获胜，概率为 5/9。B 对 C：B 转到 4 时获胜，概率为 2/3。三种情况都超过一半。"
+      ],
+      "approved_content_sha256": "90ea8d40567ed9efca9353a3c9c5e15c9fb639e23c64bf48609a6a93b6edde89"
+    },
+    {
+      "id": "featured-expansion-20261213-16",
+      "category": "featured",
+      "question": [
+        "A two-digit number has no zero digit. Reversing its digits gives another number. The two numbers add to 77, and the original is 27 greater than the reversed number. What is the original?",
+        "一个两位数的两位都不是 0。把两位数字倒过来，会得到另一个两位数。两个数的和是 77，原数比倒过来的数大 27。原数是多少？",
+        [
+          "25|25",
+          "61|61",
+          "52|52",
+          "16|16"
+        ],
+        2
+      ],
+      "explanation": [
+        "Let the tens and units digits be a and b. The sum gives 11(a + b) = 77, so a + b = 7. The difference gives 9(a − b) = 27, so a − b = 3. Thus a = 5 and b = 2: the number is 52.",
+        "设十位是 a、个位是 b。两数之和为 11(a＋b)＝77，所以 a＋b＝7；两数之差为 9(a－b)＝27，所以 a－b＝3。解得 a＝5、b＝2，原数为 52。"
+      ],
+      "approved_content_sha256": "9768e46ac0549e47bb08ad8f80f927286c989d8212c519cc20dbde2b2f26c6cb"
+    },
+    {
+      "id": "featured-expansion-20261213-17",
+      "category": "featured",
+      "question": [
+        "Five displays need stands during fixed time intervals: A 0–5, B 1–3, C 2–6, D 3–4, E 5–7. Each stand holds one display at a time and becomes free exactly at an interval's end. A display keeps its stand throughout. What is the fewest stands needed?",
+        "五件展品在固定时段内需要展架：A 为 0–5，B 为 1–3，C 为 2–6，D 为 3–4，E 为 5–7。一个展架同时只能放一件展品；时段结束的那一刻就可立即给下一件使用。每件展品中途不能换架。最少需要几个展架？",
+        [
+          "3|3",
+          "2|2",
+          "4|4",
+          "5|5"
+        ],
+        0
+      ],
+      "explanation": [
+        "Between times 2 and 3, A, B and C are all on display, so at least three stands are required. Three suffice: give A then E one stand, B then D a second, and C a third. The end-time reuse rule permits both handovers.",
+        "在时间 2 到 3 之间，A、B、C 同时展出，至少需要三个架子。三个也确实够：第一架先放 A 再放 E，第二架先放 B 再放 D，第三架放 C。两次交接都发生在前一件结束、后一件开始的同一时刻，符合规则。"
+      ],
+      "approved_content_sha256": "a6bfc1b3cd29e0581eda6717496ff71e22359984ce895ff62dfac744a2cbe928"
+    },
+    {
+      "id": "featured-expansion-20261213-18",
+      "category": "featured",
+      "question": [
+        "A board has 2 rows and 5 columns of square cells. Cover it completely with 1×2 dominoes, which may be rotated, without overlaps. Keep the board fixed: two tilings differ if some pair of cells covered by a domino differs. How many tilings are possible?",
+        "一块棋盘有 2 行、5 列正方形格子。用 1×2 的多米诺骨牌铺满它，允许旋转，但不能重叠。棋盘位置固定；只要某块骨牌覆盖的两个格子不同，就算不同铺法。共有多少种铺法？",
+        [
+          "5|5",
+          "10|10",
+          "12|12",
+          "8|8"
+        ],
+        3
+      ],
+      "explanation": [
+        "At the left edge, either one vertical domino fills the first column, or two horizontal dominoes fill the first two columns. Thus T(n) = T(n−1) + T(n−2). Starting with T(0)=1 and T(1)=1 gives 2, 3, 5, 8 for widths 2 through 5.",
+        "最左侧要么用一块竖骨牌铺满第一列，要么用两块横骨牌铺满前两列。因此 T(n)＝T(n－1)＋T(n－2)。从 T(0)＝1、T(1)＝1 开始，宽度 2、3、4、5 的铺法数依次为 2、3、5、8。"
+      ],
+      "approved_content_sha256": "c5f7f8696df9f7304daf3ab7e6b599be7c61905e67dfa812c869b211c09c7b26"
+    },
+    {
+      "id": "featured-expansion-20261213-19",
+      "category": "featured",
+      "question": [
+        "Toss a fair coin independently until two consecutive tosses match: HH or TT. Stop immediately when that happens. What is the expected total number of tosses, meaning the long-run average over many games?",
+        "独立地抛一枚公平硬币，直到连续两次结果相同，也就是 HH 或 TT，就立刻停止。总抛掷次数的期望值是多少？这里的期望值指重复很多局时的长期平均次数。",
+        [
+          "2|2",
+          "3|3",
+          "4|4",
+          "There is no finite expected value|期望值不是有限数"
+        ],
+        1
+      ],
+      "explanation": [
+        "After the first toss, each next toss has a 1/2 chance of matching the previous one. If E is the expected number of additional tosses, E = 1 + E/2, so E = 2. Including the first toss gives 3.",
+        "第一次抛掷之后，每次新结果都有 1/2 的概率与上一次相同。设还需抛的次数期望为 E，则 E＝1＋E/2，解得 E＝2。加上最初的一次，总期望为 3。"
+      ],
+      "approved_content_sha256": "f8c91dcd270e5f33d806e611e58e5214273517640adbd5333bd7973fdb714c5c"
+    },
+    {
+      "id": "featured-expansion-20261213-20",
+      "category": "featured",
+      "question": [
+        "Five robots stand at positions 0, 2, 3, 8 and 11 on a straight track. They must meet at one point. Distance equals the larger position minus the smaller, and each robot walks directly there. Where should they meet to minimize their total walking distance?",
+        "五个机器人位于同一直线轨道的 0、2、3、8、11 处，要到同一个位置会合。两位置间的距离等于较大数减较小数，每个机器人都直接走到会合点。会合点应选在哪里，才能让总路程最短？",
+        [
+          "Position 2|位置 2",
+          "Position 5|位置 5",
+          "Position 3|位置 3",
+          "Position 6|位置 6"
+        ],
+        2
+      ],
+      "explanation": [
+        "The robots at 0 and 11 must together walk at least 11 units; those at 2 and 8 must walk at least 6. Meeting at 3 reaches both limits, while the robot already at 3 walks zero. The total is 17, and any other meeting point adds a positive walk for that middle robot.",
+        "0 与 11 处的机器人合计至少走 11，2 与 8 处的合计至少走 6。选位置 3 会合时，这两对都达到下限，原本在 3 处的机器人也不用走，总计 17。选其他位置时，两对的下限不会减少，而中间的机器人还要多走，所以总路程更长。"
+      ],
+      "approved_content_sha256": "3c794d205c327de3fc660a31149c42b2027c60f3a30115567985a88892dfbf51"
+    },
+    {
+      "id": "trivia-expansion-20261213-01",
+      "category": "trivia",
+      "question": [
+        "Four trials use the same sugar amount. A: 100 mL water at 25°C, stirred; B: 100 mL at 25°C, not stirred; C: 100 mL at 40°C, not stirred; D: 200 mL at 25°C, stirred. All other conditions are equal. Which pair changes only stirring, to test its effect on dissolving time?",
+        "四次试验使用相同量的糖。A：100 毫升、25°C 的水，搅拌；B：100 毫升、25°C，不搅拌；C：100 毫升、40°C，不搅拌；D：200 毫升、25°C，搅拌。其他条件都相同。要只改变是否搅拌，比较其对溶解时间的影响，应选哪一对？",
+        [
+          "A and C|A 与 C",
+          "B and D|B 与 D",
+          "A and B|A 与 B",
+          "C and D|C 与 D"
+        ],
+        2
+      ],
+      "explanation": [
+        "A and B use the same water volume, temperature and sugar amount; only stirring differs. Each other offered pair changes temperature or water volume as well as stirring.",
+        "A、B 的水量、水温和糖量都相同，只有是否搅拌不同。其他选项除了搅拌，还改变了水温或水量。"
+      ],
+      "approved_content_sha256": "e1bcb4b0273e9412822ca49305c07969cae3d9e051d818b4a44a47af5c26f781"
+    },
+    {
+      "id": "trivia-expansion-20261213-02",
+      "category": "trivia",
+      "question": [
+        "A club has 200 members. At a quiet event, a volunteer asks 20 attendees whether they prefer quiet events; 18 say yes. No other members are surveyed. Which statement follows directly from these results?",
+        "一个俱乐部有 200 名会员。志愿者在一场安静活动中询问 20 名参加者是否更喜欢安静活动，18 人回答“是”，没有调查其他会员。下列哪句话能由这些结果直接得出？",
+        [
+          "At least 90% of all club members prefer quiet events|全体会员中至少 90% 更喜欢安静活动",
+          "90% of the 20 surveyed attendees answered yes|受访的 20 人中，90% 回答了“是”",
+          "Exactly 18 club members prefer quiet events|俱乐部恰好只有 18 人更喜欢安静活动",
+          "Attending a quiet event causes that preference|参加安静活动会导致人们产生这种偏好"
+        ],
+        1
+      ],
+      "explanation": [
+        "18 ÷ 20 = 90%, so the percentage describes the people surveyed. The unasked members could have different preferences, and this survey does not test what causes a preference.",
+        "18÷20＝90%，这个比例描述的是受访者。未受访的会员可能有不同偏好，而这次调查也没有检验偏好是由什么造成的。"
+      ],
+      "approved_content_sha256": "61df53b72a89b35ae241a241df04fed89b71299f502f21208e5992b9ee905056"
+    },
+    {
+      "id": "trivia-expansion-20261213-03",
+      "category": "trivia",
+      "question": [
+        "In two separate trials, filter F removes 90 particles and filter G removes 60. The starting particle counts were not recorded. Which filter removed a larger fraction of the particles it started with?",
+        "两次独立试验中，过滤器 F 去除了 90 个颗粒，G 去除了 60 个颗粒，但没有记录各自开始时的颗粒数。哪一个去除的颗粒比例更高？",
+        [
+          "F|F",
+          "G|G",
+          "The fractions must be equal|两者比例必定相同",
+          "The information is insufficient|信息不足，无法确定"
+        ],
+        3
+      ],
+      "explanation": [
+        "A removed count needs its starting count to form a fraction. For example, 90/100 exceeds 60/100, but 90/1,000 is less than 60/100. Both situations fit the reported removals.",
+        "计算比例还需要各自的初始数量。例如，90/100 大于 60/100；但 90/1000 小于 60/100。这两种情况都符合题目给出的去除数量。"
+      ],
+      "approved_content_sha256": "7d9353a7a873cc7dfe1a408fd3c2a4e5a85e14ca384b815315181ce51ecaca92"
+    },
+    {
+      "id": "trivia-expansion-20261213-04",
+      "category": "trivia",
+      "question": [
+        "One scale rounds to the nearest whole unit and displays 8. A second rounds to the nearest tenth and displays 8.3. Both are measuring the same fixed quantity. Are these readings necessarily inconsistent?",
+        "一台秤把读数四舍五入到整数单位，显示 8；另一台四舍五入到 0.1 单位，显示 8.3。它们测量的是同一个固定量。这两个读数一定互相矛盾吗？",
+        [
+          "No; both could be correct after rounding|不一定，四舍五入后两者可能都正确",
+          "Yes; different displayed numbers always contradict|一定，只要显示数字不同就矛盾",
+          "Yes; the whole-number reading proves the quantity is exactly 8|一定，整数读数说明实际值恰好是 8",
+          "The readings prove that the quantity changed|这两个读数证明实际量发生了变化"
+        ],
+        0
+      ],
+      "explanation": [
+        "A true value of 8.3 gives 8 on the whole-unit scale and 8.3 on the tenth-unit scale. Different rounding precision can explain the difference without any change in the quantity.",
+        "如果实际值是 8.3，取整数会显示 8，取一位小数会显示 8.3。仅仅是取舍精度不同，就能解释读数差异，不需要实际量发生变化。"
+      ],
+      "approved_content_sha256": "22ef1fd117469a211ea357e7993f4d5926b4f9de5a5d9924114f155add7e07ed"
+    },
+    {
+      "id": "trivia-expansion-20261213-05",
+      "category": "trivia",
+      "question": [
+        "A simulator is claimed to produce success or failure independently, each with probability 1/2. One block of six runs has four successes; the next block of six has two. Does that difference alone disprove the claimed model?",
+        "一个模拟器声称每次独立地产生“成功”或“失败”，两者概率各为 1/2。前六次中成功四次，后六次中成功两次。仅凭这个差异，就能否定它声称的模型吗？",
+        [
+          "Yes; a fair model must give exactly three successes in every six runs|能，公平模型每六次都必须恰好成功三次",
+          "Yes; equal-sized blocks must have equal totals|能，次数相同的两组，成功总数必须相同",
+          "No; both counts can occur under the claimed random model|不能，这两种次数都可能出现在所声称的随机模型下",
+          "The difference proves the simulator is fair|这个差异证明模拟器是公平的"
+        ],
+        2
+      ],
+      "explanation": [
+        "A probability of 1/2 does not force exactly half of every short block to succeed. Both four successes and two successes in six runs are possible. Their occurrence alone proves neither that the model is wrong nor that it is right.",
+        "成功概率为 1/2，并不要求每个短小样本都恰好一半成功。六次中成功四次或两次都可能发生。这两个结果本身既不能否定模型，也不能证明模型正确。"
+      ],
+      "approved_content_sha256": "031526ab2df99e8b8d973ff06a1e505a3192ca52bd492e2d11ba809b05d0468a"
+    },
+    {
+      "id": "trivia-expansion-20261213-06",
+      "category": "trivia",
+      "question": [
+        "In a simplified model, density equals mass divided by volume. An object floats if its density is below the liquid's 2.5 g/mL and sinks if above it. Object P has mass 12 g and volume 4 mL; Q has mass 10 g and volume 5 mL. What does the model predict?",
+        "在一个简化模型中，密度等于质量除以体积。液体密度为每毫升 2.5 克；物体密度低于它就浮起，高于它就下沉。P 的质量为 12 克、体积为 4 毫升；Q 的质量为 10 克、体积为 5 毫升。模型预测什么结果？",
+        [
+          "P floats and Q sinks|P 浮起，Q 下沉",
+          "P sinks and Q floats|P 下沉，Q 浮起",
+          "Both float|两者都浮起",
+          "Both sink|两者都下沉"
+        ],
+        1
+      ],
+      "explanation": [
+        "P has density 12 ÷ 4 = 3 g/mL, above 2.5, so it sinks in the stated model. Q has density 10 ÷ 5 = 2 g/mL, below 2.5, so it floats.",
+        "P 的密度为 12÷4＝每毫升 3 克，高于 2.5，所以按模型会下沉；Q 的密度为 10÷5＝每毫升 2 克，低于 2.5，所以会浮起。"
+      ],
+      "approved_content_sha256": "750294fc69b80c182fbdd57a9bc7a385b69cb304d375c8f2f8903b531d3dcea8"
+    },
+    {
+      "id": "trivia-expansion-20261213-07",
+      "category": "trivia",
+      "question": [
+        "A powder detector has no errors under this rule: it lights up exactly when a sample contains at least 5 units of blue powder. It stays dark for a sample. What must be true about the amount of blue powder in that sample?",
+        "一台粉末检测器严格遵守以下规则，且没有误差：样本中蓝色粉末达到 5 单位或更多时才会亮灯，低于 5 单位则不亮。检测一个样本时灯没有亮。这个样本的蓝色粉末量必定满足什么条件？",
+        [
+          "It is below 5 units|少于 5 单位",
+          "It is exactly zero|恰好为 0",
+          "It is at least 5 units|至少 5 单位",
+          "It is exactly 5 units|恰好为 5 单位"
+        ],
+        0
+      ],
+      "explanation": [
+        "Dark means the amount is below the stated detection threshold. It could be zero, but it could also be a positive amount below five, so zero is not forced.",
+        "不亮灯说明没有达到检测门槛，即少于 5 单位。它可能是 0，也可能是大于 0、但小于 5 的量，所以不能断定完全没有。"
+      ],
+      "approved_content_sha256": "6c73adf44a7a737587bd6bbd7d280e421d0dd07a1e405a31c7a1c55b3bb09afa"
+    },
+    {
+      "id": "trivia-expansion-20261213-08",
+      "category": "trivia",
+      "question": [
+        "A microscope image enlarges every length by a factor of 3. A tiny square occupies 2 square units before enlargement. How many square units does its image occupy?",
+        "一张显微图像把所有长度都放大到原来的 3 倍。一个小正方形放大前的面积为 2 平方单位。放大后图像中的面积是多少平方单位？",
+        [
+          "5|5",
+          "6|6",
+          "12|12",
+          "18|18"
+        ],
+        3
+      ],
+      "explanation": [
+        "Both the width and height triple, so area is multiplied by 3 × 3 = 9. The new area is 2 × 9 = 18 square units.",
+        "宽和高都变成原来的 3 倍，所以面积变成 3×3＝9 倍。新面积为 2×9＝18 平方单位。"
+      ],
+      "approved_content_sha256": "5c0c4e0de4c44b0a42144b5083ff6103f3d998c1267a215aa7cb6ff27dbf124d"
+    },
+    {
+      "id": "trivia-expansion-20261213-09",
+      "category": "trivia",
+      "question": [
+        "A reference mass is known to be 100 g. Scale P gives 95, 95, 95 g in three trials; scale Q gives 99, 100, 101 g. Here 'more repeatable' means readings are closer together; accuracy of the average means closeness to 100 g. Which description is correct?",
+        "一个标准物的已知质量为 100 克。秤 P 三次读数为 95、95、95 克；秤 Q 为 99、100、101 克。这里“重复性更好”指各次读数更接近；“平均值更准确”指平均值更接近 100 克。哪种描述正确？",
+        [
+          "P is more repeatable, and P's average is more accurate|P 重复性更好，且 P 的平均值更准确",
+          "Q is more repeatable, and P's average is more accurate|Q 重复性更好，但 P 的平均值更准确",
+          "P is more repeatable, but Q's average is more accurate|P 重复性更好，但 Q 的平均值更准确",
+          "Both are equally repeatable and equally accurate|两者重复性与平均值准确度都相同"
+        ],
+        2
+      ],
+      "explanation": [
+        "P's readings are identical, but their average is 95 g, five grams from the reference. Q's readings vary, but their average is exactly 100 g. Repeatability and accuracy describe different features.",
+        "P 的三次读数完全相同，但平均值为 95 克，比标准值少 5 克。Q 的读数有波动，但平均值恰好是 100 克。重复性和准确度描述的是不同特点。"
+      ],
+      "approved_content_sha256": "75a50b265f93ab2e36081de7b6333bbc49855b2afa51c2999236d3d7a8353fd9"
+    },
+    {
+      "id": "trivia-expansion-20261213-10",
+      "category": "trivia",
+      "question": [
+        "Two dry sponges are weighed, soaked, then weighed again. P goes from 10 g to 18 g; Q goes from 15 g to 21 g. Only absorbed water changes their mass; neither loses any original material. Which sponge absorbed more water?",
+        "把两块干海绵称重，浸水后再称重。P 从 10 克变为 18 克，Q 从 15 克变为 21 克。质量变化只来自吸入的水，两块海绵都没有损失原有材料。哪块吸入的水更多？",
+        [
+          "P, by 2 g|P 多 2 克",
+          "Q, by 3 g|Q 多 3 克",
+          "They absorbed equal amounts|两者一样多",
+          "Q, by 6 g|Q 多 6 克"
+        ],
+        0
+      ],
+      "explanation": [
+        "P gains 18 − 10 = 8 g; Q gains 21 − 15 = 6 g. The increase, not the final total mass, measures absorbed water. P absorbed 2 g more.",
+        "P 增加了 18－10＝8 克，Q 增加了 21－15＝6 克。吸水量要看增加的质量，而不是最后的总质量，所以 P 多吸了 2 克水。"
+      ],
+      "approved_content_sha256": "db2dbcb3c0456d61d9cc74dd93388f94e00a4834ff4bf62e510b8f7737256f76"
+    }
+  ]
+}

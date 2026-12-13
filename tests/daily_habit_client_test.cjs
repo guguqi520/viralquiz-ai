@@ -17,3 +17,23 @@ test('public question history never recycles and canonical history crosses categ
  assert.equal(h.identity({id:'featured-words-local-zh-TW-anagram-12'}),'words-local-anagram-12');
 });
 test('daily and exhaustion catalogs are complete for ten locales, including variable placeholders',()=>{const daily=require('../daily-habit-copy'),ex=require('../free-exhaustion-copy');assert.equal(Object.keys(daily).length,10);for(const code of Object.keys(daily)){assert.deepEqual(Object.keys(daily[code]),Object.keys(daily.en));assert.deepEqual(Object.keys(ex[code]),Object.keys(ex.en));for(const key of Object.keys(daily.en))assert.deepEqual([...daily[code][key].matchAll(/\{\w+\}/g)].map(x=>x[0]).sort(),[...daily.en[key].matchAll(/\{\w+\}/g)].map(x=>x[0]).sort());}});
+
+test('quick daily and public shards share the same canonical exclusion',async()=>{
+ const storage=new Map(),box={TextEncoder,crypto:require('node:crypto').webcrypto,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)}};box.window=box;vm.createContext(box);vm.runInContext(fs.readFileSync('free-question-history.js','utf8'),box);const h=box.VQFreeQuestionHistory;
+ const q=['A token moves east, then west. Where is it?','代币先向东再向西移动相同距离，现在在哪里？',['Start|原点','East|东边','West|西边','North|北边'],0];
+ const fingerprint=require('node:crypto').createHash('sha256').update(JSON.stringify([q[0].toLowerCase().trim(),q[2],q[3]])).digest('hex');const rows=await h.prepareQuestions([q]);
+ h.reserve([{id:'logic-'+fingerprint.slice(0,20),question:q}],'account-one');assert.equal(h.unseen(rows,'account-one').length,0);assert.equal(h.unseen(rows,'account-two').length,1);
+ h.reserveQuestions([q],'account-two');assert.equal(h.unseen([{id:'ai-'+fingerprint.slice(0,20),question:q}],'account-two').length,0);
+});
+
+test('two tabs merge newer persisted history before reserving another round',()=>{
+ const storage=new Map(),make=()=>{const box={localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)}};box.window=box;vm.createContext(box);vm.runInContext(fs.readFileSync('free-question-history.js','utf8'),box);return box.VQFreeQuestionHistory;};
+ const a=make(),b=make(),one={id:'logic-first-source'},two={id:'visual-second-source'};
+ assert.equal(a.unseen([one,two],'same-account').length,2);assert.equal(b.unseen([one,two],'same-account').length,2);
+ a.reserve([one],'same-account');b.reserve([two],'same-account');assert.equal(a.unseen([one,two],'same-account').length,0);assert.equal(b.unseen([one,two],'same-account').length,0);assert.equal(JSON.parse(storage.get('vqFreeSeenV2:same-account')).length,2);
+});
+
+test('mixed rounds rotate actual localized question categories as well as shard categories',()=>{
+ const select=require('../free-round-selection');const rows=['logic','math','science','patterns','words'].flatMap((category,index)=>Array.from({length:4},(_,i)=>({id:'all-'+index+'-'+i,question:Object.assign(['Question '+index+' variant '+i,'中文',['A','B'],0],{category})})));
+ const selected=select.pickMixed(rows,5,()=>0.3);assert.equal(selected.length,5);assert.equal(new Set(selected.map(row=>row.question.category)).size,5);assert.equal(new Set(selected.map(row=>row.id)).size,5);
+});

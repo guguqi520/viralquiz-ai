@@ -53,7 +53,7 @@ test('leaving or replacing a core round cancels its delayed answer continuation'
 test('adaptive difficulty receives active answer time, excluding time waiting for age verification',()=>{
  const round=[{q:['q','q',['a','b'],0],opts:[{i:0},{i:1}]}];
  const f=ageFixture({round,n:0,mode:'quiz',picked:-1,kind:'daily-adaptive',game:{id:'logic'},score:0,streak:0,bestStreak:0,
-  adaptiveDailyOutcome:null,adaptiveDailyStarted:0,performance:{now:()=>67000},
+  adaptiveDailyOutcome:null,adaptiveDailyStarted:0,dailyFreshScope:null,performance:{now:()=>67000},
   quizClock:{isActive:()=>true,elapsed:()=>7},quizClockStop(){f.box.quizClock=null;},quiz(){},VQPlayer:{answer(){}}});
  vm.runInContext(section(sources['index.html'],'function answer(i){','function next()'),f.box);
  f.allow(true);f.box.answer(0);assert.equal(f.box.adaptiveDailyOutcome.elapsed,7);assert.equal(f.box.adaptiveDailyOutcome.correct,true);
@@ -62,7 +62,7 @@ test('adaptive difficulty receives active answer time, excluding time waiting fo
 test('free library rejects answers, next and synthetic timeout during a restriction, with stale category fencing',()=>{
  let measurements=0,draws=0;
  const f=ageFixture({answered:false,selected:-1,round:[{question:['q','q',['a','b'],0]},{question:['q2','q2',['a','b'],0]}],
-  n:0,score:0,timeouts:0,loadId:4,stopClock(){},draw(){draws++;},startQuestion(){},
+  n:0,score:0,timeouts:0,loadId:4,ownRound:()=>true,stopClock(){},draw(){draws++;},startQuestion(){},
   VQPlayer:{answer(){measurements++;},end(){}},nativeAgeBlocked:()=>!f.box.VQNativeAge.allowed()});
  vm.runInContext(section(sources['free-library-player.js'],'function choose(i){','function renderResult()'),f.box);
  f.box.choose(-1);assert.equal(f.box.timeouts,0);assert.equal(f.requests(),0);

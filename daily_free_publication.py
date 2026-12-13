@@ -15,6 +15,7 @@ import urllib.request
 
 from daily_question_quality import validate_candidate
 from general_daily_publication import validate_general_publication
+from public_free_routing import PUBLIC_CATEGORIES, ROUTING_POLICY, public_category
 
 ARCHIVE_DIR = "free-daily-archive"
 POLICY = "ai_independent_review_v1"
@@ -29,9 +30,11 @@ def digest(value):
                                     separators=(",", ":")).encode("utf-8")).hexdigest()
 
 
-def archive_record(day: str, accepted: list) -> dict:
+def archive_record(day: str, accepted: list, *, schema_version: int = 2) -> dict:
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", day) or len(accepted) != 50:
         raise ValueError("Exactly fifty accepted Free questions are required")
+    if schema_version not in (1, 2):
+        raise ValueError("Unknown Free archive version")
     records = []
     seen = set()
     for item in accepted:
@@ -44,20 +47,27 @@ def archive_record(day: str, accepted: list) -> dict:
         seen.add(identifier)
         row = candidate["question"] + [
             ["|".join(pair) for pair in candidate["options"]], candidate["correct"]]
-        records.append({"id": identifier, "question": row,
-                        "explanation": candidate["explanation"],
-                        "category": candidate["category"], "difficulty": candidate["difficulty"]})
+        record = {"id": identifier, "question": row,
+                  "explanation": candidate["explanation"],
+                  "category": candidate["category"], "difficulty": candidate["difficulty"]}
+        if schema_version == 2:
+            record["public_category"] = public_category(candidate["category"])
+        records.append(record)
     records.sort(key=lambda row: row["id"])
-    return {"schema_version": 1, "audience": "free", "date": day,
-            "review_policy": POLICY, "accepted_count": 50, "rows": records}
+    archive = {"schema_version": schema_version, "audience": "free", "date": day,
+               "review_policy": POLICY, "accepted_count": 50, "rows": records}
+    if schema_version == 2:
+        archive["routing_policy"] = ROUTING_POLICY
+    return archive
 
 
 def materialize(root: Path, day: str, accepted: list) -> dict:
-    archive = archive_record(day, accepted)
     path = root / ARCHIVE_DIR / (day + ".json")
     if path.is_symlink():
         raise ValueError("Archive must be a regular file")
-    if path.exists() and json.loads(path.read_text()) != archive:
+    previous = json.loads(path.read_text()) if path.exists() else None
+    archive = archive_record(day, accepted, schema_version=previous.get("schema_version") if previous is not None else 2)
+    if previous is not None and previous != archive:
         raise ValueError("An accepted daily archive is immutable")
     bank = json.loads((root / "ai-questions.json").read_text())
     if bank.get("source") not in ("openai", "mixed-reviewed-general"):
@@ -75,6 +85,15 @@ def materialize(root: Path, day: str, accepted: list) -> dict:
     bank["questions"] = (bank["questions"] + appended)[-2000:]
     bank["source"] = "mixed-reviewed-general"
     bank["source_note"] = "Reviewed general puzzles, including independently checked OpenAI additions."
+    from free_catalog_shards import archive_groups, fingerprint
+    _, routes = archive_groups(root, additional=archive)
+    # Keep source content in its original reviewed archive. The bounded
+    # quick-play window carries aligned destinations instead of flattening all
+    # new content into ai; old version-1 records retain their historic route.
+    if any(route["routed"] for route in routes.values()):
+        bank["routing_policy"] = ROUTING_POLICY
+        bank["question_categories"] = [
+            routes.get(fingerprint(row), {}).get("public_category", "ai") for row in bank["questions"]]
     files["ai-questions.json"] = bank
     old_status = json.loads((root / "daily-status.json").read_text())
     # Backlog recovery must not roll the live daily challenge back in time.
@@ -138,9 +157,12 @@ def fetch(url: str):
 
 
 def verify_deployment(root: Path, day: str, accepted: list, fetcher=fetch) -> dict:
-    expected = archive_record(day, accepted)
     local = root / ARCHIVE_DIR / (day + ".json")
-    if not local.is_file() or json.loads(local.read_text()) != expected:
+    if local.is_symlink() or not local.is_file():
+        raise ValueError("Local immutable Free archive does not match acceptance")
+    actual = json.loads(local.read_text())
+    expected = archive_record(day, accepted, schema_version=actual.get("schema_version"))
+    if actual != expected:
         raise ValueError("Local immutable Free archive does not match acceptance")
     deployment = json.loads(fetcher("https://playviralquiz.com/deployment.json"))
     commit = deployment.get("commit", "")
@@ -151,22 +173,37 @@ def verify_deployment(root: Path, day: str, accepted: list, fetcher=fetch) -> di
     if hashlib.sha256(manifest_bytes).hexdigest() != pointer.get("sha256"):
         raise ValueError("Live catalog differs from deployed revision")
     manifest = json.loads(manifest_bytes)
-    desired = {digest(row["question"]) for row in expected["rows"]}
+    desired = {digest(row["question"]): row for row in expected["rows"]}
     found = set()
-    shards = manifest.get("categories", {}).get("ai", {}).get("shards", [])
-    for shard in shards:
-        name = shard.get("name", "")
-        if not re.fullmatch(r"ai-\d{4}\.json", name):
-            raise ValueError("Invalid Free shard reference")
-        body = fetcher("https://playviralquiz.com/free-catalog/" + name)
-        if hashlib.sha256(body).hexdigest() != shard.get("sha256"):
-            raise ValueError("Live Free shard digest mismatch")
-        for row in json.loads(body).get("rows", []):
-            code = digest(row.get("question"))
-            if code in desired:
+    destinations = {row.get("public_category", "ai") for row in expected["rows"]}
+    if not destinations.issubset(PUBLIC_CATEGORIES):
+        raise ValueError("Invalid Free destination")
+    for category in sorted(destinations):
+        shards = manifest.get("categories", {}).get(category, {}).get("shards", [])
+        for shard in shards:
+            name = shard.get("name", "")
+            if not re.fullmatch(re.escape(category) + r"-\d{4}\.json", name):
+                raise ValueError("Invalid Free shard reference")
+            body = fetcher("https://playviralquiz.com/free-catalog/" + name)
+            if hashlib.sha256(body).hexdigest() != shard.get("sha256"):
+                raise ValueError("Live Free shard digest mismatch")
+            value = json.loads(body)
+            if (value.get("schema_version") != 1 or value.get("audience") != "free"
+                    or value.get("category") != category or not isinstance(value.get("rows"), list)
+                    or len(value["rows"]) != shard.get("count")):
+                raise ValueError("Invalid Free shard shape")
+            for row in value["rows"]:
+                code = digest(row.get("question"))
+                source = desired.get(code)
+                if source is None or source.get("public_category", "ai") != category:
+                    continue
+                if row.get("free_only") is not True:
+                    raise ValueError("Non-free row cannot prove Free publication")
+                if expected["schema_version"] == 2 and (
+                        row.get("source_id") != source["id"] or row.get("content_category") != source["category"]
+                        or row.get("routing_policy") != ROUTING_POLICY):
+                    raise ValueError("Deployed Free source identity or route mismatch")
                 found.add(code)
-        if found == desired:
-            break
-    if len(desired) != 50 or found != desired:
+    if len(desired) != 50 or found != set(desired):
         raise ValueError("Not all fifty accepted Free questions are deployed")
     return {"day": day, "verified_free_questions": 50, "commit": commit}

@@ -36,7 +36,18 @@
   }
   return selected;
  }
- const api=Object.freeze({pick,template});
+ function pickMixed(items,count,random=Math.random){
+  if(!Array.isArray(items)||!Number.isInteger(count)||count<0)return [];
+  const groups=new Map();
+  for(const item of items){const category=item?.question?.category||item?.id?.split('-')[0];if(!category)continue;if(!groups.has(category))groups.set(category,[]);groups.get(category).push(item);}
+  const selected=[];
+  while(selected.length<count&&groups.size){
+   const keys=[...groups.keys()];for(let i=keys.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[keys[i],keys[j]]=[keys[j],keys[i]];}
+   for(const key of keys){if(selected.length>=count)break;const pool=groups.get(key),chosen=pick(pool,1,random)[0];if(!chosen){groups.delete(key);continue;}selected.push(chosen);const rest=pool.filter(row=>row.id!==chosen.id);if(rest.length)groups.set(key,rest);else groups.delete(key);}
+  }
+  return selected;
+ }
+ const api=Object.freeze({pick,pickMixed,template});
  root.VQFreeRoundSelection=api;
  if(typeof module!=="undefined"&&module.exports)module.exports=api;
 })(typeof globalThis!=="undefined"?globalThis:this);

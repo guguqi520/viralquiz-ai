@@ -28,7 +28,7 @@ class PublicLibraryWebTests(unittest.TestCase):
         self.assertIn('free-catalog/',(ROOT/"free-library-player.js").read_text(encoding="utf-8"))
         script=(ROOT/"free-library-player.js").read_text(encoding="utf-8")
         self.assertIn('crypto.subtle.digest("SHA-256"',script)
-        self.assertIn('src="free-library-player.js?v=6"',page)
+        self.assertIn('src="free-library-player.js?v=7"',page)
         self.assertIn('src="free-round-selection.js?v=1"',page)
         for count in (5,10,20):
             self.assertIn(f'data-count="{count}"',page)
@@ -52,7 +52,7 @@ class PublicLibraryWebTests(unittest.TestCase):
         self.assertIn("setInterval(timerTick,250)",code)
         self.assertIn("roundSize=5",code)
         self.assertIn('VQLocale.get()',code)
-        self.assertIn('VQLocalQuestions.getRows(localeCode(),key)',code)
+        self.assertIn('VQLocalQuestions.getRows(localeCode(),key==="mixed"?"all":key)',code)
         self.assertIn("function remaining()",code)
         for forbidden in ("sk_live_", "OPENAI_API_KEY", "supabase.co", "stripe.checkout", "adult-questions.json"):
             self.assertNotIn(forbidden,code)

@@ -90,7 +90,7 @@
     if(url.searchParams.get("play")==="1")next.set("play","1");
    }else if(name==="free-library.html"){
     const category=url.searchParams.get("category"),size=url.searchParams.get("size");
-    if(["logic","trivia","visual","featured","ai"].includes(category))next.set("category",category);
+    if(["logic","trivia","visual","featured","ai","mixed"].includes(category))next.set("category",category);
     if(["5","10","20"].includes(size))next.set("size",size);
    }
    if(name==="premium-library.html"){
@@ -150,6 +150,7 @@
   return false;
  }
  function category(id){
+  if(id==="mixed")return "random";
   if(["aidaily","daily-adaptive","daily-published-ai-picks"].includes(id))return "daily";
   if(id==="visual-arcade")return "visual";
   if(id?.startsWith("fortune-"))return "fortune";

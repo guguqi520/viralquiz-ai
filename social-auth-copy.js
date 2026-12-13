@@ -56,6 +56,7 @@
  ])));
  const localeExtras=root.VQNewLocales||(typeof module!=="undefined"&&module.exports?require("./i18n-new-locales.js"):null);
  catalog=localeExtras?.extend("socialAuth",catalog)||catalog;
+ catalog=Object.freeze(Object.fromEntries(Object.entries(catalog).map(([locale,copy])=>[locale,Object.freeze(copy)])));
  root.VQLocale?.register('socialAuth',catalog);
  root.VQSocialAuthCopy=catalog;
  if(typeof module!=='undefined'&&module.exports)module.exports=catalog;

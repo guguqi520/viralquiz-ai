@@ -126,15 +126,24 @@ function adaptiveDailyMessage(){
  };
  return msg[adaptiveDailyNow.signal]?.[l]||"";
 }
-function dailyFeaturedStart(){
+let dailyFreshRequest=0,dailyFreshScope=null;
+async function dailyFeaturedStart(){
  if(typeof VQLocale!=="undefined"&&VQLocale.isExtended())return start("daily");
  if(typeof VQPlayer!=="undefined"&&!VQPlayer.require(()=>dailyFeaturedStart(),VQPlayer.route("daily-adaptive")))return;
  const date=dailyPerthDay();
- const groups=data.filter(g=>["logic","trivia","visual"].includes(g.id))
+ const groups=data.filter(g=>["logic","trivia","visual"].includes(g.id)).map(group=>({...group,q:[...group.q]}))
    .concat([{id:"featured",q:FREE_FEATURED_QUESTIONS},
     {id:"sprint",q:VQSpeedReasoning.build(date+":"+dailyDeviceMixSeed())}]);
+ const request=++dailyFreshRequest,view=mode,scope=window.VQPlayer?.identityScope||null;
+ try{
+  const rows=await VQFreeQuestionHistory.prepareQuestions(groups.flatMap(group=>group.q));
+  if(request!==dailyFreshRequest||mode!==view||scope!==(window.VQPlayer?.identityScope||null))return;
+  const fresh=new Set(VQFreeQuestionHistory.unseen(rows,scope).map(row=>row.question));
+  for(const group of groups)group.q=group.q.filter(question=>fresh.has(question));
+  dailyFreshScope=scope;
+ }catch{if(request===dailyFreshRequest&&mode===view&&scope===(window.VQPlayer?.identityScope||null))location.assign(VQLocale.withLocale('free-library.html?category=mixed&size=5'));return;}
  adaptiveDailyDeck=VQAdaptiveDaily.create(groups,date,dailyDeviceMixSeed());
- if(!adaptiveDailyDeck)return aiDailyUnavailable();
+ if(!adaptiveDailyDeck){location.assign(VQLocale.withLocale("free-library.html?category=mixed&size=5"));return;}
  adaptiveDailyNow=adaptiveDailyDeck.next();
  if(!adaptiveDailyNow)return aiDailyUnavailable();
  adaptiveDailyOutcome=null;adaptiveDailyStarted=performance.now();
@@ -144,20 +153,25 @@ function dailyFeaturedStart(){
    q:groups.flatMap(g=>g.q)};
  const random=rng(hash(date+":"+dailyDeviceMixSeed()+":adaptive-options"));
  const first=adaptiveDailyNow.q;
+ VQFreeQuestionHistory.reserveQuestions([first],dailyFreshScope);
  round=[{q:first,opts:shuffle(first[2].map((a,i)=>({a,i})),random)}];
  quizClockStop();n=score=streak=bestStreak=0;counts=[0,0,0];picked=-1;saved=false;quickTimeOuts=0;
  trackGame(kind,"start");quiz();
 }
 function adaptiveDailyAddNext(){
- if(kind!=="daily-adaptive"||!adaptiveDailyDeck||n>=4)return;
+ if(kind!=="daily-adaptive"||!adaptiveDailyDeck)return false;
+ if(dailyFreshScope!==(window.VQPlayer?.identityScope||null)){home();return false;}
+ if(n>=4)return true;
  const nextItem=adaptiveDailyDeck.next(adaptiveDailyOutcome);
- if(!nextItem)return;
+ if(!nextItem){location.assign(VQLocale.withLocale('free-library.html?category=mixed&size=5'));return false;}
  adaptiveDailyNow=nextItem;
  const random=rng(hash(dailyDeviceMixSeed()+":"+dailyPerthDay()+":level:"+n));
  const q=nextItem.q;
+ VQFreeQuestionHistory.reserveQuestions([q],dailyFreshScope);
  round.push({q,opts:shuffle(q[2].map((a,i)=>({a,i})),random)});
  adaptiveDailyStarted=performance.now();
  adaptiveDailyOutcome=null;
+ return true;
 }
 /**
  * Today's fallback rotates existing, already-published general-audience AI
@@ -203,10 +217,11 @@ async function dailyPublishedAIFallback(request){
     quizClockStop();n=score=streak=bestStreak=0;counts=[0,0,0];picked=-1;saved=false;quickTimeOuts=0;
     trackGame("daily-published-ai-picks","start");quiz();
   }catch{
-    if(request===aiRequest&&mode==="aiDailyLoading")dailyFeaturedStart();
+    if(request===aiRequest&&mode==="aiDailyLoading")return dailyFeaturedStart();
   }
 }
-async function aiDailyStart(){
+async function aiDailyStart(replaySeed){
+ if(!Number.isInteger(replaySeed)){if(typeof VQPlayer!=="undefined"&&!VQPlayer.require(()=>aiDailyStart(),VQPlayer.route("aidaily")))return;location.assign(VQLocale.withLocale("free-library.html?category=ai&size=5"));return;}
  if(typeof VQLocale!=="undefined"&&VQLocale.isExtended())return start("aidaily");
  if(typeof VQPlayer!=="undefined"&&!VQPlayer.require(()=>aiDailyStart(),VQPlayer.route("aidaily")))return;
   quizClockStop();
