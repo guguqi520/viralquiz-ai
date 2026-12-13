@@ -3,14 +3,14 @@
  */
 (function (root) {
   "use strict";
-  const ORIGINS = new Set(["https://playviralquiz.com", "https://guguqi520.github.io", "https://localhost", "capacitor://localhost"]);
+  const ORIGINS = new Set(["https://playviralquiz.com", "https://guguqi520.github.io"]);
   const PAGES = new Set(["index.html", "free-library.html", "premium-library.html", "premium-curriculum.html", "daily-journey.html", "plans.html", "community.html", "about.html", "contact.html", "privacy.html", "sponsor.html"]);
   const API = "https://trfnodkchvztuomvvtkm.supabase.co/functions/v1/admin-analytics";
   const PUB = "sb_publishable_y7LQ7UOlEN2Iwi_PD_7stg_julwZr0i";
   const KEY = "vq_traffic_tab_v1";
   const UUID = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
   function disabled() {
-    return root.navigator?.globalPrivacyControl === true || root.navigator?.doNotTrack === "1" || root.doNotTrack === "1";
+    return root.navigator?.webdriver === true || root.navigator?.globalPrivacyControl === true || root.navigator?.doNotTrack === "1" || root.doNotTrack === "1";
   }
   function sessionId() {
     try {
@@ -57,6 +57,9 @@
     if (disabled() || !ORIGINS.has(root.location?.origin)) return null;
     const page = root.location.pathname === "/" ? "index.html" : root.location.pathname.split("/").pop();
     if (!PAGES.has(page)) return null;
+    // Native builds need an explicit production-versus-test collection contract.
+    // The first release instruments the hosted website only.
+    if (platform() !== "web") return null;
     const session = sessionId();
     if (!session || !root.crypto?.randomUUID) return null;
     return {action:"traffic", event_id:root.crypto.randomUUID(), session_id:session, page, platform:platform(), language:language(), device:device(), referrer:referrer()};

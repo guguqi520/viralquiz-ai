@@ -21,7 +21,9 @@ export type AiDependencies = {
   config: AiConfig;
 };
 export const UUID = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
-const ORIGINS = new Set(["https://playviralquiz.com", "https://guguqi520.github.io", "https://localhost", "capacitor://localhost"]);
+// This management workspace is hosted web-only; bundled app and test origins
+// must not invoke owner AI or consume its budget.
+const ORIGINS = new Set(["https://playviralquiz.com", "https://guguqi520.github.io"]);
 const MAX_BODY_BYTES = 18000;
 const MAX_MESSAGE_BYTES = 4000;
 const MAX_PROMPT_BYTES = 8700;

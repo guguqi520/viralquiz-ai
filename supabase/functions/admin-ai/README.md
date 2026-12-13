@@ -5,6 +5,9 @@ origin. Auth is refreshed through `/auth/v1/user` on every request. The owner mu
 have server-managed `analytics_admin: true`. Content-only `premium_editor` access
 does not authorize this financial and strategy workspace. The private
 database gateway checks the role again and owns thread/message/request identity.
+Only the hosted web origins `https://playviralquiz.com` and
+`https://guguqi520.github.io` are accepted. Native-app, localhost, preview and
+automation-test origins cannot invoke the private AI endpoint.
 
 ## Browser contract
 

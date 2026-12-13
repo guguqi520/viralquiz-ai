@@ -22,7 +22,7 @@ from appearing under a different account.
 | Component | Responsibility |
 | --- | --- |
 | `admin.html`, `admin.css`, `admin.js` | Chinese administrator UI, filters, charts, CSV import/export, forecast, private notes and conversations |
-| `traffic.js` | Non-blocking first-party page observations on an explicit page allowlist |
+| `traffic.js` | Non-blocking first-party observations on an explicit page allowlist, hosted website only |
 | `traffic-privacy.js` | Exposes the measurement explanation on the existing privacy page |
 | `supabase/functions/admin-analytics/` | Authenticated aggregation and owner workspace; the bounded `traffic` action is public |
 | `supabase/functions/admin-ai/` | Separate OpenAI API conversation endpoint, with redacted aggregate context and no execution tools |
@@ -50,7 +50,7 @@ with a visible stale-data message.
 | Recently active players | Accounts with a measured round update received in the last five minutes; not a live socket count |
 | Rounds / completion / answer rates | Existing client-reported aggregate play records, not independently assessed scores |
 | Active duration | Existing foreground/recent-interaction estimate; gaps and interruptions can undercount actual play |
-| Page views | Accepted observations from the allowed pages; DNT and Global Privacy Control opt-outs are respected |
+| Page views | Accepted hosted-website observations from the allowed pages; DNT and Global Privacy Control opt-outs are respected; automated browsers and native builds skip collection |
 | Traffic sessions | Tab-session UUID observations stored only in sessionStorage; not unique people, installations or first app opens |
 | Verified order records | Successfully verified historical payment-order records, including orders whose current membership has expired or been revoked |
 | Active members | Existing canonical Stripe/Google entitlement checks, including release controls, expiry, refund/suppression and reconciliation rules |
@@ -69,8 +69,20 @@ date, separate from the daily/training union's `activity_since`.
 
 Historical accounts and rounds cannot reliably be attributed to web, Android or
 iOS. A platform filter returns null for those metrics rather than labeling them
-as web. New traffic and store reports can be segmented by their recorded
-platform. Content/support operations retain their stated global scope.
+as web. Current traffic collection covers only the hosted website; Android/iOS
+traffic KPIs and daily series remain null, with `traffic_platforms:["web"]` in
+coverage. Store reports retain their reported platform. Content/support
+operations retain their stated global scope.
+
+Earlier observations from unreleased native QA builds are preserved and marked
+internal. Live traffic excludes these observations and known test users. The
+test environment includes either category; all includes both. With the all
+platform filter, operators can inspect retained native QA observations in the
+test/all environment without treating them as released app measurement. The
+browser cannot change the internal flag. Only the two hosted origins
+`https://playviralquiz.com` and `https://guguqi520.github.io` may send traffic;
+localhost/native origins and non-web traffic payloads are rejected. A future
+native collector needs its own reviewed release and coverage update.
 
 Google's ledger uses `production`; the dashboard maps it to the UI's `live`
 environment. Test purchases remain separate. Actual paid currency amounts are
@@ -178,17 +190,21 @@ not a provider invoice or account-balance reading.
 
 ## Release, verification and recovery
 
-The migration is `20261213105947_admin_command_center_v1.sql`. Review and apply
-it once through the existing Supabase migration process, then deploy matching
-`admin-analytics` and `admin-ai` source. Both functions use `verify_jwt=false`
+Apply `20261213105947_admin_command_center_v1.sql`, followed by
+`20261213113115_admin_web_traffic_scope_v1.sql`, once through the existing
+Supabase migration process. The second migration preserves native QA rows,
+marks them internal, and limits current traffic coverage to the website; it
+does not rewrite the applied first migration. Deploy matching `admin-analytics`
+and `admin-ai` source. Both functions use `verify_jwt=false`
 because their handlers perform their own current Auth verification; this does
 not make private actions anonymous. Publish the static assets through the
 existing GitHub Pages workflow after the backend is ready.
 
 Before publishing a revision, run the dedicated CI workflow. Its disposable
-PostgreSQL fixture is self-contained and includes the migration; never run that
+PostgreSQL fixture is self-contained and includes both migrations; never run that
 fixture against production. It checks private grants, role boundaries, report
-corrections, quota enforcement and owner-scoped chat state. Endpoint tests avoid
+corrections, quota enforcement, native QA preservation/isolation and owner-scoped
+chat state. Endpoint tests avoid
 real OpenAI calls. Client tests cover imports, forecasts, export sanitization,
 telemetry privacy and session-change races.
 
@@ -201,7 +217,9 @@ persistent side effect is desired. Confirm business billing/release settings
 are unchanged.
 
 For a frontend fault, roll back the static GitHub Pages release to a known-good
-revision. For an Edge regression, redeploy its known-good matching source.
+revision that retains the hosted-only collector guard. For an Edge regression,
+redeploy a known-good matching source that retains the production-origin and
+web-platform restrictions. Do not re-enable the initial native QA ingestion path.
 Removing the AI key disables provider generation while preserving notes and
 conversations. Revoking the dedicated role disables that account's private
 access. Do not drop `admin_analytics` or delete imported reports/conversations

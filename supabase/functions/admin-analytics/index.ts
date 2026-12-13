@@ -1,7 +1,7 @@
 /** Private aggregate analytics and owner workspace. No billing/release mutation. */
 const PROJECT = "https://trfnodkchvztuomvvtkm.supabase.co";
 const PUBLISHABLE = "sb_publishable_y7LQ7UOlEN2Iwi_PD_7stg_julwZr0i";
-const ORIGINS = new Set(["https://playviralquiz.com", "https://guguqi520.github.io", "https://localhost", "capacitor://localhost"]);
+const ORIGINS = new Set(["https://playviralquiz.com", "https://guguqi520.github.io"]);
 const MAX_BODY = 524288;
 export const UUID = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
 export type Shape = Record<string, unknown>;
@@ -26,7 +26,7 @@ export function validateRequest(raw: unknown): { action: string; payload: Shape 
  if (action === "traffic") {
   if (!keys(payload,["event_id","session_id","page","platform","language","device","referrer"]) ||
    !id(payload.event_id) || !id(payload.session_id) || typeof payload.page !== "string" || !/^[a-z0-9][a-z0-9_-]{0,79}\.html$/.test(payload.page) ||
-   !["web","android","ios"].includes(String(payload.platform)) || typeof payload.language !== "string" || !/^[a-z]{2,3}(-[a-z0-9]{2,8})?$/.test(payload.language) ||
+   payload.platform !== "web" || typeof payload.language !== "string" || !/^[a-z]{2,3}(-[a-z0-9]{2,8})?$/.test(payload.language) ||
    !["desktop","mobile","tablet","unknown"].includes(String(payload.device)) || typeof payload.referrer !== "string" ||
    !/^[a-z0-9.-]{1,120}$/.test(payload.referrer)) return null;
   return { action, payload };

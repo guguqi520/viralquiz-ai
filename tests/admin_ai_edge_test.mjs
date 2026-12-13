@@ -27,7 +27,9 @@ function dependencies(overrides={}) {
 
 test('no unapproved origin or malformed request can reach authentication, database or provider',async()=>{
   const {deps,calls}=dependencies();
-  assert.equal((await handleAdminAi(request(body,{Origin:'https://evil.example'}),deps)).status,403);
+  for (const deniedOrigin of ['https://evil.example','https://localhost','capacitor://localhost','http://localhost:5173','null']) {
+    assert.equal((await handleAdminAi(request(body,{Origin:deniedOrigin}),deps)).status,403);
+  }
   assert.equal((await handleAdminAi(request({...body,user_id:userId,app_metadata:{analytics_admin:true}}),deps)).status,400);
   assert.equal((await handleAdminAi(request({...body,message:'a'.repeat(4001)}),deps)).status,400);
   assert.equal((await handleAdminAi(request({...body,message:'你'.repeat(1400)}),deps)).status,400);

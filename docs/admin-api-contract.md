@@ -39,7 +39,8 @@ Response:
     ai_spend_usd:0,feedback:[],daily_sessions:0,training_sessions:0},
   sources:[{id:"player_activity",status:"connected",latest_event_at:null,
     latest_report_date:null,updated_at:null,note:"..."}],
-  coverage:{activity_since:null,traffic_since:null,activity_platform:false,
+  coverage:{activity_since:null,rounds_since:null,traffic_since:null,
+    traffic_platforms:["web"],activity_platform:false,
     languages:"daily_and_training_sessions_plus_new_traffic",ages:"self_declared",
     traffic:"session_scoped_observations",test_accounts_excluded:true},
   context_notes:[],strategies:[]
@@ -47,8 +48,18 @@ Response:
 ```
 
 Historical rounds have no reliable platform. When platform != all, activity KPIs
-and series values are `null`, rather than relabeling history. Traffic and store
-data can be filtered by platform. Zero means observed zero; null means unavailable.
+and series values are `null`, rather than relabeling history. Current traffic
+collection covers the hosted website only. Android/iOS traffic KPIs and daily
+series are `null`; `coverage.traffic_platforms` explicitly returns `["web"]`.
+Store data retains its reported platform. Zero means observed zero; null means
+unavailable.
+
+Historical observations from unreleased native QA builds are preserved with a
+server-managed `is_internal` flag. The live traffic view excludes both internal
+observations and known test users. The test view includes either category; all
+includes both. Preserved native QA observations are visible in the test/all
+environment when the platform filter is all, without claiming released native
+collector coverage. Clients cannot supply or change `is_internal`.
 
 ## Store import
 
@@ -107,6 +118,11 @@ automatically synchronized; selected project notes can be imported as context.
 `{action:"traffic",event_id:"UUID",session_id:"UUID",page:"index.html",
 platform:"web",language:"en",device:"desktop",referrer:"direct"}`.
 Optional verified bearer associates an account; no bearer records a session only.
+Only `platform:"web"` is accepted in this release. Allowed browser origins are
+`https://playviralquiz.com` and `https://guguqi520.github.io`; localhost and native
+Capacitor origins are rejected. The client also skips automated browser sessions
+and native platforms. Future native measurement requires a separate collector
+release and explicit changes to the ingestion and coverage contracts.
 One page-view event per call; repeated event_id is idempotent. No precise location,
 raw IP, email, query string, full referral URL, or hardware fingerprint is stored.
 Country remains unknown until an actual authorized source provides it.
