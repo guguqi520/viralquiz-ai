@@ -39,7 +39,12 @@ class IOSDistributionTests(unittest.TestCase):
             self.assertFalse(result["signing_configured"])
             self.assertFalse(result["store_submission_ready"])
             self.assertNotIn("VQ_SIMULATOR_SMOKE", (destination / "native-runtime.js").read_text())
-            for name in ("training.js", "training-api.js", "training-copy.js", "training.css", "password-reset.js"):
+            # Distribution shares the reviewed conditional native age hooks.
+            # Public curriculum and unrelated recovery code remain byte-identical.
+            adapters = distribution.prepare_ios.prepare_app.adapt_age_signals
+            for name, adapter in (("training.js", adapters.training_ui), ("training-api.js", adapters.training_api)):
+                self.assertEqual((destination / name).read_text(), adapter((ROOT / name).read_text()), name)
+            for name in ("training-copy.js", "training.css", "password-reset.js"):
                 self.assertEqual((destination / name).read_bytes(), (ROOT / name).read_bytes(), name)
             for name in distribution.prepare_ios.prepare_app.EXCLUDE:
                 self.assertFalse((destination / name).exists())
