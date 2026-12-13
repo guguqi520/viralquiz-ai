@@ -10,6 +10,7 @@ import unittest
 ROOT=Path(__file__).resolve().parents[1]
 ADDR="viralquizai@gmail.com"
 CONT=(ROOT/"contact.html").read_text()
+COPY=(ROOT/"question-feedback-copy.js").read_text()
 TERMS=(ROOT/"premium-billing-terms.html").read_text()
 PRIVACY=(ROOT/"privacy.html").read_text()
 PLANS=(ROOT/"plans.html").read_text()
@@ -35,12 +36,15 @@ class CustomerSupportContactTests(unittest.TestCase):
   self.assertIn("billing, subscription cancellation, refund requests",CONT)
   self.assertIn("Customer and billing support",TERMS)
   self.assertIn("privacy questions",CONT)
-  self.assertIn("credit-card numbers",CONT)
-  self.assertIn("GitHub issues are public",CONT)
+  self.assertIn("credit-card numbers",COPY)
+  self.assertNotIn("github.com/guguqi520/viralquiz-ai/issues",CONT)
+  self.assertIn('id="contact-form"',CONT)
+  self.assertIn('href="account-deletion.html"',CONT)
  def test_public_contact_does_not_claim_browser_payment_or_expose_secrets(self):
   self.assertTrue(CATALOG["checkout_enabled"])
   self.assertTrue(CATALOG["production_billing_enabled"])
-  self.assertIn("Manage billing or cancel renewal",CONT)
+  self.assertIn('href="member-login.html"',CONT)
+  self.assertIn('href="premium-billing-terms.html#refund-requests"',CONT)
   self.assertIn("server verifies successful payment",PLANS)
   self.assertIn("Stripe Checkout displays",TERMS)
   for page in (CONT,TERMS,PRIVACY,PLANS,MEMBER):
