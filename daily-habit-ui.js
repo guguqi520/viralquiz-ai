@@ -29,6 +29,7 @@ function drawDashboard(){
 function drawQuestion(item){
  question=item;answer=null;nextQuestion=null;show('dashboard',false);show('question-panel',true);show('retry',false);show('next',false);notice();text('question-position',t('question',{position:item.position,total:5}));$('question-progress').value=item.position-1;text('question',item.prompt);text('answer-state','');text('explanation','');
  const target=$('options');target.replaceChildren();target.classList.toggle('symbol-grid',item.options.length>4);for(const [index,label] of item.options.entries()){const b=document.createElement('button');b.type='button';b.textContent=label;b.classList.toggle('grid-option',label.includes('\n'));b.onclick=()=>submitAnswer(index);target.append(b);}
+ root.VQQuestionFeedback?.attach($('question-panel'),{surface:'daily-journey',mode:'daily-journey',questionRef:item.canonical_id,locale:locale(),timed:false});
  $('question').focus({preventScroll:true});$('question-panel').scrollIntoView?.({block:'start'});
 }
 function accept(result){if(state&&state.account_id!==result.account_id){clear();throw Error('session_changed');}state=result;}
