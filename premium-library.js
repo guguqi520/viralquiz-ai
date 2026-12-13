@@ -268,6 +268,7 @@ async function submit(selected_index,answerMode=mode){
  if(answered||working||!roundActive)return;
  const run=generation,questionPosition=position;
  answered=true;working=true;stop();
+ feedbackTools();
  el("question").querySelectorAll("button.option").forEach(b=>b.disabled=true);
  try{
   const elapsed=Math.max(0,Math.min(activeDeadline,activeDeadline-seconds));
