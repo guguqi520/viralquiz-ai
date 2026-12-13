@@ -56,6 +56,45 @@ facts. Questions requiring unverified outside information are rejected. The
 system checks reduce error risk but cannot prove that any language model is
 infallible; a reported content defect can still be investigated and withdrawn.
 
+## Free inventory balance and honest categories
+
+The existing Free50 producer reads the same deduplicated public catalog used
+by the full Free library. It counts the actual current files, including reviewed
+additions and immutable archives; inventory numbers are not hardcoded.
+For a complete new daily quota, each of the five content categories receives at
+least one accepted question. Remaining slots fill the lowest visible
+inventories, while preserving the existing 40% per-category daily diversity
+limit. Equal daily additions would preserve an old imbalance; filling lower
+inventories instead lets the counts converge. Once inventories are equal, a
+full fifty-question allocation gives ten to each.
+
+| Generated content category | Existing visible destination |
+| --- | --- |
+| `logic` | Logic (`logic`) |
+| `science` | Trivia (`trivia`) |
+| `patterns` | Visual (`visual`) |
+| `words` | Riddles (`featured`) |
+| `math` | Brain Blitz (`ai`) |
+
+The allocation fits inside the existing batch of at most five questions. A
+single generation request can ask for multiple categories; category slots are
+checked before paying for independent review. Failed candidates leave their
+slots unfilled and are replenished on the existing recovery path. Accepted
+checkpoint work is retained, even when a later inventory snapshot changes the
+ideal mix. Premium100 keeps its existing category-selection strategy. The
+workflow, schedule, server start policy, model, budget reservations and daily
+quotas are unchanged.
+
+Visual additions must display actual symbols, shapes or arrows in both question
+editions. A local guard rejects absent graphical content; the independent
+editor must also reject decorative symbols, plain number sequences or prose
+describing an unseen picture. Words/riddles must be solvable from each displayed
+edition with language-specific rules stated. Memory and reflex activities are
+separate gameplay mechanisms and are not counted as text-question inventory.
+These automatically generated payloads cover their reviewed English and
+Simplified Chinese editions; other locales still require actual approved
+translations.
+
 ## Publication and storage
 
 Free accepted questions wait in the private durable ledger until all 50 are
@@ -67,6 +106,15 @@ The current quick-play JSON is bounded to 2,000 recent entries. Previous
 questions remain in `free-daily-archive` and are included in the generated,
 digest-verified Free catalog. The catalog supports 150,000 rows; hitting capacity
 fails explicitly and preserves accepted progress instead of deleting history.
+
+New schema-2 archives preserve the original accepted source ID and content
+category, and add an explicit `content-category-v1` route to the destination
+above. Their quick-play window retains aligned `question_categories` metadata.
+The catalog uses the immutable archive as the routing authority, so the mixed
+quick-play file cannot accidentally assign every new question to AI first.
+New routed shard rows retain `source_id` and `content_category`. Existing
+schema-1 archives remain in their original AI category with the same catalog
+IDs; rerunning publication does not rewrite or move them.
 
 Only accepted Free content is committed to GitHub. Premium questions, answers,
 private history, candidate batches, and rejected bodies are never placed in
@@ -81,6 +129,9 @@ source list; no fake reference URL is inserted.
 
 Free completion requires the website deployment to finish and an independent
 verification to locate all 50 accepted questions in live manifest-bound shards.
+For routed archives this also verifies the correct destination, original
+accepted source ID and content category. A matching question body in the wrong
+category cannot confirm the Free quota.
 Only then does the private ledger mark the Free rows as published. A Pages
 failure therefore causes a deployment retry, not another 50-question generation.
 The day is complete only when published counts are exactly Free50/Premium100.
@@ -104,9 +155,9 @@ per million tokens, checked against the official model documentation when this
 pipeline was introduced. Pricing changes should be reviewed before changing the
 model snapshot or estimator.
 
-Operational guards start at **USD2 per actual spend day** and **USD30 per
-calendar month**. These are maximum guards, not a promise of actual monthly
-charges or available OpenAI credit. Persistent API failures, insufficient
+Operational spend guards come from the existing private server policy; this
+change does not replace or raise them. They are maximum guards, not a promise
+of actual charges or available OpenAI credit. Persistent API failures, insufficient
 provider credit, or a reached guard leave the run explicitly incomplete and
 preserve all accepted progress. Scheduled recovery resumes when the dependency
 or budget window permits. It never lowers quality or reports a partial quota
@@ -132,3 +183,9 @@ reservations, immutable Free archives and live49-versus50 verification. OIDC
 tests use real locally generated RSA signatures with negative identity cases.
 Database fixtures exercise quota enforcement, idempotent insert, content-digest
 invalidation, role isolation and budget settlement independently of OpenAI.
+
+Inventory regressions additionally exercise mixed-category batches without
+extra AI calls, checkpoint-respecting allocation, convergence of uneven
+inventories, changed source counts, unchanged legacy archive IDs, actual
+five-destination shards, rejected forged routing and all-fifty-body deployments
+that still fail because one question is in the wrong destination.

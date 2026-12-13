@@ -14,7 +14,7 @@ import prepare_app
 
 ROOT = Path(__file__).resolve().parent
 IOS = ROOT / "native/ios"
-LOCALES = ("en", "zh-CN", "es", "pt-BR", "ja", "de", "fr")
+LOCALES = tuple(json.loads((ROOT.parent / "localization/ui-readiness.json").read_text())["supported"])
 
 
 def prepare(destination: Path | None = None) -> dict:
@@ -27,10 +27,12 @@ def prepare(destination: Path | None = None) -> dict:
     source = subprocess.check_output(["node", "-e", """
 const native=require(process.argv[1]).catalog;
 global.VQNativeMessages=native;
-process.stdout.write(JSON.stringify({native,pages:require(process.argv[2])}));
-""", str(ROOT / "native/web/native-messages.js"), str(ROOT / "native/web/native-privacy.js")], text=True)
+const extra=require(process.argv[3]);
+process.stdout.write(JSON.stringify({native,pages:require(process.argv[2]),iosPreview:extra.catalogs.iosPreview}));
+""", str(ROOT / "native/web/native-messages.js"), str(ROOT / "native/web/native-privacy.js"), str(ROOT.parent / "i18n-new-locales.js")], text=True)
     catalog = json.loads(source)
     overrides = json.loads((IOS / "preview-copy.json").read_text())
+    overrides.update(catalog.pop("iosPreview"))
     if set(overrides) != set(LOCALES):
         raise ValueError("Incomplete iOS locale overrides")
     accounts = {}

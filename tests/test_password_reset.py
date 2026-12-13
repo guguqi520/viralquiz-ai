@@ -13,7 +13,7 @@ import build_site
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ("password-reset.html", "password-reset.css", "password-reset.js", "i18n-password.js")
-PAGE_SCRIPTS = ("i18n.js", "i18n-password.js", "password-reset.js")
+PAGE_SCRIPTS = ("i18n-new-locales.js", "i18n.js", "i18n-password.js", "password-reset.js")
 
 
 class Elements(HTMLParser):
@@ -135,7 +135,7 @@ assert.equal(sessionReads,0);assert.equal(requests,0);
         self.node(script, self.android, "https:")
         self.node(script, self.ios, "capacitor:")
 
-    def test_all_seven_locales_cover_the_form_and_forgot_link(self):
+    def test_all_ten_locales_cover_the_form_and_forgot_link(self):
         keys = set()
         for page_name in ("password-reset.html", "member-login.html"):
             page = Elements((ROOT / page_name).read_text())
@@ -149,8 +149,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 const box={URL,URLSearchParams,Intl,location:{href:'https://playviralquiz.com/password-reset.html',origin:'https://playviralquiz.com'},
  navigator:{language:'en'},localStorage:{getItem:()=>null,setItem(){}}};
 box.window=box;vm.createContext(box);
-for(const name of ['i18n.js','i18n-password.js'])vm.runInContext(fs.readFileSync(name,'utf8'),box);
-assert.deepEqual(Array.from(box.VQLocale.supported),['en','zh-CN','es','pt-BR','ja','de','fr']);
+for(const name of ['i18n-new-locales.js','i18n.js','i18n-password.js'])vm.runInContext(fs.readFileSync(name,'utf8'),box);
+assert.deepEqual(Array.from(box.VQLocale.supported),['en','zh-CN','es','pt-BR','ja','de','fr','zh-TW','id','ko']);
 for(const locale of box.VQLocale.supported){
  box.VQLocale.set(locale,{reload:false});box.VQLocale.clearMissing();
  for(const key of JSON.parse(process.argv[1]))assert.ok(box.VQLocale.message(key).trim(),locale+': '+key);

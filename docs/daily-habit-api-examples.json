@@ -1,0 +1,476 @@
+{
+  "notice": "SYNTHETIC CONTRACT EXAMPLES ONLY; no real account, pool count, clock or production schedule.",
+  "status_unregistered": {
+    "ok": true,
+    "account_id": "00000000-0000-4000-8000-000000000001",
+    "enrolled": false,
+    "time_zone": null,
+    "server_now": "2030-01-03T10:00:00.000Z",
+    "today": null,
+    "completed_today": false,
+    "age_eligible": true,
+    "history_scope": "daily_habit_since_enrollment",
+    "progress": null,
+    "session": null,
+    "supply": {
+      "state": "active",
+      "enabled": true,
+      "starts_on": "2030-01-01",
+      "next_content_at": null,
+      "next_content_at_kind": null
+    },
+    "premium_availability": null,
+    "availability": {
+      "locale": "en",
+      "available_count": 150,
+      "published_count": 160,
+      "ready": true,
+      "reason": null
+    }
+  },
+  "status_enrolled": {
+    "ok": true,
+    "account_id": "00000000-0000-4000-8000-000000000001",
+    "enrolled": true,
+    "time_zone": "UTC",
+    "server_now": "2030-01-03T10:00:00.000Z",
+    "today": "2030-01-03",
+    "completed_today": false,
+    "age_eligible": true,
+    "history_scope": "daily_habit_since_enrollment",
+    "progress": {
+      "current": 2,
+      "best": 2,
+      "lifetimeCompletedDays": 2,
+      "completedDate": "2030-01-02",
+      "today": "2030-01-03",
+      "completedToday": false,
+      "missedFullDays": 0,
+      "resetOnDate": "2030-01-05",
+      "timeZone": "UTC",
+      "nextMilestone": {
+        "id": "daily_habit_3",
+        "milestone": 3,
+        "kind": "badge",
+        "remainingCompletions": 1
+      },
+      "achievements": [
+        {
+          "id": "daily_habit_3",
+          "milestone": 3,
+          "kind": "badge",
+          "earned": false,
+          "claimed": false
+        },
+        {
+          "id": "daily_habit_7",
+          "milestone": 7,
+          "kind": "frame",
+          "earned": false,
+          "claimed": false
+        },
+        {
+          "id": "daily_habit_14",
+          "milestone": 14,
+          "kind": "theme",
+          "earned": false,
+          "claimed": false
+        },
+        {
+          "id": "daily_habit_30",
+          "milestone": 30,
+          "kind": "frame",
+          "earned": false,
+          "claimed": false
+        }
+      ]
+    },
+    "session": null,
+    "supply": {
+      "state": "active",
+      "enabled": true,
+      "starts_on": "2030-01-01",
+      "next_content_at": null,
+      "next_content_at_kind": null
+    },
+    "premium_availability": null,
+    "availability": {
+      "locale": "en",
+      "available_count": 150,
+      "published_count": 160,
+      "ready": true,
+      "reason": null
+    }
+  },
+  "start": {
+    "ok": true,
+    "account_id": "00000000-0000-4000-8000-000000000001",
+    "enrolled": true,
+    "time_zone": "UTC",
+    "server_now": "2030-01-03T10:00:00.000Z",
+    "today": "2030-01-03",
+    "completed_today": false,
+    "age_eligible": true,
+    "history_scope": "daily_habit_since_enrollment",
+    "progress": {
+      "current": 2,
+      "best": 2,
+      "lifetimeCompletedDays": 2,
+      "completedDate": "2030-01-02",
+      "today": "2030-01-03",
+      "completedToday": false,
+      "missedFullDays": 0,
+      "resetOnDate": "2030-01-05",
+      "timeZone": "UTC",
+      "nextMilestone": {
+        "id": "daily_habit_3",
+        "milestone": 3,
+        "kind": "badge",
+        "remainingCompletions": 1
+      },
+      "achievements": [
+        {
+          "id": "daily_habit_3",
+          "milestone": 3,
+          "kind": "badge",
+          "earned": false,
+          "claimed": false
+        },
+        {
+          "id": "daily_habit_7",
+          "milestone": 7,
+          "kind": "frame",
+          "earned": false,
+          "claimed": false
+        },
+        {
+          "id": "daily_habit_14",
+          "milestone": 14,
+          "kind": "theme",
+          "earned": false,
+          "claimed": false
+        },
+        {
+          "id": "daily_habit_30",
+          "milestone": 30,
+          "kind": "frame",
+          "earned": false,
+          "claimed": false
+        }
+      ]
+    },
+    "session": {
+      "id": "00000000-0000-4000-8000-000000000010",
+      "locale": "en",
+      "state": "open",
+      "question_count": 5,
+      "answered_count": 0,
+      "correct_count": 0,
+      "started_at": "2030-01-03T10:00:00.000Z",
+      "expires_at": "2030-01-04T10:00:00.000Z",
+      "started_day": "2030-01-03",
+      "completed_at": null,
+      "completed_day": null
+    },
+    "supply": {
+      "state": "active",
+      "enabled": true,
+      "starts_on": "2030-01-01",
+      "next_content_at": null,
+      "next_content_at_kind": null
+    },
+    "premium_availability": null,
+    "question": {
+      "position": 1,
+      "canonical_id": "free-local-v1:logic:synthetic:1",
+      "prompt": "Synthetic example question 1",
+      "options": [
+        "Alpha",
+        "Beta"
+      ]
+    },
+    "resumed": false,
+    "already_completed": false
+  },
+  "answer_mid_round": {
+    "ok": true,
+    "account_id": "00000000-0000-4000-8000-000000000001",
+    "enrolled": true,
+    "time_zone": "UTC",
+    "server_now": "2030-01-03T10:00:00.000Z",
+    "today": "2030-01-03",
+    "completed_today": false,
+    "age_eligible": true,
+    "history_scope": "daily_habit_since_enrollment",
+    "progress": {
+      "current": 2,
+      "best": 2,
+      "lifetimeCompletedDays": 2,
+      "completedDate": "2030-01-02",
+      "today": "2030-01-03",
+      "completedToday": false,
+      "missedFullDays": 0,
+      "resetOnDate": "2030-01-05",
+      "timeZone": "UTC",
+      "nextMilestone": {
+        "id": "daily_habit_3",
+        "milestone": 3,
+        "kind": "badge",
+        "remainingCompletions": 1
+      },
+      "achievements": [
+        {
+          "id": "daily_habit_3",
+          "milestone": 3,
+          "kind": "badge",
+          "earned": false,
+          "claimed": false
+        },
+        {
+          "id": "daily_habit_7",
+          "milestone": 7,
+          "kind": "frame",
+          "earned": false,
+          "claimed": false
+        },
+        {
+          "id": "daily_habit_14",
+          "milestone": 14,
+          "kind": "theme",
+          "earned": false,
+          "claimed": false
+        },
+        {
+          "id": "daily_habit_30",
+          "milestone": 30,
+          "kind": "frame",
+          "earned": false,
+          "claimed": false
+        }
+      ]
+    },
+    "session": {
+      "id": "00000000-0000-4000-8000-000000000010",
+      "locale": "en",
+      "state": "open",
+      "question_count": 5,
+      "answered_count": 1,
+      "correct_count": 0,
+      "started_at": "2030-01-03T10:00:00.000Z",
+      "expires_at": "2030-01-04T10:00:00.000Z",
+      "started_day": "2030-01-03",
+      "completed_at": null,
+      "completed_day": null
+    },
+    "supply": {
+      "state": "active",
+      "enabled": true,
+      "starts_on": "2030-01-01",
+      "next_content_at": null,
+      "next_content_at_kind": null
+    },
+    "premium_availability": null,
+    "answer": {
+      "session_id": "00000000-0000-4000-8000-000000000010",
+      "position": 1,
+      "request_id": "00000000-0000-4000-8000-000000000020",
+      "selected_index": 1,
+      "correct_index": 0,
+      "is_correct": false,
+      "explanation": "Synthetic example explanation."
+    },
+    "next_question": {
+      "position": 2,
+      "canonical_id": "free-local-v1:logic:synthetic:2",
+      "prompt": "Synthetic example question 2",
+      "options": [
+        "Alpha",
+        "Beta"
+      ]
+    },
+    "completion": null,
+    "duplicate": false
+  },
+  "answer_fifth_completion": {
+    "ok": true,
+    "account_id": "00000000-0000-4000-8000-000000000001",
+    "enrolled": true,
+    "time_zone": "UTC",
+    "server_now": "2030-01-03T10:04:00.000Z",
+    "today": "2030-01-03",
+    "completed_today": true,
+    "age_eligible": true,
+    "history_scope": "daily_habit_since_enrollment",
+    "progress": {
+      "current": 3,
+      "best": 3,
+      "lifetimeCompletedDays": 3,
+      "completedDate": "2030-01-03",
+      "today": "2030-01-03",
+      "completedToday": true,
+      "missedFullDays": 0,
+      "resetOnDate": "2030-01-06",
+      "timeZone": "UTC",
+      "nextMilestone": {
+        "id": "daily_habit_7",
+        "milestone": 7,
+        "kind": "frame",
+        "remainingCompletions": 4
+      },
+      "achievements": [
+        {
+          "id": "daily_habit_3",
+          "milestone": 3,
+          "kind": "badge",
+          "earned": true,
+          "claimed": true
+        },
+        {
+          "id": "daily_habit_7",
+          "milestone": 7,
+          "kind": "frame",
+          "earned": false,
+          "claimed": false
+        },
+        {
+          "id": "daily_habit_14",
+          "milestone": 14,
+          "kind": "theme",
+          "earned": false,
+          "claimed": false
+        },
+        {
+          "id": "daily_habit_30",
+          "milestone": 30,
+          "kind": "frame",
+          "earned": false,
+          "claimed": false
+        }
+      ]
+    },
+    "session": {
+      "id": "00000000-0000-4000-8000-000000000010",
+      "locale": "en",
+      "state": "complete",
+      "question_count": 5,
+      "answered_count": 5,
+      "correct_count": 4,
+      "started_at": "2030-01-03T10:00:00.000Z",
+      "expires_at": "2030-01-04T10:00:00.000Z",
+      "started_day": "2030-01-03",
+      "completed_at": "2030-01-03T10:04:00.000Z",
+      "completed_day": "2030-01-03"
+    },
+    "supply": {
+      "state": "active",
+      "enabled": true,
+      "starts_on": "2030-01-01",
+      "next_content_at": null,
+      "next_content_at_kind": null
+    },
+    "premium_availability": null,
+    "answer": {
+      "session_id": "00000000-0000-4000-8000-000000000010",
+      "position": 5,
+      "request_id": "00000000-0000-4000-8000-000000000025",
+      "selected_index": 0,
+      "correct_index": 0,
+      "is_correct": true,
+      "explanation": "Synthetic example explanation."
+    },
+    "next_question": null,
+    "completion": {
+      "credited": true,
+      "reason": "counted",
+      "newlyEarned": [
+        {
+          "id": "daily_habit_3",
+          "milestone": 3,
+          "kind": "badge"
+        }
+      ]
+    },
+    "duplicate": false
+  },
+  "status_insufficient_fresh_questions": {
+    "ok": true,
+    "account_id": "00000000-0000-4000-8000-000000000001",
+    "enrolled": true,
+    "time_zone": "UTC",
+    "server_now": "2030-01-03T10:00:00.000Z",
+    "today": "2030-01-03",
+    "completed_today": false,
+    "age_eligible": true,
+    "history_scope": "daily_habit_since_enrollment",
+    "progress": {
+      "current": 2,
+      "best": 2,
+      "lifetimeCompletedDays": 2,
+      "completedDate": "2030-01-02",
+      "today": "2030-01-03",
+      "completedToday": false,
+      "missedFullDays": 0,
+      "resetOnDate": "2030-01-05",
+      "timeZone": "UTC",
+      "nextMilestone": {
+        "id": "daily_habit_3",
+        "milestone": 3,
+        "kind": "badge",
+        "remainingCompletions": 1
+      },
+      "achievements": [
+        {
+          "id": "daily_habit_3",
+          "milestone": 3,
+          "kind": "badge",
+          "earned": false,
+          "claimed": false
+        },
+        {
+          "id": "daily_habit_7",
+          "milestone": 7,
+          "kind": "frame",
+          "earned": false,
+          "claimed": false
+        },
+        {
+          "id": "daily_habit_14",
+          "milestone": 14,
+          "kind": "theme",
+          "earned": false,
+          "claimed": false
+        },
+        {
+          "id": "daily_habit_30",
+          "milestone": 30,
+          "kind": "frame",
+          "earned": false,
+          "claimed": false
+        }
+      ]
+    },
+    "session": null,
+    "supply": {
+      "state": "scheduled",
+      "enabled": true,
+      "starts_on": "2030-01-10",
+      "next_content_at": "2030-01-09T16:00:00.000Z",
+      "next_content_at_kind": "earliest_generation_start"
+    },
+    "premium_availability": null,
+    "availability": {
+      "locale": "en",
+      "available_count": 3,
+      "published_count": 160,
+      "ready": false,
+      "reason": "pool_exhausted"
+    }
+  },
+  "start_insufficient_fresh_questions": {
+    "ok": false,
+    "error": "content_unavailable",
+    "locale": "en",
+    "available_count": 3,
+    "required": 5
+  }
+}

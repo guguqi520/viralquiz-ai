@@ -85,7 +85,7 @@ class ConsumerBillingTermsTests(unittest.TestCase):
         page=Links(); page.feed(TERMS)
         self.assertFalse(page.inline_scripts, 'Billing terms must not execute inline payment code')
         self.assertEqual({urlsplit(src).path for src in page.scripts},
-                         {'i18n.js', 'i18n-core.js', 'i18n-pages.js'})
+                         {'i18n-new-locales.js', 'i18n.js', 'i18n-core.js', 'i18n-pages.js'})
         self.assertTrue(all(not urlsplit(src).scheme and not urlsplit(src).netloc for src in page.scripts))
         self.assertNotIn("prelaunch",TERMS.lower())
         self.assertNotIn("purchases remain unavailable",TERMS.lower())

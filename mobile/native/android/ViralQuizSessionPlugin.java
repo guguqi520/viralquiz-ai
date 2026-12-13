@@ -57,6 +57,7 @@ public final class ViralQuizSessionPlugin extends Plugin {
         try {
             String revision = store.save(call.getString("token"), call.getString("refresh"),
                 call.getString("expectedRevision"));
+            new ViralQuizReminderEngine(getContext()).clearIfSessionOwnerChanged(call.getString("token"));
             JSObject result = new JSObject();
             result.put("revision", revision);
             resolve(call, result);
@@ -75,6 +76,9 @@ public final class ViralQuizSessionPlugin extends Plugin {
         }
         try {
             String revision = store.clear(call.getString("expectedRevision"));
+            // Stop pending local messages even if the WebView closes immediately
+            // after a successful logout. A conflict must not clear a newer owner.
+            new ViralQuizReminderEngine(getContext()).clearAccount();
             JSObject result = new JSObject();
             result.put("revision", revision);
             resolve(call, result);

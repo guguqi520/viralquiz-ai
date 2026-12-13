@@ -41,7 +41,7 @@ IOS_ONLY_ASSETS = {"community.html", "community.js", "community-copy.js", "commu
 PAGES = {
     "index.html", "free-library.html", "premium-library.html", "member-login.html",
     "plans.html", "premium-curriculum.html", "privacy.html", "about.html", "contact.html", "offline.html",
-    "premium-billing-terms.html", "account-deletion.html", "password-reset.html",
+    "premium-billing-terms.html", "account-deletion.html", "password-reset.html", "daily-journey.html",
 }
 REPLACEMENTS = {
     "plans.html": "native-plans.html",
@@ -98,6 +98,11 @@ def inject_native_shell(source: str, filename: str) -> str:
 
 
 def inject_native_page(source: str, filename: str, native_shell: bool = True) -> str:
+    locale_resource = '<script src="i18n-new-locales.js"></script>'
+    source = source.replace(locale_resource, "")
+    source, locale_count = re.subn(r'<script\b', locale_resource + '<script', source, count=1)
+    if locale_count != 1:
+        raise RuntimeError("Native locale bootstrap anchor changed: " + filename)
     if filename == "password-reset.html":
         # Password changes require a fresh, page-local email verification.
         # Never import native session restoration, player analytics or billing
@@ -106,7 +111,8 @@ def inject_native_page(source: str, filename: str, native_shell: bool = True) ->
         return replace_once(source, '</head>', '<link rel="stylesheet" href="native-app.css"></head>', filename+' head')
     if "native-runtime.js" in source:
         source = replace_once(source, '</head>', '<link rel="stylesheet" href="native-age.css"></head>', filename+' age style')
-        source, count = re.subn(r'<script\b', '<script src="native-session.js"></script><script src="native-age-copy.js"></script><script src="native-age-signals.js"></script><script', source, count=1)
+        source = source.replace(locale_resource, "")
+        source, count = re.subn(r'<script\b', '<script src="native-session.js"></script><script src="i18n-new-locales.js"></script><script src="native-reminders.js"></script><script src="native-age-copy.js"></script><script src="native-age-signals.js"></script><script', source, count=1)
         if count != 1:
             raise RuntimeError("Native session bootstrap anchor changed: " + filename)
         return inject_native_shell(source, filename) if native_shell else source
@@ -123,7 +129,8 @@ def inject_native_page(source: str, filename: str, native_shell: bool = True) ->
     # Start encrypted Android restoration before even synchronous account
     # consumers. Each auth entry point awaits its ready barrier. The adapter
     # is inert on iOS/browser previews; password recovery never loads it.
-    source, count = re.subn(r'<script\b', '<script src="native-session.js"></script><script src="native-age-copy.js"></script><script src="native-age-signals.js"></script><script', source, count=1)
+    source = source.replace(locale_resource, "")
+    source, count = re.subn(r'<script\b', '<script src="native-session.js"></script><script src="i18n-new-locales.js"></script><script src="native-reminders.js"></script><script src="native-age-copy.js"></script><script src="native-age-signals.js"></script><script', source, count=1)
     if count != 1:
         raise RuntimeError("Native session bootstrap anchor changed: " + filename)
     # Runtime is deferred so the original account handlers are established
@@ -154,7 +161,7 @@ def prepare(destination: Path | None = None, *, native_shell: bool = True) -> di
             elif item.is_file(): shutil.copy2(item, target)
     for filename, replacement in REPLACEMENTS.items():
         shutil.copy2(NATIVE/replacement, destination/filename)
-    for filename in ("native-app.css", "native-plans.css", "native-messages.js", "native-privacy.js", "native-billing.js", "native-runtime.js", "native-plans.js", "native-login.js", "native-membership.js", "native-public-data.js", "native-session.js", "native-age.css", "native-age-copy.js", "native-age-signals.js"):
+    for filename in ("native-app.css", "native-plans.css", "native-messages.js", "native-privacy.js", "native-billing.js", "native-runtime.js", "native-plans.js", "native-login.js", "native-membership.js", "native-public-data.js", "native-session.js", "native-reminders.js", "native-age.css", "native-age-copy.js", "native-age-signals.js"):
         shutil.copy2(NATIVE/filename, destination/filename)
     if native_shell:
         for filename in ("native-shell-copy.js", "native-member-state.js", "native-shell.js"):
@@ -174,8 +181,8 @@ def prepare(destination: Path | None = None, *, native_shell: bool = True) -> di
     account.write_text(adapt_account(account.read_text()), encoding='utf-8')
     player = destination/"player-client.js"
     player.write_text(adapt_age_signals.player(replace_once(player.read_text(),
-        '["index.html","free-library.html","premium-library.html","premium-curriculum.html","player-insights.html","account-deletion.html"]',
-        '["index.html","free-library.html","premium-library.html","premium-curriculum.html","plans.html","account-deletion.html"]',
+        '["index.html","free-library.html","premium-library.html","premium-curriculum.html","player-insights.html","account-deletion.html","daily-journey.html"]',
+        '["index.html","free-library.html","premium-library.html","premium-curriculum.html","plans.html","account-deletion.html","daily-journey.html"]',
         'native login continuation')), encoding='utf-8')
     premium = destination/"premium-library.js"
     premium.write_text(adapt_age_signals.premium(replace_once(premium.read_text(),
@@ -214,7 +221,7 @@ def prepare(destination: Path | None = None, *, native_shell: bool = True) -> di
     for unsafe in EXCLUDE | IOS_ONLY_ASSETS:
         if (destination/unsafe).exists():
             raise RuntimeError("Native bundle accidentally includes a website-only asset: "+unsafe)
-    for required in ("index.html", "manifest.webmanifest", "questions.js", "service-worker.js", "i18n.js", "i18n-core.js", "i18n-pages.js", "localized-questions.js", "native-runtime.js", "native-plans.js", "password-reset.html", "password-reset.css", "password-reset.js", "i18n-password.js"):
+    for required in ("index.html", "manifest.webmanifest", "questions.js", "service-worker.js", "i18n.js", "i18n-new-locales.js", "i18n-core.js", "i18n-pages.js", "localized-questions.js", "localized-content-new-locales.js", "native-runtime.js", "native-plans.js", "password-reset.html", "password-reset.css", "password-reset.js", "i18n-password.js"):
         if not (destination/required).is_file():
             raise RuntimeError("Native bundle missing core "+required)
     for required in ("voucher-copy.js", "voucher-entry.js", "voucher.css"):

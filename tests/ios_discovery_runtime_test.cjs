@@ -55,15 +55,15 @@ function fixture({locale='en',page='home',compact=true,ready=true,native=true,tr
  for(const name of ['localStorage','sessionStorage','VQTrainingAPI','VQPlayer'])Object.defineProperty(root,name,{get(){throw Error('Presentation accessed '+name);}});
  for(const name of ['fetch','scrollTo','setTimeout','requestAnimationFrame'])root[name]=()=>{throw Error('Presentation called '+name);};
  root.MutationObserver=class{constructor(fn){this.fn=fn;}observe(target,options){assert.deepEqual(Object.keys(options),['childList']);assert.equal(options.childList,true);observers.push({target,fn:this.fn});}};
- const context=vm.createContext(root);vm.runInContext(copy,context);mutations.clear();vm.runInContext(source,context);
+ const context=vm.createContext(root);vm.runInContext(fs.readFileSync(path.join(__dirname,'../i18n-new-locales.js'),'utf8'),context);vm.runInContext(copy,context);mutations.clear();vm.runInContext(source,context);
  function flush(){let budget=10;while(mutations.size&&budget--){const changed=new Set(mutations);mutations.clear();for(const observer of observers)if(changed.has(observer.target))observer.fn();}assert.equal(mutations.size,0,'Mounting must settle without an observer loop');}
  function readyDocument(){doc.readyState='complete';doc.documentElement.dataset.localeReady='true';const calls=listeners.get('DOMContentLoaded')||[];listeners.set('DOMContentLoaded',calls.filter(value=>!value.once));for(const {fn} of calls)fn();flush();}
  return {root,doc,app,original,trainingNodes,home,create,context,flush,readyDocument,observers,
   nodes:()=>descendants(doc.body),card:()=>doc.getElementById('ios-skill-discovery'),sequence:()=>doc.getElementById('ios-learning-sequence')};
 }
 
-test('all seven authored locales have complete discovery and membership-language copy',()=>{
- const catalog=require('../mobile/native/ios/discovery-copy.js'),locales=['en','zh-CN','es','pt-BR','ja','de','fr'];
+test('all complete authored locales have complete discovery and membership-language copy',()=>{
+ const catalog=require('../mobile/native/ios/discovery-copy.js'),locales=['en','zh-CN','es','pt-BR','ja','de','fr',...require('../i18n-new-locales.js').ready];
  assert.deepEqual(Object.keys(catalog).sort(),[...locales].sort());
  const keys=Object.keys(catalog.en).sort();
  for(const locale of locales){assert.deepEqual(Object.keys(catalog[locale]).sort(),keys);for(const value of Object.values(catalog[locale]))assert.equal(typeof value==='string'&&value.trim().length>0,true);}
@@ -71,7 +71,7 @@ test('all seven authored locales have complete discovery and membership-language
 });
 
 test('the home bridge preserves all existing controls and opens the public method with the chosen locale',()=>{
- for(const locale of ['en','zh-CN','es','pt-BR','ja','de','fr']){
+ for(const locale of ['en','zh-CN','es','pt-BR','ja','de','fr',...require('../i18n-new-locales.js').ready]){
   const f=fixture({locale});f.flush();const card=f.card();assert(card);
   assert.equal(f.app.children[0],f.original.hero);assert.equal(f.app.children[1],card);assert.equal(f.app.children[2],f.original.games);
   assert.equal(f.doc.getElementById('hero-title'),f.original.title);assert.equal(f.original.hero.children[1],f.original.art);
@@ -96,7 +96,7 @@ test('home re-rendering and a game transition add exactly one bridge only after 
 });
 
 test('curriculum explains four stages without replacing the description, lesson controls or workspace',()=>{
- for(const locale of ['en','zh-CN','es','pt-BR','ja','de','fr']){
+ for(const locale of ['en','zh-CN','es','pt-BR','ja','de','fr',...require('../i18n-new-locales.js').ready]){
   const f=fixture({page:'premium',locale});f.flush();const sequence=f.sequence();assert(sequence);assert.equal(f.card(),null);assert.equal(f.observers.length,0);
   assert.equal(descendants(sequence).find(node=>node.tagName==='OL').getAttribute('role'),'list');
   const steps=descendants(sequence).filter(node=>node.tagName==='LI');assert.equal(steps.length,4);

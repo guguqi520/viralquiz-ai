@@ -1,7 +1,7 @@
 /* Content tests: solve generated puzzles independently and verify locale isolation. */
 const assert=require('node:assert/strict');
 const bank=require('../localized-questions.js');
-const expectedLocales=['en','zh-CN','es','pt-BR','ja','de','fr'];
+const expectedLocales=['en','zh-CN','es','pt-BR','ja','de','fr',...Object.keys(require('../localized-content-new-locales.js').free)];
 assert.deepEqual(bank.locales,expectedLocales);
 function solution(p){
  switch(p.kind){
@@ -44,7 +44,7 @@ for(const locale of bank.locales){
  for(const category of bank.categories)assert.ok(bank.count(locale,category)>=20);
  for(let index=0;index<all.length;index++){
   const q=all[index];checked++;
-  assert.equal(q.locale,locale);assert.equal(q[0],q[1]);assert.equal(q.length,4);
+  assert.equal(q.locale,locale);assert.equal(q.canonicalSourceId,en[index].canonicalSourceId);assert.equal(q[0],q[1]);assert.equal(q.length,4);
   assert.equal(q[2].length,4);assert.equal(new Set(q[2]).size,4);
   assert.ok(Number.isInteger(q[3])&&q[3]>=0&&q[3]<4);
   for(const value of[q[0],...q[2],q.explanation,...q.hints]){
@@ -58,9 +58,10 @@ for(const locale of bank.locales){
    assert.notEqual(q[0],en[index][0],q.id+' has an English prompt');
    assert.notEqual(q.explanation,en[index].explanation,q.id+' has an English explanation');
   }
-  if(locale==='zh-CN')assert.ok(/[\u4e00-\u9fff]/.test(q[0]));
+  if(['zh-CN','zh-TW'].includes(locale))assert.ok(/[\u4e00-\u9fff]/.test(q[0]));
+  if(locale==='ko')assert.ok(/[가-힣]/.test(q[0]));
   if(locale==='ja')assert.ok(/[\u3040-\u30ff\u4e00-\u9fff]/.test(q[0]));
-  if(['en','es','pt-BR','de','fr'].includes(locale))assert.ok(!/[\u3040-\u30ff\u4e00-\u9fff]/.test(q[0]+q.explanation));
+  if(['en','es','pt-BR','de','fr','id'].includes(locale))assert.ok(!/[\u3040-\u30ff\u4e00-\u9fff]/.test(q[0]+q.explanation));
  }
  for(const category of[...bank.categories,'trivia','visual','featured','ai','daily','random']){
   const round=bank.getRound(locale,category,20,'same-seed');

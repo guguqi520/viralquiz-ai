@@ -167,6 +167,22 @@ def apply(android: Path) -> dict:
         raise ValueError("Unexpected launcher activity")
     main_activity.set(ANDROID + "windowSoftInputMode", "adjustResize")
     main_activity.set(ANDROID + "enableOnBackInvokedCallback", "true")
+    # Local reminders use an inexact alarm. Never request exact-alarm or full-screen privileges.
+    for permission in ("android.permission.POST_NOTIFICATIONS", "android.permission.RECEIVE_BOOT_COMPLETED"):
+        if not any(node.get(ANDROID + "name") == permission for node in tree.getroot().findall("uses-permission")):
+            ET.SubElement(tree.getroot(), "uses-permission", {ANDROID + "name": permission})
+    receiver_name = ".ViralQuizReminderReceiver"
+    receiver = next((node for node in application.findall("receiver") if node.get(ANDROID + "name") == receiver_name), None)
+    if receiver is None:
+        receiver = ET.SubElement(application, "receiver", {ANDROID + "name": receiver_name})
+    receiver.set(ANDROID + "exported", "false")
+    receiver.set(ANDROID + "enabled", "true")
+    for child in list(receiver):
+        receiver.remove(child)
+    reminder_filter = ET.SubElement(receiver, "intent-filter")
+    for action in ("android.intent.action.BOOT_COMPLETED", "android.intent.action.TIME_SET",
+                   "android.intent.action.TIMEZONE_CHANGED", "android.intent.action.MY_PACKAGE_REPLACED"):
+        ET.SubElement(reminder_filter, "action", {ANDROID + "name": action})
 
     res = app / "src/main/res"
     for folder in ("drawable-nodpi", "drawable", "values", "mipmap-anydpi-v26", "xml"):
@@ -203,6 +219,7 @@ def apply(android: Path) -> dict:
     android_tests.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(ROOT / "native/android/ViralQuizSmokeTest.java", android_tests / "ViralQuizSmokeTest.java")
     shutil.copyfile(ROOT / "native/android/ViralQuizAuthenticatedTest.java", android_tests / "ViralQuizAuthenticatedTest.java")
+    shutil.copyfile(ROOT / "native/android/ViralQuizReminderTest.java", android_tests / "ViralQuizReminderTest.java")
     main.write_text(source)
     tree.write(manifest, encoding="utf-8", xml_declaration=True)
     (app / "viralquiz-release.gradle").write_text(GRADLE.replace("__VERSION__", version))
@@ -217,6 +234,7 @@ def apply(android: Path) -> dict:
         "license_test_gradle_property": "viralquizLicenseTestPurchases",
         "store_submission_ready": False,
         "source_icon": "app-icon-512.png", "native_back_event": "vq:native-back",
+        "local_reminders": "explicit_opt_in_inexact_alarm", "exact_alarm_permission": False,
     }
     (android / "viralquiz-build-info.json").write_text(json.dumps(metadata, indent=2) + "\n")
     return metadata

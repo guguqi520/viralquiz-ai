@@ -6,7 +6,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const content = require('../training-content.js');
 
-const requiredLocales = ['en', 'zh-CN', 'es', 'pt-BR', 'ja', 'de', 'fr'];
+const requiredLocales = ['en', 'zh-CN', 'es', 'pt-BR', 'ja', 'de', 'fr',...Object.keys(require('../localized-content-new-locales.js').training)];
 const requiredTracks = ['logic', 'numbers', 'patterns', 'probability', 'planning', 'words'];
 const selected = id => {
   const lesson = content.getLesson(id, 'en');
@@ -18,7 +18,7 @@ const assertNonempty = (value, label) => {
   assert.ok(!/\b(?:TODO|TBD|undefined)\b/.test(value), label);
 };
 
-test('six tracks contain nineteen complete public lessons in seven authored locales', () => {
+test('six tracks contain nineteen complete public lessons in every complete authored locale', () => {
   assert.deepEqual(content.locales, requiredLocales);
   assert.deepEqual(content.tracks.map(track => track.id), requiredTracks);
   assert.equal(content.lessons.length, 19);

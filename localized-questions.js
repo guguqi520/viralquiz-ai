@@ -2,9 +2,11 @@
  * Numeric variants are practice variations, not newly authored concepts.
  * This module never reads private/member content or calls a translation API. */
 (function(root){"use strict";
-const LOCALES=["en","zh-CN","es","pt-BR","ja","de","fr"];
+const extra=root.VQNewLocaleContent||(typeof module!=="undefined"&&module.exports?require("./localized-content-new-locales.js"):null);
+const BASE_LOCALES=["en","zh-CN","es","pt-BR","ja","de","fr"];
+const LOCALES=[...BASE_LOCALES,...Object.keys(extra?.free||{})];
 const CATEGORIES=["logic","math","patterns","science","words"];
-const L=(...values)=>Object.fromEntries(LOCALES.map((locale,i)=>[locale,values[i]]));
+const L=(...values)=>Object.fromEntries(BASE_LOCALES.map((locale,i)=>[locale,values[i]]));
 const COPY={
  groups:L("There are {a} bags with {b} marbles in each bag. How many marbles are there altogether?","有{a}个袋子，每袋装{b}颗弹珠。一共有多少颗弹珠？","Hay {a} bolsas con {b} canicas en cada una. ¿Cuántas canicas hay en total?","Há {a} sacos com {b} bolinhas de gude em cada um. Quantas bolinhas há ao todo?","袋が{a}個あり、それぞれにビー玉が{b}個入っています。ビー玉は全部で何個ですか？","Es gibt {a} Beutel mit jeweils {b} Murmeln. Wie viele Murmeln sind es insgesamt?","Il y a {a} sacs contenant chacun {b} billes. Combien y a-t-il de billes au total ?"),
  groupsE:L("Multiply the number of bags by the number in each bag: {a} × {b} = {answer}.","袋数乘以每袋数量：{a} × {b} = {answer}。","Multiplica el número de bolsas por las canicas de cada bolsa: {a} × {b} = {answer}.","Multiplique o número de sacos pela quantidade em cada saco: {a} × {b} = {answer}.","袋の数に、1袋あたりの個数を掛けます。{a} × {b} = {answer}。","Anzahl der Beutel mal Murmeln pro Beutel: {a} × {b} = {answer}.","Multipliez le nombre de sacs par le nombre de billes dans chaque sac : {a} × {b} = {answer}."),
@@ -241,6 +243,11 @@ const SEMANTIC_WORDS=L(
  ["Obst|Apfel|Stuhl|blau|Winter","Tiere|Hund|Hammer|rot|Quadrat","Farben|blau|Vogel|Klavier|Bus","Musikinstrumente|Klavier|Apfel|Osten|vier","Fahrzeuge|Bus|Blume|rosa|Kreis","geometrische Formen|Dreieck|Wasser|Katze|grün"],
  ["fruits|pomme|chaise|bleu|hiver","animaux|chien|marteau|rouge|carré","couleurs|bleu|oiseau|piano|autobus","instruments de musique|piano|pomme|est|quatre","véhicules|autobus|fleur|rose|cercle","formes géométriques|triangle|eau|chat|vert"]
 );
+for(const [locale,row]of Object.entries(extra?.free||{})){
+ for(const key of Object.keys(COPY))COPY[key][locale]=row.templates[key];
+ for(const card of FACT_CARDS)card.locales[locale]=row.facts[card.id];
+ ANTONYMS[locale]=row.antonyms;LENGTH_WORDS[locale]=row.lengthWords;SEMANTIC_WORDS[locale]=row.semanticWords;
+}
 const WORD_CARDS=[];
 for(let i=0;i<10;i++){
  const locales={};for(const locale of LOCALES){const [word,...options]=ANTONYMS[locale][i].split("|");locales[locale]={word,options};}
@@ -255,7 +262,12 @@ for(let i=0;i<6;i++){
  WORD_CARDS.push({id:"semantic-"+i,type:"categoryWord",locales});
 }
 
-function normalize(locale){if(locale==="zh")return "zh-CN";if(locale==="pt")return "pt-BR";return LOCALES.includes(locale)?locale:null;}
+function normalize(locale){
+ if(typeof locale!=="string")return null;const key=locale.replace(/_/g,"-").toLowerCase(),parts=key.split("-");
+ if(parts[0]==="zh"){const traditional=parts.includes("hant")||(!parts.includes("hans")&&parts.some(part=>["tw","hk","mo"].includes(part)));return LOCALES.includes(traditional?"zh-TW":"zh-CN")?(traditional?"zh-TW":"zh-CN"):null;}
+ if(parts[0]==="pt")return "pt-BR";
+ return LOCALES.find(code=>code.toLowerCase()===key)||LOCALES.find(code=>code===parts[0])||null;
+}
 function text(locale,key,params){const source=COPY[key]?.[locale];if(typeof source!=="string")throw Error("Missing puzzle translation");return source.replace(/\{([a-zA-Z]+)\}/g,(_,name)=>{if(params[name]===undefined)throw Error("Missing puzzle variable");return String(params[name]);});}
 function hash(value){let h=2166136261;for(const ch of String(value))h=Math.imul(h^ch.charCodeAt(0),16777619)>>>0;return h;}
 function random(seed){let s=hash(seed);return()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296;};}
@@ -267,7 +279,7 @@ function create(locale,category,mechanism,index,prompt,options,answer,explanatio
  options=shuffle(options.map(String),random(id));answer=String(answer);
  if(options.length!==4||new Set(options).size!==4||!options.includes(answer)||!prompt||!explanation)throw Error("Invalid localized puzzle");
  const q=[prompt,prompt,options,options.indexOf(answer)];
- Object.assign(q,{id,locale,category,mechanism,explanation,hints:[COPY.inspect[locale]],proof});return q;
+ Object.assign(q,{id,canonicalSourceId:category+"-local-"+mechanism+"-"+index,locale,category,mechanism,explanation,hints:[COPY.inspect[locale]],proof});return q;
 }
 function templated(bank,locale,category,key,index,params,answer,proof,options){
  const values={...params,answer};
@@ -318,7 +330,7 @@ const cache=new Map();
 const aliases={trivia:"science",visual:"patterns",featured:"logic",ai:"all",aidaily:"all",daily:"all",random:"all","daily-adaptive":"all"};
 function categoryKey(category){return aliases[category]||category||"all";}
 function rows(locale,category){locale=normalize(locale);if(!locale)return[];if(!cache.has(locale))cache.set(locale,build(locale));category=categoryKey(category);return cache.get(locale).filter(q=>category==="all"||q.category===category);}
-function clone(q){const out=[q[0],q[1],[...q[2]],q[3]];Object.assign(out,{id:q.id,locale:q.locale,category:q.category,mechanism:q.mechanism,explanation:q.explanation,hints:[...q.hints],proof:JSON.parse(JSON.stringify(q.proof))});return out;}
+function clone(q){const out=[q[0],q[1],[...q[2]],q[3]];Object.assign(out,{id:q.id,canonicalSourceId:q.canonicalSourceId,locale:q.locale,category:q.category,mechanism:q.mechanism,explanation:q.explanation,hints:[...q.hints],proof:JSON.parse(JSON.stringify(q.proof))});return out;}
 function list(locale,category){return rows(locale,category).map(clone);}
 function getRound(locale,category,count=5,seed=0){
  if(!Number.isInteger(count)||count<1||count>100)return[];
@@ -332,7 +344,7 @@ function getRound(locale,category,count=5,seed=0){
  const order=shuffle([...groups.keys()],r);for(const key of order)groups.set(key,shuffle(groups.get(key),r));
  const result=[];while(result.length<Math.min(count,pool.length)){let added=false;for(const key of order){const q=groups.get(key).pop();if(q){result.push(clone(q));added=true;if(result.length===count)break;}}if(!added)break;}return result;
 }
-function getRows(locale,category){return list(locale,category).map(q=>({id:(category||q.category)+"-"+q.id,question:q,free_only:true}));}
+function getRows(locale,category){return list(locale,category).map(q=>({id:(category||q.category)+"-"+q.id,canonicalSourceId:q.canonicalSourceId,question:q,free_only:true}));}
 const api=Object.freeze({locales:Object.freeze([...LOCALES]),categories:Object.freeze([...CATEGORIES]),list,getRound,getRows,count:(locale,category)=>rows(locale,category).length});
 root.VQLocalQuestions=api;if(typeof module!=="undefined"&&module.exports)module.exports=api;
 })(typeof globalThis!=="undefined"?globalThis:this);

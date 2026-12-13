@@ -81,8 +81,8 @@ test('native purchase restriction creates a neutral retryable check, never chang
  const f=browser({requestAccess:async()=>optional()});await f.api.ensure({interactive:true});f.api.recheckRequired();
  assert.equal(f.api.allowed(),false);assert.equal(f.api.state().reason,'unavailable');
 });
-test('seven locales have identical complete keys including Android-only purpose/privacy explanation',()=>{
- assert.deepEqual(Object.keys(copy),['en','zh-CN','es','pt-BR','ja','de','fr']);
+test('all supported locales have identical complete keys including Android-only purpose/privacy explanation',()=>{
+ assert.deepEqual(Object.keys(copy),['en','zh-CN','es','pt-BR','ja','de','fr',...require('../i18n-new-locales.js').ready]);
  for(const [locale,values]of Object.entries(copy)){assert.deepEqual(Object.keys(values),Object.keys(copy.en),locale);for(const value of Object.values(values))assert.ok(value.trim());assert.ok(values.platformPrivacy);}
  assert.match(copy.es.minimumAge,/13 años o más/);assert.doesNotMatch(JSON.stringify(copy),/installId|verified adult|parentApproved/);
 });

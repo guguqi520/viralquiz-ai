@@ -22,6 +22,7 @@ PUBLIC_TEXT.add('player-insights.html')
 PUBLIC_TEXT.add('account-deletion.html')
 PUBLIC_TEXT.add('password-reset.html')
 PUBLIC_TEXT.add('community.html')
+PUBLIC_TEXT.add('daily-journey.html')
 REMOVED_ADULT_MEDIA = {'consent.mp4', 'stress.mp4', 'consent-en.vtt', 'consent-zh.vtt',
                        'stress-en.vtt', 'stress-zh.vtt'}
 RETIRED_VIDEO_ASSETS = {"voice.js", "orbit.mp4", "orbit-en.vtt", "orbit-zh.vtt", "ai-orbit.mp3"}
@@ -30,7 +31,7 @@ PRIVATE_18_ASSETS = {'adult.js', 'adult-bank.js', 'adult-art.js', 'adult.css',
 VERIFY_FILES = {'general-live-plans.js', 'member-login.html', 'premium-library.html', 'robots.txt', 'sitemap.xml', 'premium-billing-terms.html', 'live-first-money-pilot.html', 'live-first-money-pilot.js', 'manifest.webmanifest', 'service-worker.js', 'app-icon.svg', 'brand-mark-192.png', 'app-icon-192.png', 'app-icon-512.png', 'offline.html', 'general-test-console.html', 'general-test-console.js', 'general-three-day-test-checkout.js', 'general-subscription-test-checkout.js', 'general-sandbox-sample.js', 'plans.html', 'general-plans.json', 'premium-test.html', 'premium-test.js', 'premium-preview.html', 'premium-curriculum.html', 'ads.txt','monetization.js', 'monetization-config.json', 'privacy.html', 'sponsor.html', 'about.html', 'contact.html', 'social.js', 'share-daily.html', 'share-logic.html', 'share-trivia.html', 'share-visual.html', 'index.html', 'free-library.html', 'ai.js', 'daily.js', 'adult.js', 'adult.css', 'adult-bank.js', 'member-login.js', 'premium-library.js', 'premium-adaptive-clock.js', 'premium-editor.html', 'premium-editor.js',
                 'questions.js', 'free-daily-mix.js', 'free-quest.js', 'ai-questions.json', 'adult-questions.json', 'daily-status.json', 'daily-questions.json'} - PRIVATE_18_ASSETS
 VERIFY_FILES.update({'game-theme.css', 'player-insights.html', 'player-insights.js', 'player-insights.css', 'player-client.js', 'player-clock.js'})
-VERIFY_FILES.update({'i18n.js', 'i18n-core.js', 'i18n-pages.js', 'locale.css', 'localized-questions.js'})
+VERIFY_FILES.update({'localized-content-new-locales.js', 'i18n-new-locales.js', 'i18n.js', 'i18n-core.js', 'i18n-pages.js', 'locale.css', 'localized-questions.js'})
 VERIFY_FILES.update({'account-deletion.html', 'i18n-account.js', 'account-deletion.js'})
 VERIFY_FILES.update({'password-reset.html', 'password-reset.css', 'password-reset.js', 'i18n-password.js'})
 VERIFY_FILES.add('i18n-age.js')
@@ -41,7 +42,9 @@ VERIFY_FILES.update({'premium-value-copy.js', 'premium-value.css'})
 VERIFY_FILES.update({'voucher-copy.js', 'voucher-entry.js', 'voucher.css'})
 VERIFY_FILES.update({'community.html', 'community.js', 'community-copy.js', 'community.css'})
 VERIFY_FILES.add('feedback-inbox.js')
+VERIFY_FILES.update({'daily-journey.html', 'daily-habit-api.js', 'daily-habit-ui.js', 'daily-habit-copy.js', 'daily-habit-entry.js', 'daily-habit.css', 'free-exhaustion-copy.js', 'free-question-history.js'})
 VERIFY_FILES.update({'question-feedback.js', 'question-feedback-copy.js', 'question-feedback.css', 'contact.js', 'contact.css'})
+VERIFY_FILES.update({'social-auth.js', 'social-auth-ui.js', 'social-auth-copy.js', 'social-auth.css'})
 
 
 def digest(data: bytes) -> str:

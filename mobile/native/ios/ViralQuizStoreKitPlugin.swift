@@ -96,5 +96,6 @@ final class VQStoreKitBridgeViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         super.capacitorDidLoad()
         bridge?.registerPluginInstance(ViralQuizStoreKitPlugin())
+        bridge?.registerPluginInstance(ViralQuizRemindersPlugin())
     }
 }

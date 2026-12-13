@@ -1,7 +1,7 @@
 /* Compact native copy. All visible keys are translated in every supported locale. */
 (function(root){'use strict';
  const keys=["title","intro","loading","unavailable","signIn","restore","restoring","restored","pending","cancelled","failed","buy","monthly","annual","three_day","monthlyPeriod","annualPeriod","once","renewal","passTerms","checkAccount","playMembers","manage","privacy","support","deleteAccount","offline","billingTitle","billingTerms","noOtherBenefits","close","home","password","usePassword","useCode","passwordNote","passwordSubmit","passwordWorking","passwordFailed","passwordRequired","reviewQuantity","membershipActive","passRepurchasePending","signInIntro","choosePlan","billingDetails"];
- const catalog={
+ let catalog={
   "en": {
     "title": "Premium",
     "intro": "More challenges. Clear explanations.",
@@ -339,6 +339,8 @@
     "billingDetails": "Détails du paiement"
   }
 };
+ const localeExtras=root.VQNewLocales||(typeof module!=="undefined"&&module.exports?require("../../../i18n-new-locales.js"):null);
+ catalog=localeExtras?.extend("native",catalog)||catalog;
  for(const row of Object.values(catalog)){
   if(keys.some(key=>typeof row[key]!=='string'||!row[key].trim()))throw Error('native_locale_catalog_incomplete');
  }

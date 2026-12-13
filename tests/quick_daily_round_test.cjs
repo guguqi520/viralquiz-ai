@@ -95,15 +95,15 @@ assert.equal(makeFeedback(-2), '时间已到，你没有作答，本题得0分�
 assert(!makeFeedback(1).includes('此前题目答对了'));
 assert(!makeFeedback(-2).includes('此前题目答对了'));
 
-assert(index.includes('if(picked!==-1)return;quizClockStop();'), 'Expired answers remain locked.');
+assert(index.includes('function answer(i){if(picked!==-1)return;'), 'Expired answers remain locked before any owner check or scoring.');
 assert(index.includes('picked=-2;quickTimeOuts++;streak=0;'), 'Timeout resets streak without awarding points.');
 assert(index.includes("picked=-2;quickTimeOuts++;streak=0;"));
-assert(index.includes("if(picked===-1)return;quizClockStop();if(kind==='daily-adaptive')adaptiveDailyAddNext();n++;"));
+assert(index.includes("if(picked===-1)return;quizClockStop();if(kind==='daily-adaptive'&&!adaptiveDailyAddNext())return;n++;"));
 // Execute the actual exit hooks before homepage rendering. Additional game
 // cleanup must not make this depend on two calls being adjacent in the source.
 const homePrelude=index.match(/function home\(\)\{([\s\S]*?)\n app\.innerHTML=/);
 assert(homePrelude,"Home must clear the current game before rendering the homepage.");
-const stopped=[],homeState={mode:"quiz",timer:77,coupleA:[1],coupleB:[2],
+const stopped=[],homeState={mode:"quiz",dailyFreshRequest:0,timer:77,coupleA:[1],coupleB:[2],
  VQPlayer:{end:completed=>{assert.equal(completed,false);stopped.push("player");}},
  VQVisualArcade:{stop:()=>stopped.push("visual")},
  VQPuzzleLab:{stop:()=>stopped.push("puzzle")},
@@ -113,7 +113,8 @@ const stopped=[],homeState={mode:"quiz",timer:77,coupleA:[1],coupleB:[2],
 vm.runInNewContext("function home(){"+homePrelude[1]+"}\nhome();",homeState);
 assert.deepEqual(stopped.sort(),["extra","player","puzzle","quiz","visual"]);
 assert.equal(homeState.mode,"home");
-assert(index.includes("function answer(i){if(picked!==-1)return;quizClockStop();"));
+assert.equal(homeState.dailyFreshRequest,1,'Returning home cancels an earlier asynchronous daily start.');
+assert(index.includes("function answer(i){if(picked!==-1)return;"));
 assert(daily.includes("dailyPublishedAIFallback(request)"));
 assert(daily.includes("Try five more →"),"Daily picks retain a simple player action.");
 assert(!daily.slice(daily.indexOf("function dailyHomeMarkup(){"),daily.indexOf("function dailyRenderHome(){")).includes("Last new AI publication"),"Player page must not expose operator publication history.");

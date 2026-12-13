@@ -26,6 +26,7 @@ import urllib.request
 import uuid
 
 import daily_question_quality as quality
+import public_free_routing as free_routing
 
 ROOT = Path(__file__).resolve().parent
 MODEL = "gpt-5.4-mini-2026-03-17"
@@ -537,14 +538,33 @@ class PaidAI:
             raise
 
 
-def generation_prompt(tier: str, count: int, category: str) -> str:
+def generation_prompt(tier: str, count: int, category: str | list[str]) -> str:
     complexity = ("Playful, concise puzzles requiring a real insight, usually one or two reasoning steps. "
                   if tier == "free" else
                   "Rewarding medium or hard puzzles requiring at least two connected reasoning steps. "
                   "Include THREE graduated hints that teach the approach before revealing the result. ")
+    requested = [category] * count if isinstance(category, str) else category
+    if len(requested) != count or any(c not in CATEGORIES for c in requested):
+        raise ValueError("Invalid requested category allocation")
+    distribution = Counter(requested)
+    category_copy = ("category " + requested[0] + ". " if len(distribution) == 1 else
+                     "with this exact content-category allocation: "
+                     + ", ".join(f"{c}={distribution[c]}" for c in CATEGORIES if distribution[c]) + ". ")
+    visual_copy = (
+        "Free content destinations are logic=Logic, math=Brain Blitz, patterns=Visual, "
+        "science=Trivia, words=Riddles. Keep the original content category field. "
+        "A patterns puzzle MUST show actual visible shapes, symbols or arrows in BOTH "
+        "question editions, with at least three visible symbol occurrences across its prompt "
+        "and choices; inspecting these shapes must be necessary to solve it. Plain numeric "
+        "sequences or a paragraph about an unseen picture are not Visual puzzles. "
+        "Words/riddles must be independently solvable from each displayed bilingual edition; "
+        "state any needed language rule explicitly. These are scored puzzles, not memory, "
+        "reaction-time or reflex games. "
+        if tier == "free" else "")
     return (
-        f"Create exactly {count} ORIGINAL {tier.upper()} bilingual reasoning puzzles, category {category}. "
+        f"Create exactly {count} ORIGINAL {tier.upper()} bilingual reasoning puzzles, " + category_copy
         + complexity +
+        visual_copy +
         "Every bilingual pair is ordered [English, Simplified Chinese]. Questions, explanations, "
         "and every Premium hint must contain meaningful prose in the corresponding language: "
         "English text with ordinary ASCII English letters, and accurate Simplified Chinese text "
@@ -604,6 +624,11 @@ EDITORIAL_INSTRUCTIONS = (
     "and any outside factual claim that has not been verified. The automatic lane only allows "
     "self-contained puzzles, with self_contained=false when missing facts are needed. "
     "Judge play value, clarity, originality and plausible distractors strictly. "
+    "For Free patterns destined for Visual, category_appropriate must be false unless "
+    "actual shapes, symbols or arrows are displayed in BOTH question editions and inspecting "
+    "them is necessary to solve the puzzle. A plain numeric sequence, decorative symbol or "
+    "text describing an unseen image is insufficient. Free words/riddles must be independently "
+    "solvable from each displayed edition with any needed language rule stated. "
     "play_score must be an integer on the 1-5 scale: 1 poor, 2 weak, 3 adequate, 4 strong, 5 excellent. "
     "notes must contain 5-600 characters of plain text; mathematical notation and linebreaks are allowed. "
     "Premium should offer "
@@ -701,6 +726,7 @@ class DailyPipeline:
             return {"day": day, "reason": "quota_accepted", "accepted": counts,
                     "complete": bool(state.get("complete")), "new_api_calls": 0}
         known = inventory(self.gateway, self.root)
+        visible_counts = free_routing.visible_inventory(self.root)
         started, batches, rejected = self.clock(), 0, Counter()
         # Reduce only the affected tier after a verified output-limit stop.
         # This worker-local adjustment resets to the default on a future run.
@@ -720,8 +746,18 @@ class DailyPipeline:
             last_tier = tier
             count = min(batch_sizes[tier], deficits[tier])
             category_counts = state.get("category_counts", {}).get(tier, {})
-            category = min(CATEGORIES, key=lambda c: (category_counts.get(c, 0),
-                                                    (CATEGORIES.index(c) - batches) % len(CATEGORIES)))
+            if tier == "free":
+                try:
+                    if sum(category_counts.values()) != counts[tier]:
+                        raise ValueError("Incomplete accepted category counts")
+                    requested_categories = free_routing.next_batch(visible_counts, category_counts, TARGETS[tier], count)
+                except (ValueError, TypeError):
+                    raise PipelinePaused("free_category_inventory_unavailable") from None
+                count = len(requested_categories)
+            else:
+                category = min(CATEGORIES, key=lambda c: (category_counts.get(c, 0),
+                                                        (CATEGORIES.index(c) - batches) % len(CATEGORIES)))
+                requested_categories = [category] * count
             batch_key = str(uuid.uuid4())
             batches += 1
             rejection_before = rejected.copy()
@@ -732,8 +768,9 @@ class DailyPipeline:
                 examples = [row for row in known if tier == "premium" or row.get("tier") == "free"]
                 sample = random.Random(batch_key).sample(examples, min(25, len(examples)))
                 generated, generation_id = self.ai.invoke("generate", tier, api_payload(
-                    generation_prompt(tier, count, category),
+                    generation_prompt(tier, count, requested_categories),
                     {"day": day, "variant": batch_key, "count": count,
+                     "requested_categories": requested_categories,
                      "prior_stems": [row.get("question", []) for row in sample],
                      "recent_failures": dict(rejected.most_common(8))},
                     generation_schema(count), "daily_candidates", 12000 if tier == "premium" else 6500))
@@ -742,14 +779,20 @@ class DailyPipeline:
                     raise ValueError("Invalid candidate count")
                 submitted_count = len(candidates)
                 structurally_valid = []
+                category_slots = Counter(requested_categories)
                 for i, raw in enumerate(candidates):
                     try:
                         row = quality.validate_candidate(dict(raw, id=f"{tier}-{batch_key}-{i}", tier=tier), tier)
+                        if tier == "free" and category_slots[row["category"]] <= 0:
+                            raise quality.QualityError("unexpected_requested_category")
+                        if tier == "free" and not free_routing.visible_pattern(row):
+                            raise quality.QualityError("visual_symbols_required")
                         reason = quality.duplicate_reason(row, known + structurally_valid)
                         if reason:
                             rejected[reason] += 1
                             continue
                         structurally_valid.append(row)
+                        category_slots[row["category"]] -= 1
                     except quality.QualityError as error:
                         rejected["quality_" + error.code] += 1
                     except (ValueError, TypeError):
@@ -822,6 +865,7 @@ class DailyPipeline:
                 reason_counts = dict(sorted((rejected - rejection_before).items()))
                 print(json.dumps({"event": "daily_batch_quality", "day": day, "tier": tier,
                                   "requested_count": count, "received_count": submitted_count,
+                                  "requested_category_counts": dict(sorted(Counter(requested_categories).items())),
                                   "accepted_this_batch": accepted_now,
                                   "rejected_this_batch": max(0, submitted_count - accepted_now),
                                   "rejection_reason_counts": reason_counts,

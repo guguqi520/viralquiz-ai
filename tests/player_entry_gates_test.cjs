@@ -4,9 +4,9 @@
 const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
 const html=fs.readFileSync("index.html","utf8");
 function part(start,end){return html.slice(html.indexOf(start),html.indexOf(end,html.indexOf(start)));}
-function blocked(url="https://playviralquiz.com/?play=1&quiz=logic"){
+function blocked(url="https://playviralquiz.com/?play=1&quiz=logic&q=0"){
  const attempts=[],elements=new Map();
- const ctx={URL,URLSearchParams,location:new URL(url),
+ const ctx={URL,URLSearchParams,location:new URL(url),dailyFreshRequest:0,
   localStorage:{getItem:()=>null},document:{documentElement:{},querySelectorAll:()=>[],getElementById(id){if(!elements.has(id))elements.set(id,{});return elements.get(id);}},
   VQPlayer:{route:id=>"index.html?quiz="+id,require(_resume,url){attempts.push(url);return false;},begin(){throw Error("Must not start measurement before account gate")}},
   VQPuzzleLab:{start(){throw Error("Must not start the replacement puzzle before account gate")}},

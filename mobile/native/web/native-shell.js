@@ -128,7 +128,7 @@
    const steps=doc.createElement('div');steps.className='native-member-steps';
    for(const number of ['01','02','03']){const step=doc.createElement('span');step.textContent=number;steps.append(step);}art.append(steps);
   }else{
-   const picture=doc.createElement('img');picture.src='ai-cover.png';picture.alt='';picture.decoding='async';art.append(picture);
+   const picture=doc.createElement('div');picture.className='native-premium-cover';picture.innerHTML=root.VQCoverArt?.markup('premium')||'';art.append(picture);
   }
   const tag=doc.createElement('span');tag.className='native-member-action-tag';setText(tag,training?'memberTrainingTag':'memberChallengeTag');art.append(tag);
   const copy=doc.createElement('div');copy.className='native-member-action-copy';

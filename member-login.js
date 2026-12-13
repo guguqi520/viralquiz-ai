@@ -5,6 +5,11 @@ const SESSION="viralquiz_auth_tab_session";
 const $=id=>document.getElementById(id);
 let lang="en";try{lang=localStorage.getItem("vq2lang")==="1"?"zh":"en"}catch{}
 let email="",token="",refresh="",lastStatus=null,active=null,isBusy=false,sendAfter=0,cooldownTimer=null,profileGeneration=0,authGeneration=0,signOutPending=false;
+// Draft only: provider configuration and real-provider acceptance are separate
+// release gates. Neither an URL parameter nor remote settings can enable these.
+const SOCIAL_RELEASE=Object.freeze({google:false,facebook:false,apple:false});
+const SOCIAL_MANUAL_LINKING=false;
+let socialAuth=null,socialUI=null,socialReady=false,socialProviders={},socialPending=null,socialNotice=null,accountUser=null;
 const AGE_POLICY_VERSION="2026-12-12";
 let loginAgeBand="",savedAgeBand="",ageCapability=false;
 const validAgeBand=value=>["13_17","18_or_over"].includes(value);
@@ -58,11 +63,14 @@ function language(){
  $("code-destination").textContent=email?t("Code requested for: ","验证码已请求发送至：")+email:"";
  document.querySelectorAll(".player-category-label").forEach(node=>node.textContent=t(...preferenceCategories[node.dataset.category]));
  ageControls();
+ renderSocial();
 }
 function status(){
- $("status").textContent=lastStatus?t(lastStatus[0],lastStatus[1]):"";
+ const locale=typeof VQLocale!=="undefined"?VQLocale.get():"en";
+ const copy=typeof window!=="undefined"?window.VQSocialAuthCopy:null;
+ $("status").textContent=socialNotice?(copy?.[locale]?.[socialNotice]||copy?.en?.[socialNotice]||""):(lastStatus?t(lastStatus[0],lastStatus[1]):"");
 }
-function inform(en,zh){lastStatus=[en,zh];status();}
+function inform(en,zh){socialNotice=null;lastStatus=[en,zh];status();}
 function membership(){
  $("membership-status").textContent=active===true?t("Active","有效"):t("Not active","未激活");
  $("membership-note").textContent=active===true?
@@ -70,8 +78,8 @@ function membership(){
  t("No active Premium access has been verified for this account. Choose a plan or refresh after payment confirmation. Signing in will not charge you.","此账户尚未核实有效 会员权限。请选择套餐，或在付款确认后刷新状态。登录不会扣款。");
  purchaseContext();
 }
-function show(id){["request","verify","account"].forEach(name=>$(name).classList.toggle("hidden",name!==id));}
-function busy(v){isBusy=v;["confirm","back","logout","refresh-membership","manage-subscription"].forEach(k=>$(k).disabled=v);cooldown();}
+function show(id){["request","verify","account"].forEach(name=>$(name).classList.toggle("hidden",name!==id));if(id!=="account")accountUser=null;renderSocial();}
+function busy(v){isBusy=v;["confirm","back","logout","refresh-membership","manage-subscription"].forEach(k=>$(k).disabled=v);cooldown();renderSocial();}
 function cooldown(){
  const seconds=Math.max(0,Math.ceil((sendAfter-Date.now())/1000));
  $("send").disabled=isBusy||seconds>0;$("resend").disabled=isBusy||seconds>0;
@@ -92,15 +100,16 @@ async function call(path,method,body,bearer){
   return data;
  }finally{clearTimeout(timeout)}
 }
-async function save(data,generation=authGeneration){
+async function save(data,generation=authGeneration,fromSocial=false){
  if(typeof data.access_token!=="string"||typeof data.refresh_token!=="string")throw Error("invalid_session");
  if(generation!==authGeneration)throw Error("session_changed");
+ if(!fromSocial)cancelSocial(false);
  if(nativeSession())await nativeSession().save({token:data.access_token,refresh:data.refresh_token});
  else sessionStorage.setItem(SESSION,JSON.stringify({token:data.access_token,refresh:data.refresh_token}));
  if(generation!==authGeneration)throw Error("session_changed");
  token=data.access_token;refresh=data.refresh_token;signOutPending=false;
 }
-function clearLocal(){if(typeof VQPlayer!=="undefined")VQPlayer.forget();token="";refresh="";active=null;profileGeneration++;authGeneration++;$("preference-fields").disabled=true;$("marketing-opt-in").checked=false;$("marketing-opt-in").disabled=true;loginAgeBand="";savedAgeBand="";ageCapability=false;if($("login-age-band"))$("login-age-band").value="";if($("profile-age-band"))$("profile-age-band").value="";}
+function clearLocal(){cancelSocial(false);accountUser=null;if(typeof VQPlayer!=="undefined")VQPlayer.forget();token="";refresh="";active=null;profileGeneration++;authGeneration++;$("preference-fields").disabled=true;$("marketing-opt-in").checked=false;$("marketing-opt-in").disabled=true;loginAgeBand="";savedAgeBand="";ageCapability=false;if($("login-age-band"))$("login-age-band").value="";if($("profile-age-band"))$("profile-age-band").value="";renderSocial();}
 function clear(){clearLocal();if(nativeSession())return nativeSession().clear();sessionStorage.removeItem(SESSION);return Promise.resolve();}
 async function clearCurrent(previous,generation){
  if(generation!==authGeneration||!sameSession(previous,{token,refresh})||!sameSession(previous,savedSession()))return;
@@ -169,6 +178,7 @@ async function sendCode(){
    ["Choose your age group to continue.","请选择年龄组后继续。"]));return;
  }
  loginAgeBand=selectedAge;
+ cancelSocial(false);
  busy(true);inform("Requesting your sign-in code…","正在请求发送登录验证码…");
  try{
   await call("/auth/v1/otp","POST",{email,create_user:true});
@@ -200,7 +210,7 @@ $("verify").onsubmit=async e=>{
   const r=await call("/auth/v1/verify","POST",{email,token:code,type:"email"});
   if(generation!==authGeneration)return;
   if(!r.user?.email_confirmed_at)throw Error("email_not_verified");
-  await save(r,generation);authGeneration++;$("user-email").textContent=r.user?.email||email;$("code").value="";
+  await save(r,generation);authGeneration++;accountUser=r.user;$("user-email").textContent=r.user?.email||email;$("code").value="";
   show("account");inform("Email verified. You can continue to your game; the preference survey is optional.","邮箱已验证，可以继续游戏；兴趣调查可自愿填写。");void loadPreferences();await refreshMembership();
  }catch(error){inform(error.status===429?"Too many attempts. Wait a minute before trying again.":"This code could not be verified. It may be incorrect, expired or already used. Use the latest code, or request a new one.",error.status===429?"尝试次数过多，请等待一分钟后再试。":"验证码未通过验证，可能输入有误、已过期或已使用。请使用最新的数字验证码，或重新发送。");}
  finally{busy(false)}
@@ -384,6 +394,7 @@ async function restore(){
   }
   if(generation!==authGeneration||!sameSession(expected,savedSession()))return;
   if(!user.email_confirmed_at)throw Error("email_not_verified");
+  accountUser=user;
   $("user-email").textContent=user.email||t("Member","会员");
   if($("retry-session"))$("retry-session").hidden=true;
   show("account");inform("Session restored.","登录状态已恢复。");void loadPreferences();await refreshMembership();
@@ -420,4 +431,98 @@ document.addEventListener?.("visibilitychange",()=>{
  if(document.visibilityState==="hidden"){accountWasHidden=true;return;}
  if(accountWasHidden){accountWasHidden=false;resumeAccount();}
 });
-language();membership();restore();
+function renderSocial(){
+ if(!socialUI)return;
+ const signedIn=!!accountUser&&!!token&&!$("account").classList.contains("hidden");
+ socialUI.update({ready:socialReady,platform:"web",providers:signedIn&&!SOCIAL_MANUAL_LINKING?{}:socialProviders,
+  signedIn,linkedProviders:signedIn&&Array.isArray(accountUser.identities)?accountUser.identities.map(item=>item.provider):[],
+  pending:socialPending,busy:isBusy,notice:null});
+}
+function cancelSocial(notify=false){
+ try{socialAuth?.cancel();}catch{/* Existing email sign-in and logout still work. */}
+ socialPending=null;
+ if(notify){socialNotice="cancelled";status();}
+ renderSocial();
+}
+function socialFailure(error,action){
+ socialNotice=error?.code==="cancelled"?"cancelled":error?.code==="session_changed"?"accountChanged":error?.code==="identity_conflict"?"linkedElsewhere":action==="link"?"linkFailed":"signInFailed";
+ status();renderSocial();
+}
+async function beginSocial(provider,action){
+ if(!socialAuth||isBusy||socialPending||!socialProviders[provider])return;
+ const generation=authGeneration;
+ const band=$("login-age-band")?.value;
+ if(action==="signin"&&!validAgeBand(band)){
+  inform(...(band==="under_13"?["ViralQuiz accounts are for ages 13 and over. No sign-in email was requested.","ViralQuiz 账户仅限 13 岁及以上用户使用。未请求发送登录邮件。"]:["Choose your age group to continue.","请选择年龄组后继续。"]));
+  $("login-age-band")?.focus?.();return;
+ }
+ const operation={action,provider};
+ socialNotice=null;socialPending=operation;renderSocial();
+ try{
+  const result=action==="link"?await socialAuth.beginLink(provider):await socialAuth.beginSignIn(provider,{ageBand:band});
+  if(generation!==authGeneration||socialPending!==operation)return;
+  // The core validates the exact Supabase/provider authorization destination.
+  window.location.assign(result.url);
+ }catch(error){
+  // An old, cancelled operation cannot clear a newer provider attempt or
+  // replace the status of an email sign-in started while it was pending.
+  if(generation!==authGeneration||socialPending!==operation)return;
+  cancelSocial(false);socialFailure(error,action);
+ }
+}
+function clearUnavailableSocialCallback(){
+ // A failed optional asset must not leave an OAuth code/token in the URL
+ // while the ordinary email/session fallback starts network requests.
+ if(typeof window==="undefined")return true;
+ try{
+  const url=new URL(window.location.href),hash=new url.searchParams.constructor(url.hash.slice(1));
+  const sensitive=["code","error","error_code","error_description","error_uri","state","access_token","refresh_token","id_token","provider_token","provider_refresh_token","token_type","expires_in","expires_at"];
+  let changed=false,clearHash=false;
+  for(const key of sensitive){if(url.searchParams.has(key)){url.searchParams.delete(key);changed=true;}if(hash.has(key))clearHash=true;}
+  if(clearHash){url.hash="";changed=true;}
+  if(changed)window.history.replaceState(null,"",url.pathname+url.search+url.hash);
+  return true;
+ }catch{return false;}
+}
+async function restoreWithoutSocial(){
+ if(clearUnavailableSocialCallback()){await restore();return;}
+ show("request");restoreUnavailable();
+ sessionRetry(restoreWithoutSocial,t("Refresh status","刷新状态"));
+}
+async function initialiseSocial(){
+ const root=typeof window!=="undefined"?window:null;
+ let platform,isNative;
+ try{platform=root?.Capacitor?.getPlatform?.();isNative=root?.Capacitor?.isNativePlatform?.();}catch{await restoreWithoutSocial();return;}
+ if(nativeSession()||isNative||platform&&platform!=="web"||!root?.VQSocialAuth||!root.VQSocialAuthUI||!root.VQSocialAuthCopy?.en||!$("social-sign-in")||!$("social-account-methods")){await restoreWithoutSocial();return;}
+ try{
+ socialAuth=root.VQSocialAuth.create({releaseProviders:SOCIAL_RELEASE,manualLinkingEnabled:SOCIAL_MANUAL_LINKING,
+  readSession:()=>savedSession(),
+  commitSession:async(data,{isCurrent,expectedSession})=>{
+   const generation=authGeneration,current=savedSession();
+   if(!isCurrent()||(expectedSession===null?current!==null:!sameSession(expectedSession,current)))return false;
+   await save(data,generation,true);
+   if(generation!==authGeneration||!isCurrent()||savedSession()?.token!==data.access_token)return false;
+   authGeneration++;accountUser=data.user;return true;
+  }
+ });
+ socialUI=root.VQSocialAuthUI.mount({signInHost:$("social-sign-in"),accountHost:$("social-account-methods"),
+  controller:{beginSignIn:provider=>beginSocial(provider,"signin"),beginLink:provider=>beginSocial(provider,"link"),cancel:()=>cancelSocial(true)}});
+ }catch{
+  cancelSocial(false);socialUI?.destroy?.();socialUI=null;socialAuth=null;
+  await restoreWithoutSocial();return;
+ }
+ let callback=null,callbackError=null;
+ busy(true);
+ try{
+ try{callback=await socialAuth.completeCallback();}
+ catch(error){callbackError=error;cancelSocial(false);}
+ if(callback?.handled&&validAgeBand(callback.ageBand))loginAgeBand=callback.ageBand;
+ // Callback cleanup/exchange must precede ordinary restore and membership reads.
+ await restoreWithoutSocial();
+ if(callbackError)socialFailure(callbackError,"signin");
+ else if(callback?.status==="linked"&&accountUser?.id===callback.user?.id){socialNotice="linked";status();}
+ try{socialProviders=await socialAuth.availableProviders();socialReady=true;}
+ catch{socialProviders={};socialReady=true;}
+ }finally{busy(false);renderSocial();}
+}
+language();membership();void initialiseSocial();

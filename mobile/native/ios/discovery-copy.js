@@ -1,6 +1,6 @@
 /* Authored iOS presentation copy. Describes the learning flow, not user progress. */
 (function(root){'use strict';
- const catalog={
+ let catalog={
   en:{
    eyebrow:'Skill paths',headline:'Learn the trick.',intro:'Start with a free worked example.',tryMethod:'Try a method',browsePaths:'All skill paths',
    sequenceTitle:'How practice works',exampleTitle:'Learn a method',exampleBody:'Free worked example.',
@@ -49,6 +49,8 @@
   if(Object.keys(row).length!==keys.length||keys.some(key=>typeof row[key]!=='string'||!row[key].trim()))throw Error('ios_discovery_locale_incomplete');
   Object.freeze(row);
  }
+ const localeExtras=root.VQNewLocales||(typeof module!=="undefined"&&module.exports?require("../../../i18n-new-locales.js"):null);
+ catalog=localeExtras?.extend("iosDiscovery",catalog)||catalog;
  root.VQLocale?.register('iosDiscovery',catalog);
  root.VQIOSDiscoveryCopy=Object.freeze(catalog);
  if(typeof module!=='undefined'&&module.exports)module.exports=catalog;

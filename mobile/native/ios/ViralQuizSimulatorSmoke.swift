@@ -412,7 +412,27 @@ enum VQSimulatorSmoke {
             if(value.requested_scroll_y===null||value.requested_scroll_y===0)result.requested_scroll_y=value.requested_scroll_y;
             return result;
           })();
-          const art=document.querySelector('.native-daily-top .hero-art img'),cards=[...document.querySelectorAll('.native-featured-games>.tile')];
+          const art=document.querySelector('.native-daily-top .hero-art svg.cover[data-cover-key="daily"]'),cards=[...document.querySelectorAll('.native-featured-games>.tile')];
+          const artView=art?.viewBox?.baseVal;
+          const artComplete=!!art&&art.namespaceURI==='http://www.w3.org/2000/svg'&&art.localName==='svg'&&
+            art.getAttribute('data-cover-key')==='daily'&&!!artView&&artView.x===0&&artView.y===0&&artView.width===320&&artView.height===160&&
+            art.querySelectorAll('path,rect,circle,ellipse,line,polyline,polygon').length>3;
+          const artRendered=(()=>{
+            if(!artComplete||!art.getClientRects().length)return false;
+            const r=art.getBoundingClientRect();
+            if(![r.left,r.top,r.right,r.bottom,r.width,r.height].every(Number.isFinite)||r.width<88||r.height<88)return false;
+            const visible={left:Math.max(0,r.left),top:Math.max(0,r.top),right:Math.min(document.documentElement.clientWidth,r.right),bottom:Math.min(innerHeight,r.bottom)};
+            for(let node=art;node;node=node.parentElement){
+              const style=getComputedStyle(node);
+              if(style.display==='none'||style.visibility!=='visible'||Number(style.opacity)<=0)return false;
+              if(node!==art){
+                const clip=node.getBoundingClientRect();
+                if(/^(hidden|clip|auto|scroll)$/.test(style.overflowX)){visible.left=Math.max(visible.left,clip.left);visible.right=Math.min(visible.right,clip.right);}
+                if(/^(hidden|clip|auto|scroll)$/.test(style.overflowY)){visible.top=Math.max(visible.top,clip.top);visible.bottom=Math.min(visible.bottom,clip.bottom);}
+              }
+            }
+            return visible.right-visible.left>=88&&visible.bottom-visible.top>=88;
+          })();
           const ready={
             schema_version:1,document_ready_state:['loading','interactive','complete'].includes(document.readyState)?document.readyState:'unavailable',
             document_time_origin:Number.isFinite(timeOrigin)?timeOrigin:null,
@@ -424,7 +444,8 @@ enum VQSimulatorSmoke {
             locale_query_required:queryRequired,locale_query_matches:!queryRequired||new URL(location.href).searchParams.get('lang')==='\(locale)',
             tabbar_present:!!document.querySelector('#native-tabbar'),native_plugin_present:!!native?.plugin,
             native_readiness_present:typeof native?.plugin?.readiness==='function',home_required:homeRequired,
-            art_complete:homeRequired?art?.complete===true:null,art_has_width:homeRequired?!!art?.naturalWidth:null,
+            // Keep the receipt field names; inline artwork has no image load state.
+            art_complete:homeRequired?artComplete:null,art_has_width:homeRequired?artRendered:null,
             featured_cards_ready:homeRequired?cards.length===6:null,
             document_locale_matches:homeRequired?document.documentElement.lang==='\(locale)':null,
             selector_locale_matches:homeRequired?document.querySelector('select[data-locale-selector]')?.value==='\(locale)':null,

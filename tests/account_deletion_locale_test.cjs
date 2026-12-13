@@ -3,15 +3,16 @@ const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("n
 const root=path.resolve(__dirname,"..");
 const html=fs.readFileSync(path.join(root,"account-deletion.html"),"utf8");
 const keys=[...html.matchAll(/data-i18n(?:-title)?="(account\.[^"]+)"/g)].map(m=>m[1]);
-const languages=["en","zh-CN","es","pt-BR","ja","de","fr"];
+const extras=require("../i18n-new-locales.js");
+const languages=["en","zh-CN","es","pt-BR","ja","de","fr",...extras.ready];
 assert(keys.length>20);
 let catalogs;
 vm.runInNewContext(fs.readFileSync(path.join(root,"i18n-account.js"),"utf8"),{
- VQLocale:{register:(namespace,entries)=>{assert.equal(namespace,"account");catalogs=entries;}}
+ VQLocale:{register:(namespace,entries)=>{assert.equal(namespace,"account");catalogs=extras.extend(namespace,entries);}}
 });
 let deletionCatalog;
 vm.runInNewContext(fs.readFileSync(path.join(root,"account-deletion.js"),"utf8"),{
- VQLocale:{register:(namespace,entries)=>{assert.equal(namespace,"deletion");deletionCatalog=entries;}},
+ VQLocale:{register:(namespace,entries)=>{assert.equal(namespace,"deletion");deletionCatalog=extras.extend(namespace,entries);}},
  document:{readyState:"loading",addEventListener:()=>{}}
 });
 const deletionKeys=[...html.matchAll(/data-i18n="deletion\.([^"]+)"/g)].map(m=>m[1]);
@@ -35,7 +36,7 @@ for(const lang of languages){
   localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},
   fetch:()=>{throw Error("Deletion page must not transmit data automatically")}
  });
- for(const file of ["i18n.js","i18n-account.js"])vm.runInContext(fs.readFileSync(path.join(root,file),"utf8"),context);
+ for(const file of ["i18n-new-locales.js","i18n.js","i18n-account.js"])vm.runInContext(fs.readFileSync(path.join(root,file),"utf8"),context);
  for(const fn of listeners.DOMContentLoaded||[])fn();
  for(const key of [...keys,"account.link","account.entryHeading","account.entryBody"]){
   const value=context.VQLocale.message(key);
@@ -51,4 +52,4 @@ for(const lang of languages){
  assert.equal(document.documentElement.lang,lang);
  if(lang!=="en")assert.notEqual(catalogs[lang].mailSubject,catalogs.en.mailSubject);
 }
-console.log("Account deletion: seven complete request catalogs and optional mail drafts; catalog loading does not submit a request.");
+console.log("Account deletion: complete request catalogs in all supported languages and optional mail drafts; catalog loading does not submit a request.");

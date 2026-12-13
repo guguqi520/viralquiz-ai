@@ -8,7 +8,7 @@ const receipt={ok:true,ticket_reference:"VQ-0123456789ABCDEF0123",received_at:"2
 (async()=>{
  const keys=Object.keys(copy.en).sort();
  for(const [code,values] of Object.entries(copy)){assert.deepEqual(Object.keys(values).sort(),keys,code);for(const key of keys)assert.equal(typeof values[key],"string");}
- assert.deepEqual(Object.keys(copy).sort(),["en","zh-CN","es","pt-BR","ja","de","fr"].sort());
+ assert.deepEqual(Object.keys(copy).sort(),["en","zh-CN","es","pt-BR","ja","de","fr",...require("../i18n-new-locales.js").ready].sort());
  const q=["Synthetic public question","合成测试题",["A","B","C","D"],2];
  const expected="legacy:v1:"+crypto.createHash("sha256").update(JSON.stringify(q)).digest("hex");
  assert.equal(await api.reference(q),expected);
@@ -39,5 +39,5 @@ const receipt={ok:true,ticket_reference:"VQ-0123456789ABCDEF0123",received_at:"2
   assert(!call.options.body.includes("NEVER SENT"));assert.equal(call.body.locale,"ja");assert.equal(call.body.mode,"puzzle-rules");
  }
  const mail=api.emailURL(input,context);assert(mail.startsWith("mailto:viralquizai@gmail.com?"));assert(!mail.includes("NEVER"));
- console.log("question feedback: 7 locales, stable refs, payload allowlist, code-point limits, real receipts and idempotent retries PASS");
+ console.log("question feedback: complete locales, stable refs, payload allowlist, code-point limits, real receipts and idempotent retries PASS");
 })().catch(error=>{console.error(error);process.exitCode=1;});

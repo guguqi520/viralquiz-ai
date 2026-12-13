@@ -1,0 +1,392 @@
+{
+  "schema_version": 1,
+  "release_id": "free-expansion-20261213-v1",
+  "scope": "60 independently reviewed free English/Simplified Chinese questions; four original candidates replaced before first publication",
+  "question_count": 60,
+  "counts": {
+    "ai": 20,
+    "visual": 10,
+    "featured": 20,
+    "trivia": 10
+  },
+  "reviewed_content_file_sha256": "1595e2149e1c81451e3a15ac404ea0ac69663fd2bdc5d036578c776f7ad8379c",
+  "independent_review_sources": [
+    {
+      "name": "free-expansion-ai-visual-independent-review.json",
+      "sha256": "077c61174037ae2940700a0443f81c7ec554cd05c6a88b013606364db05cc9ee"
+    },
+    {
+      "name": "free-expansion-featured-trivia-independent-review.json",
+      "sha256": "2a603dc5f0994d3a49abc027ee6824ad4a2d1844908f2f4a477cb6baca9f58ef"
+    },
+    {
+      "name": "free-expansion-featured-replacements-independent-review.json",
+      "sha256": "52518d6f1aae3065566949d16c3ee5d15b24a3a7fb8b5ce9544b27baaffe7b08"
+    }
+  ],
+  "review_method": "Author and reviewer were different agents. Reviewers independently solved question/options before comparing correct indices and explanations. All sixty final rows passed unique-answer, bilingual-condition and explanation review.",
+  "replacement_reason": "Four classic puzzle structures were replaced to improve variety. No claim that the original four were copied or duplicated.",
+  "rows": [
+    {
+      "id": "free-ai-one-true-label-v1",
+      "category": "ai",
+      "approved_content_sha256": "e7156637d39c127fe33784deac9f9a893da8a17c66905094ca255491f42f26e4",
+      "answer_and_explanation_review": "PASS"
+    },
+    {
+      "id": "free-ai-undo-after-mark-v1",
+      "category": "ai",
+      "approved_content_sha256": "d2133548bd03601fc71a58eba981b569a554bbdddb0de17a00756a961ed1e6b6",
+      "answer_and_explanation_review": "PASS"
+    },
+    {
+      "id": "free-ai-stamp-before-exit-v1",
+      "category": "ai",
+      "approved_content_sha256": "c5bce2087a6b383ef26d532e04dce5806b833a855a2582e29b44579d8182fd9d",
+      "answer_and_explanation_review": "PASS"
+    },
+    {
+      "id": "free-ai-cut-then-paint-v1",
+      "category": "ai",
+      "approved_content_sha256": "fdaf8f4a014cd8539cae8af9319b6faa8fa363fdf020627b8d275031892dbbd5",
+      "answer_and_explanation_review": "PASS"
+    },
+    {
+      "id": "free-ai-code-card-observation-v1",
+      "category": "ai",
+      "approved_content_sha256": "662e05af1ced77055c64ffde45b8430712b50705ded0dfd32f465af4adbedc83",
+      "answer_and_explanation_review": "PASS"
+    },
+    {
+      "id": "free-ai-best-first-question-v1",
+      "category": "ai",
+      "approved_content_sha256": "5c9be385f58e600e5d16206234e715c857520eca82a7470381a563e152af35a2",
+      "answer_and_explanation_review": "PASS"
+    },
+    {
+      "id": "free-ai-badge-implication-v1",
+      "category": "ai",
+      "approved_content_sha256": "bc74f5e91d22ea6c115eea035b862a73279c09b9478bc9b909f61d8e229c8fa4",
+      "answer_and_explanation_review": "PASS"
+    },
+    {
+      "id": "free-ai-two-checks-one-error-v1",
+      "category": "ai",
+      "approved_content_sha256": "f92e671da2680deedf87a0bef773ca2cb6964a51ba954db5c79f370f8920fbec",
+      "answer_and_explanation_review": "PASS"
+    },
+    {
+      "id": "free-ai-packet-boundaries-v1",
+      "category": "ai",
+      "approved_content_sha256": "5ff8e8386750a9d20757d21ce26322bcf72b2ba936042e7ada700e5f66cbad28",
+      "answer_and_explanation_review": "PASS"
+    },
+    {
+      "id": "free-ai-parallel-rewrite-v1",
+      "category": "ai",
+      "approved_content_sha256": "409da1a3e044ea49c5370905da2a63e38666b34e43dc260bc5ddfd8f82060ae2",
+      "answer_and_explanation_review": "PASS"
+    },
+    {
+      "id": "free-ai-weighted-test-results-v1",
+      "category": "ai",
+      "approved_content_sha256": "d7e07297256aa67ada88d1c7a0cd890077de843d4ecc1068a14f6644daf1021e",
+      "answer_and_explanation_review": "PASS"
+    },
+    {
+      "id": "free-ai-four-legal-trades-v1",
+      "category": "ai",
+      "approved_content_sha256": "8f504ba90b2f5926d5c00f24c2a26da527837ad47b5f7b8c592701319f962e17",
+      "answer_and_explanation_review": "PASS"
+    },
+    {
+      "id": "free-ai-keep-ties-in-order-v1",
+      "category": "ai",
+      "approved_content_sha256": "58b16487839128c0e0f6256283870021f397b4519523e3b9a707f8647f7ccd8f",
+      "answer_and_explanation_review": "PASS"
+    },
+    {
+      "id": "free-ai-one-skipped-operation-v1",
+      "category": "ai",
+      "approved_content_sha256": "8ab4b50448504151f14fe519292f51990e1b01f58027790654bf6038ba36314b",
+      "answer_and_explanation_review": "PASS"
+    },
+    {
+      "id": "free-ai-three-seat-rotation-v1",
+      "category": "ai",
+      "approved_content_sha256": "e46cfe9867ea291bbcb064b6eb620233bbdf2225cfb980816c4cbd0f746d8d9f",
+      "answer_and_explanation_review": "PASS"
+    },
+    {
+      "id": "free-ai-replace-only-red-v1",
+      "category": "ai",
+      "approved_content_sha256": "587cb90ea4341a8e8497fc3076b37c84d9fa16d6f1eb8d24c95de1b5123c68d5",
+      "answer_and_explanation_review": "PASS"
+    },
+    {
+      "id": "free-ai-alternation-by-deletion-v1",
+      "category": "ai",
+      "approved_content_sha256": "828a28b86646dba9419b7313ecd7f5734594ff178beb27369630fe4b0f504896",
+      "answer_and_explanation_review": "PASS"
+    },
+    {
+      "id": "free-ai-redundant-order-clue-v1",
+      "category": "ai",
+      "approved_content_sha256": "35dda312483a7d4f6da721eb5aeea0c1b18cc0fb9a5ef772c8b66a21a48ce115",
+      "answer_and_explanation_review": "PASS"
+    },
+    {
+      "id": "free-ai-grouping-changes-value-v1",
+      "category": "ai",
+      "approved_content_sha256": "359908828d00a7f1fde01350eb772943cf7f34979fda2c74065befc7d3768625",
+      "answer_and_explanation_review": "PASS"
+    },
+    {
+      "id": "free-ai-one-position-not-enough-v1",
+      "category": "ai",
+      "approved_content_sha256": "49482a79764e8008b1f5e714e0b4248343cc14868077e119d618e70003dc3ebd",
+      "answer_and_explanation_review": "PASS"
+    },
+    {
+      "id": "free-visual-one-layer-only-v1",
+      "category": "visual",
+      "approved_content_sha256": "695a033b1e52e3147ea993e9b6590f4055dc393d62a1702a9fdf2192f90959a4",
+      "answer_and_explanation_review": "PASS"
+    },
+    {
+      "id": "free-visual-half-turn-panel-v1",
+      "category": "visual",
+      "approved_content_sha256": "25cd531b7ca4ce0603270324a166fca016f7f8e2d94957df89571ccdb83dc33e",
+      "answer_and_explanation_review": "PASS"
+    },
+    {
+      "id": "free-visual-two-axis-completion-v1",
+      "category": "visual",
+      "approved_content_sha256": "4b5c37c907ca9045ab91f17ac42e6aa3cb8876df0bef744e3a6332c2dc0e9c4e",
+      "answer_and_explanation_review": "PASS"
+    },
+    {
+      "id": "free-visual-stop-before-repeat-v1",
+      "category": "visual",
+      "approved_content_sha256": "f1b5cc00a6feec62cd98b54b44846d6e49963b09c9f2a70139ffd4fe334b07a5",
+      "answer_and_explanation_review": "PASS"
+    },
+    {
+      "id": "free-visual-side-connected-islands-v1",
+      "category": "visual",
+      "approved_content_sha256": "2e7cb6923cb665b83ee29268ffa4f1cb6caf5c178fc9bc8836247a4f4ec032fe",
+      "answer_and_explanation_review": "PASS"
+    },
+    {
+      "id": "free-visual-three-hole-stencil-v1",
+      "category": "visual",
+      "approved_content_sha256": "aacfe1d27d65a4b9f74c2fa7fdf929524e80f5d25befa2e8dbb655abd3277c2b",
+      "answer_and_explanation_review": "PASS"
+    },
+    {
+      "id": "free-visual-row-column-and-diagonal-v1",
+      "category": "visual",
+      "approved_content_sha256": "840cb14aaf3d5c731153f4907f6ef0b4307d530fdc26df3db6ed37e47d9db5a5",
+      "answer_and_explanation_review": "PASS"
+    },
+    {
+      "id": "free-visual-seven-mirror-route-v1",
+      "category": "visual",
+      "approved_content_sha256": "cf633400537a03dab6061811797bd5d7d654868cc1736fd29d87cbb9e7752681",
+      "answer_and_explanation_review": "PASS"
+    },
+    {
+      "id": "free-visual-full-lines-only-v1",
+      "category": "visual",
+      "approved_content_sha256": "8a6154d13efcb60e7f191f8d1a7628d941d07806c7ffeee30fec031b8ee871ff",
+      "answer_and_explanation_review": "PASS"
+    },
+    {
+      "id": "free-visual-move-into-original-gaps-v1",
+      "category": "visual",
+      "approved_content_sha256": "146aac63ad370e9e1fb1ce47f461c63f11ddf98e9c01451edb7c6b51cf198b03",
+      "answer_and_explanation_review": "PASS"
+    },
+    {
+      "id": "featured-expansion-20261213-01",
+      "category": "featured",
+      "approved_content_sha256": "454dd561c0a59d1e9dd7f8fa22cd2bc19ffdfb7e9258fc6dbeb1dc44188036b2",
+      "answer_and_explanation_review": "PASS"
+    },
+    {
+      "id": "featured-expansion-20261213-02",
+      "category": "featured",
+      "approved_content_sha256": "1cd520ac7e177ff8950691514dd3a3ad36022e3b8ad87d9aceca26446593e825",
+      "answer_and_explanation_review": "PASS"
+    },
+    {
+      "id": "featured-expansion-20261213-03",
+      "category": "featured",
+      "approved_content_sha256": "4260a094c7c922ad3fee463d8f558145d6d7e2fbcdfeda08e6c200c6bd1e9e69",
+      "answer_and_explanation_review": "PASS"
+    },
+    {
+      "id": "featured-expansion-20261213-04",
+      "category": "featured",
+      "approved_content_sha256": "072166d885aca724848870bb9dcf96e67880f246a6d1f29c278a4527c9ccc091",
+      "answer_and_explanation_review": "PASS"
+    },
+    {
+      "id": "featured-expansion-20261213-05",
+      "category": "featured",
+      "approved_content_sha256": "6c2625387f64e489bca113da933c51b8ffa8f39ec9de5e0a793d299cc62df564",
+      "answer_and_explanation_review": "PASS"
+    },
+    {
+      "id": "featured-expansion-20261213-06",
+      "category": "featured",
+      "approved_content_sha256": "40e2a7a74ee4364eb3654023ca702e258a44c5b45287a6dd0ab869037f97d17c",
+      "answer_and_explanation_review": "PASS"
+    },
+    {
+      "id": "featured-expansion-20261213-07",
+      "category": "featured",
+      "approved_content_sha256": "f25f3762fa99d364519e4130cc89d434ebf202b23de6cb4c2f64353ff2239300",
+      "answer_and_explanation_review": "PASS"
+    },
+    {
+      "id": "featured-expansion-20261213-08",
+      "category": "featured",
+      "approved_content_sha256": "a98425671d8feb76b76c30e05d1f87bcb5ce3759c072497d3a8e8f3997417606",
+      "answer_and_explanation_review": "PASS"
+    },
+    {
+      "id": "featured-expansion-20261213-09",
+      "category": "featured",
+      "approved_content_sha256": "dac06b9458af11c9198d1e3850bd014f378d4e93bed9c5bdd70faa42ac7d0824",
+      "answer_and_explanation_review": "PASS"
+    },
+    {
+      "id": "featured-expansion-20261213-10",
+      "category": "featured",
+      "approved_content_sha256": "1f20070097a732053dfcc7a5edae52b46bc8e7002b8bd0a56a630398d52aa0e6",
+      "answer_and_explanation_review": "PASS"
+    },
+    {
+      "id": "featured-expansion-20261213-11",
+      "category": "featured",
+      "approved_content_sha256": "46cbbd51d200d270cffec3e3aa92cf23700cf3537de0e0e7678fa27a26edab23",
+      "answer_and_explanation_review": "PASS"
+    },
+    {
+      "id": "featured-expansion-20261213-12",
+      "category": "featured",
+      "approved_content_sha256": "9b98f63068bcf44584786a888e9726b804481a5e8fa1177dfc690cd6a3245b7b",
+      "answer_and_explanation_review": "PASS"
+    },
+    {
+      "id": "featured-expansion-20261213-13",
+      "category": "featured",
+      "approved_content_sha256": "8caeff79324cd7dc4848b9f52039685c801b5b45145a93c9ed163a3064346c86",
+      "answer_and_explanation_review": "PASS"
+    },
+    {
+      "id": "featured-expansion-20261213-14",
+      "category": "featured",
+      "approved_content_sha256": "a4c4b2c6b7516cedb8261b57cee552197bf0eaa8f36e9a8312c1c7cae79caa26",
+      "answer_and_explanation_review": "PASS"
+    },
+    {
+      "id": "featured-expansion-20261213-15",
+      "category": "featured",
+      "approved_content_sha256": "90ea8d40567ed9efca9353a3c9c5e15c9fb639e23c64bf48609a6a93b6edde89",
+      "answer_and_explanation_review": "PASS"
+    },
+    {
+      "id": "featured-expansion-20261213-16",
+      "category": "featured",
+      "approved_content_sha256": "9768e46ac0549e47bb08ad8f80f927286c989d8212c519cc20dbde2b2f26c6cb",
+      "answer_and_explanation_review": "PASS"
+    },
+    {
+      "id": "featured-expansion-20261213-17",
+      "category": "featured",
+      "approved_content_sha256": "a6bfc1b3cd29e0581eda6717496ff71e22359984ce895ff62dfac744a2cbe928",
+      "answer_and_explanation_review": "PASS"
+    },
+    {
+      "id": "featured-expansion-20261213-18",
+      "category": "featured",
+      "approved_content_sha256": "c5f7f8696df9f7304daf3ab7e6b599be7c61905e67dfa812c869b211c09c7b26",
+      "answer_and_explanation_review": "PASS"
+    },
+    {
+      "id": "featured-expansion-20261213-19",
+      "category": "featured",
+      "approved_content_sha256": "f8c91dcd270e5f33d806e611e58e5214273517640adbd5333bd7973fdb714c5c",
+      "answer_and_explanation_review": "PASS"
+    },
+    {
+      "id": "featured-expansion-20261213-20",
+      "category": "featured",
+      "approved_content_sha256": "3c794d205c327de3fc660a31149c42b2027c60f3a30115567985a88892dfbf51",
+      "answer_and_explanation_review": "PASS"
+    },
+    {
+      "id": "trivia-expansion-20261213-01",
+      "category": "trivia",
+      "approved_content_sha256": "e1bcb4b0273e9412822ca49305c07969cae3d9e051d818b4a44a47af5c26f781",
+      "answer_and_explanation_review": "PASS"
+    },
+    {
+      "id": "trivia-expansion-20261213-02",
+      "category": "trivia",
+      "approved_content_sha256": "61df53b72a89b35ae241a241df04fed89b71299f502f21208e5992b9ee905056",
+      "answer_and_explanation_review": "PASS"
+    },
+    {
+      "id": "trivia-expansion-20261213-03",
+      "category": "trivia",
+      "approved_content_sha256": "7d9353a7a873cc7dfe1a408fd3c2a4e5a85e14ca384b815315181ce51ecaca92",
+      "answer_and_explanation_review": "PASS"
+    },
+    {
+      "id": "trivia-expansion-20261213-04",
+      "category": "trivia",
+      "approved_content_sha256": "22ef1fd117469a211ea357e7993f4d5926b4f9de5a5d9924114f155add7e07ed",
+      "answer_and_explanation_review": "PASS"
+    },
+    {
+      "id": "trivia-expansion-20261213-05",
+      "category": "trivia",
+      "approved_content_sha256": "031526ab2df99e8b8d973ff06a1e505a3192ca52bd492e2d11ba809b05d0468a",
+      "answer_and_explanation_review": "PASS"
+    },
+    {
+      "id": "trivia-expansion-20261213-06",
+      "category": "trivia",
+      "approved_content_sha256": "750294fc69b80c182fbdd57a9bc7a385b69cb304d375c8f2f8903b531d3dcea8",
+      "answer_and_explanation_review": "PASS"
+    },
+    {
+      "id": "trivia-expansion-20261213-07",
+      "category": "trivia",
+      "approved_content_sha256": "6c73adf44a7a737587bd6bbd7d280e421d0dd07a1e405a31c7a1c55b3bb09afa",
+      "answer_and_explanation_review": "PASS"
+    },
+    {
+      "id": "trivia-expansion-20261213-08",
+      "category": "trivia",
+      "approved_content_sha256": "5c0c4e0de4c44b0a42144b5083ff6103f3d998c1267a215aa7cb6ff27dbf124d",
+      "answer_and_explanation_review": "PASS"
+    },
+    {
+      "id": "trivia-expansion-20261213-09",
+      "category": "trivia",
+      "approved_content_sha256": "75a50b265f93ab2e36081de7b6333bbc49855b2afa51c2999236d3d7a8353fd9",
+      "answer_and_explanation_review": "PASS"
+    },
+    {
+      "id": "trivia-expansion-20261213-10",
+      "category": "trivia",
+      "approved_content_sha256": "db2dbcb3c0456d61d9cc74dd93388f94e00a4834ff4bf62e510b8f7737256f76",
+      "answer_and_explanation_review": "PASS"
+    }
+  ],
+  "new_generation_api_calls": 0
+}

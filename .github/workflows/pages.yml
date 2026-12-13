@@ -44,6 +44,8 @@ on:
       - 'daily_free_publication.py'
       - 'daily_question_quality.py'
       - 'free_catalog_shards.py'
+      - 'public_free_routing.py'
+      - 'free-reviewed-expansion.json'
       - 'daily-status.json'
       - 'daily-questions.json'
       - '*.svg'

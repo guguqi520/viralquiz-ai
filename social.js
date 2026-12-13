@@ -3,7 +3,7 @@
 const sParams=new URLSearchParams(location.search);
 const sState={type:'',questions:[],at:0,score:0,selected:-1};
 const sAllowed=['logic','trivia','visual','personality','daily','aidaily','ai'];
-function sWanted(){return sParams.get('play')==='1'&&sAllowed.includes(sParams.get('quiz'))}
+function sWanted(){return sParams.get('play')==='1'&&sAllowed.includes(sParams.get('quiz'))&&(sParams.get('quiz')==='personality'||/^(0|[1-9]\d{0,4})$/.test(sParams.get('q')||''))}
 function sEl(tag,text,cls){let e=document.createElement(tag);if(text!=null)e.textContent=String(text);if(cls)e.className=cls;return e}
 function sBtn(text,fn,cls){let e=sEl('button',text,cls);e.type='button';e.onclick=fn;return e}
 function sBox(){document.body.classList.add('social-play');app.replaceChildren();let e=sEl('section',null,'social-box');app.append(e);return e}

@@ -64,8 +64,8 @@ def index(source: str) -> str:
 
 
 def library(source: str) -> str:
-    source = once(source, "let shardQueue=[],shardCursor=0,loadingRound=false;",
-        "let shardQueue=[],shardCursor=0,loadingRound=false;\n"
+    source = once(source, "let shardQueue=[],shardCursor=0,loadingRound=null,roundScope=null;",
+        "let shardQueue=[],shardCursor=0,loadingRound=null,roundScope=null;\n"
         "let nativeAgePausedAt=null,nativeAgeWaitingQuestion=null;\n"
         "const nativeAgeBlocked=()=>window.VQNativeAge?.enabled===true&&!window.VQNativeAge.allowed();\n"
         "function nativeAgeClock(){\n"
@@ -90,12 +90,12 @@ def library(source: str) -> str:
         "function startQuestion(){\n"
         " if(nativeAgeBlocked()){nativeAgeWaitingQuestion={round,index:n,version:loadId};window.VQNativeAge.show();return;}\n"
         " nativeAgeWaitingQuestion=null;\n answered=false;", "library delayed new question")
-    source = once(source, "function choose(i){\n if(answered)return;",
-        "function choose(i){\n if(answered)return;\n"
+    source = once(source, "function choose(i){\n if(answered||!ownRound())return;",
+        "function choose(i){\n if(answered||!ownRound())return;\n"
         " if(nativeAgeBlocked()){if(i!==-1){const ageRound=round,ageIndex=n,ageLoad=loadId;"
         "window.VQNativeAge.require(()=>{if(round===ageRound&&n===ageIndex&&loadId===ageLoad&&!answered)choose(i);});}return;}", "library answer")
-    source = once(source, "function advance(){\n if(!answered)return;",
-        "function advance(){\n if(!answered)return;\n"
+    source = once(source, "function advance(){\n if(!answered||!ownRound())return;",
+        "function advance(){\n if(!answered||!ownRound())return;\n"
         " if(nativeAgeBlocked()){const ageRound=round,ageIndex=n,ageLoad=loadId;"
         "window.VQNativeAge.require(()=>{if(round===ageRound&&n===ageIndex&&loadId===ageLoad&&answered)advance();});return;}", "library advance")
     return source

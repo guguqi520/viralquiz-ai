@@ -1,6 +1,6 @@
 /** Private feedback intake. No question lookup, payment operation or email delivery. */
 export const TOPICS = ["wrong_answer", "unclear_question", "broken_question", "translation_issue", "technical_issue", "suggestion", "complaint", "contact", "general-game"] as const;
-export const LANGUAGES = ["en", "zh-CN", "es", "pt-BR", "ja", "de", "fr"] as const;
+export const LANGUAGES = ["en", "zh-CN", "zh-TW", "es", "pt-BR", "ja", "de", "fr", "id", "ko"] as const;
 const QUESTION_TOPICS = new Set<string>(TOPICS.slice(0, 4));
 const ORIGINS = new Set(["https://playviralquiz.com", "https://guguqi520.github.io", "https://localhost", "capacitor://localhost"]);
 export const UUID = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;

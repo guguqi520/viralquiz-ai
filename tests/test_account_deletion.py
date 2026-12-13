@@ -34,7 +34,7 @@ class PublicAccountDeletionTests(unittest.TestCase):
         self.assertNotIn("checked",confirmation[0])
         self.assertFalse(any(tag=="iframe" for tag,_ in page.elements))
         script_paths=[urlsplit(a.get("src","")).path for tag,a in page.elements if tag=="script"]
-        self.assertEqual(script_paths,["i18n.js","i18n-account.js","player-client.js","account-deletion.js"])
+        self.assertEqual(script_paths,["i18n-new-locales.js","i18n.js","i18n-account.js","player-client.js","account-deletion.js"])
 
     def test_account_privacy_contact_expose_localized_request_link(self):
         for filename in ("member-login.html","privacy.html","contact.html"):

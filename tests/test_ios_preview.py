@@ -154,14 +154,14 @@ for(const value of ['https://localhost/index.html','capacitor://other/index.html
             probe = r'''
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const dir=process.argv[1],html=fs.readFileSync(dir+'/privacy.html','utf8');
-const selected=new Set(['i18n.js','i18n-pages.js','native-messages.js','native-privacy.js']);
+const selected=new Set(['i18n-new-locales.js','i18n.js','i18n-pages.js','native-messages.js','native-privacy.js']);
 const scripts=[...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/g)]
  .map(match=>match[1].split('?')[0]).filter(name=>selected.has(name));
-assert.deepEqual(scripts,['i18n.js','i18n-pages.js','native-messages.js','native-privacy.js']);
+assert.deepEqual(scripts,['i18n-new-locales.js','i18n.js','i18n-pages.js','native-messages.js','native-privacy.js']);
 const box={URL,URLSearchParams,Intl,location:{href:'capacitor://localhost/privacy.html?lang=en',origin:'capacitor://localhost'},
  localStorage:{getItem:()=>null,setItem(){}},addEventListener(){}};
 box.window=box;vm.createContext(box);
-const locales=['en','zh-CN','es','pt-BR','ja','de','fr'],keys=['privacy_020','privacy_020_text'],expected={};
+const locales=['en','zh-CN','es','pt-BR','ja','de','fr',...require(dir+'/i18n-new-locales.js').ready],keys=['privacy_020','privacy_020_text'],expected={};
 for(const name of scripts){
  if(name==='native-privacy.js')for(const locale of locales){
   box.VQLocale.set(locale,{reload:false});expected[locale]={};
@@ -341,9 +341,14 @@ const scripts=JSON.parse(require('node:fs').readFileSync(0,'utf8'));
 const closed={platform:'apple_storekit2',purchasesEnabled:false,clientEntitlementGranted:false};
 function fixture(home=false){
  const box={URL,performance:{timeOrigin:2000},location:new URL('capacitor://localhost/'+(home?'index.html':'plans.html')+'?lang=en'),
-  screen:{width:402,height:874},devicePixelRatio:3};box.window=box;
- const art={complete:true,naturalWidth:128,getBoundingClientRect:()=>({width:100,height:100})};
- const nodes={'#native-tabbar':{},'select[data-locale-selector]':{value:'en'},'.native-daily-top .hero-art img':art,
+  screen:{width:402,height:874},innerHeight:874,devicePixelRatio:3};box.window=box;
+ const art={namespaceURI:'http://www.w3.org/2000/svg',localName:'svg',key:'daily',shapeCount:8,rendered:true,
+  viewBox:{baseVal:{x:0,y:0,width:320,height:160}},bounds:{left:280,right:380,top:120,bottom:220,width:100,height:100},
+  style:{display:'block',visibility:'visible',opacity:'1',overflowX:'visible',overflowY:'visible'},
+  getAttribute(name){return name==='data-cover-key'?this.key:null;},querySelectorAll(){return Array(this.shapeCount).fill({});},
+  getBoundingClientRect(){return this.bounds;},getClientRects(){return this.rendered?[this.bounds]:[];}};
+ box.getComputedStyle=node=>node.style;
+ const nodes={'#native-tabbar':{},'select[data-locale-selector]':{value:'en'},'.native-daily-top .hero-art svg.cover[data-cover-key="daily"]':art,
   '#hero-title':{textContent:'daily'},'.native-daily-note':{textContent:'note'},
   '.native-shell-header':{getBoundingClientRect:()=>({top:14})}};
  const tabs=['home','premium','account'].map((name,i)=>({href:'capacitor://localhost/'+['index.html','plans.html','member-login.html'][i]+'?lang=en',dataset:{nativeTab:name},getBoundingClientRect:()=>({bottom:771})}));
@@ -386,8 +391,30 @@ function fixture(home=false){
   assert.equal(result.readiness_diagnostics.native_bridge_state,'invalid');assert.ok(!JSON.stringify(result).includes('unit-secret'));
  }
  f=fixture(true);f.read();await new Promise(r=>setImmediate(r));result=f.read();assert.equal(result.report.passed,true);
- f.art.complete=false;result=f.read();assert.equal(result.report,null);assert.ok(result.readiness_diagnostics.blocked_predicates.includes('art_complete'));
- f.art.complete=true;f.nodes['#hero-title'].textContent='wrong';result=f.read();assert.equal(result.report,null);
+ assert.equal(result.report.illustrated_home_passed,true);assert.equal(result.readiness_diagnostics.art_complete,true);
+ assert.equal(result.readiness_diagnostics.art_has_width,true);assert.equal('complete' in f.art,false);assert.equal('naturalWidth' in f.art,false);
+ const artSelector='.native-daily-top .hero-art svg.cover[data-cover-key="daily"]';
+ for(const [label,change,blocker] of [
+  ['missing SVG',f=>delete f.nodes[artSelector],'art_complete'],
+  ['wrong SVG namespace',f=>f.art.namespaceURI='http://www.w3.org/1999/xhtml','art_complete'],
+  ['wrong illustration key',f=>f.art.key='logic','art_complete'],
+  ['wrong viewBox',f=>f.art.viewBox.baseVal.width=160,'art_complete'],
+  ['empty illustration',f=>f.art.shapeCount=0,'art_complete'],
+  ['no rendered rectangles',f=>f.art.rendered=false,'art_has_width'],
+  ['display none',f=>f.art.style.display='none','art_has_width'],
+  ['visibility hidden',f=>f.art.style.visibility='hidden','art_has_width'],
+  ['transparent SVG',f=>f.art.style.opacity='0','art_has_width'],
+  ['narrow artwork',f=>{f.art.bounds.width=87;f.art.bounds.right=f.art.bounds.left+87;},'art_has_width'],
+  ['short artwork',f=>{f.art.bounds.height=87;f.art.bounds.bottom=f.art.bounds.top+87;},'art_has_width'],
+  ['outside viewport',f=>{f.art.bounds.left=390;f.art.bounds.right=490;},'art_has_width'],
+  ['transparent ancestor',f=>f.art.parentElement={style:{...f.art.style,opacity:'0'}},'art_has_width'],
+  ['clipped ancestor',f=>f.art.parentElement={style:{...f.art.style,overflowX:'hidden'},
+   getBoundingClientRect:()=>({...f.art.bounds,right:320})},'art_has_width']
+ ]){
+  f=fixture(true);f.box.__vqIOSPreviewBridge='closed';change(f);result=f.read();
+  assert.equal(result.report,null,label);assert.ok(result.readiness_diagnostics.blocked_predicates.includes(blocker),label);
+ }
+ f=fixture(true);f.box.__vqIOSPreviewBridge='closed';f.nodes['#hero-title'].textContent='wrong';result=f.read();assert.equal(result.report,null);
  assert.ok(result.readiness_diagnostics.blocked_predicates.includes('hero_title_matches'));
  // A preloaded bridge result cannot make an authenticated page pass.
  f=fixture();f.box.__vqIOSPreviewBridge='closed';f.box.VQNative.session=()=>({token:'unit-secret'});

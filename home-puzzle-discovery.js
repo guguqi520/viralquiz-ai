@@ -7,7 +7,7 @@
   return '<section id="puzzle-lab" class="puzzle-discovery" aria-labelledby="puzzle-lab-heading">'+
    '<div class="puzzle-discovery-heading"><h2 id="puzzle-lab-heading">'+copy('sectionTitle')+'</h2><p>'+copy('sectionNote')+'</p></div>'+
    '<div class="grid">'+['rules','balance','repair'].map(kind=>
-    '<button type="button" class="tile puzzle-tile puzzle-tile-'+kind+'" onclick="VQPuzzleLab.start(\''+kind+'\')">'+
+    '<button type="button" class="tile puzzle-tile puzzle-tile-'+kind+'" data-game-key="'+kind+'" onclick="VQPuzzleLab.start(\''+kind+'\')">'+
     '<span aria-hidden="true">◇</span><b>'+copy(kind+'Title')+'</b><span class="tile-subtitle">'+copy(kind+'Note')+'</span>'+
     '<span class="tile-meta">'+copy('play')+' <span aria-hidden="true">→</span></span></button>').join('')+'</div></section>';
  }

@@ -4,8 +4,9 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 const root = path.resolve(__dirname, "..");
-const locales = ["en", "zh-CN", "es", "pt-BR", "ja", "de", "fr"];
-const captions = {en:"Language", "zh-CN":"语言", es:"Idioma", "pt-BR":"Idioma", ja:"言語", de:"Sprache", fr:"Langue"};
+const extras = require("../i18n-new-locales.js");
+const locales = ["en", "zh-CN", "es", "pt-BR", "ja", "de", "fr", ...extras.ready];
+const captions = {en:"Language", "zh-CN":"语言", es:"Idioma", "pt-BR":"Idioma", ja:"言語", de:"Sprache", fr:"Langue", "zh-TW":"語言", id:"Bahasa", ko:"언어"};
 
 // A deliberately small DOM fixture: these tests cover rendered copy, state and
 // navigation. Browser layout/overflow is verified separately in the real page.
@@ -67,7 +68,8 @@ function fixture(locale, options = {}) {
     history:{replaceState(){}}, navigator:{language:locale, clipboard:{writeText:async value=>clipboard.push(value)}, share:async value=>shared.push(value)},
     localStorage:{getItem:key=>storage.get(key) ?? null, setItem:(key,value)=>storage.set(key,String(value))},
     console, URL, URLSearchParams, Intl, Math, JSON, Map, Set, Object, Array, Date, AbortSignal, AbortController,
-    performance:{now:()=>0}, setTimeout:()=>1, clearTimeout(){}, setInterval:()=>1, clearInterval(){},
+    TextEncoder,crypto:require('node:crypto').webcrypto,
+    performance:{now:()=>0}, setTimeout:()=>1, clearTimeout(){}, setInterval:()=>1, clearInterval(){}, addEventListener(){},
     // Offline fixtures only. No test can call a live service or spend API credit.
     fetch:async()=>({ok:true,json:async()=>({schema_version:1,support:{enabled:true,provider:"stripe",currency:"AUD",amount:5,url:"https://buy.stripe.com/test123"}})}),
     VQPlayer:{end(){},begin(){},answer(){},require:()=>true,route:value=>value}
@@ -75,6 +77,7 @@ function fixture(locale, options = {}) {
   context.window=context; context.globalThis=context; vm.createContext(context);
   const run = code=>vm.runInContext(code,context);
   const load = name=>vm.runInContext(fs.readFileSync(path.join(root,name+".js"),"utf8"),context,{filename:name+".js"});
+  load("i18n-new-locales");load("localized-content-new-locales");
   load("i18n");
   const ready=()=>{document.readyState="interactive";documentEvents.get("DOMContentLoaded")?.();};
   const dispatchDocument=(type,event={})=>{
@@ -86,7 +89,7 @@ function fixture(locale, options = {}) {
 
 function homeFixture(locale, options) {
   const result=fixture(locale,options);
-  for(const name of ["i18n-core","localized-questions","covers","questions","visual","fortune-play","video","voice","relationship","smart","quick-round-clock","quiz-coach","ai","free-daily-mix","adaptive-daily","speed-reasoning","featured-free","featured-progression","visual-arcade","puzzle-lab-copy","puzzle-lab","home-puzzle-discovery","free-quest","daily","social","monetization"])result.load(name);
+  for(const name of ["i18n-core","daily-habit-copy","free-exhaustion-copy","free-question-history","localized-questions","covers","questions","visual","fortune-play","video","voice","relationship","smart","quick-round-clock","quiz-coach","ai","free-daily-mix","adaptive-daily","speed-reasoning","featured-free","featured-progression","visual-arcade","puzzle-lab-copy","puzzle-lab","home-puzzle-discovery","free-quest","daily","social","monetization"])result.load(name);
   result.run("dailyMount=()=>{}");
   const html=fs.readFileSync(path.join(root,"index.html"),"utf8");
   const inline=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].find(match=>match[1].includes("const VERSION"));
@@ -124,7 +127,7 @@ function visibleText(element) {
 
 function checkCatalogs() {
   const catalogs=[];
-  const context={VQLocale:{register:(namespace,catalog)=>catalogs.push({namespace,catalog})}};
+  const context={VQLocale:{register:(namespace,catalog)=>catalogs.push({namespace,catalog:extras.extend(namespace,catalog)})}};
   context.window=context; vm.createContext(context);
   for(const name of ["i18n-core","i18n-pages"])vm.runInContext(fs.readFileSync(path.join(root,name+".js"),"utf8"),context);
   assert(catalogs.length>=3,"Core, entry and page catalogs are present");
@@ -216,8 +219,8 @@ function checkPageLinkLocales() {
 
 async function checkSurfaces() {
   checkCatalogs(); checkFirstPaint(); checkPageLinkLocales();
-  const numbers={en:"1,234.5","zh-CN":"1,234.5",es:"1234,5","pt-BR":"1.234,5",ja:"1,234.5",de:"1.234,5",fr:"1 234,5"};
-  const amounts={en:"AUD 5.00","zh-CN":"AUD 5.00",es:"5,00 AUD","pt-BR":"AUD 5,00",ja:"AUD 5.00",de:"5,00 AUD",fr:"5,00 AUD"};
+  const numbers={en:"1,234.5","zh-CN":"1,234.5",es:"1234,5","pt-BR":"1.234,5",ja:"1,234.5",de:"1.234,5",fr:"1 234,5","zh-TW":"1,234.5",id:"1.234,5",ko:"1,234.5"};
+  const amounts={en:"AUD 5.00","zh-CN":"AUD 5.00",es:"5,00 AUD","pt-BR":"AUD 5,00",ja:"AUD 5.00",de:"5,00 AUD",fr:"5,00 AUD","zh-TW":"AUD 5.00",id:"AUD 5,00",ko:"AUD 5.00"};
   let questions=0;
   for(const locale of locales) {
     const f=homeFixture(locale),api=f.context.VQLocale,app=f.elements.get("app");
@@ -269,7 +272,7 @@ async function checkSurfaces() {
   assert.equal(fallback.context.VQLocale.get(),"ja","An unsupported query does not erase a valid preference");
   assert.equal(fallback.context.VQLocale.set("unsupported"),false);
   assert.equal(fallback.assigned.length,0,"Unsupported language cannot navigate");
-  console.log(`PASS: seven complete locale catalogs; ${questions} rendered questions plus feedback, results, sharing, native games, accessible labels and locale reload/persistence.`);
+  console.log(`PASS: ${locales.length} complete locale catalogs; ${questions} rendered questions plus feedback, results, sharing, native games, accessible labels and locale reload/persistence.`);
 }
 
 module.exports={fixture,homeFixture,assertSharedLocaleReload,visibleText,checkSurfaces};

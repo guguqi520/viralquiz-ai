@@ -12,13 +12,17 @@ SESSION_JAVA=ROOT/"native/android/ViralQuizSessionPlugin.java"
 SESSION_STORE=ROOT/"native/android/ViralQuizSessionStore.java"
 AGE_PLUGIN=ROOT/"native/android/ViralQuizAgeSignalsPlugin.java"
 AGE_FLOW=ROOT/"native/android/ViralQuizAgeSignalsFlow.java"
+REMINDER_SOURCES=tuple(ROOT/"native/android"/name for name in (
+    "ViralQuizRemindersPlugin.java", "ViralQuizReminderEngine.java",
+    "ViralQuizReminderClock.java", "ViralQuizReminderReceiver.java"))
 DEPENDENCY='implementation "com.android.billingclient:billing:9.2.1"'
 AGE_DEPENDENCY='implementation "com.google.android.play:age-signals:0.0.6"'
 REGISTRATION='registerPlugin(ViralQuizBillingPlugin.class);'
 SESSION_REGISTRATION='registerPlugin(ViralQuizSessionPlugin.class);'
 AGE_REGISTRATION='registerPlugin(ViralQuizAgeSignalsPlugin.class);'
-REGISTRATIONS=(REGISTRATION, SESSION_REGISTRATION, AGE_REGISTRATION)
-SOURCES=(JAVA, SESSION_JAVA, SESSION_STORE, AGE_PLUGIN, AGE_FLOW)
+REMINDER_REGISTRATION='registerPlugin(ViralQuizRemindersPlugin.class);'
+REGISTRATIONS=(REGISTRATION, SESSION_REGISTRATION, AGE_REGISTRATION, REMINDER_REGISTRATION)
+SOURCES=(JAVA, SESSION_JAVA, SESSION_STORE, AGE_PLUGIN, AGE_FLOW)+REMINDER_SOURCES
 
 def apply(android:Path):
     android=android.resolve()
@@ -63,6 +67,7 @@ def apply(android:Path):
     registerPlugin(ViralQuizBillingPlugin.class);
     registerPlugin(ViralQuizSessionPlugin.class);
     registerPlugin(ViralQuizAgeSignalsPlugin.class);
+    registerPlugin(ViralQuizRemindersPlugin.class);
     super.onCreate(savedInstanceState);
   }
 """)
@@ -82,6 +87,7 @@ def apply(android:Path):
             "google_play_billing_version":"9.2.1",
             "google_play_age_signals_version":"0.0.6",
             "age_signals_installed":True,
+            "local_reminders_installed":True,
             "live_age_signals_verified":False,
             "purchases_enabled":False,
             "entitlements_granted":False,

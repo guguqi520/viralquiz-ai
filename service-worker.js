@@ -1,7 +1,7 @@
 /* ViralQuiz installable app shell. Cache public offline-safe gameplay only.
    Never intercept member, Stripe, Supabase, Premium, or publication JSON. */
 "use strict";
-const CACHE="vq-public-shell-2026-12-13-v17-feedback";
+const CACHE="vq-public-shell-2026-12-13-v18-new-locales";
 const SHELL=["/","/game-theme.css","/offline.html","/brand-mark-192.png","/app-icon-192.png","/app-icon-512.png","/questions.js","/covers.js","/player-clock.js","/player-client.js",
 "/visual.js","/fortune-play.js","/video.js","/relationship.js",
 "/smart.js","/pwa-install.js","/quick-round-clock.js","/quiz-coach.js","/ai.js",
@@ -10,11 +10,11 @@ const SHELL=["/","/game-theme.css","/offline.html","/brand-mark-192.png","/app-i
 "/question-feedback.js","/question-feedback-copy.js","/question-feedback.css","/contact.html","/contact.js","/contact.css",
 "/puzzle-lab.js","/puzzle-lab-copy.js","/puzzle-lab.css","/home-puzzle-discovery.js",
 "/free-quest.js","/daily.js","/social.js","/monetization.js",
-"/i18n.js","/i18n-core.js","/i18n-pages.js","/i18n-account.js","/account-deletion.html","/locale.css","/localized-questions.js"];
+"/i18n-new-locales.js","/i18n.js","/i18n-core.js","/i18n-pages.js","/i18n-account.js","/account-deletion.html","/locale.css","/localized-content-new-locales.js","/localized-questions.js"];
 const ALLOWED=new Set(SHELL);
 // Account and password forms and their clients must use the current network
 // version, even if someone later adds their paths to the public shell list.
-const AUTH_NETWORK_ONLY=new Set(["/member-login.html","/member-login.js","/i18n-age.js","/password-reset.html","/password-reset.css","/password-reset.js","/i18n-password.js"]);
+const AUTH_NETWORK_ONLY=new Set(["/daily-journey.html","/daily-habit-api.js","/daily-habit-ui.js","/daily-habit-entry.js","/member-login.html","/member-login.js","/social-auth.js","/social-auth-ui.js","/social-auth-copy.js","/social-auth.css","/i18n-age.js","/password-reset.html","/password-reset.css","/password-reset.js","/i18n-password.js"]);
 self.addEventListener("install",event=>{
  event.waitUntil((async()=>{
   const cache=await caches.open(CACHE);

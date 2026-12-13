@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#090e1a">
+<title>Your daily five | ViralQuiz AI</title><link rel="icon" href="app-icon-192.png"><link rel="canonical" href="https://playviralquiz.com/daily-journey.html">
+<link rel="stylesheet" href="locale.css"><link rel="stylesheet" href="daily-habit.css">
+<script src="i18n-new-locales.js"></script><script src="i18n.js"></script><script src="daily-habit-copy.js"></script><script src="free-exhaustion-copy.js"></script>
+<script defer src="daily-habit-api.js"></script><script defer src="daily-habit-ui.js"></script>
+</head><body><div id="locale-picker"></div>
+<main>
+<header><a class="brand" href="index.html"><img alt="" src="brand-mark-192.png" width="34" height="34">ViralQuiz AI</a><a href="member-login.html?next=daily-journey.html" data-copy="account"></a></header>
+<section class="journey-intro"><span aria-hidden="true" class="journey-icon">✦</span><h1 data-copy="title"></h1><p data-copy="subtitle"></p></section>
+<p id="notice" role="status" aria-live="polite"></p>
+<section id="dashboard" hidden>
+<div class="progress-card" id="progress-card"><p id="complete-label" hidden data-copy="complete"></p><div class="streak-value"><strong id="current">0</strong><span data-copy="days"></span></div><p data-copy="current"></p><div class="stats"><div><strong id="best">0</strong><span data-copy="best"></span></div><div><strong id="total">0</strong><span data-copy="total"></span></div></div></div>
+<p id="round-score" hidden></p><p id="new-reward" hidden></p>
+<div class="main-actions"><button id="start" type="button" data-copy="start"></button><a id="more-games" class="button secondary" href="free-library.html" data-copy="again"></a></div>
+<section id="supply-panel" class="panel" hidden><h2 id="supply-title"></h2><p id="supply-body"></p><p id="premium-note"></p><a id="premium-link" class="button secondary" href="plans.html"></a></section>
+<section class="panel"><h2 data-copy="milestones"></h2><div id="milestones" class="milestones"></div><p class="fine" data-copy="rules"></p></section>
+<section class="panel" id="reminder-panel"><h2 data-copy="reminders"></h2><p class="fine" data-copy="reminderInfo"></p><p id="reminder-status" role="status"></p><div id="reminder-controls" hidden><label for="reminder-time" data-copy="time"></label><input id="reminder-time" type="time" value="20:00" required><div class="actions"><button type="button" id="enable-reminder" data-copy="enable"></button><button type="button" id="disable-reminder" class="secondary" data-copy="disable" hidden></button></div></div></section>
+<details><summary data-copy="privacy"></summary><p class="fine" data-copy="calendar"></p><p class="fine" data-copy="privacyNote"></p><a href="privacy.html" data-copy="privacy"></a></details><button class="text-button" id="refresh" type="button" data-copy="check"></button>
+</section>
+<section id="question-panel" class="panel" hidden><p id="question-position" class="eyebrow"></p><progress id="question-progress" value="0" max="5"></progress><h2 id="question" tabindex="-1"></h2><div id="options" class="options"></div><p id="answer-state" role="status"></p><p id="explanation"></p><button id="next" type="button" hidden data-copy="next"></button></section>
+<section id="signin-panel" class="panel" hidden><a class="button" href="member-login.html?next=daily-journey.html" data-copy="signin"></a></section>
+<div class="actions"><button id="retry" type="button" class="secondary" data-copy="retry" hidden></button><a id="language-resume" class="button secondary" hidden data-copy="continueLanguage"></a></div>
+<footer><a href="index.html" data-copy="home"></a><a href="privacy.html" data-copy="privacy"></a></footer>
+</main></body></html>

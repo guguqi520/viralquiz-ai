@@ -119,7 +119,7 @@ class FreePublicationTests(unittest.TestCase):
         if omit_one:
             desired = publication.archive_record(DAY, self.rows)["rows"][0]["question"]
             removed = False
-            for shard in manifest["categories"]["ai"]["shards"]:
+            for shard in [shard for category in manifest["categories"].values() for shard in category["shards"]]:
                 name = "free-catalog/" + shard["name"]
                 value = json.loads(objects[name])
                 kept = [row for row in value["rows"] if row["question"] != desired]
