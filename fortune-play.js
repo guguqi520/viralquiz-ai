@@ -57,6 +57,7 @@ function render(){
  const cards=q.choices.map((v,i)=>'<button type="button" class="fortune-pick'+(chosen===i?' selected':'')+'" onclick="VQFortune.choose('+i+')" '+(chosen!==-1?'disabled':'')+'><span>'+language(v[0],v[1])+'</span></button>').join("");
  const note=chosen<0?'':'<div class="fortune-reveal" role="status"><p>'+language(q.replies[chosen][0],q.replies[chosen][1])+'</p></div><button onclick="VQFortune.next()">'+(step===4?language("Reveal my playful fortune →","揭晓我的趣味运势 →"):language("One more mystery →","再来一个惊喜 →"))+'</button>';
  app.innerHTML='<section class="panel fortune-panel"><button class="secondary" onclick="home()">← '+language("Home","首页")+'</button><small>'+language(category==="doors"?"MYSTERY DOORS · FREE":"TODAY’S PLAYFUL LUCK · FREE",category==="doors"?"神秘门后 · 免费":"今日趣味运势 · 免费")+' · '+(step+1)+'/5</small><div class="bar"><i style="width:'+((step+(chosen>=0?1:0))*20)+'%"></i></div><h2>'+language(prompt[0],prompt[1])+'</h2><div class="fortune-picks">'+cards+'</div>'+note+'<p class="muted fortune-disclaimer">'+language("Just a game: no real predictions or guarantees.","纯属趣味游戏，不是真实预测，也不保证吉凶。")+'</p></section>';
+ root.VQQuestionFeedback?.attach(app.firstElementChild,{surface:'fortune',mode:'fortune-'+category,questionRef:'fortune:v1:'+q.id});
 }
 function finish(){
  finished=true;mode="fortuneResult";
