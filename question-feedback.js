@@ -89,11 +89,13 @@ function form(container,context={}){
  const summary=element("section","vq-feedback-receipt");summary.hidden=true;summary.tabIndex=-1;summary.setAttribute("role","status");
  const label=(key,input)=>{const item=element("label","vq-feedback-label",text(key,{},code));item.htmlFor=input.id;return item;};
  const topic=element("select");topic.id=prefix+"-topic";topic.name="topic";
- for(const name of TOPICS){const option=element("option","",text(name,{},code));option.value=name;topic.append(option);}topic.value=state.topic;
- body.append(label("chooseTopic",topic),topic);
+ const editableReference=context.editReference===true&&!context.questionRef;
+ const availableTopics=context.questionRef||editableReference?TOPICS:TOPICS.filter(name=>!QUESTION_TOPICS.has(name));
+ for(const name of availableTopics){const option=element("option","",text(name,{},code));option.value=name;topic.append(option);}topic.value=availableTopics.includes(state.topic)?state.topic:"contact";
+ const topicBox=element("div","vq-feedback-topic");topicBox.hidden=context.hideTopic===true;topicBox.append(label("chooseTopic",topic),topic);body.append(topicBox);
  const refBox=element("div","vq-feedback-reference");
- const question=element("input");question.id=prefix+"-reference";question.name="question_id";question.type="text";question.maxLength=160;question.autocomplete="off";question.spellcheck=false;question.value=state.question_id;
- question.readOnly=!!context.questionRef&&!context.editReference;
+ const question=element("input");question.id=prefix+"-reference";question.name="question_id";question.type=editableReference?"text":"hidden";question.maxLength=160;question.autocomplete="off";question.spellcheck=false;question.value=state.question_id;
+ question.readOnly=!editableReference;
  const refNote=element("p","vq-feedback-note",text("referenceHelp",{},code));refNote.id=prefix+"-reference-note";question.setAttribute("aria-describedby",refNote.id);
  refBox.append(label("reference",question),question);if(!question.readOnly)refBox.append(refNote);body.append(refBox);
  const message=element("textarea");message.id=prefix+"-message";message.name="message";message.rows=4;message.maxLength=3000;message.value=state.message;message.placeholder=text("messagePlaceholder",{},code);message.autocomplete="off";
@@ -105,13 +107,13 @@ function form(container,context={}){
  const status=element("p","vq-feedback-status");status.setAttribute("role","status");status.setAttribute("aria-live","polite");status.tabIndex=-1;
  const actions=element("div","vq-feedback-actions"),send=element("button","vq-feedback-send",text("send",{},code));send.type="submit";
  const mail=element("a","vq-feedback-email",text("openEmail",{},code));
- const emailNote=element("p","vq-feedback-note",text("emailNote",{},code));emailNote.id=prefix+"-mail-note";mail.setAttribute("aria-describedby",emailNote.id);
- actions.append(send,mail);body.append(status,actions,emailNote,element("p","vq-feedback-note vq-feedback-draft-note",text("draftNote",{},code)));
+ const emailNote=element("span","vq-feedback-note vq-feedback-mail-note",text("emailShort",{},code));emailNote.id=prefix+"-mail-note";mail.setAttribute("aria-describedby",emailNote.id);
+ const emailAlternative=element("div","vq-feedback-email-alternative");emailAlternative.append(mail,emailNote);actions.append(send,emailAlternative);body.append(status,actions,element("p","vq-feedback-note vq-feedback-draft-note",text("draftNote",{},code)));
  wrap.append(body,summary);container.replaceChildren(wrap);
  const input=()=>({topic:topic.value,message:message.value,reply_email:email.value,question_id:question.value});
  function sync(){
   Object.assign(state,input());counter.textContent=text("characters",{count:codePoints(message.value)},code);
-  refBox.hidden=!question.value&&!QUESTION_TOPICS.has(topic.value);question.required=QUESTION_TOPICS.has(topic.value);
+  refBox.hidden=!editableReference||!QUESTION_TOPICS.has(topic.value);question.required=QUESTION_TOPICS.has(topic.value);
   mail.href=emailURL(input(),ctx);
  }
  function paint(){
@@ -120,7 +122,7 @@ function form(container,context={}){
    const ticket=element("code","vq-feedback-ticket",state.receipt.ticket_reference);ticket.dataset.ticketReference=state.receipt.ticket_reference;summary.append(ticket);
    if(state.receipt.duplicate)summary.append(element("p","vq-feedback-note",text("duplicate",{},code)));
    const again=element("button","vq-feedback-secondary",text("another",{},code));again.type="button";again.onclick=()=>{
-    state.receipt=null;state.signature=null;state.requestId=null;state.error=null;state.message="";state.reply_email="";message.value="";email.value="";sync();paint();topic.focus();
+    state.receipt=null;state.signature=null;state.requestId=null;state.error=null;state.message="";state.reply_email="";message.value="";email.value="";sync();paint();(context.hideTopic?message:topic).focus();
    };summary.append(again);return;
   }
   body.hidden=false;summary.hidden=true;
@@ -142,7 +144,7 @@ function form(container,context={}){
   catch(error){state.error=error.message||"service_unavailable";}
   finally{state.pending=false;notify();if(wrap.isConnected){(state.receipt?summary:status).focus({preventScroll:true});}}
  });
- return Object.freeze({setTopic(value){if(!TOPICS.includes(value)||state.pending)return;topic.value=value;state.error=null;sync();paint();topic.focus();},focus(){topic.focus();},destroy(){state.listeners.delete(paint);},get element(){return wrap;}});
+ return Object.freeze({setTopic(value){if(!availableTopics.includes(value)||state.pending)return false;if(state.receipt){state.receipt=null;state.signature=null;state.requestId=null;}topic.value=value;state.error=null;sync();paint();(context.hideTopic?message:topic).focus();return true;},focus(){(context.hideTopic?message:topic).focus();},destroy(){state.listeners.delete(paint);},get element(){return wrap;}});
 }
 function open(context={},opener=document.activeElement){
  activeDialog?.close();
@@ -150,9 +152,9 @@ function open(context={},opener=document.activeElement){
  const heading=element("h2","",text(context.questionRef?"reportTitle":"helpContact",{},code));heading.id="vq-feedback-dialog-title";dialog.setAttribute("aria-labelledby",heading.id);
  const top=element("div","vq-feedback-dialog-top"),closeButton=element("button","vq-feedback-close",text("close",{},code));closeButton.type="button";top.append(heading,closeButton);
  dialog.append(top,element("p","vq-feedback-intro",text("intro",{},code)));
- if(context.timed)dialog.append(element("p","vq-feedback-note vq-feedback-clock-note",text("timerContinues",{},code)));
+ const clockNote=element("p","vq-feedback-note vq-feedback-clock-note",text("timerContinues",{},code));clockNote.hidden=context.timed!==true;dialog.append(clockNote);
  const holder=element("div");dialog.append(holder);document.body.append(dialog);
- const controller=form(holder,{...context,locale:code});let finished=false;const hidden=[];
+ const controller=form(holder,{...context,locale:code,editReference:false});let finished=false;const hidden=[];
  function cleanup(){
   if(finished)return;finished=true;controller.destroy();dialog.remove();for(const [node,inert] of hidden)node.inert=inert;
   if(activeDialog?.element===dialog)activeDialog=null;
@@ -170,10 +172,15 @@ function open(context={},opener=document.activeElement){
   if(event.shiftKey&&(document.activeElement===first||!dialog.contains(document.activeElement))){event.preventDefault();last.focus();}
   else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
  });
- activeDialog={element:dialog,close};
+ activeDialog={element:dialog,close,clockNote,questionRef:context.questionRef||null,mode:slug(context.mode||context.surface)};
  if(typeof dialog.showModal==="function")dialog.showModal();
  else{dialog.setAttribute("open","");dialog.setAttribute("role","dialog");dialog.classList.add("vq-feedback-fallback");for(const child of document.body.children)if(child!==dialog){hidden.push([child,child.inert]);child.inert=true;}}
  closeButton.focus();return activeDialog;
+}
+function updateTimerNotice(questionRef,context){
+ if(!activeDialog)return;
+ const same=questionRef?questionRef===activeDialog.questionRef:!activeDialog.questionRef&&slug(context.mode||context.surface)===activeDialog.mode;
+ activeDialog.clockNote.hidden=context.timed!==true||!same;
 }
 function attach(container,context={}){
  if(!container?.append)return null;
@@ -184,10 +191,11 @@ function attach(container,context={}){
  // Capture this rendered question, never a future round's global state.
  const captured={locale:code,mode:slug(context.mode||context.surface),surface:context.surface,timed:context.timed===true,topic:context.topic};
  const source=context.questionRef||context.question;
- if(!source){button.onclick=()=>open(captured,button);return tools;}
+ if(!source){updateTimerNotice(null,captured);button.onclick=()=>open(captured,button);return tools;}
  button.disabled=true;button.setAttribute("aria-label",text("referencePreparing",{},code));
  reference(source).then(questionRef=>{
   if(!tools.isConnected)return;
+  updateTimerNotice(questionRef,captured);
   tools.dataset.questionReference=questionRef;button.disabled=false;button.removeAttribute("aria-label");
   const bound=Object.freeze({...captured,questionRef});button.onclick=()=>open(bound,button);
   const path="contact.html?question_id="+encodeURIComponent(questionRef)+"&mode="+encodeURIComponent(bound.mode);help.href=root.VQLocale?.withLocale(path)||path;
