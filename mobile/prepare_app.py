@@ -29,6 +29,7 @@ EXCLUDE = {
     "live-first-money-pilot.html", "live-first-money-pilot.js",
     "monetization-config.json", "premium-editor.html", "premium-editor.js", "feedback-inbox.js",
     "player-insights.html", "player-insights.js", "player-insights.css",
+    "admin.html", "admin.js", "admin.css",
     "premium-preview.html", "sponsor.html",
     "share-adult.html", "ads.txt", "CNAME", "robots.txt", "sitemap.xml",
     "pwa-install.js",
@@ -184,7 +185,7 @@ def prepare(destination: Path | None = None, *, native_shell: bool = True) -> di
     account.write_text(adapt_account(account.read_text()), encoding='utf-8')
     player = destination/"player-client.js"
     player.write_text(adapt_age_signals.player(replace_once(player.read_text(),
-        '["index.html","free-library.html","premium-library.html","premium-curriculum.html","player-insights.html","account-deletion.html","daily-journey.html"]',
+        '["index.html","free-library.html","premium-library.html","premium-curriculum.html","player-insights.html","admin.html","account-deletion.html","daily-journey.html"]',
         '["index.html","free-library.html","premium-library.html","premium-curriculum.html","plans.html","account-deletion.html","daily-journey.html"]',
         'native login continuation')), encoding='utf-8')
     premium = destination/"premium-library.js"
