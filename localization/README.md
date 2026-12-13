@@ -26,10 +26,13 @@ from the source identity used for deduplication.
 
 ## Coverage is separate from interface readiness
 
-The initial checkpoint completes Traditional Chinese UI. Indonesian and Korean
-UI remain pending until their complete catalogs are reviewed. All three new
-languages have complete public free-question sections. Traditional Chinese and
-Indonesian also have complete public lesson sections at this checkpoint.
+Traditional Chinese (`zh-TW`), Indonesian (`id`) and Korean (`ko`) each have a
+complete UI catalog with 1,389 translated keys across 22 namespaces. Together
+with the original seven locales, they form the ten-language selector. Each new
+locale also has 158 public question rows and all 19 public teaching lessons.
+The public question rows include the existing numeric practice variations;
+their count is not a count of newly authored concepts. Translation completeness
+and automated solution checks do not replace an independent linguistic review.
 
 None of the three new languages has an approved private member bank or member
 course pool in this change. The explicit `memberLocales` capability remains the

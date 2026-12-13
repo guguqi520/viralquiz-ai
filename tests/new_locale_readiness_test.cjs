@@ -5,7 +5,8 @@ const source=require('../localization/source-ui.json');
 const {fixture}=require('./locale_surface_test.cjs');
 
 test('only complete, source-bound UI catalogs enter the selector',()=>{
- assert.ok(extras.ready.includes('zh-TW'));
+ assert.deepEqual(extras.ready,['zh-TW','id','ko']);
+ assert.deepEqual(require('../localization/ui-readiness.json').supported, ['en','zh-CN','es','pt-BR','ja','de','fr','zh-TW','id','ko']);
  for(const locale of extras.ready){
   const row=require('../localization/translations/'+locale+'.json');
   assert.equal(row.source_sha256,source.source_sha256);
@@ -17,9 +18,7 @@ test('only complete, source-bound UI catalogs enter the selector',()=>{
    }
   }
  }
- for(const locale of ['id','ko'].filter(value=>!extras.ready.includes(value))){
-  const f=fixture('en');assert.equal(f.context.VQLocale.supported.includes(locale),false,'Pending translation is not advertised as ready');
- }
+ assert.deepEqual(Array.from(fixture('en').context.VQLocale.supported),['en','zh-CN','es','pt-BR','ja','de','fr','zh-TW','id','ko']);
 });
 
 test('Traditional Chinese aliases preserve script and user selection without Simplified fallback',()=>{
@@ -62,4 +61,17 @@ test('new UI catalogs and public content are explicitly loaded and cached',()=>{
  assert.ok(pages>=15);
  const sw=fs.readFileSync(path.join(root,'service-worker.js'),'utf8');
  for(const file of ['i18n-new-locales.js','localized-content-new-locales.js'])assert.ok(sw.includes('"/'+file+'"'));
+});
+
+test('translated HTML inside a link never inserts another link',()=>{
+ for(const file of fs.readdirSync(root).filter(file=>file.endsWith('.html'))){
+  const html=fs.readFileSync(path.join(root,file),'utf8');
+  for(const match of html.matchAll(/<a\b[^>]*data-i18n-html=["']([^"']+)["'][^>]*>/g)){
+   const [namespace,key]=match[1].split('.');
+   for(const locale of extras.ready){
+    const value=extras.catalogs[namespace]?.[locale]?.[key];
+    if(typeof value==='string')assert.doesNotMatch(value,/<a\b/i,locale+'/'+file+'/'+match[1]);
+   }
+  }
+ }
 });
