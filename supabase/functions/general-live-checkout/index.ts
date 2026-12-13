@@ -1,4 +1,5 @@
 import {readBoundedCheckoutBody} from "./bounded-body.ts";
+import {normalizePromotionCode,promotionFingerprint,resolvePromotion,validSelection,openPromotionAmount,type PromotionSelection} from "./promotion.ts";
 import Stripe from "npm:stripe@22.0.0";
 const BASE="https://trfnodkchvztuomvvtkm.supabase.co";
 const ORIGIN="https://playviralquiz.com";
@@ -89,9 +90,12 @@ Deno.serve(async(req:Request)=>{
  const parsed=await readBoundedCheckoutBody(req);
  if(!parsed.ok)return answer(parsed.status,parsed.reason);
  const data=parsed.value;
- if(Object.keys(data).length!==1||typeof data.plan_id!=="string"||!Object.hasOwn(PRICES,data.plan_id))
+ if(Object.keys(data).some(key=>key!=="plan_id"&&key!=="promotion_code")||typeof data.plan_id!=="string"||!Object.hasOwn(PRICES,data.plan_id))
   return answer(400,"invalid_plan");
+ const promotionCode=Object.hasOwn(data,"promotion_code")?normalizePromotionCode(data.promotion_code):null;
+ if(Object.hasOwn(data,"promotion_code")&&!promotionCode)return answer(400,"promotion_code_invalid");
  const plan=data.plan_id;
+ const promotionHash=promotionCode?await promotionFingerprint(promotionCode):null;
  let user:{id:string;email:string};
  try{
   const u=await fetch(BASE+"/auth/v1/user",{headers:{"apikey":PUB,"Authorization":"Bearer "+token},cache:"no-store",redirect:"error"});
@@ -202,26 +206,83 @@ Deno.serve(async(req:Request)=>{
    }
    if(session?.status==="complete")return answer(409,"payment_processing");
    if(await blockingSubscription(stripe,customerId))return answer(409,"existing_membership");
+   // Freeze the promotion choice even for full-price requests, before any
+   // Checkout creation. Concurrent requests cannot use one attempt with two
+   // amounts or rotate an idempotency key after an uncertain provider result.
+   const promotionArgs={p_user_id:user.id,p_plan_id:plan,p_attempt_id:attempt,p_customer_id:customerId};
+   const prior=await rpc("vq_live_checkout_promotion_v1",{p_action:"read",...promotionArgs});
+   if(prior.ok!==true)return answer(503,"promotion_code_unavailable");
+   let promotion:PromotionSelection|null=null;
+   if(prior.bound===true){
+    if(prior.selection!==null){
+     if(!validSelection(prior.selection,AMOUNTS[plan]))return answer(503,"promotion_code_unavailable");
+     promotion=prior.selection;
+    }
+    // An authenticated buyer can review the already-created immutable Checkout
+    // without retyping a code that was deliberately cleared on navigation.
+    if((promotion?.code_fingerprint??null)!==promotionHash&&!(session&&promotionHash===null))
+     return answer(409,"promotion_code_conflict");
+   }else{
+    if(promotionCode){
+     if(session)return answer(409,"promotion_code_conflict");
+     if(Deno.env.get("GENERAL_STRIPE_PROMOTION_CODES_READY")!=="true")return answer(503,"promotion_code_unavailable");
+     const gate=await rpc("vq_live_checkout_promotion_v1",{p_action:"status"});
+     if(gate.ok!==true||gate.enabled!==true)return answer(503,"promotion_code_unavailable");
+     promotion=await resolvePromotion({
+      list:code=>stripe.promotionCodes.list({code,limit:100}),
+      coupon:id=>stripe.coupons.retrieve(id)
+     },promotionCode,customerId,PRODUCTS[plan],AMOUNTS[plan],Math.floor(Date.now()/1000));
+    }
+    const frozen=await rpc("vq_live_checkout_promotion_v1",{p_action:"reserve",...promotionArgs,p_selection:promotion});
+    if(frozen.ok!==true||frozen.bound!==true)return answer(frozen.reason==="promotion_code_conflict"?409:503,
+     frozen.reason==="promotion_code_conflict"?"promotion_code_conflict":"promotion_code_unavailable");
+   }
    if(!session){
     // Keep the original fixed expiry/nonce through retries. Do not reuse a
     // Stripe idempotency key forever or rotate an unverified orphan session.
     if(expires<Math.floor(Date.now()/1000)+1801)return answer(409,"pending_checkout");
-    session=await stripe.checkout.sessions.create({
+    let createToken:string|null=null;
+    if(promotion){
+     // Pausing promotions prevents every new promoted Checkout, including a
+     // previously selected code. Existing sessions may still be recovered.
+     if(Deno.env.get("GENERAL_STRIPE_PROMOTION_CODES_READY")!=="true")return answer(503,"promotion_code_unavailable");
+     createToken=crypto.randomUUID();
+     const claimed=await rpc("vq_live_checkout_promotion_v1",{p_action:"claim",...promotionArgs,p_create_token:createToken});
+     if(claimed.ok!==true||claimed.claimed!==true)return answer(claimed.reason==="promotion_code_unavailable"?503:409,
+      claimed.reason==="promotion_code_unavailable"?"promotion_code_unavailable":"promotion_code_pending");
+    }
+    try{session=await stripe.checkout.sessions.create({
      customer:customerId,mode,line_items:[{price:PRICES[plan],quantity:1}],expires_at:expires,
      adaptive_pricing:{enabled:false},allow_promotion_codes:false,
+     ...(promotion?{discounts:[{promotion_code:promotion.promotion_id}]}:{}),
      automatic_tax:{enabled:true,liability:{type:"self"}},
      billing_address_collection:"required",customer_update:{address:"auto"},
      success_url:SUCCESS_URL,cancel_url:CANCEL_URL+"&plan="+plan,client_reference_id:user.id,
      consent_collection:{terms_of_service:"required"},
      metadata:{viralquiz_user_id:user.id,viralquiz_plan_id:plan,viralquiz_attempt_id:attempt,...scope},
      ...(mode==="subscription"?{subscription_data:{metadata:ownership}}:{payment_intent_data:{metadata:ownership}})
-    },{idempotencyKey:"vq-public-checkout-"+attempt+"-inclusive-tax-v1"});
+    },{idempotencyKey:"vq-public-checkout-"+attempt+(promotion?"-promotion-v1":"-inclusive-tax-v1"),
+       ...(promotion?{maxNetworkRetries:0}:{})});
+    }catch(error){
+     // A sole, fenced creator may close a definitively rejected attempt. A
+     // timeout, 5xx, idempotency conflict or ambiguous provider result remains
+     // frozen; a retry only recovers a provider session or waits for expiry.
+     if(promotion&&createToken&&error instanceof Stripe.errors.StripeInvalidRequestError&&
+        error.statusCode===400&&error.rawType==="invalid_request_error"&&
+        typeof error.param==="string"&&/^discounts(?:\[|$)/.test(error.param)){
+      const after=await customerSessions(stripe,customerId);
+      if(after.some(s=>s.metadata?.viralquiz_attempt_id===attempt))return answer(409,"promotion_code_pending");
+      const rejected=await rpc("vq_live_checkout_promotion_v1",{p_action:"reject",...promotionArgs,p_create_token:createToken});
+      if(rejected.ok===true&&rejected.released===true)return answer(400,"promotion_code_not_applicable");
+     }
+     throw error;
+    }
    }
    const url=checkoutUrl(session.url);
    const lines=await stripe.checkout.sessions.listLineItems(session.id,{limit:2});
    if(!sessionOwner(session,user.id,customerId,plan,attempt)||session.status!=="open"||!url||
       session.payment_status!=="unpaid"||(session.currency!==null&&session.currency!=="aud")||
-      (session.amount_total!==null&&session.amount_total!==AMOUNTS[plan])||
+      (promotion?openPromotionAmount(session,promotion)===null:(session.amount_total!==null&&session.amount_total!==AMOUNTS[plan]))||
       session.expires_at!==expires||session.success_url!==SUCCESS_URL||session.cancel_url!==CANCEL_URL+"&plan="+plan||
       session.consent_collection?.terms_of_service!=="required"||session.automatic_tax?.enabled!==true||
       session.automatic_tax?.liability?.type!=="self"||session.automatic_tax?.status==="failed"||
@@ -233,7 +294,9 @@ Deno.serve(async(req:Request)=>{
    return answer(200,"checkout_created",{url});
   }
   return answer(503,"checkout_retry_required");
- }catch{
+ }catch(error){
+  if(error instanceof Error&&["promotion_code_invalid","promotion_code_expired","promotion_code_not_applicable","promotion_code_unavailable"].includes(error.message))
+   return answer(error.message==="promotion_code_unavailable"?503:400,error.message);
   // An uncertain creation retains the durable attempt and idempotency key.
   // No unbound session URL is delivered, and no payment is initiated here.
   return answer(503,"live_checkout_unavailable");
