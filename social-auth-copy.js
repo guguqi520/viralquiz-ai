@@ -51,9 +51,11 @@
    'Ce mode de connexion est associé à un autre compte. Connectez-vous à ce compte ou contactez l’assistance.'
   ]
  };
- const catalog=Object.freeze(Object.fromEntries(locales.map((locale,index)=>[
+ let catalog=Object.freeze(Object.fromEntries(locales.map((locale,index)=>[
   locale,Object.freeze(Object.fromEntries(Object.entries(entries).map(([key,values])=>[key,values[index]])))
  ])));
+ const localeExtras=root.VQNewLocales||(typeof module!=="undefined"&&module.exports?require("./i18n-new-locales.js"):null);
+ catalog=localeExtras?.extend("socialAuth",catalog)||catalog;
  root.VQLocale?.register('socialAuth',catalog);
  root.VQSocialAuthCopy=catalog;
  if(typeof module!=='undefined'&&module.exports)module.exports=catalog;

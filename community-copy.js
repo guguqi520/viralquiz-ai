@@ -1,7 +1,7 @@
 (function (root) {
   'use strict';
 
-  const catalog = {
+  let catalog = {
     en: {
       title: 'The ViralQuiz community',
       eyebrow: 'PLAY. LEARN. CONNECT.',
@@ -130,6 +130,8 @@
     }
   };
 
+ const localeExtras=root.VQNewLocales||(typeof module!=="undefined"&&module.exports?require("./i18n-new-locales.js"):null);
+ catalog=localeExtras?.extend("community",catalog)||catalog;
   for (const copy of Object.values(catalog)) Object.freeze(copy);
   root.VQCommunityCopy = Object.freeze(catalog);
   if (typeof module !== 'undefined' && module.exports) module.exports = catalog;

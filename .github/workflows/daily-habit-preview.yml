@@ -1,9 +1,14 @@
-name: Daily habit design preview
+name: Daily habit service and interface verification
 
 on:
   pull_request:
     paths:
-      - 'daily-habit-rules.js'
+      - 'daily-habit*'
+      - 'daily-journey.html'
+      - 'free-question-history.js'
+      - 'free-exhaustion-copy.js'
+      - 'supabase/functions/daily-habit/**'
+      - 'supabase/migrations/*daily_habit*'
       - 'design/daily-habit-preview.html'
       - 'tests/daily_habit*'
       - '.github/workflows/daily-habit-preview.yml'
@@ -25,7 +30,7 @@ jobs:
         with:
           node-version: '24'
       - name: Check daily boundaries and canonical question exclusions
-        run: node --test tests/daily_habit_rules_test.cjs
+        run: node --test tests/daily_habit_rules_test.cjs tests/daily_habit_client_test.cjs
       - name: Install the pinned browser test runtime
         env:
           PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/vq-habit-browsers
@@ -36,7 +41,9 @@ jobs:
         env:
           PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/vq-habit-browsers
           VQ_HABIT_TEST_OUTPUT: ${{ runner.temp }}/vq-habit-artifacts
-        run: NODE_PATH="$RUNNER_TEMP/vq-habit-browser/node_modules" node tests/daily_habit_preview_browser_test.cjs
+        run: |
+          NODE_PATH="$RUNNER_TEMP/vq-habit-browser/node_modules" node tests/daily_habit_preview_browser_test.cjs
+          NODE_PATH="$RUNNER_TEMP/vq-habit-browser/node_modules" node tests/daily_habit_journey_browser_test.cjs
       - name: Save design preview evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

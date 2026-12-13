@@ -69,7 +69,9 @@
   moreGames:['Other puzzles','其他谜题','Otros retos','Outros desafios','ほかのパズル','Andere Rätsel','Autres défis'],
   accountUnavailable:['The sign-in check is unavailable. Return home and try again.','登录检查暂不可用，请返回首页后重试。','No se puede comprobar tu sesión. Vuelve al inicio e inténtalo de nuevo.','Não foi possível verificar sua sessão. Volte ao início e tente novamente.','ログイン状態を確認できません。ホームに戻り、もう一度お試しください。','Die Anmeldung lässt sich gerade nicht prüfen. Gehe zur Startseite und versuche es erneut.','Impossible de vérifier la connexion. Revenez à l’accueil et réessayez.']
  };
- const catalog=Object.fromEntries(languages.map((locale,i)=>[locale,Object.freeze(Object.fromEntries(Object.entries(phrases).map(([key,values])=>[key,values[i]])))]));
+ let catalog=Object.fromEntries(languages.map((locale,i)=>[locale,Object.freeze(Object.fromEntries(Object.entries(phrases).map(([key,values])=>[key,values[i]])))]));
+ const localeExtras=root.VQNewLocales||(typeof module!=="undefined"&&module.exports?require("./i18n-new-locales.js"):null);
+ catalog=localeExtras?.extend("puzzleLab",catalog)||catalog;
  Object.freeze(catalog);
  root.VQPuzzleLabCopy=catalog;
  if(root.VQLocale)root.VQLocale.register('puzzleLab',catalog);

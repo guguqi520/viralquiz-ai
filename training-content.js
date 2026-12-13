@@ -1,12 +1,13 @@
 /* Original, public teaching examples. Premium practice questions stay server-side. */
 (function (root, factory) {
   'use strict';
-  const api = factory();
+  const api = factory(root);
   if (typeof module === 'object' && module.exports) module.exports = api;
   if (root) root.VQTrainingContent = api;
-}(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+}(typeof globalThis !== 'undefined' ? globalThis : this, function (root) {
   'use strict';
-  const locales = ['en', 'zh-CN', 'es', 'pt-BR', 'ja', 'de', 'fr'];
+  const extra=root?.VQNewLocaleContent||(typeof module!=="undefined"&&module.exports?require("./localized-content-new-locales.js"):null);
+  const locales = ['en', 'zh-CN', 'es', 'pt-BR', 'ja', 'de', 'fr',...Object.keys(extra?.training||{})];
   function copy(title, method, example, steps, question, options, correctIndex, explanation, commonMistake, takeaway) {
     return { title, method, example, steps, demo: { question, options, correctIndex, explanation }, commonMistake, takeaway };
   }
@@ -263,26 +264,31 @@
     { id: 'words-quantifiers', trackId: 'words', sequence: 2, lessonId: 'words-qualifiers', prerequisiteUnitIds: ['words-relations'], practiceLocales: ['en', 'zh-CN'] },
     { id: 'words-conditionals', trackId: 'words', sequence: 3, lessonId: 'words-conditionals', prerequisiteUnitIds: ['words-quantifiers'], practiceLocales: ['en', 'zh-CN'] }
   ];
+  for(const [locale,row]of Object.entries(extra?.training||{})){
+    for(const track of tracks)track.copy[locale]=row.tracks[track.id];
+    for(const lesson of lessons)lesson.copy[locale]=row.lessons[lesson.id];
+  }
   function resolveLocale(locale) {
     const key = String(locale || 'en').replace(/_/g, '-').toLowerCase();
-    if (key === 'zh' || key === 'zh-cn' || key === 'zh-hans' || key.startsWith('zh-')) return 'zh-CN';
+    if(key==='zh'||key.startsWith('zh-')){const parts=key.split('-');const traditional=parts.includes('hant')||(!parts.includes('hans')&&parts.some(part=>['tw','hk','mo'].includes(part)));return traditional?(locales.includes('zh-TW')?'zh-TW':null):'zh-CN';}
     if (key === 'pt' || key === 'pt-br' || key.startsWith('pt-')) return 'pt-BR';
     const base = key.split('-')[0];
-    return locales.includes(base) ? base : 'en';
+    return locales.includes(base)?base:['id','ko'].includes(base)?null:'en';
   }
   function localizeTrack(track, locale) {
     if (!track) return null;
-    const c = track.copy[resolveLocale(locale)];
+    const c = track.copy[resolveLocale(locale)];if(!c)return null;
     return { id: track.id, title: c[0], description: c[1], lessonIds: track.lessonIds.slice() };
   }
   function localizeLesson(lesson, locale) {
     if (!lesson) return null;
-    const c = lesson.copy[resolveLocale(locale)];
+    const c = lesson.copy[resolveLocale(locale)];if(!c)return null;
     return { id: lesson.id, trackId: lesson.trackId, level: lesson.level, publicPreview: true, title: c.title, method: c.method, example: c.example, steps: c.steps.slice(), demo: { question: c.demo.question, options: c.demo.options.slice(), correctIndex: c.demo.correctIndex, explanation: c.demo.explanation }, commonMistake: c.commonMistake, takeaway: c.takeaway };
   }
   function localizeUnit(unit, locale) {
     if (!unit) return null;
     const lesson = localizeLesson(lessons.find(item => item.id === unit.lessonId), locale);
+    if(!lesson)return null;
     return { id: unit.id, trackId: unit.trackId, sequence: unit.sequence, lessonId: unit.lessonId, prerequisiteUnitIds: unit.prerequisiteUnitIds.slice(), practiceLocales: unit.practiceLocales.slice(), title: lesson.title, description: lesson.method };
   }
   function deepFreeze(value) {
@@ -294,11 +300,11 @@
   }
   const api = {
     version: '3.0.0', defaultLocale: 'en', locales, tracks, lessons, units, resolveLocale,
-    getTracks: locale => tracks.map(track => localizeTrack(track, locale)),
+    getTracks: locale => tracks.map(track => localizeTrack(track, locale)).filter(Boolean),
     getTrack: (id, locale) => localizeTrack(tracks.find(track => track.id === id), locale),
-    getLessons: (trackId, locale) => lessons.filter(lesson => lesson.trackId === trackId).map(lesson => localizeLesson(lesson, locale)),
+    getLessons: (trackId, locale) => lessons.filter(lesson => lesson.trackId === trackId).map(lesson => localizeLesson(lesson, locale)).filter(Boolean),
     getLesson: (id, locale) => localizeLesson(lessons.find(lesson => lesson.id === id), locale),
-    getUnits: (trackId, locale) => units.filter(unit => unit.trackId === trackId).map(unit => localizeUnit(unit, locale)),
+    getUnits: (trackId, locale) => units.filter(unit => unit.trackId === trackId).map(unit => localizeUnit(unit, locale)).filter(Boolean),
     getUnit: (id, locale) => localizeUnit(units.find(unit => unit.id === id), locale)
   };
   return deepFreeze(api);

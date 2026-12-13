@@ -1,0 +1,754 @@
+{
+  "locale": "id",
+  "source_sha256": "5d2c16398ae2bafde65189ecd2ec0086d2cc7500ff1493461064786ef8a5bd25",
+  "free": {
+    "templates": {
+      "groups": "Ada {a} kantong, masing-masing berisi {b} kelereng. Berapa jumlah kelereng seluruhnya?",
+      "groupsE": "Kalikan banyak kantong dengan isi setiap kantong: {a} × {b} = {answer}.",
+      "remain": "Sebuah kotak berisi {a} token. Sebanyak {b} token diambil dan tidak ada yang ditambahkan. Berapa yang tersisa?",
+      "remainE": "Kurangi jumlah awal dengan jumlah yang diambil: {a} − {b} = {answer}.",
+      "share": "Sebanyak {a} keping dibagi sama rata kepada {b} orang tanpa sisa. Berapa keping yang diterima setiap orang?",
+      "shareE": "Bagi jumlah keping dengan banyak orang: {a} ÷ {b} = {answer}.",
+      "rectangle": "Dua sisi yang bersebelahan pada persegi panjang memiliki panjang {a} cm dan {b} cm. Berapa kelilingnya dalam cm?",
+      "rectangleE": "Setiap panjang sisi muncul dua kali: 2 × ({a} + {b}) = {answer}.",
+      "mean": "Berapa rata-rata aritmetika dari {a}, {b}, dan {c}?",
+      "meanE": "Jumlahkan ketiga bilangan, lalu bagi dengan 3: ({a} + {b} + {c}) ÷ 3 = {answer}.",
+      "discount": "Harga awal sebuah barang adalah {a} token. Setelah diskon 10%, berapa harganya dalam token?",
+      "discountE": "Diskonnya {discount} token. Kurangi harga awal: {a} − {discount} = {answer}.",
+      "reverse": "Sebuah bilangan dikalikan {a}, lalu ditambah {b}. Hasilnya {total}. Berapa bilangan awalnya?",
+      "reverseE": "Balik urutan operasinya: kurangi dahulu, lalu bagi. ({total} − {b}) ÷ {a} = {answer}.",
+      "time": "Pengatur waktu dimulai pukul {start} dan berjalan selama {minutes} menit. Pukul berapa selesai? Gunakan format 24 jam.",
+      "timeE": "Tambahkan {minutes} menit ke {start}. Setiap 60 menit menjadi 1 jam, sehingga hasilnya {answer}.",
+      "pigeon": "Sebuah kantong berisi manik-manik dalam {a} warna, masing-masing sebanyak {b} butir. Tanpa melihat, paling sedikit berapa butir harus diambil agar pasti ada dua yang sewarna?",
+      "pigeonE": "Sebanyak {a} butir pertama bisa berbeda warna semua. Satu butir berikutnya pasti mengulang warna: {a} + 1 = {answer}.",
+      "coins": "Kamu memiliki {a} koin yang masing-masing bernilai 1 atau 2 token. Nilai totalnya {total} token. Berapa koin yang bernilai 2 token?",
+      "coinsE": "Jika semua bernilai 1, totalnya {a}. Setiap koin bernilai 2 menambah 1 lagi: {total} − {a} = {answer}.",
+      "age": "A sekarang berusia {a} tahun dan B {b} tahun. Dalam {years} tahun, berapa tahun selisih usia B dan A?",
+      "ageE": "Usia keduanya bertambah sama banyak, jadi selisihnya tetap: {b} − {a} = {answer}.",
+      "overlap": "Dalam kelompok berisi {total} orang, semuanya menyukai teh, kopi, atau keduanya. Sebanyak {a} orang menyukai teh dan {b} menyukai kopi. Berapa yang menyukai keduanya?",
+      "overlapE": "Orang yang menyukai keduanya terhitung dua kali saat kedua kelompok dijumlahkan. Kurangi jumlah orang seluruhnya: {a} + {b} − {total} = {answer}.",
+      "toggle": "Lampu mula-mula mati. Setiap tombol ditekan, keadaan lampu berganti antara mati dan menyala. Dalam {a} kali penekanan, berapa kali lampu berubah dari mati menjadi menyala?",
+      "toggleE": "Lampu berubah dari mati menjadi menyala pada penekanan ke-1, ke-3, ke-5, dan seterusnya. Ada {answer} penekanan bernomor ganjil.",
+      "inclusive": "Hitung bilangan bulat dari {a} sampai {b}, termasuk kedua ujungnya. Ada berapa bilangan?",
+      "inclusiveE": "Kurangi bilangan terakhir dengan yang pertama, lalu tambahkan 1: {b} − {a} + 1 = {answer}.",
+      "balance": "Sebanyak {a} balok bermassa sama menyeimbangkan anak timbangan bermassa {total} gram. Berapa gram massa setiap balok?",
+      "balanceE": "Massa total balok adalah {total} gram. Bagi dengan banyak balok: {total} ÷ {a} = {answer}.",
+      "step": "Aturannya: tambahkan {step} setiap kali. Lanjutkan deret ini: {sequence}, ?",
+      "stepE": "Tambahkan {step} ke bilangan terakhir: {last} + {step} = {answer}.",
+      "multiply": "Setiap bilangan dikalikan {factor} untuk mendapatkan bilangan berikutnya. Apa kelanjutannya: {sequence}, ?",
+      "multiplyE": "Kalikan sekali lagi dengan faktor yang ditentukan: {last} × {factor} = {answer}.",
+      "alternate": "Tambahkan +{a} dan +{b} secara bergantian, dimulai dengan +{a}. Apa kelanjutan deret ini: {sequence}, ?",
+      "alternateE": "Empat penambahan sudah membentuk dua putaran. Berikutnya tambahkan {a}: {last} + {a} = {answer}.",
+      "symbols": "Kelompok tiga simbol ini berulang tanpa mengubah urutan: {block}. Simbol apa yang muncul setelah {sequence}?",
+      "symbolsE": "Setelah dua kelompok lengkap, urutan dimulai lagi dari simbol pertama, yaitu {answer}.",
+      "machine": "Sebuah mesin menggandakan bilangan masukan, lalu menambahkan {b}. Berapa keluarannya jika masukannya {a}?",
+      "machineE": "Lakukan kedua operasi secara berurutan: 2 × {a} + {b} = {answer}.",
+      "reverseSymbols": "Balik seluruh urutan simbol ini: {sequence}. Pilihan mana yang benar?",
+      "reverseSymbolsE": "Gunakan semua simbol, mulai dari yang terakhir hingga yang pertama: {answer}.",
+      "stars": "Pilihan mana yang berisi tepat {a} bintang? Hitung simbolnya, jangan hanya membandingkan panjang baris.",
+      "starsE": "Hitung bintang dalam {answer} satu per satu. Jumlahnya tepat {a}.",
+      "antonym": "Kata mana yang berlawanan makna dengan “{word}”?",
+      "antonymE": "“{answer}” berlawanan makna dengan “{word}”.",
+      "wordLength": "Kata mana yang terdiri dari tepat {a} huruf?",
+      "wordLengthE": "Hitung huruf dalam “{answer}”: {spelled}. Jumlahnya {a} huruf.",
+      "categoryWord": "Pilihan mana yang termasuk kelompok “{group}”?",
+      "categoryWordE": "“{answer}” termasuk kelompok “{group}”; pilihan lainnya tidak.",
+      "inspect": "Baca aturan yang diberikan dengan teliti, lalu periksa langkah demi langkah."
+    },
+    "facts": {
+      "planet-order": [
+        "Planet apa yang berada di urutan ketiga dari Matahari?",
+        [
+          "Bumi",
+          "Merkurius",
+          "Venus",
+          "Mars"
+        ],
+        "Urutan awalnya adalah Merkurius, Venus, Bumi, lalu Mars."
+      ],
+      "sun-class": [
+        "Matahari termasuk jenis benda langit apa?",
+        [
+          "Bintang",
+          "Planet",
+          "Satelit alami",
+          "Komet"
+        ],
+        "Matahari adalah bintang yang menghasilkan energi melalui fusi nuklir."
+      ],
+      "moon-light": [
+        "Mengapa Bulan tampak terang saat terlihat pada malam hari?",
+        [
+          "Memantulkan cahaya Matahari",
+          "Terbakar seperti api",
+          "Merupakan lampu",
+          "Membuat cahaya Matahari sendiri"
+        ],
+        "Bulan memantulkan cahaya dari Matahari ke arah Bumi."
+      ],
+      "ice-state": [
+        "Apa wujud sepotong es?",
+        [
+          "Padat",
+          "Cair",
+          "Gas",
+          "Plasma"
+        ],
+        "Es adalah air dalam wujud padat."
+      ],
+      "evaporation": [
+        "Saat menguap, zat cair berubah menjadi wujud apa?",
+        [
+          "Gas",
+          "Padat",
+          "Cairan yang lebih besar",
+          "Logam"
+        ],
+        "Penguapan mengubah zat cair menjadi gas pada permukaannya."
+      ],
+      "condensation": [
+        "Uap air mendingin dan membentuk tetesan air. Apa nama perubahan ini?",
+        [
+          "Pengembunan",
+          "Peleburan",
+          "Pembekuan",
+          "Penguapan"
+        ],
+        "Pengembunan adalah perubahan gas menjadi cair."
+      ],
+      "magnet": [
+        "Benda mana yang tertarik kuat oleh magnet biasa?",
+        [
+          "Paku besi",
+          "Sendok kayu",
+          "Selembar kertas",
+          "Penggaris plastik"
+        ],
+        "Besi bersifat feromagnetik sehingga tertarik kuat oleh magnet biasa."
+      ],
+      "transparent": [
+        "Bahan mana yang biasanya memungkinkan kita melihat benda di baliknya dengan jelas?",
+        [
+          "Kaca bening",
+          "Batu bata",
+          "Papan kayu",
+          "Karton tebal"
+        ],
+        "Kaca bening meneruskan cahaya dengan sedikit hamburan sehingga benda di baliknya terlihat jelas."
+      ],
+      "thermometer": [
+        "Alat mana yang mengukur suhu?",
+        [
+          "Termometer",
+          "Penggaris",
+          "Stopwatch",
+          "Neraca"
+        ],
+        "Termometer mengukur suhu. Alat lainnya mengukur panjang, waktu, atau massa."
+      ],
+      "insect-legs": [
+        "Berapa jumlah kaki serangga dewasa pada umumnya?",
+        [
+          "6",
+          "4",
+          "8",
+          "10"
+        ],
+        "Serangga dewasa memiliki tiga pasang kaki, yaitu enam kaki."
+      ],
+      "spider-legs": [
+        "Berapa jumlah kaki laba-laba dewasa pada umumnya?",
+        [
+          "8",
+          "4",
+          "6",
+          "10"
+        ],
+        "Laba-laba memiliki empat pasang kaki, yaitu delapan kaki."
+      ],
+      "minute-seconds": [
+        "Berapa detik dalam satu menit?",
+        [
+          "60",
+          "10",
+          "100",
+          "30"
+        ],
+        "Satu menit sama dengan enam puluh detik."
+      ],
+      "kilogram": [
+        "Satu kilogram sama dengan berapa gram?",
+        [
+          "1000",
+          "100",
+          "10",
+          "10000"
+        ],
+        "Awalan kilo berarti seribu, jadi satu kilogram sama dengan seribu gram."
+      ],
+      "metre": [
+        "Satu meter sama dengan berapa sentimeter?",
+        [
+          "100",
+          "10",
+          "1000",
+          "60"
+        ],
+        "Satu sentimeter adalah seperseratus meter, jadi satu meter sama dengan seratus sentimeter."
+      ],
+      "photosynthesis": [
+        "Apa sumber energi untuk fotosintesis tumbuhan hijau?",
+        [
+          "Cahaya",
+          "Tanah saja",
+          "Angin",
+          "Suara"
+        ],
+        "Fotosintesis menggunakan energi cahaya untuk membuat gula dari air dan karbon dioksida."
+      ],
+      "conductor": [
+        "Bahan mana yang sering digunakan di dalam kabel karena menghantarkan listrik dengan baik?",
+        [
+          "Tembaga",
+          "Karet",
+          "Kayu kering",
+          "Plastik"
+        ],
+        "Tembaga menghantarkan listrik dengan baik. Pilihan lainnya biasanya digunakan sebagai bahan isolator."
+      ],
+      "day-night": [
+        "Apa penyebab utama siang dan malam di Bumi?",
+        [
+          "Bumi berputar pada porosnya",
+          "Bulan menutupi Matahari setiap hari",
+          "Matahari padam",
+          "Awan menghalangi semua sinar Matahari"
+        ],
+        "Rotasi Bumi membuat suatu tempat bergantian menghadap dan membelakangi Matahari."
+      ],
+      "year-orbit": [
+        "Satu tahun di Bumi kira-kira sama dengan waktu untuk gerakan apa?",
+        [
+          "Bumi mengelilingi Matahari sekali",
+          "Bumi berputar sekali pada porosnya",
+          "Bulan berputar sekali pada porosnya",
+          "Awan melintasi langit"
+        ],
+        "Bumi membutuhkan sekitar satu tahun untuk mengelilingi Matahari sekali."
+      ],
+      "wind": [
+        "Apa itu angin?",
+        [
+          "Udara yang bergerak",
+          "Batu yang jatuh",
+          "Lava yang mengalir",
+          "Cahaya Matahari"
+        ],
+        "Angin adalah udara yang bergerak dari satu tempat ke tempat lain."
+      ],
+      "boiling": [
+        "Pada tekanan atmosfer standar, berapa suhu didih air murni?",
+        [
+          "100 °C",
+          "0 °C",
+          "25 °C",
+          "50 °C"
+        ],
+        "Air murni mendidih sekitar 100 °C pada tekanan atmosfer standar. Perubahan tekanan dapat mengubah suhu ini."
+      ]
+    },
+    "antonyms": [
+      "panas|dingin|hangat|terang|cepat",
+      "penuh|kosong|berat|tenang|lebar",
+      "awal|akhir|keras|dalam|terang",
+      "atas|bawah|samping|dekat|dalam",
+      "terbuka|tertutup|datar|merah|bulat",
+      "sebelum|sesudah|atas|dekat|dalam",
+      "berat|ringan|panjang|nyaring|bulat",
+      "lebar|sempit|lembut|biru|awal",
+      "lambat|cepat|tipis|dingin|gelap",
+      "basah|kering|hangat|nyaring|dalam"
+    ],
+    "lengthWords": [
+      "air",
+      "batu",
+      "bunga",
+      "langit"
+    ],
+    "semanticWords": [
+      "buah-buahan|apel|kursi|biru|musim dingin",
+      "hewan|anjing|palu|merah|persegi",
+      "warna|biru|burung|piano|bus",
+      "alat musik|piano|apel|timur|empat",
+      "kendaraan|bus|bunga|merah muda|lingkaran",
+      "bangun geometri|segitiga|air|kucing|hijau"
+    ]
+  },
+  "training": {
+    "tracks": {
+      "logic": [
+        "Penalaran logis",
+        "Ubah petunjuk menjadi syarat, lalu periksa kesimpulan yang pasti benar."
+      ],
+      "numbers": [
+        "Penalaran angka",
+        "Latih cara praktis memecah perhitungan dan mengenali siklus berulang."
+      ],
+      "patterns": [
+        "Mengenali pola",
+        "Periksa selisih antarangka dan pisahkan deret yang muncul bergantian."
+      ],
+      "probability": [
+        "Menilai peluang",
+        "Hitung hasil yang sama mungkin dan gunakan kejadian komplemen."
+      ],
+      "planning": [
+        "Strategi perencanaan",
+        "Bandingkan rencana secara utuh dan bangun jawaban dari masalah yang lebih kecil."
+      ],
+      "words": [
+        "Penalaran bahasa",
+        "Kenali hubungan antarkata dan pahami kata pembatas dengan teliti."
+      ]
+    },
+    "lessons": {
+      "logic-order": {
+        "title": "Hubungkan petunjuk urutan",
+        "method": "Gambarkan setiap petunjuk “sebelum” sebagai panah, lalu sambungkan panah-panahnya.",
+        "example": "A berada sebelum B, dan B sebelum C.",
+        "steps": [
+          "Tulis A → B.",
+          "Tambahkan B → C sehingga menjadi A → B → C.",
+          "Periksa kedua petunjuk: urutannya A, B, C."
+        ],
+        "demo": {
+          "question": "D berada sebelum E, dan F sebelum D. Urutan mana yang memenuhi syarat?",
+          "options": [
+            "F, D, E",
+            "D, F, E",
+            "E, D, F",
+            "F, E, D"
+          ],
+          "correctIndex": 0,
+          "explanation": "F harus sebelum D, dan D sebelum E. Jadi urutannya F → D → E."
+        },
+        "commonMistake": "“Sebelum” tidak selalu berarti “tepat sebelum”.",
+        "takeaway": "Urutan yang benar harus memenuhi setiap petunjuk."
+      },
+      "logic-exclusion": {
+        "title": "Singkirkan pilihan dan teruskan syarat",
+        "method": "Daftarkan kemungkinan di setiap tempat. Coret yang dilarang. Jika setiap pilihan hanya boleh dipakai sekali, hapus pilihan yang sudah pasti dari tempat lainnya.",
+        "example": "Baki A, B, C masing-masing berisi satu buah: apel, pir, atau plum, tanpa pengulangan. A berisi apel. B tidak berisi pir.",
+        "steps": [
+          "A = apel, sehingga B dan C hanya mungkin berisi pir atau plum.",
+          "B tidak boleh berisi pir, jadi B = plum.",
+          "Hapus plum dari kemungkinan C: C = pir. Periksa seluruh susunannya."
+        ],
+        "demo": {
+          "question": "Baki P, Q, R masing-masing berisi satu buah: apel, pir, atau plum, tanpa pengulangan. P berisi pir. R tidak berisi plum. Apa isi Q?",
+          "options": [
+            "Apel",
+            "Pir",
+            "Plum",
+            "Tidak dapat ditentukan"
+          ],
+          "correctIndex": 2,
+          "explanation": "Pir sudah dipakai oleh P. R tidak bisa berisi pir atau plum, jadi R berisi apel. Q berisi buah yang tersisa, yaitu plum."
+        },
+        "commonMistake": "Jika dua tempat masih memiliki dua kemungkinan yang sama, jangan menebak pembagiannya.",
+        "takeaway": "Setiap kali satu pilihan pasti, periksa apa yang bisa disingkirkan di tempat lain."
+      },
+      "logic-case-table": {
+        "title": "Daftarkan semua kemungkinan kecil",
+        "method": "Tuliskan semua kombinasi, coret yang melanggar syarat, lalu periksa kesimpulan pada setiap kemungkinan yang tersisa.",
+        "example": "Lampu A dan B masing-masing hanya dapat menyala atau mati. Jika A menyala, B harus menyala. Diketahui B mati. Keadaan apa yang masih mungkin?",
+        "steps": [
+          "Daftarkan (A, B): (mati, mati), (mati, menyala), (menyala, mati), (menyala, menyala).",
+          "Aturan melarang (menyala, mati). Pengamatan bahwa B mati menyingkirkan dua keadaan dengan B menyala.",
+          "Hanya (mati, mati) yang tersisa dan memenuhi kedua syarat."
+        ],
+        "demo": {
+          "question": "Lampu merah dan biru masing-masing hanya dapat menyala atau mati. Jika merah menyala, biru harus menyala. Setidaknya satu lampu menyala. Apa yang pasti benar?",
+          "options": [
+            "Merah menyala",
+            "Merah mati",
+            "Biru mati",
+            "Biru menyala"
+          ],
+          "correctIndex": 3,
+          "explanation": "Keduanya mati melanggar syarat “setidaknya satu”. Merah menyala dan biru mati melanggar aturan. Tersisa merah mati–biru menyala atau keduanya menyala. Biru menyala dalam kedua keadaan."
+        },
+        "commonMistake": "Menemukan satu kemungkinan belum membuktikan bahwa kesimpulan pasti benar. Periksa semua yang tersisa.",
+        "takeaway": "Kesimpulan yang pasti harus berlaku dalam setiap keadaan yang diizinkan."
+      },
+      "logic-contradiction": {
+        "title": "Gunakan pernyataan yang berlawanan",
+        "method": "Sakelar hanya memiliki dua keadaan: menyala atau mati. Tepat satu dari dua pernyataan yang berlawanan ini benar.",
+        "example": "Tepat satu pernyataan berikut benar: “A menyala”, “B menyala”, “A mati”.",
+        "steps": [
+          "“A menyala” dan “A mati” saling berlawanan.",
+          "Tepat satu dari keduanya benar, sehingga jatah satu pernyataan benar sudah terpakai.",
+          "“B menyala” harus salah, jadi B mati."
+        ],
+        "demo": {
+          "question": "Tepat dua pernyataan berikut benar: “X menyala”, “Y menyala”, “X mati”. Apa yang pasti benar?",
+          "options": [
+            "X menyala",
+            "X mati",
+            "Y mati",
+            "Y menyala"
+          ],
+          "correctIndex": 3,
+          "explanation": "Pernyataan yang berlawanan tentang X memberikan satu kebenaran. Y harus memberikan kebenaran kedua, jadi Y menyala."
+        },
+        "commonMistake": "Jangan menetapkan keadaan X jika informasinya belum cukup.",
+        "takeaway": "Hitung dahulu jumlah kebenaran yang pasti berasal dari pernyataan berlawanan."
+      },
+      "numbers-split": {
+        "title": "Pecah bilangan kedua",
+        "method": "Pisahkan bilangan menjadi puluhan dan satuan, lalu jumlahkan bertahap. Untuk pengurangan, kurangi setiap bagian. Untuk perkalian, kalikan setiap bagian dengan faktor yang sama sebelum menjumlahkannya.",
+        "example": "Hitung 48 + 27.",
+        "steps": [
+          "Pisahkan 27 menjadi 20 + 7.",
+          "48 + 20 = 68.",
+          "68 + 7 = 75."
+        ],
+        "demo": {
+          "question": "Gunakan cara yang sama: 59 + 26 = ?",
+          "options": [
+            "75",
+            "85",
+            "95",
+            "86"
+          ],
+          "correctIndex": 1,
+          "explanation": "59 + 20 = 79, kemudian 79 + 6 = 85."
+        },
+        "commonMistake": "Jangan lupa membawa satu puluhan jika jumlah satuan mencapai sepuluh.",
+        "takeaway": "Pecah perhitungan yang sulit menjadi langkah kecil yang dapat diandalkan."
+      },
+      "numbers-compensation": {
+        "title": "Bulatkan dahulu, lalu sesuaikan",
+        "method": "Ganti salah satu bilangan dengan bilangan terdekat yang mudah dihitung. Setelah menghitung, batalkan pengaruh perubahan itu. Perhatikan apakah hasilnya menjadi terlalu besar atau terlalu kecil.",
+        "example": "Hitung 199 + 46.",
+        "steps": [
+          "Ganti 199 dengan 200. Ini menambahkan 1 terlalu banyak.",
+          "200 + 46 = 246.",
+          "Kurangi kelebihan 1: 246 − 1 = 245."
+        ],
+        "demo": {
+          "question": "Gunakan cara penyesuaian untuk menghitung 302 − 98.",
+          "options": [
+            "200",
+            "202",
+            "204",
+            "206"
+          ],
+          "correctIndex": 2,
+          "explanation": "302 − 100 = 202. Kita mengurangi 2 terlalu banyak, jadi tambahkan kembali: 202 + 2 = 204."
+        },
+        "commonMistake": "Arah penyesuaian bergantung pada perubahan yang dibuat. Jika terlalu banyak mengurangi, tambahkan kembali.",
+        "takeaway": "Batalkan pengaruh pembulatan agar perhitungan mudah tetap tepat."
+      },
+      "numbers-cycle": {
+        "title": "Tentukan posisi dengan sisa bagi",
+        "method": "Abaikan siklus lengkap, lalu tentukan posisi sisanya. Nomor posisi dimulai dari 1. Untuk perpindahan, pastikan titik awal dan arah; titik awal bukan satu langkah.",
+        "example": "A, B, C, D berulang. Huruf apa yang berada pada posisi ke-14?",
+        "steps": [
+          "Satu siklus berisi 4 huruf.",
+          "14 = 3 × 4 + 2: tiga siklus lengkap, lalu dua posisi.",
+          "Huruf kedua dalam siklus adalah B."
+        ],
+        "demo": {
+          "question": "Dalam siklus yang sama, apa huruf pada posisi ke-19?",
+          "options": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "correctIndex": 2,
+          "explanation": "19 = 4 × 4 + 3. Ambil huruf ketiga, yaitu C."
+        },
+        "commonMistake": "Sisa 0 berarti posisi terakhir dalam siklus, bukan yang pertama.",
+        "takeaway": "Menghapus siklus lengkap tidak mengubah pola pada bagian yang tersisa."
+      },
+      "patterns-gaps": {
+        "title": "Periksa selisih antarangka",
+        "method": "Kurangi setiap bilangan dengan bilangan sebelumnya, lalu periksa apakah selisihnya mengikuti aturan yang diberikan.",
+        "example": "Lanjutkan 4, 9, 16, 25 dengan aturan “selisih ganjil bertambah 2 setiap kali”.",
+        "steps": [
+          "Selisihnya adalah 5, 7, 9.",
+          "Selisih berikutnya adalah 11.",
+          "25 + 11 = 36."
+        ],
+        "demo": {
+          "question": "Dengan aturan selisih yang sama, lanjutkan 3, 8, 15, 24.",
+          "options": [
+            "33",
+            "34",
+            "36",
+            "35"
+          ],
+          "correctIndex": 3,
+          "explanation": "Selisihnya 5, 7, 9, lalu 11. Jadi 24 + 11 = 35."
+        },
+        "commonMistake": "Jika selisih terus berubah, jangan langsung mengulang selisih terakhir.",
+        "takeaway": "Periksa aturan yang diajukan terhadap semua perubahan antarangka."
+      },
+      "patterns-alternate": {
+        "title": "Pisahkan dua deret bergantian",
+        "method": "Jika dua deret aritmetika diselingkan, baca posisi ganjil dan genap secara terpisah.",
+        "example": "Lanjutkan 2, 10, 4, 20, 6, 30. Masing-masing deret yang diselingkan naik dengan selisih tetap.",
+        "steps": [
+          "Posisi ganjil: 2, 4, 6, bertambah 2.",
+          "Posisi genap: 10, 20, 30, bertambah 10.",
+          "Berikutnya posisi ganjil, jadi jawabannya 8."
+        ],
+        "demo": {
+          "question": "Lanjutkan 3, 12, 6, 24, 9, 36. Masing-masing dari dua deret yang diselingkan naik dengan selisih tetap.",
+          "options": [
+            "12",
+            "18",
+            "39",
+            "48"
+          ],
+          "correctIndex": 0,
+          "explanation": "Posisi ganjil membentuk 3, 6, 9, 12. Bilangan berikutnya berasal dari deret ini."
+        },
+        "commonMistake": "Jangan memakai aturan posisi genap pada posisi ganjil.",
+        "takeaway": "Tentukan dahulu deret mana yang memiliki posisi kosong tersebut."
+      },
+      "probability-outcomes": {
+        "title": "Hitung hasil yang sama mungkin",
+        "method": "Jika semua hasil sama mungkin, peluang adalah jumlah hasil yang memenuhi syarat dibagi jumlah seluruh hasil.",
+        "example": "Dua koin adil dilempar secara independen. Berapa peluang muncul tepat satu sisi kepala?",
+        "steps": [
+          "Daftarkan kepala–kepala, kepala–ekor, ekor–kepala, ekor–ekor.",
+          "Kepala–ekor dan ekor–kepala masing-masing memiliki satu kepala.",
+          "2 hasil yang sesuai ÷ 4 hasil = 1/2."
+        ],
+        "demo": {
+          "question": "Dua dadu adil bersisi enam dilempar secara independen. Berapa peluang jumlah angkanya 3?",
+          "options": [
+            "1/6",
+            "1/12",
+            "1/18",
+            "1/36"
+          ],
+          "correctIndex": 2,
+          "explanation": "Ada 6 × 6 = 36 hasil berurutan. Hanya (1, 2) dan (2, 1) yang sesuai, jadi 2/36 = 1/18."
+        },
+        "commonMistake": "Jumlah angka yang berbeda tidak sama mungkin. Hitung hasil dasar yang menyusunnya.",
+        "takeaway": "Pastikan semua hasil sama mungkin sebelum menghitung langsung."
+      },
+      "probability-complement": {
+        "title": "Hitung kejadian komplemennya",
+        "method": "Untuk “setidaknya satu”, sering kali lebih mudah menghitung “tidak ada”, lalu menguranginya dari 1.",
+        "example": "Dua koin adil dilempar secara independen. Cari peluang muncul setidaknya satu kepala.",
+        "steps": [
+          "Komplemennya adalah tidak ada kepala, yaitu kedua koin menunjukkan ekor.",
+          "Peluangnya 1/2 × 1/2 = 1/4.",
+          "Kurangi dari 1: 1 − 1/4 = 3/4."
+        ],
+        "demo": {
+          "question": "Tiga koin adil dilempar secara independen. Berapa peluang muncul setidaknya satu kepala?",
+          "options": [
+            "1/2",
+            "3/4",
+            "1/8",
+            "7/8"
+          ],
+          "correctIndex": 3,
+          "explanation": "Tidak ada kepala berarti ketiganya menunjukkan ekor. Peluangnya (1/2)³ = 1/8, jadi jawabannya 1 − 1/8 = 7/8."
+        },
+        "commonMistake": "“Setidaknya satu” mencakup dua atau tiga, bukan hanya tepat satu.",
+        "takeaway": "Peluang suatu kejadian dan komplemennya berjumlah 1."
+      },
+      "planning-routes": {
+        "title": "Bandingkan rute secara utuh",
+        "method": "Jumlahkan semua biaya pada suatu rute sebelum memilih. Langkah awal yang murah bisa diikuti langkah mahal.",
+        "example": "Hanya ada dua rute menuju tujuan: A → B → D berbiaya 2 lalu 9; A → C → D berbiaya 4 lalu 3.",
+        "steps": [
+          "Lewat B: 2 + 9 = 11.",
+          "Lewat C: 4 + 3 = 7.",
+          "Pilih lewat C karena biaya totalnya lebih rendah."
+        ],
+        "demo": {
+          "question": "Dua rute tersedia: lewat X berbiaya 1 lalu 8; lewat Y berbiaya 3 lalu 4. Mana yang lebih murah secara keseluruhan?",
+          "options": [
+            "Lewat X: 9",
+            "Lewat Y: 7",
+            "Keduanya 7",
+            "Informasi tidak cukup"
+          ],
+          "correctIndex": 1,
+          "explanation": "Totalnya 9 dan 7. Rute lewat Y lebih murah secara keseluruhan."
+        },
+        "commonMistake": "Jangan berhenti membandingkan setelah langkah pertama.",
+        "takeaway": "Optimalkan seluruh rencana, bukan hanya langkah berikutnya."
+      },
+      "planning-states": {
+        "title": "Bangun dari jumlah yang lebih kecil",
+        "method": "Coba setiap kemungkinan koin terakhir. Gunakan jawaban terbaik untuk jumlah uang yang tersisa.",
+        "example": "Koin bernilai 1, 3, dan 4 tersedia tanpa batas. Berapa koin paling sedikit untuk membuat jumlah 6?",
+        "steps": [
+          "Jumlah kecil: 2 memerlukan 2 koin, 3 memerlukan 1, dan 5 memerlukan 2.",
+          "Untuk membuat 6, koin terakhir 1, 3, atau 4 menghasilkan total 3, 2, atau 3 koin.",
+          "Paling sedikit 2 koin: 3 + 3."
+        ],
+        "demo": {
+          "question": "Dengan koin yang sama, berapa koin paling sedikit untuk membuat jumlah 8?",
+          "options": [
+            "4",
+            "3",
+            "2",
+            "8"
+          ],
+          "correctIndex": 2,
+          "explanation": "4 + 4 hanya memerlukan 2 koin. Tidak ada koin bernilai 8, jadi 1 koin tidak mungkin dan 2 adalah jumlah minimum."
+        },
+        "commonMistake": "Selalu mengambil koin terbesar lebih dahulu memberi 4 + 1 + 1 untuk jumlah 6, padahal itu bukan yang terbaik.",
+        "takeaway": "Simpan jawaban terbaik untuk jumlah kecil agar setiap pilihan terakhir dapat dibandingkan."
+      },
+      "words-analogy": {
+        "title": "Jelaskan hubungan antarkata",
+        "method": "Jelaskan hubungan pada pasangan pertama, lalu pertahankan hubungan dan arahnya.",
+        "example": "Penulis : buku :: komponis : ?",
+        "steps": [
+          "Penulis menciptakan buku: hubungan “pencipta → karya”.",
+          "Komponis menciptakan lagu.",
+          "Pilih lagu, bukan alat untuk memainkannya."
+        ],
+        "demo": {
+          "question": "Pematung : patung :: pembuat roti : ?",
+          "options": [
+            "Oven",
+            "Roti",
+            "Dapur",
+            "Resep"
+          ],
+          "correctIndex": 1,
+          "explanation": "Pematung membuat patung dan pembuat roti membuat roti. Keduanya menunjukkan “pembuat → karya atau produk”."
+        },
+        "commonMistake": "Alat atau tempat kerja yang berkaitan belum tentu memiliki hubungan yang sama.",
+        "takeaway": "Cocokkan hubungan antarkata, bukan hanya topik yang sama."
+      },
+      "words-qualifiers": {
+        "title": "“Semua” memiliki arah penalaran",
+        "method": "“Semua A adalah B” memastikan bahwa A memiliki sifat B. Ini tidak berarti semua B adalah A.",
+        "example": "Semua tiket dalam soal berwarna hijau. Sebuah kartu berwarna hijau. Apakah kartu itu pasti tiket?",
+        "steps": [
+          "Aturannya “tiket → hijau”.",
+          "Aturannya bukan “hijau → tiket”.",
+          "Kartu kosong berwarna hijau adalah contoh penyangkal, jadi jawabannya tidak harus."
+        ],
+        "demo": {
+          "question": "Semua lencana dalam soal berbentuk bulat. Benda ini adalah lencana. Apa yang pasti benar?",
+          "options": [
+            "Benda ini bulat",
+            "Semua benda bulat adalah lencana",
+            "Benda ini tidak bulat",
+            "Tidak ada lencana"
+          ],
+          "correctIndex": 0,
+          "explanation": "Terapkan langsung “lencana → bulat”. Aturan ini tidak menentukan jenis benda bulat lainnya."
+        },
+        "commonMistake": "Jangan diam-diam mengganti “semua” menjadi “hanya”.",
+        "takeaway": "Gunakan contoh penyangkal untuk memeriksa pembalikan yang tidak berdasar."
+      },
+      "patterns-rules": {
+        "title": "Uji setiap langkah",
+        "method": "Pilih hanya dari aturan yang diberikan. Terapkan setiap aturan pada semua pasangan angka berurutan, bukan hanya pasangan pertama.",
+        "example": "Untuk 4, 9, 19, 39, bandingkan: tambah 5; kali 2; kali 2 lalu tambah 1; kuadratkan.",
+        "steps": [
+          "Tambah 5 cocok untuk 4 → 9, tetapi langkah berikutnya menghasilkan 14, bukan 19.",
+          "Kali 2 lalu tambah 1 mengubah tiga masukan pertama menjadi 9, 19, 39.",
+          "Kali 2 saja dan kuadrat langsung gagal pada langkah pertama. Hanya satu aturan yang diberikan cocok untuk semua langkah."
+        ],
+        "demo": {
+          "question": "Aturan mana yang cocok untuk setiap langkah pada 2, 7, 22, 67?",
+          "options": [
+            "Tambah 5",
+            "Kali 3",
+            "Kali 3 lalu tambah 1",
+            "Kali 3 lalu kurang 1"
+          ],
+          "correctIndex": 2,
+          "explanation": "2×3+1=7, 7×3+1=22, dan 22×3+1=67. Tambah 5 hanya cocok pada langkah pertama. Dua aturan lain bahkan gagal pada langkah pertama."
+        },
+        "commonMistake": "Deret terbatas bisa cocok dengan banyak aturan buatan. Keunikan jawaban di sini hanya berlaku untuk pilihan aturan yang diberikan.",
+        "takeaway": "Periksa semua perubahan yang diketahui sebelum menerima sebuah aturan."
+      },
+      "probability-without-replacement": {
+        "title": "Perbarui syarat pengambilan kedua",
+        "method": "Untuk pengambilan tanpa pengembalian, perbarui isi yang tersisa setelah pengambilan pertama, lalu kalikan peluang bersyarat tiap langkah. Jika kedua urutan diperbolehkan, jumlahkan peluang kedua urutan yang tidak tumpang tindih.",
+        "example": "Kantong berisi 4 bola biru dan 2 kuning. Setiap bola yang tersisa sama mungkin diambil, tanpa pengembalian. Berapa peluang biru lalu kuning?",
+        "steps": [
+          "Peluang mengambil biru pertama adalah 4/6.",
+          "Setelah satu biru diambil, tersisa 3 biru dan 2 kuning. Peluang kuning kedua menjadi 2/5.",
+          "Kalikan sesuai urutannya: (4/6)×(2/5)=4/15."
+        ],
+        "demo": {
+          "question": "Kantong berisi 3 bola merah dan 2 hijau. Ambil dua kali tanpa pengembalian; setiap bola yang tersisa sama mungkin diambil. Berapa peluang mendapat satu merah dan satu hijau, dalam urutan apa pun?",
+          "options": [
+            "3/10",
+            "2/5",
+            "3/5",
+            "6/25"
+          ],
+          "correctIndex": 2,
+          "explanation": "Merah lalu hijau: (3/5)×(2/4)=3/10. Hijau lalu merah: (2/5)×(3/4)=3/10. Kedua urutan tidak tumpang tindih, jadi jumlahnya 3/5."
+        },
+        "commonMistake": "Setelah satu bola diambil, penyebut berubah. Jika dua urutan diperbolehkan, jangan hanya menghitung salah satunya.",
+        "takeaway": "Lacak isi yang tersisa dan tentukan hasil berurutan mana yang memenuhi syarat."
+      },
+      "planning-scheduling": {
+        "title": "Tunggu prasyarat yang selesai paling akhir",
+        "method": "Tulis waktu selesai paling awal untuk setiap tugas. Tugas berikutnya harus menunggu semua prasyaratnya, jadi gunakan waktu selesai paling akhir. Tugas hanya boleh berjalan bersamaan jika soal mengizinkannya.",
+        "example": "Mulai pada menit 0. A membutuhkan 3 menit. B membutuhkan 4 menit dan C 6 menit; keduanya menunggu A dan boleh berjalan bersamaan. D membutuhkan 2 menit setelah B dan C selesai. Tidak ada penundaan atau batas sumber daya lain. Kapan D paling cepat selesai?",
+        "steps": [
+          "A selesai pada menit 3. B dan C dapat mulai saat itu.",
+          "B selesai pada menit 7 dan C pada menit 9. D harus menunggu sampai menit 9.",
+          "D membutuhkan 2 menit lagi, jadi paling cepat selesai pada menit 11."
+        ],
+        "demo": {
+          "question": "Mulai pada menit 0. A membutuhkan 2 menit. Setelah A, B membutuhkan 5 menit dan C 4 menit; keduanya boleh bersamaan. D membutuhkan 2 menit setelah B dan C selesai. Tidak ada penundaan atau batas sumber daya lain. Kapan D paling cepat selesai?",
+          "options": [
+            "Menit 7",
+            "Menit 9",
+            "Menit 11",
+            "Menit 13"
+          ],
+          "correctIndex": 1,
+          "explanation": "A selesai pada menit 2; B pada menit 7 dan C pada menit 6. D mulai pada max(7,6)=7 dan selesai pada menit 9. Menjumlahkan semua durasi keliru karena menganggap tugas bersamaan sebagai tugas berurutan."
+        },
+        "commonMistake": "Jangan menjumlahkan seluruh durasi tugas bersamaan atau mulai setelah hanya prasyarat tercepat selesai.",
+        "takeaway": "Prasyarat yang selesai paling akhir menentukan kapan tugas berikutnya dapat dimulai."
+      },
+      "words-conditionals": {
+        "title": "Pertahankan arah syarat",
+        "method": "“Jika A, maka B” dan “A hanya jika B” sama-sama berarti A → B. Keduanya tidak langsung memberi B → A. Jika B tidak benar, A juga tidak benar. Gunakan contoh penyangkal untuk menguji pembalikan.",
+        "example": "Lampu indikator hanya menyala jika sensor bekerja. Lampunya sedang menyala. Apa yang dapat disimpulkan?",
+        "steps": [
+          "“Lampu hanya menyala jika sensor bekerja” berarti “lampu menyala → sensor bekerja”.",
+          "Lampu menyala, jadi sensor harus bekerja.",
+          "Sensor yang bekerja dengan lampu mati juga memenuhi aturan. Jadi arah sebaliknya tidak dijamin."
+        ],
+        "demo": {
+          "question": "Jika sebuah paket diberi tanda “mudah pecah”, paket itu mendapat label merah. Paket ini tidak memiliki label merah. Apa yang pasti benar?",
+          "options": [
+            "Paket ini bertanda “mudah pecah”",
+            "Paket ini tidak bertanda “mudah pecah”",
+            "Semua paket berlabel merah bertanda “mudah pecah”",
+            "Tidak dapat ditentukan apakah paket ini bertanda “mudah pecah”"
+          ],
+          "correctIndex": 1,
+          "explanation": "Aturannya “bertanda mudah pecah → label merah”. Jika paket ini bertanda mudah pecah, label merah harus ada, bertentangan dengan informasi soal. Jadi paket ini tidak bertanda mudah pecah. Aturan tidak menyatakan apakah isinya benar-benar mudah pecah."
+        },
+        "commonMistake": "Jangan membalik syarat satu arah atau mengganti tanda pada benda dengan sifat bendanya sendiri.",
+        "takeaway": "Pertahankan arah penalaran dan sifat tepat yang disebut dalam aturan."
+      }
+    }
+  }
+}

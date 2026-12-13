@@ -4,7 +4,7 @@ const billing=require('../mobile/native/web/native-billing.js');
 const messages=require('../mobile/native/web/native-messages.js');
 const privacy=require('../mobile/native/web/native-privacy.js');
 const membership=require('../mobile/native/web/native-membership.js');
-const expectedLocales=['en','zh-CN','es','pt-BR','ja','de','fr'];
+const expectedLocales=['en','zh-CN','es','pt-BR','ja','de','fr',...require('../i18n-new-locales.js').ready];
 assert.deepEqual(Object.keys(messages.catalog),expectedLocales);
 for(const locale of expectedLocales){for(const key of messages.keys)assert.ok(messages.catalog[locale][key]?.trim(),locale+':'+key);for(const key of ['privacy_017','privacy_018','privacy_020','privacy_024','privacy_025'])assert.ok(privacy[locale][key]?.trim(),locale+':'+key);}
 const binding='a'.repeat(64);

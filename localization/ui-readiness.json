@@ -1,0 +1,21 @@
+{
+  "supported": [
+    "en",
+    "zh-CN",
+    "es",
+    "pt-BR",
+    "ja",
+    "de",
+    "fr",
+    "zh-TW"
+  ],
+  "memberContentLocales": [
+    "en",
+    "zh-CN",
+    "es",
+    "pt-BR",
+    "ja",
+    "de",
+    "fr"
+  ]
+}

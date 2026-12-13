@@ -286,6 +286,7 @@ async function submit(selected_index,answerMode=mode){
 }
 async function start(){
  if(suspended||working||roundActive)return;
+ if(typeof VQLocale!=="undefined"&&VQLocale.supportsMemberLocale?.()===false){lock();el("message").textContent=pm("newLanguageBank");return;}
  if(typeof VQPlayer!=="undefined"&&!VQPlayer.require(()=>start(),"premium-library.html?mode="+mode))return;
  const run=++generation;
  stop();currentQuestion=null;working=true;message("Checking your membership…","正在验证会员权限…");

@@ -1,6 +1,6 @@
 /* Authored interface copy for private feedback and help. No question content. */
 (function(root){"use strict";
-const catalog={
+let catalog={
  en:{
   reportQuestion:"Report this question",gameHelp:"Help with this game",helpContact:"Help & contact",reportTitle:"Question feedback",contactTitle:"Help & contact",
   intro:"Tell us what needs attention. No sign-in is needed.",chooseTopic:"What can we help with?",questionGroup:"Question feedback",technicalGroup:"Technical issue",accountGroup:"Account & membership",complaintGroup:"Complaint",suggestionGroup:"Suggestion",
@@ -77,6 +77,8 @@ const privacy={
  fr:{privacyTitle:"Commentaires et assistance",privacyBody:"Lors d’un envoi, nous enregistrons le sujet, le message et l’e-mail facultatifs, la référence de question éventuelle, la langue, le mode de jeu, la plateforme et la version de l’application. Les administrateurs autorisés peuvent lire cette boîte privée pour examiner les demandes et y répondre. Les commentaires sont séparés des données de jeu agrégées et ne vous inscrivent pas aux e-mails promotionnels. Ce formulaire n’envoie aucune session de connexion.",privacyUpdated:"Dernière mise à jour : 13 décembre 2026."}
 };
 for(const code of Object.keys(catalog))Object.assign(catalog[code],privacy[code],{redeemCode:redeem[code],emailShort:emailShort[code]});
+const localeExtras=root.VQNewLocales||(typeof module!=="undefined"&&module.exports?require("./i18n-new-locales.js"):null);
+catalog=localeExtras?.extend("questionFeedback",catalog)||catalog;
 root.VQLocale?.register("questionFeedback",catalog);
 root.VQQuestionFeedbackCopy=Object.freeze({catalog,message(key,locale,vars={}){
  const text=catalog[locale]?.[key]??catalog.en[key]??"";

@@ -80,7 +80,7 @@
    const url=new URL(value,location.origin+"/");
    if(url.origin!==location.origin||url.username||url.password)return null;
    const name=url.pathname==="/"?"index.html":url.pathname.slice(1);
-    if(!["index.html","free-library.html","premium-library.html","premium-curriculum.html","player-insights.html","account-deletion.html"].includes(name))return null;
+    if(!["index.html","free-library.html","premium-library.html","premium-curriculum.html","player-insights.html","account-deletion.html","daily-journey.html"].includes(name))return null;
    const next=new URLSearchParams();
    if(name==="index.html"){
     const id=url.searchParams.get("quiz");if(PLAY_IDS.has(id))next.set("quiz",id);
@@ -111,7 +111,7 @@
     }
    }
    const selectedLocale=url.searchParams.get("lang");
-   if(["en","zh-CN","es","pt-BR","ja","de","fr"].includes(selectedLocale))next.set("lang",selectedLocale);
+   if(["en","zh-CN","es","pt-BR","ja","de","fr","zh-TW","id","ko"].includes(selectedLocale))next.set("lang",selectedLocale);
    return name+(next.size?"?"+next:"");
   }catch{return null}
  }
@@ -228,6 +228,7 @@
  });
  setInterval(tick,15000);
  window.VQPlayer=Object.freeze({require:requireAccount,ensure,continuation,route,accountLink,begin,answer,end,
+  get identityScope(){return verified&&saved()?.token===verified.token?verified.userId:null;},
   forget(){verified=null;resetMeasurement();},
  });
 })();

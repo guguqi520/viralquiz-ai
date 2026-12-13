@@ -6,6 +6,7 @@ import plistlib
 
 import brand_assets
 import install_storekit
+import prepare_ios
 
 ROOT = Path(__file__).resolve().parent
 START = "// BEGIN VQ SIMULATOR PUBLIC SMOKE"
@@ -40,7 +41,7 @@ def apply(ios: Path) -> dict:
             existing.count(HOOK) != 1 or existing.count(install_storekit.MARKER) != 1 or
             existing.count(install_storekit.END) != 1 or
             before.partition(install_storekit.MARKER)[0].count("VQStoreKitBridgeViewController()") != 1 or
-            after.strip() or plugin.replace(HOOK, ORIGINAL).strip() != install_storekit.PLUGIN.read_text().strip()):
+            after.strip() or plugin.replace(HOOK, ORIGINAL).strip() != install_storekit.plugin_source()):
             raise ValueError("Existing simulator observer differs; use a fresh checkout")
     else:
         # Check the effective prepared bridge before the common installer writes
@@ -57,7 +58,7 @@ def apply(ios: Path) -> dict:
         view.write_text(source.replace(ORIGINAL, HOOK) + "\n" + START + "\n" + smoke + "\n" + END + "\n")
     data["UIStatusBarStyle"] = "UIStatusBarStyleLightContent"
     data["UIUserInterfaceStyle"] = "Dark"
-    data["CFBundleLocalizations"] = ["en", "zh-CN", "es", "pt-BR", "ja", "de", "fr"]
+    data["CFBundleLocalizations"] = list(prepare_ios.LOCALES)
     data["UIFileSharingEnabled"] = False
     info.write_bytes(plistlib.dumps(data, sort_keys=False))
     server.update(iosScheme="capacitor", hostname="localhost")

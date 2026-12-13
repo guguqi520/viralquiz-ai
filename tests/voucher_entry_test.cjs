@@ -15,8 +15,8 @@ function fixture(platform,locale='en',hash=''){
  const api=window.VQVoucher.mount(platform);
  return {api,nodes,writes,navigation,window,listeners};
 }
-test('all seven locales contain every redeem-code message and use their selected language',()=>{
- assert.deepEqual(Object.keys(catalog),['en','zh-CN','es','pt-BR','ja','de','fr']);
+test('all supported locales contain every redeem-code message and use their selected language',()=>{
+ assert.deepEqual(Object.keys(catalog),['en','zh-CN','es','pt-BR','ja','de','fr',...require('../i18n-new-locales.js').ready]);
  const keys=Object.keys(catalog.en).sort();
  for(const [locale,copy] of Object.entries(catalog)){
   assert.deepEqual(Object.keys(copy).sort(),keys);

@@ -18,6 +18,7 @@ function load({href="https://localhost/", language="en-US", languages,
     }
   };
   context.window=context;
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname,"../i18n-new-locales.js"),"utf8"),context);
   vm.runInNewContext(source,context,{filename:"i18n.js"});
   return {api:context.VQLocale,document:context.document,storage,assigned};
 }
@@ -94,10 +95,10 @@ test("locale propagation preserves share parameters and external-link boundaries
   assert.equal(f.api.withLocale("mailto:support@example.invalid"),"mailto:support@example.invalid");
 });
 
-test("supported locales and existing explicit regional aliases are unchanged",()=>{
+test("supported locales include complete new catalogs and keep explicit regional aliases",()=>{
   const f=load();
-  assert.deepEqual(Array.from(f.api.supported),["en","zh-CN","es","pt-BR","ja","de","fr"]);
-  for(const [tag,expected] of [[" ES_mx ","es"],["zh","zh-CN"],["zh-Hans","zh-CN"],["pt-PT","pt-BR"]]){
+  assert.deepEqual(Array.from(f.api.supported),["en","zh-CN","es","pt-BR","ja","de","fr",...require("../i18n-new-locales.js").ready]);
+  for(const [tag,expected] of [[" ES_mx ","es"],["zh","zh-CN"],["zh-Hans","zh-CN"],["pt-PT","pt-BR"],["zh-TW","zh-TW"],["zh-Hant","zh-TW"],["zh-HK","zh-TW"],["zh-Hant-CN","zh-TW"],["zh-Hans-TW","zh-CN"]]){
     assert.equal(f.api.normalize(tag),expected);
   }
   assert.equal(f.api.set("ar-SA",{reload:false}),false);

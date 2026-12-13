@@ -154,14 +154,14 @@ for(const value of ['https://localhost/index.html','capacitor://other/index.html
             probe = r'''
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const dir=process.argv[1],html=fs.readFileSync(dir+'/privacy.html','utf8');
-const selected=new Set(['i18n.js','i18n-pages.js','native-messages.js','native-privacy.js']);
+const selected=new Set(['i18n-new-locales.js','i18n.js','i18n-pages.js','native-messages.js','native-privacy.js']);
 const scripts=[...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/g)]
  .map(match=>match[1].split('?')[0]).filter(name=>selected.has(name));
-assert.deepEqual(scripts,['i18n.js','i18n-pages.js','native-messages.js','native-privacy.js']);
+assert.deepEqual(scripts,['i18n-new-locales.js','i18n.js','i18n-pages.js','native-messages.js','native-privacy.js']);
 const box={URL,URLSearchParams,Intl,location:{href:'capacitor://localhost/privacy.html?lang=en',origin:'capacitor://localhost'},
  localStorage:{getItem:()=>null,setItem(){}},addEventListener(){}};
 box.window=box;vm.createContext(box);
-const locales=['en','zh-CN','es','pt-BR','ja','de','fr'],keys=['privacy_020','privacy_020_text'],expected={};
+const locales=['en','zh-CN','es','pt-BR','ja','de','fr',...require(dir+'/i18n-new-locales.js').ready],keys=['privacy_020','privacy_020_text'],expected={};
 for(const name of scripts){
  if(name==='native-privacy.js')for(const locale of locales){
   box.VQLocale.set(locale,{reload:false});expected[locale]={};

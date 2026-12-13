@@ -12,10 +12,11 @@ function trackStats(id){return overview?.tracks?.find(x=>x.id===id)||null}
 function unitsFor(id){return typeof content?.getUnits==="function"?content.getUnits(id,locale()):[]}
 function unitFor(id){return typeof content?.getUnit==="function"?content.getUnit(id,locale()):null}
 function unitStats(id){return overview?.units?.find(x=>x.id===id)||null}
-const supportedLocales=["en","zh-CN","es","pt-BR","ja","de","fr"];
+const supportedLocales=root.VQLocale?.supported||["en","zh-CN","es","pt-BR","ja","de","fr"];
+const memberLocaleReady=()=>root.VQLocale?.supportsMemberLocale?.()!==false;
 function localizedUnits(){return overview?.capabilities?.unit_localization===true}
 function unitModeAvailable(unit,mode){
- if(!unit)return false;
+ if(!unit||!memberLocaleReady())return false;
  const stats=unitStats(unit.id);
  if(!localizedUnits())return Array.isArray(unit.practiceLocales)&&unit.practiceLocales.includes(locale());
  if(overview.locale!==locale()||!stats)return false;
@@ -43,7 +44,7 @@ function showAccess(){
  const box=$("training-access");box.replaceChildren();
  if(overview||!sessionReady)return;
  const signInRequired=accessNeedsSignIn||!api.hasSession();
- const notice=node("p",t(signInRequired?"signInNote":"memberNeeded"),"muted");notice.setAttribute("role","status");box.append(notice);
+ const notice=node("p",t(!memberLocaleReady()?"languageUnavailable":signInRequired?"signInNote":"memberNeeded"),"muted");notice.setAttribute("role","status");box.append(notice);
  const actions=node("div",undefined,"access-links");
  const next="premium-curriculum.html"+(selected?"?track="+selected+(selectedUnit?"&unit="+selectedUnit:""):"");
  if(signInRequired)actions.append(link(t("signIn"),"member-login.html?next="+encodeURIComponent(next)));
@@ -97,6 +98,7 @@ function renderProgress(){
 }
 async function refresh(){
  if(busy)return false;
+ if(!memberLocaleReady()){status("languageUnavailable");showAccess();return false;}
  const run=++epoch,requestedLocale=locale();$("refresh-progress").disabled=true;
  status("checking");
  try{
@@ -254,6 +256,7 @@ function appendUnitResults(w,unit){
  section.append(rows,node("p",t("unitResultContext"),"small-note"));w.append(section);
 }
 function appendPractice(w,id){
+ if(!memberLocaleReady()){w.append(node("p",t("languageUnavailable"),"unit-language-note"));return;}
  const section=node("section",undefined,"practice-actions");section.append(node("h3",t("memberPractice")),node("p",t("practiceNote")));
  const actions=node("div",undefined,"actions"),stats=trackStats(id);
  const learn=button(t("practice"),()=>start(id,"learn"),"");const checkpoint=button(t("checkpoint"),()=>start(id,"checkpoint"));
@@ -265,6 +268,7 @@ function appendPractice(w,id){
 }
 async function start(track,mode,unitId=null){
  if(busy)return;
+ if(!memberLocaleReady()){status("languageUnavailable");return;}
  const waiting=epoch;try{await api.ready;sessionReady=true;}catch(err){if(waiting===epoch)handleError(err);return}
  if(busy||waiting!==epoch)return;
  const unit=unitId?unitFor(unitId):null;

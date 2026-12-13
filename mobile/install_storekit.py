@@ -9,6 +9,7 @@ import re
 
 ROOT = Path(__file__).resolve().parent
 PLUGIN = ROOT / "native/ios/ViralQuizStoreKitPlugin.swift"
+REMINDERS = ROOT / "native/ios/ViralQuizRemindersPlugin.swift"
 MARKER = "// BEGIN VQ STOREKIT2 GENERATED BRIDGE"
 END = "// END VQ STOREKIT2 GENERATED BRIDGE"
 ANCHOR = re.compile(r"(?m)^([ \t]*)(?:return[ \t]+)?CAPBridgeViewController\(\)[ \t]*$")
@@ -41,6 +42,10 @@ SAFE_APP_TEMPLATE = APP_TEMPLATE.replace("                .ignoresSafeArea()", "
                 .background(Color(red: 12.0 / 255.0, green: 16.0 / 255.0, blue: 32.0 / 255.0).ignoresSafeArea())""")
 
 
+def plugin_source() -> str:
+    return PLUGIN.read_text(encoding="utf-8").strip() + "\n\n" + REMINDERS.read_text(encoding="utf-8").strip()
+
+
 def plan_app_wrapper(ios: Path, require_installed: bool = False) -> tuple[Path, str]:
     """Validate the pinned template without changing either generated target."""
     ios = ios.resolve()
@@ -62,7 +67,7 @@ def apply(ios: Path):
         raise ValueError("Expected Capacitor 9 SwiftUI bridge view")
     raw = target.read_text(encoding="utf-8")
     updated_source = raw
-    plugin = PLUGIN.read_text(encoding="utf-8").strip()
+    plugin = plugin_source()
     if MARKER in raw:
         if raw.count(MARKER) != 1 or raw.count(END) != 1:
             raise ValueError("Ambiguous generated StoreKit bridge")
@@ -88,6 +93,7 @@ def apply(ios: Path):
     if wrapper.read_text(encoding="utf-8") != wrapper_source:
         wrapper.write_text(wrapper_source, encoding="utf-8")
     return {"storekit2_bridge_installed": True, "purchases_enabled": False,
+            "local_reminders_installed": True,
             "entitlements_granted": False, "store_submission_ready": False,
             "native_safe_area_policy": "container_vertical_keyboard_ignored"}
 

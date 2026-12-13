@@ -5,7 +5,7 @@ const html=fs.readFileSync(path.join(__dirname,"../free-library.html"),"utf8");
 const statusTag=html.match(/<p\b[^>]*id="message"[^>]*>/)?.[0];assert(statusTag);
 const initialKey=statusTag.match(/data-i18n="([^"]+)"/)?.[1];
 
-for(const locale of ["es","pt-BR","ja","de","fr"]){
+for(const locale of ["es","pt-BR","ja","de","fr",...require("../i18n-new-locales.js").ready]){
  for(const available of [true,false]){
   const f=fixture(locale,{href:"https://playviralquiz.com/free-library.html?lang="+locale});
   f.load("i18n-core");f.load("i18n-pages");f.load("localized-questions");
@@ -29,4 +29,4 @@ for(const locale of ["es","pt-BR","ja","de","fr"]){
   assert.equal(doc.getElementById("category-list").children.length,available?5:0);
  }
 }
-console.log("PASS: five localized free catalogs preserve ready/error status across DOMContentLoaded; no network or Auth requests.");
+console.log("PASS: all supported localized free catalogs preserve ready/error status across DOMContentLoaded; no network or Auth requests.");

@@ -1,6 +1,6 @@
 /* Shared native navigation and compact page copy. No entitlement or price data. */
 (function(root){'use strict';
- const catalog={
+ let catalog={
   en:{home:'Home',premium:'Premium',account:'Account',navigation:'Main navigation',back:'Back',daily:'Daily challenge',dailyNote:'5 questions. One quick round.',start:'Start',games:'Choose a game',gameTrivia:'World Trivia',more:'More to play',random:'Random round',library:'Browse questions',preferences:'Preferences',privacyHelp:'Privacy & help',privacyNote:'Your quiz activity is linked to your account.',accountTitle:'Your account',signInTitle:'Sign in',signInNote:'Sign in to play and keep your progress.',continuePlay:'Continue playing',membership:'Membership',memberGames:'Member challenges',skillPaths:'Skill paths'},
   'zh-CN':{home:'首页',premium:'会员',account:'账户',navigation:'主导航',back:'返回',daily:'每日挑战',dailyNote:'五道题，轻松来一局。',start:'开始挑战',games:'选择玩法',gameTrivia:'知识挑战',more:'更多玩法',random:'随机来一局',library:'浏览题库',preferences:'偏好设置',privacyHelp:'隐私与帮助',privacyNote:'答题记录会与你的账户关联。',accountTitle:'我的账户',signInTitle:'登录',signInNote:'登录后开始答题，保留游戏记录。',continuePlay:'继续游戏',membership:'会员状态',memberGames:'会员挑战',skillPaths:'专项练习'},
   es:{home:'Inicio',premium:'Premium',account:'Cuenta',navigation:'Navegación principal',back:'Volver',daily:'Reto diario',dailyNote:'5 preguntas. Una ronda rápida.',start:'Empezar',games:'Elige un juego',gameTrivia:'Cultura general',more:'Más juegos',random:'Ronda aleatoria',library:'Explorar preguntas',preferences:'Preferencias',privacyHelp:'Privacidad y ayuda',privacyNote:'Tu actividad de juego se vincula a tu cuenta.',accountTitle:'Tu cuenta',signInTitle:'Iniciar sesión',signInNote:'Inicia sesión para jugar y guardar tu progreso.',continuePlay:'Seguir jugando',membership:'Membresía',memberGames:'Retos para miembros',skillPaths:'Rutas de aprendizaje'},
@@ -113,6 +113,8 @@
   }
 };
  for(const [locale,values] of Object.entries(engagementCatalog))Object.assign(catalog[locale],values);
+ const localeExtras=root.VQNewLocales||(typeof module!=="undefined"&&module.exports?require("../../../i18n-new-locales.js"):null);
+ catalog=localeExtras?.extend("nativeShell",catalog)||catalog;
  const keys=Object.keys(catalog.en);
  for(const values of Object.values(catalog))if(keys.some(key=>typeof values[key]!=='string'||!values[key].trim())||Object.keys(values).length!==keys.length)throw Error('native_shell_locale_incomplete');
  root.VQLocale?.register('nativeShell',catalog);root.VQNativeShellCopy=Object.freeze(catalog);

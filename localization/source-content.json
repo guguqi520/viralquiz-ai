@@ -1,0 +1,1690 @@
+{
+  "schema_version": 1,
+  "free": {
+    "templates": {
+      "groups": {
+        "en": "There are {a} bags with {b} marbles in each bag. How many marbles are there altogether?",
+        "zh-CN": "有{a}个袋子，每袋装{b}颗弹珠。一共有多少颗弹珠？"
+      },
+      "groupsE": {
+        "en": "Multiply the number of bags by the number in each bag: {a} × {b} = {answer}.",
+        "zh-CN": "袋数乘以每袋数量：{a} × {b} = {answer}。"
+      },
+      "remain": {
+        "en": "A box holds {a} tokens. You remove {b} tokens without adding any. How many remain?",
+        "zh-CN": "盒子里有{a}枚代币，取出{b}枚，没有放入新的代币。还剩多少枚？"
+      },
+      "remainE": {
+        "en": "Subtract the removed tokens: {a} − {b} = {answer}.",
+        "zh-CN": "用原有数量减去取出的数量：{a} − {b} = {answer}。"
+      },
+      "share": {
+        "en": "{a} counters are shared equally among {b} people, with none left over. How many does each person get?",
+        "zh-CN": "把{a}枚筹码平均分给{b}个人，恰好分完。每个人得到多少枚？"
+      },
+      "shareE": {
+        "en": "Divide the total by the number of people: {a} ÷ {b} = {answer}.",
+        "zh-CN": "总数除以人数：{a} ÷ {b} = {answer}。"
+      },
+      "rectangle": {
+        "en": "A rectangle has sides of {a} cm and {b} cm. What is its perimeter in centimetres?",
+        "zh-CN": "一个长方形的两条邻边分别长{a}厘米和{b}厘米。它的周长是多少厘米？"
+      },
+      "rectangleE": {
+        "en": "There are two sides of each length: 2 × ({a} + {b}) = {answer}.",
+        "zh-CN": "两种长度的边各有两条：2 × ({a} + {b}) = {answer}。"
+      },
+      "mean": {
+        "en": "What is the arithmetic mean of {a}, {b} and {c}?",
+        "zh-CN": "{a}、{b}和{c}的算术平均数是多少？"
+      },
+      "meanE": {
+        "en": "Add the three values and divide by three: ({a} + {b} + {c}) ÷ 3 = {answer}.",
+        "zh-CN": "把三个数相加，再除以3：({a} + {b} + {c}) ÷ 3 = {answer}。"
+      },
+      "discount": {
+        "en": "An item costs {a} tokens. Its price is reduced by 10%. What is the new price in tokens?",
+        "zh-CN": "一件物品原价为{a}枚代币，降价10%后，价格是多少枚代币？"
+      },
+      "discountE": {
+        "en": "The discount is {discount} tokens. Subtract it from {a}: {a} − {discount} = {answer}.",
+        "zh-CN": "折扣为{discount}枚代币，从原价中减去：{a} − {discount} = {answer}。"
+      },
+      "reverse": {
+        "en": "A number is multiplied by {a}, then {b} is added. The result is {total}. What was the original number?",
+        "zh-CN": "一个数先乘以{a}，再加上{b}，结果是{total}。原来的数是多少？"
+      },
+      "reverseE": {
+        "en": "Undo the addition, then the multiplication: ({total} − {b}) ÷ {a} = {answer}.",
+        "zh-CN": "先撤销加法，再撤销乘法：({total} − {b}) ÷ {a} = {answer}。"
+      },
+      "time": {
+        "en": "A timer starts at {start} and runs for {minutes} minutes. At what time does it finish? Use the 24-hour clock.",
+        "zh-CN": "计时器于{start}开始，运行{minutes}分钟后结束。结束时是几点？请使用24小时制。"
+      },
+      "timeE": {
+        "en": "Add {minutes} minutes to {start}. Each complete 60 minutes adds one hour, giving {answer}.",
+        "zh-CN": "在{start}的基础上加{minutes}分钟，每满60分钟进1小时，得到{answer}。"
+      },
+      "pigeon": {
+        "en": "A bag contains {a} different colours of beads, with {b} beads of each colour. Without looking, how many beads must you draw to guarantee two of the same colour?",
+        "zh-CN": "袋中有{a}种颜色的珠子，每种颜色有{b}颗。不看颜色取珠子，至少取多少颗，才能保证有两颗颜色相同？"
+      },
+      "pigeonE": {
+        "en": "The first {a} beads could all have different colours. The next bead must repeat a colour: {a} + 1 = {answer}.",
+        "zh-CN": "前{a}颗可能颜色各不相同，再取1颗必然重复某种颜色：{a} + 1 = {answer}。"
+      },
+      "coins": {
+        "en": "You have {a} coins. Every coin is worth either 1 or 2 tokens. Their total value is {total} tokens. How many coins are worth 2 tokens?",
+        "zh-CN": "你有{a}枚硬币，每枚面值为1或2代币，总面值为{total}代币。面值为2的硬币有多少枚？"
+      },
+      "coinsE": {
+        "en": "If every coin were worth 1, the total would be {a}. Each 2-token coin adds 1 extra: {total} − {a} = {answer}.",
+        "zh-CN": "若全部面值为1，总面值应为{a}。每枚面值为2的硬币多出1，因此{total} − {a} = {answer}。"
+      },
+      "age": {
+        "en": "Person A is {a} years old and person B is {b}. How many years older will B be than A after {years} years?",
+        "zh-CN": "甲现在{a}岁，乙现在{b}岁。{years}年后，乙比甲大多少岁？"
+      },
+      "ageE": {
+        "en": "Both ages increase by the same amount, so the difference stays {b} − {a} = {answer}.",
+        "zh-CN": "两人的年龄同时增加相同年数，年龄差不变：{b} − {a} = {answer}。"
+      },
+      "overlap": {
+        "en": "All {total} people in a group like tea, coffee, or both. {a} like tea and {b} like coffee. How many like both?",
+        "zh-CN": "一组共{total}人，每个人都喜欢茶、咖啡或两者都喜欢。其中{a}人喜欢茶，{b}人喜欢咖啡。两者都喜欢的有多少人？"
+      },
+      "overlapE": {
+        "en": "Adding the two counts counts people who like both twice. Subtract the group total: {a} + {b} − {total} = {answer}.",
+        "zh-CN": "两组人数相加时，两者都喜欢的人被算了两次。减去总人数：{a} + {b} − {total} = {answer}。"
+      },
+      "toggle": {
+        "en": "A lamp starts off. Each press of its button changes it from off to on or from on to off. During {a} presses, how many times does the lamp change from off to on?",
+        "zh-CN": "灯最初是关闭的，每按一次按钮就切换一次开关状态。按{a}次按钮的过程中，灯从关闭变为打开共发生多少次？"
+      },
+      "toggleE": {
+        "en": "It switches on at presses 1, 3, 5, and so on. Counting those odd-numbered presses gives {answer}.",
+        "zh-CN": "第1、3、5……次按按钮时，灯由关变开。统计这些奇数次操作，共{answer}次。"
+      },
+      "inclusive": {
+        "en": "Count every whole number from {a} to {b}, including both endpoints. How many numbers are there?",
+        "zh-CN": "从整数{a}数到整数{b}，两端的数也算在内。一共有多少个整数？"
+      },
+      "inclusiveE": {
+        "en": "Subtract the first number from the last, then include the starting number: {b} − {a} + 1 = {answer}.",
+        "zh-CN": "末尾数减去起始数，再加上起始数本身：{b} − {a} + 1 = {answer}。"
+      },
+      "balance": {
+        "en": "A balanced scale has {a} identical blocks on one side and a {total}-gram weight on the other. What is the mass of one block in grams?",
+        "zh-CN": "天平一端放着{a}个质量相同的积木，另一端放着{total}克砝码，恰好平衡。每个积木的质量是多少克？"
+      },
+      "balanceE": {
+        "en": "The blocks together weigh {total} grams. Divide by their number: {total} ÷ {a} = {answer}.",
+        "zh-CN": "所有积木的总质量为{total}克，除以积木数量：{total} ÷ {a} = {answer}。"
+      },
+      "step": {
+        "en": "The rule is to add {step} each time. Continue the sequence: {sequence}, ?",
+        "zh-CN": "规律是每次加{step}。请继续数列：{sequence}，？"
+      },
+      "stepE": {
+        "en": "Add {step} to the last value: {last} + {step} = {answer}.",
+        "zh-CN": "在最后一个数上加{step}：{last} + {step} = {answer}。"
+      },
+      "multiply": {
+        "en": "Each value is multiplied by {factor} to make the next. What comes next: {sequence}, ?",
+        "zh-CN": "每个数乘以{factor}得到下一个数。接下来是什么：{sequence}，？"
+      },
+      "multiplyE": {
+        "en": "Apply the stated multiplier once more: {last} × {factor} = {answer}.",
+        "zh-CN": "再按指定倍数乘一次：{last} × {factor} = {answer}。"
+      },
+      "alternate": {
+        "en": "The additions alternate between +{a} and +{b}, starting with +{a}. What comes next: {sequence}, ?",
+        "zh-CN": "加数交替为+{a}和+{b}，第一次加{a}。接下来是什么：{sequence}，？"
+      },
+      "alternateE": {
+        "en": "Four additions have completed two pairs. The next addition is +{a}: {last} + {a} = {answer}.",
+        "zh-CN": "前四次加法已完成两组交替，下一次应加{a}：{last} + {a} = {answer}。"
+      },
+      "symbols": {
+        "en": "This three-symbol block repeats without changing: {block}. Which symbol follows {sequence} ?",
+        "zh-CN": "这个三符号组合不断重复，顺序不变：{block}。在{sequence}之后应是什么符号？"
+      },
+      "symbolsE": {
+        "en": "After two complete blocks, the sequence starts again with {answer}.",
+        "zh-CN": "两个完整组合结束后，从第一个符号{answer}重新开始。"
+      },
+      "machine": {
+        "en": "A machine doubles its input, then adds {b}. What output does input {a} produce?",
+        "zh-CN": "机器会把输入的数翻倍，再加{b}。输入{a}时，输出是多少？"
+      },
+      "machineE": {
+        "en": "Follow the two operations in order: 2 × {a} + {b} = {answer}.",
+        "zh-CN": "按顺序完成两步运算：2 × {a} + {b} = {answer}。"
+      },
+      "reverseSymbols": {
+        "en": "Read this row of symbols in reverse order: {sequence}. Which option is correct?",
+        "zh-CN": "把这排符号的顺序完全倒过来：{sequence}。哪个选项正确？"
+      },
+      "reverseSymbolsE": {
+        "en": "Keep every symbol, but read from the last to the first: {answer}.",
+        "zh-CN": "保留所有符号，按从最后到最前的顺序排列：{answer}。"
+      },
+      "stars": {
+        "en": "Which option contains exactly {a} stars? Count the symbols, not their width.",
+        "zh-CN": "哪个选项恰好有{a}颗星星？请数符号个数，不要凭长度判断。"
+      },
+      "starsE": {
+        "en": "Counting the stars in {answer} gives exactly {a}.",
+        "zh-CN": "逐个数{answer}中的星星，恰好是{a}颗。"
+      },
+      "antonym": {
+        "en": "Which word is the opposite of “{word}”?",
+        "zh-CN": "哪个词与“{word}”意思相反？"
+      },
+      "antonymE": {
+        "en": "“{answer}” expresses the opposite meaning of “{word}”.",
+        "zh-CN": "“{answer}”与“{word}”的意思相反。"
+      },
+      "wordLength": {
+        "en": "Ignoring spaces, which word contains exactly {a} letters?",
+        "zh-CN": "哪个词恰好包含{a}个汉字？"
+      },
+      "wordLengthE": {
+        "en": "Count each written letter in “{answer}”: {spelled}. There are {a}.",
+        "zh-CN": "逐字数“{answer}”：{spelled}，共{a}个汉字。"
+      },
+      "categoryWord": {
+        "en": "Which option belongs to this group: {group}?",
+        "zh-CN": "哪个选项属于“{group}”这一类？"
+      },
+      "categoryWordE": {
+        "en": "“{answer}” belongs to “{group}”; the other choices do not.",
+        "zh-CN": "“{answer}”属于“{group}”，其他选项不属于这一类。"
+      },
+      "inspect": {
+        "en": "Read the stated rule and check one step at a time.",
+        "zh-CN": "读清题目给出的规则，逐步核对。"
+      }
+    },
+    "facts": {
+      "planet-order": {
+        "en": [
+          "Which planet is third from the Sun?",
+          [
+            "Earth",
+            "Mercury",
+            "Venus",
+            "Mars"
+          ],
+          "The order begins Mercury, Venus, Earth, then Mars."
+        ],
+        "zh-CN": [
+          "从太阳向外数，第三颗行星是哪一颗？",
+          [
+            "地球",
+            "水星",
+            "金星",
+            "火星"
+          ],
+          "前四颗行星依次是水星、金星、地球和火星。"
+        ]
+      },
+      "sun-class": {
+        "en": [
+          "What kind of object is the Sun?",
+          [
+            "A star",
+            "A planet",
+            "A moon",
+            "A comet"
+          ],
+          "The Sun is a star that produces energy through nuclear fusion."
+        ],
+        "zh-CN": [
+          "太阳属于哪一类天体？",
+          [
+            "恒星",
+            "行星",
+            "卫星",
+            "彗星"
+          ],
+          "太阳是一颗恒星，通过核聚变产生能量。"
+        ]
+      },
+      "moon-light": {
+        "en": [
+          "Why does the Moon look bright when we see it at night?",
+          [
+            "It reflects sunlight",
+            "It burns like a fire",
+            "It is a light bulb",
+            "It makes its own sunlight"
+          ],
+          "The Moon reflects light from the Sun toward Earth."
+        ],
+        "zh-CN": [
+          "我们在夜间看到的月亮为什么会发亮？",
+          [
+            "它反射太阳光",
+            "它像火焰一样燃烧",
+            "它是一只灯泡",
+            "它自行产生太阳光"
+          ],
+          "月亮把来自太阳的光反射到地球。"
+        ]
+      },
+      "ice-state": {
+        "en": [
+          "What is the physical state of an ice cube?",
+          [
+            "Solid",
+            "Liquid",
+            "Gas",
+            "Plasma"
+          ],
+          "Ice is the solid state of water."
+        ],
+        "zh-CN": [
+          "一块冰属于哪种物态？",
+          [
+            "固态",
+            "液态",
+            "气态",
+            "等离子态"
+          ],
+          "冰是水的固态形式。"
+        ]
+      },
+      "evaporation": {
+        "en": [
+          "During evaporation, a liquid changes into which state?",
+          [
+            "Gas",
+            "Solid",
+            "A larger liquid",
+            "A metal"
+          ],
+          "Evaporation changes a liquid into a gas at its surface."
+        ],
+        "zh-CN": [
+          "蒸发过程中，液体变成哪种状态？",
+          [
+            "气态",
+            "固态",
+            "更多的液体",
+            "金属"
+          ],
+          "蒸发是液体在表面变成气体的过程。"
+        ]
+      },
+      "condensation": {
+        "en": [
+          "Water vapour cools and forms liquid droplets. What is this change called?",
+          [
+            "Condensation",
+            "Melting",
+            "Freezing",
+            "Evaporation"
+          ],
+          "Condensation is the change from gas to liquid."
+        ],
+        "zh-CN": [
+          "水蒸气冷却后形成液态小水滴，这种变化叫什么？",
+          [
+            "液化",
+            "熔化",
+            "凝固",
+            "蒸发"
+          ],
+          "气体变成液体的过程称为液化。"
+        ]
+      },
+      "magnet": {
+        "en": [
+          "Which object is strongly attracted to an ordinary magnet?",
+          [
+            "An iron nail",
+            "A wooden spoon",
+            "A paper sheet",
+            "A plastic ruler"
+          ],
+          "Iron is a ferromagnetic material and is strongly attracted to an ordinary magnet."
+        ],
+        "zh-CN": [
+          "普通磁铁会明显吸引哪种物品？",
+          [
+            "铁钉",
+            "木勺",
+            "纸张",
+            "塑料尺"
+          ],
+          "铁具有铁磁性，会被普通磁铁明显吸引。"
+        ]
+      },
+      "transparent": {
+        "en": [
+          "Which material usually lets you see an object clearly through it?",
+          [
+            "Clear glass",
+            "A brick",
+            "A wooden board",
+            "Thick cardboard"
+          ],
+          "Clear glass transmits light with little scattering, so objects can be seen through it."
+        ],
+        "zh-CN": [
+          "通常透过哪种材料可以清楚看到另一侧的物体？",
+          [
+            "透明玻璃",
+            "砖块",
+            "木板",
+            "厚纸板"
+          ],
+          "透明玻璃能让光通过且散射较少，因此可以清楚看到另一侧的物体。"
+        ]
+      },
+      "thermometer": {
+        "en": [
+          "Which instrument measures temperature?",
+          [
+            "A thermometer",
+            "A ruler",
+            "A stopwatch",
+            "A balance"
+          ],
+          "A thermometer measures temperature; the others measure length, time or mass."
+        ],
+        "zh-CN": [
+          "哪种仪器用来测量温度？",
+          [
+            "温度计",
+            "直尺",
+            "秒表",
+            "天平"
+          ],
+          "温度计测量温度；其他选项分别测量长度、时间或质量。"
+        ]
+      },
+      "insect-legs": {
+        "en": [
+          "How many legs does a typical adult insect have?",
+          [
+            "6",
+            "4",
+            "8",
+            "10"
+          ],
+          "Adult insects have three pairs of legs, making six in total."
+        ],
+        "zh-CN": [
+          "典型的成年昆虫有多少条腿？",
+          [
+            "6",
+            "4",
+            "8",
+            "10"
+          ],
+          "成年昆虫有三对足，也就是六条腿。"
+        ]
+      },
+      "spider-legs": {
+        "en": [
+          "How many legs does a typical adult spider have?",
+          [
+            "8",
+            "4",
+            "6",
+            "10"
+          ],
+          "Spiders have four pairs of legs, making eight in total."
+        ],
+        "zh-CN": [
+          "典型的成年蜘蛛有多少条腿？",
+          [
+            "8",
+            "4",
+            "6",
+            "10"
+          ],
+          "蜘蛛有四对足，共八条腿。"
+        ]
+      },
+      "minute-seconds": {
+        "en": [
+          "How many seconds are in one minute?",
+          [
+            "60",
+            "10",
+            "100",
+            "30"
+          ],
+          "A minute is defined as sixty seconds."
+        ],
+        "zh-CN": [
+          "一分钟有多少秒？",
+          [
+            "60",
+            "10",
+            "100",
+            "30"
+          ],
+          "一分钟等于六十秒。"
+        ]
+      },
+      "kilogram": {
+        "en": [
+          "How many grams equal one kilogram?",
+          [
+            "1000",
+            "100",
+            "10",
+            "10000"
+          ],
+          "The prefix kilo means one thousand, so one kilogram is one thousand grams."
+        ],
+        "zh-CN": [
+          "一千克等于多少克？",
+          [
+            "1000",
+            "100",
+            "10",
+            "10000"
+          ],
+          "“千”表示1000，因此一千克等于1000克。"
+        ]
+      },
+      "metre": {
+        "en": [
+          "How many centimetres equal one metre?",
+          [
+            "100",
+            "10",
+            "1000",
+            "60"
+          ],
+          "A centimetre is one hundredth of a metre, so one metre contains one hundred centimetres."
+        ],
+        "zh-CN": [
+          "一米等于多少厘米？",
+          [
+            "100",
+            "10",
+            "1000",
+            "60"
+          ],
+          "一厘米是一米的百分之一，因此一米等于100厘米。"
+        ]
+      },
+      "photosynthesis": {
+        "en": [
+          "What supplies the energy for photosynthesis in green plants?",
+          [
+            "Light",
+            "Soil alone",
+            "Wind",
+            "Sound"
+          ],
+          "Photosynthesis uses light energy to make sugars from water and carbon dioxide."
+        ],
+        "zh-CN": [
+          "绿色植物进行光合作用时，能量主要来自什么？",
+          [
+            "光",
+            "只有土壤",
+            "风",
+            "声音"
+          ],
+          "光合作用利用光能，把水和二氧化碳转变为糖类。"
+        ]
+      },
+      "conductor": {
+        "en": [
+          "Which material is commonly used inside electrical wires because it conducts electricity well?",
+          [
+            "Copper",
+            "Rubber",
+            "Dry wood",
+            "Plastic"
+          ],
+          "Copper is a good electrical conductor; the other choices are normally used as insulators."
+        ],
+        "zh-CN": [
+          "哪种材料因为导电性好，常被用作电线内部的导体？",
+          [
+            "铜",
+            "橡胶",
+            "干木头",
+            "塑料"
+          ],
+          "铜具有良好的导电性，其他选项通常可用作绝缘材料。"
+        ]
+      },
+      "day-night": {
+        "en": [
+          "What mainly causes day and night on Earth?",
+          [
+            "Earth rotating on its axis",
+            "The Moon covering the Sun every day",
+            "The Sun switching off",
+            "Clouds hiding all sunlight"
+          ],
+          "Earth rotates, so a location turns toward the Sun and then away from it."
+        ],
+        "zh-CN": [
+          "地球上昼夜交替的主要原因是什么？",
+          [
+            "地球绕地轴自转",
+            "月亮每天遮住太阳",
+            "太阳自行熄灭",
+            "云遮住全部阳光"
+          ],
+          "地球不断自转，同一地点会依次转向太阳和背向太阳。"
+        ]
+      },
+      "year-orbit": {
+        "en": [
+          "A year on Earth is approximately the time taken for which motion?",
+          [
+            "Earth going once around the Sun",
+            "Earth rotating once",
+            "The Moon rotating once",
+            "A cloud crossing the sky"
+          ],
+          "Earth completes one orbit around the Sun in about a year."
+        ],
+        "zh-CN": [
+          "地球上的一年，大约对应哪种运动完成一次所需的时间？",
+          [
+            "地球绕太阳公转一周",
+            "地球自转一周",
+            "月球自转一周",
+            "一朵云飘过天空"
+          ],
+          "地球绕太阳公转一周，大约需要一年。"
+        ]
+      },
+      "wind": {
+        "en": [
+          "What is wind?",
+          [
+            "Moving air",
+            "Falling rocks",
+            "Flowing lava",
+            "Sunlight"
+          ],
+          "Wind is air moving from one place to another."
+        ],
+        "zh-CN": [
+          "风是什么？",
+          [
+            "流动的空气",
+            "落下的石头",
+            "流动的岩浆",
+            "太阳光"
+          ],
+          "风就是空气从一处流向另一处。"
+        ]
+      },
+      "boiling": {
+        "en": [
+          "At standard atmospheric pressure, at what temperature does pure water boil?",
+          [
+            "100 °C",
+            "0 °C",
+            "25 °C",
+            "50 °C"
+          ],
+          "Pure water boils at about 100 °C under standard atmospheric pressure; pressure changes can change this temperature."
+        ],
+        "zh-CN": [
+          "在标准大气压下，纯水的沸点约为多少？",
+          [
+            "100 °C",
+            "0 °C",
+            "25 °C",
+            "50 °C"
+          ],
+          "在标准大气压下，纯水约在100 °C沸腾；气压改变时，沸点也会改变。"
+        ]
+      }
+    },
+    "antonyms": {
+      "en": [
+        "hot|cold|warm|bright|fast",
+        "full|empty|heavy|quiet|wide",
+        "early|late|loud|deep|bright",
+        "above|below|beside|near|inside",
+        "open|closed|flat|red|round",
+        "before|after|above|near|inside",
+        "heavy|light|long|loud|round",
+        "wide|narrow|soft|blue|early",
+        "slow|fast|thin|cold|dark",
+        "wet|dry|warm|loud|deep"
+      ],
+      "zh-CN": [
+        "热|冷|温暖|明亮|快速",
+        "满|空|重|静|宽",
+        "早|晚|响|深|亮",
+        "上方|下方|旁边|附近|里面",
+        "打开|关闭|平坦|红|圆",
+        "之前|之后|上方|附近|里面",
+        "重|轻|长|响|圆",
+        "宽|窄|软|蓝|早",
+        "慢|快|薄|冷|暗",
+        "湿|干|暖|响|深"
+      ]
+    },
+    "lengthWords": {
+      "en": [
+        "sun",
+        "moon",
+        "cloud",
+        "planet"
+      ],
+      "zh-CN": [
+        "山",
+        "月亮",
+        "小朋友",
+        "春夏秋冬"
+      ]
+    },
+    "semanticWords": {
+      "en": [
+        "fruits|apple|chair|blue|winter",
+        "animals|dog|hammer|red|square",
+        "colours|blue|bird|piano|bus",
+        "musical instruments|piano|apple|east|four",
+        "vehicles|bus|flower|pink|circle",
+        "geometric shapes|triangle|water|cat|green"
+      ],
+      "zh-CN": [
+        "水果|苹果|椅子|蓝色|冬天",
+        "动物|狗|锤子|红色|正方形",
+        "颜色|蓝色|鸟|钢琴|公交车",
+        "乐器|钢琴|苹果|东方|四",
+        "交通工具|公交车|花|粉色|圆形",
+        "几何图形|三角形|水|猫|绿色"
+      ]
+    }
+  },
+  "training": {
+    "tracks": {
+      "logic": {
+        "en": [
+          "Logic",
+          "Turn clues into constraints and check what must be true."
+        ],
+        "zh-CN": [
+          "逻辑推理",
+          "把线索转化为条件，检查哪些结论一定成立。"
+        ]
+      },
+      "numbers": {
+        "en": [
+          "Numbers",
+          "Practise useful shortcuts for arithmetic and repeating cycles."
+        ],
+        "zh-CN": [
+          "数字思维",
+          "练习拆分计算和重复周期的实用方法。"
+        ]
+      },
+      "patterns": {
+        "en": [
+          "Patterns",
+          "Check differences and separate alternating sequences."
+        ],
+        "zh-CN": [
+          "规律识别",
+          "检查相邻差值，拆开交替出现的数列。"
+        ]
+      },
+      "probability": {
+        "en": [
+          "Probability",
+          "Count equally likely outcomes and use the opposite event."
+        ],
+        "zh-CN": [
+          "概率判断",
+          "数清等可能结果，学会利用反面事件。"
+        ]
+      },
+      "planning": {
+        "en": [
+          "Planning",
+          "Compare whole solutions and build answers from smaller problems."
+        ],
+        "zh-CN": [
+          "规划策略",
+          "比较完整方案，从小问题逐步构建答案。"
+        ]
+      },
+      "words": {
+        "en": [
+          "Word reasoning",
+          "Match relationships and read precise words carefully."
+        ],
+        "zh-CN": [
+          "语言推理",
+          "找准词语关系，仔细理解限定词。"
+        ]
+      }
+    },
+    "lessons": {
+      "logic-order": {
+        "en": {
+          "title": "Link the clues",
+          "method": "Write each “before” clue as an arrow, then join the arrows.",
+          "example": "A comes before B. B comes before C.",
+          "steps": [
+            "Write A → B.",
+            "Add B → C to make A → B → C.",
+            "Check both clues: the order is A, B, C."
+          ],
+          "demo": {
+            "question": "D comes before E. F comes before D. Which order fits?",
+            "options": [
+              "F, D, E",
+              "D, F, E",
+              "E, D, F",
+              "F, E, D"
+            ],
+            "correctIndex": 0,
+            "explanation": "F must precede D, and D must precede E: F → D → E."
+          },
+          "commonMistake": "“Before” does not necessarily mean “immediately before”.",
+          "takeaway": "A valid order must satisfy every clue."
+        },
+        "zh-CN": {
+          "title": "把线索连起来",
+          "method": "把每条“在前面”的线索画成箭头，再连接箭头。",
+          "example": "A 在 B 前面，B 在 C 前面。",
+          "steps": [
+            "写出 A → B。",
+            "加入 B → C，得到 A → B → C。",
+            "检查两条线索：顺序是 A、B、C。"
+          ],
+          "demo": {
+            "question": "D 在 E 前面，F 在 D 前面。哪个顺序符合条件？",
+            "options": [
+              "F、D、E",
+              "D、F、E",
+              "E、D、F",
+              "F、E、D"
+            ],
+            "correctIndex": 0,
+            "explanation": "F 必须在 D 前面，D 必须在 E 前面，所以是 F → D → E。"
+          },
+          "commonMistake": "“在前面”不一定表示“紧挨着前面”。",
+          "takeaway": "正确顺序必须满足每一条线索。"
+        }
+      },
+      "logic-exclusion": {
+        "en": {
+          "title": "Eliminate, then pass it on",
+          "method": "List the possible values for each position. Remove forbidden values, then remove a fixed value from every other position when each value is used once.",
+          "example": "Trays A, B and C each hold one fruit: one apple, one pear and one plum, each used once. A holds the apple. B does not hold the pear.",
+          "steps": [
+            "Fix A = apple. Only pear and plum remain for B and C.",
+            "B cannot be pear, so B = plum.",
+            "Remove plum from C: C = pear. Check all three assignments."
+          ],
+          "demo": {
+            "question": "Trays P, Q and R each hold one fruit: one apple, one pear and one plum, each used once. P holds the pear. R does not hold the plum. What does Q hold?",
+            "options": [
+              "Apple",
+              "Pear",
+              "Plum",
+              "Cannot be determined"
+            ],
+            "correctIndex": 2,
+            "explanation": "P uses the pear. R cannot use pear or plum, so R holds the apple. Q must hold the remaining plum."
+          },
+          "commonMistake": "Two positions sharing two possible values are not individually fixed; do not guess which has which.",
+          "takeaway": "Every fixed value can remove a candidate elsewhere."
+        },
+        "zh-CN": {
+          "title": "先排除，再传递条件",
+          "method": "列出各位置的候选值，划去不允许的值。当每个值只能用一次时，某处确定后，要从其他位置删去这个值。",
+          "example": "托盘 A、B、C 各放一种水果：一个苹果、一个梨、一个李子，每种只用一次。A 放苹果，B 不放梨。",
+          "steps": [
+            "先确定 A = 苹果，B 和 C 只剩梨、李子两个候选。",
+            "B 不能放梨，所以 B = 李子。",
+            "从 C 的候选中删去李子，得到 C = 梨，再检查全部安排。"
+          ],
+          "demo": {
+            "question": "托盘 P、Q、R 各放一种水果：一个苹果、一个梨、一个李子，每种只用一次。P 放梨，R 不放李子。Q 放什么？",
+            "options": [
+              "苹果",
+              "梨",
+              "李子",
+              "无法确定"
+            ],
+            "correctIndex": 2,
+            "explanation": "P 已用了梨。R 不能放梨或李子，只能放苹果；Q 因此放剩下的李子。"
+          },
+          "commonMistake": "两个位置共享两个候选值时，具体对应关系还没确定，不能擅自猜测。",
+          "takeaway": "每确定一个值，都检查它能否排除其他位置的候选。"
+        }
+      },
+      "logic-case-table": {
+        "en": {
+          "title": "Check every small case",
+          "method": "List every combination, cross out cases that break a condition, then test your conclusion against all remaining cases.",
+          "example": "Lamps A and B are each on or off. If A is on, B must be on. You observe that B is off. Which states remain?",
+          "steps": [
+            "List (A, B): (off, off), (off, on), (on, off), (on, on).",
+            "The rule removes (on, off). The observation that B is off removes both cases with B on.",
+            "Only (off, off) remains. It satisfies both conditions."
+          ],
+          "demo": {
+            "question": "Red and blue lamps are each on or off. If red is on, blue must be on. At least one lamp is on. What must follow?",
+            "options": [
+              "Red is on",
+              "Red is off",
+              "Blue is off",
+              "Blue is on"
+            ],
+            "correctIndex": 3,
+            "explanation": "Both off violates the observation; red on with blue off violates the rule. The remaining cases are red off/blue on and both on. Blue is on in both."
+          },
+          "commonMistake": "One possible case does not prove a conclusion is necessary. Check every remaining case.",
+          "takeaway": "A forced conclusion holds in every valid case."
+        },
+        "zh-CN": {
+          "title": "列全小规模情况",
+          "method": "列出所有组合，划去违反条件的情况，再检查结论是否适用于每一种剩余情况。",
+          "example": "灯 A 和 B 各自只有开、关两种状态。如果 A 开着，B 就必须开着。已知 B 关着，还剩哪些状态？",
+          "steps": [
+            "列出 (A, B)：(关, 关)、(关, 开)、(开, 关)、(开, 开)。",
+            "规则排除 (开, 关)；B 关着这一观察排除 B 开着的两种情况。",
+            "只剩 (关, 关)，它同时满足两条条件。"
+          ],
+          "demo": {
+            "question": "红灯和蓝灯各自只有开、关两种状态。如果红灯开着，蓝灯就必须开着。至少有一盏灯开着。什么一定成立？",
+            "options": [
+              "红灯开着",
+              "红灯关着",
+              "蓝灯关着",
+              "蓝灯开着"
+            ],
+            "correctIndex": 3,
+            "explanation": "两灯都关违反“至少一盏开着”；红开蓝关违反规则。只剩红关蓝开、两灯都开两种情况，其中蓝灯都开着。"
+          },
+          "commonMistake": "找到一个可能情况，并不代表结论一定成立；要检查全部剩余情况。",
+          "takeaway": "必然结论必须在每一种合法情况中成立。"
+        }
+      },
+      "logic-contradiction": {
+        "en": {
+          "title": "Use opposite statements",
+          "method": "For a switch that is either on or off, exactly one of those statements is true.",
+          "example": "Exactly one statement is true: “A is on”, “B is on”, “A is off”.",
+          "steps": [
+            "“A is on” and “A is off” are opposites.",
+            "One of that pair already uses the single true statement.",
+            "“B is on” must be false, so B is off."
+          ],
+          "demo": {
+            "question": "Exactly two are true: “X is on”, “Y is on”, “X is off”. What must follow?",
+            "options": [
+              "X is on",
+              "X is off",
+              "Y is off",
+              "Y is on"
+            ],
+            "correctIndex": 3,
+            "explanation": "The opposite X statements contribute one truth. Y must supply the second."
+          },
+          "commonMistake": "Do not choose the state of X without enough information.",
+          "takeaway": "Count the truths forced by an opposite pair."
+        },
+        "zh-CN": {
+          "title": "利用相反陈述",
+          "method": "开关只有开和关两种状态；对应的两句话恰有一句为真。",
+          "example": "以下恰有一句真话：“A 开着”“B 开着”“A 关着”。",
+          "steps": [
+            "“A 开着”和“A 关着”互为相反。",
+            "这两句中已有一句真话，用完了唯一的真话名额。",
+            "“B 开着”必须为假，所以 B 关着。"
+          ],
+          "demo": {
+            "question": "以下恰有两句真话：“X 开着”“Y 开着”“X 关着”。什么一定成立？",
+            "options": [
+              "X 开着",
+              "X 关着",
+              "Y 关着",
+              "Y 开着"
+            ],
+            "correctIndex": 3,
+            "explanation": "关于 X 的相反陈述贡献一句真话，因此 Y 必须贡献第二句真话。"
+          },
+          "commonMistake": "信息不足时，不要擅自确定 X 的状态。",
+          "takeaway": "先数清相反陈述必然贡献的真话。"
+        }
+      },
+      "numbers-split": {
+        "en": {
+          "title": "Split the second number",
+          "method": "Break a number into tens and units, then add one part at a time. For subtraction, subtract each part; for multiplication, multiply every part before recombining.",
+          "example": "Calculate 48 + 27.",
+          "steps": [
+            "Split 27 into 20 + 7.",
+            "48 + 20 = 68.",
+            "68 + 7 = 75."
+          ],
+          "demo": {
+            "question": "Use the same method: 59 + 26 = ?",
+            "options": [
+              "75",
+              "85",
+              "95",
+              "86"
+            ],
+            "correctIndex": 1,
+            "explanation": "59 + 20 = 79, then 79 + 6 = 85."
+          },
+          "commonMistake": "Do not lose the extra ten when units cross ten.",
+          "takeaway": "Small, reliable steps can replace one difficult calculation."
+        },
+        "zh-CN": {
+          "title": "拆开第二个数",
+          "method": "把一个数拆成整十数和个位数，再分步相加。减法要减去每一部分；乘法要先将每一部分都乘以相同的倍数，再合并。",
+          "example": "计算 48 + 27。",
+          "steps": [
+            "把 27 拆成 20 + 7。",
+            "48 + 20 = 68。",
+            "68 + 7 = 75。"
+          ],
+          "demo": {
+            "question": "用同样的方法计算：59 + 26 =？",
+            "options": [
+              "75",
+              "85",
+              "95",
+              "86"
+            ],
+            "correctIndex": 1,
+            "explanation": "59 + 20 = 79，再算 79 + 6 = 85。"
+          },
+          "commonMistake": "个位相加满十时，不要漏掉进位。",
+          "takeaway": "把较难的计算拆成可靠的小步骤。"
+        }
+      },
+      "numbers-compensation": {
+        "en": {
+          "title": "Round, then compensate",
+          "method": "Replace one number with a nearby easy value, calculate, then undo the exact change to the result. Track whether your change made the result larger or smaller.",
+          "example": "Calculate 199 + 46.",
+          "steps": [
+            "Replace 199 with 200, adding 1 to the calculation.",
+            "Compute 200 + 46 = 246.",
+            "Undo that extra 1: 246 − 1 = 245."
+          ],
+          "demo": {
+            "question": "Use compensation to calculate 302 − 98.",
+            "options": [
+              "200",
+              "202",
+              "204",
+              "206"
+            ],
+            "correctIndex": 2,
+            "explanation": "302 − 100 = 202. That subtracts 2 too much, so add 2 back: 202 + 2 = 204."
+          },
+          "commonMistake": "The correction depends on what changed. Subtracting too much means adding the excess back.",
+          "takeaway": "A convenient calculation stays exact when you reverse its adjustment."
+        },
+        "zh-CN": {
+          "title": "先凑整，再补偿",
+          "method": "把一个数换成附近好算的数，先完成计算，再撤销这个改动对结果的影响。始终留意结果是被加大了还是减小了。",
+          "example": "计算 199 + 46。",
+          "steps": [
+            "把 199 换成 200，相当于多加了 1。",
+            "先算 200 + 46 = 246。",
+            "减去多加的 1：246 − 1 = 245。"
+          ],
+          "demo": {
+            "question": "用补偿法计算 302 − 98。",
+            "options": [
+              "200",
+              "202",
+              "204",
+              "206"
+            ],
+            "correctIndex": 2,
+            "explanation": "302 − 100 = 202，这样多减了 2，所以要补回 2：202 + 2 = 204。"
+          },
+          "commonMistake": "补偿方向取决于改动了什么。多减了多少，就要加回多少。",
+          "takeaway": "撤销凑整带来的变化，简便计算也能保持精确。"
+        }
+      },
+      "numbers-cycle": {
+        "en": {
+          "title": "Use the remainder",
+          "method": "Remove complete cycles, then locate the position left over. Positions start at 1. For movements around a cycle, check the starting point and direction first; the starting point itself is not a move.",
+          "example": "A, B, C, D repeats. What is at position 14?",
+          "steps": [
+            "One cycle contains 4 letters.",
+            "14 = 3 × 4 + 2: three cycles, then two letters.",
+            "The second letter is B."
+          ],
+          "demo": {
+            "question": "In the same repeating cycle, what is at position 19?",
+            "options": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "correctIndex": 2,
+            "explanation": "19 = 4 × 4 + 3, so choose the third letter: C."
+          },
+          "commonMistake": "A remainder of 0 means the last position of a cycle, not the first.",
+          "takeaway": "Whole cycles can be removed without changing the remaining pattern."
+        },
+        "zh-CN": {
+          "title": "利用余数定位",
+          "method": "去掉完整周期，再找到剩余的位置。位置从 1 开始编号。涉及移动时，先确认起点与方向；起点本身不算一次移动。",
+          "example": "A、B、C、D 循环出现。第 14 个字母是什么？",
+          "steps": [
+            "每个周期有 4 个字母。",
+            "14 = 3 × 4 + 2，即三个周期后再走两个位置。",
+            "周期中第二个字母是 B。"
+          ],
+          "demo": {
+            "question": "同样的循环中，第 19 个字母是什么？",
+            "options": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "correctIndex": 2,
+            "explanation": "19 = 4 × 4 + 3，所以取第三个字母 C。"
+          },
+          "commonMistake": "余数为 0 表示周期最后一位，不是第一位。",
+          "takeaway": "去掉完整周期，不会改变剩余部分的规律。"
+        }
+      },
+      "patterns-gaps": {
+        "en": {
+          "title": "Inspect the gaps",
+          "method": "Subtract neighbouring terms. Check whether the differences follow the stated rule.",
+          "example": "Continue 4, 9, 16, 25 using odd gaps that increase by 2.",
+          "steps": [
+            "The gaps are 5, 7, 9.",
+            "The next gap is 11.",
+            "25 + 11 = 36."
+          ],
+          "demo": {
+            "question": "Continue 3, 8, 15, 24 using the same gap rule.",
+            "options": [
+              "33",
+              "34",
+              "36",
+              "35"
+            ],
+            "correctIndex": 3,
+            "explanation": "The gaps are 5, 7, 9; add 11 to 24 to get 35."
+          },
+          "commonMistake": "Do not assume the last gap stays constant when earlier gaps change.",
+          "takeaway": "Test a proposed rule against every given transition."
+        },
+        "zh-CN": {
+          "title": "先看相邻差值",
+          "method": "相邻两项相减，再检查差值是否符合题目指定的规律。",
+          "example": "按“奇数差值每次增加 2”的规律，续写 4、9、16、25。",
+          "steps": [
+            "相邻差值是 5、7、9。",
+            "下一个差值是 11。",
+            "25 + 11 = 36。"
+          ],
+          "demo": {
+            "question": "按同样的差值规律，续写 3、8、15、24。",
+            "options": [
+              "33",
+              "34",
+              "36",
+              "35"
+            ],
+            "correctIndex": 3,
+            "explanation": "差值为 5、7、9，下次加 11，因此 24 + 11 = 35。"
+          },
+          "commonMistake": "前面的差值一直变化时，不要直接重复最后一个差值。",
+          "takeaway": "用全部相邻变化来检验你提出的规律。"
+        }
+      },
+      "patterns-alternate": {
+        "en": {
+          "title": "Separate alternating tracks",
+          "method": "When two arithmetic sequences alternate, read odd and even positions separately.",
+          "example": "Continue 2, 10, 4, 20, 6, 30. Each alternating track increases by a fixed amount.",
+          "steps": [
+            "Odd positions: 2, 4, 6; add 2.",
+            "Even positions: 10, 20, 30; add 10.",
+            "The next position is odd, so the answer is 8."
+          ],
+          "demo": {
+            "question": "Continue 3, 12, 6, 24, 9, 36 with a fixed increase in each alternating track.",
+            "options": [
+              "12",
+              "18",
+              "39",
+              "48"
+            ],
+            "correctIndex": 0,
+            "explanation": "The odd-position track is 3, 6, 9, 12. The next position belongs to it."
+          },
+          "commonMistake": "Do not apply the even-position rule to an odd position.",
+          "takeaway": "Identify which track owns the missing position."
+        },
+        "zh-CN": {
+          "title": "拆开交替数列",
+          "method": "两条等差数列交替出现时，分别读取奇数位和偶数位。",
+          "example": "续写 2、10、4、20、6、30。两条交替数列各自按固定数值递增。",
+          "steps": [
+            "奇数位是 2、4、6，每次加 2。",
+            "偶数位是 10、20、30，每次加 10。",
+            "下一位是奇数位，所以答案是 8。"
+          ],
+          "demo": {
+            "question": "续写 3、12、6、24、9、36；两条交替数列各自按固定数值递增。",
+            "options": [
+              "12",
+              "18",
+              "39",
+              "48"
+            ],
+            "correctIndex": 0,
+            "explanation": "奇数位组成 3、6、9、12，下一项属于这条数列。"
+          },
+          "commonMistake": "不要把偶数位的规则套在奇数位上。",
+          "takeaway": "先确定空缺位置属于哪条数列。"
+        }
+      },
+      "probability-outcomes": {
+        "en": {
+          "title": "Count equally likely outcomes",
+          "method": "Probability is favourable outcomes divided by all outcomes, when each outcome is equally likely.",
+          "example": "Toss two fair, independent coins. What is the chance of exactly one head?",
+          "steps": [
+            "List HH, HT, TH, TT, with H = heads and T = tails.",
+            "HT and TH each contain exactly one head.",
+            "2 favourable outcomes ÷ 4 outcomes = 1/2."
+          ],
+          "demo": {
+            "question": "Roll two fair, independent six-sided dice. What is the chance of a total of 3?",
+            "options": [
+              "1/6",
+              "1/12",
+              "1/18",
+              "1/36"
+            ],
+            "correctIndex": 2,
+            "explanation": "There are 6 × 6 = 36 ordered outcomes. Only (1, 2) and (2, 1) total 3: 2/36 = 1/18."
+          },
+          "commonMistake": "Different totals are not equally likely. Count the underlying outcomes.",
+          "takeaway": "Check equal likelihood before using simple counting."
+        },
+        "zh-CN": {
+          "title": "数清等可能结果",
+          "method": "当每种结果等可能时，概率等于符合条件的结果数除以总结果数。",
+          "example": "独立抛两枚公平硬币，恰好出现一个正面的概率是多少？",
+          "steps": [
+            "列出正正、正反、反正、反反。",
+            "正反和反正各有一个正面。",
+            "2 种符合结果 ÷ 4 种结果 = 1/2。"
+          ],
+          "demo": {
+            "question": "独立掷两枚公平六面骰子，点数总和为 3 的概率是多少？",
+            "options": [
+              "1/6",
+              "1/12",
+              "1/18",
+              "1/36"
+            ],
+            "correctIndex": 2,
+            "explanation": "共有 6 × 6 = 36 种有序结果；只有 (1, 2) 和 (2, 1) 满足条件，所以 2/36 = 1/18。"
+          },
+          "commonMistake": "不同点数总和并非等可能，应数清底层结果。",
+          "takeaway": "直接计数前，先确认每种结果等可能。"
+        }
+      },
+      "probability-complement": {
+        "en": {
+          "title": "Count the opposite event",
+          "method": "For “at least one”, it may be easier to calculate “none”, then subtract from 1.",
+          "example": "Toss two fair, independent coins. Find the chance of at least one head.",
+          "steps": [
+            "The opposite event is no heads: both coins show tails.",
+            "Its probability is 1/2 × 1/2 = 1/4.",
+            "Subtract: 1 − 1/4 = 3/4."
+          ],
+          "demo": {
+            "question": "Toss three fair, independent coins. What is the chance of at least one head?",
+            "options": [
+              "1/2",
+              "3/4",
+              "1/8",
+              "7/8"
+            ],
+            "correctIndex": 3,
+            "explanation": "No heads means three tails: (1/2)³ = 1/8. Therefore 1 − 1/8 = 7/8."
+          },
+          "commonMistake": "“At least one” includes two or three; it does not mean “exactly one”.",
+          "takeaway": "An event and its opposite have probabilities that add to 1."
+        },
+        "zh-CN": {
+          "title": "先算反面事件",
+          "method": "遇到“至少一个”，可以先算“一个也没有”，再用 1 减去它。",
+          "example": "独立抛两枚公平硬币，求至少出现一个正面的概率。",
+          "steps": [
+            "反面事件是没有正面，即两枚都是反面。",
+            "其概率为 1/2 × 1/2 = 1/4。",
+            "用 1 减去：1 − 1/4 = 3/4。"
+          ],
+          "demo": {
+            "question": "独立抛三枚公平硬币，至少出现一个正面的概率是多少？",
+            "options": [
+              "1/2",
+              "3/4",
+              "1/8",
+              "7/8"
+            ],
+            "correctIndex": 3,
+            "explanation": "没有正面表示三枚都是反面，概率为 (1/2)³ = 1/8，所以答案是 1 − 1/8 = 7/8。"
+          },
+          "commonMistake": "“至少一个”也包括两个或三个，不等于“恰好一个”。",
+          "takeaway": "一个事件与它的反面事件，概率之和为 1。"
+        }
+      },
+      "planning-routes": {
+        "en": {
+          "title": "Compare the whole route",
+          "method": "Add every cost in a route before choosing. A cheap first step can lead to an expensive finish.",
+          "example": "Only two routes reach the goal: A → B → D costs 2 then 9; A → C → D costs 4 then 3.",
+          "steps": [
+            "Via B: 2 + 9 = 11.",
+            "Via C: 4 + 3 = 7.",
+            "Choose the route via C; its total cost is lower."
+          ],
+          "demo": {
+            "question": "Two routes cost 1 then 8 via X, or 3 then 4 via Y. Which has the lower total?",
+            "options": [
+              "Via X: 9",
+              "Via Y: 7",
+              "They tie at 7",
+              "Not enough information"
+            ],
+            "correctIndex": 1,
+            "explanation": "The totals are 9 and 7. The route via Y costs less overall."
+          },
+          "commonMistake": "Do not stop comparing after the first step.",
+          "takeaway": "Optimise the complete solution, not just the next move."
+        },
+        "zh-CN": {
+          "title": "比较整条路线",
+          "method": "选择前先加总路线中的所有代价。第一步便宜，后面可能很贵。",
+          "example": "只有两条路线能到终点：A → B → D 的代价依次为 2、9；A → C → D 为 4、3。",
+          "steps": [
+            "经过 B：2 + 9 = 11。",
+            "经过 C：4 + 3 = 7。",
+            "选择经过 C 的路线，因为总代价更低。"
+          ],
+          "demo": {
+            "question": "两条路线：经过 X 的代价为 1、8，经过 Y 为 3、4。哪条总代价更低？",
+            "options": [
+              "经过 X：9",
+              "经过 Y：7",
+              "两条都是 7",
+              "信息不足"
+            ],
+            "correctIndex": 1,
+            "explanation": "总代价分别是 9 和 7，经过 Y 的路线整体更便宜。"
+          },
+          "commonMistake": "不要比较完第一步就停止。",
+          "takeaway": "优化完整方案，而不只是眼前一步。"
+        }
+      },
+      "planning-states": {
+        "en": {
+          "title": "Build from smaller totals",
+          "method": "Try each possible last coin, then reuse the best answer for the amount left.",
+          "example": "With unlimited coins worth 1, 3 and 4, make 6 using the fewest coins.",
+          "steps": [
+            "Small totals: 2 needs 2 coins; 3 needs 1; 5 needs 2.",
+            "For 6, a last coin of 1, 3 or 4 gives totals of 3, 2 or 3 coins.",
+            "The minimum is 2 coins: 3 + 3."
+          ],
+          "demo": {
+            "question": "Using the same coins, what is the fewest needed to make 8?",
+            "options": [
+              "4",
+              "3",
+              "2",
+              "8"
+            ],
+            "correctIndex": 2,
+            "explanation": "4 + 4 uses 2 coins. One coin cannot make 8, so 2 is minimal."
+          },
+          "commonMistake": "Taking the biggest coin first gives 4 + 1 + 1 for 6, which is not minimal.",
+          "takeaway": "A small table of best answers helps compare every final choice."
+        },
+        "zh-CN": {
+          "title": "从较小金额推上来",
+          "method": "分别尝试每种最后一枚硬币，再利用剩余金额的最优答案。",
+          "example": "面值为 1、3、4 的硬币数量不限。凑成 6 最少需要几枚？",
+          "steps": [
+            "小金额：2 需 2 枚，3 需 1 枚，5 需 2 枚。",
+            "凑 6 时，最后一枚取 1、3、4，总枚数分别为 3、2、3。",
+            "最少是 2 枚：3 + 3。"
+          ],
+          "demo": {
+            "question": "使用同样的硬币，凑成 8 最少需要几枚？",
+            "options": [
+              "4",
+              "3",
+              "2",
+              "8"
+            ],
+            "correctIndex": 2,
+            "explanation": "4 + 4 只需 2 枚。没有面值为 8 的硬币，因此 1 枚不可能，2 枚就是最少。"
+          },
+          "commonMistake": "每次先拿最大面值，凑 6 会得到 4 + 1 + 1，并非最优。",
+          "takeaway": "记录小金额的最优答案，有助于比较每种最后选择。"
+        }
+      },
+      "words-analogy": {
+        "en": {
+          "title": "Name the relationship",
+          "method": "Describe how the first pair is connected, then preserve both the relationship and its direction.",
+          "example": "Author : book :: composer : ?",
+          "steps": [
+            "An author creates a book: creator → work.",
+            "A composer creates a song.",
+            "Choose song, not an instrument used to perform it."
+          ],
+          "demo": {
+            "question": "Sculptor : statue :: baker : ?",
+            "options": [
+              "Oven",
+              "Bread",
+              "Kitchen",
+              "Recipe"
+            ],
+            "correctIndex": 1,
+            "explanation": "A sculptor creates a statue; a baker makes bread. Both pairs mean maker → product."
+          },
+          "commonMistake": "A related tool or workplace may not match the relationship.",
+          "takeaway": "Match the link between words, not just the topic."
+        },
+        "zh-CN": {
+          "title": "说清词语关系",
+          "method": "先描述第一组词的关系，再保持同样的关系和方向。",
+          "example": "作家 : 书籍 :: 作曲家 : ？",
+          "steps": [
+            "作家创作书籍，关系是“创作者 → 作品”。",
+            "作曲家创作歌曲。",
+            "应选歌曲，而不是演奏歌曲使用的乐器。"
+          ],
+          "demo": {
+            "question": "雕塑家 : 雕像 :: 面包师 : ？",
+            "options": [
+              "烤箱",
+              "面包",
+              "厨房",
+              "食谱"
+            ],
+            "correctIndex": 1,
+            "explanation": "雕塑家创作雕像，面包师制作面包，两组都是“制作者 → 作品或产品”。"
+          },
+          "commonMistake": "相关的工具或工作场所，不一定符合相同关系。",
+          "takeaway": "匹配词语间的联系，而不只是共同主题。"
+        }
+      },
+      "words-qualifiers": {
+        "en": {
+          "title": "Read “all” in one direction",
+          "method": "“All A are B” guarantees B for an A. It does not turn every B into an A.",
+          "example": "Every ticket in this puzzle is green. A card is green. Must it be a ticket?",
+          "steps": [
+            "The rule says ticket → green.",
+            "It does not say green → ticket.",
+            "A green blank card is a counterexample, so the answer is no."
+          ],
+          "demo": {
+            "question": "Every badge in this puzzle is round. This item is a badge. What must be true?",
+            "options": [
+              "It is round",
+              "Every round item is a badge",
+              "It is not round",
+              "There are no badges"
+            ],
+            "correctIndex": 0,
+            "explanation": "The rule applies directly: badge → round. It does not identify all other round items."
+          },
+          "commonMistake": "Do not silently replace “all” with “only”.",
+          "takeaway": "Use a counterexample to check an unsupported reversal."
+        },
+        "zh-CN": {
+          "title": "“所有”有推理方向",
+          "method": "“所有 A 都是 B”保证 A 具有 B 的性质，并不表示所有 B 都是 A。",
+          "example": "题目中的所有票都是绿色。一张卡是绿色，它一定是票吗？",
+          "steps": [
+            "规则是“票 → 绿色”。",
+            "规则并不是“绿色 → 票”。",
+            "一张绿色空白卡就是反例，所以答案是不一定。"
+          ],
+          "demo": {
+            "question": "题目中的所有徽章都是圆形。这个物品是徽章。什么一定成立？",
+            "options": [
+              "它是圆形",
+              "所有圆形物品都是徽章",
+              "它不是圆形",
+              "不存在徽章"
+            ],
+            "correctIndex": 0,
+            "explanation": "直接应用“徽章 → 圆形”。这条规则不能确定其他圆形物品的身份。"
+          },
+          "commonMistake": "不要偷偷把“所有”换成“只有”。",
+          "takeaway": "用反例检验没有依据的反向推断。"
+        }
+      },
+      "patterns-rules": {
+        "en": {
+          "title": "Test every transition",
+          "method": "Choose only among the stated candidate rules. Test a rule on every adjacent pair; matching the first step is not enough.",
+          "example": "For 4, 9, 19, 39, compare these rules: add 5; multiply by 2; multiply by 2 then add 1; square the number.",
+          "steps": [
+            "Adding 5 matches 4 → 9, but gives 14 after 9, not 19.",
+            "Multiplying by 2 then adding 1 gives 9, 19 and 39 from the three inputs.",
+            "Doubling and squaring already fail the first step. Only one listed rule fits every transition."
+          ],
+          "demo": {
+            "question": "Which listed rule matches every step of 2, 7, 22, 67?",
+            "options": [
+              "Add 5",
+              "Multiply by 3",
+              "Multiply by 3, then add 1",
+              "Multiply by 3, then subtract 1"
+            ],
+            "correctIndex": 2,
+            "explanation": "2×3+1=7, 7×3+1=22 and 22×3+1=67. Adding 5 matches only the first step; the other two rules fail it."
+          },
+          "commonMistake": "A short sequence can fit many invented rules. The claim here is uniqueness among the listed candidates.",
+          "takeaway": "Check all the evidence before accepting a candidate rule."
+        },
+        "zh-CN": {
+          "title": "每一步都要检验",
+          "method": "只在题目列出的候选规则中选择。把每条规则用于所有相邻两项，不能只因第一步符合就接受。",
+          "example": "对于 4、9、19、39，比较四条规则：加 5；乘 2；乘 2 后加 1；把原数平方。",
+          "steps": [
+            "加 5 符合 4 → 9，但下一步得到 14，而不是 19。",
+            "乘 2 后加 1，依次把前三个输入变成 9、19、39。",
+            "单纯乘 2 和平方在第一步就失败了。列出的规则中只有一条符合全部变化。"
+          ],
+          "demo": {
+            "question": "哪条给定规则符合 2、7、22、67 的每一步变化？",
+            "options": [
+              "加 5",
+              "乘 3",
+              "乘 3 后加 1",
+              "乘 3 后减 1"
+            ],
+            "correctIndex": 2,
+            "explanation": "2×3+1=7，7×3+1=22，22×3+1=67。加 5 只符合第一步，另外两条规则连第一步也不符合。"
+          },
+          "commonMistake": "有限数列可以对应许多自行构造的规则。这里的唯一性只针对题目列出的候选规则。",
+          "takeaway": "接受一条候选规则前，要核对全部已知变化。"
+        }
+      },
+      "probability-without-replacement": {
+        "en": {
+          "title": "Update the second draw",
+          "method": "Without replacement, update the contents after the first draw, then multiply the conditional steps. If either order is allowed, add the probabilities of the two separate orders.",
+          "example": "A bag contains 4 blue balls and 2 yellow balls. Each draw selects uniformly from the balls still in the bag, without replacement. What is the probability of blue then yellow?",
+          "steps": [
+            "The first draw is blue with probability 4/6.",
+            "After a blue ball is removed, 3 blue and 2 yellow remain. Yellow is now 2/5.",
+            "Multiply the ordered steps: (4/6)×(2/5)=4/15."
+          ],
+          "demo": {
+            "question": "A bag has 3 red and 2 green balls. Draw twice uniformly from the remaining balls, without replacement. What is the probability of one red and one green, in either order?",
+            "options": [
+              "3/10",
+              "2/5",
+              "3/5",
+              "6/25"
+            ],
+            "correctIndex": 2,
+            "explanation": "Red then green is (3/5)×(2/4)=3/10. Green then red is (2/5)×(3/4)=3/10. These separate orders add to 3/5."
+          },
+          "commonMistake": "Do not reuse the original denominator after removing a ball, or count only one order when both are allowed.",
+          "takeaway": "Track what remains and exactly which ordered outcomes count."
+        },
+        "zh-CN": {
+          "title": "更新第二次抽取的条件",
+          "method": "不放回抽取时，先更新第一次抽取后剩余的物品，再把各步条件概率相乘。若两种先后顺序都允许，要将这两个互不重叠顺序的概率相加。",
+          "example": "袋中有 4 个蓝球、2 个黄球。每次从袋中剩余球里等可能抽取一个，且不放回。先蓝后黄的概率是多少？",
+          "steps": [
+            "第一次抽到蓝球的概率是 4/6。",
+            "取走一个蓝球后，还剩 3 蓝、2 黄，第二次抽黄球的概率变为 2/5。",
+            "按规定顺序相乘：(4/6)×(2/5)=4/15。"
+          ],
+          "demo": {
+            "question": "袋中有 3 个红球、2 个绿球。连续两次从剩余球中等可能抽取，且不放回。抽到一红一绿、不限先后顺序的概率是多少？",
+            "options": [
+              "3/10",
+              "2/5",
+              "3/5",
+              "6/25"
+            ],
+            "correctIndex": 2,
+            "explanation": "先红后绿的概率为 (3/5)×(2/4)=3/10；先绿后红为 (2/5)×(3/4)=3/10。两种顺序互不重叠，相加得到 3/5。"
+          },
+          "commonMistake": "取走一个球后，不能沿用原来的分母；允许两种顺序时，也不能只计算其中一种。",
+          "takeaway": "始终跟踪剩余物品，并明确哪些有序结果符合要求。"
+        }
+      },
+      "planning-scheduling": {
+        "en": {
+          "title": "Wait for the last prerequisite",
+          "method": "Write each task’s earliest finish. A dependent task can start only when every prerequisite has finished. Use the latest prerequisite finish; parallel work is allowed only when stated.",
+          "example": "Start at minute 0. A takes 3 minutes. B takes 4 and C takes 6; both require A and may run in parallel. D takes 2 and requires both B and C. There are no other delays or resource limits. When can D finish earliest?",
+          "steps": [
+            "A finishes at minute 3. B and C can both start then.",
+            "B finishes at 7; C finishes at 9. D must wait until minute 9.",
+            "D takes 2 more minutes, so the earliest finish is minute 11."
+          ],
+          "demo": {
+            "question": "Start at minute 0. A takes 2 minutes. Then B (5 minutes) and C (4 minutes) may run in parallel, both requiring A. D takes 2 minutes after both finish. With no other delays or resource limits, when can D finish earliest?",
+            "options": [
+              "Minute 7",
+              "Minute 9",
+              "Minute 11",
+              "Minute 13"
+            ],
+            "correctIndex": 1,
+            "explanation": "A finishes at 2, B at 7 and C at 6. D starts at max(7,6)=7 and finishes at 9. Adding all durations would incorrectly make the parallel tasks sequential."
+          },
+          "commonMistake": "Do not add parallel durations together, or start a dependent task after only its fastest prerequisite.",
+          "takeaway": "The latest prerequisite controls the earliest start."
+        },
+        "zh-CN": {
+          "title": "等最晚的前置任务完成",
+          "method": "写出每项任务最早完成的时间。后续任务必须等全部前置任务完成才能开始，因此要取其中最晚的完成时间。只有题目明确允许时，任务才可并行。",
+          "example": "从第 0 分钟开始。A 需 3 分钟。B 需 4 分钟、C 需 6 分钟，两者都依赖 A，且可以同时进行。D 需 2 分钟，必须等 B、C 都完成。没有其他延迟或资源限制。D 最早何时完成？",
+          "steps": [
+            "A 在第 3 分钟完成，B、C 都可在此时开始。",
+            "B 在第 7 分钟完成，C 在第 9 分钟完成，所以 D 必须等到第 9 分钟。",
+            "D 再用 2 分钟，因此最早在第 11 分钟完成。"
+          ],
+          "demo": {
+            "question": "从第 0 分钟开始。A 需 2 分钟。之后 B 需 5 分钟、C 需 4 分钟，两者都依赖 A，且可并行。D 需在 B、C 都完成后再用 2 分钟。没有其他延迟或资源限制。D 最早何时完成？",
+            "options": [
+              "第 7 分钟",
+              "第 9 分钟",
+              "第 11 分钟",
+              "第 13 分钟"
+            ],
+            "correctIndex": 1,
+            "explanation": "A 在第 2 分钟完成，B 在第 7 分钟、C 在第 6 分钟完成。D 从 max(7,6)=7 开始，到第 9 分钟完成。把所有时长相加，会错误地把并行任务当成串行任务。"
+          },
+          "commonMistake": "不要把并行时长全部相加，也不能只等最快的前置任务完成就开始后续任务。",
+          "takeaway": "最晚完成的前置任务，决定后续任务最早开始的时间。"
+        }
+      },
+      "words-conditionals": {
+        "en": {
+          "title": "Keep the rule’s direction",
+          "method": "“If A, then B” and “A only if B” both give A → B. They do not give B → A. If B is absent, A cannot hold; a counterexample can expose an invalid reversal.",
+          "example": "An indicator lights only if a sensor is active. The indicator is lit. What follows?",
+          "steps": [
+            "“Lights only if active” means lit → active.",
+            "The indicator is lit, so the sensor must be active.",
+            "An active sensor with an unlit indicator is still allowed by this rule. The converse is not guaranteed."
+          ],
+          "demo": {
+            "question": "If a parcel is marked fragile, it receives a red label. This parcel has no red label. What must follow?",
+            "options": [
+              "It is marked fragile",
+              "It is not marked fragile",
+              "Every red-labeled parcel is marked fragile",
+              "Its fragile marking cannot be determined"
+            ],
+            "correctIndex": 1,
+            "explanation": "Marked fragile → red label. If this parcel were marked fragile, it would need a red label, contradicting the given absence. It is therefore not marked fragile. The rule says nothing about whether the contents are actually fragile."
+          },
+          "commonMistake": "Do not reverse a one-way rule, or replace a stated label or marking with a claim about the object itself.",
+          "takeaway": "Track the direction and keep the exact property named in the rule."
+        },
+        "zh-CN": {
+          "title": "保留条件的推理方向",
+          "method": "“如果 A，就 B”和“A 只有在 B 时才成立”都表示 A → B，不能直接反推 B → A。若 B 不成立，A 也不能成立；可以用反例检查错误的反推。",
+          "example": "指示灯只有在传感器工作时才会亮。现在指示灯亮着，可以推出什么？",
+          "steps": [
+            "“只有传感器工作，灯才亮”表示“灯亮 → 传感器工作”。",
+            "已知灯亮，所以传感器必须处于工作状态。",
+            "传感器工作但灯不亮，也符合这条规则，因此不能保证反向推理成立。"
+          ],
+          "demo": {
+            "question": "如果包裹标有“易碎”，它就会贴上红色标签。这个包裹没有红色标签。什么一定成立？",
+            "options": [
+              "它标有“易碎”",
+              "它没有标注“易碎”",
+              "所有贴红标签的包裹都标有“易碎”",
+              "无法确定它是否标有“易碎”"
+            ],
+            "correctIndex": 1,
+            "explanation": "规则为“标有易碎 → 红色标签”。如果这个包裹标有易碎，就必须有红色标签，这与已知条件冲突，所以它没有标注易碎。规则没有说明里面的物品实际上是否易碎。"
+          },
+          "commonMistake": "不要把单向条件倒过来，也不要把题目中的标签或标记偷换成物品本身的性质。",
+          "takeaway": "保持推理方向，也保持规则中所说的具体性质。"
+        }
+      }
+    }
+  },
+  "source_sha256": "5d2c16398ae2bafde65189ecd2ec0086d2cc7500ff1493461064786ef8a5bd25"
+}

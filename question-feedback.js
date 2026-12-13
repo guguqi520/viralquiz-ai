@@ -4,7 +4,7 @@
 const ENDPOINT="https://trfnodkchvztuomvvtkm.supabase.co/functions/v1/player-feedback";
 const PUBLISHABLE="sb_publishable_y7LQ7UOlEN2Iwi_PD_7stg_julwZr0i";
 const VERSION="20261213-feedback-v1";
-const LOCALES=["en","zh-CN","es","pt-BR","ja","de","fr"];
+const LOCALES=root.VQLocale?.supported||["en","zh-CN","es","pt-BR","ja","de","fr",...(root.VQNewLocales?.ready||[])];
 const QUESTION_TOPICS=new Set(["wrong_answer","unclear_question","broken_question","translation_issue"]);
 const TOPICS=[...QUESTION_TOPICS,"technical_issue","contact","complaint","suggestion","general-game"];
 const REFERENCE=/^[A-Za-z0-9][A-Za-z0-9._:-]{0,159}$/;

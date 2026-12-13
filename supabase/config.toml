@@ -99,3 +99,8 @@ verify_jwt = false
 # manager inbox actions additionally require server-managed premium_editor.
 [functions.player-feedback]
 verify_jwt = false
+
+# Fresh Auth verification and a live matching auth.sessions row are required
+# inside this handler/private gateway; no anonymous daily-habit operations.
+[functions.daily-habit]
+verify_jwt = false

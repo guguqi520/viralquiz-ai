@@ -55,22 +55,35 @@ const show=(id,value)=>{byId(id).hidden=!value};
 const shuffle=input=>{const arr=[...input];for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}return arr;};
 let lang=0,roundSize=5,manifest=null,category=null,bank=[],round=[],n=0,score=0,timeouts=0,answered=false,selected=-1,options=[],deadline=0,clock=null,loadId=0;
 let shardQueue=[],shardCursor=0,loadingRound=false;
-const history=new Map();
-// Anonymous, on-device-only question IDs; no answer details or personal profile.
-const seenKey=categoryId=>"vqFreeSeenV1:"+categoryId+(extended()?":"+localeCode():"");
-function seenFor(categoryId){
- if(history.has(categoryId))return history.get(categoryId);
- let saved=[];
- try{
-  const data=JSON.parse(localStorage.getItem(seenKey(categoryId))||"[]");
-  if(Array.isArray(data))saved=data.filter(id=>typeof id==="string"&&
-    (extended()?id.includes(localeCode()):id.startsWith(categoryId+"-"))&&id.length<140).slice(-15000);
- }catch{}
- const seen=new Set(saved);history.set(categoryId,seen);return seen;
+const accountScope=()=>window.VQPlayer?.identityScope||null;
+let exhausted=false;
+function exhaustionCopy(key,vars={}){
+ const value=window.VQFreeExhaustionCopy[localeCode()][key];
+ return value.replace(/\{([A-Za-z_]+)\}/g,(match,name)=>Object.hasOwn(vars,name)?String(vars[name]):match);
 }
-function saveSeen(categoryId,seen){
- history.set(categoryId,seen);
- try{localStorage.setItem(seenKey(categoryId),JSON.stringify([...seen].slice(-15000)));}catch{}
+function closeExhaustion(){exhausted=false;show("exhausted",false);}
+function showExhaustion(){
+ exhausted=true;show("quiz",false);show("result",false);show("exhausted",true);
+ byId("exhausted-title").textContent=exhaustionCopy("title");
+ byId("exhausted-note").textContent=exhaustionCopy("body");
+ byId("exhausted-other").textContent=exhaustionCopy("other");
+ byId("exhausted-check").textContent=exhaustionCopy("refresh");
+ const noPremium=["zh-TW","id","ko"].includes(localeCode());
+ byId("exhausted-premium-note").textContent=exhaustionCopy(noPremium?"languageNote":"premiumBody");
+ byId("exhausted-premium").textContent=exhaustionCopy("premium");
+ show("exhausted-premium",!noPremium);
+ byId("exhausted-title").focus?.();
+ const version=loadId;
+ // A failed status read is not a publication promise or a reason to sell access.
+ if(window.VQDailyHabitAPI?.hasSession())void VQDailyHabitAPI.request("status",{locale:localeCode()}).then(result=>{
+  if(version!==loadId||!exhausted)return;
+  const supply=result.supply;
+  if(supply?.state==="active"&&supply.enabled)byId("exhausted-note").textContent=exhaustionCopy("daily");
+  else if(supply?.state==="scheduled"&&/^\d{4}-\d{2}-\d{2}$/.test(supply.starts_on||"")){
+   const date=new Intl.DateTimeFormat(localeCode(),{dateStyle:"medium",timeZone:"UTC"}).format(new Date(supply.starts_on+"T12:00:00Z"));
+   byId("exhausted-note").textContent=exhaustionCopy("scheduled",{date});
+  }
+ }).catch(()=>{});
 }
 function stopClock(){if(clock!==null){clearInterval(clock);clock=null;}}
 function remaining(){return Math.max(0,Math.ceil((deadline-Date.now())/1000));}
@@ -149,7 +162,7 @@ function translate(){
 // Load one verified shard when the current round needs more unseen puzzles.
 async function loadNextShard(version){
  if(shardCursor>=shardQueue.length)return false;
- const pointer=shardQueue[shardCursor++];
+ const pointer=shardQueue[shardCursor];
  if(!shardPattern.test(pointer.name)||!pointer.name.startsWith(category+"-")||
     !/^[a-f0-9]{64}$/.test(pointer.sha256)||!Number.isInteger(pointer.count)||
     pointer.count<1||pointer.count>250)throw Error("Invalid public shard pointer");
@@ -166,15 +179,16 @@ async function loadNextShard(version){
   if(item.free_only!==true||typeof item.id!=="string"||
      !item.id.startsWith(category+"-")||ids.has(item.id)||
      !validQuestion(item.question))throw Error("Invalid or repeated free puzzle");
-  ids.add(item.id);bank.push(item);
+  ids.add(item.id);
  }
+ bank.push(...obj.rows);shardCursor++;
  return true;
 }
 async function openCategory(key){
  if(!categoryPattern.test(key)||!manifest?.categories?.[key])return;
  if(typeof VQPlayer!=="undefined"&&!VQPlayer.require(()=>openCategory(key),"free-library.html?category="+key+"&size="+roundSize))return;
  const version=++loadId;
- stopClock();show("quiz",false);show("result",false);
+ stopClock();closeExhaustion();show("quiz",false);show("result",false);
  category=key;bank=[];shardCursor=0;
  status(tx("opening")+pair(labels[key])+"…");
  try{
@@ -200,27 +214,21 @@ async function deal(version=loadId){
  if(!category||loadingRound)return;
  if(typeof VQPlayer!=="undefined"&&!VQPlayer.require(()=>deal(version),"free-library.html?category="+category+"&size="+roundSize))return;
  loadingRound=true;stopClock();
- show("result",false);show("quiz",false);
+ closeExhaustion();show("result",false);show("quiz",false);
  try{
   const count=Math.min(roundSize,manifest.categories[category].question_count);
-  let seen=seenFor(category);
-  let unseen=bank.filter(item=>!seen.has(item.id));
+  const scope=accountScope();
+  let unseen=VQFreeQuestionHistory.unseen(bank,scope);
   while(unseen.length<count&&shardCursor<shardQueue.length){
    await loadNextShard(version);
-   if(version!==loadId)return;
-   unseen=bank.filter(item=>!seen.has(item.id));
+   if(version!==loadId||accountScope()!==scope)return;
+   unseen=VQFreeQuestionHistory.unseen(bank,scope);
   }
-  round=VQFreeRoundSelection.pick(unseen,count);
-  if(round.length<count){
-   seen=new Set(round.map(item=>item.id));
-   for(const item of shuffle(bank)){
-    if(round.length>=count)break;
-    if(!seen.has(item.id)){round.push(item);seen.add(item.id);}
-   }
-  }else for(const item of round)seen.add(item.id);
-  if(round.length!==count)throw Error("Not enough public questions");
-  if(version!==loadId)return;
-  saveSeen(category,seen);
+  if(version!==loadId||accountScope()!==scope)return;
+  if(!unseen.length){showExhaustion();return;}
+  round=VQFreeRoundSelection.pick(unseen,Math.min(count,unseen.length));
+  if(!round.length)throw Error("Invalid fresh round");
+  VQFreeQuestionHistory.reserve(round,scope);
   n=0;score=0;timeouts=0;answered=false;selected=-1;
   if(typeof VQPlayer!=="undefined")VQPlayer.begin(category,"free_library",round.length);
   show("quiz",true);startQuestion();
@@ -315,6 +323,8 @@ async function load(){
   }
  }catch{status(tx("loadFailed"));}
 }
+byId("exhausted-other").addEventListener("click",()=>{closeExhaustion();status(tx("another"));byId("page-heading").focus?.();});
+byId("exhausted-check").addEventListener("click",()=>location.reload());
 byId("language").addEventListener("click",translate);
 byId("back").addEventListener("click",()=>{++loadId;stopClock();if(typeof VQPlayer!=="undefined")VQPlayer.end(false);show("quiz",false);status(tx("another"));byId("page-heading").focus?.()});
 byId("next").addEventListener("click",advance);

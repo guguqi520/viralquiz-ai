@@ -19,12 +19,14 @@
   fr:'L’application peut réutiliser un statut d’abonnement récemment vérifié pendant cinq minutes au maximum et conserver l’heure de la dernière vérification des achats pour réduire les chargements répétés. Ces données locales d’affichage ne contiennent ni jetons de connexion ni reçus d’achat. Notre service continue de vérifier l’accès au contenu réservé aux membres.'
  };
  const updated={en:'Last updated: 12 December 2026.','zh-CN':'最后更新：2026年12月12日。',es:'Última actualización: 12 de diciembre de 2026.','pt-BR':'Última atualização: 12 de dezembro de 2026.',ja:'最終更新日：2026年12月12日。',de:'Zuletzt aktualisiert: 12. Dezember 2026.',fr:'Dernière mise à jour : 12 décembre 2026.'};
- const catalog={};
+ let catalog={};
  for(const [locale,values] of Object.entries(rows)){
   const native=root.VQNativeMessages[locale];
   catalog[locale]={privacy_003:updated[locale],privacy_017:values[0],privacy_018:values[1],privacy_018_text:values[1],privacy_020:values[2]+' '+displayStorage[locale],privacy_020_text:values[2]+' '+displayStorage[locale],privacy_024:values[3],privacy_025:
    '<a href="premium-billing-terms.html">'+native.billingTitle+'</a> · <a href="account-deletion.html">'+native.deleteAccount+'</a> · <a href="contact.html">'+native.support+'</a>'};
  }
+ const localeExtras=root.VQNewLocales||(typeof module!=="undefined"&&module.exports?require("../../../i18n-new-locales.js"):null);
+ catalog=localeExtras?.extend("nativePrivacy",catalog)||catalog;
  root.VQLocale?.register('pages',catalog);
  if(typeof module!=='undefined'&&module.exports)module.exports=catalog;
 })(typeof window!=='undefined'?window:globalThis);

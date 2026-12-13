@@ -1,6 +1,6 @@
 /* Platform age copy only; never merged into marketing age preferences. */
 (function(root){'use strict';
- const catalog={
+ let catalog={
   "en": {
     "title": "Age requirements",
     "checking": "Checking age information with Google Play…",
@@ -170,6 +170,8 @@
     "answerSessionChanged": "Cette question appartient à un ancien compte ou à une manche précédente. Ouvrez une nouvelle manche."
   }
 };
+ const localeExtras=root.VQNewLocales||(typeof module!=="undefined"&&module.exports?require("../../../i18n-new-locales.js"):null);
+ catalog=localeExtras?.extend("nativeAge",catalog)||catalog;
  const keys=Object.keys(catalog.en).sort();
  for(const value of Object.values(catalog)){
   if(Object.keys(value).sort().join('|')!==keys.join('|')||keys.some(key=>typeof value[key]!=='string'||!value[key].trim()))throw Error('native_age_copy_incomplete');
