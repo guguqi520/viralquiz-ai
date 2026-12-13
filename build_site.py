@@ -23,6 +23,7 @@ PUBLIC_TEXT.add('account-deletion.html')
 PUBLIC_TEXT.add('password-reset.html')
 PUBLIC_TEXT.add('community.html')
 PUBLIC_TEXT.add('daily-journey.html')
+PUBLIC_TEXT.add('app-ads.txt')
 REMOVED_ADULT_MEDIA = {'consent.mp4', 'stress.mp4', 'consent-en.vtt', 'consent-zh.vtt',
                        'stress-en.vtt', 'stress-zh.vtt'}
 RETIRED_VIDEO_ASSETS = {"voice.js", "orbit.mp4", "orbit-en.vtt", "orbit-zh.vtt", "ai-orbit.mp3"}
