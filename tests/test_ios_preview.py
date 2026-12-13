@@ -1,5 +1,6 @@
 """Offline iOS packaging/routing checks; not simulator or login evidence."""
 from pathlib import Path
+from urllib.parse import urlsplit
 import json
 import plistlib
 import re
@@ -47,6 +48,11 @@ class IOSPreviewTests(unittest.TestCase):
                 subprocess.run(["node", "--check", str(destination / name)], check=True, capture_output=True)
             for page in destination.glob("*.html"):
                 page_text = page.read_text()
+                scripts = [urlsplit(src).path for src in re.findall(r'<script\b[^>]*\bsrc=["\']([^"\']+)["\']', page_text)]
+                self.assertEqual(scripts[:2], ["native-locale.js", "i18n-new-locales.js"], page.name)
+                self.assertEqual(scripts.count("native-locale.js"), 1, page.name)
+                self.assertEqual(scripts.count("i18n-new-locales.js"), 1, page.name)
+                self.assertLess(scripts.index("native-locale.js"), scripts.index("i18n.js"), page.name)
                 self.assertNotIn('src="native-billing.js"', page_text)
                 self.assertNotIn("play.google.com", page_text)
                 if page.name == "index.html":
@@ -76,7 +82,7 @@ class IOSPreviewTests(unittest.TestCase):
                         self.assertLess(page_text.index('src="native-member-state.js"'), page_text.index('src="native-login.js"'), page.name)
                 else:
                     self.assertNotIn('native-member-state.js', page_text)
-            for name in ("native-shell.js", "native-shell-copy.js", "native-app.css", "native-session.js", "native-member-state.js"):
+            for name in ("native-shell.js", "native-shell-copy.js", "native-app.css", "native-session.js", "native-member-state.js", "native-locale.js"):
                 self.assertEqual((destination / name).read_bytes(), (ROOT / "mobile/native/web" / name).read_bytes(), name)
                 if name.endswith('.js'):
                     subprocess.run(["node", "--check", str(destination / name)], check=True, capture_output=True)
@@ -87,6 +93,8 @@ class IOSPreviewTests(unittest.TestCase):
                     subprocess.run(["node", "--check", str(destination / ("ios-" + name))], check=True, capture_output=True)
             self.assertEqual((destination / 'ai-cover.png').read_bytes(), (ROOT / 'ai-cover.png').read_bytes())
             self.assertEqual((destination / 'covers.js').read_bytes(), (ROOT / 'covers.js').read_bytes())
+            self.assertEqual((destination / 'i18n.js').read_bytes(), (ROOT / 'i18n.js').read_bytes(),
+                             "iOS packaging must retain the shared preference and local-origin policy")
             # iOS is derived from the shared native bundle. Training code now
             # includes the reviewed conditional age hooks; content stays identical.
             for name, adapter in (("training.js", prepare_ios.prepare_app.adapt_age_signals.training_ui),

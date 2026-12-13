@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id),api=root.VQDailyHabitAPI,locale=()=>root.VQLocale?.get()||'en';
 const fmt=(value,vars={})=>String(value).replace(/\{([A-Za-z_]+)\}/g,(m,key)=>Object.hasOwn(vars,key)?String(vars[key]):m);
 const t=(key,vars)=>fmt(root.VQDailyHabitCopy[locale()][key],vars),ex=(key,vars)=>fmt(root.VQFreeExhaustionCopy[locale()][key],vars);
-const path=url=>root.VQLocale?.withLocale(url)||url;
+const path=(url,options)=>root.VQLocale?.withLocale(url,options)||url;
 const knownLocales=new Set(Object.keys(root.VQDailyHabitCopy));
 let state=null,question=null,answer=null,nextQuestion=null,pending=null,busy=false,epoch=0,nativeScope=null,retryAction=null;
 function show(id,visible){$(id).hidden=!visible;}
@@ -10,7 +10,7 @@ function text(id,value){$(id).textContent=value;}
 function notice(value=''){text('notice',value);}
 function uuid(){return root.crypto.randomUUID();}
 function busyState(value){busy=value;document.querySelectorAll('button').forEach(b=>{b.disabled=value;});if(answer||pending?.action==='answer')document.querySelectorAll('#options button').forEach(b=>{b.disabled=true;});}
-function applyCopy(){document.documentElement.lang=locale();document.title=t('title')+' | ViralQuiz AI';document.querySelectorAll('[data-copy]').forEach(el=>{el.textContent=t(el.dataset.copy);});document.querySelectorAll('a[href]').forEach(a=>a.href=path(a.getAttribute('href')));}
+function applyCopy(){document.documentElement.lang=locale();document.title=t('title')+' | ViralQuiz AI';document.querySelectorAll('[data-copy]').forEach(el=>{el.textContent=t(el.dataset.copy);});document.querySelectorAll('a[href]').forEach(a=>a.href=path(a.getAttribute('href'),{preserveLocale:a.hasAttribute('data-locale-fixed')}));}
 function clear(){epoch++;api.forget();state=null;question=null;answer=null;nextQuestion=null;pending=null;retryAction=null;show('question-panel',false);show('dashboard',false);show('retry',false);show('language-resume',false);show('signin-panel',true);}
 function dateText(date){if(!/^\d{4}-\d{2}-\d{2}$/.test(date||''))return '';return new Intl.DateTimeFormat(locale(),{dateStyle:'medium',timeZone:'UTC'}).format(new Date(date+'T12:00:00Z'));}
 function supplyText(supply){if(!['en','zh-CN'].includes(locale()))return t('waitingBody');if(supply?.state==='scheduled'&&dateText(supply.starts_on))return ex('scheduled',{date:dateText(supply.starts_on)});if(supply?.state==='active'&&supply.enabled)return ex('daily');return t('waitingBody');}

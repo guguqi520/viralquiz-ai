@@ -11,7 +11,7 @@ clock.focus(false);ms=180000;assert.equal(clock.seconds(),30);
 clock.focus(true);clock.input();ms=280000;assert.equal(clock.seconds(),90,"Stop after 60 seconds without interaction");
 clock.stop();ms=400000;assert.equal(clock.seconds(),90);
 const flush=async()=>{for(let i=0;i<10;i++)await new Promise(resolve=>setImmediate(resolve));};
-function fixture({session=true,confirmed=true,authStatus=200,analyticsStatus=200,locale=null,sharedLocaleStorage=new Map()}={}){
+function fixture({session=true,confirmed=true,authStatus=200,analyticsStatus=200,locale=null,languages=["en-US"],sharedLocaleStorage=new Map()}={}){
  let now=100000,uuid=0,status=authStatus,identity="account-a";
  const calls=[],redirects=[],elements=new Map(),events=new Map(),storage=new Map();
  const sessionStorage={getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,String(v)),removeItem:k=>storage.delete(k)};
@@ -21,7 +21,7 @@ function fixture({session=true,confirmed=true,authStatus=200,analyticsStatus=200
   getElementById:id=>elements.get(id)||null,
   createElement(){const item=node();Object.defineProperty(item,"id",{set(id){this._id=id;elements.set(id,this)},get(){return this._id}});return item;},
   addEventListener:(name,fn)=>events.set("document:"+name,fn)};
- const ctx={document:doc,sessionStorage,localStorage:{getItem:key=>sharedLocaleStorage.get(key)??null,setItem:(key,value)=>sharedLocaleStorage.set(key,String(value))},
+ const ctx={document:doc,sessionStorage,navigator:{languages,language:languages[0]},localStorage:{getItem:key=>sharedLocaleStorage.get(key)??null,setItem:(key,value)=>sharedLocaleStorage.set(key,String(value)),removeItem:key=>sharedLocaleStorage.delete(key)},
   location:{origin:"https://playviralquiz.com",href:"https://playviralquiz.com/index.html?quiz=logic&seed=7&round=1,2,3,4,5"+(locale?"&lang="+locale:""),assign:url=>redirects.push(url)},
   URL,URLSearchParams,AbortController,Date:{now:()=>now},performance:{now:()=>now},
   crypto:{randomUUID:()=>"11111111-1111-4111-8111-"+String(++uuid).padStart(12,"0")},
@@ -83,6 +83,32 @@ function fixture({session=true,confirmed=true,authStatus=200,analyticsStatus=200
  assert.equal(anonymous.api.continuation("account-deletion.html?user_id=forged&confirmed=true&lang=ja"),"account-deletion.html?lang=ja");
  for(const url of ["https://evil.example/account-deletion.html","https://attacker@playviralquiz.com/account-deletion.html","/nested/account-deletion.html"])
   assert.equal(anonymous.api.continuation(url),null,"Deletion continuation must remain a local safe page");
+ for(const [input,expected] of [
+  ["index.html?quiz=logic&seed=7","index.html?quiz=logic&seed=7&lang=system"],
+  ["free-library.html?category=mixed&size=5","free-library.html?category=mixed&size=5&lang=system"],
+  ["premium-library.html?mode=challenge","premium-library.html?mode=challenge&lang=system"],
+  ["premium-curriculum.html?unit=logic-ordering","premium-curriculum.html?track=logic&unit=logic-ordering&lang=system"],
+  ["player-insights.html?unused=1","player-insights.html?lang=system"],
+  ["account-deletion.html?unused=1","account-deletion.html?lang=system"],
+  ["daily-journey.html?unused=1","daily-journey.html?lang=system"]
+ ])assert.equal(anonymous.api.continuation(input+"&lang=system&access_token=synthetic-secret&paid=true&role=admin&next=https%3A%2F%2Fevil.example%2F#refresh_token=synthetic-secret"),expected,
+  "A direct continuation keeps Follow system while discarding authority, nested redirects and fragment credentials");
+ for(const lang of ["System","SYSTEM"," system","system ","system/en","system\u0000","unsupported"])
+  assert.equal(anonymous.api.continuation("daily-journey.html?lang="+encodeURIComponent(lang)+"&paid=true"),"daily-journey.html","Only the literal system value is accepted");
+ for(const url of ["https://evil.example/daily-journey.html?lang=system","https://attacker@playviralquiz.com/daily-journey.html?lang=system","/functions/v1/daily-habit?lang=system","/admin.html?lang=system"])
+  assert.equal(anonymous.api.continuation(url),null,"Follow system cannot widen the allowed origin or page list");
+ const systemStorage=new Map([["vq.locale.mode","system"]]),systemTab=fixture({session:false,locale:"system",languages:["de-DE"],sharedLocaleStorage:systemStorage});
+ assert.equal(systemTab.ctx.VQLocale.get(),"de");
+ assert.equal(systemTab.api.require(()=>{},"daily-journey.html?lang=system&access_token=synthetic-secret&next=https%3A%2F%2Fevil.example%2F#refresh_token=synthetic-secret"),false);await flush();
+ const systemLogin=new URL(systemTab.redirects[0]),systemNext=new URL(systemLogin.searchParams.get("next"));
+ assert.equal(systemLogin.pathname,"/member-login.html");assert.equal(systemLogin.searchParams.get("lang"),"system");
+ assert.equal(systemNext.href,"https://playviralquiz.com/daily-journey.html?lang=system","The nested next keeps the mode, not the currently resolved German language");
+ assert.equal(systemTab.api.continuation(systemNext.href),"daily-journey.html?lang=system","The login-side continuation parser keeps the nested system choice");
+ assert(!systemTab.redirects[0].includes("synthetic-secret"));assert(!systemTab.redirects[0].includes("evil.example"));
+ assert.deepEqual(Array.from(systemStorage),[["vq.locale.mode","system"]],"An auth redirect must not save the resolved system language");
+ const returnedSystemTab=fixture({locale:"system",languages:["ja-JP"],sharedLocaleStorage:systemStorage});
+ assert.equal(returnedSystemTab.ctx.VQLocale.get(),"ja","The next document can resolve a changed system language");
+ assert.equal(new URL(returnedSystemTab.ctx.VQLocale.withLocale(returnedSystemTab.api.continuation(systemNext.href))).searchParams.get("lang"),"system");
  const languageStorage=new Map(),locales=["en","zh-CN","es","pt-BR","ja","de","fr"];
  const languageTabs=locales.map(locale=>fixture({session:false,locale,sharedLocaleStorage:languageStorage}));
  for(const [i,tab] of languageTabs.entries()){

@@ -7,6 +7,8 @@ on:
       - 'localized-questions.js'
       - 'tests/*locale*'
       - 'tests/localized*'
+      - 'tests/system_locale_browser_test.cjs'
+      - 'mobile/native/web/native-locale.js'
       - 'supabase/design/premium-localization-v1.sql'
       - 'supabase/functions/general-premium-game/**'
       - 'supabase/tests/premium_localization_fixture.sql'
@@ -16,6 +18,8 @@ on:
     paths:
       - 'i18n*.js'
       - 'localized-questions.js'
+      - 'tests/system_locale_browser_test.cjs'
+      - 'mobile/native/web/native-locale.js'
       - 'supabase/design/premium-localization-v1.sql'
       - 'supabase/functions/general-premium-game/**'
       - '.github/workflows/localization-quality.yml'
@@ -61,3 +65,33 @@ jobs:
           PGPASSWORD: isolated-fixture-only
           PGDATABASE: vq_locale_fixture
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/premium_localization_fixture.sql
+  system-language-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Install the pinned browser test runtime
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/vq-system-locale-browsers
+        run: |
+          npm install --prefix "$RUNNER_TEMP/vq-system-locale-browser" --no-audit --no-fund playwright@1.62.1
+          "$RUNNER_TEMP/vq-system-locale-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Verify system language, manual choice, navigation and recovery URLs
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/vq-system-locale-browsers
+          VQ_SYSTEM_LOCALE_OUTPUT: ${{ runner.temp }}/vq-system-locale-evidence
+        run: NODE_PATH="$RUNNER_TEMP/vq-system-locale-browser/node_modules" node tests/system_locale_browser_test.cjs
+      - name: Save scoped browser verification evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: system-language-browser-${{ github.run_id }}
+          path: ${{ runner.temp }}/vq-system-locale-evidence
+          if-no-files-found: warn
+          retention-days: 7

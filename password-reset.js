@@ -215,9 +215,11 @@
   }
   function start() {
     if (!$("reset-request")) return;
-    // Keep only the supported display locale. Never read a URL credential or
-    // propagate query/hash content to the language selector or return link.
-    try { window.history.replaceState(null, "", "password-reset.html?lang=" + encodeURIComponent(window.VQLocale.get())); } catch {}
+    // Localize a fresh page path so system mode survives without retaining any
+    // query/hash credential. Cleanup still runs if the locale helper fails.
+    let cleanUrl = "password-reset.html";
+    try { cleanUrl = window.VQLocale?.withLocale(cleanUrl) || cleanUrl; } catch {}
+    try { window.history.replaceState(null, "", cleanUrl); } catch {}
     const validation = {"reset-email": "emailInvalid", "reset-code": "codeInvalid", "reset-new-password": "passwordRules", "reset-confirm-password": "passwordMismatch"};
     for (const [id, key] of Object.entries(validation)) {
       $(id).addEventListener("input", () => $(id).setCustomValidity(""));

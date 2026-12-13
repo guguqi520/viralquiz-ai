@@ -5,7 +5,7 @@
  const STORE='viralquiz_auth_tab_session';
  function message(key){return root.VQLocale?.message('native.'+key)||root.VQNativeMessages?.en?.[key]||'';}
  function session(){if(root.VQNativeSession)return root.VQNativeSession.read();try{const value=JSON.parse(root.sessionStorage.getItem(STORE)||'null');return value&&typeof value.token==='string'&&typeof value.refresh==='string'?value:null;}catch{return null;}}
- function link(value){return root.VQLocale?.withLocale(value)||value;}
+ function link(value,options){return root.VQLocale?.withLocale(value,options)||value;}
  function nativePlugin(){try{return root.Capacitor?.isNativePlatform?.()?(root.Capacitor.registerPlugin?.('ViralQuizBilling')||root.Capacitor.Plugins?.ViralQuizBilling):null;}catch{return null;}}
  async function request(body,bearer){
   const control=new AbortController(),timeout=setTimeout(()=>control.abort(),15000);
@@ -23,7 +23,7 @@
   changed:()=>root.dispatchEvent(new CustomEvent('vq:native-purchase-checked'))});
  const manageUrl='https://play.google.com/store/account/subscriptions?package=com.playviralquiz.mobile';
  function manage(){root.location.assign(manageUrl);}
- function routeLink(value){
+ function routeLink(value,options){
   try{
    const target=new URL(value,root.location.href);
    if(target.hostname==='stripe.com'||target.hostname.endsWith('.stripe.com'))return null;
@@ -33,7 +33,7 @@
     const name=target.pathname==='/'?'index.html':target.pathname.slice(1);
     const supported=new Set(['index.html','free-library.html','premium-library.html','premium-curriculum.html','member-login.html','password-reset.html','plans.html','privacy.html','about.html','contact.html','offline.html','premium-billing-terms.html','account-deletion.html','daily-journey.html']);
     const page=supported.has(name)?name:name==='sponsor.html'?'contact.html':'index.html';
-    return link(page+target.search+target.hash);
+    return link(page+target.search+target.hash,options);
    }
    return target.protocol==='https:'?value:null;
   }catch{return null;}
@@ -85,7 +85,7 @@
  root.document.addEventListener('click',event=>{
   const anchor=event.target.closest?.('a[href]');if(!anchor)return;
   if(anchor.hasAttribute('download'))return;
-  const destination=routeLink(anchor.href);
+  const destination=routeLink(anchor.href,{preserveLocale:anchor.hasAttribute('data-locale-fixed')});
   if(destination===null){event.preventDefault();event.stopImmediatePropagation();}
   else if(destination!==anchor.href){anchor.href=destination;anchor.removeAttribute('target');}
  },true);

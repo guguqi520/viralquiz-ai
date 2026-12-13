@@ -88,7 +88,7 @@ function renderProgress(){
  const active=overview.active_session;
  if(active&&!active.completed_at){
   const rec=node("div",undefined,"recommendation");rec.append(node("p",t("resumeNote")));
-  if(active.locale!==locale())rec.append(button(t("resume"),()=>root.VQLocale.set(active.locale)));
+  if(active.locale!==locale())rec.append(button(t("resume"),()=>root.VQLocale.setPageLocale(active.locale)));
   else rec.append(button(t("resume"),()=>resume(active)));next.append(rec);
  }else if(due){
   const target=tracks.filter(x=>count(x.due_count)>0).sort((a,b)=>b.due_count-a.due_count)[0];

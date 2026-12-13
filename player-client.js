@@ -111,7 +111,7 @@
     }
    }
    const selectedLocale=url.searchParams.get("lang");
-   if(["en","zh-CN","es","pt-BR","ja","de","fr","zh-TW","id","ko"].includes(selectedLocale))next.set("lang",selectedLocale);
+   if(["system","en","zh-CN","es","pt-BR","ja","de","fr","zh-TW","id","ko"].includes(selectedLocale))next.set("lang",selectedLocale);
    return name+(next.size?"?"+next:"");
   }catch{return null}
  }
