@@ -143,7 +143,7 @@
   let seed;
   if(root.crypto?.getRandomValues){const value=new Uint32Array(1);root.crypto.getRandomValues(value);seed=value[0];}
   else seed=Math.floor(Math.random()*4294967296);
-  round={kind:intent.kind,questions:makeRound(intent.kind,seed),index:0,selected:null,score:0,measuring:true,scope:scope()};
+  round={kind:intent.kind,seed,questions:makeRound(intent.kind,seed),index:0,selected:null,score:0,measuring:true,scope:scope()};
   mode='puzzleLab';measure('begin',intent.kind==='repair'?'visual':'logic','home',5);render(true);
  }
  function start(kind){
@@ -255,6 +255,7 @@
   if(q.kind==='rules')renderRules(q,section);else if(q.kind==='balance')renderBalance(q,section);else renderRepair(q,section);
   if(round.selected!==null){section.append(explanation(q));section.append(button(tx(round.index===4?'seeResult':'next'),'next',next));}
   replace(section,focusHeading?'puzzle-lab-heading':focusFeedback?'puzzle-feedback-title':null);
+  root.VQQuestionFeedback?.attach(section,{surface:'puzzle-lab',mode:'puzzle-'+round.kind,questionRef:'puzzle-lab:v1:'+round.kind+':'+round.seed+':'+round.index});
  }
  function renderResult(focus=false){
   if(!round||currentMode()!=='puzzleLabResult')return;
