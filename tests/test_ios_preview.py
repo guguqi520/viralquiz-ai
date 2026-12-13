@@ -343,6 +343,7 @@ assert.equal(result.scroll_y,0);assert.ok(!('text' in result));
                 .replace(r'\(requireLocaleQuery ? "true" : "false")', "true")
                 .replace(r'\(expectedID)', json.dumps(DOCUMENT_A))
                 .replace("__VQ_DOCUMENT_PROBE__", document_probe(source, known=(DOCUMENT_A, DOCUMENT_B))))
+        scripts["baseline"] = scripts["true"].replace("queryRequired=true", "queryRequired=false")
         program = r'''
 const assert=require('node:assert/strict'),vm=require('node:vm');
 const scripts=JSON.parse(require('node:fs').readFileSync(0,'utf8'));
@@ -368,7 +369,7 @@ function fixture(home=false){
  box.VQLocale={get:()=> 'en',message:key=>key==='nativeShell.daily'?'daily':'note'};
  box.VQNative={plugin:{readiness:()=>Promise.resolve(closed)},session:()=>null,routeLink:()=>null};
  vm.createContext(box);vm.runInContext(scripts.mark_a,box);
- return{box,nodes,art,read:()=>vm.runInContext(scripts[String(home)],box)};
+ return{box,nodes,art,read:()=>vm.runInContext(scripts[String(home)],box),baseline:()=>vm.runInContext(scripts.baseline,box)};
 }
 (async()=>{
  let f=fixture();f.box.VQNative.plugin=null;
@@ -401,6 +402,30 @@ function fixture(home=false){
  f=fixture(true);f.read();await new Promise(r=>setImmediate(r));result=f.read();assert.equal(result.report.passed,true);
  assert.equal(result.report.illustrated_home_passed,true);assert.equal(result.readiness_diagnostics.art_complete,true);
  assert.equal(result.readiness_diagnostics.art_has_width,true);assert.equal('complete' in f.art,false);assert.equal('naturalWidth' in f.art,false);
+ // A read-only capture baseline may display English through Follow system.
+ // Explicit locale inspection must still require its concrete selector and URL.
+ function systemHome(){
+  const f=fixture(true);f.box.__vqIOSPreviewBridge='closed';f.box.location=new URL('capacitor://localhost/');
+  f.nodes['select[data-locale-selector]'].value='system';f.box.VQLocale.getPreference=()=>({mode:'system',locale:null});return f;
+ }
+ f=systemHome();result=f.baseline();assert.equal(result.report.passed,true);assert.equal(result.report.home_localized,true);
+ assert.equal(result.readiness_diagnostics.selector_locale_matches,true);
+ result=f.read();assert.equal(result.report,null);
+ assert.ok(result.readiness_diagnostics.blocked_predicates.includes('selector_locale_matches'));
+ f.box.location=new URL('capacitor://localhost/?lang=en');result=f.read();assert.equal(result.report,null);
+ assert.ok(result.readiness_diagnostics.blocked_predicates.includes('selector_locale_matches'));
+ for(const [change,blocker] of [
+  [f=>f.box.VQLocale.getPreference=()=>({mode:'manual',locale:'en'}),'selector_locale_matches'],
+  [f=>delete f.box.VQLocale.getPreference,'selector_locale_matches'],
+  [f=>f.nodes['select[data-locale-selector]'].value='fr','selector_locale_matches'],
+  [f=>f.box.VQLocale.get=()=> 'fr','locale_matches'],
+  [f=>f.box.document.documentElement.lang='fr','document_locale_matches'],
+  [f=>f.nodes['#hero-title'].textContent='wrong','hero_title_matches'],
+  [f=>f.nodes['.native-daily-note'].textContent='wrong','daily_note_matches']
+ ]){
+  f=systemHome();change(f);result=f.baseline();assert.equal(result.report,null);
+  assert.ok(result.readiness_diagnostics.blocked_predicates.includes(blocker),blocker);
+ }
  const artSelector='.native-daily-top .hero-art svg.cover[data-cover-key="daily"]';
  for(const [label,change,blocker] of [
   ['missing SVG',f=>delete f.nodes[artSelector],'art_complete'],
@@ -444,7 +469,7 @@ function fixture(home=false){
         source = (ROOT / "mobile/native/ios/ViralQuizSimulatorSmoke.swift").read_text()
         ready = re.search(r'let readyScript = """\n(.*?)\n        """', source, re.S).group(1)
         initial = re.search(r'let identityScript = """\n(.*?)\n        """', source, re.S).group(1)
-        scripts = {"initial": initial.replace("__VQ_DOCUMENT_PROBE__", document_probe(source, DOCUMENT_A)),
+        scripts = {"initial": initial.replace(r'\(locale)', "en").replace("__VQ_DOCUMENT_PROBE__", document_probe(source, DOCUMENT_A)),
                    "key": DOCUMENT_KEY, "a": DOCUMENT_A, "b": DOCUMENT_B, "c": DOCUMENT_C}
         for name, reload, candidate, known in (("reload_b", True, DOCUMENT_B, (DOCUMENT_A,)),
                                                ("reload_c", True, DOCUMENT_C, (DOCUMENT_A, DOCUMENT_B)),
@@ -462,6 +487,17 @@ const box={URL,performance:{timeOrigin:1000},location:{href:'capacitor://localho
 const read=name=>vm.runInContext(scripts[name],box);
 const before=read('initial'),original=box.document;
 assert.equal(before.document_id,scripts.a);assert.equal(before.locale,'en');
+assert.equal(before.selection,'en');assert.equal(before.selection_required,false);
+// Fresh Follow system can resolve to English while the real selected option
+// remains system. The actual Swift-embedded decision must request the control.
+box.document.querySelector=()=>({value:'system'});box.location.href='capacitor://localhost/';
+const system=read('initial');
+assert.equal(system.locale,'en');assert.equal(system.selection,'system');assert.equal(system.selection_required,true);
+assert.equal(read('unchanged'),null);assert.equal(read('reload_b'),null);
+// Changing only the control and query cannot masquerade as the required reload.
+box.document.querySelector=()=>({value:'en'});box.location.href='capacitor://localhost/?lang=en';
+assert.equal(read('initial').selection_required,false);assert.equal(read('reload_b'),null);
+box.VQLocale.get=()=> 'fr';assert.equal(read('initial').selection_required,true);box.VQLocale.get=()=> 'en';
 // The same Document can already expose the new query/locale and a drifting clock.
 assert.equal(read('reload_b'),null);
 box.performance.timeOrigin+=20;assert.equal(read('reload_b'),null);

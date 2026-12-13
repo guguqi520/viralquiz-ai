@@ -448,7 +448,8 @@ enum VQSimulatorSmoke {
             art_complete:homeRequired?artComplete:null,art_has_width:homeRequired?artRendered:null,
             featured_cards_ready:homeRequired?cards.length===6:null,
             document_locale_matches:homeRequired?document.documentElement.lang==='\(locale)':null,
-            selector_locale_matches:homeRequired?document.querySelector('select[data-locale-selector]')?.value==='\(locale)':null,
+            selector_locale_matches:homeRequired?(document.querySelector('select[data-locale-selector]')?.value==='\(locale)'||
+              (!queryRequired&&localeAPI?.getPreference?.()?.mode==='system'&&document.querySelector('select[data-locale-selector]')?.value==='system')):null,
             hero_title_matches:homeRequired?typeof localeAPI?.message==='function'&&document.querySelector('#hero-title')?.textContent===localeAPI.message('nativeShell.daily'):null,
             daily_note_matches:homeRequired?typeof localeAPI?.message==='function'&&document.querySelector('.native-daily-note')?.textContent===localeAPI.message('nativeShell.dailyNote'):null,
             native_bridge_state:'not_requested',inspection_ready:false,blocked_predicates:[]
@@ -620,7 +621,10 @@ enum VQSimulatorSmoke {
         (()=>{
           if(!(document.readyState==='complete'&&window.VQLocale&&document.documentElement.dataset.localeReady==='true'&&document.querySelector('select[data-locale-selector]')))return null;
           const documentID=__VQ_DOCUMENT_PROBE__,timeOrigin=performance.timeOrigin;
-          return {document_id:documentID,locale:VQLocale.get(),time_origin:Number.isFinite(timeOrigin)?timeOrigin:null,document_ready_state:document.readyState};
+          const resolved=VQLocale.get(),selection=document.querySelector('select[data-locale-selector]').value;
+          return {document_id:documentID,locale:resolved,selection,
+            selection_required:resolved!=='\(locale)'||selection!=='\(locale)',
+            time_origin:Number.isFinite(timeOrigin)?timeOrigin:null,document_ready_state:document.readyState};
         })()
         """
         let before: [String: Any] = try await stage(progress, phasePrefix + "_locale_identity", locale: locale, page: "index.html") {
@@ -646,7 +650,12 @@ enum VQSimulatorSmoke {
         guard let beforeID = before["document_id"] as? String, progress.documentIDs.contains(beforeID) else {
             throw failure("missing_document_identity")
         }
-        let reload = forceReload || (before["locale"] as? String) != locale
+        guard let selectionRequired = before["selection_required"] as? Bool else {
+            throw failure("missing_locale_selection_state")
+        }
+        // Follow system may resolve to the requested language without selecting
+        // that explicit option. Exercise the actual control before requiring it.
+        let reload = forceReload || selectionRequired
         if reload {
             _ = try await stage(progress, phasePrefix + "_locale_request") {
                 try await evaluate(controller, "(()=>{const s=document.querySelector('select[data-locale-selector]');s.value='\(locale)';setTimeout(()=>s.dispatchEvent(new Event('change',{bubbles:true})),0);return true})()", progress: progress)
@@ -682,6 +691,7 @@ enum VQSimulatorSmoke {
                         }
                         return SelectedDocument(id: observed, evidence: [
                             "reload_requested": reload, "new_document_observed": reload && observed != beforeID,
+                            "before_selection": before["selection"] ?? NSNull(),
                             "before_document_id": beforeID, "document_id": observed,
                             "before_time_origin": before["time_origin"] ?? NSNull(),
                             "time_origin": current["time_origin"] ?? NSNull(), "document_ready_state": "complete"])
