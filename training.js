@@ -148,6 +148,7 @@ function openCourse(id,unitId,focus=true){
  const lesson=content.getLesson(unit.lessonId,locale());if(!lesson)return;
  epoch++;session=null;question=null;selected=id;selectedUnit=unit.id;selectedView="course";sessionGrades=[];
  setTrackLocation(id,unit.id);renderTracks();showAccess();const w=workspace();w.replaceChildren();heading(w,track.title,t("courseBadge",{count:units.length}));
+ appendUnitLanguage(w,unit);
  w.append(node("p",t("courseOrder"),"track-detail-note"));
  const map=node("ol",undefined,"course-units");
  for(const item of units){
@@ -164,13 +165,16 @@ function openCourse(id,unitId,focus=true){
  const mixed=node("section",undefined,"mixed-entry");mixed.append(node("h3",t("mixedBadge")),node("p",t("mixedSeparate")),button(t("openMixed"),()=>openMixedTrack(id)));w.append(mixed);
  if(focus)focusWorkspace();
 }
+function appendUnitLanguage(w,unit){
+ if(unitSupported(unit))return;
+ const section=node("section",undefined,"practice-actions unit-language-availability");
+ section.append(node("p",t("unitLanguages"),"unit-language-note"));
+ const actions=node("div",undefined,"actions");actions.append(button(t("switchEnglish"),()=>root.VQLocale.set("en")),button(t("switchChinese"),()=>root.VQLocale.set("zh-CN")));section.append(actions);w.append(section);
+}
 function appendUnitPractice(w,unit){
+ if(!unitSupported(unit))return;
  const section=node("section",undefined,"practice-actions unit-practice"),stats=unitStats(unit.id);
  section.append(node("h3",t("unitPractice")),node("p",t("unitCompletionNote")));
- if(!unitSupported(unit)){
-  section.append(node("p",t("unitLanguages"),"unit-language-note"));
-  const actions=node("div",undefined,"actions");actions.append(button(t("switchEnglish"),()=>root.VQLocale.set("en")),button(t("switchChinese"),()=>root.VQLocale.set("zh-CN")));section.append(actions);w.append(section);return;
- }
  const rounds=node("div",undefined,"unit-rounds");
  for(const mode of ["learn","checkpoint"]){
   const guided=mode==="learn",available=stats?count(stats[guided?"guided_count":"checkpoint_count"]):null;

@@ -492,7 +492,7 @@ public class ViralQuizSmokeTest {
                 assertMemberHomeGeometry(locale, "320-css-px-200-percent-text");
                 assertEquals("true", evaluate("scrollTo(0,0);VQNative.session()===null"));
                 capture("member-home-" + locale + "-320css-200text-top-presentation-only.png");
-                assertEquals("true", evaluate("document.querySelector('.native-member-actions').scrollIntoView({block:'start'});VQNative.session()===null"));
+                assertEquals("true", evaluate("document.querySelector('.native-member-actions').scrollIntoView({behavior:'instant',block:'start'});VQNative.session()===null"));
                 capture("member-home-" + locale + "-320css-200text-actions-presentation-only.png");
             } finally {
                 instrumentation.runOnMainSync(() -> {
@@ -533,7 +533,7 @@ public class ViralQuizSmokeTest {
         for (String kind : new String[]{"rules", "balance", "repair"}) {
             openPage("index.html", "en", "!!window.VQPuzzleLab && document.querySelectorAll('.native-featured-games>.tile').length===6");
             String card = "[data-native-game='" + kind + "']";
-            evaluate("document.querySelector(" + JSONObject.quote(card) + ").scrollIntoView({block:'center'});true");
+            evaluate("document.querySelector(" + JSONObject.quote(card) + ").scrollIntoView({behavior:'instant',block:'center'});true");
             awaitVisualFrame(); tapVisible(card);
             assertEventually("location.pathname==='/member-login.html' && VQNative.session()===null && " +
                 "(function(){var next=new URL(new URLSearchParams(location.search).get('next'),location.origin+'/');" +
@@ -554,6 +554,9 @@ public class ViralQuizSmokeTest {
             assertEventually("Math.abs(document.documentElement.clientWidth-320)<=1.5");
             for (String locale : LOCALES) {
                 openPage("index.html", locale, "!!window.VQPuzzleLab");
+                assertDailyCardInsets(); assertHomeArtworkAndGameCards();
+                evaluate("scrollTo({top:0,left:0,behavior:'instant'});true");
+                capture("home-" + locale + "-320css-200text.png");
                 // Public, bundled questions only. These ephemeral frontend fixtures
                 // let geometry/touch testing run without an account or provider call.
                 // No fixture is injected by the release app, and no session is saved.
@@ -564,19 +567,19 @@ public class ViralQuizSmokeTest {
                     evaluate("VQPuzzleLab.start('" + kind + "');true");
                     assertEventually("mode==='puzzleLab'&&document.body.dataset.nativeScreen==='game'&&!!document.querySelector('[data-puzzle-kind=\"" + kind + "\"]')");
                     evidence.put(puzzleGeometry(locale, kind, "question"));
-                    evaluate("scrollTo(0,0);true"); capture("puzzle-" + kind + "-" + locale + "-320css-200text-question-ui-fixture.png");
+                    evaluate("scrollTo({top:0,left:0,behavior:'instant'});true"); capture("puzzle-" + kind + "-" + locale + "-320css-200text-question-ui-fixture.png");
                     String answer = ".puzzle-lab [data-puzzle-action='answer'][data-puzzle-index='0']";
-                    evaluate("document.querySelector(" + JSONObject.quote(answer) + ").scrollIntoView({block:'center'});true");
+                    evaluate("document.querySelector(" + JSONObject.quote(answer) + ").scrollIntoView({behavior:'instant',block:'center'});true");
                     awaitVisualFrame(); tapVisible(answer);
                     assertEventually("!!document.querySelector('#puzzle-feedback-title')&&Array.from(document.querySelectorAll('[data-puzzle-action=answer]')).every(x=>x.disabled)");
                     evidence.put(puzzleGeometry(locale, kind, "explanation"));
-                    evaluate("document.querySelector('#puzzle-feedback-title').scrollIntoView({block:'start'});true");
+                    evaluate("document.querySelector('#puzzle-feedback-title').scrollIntoView({behavior:'instant',block:'start'});true");
                     capture("puzzle-" + kind + "-" + locale + "-320css-200text-feedback-ui-fixture.png");
                     String next = "[data-puzzle-action='next']";
-                    evaluate("document.querySelector(" + JSONObject.quote(next) + ").scrollIntoView({block:'center'});true");
+                    evaluate("document.querySelector(" + JSONObject.quote(next) + ").scrollIntoView({behavior:'instant',block:'center'});true");
                     awaitVisualFrame(); tapVisible(next);
                     assertEventually("document.querySelector('.puzzle-progress-label')?.textContent===VQLocale.message('puzzleLab.progress',{current:2,total:5})&&!document.querySelector('#puzzle-feedback-title')");
-                    evaluate("document.querySelector('[data-puzzle-action=home]').scrollIntoView({block:'center'});true");
+                    evaluate("document.querySelector('[data-puzzle-action=home]').scrollIntoView({behavior:'instant',block:'center'});true");
                     awaitVisualFrame(); tapVisible("[data-puzzle-action='home']");
                     assertEventually("mode==='home'&&document.body.dataset.nativeScreen==='home'&&document.querySelectorAll('.native-featured-games>.tile').length===6");
                 }
@@ -745,7 +748,7 @@ public class ViralQuizSmokeTest {
                 JSONArray reachable = new JSONArray();
                 for (String[] control : controls) {
                     String selector = JSONObject.quote(control[1]);
-                    evaluate("document.querySelector(" + selector + ").scrollIntoView({block:'center',behavior:'instant'});true");
+                    evaluate("document.querySelector(" + selector + ").scrollIntoView({behavior:'instant',block:'center',behavior:'instant'});true");
                     awaitVisualFrame();
                     assertEventually("(function(){var node=document.querySelector(" + selector + "),r=node.getBoundingClientRect()," +
                         "x=r.left+r.width/2,y=r.top+r.height/2,hit=document.elementFromPoint(x,y),style=getComputedStyle(node);" +
@@ -758,9 +761,9 @@ public class ViralQuizSmokeTest {
                 geometry.put("focusableHitTestedControls", reachable);
                 assertEquals("true", evaluate("VQNativeAge.state().started===false && VQNativeAge.allowed()===false && VQNative.session()===null"));
                 if ("en".equals(locale) || "zh-CN".equals(locale) || "de".equals(locale)) {
-                    evaluate("document.querySelector('#native-age-notice').scrollIntoView({block:'start',behavior:'instant'});true");
+                    evaluate("document.querySelector('#native-age-notice').scrollIntoView({behavior:'instant',block:'start',behavior:'instant'});true");
                     capture("age-notice-" + locale + "-320css-200text-top-synthetic-ui.png");
-                    evaluate("document.querySelector('#native-age-notice .native-age-actions').scrollIntoView({block:'start',behavior:'instant'});true");
+                    evaluate("document.querySelector('#native-age-notice .native-age-actions').scrollIntoView({behavior:'instant',block:'start',behavior:'instant'});true");
                     capture("age-notice-" + locale + "-320css-200text-actions-synthetic-ui.png");
                 }
             }
@@ -870,7 +873,7 @@ public class ViralQuizSmokeTest {
         // ordinary touch handler and same-origin sign-in return route.
         openPage("index.html", "en", "document.querySelectorAll('.native-featured-games > .tile').length===6");
         String logicCard = ".native-featured-games > .tile[onclick=\"start('logic')\"]";
-        evaluate("document.querySelector(" + JSONObject.quote(logicCard) + ").scrollIntoView({block:'center'});true");
+        evaluate("document.querySelector(" + JSONObject.quote(logicCard) + ").scrollIntoView({behavior:'instant',block:'center'});true");
         awaitVisualFrame();
         tapVisible(logicCard);
         assertEventually("location.pathname==='/member-login.html' && document.body?.dataset.nativeAccount==='signed-out' && " +
@@ -884,7 +887,7 @@ public class ViralQuizSmokeTest {
 
         // One disclosure exposes every remaining category without another tap.
         String moreGames = "details.native-all-games > summary";
-        evaluate("document.querySelector(" + JSONObject.quote(moreGames) + ").scrollIntoView({block:'center'});true");
+        evaluate("document.querySelector(" + JSONObject.quote(moreGames) + ").scrollIntoView({behavior:'instant',block:'center'});true");
         awaitVisualFrame();
         tapVisible(moreGames);
         assertEventually("document.querySelector('details.native-all-games').open && " +
@@ -892,7 +895,7 @@ public class ViralQuizSmokeTest {
             "document.querySelectorAll('.native-game-category .tile').length>0 && " +
             "Array.from(document.querySelectorAll('.native-game-category .tile')).every(x=>x.getClientRects().length>0)");
         capture("home-more-games-en.png");
-        evaluate("document.querySelector(" + JSONObject.quote(moreGames) + ").scrollIntoView({block:'center'});true");
+        evaluate("document.querySelector(" + JSONObject.quote(moreGames) + ").scrollIntoView({behavior:'instant',block:'center'});true");
         awaitVisualFrame();
         tapVisible(moreGames);
         assertEventually("!document.querySelector('details.native-all-games').open && VQNative.session()===null");
@@ -1000,7 +1003,7 @@ public class ViralQuizSmokeTest {
             assertEquals("1", evaluate("document.querySelectorAll('.lesson-check .answers button.correct').length"));
             assertEquals("true", evaluate("VQNative.session()===null"));
             assertEquals("true", evaluate("document.documentElement.scrollWidth<=document.documentElement.clientWidth"));
-            evaluate("document.querySelector('.lesson-check .feedback').scrollIntoView({block:'center'});true");
+            evaluate("document.querySelector('.lesson-check .feedback').scrollIntoView({behavior:'instant',block:'center'});true");
             capture("skill-path-feedback-" + locale + ".png");
 
             String practiceLocale = locale;
@@ -1017,7 +1020,7 @@ public class ViralQuizSmokeTest {
                     "return buttons.some(function(item){return !item.disabled && item.textContent===VQLocale.message('training.'+key);});});})()"));
                 assertEquals("0", evaluate("document.querySelectorAll('#training-options').length"));
                 assertEquals("true", evaluate("VQNative.session()===null"));
-                evaluate("document.querySelector('.unit-practice').scrollIntoView({block:'center'});true");
+                evaluate("document.querySelector('.unit-practice').scrollIntoView({behavior:'instant',block:'center'});true");
                 capture("skill-path-language-choice-" + locale + ".png");
                 assertEquals("true", evaluate("(function(){" +
                     "var button=Array.from(document.querySelectorAll('.unit-practice button')).find(function(item){" +

@@ -198,7 +198,7 @@ enum VQSimulatorSmoke {
                     try await wait(controller, "document.querySelector('.native-more-games')?.open", "more_open", progress: progress)
                 }
                 _ = try await stage(progress, "all_games_visible_without_nested_disclosure") {
-                    try await wait(controller, "document.querySelector('.native-more-games')?.open&&document.querySelectorAll('.native-more-games>details').length===0&&Array.from(document.querySelectorAll('.native-game-category .tile')).every(x=>x.getClientRects().length>0)", "all_games_visible", progress: progress)
+                    try await wait(controller, "document.querySelector('.native-more-games')?.open&&document.querySelectorAll('.native-more-games>details').length===0&&document.querySelectorAll('.native-game-category .tile').length>0&&Array.from(document.querySelectorAll('.native-game-category .tile')).every(x=>x.getClientRects().length>0)", "all_games_visible", progress: progress)
                 }
                 _ = try await stage(progress, "more_back_request") {
                     try await evaluate(controller, "window.dispatchEvent(new CustomEvent('vq:native-back',{cancelable:true}));true", progress: progress)

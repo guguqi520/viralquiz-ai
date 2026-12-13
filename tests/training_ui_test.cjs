@@ -366,12 +366,19 @@ async function test(name,fn){try{await fn();results.push({name,ok:true});console
    const f=fixture({locale,graded:true,urlParams:"unit="+unit});await settle();
    assert.match(f.byId("training-workspace").textContent,new RegExp(locale+" public method "+unit));
    assert.match(f.byId("training-workspace").textContent,/training.unitLanguages/);
+   const workspace=f.byId("training-workspace"),notice=workspace.querySelector(".unit-language-availability");
+   assert(notice,"The language choice is shown before the course content");
+   assert.equal(workspace.querySelectorAll(".unit-language-note").length,1,"The language explanation is not duplicated");
+   assert(workspace.children.indexOf(notice)<workspace.children.indexOf(workspace.querySelector(".course-units")));
+   assert(workspace.children.indexOf(notice)<workspace.children.findIndex(node=>node.textContent.includes("PUBLIC_METHOD")));
    assert.equal(f.findButton("guidedFive",f.byId("training-workspace")),null);
    assert.equal(f.findButton("checkpointFive",f.byId("training-workspace")),null);
    assert.equal(f.findButton("reviewUnit",f.byId("training-workspace")),null);
    assert(f.contentLocales.every(code=>code===locale));
    await f.findButton("switchEnglish",f.byId("training-workspace")).click();await settle();
    assert.equal(f.box.location.searchParams.get("lang"),"en");assert.equal(f.box.location.searchParams.get("unit"),unit);
+   await f.findButton("switchChinese",workspace).click();await settle();
+   assert.equal(f.box.location.searchParams.get("lang"),"zh-CN");assert.equal(f.box.location.searchParams.get("unit"),unit);
    assert.equal(f.calls.filter(call=>call.action!=="overview").length,0,"Switching language does not start an English round silently");
   }
  });

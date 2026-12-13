@@ -87,7 +87,7 @@ function fixture({native=true,auth=true,age=true,player=true,seed=97,locale='en'
   home(){box.mode='home';app.replaceChildren(document.createElement('section'));},
   VQNativeAge:{enabled:native,allowed:()=>ageAllowed,require(fn){calls.age.push('require');if(ageAllowed)return true;pendingAge.push(fn);return false;}},
  };
- if(player)box.VQPlayer={route:id=>'index.html?quiz='+id,require(fn,route){calls.auth.push(route);if(authAllowed)return true;pendingAuth.push(fn);return false;},begin(...args){calls.begin.push(args);},answer(...args){calls.answer.push(args);},end(...args){calls.end.push(args);}};
+ if(player)box.VQPlayer={route:id=>'index.html?quiz='+id,require(fn,route){calls.auth.push(route);if(authAllowed)return true;if(!pendingAuth.length)pendingAuth.push(fn);return false;},begin(...args){calls.begin.push(args);},answer(...args){calls.answer.push(args);},end(...args){calls.end.push(args);}};
  box.window=box;vm.createContext(box);vm.runInContext(copySource,box);vm.runInContext(source,box);
  const f={box,app,calls,registered,document,api:box.VQPuzzleLab,pendingAuth,pendingAge,
   auth(value){authAllowed=value;},age(value){ageAllowed=value;},locale(value){localeValue=value;},
@@ -205,4 +205,59 @@ test('all game, explanation and result UI renders in seven languages without cha
   for(const question of makeRound(kind,97)){f.answer(question.answer);assert.ok(f.app.textContent.includes(copy[language].explanation));f.action('next').click();}
   assert.ok(f.app.textContent.includes(copy[language].resultTitle));assert.ok(f.app.textContent.includes('5 / 5'));assert.equal(f.calls.answer.length,5);
  }
+});
+
+test('same-owner foreground invalidated/loaded revisions end the old round and expose a gated fresh start in seven languages',()=>{
+ for(const language of languages){
+  const f=fixture({identity:10,locale:language});f.api.start('repair');f.answer(makeRound('repair',97)[0].answer);
+  f.age(false);f.action('next').click();const oldNext=f.pendingAge.shift();
+  // Real native-session exposes null while invalidated, then a newer scope
+  // after loading, even for a foreground refresh of the same account.
+  f.box.VQNativeSession.identityScope=null;f.emit('vq:native-session-changed');
+  assert.ok(f.app.textContent.includes(copy[language].interruptedTitle));assert.ok(f.action('restart'));assert.equal(f.action('answer',0),undefined);assert.deepEqual(f.calls.end,[[false]]);
+  f.box.VQNativeSession.identityScope=11;f.emit('vq:native-session-changed');f.age(true);oldNext();assert.equal(f.calls.answer.length,1);assert.equal(f.calls.begin.length,1);
+  f.auth(false);f.age(false);f.action('restart').click();assert.equal(f.calls.begin.length,1);
+  f.auth(true);f.pendingAuth.shift()();assert.equal(f.calls.begin.length,1);f.age(true);f.pendingAge.shift()();
+  assert.equal(f.calls.begin.length,2);assert.ok(f.action('answer',0));assert.equal(f.action('next'),undefined);assert.equal(f.calls.answer.length,1);
+  oldNext();assert.equal(f.action('next'),undefined);assert.deepEqual(f.calls.end,[[false]]);
+ }
+});
+
+test('pagehide/pageshow leaves a localized usable restart and Home, without automatic play',()=>{
+ const f=fixture();f.api.start('balance');f.emit('pagehide');assert.ok(f.action('restart'));f.action('restart').click();assert.equal(f.calls.begin.length,1);
+ f.emit('pageshow');assert.equal(f.calls.begin.length,1);f.locale('fr');f.api.relabel();assert.ok(f.app.textContent.includes(copy.fr.interruptedTitle));
+ f.action('home').click();assert.equal(f.box.mode,'home');assert.deepEqual(f.calls.end,[[false]]);
+});
+
+function realAccountFixture(){
+ const f=fixture({native:false}),outer=f.document.createElement('main');f.app.remove();f.app.tagName='DIV';f.document.body.append(outer);outer.append(f.app);
+ Element.prototype.prepend=function(...nodes){for(const node of [...nodes].reverse()){node.remove();node.parentElement=this;this.children.unshift(node);}};
+ f.document.querySelector=selector=>selector==='main'?outer:f.document.body.querySelector(selector);f.document.addEventListener=()=>{};
+ const requests=[];
+ Object.assign(f.box,{URL,URLSearchParams,AbortController,setInterval:()=>1,setTimeout:()=>1,clearTimeout(){},
+  location:{href:'https://example.invalid/index.html',origin:'https://example.invalid',assign(){throw Error('Unexpected account navigation');}},
+  localStorage:{getItem(){return null;}},
+  VQNativeSession:{identityScope:'synthetic-owner',ready:Promise.resolve(),read:()=>({token:'synthetic-test-token',refresh:'synthetic-test-refresh'})},
+  fetch:url=>{assert.ok(url.endsWith('/auth/v1/user'),'Only the mocked authentication endpoint is allowed');return new Promise((resolve,reject)=>requests.push({resolve,reject}));}
+ });f.box.VQLocale.t=en=>en;
+ vm.runInContext(fs.readFileSync(path.join(base,'player-client.js'),'utf8'),f.box,{filename:'real-player-client.js'});
+ const actual=f.box.VQPlayer;f.box.VQPlayer=Object.freeze({...actual,begin(...args){f.calls.begin.push(args);actual.begin(...args);}});
+ f.requests=requests;f.complete=index=>requests[index].resolve({ok:true,status:200,json:async()=>({id:'synthetic-test-owner',email:'synthetic@example.invalid',email_confirmed_at:'2026-01-01T00:00:00Z'})});return f;
+}
+async function flushTasks(){for(let i=0;i<5;i++)await new Promise(resolve=>setImmediate(resolve));}
+
+test('real single-flight account gate resumes the latest same-view puzzle choice without duplicate authentication',async()=>{
+ const f=realAccountFixture();f.api.start('rules');f.api.start('balance');f.api.start('repair');await flushTasks();assert.equal(f.requests.length,1);
+ f.complete(0);await flushTasks();assert.equal(f.box.mode,'puzzleLab');assert.equal(f.app.querySelector('.puzzle-lab').dataset.puzzleKind,'repair');assert.equal(f.calls.begin.length,1);
+ f.api.start('repair');assert.equal(f.calls.begin.length,1);assert.equal(f.requests.length,1);
+});
+
+test('real account network failure leaves an explicit same-game retry usable',async()=>{
+ const f=realAccountFixture();f.api.start('rules');await flushTasks();f.requests[0].reject(Error('synthetic offline'));await flushTasks();assert.equal(f.calls.begin.length,0);
+ f.api.start('rules');await flushTasks();assert.equal(f.requests.length,2);f.complete(1);await flushTasks();assert.equal(f.calls.begin.length,1);assert.equal(f.app.querySelector('.puzzle-lab').dataset.puzzleKind,'rules');
+});
+
+test('real auth completion does not resurrect a choice after its originating view is replaced',async()=>{
+ const f=realAccountFixture();f.api.start('rules');f.api.start('balance');await flushTasks();f.box.home();f.complete(0);await flushTasks();assert.equal(f.calls.begin.length,0);assert.equal(f.box.mode,'home');
+ f.api.start('balance');assert.equal(f.calls.begin.length,1);assert.equal(f.app.querySelector('.puzzle-lab').dataset.puzzleKind,'balance');assert.equal(f.requests.length,1);
 });

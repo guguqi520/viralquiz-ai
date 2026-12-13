@@ -73,7 +73,7 @@
  if(typeof module!=='undefined'&&module.exports)module.exports={makeRound,applyRule,validRepairGrid};
  if(!root.document)return;
  const document=root.document;
- let generation=0,pendingStart=null,round=null,surface=null,pageActive=true;
+ let generation=0,pendingStart=null,round=null,surface=null,pageActive=true,recoveryKind=null;
  function currentMode(){return typeof mode!=='undefined'?mode:null;}
  function mount(){return typeof app!=='undefined'?app:document.getElementById('app');}
  function scope(){return root.VQNativeSession?.identityScope??null;}
@@ -87,7 +87,14 @@
  function button(text,action,handler){const node=element('button','puzzle-action',text);node.type='button';node.dataset.puzzleAction=action;node.onclick=()=>{if(node.isConnected!==false&&mount()?.contains(node))handler();};return node;}
  function measure(name,...args){try{root.VQPlayer?.[name]?.(...args);}catch{/* Reporting cannot change an answer. */}}
  function endRound(completed){if(round?.measuring){round.measuring=false;measure('end',completed);}}
- function stop(){generation++;pendingStart=null;endRound(false);round=null;surface=null;}
+ function stop(){generation++;pendingStart=null;endRound(false);round=null;surface=null;recoveryKind=null;}
+ function interrupt(){
+  const kind=usableView(surface)&&['puzzleLab','puzzleLabResult'].includes(currentMode())?(round?.kind||recoveryKind):null;
+  stop();
+  // Native identityScope is a revision, including ordinary foreground reloads.
+  // Never rebind the old round. Keep an explicit, usable route to fresh checks.
+  if(kind){recoveryKind=kind;mode='puzzleLab';renderRecovery();}
+ }
  function goHome(){stop();if(typeof home==='function')home();}
  function usableView(expected){return !!expected&&expected.isConnected!==false&&mount()?.contains(expected);}
  function ageAllowed(){try{return !root.VQNativeAge?.enabled||root.VQNativeAge.allowed()===true;}catch{return false;}}
@@ -115,7 +122,14 @@
   const player=root.VQPlayer;
   if(typeof player?.require!=='function'||typeof player?.route!=='function'){unavailable(intent);return;}
   let verified=false;
-  try{verified=player.require(()=>authorizeStart(intent),player.route('puzzle-'+intent.kind))===true;}catch{unavailable(intent);return;}
+  try{verified=player.require(()=>{
+   // The real account gate is single-flight and drops later callbacks while
+   // checking. Hand its one completion to the latest explicit choice only in
+   // the same originating view and bound identity. Navigation still cancels it.
+   const latest=pendingStart;
+   if(latest&&latest.container===intent.container&&latest.first===intent.first&&latest.mode===intent.mode&&
+    (intent.scope===undefined||latest.scope===intent.scope))authorizeStart(latest);
+  },player.route('puzzle-'+intent.kind))===true;}catch{unavailable(intent);return;}
   if(!verified||!startCurrent(intent))return;
   // A cold-start session may only finish loading during the account check.
   // Bind once it is verified; an already bound identity can never be replaced.
@@ -124,7 +138,7 @@
    try{if(root.VQNativeAge?.require?.(()=>authorizeStart(intent))!==true)return;}catch{return;}
    if(!startCurrent(intent)||!ageAllowed())return;
   }
-  intent.started=true;pendingStart=null;endRound(false);
+  intent.started=true;pendingStart=null;recoveryKind=null;endRound(false);
   if(typeof quizClockStop==='function')quizClockStop();
   let seed;
   if(root.crypto?.getRandomValues){const value=new Uint32Array(1);root.crypto.getRandomValues(value);seed=value[0];}
@@ -135,7 +149,9 @@
  function start(kind){
   if(!KINDS.includes(kind)||!mount()||!visible())return;
   if(round?.kind===kind&&currentMode()==='puzzleLab'&&usableView(surface)&&round.scope===scope())return;
-  if(pendingStart?.kind===kind&&startCurrent(pendingStart))return;
+  // A failed account request has no completion callback. An explicit retry
+  // must re-enter its gate instead of leaving the pending button inert.
+  if(pendingStart?.kind===kind&&startCurrent(pendingStart)){authorizeStart(pendingStart);return;}
   const container=mount();
   const intent={kind,generation:++generation,container,first:container.firstElementChild,mode:currentMode(),scope:scope()??undefined,started:false};
   pendingStart=intent;authorizeStart(intent);
@@ -248,13 +264,19 @@
   const replayKind=round.kind,actions=element('div','puzzle-result-actions');actions.append(button(tx('again'),'again',()=>start(replayKind)),button(tx('home'),'home',goHome));section.append(actions,element('h3','',tx('moreGames')));
   const other=element('div','puzzle-other-games');for(const kind of KINDS.filter(value=>value!==round.kind)){const nextButton=button(tx(kind+'Title'),'other-'+kind,()=>start(kind));nextButton.classList.add('secondary');other.append(nextButton);}section.append(other);replace(section,focus?'puzzle-lab-result':null);
  }
+ function renderRecovery(){
+  if(!recoveryKind||currentMode()!=='puzzleLab')return;
+  const kind=recoveryKind,section=element('section','panel puzzle-lab');section.dataset.puzzleView=String(generation);section.dataset.puzzleKind=kind;
+  section.append(element('p','puzzle-meta',tx(kind+'Title')),element('h2','puzzle-heading',tx('interruptedTitle')),element('p','',tx('interruptedNote')));
+  const actions=element('div','puzzle-result-actions');actions.append(button(tx('restart'),'restart',()=>start(kind)),button(tx('home'),'home',goHome));section.append(actions);replace(section);
+ }
  function relabel(){
-  if(!round||!usableView(surface)||round.scope!==scope())return;
+  if((!round&&!recoveryKind)||!usableView(surface)||(round&&round.scope!==scope()))return;
   const active=document.activeElement,action=active?.dataset?.puzzleAction,index=active?.dataset?.puzzleIndex;
-  if(currentMode()==='puzzleLab')render();else if(currentMode()==='puzzleLabResult')renderResult();else return;
+  if(recoveryKind&&currentMode()==='puzzleLab')renderRecovery();else if(currentMode()==='puzzleLab')render();else if(currentMode()==='puzzleLabResult')renderResult();else return;
   if(action){for(const node of surface.querySelectorAll('[data-puzzle-action]'))if(node.dataset.puzzleAction===action&&node.dataset.puzzleIndex===index){node.focus?.({preventScroll:true});break;}}
  }
- root.addEventListener?.('pagehide',()=>{pageActive=false;stop();});root.addEventListener?.('pageshow',()=>{pageActive=true;});
- root.addEventListener?.('vq:native-session-changed',()=>{if((round&&round.scope!==scope())||(pendingStart&&pendingStart.scope!==undefined&&pendingStart.scope!==scope()))stop();});
+ root.addEventListener?.('pagehide',()=>{pageActive=false;interrupt();});root.addEventListener?.('pageshow',()=>{pageActive=true;});
+ root.addEventListener?.('vq:native-session-changed',()=>{if((round&&round.scope!==scope())||(pendingStart&&pendingStart.scope!==undefined&&pendingStart.scope!==scope()))interrupt();});
  root.VQPuzzleLab=Object.freeze({start,stop,relabel});
 })(typeof window!=='undefined'?window:globalThis);
