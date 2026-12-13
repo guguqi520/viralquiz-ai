@@ -85,7 +85,10 @@ class PasswordResetDeliveryTests(unittest.TestCase):
                     self.assertTrue((directory / name).is_file(), name)
                 page = Elements((directory / "password-reset.html").read_text())
                 scripts = [attrs for tag, attrs in page.elements if tag == "script"]
-                self.assertEqual([urlsplit(attrs.get("src", "")).path for attrs in scripts], list(PAGE_SCRIPTS))
+                # Native adds only the read-only language snapshot before the
+                # same isolated reset client; no session or billing bootstrap.
+                allowed_scripts = PAGE_SCRIPTS if directory == self.web else ("native-locale.js",) + PAGE_SCRIPTS
+                self.assertEqual([urlsplit(attrs.get("src", "")).path for attrs in scripts], list(allowed_scripts))
                 self.assertTrue(all(not urlsplit(attrs["src"]).scheme and not urlsplit(attrs["src"]).netloc for attrs in scripts))
                 for name in ("password-reset.js", "i18n-password.js"):
                     self.assertEqual((directory / name).read_bytes(), (ROOT / name).read_bytes())
