@@ -150,7 +150,7 @@ function open(context={},opener=document.activeElement){
  activeDialog?.close();
  const code=LOCALES.includes(context.locale)?context.locale:locale(),dialog=element("dialog","vq-feedback-dialog");dialog.setAttribute("aria-modal","true");
  const heading=element("h2","",text(context.questionRef?"reportTitle":"helpContact",{},code));heading.id="vq-feedback-dialog-title";dialog.setAttribute("aria-labelledby",heading.id);
- const top=element("div","vq-feedback-dialog-top"),closeButton=element("button","vq-feedback-close",text("close",{},code));closeButton.type="button";top.append(heading,closeButton);
+ const top=element("div","vq-feedback-dialog-top"),closeButton=element("button","vq-feedback-close","×");closeButton.type="button";closeButton.setAttribute("aria-label",text("close",{},code));top.append(heading,closeButton);
  dialog.append(top,element("p","vq-feedback-intro",text("intro",{},code)));
  const clockNote=element("p","vq-feedback-note vq-feedback-clock-note",text("timerContinues",{},code));clockNote.hidden=context.timed!==true;dialog.append(clockNote);
  const holder=element("div");dialog.append(holder);document.body.append(dialog);
