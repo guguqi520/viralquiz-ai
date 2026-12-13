@@ -274,18 +274,20 @@ async function gridLayout(browser){
      if(part.length){const range=document.createRange();range.setStart(text,offset);range.setEnd(text,offset+1);const box=range.getBoundingClientRect();lines.push({top:box.top,bottom:box.bottom});}
      offset+=part.length+1;
     }
-    return{whiteSpace:style.whiteSpace,fontFamily:style.fontFamily,lineHeight:parseFloat(style.lineHeight),left:rect.left,right:rect.right,width:rect.width,height:rect.height,scroll:node.scrollWidth,client:node.clientWidth,lines};
+    return{selector:node.id?'#'+node.id:'#choices button',text:node.textContent,whiteSpace:style.whiteSpace,fontFamily:style.fontFamily,lineHeight:parseFloat(style.lineHeight),left:rect.left,right:rect.right,width:rect.width,height:rect.height,scroll:node.scrollWidth,client:node.clientWidth,lines};
    };
    return{viewport:innerWidth,document:document.documentElement.scrollWidth,question:describe(document.getElementById('question')),options:[...document.querySelectorAll('#choices button')].map(describe)};
   });
+  // Persist actual computed styles and line geometry even when an assertion fails.
+  save('grid-320-layout.json',layout);
   assert(layout.document<=layout.viewport+1,'No horizontal page overflow at 320px');
   for(const item of [layout.question,...layout.options]){
-   assert(['pre','pre-wrap','break-spaces'].includes(item.whiteSpace),'Explicit newlines stay visible');
-   assert(item.lines.length>=2&&item.lines.every((line,index)=>!index||line.top>=item.lines[index-1].top+item.lineHeight-1),'Grid lines occupy distinct readable rows');
-   assert(item.left>=-1&&item.right<=layout.viewport+1&&item.scroll<=item.client+1,'Grid fits without clipping');
+   assert(['pre','pre-wrap','break-spaces'].includes(item.whiteSpace),'Explicit newlines stay visible: '+item.selector+' computed white-space='+item.whiteSpace);
+   assert(item.lines.length>=2&&item.lines.every((line,index)=>!index||line.top>=item.lines[index-1].top+item.lineHeight-1),'Grid lines occupy distinct readable rows: '+item.selector);
+   assert(item.left>=-1&&item.right<=layout.viewport+1&&item.scroll<=item.client+1,'Grid fits without clipping: '+item.selector);
   }
   assert(layout.options.every(item=>/monospace/i.test(item.fontFamily)),'Grid columns use a monospace font');
-  save('grid-320-layout.json',layout);await h.page.locator('#quiz').screenshot({path:path.join(output,'grid-320.png')});
+  await h.page.locator('#quiz').screenshot({path:path.join(output,'grid-320.png')});
  });
 }
 async function unavailablePremiumLanguages(browser){
