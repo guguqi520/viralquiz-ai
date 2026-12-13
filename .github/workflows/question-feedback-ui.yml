@@ -1,0 +1,72 @@
+name: Question feedback UI
+
+on:
+  pull_request:
+    paths:
+      - 'question-feedback*'
+      - 'contact.*'
+      - 'privacy.html'
+      - 'index.html'
+      - 'free-library*'
+      - 'premium-library*'
+      - 'premium-curriculum.html'
+      - 'member-login.html'
+      - 'visual-arcade.js'
+      - 'puzzle-lab.js'
+      - 'social.js'
+      - 'fortune-play.js'
+      - 'relationship.js'
+      - 'tests/question_feedback*'
+      - 'tests/test_customer_support_contact.py'
+      - '.github/workflows/question-feedback-ui.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'question-feedback*'
+      - 'contact.*'
+      - 'tests/question_feedback*'
+      - '.github/workflows/question-feedback-ui.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: question-feedback-ui-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Verify feedback contract and contact disclosures
+        run: |
+          node tests/question_feedback_test.cjs
+          node tests/question_feedback_dom_test.cjs
+          python -m unittest tests.test_customer_support_contact
+      - name: Install the pinned browser test runtime
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/vq-feedback-browsers
+        run: |
+          npm install --prefix "$RUNNER_TEMP/vq-feedback-browser" --no-audit --no-fund playwright@1.62.1
+          "$RUNNER_TEMP/vq-feedback-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Exercise actual pages at 320px in all seven languages
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/vq-feedback-browsers
+          VQ_FEEDBACK_TEST_OUTPUT: ${{ runner.temp }}/vq-feedback-artifacts
+        run: NODE_PATH="$RUNNER_TEMP/vq-feedback-browser/node_modules" node tests/question_feedback_browser_test.cjs
+      - name: Save synthetic browser evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: question-feedback-ui-${{ github.run_id }}
+          path: ${{ runner.temp }}/vq-feedback-artifacts
+          if-no-files-found: warn
+          retention-days: 7
