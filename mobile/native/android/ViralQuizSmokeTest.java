@@ -1014,7 +1014,8 @@ public class ViralQuizSmokeTest {
             boolean memberLocaleAvailable = !"zh-TW".equals(locale) && !"id".equals(locale) && !"ko".equals(locale);
             assertEquals("Private locale availability / " + locale, Boolean.toString(memberLocaleAvailable),
                 evaluate("VQLocale.supportsMemberLocale()"));
-            assertEventually("document.querySelector('#training-access p')?.textContent===VQLocale.message('training." +
+            assertEventually("document.documentElement.lang===" + JSONObject.quote(locale) + " && document.querySelector(" +
+                JSONObject.quote(memberLocaleAvailable ? "#training-access p" : "#training-status") + ")?.textContent===VQLocale.message('training." +
                 (memberLocaleAvailable ? "signInNote" : "languageUnavailable") + "')");
             assertEquals("true", evaluate("(function(){if(!window.VQNativeAge?.enabled || VQNative.session()!==null)return false;" +
                 "window.__vqSyntheticAgePrerequisite=true;window.VQNativeAge=Object.freeze(Object.assign({},window.VQNativeAge,{" +

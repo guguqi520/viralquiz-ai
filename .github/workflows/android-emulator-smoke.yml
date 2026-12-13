@@ -2,6 +2,15 @@ name: Android emulator packaged app and ten-language smoke
 
 on:
   workflow_dispatch:
+    inputs:
+      scope:
+        description: 'Full native smoke or the public Skill Paths regression only'
+        type: choice
+        required: true
+        default: all
+        options:
+          - all
+          - skill-path
   pull_request:
     paths:
       - 'mobile/**'
@@ -68,13 +77,16 @@ permissions:
   contents: read
 
 concurrency:
-  group: viralquiz-emulator-smoke-${{ github.ref }}
+  group: viralquiz-emulator-smoke-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && inputs.scope || 'all' }}
   cancel-in-progress: true
 
 jobs:
   launch:
+    name: ${{ github.event_name == 'workflow_dispatch' && inputs.scope == 'skill-path' && 'Skill Paths focused smoke' || 'launch' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      VQ_SMOKE_SCOPE: ${{ github.event_name == 'workflow_dispatch' && inputs.scope || 'all' }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
@@ -128,7 +140,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: viralquiz-android-emulator-${{ github.sha }}
+          name: viralquiz-android-emulator-${{ github.event_name == 'workflow_dispatch' && inputs.scope || 'all' }}-${{ github.sha }}
           path: |
             mobile/android/app/build/reports/androidTests/
             mobile/android/app/build/outputs/androidTest-results/
