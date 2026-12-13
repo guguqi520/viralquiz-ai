@@ -40,6 +40,16 @@ Each small batch goes through:
    discarded, with only operational rejection counts/reasons retained. The next
    batch requests the remaining deficit until 50 Free and 100 Premium pass.
 
+For explicit spelling rules with four single ASCII word/string choices, a local
+guard also requires each Chinese option to retain the same original token in
+the same position. Chinese glosses and full-width presentation are allowed;
+substituted words, reordered choices, changed letter case, and extra Latin
+tokens are rejected before the blind-review request. This is a narrow check,
+not a general translation validator. Semantic vocabulary/translation questions,
+numeric options, multiword options, other scripts, and unrecognised rule wording
+continue to rely on the independent solver and editorial checks. It does not
+prove the answer or validate letter manipulations inside explanations.
+
 The initial automatic lane deliberately uses self-contained reasoning. It does
 not pretend that an AI answer or a syntactically valid URL establishes external
 facts. Questions requiring unverified outside information are rejected. The

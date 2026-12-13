@@ -31,6 +31,27 @@ def candidate(identifier="candidate-0001", tier="free"):
     return row
 
 
+def spelling_candidate(tier="free"):
+    """Synthetic letter tokens, unrelated to any private or published puzzle."""
+    row = candidate("synthetic-letter-rule-001", tier)
+    row.update(category="words", reasoning_key="synthetic-letter-values-and-vowel-count",
+               correct=0, question=[
+        "Using A1Z26, which token has exactly two vowels A,E,I,O,U and a letter-value sum of 11?",
+        "按A1Z26字母序号计分，哪个字符串恰好有两个元音A、E、I、O、U，且字母总分为11？",
+    ], options=[[token, token] for token in ("BACE", "BICO", "DAFI", "FOUX")],
+    explanation=[
+        "BACE gives 2+1+3+5=11 and contains the vowels A and E. BICO totals 29, DAFI totals 20, and FOUX totals 66. Each other choice therefore fails the required total, so only the first token satisfies both conditions.",
+        "BACE的字母分值为2+1+3+5=11，并且元音是A和E。BICO总分为29，DAFI为20，FOUX为66，后三个选项都不满足总分条件，因此只有第一个字符串同时满足两个条件。",
+    ])
+    if tier == "premium":
+        row["hints"] = [
+            ["Count the vowels in each token before adding letter values.", "先数每个字符串中的元音，再计算字母分值。"],
+            ["Use the letter positions in the alphabet and keep each token's original spelling.", "按字母在字母表中的位置计分，不要改变原字符串。"],
+            ["Compare each total with eleven, then keep only a token that also contains two vowels.", "把各字符串总分与十一比较，再保留同时具有两个元音的字符串。"],
+        ]
+    return row
+
+
 def blind(row):
     return {
         "id": row["id"], "candidate_sha256": quality.snapshot_fingerprint(row),
@@ -95,6 +116,93 @@ class CandidateStructureTests(unittest.TestCase):
         row = candidate(); row["question"][0] = "Exactly one statement is true. Which statement is correct?"
         with self.assertRaisesRegex(quality.QualityError, "unsupported_reasoning_genre"):
             quality.validate_candidate(row)
+
+
+class LetterOptionPreservationTests(unittest.TestCase):
+    def test_same_tokens_and_chinese_glosses_preserve_spelling_and_positions(self):
+        for tier in ("free", "premium"):
+            row = spelling_candidate(tier)
+            expected = copy.deepcopy(row)
+            self.assertEqual(quality.validate_candidate(row), expected)
+            for option in row["options"]:
+                option[1] = "字符串“" + option[0] + "”（保留原字母）"
+            self.assertEqual(quality.validate_candidate(row)["options"], row["options"])
+
+    def test_full_width_display_and_quoted_tokens_do_not_change_literal_word(self):
+        row = spelling_candidate()
+        for option in row["options"]:
+            token = option[0]
+            option[0] = "'" + token + "'"
+            option[1] = "示例：" + "".join(chr(ord(c) + 0xFEE0) for c in token)
+        self.assertEqual(quality.validate_candidate(row)["options"], row["options"])
+
+    def test_substitution_reordering_and_missing_literal_tokens_are_rejected(self):
+        substitutions = spelling_candidate()
+        for option, replacement in zip(substitutions["options"], ("NORA", "TUKI", "VEMA", "SOLU")):
+            option[1] = replacement
+        reordered = spelling_candidate()
+        reordered["options"][0][1], reordered["options"][1][1] = (
+            reordered["options"][1][1], reordered["options"][0][1])
+        gloss_only = spelling_candidate()
+        gloss_only["options"][0][1] = "只有释义但没有原字符串"
+        for row in (substitutions, reordered, gloss_only):
+            with self.subTest(row=row["id"]), self.assertRaisesRegex(
+                    quality.QualityError, "^letter_option_token_mismatch$"):
+                quality.validate_candidate(row)
+
+    def test_substrings_extra_tokens_and_case_changes_cannot_hide_a_replacement(self):
+        for value in ("XBACE", "BACEX", "BACE或BICO", "bace"):
+            row = spelling_candidate()
+            row["options"][0][1] = value
+            with self.subTest(value=value), self.assertRaisesRegex(
+                    quality.QualityError, "^letter_option_token_mismatch$"):
+                quality.validate_candidate(row)
+
+    def test_explicit_letter_rules_apply_even_if_category_is_not_words(self):
+        rules = [
+            ["Which token has exactly two vowels and an alphabet-position sum of 11?",
+             "哪个字符串恰好有两个元音，而且字母序号总和为11？"],
+            ["Remove the first letter of each token. Which remaining string starts with A?",
+             "删去每个字符串的首字母，哪个剩余字符串以A开头？"],
+            ["Which token is an anagram of the provided letters A, B, C and E?",
+             "哪个字符串由给出的A、B、C和E四个字母重新排列而成？"],
+        ]
+        for question in rules:
+            row = spelling_candidate()
+            row["category"] = "logic"
+            row["question"] = question
+            row["options"][0][1] = "NORA"
+            with self.subTest(question=question), self.assertRaisesRegex(
+                    quality.QualityError, "^letter_option_token_mismatch$"):
+                quality.validate_candidate(row)
+
+    def test_semantic_synonym_and_translation_questions_keep_normal_translation(self):
+        questions = [
+            ["Which word is a synonym of 'silent', a word with six letters?",
+             "哪个词与silent意思相近？silent由六个字母组成。"],
+            ["In this glossary, 'vok' means quiet. Which option translates 'vok', a code with three letters?",
+             "本词表规定vok的意思是安静。这个含有三个字母的代码应该译成哪个选项？"],
+        ]
+        for question in questions:
+            row = spelling_candidate()
+            row["question"] = question
+            row["options"] = [["quiet", "安静"], ["noisy", "吵闹"], ["rapid", "快速"], ["stiff", "僵硬"]]
+            self.assertEqual(quality.validate_candidate(row)["options"], row["options"])
+
+    def test_numeric_answers_and_digit_arrangements_are_outside_the_token_guard(self):
+        row = spelling_candidate()
+        row["question"] = [
+            "Using A1Z26 letter values, what is the sum of the letters B and E?",
+            "按A1Z26字母序号计分，B和E的字母分值之和是多少？",
+        ]
+        row["options"] = [["7", "七"], ["8", "八"], ["9", "九"], ["10", "十"]]
+        self.assertEqual(quality.validate_candidate(row)["options"], row["options"])
+        row["question"] = [
+            "Rearrange the digits 8, 2 and 5 in ascending order. Which sequence results?",
+            "把数字8、2、5按从小到大重新排列，得到哪个序列？",
+        ]
+        row["options"] = [["258", "二五八"], ["285", "二八五"], ["528", "五二八"], ["825", "八二五"]]
+        self.assertEqual(quality.validate_candidate(row)["options"], row["options"])
 
 
 class DuplicateTests(unittest.TestCase):

@@ -1,0 +1,48 @@
+{
+  "schema_version": "vq_private_course_locale_benchmark_v1",
+  "date_utc": "2026-12-13",
+  "database": "disposable local PostgreSQL 17.12",
+  "encoding": "UTF8",
+  "locale": "C",
+  "production_data_used": false,
+  "production_change": false,
+  "fixture": {
+    "fixed_source_questions": 180,
+    "ongoing_source_questions": 60,
+    "additional_locales": ["es", "pt-BR", "ja", "de", "fr"],
+    "approved_translation_rows": 1200,
+    "transaction_rolled_back": true
+  },
+  "method": {
+    "command": "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)",
+    "target": "premium_learning.units_overview_v1(uuid,text,timestamptz)",
+    "baseline": "Prior practice-design overview under a temporary fixture function name, with the same eligibility helpers, synthetic content and progress",
+    "scope": "Unit-overview helper only. Excludes the gateway's ordinary-track aggregation, network transport, authentication and provider verification.",
+    "iterations_per_locale": 3,
+    "compared_locales": ["en", "es"],
+    "table_statistics_analyzed": true,
+    "timing_is_ci_gate": false
+  },
+  "execution_ms": {
+    "single_locale_baseline_same_optimized_run": {
+      "en": [177.578, 182.679, 184.235],
+      "es": [202.456, 208.367, 211.819]
+    },
+    "rejected_repeated_source_scan_draft": {
+      "en": [1454.446, 1426.158, 1432.914],
+      "es": [1445.608, 1451.863, 1428.866]
+    },
+    "final_materialized_source_validation": {
+      "en": [206.626, 214.938, 246.011],
+      "es": [224.769, 223.209, 228.795]
+    }
+  },
+  "warm_shared_hit_blocks": {
+    "single_locale_baseline_en": 6642,
+    "single_locale_baseline_es": 7122,
+    "rejected_draft": 47431,
+    "final": 6911
+  },
+  "final_overview_prosrc_sha256": "dc2c005894a7421cd7ece71592a3535a82a02ac250a18374aa72b6b9065798d4",
+  "limitations": "Synthetic content and local engine measurements establish the removed repeated-scan cost, not a production latency or scaling guarantee. Supabase Advisor did not run because no local Supabase stack was available."
+}

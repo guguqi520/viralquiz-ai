@@ -39,6 +39,26 @@ _GENERIC_KEYS = frozenset(CATEGORIES + (
     "arithmetic", "reasoning", "logicpuzzle", "mathpuzzle", "patternpuzzle",
     "general", "generalknowledge", "selfcontained", "wordpuzzle",
 ))
+_LATIN_WORD_OPTION = re.compile(r"[A-Za-z]{1,40}")
+_LATIN_RUN = re.compile(r"[A-Za-z]+")
+_SEMANTIC_WORD_TASK = re.compile(
+    r"\b(?:synonyms?|antonyms?|translat(?:e|es|ed|ing|ion|ions)|mean(?:s|ing)?)\b"
+    r"|同义|反义|词义|意思|翻译", re.I)
+_LETTER_OPTION_RULES = tuple(re.compile(pattern, re.I) for pattern in (
+    r"\bA1Z26\b|\bA\s*=\s*1\b[^.!?]{0,35}\bZ\s*=\s*26\b",
+    r"\balphabet[ -]positions?\b|\bletter[ -](?:positions?|values?|numbers?)\b",
+    r"\b(?:exactly|only|at least|at most|has|have|contains?|with)\s+"
+    r"(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s+"
+    r"(?:(?:distinct|different|English)\s+)?(?:letters?|vowels?|consonants?)\b",
+    r"\banagrams?\b",
+    r"\b(?:remov(?:e|es|ed|ing)|delet(?:e|es|ed|ing)|mov(?:e|es|ed|ing)|"
+    r"shift(?:s|ed|ing)?|rotat(?:e|es|ed|ing)|revers(?:e|es|ed|ing)|"
+    r"rearrang(?:e|es|ed|ing)|swap(?:s|ped|ping)?|drop(?:s|ped|ping)?)\b"
+    r"[^.!?]{0,60}\b(?:letters?|vowels?|consonants?)\b",
+    r"(?:字母(?:序号|数值|位置)|A1Z26)|"
+    r"(?:恰好|正好|包含|含有|只有|有)(?:有)?[零一二两三四五六七八九十百\d]+个?(?:元音|辅音|字母)|"
+    r"(?:删除|去掉|删去|移动|调换|交换|重排|重新排列|反转|倒序).{0,20}(?:字母|元音|辅音)",
+))
 
 
 class QualityError(ValueError):
@@ -103,6 +123,32 @@ def _pair(value: object, minimum_en: int, minimum_zh: int, maximum: int,
     return pair
 
 
+def _check_letter_option_preservation(row: dict) -> None:
+    """Keep literal ASCII option tokens aligned for explicit spelling tasks.
+
+    This deliberately covers only recognisable letter rules with four single
+    Latin-word choices. Semantic vocabulary/translation tasks, numeric choices,
+    phrases and other scripts still need the separate bilingual solver/editor.
+    Chinese glosses may surround the same token, but cannot substitute a word,
+    change its case/order, or hide another Latin token alongside it. NFKC permits
+    full-width display characters; it does not equate different spellings.
+    """
+    question = " ".join(unicodedata.normalize("NFKC", text) for text in row["question"])
+    if _SEMANTIC_WORD_TASK.search(question) or not any(
+            rule.search(question) for rule in _LETTER_OPTION_RULES):
+        return
+    tokens = []
+    for option in row["options"]:
+        token = unicodedata.normalize("NFKC", option[0]).strip().strip("\"'“”‘’")
+        if not _LATIN_WORD_OPTION.fullmatch(token):
+            return
+        tokens.append(token)
+    for token, option in zip(tokens, row["options"]):
+        translated_tokens = _LATIN_RUN.findall(unicodedata.normalize("NFKC", option[1]))
+        if translated_tokens != [token]:
+            raise QualityError("letter_option_token_mismatch")
+
+
 def validate_candidate(row: object, expected_tier: str | None = None) -> dict:
     """Return a detached normalized candidate; never grant publication approval."""
     if (not isinstance(row, dict) or not REQUIRED_FIELDS.issubset(row)
@@ -133,6 +179,7 @@ def validate_candidate(row: object, expected_tier: str | None = None) -> dict:
     for lang in (0, 1):
         if len({normalize(option[lang]) for option in result["options"]}) != 4:
             raise QualityError("duplicate_options")
+    _check_letter_option_preservation(result)
     result["reasoning_key"] = _text(row["reasoning_key"], 8, 160, "invalid_reasoning_key")
     if normalize(result["reasoning_key"]) in _GENERIC_KEYS:
         raise QualityError("reasoning_key_too_broad")
