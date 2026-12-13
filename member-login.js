@@ -3,7 +3,7 @@ const API="https://trfnodkchvztuomvvtkm.supabase.co";
 const PUB="sb_publishable_y7LQ7UOlEN2Iwi_PD_7stg_julwZr0i";
 const SESSION="viralquiz_auth_tab_session";
 const $=id=>document.getElementById(id);
-let lang="en";try{lang=localStorage.getItem("vq2lang")==="1"?"zh":"en"}catch{}
+let lang="en";try{lang=typeof VQLocale!=="undefined"?(VQLocale.get()==="zh-CN"?"zh":"en"):(localStorage.getItem("vq2lang")==="1"?"zh":"en")}catch{}
 let email="",token="",refresh="",lastStatus=null,active=null,isBusy=false,sendAfter=0,cooldownTimer=null,profileGeneration=0,authGeneration=0,signOutPending=false;
 // Draft only: provider configuration and real-provider acceptance are separate
 // release gates. Neither an URL parameter nor remote settings can enable these.

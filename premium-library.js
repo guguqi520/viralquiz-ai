@@ -2,7 +2,8 @@
 const BASE="https://trfnodkchvztuomvvtkm.supabase.co";
 const PUB="sb_publishable_y7LQ7UOlEN2Iwi_PD_7stg_julwZr0i";
 const el=id=>document.getElementById(id);
-let lang=localStorage.getItem("vq2lang")==="1"?"zh":"en",ids=[],position=0,score=0,working=false,clock=null,seconds=45,answered=false,currentQuestion=null;
+let lang="en",ids=[],position=0,score=0,working=false,clock=null,seconds=45,answered=false,currentQuestion=null;
+try{lang=typeof VQLocale!=="undefined"?(VQLocale.get()==="zh-CN"?"zh":"en"):(localStorage.getItem("vq2lang")==="1"?"zh":"en")}catch{}
 const tempoPolicy=typeof window==="undefined"?null:window.VQPremiumTempo;
 let tempo=tempoPolicy?.initial();
 let activeDeadline=45;

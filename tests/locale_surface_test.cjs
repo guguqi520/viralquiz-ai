@@ -7,6 +7,7 @@ const root = path.resolve(__dirname, "..");
 const extras = require("../i18n-new-locales.js");
 const locales = ["en", "zh-CN", "es", "pt-BR", "ja", "de", "fr", ...extras.ready];
 const captions = {en:"Language", "zh-CN":"语言", es:"Idioma", "pt-BR":"Idioma", ja:"言語", de:"Sprache", fr:"Langue", "zh-TW":"語言", id:"Bahasa", ko:"언어"};
+const systemLabels={en:"Follow system","zh-CN":"跟随系统",es:"Usar idioma del sistema","pt-BR":"Usar idioma do sistema",ja:"システムに合わせる",de:"Systemsprache verwenden",fr:"Suivre la langue du système","zh-TW":"跟隨系統",id:"Ikuti bahasa sistem",ko:"시스템 언어 사용"};
 
 // A deliberately small DOM fixture: these tests cover rendered copy, state and
 // navigation. Browser layout/overflow is verified separately in the real page.
@@ -52,7 +53,7 @@ class Element {
 }
 
 function fixture(locale, options = {}) {
-  const elements = new Map(), selectors = new Map(), documentEvents = new Map(), eventOptions = new Map(), assigned = [], clipboard = [], shared = [];
+  const elements = new Map(), selectors = new Map(), documentEvents = new Map(), windowEvents = new Map(), eventOptions = new Map(), assigned = [], clipboard = [], shared = [];
   const storage = options.storage || new Map([["vq.locale",locale],["vq2lang",locale === "zh-CN"?"1":"0"]]);
   const href = options.href || `https://playviralquiz.com/?lang=${locale}`;
   const url = new URL(href);
@@ -65,11 +66,14 @@ function fixture(locale, options = {}) {
   };
   const context = {
     document, location:{href, search:url.search, pathname:url.pathname, origin:url.origin, assign:value=>assigned.push(value)},
-    history:{replaceState(){}}, navigator:{language:locale, clipboard:{writeText:async value=>clipboard.push(value)}, share:async value=>shared.push(value)},
-    localStorage:{getItem:key=>storage.get(key) ?? null, setItem:(key,value)=>storage.set(key,String(value))},
+    history:{replaceState(){}}, navigator:{language:options.language||locale,languages:options.languages,clipboard:{writeText:async value=>clipboard.push(value)}, share:async value=>shared.push(value)},
+    VQNativeLocale:options.nativeLocale,
+    localStorage:{getItem:key=>storage.get(key) ?? null, setItem:(key,value)=>storage.set(key,String(value)),removeItem:key=>storage.delete(key)},
     console, URL, URLSearchParams, Intl, Math, JSON, Map, Set, Object, Array, Date, AbortSignal, AbortController,
     TextEncoder,crypto:require('node:crypto').webcrypto,
-    performance:{now:()=>0}, setTimeout:()=>1, clearTimeout(){}, setInterval:()=>1, clearInterval(){}, addEventListener(){},
+    performance:{now:()=>0}, setTimeout:()=>1, clearTimeout(){}, setInterval:()=>1, clearInterval(){},
+    addEventListener(name,fn){if(!windowEvents.has(name))windowEvents.set(name,new Set());windowEvents.get(name).add(fn);},
+    removeEventListener(name,fn){windowEvents.get(name)?.delete(fn);},
     // Offline fixtures only. No test can call a live service or spend API credit.
     fetch:async()=>({ok:true,json:async()=>({schema_version:1,support:{enabled:true,provider:"stripe",currency:"AUD",amount:5,url:"https://buy.stripe.com/test123"}})}),
     VQPlayer:{end(){},begin(){},answer(){},require:()=>true,route:value=>value}
@@ -84,7 +88,8 @@ function fixture(locale, options = {}) {
     assert.equal(typeof documentEvents.get(type),"function",`Missing delegated ${type} handler`);
     documentEvents.get(type)({type,button:type==="auxclick"?1:0,...event});
   };
-  return {context,elements,selectors,storage,assigned,clipboard,shared,run,load,ready,dispatchDocument,eventOptions};
+  const dispatchWindow=(type,event={})=>{for(const fn of windowEvents.get(type)||[])fn({type,...event});};
+  return {context,elements,selectors,storage,assigned,clipboard,shared,run,load,ready,dispatchDocument,dispatchWindow,eventOptions};
 }
 
 function homeFixture(locale, options) {
@@ -105,7 +110,7 @@ function assertSharedLocaleReload({from="en",to="zh-CN",quiz="visual-arcade"}={}
   assert.equal(f.context.VQLocale.mountSelector("locale-picker"),select,"Mounting twice retains one selector");
   assert.equal(select.getAttribute("aria-label"),captions[from]);
   assert.equal(select.value,from,"Selector identifies the current page language");
-  assert.deepEqual(select.children.map(option=>option.value),locales);
+  assert.deepEqual(select.children.map(option=>option.value),["system",...locales]);
   select.value=to; select.dispatch("change");
   assert.equal(f.assigned.length,1,"Changing the language navigates once");
   const destination=new URL(f.assigned[0]);
@@ -119,6 +124,47 @@ function assertSharedLocaleReload({from="en",to="zh-CN",quiz="visual-arcade"}={}
   assert.equal(reloaded.context.VQLocale.get(),to,"The new page restores the selected locale");
   assert.equal(reloaded.context.document.documentElement.lang,to);
   return destination.href;
+}
+
+function checkSystemPreferenceSurfaces(){
+  for(const locale of locales){
+    const f=fixture(locale,{href:"https://playviralquiz.com/",storage:new Map(),languages:[locale]});f.ready();
+    const select=f.elements.get("locale-picker").querySelector("select[data-locale-selector]");
+    assert.equal(select.value,"system",locale+": fresh install selects Follow system");
+    assert.equal(select.children.find(option=>option.value==="system").textContent,systemLabels[locale],locale+": system option is translated");
+    assert.equal(select.children.length,locales.length+1);assert.equal(f.storage.has("vq.locale"),false);assert.equal(f.storage.has("vq2lang"),false);
+  }
+  const override=fixture("en",{href:"https://playviralquiz.com/?lang=ko",storage:new Map(),languages:["fr-FR"]});override.ready();
+  assert.equal(override.elements.get("locale-picker").querySelector("select[data-locale-selector]").value,"ko","The selector honestly shows a temporary page override");
+  assert.equal(override.context.VQLocale.getPreference().mode,"system");assert.equal(override.storage.size,0);
+  const upgrade=fixture("de",{href:"https://playviralquiz.com/?quiz=logic&seed=73#games",languages:["id-ID"]});upgrade.ready();
+  const select=upgrade.elements.get("locale-picker").querySelector("select[data-locale-selector]");select.value="system";select.dispatch("change");
+  assert.equal(upgrade.storage.get("vq.locale.mode"),"system");assert.equal(upgrade.storage.has("vq.locale"),false);assert.equal(upgrade.storage.has("vq2lang"),false);
+  assert.equal(upgrade.assigned[0],"https://playviralquiz.com/?quiz=logic&seed=73&lang=system#games");
+  const resumed=fixture("en",{href:upgrade.assigned[0],languages:["id-ID"],storage:upgrade.storage});resumed.ready();
+  assert.equal(resumed.context.VQLocale.get(),"id");assert.equal(resumed.elements.get("locale-picker").querySelector("select[data-locale-selector]").value,"system");
+  for(const origin of ["https://playviralquiz.com","capacitor://localhost"]){
+    const f=fixture("ko",{href:origin+"/daily-journey.html",storage:new Map(),languages:["ko-KR"]});
+    const fixed=new Element("a"),ordinary=new Element("a"),child=new Element("span");fixed.setAttribute("href","daily-journey.html?lang=zh-Hant&resume=1");fixed.setAttribute("data-locale-fixed","");fixed.append(child);ordinary.setAttribute("href","contact.html?lang=en");f.context.document.body.append(fixed,ordinary);f.ready();
+    assert.equal(new URL(fixed.getAttribute("href")).searchParams.get("lang"),"zh-TW","Initial translation preserves the session language");
+    f.dispatchDocument("click",{target:child});f.dispatchDocument("auxclick",{target:child});
+    assert.equal(new URL(fixed.getAttribute("href")).searchParams.get("lang"),"zh-TW","Click rewriting preserves the session language");
+    assert.equal(new URL(ordinary.getAttribute("href")).searchParams.get("lang"),"system");assert.equal(f.storage.size,0);
+  }
+}
+
+async function checkActiveRoundSystemLanguage(){
+  let nativeLanguages=["zh-Hans-CN"];
+  const nativeLocale={getLanguages:()=>nativeLanguages},f=homeFixture("en",{href:"https://playviralquiz.com/",storage:new Map(),languages:["en-US"],nativeLocale});
+  await f.run('start("logic",12345)');const app=f.elements.get("app"),before=app.innerHTML,round=f.run('JSON.stringify({mode,n,score,kind,seed,question:round[n].q})');
+  assert.equal(f.context.VQLocale.get(),"zh-CN");assert.equal(f.run('mode'),"quiz");
+  assert(app.innerHTML.includes(f.run('round[n].q[1]')),"A fresh system-Chinese launch renders the actual Chinese question without legacy storage");
+  assert.equal(f.storage.has("vq.locale"),false);assert.equal(f.storage.has("vq2lang"),false);
+  nativeLanguages=["ko-KR"];f.context.navigator.languages=["ko-KR"];f.dispatchWindow("languagechange");f.dispatchWindow("vq:native-locale-changed",{detail:{languages:nativeLanguages}});
+  assert.equal(f.assigned.length,0,"OS changes never navigate away from an active round");assert.equal(f.context.VQLocale.get(),"zh-CN");assert.equal(f.context.document.documentElement.lang,"zh-CN");
+  assert.equal(app.innerHTML,before,"Visible question, options and progress are left intact");assert.equal(f.run('JSON.stringify({mode,n,score,kind,seed,question:round[n].q})'),round);
+  const href=f.context.VQLocale.withLocale("free-library.html?category=logic"),next=fixture("en",{href,storage:f.storage,languages:["en-US"],nativeLocale});next.ready();
+  assert.equal(next.context.VQLocale.get(),"ko","The next document uses the new native preference");assert.equal(new URL(href).searchParams.get("lang"),"system");
 }
 
 function visibleText(element) {
@@ -218,7 +264,7 @@ function checkPageLinkLocales() {
 }
 
 async function checkSurfaces() {
-  checkCatalogs(); checkFirstPaint(); checkPageLinkLocales();
+  checkCatalogs(); checkFirstPaint(); checkPageLinkLocales();checkSystemPreferenceSurfaces();await checkActiveRoundSystemLanguage();
   const numbers={en:"1,234.5","zh-CN":"1,234.5",es:"1234,5","pt-BR":"1.234,5",ja:"1,234.5",de:"1.234,5",fr:"1 234,5","zh-TW":"1,234.5",id:"1.234,5",ko:"1,234.5"};
   const amounts={en:"AUD 5.00","zh-CN":"AUD 5.00",es:"5,00 AUD","pt-BR":"AUD 5,00",ja:"AUD 5.00",de:"5,00 AUD",fr:"5,00 AUD","zh-TW":"AUD 5.00",id:"AUD 5,00",ko:"AUD 5.00"};
   let questions=0;

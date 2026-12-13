@@ -93,9 +93,31 @@ public final class ViralQuizStoreKitPlugin: CAPPlugin, CAPBridgedPlugin {
 
 // Capacitor 9 hosts the bridge controller from its SwiftUI entry point.
 final class VQStoreKitBridgeViewController: CAPBridgeViewController {
+    override func webView(with frame: CGRect, configuration: WKWebViewConfiguration) -> WKWebView {
+        // Capacitor replaces the content controller after webViewConfiguration;
+        // this later hook sees the controller that the real WKWebView will keep.
+        VQLocaleSnapshot.install(on: configuration.userContentController)
+        return super.webView(with: frame, configuration: configuration)
+    }
+
     override func capacitorDidLoad() {
         super.capacitorDidLoad()
         bridge?.registerPluginInstance(ViralQuizStoreKitPlugin())
         bridge?.registerPluginInstance(ViralQuizRemindersPlugin())
+        NotificationCenter.default.addObserver(self, selector: #selector(refreshLocaleSnapshot),
+            name: UIApplication.didBecomeActiveNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(refreshLocaleSnapshot),
+            name: NSLocale.currentLocaleDidChangeNotification, object: nil)
     }
+
+    @objc nonisolated private func refreshLocaleSnapshot() {
+        Task { @MainActor [weak self] in
+            guard let webView = self?.webView else { return }
+            VQLocaleSnapshot.install(on: webView.configuration.userContentController)
+            // Snapshot only: the active question and its language remain untouched.
+            webView.evaluateJavaScript(VQLocaleSnapshot.source(), completionHandler: nil)
+        }
+    }
+
+    deinit { NotificationCenter.default.removeObserver(self) }
 }

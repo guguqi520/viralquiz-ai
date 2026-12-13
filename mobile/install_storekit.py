@@ -10,6 +10,7 @@ import re
 ROOT = Path(__file__).resolve().parent
 PLUGIN = ROOT / "native/ios/ViralQuizStoreKitPlugin.swift"
 REMINDERS = ROOT / "native/ios/ViralQuizRemindersPlugin.swift"
+LOCALE = ROOT / "native/ios/ViralQuizLocaleSnapshot.swift"
 MARKER = "// BEGIN VQ STOREKIT2 GENERATED BRIDGE"
 END = "// END VQ STOREKIT2 GENERATED BRIDGE"
 ANCHOR = re.compile(r"(?m)^([ \t]*)(?:return[ \t]+)?CAPBridgeViewController\(\)[ \t]*$")
@@ -43,7 +44,7 @@ SAFE_APP_TEMPLATE = APP_TEMPLATE.replace("                .ignoresSafeArea()", "
 
 
 def plugin_source() -> str:
-    return PLUGIN.read_text(encoding="utf-8").strip() + "\n\n" + REMINDERS.read_text(encoding="utf-8").strip()
+    return "\n\n".join(source.read_text(encoding="utf-8").strip() for source in (PLUGIN, REMINDERS, LOCALE))
 
 
 def plan_app_wrapper(ios: Path, require_installed: bool = False) -> tuple[Path, str]:
@@ -94,6 +95,7 @@ def apply(ios: Path):
         wrapper.write_text(wrapper_source, encoding="utf-8")
     return {"storekit2_bridge_installed": True, "purchases_enabled": False,
             "local_reminders_installed": True,
+            "system_locale_snapshot_installed": True,
             "entitlements_granted": False, "store_submission_ready": False,
             "native_safe_area_policy": "container_vertical_keyboard_ignored"}
 

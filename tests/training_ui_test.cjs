@@ -7,6 +7,7 @@ const clone=value=>structuredClone(value);
 async function settle(){for(let i=0;i<80;i++)await Promise.resolve();}
 function fixture({locale="en",signedIn=true,size=2,activeLocale=null,failAnswerOnce=false,independent=null,responseLocale=null,holdGet=false,graded=false,urlParams="",unitOverrides={},activeUnit=null,ignoreUnit=false,failCompletedOverviewOnce=false,practiceEnabled=false,practiceFresh=5,practiceSize=5,activeMode="learn",ignorePracticeMode=false,failPracticeStart=false,includeSelectedIndex=true,unitLocalization=false,overviewLocale=undefined}={}){
  const calls=[],events=new Map(),contentLocales=[],messages=[],savedAnswers=new Map(),hintCounts=new Map(),holds=[],feedbackContexts=[];
+ const localePreference={mode:"system",locale:null};
  let deniedAction=null,deniedReason="entitlement_not_available",deniedStatus=403,forgetCount=0,uuid=0,failedAnswer=false,failedCompletedOverview=false,completedSessions=1,holdOverview=false;
  function element(tag="div"){
   const attributes=new Map(),handlers=new Map(),extraClasses=new Set();let ownText="";
@@ -93,7 +94,7 @@ function fixture({locale="en",signedIn=true,size=2,activeLocale=null,failAnswerO
   sessionStorage:{getItem(){throw Error("Only the API transport handles credentials");},setItem(){throw Error("UI must not store progress");}},
   VQTrainingAPI:api,
   VQQuestionFeedback:{attach:(_container,context)=>feedbackContexts.push(clone(context))},
-  VQLocale:{get:()=>locale,set:code=>{location.searchParams.set("lang",code);return true;},message:(key,vars)=>{
+  VQLocale:{get:()=>locale,getPreference:()=>({...localePreference}),set:code=>{Object.assign(localePreference,{mode:"manual",locale:code});location.searchParams.set("lang",code);return true;},setPageLocale:code=>{location.searchParams.set("lang",code);return true;},message:(key,vars)=>{
    assert.equal(typeof copyCatalog[locale]?.[key.replace(/^training\./,"")],"string","Missing authored copy: "+locale+" "+key);
    messages.push({key,locale});return translated(key,vars);
   },withLocale:href=>{const url=new URL(href,location.href);url.searchParams.set("lang",locale);return url.href;}},
@@ -305,7 +306,7 @@ async function test(name,fn){try{await fn();results.push({name,ok:true});console
   assert.equal(f.byId("training-status").textContent,"");assert.equal(f.byId("training-access").querySelectorAll("p").length,1);
   assert.equal(f.calls.length,0);
  });
- await test("Resume deliberately switches to the unfinished session's language",async()=>{
+ await test("Resume temporarily switches to the unfinished session's language without changing preference",async()=>{
   const f=fixture({locale:"fr",activeLocale:"en"});await settle();
   const resume=f.byId("training-next").querySelector("a");
   if(resume)assert.equal(new URL(resume.href).searchParams.get("lang"),"en","The current locale must not overwrite the saved session locale");
@@ -313,6 +314,7 @@ async function test(name,fn){try{await fn();results.push({name,ok:true});console
    const control=f.findButton("resume",f.byId("training-next"));assert(control,"The saved session must offer a resume action");await control.click();await settle();
    assert.equal(f.box.location.searchParams.get("lang"),"en","Resume must switch to the saved session language");
   }
+  assert.deepEqual(f.box.VQLocale.getPreference(),{mode:"system",locale:null},"Resuming an older language must preserve Follow system");
   const returned=fixture({locale:"en",activeLocale:"en"});await settle();
   const normalResume=returned.findButton("resume",returned.byId("training-next"));assert(normalResume);await normalResume.click();await settle();
   assert.equal(returned.calls.filter(call=>call.action==="start").length,0,"Returning in the saved language resumes instead of replacing the session");

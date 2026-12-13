@@ -3,13 +3,16 @@ package com.playviralquiz.mobile;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import android.app.Instrumentation;
+import android.app.LocaleManager;
 import android.content.Intent;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.LocaleList;
 import android.os.SystemClock;
 import android.view.InputDevice;
 import android.view.MotionEvent;
@@ -27,6 +30,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.security.KeyStore;
 import java.util.UUID;
+import java.util.Locale;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -155,6 +159,87 @@ public class ViralQuizSmokeTest {
 
     @After public void close() {
         if (activity != null) instrumentation.runOnMainSync(() -> activity.finish());
+    }
+
+    private String supportedSystemLanguage(JSONArray languages) throws Exception {
+        for (int index = 0; index < languages.length(); index++) {
+            String tag = languages.getString(index).toLowerCase(Locale.ROOT).replace('_', '-');
+            String base = tag.split("-")[0];
+            if (base.equals("zh")) {
+                String delimited = "-" + tag + "-";
+                boolean traditional = delimited.contains("-hant-") || (!delimited.contains("-hans-") &&
+                    (delimited.contains("-tw-") || delimited.contains("-hk-") || delimited.contains("-mo-")));
+                return traditional ? "zh-TW" : "zh-CN";
+            }
+            if (base.equals("pt")) return "pt-BR";
+            for (String supported : new String[]{"en", "es", "ja", "de", "fr", "id", "ko"}) {
+                if (supported.equals(base)) return supported;
+            }
+        }
+        return "en";
+    }
+
+    private void restartLocaleActivity() throws Exception {
+        instrumentation.runOnMainSync(() -> activity.finish());
+        launch();
+        assertEquals("The actual app launch must not pin a URL language", "null",
+            evaluate("new URL(location.href).searchParams.get('lang')"));
+    }
+
+    @Test public void freshLaunchFollowsSystemAndManualChoiceSurvivesNewActivity() throws Exception {
+        // Uses the real emulator OS language list and native WebView bridge.
+        // Only the three locale preference keys are a resettable test fixture;
+        // this is not physical-phone acceptance or an OS-language mutation.
+        String original = evaluate("['vq.locale.mode','vq.locale','vq2lang'].map(key=>localStorage.getItem(key))");
+        JSONObject report = new JSONObject();
+        report.put("actualAndroidWebView", true);
+        report.put("usesActualSystemLanguages", true);
+        report.put("localePreferenceFixtureReset", true);
+        report.put("physicalDeviceAcceptance", false);
+        JSONArray cases = new JSONArray();report.put("cases", cases);
+        try {
+            assertEquals("true", evaluate("['vq.locale.mode','vq.locale','vq2lang'].forEach(key=>localStorage.removeItem(key));true"));
+            LocaleList systemLocales;
+            if (Build.VERSION.SDK_INT >= 33) {
+                LocaleManager manager = instrumentation.getTargetContext().getSystemService(LocaleManager.class);
+                assertTrue("System locale service must be available on the actual emulator", manager != null);
+                systemLocales = manager.getSystemLocales();
+            } else systemLocales = Resources.getSystem().getConfiguration().getLocales();
+            JSONArray expectedLanguages = new JSONArray();
+            for (int i = 0; i < Math.min(systemLocales.size(), 32); i++) expectedLanguages.put(systemLocales.get(i).toLanguageTag());
+            assertTrue("The actual OS must expose an ordered language preference", expectedLanguages.length() > 0);
+            String expected = supportedSystemLanguage(expectedLanguages);
+            report.put("systemLanguages", expectedLanguages);report.put("resolvedSystemLocale", expected);
+
+            restartLocaleActivity();
+            assertEquals(expectedLanguages.toString(), evaluate("VQNativeLocale.getLanguages()"));
+            assertEventually("VQLocale.getPreference().mode==='system' && VQLocale.get()===" + JSONObject.quote(expected) +
+                " && document.documentElement.lang===" + JSONObject.quote(expected));
+            assertEquals("true", evaluate("localStorage.getItem('vq.locale')===null && localStorage.getItem('vq2lang')===null"));
+            cases.put(new JSONObject().put("step", "fresh_launch_system").put("locale", expected).put("passed", true));
+            capture("system-language-fresh");
+
+            String manual = expected.equals("fr") ? "ja" : "fr";
+            assertEquals("true", evaluate("VQLocale.set(" + JSONObject.quote(manual) + ",{reload:false})"));
+            restartLocaleActivity();
+            assertEventually("VQLocale.getPreference().mode==='manual' && VQLocale.get()===" + JSONObject.quote(manual) +
+                " && document.documentElement.lang===" + JSONObject.quote(manual));
+            assertEquals(JSONObject.quote(manual), evaluate("localStorage.getItem('vq.locale')"));
+            cases.put(new JSONObject().put("step", "manual_survives_new_activity").put("locale", manual).put("passed", true));
+            capture("system-language-manual");
+
+            assertEquals("true", evaluate("VQLocale.set('system',{reload:false})"));
+            restartLocaleActivity();
+            assertEventually("VQLocale.getPreference().mode==='system' && VQLocale.get()===" + JSONObject.quote(expected));
+            assertEquals("true", evaluate("localStorage.getItem('vq.locale.mode')==='system' && localStorage.getItem('vq.locale')===null && localStorage.getItem('vq2lang')===null"));
+            cases.put(new JSONObject().put("step", "explicit_follow_system").put("locale", expected).put("passed", true));
+        } finally {
+            try (FileOutputStream file = new FileOutputStream(new File(activity.getExternalFilesDir(null), "system-language-evidence.json"))) {
+                file.write(report.toString(2).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            }
+            evaluate("(()=>{const keys=['vq.locale.mode','vq.locale','vq2lang'],values=" + original +
+                ";keys.forEach((key,i)=>values[i]===null?localStorage.removeItem(key):localStorage.setItem(key,values[i]));return true;})()");
+        }
     }
 
     private String evaluate(String script) throws Exception {

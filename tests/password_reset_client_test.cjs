@@ -23,7 +23,7 @@ function response(data = {}, status = 200, retryAfter = null) {
   return {ok: status >= 200 && status < 300, status, json: async () => data,
     headers: {get: key => key === 'retry-after' ? retryAfter : null}};
 }
-function setup(initialLocale = 'en', storageFails = false) {
+function setup(initialLocale = 'en', storageFails = false, {contextLocale = initialLocale, localizerFails = false} = {}) {
   const ids = new Map(), listeners = new Map(), calls = [], queue = [], unexpected = [];
   const storage = {reads: 0, writes: 0, removes: []}, history = [], timers = new Map(), catalog = {};
   let clock = 0, wall = 1800000000000, timerId = 0, locale = initialLocale;
@@ -42,6 +42,11 @@ function setup(initialLocale = 'en', storageFails = false) {
     VQLocale: {
       register(namespace, values) { catalog[namespace] = values; },
       get: () => locale,
+      withLocale(page) {
+        assert.equal(page, 'password-reset.html', 'Recovery cleanup localizes only a fresh page path');
+        if (localizerFails) throw Error('Locale helper unavailable');
+        return page + '?lang=' + encodeURIComponent(contextLocale);
+      },
       message(key, vars = {}) {
         const [namespace, name] = key.split('.');
         const text = catalog[namespace]?.[locale]?.[name];
@@ -114,6 +119,19 @@ test('starts with no session or URL reuse; history keeps only the display locale
   assert.deepEqual(s.history, [[null, '', 'password-reset.html?lang=zh-CN']]);
   assert.equal(s.$('request').hidden, false); assert.equal(s.$('password-form').hidden, true);
   s.enterPassword(); s.$('password-form').emit('submit'); await s.flush();
+  assert.equal(s.calls.length, 0); s.safe();
+});
+
+test('recovery cleanup preserves system language context without reading URL credentials', async () => {
+  const s = setup('de', false, {contextLocale: 'system'});
+  assert.deepEqual(s.history, [[null, '', 'password-reset.html?lang=system']]);
+  assert.equal(s.calls.length, 0); s.safe();
+});
+
+test('recovery cleanup removes the whole prior URL even when locale resolution fails', async () => {
+  const s = setup('en', false, {localizerFails: true});
+  assert.deepEqual(s.history, [[null, '', 'password-reset.html']]);
+  assert.equal(s.$('request').hidden, false);
   assert.equal(s.calls.length, 0); s.safe();
 });
 
