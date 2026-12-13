@@ -6,6 +6,7 @@ const {readFileSync}=require('node:fs');
 const {resolve,dirname}=require('node:path');
 const vm=require('node:vm');
 const {stripTypeScriptTypes}=require('node:module');
+const {webcrypto}=require('node:crypto');
 const ROOT=resolve(__dirname,'../supabase/functions/general-live-checkout');
 const ORIGIN='https://playviralquiz.com',BASE='https://trfnodkchvztuomvvtkm.supabase.co';
 const USER='11111111-1111-4111-8111-111111111111',ATTEMPT='22222222-2222-4222-8222-222222222222';
@@ -19,20 +20,31 @@ const scope={content_bank:'general_content',environment:'live',adult_access:'fal
 async function fixture(options={}){
  const plan=options.plan??'general_pass_3d',info=PLANS[plan],trace=[],created=[],cache=new Map(),payloads=new Map();
  const expires=Math.floor(Date.now()/1000)+23*3600;
- let attempt=ATTEMPT,known=!!options.existing,expired=false;
+ let attempt=ATTEMPT,known=!!options.existing,expired=false,promotionBound=false,promotionSelection=null,createToken=null;
+ let releaseCalls=0,claimCount=0;
+ let announceCreate;
+ const creationStarted=new Promise(resolve=>{announceCreate=resolve;});
  const customer={id:'cus_Fixture',object:'customer',livemode:true,
   metadata:{viralquiz_user_id:USER,...scope}};
  const makeSession=(extra={})=>({id:'cs_live_Fixture',object:'checkout.session',livemode:true,
   customer:customer.id,client_reference_id:USER,mode:plan==='general_pass_3d'?'payment':'subscription',
   metadata:{viralquiz_user_id:USER,viralquiz_plan_id:plan,viralquiz_attempt_id:attempt,...scope},
-  status:'open',payment_status:'unpaid',currency:'aud',amount_total:info.amount,
+  status:'open',payment_status:'unpaid',currency:'aud',amount_total:info.amount,amount_subtotal:info.amount,
+  total_details:{amount_discount:0,amount_tax:0,amount_shipping:0},discounts:[],allow_promotion_codes:false,
   expires_at:expires,success_url:ORIGIN+'/member-login.html?checkout=success',
   cancel_url:ORIGIN+'/plans.html?checkout=cancelled&plan='+plan,
   consent_collection:{terms_of_service:'required'},automatic_tax:{enabled:true,status:null,liability:{type:'self'}},
   billing_address_collection:'required',url:'https://checkout.stripe.com/c/pay/cs_live_Fixture',
   ...extra});
  let stored=(options.existing||options.recover)?makeSession(options.session):null;
+ const promo={id:'promo_Fixture',object:'promotion_code',code:'FIXTURE-CODE',active:true,livemode:true,
+  customer:null,customer_account:null,expires_at:null,max_redemptions:null,times_redeemed:0,
+  promotion:{type:'coupon',coupon:'fixture_coupon'},restrictions:{first_time_transaction:false,minimum_amount:null},...options.promo};
+ const coupon={id:'fixture_coupon',object:'coupon',livemode:true,valid:true,duration:'once',duration_in_months:null,
+  amount_off:100,percent_off:null,currency:'aud',times_redeemed:0,max_redemptions:null,redeem_by:null,...options.coupon};
  const provider={
+  promotionCodes:{list:async({code})=>{trace.push('promotion.list');assert.equal(code,(options.body?.promotion_code??'FIXTURE-CODE').trim().toUpperCase());return {has_more:false,data:options.noPromotion?[]:[promo]};}},
+  coupons:{retrieve:async id=>{trace.push('coupon.retrieve');assert.equal(id,coupon.id);return structuredClone(coupon);}},
   accounts:{retrieve:async()=>({id:'acct_1Ujciy6Y3OnFo1tH',country:'AU',business_type:'company',
    company:{name:'ROLY-POLIES PTY LTD'},charges_enabled:true,payouts_enabled:true,
    business_profile:{support_email:'viralquizai@gmail.com'},
@@ -53,7 +65,14 @@ async function fixture(options={}){
    retrieve:async id=>{trace.push('session.retrieve');assert.equal(id,stored.id);return structuredClone(stored);},
    listLineItems:async()=>({has_more:false,data:[{quantity:1,price:{id:info.price}}]}),
    create:async(params,request)=>{
-    trace.push('session.create');created.push({params,request});
+    trace.push('session.create');created.push({params,request});announceCreate();
+    if(options.createWait)await options.createWait;
+    const explicitFailure=()=>{
+     const error=new FakeStripe.errors.StripeInvalidRequestError('Synthetic provider validation failure');
+     error.statusCode=options.createStatus??400;error.rawType='invalid_request_error';error.param='discounts[0][promotion_code]';
+     return error;
+    };
+    if(options.rejectFirstCreate&&created.length===1&&!options.rejectAfterStored)throw explicitFailure();
     const serialized=JSON.stringify(params);
     if(payloads.has(request.idempotencyKey))assert.equal(serialized,payloads.get(request.idempotencyKey),'Stripe rejects a changed creation payload under the same idempotency key');
     else payloads.set(request.idempotencyKey,serialized);
@@ -61,20 +80,24 @@ async function fixture(options={}){
      stored=makeSession({...options.session,id:expired?'cs_live_Next':'cs_live_Fixture',
       ...(expired?{status:'open',payment_status:'unpaid'}:{}),
       metadata:params.metadata,expires_at:params.expires_at,
+      ...(params.discounts?{discounts:params.discounts,amount_total:info.amount-(coupon.percent_off==null?coupon.amount_off:Math.round(info.amount*coupon.percent_off/100)),
+       total_details:{amount_discount:coupon.percent_off==null?coupon.amount_off:Math.round(info.amount*coupon.percent_off/100),amount_tax:0,amount_shipping:0}}:{}),
       url:expired?'https://checkout.stripe.com/c/pay/cs_live_Fixture':options.session?.url??'https://checkout.stripe.com/c/pay/cs_live_Fixture'});
      cache.set(request.idempotencyKey,structuredClone(stored));
     }
+    if(options.rejectFirstCreate&&created.length===1&&options.rejectAfterStored)throw explicitFailure();
     if(options.loseFirstCreateResponse&&created.length===1)throw Error('Simulated lost Stripe response after successful creation');
     return structuredClone(cache.get(request.idempotencyKey));
    },
   }},
  };
  function FakeStripe(){return provider;}
- const env={GENERAL_STRIPE_LIVE_SECRET_KEY:'sk_live_offline_fixture',
+ FakeStripe.errors={StripeInvalidRequestError:class extends Error{}};
+ const env={GENERAL_STRIPE_LIVE_SECRET_KEY:'sk_live_offline_fixture',GENERAL_STRIPE_PROMOTION_CODES_READY:options.promotionReady===false?'false':'true',
   SUPABASE_SECRET_KEYS:'{"default":"sb_secret_offline_fixture"}'};
  let handler;
  const context=vm.createContext({console,URL,Request,Response,Headers,TextEncoder,TextDecoder,
-  Uint8Array,Date,structuredClone,Deno:{env:{get:key=>env[key]},serve:fn=>{handler=fn;}},
+  Uint8Array,Date,structuredClone,crypto:webcrypto,Deno:{env:{get:key=>env[key]},serve:fn=>{handler=fn;}},
   fetch:async(url,request)=>{
    if(url===BASE+'/auth/v1/user')return Response.json({id:USER,email:'owner@example.invalid',app_metadata:{}});
    const name=url.split('/').pop(),body=JSON.parse(request.body);
@@ -83,6 +106,25 @@ async function fixture(options={}){
    if(name==='vq_live_public_launch_status_v1')return Response.json({ok:true,operator_launch_authorized:true,
     checkout_authorized:true,fulfillment_authorized:true,consumer_terms_approved:true,terms_url:ORIGIN+'/premium-billing-terms.html',
     privacy_url:ORIGIN+'/privacy.html',live_e2e_verified:false,...options.launch});
+   if(name==='vq_live_checkout_promotion_v1'){
+    if(body.p_action==='status')return Response.json({ok:true,enabled:options.promotionGate!==false});
+    assert.equal(body.p_user_id,USER);assert.equal(body.p_attempt_id,attempt);assert.equal(body.p_customer_id,customer.id);
+    if(body.p_action==='read')return Response.json({ok:true,bound:promotionBound,selection:promotionSelection});
+    if(body.p_action==='claim'){
+     if(options.promotionGate===false)return Response.json({ok:false,reason:'promotion_code_unavailable'});
+     if(createToken)return Response.json({ok:false,reason:'promotion_code_pending'});
+     assert.ok(promotionSelection);assert.match(body.p_create_token,/^[a-f0-9-]{36}$/);
+     createToken=body.p_create_token;claimCount++;return Response.json({ok:true,claimed:true});
+    }
+    if(body.p_action==='reject'){
+     assert.equal(body.p_create_token,createToken);assert.equal(stored,null);
+     releaseCalls++;expired=true;attempt=NEXT;known=false;promotionBound=false;promotionSelection=null;createToken=null;
+     return Response.json({ok:true,released:true});
+    }
+    assert.equal(body.p_action,'reserve');
+    if(promotionBound&&JSON.stringify(body.p_selection)!==JSON.stringify(promotionSelection))return Response.json({ok:false,reason:'promotion_code_conflict'});
+    promotionBound=true;promotionSelection=body.p_selection;return Response.json({ok:true,bound:true,selection:promotionSelection});
+   }
    assert.equal(name,'vq_live_public_checkout_control_v1');
    assert.equal(body.p_user_id,USER);assert.equal(body.p_plan_id,plan);
    if(body.p_action==='begin'&&options.denied)return Response.json({ok:false,reason:options.denied});
@@ -93,7 +135,7 @@ async function fixture(options={}){
    }
    if(body.p_action==='expire'){
     assert.equal(body.p_checkout_id,stored.id);assert.equal(stored.status,'expired');
-    expired=true;attempt=NEXT;known=false;
+    expired=true;attempt=NEXT;known=false;promotionBound=false;promotionSelection=null;createToken=null;
    }
    return Response.json({ok:true,attempt_id:attempt,expires_at:new Date(expires*1000).toISOString(),
     bound_customer_id:customer.id,checkout_id:known?stored.id:null,price_id:info.price,amount_minor:info.amount,
@@ -110,13 +152,13 @@ async function fixture(options={}){
   return mod;
  }
  await (await load(resolve(ROOT,'index.ts'))).evaluate();
- const call=async(extraHeaders={})=>{
+ const call=async(extraHeaders={},requestBody=options.body??{plan_id:plan})=>{
   const result=await handler(new Request(BASE+'/functions/v1/general-live-checkout',{method:'POST',
    headers:{origin:ORIGIN,authorization:'Bearer offline.fixture.token', 'content-type':'application/json',...options.requestHeaders,...extraHeaders},
-   body:JSON.stringify(options.body??{plan_id:plan})}));
+   body:JSON.stringify(requestBody)}));
   return {status:result.status,body:await result.json()};
  };
- return {call,trace,created,cache};
+ return {call,trace,created,cache,env,creationStarted,state:()=>({promotionBound,promotionSelection,releaseCalls,claimCount})};
 }
 async function run(){
  let count=0;
@@ -202,6 +244,81 @@ async function run(){
  assert.equal(new Set(repeated.created.map(c=>c.request.idempotencyKey)).size,1);count++;
  const badUrl=await fixture({session:{url:'https://evil.example/checkout'}});
  assert.equal((await badUrl.call()).status,503);count++;
+ const codeBody={plan_id:'general_pass_3d',promotion_code:'FIXTURE-CODE'};
+ const withCode=await fixture({body:codeBody});
+ const codeResult=await withCode.call();assert.equal(codeResult.status,200,JSON.stringify(codeResult));
+ assert.equal(withCode.created[0].params.discounts[0].promotion_code,'promo_Fixture');
+ assert.equal(withCode.created[0].params.allow_promotion_codes,false);
+ assert.equal(withCode.created[0].params.line_items[0].price,PLANS.general_pass_3d.price);
+ assert.equal(withCode.created[0].request.idempotencyKey,'vq-public-checkout-'+ATTEMPT+'-promotion-v1');
+ assert.equal(withCode.created[0].request.maxNetworkRetries,0,'Definite rejection recovery cannot hide an earlier uncertain SDK retry');
+ assert.ok(withCode.trace.indexOf('vq_live_checkout_promotion_v1:reserve')<withCode.trace.indexOf('session.create'));
+ assert.equal((await withCode.call()).status,200);assert.equal(withCode.created.length,1);count++;
+ assert.equal((await withCode.call({}, {plan_id:'general_pass_3d'})).status,200,'Existing checkout resumes without persisting or retyping its code');
+ assert.equal((await withCode.call({}, {...codeBody,promotion_code:'OTHER-CODE'})).body.reason,'promotion_code_conflict');count++;
+ const originalFullPrice=await fixture();assert.equal((await originalFullPrice.call()).status,200);
+ assert.equal((await originalFullPrice.call({},codeBody)).body.reason,'promotion_code_conflict');count++;
+ const uncertainCode=await fixture({body:codeBody,loseFirstCreateResponse:true,hideFirstRecovery:true});
+ assert.equal((await uncertainCode.call()).status,503);assert.equal((await uncertainCode.call()).body.reason,'promotion_code_pending');
+ assert.equal(uncertainCode.cache.size,1);assert.equal(uncertainCode.created.length,1);
+ assert.equal(uncertainCode.state().releaseCalls,0,'Unknown creation result never releases a selection or issues another create');count++;
+ const recoverCode=await fixture({body:codeBody,loseFirstCreateResponse:true});
+ assert.equal((await recoverCode.call()).status,503);
+ recoverCode.env.GENERAL_STRIPE_PROMOTION_CODES_READY='false';
+ assert.equal((await recoverCode.call({}, {plan_id:'general_pass_3d'})).status,200,'A saved provider checkout remains reviewable when new promotions are paused');
+ assert.equal(recoverCode.created.length,1);count++;
+ for(const close of ['environment','database']){
+  const opts={body:codeBody,loseFirstCreateResponse:true,hideFirstRecovery:true};
+  const f=await fixture(opts);assert.equal((await f.call()).status,503);
+  if(close==='environment')f.env.GENERAL_STRIPE_PROMOTION_CODES_READY='false';else opts.promotionGate=false;
+  assert.equal((await f.call()).body.reason,'promotion_code_unavailable');assert.equal(f.created.length,1);count++;
+ }
+ const rejected=await fixture({body:codeBody,rejectFirstCreate:true});
+ assert.equal((await rejected.call()).body.reason,'promotion_code_not_applicable');
+ assert.equal(rejected.state().releaseCalls,1);
+ assert.equal((await rejected.call({}, {plan_id:'general_pass_3d'})).status,200,'Definitive rejection permits an explicit new full-price request');
+ assert.ok(rejected.created[1].request.idempotencyKey.includes(NEXT));assert.equal(rejected.created[1].params.discounts,undefined);count++;
+ for(const extra of [{rejectAfterStored:true},{createStatus:500}]){
+  const f=await fixture({body:codeBody,rejectFirstCreate:true,...extra});await f.call();
+  assert.equal(f.state().releaseCalls,0,'Existing provider session or ambiguous error never closes the attempt');count++;
+ }
+ for(const extra of [{rejectFirstCreate:true},{rejectFirstCreate:true,rejectAfterStored:true},{loseFirstCreateResponse:true}]){
+  let release;const wait=new Promise(resolve=>{release=resolve;});
+  const f=await fixture({body:codeBody,createWait:wait,...extra});
+  const first=f.call();
+  await f.creationStarted;
+  assert.equal(f.created.length,1,'First request owns the sole creation claim');
+  const second=await f.call();assert.equal(second.body.reason,'promotion_code_pending');
+  assert.equal(f.created.length,1,'Concurrent request cannot create while one result is uncertain');
+  release();await first;
+  assert.equal(f.state().claimCount,1);assert.equal(f.created.length,1);
+  assert.equal(f.state().releaseCalls,extra.rejectFirstCreate&&!extra.rejectAfterStored?1:0);count++;
+ }
+ for(const [label,extra,reason] of [
+  ['unreleased provider capability',{promotionReady:false},'promotion_code_unavailable'],
+  ['closed persisted gate',{promotionGate:false},'promotion_code_unavailable'],
+  ['unknown code',{noPromotion:true},'promotion_code_invalid'],
+  ['expired code',{promo:{expires_at:1}},'promotion_code_expired'],
+  ['inactive code',{promo:{active:false}},'promotion_code_invalid'],
+  ['foreign customer',{promo:{customer:'cus_Other'}},'promotion_code_invalid'],
+  ['wrong product',{coupon:{applies_to:{products:['prod_Other']}}},'promotion_code_not_applicable'],
+  ['zero-payment code',{coupon:{amount_off:299}},'promotion_code_not_applicable'],
+  ['49-cent payment',{coupon:{amount_off:250}},'promotion_code_not_applicable'],
+  ['one-cent payment',{coupon:{amount_off:298}},'promotion_code_not_applicable'],
+  ['percentage below minimum',{coupon:{amount_off:null,percent_off:84}},'promotion_code_not_applicable'],
+  ['percentage rounds to no discount',{coupon:{amount_off:null,percent_off:0.1}},'promotion_code_not_applicable'],
+  ['free percentage code',{coupon:{amount_off:null,percent_off:100}},'promotion_code_not_applicable'],
+  ['test code',{promo:{livemode:false}},'promotion_code_invalid'],
+ ]){
+  const f=await fixture({body:codeBody,...extra}),result=await f.call();
+  assert.equal(result.body.reason,reason,label+JSON.stringify(result));assert.equal(f.created.length,0,label);count++;
+ }
+ for(const coupon of [{amount_off:249},{amount_off:null,percent_off:83}]){
+  const f=await fixture({body:codeBody,coupon});assert.equal((await f.call()).status,200);
+  assert.equal(f.created.length,1,'At least 50 paid cents remain supported');count++;
+ }
+ const injected=await fixture({body:{...codeBody,promotion_code:'x&amount=1'}});
+ assert.equal((await injected.call()).status,400);assert.equal(injected.created.length,0);count++;
  console.log('PASS '+count+' public Checkout handler scenarios (offline only; no payment evidence)');
 }
 run().catch(error=>{console.error(error);process.exitCode=1;});

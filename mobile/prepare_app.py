@@ -27,7 +27,7 @@ EXCLUDE = {
     "general-sandbox-sample.js", "premium-test.html", "premium-test.js",
     "general-live-plans.js", "general-plan-lifecycle.js", "general-plans.json",
     "live-first-money-pilot.html", "live-first-money-pilot.js",
-    "monetization-config.json", "premium-editor.html", "premium-editor.js",
+    "monetization-config.json", "premium-editor.html", "premium-editor.js", "feedback-inbox.js",
     "player-insights.html", "player-insights.js", "player-insights.css",
     "premium-preview.html", "sponsor.html",
     "share-adult.html", "ads.txt", "CNAME", "robots.txt", "sitemap.xml",
@@ -217,6 +217,9 @@ def prepare(destination: Path | None = None, *, native_shell: bool = True) -> di
     for required in ("index.html", "manifest.webmanifest", "questions.js", "service-worker.js", "i18n.js", "i18n-core.js", "i18n-pages.js", "localized-questions.js", "native-runtime.js", "native-plans.js", "password-reset.html", "password-reset.css", "password-reset.js", "i18n-password.js"):
         if not (destination/required).is_file():
             raise RuntimeError("Native bundle missing core "+required)
+    for required in ("voucher-copy.js", "voucher-entry.js", "voucher.css"):
+        if not (destination/required).is_file():
+            raise RuntimeError("Native bundle missing redeem-code resource "+required)
     status = {"status": "ANDROID_RELEASE_CANDIDATE_GATED", "phase": "prepared_assets",
               "store_submission_ready": False, "adult_content_included": False,
               "server_entitlement_required": True, "server_activation_performed": False,

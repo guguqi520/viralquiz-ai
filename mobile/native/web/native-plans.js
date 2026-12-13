@@ -3,6 +3,7 @@
  const buy=document.getElementById('native-purchase'),offers=document.getElementById('native-offer-section'),terms=document.getElementById('native-selected-terms');
  const signIn=document.getElementById('native-account-action'),memberAccess=document.getElementById('native-member-access'),planPreview=document.getElementById('native-plan-preview');
  const planJump=document.getElementById('native-plan-jump');
+ const voucher=window.VQVoucher?.mount('google_play');
  planJump.setAttribute('href','#native-plan-comparison');
  document.title=native.message('title')+' · ViralQuiz AI';
  document.getElementById('native-quantity').hidden=!VQLocale.isExtended();
@@ -17,6 +18,7 @@
    choice.card.setAttribute('data-selected',String(choice.input.checked));
   }
   buy.disabled=busy||selected()?.available!==true;
+  voucher?.disable(busy);
   restore.disabled=loading||restoring||(purchaseAttempt!==null&&!purchaseAttempt.launched);
  }
  function select(productId){

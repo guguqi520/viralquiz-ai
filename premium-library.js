@@ -28,7 +28,9 @@ function paintMode(){
  }
  const help=el("mode-help");if(help)help.textContent=lm(roundActive&&answered?"modeAnswered":"modeReady");
  const badge=el("mode-badge");if(badge)badge.textContent=lm(mode);
+ feedbackTools();
 }
+function feedbackTools(){if(currentQuestion&&roundActive)window.VQQuestionFeedback?.attach(el("question"),{surface:"premium-library",mode:"premium-"+mode,questionRef:ids[position],locale:localeCode(),timed:mode==="challenge"&&!answered});}
 function chooseMode(next){
  if(!["learn","challenge"].includes(next)||next===mode)return;
  stop();mode=next;paintMode();
@@ -226,6 +228,7 @@ async function loadQuestion(){
   el("question").replaceChildren(node("h3",localized.question));
   const opts=localized.options;
   opts.forEach((value,i)=>el("question").append(button(String.fromCharCode(65+i)+". "+value,()=>submit(i),"option")));
+  feedbackTools();
   activeDeadline=tempo?.seconds??45;
   seconds=activeDeadline;
   questionTimer=node("p","", "muted");el("question").prepend(questionTimer);
@@ -241,7 +244,7 @@ function showNext(correct,timedOut=false){
  if(resultShown||!roundActive)return;
  resultShown=true;
  if(typeof VQPlayer!=="undefined")VQPlayer.answer(correct,timedOut);
- stop();paintMode();el("question").querySelectorAll("button").forEach(b=>b.disabled=true);
+ stop();paintMode();el("question").querySelectorAll("button.option").forEach(b=>b.disabled=true);
  const feedback=el("feedback");
  if(timedOut)feedback.append(node("p",copy("Time is up!","时间到！")));
  else feedback.append(node("p",correct?copy("Correct!","回答正确！"):copy("Not quite. Keep going!","还差一点，继续挑战！")));
@@ -265,7 +268,8 @@ async function submit(selected_index,answerMode=mode){
  if(answered||working||!roundActive)return;
  const run=generation,questionPosition=position;
  answered=true;working=true;stop();
- el("question").querySelectorAll("button").forEach(b=>b.disabled=true);
+ feedbackTools();
+ el("question").querySelectorAll("button.option").forEach(b=>b.disabled=true);
  try{
   const elapsed=Math.max(0,Math.min(activeDeadline,activeDeadline-seconds));
   const res=await request("answer",{question_id:ids[position],selected_index});

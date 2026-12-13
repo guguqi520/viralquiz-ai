@@ -1,12 +1,13 @@
 /* ViralQuiz installable app shell. Cache public offline-safe gameplay only.
    Never intercept member, Stripe, Supabase, Premium, or publication JSON. */
 "use strict";
-const CACHE="vq-public-shell-2026-12-13-v16-puzzle-discovery";
+const CACHE="vq-public-shell-2026-12-13-v17-feedback";
 const SHELL=["/","/game-theme.css","/offline.html","/brand-mark-192.png","/app-icon-192.png","/app-icon-512.png","/questions.js","/covers.js","/player-clock.js","/player-client.js",
 "/visual.js","/fortune-play.js","/video.js","/relationship.js",
 "/smart.js","/pwa-install.js","/quick-round-clock.js","/quiz-coach.js","/ai.js",
 "/free-daily-mix.js","/adaptive-daily.js","/speed-reasoning.js",
 "/featured-free.js","/featured-progression.js","/visual-arcade.js",
+"/question-feedback.js","/question-feedback-copy.js","/question-feedback.css","/contact.html","/contact.js","/contact.css",
 "/puzzle-lab.js","/puzzle-lab-copy.js","/puzzle-lab.css","/home-puzzle-discovery.js",
 "/free-quest.js","/daily.js","/social.js","/monetization.js",
 "/i18n.js","/i18n-core.js","/i18n-pages.js","/i18n-account.js","/account-deletion.html","/locale.css","/localized-questions.js"];

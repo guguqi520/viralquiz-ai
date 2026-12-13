@@ -43,8 +43,12 @@ class PublicAccountDeletionTests(unittest.TestCase):
                 doc.feed((ROOT/filename).read_text())
                 links=[a for tag,a in doc.elements if tag=="a" and a.get("href")=="account-deletion.html"]
                 self.assertTrue(links)
-                self.assertTrue(all(a.get("data-i18n")=="account.link" for a in links))
-                self.assertTrue(any(tag=="script" and urlsplit(a.get("src","")).path=="i18n-account.js" for tag,a in doc.elements))
+                catalogs={"account.link":"i18n-account.js",
+                          "questionFeedback.deleteLink":"question-feedback-copy.js"}
+                scripts={urlsplit(a.get("src","")).path for tag,a in doc.elements if tag=="script"}
+                for link in links:
+                    self.assertIn(link.get("data-i18n"),catalogs)
+                    self.assertIn(catalogs[link["data-i18n"]],scripts)
 
     def test_all_locales_cover_request_and_optional_mail_fallback(self):
         result=subprocess.run(["node",str(ROOT/"tests/account_deletion_locale_test.cjs")],cwd=ROOT,text=True,capture_output=True)

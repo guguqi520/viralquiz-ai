@@ -11,6 +11,7 @@
   general_premium_annual:{label:pt("checkout_005","Premium Annual — A$79.99 per year"),renewal:pt("checkout_006","Automatically renews at A$79.99 every year until cancelled. Cancel before the next renewal in your account; valid access continues to the end of the paid period.")}
  });
  const el=id=>document.getElementById(id);
+ const voucher=window.VQVoucher?.mount('web');
  const choices=Array.from(document.querySelectorAll(".plan-choice"));
  el("review-pending-checkout").textContent=pt("plans_037","Review existing Checkout");
  let selected="general_pass_3d",signedIn=false,working=false,pendingPlan=null;
@@ -60,6 +61,7 @@
  }
  function controls(){
   choices.forEach(button=>button.disabled=working);
+  voucher?.disable(working);
   el("checkout-terms").disabled=working;
   el("review-pending-checkout").disabled=working;
   el("checkout-submit").disabled=working||!signedIn||!el("checkout-terms").checked;
@@ -101,18 +103,22 @@
  el("checkout-form").onsubmit=async event=>{
   event.preventDefault();
   if(working||!signedIn||!el("checkout-terms").checked||!Object.hasOwn(PLANS,selected))return;
-  const plan=selected;
+  const plan=selected,promotionCode=voucher?voucher.value():'';
+  if(promotionCode===null)return;
   working=true;controls();el("checkout-status").textContent=pt("checkout_008","Checking your account and preparing secure Checkout…");
   try{
    const {session,user}=await verifiedSession();account(user);
-   const data=await request("/functions/v1/general-live-checkout","POST",{plan_id:plan},session.token);
+   const data=await request("/functions/v1/general-live-checkout","POST",{plan_id:plan,...(promotionCode?{promotion_code:promotionCode}:{})},session.token);
    const url=data?.ok===true&&data.reason==="checkout_created"&&data.liveCheckoutCreated===true&&data.adultAccess===false?liveCheckoutUrl(data.url):null;
    if(!url)throw Error("unsafe_checkout_response");
    el("checkout-status").textContent=pt("checkout_009","Opening Stripe to review and confirm your payment…");
    // Same-tab navigation preserves the tab-scoped login for the return page.
    window.location.assign(url);
   }catch(error){
-   if(error.status===401||["login_required","invalid_session","invalid_user","session_changed"].includes(error.message)){
+   if((promotionCode&&error.message==='invalid_plan')||['promotion_code_invalid','promotion_code_expired','promotion_code_not_applicable','promotion_code_unavailable','promotion_code_conflict','promotion_code_pending'].includes(error.message)){
+    const key=error.message==='promotion_code_invalid'?'notFound':error.message==='promotion_code_expired'?'expired':error.message==='promotion_code_not_applicable'?'rejected':error.message==='promotion_code_conflict'?'pending':error.message==='promotion_code_pending'?'processing':'unavailable';
+    el('checkout-status').textContent=window.VQVoucher?.message(key)||pt('checkout_017','Checkout is temporarily unavailable.');
+   }else if(error.status===401||["login_required","invalid_session","invalid_user","session_changed"].includes(error.message)){
     account(null);el("checkout-status").textContent=pt("checkout_010","Please sign in again, then review your plan and continue manually. Checkout was not retried.");
    }else if(error.status===409){
     if(error.message==="pending_checkout"&&Object.hasOwn(PLANS,error.pendingPlan)){

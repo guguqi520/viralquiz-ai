@@ -9,10 +9,13 @@
   <link rel="stylesheet" href="locale.css">
   <link rel="stylesheet" href="native-app.css">
   <link rel="stylesheet" href="native-plans.css">
+  <link rel="stylesheet" href="voucher.css">
   <script src="i18n.js"></script>
   <script src="i18n-core.js"></script>
   <script src="i18n-pages.js"></script>
   <script src="premium-value-copy.js"></script>
+  <script src="voucher-copy.js"></script>
+  <script src="voucher-entry.js"></script>
   <script src="native-messages.js"></script>
   <script src="native-billing.js"></script>
   <script src="native-membership.js"></script>
@@ -79,7 +82,17 @@
       <button class="native-action" id="native-purchase" type="button" data-native="buy" disabled hidden></button>
     </section>
     </div>
+    <details class="voucher-box" id="redeem-code">
+<summary data-i18n="voucher.title">Have a code?</summary>
+<p id="voucher-description"></p>
+<div id="voucher-input-section"><label for="voucher-code" data-i18n="voucher.code">Enter code</label><input id="voucher-code" type="text" maxlength="80" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="voucher-description voucher-status"/></div>
+<div id="voucher-native-actions" hidden><button id="voucher-copy" type="button" data-i18n="voucher.copy">Copy code</button></div>
+<p id="voucher-status" role="status" aria-live="polite" hidden></p>
+<p data-i18n="voucher.confirmedOnly">A code does not activate membership here. Premium appears only after your purchase or restore has been verified for your signed-in account.</p>
+<a href="contact.html" data-i18n="voucher.helpContact">Help &amp; contact</a>
+</details>
     <div class="native-plan-actions">
+      <a href="contact.html" data-i18n="voucher.helpContact">Help &amp; contact</a>
       <button id="native-restore" data-native="restore" type="button"></button>
       <a href="https://play.google.com/store/account/subscriptions?package=com.playviralquiz.mobile" data-native="manage"></a>
     </div>

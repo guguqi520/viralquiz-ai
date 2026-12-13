@@ -16,7 +16,7 @@ function sRows(type,rows){
  if(n<0||n>=rows.length)return sError();
  sState.type=type;sState.questions=Array.from({length:Math.min(5,rows.length)},(_,i)=>rows[(n+i)%rows.length]);sState.at=0;sState.score=0;sState.selected=-1;if(typeof VQPlayer!=="undefined")VQPlayer.begin(type,"home",sState.questions.length);sRender();
 }
-function sLegacy(q,i){return {index:i,question:[q[0],q[1]],options:q[2].map(v=>{let p=v.split('|');return [p[0],p[1]||p[0]]}),correct:q[3],explanation:typeof q.explanation==='string'?[q.explanation,q.explanation]:typeof q[4]==='string'?q[4].split('|'):null}}
+function sLegacy(q,i){return {index:i,sourceQuestion:q,question:[q[0],q[1]],options:q[2].map(v=>{let p=v.split('|');return [p[0],p[1]||p[0]]}),correct:q[3],explanation:typeof q.explanation==='string'?[q.explanation,q.explanation]:typeof q[4]==='string'?q[4].split('|'):null}}
 async function sInit(){
  if(!sWanted())return false;
  if(typeof VQPlayer!=="undefined"&&!VQPlayer.require(()=>sInit(),location.href))return false;
@@ -49,6 +49,7 @@ function sRender(){
   e.append(sBtn(sState.at+1===sState.questions.length?t('See results','查看成绩'):t('Next question','下一题'),()=>{sState.at++;sState.selected=-1;sRender()},'s-primary'));
  }
  const bottom=sEl('div',null,'s-bottom');bottom.append(sBtn(t('Share question','分享这题'),()=>sShare(sUrl(card)),'s-muted'),sBtn(t('All quizzes','所有题目'),()=>location.href=location.pathname,'s-muted'));e.append(bottom);
+ window.VQQuestionFeedback?.attach(e,{surface:'social',mode:'social-'+sState.type,question:card.sourceQuestion});
 }
 function sDone(){
  if(typeof VQPlayer!=="undefined")VQPlayer.end(true);

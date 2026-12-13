@@ -256,6 +256,7 @@ function draw(){
  byId("next").textContent=n===round.length-1?tx("result"):tx("next");
  show("next",answered);
  timerTick();
+ window.VQQuestionFeedback?.attach(byId("quiz"),{surface:"free-library",mode:"free-library",questionRef:round[n].id,locale:localeCode(),timed:!answered});
 }
 function choose(i){
  if(answered)return;

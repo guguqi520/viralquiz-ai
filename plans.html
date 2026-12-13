@@ -38,7 +38,7 @@ footer{margin:35px 0;color:#c2cde2;font-size:13px}
 @media(max-width:760px){.intro h1{font-size:clamp(30px,7vw,43px)}.plan{min-width:0}.plan-choice{font-size:15px}}
 @media(max-width:400px){main{padding:15px 12px}.intro{padding:22px}.plan{padding:18px}.plan h2{font-size:20px}button,.link{font-size:14px}}
 .consent{display:flex;align-items:flex-start;gap:12px;margin:20px 0}.consent input{width:20px;height:20px;flex-shrink:0;margin:4px 0}.consent>span{min-width:0;overflow-wrap:anywhere}.value-comparison>div{min-width:0}.plan .badge{min-width:0;max-width:100%;overflow-wrap:anywhere}.hidden,[hidden]{display:none!important}#checkout-status{white-space:pre-wrap;overflow-wrap:anywhere}.price small{font-size:16px;font-weight:500}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid white;outline-offset:3px}
-</style><link href="https://playviralquiz.com/plans.html" rel="canonical"/><link href="locale.css?v=20261212-ui-reflow" rel="stylesheet"/><link href="premium-value.css?v=c660c1d" rel="stylesheet"/><script src="i18n.js?v=20261211"></script><script src="i18n-core.js?v=20261211"></script><script src="i18n-pages.js?v=20261211"></script><script src="premium-value-copy.js?v=c660c1d"></script></head>
+</style><link href="https://playviralquiz.com/plans.html" rel="canonical"/><link href="locale.css?v=20261212-ui-reflow" rel="stylesheet"/><link href="premium-value.css?v=c660c1d" rel="stylesheet"/><link href="voucher.css" rel="stylesheet"/><script src="i18n.js?v=20261211"></script><script src="i18n-core.js?v=20261211"></script><script src="i18n-pages.js?v=20261211"></script><script src="premium-value-copy.js?v=c660c1d"></script><script src="voucher-copy.js"></script><script src="voucher-entry.js"></script></head>
 <body data-i18n-title="pages.plans_001"><div id="locale-picker"></div><main>
 <header><a href="./">ViralQuiz AI</a><a data-i18n="pages.plans_002" href="member-login.html">My account / Sign in</a></header>
 <section class="intro"><span class="badge" data-i18n="premiumValue.eyebrow">ViralQuiz Premium</span><h1 data-i18n="premiumValue.title">Go from guessing to getting it.</h1>
@@ -74,12 +74,21 @@ footer{margin:35px 0;color:#c2cde2;font-size:13px}
 <p class="muted" id="checkout-account">Checking sign-in…</p>
 <p id="checkout-sign-in"><a class="link" data-i18n="pages.plans_034" href="member-login.html?plan=general_pass_3d" id="sign-in-link">Sign in to continue →</a></p>
 <form id="checkout-form">
+<details class="voucher-box" id="redeem-code">
+<summary data-i18n="voucher.title">Have a code?</summary>
+<p id="voucher-description"></p>
+<div id="voucher-input-section"><label for="voucher-code" data-i18n="voucher.code">Enter code</label><input id="voucher-code" type="text" maxlength="80" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="voucher-description voucher-status"/></div>
+<p id="voucher-status" role="status" aria-live="polite" hidden></p>
+<p data-i18n="voucher.confirmedOnly">A code does not activate membership here. Premium appears only after your purchase or restore has been verified for your signed-in account.</p>
+<a href="contact.html" data-i18n="voucher.helpContact">Help &amp; contact</a>
+</details>
 <label class="consent" for="checkout-terms"><input id="checkout-terms" required="" type="checkbox"/><span data-i18n-html="pages.plans_035">I have reviewed the selected price and renewal terms above, the <a href="premium-billing-terms.html">billing, cancellation and refund terms</a>, and the <a href="privacy.html">Privacy Policy</a>.</span></label>
 <button data-i18n="pages.plans_036" disabled="" id="checkout-submit" type="submit">Continue to secure Stripe Checkout →</button>
 </form>
 <p aria-live="polite" id="checkout-status" role="status"></p>
 <p hidden="" id="pending-checkout-action"><button id="review-pending-checkout" type="button">Review existing Checkout</button></p>
 <p class="muted" data-i18n="pages.plans_038">You confirm payment at Stripe. Signing in or selecting a plan does not charge you. Premium access starts only after the server verifies successful payment for your signed-in account.</p>
+<p><a class="plans-help" href="contact.html" data-i18n="voucher.helpContact">Help &amp; contact</a></p>
 <p data-i18n-html="pages.plans_039"><a href="member-login.html">Check membership, view billing or cancel renewal →</a></p>
 <noscript><p>JavaScript is needed for secure sign-in and Checkout. Enable it to continue, or contact support for help.</p></noscript>
 </section>

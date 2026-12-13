@@ -6,7 +6,7 @@ const copyCatalog=require("../training-copy.js");
 const clone=value=>structuredClone(value);
 async function settle(){for(let i=0;i<80;i++)await Promise.resolve();}
 function fixture({locale="en",signedIn=true,size=2,activeLocale=null,failAnswerOnce=false,independent=null,responseLocale=null,holdGet=false,graded=false,urlParams="",unitOverrides={},activeUnit=null,ignoreUnit=false,failCompletedOverviewOnce=false,practiceEnabled=false,practiceFresh=5,practiceSize=5,activeMode="learn",ignorePracticeMode=false,failPracticeStart=false,includeSelectedIndex=true,unitLocalization=false,overviewLocale=undefined}={}){
- const calls=[],events=new Map(),contentLocales=[],messages=[],savedAnswers=new Map(),hintCounts=new Map(),holds=[];
+ const calls=[],events=new Map(),contentLocales=[],messages=[],savedAnswers=new Map(),hintCounts=new Map(),holds=[],feedbackContexts=[];
  let deniedAction=null,deniedReason="entitlement_not_available",deniedStatus=403,forgetCount=0,uuid=0,failedAnswer=false,failedCompletedOverview=false,completedSessions=1,holdOverview=false;
  function element(tag="div"){
   const attributes=new Map(),handlers=new Map(),extraClasses=new Set();let ownText="";
@@ -92,6 +92,7 @@ function fixture({locale="en",signedIn=true,size=2,activeLocale=null,failAnswerO
   localStorage:{getItem(){throw Error("UI must not read a local progress cache");},setItem(){throw Error("UI must not store progress");}},
   sessionStorage:{getItem(){throw Error("Only the API transport handles credentials");},setItem(){throw Error("UI must not store progress");}},
   VQTrainingAPI:api,
+  VQQuestionFeedback:{attach:(_container,context)=>feedbackContexts.push(clone(context))},
   VQLocale:{get:()=>locale,set:code=>{location.searchParams.set("lang",code);return true;},message:(key,vars)=>{
    assert.equal(typeof copyCatalog[locale]?.[key.replace(/^training\./,"")],"string","Missing authored copy: "+locale+" "+key);
    messages.push({key,locale});return translated(key,vars);
@@ -107,7 +108,7 @@ function fixture({locale="en",signedIn=true,size=2,activeLocale=null,failAnswerO
  };
  box.window=box;vm.createContext(box);vm.runInContext(source,box,{filename:"training.js"});
  const findButton=(key,container=body)=>container.querySelectorAll("button").find(button=>button.textContent===translated("training."+key))||null;
- return {box,body,byId,calls,contentLocales,messages,findButton,translated,forgetCount:()=>forgetCount,
+ return {box,body,byId,calls,contentLocales,messages,feedbackContexts,findButton,translated,forgetCount:()=>forgetCount,
   setLocale:code=>{locale=code;},
   updateUnit:(id,values)=>{unitOverrides[id]={...(unitOverrides[id]||{}),...clone(values)};},
   deny:(action,reason="entitlement_not_available",status=403)=>{deniedAction=action;deniedReason=reason;deniedStatus=status;},holdOverview:()=>{holdOverview=true;},release:()=>{holdGet=false;holdOverview=false;for(const resolve of holds.splice(0))resolve();},
@@ -691,6 +692,13 @@ async function test(name,fn){try{await fn();results.push({name,ok:true});console
   assert.equal(wrong.findButton("guidedFive"),null);assert.equal(wrong.calls.filter(x=>x.action==="start").length,0);
   const late=fixture({locale:"en",graded:true,unitLocalization:true});await settle();late.holdOverview();const pending=late.byId("refresh-progress").click();await settle();
   late.setLocale("fr");late.release();await pending;await settle();await openTrack(late);assert.equal(late.findButton("guidedFive"),null);
+ });
+ await test("Training feedback binds only the current stable reference, language and mode",async()=>{
+  const f=fixture({locale:"ja"});await settle();await openTrack(f);
+  assert.deepEqual(f.feedbackContexts.at(-1),{surface:"training",questionRef:"lesson-demo:v1:logic-one",locale:"ja",mode:"lesson-preview"});
+  await f.findButton("practice",f.byId("training-workspace")).click();await settle();
+  assert.deepEqual(f.feedbackContexts.at(-1),{surface:"training",questionRef:"q0",locale:"ja",mode:"training-learn"});
+  assert(!JSON.stringify(f.feedbackContexts).includes("PRIVATE_QUESTION"));assert(!JSON.stringify(f.feedbackContexts).includes("PRIVATE_EXPLANATION"));
  });
  if(results.some(result=>!result.ok))process.exitCode=1;
  else console.log("PASS: all training UI scenarios use synthetic content and service responses.");

@@ -11,6 +11,7 @@ const staged=new Map();
 const bulkSelected=new Map();
 const BULK_MAX=1000;
 let releaseEvidence=null;
+let feedbackInbox=null;
 function text(id,value){$(id).textContent=String(value??"")}
 function visible(id,show){$(id).hidden=!show}
 function feedback(id,message,isError=false){
@@ -45,6 +46,7 @@ function remember(session){
  try{sessionStorage.setItem(SESSION_KEY,JSON.stringify({token,refresh}))}catch{}
 }
 function clearAuth(){
+ feedbackInbox?.clear();
  token="";refresh="";email="";questions=[];current=null;staged.clear();bulkSelected.clear();releaseEvidence=null;
  try{sessionStorage.removeItem(SESSION_KEY)}catch{}
  visible("login-card",true);visible("dashboard",false);visible("logout",false);
@@ -55,20 +57,23 @@ async function tryRefresh(){
  const s=await auth("/auth/v1/token?grant_type=refresh_token","POST",{refresh_token:refresh});
  remember(s);
 }
-async function api(payload,canRetry=true){
+async function api(payload,canRetry=true,service="general-premium-editor"){
+ const services={"general-premium-editor":"/functions/v1/general-premium-editor","player-feedback":"/functions/v1/player-feedback"};
+ if(!Object.hasOwn(services,service))throw Error("invalid_editor_service");
  const c=new AbortController(),t=setTimeout(()=>c.abort(),19000);
  try{
-  const response=await fetch(PROJECT+"/functions/v1/general-premium-editor",{
+  const response=await fetch(PROJECT+services[service],{
    method:"POST",cache:"no-store",credentials:"omit",signal:c.signal,
    headers:{"apikey":PUBLISHABLE,"Authorization":"Bearer "+token,
     "Content-Type":"application/json"},
    body:JSON.stringify(payload)
   });
   if(response.status===401&&canRetry){
-   await tryRefresh();return await api(payload,false);
+   await tryRefresh();return await api(payload,false,service);
   }
   const data=await response.json().catch(()=>({}));
   if(!response.ok||data?.ok!==true){
+   if(service==="player-feedback")throw Object.assign(Error("feedback_request_failed"),{status:response.status,code:data?.error});
    if(response.status===403)throw Error("服务器拒绝操作：请检查编辑员权限、最新题目版本及审核条件。");
    if(response.status===401)throw Error("会话已失效，请重新登录。");
    throw Error(data?.error||"后台服务器暂不可用 ("+response.status+")");
@@ -83,6 +88,7 @@ function node(tag,cls,value){
 function showSignedIn(){
  visible("login-card",false);visible("dashboard",true);visible("logout",true);
  text("editor-email",email||"已验证的 Premium 编辑员");
+ feedbackInbox?.enable();
 }
 function stats(s){
  for(const [id,key] of [
@@ -502,6 +508,9 @@ $("reject-review").addEventListener("click",async()=>{
  }catch(err){feedback("item-status","拒绝失败："+err.message,true)}
  finally{setBusy(false)}
 });
+feedbackInbox=window.VQFeedbackInbox?.mount({host:$("feedback-inbox"),request:payload=>api(payload,true,"player-feedback")})||null;
+window.addEventListener("pagehide",()=>feedbackInbox?.clear());
+window.addEventListener("pageshow",event=>{if(event.persisted&&token)feedbackInbox?.enable()});
 (async()=>{
  let saved=null;
  try{saved=JSON.parse(sessionStorage.getItem(SESSION_KEY)||"null")}catch{}
