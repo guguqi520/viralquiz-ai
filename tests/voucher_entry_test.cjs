@@ -27,10 +27,22 @@ test('all seven locales contain every redeem-code message and use their selected
   assert.equal(f.nodes['redeem-code'].open,false);
  }
 });
-test('account deep link opens the collapsed entry without redeeming or buying',()=>{
+test('initial account deep link opens the collapsed entry without redeeming or buying',()=>{
  const f=fixture('web','zh-CN','#redeem-code');
  assert.equal(f.nodes['redeem-code'].open,true);
  assert.deepEqual(f.navigation,[]);assert.deepEqual(f.writes,[]);
+});
+test('same-page account deep link opens the entry after mount without redeeming or buying',()=>{
+ const f=fixture('web','en');
+ assert.equal(f.nodes['redeem-code'].open,false);
+ f.window.location.hash='#other-section';f.listeners.hashchange();
+ assert.equal(f.nodes['redeem-code'].open,false,'Unrelated anchors do not open the code entry');
+ f.nodes['voucher-code'].value='SYNTHETIC-CODE';
+ f.window.location.hash='#redeem-code';f.listeners.hashchange();
+ assert.equal(f.nodes['redeem-code'].open,true);
+ assert.equal(f.nodes['voucher-code'].value,'SYNTHETIC-CODE','Hash navigation only expands the disclosure');
+ assert.deepEqual(f.navigation,[]);assert.deepEqual(f.writes,[]);
+ assert.equal(f.window.membership,undefined);assert.equal(f.window.entitlementGranted,undefined);
 });
 test('malformed code cannot silently become a full-price request',()=>{
  const f=fixture('web');
