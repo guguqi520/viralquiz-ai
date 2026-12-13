@@ -84,8 +84,10 @@ async function exercise(platform){
   await page.goto(link);const copy=await waitForEntry(page,locale);rendered=true;
   assert.equal(await page.locator("#redeem-code").evaluate(node=>node.open),false,"Entry is initially collapsed");
   await screenshot(page,label+"-collapsed-320");
-  checkpoint=label+" hash expansion";await page.goto(link+"#redeem-code");await waitForEntry(page,locale);
-  assert.equal(await page.locator("#redeem-code").evaluate(node=>node.open),true,"Hash link opens the entry");
+  checkpoint=label+" same-document hash expansion";await page.goto(link+"#redeem-code");await waitForEntry(page,locale);await page.waitForFunction(()=>document.getElementById("redeem-code").open);
+  assert.equal(await page.locator("#redeem-code").evaluate(node=>node.open),true,"A same-document hash link opens the entry");
+  checkpoint=label+" initial deep link";await page.goto("about:blank");await page.goto(link+"#redeem-code");await waitForEntry(page,locale);
+  assert.equal(await page.locator("#redeem-code").evaluate(node=>node.open),true,"An initial deep link opens the entry on a new document");
   assert.equal(await page.locator("#voucher-description").textContent(),copy[platform.descriptionKey]);
   await screenshot(page,label+"-expanded-320");
   const before={external:externalRequests.length,writes:writeRequests.length},originalURL=page.url();
@@ -117,7 +119,7 @@ async function exercise(platform){
   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   assert.equal(page.url(),originalURL,"The voucher controls do not navigate to a payment or redemption page");
   assert.equal(externalRequests.length,before.external,"The voucher controls do not start remote requests");assert.equal(writeRequests.length,before.writes,"The voucher controls do not submit requests");
-  assert.deepEqual(errors,[],label+" page errors");checks.push({platform:platform.platform,locale,viewport:320,collapsed:true,hash_expands:true,input:platform.platform==="ios"?"hidden":"entered and cleared",clipboard:platform.platform==="android"?"real Chromium clipboard":"not offered",automatic_redemption_requests:0});
+  assert.deepEqual(errors,[],label+" page errors");checks.push({platform:platform.platform,locale,viewport:320,collapsed:true,same_document_hash_expands:true,initial_hash_expands:true,input:platform.platform==="ios"?"hidden":"entered and cleared",clipboard:platform.platform==="android"?"real Chromium clipboard":"not offered",automatic_redemption_requests:0});
  }
  await context.close();currentPage=null;
 }
