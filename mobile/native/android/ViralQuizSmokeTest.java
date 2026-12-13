@@ -292,20 +292,50 @@ public class ViralQuizSmokeTest {
             "return copy.width>=top.width-42 && art.top>=copy.bottom-1;})()"));
     }
 
+    private void assertRenderedCover(String selector, String key, int minimumWidth, int minimumHeight) throws Exception {
+        // The shipped illustrations are inline SVGs. Check real rendered
+        // geometry and the assigned artwork, rather than an obsolete PNG load.
+        assertEventually("(function(){var art=document.querySelector(" + JSONObject.quote(selector) + ");" +
+            "if(!art || art.namespaceURI!=='http://www.w3.org/2000/svg' || " +
+            "art.getAttribute('data-cover-key')!==" + JSONObject.quote(key) + " || !art.getClientRects().length)return false;" +
+            "var view=art.viewBox?.baseVal,r=art.getBoundingClientRect(),parent=art.parentElement?.getBoundingClientRect(),style=getComputedStyle(art);" +
+            "return !!view && view.x===0 && view.y===0 && view.width===320 && view.height===160 && " +
+            "art.querySelectorAll('path,rect,circle,ellipse,line,polyline,polygon').length>3 && " +
+            "r.width>=" + minimumWidth + " && r.height>=" + minimumHeight + " && " +
+            "!!parent && r.left>=parent.left-1 && r.right<=parent.right+1 && r.top>=parent.top-1 && r.bottom<=parent.bottom+1 && " +
+            "style.display!=='none' && style.visibility==='visible' && Number(style.opacity)>0;})()");
+    }
+
+    private void assertSignedOutDailyJourney(String locale) throws Exception {
+        assertEquals("Signed-out daily journey / " + locale, "true", evaluate("(function(){" +
+            "var copy=VQDailyHabitCopy[" + JSONObject.quote(locale) + "],panel=document.querySelector('#signin-panel')," +
+            "link=panel?.querySelector('a'),heading=document.querySelector('h1');" +
+            "if(!copy || !heading || heading.textContent!==copy.title || document.title!==copy.title+' | ViralQuiz AI' || " +
+            "!panel || panel.hidden || !panel.getClientRects().length || !link?.getClientRects().length || link.textContent!==copy.signin)return false;" +
+            "var url=new URL(link.href),next=url.searchParams.get('next');if(!next)return false;" +
+            "var destination=new URL(next,location.origin+'/');" +
+            "return url.origin===location.origin && url.pathname==='/member-login.html' && " +
+            "url.searchParams.get('lang')===" + JSONObject.quote(locale) + " && " +
+            "destination.origin===location.origin && !destination.username && !destination.password && destination.pathname==='/daily-journey.html' && " +
+            "VQNative.session()===null && VQDailyHabitAPI.hasSession()===false && typeof VQNativeReminders==='object' && " +
+            "['dashboard','question-panel','reminder-controls'].every(function(id){var node=document.getElementById(id);return node?.hidden===true && node.getClientRects().length===0;}) && " +
+            "['reminder-panel','reminder-time','enable-reminder','disable-reminder'].every(function(id){var node=document.getElementById(id);return !!node && node.getClientRects().length===0;}) && " +
+            "document.querySelector('#question').textContent.trim()==='' && document.querySelector('#options').children.length===0 && " +
+            "document.querySelector('#explanation').textContent.trim()==='';})()"));
+    }
+
     private void assertHomeArtworkAndGameCards() throws Exception {
-        // Verify the packaged image actually loads, not just that an image
-        // element survived the Android-only home transformation.
-        assertEventually("(function(){var image=document.querySelector('.lobby-hero .hero-art img');" +
-            "if(!image || !image.complete || image.naturalWidth===0)return false;" +
-            "var r=image.getBoundingClientRect(),style=getComputedStyle(image);" +
-            "return r.width>=88 && r.height>=88 && style.visibility==='visible' && Number(style.opacity)>0;})()");
+        assertRenderedCover(".lobby-hero .hero-art svg.cover", "daily", 88, 88);
         assertEquals("true", evaluate("(function(){var cards=Array.from(document.querySelectorAll('.native-featured-games > .tile'));" +
             "if(cards.length!==6)return false;" +
+            "var keys=cards.map(function(card){return card.querySelector('svg.cover')?.getAttribute('data-cover-key');});" +
+            "if(new Set(keys).size!==6 || cards.some(function(card,index){return keys[index]!==card.dataset.nativeGame;}))return false;" +
+            "if(new Set(cards.map(function(card){return card.querySelector('svg.cover')?.innerHTML;})).size!==6)return false;" +
             "var boxes=cards.map(function(card){return card.getBoundingClientRect();});" +
             "var twoColumns=boxes.every(function(box,i){if(i%2===1)return Math.abs(box.top-boxes[i-1].top)<4 && boxes[i-1].right<=box.left+1;" +
             "return i===0 || Math.abs(box.left-boxes[i-2].left)<4 && box.top>=boxes[i-2].bottom-1;});" +
             "return twoColumns && cards.every(function(card,index){var art=card.querySelector('svg.cover'),label=card.querySelector('b'),note=card.querySelector('.tile-subtitle');" +
-            "if(!art || !label || !note || !label.textContent.trim() || !note.textContent.trim() || !note.getClientRects().length)return false;" +
+            "if(!art || art.getAttribute('viewBox')!=='0 0 320 160' || !label || !note || !label.textContent.trim() || !note.textContent.trim() || !note.getClientRects().length)return false;" +
             "var r=boxes[index],a=art.getBoundingClientRect(),style=getComputedStyle(art),range=document.createRange();" +
             "range.selectNodeContents(label);var labels=Array.from(range.getClientRects());range.selectNodeContents(note);var notes=Array.from(range.getClientRects());" +
             "return a.width>=88 && a.height>=40 && a.width/a.height>1.7 && a.width/a.height<2.3 && " +
@@ -394,8 +424,7 @@ public class ViralQuizSmokeTest {
     }
 
     private void assertMemberHomeGeometry(String locale, String variant) throws Exception {
-        assertEventually("(function(){var image=document.querySelector('#native-member-challenges .native-member-action-art img');" +
-            "return !!image && image.complete && image.naturalWidth>0;})()");
+        assertRenderedCover("#native-member-challenges .native-member-action-art svg.cover", "premium", 88, 40);
         awaitVisualFrame();
         // Measure rendered rectangles and text fragments, not DOM presence or
         // expected CSS declarations. The fixture remains signed out throughout.
@@ -534,7 +563,7 @@ public class ViralQuizSmokeTest {
         return result;
     }
 
-    @Test public void originalPuzzlesReflowAndRespondToTouchesInAllSevenLanguages() throws Exception {
+    @Test public void originalPuzzlesReflowAndRespondToTouchesInAllTenLanguages() throws Exception {
         // First exercise the shipped account gate for all three continuation routes.
         for (String kind : new String[]{"rules", "balance", "repair"}) {
             openPage("index.html", "en", "!!window.VQPuzzleLab && document.querySelectorAll('.native-featured-games>.tile').length===6");
@@ -626,6 +655,7 @@ public class ViralQuizSmokeTest {
             {"offline.html", "!!document.querySelector('main')"},
             {"password-reset.html", "!!document.querySelector('#reset-request:not([hidden])')"},
             {"plans.html", "!!document.querySelector('#native-plan-preview:not([hidden])') && document.querySelector('#native-purchase').hidden"},
+            {"daily-journey.html", "!!window.VQDailyHabitAPI && !!document.querySelector('#signin-panel:not([hidden])')"},
             {"account-deletion.html", "!!document.querySelector('#deletion-signin:not([hidden])')"},
             {"premium-curriculum.html", "document.querySelectorAll('#training-tracks button').length===6"}
         };
@@ -646,6 +676,11 @@ public class ViralQuizSmokeTest {
                             "!!document.querySelector('h1') && (" + route[1] + ")");
                         awaitVisualFrame();
                     } else openPage(route[0], locale, route[1]);
+                    if ("daily-journey.html".equals(route[0])) {
+                        // Read the actual signed-out page. Do not supply an account,
+                        // request a challenge, or invoke notification permission.
+                        assertSignedOutDailyJourney(locale);
+                    }
                     if ("premium-curriculum.html".equals(route[0])) {
                         evaluate("document.querySelector('#training-tracks button').click();true");
                         assertEventually("!!document.querySelector('#training-workspace:not([hidden]) .workspace-heading button')");
@@ -907,7 +942,7 @@ public class ViralQuizSmokeTest {
         assertEventually("!document.querySelector('details.native-all-games').open && VQNative.session()===null");
     }
 
-    @Test public void packagedHomepageRendersAllSevenLanguagesWithoutOverflow() throws Exception {
+    @Test public void packagedHomepageRendersAllTenLanguagesWithoutOverflow() throws Exception {
         for (String locale : LOCALES) {
             assertEquals("true", evaluate("(function(){var select=document.querySelector('select[data-locale-selector]');" +
                 "if(!select)return false;select.value='" + locale + "';" +
@@ -929,7 +964,7 @@ public class ViralQuizSmokeTest {
         }
     }
 
-    @Test public void packagedAccountDeletionAndPlansRenderAllSevenLanguages() throws Exception {
+    @Test public void packagedAccountDeletionAndPlansRenderAllTenLanguages() throws Exception {
         for (String locale : LOCALES) {
             openPage("member-login.html", locale,
                 "!!document.querySelector('#email') && !!document.querySelector('.native-password-toggle')");
@@ -976,6 +1011,11 @@ public class ViralQuizSmokeTest {
         for (String locale : LOCALES) {
             openPage("premium-curriculum.html", locale,
                 "typeof VQTrainingContent==='object' && document.querySelectorAll('.track-card').length===6");
+            boolean memberLocaleAvailable = !"zh-TW".equals(locale) && !"id".equals(locale) && !"ko".equals(locale);
+            assertEquals("Private locale availability / " + locale, Boolean.toString(memberLocaleAvailable),
+                evaluate("VQLocale.supportsMemberLocale()"));
+            assertEventually("document.querySelector('#training-access p')?.textContent===VQLocale.message('training." +
+                (memberLocaleAvailable ? "signInNote" : "languageUnavailable") + "')");
             assertEquals("true", evaluate("(function(){if(!window.VQNativeAge?.enabled || VQNative.session()!==null)return false;" +
                 "window.__vqSyntheticAgePrerequisite=true;window.VQNativeAge=Object.freeze(Object.assign({},window.VQNativeAge,{" +
                 "enabled:true,allowed:function(){return true;},require:function(){return true;}," +
@@ -1015,8 +1055,9 @@ public class ViralQuizSmokeTest {
             String practiceLocale = locale;
             if (!"en".equals(locale) && !"zh-CN".equals(locale)) {
                 // Exercise the public teaching view in each configured UI locale.
-                // Course practice currently offers only reviewed EN/ZH content;
-                // use its real language choice before attempting a guided round.
+                // Without an authenticated course overview, this public preview
+                // offers the bundled EN/ZH practice choices. Use its real language
+                // switch; this does not assert private content exists in this locale.
                 assertEquals("true", evaluate("document.querySelector('.unit-language-note').textContent===" +
                     "VQLocale.message('training.unitLanguages')"));
                 assertEquals("0", evaluate("document.querySelectorAll('.unit-practice .unit-round').length"));
