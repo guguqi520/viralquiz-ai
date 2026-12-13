@@ -183,6 +183,26 @@ class TestAdsArtifactTests(unittest.TestCase):
         self.assertEqual(actual["certificate_sha256"], CERT)
         self.assertEqual(verify.check_signature(SIGNATURE, actual["certificate_sha256"])["certificate_sha256"], CERT)
 
+    def test_sdk37_v2_certificate_format_stays_bound_to_one_matching_signer(self):
+        # Reproduced with official build-tools_r37_linux.zip's apksigner 0.9
+        # against an existing debug APK and the AOSP v2-only RSA2048 fixture.
+        modern = SIGNATURE.replace("Signer #1 certificate", "V2 Signer: certificate")
+        self.assertEqual(verify.check_signature(modern, CERT)["certificate_sha256"], CERT)
+        self.assertIn("V2 Signer: certificate DN:", verify.public_signature_diagnostic(modern))
+        for candidate in (
+            modern.replace("V2 Signer: certificate DN:", "Signer #1 certificate DN:"),
+            modern.replace("V2 Signer:", "V3 Signer:"),
+            modern.replace(CERT, "b" * 64),
+            modern + f"Signer #2 certificate SHA-256 digest: {CERT}\n",
+            modern + f"V2 Signer: certificate SHA-256 digest: {CERT}\n",
+            modern + "Signer #2 certificate SHA-256 digest: malformed\n",
+            modern + "V2 Signer: certificate DN: duplicate\n",
+        ):
+            with self.subTest(candidate=candidate), self.assertRaises(ValueError):
+                verify.check_signature(candidate, CERT)
+        raw = "Future signer label: certificate DN: diagnostic only\n" + "x" * 12000
+        self.assertEqual(verify.public_signature_diagnostic(raw), raw[:8000])
+
     def test_signing_report_rejects_missing_wrong_or_ambiguous_debug_configuration(self):
         for before, after in (
             (":app:signingReport", ":capacitor-android:signingReport"),

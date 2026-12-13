@@ -119,22 +119,27 @@ def check_signature(report, debug_certificate_sha256):
     require(re.search(r"^Verified using v2 scheme \(APK Signature Scheme v2\): true\s*$", report, re.M),
             "Expected APK v2 signature")
     require(re.search(r"^Number of signers: 1\s*$", report, re.M), "Expected one debug signer")
-    names = re.findall(r"^Signer #1 certificate DN: (.+)$", report, re.M)
-    require(len(names) == 1 and 0 < len(names[0].strip()) <= 2048, "Expected one nonempty certificate subject")
-    digests = re.findall(r"^Signer #\d+ certificate SHA-256 digest: ([0-9a-fA-F]{64})\s*$", report, re.M)
-    require(len(digests) == 1 and digests[0].lower() == debug_certificate_sha256,
+    # SDK 37 labels this single-v2-signer output "V2 Signer:". Earlier
+    # apksigner versions use "Signer #1". Accept only these observed formats,
+    # and bind the subject and digest to the same unique certificate record.
+    names = re.findall(r"^([^\r\n]+?) certificate DN:[ \t]*([^\r\n]*)$", report, re.M)
+    require(len(names) == 1 and names[0][0] in ("Signer #1", "V2 Signer:")
+            and 0 < len(names[0][1].strip()) <= 2048, "Expected one nonempty certificate subject")
+    digests = re.findall(r"^([^\r\n]+?) certificate SHA-256 digest:[ \t]*([^\r\n]*)$", report, re.M)
+    require(len(digests) == 1 and digests[0][0] == names[0][0]
+            and re.fullmatch(r"[0-9a-fA-F]{64}", digests[0][1].strip())
+            and digests[0][1].strip().lower() == debug_certificate_sha256,
             "APK signer differs from this runner's generated debug certificate")
     # A display name is not a trust anchor. The actual certificate must match
     # Gradle's unique app/debug config and pass APK cryptographic verification.
-    return {"kind": "android_default_debug", "verified": True, "certificate_sha256": digests[0].lower(),
-            "certificate_subject": names[0].strip()}
+    return {"kind": "android_default_debug", "verified": True, "certificate_sha256": digests[0][1].strip().lower(),
+            "certificate_subject": names[0][1].strip()}
 
 
 def public_signature_diagnostic(report):
-    selected = [line for line in report.splitlines() if line == "Verifies"
-                or line.startswith(("Verified using ", "Number of signers:"))
-                or (line.startswith("Signer ") and (" certificate DN:" in line or " certificate SHA-256 digest:" in line))]
-    return "\n".join(selected[:20])[:6000]
+    # This command emits public certificate/signature metadata, never keys or
+    # passwords. Keep bounded raw output so a changed SDK label is diagnosable.
+    return report[:8000]
 
 
 def check_signing_report(report):
