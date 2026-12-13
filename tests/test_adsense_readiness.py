@@ -27,8 +27,11 @@ class AdsenseReadinessTests(unittest.TestCase):
         self.assertIn('href="#partnership-brief"',sponsor)
         self.assertIn('id="partnership-brief"',sponsor)
         self.assertIn("Private sponsorship enquiries are not open yet",contact)
-        self.assertIn("For non-confidential quiz corrections or technical bug reports",contact)
-        self.assertIn("GitHub issues are public",contact)
+        # Reviewed quiz and technical support use the private form, not public issues.
+        self.assertIn('data-support-topic="unclear_question"',contact)
+        self.assertIn('data-support-topic="technical_issue"',contact)
+        self.assertIn('id="contact-form"',contact)
+        self.assertNotIn("github.com/guguqi520/viralquiz-ai/issues",contact)
         self.assertIn("viralquizai@gmail.com",contact)
         self.assertEqual(config["sponsorship"]["contact_url"],"")
         self.assertFalse(config["sponsorship"]["enabled"])

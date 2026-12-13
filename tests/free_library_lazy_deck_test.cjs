@@ -44,6 +44,7 @@ function session(){
  const timers=new Map();let nextTimer=0;
  const doc={getElementById:get,createElement:()=>new Node(),querySelectorAll:()=>sizeButtons};
  const ctx={
+  VQPlayer:{require:()=>true,begin(){},answer(){},end(){}},
   document:doc,localStorage:storage,Date:{now},TextDecoder,Math,
   crypto:{subtle:{digest:async(name,input)=>Uint8Array.from(crypto.createHash("sha256").update(Buffer.from(input)).digest()).buffer}},
   fetch:async path=>{
@@ -53,6 +54,8 @@ function session(){
   setInterval:fn=>{timers.set(++nextTimer,fn);return nextTimer;},
   clearInterval:id=>timers.delete(id)
  };
+ // Model the browser global and an already verified player; access gating has its own tests.
+ ctx.window=ctx;
  vm.createContext(ctx);vm.runInContext(fs.readFileSync(require("node:path").join(__dirname,"../free-round-selection.js"),"utf8"),ctx);vm.runInContext(source,ctx);
  return {get,buttons:sizeButtons,timers};
 }
