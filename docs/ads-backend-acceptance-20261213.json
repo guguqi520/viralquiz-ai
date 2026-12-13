@@ -1,0 +1,148 @@
+{
+  "project": "ViralQuiz",
+  "checked_date": "2026-12-13",
+  "source_commit": "de781f37584e457d14c335c90c49561f27dafa8b",
+  "source_pull_request": "https://github.com/guguqi520/viralquiz-ai/pull/231",
+  "backend_deployed": true,
+  "ads_serving_activated": false,
+  "store_product_created": false,
+  "migrations": [
+    {
+      "version": "20261213133055",
+      "name": "ad_entitlements_v1",
+      "path": "supabase/migrations/20261213110000_ad_entitlements_v1.sql",
+      "sha256": "ad31c87ade6c705ce1361ccba0f92df4d4ce5fd0dce0f22dd2f137178ea6ef3c"
+    },
+    {
+      "version": "20261213133122",
+      "name": "remove_ads_billing_v1",
+      "path": "supabase/migrations/20261213110100_remove_ads_billing_v1.sql",
+      "sha256": "bb7bc9263f5f6a0a85a303d4bf34af778b5433e7dd5e7129e588b431cd274130"
+    }
+  ],
+  "edge": {
+    "function": "google-play-billing",
+    "version": 9,
+    "status": "ACTIVE",
+    "updated_at": 1797168705473,
+    "bundle_sha256": "b244e24cdc7b60e951b86dfba4675ef61746f02153455bbd8c920de21b408f46",
+    "verify_jwt": false,
+    "route_authentication": "Existing per-route authentication retained",
+    "exact_source_files": 12,
+    "all_files_match_reviewed_source": true,
+    "new_secrets": false
+  },
+  "gates": {
+    "existing_policy_unchanged": true,
+    "membership_purchases_enabled": false,
+    "test_purchases_enabled": false,
+    "worker_enabled": true,
+    "remove_ads_purchases_enabled": false,
+    "remove_ads_test_purchases_enabled": false
+  },
+  "sql_permissions": {
+    "tables": [
+      {
+        "rls": true,
+        "name": "permanent_sources",
+        "force_rls": true
+      },
+      {
+        "rls": true,
+        "name": "remove_ads_policy",
+        "force_rls": true
+      },
+      {
+        "rls": true,
+        "name": "remove_ads_purchases",
+        "force_rls": true
+      },
+      {
+        "rls": true,
+        "name": "remove_ads_history",
+        "force_rls": true
+      },
+      {
+        "rls": true,
+        "name": "google_revocations",
+        "force_rls": true
+      }
+    ],
+    "public_ad_rpc_grants": {
+      "anon": false,
+      "service_role": true,
+      "authenticated": false
+    },
+    "private_delegate_grants": {
+      "worker_service_role": false,
+      "billing_service_role": false
+    }
+  },
+  "post_install": {
+    "ad_policy": {
+      "test_enabled": false,
+      "production_enabled": false
+    },
+    "checked_at": "2026-12-13T13:33:34.212039+00:00",
+    "reconciliation": {
+      "blocked": false,
+      "cursor_until": "2026-12-13T13:32:34.026438+00:00",
+      "last_completed_at": "2026-12-13T13:33:04.571822+00:00"
+    },
+    "maintenance_ready": true,
+    "direct_table_access": [],
+    "overdue_notifications": 0,
+    "worker_delegate_original_md5": "0228a3021d44a138f33504cf1034b510",
+    "billing_delegate_original_md5": "112862b0c12d7521215625eba27435ed"
+  },
+  "live_rpc_probe": {
+    "scope": "Existing previously authorized three-day test receipt; no fabricated payment or new purchase",
+    "production_context": {
+      "ok": true,
+      "reason": "none",
+      "isAdFree": false,
+      "verified": true,
+      "checkedAt": "2026-12-13T13:32:49.517751+00:00",
+      "expiresAt": null,
+      "environment": "production",
+      "activeMembership": false
+    },
+    "explicitly_test_context": {
+      "ok": false,
+      "reason": "entitlement_unavailable",
+      "verified": false,
+      "checkedAt": "2026-12-13T13:32:49.577361+00:00",
+      "environment": "test"
+    },
+    "billing_context": {
+      "ok": true,
+      "mode": "production",
+      "catalog_keys": [
+        "annual",
+        "monthly",
+        "three_day"
+      ],
+      "purchasesEnabled": false,
+      "removeAdsPurchasesEnabled": false
+    },
+    "production_sources_for_owner": 0,
+    "edge_test_mode_configuration": "Not read or changed; explicit SQL true probe is not proof of deployed Edge secret value"
+  },
+  "verification": {
+    "offline_backend_cases": 31,
+    "live_dispatcher_replay_cases": 16,
+    "independent_affected_cases": 3,
+    "backend_ci": {
+      "run_id": 49115555165,
+      "conclusion": "success",
+      "url": "https://github.com/guguqi520/viralquiz-ai/actions/runs/49115555165"
+    },
+    "authenticated_live_http_request": false,
+    "device_ad_display_acceptance": false
+  },
+  "limits": [
+    "AdMob account and app readiness are separate approvals.",
+    "One-time store product and localized price remain unconfigured.",
+    "No release upload, real ads, new purchase or paid campaign was enabled."
+  ]
+}

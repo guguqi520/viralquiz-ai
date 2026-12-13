@@ -17,25 +17,30 @@ different debug keys. Use a clean, dedicated emulator for each artifact.
 - Generated debug/release BuildConfig source, the APK signature report and the
   public certificate fingerprint from Gradle's actual app debug configuration.
 - `test-ads-build-receipt.json`, with exact source/PR SHA, run/attempt, APK hash,
-  test modes, permissions, signer fingerprint, and unfinished device gates.
+  test modes, permissions, signer fingerprint, and separate acceptance gates.
+- `test-ads-startup-receipt.json`, with the installed APK hash, two different
+  process IDs and their foreground MainActivity observations; two emulator PNGs
+  and bounded start/crash/event logs accompany this receipt.
 - `SHA256SUMS.txt`, covering the APK and every evidence file.
 
 The workflow verifies both Google demo IDs inside the package. It rejects
 production advertising mode, either enabled purchase capability, an unexpected
 package/version, advertising-ID or broad storage permissions, and a signature
-that differs from Gradle's actual app debug certificate. It produces no
+that differs from Gradle's actual app debug certificate. The public certificate
+subject is recorded; its display name is not used as a trust anchor. It produces no
 release APK or AAB, uses no release signing credentials, and uploads nothing
 to Google Play. The separate Release Java task checks SDK API compilation only.
 DEX may omit a trailing `false` initializer; the verifier accepts that only for
 an existing public static final boolean with no executable write. Missing
 fields or dynamically assigned flags still fail. The verifier reads
 `:app:signingReport` with the same disabled production/purchase flags; it does
-not guess a runner keystore path or export/read a private key.
+not guess a runner keystore path or export key material. Bounded public manifest
+and signing diagnostics remain in the CI log if validation fails.
 
 ## Build selection
 
 The pull-request workflow `android-ads-compile.yml` automatically runs when its
-file, `mobile/**`, or its artifact-verifier test changes. It uses the PR merge
+file, `mobile/**`, or its artifact/startup-verifier tests change. It uses the PR merge
 commit recorded by GitHub; both that SHA and the PR head SHA are in the receipt.
 Artifact names include source SHA, workflow run ID and attempt so retries do
 not reuse an old artifact name. Retention is seven days.
@@ -50,7 +55,31 @@ not reuse an old artifact name. Retention is seven days.
 All advertising uses Google's documented demo App ID and interstitial ID. A
 bank deposit or publisher-account approval is not needed to build this package.
 No real advertising request, account creation or banking action is performed
-by this workflow.
+by the workflow script. It does not log in, open consent, call the advertising
+bridge, or exercise purchases. This is not a network-traffic audit or evidence
+that an advertisement was successfully requested or displayed.
+
+## Same-APK installation and cold-start gate
+
+After package verification, the workflow starts a disposable API 37 Google
+APIs x86_64 emulator. `check_test_ads_launch.py` rejects an existing ViralQuiz
+installation, installs the already verified APK without replacement options,
+pulls the installed `base.apk`, and requires its SHA-256 to match the artifact.
+It never runs Gradle or rebuilds/replaces the app for the startup check.
+
+The script force-stops and normally launches MainActivity twice. Each launch
+must use a different process, remain in the foreground for at least ten seconds,
+produce a PNG, and show no app crash or ANR in the cleared crash/event buffers.
+Only after both launches pass does the build receipt change
+`device_install_verified` and `cold_start_verified` to `true`; all evidence files
+and the updated receipt are then covered by a new checksum list. Advertising,
+membership and store-submission acceptance fields remain `false`. These checks
+do not inspect the quiz DOM or establish that a logged-in game works.
+
+The normal APK artifact upload runs only after this gate succeeds. On failure,
+bounded emulator diagnostics may be saved separately; that failure artifact
+contains no APK and is not a successful delivery. Package/signature failures
+also retain public manifest and certificate details in the CI log.
 
 ## Install on a clean emulator
 

@@ -1,13 +1,33 @@
 # Ads, permanent ad removal and result sharing — next-version preparation
 
 Prepared on 13 December 2026 from the submitted 10020 source
-`8b97523f67c44589e9fbbfc777314eb7f33340fe`. This branch does not modify that
-submitted binary, its release track, the live database, store products, or
-advertising campaigns. The feature changes remain undeployed; separate PR 232
-published only the app-ads.txt verification record and its build hooks. After the owner accepted AdMob terms
+`8b97523f67c44589e9fbbfc777314eb7f33340fe`. The submitted binary and its release
+track remain separate from this test preparation. On 13 December the two ad
+entitlement migrations and matching billing Edge v9 were deployed from
+`de781f37584e457d14c335c90c49561f27dafa8b`. Existing purchase settings were
+unchanged; the standalone product gates remain OFF. Real ad serving, a new store
+product and advertising campaigns have not been activated. Separate PR 232
+published the app-ads.txt verification record and its build hooks. After the owner accepted AdMob terms
 and verified the phone, the Android app record and one protected interstitial
 unit were created. See `admob-setup-20261213.md` for the observed identifiers,
 provider-side frequency limits and the completed organization-payment profile.
+
+## Backend installation verified
+
+`docs/ads-backend-acceptance-20261213.json` records the applied migration versions,
+source hashes and live checks. All twelve deployed Edge files exactly match the
+reviewed source. The preserved membership dispatchers match the prior live
+definitions, apart from the documented one-time-product worker extension.
+All five new tables use forced RLS without direct client/service-role table
+grants; the public status RPC is service-role-only. Order maintenance completed
+successfully after deployment, with no overdue notification queue.
+
+An existing originally admitted test pass was checked in the live SQL. When the
+server explicitly selects test context after checkout has closed, the remaining
+original 72-hour interval returns unknown, suppressing ads and offers without
+granting Premium or production rights. The deployed Edge test-mode secret was
+not read or changed; an explicit SQL test-context check does not verify that
+configuration. Authenticated device HTTP and ad-display acceptance remain open.
 
 ## Product behaviour
 
@@ -46,6 +66,9 @@ sample price and cannot start payment.
   enabled remove-ads gate are all required. Existing owners cannot repurchase it.
 - Account changes, gameplay, sharing and billing invalidate pending work.
   A delayed entitlement/catalog response cannot open the card over gameplay.
+- Dismissal cancels pending entitlement, age and billing-context checks before
+  checkout reaches Google Play. A purchase already handed to Play continues to
+  use the normal receipt flow.
 - Broken storage suppresses the card. No fake discount, countdown, auto-charge,
   forced waiting or automatic subscription is introduced.
 
@@ -76,7 +99,7 @@ never initializes or requests ads by itself.
 
 Production ad IDs are recorded in a preparation-only manifest and are not loaded
 by any build or runtime. Default builds exclude Google Ads and UMP.
-The separate test compile uses Google's published demo IDs only. Production
+The separate test APK workflow uses Google's published demo IDs only. Production
 requires reviewed real IDs, an explicit production build flag, provider readiness
 and the remaining release work below. The first implementation uses contextual
 requests, no Android AD_ID permission, PG content limits and conservative teen
@@ -93,21 +116,25 @@ file write. Web Share and browser file/download fallbacks remain available.
 
 ## Local verification
 
-- 17 executable ad-orchestration VM scenarios (real delivered runtime/policy).
+- 18 executable ad-orchestration VM scenarios (real delivered runtime/policy).
 - 10 standalone product tests, plus 77 existing native billing scenarios.
 - 16 sharing runtime cases across 10 locales, including late render cancellation,
   native Back handling, privacy-safe links and truthful save status.
-- 9 real PostgreSQL-engine lifecycle tests for the two migrations, including
-  historical paid sources, expiry, multi-source refunds, private grants and
-  default-off gates. Existing Google billing/worker regressions also passed.
+- 31 backend cases: 12 Edge, 16 PostgreSQL lifecycle and 3 SQL-runner checks.
+  The same 16 SQL cases also passed against exported live v8 dispatcher bodies;
+  this is a second baseline, not 16 additional unique cases. The new backend CI
+  run 49115555165 passed against the committed source. Coverage includes exact
+  paid/refunded sources, 72-hour expiry, closed test checkout, ACL/RLS and gates.
 - Native JVM coverage includes 116 entitlement/pacing cases, 15 PNG boundary cases
   and 17 actual driver async scenarios with controlled SDK callbacks.
 - Native packaging, release-boundary and workflow tests passed locally.
 
-The local host has no Android SDK/Gradle. The new `android-ads-compile.yml` PR
-check uses the actual Google AARs and SDK, with test ads and every purchase,
-production-ad and signing flag disabled. Its actual result must be recorded in
-release evidence. No local simulation substitutes for a device acceptance test.
+The local host has no Android SDK/Gradle. The `android-ads-compile.yml` PR check
+packages the actual Google AARs into a development-signed test APK, with every
+purchase, production-ad and release-signing flag disabled. Manifest, packaged
+DEX constants, cryptographic APK signature and the actual Gradle debug signing
+configuration are verified before collection. Its actual result must be recorded
+in release evidence. No local simulation substitutes for device acceptance.
 The cloud browser could not connect to the local preview host, so real small-
 screen visual/interaction acceptance remains a device gate; source/CSS and
 runtime checks and standalone visual review files are available.
@@ -129,16 +156,14 @@ runtime checks and standalone visual review files are available.
 3. Create a non-consumable one-time product `general_remove_ads_google`, proposed
    buy option `remove-ads-lifetime`, and base USD 4.99/local store prices. Review
    the live product response before sealing the independent backend catalog.
-4. Review/apply the two prepared migrations in order against current production
-   definitions; verify private ACL/RLS, historical receipt/refund coverage, and
-   OFF gates. Deploy the matching Edge/worker changes. Do not enable the product
-   before this matching backend is verified.
-5. Produce a separately versioned license-test build. Test purchase, restore,
+4. Complete the demo-ad APK device acceptance. After the standalone store
+   catalog is reviewed, prepare a separately approved license-test build and
+   test purchase, restore,
    refund, all expiry cases, first-session/no-fill behaviour, privacy controls,
    sharing/saving and phone-size layout on a real/emulated device.
-6. Update the store Contains ads declaration, SDK/data-safety answers and privacy
+5. Update the store Contains ads declaration, SDK/data-safety answers and privacy
    policy with actual enabled behaviour. Use test ads only for acceptance.
-7. After these checks, prepare the next unused Play version code and production
+6. After these checks, prepare the next unused Play version code and production
    activation for review. Keep the submitted 10020 review separate. No campaign
    budget or public social post is included in this preparation.
 

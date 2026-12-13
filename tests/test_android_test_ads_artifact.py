@@ -162,13 +162,20 @@ class TestAdsArtifactTests(unittest.TestCase):
             ("Verifies\n", "DOES NOT VERIFY\n"),
             ("Scheme v2): true", "Scheme v2): false"),
             ("Number of signers: 1", "Number of signers: 2"),
-            ("CN=Android Debug", "CN=Release"),
+            ("C=US, O=Android, CN=Android Debug", " "),
             (CERT, "b" * 64),
         ):
             with self.subTest(before=before), self.assertRaises(ValueError):
                 verify.check_signature(SIGNATURE.replace(before, after), CERT)
         with self.assertRaises(ValueError):
             verify.check_signature(SIGNATURE + f"Signer #2 certificate SHA-256 digest: {CERT}\n", CERT)
+        changed_subject = SIGNATURE.replace("C=US, O=Android, CN=Android Debug", "CN=Runner development certificate")
+        self.assertEqual(verify.check_signature(changed_subject, CERT)["certificate_subject"], "CN=Runner development certificate")
+        with self.assertRaises(ValueError):
+            verify.check_signature(changed_subject, "b" * 64)
+        diagnostic = verify.public_signature_diagnostic(changed_subject)
+        self.assertIn("CN=Runner development certificate", diagnostic)
+        self.assertIn(CERT, diagnostic)
 
     def test_uses_actual_app_debug_certificate_not_assumed_home_or_test_variant(self):
         actual = verify.check_signing_report(SIGNING_REPORT)

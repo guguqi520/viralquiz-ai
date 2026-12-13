@@ -120,12 +120,21 @@ def check_signature(report, debug_certificate_sha256):
             "Expected APK v2 signature")
     require(re.search(r"^Number of signers: 1\s*$", report, re.M), "Expected one debug signer")
     names = re.findall(r"^Signer #1 certificate DN: (.+)$", report, re.M)
-    require(len(names) == 1 and "CN=Android Debug" in [part.strip() for part in names[0].split(",")],
-            "Expected Android Debug certificate")
+    require(len(names) == 1 and 0 < len(names[0].strip()) <= 2048, "Expected one nonempty certificate subject")
     digests = re.findall(r"^Signer #\d+ certificate SHA-256 digest: ([0-9a-fA-F]{64})\s*$", report, re.M)
     require(len(digests) == 1 and digests[0].lower() == debug_certificate_sha256,
             "APK signer differs from this runner's generated debug certificate")
-    return {"kind": "android_default_debug", "verified": True, "certificate_sha256": digests[0].lower()}
+    # A display name is not a trust anchor. The actual certificate must match
+    # Gradle's unique app/debug config and pass APK cryptographic verification.
+    return {"kind": "android_default_debug", "verified": True, "certificate_sha256": digests[0].lower(),
+            "certificate_subject": names[0].strip()}
+
+
+def public_signature_diagnostic(report):
+    selected = [line for line in report.splitlines() if line == "Verifies"
+                or line.startswith(("Verified using ", "Number of signers:"))
+                or (line.startswith("Signer ") and (" certificate DN:" in line or " certificate SHA-256 digest:" in line))]
+    return "\n".join(selected[:20])[:6000]
 
 
 def check_signing_report(report):
@@ -224,10 +233,18 @@ def main():
     analyzer = args.sdk / "cmdline-tools/latest/bin/apkanalyzer"
     signer = args.sdk / "build-tools/37.0.0/apksigner"
     manifest = command([analyzer, "manifest", "print", apk])
+    manifest_root = ET.fromstring(manifest)
+    manifest_app = manifest_root.find("application")
+    print(json.dumps({"stage": "apk_public_manifest", "package": manifest_root.get("package"),
+                      "version_code": manifest_root.get(ANDROID + "versionCode"),
+                      "application_flags": dict(manifest_app.attrib) if manifest_app is not None else None,
+                      "admob_metadata": [dict(node.attrib) for node in manifest_root.findall("application/meta-data")
+                                         if node.get(ANDROID + "name", "").startswith("com.google.android.gms.ads.")]})[:6000])
     permissions = check_manifest(manifest, version)
     dex = command([analyzer, "dex", "code", "--class", APP_ID + ".BuildConfig", apk])
     fields = check_constants(dex, "debug", version, dex=True)
     signature = command([signer, "verify", "--verbose", "--print-certs", apk])
+    print(json.dumps({"stage": "apk_public_signature", "report": public_signature_diagnostic(signature)}))
     # Ask Gradle for the configuration that signed this app. This avoids guessing
     # an AGP/runner keystore location, exports no key and compares independent
     # configured-certificate evidence with cryptographic verification of the APK.
@@ -236,6 +253,7 @@ def main():
                               "-PviralquizLicenseTestPurchases=false", "-PviralquizProductionPurchases=false",
                               "-PviralquizSignRelease=false", "-PviralquizVersionCode=10000"])
     signing_config = check_signing_report(signing_report)
+    print(json.dumps({"stage": "apk_public_debug_signing_config", **signing_config})[:6000])
     signing = check_signature(signature, signing_config["certificate_sha256"])
     evidence.update({"debug-manifest.xml": manifest, "debug-BuildConfig.smali": dex,
                      "debug-signature.txt": signature,
@@ -248,7 +266,7 @@ def main():
                "production_ads_enabled": False, "production_purchases_enabled": False,
                "license_test_purchases_enabled": False, "entitlement_verification_required": True,
                "installation_scope": "dedicated_emulator_only", "not_a_10020_update": True,
-               "device_install_verified": False, "ads_display_acceptance_complete": False,
+               "device_install_verified": False, "cold_start_verified": False, "ads_display_acceptance_complete": False,
                "membership_acceptance_complete": False, "store_submission_ready": False,
                "store_uploaded": False}
     result = write_artifact(args.output.resolve(), apk, evidence, receipt)
