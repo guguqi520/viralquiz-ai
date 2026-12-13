@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "preparedOnly": true,
+  "observedDate": "2026-12-13",
+  "runtimeConfigLoaded": false,
+  "productionAdsEnabled": false,
+  "defaultBuildProperties": {
+    "viralquizAdsMode": "disabled",
+    "viralquizEnableProductionAds": false
+  },
+  "publisherId": "pub-5375565155568595",
+  "app": {
+    "name": "ViralQuiz: Brain Challenges",
+    "platform": "Android",
+    "expectedPackageName": "com.playviralquiz.mobile",
+    "appId": "ca-app-pub-5375565155568595~3118756268",
+    "storeLinked": false,
+    "observedApprovalStatus": "Requires review"
+  },
+  "interstitial": {
+    "name": "Android_Free_Round_Exit_Interstitial_v1",
+    "adUnitId": "ca-app-pub-5375565155568595/7797861163",
+    "unitFrequencyCap": { "impressions": 3, "hours": 24 },
+    "appFrequencyCap": { "impressions": 1, "minutes": 5 },
+    "highEngagementAdsEnabled": false,
+    "partnerBidding": false,
+    "ecpmFloor": "google_optimized_all_prices"
+  },
+  "paymentProfile": {
+    "observedAccountType": "Organisation",
+    "observedOrganizationName": "ROLY-POLIES PTY LTD",
+    "existingProfileOffered": true,
+    "associationSubmitted": false,
+    "status": "awaiting_owner_review_and_submit"
+  },
+  "appAdsTxt": {
+    "exactProviderLine": "google.com, pub-5375565155568595, DIRECT, f08c47fec0942fa0",
+    "preparedFile": "docs/admob/app-ads.txt.prepared",
+    "targetUrl": "https://playviralquiz.com/app-ads.txt",
+    "published": false,
+    "verified": false
+  },
+  "activationRequirements": [
+    "owner_confirms_existing_company_payment_profile",
+    "publisher_account_approved",
+    "public_store_listing_linked",
+    "app_ads_txt_published_and_verified",
+    "app_readiness_approved",
+    "matching_ad_entitlement_backend_deployed_and_verified",
+    "test_ad_and_purchase_device_acceptance",
+    "store_ad_privacy_and_data_safety_declarations_updated",
+    "separate_production_activation_review"
+  ]
+}

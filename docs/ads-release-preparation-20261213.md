@@ -2,8 +2,11 @@
 
 Prepared on 13 December 2026 from the submitted 10020 source
 `8b97523f67c44589e9fbbfc777314eb7f33340fe`. This branch does not modify that
-submitted binary, its release track, the live database, the public website, an
-AdMob account, store products, or advertising campaigns.
+submitted binary, its release track, the live database, the public website,
+store products, or advertising campaigns. After the owner accepted AdMob terms
+and verified the phone, the Android app record and one protected interstitial
+unit were created. See `admob-setup-20261213.md` for the observed identifiers,
+provider-side frequency limits and pending organization-payment confirmation.
 
 ## Product behaviour
 
@@ -70,7 +73,8 @@ retaining a usable cache; background, purchase, unknown rights and logout discar
 it. Explicit privacy management is available to paid and signed-out players and
 never initializes or requests ads by itself.
 
-Production ad IDs are not present. Default builds exclude Google Ads and UMP.
+Production ad IDs are recorded in a preparation-only manifest and are not loaded
+by any build or runtime. Default builds exclude Google Ads and UMP.
 The separate test compile uses Google's published demo IDs only. Production
 requires reviewed real IDs, an explicit production build flag, provider readiness
 and the remaining release work below. The first implementation uses contextual
@@ -109,13 +113,16 @@ runtime checks and standalone visual review files are available.
 
 ## Remaining activation sequence
 
-1. Finish AdMob publisher setup with the correct legal payee and terms acceptance.
-   The game Google account currently reaches signup. The separately observed
-   existing publisher belongs to an individual account; do not copy its identity
-   into a new company account or create a duplicate individual publisher.
-2. Add/link `com.playviralquiz.mobile`, create its interstitial unit and copy the
-   actual app/unit IDs. Publish the exact AdMob-supplied `app-ads.txt` line at the
-   developer website, then verify it and complete app-readiness review. Existing
+1. Complete the pending AdMob payment confirmation. The owner accepted terms
+   and verified the phone. The payment form now offers the existing
+   `ROLY-POLIES PTY LTD` Organization profile used for Play and Cloud; it has not
+   yet been submitted to AdMob. Do not create a duplicate profile or modify its
+   shared address/contact details without the owner's review.
+2. The Android app and interstitial unit now exist with actual provider IDs.
+   Link `com.playviralquiz.mobile` after the supported store listing is publicly
+   available. Publish the exact AdMob-supplied line from
+   `docs/admob/app-ads.txt.prepared` at the developer website, then verify it and
+   complete app-readiness review. The prepared file is not deployed; existing
    web `ads.txt` is not a substitute, and no publisher ID has been guessed.
 3. Create a non-consumable one-time product `general_remove_ads_google`, proposed
    buy option `remove-ads-lifetime`, and base USD 4.99/local store prices. Review
