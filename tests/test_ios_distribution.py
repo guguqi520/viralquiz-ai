@@ -38,6 +38,8 @@ class IOSDistributionTests(unittest.TestCase):
             self.assertFalse(result["purchases_enabled"])
             self.assertFalse(result["signing_configured"])
             self.assertFalse(result["store_submission_ready"])
+            self.assertEqual(result["native_updates"], "apple_public_catalogue_store_only")
+            self.assertFalse(result["app_store_update_acceptance"])
             self.assertNotIn("VQ_SIMULATOR_SMOKE", (destination / "native-runtime.js").read_text())
             # Distribution shares the reviewed conditional native age hooks.
             # Public curriculum and unrelated recovery code remain byte-identical.
@@ -55,6 +57,8 @@ class IOSDistributionTests(unittest.TestCase):
             result = distribution.configure(ios,"1.0.0","12")
             source = (app / "CapacitorView.swift").read_text()
             self.assertIn("VQStoreKitBridgeViewController()",source)
+            self.assertEqual(source.count("bridge?.registerPluginInstance(ViralQuizUpdatesPlugin())"), 1)
+            self.assertEqual(source.count("enum VQAppleUpdateLookup"), 1)
             for marker in distribution.SMOKE_MARKERS:
                 self.assertNotIn(marker,source)
             self.assertNotIn(".purchase(",source)

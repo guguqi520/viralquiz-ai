@@ -104,6 +104,7 @@ final class VQStoreKitBridgeViewController: CAPBridgeViewController {
         super.capacitorDidLoad()
         bridge?.registerPluginInstance(ViralQuizStoreKitPlugin())
         bridge?.registerPluginInstance(ViralQuizRemindersPlugin())
+        bridge?.registerPluginInstance(ViralQuizUpdatesPlugin())
         NotificationCenter.default.addObserver(self, selector: #selector(refreshLocaleSnapshot),
             name: UIApplication.didBecomeActiveNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(refreshLocaleSnapshot),

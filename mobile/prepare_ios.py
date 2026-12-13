@@ -114,7 +114,8 @@ process.stdout.write(JSON.stringify({native,pages:require(process.argv[2]),iosPr
     # The shared locale core now owns the exact capacitor://localhost boundary;
     # do not rewrite its URL/preference policy while packaging iOS.
     status.update(status="IOS_SIMULATOR_PREVIEW_GATED", native_billing="apple_storekit2_catalog_only", paid_access_enabled=False,
-                  platform="ios", expected_origin="capacitor://localhost", authenticated_acceptance=False)
+                  platform="ios", expected_origin="capacitor://localhost", authenticated_acceptance=False,
+                  native_updates="apple_public_catalogue_store_only", app_store_update_acceptance=False)
     (destination / "native-build.json").write_text(json.dumps(status, sort_keys=True, indent=2) + "\n")
     return status
 
