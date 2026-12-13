@@ -49,13 +49,14 @@ function fixture(locale="en"){
  };
  Object.defineProperty(box,"localStorage",{get(){throw Error("Feedback must not access localStorage");}});Object.defineProperty(box,"sessionStorage",{get(){throw Error("Feedback must not read auth or persist drafts");}});
  box.window=box;vm.createContext(box);for(const file of ["question-feedback-copy.js","question-feedback.js"])vm.runInContext(fs.readFileSync(path.join(root,file),"utf8"),box,{filename:file});
- const f={box,document,stage,requests,registered,game,api:box.VQQuestionFeedback,respond(next){response=next;},node(tag){return document.createElement(tag);},dialog(){return document.body.querySelector("dialog");},input(name){return f.dialog().querySelectorAll("input").find(n=>n.name===name);},message(){return f.dialog().querySelector("textarea");},topic(){return f.dialog().querySelector("select");},submit(){return f.dialog().querySelector("form").emit("submit");}};return f;
+ const f={box,document,stage,requests,registered,game,api:box.VQQuestionFeedback,respond(next){response=next;},node(tag){return document.createElement(tag);},dialog(){return document.body.querySelector("dialog");},input(name){return (f.dialog()||stage).querySelectorAll("input").find(n=>n.name===name);},message(){return (f.dialog()||stage).querySelector("textarea");},topic(){return (f.dialog()||stage).querySelector("select");},submit(){return (f.dialog()||stage).querySelector("form").emit("submit");}};return f;
 }
 const settle=()=>new Promise(resolve=>setImmediate(resolve));
 test("seven locales render complete forms and an accessible dialog with Escape and focus return",async()=>{
  for(const code of ["en","zh-CN","es","pt-BR","ja","de","fr"]){
   const f=fixture(code);f.api.attach(f.stage,{questionRef:"gq-synthetic-one",mode:"premium-learn",locale:code});await settle();const opener=f.stage.querySelector("button");await opener.click();
   const dialog=f.dialog();assert.equal(dialog.open,true);assert.equal(dialog.getAttribute("aria-modal"),"true");assert(dialog.getAttribute("aria-labelledby"));assert.equal(f.topic().children.length,9);assert.equal(f.input("question_id").readOnly,true);assert.equal(f.input("question_id").value,"gq-synthetic-one");
+  assert.equal(f.input("question_id").type,"hidden");assert.equal(dialog.querySelector(".vq-feedback-reference").hidden,true);assert.equal(dialog.querySelector(".vq-feedback-clock-note").hidden,true);
   assert.equal(f.topic().children.find(n=>n.value==="translation_issue").textContent,f.registered.questionFeedback[code].translation_issue);
   assert.equal(f.document.activeElement.className,"vq-feedback-close");await dialog.emit("keydown",{key:"Escape"});assert.equal(f.dialog(),null);assert(f.document.activeElement===opener,"focus returns to the original trigger");
   assert.deepEqual(f.game,{mode:"challenge",question:0,answer:null,seconds:20,stops:0});
@@ -79,10 +80,24 @@ test("a game redraw cannot retarget an open report and closing focuses the repla
  await dialog.emit("keydown",{key:"Escape"});assert(f.document.activeElement===f.stage.querySelector("button"),"focus returns to the replacement trigger");assert.equal(f.stage.querySelector(".vq-question-tools").dataset.questionReference,"gq-next");assert.equal(f.game.stops,0);
 });
 test("editing a failed draft creates a new request id; empty translation reports still need a question reference",async()=>{
- const f=fixture();f.api.open({mode:"contact"});f.topic().value="translation_issue";await f.topic().emit("change");await f.submit();assert.equal(f.requests.length,0);assert.match(f.dialog().querySelector(".vq-feedback-status").textContent,/reference/);
+ const f=fixture();f.api.mountForm(f.stage,{mode:"contact",editReference:true});assert.equal(f.stage.querySelector(".vq-feedback-reference").hidden,true);f.topic().value="translation_issue";await f.topic().emit("change");assert.equal(f.stage.querySelector(".vq-feedback-reference").hidden,false);await f.submit();assert.equal(f.requests.length,0);assert.match(f.stage.querySelector(".vq-feedback-status").textContent,/reference/);
  f.input("question_id").value="gq-synthetic";await f.input("question_id").emit("input");f.respond(async()=>({ok:false,json:async()=>({ok:false,error:"rate_limited"})}));await f.submit();const id=f.requests[0].body.request_id;assert.equal(Object.hasOwn(f.requests[0].body,"message"),false);
  f.message().value="An updated synthetic note.";await f.message().emit("input");await f.submit();assert.notEqual(f.requests.at(-1).body.request_id,id);assert.equal(f.message().value,"An updated synthetic note.");
- assert(f.dialog().querySelector(".vq-feedback-email").href.startsWith("mailto:viralquizai@gmail.com?"));
+ assert(f.stage.querySelector(".vq-feedback-email").href.startsWith("mailto:viralquizai@gmail.com?"));
+});
+test("timer notes follow answer redraws without exposing or changing the bound reference",async()=>{
+ const f=fixture();f.api.attach(f.stage,{questionRef:"gq-clock",mode:"home",timed:true});await settle();await f.stage.querySelector("button").click();assert.equal(f.dialog().querySelector(".vq-feedback-clock-note").hidden,false);
+ f.api.attach(f.stage,{questionRef:"gq-clock",mode:"home",timed:false});await settle();assert.equal(f.dialog().querySelector(".vq-feedback-clock-note").hidden,true);assert.equal(f.input("question_id").value,"gq-clock");
+ f.api.attach(f.stage,{questionRef:"gq-next-clock",mode:"home",timed:true});await settle();assert.equal(f.dialog().querySelector(".vq-feedback-clock-note").hidden,true);assert.equal(f.input("question_id").value,"gq-clock");
+ await f.dialog().emit("keydown",{key:"Escape"});f.api.open({mode:"memory",topic:"general-game"});assert.equal(f.dialog().querySelector(".vq-feedback-reference").hidden,true);assert.equal(f.topic().children.some(n=>n.value==="wrong_answer"),false);
+});
+test("contact topic shortcuts focus the message and show a reference only when one is missing",async()=>{
+ const f=fixture(),controller=f.api.mountForm(f.stage,{mode:"contact",editReference:true,hideTopic:true});
+ assert.equal(f.stage.querySelector(".vq-feedback-topic").hidden,true);assert.equal(controller.setTopic("unclear_question"),true);assert.equal(f.topic().value,"unclear_question");assert.equal(f.document.activeElement,f.message());assert.equal(f.stage.querySelector(".vq-feedback-reference").hidden,false);
+ assert.equal(controller.setTopic("technical_issue"),true);assert.equal(f.stage.querySelector(".vq-feedback-reference").hidden,true);assert.equal(f.document.activeElement,f.message());
+ f.message().value="Synthetic contact shortcut.";await f.submit();assert.equal(f.requests.at(-1).body.topic,"technical_issue");assert.equal(f.stage.querySelector(".vq-feedback-receipt").hidden,false);
+ assert.equal(controller.setTopic("suggestion"),true);assert.equal(f.stage.querySelector(".vq-feedback-receipt").hidden,true);assert.equal(f.document.activeElement,f.message());
+ const known=fixture();known.api.mountForm(known.stage,{mode:"contact",questionRef:"gq-synthetic-contact",editReference:true,hideTopic:true});assert.equal(known.input("question_id").type,"hidden");assert.equal(known.stage.querySelector(".vq-feedback-reference").hidden,true);await known.submit();assert.equal(known.requests.at(-1).body.question_id,"gq-synthetic-contact");
 });
 test("only one request is sent while pending and late completion does not focus a closed dialog",async()=>{
  const f=fixture();f.api.attach(f.stage,{questionRef:"gq-pending",mode:"home"});await settle();const opener=f.stage.querySelector("button");await opener.click();let resolve;f.respond(()=>new Promise(done=>resolve=done));
