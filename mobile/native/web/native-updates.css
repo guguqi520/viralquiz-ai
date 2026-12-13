@@ -1,0 +1,23 @@
+/* In-flow native presentation: no overlay, fixed banner or forced focus. */
+.native-shell .native-update-banner,.native-shell .native-update-settings{box-sizing:border-box;color:#f4f7ff;background:#142035;border:1px solid #425574;border-radius:16px;margin:0 0 18px;padding:14px 16px;min-width:0;overflow-wrap:anywhere}
+.native-shell .native-update-banner{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 16px}
+.native-shell .native-update-banner[hidden],.native-shell .native-update-banner [hidden],.native-shell .native-update-settings [hidden]{display:none!important}
+.native-shell[data-native-screen="game"] .native-update-banner{display:none!important}
+.native-shell .native-update-copy{flex:1 1 220px;min-width:0}
+.native-shell .native-update-banner h2,.native-shell .native-update-settings>h2{color:#f4f7ff;font:700 16px/1.4 system-ui,sans-serif;margin:0 0 5px;letter-spacing:normal}
+.native-shell .native-update-banner p,.native-shell .native-update-note,.native-shell .native-update-status{color:#c6d2e5;font:400 14px/1.55 system-ui,sans-serif;margin:4px 0}
+.native-shell .native-update-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.native-shell .native-update-banner button,.native-shell .native-update-settings button{box-sizing:border-box;min-height:44px;width:auto;max-width:100%;padding:9px 13px;margin:0;border:1px solid #536b8f;border-radius:11px;font:650 14px/1.4 system-ui,sans-serif;white-space:normal;letter-spacing:normal;text-transform:none;cursor:pointer;background:#21324f;color:#f4f7ff}
+.native-shell .native-update-banner .native-update-primary{background:#c6ff6b;color:#172318;border-color:#c6ff6b}
+.native-shell .native-update-banner .native-update-later{background:transparent;color:#c6d2e5}
+.native-shell .native-update-banner button:disabled,.native-shell .native-update-settings button:disabled{opacity:.65;cursor:default}
+.native-shell .native-update-settings{margin-top:16px}
+.native-shell .native-update-settings .native-update-banner{background:#101a2c;margin:12px 0 0;padding:12px}
+.native-shell .native-update-settings .native-update-check{margin-top:10px}
+.native-shell .native-update-auto{display:flex;align-items:center;gap:10px;min-height:44px;color:#f4f7ff;font:500 14px/1.5 system-ui,sans-serif;cursor:pointer}
+.native-shell .native-update-auto input{appearance:auto;-webkit-appearance:checkbox;accent-color:#c6ff6b;flex:0 0 20px;width:20px;height:20px;min-height:0;padding:0;margin:0}
+.native-shell .native-update-banner progress{display:block;width:100%;max-width:280px;height:8px;margin-top:8px;border:0;border-radius:8px;overflow:hidden;accent-color:#c6ff6b;background:#334764}
+.native-shell .native-update-banner progress::-webkit-progress-bar{background:#334764}
+.native-shell .native-update-banner progress::-webkit-progress-value{background:#c6ff6b}
+.native-shell .native-update-banner :focus-visible,.native-shell .native-update-settings :focus-visible{outline:3px solid #c6ff6b;outline-offset:3px}
+@media(max-width:360px){.native-shell .native-update-banner,.native-shell .native-update-settings{padding:12px}.native-shell .native-update-actions{width:100%}}

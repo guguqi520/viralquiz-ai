@@ -56,6 +56,35 @@ not the saved preference. A system-language change applies on the next document
 or app launch without reloading an active round. Native snapshots are read-only
 and are available before the shared locale script executes.
 
+## App update checks
+
+Native pages check for a store update without blocking play. The local
+**Automatically check for updates** preference defaults to on; the account page
+also provides a manual check. Checks are throttled across page navigation, and
+the same dismissed version is deferred for 24 hours. The home/account banner is
+hidden during an active game. A failed or offline check is not reported as
+being up to date.
+
+Android uses Google Play's `app-update:2.1.0` flexible flow. Play determines the
+version actually available to the current installation and requests consent
+before downloading. A completed download only produces a notification; an
+explicit **Restart and update** action and a fresh Play `DOWNLOADED` response
+are required before installation. No APK URL, immediate update, remote code,
+new scheduler or automatic restart is introduced.
+
+iOS reads public Apple catalogue metadata for the actual Storefront, verifies
+the bundle identity and version, and opens a verified `apps.apple.com` entry
+only on request. It cannot install a native app update. No published matching
+record means update availability is unknown, not that the installed build is
+the newest. System automatic updates remain controlled by the player.
+
+The first installation containing this bridge must arrive through the existing
+store update path. Subsequent Play update acceptance needs two owned,
+store-signed versions with increasing version codes. Offline controller and
+SDK-fake tests verify logic; they do not establish a completed real store
+update. Existing public question JSON refreshes remain independent of app
+package updates.
+
 ## Build and test
 
 Android platform suitability checks and their separate real-provider acceptance

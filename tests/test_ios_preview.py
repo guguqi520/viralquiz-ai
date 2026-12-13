@@ -4,6 +4,7 @@ from urllib.parse import urlsplit
 import json
 import plistlib
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -30,6 +31,109 @@ def document_probe(source, candidate=None, known=()):
 
 
 class IOSPreviewTests(unittest.TestCase):
+    def test_actual_swift_app_store_lookup_rules_offline(self):
+        compiler = shutil.which("swiftc")
+        if compiler is None:
+            self.skipTest("Swift compiler unavailable; actual provider-rule execution runs in existing macOS iOS CI")
+        # Compile the production Foundation rules unchanged. Capacitor/UIKit-only
+        # integration is compiled separately by the existing iOS simulator build.
+        harness = r'''
+import Foundation
+var checks = 0
+@MainActor func check(_ value: Bool, _ name: String) {
+    checks += 1
+    if !value { fatalError(name) }
+}
+@MainActor func rejects(_ name: String, _ body: () throws -> Void) {
+    do { try body(); fatalError("Unexpected acceptance: " + name) }
+    catch { checks += 1 }
+}
+let bundle = "invalid.example.update-fixture"
+let trackID: UInt64 = 123456789
+let base: [String: Any] = ["wrapperType":"software", "kind":"software", "bundleId":bundle,
+    "trackId":trackID, "version":"1.10.0", "minimumOsVersion":"16.0",
+    "trackViewUrl":"https://apps.apple.com/us/app/example/id123456789?uo=4"]
+@MainActor func row(_ changes: [String: Any] = [:]) -> [String: Any] {
+    var value = base
+    for (key, replacement) in changes { value[key] = replacement }
+    return value
+}
+@MainActor func response(_ rows: [[String: Any]], count: Int? = nil) -> Data {
+    try! JSONSerialization.data(withJSONObject: ["resultCount":count ?? rows.count, "results":rows])
+}
+@MainActor func parse(_ rows: [[String: Any]], lookupID: UInt64? = nil) throws -> VQAppleUpdateLookup.Record? {
+    try VQAppleUpdateLookup.record(data: response(rows), bundleID: bundle, country: "us", expectedTrackID: lookupID)
+}
+check(VQAppleUpdateLookup.country("USA") == "us", "Real storefront USA")
+check(VQAppleUpdateLookup.country("AUS") == "au", "Real storefront AUS")
+check(VQAppleUpdateLookup.country("TWN") == "tw", "Real storefront TWN")
+check(VQAppleUpdateLookup.country("IDN") == "id", "Real storefront IDN")
+check(VQAppleUpdateLookup.country("KOR") == "kr", "Real storefront KOR")
+check(VQAppleUpdateLookup.country("ZAF") == "za", "Country is independent of UI locales")
+for unknown in [nil, "", "US", "zh-CN", "ZZZ"] as [String?] {
+    check(VQAppleUpdateLookup.country(unknown) == nil, "Unknown storefront must not guess a country")
+}
+let discovery = try VQAppleUpdateLookup.requestURL(country: "us", trackID: nil)
+let query = Dictionary(uniqueKeysWithValues: URLComponents(url: discovery, resolvingAgainstBaseURL: false)!.queryItems!.map { ($0.name, $0.value!) })
+check(discovery.host == "itunes.apple.com" && discovery.path == "/search", "Official discovery endpoint")
+check(query == ["term":"ViralQuiz", "limit":"50", "entity":"software", "country":"us"], "Only documented fixed discovery parameters")
+let lookup = try VQAppleUpdateLookup.requestURL(country: "us", trackID: trackID)
+check(lookup.path == "/lookup" && lookup.query!.contains("id=123456789"), "Discovered ID uses official lookup")
+rejects("invalid country") { _ = try VQAppleUpdateLookup.requestURL(country: "us&term=other", trackID: nil) }
+rejects("zero ID") { _ = try VQAppleUpdateLookup.requestURL(country: "us", trackID: 0) }
+let found = try parse([row(["bundleId":"invalid.example.other"]), base])!
+check(found.trackID == trackID && found.latestVersion == "1.10.0", "Bind the only matching application")
+check(found.storeURL.absoluteString == "https://apps.apple.com/us/app/id123456789", "Rebuild official URL without query parameters")
+check(try parse([]) == nil, "No published record is unavailable")
+check(try parse([row(["bundleId":"invalid.example.other"])]) == nil, "Unrelated search result is not an update")
+rejects("wrong app in ID lookup") { _ = try parse([row(["bundleId":"invalid.example.other"])], lookupID: trackID) }
+rejects("duplicate matching app") { _ = try parse([base, base]) }
+rejects("wrong cached ID") { _ = try parse([base], lookupID: trackID + 1) }
+rejects("mismatched count") { _ = try VQAppleUpdateLookup.record(data: response([base], count: 0), bundleID: bundle, country: "us") }
+let invalidMetadata: [[String: Any]] = [["trackId":0], ["trackId":-1], ["trackId":true], ["trackId":"123456789"],
+                              ["trackId":123.5], ["trackId":UInt64(9_007_199_254_740_992)], ["kind":"mac-software"],
+                              ["wrapperType":"track"], ["version":"1.2-beta"], ["minimumOsVersion":"later"]]
+for change in invalidMetadata {
+    rejects("invalid application metadata \(change)") { _ = try parse([row(change)]) }
+}
+for value in ["http://apps.apple.com/us/app/id123456789", "https://apps.apple.com.evil.invalid/us/app/id123456789",
+              "https://evil.invalid/us/app/id123456789", "https://user@apps.apple.com/us/app/id123456789",
+              "https://apps.apple.com:443/us/app/id123456789", "https://apps.apple.com/us/app/id123456789#outside",
+              "https://apps.apple.com/gb/app/id123456789", "https://apps.apple.com/us/app/id987654321",
+              "https://apps.apple.com/us/developer/id123456789", "https://apps.apple.com/us/app/a%2Fb/id123456789",
+              "https://apps.apple.com/us/app//id123456789", "itms-apps://apps.apple.com/us/app/id123456789"] {
+    rejects("untrusted store URL " + value) { _ = try parse([row(["trackViewUrl":value])]) }
+}
+for (left,right,expected) in [("1.10","1.9",1), ("1.0","1.0.0",0), ("2.0.0","10.0",-1), ("1.0.1","1.0.0",1)] {
+    check(try VQAppleUpdateLookup.compare(left,right) == expected, "Numeric version comparison")
+}
+for invalid in ["", "1..0", "01.0", "1.0-beta", "1.2.3.4.5", "1000000", "１.0", "1.0\n"] {
+    rejects("malformed version " + invalid) { _ = try VQAppleUpdateLookup.version(invalid) }
+}
+check(VQAppleUpdateLookup.integer("10020") == 10020, "Native build is a safe integer")
+check(VQAppleUpdateLookup.integer("9007199254740992") == nil, "Unsafe JS integer rejected")
+check(VQAppleUpdateLookup.integer("1.0.0") == nil, "Unrepresentable build is not silently changed")
+check(try VQAppleUpdateLookup.availability(found, currentVersion:"1.9", operatingSystemVersion:"17.0") == "available", "Real newer version")
+check(try VQAppleUpdateLookup.availability(found, currentVersion:"1.10.0", operatingSystemVersion:"17.0") == "up_to_date", "Confirmed same version")
+check(try VQAppleUpdateLookup.availability(found, currentVersion:"2.0", operatingSystemVersion:"17.0") == "up_to_date", "No downgrade from a newer installed build")
+check(try VQAppleUpdateLookup.availability(found, currentVersion:"1.0", operatingSystemVersion:"15.0") == "unavailable", "Unsupported OS cannot be promised an update")
+check(try VQAppleUpdateLookup.availability(nil, currentVersion:"1.0", operatingSystemVersion:"17.0") == "unavailable", "No record never means latest")
+rejects("oversized response") { _ = try VQAppleUpdateLookup.record(data: Data(repeating:32,count:VQAppleUpdateLookup.maximumBytes+1), bundleID:bundle,country:"us") }
+rejects("invalid JSON") { _ = try VQAppleUpdateLookup.record(data: Data("{}".utf8),bundleID:bundle,country:"us") }
+print("PASS \(checks) production Swift Apple catalogue checks (offline)")
+'''
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            main = directory / "main.swift"
+            main.write_text(harness)
+            binary = directory / "apple-update-rules"
+            compiled = subprocess.run([compiler, "-swift-version", "6", str(ROOT / "mobile/native/ios/ViralQuizUpdatesPlugin.swift"), str(main), "-o", str(binary)],
+                                      capture_output=True, text=True, timeout=60)
+            self.assertEqual(compiled.returncode, 0, compiled.stdout + compiled.stderr)
+            result = subprocess.run([str(binary)], capture_output=True, text=True, timeout=10)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertRegex(result.stdout, r"PASS \d+ production Swift Apple catalogue checks \(offline\)")
+
     def test_public_assets_and_strict_custom_scheme_routes(self):
         with tempfile.TemporaryDirectory() as tmp:
             destination = Path(tmp) / "www"
@@ -37,6 +141,8 @@ class IOSPreviewTests(unittest.TestCase):
             self.assertEqual(status["status"], "IOS_SIMULATOR_PREVIEW_GATED")
             self.assertFalse(status["paid_access_enabled"])
             self.assertFalse(status["store_submission_ready"])
+            self.assertEqual(status["native_updates"], "apple_public_catalogue_store_only")
+            self.assertFalse(status["app_store_update_acceptance"])
             self.assertFalse((destination / "native-billing.js").exists())
             for name in prepare_ios.prepare_app.EXCLUDE:
                 self.assertFalse((destination / name).exists(), name)
@@ -221,6 +327,8 @@ process.stdout.write(JSON.stringify(actual));
                 {"filename": icon.name, "idiom": "universal", "platform": "ios", "size": "1024x1024"},
             ])
             before = view.read_text()
+            self.assertEqual(before.count("bridge?.registerPluginInstance(ViralQuizUpdatesPlugin())"), 1)
+            self.assertEqual(before.count("enum VQAppleUpdateLookup"), 1)
             wrapper = (app / "App.swift").read_text()
             install_ios_preview.apply(ios)
             self.assertEqual(view.read_text(), before)

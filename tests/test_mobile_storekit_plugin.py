@@ -87,10 +87,13 @@ class StoreKitBridgeTests(unittest.TestCase):
         self.assertFalse(result["purchases_enabled"])
         self.assertFalse(result["entitlements_granted"])
         self.assertTrue(result["system_locale_snapshot_installed"])
+        self.assertTrue(result["app_store_update_provider_installed"])
         source = self.view.read_text()
         self.assertIn("VQStoreKitBridgeViewController()", source)
         self.assertIn("bridge?.registerPluginInstance(ViralQuizStoreKitPlugin())", source)
         self.assertIn(installer.LOCALE.read_text().strip(), source)
+        self.assertIn(installer.UPDATES.read_text().strip(), source)
+        self.assertEqual(source.count("bridge?.registerPluginInstance(ViralQuizUpdatesPlugin())"), 1)
         self.assertEqual(source.count("enum VQLocaleSnapshot"), 1)
         self.assertLess(source.index("VQLocaleSnapshot.install(on: configuration.userContentController)"),
                         source.index("return super.webView(with: frame, configuration: configuration)"))

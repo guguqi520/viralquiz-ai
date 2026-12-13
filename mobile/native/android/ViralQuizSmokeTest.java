@@ -29,13 +29,20 @@ import android.webkit.WebView;
 import android.widget.ListView;
 import android.widget.TextView;
 import android.util.TypedValue;
+import com.getcapacitor.JSObject;
+import com.google.android.gms.tasks.Task;
+import com.google.android.gms.tasks.TaskCompletionSource;
+import com.google.android.play.core.appupdate.testing.FakeAppUpdateManager;
+import com.google.android.play.core.install.model.AppUpdateType;
 import androidx.core.graphics.ColorUtils;
 import androidx.core.view.WindowCompat;
 import androidx.test.platform.app.InstrumentationRegistry;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Consumer;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.security.KeyStore;
@@ -194,6 +201,142 @@ public class ViralQuizSmokeTest {
         launch();
         assertEquals("The actual app launch must not pin a URL language", "null",
             evaluate("new URL(location.href).searchParams.get('lang')"));
+    }
+
+    private JSObject updateReply(Consumer<Consumer<JSObject>> action) throws Exception {
+        CompletableFuture<JSObject> result = new CompletableFuture<>();
+        action.accept(result::complete);
+        return result.get(5, TimeUnit.SECONDS);
+    }
+
+    @Test public void flexibleUpdatesRequirePlayConsentAndExplicitDownloadedCompletion() throws Exception {
+        // Google's self-contained test manager never contacts Play, shows store UI or installs an APK.
+        class DeferredInfoFake extends FakeAppUpdateManager {
+            boolean holdNext;
+            com.google.android.play.core.appupdate.AppUpdateInfo held, replyOnce;
+            TaskCompletionSource<com.google.android.play.core.appupdate.AppUpdateInfo> waiting;
+            DeferredInfoFake() { super(instrumentation.getTargetContext()); }
+            @Override public Task<com.google.android.play.core.appupdate.AppUpdateInfo> getAppUpdateInfo() {
+                if (replyOnce != null) {
+                    com.google.android.play.core.appupdate.AppUpdateInfo value = replyOnce;
+                    replyOnce = null; return com.google.android.gms.tasks.Tasks.forResult(value);
+                }
+                Task<com.google.android.play.core.appupdate.AppUpdateInfo> value = super.getAppUpdateInfo();
+                if (!holdNext || !value.isSuccessful()) return value;
+                holdNext = false; held = value.getResult(); waiting = new TaskCompletionSource<>();
+                return waiting.getTask();
+            }
+        }
+        DeferredInfoFake fake = new DeferredInfoFake();
+        AtomicReference<JSObject> observed = new AtomicReference<>();
+        AtomicReference<TaskCompletionSource<Integer>> consent = new AtomicReference<>();
+        ViralQuizUpdatesEngine engine = new ViralQuizUpdatesEngine(fake, () -> activity,
+            activity.getPackageName(), BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE, observed::set,
+            (info, host, options) -> {
+                // SDK 2.1.0's fake returns RESULT_OK immediately. Control only this test
+                // Task to exercise real asynchronous accept/decline handling as well.
+                Task<Integer> started = fake.startUpdateFlow(info, host, options);
+                if (!started.isSuccessful()) return started;
+                TaskCompletionSource<Integer> result = new TaskCompletionSource<>();
+                consent.set(result); return result.getTask();
+            });
+        try {
+            fake.setUpdateAvailable(BuildConfig.VERSION_CODE + 1, AppUpdateType.IMMEDIATE);
+            assertEquals("available", updateReply(engine::check).getString("state"));
+            assertEquals(false, updateReply(engine::startUpdate).getBoolean("flexibleAllowed"));
+            assertTrue("An immediate-only offer must not open either update flow",
+                !fake.isImmediateFlowVisible() && !fake.isConfirmationDialogVisible());
+
+            fake.setUpdateAvailable(BuildConfig.VERSION_CODE + 1, AppUpdateType.FLEXIBLE);
+            JSObject available = updateReply(engine::check);
+            assertEquals("available", available.getString("state"));
+            assertTrue(available.getBoolean("flexibleAllowed"));
+            assertTrue("Checking must not request consent", !fake.isConfirmationDialogVisible());
+            assertEquals("available", updateReply(engine::completeUpdate).getString("state"));
+            assertTrue("A premature completion call must not install", !fake.isInstallSplashScreenVisible());
+
+            CompletableFuture<JSObject> cancelled = new CompletableFuture<>();
+            engine.startUpdate(cancelled::complete); instrumentation.waitForIdleSync();
+            assertTrue("Explicit start must request Play consent", fake.isConfirmationDialogVisible());
+            instrumentation.runOnMainSync(() -> {
+                fake.userRejectsUpdate(); consent.get().setResult(android.app.Activity.RESULT_CANCELED);
+            });
+            JSObject declined = cancelled.get(5, TimeUnit.SECONDS);
+            assertEquals("available", declined.getString("state"));
+            assertTrue(declined.getBoolean("cancelled"));
+            assertTrue(!fake.isInstallSplashScreenVisible());
+
+            CompletableFuture<JSObject> accepted = new CompletableFuture<>();
+            engine.startUpdate(accepted::complete); instrumentation.waitForIdleSync();
+            assertTrue("Retry must use fresh Play update information", fake.isConfirmationDialogVisible());
+            instrumentation.runOnMainSync(() -> {
+                fake.userAcceptsUpdate(); consent.get().setResult(android.app.Activity.RESULT_OK);
+            });
+            assertEquals("downloading", accepted.get(5, TimeUnit.SECONDS).getString("state"));
+            assertEquals(Integer.valueOf(AppUpdateType.FLEXIBLE), fake.getTypeForUpdateInProgress());
+
+            // The SDK fake itself exposes FAILED alongside UPDATE_AVAILABLE during
+            // this callback. That undefined info status must not hide a retry offer.
+            AtomicReference<com.google.android.play.core.appupdate.AppUpdateInfo> failedInfo = new AtomicReference<>();
+            com.google.android.play.core.install.InstallStateUpdatedListener capture = value -> {
+                if (value.installStatus() == com.google.android.play.core.install.model.InstallStatus.FAILED)
+                    failedInfo.set(fake.getAppUpdateInfo().getResult());
+            };
+            instrumentation.runOnMainSync(() -> {
+                fake.registerListener(capture); fake.downloadFails(); fake.unregisterListener(capture);
+                fake.replyOnce = failedInfo.get();
+            });
+            assertEquals(com.google.android.play.core.install.model.UpdateAvailability.UPDATE_AVAILABLE,
+                failedInfo.get().updateAvailability());
+            assertEquals(com.google.android.play.core.install.model.InstallStatus.FAILED, failedInfo.get().installStatus());
+            assertEquals("An undefined old install status must not replace an available offer",
+                "available", updateReply(engine::check).getString("state"));
+            CompletableFuture<JSObject> retried = new CompletableFuture<>();
+            engine.startUpdate(retried::complete); instrumentation.waitForIdleSync();
+            instrumentation.runOnMainSync(() -> {
+                fake.userAcceptsUpdate(); consent.get().setResult(android.app.Activity.RESULT_OK);
+            });
+            assertEquals("downloading", retried.get(5, TimeUnit.SECONDS).getString("state"));
+            instrumentation.runOnMainSync(() -> {
+                fake.downloadStarts(); fake.setTotalBytesToDownload(1000); fake.setBytesDownloaded(400);
+            });
+            instrumentation.waitForIdleSync();
+            assertEquals("downloading", observed.get().getString("state"));
+            assertEquals(400L, observed.get().getLong("bytesDownloaded"));
+            assertEquals(1000L, observed.get().getLong("totalBytes"));
+            engine.close(); instrumentation.waitForIdleSync();
+            ViralQuizUpdatesEngine resumed = new ViralQuizUpdatesEngine(fake, () -> activity,
+                activity.getPackageName(), BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE, observed::set);
+            try {
+                // A fresh bridge has no target version. Hold the SDK's real DOWNLOADING
+                // response while its listener advances to DOWNLOADED, then release it.
+                instrumentation.runOnMainSync(() -> fake.holdNext = true);
+                CompletableFuture<JSObject> recovered = new CompletableFuture<>();
+                resumed.check(recovered::complete); instrumentation.waitForIdleSync();
+                assertEquals(com.google.android.play.core.install.model.UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS,
+                    fake.held.updateAvailability());
+                assertEquals(com.google.android.play.core.install.model.InstallStatus.DOWNLOADING, fake.held.installStatus());
+                instrumentation.runOnMainSync(fake::downloadCompletes); instrumentation.waitForIdleSync();
+                assertEquals("downloaded", observed.get().getString("state"));
+                assertTrue("The new bridge has not yet received version metadata", !observed.get().has("latestBuild"));
+                instrumentation.runOnMainSync(() -> fake.waiting.setResult(fake.held));
+                JSObject restored = recovered.get(5, TimeUnit.SECONDS);
+                assertEquals("Late info must not roll the newer listener state back", "downloaded", restored.getString("state"));
+                assertEquals(BuildConfig.VERSION_CODE + 1, restored.getInt("latestBuild"));
+                assertEquals("The repaired event must also be usable by the JS listener",
+                    BuildConfig.VERSION_CODE + 1, observed.get().getInt("latestBuild"));
+                assertTrue("Old download byte counters must not overwrite the finished download", !restored.has("bytesDownloaded"));
+                assertEquals("downloaded", updateReply(resumed::check).getString("state"));
+                assertTrue("Downloaded events and checks must never install", !fake.isInstallSplashScreenVisible());
+                assertEquals("installing", updateReply(resumed::completeUpdate).getString("state"));
+                assertTrue("Only the explicit completion call may install", fake.isInstallSplashScreenVisible());
+                assertTrue(!fake.isImmediateFlowVisible());
+                JSObject lastEvent = observed.get();
+                resumed.close(); instrumentation.waitForIdleSync();
+                instrumentation.runOnMainSync(fake::installCompletes); instrumentation.waitForIdleSync();
+                assertTrue("A destroyed bridge must stop emitting installer events", observed.get() == lastEvent);
+            } finally { resumed.close(); instrumentation.waitForIdleSync(); }
+        } finally { engine.close(); instrumentation.waitForIdleSync(); }
     }
 
     @Test public void freshLaunchFollowsSystemAndManualChoiceSurvivesNewActivity() throws Exception {
@@ -622,6 +765,26 @@ public class ViralQuizSmokeTest {
             openPage("member-login.html", "zh-CN", "!!document.querySelector('#login-age-band') && document.querySelector('#login-age-band').getClientRects().length>0");
             inspectNativeSelectPopup("#login-age-band", "native-age-popup-light-zh-CN.png", cases);
             assertEquals("true", evaluate("VQNative.session()===null && document.querySelector('#email').value==='' && document.querySelector('#login-age-band').value===''") );
+            // Inspect the real packaged preference controls in a signed-out
+            // presentation fixture. Moving them out of the disabled account
+            // fieldset exposes only their menus; no account, save or API call is made.
+            report.put("preferenceControls", "signed-out presentation fixture; no account save");
+            openPage("member-login.html", "en", "!!document.querySelector('#preferred-minutes')");
+            evaluate("(function(){var host=document.createElement('section');host.className='native-card';host.dataset.uiFixture='select-theme';" +
+                "['preferred-difficulty','preferred-minutes','profile-age-band'].forEach(function(id){var field=document.getElementById(id);host.append(field);});" +
+                "document.querySelector('main').append(host);return true;})()");
+            inspectNativeSelectPopup("#preferred-difficulty", "native-difficulty-popup-light-en-presentation.png", cases);
+            inspectNativeSelectPopup("#preferred-minutes", "native-duration-popup-light-en-presentation.png", cases);
+            inspectNativeSelectPopup("#profile-age-band", "native-profile-age-popup-light-en-presentation.png", cases);
+            assertEquals("true", evaluate("VQNative.session()===null && document.querySelector('#email').value===''") );
+            openPage("contact.html", "zh-CN", "!!window.VQQuestionFeedback && !!document.querySelector('#contact-form')");
+            // The shared question/contact form uses one topic selector. Open
+            // its real dialog with an explicit UI-only reference; never submit.
+            report.put("feedbackControl", "presentation fixture; no feedback submitted");
+            evaluate("VQQuestionFeedback.open({questionRef:'ui:select-theme',mode:'logic',locale:'zh-CN'});true");
+            inspectNativeSelectPopup(".vq-feedback-dialog select[name=topic]", "native-feedback-topic-popup-light-zh-CN-presentation.png", cases);
+            tapVisible(".vq-feedback-close");
+            assertEventually("!document.querySelector('.vq-feedback-dialog') && VQNative.session()===null");
             assertEquals(originalFontScale, Resources.getSystem().getConfiguration().fontScale, 0f);
             report.put("passed", true);
         } finally {
