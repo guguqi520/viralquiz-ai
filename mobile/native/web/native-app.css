@@ -220,3 +220,11 @@ body.native-shell.native-member{background:radial-gradient(ellipse at 80% 0,#1c3
 .native-shell #native-member-heading{font-size:22px}
 .native-shell .premium-intro .challenge-info,.native-shell #courses>.game-section-title{display:none}
 @media(max-width:360px){.native-shell .native-featured-games .tile>b{font-size:15px}.native-shell .native-featured-games .tile-subtitle{font-size:12px}.native-shell .native-daily-kicker{letter-spacing:.04em}}
+
+/* Give long translated titles the full card width on small phones. Keeping the
+   illustration in its own row also preserves readable text at 200% text zoom. */
+@media(max-width:360px){
+ .native-shell:not(.native-member) .native-daily-top{grid-template-columns:minmax(0,1fr)}
+ .native-shell:not(.native-member)[data-native-page="home"] .lobby-hero .hero-art{width:100%;height:96px}
+ .native-shell:not(.native-member) .native-daily-note{max-width:none}
+}

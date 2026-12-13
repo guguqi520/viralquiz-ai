@@ -284,6 +284,12 @@ public class ViralQuizSmokeTest {
             "var nodes=['#hero-title','.native-daily-note','#hero-daily-play'].map(function(selector){return document.querySelector(selector).getBoundingClientRect();});" +
             "return nodes.every(function(r){return r.left>=hero.left+16 && r.right<=hero.right-16;}) && " +
             "nodes[0].top>=hero.top+16 && nodes[2].bottom<=hero.bottom-16;})()"));
+        assertEquals("Narrow phones must give translated daily copy its own full-width row", "true", evaluate("(function(){" +
+            "if(document.documentElement.clientWidth>360 || document.body.classList.contains('native-member'))return true;" +
+            "var top=document.querySelector('.native-daily-top').getBoundingClientRect()," +
+            "copy=document.querySelector('.lobby-hero .hero-copy').getBoundingClientRect()," +
+            "art=document.querySelector('.lobby-hero .hero-art').getBoundingClientRect();" +
+            "return copy.width>=top.width-42 && art.top>=copy.bottom-1;})()"));
     }
 
     private void assertHomeArtworkAndGameCards() throws Exception {
