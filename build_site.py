@@ -39,6 +39,8 @@ VERIFY_FILES.update({'training.css', 'training.js', 'training-api.js', 'training
                      'training-content.js', 'premium-learning-copy.js'})
 VERIFY_FILES.update({'premium-value-copy.js', 'premium-value.css'})
 VERIFY_FILES.update({'community.html', 'community.js', 'community-copy.js', 'community.css'})
+VERIFY_FILES.add('feedback-inbox.js')
+VERIFY_FILES.update({'question-feedback.js', 'question-feedback-copy.js', 'question-feedback.css', 'contact.js', 'contact.css'})
 
 
 def digest(data: bytes) -> str:
