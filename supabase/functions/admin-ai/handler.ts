@@ -29,6 +29,8 @@ const MAX_MESSAGE_BYTES = 4000;
 const MAX_PROMPT_BYTES = 8700;
 const MAX_OUTPUT_TOKENS = 2048;
 const TOKEN_RESERVATION = 12000;
+const DAILY_REQUEST_LIMIT = 20;
+const DAILY_TOKEN_LIMIT = 250000;
 const INPUT_TOKEN_UPPER_BOUND = MAX_PROMPT_BYTES + 1024;
 const encoder = new TextEncoder();
 export const DEFAULT_MODEL = "gpt-6-luna";
@@ -66,24 +68,57 @@ export function redactSensitiveText(text: string): string {
     .replace(/\bBearer\s+[A-Za-z0-9._~+/=-]{12,}/gi, "[token omitted]")
     .replace(/\b[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}\b/gi, "[identifier omitted]");
 }
-export type ChatRequest = { action: "chat"; requestId: string; threadId: string | null; message: string; days: number; locale: string };
+export type ChatRequest = { action: "chat"; requestId: string; threadId: string | null; message: string; days: number; locale: string; platform: string; environment: string };
 export function validateChatRequest(raw: unknown): ChatRequest | null {
-  if (!shape(raw) || !keys(raw, ["action", "request_id", "thread_id", "message", "days", "locale"]) || raw.action !== "chat" ||
+  if (!shape(raw) || !keys(raw, ["action", "request_id", "thread_id", "message", "days", "locale", "platform", "environment"]) || raw.action !== "chat" ||
     typeof raw.request_id !== "string" || !UUID.test(raw.request_id) ||
     (raw.thread_id !== null && raw.thread_id !== undefined && (typeof raw.thread_id !== "string" || !UUID.test(raw.thread_id))) ||
     typeof raw.message !== "string" || !raw.message.trim() || byteLength(raw.message) > MAX_MESSAGE_BYTES ||
     /[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/.test(raw.message) || /[\uD800-\uDFFF]/u.test(raw.message) ||
     (raw.days !== undefined && ![7, 30, 90].includes(Number(raw.days))) ||
     (raw.days !== undefined && typeof raw.days !== "number") ||
-    (raw.locale !== undefined && !["en", "zh-CN"].includes(String(raw.locale)))) return null;
+    (raw.locale !== undefined && !["en", "zh-CN"].includes(String(raw.locale))) ||
+    (raw.platform !== undefined && (typeof raw.platform !== "string" || !["all", "web", "android", "ios"].includes(raw.platform))) ||
+    (raw.environment !== undefined && (typeof raw.environment !== "string" || !["live", "test", "all"].includes(raw.environment)))) return null;
   return { action: "chat", requestId: raw.request_id.toLowerCase(), threadId: typeof raw.thread_id === "string" ? raw.thread_id.toLowerCase() : null,
-    message: raw.message.trim(), days: Number(raw.days ?? 30), locale: String(raw.locale ?? "zh-CN") };
+    message: raw.message.trim(), days: Number(raw.days ?? 30), locale: String(raw.locale ?? "zh-CN"),
+    platform: String(raw.platform ?? "all"), environment: String(raw.environment ?? "live") };
 }
 function finiteOrNull(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) && Math.abs(value) < 1e15 ? value : null;
 }
 function safeLabel(value: unknown, length = 50): string | null {
   return typeof value === "string" ? clipBytes(redactSensitiveText(value), length) : null;
+}
+function safeTimestamp(value: unknown): string | null {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}T[0-9:.]+(?:Z|[+-]\d{2}:\d{2})$/.test(value) || !Number.isFinite(Date.parse(value))) return null;
+  return new Date(value).toISOString();
+}
+function applicationLimits(): Shape {
+  const reset = new Date();
+  reset.setUTCHours(24, 0, 0, 0);
+  return { message_bytes: MAX_MESSAGE_BYTES, output_tokens: MAX_OUTPUT_TOKENS,
+    max_requests: DAILY_REQUEST_LIMIT, daily_tokens: DAILY_TOKEN_LIMIT, reset_at: reset.toISOString() };
+}
+/** Expose only numeric quota counters and bounded duration strings, never arbitrary headers. */
+function providerLimits(headers: Headers): Shape | null {
+  const result: Shape = {};
+  for (const [field, header] of Object.entries({
+    limit_requests: "x-ratelimit-limit-requests", remaining_requests: "x-ratelimit-remaining-requests",
+    limit_tokens: "x-ratelimit-limit-tokens", remaining_tokens: "x-ratelimit-remaining-tokens",
+    limit_project_tokens: "x-ratelimit-limit-project-tokens", remaining_project_tokens: "x-ratelimit-remaining-project-tokens",
+  })) {
+    const value = headers.get(header);
+    if (value !== null && /^\d{1,15}$/.test(value) && Number.isSafeInteger(Number(value))) result[field] = Number(value);
+  }
+  for (const [field, header] of Object.entries({ reset_requests: "x-ratelimit-reset-requests",
+    reset_tokens: "x-ratelimit-reset-tokens", reset_project_tokens: "x-ratelimit-reset-project-tokens" })) {
+    const value = headers.get(header);
+    if (value !== null && value.length <= 60 && /^(?:\d+(?:\.\d+)?(?:ms|s|m|h|d))+$/.test(value)) result[field] = value;
+  }
+  const retry = headers.get("retry-after");
+  if (retry !== null && /^\d{1,5}$/.test(retry) && Number(retry) <= 86400) result.retry_after_seconds = Number(retry);
+  return Object.keys(result).length ? result : null;
 }
 function metrics(raw: unknown, fields: readonly string[]): Shape {
   const output: Shape = {};
@@ -140,7 +175,8 @@ function boundedSnapshot(raw: unknown, maxBytes: number): string {
   delete context.purchases;
   delete context.operations;
   if (byteLength(JSON.stringify(context)) <= maxBytes) return JSON.stringify(context);
-  return JSON.stringify({ generated_at: context.generated_at, days: context.days, kpis: context.kpis, context_truncated: true });
+  return JSON.stringify({ generated_at: context.generated_at, days: context.days, filters: context.filters,
+    kpis: context.kpis, coverage: context.coverage, context_truncated: true });
 }
 /** Prioritize the entire current question, a compact real snapshot, then notes/history. */
 export function buildOpenAiInput(reservation: Shape, request: ChatRequest): Array<{ role: string; content: string }> {
@@ -202,13 +238,19 @@ function gatewayFailure(origin: string, data: Shape): Response {
     ai_daily_limit: 429, rate_limited: 429, ai_budget_exceeded: 429 };
   return failure(origin, status[error] ?? 503, error in status ? error : "service_unavailable");
 }
-function successMessage(origin: string, data: Shape, replayed: boolean, cost: number | null): Response {
+const OUTPUT_LIMIT_NOTICE = {
+  "zh-CN": "【长度提示】本次回答达到单次长度上限，以上内容尚未完整。你可以继续追问“请继续”，下一次回答会计入每日次数和额度。",
+  en: "[Length limit] This answer reached the per-response limit and is incomplete. Ask to continue if needed; the next response counts toward the daily request and budget limits.",
+};
+function successMessage(origin: string, data: Shape, replayed: boolean, cost: number | null, rateLimits: Shape | null = null): Response {
   if (typeof data.thread_id !== "string" || !UUID.test(data.thread_id) || typeof data.request_id !== "string" || !UUID.test(data.request_id) ||
     typeof data.response_text !== "string" || !data.response_text || byteLength(data.response_text) > 24000) return failure(origin, 503, "ai_response_unavailable");
-  return reply(origin, 200, { ok: true, thread_id: data.thread_id, request_id: data.request_id, replayed,
+  const truncated = data.truncated === true || Object.values(OUTPUT_LIMIT_NOTICE).some((notice) => String(data.response_text).endsWith(notice));
+  return reply(origin, 200, { ok: true, thread_id: data.thread_id, request_id: data.request_id, replayed, truncated,
     message: { role: "assistant", content: redactSensitiveText(data.response_text) }, model: safeLabel(data.model, 80),
     usage: { input_tokens: finiteOrNull(data.input_tokens), output_tokens: finiteOrNull(data.output_tokens), estimated_cost_usd: cost,
-      cost_basis: "conservative_token_estimate", billing_amount_confirmed: false }, advice_only: true });
+      cost_basis: "conservative_token_estimate", billing_amount_confirmed: false }, advice_only: true,
+    connection_verified: !replayed, provider_limits: rateLimits, limits: applicationLimits() });
 }
 export async function handleAdminAi(req: Request, deps: AiDependencies): Promise<Response> {
   const origin = req.headers.get("origin") ?? "";
@@ -232,29 +274,33 @@ export async function handleAdminAi(req: Request, deps: AiDependencies): Promise
   if (!user || !UUID.test(user.id) || user.role !== "authenticated" || user.is_anonymous !== false || !user.email_confirmed_at) return failure(origin, 401, "verified_email_required");
   if (user.app_metadata?.analytics_admin !== true) return failure(origin, 403, "admin_required");
   const config = deps.config;
+  const reservationUsd = Math.ceil((INPUT_TOKEN_UPPER_BOUND * config.inputUpperUsdPerMillion + MAX_OUTPUT_TOKENS * config.outputUsdPerMillion) / 1000) / 1000;
   const configurationValid = /^gpt-[a-zA-Z0-9.-]{1,70}$/.test(config.model) && Number.isFinite(config.dailyBudgetUsd) && config.dailyBudgetUsd > 0 && config.dailyBudgetUsd <= 0.10 &&
     Number.isFinite(config.inputUpperUsdPerMillion) && config.inputUpperUsdPerMillion > 0 && Number.isFinite(config.outputUsdPerMillion) && config.outputUsdPerMillion > 0;
+  const affordable = configurationValid && reservationUsd > 0 && reservationUsd <= 0.03 && reservationUsd <= config.dailyBudgetUsd;
   if (parsed.action === "status") {
     let status: Shape;
     try { status = await deps.executeRpc(user.id, "chat_status", {}); }
     catch { return failure(origin, 503, "service_unavailable"); }
     if (status.ok !== true) return gatewayFailure(origin, status);
     const usage = metrics(status.day_usage, ["requests", "reserved_usd", "charged_usd", "reserved_tokens", "used_tokens"]);
-    return reply(origin, 200, { ok: true, configured: Boolean(config.apiKey.trim()) && configurationValid, connection_verified: false,
+    const completedAt = shape(status.last_success) ? safeTimestamp(status.last_success.completed_at) : null;
+    const lastSuccess = completedAt && shape(status.last_success) && typeof status.last_success.model === "string" && /^gpt-[a-zA-Z0-9.-]{1,70}$/.test(status.last_success.model)
+      ? { completed_at: completedAt, model: status.last_success.model } : null;
+    return reply(origin, 200, { ok: true, configured: Boolean(config.apiKey.trim()) && affordable, connection_verified: false,
       model: safeLabel(config.model, 80), daily_limit_usd: configurationValid ? config.dailyBudgetUsd : null,
+      limits: applicationLimits(), last_success: lastSuccess,
       usage: { requests: usage.requests ?? 0, reserved_usd: usage.reserved_usd ?? 0, estimated_used_usd: usage.charged_usd ?? 0,
         reserved_tokens: usage.reserved_tokens ?? 0, used_tokens: usage.used_tokens ?? 0 }, advice_only: true, billing_separate: true });
   }
   const request = parsed;
   if (!config.apiKey.trim()) return failure(origin, 503, "ai_not_configured");
-  if (!configurationValid) return failure(origin, 503, "ai_budget_not_configured");
-  const reservationUsd = Math.ceil((INPUT_TOKEN_UPPER_BOUND * config.inputUpperUsdPerMillion + MAX_OUTPUT_TOKENS * config.outputUsdPerMillion) / 1000) / 1000;
-  if (reservationUsd > 0.03 || reservationUsd > config.dailyBudgetUsd) return failure(origin, 503, "ai_budget_not_configured");
+  if (!affordable) return failure(origin, 503, "ai_budget_not_configured");
   let reservation: Shape;
   try {
     reservation = await deps.executeRpc(user.id, "chat_reserve", { ...(request.threadId ? { thread_id: request.threadId } : {}),
       message: request.message, request_id: request.requestId, reservation_tokens: TOKEN_RESERVATION, reservation_usd: reservationUsd,
-      daily_budget_usd: config.dailyBudgetUsd, model: config.model, days: request.days });
+      daily_budget_usd: config.dailyBudgetUsd, model: config.model, days: request.days, platform: request.platform, environment: request.environment });
   } catch { return failure(origin, 503, "service_unavailable"); }
   if (reservation.ok !== true) return gatewayFailure(origin, reservation);
   if (reservation.replayed === true) return successMessage(origin, reservation, true, finiteOrNull(reservation.actual_cost_usd));
@@ -269,21 +315,30 @@ export async function handleAdminAi(req: Request, deps: AiDependencies): Promise
   let provider: Response;
   try {
     provider = await deps.fetchImpl("https://api.openai.com/v1/responses", { method: "POST", redirect: "error", cache: "no-store", signal: AbortSignal.timeout(45000),
-      headers: { Authorization: "Bearer " + config.apiKey, "Content-Type": "application/json", Accept: "application/json" },
+      headers: { Authorization: "Bearer " + config.apiKey.trim(), "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({ model: config.model, store: false, input, max_output_tokens: MAX_OUTPUT_TOKENS, service_tier: "default",
         ...(config.model.startsWith("gpt-6") ? { reasoning: { effort: "low" } } : {}) }) });
   } catch { await failReservation("provider_unavailable", true); return failure(origin, 503, "ai_provider_unavailable"); }
+  const rateLimits = providerLimits(provider.headers);
   if (!provider.ok) {
-    // Never persist or echo vendor bodies, credentials, raw errors or request details.
-    await provider.body?.cancel();
-    const error = provider.status === 429 ? "ai_provider_rate_limited" : [400, 401, 403, 404].includes(provider.status) ? "ai_provider_configuration" : "ai_provider_unavailable";
+    // Read a small bounded body only to classify one allowlisted error code.
+    // Vendor bodies, credentials, messages and request details are never persisted or returned.
+    let quotaExhausted = false;
+    if (provider.status === 429) {
+      try {
+        const detail = await boundedJson(provider.body, 8192);
+        quotaExhausted = shape(detail) && shape(detail.error) && detail.error.code === "insufficient_quota";
+      } catch { /* Unknown 429 remains a temporary-rate-limit classification. */ }
+    } else await provider.body?.cancel();
+    const error = quotaExhausted ? "ai_provider_quota" : provider.status === 429 ? "ai_provider_rate_limited" : [400, 401, 403, 404].includes(provider.status) ? "ai_provider_configuration" : "ai_provider_unavailable";
     await failReservation(error, provider.status >= 500);
-    return failure(origin, provider.status === 429 ? 429 : 503, error);
+    return reply(origin, provider.status === 429 && !quotaExhausted ? 429 : 503, { ok: false, error, provider_limits: rateLimits });
   }
   let output: unknown;
   try { output = await boundedJson(provider.body, 65536); }
   catch { await failReservation("invalid_provider_response", true); return failure(origin, 503, "ai_response_unavailable"); }
-  if (!shape(output) || output.status !== "completed" || !shape(output.usage) || !integer(output.usage.input_tokens, 0, INPUT_TOKEN_UPPER_BOUND) ||
+  const truncated = shape(output) && output.status === "incomplete" && shape(output.incomplete_details) && output.incomplete_details.reason === "max_output_tokens";
+  if (!shape(output) || (output.status !== "completed" && !truncated) || !shape(output.usage) || !integer(output.usage.input_tokens, 0, INPUT_TOKEN_UPPER_BOUND) ||
     !integer(output.usage.output_tokens, 0, MAX_OUTPUT_TOKENS) || !Array.isArray(output.output) || output.output.length > 20) {
     await failReservation("invalid_provider_response", true); return failure(origin, 503, "ai_response_unavailable");
   }
@@ -292,8 +347,10 @@ export async function handleAdminAi(req: Request, deps: AiDependencies): Promise
     if (!shape(item) || item.type !== "message" || item.role !== "assistant" || !Array.isArray(item.content)) continue;
     for (const part of item.content.slice(0, 20)) if (shape(part) && part.type === "output_text" && typeof part.text === "string") parts.push(part.text);
   }
-  const responseText = redactSensitiveText(parts.join("\n").trim());
-  if (!responseText || byteLength(responseText) > 24000) { await failReservation("empty_provider_response", true); return failure(origin, 503, "ai_response_unavailable"); }
+  let responseText = redactSensitiveText(parts.join("\n").trim());
+  if (!responseText) { await failReservation(truncated ? "ai_output_limit" : "empty_provider_response", true); return failure(origin, 503, truncated ? "ai_output_limit" : "ai_response_unavailable"); }
+  if (truncated) responseText += "\n\n" + OUTPUT_LIMIT_NOTICE[request.locale === "en" ? "en" : "zh-CN"];
+  if (byteLength(responseText) > 24000) { await failReservation("invalid_provider_response", true); return failure(origin, 503, "ai_response_unavailable"); }
   const estimatedCost = Number(((output.usage.input_tokens * config.inputUpperUsdPerMillion + output.usage.output_tokens * config.outputUsdPerMillion) / 1000000).toFixed(8));
   let committed: Shape;
   try {
@@ -302,5 +359,5 @@ export async function handleAdminAi(req: Request, deps: AiDependencies): Promise
   } catch { return failure(origin, 503, "ai_result_pending"); }
   if (committed.ok !== true) return failure(origin, 503, "ai_result_pending");
   return successMessage(origin, { thread_id: reservation.thread_id, request_id: request.requestId, response_text: responseText,
-    input_tokens: output.usage.input_tokens, output_tokens: output.usage.output_tokens, model: config.model }, false, estimatedCost);
+    input_tokens: output.usage.input_tokens, output_tokens: output.usage.output_tokens, model: config.model, truncated }, false, estimatedCost, rateLimits);
 }

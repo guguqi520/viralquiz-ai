@@ -41,6 +41,7 @@ insert into admin_analytics.traffic(event_id,session_id,page,platform,language,d
 ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb3','index.html','android','en','mobile','direct'),
 ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb2','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb4','index.html','ios','en','mobile','direct');
 \ir ../migrations/20261213113115_admin_web_traffic_scope_v1.sql
+\ir ../migrations/20261213122500_admin_ai_limits_v1.sql
 
 -- Canonical entitlement boundaries are separate from raw paid-period counting.
 create table fixture_entitlements(user_id uuid,provider text,active boolean);
@@ -137,6 +138,41 @@ select fixture.assert(public.vq_admin_analytics_gateway_v1('44444444-4444-4444-8
 select fixture.assert(public.vq_admin_analytics_gateway_v1('33333333-3333-4333-8333-333333333333','chat_commit','{"request_id":"cccccccc-cccc-4ccc-8ccc-ccccccccccc1","response_text":"One real player.","input_tokens":100,"output_tokens":20,"actual_cost_usd":0.000035,"model":"fixture"}')->>'ok'='true','chat settles and persists');
 select fixture.assert(public.vq_admin_analytics_gateway_v1('33333333-3333-4333-8333-333333333333','chat_reserve','{"request_id":"cccccccc-cccc-4ccc-8ccc-ccccccccccc1","message":"Explain activity","model":"fixture","reservation_usd":0.004,"reservation_tokens":12000}')->>'replayed'='true','completed idempotency reply available');
 select fixture.assert((select count(*)=2 from admin_analytics.messages where thread_id=(select thread_id from admin_analytics.ai_requests where id='cccccccc-cccc-4ccc-8ccc-ccccccccccc1')),'only one user and one assistant message');
+select fixture.assert(public.vq_admin_analytics_gateway_v1('33333333-3333-4333-8333-333333333333','chat_status','{}')#>>'{last_success,model}'='fixture','owner can see last successful model');
+select fixture.assert(public.vq_admin_analytics_gateway_v1('33333333-3333-4333-8333-333333333333','chat_status','{}')#>>'{last_success,completed_at}' is not null,'last success has settlement timestamp');
+select fixture.assert(public.vq_admin_analytics_gateway_v1('44444444-4444-4444-8444-444444444444','chat_status','{}')->'last_success'='null'::jsonb,'connection history is private to owner');
+do $$declare p jsonb;r jsonb;begin
+ p:='{"request_id":"cccccccc-cccc-4ccc-8ccc-ccccccccccc3","message":"Explain Android test orders","model":"fixture","reservation_usd":0.004,"reservation_tokens":12000,"days":7,"platform":"android","environment":"test"}';
+ r:=public.vq_admin_analytics_gateway_v1('33333333-3333-4333-8333-333333333333','chat_reserve',p);
+ perform fixture.assert(r->>'ok'='true','filtered chat accepted');
+ perform fixture.assert(r#>>'{dashboard,days}'='7' and r#>>'{dashboard,filters,platform}'='android' and r#>>'{dashboard,filters,environment}'='test','AI receives selected days platform and environment');
+ perform fixture.assert(r#>>'{dashboard,kpis,paid_orders}'='1' and r#>'{dashboard,kpis,page_views}'='null'::jsonb,'AI uses filtered test order metrics and missing native traffic');
+ perform fixture.assert(public.vq_admin_analytics_gateway_v1('33333333-3333-4333-8333-333333333333','chat_reserve',jsonb_set(p,'{environment}','"live"'))->>'error'='request_conflict','same request cannot replay a different data scope');
+ perform fixture.assert(public.vq_admin_analytics_gateway_v1('33333333-3333-4333-8333-333333333333','chat_reserve',jsonb_set(p,'{days}','30'))->>'error'='request_conflict','same request cannot replay a different report range');
+ perform fixture.assert(public.vq_admin_analytics_gateway_v1('33333333-3333-4333-8333-333333333333','chat_reserve',jsonb_set(p,'{platform}','"unknown"'))->>'error'='invalid_request','invalid AI platform rejected before booking');
+ perform fixture.assert(public.vq_admin_analytics_gateway_v1('33333333-3333-4333-8333-333333333333','chat_reserve',jsonb_set(p,'{environment}','null'))->>'error'='invalid_request','explicit null environment rejected');
+ perform fixture.assert(public.vq_admin_analytics_gateway_v1('33333333-3333-4333-8333-333333333333','chat_reserve',jsonb_set(p,'{platform}','3'))->>'error'='invalid_request','nonstring platform rejected');
+ perform fixture.assert((select request_day=(created_at at time zone 'UTC')::date from admin_analytics.ai_requests where id=(p->>'request_id')::uuid),'reservation booked to its UTC budget day');
+ perform public.vq_admin_analytics_gateway_v1('33333333-3333-4333-8333-333333333333','chat_fail',jsonb_build_object('request_id',p->>'request_id','error_code','fixture_complete','charge_reserved',false));
+end$$;
+-- Preserve retries for the successful request created before this migration.
+update admin_analytics.ai_requests set message_hash=md5('Explain activity') where id='cccccccc-cccc-4ccc-8ccc-ccccccccccc1';
+select fixture.assert(public.vq_admin_analytics_gateway_v1('33333333-3333-4333-8333-333333333333','chat_reserve','{"request_id":"cccccccc-cccc-4ccc-8ccc-ccccccccccc1","message":"Explain activity","model":"fixture","reservation_usd":0.004,"reservation_tokens":12000}')->>'replayed'='true','legacy default-scope replay preserved');
+select fixture.assert(public.vq_admin_analytics_gateway_v1('33333333-3333-4333-8333-333333333333','chat_reserve','{"request_id":"cccccccc-cccc-4ccc-8ccc-ccccccccccc1","message":"Explain activity","model":"fixture","reservation_usd":0.004,"reservation_tokens":12000,"platform":"android"}')->>'error'='request_conflict','legacy call cannot claim a newly selected scope');
+-- Deterministic midnight regression uses an instrumented copy only in this disposable fixture.
+-- It seeds the new day at its cap and simulates acquiring the budget lock after midnight.
+do $$declare body text;begin
+ body:=pg_get_functiondef('public.vq_admin_analytics_gateway_v1(uuid,text,jsonb)'::regprocedure);
+ body:=replace(body,'public.vq_admin_analytics_gateway_v1(','fixture.midnight_gateway(');
+ body:=replace(body,'v_now timestamptz:=clock_timestamp();','v_now timestamptz:=''2030-01-01T23:59:59Z''::timestamptz;');
+ body:=replace(body,'v_now:=clock_timestamp();','v_now:=''2030-01-02T00:00:01Z''::timestamptz;');
+ execute body;
+end$$;
+insert into admin_analytics.ai_requests(id,owner_id,thread_id,request_day,state,message_hash,model,reserved_usd,charged_usd,reserved_tokens)
+select 'cccccccc-cccc-4ccc-8ccc-ccccccccccc4',owner_id,thread_id,'2030-01-02','failed','fixture-midnight','fixture',0.004,0.10,12000
+from admin_analytics.ai_requests where id='cccccccc-cccc-4ccc-8ccc-ccccccccccc1';
+select fixture.assert(fixture.midnight_gateway('33333333-3333-4333-8333-333333333333','chat_reserve','{"request_id":"cccccccc-cccc-4ccc-8ccc-ccccccccccc5","message":"After midnight","model":"fixture","reservation_usd":0.004,"reservation_tokens":12000}')->>'error'='daily_budget_reached','post-lock UTC day cap is enforced across midnight');
+select fixture.assert(not exists(select 1 from admin_analytics.ai_requests where id='cccccccc-cccc-4ccc-8ccc-ccccccccccc5'),'midnight rejection books no request');
 update admin_analytics.ai_requests set charged_usd=0.099 where id='cccccccc-cccc-4ccc-8ccc-ccccccccccc1';
 select fixture.assert(public.vq_admin_analytics_gateway_v1('44444444-4444-4444-8444-444444444444','chat_reserve','{"request_id":"cccccccc-cccc-4ccc-8ccc-ccccccccccc2","message":"Spend again","model":"fixture","reservation_usd":0.004,"reservation_tokens":12000}')->>'error'='daily_budget_reached','budget global across owners');
 update auth.users set raw_app_meta_data='{}' where id='33333333-3333-4333-8333-333333333333';

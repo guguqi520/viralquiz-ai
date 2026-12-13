@@ -16,26 +16,41 @@ automation-test origins cannot invoke the private AI endpoint.
 // -> {ok:true,configured:false,connection_verified:false,model:"gpt-6-luna",
 //     daily_limit_usd:0.10,usage:{requests:0,reserved_usd:0,
 //       estimated_used_usd:0,reserved_tokens:0,used_tokens:0},
+//     limits:{message_bytes:4000,output_tokens:2048,max_requests:20,
+//       daily_tokens:250000,reset_at:"ISO UTC"},last_success:null,
 //     advice_only:true,billing_separate:true}
 
 {action:"chat",request_id:"UUID",thread_id:"UUID or omitted",
- message:"Question (at most 4000 UTF-8 bytes)",days:30,locale:"zh-CN"}
-// -> {ok:true,thread_id,request_id,replayed:false,
+ message:"Question (at most 4000 UTF-8 bytes)",days:30,locale:"zh-CN",
+ platform:"all",environment:"live"}
+// -> {ok:true,thread_id,request_id,replayed:false,truncated:false,
 //     message:{role:"assistant",content:"Answer"},model,
 //     usage:{input_tokens,output_tokens,estimated_cost_usd,
 //       cost_basis:"conservative_token_estimate",billing_amount_confirmed:false},
-//     advice_only:true}
+//     advice_only:true,connection_verified:true,provider_limits:null,limits:{...}}
 ```
 
 `days`: 7, 30 or 90. `locale`: `en` or `zh-CN`. Missing server key returns HTTP
 503 `ai_not_configured`; it never returns a fabricated answer. Status only reports
-configuration presence, not a successful live provider connection. Thread,
+configuration readiness, not a successful live provider connection. Historical
+`last_success:{completed_at,model}` is owner-scoped and cannot verify a rotated key.
+Platform is all/web/android/ios; environment is live/test/all. Omitted values
+default to all/live. Both filters and the date range follow the dashboard and
+are bound to new request IDs for idempotent replay. Thread,
 project-context and strategy-task CRUD live in `admin-analytics`.
 
 After a network error, retry the same `request_id`. The gateway replays a completed
 answer without another provider call. `request_in_progress` and `ai_result_pending`
 must not trigger an automatic new request ID. Unknown provider outcomes retain a
 conservative charge, avoiding free retries that could bypass budget controls.
+
+A provider answer stopped specifically at `max_output_tokens` retains readable
+text and a persisted incomplete-answer notice; its real token usage is settled.
+If no readable answer was produced, `ai_output_limit` explains the failure.
+`ai_provider_quota` identifies insufficient quota separately from temporary
+rate limiting and does not claim a timed retry will replenish it. Only validated
+numeric rate headers and bounded reset durations appear in `provider_limits`;
+these are short-term request limits, not billing balance.
 
 ## Runtime configuration
 

@@ -113,6 +113,31 @@ No strategy task mutates live prices, advertisements, payments, releases or play
 This is a persistent decision/action log. Existing ChatGPT conversations are not
 automatically synchronized; selected project notes can be imported as context.
 
+### AI connection, limits and data scope
+
+`admin-ai` status accepts `{action:"status"}` and returns configuration readiness,
+global daily usage, `limits:{message_bytes:4000,output_tokens:2048,max_requests:20,
+daily_tokens:250000,reset_at:"ISO"}`, and owner-scoped
+`last_success:{completed_at:"ISO",model:"gpt-6-luna"}|null`.
+Its `connection_verified:false` is deliberate: an earlier call cannot prove a
+subsequently rotated key. A successful new provider call returns true, while
+an idempotent stored replay returns false.
+
+Chat payload: `{action:"chat",request_id:"UUID",thread_id:null,message:"...",
+days:30,platform:"all",environment:"live",locale:"zh-CN"}`. Optional platform
+and environment default to all/live and use the dashboard's exact enums. The
+gateway binds new request IDs to the question and report scope as well as the
+existing owner/model/thread checks. Changing scope while retrying returns
+`request_conflict`; it does not make another paid request.
+
+Success includes `truncated`, `limits` and optional `provider_limits`. A provider
+response stopped by `max_output_tokens` can retain nonempty answer text with a
+persisted length notice. Invalid/unsafe incomplete outcomes are still rejected.
+`ai_output_limit` means no readable answer fit within the cap. `ai_provider_quota`
+means insufficient provider quota and has no timed-retry header; temporary
+throttling remains `ai_provider_rate_limited`. Only allowlisted numeric limits and
+bounded reset durations may be returned, never raw headers or provider errors.
+
 ## Traffic ingestion
 
 `{action:"traffic",event_id:"UUID",session_id:"UUID",page:"index.html",
