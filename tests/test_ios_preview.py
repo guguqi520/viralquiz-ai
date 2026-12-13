@@ -315,6 +315,7 @@ process.stdout.write(JSON.stringify(actual));
                 scripts.append(inspect.replace(r'\(page)', "index.html" if home else "plans.html")
                     .replace(r'\(locale)', locale).replace(r'\(home ? "true" : "false")', str(home).lower())
                     .replace(r'\(requireLocaleQuery ? "true" : "false")', str(query).lower())
+                    .replace(r'\(allowSystemBaseline ? "true" : "false")', "false")
                     .replace(r'\(expectedID)', "null")
                     .replace("__VQ_DOCUMENT_PROBE__", document_probe(source, DOCUMENT_A)))
         program = r'''
@@ -341,8 +342,13 @@ assert.equal(result.scroll_y,0);assert.ok(!('text' in result));
             scripts[str(home).lower()] = (script.replace(r'\(page)', "index.html" if home else "plans.html")
                 .replace(r'\(locale)', "en").replace(r'\(home ? "true" : "false")', str(home).lower())
                 .replace(r'\(requireLocaleQuery ? "true" : "false")', "true")
+                .replace(r'\(allowSystemBaseline ? "true" : "false")', "false")
                 .replace(r'\(expectedID)', json.dumps(DOCUMENT_A))
                 .replace("__VQ_DOCUMENT_PROBE__", document_probe(source, known=(DOCUMENT_A, DOCUMENT_B))))
+        scripts["ordinary_no_query"] = scripts["true"].replace("queryRequired=true", "queryRequired=false")
+        scripts["baseline"] = scripts["ordinary_no_query"].replace("systemBaseline=false&&", "systemBaseline=true&&")
+        self.assertEqual(source.count("allowSystemBaseline: true"), 1)
+        self.assertIn('allowSystemBaseline: true, progress: progress, phase: "capture_initial_home_inspect"', source)
         program = r'''
 const assert=require('node:assert/strict'),vm=require('node:vm');
 const scripts=JSON.parse(require('node:fs').readFileSync(0,'utf8'));
@@ -368,7 +374,7 @@ function fixture(home=false){
  box.VQLocale={get:()=> 'en',message:key=>key==='nativeShell.daily'?'daily':'note'};
  box.VQNative={plugin:{readiness:()=>Promise.resolve(closed)},session:()=>null,routeLink:()=>null};
  vm.createContext(box);vm.runInContext(scripts.mark_a,box);
- return{box,nodes,art,read:()=>vm.runInContext(scripts[String(home)],box)};
+ return{box,nodes,art,tabs,read:()=>vm.runInContext(scripts[String(home)],box),baseline:()=>vm.runInContext(scripts.baseline,box),ordinaryNoQuery:()=>vm.runInContext(scripts.ordinary_no_query,box)};
 }
 (async()=>{
  let f=fixture();f.box.VQNative.plugin=null;
@@ -401,6 +407,44 @@ function fixture(home=false){
  f=fixture(true);f.read();await new Promise(r=>setImmediate(r));result=f.read();assert.equal(result.report.passed,true);
  assert.equal(result.report.illustrated_home_passed,true);assert.equal(result.readiness_diagnostics.art_complete,true);
  assert.equal(result.readiness_diagnostics.art_has_width,true);assert.equal('complete' in f.art,false);assert.equal('naturalWidth' in f.art,false);
+ // A read-only capture baseline may display English through Follow system.
+ // Explicit locale inspection must still require its concrete selector and URL.
+ function systemHome(){
+  const f=fixture(true);f.box.__vqIOSPreviewBridge='closed';f.box.location=new URL('capacitor://localhost/');
+  f.nodes['select[data-locale-selector]'].value='system';f.box.VQLocale.getPreference=()=>({mode:'system',locale:null});
+  for(const tab of f.tabs){const target=new URL(tab.href);target.searchParams.set('lang','system');tab.href=target.href;}return f;
+ }
+ f=systemHome();result=f.baseline();assert.equal(result.report.passed,true);assert.equal(result.report.home_localized,true);
+ assert.equal(result.report.expected_route_locale,'system');assert.equal(result.report.local_routes_valid,true);
+ assert.equal(result.readiness_diagnostics.selector_locale_matches,true);
+ result=f.ordinaryNoQuery();assert.equal(result.report,null);
+ assert.ok(result.readiness_diagnostics.blocked_predicates.includes('selector_locale_matches'));
+ result=f.read();assert.equal(result.report,null);
+ assert.ok(result.readiness_diagnostics.blocked_predicates.includes('selector_locale_matches'));
+ f.box.location=new URL('capacitor://localhost/?lang=en');result=f.read();assert.equal(result.report,null);
+ assert.ok(result.readiness_diagnostics.blocked_predicates.includes('selector_locale_matches'));
+ for(const incorrect of ['en','fr',null]){
+  f=systemHome();const target=new URL(f.tabs[0].href);
+  if(incorrect===null)target.searchParams.delete('lang');else target.searchParams.set('lang',incorrect);
+  f.tabs[0].href=target.href;result=f.baseline();assert.equal(result.report.passed,false);
+  assert.equal(result.report.local_routes_valid,false);assert.equal(result.report.expected_route_locale,'system');
+ }
+ f=fixture(true);f.box.__vqIOSPreviewBridge='closed';result=f.read();
+ assert.equal(result.report.expected_route_locale,'en');assert.equal(result.report.passed,true);
+ f.tabs[0].href='capacitor://localhost/index.html?lang=system';result=f.read();
+ assert.equal(result.report.local_routes_valid,false);assert.equal(result.report.passed,false);
+ for(const [change,blocker] of [
+  [f=>f.box.VQLocale.getPreference=()=>({mode:'manual',locale:'en'}),'selector_locale_matches'],
+  [f=>delete f.box.VQLocale.getPreference,'selector_locale_matches'],
+  [f=>f.nodes['select[data-locale-selector]'].value='fr','selector_locale_matches'],
+  [f=>f.box.VQLocale.get=()=> 'fr','locale_matches'],
+  [f=>f.box.document.documentElement.lang='fr','document_locale_matches'],
+  [f=>f.nodes['#hero-title'].textContent='wrong','hero_title_matches'],
+  [f=>f.nodes['.native-daily-note'].textContent='wrong','daily_note_matches']
+ ]){
+  f=systemHome();change(f);result=f.baseline();assert.equal(result.report,null);
+  assert.ok(result.readiness_diagnostics.blocked_predicates.includes(blocker),blocker);
+ }
  const artSelector='.native-daily-top .hero-art svg.cover[data-cover-key="daily"]';
  for(const [label,change,blocker] of [
   ['missing SVG',f=>delete f.nodes[artSelector],'art_complete'],
@@ -442,10 +486,16 @@ function fixture(home=false){
 
     def test_locale_reload_requires_new_document_identity_not_only_changed_query(self):
         source = (ROOT / "mobile/native/ios/ViralQuizSimulatorSmoke.swift").read_text()
+        capture_initial = source.split('let initialLocale =', 1)[1].split('// Verify the initial', 1)[0]
+        initial_locales = json.loads(re.search(r'(\[[^\n]+\])\.contains\(value\)', capture_initial).group(1))
+        self.assertEqual(set(initial_locales), {"en", "zh-CN", "zh-TW", "es", "pt-BR", "ja", "de", "fr", "id", "ko"})
+        capture_enum = source.split('private enum CaptureLocale: String {', 1)[1].split('}', 1)[0]
+        self.assertEqual(re.findall(r'case \w+ = "([^"]+)"', capture_enum), ["en", "zh-CN"])
         ready = re.search(r'let readyScript = """\n(.*?)\n        """', source, re.S).group(1)
         initial = re.search(r'let identityScript = """\n(.*?)\n        """', source, re.S).group(1)
-        scripts = {"initial": initial.replace("__VQ_DOCUMENT_PROBE__", document_probe(source, DOCUMENT_A)),
-                   "key": DOCUMENT_KEY, "a": DOCUMENT_A, "b": DOCUMENT_B, "c": DOCUMENT_C}
+        scripts = {"initial": initial.replace(r'\(locale)', "en").replace("__VQ_DOCUMENT_PROBE__", document_probe(source, DOCUMENT_A)),
+                   "key": DOCUMENT_KEY, "a": DOCUMENT_A, "b": DOCUMENT_B, "c": DOCUMENT_C,
+                   "initial_locales": initial_locales}
         for name, reload, candidate, known in (("reload_b", True, DOCUMENT_B, (DOCUMENT_A,)),
                                                ("reload_c", True, DOCUMENT_C, (DOCUMENT_A, DOCUMENT_B)),
                                                ("unchanged", False, None, (DOCUMENT_A, DOCUMENT_B, DOCUMENT_C))):
@@ -462,6 +512,25 @@ const box={URL,performance:{timeOrigin:1000},location:{href:'capacitor://localho
 const read=name=>vm.runInContext(scripts[name],box);
 const before=read('initial'),original=box.document;
 assert.equal(before.document_id,scripts.a);assert.equal(before.locale,'en');
+assert.equal(before.selection,'en');assert.equal(before.selection_required,false);
+// Fresh Follow system can resolve to English while the real selected option
+// remains system. The actual Swift-embedded decision must request the control.
+box.document.querySelector=()=>({value:'system'});box.location.href='capacitor://localhost/';
+const system=read('initial');
+assert.equal(system.locale,'en');assert.equal(system.selection,'system');assert.equal(system.selection_required,true);
+assert.equal(read('unchanged'),null);assert.equal(read('reload_b'),null);
+for(const locale of ['zh-TW','id','ko']){
+ assert.ok(scripts.initial_locales.includes(locale),'Capture baseline must accept shipped system locale '+locale);
+ box.document=page();box.document.querySelector=()=>({value:'system'});box.VQLocale.get=()=>locale;
+ const initial=read('initial');assert.equal(initial.document_id,scripts.a);assert.equal(initial.locale,locale);
+ assert.equal(initial.selection,'system');assert.equal(initial.selection_required,true);
+ assert.equal(read('reload_b'),null); // Entry is allowed; concrete target selection is still required.
+}
+box.document=original;box.VQLocale.get=()=> 'en';
+// Changing only the control and query cannot masquerade as the required reload.
+box.document.querySelector=()=>({value:'en'});box.location.href='capacitor://localhost/?lang=en';
+assert.equal(read('initial').selection_required,false);assert.equal(read('reload_b'),null);
+box.VQLocale.get=()=> 'fr';assert.equal(read('initial').selection_required,true);box.VQLocale.get=()=> 'en';
 // The same Document can already expose the new query/locale and a drifting clock.
 assert.equal(read('reload_b'),null);
 box.performance.timeOrigin+=20;assert.equal(read('reload_b'),null);
