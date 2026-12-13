@@ -27,7 +27,7 @@ EXCLUDE = {
     "general-sandbox-sample.js", "premium-test.html", "premium-test.js",
     "general-live-plans.js", "general-plan-lifecycle.js", "general-plans.json",
     "live-first-money-pilot.html", "live-first-money-pilot.js",
-    "monetization-config.json", "premium-editor.html", "premium-editor.js",
+    "monetization-config.json", "premium-editor.html", "premium-editor.js", "feedback-inbox.js",
     "player-insights.html", "player-insights.js", "player-insights.css",
     "premium-preview.html", "sponsor.html",
     "share-adult.html", "ads.txt", "CNAME", "robots.txt", "sitemap.xml",
