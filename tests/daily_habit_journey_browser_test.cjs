@@ -3,19 +3,20 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {chromium}=require('playwright'),examples=require('../docs/daily-habit-api-examples.json'),extras=require('../i18n-new-locales.js');
 const root=path.resolve(__dirname,'..'),output=process.env.VQ_HABIT_TEST_OUTPUT||'/tmp/vq-daily-journey';fs.mkdirSync(output,{recursive:true});
-const copy=require('../daily-habit-copy'),clone=v=>JSON.parse(JSON.stringify(v));
+const copy=require('../daily-habit-copy'),exhaustionCopy=require('../free-exhaustion-copy'),clone=v=>JSON.parse(JSON.stringify(v));
 const report={scope:'actual_daily_page_synthetic_service',live_requests:0,layouts:[],scenarios:[]};
 function status(locale){const s=clone(examples.status_enrolled);s.progress.current=6;s.progress.best=6;s.progress.lifetimeCompletedDays=6;s.progress.achievements.forEach(a=>{a.earned=a.milestone<=6;});s.availability.locale=locale;return s;}
 function question(position){return {position,canonical_id:'synthetic-unique-'+position,prompt:'1 + '+position+' = ?',options:[String(position+1),'0','8','9']};}
 async function main(){const browser=await chromium.launch({headless:true,...(process.env.VQ_BROWSER_EXECUTABLE?{executablePath:process.env.VQ_BROWSER_EXECUTABLE}:{}),args:['--no-sandbox']});try{
  for(const locale of ['en','zh-CN','de','ja',...extras.ready])for(const width of [320,390]){
-  const context=await browser.newContext({viewport:{width,height:980}}),page=await context.newPage(),errors=[],calls=[];let done=false,retryLost=true,position=1,reminderEnabled=false,permissionCalls=0;
+  const context=await browser.newContext({viewport:{width,height:980}}),page=await context.newPage(),errors=[],calls=[];let done=false,retryLost=true,position=1,reminderEnabled=false,permissionCalls=0,exhausted=false;
   await context.addInitScript(()=>{sessionStorage.setItem('viralquiz_auth_tab_session',JSON.stringify({token:'synthetic.browser.fixture',refresh:'synthetic-fixture-refresh-only'}));});
   page.on('pageerror',e=>errors.push(e.message));
   await context.route('**/*',async route=>{const url=new URL(route.request().url());
    if(url.hostname==='trfnodkchvztuomvvtkm.supabase.co'){
     assert.equal(url.pathname,'/functions/v1/daily-habit');const body=route.request().postDataJSON();calls.push(body);let data;
-    if(body.action==='status'){data=status(locale);if(done){data=clone(examples.answer_fifth_completion);data.completed_today=true;data.progress.current=7;data.progress.best=7;data.progress.lifetimeCompletedDays=7;data.progress.achievements.forEach(a=>{a.earned=a.milestone<=7;});}}
+    if(body.action==='status'){data=status(locale);if(done){data=clone(examples.answer_fifth_completion);data.completed_today=true;data.progress.current=7;data.progress.best=7;data.progress.lifetimeCompletedDays=7;data.progress.achievements.forEach(a=>{a.earned=a.milestone<=7;});}
+     if(exhausted){data.completed_today=false;data.session=null;data.availability={...data.availability,locale,ready:false,available_count:0,reason:'pool_exhausted'};data.supply={...data.supply,state:'active',enabled:true};}}
     else if(body.action==='start'||body.action==='resume'){data=clone(examples.start);data.session.locale=locale;data.question=question(position);}
     else if(body.action==='answer'){
      if(retryLost&&body.position===1){retryLost=false;await route.fulfill({status:503,json:{ok:false,error:'service_unavailable'}});return;}
@@ -33,6 +34,17 @@ async function main(){const browser=await chromium.launch({headless:true,...(pro
   assert.equal(await page.locator('#reminder-controls').isVisible(),false);assert.equal(await page.locator('h1').innerText(),copy[locale].title);
   assert((await page.evaluate(()=>document.documentElement.scrollWidth))<=width,'Dashboard overflow '+locale);
   await page.screenshot({path:path.join(output,'daily-journey-'+locale+'-'+width+'.png'),fullPage:true});report.layouts.push({locale,width});
+  if(width===320){
+   exhausted=true;await page.locator('#refresh').click();await page.locator('#supply-panel').waitFor();
+   await page.waitForFunction(()=>!document.querySelector('#refresh').disabled);
+   const dailyLocale=['en','zh-CN'].includes(locale),body=await page.locator('#supply-body').textContent();
+   assert.equal(body,dailyLocale?exhaustionCopy[locale].daily:copy[locale].waitingBody,'Active supply copy must describe the actual locale pool: '+locale);
+   if(!dailyLocale)assert.notEqual(body,exhaustionCopy[locale].daily,'Localized pools must not promise daily generation');
+   assert.equal(await page.locator('#start').isVisible(),false,'An exhausted pool cannot start a round');
+   assert(calls.every(call=>call.action==='status'),'The exhaustion check only reads status');
+   await page.screenshot({path:path.join(output,'daily-exhausted-active-'+locale+'-320.png'),fullPage:true});
+   report.scenarios.push({locale,active_supply_exhausted:true,supply_copy:dailyLocale?'daily':'neutral',no_round_started:true});
+  }
   if(width===390){
    await page.locator('#start').click();await page.locator('#options button').first().click();await page.locator('#retry').waitFor();await page.locator('#retry').click();await page.locator('#next').waitFor();
    const retries=calls.filter(x=>x.action==='answer');assert.equal(retries.length,2);assert.equal(retries[0].request_id,retries[1].request_id);assert.deepEqual(retries[0],retries[1]);
