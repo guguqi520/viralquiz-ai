@@ -18,6 +18,12 @@ on:
       - 'relationship.js'
       - 'tests/question_feedback*'
       - 'tests/test_customer_support_contact.py'
+      - 'voucher*'
+      - 'plans.html'
+      - 'general-live-plans.js'
+      - 'mobile/prepare_*.py'
+      - 'mobile/native/**'
+      - 'tests/voucher*'
       - '.github/workflows/question-feedback-ui.yml'
   push:
     branches: [main]
@@ -25,6 +31,12 @@ on:
       - 'question-feedback*'
       - 'contact.*'
       - 'tests/question_feedback*'
+      - 'voucher*'
+      - 'plans.html'
+      - 'general-live-plans.js'
+      - 'mobile/prepare_*.py'
+      - 'mobile/native/**'
+      - 'tests/voucher*'
       - '.github/workflows/question-feedback-ui.yml'
   workflow_dispatch:
 
@@ -52,6 +64,7 @@ jobs:
           node tests/question_feedback_dom_test.cjs
           python -m unittest tests.test_customer_support_contact
       - name: Install the pinned browser test runtime
+        id: browser_runtime
         env:
           PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/vq-feedback-browsers
         run: |
@@ -62,6 +75,12 @@ jobs:
           PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/vq-feedback-browsers
           VQ_FEEDBACK_TEST_OUTPUT: ${{ runner.temp }}/vq-feedback-artifacts
         run: NODE_PATH="$RUNNER_TEMP/vq-feedback-browser/node_modules" node tests/question_feedback_browser_test.cjs
+      - name: Check redeem-code UI in web and prepared native pages
+        if: ${{ !cancelled() && steps.browser_runtime.outcome == 'success' }}
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/vq-feedback-browsers
+          VQ_VOUCHER_TEST_OUTPUT: ${{ runner.temp }}/vq-feedback-artifacts/voucher
+        run: NODE_PATH="$RUNNER_TEMP/vq-feedback-browser/node_modules" node tests/voucher_entry_browser_test.cjs
       - name: Save synthetic browser evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
