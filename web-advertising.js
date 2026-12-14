@@ -82,17 +82,19 @@
   let controller=null,watch=null,expiry=null,fillTimer=null,observer=null,slotObserver=null;
   let tagLoaded=false,requested=false,checking=false,slot=null,privacyButton=null;
   let apiReady=false,tc=null,tcfOK=false,usOK=false,gppOK=false,gppRegistered=false,consentRevision=0;
-  let manualPrivacy=false,reason='disabled';
+  let tcfListening=false,gppListening=false;
+  let manualPrivacy=0,reason='disabled';
   function session(){try{const s=JSON.parse(root.sessionStorage.getItem(SESSION)||'null');return typeof s?.token==='string'&&typeof s.refresh==='string'?s:null;}catch{return null;}}
   function paused(){if(root.adsbygoogle)root.adsbygoogle.pauseAdRequests=1;}
-  function pageSafe(){
-   try{return enabled(config)&&root.location.origin===ORIGIN&&['/','/index.html'].includes(root.location.pathname)&&
-    !root.Capacitor&&!root.VQNativeSession&&!root.VQNative&&root.navigator?.globalPrivacyControl!==true&&
+  function homeSurface(){
+   try{return root.location.origin===ORIGIN&&['/','/index.html'].includes(root.location.pathname)&&
+    !root.Capacitor&&!root.VQNativeSession&&!root.VQNative&&
     !doc.body.classList.contains('native-shell')&&!doc.body.classList.contains('social-play')&&
     doc.visibilityState==='visible'&&context?.isHome()===true&&context.host?.isConnected===true&&
     !!context.host.querySelector('#hero-title')&&!!COPY[root.VQLocale?.get()];
    }catch{return false;}
   }
+  function pageSafe(){return enabled(config)&&homeSurface()&&root.navigator?.globalPrivacyControl!==true;}
   function sameIdentity(){
    const saved=session();return !!binding&&root.VQPlayer?.identityScope===binding.owner&&
     saved?.token===binding.token&&saved?.refresh===binding.refresh;
@@ -100,10 +102,10 @@
   function current(){return !stopped&&pageSafe()&&sameIdentity();}
   function clearSlot(){slotObserver?.disconnect();slotObserver=null;root.clearTimeout(fillTimer);fillTimer=null;slot?.remove();slot=null;}
   function stop(why='stopped'){
-   paused();if(started)stopped=true;generation++;reason=why;
+   paused();if(started)stopped=true;generation++;reason=why;manualPrivacy=0;
    controller?.abort();controller=null;root.clearInterval(watch);watch=null;root.clearTimeout(expiry);expiry=null;
    observer?.disconnect();observer=null;clearSlot();
-   if(!pageSafe()||!sameIdentity()){privacyButton?.remove();privacyButton=null;}
+   privacyEntry();
   }
   function guard(){
    if(!current()||!freeEntitlement(entitlement,now())){stop('identity_surface_or_entitlement_changed');return false;}
@@ -118,19 +120,28 @@
   function addStyles(){
    if(doc.getElementById('vq-web-ad-style'))return;
    const style=doc.createElement('style');style.id='vq-web-ad-style';
-   style.textContent='.vq-web-ad{width:100%;box-sizing:border-box;min-height:0}.vq-web-ad.is-filled{margin:160px 0 36px;padding-top:16px;border-top:1px solid #43516a}.vq-web-ad-caption{display:flex;justify-content:space-between;gap:20px;margin:0 0 12px;color:#b6c1d4;font-size:12px;line-height:1.5}.vq-web-ad-caption[hidden]{display:none}.vq-web-ad-caption a{color:inherit}.vq-web-ad ins.adsbygoogle{display:block;width:100%;min-height:0}.vq-web-ad ins[data-ad-status="unfilled"],.vq-web-ad ins[data-ad-status="unfill-optimized"]{display:none!important}.vq-ad-privacy{display:inline-block;max-width:100%;min-height:44px;margin-top:12px;padding:8px 0;background:transparent;color:#b9f77a;border:0;border-radius:0;font:inherit;text-align:left;text-decoration:underline;overflow-wrap:anywhere}.vq-ad-privacy:focus-visible{outline:2px solid #b9f77a;outline-offset:4px}';
+   style.textContent='.vq-web-ad{width:100%;box-sizing:border-box;min-height:0;margin:160px 0;padding-top:16px;border-top:1px solid #43516a}.vq-web-ad-caption{display:flex;justify-content:space-between;gap:20px;margin:0 0 12px;color:#b6c1d4;font-size:12px;line-height:1.5}.vq-web-ad-caption[hidden]{display:none}.vq-web-ad-caption a{color:inherit}.vq-web-ad ins.adsbygoogle{display:block;width:100%;min-height:0}.vq-web-ad ins[data-ad-status="unfilled"],.vq-web-ad ins[data-ad-status="unfill-optimized"]{display:none!important}.vq-ad-privacy{display:inline-block;max-width:100%;min-height:44px;margin-top:12px;padding:8px 0;background:transparent;color:#b9f77a;border:0;border-radius:0;font:inherit;text-align:left;text-decoration:underline;overflow-wrap:anywhere}.vq-ad-privacy:focus-visible{outline:2px solid #b9f77a;outline-offset:4px}';
    doc.head.append(style);
   }
   function privacyEntry(){
-   if(!pageSafe()||!sameIdentity()||tc?.gdprApplies!==true||!apiReady||typeof root.googlefc?.showRevocationMessage!=='function')return;
-   const foot=doc.getElementById('foot');if(!foot||privacyButton?.isConnected)return;
+   // Revoking consent is a browser privacy choice, not a membership privilege.
+   // Keep the already-loaded CMP usable after entitlement expiry, sign-out,
+   // a purchase or a privacy-signal change. It must never restart advertising.
+   if(!homeSurface()||tc?.gdprApplies!==true||!apiReady||typeof root.googlefc?.showRevocationMessage!=='function'){
+    privacyButton?.remove();privacyButton=null;return;
+   }
+   const foot=doc.getElementById('foot');if(!foot)return;
+   if(privacyButton?.isConnected){privacyButton.textContent=COPY[root.VQLocale.get()][2];return;}
    addStyles();privacyButton=doc.createElement('button');privacyButton.type='button';privacyButton.className='vq-ad-privacy';
    privacyButton.textContent=COPY[root.VQLocale.get()][2];
    privacyButton.addEventListener('click',()=>{
-    stop('privacy_choices_opened');manualPrivacy=true;
-    root.googlefc.callbackQueue.push({CONSENT_API_READY:()=>{
-     if(pageSafe()&&sameIdentity()&&typeof root.googlefc.showRevocationMessage==='function')root.googlefc.showRevocationMessage();
-    }});
+    stop('privacy_choices_opened');const privacyEpoch=generation;let pendingPrivacy=true;
+    try{root.googlefc.callbackQueue.push({CONSENT_API_READY:()=>{
+     if(!pendingPrivacy)return;pendingPrivacy=false;
+     if(privacyEpoch!==generation||!homeSurface()||typeof root.googlefc.showRevocationMessage!=='function')return;
+     manualPrivacy=now()+15000;
+     try{root.googlefc.showRevocationMessage();}catch{manualPrivacy=0;}
+    }});}catch{manualPrivacy=0;}
    });foot.append(privacyButton);
   }
   async function readEntitlement(epoch){
@@ -159,14 +170,15 @@
     if(typeof root.adsbygoogle?.push!=='function')throw Error('ad_tag_unavailable');
     addStyles();const copy=COPY[root.VQLocale.get()];
     const box=doc.createElement('section');box.className='vq-web-ad';box.setAttribute('aria-label',copy[0]);
-    const caption=doc.createElement('div');caption.className='vq-web-ad-caption';caption.hidden=true;
+    const caption=doc.createElement('div');caption.className='vq-web-ad-caption';
     const label=doc.createElement('span');label.textContent=copy[0];const privacy=doc.createElement('a');privacy.textContent=copy[1];
     privacy.href=root.VQLocale.withLocale('privacy.html#web-advertising');caption.append(label,privacy);
     const ins=doc.createElement('ins');ins.className='adsbygoogle';ins.style.display='block';
     ins.setAttribute('data-ad-client',CLIENT);ins.setAttribute('data-ad-slot',SLOT);ins.setAttribute('data-ad-format','auto');ins.setAttribute('data-full-width-responsive','true');
     box.append(caption,ins);context.host.append(box);slot=box;
-    // The unit is visible from creation; initially hiding it can prevent an
-    // AdSense request. No fixed empty height is reserved. Collapse real no-fill.
+    // The unit and its separation from game/navigation controls exist before
+    // push(). Initially hiding a responsive unit can prevent its request.
+    // No ad-creative height is reserved; remove the whole box on real no-fill.
     slotObserver=new root.MutationObserver(()=>{
      if(!guard())return;const status=ins.getAttribute('data-ad-status');
      if(status==='filled'){root.clearTimeout(fillTimer);caption.hidden=false;box.classList.add('is-filled');}
@@ -184,17 +196,22 @@
    if(typeof fc.callbackQueue.push!=='function')throw Error('cmp_unavailable');
    // No delayed consent/offerwall/ad-block message may interrupt a round.
    fc.controlledMessagingFunction=message=>{
-    const allow=pageSafe()&&sameIdentity()&&freeEntitlement(entitlement,now())&&(!stopped||manualPrivacy);
-    if(typeof message?.proceed==='function')message.proceed(allow);manualPrivacy=false;
+    const allow=(manualPrivacy>now()&&homeSurface())||(!stopped&&current()&&freeEntitlement(entitlement,now()));
+    manualPrivacy=0;if(typeof message?.proceed==='function')message.proceed(allow);
    };
    fc.callbackQueue.push({CONSENT_API_READY:()=>{
-    if(!guard())return;apiReady=true;
+    apiReady=true;
     try{
-     if(typeof root.__tcfapi!=='function'||typeof root.__gpp!=='function'){stop('cmp_api_unavailable');return;}
+     if(typeof root.__tcfapi!=='function'){stop('cmp_api_unavailable');return;}
      // Integer major API version; the TC string's 2.3 version is different.
-     root.__tcfapi('addEventListener',2,(data,success)=>{
-      if(stopped)return;tc=data;tcfOK=tcfAllows(data,success);privacyEntry();consentChanged();
-     });
+     if(!tcfListening){tcfListening=true;root.__tcfapi('addEventListener',2,(data,success)=>{
+      tc=success===true&&object(data)?data:null;privacyEntry();
+      if(stopped)return;tcfOK=tcfAllows(data,success);consentChanged();
+     });}
+     privacyEntry();
+     if(stopped||!guard())return;
+     if(typeof root.__gpp!=='function'){stop('cmp_api_unavailable');return;}
+     if(gppListening)return;gppListening=true;
      root.__gpp('addEventListener',(event,success)=>{
       if(stopped)return;
       if(success!==true||!object(event)){gppRegistered=false;gppOK=false;stop('gpp_listener_failed');return;}
@@ -257,7 +274,7 @@
   }
   function sync(next,nextContext){
    config=next;context=nextContext;
-   if(!pageSafe()){if(started)stop('ineligible_surface');return;}
+   if(!pageSafe()){if(started)stop('ineligible_surface');privacyEntry();return;}
    if(started){if(!stopped&&!current())stop('identity_changed');privacyEntry();return;}
    void start();
   }
@@ -269,7 +286,12 @@
   // It never cancels or delays the player's click.
   doc?.addEventListener('click',event=>{
    const control=event.target?.closest?.('a,button,input,select');
-   if(started&&control&&control!==privacyButton&&(context?.host?.contains(control)||control.tagName==='A'))stop('player_navigation');
+   if(started&&control&&control!==privacyButton&&(context?.host?.contains(control)||control.tagName==='A')){
+    stop('player_navigation');
+    // The game's inline handler runs after capture. Reconcile the privacy
+    // entry with the resulting surface without blocking that handler.
+    Promise.resolve().then(privacyEntry);
+   }
   },true);
   return Object.freeze({sync,stop,getState:()=>Object.freeze({started,stopped,requested,tagLoaded,reason})});
  }
