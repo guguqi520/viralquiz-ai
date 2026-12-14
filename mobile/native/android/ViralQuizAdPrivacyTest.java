@@ -13,6 +13,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import org.json.JSONObject;
+import org.json.JSONTokener;
 import org.junit.After;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -37,15 +38,17 @@ public final class ViralQuizAdPrivacyTest {
         finally { file.delete(); }
     }
 
-    private boolean evaluate(String script) throws Exception {
+    private String evaluateValue(String script) throws Exception {
         CountDownLatch done = new CountDownLatch(1);
         AtomicReference<String> result = new AtomicReference<>();
         instrumentation.runOnMainSync(() -> activity.getBridge().getWebView().evaluateJavascript(script, value -> {
             result.set(value); done.countDown();
         }));
         assertTrue("VQ_AD_QA_SCRIPT_TIMEOUT", done.await(10, TimeUnit.SECONDS));
-        return "true".equals(result.get());
+        return result.get();
     }
+
+    private boolean evaluate(String script) throws Exception { return "true".equals(evaluateValue(script)); }
 
     private void perform(String script, String tag) throws Exception { assertTrue(tag, evaluate(script)); }
 
@@ -106,14 +109,81 @@ public final class ViralQuizAdPrivacyTest {
 
     private void eventually(String condition) throws Exception { eventually(condition, "VQ_AD_QA_LOGIN_COMPLETE"); }
 
-    private String verifyRights() throws Exception {
-        perform("(()=>{window.__vqAdQaRights='pending';VQNativeAds.refresh().then(()=>{const e=VQNativeAds.read();" +
-            "window.__vqAdQaRights=VQAdPolicy.valid(e)&&e.isAdFree===true&&e.environment==='production'?'protected':'unexpected';" +
-            "}).catch(()=>{window.__vqAdQaRights='unexpected'});return true})()", "VQ_AD_QA_RIGHTS_READ");
-        eventually("window.__vqAdQaRights==='protected'", "VQ_AD_QA_REAL_AD_FREE_REQUIRED");
-        for (String reason : new String[]{"active_membership", "three_day", "permanent_monthly", "permanent_annual", "permanent_purchase"})
-            if (evaluate("VQNativeAds.read().reason===" + JSONObject.quote(reason))) return reason;
-        throw new AssertionError("VQ_AD_QA_RIGHTS_REASON");
+    private String verifyRights(String phase) throws Exception {
+        try {
+            // androidTest observation only. Forward the original fetch arguments
+            // and original Response unchanged; never inject rights or retry them.
+            perform("""
+                (()=>{
+                  window.__vqAdQaRights='pending';
+                  const reasons=new Set(['permanent_monthly','permanent_annual','permanent_purchase','three_day',
+                    'active_membership','none','entitlement_unavailable','authentication_unavailable',
+                    'login_required','verified_account_required','invalid_origin','invalid_request']);
+                  const inspect=e=>{
+                    const now=Date.now(),present=e!==null&&typeof e==='object'&&!Array.isArray(e),valid=VQAdPolicy.valid(e,now);
+                    const at=Date.parse(e?.checkedAt||'');
+                    const bool=v=>typeof v==='boolean'?v:null;
+                    return {read_state:e==null?'null':present?'object':'other',ok:bool(e?.ok),verified:bool(e?.verified),
+                      environment:['production','test'].includes(e?.environment)?e.environment:'unknown',
+                      reason:reasons.has(e?.reason)?e.reason:'unknown',is_ad_free:bool(e?.isAdFree),
+                      active_membership:bool(e?.activeMembership),checked_at_fresh:Number.isFinite(at)&&at<=now+30000&&now-at<=VQAdPolicy.LIMITS.freshMs,
+                      policy_valid:valid,classification:e==null?'unknown':!valid?'invalid':
+                        e.environment==='production'?(e.isAdFree?'production_ad_free':'production_free'):(e.isAdFree?'test_ad_free':'test_free')};
+                  };
+                  const context=()=>({page_visible:document.visibilityState==='visible',browser_online:navigator.onLine===true,
+                    session_present:VQNative.session()!==null,player_identity_scope_present:!!window.VQPlayer?.identityScope,
+                    controller_busy:VQNative.controller.isBusy()===true,
+                    privacy_control_unhidden:document.querySelector('#native-ad-privacy')?.hidden===false});
+                  const d={scope:'member_entitlement_observation_only',phase:__PHASE__,refresh_outcome:'pending',
+                    decision:inspect(null),final_read:inspect(null),decision_context:context(),final_context:context(),
+                    transport:'not_observed',request_count:'none',response_body:'not_observed',response:inspect(null)};
+                  let closed=false,count=0,responseGeneration=0;
+                  const original=window.fetch;
+                  const observer=function(input,options){
+                    const match=input==='https://trfnodkchvztuomvvtkm.supabase.co/functions/v1/google-play-billing'&&
+                      options?.method==='POST'&&options.body==='{"action":"ad_entitlement"}';
+                    if(match&&!closed){count++;d.request_count=count===1?'one':'multiple';}
+                    const pending=original.apply(this,arguments);
+                    if(match)void pending.then(response=>{
+                      if(closed)return;
+                      const generation=++responseGeneration;
+                      d.response=inspect(null);d.response_body='not_observed';
+                      d.transport=response.status>=200&&response.status<300?'http_success':
+                        [401,403].includes(response.status)?'http_auth_rejected':
+                        [400,422].includes(response.status)?'http_request_rejected':
+                        response.status>=500&&response.status<600?'http_server_failure':'http_other';
+                      const unreadable=()=>{if(!closed&&generation===responseGeneration)d.response_body='unreadable';};
+                      try {void response.clone().text().then(text=>{
+                        if(closed||generation!==responseGeneration)return;
+                        if(text.length>32768){unreadable();return;}
+                        d.response=inspect(JSON.parse(text));d.response_body='parsed';
+                      }).catch(unreadable);}catch(ignored){unreadable();}
+                    },()=>{if(!closed){responseGeneration++;d.transport='network_or_abort';
+                      d.response_body='not_observed';d.response=inspect(null);}}).catch(()=>{});
+                    return pending;
+                  };
+                  const restore=()=>{closed=true;if(window.fetch===observer)window.fetch=original;};
+                  window.__vqAdQaDiagnosticFinish=()=>{restore();d.final_read=inspect(VQNativeAds.read());
+                    d.final_context=context();return JSON.stringify(d);};
+                  window.fetch=observer;
+                  VQNativeAds.refresh().then(()=>{const e=VQNativeAds.read();d.decision=inspect(e);
+                    d.decision_context=context();d.refresh_outcome='resolved';
+                    window.__vqAdQaRights=VQAdPolicy.valid(e)&&e.isAdFree===true&&e.environment==='production'?'protected':'unexpected';
+                  }).catch(()=>{d.refresh_outcome='rejected';d.decision=inspect(VQNativeAds.read());
+                    d.decision_context=context();window.__vqAdQaRights='unexpected';}).finally(restore);
+                  return true;
+                })()
+                """.replace("__PHASE__", JSONObject.quote(phase)), "VQ_AD_QA_RIGHTS_READ");
+            eventually("window.__vqAdQaRights==='protected'", "VQ_AD_QA_REAL_AD_FREE_REQUIRED");
+            for (String reason : new String[]{"active_membership", "three_day", "permanent_monthly", "permanent_annual", "permanent_purchase"})
+                if (evaluate("VQNativeAds.read().reason===" + JSONObject.quote(reason))) return reason;
+            throw new AssertionError("VQ_AD_QA_RIGHTS_REASON");
+        } finally {
+            try {
+                Object encoded = new JSONTokener(evaluateValue("window.__vqAdQaDiagnosticFinish?.()")).nextValue();
+                if (encoded instanceof String) writeEvidence("rights-diagnostic.json", new JSONObject((String) encoded));
+            } catch (Exception | AssertionError ignored) { /* Optional evidence never changes the rights assertion. */ }
+        }
     }
 
     private void blockedNativeCalls() throws Exception {
@@ -167,7 +237,7 @@ public final class ViralQuizAdPrivacyTest {
     @Test public void memberFirstSessionPrivacy() throws Exception {
         JSONObject input = consume("qa-ad-credentials.json");
         launch(); login(input);
-        String reason = verifyRights();
+        String reason = verifyRights("first_session");
         perform("(()=>{window.__vqAdQaFirst=false;Capacitor.registerPlugin('ViralQuizAds').readiness().then(r=>{window.__vqAdQaFirst=r.firstSession===true});return true})()", "VQ_AD_QA_FIRST_READ");
         eventually("window.__vqAdQaFirst===true", "VQ_AD_QA_FIRST_SESSION");
         blockedNativeCalls(); privacyEntry();
@@ -184,7 +254,7 @@ public final class ViralQuizAdPrivacyTest {
         email = checkpoint.getString("email");
         launch(); open("member-login.html?lang=en");
         eventually("!!window.VQNative && VQNative.session()!==null && !document.querySelector('#account').classList.contains('hidden')", "VQ_AD_QA_SESSION_RESTORED");
-        ordinaryIdentity(); String reason = verifyRights();
+        ordinaryIdentity(); String reason = verifyRights("cold_start");
         perform("(()=>{window.__vqAdQaLater=false;Capacitor.registerPlugin('ViralQuizAds').readiness().then(r=>{window.__vqAdQaLater=r.firstSession===false});return true})()", "VQ_AD_QA_LATER_READ");
         eventually("window.__vqAdQaLater===true", "VQ_AD_QA_LATER_SESSION");
         blockedNativeCalls(); privacyEntry(); signOut();
