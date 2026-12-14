@@ -171,8 +171,8 @@
  async function privacy(){
   if(busy()||!visible()||!configured())return;
   protect();state.operation=true;
-  try{if(visible()){state.readiness={...state.readiness,...await plugin.privacyOptions({})};mountPrivacy();}}
-  catch{}finally{state.operation=false;}
+  try{if(visible()){const result=await plugin.privacyOptions({});state.readiness={...state.readiness,...result};mountPrivacy();return result;}}
+  catch{return {state:'skipped',reason:'privacy_unavailable'};}finally{state.operation=false;}
  }
  root.VQNativeAds=Object.freeze({refresh,protect,home,privacy,read:()=>state.entitlement});
  root.addEventListener('vq:game-state',onGame);

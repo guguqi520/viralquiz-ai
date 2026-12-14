@@ -1,5 +1,22 @@
-/* Optional visitor tips for free general-audience quiz content; third-party ads remain disabled. */
-const money={settings:null};
+/* Optional tips and a separately gated website-only advertising controller. */
+const money={settings:null,adBoot:null};
+function moneyAdMount(){
+ try{
+ const root=typeof window!=='undefined'?window:null;if(!root)return;
+ const context={host:app,isHome:()=>mode==='home'};
+ if(root.VQWebAdvertising){root.VQWebAdvertising.sync(money.settings,context);return;}
+ const cfg=money.settings?.adsense;
+ // No controller, account check, CMP or ad-network request while preparation is off.
+ if(cfg?.enabled!==true||cfg.site_approved!==true||cfg.cmp_ready!==true||
+    location.origin!=='https://playviralquiz.com'||mode!=='home'||!app.querySelector('#hero-title')||
+    document.body.classList.contains('social-play')||document.body.classList.contains('native-shell')||
+    root.Capacitor||root.VQNativeSession||root.VQNative||money.adBoot)return;
+ const script=document.createElement('script');script.src='web-advertising.js?v=20261214';script.async=true;
+ money.adBoot=script;script.onload=()=>moneyAdMount();
+ script.onerror=()=>{/* Advertising must never affect free play or optional support. */};
+ document.head.append(script);
+ }catch{/* Optional advertising can never break the homepage or support card. */}
+}
 function moneyT(en,zh){return typeof VQLocale!=='undefined'?VQLocale.t(en,zh):typeof l==='number'&&l===1?zh:en}
 function moneyFooter(){
  const f=document.getElementById('foot');if(!f||f.querySelector('.money-links'))return;
@@ -9,6 +26,7 @@ function moneyFooter(){
 }
 function moneyMount(){
  moneyFooter();
+ moneyAdMount();
  if(!money.settings||document.body.classList.contains('social-play')||!['home','result'].includes(mode)||app.querySelector('.money-card'))return;
  const cfg=money.settings.support;
  const tipEnabled=cfg?.enabled===true&&cfg.provider==='stripe'&&cfg.currency==='AUD'&&cfg.amount===5&&typeof cfg.url==='string'&&/^https:\/\/buy\.stripe\.com\/[A-Za-z0-9]+$/.test(cfg.url);
@@ -27,7 +45,7 @@ function moneyMount(){
  div.append(copy,payment);app.append(div);
 }
 async function moneyBoot(){
- try{const r=await fetch('monetization-config.json',{cache:'no-store'});const c=await r.json();if(c.schema_version!==1)throw Error();money.settings=c}catch{money.settings={support:{enabled:false,url:''}}}
+ try{const r=await fetch('monetization-config.json',{cache:'no-store',credentials:'omit',redirect:'error'});if(!r.ok)throw Error();const c=await r.json();if(c.schema_version!==1)throw Error();money.settings=c}catch{money.settings={support:{enabled:false,url:''}}}
  moneyMount();
 }
-/* Ad network integration is intentionally disabled pending site approval and CMP. */
+/* enabled/site_approved/cmp_ready remain false until independent release acceptance. */

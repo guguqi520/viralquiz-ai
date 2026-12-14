@@ -1,0 +1,103 @@
+name: Web advertising guards
+
+on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'player-client.js'
+      - 'web-advertising.js'
+      - 'web-ads-privacy.js'
+      - 'privacy.html'
+      - 'monetization.js'
+      - 'monetization-config.json'
+      - 'adsense_readiness.py'
+      - 'tests/web_advertising_test.cjs'
+      - 'tests/web_advertising_browser_test.cjs'
+      - 'tests/test_support_pause_privacy.py'
+      - 'tests/test_adsense_readiness.py'
+      - 'build_site.py'
+      - 'mobile/prepare_app.py'
+      - '.github/workflows/web-advertising.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'player-client.js'
+      - 'web-advertising.js'
+      - 'web-ads-privacy.js'
+      - 'privacy.html'
+      - 'monetization.js'
+      - 'monetization-config.json'
+      - 'adsense_readiness.py'
+      - 'tests/web_advertising_test.cjs'
+      - 'tests/web_advertising_browser_test.cjs'
+      - 'tests/test_support_pause_privacy.py'
+      - 'tests/test_adsense_readiness.py'
+      - 'build_site.py'
+      - 'mobile/prepare_app.py'
+      - '.github/workflows/web-advertising.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-advertising-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  guards:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - name: Verify request ordering and blocked states without live ads
+        run: |
+          node --check monetization.js
+          node --check web-advertising.js
+          node --check web-ads-privacy.js
+          node --test tests/web_advertising_test.cjs
+          python -m unittest tests.test_adsense_readiness tests.test_support_pause_privacy -v
+          python adsense_readiness.py
+      - name: Build static assets without deploying
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+        run: python build_site.py build --output /tmp/viralquiz-web-ads --commit "$SOURCE_SHA"
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - name: Install the pinned isolated browser test runtime
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/vq-web-ads-browsers
+        run: |
+          npm install --prefix "$RUNNER_TEMP/vq-web-ads-browser" --ignore-scripts --no-audit --no-fund playwright@1.62.1
+          "$RUNNER_TEMP/vq-web-ads-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Verify actual website DOM with all service boundaries intercepted
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/vq-web-ads-browsers
+          VQ_WEB_ADS_OUTPUT: ${{ runner.temp }}/vq-web-ads-evidence
+          SOURCE_SHA: ${{ github.sha }}
+        run: NODE_PATH="$RUNNER_TEMP/vq-web-ads-browser/node_modules" node tests/web_advertising_browser_test.cjs
+      - name: Save scoped browser evidence and translated privacy screenshots
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: web-ads-isolated-browser-${{ github.run_id }}
+          path: ${{ runner.temp }}/vq-web-ads-evidence
+          if-no-files-found: warn
+          retention-days: 14
+
+# This browser lane cannot approve AdSense, verify a real membership, publish a
+# CMP or serve an ad. Every website/API/Google request is locally intercepted.

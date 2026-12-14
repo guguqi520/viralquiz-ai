@@ -49,6 +49,7 @@ VERIFY_FILES.add('feedback-inbox.js')
 VERIFY_FILES.update({'daily-journey.html', 'daily-habit-api.js', 'daily-habit-ui.js', 'daily-habit-copy.js', 'daily-habit-entry.js', 'daily-habit.css', 'free-exhaustion-copy.js', 'free-question-history.js'})
 VERIFY_FILES.update({'question-feedback.js', 'question-feedback-copy.js', 'question-feedback.css', 'contact.js', 'contact.css'})
 VERIFY_FILES.update({'social-auth.js', 'social-auth-ui.js', 'social-auth-copy.js', 'social-auth.css'})
+VERIFY_FILES.update({'web-advertising.js', 'web-ads-privacy.js'})
 
 
 def digest(data: bytes) -> str:

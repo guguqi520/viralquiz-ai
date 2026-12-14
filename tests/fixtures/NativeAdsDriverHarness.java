@@ -16,7 +16,7 @@ class NativeAdsDriverHarness {
         final List<JSObject> replies = new ArrayList<>();
         final ViralQuizGmaAdsDriver driver;
         Session() {
-            Handler.reset(); UserMessagingPlatform.reset(); MobileAds.reset(); InterstitialAd.reset();
+            Handler.reset(); UserMessagingPlatform.reset(); MobileAds.reset(); InterstitialAd.reset(); PreferenceManager.reset();
             driver = new ViralQuizGmaAdsDriver(activity, () -> allowed[0]);
         }
         void request() { driver.requestConsent(replies::add); }
@@ -84,6 +84,7 @@ class NativeAdsDriverHarness {
         check(form.shows == 1, "required consent may appear in an explicitly safe context");
         Handler.advance(60_000); check(s.replies.isEmpty(), "visible form never times out a player's choice");
         UserMessagingPlatform.info.status = ConsentInformation.ConsentStatus.OBTAINED;
+        PreferenceManager.allowGdpr();
         form.dismissal.accept(null); MobileAds.complete(0); isState(s.replies, 0, "ready");
     }
     static void initializationCancellation() {
@@ -195,14 +196,43 @@ class NativeAdsDriverHarness {
             "no required choices yields a non-blocking result without any form");
         check(MobileAds.initializations.isEmpty(), "a member privacy refresh does not activate advertising");
     }
+    static void limitedAdsAfterRefusalNeverInitialize() {
+        Session s = new Session();
+        PreferenceManager.allowGdpr();
+        PreferenceManager.values.put("IABTCF_PurposeConsents", "0000000000");
+        s.request(); UserMessagingPlatform.info.succeed(0, ConsentInformation.ConsentStatus.OBTAINED);
+        check(UserMessagingPlatform.info.canRequestAds(), "SDK itself may allow limited ads after refusal");
+        check("consent_not_granted".equals(s.replies.get(0).get("reason"))
+                && MobileAds.initializations.isEmpty() && InterstitialAd.loads.isEmpty(),
+            "product promise forbids initializing or loading after refusal");
+    }
+    static void withdrawnPreferenceCannotShowCachedAd() {
+        Session s = new Session(); s.ready(); InterstitialAd cached = s.cache();
+        PreferenceManager.allowGdpr();
+        PreferenceManager.values.put("IABTCF_VendorConsents", "0".repeat(755));
+        UserMessagingPlatform.info.status = ConsentInformation.ConsentStatus.OBTAINED;
+        s.driver.showInterstitial(s.replies::add);
+        check(cached.shows == 0 && !s.driver.readiness().optBoolean("consentReady"),
+            "a changed real preference blocks an already-cached ad");
+        s.driver.loadInterstitial(s.replies::add);
+        check(InterstitialAd.loads.size() == 1, "withdrawal cannot issue a new request");
+    }
+    static void unknownPrivacyIsNotNotRequired() {
+        Session s = new Session(); s.allowed[0] = false;
+        s.driver.privacyOptions(() -> true, s.replies::add);
+        UserMessagingPlatform.info.succeed(0, ConsentInformation.ConsentStatus.NOT_REQUIRED);
+        check("privacy_unavailable".equals(s.replies.get(0).get("reason")) && MobileAds.initializations.isEmpty(),
+            "a completed update with unknown privacy requirements cannot claim not-required");
+    }
     public static void main(String[] args) {
         unavailableContext(); infoCancellationAndReplacement(); formCancellation(); formLoadingTimeout();
         lostWindowFocus(); visibleConsentWaitsForPlayer(); initializationCancellation(); initializationTimeout();
         cacheRetainedButNoAutomaticPresentation(); unfinishedLoadIsNotRetained(); expiryAndDiscard();
         noFillAndLoadTimeout(); privacyChangesInvalidateInventory(); destructionCancelsConsent();
         paidColdStartCanManagePrivacyWithoutAdvertising(); paidPrivacyRefreshCannotOutliveNavigation();
-        paidPrivacyWithoutRequiredOptions();
-        System.out.println("nativeAdsRaceScenarios=17");
+        paidPrivacyWithoutRequiredOptions(); limitedAdsAfterRefusalNeverInitialize(); withdrawnPreferenceCannotShowCachedAd();
+        unknownPrivacyIsNotNotRequired();
+        System.out.println("nativeAdsRaceScenarios=20");
     }
 }
 
@@ -215,6 +245,19 @@ class Activity {
     boolean hasWindowFocus() { return focused; }
     boolean isFinishing() { return false; }
     boolean isDestroyed() { return false; }
+}
+class PreferenceManager {
+    static final Map<String,Object> values = new HashMap<>();
+    static void reset() { values.clear(); values.put("IABTCF_gdprApplies", 0); }
+    static void allowGdpr() {
+        values.put("IABTCF_gdprApplies", 1); values.put("IABTCF_TCString", "C".repeat(40));
+        values.put("IABTCF_PurposeConsents", "1".repeat(10));
+        values.put("IABTCF_PurposeLegitimateInterests", "1".repeat(10));
+        values.put("IABTCF_VendorConsents", "1".repeat(755));
+        values.put("IABTCF_VendorLegitimateInterests", "1".repeat(755));
+    }
+    static PreferenceManager getDefaultSharedPreferences(Activity activity) { return new PreferenceManager(); }
+    Map<String,?> getAll() { return new HashMap<>(values); }
 }
 class SystemClock { static long now = 1; static long elapsedRealtime() { return now; } }
 class Looper { static Looper getMainLooper() { return new Looper(); } }
@@ -280,7 +323,7 @@ class MobileAds {
     static void initialize(Activity activity,Consumer<Object> callback) { initializations.add(callback); }
     static void complete(int index) { initializations.get(index).accept(new Object()); }
 }
-enum AgeRestrictedTreatment { TEEN }
+enum AgeRestrictedTreatment { CHILD }
 class RequestConfiguration {
     static final String MAX_AD_CONTENT_RATING_PG="PG";
     static class Builder {

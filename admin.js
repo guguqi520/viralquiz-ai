@@ -38,10 +38,39 @@
     revenue:["购买与收入","每一笔，都有依据","已验证购买、会员状态与财务报告各自清楚。"],
     operations:["游戏与运营","把体验做得更好","从游戏表现、内容供给和玩家反馈中找到机会。"],
     forecast:["趋势与预测","为下一步做准备","在完整历史上判断趋势，用明确假设探索经营情景。"],
-    assistant:["AI 策略顾问","带着数据，一起想办法","延续项目讨论，把问题变成清楚的下一步。"],
+    chatgpt:["ChatGPT 新话题交接","继续开发，从这里出发","打开自己的 ChatGPT 账号，带上项目说明，再发出开发指令。"],
+    assistant:["可选数据解读","OpenAI API 独立问答","解释汇总数据并提供建议；开发指令请在 ChatGPT 中发送。"],
     sources:["数据连接","知道每个数字从哪里来","查看连接状态、报告延迟和数据覆盖范围。"]
   };
   let state = { data:null,view:"overview",trafficMetric:"visits",epoch:0,privacyEpoch:0,loading:false,refreshPromise:null,threads:[],thread:null,messages:[],ai:null,aiBusy:false,pendingAI:null,importRows:[],importSignature:"",assistantLoaded:false,toastTimer:null };
+  const CHATGPT_HANDOFF = [
+    "请继续开发 ViralQuiz AI 的运营管理后台。",
+    "网站：https://playviralquiz.com/",
+    "管理后台：https://playviralquiz.com/admin.html",
+    "代码仓库：https://github.com/guguqi520/viralquiz-ai",
+    "",
+    "接手前请检查仓库最新主分支、最近提交与部署状态，阅读 docs/admin-command-center.md 和 docs/admin-api-contract.md，并核对能够访问的最新项目交接记录。不要假定旧话题的进度仍然有效。",
+    "",
+    "我的主要目标是查看网站与 App 的真实运营数据：流量、下载、活跃、地区、可用年龄分组、语言、购买收入、趋势与有依据的预测。查看和刷新看板不需要 OpenAI API token。",
+    "后台通过普通链接打开我的 ChatGPT 账号和新话题。我在 ChatGPT 发出开发指令；后台独立 API 数据解读是可选功能，不会自动执行开发任务。",
+    "",
+    "数据需注明来源、更新时间和覆盖范围。缺少连接或数据时显示未接入或未采集；区分测试记录、正式业务、已验证订单与真实收入，不补造数据。商店审核、上线和报表连接状态请重新核实。",
+    "这段说明不包含旧话题的完整历史。请以最新代码、部署和交接记录恢复进度，并明确指出仍缺少的信息。",
+    "",
+    "我这次要你做的事情："
+  ].join("\n");
+
+  async function copyChatGPTHandoff() {
+    const field=$("chatgpt-handoff"),status=$("chatgpt-copy-status");
+    try {
+      if(!navigator.clipboard?.writeText)throw Error("clipboard_unavailable");
+      await navigator.clipboard.writeText(field.value);
+      status.textContent="已复制。打开 ChatGPT 新话题后粘贴，再写下你的具体指令。";
+    } catch {
+      field.focus();field.select();
+      status.textContent="浏览器未允许自动复制，已选中说明。请按 Ctrl+C 或 ⌘C 复制，再到 ChatGPT 粘贴。";
+    }
+  }
 
   function el(tag, text, className) { const node=document.createElement(tag);if(text!==undefined)node.textContent=String(text);if(className)node.className=className;return node; }
   function svg(tag, attributes={}) { const node=document.createElementNS(SVG,tag);for(const [key,value] of Object.entries(attributes))node.setAttribute(key,String(value));return node; }
@@ -246,6 +275,8 @@
 
   if(typeof module!=="undefined"&&module.exports){module.exports={parseDelimited,normalizeReport,reportNumber,csvCell,forecast,present,aiForTests:{sendAI,refreshAIStatus,renderAIStatus,errorText,reset:(data={})=>{state={...state,...data};},getState:()=>state},authForTests:{authenticated,invalidate:()=>{state.privacyEpoch++;},reset:()=>{state.privacyEpoch=0;state.refreshPromise=null;}}};return;}
   document.querySelectorAll("[data-view]").forEach(button=>button.addEventListener("click",()=>view(button.dataset.view)));
+  $("chatgpt-handoff").value=CHATGPT_HANDOFF;
+  $("copy-chatgpt-handoff").addEventListener("click",()=>void copyChatGPTHandoff());
   document.querySelectorAll("[data-traffic-metric]").forEach(button=>button.addEventListener("click",()=>{state.trafficMetric=button.dataset.trafficMetric;document.querySelectorAll("[data-traffic-metric]").forEach(b=>b.classList.toggle("active",b===button));if(state.data)renderTraffic();}));
   $("filters").addEventListener("submit",event=>{event.preventDefault();void load();});$("refresh").addEventListener("click",()=>void load());$("retry-access").addEventListener("click",()=>void load());$("logout").addEventListener("click",()=>void logout());$("export-report").addEventListener("click",exportReport);
   $("scenario-form").addEventListener("input",renderScenario);$("scenario-form").addEventListener("submit",event=>event.preventDefault());

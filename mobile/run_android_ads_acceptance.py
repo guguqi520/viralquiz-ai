@@ -1,0 +1,301 @@
+"""Run real, isolated Android advertising checks; export only allowlisted evidence.
+
+sdk: no account; direct Google demo AAR probe, not the app advertising journey.
+member: protected main-only ordinary login; actual server ad-free rights required.
+No rebuild, account creation, receipt mutation, purchase or production ad request.
+"""
+from pathlib import Path
+import argparse
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import tempfile
+import xml.etree.ElementTree as ET
+
+try:
+    from .verify_test_ads_apk import APP_ID, APK_NAME, DEMO_APP_ID, DEMO_UNIT_ID, check_signature
+except ImportError:
+    from verify_test_ads_apk import APP_ID, APK_NAME, DEMO_APP_ID, DEMO_UNIT_ID, check_signature
+
+ROOT = Path(__file__).resolve().parents[1]
+RUNNER = APP_ID + ".test/androidx.test.runner.AndroidJUnitRunner"
+LANES = {
+    "sdk": ("ViralQuizAdsSdkTest", ["realGoogleDemoRendersAndDismisses"], "sdk-ad-evidence"),
+    "member": ("ViralQuizAdPrivacyTest", ["memberFirstSessionPrivacy", "memberColdStartAndSignout"], "ad-privacy-evidence"),
+}
+
+
+class CheckFailed(Exception):
+    pass
+
+
+def require(value, tag):
+    if not value:
+        raise CheckFailed(tag)
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def command(args, *, payload=None, timeout=60, allow_failure=False):
+    environment = {key: value for key, value in os.environ.items() if key not in {"VQ_QA_EMAIL", "VQ_QA_PASSWORD"}}
+    try:
+        result = subprocess.run([str(x) for x in args], input=payload, stdout=subprocess.PIPE,
+                                stderr=subprocess.STDOUT, timeout=timeout, env=environment)
+    except (OSError, subprocess.TimeoutExpired):
+        raise CheckFailed("VQ_AD_RUN_COMMAND_UNAVAILABLE") from None
+    if not allow_failure:
+        require(result.returncode == 0, "VQ_AD_RUN_COMMAND_FAILED")
+    require(len(result.stdout) <= 2_000_000, "VQ_AD_RUN_OUTPUT_LIMIT")
+    return result.returncode, result.stdout.decode("utf-8", errors="replace")
+
+
+def adb(*args, **kwargs):
+    return command(["adb", "-e", *args], **kwargs)
+
+
+def phase_result(raw, class_name, method, allowed_tags):
+    """Do not accept a runner exit code without the exact completed test case."""
+    starts, finishes, fields = [], [], {}
+    codes = []
+    for line in raw.splitlines():
+        match = re.fullmatch(r"INSTRUMENTATION_STATUS: (class|test|numtests)=(.*)", line.strip())
+        if match:
+            require(match[1] not in fields, "VQ_AD_RUN_AMBIGUOUS_RESULT")
+            fields[match[1]] = match[2]
+        code = re.fullmatch(r"INSTRUMENTATION_STATUS_CODE: (-?\d+)", line.strip())
+        if code:
+            number = int(code[1]); codes.append(number)
+            if number == 1:
+                starts.append(fields)
+            elif number == 0:
+                finishes.append(fields)
+            fields = {}
+    if any(code not in (0, 1) for code in codes) or "FAILURES!!!" in raw or "INSTRUMENTATION_FAILED" in raw:
+        found = re.findall(r"(?<![A-Z0-9_])VQ_AD_(?:QA|SDK)_[A-Z0-9_]+(?![A-Z0-9_])", raw)
+        raise CheckFailed(next((tag for tag in found if tag in allowed_tags), "VQ_AD_RUN_TEST_FAILED"))
+    expected = {"class": class_name, "test": method, "numtests": "1"}
+    require(starts == [expected] and finishes == [expected] and codes == [1, 0], "VQ_AD_RUN_INCOMPLETE_PHASE")
+    require(re.findall(r"^INSTRUMENTATION_CODE: (-?\d+)\s*$", raw, re.M) == ["-1"], "VQ_AD_RUN_INCOMPLETE_RUNNER")
+    require(re.search(r"\bOK \(1 test\)", raw), "VQ_AD_RUN_NO_JUNIT_SUCCESS")
+
+
+def member_evidence(first, cold):
+    common = {"ordinary_account_verified": True, "real_ad_free_entitlement": True,
+              "entitlement_environment": "production", "native_ad_calls_suppressed": True,
+              "no_sales_offer": True, "privacy_entry_available": True, "ump_privacy_outcome": "not_required",
+              "gma_not_initialized": True, "privacy_form_displayed": False, "production_ads_enabled": False,
+              "new_purchase_tested": False, "second_account_tested": False}
+    reasons = {"active_membership", "three_day", "permanent_monthly", "permanent_annual", "permanent_purchase"}
+    phases = [(first, {"phase": "first_session", "first_session_verified": True}),
+              (cold, {"phase": "cold_start", "different_process": True, "same_account_restored": True,
+                      "normal_ui_signed_out": True, "signed_out_unknown_suppressed": True})]
+    for value, extras in phases:
+        expected = {**common, **extras}
+        require(type(value) is dict and set(value) == set(expected) | {"entitlement_reason"}, "VQ_AD_RUN_MEMBER_FIELDS")
+        require(all(type(value[key]) is type(want) and value[key] == want for key, want in expected.items()), "VQ_AD_RUN_MEMBER_EVIDENCE")
+        require(value["entitlement_reason"] in reasons, "VQ_AD_RUN_MEMBER_REASON")
+    require(first["entitlement_reason"] == cold["entitlement_reason"], "VQ_AD_RUN_MEMBER_CHANGED")
+    return {"first_session": first, "cold_start": cold}
+
+
+def ump_signal_evidence(value, updated):
+    fixed = {"scope": "sample_publisher_observation_only", "debug_geography_enabled": False,
+             "production_admission_verified": False}
+    booleans = {"can_request_ads", "form_available", "tc_string_present", "purpose_consents_present",
+                "vendor_consents_present", "gpp_signal_present", "gpp_signal_recognized",
+                "us_privacy_signal_present", "us_privacy_signal_recognized", "product_consent_policy_allows"}
+    enums = {"observation_status", "gdpr_signal_before", "gdpr_signal_after", "privacy_options_status"}
+    require(type(value) is dict and set(value) == set(fixed) | booleans | enums, "VQ_AD_RUN_UMP_SIGNAL_FIELDS")
+    require(all(type(value[key]) is type(want) and value[key] == want for key, want in fixed.items())
+            and all(type(value[key]) is bool for key in booleans)
+            and all(type(value[key]) is str for key in enums), "VQ_AD_RUN_UMP_SIGNAL_TYPES")
+    signals = {"MISSING", "ZERO", "ONE", "INVALID"}
+    require(value["gdpr_signal_before"] in signals | {"NOT_OBSERVED", "READ_FAILED"}, "VQ_AD_RUN_UMP_SIGNAL_ENUM")
+    if value["observation_status"] == "observed":
+        require(updated and value["gdpr_signal_before"] != "NOT_OBSERVED"
+                and value["gdpr_signal_after"] in signals
+                and value["privacy_options_status"] in {"UNKNOWN", "NOT_REQUIRED", "REQUIRED"}, "VQ_AD_RUN_UMP_SIGNAL_ENUM")
+        require((not value["gpp_signal_recognized"] or value["gpp_signal_present"])
+                and (not value["us_privacy_signal_recognized"] or value["us_privacy_signal_present"]), "VQ_AD_RUN_UMP_SIGNAL_CONTRADICTION")
+    else:
+        require(value["observation_status"] == ("read_failed" if updated else "not_observed")
+                and value["gdpr_signal_after"] == "NOT_OBSERVED"
+                and value["privacy_options_status"] == "NOT_OBSERVED"
+                and all(value[key] is False for key in booleans), "VQ_AD_RUN_UMP_SIGNAL_UNOBSERVED")
+    return value
+
+
+def sdk_evidence(value):
+    expected = {"scope": "google_demo_sdk_probe_only", "stage": "complete", "sdk_version": "25.5.0",
+                "demo_app_id": DEMO_APP_ID, "demo_unit_id": DEMO_UNIT_ID, "shown_callback": True,
+                "impression_callback": True, "test_ad_label_visible": True, "dismissed_callback": True,
+                "ad_clicks": 0, "load_error_code": -1, "show_error_code": -1, "under_age_of_consent": True,
+                "account_login_performed": False, "product_ad_journey_verified": False,
+                "publisher_cmp_verified": False, "passed": True}
+    provider = {"ump_update_succeeded", "ump_consent_status", "ump_error_code", "ump_signals"}
+    require(type(value) is dict and set(value) == set(expected) | provider, "VQ_AD_RUN_SDK_FIELDS")
+    require(all(type(value[key]) is type(want) and value[key] == want for key, want in expected.items()), "VQ_AD_RUN_SDK_EVIDENCE")
+    require(type(value["ump_update_succeeded"]) is bool and type(value["ump_consent_status"]) is int
+            and -1 <= value["ump_consent_status"] <= 3 and type(value["ump_error_code"]) is int
+            and -1 <= value["ump_error_code"] <= 100, "VQ_AD_RUN_UMP_OBSERVATION")
+    if value["ump_update_succeeded"]:
+        require(value["ump_consent_status"] >= 0 and value["ump_error_code"] == -1, "VQ_AD_RUN_UMP_CONTRADICTION")
+    ump_signal_evidence(value["ump_signals"], value["ump_update_succeeded"])
+    return value
+
+
+def read_json(path):
+    require(path.is_file() and 0 < path.stat().st_size <= 32768, "VQ_AD_RUN_EVIDENCE_MISSING")
+    try:
+        return json.loads(path.read_text())
+    except (ValueError, OSError):
+        raise CheckFailed("VQ_AD_RUN_EVIDENCE_JSON") from None
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--lane", choices=LANES, required=True)
+    parser.add_argument("--artifact", type=Path, required=True)
+    parser.add_argument("--test-apk", type=Path, required=True)
+    parser.add_argument("--sdk", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--installed", action="store_true", help="Use only the hash-matching APK from the startup gate")
+    args = parser.parse_args()
+    os.umask(0o077)
+    require(not args.output.exists(), "VQ_AD_RUN_NEW_OUTPUT_REQUIRED")
+    args.output.mkdir(parents=True)
+    report = {"source_commit": os.environ.get("GITHUB_SHA", "local"), "lane": args.lane, "passed": False,
+              "real_sdk_demo_display_verified": False, "existing_member_no_ad_privacy_verified": False,
+              "product_ad_display_verified": False, "publisher_cmp_message_verified": False,
+              "second_account_switch_verified": False, "purchase_lifecycle_verified": False,
+              "production_ads_enabled": False, "store_uploaded": False}
+    owned = False
+    private = tempfile.TemporaryDirectory(prefix="vq-ad-acceptance-", dir=os.environ.get("RUNNER_TEMP"))
+    private_path = Path(private.name)
+    failure = None
+    try:
+        if args.lane == "member":
+            require(os.environ.get("GITHUB_REF") == "refs/heads/main", "VQ_AD_RUN_MEMBER_MAIN_ONLY")
+        receipt = read_json(args.artifact / "test-ads-build-receipt.json")
+        apk = args.artifact / APK_NAME
+        fields = receipt.get("compiled_debug_constants", {})
+        require(receipt.get("application_id") == APP_ID and receipt.get("version_code") == 10000
+                and receipt.get("admob_app_id") == DEMO_APP_ID and fields.get("VQ_ADS_MODE") == "test"
+                and fields.get("VQ_ADS_ENABLED") is True and fields.get("VQ_ADMOB_INTERSTITIAL_ID") == DEMO_UNIT_ID
+                and fields.get("VQ_PRODUCTION_PURCHASES") is False and fields.get("VQ_LICENSE_TEST_PURCHASES") is False,
+                "VQ_AD_RUN_DEMO_BUILD_REQUIRED")
+        require(re.fullmatch("[0-9a-f]{40}", receipt.get("source_commit", ""))
+                and receipt["source_commit"] == command(["git", "-C", ROOT, "rev-parse", "HEAD"])[1].strip(), "VQ_AD_RUN_SOURCE_MISMATCH")
+        require(apk.is_file() and digest(apk) == receipt.get("apk", {}).get("sha256"), "VQ_AD_RUN_APK_HASH")
+        require(args.test_apk.is_file(), "VQ_AD_RUN_TEST_APK_MISSING")
+        report.update({"source_commit": receipt["source_commit"], "apk_sha256": digest(apk), "test_apk_sha256": digest(args.test_apk)})
+        analyzer = args.sdk / "cmdline-tools/latest/bin/apkanalyzer"
+        manifest = ET.fromstring(command([analyzer, "manifest", "print", args.test_apk])[1])
+        namespace = "{http://schemas.android.com/apk/res/android}"
+        entries = manifest.findall("instrumentation")
+        require(manifest.get("package") == APP_ID + ".test" and len(entries) == 1
+                and entries[0].get(namespace + "targetPackage") == APP_ID
+                and entries[0].get(namespace + "name") == "androidx.test.runner.AndroidJUnitRunner", "VQ_AD_RUN_TEST_APK_TARGET")
+        signature = command([args.sdk / "build-tools/37.0.0/apksigner", "verify", "--verbose", "--print-certs", args.test_apk])[1]
+        check_signature(signature, receipt["signing"]["certificate_sha256"])
+        require(adb("shell", "getprop", "ro.kernel.qemu")[1].strip() == "1", "VQ_AD_RUN_DEDICATED_EMULATOR_REQUIRED")
+        code, current = adb("shell", "pm", "path", APP_ID, allow_failure=True)
+        if not args.installed:
+            require(not current.strip(), "VQ_AD_RUN_FRESH_EMULATOR_REQUIRED")
+            adb("install", str(apk)); owned = True
+        else:
+            require(code == 0 and current.strip(), "VQ_AD_RUN_INSTALL_MISSING")
+        def same_apk():
+            path = adb("shell", "pm", "path", APP_ID)[1].strip()
+            require(re.fullmatch(r"package:/data/app/[A-Za-z0-9_~=/+.-]+/base\.apk", path), "VQ_AD_RUN_INSTALLED_PATH")
+            target = private_path / "installed.apk"
+            adb("pull", path.removeprefix("package:"), str(target))
+            require(digest(target) == digest(apk), "VQ_AD_RUN_INSTALLED_HASH")
+            target.unlink()
+        same_apk(); owned = True
+        adb("shell", "am", "force-stop", APP_ID)
+        # This reset is only on the new, verified emulator test installation.
+        # It never overwrites an existing Play package or manufactures rights.
+        adb("shell", "pm", "clear", APP_ID)
+        require(not adb("shell", "pm", "path", APP_ID + ".test", allow_failure=True)[1].strip(), "VQ_AD_RUN_FRESH_TEST_PACKAGE_REQUIRED")
+        adb("install", str(args.test_apk))
+        if args.lane == "member":
+            email, password = os.environ.pop("VQ_QA_EMAIL", ""), os.environ.pop("VQ_QA_PASSWORD", "")
+            require("@" in email and len(email) <= 254 and "\n" not in email and "\r" not in email
+                    and 0 < len(password) <= 1024, "VQ_AD_RUN_CREDENTIALS_UNAVAILABLE")
+            payload = json.dumps({"email": email, "password": password}).encode()
+            adb("shell", "-T", "run-as " + APP_ID + " sh -c 'umask 077; mkdir -p files; cat > files/qa-ad-credentials.json'", payload=payload)
+            del email, password, payload
+        else:
+            require(not os.environ.get("VQ_QA_EMAIL") and not os.environ.get("VQ_QA_PASSWORD"), "VQ_AD_RUN_SDK_NO_CREDENTIALS")
+        java_name, methods, remote = LANES[args.lane]
+        source = (ROOT / "mobile/native/android" / (java_name + ".java")).read_text()
+        tags = set(re.findall(r'"(VQ_AD_(?:QA|SDK)_[A-Z0-9_]+)"', source))
+        for method in methods:
+            adb("shell", "am", "force-stop", APP_ID)
+            code, raw = adb("shell", "am", "instrument", "-w", "-r", "-e", "class", APP_ID + "." + java_name + "#" + method,
+                            RUNNER, timeout=360, allow_failure=True)
+            (private_path / (method + ".log")).write_text(raw)
+            phase_result(raw, APP_ID + "." + java_name, method, tags)
+            require(code == 0, "VQ_AD_RUN_INSTRUMENT_EXIT")
+        same_apk()
+        pulled = private_path / "evidence"
+        pulled.mkdir()
+        adb("pull", "/sdcard/Android/data/" + APP_ID + "/files/" + remote + "/.", str(pulled))
+        if args.lane == "member":
+            report["observations"] = member_evidence(read_json(pulled / "first.json"), read_json(pulled / "cold.json"))
+            report["existing_member_no_ad_privacy_verified"] = True
+        else:
+            report["observations"] = sdk_evidence(read_json(pulled / "sdk.json"))
+            png = pulled / "google-demo-interstitial.png"
+            require(png.is_file() and 1024 < png.stat().st_size <= 8_000_000 and png.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n", "VQ_AD_RUN_SDK_SCREENSHOT")
+            shutil.copyfile(png, args.output / png.name)
+            report["screenshot_sha256"] = digest(png)
+            report["real_sdk_demo_display_verified"] = True
+        report["installed_apk_hash_verified"] = True
+        report["passed"] = True
+    except CheckFailed as error:
+        failure = str(error)
+    except Exception:
+        failure = "VQ_AD_RUN_UNEXPECTED_FAILURE"
+    finally:
+        os.environ.pop("VQ_QA_EMAIL", None); os.environ.pop("VQ_QA_PASSWORD", None)
+        if failure and owned and args.lane == "sdk":
+            try:
+                diagnostic = private_path / "sdk-failure.json"
+                adb("pull", "/sdcard/Android/data/" + APP_ID + "/files/sdk-ad-evidence/sdk.json", str(diagnostic))
+                value = read_json(diagnostic)
+                stages = {"signed_out_preflight", "ump_probe", "initialize", "load", "show", "dismiss", "complete"}
+                if value.get("stage") in stages:
+                    safe = {"stage": value["stage"]}
+                    for key in ("load_error_code", "show_error_code", "ump_error_code", "ump_consent_status"):
+                        if type(value.get(key)) is int and -1 <= value[key] <= 100:
+                            safe[key] = value[key]
+                    if type(value.get("ump_update_succeeded")) is bool:
+                        safe["ump_signals"] = ump_signal_evidence(value.get("ump_signals"), value["ump_update_succeeded"])
+                        safe["ump_update_succeeded"] = value["ump_update_succeeded"]
+                    report["sdk_diagnostic"] = safe
+            except Exception:
+                pass
+        if owned:
+            try:
+                adb("shell", "am", "force-stop", APP_ID, allow_failure=True)
+                adb("shell", "pm", "clear", APP_ID, allow_failure=True)
+            except CheckFailed:
+                pass
+        private.cleanup()
+        report["failure_code"] = failure
+        (args.output / "acceptance.json").write_text(json.dumps(report, indent=2) + "\n")
+        sums = [digest(path) + "  " + path.name for path in sorted(args.output.iterdir()) if path.is_file()]
+        (args.output / "SHA256SUMS.txt").write_text("\n".join(sums) + "\n")
+    print("Advertising " + args.lane + " acceptance: " + ("passed" if report["passed"] else failure or "failed"))
+    return 0 if report["passed"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

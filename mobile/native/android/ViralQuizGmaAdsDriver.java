@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
+import android.preference.PreferenceManager;
 import com.getcapacitor.JSObject;
 import com.google.ads.mediation.admob.AdMobAdapter;
 import com.google.android.gms.ads.AdError;
@@ -63,7 +64,18 @@ public final class ViralQuizGmaAdsDriver implements ViralQuizAdsDriver {
     }
 
     private boolean consentAllowed() {
-        return allowed.getAsBoolean() && consentRefreshSucceeded && consent.canRequestAds();
+        return allowed.getAsBoolean() && consentRefreshSucceeded && consent.canRequestAds() && choicesAllowAds();
+    }
+
+    @SuppressWarnings("deprecation")
+    private boolean choicesAllowAds() {
+        try {
+            // UMP may permit limited ads after refusal. Read its actual TCF
+            // preferences on every initialize/load/show boundary instead.
+            return ViralQuizConsentPolicy.allows(PreferenceManager.getDefaultSharedPreferences(activity).getAll(),
+                consent.getConsentStatus() == ConsentInformation.ConsentStatus.NOT_REQUIRED,
+                consent.getConsentStatus() == ConsentInformation.ConsentStatus.OBTAINED);
+        } catch (RuntimeException ignored) { return false; }
     }
 
     private final class ConsentAttempt {
@@ -101,6 +113,7 @@ public final class ViralQuizGmaAdsDriver implements ViralQuizAdsDriver {
     private void acceptConsent(ConsentAttempt attempt) {
         if (!continueConsent(attempt)) return;
         if (!consent.canRequestAds()) { attempt.finish("skipped", "consent_unavailable"); return; }
+        if (!choicesAllowAds()) { attempt.finish("skipped", "consent_not_granted"); return; }
         consentRefreshSucceeded = true;
         main.removeCallbacks(attempt.timeout);
         initialize(() -> {
@@ -111,7 +124,7 @@ public final class ViralQuizGmaAdsDriver implements ViralQuizAdsDriver {
 
     @Override public JSObject readiness() {
         return new JSObject().put("state", initialized ? "ready" : "not_initialized")
-            .put("consentReady", initialized && consentRefreshSucceeded && consent.canRequestAds())
+            .put("consentReady", initialized && consentRefreshSucceeded && consent.canRequestAds() && choicesAllowAds())
             .put("privacyOptionsRequired", consent.getPrivacyOptionsRequirementStatus()
                 == ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED)
             .put("interstitialReady", cachedAdReady());
@@ -190,11 +203,12 @@ public final class ViralQuizGmaAdsDriver implements ViralQuizAdsDriver {
         InitializationAttempt attempt = new InitializationAttempt(finished);
         initializationAttempt = attempt;
         // The first rollout requests non-personalized PG inventory and applies
-        // teen protections to the whole general-audience app; no advertising ID.
+        // under-consent protections to the whole app; no advertising ID. Google
+        // maps UMP's TFUA=true to CHILD ad treatment, not the weaker TEEN setting.
         main.postDelayed(attempt.timeout, 8_000L);
         try {
             MobileAds.setRequestConfiguration(new RequestConfiguration.Builder()
-                .setAgeRestrictedTreatment(AgeRestrictedTreatment.TEEN)
+                .setAgeRestrictedTreatment(AgeRestrictedTreatment.CHILD)
                 .setMaxAdContentRating(RequestConfiguration.MAX_AD_CONTENT_RATING_PG).build());
             MobileAds.initialize(activity, status -> main.post(() -> {
                 if (!attempt.finished && initializationAttempt == attempt && generation == attempt.token
@@ -282,6 +296,9 @@ public final class ViralQuizGmaAdsDriver implements ViralQuizAdsDriver {
     private void showPrivacyOptions(ConsentAttempt attempt) {
         if (!continueConsent(attempt)) return;
         if (!canPresent(attempt.permission)) { attempt.finish("skipped", "context_changed"); return; }
+        if (consent.getPrivacyOptionsRequirementStatus() == ConsentInformation.PrivacyOptionsRequirementStatus.UNKNOWN) {
+            attempt.finish("skipped", "privacy_unavailable"); return;
+        }
         if (consent.getPrivacyOptionsRequirementStatus() != ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED) {
             attempt.finish("skipped", "not_required"); return;
         }

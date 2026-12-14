@@ -48,7 +48,7 @@ Artifact names include source SHA, workflow run ID and attempt so retries do
 not reuse an old artifact name. Retention is seven days.
 
 ```sh
-./gradlew --no-daemon :app:assembleDebug :app:compileReleaseJavaWithJavac \
+./gradlew --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest :app:compileReleaseJavaWithJavac \
   -PviralquizAdsMode=test -PviralquizEnableProductionAds=false \
   -PviralquizLicenseTestPurchases=false -PviralquizProductionPurchases=false \
   -PviralquizSignRelease=false -PviralquizVersionCode=10000
@@ -56,10 +56,15 @@ not reuse an old artifact name. Retention is seven days.
 
 All advertising uses Google's documented demo App ID and interstitial ID. A
 bank deposit or publisher-account approval is not needed to build this package.
-No real advertising request, account creation or banking action is performed
-by the workflow script. It does not log in, open consent, call the advertising
-bridge, or exercise purchases. This is not a network-traffic audit or evidence
-that an advertisement was successfully requested or displayed.
+The startup check does not log in, request advertising or exercise purchases.
+A separate instrumentation phase now probes the real Google SDK using only
+Google's demo IDs, with no account or purchase. Its own receipt must prove an
+actual demo label, show/impression callbacks and dismissal; compilation or
+startup alone never establishes those observations. That phase is outside the
+product entitlement controller and cannot certify the free-player journey or
+ViralQuiz's published privacy message. See
+[Android advertising device acceptance](ANDROID_AD_DEVICE_ACCEPTANCE.md) for
+the exact scope and the separate protected existing-member lane.
 
 ## Same-APK installation and cold-start gate
 

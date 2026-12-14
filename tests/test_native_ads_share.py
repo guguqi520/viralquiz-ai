@@ -104,12 +104,58 @@ class AdsPolicyHarness {
         # The deterministic fake SDK delays each callback independently. It is
         # deliberately not a substitute for an Android SDK/Google AAR build.
         harness = (ROOT / "tests/fixtures/NativeAdsDriverHarness.java").read_text()
-        for name in ("ViralQuizAdsDriver.java", "ViralQuizGmaAdsDriver.java"):
+        for name in ("ViralQuizConsentPolicy.java", "ViralQuizAdsDriver.java", "ViralQuizGmaAdsDriver.java"):
             source = (NATIVE / name).read_text()
             source = re.sub(r"^(?:package|import) .*;\n", "", source, flags=re.MULTILINE)
             source = source.replace("public final class ViralQuizGmaAdsDriver", "final class ViralQuizGmaAdsDriver")
             harness += "\n" + source
-        self.run_java(harness, "NativeAdsDriverHarness", "nativeAdsRaceScenarios=17")
+        self.run_java(harness, "NativeAdsDriverHarness", "nativeAdsRaceScenarios=20")
+
+    @unittest.skipUnless(shutil.which("java"), "Java 21 needed for consent policy execution")
+    def test_refusal_unknown_and_regional_consent_boundaries(self):
+        source = (NATIVE / "ViralQuizConsentPolicy.java").read_text()
+        source = source[source.index("final class ViralQuizConsentPolicy"):]
+        harness = '''import java.util.*;
+class ConsentPolicyHarness {
+ static int cases=0;
+ static void check(boolean value) { cases++; if(!value)throw new AssertionError("consent case "+cases); }
+ static Map<String,Object> accepted() {
+  Map<String,Object> m=new HashMap<>();m.put("IABTCF_gdprApplies",1);m.put("IABTCF_TCString","C".repeat(40));
+  for(String key:new String[]{"IABTCF_PurposeConsents","IABTCF_PurposeLegitimateInterests"})m.put(key,"1".repeat(10));
+  for(String key:new String[]{"IABTCF_VendorConsents","IABTCF_VendorLegitimateInterests"})m.put(key,"1".repeat(755));return m;
+ }
+ static boolean allowed(Map<String,?> m){return ViralQuizConsentPolicy.allows(m,false,true);}
+ public static void main(String[] args){
+  check(!ViralQuizConsentPolicy.allows(null,true,false));check(!allowed(Map.of()));
+  check(ViralQuizConsentPolicy.allows(Map.of("IABTCF_gdprApplies",0),true,false));
+  check(!ViralQuizConsentPolicy.allows(Map.of("IABTCF_gdprApplies",1),true,false));
+  check(!ViralQuizConsentPolicy.allows(Map.of("IABTCF_gdprApplies","0"),true,false));
+  check(allowed(accepted()));check(!ViralQuizConsentPolicy.allows(accepted(),false,false));
+  for(String key:accepted().keySet()) {Map<String,Object> m=accepted();m.remove(key);check(!allowed(m));}
+  for(int purpose:new int[]{1,2,3,4,7,9,10}) {
+   Map<String,Object> m=accepted();StringBuilder b=new StringBuilder("1".repeat(10));b.setCharAt(purpose-1,'0');
+   m.put("IABTCF_PurposeConsents",b.toString());check(!allowed(m));
+  }
+  Map<String,Object> m=accepted();m.put("IABTCF_VendorConsents","1".repeat(754)+"0");check(!allowed(m));
+  m=accepted();m.put("IABTCF_gdprApplies",0);m.put("IABTCF_PurposeConsents","0000000000");
+  check(!ViralQuizConsentPolicy.allows(m,true,false));
+  for(Object value:new Object[]{"", "bad", Boolean.TRUE, "1".repeat(16385)}) {
+   m=accepted();m.put("IABTCF_PurposeConsents",value);check(!allowed(m));
+  }
+  m=accepted();m.put("IABTCF_PublisherRestrictions2","0".repeat(755));check(!allowed(m));
+  m=accepted();m.put("IABTCF_PublisherRestrictions1","2".repeat(755));check(!allowed(m));
+  m=accepted();m.put("IABTCF_PublisherRestrictions2","1".repeat(755));
+  m.put("IABTCF_PurposeLegitimateInterests","1011111111");check(allowed(m));
+  m=accepted();m.put("IABTCF_PublisherRestrictions2","2".repeat(755));check(allowed(m));
+  m=accepted();m.put("IABTCF_PublisherRestrictions2","bad");check(!allowed(m));
+  for(String value:new String[]{"7","2_7","unknown",""}){m=accepted();m.put("IABGPP_GppSID",value);check(!allowed(m));}
+  for(String value:new String[]{"2","-1"}){m=accepted();m.put("IABGPP_GppSID",value);check(allowed(m));}
+  m=accepted();m.put("IABUSPrivacy_String","1YYY");check(!allowed(m));
+  System.out.println("nativeConsentCases="+cases);
+ }
+}
+''' + source
+        self.run_java(harness, "ConsentPolicyHarness", "nativeConsentCases=38")
 
     @unittest.skipUnless(shutil.which("java"), "Java 21 needed for PNG parsing execution")
     def test_png_bounds_reject_payloads_before_bitmap_allocation(self):

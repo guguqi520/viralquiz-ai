@@ -17,7 +17,7 @@ ET.register_namespace("android", ANDROID[1:-1])
 ET.register_namespace("tools", TOOLS[1:-1])
 APPLY = "apply from: 'viralquiz-ads-share.gradle'"
 SOURCES = tuple(ROOT / "native/android" / name for name in (
-    "ViralQuizNativeOrigin.java", "ViralQuizAdsPolicy.java", "ViralQuizAdsDriver.java",
+    "ViralQuizNativeOrigin.java", "ViralQuizAdsPolicy.java", "ViralQuizConsentPolicy.java", "ViralQuizAdsDriver.java",
     "ViralQuizAdsPlugin.java", "ViralQuizGmaAdsDriver.java", "ViralQuizShareImagePolicy.java",
     "ViralQuizShareProvider.java", "ViralQuizSharePlugin.java"))
 
@@ -64,6 +64,9 @@ android {
     sourceSets.main.java {
         if (vqAdsMode == 'disabled') exclude '**/ViralQuizGmaAdsDriver.java'
     }
+    sourceSets.androidTest.java {
+        if (vqAdsMode != 'test') exclude '**/ViralQuizAdsSdkTest.java', '**/ViralQuizAdPrivacyTest.java'
+    }
     buildTypes.release { proguardFile file('viralquiz-ads-share.pro') }
 }
 dependencies {
@@ -97,6 +100,10 @@ def apply(android: Path) -> dict:
     main.write_text(source)
     for native in SOURCES:
         shutil.copyfile(native, main.with_name(native.name))
+    tests = app / "src/androidTest/java/com/playviralquiz/mobile"
+    tests.mkdir(parents=True, exist_ok=True)
+    for name in ("ViralQuizAdsSdkTest.java", "ViralQuizAdPrivacyTest.java"):
+        shutil.copyfile(ROOT / "native/android" / name, tests / name)
     tree = ET.parse(manifest)
     application = tree.getroot().find("application")
     if application is None:

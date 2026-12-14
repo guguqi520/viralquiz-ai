@@ -27,7 +27,7 @@ EXCLUDE = {
     "general-sandbox-sample.js", "premium-test.html", "premium-test.js",
     "general-live-plans.js", "general-plan-lifecycle.js", "general-plans.json",
     "live-first-money-pilot.html", "live-first-money-pilot.js",
-    "monetization-config.json", "premium-editor.html", "premium-editor.js", "feedback-inbox.js",
+    "monetization-config.json", "web-advertising.js", "web-ads-privacy.js", "premium-editor.html", "premium-editor.js", "feedback-inbox.js",
     "player-insights.html", "player-insights.js", "player-insights.css",
     "admin.html", "admin.js", "admin.css",
     "premium-preview.html", "sponsor.html",
@@ -107,6 +107,16 @@ def inject_native_shell(source: str, filename: str) -> str:
 
 
 def inject_native_page(source: str, filename: str, native_shell: bool = True) -> str:
+    if filename == "privacy.html":
+        # Website consent/configuration is independent of native AdMob. Keep
+        # the approved native disclosure and its own translation/date keys.
+        source = re.sub(r'<script\b[^>]*\bsrc=["\']web-ads-privacy\.js(?:\?[^"\']*)?["\'][^>]*>\s*</script>', '', source, flags=re.I)
+        if re.search(r'<section\b[^>]*\bid=["\']web-advertising["\']', source):
+            source, removed = re.subn(r'<section\b(?=[^>]*\bid=["\']web-advertising["\'])(?=[^>]*\bdata-web-only\b)[^>]*>(?:(?!<section\b).)*?</section>', '', source, flags=re.S | re.I)
+            if removed != 1:
+                raise RuntimeError("Website advertising privacy section changed")
+        source = re.sub(r'<p\s+data-i18n=["\']webAdsPrivacy\.updated["\']>[^<]*</p>',
+                        '<p data-i18n="pages.privacy_003">Last updated: 13 December 2026.</p>', source)
     locale_resource = '<script src="native-locale.js"></script><script src="i18n-new-locales.js"></script>'
     source = source.replace('<script src="i18n-new-locales.js"></script>', "")
     source, locale_count = re.subn(r'<script\b', locale_resource + '<script', source, count=1)

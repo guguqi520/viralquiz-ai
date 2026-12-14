@@ -61,10 +61,15 @@ for server purchase verification or a cryptographic receipt verifier.
 ### Privacy and age treatment
 
 Enabled builds remove the merged Android `AD_ID` permission. Requests use
-`npa=1`, a maximum PG content rating and `AgeRestrictedTreatment.TEEN`. UMP uses
+`npa=1`, a maximum PG content rating and `AgeRestrictedTreatment.CHILD`. UMP uses
 under-age-of-consent treatment conservatively for the initial 13+ rollout; the
 bridge neither collects a birthday nor assumes an unknown player is an adult.
 This intentionally limits advertising choices for the initial release.
+The 14 December correction follows Google's documented TFUA mapping and adds
+actual stored-choice rejection beyond `canRequestAds()`. The new isolated SDK
+and protected member checks are described in
+[`mobile/ANDROID_AD_DEVICE_ACCEPTANCE.md`](../mobile/ANDROID_AD_DEVICE_ACCEPTANCE.md);
+their runtime results remain separate from the earlier preparation checks below.
 
 The manifest delays app measurement initialization. The GMA driver is created
 only for an explicitly enabled build, a verified ad-eligible player and an
