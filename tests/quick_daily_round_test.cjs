@@ -104,14 +104,16 @@ assert(index.includes("if(picked===-1)return;quizClockStop();if(kind==='daily-ad
 const homePrelude=index.match(/function home\(\)\{([\s\S]*?)\n app\.innerHTML=/);
 assert(homePrelude,"Home must clear the current game before rendering the homepage.");
 const stopped=[],homeState={mode:"quiz",dailyFreshRequest:0,timer:77,coupleA:[1],coupleB:[2],
+ VQAchievementShare:{close:()=>stopped.push("share")},
  VQPlayer:{end:completed=>{assert.equal(completed,false);stopped.push("player");}},
  VQVisualArcade:{stop:()=>stopped.push("visual")},
  VQPuzzleLab:{stop:()=>stopped.push("puzzle")},
  quizClockStop:()=>stopped.push("quiz"),
  clearTimeout:timer=>{assert.equal(timer,77);stopped.push("extra");}
 };
+homeState.window=homeState;
 vm.runInNewContext("function home(){"+homePrelude[1]+"}\nhome();",homeState);
-assert.deepEqual(stopped.sort(),["extra","player","puzzle","quiz","visual"]);
+assert.deepEqual(stopped.sort(),["extra","player","puzzle","quiz","share","visual"]);
 assert.equal(homeState.mode,"home");
 assert.equal(homeState.dailyFreshRequest,1,'Returning home cancels an earlier asynchronous daily start.');
 assert(index.includes("function answer(i){if(picked!==-1)return;"));
