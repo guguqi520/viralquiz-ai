@@ -1,15 +1,15 @@
-name: Android normal-account acceptance (manual)
+name: Android account acceptance (manual)
 
 on:
   workflow_dispatch:
     inputs:
       require_premium:
-        description: Verify existing Premium content access and English/Chinese training (no purchase)
+        description: Ordinary content/training checks only (ad_privacy=false); ignored by member ad privacy. No purchase.
         type: boolean
         default: false
         required: true
       ad_privacy:
-        description: Use the existing real ad-free account to verify demo-build suppression and UMP privacy access (no purchase)
+        description: Use independent member QA with fresh production ad-free rights; valid gifted/reviewer membership is allowed.
         type: boolean
         default: false
         required: true
@@ -23,21 +23,27 @@ concurrency:
 
 jobs:
   authenticated:
+    name: ${{ inputs.ad_privacy && 'Member ad privacy (production ad-free QA)' || 'Ordinary account (optional Premium content)' }}
     if: github.ref == 'refs/heads/main'
     environment: android-qa
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
-      - name: Require dedicated ordinary app credentials
+      - name: Require the selected QA credentials before checkout or build
         env:
-          VQ_QA_EMAIL: ${{ secrets.VQ_QA_EMAIL }}
-          VQ_QA_PASSWORD: ${{ secrets.VQ_QA_PASSWORD }}
+          VQ_QA_EMAIL: ${{ secrets[inputs.ad_privacy && 'VQ_AD_MEMBER_QA_EMAIL' || 'VQ_QA_EMAIL'] }}
+          VQ_QA_PASSWORD: ${{ secrets[inputs.ad_privacy && 'VQ_AD_MEMBER_QA_PASSWORD' || 'VQ_QA_PASSWORD'] }}
+          VQ_QA_AD_PRIVACY: ${{ inputs.ad_privacy }}
         run: |
           python - <<'PY'
           import os
+          lane = os.environ.get('VQ_QA_AD_PRIVACY', '')
+          if lane not in {'true', 'false'}:
+              raise SystemExit('QA lane selection is invalid. No checkout, build or login was attempted.')
           email, password = os.environ.get('VQ_QA_EMAIL', ''), os.environ.get('VQ_QA_PASSWORD', '')
           if not email or '@' not in email or len(email) > 254 or not password or len(password) > 1024 or '\n' in email or '\r' in email:
-              raise SystemExit('Dedicated android-qa app credentials are missing or invalid. No login was attempted.')
+              names = 'VQ_AD_MEMBER_QA_EMAIL / VQ_AD_MEMBER_QA_PASSWORD' if lane == 'true' else 'VQ_QA_EMAIL / VQ_QA_PASSWORD'
+              raise SystemExit('Missing or invalid ' + names + ' in android-qa for the selected lane. No credential fallback, checkout, build or login was attempted.')
           PY
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -106,11 +112,11 @@ jobs:
             --source-sha "${{ github.sha }}" --pr-head-sha "${{ github.sha }}" \
             --run-id "${{ github.run_id }}" --run-attempt "${{ github.run_attempt }}" \
             --output android-member-ad-build
-      - name: Verify login, cold start, account controls and manual restore status
+      - name: ${{ inputs.ad_privacy && 'Verify member ad-free protection and UMP privacy access' || 'Verify login, cold start, account controls and restore status' }}
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         env:
-          VQ_QA_EMAIL: ${{ secrets.VQ_QA_EMAIL }}
-          VQ_QA_PASSWORD: ${{ secrets.VQ_QA_PASSWORD }}
+          VQ_QA_EMAIL: ${{ secrets[inputs.ad_privacy && 'VQ_AD_MEMBER_QA_EMAIL' || 'VQ_QA_EMAIL'] }}
+          VQ_QA_PASSWORD: ${{ secrets[inputs.ad_privacy && 'VQ_AD_MEMBER_QA_PASSWORD' || 'VQ_QA_PASSWORD'] }}
           VQ_QA_REQUIRE_PREMIUM: ${{ inputs.require_premium }}
           VQ_QA_AD_PRIVACY: ${{ inputs.ad_privacy }}
         with:
@@ -137,7 +143,13 @@ jobs:
 # Age/marketing choices are inspected without saving. Training clear is opened
 # and cancelled, with any reset blocked. A separate disposable fixture is needed
 # for actual age persistence, record erasure and deletion-queue fulfillment.
-# ad_privacy uses only this existing ordinary account. It proves neither a
+# Select the secret NAME before reading its value: a missing member secret
+# must remain empty, never fall back to the ordinary/payment QA account.
+# ad_privacy requires the independent VQ_AD_MEMBER_QA_EMAIL/PASSWORD pair and
+# fresh server-verified production ad-free rights; an active gifted/reviewer
+# membership is sufficient. require_premium only affects the ordinary lane.
+# See docs/android-play-launch.md for the current credential routing.
+# The member lane proves neither a
 # second-account switch nor permanent-purchase/refund acceptance. No credentials
 # or private instrumentation output are uploaded. The signed release is unchanged.
 
