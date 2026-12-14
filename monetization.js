@@ -11,7 +11,7 @@ function moneyAdMount(){
     location.origin!=='https://playviralquiz.com'||mode!=='home'||!app.querySelector('#hero-title')||
     document.body.classList.contains('social-play')||document.body.classList.contains('native-shell')||
     root.Capacitor||root.VQNativeSession||root.VQNative||money.adBoot)return;
- const script=document.createElement('script');script.src='web-advertising.js?v=20261213';script.async=true;
+ const script=document.createElement('script');script.src='web-advertising.js?v=20261214';script.async=true;
  money.adBoot=script;script.onload=()=>moneyAdMount();
  script.onerror=()=>{/* Advertising must never affect free play or optional support. */};
  document.head.append(script);

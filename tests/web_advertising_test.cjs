@@ -204,6 +204,39 @@ test('ten-language captions and EU privacy button use one locale, preserve local
   f.fireFC('CONSENT_API_READY');assert.equal(f.root.revocations,1);assert.equal(f.host.querySelector('ins.adsbygoogle'),null);
  }
 });
+test('privacy withdrawal stays available after expiry, sign-out, account changes and GPC',async()=>{
+ for(const change of [
+  f=>{for(const timer of [...f.timers.values()])if(timer.ms>290000)timer.fn();},
+  f=>{f.setIdentity(null);f.tick();},f=>{f.setIdentity('b');f.tick();},
+  f=>{f.root.navigator.globalPrivacyControl=true;f.tick();},
+  f=>f.api.sync(productionConfig,f.context)
+ ]){
+  const f=fixture();f.root.tcData=consent();await f.allow();change(f);await settle();
+  assert.equal(f.api.getState().stopped,true);assert.equal(f.host.querySelector('ins.adsbygoogle'),null);
+  const button=f.foot.querySelector('button');assert.ok(button,'existing browser consent can still be revoked');
+  const previousRequests=f.network.length;f.click(button);f.fireFC('CONSENT_API_READY');
+  let allowed=null;f.root.googlefc.controlledMessagingFunction({proceed:value=>{allowed=value;}});
+  assert.equal(allowed,true);assert.equal(f.root.revocations,1);assert.equal(f.network.length,previousRequests);
+  assert.equal(f.root.adsbygoogle.pauseAdRequests,1);assert.equal(f.root.adsbygoogle.length,1);
+ }
+});
+test('an explicit privacy choice cannot produce a delayed message after navigation',async()=>{
+ const f=fixture();f.root.tcData=consent();await f.allow();f.click(f.foot.querySelector('button'));
+ const play=f.doc.createElement('button');f.host.append(play);f.click(play);f.setMode('quiz');await settle();
+ assert.equal(f.foot.querySelector('button'),null);
+ f.fireFC('CONSENT_API_READY');assert.equal(f.root.revocations,0);
+ f.setMode('home');f.api.sync(config(),f.context);f.fireFC('CONSENT_API_READY');
+ let allowed=null;f.root.googlefc.controlledMessagingFunction({proceed:value=>{allowed=value;}});
+ assert.equal(allowed,false);assert.equal(f.root.revocations,0);assert.equal(f.root.adsbygoogle.length,1);
+ assert.ok(f.foot.querySelector('button'),'returning home restores only the privacy control');
+});
+test('a failed privacy API does not throw or leave permission for a later unsolicited message',async()=>{
+ const f=fixture();f.root.tcData=consent();await f.allow();
+ f.root.googlefc.showRevocationMessage=()=>{throw Error('CMP unavailable');};
+ f.click(f.foot.querySelector('button'));assert.doesNotThrow(()=>f.fireFC('CONSENT_API_READY'));
+ let allowed=null;f.root.googlefc.controlledMessagingFunction({proceed:value=>{allowed=value;}});
+ assert.equal(allowed,false);assert.equal(f.root.adsbygoogle.pauseAdRequests,1);
+});
 test('delayed CMP messaging cannot open over a game',async()=>{
  const f=fixture();await f.bootstrap();f.setMode('quiz');let permitted=null;
  f.root.googlefc.controlledMessagingFunction({proceed:value=>{permitted=value;}});assert.equal(permitted,false);
