@@ -52,11 +52,22 @@ The strings do not load Google or turn on either website or native ads.
 
 The initial local Chromium attempt could not launch because the preinstalled
 wrapper had no browser binary. The fixed Playwright browser download returned
-HTTP 403, so the local run did not execute any browser cases. The added
-`Web advertising guards / browser` GitHub Actions lane must run successfully
-before claiming browser acceptance. It uploads `result.json`, source hashes and
-clearly labelled fixture screenshots. A passing CI result must be cited by its
-actual run and exact source revision; this document is not that result.
+HTTP 403, so the local run did not execute any browser cases.
+
+The independent CI browser run subsequently passed all 33 scenarios:
+
+- PR: <https://github.com/guguqi520/viralquiz-ai/pull/240>
+- Run: <https://github.com/guguqi520/viralquiz-ai/actions/runs/49253531003>
+- Browser job: `151529328371`, conclusion `success`.
+- Reviewed PR head: `596193925835d5e6a3288d77b3704d40ac0b427b`.
+- Actual checked-out merge revision: `d08160913500d41cb32654659969022a9e406b91`.
+- Artifact: `16733928199`, `web-ads-isolated-browser-49253531003`.
+- Artifact ZIP SHA-256:
+  `875ebfd917b44efc595cc55d78aba1f50652fef7b1c8a8b9b01c93c7fab2a8e4`.
+- Recorded scope: actual Chromium DOM and gameplay with every network request
+  intercepted; zero live account or Google ad requests. The result includes
+  source hashes and labelled fixture screenshots. It does not certify live
+  consent, real membership, site approval or advertising revenue.
 
 ## Live checks that remain separate
 

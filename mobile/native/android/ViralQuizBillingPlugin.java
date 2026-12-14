@@ -37,6 +37,7 @@ public final class ViralQuizBillingPlugin extends Plugin implements PurchasesUpd
     private static final String MONTHLY = "general_premium_monthly_google";
     private static final String ANNUAL = "general_premium_annual_google";
     private static final String PASS_3D = "general_pass_3d_google";
+    private static final String REMOVE_ADS = "general_remove_ads_google";
     private static final boolean PURCHASES_ENABLED = BuildConfig.VQ_PRODUCTION_PURCHASES;
     private static final boolean LICENSE_TEST_PURCHASES_ENABLED = BuildConfig.VQ_LICENSE_TEST_PURCHASES;
     private static final PurchaseModePolicy PURCHASE_MODES = new PurchaseModePolicy(
@@ -86,10 +87,10 @@ public final class ViralQuizBillingPlugin extends Plugin implements PurchasesUpd
     }
 
     private static boolean allowed(String id) {
-        return MONTHLY.equals(id) || ANNUAL.equals(id) || PASS_3D.equals(id);
+        return MONTHLY.equals(id) || ANNUAL.equals(id) || PASS_3D.equals(id) || REMOVE_ADS.equals(id);
     }
     private static String productType(String id) {
-        return PASS_3D.equals(id) ? BillingClient.ProductType.INAPP : BillingClient.ProductType.SUBS;
+        return PASS_3D.equals(id) || REMOVE_ADS.equals(id) ? BillingClient.ProductType.INAPP : BillingClient.ProductType.SUBS;
     }
     private static String purchaseMode() {
         return PURCHASE_MODES.mode();
@@ -163,7 +164,7 @@ public final class ViralQuizBillingPlugin extends Plugin implements PurchasesUpd
             JSArray found = new JSArray();
             // Google requires separate requests for subscription and one-time products.
             queryType(call, Arrays.asList(MONTHLY, ANNUAL), BillingClient.ProductType.SUBS, found,
-                () -> queryType(call, Collections.singletonList(PASS_3D), BillingClient.ProductType.INAPP, found,
+                () -> queryType(call, Arrays.asList(PASS_3D, REMOVE_ADS), BillingClient.ProductType.INAPP, found,
                     () -> {
                         JSObject out = new JSObject(); out.put("products", found);
                         out.put("purchaseMode", purchaseMode());
@@ -217,7 +218,8 @@ public final class ViralQuizBillingPlugin extends Plugin implements PurchasesUpd
                 JSObject offer = new JSObject();
                 offer.put("offerToken", item.getOfferToken()); offer.put("purchaseOptionId", item.getPurchaseOptionId());
                 offer.put("formattedPrice", item.getFormattedPrice()); offer.put("currency", item.getPriceCurrencyCode());
-                offer.put("billingPeriod", "P3D"); result.put(offer);
+                offer.put("billingPeriod", REMOVE_ADS.equals(product.getProductId()) ? "lifetime" : "P3D");
+                result.put(offer);
             }
         }
         return result;

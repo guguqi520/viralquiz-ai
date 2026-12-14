@@ -21,6 +21,8 @@ export function createRuntime({env,fetchImpl=fetch,clock=Date.now,providerFactor
  }
  const billing=(userId:string):BillingRPC=>(action,args={})=>call("vq_google_play_billing_v1",{p_action:action,p_user_id:userId,...args});
  const worker:BillingRPC=(action,payload={})=>call("vq_google_play_worker_v1",{p_action:action,p_payload:payload});
- return {env,fetchImpl,clock,provider,secret,vault,billing,worker,configured:!!provider&&!!vault&&HASH.test(secret)};
+ const adEntitlement=(userId:string)=>call("vq_ad_entitlement_v1",{p_user_id:userId,p_test_mode_enabled:env("GOOGLE_PLAY_TEST_MODE")==="true"});
+ const revokeAdOrder=(orderId:string,tokenHash:string)=>call("vq_ad_google_revoke_v1",{p_order_id:orderId,p_token_hash:tokenHash});
+ return {env,fetchImpl,clock,provider,secret,vault,billing,worker,adEntitlement,revokeAdOrder,configured:!!provider&&!!vault&&HASH.test(secret)};
 }
 export type Runtime=ReturnType<typeof createRuntime>;

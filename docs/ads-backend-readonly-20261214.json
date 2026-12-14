@@ -1,0 +1,283 @@
+{
+  "schema_version": 1,
+  "audit_type": "read_only_backend_readiness",
+  "audit_date_perth": "2026-12-14",
+  "project": {
+    "name": "viralquiz-premium-au",
+    "region": "ap-southeast-2",
+    "location": "Sydney"
+  },
+  "baseline_commit": "981710e9686ed7af53d4016649bb34b190a0b1e3",
+  "observed_at_utc": "2026-12-14T09:09:32.191798+00:00",
+  "observed_at_perth": "2026-12-14T17:09:32.191798+08:00",
+  "live_edge": {
+    "slug": "google-play-billing",
+    "version": 9,
+    "status": "ACTIVE",
+    "gateway_verify_jwt": false,
+    "authentication": "Handler verifies the caller with Supabase Auth; confirmed non-anonymous non-deleted non-banned identity is mandatory."
+  },
+  "source_comparison": {
+    "edge_files": [
+      {
+        "file": "supabase/functions/google-play-billing/index.ts",
+        "sha256": "c4fc397888c31c87349dcca2c81e8cbd02d2fae8c1466a02a390468506f49ea3",
+        "live_equals_source": true
+      },
+      {
+        "file": "supabase/functions/google-play-billing/handler.ts",
+        "sha256": "7eef27d0d6bb98d985d24acf9fe8a2bd73beab7e9c73f00de00066dc795c33e5",
+        "live_equals_source": true
+      },
+      {
+        "file": "supabase/functions/google-play-billing/policy.ts",
+        "sha256": "80ee2deff15ddbf46171815a75d329200de6b757168a78bc7ad711496ec84407",
+        "live_equals_source": true
+      },
+      {
+        "file": "supabase/functions/google-play-billing/runtime.ts",
+        "sha256": "6ccf7b136dd0fea068106b3ccbc14d7194b1f8a62f3c99b962ed6835322115e2",
+        "live_equals_source": true
+      },
+      {
+        "file": "supabase/functions/google-play-billing/provider.ts",
+        "sha256": "72e2c399f14b21d5dbcbf9621d24b1bc8a55b8c737762741827313444de76863",
+        "live_equals_source": true
+      },
+      {
+        "file": "supabase/functions/google-play-billing/transport.ts",
+        "sha256": "5f7a379e7155439e9878052001b0256c14bc834c9b9795ebb8bc86cffe8d23da",
+        "live_equals_source": true
+      },
+      {
+        "file": "supabase/functions/google-play-billing/crypto.ts",
+        "sha256": "0fdc0d000575922c54f3ce8a1db89975d49a903bd9541e494e38bbda761da4ca",
+        "live_equals_source": true
+      },
+      {
+        "file": "supabase/functions/google-play-billing/verification.ts",
+        "sha256": "572cf822633da1d4e46a877b447f4868a23848e8abe29ccc84618954c8c50ad7",
+        "live_equals_source": true
+      },
+      {
+        "file": "supabase/functions/google-play-billing/rtdn.ts",
+        "sha256": "bb01413b9a03079ac21400df95bd830b968babd32a7caa5160be765792a3008b",
+        "live_equals_source": true
+      },
+      {
+        "file": "supabase/functions/google-play-billing/service.ts",
+        "sha256": "99c8e5d694b75b6df9e9021d4f9fe12a367c0bda5f633b251451bad943a1fe5c",
+        "live_equals_source": true
+      },
+      {
+        "file": "supabase/functions/google-play-billing/worker.ts",
+        "sha256": "93d6b9b7a9eda1c8b80b1b97404c98064d868efe58508866972f75015db1b868",
+        "live_equals_source": true
+      },
+      {
+        "file": "supabase/functions/google-play-billing/consumption.ts",
+        "sha256": "c68b040bff2e681fd62ae0b631e74c03086c484ed842bd9d7f8b8780398926e6",
+        "live_equals_source": true
+      }
+    ],
+    "sql_functions": [
+      {
+        "function": "ad_entitlements.membership_billing_delegate_v1",
+        "body_sha256": "148f03f02966ab4bc6a599422bf75ab33a5fab0175650ffd13c3606cc1f4d01d",
+        "live_equals_fresh_disposable_install": true
+      },
+      {
+        "function": "ad_entitlements.membership_worker_delegate_v1",
+        "body_sha256": "ce307e41a23665dca71a342787fe52adf054ccc6eb57f10256c48ad9137ce8d1",
+        "live_equals_fresh_disposable_install": true
+      },
+      {
+        "function": "ad_entitlements.refresh_sources_v1",
+        "body_sha256": "bd5f9c09c1d007a1a4fbd71e6170f8f867bb7f570718bc10f943b60e6f7ca8ad",
+        "live_equals_fresh_disposable_install": true
+      },
+      {
+        "function": "ad_entitlements.remove_ads_billing_v1",
+        "body_sha256": "c993e0e5ec4ac8dacd23cc62e56dee8053f62c44cd06be97e22ae4187a5c79b1",
+        "live_equals_fresh_disposable_install": true
+      },
+      {
+        "function": "ad_entitlements.remove_ads_catalog_v1",
+        "body_sha256": "fa6466ae84b9996b7b30e0791f0b68bce0140d8ca525867157df0be02cefd15a",
+        "live_equals_fresh_disposable_install": true
+      },
+      {
+        "function": "ad_entitlements.source_revoked_v1",
+        "body_sha256": "1597349cc66ecc11c2344d8b24f630d171655761101ea2650007bc2103627fa0",
+        "live_equals_fresh_disposable_install": true
+      },
+      {
+        "function": "public.vq_ad_entitlement_v1",
+        "body_sha256": "2ecf7df639e64b862b96101de2eb3840f186b9f9ed38df30fdb5caef4d4a907e",
+        "live_equals_fresh_disposable_install": true
+      },
+      {
+        "function": "public.vq_ad_google_revoke_v1",
+        "body_sha256": "dbc273bad73acab5bc6ba48d5685c56c60d21d544643361044d8aa636f8860cb",
+        "live_equals_fresh_disposable_install": true
+      },
+      {
+        "function": "public.vq_google_play_billing_v1",
+        "body_sha256": "0b825f5b766ce01d2a9c750eb9fe8bc708fd20d49e0e5db326e2224509846dbf",
+        "live_equals_fresh_disposable_install": true
+      },
+      {
+        "function": "public.vq_google_play_worker_v1",
+        "body_sha256": "adcf0027e4c2c095170989769ecb859a6a383d8d547c84f6eb8985fe87c8db34",
+        "live_equals_fresh_disposable_install": true
+      }
+    ],
+    "sql_hash_method": "SHA-256 of UTF-8 function body, with only leading/trailing whitespace removed. No inner whitespace or SQL normalization.",
+    "sql_comparison_method": "All 10 live function bodies matched functions created by the repository reviewer/native/closed-test fixtures plus both advertisement migrations in disposable PGlite. Includes the two copied membership delegates."
+  },
+  "migrations": [
+    {
+      "source_file": "supabase/migrations/20261213110000_ad_entitlements_v1.sql",
+      "source_sha256": "ad31c87ade6c705ce1361ccba0f92df4d4ce5fd0dce0f22dd2f137178ea6ef3c",
+      "live_migration_version": "20261213133055",
+      "live_migration_name": "ad_entitlements_v1"
+    },
+    {
+      "source_file": "supabase/migrations/20261213110100_remove_ads_billing_v1.sql",
+      "source_sha256": "bb7bc9263f5f6a0a85a303d4bf34af778b5433e7dd5e7129e588b431cd274130",
+      "live_migration_version": "20261213133122",
+      "live_migration_name": "remove_ads_billing_v1"
+    }
+  ],
+  "live_snapshot": {
+    "content_enabled": true,
+    "observed_at_utc": "2026-12-14T09:09:32.191798+00:00",
+    "maintenance_ready": true,
+    "remove_ads_policy": {
+      "reviewed": false,
+      "product_id": "general_remove_ads_google",
+      "test_enabled": false,
+      "catalog_sealed": false,
+      "production_enabled": false,
+      "purchase_option_configured": false
+    },
+    "google_play_policy": {
+      "test_enabled": false,
+      "worker_enabled": true,
+      "catalog_reviewed": true,
+      "catalog_configured": true,
+      "production_enabled": false,
+      "device_tests_passed": false,
+      "billing_tests_passed": false,
+      "reconciliation_ready": false,
+      "release_evidence_configured": false
+    },
+    "test_access_policy": {
+      "enabled": false,
+      "approval_current": false
+    },
+    "stale_notifications": 0,
+    "permanent_source_rows": 0,
+    "general_billing_enabled": true,
+    "standalone_purchase_rows": 0,
+    "active_review_entitlements": 1,
+    "live_stripe_paid_month_year_periods": 0
+  },
+  "permissions": {
+    "private_schema": "ad_entitlements",
+    "tables_checked": 5,
+    "all_enable_rls": true,
+    "all_force_rls": true,
+    "anon_or_authenticated_schema_usage": false,
+    "anon_or_authenticated_direct_table_privileges": false,
+    "service_role_direct_table_privileges": false,
+    "private_function_execute_for_anon_authenticated_service_role": false,
+    "public_ad_and_billing_rpc_execute": {
+      "anon": false,
+      "authenticated": false,
+      "service_role": true
+    },
+    "ad_function_search_path": "pg_catalog"
+  },
+  "offline_verification": {
+    "node_version": "24.24.0",
+    "pglite_version": "0.6.3",
+    "pglite_package_lock_sha256": "c3d6fa8e73bf0dcc1c0814d704902546abfb8af91b882be36241a34672658145",
+    "edge_tests_passed": 12,
+    "sql_runner_tests_passed": 3,
+    "postgres_and_edge_sql_tests_passed": 16,
+    "total_passed": 31,
+    "total_failed": 0,
+    "additional_live_sql_body_equality_assertions": 10,
+    "edge_runner_command": "node --test mobile/server/ad-entitlements-edge.test.cjs mobile/server/ad-entitlements-sql-runner.test.mjs",
+    "sql_command": "node --test mobile/server/ad-entitlements-live-audit.test.mjs",
+    "sql_runner_note": "Temporary local copy of ad-entitlements-postgres.test.mjs with 10 read-only live/function-body comparisons inserted after disposable migration setup. The original 16 cases were unchanged. Raw live definitions and the temporary copy are excluded from this commit.",
+    "sql_audit_runner_sha256": "57d1fbdbea72fc54cafb6b7a6ad394b8b7d6cf0df2017f6bf4bf3204b6de98e4",
+    "provider_network_calls": false,
+    "production_database_writes": false
+  },
+  "rule_results": [
+    {
+      "rule": "Verified paid monthly/annual Google and Stripe sources survive Premium expiry, cancelled renewal and payment hold.",
+      "result": "pass"
+    },
+    {
+      "rule": "Three-day pass is the original provider completion time plus exactly 72 hours; restore cannot restart it.",
+      "result": "pass"
+    },
+    {
+      "rule": "Exact-order Google refund/revocation and invoice-scoped Stripe refund/dispute remove only that permanent source; another valid source survives.",
+      "result": "pass"
+    },
+    {
+      "rule": "Two Stripe invoices on one subscription remain separate; live writer scopes refunds/disputes to invoice or checkout, and schema permits exactly one suppression scope.",
+      "result": "pass"
+    },
+    {
+      "rule": "Existing active review access suppresses ads but never becomes a permanent paid source.",
+      "result": "pass"
+    },
+    {
+      "rule": "Unknown, stale, failed or unauthenticated status cannot become an affirmative free-user decision.",
+      "result": "pass"
+    },
+    {
+      "rule": "Test evidence never becomes production permanent evidence. The previously admitted original test pass yields unknown only with the server test-mode flag and the exact historical evidence guard.",
+      "result": "pass"
+    },
+    {
+      "rule": "Owned permanent rights remove the standalone product from the purchase catalog; lookup errors close only that standalone gate.",
+      "result": "pass"
+    }
+  ],
+  "qa_availability_aggregates": {
+    "current_active_review_entitlements": 1,
+    "current_closed_test_pass_guard_candidates": 1,
+    "historical_google_positive_month_year_order_evidence": {
+      "production": 0,
+      "test": 10
+    },
+    "live_stripe_paid_month_year_periods": 0,
+    "persisted_permanent_source_rows": 0,
+    "standalone_purchase_rows": 0,
+    "note": "Order-evidence counts are not account counts or a grant of current rights. Closed test admission prevents using historical test evidence as production QA entitlement."
+  },
+  "not_verified": [
+    "No real device journey combining a live authenticated ordinary free account and a production permanent-ad-free account was completed by this audit.",
+    "No real Google/Stripe purchase, refund, dispute, restore, renewal or provider notification was initiated.",
+    "No production permanent purchase/source exists in the observed aggregate evidence; synthetic cases do not establish device acceptance.",
+    "GOOGLE_PLAY_TEST_MODE and other Edge secret values were not read. Database purchase gates were observed closed.",
+    "Standalone product option, catalog seal and review remain unconfigured; no real purchase is advertised as available.",
+    "AdMob/AdSense approval, CMP, real ad delivery and browser/native device tests are owned by separate workstreams.",
+    "The ad_entitlement response has no age field; confirmed email is not age evidence or advertising consent."
+  ],
+  "mutations": {
+    "remote_database": false,
+    "remote_functions": false,
+    "production_memberships": false,
+    "release_gates": false,
+    "credentials_read_or_exported": false,
+    "local_only": "Locked disposable test dependency, temporary source-comparison inputs, temporary audit test copy, and these two audit documents in a separate worktree."
+  },
+  "conclusion": "No new backend rule or source-drift blocker was found within this audit. Backend preparation and offline verification are complete; live advertising and real paid/device acceptance are not established."
+}

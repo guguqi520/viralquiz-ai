@@ -8,6 +8,11 @@ on:
         type: boolean
         default: false
         required: true
+      ad_privacy:
+        description: Use the existing real ad-free account to verify demo-build suppression and UMP privacy access (no purchase)
+        type: boolean
+        default: false
+        required: true
 
 permissions:
   contents: read
@@ -42,7 +47,9 @@ jobs:
         with:
           python-version: '3.12'
       - name: Verify evidence rejects missing restart phases and private or incomplete results
-        run: python -m unittest discover -s tests -p 'test_mobile_authenticated_*.py' -v
+        run: |
+          python -m unittest discover -s tests -p 'test_mobile_authenticated_*.py' -v
+          python -m unittest tests.test_android_ad_acceptance -v
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '24'
@@ -55,7 +62,7 @@ jobs:
           node tests/training_api_test.cjs
           node tests/account_deletion_client_test.cjs
           node tests/run_account_deletion_edge_tests.mjs
-      - uses: actions/setup-java@dded0888837ed1f317902acf8a20df0ad188d165d # v4
+      - uses: actions/setup-java@dded0888837ed1f317902acf8a20df0ad188d165 # v5.0.0
         with:
           distribution: temurin
           java-version: '21'
@@ -72,6 +79,8 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.0' 'build-tools;37.0.0' 'platform-tools'
       - name: Build the bundled app and isolated authenticated test
         working-directory: mobile
+        env:
+          VQ_QA_AD_PRIVACY: ${{ inputs.ad_privacy }}
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
           python prepare_app.py
@@ -81,26 +90,44 @@ jobs:
           python install_android_release.py
           cd android
           chmod +x ./gradlew
-          ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest
+          if [ "$VQ_QA_AD_PRIVACY" = 'true' ]; then
+            ./gradlew --no-daemon --console=plain :app:assembleDebug :app:assembleDebugAndroidTest :app:compileReleaseJavaWithJavac \
+              -PviralquizAdsMode=test -PviralquizEnableProductionAds=false \
+              -PviralquizLicenseTestPurchases=false -PviralquizProductionPurchases=false \
+              -PviralquizSignRelease=false -PviralquizVersionCode=10000
+          else
+            ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest
+          fi
+      - name: Verify the exact member-privacy demo APK before installing
+        if: inputs.ad_privacy
+        run: |
+          python mobile/verify_test_ads_apk.py \
+            --android mobile/android --sdk "$ANDROID_HOME" \
+            --source-sha "${{ github.sha }}" --pr-head-sha "${{ github.sha }}" \
+            --run-id "${{ github.run_id }}" --run-attempt "${{ github.run_attempt }}" \
+            --output android-member-ad-build
       - name: Verify login, cold start, account controls and manual restore status
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         env:
           VQ_QA_EMAIL: ${{ secrets.VQ_QA_EMAIL }}
           VQ_QA_PASSWORD: ${{ secrets.VQ_QA_PASSWORD }}
           VQ_QA_REQUIRE_PREMIUM: ${{ inputs.require_premium }}
+          VQ_QA_AD_PRIVACY: ${{ inputs.ad_privacy }}
         with:
           api-level: '37.0'
           target: google_apis
           arch: x86_64
           profile: pixel_6
           disable-animations: true
-          script: bash mobile/run_android_authenticated.sh
+          script: bash mobile/run_android_authenticated_selected.sh
       - name: Save only curated non-credential evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: viralquiz-android-authenticated-${{ github.sha }}
-          path: android-authenticated-evidence/
+          path: |
+            android-authenticated-evidence/
+            android-member-ad-evidence/
           retention-days: 7
           if-no-files-found: warn
 
@@ -110,4 +137,7 @@ jobs:
 # Age/marketing choices are inspected without saving. Training clear is opened
 # and cancelled, with any reset blocked. A separate disposable fixture is needed
 # for actual age persistence, record erasure and deletion-queue fulfillment.
+# ad_privacy uses only this existing ordinary account. It proves neither a
+# second-account switch nor permanent-purchase/refund acceptance. No credentials
+# or private instrumentation output are uploaded. The signed release is unchanged.
 

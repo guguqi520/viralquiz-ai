@@ -297,6 +297,7 @@ function advance(){
  byId("score").focus?.();
 }
 function renderResult(){
+ window.VQAchievementShare?.mount(document.querySelector('#result .actions'),{title:(labels[category]?pair(labels[category]):tx('heading')),score,total:round.length});
  byId("score").textContent=tx("score")+score+"/"+round.length;
  byId("result-note").textContent=score===round.length?tx("perfect"):
   score>=Math.ceil(round.length*0.6)?tx("good"):tx("again");
@@ -342,7 +343,8 @@ byId("language").addEventListener("click",translate);
 byId("back").addEventListener("click",()=>{++loadId;stopClock();if(typeof VQPlayer!=="undefined")VQPlayer.end(false);show("quiz",false);status(tx("another"));byId("page-heading").focus?.()});
 byId("next").addEventListener("click",advance);
 byId("more").addEventListener("click",()=>deal());
-byId("return").addEventListener("click",()=>{stopClock();show("result",false);status(tx("another"));byId("page-heading").focus?.()});
+window.VQIsSafeAdBreak=()=>byId('quiz').hidden&&byId('result').hidden&&!exhausted;
+byId("return").addEventListener("click",()=>{stopClock();show("result",false);status(tx("another"));byId("page-heading").focus?.();if(typeof window.dispatchEvent==='function'&&typeof CustomEvent==='function')window.dispatchEvent(new CustomEvent('vq:between-rounds'));});
 document.querySelectorAll(".round-size").forEach(b=>b.addEventListener("click",()=>setRound(Number(b.dataset.count))));
 window.addEventListener('vq:native-session-changed',()=>{if(round.length)ownRound();});
 if(typeof VQLocale!=="undefined")translate();

@@ -54,6 +54,6 @@ export async function verifyPurchase(runtime:Runtime,rpc:BillingRPC,args:{userId
   }else if(!receipt.acknowledged)await provider.acknowledge(productId,token);
   const final=await rpc(prefix+"acknowledged",{p_token_hash:hash,p_lease_id:leaseId,p_product_id:productId,p_catalog_hash:catalogHash,...workerApproval()});
   if(final.ok!==true){await fail();return {http:503,body:{ok:false,reason:"receipt_reconciliation_required",status:"pending",active:false}};}
-  return {http:200,body:{ok:true,status:"verified",active:final.active===true,mode}};
+  return {http:200,body:{ok:true,status:"verified",active:final.active===true,mode,...(typeof final.isAdFree==="boolean"?{isAdFree:final.isAdFree}:{})}};
  }catch{await fail();return {http:503,body:{ok:false,reason:"purchase_verification_unavailable",status:"pending",active:false}};}
 }

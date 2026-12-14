@@ -1,0 +1,24 @@
+'use strict';
+const assert=require('node:assert/strict');
+const billing=require('../mobile/native/web/native-billing.js');
+const owner={token:'signed-owner',refresh:'same-owner'},activity=[];
+const standalone={id:'general_remove_ads_google',type:'inapp',offers:[{purchaseOptionId:'remove-ads-lifetime',offerToken:'native-offer',formattedPrice:'A$7.49',currency:'AUD',billingPeriod:'lifetime'}]};
+const monthly={id:'general_premium_monthly_google',type:'subs',offers:[{basePlanId:'monthly',offerToken:'monthly-offer',formattedPrice:'A$9.99',currency:'AUD',billingPeriod:'P1M'}]};
+let context={ok:true,mode:'test',active:false,purchasesEnabled:false,removeAdsPurchasesEnabled:true,obfuscatedAccountId:'a'.repeat(64),catalog:{monthly:{productId:monthly.id,basePlanId:'monthly'},remove_ads:{productId:standalone.id,purchaseOptionId:'remove-ads-lifetime'}}};
+let calls=[],checks=[],nativeLaunches=0;
+const plugin={readiness:async()=>({platform:'google_play',purchaseMode:'test',supportedPurchaseModes:['test'],purchasesEnabled:true}),queryProducts:async()=>({purchaseMode:'test',supportedPurchaseModes:['test'],purchasesEnabled:true,products:[standalone,monthly]}),purchase:async fields=>{nativeLaunches++;calls.push(fields);return {responseCode:0};},restore:async()=>({purchaseFlowFinished:true,purchases:[{productId:standalone.id,purchaseToken:'actual-store-token',quantity:1,state:'purchased'}]})};
+const controller=billing.create({plugin,ensure:async()=>true,session:()=>owner,request:async body=>{if(body.action==='context')return structuredClone(context);checks.push(body);return {ok:true,status:'verified',active:false,isAdFree:true};},activity:detail=>activity.push(detail)});
+(async()=>{
+ let result=await controller.load();assert.equal(result.purchasesEnabled,false);assert.equal(result.removeAdsPurchasesEnabled,true);assert.equal(result.catalog.find(x=>x.plan==='remove_ads').formattedPrice,'A$7.49');
+ await assert.rejects(()=>controller.purchase(monthly.id),/not_approved/);
+ result=await controller.purchase(standalone.id);assert.equal(result.entitlementGranted,false);assert.equal(nativeLaunches,1);assert.equal(calls[0].productId,standalone.id);assert.equal(activity.at(-1).busy,true);
+ result=await controller.handleEvent({responseCode:0,purchases:[{productId:standalone.id,purchaseToken:'actual-store-token',quantity:1,state:'purchased'}]});assert.equal(result.entitlementGranted,false);assert.equal(activity.at(-1).busy,false);assert.equal(checks[0].action,'verify');
+ context.purchasesEnabled=true;context.removeAdsPurchasesEnabled=false;result=await controller.load();assert.equal(result.purchasesEnabled,true);assert.equal(result.removeAdsPurchasesEnabled,false);await assert.rejects(()=>controller.purchase(standalone.id),/not_approved/);
+ context.removeAdsPurchasesEnabled=true;await controller.load();context.removeAdsPurchasesEnabled=false;await assert.rejects(()=>controller.purchase(standalone.id),/context_changed/);assert.equal(nativeLaunches,1);assert.equal(activity.at(-1).busy,false);
+ context.catalog.remove_ads=undefined;await controller.load();await assert.rejects(()=>controller.purchase(standalone.id),/catalog_unavailable/);
+ const restoring=controller.restore();assert.equal(controller.isBusy(),true);result=await restoring;assert.equal(controller.isBusy(),false);assert.equal(result.verifiedRequests,1);assert.equal(result.entitlementGranted,false);assert.equal(activity.at(-1).busy,false);
+ context.active=true;context.removeAdsPurchasesEnabled=true;result=await controller.load();assert.equal(result.removeAdsPurchasesEnabled,false);assert.deepEqual(result.catalog,[]);
+ const invalid=structuredClone(standalone);invalid.offers[0].billingPeriod='P3D';context.active=false;context.catalog.remove_ads={productId:standalone.id,purchaseOptionId:'remove-ads-lifetime'};assert.deepEqual(billing.selectProducts([invalid],context),[]);
+ assert.equal(billing.receipt({productId:standalone.id,purchaseToken:'actual-store-token',quantity:1,state:'pending'}),true);
+ console.log(JSON.stringify({removeAdsBillingCases:10,independentGate:true,clientGrants:0,storePriceUsed:true}));
+})().catch(error=>{console.error(error);process.exitCode=1;});

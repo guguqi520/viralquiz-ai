@@ -20,7 +20,8 @@
  const plugin=nativePlugin();
  const controller=root.VQNativeBilling?.create({plugin,request,session,ensure:()=>root.VQPlayer?.ensure?.()||Promise.resolve(false),
   beforePurchase:()=>root.VQNativeAge?.guard({interactive:true})??Promise.resolve(0),checkPurchase:revision=>root.VQNativeAge?.assertCurrent(revision),
-  changed:()=>root.dispatchEvent(new CustomEvent('vq:native-purchase-checked'))});
+  changed:()=>root.dispatchEvent(new CustomEvent('vq:native-purchase-checked')),
+  activity:detail=>root.dispatchEvent(new CustomEvent('vq:native-billing-activity',{detail}))});
  const manageUrl='https://play.google.com/store/account/subscriptions?package=com.playviralquiz.mobile';
  function manage(){root.location.assign(manageUrl);}
  function routeLink(value,options){

@@ -10,6 +10,7 @@
  const notice=key=>{status.textContent=key?native.message(key):'';status.hidden=!key;};
  let choices=[],selectedId=null,loading=false,restoring=false,purchaseAttempt=null,paymentPending=false,loadRevision=0;
  function selected(){return choices.find(choice=>choice.product.productId===selectedId);}
+ function planTerms(plan){return plan==='remove_ads'?[window.VQAdCopy?.text('once'),window.VQAdCopy?.text('premiumSeparate')].filter(Boolean).join(' '):native.message(plan==='three_day'?'passTerms':'renewal');}
  function updateControls(){
   const busy=loading||restoring||purchaseAttempt!==null||paymentPending;
   for(const choice of choices){
@@ -25,7 +26,7 @@
   if(loading||restoring||purchaseAttempt!==null||paymentPending)return;
   const choice=choices.find(item=>item.product.productId===productId);
   if(!choice||choice.passWaiting)return;
-  selectedId=productId;terms.textContent=native.message(choice.product.plan==='three_day'?'passTerms':'renewal');updateControls();
+  selectedId=productId;terms.textContent=planTerms(choice.product.plan);updateControls();
  }
  async function purchase(){
   const choice=selected();
@@ -59,21 +60,21 @@
    const input=document.createElement('input');input.type='radio';input.name='native-plan';input.value=product.productId;input.setAttribute('aria-describedby','native-selected-terms');
    input.onchange=()=>select(product.productId);
    const content=document.createElement('span');content.className='native-plan-label';
-   const name=document.createElement('span');name.className='native-plan-name';name.textContent=native.message(product.plan);
+   const name=document.createElement('span');name.className='native-plan-name';name.textContent=product.plan==='remove_ads'?window.VQAdCopy.text('purchase'):native.message(product.plan);
    const price=document.createElement('span');price.className='native-plan-price';price.textContent=product.formattedPrice;
    const period=document.createElement('span');period.className='native-plan-period';period.textContent=native.message(product.plan==='monthly'?'monthlyPeriod':product.plan==='annual'?'annualPeriod':'once');
    content.append(name,price,period);
    for(const [suffix,className] of [['Tag','native-plan-tag'],['Summary','native-plan-summary']]){
-    const text=VQLocale.message?.('premiumValue.'+product.plan+suffix);
+    const text=product.plan==='remove_ads'?window.VQAdCopy.text(suffix==='Tag'?'priceLabel':'premiumSeparate'):VQLocale.message?.('premiumValue.'+product.plan+suffix);
     if(text){const detail=document.createElement('span');detail.className=className;detail.textContent=text;content.append(detail);}
    }
    if(passWaiting){const waiting=document.createElement('span');waiting.className='native-plan-waiting';waiting.textContent=native.message('passRepurchasePending');content.append(waiting);}
    card.append(input,content);list.append(card);
-   choices.push({card,input,product,passWaiting,available:value.purchasesEnabled===true&&!passWaiting});
+   choices.push({card,input,product,passWaiting,available:(product.plan==='remove_ads'?value.removeAdsPurchasesEnabled===true:value.purchasesEnabled===true)&&!passWaiting});
   }
   if(!choices.some(choice=>choice.product.productId===selectedId&&!choice.passWaiting))selectedId=choices.find(choice=>!choice.passWaiting)?.product.productId??null;
-  terms.textContent=selected()?native.message(selected().product.plan==='three_day'?'passTerms':'renewal'):'';
-  notice(!value.purchasesEnabled||!value.catalog.length?'unavailable':null);
+  terms.textContent=selected()?planTerms(selected().product.plan):'';
+  notice(!choices.some(choice=>choice.available)?'unavailable':null);
  }
  function previewMembership(){
   if(!loading)return;

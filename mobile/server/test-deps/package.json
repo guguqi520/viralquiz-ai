@@ -1,0 +1,12 @@
+{
+  "name": "viralquiz-ad-entitlement-test-deps",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pinned disposable PostgreSQL runtime for offline ad-entitlement tests",
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "0.6.3"
+  }
+}

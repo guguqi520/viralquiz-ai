@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <base href="../../">
+ <title>ViralQuiz — Ad-free offer development preview</title>
+ <link rel="stylesheet" href="mobile/native/web/native-ad-offer.css">
+ <style>
+  *{box-sizing:border-box}body{margin:0;background:#090e1a;color:#f4f7ff;font:16px/1.5 system-ui,sans-serif}main{max-width:500px;margin:auto;padding:70px 24px 40px}h1{font-size:44px;line-height:1.1;margin:28px 0}p{color:#aebbd0}button,select{font:inherit;padding:12px 15px;border-radius:13px;border:1px solid #4d6379;background:#1a2a43;color:#fff;min-height:46px}button{cursor:pointer}.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:24px 0}.tile{background:#14223a;border:1px solid #2c405d;border-radius:20px;padding:28px 16px;min-height:140px}.tile b{font-size:36px;color:#c6ff6b;display:block}.preview-label{position:fixed;z-index:2147483005;top:0;left:0;right:0;padding:6px 9px;text-align:center;background:#1e2a43f5;color:#ced9ec;font:10px/1.3 system-ui,sans-serif;letter-spacing:.03em;pointer-events:none}.controls{display:flex;gap:8px;flex-wrap:wrap}
+ </style>
+ <script>
+  window.previewLocale=new URLSearchParams(location.search).get('lang')||'en';
+  window.VQLocale={get:()=>window.previewLocale};
+ </script>
+ <script src="mobile/native/web/native-ad-copy.js"></script>
+ <script src="mobile/native/web/native-ad-offer.js"></script>
+</head>
+<body>
+ <div class="preview-label">DEVELOPMENT PREVIEW · SAMPLE PRICE US$4.99 · NO PAYMENT</div>
+ <main>
+  <p>ViralQuiz AI</p><h1>One more<br>challenge?</h1><p>This page is a development fixture. Its purchase button never opens a real checkout.</p>
+  <div class="controls"><select id="locale" aria-label="Preview language"><option value="en">English</option><option value="zh-CN">简体中文</option><option value="zh-TW">繁體中文</option><option value="es">Español</option><option value="pt-BR">Português</option><option value="ja">日本語</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="id">Bahasa Indonesia</option><option value="ko">한국어</option></select><button id="show">Preview offer</button></div>
+  <div class="tiles"><div class="tile"><b>↗</b>Visual challenges</div><div class="tile"><b>?</b>Shape logic</div><div class="tile"><b>□</b>Pattern repair</div><div class="tile"><b>5</b>Daily challenge</div></div>
+  <p id="outcome" aria-live="polite">Close, Escape, the free-play button and the native back event all dismiss the offer.</p>
+ </main>
+ <script>
+  const locale=document.getElementById('locale');locale.value=VQAdCopy.locale();
+  function showOffer(){document.documentElement.lang=VQAdCopy.locale();VQAdOffer.open({formattedPrice:'US$4.99',onPurchase:async offer=>{await new Promise(resolve=>setTimeout(resolve,700));offer.setStatus(VQAdCopy.text('unavailable'));},onRestore:async offer=>{await new Promise(resolve=>setTimeout(resolve,700));offer.setStatus(VQAdCopy.text('unavailable'));},onClose:reason=>{document.getElementById('outcome').textContent='Offer closed: '+reason;}});}
+  document.getElementById('show').addEventListener('click',showOffer);
+  locale.addEventListener('change',()=>{window.previewLocale=locale.value;document.documentElement.lang=VQAdCopy.locale();});
+  showOffer();
+ </script>
+</body>
+</html>

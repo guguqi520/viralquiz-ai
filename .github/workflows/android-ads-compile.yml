@@ -1,0 +1,133 @@
+name: Build Android test advertising APK
+
+on:
+  pull_request:
+    paths:
+      - 'mobile/**'
+      - 'tests/test_android_test_ads_artifact.py'
+      - 'tests/test_android_test_ads_launch.py'
+      - 'tests/test_android_ad_acceptance.py'
+      - 'tests/test_native_ads_share.py'
+      - 'tests/fixtures/NativeAdsDriverHarness.java'
+      - '.github/workflows/android-ads-compile.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: viralquiz-android-ads-compile-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-ad-sdk-compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      VQ_TEST_ADS_SOURCE_SHA: ${{ github.sha }}
+      VQ_TEST_ADS_PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      VQ_TEST_ADS_RUN_ID: ${{ github.run_id }}
+      VQ_TEST_ADS_RUN_ATTEMPT: ${{ github.run_attempt }}
+    steps:
+      - name: Check out the pull request source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Install the pinned screenshot inspection dependency
+        run: |
+          python -m pip install --disable-pip-version-check --only-binary=:all: Pillow==12.1.0
+      - name: Check artifact verification before building
+        run: python -m unittest tests.test_android_test_ads_artifact tests.test_android_test_ads_launch tests.test_android_ad_acceptance -v
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: actions/setup-java@dded0888837ed1f317902acf8a20df0ad188d165 # v5.0.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Verify refusal, unknown consent and native cancellation guards
+        run: python -m unittest tests.test_native_ads_share -v
+      - name: Provision the supported Capacitor 9 Android SDK
+        run: |
+          test -d "$ANDROID_HOME"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install 'cmdline-tools;23.0'
+          mv "$ANDROID_HOME/cmdline-tools/latest" "$RUNNER_TEMP/viralquiz-sdk-tools-original"
+          ln -s "$ANDROID_HOME/cmdline-tools/23.0" "$ANDROID_HOME/cmdline-tools/latest"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --version
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.0' 'build-tools;37.0.0' 'platform-tools'
+      - name: Generate the Android project from locked dependencies
+        working-directory: mobile
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          python prepare_app.py
+          npx --no-install cap add android
+          npx --no-install cap sync android
+          python install_play_billing.py
+          python install_android_release.py
+      - name: Build the demo-ad debug APK and compile release APIs
+        working-directory: mobile/android
+        run: |
+          chmod +x ./gradlew
+          ./gradlew --no-daemon --console=plain :app:assembleDebug :app:assembleDebugAndroidTest :app:compileReleaseJavaWithJavac \
+            -PviralquizAdsMode=test -PviralquizEnableProductionAds=false \
+            -PviralquizLicenseTestPurchases=false -PviralquizProductionPurchases=false \
+            -PviralquizSignRelease=false -PviralquizVersionCode=10000
+      - name: Verify the packaged demo IDs, disabled purchases and debug signature
+        run: |
+          python mobile/verify_test_ads_apk.py \
+            --android mobile/android --sdk "$ANDROID_HOME" \
+            --source-sha "$VQ_TEST_ADS_SOURCE_SHA" \
+            --pr-head-sha "$VQ_TEST_ADS_PR_HEAD_SHA" \
+            --run-id "$VQ_TEST_ADS_RUN_ID" --run-attempt "$VQ_TEST_ADS_RUN_ATTEMPT" \
+            --output android-test-ads-artifacts
+      - name: Enable acceleration for the disposable emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=/"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Verify the same APK startup and isolated real Google demo SDK
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: '37.0'
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: |
+            python mobile/check_test_ads_launch.py --artifact android-test-ads-artifacts --diagnostics android-test-ads-launch-diagnostics
+            python mobile/run_android_ads_acceptance.py --lane sdk --installed --artifact android-test-ads-artifacts --test-apk mobile/android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk --sdk "$ANDROID_HOME" --output android-sdk-ad-evidence
+      - name: Save the verified APK for a dedicated emulator
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: viralquiz-android-test-ads-10000-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: android-test-ads-artifacts/
+          retention-days: 7
+          if-no-files-found: error
+      - name: Preserve failed startup diagnostics without an APK
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: viralquiz-test-ads-startup-failure-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: android-test-ads-launch-diagnostics/
+          retention-days: 7
+          if-no-files-found: ignore
+      - name: Save scoped SDK observations without account data
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: viralquiz-real-demo-sdk-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: android-sdk-ad-evidence/
+          retention-days: 7
+          if-no-files-found: ignore
+
+# Only the default debug key signs this installable emulator APK. No release
+# signing, AAB, secrets, store upload, publication or account login is requested.
+# All ad IDs are Google's demo IDs; server entitlement checks remain mandatory.
+# The separate androidTest SDK probe does not execute or certify that product
+# journey. Dependency/network failures (including HTTP 429) remain failures;
+# this lane does not bypass repository limits or silently substitute an AAR.
