@@ -24,6 +24,25 @@ def member():
              "normal_ui_signed_out": True, "signed_out_unknown_suppressed": True})
 
 
+def rights_snapshot(environment=None, ad_free=True):
+    present = environment is not None
+    return {"read_state": "object" if present else "null", "ok": True if present else None,
+            "verified": True if present else None, "environment": environment or "unknown",
+            "reason": ("active_membership" if ad_free else "none") if present else "unknown",
+            "is_ad_free": ad_free if present else None, "active_membership": ad_free if present else None,
+            "checked_at_fresh": present, "policy_valid": present,
+            "classification": environment + ("_ad_free" if ad_free else "_free") if present else "unknown"}
+
+
+def member_diagnostic():
+    context = {"page_visible": True, "browser_online": True, "session_present": True,
+               "player_identity_scope_present": True, "controller_busy": False, "privacy_control_unhidden": True}
+    return {"scope": "member_entitlement_observation_only", "phase": "first_session", "refresh_outcome": "resolved",
+            "decision": rights_snapshot(), "final_read": rights_snapshot(), "decision_context": context.copy(),
+            "final_context": context.copy(), "transport": "not_observed", "request_count": "none",
+            "response_body": "not_observed", "response": rights_snapshot()}
+
+
 def ump_signals(observed=True):
     return {"scope": "sample_publisher_observation_only", "debug_geography_enabled": False,
             "production_admission_verified": False, "observation_status": "observed" if observed else "not_observed",
@@ -83,6 +102,59 @@ class AndroidAdAcceptanceTests(unittest.TestCase):
             runner.member_evidence(first, {})
         with self.assertRaises(runner.CheckFailed):
             runner.member_evidence(first, {**cold, "entitlement_reason": "permanent_monthly"})
+
+    def test_member_diagnostic_does_not_promote_http_or_later_state_to_the_decision(self):
+        value = member_diagnostic()
+        self.assertEqual(runner.member_diagnostic(value), value)
+        # Header observation with an unfinished clone is not a parsed body and
+        # must never delay or become the entitlement decision.
+        value.update(transport="http_success", request_count="one")
+        pending = runner.member_diagnostic(value)
+        self.assertEqual(pending["response_body"], "not_observed")
+        self.assertEqual(pending["response"]["read_state"], "null")
+        self.assertEqual(pending["decision"]["classification"], "unknown")
+        value.update(transport="http_success", request_count="one", response_body="parsed")
+        value["response"] = rights_snapshot("production")
+        value["final_read"] = rights_snapshot("production")
+        result = runner.member_diagnostic(value)
+        self.assertEqual(result["decision"]["classification"], "unknown")
+        self.assertEqual(result["final_read"]["classification"], "production_ad_free")
+        self.assertNotIn("passed", result)
+        for environment in ("production", "test"):
+            for ad_free in (False, True):
+                value["decision"] = rights_snapshot(environment, ad_free)
+                self.assertEqual(runner.member_diagnostic(value)["decision"], rights_snapshot(environment, ad_free))
+        value["decision"].update(policy_valid=False, checked_at_fresh=False, classification="invalid")
+        self.assertEqual(runner.member_diagnostic(value)["decision"]["classification"], "invalid")
+        with self.assertRaises(runner.CheckFailed):
+            runner.member_evidence(result, result)
+
+    def test_member_diagnostic_rejects_private_fields_and_non_allowlisted_values(self):
+        value = member_diagnostic()
+        alterations = [((), "email", "private-canary"), (("decision",), "token", "private-canary"),
+                       (("response",), "checkedAt", "2026-12-14T00:00:00Z"),
+                       (("final_context",), "identity", "private-canary"),
+                       (("decision",), "environment", "private-canary"),
+                       (("decision",), "reason", "private-canary"), (("decision",), "ok", 1),
+                       (("decision",), "checked_at_fresh", "true"), (("decision_context",), "controller_busy", 0),
+                       ((), "transport", "https://private.invalid"), ((), "request_count", 1),
+                       ((), "passed", True), (("decision",), "classification", "production_ad_free")]
+        for path, key, item in alterations:
+            changed = copy.deepcopy(value)
+            target = changed
+            for field in path:
+                target = target[field]
+            target[key] = item
+            with self.subTest(path=path, key=key), self.assertRaises(runner.CheckFailed):
+                runner.member_diagnostic(changed)
+        changed = copy.deepcopy(value)
+        del changed["decision"]["policy_valid"]
+        with self.assertRaises(runner.CheckFailed):
+            runner.member_diagnostic(changed)
+        with self.assertRaises(runner.CheckFailed):
+            runner.member_diagnostic({**value, "transport": "http_success"})
+        with self.assertRaises(runner.CheckFailed):
+            runner.member_diagnostic({**value, "response": rights_snapshot("production")})
 
     def test_sdk_proof_needs_real_show_impression_label_and_dismissal(self):
         value = sdk()

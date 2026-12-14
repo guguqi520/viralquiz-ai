@@ -103,6 +103,55 @@ def member_evidence(first, cold):
     return {"first_session": first, "cold_start": cold}
 
 
+def member_diagnostic(value):
+    """Optional observation only; a response is never promoted to accepted rights."""
+    fields = {"scope", "phase", "refresh_outcome", "decision", "final_read", "decision_context",
+              "final_context", "transport", "request_count", "response_body", "response"}
+    require(type(value) is dict and set(value) == fields, "VQ_AD_RUN_MEMBER_DIAGNOSTIC_FIELDS")
+    require(value["scope"] == "member_entitlement_observation_only"
+            and value["phase"] in {"first_session", "cold_start"}
+            and value["refresh_outcome"] in {"pending", "resolved", "rejected"}
+            and value["transport"] in {"not_observed", "http_success", "http_auth_rejected",
+                "http_request_rejected", "http_server_failure", "http_other", "network_or_abort"}
+            and value["request_count"] in {"none", "one", "multiple"}
+            and value["response_body"] in {"not_observed", "parsed", "unreadable"}, "VQ_AD_RUN_MEMBER_DIAGNOSTIC_ENUM")
+    nullable = {"ok", "verified", "is_ad_free", "active_membership"}
+    snapshot_fields = nullable | {"read_state", "environment", "reason", "checked_at_fresh", "policy_valid", "classification"}
+    reasons = {"permanent_monthly", "permanent_annual", "permanent_purchase", "three_day", "active_membership", "none",
+               "entitlement_unavailable", "authentication_unavailable", "login_required", "verified_account_required",
+               "invalid_origin", "invalid_request", "unknown"}
+    for key in ("decision", "final_read", "response"):
+        observed = value[key]
+        require(type(observed) is dict and set(observed) == snapshot_fields, "VQ_AD_RUN_MEMBER_DIAGNOSTIC_SNAPSHOT")
+        require(all(observed[field] is None or type(observed[field]) is bool for field in nullable)
+                and type(observed["checked_at_fresh"]) is bool and type(observed["policy_valid"]) is bool
+                and observed["read_state"] in {"null", "object", "other"}
+                and observed["environment"] in {"production", "test", "unknown"}
+                and observed["reason"] in reasons, "VQ_AD_RUN_MEMBER_DIAGNOSTIC_TYPES")
+        if observed["policy_valid"]:
+            require(observed["read_state"] == "object" and observed["ok"] is True and observed["verified"] is True
+                    and observed["checked_at_fresh"] is True and observed["environment"] in {"production", "test"}
+                    and type(observed["is_ad_free"]) is bool and type(observed["active_membership"]) is bool,
+                    "VQ_AD_RUN_MEMBER_DIAGNOSTIC_VALIDITY")
+            category = observed["environment"] + ("_ad_free" if observed["is_ad_free"] else "_free")
+        else:
+            category = "unknown" if observed["read_state"] == "null" else "invalid"
+        require(observed["classification"] == category, "VQ_AD_RUN_MEMBER_DIAGNOSTIC_CLASSIFICATION")
+        if observed["read_state"] == "null":
+            require(all(observed[field] is None for field in nullable) and observed["environment"] == "unknown"
+                    and observed["reason"] == "unknown" and not observed["checked_at_fresh"], "VQ_AD_RUN_MEMBER_DIAGNOSTIC_NULL")
+    contexts = {"page_visible", "browser_online", "session_present", "player_identity_scope_present",
+                "controller_busy", "privacy_control_unhidden"}
+    for key in ("decision_context", "final_context"):
+        require(type(value[key]) is dict and set(value[key]) == contexts
+                and all(type(flag) is bool for flag in value[key].values()), "VQ_AD_RUN_MEMBER_DIAGNOSTIC_CONTEXT")
+    if value["request_count"] == "none":
+        require(value["transport"] == "not_observed" and value["response_body"] == "not_observed", "VQ_AD_RUN_MEMBER_DIAGNOSTIC_TRANSPORT")
+    if value["response_body"] != "parsed":
+        require(value["response"]["read_state"] == "null", "VQ_AD_RUN_MEMBER_DIAGNOSTIC_BODY")
+    return value
+
+
 def ump_signal_evidence(value, updated):
     fixed = {"scope": "sample_publisher_observation_only", "debug_geography_enabled": False,
              "production_admission_verified": False}
@@ -265,6 +314,13 @@ def main():
         failure = "VQ_AD_RUN_UNEXPECTED_FAILURE"
     finally:
         os.environ.pop("VQ_QA_EMAIL", None); os.environ.pop("VQ_QA_PASSWORD", None)
+        if owned and args.lane == "member":
+            try:
+                diagnostic = private_path / "member-rights-diagnostic.json"
+                adb("pull", "/sdcard/Android/data/" + APP_ID + "/files/ad-privacy-evidence/rights-diagnostic.json", str(diagnostic))
+                report["member_diagnostic"] = member_diagnostic(read_json(diagnostic))
+            except Exception:
+                report["member_diagnostic_status"] = "unavailable_or_rejected"
         if failure and owned and args.lane == "sdk":
             try:
                 diagnostic = private_path / "sdk-failure.json"
