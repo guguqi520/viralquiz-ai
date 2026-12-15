@@ -1,6 +1,8 @@
 """Evidence/credential boundary tests, never substitutes for a Google SDK run."""
 import copy
 import os
+from pathlib import Path
+import re
 import subprocess
 import unittest
 from unittest.mock import patch
@@ -67,6 +69,45 @@ def sdk():
 
 
 class AndroidAdAcceptanceTests(unittest.TestCase):
+    def test_member_instrumentation_uses_the_available_capacitor_bridge(self):
+        source = (Path(__file__).resolve().parents[1] / "mobile/native/android/ViralQuizAdPrivacyTest.java").read_text()
+        expression = re.search(r'ADS_PLUGIN_JS\s*=\s*("[^"\n]+");', source)
+        self.assertIsNotNone(expression, "Read the actual instrumented bridge expression")
+        script = r"""
+const assert = require('node:assert/strict'), vm = require('node:vm');
+const expression = JSON.parse(process.argv[1]);
+const resolve = Capacitor => vm.runInNewContext(expression, {Capacitor});
+(async () => {
+  for (const mode of ['injected', 'registered', 'both', 'registration-unavailable']) {
+    const calls = [];
+    const plugin = {};
+    for (const method of ['readiness', 'requestConsent', 'loadInterstitial', 'showInterstitial']) {
+      plugin[method] = async value => { calls.push([method, value]); return {method}; };
+    }
+    const sentinel = {readiness: () => { throw Error('wrong bridge selected'); }};
+    const register = name => { assert.equal(name, 'ViralQuizAds'); return plugin; };
+    const bridge = mode === 'injected' ? {Plugins: {ViralQuizAds: plugin}}
+      : mode === 'registered' ? {registerPlugin: register}
+      : mode === 'both' ? {registerPlugin: register, Plugins: {ViralQuizAds: sentinel}}
+      : {registerPlugin: () => undefined, Plugins: {ViralQuizAds: plugin}};
+    const actual = resolve(bridge);
+    assert.equal(actual, plugin);
+    const argument = {entitlement: {verified: true, isAdFree: true}};
+    for (const method of ['readiness', 'requestConsent', 'loadInterstitial', 'showInterstitial']) {
+      assert.deepEqual(await actual[method](argument), {method});
+    }
+    assert.deepEqual(calls.map(([method]) => method), ['readiness', 'requestConsent', 'loadInterstitial', 'showInterstitial']);
+    assert.ok(calls.every(([, value]) => value === argument));
+  }
+  assert.throws(() => resolve({}).readiness(), TypeError);
+  assert.throws(() => resolve({Plugins: {ViralQuizAds: {}}}).readiness(), TypeError);
+  assert.throws(() => resolve({registerPlugin: () => { throw Error('registration-failed'); },
+    Plugins: {ViralQuizAds: {}}}), /registration-failed/);
+})().catch(error => { console.error(error); process.exitCode = 1; });
+"""
+        result = subprocess.run(["node", "-e", script, expression.group(1)], capture_output=True, text=True, check=False)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_one_exact_completed_phase_is_required(self):
         cls, method = "com.playviralquiz.mobile.ViralQuizAdPrivacyTest", "memberFirstSessionPrivacy"
         runner.phase_result(phase(cls, method), cls, method, set())
