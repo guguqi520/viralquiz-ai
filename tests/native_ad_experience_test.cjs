@@ -54,14 +54,14 @@ function harness(options={}){
   privacyOptions:async()=>ready,
  };
  root.Capacitor={isNativePlatform:()=>true,getPlatform:()=>options.platform??'android',registerPlugin:()=>plugin};
- root.VQNativeSession={ready:Promise.resolve(),read:()=>currentOwner};
- root.VQPlayer={identityScope:'fixture-user-a',ensure:async()=>options.anonymous?false:true};
+ root.VQNativeSession={ready:options.sessionReady??Promise.resolve(),read:()=>currentOwner};
+ root.VQPlayer={identityScope:options.identity??'fixture-user-a',ensure:async()=>options.anonymous?false:true};
  root.VQIsHome=()=>state.home;
  root.VQIsSafeAdBreak=()=>state.safeBreak;
  root.VQNative={controller:{
   load:async()=>{calls.catalog.push(clock.now);return options.catalog?options.catalog(calls.catalog.length):catalog;},
-  purchase:async id=>{calls.purchase.push(id);return {responseCode:0};},
-  restore:async()=>{calls.restore.push(clock.now);return {};},
+  purchase:async id=>{calls.purchase.push(id);return options.purchase?options.purchase(id):{responseCode:0};},
+  restore:async()=>{calls.restore.push(clock.now);return options.restore?options.restore():{};},
  }};
  root.VQAdCopy={text:key=>key};
  root.VQAdOffer={open:config=>{
@@ -99,6 +99,100 @@ test('daily promotion displays once after a verified free first entry, stays dis
  a.emit('pagehide');await a.flush();
  const b=harness({local:a.local,sessionStore:a.sessionStore,now:a.clock.now});await b.flush();assert.equal(b.calls.offers.length,0);
  const c=harness({local:a.local,sessionStore:a.sessionStore,now:a.clock.now+86400000});await c.flush();assert.equal(c.calls.offers.length,1);
+});
+
+test('daily promotion caps are account-bound and survive cold launches across a local date boundary',async()=>{
+ const beforeMidnight=new RealDate(2026,11,13,23,59,59,990).getTime(),local=new Storage();
+ const a=harness({now:beforeMidnight,local});await a.flush();assert.equal(a.calls.offers.length,1);a.closeOffer();
+ const b=harness({now:beforeMidnight,local,identity:'fixture-user-b'});await b.flush();assert.equal(b.calls.offers.length,1);b.closeOffer();
+ for(const identity of ['fixture-user-a','fixture-user-b']){
+  const reopened=harness({now:beforeMidnight+1,local,identity,sessionStore:new Storage()});await reopened.flush();
+  assert.equal(reopened.calls.offers.length,0,identity+' keeps its own dismissal after a cold launch');
+ }
+ const nextDay=harness({now:beforeMidnight+20,local,sessionStore:new Storage()});await nextDay.flush();
+ assert.equal(nextDay.calls.offers.length,1,'the next local calendar day is eligible without waiting 24 hours');
+});
+
+test('a retained home document can offer on the next daily reopening without interrupting a resumed round',async()=>{
+ for(const resumedBy of ['visibility','pageshow']){
+  const h=harness({now:new RealDate(2026,11,13,23,59,59,990).getTime()});await h.flush();h.closeOffer();
+  if(resumedBy==='visibility'){h.doc.visibilityState='hidden';h.doc.dispatchEvent({type:'visibilitychange'});}
+  else h.emit('pagehide');
+  await h.advance(20);h.doc.visibilityState='visible';
+  if(resumedBy==='visibility')h.doc.dispatchEvent({type:'visibilitychange'});
+  else h.root.dispatchEvent({type:'pageshow',persisted:true});
+  await h.flush();assert.equal(h.calls.offers.length,2,resumedBy+' uses the new local day');h.closeOffer();
+  h.doc.visibilityState='hidden';h.doc.dispatchEvent({type:'visibilitychange'});
+  h.doc.visibilityState='visible';h.doc.dispatchEvent({type:'visibilitychange'});await h.flush();
+  assert.equal(h.calls.offers.length,2,'same-day foregrounding cannot replay the dismissed offer');
+ }
+ const playing=harness({now:new RealDate(2026,11,13,23,59,59,990).getTime()});await playing.flush();playing.closeOffer();
+ playing.emit('vq:game-state',{type:'start',id:'overnight-round'});
+ playing.doc.visibilityState='hidden';playing.doc.dispatchEvent({type:'visibilitychange'});await playing.advance(20);
+ playing.doc.visibilityState='visible';playing.doc.dispatchEvent({type:'visibilitychange'});await playing.flush();
+ playing.emit('vq:game-state',{type:'finish',id:'overnight-round',completed:true,surface:'quick'});playing.emit('vq:home');await playing.flush();
+ assert.equal(playing.calls.offers.length,1,'foregrounding a round cannot queue a sales card for its result or return');
+ for(const protection of ['result','share','billing','owned','unknown']){
+  const h=harness({now:new RealDate(2026,11,13,23,59,59,990).getTime()});await h.flush();h.closeOffer();
+  if(protection==='result')h.state.home=false;
+  if(protection==='share')h.emit('vq:share-open');
+  if(protection==='billing')h.emit('vq:native-billing-activity',{busy:true,kind:'purchase'});
+  if(protection==='owned')h.state.entitlement=now=>owned(now,'permanent_purchase');
+  if(protection==='unknown')h.state.entitlement={ok:false,verified:false};
+  h.doc.visibilityState='hidden';h.doc.dispatchEvent({type:'visibilitychange'});await h.advance(20);
+  h.doc.visibilityState='visible';h.doc.dispatchEvent({type:'visibilitychange'});await h.flush();
+  assert.equal(h.calls.offers.length,1,protection+' remains protected when the app resumes');
+  if(protection==='billing')h.emit('vq:native-billing-activity',{busy:false,kind:'purchase'});
+  h.state.home=true;h.emit('vq:home');await h.flush();
+  assert.equal(h.calls.offers.length,1,protection+' does not leave a delayed daily promotion');
+ }
+});
+
+test('native session initialization retries the first home check after invalidating the pending login read',async()=>{
+ const sessionReady=deferred(),h=harness({sessionReady:sessionReady.promise});await h.flush();
+ assert.equal(h.calls.fetch.length,0);assert.equal(h.calls.offers.length,0);
+ h.emit('vq:native-session-changed',{reason:'loaded'});sessionReady.resolve();await h.flush();
+ assert.equal(h.calls.offers.length,1,'the first eligible home entry is not lost behind its stale task');
+});
+
+test('restore completion queues one fresh home check while an older store-price read is settling',async()=>{
+ const price=deferred();let h;
+ h=harness({catalog:n=>n===1?price.promise:Promise.resolve(h.catalog)});await h.flush();
+ h.emit('vq:native-billing-activity',{busy:true,kind:'restore'});
+ h.emit('vq:native-billing-activity',{busy:false,kind:'restore'});
+ h.emit('vq:home');price.resolve(h.catalog);await h.flush();
+ assert.equal(h.calls.offers.length,1);assert.equal(h.calls.catalog.length,2,'overlapping events coalesce into one replacement check');
+});
+
+test('the replacement home check waits for restored rights and never promotes a restored owner',async()=>{
+ const price=deferred(),h=harness({catalog:()=>price.promise});await h.flush();
+ h.emit('vq:native-billing-activity',{busy:true,kind:'restore'});
+ h.state.entitlement=now=>owned(now,'permanent_purchase');
+ h.emit('vq:native-billing-activity',{busy:false,kind:'restore'});price.resolve(h.catalog);await h.flush();
+ assert.equal(h.calls.offers.length,0);assert.equal(h.calls.show.length,0);assert.equal(h.local.getItem(OFFER),null);
+ assert.equal(h.root.VQNativeAds.read().isAdFree,true);
+});
+
+test('a queued home recheck cannot promote after the player starts or returns from a round',async()=>{
+ const price=deferred(),h=harness({catalog:()=>price.promise});await h.flush();
+ h.emit('vq:native-billing-activity',{busy:true,kind:'restore'});
+ h.emit('vq:native-billing-activity',{busy:false,kind:'restore'});
+ await h.complete('already-playing');price.resolve(h.catalog);await h.flush();
+ h.emit('vq:home');await h.flush();assert.equal(h.calls.offers.length,0);
+ assert.equal(h.local.getItem(OFFER),null,'skipping an interrupted entry does not consume the next launch');
+});
+
+test('a delayed store price rechecks the latest durable day and preserves other accounts',async()=>{
+ for(const sameAccount of [true,false]){
+  const local=new Storage(),price=deferred(),waiting=harness({local,catalog:()=>price.promise});await waiting.flush();
+  const newer=harness({local,identity:sameAccount?'fixture-user-a':'fixture-user-b'});await newer.flush();
+  assert.equal(newer.calls.offers.length,1);newer.closeOffer();
+  price.resolve(waiting.catalog);await waiting.flush();
+  assert.equal(waiting.calls.offers.length,sameAccount?0:1,'a stale page cannot replay the same account offer');
+  const days=JSON.parse(local.getItem(OFFER)),today=waiting.root.VQAdPolicy.day();
+  assert.equal(days['fixture-user-a'],today);
+  if(!sameAccount)assert.equal(days['fixture-user-b'],today,'a late write preserves the other account day');
+ }
 });
 
 test('permanent benefits, active trial and complimentary membership suppress promotion and interstitials',async()=>{
@@ -166,6 +260,21 @@ test('closing the offer cancels pending entitlement, age and billing-context che
  }
 });
 
+test('store cancellation stays dismissible and a successful restore removes the offer without a client-side grant',async()=>{
+ const cancelled=harness({purchase:async()=>({responseCode:1})});await cancelled.flush();
+ const dialog=cancelled.calls.offers[0].dialog;await dialog.config.onPurchase();await cancelled.flush();
+ assert.equal(dialog.status,'cancelled');assert.equal(dialog.busy,false);assert.equal(dialog.closed,false);
+ cancelled.closeOffer();await cancelled.complete('free-after-cancel');
+ assert.equal(dialog.closed,true);assert.equal(cancelled.calls.offers.length,1);assert.equal(cancelled.calls.show.length,0);
+ assert.equal(cancelled.root.VQNativeAds.read().isAdFree,false,'cancellation cannot manufacture an entitlement');
+ const restoring=harness();await restoring.flush();
+ const restoredDialog=restoring.calls.offers[0].dialog;restoring.state.entitlement=now=>owned(now,'permanent_purchase');
+ await restoredDialog.config.onRestore();await restoring.flush();
+ assert.equal(restoring.calls.restore.length,1);assert.equal(restoredDialog.closed,true);
+ assert.equal(restoring.root.VQNativeAds.read().isAdFree,true,'only the fresh server result establishes restored ad removal');
+ restoring.emit('vq:home');await restoring.flush();assert.equal(restoring.calls.offers.length,1);
+});
+
 test('a daily promotion requires the standalone product gate and a real localized store price',async()=>{
  const product={plan:'remove_ads',productId:'general_remove_ads_google',formattedPrice:'US$4.99'};
  for(const catalog of [
@@ -201,6 +310,17 @@ test('late native-readiness callback cannot present an interstitial during gamep
  await h.flush();h.emit('vq:between-rounds');await h.flush();assert.equal(h.calls.readiness.length,2);
  h.emit('vq:game-state',{type:'start',id:'new-active-round'});pending.resolve(ready);await h.flush();
  assert.equal(h.calls.show.length,0);assert.ok(h.calls.suspend.length>0);
+});
+
+test('answering, countdown and result actions stay clear until the player explicitly reaches a safe break',async()=>{
+ const h=harness({page:'game',safeBreak:false,sessionStore:dueSession()});await h.flush();
+ h.emit('vq:game-state',{type:'start',id:'timed-round'});await h.flush();
+ await h.between();await h.advance(FIVE_MINUTES);await h.between();
+ assert.equal(h.calls.offers.length,0);assert.equal(h.calls.show.length,0,'an active timed round is never an ad break');
+ h.emit('vq:game-state',{type:'finish',id:'timed-round',completed:true,surface:'free_library',perfect:false});await h.flush();
+ h.emit('vq:home');await h.between();
+ assert.equal(h.calls.show.length,0,'a result screen and its controls are not a safe break');
+ h.state.safeBreak=true;await h.between();assert.equal(h.calls.show.length,1,'the explicit lobby return can consume the ready break');
 });
 
 test('native billing activity blocks both delayed promotion and an otherwise ready interstitial',async()=>{

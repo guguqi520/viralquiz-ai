@@ -100,6 +100,57 @@ worker's original three-day one-time quarantine expression occurred exactly
 once. The assertions confirmed that only this expression expands to include
 the new non-consumable product, with all existing release-policy fields intact.
 
+## Additional lifecycle acceptance — 15 December 2026
+
+The source under review is main
+`d7c4040508aae9eb421eacd831bbfee09bf13292`. Five additional actual-SQL tests
+extend the existing cases without changing product SQL, Edge code, native
+controllers, purchase policy or advertising switches:
+
+- The original 72-hour endpoint is checked 1 millisecond before, exactly at,
+  and 1 millisecond after expiry. The synthetic row deliberately remains
+  `status=verified`, proving that access expires without waiting for a worker
+  to change that status. Expiry creates no permanent source.
+- The same endpoint checks cover the closed-test uncertainty guard. Before
+  expiry it remains unknown/test; at or after expiry it no longer suppresses
+  an otherwise free decision. Test content and new purchases stay closed and
+  no test evidence becomes a production paid benefit.
+- Actual Edge verification feeds the actual SQL dispatcher for a three-day
+  receipt and its restore. Restoring the same receipt keeps its precise
+  original timestamps; a changed completion time is rejected by SQL.
+- Synthetic monthly and annual provider receipts pass through the actual
+  server verification, encrypted durable storage and acknowledgement. Cancelled renewal and a
+  subsequent provider expiry stop Premium as appropriate while preserving
+  permanent ad removal; an exact-order chargeback removes that source.
+- The independent non-consumable passes through pending, a failed
+  acknowledgement response, successful restore and another account's denied
+  restore. It grants no Premium. A refund leaves an independent paid Stripe
+  invoice effective; revoking the final source removes ad removal. Replayed
+  positive evidence cannot undo the refund tombstone.
+
+These connection tests inject only synthetic Auth and Google provider replies;
+they do not return canned successful billing RPC results. The real SQL handles
+the account binding, lease, commit, acknowledgement, restore and status checks.
+The provider stub also verifies that the real durable commit exists before
+acknowledgement. No network provider or deployed database is called.
+
+The backend suite now contains 36 top-level tests: 12 Edge, 21 SQL/integration
+and 3 SQL-runner tests. Reproduce these offline backend checks with:
+
+```sh
+node --test mobile/server/ad-entitlements-edge.test.cjs mobile/server/ad-entitlements-sql-runner.test.mjs mobile/server/ad-entitlements-postgres.test.mjs
+```
+
+Native controller, browser and device acceptance results are recorded by their
+respective verification suites.
+
+The real three-day test order has an independently recorded original end of
+`2026-12-15T13:11:07.308Z` (21:11:07.308 in Perth). Synthetic database boundaries
+and provider-expiry replies are not evidence that this real order has naturally
+expired. Its scheduled read-only follow-up remains separate. The standalone
+store product/option and real monthly, annual, refund, restore and purchase
+acceptance also remain separate; these tests do not make any product buyable.
+
 ## Evidence limits and next integration step
 
 Stripe's read columns and relevant single-scope suppression constraint are

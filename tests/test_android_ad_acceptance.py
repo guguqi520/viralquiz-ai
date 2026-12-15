@@ -57,6 +57,18 @@ def ump_signals(observed=True):
             "product_consent_policy_allows": False}
 
 
+def sdk_diagnostics(status="loaded"):
+    absent = {"present": False, "domain": "none", "code": -1, "message_kind": "none"}
+    failed = status == "failed"
+    return {"scope": "google_demo_sdk_diagnostics_only", "request_is_test_device": "TRUE",
+            "initialization": {"observation_status": "observed", "adapter_count": 1, "ready_count": 1},
+            "load": {"observation_status": status,
+                     "error": {"present": True, "domain": "google_mobile_ads", "code": 3, "message_kind": "no_fill"} if failed else absent.copy(),
+                     "cause": absent.copy(), "response_present": True, "response_id_present": True,
+                     "adapter_count": 0, "adapter_error_count": 0, "google_adapter_present": False,
+                     "first_adapter_error": absent.copy()}}
+
+
 def sdk():
     return {"scope": "google_demo_sdk_probe_only", "stage": "complete", "sdk_version": "25.5.0",
             "demo_app_id": runner.DEMO_APP_ID, "demo_unit_id": runner.DEMO_UNIT_ID,
@@ -65,7 +77,7 @@ def sdk():
             "under_age_of_consent": True, "account_login_performed": False,
             "product_ad_journey_verified": False, "publisher_cmp_verified": False, "passed": True,
             "ump_update_succeeded": True, "ump_consent_status": 1, "ump_error_code": -1,
-            "ump_signals": ump_signals()}
+            "ump_signals": ump_signals(), "sdk_diagnostics": sdk_diagnostics()}
 
 
 class AndroidAdAcceptanceTests(unittest.TestCase):
@@ -218,6 +230,59 @@ const resolve = Capacitor => vm.runInNewContext(expression, {Capacitor});
         self.assertFalse(result["product_ad_journey_verified"])
         with self.assertRaises(runner.CheckFailed):
             runner.sdk_evidence({**value, "ump_update_succeeded": True})
+
+    def test_sdk_failure_details_distinguish_callback_state_without_granting_success(self):
+        value = sdk_diagnostics("failed")
+        self.assertEqual(runner.sdk_diagnostic_evidence(value), value)
+        self.assertNotIn("passed", value)
+        for kind in ("no_fill", "no_ad_config", "network_error", "timeout", "account_not_approved", "other"):
+            for device in ("TRUE", "FALSE", "NOT_OBSERVED", "READ_FAILED"):
+                changed = copy.deepcopy(value)
+                changed["load"]["error"]["message_kind"] = kind
+                changed["request_is_test_device"] = device
+                self.assertEqual(runner.sdk_diagnostic_evidence(changed), changed)
+        with self.assertRaises(runner.CheckFailed):
+            runner.sdk_evidence({**sdk(), "sdk_diagnostics": value})
+        response_error = copy.deepcopy(value)
+        response_error["load"].update(adapter_count=1, adapter_error_count=1, google_adapter_present=True,
+                                     first_adapter_error=value["load"]["error"].copy())
+        self.assertEqual(runner.sdk_diagnostic_evidence(response_error), response_error)
+
+    def test_sdk_diagnostics_reject_raw_provider_data_and_impossible_counts(self):
+        value = sdk_diagnostics("failed")
+        cases = [((), "response_id", "private-canary"), ((), "request_is_test_device", True),
+                 ((), "request_is_test_device", []), (("initialization",), "description", "private-canary"),
+                 (("initialization",), "ready_count", 2), (("initialization",), "adapter_count", True),
+                 (("load",), "credentials", {"token": "private-canary"}), (("load",), "response_id", "private-canary"),
+                 (("load",), "adapter_error_count", 1), (("load",), "google_adapter_present", True),
+                 (("load",), "response_present", False), (("load", "error"), "raw_message", "private-canary"),
+                 (("load", "error"), "domain", "private-canary"), (("load", "error"), "message_kind", "private-canary"),
+                 (("load", "error"), "code", True), (("load", "cause"), "present", True)]
+        for path, key, altered in cases:
+            changed = copy.deepcopy(value)
+            target = changed
+            for part in path:
+                target = target[part]
+            target[key] = altered
+            with self.subTest(path=path, key=key), self.assertRaises(runner.CheckFailed):
+                runner.sdk_diagnostic_evidence(changed)
+
+    def test_unavailable_sdk_diagnostics_stay_unknown_and_do_not_replace_real_callbacks(self):
+        value = sdk_diagnostics()
+        value["initialization"] = {"observation_status": "read_failed", "adapter_count": -1, "ready_count": -1}
+        value["request_is_test_device"] = "READ_FAILED"
+        value["load"].update(observation_status="read_failed", response_present=False, response_id_present=False)
+        result = runner.sdk_evidence({**sdk(), "sdk_diagnostics": value})
+        self.assertEqual(result["sdk_diagnostics"], value)
+        self.assertFalse(result["product_ad_journey_verified"])
+        self.assertFalse(result["publisher_cmp_verified"])
+        with self.assertRaises(runner.CheckFailed):
+            runner.sdk_evidence({**sdk(), "shown_callback": False, "sdk_diagnostics": value})
+        for key in ("response_present", "google_adapter_present"):
+            changed = copy.deepcopy(value)
+            changed["load"][key] = True
+            with self.assertRaises(runner.CheckFailed):
+                runner.sdk_diagnostic_evidence(changed)
 
     def test_ump_observations_preserve_missing_without_changing_sdk_acceptance(self):
         value = sdk()

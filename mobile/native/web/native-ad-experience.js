@@ -8,7 +8,7 @@
  const API='https://trfnodkchvztuomvvtkm.supabase.co/functions/v1/google-play-billing',PUB='sb_publishable_y7LQ7UOlEN2Iwi_PD_7stg_julwZr0i';
  const SESSION='vq_ad_session_v1',COUNTS='vq_ad_counts_v1',OFFER='vq_ad_offer_day_v1';
  const state={entitlement:null,readiness:null,owner:null,epoch:0,inflight:null,refreshTask:null,dialog:null,purchaseAbort:null,operation:false,billingBusy:false,
-  game:false,hidden:false,round:null,entry:true,consent:false,homeTask:false};
+  game:false,hidden:false,sharing:false,round:null,entry:true,entryDay:policy.day(),consent:false,homeTask:null,homeQueued:false};
  function stored(storage,key,fallback){try{const value=JSON.parse(storage.getItem(key)||'null');return value&&typeof value==='object'&&!Array.isArray(value)?value:fallback;}catch{return fallback;}}
  function durable(key){try{const raw=root.localStorage.getItem(key);if(raw===null)return {};const value=JSON.parse(raw);return value&&typeof value==='object'&&!Array.isArray(value)?value:null;}catch{return null;}}
  function put(storage,key,value){try{const raw=JSON.stringify(value);storage.setItem(key,raw);return storage.getItem(key)===raw;}catch{return false;}}
@@ -62,7 +62,7 @@
    finally{if(state.refreshTask===task)state.refreshTask=null;}
   })();state.refreshTask=task;return task.promise;
  }
- function guard(place='home'){return configured()&&visible()&&(place==='home'?atHome():atBreak())&&!busy()&&!state.dialog&&same(state.owner)&&policy.free(state.entitlement);}
+ function guard(place='home'){return configured()&&visible()&&(place==='home'?atHome():atBreak())&&!state.sharing&&!busy()&&!state.dialog&&same(state.owner)&&policy.free(state.entitlement);}
  async function catalog(){
   const value=await root.VQNative?.controller?.load();
   const product=value?.catalog?.find(item=>item.plan==='remove_ads'&&item.productId==='general_remove_ads_google');
@@ -95,10 +95,14 @@
   if(prior[identity]===policy.day()){state.entry=false;return;}
   let product;try{product=await catalog();}catch{return;}
   if(epoch!==state.epoch||!guard()||scope()!==identity)return;
-  if(!policy.offer({entitlement:state.entitlement,readiness:state.readiness,atHome:atHome(),visible:visible(),busy:busy(),shownDay:prior[identity],priceReady:!!product}))return;
+  // Another document can record a display while the store price is loading.
+  // Recheck immediately before reserving, and keep its other account entries.
+  const latest=durable(OFFER);if(!latest)return;
+  if(latest[identity]===policy.day()){state.entry=false;return;}
+  if(!policy.offer({entitlement:state.entitlement,readiness:state.readiness,atHome:atHome(),visible:visible(),busy:busy(),shownDay:latest[identity],priceReady:!!product}))return;
   // Count a display, even if the player simply closes it. Broken storage
   // suppresses promotions instead of showing the card on every navigation.
-  const today=policy.day(),recent=Object.fromEntries(Object.entries(prior).filter(([,value])=>value===today));recent[identity]=today;
+  const today=policy.day(),recent=Object.fromEntries(Object.entries(latest).filter(([,value])=>value===today));recent[identity]=today;
   run.lastOfferAt=Date.now();run.opportunity=false;
   if(!persist()||!put(root.localStorage,OFFER,recent))return;
   state.entry=false;discard();
@@ -151,14 +155,20 @@
   finally{state.operation=false;}
  }
  async function home(){
-  if(!configured()||state.homeTask||!visible()||!atHome()||busy())return;
-  state.homeTask=true;const epoch=state.epoch;
+  if(!configured()||!visible()||!atHome()||busy())return;
+  if(state.homeTask){if(state.homeTask.epoch!==state.epoch)state.homeQueued=true;return;}
+  const task={epoch:state.epoch},epoch=task.epoch;state.homeTask=task;
   try{await refresh();if(epoch!==state.epoch||!guard())return;await maybeOffer();if(epoch!==state.epoch||!guard())return;await betweenRounds();if(guard())void prepare();}
-  finally{state.homeTask=false;}
+  finally{
+   if(state.homeTask===task)state.homeTask=null;
+   // Login/restore completion can request a replacement before the invalidated
+   // task settles. Coalesce those events without retrying an unchanged failure.
+   if(state.homeQueued){state.homeQueued=false;void home();}
+  }
  }
  function onGame(event){
   const value=event.detail;if(value?.type==='start'){
-   state.game=true;state.entry=false;state.round=value.id;protect({keepCache:true});
+   state.game=true;state.sharing=false;state.entry=false;state.round=value.id;protect({keepCache:true});
   }else if(value?.type==='finish'){
    state.game=false;
    if(value.completed===true&&value.id===state.round&&value.surface!=='premium_library'){
@@ -174,11 +184,20 @@
   try{if(visible()){const result=await plugin.privacyOptions({});state.readiness={...state.readiness,...result};mountPrivacy();return result;}}
   catch{return {state:'skipped',reason:'privacy_unavailable'};}finally{state.operation=false;}
  }
+ function onVisibility(){
+  state.hidden=doc.visibilityState==='hidden';protect();if(state.hidden)return;
+  if(atHome()&&!state.sharing&&!busy()){
+   // A warm app reopening counts as a new daily entry only while at home.
+   // Resuming an unfinished round never schedules a sales card for its result.
+   const today=policy.day();if(state.entryDay!==today){state.entryDay=today;state.entry=true;}
+   void home();
+  }else void refresh();
+ }
  root.VQNativeAds=Object.freeze({refresh,protect,home,privacy,read:()=>state.entitlement});
  root.addEventListener('vq:game-state',onGame);
- root.addEventListener('vq:home',()=>{void home();});
- root.addEventListener('vq:between-rounds',()=>{void betweenRounds();});
- root.addEventListener('vq:share-open',()=>{state.entry=false;protect();});
+ root.addEventListener('vq:home',()=>{state.sharing=false;void home();});
+ root.addEventListener('vq:between-rounds',()=>{state.sharing=false;void betweenRounds();});
+ root.addEventListener('vq:share-open',()=>{state.sharing=true;state.entry=false;protect();});
  root.addEventListener('vq:achievement',()=>{run.protectedResult=true;protect();});
  root.addEventListener('vq:native-session-changed',()=>{protect();unknown();state.billingBusy=false;run.rounds=0;persist();if(atHome())void home();});
  root.addEventListener('vq:native-billing-activity',event=>{
@@ -188,7 +207,8 @@
  });
  root.addEventListener('vq:native-purchase-checked',()=>{protect({keepDialog:state.operation});void refresh();});
  root.addEventListener('offline',()=>{protect();unknown();});
- doc.addEventListener('visibilitychange',()=>{state.hidden=doc.visibilityState==='hidden';protect();if(!state.hidden)void refresh();});
+ doc.addEventListener('visibilitychange',onVisibility);
+ root.addEventListener('pageshow',event=>{if(event.persisted)onVisibility();});
  root.addEventListener('pagehide',()=>{state.hidden=true;protect({keepBreak:true,keepCache:true});});
  doc.addEventListener('click',event=>{const link=event.target.closest?.('a[href]');if(link&&/member-login|plans|premium|privacy|password/.test(link.getAttribute('href')||''))protect();},true);
  async function boot(){

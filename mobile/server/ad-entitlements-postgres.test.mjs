@@ -8,6 +8,7 @@ import {fileURLToPath} from 'node:url';
 import {runSqlScript} from './ad-entitlements-sql-runner.mjs';
 import {createHandler} from '../../supabase/functions/google-play-billing/handler.ts';
 import {BASE} from '../../supabase/functions/google-play-billing/runtime.ts';
+import {accountBinding,PRODUCTS,sha256} from '../../supabase/functions/google-play-billing/policy.ts';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'../..');
 const {PGlite}=await import(process.env.VQ_PGLITE_MODULE||new URL('./test-deps/node_modules/@electric-sql/pglite/dist/index.js',import.meta.url).href);
 const {pgcrypto}=await import(process.env.VQ_PGLITE_PGCRYPTO_MODULE||new URL('./test-deps/node_modules/@electric-sql/pglite/dist/contrib/pgcrypto.js',import.meta.url).href);
@@ -141,6 +142,64 @@ async function closedTestPassFixture(){
    SELECT 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee'::uuid,owner_id,period_start-interval '10 minutes',
     period_start+interval '80 minutes',repeat('f',64),NULL FROM google_play_billing.purchases;
  `);
+}
+
+// Auth and provider boundaries are synthetic. All account binding, receipt
+// assessment, encryption, leases, SQL writes and entitlement reads below use
+// the shipped implementations. No successful billing RPC response is mocked.
+async function edgeSqlFixture(plan,{environment='production',purchasedAt=Date.now()-3600000}={}){
+ const key='12'.repeat(32),token='fixture:edge-sql-'+plan,product=PRODUCTS[plan];
+ const binding=await accountBinding(A,key),hash=await sha256(token),order='GPA.fixture-edge-sql-'+plan.replaceAll('_','-');
+ const oneTime=plan==='three_day'||plan==='remove_ads',events=[];
+ let owner=A,failAcknowledgement=false;
+ const providerBody=oneTime?{
+  purchaseStateContext:{purchaseState:'PURCHASED'},purchaseCompletionTime:new Date(purchasedAt).toISOString(),
+  acknowledgementState:'ACKNOWLEDGEMENT_STATE_PENDING',orderId:order,obfuscatedExternalAccountId:binding,
+  productLineItem:[{productId:product,productOfferDetails:{purchaseOptionId:plan==='three_day'?'three-day':'remove-ads-lifetime',
+   quantity:1,refundableQuantity:1,consumptionState:'CONSUMPTION_STATE_YET_TO_BE_CONSUMED'}}],
+  ...(environment==='test'?{testPurchaseContext:{}}:{}),
+ }:{
+  kind:'androidpublisher#subscriptionPurchaseV2',subscriptionState:'SUBSCRIPTION_STATE_ACTIVE',
+  startTime:new Date(purchasedAt).toISOString(),acknowledgementState:'ACKNOWLEDGEMENT_STATE_PENDING',
+  externalAccountIdentifiers:{obfuscatedExternalAccountId:binding},
+  lineItems:[{productId:product,offerDetails:{basePlanId:plan},autoRenewingPlan:{autoRenewEnabled:true},
+   expiryTime:new Date(Date.now()+86400000).toISOString(),latestSuccessfulOrderId:order}],
+  ...(environment==='test'?{testPurchase:{}}:{}),
+ };
+ const env={SUPABASE_SECRET_KEYS:JSON.stringify({default:'sb_secret_offline_fixture'}),
+  GOOGLE_PLAY_ACCOUNT_BINDING_SECRET:key,GOOGLE_PLAY_TOKEN_KEYRING_JSON:JSON.stringify({active:'fixture',keys:{fixture:'34'.repeat(32)}}),
+  GOOGLE_PLAY_SERVICE_ACCOUNT_JSON:JSON.stringify({type:'service_account',client_email:'billing@fixture.iam.gserviceaccount.com',
+   private_key:'-----BEGIN PRIVATE KEY-----\nnot-a-real-key\n-----END PRIVATE KEY-----'}),
+  GOOGLE_PLAY_BILLING_ENABLED:'true',GOOGLE_PLAY_TEST_MODE:environment==='test'?'true':'false'};
+ const handler=createHandler({env:name=>env[name],fetchImpl:async(url,init={})=>{
+  if(url===BASE+'/auth/v1/user')return Response.json({id:owner,email_confirmed_at:new Date().toISOString()});
+  const args=JSON.parse(init.body);
+  if(url===BASE+'/rest/v1/rpc/vq_ad_entitlement_v1')return Response.json(await state(args.p_user_id,args.p_test_mode_enabled));
+  assert.equal(url,BASE+'/rest/v1/rpc/vq_google_play_billing_v1','only the disposable SQL adapter may receive a billing request');
+  events.push('sql_'+args.p_action);
+  return Response.json(await rpc(args.p_action,args.p_user_id,args.p_token_hash,args.p_product_id,args.p_lease_id,args.p_receipt,args.p_catalog_hash));
+ },providerFactory:()=>({
+  read:async(id,value)=>{assert.equal(id,product);assert.equal(value,token);events.push('provider_read');return structuredClone(providerBody);},
+  acknowledge:async(id,value)=>{
+   assert.equal(id,product);assert.equal(value,token);events.push('provider_ack');
+   const table=plan==='remove_ads'?'ad_entitlements.remove_ads_purchases':'google_play_billing.purchases';
+   const rows=await q(`SELECT status,token_envelope IS NOT NULL AS durable FROM ${table} WHERE token_hash=$1`,[hash]);
+   assert.deepEqual(rows,[{status:'verified',durable:true}],'acknowledgement must follow the real durable commit');
+   if(failAcknowledgement)throw new Error('synthetic acknowledgement response lost');
+   providerBody.acknowledgementState='ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED';
+  },
+  consume:async()=>{assert.fail('foreground verification must never consume a product');},
+ })});
+ const request=async(action='ad_entitlement')=>{
+  const response=await handler(new Request('https://fixture.invalid/functions/v1/google-play-billing',{
+   method:'POST',headers:{origin:'https://localhost','content-type':'application/json',
+    Authorization:'Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJmaXh0dXJlIn0.fixture-signature'},
+   body:JSON.stringify(action==='verify'?{action,productId:product,purchaseToken:token}:{action}),
+  }));
+  return {http:response.status,body:await response.json()};
+ };
+ return {request,providerBody,events,hash,order,env,
+  setOwner:value=>{owner=value;},failAck:value=>{failAcknowledgement=value;}};
 }
 
 test('migrations preserve the installed dispatcher bodies, maintenance patches and every existing release-policy field',async()=>{
@@ -429,4 +488,131 @@ test('standalone product commits before acknowledgement, is non-expiring, restor
  lease=(await rpc('claim',A,token,product,null,null,seal)).leaseId;
  receipt.observedAt=(await q('SELECT clock_timestamp() AS t'))[0].t;
  result=await rpc('commit',A,token,product,lease,receipt,seal);assert.equal(result.reason,'receipt_suppressed');
+});
+
+test('actual SQL uses the exact original 72-hour endpoint even before a worker changes verified status',async()=>{
+ for(const delta of [1,0,-1]){
+  await reset();await googleSource({plan:'three_day',expired:false});
+  // One outer SQL statement gives the real predicates the same database time.
+  // Only this synthetic receipt is placed 1 ms before/at/after its endpoint.
+  await db.exec(`DO $boundary$
+   DECLARE endpoint timestamptz:=statement_timestamp()+interval '${delta} millisecond'; result jsonb;
+   BEGIN
+    UPDATE google_play_billing.purchases SET period_start=endpoint-interval '72 hours',period_end=endpoint,
+     provider_checked_at=statement_timestamp(),status='verified',last_reason='paid';
+    result:=public.vq_ad_entitlement_v1('${A}'::uuid,false);
+    IF result->>'ok' IS DISTINCT FROM 'true' OR result->>'verified' IS DISTINCT FROM 'true'
+     OR result->>'environment' IS DISTINCT FROM 'production'
+     OR result->>'isAdFree' IS DISTINCT FROM '${delta>0}'
+     OR result->>'activeMembership' IS DISTINCT FROM '${delta>0}'
+     OR result->>'reason' IS DISTINCT FROM '${delta>0?'three_day':'none'}'
+    THEN RAISE EXCEPTION 'Incorrect 72-hour endpoint decision at delta ${delta} ms: %',result; END IF;
+    IF ${delta>0} AND (result->>'expiresAt')::timestamptz IS DISTINCT FROM endpoint
+    THEN RAISE EXCEPTION 'Original expiry was changed'; END IF;
+    IF ${delta<=0} AND result->'expiresAt' IS DISTINCT FROM 'null'::jsonb
+    THEN RAISE EXCEPTION 'Expired pass retained an expiry benefit'; END IF;
+   END $boundary$;`);
+  assert.deepEqual(await q(`SELECT status,extract(epoch FROM period_end-period_start)::int AS seconds
+   FROM google_play_billing.purchases`),[{status:'verified',seconds:259200}]);
+  assert.equal((await q('SELECT count(*)::int AS n FROM ad_entitlements.permanent_sources'))[0].n,0);
+ }
+});
+
+test('closed-test protection ends at the original endpoint without turning a test payment into production rights',async()=>{
+ for(const delta of [1,0,-1]){
+  await closedTestPassFixture();
+  await db.exec(`DO $boundary$
+   DECLARE endpoint timestamptz:=statement_timestamp()+interval '${delta} millisecond'; result jsonb;
+   BEGIN
+    UPDATE google_play_billing.purchases SET period_start=endpoint-interval '72 hours',period_end=endpoint,
+     provider_checked_at=statement_timestamp();
+    UPDATE google_play_billing.test_access_accounts SET approved_at=endpoint-interval '72 hours 10 minutes',
+     expires_at=endpoint-interval '71 hours';
+    result:=public.vq_ad_entitlement_v1('${A}'::uuid,true);
+    IF result->>'ok' IS DISTINCT FROM '${delta<=0}'
+     OR result->>'verified' IS DISTINCT FROM '${delta<=0}'
+     OR result->>'environment' IS DISTINCT FROM '${delta>0?'test':'production'}'
+     OR result->>'reason' IS DISTINCT FROM '${delta>0?'entitlement_unavailable':'none'}'
+    THEN RAISE EXCEPTION 'Incorrect closed-test endpoint decision at delta ${delta} ms: %',result; END IF;
+    IF result->>'isAdFree'='true' OR google_play_billing.test_entitlement_check_v1('${A}'::uuid)
+     OR google_play_billing.test_purchase_ready_v1('${A}'::uuid)
+    THEN RAISE EXCEPTION 'A closed test window was reopened'; END IF;
+   END $boundary$;`);
+  assert.equal((await q('SELECT count(*)::int AS n FROM ad_entitlements.permanent_sources'))[0].n,0);
+ }
+});
+
+test('actual Edge-to-SQL pass restore preserves its original 72 hours and rejects a shifted completion time',async()=>{
+ await reset();const h=await edgeSqlFixture('three_day');
+ let result=await h.request('verify');assert.equal(result.http,200);assert.equal(result.body.status,'verified');assert.equal(result.body.active,true);
+ result=await h.request();assert.equal(result.body.reason,'three_day');assert.equal(result.body.isAdFree,true);
+ const original=(await q('SELECT period_start,period_end FROM google_play_billing.purchases WHERE token_hash=$1',[h.hash]))[0];
+ assert.equal(new Date(original.period_end).getTime()-new Date(original.period_start).getTime(),259200000);
+ assert.equal(Date.parse(result.body.expiresAt),new Date(original.period_end).getTime());
+ const ackCount=h.events.filter(x=>x==='provider_ack').length;
+ result=await h.request('verify');assert.equal(result.body.status,'verified');
+ assert.equal(h.events.filter(x=>x==='provider_ack').length,ackCount,'already acknowledged restore does not acknowledge again');
+ h.providerBody.purchaseCompletionTime=new Date(Date.parse(h.providerBody.purchaseCompletionTime)+60000).toISOString();
+ result=await h.request('verify');assert.equal(result.http,403);assert.equal(result.body.reason,'pass_period_changed');
+ assert.deepEqual((await q('SELECT period_start,period_end FROM google_play_billing.purchases WHERE token_hash=$1',[h.hash]))[0],original);
+ assert.equal((await q('SELECT count(*)::int AS n FROM ad_entitlements.permanent_sources'))[0].n,0);
+});
+
+test('actual Edge-to-SQL monthly and annual payments survive cancelled renewal and provider expiry until their exact order is refunded',async()=>{
+ for(const plan of ['monthly','annual']){
+  await reset();const h=await edgeSqlFixture(plan);
+  let result=await h.request('verify');assert.equal(result.http,200);assert.equal(result.body.status,'verified');assert.equal(result.body.active,true);
+  result=await h.request();assert.equal(result.body.reason,'permanent_'+plan);assert.equal(result.body.activeMembership,true);assert.equal(result.body.expiresAt,null);
+  h.providerBody.subscriptionState='SUBSCRIPTION_STATE_CANCELED';
+  h.providerBody.canceledStateContext={userInitiatedCancellation:{}};
+  h.providerBody.lineItems[0].autoRenewingPlan={};
+  result=await h.request('verify');assert.equal(result.body.status,'verified');assert.equal(result.body.active,true);
+  h.providerBody.subscriptionState='SUBSCRIPTION_STATE_EXPIRED';
+  h.providerBody.lineItems[0].expiryTime=new Date(Date.now()-1000).toISOString();
+  result=await h.request('verify');assert.equal(result.body.status,'denied');assert.equal(result.body.active,false);
+  result=await h.request();assert.equal(result.body.reason,'permanent_'+plan);assert.equal(result.body.activeMembership,false);assert.equal(result.body.isAdFree,true);
+  assert.equal((await q('SELECT count(*)::int AS n FROM ad_entitlements.permanent_sources'))[0].n,1);
+  await q("SELECT public.vq_google_play_fence_order_v1($1,$2,'chargeback')",[h.order,h.hash]);
+  result=await h.request();assert.equal(result.body.reason,'none');assert.equal(result.body.isAdFree,false);
+  assert.equal(h.events.filter(x=>x==='provider_ack').length,1);
+ }
+});
+
+test('actual Edge-to-SQL standalone lifecycle handles pending, lost acknowledgement, restore, owner isolation and mixed-source refunds',async()=>{
+ await reset();await configureRemoveAds();
+ const h=await edgeSqlFixture('remove_ads',{purchasedAt:Date.now()-3*365*86400000});
+ h.providerBody.purchaseStateContext.purchaseState='PENDING';
+ let result=await h.request('verify');assert.equal(result.http,200);assert.equal(result.body.status,'pending');assert.equal(result.body.isAdFree,undefined);
+ assert.equal(h.events.includes('provider_ack'),false);
+ assert.equal((await h.request()).body.isAdFree,false);
+ h.providerBody.purchaseStateContext.purchaseState='PURCHASED';h.failAck(true);
+ result=await h.request('verify');assert.equal(result.http,503);assert.equal(result.body.status,'pending');assert.notEqual(result.body.isAdFree,true);
+ assert.deepEqual(await q('SELECT status,acknowledged FROM ad_entitlements.remove_ads_purchases'),[{status:'verified',acknowledged:false}]);
+ assert.equal((await h.request()).body.isAdFree,false);
+ h.failAck(false);result=await h.request('verify');
+ assert.equal(result.http,200);assert.equal(result.body.isAdFree,true);assert.equal(result.body.active,false);
+ result=await h.request();assert.equal(result.body.reason,'permanent_purchase');assert.equal(result.body.expiresAt,null);assert.equal(result.body.activeMembership,false);
+ assert.equal((await q('SELECT general_billing.live_general_entitlement_check_v1($1::uuid) AS premium',[A]))[0].premium,false);
+ let context=(await h.request('context')).body;assert.equal(context.removeAdsPurchasesEnabled,false);assert.equal(context.catalog.remove_ads,undefined);
+ assert.equal(context.removeAdsRestoreCatalog,undefined,'private restore evidence does not enter the client response');
+ const ackCount=h.events.filter(x=>x==='provider_ack').length;
+ result=await h.request('verify');assert.equal(result.body.status,'verified');assert.equal(result.body.isAdFree,true);
+ assert.equal(h.events.filter(x=>x==='provider_ack').length,ackCount);
+ assert.equal((await q('SELECT count(*)::int AS n FROM ad_entitlements.permanent_sources'))[0].n,1);
+ h.setOwner(B);const reads=h.events.filter(x=>x==='provider_read').length;
+ result=await h.request('verify');assert.equal(result.http,403);assert.equal(result.body.reason,'purchase_owner_mismatch');
+ assert.equal(h.events.filter(x=>x==='provider_read').length,reads);h.setOwner(A);
+ // A separate paid Stripe invoice must survive a refund of the Google item.
+ await stripeSource({invoice:'in_fixtureIndependent',plan:'annual'});
+ h.providerBody.productLineItem[0].productOfferDetails.refundableQuantity=0;
+ result=await h.request('verify');assert.equal(result.body.status,'denied');assert.equal(result.body.reason,'purchase_refunded');
+ result=await h.request();assert.equal(result.body.reason,'permanent_annual');assert.equal(result.body.isAdFree,true);
+ context=(await h.request('context')).body;assert.equal(context.removeAdsPurchasesEnabled,false);assert.equal(context.catalog.remove_ads,undefined);
+ await q(`INSERT INTO general_billing.live_membership_suppressions VALUES($1::uuid,'cus_fixture',NULL,'in_fixtureIndependent','dispute')`,[A]);
+ result=await h.request();assert.equal(result.body.reason,'none');assert.equal(result.body.isAdFree,false);
+ context=(await h.request('context')).body;assert.equal(context.removeAdsPurchasesEnabled,true);
+ h.providerBody.productLineItem[0].productOfferDetails.refundableQuantity=1;
+ result=await h.request('verify');assert.equal(result.http,403);assert.equal(result.body.reason,'receipt_suppressed');
+ assert.equal((await h.request()).body.isAdFree,false,'old positive provider data cannot revive a refunded source');
+ assert.equal(h.events.filter(x=>x==='provider_ack').length,ackCount);
 });
