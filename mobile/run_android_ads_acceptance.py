@@ -13,6 +13,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+import uuid
 import xml.etree.ElementTree as ET
 
 try:
@@ -56,6 +57,118 @@ def command(args, *, payload=None, timeout=60, allow_failure=False):
 
 def adb(*args, **kwargs):
     return command(["adb", "-e", *args], **kwargs)
+
+
+SDK_LOGCAT_TAG = "VQAdsSdkScope"
+SDK_LOGCAT_LIMIT = 2000
+SDK_LOGCAT_BYTES = 262144
+SDK_LOGCAT_PATTERNS = {
+    "dns": r"\b(?:UnknownHostException|EAI_AGAIN|EAI_NONAME|ERR_NAME_NOT_RESOLVED)\b|unable to resolve host",
+    "connection_timeout": r"\b(?:SocketTimeoutException|ConnectTimeoutException|ERR_CONNECTION_TIMED_OUT|ERR_TIMED_OUT|ETIMEDOUT)\b",
+    "connection_failure": r"\b(?:ConnectException|ECONNREFUSED|ECONNRESET|ENETUNREACH|ERR_CONNECTION_REFUSED|ERR_CONNECTION_RESET|ERR_INTERNET_DISCONNECTED)\b",
+    "tls": r"\b(?:SSLHandshakeException|SSLProtocolException|SSLPeerUnverifiedException|CertPathValidatorException|ERR_SSL_[A-Z_]+|ERR_CERT_[A-Z_]+)\b",
+    "http_rejection": r"\bhttp(?:/\d(?:\.\d)?)?(?:\s+(?:response|status))?(?:\s+code)?\s*[:=]?\s*[45]\d\d\b",
+    "webview": r"\b(?:RenderProcessGone|ERROR_WEBVIEW_RENDERER_CRASH|net::ERR_[A-Z_]+)\b|\b(?:WebView|chromium|AwContents)[^\n]{0,120}\b(?:crashed|crash detected|render process gone)\b|\bUnable to obtain a JavascriptEngine\b",
+    "adapter_instantiation": r"\b(?:failed to|unable to|could not) (?:instantiate|load|create) (?:the )?(?:mediation )?adapter\b|\b(?:ClassNotFoundException|NoClassDefFoundError|InstantiationException|NoSuchMethodException)[^\n]{0,160}\b(?:adapter|mediation)\b",
+    "module_loading": r"\b(?:DynamiteModule\$LoadingException|DynamiteModule\.LoadingException)\b|\b(?:failed to load|could not load|no acceptable) (?:remote )?module\b",
+}
+
+
+def unavailable_sdk_logcat(reason):
+    return {"scope": "sdk_instrumentation_process_logcat_only", "status": "unavailable", "reason": reason,
+            "scope_verified": False, "line_count": 0, "counts_capped": False,
+            "category_counts": {key: 0 for key in SDK_LOGCAT_PATTERNS}}
+
+
+def sdk_logcat_evidence(value):
+    fields = {"scope", "status", "reason", "scope_verified", "line_count", "counts_capped", "category_counts"}
+    require(type(value) is dict and set(value) == fields
+            and type(value["scope"]) is str and value["scope"] == "sdk_instrumentation_process_logcat_only"
+            and type(value["status"]) is str and type(value["reason"]) is str
+            and value["status"] in {"observed", "unavailable"}
+            and value["reason"] in {"none", "session_unavailable", "capture_unavailable", "scope_unverified", "output_limit"}
+            and type(value["scope_verified"]) is bool and type(value["counts_capped"]) is bool
+            and type(value["line_count"]) is int and 0 <= value["line_count"] <= SDK_LOGCAT_LIMIT,
+            "VQ_AD_RUN_LOGCAT_FIELDS")
+    counts = value["category_counts"]
+    require(type(counts) is dict and set(counts) == set(SDK_LOGCAT_PATTERNS)
+            and all(type(count) is int and 0 <= count <= min(20, value["line_count"]) for count in counts.values()),
+            "VQ_AD_RUN_LOGCAT_COUNTS")
+    if value["status"] == "observed":
+        require(value["scope_verified"] and value["reason"] == "none"
+                and (not value["counts_capped"] or 20 in counts.values()), "VQ_AD_RUN_LOGCAT_SCOPE")
+    else:
+        require(not value["scope_verified"] and value["reason"] != "none" and value["line_count"] == 0
+                and not value["counts_capped"] and all(count == 0 for count in counts.values()), "VQ_AD_RUN_LOGCAT_UNKNOWN")
+    return value
+
+
+def scoped_sdk_logcat(raw, pid, nonce):
+    """Observe only one app-process window; counts are not a request-cause verdict."""
+    if type(raw) is not str or len(raw.encode("utf-8")) > SDK_LOGCAT_BYTES:
+        return unavailable_sdk_logcat("output_limit")
+    if (type(pid) is not int or not 0 < pid < 2 ** 31
+            or type(nonce) is not str or not re.fullmatch(r"[0-9a-f]{32}", nonce)):
+        return unavailable_sdk_logcat("scope_unverified")
+    lines = raw.splitlines()
+    if len(lines) > SDK_LOGCAT_LIMIT + 1:
+        return unavailable_sdk_logcat("output_limit")
+    entries = []
+    for line in lines:
+        if not line.strip() or line == "--------- beginning of main":
+            continue
+        match = re.fullmatch(r"\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3,9}\s+(\d+)\s+\d+\s+[VDIWEFAS]\s+([^:]+): ?(.*)", line)
+        if not match or int(match[1]) != pid:
+            return unavailable_sdk_logcat("scope_unverified")
+        entries.append((match[2].strip(), match[3]))
+    begin = [i for i, entry in enumerate(entries) if entry == (SDK_LOGCAT_TAG, "BEGIN " + nonce)]
+    end = [i for i, entry in enumerate(entries) if entry == (SDK_LOGCAT_TAG, "END " + nonce)]
+    if len(begin) != 1 or len(end) != 1 or begin[0] >= end[0]:
+        return unavailable_sdk_logcat("scope_unverified")
+    window = entries[begin[0] + 1:end[0]]
+    counts = {key: sum(bool(re.search(pattern, tag + " " + message, re.I)) for tag, message in window)
+              for key, pattern in SDK_LOGCAT_PATTERNS.items()}
+    return sdk_logcat_evidence({"scope": "sdk_instrumentation_process_logcat_only", "status": "observed",
+        "reason": "none", "scope_verified": True, "line_count": len(window),
+        "counts_capped": any(count > 20 for count in counts.values()),
+        "category_counts": {key: min(20, count) for key, count in counts.items()}})
+
+
+def sdk_failure_logcat(lane, failure, nonce):
+    """Never read member logs or persist raw lines, session IDs, PIDs or provider data."""
+    if lane != "sdk" or not failure:
+        return None
+    if type(nonce) is not str or not re.fullmatch(r"[0-9a-f]{32}", nonce):
+        return unavailable_sdk_logcat("session_unavailable")
+    try:
+        code, raw_scope = adb("shell", "run-as", APP_ID, "cat", "files/sdk-logcat-scope.json",
+                              timeout=5, allow_failure=True)
+        if code != 0 or len(raw_scope.encode("utf-8")) > 512:
+            return unavailable_sdk_logcat("session_unavailable")
+        def unique_fields(pairs):
+            result = {}
+            for key, item in pairs:
+                require(key not in result, "VQ_AD_RUN_LOGCAT_SESSION")
+                result[key] = item
+            return result
+        scope = json.loads(raw_scope, object_pairs_hook=unique_fields)
+        if (type(scope) is not dict or set(scope) != {"version", "probe", "nonce", "pid"}
+                or type(scope["version"]) is not int or scope["version"] != 1
+                or scope["probe"] != "realGoogleDemoRendersAndDismisses_failure" or scope["nonce"] != nonce
+                or type(scope["pid"]) is not int or not 0 < scope["pid"] < 2 ** 31):
+            return unavailable_sdk_logcat("session_unavailable")
+    except Exception:
+        return unavailable_sdk_logcat("session_unavailable")
+    try:
+        # The test process may already be stopped by finishInstrumentation.
+        # Its private nonce/PID plus unique BEGIN/END delimit this invocation.
+        code, raw = adb("logcat", "-d", "-b", "main", "--pid=" + str(scope["pid"]), "-v", "threadtime",
+                        "-t", str(SDK_LOGCAT_LIMIT), "*:V", timeout=10, allow_failure=True)
+        if code != 0:
+            return unavailable_sdk_logcat("capture_unavailable")
+        return scoped_sdk_logcat(raw, scope["pid"], nonce)
+    except Exception:
+        return unavailable_sdk_logcat("capture_unavailable")
 
 
 def phase_result(raw, class_name, method, allowed_tags):
@@ -291,6 +404,7 @@ def main():
     private = tempfile.TemporaryDirectory(prefix="vq-ad-acceptance-", dir=os.environ.get("RUNNER_TEMP"))
     private_path = Path(private.name)
     failure = None
+    sdk_logcat_nonce = None
     try:
         if args.lane == "member":
             require(os.environ.get("GITHUB_REF") == "refs/heads/main", "VQ_AD_RUN_MEMBER_MAIN_ONLY")
@@ -351,8 +465,12 @@ def main():
         tags = set(re.findall(r'"(VQ_AD_(?:QA|SDK)_[A-Z0-9_]+)"', source))
         for method in methods:
             adb("shell", "am", "force-stop", APP_ID)
+            diagnostic_args = []
+            if args.lane == "sdk":
+                sdk_logcat_nonce = uuid.uuid4().hex
+                diagnostic_args = ["-e", "vqSdkLogcatNonce", sdk_logcat_nonce]
             code, raw = adb("shell", "am", "instrument", "-w", "-r", "-e", "class", APP_ID + "." + java_name + "#" + method,
-                            RUNNER, timeout=360, allow_failure=True)
+                            *diagnostic_args, RUNNER, timeout=360, allow_failure=True)
             (private_path / (method + ".log")).write_text(raw)
             phase_result(raw, APP_ID + "." + java_name, method, tags)
             require(code == 0, "VQ_AD_RUN_INSTRUMENT_EXIT")
@@ -386,6 +504,7 @@ def main():
             except Exception:
                 report["member_diagnostic_status"] = "unavailable_or_rejected"
         if failure and owned and args.lane == "sdk":
+            report["sdk_logcat"] = sdk_failure_logcat(args.lane, failure, sdk_logcat_nonce)
             try:
                 diagnostic = private_path / "sdk-failure.json"
                 adb("pull", "/sdcard/Android/data/" + APP_ID + "/files/sdk-ad-evidence/sdk.json", str(diagnostic))
