@@ -1,9 +1,13 @@
 """Evidence/credential boundary tests, never substitutes for a Google SDK run."""
 import copy
+import contextlib
+import io
+import json
 import os
 from pathlib import Path
 import re
 import subprocess
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -80,7 +84,163 @@ def sdk():
             "ump_signals": ump_signals(), "sdk_diagnostics": sdk_diagnostics()}
 
 
+LOG_NONCE = "a" * 32
+LOG_PID = 4321
+
+
+def log_line(message, tag="Ads", pid=LOG_PID):
+    return f"12-15 04:30:01.123 {pid:5d}  4322 I {tag}: {message}"
+
+
+def sdk_log(messages):
+    return "\n".join(["--------- beginning of main", log_line("BEGIN " + LOG_NONCE, runner.SDK_LOGCAT_TAG),
+                      *[log_line(message) for message in messages], log_line("END " + LOG_NONCE, runner.SDK_LOGCAT_TAG)])
+
+
+def private_log_scope():
+    return {"version": 1, "probe": "realGoogleDemoRendersAndDismisses_failure", "nonce": LOG_NONCE, "pid": LOG_PID}
+
+
 class AndroidAdAcceptanceTests(unittest.TestCase):
+    def test_sdk_logcat_counts_only_explicit_failures_in_one_bound_window(self):
+        messages = ["UnknownHostException private-canary.invalid", "SocketTimeoutException token-private-canary",
+                    "ECONNREFUSED private-canary", "SSLHandshakeException certificate-private-canary",
+                    "HTTP response code: 403 https://private-canary.invalid", "RenderProcessGone private-canary",
+                    "Failed to instantiate mediation adapter private-canary", "DynamiteModule$LoadingException private-canary"]
+        raw = log_line("SSLHandshakeException before-the-probe") + "\n" + sdk_log(messages)
+        raw += "\n" + log_line("UnknownHostException after-the-probe")
+        result = runner.scoped_sdk_logcat(raw, LOG_PID, LOG_NONCE)
+        self.assertEqual(result["status"], "observed")
+        self.assertEqual(result["line_count"], len(messages))
+        self.assertEqual(result["category_counts"], {key: 1 for key in runner.SDK_LOGCAT_PATTERNS})
+        public = json.dumps(result)
+        for private in ("canary", "https://", LOG_NONCE, str(LOG_PID), "12-15", "UnknownHostException"):
+            self.assertNotIn(private, public)
+        benign = runner.scoped_sdk_logcat(sdk_log(["SSL enabled; timeout=30000; adapter ready; WebView initialized; HTTP 200"]), LOG_PID, LOG_NONCE)
+        self.assertTrue(all(value == 0 for value in benign["category_counts"].values()))
+        result = runner.scoped_sdk_logcat(sdk_log(["Unable to obtain a JavascriptEngine."]), LOG_PID, LOG_NONCE)
+        self.assertEqual(result["category_counts"]["webview"], 1)
+
+    def test_sdk_logcat_rejects_unproven_scope_and_bounds(self):
+        good = sdk_log(["UnknownHostException"])
+        invalid = [good.replace("BEGIN " + LOG_NONCE, "BEGIN " + "b" * 32),
+                   good.replace("END " + LOG_NONCE, "END " + "b" * 32),
+                   good + "\n" + log_line("END " + LOG_NONCE, runner.SDK_LOGCAT_TAG),
+                   log_line("BEGIN " + LOG_NONCE, runner.SDK_LOGCAT_TAG) + "\n" + good,
+                   good.replace(log_line("UnknownHostException"), log_line("UnknownHostException", pid=9999)),
+                   good + "\nprivate-canary-unparseable", good.replace("BEGIN", "TEMP").replace("END", "BEGIN").replace("TEMP", "END"),
+                   "private-canary" * 30000, "\n".join([log_line("noise")] * (runner.SDK_LOGCAT_LIMIT + 2))]
+        for raw in invalid:
+            with self.subTest(case=invalid.index(raw)):
+                result = runner.scoped_sdk_logcat(raw, LOG_PID, LOG_NONCE)
+                self.assertEqual(result["status"], "unavailable")
+                self.assertFalse(result["scope_verified"])
+                self.assertTrue(all(count == 0 for count in result["category_counts"].values()))
+        capped = runner.scoped_sdk_logcat(sdk_log(["UnknownHostException"] * 25), LOG_PID, LOG_NONCE)
+        self.assertEqual(capped["category_counts"]["dns"], 20)
+        self.assertTrue(capped["counts_capped"])
+        self.assertEqual(capped["line_count"], 25)
+
+    def test_sdk_logcat_never_reads_member_or_success_logs_and_needs_current_private_scope(self):
+        with patch.object(runner, "adb") as adb_call:
+            for lane, failure in (("member", "VQ_AD_QA_FAILED"), ("member", None), ("sdk", None)):
+                self.assertIsNone(runner.sdk_failure_logcat(lane, failure, LOG_NONCE))
+            adb_call.assert_not_called()
+        with patch.object(runner, "adb", side_effect=[(0, json.dumps(private_log_scope())), (0, sdk_log(["SSLHandshakeException"]))]) as adb_call:
+            result = runner.sdk_failure_logcat("sdk", "VQ_AD_SDK_REAL_INVENTORY", LOG_NONCE)
+        self.assertEqual(result["category_counts"]["tls"], 1)
+        self.assertEqual(adb_call.call_args_list[0].args, ("shell", "run-as", runner.APP_ID, "cat", "files/sdk-logcat-scope.json"))
+        self.assertEqual(adb_call.call_args_list[1].args, ("logcat", "-d", "-b", "main", "--pid=" + str(LOG_PID),
+                         "-v", "threadtime", "-t", str(runner.SDK_LOGCAT_LIMIT), "*:V"))
+        bad_scopes = [{**private_log_scope(), key: value} for key, value in
+                      (("nonce", "b" * 32), ("pid", True), ("pid", "4321"), ("pid", 0),
+                       ("version", True), ("probe", "wrong-phase"), ("token", "private-canary"))]
+        for scope in bad_scopes:
+            with patch.object(runner, "adb", return_value=(0, json.dumps(scope))) as adb_call:
+                result = runner.sdk_failure_logcat("sdk", "VQ_AD_SDK_REAL_INVENTORY", LOG_NONCE)
+                self.assertEqual(result["reason"], "session_unavailable")
+                self.assertEqual(adb_call.call_count, 1)
+        for raw_scope in ('{"pid":4321,"pid":4321}', "private-canary" * 100):
+            with patch.object(runner, "adb", return_value=(0, raw_scope)) as adb_call:
+                self.assertEqual(runner.sdk_failure_logcat("sdk", "failed", LOG_NONCE)["status"], "unavailable")
+                self.assertEqual(adb_call.call_count, 1)
+        with patch.object(runner, "adb", side_effect=RuntimeError("private-canary")):
+            self.assertNotIn("canary", json.dumps(runner.sdk_failure_logcat("sdk", "failed", LOG_NONCE)))
+
+    def test_sdk_logcat_schema_rejects_raw_data_or_overclaimed_scope(self):
+        observed = runner.scoped_sdk_logcat(sdk_log(["UnknownHostException"]), LOG_PID, LOG_NONCE)
+        changes = [("raw", "private-canary"), ("pid", LOG_PID), ("nonce", LOG_NONCE), ("url", "https://private.invalid"),
+                   ("status", []), ("reason", "private-canary"), ("line_count", True), ("line_count", 2001),
+                   ("scope_verified", False), ("counts_capped", True), ("passed", True)]
+        for key, value in changes:
+            with self.subTest(key=key), self.assertRaises(runner.CheckFailed):
+                runner.sdk_logcat_evidence({**observed, key: value})
+        for value in (True, -1, 21):
+            with self.assertRaises(runner.CheckFailed):
+                runner.sdk_logcat_evidence({**observed, "category_counts": {**observed["category_counts"], "dns": value}})
+        with self.assertRaises(runner.CheckFailed):
+            runner.sdk_logcat_evidence({**runner.unavailable_sdk_logcat("scope_unverified"), "scope_verified": True})
+
+    def test_main_sdk_failure_stays_failed_and_exports_no_private_log_data(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            artifact = root / "build"
+            artifact.mkdir()
+            apk = artifact / runner.APK_NAME
+            apk.write_bytes(b"unit-test-apk")
+            test_apk = root / "test.apk"
+            test_apk.write_bytes(b"unit-test-instrumentation")
+            sha = "1" * 40
+            receipt = {"application_id": runner.APP_ID, "version_code": 10000, "admob_app_id": runner.DEMO_APP_ID,
+                       "source_commit": sha, "apk": {"sha256": runner.digest(apk)}, "signing": {"certificate_sha256": "2" * 64},
+                       "compiled_debug_constants": {"VQ_ADS_MODE": "test", "VQ_ADS_ENABLED": True,
+                           "VQ_ADMOB_INTERSTITIAL_ID": runner.DEMO_UNIT_ID,
+                           "VQ_PRODUCTION_PURCHASES": False, "VQ_LICENSE_TEST_PURCHASES": False}}
+            (artifact / "test-ads-build-receipt.json").write_text(json.dumps(receipt))
+            args = runner.argparse.Namespace(lane="sdk", artifact=artifact, test_apk=test_apk,
+                sdk=root / "sdk", output=root / "output", installed=True)
+            manifest = ('<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="' + runner.APP_ID + '.test">'
+                        '<instrumentation android:targetPackage="' + runner.APP_ID + '" android:name="androidx.test.runner.AndroidJUnitRunner"/></manifest>')
+            def fake_adb(*arguments, **kwargs):
+                if arguments[:2] == ("shell", "getprop"):
+                    return 0, "1"
+                if arguments[:3] == ("shell", "pm", "path"):
+                    return 0, "" if arguments[3].endswith(".test") else "package:/data/app/unit-test/base.apk"
+                if arguments[:3] == ("shell", "am", "instrument"):
+                    self.assertIn("vqSdkLogcatNonce", arguments)
+                    raw = phase(runner.APP_ID + ".ViralQuizAdsSdkTest", "realGoogleDemoRendersAndDismisses")
+                    return 0, raw.replace("INSTRUMENTATION_STATUS_CODE: 0", "INSTRUMENTATION_STATUS_CODE: -2") + "\nVQ_AD_SDK_REAL_INVENTORY private-canary"
+                if arguments[:2] == ("shell", "run-as"):
+                    return 0, json.dumps(private_log_scope())
+                if arguments[0] == "logcat":
+                    return 0, sdk_log(["UnknownHostException private-canary.invalid"])
+                if arguments[0] == "pull":
+                    target = Path(arguments[2])
+                    if arguments[1].endswith("base.apk"):
+                        target.write_bytes(apk.read_bytes())
+                    else:
+                        target.write_text(json.dumps({**sdk(), "passed": False, "stage": "load", "load_error_code": 3,
+                                                     "sdk_diagnostics": sdk_diagnostics("failed")}))
+                return 0, ""
+            stdout = io.StringIO()
+            with patch.object(runner.argparse.ArgumentParser, "parse_args", return_value=args), \
+                    patch.object(runner, "command", side_effect=[(0, sha), (0, manifest), (0, "unit-test-signature")]), \
+                    patch.object(runner, "check_signature"), patch.object(runner, "adb", side_effect=fake_adb), \
+                    patch.object(runner.uuid, "uuid4") as nonce, \
+                    patch.dict(os.environ, {"VQ_QA_EMAIL": "", "VQ_QA_PASSWORD": "", "RUNNER_TEMP": str(root)}), \
+                    contextlib.redirect_stdout(stdout):
+                nonce.return_value.hex = LOG_NONCE
+                self.assertEqual(runner.main(), 1)
+            report = json.loads((args.output / "acceptance.json").read_text())
+            self.assertFalse(report["passed"])
+            self.assertFalse(report["real_sdk_demo_display_verified"])
+            self.assertEqual(report["failure_code"], "VQ_AD_SDK_REAL_INVENTORY")
+            self.assertEqual(report["sdk_logcat"]["category_counts"]["dns"], 1)
+            self.assertEqual({path.name for path in args.output.iterdir()}, {"acceptance.json", "SHA256SUMS.txt"})
+            for private in ("private-canary", LOG_NONCE, str(LOG_PID)):
+                self.assertNotIn(private, stdout.getvalue() + json.dumps(report))
+            self.assertFalse(any(root.glob("vq-ad-acceptance-*")), "Private instrumentation scratch must be deleted")
+
     def test_member_instrumentation_uses_the_available_capacitor_bridge(self):
         source = (Path(__file__).resolve().parents[1] / "mobile/native/android/ViralQuizAdPrivacyTest.java").read_text()
         expression = re.search(r'ADS_PLUGIN_JS\s*=\s*("[^"\n]+");', source)

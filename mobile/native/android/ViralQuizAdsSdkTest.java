@@ -207,6 +207,15 @@ public final class ViralQuizAdsSdkTest {
         JSONObject umpObservation = umpPending.get();
         boolean label = false, passed = false;
         String stage = "signed_out_preflight";
+        // Private correlation only. No PID, nonce or raw log is exported as evidence.
+        String logcatNonce = InstrumentationRegistry.getArguments().getString("vqSdkLogcatNonce", "");
+        boolean logcatScoped = false;
+        if (logcatNonce.matches("[0-9a-f]{32}")) {
+            try {
+                android.util.Log.i("VQAdsSdkScope", "BEGIN " + logcatNonce);
+                logcatScoped = true;
+            } catch (RuntimeException ignored) { /* Diagnostics cannot change acceptance. */ }
+        }
         try {
             CountDownLatch page = new CountDownLatch(1);
             AtomicBoolean signedOut = new AtomicBoolean();
@@ -328,6 +337,16 @@ public final class ViralQuizAdsSdkTest {
             assertTrue("VQ_AD_SDK_DISMISSED", dismissed.get() && clicks.get() == 0);
             passed = true; stage = "complete";
         } finally {
+            if (!passed && logcatScoped) {
+                try {
+                    android.util.Log.i("VQAdsSdkScope", "END " + logcatNonce);
+                    JSONObject scope = new JSONObject().put("version", 1)
+                        .put("probe", "realGoogleDemoRendersAndDismisses_failure")
+                        .put("nonce", logcatNonce).put("pid", android.os.Process.myPid());
+                    Files.write(new File(instrumentation.getTargetContext().getFilesDir(), "sdk-logcat-scope.json").toPath(),
+                        scope.toString().getBytes(StandardCharsets.UTF_8));
+                } catch (Exception ignored) { /* Missing scope remains unavailable, never guessed. */ }
+            }
             JSONObject evidence = new JSONObject().put("scope", "google_demo_sdk_probe_only").put("stage", stage)
                 .put("sdk_version", MobileAds.getVersion().toString()).put("demo_app_id", DEMO_APP).put("demo_unit_id", DEMO_UNIT)
                 .put("shown_callback", shown.get()).put("impression_callback", impression.get()).put("test_ad_label_visible", label)
