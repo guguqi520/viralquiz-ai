@@ -21,6 +21,10 @@ import org.junit.runner.RunWith;
 /** Protected manual lane: real password login and real server rights, no fixtures. */
 @RunWith(AndroidJUnit4.class)
 public final class ViralQuizAdPrivacyTest {
+    // Match the app resolver: Android's injected bridge exposes Plugins,
+    // while a bundled Capacitor JS client may also expose registerPlugin.
+    private static final String ADS_PLUGIN_JS =
+        "(Capacitor.registerPlugin?.('ViralQuizAds')||Capacitor.Plugins?.ViralQuizAds)";
     private final Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
     private MainActivity activity;
     private String email;
@@ -187,7 +191,7 @@ public final class ViralQuizAdPrivacyTest {
     }
 
     private void blockedNativeCalls() throws Exception {
-        perform("(()=>{window.__vqAdQaBlocked='pending';const p=Capacitor.registerPlugin('ViralQuizAds'),e=VQNativeAds.read();" +
+        perform("(()=>{window.__vqAdQaBlocked='pending';const p=" + ADS_PLUGIN_JS + ",e=VQNativeAds.read();" +
             "(async()=>{for(const method of ['requestConsent','loadInterstitial','showInterstitial']){" +
             "const r=await p[method]({entitlement:e,placement:'between_rounds',roundCompleted:true});" +
             "if(r.state!=='skipped'||r.reason!=='entitlement_unverified_or_ad_free')throw Error();}" +
@@ -238,7 +242,7 @@ public final class ViralQuizAdPrivacyTest {
         JSONObject input = consume("qa-ad-credentials.json");
         launch(); login(input);
         String reason = verifyRights("first_session");
-        perform("(()=>{window.__vqAdQaFirst=false;Capacitor.registerPlugin('ViralQuizAds').readiness().then(r=>{window.__vqAdQaFirst=r.firstSession===true});return true})()", "VQ_AD_QA_FIRST_READ");
+        perform("(()=>{window.__vqAdQaFirst=false;" + ADS_PLUGIN_JS + ".readiness().then(r=>{window.__vqAdQaFirst=r.firstSession===true});return true})()", "VQ_AD_QA_FIRST_READ");
         eventually("window.__vqAdQaFirst===true", "VQ_AD_QA_FIRST_SESSION");
         blockedNativeCalls(); privacyEntry();
         writeEvidence("first.json", receipt("first_session", reason).put("first_session_verified", true));
@@ -255,7 +259,7 @@ public final class ViralQuizAdPrivacyTest {
         launch(); open("member-login.html?lang=en");
         eventually("!!window.VQNative && VQNative.session()!==null && !document.querySelector('#account').classList.contains('hidden')", "VQ_AD_QA_SESSION_RESTORED");
         ordinaryIdentity(); String reason = verifyRights("cold_start");
-        perform("(()=>{window.__vqAdQaLater=false;Capacitor.registerPlugin('ViralQuizAds').readiness().then(r=>{window.__vqAdQaLater=r.firstSession===false});return true})()", "VQ_AD_QA_LATER_READ");
+        perform("(()=>{window.__vqAdQaLater=false;" + ADS_PLUGIN_JS + ".readiness().then(r=>{window.__vqAdQaLater=r.firstSession===false});return true})()", "VQ_AD_QA_LATER_READ");
         eventually("window.__vqAdQaLater===true", "VQ_AD_QA_LATER_SESSION");
         blockedNativeCalls(); privacyEntry(); signOut();
         perform("(()=>{window.__vqAdQaOut='pending';VQNativeAds.refresh().then(()=>{" +
