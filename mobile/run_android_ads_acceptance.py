@@ -179,6 +179,68 @@ def ump_signal_evidence(value, updated):
     return value
 
 
+def sdk_diagnostic_evidence(value):
+    """Validate bounded SDK observations; never export provider strings or IDs."""
+    require(type(value) is dict and set(value) == {"scope", "initialization", "request_is_test_device", "load"}
+            and value["scope"] == "google_demo_sdk_diagnostics_only", "VQ_AD_RUN_SDK_DIAGNOSTIC_FIELDS")
+    require(type(value["request_is_test_device"]) is str
+            and value["request_is_test_device"] in {"TRUE", "FALSE", "NOT_OBSERVED", "READ_FAILED"},
+            "VQ_AD_RUN_SDK_TEST_DEVICE_ENUM")
+    init = value["initialization"]
+    require(type(init) is dict and set(init) == {"observation_status", "adapter_count", "ready_count"}
+            and type(init["observation_status"]) is str
+            and init["observation_status"] in {"observed", "not_observed", "read_failed"}
+            and type(init["adapter_count"]) is int and type(init["ready_count"]) is int,
+            "VQ_AD_RUN_SDK_INITIALIZATION_FIELDS")
+    if init["observation_status"] == "observed":
+        require(0 <= init["ready_count"] <= init["adapter_count"] <= 64, "VQ_AD_RUN_SDK_INITIALIZATION_COUNTS")
+    else:
+        require(init["adapter_count"] == init["ready_count"] == -1, "VQ_AD_RUN_SDK_INITIALIZATION_UNKNOWN")
+
+    def error_evidence(error):
+        require(type(error) is dict and set(error) == {"present", "domain", "code", "message_kind"}
+                and type(error["present"]) is bool and type(error["code"]) is int
+                and type(error["domain"]) is str and type(error["message_kind"]) is str,
+                "VQ_AD_RUN_SDK_ERROR_FIELDS")
+        if not error["present"]:
+            require(error == {"present": False, "domain": "none", "code": -1, "message_kind": "none"},
+                    "VQ_AD_RUN_SDK_ERROR_ABSENT")
+        else:
+            require(error["domain"] in {"google_mobile_ads", "google_internal", "undefined", "other"}
+                    and (error["code"] == -2 or 0 <= error["code"] <= 100)
+                    and error["message_kind"] in {"no_fill", "no_ad_config", "network_error", "internal_error",
+                        "invalid_request", "account_not_approved", "timeout", "other"}, "VQ_AD_RUN_SDK_ERROR_ENUM")
+
+    load = value["load"]
+    flags = {"response_present", "response_id_present", "google_adapter_present"}
+    counts = {"adapter_count", "adapter_error_count"}
+    errors = {"error", "cause", "first_adapter_error"}
+    require(type(load) is dict and set(load) == {"observation_status"} | flags | counts | errors
+            and type(load["observation_status"]) is str
+            and load["observation_status"] in {"failed", "loaded", "not_observed", "read_failed"}
+            and all(type(load[key]) is bool for key in flags)
+            and all(type(load[key]) is int for key in counts), "VQ_AD_RUN_SDK_LOAD_FIELDS")
+    for key in errors:
+        error_evidence(load[key])
+    require(0 <= load["adapter_error_count"] <= load["adapter_count"] <= 64
+            and load["first_adapter_error"]["present"] == (load["adapter_error_count"] > 0),
+            "VQ_AD_RUN_SDK_ADAPTER_COUNTS")
+    if not load["response_present"]:
+        require(not load["response_id_present"] and not load["google_adapter_present"] and load["adapter_count"] == 0,
+                "VQ_AD_RUN_SDK_RESPONSE_ABSENT")
+    if load["google_adapter_present"]:
+        require(load["adapter_count"] > 0, "VQ_AD_RUN_SDK_ADAPTER_ABSENT")
+    require(not load["cause"]["present"] or load["error"]["present"], "VQ_AD_RUN_SDK_CAUSE_ABSENT")
+    if load["observation_status"] in {"not_observed", "read_failed"}:
+        require(all(not load[key] for key in flags) and all(load[key] == 0 for key in counts)
+                and all(not load[key]["present"] for key in errors), "VQ_AD_RUN_SDK_LOAD_UNKNOWN")
+    elif load["observation_status"] == "failed":
+        require(load["error"]["present"], "VQ_AD_RUN_SDK_LOAD_ERROR_MISSING")
+    else:
+        require(not load["error"]["present"] and not load["cause"]["present"], "VQ_AD_RUN_SDK_LOADED_ERROR")
+    return value
+
+
 def sdk_evidence(value):
     expected = {"scope": "google_demo_sdk_probe_only", "stage": "complete", "sdk_version": "25.5.0",
                 "demo_app_id": DEMO_APP_ID, "demo_unit_id": DEMO_UNIT_ID, "shown_callback": True,
@@ -186,7 +248,7 @@ def sdk_evidence(value):
                 "ad_clicks": 0, "load_error_code": -1, "show_error_code": -1, "under_age_of_consent": True,
                 "account_login_performed": False, "product_ad_journey_verified": False,
                 "publisher_cmp_verified": False, "passed": True}
-    provider = {"ump_update_succeeded", "ump_consent_status", "ump_error_code", "ump_signals"}
+    provider = {"ump_update_succeeded", "ump_consent_status", "ump_error_code", "ump_signals", "sdk_diagnostics"}
     require(type(value) is dict and set(value) == set(expected) | provider, "VQ_AD_RUN_SDK_FIELDS")
     require(all(type(value[key]) is type(want) and value[key] == want for key, want in expected.items()), "VQ_AD_RUN_SDK_EVIDENCE")
     require(type(value["ump_update_succeeded"]) is bool and type(value["ump_consent_status"]) is int
@@ -195,6 +257,8 @@ def sdk_evidence(value):
     if value["ump_update_succeeded"]:
         require(value["ump_consent_status"] >= 0 and value["ump_error_code"] == -1, "VQ_AD_RUN_UMP_CONTRADICTION")
     ump_signal_evidence(value["ump_signals"], value["ump_update_succeeded"])
+    sdk_diagnostic_evidence(value["sdk_diagnostics"])
+    require(value["sdk_diagnostics"]["load"]["observation_status"] != "failed", "VQ_AD_RUN_SDK_LOAD_CONTRADICTION")
     return value
 
 
@@ -335,6 +399,11 @@ def main():
                     if type(value.get("ump_update_succeeded")) is bool:
                         safe["ump_signals"] = ump_signal_evidence(value.get("ump_signals"), value["ump_update_succeeded"])
                         safe["ump_update_succeeded"] = value["ump_update_succeeded"]
+                    if "sdk_diagnostics" in value:
+                        try:
+                            safe["sdk_diagnostics"] = sdk_diagnostic_evidence(value["sdk_diagnostics"])
+                        except CheckFailed:
+                            safe["sdk_diagnostics_status"] = "unavailable_or_rejected"
                     report["sdk_diagnostic"] = safe
             except Exception:
                 pass

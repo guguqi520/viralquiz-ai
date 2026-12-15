@@ -16,11 +16,14 @@ import androidx.test.platform.app.InstrumentationRegistry;
 import com.google.ads.mediation.admob.AdMobAdapter;
 import com.google.android.gms.ads.AdError;
 import com.google.android.gms.ads.AdRequest;
+import com.google.android.gms.ads.AdapterResponseInfo;
 import com.google.android.gms.ads.AgeRestrictedTreatment;
 import com.google.android.gms.ads.FullScreenContentCallback;
 import com.google.android.gms.ads.LoadAdError;
 import com.google.android.gms.ads.MobileAds;
 import com.google.android.gms.ads.RequestConfiguration;
+import com.google.android.gms.ads.ResponseInfo;
+import com.google.android.gms.ads.initialization.AdapterStatus;
 import com.google.android.gms.ads.interstitial.InterstitialAd;
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback;
 import com.google.android.ump.ConsentInformation;
@@ -101,6 +104,86 @@ public final class ViralQuizAdsSdkTest {
         return new JSONObject(safe);
     }
 
+    private static String messageKind(String message) {
+        if (message == null || message.length() > 512) return "other";
+        switch (message.trim().toLowerCase(Locale.ROOT)) {
+            case "no fill": case "no fill.": return "no_fill";
+            case "no ad config": case "no ad config.": return "no_ad_config";
+            case "network error": case "network error.": return "network_error";
+            case "internal error": case "internal error.": return "internal_error";
+            case "invalid request": case "invalid request.": return "invalid_request";
+            case "account not approved yet": case "account not approved yet.": return "account_not_approved";
+            case "request timed out": case "request timed out.": return "timeout";
+            default: return "other";
+        }
+    }
+
+    /** Never export a raw message, response ID, adapter credentials or request URL. */
+    private static JSONObject errorDetails(AdError error) {
+        Map<String, Object> safe = new LinkedHashMap<>();
+        safe.put("present", error != null);
+        safe.put("domain", error == null ? "none" : MobileAds.ERROR_DOMAIN.equals(error.getDomain())
+            ? "google_mobile_ads" : "com.google.android.gms.ads.internal".equals(error.getDomain())
+            ? "google_internal" : AdError.UNDEFINED_DOMAIN.equals(error.getDomain()) ? "undefined" : "other");
+        int code = error == null ? -1 : error.getCode();
+        safe.put("code", code >= 0 && code <= 100 ? code : error == null ? -1 : -2);
+        safe.put("message_kind", error == null ? "none" : messageKind(error.getMessage()));
+        return new JSONObject(safe);
+    }
+
+    private static JSONObject initializationDetails(String observation, Map<String, AdapterStatus> adapters) {
+        int count = -1, ready = -1;
+        if ("observed".equals(observation)) {
+            try {
+                if (adapters == null || adapters.size() > 64) throw new IllegalStateException();
+                count = adapters.size(); ready = 0;
+                for (AdapterStatus adapter : adapters.values()) {
+                    if (adapter.getInitializationState() == AdapterStatus.State.READY) ready++;
+                }
+            } catch (RuntimeException ignored) {
+                observation = "read_failed"; count = -1; ready = -1;
+            }
+        }
+        Map<String, Object> safe = new LinkedHashMap<>();
+        safe.put("observation_status", observation); safe.put("adapter_count", count); safe.put("ready_count", ready);
+        return new JSONObject(safe);
+    }
+
+    private static JSONObject loadDetails(String observation, LoadAdError error, ResponseInfo response) {
+        Map<String, Object> safe = new LinkedHashMap<>();
+        safe.put("observation_status", observation);
+        safe.put("error", errorDetails(null)); safe.put("cause", errorDetails(null));
+        safe.put("response_present", false); safe.put("response_id_present", false);
+        safe.put("adapter_count", 0); safe.put("adapter_error_count", 0); safe.put("google_adapter_present", false);
+        safe.put("first_adapter_error", errorDetails(null));
+        if ("failed".equals(observation) || "loaded".equals(observation)) {
+            try {
+                safe.put("error", errorDetails(error));
+                safe.put("cause", errorDetails(error == null ? null : error.getCause()));
+                safe.put("response_present", response != null);
+                if (response != null) {
+                    String responseId = response.getResponseId();
+                    safe.put("response_id_present", responseId != null && !responseId.isEmpty());
+                    java.util.List<AdapterResponseInfo> adapters = response.getAdapterResponses();
+                    if (adapters == null || adapters.size() > 64) throw new IllegalStateException();
+                    safe.put("adapter_count", adapters.size());
+                    int errors = 0;
+                    for (AdapterResponseInfo adapter : adapters) {
+                        if ("com.google.ads.mediation.admob.AdMobAdapter".equals(adapter.getAdapterClassName()))
+                            safe.put("google_adapter_present", true);
+                        AdError failure = adapter.getAdError();
+                        if (failure != null) {
+                            if (errors == 0) safe.put("first_adapter_error", errorDetails(failure));
+                            errors++;
+                        }
+                    }
+                    safe.put("adapter_error_count", errors);
+                }
+            } catch (RuntimeException ignored) { return loadDetails("read_failed", null, null); }
+        }
+        return new JSONObject(safe);
+    }
+
     @Test public void realGoogleDemoRendersAndDismisses() throws Exception {
         assertTrue("VQ_AD_SDK_EMULATOR_ONLY", Build.HARDWARE.equals("ranchu") || Build.HARDWARE.equals("goldfish"));
         assertTrue("VQ_AD_SDK_TEST_BUILD_ONLY", BuildConfig.DEBUG && BuildConfig.VQ_ADS_ENABLED
@@ -118,6 +201,9 @@ public final class ViralQuizAdsSdkTest {
         AtomicInteger clicks = new AtomicInteger(), loadError = new AtomicInteger(-1), showError = new AtomicInteger(-1);
         AtomicReference<JSONObject> umpPending = new AtomicReference<>(umpResult(false, -1, -1,
             umpSignals("NOT_OBSERVED", "not_observed", null, null)));
+        AtomicReference<JSONObject> initialization = new AtomicReference<>(initializationDetails("not_observed", null));
+        AtomicReference<String> testDevice = new AtomicReference<>("NOT_OBSERVED");
+        AtomicReference<JSONObject> loadObservation = new AtomicReference<>(loadDetails("not_observed", null, null));
         JSONObject umpObservation = umpPending.get();
         boolean label = false, passed = false;
         String stage = "signed_out_preflight";
@@ -176,7 +262,11 @@ public final class ViralQuizAdsSdkTest {
                 MobileAds.setRequestConfiguration(new RequestConfiguration.Builder()
                     .setAgeRestrictedTreatment(AgeRestrictedTreatment.CHILD)
                     .setMaxAdContentRating(RequestConfiguration.MAX_AD_CONTENT_RATING_PG).build());
-                MobileAds.initialize(activity, status -> initialized.countDown());
+                MobileAds.initialize(activity, status -> {
+                    try { initialization.set(initializationDetails("observed", status.getAdapterStatusMap())); }
+                    catch (RuntimeException ignored) { initialization.set(initializationDetails("read_failed", null)); }
+                    finally { initialized.countDown(); }
+                });
             });
             assertTrue("VQ_AD_SDK_INITIALIZATION", initialized.await(30, TimeUnit.SECONDS));
             stage = "load";
@@ -185,9 +275,21 @@ public final class ViralQuizAdsSdkTest {
             instrumentation.runOnMainSync(() -> {
                 Bundle privacy = new Bundle(); privacy.putString("npa", "1");
                 AdRequest request = new AdRequest.Builder().addNetworkExtrasBundle(AdMobAdapter.class, privacy).build();
+                try { testDevice.set(request.isTestDevice(activity) ? "TRUE" : "FALSE"); }
+                catch (RuntimeException ignored) { testDevice.set("READ_FAILED"); }
                 InterstitialAd.load(activity, DEMO_UNIT, request, new InterstitialAdLoadCallback() {
-                    @Override public void onAdLoaded(InterstitialAd ad) { inventory.set(ad); loaded.countDown(); }
-                    @Override public void onAdFailedToLoad(LoadAdError error) { loadError.set(error.getCode()); loaded.countDown(); }
+                    @Override public void onAdLoaded(InterstitialAd ad) {
+                        inventory.set(ad);
+                        try { loadObservation.set(loadDetails("loaded", null, ad.getResponseInfo())); }
+                        catch (RuntimeException ignored) { loadObservation.set(loadDetails("read_failed", null, null)); }
+                        finally { loaded.countDown(); }
+                    }
+                    @Override public void onAdFailedToLoad(LoadAdError error) {
+                        loadError.set(error.getCode());
+                        try { loadObservation.set(loadDetails("failed", error, error.getResponseInfo())); }
+                        catch (RuntimeException ignored) { loadObservation.set(loadDetails("read_failed", null, null)); }
+                        finally { loaded.countDown(); }
+                    }
                 });
             });
             assertTrue("VQ_AD_SDK_LOAD_CALLBACK", loaded.await(45, TimeUnit.SECONDS));
@@ -233,6 +335,9 @@ public final class ViralQuizAdsSdkTest {
                 .put("show_error_code", showError.get()).put("ump_update_succeeded", umpObservation.getBoolean("ump_update_succeeded"))
                 .put("ump_consent_status", umpObservation.getInt("ump_consent_status"))
                 .put("ump_error_code", umpObservation.getInt("ump_error_code")).put("ump_signals", umpObservation.getJSONObject("ump_signals"))
+                .put("sdk_diagnostics", new JSONObject().put("scope", "google_demo_sdk_diagnostics_only")
+                    .put("initialization", initialization.get()).put("request_is_test_device", testDevice.get())
+                    .put("load", loadObservation.get()))
                 .put("under_age_of_consent", true).put("account_login_performed", false)
                 .put("product_ad_journey_verified", false).put("publisher_cmp_verified", false).put("passed", passed);
             Files.write(new File(directory, "sdk.json").toPath(), evidence.toString().getBytes(StandardCharsets.UTF_8));
