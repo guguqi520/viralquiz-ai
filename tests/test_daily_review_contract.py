@@ -426,10 +426,11 @@ class StructuralQualityFeedbackTests(unittest.TestCase):
                 write_public_fixture(root)
                 gateway, ai = FakeGateway(), StructuralFeedbackAI(malformed_type)
                 with redirect_stdout(io.StringIO()):
-                    result = pipeline.DailyPipeline(gateway, ai, root).run("2026-12-11", max_batches=2)
-                self.assertEqual(result["accepted"], {"free": 4, "premium": 5})
+                    result = pipeline.DailyPipeline(gateway, ai, root).run("2026-12-11", max_batches=3)
+                self.assertEqual(result["accepted"], {"free": 9, "premium": 5})
                 self.assertEqual(ai.feedback[0], {})
-                self.assertEqual(ai.feedback[1], {code: 1})
+                self.assertEqual(ai.feedback[1], {})  # premium does not inherit free-only diagnostics
+                self.assertEqual(ai.feedback[2], {code: 1})
                 for generated in ai.generated:
                     self.assertNotIn(generated["question"][0], json.dumps(ai.feedback))
 
@@ -896,7 +897,7 @@ class AdaptiveBatchBehaviorTests(unittest.TestCase):
         result, batches, logs = self.run_worker(
             gateway, ai, {"free": 10, "premium": 10}, max_batches=4,
         )
-        self.assertEqual(result["accepted"], {"free": 0, "premium": 4})
+        self.assertEqual(result["accepted"], {"free": 0, "premium": 2})
         self.assertEqual(ai.calls, 7)
         self.assertEqual([row["error_code"] for row in gateway.attempts], [
             "rejected_quality_invalid_answer_index",
@@ -904,12 +905,12 @@ class AdaptiveBatchBehaviorTests(unittest.TestCase):
             "rejected_ambiguous_answer",
             "quality_replenishment",
         ])
-        self.assertEqual([row["rejected_count"] for row in gateway.attempts], [5, 5, 5, 1])
+        self.assertEqual([row["rejected_count"] for row in gateway.attempts], [5, 5, 3, 1])
         self.assertEqual(sum(action == "record_attempt" for action, _ in gateway.calls), 4)
         self.assertEqual(batches[2]["rejection_reason_counts"],
-                         {"ambiguous_answer": 5, "independent_answer_disagrees": 2})
-        self.assertEqual(len(gateway.accepted), 4)
-        self.assertEqual(len(ai.rejected_stems), 16)
+                         {"ambiguous_answer": 3, "independent_answer_disagrees": 2})
+        self.assertEqual(len(gateway.accepted), 2)
+        self.assertEqual(len(ai.rejected_stems), 14)
         for stem in ai.rejected_stems:
             self.assertNotIn(stem, logs + json.dumps(gateway.calls))
 
