@@ -77,10 +77,10 @@ test('free library timer preserves its remaining time without sending an answer 
  const f=ageFixture({Date:class extends Date{static now(){return time;}},addEventListener:(type,fn)=>listeners.push(fn),
   setInterval:fn=>{tick=fn;return 1;},clearInterval(){},byId:()=>timerNode,tx:key=>key,choose:()=>expired++});
  vm.runInContext(section(sources['free-library-player.js'],'let lang=0','const validQuestion='),f.box);
- f.allow(true);vm.runInContext('startClock()',f.box);time=7000;tick();assert.equal(vm.runInContext('remaining()',f.box),13);
+ f.allow(true);vm.runInContext('startClock()',f.box);time=7000;tick();assert.equal(vm.runInContext('remaining()',f.box),23);
  f.allow(false);listeners[0]();time=67000;tick();
- assert.equal(vm.runInContext('remaining()',f.box),13);assert.equal(expired,0);assert.equal(f.requests(),0);
- f.allow(true);listeners[0]();time=79000;tick();assert.equal(expired,0);time=80000;tick();assert.equal(expired,1);
+ assert.equal(vm.runInContext('remaining()',f.box),23);assert.equal(expired,0);assert.equal(f.requests(),0);
+ f.allow(true);listeners[0]();time=89000;tick();assert.equal(expired,0);time=90000;tick();assert.equal(expired,1);
 });
 
 test('social answer and next handlers are guarded while sharing and navigation stay independent',()=>{
