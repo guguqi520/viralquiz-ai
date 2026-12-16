@@ -205,3 +205,34 @@ test("free library evidence follows the displayed shuffle and only records revea
   else assert.equal(snapshot.revealed_index,3);
  }
 });
+
+test("a lost receipt followed by timeout and reopening retries the identical report",async()=>{
+ for(const mode of ["daily-adaptive","free-library"]){
+  const f=fixture();
+  const snapshot={prompt:"Which number is even?",options:["3","2"],limit_seconds:45};
+  async function open(timed){
+   f.api.attach(f.stage,{mode,questionRef:"gq-synthetic-timeout",timed,
+    questionSnapshot:timed?snapshot:{...snapshot,revealed_index:1}});
+   await settle();
+   await f.stage.querySelector(".vq-feedback-trigger").click();
+  }
+  await open(true);
+  f.respond(async()=>{throw Error("lost response");});
+  await f.submit();
+  const first=f.requests[0].body;
+  assert.deepEqual(first.question_snapshot,snapshot);
+  await f.dialog().emit("keydown",{key:"Escape"});
+  await open(false);
+  await f.submit();
+  assert.deepEqual(f.requests[1].body,first);
+  // A deliberate edit is a new report with the now-visible answer.
+  f.message().value="Synthetic change";await f.message().emit("input");
+  await f.submit();
+  assert.notEqual(f.requests[2].body.request_id,first.request_id);
+  assert.equal(f.requests[2].body.question_snapshot.revealed_index,1);
+  f.input("include_evidence").checked=false;await f.input("include_evidence").emit("change");
+  await f.submit();
+  assert(!Object.hasOwn(f.requests[3].body,"question_snapshot"));
+  assert.notEqual(f.requests[3].body.request_id,f.requests[2].body.request_id);
+ }
+});

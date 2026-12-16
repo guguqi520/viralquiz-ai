@@ -57,7 +57,15 @@ function values(input,context){
  return result;
 }
 async function deliver(state,input,context){
- const body=values(input,context),signature=JSON.stringify(body);
+ const body=values(input,context),snapshot=body.question_snapshot;
+ // A timeout can reveal the answer while a receipt is lost. Retry the original
+ // payload only if that automatic reveal is the sole difference.
+ if(state.signature&&snapshot?.revealed_index!==undefined&&snapshot.selected_index===undefined){
+  const beforeTimeout={...snapshot};
+  delete beforeTimeout.revealed_index;
+  if(JSON.stringify({...body,question_snapshot:beforeTimeout})===state.signature)body.question_snapshot=beforeTimeout;
+ }
+ const signature=JSON.stringify(body);
  if(state.signature!==signature){state.requestId=uuid();state.signature=signature;}
  body.request_id=state.requestId;
  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);
