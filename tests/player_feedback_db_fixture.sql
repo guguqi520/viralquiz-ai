@@ -365,11 +365,13 @@ do $$ begin
 end; $$;
 reset role;
 
+-- Earlier v1 contention test intentionally exhausted the shared minute bucket.
+delete from player_support.rate_limits;
 set role service_role;
 do $$ declare r jsonb; begin
  begin perform * from player_support.tickets; raise exception 'v2 service direct SELECT unexpectedly allowed'; exception when insufficient_privilege then null; end;
  r:=public.vq_player_feedback_gateway_v2(null,'submit','{"request_id":"40000000-0000-4000-8000-000000000001","topic":"unclear_question","question_id":"public-fixture-service-evidence","locale":"en","mode":"free-library","platform":"web","version":"3.6","question_snapshot":{"prompt":"Next after 2?","options":["3","4"]}}');
- if r->>'ok' is distinct from 'true' or r ? 'question_snapshot' then raise exception 'v2 service entry failed or returned private evidence'; end if;
+ if r->>'ok' is distinct from 'true' or r ? 'question_snapshot' then raise exception 'v2 service entry failed, error code: %',coalesce(r->>'error','unexpected receipt shape'); end if;
 end; $$;
 reset role;
 
