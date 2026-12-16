@@ -39,6 +39,8 @@ async function reference(question){
  })();
  references.set(question,task);return task;
 }
+const PUBLIC_EVIDENCE_MODES=new Set(["free-library","daily-adaptive","logic","trivia","visual","featured","daily","random","ai","aidaily","personality"]),EVIDENCE_TOPICS=new Set(["wrong_answer","unclear_question","broken_question","translation_issue","technical_issue"]);
+const evidenceEmail=/[A-Za-z0-9_.+%-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/;
 function values(input,context){
  const topic=input.topic,message=String(input.message||"").trim(),email=String(input.reply_email||"").trim(),questionId=String(input.question_id||"").trim();
  if(!TOPICS.includes(topic))throw Error("invalid_request");
@@ -50,7 +52,7 @@ function values(input,context){
  if(questionId)result.question_id=questionId;
  if(message)result.message=message;
  if(email)result.reply_email=email;
- const evidence=input.include_evidence!==false&&questionId?questionSnapshot(context.questionSnapshot):null;
+ const evidence=input.include_evidence!==false&&questionId&&PUBLIC_EVIDENCE_MODES.has(result.mode)&&EVIDENCE_TOPICS.has(topic)?questionSnapshot(context.questionSnapshot):null;
  if(evidence)result.question_snapshot=evidence;
  return result;
 }
@@ -86,7 +88,7 @@ id:"Sertakan soal, pilihan, dan status jawaban dalam laporan privat ini (tanpa m
 ko:"표시된 문제, 선택지 및 응답 상태를 비공개 신고에 포함합니다 (화면이나 계정 정보는 수집하지 않음)."
 };
 function questionSnapshot(value){
- if(!value||typeof value.prompt!=="string"||!value.prompt.trim()||codePoints(value.prompt)>1000||!Array.isArray(value.options)||value.options.length<2||value.options.length>16||!value.options.every(o=>typeof o==="string"&&o.trim()&&codePoints(o)<=160))return null;
+ if(!value||typeof value.prompt!=="string"||!value.prompt.trim()||evidenceEmail.test(value.prompt)||codePoints(value.prompt)>1000||!Array.isArray(value.options)||value.options.length<2||value.options.length>16||!value.options.every(o=>typeof o==="string"&&o.trim()&&!evidenceEmail.test(o)&&codePoints(o)<=160))return null;
  const result={prompt:value.prompt,options:[...value.options]};
  for(const k of ["selected_index","revealed_index"])if(Number.isInteger(value[k])&&value[k]>=0&&value[k]<result.options.length)result[k]=value[k];
  if(Number.isInteger(value.limit_seconds)&&value.limit_seconds>=1&&value.limit_seconds<=300)result.limit_seconds=value.limit_seconds;
@@ -125,7 +127,7 @@ function form(container,context={}){
  const emailHelp=element("p","vq-feedback-note",text("replyHelp",{},code));emailHelp.id=prefix+"-email-help";email.setAttribute("aria-describedby",emailHelp.id);
  const privacy=element("p","vq-feedback-note",text("privacyNote",{},code));
  body.append(label("messageLabel",message),message,counter,label("replyLabel",email),email,emailHelp,privacy);
- const evidence=questionSnapshot(ctx.questionSnapshot),include=element("input");include.type="checkbox";include.name="include_evidence";include.id=prefix+"-evidence";include.checked=state.include_evidence!==false;
+ const evidence=PUBLIC_EVIDENCE_MODES.has(slug(ctx.mode||ctx.surface))?questionSnapshot(ctx.questionSnapshot):null,include=element("input");include.type="checkbox";include.name="include_evidence";include.id=prefix+"-evidence";include.checked=state.include_evidence!==false;
  if(evidence){const description=element("label","vq-feedback-note",EVIDENCE_LABEL[code]||EVIDENCE_LABEL.en);description.htmlFor=include.id;const evidenceRow=element("div","vq-feedback-note");evidenceRow.append(include,description);body.append(evidenceRow);}
  const status=element("p","vq-feedback-status");status.setAttribute("role","status");status.setAttribute("aria-live","polite");status.tabIndex=-1;
  const actions=element("div","vq-feedback-actions"),send=element("button","vq-feedback-send",text("send",{},code));send.type="submit";

@@ -405,10 +405,15 @@ begin
 
  before_count:=(select count(*) from player_support.tickets);
  for bad in select x from jsonb_array_elements('[null,{"prompt":"x","options":["a"]},{"prompt":"x","options":["a","b"],"selected_index":2},{"prompt":"x","options":["a","b"],"limit_seconds":301},{"prompt":"password: synthetic","options":["a","b"]},{"prompt":"x","options":["a","b"],"account":"forbidden"}]') x loop
-  perform fixture_assert(public.vq_player_feedback_gateway_v2(null,'submit',fixture_body(jsonb_build_object('question_snapshot',bad)))->>'error'='invalid_request','v2 rejects malformed or unsafe evidence');
+  perform fixture_assert(public.vq_player_feedback_gateway_v2(null,'submit',fixture_body(jsonb_build_object('mode','free-library','question_snapshot',bad)))->>'error'='invalid_request','v2 rejects malformed or unsafe evidence');
  end loop;
- perform fixture_assert(public.vq_player_feedback_gateway_v2(null,'submit',fixture_body(jsonb_build_object('question_snapshot',jsonb_set(s,'{prompt}',to_jsonb(repeat('x',1001))))))->>'error'='invalid_request','v2 rejects oversized prompt');
- perform fixture_assert(public.vq_player_feedback_gateway_v2(null,'submit',fixture_body(jsonb_build_object('question_snapshot',s))-'question_id')->>'error'='invalid_request','reported evidence needs question reference');
+ perform fixture_assert(public.vq_player_feedback_gateway_v2(null,'submit',fixture_body(jsonb_build_object('mode','free-library','question_snapshot',jsonb_set(s,'{prompt}',to_jsonb(repeat('x',1001))))))->>'error'='invalid_request','v2 rejects oversized prompt');
+ perform fixture_assert(public.vq_player_feedback_gateway_v2(null,'submit',fixture_body(jsonb_build_object('mode','free-library','question_snapshot',s))-'question_id')->>'error'='invalid_request','reported evidence needs question reference');
+ perform fixture_assert(public.vq_player_feedback_gateway_v2(null,'submit',fixture_body(jsonb_build_object('mode','premium-training','question_snapshot',s)))->>'error'='invalid_request','premium-mode evidence rejected before receipt');
+ perform fixture_assert(public.vq_player_feedback_gateway_v2(null,'submit',fixture_body(jsonb_build_object('mode','contact','question_snapshot',s)))->>'error'='invalid_request','non-public mode evidence rejected');
+ perform fixture_assert(public.vq_player_feedback_gateway_v2(null,'submit',fixture_body(jsonb_build_object('mode','free-library','topic','contact','question_snapshot',s)))->>'error'='invalid_request','non-question topic evidence rejected');
+ perform fixture_assert(public.vq_player_feedback_gateway_v2(null,'submit',fixture_body(jsonb_build_object('mode','free-library','question_snapshot',jsonb_set(s,'{prompt}',to_jsonb('Player x@example.invalid'::text)))))->>'error'='invalid_request','email in evidence prompt rejected');
+ perform fixture_assert(public.vq_player_feedback_gateway_v2(null,'submit',fixture_body(jsonb_build_object('mode','free-library','question_snapshot',jsonb_set(s,'{options,0}',to_jsonb('x@example.invalid'::text)))))->>'error'='invalid_request','email in evidence option rejected');
  perform fixture_assert(public.vq_player_feedback_gateway_v2(admin_id,'admin_get',jsonb_build_object('ticket_reference',ref,'question_snapshot',s))->>'error'='invalid_request','v2 admin request cannot attach evidence');
  perform fixture_assert((select count(*)=before_count from player_support.tickets),'v2 invalid payloads create no rows');
  perform fixture_assert((select question_snapshot=s from player_support.tickets where ticket_reference=ref),'v2 invalid payloads cannot modify existing evidence');
@@ -421,7 +426,7 @@ begin
  perform fixture_assert((select question_snapshot is null from player_support.tickets where ticket_reference=r->>'ticket_reference'),'opt-out stores no evidence');
 
  update player_support.rate_limits set calls=60,window_at=clock_timestamp() where bucket_key='global:minute';
- perform fixture_assert(public.vq_player_feedback_gateway_v2(null,'submit',fixture_body(jsonb_build_object('question_snapshot',s)))->>'error'='rate_limited','v2 preserves real v1 rate limit');
+ perform fixture_assert(public.vq_player_feedback_gateway_v2(null,'submit',fixture_body(jsonb_build_object('mode','free-library','question_snapshot',s)))->>'error'='rate_limited','v2 preserves real v1 rate limit');
  perform fixture_assert(public.vq_player_feedback_gateway_v2(null,'submit',b)->>'duplicate'='true','v2 existing receipt survives exhausted bucket');
  update player_support.rate_limits set calls=0,window_at=clock_timestamp();
  update player_support.tickets set received_at=clock_timestamp()-interval '91 days' where ticket_reference=ref;

@@ -8,11 +8,24 @@ const input={topic:"unclear_question",question_id:"test-1",message:"",reply_emai
 assert.deepEqual(m.values(input,context).question_snapshot,q);
 assert.equal(m.values({...input,include_evidence:false},context).question_snapshot,undefined);
 assert.equal(m.values({...input,topic:"contact",question_id:""},context).question_snapshot,undefined);
+assert.equal(m.values({...input,topic:"contact"},context).question_snapshot,undefined);
+assert.equal(m.values(input,{...context,mode:"premium-training"}).question_snapshot,undefined);
+assert.equal(m.questionSnapshot({...q,prompt:"Player x@example.invalid"}),null);
+assert.equal(m.questionSnapshot({...q,options:["x@example.invalid","14"]}),null);
 assert.equal(m.questionSnapshot({...q,prompt:"x".repeat(1001)}),null);
 assert.equal(validQuestionSnapshot(q),true);
 for(const bad of [{...q,account:"hidden"},{...q,selected_index:4},{...q,prompt:"password: secret"},{...q,options:["x".repeat(161),"2"]},{...q,limit_seconds:301}])assert.equal(validQuestionSnapshot(bad),false);
 const req={action:"submit",request_id:"20000000-0000-4000-8000-000000000001",topic:"unclear_question",question_id:"test-1",locale:"en",mode:"free-library",platform:"web",version:"1",question_snapshot:q};
 assert.deepEqual(validateFeedbackRequest(req).payload.question_snapshot,q);
 assert.equal(validateFeedbackRequest({...req,question_id:null}).error,"invalid_request");
+for (const mode of ["premium-training","contact","unknown"]) assert.equal(validateFeedbackRequest({...req,mode}).error,"invalid_request");
+assert.equal(validateFeedbackRequest({...req,topic:"contact"}).error,"invalid_request");
+assert.equal(validateFeedbackRequest({...req,mode:"premium-training",question_snapshot:undefined}).action,"submit");
+assert.equal(validQuestionSnapshot({...q,prompt:"Player x@example.invalid"}),false);
+assert.equal(validQuestionSnapshot({...q,options:["x@example.invalid","14"]}),false);
+for (const mode of ["free-library","daily-adaptive","logic","trivia","visual","featured","daily","random","ai","aidaily","personality"]) {
+ assert.deepEqual(m.values(input,{...context,mode}).question_snapshot,q);
+ assert.deepEqual(validateFeedbackRequest({...req,mode}).payload.question_snapshot,q);
+}
 assert.equal(validateFeedbackRequest({...req,question_snapshot:{...q,account:"hidden"}}).error,"invalid_request");
 console.log("PASS bounded question evidence, rendered option order, opt-out and server validation");

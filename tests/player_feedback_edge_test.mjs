@@ -213,15 +213,18 @@ test('transport refuses malformed Auth, RPC and missing credentials without fake
 });
 
 test('private evidence is optional, bounded, question-only and never echoed in anonymous receipts',async()=>{
+ const publicBase={...base,mode:"free-library",question_id:"public-fixture-question"};
  const evidence={prompt:'Choose the next number: 2, 5, 8, 11',options:['14','12','16','13'],selected_index:1,revealed_index:0,limit_seconds:45};
- assert.deepEqual(validateFeedbackRequest({...base,question_snapshot:evidence}).payload.question_snapshot,evidence);
- for(const bad of [{...evidence,reply_email:'x@example.invalid'},{...evidence,scope:'account'},{...evidence,prompt:'password: secret'},{...evidence,prompt:'x'.repeat(1001)},{...evidence,options:['x'.repeat(161),'2']},{...evidence,selected_index:4},{...evidence,limit_seconds:301}])assert.equal(validateFeedbackRequest({...base,question_snapshot:bad}).error,'invalid_request');
- assert.equal(validateFeedbackRequest({...base,topic:'contact',question_id:null,question_snapshot:evidence}).error,'invalid_request');
- const result=await handleFeedbackRequest(request({...base,question_snapshot:evidence}),{verifyUser:never,executeRpc:async(_id,_action,payload)=>{assert.deepEqual(payload.question_snapshot,evidence);return {...receipt,question_snapshot:evidence};}});
+ assert.equal(validateFeedbackRequest({...base,question_snapshot:evidence}).error,'invalid_request');
+ assert.deepEqual(validateFeedbackRequest({...publicBase,question_snapshot:evidence}).payload.question_snapshot,evidence);
+ assert.equal(validateFeedbackRequest({...publicBase,topic:'contact',question_snapshot:evidence}).error,'invalid_request');
+ for(const bad of [{...evidence,reply_email:'x@example.invalid'},{...evidence,scope:'account'},{...evidence,prompt:'password: secret'},{...evidence,prompt:'Player x@example.invalid'},{...evidence,options:['x@example.invalid','2']},{...evidence,prompt:'x'.repeat(1001)},{...evidence,options:['x'.repeat(161),'2']},{...evidence,selected_index:4},{...evidence,limit_seconds:301}])assert.equal(validateFeedbackRequest({...publicBase,question_snapshot:bad}).error,'invalid_request');
+ assert.equal(validateFeedbackRequest({...publicBase,topic:'contact',question_id:null,question_snapshot:evidence}).error,'invalid_request');
+ const result=await handleFeedbackRequest(request({...publicBase,question_snapshot:evidence}),{verifyUser:never,executeRpc:async(_id,_action,payload)=>{assert.deepEqual(payload.question_snapshot,evidence);return {...receipt,question_snapshot:evidence};}});
  assert.deepEqual(await result.json(),receipt);
  const manager={...account,app_metadata:{premium_editor:true}};
- const detail=await handleFeedbackRequest(request({action:'admin_get',ticket_reference:reference},'Bearer header.payload.signature'),{verifyUser:async()=>manager,executeRpc:async()=>({ok:true,ticket:{...meta,message:null,reply_email:null,question_snapshot:evidence}})});
+ const detail=await handleFeedbackRequest(request({action:'admin_get',ticket_reference:reference},'Bearer header.payload.signature'),{verifyUser:async()=>manager,executeRpc:async()=>({ok:true,ticket:{...meta,mode:publicBase.mode,question_id:publicBase.question_id,message:null,reply_email:null,question_snapshot:evidence}})});
  assert.deepEqual((await detail.json()).ticket.question_snapshot,evidence);
- const list=await handleFeedbackRequest(request({action:'admin_list'},'Bearer header.payload.signature'),{verifyUser:async()=>manager,executeRpc:async()=>({ok:true,items:[{...meta,has_message:false,has_reply_email:false,question_snapshot:evidence}],has_more:false})});
+ const list=await handleFeedbackRequest(request({action:'admin_list'},'Bearer header.payload.signature'),{verifyUser:async()=>manager,executeRpc:async()=>({ok:true,items:[{...meta,mode:publicBase.mode,question_id:publicBase.question_id,has_message:false,has_reply_email:false,question_snapshot:evidence}],has_more:false})});
  assert.equal((await list.json()).items[0].question_snapshot,undefined);
 });

@@ -2,6 +2,9 @@
 export const TOPICS = ["wrong_answer", "unclear_question", "broken_question", "translation_issue", "technical_issue", "suggestion", "complaint", "contact", "general-game"] as const;
 export const LANGUAGES = ["en", "zh-CN", "zh-TW", "es", "pt-BR", "ja", "de", "fr", "id", "ko"] as const;
 const QUESTION_TOPICS = new Set<string>(TOPICS.slice(0, 4));
+const PUBLIC_EVIDENCE_MODES = new Set(["free-library","daily-adaptive","logic","trivia","visual","featured","daily","random","ai","aidaily","personality"]);
+const EVIDENCE_TOPICS = new Set(["wrong_answer","unclear_question","broken_question","translation_issue","technical_issue"]);
+const EVIDENCE_EMAIL = /[A-Za-z0-9_.+%-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/;
 const ORIGINS = new Set(["https://playviralquiz.com", "https://guguqi520.github.io", "https://localhost", "capacitor://localhost"]);
 export const UUID = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
 const REFERENCE = /^VQ-[A-F0-9]{20}$/;
@@ -42,7 +45,7 @@ export function containsSensitiveInformation(value: string | null): boolean {
 }
 export function validQuestionSnapshot(s: unknown): s is Shape {
  if (!shape(s) || !keys(s,["prompt","options","limit_seconds","selected_index","revealed_index"])) return false;
- const safe=(v:unknown,limit:number):boolean=>typeof v==="string" && [...v].length>=1 && [...v].length<=limit && !/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/.test(v) && !containsSensitiveInformation(v);
+ const safe=(v:unknown,limit:number):boolean=>typeof v==="string" && [...v].length>=1 && [...v].length<=limit && !/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/.test(v) && !containsSensitiveInformation(v) && !EVIDENCE_EMAIL.test(v);
  if (!safe(s.prompt,1000) || !Array.isArray(s.options) || s.options.length<2 || s.options.length>16 || !s.options.every(v=>safe(v,160))) return false;
  if (s.limit_seconds!==undefined && !integer(s.limit_seconds,1,300)) return false;
  for(const k of ["selected_index","revealed_index"]) if(s[k]!==undefined && !integer(s[k],0,s.options.length-1)) return false;
@@ -64,7 +67,7 @@ export function validateFeedbackRequest(raw: unknown): Validation {
       (question !== null && !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,159}$/.test(question)) ||
       (message !== null && ([...message].length > 1500 || /[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/.test(message) || /[\uD800-\uDFFF]/u.test(message))) ||
       (email !== null && (email.length > 254 || !/^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+$/.test(email)))) return invalid;
-    if (raw.question_snapshot !== undefined && (!question || !validQuestionSnapshot(raw.question_snapshot))) return invalid;
+    if (raw.question_snapshot !== undefined && (!question || !PUBLIC_EVIDENCE_MODES.has(raw.mode) || !EVIDENCE_TOPICS.has(raw.topic) || !validQuestionSnapshot(raw.question_snapshot))) return invalid;
     if ([question, message, email, raw.mode, raw.version].some(containsSensitiveInformation)) return { error: "sensitive_information" };
     return { action: "submit", payload: { request_id: raw.request_id.toLowerCase(), topic: raw.topic, question_id: question,
       locale: raw.locale, mode: raw.mode, platform: raw.platform, version: raw.version, message, reply_email: email, ...(raw.question_snapshot===undefined?{}:{question_snapshot:raw.question_snapshot}) } };
