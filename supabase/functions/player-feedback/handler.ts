@@ -45,11 +45,15 @@ export function containsSensitiveInformation(value: string | null): boolean {
 }
 export function validQuestionSnapshot(s: unknown): s is Shape {
  if (!shape(s) || !keys(s,["prompt","options","limit_seconds","selected_index","revealed_index"])) return false;
- const safe=(v:unknown,limit:number):boolean=>typeof v==="string" && [...v].length>=1 && [...v].length<=limit && !/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/.test(v) && !containsSensitiveInformation(v) && !EVIDENCE_EMAIL.test(v);
- if (!safe(s.prompt,1000) || !Array.isArray(s.options) || s.options.length<2 || s.options.length>16 || !s.options.every(v=>safe(v,160))) return false;
+ const safe=(v:unknown,limit:number):boolean=>typeof v==="string" && v.trim().length>0 &&
+   [...v].length<=limit && !/[\uD800-\uDFFF]/u.test(v) && !/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/.test(v) && !containsSensitiveInformation(v) && !EVIDENCE_EMAIL.test(v);
+ if (!safe(s.prompt,1000) || !Array.isArray(s.options) || s.options.length<2 || s.options.length>16 || !Array.from(s.options).every(v=>safe(v,160))) return false;
  if (s.limit_seconds!==undefined && !integer(s.limit_seconds,1,300)) return false;
  for(const k of ["selected_index","revealed_index"]) if(s[k]!==undefined && !integer(s[k],0,s.options.length-1)) return false;
- return new TextEncoder().encode(JSON.stringify(s)).length<=12000;
+ // The client and storage limit include spaces after object colons,
+ // object commas and array commas in PostgreSQL jsonb text.
+ const spaces=2*Object.keys(s).length-1+s.options.length-1;
+ return new TextEncoder().encode(JSON.stringify(s)).length+spaces<=12000;
 }
 type Validation = { action: FeedbackAction; payload: Shape } | { error: "invalid_request" | "sensitive_information" };
 export function validateFeedbackRequest(raw: unknown): Validation {
