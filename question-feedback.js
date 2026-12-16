@@ -156,8 +156,11 @@ function form(container,context={}){
  const emailHelp=element("p","vq-feedback-note",text("replyHelp",{},code));emailHelp.id=prefix+"-email-help";email.setAttribute("aria-describedby",emailHelp.id);
  const privacy=element("p","vq-feedback-note",text("privacyNote",{},code));
  body.append(label("messageLabel",message),message,counter,label("replyLabel",email),email,emailHelp,privacy);
- const evidence=PUBLIC_EVIDENCE_MODES.has(slug(ctx.mode||ctx.surface))?questionSnapshot(ctx.questionSnapshot):null,include=element("input");include.type="checkbox";include.name="include_evidence";include.id=prefix+"-evidence";include.checked=state.include_evidence!==false;
- if(evidence){const description=element("label","vq-feedback-note",EVIDENCE_LABEL[code]||EVIDENCE_LABEL.en);description.htmlFor=include.id;const evidenceRow=element("div","vq-feedback-note");evidenceRow.append(include,description);body.append(evidenceRow);}
+ // Show the opt-out only when this report can actually carry the displayed question.
+ const evidence=validReference(ctx.questionRef)&&PUBLIC_EVIDENCE_MODES.has(slug(ctx.mode||ctx.surface))?questionSnapshot(ctx.questionSnapshot):null;
+ const evidenceRow=evidence?element("div","vq-feedback-note"):null;
+ const include=element("input");include.type="checkbox";include.name="include_evidence";include.id=prefix+"-evidence";include.checked=state.include_evidence!==false;
+ if(evidenceRow){const description=element("label","vq-feedback-note",EVIDENCE_LABEL[code]||EVIDENCE_LABEL.en);description.htmlFor=include.id;evidenceRow.append(include,description);body.append(evidenceRow);}
  const status=element("p","vq-feedback-status");status.setAttribute("role","status");status.setAttribute("aria-live","polite");status.tabIndex=-1;
  const actions=element("div","vq-feedback-actions"),send=element("button","vq-feedback-send",text("send",{},code));send.type="submit";
  const mail=element("a","vq-feedback-email",text("openEmail",{},code));
@@ -168,6 +171,7 @@ function form(container,context={}){
  function sync(){
   Object.assign(state,input());counter.textContent=text("characters",{count:codePoints(message.value)},code);
   refBox.hidden=!editableReference||!QUESTION_TOPICS.has(topic.value);question.required=QUESTION_TOPICS.has(topic.value);
+  if(evidenceRow)evidenceRow.hidden=!EVIDENCE_TOPICS.has(topic.value);
   mail.href=emailURL(input(),ctx);
  }
  function paint(){

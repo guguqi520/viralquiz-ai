@@ -135,3 +135,37 @@ test("unsafe or oversized optional evidence cannot block an otherwise valid priv
   assert.equal(Object.hasOwn(f.requests[0].body,"question_snapshot"),fits);
  }
 });
+
+test("the attachment control tracks eligible topics and remembers opt-out when switching back",async()=>{
+ const snapshot={prompt:"Which one?",options:["A","B"]};
+ for(const topic of ["contact","suggestion","complaint","general-game"]){
+  const f=fixture();
+  f.api.attach(f.stage,{questionRef:"gq-synthetic-topic",mode:"daily-adaptive",questionSnapshot:snapshot});
+  await settle();await f.stage.querySelector("button").click();
+  const include=f.input("include_evidence");
+  assert.equal(!!include.parentElement.hidden,false);
+  include.checked=false;await include.emit("change");
+  f.topic().value=topic;await f.topic().emit("change");
+  assert.equal(include.parentElement.hidden,true);
+  f.topic().value="technical_issue";await f.topic().emit("change");
+  assert.equal(include.parentElement.hidden,false);
+  assert.equal(include.checked,false);
+  include.checked=true;await include.emit("change");
+  f.topic().value=topic;await f.topic().emit("input");
+  assert.equal(include.parentElement.hidden,true);
+  await f.submit();
+  assert.equal(f.requests[0].body.topic,topic);
+  assert.equal(Object.hasOwn(f.requests[0].body,"question_snapshot"),false);
+ }
+});
+
+test("the help fallback never offers an attachment when the source reference is unavailable",async()=>{
+ const f=fixture();
+ f.api.attach(f.stage,{question:{},mode:"free-library",questionSnapshot:{prompt:"Which one?",options:["A","B"]}});
+ await settle();await f.stage.querySelector("button").click();
+ assert.equal(f.topic().value,"technical_issue");
+ assert.equal(!!f.input("include_evidence"),false);
+ await f.submit();
+ assert.equal(f.requests.length,1);
+ assert.equal(Object.hasOwn(f.requests[0].body,"question_snapshot"),false);
+});
