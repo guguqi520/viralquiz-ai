@@ -42,6 +42,14 @@ class PublicLibraryWebTests(unittest.TestCase):
         self.assertNotIn("premium_private",page)
         self.assertNotIn("OPENAI_API_KEY",page)
 
+    def test_category_grid_balances_six_categories_at_common_widths(self):
+        page=(ROOT/"free-library.html").read_text(encoding="utf-8")
+        self.assertIn(".grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));",page)
+        tablet=page.split("@media(max-width:700px){",1)[1].split("@media",1)[0]
+        self.assertIn(".grid{grid-template-columns:repeat(2,minmax(0,1fr))}",tablet)
+        narrow=page.split("@media(max-width:350px){",1)[1].split("@media",1)[0]
+        self.assertIn(".grid{grid-template-columns:minmax(0,1fr)}",narrow)
+
     def test_library_browser_script_parses_and_remains_public_only(self):
         if not shutil.which("node"):
             self.skipTest("Node is unavailable")
