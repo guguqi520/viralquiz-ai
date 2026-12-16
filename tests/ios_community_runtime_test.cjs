@@ -163,3 +163,36 @@ test('Android has permanent community access on Home, Account and Contact withou
  f.complete();f.flush();assert(f.prompt());f.visible();assert.equal(f.writes.length,1);
  f.renderHome();f.flush();assert(f.entry());assert.equal(f.prompt(),null);
 });
+
+test('restoring an unseen library prompt records one impression and respects the next round cooldown',()=>{
+ for(const platform of ['android','ios']){
+  const f=fixture({platform,page:'free-library'}),original=f.controls[0];
+  f.fire('pagehide');f.fire('pageshow');
+  assert.equal(f.writes.length,0,'restoring a hidden panel must not count as seen');
+  f.result.hidden=false;f.flush();f.visible(.25);
+  assert.equal(f.writes.length,1,'restored page must observe the first visible result');
+  descendants(f.prompt()).find(node=>node.tagName==='A').click();
+  assert.equal(f.writes.length,1,'profile click must not slide an already-recorded cooldown');
+  f.result.hidden=true;f.flush();f.result.hidden=false;f.flush();
+  assert.equal(f.prompt(),null);assert.equal(f.controls[0],original);
+  original.click();assert.equal(f.controlClicks,1);
+ }
+});
+
+test('a cached card cannot override a newer cooldown from a different public round',()=>{
+ for(const platform of ['android','ios']){
+  const f=fixture({platform,page:'free-library'});f.fire('pagehide');
+  f.storage.set(KEY,String(f.root.Date.now()));
+  f.fire('pageshow');f.result.hidden=false;f.flush();f.visible();
+  assert.equal(f.prompt(),null);assert.equal(f.writes.length,0);
+  assert.equal(f.visibilityObservers.every(observer=>!observer.active),true);
+ }
+});
+
+test('page restoration without visibility APIs does not consume an unseen library prompt',()=>{
+ const f=fixture({page:'free-library',platform:'android',intersection:false});
+ f.fire('pagehide');f.fire('pageshow');assert.equal(f.writes.length,0);
+ f.result.hidden=false;f.flush();assert.equal(f.writes.length,1);
+ f.fire('pagehide');f.fire('pageshow');assert.equal(f.writes.length,1);
+ f.result.hidden=true;f.flush();f.result.hidden=false;f.flush();assert.equal(f.prompt(),null);
+});
