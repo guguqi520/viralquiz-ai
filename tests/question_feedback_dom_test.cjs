@@ -39,17 +39,18 @@ class Element{
  close(){this.open=false;void this.emit("close");}
  scrollIntoView(){}
 }
-function fixture(locale="en"){
+function fixture(locale="en",options={}){
  const document={activeElement:null};document.createElement=tag=>new Element(tag,document);document.body=document.createElement("body");document.querySelector=selector=>document.body.querySelector(selector);document.querySelectorAll=selector=>document.body.querySelectorAll(selector);
  const stage=document.createElement("main");stage.id="app";document.body.append(stage);
+ let session=options.token?{token:options.token,refresh:"synthetic-refresh"}:null;const authRequests=[];let authResponse=async()=>({ok:true,json:async()=>({email:"verified@example.test",email_confirmed_at:"2026-12-16T00:00:00Z",is_anonymous:false})});
  const requests=[],registered={},game={mode:"challenge",question:0,answer:null,seconds:20,stops:0};let response=async()=>({ok:true,json:async()=>({ok:true,ticket_reference:"VQ-1234567890ABCDEF1234",received_at:"2026-12-13T08:00:00Z",duplicate:false})});
  const box={document,console,TextEncoder,AbortController,Uint8Array,URL,URLSearchParams,setTimeout,clearTimeout,crypto:crypto.webcrypto,
   VQLocale:{get:()=>locale,register(namespace,catalog){registered[namespace]=catalog;},withLocale:value=>value+(value.includes("?")?"&":"?")+"lang="+locale},
-  fetch:async(url,options)=>{requests.push({url,options,body:JSON.parse(options.body)});return response();},quizClockStop(){game.stops++;},
+  fetch:async(url,options)=>{if(url.endsWith("/auth/v1/user")){authRequests.push({url,options});return authResponse();}requests.push({url,options,body:JSON.parse(options.body)});return response();},quizClockStop(){game.stops++;},
  };
- Object.defineProperty(box,"localStorage",{get(){throw Error("Feedback must not access localStorage");}});Object.defineProperty(box,"sessionStorage",{get(){throw Error("Feedback must not read auth or persist drafts");}});
+ Object.defineProperty(box,"localStorage",{get(){throw Error("Feedback must not access localStorage");}});Object.defineProperty(box,"sessionStorage",{get(){return {getItem(key){assert.equal(key,"viralquiz_auth_tab_session");return session?JSON.stringify(session):null;},setItem(){throw Error("No feedback draft persistence");}};}});if(options.native)box.VQNativeSession={ready:Promise.resolve(),read:()=>session};
  box.window=box;vm.createContext(box);for(const file of ["question-feedback-copy.js","question-feedback.js"])vm.runInContext(fs.readFileSync(path.join(root,file),"utf8"),box,{filename:file});
- const f={box,document,stage,requests,registered,game,api:box.VQQuestionFeedback,respond(next){response=next;},node(tag){return document.createElement(tag);},dialog(){return document.body.querySelector("dialog");},input(name){return (f.dialog()||stage).querySelectorAll("input").find(n=>n.name===name);},message(){return (f.dialog()||stage).querySelector("textarea");},topic(){return (f.dialog()||stage).querySelector("select");},submit(){return (f.dialog()||stage).querySelector("form").emit("submit");}};return f;
+ const f={box,document,stage,requests,authRequests,setSession(token){session=token?{token,refresh:"synthetic-refresh"}:null;},respondAuth(next){authResponse=next;},registered,game,api:box.VQQuestionFeedback,respond(next){response=next;},node(tag){return document.createElement(tag);},dialog(){return document.body.querySelector("dialog");},input(name){return (f.dialog()||stage).querySelectorAll("input").find(n=>n.name===name);},message(){return (f.dialog()||stage).querySelector("textarea");},topic(){return (f.dialog()||stage).querySelector("select");},submit(){return (f.dialog()||stage).querySelector("form").emit("submit");}};return f;
 }
 const settle=()=>new Promise(resolve=>setImmediate(resolve));
 test("seven locales render complete forms and an accessible dialog with Escape and focus return",async()=>{
@@ -104,4 +105,36 @@ test("only one request is sent while pending and late completion does not focus 
  const pending=f.submit();await settle();await f.submit();assert.equal(f.requests.length,1);assert.equal(f.dialog().querySelector(".vq-feedback-send").disabled,true);
  await f.dialog().emit("keydown",{key:"Escape"});resolve({ok:true,json:async()=>({ok:true,ticket_reference:"VQ-1234567890ABCDEF1234",received_at:"2026-12-13T08:00:00Z",duplicate:false})});await pending;assert.equal(f.document.activeElement,opener);assert.equal(f.dialog(),null);
  await opener.click();assert.equal(f.dialog().querySelector(".vq-feedback-receipt").hidden,false);assert.equal(f.requests.length,1);
+});
+
+test("verified login email prefills on web and native; no session is attached to feedback",async()=>{
+ for(const native of [false,true]){
+  const f=fixture("en",{token:"signed-in-test",native});
+  f.api.mountForm(f.stage,{mode:"contact"});await settle();
+  assert.equal(f.input("reply_email").value,"verified@example.test");
+  assert.equal(f.authRequests.length,1);assert.equal(f.authRequests[0].options.headers.Authorization,"Bearer signed-in-test");
+  await f.submit();assert.equal(f.requests.length,1);assert.equal(f.requests[0].body.reply_email,"verified@example.test");assert.equal(f.requests[0].options.headers.Authorization,undefined);assert(!JSON.stringify(f.requests[0].body).includes("signed-in-test"));
+  const again=f.stage.querySelector(".vq-feedback-secondary");await again.click();await settle();assert.equal(f.input("reply_email").value,"verified@example.test");
+ }
+});
+test("user may edit or clear auto-filled email; guest still submits without email",async()=>{
+ const f=fixture("en",{token:"signed-in-test"});f.api.mountForm(f.stage,{mode:"contact"});await settle();
+ f.input("reply_email").value="different@example.test";await f.input("reply_email").emit("input");await f.submit();
+ assert.equal(f.requests[0].body.reply_email,"different@example.test");
+ await f.stage.querySelector(".vq-feedback-secondary").click();await settle();f.input("reply_email").value="";await f.input("reply_email").emit("input");await f.submit();
+ assert.equal(f.requests[1].body.reply_email,undefined);
+ const guest=fixture();guest.api.mountForm(guest.stage,{mode:"contact"});await guest.submit();assert.equal(guest.authRequests.length,0);assert.equal(guest.requests[0].body.reply_email,undefined);
+});
+test("late verification cannot overwrite a manually entered address or expose a signed-out account",async()=>{
+ const f=fixture("en",{token:"old-account"});let resolve;
+ f.respondAuth(()=>new Promise(done=>resolve=done));f.api.mountForm(f.stage,{mode:"contact"});await settle();
+ f.input("reply_email").value="manual@example.test";await f.input("reply_email").emit("input");
+ resolve({ok:true,json:async()=>({email:"old@example.test",email_confirmed_at:"2026-12-16"})});await settle();assert.equal(f.input("reply_email").value,"manual@example.test");
+ f.setSession(null);await f.submit();assert.equal(f.requests.length,0);assert.equal(f.input("reply_email").value,"");
+ await f.submit();assert.equal(f.requests.length,1);assert.equal(f.requests[0].body.reply_email,undefined);
+});
+test("unverified or expired login cannot prefill a reply email",async()=>{
+ for(const auth of [async()=>({ok:true,json:async()=>({email:"unverified@example.test"})}),async()=>({ok:false,status:401})]){
+  const f=fixture("en",{token:"invalid-test"});f.respondAuth(auth);f.api.mountForm(f.stage,{mode:"contact"});await settle();assert.equal(f.input("reply_email").value,"");await f.submit();assert.equal(f.requests[0].body.reply_email,undefined);
+ }
 });
