@@ -366,15 +366,15 @@ end; $$;
 reset role;
 
 set role service_role;
-do $ declare r jsonb; begin
+do $$ declare r jsonb; begin
  begin perform * from player_support.tickets; raise exception 'v2 service direct SELECT unexpectedly allowed'; exception when insufficient_privilege then null; end;
  r:=public.vq_player_feedback_gateway_v2(null,'submit','{"request_id":"40000000-0000-4000-8000-000000000001","topic":"unclear_question","question_id":"public-fixture-service-evidence","locale":"en","mode":"free-library","platform":"web","version":"3.6","question_snapshot":{"prompt":"Next after 2?","options":["3","4"]}}');
  if r->>'ok' is distinct from 'true' or r ? 'question_snapshot' then raise exception 'v2 service entry failed or returned private evidence'; end if;
-end; $;
+end; $$;
 reset role;
 
 delete from player_support.rate_limits;
-do $
+do $$
 declare s jsonb:='{"prompt":"What is next in 2, 5, 8, 11?","options":["12","14","15"],"selected_index":0,"revealed_index":1,"limit_seconds":45}';
  b jsonb; r jsonb; again jsonb; ref text; detail jsonb; before_count bigint; bad jsonb; admin_id uuid:='10000000-0000-4000-8000-000000000002';
 begin
