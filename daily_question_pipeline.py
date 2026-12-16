@@ -793,6 +793,7 @@ class DailyPipeline:
             batches += 1
             rejection_before = rejected.copy()
             submitted_count, accepted_now = 0, 0
+            request_failed = False
             try:
                 # A bounded sample steers novelty; every candidate is still
                 # compared against the full private+public inventory locally.
@@ -874,6 +875,7 @@ class DailyPipeline:
                     batch_rejection_code(rejected - rejection_before, "quality_replenishment"))
                 self._record(day, tier, batch_key, len(candidates) - accepted_now, attempt_code)
             except quality.QualityError as error:
+                request_failed = True
                 # QualityError codes are fixed identifiers, never candidate or review text.
                 code = "quality_" + error.code
                 rejected[code] += 1
@@ -883,10 +885,12 @@ class DailyPipeline:
                 self._record(day, tier, batch_key, count, code)
                 continue
             except ValueError:
+                request_failed = True
                 rejected["invalid_ai_response"] += 1
                 self._record(day, tier, batch_key, count, "invalid_ai_response")
                 continue
             except PipelinePaused as error:
+                request_failed = True
                 self._record(day, tier, batch_key, 0, str(error))
                 latest = self.gateway.call("status", {"day": day})
                 return {"day": day, "reason": str(error), "accepted": status_counts(latest),
@@ -899,9 +903,9 @@ class DailyPipeline:
                 # A completely rejected batch is a correlated quality failure. Focus the next
                 # generation on fewer candidates; recover the normal size after a strong batch.
                 # Keep independent reviews, category slots, and durable reservations unchanged.
-                if submitted_count and not accepted_now and batch_sizes[tier] > 2:
+                if not request_failed and submitted_count and not accepted_now and batch_sizes[tier] > 2:
                     batch_sizes[tier] = max(2, math.ceil(batch_sizes[tier] / 2))
-                elif submitted_count and accepted_now * 2 >= submitted_count:
+                elif not request_failed and submitted_count and accepted_now * 2 >= submitted_count:
                     batch_sizes[tier] = min(output_caps[tier], batch_sizes[tier] + 1)
                 reason_counts = dict(sorted(batch_reasons.items()))
                 print(json.dumps({"event": "daily_batch_quality", "day": day, "tier": tier,
