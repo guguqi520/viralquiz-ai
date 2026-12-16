@@ -91,7 +91,7 @@ function showExhaustion(){
 }
 function stopClock(){if(clock!==null){clearInterval(clock);clock=null;}}
 function remaining(){return Math.max(0,Math.ceil((deadline-Date.now())/1000));}
-function timerSeconds(){const prompt=round[n]?.question?.[lang]||'';const base=category==="visual"?15:category==="featured"?25:20;return Math.max(base,prompt.length>300?50:prompt.length>210||prompt.includes('\n')?40:base);}
+function timerSeconds(){const row=round[n],q=row?.question,prompt=q?.[lang]||'';const difficulty=row?.difficulty||q?.difficulty;const proof=q?.proof?.kind;const base=category==="visual"&&!proof?25:30;const byDifficulty=difficulty==='hard'?70:difficulty==='medium'?50:0;const byProof=['coins','overlap','inverse','clock','alternate','pigeonhole','reverse','machine'].includes(proof)?45:0;const weighted=prompt.length*(/^(zh-|ja|ko)/.test(localeCode())?2:1);return Math.max(base,byDifficulty,byProof,weighted>300?65:weighted>180||prompt.includes('\n')?50:base);}
 function timerTick(){
  const el=byId("timer");
  const secs=remaining();
