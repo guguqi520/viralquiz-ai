@@ -51,6 +51,11 @@ for(const locale of bank.locales){
    assert.equal(typeof value,'string');assert.ok(value.trim());assert.ok(value.length<=500);
    assert.ok(!/[{}<>|]/.test(value),'Unexpanded variable or unsafe text: '+q.id);
   }
+  if(q.proof.kind==='step'){
+   assert.ok(q[0].includes(String(q.proof.step)),q.id);
+   assert.match(q[0],/[?？]/,q.id);
+   if(locale==='zh-TW')assert.match(q[0],/每一項都比前一項大/);
+  }
   const solved=solution(q.proof);
   if(solved!==null){generated++;assert.equal(q[2][q[3]],String(solved),q.id);}
   if(q.proof.kind==='wordLength')assert.equal(q[2].filter(word=>Array.from(word).length===q.proof.count).length,1);
