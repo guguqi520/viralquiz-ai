@@ -87,11 +87,40 @@ fr:"Inclure la question, les choix et l’état de la réponse dans ce rapport p
 id:"Sertakan soal, pilihan, dan status jawaban dalam laporan privat ini (tanpa mengambil layar atau data akun).",
 ko:"표시된 문제, 선택지 및 응답 상태를 비공개 신고에 포함합니다 (화면이나 계정 정보는 수집하지 않음)."
 };
+// Mirror intake screening before displaying an attachment option. Unsupported
+// evidence must not suppress the private question reference and message.
+function containsSensitiveEvidence(value){
+  if (!value) return false;
+  if (/(?:^|[^A-Za-z0-9_])(?:Bearer\s+[A-Za-z0-9._~+/=-]{12,}|eyJ[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}|(?:sk_live_|sk_test_|rk_live_|rk_test_|sb_secret_|whsec_)[A-Za-z0-9_-]{8,})/i.test(value) ||
+    /(?:password|passwd|passcode|otp|api[ _-]?key|access[ _-]?token|refresh[ _-]?token|cvv|cvc|密码|密碼|验证码|驗證碼|安全码|安全碼)\s*[:=：]\s*\S+/i.test(value)) return true;
+  // A digit run inside a SHA/reference is not a standalone card candidate.
+  for (const candidate of value.matchAll(/(?<![A-Za-z0-9-])(?:[0-9][ -]?){12,18}[0-9](?![A-Za-z0-9-])/g)) {
+    const digits = candidate[0].replace(/[^0-9]/g, "");
+    let sum = 0, double = false;
+    for (let i = digits.length - 1; i >= 0; i--) {
+      let digit = Number(digits[i]);
+      if (double) { digit *= 2; if (digit > 9) digit -= 9; }
+      sum += digit; double = !double;
+    }
+    if (sum % 10 === 0 && !/^0+$/.test(digits)) return true;
+  }
+  return false;
+}
+function safeEvidenceText(value,max){
+ return typeof value==="string"&&!!value.trim()&&codePoints(value)<=max&&
+  !/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/.test(value)&&!/[\uD800-\uDFFF]/u.test(value)&&
+  !evidenceEmail.test(value)&&!containsSensitiveEvidence(value);
+}
 function questionSnapshot(value){
- if(!value||typeof value.prompt!=="string"||!value.prompt.trim()||evidenceEmail.test(value.prompt)||codePoints(value.prompt)>1000||!Array.isArray(value.options)||value.options.length<2||value.options.length>16||!value.options.every(o=>typeof o==="string"&&o.trim()&&!evidenceEmail.test(o)&&codePoints(o)<=160))return null;
+ if(!value||!safeEvidenceText(value.prompt,1000)||!Array.isArray(value.options)||value.options.length<2||value.options.length>16||!Array.from(value.options).every(o=>safeEvidenceText(o,160)))return null;
  const result={prompt:value.prompt,options:[...value.options]};
  for(const k of ["selected_index","revealed_index"])if(Number.isInteger(value[k])&&value[k]>=0&&value[k]<result.options.length)result[k]=value[k];
  if(Number.isInteger(value.limit_seconds)&&value.limit_seconds>=1&&value.limit_seconds<=300)result.limit_seconds=value.limit_seconds;
+ // PostgreSQL jsonb text uses spaces after top-level separators and array
+ // commas. Account for those bytes as well as the compact network encoding.
+ const spaces=2*Object.keys(result).length-1+result.options.length-1;
+ if(typeof TextEncoder!=="function"||new TextEncoder().encode(JSON.stringify(result)).length+spaces>12000)return null;
+ Object.freeze(result.options);
  return Object.freeze(result);
 }
 const api={reference,validReference,questionSnapshot};
