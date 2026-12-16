@@ -276,7 +276,7 @@ function draw(){
  byId("next").textContent=n===round.length-1?tx("result"):tx("next");
  show("next",answered);
  timerTick();
- window.VQQuestionFeedback?.attach(byId("quiz"),{surface:"free-library",mode:"free-library",questionRef:round[n].id,locale:localeCode(),timed:!answered});
+ window.VQQuestionFeedback?.attach(byId("quiz"),{surface:"free-library",mode:"free-library",questionRef:round[n].id,locale:localeCode(),timed:!answered,questionSnapshot:{prompt:q[lang],options:options.map(i=>q[2][i].split('|')[lang]||q[2][i].split('|')[0]),limit_seconds:timerSeconds(),selected_index:answered&&selected>=0?options.indexOf(selected):undefined,revealed_index:answered?options.indexOf(q[3]):undefined}});
 }
 function choose(i){
  if(answered||!ownRound())return;
