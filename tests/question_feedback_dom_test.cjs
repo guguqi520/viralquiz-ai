@@ -116,3 +116,22 @@ test("question evidence opt-out persists across close, reopening and failed deli
  await f.dialog().emit("keydown",{key:"Escape"});await opener.click();assert.equal(f.input("include_evidence").checked,false);await f.submit();assert.equal(f.requests.at(-1).body.request_id,first.request_id);assert.equal(Object.hasOwn(f.requests.at(-1).body,"question_snapshot"),false);
  f.input("include_evidence").checked=true;await f.input("include_evidence").emit("input");await f.submit();assert.notEqual(f.requests.at(-1).body.request_id,first.request_id);assert.deepEqual(f.requests.at(-1).body.question_snapshot,snapshot);
 });
+
+test("unsafe or oversized optional evidence cannot block an otherwise valid private report",async()=>{
+ const plain={prompt:"How many?",options:["A","B"]};
+ for(const snapshot of [
+  {...plain,prompt:"password: synthetic"},
+  {...plain,options:["A","B\u0000"]},
+  {...plain,prompt:"\ud800"},
+  {...plain,prompt:"🔷".repeat(1000),options:Array(16).fill("🔷".repeat(160))},
+  {...plain,prompt:"A".repeat(1000),options:Array(16).fill("🔷".repeat(160)),selected_index:0,limit_seconds:20}
+ ]){
+  const f=fixture();
+  f.api.attach(f.stage,{questionRef:"gq-evidence-bound",mode:"free-library",questionSnapshot:snapshot});
+  await settle();await f.stage.querySelector("button").click();
+  const fits=snapshot.prompt==="A".repeat(1000);
+  assert.equal(!!f.input("include_evidence"),fits);
+  await f.submit();assert.equal(f.requests.length,1);assert.equal(f.requests[0].body.question_id,"gq-evidence-bound");
+  assert.equal(Object.hasOwn(f.requests[0].body,"question_snapshot"),fits);
+ }
+});
