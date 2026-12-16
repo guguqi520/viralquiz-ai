@@ -1,0 +1,18 @@
+import assert from "node:assert/strict";
+import {createRequire} from "node:module";
+import {validQuestionSnapshot,validateFeedbackRequest} from "../supabase/functions/player-feedback/handler.ts";
+const require=createRequire(import.meta.url),m=require("../question-feedback.js");
+const q={prompt:"2, 5, 8, 11, ?",options:["14","12","15","16"],selected_index:1,revealed_index:0,limit_seconds:45};
+const context={locale:"en",mode:"free-library",questionSnapshot:{...q,account:"not captured"}};
+const input={topic:"unclear_question",question_id:"test-1",message:"",reply_email:""};
+assert.deepEqual(m.values(input,context).question_snapshot,q);
+assert.equal(m.values({...input,include_evidence:false},context).question_snapshot,undefined);
+assert.equal(m.values({...input,topic:"contact",question_id:""},context).question_snapshot,undefined);
+assert.equal(m.questionSnapshot({...q,prompt:"x".repeat(1001)}),null);
+assert.equal(validQuestionSnapshot(q),true);
+for(const bad of [{...q,account:"hidden"},{...q,selected_index:4},{...q,prompt:"password: secret"},{...q,options:["x".repeat(161),"2"]},{...q,limit_seconds:301}])assert.equal(validQuestionSnapshot(bad),false);
+const req={action:"submit",request_id:"20000000-0000-4000-8000-000000000001",topic:"unclear_question",question_id:"test-1",locale:"en",mode:"free-library",platform:"web",version:"1",question_snapshot:q};
+assert.deepEqual(validateFeedbackRequest(req).payload.question_snapshot,q);
+assert.equal(validateFeedbackRequest({...req,question_id:null}).error,"invalid_request");
+assert.equal(validateFeedbackRequest({...req,question_snapshot:{...q,account:"hidden"}}).error,"invalid_request");
+console.log("PASS bounded question evidence, rendered option order, opt-out and server validation");
