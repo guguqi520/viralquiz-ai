@@ -54,6 +54,25 @@ function mount({host,request}){
    renderRows(data.items);hasMore=data.has_more;say("本页 "+data.items.length+" 条反馈。");
   }catch(error){if(run===generation){list.replaceChildren();hasMore=false;failure(error)}}finally{if(run===generation){busy=false;state()}}
  }
+function questionEvidence(ticket){
+ const evidence=ticket.question_snapshot;
+ if(!evidence||typeof evidence.prompt!=="string"||!Array.isArray(evidence.options)||evidence.options.length<2||evidence.options.length>16)return null;
+ const card=node("section",undefined,"feedback-inbox-message");card.append(node("h4","题目快照（玩家端提供，须独立核验）"),node("p",evidence.prompt));
+ const choices=node("ol");
+ for(const [i,choice] of evidence.options.entries()){const mark=(i===evidence.selected_index?" [玩家选择]":"")+(i===evidence.revealed_index?" [页面显示正确]":"");choices.append(node("li",String(choice)+mark));}
+ card.append(choices);if(Number.isInteger(evidence.limit_seconds))card.append(node("p","本题时间限制："+evidence.limit_seconds+" 秒"));
+ // Reconstruct only the reported question from bounded text; never capture the user's screen.
+ try{
+  const canvas=doc.createElement("canvas"),ctx=canvas.getContext("2d");if(!ctx)return card;
+  canvas.width=960;ctx.font="26px sans-serif";
+  const wrap=value=>{const lines=[];for(const paragraph of String(value).split("\n")){let line="";for(const ch of paragraph){if(line&&ctx.measureText(line+ch).width>840){lines.push(line);line="";}line+=ch;}lines.push(line);}return lines};
+  const rows=[...wrap(evidence.prompt),"",...evidence.options.flatMap((choice,i)=>wrap(String.fromCharCode(65+i)+". "+choice+(i===evidence.selected_index?" [selected]":"")+(i===evidence.revealed_index?" [revealed correct]":"")))];
+  canvas.height=Math.max(290,180+rows.length*37);ctx.fillStyle="#111b2c";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle="#c5fa80";ctx.font="bold 25px sans-serif";ctx.fillText("ViralQuiz · Question reconstruction",40,54);ctx.fillStyle="#bdc8da";ctx.font="20px sans-serif";ctx.fillText(ticket.ticket_reference+" · "+ticket.locale+" · "+ticket.mode,40,92);if(evidence.limit_seconds)ctx.fillText("Time limit: "+evidence.limit_seconds+" seconds",40,120);
+  ctx.fillStyle="#f5f7ff";ctx.font="26px sans-serif";rows.forEach((line,i)=>ctx.fillText(line,40,155+i*37));canvas.style.maxWidth="100%";canvas.setAttribute("aria-label","根据反馈文字重建的题目图，不是原始屏幕截图");card.append(canvas);
+  const download=node("a","下载题目重建图（PNG）");download.href=canvas.toDataURL("image/png");download.download=ticket.ticket_reference+"-question.png";card.append(download);
+ }catch{/* Text remains available on unsupported browsers. */}
+ return card;
+}
  function renderTicket(ticket){
   if(!validRef(ticket?.ticket_reference)||!Object.hasOwn(statuses,ticket.status)||!Object.hasOwn(topics,ticket.topic)||typeof ticket.updated_at!=="string")throw Error("invalid_inbox_response");
   current=Object.freeze({...ticket});detail.replaceChildren();detail.hidden=false;
@@ -61,6 +80,7 @@ function mount({host,request}){
   const fields=node("dl");
   for(const [label,value] of [["收到时间",stamp(ticket.received_at)],["语言 / 平台",String(ticket.locale||"")+" / "+String(ticket.platform||"")],["题目引用",ticket.question_id||"一般咨询或玩法反馈"],["玩法 / 版本",String(ticket.mode||"")+" / "+String(ticket.version||"")],["身份",ticket.verified_account?"已验证账户":"未登录提交"]])fields.append(node("dt",label),node("dd",value));
   detail.append(fields,node("h4","玩家说明"),node("p",ticket.message||"玩家未填写补充说明。","feedback-inbox-message"));
+  const evidence=questionEvidence(ticket);if(evidence)detail.append(evidence);else detail.append(node("p","此工单未保存题目快照。","muted"));
   if(ticket.reply_email){detail.append(node("h4","玩家提供的回复邮箱"),node("p",ticket.reply_email,"feedback-inbox-message"),node("p","请用 viralquizai@gmail.com 回复，并注明反馈编号。此页面不会自动发送邮件。","muted"))}
   else detail.append(node("p","玩家未提供回复邮箱。","muted"));
   const actions=node("div",undefined,"row"),select=node("select"),label=node("label","处理状态");select.id="feedback-ticket-state";label.htmlFor=select.id;
