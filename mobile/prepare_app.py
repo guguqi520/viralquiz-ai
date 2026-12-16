@@ -36,13 +36,13 @@ EXCLUDE = {
     # Public hosting for the approved social Reel; not an in-app asset.
     "social-p01-percentage-swap-20261212.mp4",
 }
-# Optional social presentation is introduced on iOS first. Keep it distinct
-# from private/admin/payment exclusions, which also apply to iOS packages.
-IOS_ONLY_ASSETS = {"community.html", "community.js", "community-copy.js", "community.css"}
+# The reviewed public community page is now shared by Android and iOS.
+COMMUNITY_ASSETS = {"community.html", "community.js", "community-copy.js", "community.css"}
+COMMUNITY_ENTRY_PAGES = {"index.html", "member-login.html", "contact.html", "free-library.html"}
 PAGES = {
     "index.html", "free-library.html", "premium-library.html", "member-login.html",
     "plans.html", "premium-curriculum.html", "privacy.html", "about.html", "contact.html", "offline.html",
-    "premium-billing-terms.html", "account-deletion.html", "password-reset.html", "daily-journey.html",
+    "premium-billing-terms.html", "account-deletion.html", "password-reset.html", "daily-journey.html", "community.html",
 }
 REPLACEMENTS = {
     "plans.html": "native-plans.html",
@@ -161,6 +161,15 @@ def inject_native_page(source: str, filename: str, native_shell: bool = True) ->
     return inject_native_shell(source, filename) if native_shell else source
 
 
+def inject_community_entry(source: str, filename: str) -> str:
+    source = replace_once(source, '</head>', '<link rel="stylesheet" href="community.css"></head>',
+                          filename + " native community presentation")
+    shell = '<script defer src="native-shell.js"></script>'
+    return replace_once(source, shell, shell + '<script defer src="community-copy.js"></script>'
+                        '<script defer src="ios-community-entry.js"></script>',
+                        filename + " native community links")
+
+
 def prepare(destination: Path | None = None, *, native_shell: bool = True) -> dict:
     if STORE_RELEASE_READY:
         raise RuntimeError("Native store distribution requires reviewed platform billing")
@@ -173,7 +182,7 @@ def prepare(destination: Path | None = None, *, native_shell: bool = True) -> di
         build_site.build(ROOT, stage, sha)
         destination.mkdir(parents=True)
         for item in stage.iterdir():
-            if item.name in EXCLUDE | IOS_ONLY_ASSETS or item.name == "deployment.json" or (item.suffix == '.html' and item.name not in PAGES):
+            if item.name in EXCLUDE or item.name == "deployment.json" or (item.suffix == '.html' and item.name not in PAGES):
                 continue
             target = destination/item.name
             if item.is_dir(): shutil.copytree(item, target)
@@ -185,6 +194,9 @@ def prepare(destination: Path | None = None, *, native_shell: bool = True) -> di
     if native_shell:
         for filename in ("native-shell-copy.js", "native-member-state.js", "native-shell.js", "native-update-copy.js", "native-updates.js", "native-updates.css", "native-ad-copy.js", "native-ad-policy.js", "native-ad-offer.js", "native-ad-offer.css", "native-ad-experience.js"):
             shutil.copy2(NATIVE/filename, destination/filename)
+        # Keep the historic asset filename for iOS compatibility; both native
+        # shells now use the same tested, optional community presentation.
+        shutil.copy2(MOBILE / "native/ios/community-entry.js", destination / "ios-community-entry.js")
     # Only reviewed public JSON has a live source; no remote JS is loaded.
     ai = destination/"ai.js"
     ai.write_text(replace_once(ai.read_text(), "await fetch('ai-questions.json',", "await VQNativeData.fetch('ai-questions.json',", "native approved AI data"), encoding='utf-8')
@@ -229,7 +241,10 @@ def prepare(destination: Path | None = None, *, native_shell: bool = True) -> di
         'native public social-question share link'), encoding='utf-8')
     for page in destination.glob('*.html'):
         source = page.read_text()
-        page.write_text(inject_native_page(source, page.name, native_shell), encoding='utf-8')
+        source = inject_native_page(source, page.name, native_shell)
+        if native_shell and page.name in COMMUNITY_ENTRY_PAGES:
+            source = inject_community_entry(source, page.name)
+        page.write_text(source, encoding='utf-8')
     # Native apps do not register this worker. Preserve the manifest entry as
     # an inert compatibility asset so existing installability checks remain valid.
     (destination/'service-worker.js').write_text('/* Native bundle: no service worker is registered. */\n', encoding='utf-8')
@@ -237,12 +252,15 @@ def prepare(destination: Path | None = None, *, native_shell: bool = True) -> di
     # rather than merely suppressing the shared analytics client.
     adapt_age_free.apply(destination)
     adapt_age_minigames.apply(destination)
-    for unsafe in EXCLUDE | IOS_ONLY_ASSETS:
+    for unsafe in EXCLUDE:
         if (destination/unsafe).exists():
             raise RuntimeError("Native bundle accidentally includes a website-only asset: "+unsafe)
     for required in ("index.html", "manifest.webmanifest", "questions.js", "service-worker.js", "i18n.js", "i18n-new-locales.js", "i18n-core.js", "i18n-pages.js", "localized-questions.js", "localized-content-new-locales.js", "native-runtime.js", "native-locale.js", "native-plans.js", "password-reset.html", "password-reset.css", "password-reset.js", "i18n-password.js"):
         if not (destination/required).is_file():
             raise RuntimeError("Native bundle missing core "+required)
+    for required in COMMUNITY_ASSETS | ({"ios-community-entry.js"} if native_shell else set()):
+        if not (destination / required).is_file():
+            raise RuntimeError("Native bundle missing community resource " + required)
     for required in ("voucher-copy.js", "voucher-entry.js", "voucher.css"):
         if not (destination/required).is_file():
             raise RuntimeError("Native bundle missing redeem-code resource "+required)
