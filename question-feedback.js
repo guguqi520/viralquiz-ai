@@ -3,18 +3,42 @@
 (function(root){"use strict";
 const ENDPOINT="https://trfnodkchvztuomvvtkm.supabase.co/functions/v1/player-feedback";
 const PUBLISHABLE="sb_publishable_y7LQ7UOlEN2Iwi_PD_7stg_julwZr0i";
-const VERSION="20261213-feedback-v1";
+const VERSION="20261216-feedback-email";
 const LOCALES=root.VQLocale?.supported||["en","zh-CN","es","pt-BR","ja","de","fr",...(root.VQNewLocales?.ready||[])];
 const QUESTION_TOPICS=new Set(["wrong_answer","unclear_question","broken_question","translation_issue"]);
 const TOPICS=[...QUESTION_TOPICS,"technical_issue","contact","complaint","suggestion","general-game"];
 const REFERENCE=/^[A-Za-z0-9][A-Za-z0-9._:-]{0,159}$/;
 const drafts=new Map(),references=new WeakMap();
-let sequence=0,activeDialog=null;
+let sequence=0,activeDialog=null,draftSessionToken;
 const locale=()=>LOCALES.includes(root.VQLocale?.get())?root.VQLocale.get():"en";
 const text=(key,vars={},code=locale())=>root.VQQuestionFeedbackCopy?.message(key,code,vars)||key;
 const codePoints=value=>Array.from(value).length;
 const validReference=value=>typeof value==="string"&&REFERENCE.test(value);
 const slug=value=>typeof value==="string"&&/^[a-z0-9][a-z0-9-]{0,39}$/.test(value)?value:"contact";
+// Read the existing sign-in session only in memory; do not send it to feedback intake.
+function sessionToken(){
+ try{
+  const saved=root.VQNativeSession?root.VQNativeSession.read():JSON.parse(root.sessionStorage?.getItem("viralquiz_auth_tab_session")||"null");
+  return typeof saved?.token==="string"&&saved.token.length>0?saved.token:null;
+ }catch{return null;}
+}
+async function verifiedReplyEmail(){
+ // Wait briefly for the native encrypted vault, never force a login or refresh.
+ let timeout;
+ try{
+  if(root.VQNativeSession?.ready)await Promise.race([root.VQNativeSession.ready,new Promise(resolve=>{timeout=setTimeout(resolve,1500);})]);
+ }catch{return null;}finally{clearTimeout(timeout);}
+ const token=sessionToken();if(!token)return null;
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),4000);
+ try{
+  const response=await root.fetch("https://trfnodkchvztuomvvtkm.supabase.co/auth/v1/user",{method:"GET",headers:{apikey:PUBLISHABLE,Authorization:"Bearer "+token},cache:"no-store",credentials:"omit",redirect:"error",referrerPolicy:"no-referrer",signal:controller.signal});
+  if(!response.ok||sessionToken()!==token)return null;
+  const user=await response.json();
+  const email=typeof user?.email==="string"?user.email.trim():"";
+  if(sessionToken()!==token||!user?.email_confirmed_at||user.is_anonymous===true||!email||email.length>254||!/^[\x21-\x7E]+$/.test(email)||!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email))return null;
+  return {email,token};
+ }catch{return null;}finally{clearTimeout(timer);}
+}
 function platform(){try{const value=root.Capacitor?.getPlatform?.();return ["android","ios"].includes(value)?value:"web";}catch{return "web";}}
 function uuid(){
  if(root.crypto?.randomUUID)return root.crypto.randomUUID();
@@ -58,8 +82,8 @@ async function deliver(state,input,context){
  body.request_id=state.requestId;
  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);
  try{
-  // Feedback is available without an account. Do not read or attach stored
-  // sessions: an expired game token must not prevent a support request.
+  // Feedback submission is still available without an account. Never attach
+  // the sign-in token to the feedback payload or endpoint.
   const response=await root.fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json",apikey:PUBLISHABLE},body:JSON.stringify(body),credentials:"omit",cache:"no-store",redirect:"error",referrerPolicy:"no-referrer",signal:controller.signal});
   const data=await response.json().catch(()=>null);
   if(!response.ok||data?.ok!==true)throw Error(data?.error||"service_unavailable");
@@ -72,19 +96,22 @@ function emailURL(input,context){
  return "mailto:viralquizai@gmail.com?subject="+encodeURIComponent("ViralQuiz "+text(input.topic,{},context.locale))+"&body="+encodeURIComponent(lines.join("\n\n"));
 }
 const api={reference,validReference};
-if(typeof module!=="undefined"&&module.exports)module.exports={reference,validReference,values,deliver,emailURL,codePoints,TOPICS,VERSION};
+if(typeof module!=="undefined"&&module.exports)module.exports={reference,validReference,values,deliver,emailURL,codePoints,TOPICS,VERSION,verifiedReplyEmail,sessionToken};
 if(!root.document){root.VQQuestionFeedback=Object.freeze(api);return;}
 const document=root.document;
 function element(tag,className,value){const node=document.createElement(tag);if(className)node.className=className;if(value!==undefined)node.textContent=value;return node;}
 function localizedLink(path,label,code){const node=element("a","",text(label,{},code));node.href=root.VQLocale?.withLocale(path)||path;return node;}
 function stateFor(key,context){
- if(!drafts.has(key))drafts.set(key,{topic:context.topic||(context.questionRef?"unclear_question":"contact"),message:"",reply_email:"",question_id:context.questionRef||"",pending:false,receipt:null,error:null,signature:null,requestId:null,listeners:new Set()});
+ const token=sessionToken();if(draftSessionToken!==undefined&&draftSessionToken!==token)drafts.clear();draftSessionToken=token;
+ if(!drafts.has(key))drafts.set(key,{topic:context.topic||(context.questionRef?"unclear_question":"contact"),message:"",reply_email:"",emailEdited:false,question_id:context.questionRef||"",pending:false,receipt:null,error:null,signature:null,requestId:null,listeners:new Set()});
  return drafts.get(key);
 }
 function errorKey(error){return ({missing_reference:"missingReference",invalid_reference:"invalidReference",invalid_email:"invalidEmail",message_long:"messageLong",sensitive_information:"sensitive",invalid_request:"invalidRequest",request_conflict:"invalidRequest",rate_limited:"rateLimited"})[error]||"errorGeneral";}
 function form(container,context={}){
  const code=LOCALES.includes(context.locale)?context.locale:locale(),ctx=Object.freeze({...context,locale:code});
  const key=context.draftKey||((context.questionRef||"general")+":"+slug(context.mode||context.surface)+":"+code),state=stateFor(key,ctx),prefix="vq-feedback-"+(++sequence);
+ let formSession=sessionToken(),disposed=false,lookup=null,identityChanges=0;
+ if(!state.emailEdited)state.reply_email="";
  const wrap=element("div","vq-feedback"),body=element("form","vq-feedback-form");body.noValidate=true;body.autocomplete="off";
  const summary=element("section","vq-feedback-receipt");summary.hidden=true;summary.tabIndex=-1;summary.setAttribute("role","status");
  const label=(key,input)=>{const item=element("label","vq-feedback-label",text(key,{},code));item.htmlFor=input.id;return item;};
@@ -111,6 +138,25 @@ function form(container,context={}){
  const emailAlternative=element("div","vq-feedback-email-alternative");emailAlternative.append(mail,emailNote);actions.append(send,emailAlternative);body.append(status,actions,element("p","vq-feedback-note vq-feedback-draft-note",text("draftNote",{},code)));
  wrap.append(body,summary);container.replaceChildren(wrap);
  const input=()=>({topic:topic.value,message:message.value,reply_email:email.value,question_id:question.value});
+ function checkSession(){
+  const token=sessionToken();if(token===formSession)return false;
+  drafts.clear();draftSessionToken=token;drafts.set(key,state);
+  // If a previous account existed, discard its in-memory draft on session change.
+  if(formSession){identityChanges++;email.value="";message.value="";state.emailEdited=false;state.signature=null;state.requestId=null;state.error=null;state.receipt=null;}
+  formSession=token;return true;
+ }
+ function populate(){
+  if(lookup)return lookup;
+  if(state.emailEdited||disposed||state.receipt)return Promise.resolve();
+  lookup=(async()=>{
+   const result=await verifiedReplyEmail();
+   if(disposed)return;
+   checkSession();
+   if(result&&result.token===formSession&&!state.emailEdited&&!email.value){email.value=result.email;sync();}
+  })().finally(()=>{lookup=null;});
+  return lookup;
+ }
+ function onFocus(){if(disposed||state.pending||state.receipt)return;if(checkSession()){sync();paint();void populate();}}
  function sync(){
   Object.assign(state,input());counter.textContent=text("characters",{count:codePoints(message.value)},code);
   refBox.hidden=!editableReference||!QUESTION_TOPICS.has(topic.value);question.required=QUESTION_TOPICS.has(topic.value);
@@ -122,7 +168,7 @@ function form(container,context={}){
    const ticket=element("code","vq-feedback-ticket",state.receipt.ticket_reference);ticket.dataset.ticketReference=state.receipt.ticket_reference;summary.append(ticket);
    if(state.receipt.duplicate)summary.append(element("p","vq-feedback-note",text("duplicate",{},code)));
    const again=element("button","vq-feedback-secondary",text("another",{},code));again.type="button";again.onclick=()=>{
-    state.receipt=null;state.signature=null;state.requestId=null;state.error=null;state.message="";state.reply_email="";message.value="";email.value="";sync();paint();(context.hideTopic?message:topic).focus();
+    state.receipt=null;state.signature=null;state.requestId=null;state.error=null;state.message="";state.reply_email="";state.emailEdited=false;message.value="";email.value="";sync();paint();void populate();(context.hideTopic?message:topic).focus();
    };summary.append(again);return;
   }
   body.hidden=false;summary.hidden=true;
@@ -131,20 +177,25 @@ function form(container,context={}){
   status.textContent=state.pending?text("sending",{},code):state.error?text(errorKey(state.error),{},code):"";
   status.classList.toggle("is-error",!!state.error);status.setAttribute("role",state.error?"alert":"status");
  }
- for(const control of [topic,question,message,email])control.addEventListener("input",()=>{sync();});
+ for(const control of [topic,question,message,email])control.addEventListener("input",()=>{checkSession();if(control===email)state.emailEdited=true;sync();});
  topic.addEventListener("change",sync);
  const notify=()=>{for(const listener of state.listeners)listener();};
- state.listeners.add(paint);sync();paint();
+ state.listeners.add(paint);sync();paint();for(const event of ["focus","storage","vq:native-session-changed"])root.addEventListener?.(event,onFocus);void populate();
  body.addEventListener("submit",async event=>{
   event.preventDefault();if(state.pending||state.receipt)return;
-  sync();const submission=input();
-  try{values(submission,ctx);}catch(error){state.error=error.message;paint();status.focus();return;}
-  state.pending=true;state.error=null;notify();
-  try{state.receipt=await deliver(state,submission,ctx);state.message="";state.reply_email="";message.value="";email.value="";}
+  const generation=identityChanges;checkSession();state.pending=true;state.error=null;notify();
+  try{
+   if(!state.emailEdited&&!email.value)await populate();
+   if(disposed)return;
+   // Never submit an old account's address if the session changed while checking.
+   if(checkSession()&&!state.emailEdited&&!email.value)await populate();
+   checkSession();if(generation!==identityChanges)throw Error("invalid_request");sync();const submission=input();values(submission,ctx);
+   state.receipt=await deliver(state,submission,ctx);state.message="";state.reply_email="";state.emailEdited=false;message.value="";email.value="";
+  }
   catch(error){state.error=error.message||"service_unavailable";}
   finally{state.pending=false;notify();if(wrap.isConnected){(state.receipt?summary:status).focus({preventScroll:true});}}
  });
- return Object.freeze({setTopic(value){if(!availableTopics.includes(value)||state.pending)return false;if(state.receipt){state.receipt=null;state.signature=null;state.requestId=null;}topic.value=value;state.error=null;sync();paint();(context.hideTopic?message:topic).focus();return true;},focus(){(context.hideTopic?message:topic).focus();},destroy(){state.listeners.delete(paint);},get element(){return wrap;}});
+ return Object.freeze({setTopic(value){if(!availableTopics.includes(value)||state.pending)return false;if(state.receipt){state.receipt=null;state.signature=null;state.requestId=null;}topic.value=value;state.error=null;sync();paint();void populate();(context.hideTopic?message:topic).focus();return true;},focus(){(context.hideTopic?message:topic).focus();},destroy(){disposed=true;for(const event of ["focus","storage","vq:native-session-changed"])root.removeEventListener?.(event,onFocus);state.listeners.delete(paint);},get element(){return wrap;}});
 }
 function open(context={},opener=document.activeElement){
  activeDialog?.close();
