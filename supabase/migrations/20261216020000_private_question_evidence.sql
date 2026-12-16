@@ -7,7 +7,7 @@ returns boolean language plpgsql immutable set search_path='' as $$
 declare o jsonb; k text; n integer;
 begin
  if s is null or jsonb_typeof(s)<>'object' or octet_length(s::text)>12000 then return false; end if;
- if exists(select 1 from jsonb_object_keys(s) k where k not in ('prompt','options','limit_seconds','selected_index','revealed_index')) then return false; end if;
+ if exists(select 1 from jsonb_object_keys(s) as keys(key) where keys.key not in ('prompt','options','limit_seconds','selected_index','revealed_index')) then return false; end if;
  if jsonb_typeof(s->'prompt') is distinct from 'string' or char_length(s->>'prompt') not between 1 and 1000 or player_support.contains_sensitive_information(s->>'prompt') then return false; end if;
  if jsonb_typeof(s->'options') is distinct from 'array' then return false; end if;
  n:=jsonb_array_length(s->'options');
