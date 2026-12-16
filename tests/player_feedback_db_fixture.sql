@@ -332,3 +332,102 @@ select extensions.dblink_disconnect('feedback_b');
 
 select jsonb_build_object('assertions',(select count(*) from fixture_assertions),'tickets',(select count(*) from player_support.tickets),
  'result','PASS: actual SQL submission, ACL/RLS, optional Auth, privacy, concurrent idempotency and rate limits, manager inbox') as result;
+
+-- Draft v2 migration must be tested against the real PostgreSQL gateway, not
+-- only the mocked Edge transport. This disposable fixture never touches production.
+\ir ../supabase/migrations/20261216020000_private_question_evidence.sql
+
+do $$
+declare f oid:='public.vq_player_feedback_gateway_v2(uuid,text,jsonb)'::regprocedure;
+ r text;
+begin
+ foreach r in array array['anon','authenticated','service_role'] loop
+  perform fixture_assert(not has_schema_privilege(r,'player_support','USAGE'),r||' v2 inherits private schema denial');
+  perform fixture_assert(not has_table_privilege(r,'player_support.tickets','SELECT,INSERT,UPDATE,DELETE,TRUNCATE'),r||' v2 has no direct table rights');
+  perform fixture_assert(not has_function_privilege(r,'player_support.valid_question_snapshot(jsonb)','EXECUTE'),r||' v2 validation helper is private');
+ end loop;
+ perform fixture_assert(not has_function_privilege('anon',f,'EXECUTE') and not has_function_privilege('authenticated',f,'EXECUTE'),'v2 RPC unavailable to public clients');
+ perform fixture_assert(has_function_privilege('service_role',f,'EXECUTE'),'v2 RPC available to service role only');
+ perform fixture_assert((select prosecdef and proconfig=array['search_path=""'] from pg_proc where oid=f),'v2 wrapper has empty search path');
+ perform fixture_assert((select relrowsecurity and relforcerowsecurity from pg_class where oid='player_support.tickets'::regclass),'v2 keeps forced RLS');
+ perform fixture_assert(not exists(select 1 from player_support.tickets where question_snapshot is not null),'existing v1 tickets retain no snapshot');
+end;
+$$;
+
+set role anon;
+do $$ begin
+ begin perform public.vq_player_feedback_gateway_v2(null,'submit','{}'); raise exception 'anon v2 unexpectedly allowed'; exception when insufficient_privilege then null; end;
+end; $$;
+reset role;
+set role authenticated;
+do $$ begin
+ begin perform public.vq_player_feedback_gateway_v2(null,'admin_get','{}'); raise exception 'authenticated v2 unexpectedly allowed'; exception when insufficient_privilege then null; end;
+end; $$;
+reset role;
+
+set role service_role;
+do $ declare r jsonb; begin
+ begin perform * from player_support.tickets; raise exception 'v2 service direct SELECT unexpectedly allowed'; exception when insufficient_privilege then null; end;
+ r:=public.vq_player_feedback_gateway_v2(null,'submit','{"request_id":"40000000-0000-4000-8000-000000000001","topic":"unclear_question","question_id":"public-fixture-service-evidence","locale":"en","mode":"free-library","platform":"web","version":"3.6","question_snapshot":{"prompt":"Next after 2?","options":["3","4"]}}');
+ if r->>'ok' is distinct from 'true' or r ? 'question_snapshot' then raise exception 'v2 service entry failed or returned private evidence'; end if;
+end; $;
+reset role;
+
+delete from player_support.rate_limits;
+do $
+declare s jsonb:='{"prompt":"What is next in 2, 5, 8, 11?","options":["12","14","15"],"selected_index":0,"revealed_index":1,"limit_seconds":45}';
+ b jsonb; r jsonb; again jsonb; ref text; detail jsonb; before_count bigint; bad jsonb; admin_id uuid:='10000000-0000-4000-8000-000000000002';
+begin
+ b:=fixture_body(jsonb_build_object('mode','free-library','question_id','public-fixture-sequence','question_snapshot',s));
+ r:=public.vq_player_feedback_gateway_v2(null,'submit',b);
+ perform fixture_assert(r->>'ok'='true' and r->>'duplicate'='false','v2 public-question evidence accepted');
+ ref:=r->>'ticket_reference';
+ perform fixture_assert((select count(*)=4 from jsonb_object_keys(r)) and not (r ? 'question_snapshot'),'v2 receipt never echoes private snapshot');
+ perform fixture_assert((select question_snapshot=s from player_support.tickets where ticket_reference=ref),'v2 stores bounded ordered evidence exactly');
+ again:=public.vq_player_feedback_gateway_v2(null,'submit',b);
+ perform fixture_assert(again->>'duplicate'='true' and again->>'ticket_reference'=ref,'v2 identical retry returns original receipt');
+ perform fixture_assert(public.vq_player_feedback_gateway_v2(null,'submit',jsonb_set(b,'{question_snapshot,selected_index}','1'))->>'error'='request_conflict','v2 same UUID with different evidence fails closed');
+ perform fixture_assert(public.vq_player_feedback_gateway_v2(null,'submit',b-'question_snapshot')->>'error'='request_conflict','v2 same UUID cannot silently omit previous evidence');
+ perform fixture_assert((select calls=1 from player_support.rate_limits where bucket_key='global:minute'),'v2 retries and conflicts charge only one rate token');
+ perform fixture_assert((select count(*)=1 from player_support.tickets where request_id=(b->>'request_id')::uuid),'v2 retry and conflicts create just one row');
+
+ detail:=public.vq_player_feedback_gateway_v2(admin_id,'admin_get',jsonb_build_object('ticket_reference',ref));
+ perform fixture_assert(detail->'ticket'->'question_snapshot'=s,'v2 manager detail returns question evidence');
+ perform fixture_assert(public.vq_player_feedback_gateway_v2(null,'admin_get',jsonb_build_object('ticket_reference',ref))->>'error'='admin_required','v2 guest cannot read evidence');
+ perform fixture_assert(public.vq_player_feedback_gateway_v2('10000000-0000-4000-8000-000000000001','admin_get',jsonb_build_object('ticket_reference',ref))->>'error'='admin_required','v2 ordinary verified account cannot read evidence');
+ perform fixture_assert(public.vq_player_feedback_gateway_v2('10000000-0000-4000-8000-000000000003','admin_get',jsonb_build_object('ticket_reference',ref))->>'error'='admin_required','v2 untrusted user_metadata cannot grant admin access');
+ detail:=public.vq_player_feedback_gateway_v2(admin_id,'admin_list','{}');
+ perform fixture_assert(detail->>'ok'='true' and not exists(select 1 from jsonb_array_elements(detail->'items') as items(value) where items.value ? 'question_snapshot'),'v2 list does not expose evidence');
+ detail:=public.vq_player_feedback_gateway_v1(admin_id,'admin_get',jsonb_build_object('ticket_reference',ref));
+ perform fixture_assert(detail->>'ok'='true' and not ((detail->'ticket') ? 'question_snapshot'),'v1 detail still preserves previous contract');
+
+ before_count:=(select count(*) from player_support.tickets);
+ for bad in select x from jsonb_array_elements('[null,{"prompt":"x","options":["a"]},{"prompt":"x","options":["a","b"],"selected_index":2},{"prompt":"x","options":["a","b"],"limit_seconds":301},{"prompt":"password: synthetic","options":["a","b"]},{"prompt":"x","options":["a","b"],"account":"forbidden"}]') x loop
+  perform fixture_assert(public.vq_player_feedback_gateway_v2(null,'submit',fixture_body(jsonb_build_object('question_snapshot',bad)))->>'error'='invalid_request','v2 rejects malformed or unsafe evidence');
+ end loop;
+ perform fixture_assert(public.vq_player_feedback_gateway_v2(null,'submit',fixture_body(jsonb_build_object('question_snapshot',jsonb_set(s,'{prompt}',to_jsonb(repeat('x',1001))))))->>'error'='invalid_request','v2 rejects oversized prompt');
+ perform fixture_assert(public.vq_player_feedback_gateway_v2(null,'submit',fixture_body(jsonb_build_object('question_snapshot',s))-'question_id')->>'error'='invalid_request','reported evidence needs question reference');
+ perform fixture_assert(public.vq_player_feedback_gateway_v2(admin_id,'admin_get',jsonb_build_object('ticket_reference',ref,'question_snapshot',s))->>'error'='invalid_request','v2 admin request cannot attach evidence');
+ perform fixture_assert((select count(*)=before_count from player_support.tickets),'v2 invalid payloads create no rows');
+ perform fixture_assert((select question_snapshot=s from player_support.tickets where ticket_reference=ref),'v2 invalid payloads cannot modify existing evidence');
+
+ r:=public.vq_player_feedback_gateway_v1(null,'submit',fixture_body());
+ perform fixture_assert(r->>'ok'='true','old v1 intake still works after installing v2 migration');
+ perform fixture_assert((select question_snapshot is null from player_support.tickets where ticket_reference=r->>'ticket_reference'),'old v1 submission neither requires nor stores evidence');
+ r:=public.vq_player_feedback_gateway_v2(null,'submit',fixture_body());
+ perform fixture_assert(r->>'ok'='true','new v2 intake also permits opt-out');
+ perform fixture_assert((select question_snapshot is null from player_support.tickets where ticket_reference=r->>'ticket_reference'),'opt-out stores no evidence');
+
+ update player_support.rate_limits set calls=60,window_at=clock_timestamp() where bucket_key='global:minute';
+ perform fixture_assert(public.vq_player_feedback_gateway_v2(null,'submit',fixture_body(jsonb_build_object('question_snapshot',s)))->>'error'='rate_limited','v2 preserves real v1 rate limit');
+ perform fixture_assert(public.vq_player_feedback_gateway_v2(null,'submit',b)->>'duplicate'='true','v2 existing receipt survives exhausted bucket');
+ update player_support.rate_limits set calls=0,window_at=clock_timestamp();
+ update player_support.tickets set received_at=clock_timestamp()-interval '91 days' where ticket_reference=ref;
+ perform fixture_assert(public.vq_player_feedback_gateway_v2(admin_id,'admin_get',jsonb_build_object('ticket_reference',ref))->>'error'='ticket_not_found','v2 expired evidence cannot be read');
+ perform fixture_assert(public.vq_player_feedback_gateway_v2(null,'submit',fixture_body())->>'ok'='true','valid activity invokes existing retention cleanup');
+ perform fixture_assert(not exists(select 1 from player_support.tickets where ticket_reference=ref),'v2 evidence is removed with expired ticket');
+ perform fixture_assert((select jsonb_object_agg(name,enabled)='{"live_checkout":false,"existing_subscription":true}'::jsonb from general_billing.release_control),'v2 leaves billing gates untouched');
+end;
+$$;
+
+select jsonb_build_object('assertions',(select count(*) from fixture_assertions),'result','PASS: v2 snapshot migration, service boundary, manager-only detail, opt-out, retry and retention') as result;
