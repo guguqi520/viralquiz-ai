@@ -56,6 +56,18 @@ not the saved preference. A system-language change applies on the next document
 or app launch without reloading an active round. Native snapshots are read-only
 and are available before the shared locale script executes.
 
+## Optional community discovery
+
+The next reviewed Android/iOS packages include the same public community page
+and optional Facebook/Instagram entry points on Home, Account and Contact, plus
+a dismissible suggestion after a completed public round. The suggestion is
+limited by a local seven-day visibility cooldown. These are user-initiated HTTPS
+links; no follower detection, account sharing, automatic posting, tracking or
+reward grant is performed. No prompt during active gameplay or member training.
+The installed Play release is unchanged until the separate build and store
+approval process completes. The monthly quality-feedback recognition proposal
+is separate and does not require social following or a store rating.
+
 ## App update checks
 
 Native pages check for a store update without blocking play. The local
