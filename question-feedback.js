@@ -3,7 +3,7 @@
 (function(root){"use strict";
 const ENDPOINT="https://trfnodkchvztuomvvtkm.supabase.co/functions/v1/player-feedback";
 const PUBLISHABLE="sb_publishable_y7LQ7UOlEN2Iwi_PD_7stg_julwZr0i";
-const VERSION="20261213-feedback-v1";
+const VERSION="20261216-feedback-v2";
 const LOCALES=root.VQLocale?.supported||["en","zh-CN","es","pt-BR","ja","de","fr",...(root.VQNewLocales?.ready||[])];
 const QUESTION_TOPICS=new Set(["wrong_answer","unclear_question","broken_question","translation_issue"]);
 const TOPICS=[...QUESTION_TOPICS,"technical_issue","contact","complaint","suggestion","general-game"];
@@ -30,7 +30,7 @@ async function reference(question){
  if(!Array.isArray(question)||!Array.isArray(question[2])||typeof question[0]!=="string")throw Error("invalid_reference");
  if(references.has(question))return references.get(question);
  // Hash the original public data, never the shuffled display positions. The
- // digest is the only value used outside this page; no text or answer is sent.
+ // digest identifies the source; optional question-only evidence is separate.
  const task=(async()=>{
   if(!root.crypto?.subtle)throw Error("service_unavailable");
   const canonical=JSON.stringify([question[0],question[1],question[2],question[3]??null]);
@@ -50,6 +50,8 @@ function values(input,context){
  if(questionId)result.question_id=questionId;
  if(message)result.message=message;
  if(email)result.reply_email=email;
+ const evidence=input.include_evidence!==false&&questionId?questionSnapshot(context.questionSnapshot):null;
+ if(evidence)result.question_snapshot=evidence;
  return result;
 }
 async function deliver(state,input,context){
@@ -71,8 +73,27 @@ function emailURL(input,context){
  const lines=[text(input.topic,{},context.locale),input.question_id?text("reference",{},context.locale)+": "+input.question_id:"",input.message||""].filter(Boolean);
  return "mailto:viralquizai@gmail.com?subject="+encodeURIComponent("ViralQuiz "+text(input.topic,{},context.locale))+"&body="+encodeURIComponent(lines.join("\n\n"));
 }
-const api={reference,validReference};
-if(typeof module!=="undefined"&&module.exports)module.exports={reference,validReference,values,deliver,emailURL,codePoints,TOPICS,VERSION};
+const EVIDENCE_LABEL={
+en:"Include the displayed question, choices and answer state in this private report (no screen or account capture).",
+"zh-CN":"附上当前题目、选项和答题状态（私有反馈，不截取屏幕或账户信息）。",
+"zh-TW":"附上目前題目、選項和作答狀態（私有回報，不擷取螢幕或帳戶資訊）。",
+es:"Incluir la pregunta, las opciones y el estado de respuesta en este informe privado (sin capturar la pantalla ni la cuenta).",
+"pt-BR":"Incluir a pergunta, as opções e o estado da resposta neste relatório privado (sem capturar tela ou conta).",
+ja:"表示された問題、選択肢、解答状況を非公開の報告に添付する（画面やアカウント情報は取得しません）。",
+de:"Angezeigte Frage, Optionen und Antwortstatus im privaten Bericht mitsenden (keine Bildschirm- oder Kontodaten).",
+fr:"Inclure la question, les choix et l’état de la réponse dans ce rapport privé (sans capture d’écran ni de compte).",
+id:"Sertakan soal, pilihan, dan status jawaban dalam laporan privat ini (tanpa mengambil layar atau data akun).",
+ko:"표시된 문제, 선택지 및 응답 상태를 비공개 신고에 포함합니다 (화면이나 계정 정보는 수집하지 않음)."
+};
+function questionSnapshot(value){
+ if(!value||typeof value.prompt!=="string"||!value.prompt.trim()||codePoints(value.prompt)>1000||!Array.isArray(value.options)||value.options.length<2||value.options.length>16||!value.options.every(o=>typeof o==="string"&&o.trim()&&codePoints(o)<=160))return null;
+ const result={prompt:value.prompt,options:[...value.options]};
+ for(const k of ["selected_index","revealed_index"])if(Number.isInteger(value[k])&&value[k]>=0&&value[k]<result.options.length)result[k]=value[k];
+ if(Number.isInteger(value.limit_seconds)&&value.limit_seconds>=1&&value.limit_seconds<=300)result.limit_seconds=value.limit_seconds;
+ return Object.freeze(result);
+}
+const api={reference,validReference,questionSnapshot};
+if(typeof module!=="undefined"&&module.exports)module.exports={reference,validReference,values,deliver,emailURL,codePoints,TOPICS,VERSION,questionSnapshot};
 if(!root.document){root.VQQuestionFeedback=Object.freeze(api);return;}
 const document=root.document;
 function element(tag,className,value){const node=document.createElement(tag);if(className)node.className=className;if(value!==undefined)node.textContent=value;return node;}
@@ -104,13 +125,15 @@ function form(container,context={}){
  const emailHelp=element("p","vq-feedback-note",text("replyHelp",{},code));emailHelp.id=prefix+"-email-help";email.setAttribute("aria-describedby",emailHelp.id);
  const privacy=element("p","vq-feedback-note",text("privacyNote",{},code));
  body.append(label("messageLabel",message),message,counter,label("replyLabel",email),email,emailHelp,privacy);
+ const evidence=questionSnapshot(ctx.questionSnapshot),include=element("input");include.type="checkbox";include.id=prefix+"-evidence";include.checked=true;
+ if(evidence){const description=element("label","vq-feedback-note",EVIDENCE_LABEL[code]||EVIDENCE_LABEL.en);description.htmlFor=include.id;const evidenceRow=element("div","vq-feedback-note");evidenceRow.append(include,description);body.append(evidenceRow);}
  const status=element("p","vq-feedback-status");status.setAttribute("role","status");status.setAttribute("aria-live","polite");status.tabIndex=-1;
  const actions=element("div","vq-feedback-actions"),send=element("button","vq-feedback-send",text("send",{},code));send.type="submit";
  const mail=element("a","vq-feedback-email",text("openEmail",{},code));
  const emailNote=element("span","vq-feedback-note vq-feedback-mail-note",text("emailShort",{},code));emailNote.id=prefix+"-mail-note";mail.setAttribute("aria-describedby",emailNote.id);
  const emailAlternative=element("div","vq-feedback-email-alternative");emailAlternative.append(mail,emailNote);actions.append(send,emailAlternative);body.append(status,actions,element("p","vq-feedback-note vq-feedback-draft-note",text("draftNote",{},code)));
  wrap.append(body,summary);container.replaceChildren(wrap);
- const input=()=>({topic:topic.value,message:message.value,reply_email:email.value,question_id:question.value});
+ const input=()=>({topic:topic.value,message:message.value,reply_email:email.value,question_id:question.value,include_evidence:include.checked});
  function sync(){
   Object.assign(state,input());counter.textContent=text("characters",{count:codePoints(message.value)},code);
   refBox.hidden=!editableReference||!QUESTION_TOPICS.has(topic.value);question.required=QUESTION_TOPICS.has(topic.value);
@@ -126,7 +149,7 @@ function form(container,context={}){
    };summary.append(again);return;
   }
   body.hidden=false;summary.hidden=true;
-  for(const control of [topic,question,message,email,send])control.disabled=state.pending;
+  for(const control of [topic,question,message,email,send,include])control.disabled=state.pending;
   send.textContent=text(state.pending?"sending":state.error?"retry":"send",{},code);
   status.textContent=state.pending?text("sending",{},code):state.error?text(errorKey(state.error),{},code):"";
   status.classList.toggle("is-error",!!state.error);status.setAttribute("role",state.error?"alert":"status");
@@ -189,7 +212,7 @@ function attach(container,context={}){
  const help=localizedLink("contact.html","helpContact",code);help.className="vq-feedback-help";
  tools.append(button,help);container.append(tools);
  // Capture this rendered question, never a future round's global state.
- const captured={locale:code,mode:slug(context.mode||context.surface),surface:context.surface,timed:context.timed===true,topic:context.topic};
+ const captured={locale:code,mode:slug(context.mode||context.surface),surface:context.surface,timed:context.timed===true,topic:context.topic,questionSnapshot:questionSnapshot(context.questionSnapshot)};
  const source=context.questionRef||context.question;
  if(!source){updateTimerNotice(null,captured);button.onclick=()=>open(captured,button);return tools;}
  button.disabled=true;button.setAttribute("aria-label",text("referencePreparing",{},code));
