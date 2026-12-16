@@ -99,7 +99,7 @@ const document=root.document;
 function element(tag,className,value){const node=document.createElement(tag);if(className)node.className=className;if(value!==undefined)node.textContent=value;return node;}
 function localizedLink(path,label,code){const node=element("a","",text(label,{},code));node.href=root.VQLocale?.withLocale(path)||path;return node;}
 function stateFor(key,context){
- if(!drafts.has(key))drafts.set(key,{topic:context.topic||(context.questionRef?"unclear_question":"contact"),message:"",reply_email:"",question_id:context.questionRef||"",pending:false,receipt:null,error:null,signature:null,requestId:null,listeners:new Set()});
+ if(!drafts.has(key))drafts.set(key,{topic:context.topic||(context.questionRef?"unclear_question":"contact"),message:"",reply_email:"",include_evidence:true,question_id:context.questionRef||"",pending:false,receipt:null,error:null,signature:null,requestId:null,listeners:new Set()});
  return drafts.get(key);
 }
 function errorKey(error){return ({missing_reference:"missingReference",invalid_reference:"invalidReference",invalid_email:"invalidEmail",message_long:"messageLong",sensitive_information:"sensitive",invalid_request:"invalidRequest",request_conflict:"invalidRequest",rate_limited:"rateLimited"})[error]||"errorGeneral";}
@@ -125,7 +125,7 @@ function form(container,context={}){
  const emailHelp=element("p","vq-feedback-note",text("replyHelp",{},code));emailHelp.id=prefix+"-email-help";email.setAttribute("aria-describedby",emailHelp.id);
  const privacy=element("p","vq-feedback-note",text("privacyNote",{},code));
  body.append(label("messageLabel",message),message,counter,label("replyLabel",email),email,emailHelp,privacy);
- const evidence=questionSnapshot(ctx.questionSnapshot),include=element("input");include.type="checkbox";include.id=prefix+"-evidence";include.checked=true;
+ const evidence=questionSnapshot(ctx.questionSnapshot),include=element("input");include.type="checkbox";include.name="include_evidence";include.id=prefix+"-evidence";include.checked=state.include_evidence!==false;
  if(evidence){const description=element("label","vq-feedback-note",EVIDENCE_LABEL[code]||EVIDENCE_LABEL.en);description.htmlFor=include.id;const evidenceRow=element("div","vq-feedback-note");evidenceRow.append(include,description);body.append(evidenceRow);}
  const status=element("p","vq-feedback-status");status.setAttribute("role","status");status.setAttribute("aria-live","polite");status.tabIndex=-1;
  const actions=element("div","vq-feedback-actions"),send=element("button","vq-feedback-send",text("send",{},code));send.type="submit";
@@ -154,8 +154,8 @@ function form(container,context={}){
   status.textContent=state.pending?text("sending",{},code):state.error?text(errorKey(state.error),{},code):"";
   status.classList.toggle("is-error",!!state.error);status.setAttribute("role",state.error?"alert":"status");
  }
- for(const control of [topic,question,message,email])control.addEventListener("input",()=>{sync();});
- topic.addEventListener("change",sync);
+ for(const control of [topic,question,message,email,include])control.addEventListener("input",()=>{sync();});
+ topic.addEventListener("change",sync);include.addEventListener("change",sync);
  const notify=()=>{for(const listener of state.listeners)listener();};
  state.listeners.add(paint);sync();paint();
  body.addEventListener("submit",async event=>{
