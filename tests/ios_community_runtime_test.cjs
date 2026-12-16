@@ -2,6 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const source=fs.readFileSync(path.join(__dirname,'../mobile/native/ios/community-entry.js'),'utf8');
 const copySource=fs.readFileSync(path.join(__dirname,'../community-copy.js'),'utf8');
+const extraSource=fs.readFileSync(path.join(__dirname,'../i18n-new-locales.js'),'utf8');
 const copy=require('../community-copy.js');
 const KEY='vq_community_prompt_seen_v1',WEEK=7*24*60*60*1000;
 const profiles=['https://www.facebook.com/ViralQuizAI','https://www.instagram.com/viralquizai/'].sort();
@@ -23,7 +24,7 @@ class Element{
  focus(){throw Error('Community presentation must preserve focus');}
  scrollIntoView(){throw Error('Community presentation must not scroll');}
 }
-function fixture({locale='en',page='home',screen='result',native=true,previous=null,storageFailure=false,intersection=true,ready=true}={}){
+function fixture({locale='en',page='home',screen='result',native=true,platform='ios',previous=null,storageFailure=false,intersection=true,ready=true}={}){
  let now=1902312000000;
  const mutationObservers=[],visibilityObservers=[],changed=new Map(),windowEvents=new Map(),documentEvents=new Map(),writes=[];
  const storage=new Map([['unrelated-preference','preserve']]);if(previous!==null)storage.set(KEY,String(typeof previous==='function'?previous(now):previous));
@@ -57,7 +58,7 @@ function fixture({locale='en',page='home',screen='result',native=true,previous=n
  }else if(page==='account')main.append(make('section','','account-card'));
  else if(page==='contact')main.append(make('footer'));
  const pathname=page==='home'?'index.html':page==='account'?'member-login.html':page==='contact'?'contact.html':page+'.html';
- const root={document:doc,location:new URL('capacitor://localhost/'+pathname+'?lang='+locale),URL};root.window=root;
+ const root={document:doc,location:new URL((platform==='android'?'https://localhost/':'capacitor://localhost/')+pathname+'?lang='+locale),URL};root.window=root;
  root.Date=class extends Date{static now(){return now;}};
  root.VQLocale={get:()=>locale,withLocale:value=>{const url=new URL(value,root.location.href);url.searchParams.set('lang',locale);return url.href;}};
  root.VQNative={link:root.VQLocale.withLocale};
@@ -73,7 +74,7 @@ function fixture({locale='en',page='home',screen='result',native=true,previous=n
  }disconnect(){}};
  if(intersection)root.IntersectionObserver=class{constructor(callback,options){this.callback=callback;this.options=options;this.active=true;visibilityObservers.push(this);}observe(target){this.target=target;}disconnect(){this.active=false;}};
  root.addEventListener=(name,fn)=>windowEvents.set(name,fn);
- const context=vm.createContext(root);vm.runInContext(copySource,context);changed.clear();vm.runInContext(source,context);
+ const context=vm.createContext(root);vm.runInContext(extraSource,context);vm.runInContext(copySource,context);changed.clear();vm.runInContext(source,context);
  function flush(){let budget=10;while(changed.size&&budget--){const batch=new Map(changed);changed.clear();for(const observer of mutationObservers){const types=batch.get(observer.target);if(!types)continue;const records=[...types].filter(type=>observer.options[type]).map(type=>({target:observer.target,type,attributeName:type==='attributes'?'hidden':null}));if(records.length)observer.callback(records);}}assert.equal(changed.size,0,'no mutation-observer loop');}
  function visible(ratio=1){for(const observer of visibilityObservers){if(!observer.active)continue;let target=observer.target,hidden=false;while(target){hidden||=target.hidden;target=target.parentElement;}observer.callback([{target:observer.target,isIntersecting:!hidden&&ratio>0,intersectionRatio:hidden?0:ratio}]);}}
  function fire(name){windowEvents.get(name)?.();}
@@ -84,15 +85,16 @@ function fixture({locale='en',page='home',screen='result',native=true,previous=n
   prompt:()=>doc.getElementById('ios-social-prompt'),entry:()=>doc.getElementById('ios-community-entry'),advance:value=>{now+=value;}};
 }
 
-test('completed public rounds preserve controls and offer the exact profiles in all seven locales',()=>{
- for(const locale of ['en','zh-CN','es','pt-BR','ja','de','fr']){
-  const f=fixture({locale}),card=f.prompt();assert(card);assert.equal(card.parentElement,f.result);
+test('both native platforms preserve controls and offer exact profiles in all ten locales',()=>{
+ for(const platform of ['ios','android'])for(const locale of ['en','zh-CN','zh-TW','es','pt-BR','ja','de','fr','id','ko']){
+  const f=fixture({locale,platform}),card=f.prompt();assert(card);assert.equal(card.parentElement,f.result);
   assert.equal(f.result.children.at(-1),card,'CTA follows results and existing actions');
   assert.equal(f.doc.getElementById('ios-social-title').textContent,copy[locale].resultTitle);
   assert(card.textContent.includes(copy[locale].resultBody));
   const links=descendants(card).filter(node=>node.tagName==='A');assert.deepEqual(links.map(node=>node.href).sort(),profiles);
   for(const link of links){assert.equal(link.target,'_blank');assert.equal(link.rel,'noopener noreferrer');}
   const dismiss=descendants(card).find(node=>node.tagName==='BUTTON');assert(dismiss.getAttribute('aria-label').length>2);assert.equal(dismiss.type,'button');
+  if(locale!=='en')assert.notEqual(dismiss.getAttribute('aria-label'),'Dismiss suggestion');
   f.controls.forEach(node=>node.click());assert.equal(f.controlClicks,3);assert.equal(f.writes.length,0,'mounting or playing does not record a seen prompt');
  }
 });
@@ -148,4 +150,16 @@ test('unavailable storage or visibility APIs never block game controls, with a p
  hidden.result.hidden=false;hidden.flush();assert.equal(hidden.writes.length,1,'showing the completed result starts the fallback cooldown');
  hidden.result.hidden=true;hidden.flush();hidden.result.hidden=false;hidden.flush();assert.equal(hidden.prompt(),null);assert.equal(hidden.writes.length,1);
  for(const previous of ['malformed',-1,now=>now+WEEK])assert(fixture({previous}).prompt(),'invalid or far-future clock history cannot permanently suppress the UI');
+});
+
+test('Android has permanent community access on Home, Account and Contact without changing game or account state',()=>{
+ for(const [page,screen] of [['home','home'],['account','result'],['contact','result']]){
+  const f=fixture({page,screen,platform:'android',locale:'zh-TW'}),entry=f.entry();
+  assert(entry);assert.equal(f.prompt(),null);assert.equal(f.writes.length,0);
+  assert.equal(entry.href,'https://localhost/community.html?lang=zh-TW');
+  assert(entry.textContent.includes(copy['zh-TW'].entryTitle));
+ }
+ const f=fixture({platform:'android',screen:'game'});assert.equal(f.entry(),null);assert.equal(f.prompt(),null);
+ f.complete();f.flush();assert(f.prompt());f.visible();assert.equal(f.writes.length,1);
+ f.renderHome();f.flush();assert(f.entry());assert.equal(f.prompt(),null);
 });
