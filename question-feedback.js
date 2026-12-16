@@ -26,7 +26,8 @@ async function verifiedReplyEmail(){
  // Wait briefly for the native encrypted vault, never force a login or refresh.
  let timeout;
  try{
-  if(root.VQNativeSession?.ready)await Promise.race([root.VQNativeSession.ready,new Promise(resolve=>{timeout=setTimeout(resolve,1500);})]);
+  const ready=root.VQNativeSession?.ready;
+  if(ready)await Promise.race([ready,new Promise(resolve=>{timeout=setTimeout(resolve,1500);})]);
  }catch{return null;}finally{clearTimeout(timeout);}
  const token=sessionToken();if(!token)return null;
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),4000);
@@ -140,23 +141,35 @@ function form(container,context={}){
  const input=()=>({topic:topic.value,message:message.value,reply_email:email.value,question_id:question.value});
  function checkSession(){
   const token=sessionToken();if(token===formSession)return false;
-  drafts.clear();draftSessionToken=token;drafts.set(key,state);
-  // If a previous account existed, discard its in-memory draft on session change.
-  if(formSession){identityChanges++;email.value="";message.value="";state.emailEdited=false;state.signature=null;state.requestId=null;state.error=null;state.receipt=null;}
-  formSession=token;return true;
+  if(drafts.get(key)===state){drafts.clear();draftSessionToken=token;drafts.set(key,state);}
+  // Never let a late lookup, mailto fallback or receipt outlive its owner.
+  // A new Android form may still be waiting for its initial vault restore.
+  const reset=!!formSession||state.pending||!!state.receipt;
+  formSession=token;
+  if(reset){
+   identityChanges++;email.value="";message.value="";if(editableReference)question.value="";
+   state.emailEdited=false;state.signature=null;state.requestId=null;state.error=null;state.receipt=null;
+   summary.replaceChildren();sync();paint();
+  }
+  return true;
  }
  function populate(){
   if(lookup)return lookup;
-  if(state.emailEdited||disposed||state.receipt)return Promise.resolve();
+  if(state.emailEdited||disposed||state.pending||state.receipt)return Promise.resolve();
+  const generation=identityChanges;
   lookup=(async()=>{
    const result=await verifiedReplyEmail();
    if(disposed)return;
    checkSession();
-   if(result&&result.token===formSession&&!state.emailEdited&&!email.value){email.value=result.email;sync();}
-  })().finally(()=>{lookup=null;});
+   if(result&&generation===identityChanges&&result.token===formSession&&!state.pending&&!state.receipt&&!state.emailEdited&&!email.value){email.value=result.email;sync();}
+  })().finally(()=>{
+   lookup=null;
+   if(generation!==identityChanges&&formSession&&!disposed&&!state.pending&&!state.receipt&&!state.emailEdited&&!email.value)void populate();
+  });
   return lookup;
  }
- function onFocus(){if(disposed||state.pending||state.receipt)return;if(checkSession()){sync();paint();void populate();}}
+ function onFocus(){if(!disposed&&checkSession())void populate();}
+ mail.addEventListener("click",event=>{if(checkSession()){event.preventDefault();void populate();}});
  function sync(){
   Object.assign(state,input());counter.textContent=text("characters",{count:codePoints(message.value)},code);
   refBox.hidden=!editableReference||!QUESTION_TOPICS.has(topic.value);question.required=QUESTION_TOPICS.has(topic.value);
@@ -183,19 +196,27 @@ function form(container,context={}){
  state.listeners.add(paint);sync();paint();for(const event of ["focus","storage","vq:native-session-changed"])root.addEventListener?.(event,onFocus);void populate();
  body.addEventListener("submit",async event=>{
   event.preventDefault();if(state.pending||state.receipt)return;
-  const generation=identityChanges;checkSession();state.pending=true;state.error=null;notify();
+  if(disposed)return;
+  const previousGeneration=identityChanges;checkSession();
+  if(previousGeneration!==identityChanges){state.error="invalid_request";notify();void populate();return;}
+  // Submit exactly what the player could review at click time. A late email
+  // lookup must never add an address to a blank or already submitted form.
+  const generation=identityChanges,submission=input();
+  state.pending=true;state.error=null;notify();
   try{
-   if(!state.emailEdited&&!email.value)await populate();
-   if(disposed)return;
-   // Never submit an old account's address if the session changed while checking.
-   if(checkSession()&&!state.emailEdited&&!email.value)await populate();
-   checkSession();if(generation!==identityChanges)throw Error("invalid_request");sync();const submission=input();values(submission,ctx);
-   state.receipt=await deliver(state,submission,ctx);state.message="";state.reply_email="";state.emailEdited=false;message.value="";email.value="";
+   const receipt=await deliver(state,submission,ctx);
+   checkSession();if(generation!==identityChanges)return;
+   state.receipt=receipt;state.emailEdited=false;message.value="";email.value="";sync();
+   state.signature=null;state.requestId=null;
   }
-  catch(error){state.error=error.message||"service_unavailable";}
-  finally{state.pending=false;notify();if(wrap.isConnected){(state.receipt?summary:status).focus({preventScroll:true});}}
+  catch(error){checkSession();if(generation===identityChanges)state.error=error.message||"service_unavailable";}
+  finally{
+   state.pending=false;notify();
+   if(generation!==identityChanges){void populate();}
+   else if(wrap.isConnected){(state.receipt?summary:status).focus({preventScroll:true});}
+  }
  });
- return Object.freeze({setTopic(value){if(!availableTopics.includes(value)||state.pending)return false;if(state.receipt){state.receipt=null;state.signature=null;state.requestId=null;}topic.value=value;state.error=null;sync();paint();void populate();(context.hideTopic?message:topic).focus();return true;},focus(){(context.hideTopic?message:topic).focus();},destroy(){disposed=true;for(const event of ["focus","storage","vq:native-session-changed"])root.removeEventListener?.(event,onFocus);state.listeners.delete(paint);},get element(){return wrap;}});
+ return Object.freeze({setTopic(value){if(!availableTopics.includes(value)||state.pending)return false;checkSession();if(state.receipt){state.receipt=null;state.signature=null;state.requestId=null;}topic.value=value;state.error=null;sync();paint();void populate();(context.hideTopic?message:topic).focus();return true;},focus(){(context.hideTopic?message:topic).focus();},destroy(){disposed=true;for(const event of ["focus","storage","vq:native-session-changed"])root.removeEventListener?.(event,onFocus);state.listeners.delete(paint);},get element(){return wrap;}});
 }
 function open(context={},opener=document.activeElement){
  activeDialog?.close();
