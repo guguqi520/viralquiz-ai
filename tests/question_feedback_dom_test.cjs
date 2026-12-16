@@ -169,3 +169,39 @@ test("the help fallback never offers an attachment when the source reference is 
  assert.equal(f.requests.length,1);
  assert.equal(Object.hasOwn(f.requests[0].body,"question_snapshot"),false);
 });
+
+test("free library evidence follows the displayed shuffle and only records revealed answers",async()=>{
+ const player=fs.readFileSync(path.join(root,"free-library-player.js"),"utf8");
+ // Replace network startup with a deterministic round. Keep draw, choose and the feedback client real.
+ const startup=player.lastIndexOf('if(typeof VQLocale!=="undefined")translate();');
+ assert(startup>0);
+ const script=new vm.Script(player.slice(0,startup)+`
+  category="logic";lang=localeCode()==="zh-CN"?1:0;
+  round=[{id:"gq-synthetic-shuffle",question:["What is 6 + 6?","六加六等于几？",["11|十一","12|十二","13|十三","14|十四"],1]}];
+  options=[2,0,3,1];deadline=Date.now()+timerSeconds()*1000;
+  draw();
+  window.expire=()=>{deadline=0;timerTick();};
+ })();`);
+ for(const locale of ["en","zh-CN"])for(const action of ["pending","timeout","wrong","correct"]){
+  const f=fixture(locale),nodes={quiz:f.stage};
+  f.document.getElementById=id=>nodes[id]??=Object.assign(f.node("div"),{style:{}});
+  f.box.addEventListener=()=>{};
+  f.box.VQLocale.t=(en,zh)=>locale==="en"?en:zh;
+  script.runInContext(f.box);
+  const position=action==="correct"?3:action==="wrong"?1:null;
+  if(action==="timeout")f.box.expire();
+  if(position!==null)await nodes.choices.children[position].click();
+  await settle();
+  await f.stage.querySelector(".vq-feedback-trigger").click();
+  await f.submit();
+  const {question_id,question_snapshot:snapshot}=f.requests[0].body;
+  assert.equal(question_id,"gq-synthetic-shuffle");
+  assert.equal(snapshot.prompt,nodes.question.textContent);
+  assert.deepEqual(snapshot.options,nodes.choices.children.map(button=>button.textContent));
+  assert.equal(snapshot.options[3],locale==="en"?"12":"十二");
+  if(position===null)assert(!Object.hasOwn(snapshot,"selected_index"));
+  else assert.equal(snapshot.selected_index,position);
+  if(action==="pending")assert(!Object.hasOwn(snapshot,"revealed_index"));
+  else assert.equal(snapshot.revealed_index,3);
+ }
+});
