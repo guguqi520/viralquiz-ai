@@ -105,3 +105,14 @@ test("only one request is sent while pending and late completion does not focus 
  await f.dialog().emit("keydown",{key:"Escape"});resolve({ok:true,json:async()=>({ok:true,ticket_reference:"VQ-1234567890ABCDEF1234",received_at:"2026-12-13T08:00:00Z",duplicate:false})});await pending;assert.equal(f.document.activeElement,opener);assert.equal(f.dialog(),null);
  await opener.click();assert.equal(f.dialog().querySelector(".vq-feedback-receipt").hidden,false);assert.equal(f.requests.length,1);
 });
+
+// Closing/reopening a report must not silently restore evidence the player removed.
+test("question evidence opt-out persists across close, reopening and failed delivery",async()=>{
+ const f=fixture();const snapshot={prompt:"What comes next?",options:["14","15"],limit_seconds:45};
+ f.api.attach(f.stage,{questionRef:"gq-evidence-opt-out",mode:"free-library",timed:true,questionSnapshot:snapshot});await settle();const opener=f.stage.querySelector("button");await opener.click();
+ assert.equal(f.input("include_evidence").checked,true);f.input("include_evidence").checked=false;await f.input("include_evidence").emit("change");
+ await f.dialog().emit("keydown",{key:"Escape"});await opener.click();assert.equal(f.input("include_evidence").checked,false);
+ f.respond(async()=>({ok:false,json:async()=>({ok:false,error:"service_unavailable"})}));await f.submit();const first=f.requests.at(-1).body;assert.equal(Object.hasOwn(first,"question_snapshot"),false);
+ await f.dialog().emit("keydown",{key:"Escape"});await opener.click();assert.equal(f.input("include_evidence").checked,false);await f.submit();assert.equal(f.requests.at(-1).body.request_id,first.request_id);assert.equal(Object.hasOwn(f.requests.at(-1).body,"question_snapshot"),false);
+ f.input("include_evidence").checked=true;await f.input("include_evidence").emit("input");await f.submit();assert.notEqual(f.requests.at(-1).body.request_id,first.request_id);assert.deepEqual(f.requests.at(-1).body.question_snapshot,snapshot);
+});
