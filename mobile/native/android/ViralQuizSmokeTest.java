@@ -1052,6 +1052,7 @@ public class ViralQuizSmokeTest {
             {"free-library.html", "!!document.querySelector('#category-list:not([hidden])')"},
             {"about.html", "!!document.querySelector('main')"},
             {"contact.html", "!!document.querySelector('main')"},
+            {"community.html", "document.querySelectorAll('.community-social').length===2 && document.title===VQCommunityCopy[VQLocale.get()].title"},
             {"privacy.html", "!!document.querySelector('main')"},
             {"offline.html", "!!document.querySelector('main')"},
             {"password-reset.html", "!!document.querySelector('#reset-request:not([hidden])')"},
@@ -1274,6 +1275,25 @@ public class ViralQuizSmokeTest {
             assertEquals("Free plan preview / " + locale, "true", evaluate("!!document.querySelector('.native-plan-heading')?.getClientRects().length && " +
                 "!!document.querySelector('#native-plan-preview')?.getClientRects().length && " +
                 "document.querySelector('#native-purchase').hidden && document.querySelector('#native-purchase').disabled && VQNative.session()===null"));
+        }
+    }
+
+    @Test public void optionalCommunityLinksStayLocalUntilPlayerChoosesAProfile() throws Exception {
+        for (String locale : LOCALES) {
+            openPage("contact.html", locale, "!!document.querySelector('#ios-community-entry')");
+            evaluate("document.querySelector('#ios-community-entry').scrollIntoView({behavior:'instant',block:'center'});true");
+            awaitVisualFrame();
+            tapVisible("#ios-community-entry");
+            assertEventually("location.pathname==='/community.html' && document.documentElement.lang==='" + locale + "' && " +
+                "document.querySelectorAll('.community-social').length===2 && " +
+                "document.title===VQCommunityCopy[VQLocale.get()].title && VQNative.session()===null");
+            // No actual social account login or external navigation in CI.
+            assertEquals("true", evaluate("(function(){var links=Array.from(document.querySelectorAll('.community-social'));" +
+                "return links.map(function(link){return link.href;}).sort().join('|')===" +
+                "'https://www.facebook.com/ViralQuizAI|https://www.instagram.com/viralquizai/' && " +
+                "links.every(function(link){return link.target==='_blank' && link.rel==='noopener noreferrer';}) && " +
+                "document.querySelector('[data-community=optional]').textContent===VQCommunityCopy[VQLocale.get()].optional;})()"));
+            assertEventually("!!document.querySelector('#native-tabbar [data-native-tab=home]')");
         }
     }
 
