@@ -62,15 +62,21 @@ function questionEvidence(ticket){
  for(const [i,choice] of evidence.options.entries()){const mark=(i===evidence.selected_index?" [玩家选择]":"")+(i===evidence.revealed_index?" [页面显示正确]":"");choices.append(node("li",String(choice)+mark));}
  card.append(choices);if(Number.isInteger(evidence.limit_seconds))card.append(node("p","本题时间限制："+evidence.limit_seconds+" 秒"));
  // Reconstruct only the reported question from bounded text; never capture the user's screen.
+ // Text length alone does not bound canvas height: line breaks are player-controlled.
+ // Keep full text available, rather than allocating oversized memory or exporting a partial image.
+ const unavailable=()=>{card.append(node("p","无法安全生成题目重建图（PNG）；完整题目文字仍显示在上方。","muted"));return card};
  try{
-  const canvas=doc.createElement("canvas"),ctx=canvas.getContext("2d");if(!ctx)return card;
+  const canvas=doc.createElement("canvas"),ctx=canvas.getContext("2d");if(!ctx)return unavailable();
   canvas.width=960;ctx.font="26px sans-serif";
   const wrap=value=>{const lines=[];for(const paragraph of String(value).split("\n")){let line="";for(const ch of paragraph){if(line&&ctx.measureText(line+ch).width>840){lines.push(line);line="";}line+=ch;}lines.push(line);}return lines};
   const rows=[...wrap(evidence.prompt),"",...evidence.options.flatMap((choice,i)=>wrap(String.fromCharCode(65+i)+". "+choice+(i===evidence.selected_index?" [selected]":"")+(i===evidence.revealed_index?" [revealed correct]":"")))];
-  canvas.height=Math.max(290,180+rows.length*37);ctx.fillStyle="#111b2c";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle="#c5fa80";ctx.font="bold 25px sans-serif";ctx.fillText("ViralQuiz · Question reconstruction",40,54);ctx.fillStyle="#bdc8da";ctx.font="20px sans-serif";ctx.fillText(ticket.ticket_reference+" · "+ticket.locale+" · "+ticket.mode,40,92);if(evidence.limit_seconds)ctx.fillText("Time limit: "+evidence.limit_seconds+" seconds",40,120);
-  ctx.fillStyle="#f5f7ff";ctx.font="26px sans-serif";rows.forEach((line,i)=>ctx.fillText(line,40,155+i*37));canvas.style.maxWidth="100%";canvas.setAttribute("aria-label","根据反馈文字重建的题目图，不是原始屏幕截图");card.append(canvas);
-  const download=node("a","下载题目重建图（PNG）");download.href=canvas.toDataURL("image/png");download.download=ticket.ticket_reference+"-question.png";card.append(download);
- }catch{/* Text remains available on unsupported browsers. */}
+  const height=Math.max(290,180+rows.length*37);if(height>4096)return unavailable();
+  canvas.height=height;ctx.fillStyle="#111b2c";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle="#c5fa80";ctx.font="bold 25px sans-serif";ctx.fillText("ViralQuiz · Question reconstruction",40,54);ctx.fillStyle="#bdc8da";ctx.font="20px sans-serif";ctx.fillText(ticket.ticket_reference+" · "+ticket.locale+" · "+ticket.mode,40,92);if(evidence.limit_seconds)ctx.fillText("Time limit: "+evidence.limit_seconds+" seconds",40,120);
+  ctx.fillStyle="#f5f7ff";ctx.font="26px sans-serif";rows.forEach((line,i)=>ctx.fillText(line,40,155+i*37));
+  const png=canvas.toDataURL("image/png");if(typeof png!=="string"||!png.startsWith("data:image/png;base64,")||png.length<=22)return unavailable();
+  canvas.style.maxWidth="100%";canvas.setAttribute("aria-label","根据反馈文字重建的题目图，不是原始屏幕截图");card.append(canvas);
+  const download=node("a","下载题目重建图（PNG）");download.href=png;download.download=ticket.ticket_reference+"-question.png";card.append(download);
+ }catch{return unavailable();}
  return card;
 }
  function renderTicket(ticket){
