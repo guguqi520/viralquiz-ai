@@ -155,12 +155,23 @@ GENERATION_SCHEMA = object_schema({"questions": {"type": "array", "items": objec
 })}})
 
 
-def generation_schema(count: int) -> dict:
+def generation_schema(count: int, tier: str | None = None, categories: list[str] | None = None) -> dict:
     """Bound each response to the requested batch without mutating defaults."""
     if type(count) is not int or not 1 <= count <= BATCH_SIZE:
         raise ValueError("Invalid generation batch size")
     schema = copy.deepcopy(GENERATION_SCHEMA)
-    schema["properties"]["questions"].update({"minItems": 1, "maxItems": count})
+    questions = schema["properties"]["questions"]
+    questions.update({"minItems": 1, "maxItems": count})
+    properties = questions["items"]["properties"]
+    if tier is not None:
+        if tier not in TARGETS:
+            raise ValueError("Invalid generation tier")
+        hint_count = 3 if tier == "premium" else 0
+        properties["hints"].update({"minItems": hint_count, "maxItems": hint_count})
+    if categories is not None:
+        if len(categories) != count or any(c not in CATEGORIES for c in categories):
+            raise ValueError("Invalid generation category allocation")
+        properties["category"]["enum"] = [c for c in CATEGORIES if c in categories]
     return schema
 
 
@@ -561,10 +572,29 @@ def generation_prompt(tier: str, count: int, category: str | list[str]) -> str:
         "state any needed language rule explicitly. These are scored puzzles, not memory, "
         "reaction-time or reflex games. "
         if tier == "free" else "")
+    construction = (
+        "Build each puzzle from a solved instance: choose a reasoning mechanism, construct explicit "
+        "constraints or rules, calculate the unique result, then write three different incorrect choices. "
+        "Check EVERY displayed option against the exact stated rules (including unit or equivalent-value "
+        "duplicates), and set correct to the ZERO-BASED position only after the options are final. "
+        "Translate the finished puzzle without changing any numbers, units, symbols, conditions, or option "
+        "order; independently solve the Chinese wording as written. Discard an idea before returning it "
+        "if either edition is ambiguous, trivial, or has a different answer. Prefer small but substantive "
+        "finite reasoning problems over long, error-prone calculations or obscure facts. "
+        "The recent_failures counts are diagnostics: avoid repeating those error types, not easier review rules. "
+        "Words: use an explicitly defined letter/token transformation or a logic relation with a unique answer; "
+        "avoid subjective meanings, idioms, homophones, and hidden English-only conventions. "
+        "For literal English token options, repeat each exact token in both languages. "
+        "Patterns: give an explicit finite rule and a visible symbol arrangement, verify the result step by step; "
+        "avoid guessing the next term from an unspecified sequence. "
+        "Math/logic: use bounded integer constraints, check all alternatives, and avoid rounding or unstated "
+        "assumptions. Science: provide all necessary relationships or experimental facts in the prompt, "
+        "then require reasoning rather than recall. "
+    )
     return (
         f"Create exactly {count} ORIGINAL {tier.upper()} bilingual reasoning puzzles, " + category_copy
         + complexity +
-        visual_copy +
+        visual_copy + construction +
         "Every bilingual pair is ordered [English, Simplified Chinese]. Questions, explanations, "
         "and every Premium hint must contain meaningful prose in the corresponding language: "
         "English text with ordinary ASCII English letters, and accurate Simplified Chinese text "
@@ -728,9 +758,10 @@ class DailyPipeline:
         known = inventory(self.gateway, self.root)
         visible_counts = free_routing.visible_inventory(self.root)
         started, batches, rejected = self.clock(), 0, Counter()
-        # Reduce only the affected tier after a verified output-limit stop.
-        # This worker-local adjustment resets to the default on a future run.
+        # Worker-local batch adaptation; verified output-limit caps cannot be raised by success.
         batch_sizes = {tier: BATCH_SIZE for tier in TARGETS}
+        output_caps = batch_sizes.copy()
+        tier_rejections = {tier: Counter() for tier in TARGETS}
         # Alternating lanes gives both banks progress if a provider stops early.
         last_tier = "premium"
         while batches < max_batches and self.clock() - started < max_seconds:
@@ -772,8 +803,8 @@ class DailyPipeline:
                     {"day": day, "variant": batch_key, "count": count,
                      "requested_categories": requested_categories,
                      "prior_stems": [row.get("question", []) for row in sample],
-                     "recent_failures": dict(rejected.most_common(8))},
-                    generation_schema(count), "daily_candidates", 12000 if tier == "premium" else 6500))
+                     "recent_failures": dict(tier_rejections[tier].most_common(8))},
+                    generation_schema(count, tier, requested_categories), "daily_candidates", 12000 if tier == "premium" else 6500))
                 candidates = generated.get("questions")
                 if not isinstance(candidates, list) or not 1 <= len(candidates) <= count:
                     raise ValueError("Invalid candidate count")
@@ -783,7 +814,7 @@ class DailyPipeline:
                 for i, raw in enumerate(candidates):
                     try:
                         row = quality.validate_candidate(dict(raw, id=f"{tier}-{batch_key}-{i}", tier=tier), tier)
-                        if tier == "free" and category_slots[row["category"]] <= 0:
+                        if category_slots[row["category"]] <= 0:
                             raise quality.QualityError("unexpected_requested_category")
                         if tier == "free" and not free_routing.visible_pattern(row):
                             raise quality.QualityError("visual_symbols_required")
@@ -847,7 +878,8 @@ class DailyPipeline:
                 code = "quality_" + error.code
                 rejected[code] += 1
                 if error.code == "ai_response_output_limit":
-                    batch_sizes[tier] = max(1, math.ceil(count / 2))
+                    output_caps[tier] = min(output_caps[tier], max(1, math.ceil(count / 2)))
+                    batch_sizes[tier] = min(batch_sizes[tier], output_caps[tier])
                 self._record(day, tier, batch_key, count, code)
                 continue
             except ValueError:
@@ -862,7 +894,16 @@ class DailyPipeline:
             finally:
                 # Counts are per batch; one rejected question can fail several checks.
                 # Request-level failures count once and contain no partial content.
-                reason_counts = dict(sorted((rejected - rejection_before).items()))
+                batch_reasons = rejected - rejection_before
+                tier_rejections[tier].update(batch_reasons)
+                # A completely rejected batch is a correlated quality failure. Focus the next
+                # generation on fewer candidates; recover the normal size after a strong batch.
+                # Keep independent reviews, category slots, and durable reservations unchanged.
+                if submitted_count and not accepted_now and batch_sizes[tier] > 2:
+                    batch_sizes[tier] = max(2, math.ceil(batch_sizes[tier] / 2))
+                elif submitted_count and accepted_now * 2 >= submitted_count:
+                    batch_sizes[tier] = min(output_caps[tier], batch_sizes[tier] + 1)
+                reason_counts = dict(sorted(batch_reasons.items()))
                 print(json.dumps({"event": "daily_batch_quality", "day": day, "tier": tier,
                                   "requested_count": count, "received_count": submitted_count,
                                   "requested_category_counts": dict(sorted(Counter(requested_categories).items())),
