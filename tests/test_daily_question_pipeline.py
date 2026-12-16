@@ -204,6 +204,44 @@ class DailyPipelineBehaviorTests(unittest.TestCase):
             result = pipeline.DailyPipeline(gateway, ai, self.root).run(DAY, **kwargs)
         return result, output.getvalue()
 
+    def test_generation_schema_prevents_tier_hint_and_category_format_failures(self):
+        free = pipeline.generation_schema(3, "free", ["words", "words", "math"])
+        premium = pipeline.generation_schema(2, "premium", ["patterns", "patterns"])
+        fp = free["properties"]["questions"]["items"]["properties"]
+        pp = premium["properties"]["questions"]["items"]["properties"]
+        self.assertEqual((fp["hints"]["minItems"], fp["hints"]["maxItems"]), (0, 0))
+        self.assertEqual((pp["hints"]["minItems"], pp["hints"]["maxItems"]), (3, 3))
+        self.assertEqual(fp["category"]["enum"], ["math", "words"])
+        self.assertEqual(pp["category"]["enum"], ["patterns"])
+        self.assertEqual(pipeline.GENERATION_SCHEMA["properties"]["questions"]["items"]["properties"]["hints"]["maxItems"], 3)
+        with self.assertRaises(ValueError):
+            pipeline.generation_schema(2, "free", ["words"])
+
+    def test_complete_rejection_focuses_only_affected_tier_and_preserves_reviews(self):
+        class FocusAI(FakeAI):
+            def __init__(self):
+                super().__init__()
+                self.requests = []
+
+            def invoke(self, stage, tier, payload):
+                result, request_id = super().invoke(stage, tier, payload)
+                if stage == "generate":
+                    self.requests.append((tier, json.loads(payload["input"])))
+                    if self.generations == 1:
+                        for row in result["questions"]:
+                            row["options"][1] = row["options"][0]
+                return result, request_id
+
+        gateway, ai = FakeGateway(), FocusAI()
+        result, logs = self.run_worker(gateway, ai, max_batches=3)
+        self.assertEqual([t for t, _ in ai.requests], ["free", "premium", "free"])
+        self.assertEqual([p["count"] for _, p in ai.requests], [5, 5, 3])
+        self.assertEqual(ai.requests[1][1]["recent_failures"], {})
+        self.assertEqual(ai.requests[2][1]["recent_failures"]["quality_duplicate_options"], 5)
+        self.assertEqual(result["accepted"], {"free": 3, "premium": 5})
+        self.assertTrue(all(item["review"]["checks"]["answer"] == "PASS" for item in gateway.accepted))
+        self.assertIn('"next_batch_size": 3', logs)
+
     def test_mismatched_letter_tokens_are_rejected_before_paid_review_or_persistence(self):
         from tests.test_daily_question_quality import spelling_candidate
 
