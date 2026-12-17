@@ -24,6 +24,7 @@
     <button type="button" class="nav-item" data-view="audience"><span class="nav-icon" aria-hidden="true">◎</span>玩家画像</button>
     <button type="button" class="nav-item" data-view="revenue"><span class="nav-icon" aria-hidden="true">▤</span>购买与收入</button>
     <button type="button" class="nav-item" data-view="operations"><span class="nav-icon" aria-hidden="true">◇</span>游戏与运营</button>
+    <button type="button" class="nav-item" data-view="social"><span class="nav-icon" aria-hidden="true">▤</span>社媒周报</button>
     <button type="button" class="nav-item" data-view="forecast"><span class="nav-icon" aria-hidden="true">↗</span>趋势与预测</button>
   </nav>
   <span class="nav-label">开发与管理</span>
@@ -89,6 +90,13 @@
         <div class="two-columns"><article class="card"><div class="card-heading"><div><h2>题库与每日内容</h2><p>后台全平台总量，不包含本地未发布草稿</p></div></div><div id="content-summary" class="definition-list"></div><a href="premium-editor.html" class="button secondary">打开题库审核</a></article><article class="card"><div class="card-heading"><div><h2>玩家反馈</h2><p>全平台反馈，用于发现卡点、题目问题和购买疑问</p></div></div><div id="support-summary" class="definition-list"></div><a href="premium-editor.html#feedback" class="button secondary">处理玩家反馈</a></article></div>
       </section>
 
+      <section class="view" id="view-social" aria-label="社媒周报" hidden>
+        <article class="card">
+          <div class="card-heading"><div><h2>Facebook 与 Instagram 运营周报</h2><p>每周日分析最近七个完整自然日；仅管理员可查看历史摘要。</p></div></div>
+          <p id="social-reports-status" role="status" aria-live="polite">等待读取周报。</p>
+          <div id="social-reports-list"></div>
+        </article>
+      </section>
       <section class="view" id="view-forecast" aria-label="趋势与预测" hidden>
         <div class="forecast-header card"><div class="forecast-symbol" aria-hidden="true">⌁</div><div><h2>用真实历史，判断下一步</h2><p>数据充足后展示未来 7 天趋势；样本不足时提供可调节的经营情景。</p></div><span id="forecast-status" class="badge neutral">正在检查历史覆盖</span></div>
         <article class="card chart-card"><div class="card-heading"><div><h2>活跃玩家趋势预测</h2><p id="forecast-method">仅使用完整日期，要求至少 28 天连续可用记录。</p></div><span class="badge purple">未来 7 天</span></div><div id="forecast-chart" class="chart-container tall"></div><div class="chart-legend"><span class="legend-purple">历史实际值</span><span class="legend-dashed">预测值</span><span class="legend-band">参考区间</span></div><p id="forecast-detail" class="help-text"></p></article>
