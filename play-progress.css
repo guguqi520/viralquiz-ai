@@ -15,13 +15,16 @@
 }
 .daily-journey-link.vq-run:hover {border-color:#82dec6}
 .daily-journey-link.vq-run:focus-visible {outline:3px solid #77dcd4;outline-offset:4px}
-.daily-journey-link.vq-run > span:first-child {grid-area:1/1;gap:3px}
+.daily-journey-link.vq-run > span:first-child {
+  grid-area:1/1;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px;
+}
+.daily-journey-link.vq-run > span:first-child > :is(strong,small) {grid-column:2}
 .daily-journey-link.vq-run strong {font-size:17px;color:#f6f9ff}
 .daily-journey-link.vq-run small {color:#c5d7e6;line-height:1.45}
 .daily-journey-link.vq-run > b {grid-area:1/2;display:grid;gap:4px;text-align:right;white-space:normal;font-size:14px}
 .vq-run-best {font-size:12px;font-weight:550;color:#c5d7e6}
 .daily-journey-link.vq-run > span:last-child {grid-area:1/4;line-height:1}
-.daily-journey-link.vq-run strong::before {content:'✦';margin-right:7px;color:#ffdb89}
+
 .vq-run-medals {grid-area:1/3;display:grid;gap:5px}
 .daily-journey-link.vq-run .vq-run-hint {font-size:11px;text-align:center;color:#bfcfe0;font-weight:650}
 .vq-run-medal-row {display:flex;gap:8px;align-items:center}

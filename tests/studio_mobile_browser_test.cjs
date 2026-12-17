@@ -1,0 +1,79 @@
+// Render both packaged shells locally. No device credentials or live services.
+'use strict';
+const {chromium}=require('playwright');
+const {execFileSync}=require('node:child_process');
+const assert=require('node:assert/strict');
+const path=require('node:path'), fs=require('node:fs'), os=require('node:os');
+const repo=path.resolve(__dirname,'..');
+const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json',
+  '.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.webmanifest':'application/manifest+json'};
+const origin='https://localhost';
+async function inspect(browser,directory,platform){
+  const context=await browser.newContext({serviceWorkers:'block',reducedMotion:'reduce'});
+  await context.route('**/*',route=>{
+    const request=route.request(),url=new URL(request.url());
+    const file=path.resolve(directory,url.pathname.slice(1));
+    if(request.method()!=='GET'||url.origin!==origin||!file.startsWith(directory+path.sep)||
+       !types[path.extname(file)]||!fs.existsSync(file))return route.abort();
+    return route.fulfill({contentType:types[path.extname(file)],path:file});
+  });
+  const page=await context.newPage();
+  page.setDefaultTimeout(5000);
+  for(const [lang,width] of [['de',320],['zh-CN',390],['en',768]]){
+    await page.setViewportSize({width,height:785});
+    for(const name of ['index','plans','member-login','premium-billing-terms']){
+      const label=[platform,lang,width,name].join(' ');
+      await page.goto(origin+'/'+name+'.html?lang='+lang);
+      await page.locator('#native-tabbar').waitFor();
+      await page.waitForFunction(()=>document.querySelector('body > main')?.style.getPropertyValue('--native-tabbar-height'));
+      const checks=await page.evaluate(()=>{
+        const nav=document.querySelector('#native-tabbar'),main=document.querySelector('body > main');
+        return {
+          overflow:document.documentElement.scrollWidth>innerWidth+1,
+          tabs:[...nav.querySelectorAll('a')].every(el=>{
+            const r=el.getBoundingClientRect();
+            return r.left>=-1&&r.right<=innerWidth+1&&r.height>=44&&r.width>=44;
+          }),
+          gap:parseFloat(getComputedStyle(main).paddingBottom)>=nav.offsetHeight+16,
+          sheets:[...document.styleSheets].filter(sheet=>sheet.href?.endsWith('/visual-system.css')).length,
+          brand:!!document.querySelector('.native-shell-header img')?.naturalWidth,
+          motion:getComputedStyle(nav.querySelector('svg')).transitionDuration
+        };
+      });
+      assert.deepEqual(checks,{overflow:false,tabs:true,gap:true,sheets:1,brand:true,motion:'0s'},label);
+      if(name==='plans'){
+        assert.equal(await page.locator('#native-purchase').isDisabled(),true,label);
+        assert.equal(await page.locator('#native-purchase').isVisible(),false,label);
+        assert.equal(await page.locator('#native-tabbar [aria-current]').getAttribute('data-native-tab'),'premium',label);
+      }
+      if(name==='member-login'){
+        await page.locator('#email').focus();
+        await page.locator('#native-tabbar').waitFor({state:'hidden'});
+        await page.locator('#email').blur();
+        await page.locator('#native-tabbar').waitFor();
+      }
+      console.log('PASS',label);
+    }
+  }
+  await context.close();
+}
+(async()=>{
+  const temp=fs.mkdtempSync(path.join(os.tmpdir(),'vq-mobile-theme-'));
+  let browser;
+  try{
+    execFileSync(process.env.PYTHON||'python',['-c',`
+from pathlib import Path
+import sys
+sys.path.insert(0,'mobile')
+import prepare_app,prepare_ios
+dest=Path(sys.argv[1])
+prepare_app.prepare(dest/'android')
+prepare_ios.prepare(dest/'ios')
+`,temp],{cwd:repo});
+    browser=await chromium.launch({headless:true,executablePath:process.env.VQ_BROWSER_EXECUTABLE||undefined});
+    for(const platform of ['android','ios']) await inspect(browser,path.join(temp,platform),platform);
+  }finally{
+    await browser?.close();
+    fs.rmSync(temp,{recursive:true,force:true});
+  }
+})().catch(error=>{console.error(error);process.exitCode=1;});

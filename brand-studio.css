@@ -136,8 +136,8 @@ body:not(.native-shell) header .locale-picker select {
 
 /* Lobby accents. The cover artwork and gameplay have their own dimensions. */
 .vq-game-site .web-lobby-ready .lobby-hero {
-  background:var(--studio-glow);
-  border-color:#a598ef42;
+  background:radial-gradient(ellipse at 0 0,#233660,transparent 60%),#171e3a;
+  border-color:#a598ef54;
   box-shadow:0 16px 36px #0408193d;
 }
 .web-lobby-ready .lobby-hero h1 { text-wrap:balance; }
@@ -149,6 +149,69 @@ body:not(.native-shell) header .locale-picker select {
   border-color:var(--studio-edge);
 }
 #lobby .lobby-heading { margin-bottom:20px; }
+body:not(.native-shell) #lobby .lobby-heading {
+  padding-right:38%;
+  min-height:clamp(150px,19vw,218px);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+#lobby #page-heading { font-size:clamp(30px,4vw,46px); overflow-wrap:anywhere; }
+#lobby #page-intro { color:#ced9f0; }
+#lobby #message:empty { margin:0; min-height:0; }
+@media(min-width:880px) {
+  #lobby .round-preferences {
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+  }
+  #lobby #round-label { margin:0; }
+}
+@media(max-width:700px) {
+  #app.web-lobby-ready .hero-copy { padding:20px 17px; }
+  #app.web-lobby-ready .hero-copy :is(h1,.eyebrow) {
+    max-width:56%;
+    overflow-wrap:anywhere;
+  }
+  #app.web-lobby-ready .hero-copy .eyebrow { letter-spacing:.04em; font-size:11px; }
+  #app.web-lobby-ready .hero-copy h1 {
+    font-size:clamp(26px,7.2vw,39px);
+    min-height:clamp(69px,19vw,96px);
+    line-height:1.16;
+    display:block;
+  }
+  #app.web-lobby-ready .hero-actions button {
+    flex:1 1 auto;
+    width:auto;
+    padding-inline:10px;
+  }
+  #app.web-lobby-ready .hero-facts { gap:6px 16px; }
+  #app.web-lobby-ready .web-hero-support { margin-top:7px; }
+  body:not(.native-shell) #lobby .lobby-heading { min-height:0; padding:0; }
+  body:not(.native-shell) #lobby .lobby-art {
+    display:block;
+    width:34%;height:95px;
+    mask-image:radial-gradient(ellipse closest-side,#000 47%,transparent);
+  }
+  #lobby .lobby-heading :is(#page-kicker,#page-heading) { max-width:66%; }
+  html:lang(zh) #lobby #page-heading { max-width:62%; text-wrap:wrap; }
+  #lobby #page-heading { margin:10px 0 12px; line-height:1.18; min-height:53px; }
+  #lobby .lobby-heading { margin-bottom:13px; }
+  #lobby .round-preferences { padding:14px 0; }
+  #lobby #page-intro { font-size:15px; }
+}
+@media(max-width:490px) {
+  html:lang(zh) body.vq-game-site:not(.native-shell) header .site-nav {
+    display:flex;
+    flex-wrap:wrap;
+  }
+  html:lang(zh) body.vq-game-site:not(.native-shell) header .site-nav a {
+    padding-inline:5px;
+    white-space:normal;
+  }
+}
 #lobby .round-preferences { padding:18px 0; border-color:var(--studio-edge); }
 #lobby .round-size { border-radius:13px; overflow-wrap:anywhere; }
 #lobby .round-size[aria-pressed="false"] {

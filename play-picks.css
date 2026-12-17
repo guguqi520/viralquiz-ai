@@ -85,3 +85,24 @@
  .vq-pick-result a.vq-pick-card {gap:8px;padding:9px}
  .vq-pick-result .vq-pick-name {font-size:17px}
 }
+
+.vq-picks .vq-pick-prefs {
+ background:#a68bff10;
+ color:#d4c6ff;
+ border-color:#a68bff40;
+ border-radius:14px;
+}
+.vq-picks .vq-pick-art,.vq-pick-result .vq-pick-art {box-shadow:0 1px 0 #ffffff26}
+.vq-picks .vq-pick-row>a:first-child,.vq-pick-result a.vq-pick-card {
+ border-color:#caff5961;
+ background:linear-gradient(115deg,#244146,#172338);
+}
+@media(max-width:360px) {
+ .vq-picks .vq-pick-row {grid-template-columns:minmax(0,1fr)}
+ .vq-picks .vq-pick-row>a:not(:first-child) {flex-direction:row;align-items:center;gap:12px}
+ .vq-picks .vq-pick-row>a:not(:first-child) .vq-pick-art {flex:0 0 32%;aspect-ratio:1.65}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference) {
+ .vq-pick-row .vq-pick-card {transition:transform .16s ease,border-color .16s ease}
+ .vq-pick-row .vq-pick-card:hover {transform:translateY(-3px)}
+}

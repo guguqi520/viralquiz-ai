@@ -6,6 +6,11 @@ on:
       - 'pwa-install.js'
       - 'game-theme.css'
       - 'brand-studio.css'
+      - 'visual-system.css'
+      - 'game-feedback.*'
+      - 'tests/game_feedback_test.cjs'
+      - 'tests/visual_system_browser_test.cjs'
+      - 'tests/studio_mobile_browser_test.cjs'
       - 'cover-studio.css'
       - 'art-*.webp'
       - 'holiday-challenges.*'
@@ -26,6 +31,11 @@ on:
       - 'pwa-install.js'
       - 'game-theme.css'
       - 'brand-studio.css'
+      - 'visual-system.css'
+      - 'game-feedback.*'
+      - 'tests/game_feedback_test.cjs'
+      - 'tests/visual_system_browser_test.cjs'
+      - 'tests/studio_mobile_browser_test.cjs'
       - 'cover-studio.css'
       - 'art-*.webp'
       - 'holiday-challenges.*'
@@ -52,11 +62,14 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
       - run: node tests/pwa_install_test.cjs
-      - run: node --test tests/holiday_challenges_test.cjs tests/play_picks_test.cjs tests/play_progress_test.cjs
+      - run: node --test tests/game_feedback_test.cjs tests/holiday_challenges_test.cjs tests/play_picks_test.cjs tests/play_progress_test.cjs
       - name: Install pinned Chromium runtime
         env:
           PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/vq-store-browsers
@@ -70,3 +83,7 @@ jobs:
           export NODE_PATH="$RUNNER_TEMP/vq-store-browser/node_modules"
           node tests/web_store_launch_browser_test.cjs
           node tests/brand_studio_test.cjs --browser
+          node tests/game_feedback_test.cjs --browser
+          python build_site.py build --output "$RUNNER_TEMP/studio-site" --commit "$GITHUB_SHA" --version 3.6
+          VQ_SITE_DIR="$RUNNER_TEMP/studio-site" node tests/visual_system_browser_test.cjs
+          node tests/studio_mobile_browser_test.cjs
