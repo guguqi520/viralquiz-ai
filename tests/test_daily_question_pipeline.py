@@ -83,7 +83,8 @@ class FakeGateway:
                     "category_counts": categories, "complete": self.complete}
         if action == "inventory":
             rows = [{"question": item["question"]["question"],
-                     "tier": item["question"]["tier"],
+                     "tier": item["question"]["tier"], "id": item["id"],
+                     "category": item["question"]["category"],
                      "reasoning_key": item["question"]["reasoning_key"]}
                     for item in self.accepted]
             offset, limit = payload["offset"], payload["limit"]
@@ -513,12 +514,40 @@ class ScheduledPolicyCliTests(unittest.TestCase):
                 self.assertEqual(outputs, {
                     "day": "2026-12-17", "ready": "false" if waiting else "true",
                     "waiting": "true" if waiting else "false", "complete": "true" if complete else "false",
+                    "generate_today": "false" if waiting else "true",
                 })
                 self.assertEqual(gateway.calls, [
                     ("resume_day", {"day": day}), ("status", {"day": "2026-12-17"}),
                 ])
                 paid.assert_not_called()
                 worker.assert_not_called()
+
+    def test_old_under_target_is_not_paid_again_but_unpublished_free_recovers(self):
+        outer = self
+        class BacklogGateway(PolicyReadinessGateway):
+            def __init__(self, published):
+                super().__init__(outer.state(), selected_day="2026-12-16")
+                self.published = published
+            def call(self, action, payload):
+                if action == "status":
+                    self.calls.append((action, copy.deepcopy(payload)))
+                    state = outer.state()
+                    if payload["day"] == "2026-12-16":
+                        state["accepted"] = {"free": 8, "premium": 4}
+                        state["published"] = {"free": self.published, "premium": 4}
+                    else:
+                        state["published"] = {"free": 0, "premium": 0}
+                    state["starts_on"] = "2026-12-16"
+                    return state
+                return super().call(action, payload)
+        for published, requested in ((8, "2026-12-17"), (3, "2026-12-16")):
+            gateway = BacklogGateway(published)
+            result, outputs, paid, worker, failure = self.cli("select-day", gateway)
+            self.assertIsNone(failure)
+            self.assertEqual(result["day"], requested)
+            self.assertEqual(result["generate_today"], published == 8)
+            paid.assert_not_called()
+            worker.assert_not_called()
 
     def test_manual_run_before_start_or_disabled_does_not_read_key_or_create_worker(self):
         for enabled, waiting in ((True, True), (False, True), (False, False)):

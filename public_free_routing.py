@@ -113,3 +113,28 @@ def visible_pattern(row: dict) -> bool:
             for lang in (0, 1))
     except (KeyError, TypeError, IndexError):
         return False
+
+def budget_batch(stock: dict, accepted: dict, target: int, size: int) -> list[str]:
+    """Prefer the smallest current inventory even if today's budget stops early.
+
+    Stock already includes today's materialized/accepted rows. Keep the
+    existing 40% upper diversification cap, but do not force a minimum for
+    every category before helping the most underrepresented category.
+    """
+    stock = _counts(stock, CONTENT_CATEGORIES)
+    current = _counts(accepted, CONTENT_CATEGORIES, allow_legacy=True)
+    if type(target) is not int or not 1 <= target <= 100 or sum(current.values()) > target:
+        raise ValueError("Invalid quota safety ceiling")
+    if type(size) is not int or not 1 <= size <= 5:
+        raise ValueError("Invalid batch size")
+    cap = max(1, math.ceil(target * .40))
+    result = []
+    for _ in range(min(size, target - sum(current.values()))):
+        eligible = [c for c in CONTENT_CATEGORIES if current[c] < cap]
+        if not eligible:
+            break
+        category = min(eligible, key=lambda c: (stock[c], current[c], CONTENT_CATEGORIES.index(c)))
+        result.append(category)
+        stock[category] += 1
+        current[category] += 1
+    return result

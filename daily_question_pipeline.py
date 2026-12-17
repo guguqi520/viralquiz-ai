@@ -1,4 +1,4 @@
-"""Resumable 50 Free / 100 Premium daily generation with independent review.
+"""Budget-first daily generation (up to 50 Free / 100 Premium) with independent review.
 
 All candidate and Premium payloads stay in memory or the private database.
 Only accepted Free questions reach the separate static publication adapter.
@@ -757,6 +757,23 @@ class DailyPipeline:
                     "complete": bool(state.get("complete")), "new_api_calls": 0}
         known = inventory(self.gateway, self.root)
         visible_counts = free_routing.visible_inventory(self.root)
+        free_stock = {c: visible_counts[free_routing.public_category(c)] for c in CATEGORIES}
+        # Public catalog includes all archived Free rows. Include durable
+        # accepted-but-not-materialized rows exactly once.
+        from daily_free_publication import archived_free_ids
+        archived = archived_free_ids(self.root)
+        premium_stock = dict.fromkeys(CATEGORIES, 0)
+        for row in known:
+            category = row.get("category")
+            if category == "trivia":
+                category = "science"
+            if category not in CATEGORIES:
+                continue
+            if row.get("tier") == "premium":
+                premium_stock[category] += 1
+            elif row.get("id") and row.get("tier") == "free" and row["id"] not in archived:
+                free_stock[category] += 1
+        stocks = {"free": free_stock, "premium": premium_stock}
         started, batches, rejected = self.clock(), 0, Counter()
         # Worker-local batch adaptation; verified output-limit caps cannot be raised by success.
         batch_sizes = {tier: BATCH_SIZE for tier in TARGETS}
@@ -777,18 +794,16 @@ class DailyPipeline:
             last_tier = tier
             count = min(batch_sizes[tier], deficits[tier])
             category_counts = state.get("category_counts", {}).get(tier, {})
-            if tier == "free":
-                try:
-                    if sum(category_counts.values()) != counts[tier]:
-                        raise ValueError("Incomplete accepted category counts")
-                    requested_categories = free_routing.next_batch(visible_counts, category_counts, TARGETS[tier], count)
-                except (ValueError, TypeError):
-                    raise PipelinePaused("free_category_inventory_unavailable") from None
-                count = len(requested_categories)
-            else:
-                category = min(CATEGORIES, key=lambda c: (category_counts.get(c, 0),
-                                                        (CATEGORIES.index(c) - batches) % len(CATEGORIES)))
-                requested_categories = [category] * count
+            try:
+                if sum(category_counts.values()) != counts[tier]:
+                    raise ValueError("Incomplete accepted category counts")
+                requested_categories = free_routing.budget_batch(
+                    stocks[tier], category_counts, TARGETS[tier], count)
+                if not requested_categories:
+                    raise ValueError("No bounded category allocation")
+            except (ValueError, TypeError):
+                raise PipelinePaused("category_inventory_unavailable") from None
+            count = len(requested_categories)
             batch_key = str(uuid.uuid4())
             batches += 1
             rejection_before = rejected.copy()
@@ -866,6 +881,7 @@ class DailyPipeline:
                             next(v for v in reviewed_body["results"] if v["id"] == row["id"]))})
                     if outcome.get("accepted"):
                         known.append(row)
+                        stocks[tier][row["category"]] += 1
                         accepted_now += 1
                     elif outcome.get("reason") in ("duplicate", "quota_complete"):
                         rejected["publication_" + outcome["reason"]] += 1
@@ -932,6 +948,7 @@ def main():
     parser.add_argument("--root", type=Path, default=ROOT)
     parser.add_argument("--max-seconds", type=int, default=2100)
     parser.add_argument("--require-complete", action="store_true")
+    parser.add_argument("--require-published", action="store_true")
     args = parser.parse_args()
     day = valid_day(args.day or calendar_day())
     gateway = Gateway()
@@ -943,7 +960,45 @@ def main():
             raise PipelinePaused("policy_quota_day_unavailable") from None
         resumed = gateway.call("status", {"day": selected_day})
         readiness = policy_readiness(resumed)
-        result = {"day": selected_day, "complete": resumed.get("complete") is True, **readiness}
+        # Recover already accepted, unpublished Free rows without buying
+        # more questions for historical quota deficits. The active credit
+        # campaign is shorter than 40 days; fail closed on an unexpected
+        # longer window rather than silently ignore pending materialization.
+        work_day, work = selected_day, resumed
+        generate_today = False
+        if readiness["ready"]:
+            work_day = day
+            work = resumed if selected_day == day else gateway.call("status", {"day": day})
+            readiness = policy_readiness(work)
+            if readiness["ready"]:
+                first = date.fromisoformat(selected_day)
+                today = date.fromisoformat(day)
+                cutoff = work.get("budget", {}).get("campaign_ends_at")
+                scan_end = today
+                if cutoff:
+                    try:
+                        cutoff_day = datetime.fromisoformat(cutoff.replace("Z", "+00:00")).astimezone(
+                            timezone(timedelta(hours=8))).date()
+                        scan_end = min(today, cutoff_day + timedelta(days=1))
+                    except (ValueError, TypeError, AttributeError):
+                        raise PipelinePaused("invalid_campaign_cutoff") from None
+                if first > today or (scan_end - first).days > 40:
+                    raise PipelinePaused("historical_publication_window_requires_review")
+                for cursor in range(max(0, (scan_end - first).days)):
+                    old_day = (first + timedelta(days=cursor)).isoformat()
+                    old = resumed if old_day == selected_day else gateway.call("status", {"day": old_day})
+                    accepted = status_counts(old)
+                    published = old.get("published", {})
+                    if type(published.get("free")) is not int or not 0 <= published["free"] <= accepted["free"]:
+                        raise PipelinePaused("invalid_publication_status")
+                    if accepted["free"] > published["free"]:
+                        work_day, work = old_day, old
+                        break
+                generate_today = work_day == day
+                if cutoff and datetime.now(timezone.utc) >= datetime.fromisoformat(cutoff.replace("Z", "+00:00")):
+                    generate_today = False
+        result = {"day": work_day, "complete": work.get("complete") is True,
+                  "generate_today": generate_today, **readiness}
     elif args.command == "status":
         result = gateway.call("status", {"day": day})
     elif args.command == "run":
@@ -959,10 +1014,14 @@ def main():
         from daily_free_publication import materialize, verify_deployment
         pending = gateway.call("pending_free", {"day": day})
         rows = pending.get("questions", [])
-        if len(rows) != TARGETS["free"]:
-            result = {"day": day, "ready": False, "accepted": len(rows), "reason": "free_quota_incomplete"}
+        if not rows:
+            result = {"day": day, "ready": False, "accepted": len(rows), "reason": "no_accepted_free_questions"}
         elif args.command == "materialize":
-            result = materialize(args.root, day, rows)
+            if all(row.get("published_at") for row in rows):
+                result = {"day": day, "ready": False, "accepted": len(rows),
+                          "reason": "accepted_free_already_published"}
+            else:
+                result = materialize(args.root, day, rows)
         else:
             receipt = verify_deployment(args.root, day, rows)
             result = gateway.call("mark_free_published", {"day": day,
@@ -982,8 +1041,14 @@ def main():
             handle.write("complete=" + ("true" if result.get("complete") else "false") + "\n")
             handle.write("ready=" + ("true" if result["ready"] else "false") + "\n")
             handle.write("waiting=" + ("true" if result["waiting"] else "false") + "\n")
+            handle.write("generate_today=" + ("true" if result["generate_today"] else "false") + "\n")
     if args.command == "verify-deployment" and not result.get("ok", False):
         raise SystemExit(1)
+    if args.require_published:
+        accepted = status_counts(result)
+        published = result.get("published", {})
+        if any(type(published.get(t)) is not int or published[t] != accepted[t] for t in TARGETS):
+            raise SystemExit("Accepted questions remain unpublished; publication recovery required.")
     if args.require_complete and not result.get("complete", False):
         raise SystemExit("Daily quota remains incomplete; scheduled recovery will resume it.")
 

@@ -1,4 +1,4 @@
-"""Materialize only the fifty accepted Free questions and verify deployed bytes.
+"""Materialize independently accepted Free questions and verify deployed bytes.
 
 Premium content never enters this adapter. Daily archives preserve the entire
 Free bank while the legacy quick-play file stays a bounded recent window.
@@ -31,9 +31,9 @@ def digest(value):
 
 
 def archive_record(day: str, accepted: list, *, schema_version: int = 2) -> dict:
-    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", day) or len(accepted) != 50:
-        raise ValueError("Exactly fifty accepted Free questions are required")
-    if schema_version not in (1, 2):
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", day) or not 1 <= len(accepted) <= 50:
+        raise ValueError("Between one and fifty accepted Free questions are required")
+    if schema_version not in (1, 2, 3) or (schema_version in (1, 2) and len(accepted) != 50):
         raise ValueError("Unknown Free archive version")
     records = []
     seen = set()
@@ -50,15 +50,22 @@ def archive_record(day: str, accepted: list, *, schema_version: int = 2) -> dict
         record = {"id": identifier, "question": row,
                   "explanation": candidate["explanation"],
                   "category": candidate["category"], "difficulty": candidate["difficulty"]}
-        if schema_version == 2:
+        if schema_version in (2, 3):
             record["public_category"] = public_category(candidate["category"])
         records.append(record)
     records.sort(key=lambda row: row["id"])
     archive = {"schema_version": schema_version, "audience": "free", "date": day,
-               "review_policy": POLICY, "accepted_count": 50, "rows": records}
-    if schema_version == 2:
+               "review_policy": POLICY, "accepted_count": len(records), "rows": records}
+    if schema_version in (2, 3):
         archive["routing_policy"] = ROUTING_POLICY
     return archive
+
+
+def archived_free_ids(root: Path) -> set[str]:
+    """Read validated public source identities, never private question content."""
+    from free_catalog_shards import archive_groups
+    _, routes = archive_groups(root)
+    return {r["source_id"] for r in routes.values()}
 
 
 def materialize(root: Path, day: str, accepted: list) -> dict:
@@ -66,9 +73,11 @@ def materialize(root: Path, day: str, accepted: list) -> dict:
     if path.is_symlink():
         raise ValueError("Archive must be a regular file")
     previous = json.loads(path.read_text()) if path.exists() else None
-    archive = archive_record(day, accepted, schema_version=previous.get("schema_version") if previous is not None else 2)
-    if previous is not None and previous != archive:
-        raise ValueError("An accepted daily archive is immutable")
+    version = previous.get("schema_version") if previous is not None else (2 if len(accepted) == 50 else 3)
+    archive = archive_record(day, accepted, schema_version=version)
+    from free_catalog_shards import validate_archive_extension
+    if previous is not None:
+        validate_archive_extension(previous, archive)
     bank = json.loads((root / "ai-questions.json").read_text())
     if bank.get("source") not in ("openai", "mixed-reviewed-general"):
         raise ValueError("Unknown existing public bank")
@@ -78,11 +87,24 @@ def materialize(root: Path, day: str, accepted: list) -> dict:
         files[str(legacy_path.relative_to(root))] = {
             "schema_version": 1, "audience": "free", "provenance": "existing_published_bank",
             "questions": bank["questions"]}
-    if not path.exists():
+    if previous != archive:
         files[str(path.relative_to(root))] = archive
     existing = {digest(row) for row in bank["questions"]}
     appended = [r["question"] for r in archive["rows"] if digest(r["question"]) not in existing]
-    bank["questions"] = (bank["questions"] + appended)[-2000:]
+    combined = bank["questions"] + appended
+    active_daily = json.loads((root / "daily-questions.json").read_text()).get("general", [])
+    preserve_daily = len(archive["rows"]) < 5 or json.loads(
+        (root / "daily-status.json").read_text()).get("date", "") >= day
+    active = [row for row in active_daily if row in combined] if preserve_daily else []
+    tail = combined[-2000:]
+    missing = [row for row in active if row not in tail]
+    if missing:
+        # Reserve capacity for still-live daily rows; never duplicate them.
+        for row in missing:
+            # Replace the oldest non-daily row.
+            index = next(i for i, other in enumerate(tail) if other not in active)
+            tail[index] = row
+    bank["questions"] = tail
     bank["source"] = "mixed-reviewed-general"
     bank["source_note"] = "Reviewed general puzzles, including independently checked OpenAI additions."
     from free_catalog_shards import archive_groups, fingerprint
@@ -97,7 +119,7 @@ def materialize(root: Path, day: str, accepted: list) -> dict:
     files["ai-questions.json"] = bank
     old_status = json.loads((root / "daily-status.json").read_text())
     # Backlog recovery must not roll the live daily challenge back in time.
-    if old_status.get("date", "") <= day:
+    if len(archive["rows"]) >= 5 and old_status.get("date", "") < day:
         chosen = []
         categories = set()
         for row in archive["rows"]:
@@ -121,10 +143,18 @@ def materialize(root: Path, day: str, accepted: list) -> dict:
                   "general_ids": [hashlib.sha256(f"{publication_id}:{i}".encode()).hexdigest()[:24]
                                   for i in range(5)],
                   "content_sha256": digest(daily),
-                  "automated_review": {"policy": POLICY, "free_added": 50,
+                  "automated_review": {"policy": POLICY, "free_added": len(archive["rows"]),
                                        "archive_sha256": digest(archive)}}
         files["daily-questions.json"] = daily
         files["daily-status.json"] = status
+    elif old_status.get("schema_version") == 2 and old_status.get("date") == day:
+        # Keep the existing live round, date, publication ID and timestamp.
+        # Only its truthful bank count/current archive receipt can advance.
+        old_status["bank_counts"] = {"general": len(bank["questions"])}
+        if old_status.get("date") == day and old_status.get("automated_review", {}).get("policy") == POLICY:
+            old_status["automated_review"].update(
+                free_added=len(archive["rows"]), archive_sha256=digest(archive))
+        files["daily-status.json"] = old_status
     # Read-only validation of the full proposed daily round before writing.
     with tempfile.TemporaryDirectory(prefix="vq-daily-free-") as temp:
         staging = Path(temp)
@@ -143,7 +173,7 @@ def materialize(root: Path, day: str, accepted: list) -> dict:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(body)
         changed.append(name)
-    return {"day": day, "ready": True, "accepted": 50, "changed_files": changed}
+    return {"day": day, "ready": True, "accepted": len(archive["rows"]), "changed_files": changed}
 
 
 def fetch(url: str):
@@ -199,11 +229,12 @@ def verify_deployment(root: Path, day: str, accepted: list, fetcher=fetch) -> di
                     continue
                 if row.get("free_only") is not True:
                     raise ValueError("Non-free row cannot prove Free publication")
-                if expected["schema_version"] == 2 and (
+                if expected["schema_version"] in (2, 3) and (
                         row.get("source_id") != source["id"] or row.get("content_category") != source["category"]
                         or row.get("routing_policy") != ROUTING_POLICY):
                     raise ValueError("Deployed Free source identity or route mismatch")
                 found.add(code)
-    if len(desired) != 50 or found != set(desired):
-        raise ValueError("Not all fifty accepted Free questions are deployed")
-    return {"day": day, "verified_free_questions": 50, "commit": commit}
+    if len(desired) != len(accepted) or found != set(desired):
+        raise ValueError("Not all accepted Free questions are deployed" if len(accepted) != 50 else
+                         "Not all fifty accepted Free questions are deployed")
+    return {"day": day, "verified_free_questions": len(accepted), "commit": commit}

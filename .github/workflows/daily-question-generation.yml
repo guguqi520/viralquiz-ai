@@ -1,4 +1,4 @@
-name: Generate review and publish 50 Free and 100 Premium daily
+name: Generate reviewed questions within the authorized budget
 
 on:
   push:
@@ -9,6 +9,8 @@ on:
       - 'daily_question_quality.py'
       - 'tests/test_daily_review_contract.py'
       - 'daily_free_publication.py'
+      - 'general_daily_publication.py'
+      - 'tools/build_daily_habit_pool.py'
       - 'public_free_routing.py'
       - 'free_catalog_shards.py'
       - 'tests/test_public_free_routing.py'
@@ -23,6 +25,8 @@ on:
       - 'daily_question_quality.py'
       - 'tests/test_daily_review_contract.py'
       - 'daily_free_publication.py'
+      - 'general_daily_publication.py'
+      - 'tools/build_daily_habit_pool.py'
       - 'public_free_routing.py'
       - 'free_catalog_shards.py'
       - 'tests/test_public_free_routing.py'
@@ -36,8 +40,8 @@ on:
       - 'supabase/tests/daily_question_campaign_fixture.sql'
       - 'supabase/migrations/*_daily_question_credit_campaign_guard_v1.sql'
   schedule:
-    # The first run after midnight UTC+8 starts the day's quota. Every hour
-    # recovers unfinished work; completed days use no OpenAI requests.
+    # Hourly best-effort generation for today; recover accepted older content
+    # without buying extra questions to fill historical numeric deficits.
     - cron: '17 * * * *'
   workflow_dispatch:
 
@@ -117,11 +121,11 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.12'
-      - name: Resume the oldest unfinished quota before starting today
+      - name: Select today or recover already accepted unpublished questions
         id: day
         run: python daily_question_pipeline.py select-day
       - name: Generate independently solve review and publish accepted candidates
-        if: steps.day.outputs.ready == 'true' && steps.day.outputs.waiting == 'false' && steps.day.outputs.complete != 'true'
+        if: steps.day.outputs.ready == 'true' && steps.day.outputs.waiting == 'false' && steps.day.outputs.complete != 'true' && steps.day.outputs.generate_today == 'true'
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           GENERATION_DAY: ${{ steps.day.outputs.day }}
@@ -145,7 +149,7 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -- ai-questions.json daily-questions.json daily-status.json free-daily-archive
           if ! git diff --cached --quiet; then
-            git commit -m 'Publish fifty independently reviewed Free puzzles'
+            git commit -m 'Publish independently reviewed Free puzzles'
             git push origin HEAD:main
           fi
           echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
@@ -177,15 +181,15 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.12'
-      - name: Verify fifty accepted Free questions really reached the live catalog
+      - name: Verify accepted Free questions really reached the live catalog
         if: needs.deploy.result == 'success'
         env:
           GENERATION_DAY: ${{ needs.generate.outputs.day }}
         run: python daily_question_pipeline.py verify-deployment --day "$GENERATION_DAY"
-      - name: Require exactly fifty Free and one hundred Premium published
+      - name: Report actual reviewed and published counts (no mandatory quota)
         env:
           GENERATION_DAY: ${{ needs.generate.outputs.day }}
-        run: python daily_question_pipeline.py status --day "$GENERATION_DAY" --require-complete
+        run: python daily_question_pipeline.py status --day "$GENERATION_DAY" --require-published
 
 # No Premium content/answers or rejected candidate bodies are committed, printed,
 # or uploaded as artifacts. API reservations are persisted before every request.

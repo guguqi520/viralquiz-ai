@@ -88,6 +88,12 @@ class AllocationTests(unittest.TestCase):
             with self.subTest(visible=visible, accepted=accepted), self.assertRaises(ValueError):
                 routing.daily_targets(visible, accepted, target)
 
+    def test_budget_batch_prioritizes_scarcity_from_first_candidate(self):
+        stock = {"logic": 300, "math": 90, "patterns": 130, "science": 129, "words": 3}
+        self.assertEqual(routing.budget_batch(stock, {}, 50, 5), ["words"] * 5)
+        # Preserve the existing diversity ceiling; all slots still individually reviewed.
+        self.assertEqual(routing.budget_batch(stock, {"words": 20}, 50, 5), ["math"] * 5)
+
     def test_plain_text_or_numeric_patterns_do_not_count_as_visual(self):
         row = puzzle(300, category="patterns")
         self.assertTrue(routing.visible_pattern(row))
@@ -191,7 +197,7 @@ class RoutedPublicationTests(unittest.TestCase):
 
 
 class AllocationPipelineTests(unittest.TestCase):
-    def test_real_worker_uses_one_mixed_batch_then_keeps_premium_strategy(self):
+    def test_real_worker_prioritizes_low_inventory_in_both_tiers(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp); fixture(root, old_count=5)
             gateway, ai = FakeGateway(), FakeAI()
@@ -200,8 +206,8 @@ class AllocationPipelineTests(unittest.TestCase):
             self.assertEqual(result["accepted"], {"free": 5, "premium": 5})
             free = [r["question"] for r in gateway.accepted if r["question"]["tier"] == "free"]
             premium = [r["question"] for r in gateway.accepted if r["question"]["tier"] == "premium"]
-            self.assertCountEqual([r["category"] for r in free], routing.CONTENT_CATEGORIES)
-            self.assertEqual(len({r["category"] for r in premium}), 1)
+            self.assertNotIn("math", [r["category"] for r in free])
+            self.assertCountEqual([r["category"] for r in premium], routing.CONTENT_CATEGORIES)
             self.assertEqual(ai.calls, 6)  # existing generate/blind/editorial per batch
 
     def test_unrendered_visual_candidate_stops_before_paid_independent_review(self):
