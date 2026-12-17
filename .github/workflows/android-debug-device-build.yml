@@ -19,6 +19,7 @@ on:
         required: true
   pull_request:
     paths:
+      - 'app-names.json'
       - 'mobile/**'
       - 'tests/test_android_release_config.py'
       - 'tests/test_android_build_workflows.py'
@@ -27,6 +28,7 @@ on:
   push:
     branches: [main]
     paths:
+      - 'app-names.json'
       - 'mobile/**'
       - 'tests/test_android_release_config.py'
       - 'tests/test_android_build_workflows.py'

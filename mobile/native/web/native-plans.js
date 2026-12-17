@@ -5,7 +5,7 @@
  const planJump=document.getElementById('native-plan-jump'),premiumScope=document.getElementById('native-premium-scope');
  const voucher=window.VQVoucher?.mount('google_play');
  planJump.setAttribute('href','#native-plan-comparison');
- document.title=native.message('title')+' · ViralQuiz AI';
+ document.title=native.message('title')+' · '+(window.VQLocale?.appName?.()||'ViralQuiz');
  document.getElementById('native-quantity').hidden=!VQLocale.isExtended();
  const notice=key=>{status.textContent=key?native.message(key):'';status.hidden=!key;};
  let choices=[],selectedId=null,needsSelection=false,loading=false,restoring=false,purchaseAttempt=null,paymentPending=false,loadRevision=0;

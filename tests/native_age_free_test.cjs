@@ -89,7 +89,7 @@ test('social answer and next handlers are guarded while sharing and navigation s
  const app=node('main');app.querySelector=()=>surface;app.contains=value=>value===surface&&surface.isConnected;
  const f=ageFixture({URLSearchParams,URL,location:{search:'',href:'https://localhost/index.html',pathname:'/index.html'},
   document:{body:{classList:{add(){}}},createElement:tag=>{const n=node(tag);all.push(n);return n;}},app,
-  t:en=>en,l:0,VQLocale:{get:()=> 'en'},VQPlayer:{answer(){measurements++;},end(){}},navigator:{}});
+  t:en=>en,l:0,VQLocale:{get:()=> 'en',appName:()=> 'ViralQuiz'},VQPlayer:{answer(){measurements++;},end(){}},navigator:{}});
  vm.runInContext(sources['social.js'],f.box);
  vm.runInContext("sState.type='logic';sState.questions=[{question:['q'],options:[['a'],['b']],correct:0,index:0},{question:['next'],options:[['a'],['b']],correct:0,index:1}];sRender();",f.box);
  const first=all.find(n=>n.className==='s-option');first.onclick();

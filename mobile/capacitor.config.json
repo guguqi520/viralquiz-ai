@@ -1,6 +1,6 @@
 {
   "appId": "com.playviralquiz.mobile",
-  "appName": "ViralQuiz AI",
+  "appName": "ViralQuiz",
   "webDir": "www",
   "backgroundColor": "#0a0e1a",
   "loggingBehavior": "debug",

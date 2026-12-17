@@ -13,6 +13,7 @@ import re
 
 import brand_assets
 from brand_assets import ICON, ICON_SOURCE, PROVENANCE, file_sha, opaque_icon, reviewed_icon
+import ios_app_names
 import install_storekit
 import prepare_ios
 
@@ -93,16 +94,18 @@ def configure(ios: Path, version: str, build_number: str) -> dict:
             ats.get("NSAllowsArbitraryLoadsInWebContent") is True or ats.get("NSExceptionDomains")):
         raise ValueError("Unexpected transport-security exceptions")
     brand_assets.icon_destination(ios)
+    names = ios_app_names.plan(ios, info)
     # All guards above run before mutating the fresh generated target.
     install_storekit.apply(ios)
     settings["loggingBehavior"] = "none"
     settings.setdefault("server", {}).update(iosScheme="capacitor", hostname="localhost")
     settings.setdefault("ios", {})["webContentsDebuggingEnabled"] = False
     paths[2].write_text(json.dumps(settings, indent=2) + "\n")
-    info.update(CFBundleDisplayName="ViralQuiz AI", CFBundleShortVersionString="$(MARKETING_VERSION)",
+    ios_app_names.write(names)
+    info.update(CFBundleShortVersionString="$(MARKETING_VERSION)",
                 CFBundleVersion="$(CURRENT_PROJECT_VERSION)",
                 UIStatusBarStyle="UIStatusBarStyleLightContent", UIUserInterfaceStyle="Dark",
-                CFBundleLocalizations=list(prepare_ios.LOCALES), UIFileSharingEnabled=False)
+                UIFileSharingEnabled=False)
     # Export-compliance and privacy declarations are not invented here.
     paths[1].write_bytes(plistlib.dumps(info, sort_keys=False))
     brand_assets.install_icon(ios)

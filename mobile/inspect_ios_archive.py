@@ -9,6 +9,7 @@ import plistlib
 import re
 import subprocess
 
+import ios_app_names
 import prepare_ios_distribution as distribution
 
 
@@ -61,8 +62,7 @@ def inspect_structure(archive: Path, preparation: dict) -> tuple[Path, dict]:
         raise ValueError("Archived transport-security exceptions differ from the prepared boundary")
     if info.get("UIFileSharingEnabled") is not False:
         raise ValueError("Unexpected app file-sharing access")
-    if set(info.get("CFBundleLocalizations", [])) != set(distribution.prepare_ios.LOCALES):
-        raise ValueError("Archived locale declarations differ from the shared app")
+    ios_app_names.verify(app, info)
     for key in ("CFBundleIcons", "CFBundleIcons~ipad"):
         if info.get(key, {}).get("CFBundlePrimaryIcon", {}).get("CFBundleIconName") != "AppIcon":
             raise ValueError("Compiled iPhone/iPad app icon is missing")
@@ -119,7 +119,7 @@ def inspect_archive(archive: Path, preparation: dict, evidence: Path | None = No
     if not compiled_icons or not any(row.get("PixelWidth") == 1024 and row.get("PixelHeight") == 1024 for row in compiled_icons):
         raise ValueError("Actual archive asset catalog does not contain the App Store icon")
     privacy = manifest_inventory(app)
-    return {"status": "unsigned_device_archive_verified", "source_commit": preparation["source_commit"],
+    return {"localized_app_names": ios_app_names.catalog(), "status": "unsigned_device_archive_verified", "source_commit": preparation["source_commit"],
             "bundle_identifier": info["CFBundleIdentifier"], "version": info["CFBundleShortVersionString"],
             "build_number": info["CFBundleVersion"], "platform": "iPhoneOS", "architecture": archs,
             "device_family": info["UIDeviceFamily"], "minimum_ios": info["MinimumOSVersion"],

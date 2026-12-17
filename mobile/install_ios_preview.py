@@ -5,8 +5,8 @@ import json
 import plistlib
 
 import brand_assets
+import ios_app_names
 import install_storekit
-import prepare_ios
 
 ROOT = Path(__file__).resolve().parent
 START = "// BEGIN VQ SIMULATOR PUBLIC SMOKE"
@@ -33,6 +33,7 @@ def apply(ios: Path) -> dict:
     existing = view.read_text()
     install_storekit.plan_app_wrapper(ios, require_installed=START in existing)
     data = plistlib.loads(info.read_bytes())
+    names = ios_app_names.plan(ios, data)
     if START in existing:
         before, _, tail = existing.partition(START)
         body, _, after = tail.partition(END)
@@ -58,7 +59,7 @@ def apply(ios: Path) -> dict:
         view.write_text(source.replace(ORIGINAL, HOOK) + "\n" + START + "\n" + smoke + "\n" + END + "\n")
     data["UIStatusBarStyle"] = "UIStatusBarStyleLightContent"
     data["UIUserInterfaceStyle"] = "Dark"
-    data["CFBundleLocalizations"] = list(prepare_ios.LOCALES)
+    ios_app_names.write(names)
     data["UIFileSharingEnabled"] = False
     info.write_bytes(plistlib.dumps(data, sort_keys=False))
     server.update(iosScheme="capacitor", hostname="localhost")

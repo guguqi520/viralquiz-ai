@@ -13,6 +13,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "mobile"))
+from tests import ios_name_fixtures
 import prepare_ios
 import install_ios_preview
 import run_ios_simulator_preview as preview
@@ -310,12 +311,15 @@ process.stdout.write(JSON.stringify(actual));
             ios = Path(tmp)
             app = ios / "App/App"
             app.mkdir(parents=True)
+            ios_name_fixtures.project(ios)
             view = app / "CapacitorView.swift"
             view.write_text(TEMPLATE)
             (app / "App.swift").write_text(APP_TEMPLATE)
             (app / "Info.plist").write_bytes(plistlib.dumps({"CFBundleIdentifier": "com.playviralquiz.mobile"}))
             (app / "capacitor.config.json").write_text(json.dumps({"server": {"cleartext": False}}))
             result = install_ios_preview.apply(ios)
+            info = plistlib.loads((app / "Info.plist").read_bytes())
+            self.assertEqual(install_ios_preview.ios_app_names.verify(app, info), ios_name_fixtures.names())
             self.assertFalse(result["purchases_enabled"])
             self.assertFalse(result["signing_configured"])
             icon_set = app / "Assets.xcassets/AppIcon.appiconset"
@@ -346,6 +350,7 @@ process.stdout.write(JSON.stringify(actual));
             ios = Path(tmp)
             app = ios / "App/App"
             app.mkdir(parents=True)
+            ios_name_fixtures.project(ios)
             (app / "CapacitorView.swift").write_text(TEMPLATE)
             (app / "App.swift").write_text(APP_TEMPLATE)
             (app / "Info.plist").write_bytes(plistlib.dumps({}))
@@ -365,6 +370,7 @@ process.stdout.write(JSON.stringify(actual));
                 ios = Path(tmp) / "ios"
                 app = ios / "App/App"
                 app.mkdir(parents=True)
+                ios_name_fixtures.project(ios)
                 view, info, config = app / "CapacitorView.swift", app / "Info.plist", app / "capacitor.config.json"
                 view.write_text(TEMPLATE)
                 (app / "App.swift").write_text(APP_TEMPLATE)
@@ -737,6 +743,7 @@ assert.notEqual(box.document,original);assert.notEqual(read(input.c,[input.b]),i
                 (app / "public").mkdir(parents=True)
                 (app / "Info.plist").write_bytes(plistlib.dumps({"CFBundleIdentifier": "com.playviralquiz.mobile",
                     "CFBundleSupportedPlatforms": ["iPhoneSimulator"], "CFBundleShortVersionString": "1.0.0", "CFBundleVersion": "1"}))
+                ios_name_fixtures.compiled(app)
                 (app / "public/native-build.json").write_text(json.dumps({"source_commit": "a" * 40,
                     "status": "IOS_SIMULATOR_PREVIEW_GATED", "paid_access_enabled": False}))
                 container = root / "container"
@@ -782,6 +789,7 @@ assert.notEqual(box.document,original);assert.notEqual(read(input.c,[input.b]),i
                 (app / "public").mkdir(parents=True)
                 (app / "Info.plist").write_bytes(plistlib.dumps({"CFBundleIdentifier": "com.playviralquiz.mobile",
                     "CFBundleSupportedPlatforms": ["iPhoneSimulator"], "CFBundleShortVersionString": "1.0.0", "CFBundleVersion": "1"}))
+                ios_name_fixtures.compiled(app)
                 (app / "public/native-build.json").write_text(json.dumps({"source_commit": "a" * 40,
                     "status": "IOS_SIMULATOR_PREVIEW_GATED", "paid_access_enabled": False}))
                 container = root / "container"

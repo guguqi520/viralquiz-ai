@@ -54,7 +54,7 @@
   ctx.fillStyle='rgba(158,108,255,.12)';ctx.beginPath();ctx.arc(990,330,310,0,Math.PI*2);ctx.fill();
   let logo=null;try{logo=await new Promise(resolve=>{const img=new root.Image(),timer=setTimeout(()=>resolve(null),1800);img.onload=()=>{clearTimeout(timer);resolve(img);};img.onerror=()=>{clearTimeout(timer);resolve(null);};img.src='brand-mark-192.png';});}catch{}
   if(logo)ctx.drawImage(logo,72,66,112,112);
-  ctx.fillStyle='#fff';ctx.font='800 44px system-ui, sans-serif';ctx.fillText('ViralQuiz',logo?205:72,140);
+  ctx.fillStyle='#fff';ctx.font='800 44px system-ui, sans-serif';ctx.fillText(root.VQLocale?.appName?.()||'ViralQuiz',logo?205:72,140);
   ctx.fillStyle='#c9ff8b';ctx.font='700 28px system-ui, sans-serif';ctx.fillText(words[model.days?9:4],78,252);
   ctx.fillStyle='#f5f6ff';ctx.font='800 52px system-ui, sans-serif';titleRows(ctx,model.title,920).forEach((line,index)=>ctx.fillText(line,78,330+index*60));
   ctx.fillStyle='rgba(255,255,255,.055)';rounded(ctx,64,430,952,480,42);
@@ -63,7 +63,7 @@
   else{const result=model.score+' / '+model.total;fit(ctx,result,850,200,100);ctx.fillText(result,540,680);ctx.font='600 38px system-ui, sans-serif';ctx.fillStyle='#cbd1e8';ctx.fillText(words[6],540,755);if(model.streak){ctx.font='600 31px system-ui, sans-serif';ctx.fillStyle='#bfa2ff';ctx.fillText(words[7]+' · '+model.streak,540,840);}}
   ctx.fillStyle='#fff';ctx.font='700 48px system-ui, sans-serif';const invitation=words[5];fit(ctx,invitation,910,48,30);ctx.fillText(invitation,540,1040);
   ctx.fillStyle='#c9ff8b';rounded(ctx,250,1122,580,82,41);ctx.fillStyle='#122034';ctx.font='800 34px system-ui, sans-serif';ctx.fillText('playviralquiz.com',540,1176);
-  ctx.fillStyle='#c3b4de';ctx.font='500 23px system-ui, sans-serif';ctx.fillText('ViralQuiz',540,1282);ctx.textAlign='left';
+  ctx.fillStyle='#c3b4de';ctx.font='500 23px system-ui, sans-serif';ctx.fillText(root.VQLocale?.appName?.()||'ViralQuiz',540,1282);ctx.textAlign='left';
   return {canvas,model,language};
  }
  function plugin(){try{return root.Capacitor?.isNativePlatform?.()&&root.Capacitor.getPlatform?.()==='android'?(root.Capacitor.registerPlugin?.('ViralQuizShare')||root.Capacitor.Plugins?.ViralQuizShare):null;}catch{return null;}}
@@ -109,7 +109,7 @@
   if(!live())return;
   if(!blob){status.textContent=text(12);return;}
   const filename='ViralQuiz-'+(model.days?'milestone-'+model.days:'result')+'.png';
-  const payload={pngBase64:data,title:'ViralQuiz',text:text(5)+' '+model.url};
+  const payload={pngBase64:data,title:root.VQLocale?.appName?.()||'ViralQuiz',text:text(5)+' '+model.url};
   function download(){const url=root.URL.createObjectURL(blob),a=root.document.createElement('a');a.href=url;a.download=filename;root.document.body.append(a);a.click();a.remove();setTimeout(()=>root.URL.revokeObjectURL(url),30000);if(live())status.textContent=text(10);}
   status.textContent=text(10);share.disabled=save.disabled=false;
   share.onclick=async()=>{
@@ -119,7 +119,7 @@
     if(native)await native.shareImage(payload);
     else{
      const file=new root.File([blob],filename,{type:'image/png'});
-     if(root.navigator?.canShare?.({files:[file]})&&root.navigator.share)await root.navigator.share({files:[file],title:'ViralQuiz',text:text(5)+' '+model.url});
+     if(root.navigator?.canShare?.({files:[file]})&&root.navigator.share)await root.navigator.share({files:[file],title:root.VQLocale?.appName?.()||'ViralQuiz',text:text(5)+' '+model.url});
      else if(live())status.textContent=text(10);
     }
    }catch(error){if(live()&&error?.name!=='AbortError')status.textContent=text(12);}

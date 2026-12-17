@@ -49,6 +49,72 @@ targetSdkVersion = 37
 
 
 class AndroidReleaseConfigurationTests(unittest.TestCase):
+    def test_launcher_and_activity_names_preserve_capacitor_identifiers(self):
+        names = json.loads((ROOT / "app-names.json").read_text(encoding="utf-8"))
+        config = json.loads((ROOT / "mobile/capacitor.config.json").read_text())
+        self.assertEqual(config["appName"], names["en"])
+        expected = {
+            "values": "en", "values-en": "en",
+            "values-zh": "zh-CN", "values-zh-rCN": "zh-CN", "values-zh-rSG": "zh-CN",
+            "values-zh-rTW": "zh-TW", "values-zh-rHK": "zh-TW", "values-zh-rMO": "zh-TW",
+            "values-b+zh+Hant": "zh-TW", "values-es": "es", "values-pt": "pt-BR",
+            "values-pt-rBR": "pt-BR", "values-fr": "fr", "values-de": "de",
+            "values-ja": "ja", "values-in": "id", "values-ko": "ko",
+        }
+        self.assertEqual(set(names), set(expected.values()))
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            app, _ = make_project(root)
+            main = app / "src/main"
+            res = main / "res"
+            (res / "values").mkdir(parents=True)
+            (res / "values/strings.xml").write_text("""<resources>
+                <string name="app_name">Old</string>
+                <string name="title_activity_main">Old title</string>
+                <string name="package_name">com.playviralquiz.mobile</string>
+                <string name="custom_url_scheme" translatable="false">com.playviralquiz.mobile</string>
+            </resources>""")
+            (res / "values-fr").mkdir()
+            (res / "values-fr/strings.xml").write_text(
+                '<resources><string name="other">A &amp; B</string></resources>')
+            result = release.apply(root)
+            self.assertEqual(result["application_id"], config["appId"])
+            self.assertEqual(result["launcher_names"], names)
+            self.assertEqual(result["launcher_fallback"], "en")
+            self.assertIn("enableSplit = false", (app / "viralquiz-release.gradle").read_text())
+            self.assertEqual(json.loads((app / "src/androidTest/assets/app-names.json").read_text()), names)
+            application = ET.parse(main / "AndroidManifest.xml").getroot().find("application")
+            self.assertEqual(application.get(release.ANDROID + "label"), "@string/app_name")
+            self.assertEqual(application.find("activity").get(release.ANDROID + "label"),
+                             "@string/title_activity_main")
+            self.assertEqual({f.parent.name for f in res.glob("values*/strings.xml")}, set(expected))
+            for folder, locale in expected.items():
+                with self.subTest(folder=folder):
+                    strings = ET.parse(res / folder / "strings.xml").getroot()
+                    for key in ("app_name", "title_activity_main"):
+                        self.assertEqual([s.text for s in strings.findall(f"string[@name='{key}']")],
+                                         [names[locale]])
+            base = ET.parse(res / "values/strings.xml")
+            for key in ("custom_url_scheme", "package_name"):
+                self.assertEqual(base.findtext(f"string[@name='{key}']"), "com.playviralquiz.mobile")
+            self.assertEqual(base.find("string[@name='custom_url_scheme']").get("translatable"), "false")
+            self.assertEqual(ET.parse(res / "values-fr/strings.xml").findtext("string[@name='other']"), "A & B")
+
+    def test_launcher_names_are_validated_before_resource_writes(self):
+        names = json.loads((ROOT / "app-names.json").read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as tmp:
+            res = Path(tmp)
+            incomplete = names.copy()
+            del incomplete["en"]
+            for invalid in (incomplete, dict(names, ko=""), dict(names, de="@string/other"),
+                            dict(names, fr="name\nline"), dict(names, id=None), dict(names, unknown="quiz")):
+                with self.assertRaisesRegex(ValueError, "launcher name"):
+                    release.launcher_resources(res, invalid)
+            self.assertFalse(list(res.iterdir()))
+            generated = release.launcher_resources(res, dict(names, fr="L'art & Quiz"))
+            strings = ET.fromstring(generated[res / "values-fr/strings.xml"])
+            self.assertEqual(strings.findtext("string[@name='app_name']"), r"L\'art & Quiz")
+
     def test_preserves_billing_and_brand_bytes_and_is_idempotent(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

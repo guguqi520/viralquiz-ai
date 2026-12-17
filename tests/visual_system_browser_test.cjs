@@ -38,7 +38,16 @@ const cases = [
   ['en',320], ['es',320], ['zh-TW',320], ['fr',320], ['pt-BR',390], ['id',390], ['ko',390], ['ja',390]
 ];
 
-async function inspect({locale,required}) {
+const appNames = require('../app-names.json');
+const manifest=JSON.parse(fs.readFileSync(path.join(root,'manifest.webmanifest'),'utf8'));
+assert.deepEqual(manifest.name_localized, appNames);
+assert.deepEqual(manifest.short_name_localized, appNames);
+for (const [draft, field] of [['listings','title'], ['ios-app-store-draft','name']]) {
+  const {localized_name_candidates:names,listings}=require('../mobile/store-listing/'+draft+'.json');
+  assert.deepEqual(Object.values(names).sort(),Object.values(appNames).sort());
+  for(const [locale,entry] of Object.entries(listings)) assert.equal(entry[field],names[locale]);
+}
+async function inspect({locale,required,expectedName}) {
   await document.fonts.ready;
   const issues = [], html = document.documentElement;
   if (html.lang !== locale) issues.push('rendered locale ' + html.lang);
@@ -46,6 +55,14 @@ async function inspect({locale,required}) {
     issues.push('missing visual-system.css token');
   }
   if (html.scrollWidth > html.clientWidth + 1) issues.push('document width ' + html.scrollWidth);
+  if (expectedName) {
+    if (window.VQLocale?.appName?.() !== expectedName) issues.push('app name mismatch');
+    if (/ViralQuiz AI/i.test(document.title)) issues.push('old title ' + document.title);
+    for (const el of document.querySelectorAll('.brand,.support-brand')) {
+      if (!el.textContent.includes(expectedName) || /\bAI\b/i.test(el.textContent))
+        issues.push('brand ' + el.textContent.trim());
+    }
+  }
   const selectors = [
     required, 'main', 'header', 'header a', '#locale-picker select', 'h1', 'main button',
     'main input:not([type=hidden])', 'main select', 'main textarea', '.plan', '.community-social'
@@ -85,7 +102,7 @@ async function inspect({locale,required}) {
         if (process.env.VQ_SITE_DIR && name === 'free-library') {
           await page.locator('#category-list button.category').first().waitFor();
         }
-        const issues = await page.evaluate(inspect,{locale,required});
+        const issues = await page.evaluate(inspect,{locale,required,expectedName:appNames[locale]});
         if (shots && extended) await page.screenshot({path:path.join(shots,label + '.png'), animations:'disabled'});
         issues.push(...errors.splice(0));
         if (issues.length) failures.push([label,...issues]);

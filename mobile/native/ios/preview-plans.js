@@ -1,7 +1,7 @@
 /* The simulator preview can inspect its native closed gate; it cannot buy. */
 (()=>{'use strict';
  const native=window.VQNative,status=document.getElementById('native-billing-status');
- document.title=native.message('title')+' · ViralQuiz AI';
+ document.title=native.message('title')+' · '+(window.VQLocale?.appName?.()||'ViralQuiz');
  window.VQVoucher?.mount('apple_storekit2');
  document.getElementById('native-products').replaceChildren();
  // A description preview never exposes purchase controls or invented prices.
