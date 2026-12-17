@@ -26,8 +26,26 @@ class IOSStorePacketTests(unittest.TestCase):
         self.assertFalse(report["may_upload_or_submit"])
         self.assertIn("verified_apple_team_and_app_record", report["submission_blockers"])
         self.assertIn("membership_purchase_and_restore_release_behavior", report["submission_blockers"])
-        self.assertEqual(report["source_confirmed_privacy_flows"], 7)
+        self.assertEqual(report["source_confirmed_privacy_flows"], 8)
         self.assertIn("approved_screenshots:zh-Hans:ipad_13", report["submission_blockers"])
+
+    def test_interface_language_coverage_is_distinct_from_store_and_course_languages(self):
+        self.assertEqual(len(self.draft["draft_store_locales"]), 2)
+        self.assertIn("ten languages", self.draft["listings"]["en-US"]["promotional_text"])
+        self.assertIn("十种语言", self.draft["listings"]["zh-Hans"]["promotional_text"])
+        self.draft["interface_locales"].remove("zh-TW")
+        self.assertIn("Interface locales differ from iOS bundle", self.validate()["errors"])
+
+    def test_optional_external_mail_does_not_replace_the_in_app_support_flow(self):
+        flows = self.privacy["data_flows"]
+        flow = next(row for row in flows if row["id"] == "private_player_feedback")
+        self.assertTrue(flow["linked_to_user"])
+        self.assertIn("App Functionality", flow["purposes_proposed"])
+        flow["apple_data_types_proposed"].remove("Email Address")
+        self.assertFalse(self.validate()["draft_valid"])
+        flows.remove(flow)
+        self.assertIn("Private feedback and optional reply address need source-backed review",
+                      self.validate()["errors"])
 
     def test_keywords_are_limited_by_utf8_bytes_not_chinese_character_count(self):
         self.draft["listings"]["zh-Hans"]["keywords"] = "题" * 33
@@ -51,6 +69,20 @@ class IOSStorePacketTests(unittest.TestCase):
         self.assertFalse(report["draft_valid"])
         self.assertTrue(any("must not store a credential" in e for e in report["errors"]))
         self.assertTrue(any("cannot be marked anonymous" in e for e in report["errors"]))
+
+    def test_captured_public_home_screens_do_not_clear_release_screenshot_blockers(self):
+        lane = self.shots["candidate_capture_lane"]
+        self.assertFalse(lane["is_store_approved"])
+        self.assertFalse(lane["authenticated_gameplay_proved"])
+        self.assertCountEqual([row["path"] for row in lane["evidence"]["cases"]], lane["output_files"])
+        for row in lane["evidence"]["cases"]:
+            self.assertRegex(row["sha256"], r"^[0-9a-f]{64}$")
+            display = next(d for d in self.shots["required_displays"]
+                           if row["path"].endswith("/" + d["capture_output_filename"]))
+            self.assertIn([row["width"], row["height"]], display["accepted_portrait"])
+        report = self.validate()
+        self.assertEqual(report["verified_screenshot_headers"], [])
+        self.assertEqual(sum(v.startswith("approved_screenshots:") for v in report["submission_blockers"]), 4)
 
     def test_claimed_screenshot_requires_real_bound_file_and_known_size(self):
         self.shots["approved_assets"] = [{"locale": "zh-Hans", "display": "ipad_13",
