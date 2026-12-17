@@ -36,6 +36,7 @@ COMMON_BUILD_FIELDS = ("source_commit", "bundle_identifier", "version", "build_n
                        "native_build_sha256", "public_files_manifest_sha256", "public_files_count", "debug_simulator_build")
 # Exact ordinary/medium models exclude SE, e, Air, Plus, Max and multi-display devices.
 IPHONES = ("iPhone 17", "iPhone 16", "iPhone 15", "iPhone 17 Pro", "iPhone 16 Pro", "iPhone 15 Pro", "iPhone 14 Pro")
+STORE_REPORT_WAIT_SECONDS = 160  # 130 s on-device observer plus launch and receipt overhead
 REQUIRED_CHECKS = ("passed", "session_absent", "no_horizontal_overflow", "native_purchase_gate_closed",
                    "local_routes_valid", "native_navigation_boundary_passed", "home_localized",
                    "illustrated_home_passed", "native_safe_area_passed")
@@ -64,7 +65,7 @@ PROGRESS_PHASES = {
 READINESS_FLAGS = {
     "document_complete", "document_identity_matches", "path_matches", "native_runtime_present",
     "locale_runtime_present", "locale_ready", "locale_matches", "locale_query_required", "locale_query_matches",
-    "tabbar_present", "native_plugin_present", "native_readiness_present", "home_required", "art_complete",
+    "selector_present", "header_present", "tabbar_present", "native_plugin_present", "native_readiness_present", "home_required", "art_complete",
     "art_has_width", "featured_cards_ready", "document_locale_matches", "selector_locale_matches",
     "hero_title_matches", "daily_note_matches", "web_view_loading", "inspection_ready",
 }
@@ -574,7 +575,7 @@ def validate_capture(path: Path, display: str, report: dict) -> dict:
 
 
 def wait_report(probe: Path) -> dict:
-    deadline = time.monotonic() + 90
+    deadline = time.monotonic() + STORE_REPORT_WAIT_SECONDS
     while not probe.is_file() and time.monotonic() < deadline:
         time.sleep(0.5)
     if not probe.is_file():
@@ -677,7 +678,7 @@ def capture_case(app: Path, evidence: Path, selected: dict, locale: str, row: di
         finally:
             row["launch_completed_at_utc"] = utc_now()
             save()
-        row.update(report_wait_started_at_utc=utc_now(), report_wait_deadline_seconds=90)
+        row.update(report_wait_started_at_utc=utc_now(), report_wait_deadline_seconds=STORE_REPORT_WAIT_SECONDS)
         save()
         try:
             raw_report = wait_report(probe)
