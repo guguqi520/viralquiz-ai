@@ -9,6 +9,9 @@ on:
       - 'premium-editor*'
       - 'supabase/functions/player-feedback/**'
       - 'supabase/migrations/*player_feedback*'
+      - 'supabase/migrations/*private_question_evidence*'
+      - 'tests/question_evidence_test.mjs'
+      - 'question-feedback.js'
       - 'supabase/config.toml'
       - 'tests/player_feedback*'
       - 'tests/feedback_inbox*'
@@ -22,6 +25,9 @@ on:
       - 'premium-editor*'
       - 'supabase/functions/player-feedback/**'
       - 'supabase/migrations/*player_feedback*'
+      - 'supabase/migrations/*private_question_evidence*'
+      - 'tests/question_evidence_test.mjs'
+      - 'question-feedback.js'
       - 'supabase/config.toml'
       - 'tests/player_feedback*'
       - 'tests/feedback_inbox*'
@@ -59,7 +65,7 @@ jobs:
           deno-version: v2.9.9
       - name: Verify anonymous intake and manager authorization contracts
         run: |
-          node --test tests/player_feedback_edge_test.mjs
+          node --test tests/player_feedback_edge_test.mjs tests/question_evidence_test.mjs
           node --test tests/feedback_inbox_test.cjs
           deno check --no-config --no-remote supabase/functions/player-feedback/index.ts
       - name: Exercise real SQL privileges, private inbox, idempotence and concurrent limits

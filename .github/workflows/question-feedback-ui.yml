@@ -70,7 +70,7 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/vq-feedback-browser" --no-audit --no-fund playwright@1.62.1
           "$RUNNER_TEMP/vq-feedback-browser/node_modules/.bin/playwright" install --with-deps chromium
-      - name: Exercise actual pages at 320px in all seven languages
+      - name: Exercise actual pages at 320px in all ten languages
         env:
           PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/vq-feedback-browsers
           VQ_FEEDBACK_TEST_OUTPUT: ${{ runner.temp }}/vq-feedback-artifacts

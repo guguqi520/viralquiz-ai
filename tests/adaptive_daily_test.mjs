@@ -121,8 +121,11 @@ test("original timed reasoning questions are independently solvable",()=>{
  }
  assert.equal(Number(reasoning.lineups(5,()=>0.33)[2][reasoning.lineups(5,()=>0.33)[3]].split("|")[0]),9);
  assert.equal(Number(reasoning.lineups(6,()=>0.33)[2][reasoning.lineups(6,()=>0.33)[3]].split("|")[0]),48);
- for(const [start,mult,add,mod] of [[3,4,2,11],[7,3,4,13],[2,5,1,11],[8,4,3,13],[5,3,2,17],[6,5,2,17]]){
+ for(const [start,mult,add,mod] of [[1,5,7,17],[3,4,2,11],[7,3,4,13],[2,5,1,11],[8,4,3,13],[5,3,2,17],[6,5,2,17]]){
   const q=reasoning.codewheel(start,mult,add,mod,()=>0.33);
+  assert.match(q[0],/exactly 3 rounds/);
+  assert.match(q[0],/remainder as the starting number of the next round/);
+  assert.match(q[1],/下一轮从上一轮的余数开始/);
   let answer=start;for(let step=0;step<3;step++)answer=(answer*mult+add)%mod;
   assert.equal(Number(q[2][q[3]].split("|")[0]),answer);
  }

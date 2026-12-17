@@ -140,7 +140,11 @@ function ticket(raw: unknown, detail: boolean): Shape | null {
     if ((raw.message !== null && (typeof raw.message !== "string" || [...raw.message].length > 1500)) ||
       (raw.reply_email !== null && (typeof raw.reply_email !== "string" || raw.reply_email.length > 254))) return null;
     result.message = raw.message; result.reply_email = raw.reply_email;
-    if(raw.question_snapshot!==undefined){if(!validQuestionSnapshot(raw.question_snapshot))return null;result.question_snapshot=raw.question_snapshot;}
+    if (raw.question_snapshot !== undefined) {
+      if (!raw.question_id || !PUBLIC_EVIDENCE_MODES.has(raw.mode) || !EVIDENCE_TOPICS.has(raw.topic) ||
+          !validQuestionSnapshot(raw.question_snapshot)) return null;
+      result.question_snapshot = raw.question_snapshot;
+    }
   } else {
     if (typeof raw.has_message !== "boolean" || typeof raw.has_reply_email !== "boolean") return null;
     result.has_message = raw.has_message; result.has_reply_email = raw.has_reply_email;

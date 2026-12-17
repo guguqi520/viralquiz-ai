@@ -56,6 +56,7 @@ class MobileInstallTests(unittest.TestCase):
     def test_pwa_is_part_of_real_public_build(self):
         import build_site
         for name in ("service-worker.js","manifest.webmanifest","offline.html",
+                     "pwa-install.js","app-ads.txt","ads.txt","community.html","contact.html",
                      "brand-mark-192.png","app-icon-192.png","app-icon-512.png"):
             self.assertTrue(build_site.public_file(ROOT/name),name)
             self.assertIn(name,build_site.VERIFY_FILES)

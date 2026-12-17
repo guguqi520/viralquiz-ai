@@ -1,0 +1,48 @@
+name: Web store announcement and community navigation
+on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'pwa-install.js'
+      - 'game-theme.css'
+      - 'community*'
+      - 'tests/pwa_install_test.cjs'
+      - 'tests/web_store_launch_browser_test.cjs'
+      - '.github/workflows/web-store-launch.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'pwa-install.js'
+      - 'game-theme.css'
+      - 'community*'
+      - 'tests/pwa_install_test.cjs'
+      - 'tests/web_store_launch_browser_test.cjs'
+      - '.github/workflows/web-store-launch.yml'
+permissions:
+  contents: read
+concurrency:
+  group: web-store-launch-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: node tests/pwa_install_test.cjs
+      - name: Install pinned Chromium runtime
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/vq-store-browsers
+        run: |
+          npm install --prefix "$RUNNER_TEMP/vq-store-browser" --ignore-scripts --no-audit --no-fund playwright@1.62.1
+          "$RUNNER_TEMP/vq-store-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Exercise actual pages and translated links with local-only traffic
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/vq-store-browsers
+        run: NODE_PATH="$RUNNER_TEMP/vq-store-browser/node_modules" node tests/web_store_launch_browser_test.cjs

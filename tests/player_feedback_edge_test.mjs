@@ -225,6 +225,11 @@ test('private evidence is optional, bounded, question-only and never echoed in a
  const manager={...account,app_metadata:{premium_editor:true}};
  const detail=await handleFeedbackRequest(request({action:'admin_get',ticket_reference:reference},'Bearer header.payload.signature'),{verifyUser:async()=>manager,executeRpc:async()=>({ok:true,ticket:{...meta,mode:publicBase.mode,question_id:publicBase.question_id,message:null,reply_email:null,question_snapshot:evidence}})});
  assert.deepEqual((await detail.json()).ticket.question_snapshot,evidence);
+ for(const override of [{mode:"premium-training"},{topic:"complaint"},{question_id:null}]){
+  const invalidDetail=await handleFeedbackRequest(request({action:"admin_get",ticket_reference:reference},"Bearer header.payload.signature"),{verifyUser:async()=>manager,executeRpc:async()=>({ok:true,ticket:{...meta,mode:publicBase.mode,question_id:publicBase.question_id,message:null,reply_email:null,question_snapshot:evidence,...override}})});
+  assert.equal(invalidDetail.status,503);
+  assert(!JSON.stringify(await invalidDetail.json()).includes(evidence.prompt));
+ }
  const list=await handleFeedbackRequest(request({action:'admin_list'},'Bearer header.payload.signature'),{verifyUser:async()=>manager,executeRpc:async()=>({ok:true,items:[{...meta,mode:publicBase.mode,question_id:publicBase.question_id,has_message:false,has_reply_email:false,question_snapshot:evidence}],has_more:false})});
  assert.equal((await list.json()).items[0].question_snapshot,undefined);
 });

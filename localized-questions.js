@@ -248,6 +248,8 @@ for(const [locale,row]of Object.entries(extra?.free||{})){
  for(const card of FACT_CARDS)card.locales[locale]=row.facts[card.id];
  ANTONYMS[locale]=row.antonyms;LENGTH_WORDS[locale]=row.lengthWords;SEMANTIC_WORDS[locale]=row.semanticWords;
 }
+// Editorial clarification of the same canonical pattern across every supported locale.
+Object.assign(COPY.step,{"en":"Each term is {step} greater than the previous term. What is the next number in this sequence: {sequence}, ?","zh-CN":"数列中每一项都比前一项大{step}。下一个数字是多少：{sequence}，？","es":"Cada término es {step} mayor que el anterior. ¿Cuál es el siguiente número de la sucesión: {sequence}, ?","pt-BR":"Cada termo é {step} maior que o anterior. Qual é o próximo número da sequência: {sequence}, ?","ja":"各項は直前の項より{step}大きくなります。数列の次の数は何ですか：{sequence}、？","de":"Jedes Glied ist um {step} größer als das vorherige. Welche Zahl folgt in der Reihe: {sequence}, ?","fr":"Chaque terme est supérieur de {step} au précédent. Quel est le nombre suivant : {sequence}, ?","zh-TW":"數列中每一項都比前一項大{step}。下一個數字是多少：{sequence}，？","id":"Setiap suku lebih besar {step} daripada suku sebelumnya. Berapa angka berikutnya dalam barisan: {sequence}, ?","ko":"각 항은 바로 앞 항보다 {step}만큼 큽니다. 다음 수는 무엇인가요? {sequence}, ?"});
 const WORD_CARDS=[];
 for(let i=0;i<10;i++){
  const locales={};for(const locale of LOCALES){const [word,...options]=ANTONYMS[locale][i].split("|");locales[locale]={word,options};}

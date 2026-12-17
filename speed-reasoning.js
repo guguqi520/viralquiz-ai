@@ -46,8 +46,8 @@
  function codewheel(start,mult,add,mod,rng){
   let x=start;for(let i=0;i<3;i++)x=(x*mult+add)%mod;
   const answer=choices(x,[(x+1)%mod,(x+2)%mod,(x+3)%mod],rng);
-  return [`A digital wheel starts at ${start}. Three times, multiply the displayed number by ${mult}, add ${add}, then keep the remainder after dividing by ${mod}. What is displayed at the end?`,
-  `数字转轮初始为${start}。连续三轮：把当前数字乘${mult}、加${add}，再取除以${mod}的余数。最后显示多少？`,answer.opts,answer.correct];
+  return [`A digital wheel displays ${start} at first. Repeat these three steps in order for exactly 3 rounds: multiply the current number by ${mult}, add ${add}, then replace it with the remainder after division by ${mod}. Use that remainder as the starting number of the next round. What number is displayed after round 3?`,
+  `数字转轮最初显示${start}。每轮依次执行三步：将当前数字乘以${mult}，加上${add}，再用除以${mod}所得的余数替换当前数字。下一轮从上一轮的余数开始。完整重复上述操作3轮后，显示的数字是多少？`,answer.opts,answer.correct];
  }
  const codeSums=[7,10,11,13,14,15];
  function build(seed){
