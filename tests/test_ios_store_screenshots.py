@@ -1115,6 +1115,24 @@ class IOSStoreCaseCollectionTests(unittest.TestCase):
                 (receipts["en-US-iphone"][0] / "capture-receipt.json").write_text(contents)
                 self.assertFalse(self.collect(artifacts, Path(tmp) / "collection")["complete"])
 
+    def test_abandoned_matrix_keeps_failure_receipt_even_with_all_four_valid_captures(self):
+        for count in (0, 3, 4):
+            with self.subTest(count=count), tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+                artifacts, receipts = self.collection_fixture(Path(tmp))
+                if count == 0:
+                    shutil.rmtree(artifacts)
+                elif count == 3:
+                    shutil.rmtree(receipts["en-US-iphone"][0])
+                output = Path(tmp) / "collection"
+                self.assertEqual(capture.cli(["--aggregate", str(artifacts), "--evidence", str(output),
+                                              "--expected-commit", COMMIT, "--matrix-result", "abandoned"]), 1)
+                receipt = json.loads((output / "collection-receipt.json").read_text())
+                self.assertEqual(receipt["matrix_result"], "abandoned")
+                self.assertEqual(receipt["validated_capture_count"], count)
+                self.assertIn({"code": "matrix_jobs_not_successful"}, receipt["errors"])
+                self.assertFalse(receipt["complete"])
+                self.assertTrue(all(receipt[key] is False for key in capture.CANDIDATE_FALSE_FLAGS))
+
     def test_cli_keeps_default_and_refuses_mixed_modes_and_reports_failed_collection_nonzero(self):
         common = ["--evidence", "unused-output", "--expected-commit", COMMIT]
         with patch.object(capture, "main") as invoked:
@@ -1122,6 +1140,7 @@ class IOSStoreCaseCollectionTests(unittest.TestCase):
             invoked.assert_called_once_with(Path("unit.app"), Path("unused-output"), COMMIT, None)
         for arguments in (["--app", "unit.app", "--aggregate", "inputs"],
                           ["--app", "unit.app", "--matrix-result", "success"],
+                          ["--aggregate", "inputs", "--matrix-result", "unknown"],
                           ["--aggregate", "inputs"], ["--aggregate", "inputs", "--matrix-result", "success", "--case", "en-US-iphone"],
                           ["--app", "unit.app", "--case", "invalid"]):
             with self.subTest(arguments=arguments), contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as error:
