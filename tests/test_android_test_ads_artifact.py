@@ -233,6 +233,15 @@ class TestAdsArtifactTests(unittest.TestCase):
             with self.subTest(args=args), self.assertRaises(ValueError):
                 verify.check_provenance(*args)
 
+    def test_manual_provenance_is_not_a_pull_request(self):
+        sha = "a" * 40
+        result = verify.check_provenance(sha, "", "12345", "1", sha, "workflow_dispatch")
+        self.assertEqual(result["source_event"], "workflow_dispatch")
+        self.assertIsNone(result["pull_request_head"])
+        for head, event in ((sha, "workflow_dispatch"), ("", "pull_request"), ("", "push")):
+            with self.subTest(head=head, event=event), self.assertRaises(ValueError):
+                verify.check_provenance(sha, head, "12345", "1", sha, event)
+
     def test_collector_hashes_exact_apk_and_refuses_to_mix_attempts(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
