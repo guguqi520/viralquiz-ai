@@ -32,7 +32,7 @@ class AndroidBuildWorkflowTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             env = {**os.environ, "VQ_BUILD_EVENT": "workflow_dispatch", "VQ_BUILD_REF": "refs/heads/main",
                    "VQ_VERSION_CODE_INPUT": "10004", "VQ_LICENSE_TEST_INPUT": "false",
-                   "VQ_PRODUCTION_INPUT": "false",
+                   "VQ_PRODUCTION_INPUT": "false", "VQ_ADS_INPUT": "false",
                    "GITHUB_ENV": str(Path(tmp) / "env"), "GITHUB_OUTPUT": str(Path(tmp) / "output"),
                    **overrides}
             result = subprocess.run([sys.executable, "-c", step_python(workflow, step)],
@@ -67,6 +67,12 @@ class AndroidBuildWorkflowTests(unittest.TestCase):
             self.assertTrue(receipt["production_purchases_enabled"])
             self.assertTrue(receipt["server_purchase_approval_required"])
             self.assertEqual(receipt["supported_purchase_modes"], ["production", "test"])
+
+    def test_signed_ads_candidate_has_a_distinct_name(self):
+        outcome, values = self.resolve(SIGNED, VQ_PRODUCTION_INPUT="true", VQ_ADS_INPUT="true")
+        self.assertEqual(outcome.returncode, 0, outcome.stderr)
+        self.assertEqual(values["VQ_BUILD_VARIANT"], "production-candidate-ads")
+        self.assertIn("-production-candidate-ads-10004", values["VQ_ARTIFACT_PREFIX"])
 
     def test_default_mode_never_enables_purchases(self):
         for workflow in (SIGNED, UNSIGNED):
