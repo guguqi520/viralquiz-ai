@@ -1,0 +1,444 @@
+/* ViralQuiz identity. Shared by the lobby, game library, sign-in and plans.
+   Use the reviewed Puzzle Q master everywhere. Keep native navigation and
+   verified membership states under the control of the platform shell. */
+:root {
+  --studio-accent: #c6ff6b;
+  --studio-lilac: #cdc2ff;
+  --studio-muted: #bfcae2;
+  --studio-edge: #374463;
+  --studio-panel: #121c33;
+  --studio-sky: radial-gradient(ellipse 65% 390px at 91% 0, #503aa038, transparent),
+                radial-gradient(ellipse 46% 440px at 8% -60px, #33599c35, transparent), #080e1e;
+  --studio-glow: radial-gradient(ellipse 55% 260px at 95% 0, #6551ba61, transparent),
+                 linear-gradient(125deg, #19284c, #141d38 64%, #211e47);
+}
+body:not(.native-shell):is(.vq-game-site, [data-i18n-title]) {
+  background: var(--studio-sky);
+  -webkit-font-smoothing: antialiased;
+}
+header .brand img {
+  filter: drop-shadow(0 3px 7px #8266ef44);
+}
+body:not(.native-shell) > main > header {
+  display:flex;
+  align-items:center;
+  gap:10px 16px;
+  flex-wrap:wrap;
+  min-height:44px;
+  margin:0 0 20px;
+  padding:0;
+}
+body:not(.native-shell) header .brand {
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+  margin-right:auto;
+  color:#f7f8ff;
+  text-decoration:none;
+  font-size:clamp(1.125rem, 3vw, 1.4rem);
+  line-height:1.15;
+  letter-spacing:-.045em;
+  font-weight:850;
+}
+body:not(.native-shell) header .brand img {
+  width:42px;
+  height:42px;
+  flex:0 0 42px;
+}
+header .brand em, header .brand span > small:not(#brand-tagline) {
+  color:var(--studio-accent);
+  font:800 .8rem/1.2 system-ui,sans-serif;
+  letter-spacing:.03em;
+}
+body:not(.native-shell) .brand > span > small:not(#brand-tagline) { display:inline; }
+.vq-game-site #brand-tagline { color:var(--studio-muted); margin-top:5px; }
+body:not(.native-shell) header :is(.account-shortcuts, .header-actions, .site-nav) {
+  flex-wrap:wrap;
+  gap:4px;
+  min-width:0;
+}
+body:not(.native-shell) header :is(.account-shortcuts, .header-actions, .site-nav) a,
+body[data-i18n-title="pages.plans_001"] header > a[href^="member-login.html"] {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:8px 11px;
+  min-height:44px;
+  border-radius:12px;
+  font-size:.875rem;
+  font-weight:650;
+  color:#d6dff3;
+  text-decoration:none;
+  overflow-wrap:anywhere;
+}
+body:not(.native-shell) .site-nav #nav-premium { color:var(--studio-lilac); }
+body:not(.native-shell) .site-nav #nav-account,
+body[data-i18n-title="pages.plans_001"] header > a[href^="member-login.html"] {
+  background:#c0b1ff14;
+  box-shadow:inset 0 0 0 1px #d2c9ff38;
+}
+body:not(.native-shell) header .locale-picker {
+  flex:0 1 auto;
+  min-width:0;
+  margin-left:0;
+}
+body:not(.native-shell) header .locale-picker label { margin:0; }
+body:not(.native-shell) header .locale-picker label > span {
+  position:absolute;
+  width:1px;
+  height:1px;
+  overflow:hidden;
+  clip-path:inset(50%);
+  white-space:nowrap;
+}
+body:not(.native-shell) header .locale-picker select {
+  width:auto;
+  field-sizing:content;
+  max-width:min(100%, 12rem);
+  background:#141f38;
+  border:1px solid #495778;
+  padding:8px 12px;
+  min-height:44px;
+  font-size:.875rem;
+  appearance:auto;
+}
+@media (max-width:940px) {
+  body:not(.native-shell) > main > header { gap:8px; margin-bottom:14px; }
+  body:not(.native-shell) header :is(.site-nav, .account-shortcuts, .header-actions) {
+    order:4;
+    width:100%;
+    justify-content:flex-start;
+    border-top:1px solid #a1afcf2b;
+    padding-top:6px;
+  }
+  body:not(.native-shell) header :is(.site-nav, .account-shortcuts, .header-actions) a {
+    flex:1 1 auto;
+    padding:7px 8px;
+  }
+}
+@media (max-width:600px) {
+  body:not(.native-shell) header .brand { gap:6px; }
+  body:not(.native-shell) header .brand img { width:34px; height:34px; flex-basis:34px; }
+  body:not(.native-shell) header .brand > span { font-size:1.125rem; }
+  body:not(.native-shell) header .locale-picker select { max-width:min(100%, 39vw); padding:6px; }
+  body[data-i18n-title="pages.plans_001"] header > a[href^="member-login.html"] {
+    order:4;
+    width:100%;
+  }
+}
+@media (max-width:490px) {
+  body:not(.native-shell) header .site-nav {
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Lobby accents. The cover artwork and gameplay have their own dimensions. */
+.vq-game-site .web-lobby-ready .lobby-hero {
+  background:radial-gradient(ellipse at 0 0,#233660,transparent 60%),#171e3a;
+  border-color:#a598ef54;
+  box-shadow:0 16px 36px #0408193d;
+}
+.web-lobby-ready .lobby-hero h1 { text-wrap:balance; }
+.web-lobby-ready .hero-description, .web-lobby-ready .hero-facts { color:var(--studio-muted); }
+.web-lobby-ready .hero-actions .secondary { background:#101a33a6; border-color:#696593; }
+.web-lobby-ready .web-hero-support { color:#dfd6ff; text-underline-offset:4px; }
+#lobby.lobby {
+  background:radial-gradient(ellipse 56% 280px at 95% 0, #5d4da649, transparent), var(--studio-panel);
+  border-color:var(--studio-edge);
+}
+#lobby .lobby-heading { margin-bottom:20px; }
+body:not(.native-shell) #lobby .lobby-heading {
+  padding-right:38%;
+  min-height:clamp(150px,19vw,218px);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+#lobby #page-heading { font-size:clamp(30px,4vw,46px); overflow-wrap:anywhere; }
+#lobby #page-intro { color:#ced9f0; }
+#lobby #message:empty { margin:0; min-height:0; }
+@media(min-width:880px) {
+  #lobby .round-preferences {
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+  }
+  #lobby #round-label { margin:0; }
+}
+@media(max-width:700px) {
+  #app.web-lobby-ready .hero-copy { padding:20px 17px; }
+  #app.web-lobby-ready .hero-copy :is(h1,.eyebrow) {
+    max-width:56%;
+    overflow-wrap:anywhere;
+  }
+  #app.web-lobby-ready .hero-copy .eyebrow { letter-spacing:.04em; font-size:11px; }
+  #app.web-lobby-ready .hero-copy h1 {
+    font-size:clamp(26px,7.2vw,39px);
+    min-height:clamp(69px,19vw,96px);
+    line-height:1.16;
+    display:block;
+  }
+  #app.web-lobby-ready .hero-actions button {
+    flex:1 1 auto;
+    width:auto;
+    padding-inline:10px;
+  }
+  #app.web-lobby-ready .hero-facts { gap:6px 16px; }
+  #app.web-lobby-ready .web-hero-support { margin-top:7px; }
+  body:not(.native-shell) #lobby .lobby-heading { min-height:0; padding:0; }
+  body:not(.native-shell) #lobby .lobby-art {
+    display:block;
+    width:34%;height:95px;
+    mask-image:radial-gradient(ellipse closest-side,#000 47%,transparent);
+  }
+  #lobby .lobby-heading :is(#page-kicker,#page-heading) { max-width:66%; }
+  html:lang(zh) #lobby #page-heading { max-width:62%; text-wrap:wrap; }
+  #lobby #page-heading { margin:10px 0 12px; line-height:1.18; min-height:53px; }
+  #lobby .lobby-heading { margin-bottom:13px; }
+  #lobby .round-preferences { padding:14px 0; }
+  #lobby #page-intro { font-size:15px; }
+}
+@media(max-width:490px) {
+  html:lang(zh) body.vq-game-site:not(.native-shell) header .site-nav {
+    display:flex;
+    flex-wrap:wrap;
+  }
+  html:lang(zh) body.vq-game-site:not(.native-shell) header .site-nav a {
+    padding-inline:5px;
+    white-space:normal;
+  }
+}
+#lobby .round-preferences { padding:18px 0; border-color:var(--studio-edge); }
+#lobby .round-size { border-radius:13px; overflow-wrap:anywhere; }
+#lobby .round-size[aria-pressed="false"] {
+  background:#1c2846;
+  border-color:#475579;
+  color:#e2e8fa;
+}
+#lobby .round-size[aria-pressed="true"],
+.web-lobby-ready .hero-actions button:first-child:not(.secondary, :disabled),
+.account-card :is(#send, #confirm, #continue-play, #save-preferences):not(:disabled),
+.intro .value-plan-jump, .native-plans-page .native-value-jump,
+.plan .plan-choice[aria-pressed="true"]:enabled, #checkout-submit:enabled {
+  background:var(--studio-accent);
+  color:#13240d;
+  box-shadow:inset 0 1px 0 #f3ffdc9c, 0 5px 15px #95d62a1f;
+  font-weight:800;
+}
+
+/* Keep the sign-in emblem clear of translated headings and controls. */
+body[data-i18n-title="pages.plans_001"] .intro, .native-plans-page .native-plan-heading,
+body:not(.native-shell) .account-card {
+  position:relative;
+  border:1px solid #4e5184;
+  border-radius:24px;
+  box-shadow:0 18px 46px #0206194d;
+}
+body:not(.native-shell) .account-card {
+  background:radial-gradient(ellipse 55% 275px at 96% 0, #553a9c66, transparent),
+             linear-gradient(160deg, #192847 0, #131e38 300px, #111930 560px);
+}
+.intro .badge, body:not(.native-shell) .account-card > small, .native-plan-heading .native-value-eyebrow {
+  color:var(--studio-accent);
+  background:transparent;
+  border:0;
+  padding:0;
+  font-size:.8125rem;
+  font-weight:800;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  overflow-wrap:anywhere;
+}
+body:not(.native-shell) :is(.account-card, .intro) h1 {
+  margin:12px 0;
+  line-height:1.15;
+  font-weight:850;
+  overflow-wrap:anywhere;
+  text-wrap:balance;
+}
+html:not(:lang(zh),:lang(ja),:lang(ko)) :is(.intro, .account-card, .native-plan-heading) h1 {
+  letter-spacing:-.045em;
+}
+body:not(.native-shell) .account-intro, .intro .muted { color:#cbd7f0; margin-top:0; }
+@media (min-width:640px) {
+  body:not(.native-shell) .account-card { --orbit:122px; --orbit-y:42px; }
+  body:not(.native-shell) .account-card > :is(small, h1, .account-intro) {
+    max-width:calc(100% - var(--orbit) - 28px);
+  }
+  body:not(.native-shell) .account-card::after {
+    content:"";
+    position:absolute;
+    pointer-events:none;
+    width:var(--orbit);
+    height:var(--orbit);
+    right:6%;
+    top:var(--orbit-y);
+    border-radius:50%;
+    border:1px solid #c6bbff69;
+    background:url("brand-mark-192.png") center/73% auto no-repeat,
+               radial-gradient(circle at 27% 14%, #fff 0 1%, transparent 1.5%),
+               radial-gradient(circle at 92% 63%, #caff85 0 1.5%, transparent 2%),
+               radial-gradient(circle at 35% 22%, #a5bfff4a, #7062e124 64%, #b4a9ff55);
+    box-shadow:inset 0 1px 4px #dfd5ff66, 0 0 0 9px #8875fc1c,
+               0 0 0 10px #cbbaff36, 0 14px 38px #080b26a6;
+    transform:rotate(8deg);
+  }
+}
+
+/* Keep the crown out of the text column. On narrow or native screens the
+   artwork becomes a shallow banner, preserving its original proportions. */
+body[data-i18n-title="pages.plans_001"] .intro,
+.native-plans-page .native-plan-heading {
+  --studio-inset:clamp(18px, 4vw, 38px);
+  padding:var(--studio-inset);
+  background:#15203e;
+}
+body[data-i18n-title="pages.plans_001"] .intro::before,
+.native-plans-page .native-plan-heading::before {
+  content:"";
+  display:block;
+  pointer-events:none;
+  margin:calc(-1 * var(--studio-inset)) calc(-1 * var(--studio-inset)) 8px;
+  aspect-ratio:560 / 244;
+  border-radius:23px 23px 0 0;
+  background:linear-gradient(0deg, #15203e, transparent 24%),
+             url("art-premium.webp") center / cover no-repeat;
+}
+@media (min-width:760px) {
+  body[data-i18n-title="pages.plans_001"] .intro {
+    padding-right:51%;
+    background:linear-gradient(90deg, #15203e 48%, #201536);
+  }
+  body[data-i18n-title="pages.plans_001"] .intro::before {
+    position:absolute;
+    top:50%;
+    right:0;
+    transform:translateY(-50%);
+    width:50%;
+    margin:0;
+    max-height:100%;
+    border-radius:0 23px 23px 0;
+    aspect-ratio:1.6;
+    background:linear-gradient(90deg, #15203e, transparent 27%),
+               linear-gradient(0deg, #201536, transparent 18% 82%, #201536),
+               url("art-premium.webp") center / cover no-repeat;
+  }
+}
+
+/* Sign-in, verification and optional preferences. Preserve every auth state. */
+.account-card :is(#email, #code, #native-password, select) {
+  border-color:#53668e;
+  background-color:#0b142b;
+  border-radius:13px;
+}
+.account-card :is(#email, select, #native-password) { font-size:1rem; }
+.account-card :is(input, select):focus-visible {
+  border-color:var(--studio-accent);
+  outline:3px solid #c6ff6b85;
+  outline-offset:2px;
+}
+body:not(.native-shell) .account-card :is(#send, #confirm) { min-height:52px; }
+body:not(.native-shell) .account-card :is(button, .action) { overflow-wrap:anywhere; }
+.account-card .account-notice, .account-card fieldset {
+  background:#0b142b94;
+  border-color:var(--studio-edge);
+}
+.account-card .preference-grid .check { color:#dae4fc; overflow-wrap:anywhere; }
+.account-card .preference-grid .check:has(input:checked) {
+  border-color:#b8a6ff;
+  color:#f3efff;
+  background:#9982ff24;
+}
+body:not(.native-shell) .password-reset-entry a { color:var(--studio-lilac); }
+body:not(.native-shell) :is(.security-card, .deletion-request-entry) {
+  background:var(--studio-panel);
+  border-color:var(--studio-edge);
+}
+body:not(.native-shell) .security-card { border-left-color:#82cfc9; }
+@media (max-width:520px) {
+  body:not(.native-shell) .account-card { padding:21px 17px; border-radius:19px; }
+  body:not(.native-shell) .account-card :is(button, .action) { margin-right:0; }
+}
+
+/* Pricing hierarchy. Only the selected plan receives the lime outline, even
+   when the player came directly to a different plan through a deep link. */
+.value-intro-actions .value-preview, .native-plans-page .native-value-preview { color:var(--studio-lilac); }
+.value-section .value-card, .native-plans-page .native-plan-preview-card, #membership-plans .plan,
+body[data-i18n-title="pages.plans_001"] :is(.notice, .faq details) {
+  background:var(--studio-panel);
+  border:1px solid var(--studio-edge);
+}
+.value-section .value-symbol, .native-benefit-list li .native-benefit-mark {
+  color:var(--studio-lilac);
+  background:#a791ff24;
+}
+.value-card:nth-child(odd) .value-symbol,
+.native-benefit-list li:nth-child(odd) .native-benefit-mark {
+  color:var(--studio-accent);
+  background:#c6ff6b17;
+}
+.value-section .value-skills { color:var(--studio-lilac); }
+body[data-i18n-title="pages.plans_001"] .value-comparison {
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:0;
+  border-color:var(--studio-edge);
+  padding:0;
+  background:#101a31;
+}
+.value-comparison > div { padding:clamp(16px, 3vw, 24px); }
+.value-comparison > div + div {
+  background:var(--studio-glow);
+  border-left:1px solid #7568b5;
+  border-radius:0 17px 17px 0;
+}
+#membership-plans { scroll-margin-top:22px; }
+#membership-plans .plan { min-width:0; padding:clamp(16px,2.25vw,24px); }
+#membership-plans .plan .badge, .native-plans-page .native-plan-tag {
+  color:var(--studio-lilac);
+  background:#a791ff1a;
+  font-weight:700;
+}
+#membership-plans .plan :is(.plan-purpose, .muted, .price small) { color:#cbd6ee; }
+#membership-plans .plan :is(h2, p, button) { overflow-wrap:anywhere; }
+#membership-plans .plan .price {
+  font-variant-numeric:tabular-nums;
+  letter-spacing:-.04em;
+  line-height:1.21;
+}
+#membership-plans .price small { letter-spacing:normal; }
+#membership-plans .plan li::marker { color:var(--studio-lilac); }
+#membership-plans .plan:has(.plan-choice[aria-pressed="true"]) {
+  background:linear-gradient(155deg, #203446, #152039 56%);
+  border-color:var(--studio-accent);
+  box-shadow:0 0 0 1px var(--studio-accent);
+}
+.plan .plan-choice[aria-pressed="false"]:enabled {
+  border:1px solid #8075b5;
+  background:#292b50;
+  color:#f3f1ff;
+}
+.plan .plan-choice:enabled, .faq summary, #checkout-submit:enabled { cursor:pointer; }
+#purchase-details .consent input { accent-color:var(--studio-accent); }
+#purchase-details .muted, .faq details p { color:var(--studio-muted); }
+body[data-i18n-title="pages.plans_001"] summary:focus-visible {
+  outline:3px solid var(--studio-accent);
+  outline-offset:4px;
+}
+@media (max-width:540px) {
+  body[data-i18n-title="pages.plans_001"] .value-comparison { grid-template-columns:minmax(0,1fr); }
+  .value-comparison > div + div { border-left:0; border-radius:0 0 17px 17px; }
+  .intro .value-intro-actions > a { width:100%; text-align:center; justify-content:center; }
+}
+@media (hover:hover) {
+  body:not(.native-shell) header :is(.site-nav, .account-shortcuts, .header-actions) a:hover {
+    background:#c8bcff21;
+    color:#fff;
+  }
+  .plan .plan-choice:enabled:hover, .account-card :is(#send, #confirm):enabled:hover, .value-plan-jump:hover {
+    filter:brightness(1.08);
+  }
+}

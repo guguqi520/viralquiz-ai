@@ -56,3 +56,33 @@
 .native-plan-footer a{display:inline-flex;align-items:center;min-height:44px;color:#9baec7;text-decoration:none}
 @media(min-width:520px){.native-benefit-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 18px}}
 @media(max-width:360px){.native-plan-heading{padding:22px 18px}.native-plan-option{padding:13px 12px;gap:10px}.native-plan-label{grid-template-columns:minmax(0,1fr);gap:4px}.native-plan-price{text-align:left;font-size:22px}.native-plans-page .native-plan-heading h1{font-size:30px}}
+
+/* Keep price and benefit text in document flow, including large system fonts. */
+.native-plans-page .native-plan-heading {
+  border-color:#705589; box-shadow:0 12px 32px #05091d4d,inset 0 1px 0 #fff1;
+}
+.native-plans-page .native-plan-heading .native-value-eyebrow { color:var(--vq-studio-gold,#ffcf72); }
+.native-plans-page :is(.native-value-jump,.native-action:not(:disabled)) {
+  background:linear-gradient(#dbff8f,var(--vq-studio-lime,#caff59));
+  box-shadow:0 3px 0 #7b9d35,0 6px 18px #caff5912; color:#12240f;
+  max-width:100%; overflow-wrap:anywhere; text-align:center;
+}
+.native-plans-page :is(.native-plan-preview-card,.native-plan-option,.native-plan-status) {
+  background:var(--vq-studio-panel,#171f36); border-color:#444870;
+}
+.native-plans-page .native-plan-option[data-selected="true"] {
+  border-color:var(--vq-studio-lime,#caff59);
+  background:linear-gradient(135deg,#253847,#1c2540);
+  box-shadow:inset 0 0 0 1px var(--vq-studio-lime,#caff59);
+}
+.native-plans-page .native-plan-price {
+  font-variant-numeric:tabular-nums; color:var(--vq-studio-gold,#ffcf72);
+}
+.native-plans-page :is(.native-plan-period,.native-plan-tag,.native-plan-summary,.native-plan-actions > *) {
+  min-width:0; max-width:100%; overflow-wrap:anywhere;
+}
+.native-plans-page .native-plan-label { grid-template-columns:minmax(0,1fr) minmax(0,auto); }
+@media(max-width:420px) {
+  .native-plans-page .native-plan-label { grid-template-columns:minmax(0,1fr); }
+  .native-plans-page .native-plan-price { text-align:start; }
+}

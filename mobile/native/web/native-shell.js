@@ -188,7 +188,11 @@
   const dailyTop=doc.createElement('div');dailyTop.className='native-daily-top';
   const copy=hero.querySelector('.hero-copy'),art=hero.querySelector('.hero-art'),actions=hero.querySelector('.hero-actions');
   if(copy)dailyTop.append(copy);
-  if(art){art.querySelector('img')?.setAttribute('decoding','async');dailyTop.append(art);}
+  if(art){
+   art.querySelector('img')?.setAttribute('decoding','async');
+   art.querySelector('svg.cover')?.setAttribute('preserveAspectRatio','xMidYMid slice');
+   dailyTop.append(art);
+  }
   hero.append(dailyTop);if(actions)hero.append(actions);
   doc.querySelector('#app > .account-strip')?.remove();
   doc.querySelector('#app > .premium-entry')?.remove();

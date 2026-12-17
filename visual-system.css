@@ -1,0 +1,318 @@
+/* Shared public UI. Native shells own their safe areas and platform controls.
+   Keep the quiz canvas calm and reserve illustrations for entry and reward screens. */
+:root {
+  color-scheme:dark;
+  --vq-studio-bg:#0b1020;
+  --vq-studio-panel:#171f36;
+  --vq-studio-lime:#caff59;
+  --vq-studio-violet:#a68bff;
+  --vq-studio-gold:#ffcf72;
+  --vq-studio-edge:#394569;
+  --vq-studio-soft:#c1cbe3;
+  --vq-studio-sky:radial-gradient(ellipse 66% 420px at 87% -80px,#6442c64a,transparent),
+    radial-gradient(ellipse 45% 340px at 3% 0,#285cbc38,transparent),var(--vq-studio-bg);
+  --vq-studio-surface:linear-gradient(135deg,#202c4a,#171f36 60%,#211d41);
+  --vq-studio-big:radial-gradient(ellipse at 98% 0,#6442bb50,transparent 60%),
+    linear-gradient(120deg,#1e2a4d,#151c34 55%,#252143);
+  --vq-studio-action:linear-gradient(165deg,#ddff97,var(--vq-studio-lime) 55%,#b6ef49);
+  --vq-studio-depth:inset 0 1px 0 #ffffff78,0 3px 0 #7eab27,0 8px 18px #0a0d2138;
+  --vq-studio-shadow:inset 0 1px 0 #ffffff09,0 10px 32px #05091b42;
+  --vq-bg:var(--vq-studio-bg);
+  --vq-lime:var(--vq-studio-lime);
+  --vq-panel:var(--vq-studio-panel);
+  --vq-muted:var(--vq-studio-soft);
+  --studio-accent:var(--vq-studio-lime);
+  --studio-edge:var(--vq-studio-edge);
+  --studio-panel:var(--vq-studio-panel);
+  --studio-sky:var(--vq-studio-sky);
+  --studio-muted:var(--vq-studio-soft);
+  --community-card:var(--vq-studio-panel);
+  --community-lime:var(--vq-studio-lime);
+  --community-border:var(--vq-studio-edge);
+  --lime:var(--vq-studio-lime);
+  --accent:var(--vq-studio-lime);
+  --surface:var(--vq-studio-panel);
+  --muted:var(--vq-studio-soft);
+  --raised:#242e4d;
+}
+html[data-screen] body:not(.native-shell) {
+  background:var(--vq-studio-sky);
+  min-height:100svh;
+  box-sizing:border-box;
+  color:#f5f7ff;
+  font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+body :is(a,button,summary,input,select,textarea):focus-visible {
+  outline:3px solid #b8afff;
+  outline-offset:3px;
+}
+body :is(input,progress) {accent-color:var(--vq-studio-lime)}
+body :is(button,a.button,summary) {touch-action:manipulation}
+body header :is(.brand,.support-brand) img {filter:drop-shadow(0 3px 8px #a68bff44)}
+body :is(.locale-picker label select,.locale-picker select) {
+  border-color:#536184;
+  background-color:#141d35;
+  color:#f4f6ff;
+  border-radius:13px;
+}
+body :is(h1,h2,h3,.brand,.support-brand,.button,button) {overflow-wrap:anywhere}
+html:is(:lang(zh),:lang(ja),:lang(ko)) body main :is(h1,h2,h3) {letter-spacing:normal;line-height:1.32}
+html[data-screen] body :is(.training-hero,.main-actions,.support-resources,.account-card,.reset-card,.intro,.hero)
+  :is(a.button:not(.secondary),.primary:not(:disabled),#send:enabled,#confirm:enabled,#continue-play:enabled,#save-preferences:enabled,a.value-plan-jump),
+body #membership-plans .plan .plan-choice[aria-pressed="true"]:enabled,
+body #purchase-details #checkout-submit:enabled,
+body .mode-options button[aria-pressed="true"]:enabled {
+  color:#142209;
+  border:1px solid #d5ff7d;
+  background:var(--vq-studio-action);
+  border-radius:14px;
+  box-shadow:var(--vq-studio-depth);
+  font-weight:800;
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  :is(a.button,.value-plan-jump,.plan-choice,.primary,#send,#confirm,.community-social,.track-card,.value-card) {
+    transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;
+  }
+  :is(a.button,.value-plan-jump,.plan-choice,.primary,#send,#confirm,.community-social,.track-card,.value-card):not(:disabled):hover {
+    transform:translateY(-2px);
+    border-color:var(--vq-studio-violet);
+  }
+}
+@media (prefers-reduced-motion:no-preference) {
+  :is(a.button,.value-plan-jump,.plan-choice,.primary,#send,#confirm,.community-social):not(:disabled):active {
+    transform:translateY(2px);
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  html[data-screen] {scroll-behavior:auto}
+  :is(.track-card,.community-social,.value-card,.plan-choice,.value-plan-jump,.button) {transition:none}
+}
+
+/* Premium and sign-in. Place the media beside copy only where the full text fits. */
+body[data-i18n-title="pages.plans_001"] .intro,
+body[data-i18n-title="pages.premium_library_001"] .game-card {
+  border:1px solid #8064b6;
+  box-shadow:inset 0 1px #ffe8a31f, 0 14px 40px #09072650;
+}
+body[data-i18n-title="pages.plans_001"] .intro .badge,
+body #membership-plans .plan .badge,
+body .premium-intro .premium-label,
+body .training-hero .eyebrow,
+body .premium-intro .premium-symbol {color:var(--vq-studio-gold)}
+body #membership-plans .plan .badge {background:#ffcc720f}
+body #membership-plans .plan:not(:has(.plan-choice[aria-pressed="true"])),
+body .value-section .value-card {background:var(--vq-studio-surface)}
+body .value-section .value-card {box-shadow:var(--vq-studio-shadow)}
+body .value-comparison > div + div {
+  background:radial-gradient(ellipse at 90% 0,#915ce849,transparent 70%),#221d41;
+}
+body #membership-plans .plan.featured:not(:has(.plan-choice[aria-pressed="true"])) {
+  border-color:#9980c4;
+  background:linear-gradient(145deg,#382956,#1c203c 68%);
+}
+body #membership-plans .plan .plan-saving {color:var(--vq-studio-gold)}
+body .game-card:has(#courses.hidden) {
+  background:radial-gradient(ellipse 75% 320px at top right,#452967,transparent),#161d35;
+}
+.game-card:has(#courses.hidden) .premium-intro::before {
+  content:"";
+  display:block;
+  height:clamp(88px,24vw,168px);
+  border-radius:16px;
+  margin:0 0 16px;
+  background:url("art-premium.webp") center/cover no-repeat;
+}
+body .mode-options button[aria-pressed="false"] {
+  background:#27294a;
+  color:#eeeaff;
+  border-color:#625981;
+}
+body .game-card .access-panel {background:#100f25a6;border-color:#65548f}
+body .game-card .access-panel a:not(.button) {text-underline-offset:4px}
+body .account-card .account-notice {border-left:3px solid var(--vq-studio-violet)}
+body .reset-card, body .security-card, body .account-card {
+  box-shadow:var(--vq-studio-shadow);
+  border-color:#65558f;
+}
+body .reset-card {background:var(--vq-studio-big)}
+body .account-card :is(input[type="email"],input[type="password"],input[type="text"],select),
+body .reset-card :is(input[type="email"],input[type="password"],input[type="text"]) {
+  max-width:100%;
+  min-height:48px;
+  border:1px solid #58698d;
+  background:#0d152c;
+  color:#f4f6ff;
+  font-size:1rem;
+  border-radius:14px;
+}
+@media(max-width:639px) {
+  body:not(.native-shell) .account-card:has(#email):not(:has(#account:not(.hidden):not([hidden])))::before {
+    content:"";
+    display:block;
+    width:108px;
+    height:62px;
+    margin:0 0 16px;
+    background:#292751 url("art-logic.webp") center/cover no-repeat;
+    border:1px solid #ab97fb7a;
+    border-radius:21px;
+    box-shadow:inset 0 1px 0 #ffffff40,0 8px 16px #100a302e;
+  }
+}
+
+/* Journey, practice and support use the same cover shape as the game tiles. */
+body .journey-intro .journey-icon {
+  background:#231433 url("art-streak.webp") center/cover no-repeat;
+  border:1px solid #ffb65b61;
+  border-radius:24px;
+  font-size:0;
+  width:110px;
+  height:78px;
+  margin:12px auto 4px;
+  filter:drop-shadow(0 6px 18px #db663426);
+}
+body .journey-intro h1 {margin-top:6px}
+body .progress-card,body .training-hero .journey,body .progress-panel,
+body .community-card,body .support-card,body .track-card:not(.selected),
+[data-screen="sponsor"] :is(.hero,.card) {
+  background:var(--vq-studio-surface);
+  border:1px solid var(--vq-studio-edge);
+  border-radius:22px;
+  box-shadow:var(--vq-studio-shadow);
+}
+body .progress-card .streak-value,body .training-hero li > span {color:var(--vq-studio-gold)}
+body .training-hero .journey {background:var(--vq-studio-big)}
+body .training-hero .journey::before {
+  content:"";
+  height:clamp(78px,12vw,132px);
+  display:block;
+  border-radius:15px;
+  background:url("art-repair.webp") center 45%/cover no-repeat;
+  margin:0 0 18px;
+}
+body .track-card.selected {border-color:var(--vq-studio-lime)}
+body .track-card .track-symbol {border-radius:14px}
+body .community-hero,body .support-hero {
+  position:relative;
+  margin:20px 0;
+  padding:clamp(18px,4vw,36px);
+  border:1px solid #515688;
+  border-radius:24px;
+  background:var(--vq-studio-big);
+  box-shadow:var(--vq-studio-shadow);
+}
+body .community-hero {--vq-illustration:url("art-mixed.webp")}
+body .support-hero {--vq-illustration:url("art-doors.webp")}
+body :is(.community-hero,.support-hero)::before {
+  content:"";
+  margin:0 0 18px;
+  display:block;
+  height:clamp(88px,30vw,172px);
+  border-radius:15px;
+  background:var(--vq-illustration) center/cover no-repeat;
+}
+body :is(.community-hero,.support-hero) > p:last-child {margin-bottom:0}
+body :is(.community-hero,.support-hero) h1 {font-size:clamp(1.9rem,5vw,2.95rem);line-height:1.14}
+body :is(.community-eyebrow,.support-eyebrow) {
+  color:var(--vq-studio-lime);
+  margin:0;
+  font-weight:800;
+}
+body.community-page header,body .support-header {min-width:0}
+body.community-page main header a,body .support-nav a {
+  display:inline-flex;
+  min-height:44px;
+  align-items:center;
+  text-decoration:none;
+  color:#e1dbff;
+  border-bottom:1px solid #9482e45c;
+}
+body.community-page main header a::before {
+  content:"";
+  width:34px;
+  height:34px;
+  margin-right:12px;
+  background:url("brand-mark-192.png") center/contain no-repeat;
+}
+@media(min-width:740px) {
+  body :is(.community-hero,.support-hero) {padding-right:44%}
+  body :is(.community-hero,.support-hero)::before {
+    position:absolute;
+    inset:0 0 0 auto;
+    width:42%;
+    height:auto;
+    margin:0;
+    border-radius:0 23px 23px 0;
+    background:linear-gradient(90deg,#201e40,transparent 32%),
+               linear-gradient(0deg,#221e41,transparent 20% 80%,#342558),
+               var(--vq-illustration) center / cover no-repeat;
+    pointer-events:none;
+  }
+}
+
+/* Reading pages keep the brand without competing with policy or form text. */
+:is([data-screen="privacy"],[data-screen="about"],[data-screen="account-deletion"],
+    [data-screen="premium-billing-terms"],[data-screen="sponsor"]) {
+  --vq-reading-link:#d5ff82;
+}
+:is([data-screen="privacy"],[data-screen="about"],[data-screen="sponsor"]) body:not(.native-shell) {
+  padding:clamp(18px,4vw,36px);
+  max-width:850px;
+}
+:is([data-screen="privacy"],[data-screen="about"],[data-screen="account-deletion"],
+    [data-screen="premium-billing-terms"],[data-screen="sponsor"]) body a:not(.action,.button,.native-tab) {
+  color:var(--vq-reading-link);
+  text-underline-offset:4px;
+}
+:is([data-screen="privacy"],[data-screen="about"],[data-screen="sponsor"]) p:first-child > a[href="./"],
+[data-screen="sponsor"] body > p > a[href="./"],
+[data-screen="account-deletion"] main > a.brand,
+[data-screen="premium-billing-terms"] main > nav:first-child > a {
+  display:inline-flex;
+  min-height:44px;
+  align-items:center;
+  padding-left:48px;
+  background:url("brand-mark-192.png") left center/37px 37px no-repeat;
+  text-decoration:none;
+  font-size:1.1rem;
+  font-weight:800;
+}
+:is([data-screen="privacy"],[data-screen="about"],[data-screen="account-deletion"],
+    [data-screen="premium-billing-terms"]) main > h1 {
+  font-size:clamp(1.8rem,5vw,2.65rem);
+  margin:24px 0 16px;
+  line-height:1.18;
+  padding-bottom:20px;
+  border-bottom:1px solid var(--vq-studio-edge);
+}
+:is([data-screen="privacy"],[data-screen="about"],[data-screen="premium-billing-terms"]) main > h2 {
+  color:#ded5ff;
+  font-size:clamp(1.13rem,3vw,1.35rem);
+  margin:2rem 0 .65rem;
+}
+:is([data-screen="privacy"],[data-screen="about"],[data-screen="premium-billing-terms"]) main :is(p,li) {
+  color:#d3dbed;
+  overflow-wrap:anywhere;
+}
+[data-screen="account-deletion"] main .card, [data-screen="privacy"] .deletion-request-entry,
+[data-screen="premium-billing-terms"] .notice {background:var(--vq-studio-panel);border-color:#506083}
+[data-screen="offline"] main::before,[data-screen="premium-preview"] .card::before,
+[data-screen^="share-"] main::before {
+  content:"";
+  display:block;
+  height:78px;
+  margin:8px auto 18px;
+  background:url("brand-mark-192.png") center/contain no-repeat;
+}
+[data-screen^="share-"] body {margin:0;display:grid;place-items:center;padding:20px}
+[data-screen^="share-"] main {text-align:center;max-width:560px}
+[data-screen^="share-"] main a,[data-screen="offline"] main > a {
+  display:inline-block;
+  text-decoration:none;
+  border-radius:14px;
+  background:var(--vq-studio-action);
+  padding:14px 24px;
+  color:#112008;
+  font-weight:800;
+  box-shadow:var(--vq-studio-depth);
+}

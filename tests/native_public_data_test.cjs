@@ -40,6 +40,17 @@ function response(value,status=200){return new Response(typeof value==='string'?
  client=data.create({fetchImpl:async url=>response(url.endsWith('manifest.json')?manifest:shard)});
  assert.deepEqual(await (await client.fetch('free-catalog/manifest.json')).json(),manifest);assert.equal(require('node:crypto').createHash('sha256').update(Buffer.from(await (await client.fetch('free-catalog/logic-0000.json')).arrayBuffer())).digest('hex'),pointer.sha256);cases++;
  client=data.create({fetchImpl:async url=>response(url.startsWith('https:')?{...manifest,contains_premium:true}:manifest)});assert.deepEqual(await (await client.fetch('free-catalog/manifest.json')).json(),manifest);cases++;
+ const localTrends={asOf:'2026-12-17',days:7,top:[]};
+ const popular={...localTrends,top:['logic','visual']};
+ assert(!data.allowed('play-trends.json?user=1'));
+ for(const invalid of [{...popular,emails:[]},{...popular,top:['logic','logic']},{...popular,top:['premium']},{...popular,days:30}]){
+  client=data.create({fetchImpl:async url=>response(url.startsWith('https:')?invalid:localTrends)});
+  assert.deepEqual(await (await client.fetch('play-trends.json')).json(),localTrends);cases++;
+ }
+ client=data.create({fetchImpl:async(url,opts)=>{
+  assert.equal(url,'https://playviralquiz.com/play-trends.json');assert.equal(opts.credentials,'omit');return response(popular);
+ }});
+ assert.deepEqual(await (await client.fetch('play-trends.json')).json(),popular);cases++;
  const player=fs.readFileSync(path.join(root,'free-library-player.js'),'utf8');assert.match(player,/await digest\(bytes\)!==pointer\.sha256/);assert.match(player,/!validQuestion\(item\.question\)/);cases++;
  console.log(JSON.stringify({nativePublicDataCases:cases,fixedOrigin:'https://playviralquiz.com',remoteExecutableFiles:0}));
 })().catch(error=>{console.error(error);process.exitCode=1;});

@@ -1,0 +1,89 @@
+/* Game art is decorative. Titles and controls always remain real translated text. */
+.vq-art-logic,#category-list [data-category="logic"]::before{background-image:url(art-logic.webp)}
+.vq-art-trivia,#category-list [data-category="trivia"]::before{background-image:url(art-trivia.webp)}
+.vq-art-visual,#category-list [data-category="visual"]::before{background-image:url(art-visual.webp)}
+.vq-art-featured,#category-list [data-category="featured"]::before{background-image:url(art-featured.webp)}
+.vq-art-ai,#category-list [data-category="ai"]::before{background-image:url(art-ai.webp)}
+.vq-art-mixed,#category-list [data-category="mixed"]::before{background-image:url(art-mixed.webp)}
+.vq-art-christmas{background-image:url(art-christmas.webp)}
+.vq-art-newyear{background-image:url(art-newyear.webp)}
+.vq-pick-art,#category-list .category::before{background-size:cover;background-position:center;background-repeat:no-repeat}
+#category-list .category{padding:10px 10px 16px;min-width:0;min-height:0;overflow:hidden;gap:5px}
+#category-list .category::before{
+ content:"";width:100%;height:auto;aspect-ratio:2/1;
+ box-shadow:inset 0 0 0 1px #ffffff24;border-radius:12px;
+ margin:0 0 7px;border:0;flex-shrink:0
+}
+#category-list .category :is(b,span){margin:0 5px;max-width:calc(100% - 10px);overflow-wrap:anywhere}
+#category-list .category b{font-size:clamp(16px,2.1vw,20px)}
+#app .tile .cover{display:block;aspect-ratio:2/1;border-radius:12px;box-shadow:0 0 0 1px #ffffff15}
+#app.web-lobby-ready .hero-art{padding:0;background:#151937;isolation:isolate}
+#app.web-lobby-ready .hero-art>img{width:100%;height:100%;object-fit:cover;object-position:50% 48%;opacity:1}
+#app.web-lobby-ready .hero-art-shade{
+ background:linear-gradient(90deg,#171e3a,transparent 30%),linear-gradient(0deg,#0b112888,transparent 27%)
+}
+#app.web-lobby-ready .hero-art-tag{left:9%;right:9%;bottom:18px;border-color:#e6c2ff44;background:#100f2eea}
+#app.web-lobby-ready .lobby-support{margin:16px 0 22px}
+#app .vq-local-awards::before,#app .vq-run>span:first-child::before{
+ content:"";display:inline-block;flex:none;width:34px;height:34px;
+ border-radius:50%;background:#173359 url(art-trophy.webp) center/cover no-repeat;
+ box-shadow:0 0 0 1px #ffffff42;vertical-align:middle
+}
+#app .vq-run>span:first-child::before{grid-area:1/1/3/2;align-self:center;margin-right:9px;background-image:url(art-streak.webp)}
+#app .vq-local-awards:has(.vq-local-medal)::before{width:39px;height:39px}
+@media(max-width:700px){
+ /* The illustration shares the heading row and never covers the controls. */
+ #app.web-lobby-ready .hero-art{
+   position:absolute;inset:0 0 auto auto;width:46%;height:clamp(118px,34vw,158px);
+   min-height:0;pointer-events:none;
+   mask-image:linear-gradient(to right,transparent,#000 29%),linear-gradient(to top,transparent,#000 23%);
+   mask-composite:intersect;
+   -webkit-mask-image:linear-gradient(to right,transparent,#000 29%),linear-gradient(to top,transparent,#000 23%);
+   -webkit-mask-composite:source-in;
+ }
+ #app.web-lobby-ready .hero-art>img{object-position:50% 50%}
+ #app.web-lobby-ready :is(.hero-art-shade,.hero-art-tag){display:none}
+ #category-list .category{padding:7px 7px 13px}
+ #category-list .category::before{border-radius:9px}
+}
+@media(max-width:390px){
+ #app .vq-run>span:first-child::before{width:27px;height:27px;margin-right:6px}
+ #category-list .category :is(b,span){margin-inline:2px;max-width:calc(100% - 4px)}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ #app .tile .cover,#category-list .category::before{transition:filter .16s ease}
+ #app .tile:hover .cover,#category-list .category:hover::before{filter:brightness(1.12)}
+}
+
+/* Use one inset for the game shelf, free library and native game groups. */
+#app :is(.challenge-section,.native-game-category,.native-featured-games) .tile,
+#category-list .category {
+ background:linear-gradient(155deg,#202c48,#171f36 72%);
+ border:1px solid #394764;
+ box-shadow:inset 0 1px #ffffff0b,0 4px 10px #040b1b30;
+}
+#app .challenge-section .tile>.cover,#category-list .category::before {
+ box-shadow:0 1px 0 #ffffff25,0 4px 8px #0002;
+}
+#category-list .category span,#app .challenge-section .tile .tile-subtitle {color:#c5d2e9}
+#app .challenge-section .tile .tile-meta {margin-top:auto;padding-top:9px}
+#app .challenge-section .tile:focus-visible,#category-list .category:focus-visible {
+ outline:3px solid #caff59;outline-offset:3px;
+}
+@media (hover:hover) {
+ #app .challenge-section .tile:hover,#category-list .category:enabled:hover {
+   border-color:#b099ff;background:linear-gradient(155deg,#302d59,#1a233e);
+ }
+}
+
+/* Reuse the lobby cube as a visual anchor on the library. */
+body:not(.native-shell) #lobby .lobby-art {
+  inset:0 0 0 auto;
+  width:37%;
+  height:100%;
+  transform:none;
+  background:url(art-hero.webp) center / cover no-repeat;
+  -webkit-mask-image:radial-gradient(ellipse closest-side,#000 50%,transparent);
+  mask-image:radial-gradient(ellipse closest-side,#000 50%,transparent);
+}
+#lobby .lobby-art i { display:none; }

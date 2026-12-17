@@ -1,0 +1,139 @@
+/* Keep focus and feedback on the puzzle, including on narrow WebViews. */
+:is(#app .game-panel, #quiz, #question-panel, #courses, #training-workspace, #app .vh-round) {
+  --cue-line: #425374;
+  --cue-text: #f4f6ff;
+  --cue-answer: #1a2540;
+}
+:is(#app .game-panel > h2, #quiz #question, #question-panel #question, #courses #question > h3,
+     #training-workspace .training-question, #app .vh-heading) {
+  line-height: 1.38;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+  color: #f4f6ff;
+}
+:is(#app .game-panel, #quiz) .bar > i, #app .s-fill {
+  background: linear-gradient(90deg, #a68bff, #a3deb5 59%, #caff59);
+}
+#question-progress, #app .vh-meter { accent-color: #caff59; }
+:is(#quiz #timer, #app .quiz-countdown, #courses #question > .muted, #question-position) {
+  font-variant-numeric: tabular-nums;
+}
+:is(#app .game-panel .answers:not(.visual), #quiz #choices:not(.visual-choices), #question-panel #options,
+    #training-workspace .answers, #app .s-options, #app .vh-choices)
+  > button:not(.grid-option):not(:disabled), #courses #question > button.option:enabled {
+  color: var(--cue-text, #f4f6ff);
+  background: linear-gradient(120deg, #ffffff06, transparent), var(--cue-answer, #1a2540);
+  border: 1px solid var(--cue-line, #425374);
+  box-shadow: inset 0 1px #ffffff0a, 0 3px #080d1a;
+  min-height: 48px;
+  overflow-wrap: anywhere;
+  border-radius: 15px;
+}
+:is(#app .game-panel .answers, #quiz #choices, #question-panel #options, #training-workspace .answers,
+    #app .s-options, #app .vh-choices) > button:disabled:is(.correct,.vh-good,.s-right) {
+  color: #cbffe7 !important;
+  background: #123e37 !important;
+  border-color: #65edb4 !important;
+  box-shadow: inset 0 0 0 1px #65edb4;
+  opacity: 1;
+}
+:is(#app .game-panel .answers, #quiz #choices, #question-panel #options, #training-workspace .answers,
+    #app .s-options, #app .vh-choices) > button:disabled:is(.wrong,.incorrect,.vh-miss,.s-wrong) {
+  color: #ffe5ed !important;
+  background: #502238 !important;
+  border-color: #ff90ac !important;
+  border-style: dashed;
+  opacity: 1;
+}
+#app .game-panel .answers:not(.visual) button.correct::before {content: '✓';color: #123e37;background: #87ffcd}
+#app .game-panel .answers:not(.visual) button.wrong::before {content: '×';color: #502238;background: #ffadc0}
+:is(#quiz #feedback, #question-panel #answer-state, #app .game-panel .answers + [role=status],
+    #courses #feedback > p:not(.muted), #training-workspace .feedback, #app .vh-reason):not(:empty) {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background-color: #a68bff16;
+  border-inline-start: 3px solid #a68bff;
+  color: #eef2ff;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+#courses #feedback > p[data-vq-cue=right] {border-color: #65edb4; background: #123e37; color: #cbffe7}
+#courses #feedback > p[data-vq-cue=miss] {border-color: #ff90ac; background: #502238; color: #ffe5ed}
+#result .result-emblem {
+  background: #221d45 url("art-trophy.webp") center / cover no-repeat;
+  border-color: #ffcf7270;
+  color: transparent;
+  box-shadow: 0 8px 35px #ffcf7226;
+}
+:is(#new-reward, #app .result-achievement, #round-score, #courses #progress h2, #app .vh-final) {
+  border: 1px solid #ffcf7252;
+  border-radius: 16px;
+  padding: 14px 16px;
+  background: linear-gradient(105deg,#372951,#28223e 62%,#342d36);
+  color: #ffdc98;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+#new-reward:not([hidden])::before {
+  content: '';
+  display: block;
+  margin: 0 auto 12px;
+  width: min(148px, 100%);
+  aspect-ratio: 2/1;
+  background: url("art-streak.webp") center / cover no-repeat;
+  border-radius: 14px;
+}
+body main button.vq-cues.secondary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin: 8px 0 8px auto;
+  padding: 8px 12px;
+  min-height: 44px;
+  width: fit-content;
+  max-width: 100%;
+  font-size: 14px;
+  line-height: 1.35;
+  font-weight: 600;
+  color: #d8e1fa;
+  border-radius: 18px;
+  border: 1px solid transparent;
+  background: #171f36;
+  box-shadow: none;
+}
+body main button.vq-cues.secondary::after {
+  content: '';
+  width: 30px;
+  height: 18px;
+  border-radius: 18px;
+  background: radial-gradient(circle at 9px center,#fff 5px,transparent 6px),#596483;
+}
+body main button.vq-cues.secondary[aria-pressed=true]::after {
+  background: radial-gradient(circle at 21px center,#142019 5px,transparent 6px),#caff59;
+}
+body main button.vq-cues.secondary:focus-visible {outline: 3px solid #caff59;outline-offset: 2px}
+@media (hover:hover) {
+  :is(#quiz #choices, #app .game-panel .answers, #courses #question, #training-workspace .answers,
+      #question-panel #options, #app .vh-choices) > button:enabled:hover {outline: 2px solid #a68bff; outline-offset: 1px}
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes vq-answer-light {
+    from {box-shadow: inset 0 0 0 2px currentColor,0 0 18px #a68bff42}
+  }
+  @keyframes vq-award-in {
+    from {opacity: .6; transform: translateY(6px) scale(.98)}
+    65% {transform: translateY(-1px) scale(1.01)}
+    to {opacity: 1;transform: none}
+  }
+  :is(#quiz #choices, #app .game-panel .answers, #question-panel #options, #training-workspace .answers, #app .vh-choices, #app .s-options)
+    > button:disabled:is(.correct,.wrong,.incorrect,.vh-good,.vh-miss,.s-right,.s-wrong) {animation: vq-answer-light .38s ease-out}
+  :is(#new-reward, #result .result-emblem, #round-score, #app .result-achievement, #courses #progress h2,
+      #training-workspace .learning-summary, #app .vh-final, #app .result-panel #result-score) {
+    animation: vq-award-in .42s ease-out;
+  }
+}
+@media (forced-colors:active) {
+  body main button.vq-cues.secondary::after {content: '○';height: auto}
+  body main button.vq-cues.secondary[aria-pressed=true]::after {content: '●'}
+}

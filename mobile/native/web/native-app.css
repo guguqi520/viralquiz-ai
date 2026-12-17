@@ -3,8 +3,8 @@
 html{color-scheme:dark;overscroll-behavior-y:none;scroll-padding-top:24px}body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);-webkit-tap-highlight-color:transparent}button,a,input,select{touch-action:manipulation}input,select,textarea{font-size:16px}button,.action{min-height:48px}.native-page{max-width:920px;margin:auto;padding:24px max(20px,env(safe-area-inset-right)) 40px max(20px,env(safe-area-inset-left));font:16px/1.65 system-ui,sans-serif;color:#f4f7ff}.native-page h1{font-size:clamp(30px,7vw,46px);line-height:1.2;text-wrap:balance}.native-page a{color:#c6ff6b}.native-page .native-nav,.native-actions{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.native-nav{justify-content:space-between}.native-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:16px;margin:25px 0}.native-card{padding:24px;border:1px solid #35425d;border-radius:24px;background:#121c2e;min-width:0}.native-card h2{margin-top:0;font-size:24px;line-height:1.3;overflow-wrap:anywhere}.native-price{font-size:30px;font-weight:800;line-height:1.3;margin:18px 0 4px;overflow-wrap:anywhere}.native-period,.native-muted{color:#bac7db}.native-card button,.native-action{display:inline-flex;justify-content:center;align-items:center;min-height:52px;width:100%;padding:12px 18px;margin-top:15px;border:0;border-radius:14px;background:#c6ff6b;color:#142315;font:700 16px/1.4 system-ui;cursor:pointer;white-space:normal}.native-card button:disabled{opacity:.5;cursor:not-allowed}.native-secondary{background:#253451;color:#f4f7ff}.native-notice{border:1px solid #475670;border-radius:14px;padding:16px;background:#182438;overflow-wrap:anywhere}.native-offline{position:sticky;top:0;z-index:1000;margin:0;padding:12px 18px;background:#624811;color:#fff;font:14px/1.5 system-ui}.native-offline[hidden]{display:none!important}.native-page footer{display:flex;gap:18px;flex-wrap:wrap;margin-top:36px;padding-top:24px;border-top:1px solid #33425b}.native-account-tools{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-top:18px}.native-password-panel[hidden]{display:none!important}.native-password-toggle{background:transparent!important;color:#c6ff6b!important;font-size:14px!important;border-color:#43536c!important}.native-password-panel input{margin:10px 0}.native-password-panel p{font-size:14px;color:#bac7db}.native-page :focus-visible{outline:3px solid #c6ff6b;outline-offset:4px}body{background-color:#090e1a}.money-card,#install-app,button[onclick="downloadCard()"]{display:none!important}@media(max-width:380px){.native-page{padding-left:16px;padding-right:16px}.native-card{padding:19px}.native-nav{align-items:flex-start}.native-price{font-size:27px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 
 /* Shared Android and iOS app shell. The website never receives this class. */
-html{background:#0c1020}
-body.native-shell{margin:0;padding:0;background:#0c1020;color:#f4f7ff;font:16px/1.5 system-ui,sans-serif;min-height:100dvh}
+html{background:var(--vq-studio-bg,#0b1020);scroll-padding-top:max(24px,env(safe-area-inset-top))}
+body.native-shell{margin:0;padding:0;background:radial-gradient(ellipse 65% 420px at 96% -40px,#664bc135,transparent),radial-gradient(ellipse 60% 370px at 0 0,#284f8930,transparent),var(--vq-studio-bg,#0b1020);color:#f4f7ff;font:16px/1.5 system-ui,sans-serif;min-height:100dvh}
 .native-shell *{box-sizing:border-box}
 .native-shell>main{width:100%;max-width:680px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(calc(94px + env(safe-area-inset-bottom)),calc(var(--native-tabbar-height,0px) + 20px)) max(18px,env(safe-area-inset-left))}
 .native-shell button,.native-shell .action,.native-shell summary{min-height:48px;touch-action:manipulation}
@@ -25,17 +25,17 @@ body.native-shell{margin:0;padding:0;background:#0c1020;color:#f4f7ff;font:16px/
 .native-shell .native-shell-back{display:grid;place-items:center;flex:0 0 44px;width:44px;min-height:44px;padding:10px;margin:0;background:transparent;color:#e2e8f3;border:1px solid #35425d;border-radius:12px}
 .native-shell-back svg,.native-tabbar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .native-shell[data-native-page="home"][data-native-screen="home"] .native-shell-back{display:none}
-.native-tabbar{position:fixed;z-index:80;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;border-top:1px solid #2b364e;background:#11192b;padding:7px max(14px,env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));box-shadow:0 -8px 24px #05091655}
-.native-tabbar>a{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;min-width:0;min-height:55px;max-width:190px;width:100%;justify-self:center;padding:5px 8px;color:#9cacc4;text-decoration:none;font-size:12px;font-weight:650;line-height:1.2;text-align:center;border-radius:14px;overflow-wrap:anywhere}
+.native-tabbar{position:fixed;z-index:80;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;border-top:1px solid #2b364e;background:linear-gradient(#151d34,#0e1529);padding:7px max(14px,env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));box-shadow:0 -8px 24px #05091655}
+.native-tabbar>a{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;min-width:0;min-height:55px;max-width:190px;width:100%;justify-self:center;padding:5px 8px;color:#bac6df;text-decoration:none;font-size:12px;font-weight:650;line-height:1.2;text-align:center;border-radius:14px;overflow-wrap:anywhere}
 .native-tabbar>a>span{min-width:0;max-width:100%;text-wrap:balance;word-break:normal}
-.native-tabbar>a[aria-current="page"]{background:#c6ff6b12;color:#c6ff6b}
+.native-tabbar>a[aria-current="page"]{background:linear-gradient(#caff591e,#caff590b);color:var(--vq-studio-lime,#caff59);box-shadow:inset 0 1px 0 #caff5957}
 .native-shell[data-native-screen="game"] .native-tabbar,.native-shell.native-keyboard .native-tabbar{display:none}
 .native-shell[data-native-screen="game"]>main{padding-bottom:max(20px,env(safe-area-inset-bottom))}
 /* Every native selection control shares the app surface, including preferences and support. */
 .native-shell select,.native-shell select option{color-scheme:dark;background-color:#121c2e;color:#f4f7ff}
 .native-shell select{font-size:.9375rem;min-height:48px}
 .native-shell dialog{color-scheme:dark;background:#121c2e;color:#f4f7ff;border-color:#35425d}
-.native-shell dialog::backdrop{background:#060b18ba}
+.native-shell dialog::backdrop{background:#050919db}
 .native-shell .native-offline{font-size:13px;padding-top:max(10px,env(safe-area-inset-top));line-height:1.45}
 
 /* A compact illustrated daily card, six visual game choices, then more games. */
@@ -50,7 +50,7 @@ body.native-shell{margin:0;padding:0;background:#0c1020;color:#f4f7ff;font:16px/
 .native-shell[data-native-page="home"] .lobby-hero .hero-facts,.native-shell[data-native-page="home"] .lobby-hero .hero-description,.native-shell[data-native-page="home"] .lobby-hero .eyebrow{display:none}
 .native-shell .native-daily-note{margin:10px 0 0;max-width:22ch;color:#c4d1dc;font-size:13px;line-height:1.5}
 .native-shell[data-native-page="home"] .hero-actions{display:block;margin:0;padding:0 20px 20px}
-.native-shell[data-native-page="home"] .hero-actions button{width:100%;min-height:52px;margin:0;font-size:16px;padding:14px 18px;background:#c6ff6b;color:#12240f;border-radius:14px}
+.native-shell[data-native-page="home"] .hero-actions button{width:100%;min-height:52px;margin:0;font-size:16px;padding:14px clamp(10px,4vw,18px);text-wrap:balance;background:linear-gradient(#daff84,var(--vq-studio-lime,#caff59));color:#12240f;border-radius:14px}
 .native-shell .native-quick-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 14px}
 .native-shell .native-quick-actions>button,.native-shell .native-quick-actions>a{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin:0;padding:12px 10px;border:1px solid #35425d;border-radius:14px;background:#171f33;color:#e0e7f3;text-decoration:none;text-align:center;font-size:14px;line-height:1.4;font-weight:650;white-space:normal}
 .native-shell[data-native-page="home"] .challenge-hub{margin:0 0 14px}
@@ -65,7 +65,7 @@ body.native-shell{margin:0;padding:0;background:#0c1020;color:#f4f7ff;font:16px/
 .native-shell .native-featured-games [data-native-game="trivia"] .cover>rect:first-child{fill:#163b4d}
 .native-shell .native-featured-games [data-native-game="visual"] .cover>rect:first-child{fill:#243252}
 .native-shell .native-featured-games [data-native-game="memory"] .cover>rect:first-child{fill:#342d49}
-.native-shell .native-game-group,.native-shell .native-settings-group{margin:0 0 10px;border:1px solid #303f59;border-radius:16px;background:#141e31;overflow:hidden}
+.native-shell .native-game-group,.native-shell .native-settings-group{margin:0 0 10px;border:1px solid #303f59;border-radius:16px;background:var(--vq-studio-panel,#171f36);overflow:hidden}
 .native-shell .native-game-group>summary,.native-shell .native-settings-group>summary{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:58px;padding:16px;font-size:16px;font-weight:650;line-height:1.45;cursor:pointer;list-style:none}
 .native-shell summary::-webkit-details-marker{display:none}
 .native-shell .native-game-group>summary::after,.native-shell .native-settings-group>summary::after{content:'+';flex:none;font-size:22px;font-weight:400;line-height:1;color:#b7c7dc}
@@ -131,24 +131,24 @@ body.native-shell{margin:0;padding:0;background:#0c1020;color:#f4f7ff;font:16px/
 .native-shell .training-notes article p{font-size:14px;line-height:1.6}
 
 /* Verified membership changes the app's presentation, never its content permissions. */
-body.native-shell.native-member{background:radial-gradient(ellipse at 80% 0,#1c303b 0,transparent 360px),#0c1020}
+body.native-shell.native-member{background:radial-gradient(ellipse 75% 410px at 78% 0,#6739ae45,transparent),var(--vq-studio-bg,#0b1020)}
 .native-shell #native-member-status{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;min-height:38px;margin:-6px 0 18px;padding:8px 12px;border:1px solid #34455c;border-radius:12px;background:#152135;color:#bdcadd;font-size:12px;line-height:1.4}
 .native-shell .native-member-badge{display:inline-flex;align-items:center;gap:7px;min-width:0;font-weight:700;overflow-wrap:anywhere}
 .native-shell .native-member-badge svg{width:16px;height:16px;flex:0 0 16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
-.native-shell .native-member-status-detail{flex:none;font-size:11px;font-weight:650;color:#c5dbad}
-.native-shell.native-member #native-member-status{border-color:#53694a;background:linear-gradient(110deg,#263c32,#1c2c38);color:#d6ffb1}
+.native-shell .native-member-status-detail{flex:none;font-size:11px;font-weight:650;color:#e2dafb}
+.native-shell.native-member #native-member-status{border-color:#78668b;background:linear-gradient(110deg,#393352,#211d42);color:var(--vq-studio-gold,#ffcf72)}
 .native-shell .native-member-retry{flex:none;min-height:44px;max-width:42%;margin:-4px -6px -4px 0;padding:8px 10px;border:1px solid #526580;border-radius:9px;background:#25344c;color:#f4f7ff;font:650 12px/1.4 system-ui;white-space:normal}
 .native-shell[data-native-member="checking"] .native-member-badge svg,.native-shell[data-native-member="unavailable"] .native-member-badge svg{display:none}
 .native-shell[data-native-screen="game"] #native-member-status{display:none}
-.native-shell.native-member .native-tabbar{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;border-top-color:#3d504a}
+.native-shell.native-member .native-tabbar{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;border-top-color:#4b4463}
 .native-shell.native-member .native-tabbar>a{padding-left:3px;padding-right:3px}
-.native-shell.native-member .native-tabbar>a[aria-current="page"]{background:#c6ff6b19}
+.native-shell .native-tabbar>a[data-native-tab="premium"][aria-current="page"]{background:linear-gradient(#ffcf7228,#ffcf7208);color:var(--vq-studio-gold,#ffcf72);box-shadow:inset 0 1px 0 #ffcf7270}
 
-.native-shell #native-member-hub{position:relative;isolation:isolate;display:flex;flex-direction:column;min-width:0;height:auto;margin:0 0 22px;padding:0;border:1px solid #516452;border-radius:22px;background:linear-gradient(145deg,#253b37,#17253b 62%);box-shadow:0 12px 30px #05091630}
+.native-shell #native-member-hub{position:relative;isolation:isolate;display:flex;flex-direction:column;min-width:0;height:auto;margin:0 0 22px;padding:0;border:1px solid #745e8d;border-radius:22px;background:radial-gradient(ellipse at 94% 0,#ffcf721c,transparent 44%),linear-gradient(145deg,#382956,#1a2039 74%);box-shadow:0 12px 30px #05091630}
 .native-shell .native-member-intro{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;flex:none;min-width:0;gap:12px;padding:16px 16px 12px}
 .native-shell .native-member-intro>div{min-width:0}
-.native-shell #native-member-heading{margin:0;color:#f0ffe6;font-size:clamp(22px,6.1vw,27px);font-weight:750;line-height:1.4;letter-spacing:-.025em;overflow-wrap:anywhere;text-wrap:pretty}
-.native-shell .native-member-intro p{margin:5px 0 0;color:#c1d4cf;font-size:12px;line-height:1.5}
+.native-shell #native-member-heading{margin:0;color:#fff8ea;font-size:clamp(22px,6.1vw,27px);font-weight:750;line-height:1.4;letter-spacing:-.025em;overflow-wrap:anywhere;text-wrap:pretty}
+.native-shell .native-member-intro p{margin:5px 0 0;color:#d6d1eb;font-size:12px;line-height:1.5}
 .native-shell .native-member-intro>img{display:block;width:44px;height:44px;filter:drop-shadow(0 8px 16px #040c1433)}
 .native-shell .native-member-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));align-items:stretch;flex:none;min-width:0;gap:10px;padding:0 12px 12px}
 .native-shell .native-member-action{position:relative;isolation:isolate;display:flex;flex-direction:column;min-width:0;min-height:0;height:auto;margin:0;border:1px solid #4d6268;border-radius:16px;background:#152637;color:#f5f9ff;text-decoration:none;overflow:hidden;box-shadow:0 4px 14px #080f1a2b}
@@ -182,8 +182,8 @@ body.native-shell.native-member{background:radial-gradient(ellipse at 80% 0,#1c3
 .native-shell.native-member[data-native-page="home"] .hero-actions button{min-height:46px;padding:11px 16px;border:1px solid #566881;background:#23344b;color:#edf4ff;font-size:14px}
 .native-shell.native-member #ios-skill-discovery{display:none}
 
-.native-shell #native-account-member-actions{margin:0 0 16px;padding:16px;border:1px solid #516452;border-radius:18px;background:linear-gradient(135deg,#263b33,#192b40)}
-.native-shell #native-account-member-heading{margin:0 0 12px;color:#e2f9d3;font-size:16px;font-weight:750;line-height:1.4}
+.native-shell #native-account-member-actions{margin:0 0 16px;padding:16px;border:1px solid #745e8d;border-radius:18px;background:linear-gradient(135deg,#352955,#192340)}
+.native-shell #native-account-member-heading{margin:0 0 12px;color:var(--vq-studio-gold,#ffcf72);font-size:16px;font-weight:750;line-height:1.4}
 .native-shell .native-account-member-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .native-shell .native-account-member-links>.action{display:flex;align-items:center;justify-content:center;min-width:0;min-height:64px;width:100%;margin:0;padding:12px 10px;border:1px solid #c6ff6b66;border-radius:12px;background:#c6ff6b;color:#162813;font-size:14px;font-weight:750;line-height:1.4;text-align:center;overflow-wrap:anywhere}
 .native-shell .native-account-member-links>.native-account-member-training{border-color:#baa4f070;background:#51466c;color:#f1eaff}
@@ -242,3 +242,44 @@ body.native-shell.native-member{background:radial-gradient(ellipse at 80% 0,#1c3
 .native-shell .native-member-action-art>.cover{grid-area:art;display:block;width:100%;height:100%;min-width:0;object-fit:contain}
 
 .native-shell .native-premium-cover{grid-area:art;display:flex;align-items:center;justify-content:center;width:100%;height:100%}.native-shell .native-premium-cover>.cover{display:block;width:100%;height:100%}
+
+/* The measured tab height accounts for wrapped labels and the bottom inset. */
+.native-shell .native-nav > .brand {
+  display:inline-flex; align-items:center; gap:8px; min-height:44px;
+  overflow-wrap:anywhere;
+}
+.native-shell .native-nav > .brand em { color:var(--vq-studio-lime,#caff59); font-style:normal; }
+.native-shell .native-shell-back, .native-shell .native-shell-header .locale-picker select {
+  border-color:#424e70; background-color:var(--vq-studio-panel,#171f36);
+}
+.native-shell .native-shell-back:active, .native-shell .native-tabbar > a:active {
+  box-shadow:inset 0 0 0 1px #b8acff78; background-color:#2b2f51;
+}
+.native-shell .native-tabbar a[aria-current="page"] svg {
+  stroke-width:2.2; filter:drop-shadow(0 2px 5px #b1ff4b35);
+}
+.native-shell .native-settings-group[open], .native-shell .native-game-group[open] {
+  border-color:#7669a5;
+}
+.native-shell :is(.native-settings-group,.native-game-group)[open] > summary::after {
+  color:var(--vq-studio-violet,#a68bff);
+}
+.native-shell[data-native-page="account"] :is(#send,#confirm,#continue-play):not(:disabled),
+.native-shell:not(.native-member)[data-native-page="home"] .hero-actions button:not(:disabled) {
+  background:linear-gradient(#daff84,var(--vq-studio-lime,#caff59));
+  color:#12240f; border-color:#dcff90; box-shadow:0 3px 0 #7b9d35,0 6px 16px #caff5912;
+}
+.native-shell[data-native-page="account"] .native-settings-group summary { overflow-wrap:anywhere; }
+.native-shell .native-page:not(.native-plans-page) { overflow-wrap:anywhere; }
+.native-shell .native-page:not(.native-plans-page) h1 { color:var(--vq-studio-gold,#ffcf72); }
+.native-shell .native-page:not(.native-plans-page) footer a {
+  display:inline-flex; align-items:center; min-height:44px;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .native-shell .native-tabbar a svg, .native-shell .native-shell-back svg {
+    transition:transform .14s ease-out;
+  }
+  .native-shell .native-tabbar a:active svg, .native-shell .native-shell-back:active svg {
+    transform:scale(.9);
+  }
+}

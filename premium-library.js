@@ -244,6 +244,9 @@ async function loadQuestion(){
 function showNext(correct,timedOut=false){
  if(resultShown||!roundActive)return;
  resultShown=true;
+ if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+   window.dispatchEvent(new CustomEvent('vq:round-cue', {detail: correct && !timedOut ? 'right' : 'miss'}));
+ }
  if(typeof VQPlayer!=="undefined")VQPlayer.answer(correct,timedOut);
  stop();paintMode();el("question").querySelectorAll("button.option").forEach(b=>b.disabled=true);
  const feedback=el("feedback");

@@ -294,6 +294,7 @@ function advance(){
  if(n<round.length){startQuestion();return;}
  if(typeof VQPlayer!=="undefined")VQPlayer.end(true);
  show("quiz",false);show("result",true);renderResult();
+ window.VQPlayPicks?.complete(category,byId("result"));
  byId("score").focus?.();
 }
 function renderResult(){
