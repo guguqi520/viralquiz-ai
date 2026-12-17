@@ -132,6 +132,13 @@
 
  const localeExtras=root.VQNewLocales||(typeof module!=="undefined"&&module.exports?require("./i18n-new-locales.js"):null);
  catalog=localeExtras?.extend("community",catalog)||catalog;
+  // Match the localized document title without renaming the actual social profiles.
+  const current = root.VQLocale?.get?.();
+  const name = root.VQLocale?.appName?.();
+  if (name && catalog[current]) {
+    const page = catalog[current];
+    catalog = {...catalog, [current]: {...page, title: page.title.replace('ViralQuiz', name)}};
+  }
   for (const copy of Object.values(catalog)) Object.freeze(copy);
   root.VQCommunityCopy = Object.freeze(catalog);
   if (typeof module !== 'undefined' && module.exports) module.exports = catalog;

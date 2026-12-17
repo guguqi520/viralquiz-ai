@@ -20,6 +20,8 @@ on:
   pull_request:
     paths:
       - 'app-names.json'
+      - 'community-copy.js'
+      - 'holiday-challenges.*'
       - 'mobile/**'
       - 'tests/test_android_release_config.py'
       - 'tests/test_android_build_workflows.py'
@@ -29,6 +31,8 @@ on:
     branches: [main]
     paths:
       - 'app-names.json'
+      - 'community-copy.js'
+      - 'holiday-challenges.*'
       - 'mobile/**'
       - 'tests/test_android_release_config.py'
       - 'tests/test_android_build_workflows.py'
