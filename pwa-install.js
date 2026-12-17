@@ -66,26 +66,78 @@
     "비공개 의견 보내기"
   ]
 });
+ // Support is always optional. These messages describe a small project, not
+ // unverifiable popularity or revenue. No donation or ad setting is changed.
+ const supportCopy=Object.freeze({
+  "en":["Help our little quiz site grow","ViralQuiz is a small project for curious minds. If you enjoy playing, tell a friend, follow us, or let us know how to make it better. Every little bit of support matters.","Small site. Help us grow ♥","Follow & share"],
+  "zh-CN":["小小的网站，也有大大的梦想","ViralQuiz 是一个为好奇心而生的小项目。如果你玩得开心，欢迎推荐给朋友、关注我们，或告诉我们哪里可以做得更好。每一份支持都很珍贵。","小网站，期待你的支持 ♥","关注与分享"],
+  "zh-TW":["小小的網站，也有大大的夢想","ViralQuiz 是一個為好奇心而生的小專案。如果你玩得開心，歡迎推薦給朋友、追蹤我們，或告訴我們哪裡可以做得更好。每一份支持都很珍貴。","小網站，期待你的支持 ♥","追蹤與分享"],
+  "es":["Ayuda a crecer a nuestra pequeña web","ViralQuiz es un pequeño proyecto para mentes curiosas. Si te diviertes, recomiéndalo a un amigo, síguenos o cuéntanos cómo mejorar. Todo apoyo cuenta.","Ayúdanos a crecer ♥","Seguir y compartir"],
+  "pt-BR":["Ajude nosso pequeno site a crescer","ViralQuiz é um pequeno projeto para mentes curiosas. Se você gosta de jogar, recomende a um amigo, siga-nos ou conte como podemos melhorar. Todo apoio importa.","Ajude-nos a crescer ♥","Seguir e compartilhar"],
+  "ja":["小さなクイズサイトを応援してください","ViralQuiz は好奇心を楽しむ小さなプロジェクトです。楽しんでいただけたら、友達への紹介やフォロー、改善のご意見で応援してください。皆さんの応援が力になります。","応援していただけるとうれしいです ♥","フォロー・シェア"],
+  "de":["Hilf unserer kleinen Quizseite zu wachsen","ViralQuiz ist ein kleines Projekt für neugierige Köpfe. Wenn es dir Spaß macht, empfiehl uns weiter, folge uns oder sag uns, was wir verbessern können. Jede Unterstützung zählt.","Hilf uns zu wachsen ♥","Folgen und teilen"],
+  "fr":["Aidez notre petit site de quiz à grandir","ViralQuiz est un petit projet pour les esprits curieux. Si vous aimez jouer, parlez-en à un ami, suivez-nous ou dites-nous comment nous améliorer. Chaque soutien compte.","Aidez-nous à grandir ♥","Suivre et partager"],
+  "id":["Bantu situs kuis kecil kami berkembang","ViralQuiz adalah proyek kecil untuk orang yang ingin tahu. Jika Anda senang bermain, rekomendasikan kepada teman, ikuti kami, atau beri saran perbaikan. Setiap dukungan berarti.","Bantu kami berkembang ♥","Ikuti dan bagikan"],
+  "ko":["작은 퀴즈 사이트의 성장을 응원해 주세요","ViralQuiz는 호기심 많은 사람들을 위한 작은 프로젝트입니다. 즐겁게 플레이하셨다면 친구에게 소개하거나 팔로우하고 개선 의견을 알려 주세요. 작은 응원도 큰 힘이 됩니다.","작은 사이트를 응원해 주세요 ♥","팔로우 및 공유"]
+ });
+ // This enhancement is web-only: native bundles exclude pwa-install.js.
+ function arrangeLobby(hero,section,win,doc,shortSupport){
+  const app=hero.parentElement;
+  app.classList.add("web-lobby-ready");
+  const quick=app.querySelector(".lobby-support"),journey=app.querySelector(".daily-journey-link"),records=app.querySelector(".session-strip"),games=app.querySelector("#games"),lab=app.querySelector("#puzzle-lab");
+  // Physical DOM order follows the reading and keyboard navigation order.
+  if(quick)hero.after(quick);
+  if(journey)(quick||hero).after(journey);
+  if(records)(journey||quick||hero).after(records);
+  if(games&&lab)games.after(lab);
+  (lab||games||records||journey||quick||hero).after(section);
+  const art=hero.querySelector(".hero-art");
+  const cover=win.VQCoverArt?.markup;
+  if(art&&cover){
+   const original=art.querySelector(".cover, img");
+   if(original)original.remove();
+   const shade=art.querySelector(".hero-art-shade");
+   if(shade)shade.remove();
+   const visual=doc.createElement("div");visual.className="web-hero-visual";
+   // Reuse ViralQuiz's own themed artwork, never copied competitor graphics.
+   for(const key of ["rules","featured","visual-arcade"]){
+    const card=doc.createElement("div");card.className="web-hero-preview web-hero-preview-"+key;
+    card.innerHTML=cover(key);visual.append(card);
+   }
+   art.prepend(visual);
+  }
+  const heroCopy=hero.querySelector(".hero-copy");
+  if(heroCopy){
+   const link=doc.createElement("a");link.className="web-hero-support";link.href="#vq-store-launch";link.textContent=shortSupport;heroCopy.append(link);
+  }
+ }
  function mountStoreLaunch(win,doc){
   if(typeof doc.querySelector!=="function"||typeof doc.createElement!=="function")return;
   const hero=doc.querySelector("#app .lobby-hero");
   if(!hero||doc.getElementById("vq-store-launch"))return;
   const locale=win.VQLocale?.get?.()||"en";
   const [title,body,action,feedback]=Object.prototype.hasOwnProperty.call(launchCopy,locale)?launchCopy[locale]:launchCopy.en;
+  const [supportTitle,supportBody,shortSupport,follow]=Object.prototype.hasOwnProperty.call(supportCopy,locale)?supportCopy[locale]:supportCopy.en;
   const section=doc.createElement("section");section.id="vq-store-launch";section.className="vq-store-launch";section.setAttribute("aria-labelledby","vq-store-launch-title");
   const copy=doc.createElement("div");copy.className="vq-store-launch-copy";
-  const heading=doc.createElement("h2");heading.id="vq-store-launch-title";heading.textContent=title;
-  const description=doc.createElement("p");description.textContent=body;
+  const heading=doc.createElement("h2");heading.id="vq-store-launch-title";heading.textContent=supportTitle;
+  const description=doc.createElement("p");description.textContent=supportBody;
   copy.append(heading,description);
   const link=doc.createElement("a");link.className="vq-store-launch-download";link.href=PLAY_URL;link.target="_blank";link.rel="noopener noreferrer";link.textContent=action;
   const links=doc.createElement("div");links.className="vq-store-launch-links";
-  for(const [path,label] of [["contact.html",feedback],["community.html","Facebook · Instagram"]]){
+  for(const [path,label] of [["contact.html",feedback],["community.html",follow+" · Facebook / Instagram"]]){
    const item=doc.createElement("a");
    item.href=win.VQLocale?.withLocale?.(path)||path;
    item.textContent=label;
    links.append(item);
   }
-  section.append(copy,link,links);hero.before(section);
+  copy.append(links);
+  const download=doc.createElement("div");download.className="vq-store-launch-app";
+  const appTitle=doc.createElement("h3");appTitle.textContent=title;
+  const appNote=doc.createElement("p");appNote.textContent=body;
+  download.append(appTitle,appNote,link);
+  section.append(copy,download);
+  arrangeLobby(hero,section,win,doc,shortSupport);
  }
  const api={
   attach(win,doc){

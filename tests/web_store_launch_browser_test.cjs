@@ -24,18 +24,23 @@ const profiles=['https://www.facebook.com/ViralQuizAI','https://www.instagram.co
    await page.goto(ORIGIN+'/?lang='+locale);
    const card=page.locator('#vq-store-launch');await card.waitFor();
    assert.equal(await card.count(),1,locale);
-   assert.equal(await card.evaluate(node=>node.nextElementSibling?.classList.contains('lobby-hero')),true);
+   assert.equal(await page.locator('#app').evaluate(node=>node.firstElementChild?.classList.contains('lobby-hero')),true,'play is the first home module');
+   assert.equal(await page.locator('#app').evaluate(node=>node.children[1]?.classList.contains('lobby-support')),true,'quick-play discovery directly follows hero');
+   assert.equal(await page.locator('.web-hero-support').getAttribute('href'),'#vq-store-launch');
+   assert.equal(await page.locator('.web-hero-preview .cover').count(),3,'distinct original illustrations');
+   assert.equal(await card.evaluate(node=>node.previousElementSibling?.id),'puzzle-lab','support follows free gameplay catalogue');
+   assert.equal(await page.locator('#app').innerText().then(s=>/ROLY-POLIES|ABN 63 619 779 378/.test(s)),false);
    const download=card.locator('.vq-store-launch-download');
    assert.equal(await download.getAttribute('href'),PLAY);
    assert.equal(await download.getAttribute('target'),'_blank');
    assert.equal(await download.getAttribute('rel'),'noopener noreferrer');
    assert.equal(await card.locator('a[href*="contact.html"]').getAttribute('href'),ORIGIN+'/contact.html?lang='+locale);
    async function fits(selector){const issue=await page.locator(selector).evaluate(node=>{const box=node.getBoundingClientRect();return{width:innerWidth,left:box.left,right:box.right,scroll:node.scrollWidth,client:node.clientWidth};});assert(issue.left>=-1&&issue.right<=issue.width+1&&issue.scroll<=issue.client+1,locale+' overflow '+JSON.stringify(issue));}
-   await fits('#vq-store-launch');await fits('.vq-store-launch-download');
+   await fits('#vq-store-launch');await fits('.vq-store-launch-download');await fits('.lobby-hero');await fits('.lobby-support');await fits('#games');
    await page.evaluate(()=>{document.documentElement.style.fontSize='200%';});
-   await fits('#vq-store-launch');await fits('.vq-store-launch-download');
+   await fits('#vq-store-launch');await fits('.vq-store-launch-download');await fits('.lobby-hero');await fits('.lobby-support');await fits('#games');
    await page.evaluate(()=>{document.documentElement.style.fontSize='';home();home();});
-   await card.waitFor();assert.equal(await card.count(),1,'home rerender never duplicates the card');
+   await card.waitFor();assert.equal(await card.count(),1,'home rerender never duplicates the card');assert.equal(await page.locator('.web-hero-support').count(),1);
    const community=card.locator('a[href*="community.html"]');
    await Promise.all([page.waitForURL(ORIGIN+'/community.html?lang='+locale),community.click()]);
    assert.equal(await page.locator('html').getAttribute('lang'),locale);
