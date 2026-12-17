@@ -218,9 +218,15 @@ async function checkPrivacyPage(){
  await f.page.clock.fastForward(20001);await f.page.waitForFunction(()=>document.querySelector('.vq-web-ad')===null);
  checks.push({scenario:checkpoint,remaining_ad_boxes:0});await f.close();
 
- for(const mutation of ['expiry','signout','switch_account','gpc']){
+ for(const mutation of ['expiry','signout','switch_account','gpc','tab_return']){
   checkpoint='privacy choice after '+mutation;f=await fixture({clock:mutation==='expiry'});await waitPush(f);
   if(mutation==='expiry')await f.page.clock.fastForward(300001);
+  else if(mutation==='tab_return')await f.page.evaluate(()=>{
+   Object.defineProperty(document,'visibilityState',{configurable:true,value:'hidden'});
+   document.dispatchEvent(new Event('visibilitychange'));
+   delete document.visibilityState;
+   document.dispatchEvent(new Event('visibilitychange'));
+  });
   else await f.page.evaluate(({mutation,session})=>{
    if(mutation==='signout')sessionStorage.removeItem(session);
    if(mutation==='switch_account')sessionStorage.setItem(session,JSON.stringify({token:'OFFLINE-ACCESS-b',refresh:'OFFLINE-REFRESH-b'}));

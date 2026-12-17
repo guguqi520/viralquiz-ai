@@ -204,6 +204,17 @@ test('ten-language captions and EU privacy button use one locale, preserve local
   f.fireFC('CONSENT_API_READY');assert.equal(f.root.revocations,1);assert.equal(f.host.querySelector('ins.adsbygoogle'),null);
  }
 });
+test('returning to a visible home restores only the privacy control',async()=>{
+ const f=fixture();f.root.tcData=consent();await f.allow();const reads=f.network.length;
+ f.visibility('hidden');assert.equal(f.foot.querySelector('button'),null);
+ f.visibility('visible');const button=f.foot.querySelector('button');assert.ok(button);
+ f.visibility('visible');assert.equal(f.foot.querySelector('button'),button);
+ f.click(button);f.fireFC('CONSENT_API_READY');assert.equal(f.root.revocations,1);
+ f.visibility('hidden');f.setMode('quiz');f.visibility('visible');await settle();
+ assert.equal(f.foot.querySelector('button'),null);assert.equal(f.network.length,reads);
+ assert.equal(f.host.querySelector('ins.adsbygoogle'),null);assert.equal(f.root.adsbygoogle.length,1);
+ assert.equal(f.root.adsbygoogle.pauseAdRequests,1);
+});
 test('privacy withdrawal stays available after expiry, sign-out, account changes and GPC',async()=>{
  for(const change of [
   f=>{for(const timer of [...f.timers.values()])if(timer.ms>290000)timer.fn();},
