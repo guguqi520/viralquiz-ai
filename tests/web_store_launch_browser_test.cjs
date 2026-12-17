@@ -53,9 +53,27 @@ const profiles=['https://www.facebook.com/ViralQuizAI','https://www.instagram.co
    await fits('#vq-store-launch');await fits('.vq-store-launch-download');await fits('.lobby-hero');await fits('.lobby-support');await fits('#games');await fits('.vq-holiday-banner');await fits('#play-picks');await fits('.daily-journey-link');
    await page.evaluate(()=>{document.documentElement.style.fontSize='';home();home();});
    await card.waitFor();assert.equal(await card.count(),1,'home rerender never duplicates the card');assert.equal(await page.locator('.web-hero-support').count(),1);
+   async function seasonalRound(){
+    // Local, intercepted browser only. Give the synthetic player a ready session.
+    await page.evaluate(()=>{
+     window.VQPlayer={...window.VQPlayer,identityScope:'sample-player',require:()=>true,begin(){},answer(){},end(){}};
+    });
+    await page.locator('.vh-play').click();
+    for(let i=0;i<5;i++){
+     await page.locator('.vh-answer').first().click();
+     assert.equal(await page.locator('.vh-good').count(),1);
+     await fits('.vq-holiday-round');
+     await page.locator('.vh-next').click();
+    }
+    await fits('.vh-result');
+    assert.equal(await page.locator('.vh-result .vq-pick-card').count(),1);
+    await page.locator('.vh-home').click();await card.waitFor();
+   }
+   if(['en','zh-CN','de'].includes(locale))await seasonalRound();
    await page.clock.setFixedTime(new Date(2027,0,2,12));
    await page.evaluate(()=>home());await page.locator('[data-holiday="newyear"]').waitFor();
    assert.equal(await page.locator('.vq-holiday-banner').count(),1);
+   if(['en','zh-CN','de'].includes(locale))await seasonalRound();
    await page.clock.setFixedTime(new Date(2027,0,8,12));
    await page.evaluate(()=>home());await card.waitFor();
    assert.equal(await page.locator('.vq-holiday-banner').count(),0);

@@ -164,7 +164,7 @@
  function fetchTrends(){
   if(!feed)feed=(async()=>{
    try{
-    const response=await root.fetch('play-trends.json',{mode:'same-origin',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',cache:'no-cache'});
+    const response=root.VQNativeData?.fetch ? await root.VQNativeData.fetch('play-trends.json') : await root.fetch('play-trends.json',{mode:'same-origin',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',cache:'no-cache'});
     if(response.ok)return await response.json();
    }catch{/* Offline, older bundle or no public ranking. */}
    return null;

@@ -94,7 +94,7 @@ async function createHarness(browser,name,fixture,{locale='en',category=null,siz
      await route.fulfill({status:200,headers:{'Cache-Control':'no-store'},...source});
      gate?.fulfilled.resolve();return;
     }
-    const relative=url.pathname.slice(1),file=path.resolve(root,relative),mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.png':'image/png','.svg':'image/svg+xml','.webmanifest':'application/manifest+json'};
+    const relative=url.pathname.slice(1),file=path.resolve(root,relative),mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml','.webmanifest':'application/manifest+json'};
     if(/^[A-Za-z0-9._/-]+$/.test(relative)&&file.startsWith(root+path.sep)&&fs.existsSync(file)&&fs.statSync(file).isFile()&&mime[path.extname(file)]){
      await route.fulfill({status:200,contentType:mime[path.extname(file)],headers:{'Cache-Control':'no-store'},body:fs.readFileSync(file)});return;
     }

@@ -1,12 +1,17 @@
-/* Read approved public question data only. All executable code stays in the APK. */
+/* Read approved public quiz data only. All executable code stays in the APK. */
 (function(root){'use strict';
  const ORIGIN='https://playviralquiz.com/';
- const FIXED=new Set(['ai-questions.json','daily-status.json','daily-questions.json','free-catalog/manifest.json']);
+ const FIXED=new Set(['play-trends.json','ai-questions.json','daily-status.json','daily-questions.json','free-catalog/manifest.json']);
  const SHARD=/^free-catalog\/(logic|trivia|visual|featured|ai)-[0-9]{4}\.json$/;
  function allowed(path){return typeof path==='string'&&(FIXED.has(path)||SHARD.test(path));}
  function question(q){return Array.isArray(q)&&q.length===4&&typeof q[0]==='string'&&typeof q[1]==='string'&&q[0].length>0&&q[1].length>0&&q[0].length<=350&&q[1].length<=350&&Array.isArray(q[2])&&q[2].length>=2&&q[2].length<=16&&q[2].every(a=>typeof a==='string'&&a.length>0&&a.length<=350)&&Number.isInteger(q[3])&&q[3]>=0&&q[3]<q[2].length;}
  function shape(path,value){
   if(!value||typeof value!=='object'||Array.isArray(value))return false;
+  if(path==='play-trends.json'){
+   return Object.keys(value).sort().join(',')==='asOf,days,top'&&value.days===7&&typeof value.asOf==='string'&&
+    /^\d{4}-\d{2}-\d{2}$/.test(value.asOf)&&Array.isArray(value.top)&&value.top.length<=6&&
+    new Set(value.top).size===value.top.length&&value.top.every(k=>['logic','trivia','visual','featured','ai','mixed'].includes(k));
+  }
   if(path==='ai-questions.json')return ['openai','mixed-reviewed-general'].includes(value.source)&&Array.isArray(value.questions)&&value.questions.length>=5&&value.questions.length<=10000&&value.questions.every(question);
   if(path==='daily-status.json')return value.schema_version===2&&value.status==='published'&&typeof value.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value.date)&&typeof value.publication_id==='string'&&value.counts?.general===5&&Array.isArray(value.general_ids)&&value.general_ids.length===5;
   if(path==='daily-questions.json')return value.schema_version===2&&typeof value.date==='string'&&typeof value.publication_id==='string'&&Array.isArray(value.general)&&value.general.length===5&&value.general.every(question);
@@ -16,7 +21,7 @@
   const match=SHARD.exec(path);
   return !!match&&value.schema_version===1&&value.audience==='free'&&value.category===match[1]&&Array.isArray(value.rows)&&value.rows.length>0&&value.rows.length<=250&&value.rows.every(row=>row?.free_only===true&&typeof row.id==='string'&&row.id.startsWith(match[1]+'-')&&question(row.question));
  }
- function limitFor(path){return path==='ai-questions.json'?2000000:path==='free-catalog/manifest.json'?85000:SHARD.test(path)?180000:200000;}
+ function limitFor(path){return path==='play-trends.json'?512:path==='ai-questions.json'?2000000:path==='free-catalog/manifest.json'?85000:SHARD.test(path)?180000:200000;}
  function create({fetchImpl=root.fetch.bind(root),timeoutMs=4000}={}){
   async function read(path,remote,options={}){
    if(!allowed(path))throw Error('native_public_path_not_allowed');
