@@ -1278,6 +1278,46 @@ public class ViralQuizSmokeTest {
         }
     }
 
+    @Test public void guestReportsUseVisibleFieldsAndReturnAReceiptInAllTenLanguages() throws Exception {
+        for (String locale : LOCALES) {
+            openPage("contact.html", locale, "!!document.querySelector('#contact-form .vq-feedback-send') && !!document.querySelector('#ios-community-entry')");
+            // Exercise the packaged form and Android touch handling. This isolated
+            // test document captures its own requests, never opening a real ticket.
+            assertEquals("true", evaluate("(()=>{window.__feedbackProbe=[];const stub=async(url,init)=>{" +
+                "if(typeof url!=='string'||!url.endsWith('/functions/v1/player-feedback')||init?.method!=='POST')throw Error('Unexpected request');" +
+                "const body=JSON.parse(init.body);window.__feedbackProbe.push({body,auth:new Headers(init.headers).has('Authorization')});" +
+                "return new Response(JSON.stringify({ok:true,duplicate:false,ticket_reference:'VQ-1234567890ABCDEF1234',received_at:'2026-12-17T00:00:00Z'})," +
+                "{status:200,headers:{'Content-Type':'application/json'}});};window.fetch=stub;return window.fetch===stub;})()"));
+            String topic = "[data-support-topic=unclear_question]";
+            evaluate("document.querySelector('" + topic + "').scrollIntoView({behavior:'instant',block:'center'});true");
+            awaitVisualFrame();
+            tapVisible(topic);
+            assertEventually("document.querySelector('[data-support-topic=unclear_question]').getAttribute('aria-pressed')==='true' && " +
+                "document.querySelector('#contact-form [name=question_id]').required && document.querySelector('#contact-form [name=reply_email]').value===''");
+            // Remove a manually entered address before submitting as a guest.
+            assertEquals("true", evaluate("(()=>{const form=document.querySelector('#contact-form form');" +
+                "function edit(name,value){const field=form.elements.namedItem(name);field.value=value;field.dispatchEvent(new Event('input',{bubbles:true}));}" +
+                "edit('question_id','ui:feedback-probe');edit('message','Question feedback test');" +
+                "edit('reply_email','fixture@example.invalid');edit('reply_email','');document.activeElement.blur();" +
+                "return window.__feedbackProbe.length===0;})()"));
+            instrumentation.runOnMainSync(() -> {
+                WebView view = activity.getBridge().getWebView();
+                android.view.inputmethod.InputMethodManager keyboard =
+                    (android.view.inputmethod.InputMethodManager) activity.getSystemService(Context.INPUT_METHOD_SERVICE);
+                keyboard.hideSoftInputFromWindow(view.getWindowToken(), 0);
+            });
+            assertEventually("!window.visualViewport || window.visualViewport.height>=innerHeight-2");
+            evaluate("document.querySelector('#contact-form .vq-feedback-send').scrollIntoView({behavior:'instant',block:'center'});true");
+            awaitVisualFrame();
+            tapVisible("#contact-form .vq-feedback-send");
+            assertEventually("document.querySelector('#contact-form .vq-feedback-receipt:not([hidden]) .vq-feedback-ticket')?.textContent==='VQ-1234567890ABCDEF1234'");
+            assertEquals("true", evaluate("(()=>{const entries=window.__feedbackProbe,req=entries[0],body=req.body;" +
+                "return entries.length===1 && !req.auth && body.topic==='unclear_question' && body.platform==='android' && " +
+                "body.locale==='" + locale + "' && body.question_id==='ui:feedback-probe' && body.message==='Question feedback test' && " +
+                "!('reply_email' in body) && !('token' in body) && VQNative.session()===null && !!document.querySelector('#ios-community-entry');})()"));
+        }
+    }
+
     @Test public void optionalCommunityLinksStayLocalUntilPlayerChoosesAProfile() throws Exception {
         for (String locale : LOCALES) {
             openPage("contact.html", locale, "!!document.querySelector('#ios-community-entry')");
