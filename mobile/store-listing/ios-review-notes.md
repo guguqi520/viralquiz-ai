@@ -35,6 +35,8 @@ signing identity is fabricated here.
 | 6 | Exercise the final Apple purchase and restore flow with the intended account state. | The final implemented StoreKit/server behavior and sandbox lifecycle; the current disabled preview cannot satisfy this step. |
 | 7 | Save and withdraw the optional marketing preference. | Separate voluntary choice and a persisted account state; no automatic opt-in. |
 | 8 | Start Account and data deletion from My account or Privacy. | A clear receipt/time estimate, then actual authorized removal and completion confirmation through the supported process. |
+| 9 | Open Help & contact as a guest and while signed in. Edit and clear the suggested reply email, then change accounts. | No sign-in token on the ticket request, no carryover between users and no address added after clearing it. Use synthetic data in a test inbox for delivery and receipt checks. |
+| 10 | Open Community from the home screen and follow an optional profile link. | Correct external destination, safe return to the game and no required sign-in or follow action to continue playing. |
 
 The deletion test needs a separate ordinary disposable account. Deleting the
 active App Review account would remove the reviewer’s access. Existing
@@ -57,8 +59,9 @@ access token or owner's editor account.
 ## Privacy and age decisions still to record
 
 The separate privacy map distinguishes account identity, aggregate round usage,
-individual saved training records, optional preferences/consent, and deletion
-requests. Final provider logging, archive APIs/manifests, authentication-service
+individual saved training records, optional preferences, private feedback tickets
+and deletion requests. Review direct email support separately from in-app tickets.
+Final provider logging, archive APIs/manifests, authentication-service
 classification and the final purchase scope still need evidence. Empty SDK
 declarations do not establish that the app collects no data.
 
@@ -71,10 +74,12 @@ actual company account and tested release.
 ## Screenshots
 
 `ios-screenshot-plan.json` specifies EN/zh-Hans scenes and retained iPhone/iPad
-sizes. Signed-out home captures can provide genuine listing candidates, but they
-do not establish authenticated games or member access. Capture gameplay and
-results from real test activity once the intended ordinary review account works.
-Keep capture-source receipts and original pixels; avoid showing account details.
+sizes. [Run 49946621351](https://github.com/guguqi520/viralquiz-ai/actions/runs/49946621351)
+produced four signed-out simulator homepage candidates on the PR 253 merge build.
+The candidate list records artifact IDs, original JPEG hashes and dimensions.
+Retake the home screens on the final source. Capture games and results from real
+test activity once the ordinary review account works. Keep the original pixels
+and receipts and avoid showing account details.
 
 ## Official references
 

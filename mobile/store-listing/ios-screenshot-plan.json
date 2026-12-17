@@ -1,7 +1,7 @@
 {
   "schema_version": "vq_ios_screenshot_plan_v1",
-  "checked_on": "2026-12-11",
-  "status": "capture_plan_no_approved_store_assets",
+  "checked_on": "2026-12-17",
+  "status": "signed_out_candidates_received_no_approved_store_assets",
   "basis": "Current Apple specifications and the intended retained iPhone+iPad family; verify final archived UIDeviceFamily.",
   "supported_device_families": [
     1,
@@ -144,8 +144,46 @@
       "zh-Hans/ipad-home.jpg"
     ],
     "per_case_receipts": "Public runtime smoke JSON files beside the JPEG captures",
-    "status": "workflow_preparation_actual_assets_not_yet_received",
+    "status": "four_homepage_candidates_verified",
     "is_store_approved": false,
-    "authenticated_gameplay_proved": false
+    "authenticated_gameplay_proved": false,
+    "evidence": {
+      "run_id": 49946621351,
+      "collection_artifact_id": 17068693862,
+      "collection_zip_sha256": "e626461bf05a9553c4e0bbee940c3bfbcab68da4aa8cb7cddf54ac6a04e24ea9",
+      "source_commit": "8e89a4b155ebf03a0238144b03855dded759c466",
+      "public_files_manifest_sha256": "8b4336a558187a157aafbaf5b50c3a760fa5b45cfd4f7f5eb3c45566786677a7",
+      "scope": "Original JPEG hashes and dimensions checked against the collection receipt for the PR 253 simulator merge build. These signed-out captures do not verify later revisions, authenticated use, gameplay, purchase or a signed release.",
+      "cases": [
+        {
+          "path": "en-US/iphone-home.jpg",
+          "artifact_id": 17068457997,
+          "sha256": "94c9567fdd1639785df1c2181cb661da32cb12f8cdf87d5c40135d714279f356",
+          "width": 1206,
+          "height": 2622
+        },
+        {
+          "path": "en-US/ipad-home.jpg",
+          "artifact_id": 17068722791,
+          "sha256": "ac93ea3d3e91385a0cb63c7ba18ba9e9a029688d9426c2cb35169911086f5ffc",
+          "width": 2064,
+          "height": 2752
+        },
+        {
+          "path": "zh-Hans/iphone-home.jpg",
+          "artifact_id": 17070341900,
+          "sha256": "c37cb97f1bcb4e8065269ed9bdad16e0d83302fb05d00d8796ae590e71f820ca",
+          "width": 1206,
+          "height": 2622
+        },
+        {
+          "path": "zh-Hans/ipad-home.jpg",
+          "artifact_id": 17069198199,
+          "sha256": "f192847590fb14d9d5bc6974259edb5a87837dc1eef0c1a8f1611dc2d2a08727",
+          "width": 2064,
+          "height": 2752
+        }
+      ]
+    }
   }
 }

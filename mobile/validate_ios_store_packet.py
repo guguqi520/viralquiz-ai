@@ -119,6 +119,8 @@ def validate_draft(packet: dict, privacy: dict, screenshots: dict, *, root: Path
           "Private course language availability must be explicit")
     check(packet.get("purchases", {}).get("native_purchasing_enabled") is False,
           "This preparation packet cannot mark the current purchase-disabled native app enabled")
+    supported = read_json(root / "localization/ui-readiness.json")["supported"]
+    check(packet.get("interface_locales") == supported, "Interface locales differ from iOS bundle")
     first = packet.get("app_record_draft", {}).get("first_version") is True
     for code, expected_ui in LOCALES.items():
         row = packet.get("listings", {}).get(code, {})
@@ -154,8 +156,12 @@ def validate_draft(packet: dict, privacy: dict, screenshots: dict, *, root: Path
     check(privacy.get("complete_application_declaration") is False, "Incomplete source map cannot claim complete application declaration")
     flows = privacy.get("data_flows", [])
     check(len({r.get("id") for r in flows}) == len(flows), "Duplicate privacy flow")
+    feedback = next((r for r in flows if r.get("id") == "private_player_feedback"), {})
+    check({"Email Address", "Customer Support"}.issubset(feedback.get("apple_data_types_proposed") or [])
+          and "question-feedback.js" in (feedback.get("source_paths") or []),
+          "Private feedback and optional reply address need source-backed review")
     for row in flows:
-        check(row.get("linked_to_user") is True, "Known account-linked flow cannot be marked anonymous: " + str(row.get("id")))
+        check(row.get("linked_to_user") is True, "Potentially identifying flow cannot be marked anonymous: " + str(row.get("id")))
         check(bool(row.get("apple_data_types_proposed")) and bool(row.get("purposes_proposed")), "Privacy category/purpose missing")
         for source in row.get("source_paths", []):
             path = (root / source).resolve()

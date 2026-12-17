@@ -10,12 +10,13 @@
     "ios_foundation_merged_commit": "c2884ee3a4ef4b427f6e735dcd8074754de40943",
     "ios_foundation_merged_at_check": true,
     "latest_observed_ios_ci": {
-      "run_id": 48914580475,
-      "source_sha": "648c557474266de64271eed3d42a9cc09baca6fd",
-      "status": "failure",
-      "scope": "Simulator build and app launch passed; public safe-area assertion failed. No screenshot was produced.",
-      "failure": "safe_area_overlap_en",
-      "artifact_id": 16590758014,
+      "pr": 253,
+      "pr_head_sha": "626a19cd985b17f97f3d82ae115875460cea7727",
+      "simulator_preview_run": 49946621091,
+      "unsigned_device_archive_run": 49946620960,
+      "signed_out_home_capture_run": 49946621351,
+      "status": "success",
+      "scope": "PR workflows only. See the screenshot plan for the actual capture merge SHA. No signed release, login, purchase or later candidate acceptance.",
       "current_candidate_runtime_verified": false
     },
     "premium_release_pr": 178,
@@ -43,6 +44,20 @@
       "source_sha": "249db201ac6eadde6bd660afcb8238282d83558c",
       "status": "success",
       "scope": "Xcode simulator build and anonymous launch; not signed distribution or authenticated gameplay"
+    },
+    "interface_and_feedback_source_review": {
+      "reviewed_on": "2026-12-17",
+      "basis_commit": "29d286a0c02365c9f75db3f15fafa431fb5f13bc",
+      "scope": "Prepared iOS UI language list, private support form and optional community links. Final signed device behavior remains unverified."
+    },
+    "historical_failed_ios_ci": {
+      "run_id": 48914580475,
+      "source_sha": "648c557474266de64271eed3d42a9cc09baca6fd",
+      "status": "failure",
+      "scope": "Simulator build and app launch passed; public safe-area assertion failed. No screenshot was produced.",
+      "failure": "safe_area_overlap_en",
+      "artifact_id": 16590758014,
+      "current_candidate_runtime_verified": false
     }
   },
   "operator": {
@@ -90,7 +105,10 @@
     "pt-BR",
     "ja",
     "de",
-    "fr"
+    "fr",
+    "zh-TW",
+    "id",
+    "ko"
   ],
   "draft_store_locales": [
     "en-US",
@@ -118,8 +136,8 @@
       "ui_locale": "en",
       "name": "ViralQuiz AI",
       "subtitle": "Logic, numbers & visual games",
-      "promotional_text": "Play free logic, number, visual and memory games. Guided practice requires a paid Premium membership. Menus in seven languages.",
-      "description": "A short challenge. A new way to think it through.\n\nViralQuiz AI brings logic puzzles, number patterns, visual challenges and memory games into quick rounds. Choose a free game or explore a question library with 5, 10 or 20 questions. Check your score, read available explanations and try a different challenge.\n\nExplore public worked examples and Skill Paths in logic, numbers, patterns, probability, planning and word problems. A paid Premium membership is required for guided practice, checkpoints and available skill-specific exercises. Step-by-step hints and saved practice results help you revisit a method. Member unit rounds are currently available in English and Simplified Chinese; content and modes vary by language.\n\nChoose menus in English, Simplified Chinese, Spanish, Brazilian Portuguese, Japanese, German or French.\n\nThe normal game flow and account features require a verified email account. Public information and worked examples can be explored before signing in. Promotional emails are optional and require a separate saved choice. Account verification and online content need an internet connection.\n\nSupport: viralquizai@gmail.com",
+      "promotional_text": "Play free logic, number, visual and memory games. Guided practice requires a paid Premium membership. Menus in ten languages.",
+      "description": "A short challenge. A new way to think it through.\n\nViralQuiz AI brings logic puzzles, number patterns, visual challenges and memory games into quick rounds. Choose a free game or explore a question library with 5, 10 or 20 questions. Check your score, read available explanations and try a different challenge.\n\nExplore public worked examples and Skill Paths in logic, numbers, patterns, probability, planning and word problems. A paid Premium membership is required for guided practice, checkpoints and available skill-specific exercises. Step-by-step hints and saved practice results help you revisit a method. Member unit rounds are currently available in English and Simplified Chinese; content and modes vary by language.\n\nChoose menus in English, Simplified Chinese, Traditional Chinese, Spanish, Brazilian Portuguese, Japanese, German, French, Indonesian or Korean.\n\nThe normal game flow and account features require a verified email account. Public information and worked examples can be explored before signing in. Promotional emails are optional and require a separate saved choice. Account verification and online content need an internet connection.\n\nSupport: viralquizai@gmail.com",
       "keywords": "puzzles,logic,numbers,memory,visual,patterns,trivia,reasoning,practice",
       "support_url": "https://playviralquiz.com/contact.html?lang=en",
       "marketing_url": "https://playviralquiz.com/?lang=en",
@@ -129,8 +147,8 @@
       "ui_locale": "zh-CN",
       "name": "ViralQuiz AI",
       "subtitle": "逻辑、数字、视觉与记忆小游戏",
-      "promotional_text": "免费畅玩逻辑、数字、视觉和记忆小游戏。引导练习需付费 Premium 会员；界面支持七种语言，可用内容随语言而异。",
-      "description": "来一轮短局，试一种新的解法。\n\nViralQuiz AI 将逻辑推理、数字规律、视觉观察和记忆挑战放进容易上手的小游戏。选择免费玩法，或在题库中开启5题、10题、20题挑战。查看成绩和已有解析，再换一个分类试试。\n\n浏览公开解题示例，探索逻辑、数字、规律、概率、规划和文字推理的分步训练。引导练习、独立检测及已有内容的专项加练需要付费 Premium 会员。通过逐步提示和保存的练习结果，重新练习需要巩固的方法。会员单元练习目前提供英语和简体中文版本；不同语言可用的内容和玩法有所不同。\n\n界面支持英语、简体中文、西班牙语、巴西葡萄牙语、日语、德语和法语。\n\n正常游戏流程和账户功能需要验证邮箱。无需登录也可浏览公开介绍和解题示例。推广邮件需要单独自愿选择并保存。邮箱验证与在线内容需要网络连接。\n\n客服邮箱：viralquizai@gmail.com",
+      "promotional_text": "免费畅玩逻辑、数字、视觉和记忆小游戏。引导练习需付费 Premium 会员；界面支持十种语言，可用内容随语言而异。",
+      "description": "来一轮短局，试一种新的解法。\n\nViralQuiz AI 将逻辑推理、数字规律、视觉观察和记忆挑战放进容易上手的小游戏。选择免费玩法，或在题库中开启5题、10题、20题挑战。查看成绩和已有解析，再换一个分类试试。\n\n浏览公开解题示例，探索逻辑、数字、规律、概率、规划和文字推理的分步训练。引导练习、独立检测及已有内容的专项加练需要付费 Premium 会员。通过逐步提示和保存的练习结果，重新练习需要巩固的方法。会员单元练习目前提供英语和简体中文版本；不同语言可用的内容和玩法有所不同。\n\n界面支持英语、简体中文、繁体中文、西班牙语、巴西葡萄牙语、日语、德语、法语、印度尼西亚语和韩语。\n\n正常游戏流程和账户功能需要验证邮箱。无需登录也可浏览公开介绍和解题示例。推广邮件需要单独自愿选择并保存。邮箱验证与在线内容需要网络连接。\n\n客服邮箱：viralquizai@gmail.com",
       "keywords": "逻辑题,数字题,记忆力,观察力,规律题,知识问答,推理游戏,益智游戏",
       "support_url": "https://playviralquiz.com/contact.html?lang=zh-CN",
       "marketing_url": "https://playviralquiz.com/?lang=zh-CN",
@@ -144,7 +162,7 @@
     "sign_in_required_for_account_features": true,
     "credentials": null,
     "credential_handling": "Provide a working ordinary nonadmin review account privately in App Store Connect. Never put passwords, OTPs or owner editor access in this file.",
-    "notes": "ViralQuiz AI contains short quiz and puzzle games plus structured Skill Paths. The primary interface language can be changed with the language selector. Public worked examples are available before signing in. Normal quiz play and account features require a verified email account.\n\nUse the ordinary review account supplied privately in App Store Connect to test gameplay, saved preferences and the intended member features. Do not use an administrator or content-editor account. Member unit rounds currently support English and Simplified Chinese. In Skill Paths, choose a focus, open a unit, try its worked method, and complete the guided and checkpoint rounds. Where available, Continue practising this skill opens a separate practice round.\n\nAccount deletion can be initiated inside the app through My account or Privacy > Account and data deletion. The published request flow shows an estimated completion time and receipt; operator fulfillment must be verified before submission.\n\nCurrent preparation boundary: buying and restoring Apple purchases are disabled in the preview. This draft is not a claim that Apple purchasing, authenticated iOS gameplay or signed distribution has passed. Replace this boundary with exact tested final-release behavior before submitting a membership release.",
+    "notes": "ViralQuiz AI contains short quiz and puzzle games plus structured Skill Paths. The primary interface language can be changed with the language selector. Public worked examples are available before signing in. Normal quiz play and account features require a verified email account.\n\nUse the ordinary review account supplied privately in App Store Connect to test gameplay, saved preferences and the intended member features. Do not use an administrator or content-editor account. Member unit rounds currently support English and Simplified Chinese. In Skill Paths, choose a focus, open a unit, try its worked method, and complete the guided and checkpoint rounds. Where available, Continue practising this skill opens a separate practice round.\n\nOpen Help & contact to inspect the feedback form. A signed-in player can edit or clear the suggested reply email. You can leave without submitting a ticket. Community links are optional and open external profiles.\n\nAccount deletion can be initiated inside the app through My account or Privacy > Account and data deletion. The published request flow shows an estimated completion time and receipt; operator fulfillment must be verified before submission.\n\nCurrent preparation boundary: buying and restoring Apple purchases are disabled in the preview. This draft is not a claim that Apple purchasing, authenticated iOS gameplay or signed distribution has passed. Replace this boundary with exact tested final-release behavior before submitting a membership release.",
     "credential_reference": null,
     "reviewer_account_verified": false,
     "reviewer_entitlement_verified": false,
@@ -158,7 +176,7 @@
       "en-US": [],
       "zh-Hans": []
     },
-    "screenshot_status": "capture_plan_prepared_no_final_store_screenshots_approved",
+    "screenshot_status": "four_homepage_candidates_received_no_final_store_screenshots_approved",
     "manifest": "mobile/store-listing/ios-screenshot-plan.json",
     "app_icon_source_sha256": "cc686b40caecac411c27b7b1792701d822af1f7f72656aae4a0ae5fad33faca3",
     "app_icon_source_dimensions": [
@@ -183,7 +201,8 @@
       "email and account identity",
       "aggregate gameplay round statistics",
       "individual training answers, hint use, confidence and review records linked to an account",
-      "marketing consent and preferences explicitly saved by the user"
+      "marketing consent and preferences explicitly saved by the user",
+      "private support ticket with optional message and reply address, question reference when provided, and app context"
     ],
     "tracking_answer": "Confirm from the final app and service inventory; first-party marketing consent alone is not Apple's cross-company tracking definition.",
     "deletion_completion_status": "Published authenticated intake and the manual queue do not establish completed account/data deletion or confirmation delivery.",
@@ -219,7 +238,8 @@
     "additional_flows_to_review_for_final_release": [
       "account deletion receipt, user and operator event history and actual fulfillment",
       "verified password recovery through Supabase Auth; secrets are not gameplay analytics",
-      "shared entitlement/payment metadata and future Apple transaction data according to the final implemented purchase scope"
+      "shared entitlement/payment metadata and future Apple transaction data according to the final implemented purchase scope",
+      "Check optional community links for external navigation and any enabled click reporting, including which fields leave the device and how long they are retained."
     ],
     "data_map": "mobile/store-listing/ios-app-privacy-map.json",
     "app_first_party_manifest_status": "not_authored_as_complete_from_unverified_provider_and_archive_assumptions"

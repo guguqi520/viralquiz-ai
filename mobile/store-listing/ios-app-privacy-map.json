@@ -197,6 +197,37 @@
         "supabase/design/account-deletion-request-v1.sql"
       ],
       "retention": "User references become null after Auth deletion; verify the actual operator handling and remaining receipt/event retention before final declarations."
+    },
+    {
+      "id": "private_player_feedback",
+      "status": "confirmed_source_flow",
+      "reviewed_on": "2026-12-17",
+      "basis_commit": "29d286a0c02365c9f75db3f15fafa431fb5f13bc",
+      "data": "Support topic, request identifier, optional message and reply email, question reference when provided, language, game mode, platform and app version. Guests can submit. A separate signed-in Auth lookup may suggest a verified reply address that the player can edit or clear. The ticket request omits the sign-in token.",
+      "apple_data_types_proposed": [
+        "Email Address",
+        "Customer Support"
+      ],
+      "linked_to_user": true,
+      "linkage_note": "A submitted reply address or message can identify the player even though a guest can send a ticket without an account ID.",
+      "purposes_proposed": [
+        "App Functionality"
+      ],
+      "processors": [
+        "Supabase Auth",
+        "Supabase Edge Functions",
+        "Supabase Postgres"
+      ],
+      "source_paths": [
+        "contact.html",
+        "question-feedback.js",
+        "privacy.html",
+        "supabase/functions/player-feedback/index.ts",
+        "supabase/migrations/20261213031546_player_feedback_inbox_v1.sql",
+        "supabase/migrations/20261213053651_support_locale_coverage_v1.sql"
+      ],
+      "retention": "The inbox query covers the last 90 days. New submissions trigger cleanup of up to 50 older tickets at a time. Confirm retention of logs, backups and any replies or forwarded copies separately.",
+      "decision_needed": "Recheck the final form, any attached question evidence, operator access and provider practices before filing. Optional submission alone does not resolve disclosure."
     }
   ],
   "pending_classification": [
