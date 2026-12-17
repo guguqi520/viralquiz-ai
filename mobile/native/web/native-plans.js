@@ -2,31 +2,34 @@
  const native=window.VQNative,status=document.getElementById('native-billing-status'),list=document.getElementById('native-products'),restore=document.getElementById('native-restore');
  const buy=document.getElementById('native-purchase'),offers=document.getElementById('native-offer-section'),terms=document.getElementById('native-selected-terms');
  const signIn=document.getElementById('native-account-action'),memberAccess=document.getElementById('native-member-access'),planPreview=document.getElementById('native-plan-preview');
- const planJump=document.getElementById('native-plan-jump');
+ const planJump=document.getElementById('native-plan-jump'),premiumScope=document.getElementById('native-premium-scope');
  const voucher=window.VQVoucher?.mount('google_play');
  planJump.setAttribute('href','#native-plan-comparison');
  document.title=native.message('title')+' · ViralQuiz AI';
  document.getElementById('native-quantity').hidden=!VQLocale.isExtended();
  const notice=key=>{status.textContent=key?native.message(key):'';status.hidden=!key;};
- let choices=[],selectedId=null,loading=false,restoring=false,purchaseAttempt=null,paymentPending=false,loadRevision=0;
+ let choices=[],selectedId=null,needsSelection=false,loading=false,restoring=false,purchaseAttempt=null,paymentPending=false,loadRevision=0;
  function selected(){return choices.find(choice=>choice.product.productId===selectedId);}
  function planTerms(plan){return plan==='remove_ads'?[window.VQAdCopy?.text('once'),window.VQAdCopy?.text('premiumSeparate')].filter(Boolean).join(' '):native.message(plan==='three_day'?'passTerms':'renewal');}
  function updateControls(){
   const busy=loading||restoring||purchaseAttempt!==null||paymentPending;
   for(const choice of choices){
    choice.input.checked=choice.product.productId===selectedId;
-   choice.input.disabled=busy||choice.passWaiting;
+   choice.input.disabled=busy||!choice.available;
    choice.card.setAttribute('data-selected',String(choice.input.checked));
   }
-  buy.disabled=busy||selected()?.available!==true;
+  const choice=selected();
+  buy.disabled=busy||!choice?.available;
+  buy.textContent=choice?.product.plan==='remove_ads'
+   ?window.VQAdCopy.text('purchase')+' · '+choice.product.formattedPrice:native.message('buy');
   voucher?.disable(busy);
   restore.disabled=loading||restoring||(purchaseAttempt!==null&&!purchaseAttempt.launched);
  }
  function select(productId){
   if(loading||restoring||purchaseAttempt!==null||paymentPending)return;
   const choice=choices.find(item=>item.product.productId===productId);
-  if(!choice||choice.passWaiting)return;
-  selectedId=productId;terms.textContent=planTerms(choice.product.plan);updateControls();
+  if(!choice?.available)return;
+  needsSelection=false;selectedId=productId;terms.textContent=planTerms(choice.product.plan);updateControls();
  }
  async function purchase(){
   const choice=selected();
@@ -49,14 +52,19 @@
  function render(value){
   list.replaceChildren();choices=[];
   signIn.hidden=true;memberAccess.hidden=value.active!==true;
-  offers.hidden=value.active===true||!value.catalog.length;buy.hidden=offers.hidden;
+  // The generic Premium comparison excludes the standalone non-consumable.
+  // A returned Play product alone cannot make a closed offer visible.
+  const products=value.catalog.filter(product=>product.plan!=='remove_ads'||value.removeAdsPurchasesEnabled===true);
+  premiumScope.hidden=products.some(product=>product.plan==='remove_ads');
+  offers.hidden=value.active===true||!products.length;buy.hidden=offers.hidden;
   // This comparison contains benefits and durations only. Prices and checkout
   // remain exclusive to the signed context and native product catalog.
-  planPreview.hidden=value.active===true||value.catalog.length>0;
+  planPreview.hidden=value.active===true||products.length>0;
   if(value.active===true){notice('membershipActive');return;}
-  for(const product of value.catalog){
+  for(const product of products){
    const passWaiting=product.plan==='three_day'&&value.passRepurchasePending===true;
-   const card=document.createElement('label');card.className='native-plan-option';card.setAttribute('data-unavailable',String(passWaiting));
+   const available=(product.plan==='remove_ads'?value.removeAdsPurchasesEnabled===true:value.purchasesEnabled===true)&&!passWaiting;
+   const card=document.createElement('label');card.className='native-plan-option';card.setAttribute('data-unavailable',String(!available));
    const input=document.createElement('input');input.type='radio';input.name='native-plan';input.value=product.productId;input.setAttribute('aria-describedby','native-selected-terms');
    input.onchange=()=>select(product.productId);
    const content=document.createElement('span');content.className='native-plan-label';
@@ -65,14 +73,18 @@
    const period=document.createElement('span');period.className='native-plan-period';period.textContent=native.message(product.plan==='monthly'?'monthlyPeriod':product.plan==='annual'?'annualPeriod':'once');
    content.append(name,price,period);
    for(const [suffix,className] of [['Tag','native-plan-tag'],['Summary','native-plan-summary']]){
-    const text=product.plan==='remove_ads'?window.VQAdCopy.text(suffix==='Tag'?'priceLabel':'premiumSeparate'):VQLocale.message?.('premiumValue.'+product.plan+suffix);
+    const text=product.plan==='remove_ads'?window.VQAdCopy.text(suffix==='Tag'?'noRenewal':'premiumSeparate'):VQLocale.message?.('premiumValue.'+product.plan+suffix);
     if(text){const detail=document.createElement('span');detail.className=className;detail.textContent=text;content.append(detail);}
    }
    if(passWaiting){const waiting=document.createElement('span');waiting.className='native-plan-waiting';waiting.textContent=native.message('passRepurchasePending');content.append(waiting);}
    card.append(input,content);list.append(card);
-   choices.push({card,input,product,passWaiting,available:(product.plan==='remove_ads'?value.removeAdsPurchasesEnabled===true:value.purchasesEnabled===true)&&!passWaiting});
+   choices.push({card,input,product,available});
   }
-  if(!choices.some(choice=>choice.product.productId===selectedId&&!choice.passWaiting))selectedId=choices.find(choice=>!choice.passWaiting)?.product.productId??null;
+  // A newly owned remove-ads option disappears on the next signed read.
+  // Never silently change the buyer's choice into a renewing subscription,
+  // including across a second refresh or an automatic resume.
+  if(selectedId!==null&&!selected()?.available){selectedId=null;needsSelection=true;}
+  if(selectedId===null&&!needsSelection)selectedId=choices.find(choice=>choice.available)?.product.productId??null;
   terms.textContent=selected()?planTerms(selected().product.plan):'';
   notice(!choices.some(choice=>choice.available)?'unavailable':null);
  }
