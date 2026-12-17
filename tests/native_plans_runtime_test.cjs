@@ -5,6 +5,7 @@ const path=require('node:path');
 const vm=require('node:vm');
 const test=require('node:test');
 const source=fs.readFileSync(path.join(__dirname,'../mobile/native/web/native-plans.js'),'utf8');
+const adCopySource=fs.readFileSync(path.join(__dirname,'../mobile/native/web/native-ad-copy.js'),'utf8');
 const memberSource=fs.readFileSync(path.join(__dirname,'../mobile/native/web/native-member-state.js'),'utf8');
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 function deferred(){let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});return {promise,resolve,reject};}
@@ -13,14 +14,14 @@ function context(overrides={}){return {active:false,purchasesEnabled:true,catalo
  {plan:'annual',productId:'general_premium_annual_google',formattedPrice:'A$79.99'},
  {plan:'three_day',productId:'general_pass_3d_google',formattedPrice:'A$2.99'}
 ],...overrides};}
-function page({load,purchase,restore,membership,nativeMember}={}){
+function page({load,purchase,restore,membership,nativeMember,locale="en"}={}){
  class Element{
   constructor(tag){this.tagName=tag;this.children=[];this.disabled=false;this.hidden=false;this.textContent='';this.attributes={};}
   append(...items){this.children.push(...items);}
   replaceChildren(...items){this.children=[...items];}
   setAttribute(key,value){this.attributes[key]=value;}
  }
- const ids=['native-billing-status','native-products','native-restore','native-quantity','native-purchase','native-offer-section','native-selected-terms','native-account-action','native-member-access','native-plan-preview','native-plan-jump'];
+ const ids=['native-billing-status','native-products','native-restore','native-quantity','native-purchase','native-offer-section','native-selected-terms','native-account-action','native-member-access','native-plan-preview','native-plan-jump','native-premium-scope'];
  const elements=Object.fromEntries(ids.map(id=>[id,new Element(id)]));
  elements['native-plan-preview'].hidden=true;
  const listeners=new Map(),calls={load:0,purchase:[],restore:0};
@@ -32,7 +33,7 @@ function page({load,purchase,restore,membership,nativeMember}={}){
   purchase:async productId=>{calls.purchase.push(productId);return purchase?purchase(productId):{responseCode:0};},
   restore:async()=>{calls.restore++;return restore?restore():{pending:false,purchaseFlowFinished:true};}
  };
- const window={VQNative:{message:key=>key,controller},addEventListener:add,dispatchEvent:dispatch};
+ const window={VQLocale:{get:()=>locale},VQNative:{message:key=>key,controller},addEventListener:add,dispatchEvent:dispatch};
  if(membership){
   window.VQNativeSession={get presentationRevision(){return membership.revision;}};
   window.VQNativeMemberState={read:()=>({status:membership.status})};
@@ -47,9 +48,9 @@ function page({load,purchase,restore,membership,nativeMember}={}){
    VQNativeSession:{ready:Promise.resolve(),presentationRevision:'synthetic-account-revision',read:()=>({token:'synthetic.jwt.signature',refresh:'synthetic-refresh'})}});
   document.addEventListener=()=>{};
  }
- vm.createContext(sandbox);if(nativeMember)vm.runInContext(memberSource,sandbox);vm.runInContext(source,sandbox);
+ vm.createContext(sandbox);vm.runInContext(adCopySource,sandbox);if(nativeMember)vm.runInContext(memberSource,sandbox);vm.runInContext(source,sandbox);
  const options=()=>elements['native-products'].children.map(card=>card.children[0]);
- return {calls,elements,setContext:value=>current=value,options,
+ return {calls,elements,copy:window.VQAdCopy,setContext:value=>current=value,options,
   choose:index=>options()[index].onchange(),
   buy:()=>elements['native-purchase'].onclick(),
   locked:()=>elements['native-purchase'].disabled,
@@ -310,4 +311,58 @@ test('an unavailable catalog replaces an active loading preview with unpriced co
  assert.equal(p.elements['native-plan-preview'].hidden,false);
  assert.equal(p.elements['native-member-access'].hidden,true);
  await p.buy();assert.equal(p.calls.purchase.length,0);
+});
+
+const removeAds={plan:'remove_ads',productId:'general_remove_ads_google',formattedPrice:'7,49 €'};
+function mixedCatalog(overrides={}){
+ return context({removeAdsPurchasesEnabled:true,catalog:[...context().catalog,removeAds],...overrides});
+}
+
+test('standalone ad removal has distinct terms, exact Play price and an explicit action in all ten languages',async()=>{
+ for(const locale of ['en','zh-CN','zh-TW','es','pt-BR','de','fr','ja','id','ko']){
+  const p=page({locale,load:()=>mixedCatalog()});await tick();
+  assert.equal(p.elements['native-premium-scope'].hidden,true,locale);
+  const row=p.elements['native-products'].children[3].children[1].children;
+  assert.equal(row[0].textContent,p.copy.text('purchase'));assert.equal(row[1].textContent,removeAds.formattedPrice);
+  assert.equal(row[3].textContent,p.copy.text('noRenewal'));
+  assert.equal(row[4].textContent,p.copy.text('premiumSeparate'));
+  p.choose(3);
+  assert.equal(p.elements['native-selected-terms'].textContent,p.copy.text('once')+' '+p.copy.text('premiumSeparate'));
+  assert.equal(p.elements['native-purchase'].textContent,p.copy.text('purchase')+' · '+removeAds.formattedPrice);
+  await p.buy();assert.deepEqual(p.calls.purchase,[removeAds.productId]);
+ }
+});
+
+test('when the standalone SKU disappears after a purchase or restore, another purchase needs a deliberate selection',async()=>{
+ for(const trigger of ['result','restore']){
+  let catalog=mixedCatalog();
+  const p=page({load:()=>catalog});await tick();p.choose(3);
+  if(trigger==='result')await p.buy();
+  catalog=context();
+  if(trigger==='result'){p.emit({verifiedRequests:1,pending:false});await tick();}
+  else await p.restore();
+  assert.equal(p.elements['native-premium-scope'].hidden,false);
+  assert.equal(p.elements['native-member-access'].hidden,true);
+  assert.equal(p.options().some(option=>option.checked),false);
+  assert.equal(p.locked(),true);assert.equal(p.elements['native-selected-terms'].textContent,'');
+  await p.buy();await p.restore();await p.buy();
+  assert.deepEqual(p.calls.purchase,trigger==='result'?[removeAds.productId]:[]);
+  p.choose(0);assert.equal(p.locked(),false);
+  assert.equal(p.elements['native-selected-terms'].textContent,'renewal');
+  assert.equal(p.elements['native-purchase'].textContent,'buy');
+  await p.buy();assert.equal(p.calls.purchase.at(-1),'general_premium_monthly_google');
+ }
+});
+
+test('a closed standalone gate suppresses its card, even if a bridge still lists the SKU',async()=>{
+ const p=page({load:()=>mixedCatalog({removeAdsPurchasesEnabled:false})});await tick();
+ assert.equal(p.options().length,3);assert.equal(p.elements['native-premium-scope'].hidden,false);
+ assert.equal(p.options().some(option=>option.value===removeAds.productId),false);
+});
+
+test('standalone-only billing selects an available option and disables gated membership choices',async()=>{
+ const p=page({load:()=>mixedCatalog({purchasesEnabled:false})});await tick();
+ assert.deepEqual(p.options().map(option=>option.disabled),[true,true,true,false]);
+ assert.deepEqual(p.options().map(option=>option.checked),[false,false,false,true]);
+ assert.equal(p.locked(),false);await p.buy();assert.deepEqual(p.calls.purchase,[removeAds.productId]);
 });
