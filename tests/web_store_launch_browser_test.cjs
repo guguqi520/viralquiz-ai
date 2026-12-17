@@ -60,7 +60,10 @@ const profiles=['https://www.facebook.com/ViralQuizAI','https://www.instagram.co
     });
     await page.locator('.vh-play').click();
     for(let i=0;i<5;i++){
+     await fits('.vh-heading');await fits('.vh-board');
+     assert.doesNotMatch(await page.locator('.vh-board').innerText(),/×|undefined|NaN/);
      await page.locator('.vh-answer').first().click();
+     await fits('.vh-math');
      assert.equal(await page.locator('.vh-good').count(),1);
      await fits('.vq-holiday-round');
      await page.locator('.vh-next').click();
@@ -69,11 +72,11 @@ const profiles=['https://www.facebook.com/ViralQuizAI','https://www.instagram.co
     assert.equal(await page.locator('.vh-result .vq-pick-card').count(),1);
     await page.locator('.vh-home').click();await card.waitFor();
    }
-   if(['en','zh-CN','de'].includes(locale))await seasonalRound();
+   await seasonalRound();
    await page.clock.setFixedTime(new Date(2027,0,2,12));
    await page.evaluate(()=>home());await page.locator('[data-holiday="newyear"]').waitFor();
    assert.equal(await page.locator('.vq-holiday-banner').count(),1);
-   if(['en','zh-CN','de'].includes(locale))await seasonalRound();
+   await seasonalRound();
    await page.clock.setFixedTime(new Date(2027,0,8,12));
    await page.evaluate(()=>home());await card.waitFor();
    assert.equal(await page.locator('.vq-holiday-banner').count(),0);
@@ -81,6 +84,7 @@ const profiles=['https://www.facebook.com/ViralQuizAI','https://www.instagram.co
    const community=card.locator('a[href*="community.html"]');
    await Promise.all([page.waitForURL(ORIGIN+'/community.html?lang='+locale),community.click()]);
    assert.equal(await page.locator('html').getAttribute('lang'),locale);
+   assert.equal(await page.title(),await page.evaluate(()=>VQCommunityCopy[VQLocale.get()].title));
    assert.deepEqual(await page.locator('.community-social').evaluateAll(nodes=>nodes.map(node=>node.href).sort()),profiles);
    assert.equal(await page.locator('.community-social[target="_blank"][rel="noopener noreferrer"]').count(),2);
    await fits('.community-card');

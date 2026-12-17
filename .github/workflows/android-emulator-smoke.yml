@@ -14,6 +14,7 @@ on:
   pull_request:
     paths:
       - 'app-names.json'
+      - 'community-copy.js'
       - 'mobile/**'
       - 'build_site.py'
       - 'member-login.*'
@@ -46,6 +47,7 @@ on:
     branches: [main]
     paths:
       - 'app-names.json'
+      - 'community-copy.js'
       - 'mobile/**'
       - 'build_site.py'
       - 'member-login.*'

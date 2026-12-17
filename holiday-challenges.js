@@ -9,17 +9,212 @@
   christmasDates:['Dec 15–26','12月15日–26日','12月15日–26日','15–26 dic','15–26 dez','12月15日〜26日','15.–26. Dez.','15–26 déc.','15–26 Des','12월 15일~26일'],
   newyearDates:['Dec 27 – Jan 7','12月27日–1月7日','12月27日–1月7日','27 dic – 7 ene','27 dez – 7 jan','12月27日〜1月7日','27. Dez. – 7. Jan.','27 déc. – 7 janv.','27 Des – 7 Jan','12월 27일~1월 7일'],
   limited:['Limited challenge','节日限定挑战','節日限定挑戰','Reto por tiempo limitado','Desafio por tempo limitado','期間限定チャレンジ','Saisonale Herausforderung','Défi à durée limitée','Tantangan terbatas','기간 한정 도전'],
-  lights:['The lights repeat in groups of four. Which light is number {n}?','彩灯每四盏一组循环，第 {n} 盏是什么？','彩燈每四盞一組循環，第 {n} 盞是什麼？','Las luces se repiten cada cuatro. ¿Cuál es la número {n}?','As luzes se repetem em grupos de quatro. Qual é a de número {n}?','ライトは4個ずつ繰り返します。{n}番目はどれ？','Die Lichter wiederholen sich in Vierergruppen. Welches ist Nummer {n}?','Les lumières se répètent par groupes de quatre. Quelle est la lumière nº {n} ?','Lampu berulang setiap empat buah. Apa lampu ke-{n}?','조명이 네 개씩 반복돼요. {n}번째는 무엇일까요?'],
-  label:['Read the gift code from right to left. Which code opens the box?','从右往左读礼盒密码，哪一组能开锁？','從右往左讀禮盒密碼，哪一組能開鎖？','Lee la clave del regalo de derecha a izquierda. ¿Qué clave abre la caja?','Leia a senha do presente da direita para a esquerda. Qual abre a caixa?','プレゼントの暗証番号を右から左に読むと？','Lies den Geschenkcode von rechts nach links. Welcher Code öffnet die Schachtel?','Lis le code du cadeau de droite à gauche. Quel code ouvre la boîte ?','Baca kode kado dari kanan ke kiri. Kode mana yang membuka kotak?','선물 상자의 암호를 오른쪽부터 왼쪽으로 읽으면 어떻게 될까요?'],
-  bell:['How many points is one bell worth?','一个铃铛值几分？','一個鈴鐺值幾分？','¿Cuántos puntos vale una campana?','Quantos pontos vale um sino?','ベル1個は何点？','Wie viele Punkte zählt eine Glocke?','Combien de points vaut une cloche ?','Berapa nilai satu lonceng?','종 하나는 몇 점일까요?'],
-  sleigh:['The sleigh drops off {n} gifts at each house. How many are left after the third stop?','雪橇每到一家送出 {n} 件礼物，送完第三家还剩几件？','雪橇每到一家送出 {n} 件禮物，送完第三家還剩幾件？','El trineo deja {n} regalos en cada casa. ¿Cuántos quedan tras la tercera parada?','O trenó deixa {n} presentes em cada casa. Quantos restam após a terceira parada?','そりは1軒につき{n}個のプレゼントを届けます。3軒目を終えると残りは何個？','Der Schlitten liefert pro Haus {n} Geschenke. Wie viele bleiben nach dem dritten Halt?','Le traîneau laisse {n} cadeaux par maison. Combien en reste-t-il après le troisième arrêt ?','Kereta salju mengantar {n} kado per rumah. Berapa sisa kado setelah rumah ketiga?','썰매가 집마다 선물을 {n}개씩 배달해요. 세 번째 집까지 배달하면 몇 개가 남을까요?'],
-  together:['Two bells ring together now, then every {a} and {b} seconds. In how many seconds will they next ring together?','两只铃铛刚一起响过，之后分别每 {a} 秒和 {b} 秒响一次。再过几秒首次同时响？','兩個鈴鐺剛一起響過，之後分別每 {a} 秒和 {b} 秒響一次。再過幾秒首次同時響？','Dos campanas suenan a la vez y luego cada {a} y {b} segundos. ¿En cuántos segundos volverán a coincidir por primera vez?','Dois sinos tocam juntos e depois a cada {a} e {b} segundos. Daqui a quantos segundos voltarão a tocar juntos pela primeira vez?','同時に鳴ったベルがそれぞれ{a}秒、{b}秒おきに鳴ります。次に同時に鳴るのは何秒後？','Zwei Glocken läuten jetzt zusammen, dann alle {a} bzw. {b} Sekunden. Nach wie vielen Sekunden läuten sie erstmals wieder zusammen?','Deux cloches sonnent ensemble, puis toutes les {a} et {b} secondes. Dans combien de secondes sonneront-elles de nouveau ensemble pour la première fois ?','Dua lonceng berbunyi bersama, lalu tiap {a} dan {b} detik. Berapa detik lagi keduanya pertama kali berbunyi bersama?','두 종이 동시에 울린 뒤 각각 {a}초, {b}초마다 울려요. 몇 초 뒤에 처음으로 다시 함께 울릴까요?'],
-  midnight:['How many seconds until the new year?','离新年零点还有几秒？','離新年零點還有幾秒？','¿Cuántos segundos faltan para el Año Nuevo?','Quantos segundos faltam para o Ano-Novo?','新年まであと何秒？','Wie viele Sekunden sind es noch bis Neujahr?','Combien de secondes avant le Nouvel An ?','Berapa detik lagi menuju tahun baru?','새해까지 몇 초 남았을까요?'],
-  fireworks:['Each burst has {n} more stars than the last. How many in the fourth burst?','每束烟花比前一束多 {n} 颗星，第四束有几颗？','每束煙火比前一束多 {n} 顆星，第四束有幾顆？','Cada estallido tiene {n} estrellas más que el anterior. ¿Cuántas hay en el cuarto?','Cada explosão tem {n} estrelas a mais que a anterior. Quantas há na quarta?','花火の星が毎回{n}個ずつ増えます。4回目は何個？','Jede Rakete zeigt {n} Sterne mehr als die vorige. Wie viele zeigt die vierte?','Chaque feu produit {n} étoiles de plus que le précédent. Combien pour le quatrième ?','Setiap letusan menambah {n} bintang dari sebelumnya. Ada berapa di letusan keempat?','폭죽이 터질 때마다 별이 {n}개씩 늘어나요. 네 번째에는 몇 개일까요?'],
-  chimes:['The clock strikes {n} times, {a} seconds apart. How many seconds pass from the first strike to the last?','钟声响 {n} 次，间隔 {a} 秒。从第一声到最后一声共几秒？','鐘聲響 {n} 次，間隔 {a} 秒。從第一聲到最後一聲共幾秒？','El reloj da {n} campanadas separadas por {a} segundos. ¿Cuántos segundos pasan entre la primera y la última?','O relógio dá {n} badaladas com intervalos de {a} segundos. Quantos segundos se passam da primeira à última?','時計の鐘が{a}秒おきに{n}回鳴ります。最初から最後まで何秒？','Die Uhr schlägt {n} Mal im Abstand von {a} Sekunden. Wie viele Sekunden vergehen vom ersten bis zum letzten Schlag?','L’horloge sonne {n} fois à {a} secondes d’intervalle. Combien de secondes séparent le premier coup du dernier ?','Jam berdentang {n} kali dengan jeda {a} detik. Berapa detik dari dentang pertama hingga terakhir?','시계가 {a}초 간격으로 {n}번 울려요. 첫 소리부터 마지막 소리까지 몇 초일까요?'],
-  party:['At the party, {n} friends high-five each other once per pair. How many high-fives in all?','跨年派对上，{n} 位朋友每两人击掌一次，共击掌几次？','跨年派對上，{n} 位朋友每兩人擊掌一次，共擊掌幾次？','En la fiesta, {n} amigos chocan las manos una vez por pareja. ¿Cuántos choques hay en total?','Na festa, {n} amigos batem as mãos uma vez por dupla. Quantos toques ao todo?','パーティーで{n}人の友達が全員と1回ずつハイタッチ。全部で何回？','Auf der Party klatschen sich {n} Freunde paarweise einmal ab. Wie viele High Fives sind das?','À la fête, {n} amis se tapent dans la main une fois par paire. Combien de fois en tout ?','Di pesta, {n} teman saling tos satu kali per pasangan. Berapa kali tos semuanya?','파티에서 친구 {n}명이 두 사람씩 짝을 지어 서로 한 번씩 하이파이브해요. 모두 몇 번일까요?'],
-  clock:['The fireworks end {n} minutes after this time. What time is it then?','从这个时刻起再过 {n} 分钟烟花结束，那时是几点？','從這個時刻起再過 {n} 分鐘煙火結束，那時是幾點？','Los fuegos artificiales terminan {n} minutos después de esta hora. ¿Qué hora será?','Os fogos terminam {n} minutos após este horário. Que horas serão?','表示時刻の{n}分後に花火が終わります。何時何分？','Das Feuerwerk endet {n} Minuten später. Wie spät ist es dann?','Le feu d’artifice finit {n} minutes après cette heure. Quelle heure sera-t-il ?','Kembang api berakhir {n} menit setelah waktu ini. Pukul berapa saat itu?','표시된 시각에서 {n}분 뒤에 불꽃놀이가 끝나요. 그때는 몇 시 몇 분일까요?']
+  lights:[
+    "The four symbols repeat from left to right. If the first is in position 1, which symbol is in position {n}?",
+    "这四个图案按从左到右的顺序循环排列。把最左边的图案算作第 1 个，第 {n} 个是什么图案？",
+    "這四個圖案按從左到右的順序重複排列。把最左邊的圖案算作第 1 個，第 {n} 個是什麼圖案？",
+    "Estos cuatro símbolos se repiten de izquierda a derecha. Si el primero ocupa la posición 1, ¿cuál ocupa la posición {n}?",
+    "Os quatro símbolos se repetem da esquerda para a direita. Se o primeiro está na posição 1, qual está na posição {n}?",
+    "この4つの絵柄が左から順に繰り返されます。左端を1番目とすると、{n}番目の絵柄はどれですか？",
+    "Die vier Symbole wiederholen sich von links nach rechts. Ganz links ist Platz 1. Welches Symbol steht auf Platz {n}?",
+    "Les quatre symboles se répètent de gauche à droite. Si celui de gauche occupe la place 1, lequel occupe la place {n} ?",
+    "Keempat simbol ini berulang dari kiri ke kanan. Jika simbol paling kiri dihitung sebagai yang pertama, apa simbol ke-{n}?",
+    "네 가지 그림이 왼쪽부터 순서대로 반복돼요. 맨 왼쪽을 1번째로 세면 {n}번째 그림은 무엇일까요?"
+  ],
+  label:[
+    "The four digits on the gift tag unlock the box when entered from right to left. Which code should you enter?",
+    "礼盒标签上有四个数字。从最右边开始，逐位向左输入。开锁密码是多少？",
+    "禮盒標籤上有四個數字。從最右邊開始，逐位向左輸入。開鎖密碼是多少？",
+    "Para abrir la caja, introduce las cuatro cifras de la etiqueta de derecha a izquierda. ¿Qué código debes marcar?",
+    "Para abrir a caixa, digite os quatro algarismos da etiqueta da direita para a esquerda. Qual é a senha?",
+    "プレゼントの箱を開けるには、タグの数字を右端から左へ1桁ずつ入力します。4桁の暗証番号はどれですか？",
+    "Gib die vier Ziffern auf dem Geschenkanhänger von rechts nach links ein. Welcher Code öffnet die Schachtel?",
+    "Pour ouvrir la boîte, saisis les quatre chiffres de l’étiquette de droite à gauche. Quel est le code ?",
+    "Masukkan empat angka pada label kado dari kanan ke kiri untuk membuka kotak. Apa kodenya?",
+    "선물 상자의 라벨에 적힌 숫자를 오른쪽 끝부터 왼쪽으로 하나씩 입력해요. 네 자리 비밀번호는 무엇일까요?"
+  ],
+  bell:[
+    "Each symbol always has the same point value. How many points is one bell worth?",
+    "相同的图案代表相同的分值。一个铃铛值多少分？",
+    "相同的圖案代表相同的分數。一個鈴鐺值幾分？",
+    "Cada símbolo tiene un valor fijo. ¿Cuántos puntos vale una campana?",
+    "Cada símbolo tem um valor fixo. Quantos pontos vale um sino?",
+    "同じ絵柄はいつも同じ点数です。ベル1個は何点ですか？",
+    "Jedes Symbol hat einen festen Punktwert. Wie viele Punkte ist eine Glocke wert?",
+    "Chaque symbole a une valeur fixe. Combien de points vaut une cloche ?",
+    "Nilai setiap simbol selalu tetap. Berapa poin untuk satu lonceng?",
+    "같은 그림은 항상 같은 점수를 나타내요. 종 한 개는 몇 점일까요?"
+  ],
+  sleigh:[
+    "The sleigh delivers {n} gifts to each of three houses. How many gifts are left on the sleigh after all three deliveries?",
+    "雪橇要给 3 户人家送礼物，每户送 {n} 件。送完这 3 户后，雪橇上还剩几件礼物？",
+    "雪橇要送禮物給 3 戶人家，每戶送 {n} 件。送完這 3 戶後，雪橇上還剩幾件禮物？",
+    "El trineo reparte {n} regalos en cada una de tres casas. ¿Cuántos regalos quedan en el trineo después de las tres entregas?",
+    "O trenó entrega {n} presentes em cada uma de três casas. Quantos presentes sobram no trenó após as três entregas?",
+    "そりで3軒の家にプレゼントを{n}個ずつ届けます。3軒すべてに届けた後、そりには何個残りますか？",
+    "Der Schlitten liefert an drei Häuser jeweils {n} Geschenke. Wie viele Geschenke bleiben danach auf dem Schlitten?",
+    "Le traîneau livre {n} cadeaux à chacune des trois maisons. Combien de cadeaux reste-t-il sur le traîneau après ces trois livraisons ?",
+    "Kereta salju mengantar kado ke tiga rumah. Setiap rumah mendapat {n} kado. Berapa kado yang tersisa di kereta setelah ketiga pengantaran itu?",
+    "썰매로 세 집에 선물을 한 집당 {n}개씩 배달해요. 세 집에 모두 배달한 뒤 썰매에 선물이 몇 개 남을까요?"
+  ],
+  sleighBoard:[
+    "🎁 Starting load: {load} gifts",
+    "🎁 出发时装有 {load} 件礼物",
+    "🎁 出發時載有 {load} 件禮物",
+    "🎁 Al salir: {load} regalos",
+    "🎁 Na saída: {load} presentes",
+    "🎁 出発時のプレゼントは{load}個",
+    "🎁 Bei der Abfahrt: {load} Geschenke",
+    "🎁 Au départ : {load} cadeaux",
+    "🎁 Saat berangkat: {load} kado",
+    "🎁 출발할 때 실은 선물 {load}개"
+  ],
+  together:[
+    "Two bells have just rung together. How many seconds will pass before they next ring together?",
+    "两只铃铛刚刚同时响过。再过多少秒，它们会再次同时响起？",
+    "兩個鈴鐺剛剛同時響了一聲。下次同時響起是在幾秒後？",
+    "Dos campanas acaban de sonar a la vez. ¿Cuántos segundos pasarán hasta la próxima vez que suenen juntas?",
+    "Dois sinos acabaram de tocar juntos. Quantos segundos faltam para a próxima vez que tocarão juntos?",
+    "今、2つのベルが同時に鳴りました。次に同時に鳴るのは何秒後ですか？",
+    "Zwei Glocken haben gerade gleichzeitig geläutet. Nach wie vielen Sekunden läuten sie das nächste Mal gleichzeitig?",
+    "Deux cloches viennent de sonner ensemble. Dans combien de secondes sonneront-elles de nouveau ensemble ?",
+    "Dua lonceng baru saja berbunyi bersamaan. Berapa detik lagi hingga keduanya kembali berbunyi bersamaan?",
+    "두 종이 방금 동시에 울렸어요. 다음에 두 종이 동시에 울리는 건 몇 초 뒤일까요?"
+  ],
+  togetherBoard:[
+    "Bell A rings every {a} seconds\nBell B rings every {b} seconds",
+    "铃铛 A 每 {a} 秒响一次\n铃铛 B 每 {b} 秒响一次",
+    "鈴鐺 A 每 {a} 秒響一次\n鈴鐺 B 每 {b} 秒響一次",
+    "Campana A: cada {a} segundos\nCampana B: cada {b} segundos",
+    "Sino A: a cada {a} segundos\nSino B: a cada {b} segundos",
+    "ベルAは{a}秒ごとに鳴ります\nベルBは{b}秒ごとに鳴ります",
+    "Glocke A läutet alle {a} Sekunden\nGlocke B läutet alle {b} Sekunden",
+    "Cloche A : toutes les {a} secondes\nCloche B : toutes les {b} secondes",
+    "Lonceng A berbunyi tiap {a} detik\nLonceng B berbunyi tiap {b} detik",
+    "종 A는 {a}초마다 울려요\n종 B는 {b}초마다 울려요"
+  ],
+  togetherReason:[
+    "Both bells first ring together again after {meet} seconds.",
+    "两行中第一个相同的数字是 {meet}，这就是下次同时响铃要等的秒数。",
+    "兩行中第一個相同的數字是 {meet}，這就是下次同時響鈴要等的秒數。",
+    "La primera coincidencia es a los {meet} segundos.",
+    "Os dois sinos voltam a tocar juntos após {meet} segundos.",
+    "両方の列に共通する最小の数から、次に同時に鳴るのは{meet}秒後です。",
+    "Nach {meet} Sekunden läuten beide Glocken zum ersten Mal wieder zusammen.",
+    "Les deux cloches sonnent à nouveau ensemble au bout de {meet} secondes.",
+    "Waktu pertama yang sama pada kedua baris adalah {meet} detik setelah mulai.",
+    "두 줄에 처음으로 함께 나오는 수를 보면 두 종은 {meet}초 뒤에 다시 함께 울려요."
+  ],
+  midnight:[
+    "It is December 31. How many seconds are left until midnight on January 1?",
+    "现在是 12 月 31 日。距离 1 月 1 日零点还有多少秒？",
+    "現在是 12 月 31 日。距離 1 月 1 日凌晨零點還有幾秒？",
+    "Es 31 de diciembre. ¿Cuántos segundos faltan para las 00:00 del 1 de enero?",
+    "É 31 de dezembro. Quantos segundos faltam para a meia-noite que marca o início de 1º de janeiro?",
+    "今日は12月31日です。1月1日午前0時まであと何秒ですか？",
+    "Es ist der 31. Dezember. Wie viele Sekunden fehlen noch bis 0 Uhr am 1. Januar?",
+    "Nous sommes le 31 décembre. Dans combien de secondes sera-t-il minuit, le 1er janvier ?",
+    "Sekarang tanggal 31 Desember. Berapa detik lagi hingga pukul 00.00 tanggal 1 Januari?",
+    "지금은 12월 31일이에요. 1월 1일 0시까지 몇 초 남았을까요?"
+  ],
+  fireworks:[
+    "The numbers show the stars in the first three bursts. Each burst has {n} more stars than the one before. How many stars are in the fourth burst?",
+    "下方依次列出前三束烟花的星星数量。每束比前一束多 {n} 颗，第四束有多少颗星星？",
+    "下方依序列出前三束煙火的星星數量。每束比前一束多 {n} 顆，第四束有幾顆星星？",
+    "Los números indican las estrellas de los tres primeros estallidos. Cada uno tiene {n} estrellas más que el anterior. ¿Cuántas hay en el cuarto?",
+    "Os números mostram quantas estrelas há em cada uma das três primeiras explosões. Cada explosão tem {n} estrelas a mais que a anterior. Quantas há na quarta?",
+    "下の数字は最初の3発の花火に見える星の数です。1発ごとに星が{n}個ずつ増えると、4発目には何個見えますか？",
+    "Die Zahlen zeigen die Sterne der ersten drei Raketen. Jede Rakete zeigt {n} Sterne mehr als die vorige. Wie viele zeigt die vierte?",
+    "Voici le nombre d’étoiles des trois premières fusées. Chaque fusée produit {n} étoiles de plus que la précédente. Combien en produit la quatrième ?",
+    "Angka berikut menunjukkan jumlah bintang pada tiga letusan kembang api pertama. Tiap letusan menghasilkan {n} bintang lebih banyak dari sebelumnya. Berapa bintang pada letusan keempat?",
+    "아래 숫자는 처음 세 번의 불꽃놀이에서 보인 별의 개수예요. 매번 별이 {n}개씩 늘어난다면 네 번째에는 몇 개가 보일까요?"
+  ],
+  chimes:[
+    "The clock strikes every {a} seconds. How many seconds pass from the start of the first strike to the start of the last?",
+    "钟每隔 {a} 秒响一声。从第一声响起到最后一声响起，经过了多少秒？",
+    "鐘每隔 {a} 秒響一聲。從第一聲響起到最後一聲響起，經過了幾秒？",
+    "El reloj da una campanada cada {a} segundos. ¿Cuántos segundos pasan desde el inicio de la primera hasta el inicio de la última?",
+    "O relógio dá uma badalada a cada {a} segundos. Quantos segundos se passam do início da primeira ao início da última?",
+    "時計の鐘が{a}秒おきに鳴ります。最初の音が鳴り始めてから最後の音が鳴り始めるまで何秒ですか？",
+    "Die Uhr schlägt alle {a} Sekunden. Wie viele Sekunden vergehen vom Beginn des ersten bis zum Beginn des letzten Schlags?",
+    "L’horloge sonne toutes les {a} secondes. Combien de secondes s’écoulent entre le début du premier coup et le début du dernier ?",
+    "Jam berdentang setiap {a} detik. Berapa detik dari awal dentang pertama hingga awal dentang terakhir?",
+    "시계의 종이 {a}초마다 울려요. 첫 소리가 시작될 때부터 마지막 소리가 시작될 때까지 몇 초가 걸릴까요?"
+  ],
+  chimesBoard:[
+    "🔔 Total: {n} strikes",
+    "🔔 一共响 {n} 声",
+    "🔔 總共響 {n} 聲",
+    "🔔 En total: {n} campanadas",
+    "🔔 Total: {n} badaladas",
+    "🔔 鐘は全部で{n}回鳴ります",
+    "🔔 Insgesamt {n} Schläge",
+    "🔔 Au total : {n} coups",
+    "🔔 Jumlah dentang: {n} kali",
+    "🔔 종이 총 {n}번 울려요"
+  ],
+  party:[
+    "Everyone high-fives every other person exactly once. Count each pair’s high-five once. How many high-fives are there?",
+    "每个人都和其他每个人击掌一次。两人互相击掌只算一次。大家一共击掌多少次？",
+    "每個人都和其他每個人擊掌一次。兩人互相擊掌只算一次。大家總共擊掌幾次？",
+    "Cada persona choca la mano una vez con cada una de las demás. Si cada pareja cuenta una sola vez, ¿cuántos choques de manos hay en total?",
+    "Cada pessoa bate na mão de cada uma das outras uma vez. Contando cada dupla uma única vez, quantos toques de mão há ao todo?",
+    "全員が自分以外の全員と1回ずつハイタッチします。2人のハイタッチを1回と数えると、全部で何回ですか？",
+    "Jede Person klatscht mit jeder anderen genau einmal ab. Jedes Paar zählt nur einmal. Wie viele High Fives gibt es insgesamt?",
+    "Chaque personne tape une fois dans la main de chacune des autres. En comptant chaque paire une seule fois, combien y a-t-il de tapes en tout ?",
+    "Setiap orang melakukan tos satu kali dengan setiap orang lainnya. Satu pasangan dihitung satu kali. Berapa jumlah tos seluruhnya?",
+    "각자 다른 모든 사람과 한 번씩 하이파이브를 해요. 두 사람이 서로 손을 마주치는 것을 한 번으로 세면 모두 몇 번일까요?"
+  ],
+  partyBoard:[
+    "🎉 {n} people at the party",
+    "🎉 派对上共有 {n} 人",
+    "🎉 派對上共有 {n} 人",
+    "🎉 {n} personas en la fiesta",
+    "🎉 {n} pessoas na festa",
+    "🎉 参加者は全部で{n}人",
+    "🎉 {n} Personen auf der Party",
+    "🎉 {n} personnes à la fête",
+    "🎉 Ada {n} orang di pesta",
+    "🎉 파티에 온 사람은 총 {n}명"
+  ],
+  clock:[
+    "The fireworks start at the time shown and last {n} minutes. What time do they end on the 24-hour clock?",
+    "烟花表演在下方所示时刻开始，持续 {n} 分钟。按 24 小时制，结束时是几点几分？",
+    "煙火表演在下方所示時刻開始，持續 {n} 分鐘。以 24 小時制表示，結束時是幾點幾分？",
+    "Los fuegos artificiales empiezan a la hora indicada y duran {n} minutos. ¿A qué hora terminan en formato de 24 horas?",
+    "Os fogos começam no horário indicado e duram {n} minutos. A que horas terminam no formato de 24 horas?",
+    "花火は下の時刻に始まり、{n}分間続きます。終了時刻を24時間制で表すと何時何分ですか？",
+    "Das Feuerwerk beginnt zur angezeigten Uhrzeit und dauert {n} Minuten. Wann endet es im 24-Stunden-Format?",
+    "Le feu d’artifice commence à l’heure indiquée et dure {n} minutes. À quelle heure se termine-t-il au format 24 heures ?",
+    "Pertunjukan kembang api dimulai pada waktu yang tertera dan berlangsung selama {n} menit. Pukul berapa pertunjukan berakhir dalam format 24 jam?",
+    "불꽃놀이는 아래 시각에 시작해 {n}분 동안 이어져요. 끝나는 시각을 24시간제로 나타내면 몇 시 몇 분일까요?"
+  ],
+  clockReason:[
+    "There are {before} minutes until midnight.\n{n} − {before} = {after} minutes after midnight → {end}",
+    "离零点还有 {before} 分钟。\n{n} − {before} = {after} 分钟，所以结束时是 {end}。",
+    "距離午夜還有 {before} 分鐘。\n{n} − {before} = {after} 分鐘，所以結束時是 {end}。",
+    "Faltan {before} minutos para medianoche.\n{n} − {before} = {after} minutos después de medianoche → {end}",
+    "Faltam {before} minutos para a meia-noite.\n{n} − {before} = {after} minutos depois da meia-noite → {end}",
+    "午前0時まであと{before}分です。\n{n} − {before} = {after}分なので、終了時刻は{end}です。",
+    "Bis Mitternacht sind es {before} Minuten.\n{n} − {before} = {after} Minuten nach Mitternacht → {end}",
+    "Il reste {before} minutes avant minuit.\n{n} − {before} = {after} minutes après minuit → {end}",
+    "Masih ada {before} menit hingga tengah malam.\n{n} − {before} = {after} menit setelah tengah malam → {end}",
+    "자정까지 {before}분 남았어요.\n{n} − {before} = {after}분이므로 {end}에 끝나요."
+  ],
  };
+ function translated(key,vars,lang){
+  const template=copy[key][languages.indexOf(lang)]||copy[key][0];
+  return template.replace(/\{(\w+)\}/g,(_,name)=>String(vars[name]));
+ }
+ // Keep quantities and intervals in the locale of the current screen, even on relabel.
+ function present(q,lang){
+  const {key,vars}=q;
+  const display=copy[key+'Board']?translated(key+'Board',vars,lang):q.display;
+  let explain=q.explain;
+  if(key==='together')explain+='\n'+translated('togetherReason',{meet:q.answer},lang);
+  if(key==='clock')explain=translated('clockReason',{...vars,end:q.answer},lang);
+  return {prompt:translated(key,vars,lang),display,explain};
+ }
  function eventFor(date=new Date()){
   const month=date.getMonth()+1,day=date.getDate();
   if(month===12&&day>=15&&day<=26)return 'christmas';
@@ -46,13 +241,13 @@
    const digits=shuffled('123456789').slice(0,4),[a,b,c,d]=digits;
    const gift=pick(6,2),bell=pick(5,4),drop=pick(4,2),left=pick(10,4),load=left+drop*3;
    const [first,second,meet]=[[4,6,12],[6,9,18],[3,5,15],[4,5,20],[6,8,24]][pick(5)];
-   const times=step=>Array.from({length:meet/step},(_,i)=>step*(i+1)).join(' · ');
+   const times=step=>Array.from({length:meet/step},(_,i)=>step*(i+1)).join(', ');
    return [
-    puzzle('lights',{n:position},sequence.join(' ')+' …',sequence[index],position+' = 4 × '+Math.floor((position-1)/4)+' + '+(index+1)+' → '+sequence[index],sequence),
-    puzzle('label',{},'🎁  '+digits.join(' '),d+c+b+a,digits.join(' ')+' → '+[d,c,b,a].join(' '),[d+c+b+a,a+b+c+d,c+d+a+b,b+a+d+c]),
+    puzzle('lights',{n:position},sequence.join(' ')+' …',sequence[index],sequence.map((symbol,i)=>(position-index+i)+'\u00a0'+symbol).join('  ')+'\n'+position+' → '+sequence[index],sequence),
+    puzzle('label',{},digits.join(' '),d+c+b+a,digits.join(' ')+' → '+[d,c,b,a].join(' '),[d+c+b+a,a+b+c+d,c+d+a+b,b+a+d+c]),
     puzzle('bell',{},'🎁 + 🎁 = '+(gift*2)+'\n🎁 + 🔔 = '+(gift+bell),bell,'🎁 = '+(gift*2)+' ÷ 2 = '+gift+'\n🔔 = '+(gift+bell)+' − '+gift+' = '+bell),
-    puzzle('sleigh',{n:drop},'🎁 × '+load+' → 🏠 🏠 🏠',left,load+' − 3 × '+drop+' = '+left),
-    puzzle('together',{a:first,b:second},'🔔 × '+first+'    🔔 × '+second,meet,times(first)+'\n'+times(second),[meet,first+second,meet*2,second])
+    puzzle('sleigh',{n:drop,load},null,left,'3 × '+drop+' = '+(3*drop)+'\n'+load+' − '+(3*drop)+' = '+left),
+    puzzle('together',{a:first,b:second},null,meet,'A: '+times(first)+'\nB: '+times(second),[meet,first+second,meet*2,second])
    ];
   }
   if(kind==='newyear'){
@@ -61,15 +256,15 @@
    const before=pick(18,5),after=pick(20,6),start='23:'+(60-before),end=n=>'00:'+String(n).padStart(2,'0');
    return [
     puzzle('midnight',{},'23:59:'+seconds,60-seconds,'60 − '+seconds+' = '+(60-seconds)),
-    puzzle('fireworks',{n:extra},'🎆  '+[stars,stars+extra,stars+2*extra,'?'].join(' · '),stars+extra*3,stars+2*extra+' + '+extra+' = '+(stars+3*extra)),
-    puzzle('chimes',{n:strikes,a:interval},'🔔 × '+strikes,(strikes-1)*interval,'('+strikes+' − 1) × '+interval+' = '+(strikes-1)*interval,[strikes*interval,(strikes-1)*interval,strikes*interval+1,(strikes+1)*interval]),
-    puzzle('party',{n:people},'🖐️ × '+people,pairs,Array.from({length:people-1},(_,i)=>i+1).join(' + ')+' = '+pairs,[pairs,people*2-1,people*(people-1),pairs+1]),
-    puzzle('clock',{n:before+after},'🎇  '+start,end(after),start+' + '+before+' → 00:00\n'+(before+after)+' − '+before+' = '+after+' → '+end(after),[after,after+1,after-1,after+10].map(end))
+    puzzle('fireworks',{n:extra},[stars,stars+extra,stars+2*extra,'?'].join(' → '),stars+extra*3,stars+2*extra+' + '+extra+' = '+(stars+3*extra)),
+    puzzle('chimes',{n:strikes,a:interval},null,(strikes-1)*interval,'('+strikes+' − 1) × '+interval+' = '+(strikes-1)*interval,[strikes*interval,(strikes-1)*interval,strikes*interval+1,(strikes+1)*interval]),
+    puzzle('party',{n:people},null,pairs,Array.from({length:people-1},(_,i)=>i+1).join(' + ')+' = '+pairs,[pairs,people*2-1,people*(people-1),pairs+1]),
+    puzzle('clock',{n:before+after,before,after},start,end(after),null,[after,after+1,after-1,after+10].map(end))
    ];
   }
   throw new RangeError('Unknown seasonal challenge');
  }
- if(typeof module!=='undefined'&&module.exports)module.exports={eventFor,makeRound,languages,copy};
+ if(typeof module!=='undefined'&&module.exports)module.exports={eventFor,makeRound,languages,copy,present};
  if(!root.document)return;
  const doc=root.document,container=()=>doc.getElementById('app'),locale=()=>root.VQLocale?.get()||'en';
  let view=null,round=null,active=true,midnight,request=null;
@@ -79,9 +274,7 @@
  const onPage=node=>node?.isConnected&&container()?.contains(node);
  const visible=()=>active&&doc.visibilityState!=='hidden';
  function text(key,vars={}){
-  const message=copy[key]?.[languages.indexOf(locale())]||copy[key]?.[0];
-  if(!message)return root.VQLocale.message('puzzleLab.'+key,vars);
-  return message.replace(/\{(\w+)\}/g,(_,name)=>String(vars[name]));
+  return copy[key]?translated(key,vars,locale()):root.VQLocale.message('puzzleLab.'+key,vars);
  }
  function el(tag,className,value){
   const node=doc.createElement(tag);node.className=className;
@@ -201,7 +394,8 @@
   const {kind,items,index,choice,score}=round,done=index===5;
   const panel=el('section','panel vq-holiday-round');
   panel.dataset.holiday=kind;panel.lang=locale();
-  const heading=el('h2','vh-heading',done?text('resultTitle'):text(items[index].key,items[index].vars));
+  const content=done?null:present(items[index],locale());
+  const heading=el('h2','vh-heading',done?text('resultTitle'):content.prompt);
   heading.tabIndex=-1;heading.id='vh-prompt';panel.setAttribute('aria-labelledby',heading.id);
   let focus=heading;
   const meta=el('div','vh-meta'),name=el('strong','vh-date',text(kind));
@@ -215,14 +409,14 @@
    const progress=el('div','vh-progress');
    progress.append(el('span','',text('progress',{current:index+1,total:5})),el('span','',text('score',{score,total:5})));
    const bar=el('progress','vh-meter');bar.max=5;bar.value=index+(answered?1:0);bar.setAttribute('aria-hidden','true');
-   panel.append(progress,bar,heading,el('div','vh-board',question.display));
+   panel.append(progress,bar,heading,el('div',copy[question.key+'Board']?'vh-board vh-facts':'vh-board',content.display));
    const buttons=el('div','vh-choices');
    for(const option of question.options){
     const node=button('answer',option,()=>answer(option));
     if(answered){
      node.disabled=true;
      if(option===question.answer){node.classList.add('vh-good');node.append(el('small','','✓ '+text('correctChoice')));}
-     else if(option===choice){node.classList.add('vh-miss');node.append(el('small','','× '+text('yourChoice')));}
+     else if(option===choice){node.classList.add('vh-miss');node.append(el('small','',text('yourChoice')));}
     }
     buttons.append(node);
    }
@@ -230,7 +424,7 @@
    if(answered){
     const reason=el('div','vh-reason');
     reason.tabIndex=-1;reason.setAttribute('role','status');
-    reason.append(el('strong','',text(choice===question.answer?'correct':'incorrect')),el('div','vh-math',question.explain));
+    reason.append(el('strong','',text(choice===question.answer?'correct':'incorrect')),el('div','vh-math',content.explain));
     panel.append(reason,button('next',text(index===4?'seeResult':'next')+'  →',next));
     focus=reason;
    }

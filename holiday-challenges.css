@@ -84,6 +84,16 @@
  border-radius:16px;
  background:#09162b80;
 }
+.vh-board.vh-facts,.vh-reason .vh-math {
+ letter-spacing:normal;
+ text-wrap:pretty;
+ overflow-wrap:anywhere;
+ line-height:1.55;
+}
+.vh-board.vh-facts {
+ font-size:clamp(17px,3.6vw,22px);
+ padding:14px 10px;
+}
 .vh-choices {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
 .vh-choices .vh-answer {
  display:grid;

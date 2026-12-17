@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const {eventFor,makeRound,copy,languages}=require('../holiday-challenges.js');
+const {eventFor,makeRound,copy,languages,present}=require('../holiday-challenges.js');
 const strings=require('../puzzle-lab-copy.js');
 const source=fs.readFileSync(require.resolve('../holiday-challenges.js'),'utf8');
 
@@ -26,13 +26,13 @@ test('every prompt has the same interpolation variables across the ten locales',
 });
 
 test('generated rounds give unique options, explanations and mathematically correct answers',()=>{
- const numbers=q=>q.display.match(/\d+/g).map(Number);
+ const numbers=q=>present(q,"en").display.match(/\d+/g).map(Number);
  for(let i=0;i<200;i++){
   const x=makeRound('christmas'),y=makeRound('newyear');
   assert.equal(x.length,5);assert.equal(y.length,5);assert.equal(new Set([...x,...y].map(q=>q.key)).size,10);
   for(const q of [...x,...y]){
    assert.equal(new Set(q.options).size,4);assert.ok(q.options.includes(q.answer));
-   assert.ok(q.explain.includes(q.answer)||q.explain.replaceAll(' ','').includes(q.answer));
+   const {explain}=present(q,'en');assert.ok(explain.replaceAll(' ','').includes(q.answer));
   }
   assert.equal(x[0].answer,x[0].display.split(' ')[(x[0].vars.n-1)%4]);
   assert.equal(x[1].answer,numbers(x[1]).reverse().join(''));
@@ -113,7 +113,7 @@ test('each event scores just once per answer, shows feedback, replays and return
   const round=makeRound(kind,()=>0.42);
   for(const [i,q] of round.entries()){
    const pick=f.app.all().find(n=>n.dataset.holidayAction==='answer'&&((n.textContent===q.answer)===(i!==1)));
-   pick.onclick();pick.onclick();assert.ok(f.app.textContent.includes(q.explain));assert.equal(f.calls.answer.length,i+1);
+   pick.onclick();pick.onclick();assert.ok(f.app.textContent.includes(present(q,locale).explain));assert.equal(f.calls.answer.length,i+1);
    const next=f.action('next');next.onclick();next.onclick();
   }
   assert.equal(f.context.mode,'holidayResult');assert.deepEqual(f.calls.answer,[true,false,true,true,true]);assert.deepEqual(f.calls.end,[true]);
@@ -136,4 +136,43 @@ test('retries use the latest answer, old pages and suspended callbacks cannot co
  f.context.document.visibilityState='visible';f.events.visibilitychange();
  f.gate.age=true;advance();assert.ok(f.action('next'));
  f.events.pagehide();advance();assert.deepEqual(f.calls.end,[false]);assert.equal(f.context.mode,'home');
+});
+
+
+test('quantities, intervals and head counts have explicit units, with no icon-count notation',()=>{
+ const units={
+  en:['gifts','seconds','strikes','people'], 'zh-CN':['件礼物','秒','声','人'], 'zh-TW':['件禮物','秒','聲','人'],
+  es:['regalos','segundos','campanadas','personas'], 'pt-BR':['presentes','segundos','badaladas','pessoas'],
+  ja:['個','秒','回','人'], de:['Geschenke','Sekunden','Schläge','Personen'],
+  fr:['cadeaux','secondes','coups','personnes'], id:['kado','detik','kali','orang'], ko:['개','초','번','명']
+ };
+ for(const lang of languages)for(const seed of [0,0.2,0.4,0.6,0.8,0.99999]){
+  const qs=[...makeRound('christmas',()=>seed),...makeRound('newyear',()=>seed)];
+  for(const q of qs){
+   const {prompt,display,explain}=present(q,lang);
+   for(const v of [prompt,display,explain]){
+    assert.ok(v?.trim());assert.doesNotMatch(v,/undefined|null|NaN|[{}]/);
+   }
+   assert.doesNotMatch(prompt+display,/×|[xX]\s*\d/);
+   assert.ok(explain.replaceAll(' ','').includes(q.answer),lang+' '+q.key);
+   assert.ok(q.options.every(v=>v.trim()&&!v.includes('×')));
+  }
+  const [load,seconds,strikes,people]=units[lang];
+  for(const [i,unit,value] of [[3,load,qs[3].vars.load],[7,strikes,qs[7].vars.n],[8,people,qs[8].vars.n]]){
+   const board=present(qs[i],lang).display;
+   assert.ok(board.includes(unit),board);
+   assert.deepEqual(board.match(/\d+/g).map(Number),[value]);
+  }
+  const {a,b}=qs[4].vars;
+  const bell=present(qs[4],lang);
+  assert.equal(bell.display.split('\n').length,2);
+  for(const [i,line] of bell.display.split('\n').entries()){
+   assert.ok(line.includes('AB'[i])&&line.includes(seconds),line);
+   assert.deepEqual(line.match(/\d+/g).map(Number),[[a,b][i]]);
+  }
+  const [A,B]=bell.explain.split('\n').map(s=>s.match(/\d+/g).map(Number));
+  assert.equal(A.find(t=>B.includes(t)),Number(qs[4].answer));
+  assert.equal(+qs[3].answer,qs[3].vars.load-3*qs[3].vars.n);
+  assert.equal(+qs[7].answer,(qs[7].vars.n-1)*qs[7].vars.a);
+ }
 });
