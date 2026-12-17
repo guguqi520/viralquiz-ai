@@ -181,3 +181,106 @@ body.vq-game-site.social-play main{max-width:600px;padding:0 14px}
 .vq-game-site .vq-store-launch-links a{display:inline-flex;align-items:center;min-height:44px;max-width:100%;color:#d6e7f6;font-size:14px;line-height:1.4;text-underline-offset:3px;text-decoration:underline;overflow-wrap:anywhere}
 .vq-game-site .vq-store-launch a:focus-visible{outline:3px solid var(--vq-lime);outline-offset:3px}
 @media(max-width:600px){.vq-store-launch{align-items:stretch;flex-direction:column;gap:10px;padding:14px 16px 6px}.vq-store-launch-links{flex-basis:auto;justify-content:space-between}.vq-game-site .vq-store-launch-download{width:100%;flex:auto}}
+
+/* Web arcade lobby, scoped to the web-only PWA enhancement. Gameplay,
+   sign-in and native-shell layouts remain unchanged. */
+.web-lobby-ready .lobby-hero{margin:0 0 18px;background:radial-gradient(ellipse at 87% 40%,#3e32665c,transparent 55%),linear-gradient(110deg,#16283b,#192137 58%,#171e31);grid-template-columns:1.15fr .85fr;border-color:#9b9adb35}
+.web-lobby-ready .hero-copy{padding:32px 12px 34px 34px;min-width:0}
+.web-lobby-ready .lobby-hero h1{font-size:clamp(36px,4.5vw,57px);margin:11px 0 15px;max-width:16ch;overflow-wrap:anywhere}
+.web-lobby-ready .hero-description{margin:0 0 17px;max-width:450px}
+.web-lobby-ready .hero-facts{margin-top:15px;gap:12px 19px}
+.web-lobby-ready .web-hero-support{display:inline-block;margin-top:12px;font-size:13px;color:#e5d5ff;font-weight:650;text-decoration:none;text-underline-offset:4px}
+.web-lobby-ready .web-hero-support:hover{text-decoration:underline}
+.web-lobby-ready .hero-art{min-height:320px;max-height:none;background:transparent;display:flex;align-items:center;justify-content:center;padding:25px 25px 75px;overflow:hidden;border:0}
+.web-lobby-ready .web-hero-visual{position:relative;width:min(100%,420px);height:215px;display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center;transform:rotate(-4deg)}
+.web-lobby-ready .web-hero-preview{border:1px solid #d9d2ff45;border-radius:17px;overflow:hidden;box-shadow:0 17px 32px #05081280}
+.web-lobby-ready .web-hero-preview .cover{display:block;width:100%;height:auto;min-height:0;aspect-ratio:2/1}
+.web-lobby-ready .web-hero-preview-featured{grid-column:1/-1;grid-row:1;justify-self:center;width:65%;z-index:2;transform:rotate(5deg) translateY(12px)}
+.web-lobby-ready .web-hero-preview-rules{grid-column:1;grid-row:2;transform:translateY(-8px)}
+.web-lobby-ready .web-hero-preview-visual-arcade{grid-column:2;grid-row:2;transform:rotate(5deg) translateY(-8px)}
+.web-lobby-ready .hero-art-tag{left:10%;right:10%;bottom:22px;top:auto;transform:none;padding:11px 16px;background:#121b2ef2;max-width:none}
+.web-lobby-ready .hero-art-tag>span{font-size:32px}
+.web-lobby-ready .lobby-support{gap:12px;margin:0 0 12px}
+.vq-game-site .web-lobby-ready .lobby-support>.panel,.web-lobby-ready .lobby-support>.quest-progress{padding:18px;min-height:0;margin:0;position:relative;border-radius:18px}
+.web-lobby-ready .lobby-support .support-icon{display:none}
+.web-lobby-ready .lobby-support .eyebrow{font-size:10px;letter-spacing:.06em;margin-bottom:5px;padding:0}
+.web-lobby-ready .lobby-support h2{font-size:clamp(19px,2vw,23px);max-width:none;padding:0;line-height:1.25;margin:0 0 6px}
+.web-lobby-ready .lobby-support p{font-size:13px;line-height:1.5;margin:0 0 12px;padding:0}
+.web-lobby-ready .lobby-support .support-actions{gap:2px 10px;flex-wrap:wrap}
+.web-lobby-ready .daily-journey-link{margin:0 0 6px;padding:12px 16px;gap:10px}
+.web-lobby-ready .session-strip{margin-bottom:12px}
+.web-lobby-ready .account-strip{padding:12px 0 16px;margin:0 0 15px;gap:12px}
+.web-lobby-ready .account-strip p{font-size:13px}
+.vq-game-site .web-lobby-ready .challenge-hub{margin:22px 0 26px}
+.web-lobby-ready .hub-intro{margin-bottom:20px}
+.web-lobby-ready .challenge-section{margin:22px 0 27px}
+.web-lobby-ready .challenge-section .tile{min-height:0;border-radius:18px;padding:11px;box-shadow:0 5px 15px #0002}
+.web-lobby-ready .challenge-section .tile .cover{margin:0 0 3px;aspect-ratio:2/1;border-radius:12px;object-fit:cover}
+.web-lobby-ready .challenge-section .tile>b{line-height:1.3;font-size:18px;overflow-wrap:anywhere}
+.web-lobby-ready .challenge-section .tile .tile-subtitle{font-size:14px;line-height:1.45}
+.web-lobby-ready .challenge-section .tile .tile-meta{margin-top:9px;font-size:13px}
+.web-lobby-ready .think-section .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.web-lobby-ready .react-section .grid,.web-lobby-ready .share-section .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.web-lobby-ready .vq-store-launch{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:center;gap:24px;padding:23px;border-color:#a99bff4d;background:radial-gradient(ellipse at 0% 0%,#4a3e743f,transparent 80%),#172034;margin:18px 0 24px}
+.web-lobby-ready .vq-store-launch h2{color:#f2ecff;font-size:clamp(22px,2.4vw,29px);text-wrap:balance;line-height:1.25;margin-bottom:9px}
+.web-lobby-ready .vq-store-launch p{line-height:1.6;color:#d0d7e7}
+.web-lobby-ready .vq-store-launch-links{gap:0 13px;margin-top:9px}
+.vq-game-site .web-lobby-ready .vq-store-launch-links a{color:#d1c3ff;font-weight:650;min-height:44px}
+.web-lobby-ready .vq-store-launch-app{min-width:0;background:#0e182a99;border:1px solid #ffffff1c;border-radius:15px;padding:17px;display:flex;flex-direction:column;gap:9px;align-items:flex-start}
+.web-lobby-ready .vq-store-launch-app h3{font-size:17px;color:#e6f1d7;margin:0;line-height:1.3;overflow-wrap:anywhere}
+.vq-game-site .web-lobby-ready .vq-store-launch-download{background:#c6ff6b14;color:#dcffa6;border:1px solid #c6ff6b5c;font-size:14px;min-height:44px;align-self:stretch}
+@media(max-width:900px){
+ .web-lobby-ready .think-section .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .web-lobby-ready .hero-art{padding:18px 15px 75px}
+ .web-lobby-ready .web-hero-visual{height:180px}
+}
+@media(max-width:760px){
+ .web-lobby-ready .lobby-hero{grid-template-columns:1.15fr .85fr}
+ .web-lobby-ready .hero-copy{padding:25px 11px 23px 24px}
+ .web-lobby-ready .lobby-hero h1{font-size:clamp(32px,6.2vw,44px)}
+ .web-lobby-ready .hero-art{min-height:270px}
+ .web-lobby-ready .web-hero-visual{height:155px;gap:8px}
+ .web-lobby-ready .lobby-support{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .web-lobby-ready .lobby-support .library-card{grid-column:auto;display:flex}
+ .web-lobby-ready .lobby-support .library-card .premium-sample-link{width:auto;align-self:flex-start}
+}
+@media(max-width:600px){
+ .web-lobby-ready .lobby-hero{grid-template-columns:1fr;gap:0}
+ .web-lobby-ready .hero-copy{padding:24px 21px 15px}
+ .web-lobby-ready .lobby-hero h1{font-size:clamp(32px,8vw,43px);margin:9px 0 12px;max-width:none}
+ .web-lobby-ready .hero-description{font-size:15px;line-height:1.5;margin-bottom:14px}
+ .web-lobby-ready .hero-actions{gap:8px}
+ .web-lobby-ready .hero-actions button{min-height:46px;font-size:14px;padding:10px 12px}
+ .web-lobby-ready .hero-facts{margin-top:12px}
+ .web-lobby-ready .hero-art{min-height:130px;height:130px;max-height:none;padding:9px 45% 9px 11px}
+ .web-lobby-ready .web-hero-visual{height:110px;gap:5px;width:min(100%,210px);transform:none}
+ .web-lobby-ready .web-hero-preview{border-radius:8px}
+ .web-lobby-ready .web-hero-preview-featured{transform:rotate(5deg) translateY(6px)}
+ .web-lobby-ready .web-hero-preview-rules,.web-lobby-ready .web-hero-preview-visual-arcade{transform:translateY(-4px)}
+ .web-lobby-ready .hero-art-tag{left:57%;right:12px;top:50%;bottom:auto;transform:translateY(-50%);gap:7px;padding:10px;flex-wrap:wrap;border-radius:12px}
+ .web-lobby-ready .hero-art-tag>span{font-size:28px}
+ .web-lobby-ready .hero-art-tag>div{font-size:10px;letter-spacing:.04em;overflow-wrap:anywhere}
+ .web-lobby-ready .hero-art-tag strong{font-size:12px;line-height:1.35}
+ .web-lobby-ready .lobby-support{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .web-lobby-ready .lobby-support .library-card{grid-column:1/-1}
+ .vq-game-site .web-lobby-ready .lobby-support>.panel,.web-lobby-ready .lobby-support>.quest-progress{padding:14px}
+ .web-lobby-ready .lobby-support h2{font-size:18px}
+ .web-lobby-ready .lobby-support p{font-size:13px}
+ .web-lobby-ready .quest-bottom{align-items:flex-start;flex-wrap:wrap}
+ .web-lobby-ready .support-actions #daily-play{min-height:44px;font-size:13px;padding:8px;}
+ .web-lobby-ready .challenge-section .grid,.web-lobby-ready .share-section .grid,.web-lobby-ready .puzzle-discovery>.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .web-lobby-ready .challenge-section .tile,.web-lobby-ready .puzzle-discovery .tile{display:flex;flex-direction:column;align-items:stretch;gap:4px;min-width:0;min-height:0;padding:10px}
+ .web-lobby-ready .challenge-section .tile .cover,.web-lobby-ready .puzzle-discovery .tile .cover{width:100%;height:auto;aspect-ratio:2/1;margin:0 0 3px}
+ .web-lobby-ready .challenge-section .tile>b,.web-lobby-ready .puzzle-discovery .tile>b{font-size:16px;line-height:1.32;overflow-wrap:anywhere;margin:2px 0}
+ .web-lobby-ready .challenge-section .tile .tile-subtitle,.web-lobby-ready .puzzle-discovery .tile .tile-subtitle{font-size:13px;line-height:1.4}
+ .web-lobby-ready .challenge-section .tile .tile-meta,.web-lobby-ready .puzzle-discovery .tile .tile-meta{margin-top:auto;padding-top:7px;font-size:12px}
+ .web-lobby-ready .share-section .grid>.tile:last-child:nth-child(odd),.web-lobby-ready .puzzle-discovery .grid>.tile:last-child:nth-child(odd){grid-column:1/-1}
+ .web-lobby-ready .vq-store-launch{grid-template-columns:1fr;gap:15px;padding:18px}
+ .web-lobby-ready .account-strip{gap:8px}
+}
+@media(max-width:359px){
+ .web-lobby-ready .challenge-section .grid,.web-lobby-ready .puzzle-discovery>.grid,.web-lobby-ready .lobby-support{grid-template-columns:1fr}
+ .web-lobby-ready .hero-art{padding-right:43%}
+ .web-lobby-ready .hero-art-tag{left:58%;right:8px}
+ .web-lobby-ready .hero-actions button{width:100%}
+}
