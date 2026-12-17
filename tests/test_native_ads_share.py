@@ -67,6 +67,15 @@ class AdsPolicyHarness {
  public static void main(String[] args) {
   long now=Instant.parse("2026-12-13T12:00:00Z").toEpochMilli();
   String fresh=Instant.ofEpochMilli(now).toString();
+  String today="2026-12-13";
+  check(ViralQuizAdsPolicy.reservationsToday(today,null,0)==0,"new installation");
+  check(ViralQuizAdsPolicy.reservationsToday(today,null,1)==3,"missing reservation day");
+  check(ViralQuizAdsPolicy.reservationsToday(today,today,2)==2,"third presentation allowed");
+  check(ViralQuizAdsPolicy.reservationsToday(today,today,3)==3,"third reservation consumed");
+  check(ViralQuizAdsPolicy.reservationsToday(today,today,-1)==3,"invalid negative count");
+  check(ViralQuizAdsPolicy.reservationsToday(today,"2026-12-12",3)==0,"new day");
+  check(ViralQuizAdsPolicy.reservationsToday(today,"2026-12-14",3)==3,"wall clock rollback");
+  check(ViralQuizAdsPolicy.reservationsToday(today,"2026-02-31",3)==3,"invalid day");
   for(String mode:new String[]{"disabled","test","production","forged"})
    for(String environment:new String[]{"production","test","unknown"})
     for(boolean verified:new boolean[]{false,true})
@@ -96,7 +105,7 @@ class AdsPolicyHarness {
  }
 }
 ''' + policy
-        self.run_java(harness, "AdsPolicyHarness", "nativeAdsPolicyCases=116")
+        self.run_java(harness, "AdsPolicyHarness", "nativeAdsPolicyCases=124")
 
     @unittest.skipUnless(shutil.which("java"), "Java 21 needed for actual driver race execution")
     def test_actual_driver_cancels_late_ui_and_keeps_only_completed_cache(self):
