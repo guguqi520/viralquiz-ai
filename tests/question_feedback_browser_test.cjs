@@ -62,7 +62,7 @@ async function mock(route){
  try{
   const context=await browser.newContext({viewport:{width:320,height:740},serviceWorkers:"block"});
   await context.route("https://**/*",mock);
-  await context.addInitScript(session=>sessionStorage.setItem("viralquiz_auth_tab_session",JSON.stringify(session)),syntheticSession);
+  await context.addInitScript(session=>{if(new URL(location.href).searchParams.get("syntheticGuest")==="1")sessionStorage.removeItem("viralquiz_auth_tab_session");else sessionStorage.setItem("viralquiz_auth_tab_session",JSON.stringify(session));},syntheticSession);
   const page=await context.newPage(),errors=[];currentPage=page;page.on("pageerror",error=>errors.push(error.message));
   for(const locale of locales){
    checkpoint="contact "+locale;
@@ -71,6 +71,7 @@ async function mock(route){
    assert.deepEqual(await page.evaluate(()=>VQLocale.getMissing()),[],locale+" missing copy");await assertFits(page,"contact "+locale);
    assert.equal(await page.locator('a[href*="github.com"]').count(),0);
    assert.equal(await page.locator('select[name="topic"]').isVisible(),false);
+   await page.waitForFunction(()=>document.querySelector('input[name="reply_email"]')?.value==="synthetic@example.test");
    const columns=await page.locator(".support-topics").evaluate(node=>getComputedStyle(node).gridTemplateColumns.split(" ").length);assert.equal(columns,2,locale+" contact topics stay in two columns");
    await page.screenshot({path:path.join(output,"contact-"+locale+"-320.png"),fullPage:true});
    await saveLayout(page,"contact-"+locale+"-320");
@@ -92,11 +93,11 @@ async function mock(route){
   }
   // No login is required for the actual help form. Use a separate clean tab.
   checkpoint="anonymous delivery and retry";
-  await page.goto(base+"/contact.html?lang=en");await page.locator(".vq-feedback-form").waitFor();await page.evaluate(()=>sessionStorage.clear());
+  await page.goto(base+"/contact.html?lang=en&syntheticGuest=1");await page.locator(".vq-feedback-form").waitFor();assert.equal(await page.locator('input[name="reply_email"]').inputValue(),"");
   await page.locator('textarea[name="message"]').fill("Synthetic anonymous support message.");
   await page.locator('input[name="reply_email"]').fill("reply@example.test");
   feedbackReply="failure";await page.locator(".vq-feedback-send").click();await page.locator(".vq-feedback-status.is-error").waitFor();
-  const failed=requests.at(-1);assert.equal(failed.headers.authorization,undefined);assert.equal(failed.body.message,"Synthetic anonymous support message.");
+  const failed=requests.at(-1);assert.equal(failed.headers.authorization,undefined);assert.equal(failed.body.message,"Synthetic anonymous support message.");assert.equal(failed.body.reply_email,"reply@example.test");
   assert.equal(await page.locator('textarea[name="message"]').inputValue(),failed.body.message);assert.equal(await page.locator("[data-ticket-reference]").count(),0);
   assert((await page.locator(".vq-feedback-email").getAttribute("href")).startsWith("mailto:viralquizai@gmail.com?"));
   feedbackReply="bad-success";await page.locator(".vq-feedback-send").click();await page.locator(".vq-feedback-status.is-error").waitFor();
@@ -116,7 +117,7 @@ async function mock(route){
   await page.keyboard.press("Escape");assert.equal(await page.evaluate(()=>document.activeElement.classList.contains("vq-feedback-trigger")),true);
   await page.locator(".vq-feedback-trigger:not(:disabled)").click();assert.equal(await page.locator("dialog textarea").inputValue(),"Synthetic timed-question draft.");
   await page.evaluate(()=>next());assert.equal(await page.locator('dialog input[name="question_id"]').inputValue(),oldRef);
-  await page.locator("dialog .vq-feedback-send").click();await page.locator("dialog [data-ticket-reference]").waitFor();assert.equal(requests.at(-1).body.question_id,oldRef);await page.keyboard.press("Escape");
+  await page.waitForFunction(()=>document.querySelector('dialog input[name="reply_email"]')?.value==="synthetic@example.test");await page.locator('dialog input[name="reply_email"]').fill("");await page.locator("dialog .vq-feedback-send").click();await page.locator("dialog [data-ticket-reference]").waitFor();assert.equal(requests.at(-1).body.question_id,oldRef);assert.equal(requests.at(-1).body.reply_email,undefined);await page.keyboard.press("Escape");
   // Visual questions have authored IDs, not a shuffled position.
   checkpoint="visual question reference";
   await page.evaluate(()=>VQVisualArcade.start());await page.locator("#vq-visual-time").waitFor();await page.locator(".vq-feedback-trigger:not(:disabled)").click();
