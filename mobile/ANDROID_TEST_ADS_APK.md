@@ -47,6 +47,15 @@ commit recorded by GitHub; both that SHA and the PR head SHA are in the receipt.
 Artifact names include source SHA, workflow run ID and attempt so retries do
 not reuse an old artifact name. Retention is seven days.
 
+To retry a transient Google demo SDK failure on the current reviewed code,
+use GitHub Actions → **Build Android test advertising APK** → **Run workflow**
+and choose `main`. Other manual refs are skipped. The receipt records the exact
+main commit and `source_event=workflow_dispatch`, with no PR head. This runs
+the same demo-only SDK, package, startup and device acceptance tests, without
+an artificial code change. A failed callback or no-fill remains a failed gate.
+It does not request production ads, sign a release, enable purchases or upload
+to any store.
+
 ```sh
 ./gradlew --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest :app:compileReleaseJavaWithJavac \
   -PviralquizAdsMode=test -PviralquizEnableProductionAds=false \

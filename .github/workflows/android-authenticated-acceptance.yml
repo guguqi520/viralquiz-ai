@@ -109,7 +109,7 @@ jobs:
         run: |
           python mobile/verify_test_ads_apk.py \
             --android mobile/android --sdk "$ANDROID_HOME" \
-            --source-sha "${{ github.sha }}" --pr-head-sha "${{ github.sha }}" \
+            --source-sha "${{ github.sha }}" --source-event workflow_dispatch \
             --run-id "${{ github.run_id }}" --run-attempt "${{ github.run_attempt }}" \
             --output android-member-ad-build
       - name: ${{ inputs.ad_privacy && 'Verify member ad-free protection and UMP privacy access' || 'Verify login, cold start, account controls and restore status' }}
