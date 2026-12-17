@@ -63,7 +63,8 @@
 }
 .native-plans-page .native-plan-heading .native-value-eyebrow { color:var(--vq-studio-gold,#ffcf72); }
 .native-plans-page :is(.native-value-jump,.native-action:not(:disabled)) {
-  background:linear-gradient(#dbff8f,var(--vq-studio-lime,#caff59));
+  background-color:var(--vq-studio-lime,#caff59);
+  background-image:linear-gradient(#dbff8f,var(--vq-studio-lime,#caff59));
   box-shadow:0 3px 0 #7b9d35,0 6px 18px #caff5912; color:#12240f;
   max-width:100%; overflow-wrap:anywhere; text-align:center;
 }
