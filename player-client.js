@@ -8,7 +8,7 @@
  const PUB="sb_publishable_y7LQ7UOlEN2Iwi_PD_7stg_julwZr0i";
  const SESSION="viralquiz_auth_tab_session";
  const CATEGORIES=new Set(["logic","trivia","visual","featured","ai","daily","random","personality","memory","reflex","speed","couple","video","fortune","premium"]);
- const PLAY_IDS=new Set([...CATEGORIES,"aidaily","daily-adaptive","visual-arcade","fortune-doors","fortune-luck","puzzle-rules","puzzle-balance","puzzle-repair"]);
+ const PLAY_IDS=new Set([...CATEGORIES,"holiday","aidaily","daily-adaptive","visual-arcade","fortune-doors","fortune-luck","puzzle-rules","puzzle-balance","puzzle-repair"]);
  let verified=null,checking=null,renewing=null,gatePending=false,round=null,sending=false,accountId=null;
  const queue=[];
  function resetMeasurement(identity=null){

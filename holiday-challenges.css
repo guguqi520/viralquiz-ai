@@ -1,0 +1,129 @@
+/* Seasonal callout and game. Each illustration is supplied by the shared art sheet. */
+.vq-holiday-banner,.panel.vq-holiday-round {
+ --vh-accent:#9ff4d5;
+ --vh-line:#316861;
+ --vh-ink:#f6faff;
+ --vh-note:#c6dbde;
+ border:1px solid var(--vh-line);
+ border-radius:22px;
+ background:linear-gradient(118deg,#163d3e,#122538 76%);
+ color:var(--vh-ink);
+ overflow-wrap:anywhere;
+}
+.vq-holiday-banner[data-holiday="newyear"],.vq-holiday-round[data-holiday="newyear"] {
+ --vh-accent:#ffdc93;
+ --vh-line:#634b90;
+ --vh-note:#d9d0ed;
+ background:linear-gradient(118deg,#39295d,#1b2140 76%);
+}
+.vq-holiday-banner {
+ display:grid;
+ grid-template-columns:27% minmax(0,1fr) auto;
+ align-items:center;
+ gap:clamp(12px,2vw,22px);
+ padding:14px 20px 14px 14px;
+ margin:16px 0;
+}
+.vh-art {
+ width:100%;
+ aspect-ratio:2/1;
+ border-radius:14px;
+ background-position:center;
+ background-size:cover;
+ background-repeat:no-repeat;
+}
+.vh-intro h2,.panel .vh-heading {
+ margin:5px 0;
+ font-size:clamp(21px,3.2vw,28px);
+ line-height:1.26;
+ letter-spacing:-.02em;
+ text-wrap:balance;
+}
+.vh-date {color:var(--vh-accent);font-weight:750;font-size:13px;line-height:1.45}
+.vh-info,.vh-progress {color:var(--vh-note);font-size:14px;line-height:1.5}
+.vh-play,.vh-again,.vh-next {
+ background:var(--vh-accent);
+ color:#122237;
+ padding:12px 20px;
+ font-weight:800;
+}
+.vh-error {grid-column:1/-1;color:#ffd6da;margin:0}
+.panel.vq-holiday-round {
+ max-width:720px;
+ padding:clamp(16px,4vw,30px);
+ margin:14px auto;
+ scroll-margin-top:12px;
+}
+.vh-meta,.vh-progress {
+ display:flex;
+ flex-wrap:wrap;
+ align-items:center;
+ justify-content:space-between;
+ gap:8px;
+}
+.vh-meta {margin-bottom:14px}
+.vh-meta .vh-date {font-size:16px}
+.vh-home {background:#132138;color:var(--vh-ink);border:1px solid #52657c;padding:10px 16px;font-size:14px}
+.vh-meter {display:block;margin:8px 0 20px;width:100%;height:6px;border:0;border-radius:10px;background:#10192e;accent-color:var(--vh-accent)}
+.vh-meter::-webkit-progress-bar {background:#10192e;border-radius:10px}
+.vh-meter::-webkit-progress-value {background:var(--vh-accent);border-radius:10px}
+.vh-meter::-moz-progress-bar {background:var(--vh-accent);border-radius:10px}
+.panel .vh-heading {margin:0 auto 16px;line-height:1.38}
+.vh-board,.vh-math {
+ text-align:center;
+ font-variant-numeric:tabular-nums;
+ white-space:pre-line;
+ font-size:clamp(19px,4.8vw,28px);
+ font-weight:750;
+ line-height:1.6;
+ letter-spacing:.035em;
+}
+.vh-board {
+ padding:18px 10px;
+ border:1px solid var(--vh-line);
+ border-radius:16px;
+ background:#09162b80;
+}
+.vh-choices {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+.vh-choices .vh-answer {
+ display:grid;
+ align-content:center;
+ justify-items:center;
+ gap:2px;
+ background:#253853;
+ border:1px solid #526685;
+ color:var(--vh-ink);
+ min-height:64px;
+ padding:12px 8px;
+ font-size:22px;
+ font-variant-numeric:tabular-nums;
+}
+.vh-choices small {font-size:13px;color:inherit;line-height:1.4}
+.vh-choices .vh-good:disabled {opacity:1;background:#16443d;color:#b1ffda;border-color:#84e4b6}
+.vh-choices .vh-miss:disabled {opacity:1;background:#502941;color:#ffcbda;border-color:#f597b2}
+.vh-reason {padding:8px 0;color:var(--vh-ink)}
+.vh-math {font-size:clamp(16px,3.8vw,21px);color:var(--vh-accent);margin:8px 0}
+.vh-next {width:100%;scroll-margin:22px}
+.vh-result {text-align:center}
+.vh-result .vh-art {max-width:330px;margin:10px auto 20px}
+.vh-final {font-size:clamp(24px,5vw,38px);font-weight:800;color:var(--vh-accent);margin:0 0 18px}
+.vh-reason:focus-visible,.vh-heading:focus-visible {outline:2px solid var(--vh-accent);outline-offset:4px;border-radius:4px}
+@media (hover:hover) {
+ .vh-answer:not(:disabled):hover,.vh-home:hover {border-color:var(--vh-accent);background:#36496a}
+ .vh-play:hover,.vh-next:hover,.vh-again:hover {filter:brightness(1.08)}
+}
+@media (max-width:640px) {
+ .vq-holiday-banner {padding:12px;gap:10px 13px;grid-template-columns:35% minmax(0,1fr)}
+ .vh-intro h2 {font-size:19px;margin:3px 0}
+ .vh-date,.vh-info {font-size:12px}
+ .vh-play {grid-column:1/-1;width:100%}
+ .vh-choices .vh-answer {min-height:56px}
+ .vh-board {padding:14px 6px}
+ .vh-art {border-radius:11px}
+ .vh-meta .vh-date {flex:1;text-align:left}
+}
+@media (max-width:360px) {
+ .vh-progress,.vh-home {font-size:13px}
+ .vh-home {padding:8px}
+ .vh-meta .vh-date {font-size:14px}
+}

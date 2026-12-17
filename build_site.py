@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parent
 ASSET_SUFFIXES = {'.js', '.css', '.png', '.jpg', '.jpeg', '.webp', '.gif', '.svg',
                   '.ico', '.mp3', '.mp4', '.vtt', '.woff', '.woff2'}
 PUBLIC_JSON = {'monetization-config.json', 'general-plans.json', 'ai-questions.json',
-               'daily-status.json', 'daily-questions.json'}
+               'daily-status.json', 'daily-questions.json', 'play-trends.json'}
 PUBLIC_TEXT = {'premium-billing-terms.html', 'live-first-money-pilot.html', 'general-test-console.html', 'plans.html', 'premium-preview.html', 'premium-curriculum.html', 'premium-test.html', 'member-login.html', 'premium-library.html', 'premium-editor.html', 'about.html', 'privacy.html', 'sponsor.html', 'contact.html', 'index.html', 'free-library.html', 'offline.html', 'share-daily.html', 'share-logic.html', 'share-trivia.html', 'share-visual.html', 'ads.txt', 'robots.txt', 'sitemap.xml', 'CNAME', 'manifest.webmanifest'}
 PUBLIC_TEXT.add('player-insights.html')
 PUBLIC_TEXT.add('admin.html')
@@ -46,6 +46,9 @@ VERIFY_FILES.update({'premium-value-copy.js', 'premium-value.css'})
 VERIFY_FILES.update({'voucher-copy.js', 'voucher-entry.js', 'voucher.css'})
 VERIFY_FILES.update({'community.html', 'community.js', 'community-copy.js', 'community.css'})
 VERIFY_FILES.add('feedback-inbox.js')
+VERIFY_FILES.update({'cover-studio.css','brand-studio.css','play-progress.js','play-progress.css',
+                     'play-picks.js','play-picks.css','play-trends.json','holiday-challenges.js',
+                     'holiday-challenges.css','art-hero.webp','art-christmas.webp','art-newyear.webp'})
 VERIFY_FILES.update({'daily-journey.html', 'daily-habit-api.js', 'daily-habit-ui.js', 'daily-habit-copy.js', 'daily-habit-entry.js', 'daily-habit.css', 'free-exhaustion-copy.js', 'free-question-history.js'})
 VERIFY_FILES.update({'question-feedback.js', 'question-feedback-copy.js', 'question-feedback.css', 'contact.js', 'contact.css'})
 VERIFY_FILES.update({'social-auth.js', 'social-auth-ui.js', 'social-auth-copy.js', 'social-auth.css'})

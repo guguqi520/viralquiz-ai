@@ -86,25 +86,18 @@
   app.classList.add("web-lobby-ready");
   const quick=app.querySelector(".lobby-support"),journey=app.querySelector(".daily-journey-link"),records=app.querySelector(".session-strip"),games=app.querySelector("#games"),lab=app.querySelector("#puzzle-lab");
   // Physical DOM order follows the reading and keyboard navigation order.
-  if(quick)hero.after(quick);
-  if(journey)(quick||hero).after(journey);
-  if(records)(journey||quick||hero).after(records);
+  const picks=app.querySelector('#play-picks');
+  if(picks&&journey)picks.after(journey);
+  if(records)(journey||picks||hero).after(records);
+  if(quick)(records||journey||picks||hero).after(quick);
   if(games&&lab)games.after(lab);
-  (lab||games||records||journey||quick||hero).after(section);
+  (lab||games||quick||records||journey||picks||hero).after(section);
   const art=hero.querySelector(".hero-art");
-  const cover=win.VQCoverArt?.markup;
-  if(art&&cover){
+  if(art){
    const original=art.querySelector(".cover, img");
-   if(original)original.remove();
-   const shade=art.querySelector(".hero-art-shade");
-   if(shade)shade.remove();
-   const visual=doc.createElement("div");visual.className="web-hero-visual";
-   // Reuse ViralQuiz's own themed artwork, never copied competitor graphics.
-   for(const key of ["rules","featured","visual-arcade"]){
-    const card=doc.createElement("div");card.className="web-hero-preview web-hero-preview-"+key;
-    card.innerHTML=cover(key);visual.append(card);
-   }
-   art.prepend(visual);
+   const image=doc.createElement("img");image.src="art-hero.webp";image.alt="";
+   image.width=736;image.height=321;image.fetchPriority="high";
+   if(original)original.replaceWith(image);else art.prepend(image);
   }
   const heroCopy=hero.querySelector(".hero-copy");
   if(heroCopy){

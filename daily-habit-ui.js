@@ -24,6 +24,7 @@ function drawDashboard(){
  const target=$('milestones');target.replaceChildren();let highest=0;
  for(const day of [3,7,14,30]){const earned=!!progress?.achievements?.find(a=>a.milestone===day&&a.earned),tile=document.createElement('div');tile.className='milestone'+(earned?' earned':'');const icon=document.createElement('i');icon.textContent=({3:'✦',7:'❖',14:'✺',30:'♛'})[day];icon.setAttribute('aria-hidden','true');const value=document.createElement('b');value.textContent=String(day);const label=document.createElement('small');label.textContent=t('days');tile.append(icon,value,label);if(earned){tile.setAttribute('aria-label',day+' '+t('days')+' · '+t('reward'));highest=day;root.VQAchievementShare?.mount(tile,{title:t('title'),days:day});}target.append(tile);}
  $('progress-card').dataset.earned=String(highest);
+ root.VQPlayProgress?.journey?.(progress);
  void syncReminder();
 }
 function drawQuestion(item){

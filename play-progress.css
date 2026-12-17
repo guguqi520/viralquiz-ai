@@ -1,0 +1,127 @@
+/* The same linked daily challenge remains a single keyboard stop. */
+.daily-journey-link.vq-run {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto auto auto;
+  align-items:center;
+  gap:12px 22px;
+  padding:16px 20px;
+  color:#f5f8ff;
+  background:radial-gradient(ellipse at 85% 0,#29585155,transparent 55%),linear-gradient(115deg,#1b2f3b,#141e30 75%);
+  border:1px solid #80dcc344;
+  box-shadow:inset 0 1px 0 #ffffff07;
+  font-variant-numeric:tabular-nums;
+  line-height:1.4;
+  overflow-wrap:anywhere;
+}
+.daily-journey-link.vq-run:hover {border-color:#82dec6}
+.daily-journey-link.vq-run:focus-visible {outline:3px solid #77dcd4;outline-offset:4px}
+.daily-journey-link.vq-run > span:first-child {grid-area:1/1;gap:3px}
+.daily-journey-link.vq-run strong {font-size:17px;color:#f6f9ff}
+.daily-journey-link.vq-run small {color:#c5d7e6;line-height:1.45}
+.daily-journey-link.vq-run > b {grid-area:1/2;display:grid;gap:4px;text-align:right;white-space:normal;font-size:14px}
+.vq-run-best {font-size:12px;font-weight:550;color:#c5d7e6}
+.daily-journey-link.vq-run > span:last-child {grid-area:1/4;line-height:1}
+.daily-journey-link.vq-run strong::before {content:'✦';margin-right:7px;color:#ffdb89}
+.vq-run-medals {grid-area:1/3;display:grid;gap:5px}
+.daily-journey-link.vq-run .vq-run-hint {font-size:11px;text-align:center;color:#bfcfe0;font-weight:650}
+.vq-run-medal-row {display:flex;gap:8px;align-items:center}
+.vq-run-medal {
+  display:grid;
+  position:relative;
+  place-items:center;
+  background:#132137;
+  border-radius:50%;
+  border:1px dashed #7f93aa;
+  color:#b3c5dc;
+  height:36px;
+  width:36px;
+  font-size:14px;
+  font-weight:800;
+  box-shadow:inset 0 0 0 3px #172b4190;
+}
+.vq-run-medal.is-next {border:2px solid #a5e9df;color:#c8fff6}
+.vq-run-medal.is-earned {
+  background:linear-gradient(140deg,#fff2b1,#e4a349);
+  border:1px solid #ffe1a2;
+  color:#322207;
+  box-shadow:inset 0 0 0 3px #a8733640,0 3px 12px #efa93529;
+}
+.vq-run-medal.is-earned::after {
+  content:'✓';
+  position:absolute;
+  right:-4px;
+  bottom:-3px;
+  color:#163222;
+  background:#bcf57e;
+  border:2px solid #122737;
+  border-radius:50%;
+  min-width:14px;
+  font-size:11px;
+  line-height:14px;
+  text-align:center;
+}
+.vq-run-meter {display:flex;align-items:center;gap:8px 15px;flex-wrap:wrap;font-size:13px;font-weight:650;color:#cde1ed}
+.vq-run .vq-run-meter {grid-column:1/-1}
+.vq-run-done {color:#ffd992}
+progress.vq-run-bar {
+  flex:1 1 90px;
+  display:block;
+  width:100%;
+  min-width:0;
+  height:7px;
+  margin:0;
+  border:0;
+  border-radius:99px;
+  overflow:hidden;
+  background:#ffffff21;
+  accent-color:#c6ff6b;
+  appearance:none;
+}
+progress.vq-run-bar::-webkit-progress-bar {background:transparent}
+progress.vq-run-bar::-webkit-progress-value {border-radius:99px;background:linear-gradient(90deg,#71ddcc,#c6ff6b)}
+progress.vq-run-bar::-moz-progress-bar {border-radius:99px;background:linear-gradient(90deg,#71ddcc,#c6ff6b)}
+#progress-card .vq-run-meter {margin:16px auto 0;max-width:420px;justify-content:center;flex-direction:column}
+#progress-card .vq-run-bar {flex:none}
+#milestones .milestone {min-width:0;overflow-wrap:anywhere}
+#milestones .milestone.earned {border-color:#f8d78788;background:linear-gradient(160deg,#f8d78717,#f8d78705);color:#ffe29f}
+#milestones .milestone.earned i {position:relative;text-shadow:0 0 12px #f8d78755}
+#milestones .milestone.earned i::after {
+  content:'✓';
+  position:absolute;
+  right:-7px;
+  bottom:0;
+  color:#143624;
+  background:#c6ff6b;
+  border-radius:50%;
+  width:15px;
+  font-size:11px;
+  line-height:15px;
+  font-weight:800;
+}
+.session-strip.vq-local {flex-wrap:wrap;gap:8px 18px}
+.session-strip.vq-local .stats {display:flex;flex-wrap:wrap;gap:4px 14px}
+.vq-local-awards {display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;min-width:0;color:#b1c3d8;font-size:12px;line-height:1.45}
+.vq-local-label {font-weight:650}
+.vq-local-medal {border-radius:10px;background:#c6ff6b10;color:#d5ff9e;padding:4px 8px;font-weight:700}
+@media (max-width:760px) {
+  .daily-journey-link.vq-run {
+    grid-template-columns:minmax(0,1fr) auto;
+    gap:12px 8px;
+    padding:14px;
+  }
+  .daily-journey-link.vq-run > span:last-child {grid-area:1/2}
+  .daily-journey-link.vq-run > b {grid-area:2/1/3/-1;text-align:left;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 16px}
+  .daily-journey-link.vq-run > b:empty {display:none}
+  .vq-run-medals {grid-area:3/1/4/-1;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+  .daily-journey-link.vq-run > b:empty + .vq-run-medals {grid-row:2}
+  .daily-journey-link.vq-run .vq-run-hint {text-align:left;max-width:15ch}
+  .vq-run-medal-row {gap:10px;justify-content:space-between;position:relative;isolation:isolate}
+  .vq-run-medal-row::before {content:'';position:absolute;top:50%;left:10px;right:10px;border-top:1px solid #ffffff29;z-index:-1}
+  .vq-run .vq-run-meter {grid-row:4}
+  .session-strip.vq-local {gap:5px 12px;align-items:center}
+  .vq-local-awards {flex-basis:100%}
+}
+@media (forced-colors:active) {
+  progress.vq-run-bar {appearance:auto}
+  .vq-run-medal.is-earned::after {border:1px solid ButtonText}
+}

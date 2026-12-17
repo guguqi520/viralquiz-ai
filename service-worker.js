@@ -1,8 +1,9 @@
 /* ViralQuiz installable app shell. Cache public offline-safe gameplay only.
    Never intercept member, Stripe, Supabase, Premium, or publication JSON. */
 "use strict";
-const CACHE="vq-public-shell-2026-12-17-v24-web-lobby";
-const SHELL=['/achievement-share.js','/achievement-share.css',"/","/game-theme.css","/offline.html","/brand-mark-192.png","/app-icon-192.png","/app-icon-512.png","/questions.js","/covers.js","/player-clock.js","/player-client.js",
+const CACHE="vq-public-shell-2026-12-17-v25-winter";
+const SHELL=["/cover-studio.css","/brand-studio.css","/holiday-challenges.js","/holiday-challenges.css","/play-progress.js","/play-progress.css","/play-picks.js","/play-picks.css","/art-hero.webp","/art-premium.webp",
+'/achievement-share.js','/achievement-share.css',"/","/game-theme.css","/offline.html","/brand-mark-192.png","/app-icon-192.png","/app-icon-512.png","/questions.js","/covers.js","/player-clock.js","/player-client.js",
 "/visual.js","/fortune-play.js","/video.js","/relationship.js",
 "/smart.js","/pwa-install.js","/quick-round-clock.js","/quiz-coach.js","/ai.js",
 "/free-daily-mix.js","/adaptive-daily.js","/speed-reasoning.js",

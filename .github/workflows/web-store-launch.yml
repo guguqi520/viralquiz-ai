@@ -5,6 +5,16 @@ on:
       - 'index.html'
       - 'pwa-install.js'
       - 'game-theme.css'
+      - 'brand-studio.css'
+      - 'cover-studio.css'
+      - 'art-*.webp'
+      - 'holiday-challenges.*'
+      - 'play-progress.*'
+      - 'play-picks.*'
+      - 'tests/brand_studio_test.cjs'
+      - 'tests/holiday_challenges_test.cjs'
+      - 'tests/play_picks_test.cjs'
+      - 'tests/play_progress_test.cjs'
       - 'community*'
       - 'tests/pwa_install_test.cjs'
       - 'tests/web_store_launch_browser_test.cjs'
@@ -15,6 +25,16 @@ on:
       - 'index.html'
       - 'pwa-install.js'
       - 'game-theme.css'
+      - 'brand-studio.css'
+      - 'cover-studio.css'
+      - 'art-*.webp'
+      - 'holiday-challenges.*'
+      - 'play-progress.*'
+      - 'play-picks.*'
+      - 'tests/brand_studio_test.cjs'
+      - 'tests/holiday_challenges_test.cjs'
+      - 'tests/play_picks_test.cjs'
+      - 'tests/play_progress_test.cjs'
       - 'community*'
       - 'tests/pwa_install_test.cjs'
       - 'tests/web_store_launch_browser_test.cjs'
@@ -36,6 +56,7 @@ jobs:
         with:
           node-version: '24'
       - run: node tests/pwa_install_test.cjs
+      - run: node --test tests/holiday_challenges_test.cjs tests/play_picks_test.cjs tests/play_progress_test.cjs
       - name: Install pinned Chromium runtime
         env:
           PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/vq-store-browsers
@@ -45,4 +66,7 @@ jobs:
       - name: Exercise actual pages and translated links with local-only traffic
         env:
           PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/vq-store-browsers
-        run: NODE_PATH="$RUNNER_TEMP/vq-store-browser/node_modules" node tests/web_store_launch_browser_test.cjs
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/vq-store-browser/node_modules"
+          node tests/web_store_launch_browser_test.cjs
+          node tests/brand_studio_test.cjs --browser

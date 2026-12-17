@@ -192,12 +192,6 @@ body.vq-game-site.social-play main{max-width:600px;padding:0 14px}
 .web-lobby-ready .web-hero-support{display:inline-block;margin-top:12px;font-size:13px;color:#e5d5ff;font-weight:650;text-decoration:none;text-underline-offset:4px}
 .web-lobby-ready .web-hero-support:hover{text-decoration:underline}
 .web-lobby-ready .hero-art{min-height:320px;max-height:none;background:transparent;display:flex;align-items:center;justify-content:center;padding:25px 25px 75px;overflow:hidden;border:0}
-.web-lobby-ready .web-hero-visual{position:relative;width:min(100%,420px);height:215px;display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center;transform:rotate(-4deg)}
-.web-lobby-ready .web-hero-preview{border:1px solid #d9d2ff45;border-radius:17px;overflow:hidden;box-shadow:0 17px 32px #05081280}
-.web-lobby-ready .web-hero-preview .cover{display:block;width:100%;height:auto;min-height:0;aspect-ratio:2/1}
-.web-lobby-ready .web-hero-preview-featured{grid-column:1/-1;grid-row:1;justify-self:center;width:65%;z-index:2;transform:rotate(5deg) translateY(12px)}
-.web-lobby-ready .web-hero-preview-rules{grid-column:1;grid-row:2;transform:translateY(-8px)}
-.web-lobby-ready .web-hero-preview-visual-arcade{grid-column:2;grid-row:2;transform:rotate(5deg) translateY(-8px)}
 .web-lobby-ready .hero-art-tag{left:10%;right:10%;bottom:22px;top:auto;transform:none;padding:11px 16px;background:#121b2ef2;max-width:none}
 .web-lobby-ready .hero-art-tag>span{font-size:32px}
 .web-lobby-ready .lobby-support{gap:12px;margin:0 0 12px}
@@ -232,14 +226,12 @@ body.vq-game-site.social-play main{max-width:600px;padding:0 14px}
 @media(max-width:900px){
  .web-lobby-ready .think-section .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .web-lobby-ready .hero-art{padding:18px 15px 75px}
- .web-lobby-ready .web-hero-visual{height:180px}
 }
 @media(max-width:760px){
  .web-lobby-ready .lobby-hero{grid-template-columns:1.15fr .85fr}
  .web-lobby-ready .hero-copy{padding:25px 11px 23px 24px}
  .web-lobby-ready .lobby-hero h1{font-size:clamp(32px,6.2vw,44px)}
  .web-lobby-ready .hero-art{min-height:270px}
- .web-lobby-ready .web-hero-visual{height:155px;gap:8px}
  .web-lobby-ready .lobby-support{grid-template-columns:repeat(3,minmax(0,1fr))}
  .web-lobby-ready .lobby-support .library-card{grid-column:auto;display:flex}
  .web-lobby-ready .lobby-support .library-card .premium-sample-link{width:auto;align-self:flex-start}
@@ -253,10 +245,6 @@ body.vq-game-site.social-play main{max-width:600px;padding:0 14px}
  .web-lobby-ready .hero-actions button{min-height:46px;font-size:14px;padding:10px 12px}
  .web-lobby-ready .hero-facts{margin-top:12px}
  .web-lobby-ready .hero-art{min-height:130px;height:130px;max-height:none;padding:9px 45% 9px 11px}
- .web-lobby-ready .web-hero-visual{height:110px;gap:5px;width:min(100%,210px);transform:none}
- .web-lobby-ready .web-hero-preview{border-radius:8px}
- .web-lobby-ready .web-hero-preview-featured{transform:rotate(5deg) translateY(6px)}
- .web-lobby-ready .web-hero-preview-rules,.web-lobby-ready .web-hero-preview-visual-arcade{transform:translateY(-4px)}
  .web-lobby-ready .hero-art-tag{left:57%;right:12px;top:50%;bottom:auto;transform:translateY(-50%);gap:7px;padding:10px;flex-wrap:wrap;border-radius:12px}
  .web-lobby-ready .hero-art-tag>span{font-size:28px}
  .web-lobby-ready .hero-art-tag>div{font-size:10px;letter-spacing:.04em;overflow-wrap:anywhere}

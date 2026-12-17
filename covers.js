@@ -12,9 +12,11 @@ Object.assign(coverArt, {
  premium: '<path d="m82 40 45 25 34-41 33 41 45-25-15 80H98Z" fill="#e1bc6b"/><path d="M101 136h120" stroke="#fff0b8" stroke-width="9" stroke-linecap="round"/><path d="m160 67 19 23-19 25-20-25Z" fill="#70549c"/><circle cx="83" cy="37" r="8" fill="#f9e2a1"/><circle cx="239" cy="37" r="8" fill="#f9e2a1"/><circle cx="161" cy="22" r="8" fill="#f9e2a1"/>'
 });
 const coverBackground={logic:'#302746',trivia:'#153e50',personality:'#3e2d4c',memory:'#302f53',reflex:'#343b25',speed:'#203e47',illusion:'#343154',doors:'#39294d',couple:'#4a2d43',video:'#233648',visual:'#243252',rules:'#372c54',balance:'#183e3b',repair:'#263a53',featured:'#382b55','visual-arcade':'#153b42',luck:'#1d4035',mixed:'#303453',daily:'#283451',premium:'#3c3150'};
+// SVG base remains readable if a bundled image cannot be decoded offline.
+const illustratedCovers=new Set(['logic','trivia','visual','featured','mixed','memory','reflex','speed','visual-arcade','doors','personality','rules','balance','repair','luck','couple','daily','premium']);
 function gameCoverMarkup(key){
  if(!Object.hasOwn(coverArt,key))return '';
- return `<svg class="cover" data-cover-key="${key}" viewBox="0 0 320 160" aria-hidden="true" focusable="false"><rect width="320" height="160" rx="12" fill="${coverBackground[key]}"/><circle cx="270" cy="20" r="90" fill="#ffffff" opacity=".04"/><circle cx="35" cy="150" r="75" fill="#ffffff" opacity=".035"/>${coverArt[key]}</svg>`;
+ return `<svg class="cover" data-cover-key="${key}" viewBox="0 0 320 160" aria-hidden="true" focusable="false"><rect width="320" height="160" rx="12" fill="${coverBackground[key]}"/><circle cx="270" cy="20" r="90" fill="#ffffff" opacity=".04"/><circle cx="35" cy="150" r="75" fill="#ffffff" opacity=".035"/>${coverArt[key]}${illustratedCovers.has(key)?`<image width="320" height="160" href="art-${key}.webp" preserveAspectRatio="xMidYMid slice"/>`:''}</svg>`;
 }
 function decorateCovers(){
  document.querySelectorAll('.tile').forEach(el=>{
