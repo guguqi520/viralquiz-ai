@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import plistlib
+import re
 import shutil
 import signal
 import struct
@@ -566,6 +567,52 @@ class IOSStoreScreenshotTests(unittest.TestCase):
             self.assertEqual(calls[-2:], [("xcrun", "simctl", "shutdown", DEVICE_ID), ("xcrun", "simctl", "delete", DEVICE_ID)])
             self.assertEqual(len([call for call in calls if call[2] == "io"]), 1)
 
+    def test_capture_cold_start_diagnostics_preserve_the_full_home_gate(self):
+        source = (ROOT / "mobile/native/ios/ViralQuizSimulatorSmoke.swift").read_text()
+        script = source.split('private static let captureHomeProbe = """', 1)[1].split('"""', 1)[0]
+        # A blank document, a partial render or a different origin cannot count as Home.
+        program = r"""
+const vm=require("node:vm"), assert=require("node:assert/strict");
+const probe=new vm.Script(require("node:fs").readFileSync(0,"utf8"));
+let count=0,header=false,selector=false;
+const box={window:{},location:new URL("about:blank"),document:{
+  documentElement:{dataset:{}},querySelector:s=>s===".native-shell-header"?header:selector,
+  querySelectorAll:s=>({length:count})}};
+const sample=()=>JSON.parse(JSON.stringify(probe.runInNewContext(box)));
+const blank=sample();
+assert.equal(blank.blocked_predicates.length,7);
+box.window.VQNative={};box.window.VQLocale={};
+box.document.documentElement.dataset.localeReady="true";
+count=5;
+assert.deepEqual(sample().blocked_predicates,["path_matches","selector_present","header_present","featured_cards_ready"]);
+selector=true;header=true;count=6;
+assert.deepEqual(sample().blocked_predicates,["path_matches"]);
+box.location=new URL("capacitor://localhost/index.html?lang=en&private=secret");
+const ready=sample();assert.deepEqual(ready.blocked_predicates,[]);
+assert(!JSON.stringify(ready).includes("secret"));
+console.log(JSON.stringify(blank));
+"""
+        result = subprocess.run(["node", "-e", program], input=script, capture_output=True, text=True, check=True)
+        blank = json.loads(result.stdout)
+        self.assertEqual(capture.readiness_evidence(blank), blank)
+        self.assertIn('try await awaitCaptureHome(controller, progress: progress)', source)
+        observer = int(re.search(r'budget = storeCapture \? (\d+) :', source).group(1))
+        first = int(re.search(r'awaitCaptureHome\(_ controller.*?deadline = started \+ min\((\d+),', source, re.S).group(1))
+        self.assertGreater(first, 40)
+        self.assertGreaterEqual(observer - first, 35)
+        self.assertGreaterEqual(capture.STORE_REPORT_WAIT_SECONDS - observer, 15)
+
+    def test_late_report_is_read_but_still_needs_a_verified_home(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            probe = Path(tmp) / "report.json"
+            def deliver(_):
+                probe.write_text(json.dumps({"passed": False, "failure": "timeout_capture_home_ready"}))
+            with patch.object(capture.time, "monotonic", side_effect=[0, 91]), patch.object(capture.time, "sleep", side_effect=deliver):
+                observed = capture.wait_report(probe)
+            self.assertEqual(observed["failure"], "timeout_capture_home_ready")
+            with self.assertRaisesRegex(ValueError, "homepage checks failed"):
+                capture.validate_report(observed, "en")
+
     def test_report_timeout_retains_progress_and_original_diagnostic_before_owned_cleanup(self):
         selected = capture.select_devices(*inventories(), "16.0", "27.1")[0]
         for diagnostic_fails in (False, True):
@@ -599,10 +646,10 @@ class IOSStoreScreenshotTests(unittest.TestCase):
                     return ""
 
                 row = {}
-                # The real 90-second wait expires; the first two clock reads
+                # The outer wait expires; the first two clock reads
                 # belong to the existing simulator identity receipt.
                 with patch.object(capture, "run", side_effect=command), \
-                     patch.object(capture.time, "monotonic", side_effect=[0, 0, 0, 91]), patch.object(capture.time, "sleep"):
+                     patch.object(capture.time, "monotonic", side_effect=[0, 0, 0, capture.STORE_REPORT_WAIT_SECONDS + 1]), patch.object(capture.time, "sleep"):
                     with self.assertRaisesRegex(RuntimeError, "App did not report homepage readiness"):
                         capture.capture_case(root / "unused.app", root, selected, "en", row, lambda: None)
                 self.assertEqual(row["failure_type"], "RuntimeError")
@@ -610,7 +657,7 @@ class IOSStoreScreenshotTests(unittest.TestCase):
                 self.assertFalse(row["public_launch_passed"])
                 self.assertTrue(row["app_launched"])
                 self.assertEqual(row["launch_output"], {"output_shape": "bundle_identifier_pid", "pid": 4321})
-                self.assertEqual(row["report_wait_deadline_seconds"], 90)
+                self.assertEqual(row["report_wait_deadline_seconds"], capture.STORE_REPORT_WAIT_SECONDS)
                 for key in ("launch_started_at_utc", "launch_completed_at_utc",
                             "report_wait_started_at_utc", "report_wait_completed_at_utc"):
                     self.assertTrue(row[key].endswith("Z"))

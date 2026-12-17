@@ -38,7 +38,7 @@ enum VQSimulatorSmoke {
 
         init(_ controller: CAPBridgeViewController, storeCapture: Bool, locale: String?) {
             self.controller = controller
-            budget = storeCapture ? 75 : 160
+            budget = storeCapture ? 130 : 160
             mode = storeCapture ? "store_capture" : "ordinary_preview"
             requestedLocale = locale
             phaseStarted = ProcessInfo.processInfo.systemUptime
@@ -145,7 +145,7 @@ enum VQSimulatorSmoke {
             do {
                 if let locale = captureLocale?.rawValue {
                     let initialLocale = try await stage(progress, "capture_initial_home_wait", locale: locale, page: "index.html") {
-                        _ = try await wait(controller, "window.VQNative&&window.VQLocale&&document.documentElement.dataset.localeReady==='true'&&document.querySelector('select[data-locale-selector]')&&document.querySelector('.native-shell-header')&&document.querySelectorAll('.native-featured-games>.tile').length===6", "capture_home_ready", progress: progress)
+                        try await awaitCaptureHome(controller, progress: progress)
                         guard let value = try await evaluate(controller, "VQLocale.get()", progress: progress) as? String,
                               ["en", "zh-CN", "zh-TW", "ja", "es", "fr", "de", "pt-BR", "id", "ko"].contains(value) else {
                             throw failure("capture_initial_locale_unavailable")
@@ -329,6 +329,57 @@ enum VQSimulatorSmoke {
                 else { completion.finish(.success(value ?? NSNull())) }
             }
         }
+    }
+
+    // An erased simulator can still be displaying its initial blank WebKit
+    // document at 40 s. Only the first store capture gets a longer deadline.
+    // Store fixed predicates, never user content, selected values or URLs.
+    private static let captureHomeProbe = """
+    (()=>{
+      const checks={
+        path_matches:location.protocol==='capacitor:'&&location.host==='localhost'&&
+                     (location.pathname==='/'||location.pathname==='/index.html'),
+        native_runtime_present:!!window.VQNative,
+        locale_runtime_present:!!window.VQLocale,
+        locale_ready:document.documentElement?.dataset?.localeReady==='true',
+        selector_present:!!document.querySelector('select[data-locale-selector]'),
+        header_present:!!document.querySelector('.native-shell-header'),
+        featured_cards_ready:document.querySelectorAll('.native-featured-games>.tile').length===6
+      };
+      return {schema_version:1,...checks,blocked_predicates:Object.keys(checks).filter(k=>!checks[k])};
+    })()
+    """
+
+    private static func awaitCaptureHome(_ controller: CAPBridgeViewController, progress: Progress) async throws {
+        let started = ProcessInfo.processInfo.systemUptime
+        let deadline = started + min(90, progress.remaining)
+        var previous: [String]?
+        var last: [String: Any] = [:]
+        while ProcessInfo.processInfo.systemUptime < deadline {
+            do {
+                guard let value = try await evaluate(controller, captureHomeProbe, progress: progress,
+                                                     deadline: deadline) as? [String: Any],
+                      let blocked = value["blocked_predicates"] as? [String] else {
+                    throw failure("invalid_capture_probe")
+                }
+                if blocked.isEmpty { return }
+                last = value
+                last["javascript_evaluation"] = "returned"
+            } catch {
+                let timedOut = safeFailureCode(error) == "javascript_evaluation_timeout"
+                last = ["schema_version": 1, "javascript_evaluation": timedOut ? "timed_out" : "error",
+                        "blocked_predicates": ["javascript_evaluation"]]
+            }
+            last["web_view_loading"] = controller.webView?.isLoading ?? true
+            last["inspection_ready"] = false
+            let blockers = last["blocked_predicates"] as? [String]
+            if blockers != previous {
+                previous = blockers
+                progress.record("capture_initial_home_wait", "started", startedAt: started, readiness: last)
+            }
+            try await Task.sleep(nanoseconds: 250_000_000)
+        }
+        throw failure("timeout_capture_home_ready", report: ["readiness_diagnostics": last])
     }
 
     private static func wait(_ controller: CAPBridgeViewController, _ condition: String, _ stage: String,
