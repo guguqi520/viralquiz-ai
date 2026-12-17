@@ -11,6 +11,8 @@ on:
       - 'supabase/migrations/*admin_web_traffic_scope*'
       - 'supabase/migrations/*admin_ai_limits*'
       - 'supabase/tests/admin_analytics_fixture.sql'
+      - 'supabase/tests/admin_social_weekly_fixture.sql'
+      - 'supabase/migrations/*admin_social_weekly_reports.sql'
       - 'tests/admin*'
       - 'tests/traffic_client_test.cjs'
       - '.github/workflows/admin-analytics.yml'
@@ -23,6 +25,8 @@ on:
       - 'supabase/migrations/*admin_web_traffic_scope*'
       - 'supabase/migrations/*admin_ai_limits*'
       - 'supabase/tests/admin_analytics_fixture.sql'
+      - 'supabase/tests/admin_social_weekly_fixture.sql'
+      - 'supabase/migrations/*admin_social_weekly_reports.sql'
       - 'tests/admin*'
       - 'tests/traffic_client_test.cjs'
       - '.github/workflows/admin-analytics.yml'
@@ -55,7 +59,9 @@ jobs:
           PGUSER: postgres
           PGPASSWORD: fixture-only-no-production-access
           PGDATABASE: admin_analytics_fixture
-        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/admin_analytics_fixture.sql
+        run: |
+          psql -v ON_ERROR_STOP=1 -f supabase/tests/admin_analytics_fixture.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/tests/admin_social_weekly_fixture.sql
   endpoints-and-client:
     runs-on: ubuntu-latest
     timeout-minutes: 5

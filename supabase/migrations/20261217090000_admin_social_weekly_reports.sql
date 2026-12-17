@@ -9,6 +9,7 @@ create table admin_analytics.social_weekly_reports_v1 (
   check (period_end = period_start + 6)
 );
 alter table admin_analytics.social_weekly_reports_v1 enable row level security;
+alter table admin_analytics.social_weekly_reports_v1 force row level security;
 revoke all on table admin_analytics.social_weekly_reports_v1 from public, anon, authenticated, service_role;
 
 -- The existing Edge verifies the caller with Auth and invokes with service credentials.
