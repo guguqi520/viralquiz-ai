@@ -22,6 +22,23 @@
  function scope(){return root.VQPlayer?.identityScope||null;}
  function same(owner){const value=session();return !!owner&&value?.token===owner.token&&value?.refresh===owner.refresh;}
  function configured(){return state.readiness?.configured===true&&['test','production'].includes(state.readiness.mode);}
+ // A missing ledger is a new install. A malformed ledger or a clock rollback
+ // must not silently grant a new day's allowance.
+ function availableSlot(){
+  try{
+   const today=policy.day(),raw=root.localStorage.getItem(COUNTS);
+   if(raw===null)return {today,count:0};
+   const saved=JSON.parse(raw),day=saved?.day;
+   if(typeof day!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(day)||day>today||
+      new Date(day+'T00:00:00Z').toISOString().slice(0,10)!==day||
+      !Number.isSafeInteger(saved.count)||saved.count<0)return null;
+   const count=day===today?saved.count:0;
+   return count<policy.LIMITS.daily?{today,count}:null;
+  }catch{return null;}
+ }
+ function mayPreload(){
+  return state.readiness?.firstSession===false&&policy.compatible(state.entitlement,state.readiness)&&!!availableSlot();
+ }
  function busy(){return state.operation||state.billingBusy||root.VQNative?.controller?.isBusy?.()===true;}
  function visible(){return !state.hidden&&doc.visibilityState!=='hidden'&&root.navigator?.onLine!==false;}
  function atHome(){return doc.body?.dataset.nativePage==='home'&&typeof root.VQIsHome==='function'&&root.VQIsHome()&&!state.game;}
@@ -115,21 +132,21 @@
   button.textContent=root.VQAdCopy.text('privacy');button.hidden=!configured();
  }
  async function prepare(){
-  if(!guard()||state.consent||state.readiness?.firstSession!==false)return;
+  if(!guard()||state.consent||!mayPreload())return;
   const epoch=state.epoch;state.consent=true;
   try{
    const value=await plugin.requestConsent({entitlement:state.entitlement});
    if(epoch!==state.epoch||!guard())return;
    state.readiness={...state.readiness,...value};mountPrivacy();
-   if(value?.consentReady===true)await plugin.loadInterstitial({entitlement:state.entitlement});
+   if(value?.consentReady===true&&mayPreload())await plugin.loadInterstitial({entitlement:state.entitlement});
   }catch{/* Gameplay never waits for an advertising service. */}
   finally{state.consent=false;}
  }
  async function warmAfterRound(){
   const epoch=state.epoch;
-  if(state.game||busy()||!visible()||state.readiness?.consentReady!==true)return;
+  if(state.game||busy()||!visible()||state.readiness?.consentReady!==true||!availableSlot())return;
   await refresh();
-  if(epoch!==state.epoch||state.game||busy()||!visible()||!policy.free(state.entitlement)||!same(state.owner))return;
+  if(epoch!==state.epoch||state.game||busy()||!visible()||!policy.free(state.entitlement)||!same(state.owner)||!mayPreload())return;
   try{await plugin.loadInterstitial({entitlement:state.entitlement});}catch{}
  }
  async function betweenRounds(){
@@ -138,8 +155,7 @@
   await refresh();if(epoch!==state.epoch||!guard('break'))return;
   try{state.readiness={...state.readiness,...await plugin.readiness()};}catch{return;}
   if(epoch!==state.epoch||!guard('break')||state.readiness.interstitialReady!==true)return;
-  const storedCount=durable(COUNTS);if(!storedCount)return;const today=policy.day();
-  const count=storedCount.day===today?(Number.isSafeInteger(storedCount.count)&&storedCount.count>=0?storedCount.count:policy.LIMITS.daily):0;
+  const slot=availableSlot();if(!slot)return;const {today,count}=slot;
   if(!policy.interstitial({entitlement:state.entitlement,readiness:state.readiness,safeBreak:atBreak(),visible:visible(),busy:busy(),
    completedRounds:run.rounds,startedAt:run.startedAt,lastAdAt:run.lastAdAt,lastOfferAt:run.lastOfferAt,dailyCount:count,dailyDate:today,
    protectedResult:run.protectedResult}))return;

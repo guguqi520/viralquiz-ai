@@ -10,6 +10,15 @@ final class ViralQuizAdsPolicy {
 
     private ViralQuizAdsPolicy() {}
 
+    static int reservationsToday(String today, String recordedDay, int count) {
+        if (recordedDay == null) return count == 0 ? 0 : DAILY_CAP;
+        if (count < 0) return DAILY_CAP;
+        try {
+            int order = java.time.LocalDate.parse(recordedDay).compareTo(java.time.LocalDate.parse(today));
+            return order < 0 ? 0 : order == 0 ? count : DAILY_CAP;
+        } catch (RuntimeException invalidDate) { return DAILY_CAP; }
+    }
+
     static boolean fresh(String checkedAt, long now) {
         try {
             long age = now - Instant.parse(checkedAt).toEpochMilli();

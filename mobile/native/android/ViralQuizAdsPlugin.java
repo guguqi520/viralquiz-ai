@@ -75,7 +75,19 @@ public final class ViralQuizAdsPlugin extends Plugin {
             skipped(call, "entitlement_unverified_or_ad_free"); return false;
         }
         if (firstSession()) { skipped(call, "first_session"); return false; }
+        // The native reservation can outlive a failed presentation or WebView
+        // storage. Respect that independent limit before requesting inventory.
+        if (reservationsToday(LocalDate.now().toString()) >= ViralQuizAdsPolicy.DAILY_CAP) {
+            clear(); skipped(call, "daily_cap"); return false;
+        }
         return true;
+    }
+
+    private int reservationsToday(String today) {
+        try {
+            return ViralQuizAdsPolicy.reservationsToday(today, pacing.getString("day", null),
+                pacing.getInt("count", pacing.contains("day") ? ViralQuizAdsPolicy.DAILY_CAP : 0));
+        } catch (RuntimeException invalidLedger) { return ViralQuizAdsPolicy.DAILY_CAP; }
     }
 
     private boolean mayRunDriver() {
@@ -137,7 +149,7 @@ public final class ViralQuizAdsPlugin extends Plugin {
                 skipped(call, "unsafe_placement"); return;
             }
             String day = LocalDate.now().toString();
-            int count = day.equals(pacing.getString("day", "")) ? pacing.getInt("count", 0) : 0;
+            int count = reservationsToday(day);
             long now = System.currentTimeMillis(), last = pacing.getLong("last_shown", 0);
             long sinceLast = last == 0 ? Long.MAX_VALUE : now - last;
             long elapsed = SystemClock.elapsedRealtime();

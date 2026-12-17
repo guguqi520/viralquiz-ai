@@ -48,7 +48,7 @@ function harness(options={}){
   readiness:async()=>{calls.readiness.push(clock.now);return options.readiness?options.readiness(calls.readiness.length):ready;},
   discard:()=>{calls.discard.push(clock.now);return Promise.resolve({});},
   suspendPresentation:()=>{calls.suspend.push(clock.now);return Promise.resolve({});},
-  requestConsent:async args=>{calls.consent.push(args);return ready;},
+  requestConsent:async args=>{calls.consent.push(args);return options.consent?options.consent(args):ready;},
   loadInterstitial:async args=>{calls.load.push(args);return {state:'ready'};},
   showInterstitial:async args=>{calls.show.push({args,at:clock.now});return options.show?options.show(args):{state:'shown'};},
   privacyOptions:async()=>ready,
@@ -407,4 +407,48 @@ test('late entitlement for an earlier account is discarded and session change re
  const h=harness({fetch:async()=>++reads===1?pending.promise:{ok:true,json:async()=>({ok:false,verified:false})}});await h.flush();
  h.changeOwner();pending.resolve({ok:true,json:async()=>freshFree(h.clock.now)});await h.flush();
  assert.equal(h.calls.offers.length,0);assert.equal(h.calls.show.length,0);assert.equal(h.root.VQNativeAds.read(),null);
+});
+
+test('daily cap prevents further automatic consent and preload work until the next local day',async()=>{
+ const h=harness({catalog:async()=>null});await h.flush();
+ assert.equal(h.calls.load.length,1,'a fresh eligible session may warm inventory');
+ await h.advance(FIVE_MINUTES);
+ for(let n=0;n<3;n++){
+  if(n)await h.advance(FIVE_MINUTES);
+  for(let i=0;i<4;i++)await h.complete('round-'+n+'-'+i);
+  h.emit('vq:home');await h.flush();
+ }
+ assert.equal(h.calls.show.length,3);assert.equal(JSON.parse(h.local.getItem(COUNTS)).count,3);
+ const loads=h.calls.load.length,consents=h.calls.consent.length;
+ for(let i=0;i<4;i++){await h.complete('capped-'+i);h.emit('vq:home');await h.flush();}
+ assert.equal(h.calls.show.length,3);assert.equal(h.calls.load.length,loads);assert.equal(h.calls.consent.length,consents);
+ const next=harness({now:h.clock.now+86400000,local:h.local,catalog:async()=>null});await next.flush();
+ assert.equal(next.calls.load.length,1,'next day permits preloading again');
+});
+
+test('malformed counts, clock rollback, first session or mismatched eligibility suppress automatic ad requests',async()=>{
+ const date=new RealDate(START),today=[date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
+ const invalid=['{}','null','{broken',...[
+  {day:'2020-02-31',count:3},{day:'2999-12-31',count:2},{day:today,count:-1},{day:today,count:'1'},{day:today,count:3}
+ ].map(item=>JSON.stringify(item))];
+ for(const options of [...invalid.map(value=>({local:new Storage({[COUNTS]:value})})),
+  {ready:{firstSession:true}},{ready:{mode:'production'},entitlement:now=>({...freshFree(now),environment:'test'})}]){
+  const h=harness({...options,catalog:async()=>null,sessionStore:dueSession()});await h.flush();
+  await h.complete('uncertain');h.emit('vq:home');await h.flush();
+  assert.equal(h.calls.consent.length,0);assert.equal(h.calls.load.length,0);assert.equal(h.calls.show.length,0);
+ }
+});
+
+test('recheck the daily limit between starting consent or a rights refresh and the actual preload',async()=>{
+ for(const path of ['consent','round']){
+  const pending=deferred();let h;
+  h=harness({page:path==='round'?'game':'home',catalog:async()=>null,
+    consent:()=>pending.promise,fetch:async(_url,_request,n)=>path==='round'&&n===2?pending.promise:{ok:true,json:async()=>freshFree(h.clock.now)}});
+  await h.flush();
+  if(path==='round'){await h.complete('refresh-in-flight');assert.equal(h.calls.fetch.length,2);}
+  else assert.equal(h.calls.consent.length,1);
+  h.local.setItem(COUNTS,JSON.stringify({day:h.root.VQAdPolicy.day(),count:3}));
+  pending.resolve(path==='round'?{ok:true,json:async()=>freshFree(h.clock.now)}:h.ready);
+  await h.flush();assert.equal(h.calls.load.length,0,path);
+ }
 });
