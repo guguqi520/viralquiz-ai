@@ -31,6 +31,7 @@ export function validateRequest(raw: unknown): { action: string; payload: Shape 
    !/^[a-z0-9.-]{1,120}$/.test(payload.referrer)) return null;
   return { action, payload };
  }
+ if (action === "social_reports") return keys(payload,[]) ? {action,payload} : null;
  if (action === "threads") return keys(payload,[]) ? {action,payload} : null;
  if (action === "thread_create") return keys(payload,["title"]) && text(payload.title,1,150) ? {action,payload:{title:payload.title.trim()}} : null;
  if (action === "thread_read") return keys(payload,["thread_id"]) && id(payload.thread_id) ? {action,payload} : null;
@@ -93,7 +94,10 @@ async function verifyUser(token: string): Promise<VerifiedAccount|null> {
 }
 async function executeRpc(userId: string|null,action: string,payload: Shape): Promise<Shape> {
  const key=secret(),h:Record<string,string>={apikey:key,"Content-Type":"application/json",Accept:"application/json"};if(key.startsWith("eyJ"))h.Authorization="Bearer "+key;
- const response=await fetch(PROJECT+"/rest/v1/rpc/vq_admin_analytics_gateway_v1",{method:"POST",cache:"no-store",redirect:"error",signal:AbortSignal.timeout(15000),headers:h,body:JSON.stringify({p_user_id:userId,p_action:action,p_payload:payload})});
+ const social=action==="social_reports";
+ const rpc=social?"vq_admin_social_reports_v1":"vq_admin_analytics_gateway_v1";
+ const body=social?{p_user_id:userId}:{p_user_id:userId,p_action:action,p_payload:payload};
+ const response=await fetch(PROJECT+"/rest/v1/rpc/"+rpc,{method:"POST",cache:"no-store",redirect:"error",signal:AbortSignal.timeout(15000),headers:h,body:JSON.stringify(body)});
  if(!response.ok)throw Error("gateway_unavailable");const data:unknown=await response.json();if(!shape(data)||typeof data.ok!=="boolean")throw Error("gateway_invalid");return data;
 }
 export async function handleAdminAnalytics(req: Request,deps: Dependencies={verifyUser,executeRpc}):Promise<Response>{

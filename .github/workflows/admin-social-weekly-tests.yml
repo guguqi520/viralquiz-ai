@@ -1,0 +1,25 @@
+name: Admin social weekly tests
+on:
+  pull_request:
+    paths:
+      - 'admin.html'
+      - 'admin.js'
+      - 'supabase/functions/admin-analytics/**'
+      - 'supabase/migrations/*admin_social_weekly_reports.sql'
+      - 'tests/admin-social-weekly-reports.test.mjs'
+      - '.github/workflows/admin-social-weekly-tests.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --check admin.js
+      - run: node --test tests/admin-social-weekly-reports.test.mjs
