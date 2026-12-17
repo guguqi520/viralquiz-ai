@@ -42,6 +42,20 @@ async function inspect(browser,directory,platform){
       });
       assert.deepEqual(checks,{overflow:false,tabs:true,gap:true,sheets:1,brand:true,motion:'0s'},label);
       if(name==='plans'){
+        const ratios=await page.evaluate(()=>{
+          function luminance(rgb){
+            const parts=rgb.match(/[\d.]+/g)?.map(Number);
+            if(!parts||parts.length<3||(parts.length>3&&parts[3]!==1))return null;
+            const [r,g,b]=parts.slice(0,3).map(v=>v/255<=0.04045?v/255/12.92:Math.pow((v/255+0.055)/1.055,2.4));
+            return .2126*r+.7152*g+.0722*b;
+          }
+          return ['#native-account-action','#native-member-access','.native-value-jump'].map(sel=>{
+            const style=getComputedStyle(document.querySelector(sel));
+            const fg=luminance(style.color),bg=luminance(style.backgroundColor);
+            return fg===null||bg===null?0:(Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05);
+          });
+        });
+        assert.ok(ratios.every(value=>value>=4.5),label+' plan contrast '+JSON.stringify(ratios));
         assert.equal(await page.locator('#native-purchase').isDisabled(),true,label);
         assert.equal(await page.locator('#native-purchase').isVisible(),false,label);
         assert.equal(await page.locator('#native-tabbar [aria-current]').getAttribute('data-native-tab'),'premium',label);
