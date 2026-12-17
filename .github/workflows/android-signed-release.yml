@@ -17,6 +17,11 @@ on:
         type: boolean
         required: true
         default: false
+      production_ads:
+        description: 'Include reviewed AdMob configuration for this exact production candidate'
+        type: boolean
+        required: false
+        default: false
       version_code:
         description: 'Unused Google Play versionCode; greater than every prior upload'
         required: true
@@ -36,6 +41,7 @@ jobs:
     timeout-minutes: 30
     environment: android-release-signing
     env:
+      VQ_ADS_INPUT: ${{ inputs.production_ads }}
       VQ_SOURCE_SHA: ${{ github.sha }}
       VQ_BUILD_EVENT: ${{ github.event_name }}
       VQ_BUILD_REF: ${{ github.ref }}
@@ -87,6 +93,9 @@ jobs:
           variant = 'production-candidate' if production == 'true' else 'license-test' if enabled == 'true' else 'purchases-disabled'
           actual_name = version + ('-license-test' if enabled == 'true' else '')
           artifact_name = actual_name + ('-production-candidate' if production == 'true' else '')
+          if os.environ.get('VQ_ADS_INPUT') == 'true':
+              variant += '-ads'
+              artifact_name += '-ads'
           values = {'VQ_LICENSE_TEST_PURCHASES': enabled, 'VQ_PRODUCTION_PURCHASES': production, 'VQ_ANDROID_VERSION_CODE': code,
                     'VQ_EXPECTED_VERSION_NAME': actual_name, 'VQ_BUILD_VARIANT': variant,
                     'VQ_ARTIFACT_PREFIX': f'viralquiz-{artifact_name}-{code}'}
@@ -100,9 +109,13 @@ jobs:
                             'supported_purchase_modes': ['production', 'test'] if production == 'true' else ['test'] if enabled == 'true' else [],
                             'server_purchase_approval_required': True, 'signing': 'existing-upload-key'}))
           PY
+      - name: Validate the selected advertising mode and exact approval
+        env:
+          VQ_ADS_REVIEW: ${{ inputs.production_ads && secrets.ANDROID_ADS_REVIEW || '' }}
+        run: python -m tools.android_signed_ads prepare
       - name: Validate release source before using signing credentials
         run: |
-          python -m unittest tests.test_mobile_scaffold tests.test_mobile_billing_plugin tests.test_mobile_age_signals tests.test_native_age_minigames tests.test_android_release_config tests.test_android_build_workflows tests.test_account_deletion -v
+          python -m unittest tests.test_mobile_scaffold tests.test_mobile_billing_plugin tests.test_mobile_age_signals tests.test_native_age_minigames tests.test_android_release_config tests.test_android_build_workflows tests.test_android_admob_candidate tests.test_android_signed_ads tests.test_account_deletion -v
           node tests/native_billing_runtime_test.cjs
       - name: Provision Android SDK
         run: |
@@ -147,6 +160,10 @@ jobs:
             -PviralquizSignRelease=true \
             -PviralquizLicenseTestPurchases="$VQ_LICENSE_TEST_PURCHASES" \
             -PviralquizProductionPurchases="$VQ_PRODUCTION_PURCHASES" \
+            -PviralquizAdsMode="$VQ_ADS_MODE" \
+            -PviralquizEnableProductionAds="$VQ_ADS_APPROVED" \
+            -PviralquizAdMobAppId="$VQ_ADS_APP_ID" \
+            -PviralquizAdMobInterstitialId="$VQ_ADS_UNIT_ID" \
             -PviralquizVersionCode="$VQ_ANDROID_VERSION_CODE"
           test -s app/build/outputs/apk/release/app-release.apk
           test -s app/build/outputs/bundle/release/app-release.aab
@@ -213,7 +230,12 @@ jobs:
           (artifacts / 'viralquiz-build-info.json').write_text(json.dumps(info, indent=2) + '\n')
           print('Verified signed candidate identity, both compiled purchase flags and supported context modes. Server gates unchanged; no store upload.')
           PY
-          cd ../../android-signed-artifacts
+      - name: Verify compiled advertising configuration and checksum the candidate
+        env:
+          VQ_ADS_REVIEW: ${{ inputs.production_ads && secrets.ANDROID_ADS_REVIEW || '' }}
+        run: |
+          python -m tools.android_signed_ads verify
+          cd android-signed-artifacts
           sha256sum "${VQ_ARTIFACT_PREFIX}-signed.aab" viralquiz-build-info.json release-manifest.xml release-BuildConfig.java > SHA256SUMS.txt
       - name: Save signed upload candidate
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
