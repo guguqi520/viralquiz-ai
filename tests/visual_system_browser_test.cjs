@@ -39,6 +39,14 @@ const cases = [
 ];
 
 const appNames = require('../app-names.json');
+const manifest=JSON.parse(fs.readFileSync(path.join(root,'manifest.webmanifest'),'utf8'));
+assert.deepEqual(manifest.name_localized, appNames);
+assert.deepEqual(manifest.short_name_localized, appNames);
+for (const [draft, field] of [['listings','title'], ['ios-app-store-draft','name']]) {
+  const {localized_name_candidates:names,listings}=require('../mobile/store-listing/'+draft+'.json');
+  assert.deepEqual(Object.values(names).sort(),Object.values(appNames).sort());
+  for(const [locale,entry] of Object.entries(listings)) assert.equal(entry[field],names[locale]);
+}
 async function inspect({locale,required,expectedName}) {
   await document.fonts.ready;
   const issues = [], html = document.documentElement;

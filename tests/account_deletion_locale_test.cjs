@@ -38,17 +38,20 @@ for(const lang of languages){
  });
  for(const file of ["i18n-new-locales.js","i18n.js","i18n-account.js"])vm.runInContext(fs.readFileSync(path.join(root,file),"utf8"),context);
  for(const fn of listeners.DOMContentLoaded||[])fn();
+ const displayName=require("../app-names.json")[lang];
+ assert.equal(context.VQLocale.appName(),displayName);
+ const expected=text=>text.replace(/ViralQuiz(?: AI)?/g,displayName);
  for(const key of [...keys,"account.link","account.entryHeading","account.entryBody"]){
   const value=context.VQLocale.message(key);
-  assert.equal(value,catalogs[lang][key.slice("account.".length)],key+" "+lang);
+  assert.equal(value,expected(catalogs[lang][key.slice("account.".length)]),key+" "+lang);
  }
  assert.equal(context.VQLocale.getMissing().length,0);
  const request=new URL(attrs.href);
  assert.equal(request.protocol,"mailto:");
  assert.equal(request.pathname,"viralquizai@gmail.com");
  assert.deepEqual([...request.searchParams.keys()].sort(),["body","subject"]);
- assert.equal(request.searchParams.get("subject"),catalogs[lang].mailSubject);
- assert.equal(request.searchParams.get("body"),catalogs[lang].mailBody);
+ assert.equal(request.searchParams.get("subject"),expected(catalogs[lang].mailSubject));
+ assert.equal(request.searchParams.get("body"),expected(catalogs[lang].mailBody));
  assert.equal(document.documentElement.lang,lang);
  if(lang!=="en")assert.notEqual(catalogs[lang].mailSubject,catalogs.en.mailSubject);
 }
