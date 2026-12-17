@@ -52,6 +52,21 @@ public final class ViralQuizAdsSdkTest {
     private static final String DEMO_UNIT = "ca-app-pub-3940256099942544/1033173712";
     private final Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
 
+    // VQNativeSession.read() also returns null while the encrypted store is
+    // loading. A pending or failed restore must never establish a guest.
+    // The document-local marker contains one boolean, never credentials.
+    private static final String SIGNED_OUT_JS =
+        "(()=>{const s=window.VQNativeSession,d=document;" +
+        "if(location.origin!=='https://localhost'||d.readyState!=='complete'||d.visibilityState!=='visible'||" +
+        "d.documentElement.dataset.localeReady!=='true'||!d.querySelector('#hero-title')||!s)return false;" +
+        "const key=Symbol.for('vq.sdkTest.restore');" +
+        "if(!d[key]){const state={ready:false};d[key]=state;" +
+        "const reset=()=>{if(d[key]===state)delete d[key]};" +
+        "d.addEventListener('visibilitychange',reset,{once:true});" +
+        "window.addEventListener('pagehide',reset,{once:true});" +
+        "s.ready.then(()=>{state.ready=true},()=>{});return false;}" +
+        "return d[key].ready&&s.read()===null;})()";
+
     private boolean testLabel(AccessibilityNodeInfo node) {
         if (node == null) return false;
         if (node.isVisibleToUser()) {
@@ -222,16 +237,27 @@ public final class ViralQuizAdsSdkTest {
             long homeDeadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(45);
             while (System.nanoTime() < homeDeadline) {
                 CountDownLatch observation = new CountDownLatch(1);
-                instrumentation.runOnMainSync(() -> activity.getBridge().getWebView().evaluateJavascript(
-                    "Boolean(document.documentElement.dataset.localeReady==='true'&&!!document.querySelector('#hero-title')&&" +
-                    "window.VQNativeSession&&VQNativeSession.read()===null)", value -> {
+                // Do not issue a script into the initial blank / loading document.
+                // Only start the existing 5s callback check after the packaged
+                // WebView has loaded. Startup stays inside the 45s home budget.
+                instrumentation.runOnMainSync(() -> {
+                    if (!ViralQuizNativeOrigin.trusted(activity.getBridge())
+                            || activity.getBridge().getWebView().getProgress() != 100) {
+                        observation.countDown();
+                        return;
+                    }
+                    activity.getBridge().getWebView().evaluateJavascript(SIGNED_OUT_JS, value -> {
                         signedOut.set("true".equals(value)); observation.countDown();
-                    }));
-                assertTrue("VQ_AD_SDK_WEBVIEW_RESPONSE", observation.await(5, TimeUnit.SECONDS));
+                    });
+                });
+                long remaining = homeDeadline - System.nanoTime();
+                assertTrue("VQ_AD_SDK_WEBVIEW_RESPONSE", remaining > 0
+                    && observation.await(Math.min(remaining, TimeUnit.SECONDS.toNanos(5)), TimeUnit.NANOSECONDS));
                 if (signedOut.get()) { page.countDown(); break; }
                 Thread.sleep(150);
             }
-            assertTrue("VQ_AD_SDK_NO_ACCOUNT", page.getCount() == 0 && signedOut.get());
+            assertTrue("VQ_AD_SDK_NO_ACCOUNT", System.nanoTime() < homeDeadline
+                && page.getCount() == 0 && signedOut.get());
             // This separate probe calls the actual AARs directly, only with
             // Google's demo IDs. No entitlement envelope or frequency value is
             // changed, and no app-controller acceptance is claimed.

@@ -241,6 +241,70 @@ class AndroidAdAcceptanceTests(unittest.TestCase):
                 self.assertNotIn(private, stdout.getvalue() + json.dumps(report))
             self.assertFalse(any(root.glob("vq-ad-acceptance-*")), "Private instrumentation scratch must be deleted")
 
+    def test_demo_sdk_checks_the_actual_session_after_restore(self):
+        root = Path(__file__).resolve().parents[1]
+        source = (root / "mobile/native/android/ViralQuizAdsSdkTest.java").read_text()
+        expression = re.search(r'SIGNED_OUT_JS\s*=\s*((?:"[^"\n]+"\s*\+\s*)*"[^"\n]+");', source)
+        self.assertIsNotNone(expression)
+        probe = "".join(json.loads(part) for part in re.findall(r'"[^"\n]+"', expression.group(1)))
+        script = r"""
+const assert = require('node:assert/strict'), vm = require('node:vm'), fs = require('node:fs');
+const probe = process.argv[1], session = fs.readFileSync(process.argv[2], 'utf8');
+const flush = () => new Promise(resolve => setImmediate(resolve));
+function setup() {
+  const document = Object.assign(new EventTarget(), {visibilityState:'visible', readyState:'complete',
+    documentElement:{dataset:{localeReady:'true'}}, querySelector:selector => selector==='#hero-title'});
+  const jobs = [];
+  const root = Object.assign(new EventTarget(), {document, location:{origin:'https://localhost'},
+    Capacitor:{getPlatform:()=> 'android', isNativePlatform:()=>true,
+      Plugins:{ViralQuizSession:{load:()=>new Promise((resolve,reject)=>jobs.push({resolve,reject}))}}}});
+  root.window = root;
+  vm.createContext(root);
+  vm.runInContext(session, root);
+  return {root, document, jobs, check:()=>vm.runInContext(probe, root)};
+}
+(async () => {
+  for (const state of ['pending','failure','signed-in','guest']) {
+    const f = setup(); await flush();
+    // Demonstrate the false positive the old check permitted while restoring.
+    assert.equal(f.root.VQNativeSession.read(), null);
+    assert.equal(f.check(), false);
+    await flush(); assert.equal(f.check(), false); assert.equal(f.jobs.length, 1);
+    if (state==='failure') f.jobs[0].reject(Error('unavailable'));
+    else if (state!=='pending') f.jobs[0].resolve({revision:'r',
+      session:state==='guest'?null:{token:'a.b.c',refresh:'synthetic-only'}});
+    await flush(); assert.equal(f.check(), state==='guest');
+    if (state!=='guest') continue;
+    for (const [obj,key,bad] of [[f.root.location,'origin','https://other.invalid'],
+      [f.document,'readyState','loading'],[f.document.documentElement.dataset,'localeReady','false'],
+      [f.document,'querySelector',()=>null]]) {
+      const old=obj[key]; obj[key]=bad; assert.equal(f.check(),false); obj[key]=old;
+    }
+    f.document.visibilityState='hidden'; f.document.dispatchEvent(new Event('visibilitychange'));
+    assert.equal(f.check(), false);
+    f.document.visibilityState='visible'; f.document.dispatchEvent(new Event('visibilitychange'));
+    await flush(); assert.equal(f.jobs.length, 2); assert.equal(f.check(),false);
+    f.jobs[1].resolve({revision:'r2',session:{token:'a.b.c',refresh:'synthetic-only'}});
+    await flush(); assert.equal(f.check(),false);
+  }
+})().catch(error=>{console.error(error);process.exitCode=1});
+"""
+        result = subprocess.run(["node", "-e", script, probe, str(root / "mobile/native/web/native-session.js")],
+                                capture_output=True, text=True, check=False)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_demo_sdk_waits_for_packaged_webview_in_existing_budget(self):
+        source = (Path(__file__).resolve().parents[1] / "mobile/native/android/ViralQuizAdsSdkTest.java").read_text()
+        probe = source[source.index("long homeDeadline"):source.index('stage = "ump_probe"')]
+        evaluation = probe.index("evaluateJavascript(SIGNED_OUT_JS")
+        self.assertLess(probe.index("ViralQuizNativeOrigin.trusted("), evaluation)
+        self.assertLess(probe.index("getProgress() != 100"), evaluation)
+        self.assertIn("TimeUnit.SECONDS.toNanos(45)", probe)
+        self.assertIn("Math.min(remaining, TimeUnit.SECONDS.toNanos(5))", probe)
+        self.assertIn('assertTrue("VQ_AD_SDK_NO_ACCOUNT", System.nanoTime() < homeDeadline', probe)
+        self.assertIn("page.getCount() == 0 && signedOut.get()", probe)
+        self.assertEqual(source.count("InterstitialAd.load("), 1)
+
     def test_member_instrumentation_uses_the_available_capacitor_bridge(self):
         source = (Path(__file__).resolve().parents[1] / "mobile/native/android/ViralQuizAdPrivacyTest.java").read_text()
         expression = re.search(r'ADS_PLUGIN_JS\s*=\s*("[^"\n]+");', source)

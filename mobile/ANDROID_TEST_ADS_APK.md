@@ -47,6 +47,15 @@ commit recorded by GitHub; both that SHA and the PR head SHA are in the receipt.
 Artifact names include source SHA, workflow run ID and attempt so retries do
 not reuse an old artifact name. Retention is seven days.
 
+To retry a transient Google demo SDK failure on the current reviewed code,
+use GitHub Actions → **Build Android test advertising APK** → **Run workflow**
+and choose `main`. Other manual refs are skipped. The receipt records the exact
+main commit and `source_event=workflow_dispatch`, with no PR head. This runs
+the same demo-only SDK, package, startup and device acceptance tests, without
+an artificial code change. A failed callback or no-fill remains a failed gate.
+It does not request production ads, sign a release, enable purchases or upload
+to any store.
+
 ```sh
 ./gradlew --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest :app:compileReleaseJavaWithJavac \
   -PviralquizAdsMode=test -PviralquizEnableProductionAds=false \
@@ -163,11 +172,3 @@ acceptance fields to true or authorize a production release.
 - https://developer.android.com/tools/apkanalyzer — inspect packaged manifest and DEX.
 - https://developer.android.com/tools/apksigner — verify APK signatures.
 - https://developers.google.com/admob/android/test-ads — Google demo advertising IDs.
-
-## Post-launch Android advertising recheck — 2026-12-16
-
-The public Google Play listing for package `com.playviralquiz.mobile` is available and has been associated with the existing official AdMob app in the console. The existing interstitial ad unit and caps were retained. Account verification and app review/limited serving remain pending. The developer website serves the exact expected app-ads.txt seller record, but the AdMob console had not verified it when checked. Do not modify a matching seller record merely to evade crawler delay.
-
-The current signed production release is not an ads-enabled acceptance build. The last real demo probe in PR #246 / run 49463739817 failed at SDK load (`NO_FILL`, adapter internal error); the previous member privacy QA passed on its specifically recorded source only. Rerun this document's existing isolated demo-ID compile and emulator workflow, preserving zero real ads, disabled purchase capabilities, test-only verification and all SDK display/impression/label/dismissal assertions. A new failure is a blocker, not a reason to weaken the acceptance gate. Console association itself does not resolve demo inventory or establish review approval.
-
-Before using live IDs: establish account/app readiness and app-ads.txt verification; obtain successful actual demo SDK evidence and current authentic free/ad-free privacy journey evidence; confirm Play Data safety, advertising declaration and all applicable consent/age safeguards; independently approve a signed ads-enabled release and upload. No production ads, paid Google Ads campaign, store update, or billing/entitlement change is authorized by this document.

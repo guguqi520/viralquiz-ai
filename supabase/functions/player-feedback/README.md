@@ -44,7 +44,7 @@ Headers are `Content-Type: application/json`, the existing public key in `apikey
 | `platform` | `web`, `android`, `ios` |
 | `version` | `^[A-Za-z0-9][A-Za-z0-9._+-]{0,31}$` |
 | `message` | Optional plain text, at most 1,500 Unicode code points after trimming ASCII spaces/tabs/newlines. Newlines and tabs are allowed. Other control characters and malformed Unicode are rejected. |
-| `reply_email` | Optional ASCII address, at most 254 characters after the same trimming. It is not verified or automatically populated from Auth. |
+| `reply_email` | Optional ASCII address, at most 254 characters after the same trimming. The server does not verify ownership. The website and packaged app may prefill it from a verified active sign-in via the Auth user endpoint; the player may change or clear it before submitting. No session token is attached to the feedback request. |
 
 Empty optional values and JSON null normalize to null. The whole streamed JSON body is limited to 8,192 bytes. Unknown fields are rejected, including question text, options, answer, scores, user IDs, IP, device IDs, card details, passwords and tokens. Do not automatically send any question or answer text in `message`; it is the player's optional short explanation.
 

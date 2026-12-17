@@ -1,30 +1,35 @@
-const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const vm = require('node:vm');
-const root=path.resolve(__dirname,'..');
-const source=fs.readFileSync(path.join(root,'feedback-quality-copy.js'),'utf8');
-const html=fs.readFileSync(path.join(root,'contact.html'),'utf8');
-const locales=['en','zh-CN','zh-TW','es','pt-BR','ja','de','fr','id','ko'];
-let registered;
-vm.runInNewContext(source,{VQLocale:{register(namespace,values){assert.equal(namespace,'feedbackQuality');registered=values;}}});
-assert.deepEqual(Object.keys(registered).sort(),locales.sort());
-for(const locale of locales){
-  assert.deepEqual(Object.keys(registered[locale]).sort(),['body','heading']);
-  for(const key of ['heading','body'])assert.ok(registered[locale][key].length>10,locale+' '+key);
-  if(locale!=='en')assert.notEqual(registered[locale].body,registered.en.body);
-}
-// Run the actual shared locale engine, including the three expanded locales.
+/* Same assertions run on source, website and the packaged native resources. */
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const root=process.argv[2]?path.resolve(process.argv[2]):path.resolve(__dirname,'..');
+const read=file=>fs.readFileSync(path.join(root,file),'utf8');
+const html=read('contact.html');
 const runtime=vm.createContext({URL,URLSearchParams,Intl});
-for(const name of ['i18n-new-locales.js','i18n.js','feedback-quality-copy.js'])vm.runInContext(fs.readFileSync(path.join(root,name),'utf8'),runtime);
+for(const file of ['i18n-new-locales.js','i18n.js','question-feedback-copy.js']){
+  const script='src="'+file;
+  assert.equal(html.split(script).length,2,file+' loaded exactly once');
+  vm.runInContext(read(file),runtime,{filename:file});
+}
+const copy=runtime.VQQuestionFeedbackCopy.catalog;
+const locales=['en','zh-CN','zh-TW','es','pt-BR','ja','de','fr','id','ko'];
+assert.deepEqual(Object.keys(copy).sort(),[...locales].sort());
+const incentives=/review us|rate us|reward|prize|free premium|奖励|獎勵|抽奖|抽獎|recompensa|premio|prêmio|報酬|特典|Belohnung|Gewinnspiel|récompense|cadeau|hadiah|보상|경품/i;
 for(const locale of locales){
   assert.ok(runtime.VQLocale.setPageLocale(locale,{reload:false}));
-  for(const key of ['heading','body'])assert.equal(runtime.VQLocale.message('feedbackQuality.'+key),registered[locale][key],locale+' '+key);
+  for(const key of ['guideHeading','guideBody']){
+    const value=copy[locale][key];
+    assert.ok(typeof value==='string'&&value.length>=8,locale+' '+key);
+    if(locale!=='en')assert.notEqual(value,copy.en[key]);
+    assert.equal(runtime.VQLocale.message('questionFeedback.'+key),value);
+    assert.doesNotMatch(value,incentives);
+    assert.doesNotMatch(value,/<|https?:\/\//);
+  }
+  assert.ok(copy[locale].guideBody.includes(copy[locale].reportQuestion),locale+' uses the displayed reporting action');
 }
-assert.match(html,/<script src="feedback-quality-copy\.js\?v=1"><\/script>/);
-for(const key of ['heading','body'])assert.ok(html.includes('data-i18n="feedbackQuality.'+key+'">'+registered.en[key]+'<'));
-assert.match(html,/class="support-card" aria-labelledby="feedback-quality-heading"/);
-assert.match(html,/id="contact-form"/);
-assert.ok(!/review us|rate us|free premium|guaranteed reward|reward for downloading/i.test(html));
-assert.ok(fs.readFileSync(path.join(root,'build_site.py'),'utf8').includes("'feedback-quality-copy.js'"));
-console.log('PASS: 10 locale registrations, copy/HTML consistency, private existing intake, no premature reward promise, publication verification allowlist');
+for(const key of ['guideHeading','guideBody'])assert.ok(html.includes('data-i18n="questionFeedback.'+key+'">'+copy.en[key]+'<'));
+assert.match(html,/<details[^>]*id="feedback-guide">\s*<summary /);
+assert.equal(html.split('id="contact-form"').length,2);
+assert.equal(html.split('data-support-topic=').length,6);
+assert.ok(html.includes('src="question-feedback.js'));
+assert.ok(!html.includes('feedback-quality-copy.js'));
+console.log('PASS: ten private report guides, exact localized actions, no incentives, one existing form');

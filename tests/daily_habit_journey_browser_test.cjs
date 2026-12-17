@@ -21,6 +21,7 @@ async function main(){const browser=await chromium.launch({headless:true,...(pro
   page.on('pageerror',e=>errors.push(e.message));
   await context.route('**/*',async route=>{const url=new URL(route.request().url());
    if(url.hostname==='trfnodkchvztuomvvtkm.supabase.co'){
+    if(url.pathname==='/auth/v1/user'){assert.equal(route.request().method(),'GET');assert.equal(route.request().headers().authorization,'Bearer synthetic.browser.fixture');await route.fulfill({status:200,json:{email:'synthetic@example.test',email_confirmed_at:'2026-12-16T00:00:00Z',is_anonymous:false}});return;}
     if(url.pathname==='/functions/v1/player-feedback'){report.feedback_requests++;await route.abort();return;}
     assert.equal(url.pathname,'/functions/v1/daily-habit');const body=route.request().postDataJSON();calls.push(body);let data;
     if(body.action==='status'){data=status(locale);if(done){data=clone(examples.answer_fifth_completion);data.completed_today=true;data.progress.current=7;data.progress.best=7;data.progress.lifetimeCompletedDays=7;data.progress.achievements.forEach(a=>{a.earned=a.milestone<=7;});}
@@ -58,13 +59,14 @@ async function main(){const browser=await chromium.launch({headless:true,...(pro
    const beforeOpen=calls.length;await page.locator('#question-panel .vq-feedback-trigger').click();await page.locator('dialog[open]').waitFor();
    assert.equal(await page.locator('dialog input[name="question_id"]').inputValue(),question(1).canonical_id);
    assert.equal(await page.locator('dialog .vq-feedback-clock-note').isVisible(),false,'Daily five is not a timed game');
+   await page.waitForFunction(()=>document.querySelector('dialog input[name="reply_email"]')?.value==='synthetic@example.test');
    await page.locator('dialog textarea').fill('Synthetic question-one feedback draft.');
    await page.setViewportSize({width:320,height:980});
    const dialogLayout=await page.locator('dialog[open]').evaluate(node=>{const r=node.getBoundingClientRect();return {left:r.left,right:r.right,scroll:node.scrollWidth,client:node.clientWidth,document:document.documentElement.scrollWidth};});
    assert(dialogLayout.left>=-1&&dialogLayout.right<=321&&dialogLayout.scroll<=dialogLayout.client+1&&dialogLayout.document<=321,'Feedback dialog fits 320px: '+locale+' '+JSON.stringify(dialogLayout));
    await page.screenshot({path:path.join(output,'daily-question-feedback-'+locale+'-320.png')});
    await page.locator('.vq-feedback-close').click();await page.setViewportSize({width:390,height:980});
-   assert.equal(await page.locator('dialog').count(),0);assert.equal(calls.length,beforeOpen,'Opening and closing feedback makes no API request');
+   assert.equal(await page.locator('dialog').count(),0);assert.equal(calls.length,beforeOpen,'Opening and closing feedback does not invoke the daily habit mutation API');
    assert.equal(await page.locator('#question').innerText(),question(1).prompt);assert.equal(await page.locator('#explanation').innerText(),'');
    await page.locator('#options button').first().click();await page.locator('#retry').waitFor();await page.locator('#retry').click();await page.locator('#next').waitFor();
    const retries=calls.filter(x=>x.action==='answer');assert.equal(retries.length,2);assert.equal(retries[0].request_id,retries[1].request_id);assert.deepEqual(retries[0],retries[1]);
@@ -75,7 +77,7 @@ async function main(){const browser=await chromium.launch({headless:true,...(pro
    await page.evaluate(()=>document.getElementById('next').click());await assertQuestionTools(page,2);
    assert.equal(await page.locator('dialog input[name="question_id"]').inputValue(),question(1).canonical_id,'An open dialog keeps the question it was opened for');
    assert.equal(await page.locator('dialog textarea').inputValue(),'Synthetic question-one feedback draft.');
-   await page.locator('.vq-feedback-close').click();assert.equal(calls.length,beforeAdvance,'Advancing an answered question and closing the dialog makes no API request');
+   await page.locator('.vq-feedback-close').click();assert.equal(calls.length,beforeAdvance,'Advancing an answered question and closing the dialog does not invoke the daily habit mutation API');
    for(let i=2;i<=5;i++){
     if(i>2)await page.locator('#next').click();await assertQuestionTools(page,i);
     const beforeReport=calls.length;await page.locator('#question-panel .vq-feedback-trigger').click();await page.locator('dialog[open]').waitFor();

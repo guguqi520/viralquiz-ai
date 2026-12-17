@@ -164,13 +164,17 @@ def check_signing_report(report):
             "store": details["Store"], "certificate_sha256": details["SHA-256"].replace(":", "").lower()}
 
 
-def check_provenance(source_sha, pr_head_sha, run_id, run_attempt, checked_out_sha):
+def check_provenance(source_sha, pr_head_sha, run_id, run_attempt, checked_out_sha, source_event='pull_request'):
     require(re.fullmatch(r"[0-9a-f]{40}", source_sha or ""), "Invalid source SHA")
-    require(re.fullmatch(r"[0-9a-f]{40}", pr_head_sha or ""), "Invalid PR head SHA")
+    require(source_event in ("pull_request", "workflow_dispatch"), "Invalid source event")
+    if source_event == "pull_request":
+        require(re.fullmatch(r"[0-9a-f]{40}", pr_head_sha or ""), "Invalid PR head SHA")
+    else:
+        require(not pr_head_sha, "Manual runs must not claim a PR head SHA")
     require(source_sha == checked_out_sha, "Checked-out source does not match the workflow SHA")
     require(re.fullmatch(r"[1-9][0-9]*", run_id or ""), "Invalid workflow run ID")
     require(re.fullmatch(r"[1-9][0-9]*", run_attempt or ""), "Invalid workflow attempt")
-    return {"source_commit": source_sha, "pull_request_head": pr_head_sha,
+    return {"source_commit": source_sha, "source_event": source_event, "pull_request_head": pr_head_sha or None,
             "workflow_run_id": run_id, "workflow_run_attempt": int(run_attempt)}
 
 
@@ -211,13 +215,14 @@ def main():
     parser.add_argument("--android", type=Path, required=True)
     parser.add_argument("--sdk", type=Path, required=True)
     parser.add_argument("--source-sha", required=True)
-    parser.add_argument("--pr-head-sha", required=True)
+    parser.add_argument("--source-event", choices=("pull_request", "workflow_dispatch"), default="pull_request")
+    parser.add_argument("--pr-head-sha", default="")
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--run-attempt", required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     provenance = check_provenance(args.source_sha, args.pr_head_sha, args.run_id, args.run_attempt,
-                                 command(["git", "-C", ROOT, "rev-parse", "HEAD"]).strip())
+                                 command(["git", "-C", ROOT, "rev-parse", "HEAD"]).strip(), args.source_event)
     require(not args.output.exists(), "Artifact output must be new")
     android = args.android.resolve()
     apk = android / "app/build/outputs/apk/debug/app-debug.apk"
