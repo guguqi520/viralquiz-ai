@@ -10,6 +10,8 @@ on:
       - 'game-feedback.*'
       - 'tests/game_feedback_test.cjs'
       - 'tests/visual_system_browser_test.cjs'
+      - 'tests/question_layout_browser_test.cjs'
+      - 'app-names.json'
       - 'tests/studio_mobile_browser_test.cjs'
       - 'cover-studio.css'
       - 'art-*.webp'
@@ -35,6 +37,8 @@ on:
       - 'game-feedback.*'
       - 'tests/game_feedback_test.cjs'
       - 'tests/visual_system_browser_test.cjs'
+      - 'tests/question_layout_browser_test.cjs'
+      - 'app-names.json'
       - 'tests/studio_mobile_browser_test.cjs'
       - 'cover-studio.css'
       - 'art-*.webp'
@@ -85,5 +89,6 @@ jobs:
           node tests/brand_studio_test.cjs --browser
           node tests/game_feedback_test.cjs --browser
           python build_site.py build --output "$RUNNER_TEMP/studio-site" --commit "$GITHUB_SHA" --version 3.6
+          VQ_SITE_DIR="$RUNNER_TEMP/studio-site" node tests/question_layout_browser_test.cjs
           VQ_SITE_DIR="$RUNNER_TEMP/studio-site" node tests/visual_system_browser_test.cjs
           node tests/studio_mobile_browser_test.cjs

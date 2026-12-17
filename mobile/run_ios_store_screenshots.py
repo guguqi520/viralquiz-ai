@@ -20,6 +20,8 @@ import subprocess
 import time
 import uuid
 
+import ios_app_names
+
 BUNDLE_ID = "com.playviralquiz.mobile"
 COMMAND_CLEANUP_SECONDS = 5
 # GitHub can report an unstarted capture as abandoned. Keep its failure receipt.
@@ -487,7 +489,8 @@ def inspect_app(app: Path, expected_commit: str) -> dict:
             raise ValueError("Unexpected link in the prepared public bundle")
         if path.is_file():
             manifest.append({"path": path.relative_to(public).as_posix(), "sha256": sha(path)})
-    return {"source_commit": expected_commit, "bundle_identifier": BUNDLE_ID,
+    return {"localized_app_names": ios_app_names.verify(app, info),
+            "source_commit": expected_commit, "bundle_identifier": BUNDLE_ID,
             "version": info["CFBundleShortVersionString"], "build_number": info["CFBundleVersion"],
             "minimum_ios": info["MinimumOSVersion"], "device_families": info["UIDeviceFamily"],
             "executable_sha256": sha(app / executable), "native_build_sha256": sha(public / "native-build.json"),

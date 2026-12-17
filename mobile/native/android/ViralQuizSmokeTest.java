@@ -48,6 +48,7 @@ import java.io.FileOutputStream;
 import java.security.KeyStore;
 import java.util.UUID;
 import java.util.Locale;
+import java.util.Scanner;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -176,6 +177,28 @@ public class ViralQuizSmokeTest {
 
     @After public void close() {
         if (activity != null) instrumentation.runOnMainSync(() -> activity.finish());
+    }
+
+    @Test public void launcherAndActivityResolveLocalizedNamesWithoutChangingDevicePreferences() throws Exception {
+        JSONObject names;
+        try (Scanner source = new Scanner(instrumentation.getContext().getAssets().open("app-names.json"), "UTF-8")) {
+            names = new JSONObject(source.useDelimiter("\\A").next());
+        }
+        Context target = instrumentation.getTargetContext();
+        assertEquals("com.playviralquiz.mobile", target.getPackageName());
+        int appLabel = target.getApplicationInfo().labelRes;
+        int activityLabel = target.getPackageManager().getActivityInfo(activity.getComponentName(), 0).labelRes;
+        assertEquals("app_name", target.getResources().getResourceEntryName(appLabel));
+        assertEquals("title_activity_main", target.getResources().getResourceEntryName(activityLabel));
+        for (String tags : new String[]{"en-AU", "zh-CN", "zh-Hans-SG", "zh-Hant", "zh-TW", "zh-HK", "zh-MO",
+                "es-MX", "pt-BR", "pt-PT", "de-DE", "fr-CA", "ja-JP", "ko-KR", "id-ID", "it-IT"}) {
+            Configuration config = new Configuration(target.getResources().getConfiguration());
+            config.setLocales(LocaleList.forLanguageTags(tags));
+            Resources localized = target.createConfigurationContext(config).getResources();
+            String expected = names.getString(supportedSystemLanguage(new JSONArray().put(tags)));
+            assertEquals(tags + " application", expected, localized.getString(appLabel));
+            assertEquals(tags + " launcher", expected, localized.getString(activityLabel));
+        }
     }
 
     private String supportedSystemLanguage(JSONArray languages) throws Exception {
@@ -548,7 +571,7 @@ public class ViralQuizSmokeTest {
         assertEquals("Signed-out daily journey / " + locale, "true", evaluate("(function(){" +
             "var copy=VQDailyHabitCopy[" + JSONObject.quote(locale) + "],panel=document.querySelector('#signin-panel')," +
             "link=panel?.querySelector('a'),heading=document.querySelector('h1');" +
-            "if(!copy || !heading || heading.textContent!==copy.title || document.title!==copy.title+' | ViralQuiz AI' || " +
+            "if(!copy || !heading || heading.textContent!==copy.title || document.title!==copy.title+' | '+VQLocale.appName() || " +
             "!panel || panel.hidden || !panel.getClientRects().length || !link?.getClientRects().length || link.textContent!==copy.signin)return false;" +
             "var url=new URL(link.href),next=url.searchParams.get('next');if(!next)return false;" +
             "var destination=new URL(next,location.origin+'/');" +

@@ -1,5 +1,5 @@
 /* Keep focus and feedback on the puzzle, including on narrow WebViews. */
-:is(#app .game-panel, #quiz, #question-panel, #courses, #training-workspace, #app .vh-round) {
+:is(#app .game-panel, #quiz, #question-panel, #courses, #training-workspace, #app .vq-holiday-round) {
   --cue-line: #425374;
   --cue-text: #f4f6ff;
   --cue-answer: #1a2540;
@@ -18,14 +18,14 @@
 :is(#quiz #timer, #app .quiz-countdown, #courses #question > .muted, #question-position) {
   font-variant-numeric: tabular-nums;
 }
-:is(#app .game-panel .answers:not(.visual), #quiz #choices:not(.visual-choices), #question-panel #options,
+:is(#app .panel .answers:not(.visual), #quiz #choices:not(.visual-choices), #question-panel #options:not(.symbol-grid),
     #training-workspace .answers, #app .s-options, #app .vh-choices)
   > button:not(.grid-option):not(:disabled), #courses #question > button.option:enabled {
   color: var(--cue-text, #f4f6ff);
   background: linear-gradient(120deg, #ffffff06, transparent), var(--cue-answer, #1a2540);
   border: 1px solid var(--cue-line, #425374);
   box-shadow: inset 0 1px #ffffff0a, 0 3px #080d1a;
-  min-height: 48px;
+  min-height: 56px;
   overflow-wrap: anywhere;
   border-radius: 15px;
 }
@@ -47,7 +47,7 @@
 }
 #app .game-panel .answers:not(.visual) button.correct::before {content: '✓';color: #123e37;background: #87ffcd}
 #app .game-panel .answers:not(.visual) button.wrong::before {content: '×';color: #502238;background: #ffadc0}
-:is(#quiz #feedback, #question-panel #answer-state, #app .game-panel .answers + [role=status],
+:is(#quiz #feedback, #question-panel #answer-state, #app .game-panel .answers ~ [role=status]:not(.muted),
     #courses #feedback > p:not(.muted), #training-workspace .feedback, #app .vh-reason):not(:empty) {
   padding: 14px 16px;
   border-radius: 14px;
@@ -136,4 +136,318 @@ body main button.vq-cues.secondary:focus-visible {outline: 3px solid #caff59;out
 @media (forced-colors:active) {
   body main button.vq-cues.secondary::after {content: '○';height: auto}
   body main button.vq-cues.secondary[aria-pressed=true]::after {content: '●'}
+}
+
+/* Play surfaces share a quiet, high-contrast centre. Keep the puzzle itself
+   in document flow, even with accessibility text sizing and small WebViews. */
+#app > .panel:is(.game-panel,.vq-holiday-round,.puzzle-lab,.fortune-panel,
+    :has(> :is(.arena,.memorygrid,.speedgrid,.sequence,.answers,#vq-visual-time))),
+#app .social-box, body main #quiz, body main #question-panel,
+body main #training-workspace:has(.training-question), body main .lesson-check,
+body main .game-card:has(#courses:not(.hidden)) {
+  min-width: 0;
+  max-width: min(100%, 820px);
+  margin-inline: auto;
+  padding: clamp(16px, 4vw, 34px);
+  border-radius: clamp(20px, 4vw, 28px);
+  border: 1px solid #3f4b70;
+  background:
+    radial-gradient(ellipse 85% 170px at 95% -45px,#8058fc30,transparent),
+    linear-gradient(155deg,#1a2541,#121a30 65%,#161e35);
+  box-shadow: inset 0 1px #ffffff0c, 0 14px 32px #05091854;
+  color: #f4f6ff;
+  overflow-wrap: anywhere;
+}
+#app > .panel:has(> :is(.arena,.memorygrid,.speedgrid,.sequence,.answers,#vq-visual-time,.fortune-picks)) > :is(h1,h2),
+#app .social-box > h1, #quiz #question, #question-panel #question, #courses #question > h3,
+#training-workspace .training-question, #app .vq-holiday-round:not(.vh-result) > .vh-heading,
+#app .puzzle-lab .puzzle-question {
+  font-size: clamp(1.25rem, 1rem + 1.1vw, 1.8rem);
+  line-height: 1.4;
+  font-weight: 750;
+  letter-spacing: -.012em;
+  color: #f5f7ff;
+  text-wrap: pretty;
+  margin: 18px 0 22px;
+  text-align: start;
+}
+:is(#quiz,#question-panel,#app .game-panel) h2 {
+  /* Preserve all spaces, line breaks and symbols in text-based puzzles. */
+  white-space: pre-wrap;
+  text-wrap: wrap;
+  letter-spacing: normal;
+}
+#app .panel > .secondary:first-child, #quiz .quiz-top #back, #app .vh-home {
+  min-height: 44px;
+  max-width: 100%;
+  font-size: .9rem;
+  padding: .55em .92em;
+  border-radius: 14px;
+  background: #141d34;
+  color: #e1e8ff;
+  border: 1px solid #485678;
+}
+#app .panel > .secondary:first-child + small,
+#app .panel:has(> .answers) > .secondary:first-child + p {
+  display: block;
+  margin: 14px 0 10px;
+  line-height: 1.5;
+}
+#quiz .quiz-top, #training-workspace .question-top, #app .s-top, #app .vh-progress {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+#app .panel > .secondary:first-child + small,
+#app .panel:has(> .answers) > .secondary:first-child + p,
+#quiz #progress, #question-position, #courses #progress > p:first-child,
+#training-workspace .question-top, #app .vh-progress, #app .puzzle-progress-label, #app .s-top {
+  color: #cdd7f4;
+  font-weight: 650;
+  font-size: .9rem;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+#quiz .bar, #app .panel .bar, #app .s-track,
+#question-panel #question-progress, #app .vh-meter {
+  display: block;
+  height: 7px;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  background: #303d5f;
+  border: none;
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 10px 0 16px;
+}
+#app .panel .bar i, #quiz .bar i, #app .s-track .s-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(100deg,#a68bff,#9ee3cd 56%,#caff59);
+}
+:is(#question-panel #question-progress,#app .vh-meter)::-webkit-progress-bar {background:#303d5f}
+:is(#question-panel #question-progress,#app .vh-meter)::-webkit-progress-value {
+  border-radius: 999px;
+  background: linear-gradient(100deg,#a68bff,#9ee3cd 56%,#caff59);
+}
+#app .vh-meta .vh-date {
+  flex: 1 1 max-content;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+#app .puzzle-progress > span {height:7px; background:#303d5f; border-color:#445880}
+#app .puzzle-progress > .is-complete {background:#caff59; border-color:#caff59}
+#quiz .quiz-meta {margin: 0;justify-content:flex-start}
+#quiz #timer, #app .panel .quiz-countdown, #courses #question > p.muted:first-child {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  gap: .55em;
+  background: #292949;
+  border: 1px solid #5a5582;
+  border-radius: 20px;
+  padding: .45em .85em;
+  font-size: .9rem;
+  color: #e2dcff;
+  line-height: 1.45;
+  font-weight: 700;
+  margin: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+#courses #question > p.muted:first-child {margin-bottom: 16px}
+#quiz #timer::before, #app .panel .quiz-countdown::before {
+  content: '';
+  display: inline-block;
+  box-sizing: border-box;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  background: linear-gradient(currentColor,currentColor) 50% 28% / 1.5px 35% no-repeat,
+              linear-gradient(currentColor,currentColor) 67% 54% / 30% 1.5px no-repeat;
+}
+#quiz #timer.urgent, #app .panel .quiz-countdown.is-urgent {
+  background: #4c2b31;
+  border-color: #ffb778;
+  color: #ffe3be;
+  animation: none;
+}
+
+/* Preserve inline A/B labels on membership, training and social questions.
+   CSS counters apply only on screens where choices have no labels. */
+#question-panel #options:not(.symbol-grid) {counter-reset: day-option}
+#question-panel #options:not(.symbol-grid) > button:not(.grid-option) {
+  counter-increment: day-option;
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr);
+  gap: 12px;
+  align-items: center;
+}
+#question-panel #options:not(.symbol-grid) > button:not(.grid-option)::before {
+  content: counter(day-option,upper-alpha);
+}
+#app .panel .answers:not(.visual) > button:enabled::before,
+#quiz #choices:not(.visual-choices) > button:enabled::before,
+#question-panel #options:not(.symbol-grid) > button:not(.grid-option)::before {
+  display: grid;
+  place-items: center;
+  font-size: .85rem;
+  line-height: 1;
+  font-weight: 750;
+  min-width: 28px;
+  min-height: 28px;
+  width: 2.1em;
+  height: 2.1em;
+  flex: none;
+  border-radius: 10px;
+  background: #302e54;
+  color: #e4dfff;
+  border: 1px solid #5c5a8c;
+}
+#quiz #choices:not(.visual-choices) > button {grid-template-columns: auto minmax(0,1fr)}
+#app .panel .answers:not(.visual) > button, #quiz #choices:not(.visual-choices) > button,
+#question-panel #options:not(.symbol-grid) > button, #courses #question > button.option,
+#app .s-options > button, #training-workspace .answers > button, #app .fortune-picks > button {
+  padding: .85em 1em;
+  font-size: 1rem;
+  line-height: 1.48;
+  gap: .72em;
+  text-align: start;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+  border-radius: 15px;
+  overflow-wrap: anywhere;
+}
+#app .fortune-picks > button:enabled {
+  border-color: #655d96;
+  color: #f4efff;
+  background: linear-gradient(125deg, #312b52, #1b2744);
+}
+#app .fortune-pick.selected {color:#122011; background:#caff59}
+#app .panel:has(> .answers) > [role=status]:not(:empty),
+#app :is(.fortune-reveal,.puzzle-feedback,.s-explanation),
+#app #vq-visual-time ~ p[role=status], #question-panel #explanation:not(:empty),
+#courses #feedback > p.muted:first-child, #courses #hints:not(:empty) {
+  background: #1d2541;
+  border: 1px solid #454c70;
+  border-inline-start: 3px solid #a68bff;
+  border-radius: 14px;
+  color: #e4e9fb;
+  line-height: 1.65;
+  padding: 14px 16px;
+  margin-block: 16px;
+  overflow-wrap: anywhere;
+}
+#quiz #next:enabled, #question-panel #next:enabled, #app .vh-next,
+#app .puzzle-lab button[data-puzzle-action=next], #courses #feedback > button:enabled,
+#app .panel > button:is([onclick="next()"],[onclick="VQVisualArcade.advance()"],[onclick="VQFortune.next()"]),
+#training-workspace #training-feedback > button:enabled {
+  min-height: 50px;
+  max-width: 100%;
+  font-weight: 800;
+  line-height: 1.4;
+  border: 1px solid #deff92;
+  color: #16200d;
+  background: var(--vq-studio-action,#caff59);
+  box-shadow: var(--vq-studio-depth,0 3px #7eab27);
+  border-radius: 15px;
+}
+
+/* Game boards stay uniform until the game's own grading classes appear.
+   No filters, swatches or transformations on symbol, emoji and SVG content. */
+#app .panel :is(.speedgrid,.memorygrid,.vq-visual-grid,.vq-visual-options,.answers.visual),
+#quiz #choices.visual-choices, #question-panel #options.symbol-grid {
+  min-width: 0;
+  width: 100%;
+  margin-inline: auto;
+  align-items: stretch;
+  gap: clamp(5px,1.3vw,10px);
+}
+#app .panel .speedgrid {
+  grid-template-columns: repeat(6,minmax(0,1fr));
+  max-width: 450px;
+  gap: clamp(3px,1vw,8px);
+}
+#app .panel .memorygrid {grid-template-columns:repeat(3,minmax(0,1fr));max-width:380px}
+#app .panel :is(.answers.visual,.vq-visual-options),
+#quiz #choices.visual-choices, #question-panel #options.symbol-grid {
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  max-width: 460px;
+}
+#app .panel :is(.memorygrid,.speedgrid,.vq-visual-grid,.vq-visual-options,.answers.visual) > button:enabled,
+#question-panel #options.symbol-grid > button:enabled, #quiz #choices.visual-choices > button:enabled {
+  min-width: 0;
+  padding: 3px;
+  border: 1px solid #546387;
+  border-radius: clamp(10px,2.7vw,16px);
+  background: #202e4b;
+  color: #f5f7ff;
+  box-shadow: inset 0 1px #ffffff12,0 2px #0b1124;
+  line-height: 1.25;
+  touch-action: manipulation;
+}
+#app .panel .speedgrid button {
+  font-size: clamp(20px,6.6vw,30px);
+  min-height: clamp(40px,11.4vw,64px);
+  padding: 1px;
+}
+#app .panel .memorygrid > button {font-size:1.45rem; min-height:clamp(64px,18vw,100px)}
+#app .panel :is(.answers.visual,.vq-visual-options) > button,
+#question-panel #options.symbol-grid > button, #quiz #choices.visual-choices > button {
+  font-size: clamp(22px,7.2vw,38px);
+  min-height: clamp(52px,14vw,84px);
+  min-width: 0;
+  padding: 3px;
+}
+#app .panel :is(.sequence,.vq-visual-sequence,.vh-board),
+#app .puzzle-lab :is(.puzzle-machine,.puzzle-clue,.puzzle-target) {
+  border: 1px solid #464f7a;
+  border-radius: 18px;
+  background: #10182f;
+  box-shadow: inset 0 4px 14px #080f203b;
+}
+#app .panel .sequence {
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  text-wrap: balance;
+  padding: 22px 12px;
+  color: #e4ddff;
+}
+#app .panel .arena {
+  min-height: clamp(170px,35svh,320px);
+  border-radius: 20px;
+  font-size: clamp(1.5rem,6vw,2.25rem);
+  border: 2px solid #ffffff42;
+  box-shadow: inset 0 2px 0 #ffffff25,0 5px 0 #050c20;
+}
+#app .panel .arena.red {background:#a92e50; color:white}
+#app .panel .arena.green {background:#b9f77a; color:#142315}
+#app .puzzle-lab .puzzle-help {background:#202b46; border-color:#454f77}
+#app .puzzle-lab .puzzle-help > summary {color:#e0daff}
+#app .puzzle-lab .puzzle-explanation-steps li::marker {color:#caff59; font-weight:700}
+#app .puzzle-lab :is(.puzzle-choices,.puzzle-repair-grid) > button:enabled {
+  background: #202d4a;
+  border-color: #59678c;
+  border-radius: 15px;
+}
+#app .puzzle-lab .puzzle-target {border-color:#a68bff}
+@media (max-width: 480px) {
+  #app > .panel:has(> :is(.memorygrid,.speedgrid,.vq-visual-grid,.vq-visual-options,.answers.visual)),
+  body main #quiz:has(.visual-choices), body main #question-panel:has(.symbol-grid) {padding-inline:12px}
+  #app > .panel .answers:not(.visual) > button, #quiz #choices:not(.visual-choices) > button,
+  #question-panel #options:not(.symbol-grid) > button, #courses #question > button.option,
+  #training-workspace .answers > button {padding:.78em .7em}
+  #app .panel .vq-visual-sequence {font-size:clamp(24px,7vw,34px)}
+  #quiz #next, #question-panel #next, #app .vh-next, #courses #feedback > button {width:100%}
+  #app .puzzle-lab .puzzle-choices .puzzle-symbol {width:38px;height:38px;flex-basis:38px}
 }

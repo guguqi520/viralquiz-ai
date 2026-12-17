@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import time
 
+import ios_app_names
 from run_ios_store_screenshots import PUBLIC_LOCALES, launch_output_evidence, retain_progress, utc_now
 
 
@@ -70,6 +71,7 @@ def main(app: Path, evidence: Path):
     build = json.loads((app / "public/native-build.json").read_text())
     if build["status"] != "IOS_SIMULATOR_PREVIEW_GATED" or build["paid_access_enabled"] is not False:
         raise ValueError("Expected the purchase-disabled iOS bundle")
+    localized_names = ios_app_names.verify(app, info)
     devices = json.loads(run("xcrun", "simctl", "list", "devices", "available", "--json"))["devices"]
     sdk = run("xcrun", "--sdk", "iphonesimulator", "--show-sdk-version")
     sdk_runtime = "com.apple.CoreSimulator.SimRuntime.iOS-" + sdk.replace(".", "-")
@@ -85,7 +87,7 @@ def main(app: Path, evidence: Path):
     udid = device["udid"]
     archive = (evidence / "ViralQuiz-iOS-simulator-not-for-store.zip").resolve()
     run("ditto", "-c", "-k", "--keepParent", str(app), str(archive))
-    receipt = {"source_commit": build["source_commit"], "app_id": app_id,
+    receipt = {"localized_app_names": localized_names, "source_commit": build["source_commit"], "app_id": app_id,
                "version": info["CFBundleShortVersionString"], "build": info["CFBundleVersion"],
                "device": device["name"], "runtime": runtime,
                "xcode": run("xcodebuild", "-version"), "simulator_sdk": sdk,

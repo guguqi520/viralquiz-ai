@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "mobile"))
+from tests import ios_name_fixtures
 import prepare_ios_distribution as distribution
 import inspect_ios_archive as inspector
 from tests.test_mobile_storekit_plugin import TEMPLATE, APP_TEMPLATE
@@ -19,6 +20,7 @@ class IOSDistributionTests(unittest.TestCase):
         ios = Path(directory) / "ios"
         app = ios / "App/App"
         (app / "public").mkdir(parents=True)
+        ios_name_fixtures.project(ios)
         (app / "CapacitorView.swift").write_text(TEMPLATE)
         (app / "App.swift").write_text(APP_TEMPLATE)
         (app / "Info.plist").write_bytes(plistlib.dumps({"CFBundleIdentifier": "$(PRODUCT_BUNDLE_IDENTIFIER)"}))
@@ -75,10 +77,67 @@ class IOSDistributionTests(unittest.TestCase):
             self.assertFalse(config["ios"]["webContentsDebuggingEnabled"])
             info=plistlib.loads((app / "Info.plist").read_bytes())
             self.assertFalse(info["UIFileSharingEnabled"])
+            self.assertEqual(distribution.ios_app_names.verify(app, info), ios_name_fixtures.names())
             self.assertNotIn("ITSAppUsesNonExemptEncryption",info)
             distribution.configure(ios,"1.0.0","12")
             self.assertEqual((app / "CapacitorView.swift").read_text(),source)
             self.assertEqual((app / "App.swift").read_text(),wrapper)
+
+    def test_localized_resource_group_is_idempotent_and_preserves_target(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ios, app = self.make_project(tmp)
+            path = ios / "App/App.xcodeproj/project.pbxproj"
+            distribution.configure(ios, "1.0.0", "12")
+            before = path.read_bytes()
+            distribution.configure(ios, "1.0.0", "12")
+            self.assertEqual(before, path.read_bytes())
+            text = before.decode()
+            self.assertEqual(text.count("name = InfoPlist.strings;"), 1)
+            self.assertEqual(text.count("/* InfoPlist.strings in Resources */,"), 1)
+            self.assertEqual(len(ios_name_fixtures.names()), 10)
+            for tag, name in ios_name_fixtures.names().items():
+                self.assertEqual(text.count(f'path = "{tag}.lproj/InfoPlist.strings";'), 1)
+                raw = (app / f"{tag}.lproj/InfoPlist.strings").read_text()
+                for key in ("CFBundleName", "CFBundleDisplayName"):
+                    self.assertIn(f'"{key}" = "{name}";', raw)
+            self.assertEqual(plistlib.loads((app / "Info.plist").read_bytes())["CFBundleIdentifier"],
+                             "$(PRODUCT_BUNDLE_IDENTIFIER)")
+
+    def test_damaged_localizations_cannot_pass_archive_checks(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            app = Path(tmp)
+            (app / "Info.plist").write_bytes(plistlib.dumps({}))
+            info = ios_name_fixtures.compiled(app)
+            verify = distribution.ios_app_names.verify
+            self.assertEqual(verify(app, info), ios_name_fixtures.names())
+            with self.assertRaisesRegex(ValueError, "default app name"):
+                verify(app, dict(info, CFBundleDisplayName="Old name"))
+            path = app / "zh-Hant.lproj/InfoPlist.strings"
+            path.write_bytes((app / "zh-Hans.lproj/InfoPlist.strings").read_bytes())
+            with self.assertRaisesRegex(ValueError, "Unexpected localized app name"):
+                verify(app, info)
+            path.unlink()
+            with self.assertRaisesRegex(ValueError, "Missing localized app name"):
+                verify(app, info)
+
+    def test_generated_project_and_localization_paths_checked_before_any_write(self):
+        for case in ("region", "symlink", "unrelated_file"):
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as tmp:
+                ios, app = self.make_project(tmp)
+                project = ios / "App/App.xcodeproj/project.pbxproj"
+                folder = app / "en.lproj"
+                if case == "region":
+                    project.write_text(project.read_text().replace("Base,", "Unknown,"))
+                elif case == "symlink":
+                    folder.symlink_to(tmp, target_is_directory=True)
+                else:
+                    folder.mkdir()
+                    (folder / "InfoPlist.strings").write_text("Do not replace")
+                before = {p: p.read_bytes() for p in ios.rglob("*") if p.is_file()}
+                with self.assertRaisesRegex(ValueError, "localiz"):
+                    distribution.configure(ios, "1.0.0", "12")
+                self.assertEqual(before, {p: p.read_bytes() for p in ios.rglob("*") if p.is_file()})
+                self.assertFalse((Path(tmp) / "InfoPlist.strings").exists())
 
     def test_preview_or_remote_project_is_rejected_before_bridge_mutation(self):
         for kind in ("preview","remote","navigation","transport","version","symlink","public_symlink"):

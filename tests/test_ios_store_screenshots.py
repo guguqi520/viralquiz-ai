@@ -18,6 +18,7 @@ from unittest.mock import MagicMock, patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "mobile"))
+from tests import ios_name_fixtures
 import run_ios_store_screenshots as capture
 
 RUNTIME = "com.apple.CoreSimulator.SimRuntime.iOS-27-0"
@@ -451,6 +452,7 @@ class IOSStoreScreenshotTests(unittest.TestCase):
             (app / "Info.plist").write_bytes(plistlib.dumps({"CFBundleIdentifier": capture.BUNDLE_ID,
                 "CFBundleSupportedPlatforms": ["iPhoneSimulator"], "UIDeviceFamily": [1, 2], "MinimumOSVersion": "16.0",
                 "CFBundleExecutable": "App", "CFBundleShortVersionString": "1.0.0", "CFBundleVersion": "1"}))
+            ios_name_fixtures.compiled(app)
             (app / "App").write_bytes(b"unit-only-executable-not-a-build")
             build = {"source_commit": COMMIT, "status": "IOS_SIMULATOR_PREVIEW_GATED", "paid_access_enabled": False,
                      "store_submission_ready": False, "native_billing": "apple_storekit2_catalog_only", "platform": "ios"}

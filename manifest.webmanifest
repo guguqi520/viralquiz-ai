@@ -1,5 +1,5 @@
 {
-  "name": "ViralQuiz AI — Brain Challenges",
+  "name": "ViralQuiz",
   "short_name": "ViralQuiz",
   "id": "/",
   "start_url": "/?source=app",
@@ -22,5 +22,29 @@
       "type": "image/png",
       "purpose": "any maskable"
     }
-  ]
+  ],
+  "name_localized": {
+    "en": "ViralQuiz",
+    "zh-CN": "脑洞开局",
+    "zh-TW": "腦力開玩",
+    "es": "Reto Chispa",
+    "pt-BR": "Quiz Faísca",
+    "de": "DenkFunke",
+    "fr": "Déclic Quiz",
+    "ja": "ひらめきQ",
+    "ko": "번뜩퀴즈",
+    "id": "Kuis Kilat"
+  },
+  "short_name_localized": {
+    "en": "ViralQuiz",
+    "zh-CN": "脑洞开局",
+    "zh-TW": "腦力開玩",
+    "es": "Reto Chispa",
+    "pt-BR": "Quiz Faísca",
+    "de": "DenkFunke",
+    "fr": "Déclic Quiz",
+    "ja": "ひらめきQ",
+    "ko": "번뜩퀴즈",
+    "id": "Kuis Kilat"
+  }
 }
