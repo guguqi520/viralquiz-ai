@@ -1,26 +1,33 @@
-/* Optional iOS social discovery after completed public rounds. No follower,
+/* Optional native social discovery after completed public rounds. No follower,
  * account, score or payment data is read. Only a local prompt timestamp is saved. */
 (function(root){'use strict';
  const doc=root.document;if(!doc)return;
  const KEY='vq_community_prompt_seen_v1',WEEK=7*24*60*60*1000;
  const PROFILES=Object.freeze({Instagram:'https://www.instagram.com/viralquizai/',Facebook:'https://www.facebook.com/ViralQuizAI'});
- const dismissCopy={en:'Dismiss suggestion','zh-CN':'关闭关注建议',es:'Cerrar sugerencia','pt-BR':'Fechar sugestão',ja:'おすすめを閉じる',de:'Vorschlag schließen',fr:'Fermer la suggestion'};
+ const dismissCopy={en:'Dismiss suggestion','zh-CN':'关闭关注建议',es:'Cerrar sugerencia','pt-BR':'Fechar sugestão',ja:'おすすめを閉じる',de:'Vorschlag schließen',fr:'Fermer la suggestion','zh-TW':'關閉追蹤建議',id:'Tutup saran',ko:'추천 닫기'};
  const locale=()=>root.VQLocale?.get()||'en';
  const text=key=>root.VQCommunityCopy?.[locale()]?.[key]||root.VQCommunityCopy?.en?.[key]||'';
  const link=value=>root.VQNative?.link(value)||root.VQLocale?.withLocale(value)||value;
  const node=(tag,value,className)=>{const item=doc.createElement(tag);if(value!==undefined)item.textContent=value;if(className)item.className=className;return item;};
- let seenThisPage=false,visibility=null;
+ let seenThisPage=false,visibility=null,suspended=false;
  function eligible(){
   if(seenThisPage)return false;
   try{const previous=Number(root.localStorage.getItem(KEY)),now=Date.now();if(Number.isFinite(previous)&&previous>0&&previous<=now+60000&&now-previous<WEEK)return false;}catch{}
   return true;
  }
- function recordSeen(){seenThisPage=true;try{root.localStorage.setItem(KEY,String(Date.now()));}catch{}}
+ function recordSeen(){
+  if(suspended||seenThisPage)return;
+  seenThisPage=true;visibility?.disconnect();
+  try{root.localStorage.setItem(KEY,String(Date.now()));}catch{}
+ }
  function observe(card){
   visibility?.disconnect();
   if(typeof root.IntersectionObserver!=='function'){if(!card.parentElement?.hidden)recordSeen();return;}
-  visibility=new root.IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting&&entry.intersectionRatio>=.25)){recordSeen();visibility?.disconnect();}},{threshold:.25});
-  visibility.observe(card);
+  const observer=new root.IntersectionObserver(entries=>{
+   if(visibility!==observer||card.parentElement?.hidden||doc.getElementById('ios-social-prompt')!==card)return;
+   if(entries.some(entry=>entry.target===card&&entry.isIntersecting&&entry.intersectionRatio>=.25))recordSeen();
+  },{threshold:.25});
+  visibility=observer;observer.observe(card);
  }
  function prompt(parent){
   if(doc.getElementById('ios-social-prompt')||!eligible())return;
@@ -63,6 +70,15 @@
    }
   }).observe(result,{attributes:true,attributeFilter:['hidden']});
  }
- root.addEventListener('pagehide',()=>visibility?.disconnect());
+ root.addEventListener('pagehide',()=>{suspended=true;visibility?.disconnect();visibility=null;});
+ // A cached document keeps the original card and skips DOMContentLoaded.
+ // Recheck the shared cooldown before watching an unviewed result again.
+ root.addEventListener('pageshow',()=>{
+  if(!suspended)return;
+  suspended=false;
+  const card=doc.getElementById('ios-social-prompt');if(!card||seenThisPage)return;
+  if(!eligible()){card.remove();return;}
+  observe(card);
+ });
  if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',ready,{once:true});else ready();
 })(typeof window!=='undefined'?window:globalThis);

@@ -27,7 +27,7 @@ class MobileScaffoldTests(unittest.TestCase):
         self.assertFalse(module.STORE_RELEASE_READY)
 
     def test_native_billing_and_password_runtime_contracts(self):
-        for script in ("native_billing_runtime_test.cjs", "native_membership_recovery_test.cjs", "native_plans_runtime_test.cjs", "native_login_runtime_test.cjs", "native_public_data_test.cjs", "native_session_runtime_test.cjs", "member_session_persistence_test.cjs", "native_member_state_test.cjs", "native_age_signals_test.cjs", "native_premium_age_recovery_test.cjs", "native_premium_mode_switch_test.cjs", "native_locale_test.cjs"):
+        for script in ("native_billing_runtime_test.cjs", "native_membership_recovery_test.cjs", "native_plans_runtime_test.cjs", "native_login_runtime_test.cjs", "native_public_data_test.cjs", "native_session_runtime_test.cjs", "member_session_persistence_test.cjs", "native_member_state_test.cjs", "native_age_signals_test.cjs", "native_premium_age_recovery_test.cjs", "native_premium_mode_switch_test.cjs", "native_locale_test.cjs", "ios_community_runtime_test.cjs"):
             result=subprocess.run(["node",str(ROOT/"tests"/script)],capture_output=True,text=True)
             self.assertEqual(result.returncode,0,result.stdout+result.stderr)
 
@@ -40,6 +40,17 @@ class MobileScaffoldTests(unittest.TestCase):
                                           ("ios", prepare_ios.prepare, "capacitor://localhost")):
                 destination = Path(tmp) / name
                 builder(destination)
+                for asset in ("community.html", "community.js", "community-copy.js", "community.css", "ios-community-entry.js"):
+                    self.assertTrue((destination / asset).is_file(), name + ": " + asset)
+                for page in ("index.html", "member-login.html", "contact.html", "free-library.html"):
+                    rendered = (destination / page).read_text()
+                    self.assertEqual(rendered.count('src="ios-community-entry.js"'), 1, name + ": " + page)
+                    self.assertEqual(rendered.count('src="community-copy.js"'), 1, name + ": " + page)
+                    self.assertEqual(rendered.count('href="community.css"'), 1, name + ": " + page)
+                for page in ("password-reset.html", "premium-library.html", "premium-curriculum.html"):
+                    self.assertNotIn('ios-community-entry.js', (destination / page).read_text(), name + ": " + page)
+                self.assertEqual((destination / "ios-community-entry.js").read_bytes(),
+                                 (MOBILE / "native/ios/community-entry.js").read_bytes())
                 cases.append((name, destination / "index.html", origin, "https://playviralquiz.com"))
             for name, path, origin, expected in cases:
                 check = subprocess.run(["node", str(ROOT / "tests/native_public_sharing_test.cjs"),
@@ -122,6 +133,9 @@ for(const value of ["player-insights.html","https://evil.invalid/plans.html","ht
 delete box.document;vm.runInContext(fs.readFileSync(process.argv[2],"utf8"),box);
 assert.equal(box.VQNative.routeLink("premium-curriculum.html?track=logic&lang=fr"),"premium-curriculum.html?track=logic&lang=fr");
 assert.equal(box.VQNative.routeLink("https://playviralquiz.com/premium-curriculum.html?track=numbers"),"premium-curriculum.html?track=numbers");
+assert.equal(box.VQNative.routeLink("community.html?lang=ko"),"community.html?lang=ko");
+assert.equal(box.VQNative.routeLink("https://playviralquiz.com/community.html?lang=zh-TW"),"community.html?lang=zh-TW");
+for(const target of ["https://www.facebook.com/ViralQuizAI","https://www.instagram.com/viralquizai/"])assert.equal(box.VQNative.routeLink(target),target);
 assert.equal(box.VQNative.routeLink("https://checkout.stripe.com/test"),null,"Skill Paths cannot reopen website checkout in the native app");
 '''
             probe=subprocess.run(["node","-e",route_probe,str(dest/"player-client.js"),str(dest/"native-runtime.js"),str(dest/"training-content.js")],
