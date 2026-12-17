@@ -108,6 +108,137 @@ test("only one request is sent while pending and late completion does not focus 
  await opener.click();assert.equal(f.dialog().querySelector(".vq-feedback-receipt").hidden,false);assert.equal(f.requests.length,1);
 });
 
+// Closing/reopening a report must not silently restore evidence the player removed.
+test("question evidence opt-out persists across close, reopening and failed delivery",async()=>{
+ const f=fixture();const snapshot={prompt:"What comes next?",options:["14","15"],limit_seconds:45};
+ f.api.attach(f.stage,{questionRef:"gq-evidence-opt-out",mode:"free-library",timed:true,questionSnapshot:snapshot});await settle();const opener=f.stage.querySelector("button");await opener.click();
+ assert.equal(f.input("include_evidence").checked,true);f.input("include_evidence").checked=false;await f.input("include_evidence").emit("change");
+ await f.dialog().emit("keydown",{key:"Escape"});await opener.click();assert.equal(f.input("include_evidence").checked,false);
+ f.respond(async()=>({ok:false,json:async()=>({ok:false,error:"service_unavailable"})}));await f.submit();const first=f.requests.at(-1).body;assert.equal(Object.hasOwn(first,"question_snapshot"),false);
+ await f.dialog().emit("keydown",{key:"Escape"});await opener.click();assert.equal(f.input("include_evidence").checked,false);await f.submit();assert.equal(f.requests.at(-1).body.request_id,first.request_id);assert.equal(Object.hasOwn(f.requests.at(-1).body,"question_snapshot"),false);
+ f.input("include_evidence").checked=true;await f.input("include_evidence").emit("input");await f.submit();assert.notEqual(f.requests.at(-1).body.request_id,first.request_id);assert.deepEqual(f.requests.at(-1).body.question_snapshot,snapshot);
+});
+
+test("unsafe or oversized optional evidence cannot block an otherwise valid private report",async()=>{
+ const plain={prompt:"How many?",options:["A","B"]};
+ for(const snapshot of [
+  {...plain,prompt:"password: synthetic"},
+  {...plain,options:["A","B\u0000"]},
+  {...plain,prompt:"\ud800"},
+  {...plain,prompt:"🔷".repeat(1000),options:Array(16).fill("🔷".repeat(160))},
+  {...plain,prompt:"A".repeat(1000),options:Array(16).fill("🔷".repeat(160)),selected_index:0,limit_seconds:20}
+ ]){
+  const f=fixture();
+  f.api.attach(f.stage,{questionRef:"gq-evidence-bound",mode:"free-library",questionSnapshot:snapshot});
+  await settle();await f.stage.querySelector("button").click();
+  const fits=snapshot.prompt==="A".repeat(1000);
+  assert.equal(!!f.input("include_evidence"),fits);
+  await f.submit();assert.equal(f.requests.length,1);assert.equal(f.requests[0].body.question_id,"gq-evidence-bound");
+  assert.equal(Object.hasOwn(f.requests[0].body,"question_snapshot"),fits);
+ }
+});
+
+test("the attachment control tracks eligible topics and remembers opt-out when switching back",async()=>{
+ const snapshot={prompt:"Which one?",options:["A","B"]};
+ for(const topic of ["contact","suggestion","complaint","general-game"]){
+  const f=fixture();
+  f.api.attach(f.stage,{questionRef:"gq-synthetic-topic",mode:"daily-adaptive",questionSnapshot:snapshot});
+  await settle();await f.stage.querySelector("button").click();
+  const include=f.input("include_evidence");
+  assert.equal(!!include.parentElement.hidden,false);
+  include.checked=false;await include.emit("change");
+  f.topic().value=topic;await f.topic().emit("change");
+  assert.equal(include.parentElement.hidden,true);
+  f.topic().value="technical_issue";await f.topic().emit("change");
+  assert.equal(include.parentElement.hidden,false);
+  assert.equal(include.checked,false);
+  include.checked=true;await include.emit("change");
+  f.topic().value=topic;await f.topic().emit("input");
+  assert.equal(include.parentElement.hidden,true);
+  await f.submit();
+  assert.equal(f.requests[0].body.topic,topic);
+  assert.equal(Object.hasOwn(f.requests[0].body,"question_snapshot"),false);
+ }
+});
+
+test("the help fallback never offers an attachment when the source reference is unavailable",async()=>{
+ const f=fixture();
+ f.api.attach(f.stage,{question:{},mode:"free-library",questionSnapshot:{prompt:"Which one?",options:["A","B"]}});
+ await settle();await f.stage.querySelector("button").click();
+ assert.equal(f.topic().value,"technical_issue");
+ assert.equal(!!f.input("include_evidence"),false);
+ await f.submit();
+ assert.equal(f.requests.length,1);
+ assert.equal(Object.hasOwn(f.requests[0].body,"question_snapshot"),false);
+});
+
+test("free library evidence follows the displayed shuffle and only records revealed answers",async()=>{
+ const player=fs.readFileSync(path.join(root,"free-library-player.js"),"utf8");
+ // Replace network startup with a deterministic round. Keep draw, choose and the feedback client real.
+ const startup=player.lastIndexOf('if(typeof VQLocale!=="undefined")translate();');
+ assert(startup>0);
+ const script=new vm.Script(player.slice(0,startup)+`
+  category="logic";lang=localeCode()==="zh-CN"?1:0;
+  round=[{id:"gq-synthetic-shuffle",question:["What is 6 + 6?","六加六等于几？",["11|十一","12|十二","13|十三","14|十四"],1]}];
+  options=[2,0,3,1];deadline=Date.now()+timerSeconds()*1000;
+  draw();
+  window.expire=()=>{deadline=0;timerTick();};
+ })();`);
+ for(const locale of ["en","zh-CN"])for(const action of ["pending","timeout","wrong","correct"]){
+  const f=fixture(locale),nodes={quiz:f.stage};
+  f.document.getElementById=id=>nodes[id]??=Object.assign(f.node("div"),{style:{}});
+  f.box.addEventListener=()=>{};
+  f.box.VQLocale.t=(en,zh)=>locale==="en"?en:zh;
+  script.runInContext(f.box);
+  const position=action==="correct"?3:action==="wrong"?1:null;
+  if(action==="timeout")f.box.expire();
+  if(position!==null)await nodes.choices.children[position].click();
+  await settle();
+  await f.stage.querySelector(".vq-feedback-trigger").click();
+  await f.submit();
+  const {question_id,question_snapshot:snapshot}=f.requests[0].body;
+  assert.equal(question_id,"gq-synthetic-shuffle");
+  assert.equal(snapshot.prompt,nodes.question.textContent);
+  assert.deepEqual(snapshot.options,nodes.choices.children.map(button=>button.textContent));
+  assert.equal(snapshot.options[3],locale==="en"?"12":"十二");
+  if(position===null)assert(!Object.hasOwn(snapshot,"selected_index"));
+  else assert.equal(snapshot.selected_index,position);
+  if(action==="pending")assert(!Object.hasOwn(snapshot,"revealed_index"));
+  else assert.equal(snapshot.revealed_index,3);
+ }
+});
+
+test("a lost receipt followed by timeout and reopening retries the identical report",async()=>{
+ for(const mode of ["daily-adaptive","free-library"]){
+  const f=fixture();
+  const snapshot={prompt:"Which number is even?",options:["3","2"],limit_seconds:45};
+  async function open(timed){
+   f.api.attach(f.stage,{mode,questionRef:"gq-synthetic-timeout",timed,
+    questionSnapshot:timed?snapshot:{...snapshot,revealed_index:1}});
+   await settle();
+   await f.stage.querySelector(".vq-feedback-trigger").click();
+  }
+  await open(true);
+  f.respond(async()=>{throw Error("lost response");});
+  await f.submit();
+  const first=f.requests[0].body;
+  assert.deepEqual(first.question_snapshot,snapshot);
+  await f.dialog().emit("keydown",{key:"Escape"});
+  await open(false);
+  await f.submit();
+  assert.deepEqual(f.requests[1].body,first);
+  // A deliberate edit is a new report with the now-visible answer.
+  f.message().value="Synthetic change";await f.message().emit("input");
+  await f.submit();
+  assert.notEqual(f.requests[2].body.request_id,first.request_id);
+  assert.equal(f.requests[2].body.question_snapshot.revealed_index,1);
+  f.input("include_evidence").checked=false;await f.input("include_evidence").emit("change");
+  await f.submit();
+  assert(!Object.hasOwn(f.requests[3].body,"question_snapshot"));
+  assert.notEqual(f.requests[3].body.request_id,f.requests[2].body.request_id);
+ }
+});
+
 test("verified login email prefills on web and native; no session is attached to feedback",async()=>{
  for(const native of [false,true]){
   const f=fixture("en",{token:"signed-in-test",native});
@@ -215,5 +346,59 @@ test("completed native prefill can be explicitly removed in every supported loca
   assert(f.stage.textContent.includes(f.registered.questionFeedback[locale].replyHelp));
   f.input("reply_email").value="";await f.input("reply_email").emit("input");await f.submit();
   assert.equal(f.requests[0].body.locale,locale);assert.equal(f.requests[0].body.reply_email,undefined);
+ }
+});
+
+test("a v1 refusal preserves a single private ticket and tells the player the attachment was omitted",async()=>{
+ for(const status of [400,413]){
+  const f=fixture("zh-CN",{native:true,token:"signed-in-test"});
+  f.api.attach(f.stage,{mode:"free-library",questionRef:"gq-v1-compat",questionSnapshot:{prompt:"A or B?",options:["A","B"],selected_index:1,revealed_index:0}});
+  await settle();await f.stage.querySelector("button").click();await settle();
+  const receipt={ok:true,ticket_reference:"VQ-1234567890ABCDEF1234",received_at:"2026-12-13T08:00:00Z",duplicate:true};
+  f.respond(async()=>{
+   if(f.requests.length===1)return{ok:false,status,json:async()=>({ok:false,error:"invalid_request"})};
+   if(f.requests.length===2)throw Error("receipt lost");
+   return{ok:true,status:200,json:async()=>receipt};
+  });
+  await f.submit();
+  assert.equal(f.requests.length,2);
+  const {question_snapshot,...minimal}=f.requests[0].body;
+  assert.equal(question_snapshot.revealed_index,0);
+  assert.equal(minimal.reply_email,"verified@example.test");
+  assert.equal(minimal.question_id,"gq-v1-compat");
+  assert.deepEqual(f.requests[1].body,minimal);
+  assert.equal(f.dialog().querySelector(".vq-feedback-receipt").hidden,true);
+  await f.submit();
+  assert.deepEqual(f.requests[2].body,minimal);
+  assert(f.dialog().querySelector(".vq-feedback-receipt").textContent.includes(f.registered.questionFeedback["zh-CN"].evidenceOmitted));
+  for(const call of f.requests)assert(!JSON.stringify(call).includes("signed-in-test"));
+ }
+});
+
+test("evidence fallback never retries an uncertain, sensitive, throttled or reattributed request",async()=>{
+ for(const [status,error,changed] of [[400,"sensitive_information",false],[429,"rate_limited",false],[409,"request_conflict",false],[503,"service_unavailable",false],[400,"invalid_request",true]]){
+  const f=fixture("en",{token:"signed-in-test"});
+  f.api.attach(f.stage,{mode:"free-library",questionRef:"gq-fallback-guard",questionSnapshot:{prompt:"A or B?",options:["A","B"]}});
+  await settle();await f.stage.querySelector("button").click();await settle();
+  f.respond(async()=>{if(changed)f.setSession(null);return{ok:false,status,json:async()=>({ok:false,error})};});
+  await f.submit();
+  assert.equal(f.requests.length,1);assert.equal(f.dialog().querySelector(".vq-feedback-receipt").hidden,true);
+ }
+});
+
+test("a verified reply address and attachment can be removed independently on web and native",async()=>{
+ for(const native of [false,true])for(const dropEmail of [false,true]){
+  const f=fixture("zh-TW",{native,token:"signed-in-test"});
+  f.api.attach(f.stage,{mode:"free-library",questionRef:"gq-evidence-email",questionSnapshot:{prompt:"A or B?",options:["A","B"]}});
+  await settle();await f.stage.querySelector("button").click();await settle();
+  assert.equal(f.input("reply_email").value,"verified@example.test");
+  if(dropEmail){f.input("reply_email").value="";await f.input("reply_email").emit("input");}
+  else{f.input("include_evidence").checked=false;await f.input("include_evidence").emit("change");}
+  await f.submit();
+  const {body}=f.requests[0];
+  assert.equal(!!body.question_snapshot,dropEmail);
+  assert.equal(!!body.reply_email,!dropEmail);
+  assert.equal(body.question_id,"gq-evidence-email");
+  assert(!JSON.stringify(body).includes("signed-in-test"));
  }
 });

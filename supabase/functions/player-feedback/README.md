@@ -6,7 +6,7 @@ This endpoint stores a real private inbox ticket and returns its random referenc
 
 The implementation targets the existing Sydney project `trfnodkchvztuomvvtkm`. The additive migration is `supabase/migrations/20261213031546_player_feedback_inbox_v1.sql`, generated with Supabase CLI 3.6.0. It creates only `player_support`, its private tables/helper, and `public.vq_player_feedback_gateway_v1`. It has no dependency on course hashes or other feature migrations.
 
-Apply the reviewed migration before deploying `player-feedback`. The function configuration deliberately sets `verify_jwt = false` because guests may submit. The handler independently verifies any supplied Bearer with `/auth/v1/user`; inbox management always requires verified server-managed `app_metadata.premium_editor === true`, which the database checks again against the current Auth row.
+Apply the existing v1 and locale migrations followed by `20261216020000_private_question_evidence.sql` before deploying the v2 `player-feedback` handler. See [deployment and verification guidance](../../../docs/private-question-evidence-deployment.md). The function configuration deliberately sets `verify_jwt = false` because guests may submit. The handler independently verifies any supplied Bearer with `/auth/v1/user`; inbox management always requires verified server-managed `app_metadata.premium_editor === true`, which the database checks again against the current Auth row.
 
 The Edge-provided `SUPABASE_SECRET_KEYS.default` or legacy `SUPABASE_SERVICE_ROLE_KEY` supplies the server credential. No new secret, captcha account or mail provider is required. A modern secret key is sent only in `apikey`; a legacy service JWT is also used as its own Bearer. A player's token is never forwarded to the service-only RPC.
 
@@ -39,14 +39,15 @@ Headers are `Content-Type: application/json`, the existing public key in `apikey
 | --- | --- |
 | `topic` | `wrong_answer`, `unclear_question`, `broken_question`, `translation_issue`, `technical_issue`, `suggestion`, `complaint`, `contact`, `general-game` |
 | `question_id` | Optional opaque ASCII reference, max 160 characters, `^[A-Za-z0-9][A-Za-z0-9._:-]{0,159}$`. Required for the first four question topics. |
-| `locale` | `en`, `zh-CN`, `es`, `pt-BR`, `ja`, `de`, `fr` |
+| `locale` | `en`, `zh-CN`, `es`, `pt-BR`, `ja`, `de`, `fr`, `zh-TW`, `id`, `ko` |
 | `mode` | Bounded context slug, `^[a-z][a-z0-9_-]{0,39}$` |
 | `platform` | `web`, `android`, `ios` |
 | `version` | `^[A-Za-z0-9][A-Za-z0-9._+-]{0,31}$` |
 | `message` | Optional plain text, at most 1,500 Unicode code points after trimming ASCII spaces/tabs/newlines. Newlines and tabs are allowed. Other control characters and malformed Unicode are rejected. |
 | `reply_email` | Optional ASCII address, at most 254 characters after the same trimming. The server does not verify ownership. The website and packaged app may prefill it from a verified active sign-in via the Auth user endpoint; the player may change or clear it before submitting. No session token is attached to the feedback request. |
+| `question_snapshot` | Omit for opt-out, unsupported modes, Premium and general support. For eligible public reports only, send a bounded object with a prompt, ordered options, optional selected/revealed indices and an optional time limit. Maximum 12,000 bytes as PostgreSQL JSONB text. |
 
-Empty optional values and JSON null normalize to null. The whole streamed JSON body is limited to 8,192 bytes. Unknown fields are rejected, including question text, options, answer, scores, user IDs, IP, device IDs, card details, passwords and tokens. Do not automatically send any question or answer text in `message`; it is the player's optional short explanation.
+Empty optional text fields and JSON null normalize to null. The streamed v2 JSON body is limited to 24,576 bytes. The v1 gateway still caps the remaining fields at 8,192 bytes. Unknown fields are rejected, including top-level question text, options, answer, scores, user IDs, IP, device IDs, card details, passwords and tokens. Do not automatically send any question or answer text in `message`; it is the player's optional short explanation.
 
 Opaque references such as `visual-arcade:v1:odd-1`, `puzzle-lab:v1:ordering:<seed>:<index>`, `legacy:v1:<sha256>` and existing `gq-...` IDs are accepted without a source question lookup. A report can refer to private content without giving an anonymous caller any new content read permission. All client-supplied context is a claim, not proof of access or of a defect.
 

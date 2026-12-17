@@ -81,9 +81,33 @@ const localeExtras=root.VQNewLocales||(typeof module!=="undefined"&&module.expor
 catalog=localeExtras?.extend("questionFeedback",catalog)||catalog;
 const replyHints={"en":"Your verified sign-in email is filled automatically. You can change it or leave it blank if you do not want a reply.","zh-CN":"已登录时自动填入已验证的登录邮箱。如需使用其他邮箱可修改；不希望收到回复时可清空。","zh-TW":"已登入時會自動填入已驗證的登入電郵。可修改為其他電郵，不希望收到回覆時可清空。","es":"Se rellena automáticamente tu correo verificado de acceso. Puedes cambiarlo o dejarlo vacío si no deseas una respuesta.","pt-BR":"Seu e-mail de login verificado é preenchido automaticamente. Você pode alterá-lo ou deixá-lo em branco se não quiser uma resposta.","ja":"確認済みのログイン用メールアドレスが自動入力されます。変更できます。返信が不要な場合は空欄にしてください。","de":"Deine bestätigte Anmelde-E-Mail wird automatisch eingetragen. Du kannst sie ändern oder das Feld leer lassen, wenn du keine Antwort möchtest.","fr":"Votre adresse de connexion vérifiée est préremplie automatiquement. Vous pouvez la modifier ou la laisser vide si vous ne souhaitez pas de réponse.","id":"Email masuk yang terverifikasi diisi otomatis. Anda dapat mengubahnya atau mengosongkannya jika tidak ingin menerima balasan.","ko":"확인된 로그인 이메일이 자동으로 입력됩니다. 다른 주소로 바꾸거나 답변을 원하지 않으면 비워 두세요."};
 const replyPrivacy={"en":"If you are signed in, your verified email is retrieved from the authentication service and prefilled for support replies; you can change or remove it before submission. Only the submitted reply email is sent to our private support inbox.","zh-CN":"如果已登录，系统会从认证服务获取已验证的邮箱并自动填入回复邮箱；提交前可修改或清空。仅实际提交的回复邮箱会进入私有客服收件箱。","zh-TW":"若已登入，系統會從驗證服務取得已驗證的電郵並自動填入回覆欄；送出前可修改或清空。只有送出的回覆電郵會進入私人客服收件匣。","es":"Si has iniciado sesión, recuperamos tu correo verificado del servicio de autenticación y lo rellenamos para responderte; puedes cambiarlo o eliminarlo antes del envío. Solo el correo enviado llega al buzón privado de soporte.","pt-BR":"Se estiver conectado, obtemos seu e-mail verificado do serviço de autenticação e o preenchemos para respostas; você pode alterar ou remover antes de enviar. Somente o e-mail enviado chega à caixa privada de suporte.","ja":"ログイン中は認証サービスから確認済みメールを取得し、返信先に自動入力します。送信前に変更・削除できます。送信した返信先だけが非公開のサポート窓口に届きます。","de":"Wenn du angemeldet bist, rufen wir deine bestätigte E-Mail vom Anmeldedienst ab und tragen sie für Antworten ein. Du kannst sie vor dem Senden ändern oder löschen. Nur die gesendete Antwortadresse gelangt ins private Support-Postfach.","fr":"Si vous êtes connecté, nous récupérons votre e-mail vérifié auprès du service d’authentification et le préremplissons pour les réponses. Vous pouvez le modifier ou le supprimer avant l’envoi. Seule l’adresse envoyée est transmise à la boîte privée d’assistance.","id":"Jika masuk, email terverifikasi diambil dari layanan autentikasi dan diisi untuk balasan dukungan. Anda dapat mengubah atau menghapusnya sebelum mengirim. Hanya alamat balasan yang dikirim yang masuk ke kotak masuk dukungan privat.","ko":"로그인 시 인증 서비스에서 확인된 이메일을 가져와 지원 답변용으로 자동 입력합니다. 제출 전에 수정하거나 삭제할 수 있습니다. 제출한 답변용 이메일만 비공개 지원 받은편지함에 전송됩니다."};
+const evidencePrivacy={
+ "en": "For supported free questions, you can uncheck the attachment before sending. It contains only the displayed question, ordered choices, time limit and visible answer state. It does not capture your screen or include Premium questions.",
+ "zh-CN": "部分免费题目允许附上题面、选项顺序、时间限制和已显示的答题状态。提交前可取消勾选。不会截取屏幕或附上会员题目。",
+ "zh-TW": "部分免費題目可附上題面、選項順序、時間限制及已顯示的作答狀態。送出前可取消勾選。不會擷取螢幕或附上會員題目。",
+ "es": "En algunas preguntas gratuitas puedes desmarcar el adjunto antes de enviar. Solo incluye la pregunta, las opciones en su orden, el tiempo límite y el estado visible de la respuesta. No captura la pantalla ni incluye preguntas Premium.",
+ "pt-BR": "Em algumas perguntas gratuitas, você pode desmarcar o anexo antes de enviar. Ele inclui apenas a pergunta, a ordem das opções, o limite de tempo e o estado visível da resposta. Não captura a tela nem inclui perguntas Premium.",
+ "ja": "一部の無料問題では送信前に添付を解除できます。添付するのは問題文、表示順の選択肢、制限時間、画面上の解答状況だけです。画面の撮影やプレミアム問題の添付は行いません。",
+ "de": "Bei einigen kostenlosen Fragen kannst du den Anhang vor dem Senden abwählen. Er enthält nur die Frage, die angezeigte Reihenfolge der Optionen, das Zeitlimit und den sichtbaren Antwortstatus. Es werden keine Bildschirmaufnahmen oder Premium-Fragen übermittelt.",
+ "fr": "Pour certaines questions gratuites, vous pouvez décocher la pièce jointe avant l’envoi. Elle contient uniquement la question, les choix dans leur ordre, le délai et l’état visible de la réponse. Aucune capture d’écran ni question Premium n’est jointe.",
+ "id": "Untuk beberapa soal gratis, hapus centang lampiran sebelum mengirim jika tidak diinginkan. Isinya hanya soal, urutan pilihan, batas waktu dan status jawaban yang ditampilkan. Tidak ada tangkapan layar atau soal Premium.",
+ "ko": "일부 무료 문제에서는 보내기 전에 첨부를 해제할 수 있습니다. 첨부 내용은 문제, 표시된 선택지 순서, 제한 시간과 화면에 보이는 답변 상태뿐입니다. 화면을 캡처하거나 프리미엄 문제를 첨부하지 않습니다."
+};
+const evidenceOmitted={
+ "en": "We received your report and question reference, but the question attachment could not be saved.",
+ "zh-CN": "已收到反馈和题目编号，但未能保存题目附件。",
+ "zh-TW": "已收到回報和題目編號，但未能儲存題目附件。",
+ "es": "Recibimos tu informe y la referencia de la pregunta, pero no pudimos guardar el adjunto.",
+ "pt-BR": "Recebemos seu relato e a referência da pergunta, mas não foi possível salvar o anexo.",
+ "ja": "ご報告と問題番号を受け取りましたが、問題の添付データは保存できませんでした。",
+ "de": "Deine Meldung und die Fragenreferenz sind eingegangen. Der Anhang konnte nicht gespeichert werden.",
+ "fr": "Nous avons reçu votre signalement et la référence de la question, mais la pièce jointe n’a pas pu être enregistrée.",
+ "id": "Laporan dan referensi soal telah diterima, tetapi lampiran tidak dapat disimpan.",
+ "ko": "신고와 문제 번호는 접수됐지만 문제 첨부 자료는 저장되지 않았습니다."
+};
 for(const code of Object.keys(catalog)){
  if(replyHints[code])catalog[code].replyHelp=replyHints[code];
- if(replyPrivacy[code]){catalog[code].privacyBody+=" "+replyPrivacy[code];catalog[code].privacyUpdated=catalog[code].privacyUpdated?.replace(/13/g,"16")||catalog.en.privacyUpdated;}
+ if(replyPrivacy[code]){catalog[code].privacyBody+=" "+replyPrivacy[code]+" "+evidencePrivacy[code];catalog[code].evidenceOmitted=evidenceOmitted[code];catalog[code].privacyUpdated=catalog[code].privacyUpdated?.replace(/13/g,"17")||catalog.en.privacyUpdated;}
 }
 root.VQLocale?.register("questionFeedback",catalog);
 root.VQQuestionFeedbackCopy=Object.freeze({catalog,message(key,locale,vars={}){

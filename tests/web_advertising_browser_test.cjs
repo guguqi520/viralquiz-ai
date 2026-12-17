@@ -133,12 +133,22 @@ async function noAds(name,entitlement){
 async function waitPush(f){await f.page.waitForFunction(()=>window.__offlineWebAds?.pushes.length===1);}
 async function checkPrivacyPage(){
  const catalog={},sandbox={VQLocale:{register:(namespace,data)=>{catalog[namespace]=data;}}};sandbox.window=sandbox;
- vm.runInNewContext(fs.readFileSync(path.join(ROOT,'web-ads-privacy.js'),'utf8'),sandbox);
- for(const [locale,copy] of Object.entries(catalog.webAdsPrivacy)){
+ for(const file of ['i18n-new-locales.js','question-feedback-copy.js','web-ads-privacy.js'])
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT,file),'utf8'),sandbox);
+ const privacy=sandbox.VQNewLocales.extend('webAdsPrivacy',catalog.webAdsPrivacy);
+ assert.equal(Object.keys(privacy).length,10);
+ for(const [locale,copy] of Object.entries(privacy)){
   checkpoint='privacy page '+locale;const f=await fixture({anonymous:true,enabled:false,width:320,path:'/privacy.html?lang='+locale+'#web-advertising'});
   assert.equal(await f.page.locator('html').getAttribute('lang'),locale);
   const seen=await f.page.locator('[data-i18n^="webAdsPrivacy."]').evaluateAll(nodes=>Object.fromEntries(nodes.map(node=>[node.getAttribute('data-i18n').split('.')[1],node.textContent])));
-  assert.deepEqual(seen,{...copy});
+  // The overall policy revision belongs to the most recently changed
+  // disclosure. The ad section itself still uses the existing ad copy.
+  const {updated,...section}=copy;
+  assert.deepEqual(seen,section);
+  const revised=catalog.questionFeedback[locale].privacyUpdated;
+  assert.match(revised,/17/);
+  assert.equal(await f.page.locator('[data-i18n="questionFeedback.privacyUpdated"]').textContent(),revised);
+  assert(!await f.page.getByText(updated,{exact:true}).count(),locale+' shows a stale privacy date');
   assert.equal(await f.page.locator('#web-advertising').count(),1);
   const geometry=await f.page.locator('#web-advertising').evaluate(node=>({right:node.getBoundingClientRect().right,scroll:node.scrollWidth,width:node.clientWidth}));
   assert(geometry.right<=320.5&&geometry.scroll<=geometry.width+1,locale+' privacy section overflows: '+JSON.stringify(geometry));
@@ -242,7 +252,7 @@ async function checkPrivacyPage(){
  }
  await checkPrivacyPage();
  const report={status:'PASS',source_sha:process.env.SOURCE_SHA||null,
-  source_sha256:Object.fromEntries(['web-advertising.js','monetization.js','monetization-config.json','privacy.html','web-ads-privacy.js','tests/web_advertising_browser_test.cjs'].map(file=>[file,crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT,file))).digest('hex')])),
+  source_sha256:Object.fromEntries(['web-advertising.js','monetization.js','monetization-config.json','privacy.html','web-ads-privacy.js','question-feedback-copy.js','i18n-new-locales.js','tests/web_advertising_browser_test.cjs'].map(file=>[file,crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT,file))).digest('hex')])),
   scope:'Actual repository homepage, account client, ad controller and privacy page in Chromium. Every network request is intercepted; identity/entitlement/CMP/ad replies are local fixtures. No live consent, membership, serving or approval result is claimed.',checks,
   external_requests_sent:0,live_google_ad_requests:0,live_account_requests:0,live_consent_acceptance_verified:false,production_advertising_enabled:false};
  save('result.json',report);console.log(JSON.stringify(report));

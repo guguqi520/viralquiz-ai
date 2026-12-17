@@ -2,12 +2,15 @@
 export const TOPICS = ["wrong_answer", "unclear_question", "broken_question", "translation_issue", "technical_issue", "suggestion", "complaint", "contact", "general-game"] as const;
 export const LANGUAGES = ["en", "zh-CN", "zh-TW", "es", "pt-BR", "ja", "de", "fr", "id", "ko"] as const;
 const QUESTION_TOPICS = new Set<string>(TOPICS.slice(0, 4));
+const PUBLIC_EVIDENCE_MODES = new Set(["free-library","daily-adaptive","logic","trivia","visual","featured","daily","random","ai","aidaily","personality"]);
+const EVIDENCE_TOPICS = new Set(["wrong_answer","unclear_question","broken_question","translation_issue","technical_issue"]);
+const EVIDENCE_EMAIL = /[A-Za-z0-9_.+%-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/;
 const ORIGINS = new Set(["https://playviralquiz.com", "https://guguqi520.github.io", "https://localhost", "capacitor://localhost"]);
 export const UUID = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
 const REFERENCE = /^VQ-[A-F0-9]{20}$/;
 const TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})$/;
 const STATUS = ["open", "in_progress", "resolved"];
-const MAX_BODY = 8192;
+const MAX_BODY = 24576;
 type Shape = Record<string, unknown>;
 export type FeedbackAction = "submit" | "admin_list" | "admin_get" | "admin_set_status";
 export type VerifiedAccount = { id: string; role: string; email_confirmed_at: string; is_anonymous: boolean; app_metadata?: Shape };
@@ -40,12 +43,24 @@ export function containsSensitiveInformation(value: string | null): boolean {
   }
   return false;
 }
+export function validQuestionSnapshot(s: unknown): s is Shape {
+ if (!shape(s) || !keys(s,["prompt","options","limit_seconds","selected_index","revealed_index"])) return false;
+ const safe=(v:unknown,limit:number):boolean=>typeof v==="string" && v.trim().length>0 &&
+   [...v].length<=limit && !/[\uD800-\uDFFF]/u.test(v) && !/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/.test(v) && !containsSensitiveInformation(v) && !EVIDENCE_EMAIL.test(v);
+ if (!safe(s.prompt,1000) || !Array.isArray(s.options) || s.options.length<2 || s.options.length>16 || !Array.from(s.options).every(v=>safe(v,160))) return false;
+ if (s.limit_seconds!==undefined && !integer(s.limit_seconds,1,300)) return false;
+ for(const k of ["selected_index","revealed_index"]) if(s[k]!==undefined && !integer(s[k],0,s.options.length-1)) return false;
+ // The client and storage limit include spaces after object colons,
+ // object commas and array commas in PostgreSQL jsonb text.
+ const spaces=2*Object.keys(s).length-1+s.options.length-1;
+ return new TextEncoder().encode(JSON.stringify(s)).length+spaces<=12000;
+}
 type Validation = { action: FeedbackAction; payload: Shape } | { error: "invalid_request" | "sensitive_information" };
 export function validateFeedbackRequest(raw: unknown): Validation {
   const invalid = { error: "invalid_request" } as const;
   if (!shape(raw)) return invalid;
   if (raw.action === "submit") {
-    if (!keys(raw, ["action", "request_id", "topic", "question_id", "locale", "mode", "platform", "version", "message", "reply_email"]) ||
+    if (!keys(raw, ["action", "request_id", "topic", "question_id", "locale", "mode", "platform", "version", "message", "reply_email", "question_snapshot"]) ||
       typeof raw.request_id !== "string" || !UUID.test(raw.request_id) || typeof raw.topic !== "string" || !TOPICS.includes(raw.topic as typeof TOPICS[number]) ||
       typeof raw.locale !== "string" || !LANGUAGES.includes(raw.locale as typeof LANGUAGES[number]) ||
       typeof raw.mode !== "string" || !/^[a-z][a-z0-9_-]{0,39}$/.test(raw.mode) ||
@@ -56,9 +71,10 @@ export function validateFeedbackRequest(raw: unknown): Validation {
       (question !== null && !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,159}$/.test(question)) ||
       (message !== null && ([...message].length > 1500 || /[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/.test(message) || /[\uD800-\uDFFF]/u.test(message))) ||
       (email !== null && (email.length > 254 || !/^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+$/.test(email)))) return invalid;
+    if (raw.question_snapshot !== undefined && (!question || !PUBLIC_EVIDENCE_MODES.has(raw.mode) || !EVIDENCE_TOPICS.has(raw.topic) || !validQuestionSnapshot(raw.question_snapshot))) return invalid;
     if ([question, message, email, raw.mode, raw.version].some(containsSensitiveInformation)) return { error: "sensitive_information" };
     return { action: "submit", payload: { request_id: raw.request_id.toLowerCase(), topic: raw.topic, question_id: question,
-      locale: raw.locale, mode: raw.mode, platform: raw.platform, version: raw.version, message, reply_email: email } };
+      locale: raw.locale, mode: raw.mode, platform: raw.platform, version: raw.version, message, reply_email: email, ...(raw.question_snapshot===undefined?{}:{question_snapshot:raw.question_snapshot}) } };
   }
   if (raw.action === "admin_list") {
     const limit = raw.limit === undefined ? 20 : raw.limit, offset = raw.offset === undefined ? 0 : raw.offset;
@@ -124,6 +140,11 @@ function ticket(raw: unknown, detail: boolean): Shape | null {
     if ((raw.message !== null && (typeof raw.message !== "string" || [...raw.message].length > 1500)) ||
       (raw.reply_email !== null && (typeof raw.reply_email !== "string" || raw.reply_email.length > 254))) return null;
     result.message = raw.message; result.reply_email = raw.reply_email;
+    if (raw.question_snapshot !== undefined) {
+      if (!raw.question_id || !PUBLIC_EVIDENCE_MODES.has(raw.mode) || !EVIDENCE_TOPICS.has(raw.topic) ||
+          !validQuestionSnapshot(raw.question_snapshot)) return null;
+      result.question_snapshot = raw.question_snapshot;
+    }
   } else {
     if (typeof raw.has_message !== "boolean" || typeof raw.has_reply_email !== "boolean") return null;
     result.has_message = raw.has_message; result.has_reply_email = raw.has_reply_email;

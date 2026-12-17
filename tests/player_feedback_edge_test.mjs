@@ -100,7 +100,7 @@ test('exact web/native origin allowlist, OPTIONS and methods stop before all sid
 });
 test('byte-bounded streaming JSON rejects malformed, oversized, mismatched and invalid UTF-8 before Auth/RPC',async()=>{
  const cases=[
-  new Request(origin,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:'x'.repeat(8193)}),
+  new Request(origin,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:'x'.repeat(24577)}),
   request(base,undefined,{'Content-Length':'99999'}),request(base,undefined,{'Content-Length':'invalid'}),
   request(base,undefined,{'Content-Length':'1'}),request(base,undefined,{'Content-Type':'application/json-unsafe'}),
   request(base,undefined,{'Content-Type':'text/plain'}),
@@ -111,7 +111,7 @@ test('byte-bounded streaming JSON rejects malformed, oversized, mismatched and i
   const result=await handleFeedbackRequest(cases[i],{verifyUser:never,executeRpc:never});
   assert.equal(result.status,i<3?413:400);assert.equal((await result.json()).error,'invalid_request');
  }
- const oversized=new ReadableStream({start(controller){controller.enqueue(new Uint8Array(4096));controller.enqueue(new Uint8Array(4097));controller.close();}});
+ const oversized=new ReadableStream({start(controller){controller.enqueue(new Uint8Array(12288));controller.enqueue(new Uint8Array(12289));controller.close();}});
  assert.equal((await handleFeedbackRequest(new Request(origin,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:oversized,duplex:'half'}),{verifyUser:never,executeRpc:never})).status,413);
  assert.equal((await handleFeedbackRequest(request({...base,message:'😀'.repeat(1500)}),deps)).status,200);
 });
@@ -186,7 +186,7 @@ test('real transport uses Auth for user JWT and only server credentials for RPC,
   assert.equal(calls[0][0],'https://trfnodkchvztuomvvtkm.supabase.co/auth/v1/user');
   assert.equal(calls[0][1].headers.Authorization,'Bearer header.payload.signature');assert.equal(calls[0][1].cache,'no-store');
   await executeRpc(null,'submit',validateFeedbackRequest(base).payload);
-  const [,rpc]=calls[1];assert.equal(calls[1][0],'https://trfnodkchvztuomvvtkm.supabase.co/rest/v1/rpc/vq_player_feedback_gateway_v1');
+  const [,rpc]=calls[1];assert.equal(calls[1][0],'https://trfnodkchvztuomvvtkm.supabase.co/rest/v1/rpc/vq_player_feedback_gateway_v2');
   assert.equal(rpc.headers.apikey,'sb_secret_fixture_only_not_a_real_key');assert.equal(rpc.headers.Authorization,undefined);
   assert.equal(JSON.parse(rpc.body).p_user_id,null);assert.equal(rpc.cache,'no-store');assert.equal(rpc.redirect,'error');assert.ok(rpc.signal);
   calls.length=0;
@@ -210,4 +210,26 @@ test('transport refuses malformed Auth, RPC and missing credentials without fake
   globalThis.fetch=async()=>new Response('',{status:500});await assert.rejects(()=>executeRpc(null,'submit',{}));
   globalThis.fetch=never;globalThis.Deno={env:{get:()=>undefined}};await assert.rejects(()=>executeRpc(null,'submit',{}));
  }finally{globalThis.fetch=originalFetch;globalThis.Deno=originalDeno;}
+});
+
+test('private evidence is optional, bounded, question-only and never echoed in anonymous receipts',async()=>{
+ const publicBase={...base,mode:"free-library",question_id:"public-fixture-question"};
+ const evidence={prompt:'Choose the next number: 2, 5, 8, 11',options:['14','12','16','13'],selected_index:1,revealed_index:0,limit_seconds:45};
+ assert.equal(validateFeedbackRequest({...base,question_snapshot:evidence}).error,'invalid_request');
+ assert.deepEqual(validateFeedbackRequest({...publicBase,question_snapshot:evidence}).payload.question_snapshot,evidence);
+ assert.equal(validateFeedbackRequest({...publicBase,topic:'contact',question_snapshot:evidence}).error,'invalid_request');
+ for(const bad of [{...evidence,reply_email:'x@example.invalid'},{...evidence,scope:'account'},{...evidence,prompt:'password: secret'},{...evidence,prompt:'Player x@example.invalid'},{...evidence,options:['x@example.invalid','2']},{...evidence,prompt:'x'.repeat(1001)},{...evidence,options:['x'.repeat(161),'2']},{...evidence,selected_index:4},{...evidence,limit_seconds:301}])assert.equal(validateFeedbackRequest({...publicBase,question_snapshot:bad}).error,'invalid_request');
+ assert.equal(validateFeedbackRequest({...publicBase,topic:'contact',question_id:null,question_snapshot:evidence}).error,'invalid_request');
+ const result=await handleFeedbackRequest(request({...publicBase,question_snapshot:evidence}),{verifyUser:never,executeRpc:async(_id,_action,payload)=>{assert.deepEqual(payload.question_snapshot,evidence);return {...receipt,question_snapshot:evidence};}});
+ assert.deepEqual(await result.json(),receipt);
+ const manager={...account,app_metadata:{premium_editor:true}};
+ const detail=await handleFeedbackRequest(request({action:'admin_get',ticket_reference:reference},'Bearer header.payload.signature'),{verifyUser:async()=>manager,executeRpc:async()=>({ok:true,ticket:{...meta,mode:publicBase.mode,question_id:publicBase.question_id,message:null,reply_email:null,question_snapshot:evidence}})});
+ assert.deepEqual((await detail.json()).ticket.question_snapshot,evidence);
+ for(const override of [{mode:"premium-training"},{topic:"complaint"},{question_id:null}]){
+  const invalidDetail=await handleFeedbackRequest(request({action:"admin_get",ticket_reference:reference},"Bearer header.payload.signature"),{verifyUser:async()=>manager,executeRpc:async()=>({ok:true,ticket:{...meta,mode:publicBase.mode,question_id:publicBase.question_id,message:null,reply_email:null,question_snapshot:evidence,...override}})});
+  assert.equal(invalidDetail.status,503);
+  assert(!JSON.stringify(await invalidDetail.json()).includes(evidence.prompt));
+ }
+ const list=await handleFeedbackRequest(request({action:'admin_list'},'Bearer header.payload.signature'),{verifyUser:async()=>manager,executeRpc:async()=>({ok:true,items:[{...meta,mode:publicBase.mode,question_id:publicBase.question_id,has_message:false,has_reply_email:false,question_snapshot:evidence}],has_more:false})});
+ assert.equal((await list.json()).items[0].question_snapshot,undefined);
 });

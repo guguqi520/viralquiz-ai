@@ -30,7 +30,7 @@ export async function executeRpc(userId: string | null, action: FeedbackAction, 
   // A modern sb_secret key belongs in apikey. A legacy service JWT also needs
   // its Bearer role; never forward a player's token to the privileged RPC.
   if (key.startsWith("eyJ")) headers.Authorization = "Bearer " + key;
-  const response = await fetch(PROJECT + "/rest/v1/rpc/vq_player_feedback_gateway_v1", {
+  const response = await fetch(PROJECT + "/rest/v1/rpc/vq_player_feedback_gateway_v2", {
     method: "POST", cache: "no-store", redirect: "error", signal: AbortSignal.timeout(8000), headers,
     body: JSON.stringify({ p_user_id: userId, p_action: action, p_payload: payload }) });
   if (!response.ok) throw Error("private_gateway_unavailable");
