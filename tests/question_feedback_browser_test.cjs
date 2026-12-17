@@ -70,6 +70,14 @@ async function mock(route){
    assert.equal(await page.locator("html").getAttribute("lang"),locale);
    assert.deepEqual(await page.evaluate(()=>VQLocale.getMissing()),[],locale+" missing copy");await assertFits(page,"contact "+locale);
    assert.equal(await page.locator('a[href*="github.com"]').count(),0);
+   const guide=page.locator("#feedback-guide"),guideToggle=guide.locator("summary"),guideBody=guide.locator("p");
+   assert.equal(await guideBody.isVisible(),false,locale+" contact controls remain accessible");
+   await guideToggle.focus();await page.keyboard.press("Enter");
+   assert.equal(await guideBody.isVisible(),true);
+   assert.equal(await guideToggle.textContent(),await page.evaluate(()=>VQLocale.message("questionFeedback.guideHeading")));
+   assert.equal(await guideBody.textContent(),await page.evaluate(()=>VQLocale.message("questionFeedback.guideBody")));
+   await assertFits(page,"expanded guidance "+locale);
+   await guideToggle.click();assert.equal(await guideBody.isVisible(),false);
    assert.equal(await page.locator('select[name="topic"]').isVisible(),false);
    await page.waitForFunction(()=>document.querySelector('input[name="reply_email"]')?.value==="synthetic@example.test");
    const columns=await page.locator(".support-topics").evaluate(node=>getComputedStyle(node).gridTemplateColumns.split(" ").length);assert.equal(columns,2,locale+" contact topics stay in two columns");

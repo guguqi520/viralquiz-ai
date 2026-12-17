@@ -79,6 +79,52 @@ const privacy={
 for(const code of Object.keys(catalog))Object.assign(catalog[code],privacy[code],{redeemCode:redeem[code],emailShort:emailShort[code]});
 const localeExtras=root.VQNewLocales||(typeof module!=="undefined"&&module.exports?require("./i18n-new-locales.js"):null);
 catalog=localeExtras?.extend("questionFeedback",catalog)||catalog;
+// Loaded from the shared offline feedback bundle on web, Android and iOS.
+const reportGuidance={
+ "en": [
+  "How to report a question or a bug",
+  "For a wrong answer, unclear wording or a translation issue, choose “Report this question” on the question screen. The form includes its reference. For a bug, tell us which screen you were on, what happened and what you expected. Reports are private. You can leave the reply email blank."
+ ],
+ "zh-CN": [
+  "如何反馈题目或游戏故障",
+  "如果答案有误、题意不清或翻译不准，请在答题页点“反馈这道题”，系统会自动填入题目编号。遇到游戏故障时，请说明所在页面、实际情况和预期结果。反馈仅供内部处理，回复邮箱可以留空。"
+ ],
+ "zh-TW": [
+  "如何回報題目或遊戲問題",
+  "如果答案有誤、題意不清或翻譯不準確，請在答題頁點選「回報這道題」，系統會自動填入題目編號。遇到遊戲異常時，請說明所在頁面、實際情況和預期結果。回報內容不會公開，回覆信箱可留空。"
+ ],
+ "es": [
+  "Cómo informar de un error en una pregunta o en el juego",
+  "Si la respuesta es incorrecta, la pregunta no está clara o hay un error de traducción, elige «Informar de esta pregunta» en la propia pregunta. Se incluirá su referencia. Para otros fallos, indica en qué pantalla estabas, qué ocurrió y qué esperabas. El informe es privado. Puedes dejar el correo de respuesta en blanco."
+ ],
+ "pt-BR": [
+  "Como informar um erro na pergunta ou no jogo",
+  "Se a resposta estiver errada, o enunciado confuso ou a tradução incorreta, escolha “Relatar esta pergunta” na tela da pergunta. A referência será incluída. Para outras falhas, diga em qual tela estava, o que aconteceu e o que esperava. O relato é privado. Você pode deixar o e-mail de resposta em branco."
+ ],
+ "ja": [
+  "問題の誤りや不具合を報告するには",
+  "答えや翻訳に誤りがある場合や、問題文が分かりにくい場合は、出題画面で「この問題を報告」を選んでください。問題番号が自動で入ります。不具合については、どの画面で何が起き、どうなると思っていたかをお知らせください。報告内容は非公開で、返信先メールアドレスは空欄でも送信できます。"
+ ],
+ "de": [
+  "So meldest du Fehler in Fragen oder im Spiel",
+  "Bei einer falschen Antwort, einer unklaren Frage oder einem Übersetzungsfehler wähle direkt bei der Frage „Diese Frage melden“. Die Kennung wird automatisch übernommen. Bei technischen Problemen beschreibe, wo du warst, was passiert ist und was du erwartet hast. Deine Meldung ist privat. Die E-Mail-Adresse für eine Antwort kannst du weglassen."
+ ],
+ "fr": [
+  "Comment signaler un problème dans une question ou dans le jeu",
+  "Si la réponse est fausse, la question ambiguë ou la traduction incorrecte, choisissez « Signaler cette question » sur la page de la question. Sa référence sera ajoutée. Pour un bug, précisez sur quel écran vous étiez, ce qui s’est passé et le résultat attendu. Le signalement reste privé. Vous pouvez laisser le champ e-mail vide."
+ ],
+ "id": [
+  "Cara melaporkan kesalahan soal atau gangguan permainan",
+  "Jika ada jawaban salah, pertanyaan kurang jelas, atau kesalahan terjemahan, pilih “Laporkan soal ini” di layar soal. Nomor soal akan disertakan. Untuk gangguan teknis, sebutkan layar yang Anda buka, apa yang terjadi, dan hasil yang Anda harapkan. Laporan bersifat pribadi. Alamat email untuk balasan boleh dikosongkan."
+ ],
+ "ko": [
+  "문제 오류나 게임 버그를 제보하는 방법",
+  "정답이나 번역이 잘못되었거나 질문이 모호하다면 문제 화면에서 ‘이 문제 제보’를 선택하세요. 문제 번호가 자동으로 입력됩니다. 버그를 제보할 때는 어떤 화면에서 무슨 일이 있었는지, 어떤 결과를 예상했는지 알려 주세요. 제보는 비공개이며 답변을 받을 이메일은 비워 두셔도 됩니다."
+ ]
+};
+for(const [code,[guideHeading,guideBody]] of Object.entries(reportGuidance)){
+ if(catalog[code])Object.assign(catalog[code],{guideHeading,guideBody});
+}
 const replyHints={"en":"Your verified sign-in email is filled automatically. You can change it or leave it blank if you do not want a reply.","zh-CN":"已登录时自动填入已验证的登录邮箱。如需使用其他邮箱可修改；不希望收到回复时可清空。","zh-TW":"已登入時會自動填入已驗證的登入電郵。可修改為其他電郵，不希望收到回覆時可清空。","es":"Se rellena automáticamente tu correo verificado de acceso. Puedes cambiarlo o dejarlo vacío si no deseas una respuesta.","pt-BR":"Seu e-mail de login verificado é preenchido automaticamente. Você pode alterá-lo ou deixá-lo em branco se não quiser uma resposta.","ja":"確認済みのログイン用メールアドレスが自動入力されます。変更できます。返信が不要な場合は空欄にしてください。","de":"Deine bestätigte Anmelde-E-Mail wird automatisch eingetragen. Du kannst sie ändern oder das Feld leer lassen, wenn du keine Antwort möchtest.","fr":"Votre adresse de connexion vérifiée est préremplie automatiquement. Vous pouvez la modifier ou la laisser vide si vous ne souhaitez pas de réponse.","id":"Email masuk yang terverifikasi diisi otomatis. Anda dapat mengubahnya atau mengosongkannya jika tidak ingin menerima balasan.","ko":"확인된 로그인 이메일이 자동으로 입력됩니다. 다른 주소로 바꾸거나 답변을 원하지 않으면 비워 두세요."};
 const replyPrivacy={"en":"If you are signed in, your verified email is retrieved from the authentication service and prefilled for support replies; you can change or remove it before submission. Only the submitted reply email is sent to our private support inbox.","zh-CN":"如果已登录，系统会从认证服务获取已验证的邮箱并自动填入回复邮箱；提交前可修改或清空。仅实际提交的回复邮箱会进入私有客服收件箱。","zh-TW":"若已登入，系統會從驗證服務取得已驗證的電郵並自動填入回覆欄；送出前可修改或清空。只有送出的回覆電郵會進入私人客服收件匣。","es":"Si has iniciado sesión, recuperamos tu correo verificado del servicio de autenticación y lo rellenamos para responderte; puedes cambiarlo o eliminarlo antes del envío. Solo el correo enviado llega al buzón privado de soporte.","pt-BR":"Se estiver conectado, obtemos seu e-mail verificado do serviço de autenticação e o preenchemos para respostas; você pode alterar ou remover antes de enviar. Somente o e-mail enviado chega à caixa privada de suporte.","ja":"ログイン中は認証サービスから確認済みメールを取得し、返信先に自動入力します。送信前に変更・削除できます。送信した返信先だけが非公開のサポート窓口に届きます。","de":"Wenn du angemeldet bist, rufen wir deine bestätigte E-Mail vom Anmeldedienst ab und tragen sie für Antworten ein. Du kannst sie vor dem Senden ändern oder löschen. Nur die gesendete Antwortadresse gelangt ins private Support-Postfach.","fr":"Si vous êtes connecté, nous récupérons votre e-mail vérifié auprès du service d’authentification et le préremplissons pour les réponses. Vous pouvez le modifier ou le supprimer avant l’envoi. Seule l’adresse envoyée est transmise à la boîte privée d’assistance.","id":"Jika masuk, email terverifikasi diambil dari layanan autentikasi dan diisi untuk balasan dukungan. Anda dapat mengubah atau menghapusnya sebelum mengirim. Hanya alamat balasan yang dikirim yang masuk ke kotak masuk dukungan privat.","ko":"로그인 시 인증 서비스에서 확인된 이메일을 가져와 지원 답변용으로 자동 입력합니다. 제출 전에 수정하거나 삭제할 수 있습니다. 제출한 답변용 이메일만 비공개 지원 받은편지함에 전송됩니다."};
 const evidencePrivacy={
