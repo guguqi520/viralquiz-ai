@@ -35,6 +35,10 @@ async function main(){const browser=await chromium.launch({headless:true,...(pro
     await route.fulfill({status:200,json:data});return;
    }
    const relative=url.pathname.slice(1),file=path.join(root,relative);
+   // Both the daily heading and earned milestone use the bundled streak art.
+   if(url.origin==='https://journey.invalid' && relative==='art-streak.webp' && route.request().method()==='GET'){
+    await route.fulfill({status:200,contentType:'image/webp',body:fs.readFileSync(file)});return;
+   }
    if(url.origin==='https://journey.invalid'&&/^[a-zA-Z0-9._-]+$/.test(relative)&&fs.existsSync(file)&&['.html','.js','.css','.png'].includes(path.extname(file))){await route.fulfill({status:200,contentType:({'.html':'text/html','.js':'text/javascript','.css':'text/css','.png':'image/png'})[path.extname(file)],body:fs.readFileSync(file)});return;}
    report.live_requests++;await route.abort();
   });
