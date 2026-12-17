@@ -1086,7 +1086,7 @@ class IOSStoreCaseCollectionTests(unittest.TestCase):
                     self.assertNotIn("diagnostic_only_fixture", json.dumps(result))
 
     def test_incomplete_case_or_matrix_failure_cannot_pass_even_with_four_valid_files(self):
-        for mode in ("status", "count", "extra_row", "paid_gate", "matrix_failed", "matrix_cancelled", "matrix_skipped"):
+        for mode in ("status", "count", "extra_row", "paid_gate", "matrix_failed", "matrix_cancelled", "matrix_skipped", "matrix_abandoned"):
             with self.subTest(mode=mode), tempfile.TemporaryDirectory() as tmp:
                 artifacts, receipts = self.collection_fixture(Path(tmp))
                 root, receipt = receipts["en-US-iphone"]
@@ -1100,7 +1100,7 @@ class IOSStoreCaseCollectionTests(unittest.TestCase):
                 elif mode == "paid_gate":
                     receipt["purchases_enabled"] = True
                 else:
-                    matrix_result = {"matrix_failed": "failure", "matrix_cancelled": "cancelled", "matrix_skipped": "skipped"}[mode]
+                    matrix_result = {"matrix_failed": "failure", "matrix_cancelled": "cancelled", "matrix_skipped": "skipped", "matrix_abandoned": "abandoned"}[mode]
                 capture.write_json(root / "capture-receipt.json", receipt)
                 result = self.collect(artifacts, Path(tmp) / "collection", matrix_result)
                 self.assertFalse(result["complete"])
@@ -1132,6 +1132,14 @@ class IOSStoreCaseCollectionTests(unittest.TestCase):
             self.assertEqual(capture.cli(["--aggregate", str(Path(tmp) / "missing"), "--evidence", str(output),
                                           "--expected-commit", COMMIT, "--matrix-result", "failure"]), 1)
             self.assertFalse(json.loads((output / "collection-receipt.json").read_text())["complete"])
+            abandoned = Path(tmp) / "abandoned"
+            self.assertEqual(capture.cli(["--aggregate", str(Path(tmp) / "missing"), "--evidence", str(abandoned),
+                                          "--expected-commit", COMMIT, "--matrix-result", "abandoned"]), 1)
+            receipt = json.loads((abandoned / "collection-receipt.json").read_text())
+            self.assertEqual(receipt["matrix_result"], "abandoned")
+            self.assertFalse(receipt["complete"])
+            self.assertFalse(receipt["store_submission_ready"])
+            self.assertIn({"code": "matrix_jobs_not_successful"}, receipt["errors"])
 
 
 if __name__ == "__main__":

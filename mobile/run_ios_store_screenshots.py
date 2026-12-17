@@ -905,7 +905,7 @@ def aggregate_cases(artifacts: Path, evidence: Path, expected_commit: str, matri
     """Validate a same-run four-case collection without altering any original media."""
     if not re.fullmatch(r"[a-f0-9]{40}", expected_commit):
         raise ValueError("An exact expected source commit is required")
-    if matrix_result not in ("success", "failure", "cancelled", "skipped"):
+    if matrix_result not in ("success", "failure", "cancelled", "skipped", "abandoned"):
         raise ValueError("An actual matrix job result is required")
     if evidence.is_symlink() or (evidence.exists() and (not evidence.is_dir() or any(evidence.iterdir()))):
         raise FileExistsError("Use a new empty collection evidence directory")
@@ -1031,7 +1031,7 @@ def cli(argv=None) -> int:
     parser.add_argument("--evidence", required=True, type=Path)
     parser.add_argument("--expected-commit", required=True)
     parser.add_argument("--case", choices=CAPTURE_CASES, help="Capture one case; omission preserves the four-case run")
-    parser.add_argument("--matrix-result", choices=("success", "failure", "cancelled", "skipped"))
+    parser.add_argument("--matrix-result", choices=("success", "failure", "cancelled", "skipped", "abandoned"))
     args = parser.parse_args(argv)
     if args.aggregate is not None:
         if args.case is not None or args.matrix_result is None:
