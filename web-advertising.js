@@ -278,7 +278,11 @@
    if(started){if(!stopped&&!current())stop('identity_changed');privacyEntry();return;}
    void start();
   }
-  doc?.addEventListener('visibilitychange',()=>{if(doc.visibilityState!=='visible'&&started)stop('page_hidden');});
+  doc?.addEventListener('visibilitychange',()=>{
+   if(!started)return;
+   if(doc.visibilityState!=='visible')stop('page_hidden');
+   else privacyEntry(); // Restore withdrawal access without resuming the ad.
+  });
   root.addEventListener?.('pagehide',()=>{if(started)stop('page_left');});
   root.addEventListener?.('pageshow',event=>{if(event.persisted&&started)stop('history_restored');});
   root.addEventListener?.('storage',event=>{if(event.key===SESSION&&started)stop('session_changed');});

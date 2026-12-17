@@ -11,6 +11,11 @@ on:
       - 'monetization.js'
       - 'monetization-config.json'
       - 'adsense_readiness.py'
+      - 'ads.txt'
+      - 'app-ads.txt'
+      - 'robots.txt'
+      - 'tools/check_ad_seller_files.py'
+      - 'tests/test_ad_seller_files.py'
       - 'tests/web_advertising_test.cjs'
       - 'tests/web_advertising_browser_test.cjs'
       - 'tests/test_support_pause_privacy.py'
@@ -29,6 +34,11 @@ on:
       - 'monetization.js'
       - 'monetization-config.json'
       - 'adsense_readiness.py'
+      - 'ads.txt'
+      - 'app-ads.txt'
+      - 'robots.txt'
+      - 'tools/check_ad_seller_files.py'
+      - 'tests/test_ad_seller_files.py'
       - 'tests/web_advertising_test.cjs'
       - 'tests/web_advertising_browser_test.cjs'
       - 'tests/test_support_pause_privacy.py'
@@ -45,6 +55,15 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  public-seller-files:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Check clean HTTP and HTTPS seller URLs and robots rules without requesting ads
+        run: python3 tools/check_ad_seller_files.py
   guards:
     runs-on: ubuntu-latest
     timeout-minutes: 8
@@ -62,7 +81,7 @@ jobs:
           node --check web-advertising.js
           node --check web-ads-privacy.js
           node --test tests/web_advertising_test.cjs
-          python -m unittest tests.test_adsense_readiness tests.test_support_pause_privacy -v
+          python -m unittest tests.test_ad_seller_files tests.test_adsense_readiness tests.test_support_pause_privacy -v
           python adsense_readiness.py
       - name: Build static assets without deploying
         env:
