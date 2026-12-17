@@ -91,6 +91,27 @@ def reviewed_expansion(root: Path):
     return result
 
 
+def validate_archive_extension(previous: dict, new: dict) -> None:
+    """Partial archives can only append exact accepted rows; older formats stay immutable."""
+    if previous == new:
+        return
+    if previous.get("schema_version") != 3 or new.get("schema_version") != 3:
+        raise ValueError("An accepted daily archive is immutable")
+    if ({k: v for k, v in previous.items() if k not in ("rows", "accepted_count")} !=
+            {k: v for k, v in new.items() if k not in ("rows", "accepted_count")}):
+        raise ValueError("An accepted daily archive is immutable")
+    rows = {r["id"]: r for r in new["rows"]}
+    if any(rows.get(r["id"]) != r for r in previous["rows"]):
+        raise ValueError("An accepted daily archive is immutable")
+
+
+def valid_archive_count(body: dict) -> bool:
+    rows = body.get("rows")
+    return (isinstance(rows, list) and type(body.get("accepted_count")) is int
+            and body["accepted_count"] == len(rows)
+            and (1 <= len(rows) <= 50 if body.get("schema_version") == 3 else len(rows) == 50))
+
+
 def archive_groups(root: Path, additional: dict | None = None):
     """Validate immutable archives and recover explicit routes/source IDs.
 
@@ -109,12 +130,12 @@ def archive_groups(root: Path, additional: dict | None = None):
             documents[path.name] = json.loads(path.read_text(encoding="utf-8"))
     if additional is not None:
         name = str(additional.get("date", "")) + ".json"
-        if name in documents and documents[name] != additional:
-            raise ValueError("An accepted daily archive is immutable")
+        if name in documents:
+            validate_archive_extension(documents[name], additional)
         documents[name] = additional
     groups, routes = [], {}
     for name, body in sorted(documents.items()):
-        if body.get("schema_version") not in (1, 2) or body.get("audience") != "free":
+        if body.get("schema_version") not in (1, 2, 3) or body.get("audience") != "free":
             raise ValueError("Non-free archive is forbidden")
         grouped = {}
         if name == "previously-reviewed.json":
@@ -125,10 +146,9 @@ def archive_groups(root: Path, additional: dict | None = None):
         else:
             if (not re.fullmatch(r"\d{4}-\d{2}-\d{2}\.json", name) or body.get("date") != name[:-5]
                     or body.get("review_policy") != "ai_independent_review_v1"
-                    or body.get("accepted_count") != 50 or not isinstance(body.get("rows"), list)
-                    or len(body["rows"]) != 50):
+                    or not valid_archive_count(body)):
                 raise ValueError("Incomplete or unreviewed Free daily archive")
-            routed = body["schema_version"] == 2
+            routed = body["schema_version"] in (2, 3)
             if routed and body.get("routing_policy") != ROUTING_POLICY:
                 raise ValueError("Unknown Free routing policy")
             identities = set()

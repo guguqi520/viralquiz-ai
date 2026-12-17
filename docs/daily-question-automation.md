@@ -2,19 +2,13 @@
 
 ## Operating contract
 
-The owner requested 50 new Free questions and 100 new Premium questions each
-calendar day, automatically checked and published. The quota counts accepted
-new questions, never requested candidates or failed attempts.
+The owner treats 50 Free and 100 Premium as reference goals and existing daily safety ceilings, not mandatory output. The worker attempts new reviewed questions within the existing authorized budget; less output is normal when the budget or quality gates stop work. No rejected candidate counts as delivery.
 
 The workflow is `.github/workflows/daily-question-generation.yml`. It runs at
-minute 17 each hour and uses a fixed UTC+8 content calendar. The first run of a
-day starts the quota; later runs recover incomplete work. A completed day makes
-zero OpenAI calls. GitHub's scheduled start time is best effort, not a precise
+minute 17 each hour and uses a fixed UTC+8 content calendar. Each run attempts current-day work; already accepted but unpublished older Free rows are recovered without purchasing historical quota deficits. A day at both safety ceilings makes zero OpenAI calls. GitHub's scheduled start time is best effort, not a precise
 delivery-time guarantee. `workflow_dispatch` also provides immediate recovery.
 
-The worker resumes the oldest unfinished day before the current day. It keeps
-both content dates and actual spend dates so an incomplete older quota can
-resume under a later day's budget. The old five-question procedural publisher
+The worker preserves content dates and actual spend dates. It selects older work only for publication recovery, then returns to today; it does not spend a later day’s budget merely to fill a previous day’s numerical shortfall. The old five-question procedural publisher
 and fifty-candidate draft workflow remain manual only, avoiding competing
 scheduled writes and duplicate API spend.
 
@@ -38,7 +32,7 @@ Each small batch goes through:
    Changing content after review invalidates its review.
 6. Each passing question is persisted immediately. Failed candidate bodies are
    discarded, with only operational rejection counts/reasons retained. The next
-   batch requests the remaining deficit until 50 Free and 100 Premium pass.
+   batch prioritizes the smallest known category inventories, within the existing 50/100 ceilings, time limits and durable cost guards.
 
 For explicit spelling rules with four single ASCII word/string choices, a local
 guard also requires each Chinese option to retain the same original token in
@@ -61,10 +55,7 @@ infallible; a reported content defect can still be investigated and withdrawn.
 The existing Free50 producer reads the same deduplicated public catalog used
 by the full Free library. It counts the actual current files, including reviewed
 additions and immutable archives; inventory numbers are not hardcoded.
-For a complete new daily quota, each of the five content categories receives at
-least one accepted question. Remaining slots fill the lowest visible
-inventories, while preserving the existing 40% per-category daily diversity
-limit. Equal daily additions would preserve an old imbalance; filling lower
+Each candidate slot prioritizes the smallest current inventory, including accepted-but-not-yet-materialized rows once. No daily category minimum is required; the 40% per-category safety ceiling remains. Equal daily additions would preserve an old imbalance; filling lower
 inventories instead lets the counts converge. Once inventories are equal, a
 full fifty-question allocation gives ten to each.
 
@@ -81,7 +72,7 @@ single generation request can ask for multiple categories; category slots are
 checked before paying for independent review. Failed candidates leave their
 slots unfilled and are replenished on the existing recovery path. Accepted
 checkpoint work is retained, even when a later inventory snapshot changes the
-ideal mix. Premium100 keeps its existing category-selection strategy. The
+ideal mix. Premium also prioritizes the least represented five generator categories using the existing canonical inventory; legacy categories outside this taxonomy are not silently relabeled. The gateway does not expose publication state in that inventory, so this count can include stored, unpublished records; a published-only inventory would require a separate reviewed gateway change. The
 workflow, schedule, server start policy, model, budget reservations and daily
 quotas are unchanged.
 
@@ -97,10 +88,7 @@ translations.
 
 ## Publication and storage
 
-Free accepted questions wait in the private durable ledger until all 50 are
-ready. `daily_free_publication.py` creates one immutable Free archive per date,
-adds the questions to quick play, and chooses five for the existing daily game.
-The five-question game is a selection from the fifty new bank additions.
+Every nonempty accepted Free batch can be materialized and verified. Schema-3 partial archives extend a date only by appending exact immutable accepted rows; existing schema-1/2 full archives cannot change. The existing daily game changes only when at least five accepted questions are available for a newer date, and later additions do not replace that round. With fewer than five, retain the previous verified round.
 
 The current quick-play JSON is bounded to 2,000 recent entries. Previous
 questions remain in `free-daily-archive` and are included in the generated,
@@ -128,13 +116,13 @@ Self-contained questions have an explicit source mode and an empty external
 source list; no fake reference URL is inserted.
 
 Free completion requires the website deployment to finish and an independent
-verification to locate all 50 accepted questions in live manifest-bound shards.
+verification to locate every accepted question in live manifest-bound shards.
 For routed archives this also verifies the correct destination, original
 accepted source ID and content category. A matching question body in the wrong
 category cannot confirm the Free quota.
 Only then does the private ledger mark the Free rows as published. A Pages
 failure therefore causes a deployment retry, not another 50-question generation.
-The day is complete only when published counts are exactly Free50/Premium100.
+The legacy database completion flag still records whether the 50/100 ceilings were reached. The workflow instead requires all accepted questions to be actually published, and does not fail simply because the reference numbers were not reached.
 
 ## Identity and spending
 
@@ -157,20 +145,17 @@ model snapshot or estimator.
 
 Operational spend guards come from the existing private server policy; this
 change does not replace or raise them. They are maximum guards, not a promise
-of actual charges or available OpenAI credit. Persistent API failures, insufficient
-provider credit, or a reached guard leave the run explicitly incomplete and
-preserve all accepted progress. Scheduled recovery resumes when the dependency
-or budget window permits. It never lowers quality or reports a partial quota
+of actual charges or available OpenAI credit. Persistent API failures, insufficient provider credit, and reached guards preserve all accepted progress. Actual delivery and publication counts are reported without labeling a budget-limited shortfall a fault. It never lowers quality or reports a partial quota
 as complete.
 
 ## Operations and verification
 
-- Actions workflow: `Generate review and publish 50 Free and 100 Premium daily`.
+- Actions workflow: `Generate reviewed questions within the authorized budget`.
 - Pause new work: repository variable `DAILY_QUESTION_GENERATION_PAUSED=true`.
 - Server pause: `general_content.daily_automation_policy_v1.enabled=false`.
 - Inspect counts, budget reservations and completion through the server-only
   `vq_daily_generation_gateway_v1('status', {"day":"YYYY-MM-DD"})` RPC.
-- `resume_day` chooses the oldest incomplete quota. The production gateway uses
+- `resume_day` provides the server-validated historical starting point; the worker checks for unpublished accepted Free rows and otherwise selects today. The unchanged production gateway uses
   server dates rather than trusting arbitrary future or pre-authorization dates.
 - `daily_runs_v1`, `daily_accepted_questions_v1`, `daily_attempts_v1`,
   `daily_api_calls_v1` and `machine_approvals_v1` retain operational evidence.

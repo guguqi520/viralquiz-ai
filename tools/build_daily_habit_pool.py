@@ -69,11 +69,10 @@ def generated_references(root, reader):
     archive = root / "free-daily-archive"
     for path in sorted(archive.glob("????-??-??.json")):
         obj = json.loads(path.read_text(encoding="utf-8"))
-        if (obj.get("schema_version") not in (1, 2) or obj.get("audience") != "free"
+        if (obj.get("schema_version") not in (1, 2, 3) or obj.get("audience") != "free"
                 or obj.get("review_policy") != "ai_independent_review_v1"
-                or obj.get("date") != path.stem or obj.get("accepted_count") != 50
-                or not isinstance(obj.get("rows"), list) or len(obj["rows"]) != 50):
-            raise ValueError("Only the existing complete published Free archive is accepted")
+                or obj.get("date") != path.stem or not reader.valid_archive_count(obj)):
+            raise ValueError("Only validated published Free archives are accepted")
         for entry in obj["rows"]:
             identity = entry.get("id")
             if not isinstance(identity, str) or not re.fullmatch(r"fq-auto-[a-f0-9]{32}", identity):

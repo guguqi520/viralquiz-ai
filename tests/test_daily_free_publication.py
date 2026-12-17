@@ -75,15 +75,49 @@ class FreePublicationTests(unittest.TestCase):
         self.assertIn(old[0], actual)
         self.assertEqual(len(actual), 2050)
 
-    def test_premium_input_and_incomplete_quota_fail_before_any_public_write(self):
+    def test_premium_input_and_empty_or_over_ceiling_fail_before_any_public_write(self):
         fixture(self.root)
         before = bytes_snapshot(self.root)
         premium = copy.deepcopy(self.rows)
         premium[0]["question"] = puzzle(0, tier="premium")
-        for rows in (self.rows[:49], premium):
+        for rows in ([], self.rows + accepted_rows(1000)[:1], premium):
             with self.subTest(count=len(rows)), self.assertRaises(ValueError):
                 publication.materialize(self.root, DAY, rows)
             self.assertEqual(bytes_snapshot(self.root), before)
+
+    def test_partial_archives_append_only_and_keep_the_daily_game_stable(self):
+        fixture(self.root)
+        (self.root / "daily-status.json").write_text(json.dumps({"date": "2026-12-09"}))
+        publication.materialize(self.root, "2026-12-10", accepted_rows(1000))
+        previous_daily = (self.root / "daily-questions.json").read_bytes()
+        first = publication.materialize(self.root, DAY, self.rows[:3])
+        self.assertEqual(first["accepted"], 3)
+        self.assertEqual((self.root / "daily-questions.json").read_bytes(), previous_daily)
+        archive_path = self.root / publication.ARCHIVE_DIR / (DAY + ".json")
+        archive = json.loads(archive_path.read_text())
+        self.assertEqual((archive["schema_version"], archive["accepted_count"]), (3, 3))
+        publication.materialize(self.root, DAY, self.rows[:7])
+        current_daily = (self.root / "daily-questions.json").read_bytes()
+        self.assertNotEqual(current_daily, previous_daily)
+        self.assertEqual(json.loads(current_daily)["date"], DAY)
+        publication.materialize(self.root, DAY, self.rows[:12])
+        self.assertEqual((self.root / "daily-questions.json").read_bytes(), current_daily)
+        self.assertEqual(json.loads(archive_path.read_text())["accepted_count"], 12)
+        before = bytes_snapshot(self.root)
+        self.assertEqual(publication.materialize(self.root, DAY, list(reversed(self.rows[:12])))["changed_files"], [])
+        self.assertEqual(bytes_snapshot(self.root), before)
+        for invalid in (self.rows[:11], self.rows[1:12]):
+            with self.assertRaisesRegex(ValueError, "immutable"):
+                publication.materialize(self.root, DAY, invalid)
+            self.assertEqual(bytes_snapshot(self.root), before)
+        changed = copy.deepcopy(self.rows[:12])
+        changed[0]["question"]["explanation"][0] += " No silent rewrite."
+        with self.assertRaisesRegex(ValueError, "immutable"):
+            publication.materialize(self.root, DAY, changed)
+        self.assertEqual(bytes_snapshot(self.root), before)
+        catalog.stage(self.root, self.base / "partial-catalog")
+        manifest = json.loads((self.base / "partial-catalog" / "manifest.json").read_text())
+        self.assertEqual(sum(v["question_count"] for v in manifest["categories"].values()), 67)
 
     def test_published_archive_is_immutable_and_private_review_bodies_are_omitted(self):
         fixture(self.root)
@@ -108,16 +142,16 @@ class FreePublicationTests(unittest.TestCase):
         self.assertEqual({name: (self.root / name).read_bytes() for name in names}, before)
         self.assertTrue((self.root / publication.ARCHIVE_DIR / "2026-12-10.json").is_file())
 
-    def remote(self, *, omit_one=False):
+    def remote(self, *, omit_one=False, count=50):
         fixture(self.root)
-        publication.materialize(self.root, DAY, self.rows)
+        publication.materialize(self.root, DAY, self.rows[:count])
         output = self.base / "deployed-catalog"
         catalog.stage(self.root, output, shard_size=10)
         manifest = json.loads((output / "manifest.json").read_text())
         objects = {"free-catalog/" + path.name: path.read_bytes()
                    for path in output.iterdir() if path.is_file()}
         if omit_one:
-            desired = publication.archive_record(DAY, self.rows)["rows"][0]["question"]
+            desired = publication.archive_record(DAY, self.rows[:count], schema_version=2 if count == 50 else 3)["rows"][0]["question"]
             removed = False
             for shard in [shard for category in manifest["categories"].values() for shard in category["shards"]]:
                 name = "free-catalog/" + shard["name"]
@@ -156,6 +190,13 @@ class FreePublicationTests(unittest.TestCase):
         objects = self.remote()
         result = publication.verify_deployment(self.root, DAY, self.rows, self.fetcher(objects))
         self.assertEqual(result, {"day": DAY, "verified_free_questions": 50, "commit": "a" * 40})
+
+    def test_partial_archive_live_proof_requires_every_accepted_row(self):
+        objects = self.remote(count=7)
+        result = publication.verify_deployment(self.root, DAY, self.rows[:7], self.fetcher(objects))
+        self.assertEqual(result["verified_free_questions"], 7)
+        with self.assertRaisesRegex(ValueError, "immutable"):
+            publication.verify_deployment(self.root, DAY, self.rows[:6], self.fetcher(objects))
 
     def test_tampered_shard_or_unbound_manifest_cannot_confirm_publication(self):
         objects = self.remote()
