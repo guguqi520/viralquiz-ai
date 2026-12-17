@@ -172,14 +172,15 @@
   function renderNotes() {const target=$("context-list");target.replaceChildren();const notes=list(state.data?.context_notes);if(!notes.length){target.append(el("p","尚未导入项目背景。","context-empty"));return;}for(const note of notes){const item=el("div",undefined,"context-item");item.append(el("strong",note.title),el("small","最近保存 "+date(note.updated_at)));target.append(item);}}
   function renderTasks() {const target=$("task-list");target.replaceChildren();const tasks=list(state.data?.strategies).filter(t=>t.status!=="archived");if(!tasks.length){target.append(el("p","把第一项策略写下来，逐步跟踪落实。","task-empty"));return;}const options={planned:"待开始",in_progress:"进行中",done:"已完成",archived:"归档"};for(const task of tasks){const row=el("div",undefined,"task-item "+(task.status==="done"?"done":"")),content=el("div"),select=el("select");content.append(el("strong",task.title),el("small",date(task.updated_at)));for(const [key,label] of Object.entries(options)){const option=el("option",label);option.value=key;select.append(option);}select.value=task.status;select.setAttribute("aria-label",task.title+"的执行状态");select.addEventListener("change",async()=>{const before=task.status;select.disabled=true;try{const result=await authenticated({action:"strategy_update",strategy_id:task.id,status:select.value});task.status=result.strategy.status;task.updated_at=result.strategy.updated_at;renderTasks();$("task-status").textContent="已保存策略进度。";}catch(error){select.value=before;$("task-status").textContent=errorText(error);}finally{select.disabled=false;}});row.append(content,select);target.append(row);}}
   let socialRequest=0;
-  function renderSocialReports(reports) {
+  function renderSocialReports(reports,expanded=null) {
     const target=$("social-reports-list"),status=$("social-reports-status");
     target.replaceChildren();
     if(!reports.length){status.textContent="尚无已同步的周报。";return;}
     status.textContent="最新报告在前 · 共 "+reports.length+" 期";
     for(const [index,report] of reports.entries()){
       const item=el("details",undefined,"card");
-      item.open=index===0;
+      item.dataset.periodEnd=report.period_end;
+      item.open=expanded===null?index===0:expanded.has(report.period_end);
       item.append(el("summary",report.period_start+" 至 "+report.period_end));
       const summary=el("p",report.summary),coverage=el("p","数据来源与覆盖："+report.coverage);
       for(const node of [summary,coverage]){node.style.whiteSpace="pre-wrap";node.style.overflowWrap="anywhere";}
@@ -191,16 +192,23 @@
     if(!state.data)return;
     const privacyEpoch=state.privacyEpoch,request=++socialRequest;
     const current=()=>!!state.data&&privacyEpoch===state.privacyEpoch&&request===socialRequest;
-    $("social-reports-list").replaceChildren();
+    // The dashboard polls every minute. Preserve which weeks the administrator
+    // chose to read, including the case where every period was collapsed.
+    const target=$("social-reports-list");
+    const expanded=target.children.length
+      ? new Set(Array.from(target.children).filter(item=>item.open).map(item=>item.dataset.periodEnd))
+      : null;
+    target.replaceChildren();
     $("social-reports-status").textContent="正在读取周报…";
     try{
       const response=await read({action:"social_reports"});
       if(!current())return;
       if(response.ok!==true||!Array.isArray(response.reports)||response.reports.length>26||response.reports.some(r=>!r||typeof r.period_start!=="string"||typeof r.period_end!=="string"||typeof r.summary!=="string"||typeof r.coverage!=="string"||typeof r.generated_at!=="string"))throw Error("invalid_social_response");
-      renderSocialReports(response.reports);
+      renderSocialReports(response.reports,expanded);
     }catch(error){
       if(!current())return;
-      if([401,403].includes(error.status)){
+      target.replaceChildren();
+      if([401,403].includes(error.status)||error.message==="session_changed"){
         clearPrivate();access("需要重新验证管理权限","请使用已授权的管理员账户登录。",true,true);
       }else $("social-reports-status").textContent="暂时无法读取周报，请刷新或稍后再试。";
     }
@@ -210,7 +218,14 @@
   function access(title,message,signin,retry) {$("access-panel").hidden=false;$("access-title").textContent=title;$("access-message").textContent=message;$("signin-link").hidden=!signin;$("retry-access").hidden=!retry;}
   function clearPrivate() {state.privacyEpoch++;++socialRequest;$("social-reports-list")?.replaceChildren();if($("social-reports-status"))$("social-reports-status").textContent="等待读取周报。";state.data=null;state.threads=[];state.thread=null;state.messages=[];state.ai=null;state.aiBusy=false;state.pendingAI=null;state.importRows=[];state.assistantLoaded=false;$("dashboard").hidden=true;$("logout").hidden=true;$("role-label").textContent="等待登录";for(const id of ["overview-metrics","traffic-metrics","audience-metrics","revenue-metrics","operations-metrics","overview-chart","traffic-chart","store-chart","revenue-chart","forecast-chart","thread-list","chat-messages","context-list","task-list","revenue-table","products-table","traffic-table","games-table","age-breakdown","country-breakdown","language-breakdown","store-cards","source-summary","sources-list","content-summary","support-summary","top-games","attention-list","purchase-statuses","audience-coverage","page-breakdown","platform-breakdown","store-country-breakdown","import-preview-table","ai-usage","ai-last-success","ai-reset","ai-provider-limits"]){$(id)?.replaceChildren();}for(const id of ["chat-input","context-title","context-content","task-title","import-key","import-file"])if($(id))$(id).value="";$("import-preview").hidden=true;$("connection-badge").textContent="未连接";$("connection-badge").className="badge neutral";}
   async function load(background=false) {if(background&&state.loading)return;const epoch=++state.epoch;state.loading=true;$("refresh").disabled=true;$("apply-filters").disabled=true;if(!state.data)access("正在核实管理权限","正在安全读取业务数据，请稍候。",false,false);try{const data=await authenticated({action:"dashboard",days:Number($("days").value),platform:$("platform").value,environment:$("environment").value});if(epoch!==state.epoch)return;if(data.ok!==true||!data.kpis||!Array.isArray(data.series))throw Error("invalid_dashboard");render(data);if(state.view==="social")void loadSocialReports();if(state.view==="assistant"){if(!state.assistantLoaded)void loadAssistant();else void refreshAIStatus();}}catch(error){if(epoch!==state.epoch)return;if([400,401,403].includes(error.status)){clearPrivate();access(error.status===403?"此账户没有管理权限":"登录你的管理中心",error.status===403?"请使用已授权的管理员账户登录。":"使用现有 ViralQuiz 管理账户，即可查看真实数据、趋势和策略。",true,true);}else if(state.data){$("days").value=String(state.data.days);$("platform").value=state.data.filters?.platform||"all";$("environment").value=state.data.filters?.environment||"live";$("connection-badge").textContent="刷新失败";$("connection-badge").className="badge amber";notice("未能刷新，当前保留上次成功读取的数据。"+errorText(error),"warning");}else{clearPrivate();access("暂时无法连接后台",errorText(error),false,true);}}finally{if(epoch===state.epoch){state.loading=false;$("refresh").disabled=false;$("apply-filters").disabled=false;}}}
-  function view(name) {if(!viewInfo[name])return;state.view=name;document.querySelectorAll(".view").forEach(node=>{node.hidden=node.id!=="view-"+name;});document.querySelectorAll(".nav-item[data-view]").forEach(node=>{const active=node.dataset.view===name;node.classList.toggle("active",active);if(active)node.setAttribute("aria-current","page");else node.removeAttribute("aria-current");});const [title,kicker,subtitle]=viewInfo[name];$("page-title").textContent=title;$("breadcrumb-current").textContent=title;$("section-kicker").textContent=kicker;$("page-subtitle").textContent=subtitle;document.title=title+" · 管理中心 | ViralQuiz AI";$("export-report").hidden=name==="social";if(name==="social"&&state.data)void loadSocialReports();if(name==="assistant"&&state.data&&!state.assistantLoaded)void loadAssistant();}
+  function view(name) {if(!viewInfo[name])return;
+    if(state.view==="social"&&name!=="social"){
+      ++socialRequest;
+      $("social-reports-list").replaceChildren();
+      $("social-reports-status").textContent="等待读取周报。";
+    }
+    $("dashboard-filter-fields").hidden=name==="social";
+    state.view=name;document.querySelectorAll(".view").forEach(node=>{node.hidden=node.id!=="view-"+name;});document.querySelectorAll(".nav-item[data-view]").forEach(node=>{const active=node.dataset.view===name;node.classList.toggle("active",active);if(active)node.setAttribute("aria-current","page");else node.removeAttribute("aria-current");});const [title,kicker,subtitle]=viewInfo[name];$("page-title").textContent=title;$("breadcrumb-current").textContent=title;$("section-kicker").textContent=kicker;$("page-subtitle").textContent=subtitle;document.title=title+" · 管理中心 | ViralQuiz AI";$("export-report").hidden=name==="social";if(name==="social"&&state.data)void loadSocialReports();if(name==="assistant"&&state.data&&!state.assistantLoaded)void loadAssistant();}
 
   function csvCell(value) {let text=value===null||value===undefined?"":String(value);if(/^[=+@\-\t\r]/.test(text))text="'"+text;return '"'+text.replace(/"/g,'""')+'"';}
   function downloadCSV(name,rows) {const text="\uFEFF"+rows.map(row=>row.map(csvCell).join(",")).join("\r\n");const blob=new Blob([text],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=el("a");a.href=url;a.download=name;a.rel="noopener";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}

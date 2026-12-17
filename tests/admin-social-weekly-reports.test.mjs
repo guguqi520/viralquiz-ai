@@ -25,7 +25,7 @@ test("verified admin reads empty report list through uncached read action",async
  assert.equal(response.status,200);assert.equal(calls,1);assert.match(response.headers.get("cache-control"),/no-store/);assert.deepEqual(await response.json(),{ok:true,reports:[]});
 });
 class Node {
- constructor(tag){this.tag=tag;this.children=[];this.style={};this.textContent="";}
+ constructor(tag){this.tag=tag;this.children=[];this.dataset={};this.style={};this.textContent="";}
  append(...children){this.children.push(...children);}
  replaceChildren(...children){this.children=children;}
  set innerHTML(_){throw Error("Unsafe HTML assignment");}
@@ -58,4 +58,40 @@ test("migration contains explicit default-deny, service-only RPC, weekly key and
  assert.match(sql,/analytics_admin/);
  assert.match(sql,/grant execute on function public\.vq_admin_social_reports_v1\(uuid\) to service_role/i);
  assert.match(sql,/limit 26/i);
+});
+
+test("automatic refresh preserves the selected report period, including all collapsed",async()=>{
+ ui.reset({data:{}});
+ const older={...report,period_start:"2026-12-06",period_end:"2026-12-12"};
+ const latest={...report,period_start:"2026-12-20",period_end:"2026-12-26"};
+ const list=document.getElementById("social-reports-list");
+ ui.renderSocialReports([report,older]);
+ list.children[0].open=false;list.children[1].open=true;
+ const read=async()=>({ok:true,reports:[latest,report,older]});
+ await ui.loadSocialReports(read);
+ assert.deepEqual(list.children.map(row=>row.open),[false,false,true]);
+ list.children[2].open=false;
+ await ui.loadSocialReports(read);
+ assert.deepEqual(list.children.map(row=>row.open),[false,false,false]);
+ ui.clearPrivate();
+});
+test("rejected or malformed refresh clears previously loaded reports",async()=>{
+ for(const read of [
+   async()=>({ok:true,reports:[{}]}),
+   async()=>({ok:true,reports:Array(27).fill(report)}),
+   async()=>{throw Object.assign(new Error("revoked"),{status:403});},
+   async()=>{throw new Error("session_changed");},
+ ]) {
+   ui.reset({data:{}});ui.renderSocialReports([report]);
+   await ui.loadSocialReports(read);
+   assert.equal(document.getElementById("social-reports-list").children.length,0);
+ }
+});
+test("a superseded response cannot replace a newer set of reports",async()=>{
+ ui.reset({data:{}});let resolve;
+ const first=ui.loadSocialReports(()=>new Promise(r=>{resolve=r;}));
+ await ui.loadSocialReports(async()=>({ok:true,reports:[{...report,summary:"latest"}]}));
+ resolve({ok:true,reports:[report]});await first;
+ assert.equal(document.getElementById("social-reports-list").children[0].children[1].textContent,"latest");
+ ui.clearPrivate();
 });

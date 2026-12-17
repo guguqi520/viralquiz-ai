@@ -47,7 +47,7 @@
     </section>
     <div id="dashboard" hidden>
       <div class="page-heading"><div><p class="eyebrow" id="section-kicker">每日经营，一目了然</p><h1 id="page-title">经营概览</h1><p id="page-subtitle">从访问、游戏到购买，看清每一步的变化。</p></div><button class="button secondary export-button" id="export-report" type="button"><span aria-hidden="true">⇩</span> 导出报表</button></div>
-      <form id="filters" class="filterbar"><div class="filter-fields"><label>时间范围<select id="days" name="days"><option value="7">最近 7 天</option><option value="30" selected>最近 30 天</option><option value="90">最近 90 天</option></select></label><label>使用平台<select id="platform" name="platform"><option value="all">全部平台</option><option value="web">网站</option><option value="android">Android</option><option value="ios">iOS</option></select></label><label>购买环境<select id="environment" name="environment"><option value="live" selected>正式交易</option><option value="test">测试交易</option><option value="all">全部交易</option></select></label><button type="submit" class="button primary compact" id="apply-filters">应用筛选</button></div><div class="refresh-box"><span id="last-updated">尚未更新</span><button type="button" class="refresh-button" id="refresh" aria-label="刷新数据">↻</button><label class="auto-refresh"><input id="auto-refresh" type="checkbox" checked>每分钟刷新</label></div></form>
+      <form id="filters" class="filterbar"><div class="filter-fields" id="dashboard-filter-fields"><label>时间范围<select id="days" name="days"><option value="7">最近 7 天</option><option value="30" selected>最近 30 天</option><option value="90">最近 90 天</option></select></label><label>使用平台<select id="platform" name="platform"><option value="all">全部平台</option><option value="web">网站</option><option value="android">Android</option><option value="ios">iOS</option></select></label><label>购买环境<select id="environment" name="environment"><option value="live" selected>正式交易</option><option value="test">测试交易</option><option value="all">全部交易</option></select></label><button type="submit" class="button primary compact" id="apply-filters">应用筛选</button></div><div class="refresh-box"><span id="last-updated">尚未更新</span><button type="button" class="refresh-button" id="refresh" aria-label="刷新数据">↻</button><label class="auto-refresh"><input id="auto-refresh" type="checkbox" checked>每分钟刷新</label></div></form>
       <p id="global-notice" class="notice" role="status" hidden></p>
 
       <section class="view" id="view-overview" aria-label="经营概览">
@@ -92,7 +92,7 @@
 
       <section class="view" id="view-social" aria-label="社媒周报" hidden>
         <article class="card">
-          <div class="card-heading"><div><h2>Facebook 与 Instagram 运营周报</h2><p>每周日分析最近七个完整自然日；仅管理员可查看历史摘要。</p></div></div>
+          <div class="card-heading"><div><h2>Facebook 与 Instagram 运营周报</h2><p>每周日回顾最近七个完整自然日，与前一周对比。仅管理员可查看最近 26 期。</p></div></div>
           <p id="social-reports-status" role="status" aria-live="polite">等待读取周报。</p>
           <div id="social-reports-list"></div>
         </article>
