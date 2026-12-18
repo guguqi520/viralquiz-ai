@@ -10,6 +10,9 @@ on:
       - 'tests/test_daily_review_contract.py'
       - 'daily_free_publication.py'
       - 'general_daily_publication.py'
+      - 'tests/test_daily_free_publication.py'
+      - 'tests/test_daily_question_pipeline.py'
+      - 'tests/test_daily_question_quality.py'
       - 'tools/build_daily_habit_pool.py'
       - 'public_free_routing.py'
       - 'free_catalog_shards.py'
@@ -25,6 +28,7 @@ on:
       - 'daily_question_quality.py'
       - 'tests/test_daily_review_contract.py'
       - 'daily_free_publication.py'
+      - 'general_daily_publication.py'
       - 'general_daily_publication.py'
       - 'tools/build_daily_habit_pool.py'
       - 'public_free_routing.py'
@@ -112,6 +116,8 @@ jobs:
       ready: ${{ steps.day.outputs.ready }}
       waiting: ${{ steps.day.outputs.waiting }}
       free_ready: ${{ steps.free.outputs.ready }}
+      free_days: ${{ steps.free.outputs.ready_days }}
+      recovery_days: ${{ steps.day.outputs.recovery_days }}
       commit: ${{ steps.commit.outputs.commit }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -123,23 +129,26 @@ jobs:
           python-version: '3.12'
       - name: Select today or recover already accepted unpublished questions
         id: day
-        run: python daily_question_pipeline.py select-day
+        run: python daily_question_pipeline.py select-day --split-recovery
+      # A main code update recovers already accepted rows without spending;
+      # scheduled and explicitly dispatched runs retain the normal budgeted cadence.
       - name: Generate independently solve review and publish accepted candidates
-        if: steps.day.outputs.ready == 'true' && steps.day.outputs.waiting == 'false' && steps.day.outputs.complete != 'true' && steps.day.outputs.generate_today == 'true'
+        if: github.event_name != 'push' && steps.day.outputs.ready == 'true' && steps.day.outputs.waiting == 'false' && steps.day.outputs.complete != 'true' && steps.day.outputs.generate_today == 'true'
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           GENERATION_DAY: ${{ steps.day.outputs.day }}
         run: python daily_question_pipeline.py run --day "$GENERATION_DAY" --max-seconds 2100
       - name: Materialize accepted Free questions from durable private state
         id: free
-        if: always() && steps.day.outcome == 'success' && steps.day.outputs.ready == 'true' && steps.day.outputs.waiting == 'false' && steps.day.outputs.complete != 'true'
+        if: always() && steps.day.outcome == 'success' && steps.day.outputs.ready == 'true' && steps.day.outputs.waiting == 'false'
         env:
           GENERATION_DAY: ${{ steps.day.outputs.day }}
+          RECOVERY_DAYS: ${{ steps.day.outputs.recovery_days }}
         run: |
           set -euo pipefail
           git fetch origin main
           git merge --ff-only origin/main
-          python daily_question_pipeline.py materialize --day "$GENERATION_DAY"
+          python daily_question_pipeline.py materialize-days --days "$RECOVERY_DAYS,$GENERATION_DAY"
       - name: Commit exactly the accepted public Free bank and archives
         id: commit
         if: always() && steps.day.outputs.ready == 'true' && steps.day.outputs.waiting == 'false' && steps.free.outputs.ready == 'true'
@@ -168,7 +177,7 @@ jobs:
 
   verify:
     needs: [generate, deploy]
-    if: always() && needs.generate.outputs.ready == 'true' && needs.generate.outputs.waiting == 'false' && needs.generate.outputs.day != '' && needs.generate.outputs.complete != 'true'
+    if: always() && needs.generate.outputs.ready == 'true' && needs.generate.outputs.waiting == 'false' && needs.generate.outputs.day != ''
     runs-on: ubuntu-latest
     timeout-minutes: 8
     permissions:
@@ -182,15 +191,16 @@ jobs:
         with:
           python-version: '3.12'
       - name: Verify accepted Free questions really reached the live catalog
-        if: needs.deploy.result == 'success'
+        if: needs.deploy.result == 'success' && needs.generate.outputs.free_days != ''
         env:
-          GENERATION_DAY: ${{ needs.generate.outputs.day }}
-        run: python daily_question_pipeline.py verify-deployment --day "$GENERATION_DAY"
+          FREE_DAYS: ${{ needs.generate.outputs.free_days }}
+        run: python daily_question_pipeline.py verify-days --days "$FREE_DAYS"
       - name: Report actual reviewed and published counts (no mandatory quota)
         env:
           GENERATION_DAY: ${{ needs.generate.outputs.day }}
-        run: python daily_question_pipeline.py status --day "$GENERATION_DAY" --require-published
+        run: python daily_question_pipeline.py status --day "$GENERATION_DAY"
 
 # No Premium content/answers or rejected candidate bodies are committed, printed,
 # or uploaded as artifacts. API reservations are persisted before every request.
 # Provider/credit/cap interruptions retain progress; the next schedule resumes it.
+

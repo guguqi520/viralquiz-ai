@@ -943,9 +943,11 @@ class DailyPipeline:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("run", "status", "select-day", "materialize", "verify-deployment"))
+    parser.add_argument("command", choices=("run", "status", "select-day", "materialize", "verify-deployment", "materialize-days", "verify-days"))
     parser.add_argument("--day", default=None)
     parser.add_argument("--root", type=Path, default=ROOT)
+    parser.add_argument("--days", default="")
+    parser.add_argument("--split-recovery", action="store_true")
     parser.add_argument("--max-seconds", type=int, default=2100)
     parser.add_argument("--require-complete", action="store_true")
     parser.add_argument("--require-published", action="store_true")
@@ -966,6 +968,7 @@ def main():
         # longer window rather than silently ignore pending materialization.
         work_day, work = selected_day, resumed
         generate_today = False
+        recovery_days = []
         if readiness["ready"]:
             work_day = day
             work = resumed if selected_day == day else gateway.call("status", {"day": day})
@@ -992,13 +995,18 @@ def main():
                     if type(published.get("free")) is not int or not 0 <= published["free"] <= accepted["free"]:
                         raise PipelinePaused("invalid_publication_status")
                     if accepted["free"] > published["free"]:
-                        work_day, work = old_day, old
-                        break
+                        if args.split_recovery:
+                            recovery_days.append(old_day)
+                        else:
+                            work_day, work = old_day, old
+                            break
                 generate_today = work_day == day
                 if cutoff and datetime.now(timezone.utc) >= datetime.fromisoformat(cutoff.replace("Z", "+00:00")):
                     generate_today = False
         result = {"day": work_day, "complete": work.get("complete") is True,
                   "generate_today": generate_today, **readiness}
+        if args.split_recovery:
+            result["recovery_days"] = recovery_days
     elif args.command == "status":
         result = gateway.call("status", {"day": day})
     elif args.command == "run":
@@ -1011,30 +1019,85 @@ def main():
             result = {"day": day, "accepted": status_counts(state),
                       "complete": state.get("complete") is True, "new_api_calls": 0, **readiness}
     else:
-        from daily_free_publication import materialize, verify_deployment
-        pending = gateway.call("pending_free", {"day": day})
-        rows = pending.get("questions", [])
-        if not rows:
-            result = {"day": day, "ready": False, "accepted": len(rows), "reason": "no_accepted_free_questions"}
-        elif args.command == "materialize":
-            if all(row.get("published_at") for row in rows):
-                result = {"day": day, "ready": False, "accepted": len(rows),
-                          "reason": "accepted_free_already_published"}
+        from daily_free_publication import materialize, verify_deployment, partition_free
+        multi = args.command in ("materialize-days", "verify-days")
+        days = list(dict.fromkeys(valid_day(value) for value in args.days.split(",") if value)) if multi else [day]
+        if len(days) > 41:
+            raise PipelinePaused("historical_publication_window_requires_review")
+        reports, ready_days = [], []
+        for selected_day in sorted(days):
+            pending = gateway.call("pending_free", {"day": selected_day})
+            rows = pending.get("questions")
+            if not isinstance(rows, list):
+                raise PipelinePaused("invalid_pending_free_response")
+            try:
+                eligible, held = partition_free(selected_day, rows)
+            except ValueError:
+                if args.command != "materialize-days":
+                    raise
+                # Preserve the affected date in the audit, but keep other
+                # dates progressing. The private acceptance is not changed.
+                reports.append({"day": selected_day, "accepted_total": len(rows),
+                                "eligible": 0, "held": 0, "ready": False,
+                                "reason": "publication_validation_blocked"})
+                continue
+            report = {"day": selected_day, "accepted_total": len(rows), "eligible": len(eligible),
+                      "held": sum(held.values()), "hold_reasons": held}
+            if args.command in ("materialize", "materialize-days"):
+                if not eligible or all(row.get("published_at") for row in eligible):
+                    report.update(ready=False, reason="no_unpublished_eligible_free_questions")
+                else:
+                    try:
+                        report.update(materialize(args.root, selected_day, eligible))
+                    except ValueError:
+                        # A deterministic historical publication gate must not
+                        # stop today's generation or repeat native failure mail.
+                        # No accepted rows are marked without live proof.
+                        if not multi:
+                            raise
+                        report.update(ready=False, reason="publication_validation_blocked")
+                    if report.get("ready"):
+                        ready_days.append(selected_day)
             else:
-                result = materialize(args.root, day, rows)
-        else:
-            receipt = verify_deployment(args.root, day, rows)
-            result = gateway.call("mark_free_published", {"day": day,
-                "question_ids": [row["id"] for row in rows], "release_ref": receipt["commit"]})
+                if not eligible:
+                    report.update(ok=False, reason="no_eligible_free_questions")
+                else:
+                    try:
+                        receipt = verify_deployment(args.root, selected_day, eligible)
+                    except ValueError:
+                        if not multi:
+                            raise
+                        report.update(ok=False, reason="deployment_proof_failed")
+                    else:
+                        marked = gateway.call("mark_free_published", {"day": selected_day,
+                            "question_ids": [row["id"] for row in eligible], "release_ref": receipt["commit"]})
+                        report.update(receipt, **marked)
+                        if marked.get("ok") is not True or marked.get("marked_published") != len(eligible):
+                            report.update(ok=False, reason="publication_receipt_count_mismatch")
+            reports.append(report)
+        result = {"days": reports, "ready": bool(ready_days), "ready_days": ready_days} if multi else reports[0]
+        if multi:
+            summary = os.environ.get("GITHUB_STEP_SUMMARY")
+            if summary:
+                with open(summary, "a", encoding="utf-8") as handle:
+                    handle.write("### Free publication audit (not a claim of deployment)\n")
+                    for report in reports:
+                        if report["held"] or report.get("reason") == "publication_validation_blocked":
+                            handle.write(f'- {report["day"]}: {report["accepted_total"]} accepted, '
+                                         f'{report["eligible"]} eligible, {report["held"]} held; '
+                                         f'{report.get("reason", "retained for review")}. '
+                                         'Unpublished records remain private.\n')
     # Workflow logs are public; keep private budget configuration inside the
     # gateway response while preserving the original result for control flow.
     output_result = ({key: value for key, value in result.items() if key != "budget"}
                      if args.command == "status" else result)
     print(json.dumps(output_result, sort_keys=True), flush=True)
     output = os.environ.get("GITHUB_OUTPUT")
-    if output and args.command == "materialize":
+    if output and args.command in ("materialize", "materialize-days"):
         with open(output, "a", encoding="utf-8") as handle:
             handle.write("ready=" + ("true" if result.get("ready") else "false") + "\n")
+            if args.command == "materialize-days":
+                handle.write("ready_days=" + ",".join(result["ready_days"]) + "\n")
     if output and args.command == "select-day":
         with open(output, "a", encoding="utf-8") as handle:
             handle.write("day=" + valid_day(result["day"]) + "\n")
@@ -1042,6 +1105,10 @@ def main():
             handle.write("ready=" + ("true" if result["ready"] else "false") + "\n")
             handle.write("waiting=" + ("true" if result["waiting"] else "false") + "\n")
             handle.write("generate_today=" + ("true" if result["generate_today"] else "false") + "\n")
+            if args.split_recovery:
+                handle.write("recovery_days=" + ",".join(result["recovery_days"]) + "\n")
+    if args.command == "verify-days" and any(not report.get("ok", False) for report in result["days"]):
+        raise SystemExit(1)
     if args.command == "verify-deployment" and not result.get("ok", False):
         raise SystemExit(1)
     if args.require_published:
@@ -1059,3 +1126,4 @@ if __name__ == "__main__":
     except PipelinePaused as exc:
         print(json.dumps({"complete": False, "reason": str(exc)}), flush=True)
         raise SystemExit(1) from None
+

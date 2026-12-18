@@ -7,18 +7,74 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 import hashlib
+from collections import Counter
 import json
 from pathlib import Path
 import re
 import tempfile
 import urllib.request
 
-from daily_question_quality import validate_candidate
+from daily_question_quality import QualityError, validate_candidate
 from general_daily_publication import validate_general_publication
 from public_free_routing import PUBLIC_CATEGORIES, ROUTING_POLICY, public_category
 
 ARCHIVE_DIR = "free-daily-archive"
 POLICY = "ai_independent_review_v1"
+
+
+# The 2026-12-16 accepted Free batch was re-solved/editorially checked after
+# the publisher incident. Immutable review snapshots with ambiguous answers or
+# mistranslated choices stay private and unmarked, rather than being rewritten.
+# Hashes, not unpublished question text or review bodies, identify these holds.
+REVIEW_HOLDS_20261216 = {
+    "0c05f4db8eef91a617d118e7e284a36879675fff0311672276a35732fb3e0747": "literal_word_translation",
+    "e683065e81aaab05275cf503c7ed1e4c54943574290f4ff6c78d17d6ba292a41": "contradictory_grid_rule",
+    "43f2b79ef2689c3a767055a4205e34cf7707d66c1f25af22e42d3e631436d50d": "unbounded_integer_domain",
+    "a2ea20808a81151c6aba4b1fb88f923c8560db5a269ee7e18efb803b3f61b837": "literal_word_translation",
+    "842e74a3012e2ccc0ee95eb67ec8cd9698b4c1bde196b6b86fc434891b83a344": "numeric_translation",
+    "ef1ae79dd529b50c39e142338ba82cf97b5b0fe7fd6ecfc21f827d7ad6e74867": "nonunique_score_solution",
+    "d1ebb07495b583e194f486531c4587a4a5f4d5ae632f213f147588bd93873f00": "numeric_translation",
+    "548c63953d98bd60a8122b70bd4d842c5747ec0ad21e34fc48e8e2d7186741f5": "multiple_valid_options",
+    "de138edaecd93eff23a717c60ba5319251ea6b129d00a12e9b7f548044ed477b": "literal_word_translation",
+    "989fd7db44175c39d9cf434d3f7be719b28f57bf8eb494218ee57eb56cc4c8e5": "incorrect_word_meaning",
+    "8e03a8f3616c361516a112fc280fd3efb1da6fee5f83b7a25cf30b5bc8867e9d": "literal_word_translation",
+    "7a2172256783311b293a5465861301b093fc5705118b0c41cb17b32dc4bd8b45": "symbol_translation",
+    "ae688bc7024686a1feeb532ea7c909650c9e9ecd41830021c6434925d8d4c620": "symbol_translation",
+    "5c4592171b5e85e0d723c0ea2bada7e50c842fa4812183d42b0c961003d00420": "question_option_mismatch",
+    "59c6243c687c899d4d95728f8cc5e9bbe0404d0cf11017b40dd457d49b0bb291": "ambiguous_sign",
+    "a347922a820eb04391696f033edc38a4c77cee3e4b5ecefd03d50346ffb9616a": "literal_word_translation",
+}
+
+
+def partition_free(day: str, accepted: list) -> tuple[list, dict]:
+    """Retain exact reviewed snapshots; quarantine only unpublished invalid rows.
+
+    A previously published row must never be silently removed from an archive.
+    A genuine duplicate or malformed acceptance identity is an integrity error.
+    """
+    eligible, held, seen = [], Counter(), set()
+    for item in accepted:
+        if not isinstance(item, dict) or not isinstance(item.get("id"), str):
+            raise ValueError("Missing private acceptance record")
+        candidate = item.get("question")
+        if not isinstance(candidate, dict) or candidate.get("id") != item["id"] or item["id"] in seen:
+            raise ValueError("Free acceptance identifiers do not match")
+        if candidate.get("tier") != "free":
+            raise ValueError("Non-free acceptance in Free publication")
+        seen.add(item["id"])
+        reason = REVIEW_HOLDS_20261216.get(digest(candidate)) if day == "2026-12-16" else None
+        if not reason:
+            try:
+                validate_candidate(candidate, "free")
+            except QualityError as error:
+                reason = error.code
+        if reason:
+            if item.get("published_at"):
+                raise ValueError("Existing published Free content requires manual review")
+            held[reason] += 1
+        else:
+            eligible.append(item)
+    return eligible, dict(sorted(held.items()))
 
 
 def encoded(value):
@@ -238,3 +294,4 @@ def verify_deployment(root: Path, day: str, accepted: list, fetcher=fetch) -> di
         raise ValueError("Not all accepted Free questions are deployed" if len(accepted) != 50 else
                          "Not all fifty accepted Free questions are deployed")
     return {"day": day, "verified_free_questions": len(accepted), "commit": commit}
+

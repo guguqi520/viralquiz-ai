@@ -357,3 +357,24 @@ class QuotaTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class LiteralOptionIncidentTests(unittest.TestCase):
+    def test_numeric_values_must_match_across_languages(self):
+        row = candidate()
+        row["options"][0] = ["10","11"]
+        row["options"][1] = ["11","10"]
+        with self.assertRaisesRegex(quality.QualityError,"numeric_option_token_mismatch"):
+            quality.validate_candidate(row)
+        row["options"] = [["10","１０"],["11","11"],["12","12"],["13","13"]]
+        self.assertEqual(quality.validate_candidate(row)["correct"],2)
+
+    def test_alphabet_order_translation_must_preserve_word(self):
+        row = spelling_candidate()
+        row["question"] = ["Which quoted English word has its letters in strict alphabetical order?",
+                           "哪个引号内的英文单词字母严格按字母表顺序排列？"]
+        row["options"] = [[x,x] for x in ("begin","brisk","climb","drift")]
+        quality.validate_candidate(row)
+        row["options"][0][1] = "close"
+        with self.assertRaisesRegex(quality.QualityError,"letter_option_token_mismatch"):
+            quality.validate_candidate(row)
