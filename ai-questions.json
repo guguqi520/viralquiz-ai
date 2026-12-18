@@ -122,7 +122,57 @@
     "ai",
     "ai",
     "ai",
-    "ai"
+    "ai",
+    "ai",
+    "ai",
+    "trivia",
+    "featured",
+    "featured",
+    "visual",
+    "trivia",
+    "ai",
+    "ai",
+    "featured",
+    "featured",
+    "ai",
+    "trivia",
+    "ai",
+    "ai",
+    "visual",
+    "ai",
+    "featured",
+    "ai",
+    "featured",
+    "featured",
+    "featured",
+    "featured",
+    "ai",
+    "ai",
+    "featured",
+    "featured",
+    "visual",
+    "ai",
+    "ai",
+    "trivia",
+    "ai",
+    "featured",
+    "featured",
+    "ai",
+    "trivia",
+    "ai",
+    "featured",
+    "visual",
+    "ai",
+    "ai",
+    "visual",
+    "featured",
+    "trivia",
+    "visual",
+    "featured",
+    "featured",
+    "featured",
+    "featured",
+    "featured"
   ],
   "questions": [
     [
@@ -1477,6 +1527,556 @@
         "19|19"
       ],
       2
+    ],
+    [
+      "A box has red and blue marbles. There are 4 more red marbles than blue marbles. If 5 red and 3 blue are removed, the remaining marbles are in the ratio 3:2. How many marbles were there at first?",
+      "一个盒子里有红球和蓝球。红球比蓝球多 4 个。拿走 5 个红球和 3 个蓝球后，剩下的红球和蓝球之比是 3:2。起初一共有多少个球？",
+      [
+        "16|16",
+        "20|20",
+        "18|18",
+        "22|22"
+      ],
+      2
+    ],
+    [
+      "Use the digits 1, 2, and 3 exactly once to make a 3-digit number. It must be even and greater than 300. Which number works?",
+      "用数字 1、2、3 各一次组成一个三位数。它必须是偶数且大于 300。哪个成立？",
+      [
+        "312|312",
+        "132|132",
+        "321|321",
+        "231|231"
+      ],
+      0
+    ],
+    [
+      "Three sealed blocks have the same volume and float in fresh water. Their masses are 120 g, 80 g, and 100 g. Which one floats highest?",
+      "三个密封方块体积相同，并且都能漂浮在淡水里。它们的质量分别是 120 克、80 克和 100 克。哪个浮得最高？",
+      [
+        "120 g|120 g",
+        "80 g|80 g",
+        "150 g|150 g",
+        "100 g|100 g"
+      ],
+      1
+    ],
+    [
+      "Rule: move every letter one step forward in the alphabet, then reverse the result. Which option is the encoded form of \"mop\"?",
+      "规则：把每个字母在字母表中向后移一位，再把结果倒序。下面哪个选项是 \"mop\" 的编码？",
+      [
+        "qnp|qnp",
+        "qpn|qpn",
+        "ppq|ppq",
+        "qpo|qpo"
+      ],
+      1
+    ],
+    [
+      "Use A=1, B=2, ..., Z=26. Which quoted English token has letters whose values add to 24?",
+      "按 A=1、B=2、……、Z=26 计数。哪个带引号的英文词各字母数值相加等于24？",
+      [
+        "CAT|CAT",
+        "DOG|DOG",
+        "BEE|BEE",
+        "MAP|MAP"
+      ],
+      0
+    ],
+    [
+      "Rule: in each next row, the left symbol advances one step in this cycle: ○, ◔, ●, ○. The right symbol alternates: ▲, △, ▲, △. What is row 4?",
+      "规则：每一行中，左边符号按这个循环前进一格：○、◔、●、○。右边符号交替变化：▲、△、▲、△。第4行是什么？",
+      [
+        "○ △|○ △",
+        "◔ ▲|◔ ▲",
+        "● △|● △",
+        "○ ▲|○ ▲"
+      ],
+      0
+    ],
+    [
+      "Three sealed blocks have the same volume and are placed in fresh water. Their masses are 80 g, 100 g, and 120 g. Which one floats highest?",
+      "三个密封方块体积相同，放在淡水中。它们的质量分别是 80 克、100 克和 120 克。哪个浮得最高？",
+      [
+        "80 g|80 克",
+        "100 g|100 克",
+        "120 g|120 克",
+        "They all float the same height|它们浮得一样高"
+      ],
+      0
+    ],
+    [
+      "A number from 10 to 40 leaves remainders 2, 3, and 1 when divided by 3, 4, and 5. What is it?",
+      "一个 10 到 40 的整数，分别除以 3、4、5 时余数是 2、3、1。它是多少？",
+      [
+        "11|11",
+        "17|17",
+        "23|23",
+        "29|29"
+      ],
+      0
+    ],
+    [
+      "A number satisfies 2n + 5 = 3n - 4. What is n?",
+      "一个数满足 2n + 5 = 3n - 4。n 是多少？",
+      [
+        "7|7",
+        "8|8",
+        "10|10",
+        "9|9"
+      ],
+      3
+    ],
+    [
+      "Rule: swap the first and third letters, keeping the middle letter fixed. Which option is the result for \"top\"?",
+      "规则：交换第一个和第三个字母，中间字母保持不变。\"top\" 的结果是哪一个？",
+      [
+        "pot|pot",
+        "top|top",
+        "opt|opt",
+        "pto|pto"
+      ],
+      0
+    ],
+    [
+      "Choose the token that contains exactly one pair of identical adjacent letters.",
+      "选出这个词元：它恰好包含一组相邻且相同的字母。",
+      [
+        "coffee|coffee",
+        "better|better",
+        "balloon|balloon",
+        "storm|storm"
+      ],
+      1
+    ],
+    [
+      "A jar has red marbles and blue marbles. The red count is 3 times the blue count. If 5 red marbles are removed, the remaining red count is 7 more than the blue count. How many red marbles were there at first?",
+      "罐子里有红球和蓝球。红球数是蓝球数的 3 倍。若拿走 5 个红球后，剩下的红球数比蓝球数多 7。起初有多少个红球？",
+      [
+        "12|12",
+        "15|15",
+        "18|18",
+        "21|21"
+      ],
+      2
+    ],
+    [
+      "Assume the cube is sealed, uniform, and still floating. In freshwater it has 1/4 of its volume above the surface. In another liquid with density 1.2 times freshwater, what fraction of the cube is above the surface?",
+      "假设这个立方体是密封且均匀的，并且仍然漂浮着。在淡水中，它有 1/4 的体积露出水面。若把它放入密度是淡水 1.2 倍的另一种液体中，露出水面的体积分数是多少？",
+      [
+        "1/2|1/2",
+        "3/8|3/8",
+        "1/4|1/4",
+        "5/8|5/8"
+      ],
+      1
+    ],
+    [
+      "A two-digit number has digits that add to 10. Reversing the digits makes the number 18 larger. What is the number?",
+      "一个两位数的两位数字之和是 10。把数字倒过来后，这个数会大 18。这个数是多少？",
+      [
+        "28|28",
+        "46|46",
+        "64|64",
+        "82|82"
+      ],
+      1
+    ],
+    [
+      "A two-digit number has digits that add to 10. Reversing its digits makes the number 18 smaller. What is the number?",
+      "一个两位数的两个数字之和是10。把数字倒过来后，得到的数比原数小18。这个数是多少？",
+      [
+        "46|46",
+        "55|55",
+        "64|64",
+        "73|73"
+      ],
+      2
+    ],
+    [
+      "Rule: hollow shapes move one step forward in the cycle ○, □, △, ○. Solid shapes move one step backward in that same cycle. What does ▲ become?",
+      "规则：空心图形沿循环 ○, □, △, ○ 向前走一步；实心图形沿同一循环向后走一步。▲ 变成什么？",
+      [
+        "○|○",
+        "□|□",
+        "△|△",
+        "▲|▲"
+      ],
+      1
+    ],
+    [
+      "A box has red and green balls. In total there are 11. If the red count were 2 more and the green count were 1 less, the counts would be equal. How many red balls are there?",
+      "盒子里有红球和绿球，共 11 个。如果红球再多 2 个、绿球再少 1 个，两种球的数量就会相等。红球有几个？",
+      [
+        "4|4",
+        "3|3",
+        "5|5",
+        "6|6"
+      ],
+      0
+    ],
+    [
+      "Use only the letters in odd positions, keeping their order. Which option comes from \"planet\"?",
+      "只保留奇数位置上的字母，并保持原顺序。下面哪个选项来自 \"planet\"？",
+      [
+        "pae|pae",
+        "pna|pna",
+        "ple|ple",
+        "pat|pat"
+      ],
+      0
+    ],
+    [
+      "There are 7-dollar tickets and 11-dollar tickets. Altogether there are 9 tickets worth 83 dollars. How many 11-dollar tickets are there?",
+      "有7美元票和11美元票，共9张，总价83美元。11美元票有几张？",
+      [
+        "3|3",
+        "4|4",
+        "6|6",
+        "5|5"
+      ],
+      3
+    ],
+    [
+      "Using A1Z26, which quoted token has a letter sum of 24?",
+      "按 A1Z26 规则，哪个带引号的英文词三个字母的数值和是 24？",
+      [
+        "ACE|ACE",
+        "BDF|BDF",
+        "GHI|GHI",
+        "JKL|JKL"
+      ],
+      2
+    ],
+    [
+      "In this puzzle, count only A E I O U as vowels. Which quoted English token has its vowels in alphabetical order from left to right?",
+      "在这个题里，只把 A E I O U 算作元音。哪个带引号的英文 token 的元音从左到右按字母顺序排列？",
+      [
+        "abstemiously|abstemiously",
+        "sequoia|sequoia",
+        "education|education",
+        "question|question"
+      ],
+      0
+    ],
+    [
+      "Pick the 3-letter token whose letter positions are equally spaced by 2 and whose first letter is a vowel.",
+      "选择那个 3 个字母的 token：字母序号等差间隔为 2，并且第一个字母是元音。",
+      [
+        "BDF|BDF",
+        "ACE|ACE",
+        "CEG|CEG",
+        "DHL|DHL"
+      ],
+      1
+    ],
+    [
+      "Use the English token only. Give a=1, b=2, ... z=26. Which token has a letter sum of 29?",
+      "只看英文 token。规定 a=1, b=2, ... z=26。哪个 token 的字母和等于 29？",
+      [
+        "aew|aew",
+        "bdy|bdy",
+        "cdx|cdx",
+        "adz|adz"
+      ],
+      0
+    ],
+    [
+      "Find the integer between 10 and 40 that leaves remainder 1 when divided by 2, remainder 2 when divided by 3, and remainder 3 when divided by 5.",
+      "找出10到40之间的整数：除以2余1，除以3余2，除以5余3。",
+      [
+        "14|14",
+        "23|23",
+        "29|29",
+        "38|38"
+      ],
+      1
+    ],
+    [
+      "A 3-digit number uses three different digits from 1 to 9. The hundreds digit is 2 more than the tens digit, the ones digit is 1 less than the tens digit, and the digits sum to 13. What number is it?",
+      "一个三位数由 1 到 9 中的三个不同数字组成。百位比十位大 2，个位比十位小 1，而且三位数字之和是 13。这个数是多少？",
+      [
+        "643|643",
+        "634|634",
+        "436|436",
+        "734|734"
+      ],
+      0
+    ],
+    [
+      "Choose the token that is the same when read left to right or right to left.",
+      "选择正着读和倒着读都一样的 token。",
+      [
+        "ROBOT|ROBOT",
+        "CIDER|CIDER",
+        "RADAR|RADAR",
+        "PLANE|PLANE"
+      ],
+      2
+    ],
+    [
+      "Choose the token whose vowels go in strict alphabetical order from left to right.",
+      "选出这个词元：它的元音从左到右严格按字母顺序排列。",
+      [
+        "audio|audio",
+        "facet|facet",
+        "piano|piano",
+        "queue|queue"
+      ],
+      1
+    ],
+    [
+      "Watch the symbols: ▲ ● ■, then ● ■ ▲, then ■ ▲ ●. What comes next?",
+      "观察符号：▲ ● ■，然后 ● ■ ▲，再到 ■ ▲ ●。下一项是什么？",
+      [
+        "▲ ● ■|▲ ● ■",
+        "● ▲ ■|● ▲ ■",
+        "■ ● ▲|■ ● ▲",
+        "● ■ ▲|● ■ ▲"
+      ],
+      0
+    ],
+    [
+      "A rectangle has positive integer sides. Its perimeter is 34, and its area is a multiple of 15 but less than 50. What is the area?",
+      "一个长方形的边长是正整数。它的周长是 34，面积是 15 的倍数且小于 50。面积是多少？",
+      [
+        "16|16",
+        "30|30",
+        "42|42",
+        "60|60"
+      ],
+      1
+    ],
+    [
+      "A bag has 7-point tokens and 9-point tokens. There are 8 tokens total and 66 points total. How many 9-point tokens are there?",
+      "一个袋子里有7分和9分筹码，共8枚，总分66分。9分筹码有几枚？",
+      [
+        "4|4",
+        "3|3",
+        "5|5",
+        "6|6"
+      ],
+      2
+    ],
+    [
+      "At constant pressure, a gas volume is proportional to its temperature in kelvin. A gas is 2 L at 250 K. It is heated to 375 K, then compressed to half that volume. What is the final volume?",
+      "在压强不变时，气体体积与开尔文温度成正比。某气体在250 K时体积是2 L，先加热到375 K，再把体积压缩到一半。最终体积是多少？",
+      [
+        "1.0 L|1.0 L",
+        "1.5 L|1.5 L",
+        "2.0 L|2.0 L",
+        "3.0 L|3.0 L"
+      ],
+      1
+    ],
+    [
+      "A bag has only 2-cent and 5-cent coins. There are 11 coins total worth 34 cents. How many 5-cent coins are there?",
+      "一个袋子里只有2分和5分硬币。一共11枚，合计34分。5分硬币有多少枚？",
+      [
+        "2|2",
+        "3|3",
+        "4|4",
+        "5|5"
+      ],
+      2
+    ],
+    [
+      "Rule: shift every letter in the quoted English token forward by 1 in the alphabet, with Z wrapping to A. Which option becomes BEE?",
+      "规则：把引号中的英文词每个字母都在字母表中前移1位，Z循环到A。哪个选项会变成 BEE？",
+      [
+        "ADD|ADD",
+        "ACE|ACE",
+        "BAD|BAD",
+        "ADF|ADF"
+      ],
+      0
+    ],
+    [
+      "Apply the rule: shift each letter forward by 1 in the alphabet, with Z wrapping to A. Which token becomes DPEF?",
+      "按规则操作：每个字母在字母表中前移 1 位，Z 回到 A。哪个带引号的英文词会变成 DPEF？",
+      [
+        "CODE|CODE",
+        "BARN|BARN",
+        "FISH|FISH",
+        "MATH|MATH"
+      ],
+      0
+    ],
+    [
+      "There are 6-point tokens and 9-point tokens. In all, there are 13 tokens worth 99 points. How many 9-point tokens are there?",
+      "有 6 分代币和 9 分代币。总共有 13 个代币，合计 99 分。9 分代币有几个？",
+      [
+        "5|5",
+        "6|6",
+        "7|7",
+        "8|8"
+      ],
+      2
+    ],
+    [
+      "Two blocks A and B have the same volume and are fully submerged in water. A weighs 7 N in air and 4 N in water. B weighs 6 N in air and 3 N in water. Which block has greater density?",
+      "两个物块 A 和 B 体积相同，并且都完全浸没在水中。A 在空气中重 7 N，在水中重 4 N。B 在空气中重 6 N，在水中重 3 N。哪个物块的密度更大？",
+      [
+        "A has the greater density|A 的密度更大",
+        "B has the greater density|B 的密度更大",
+        "They have equal density|它们密度相同",
+        "There is not enough information|信息不足，无法判断"
+      ],
+      0
+    ],
+    [
+      "Five robots stand at 0, 2, 3, 8, and 11 on a line. They all walk straight to one meeting point. Where should they meet to minimize total distance?",
+      "五个机器人站在同一直线上的 0、2、3、8、11 处。它们都直接走到同一个会合点。会合点选哪里才能让总路程最短？",
+      [
+        "2|2",
+        "3|3",
+        "4|4",
+        "8|8"
+      ],
+      1
+    ],
+    [
+      "Rule: shift each letter of the quoted English token forward by 2, wrapping z to a. Which option is the result of 'sun'?",
+      "规则：把引号中的英文 token 的每个字母都向后移 2 位，z 循环回 a。'sun' 变成哪一项？",
+      [
+        "tvm|tvm",
+        "uwp|uwp",
+        "uwo|uwo",
+        "vwp|vwp"
+      ],
+      1
+    ],
+    [
+      "Follow the visible rule: △ → □ → ⬟ → ? Which shape should replace the question mark?",
+      "按可见规则继续：△ → □ → ⬟ → ? 问号处应换成哪个图形？",
+      [
+        "△|△",
+        "□|□",
+        "⬟|⬟",
+        "⬢|⬢"
+      ],
+      3
+    ],
+    [
+      "A bag has only 5-point and 8-point tokens. There are 7 tokens in all and 47 points in all. How many 8-point tokens are there?",
+      "一个袋子里只有5分和8分筹码。共7枚，总分47分。8分筹码有几枚？",
+      [
+        "3|3",
+        "4|4",
+        "5|5",
+        "6|6"
+      ],
+      1
+    ],
+    [
+      "A 5 by 5 grid has how many unit squares on its outer border?",
+      "一个 5 行 5 列的方格阵列，外边框上一共有多少个最小单位正方形？",
+      [
+        "16|16",
+        "18|18",
+        "20|20",
+        "24|24"
+      ],
+      0
+    ],
+    [
+      "Read the visible pattern: ▲ ○ ■, then ○ ■ ◆, then ■ ◆ ▲. Following the same left-shift rule, what comes next?",
+      "观察这个可见图形规律：▲ ○ ■，然后 ○ ■ ◆，再到 ■ ◆ ▲。按同样的左移规则，下一项是什么？",
+      [
+        "◆ ▲ ○|◆ ▲ ○",
+        "▲ ◆ ○|▲ ◆ ○",
+        "○ ◆ ▲|○ ◆ ▲",
+        "◆ ○ ▲|◆ ○ ▲"
+      ],
+      0
+    ],
+    [
+      "For the quoted English token PLANE, first swap the first and last letters, then delete every vowel. What remains?",
+      "对英文引号词 PLANE，先交换首字母和尾字母，再删除所有元音字母。剩下什么？",
+      [
+        "LNP|LNP",
+        "LPN|LPN",
+        "NLP|NLP",
+        "PNL|PNL"
+      ],
+      0
+    ],
+    [
+      "Two equal-mass samples A and B absorb the same heat, with no losses. A's specific heat is twice B's. Which sample has the larger temperature increase?",
+      "两个质量相同的样品 A 和 B 吸收相同热量，且没有热损失。A 的比热容是 B 的 2 倍。哪个样品的温度升高更大？",
+      [
+        "A rises more|A 升温更大",
+        "B rises more|B 升温更大",
+        "They rise equally|两者升温相同",
+        "It cannot be determined|无法判断"
+      ],
+      1
+    ],
+    [
+      "Start with this visible chain: ○ → △ → ○. Rule: swap every ○ with △ and every △ with ○, keeping the order. Which option is the result?",
+      "从这个可见符号链开始：○ → △ → ○。规则：把每个 ○ 和 △ 互换，顺序保持不变。哪个选项是结果？",
+      [
+        "○ → △ → ○|○ → △ → ○",
+        "△ → ○ → △|△ → ○ → △",
+        "○ → ○ → △|○ → ○ → △",
+        "△ → △ → ○|△ → △ → ○"
+      ],
+      1
+    ],
+    [
+      "Which quoted token mirrors to DOG under the alphabet mirror rule?",
+      "按字母镜像规则，哪个带引号的英文词会变成 DOG？",
+      [
+        "WLV|WLV",
+        "WLT|WLT",
+        "VOT|VOT",
+        "DOG|DOG"
+      ],
+      1
+    ],
+    [
+      "Rule: delete the second letter, then reverse the remaining letters. What does 'planet' become?",
+      "规则：先删去第二个字母，再把剩下的字母倒序。'planet' 变成什么？",
+      [
+        "tenap|tenap",
+        "teanp|teanp",
+        "tneap|tneap",
+        "tenpa|tenpa"
+      ],
+      0
+    ],
+    [
+      "Use A=1, B=2, ..., Z=26. Which option has letter values that add to 24?",
+      "用 A=1，B=2，……，Z=26。哪个选项的字母数值之和等于 24？",
+      [
+        "ace|ace",
+        "cat|cat",
+        "bird|bird",
+        "moon|moon"
+      ],
+      1
+    ],
+    [
+      "Rule: delete the first and last letters of the quoted English token, then reverse the remaining letters. What does 'bridge' become?",
+      "规则：先删去引号中的英文 token 的首尾字母，再把剩下的字母倒序。'bridge' 变成什么？",
+      [
+        "gird|gird",
+        "grid|grid",
+        "gdir|gdir",
+        "dirg|dirg"
+      ],
+      2
+    ],
+    [
+      "Shift every letter in the quoted token forward by one alphabet step. Which token becomes DOG?",
+      "把带引号的词每个字母都向后移一个字母。哪个词会变成 DOG？",
+      [
+        "BME|BME",
+        "CNF|CNF",
+        "DNG|DNG",
+        "COP|COP"
+      ],
+      1
     ]
   ],
   "routing_policy": "content-category-v1",

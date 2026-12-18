@@ -1,85 +1,85 @@
 {
-  "date": "2026-12-16",
+  "date": "2026-12-19",
   "general": [
     [
-      "A 12 V battery powers a 3 ohm resistor in series with two 6 ohm resistors in parallel. What current does the battery deliver?",
-      "一个 12 伏电池串联一个 3 欧电阻，再串联两个 6 欧电阻的并联部分。电池输出的电流是多少？",
+      "A box has red and blue marbles. There are 4 more red marbles than blue marbles. If 5 red and 3 blue are removed, the remaining marbles are in the ratio 3:2. How many marbles were there at first?",
+      "一个盒子里有红球和蓝球。红球比蓝球多 4 个。拿走 5 个红球和 3 个蓝球后，剩下的红球和蓝球之比是 3:2。起初一共有多少个球？",
       [
-        "1 A|1 安",
-        "2 A|2 安",
-        "3 A|3 安",
-        "4 A|4 安"
+        "16|16",
+        "20|20",
+        "18|18",
+        "22|22"
+      ],
+      2
+    ],
+    [
+      "Three sealed blocks have the same volume and float in fresh water. Their masses are 120 g, 80 g, and 100 g. Which one floats highest?",
+      "三个密封方块体积相同，并且都能漂浮在淡水里。它们的质量分别是 120 克、80 克和 100 克。哪个浮得最高？",
+      [
+        "120 g|120 g",
+        "80 g|80 g",
+        "150 g|150 g",
+        "100 g|100 g"
       ],
       1
     ],
     [
-      "A shop halves a price and then adds 8. The result is the same as subtracting 22 from the original price. What was the original price?",
-      "商店把一个价格减半后再加 8，结果正好等于原价减去 22。原价是多少？",
+      "Rule: move every letter one step forward in the alphabet, then reverse the result. Which option is the encoded form of \"mop\"?",
+      "规则：把每个字母在字母表中向后移一位，再把结果倒序。下面哪个选项是 \"mop\" 的编码？",
       [
-        "60|60",
-        "44|44",
-        "52|52",
-        "64|64"
+        "qnp|qnp",
+        "qpn|qpn",
+        "ppq|ppq",
+        "qpo|qpo"
+      ],
+      1
+    ],
+    [
+      "Rule: in each next row, the left symbol advances one step in this cycle: ○, ◔, ●, ○. The right symbol alternates: ▲, △, ▲, △. What is row 4?",
+      "规则：每一行中，左边符号按这个循环前进一格：○、◔、●、○。右边符号交替变化：▲、△、▲、△。第4行是什么？",
+      [
+        "○ △|○ △",
+        "◔ ▲|◔ ▲",
+        "● △|● △",
+        "○ ▲|○ ▲"
       ],
       0
     ],
     [
-      "Choose the English word whose plural is formed by changing y to ies.",
-      "选出英文复数通过把 y 改成 ies 来构成的单词。",
+      "Use the digits 1, 2, and 3 exactly once to make a 3-digit number. It must be even and greater than 300. Which number works?",
+      "用数字 1、2、3 各一次组成一个三位数。它必须是偶数且大于 300。哪个成立？",
       [
-        "baby|baby",
-        "toy|toy",
-        "leaf|leaf",
-        "car|car"
+        "312|312",
+        "132|132",
+        "321|321",
+        "231|231"
       ],
       0
-    ],
-    [
-      "Watch the symbol wheel: ★ ○ ■, then ○ ■ ▲, then ■ ▲ ★. What comes next?",
-      "看这个符号轮：★ ○ ■，然后 ○ ■ ▲，再到 ■ ▲ ★。下一项是什么？",
-      [
-        "★ ○ ■|★ ○ ■",
-        "○ ★ ▲|○ ★ ▲",
-        "■ ○ ▲|■ ○ ▲",
-        "▲ ★ ○|▲ ★ ○"
-      ],
-      3
-    ],
-    [
-      "Same gas, same temperature. Pressure depends on amount of gas divided by volume. Which container has the highest pressure: A 1 g in 1 L, B 2 g in 2 L, C 3 g in 2 L, or D 2 g in 3 L?",
-      "同一种气体、同一温度下，压强取决于气体的量除以体积。A 为 1 克装在 1 升，B 为 2 克装在 2 升，C 为 3 克装在 2 升，D 为 2 克装在 3 升。哪一个压强最高？",
-      [
-        "A|A",
-        "B|B",
-        "C|C",
-        "D|D"
-      ],
-      2
     ]
   ],
   "general_explanations": [
     [
-      "The two 6 ohm resistors in parallel make 3 ohms, because equal resistors in parallel halve the resistance. That 3 ohm part is in series with the first 3 ohm resistor, so the total is 6 ohms. A 12 V battery across 6 ohms gives 2 A, so the battery current is 2 A. The other choices come from forgetting the parallel step or adding the resistors the wrong way.",
-      "两个 6 欧并联后等于 3 欧，因为相同电阻并联会减半。它再与前面的 3 欧串联，总电阻就是 6 欧。12 伏加在 6 欧上，电流是 2 安，所以电池电流是 2 安。其他选项通常是漏掉并联化简或把电阻加错了。"
+      "Let blue be b and red be r. The clue says r=b+4. After removing 5 red and 3 blue, the remaining counts satisfy r-5 : b-3 = 3:2, so 2(r-5)=3(b-3). Substituting gives 2(b+4-5)=3(b-3), hence 2b-2=3b-9 and b=7. Then r=11, so the total is 18. The other totals do not fit both the difference and the ratio.",
+      "设蓝球为 b，红球为 r。题目给出 r=b+4。拿走 5 个红球和 3 个蓝球后，剩余比为 r-5 : b-3 = 3:2，所以 2(r-5)=3(b-3)。代入得 2(b+4-5)=3(b-3)，即 2b-2=3b-9，解得 b=7，r=11，总数是 18。其他选项都不能同时满足差 4 和剩余比例。"
     ],
     [
-      "Let the original price be x. Halving it and adding 8 gives x/2+8, and this equals x-22. So x/2=30 and x=60. Checking: half of 60 is 30, and 30+8=38, while 60-22 is also 38.",
-      "设原价为 x。把它减半再加 8，得到 x/2+8，这等于 x-22。于是 x/2=30，所以 x=60。检验一下：60 的一半是 30，加 8 得 38，60-22 也等于 38。"
+      "All three blocks have the same size, so the one with the smallest mass has the lowest density. A floating object sits higher when it needs less buoyant force, which happens for the lightest block. Therefore option 1 floats highest. The heavier blocks must sink deeper to displace enough water.",
+      "三个方块体积相同，所以质量最小的那个密度最低。物体越轻，要获得平衡所需的浮力越小，因此会浮得更高。故选项 1 浮得最高。更重的方块必须沉得更深，才能排开足够多的水。"
     ],
     [
-      "Baby is the only option whose English plural is made by changing y to ies. Toy becomes toys, leaf becomes leaves, and car becomes cars, so those do not match the stated rule.",
-      "只有 baby 的英文复数是把 y 改成 ies。toy 变成 toys，leaf 变成 leaves，car 变成 cars，所以它们都不符合题目规则。"
+      "Apply the rule to \"mop\": shift each letter forward by one, so m,o,p become n,p,q, then reverse the result to get qpn. Only that option matches exactly; the others fail the shift or the reversal.",
+      "把 \"mop\" 按规则处理：每个字母向后移一位，得到 n,p,q，再倒序成 qpn。只有这一项完全符合；其余选项不是移位错了，就是顺序错了。"
     ],
     [
-      "Each group keeps the same three symbols, but one symbol is swapped for the next one in the repeating list. The visible sequence is ★ ○ ■, then ○ ■ ▲, then ■ ▲ ★. That shows the cycle ★ → ○ → ■ → ▲ → ★. The next group after ■ ▲ ★ must be ▲ ★ ○. Choice 4 is the only one with that exact visible order.",
-      "每组都保留三个符号，但会把其中一个替换成轮回列表中的下一个符号。题目可见顺序是 ★ ○ ■，然后是 ○ ■ ▲，再是 ■ ▲ ★。这说明循环是 ★ → ○ → ■ → ▲ → ★。因此在 ■ ▲ ★ 之后，下一组必须是 ▲ ★ ○。第4项是唯一符合这个顺序的。"
+      "The left symbol follows a 3-step cycle: ○, ◔, ●, then back to ○, so row 4 starts with ○. The right symbol alternates: ▲, △, ▲, △, so row 4 ends with △. Combining them gives ○ △. The other choices each break one of the two stated cycles.",
+      "左边符号按三步循环变化：○、◔、●，然后回到○，所以第4行左边是○。右边符号是交替变化：▲、△、▲、△，所以第4行右边是△。合起来就是○ △。其余选项都违背了其中一条规律。"
     ],
     [
-      "At the same temperature and for the same gas, pressure is proportional to the amount of gas divided by volume. Compare mass per liter: A is 1/1 = 1, B is 2/2 = 1, C is 3/2 = 1.5, and D is 2/3 about 0.67. So C must have the highest pressure. The equal ratios in A and B are a trap, because they are not above C.",
-      "在同温度、同种气体下，压强与气体的量除以体积成正比。比较每升质量：A 是 1/1=1，B 是 2/2=1，C 是 3/2=1.5，D 是 2/3 约 0.67。所以 C 的压强最高。A 和 B 的比值相等是陷阱，因为它们都没有 C 大。"
+      "The number must use 1, 2, and 3 exactly once, be even, be greater than 300, and be divisible by 3. Divisible by 3 is automatic because 1+2+3=6. To be even, the last digit must be 2. That leaves 3 in the hundreds place and 1 in the tens place, so 312 is the only fit. The other options fail either the last digit, the size condition, or the digit set.",
+      "这个数必须把 1、2、3 各用一次，且是偶数、大于 300、还能被 3 整除。由于 1+2+3=6，能被 3 整除是自然满足的。要成偶数，个位必须是 2。这样百位只能是 3，十位只能是 1，所以唯一答案是 312。其他选项不是个位不对，就是大小不符，或者数字重复。"
     ]
   ],
-  "publication_id": "2e55c2efa53a805fe5445c90",
+  "publication_id": "fe331705e5bcd6a4d883aa47",
   "review_policy": "ai_independent_review_v1",
   "schema_version": 2
 }

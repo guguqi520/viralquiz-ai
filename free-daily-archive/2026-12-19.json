@@ -1,0 +1,1060 @@
+{
+  "accepted_count": 50,
+  "audience": "free",
+  "date": "2026-12-19",
+  "review_policy": "ai_independent_review_v1",
+  "routing_policy": "content-category-v1",
+  "rows": [
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let blue be b and red be r. The clue says r=b+4. After removing 5 red and 3 blue, the remaining counts satisfy r-5 : b-3 = 3:2, so 2(r-5)=3(b-3). Substituting gives 2(b+4-5)=3(b-3), hence 2b-2=3b-9 and b=7. Then r=11, so the total is 18. The other totals do not fit both the difference and the ratio.",
+        "设蓝球为 b，红球为 r。题目给出 r=b+4。拿走 5 个红球和 3 个蓝球后，剩余比为 r-5 : b-3 = 3:2，所以 2(r-5)=3(b-3)。代入得 2(b+4-5)=3(b-3)，即 2b-2=3b-9，解得 b=7，r=11，总数是 18。其他选项都不能同时满足差 4 和剩余比例。"
+      ],
+      "id": "fq-auto-003b55ef08d145af53c0872728cc50e8",
+      "public_category": "ai",
+      "question": [
+        "A box has red and blue marbles. There are 4 more red marbles than blue marbles. If 5 red and 3 blue are removed, the remaining marbles are in the ratio 3:2. How many marbles were there at first?",
+        "一个盒子里有红球和蓝球。红球比蓝球多 4 个。拿走 5 个红球和 3 个蓝球后，剩下的红球和蓝球之比是 3:2。起初一共有多少个球？",
+        [
+          "16|16",
+          "20|20",
+          "18|18",
+          "22|22"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "The number must use 1, 2, and 3 exactly once, be even, be greater than 300, and be divisible by 3. Divisible by 3 is automatic because 1+2+3=6. To be even, the last digit must be 2. That leaves 3 in the hundreds place and 1 in the tens place, so 312 is the only fit. The other options fail either the last digit, the size condition, or the digit set.",
+        "这个数必须把 1、2、3 各用一次，且是偶数、大于 300、还能被 3 整除。由于 1+2+3=6，能被 3 整除是自然满足的。要成偶数，个位必须是 2。这样百位只能是 3，十位只能是 1，所以唯一答案是 312。其他选项不是个位不对，就是大小不符，或者数字重复。"
+      ],
+      "id": "fq-auto-0a157e4393eaed62bf52657d40c60bfd",
+      "public_category": "ai",
+      "question": [
+        "Use the digits 1, 2, and 3 exactly once to make a 3-digit number. It must be even and greater than 300. Which number works?",
+        "用数字 1、2、3 各一次组成一个三位数。它必须是偶数且大于 300。哪个成立？",
+        [
+          "312|312",
+          "132|132",
+          "321|321",
+          "231|231"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "All three blocks have the same size, so the one with the smallest mass has the lowest density. A floating object sits higher when it needs less buoyant force, which happens for the lightest block. Therefore option 1 floats highest. The heavier blocks must sink deeper to displace enough water.",
+        "三个方块体积相同，所以质量最小的那个密度最低。物体越轻，要获得平衡所需的浮力越小，因此会浮得更高。故选项 1 浮得最高。更重的方块必须沉得更深，才能排开足够多的水。"
+      ],
+      "id": "fq-auto-0aa1ee5df0679076c4f8db6200f189a5",
+      "public_category": "trivia",
+      "question": [
+        "Three sealed blocks have the same volume and float in fresh water. Their masses are 120 g, 80 g, and 100 g. Which one floats highest?",
+        "三个密封方块体积相同，并且都能漂浮在淡水里。它们的质量分别是 120 克、80 克和 100 克。哪个浮得最高？",
+        [
+          "120 g|120 g",
+          "80 g|80 g",
+          "150 g|150 g",
+          "100 g|100 g"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "Apply the rule to \"mop\": shift each letter forward by one, so m,o,p become n,p,q, then reverse the result to get qpn. Only that option matches exactly; the others fail the shift or the reversal.",
+        "把 \"mop\" 按规则处理：每个字母向后移一位，得到 n,p,q，再倒序成 qpn。只有这一项完全符合；其余选项不是移位错了，就是顺序错了。"
+      ],
+      "id": "fq-auto-0b1a0e75232f75be96e16dfe69f62a1d",
+      "public_category": "featured",
+      "question": [
+        "Rule: move every letter one step forward in the alphabet, then reverse the result. Which option is the encoded form of \"mop\"?",
+        "规则：把每个字母在字母表中向后移一位，再把结果倒序。下面哪个选项是 \"mop\" 的编码？",
+        [
+          "qnp|qnp",
+          "qpn|qpn",
+          "ppq|ppq",
+          "qpo|qpo"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "Use A=1, B=2, and so on. CAT has values 3+1+20=24. The other tokens give different totals, so CAT is the only match.",
+        "按 A=1、B=2 这样的对应关系计算。CAT 的数值和是 3+1+20=24。其余选项的总和都不同，所以只有 CAT 符合。"
+      ],
+      "id": "fq-auto-1c8a2072e431d7fae91a7918cac86bf1",
+      "public_category": "featured",
+      "question": [
+        "Use A=1, B=2, ..., Z=26. Which quoted English token has letters whose values add to 24?",
+        "按 A=1、B=2、……、Z=26 计数。哪个带引号的英文词各字母数值相加等于24？",
+        [
+          "CAT|CAT",
+          "DOG|DOG",
+          "BEE|BEE",
+          "MAP|MAP"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "The left symbol follows a 3-step cycle: ○, ◔, ●, then back to ○, so row 4 starts with ○. The right symbol alternates: ▲, △, ▲, △, so row 4 ends with △. Combining them gives ○ △. The other choices each break one of the two stated cycles.",
+        "左边符号按三步循环变化：○、◔、●，然后回到○，所以第4行左边是○。右边符号是交替变化：▲、△、▲、△，所以第4行右边是△。合起来就是○ △。其余选项都违背了其中一条规律。"
+      ],
+      "id": "fq-auto-1da26c23965b5792e7b8b5806b410957",
+      "public_category": "visual",
+      "question": [
+        "Rule: in each next row, the left symbol advances one step in this cycle: ○, ◔, ●, ○. The right symbol alternates: ▲, △, ▲, △. What is row 4?",
+        "规则：每一行中，左边符号按这个循环前进一格：○、◔、●、○。右边符号交替变化：▲、△、▲、△。第4行是什么？",
+        [
+          "○ △|○ △",
+          "◔ ▲|◔ ▲",
+          "● △|● △",
+          "○ ▲|○ ▲"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "All three blocks have the same volume, so the one with the smallest mass has the lowest density. In the same liquid, lower density means it must displace less water to balance its weight, so it floats highest. That is the 80 g block. The 100 g and 120 g blocks are denser and sit lower.",
+        "三个方块体积相同，所以质量最小的密度最低。在同一种液体里，密度越小，浮起时需要排开的水越少，因此它会上浮得更高。故 80 克那个浮得最高。100 克和 120 克密度更大，会沉得更低。"
+      ],
+      "id": "fq-auto-1e97b9a1fdc98a91bc2f18685a85bccb",
+      "public_category": "trivia",
+      "question": [
+        "Three sealed blocks have the same volume and are placed in fresh water. Their masses are 80 g, 100 g, and 120 g. Which one floats highest?",
+        "三个密封方块体积相同，放在淡水中。它们的质量分别是 80 克、100 克和 120 克。哪个浮得最高？",
+        [
+          "80 g|80 克",
+          "100 g|100 克",
+          "120 g|120 克",
+          "They all float the same height|它们浮得一样高"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "Check the three remainders with a small search. 11 leaves remainder 2 when divided by 3, remainder 3 when divided by 4, and remainder 1 when divided by 5. That fits every rule, so 11 is the only possible answer.",
+        "检验三个余数即可。11 除以 3 余 2，除以 4 余 3，除以 5 余 1，完全符合条件，所以唯一答案是 11。"
+      ],
+      "id": "fq-auto-1fc6ddba641389b0ff6fc38e94477164",
+      "public_category": "ai",
+      "question": [
+        "A number from 10 to 40 leaves remainders 2, 3, and 1 when divided by 3, 4, and 5. What is it?",
+        "一个 10 到 40 的整数，分别除以 3、4、5 时余数是 2、3、1。它是多少？",
+        [
+          "11|11",
+          "17|17",
+          "23|23",
+          "29|29"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let n be the number. The equation is 2n + 5 = 3n - 4. Move terms to get 9 = n. Check: 2(9) + 5 = 23 and 3(9) - 4 = 23, so it works. The other choices fail the equality.",
+        "设这个数为 n。方程是 2n + 5 = 3n - 4。移项得 9 = n。验算：2×9+5=23，3×9-4=23，成立。其他选项都不能同时满足等式。"
+      ],
+      "id": "fq-auto-2d8d886e5aa9f1803b7ff6b854dae49e",
+      "public_category": "ai",
+      "question": [
+        "A number satisfies 2n + 5 = 3n - 4. What is n?",
+        "一个数满足 2n + 5 = 3n - 4。n 是多少？",
+        [
+          "7|7",
+          "8|8",
+          "10|10",
+          "9|9"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "The rule says to swap the first and third letters and keep the middle letter fixed. Applying that to top gives pot. The other options do not keep the middle letter in place or swap the ends correctly.",
+        "规则是交换第一个和第三个字母，中间字母不动。把 top 这样处理后得到 pot。其余选项要么中间字母变了，要么首尾没有正确互换。"
+      ],
+      "id": "fq-auto-320a5b3fe879c7ed47db1a25d3dca4c7",
+      "public_category": "featured",
+      "question": [
+        "Rule: swap the first and third letters, keeping the middle letter fixed. Which option is the result for \"top\"?",
+        "规则：交换第一个和第三个字母，中间字母保持不变。\"top\" 的结果是哪一个？",
+        [
+          "pot|pot",
+          "top|top",
+          "opt|opt",
+          "pto|pto"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "Only \"better\" has exactly one adjacent doubled letter and no second doubled group. \"coffee\" has two doubled groups, \"balloon\" has two, and \"storm\" has none.",
+        "只有 \"better\" 恰好只有一组相邻重复字母，而且没有第二组重复。\"coffee\" 有两组重复，\"balloon\" 也有两组，\"storm\" 则完全没有。"
+      ],
+      "id": "fq-auto-35ce6e82dcdd1e6d42deec6616783d30",
+      "public_category": "featured",
+      "question": [
+        "Choose the token that contains exactly one pair of identical adjacent letters.",
+        "选出这个词元：它恰好包含一组相邻且相同的字母。",
+        [
+          "coffee|coffee",
+          "better|better",
+          "balloon|balloon",
+          "storm|storm"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let blue be b and red be r. The prompt says r=3b. After removing 5 red marbles, the counts become r-5 and b, and they satisfy r-5=b+7. Substitute r=3b to get 3b-5=b+7, so 2b=12 and b=6. Then r=18. The other choices do not keep both conditions true.",
+        "设蓝球为 b，红球为 r。题意给出 r=3b。拿走 5 个红球后，红球剩 r-5，并且它等于蓝球数加 7，所以 r-5=b+7。代入得 3b-5=b+7，故 2b=12，b=6，因此 r=18。其他选项都不能同时满足这两个条件。"
+      ],
+      "id": "fq-auto-3c339cfd30722d37e3315521480dcbf6",
+      "public_category": "ai",
+      "question": [
+        "A jar has red marbles and blue marbles. The red count is 3 times the blue count. If 5 red marbles are removed, the remaining red count is 7 more than the blue count. How many red marbles were there at first?",
+        "罐子里有红球和蓝球。红球数是蓝球数的 3 倍。若拿走 5 个红球后，剩下的红球数比蓝球数多 7。起初有多少个红球？",
+        [
+          "12|12",
+          "15|15",
+          "18|18",
+          "21|21"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "If the cube floats with 1/4 above water, then 3/4 of its volume is submerged in freshwater, so the cube density is 3/4 of freshwater. In a liquid with density 1.2 times freshwater, the submerged fraction becomes (3/4)/1.2 = 5/8, so 3/8 stays above the surface. The other fractions do not satisfy Archimedes' balance.",
+        "如果立方体在淡水里有 1/4 露出水面，那么有 3/4 体积浸没在水中，说明它的密度是淡水密度的 3/4。放到密度为淡水 1.2 倍的液体中，浸没比例变成 (3/4)/1.2 = 5/8，所以露出部分是 3/8。其余选项都不符合浮力平衡。"
+      ],
+      "id": "fq-auto-4d436774af0724c257594952cb60bc21",
+      "public_category": "trivia",
+      "question": [
+        "Assume the cube is sealed, uniform, and still floating. In freshwater it has 1/4 of its volume above the surface. In another liquid with density 1.2 times freshwater, what fraction of the cube is above the surface?",
+        "假设这个立方体是密封且均匀的，并且仍然漂浮着。在淡水中，它有 1/4 的体积露出水面。若把它放入密度是淡水 1.2 倍的另一种液体中，露出水面的体积分数是多少？",
+        [
+          "1/2|1/2",
+          "3/8|3/8",
+          "1/4|1/4",
+          "5/8|5/8"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "Let the digits be a and b. The number is 10a+b. Reversing it gives 10b+a, and the reverse is 18 larger, so 9(b-a)=18 and b-a=2. With a+b=10, the digits are 4 and 6, so the number is 46. The other choices miss either the sum or the difference.",
+        "设十位和个位分别为 a 和 b。原数是 10a+b，倒过来是 10b+a。题目说倒数比原数大 18，所以 9(b-a)=18，得到 b-a=2。又因为 a+b=10，所以 a=4，b=6，原数是 46。其余选项都不同时满足和与差。"
+      ],
+      "id": "fq-auto-50b692db41fb87d58cc21155b1994a08",
+      "public_category": "ai",
+      "question": [
+        "A two-digit number has digits that add to 10. Reversing the digits makes the number 18 larger. What is the number?",
+        "一个两位数的两位数字之和是 10。把数字倒过来后，这个数会大 18。这个数是多少？",
+        [
+          "28|28",
+          "46|46",
+          "64|64",
+          "82|82"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let the two-digit number be 10a+b. The digits add to 10, and reversing the digits makes the number 18 smaller, so 9(a-b)=18 and a-b=2. Together with a+b=10, this gives a=6 and b=4. So the number is 64. The other choices miss one of the two conditions.",
+        "设这个两位数为10a+b。题目说两位数字和为10，倒过来后比原数小18，所以有9(a-b)=18，得到a-b=2。再和a+b=10联立，得a=6，b=4，因此原数是64。其余选项都不同时满足这两个条件。"
+      ],
+      "id": "fq-auto-57a28e40446d4c5599ca2a22b9941b14",
+      "public_category": "ai",
+      "question": [
+        "A two-digit number has digits that add to 10. Reversing its digits makes the number 18 smaller. What is the number?",
+        "一个两位数的两个数字之和是10。把数字倒过来后，得到的数比原数小18。这个数是多少？",
+        [
+          "46|46",
+          "55|55",
+          "64|64",
+          "73|73"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "Read the rule literally: hollow shapes move one step forward in the cycle ○, □, △, ○, while solid shapes move one step backward in that same cycle. The given symbol is solid ▲, so one step backward from △ is □. That makes □ the only answer that fits the stated transformation.",
+        "按规则直接看：空心图形沿着○, □, △, ○向前走一步，实心图形则沿同一循环向后走一步。题目给的是实心▲，沿循环后退一步会到□，所以只有□符合规则。"
+      ],
+      "id": "fq-auto-5bde849e71ad8b30da8422bda3aeaf30",
+      "public_category": "visual",
+      "question": [
+        "Rule: hollow shapes move one step forward in the cycle ○, □, △, ○. Solid shapes move one step backward in that same cycle. What does ▲ become?",
+        "规则：空心图形沿循环 ○, □, △, ○ 向前走一步；实心图形沿同一循环向后走一步。▲ 变成什么？",
+        [
+          "○|○",
+          "□|□",
+          "△|△",
+          "▲|▲"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let r be red and g be green. The total gives r + g = 11. The condition says if reds were 2 more and greens 1 less, they would match: r + 2 = g - 1, so r = g - 3. Substituting gives 2g - 3 = 11, hence g = 7 and r = 4. The other choices break one of the two equations.",
+        "设红球为 r，绿球为 g。总数给出 r + g = 11。条件说如果红球多 2 个、绿球少 1 个，它们就相等：r + 2 = g - 1，所以 r = g - 3。代入得 2g - 3 = 11，因此 g = 7，r = 4。其他选项都会违背这两个条件之一。"
+      ],
+      "id": "fq-auto-5e289b3f18afa1c74350d3b3b4ba1d6c",
+      "public_category": "ai",
+      "question": [
+        "A box has red and green balls. In total there are 11. If the red count were 2 more and the green count were 1 less, the counts would be equal. How many red balls are there?",
+        "盒子里有红球和绿球，共 11 个。如果红球再多 2 个、绿球再少 1 个，两种球的数量就会相等。红球有几个？",
+        [
+          "4|4",
+          "3|3",
+          "5|5",
+          "6|6"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "Take only the letters in odd positions from \"planet\": 1 p, 3 a, 5 e. That gives pae. The other options use the wrong positions or the wrong order.",
+        "只取 \"planet\" 中奇数位置的字母：第 1 个 p，第 3 个 a，第 5 个 e，得到 pae。其他选项不是取错位置，就是顺序不对。"
+      ],
+      "id": "fq-auto-601c820170bf6d494deb3cd31ea4698b",
+      "public_category": "featured",
+      "question": [
+        "Use only the letters in odd positions, keeping their order. Which option comes from \"planet\"?",
+        "只保留奇数位置上的字母，并保持原顺序。下面哪个选项来自 \"planet\"？",
+        [
+          "pae|pae",
+          "pna|pna",
+          "ple|ple",
+          "pat|pat"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "Let x be the number of 11-dollar tickets. Then 9-x tickets cost 7 dollars each, so 11x+7(9-x)=83. This simplifies to 4x=20, so x=5. Any other count misses the total price.",
+        "设11美元票有 x 张，那么7美元票有 9-x 张。根据总价得 11x+7(9-x)=83，化简为 4x=20，所以 x=5。其他选项都会与总价不符。"
+      ],
+      "id": "fq-auto-66fd81ec929f8ea9265c626c0b8ca5c1",
+      "public_category": "ai",
+      "question": [
+        "There are 7-dollar tickets and 11-dollar tickets. Altogether there are 9 tickets worth 83 dollars. How many 11-dollar tickets are there?",
+        "有7美元票和11美元票，共9张，总价83美元。11美元票有几张？",
+        [
+          "3|3",
+          "4|4",
+          "6|6",
+          "5|5"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "Use A1Z26 and add the three letter values. ACE gives 1 + 3 + 5 = 9, BDF gives 2 + 4 + 6 = 12, GHI gives 7 + 8 + 9 = 24, and JKL gives 10 + 11 + 12 = 33. Only GHI makes the stated total of 24.",
+        "使用 A1Z26，把三个字母的数值相加。ACE 是 1+3+5=9，BDF 是 2+4+6=12，GHI 是 7+8+9=24，JKL 是 10+11+12=33。只有 GHI 符合总和为 24 的条件。"
+      ],
+      "id": "fq-auto-67819cd665dfd6f31335872dc247c5e6",
+      "public_category": "featured",
+      "question": [
+        "Using A1Z26, which quoted token has a letter sum of 24?",
+        "按 A1Z26 规则，哪个带引号的英文词三个字母的数值和是 24？",
+        [
+          "ACE|ACE",
+          "BDF|BDF",
+          "GHI|GHI",
+          "JKL|JKL"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Count only A E I O U as vowels. 'abstemiously' has vowels a, e, i, o, u in exact alphabetical order. The other tokens fail because their vowel order breaks at least once.",
+        "只把 A E I O U 算作元音。'abstemiously' 的元音依次是 a、e、i、o、u，严格按字母顺序。其他词的元音顺序至少有一次逆序。"
+      ],
+      "id": "fq-auto-75b8c39bc9d371473294e3ed6c077d62",
+      "public_category": "featured",
+      "question": [
+        "In this puzzle, count only A E I O U as vowels. Which quoted English token has its vowels in alphabetical order from left to right?",
+        "在这个题里，只把 A E I O U 算作元音。哪个带引号的英文 token 的元音从左到右按字母顺序排列？",
+        [
+          "abstemiously|abstemiously",
+          "sequoia|sequoia",
+          "education|education",
+          "question|question"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "ACE fits because 1, 3, 5 are equally spaced by 2, and it starts with a vowel. BDF and CEG are evenly spaced too, but they do not start with a vowel, so they fail the full rule.",
+        "ACE 符合，因为 1、3、5 等差间隔为 2，而且它以元音开头。BDF 和 CEG 也等差，但都不是元音开头，所以不满足完整规则。"
+      ],
+      "id": "fq-auto-77565de41716ed01b9010c2c0863c29b",
+      "public_category": "featured",
+      "question": [
+        "Pick the 3-letter token whose letter positions are equally spaced by 2 and whose first letter is a vowel.",
+        "选择那个 3 个字母的 token：字母序号等差间隔为 2，并且第一个字母是元音。",
+        [
+          "BDF|BDF",
+          "ACE|ACE",
+          "CEG|CEG",
+          "DHL|DHL"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "Use the rule a=1, b=2, ... z=26. The token aew has values 1, 5, and 23, which sum to 29. The other tokens have different totals, so aew is uniquely correct.",
+        "按 a=1, b=2, ... z=26 计值。aew 的字母值分别是 1、5、23，总和为 29。其余选项总和都不同，所以只有 aew 正确。"
+      ],
+      "id": "fq-auto-7c7e9765885cf13316bb1e6d7ccef236",
+      "public_category": "featured",
+      "question": [
+        "Use the English token only. Give a=1, b=2, ... z=26. Which token has a letter sum of 29?",
+        "只看英文 token。规定 a=1, b=2, ... z=26。哪个 token 的字母和等于 29？",
+        [
+          "aew|aew",
+          "bdy|bdy",
+          "cdx|cdx",
+          "adz|adz"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Use the remainders, not trial and error. Numbers that are 1 mod 2 are odd; 2 mod 3 leaves remainder 2; 3 mod 5 leaves remainder 3. Checking the choices, 23 fits all three conditions. The other options fail at least one remainder test.",
+        "不要靠碰运气，直接看余数。满足除以2余1、除以3余2、除以5余3的数必须同时符合这三条。检查选项可知23全部满足，其余选项至少有一条不对。"
+      ],
+      "id": "fq-auto-8278add7d645fe34f9d4575a4a4454c1",
+      "public_category": "ai",
+      "question": [
+        "Find the integer between 10 and 40 that leaves remainder 1 when divided by 2, remainder 2 when divided by 3, and remainder 3 when divided by 5.",
+        "找出10到40之间的整数：除以2余1，除以3余2，除以5余3。",
+        [
+          "14|14",
+          "23|23",
+          "29|29",
+          "38|38"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let the tens digit be t. Then the hundreds digit is t+2 and the ones digit is t-1. Their sum is 13, so (t+2)+t+(t-1)=13, which gives 3t+1=13 and t=4. The digits are 6, 4, and 3, so the number is 643. The other choices break the stated digit pattern.",
+        "设十位为 t，则百位是 t+2，个位是 t-1。三位数和为 13，所以 (t+2)+t+(t-1)=13，得到 3t+1=13，故 t=4。三位数字依次是 6、4、3，所以答案是 643。其余选项都不满足题目给出的位数关系。"
+      ],
+      "id": "fq-auto-8e4ed6ee77aa14802e4a11b2173d19e2",
+      "public_category": "ai",
+      "question": [
+        "A 3-digit number uses three different digits from 1 to 9. The hundreds digit is 2 more than the tens digit, the ones digit is 1 less than the tens digit, and the digits sum to 13. What number is it?",
+        "一个三位数由 1 到 9 中的三个不同数字组成。百位比十位大 2，个位比十位小 1，而且三位数字之和是 13。这个数是多少？",
+        [
+          "643|643",
+          "634|634",
+          "436|436",
+          "734|734"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "RADAR reads the same forward and backward, so it satisfies the rule. The other tokens do not match themselves in reverse, so they fail.",
+        "RADAR 正着读和倒着读都一样，所以符合规则。其他 token 反过来都不相同，因此不符合。"
+      ],
+      "id": "fq-auto-9ab3069cb81a00bb8899e3c341afd2bb",
+      "public_category": "featured",
+      "question": [
+        "Choose the token that is the same when read left to right or right to left.",
+        "选择正着读和倒着读都一样的 token。",
+        [
+          "ROBOT|ROBOT",
+          "CIDER|CIDER",
+          "RADAR|RADAR",
+          "PLANE|PLANE"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "Only \"facet\" has its vowels in strict alphabetical order: a then e. \"audio\" breaks at i, \"piano\" breaks at a, and \"queue\" does not rise alphabetically either.",
+        "只有 \"facet\" 的元音按字母顺序严格递增：a 后面是 e。\"audio\" 在 i 处打断，\"piano\" 在 a 处打断，\"queue\" 也不是递增顺序。"
+      ],
+      "id": "fq-auto-9d71bf147a74476eb915ab4fba099899",
+      "public_category": "featured",
+      "question": [
+        "Choose the token whose vowels go in strict alphabetical order from left to right.",
+        "选出这个词元：它的元音从左到右严格按字母顺序排列。",
+        [
+          "audio|audio",
+          "facet|facet",
+          "piano|piano",
+          "queue|queue"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "Each line is shifted left by one symbol: the first symbol moves to the end. So ▲ ● ■ becomes ● ■ ▲, then ■ ▲ ●, so the next must be ▲ ● ■ again. The other choices have the symbols in the wrong cyclic order.",
+        "每一步都是把最左边的符号移到末尾：▲ ● ■ 变成 ● ■ ▲，再变成 ■ ▲ ●，所以下一项应回到 ▲ ● ■。其余选项的循环顺序不对。"
+      ],
+      "id": "fq-auto-abbe8ab2162ef85944e71241f3936d29",
+      "public_category": "visual",
+      "question": [
+        "Watch the symbols: ▲ ● ■, then ● ■ ▲, then ■ ▲ ●. What comes next?",
+        "观察符号：▲ ● ■，然后 ● ■ ▲，再到 ■ ▲ ●。下一项是什么？",
+        [
+          "▲ ● ■|▲ ● ■",
+          "● ▲ ■|● ▲ ■",
+          "■ ● ▲|■ ● ▲",
+          "● ■ ▲|● ■ ▲"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let the integer sides be a and b. Since the perimeter is 34, a+b=17. Check factor pairs of 17-area rectangles: 1 and 16 give area 16, 2 and 15 give 30, 3 and 14 give 42, 4 and 13 give 52, 5 and 12 give 60. The area must be a multiple of 15 but less than 50, so only 30 works. The distractors are all real areas from other side pairs, but they miss the extra constraint.",
+        "设长和宽为整数 a、b。周长是 34，所以 a+b=17。把和为 17 的整数边长配对检查：1 和 16 面积 16，2 和 15 面积 30，3 和 14 面积 42，4 和 13 面积 52，5 和 12 面积 60。题目还要求面积是 15 的倍数且小于 50，所以只有 30 符合。其他选项都来自别的边长配对，但不满足附加条件。"
+      ],
+      "id": "fq-auto-b36c917d90bca3a2fb3ec2ecb0402d4e",
+      "public_category": "ai",
+      "question": [
+        "A rectangle has positive integer sides. Its perimeter is 34, and its area is a multiple of 15 but less than 50. What is the area?",
+        "一个长方形的边长是正整数。它的周长是 34，面积是 15 的倍数且小于 50。面积是多少？",
+        [
+          "16|16",
+          "30|30",
+          "42|42",
+          "60|60"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let x be the number of 9-point tokens. Then 8-x are 7-point tokens. The total score is 9x+7(8-x)=66, so 2x=10 and x=5. That is the only count that gives both the total tokens and total points.",
+        "设9分筹码有 x 枚，那么7分筹码有 8-x 枚。总分满足 9x+7(8-x)=66，化简得 2x=10，所以 x=5。只有这个数量同时满足总数和总分。"
+      ],
+      "id": "fq-auto-b4c05ca3731b7907daac0160a214abcf",
+      "public_category": "ai",
+      "question": [
+        "A bag has 7-point tokens and 9-point tokens. There are 8 tokens total and 66 points total. How many 9-point tokens are there?",
+        "一个袋子里有7分和9分筹码，共8枚，总分66分。9分筹码有几枚？",
+        [
+          "4|4",
+          "3|3",
+          "5|5",
+          "6|6"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "Use the given proportional rule: at constant pressure, volume is proportional to absolute temperature. First step: 2 L at 250 K becomes 2 × 375 / 250 = 3 L at 375 K. Then compressing to half gives 1.5 L. The other choices ignore one of the two steps.",
+        "使用题目给出的比例关系：在压强不变时，体积与绝对温度成正比。第一步：2 L 在 375 K 时变为 2 × 375 / 250 = 3 L。再压缩到一半，最终是 1.5 L。其他选项都漏掉了其中一步。"
+      ],
+      "id": "fq-auto-b8ffc8a211473dccb9164494aac892ab",
+      "public_category": "trivia",
+      "question": [
+        "At constant pressure, a gas volume is proportional to its temperature in kelvin. A gas is 2 L at 250 K. It is heated to 375 K, then compressed to half that volume. What is the final volume?",
+        "在压强不变时，气体体积与开尔文温度成正比。某气体在250 K时体积是2 L，先加热到375 K，再把体积压缩到一半。最终体积是多少？",
+        [
+          "1.0 L|1.0 L",
+          "1.5 L|1.5 L",
+          "2.0 L|2.0 L",
+          "3.0 L|3.0 L"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let x be the number of 2-cent coins and y the number of 5-cent coins. The prompt gives x+y=11 and 2x+5y=34. Substituting x=11-y gives 22-2y+5y=34, so 3y=12 and y=4. Therefore there are 4 five-cent coins; the other counts do not satisfy both equations.",
+        "设2分硬币有x枚，5分硬币有y枚。题目给出x+y=11，2x+5y=34。把x=11-y代入可得22-2y+5y=34，所以3y=12，y=4。因此5分硬币有4枚，其余选项都不能同时满足两个条件。"
+      ],
+      "id": "fq-auto-baa412cd8289454be31ded9ad089419a",
+      "public_category": "ai",
+      "question": [
+        "A bag has only 2-cent and 5-cent coins. There are 11 coins total worth 34 cents. How many 5-cent coins are there?",
+        "一个袋子里只有2分和5分硬币。一共11枚，合计34分。5分硬币有多少枚？",
+        [
+          "2|2",
+          "3|3",
+          "4|4",
+          "5|5"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "Apply the rule literally: shift every letter one step forward in the alphabet, wrapping after Z. ADD becomes BEE. The other choices become different results, so only ADD matches the target word.",
+        "按规则逐字母前移一位，Z 之后回到 A。ADD 会变成 BEE。其余选项变成的结果都不同，所以只有 ADD 符合目标词。"
+      ],
+      "id": "fq-auto-bb81d1d8f231e509b3a4437fc3c3b2ef",
+      "public_category": "featured",
+      "question": [
+        "Rule: shift every letter in the quoted English token forward by 1 in the alphabet, with Z wrapping to A. Which option becomes BEE?",
+        "规则：把引号中的英文词每个字母都在字母表中前移1位，Z循环到A。哪个选项会变成 BEE？",
+        [
+          "ADD|ADD",
+          "ACE|ACE",
+          "BAD|BAD",
+          "ADF|ADF"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "Use the rule exactly as stated: shift every letter one step forward in the alphabet, wrapping Z to A, and keep case. CODE becomes DPEF, so CODE is the only token that fits. The other tokens shift to different results.",
+        "按题目规则逐字母前移一位，Z 回到 A，并保持大小写不变。CODE 会变成 DPEF，所以只有 CODE 符合。其他选项按同样规则都会变成别的词。"
+      ],
+      "id": "fq-auto-c0ec684111308419aaa602d7855b3db8",
+      "public_category": "featured",
+      "question": [
+        "Apply the rule: shift each letter forward by 1 in the alphabet, with Z wrapping to A. Which token becomes DPEF?",
+        "按规则操作：每个字母在字母表中前移 1 位，Z 回到 A。哪个带引号的英文词会变成 DPEF？",
+        [
+          "CODE|CODE",
+          "BARN|BARN",
+          "FISH|FISH",
+          "MATH|MATH"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let x be the number of 9-value items and y the number of 6-value items. Then x+y=13 and 9x+6y=99. Substitute y=13-x: 9x+6(13-x)=99, so 3x=21 and x=7. The other choices fail the total count or the total value.",
+        "设 9 分物品有 x 个，6 分物品有 y 个。由题意得 x+y=13，9x+6y=99。代入 y=13-x，得 9x+6(13-x)=99，于是 3x=21，x=7。其余选项要么总数不对，要么总值不对。"
+      ],
+      "id": "fq-auto-c51f7c37b5310ae425d13df68ca4af59",
+      "public_category": "ai",
+      "question": [
+        "There are 6-point tokens and 9-point tokens. In all, there are 13 tokens worth 99 points. How many 9-point tokens are there?",
+        "有 6 分代币和 9 分代币。总共有 13 个代币，合计 99 分。9 分代币有几个？",
+        [
+          "5|5",
+          "6|6",
+          "7|7",
+          "8|8"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "For fully submerged blocks of the same volume, the buoyant force is the same because the displaced water volume is the same. Apparent weight equals true weight minus buoyant force. Since A has the larger apparent weight, A must have the larger true weight and therefore the larger density. The other choices conflict with that comparison.",
+        "两个物体体积相同且都完全浸没时，排开水的体积相同，所以浮力相同。视重等于真重减去浮力。A 的视重更大，说明它的真重也更大，因此密度更大。其余选项都与这个比较相矛盾。"
+      ],
+      "id": "fq-auto-c64a54eed242a17964e0e3fa119b2999",
+      "public_category": "trivia",
+      "question": [
+        "Two blocks A and B have the same volume and are fully submerged in water. A weighs 7 N in air and 4 N in water. B weighs 6 N in air and 3 N in water. Which block has greater density?",
+        "两个物块 A 和 B 体积相同，并且都完全浸没在水中。A 在空气中重 7 N，在水中重 4 N。B 在空气中重 6 N，在水中重 3 N。哪个物块的密度更大？",
+        [
+          "A has the greater density|A 的密度更大",
+          "B has the greater density|B 的密度更大",
+          "They have equal density|它们密度相同",
+          "There is not enough information|信息不足，无法判断"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "For a line of points, the total walking distance is minimized at the median. Sorting 0, 2, 3, 8, 11 gives middle point 3, so that is the unique best meeting place.",
+        "一条直线上，总路程最小时应选中位数。把 0、2、3、8、11 排序后，中间数是 3，所以它是唯一最优会合点。"
+      ],
+      "id": "fq-auto-d082b9ffa1ed8d22826af58901b5d082",
+      "public_category": "ai",
+      "question": [
+        "Five robots stand at 0, 2, 3, 8, and 11 on a line. They all walk straight to one meeting point. Where should they meet to minimize total distance?",
+        "五个机器人站在同一直线上的 0、2、3、8、11 处。它们都直接走到同一个会合点。会合点选哪里才能让总路程最短？",
+        [
+          "2|2",
+          "3|3",
+          "4|4",
+          "8|8"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "Shift each letter of 'sun' forward by 2 with wraparound: s to u, u to w, n to p, so the result is 'uwp'. The other choices fail because they use at least one wrong letter shift or a wrong ending.",
+        "把 'sun' 的每个字母按规则向后移 2 位并循环：s 到 u，u 到 w，n 到 p，所以结果是 'uwp'。其余选项都至少有一个字母移位错误，或者末字母不对。"
+      ],
+      "id": "fq-auto-d5a59f02c9a5de41d8ee411f408d8d5f",
+      "public_category": "featured",
+      "question": [
+        "Rule: shift each letter of the quoted English token forward by 2, wrapping z to a. Which option is the result of 'sun'?",
+        "规则：把引号中的英文 token 的每个字母都向后移 2 位，z 循环回 a。'sun' 变成哪一项？",
+        [
+          "tvm|tvm",
+          "uwp|uwp",
+          "uwo|uwo",
+          "vwp|vwp"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "The shapes increase by one side each step: triangle to square to pentagon, so the next shape must be a hexagon. Among the choices, only option 3 is a hexagon, even though the arrows are just showing the progression and are not part of the shape count.",
+        "图形按边数每步加一：三角形到四边形到五边形，所以下一项必须是六边形。四个选项里只有选项 3 是六边形，箭头只是表示推进方向，不计入图形边数。"
+      ],
+      "id": "fq-auto-da8aeb5af648b557e1c12e73cde50500",
+      "public_category": "visual",
+      "question": [
+        "Follow the visible rule: △ → □ → ⬟ → ? Which shape should replace the question mark?",
+        "按可见规则继续：△ → □ → ⬟ → ? 问号处应换成哪个图形？",
+        [
+          "△|△",
+          "□|□",
+          "⬟|⬟",
+          "⬢|⬢"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "Let x be the number of 8-point tokens. Then 7-x tokens are worth 5 points each. The total is 8x+5(7-x)=47, so 3x=12 and x=4. Option 4 is the only one that fits both the total count and the total score.",
+        "设8分筹码有x枚，那么其余7-x枚是5分。由8x+5(7-x)=47得3x=12，所以x=4。只有4同时满足总枚数和总分数。"
+      ],
+      "id": "fq-auto-dc427bf1605ba1d5a254e6f787294829",
+      "public_category": "ai",
+      "question": [
+        "A bag has only 5-point and 8-point tokens. There are 7 tokens in all and 47 points in all. How many 8-point tokens are there?",
+        "一个袋子里只有5分和8分筹码。共7枚，总分47分。8分筹码有几枚？",
+        [
+          "3|3",
+          "4|4",
+          "5|5",
+          "6|6"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "A 5 by 5 grid has 25 small squares in total. The inner 3 by 3 block has 9 squares, so the border contains 25 minus 9, which is 16. The tempting wrong answers come from counting sides or the whole grid instead of only the edge squares.",
+        "5 行 5 列方格共有 25 个小正方形。中间的 3 行 3 列共有 9 个，所以边框上的小正方形是 25 减 9，等于 16。容易错的选项要么把边数当成格数，要么把整块方格都算进去了。"
+      ],
+      "id": "fq-auto-e3b836cac9022e6f92442dc4375852f5",
+      "public_category": "ai",
+      "question": [
+        "A 5 by 5 grid has how many unit squares on its outer border?",
+        "一个 5 行 5 列的方格阵列，外边框上一共有多少个最小单位正方形？",
+        [
+          "16|16",
+          "18|18",
+          "20|20",
+          "24|24"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "Each row shifts the symbols one step left and then adds the next symbol from the repeating cycle ▲ ○ ■ ◆. So ▲ ○ ■ becomes ○ ■ ◆, then ■ ◆ ▲, and the next row must be ◆ ▲ ○. Only the first choice matches that visible shift.",
+        "每一行都把符号整体左移一格，再把循环 ▲ ○ ■ ◆ 中的下一个符号补到末尾。于是 ▲ ○ ■ 变成 ○ ■ ◆，再变成 ■ ◆ ▲，下一行就应是 ◆ ▲ ○。只有第一个选项符合这个可见规律。"
+      ],
+      "id": "fq-auto-e850bfb2d2a73023d46d1de7ff829988",
+      "public_category": "visual",
+      "question": [
+        "Read the visible pattern: ▲ ○ ■, then ○ ■ ◆, then ■ ◆ ▲. Following the same left-shift rule, what comes next?",
+        "观察这个可见图形规律：▲ ○ ■，然后 ○ ■ ◆，再到 ■ ◆ ▲。按同样的左移规则，下一项是什么？",
+        [
+          "◆ ▲ ○|◆ ▲ ○",
+          "▲ ◆ ○|▲ ◆ ○",
+          "○ ◆ ▲|○ ◆ ▲",
+          "◆ ○ ▲|◆ ○ ▲"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "Swap the first and last letters of PLANE to get ELANP, then delete the vowels E, A, and E. That leaves LNP, so option 0 is the only match. The other choices keep the right letters but in the wrong order.",
+        "先把 PLANE 的首字母和尾字母互换，得到 ELANP，再删去其中的元音 E、A、E，剩下 LNP，所以只有选项 0 符合。其余选项字母看起来接近，但顺序不对。"
+      ],
+      "id": "fq-auto-e9b37eda100efeadb3adbe2dbf7f6119",
+      "public_category": "featured",
+      "question": [
+        "For the quoted English token PLANE, first swap the first and last letters, then delete every vowel. What remains?",
+        "对英文引号词 PLANE，先交换首字母和尾字母，再删除所有元音字母。剩下什么？",
+        [
+          "LNP|LNP",
+          "LPN|LPN",
+          "NLP|NLP",
+          "PNL|PNL"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "For equal masses with the same heat added and no losses, temperature rise follows delta T = Q divided by m times c. The smaller specific heat gives the larger rise. Since B has half of A's specific heat, B warms twice as much as A, so B is warmer by temperature change, not A.",
+        "在质量相同、吸收同样热量且无热损失时，温度变化满足 delta T = Q 除以 m c。比热容越小，升温越大。题目中 B 的比热容只有 A 的一半，所以 B 的温度升高是 A 的两倍，因此升温更大的是 B。"
+      ],
+      "id": "fq-auto-e9f6d337cd6a468a9c87e2b6ccc96ea1",
+      "public_category": "trivia",
+      "question": [
+        "Two equal-mass samples A and B absorb the same heat, with no losses. A's specific heat is twice B's. Which sample has the larger temperature increase?",
+        "两个质量相同的样品 A 和 B 吸收相同热量，且没有热损失。A 的比热容是 B 的 2 倍。哪个样品的温度升高更大？",
+        [
+          "A rises more|A 升温更大",
+          "B rises more|B 升温更大",
+          "They rise equally|两者升温相同",
+          "It cannot be determined|无法判断"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "The prompt shows ○ and △. The rule swaps every ○ with △ and every △ with ○, while keeping the order. So ○ → △ and △ → ○, giving △ → ○ → △. Option 2 is the only one that matches that exact visible pattern.",
+        "题目里有 ○ 和 △。规则是把每个 ○ 换成 △，每个 △ 换成 ○，顺序不变。所以 ○ → △，△ → ○，结果是 △ → ○ → △。只有第2项和这个图案完全一致。"
+      ],
+      "id": "fq-auto-f05bc939312bf0fda3e59fed83b2c7a7",
+      "public_category": "visual",
+      "question": [
+        "Start with this visible chain: ○ → △ → ○. Rule: swap every ○ with △ and every △ with ○, keeping the order. Which option is the result?",
+        "从这个可见符号链开始：○ → △ → ○。规则：把每个 ○ 和 △ 互换，顺序保持不变。哪个选项是结果？",
+        [
+          "○ → △ → ○|○ → △ → ○",
+          "△ → ○ → △|△ → ○ → △",
+          "○ → ○ → △|○ → ○ → △",
+          "△ → △ → ○|△ → △ → ○"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "Mirror each letter across the alphabet, so A becomes Z, B becomes Y, and so on. WLT becomes DOG exactly, while the other tokens mirror to different strings. The rule is mechanical, so only WLT matches the target.",
+        "按字母镜像规则，A 对应 Z，B 对应 Y，依此类推。WLT 会变成 DOG；其他选项镜像后都不是 DOG。这个规则是机械对应，所以只有 WLT 符合。"
+      ],
+      "id": "fq-auto-f7cabdff3b32893738fbe9cddd065d28",
+      "public_category": "featured",
+      "question": [
+        "Which quoted token mirrors to DOG under the alphabet mirror rule?",
+        "按字母镜像规则，哪个带引号的英文词会变成 DOG？",
+        [
+          "WLV|WLV",
+          "WLT|WLT",
+          "VOT|VOT",
+          "DOG|DOG"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "Delete the second letter of 'planet' to get 'panet', then reverse the remaining letters to get 'tenap'. Only the first option matches both steps exactly; the others break the order after deletion or reversal.",
+        "先删去 'planet' 的第二个字母，得到 'panet'，再把剩下的字母倒序，得到 'tenap'。只有第一项同时满足这两步；其余选项在删字后顺序或倒序结果上都不对。"
+      ],
+      "id": "fq-auto-fb06fc72e7e60a827d2d23c0f0446f53",
+      "public_category": "featured",
+      "question": [
+        "Rule: delete the second letter, then reverse the remaining letters. What does 'planet' become?",
+        "规则：先删去第二个字母，再把剩下的字母倒序。'planet' 变成什么？",
+        [
+          "tenap|tenap",
+          "teanp|teanp",
+          "tneap|tneap",
+          "tenpa|tenpa"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Use the stated alphabet sums. ace totals 1+3+5=9, bird totals 2+9+18+4=33, moon totals 13+15+15+14=57, and cat totals 3+1+20=24. Only cat has sum 24, so it is the unique correct choice.",
+        "按题目给出的字母数值求和。ace 的和是 1+3+5=9，bird 的和是 2+9+18+4=33，moon 的和是 13+15+15+14=57，只有 cat 的和是 3+1+20=24。因为只有它满足 24，所以正确答案唯一。"
+      ],
+      "id": "fq-auto-fb823ed878739cc3358055075506e3a3",
+      "public_category": "featured",
+      "question": [
+        "Use A=1, B=2, ..., Z=26. Which option has letter values that add to 24?",
+        "用 A=1，B=2，……，Z=26。哪个选项的字母数值之和等于 24？",
+        [
+          "ace|ace",
+          "cat|cat",
+          "bird|bird",
+          "moon|moon"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "Follow the rule exactly: delete the first and last letters of 'bridge', leaving 'ridg'. Reverse that to get 'gdir'. Only that option matches.",
+        "严格按规则做：删去 'bridge' 的首尾字母，剩下 'ridg'，再倒序得到 'gdir'。只有这一项完全符合。"
+      ],
+      "id": "fq-auto-fbc8dfda206cefdba0879a616e613bdd",
+      "public_category": "featured",
+      "question": [
+        "Rule: delete the first and last letters of the quoted English token, then reverse the remaining letters. What does 'bridge' become?",
+        "规则：先删去引号中的英文 token 的首尾字母，再把剩下的字母倒序。'bridge' 变成什么？",
+        [
+          "gird|gird",
+          "grid|grid",
+          "gdir|gdir",
+          "dirg|dirg"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Shift every letter forward by one step in the alphabet. CNF becomes DOG because C to D, N to O, and F to G. The other options shift to different words, so CNF is the unique answer.",
+        "把每个字母都在字母表中往后移一位。CNF 会变成 DOG，因为 C 到 D，N 到 O，F 到 G。其他选项变成别的词，所以只有 CNF 符合。"
+      ],
+      "id": "fq-auto-fcbc6bba2216a5dd3374447c90b741d3",
+      "public_category": "featured",
+      "question": [
+        "Shift every letter in the quoted token forward by one alphabet step. Which token becomes DOG?",
+        "把带引号的词每个字母都向后移一个字母。哪个词会变成 DOG？",
+        [
+          "BME|BME",
+          "CNF|CNF",
+          "DNG|DNG",
+          "COP|COP"
+        ],
+        1
+      ]
+    }
+  ],
+  "schema_version": 2
+}
