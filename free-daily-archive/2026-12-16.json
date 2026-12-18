@@ -1,0 +1,724 @@
+{
+  "accepted_count": 34,
+  "audience": "free",
+  "date": "2026-12-16",
+  "review_policy": "ai_independent_review_v1",
+  "routing_policy": "content-category-v1",
+  "rows": [
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "The two 6 ohm resistors in parallel make 3 ohms, because equal resistors in parallel halve the resistance. That 3 ohm part is in series with the first 3 ohm resistor, so the total is 6 ohms. A 12 V battery across 6 ohms gives 2 A, so the battery current is 2 A. The other choices come from forgetting the parallel step or adding the resistors the wrong way.",
+        "两个 6 欧并联后等于 3 欧，因为相同电阻并联会减半。它再与前面的 3 欧串联，总电阻就是 6 欧。12 伏加在 6 欧上，电流是 2 安，所以电池电流是 2 安。其他选项通常是漏掉并联化简或把电阻加错了。"
+      ],
+      "id": "fq-auto-0866023b072f84a436a747474a3854a1",
+      "public_category": "trivia",
+      "question": [
+        "A 12 V battery powers a 3 ohm resistor in series with two 6 ohm resistors in parallel. What current does the battery deliver?",
+        "一个 12 伏电池串联一个 3 欧电阻，再串联两个 6 欧电阻的并联部分。电池输出的电流是多少？",
+        [
+          "1 A|1 安",
+          "2 A|2 安",
+          "3 A|3 安",
+          "4 A|4 安"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let the original price be x. Halving it and adding 8 gives x/2+8, and this equals x-22. So x/2=30 and x=60. Checking: half of 60 is 30, and 30+8=38, while 60-22 is also 38.",
+        "设原价为 x。把它减半再加 8，得到 x/2+8，这等于 x-22。于是 x/2=30，所以 x=60。检验一下：60 的一半是 30，加 8 得 38，60-22 也等于 38。"
+      ],
+      "id": "fq-auto-0981698372819f5f95c0ba1c3772c9df",
+      "public_category": "ai",
+      "question": [
+        "A shop halves a price and then adds 8. The result is the same as subtracting 22 from the original price. What was the original price?",
+        "商店把一个价格减半后再加 8，结果正好等于原价减去 22。原价是多少？",
+        [
+          "60|60",
+          "44|44",
+          "52|52",
+          "64|64"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "Baby is the only option whose English plural is made by changing y to ies. Toy becomes toys, leaf becomes leaves, and car becomes cars, so those do not match the stated rule.",
+        "只有 baby 的英文复数是把 y 改成 ies。toy 变成 toys，leaf 变成 leaves，car 变成 cars，所以它们都不符合题目规则。"
+      ],
+      "id": "fq-auto-21665c3cab759808e057f4f1b5e4e624",
+      "public_category": "featured",
+      "question": [
+        "Choose the English word whose plural is formed by changing y to ies.",
+        "选出英文复数通过把 y 改成 ies 来构成的单词。",
+        [
+          "baby|baby",
+          "toy|toy",
+          "leaf|leaf",
+          "car|car"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "At the same temperature and for the same gas, pressure is proportional to the amount of gas divided by volume. Compare mass per liter: A is 1/1 = 1, B is 2/2 = 1, C is 3/2 = 1.5, and D is 2/3 about 0.67. So C must have the highest pressure. The equal ratios in A and B are a trap, because they are not above C.",
+        "在同温度、同种气体下，压强与气体的量除以体积成正比。比较每升质量：A 是 1/1=1，B 是 2/2=1，C 是 3/2=1.5，D 是 2/3 约 0.67。所以 C 的压强最高。A 和 B 的比值相等是陷阱，因为它们都没有 C 大。"
+      ],
+      "id": "fq-auto-21bee1244278f2c42b5a31bf9dc35d7c",
+      "public_category": "trivia",
+      "question": [
+        "Same gas, same temperature. Pressure depends on amount of gas divided by volume. Which container has the highest pressure: A 1 g in 1 L, B 2 g in 2 L, C 3 g in 2 L, or D 2 g in 3 L?",
+        "同一种气体、同一温度下，压强取决于气体的量除以体积。A 为 1 克装在 1 升，B 为 2 克装在 2 升，C 为 3 克装在 2 升，D 为 2 克装在 3 升。哪一个压强最高？",
+        [
+          "A|A",
+          "B|B",
+          "C|C",
+          "D|D"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "MOON is the only token with exactly two vowels, and both vowels are the same letter. The others either have different vowels or only one vowel.",
+        "MOON 是唯一恰好有两个元音而且这两个元音是同一个字母的词元。其他选项要么元音不同，要么元音数量不对。"
+      ],
+      "id": "fq-auto-2226d92002a8dc31e786f7bf94a0627d",
+      "public_category": "featured",
+      "question": [
+        "The rule counts only the letters in the quoted English token. Which token has exactly two vowels, and they are the same letter?",
+        "规则只计算引号里的英文词元。哪个词元恰好有两个元音，而且这两个元音是同一个字母？",
+        [
+          "TRIP|TRIP",
+          "CAME|CAME",
+          "SURGE|SURGE",
+          "MOON|MOON"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "Let the width be w. Then the length is w + 3, and the perimeter is 2(w + w + 3) = 26. So 4w + 6 = 26, giving w = 5 and length 8. The area is 5 × 8 = 40. The other choices come from using the wrong side lengths or forgetting the perimeter doubles both sides.",
+        "设宽为 w，长就是 w+3。周长是 2(w+w+3)=26，所以 4w+6=26，得 w=5，长=8。面积是 5×8=40。其余选项通常是把边长看错，或忘了周长要把两边都算两次。"
+      ],
+      "id": "fq-auto-26770d07a1743a56f5eb5cf2601abbbd",
+      "public_category": "ai",
+      "question": [
+        "A rectangle is 3 units longer than it is wide. Its perimeter is 26. What is its area?",
+        "一个长方形的长比宽多 3，周长是 26。它的面积是多少？",
+        [
+          "24|24",
+          "30|30",
+          "40|40",
+          "48|48"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "Only begins has letters in strict alphabetical order, so it fits the rule in the English and Chinese editions. The other choices break the order somewhere, even though they are all real words.",
+        "只有 \"begins\" 的字母是严格按字母表顺序排列的，所以它同时符合英文版和中文版的规则。其他选项都会在某一处打乱顺序。"
+      ],
+      "id": "fq-auto-2702d02d2992ecacd236a27e8e933499",
+      "public_category": "featured",
+      "question": [
+        "In both editions, inspect the quoted English word itself, not its meaning. Choose the only option whose letters are in strict alphabetical order.",
+        "在两个版本中都要直接看引号里的英文单词，不要看词义。选出唯一一个字母严格按字母表顺序排列的选项。",
+        [
+          "begins|begins",
+          "forest|forest",
+          "clouds|clouds",
+          "vortex|vortex"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let the tens digit be t and the ones digit be u. The clue says t is one more than u, and their product is 12. The only digit pair that fits is 4 and 3, giving 43. The other order fails the tens-digit condition.",
+        "设十位是 t，个位是 u。题目说十位比个位大 1，且两位数字的乘积是 12。符合的只有 4 和 3，所以这个数是 43。反过来 34 不满足十位更大的条件。"
+      ],
+      "id": "fq-auto-31d3fa31831f4ab38979cf85d3a86a2f",
+      "public_category": "ai",
+      "question": [
+        "A two-digit number has digits whose product is 12, and the tens digit is 1 larger than the ones digit. What number is it?",
+        "一个两位数的两位数字乘积是12，且十位比个位大1。这个数是多少？",
+        [
+          "34|34",
+          "24|24",
+          "32|32",
+          "43|43"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "Each group keeps the same three symbols, but one symbol is swapped for the next one in the repeating list. The visible sequence is ★ ○ ■, then ○ ■ ▲, then ■ ▲ ★. That shows the cycle ★ → ○ → ■ → ▲ → ★. The next group after ■ ▲ ★ must be ▲ ★ ○. Choice 4 is the only one with that exact visible order.",
+        "每组都保留三个符号，但会把其中一个替换成轮回列表中的下一个符号。题目可见顺序是 ★ ○ ■，然后是 ○ ■ ▲，再是 ■ ▲ ★。这说明循环是 ★ → ○ → ■ → ▲ → ★。因此在 ■ ▲ ★ 之后，下一组必须是 ▲ ★ ○。第4项是唯一符合这个顺序的。"
+      ],
+      "id": "fq-auto-445b4cb57b00494f9f7e3bd3d98f9f0c",
+      "public_category": "visual",
+      "question": [
+        "Watch the symbol wheel: ★ ○ ■, then ○ ■ ▲, then ■ ▲ ★. What comes next?",
+        "看这个符号轮：★ ○ ■，然后 ○ ■ ▲，再到 ■ ▲ ★。下一项是什么？",
+        [
+          "★ ○ ■|★ ○ ■",
+          "○ ★ ▲|○ ★ ▲",
+          "■ ○ ▲|■ ○ ▲",
+          "▲ ★ ○|▲ ★ ○"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "Read each row as a movement of the arrow tip around the four directions. The sequence is ↑ → ↓, then → ↓ ←, then ↓ ← ↑. Each new row shifts the three arrows one step forward through the cycle. So the next row must be ← ↑ →. The distractors either repeat a row too soon or shift the cycle the wrong way.",
+        "把每一行看成箭头方向在四个方向中轮换。题目依次是 ↑ → ↓，然后是 → ↓ ←，再是 ↓ ← ↑。每一行都把三个箭头按顺序前移一格。所以下一行应是 ← ↑ →。其他选项要么重复得太早，要么轮换方向不对。"
+      ],
+      "id": "fq-auto-4e44a2f62558ecbcb58f58a3f42cc639",
+      "public_category": "visual",
+      "question": [
+        "The arrows march forward in order: ↑ → ↓, then → ↓ ←, then ↓ ← ↑. What is the next row?",
+        "箭头按顺序前进：↑ → ↓，然后 → ↓ ←，再到 ↓ ← ↑。下一行是什么？",
+        [
+          "← ↑ →|← ↑ →",
+          "↑ ← →|↑ ← →",
+          "→ ↑ ←|→ ↑ ←",
+          "↓ → ↑|↓ → ↑"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "The possible finals are 2, 3, and 5. If both robots read before either writes, the last writer leaves 2 or 3. If one robot reads after the other has written, the later write can produce 5. No other value is possible because each write only adds 2 or 3 to a value that was read earlier.",
+        "可能的最终值是 2、3、5。若两人都先读后写，最后写入的人留下 2 或 3；若一人先写、另一人后读再写，就会得到 5。不会出现别的数，因为每次写回都只是在已读到的旧值上加 2 或加 3。"
+      ],
+      "id": "fq-auto-5223d9106552d5a449853b47b22ea62e",
+      "public_category": "ai",
+      "question": [
+        "A counter starts at 0. Robot A reads it once, then later writes the value it read plus 2. Robot B does the same with plus 3. The four steps can interleave, but each robot must read before it writes. Which set gives all possible final values?",
+        "计数器从 0 开始。机器人 A 先读一次，之后把读到的数加 2 写回；机器人 B 也先读一次，再把读到的数加 3 写回。四个步骤可交错进行，但每个机器人都必须先读后写。哪一组给出了所有可能的最终值？",
+        [
+          "2, 3, 5|2, 3, 5",
+          "2, 5|2, 5",
+          "3, 5|3, 5",
+          "2, 3, 4|2, 3, 4"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Abstemious works because its vowels appear as a, e, i, o, u in that exact order, and each vowel appears once. The distractors all fail by repeating, skipping, or scrambling the vowel order.",
+        "abstemious 符合，因为其中的元音按 a, e, i, o, u 的顺序出现，而且每个元音只出现一次。其他选项要么重复元音，要么漏掉元音，要么顺序被打乱。"
+      ],
+      "id": "fq-auto-5c7497221a7b860b45d56d2983703397",
+      "public_category": "featured",
+      "question": [
+        "Which English word has its vowels in alphabetical order from left to right, with no vowel repeated?",
+        "哪个英文单词的元音从左到右按字母顺序排列，而且没有任何元音重复？",
+        [
+          "education|education",
+          "ordinary|ordinary",
+          "abstemious|abstemious",
+          "separate|separate"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "hard",
+      "explanation": [
+        "Let the length be L and the width be L minus 3. The area is 40, so L(L-3)=40. Testing factor pairs of 40 gives 8 and 5, which differ by 3. So the rectangle is 8 by 5. The other choices either miss the area or do not satisfy the 3-unit difference.",
+        "设长为L，宽为L减3。面积是40，所以L(L-3)=40。检验40的因数对可得8和5，正好相差3，因此长宽分别是8和5。其余选项要么面积不对，要么不满足差3。"
+      ],
+      "id": "fq-auto-665d0de89d512d40d232200e5abd3970",
+      "public_category": "ai",
+      "question": [
+        "A rectangle has length 3 more than its width, and its area is 40. What are its dimensions?",
+        "一个长方形的长比宽多3，面积是40。它的长和宽分别是多少？",
+        [
+          "7 by 4|7乘4",
+          "9 by 6|9乘6",
+          "10 by 3|10乘3",
+          "8 by 5|8乘5"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Fall works because it can mean the season and also to drop downward. The other choices are common English words, but they do not have both meanings in the clue.",
+        "fall 符合，因为它既能表示秋天，也能表示掉落。其他选项虽然都是常见英文词，但不同时满足这两个意思。"
+      ],
+      "id": "fq-auto-69b9a0d62e1d545fad2b1de73e9d2cfe",
+      "public_category": "featured",
+      "question": [
+        "Which English word means both a season and to drop downward?",
+        "哪个英文单词既表示一个季节，也表示向下掉落？",
+        [
+          "spring|spring",
+          "right|right",
+          "bright|bright",
+          "fall|fall"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "Each line shifts the same three symbols one place to the left. The prompt shows ▲ ● ■, then ● ■ ▲, then ■ ▲ ●. The next left shift returns to ▲ ● ■. Option 3 matches that order exactly; the others break the rotation.",
+        "每一行都把三个符号向左移一格。题目依次是 ▲ ● ■，然后是 ● ■ ▲，再是 ■ ▲ ●。下一行再左移一格就回到 ▲ ● ■。第3项正好符合；其余选项都没有这个循环顺序。"
+      ],
+      "id": "fq-auto-6a7e21ba9ca40a2f51acfccc53f3a50f",
+      "public_category": "visual",
+      "question": [
+        "Look at the visible cycle: ▲ ● ■, then ● ■ ▲, then ■ ▲ ●. What comes next?",
+        "看这个可见循环：▲ ● ■，然后是 ● ■ ▲，再是 ■ ▲ ●。下一项是什么？",
+        [
+          "● ▲ ■|● ▲ ■",
+          "■ ● ▲|■ ● ▲",
+          "▲ ● ■|▲ ● ■",
+          "▲ ■ ●|▲ ■ ●"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let the number be 10a+b. Reversing the digits gives 10b+a, and the increase is 27, so 9(b-a)=27 and b-a=3. The digit sum is 11, so a+b=11. Solving gives a=4 and b=7, which makes 47. The other options do not satisfy both conditions.",
+        "设这个数为 10a+b。倒过来后是 10b+a，且比原数大 27，所以 9(b-a)=27，得到 b-a=3。又因为数字和是 11，所以 a+b=11。联立可得 a=4，b=7，因此这个数是 47。其他选项都不同时满足这两个条件。"
+      ],
+      "id": "fq-auto-6b9dcbab7445b2ca2e8b0f768a0912bc",
+      "public_category": "ai",
+      "question": [
+        "A two-digit number has digits that sum to 11. Reversing the digits makes the number 27 larger. What is the number?",
+        "一个两位数的两个数字之和是 11。把数字倒过来后，这个数会增大 27。这个数是多少？",
+        [
+          "38|38",
+          "56|56",
+          "74|74",
+          "47|47"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "The rule is about rearranging letters. Listen can be reordered to spell silent exactly, using the same six letters with no extras. The other options are not anagrams of silent, so they are traps. In the Chinese version, the quoted token 'listen' must stay the same because the test is on the English spelling itself.",
+        "题目考的是字母重排。listen 的字母可以完全重排成 silent，而且六个字母一个不多一个不少。其余选项都不是 silent 的字母重排，所以都是干扰项。中文题里引号中的 'listen' 必须保持原样，因为判断对象是英文拼写本身。"
+      ],
+      "id": "fq-auto-7c68d82f8aef760603e1e01ab6868477",
+      "public_category": "featured",
+      "question": [
+        "Which option can be rearranged to spell silent? The letters must be used exactly once.",
+        "哪一个选项可以重新排列拼成 silent？所有字母必须恰好各用一次。",
+        [
+          "listen|listen",
+          "tones|tones",
+          "quiet|quiet",
+          "stone|stone"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "Let the smaller count be y. Then the larger count is 2y because there are twice as many green tiles as yellow tiles. If 6 green tiles are removed, the counts become equal, so 2y-6=y. That gives y=6 and the original total is y+2y=18. The other choices do not satisfy both the ratio and the equal-after-removal condition.",
+        "设较少的数量为 y。因为绿色瓷砖是黄色的两倍，所以绿色是 2y。若拿走 6 个绿色后两边相等，就有 2y-6=y，于是 y=6。原来总数是 y+2y=18。其余选项都不能同时满足“原来是两倍”和“拿走 6 个后相等”。"
+      ],
+      "id": "fq-auto-81ee4a0215425367f069c016df3af25d",
+      "public_category": "ai",
+      "question": [
+        "A box has yellow tiles and green tiles. There are twice as many green tiles as yellow tiles. If 6 green tiles are removed, the two colors become equal. How many tiles were there at first?",
+        "盒子里有黄色瓷砖和绿色瓷砖。绿色瓷砖的数量是黄色的两倍。若拿走 6 个绿色瓷砖，两种颜色数量就相等了。起初一共有多少个瓷砖？",
+        [
+          "12|12",
+          "18|18",
+          "24|24",
+          "30|30"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "The word can works twice in English: it names a metal container, and it also means to be able to do something. The other choices do not match both meanings in the same simple way.",
+        "英文单词 can 有两个常见意思：既表示金属罐子，也表示有能力做某事。其他选项都不能同时符合这两层意思。"
+      ],
+      "id": "fq-auto-845d99e7a52f8bf619cec80403343f0a",
+      "public_category": "featured",
+      "question": [
+        "Which word can mean both a metal container and being able to do something?",
+        "哪个单词既能表示金属罐子，也能表示有能力做某事？",
+        [
+          "can|can",
+          "stone|stone",
+          "light|light",
+          "river|river"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "Assume the wave speed in the same medium stays constant. Wave speed equals frequency times wavelength. If frequency doubles while speed does not change, wavelength must be cut in half. The other choices ignore that fixed-speed relationship.",
+        "假设同一种介质里波速不变。波速等于频率乘波长。若频率加倍而波速不变，波长就必须减半。其他选项都没有体现这个固定波速关系。"
+      ],
+      "id": "fq-auto-855e60afaca9dad47c2433716f7b81af",
+      "public_category": "trivia",
+      "question": [
+        "Assume a wave travels in the same medium, so its speed stays constant. If the frequency doubles, what happens to the wavelength?",
+        "假设波在同一种介质中传播，因此波速保持不变。如果频率加倍，波长会怎样变化？",
+        [
+          "It doubles|加倍",
+          "It stays the same|不变",
+          "It becomes four times larger|变为四倍",
+          "It halves|减半"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let a be the number of 8-point tokens and b the number of 5-point tokens. Then a+b=7 and 8a+5b=50. Substituting b=7-a gives 8a+35-5a=50, so 3a=15 and a=5. The wrong choices fit the total count but not the total points.",
+        "设 8 分筹码有 a 个，5 分筹码有 b 个。于是 a+b=7，8a+5b=50。把 b=7-a 代入得 8a+35-5a=50，所以 3a=15，a=5。其他选项只对总个数看起来像对的，但总分不对。"
+      ],
+      "id": "fq-auto-88fc83089add5c894a013b28caa1a61f",
+      "public_category": "ai",
+      "question": [
+        "A game bag has 5-point and 8-point tokens. There are 7 tokens total and 50 points total. How many 8-point tokens are there?",
+        "一个游戏袋里有5分和8分筹码，共7枚，总分50分。8分筹码有几枚？",
+        [
+          "1|1",
+          "2|2",
+          "3|3",
+          "5|5"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "Only \"level\" reads the same forward and backward, so it is the palindrome. The other three look neat but break when reversed.",
+        "只有\"level\"正着读和倒着读都一样，所以它是回文词。其余三个看起来也整齐，但倒过来就不一样了。"
+      ],
+      "id": "fq-auto-8abd1706dda2996ed573da9f803ae5ca",
+      "public_category": "featured",
+      "question": [
+        "The Chinese line uses the same quoted English words. Choose the word that is a palindrome.",
+        "中文说明：四个引号里的英文词都保持原样。选出那个回文词。",
+        [
+          "\"level\"|\"level\"",
+          "\"cabin\"|\"cabin\"",
+          "\"orbit\"|\"orbit\"",
+          "\"flame\"|\"flame\""
+        ],
+        0
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Scan the letters in order and keep only the vowels A, E, I, O, U. Facetious contains them as A then E then I then O then U, with no breaks in that order. The other options contain the right vowels, but not in that exact sequence.",
+        "按顺序看字母，只找元音 A, E, I, O, U。facetious 里的元音正好依次是 A、E、I、O、U，中间虽然夹着别的字母，但顺序没有变。其他选项虽然也有元音，却不是这个顺序。"
+      ],
+      "id": "fq-auto-91b82f4de9d835aad2dae2036360c62e",
+      "public_category": "featured",
+      "question": [
+        "Pick the word whose vowels A, E, I, O, U appear in that order, ignoring other letters.",
+        "选出元音 A、E、I、O、U 按这个顺序出现的单词，其他字母忽略不看。",
+        [
+          "education|education",
+          "sequoia|sequoia",
+          "facetious|facetious",
+          "algorithm|algorithm"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let blue be b and red be b+3. After removing 5 red beads, the reds become b-2. The puzzle says the remaining blue beads are twice the remaining red beads, so b = 2(b-2). That gives b = 4, so the initial blue count is 4.",
+        "设蓝珠子有 b 个，红珠子有 b+3 个。拿走 5 个红珠后，剩下红珠为 b-2。题目说剩下的蓝珠是红珠的两倍，所以 b = 2(b-2)，解得 b = 4，因此蓝珠最初有 4 个。"
+      ],
+      "id": "fq-auto-9619698054ac42a327a9621a7baa3f5e",
+      "public_category": "ai",
+      "question": [
+        "A box has red and blue beads. There are 3 more red than blue. After 5 red beads are removed, the blue beads are twice the remaining red beads. How many blue beads were there at first?",
+        "盒子里有红珠和蓝珠。红珠比蓝珠多 3 个。拿走 5 个红珠后，蓝珠数变成剩下红珠的两倍。最初有多少个蓝珠？",
+        [
+          "2|2",
+          "3|3",
+          "5|5",
+          "4|4"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Sequoia is the only option that uses all five vowels exactly once: e, u, o, i, a. The others miss at least one vowel or repeat one, so they do not satisfy the rule.",
+        "sequoia 是唯一把五个元音 e, u, o, i, a 都各用一次的选项。其他选项至少缺少一个元音，或者重复了某个元音，所以不符合。"
+      ],
+      "id": "fq-auto-9fc33b0cb4bb47c9579e251ca56536de",
+      "public_category": "featured",
+      "question": [
+        "Which English word uses all five vowels exactly once?",
+        "哪个英文单词把五个元音都各用了一次？",
+        [
+          "routine|routine",
+          "author|author",
+          "generate|generate",
+          "sequoia|sequoia"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "Only cookie fits the rule: in its English spelling, exactly one letter, o, appears twice, and every other letter appears once. Garden, piano, and thrum all have no repeated letters, so they fail the condition.",
+        "只有 cookie 符合条件：它的英文拼写里只有一个字母 o 出现两次，其余字母都只出现一次。garden、piano 和 thrum 都没有重复字母，所以不符合。"
+      ],
+      "id": "fq-auto-a12aaf2bf916c3067a4304755069eda2",
+      "public_category": "featured",
+      "question": [
+        "Choose the English word whose spelling has exactly one repeated letter and no other repeats.",
+        "选择英文拼写中恰好只有一个重复字母、而且没有其他重复的单词。",
+        [
+          "cookie|cookie",
+          "garden|garden",
+          "piano|piano",
+          "thrum|thrum"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Stare works because removing the first letter gives tare and removing the last letter gives star, and both are valid English words. The other options fail one of those tests, so they do not fit the rule.",
+        "\"stare\" 符合，因为去掉首字母得到 \"tare\"，去掉尾字母得到 \"star\"，两者都是合法英文单词。其他选项至少有一步不成立。"
+      ],
+      "id": "fq-auto-c0058b9b0cdd89b02043724f4c9ac54c",
+      "public_category": "featured",
+      "question": [
+        "In both editions, use the same quoted English tokens. Choose the option that stays a real English word after deleting its first letter and also after deleting its last letter.",
+        "在两个版本中都使用相同的引号英文词。选出那个在删去首字母后仍是英文单词、删去尾字母后也仍是英文单词的选项。",
+        [
+          "grain|grain",
+          "stone|stone",
+          "crane|crane",
+          "stare|stare"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "If each box starts with x apples, then moving 6 apples changes the two boxes to x minus 6 and x plus 6. One box becomes twice another only if x plus 6 equals 2(x minus 6), which gives x=18. So the original amount per box was 18. The trap is to think the moved apples change the total; they do not.",
+        "设每个盒子原来有x个苹果。移动6个后，两盒变成x减6和x加6。若一盒是另一盒的两倍，则x加6等于2(x减6)，解得x=18。所以每盒原来是18个。容易误以为搬动苹果会改变总数，其实总数不变。"
+      ],
+      "id": "fq-auto-c298334ba1cc0f9a92e388a927aa2c78",
+      "public_category": "ai",
+      "question": [
+        "Five identical boxes each start with the same number of apples. You move 6 apples from one box to another. After that, one of those two boxes has twice as many apples as the other. How many apples were in each box at first?",
+        "五个相同的盒子一开始都有相同数量的苹果。你从一个盒子里拿出6个放进另一个盒子。之后，这两个盒子中有一个的苹果数是另一个的两倍。起初每盒有多少个苹果？",
+        [
+          "12|12",
+          "18|18",
+          "24|24",
+          "30|30"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "Three times a number plus half of the same number is 42, so 3.5 times the number is 42. That gives the number 12. The distractors miss the balance between the whole and the half.",
+        "一个数的 3 倍加上它的一半等于 42，所以这个数的 3.5 倍是 42，解得该数为 12。干扰项忽略了整数部分和一半部分必须同时满足。"
+      ],
+      "id": "fq-auto-c62d4168cdf033e3c4e3cf267659ba8b",
+      "public_category": "ai",
+      "question": [
+        "Three times a number plus half of it equals 42. What is the number?",
+        "一个数的 3 倍加上它的一半等于 42。这个数是多少？",
+        [
+          "10|10",
+          "14|14",
+          "12|12",
+          "16|16"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "The rule is that the vowels must appear in alphabetical order from left to right. Facetious has a e i o u in that order, so it fits. The others fail: sequoia puts o before i and a, education has e u a i o, and audio has a u i o, which is not alphabetical because i comes after u.",
+        "规则是元音从左到右必须按字母顺序出现。facetious 里的 a e i o u 正好依次排列，所以它符合。其余选项都不行：sequoia 里 o 在 i 和 a 前面，education 是 e u a i o，audio 是 a u i o，i 在 u 后面，不是字母顺序。"
+      ],
+      "id": "fq-auto-c95c2116c9e4b4104434f06b4c944cd7",
+      "public_category": "featured",
+      "question": [
+        "In this puzzle, count only A E I O U as vowels. Which word has the vowels in alphabetical order from left to right?",
+        "在这个题里，只把 A E I O U 算作元音。哪个单词的元音从左到右按字母顺序排列？",
+        [
+          "facetious|facetious",
+          "sequoia|sequoia",
+          "education|education",
+          "audio|audio"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "hard",
+      "explanation": [
+        "Let the number be 10a+b. The reversed number is 10b+a. Their difference is 27, so 9(b-a)=27 and b-a=3. The digits also sum to 9, so a+b=9. Solving gives a=3 and b=6, hence the number is 36. The trap is to guess from the difference alone and miss the digit-sum condition.",
+        "设这个两位数为 10a+b，翻转后为 10b+a。差是 27，所以 9(b-a)=27，得 b-a=3。又因数字和为 9，故 a+b=9。联立得 a=3、b=6，所以这个数是 36。陷阱是只看差值而忘了数字和。"
+      ],
+      "id": "fq-auto-e5d5b5b56c86ca5e29dd0fadda5bb788",
+      "public_category": "ai",
+      "question": [
+        "A two-digit number has digits that add to 9. Reversing the digits makes a number 27 larger. What is the number?",
+        "一个两位数的两个数字之和为 9。把数字倒过来后，得到的数比原数大 27。这个数是多少？",
+        [
+          "36|36",
+          "27|27",
+          "63|63",
+          "45|45"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "The original total age is 4 × 12 = 48. After a 16-year-old joins, the total becomes 64. Dividing by 5 gives 12.8. The distractors come from averaging too early, or adding 16 to 12 instead of to the total.",
+        "原来 4 人的总年龄是 4×12=48。再加入一位 16 岁的人后，总和变成 64。新的平均数是 64÷5=12.8。干扰项常见于把平均数先算错，或把 16 直接加到 12 上。"
+      ],
+      "id": "fq-auto-ed8c65a8f1e1fc8792f9b1c130e8c1ee",
+      "public_category": "ai",
+      "question": [
+        "Four students have an average age of 12. Then one 16-year-old joins the group. What is the new average age?",
+        "4 名学生的平均年龄是 12 岁，后来又加入 1 名 16 岁的学生。新的平均年龄是多少？",
+        [
+          "11.8|11.8",
+          "12|12",
+          "12.8|12.8",
+          "13.2|13.2"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "Let the tens digit be t and the ones digit be u. The sum is 11, so t + u = 11. Reversing the digits makes the number 27 smaller, so 10t + u - (10u + t) = 27, which means 9(t - u) = 27 and t - u = 3. Solving the two equations gives t = 7 and u = 4, so the number is 74. The other choices miss either the sum or the difference.",
+        "设十位是t，个位是u。题目说两位数之和是11，所以t + u = 11。交换数字后小27，表示10t + u - (10u + t) = 27，于是9(t - u) = 27，得到t - u = 3。联立可得t = 7，u = 4，所以答案是74。其他选项不是和不对，就是差不对。"
+      ],
+      "id": "fq-auto-f5205fed8dd55dc3331d9f0fb71090e6",
+      "public_category": "ai",
+      "question": [
+        "A two-digit number has digits that add to 11. Swapping the digits makes the number 27 smaller. Which number works?",
+        "一个两位数的两个数字之和是11。交换数字后，这个数会变小27。哪个数符合？",
+        [
+          "52|52",
+          "74|74",
+          "83|83",
+          "47|47"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "Try the remainders. The number must leave 1 when divided by 4 and 2 when divided by 3. Among the choices, only 17 does both: 17 mod 4 is 1 and 17 mod 3 is 2. The others fail one of the two tests, so they are traps.",
+        "看余数即可。这个数除以 4 余 1，除以 3 余 2。四个选项里只有 17 同时满足：17 除以 4 余 1，17 除以 3 余 2。其余三个都会在其中一条条件上失败。"
+      ],
+      "id": "fq-auto-fbce138e0372fcb7b68378344c5227f6",
+      "public_category": "ai",
+      "question": [
+        "A number between 10 and 20 leaves remainder 1 when divided by 4 and remainder 2 when divided by 3. Which option is it?",
+        "一个 10 到 20 之间的数，除以 4 余 1，除以 3 余 2。是哪一个？",
+        [
+          "11|11",
+          "14|14",
+          "17|17",
+          "19|19"
+        ],
+        2
+      ]
+    }
+  ],
+  "schema_version": 3
+}
