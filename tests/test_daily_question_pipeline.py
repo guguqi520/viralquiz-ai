@@ -673,3 +673,71 @@ class StatusBudgetPrivacyTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SplitRecoveryTests(unittest.TestCase):
+    def test_historical_pending_does_not_select_a_paid_historical_generation_day(self):
+        from contextlib import redirect_stdout
+        class Gateway:
+            def call(self, action, payload):
+                if action == "resume_day":
+                    return {"day": "2026-12-16"}
+                day = payload["day"]
+                count = 50 if day == "2026-12-16" else 0
+                return {"day": day, "enabled": True, "waiting": False, "ready": True,
+                        "starts_on":"2026-12-16", "reason":"ready", "complete": False,
+                        "accepted":{"free":count,"premium":0},
+                        "published":{"free":34 if count else 0,"premium":0}}
+        with patch.object(pipeline, "Gateway", return_value=Gateway()), \
+                patch.object(pipeline.sys, "argv", ["daily_question_pipeline.py","select-day","--day","2026-12-19","--split-recovery"]), \
+                patch.object(pipeline.os, "environ", {}), redirect_stdout(io.StringIO()) as out:
+            pipeline.main()
+        result=json.loads(out.getvalue())
+        self.assertEqual(result["day"],"2026-12-19")
+        self.assertTrue(result["generate_today"])
+        self.assertEqual(result["recovery_days"],["2026-12-16"])
+
+    def test_bad_old_date_is_deferred_and_valid_day_can_materialize(self):
+        from contextlib import redirect_stdout
+        import daily_free_publication as pub
+        class Gateway:
+            def call(self, action,payload):
+                assert action == "pending_free"
+                return {"questions":[{"id":payload["day"]}]}
+        def mock_materialize(root,day,eligible):
+            if day=="2026-12-16":
+                raise ValueError("isolated validation failure")
+            return {"day":day,"ready":True,"accepted":len(eligible)}
+        with patch.object(pipeline,"Gateway",return_value=Gateway()), \
+                patch.object(pub,"partition_free",side_effect=lambda day,rows:(rows,{})), \
+                patch.object(pub,"materialize",side_effect=mock_materialize), \
+                patch.object(pipeline.sys,"argv",["daily_question_pipeline.py","materialize-days","--days","2026-12-16,2026-12-19"]), \
+                patch.object(pipeline.os,"environ",{}), redirect_stdout(io.StringIO()) as out:
+            pipeline.main()
+        result=json.loads(out.getvalue())
+        self.assertEqual(result["ready_days"],["2026-12-19"])
+        self.assertEqual(result["days"][0]["reason"],"publication_validation_blocked")
+
+    def test_verify_marks_only_eligible_ids_after_live_receipt(self):
+        from contextlib import redirect_stdout
+        import daily_free_publication as pub
+        rows=[{"id":"eligible"},{"id":"held"}]
+        calls=[]
+        class Gateway:
+            def call(self, action,payload):
+                calls.append((action,payload))
+                if action=="pending_free":
+                    return {"questions":rows}
+                self_outer.assertEqual(payload["question_ids"],["eligible"])
+                return {"ok":True,"marked_published":1}
+        self_outer=self
+        with patch.object(pipeline,"Gateway",return_value=Gateway()), \
+                patch.object(pub,"partition_free",return_value=([rows[0]],{"editorial_review":1})), \
+                patch.object(pub,"verify_deployment",return_value={"commit":"a"*40,"verified_free_questions":1}), \
+                patch.object(pipeline.sys,"argv",["daily_question_pipeline.py","verify-days","--days","2026-12-16"]), \
+                patch.object(pipeline.os,"environ",{}), redirect_stdout(io.StringIO()) as out:
+            pipeline.main()
+        result=json.loads(out.getvalue())
+        self.assertEqual(result["days"][0]["held"],1)
+        self.assertEqual(result["days"][0]["marked_published"],1)
+        self.assertEqual([x[0] for x in calls],["pending_free","mark_free_published"])

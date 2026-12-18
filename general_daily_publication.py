@@ -12,6 +12,7 @@ from pathlib import Path
 from ai_audience import general_audience_issue
 from ai_reasoning import general_reasoning_issue
 from question_growth import clean
+from daily_question_quality import normalize as normalize_option
 
 TOKEN = re.compile(r"^[a-zA-Z0-9_-]{1,100}$")
 
@@ -67,7 +68,7 @@ def validate_general_publication(root: Path, status: dict) -> None:
             if key in normalized[lang]:
                 raise ValueError("Repeated general daily question")
             normalized[lang].add(key)
-            if len({clean(option.split("|")[lang]) for option in q[2]}) != 4:
+            if len({normalize_option(option.split("|")[lang]) for option in q[2]}) != 4:
                 raise ValueError("Repeated general daily answer option")
         if q not in current or general_audience_issue(q) or general_reasoning_issue(q):
             raise ValueError("Unpublished or unsuitable general daily question")
@@ -85,3 +86,4 @@ def validate_general_publication(root: Path, status: dict) -> None:
                 not re.fullmatch(r"[0-9a-f]{64}", str(evidence.get("archive_sha256", ""))) or
                 status.get("content_sha256") != digest(daily)):
             raise ValueError("Automatic review publication receipt mismatch")
+

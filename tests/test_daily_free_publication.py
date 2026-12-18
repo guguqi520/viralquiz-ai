@@ -214,3 +214,52 @@ class FreePublicationTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SymbolPublicationRegressionTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        fixture(self.root)
+
+    def symbolic(self):
+        rows = accepted_rows()[:7]
+        row = rows[0]["question"]
+        row.update(category="patterns", question=[
+            "The pointer turns clockwise from up to right to down. Which symbol comes next?",
+            "指针顺时针从上转到右，再转到下。接下来是哪一个符号？"],
+            options=[[x,x] for x in ("←","→","↑","↓")], correct=0,
+            explanation=["The pointer turns ninety degrees clockwise each time, so left follows down.",
+                         "指针每次顺时针转九十度，因此向下之后是向左。"])
+        return rows
+
+    def test_meaningful_symbols_survive_final_publication_check(self):
+        rows = self.symbolic()
+        self.assertTrue(publication.materialize(self.root, DAY, rows)["ready"])
+        daily = json.loads((self.root / "daily-questions.json").read_text())
+        self.assertTrue(any("←|←" in row[2] for row in daily["general"]))
+
+    def test_duplicate_symbols_and_changed_translation_are_quarantined_not_published(self):
+        rows = self.symbolic()
+        rows[0]["question"]["options"][0][1] = "→"
+        rows[1]["question"]["options"][1] = copy.deepcopy(rows[1]["question"]["options"][0])
+        eligible, held = publication.partition_free(DAY, rows)
+        self.assertEqual(len(eligible), 5)
+        self.assertEqual(sum(held.values()), 2)
+        self.assertTrue(publication.materialize(self.root, DAY, eligible)["ready"])
+        daily = json.loads((self.root / "free-daily-archive" / (DAY + ".json")).read_text())
+        self.assertEqual(daily["accepted_count"], 5)
+        self.assertNotIn(rows[0]["id"], {x["id"] for x in daily["rows"]})
+
+    def test_immutable_holds_use_exact_content_and_do_not_remove_published_rows(self):
+        from unittest.mock import patch
+        rows = self.symbolic()
+        held_digest = publication.digest(rows[0]["question"])
+        with patch.object(publication, "REVIEW_HOLDS_20261216", {held_digest: "editorial_review"}):
+            eligible, held = publication.partition_free("2026-12-16", rows)
+            self.assertEqual(len(eligible), 6)
+            self.assertEqual(held, {"editorial_review": 1})
+            rows[0]["published_at"] = "2026-12-16T00:00:00Z"
+            with self.assertRaisesRegex(ValueError, "published"):
+                publication.partition_free("2026-12-16", rows)

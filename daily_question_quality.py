@@ -9,6 +9,7 @@ from __future__ import annotations
 from collections import Counter
 import copy
 import difflib
+from decimal import Decimal
 import hashlib
 import json
 import math
@@ -51,6 +52,9 @@ _LETTER_OPTION_RULES = tuple(re.compile(pattern, re.I) for pattern in (
     r"(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s+"
     r"(?:(?:distinct|different|English)\s+)?(?:letters?|vowels?|consonants?)\b",
     r"\banagrams?\b",
+    r"\b(?:strict )?alphabetical order\b|\bpalindrome\b|\b(?:repeated|repeating) letter\b",
+    r"\b(?:word|token|spelling).{0,70}\b(?:reversed|rearranged)\b",
+    r"\b(?:quoted English (?:word|token)s?)\b|字母表顺序|回文|重复字母",
     r"\b(?:remov(?:e|es|ed|ing)|delet(?:e|es|ed|ing)|mov(?:e|es|ed|ing)|"
     r"shift(?:s|ed|ing)?|rotat(?:e|es|ed|ing)|revers(?:e|es|ed|ing)|"
     r"rearrang(?:e|es|ed|ing)|swap(?:s|ped|ping)?|drop(?:s|ped|ping)?)\b"
@@ -180,6 +184,19 @@ def validate_candidate(row: object, expected_tier: str | None = None) -> dict:
         if len({normalize(option[lang]) for option in result["options"]}) != 4:
             raise QualityError("duplicate_options")
     _check_letter_option_preservation(result)
+    # Pure-symbol options are literal, not translatable. This also catches
+    # opposite arrows or substituted shapes in an otherwise valid translation.
+    for en, zh in result["options"]:
+        literal = normalize(en)
+        if literal and all(not c.isalnum() for c in literal):
+            if normalize(zh) != literal:
+                raise QualityError("symbol_option_token_mismatch")
+        # A literal number is the same in every edition. Avoid treating units,
+        # spelled-out quantities or translated prose as plain numeric choices.
+        numbers = [unicodedata.normalize("NFKC", x).strip().replace("−", "-") for x in (en, zh)]
+        if all(re.fullmatch(r"[+-]?\d+(?:\.\d+)?", x) for x in numbers):
+            if Decimal(numbers[0]) != Decimal(numbers[1]):
+                raise QualityError("numeric_option_token_mismatch")
     result["reasoning_key"] = _text(row["reasoning_key"], 8, 160, "invalid_reasoning_key")
     if normalize(result["reasoning_key"]) in _GENERIC_KEYS:
         raise QualityError("reasoning_key_too_broad")
@@ -499,3 +516,4 @@ def diversity_report(rows: list[dict], target: int) -> dict:
             "minimum_categories": min_categories, "maximum_per_category": max_category,
             "maximum_per_answer_position": max_position,
             "hard_questions_still_needed": max(0, min_hard - difficulty["hard"])}
+
