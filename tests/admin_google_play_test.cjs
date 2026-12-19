@@ -96,7 +96,7 @@ test("sync serializes clicks, calls dedicated endpoint then reloads official dat
 });
 test("Google report permission errors leave the signed-in administrator and existing data intact",async()=>{
   setup();ui.reset({googlePlay:official()});await ui.syncGooglePlay(async()=>{throw Object.assign(Error("reports_permission_denied"),{status:502,code:"reports_permission_denied"});});
-  assert.ok(ui.getState().data);assert.equal(ui.getState().googlePlay.snapshots[0].value,7);assert.match(text("google-play-status"),/全局“查看应用信息”/);
+  assert.ok(ui.getState().data);assert.equal(ui.getState().googlePlay.snapshots[0].value,7);assert.match(text("google-play-status"),/账号级报表只读权限.*48 小时/);
 });
 test("gameplay requests Android and preserves UTC null history without deriving DAU from installs",async()=>{
   setup();let request;
