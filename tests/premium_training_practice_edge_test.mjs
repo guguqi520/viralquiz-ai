@@ -31,7 +31,7 @@ test('verified server identity is used and a depleted practice pool is a recover
   async executeRpc(...args){calls.push(args);return {ok:false,reason:'practice_content_unavailable',unit_id:'logic-ordering',available_count:3};}
  });
  assert.equal(response.status,409);
- assert.deepEqual(calls,[[user,'start',{track:'logic',unit_id:'logic-ordering',mode:'practice',locale:'en',request_id:requestId}]]);
+ assert.deepEqual(calls,[[user,'start',{track:'logic',unit_id:'logic-ordering',mode:'practice',locale:'en',request_id:requestId},'web']]);
  assert.equal((await response.json()).reason,'practice_content_unavailable');
 });
 

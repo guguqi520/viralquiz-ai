@@ -1,0 +1,36 @@
+name: Synchronize official Google Play reports
+
+on:
+  schedule:
+    # Google publishes daily data after processing. Overlap captures revisions.
+    - cron: '13 1,7,13,19 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/google-play-reports-sync.yml'
+      - 'tools/google_play_reports_sync.py'
+      - 'supabase/functions/google-play-reports/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: viralquiz-google-play-reports
+  cancel-in-progress: false
+
+jobs:
+  synchronize:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Import official reports without long-lived worker secrets
+        run: python tools/google_play_reports_sync.py

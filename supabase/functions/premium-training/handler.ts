@@ -3,7 +3,7 @@ type Shape=Record<string,unknown>;
 export type TrainingAction="overview"|"start"|"get"|"hint"|"answer"|"reset";
 export type TrainingDependencies={
  verifyUser:(token:string)=>Promise<{id:string;email_confirmed_at?:string|null}|null>;
- executeRpc:(userId:string,action:TrainingAction,payload:Shape)=>Promise<Shape>;
+ executeRpc:(userId:string,action:TrainingAction,payload:Shape,observedPlatform:"web"|"android"|"ios")=>Promise<Shape>;
 };
 export const TRACKS=["logic","numbers","patterns","probability","planning","words"] as const;
 export const UNITS=[
@@ -67,7 +67,8 @@ export async function handleTrainingRequest(req:Request,deps:TrainingDependencie
  try{user=await deps.verifyUser(token);}catch{return reply(503,"authentication_unavailable");}
  if(!user||!id(user.id)||typeof user.email_confirmed_at!=="string"||!user.email_confirmed_at)return reply(401,"verified_email_required");
  try{
-  const result=await deps.executeRpc(user.id,routed.action,routed.payload);
+  const observedPlatform=origin==="https://localhost"?"android":origin==="capacitor://localhost"?"ios":"web";
+  const result=await deps.executeRpc(user.id,routed.action,routed.payload,observedPlatform);
   if(result.ok===true)return reply(200,"ok",result);
   const reason=typeof result.reason==="string"?result.reason:"training_unavailable";
   const status=reason==="rate_limited"?429:reason==="invalid_request"?400:

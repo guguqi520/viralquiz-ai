@@ -65,6 +65,34 @@
       </section>
 
       <section class="view" id="view-stores" aria-label="商店与下载" hidden>
+        <section id="google-play-panel" class="play-panel" aria-labelledby="google-play-title">
+          <article class="card play-heading-card">
+            <div class="card-heading"><div><p class="eyebrow">GOOGLE PLAY · 官方统计</p><h2 id="google-play-title">Android 下载与地区分析</h2><p>ViralQuiz AI · com.playviralquiz.mobile</p></div><div class="play-actions"><span id="google-play-badge" class="badge neutral">等待读取</span><button type="button" id="google-play-sync" class="button primary compact">同步 Google Play 报表</button></div></div>
+            <p id="google-play-status" class="form-status" role="status" aria-live="polite">登录后读取官方报告及同步状态。</p>
+            <p id="google-play-scope" class="help-text">Google Play 仅统计 Android；官方安装报表不按购买的正式／测试环境拆分。</p>
+          </article>
+          <div id="google-play-content" hidden>
+            <p id="google-play-coverage" class="notice"></p>
+            <div id="google-play-metrics" class="metrics-grid"></div>
+            <article class="card chart-card"><div class="card-heading"><div><h2>每日安装与卸载</h2><p>用户安装与设备安装分开统计；空缺日期不补零。</p></div><span class="badge neutral">太平洋时间</span></div><div id="google-play-chart" class="chart-container tall"></div><div class="chart-legend"><span class="legend-purple">用户安装</span><span class="legend-blue">设备安装</span><span class="legend-green">设备卸载</span></div></article>
+            <article class="card"><div class="card-heading"><div><h2>最新安装存量</h2><p>各指标取最近有报告的一天，日期分别标注；不跨天累加。</p></div></div><div id="google-play-snapshots" class="metrics-grid play-snapshots"></div><p class="help-text">“活跃设备上的安装”表示最近使用过的设备仍装有 App，不代表当天打开 App 或玩过游戏的人数。</p></article>
+            <article class="card"><div class="card-heading"><div><h2>国家、语言与版本分布</h2><p>同一指标的三个独立维度；不能把三个分布相加。</p></div><label class="play-dimension-control">分布指标<select id="google-play-breakdown-metric"><option value="downloads">用户安装</option><option value="device_downloads">设备安装</option></select></label></div><p id="google-play-breakdown-note" class="help-text"></p><div class="play-distribution-grid"><section aria-labelledby="google-play-country-title"><h3 id="google-play-country-title">国家与地区</h3><div id="google-play-countries" class="bar-list"></div></section><section aria-labelledby="google-play-language-title"><h3 id="google-play-language-title">商店报告语言</h3><div id="google-play-languages" class="bar-list"></div></section><section aria-labelledby="google-play-version-title"><h3 id="google-play-version-title">应用版本</h3><div id="google-play-versions" class="bar-list"></div></section></div><details class="play-details"><summary>查看全部分布数据</summary><div id="google-play-breakdown-table" class="table-scroll"></div></details><p class="help-text">地区来自 Google Play 官方国家／地区报表，不推算省、市、年龄或个人位置；商店语言与游戏界面语言分别统计。</p></article>
+            <article class="card"><div class="card-heading"><div><h2>每日官方数据明细</h2><p>日期保留 Google Play 的 America/Los_Angeles 时区。“—”表示缺失或不可用，0 才表示来源明确返回零。</p></div><button type="button" id="google-play-export" class="button secondary compact">导出 Google Play 明细</button></div><div id="google-play-daily-table" class="table-scroll"></div></article>
+            <article class="card"><div class="card-heading"><div><h2>来源与同步记录</h2><p>后台刷新和 Google 发布新数据是两个独立时间。</p></div></div><div id="google-play-source" class="definition-list"></div><p class="help-text">Google 每天采集数据，官方月度报表通常延迟 3–7 天更新。点击同步会检查最新报表；每分钟刷新只读取后台已收到的数据，不会让 Google 的报告提前产生。</p><div id="google-play-reports-table" class="table-scroll"></div><ul id="google-play-notes" class="plain-list"></ul></article>
+          </div>
+          <article id="android-gameplay-panel" class="card play-activity-card" hidden>
+            <div class="card-heading"><div><h2>Android 每天实际游戏玩家</h2><p>游戏后台记录 · 已验证账号开始游戏 · UTC 自然日</p></div><span class="badge purple">独立游戏数据源</span></div>
+            <p id="android-gameplay-status" class="form-status" role="status" aria-live="polite">等待读取游戏记录。</p>
+            <div id="android-gameplay-metrics" class="metrics-grid"></div>
+            <div id="android-gameplay-chart" class="chart-container tall"></div><div class="chart-legend"><span class="legend-purple">每日游戏玩家</span><span class="legend-green">开始局数</span></div>
+            <p id="android-gameplay-coverage" class="help-text"></p>
+            <div id="android-gameplay-daily-table" class="table-scroll"></div>
+            <div class="play-activity-grid"><div><strong>与 Google Play DAU 的区别</strong><p>Google Play 的 DAU 表示打开 App 的人数，当前安装报表不提供该指标。这里统计真正开始游戏的已验证账号。</p></div><div><strong>平台识别范围</strong><p>平台来自请求来源标记，未经设备完整性验证。历史未标记平台的游戏记录保留为未知，不追认为 Android 玩家；未登录游客不计入账号人数。</p></div></div>
+            <p class="help-text">此曲线按 UTC 归日，安装曲线按太平洋时间归日，不能直接逐日相减。安装存量不会换算成每日玩家。</p>
+            <button type="button" class="text-button" data-view="traffic">查看网站与全平台游戏活跃</button>
+          </article>
+        </section>
+        <h2 class="store-comparison-title">商店汇总与历史报表</h2>
         <div id="store-cards" class="two-columns"></div>
         <article class="card chart-card"><div class="card-heading"><div><h2>每日商店下载</h2><p>Google Play 与 App Store 的官方报表分别展示</p></div><span class="badge neutral">官方报表</span></div><div id="store-chart" class="chart-container tall"></div><div class="chart-legend"><span class="legend-purple">Google Play</span><span class="legend-blue">App Store</span></div></article>
         <div class="two-columns"><article class="card"><div class="card-heading"><div><h2>下载地区</h2><p>以商店报表的国家或地区为准</p></div></div><div id="store-country-breakdown" class="bar-list"></div></article><article class="card"><div class="card-heading"><div><h2>下载报表说明</h2><p>让不同平台的数据保持可比</p></div></div><ul class="plain-list"><li>首次下载、重新下载、安装与首次打开分别记录。</li><li>平台报表有延迟；最近报告日期与导入日期会单独显示。</li><li>未接入、缺失与隐私门槛导致的空值保留为“不可用”。</li><li>报表按来源时区归日，不能直接当作玩家所在地的一天。</li></ul></article></div>

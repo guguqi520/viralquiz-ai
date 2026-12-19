@@ -14,11 +14,11 @@ Deno.serve((req:Request)=>handleTrainingRequest(req,{
   const user=await r.json();
   return {id:user.id,email_confirmed_at:user.email_confirmed_at};
  },
- async executeRpc(userId,action,payload){
+ async executeRpc(userId,action,payload,observedPlatform){
   const key=serverKey();
-  const r=await fetch(BASE+"/rest/v1/rpc/vq_premium_training_gateway_v1",{method:"POST",cache:"no-store",redirect:"error",signal:AbortSignal.timeout(15000),
+  const r=await fetch(BASE+"/rest/v1/rpc/vq_premium_training_observed_v1",{method:"POST",cache:"no-store",redirect:"error",signal:AbortSignal.timeout(15000),
    headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json"},
-   body:JSON.stringify({p_user_id:userId,p_action:action,p_payload:payload})});
+   body:JSON.stringify({p_user_id:userId,p_action:action,p_payload:payload,p_platform:observedPlatform})});
   if(!r.ok)throw Error("training_rpc_unavailable");
   return await r.json();
  }

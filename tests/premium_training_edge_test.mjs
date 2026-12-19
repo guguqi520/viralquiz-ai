@@ -109,7 +109,7 @@ test('exact native origins preserve Auth identity and the private entitlement ga
   });
   assert.equal(denied.status,403);assert.equal(denied.headers.get('access-control-allow-origin'),nativeOrigin);
   assert.deepEqual(await denied.json(),{ok:false,reason:'entitlement_not_available'});
-  assert.deepEqual(calls,[[member,'start',{track:'logic',mode:'learn',locale:'en',request_id:sid}]]);
+  assert.deepEqual(calls,[[member,'start',{track:'logic',mode:'learn',locale:'en',request_id:sid},nativeOrigin==='https://localhost'?'android':'ios']]);
  }
  for(const invalidOrigin of ['http://localhost','https://localhost:444','https://localhost.attacker.invalid','capacitor://localhost:444','capacitor://localhost.attacker.invalid','capacitor://127.0.0.1','capacitor://localhost/','null']){
   const req=new Request(origin,{method:'OPTIONS',headers:{Origin:invalidOrigin}});

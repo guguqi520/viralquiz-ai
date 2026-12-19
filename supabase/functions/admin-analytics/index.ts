@@ -17,7 +17,7 @@ const id = (v: unknown): v is string => typeof v === "string" && UUID.test(v);
 export function validateRequest(raw: unknown): { action: string; payload: Shape } | null {
  if (!shape(raw) || typeof raw.action !== "string") return null;
  const { action, ...payload } = raw;
- if (action === "dashboard") {
+ if (action === "dashboard" || action === "gameplay_metrics") {
   if (!keys(payload, ["days", "platform", "environment"]) || (payload.days !== undefined && ![7,30,90].includes(payload.days as number)) ||
    (payload.platform !== undefined && !["all","web","android","ios"].includes(String(payload.platform))) ||
    (payload.environment !== undefined && !["all","live","test"].includes(String(payload.environment)))) return null;
@@ -94,9 +94,9 @@ async function verifyUser(token: string): Promise<VerifiedAccount|null> {
 }
 async function executeRpc(userId: string|null,action: string,payload: Shape): Promise<Shape> {
  const key=secret(),h:Record<string,string>={apikey:key,"Content-Type":"application/json",Accept:"application/json"};if(key.startsWith("eyJ"))h.Authorization="Bearer "+key;
- const social=action==="social_reports";
- const rpc=social?"vq_admin_social_reports_v1":"vq_admin_analytics_gateway_v1";
- const body=social?{p_user_id:userId}:{p_user_id:userId,p_action:action,p_payload:payload};
+ const social=action==="social_reports",gameplay=action==="gameplay_metrics";
+ const rpc=social?"vq_admin_social_reports_v1":gameplay?"vq_admin_gameplay_metrics_v1":"vq_admin_analytics_gateway_v1";
+ const body=social?{p_user_id:userId}:gameplay?{p_user_id:userId,p_days:payload.days,p_platform:payload.platform,p_environment:payload.environment}:{p_user_id:userId,p_action:action,p_payload:payload};
  const response=await fetch(PROJECT+"/rest/v1/rpc/"+rpc,{method:"POST",cache:"no-store",redirect:"error",signal:AbortSignal.timeout(15000),headers:h,body:JSON.stringify(body)});
  if(!response.ok)throw Error("gateway_unavailable");const data:unknown=await response.json();if(!shape(data)||typeof data.ok!=="boolean")throw Error("gateway_invalid");return data;
 }

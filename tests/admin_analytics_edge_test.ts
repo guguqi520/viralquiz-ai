@@ -31,6 +31,18 @@ Deno.test("private responses never cache and server-supplied identity is exclusi
  assert(JSON.stringify(d.calls).includes(UID));
  for(const body of [{action:"dashboard",user_id:UID},{action:"dashboard",email:"x@example.invalid"},{action:"dashboard",app_metadata:{analytics_admin:true}}])assert((await handleAdminAnalytics(req(body),d.value)).status===400);
 });
+Deno.test("observed gameplay metrics require an admin and reject caller-supplied identity or invalid scope",async()=>{
+ const parsed=validateRequest({action:"gameplay_metrics",days:7,platform:"android",environment:"live"});
+ assert(parsed?.action==="gameplay_metrics"&&parsed.payload.days===7);
+ for(const patch of [{days:365},{platform:"phone"},{environment:"production"},{user_id:UID},{source:"google_play"}])assert(validateRequest({action:"gameplay_metrics",...patch})===null);
+ assert((await handleAdminAnalytics(req({action:"gameplay_metrics"},{token:""}),deps().value)).status===401);
+ const ordinary=deps({...verified,app_metadata:{}});
+ assert((await handleAdminAnalytics(req({action:"gameplay_metrics"}),ordinary.value)).status===403);assert(ordinary.calls.length===0);
+ const allowed=deps();assert((await handleAdminAnalytics(req({action:"gameplay_metrics",platform:"android"}),allowed.value)).status===200);
+ assert(JSON.stringify(allowed.calls[0])===JSON.stringify({userId:UID,action:"gameplay_metrics",payload:{days:30,platform:"android",environment:"live"}}));
+ // Social reports continue through their existing independent RPC action.
+ assert(validateRequest({action:"social_reports"})?.action==="social_reports");
+});
 Deno.test("anonymous traffic cannot reach any private action or forge user association",async()=>{
  const d=deps();assert((await handleAdminAnalytics(req(traffic,{token:""}),d.value)).status===200);
  assert(JSON.stringify(d.calls[0]).includes('"userId":null'));
