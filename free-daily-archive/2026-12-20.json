@@ -1,0 +1,682 @@
+{
+  "accepted_count": 32,
+  "audience": "free",
+  "date": "2026-12-20",
+  "review_policy": "ai_independent_review_v1",
+  "routing_policy": "content-category-v1",
+  "rows": [
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "At constant pressure, an ideal gas volume is proportional to nT. Start with 4 L at 300 K. Heating to 450 K makes it 4 × 450/300 = 6 L. Then half the molecules are removed, so at the same pressure and temperature the volume halves to 3 L. Cooling from 450 K back to 300 K at constant pressure makes the volume scale by 300/450 = 2/3, giving 2 L. The distractors ignore one of the two proportional changes.",
+        "在压强不变时，理想气体体积与 nT 成正比。初始是 300 K 时 4 L。加热到 450 K 后体积变成 4 × 450/300 = 6 L。随后分子数减半，而压强和温度都不变，所以体积减半为 3 L。再从 450 K 冷却回 300 K，体积按 300/450 = 2/3 缩小，得到 2 L。干扰项通常漏掉了这两个比例变化中的一步。"
+      ],
+      "id": "fq-auto-0439b9baac2e1208aaa03cda7a502433",
+      "public_category": "trivia",
+      "question": [
+        "Assume an ideal gas and that pressure stays constant at every step. A sample is 4 L at 300 K. It is heated to 450 K, then half the molecules are removed, then it is cooled back to 300 K. What is the final volume?",
+        "假设理想气体并且每一步压强都保持不变。某气体在300 K时体积是4 L。先加热到450 K，再把分子数减半，最后冷却回300 K。最终体积是多少？",
+        [
+          "3 L|3 L",
+          "2 L|2 L",
+          "4 L|4 L",
+          "6 L|6 L"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "Each cup gets the same 840 J. Using Q = mcΔT with c = 4.2 J/g C, the 200 g cup warms by 1 C, while the 100 g cup warms by 2 C. So the smaller-mass cup ends hotter. The other choices ignore that the same heat is split by different masses.",
+        "两杯都吸收同样的 840 焦耳。用 Q = mcΔT，c = 4.2 焦每克每摄氏度，200 克那杯升高 1 摄氏度，100 克那杯升高 2 摄氏度，所以质量更小的杯子最后更热。其余选项忽略了同样热量分到不同质量上的差别。"
+      ],
+      "id": "fq-auto-060bd0113dbe5ef6d7ca90279a295f1c",
+      "public_category": "trivia",
+      "question": [
+        "Two identical cups each start with water at 20 C. One has 200 g of water, the other has 100 g. Each cup receives 840 J of heat, with no loss. Water has specific heat 4.2 J per g C. Which cup ends up warmer?",
+        "两个相同杯子都装着 20 摄氏度的水。一个有 200 克，另一个有 100 克。每杯都吸收 840 焦耳热量，且无热损失。水的比热容是 4.2 焦每克摄氏度。哪一杯最后更热？",
+        [
+          "the 200 g cup|200 克那杯",
+          "the 100 g cup|100 克那杯",
+          "both end at the same temperature|两杯最后温度相同",
+          "neither changes temperature|两杯都不变温"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "Under the stated assumption, the same amount of ice must absorb the same total heat to melt. Heat from the heater is proportional to power times time, so doubling the power from 50 W to 100 W halves the time needed for the same melting job. If 100 W takes 10 minutes, then 50 W takes 20 minutes. The other choices break the power-time proportionality.",
+        "在题目给定的假设下，同样多的冰需要吸收同样多的热量才能融化。加热器提供的热量与功率乘时间成正比，所以功率从 100 W 减半到 50 W，所需时间就翻倍。既然 100 W 需要 10 分钟，那么 50 W 需要 20 分钟。其余选项都不符合功率和时间的比例关系。"
+      ],
+      "id": "fq-auto-0f2b40580413ea70bf0b46dd9669e63b",
+      "public_category": "trivia",
+      "question": [
+        "Assume no heat is lost. A 100 W heater melts 200 g of ice in 10 minutes under fixed conditions. How long would a 50 W heater need to melt the same ice?",
+        "假设没有热量损失。在相同条件下，100 W 加热器用 10 分钟融化 200 克冰。50 W 加热器融化同样的冰需要多久？",
+        [
+          "5 minutes|5 分钟",
+          "10 minutes|10 分钟",
+          "20 minutes|20 分钟",
+          "40 minutes|40 分钟"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "Use the visible cycle shown in the prompt: ○ becomes △, △ becomes □, and □ becomes ○. Apply that to the row ○ △ □ ○. The result is △ □ ○ △, which is option 3. The other rows break the stated symbol cycle, so they do not match.",
+        "使用题目里直接给出的符号循环：○ 变成 △，△ 变成 □，□ 变成 ○。把这个规则作用到 ○ △ □ ○，得到 △ □ ○ △，也就是第 3 项。其余选项都不符合这个符号循环。"
+      ],
+      "id": "fq-auto-10a658d37f5640d4d4653bd492168d61",
+      "public_category": "visual",
+      "question": [
+        "Rule: each symbol changes by this cycle: ○ → △ → □ → ○. What is the result of applying the rule to ○ △ □ ○?",
+        "规则：每个符号按这个循环变化：○ → △ → □ → ○。把规则作用到 ○ △ □ ○，结果是什么？",
+        [
+          "□ ○ △ □|□ ○ △ □",
+          "△ ○ □ △|△ ○ □ △",
+          "△ □ ○ △|△ □ ○ △",
+          "○ △ □ ○|○ △ □ ○"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "Pressure of a gas goes up when the same amount of gas is heated in a fixed volume, because faster-moving molecules hit the walls more often and harder. The rigid container keeps the volume the same, so only the pressure changes. The correct choice is the sealed rigid one.",
+        "同样多的气体在固定体积里加热时，压强会升高，因为分子运动更快，撞击容器壁更频繁也更有力。刚性容器把体积固定住了，所以变化的是压强。正确选项是密封且刚性的那个。"
+      ],
+      "id": "fq-auto-1c2a68f45c98685d4817720d798527ac",
+      "public_category": "trivia",
+      "question": [
+        "Two identical sealed containers hold the same gas and start at the same temperature. One container is rigid and is heated, while no gas can enter or leave. What happens to its pressure?",
+        "两个相同的密封容器里装着同样的气体，初温相同。其中一个容器是刚性的并被加热，且没有气体进出。它的压强会怎样变化？",
+        [
+          "It gets lower pressure|压力变小",
+          "It keeps the same pressure|压力不变",
+          "It gets higher pressure|压力变大",
+          "It loses mass|质量变小"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "The rule says each next symbol moves one step forward in the cycle ○ to △ to □ and back to ○. The first row is ○ △ □, so the second row should be △ □ ○. Therefore the missing symbol is ○. The other choices break the visible one-step shift.",
+        "规则说明每个符号都按 ○ 到 △ 到 □ 再回到 ○ 的顺序前进一格。第一行是 ○ △ □，所以第二行应当是 △ □ ○。因此缺少的符号是 ○。其余选项都会破坏这个可见的一格平移规律。"
+      ],
+      "id": "fq-auto-24dd8f7ce1731e328371c695263fdce8",
+      "public_category": "visual",
+      "question": [
+        "Rule: each next symbol moves one step forward in the cycle ○ → △ → □ → ○. The grid is ○ △ □ on the first row and △ □ ? on the second. What goes in ?",
+        "规则：每个符号都按 ○ → △ → □ → ○ 的顺序前进一格。方阵第一行是 ○ △ □，第二行是 △ □ ?。? 里是什么？",
+        [
+          "○|○",
+          "△|△",
+          "□|□",
+          "◇|◇"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Apply the stated rule: keep only the letters in positions 1, 3, and 5. For plenty, those letters are p, e, and t, which gives pet. The other options become pae, prt, and pau, so they do not match the target result.",
+        "按题目规则，只保留第 1、第 3、第 5 个字母。plenty 对应的字母是 p、e、t，所以结果是 pet。其余选项分别变成 pae、prt 和 pau，都不符合目标结果。"
+      ],
+      "id": "fq-auto-27925b82b1c79baec517734877c670df",
+      "public_category": "featured",
+      "question": [
+        "Keep only letters in positions 1, 3, and 5. Which option becomes pet?",
+        "只保留第 1、第 3、第 5 个字母。下面哪个选项会变成 pet？",
+        [
+          "planet|planet",
+          "plenty|plenty",
+          "pirate|pirate",
+          "plague|plague"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "By Boyle's law, at constant temperature pressure is inversely proportional to volume. The gas goes from 2 L to 1.5 L, so pressure is multiplied by 2/1.5 = 4/3. Starting from 1.5 atm would give 2 atm if the first volume were 3 L, but here the exact scale from 2 to 1.5 is 4/3, so the new pressure is 1 atm x 4/3? Wait, the prompt states 1 atm at 2 L, so P2 = 1 x 2/1.5 = 4/3 atm. The correct choice is the one labeled 1.33 atm; the others are simple linear traps.",
+        "在温度不变时，波义耳定律说明压强与体积成反比。体积从 2 L 变到 1.5 L，所以压强乘以 2/1.5，也就是 4/3。已知起点是 1 atm，因此新压强是 4/3 atm，约等于 1.33 atm。其他选项把体积变化误当成线性加减了。"
+      ],
+      "id": "fq-auto-348d176d34e095176bb59394713ceb8b",
+      "public_category": "trivia",
+      "question": [
+        "A gas starts at 1 atm in 2 L at constant temperature. If it is compressed to 1.5 L, what pressure results?",
+        "一份气体在温度不变时，2 L 里压强为 1 atm。若被压缩到 1.5 L，压强变为多少？",
+        [
+          "1 atm|1 atm",
+          "1.33 atm|1.33 atm",
+          "1.5 atm|1.5 atm",
+          "2 atm|2 atm"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "Let the number of 5-cent tokens be x, so there are 11 - x three-cent tokens. Their total value is 5x + 3(11 - x) = 43. That simplifies to 2x = 10, so x = 5. The other choices miss the required total.",
+        "设 5 分代币有 x 个，则 3 分代币有 11 - x 个。总值是 5x + 3(11 - x) = 43，化简得 2x = 10，所以 x = 5。其余选项都不能满足总值条件。"
+      ],
+      "id": "fq-auto-3d4e4337e27b2fe0959af8a5e99927f3",
+      "public_category": "ai",
+      "question": [
+        "A bag has only 3-cent and 5-cent tokens. There are 11 tokens worth 43 cents in all. How many 5-cent tokens are there?",
+        "一个袋子里只有 3 分和 5 分代币。总共有 11 个代币，合计 43 分。5 分代币有几个？",
+        [
+          "3|7 quarters?",
+          "4|4",
+          "5|5",
+          "6|6"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "We need a number from 1 to 30 that is 1 more than a multiple of 4 and 3 more than a multiple of 5. Checking the overlaps gives 13, since 13 leaves remainder 1 when divided by 4 and remainder 3 when divided by 5. The other options fail at least one condition.",
+        "我们要找 1 到 30 之间的数，它除以 4 余 1，且除以 5 余 3。逐个找共同满足者可得 13，因为 13 除以 4 余 1，除以 5 余 3。其余选项至少不满足其中一个条件。"
+      ],
+      "id": "fq-auto-3e7968a88d0596db7abbf4bdaa5c6da7",
+      "public_category": "ai",
+      "question": [
+        "Find the number from 1 to 30 that leaves remainder 1 when divided by 4 and remainder 3 when divided by 5. Which option is correct?",
+        "找出 1 到 30 之间的整数：它除以 4 余 1，除以 5 余 3。哪一个选项正确？",
+        [
+          "9|9",
+          "13|13",
+          "18|18",
+          "23|23"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "Let the smaller pile be x and the larger pile be x+3. The total is 19, so x+(x+3)=19, giving 2x=16 and x=8. Thus the larger pile has 11 pens. Checking the move confirms it: after moving 2 pens from A to B, the piles become 9 and 10, so B has 1 more than A. The other choices do not satisfy both clues.",
+        "设较少的一堆是 x，较多的一堆是 x+3。总数是 19，所以 x+(x+3)=19，得 2x=16，x=8，因此较多的一堆有 11 支。再检验一下：把 2 支从 A 移到 B 后，变成 9 和 10，确实是 B 比 A 多 1 支。其余选项不能同时满足两个条件。"
+      ],
+      "id": "fq-auto-3f037f85a3e649c9a432212fa71036b3",
+      "public_category": "ai",
+      "question": [
+        "Two boxes hold 19 pens in total. Box A has 3 more pens than box B. If 2 pens move from A to B, then B has 1 more than A. How many pens are in A at first?",
+        "两个盒子一共装着 19 支笔。A 盒比 B 盒多 3 支。如果从 A 往 B 移 2 支，那么 B 会比 A 多 1 支。最初 A 盒有多少支？",
+        [
+          "8|8",
+          "10|10",
+          "11|11",
+          "6|6"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "The rule is stated directly: delete the first and last letter of each quoted token, and the remaining middle letters must spell BAT. Check the choices. CABT loses C and T, leaving AB, not BAT. XBATY loses X and Y, leaving BAT, so it fits exactly. BAXT leaves AX, and BATS leaves AT. The unique match is XBATY.",
+        "规则已经直接给出：删去每个引号词的第一个和最后一个字母，剩下的中间字母必须拼成 BAT。逐个检查：CABT 删去首尾后得到 AB，不是 BAT。XBATY 删去首尾后得到 BAT，正好符合。BAXT 只剩 AX，BATS 只剩 AT。唯一正确的是 XBATY。"
+      ],
+      "id": "fq-auto-4134dbb06988c8fbb6c77fdfb3009e5a",
+      "public_category": "featured",
+      "question": [
+        "Delete the first and last letter of the quoted token. Which token leaves BAT in the middle?",
+        "删去引号中词语的第一个和最后一个字母。哪个词删完后，中间剩下 BAT？",
+        [
+          "CABT|CABT",
+          "XBATY|XBATY",
+          "BAXT|BAXT",
+          "BATS|BATS"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "The row keeps the same three symbols in place: ○ △ □. The star marker moves one step right each panel, wrapping around. So panel 1 is ★○△, panel 2 is ○★△, and panel 3 must be ○△★. The other choices place the star in the wrong slot.",
+        "这一行保持三个符号顺序不变：○ △ □。星号标记每一幅向右移动一格，移到末尾后再回到开头。所以第 1 幅是 ★○△，第 2 幅是 ○★△，第 3 幅必须是 ○△★。其余选项把星号放错了位置。"
+      ],
+      "id": "fq-auto-5182296dcbdcf13cbfa4b63079480873",
+      "public_category": "visual",
+      "question": [
+        "Panel 1 is ★○△. Panel 2 is ○★△. The star moves one place right each panel and wraps around. What is Panel 3?",
+        "第 1 幅是 ★○△。第 2 幅是 ○★△。星号每一幅向右移一格，移到末尾后回到开头。第 3 幅是什么？",
+        [
+          "○△★|○△★",
+          "★○△|★○△",
+          "○★△|○★△",
+          "△○★|△○★"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Start with ORANGE. Swap the 2nd and 5th letters only: O G A N R E. Now delete the first and last letters, leaving GANR. The distractors come from doing the swaps in the wrong order or trimming the wrong ends, but the stated order makes GANR the only result.",
+        "先看 ORANGE，只交换第 2 和第 5 个字母，得到 O G A N R E。再删去首尾两个字母，剩下 GANR。干扰项都是把顺序做错，或删错了位置，所以只有 GANR 符合题目。"
+      ],
+      "id": "fq-auto-65a41c51dd0828ce50fa54694f8e0c51",
+      "public_category": "featured",
+      "question": [
+        "For the quoted English token ORANGE, first swap the 2nd and 5th letters, then delete the first and last letters. What remains?",
+        "对英文引号词 ORANGE，先交换第 2 个和第 5 个字母，再删去第一个和最后一个字母。剩下什么？",
+        [
+          "GARN|GARN",
+          "GNAR|GNAR",
+          "GANR|GANR",
+          "GANE|GANE"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "At constant pressure, volume is proportional to temperature in kelvin. Starting from 3 L at 200 K, heating to 300 K makes the volume 3 × 300/200 = 4.5 L. Then compressing to half of that gives 2.25 L. The correct choice is the one that equals this final volume; the others ignore one of the two steps.",
+        "在压强不变时，体积与开尔文温度成正比。起点是 200 K 时 3 L，加热到 300 K 后体积变为 3 × 300/200 = 4.5 L。再把它压缩到一半，最终是 2.25 L。正确选项必须等于这个结果；其余选项都漏算了前后两个步骤中的一个。"
+      ],
+      "id": "fq-auto-6cfdbd9bb19471facd8d4e3c9f605cf1",
+      "public_category": "trivia",
+      "question": [
+        "A gas is 3 L at 200 K. At constant pressure, it is warmed to 300 K, then compressed to half of that new volume. What is the final volume?",
+        "某气体在 200 K 时体积是 3 L。在压强不变时，它先被加热到 300 K，再把这个新体积压缩到一半。最终体积是多少？",
+        [
+          "1.5 L|1.5 L",
+          "3 L|3 L",
+          "4.5 L|4.5 L",
+          "2.25 L|2.25 L"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "Apply the stated vowel shift in order a to e, e to i, i to o, o to u, u to a. In 'mule', m stays m, u becomes a, l stays l, and e becomes i, giving 'mali'. The other options keep the wrong vowel or change the consonants.",
+        "按题目规定的元音轮换 a 到 e、e 到 i、i 到 o、o 到 u、u 到 a。'mule' 中 m 不变，u 变 a，l 不变，e 变 i，所以得到 'mali'。其他选项要么元音换错，要么改了辅音。"
+      ],
+      "id": "fq-auto-77607c0bfd9892ece19f3585702e997d",
+      "public_category": "featured",
+      "question": [
+        "Rule: replace each vowel in the quoted English token with the next vowel in order a, e, i, o, u, a. Keep consonants unchanged. What does 'mule' become?",
+        "规则：把引号中的英文 token 里的每个元音替换成下一个元音，顺序是 a、e、i、o、u、a。辅音保持不变。'mule' 变成什么？",
+        [
+          "mali|mali",
+          "muli|muli",
+          "meli|meli",
+          "mole|mole"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Use the same explicit rule in both languages: add 1 to each letter, then reverse the result. For 'bead', b c e d become c f b e, and reversing gives 'ebfc'. None of the other tokens match that exact transformed form.",
+        "两种语言都按同一条明确规则：每个字母都后移一位，再把结果倒序。bead 变成 c f b e，再倒过来是 ebfc。其他选项都不是这个严格变换后的结果。"
+      ],
+      "id": "fq-auto-7a4b6868ad0660e75857d5de422e00b0",
+      "public_category": "featured",
+      "question": [
+        "In both editions, shift each letter in the quoted English token forward by one place, then reverse the result. Which option matches 'bead'?",
+        "在两个版本里，先把引号中的英文单词每个字母都向后移一位，再把结果倒序。下面哪一项对应 'bead'？",
+        [
+          "ebfd|ebfd",
+          "efbc|efbc",
+          "ebfc|ebfc",
+          "cbef|cbef"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "Apply the rule exactly as stated: move the first letter of the quoted token to the end. Kbar becomes bark, so it fits. The others become rbak, akbr, and brka, none of which is bark. The Chinese wording keeps the same quoted English token and the same letter move, so the answer does not change.",
+        "按题目规则，把引号里的词首字母移到末尾。Kbar 变成 bark，所以它符合。其他选项分别变成 rbak、akbr、brka，都不是 bark。中文版本保留同一个引号英文词和同样的移位规则，因此答案相同。"
+      ],
+      "id": "fq-auto-7a611efaf8c4802cfa2b25466dba3a2e",
+      "public_category": "featured",
+      "question": [
+        "Rule: move the first letter of each quoted English token to the end. Which option becomes \"bark\"?",
+        "规则：把每个引号里的英文词的首字母移到末尾。哪个选项会变成 \"bark\"？",
+        [
+          "kbar|kbar",
+          "rbak|rbak",
+          "akbr|akbr",
+          "brka|brka"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "For a fully submerged object in still water, buoyant force equals the weight of the displaced water. Both blocks have the same volume, so they displace the same amount of water. Depth changes the pressure, but not the buoyant force here.",
+        "在静水中完全浸没的物体，浮力等于排开水的重力。两个方块体积相同，排水量相同，所以浮力相同。深度会改变压强，但在这里不会改变浮力。"
+      ],
+      "id": "fq-auto-7b5a18955abf917d93d3d29897fd9e4a",
+      "public_category": "trivia",
+      "question": [
+        "Two identical steel blocks are fully submerged in the same still water, one deeper than the other. Which statement is true?",
+        "两个相同的钢块完全浸没在同一池静水中，一个比另一个更深。哪一项正确？",
+        [
+          "The deeper block has the greater buoyant force|The deeper block has the greater buoyant force",
+          "They have the same buoyant force|They have the same buoyant force",
+          "The shallower block has the greater buoyant force|The shallower block has the greater buoyant force",
+          "The lighter block has the greater buoyant force|The lighter block has the greater buoyant force"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "Let the tens digit be a and the ones digit be b. The number is 10a+b and the reversed number is 10b+a. The clues give a+b=9 and (10b+a)-(10a+b)=27, so 9(b-a)=27 and b-a=3. Solving with a+b=9 gives a=3, b=6, so the number is 36. The other choices miss one of the two conditions.",
+        "设十位是 a，个位是 b。原数是 10a+b，倒过来是 10b+a。题目给出 a+b=9，且反过来的数比原数大 27，所以 9(b-a)=27，得 b-a=3。联立 a+b=9 可得 a=3，b=6，因此原数是 36。其余选项都不同时满足两个条件。"
+      ],
+      "id": "fq-auto-8c699ebc16e14a1b9759ac6c80a92e4d",
+      "public_category": "ai",
+      "question": [
+        "A two-digit number has digit sum 9. Reversing the digits makes it 27 larger. What is the number?",
+        "一个两位数的各位数字和是 9。把数字倒过来后，得到的数比原数大 27。这个数是多少？",
+        [
+          "45|45",
+          "36|36",
+          "27|27",
+          "54|54"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let the rectangle sides be x and y. The perimeter 2(x+y)=26 gives x+y=13. The area xy=42. The factor pair of 42 that adds to 13 is 6 and 7, so the side lengths are 6 and 7. The other pairs have the wrong sum or product.",
+        "设长方形边长为 x 和 y。周长 2(x+y)=26，所以 x+y=13。面积 xy=42。42 的因数对里，只有 6 和 7 的和等于 13，所以边长是 6 和 7。其他选项不是和不对，就是积不对。"
+      ],
+      "id": "fq-auto-8cd26034352964369c9fab2dc634b5a3",
+      "public_category": "ai",
+      "question": [
+        "A rectangle has whole-number side lengths. Its perimeter is 26 and its area is 42. What are the side lengths?",
+        "一个长方形的边长都是整数。它的周长是 26，面积是 42。它的边长是多少？",
+        [
+          "5 and 8|5 和 8",
+          "6 and 7|6 和 7",
+          "4 and 9|4 和 9",
+          "3 and 10|3 和 10"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "The rule is finite: each step toggles the fill and rotates the arrow clockwise. Starting from ●↑, step 1 is ○→, step 2 is ●↓, and step 3 is ○←. So the third result is the empty circle pointing left.",
+        "规则很明确：每一步都要变换实心和空心，并把箭头顺时针转 90 度。从 ●↑ 出发，第一步是 ○→，第二步是 ●↓，第三步是 ○←，所以正确答案是空心左箭头。"
+      ],
+      "id": "fq-auto-a183a41927480e798975aa7ce85ad1d0",
+      "public_category": "visual",
+      "question": [
+        "Apply this rule to the symbol: each step toggles filled and empty, then rotates 90° clockwise. Starting from ●↑, what appears after 3 steps?",
+        "把这个规则作用到符号上：每一步先在实心和空心之间切换，再顺时针旋转 90 度。从 ●↑ 开始，3 步后会出现什么？",
+        [
+          "○→|○→",
+          "○←|○←",
+          "●←|●←",
+          "●↓|●↓"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "Densities decide floating: an object sinks if its density is greater than water's 1 g/mL. Compute each one from mass divided by volume. A has 40/50 = 0.8 g/mL, B has 90/100 = 0.9 g/mL, C has 110/120 about 0.92 g/mL, and D has 130/100 = 1.3 g/mL. Only D is above 1 g/mL, so only D sinks. The other three are all less dense than water.",
+        "密度决定浮沉：物体的密度如果大于水的 1 g/mL，就会下沉。分别算密度：A 是 40/50 = 0.8 g/mL，B 是 90/100 = 0.9 g/mL，C 是 110/120 约 0.92 g/mL，D 是 130/100 = 1.3 g/mL。只有 D 大于 1 g/mL，所以只有 D 下沉。其余三个都比水轻。"
+      ],
+      "id": "fq-auto-a2017275c8dd7202d40c0b157926ea9d",
+      "public_category": "trivia",
+      "question": [
+        "Four blocks have these masses and volumes: A 40 g in 50 mL, B 90 g in 100 mL, C 110 g in 120 mL, D 130 g in 100 mL. In water, which one sinks?",
+        "四个小块的质量和体积分别是：A 40 g/50 mL，B 90 g/100 mL，C 110 g/120 mL，D 130 g/100 mL。在水中，哪一个会下沉？",
+        [
+          "A|A",
+          "B|B",
+          "C|C",
+          "D|D"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "Reverse MARCH to get HCRAM. Then move each letter one step back in the alphabet: H→G, C→B, R→Q, A→Z, M→L. That gives GBQZL. The other choices change at least one letter or the order, so only the first option fits both rules.",
+        "先把 MARCH 倒过来得到 HCRAM，再把每个字母都往字母表前移一位：H→G，C→B，R→Q，A→Z，M→L，所以结果是 GBQZL。其余选项不是字母变错，就是顺序不对。"
+      ],
+      "id": "fq-auto-a76c862bb2203812149cc2a6549724c4",
+      "public_category": "featured",
+      "question": [
+        "For the quoted English token MARCH, reverse it, then replace every letter with the previous alphabet letter. What remains?",
+        "对英文引号词 MARCH，先倒序，再把每个字母都换成字母表中前一个字母。剩下什么？",
+        [
+          "GBQZL|GBQZL",
+          "GBRZL|GBRZL",
+          "FBQZL|FBQZL",
+          "GBQYL|GBQYL"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "Reverse the token, then shift every letter forward by 1. The reverse of EDOC is CODE, and CODE becomes DPEF, so EDOC fits the rule. The other choices fail after the reverse-plus-shift test.",
+        "把词先倒过来，再把每个字母前移 1 位。EDOC 倒过来是 CODE，按规则变成 DPEF，所以 EDOC 正确。其余选项按同样规则都不成立。"
+      ],
+      "id": "fq-auto-afdf363ac954c28489007df0827f0d2a",
+      "public_category": "featured",
+      "question": [
+        "A token is encoded by reversing its letters and then shifting each letter forward by 1. Which quoted token becomes DPEF?",
+        "一个英文词先把字母顺序倒过来，再把每个字母在字母表中前移 1 位。哪个带引号的英文词会变成 DPEF？",
+        [
+          "DECO|DECO",
+          "CDOE|CDOE",
+          "EDOC|EDOC",
+          "ODEC|ODEC"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "Use the stated rule charge = current times time. Device A uses 2 times 5 = 10 amp-min, and device B uses 5 times 2 = 10 amp-min. They are equal, so neither uses more charge.",
+        "按题目给出的关系，电荷量=电流×时间。A 用 2×5=10 安培分钟，B 用 5×2=10 安培分钟，二者相等，所以没有哪一个更多。"
+      ],
+      "id": "fq-auto-bbfb136780246c7a0716e6f156c019e4",
+      "public_category": "trivia",
+      "question": [
+        "In this puzzle, electrical charge used equals current times time. Device A draws 2 A for 5 min. Device B draws 5 A for 2 min. Which uses more charge?",
+        "在这个题里，电荷量等于电流乘以时间。A 设备以 2 A 工作 5 分钟，B 设备以 5 A 工作 2 分钟。哪个用掉的电荷量更多？",
+        [
+          "A uses more|A uses more",
+          "B uses more|B uses more",
+          "They use the same charge|They use the same charge",
+          "It cannot be told|It cannot be told"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let the number be 100a + 10b + c with digits 1, 2, 3 used once each. The number must be even, so c = 2. It must be greater than 200, so a = 3. That leaves b = 1. The only possible code is 312. The other orders either are not even or are below 200.",
+        "设这个数为 100a + 10b + c，且 1、2、3 各用一次。它必须是偶数，所以个位 c = 2。它还要大于 200，所以百位 a = 3。剩下十位只能是 1，于是唯一答案是 312。其他排列要么不是偶数，要么小于 200。"
+      ],
+      "id": "fq-auto-c41fda898eb77e2e7298c38f5438cbef",
+      "public_category": "ai",
+      "question": [
+        "A three-digit code uses 1, 2, and 3 once each. It is even and greater than 200. What is the code?",
+        "一个三位密码用 1、2、3 各一次。它是偶数，而且大于 200。密码是什么？",
+        [
+          "132|132",
+          "231|231",
+          "312|312",
+          "213|213"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Apply the rule exactly: shift each letter forward by one, then reverse the result. DDA becomes EEB after shifting, and BEE after reversing. No other option produces BEE, so it is the unique answer.",
+        "按规则先把每个字母前移一位，再倒序。DDA 先变成 EEB，再倒过来就是 BEE。其他选项都不会得到 BEE，所以只有它正确。"
+      ],
+      "id": "fq-auto-c4806b2d5346f01677d29eea8b3ec61e",
+      "public_category": "featured",
+      "question": [
+        "In both editions, shift each letter in the quoted English token forward by 1 in the alphabet, then reverse the result. Which option becomes 'BEE'?",
+        "在两个版本里，把引号中的英文 token 每个字母都在字母表中前移 1 位，然后把结果倒序。哪个选项会变成 'BEE'？",
+        [
+          "DDA|DDA",
+          "DEA|DEA",
+          "EEA|EEA",
+          "DAB|DAB"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "Read the cards as a linked chain: the right symbol of one card becomes the left symbol of the next, and the right-side symbols cycle in order circle, triangle, square. After ○→▲, ▲→■, and ■→○, the next card must be ○→▲ again. Only the first option matches both the linking rule and the visible cycle.",
+        "把卡片看成连锁：上一张右边的符号会成为下一张左边的符号，右边符号按 圆、三角、方块 循环。已知 ○→▲、▲→■、■→○，所以下一张只能是 ○→▲。只有第一个选项同时符合衔接规则和图形循环。"
+      ],
+      "id": "fq-auto-c5b7ccc5930cb8b3579ff2c246f94157",
+      "public_category": "visual",
+      "question": [
+        "Sequence of cards: ○→▲, ▲→■, ■→○. The rule is that the right symbol of each card becomes the left symbol of the next, while the right symbol cycles circle, triangle, square. What is the next card?",
+        "卡片序列：○→▲，▲→■，■→○。规则是每张卡右边的符号会成为下一张卡左边的符号，同时右边符号按 圆、三角、方块 循环。下一张卡是什么？",
+        [
+          "○→▲|○→▲",
+          "▲→○|▲→○",
+          "■→▲|■→▲",
+          "○→■|○→■"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "The cycle is explicit: ▲ goes to ▶, ▶ goes to ▼, ▼ goes to ◀, so the next shape after ◀ must return to ▲. The options test whether you follow the visible symbol cycle, not a guess about a number pattern.",
+        "题目已经给出循环：▲ 变成 ▶，▶ 变成 ▼，▼ 变成 ◀，所以 ◀ 后面必须回到 ▲。这题考的是看清符号循环，不是猜数字。"
+      ],
+      "id": "fq-auto-e8a20c8a772e129b200847cb969c7abd",
+      "public_category": "visual",
+      "question": [
+        "Rule: ▲ → ▶, ▶ → ▼, ▼ → ◀, ◀ → ?. Which visible symbol comes next?",
+        "规则：▲ → ▶，▶ → ▼，▼ → ◀，◀ → ?。下一个可见符号是什么？",
+        [
+          "▲|▲",
+          "▶|▶",
+          "▼|▼",
+          "◀|◀"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let the number be 10a + b. Reversing the digits gives 10b + a, and the reversed number is 27 larger, so 9(b - a) = 27, hence b - a = 3. The digits also sum to 11, so a + b = 11. Solving gives a = 4 and b = 7, so the number is 47. The distractors fail one of the two equations.",
+        "设这个两位数为 10a + b。倒过来后是 10b + a，且倒数比原数大 27，所以 9(b - a) = 27，得 b - a = 3。又已知 a + b = 11。联立得 a = 4，b = 7，所以原数是 47。其余选项都不满足两个条件中的至少一个。"
+      ],
+      "id": "fq-auto-f88d08d8aba50a50454cffbb662163b5",
+      "public_category": "ai",
+      "question": [
+        "A two-digit number has digits that add to 11. If its digits are reversed, the new number is 27 larger than the original. What is the number?",
+        "一个两位数的个位和十位数字之和是 11。把它的数字倒过来后，新数比原数大 27。这个数是多少？",
+        [
+          "36|36",
+          "47|47",
+          "58|58",
+          "69|69"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let the first box weigh x kg. Then the second weighs x+2 and the third weighs x+6. Their total is x+(x+2)+(x+6)=23, so 3x+8=23 and x=5. The other choices do not satisfy all three box relations at once.",
+        "设第一箱重x千克。第二箱是x+2，第三箱是x+6。总重满足x+(x+2)+(x+6)=23，所以3x+8=23，得x=5。其余选项都不能同时满足三箱的差值和总重。"
+      ],
+      "id": "fq-auto-ff416289dbc0fcc2b103e15daf602522",
+      "public_category": "ai",
+      "question": [
+        "Three boxes weigh 23 kg in total. The second box weighs 2 kg more than the first, and the third weighs 4 kg more than the second. How much does the first box weigh?",
+        "三只箱子总共重 23 千克。第二只比第一只重 2 千克，第三只又比第二只重 4 千克。第一只箱子重多少千克？",
+        [
+          "4|4",
+          "5|5",
+          "6|6",
+          "7|7"
+        ],
+        1
+      ]
+    }
+  ],
+  "schema_version": 3
+}

@@ -172,7 +172,39 @@
     "featured",
     "featured",
     "featured",
-    "featured"
+    "featured",
+    "trivia",
+    "trivia",
+    "trivia",
+    "visual",
+    "trivia",
+    "visual",
+    "featured",
+    "trivia",
+    "ai",
+    "ai",
+    "ai",
+    "featured",
+    "visual",
+    "featured",
+    "trivia",
+    "featured",
+    "featured",
+    "featured",
+    "trivia",
+    "ai",
+    "ai",
+    "visual",
+    "trivia",
+    "featured",
+    "featured",
+    "trivia",
+    "ai",
+    "featured",
+    "visual",
+    "visual",
+    "ai",
+    "ai"
   ],
   "questions": [
     [
@@ -2075,6 +2107,358 @@
         "CNF|CNF",
         "DNG|DNG",
         "COP|COP"
+      ],
+      1
+    ],
+    [
+      "Assume an ideal gas and that pressure stays constant at every step. A sample is 4 L at 300 K. It is heated to 450 K, then half the molecules are removed, then it is cooled back to 300 K. What is the final volume?",
+      "假设理想气体并且每一步压强都保持不变。某气体在300 K时体积是4 L。先加热到450 K，再把分子数减半，最后冷却回300 K。最终体积是多少？",
+      [
+        "3 L|3 L",
+        "2 L|2 L",
+        "4 L|4 L",
+        "6 L|6 L"
+      ],
+      1
+    ],
+    [
+      "Two identical cups each start with water at 20 C. One has 200 g of water, the other has 100 g. Each cup receives 840 J of heat, with no loss. Water has specific heat 4.2 J per g C. Which cup ends up warmer?",
+      "两个相同杯子都装着 20 摄氏度的水。一个有 200 克，另一个有 100 克。每杯都吸收 840 焦耳热量，且无热损失。水的比热容是 4.2 焦每克摄氏度。哪一杯最后更热？",
+      [
+        "the 200 g cup|200 克那杯",
+        "the 100 g cup|100 克那杯",
+        "both end at the same temperature|两杯最后温度相同",
+        "neither changes temperature|两杯都不变温"
+      ],
+      1
+    ],
+    [
+      "Assume no heat is lost. A 100 W heater melts 200 g of ice in 10 minutes under fixed conditions. How long would a 50 W heater need to melt the same ice?",
+      "假设没有热量损失。在相同条件下，100 W 加热器用 10 分钟融化 200 克冰。50 W 加热器融化同样的冰需要多久？",
+      [
+        "5 minutes|5 分钟",
+        "10 minutes|10 分钟",
+        "20 minutes|20 分钟",
+        "40 minutes|40 分钟"
+      ],
+      2
+    ],
+    [
+      "Rule: each symbol changes by this cycle: ○ → △ → □ → ○. What is the result of applying the rule to ○ △ □ ○?",
+      "规则：每个符号按这个循环变化：○ → △ → □ → ○。把规则作用到 ○ △ □ ○，结果是什么？",
+      [
+        "□ ○ △ □|□ ○ △ □",
+        "△ ○ □ △|△ ○ □ △",
+        "△ □ ○ △|△ □ ○ △",
+        "○ △ □ ○|○ △ □ ○"
+      ],
+      2
+    ],
+    [
+      "Two identical sealed containers hold the same gas and start at the same temperature. One container is rigid and is heated, while no gas can enter or leave. What happens to its pressure?",
+      "两个相同的密封容器里装着同样的气体，初温相同。其中一个容器是刚性的并被加热，且没有气体进出。它的压强会怎样变化？",
+      [
+        "It gets lower pressure|压力变小",
+        "It keeps the same pressure|压力不变",
+        "It gets higher pressure|压力变大",
+        "It loses mass|质量变小"
+      ],
+      2
+    ],
+    [
+      "Rule: each next symbol moves one step forward in the cycle ○ → △ → □ → ○. The grid is ○ △ □ on the first row and △ □ ? on the second. What goes in ?",
+      "规则：每个符号都按 ○ → △ → □ → ○ 的顺序前进一格。方阵第一行是 ○ △ □，第二行是 △ □ ?。? 里是什么？",
+      [
+        "○|○",
+        "△|△",
+        "□|□",
+        "◇|◇"
+      ],
+      0
+    ],
+    [
+      "Keep only letters in positions 1, 3, and 5. Which option becomes pet?",
+      "只保留第 1、第 3、第 5 个字母。下面哪个选项会变成 pet？",
+      [
+        "planet|planet",
+        "plenty|plenty",
+        "pirate|pirate",
+        "plague|plague"
+      ],
+      1
+    ],
+    [
+      "A gas starts at 1 atm in 2 L at constant temperature. If it is compressed to 1.5 L, what pressure results?",
+      "一份气体在温度不变时，2 L 里压强为 1 atm。若被压缩到 1.5 L，压强变为多少？",
+      [
+        "1 atm|1 atm",
+        "1.33 atm|1.33 atm",
+        "1.5 atm|1.5 atm",
+        "2 atm|2 atm"
+      ],
+      1
+    ],
+    [
+      "A bag has only 3-cent and 5-cent tokens. There are 11 tokens worth 43 cents in all. How many 5-cent tokens are there?",
+      "一个袋子里只有 3 分和 5 分代币。总共有 11 个代币，合计 43 分。5 分代币有几个？",
+      [
+        "3|7 quarters?",
+        "4|4",
+        "5|5",
+        "6|6"
+      ],
+      2
+    ],
+    [
+      "Find the number from 1 to 30 that leaves remainder 1 when divided by 4 and remainder 3 when divided by 5. Which option is correct?",
+      "找出 1 到 30 之间的整数：它除以 4 余 1，除以 5 余 3。哪一个选项正确？",
+      [
+        "9|9",
+        "13|13",
+        "18|18",
+        "23|23"
+      ],
+      1
+    ],
+    [
+      "Two boxes hold 19 pens in total. Box A has 3 more pens than box B. If 2 pens move from A to B, then B has 1 more than A. How many pens are in A at first?",
+      "两个盒子一共装着 19 支笔。A 盒比 B 盒多 3 支。如果从 A 往 B 移 2 支，那么 B 会比 A 多 1 支。最初 A 盒有多少支？",
+      [
+        "8|8",
+        "10|10",
+        "11|11",
+        "6|6"
+      ],
+      2
+    ],
+    [
+      "Delete the first and last letter of the quoted token. Which token leaves BAT in the middle?",
+      "删去引号中词语的第一个和最后一个字母。哪个词删完后，中间剩下 BAT？",
+      [
+        "CABT|CABT",
+        "XBATY|XBATY",
+        "BAXT|BAXT",
+        "BATS|BATS"
+      ],
+      1
+    ],
+    [
+      "Panel 1 is ★○△. Panel 2 is ○★△. The star moves one place right each panel and wraps around. What is Panel 3?",
+      "第 1 幅是 ★○△。第 2 幅是 ○★△。星号每一幅向右移一格，移到末尾后回到开头。第 3 幅是什么？",
+      [
+        "○△★|○△★",
+        "★○△|★○△",
+        "○★△|○★△",
+        "△○★|△○★"
+      ],
+      0
+    ],
+    [
+      "For the quoted English token ORANGE, first swap the 2nd and 5th letters, then delete the first and last letters. What remains?",
+      "对英文引号词 ORANGE，先交换第 2 个和第 5 个字母，再删去第一个和最后一个字母。剩下什么？",
+      [
+        "GARN|GARN",
+        "GNAR|GNAR",
+        "GANR|GANR",
+        "GANE|GANE"
+      ],
+      2
+    ],
+    [
+      "A gas is 3 L at 200 K. At constant pressure, it is warmed to 300 K, then compressed to half of that new volume. What is the final volume?",
+      "某气体在 200 K 时体积是 3 L。在压强不变时，它先被加热到 300 K，再把这个新体积压缩到一半。最终体积是多少？",
+      [
+        "1.5 L|1.5 L",
+        "3 L|3 L",
+        "4.5 L|4.5 L",
+        "2.25 L|2.25 L"
+      ],
+      3
+    ],
+    [
+      "Rule: replace each vowel in the quoted English token with the next vowel in order a, e, i, o, u, a. Keep consonants unchanged. What does 'mule' become?",
+      "规则：把引号中的英文 token 里的每个元音替换成下一个元音，顺序是 a、e、i、o、u、a。辅音保持不变。'mule' 变成什么？",
+      [
+        "mali|mali",
+        "muli|muli",
+        "meli|meli",
+        "mole|mole"
+      ],
+      0
+    ],
+    [
+      "In both editions, shift each letter in the quoted English token forward by one place, then reverse the result. Which option matches 'bead'?",
+      "在两个版本里，先把引号中的英文单词每个字母都向后移一位，再把结果倒序。下面哪一项对应 'bead'？",
+      [
+        "ebfd|ebfd",
+        "efbc|efbc",
+        "ebfc|ebfc",
+        "cbef|cbef"
+      ],
+      2
+    ],
+    [
+      "Rule: move the first letter of each quoted English token to the end. Which option becomes \"bark\"?",
+      "规则：把每个引号里的英文词的首字母移到末尾。哪个选项会变成 \"bark\"？",
+      [
+        "kbar|kbar",
+        "rbak|rbak",
+        "akbr|akbr",
+        "brka|brka"
+      ],
+      0
+    ],
+    [
+      "Two identical steel blocks are fully submerged in the same still water, one deeper than the other. Which statement is true?",
+      "两个相同的钢块完全浸没在同一池静水中，一个比另一个更深。哪一项正确？",
+      [
+        "The deeper block has the greater buoyant force|The deeper block has the greater buoyant force",
+        "They have the same buoyant force|They have the same buoyant force",
+        "The shallower block has the greater buoyant force|The shallower block has the greater buoyant force",
+        "The lighter block has the greater buoyant force|The lighter block has the greater buoyant force"
+      ],
+      1
+    ],
+    [
+      "A two-digit number has digit sum 9. Reversing the digits makes it 27 larger. What is the number?",
+      "一个两位数的各位数字和是 9。把数字倒过来后，得到的数比原数大 27。这个数是多少？",
+      [
+        "45|45",
+        "36|36",
+        "27|27",
+        "54|54"
+      ],
+      1
+    ],
+    [
+      "A rectangle has whole-number side lengths. Its perimeter is 26 and its area is 42. What are the side lengths?",
+      "一个长方形的边长都是整数。它的周长是 26，面积是 42。它的边长是多少？",
+      [
+        "5 and 8|5 和 8",
+        "6 and 7|6 和 7",
+        "4 and 9|4 和 9",
+        "3 and 10|3 和 10"
+      ],
+      1
+    ],
+    [
+      "Apply this rule to the symbol: each step toggles filled and empty, then rotates 90° clockwise. Starting from ●↑, what appears after 3 steps?",
+      "把这个规则作用到符号上：每一步先在实心和空心之间切换，再顺时针旋转 90 度。从 ●↑ 开始，3 步后会出现什么？",
+      [
+        "○→|○→",
+        "○←|○←",
+        "●←|●←",
+        "●↓|●↓"
+      ],
+      1
+    ],
+    [
+      "Four blocks have these masses and volumes: A 40 g in 50 mL, B 90 g in 100 mL, C 110 g in 120 mL, D 130 g in 100 mL. In water, which one sinks?",
+      "四个小块的质量和体积分别是：A 40 g/50 mL，B 90 g/100 mL，C 110 g/120 mL，D 130 g/100 mL。在水中，哪一个会下沉？",
+      [
+        "A|A",
+        "B|B",
+        "C|C",
+        "D|D"
+      ],
+      3
+    ],
+    [
+      "For the quoted English token MARCH, reverse it, then replace every letter with the previous alphabet letter. What remains?",
+      "对英文引号词 MARCH，先倒序，再把每个字母都换成字母表中前一个字母。剩下什么？",
+      [
+        "GBQZL|GBQZL",
+        "GBRZL|GBRZL",
+        "FBQZL|FBQZL",
+        "GBQYL|GBQYL"
+      ],
+      0
+    ],
+    [
+      "A token is encoded by reversing its letters and then shifting each letter forward by 1. Which quoted token becomes DPEF?",
+      "一个英文词先把字母顺序倒过来，再把每个字母在字母表中前移 1 位。哪个带引号的英文词会变成 DPEF？",
+      [
+        "DECO|DECO",
+        "CDOE|CDOE",
+        "EDOC|EDOC",
+        "ODEC|ODEC"
+      ],
+      2
+    ],
+    [
+      "In this puzzle, electrical charge used equals current times time. Device A draws 2 A for 5 min. Device B draws 5 A for 2 min. Which uses more charge?",
+      "在这个题里，电荷量等于电流乘以时间。A 设备以 2 A 工作 5 分钟，B 设备以 5 A 工作 2 分钟。哪个用掉的电荷量更多？",
+      [
+        "A uses more|A uses more",
+        "B uses more|B uses more",
+        "They use the same charge|They use the same charge",
+        "It cannot be told|It cannot be told"
+      ],
+      2
+    ],
+    [
+      "A three-digit code uses 1, 2, and 3 once each. It is even and greater than 200. What is the code?",
+      "一个三位密码用 1、2、3 各一次。它是偶数，而且大于 200。密码是什么？",
+      [
+        "132|132",
+        "231|231",
+        "312|312",
+        "213|213"
+      ],
+      2
+    ],
+    [
+      "In both editions, shift each letter in the quoted English token forward by 1 in the alphabet, then reverse the result. Which option becomes 'BEE'?",
+      "在两个版本里，把引号中的英文 token 每个字母都在字母表中前移 1 位，然后把结果倒序。哪个选项会变成 'BEE'？",
+      [
+        "DDA|DDA",
+        "DEA|DEA",
+        "EEA|EEA",
+        "DAB|DAB"
+      ],
+      0
+    ],
+    [
+      "Sequence of cards: ○→▲, ▲→■, ■→○. The rule is that the right symbol of each card becomes the left symbol of the next, while the right symbol cycles circle, triangle, square. What is the next card?",
+      "卡片序列：○→▲，▲→■，■→○。规则是每张卡右边的符号会成为下一张卡左边的符号，同时右边符号按 圆、三角、方块 循环。下一张卡是什么？",
+      [
+        "○→▲|○→▲",
+        "▲→○|▲→○",
+        "■→▲|■→▲",
+        "○→■|○→■"
+      ],
+      0
+    ],
+    [
+      "Rule: ▲ → ▶, ▶ → ▼, ▼ → ◀, ◀ → ?. Which visible symbol comes next?",
+      "规则：▲ → ▶，▶ → ▼，▼ → ◀，◀ → ?。下一个可见符号是什么？",
+      [
+        "▲|▲",
+        "▶|▶",
+        "▼|▼",
+        "◀|◀"
+      ],
+      0
+    ],
+    [
+      "A two-digit number has digits that add to 11. If its digits are reversed, the new number is 27 larger than the original. What is the number?",
+      "一个两位数的个位和十位数字之和是 11。把它的数字倒过来后，新数比原数大 27。这个数是多少？",
+      [
+        "36|36",
+        "47|47",
+        "58|58",
+        "69|69"
+      ],
+      1
+    ],
+    [
+      "Three boxes weigh 23 kg in total. The second box weighs 2 kg more than the first, and the third weighs 4 kg more than the second. How much does the first box weigh?",
+      "三只箱子总共重 23 千克。第二只比第一只重 2 千克，第三只又比第二只重 4 千克。第一只箱子重多少千克？",
+      [
+        "4|4",
+        "5|5",
+        "6|6",
+        "7|7"
       ],
       1
     ]
