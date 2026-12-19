@@ -1,10 +1,52 @@
 {
-  "accepted_count": 32,
+  "accepted_count": 50,
   "audience": "free",
   "date": "2026-12-20",
   "review_policy": "ai_independent_review_v1",
   "routing_policy": "content-category-v1",
   "rows": [
+    {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Use the stated rule exactly: reverse the letters first, then shift every vowel forward in the cycle a to e to i to o to u to a, while consonants stay the same. Mule becomes elum after reversing, and then ilam after shifting e to i and u to a. None of the other tokens turn into the target. The Chinese wording keeps the same quoted English tokens, so the rule is identical there too.",
+        "按题目规则，先把字母倒序，再把每个元音按 a 到 e 到 i 到 o 到 u 到 a 向前替换，辅音不变。mule 先变成 elum，再把 e 变 i、u 变 a，得到 ilam。其余词元都不会变成目标。中文里保留了同样的英文引号词元，所以规则完全一致。"
+      ],
+      "id": "fq-auto-02d124421e6773bd23962f4e695b11bb",
+      "public_category": "featured",
+      "question": [
+        "A token is changed by reversing its letters, then moving each vowel one step forward in the cycle a→e→i→o→u→a. Which option becomes ilam?",
+        "一个词元先倒转字母，再把每个元音按 a→e→i→o→u→a 前移一格。哪个选项会变成 ilam？",
+        [
+          "mule|mule",
+          "tune|tune",
+          "stone|stone",
+          "pike|pike"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "Use Q = mcΔT. Since both samples absorb the same 900 J and have no losses, the one with the smaller heat capacity m c warms more. Sample A has 300 × 0.39 = 117 J per degree, so ΔT ≈ 7.7 C. Sample B has 100 × 0.90 = 90 J per degree, so ΔT = 10 C. Therefore B gets warmer. The other choices either mix up mass, specific heat, or total energy.",
+        "用 Q = mcΔT。两块样品吸收的热量都为 900 J，且没有热损失，所以热容量 m c 更小的升温更多。A 的热容量是 300×0.39=117 J/度，所以升温约 7.7 C。B 的热容量是 100×0.90=90 J/度，所以升温 10 C。因此 B 更热。其他选项是把质量、比热或总热量看错了。"
+      ],
+      "id": "fq-auto-03a3dd84968d9fcab151069194614e51",
+      "public_category": "trivia",
+      "question": [
+        "Two samples absorb 900 J each, with no heat loss. Sample A has mass 300 g and specific heat 0.39 J per g C. Sample B has mass 100 g and specific heat 0.90 J per g C. Which ends up warmer?",
+        "两个样品都吸收 900 焦耳热量，且无热损失。A 的质量是 300 克，比热容是 0.39 焦每克摄氏度。B 的质量是 100 克，比热容是 0.90 焦每克摄氏度。哪个最后更热？",
+        [
+          "A|A 号样品",
+          "B|B 号样品",
+          "They warm the same|两者升温相同",
+          "Neither changes temperature|两者都不升温"
+        ],
+        1
+      ]
+    },
     {
       "category": "science",
       "difficulty": "medium",
@@ -111,6 +153,69 @@
       ]
     },
     {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "Only one token fits both parts of the rule. \"rabbit\" has two vowels, a and i, and its middle letters are bb, a double letter. The other options do not satisfy both conditions together.",
+        "只有一个词同时符合两条规则。\"rabbit\" 有两个元音 a 和 i，而且中间是 bb 这个双字母。其他选项都不能同时满足这两个条件。"
+      ],
+      "id": "fq-auto-1c9821496dba18212ee8b3ac5be28d8b",
+      "public_category": "featured",
+      "question": [
+        "Choose the quoted English token that has exactly two vowels and a double letter in the middle.",
+        "选出那个引号中的英文词，它恰好有两个元音，而且中间有一个双字母。",
+        [
+          "planet|planet",
+          "garden|garden",
+          "rabbit|rabbit",
+          "silver|silver"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "Each symbol changes at the same time using the rule ▲ becomes ●, ● becomes ■, and ■ becomes ▲. So the row ▲ ● ■ ● turns into ● ■ ▲ ■. Only that option matches the full simultaneous change.",
+        "每个符号同时按规则变化：▲ 变成 ●，● 变成 ■，■ 变成 ▲。所以 ▲ ● ■ ● 会变成 ● ■ ▲ ■。只有这个选项完全符合同时变化的结果。"
+      ],
+      "id": "fq-auto-2210203f9716911cf085298203ab5a7c",
+      "public_category": "visual",
+      "question": [
+        "Rule: change every symbol at once. ▲ becomes ●, ● becomes ■, and ■ becomes ▲. What is the new row for ▲ ● ■ ●?",
+        "规则：所有符号同时变化。▲ 变成 ●，● 变成 ■，■ 变成 ▲。▲ ● ■ ● 变成哪一排？",
+        [
+          "▲ ■ ● ■|▲ ■ ● ■",
+          "● ■ ▲ ■|● ■ ▲ ■",
+          "■ ● ▲ ●|■ ● ▲ ●",
+          "● ▲ ■ ●|● ▲ ■ ●"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "The symbols follow a clockwise cycle: ▲ becomes ▶, ▶ becomes ▼, ▼ becomes ◀, and ◀ becomes ▲. The row starts ▲ ▶ ▼ ◀, so the next symbol must be ▲ again. The other choices are the wrong point in the same cycle, which makes them tempting but incorrect.",
+        "符号按顺时针循环变化：▲ 变成 ▶，▶ 变成 ▼，▼ 变成 ◀，◀ 再变回 ▲。题目给出的顺序是 ▲ ▶ ▼ ◀，所以下一个符号应当回到 ▲。其他选项只是同一循环中的别的位置，所以看起来像，但不对。"
+      ],
+      "id": "fq-auto-232049990e0080de9bc0363b21ca61be",
+      "public_category": "visual",
+      "question": [
+        "The symbols move in a fixed cycle: ▲ → ▶ → ▼ → ◀ → ▲. What comes next after ▲ ▶ ▼ ◀ ?",
+        "符号按固定循环变化：▲ → ▶ → ▼ → ◀ → ▲。在 ▲ ▶ ▼ ◀ 之后，下一个是什么？",
+        [
+          "▲|▲",
+          "▶|▶",
+          "▼|▼",
+          "◀|◀"
+        ],
+        0
+      ]
+    },
+    {
       "category": "patterns",
       "difficulty": "easy",
       "explanation": [
@@ -150,6 +255,27 @@
           "plague|plague"
         ],
         1
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "The rule says every arrow turns 90 degrees clockwise, so ↑ becomes →, → becomes ↓, ↓ becomes ←, and ← becomes ↑. Applying that to ↑ → ↓ ← gives → ↓ ← ↑. The other choices keep at least one arrow facing the wrong way.",
+        "规则说每个箭头都顺时针转 90 度，所以 ↑ 变成 →，→ 变成 ↓，↓ 变成 ←，← 变成 ↑。把这个规则作用在 ↑ → ↓ ← 上，就得到 → ↓ ← ↑。其他选项至少有一个箭头方向不对。"
+      ],
+      "id": "fq-auto-28d7cba86613f310ed81e2da6bed6952",
+      "public_category": "visual",
+      "question": [
+        "Rule: turn every arrow 90 degrees clockwise. What is the new row for ↑ → ↓ ←?",
+        "规则：每个箭头都顺时针转 90 度。↑ → ↓ ← 变成哪一排？",
+        [
+          "→ ↓ ← ↑|→ ↓ ← ↑",
+          "↓ ← ↑ →|↓ ← ↑ →",
+          "← ↑ → ↓|← ↑ → ↓",
+          "↑ → ↓ ←|↑ → ↓ ←"
+        ],
+        0
       ]
     },
     {
@@ -261,6 +387,27 @@
       "category": "patterns",
       "difficulty": "easy",
       "explanation": [
+        "The row uses a three-step cycle: ▲ becomes ●, ● becomes ■, and ■ becomes ▲. Apply that to each symbol in ▲ ● ■ ▲, giving ● ■ ▲ ●. Option 1 matches exactly. The other rows each break the cycle at least once, so they cannot be correct. The Chinese version shows the same shapes and the same cycle, so the result is unchanged.",
+        "这一行按三步循环变化：▲ 变成 ●，● 变成 ■，■ 变成 ▲。把它们逐个作用在 ▲ ● ■ ▲ 上，就得到 ● ■ ▲ ●。只有第 1 项完全一致。其他行至少有一个符号不符合循环，所以都不对。中文里图形和规则相同，结果也相同。"
+      ],
+      "id": "fq-auto-4af7f08bda0d302e30d5b47623fa6fcc",
+      "public_category": "visual",
+      "question": [
+        "Rule: every symbol changes in a cycle, with ▲ becoming ●, ● becoming ■, and ■ becoming ▲. Apply the rule once to this row: ▲ ● ■ ▲. Which option is the new row?",
+        "规则：符号按循环变化，▲ 变成 ●，● 变成 ■，■ 变成 ▲。把这个规则应用一次到这一行：▲ ● ■ ▲。哪一项是新的一行？",
+        [
+          "● ■ ▲ ●|● ■ ▲ ●",
+          "■ ▲ ● ■|■ ▲ ● ■",
+          "▲ ● ■ ▲|▲ ● ■ ▲",
+          "● ▲ ■ ●|● ▲ ■ ●"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
         "The row keeps the same three symbols in place: ○ △ □. The star marker moves one step right each panel, wrapping around. So panel 1 is ★○△, panel 2 is ○★△, and panel 3 must be ○△★. The other choices place the star in the wrong slot.",
         "这一行保持三个符号顺序不变：○ △ □。星号标记每一幅向右移动一格，移到末尾后再回到开头。所以第 1 幅是 ★○△，第 2 幅是 ○★△，第 3 幅必须是 ○△★。其余选项把星号放错了位置。"
       ],
@@ -274,6 +421,69 @@
           "★○△|★○△",
           "○★△|○★△",
           "△○★|△○★"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Apply the stated vowel shift only to the English token letters: each vowel moves one step forward in the cycle a→e→i→o→u→a, while consonants stay the same. In \"mule\", m stays, u becomes a, l stays, and e becomes i, so the result is \"mali\". The distractors change the wrong vowel positions or ignore the cycle.",
+        "只对英文 token 的字母按题目规则变换：元音在 a→e→i→o→u→a 中前移一格，辅音保持不变。单词 \"mule\" 里，m 不变，u 变成 a，l 不变，e 变成 i，所以结果是 \"mali\"。干扰项要么改错了元音位置，要么没有按循环规则变换。"
+      ],
+      "id": "fq-auto-526d5c145b9e5c91d521d4f16e1f9429",
+      "public_category": "featured",
+      "question": [
+        "Rule for the English token: each vowel shifts one step forward in the cycle a→e→i→o→u→a; consonants stay the same. What comes from \"mule\"?",
+        "英文 token 规则：每个元音按 a→e→i→o→u→a 循环前移一格；辅音保持不变。\"mule\" 变成什么？",
+        [
+          "\"mali\"|\"mali\"",
+          "\"mile\"|\"mile\"",
+          "\"mule\"|\"mule\"",
+          "\"male\"|\"male\""
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let p be a pack price and s be a single price. The clues give 4p+3s=31 and 2p+9s=23. Doubling the second equation gives 4p+18s=46, so 15s=15 and s=1. Then p=7, so 3 packs and 5 singles cost 3x7+5x1=26. The other choices fail these equations.",
+        "设一包价格为 p，一件零售价为 s。题目给出 4p+3s=31 和 2p+9s=23。把第二式乘以2得 4p+18s=46，减去第一式可得 15s=15，所以 s=1，再得 p=7。于是 3 包和 5 件共 3x7+5x1=26。其余选项都不满足这两条方程。"
+      ],
+      "id": "fq-auto-5bac15252f3a40fec5449614b3b80cab",
+      "public_category": "ai",
+      "question": [
+        "A shop sells packs and singles. 4 packs and 3 singles cost 31 credits, and 2 packs and 9 singles cost 23 credits. What is the cost of 3 packs and 5 singles?",
+        "一家商店卖整包和单件。4 包加 3 件共 31 点数，2 包加 9 件共 23 点数。那 3 包加 5 件要多少点数？",
+        [
+          "24|27 credits",
+          "26|26 credits",
+          "28|28 credits",
+          "30|30 credits"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "All three cups gain the same heat, and all start with the same mass and temperature. The temperature rise is proportional to 1 divided by the specific heat, so the smallest specific heat gives the largest rise. Since 2 J/g C is the smallest, that cup ends up warmest. The other two warm less because their larger specific heats spread the same energy over a bigger heat capacity.",
+        "三个杯子吸收的热量相同，而且初始质量和温度都一样。温度升高与比热容成反比，所以比热容最小的那杯升温最多。2 J/g C 最小，因此它最后最热。其余两杯的比热容更大，同样的热量会带来更小的升温。"
+      ],
+      "id": "fq-auto-5e13be5bbb2d01bddbabb70e35605318",
+      "public_category": "trivia",
+      "question": [
+        "Three sealed cups each contain 100 g of liquid at 20 C. They each absorb 500 J with no losses. The liquids have specific heats 2, 4, and 5 J/g C. Which cup ends up warmest?",
+        "三个密封杯子里各有100克20摄氏度的液体。它们都吸收500焦耳热量，且无热损失。三种液体的比热容分别是2、4、5 J/g C。哪一杯最后最热？",
+        [
+          "The cup with 2 J/g C liquid|比热容为2 J/g C的杯子",
+          "The cup with 4 J/g C liquid|比热容为4 J/g C的杯子",
+          "The cup with 5 J/g C liquid|比热容为5 J/g C的杯子",
+          "All three end at the same temperature|三杯最后温度相同"
         ],
         0
       ]
@@ -408,6 +618,48 @@
       "category": "math",
       "difficulty": "easy",
       "explanation": [
+        "Let n be the number of nickels. Then pennies are 17 - n. The value equation is 5n + (17 - n) = 49, so 4n = 32 and n = 8. The other choices fail the total-value check, so only 8 nickels works.",
+        "设 n 为五分硬币数，则一分硬币是17-n。列式 5n+(17-n)=49，得 4n=32，所以 n=8。其余选项都不能同时满足总枚数和总价值。"
+      ],
+      "id": "fq-auto-7c449c1b57fd20be859985b507f8b75b",
+      "public_category": "ai",
+      "question": [
+        "A jar has only pennies and nickels. There are 17 coins worth 49 cents total. How many nickels are there?",
+        "一个罐子里只有一分硬币和五分硬币。共有17枚，合计49美分。五分硬币有多少枚？",
+        [
+          "6 nickels|6 枚五分硬币",
+          "7 nickels|7 枚五分硬币",
+          "8 nickels|8 枚五分硬币",
+          "9 nickels|9 枚五分硬币"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "The rule is: move each letter of 'DART' one step forward in the alphabet, then reverse the result. DART becomes EBSU, and reversing EBSU gives USBE. The other choices fail because they either skip the reversal or use the wrong shifted letters. The Chinese text states the same rule and keeps 'DART' unchanged, so it leads to the same answer.",
+        "规则是：把 'DART' 的每个字母都向后移一位，再把结果倒序。DART 先变成 EBSU，再倒序得到 USBE。其他选项要么少了倒序，要么字母移位错了。中文也保留 'DART'，所以答案相同。"
+      ],
+      "id": "fq-auto-80404bb8052518c856375cd57180c65f",
+      "public_category": "featured",
+      "question": [
+        "Use A=1, B=2, ..., Z=26. For the quoted English token 'DART', shift each letter forward by one place, then reverse the result. Which option is correct?",
+        "使用 A=1，B=2，……，Z=26。对引号里的英文词 'DART'，先把每个字母向后移一位，再把结果倒过来。哪一项正确？",
+        [
+          "UBSE|UBSE",
+          "EBSU|EBSU",
+          "SUBE|SUBE",
+          "USBE|USBE"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
         "Let the tens digit be a and the ones digit be b. The number is 10a+b and the reversed number is 10b+a. The clues give a+b=9 and (10b+a)-(10a+b)=27, so 9(b-a)=27 and b-a=3. Solving with a+b=9 gives a=3, b=6, so the number is 36. The other choices miss one of the two conditions.",
         "设十位是 a，个位是 b。原数是 10a+b，倒过来是 10b+a。题目给出 a+b=9，且反过来的数比原数大 27，所以 9(b-a)=27，得 b-a=3。联立 a+b=9 可得 a=3，b=6，因此原数是 36。其余选项都不同时满足两个条件。"
       ],
@@ -486,6 +738,27 @@
           "D|D"
         ],
         3
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "The rule takes letters in positions 1, 3, 4, 5, then 2. Applying it to \"CERAN\" gives C R A N E, so it becomes \"CRANE\". The other choices produce different orderings, such as \"CEARN\" becoming \"CARNE\".",
+        "规则是按第 1、3、4、5、2 个字母重排。把 \"CERAN\" 代入后得到 C R A N E，所以它会变成 \"CRANE\"。其余选项都会得到别的顺序，比如 \"CEARN\" 会变成 \"CARNE\"。"
+      ],
+      "id": "fq-auto-a6b33acca2d9849684f6bd63dcedc574",
+      "public_category": "featured",
+      "question": [
+        "Rule: for any 5-letter token, write its 1st, 3rd, 4th, 5th, then 2nd letter. Which option becomes 'CRANE'?",
+        "规则：对任意 5 个字母的词，按第 1、3、4、5、2 个字母重排。哪个选项会变成 'CRANE'？",
+        [
+          "CERAN|CEARN",
+          "CEARN|CARNE",
+          "CARNE|CRNEA",
+          "CENAR|CNARE"
+        ],
+        0
       ]
     },
     {
@@ -615,6 +888,48 @@
       ]
     },
     {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let the width be w and the length be 2w+4. The perimeter is 44, so 2(l+w)=44 and l+w=22. Substituting gives 2w+4+w=22, so 3w=18 and w=6. Then l=16, and the area is 16x6=96. The other areas do not match both the perimeter and the length rule.",
+        "设宽为 w，长为 2w+4。周长是 44，所以 2(l+w)=44，等价于 l+w=22。代入得 2w+4+w=22，于是 3w=18，w=6，长为16。面积是 16x6=96。其他选项都同时不符合周长和长度关系。"
+      ],
+      "id": "fq-auto-c9f0cbaae6cb7d67979073ae67f11874",
+      "public_category": "ai",
+      "question": [
+        "A rectangular garden has perimeter 44 m. Its length is 4 m more than twice its width. What is its area?",
+        "一个长方形花园的周长是 44 米，长比宽的 2 倍多 4 米。它的面积是多少？",
+        [
+          "84 m2|84 平方米",
+          "90 m2|90 平方米",
+          "102 m2|102 平方米",
+          "96 m2|96 平方米"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "A two-digit multiple of 9 must have digits whose sum is 9 or 18. If the digits differ by 5 and the tens digit is larger, the only possible pairs are 7 and 2, 6 and 1, or 5 and 0. Only 72 has digit sum 9, so it is the unique answer. The other choices fail either the multiple-of-9 rule or the digit-difference rule.",
+        "两位数是 9 的倍数时，数字和只能是 9 或 18。若十位比个位大 5，可能的数字对只有 7 和 2、6 和 1、5 和 0。只有 72 的数字和是 9，因此它是唯一答案。其余选项要么不是 9 的倍数，要么不满足相差 5。"
+      ],
+      "id": "fq-auto-cdd18ba2110c97af9bcb2390d761fa7d",
+      "public_category": "ai",
+      "question": [
+        "A two-digit number is a multiple of 9. Its digits differ by 5, and the tens digit is larger. What number is it?",
+        "一个两位数是 9 的倍数。它的两位数字相差 5，且十位更大。这个数是多少？",
+        [
+          "72|72",
+          "63|63",
+          "50|50",
+          "81|81"
+        ],
+        0
+      ]
+    },
+    {
       "category": "patterns",
       "difficulty": "easy",
       "explanation": [
@@ -633,6 +948,69 @@
           "◀|◀"
         ],
         0
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "Use the combined gas law with fixed amount of gas: P1V1/T1 = P2V2/T2. So V2 = V1 x (P1/P2) x (T2/T1) = 4 x (100/200) x (450/300) = 3 L. The tempting trap is to change volume only with pressure or only with temperature, but both changes matter here.",
+        "在气体物质的量不变时，用联合气体定律 P1V1/T1 = P2V2/T2。于是 V2 = 4 x (100/200) x (450/300) = 3 L。常见陷阱是只看压强或只看温度，但这里两者都要一起算。"
+      ],
+      "id": "fq-auto-e907dace28c4655b0e8d94e54674bcf5",
+      "public_category": "trivia",
+      "question": [
+        "A gas occupies 4 L at 100 kPa and 300 K. It is changed to 200 kPa and 450 K, with the amount of gas unchanged. What is the final volume?",
+        "某气体在 100 kPa、300 K 时体积为 4 L。若气体量不变，把它变到 200 kPa、450 K，最终体积是多少？",
+        [
+          "2 L|2 L",
+          "4 L|4 L",
+          "3 L|3 L",
+          "6 L|6 L"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "Each step does two things in order. First, the symbol changes by the cycle ○→◔→●→○. Second, the arrow changes by the cycle ↑→→→↓→←→↑. Starting from ○↑, step 1 gives ◔→, step 2 gives ●↓, and step 3 gives ○←. Only that option matches both parts; the others are off in either the fill state or the arrow direction.",
+        "每一步都按顺序做两件事。先让圆形按 ○→◔→●→○ 循环变化，再让箭头按 ↑→→→↓→←→↑ 循环变化。从 ○↑ 出发，第1步是 ◔→，第2步是 ●↓，第3步是 ○←。只有这个选项同时符合两条规则；其余选项要么圆形状态错了，要么箭头方向错了。"
+      ],
+      "id": "fq-auto-e960a8f6a06ce3c2f646d3804a7ca373",
+      "public_category": "visual",
+      "question": [
+        "Rule: every step changes the circle by ○→◔→●→○, then changes the arrow by ↑→→→↓→←→↑. Starting from ○↑, what appears after 3 steps?",
+        "规则：每一步先让圆形按 ○→◔→●→○ 变化，再让箭头按 ↑→→→↓→←→↑ 变化。从 ○↑ 开始，3 步后会是什么？",
+        [
+          "◔→|◔→",
+          "●←|●←",
+          "○→|○→",
+          "○←|○←"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "Each row is made by rotating every arrow 90 degrees clockwise. So ↑ → ↓ becomes → ↓ ←, then ↓ ← ↑. The next row is ← ↑ →. The other choices break the same rotation rule.",
+        "每一行都把每个箭头顺时针旋转 90 度。所以 ↑ → ↓ 变成 → ↓ ←，再变成 ↓ ← ↑。下一行应是 ← ↑ →。其余选项都不符合这个同样的旋转规则。"
+      ],
+      "id": "fq-auto-efcd3ea5de979de959cd6cd680c9313a",
+      "public_category": "visual",
+      "question": [
+        "Rows of arrows follow one rule: each step rotates every arrow 90 degrees clockwise. The first three rows are ↑ → ↓, then → ↓ ←, then ↓ ← ↑. What is the next row?",
+        "箭头按同一规则变化：每一步都让每个箭头顺时针旋转 90 度。前三行依次是 ↑ → ↓、→ ↓ ←、↓ ← ↑。下一行是什么？",
+        [
+          "↑ → ↓|↑ → ↓",
+          "→ ↓ ←|→ ↓ ←",
+          "← ↑ →|← ↑ →",
+          "↓ ← ↑|↓ ← ↑"
+        ],
+        2
       ]
     },
     {

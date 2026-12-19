@@ -204,7 +204,25 @@
     "visual",
     "visual",
     "ai",
-    "ai"
+    "ai",
+    "featured",
+    "trivia",
+    "featured",
+    "visual",
+    "visual",
+    "visual",
+    "visual",
+    "featured",
+    "ai",
+    "trivia",
+    "ai",
+    "featured",
+    "featured",
+    "ai",
+    "ai",
+    "trivia",
+    "visual",
+    "visual"
   ],
   "questions": [
     [
@@ -2461,6 +2479,204 @@
         "7|7"
       ],
       1
+    ],
+    [
+      "A token is changed by reversing its letters, then moving each vowel one step forward in the cycle a→e→i→o→u→a. Which option becomes ilam?",
+      "一个词元先倒转字母，再把每个元音按 a→e→i→o→u→a 前移一格。哪个选项会变成 ilam？",
+      [
+        "mule|mule",
+        "tune|tune",
+        "stone|stone",
+        "pike|pike"
+      ],
+      0
+    ],
+    [
+      "Two samples absorb 900 J each, with no heat loss. Sample A has mass 300 g and specific heat 0.39 J per g C. Sample B has mass 100 g and specific heat 0.90 J per g C. Which ends up warmer?",
+      "两个样品都吸收 900 焦耳热量，且无热损失。A 的质量是 300 克，比热容是 0.39 焦每克摄氏度。B 的质量是 100 克，比热容是 0.90 焦每克摄氏度。哪个最后更热？",
+      [
+        "A|A 号样品",
+        "B|B 号样品",
+        "They warm the same|两者升温相同",
+        "Neither changes temperature|两者都不升温"
+      ],
+      1
+    ],
+    [
+      "Choose the quoted English token that has exactly two vowels and a double letter in the middle.",
+      "选出那个引号中的英文词，它恰好有两个元音，而且中间有一个双字母。",
+      [
+        "planet|planet",
+        "garden|garden",
+        "rabbit|rabbit",
+        "silver|silver"
+      ],
+      2
+    ],
+    [
+      "Rule: change every symbol at once. ▲ becomes ●, ● becomes ■, and ■ becomes ▲. What is the new row for ▲ ● ■ ●?",
+      "规则：所有符号同时变化。▲ 变成 ●，● 变成 ■，■ 变成 ▲。▲ ● ■ ● 变成哪一排？",
+      [
+        "▲ ■ ● ■|▲ ■ ● ■",
+        "● ■ ▲ ■|● ■ ▲ ■",
+        "■ ● ▲ ●|■ ● ▲ ●",
+        "● ▲ ■ ●|● ▲ ■ ●"
+      ],
+      1
+    ],
+    [
+      "The symbols move in a fixed cycle: ▲ → ▶ → ▼ → ◀ → ▲. What comes next after ▲ ▶ ▼ ◀ ?",
+      "符号按固定循环变化：▲ → ▶ → ▼ → ◀ → ▲。在 ▲ ▶ ▼ ◀ 之后，下一个是什么？",
+      [
+        "▲|▲",
+        "▶|▶",
+        "▼|▼",
+        "◀|◀"
+      ],
+      0
+    ],
+    [
+      "Rule: turn every arrow 90 degrees clockwise. What is the new row for ↑ → ↓ ←?",
+      "规则：每个箭头都顺时针转 90 度。↑ → ↓ ← 变成哪一排？",
+      [
+        "→ ↓ ← ↑|→ ↓ ← ↑",
+        "↓ ← ↑ →|↓ ← ↑ →",
+        "← ↑ → ↓|← ↑ → ↓",
+        "↑ → ↓ ←|↑ → ↓ ←"
+      ],
+      0
+    ],
+    [
+      "Rule: every symbol changes in a cycle, with ▲ becoming ●, ● becoming ■, and ■ becoming ▲. Apply the rule once to this row: ▲ ● ■ ▲. Which option is the new row?",
+      "规则：符号按循环变化，▲ 变成 ●，● 变成 ■，■ 变成 ▲。把这个规则应用一次到这一行：▲ ● ■ ▲。哪一项是新的一行？",
+      [
+        "● ■ ▲ ●|● ■ ▲ ●",
+        "■ ▲ ● ■|■ ▲ ● ■",
+        "▲ ● ■ ▲|▲ ● ■ ▲",
+        "● ▲ ■ ●|● ▲ ■ ●"
+      ],
+      0
+    ],
+    [
+      "Rule for the English token: each vowel shifts one step forward in the cycle a→e→i→o→u→a; consonants stay the same. What comes from \"mule\"?",
+      "英文 token 规则：每个元音按 a→e→i→o→u→a 循环前移一格；辅音保持不变。\"mule\" 变成什么？",
+      [
+        "\"mali\"|\"mali\"",
+        "\"mile\"|\"mile\"",
+        "\"mule\"|\"mule\"",
+        "\"male\"|\"male\""
+      ],
+      0
+    ],
+    [
+      "A shop sells packs and singles. 4 packs and 3 singles cost 31 credits, and 2 packs and 9 singles cost 23 credits. What is the cost of 3 packs and 5 singles?",
+      "一家商店卖整包和单件。4 包加 3 件共 31 点数，2 包加 9 件共 23 点数。那 3 包加 5 件要多少点数？",
+      [
+        "24|27 credits",
+        "26|26 credits",
+        "28|28 credits",
+        "30|30 credits"
+      ],
+      1
+    ],
+    [
+      "Three sealed cups each contain 100 g of liquid at 20 C. They each absorb 500 J with no losses. The liquids have specific heats 2, 4, and 5 J/g C. Which cup ends up warmest?",
+      "三个密封杯子里各有100克20摄氏度的液体。它们都吸收500焦耳热量，且无热损失。三种液体的比热容分别是2、4、5 J/g C。哪一杯最后最热？",
+      [
+        "The cup with 2 J/g C liquid|比热容为2 J/g C的杯子",
+        "The cup with 4 J/g C liquid|比热容为4 J/g C的杯子",
+        "The cup with 5 J/g C liquid|比热容为5 J/g C的杯子",
+        "All three end at the same temperature|三杯最后温度相同"
+      ],
+      0
+    ],
+    [
+      "A jar has only pennies and nickels. There are 17 coins worth 49 cents total. How many nickels are there?",
+      "一个罐子里只有一分硬币和五分硬币。共有17枚，合计49美分。五分硬币有多少枚？",
+      [
+        "6 nickels|6 枚五分硬币",
+        "7 nickels|7 枚五分硬币",
+        "8 nickels|8 枚五分硬币",
+        "9 nickels|9 枚五分硬币"
+      ],
+      2
+    ],
+    [
+      "Use A=1, B=2, ..., Z=26. For the quoted English token 'DART', shift each letter forward by one place, then reverse the result. Which option is correct?",
+      "使用 A=1，B=2，……，Z=26。对引号里的英文词 'DART'，先把每个字母向后移一位，再把结果倒过来。哪一项正确？",
+      [
+        "UBSE|UBSE",
+        "EBSU|EBSU",
+        "SUBE|SUBE",
+        "USBE|USBE"
+      ],
+      3
+    ],
+    [
+      "Rule: for any 5-letter token, write its 1st, 3rd, 4th, 5th, then 2nd letter. Which option becomes 'CRANE'?",
+      "规则：对任意 5 个字母的词，按第 1、3、4、5、2 个字母重排。哪个选项会变成 'CRANE'？",
+      [
+        "CERAN|CEARN",
+        "CEARN|CARNE",
+        "CARNE|CRNEA",
+        "CENAR|CNARE"
+      ],
+      0
+    ],
+    [
+      "A rectangular garden has perimeter 44 m. Its length is 4 m more than twice its width. What is its area?",
+      "一个长方形花园的周长是 44 米，长比宽的 2 倍多 4 米。它的面积是多少？",
+      [
+        "84 m2|84 平方米",
+        "90 m2|90 平方米",
+        "102 m2|102 平方米",
+        "96 m2|96 平方米"
+      ],
+      3
+    ],
+    [
+      "A two-digit number is a multiple of 9. Its digits differ by 5, and the tens digit is larger. What number is it?",
+      "一个两位数是 9 的倍数。它的两位数字相差 5，且十位更大。这个数是多少？",
+      [
+        "72|72",
+        "63|63",
+        "50|50",
+        "81|81"
+      ],
+      0
+    ],
+    [
+      "A gas occupies 4 L at 100 kPa and 300 K. It is changed to 200 kPa and 450 K, with the amount of gas unchanged. What is the final volume?",
+      "某气体在 100 kPa、300 K 时体积为 4 L。若气体量不变，把它变到 200 kPa、450 K，最终体积是多少？",
+      [
+        "2 L|2 L",
+        "4 L|4 L",
+        "3 L|3 L",
+        "6 L|6 L"
+      ],
+      2
+    ],
+    [
+      "Rule: every step changes the circle by ○→◔→●→○, then changes the arrow by ↑→→→↓→←→↑. Starting from ○↑, what appears after 3 steps?",
+      "规则：每一步先让圆形按 ○→◔→●→○ 变化，再让箭头按 ↑→→→↓→←→↑ 变化。从 ○↑ 开始，3 步后会是什么？",
+      [
+        "◔→|◔→",
+        "●←|●←",
+        "○→|○→",
+        "○←|○←"
+      ],
+      3
+    ],
+    [
+      "Rows of arrows follow one rule: each step rotates every arrow 90 degrees clockwise. The first three rows are ↑ → ↓, then → ↓ ←, then ↓ ← ↑. What is the next row?",
+      "箭头按同一规则变化：每一步都让每个箭头顺时针旋转 90 度。前三行依次是 ↑ → ↓、→ ↓ ←、↓ ← ↑。下一行是什么？",
+      [
+        "↑ → ↓|↑ → ↓",
+        "→ ↓ ←|→ ↓ ←",
+        "← ↑ →|← ↑ →",
+        "↓ ← ↑|↓ ← ↑"
+      ],
+      2
     ]
   ],
   "routing_policy": "content-category-v1",
