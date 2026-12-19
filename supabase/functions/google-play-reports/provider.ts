@@ -1,6 +1,7 @@
 import type { ServiceAccount } from "../google-play-billing/provider.ts";
 import { boundedBytes, boundedJson, BUCKET, Dimension, MAX_REPORT_BYTES, objectName, ReportObject, ReportReference, shape } from "./model.ts";
 import { parseReport } from "./parser.ts";
+import { DiagnosticLogger, logProviderFailure, ReportContext } from "./diagnostics.ts";
 
 const OAUTH = "https://oauth2.googleapis.com/token";
 export const STORAGE_SCOPE = "https://www.googleapis.com/auth/devstorage.read_only";
@@ -12,7 +13,8 @@ export type ReadResult = { kind: "changed"; object: ReportObject } | { kind: "un
 export type ReportProvider = { read: (month: string, dimension: Dimension, knownGeneration?: string) => Promise<ReadResult> };
 
 /** This provider can only GET one fixed app's statistics objects. */
-export function createReportProvider(credentials: ServiceAccount, fetcher: typeof fetch = fetch, now = Date.now): ReportProvider {
+export function createReportProvider(credentials: ServiceAccount, fetcher: typeof fetch = fetch, now = Date.now,
+  logger: DiagnosticLogger = diagnostic => console.warn(JSON.stringify(diagnostic))): ReportProvider {
   let cached: { token: string; until: number } | null = null;
   let pending: Promise<string> | null = null;
   async function accessToken(): Promise<string> {
@@ -29,7 +31,10 @@ export function createReportProvider(credentials: ServiceAccount, fetcher: typeo
         const response = await fetcher(OAUTH, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
           body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion: jwt + "." + encode64(new Uint8Array(signature)) }),
           redirect: "error", cache: "no-store", signal: AbortSignal.timeout(10_000) });
-        if (!response.ok) throw Error("provider_credentials_unavailable");
+        if (!response.ok) {
+          await logProviderFailure(response, "oauth", credentials.client_email, logger);
+          throw Error("provider_credentials_unavailable");
+        }
         const body = await boundedJson(response, 16_384);
         if (!shape(body) || typeof body.access_token !== "string" || !/^[A-Za-z0-9._~-]{10,8192}$/.test(body.access_token) ||
           body.token_type !== "Bearer" || typeof body.expires_in !== "number" || !Number.isInteger(body.expires_in) || body.expires_in < 60 || body.expires_in > 3600) throw Error("provider_credentials_unavailable");
@@ -46,7 +51,8 @@ export function createReportProvider(credentials: ServiceAccount, fetcher: typeo
         redirect: "error", cache: "no-store", signal: AbortSignal.timeout(12_000) });
     } catch { throw Error("reports_unavailable"); }
   }
-  function status(response: Response): void {
+  async function status(response: Response, stage: "metadata" | "media", context: ReportContext): Promise<void> {
+    if (!response.ok) await logProviderFailure(response, stage, credentials.client_email, logger, context);
     if (response.status === 403) throw Error("reports_permission_denied");
     if (response.status === 401) throw Error("provider_credentials_unavailable");
     if (!response.ok) throw Error("reports_unavailable");
@@ -56,7 +62,7 @@ export function createReportProvider(credentials: ServiceAccount, fetcher: typeo
       const name = objectName(report_month, dimension), path = encodeURIComponent(name);
       const response = await get(META + path + "?fields=bucket,name,generation,size,updated");
       if (response.status === 404) return { kind: "missing", object: { report_month, dimension } };
-      status(response);
+      await status(response, "metadata", { report_month, dimension });
       let meta: unknown;
       try { meta = await boundedJson(response, 16_384); } catch { throw Error("invalid_provider_response"); }
       if (!shape(meta) || meta.bucket !== BUCKET || meta.name !== name || typeof meta.generation !== "string" || !/^[1-9]\d{0,29}$/.test(meta.generation) ||
@@ -66,7 +72,7 @@ export function createReportProvider(credentials: ServiceAccount, fetcher: typeo
       if (meta.generation === knownGeneration) return { kind: "unchanged", object: { report_month, dimension, generation: meta.generation } };
       const download = await get(MEDIA + path + "?alt=media&generation=" + meta.generation);
       if (download.status === 404 || download.status === 412) throw Error("report_changed");
-      status(download);
+      await status(download, "media", { report_month, dimension });
       const returnedGeneration = download.headers.get("x-goog-generation");
       if (returnedGeneration && returnedGeneration !== meta.generation) throw Error("report_changed");
       const bytes = await boundedBytes(download, MAX_REPORT_BYTES);
