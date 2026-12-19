@@ -145,8 +145,17 @@ syncs return 409 `sync_in_progress`; a repeated attempt within 60 seconds return
 
 ## Corrections, atomicity and data storage
 
-Each sync rechecks the current and previous month in the Google report timezone.
-This deliberately overlaps dates to capture corrections. A 90-day dashboard
+Each sync rechecks the current and previous month in the Google report timezone,
+bounded by this app's verified first reporting month, **December 2026**. On
+19 December 2026 the owner's Play Console Installs tree showed only
+2026 → December, and the actual overview/country/language/version links contained
+`202612`. The private SQL month planner therefore returns only December during
+launch month, December plus January in January, and no months before launch.
+This is an app-specific availability boundary, not an inference from HTTP 403.
+Every requested 403 still fails synchronization. Current-month requests run
+first while the atomic database manifest remains in ascending month order.
+
+The overlapping available months capture corrections. A 90-day dashboard
 does not imply a 90-day historical backfill: unavailable older dates stay empty.
 
 The private `admin_analytics.play_report_*` tables hold runs, lease/status,
@@ -156,8 +165,9 @@ PUBLIC, anon, authenticated or service-role table grants. The public RPC
 service role and rejects end-user JWT claims.
 
 A sync acquires a 10-minute database lease before reading Google. Metadata with
-an unchanged generation avoids redownloading the CSV. All eight month/dimension
-outcomes must be present in the final manifest. Changed reports are fully
+an unchanged generation avoids redownloading the CSV. All planned month/dimension
+outcomes must be present in the final manifest: four in December's launch window,
+eight when two available months are included. Changed reports are fully
 validated, then published in one transaction. A newer object replaces all its
 old rows, including rows removed by Google's correction. An older generation
 cannot roll back a newer one. Identical generations are idempotent. A provider
@@ -177,7 +187,7 @@ injected HTTP responses and no actual provider credentials:
 
 ```bash
 deno check --no-config supabase/functions/google-play-reports/index.ts
-deno test --no-config tests/google_play_reports_test.ts tests/google_play_reports_oidc_test.ts
+deno test --no-config tests/google_play_reports_test.ts tests/google_play_reports_oidc_test.ts tests/google_play_reports_diagnostics_test.ts
 ```
 
 Run the SQL fixture in an **empty disposable database**. It refuses to run if
@@ -192,7 +202,7 @@ The fixture checks authorization, forced RLS/ACLs, dimension double counting,
 null and zero semantics, latest snapshots, correction deletion, same-generation
 idempotency, atomic rejection, stale-generation rejection, lease concurrency,
 permission-error retention and immediate role revocation. The local PostgreSQL
-WASM fixture and the 16 Deno tests passed during implementation; PostgreSQL 17
+WASM fixture and focused Deno tests passed during implementation; PostgreSQL 17
 CI and a real authorized Google read remain separate deployment checks.
 
 Official references checked on 19 December 2026:

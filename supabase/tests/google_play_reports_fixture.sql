@@ -20,6 +20,13 @@ create function fixture.assert(ok boolean,message text) returns void language pl
 alter default privileges grant all on tables to service_role;
 alter default privileges grant all on functions to service_role;
 \ir ../migrations/20261219063559_admin_google_play_reports_v1.sql
+\ir ../migrations/20261219094323_admin_google_play_reports_launch_window_v1.sql
+
+select fixture.assert(admin_analytics.play_report_months('2026-12-19T10:00:00Z')='["202612"]'::jsonb,'December launch excludes November');
+select fixture.assert(admin_analytics.play_report_months('2027-01-19T10:00:00Z')='["202612","202701"]'::jsonb,'January includes both available months in order');
+select fixture.assert(admin_analytics.play_report_months('2026-12-01T07:59:00Z')='[]'::jsonb,'prelaunch Pacific month has no report requests');
+select fixture.assert(admin_analytics.play_report_months('2027-01-01T07:59:00Z')='["202612"]'::jsonb,'month boundaries use Google Pacific timezone');
+select fixture.assert(not has_function_privilege('service_role','admin_analytics.play_report_months(timestamptz)','execute'),'planner stays private');
 
 insert into auth.users(id,email_confirmed_at,raw_app_meta_data) values
  ('11111111-1111-4111-8111-111111111111',now(),'{"analytics_admin":true}'),
@@ -36,7 +43,7 @@ create function fixture.report(m text,d text,g text,r jsonb) returns jsonb langu
 $$;
 create function fixture.payload(run uuid,objects jsonb,unchanged jsonb default '[]') returns jsonb language plpgsql as $$
 declare months jsonb;missing jsonb;begin
-  select jsonb_build_array(to_char((started_at at time zone 'America/Los_Angeles')-interval '1 month','YYYYMM'),to_char(started_at at time zone 'America/Los_Angeles','YYYYMM')) into months
+  select admin_analytics.play_report_months(started_at) into months
     from admin_analytics.play_report_runs where id=run;
   select coalesce(jsonb_agg(jsonb_build_object('report_month',m,'dimension',d)),'[]'::jsonb) into missing
     from jsonb_array_elements_text(months) m cross join (values('total'),('country'),('language'),('app_version')) dimensions(d)
@@ -79,8 +86,13 @@ begin
   objects:=jsonb_build_array(total,countries,languages);
   start:=fixture.begin_sync();perform fixture.assert(start->>'ok'='true','begin sync authorized');run:=(start->>'run_id')::uuid;
   perform fixture.assert(public.vq_admin_google_play_reports_v1(admin,'begin_sync','{}')->>'error'='sync_in_progress','concurrent sync blocked');
+  result:=fixture.payload(run,objects);
+  result:=public.vq_admin_google_play_reports_v1(admin,'commit_sync',jsonb_set(result,'{missing}',(result->'missing')-0));
+  perform fixture.assert(result->>'error'='invalid_request','incomplete dimension manifest still rejected');
+  perform fixture.assert(not exists(select 1 from admin_analytics.play_report_objects),'incomplete batch publishes nothing');
   result:=public.vq_admin_google_play_reports_v1(admin,'commit_sync',fixture.payload(run,objects));
-  perform fixture.assert(result->>'ok'='true' and result->>'objects_synced'='3' and result->>'objects_missing'='5','complete batch published');
+  perform fixture.assert(result->>'ok'='true' and result->>'objects_synced'='3'
+    and (result->>'objects_missing')::integer=4*jsonb_array_length(start->'months')-3,'complete variable-month batch published');
   data:=public.vq_admin_google_play_reports_v1(admin,'dashboard','{"days":30}');
   perform fixture.assert(data->>'ok'='true' and data#>>'{source,status}'='connected','dashboard connected');
   perform fixture.assert((select x->>'value'='3' from jsonb_array_elements(data->'totals') x where x->>'metric'='downloads'),'overview beats country and language without double count');

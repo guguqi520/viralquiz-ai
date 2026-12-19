@@ -1,7 +1,7 @@
 import { serviceAccountFrom } from "../google-play-billing/provider.ts";
 import { createOidcVerifier, OidcUnavailableError, WorkerIdentity } from "./oidc.ts";
 import { createReportProvider, ReadResult, ReportProvider } from "./provider.ts";
-import { boundedJson, DIMENSIONS, MAX_BATCH_BYTES, MAX_BATCH_ROWS, PROJECT, PUBLISHABLE, reportMonths, safeError, Shape, shape } from "./model.ts";
+import { boundedJson, DIMENSIONS, isReportMonthPlan, MAX_BATCH_BYTES, MAX_BATCH_ROWS, PROJECT, PUBLISHABLE, safeError, Shape, shape } from "./model.ts";
 
 const ORIGINS = new Set(["https://playviralquiz.com", "https://guguqi520.github.io"]);
 const UUID = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
@@ -40,10 +40,11 @@ async function sync(deps: Dependencies, userId: string | null, worker: WorkerIde
   if (typeof runId !== "string" || !UUID.test(runId)) throw Error("service_unavailable");
   try {
     const provider = deps.provider(); if (!provider) throw Error("provider_not_configured");
-    const months = Array.isArray(started.months) && started.months.length === 2 && started.months.every(v => typeof v === "string" && /^20\d{2}(0[1-9]|1[0-2])$/.test(v))
-      ? started.months as string[] : reportMonths(deps.now());
+    if (!isReportMonthPlan(started.months, deps.now())) throw Error("service_unavailable");
+    const months = started.months;
     const known = Array.isArray(started.known) ? started.known.filter(shape) : [];
-    const jobs = months.flatMap(month => DIMENSIONS.map(dimension => ({ month, dimension })));
+    // Read the known current reports first; keep the ascending DB manifest intact.
+    const jobs = months.slice().reverse().flatMap(month => DIMENSIONS.map(dimension => ({ month, dimension })));
     const results: ReadResult[] = [];
     for (let i = 0; i < jobs.length; i += 4) {
       results.push(...await Promise.all(jobs.slice(i, i + 4).map(job => {

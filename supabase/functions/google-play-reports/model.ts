@@ -4,6 +4,8 @@ export const PUBLISHABLE = "sb_publishable_y7LQ7UOlEN2Iwi_PD_7stg_julwZr0i";
 export const PACKAGE = "com.playviralquiz.mobile";
 export const BUCKET = "pubsite_prod_5029281732752181477";
 export const TIMEZONE = "America/Los_Angeles";
+// Verified in this app's Play Console Installs report tree on 19 December 2026.
+export const FIRST_REPORT_MONTH = "202612";
 export const DIMENSIONS = ["total", "country", "language", "app_version"] as const;
 export type Dimension = typeof DIMENSIONS[number];
 export const FLOW_METRICS = ["downloads", "device_downloads", "updates", "uninstalls"] as const;
@@ -39,7 +41,13 @@ export function reportMonths(now: number): string[] {
   const month = Number(parts.find(p => p.type === "month")?.value);
   const current = `${year}${String(month).padStart(2, "0")}`;
   const previous = month === 1 ? `${year - 1}12` : `${year}${String(month - 1).padStart(2, "0")}`;
-  return [previous, current];
+  return [previous, current].filter(value => value >= FIRST_REPORT_MONTH);
+}
+/** Match the complete server plan, not an arbitrary month supplied by a caller. */
+export function isReportMonthPlan(value: unknown, now: number): value is string[] {
+  const expected = reportMonths(now);
+  return Array.isArray(value) && value.length >= 1 && value.length <= 2 && value.length === expected.length &&
+    value.every((month, index) => typeof month === "string" && validMonth(month) && month === expected[index]);
 }
 export async function boundedBytes(input: Request | Response, maximum: number): Promise<Uint8Array> {
   const length = input.headers.get("content-length");

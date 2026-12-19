@@ -1,6 +1,6 @@
 import { strict as assert } from "node:assert";
 import { parseReport } from "../supabase/functions/google-play-reports/parser.ts";
-import { BUCKET, DIMENSIONS, objectName, PACKAGE, reportMonths, Shape } from "../supabase/functions/google-play-reports/model.ts";
+import { BUCKET, DIMENSIONS, isReportMonthPlan, objectName, PACKAGE, reportMonths, Shape } from "../supabase/functions/google-play-reports/model.ts";
 import { createReportProvider, STORAGE_SCOPE } from "../supabase/functions/google-play-reports/provider.ts";
 import { Dependencies, handlePlayReports, validateRequest, VerifiedAccount } from "../supabase/functions/google-play-reports/index.ts";
 
@@ -43,8 +43,12 @@ Deno.test("CSV quotes escaped commas and language values are literal; control in
   assert.throws(() => parseReport(new Uint8Array([0xff, 0xfe, 0x00]), "202612", "language", NOW));
 });
 Deno.test("report names and month calculations are fixed to the package and Pacific calendar", () => {
-  assert.deepEqual(reportMonths(Date.parse("2027-01-01T02:00:00Z")), ["202611", "202612"]);
+  assert.deepEqual(reportMonths(Date.parse("2027-01-01T02:00:00Z")), ["202612"]);
   assert.deepEqual(reportMonths(Date.parse("2027-01-01T09:00:00Z")), ["202612", "202701"]);
+  assert.deepEqual(reportMonths(Date.parse("2026-12-19T10:00:00Z")), ["202612"]);
+  assert.deepEqual(reportMonths(Date.parse("2026-12-01T07:59:00Z")), []);
+  assert.equal(isReportMonthPlan(["202612"], NOW), true);
+  for (const invalid of [undefined, [], ["202611", "202612"], ["202612", "202612"], ["202701"], ["202612", "202701"]]) assert.equal(isReportMonthPlan(invalid, NOW), false);
   assert.equal(objectName("202612", "total"), `stats/installs/installs_${PACKAGE}_202612_overview.csv`);
   assert.throws(() => objectName("../../private", "total"));
   assert.throws(() => objectName("202613", "country"));
@@ -106,7 +110,7 @@ function fixture(user: VerifiedAccount | null = USER) {
   const deps: Dependencies = { now: () => NOW, verifyUser: async () => user, verifyWorker: async () => null,
     provider: () => ({ read: async (report_month, dimension) => { reads++; return { kind: "missing", object: { report_month, dimension } }; } }),
     rpc: async (userId, action, payload) => { calls.push({ userId, action, payload });
-      if (action === "begin_sync") return { ok: true, run_id: RUN, known: [], months: ["202611", "202612"] };
+      if (action === "begin_sync") return { ok: true, run_id: RUN, known: [], months: ["202612"] };
       return { ok: true, schema_version: 1, status: "no_reports" }; },
   };
   return { deps, calls, reads: () => reads };
@@ -128,12 +132,39 @@ Deno.test("admin checks fresh DB authorization before provider calls; private re
 });
 Deno.test("sync publishes one complete batch; permission denial preserves prior data and does not expire admin login", async () => {
   const f = fixture(); assert.equal((await handlePlayReports(request({ action: "sync" }), f.deps)).status, 200);
-  assert.equal(f.reads(), 8); assert.deepEqual(f.calls.map(c => c.action), ["begin_sync", "commit_sync"]);
-  assert.equal((f.calls[1].payload.missing as unknown[]).length, 8);
+  assert.equal(f.reads(), 4); assert.deepEqual(f.calls.map(c => c.action), ["begin_sync", "commit_sync"]);
+  assert.deepEqual(f.calls[1].payload.months, ["202612"]);
+  assert.equal((f.calls[1].payload.missing as unknown[]).length, 4);
   const denied = fixture(); denied.deps.provider = () => ({ read: async () => { throw Error("reports_permission_denied"); } });
   const response = await handlePlayReports(request({ action: "sync" }), denied.deps);
   assert.equal(response.status, 503); assert.equal((await response.json()).error, "reports_permission_denied");
   assert.deepEqual(denied.calls.map(c => c.action), ["begin_sync", "fail_sync"]);
+});
+Deno.test("January reads current month first but preserves ascending two-month atomic manifest", async () => {
+  const f = fixture(), reads: string[] = [];
+  f.deps.now = () => Date.parse("2027-01-19T10:00:00Z");
+  const rpc = f.deps.rpc;
+  f.deps.rpc = async (user, action, payload) => {
+    const result = await rpc(user, action, payload);
+    return action === "begin_sync" ? { ...result, months: ["202612", "202701"] } : result;
+  };
+  f.deps.provider = () => ({ read: async (report_month, dimension) => { reads.push(report_month); return { kind: "missing", object: { report_month, dimension } }; } });
+  assert.equal((await handlePlayReports(request({ action: "sync" }), f.deps)).status, 200);
+  assert.deepEqual(reads, ["202701", "202701", "202701", "202701", "202612", "202612", "202612", "202612"]);
+  assert.deepEqual(f.calls[1].payload.months, ["202612", "202701"]);
+  assert.equal((f.calls[1].payload.missing as unknown[]).length, 8);
+});
+Deno.test("prelaunch duplicate reordered or incomplete server plans fail before Google requests", async () => {
+  for (const months of [[], ["202611", "202612"], ["202612", "202612"], ["202701", "202612"], ["202701"]]) {
+    const f = fixture(), rpc = f.deps.rpc;
+    f.deps.rpc = async (user, action, payload) => {
+      const result = await rpc(user, action, payload);
+      return action === "begin_sync" ? { ...result, months } : result;
+    };
+    const result = await handlePlayReports(request({ action: "sync" }), f.deps);
+    assert.equal(result.status, 503); assert.equal(f.reads(), 0);
+    assert.deepEqual(f.calls.map(c => c.action), ["begin_sync", "fail_sync"]);
+  }
 });
 Deno.test("worker identity allows sync only; browser cannot inject identity or a bucket", async () => {
   const f = fixture(); f.deps.verifyWorker = async () => ({ repositoryId: "1484589437", runId: "123", runAttempt: "1", workflowSha: "a".repeat(40), expiresAt: NOW / 1000 + 120 });
