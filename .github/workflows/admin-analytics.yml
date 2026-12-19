@@ -109,7 +109,7 @@ jobs:
         run: deno test --no-config tests/admin_analytics_edge_test.ts
       - name: Verify Play imports and scheduled identity without provider calls
         run: |
-          deno test --no-config --no-remote tests/google_play_reports_test.ts tests/google_play_reports_oidc_test.ts
+          deno test --no-config --no-remote tests/google_play_reports_test.ts tests/google_play_reports_oidc_test.ts tests/google_play_reports_diagnostics_test.ts
           python -m unittest tests.test_google_play_reports_sync -v
           node --test tests/admin_gameplay_edge_test.mjs
       - name: Test report parsing, exports, forecast coverage and session-change races

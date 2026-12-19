@@ -1,0 +1,73 @@
+/** Bounded provider failure evidence for private server logs, never the API body. */
+import { boundedJson, DIMENSIONS, Dimension, shape, validMonth } from "./model.ts";
+
+export const EXPECTED_SERVICE_ACCOUNT = "viralquiz-play-api@viralquiz-517414.iam.gserviceaccount.com";
+export type ProviderStage = "oauth" | "metadata" | "media";
+export type ReportContext = { report_month: string; dimension: Dimension };
+const STATUSES = new Set(["PERMISSION_DENIED", "UNAUTHENTICATED", "NOT_FOUND", "RESOURCE_EXHAUSTED", "FAILED_PRECONDITION", "INVALID_ARGUMENT", "UNAVAILABLE", "INTERNAL", "UNKNOWN"]);
+// Exact enums only. A newly introduced provider reason becomes OTHER until reviewed.
+const REASONS = new Set([
+  "SERVICE_DISABLED", "IAM_PERMISSION_DENIED", "ACCESS_TOKEN_SCOPE_INSUFFICIENT", "USER_PROJECT_DENIED", "BILLING_DISABLED",
+  "SECURITY_POLICY_VIOLATED", "ACCESS_DENIED", "CONSUMER_INVALID", "CONSUMER_SUSPENDED",
+  "forbidden", "accessDenied", "accessNotConfigured", "insufficientPermissions", "authError", "billingNotEnabled",
+  "accountDisabled", "userProjectMissing", "userProjectInvalid", "rateLimitExceeded", "dailyLimitExceeded", "notFound",
+  "invalid_grant", "unauthorized_client", "access_denied", "invalid_client",
+]);
+export type ProviderDiagnostic = {
+  event: "google_play_reports_provider_failure";
+  schema_version: 1;
+  stage: ProviderStage;
+  http_status: number;
+  credential_matches_expected: boolean;
+  report_month: string | null;
+  dimension: Dimension | null;
+  google_status: string;
+  google_reasons: string[];
+  google_service: "storage.googleapis.com" | "oauth2.googleapis.com" | null;
+  google_permission: "storage.objects.get" | null;
+  body_state: "parsed" | "unavailable";
+};
+export type DiagnosticLogger = (diagnostic: ProviderDiagnostic) => void;
+
+export async function failureDiagnostic(response: Response, stage: ProviderStage, credentialEmail: string,
+  context?: ReportContext): Promise<ProviderDiagnostic> {
+  const result: ProviderDiagnostic = {
+    event: "google_play_reports_provider_failure", schema_version: 1, stage, http_status: response.status,
+    credential_matches_expected: credentialEmail === EXPECTED_SERVICE_ACCOUNT,
+    report_month: context && validMonth(context.report_month) ? context.report_month : null,
+    dimension: context && DIMENSIONS.includes(context.dimension) ? context.dimension : null,
+    google_status: "OTHER", google_reasons: [], google_service: null, google_permission: null, body_state: "unavailable",
+  };
+  function reason(value: unknown) {
+    const selected = typeof value === "string" && REASONS.has(value) ? value : "OTHER";
+    if (!result.google_reasons.includes(selected) && result.google_reasons.length < 8) result.google_reasons.push(selected);
+  }
+  try {
+    const body = await boundedJson(response, 16_384);
+    result.body_state = "parsed";
+    if (shape(body)) {
+      if (typeof body.error === "string") reason(body.error); // OAuth error enum only, never error_description.
+      else if (shape(body.error)) {
+        const error = body.error;
+        if (typeof error.status === "string" && STATUSES.has(error.status)) result.google_status = error.status;
+        if (Array.isArray(error.errors)) for (const item of error.errors.slice(0, 8)) if (shape(item)) reason(item.reason);
+        if (Array.isArray(error.details)) for (const item of error.details.slice(0, 8)) {
+          if (!shape(item) || item["@type"] !== "type.googleapis.com/google.rpc.ErrorInfo") continue;
+          reason(item.reason);
+          if (shape(item.metadata)) {
+            if (item.metadata.service === "storage.googleapis.com" || item.metadata.service === "oauth2.googleapis.com") result.google_service = item.metadata.service;
+            if (item.metadata.permission === "storage.objects.get") result.google_permission = "storage.objects.get";
+          }
+        }
+      }
+    }
+  } catch { /* Truncated, oversized, non-JSON or streaming failures never expose a body. */ }
+  if (!result.google_reasons.length) result.google_reasons.push("OTHER");
+  return result;
+}
+
+export async function logProviderFailure(response: Response, stage: ProviderStage, credentialEmail: string,
+  logger: DiagnosticLogger, context?: ReportContext): Promise<void> {
+  try { logger(await failureDiagnostic(response, stage, credentialEmail, context)); }
+  catch { /* Diagnostics cannot change the provider's existing failure contract. */ }
+}
