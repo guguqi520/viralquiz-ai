@@ -53,6 +53,6 @@ test('every added unit reaches the same authenticated RPC with no invented owner
    async executeRpc(...args){calls.push(args);return {ok:false,reason:'unit_content_unavailable'};}
   });
   assert.equal(response.status,409);
-  assert.deepEqual(calls,[[user,'start',{track:body.track,unit_id,mode:body.mode,locale:body.locale,request_id:requestId}]]);
+  assert.deepEqual(calls,[[user,'start',{track:body.track,unit_id,mode:body.mode,locale:body.locale,request_id:requestId},'web']]);
  }
 });
