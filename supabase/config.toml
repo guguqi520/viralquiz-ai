@@ -112,3 +112,8 @@ verify_jwt = false
 
 [functions.admin-ai]
 verify_jwt = false
+
+# Fresh Auth administrator verification or the exact GitHub reporting workflow OIDC.
+# No unauthenticated statistics reads and no purchase or billing mutation.
+[functions.google-play-reports]
+verify_jwt = false

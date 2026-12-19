@@ -11,7 +11,7 @@ type Shape = Record<string, unknown>;
 export type VerifiedHabitUser = { id: string; authSessionId: string; email_confirmed_at: string };
 export type HabitDependencies = {
   verifyUser: (token: string) => Promise<VerifiedHabitUser | null>;
-  executeRpc: (user: VerifiedHabitUser, action: HabitAction, payload: Shape) => Promise<Shape>;
+  executeRpc: (user: VerifiedHabitUser, action: HabitAction, payload: Shape, options: {platform: "web" | "android" | "ios"}) => Promise<Shape>;
 };
 function shape(value: unknown): value is Shape { return value !== null && typeof value === "object" && !Array.isArray(value); }
 function exactKeys(value: Shape, wanted: string[]): boolean {
@@ -98,12 +98,12 @@ export async function verifyHabitUser(token: string, fetcher: typeof fetch = fet
   return { id: user.id, authSessionId: claims.session_id, email_confirmed_at: user.email_confirmed_at };
 }
 export async function executeHabitRpc(user: VerifiedHabitUser, action: HabitAction, payload: Shape,
-  options: { fetcher?: typeof fetch; serverKey?: string } = {}): Promise<Shape> {
+  options: { fetcher?: typeof fetch; serverKey?: string; platform?: "web" | "android" | "ios" } = {}): Promise<Shape> {
   const key = options.serverKey ?? secret();
-  const response = await (options.fetcher ?? fetch)(PROJECT + "/rest/v1/rpc/vq_daily_habit_gateway_v1", {
+  const response = await (options.fetcher ?? fetch)(PROJECT + "/rest/v1/rpc/vq_daily_habit_observed_v1", {
     method: "POST", cache: "no-store", redirect: "error", signal: AbortSignal.timeout(8000),
     headers: { apikey: key, Authorization: "Bearer " + key, "Content-Type": "application/json", Accept: "application/json" },
-    body: JSON.stringify({ p_user_id: user.id, p_auth_session_id: user.authSessionId, p_action: action, p_payload: payload }) });
+    body: JSON.stringify({ p_user_id: user.id, p_auth_session_id: user.authSessionId, p_action: action, p_payload: payload, p_platform: options.platform ?? "web" }) });
   if (!response.ok) throw Error("private_gateway_unavailable");
   const data: unknown = await response.json();
   if (!shape(data) || typeof data.ok !== "boolean") throw Error("private_gateway_invalid");
@@ -130,7 +130,8 @@ export async function handleDailyHabit(req: Request, deps: HabitDependencies = {
   try {
     const user = await deps.verifyUser(token);
     if (!user || !uuid(user.id) || !uuid(user.authSessionId) || !user.email_confirmed_at) return reply(origin, 401, "verified_email_required");
-    const result = await deps.executeRpc(user, parsed.action, parsed.payload);
+    const platform = origin === "https://localhost" ? "android" : origin === "capacitor://localhost" ? "ios" : "web";
+    const result = await deps.executeRpc(user, parsed.action, parsed.payload, {platform});
     if (result.ok !== true) {
       const code = String(result.error);
       const status = ERROR_STATUS[code];

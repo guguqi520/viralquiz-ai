@@ -18,7 +18,7 @@ type Shape = Record<string, unknown>;
 export type VerifiedPlayer = { id: string; email_confirmed_at: string; app_metadata?: Shape };
 export type PlayerDependencies = {
   verifyUser: (token: string) => Promise<VerifiedPlayer | null>;
-  executeRpc: (userId: string, action: PlayerAction, payload: Shape) => Promise<Shape>;
+  executeRpc: (userId: string, action: PlayerAction, payload: Shape, observedPlatform: "web" | "android" | "ios") => Promise<Shape>;
 };
 function shape(value: unknown): value is Shape {
   return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -134,12 +134,12 @@ async function verifyUser(token: string): Promise<VerifiedPlayer | null> {
     typeof user.email_confirmed_at !== "string" || !user.email_confirmed_at) return null;
   return { id: user.id, email_confirmed_at: user.email_confirmed_at, app_metadata: shape(user.app_metadata) ? user.app_metadata : {} };
 }
-async function executeRpc(userId: string, action: PlayerAction, payload: Shape): Promise<Shape> {
+async function executeRpc(userId: string, action: PlayerAction, payload: Shape, observedPlatform: "web" | "android" | "ios"): Promise<Shape> {
   const key = secret();
-  const response = await fetch(PROJECT + "/rest/v1/rpc/vq_player_analytics_gateway_v1", {
+  const response = await fetch(PROJECT + "/rest/v1/rpc/vq_player_analytics_observed_v1", {
     method: "POST", cache: "no-store", redirect: "error", signal: AbortSignal.timeout(8000),
     headers: { apikey: key, Authorization: "Bearer " + key, "Content-Type": "application/json", Accept: "application/json" },
-    body: JSON.stringify({ p_user_id: userId, p_action: action, p_payload: payload }) });
+    body: JSON.stringify({ p_user_id: userId, p_action: action, p_payload: payload, p_platform: observedPlatform }) });
   if (!response.ok) throw Error("private_gateway_unavailable");
   const data: unknown = await response.json();
   if (!shape(data) || typeof data.ok !== "boolean") throw Error("private_gateway_invalid");
@@ -161,7 +161,9 @@ export async function handlePlayerAnalytics(req: Request, deps: PlayerDependenci
     const user = await deps.verifyUser(token);
     if (!user || !UUID.test(user.id) || !user.email_confirmed_at) return reply(origin, 401, "verified_email_required");
     if (parsed.action === "admin_dashboard" && user.app_metadata?.premium_editor !== true) return reply(origin, 403, "admin_required");
-    const result = await deps.executeRpc(user.id, parsed.action, parsed.payload);
+    // Observed transport source only; it never authorizes an account or purchase.
+    const observedPlatform = origin === "https://localhost" ? "android" : origin === "capacitor://localhost" ? "ios" : "web";
+    const result = await deps.executeRpc(user.id, parsed.action, parsed.payload, observedPlatform);
     if (result.ok !== true) {
       const reason = ["invalid_request", "verified_email_required", "admin_required", "rate_limited", "consent_version_required", "marketing_age_required"].includes(String(result.error)) ? String(result.error) : "service_unavailable";
       const status = ["admin_required", "marketing_age_required"].includes(reason) ? 403 : reason === "verified_email_required" ? 401 : reason === "rate_limited" ? 429 : reason === "service_unavailable" ? 503 : 400;

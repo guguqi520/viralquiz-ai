@@ -7,6 +7,18 @@ on:
       - 'admin.*'
       - 'traffic*.js'
       - 'supabase/functions/admin-*/**'
+      - 'supabase/functions/google-play-reports/**'
+      - 'supabase/functions/player-analytics/**'
+      - 'supabase/functions/daily-habit/**'
+      - 'supabase/functions/premium-training/**'
+      - 'supabase/migrations/*admin_google_play_reports*'
+      - 'supabase/migrations/*admin_gameplay_platform*'
+      - 'supabase/tests/google_play_reports_fixture.sql'
+      - 'supabase/tests/admin_gameplay_fixture.sql'
+      - 'tests/google_play_reports*'
+      - 'tests/test_google_play_reports_sync.py'
+      - 'tools/google_play_reports_sync.py'
+      - '.github/workflows/google-play-reports-sync.yml'
       - 'supabase/migrations/*admin_command_center*'
       - 'supabase/migrations/*admin_web_traffic_scope*'
       - 'supabase/migrations/*admin_ai_limits*'
@@ -21,6 +33,18 @@ on:
       - 'admin.*'
       - 'traffic*.js'
       - 'supabase/functions/admin-*/**'
+      - 'supabase/functions/google-play-reports/**'
+      - 'supabase/functions/player-analytics/**'
+      - 'supabase/functions/daily-habit/**'
+      - 'supabase/functions/premium-training/**'
+      - 'supabase/migrations/*admin_google_play_reports*'
+      - 'supabase/migrations/*admin_gameplay_platform*'
+      - 'supabase/tests/google_play_reports_fixture.sql'
+      - 'supabase/tests/admin_gameplay_fixture.sql'
+      - 'tests/google_play_reports*'
+      - 'tests/test_google_play_reports_sync.py'
+      - 'tools/google_play_reports_sync.py'
+      - '.github/workflows/google-play-reports-sync.yml'
       - 'supabase/migrations/*admin_command_center*'
       - 'supabase/migrations/*admin_web_traffic_scope*'
       - 'supabase/migrations/*admin_ai_limits*'
@@ -62,6 +86,10 @@ jobs:
         run: |
           psql -v ON_ERROR_STOP=1 -f supabase/tests/admin_analytics_fixture.sql
           psql -v ON_ERROR_STOP=1 -f supabase/tests/admin_social_weekly_fixture.sql
+          createdb google_play_reports_fixture
+          psql --dbname=google_play_reports_fixture -v ON_ERROR_STOP=1 -f supabase/tests/google_play_reports_fixture.sql
+          createdb admin_gameplay_fixture
+          psql --dbname=admin_gameplay_fixture -v ON_ERROR_STOP=1 -f supabase/tests/admin_gameplay_fixture.sql
   endpoints-and-client:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -74,13 +102,18 @@ jobs:
         with:
           deno-version: v2.x
       - name: Type-check backend handlers
-        run: deno check --no-config supabase/functions/admin-analytics/index.ts supabase/functions/admin-ai/index.ts
+        run: deno check --no-config supabase/functions/admin-analytics/index.ts supabase/functions/admin-ai/index.ts supabase/functions/google-play-reports/index.ts
       - name: Test AI authorization, budget and redacted context without real provider calls
         run: node --test tests/admin_ai_edge_test.mjs
       - name: Test dashboard authorization and report validation
         run: deno test --no-config tests/admin_analytics_edge_test.ts
+      - name: Verify Play imports and scheduled identity without provider calls
+        run: |
+          deno test --no-config --no-remote tests/google_play_reports_test.ts tests/google_play_reports_oidc_test.ts
+          python -m unittest tests.test_google_play_reports_sync -v
+          node --test tests/admin_gameplay_edge_test.mjs
       - name: Test report parsing, exports, forecast coverage and session-change races
-        run: node --test tests/admin_utilities_test.cjs tests/admin_auth_race_test.cjs
+        run: node --test tests/admin_utilities_test.cjs tests/admin_auth_race_test.cjs tests/admin_google_play_test.cjs
       - name: Test anonymous telemetry privacy and expiry handling
         run: node tests/traffic_client_test.cjs
       - name: Check dashboard and privacy scripts

@@ -81,18 +81,18 @@ test('SQL receives verified subject/session and only a normalized whitelisted ac
  const response=await handleDailyHabit(request({action:'start',locale:'ja',request_id:requestId}),{
   verifyUser:async input=>{assert.equal(input,token());return user;},
   executeRpc:async(...args)=>{call=args;return success;}});
- assert.equal(response.status,200);assert.deepEqual(call,[user,'start',{locale:'ja',request_id:requestId}]);
+ assert.equal(response.status,200);assert.deepEqual(call,[user,'start',{locale:'ja',request_id:requestId},{platform:'web'}]);
  assert.equal(response.headers.get('cache-control'),'private, no-store');assert.equal(response.headers.get('referrer-policy'),'no-referrer');
 });
 test('real RPC adapter binds fresh user and Auth session without forwarding the player token',async()=>{
  const output=await executeHabitRpc(user,'answer',{session_id:sid,position:1,selected_index:0,request_id:requestId},{
   serverKey:'synthetic-server-key-not-a-credential',
   fetcher:async(url,options)=>{
-   assert.equal(url,'https://trfnodkchvztuomvvtkm.supabase.co/rest/v1/rpc/vq_daily_habit_gateway_v1');
+   assert.equal(url,'https://trfnodkchvztuomvvtkm.supabase.co/rest/v1/rpc/vq_daily_habit_observed_v1');
    assert.equal(options.cache,'no-store');assert.equal(options.redirect,'error');
    assert.equal(options.headers.Authorization,'Bearer synthetic-server-key-not-a-credential');
    assert.deepEqual(JSON.parse(options.body),{p_user_id:id,p_auth_session_id:sid,p_action:'answer',
-    p_payload:{session_id:sid,position:1,selected_index:0,request_id:requestId}});
+    p_payload:{session_id:sid,position:1,selected_index:0,request_id:requestId},p_platform:'web'});
    assert(!options.body.includes(token()));return Response.json(success);
   }});
  assert.deepEqual(output,success);
