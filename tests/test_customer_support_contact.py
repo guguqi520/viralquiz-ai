@@ -8,7 +8,7 @@ import json
 import unittest
 
 ROOT=Path(__file__).resolve().parents[1]
-ADDR="viralquizai@gmail.com"
+ADDR="admin@playviralquiz.com"
 CONT=(ROOT/"contact.html").read_text()
 COPY=(ROOT/"question-feedback-copy.js").read_text()
 TERMS=(ROOT/"premium-billing-terms.html").read_text()
@@ -40,6 +40,28 @@ class CustomerSupportContactTests(unittest.TestCase):
   self.assertNotIn("github.com/guguqi520/viralquiz-ai/issues",CONT)
   self.assertIn('id="contact-form"',CONT)
   self.assertIn('href="account-deletion.html"',CONT)
+ def test_customer_mailbox_is_consistent_across_locales_and_store_copy(self):
+  for path in (
+   "about.html","account-deletion.html","contact.html","privacy.html","plans.html",
+   "premium-billing-terms.html","member-login.html","member-login.js","general-live-plans.js",
+   "i18n-pages.js","i18n-account.js","i18n-new-locales.js","question-feedback.js",
+   "question-feedback-copy.js","mobile/native/web/native-billing-terms.html",
+   "mobile/store-listing/data-safety-draft.json",
+  ):
+   with self.subTest(path=path):
+    copy=(ROOT/path).read_text(encoding="utf-8")
+    self.assertIn(ADDR,copy)
+    self.assertNotIn("viralquizai@gmail.com",copy.lower())
+    self.assertNotIn("admin@viralquiz.com",copy.lower())
+  store=ROOT/"mobile/store-listing"
+  for file,field in (("listings.json","full_description"),("ios-app-store-draft.json","description")):
+   draft=json.loads((store/file).read_text(encoding="utf-8"))
+   if "operator" in draft:
+    self.assertEqual(draft["operator"]["support_email"],ADDR)
+   for locale,entry in draft["listings"].items():
+    with self.subTest(file=file,locale=locale):
+     self.assertIn(ADDR,entry[field])
+     self.assertNotIn("viralquizai@gmail.com",entry[field].lower())
  def test_public_contact_does_not_claim_browser_payment_or_expose_secrets(self):
   self.assertTrue(CATALOG["checkout_enabled"])
   self.assertTrue(CATALOG["production_billing_enabled"])

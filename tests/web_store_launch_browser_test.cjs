@@ -99,7 +99,7 @@ const profiles=['https://www.facebook.com/ViralQuizAI','https://www.instagram.co
    assert.equal(await page.locator('html').getAttribute('lang'),locale);
    await fits('#quizzy');
    assert.match(await page.locator('#copyright').innerText(),/© 2026/);
-   assert.match(await page.locator('#copyright a').getAttribute('href'),/^mailto:viralquizai@gmail\.com/);
+   assert.match(await page.locator('#copyright a').getAttribute('href'),/^mailto:admin@playviralquiz\.com/);
    await page.locator('#quizzy .quizzy-case').click();
    await page.locator('.mn-intro[data-file=detective]').waitFor();
    assert.equal(await page.locator('html').getAttribute('lang'),locale);

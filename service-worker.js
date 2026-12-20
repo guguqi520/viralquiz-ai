@@ -1,7 +1,7 @@
 /* ViralQuiz installable app shell. Cache public offline-safe gameplay only.
    Never intercept member, Stripe, Supabase, Premium, or publication JSON. */
 "use strict";
-const CACHE="vq-public-shell-2026-12-20-v33-quizzy-profile";
+const CACHE="vq-public-shell-2026-12-20-v34-support-email";
 const SHELL=["/about.html","/midnight.js","/midnight-free.js","/midnight.css","/visual-system.css","/game-feedback.css","/game-feedback.js",
 "/cover-studio.css","/brand-studio.css","/holiday-challenges.js","/holiday-challenges.css","/play-progress.js","/play-progress.css","/play-picks.js","/play-picks.css","/art-hero.webp","/art-premium.webp",
 "/art-fox-book.webp","/art-fox-cheer.webp","/art-fox-crown.webp","/art-fox-detective.webp","/art-fox-gift.webp","/art-fox-heart.webp","/art-fox-lantern.webp","/art-fox-mic.webp","/art-fox-party.webp","/art-fox-sprint.webp","/art-fox-star.webp","/art-fox-trophy.webp",

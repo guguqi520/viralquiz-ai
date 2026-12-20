@@ -85,7 +85,7 @@ test("editing a failed draft creates a new request id; empty translation reports
  const f=fixture();f.api.mountForm(f.stage,{mode:"contact",editReference:true});assert.equal(f.stage.querySelector(".vq-feedback-reference").hidden,true);f.topic().value="translation_issue";await f.topic().emit("change");assert.equal(f.stage.querySelector(".vq-feedback-reference").hidden,false);await f.submit();assert.equal(f.requests.length,0);assert.match(f.stage.querySelector(".vq-feedback-status").textContent,/reference/);
  f.input("question_id").value="gq-synthetic";await f.input("question_id").emit("input");f.respond(async()=>({ok:false,json:async()=>({ok:false,error:"rate_limited"})}));await f.submit();const id=f.requests[0].body.request_id;assert.equal(Object.hasOwn(f.requests[0].body,"message"),false);
  f.message().value="An updated synthetic note.";await f.message().emit("input");await f.submit();assert.notEqual(f.requests.at(-1).body.request_id,id);assert.equal(f.message().value,"An updated synthetic note.");
- assert(f.stage.querySelector(".vq-feedback-email").href.startsWith("mailto:viralquizai@gmail.com?"));
+ assert(f.stage.querySelector(".vq-feedback-email").href.startsWith("mailto:admin@playviralquiz.com?"));
 });
 test("timer notes follow answer redraws without exposing or changing the bound reference",async()=>{
  const f=fixture();f.api.attach(f.stage,{questionRef:"gq-clock",mode:"home",timed:true});await settle();await f.stage.querySelector("button").click();assert.equal(f.dialog().querySelector(".vq-feedback-clock-note").hidden,false);

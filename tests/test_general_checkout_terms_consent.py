@@ -52,7 +52,7 @@ class CheckoutConsentTest(unittest.TestCase):
     def test_published_terms_distinguish_access_from_browser_return(self):
         self.assertIn('Review your price and renewal terms before paying.',TERMS)
         self.assertIn('Customer and billing support:',TERMS)
-        self.assertIn('mailto:viralquizai@gmail.com',TERMS)
+        self.assertIn('mailto:admin@playviralquiz.com',TERMS)
         self.assertIn('receiving a browser payment-success redirect alone never grants access',TERMS)
         self.assertIn('"real_paid_member_acceptance_verified": false',GATE)
         self.assertIn('"status": "authorized_with_live_e2e_deferred"',GATE)

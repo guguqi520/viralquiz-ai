@@ -48,7 +48,7 @@ root.VQLocale.register("account",catalog);
 function localizeMail(){
  const links=root.document?.querySelectorAll?.("[data-account-deletion-mail]")||[];
  const subject=root.VQLocale.message("account.mailSubject"),body=root.VQLocale.message("account.mailBody");
- const href="mailto:viralquizai@gmail.com?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
+ const href="mailto:admin@playviralquiz.com?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
  for(const link of links)link.setAttribute("href",href);
 }
 if(root.document?.addEventListener){

@@ -110,7 +110,7 @@ async function mock(route){
   feedbackReply="failure";await page.locator(".vq-feedback-send").click();await page.locator(".vq-feedback-status.is-error").waitFor();
   const failed=requests.at(-1);assert.equal(failed.headers.authorization,undefined);assert.equal(failed.body.message,"Synthetic anonymous support message.");assert.equal(failed.body.reply_email,"reply@example.test");
   assert.equal(await page.locator('textarea[name="message"]').inputValue(),failed.body.message);assert.equal(await page.locator("[data-ticket-reference]").count(),0);
-  assert((await page.locator(".vq-feedback-email").getAttribute("href")).startsWith("mailto:viralquizai@gmail.com?"));
+  assert((await page.locator(".vq-feedback-email").getAttribute("href")).startsWith("mailto:admin@playviralquiz.com?"));
   feedbackReply="bad-success";await page.locator(".vq-feedback-send").click();await page.locator(".vq-feedback-status.is-error").waitFor();
   assert.equal(await page.locator("[data-ticket-reference]").count(),0);assert.equal(requests.at(-1).body.request_id,failed.body.request_id);
   feedbackReply="success";await page.locator(".vq-feedback-send").click();await page.locator("[data-ticket-reference]").waitFor();assert.equal(requests.at(-1).body.request_id,failed.body.request_id);

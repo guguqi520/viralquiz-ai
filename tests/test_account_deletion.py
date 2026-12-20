@@ -23,7 +23,7 @@ class PublicAccountDeletionTests(unittest.TestCase):
         page=Elements()
         page.feed((ROOT/"account-deletion.html").read_text())
         links=[a for tag,a in page.elements if tag=="a"]
-        self.assertTrue(any(a.get("href")=="mailto:viralquizai@gmail.com" for a in links))
+        self.assertTrue(any(a.get("href")=="mailto:admin@playviralquiz.com" for a in links))
         self.assertTrue(any("data-account-deletion-mail" in a and urlsplit(a["href"]).scheme=="mailto" for a in links))
         forms=[a for tag,a in page.elements if tag=="form"]
         self.assertEqual([a.get("id") for a in forms],["deletion-form"])

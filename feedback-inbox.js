@@ -87,7 +87,7 @@ function questionEvidence(ticket){
   for(const [label,value] of [["收到时间",stamp(ticket.received_at)],["语言 / 平台",String(ticket.locale||"")+" / "+String(ticket.platform||"")],["题目引用",ticket.question_id||"一般咨询或玩法反馈"],["玩法 / 版本",String(ticket.mode||"")+" / "+String(ticket.version||"")],["身份",ticket.verified_account?"已验证账户":"未登录提交"]])fields.append(node("dt",label),node("dd",value));
   detail.append(fields,node("h4","玩家说明"),node("p",ticket.message||"玩家未填写补充说明。","feedback-inbox-message"));
   const evidence=questionEvidence(ticket);if(evidence)detail.append(evidence);else detail.append(node("p","此工单未保存题目快照。","muted"));
-  if(ticket.reply_email){detail.append(node("h4","玩家提供的回复邮箱"),node("p",ticket.reply_email,"feedback-inbox-message"),node("p","请用 viralquizai@gmail.com 回复，并注明反馈编号。此页面不会自动发送邮件。","muted"))}
+  if(ticket.reply_email){detail.append(node("h4","玩家提供的回复邮箱"),node("p",ticket.reply_email,"feedback-inbox-message"),node("p","客服收件地址为 admin@playviralquiz.com。请通过已配置的邮箱回复，并注明反馈编号。此页面不会自动发送邮件。","muted"))}
   else detail.append(node("p","玩家未提供回复邮箱。","muted"));
   const actions=node("div",undefined,"row"),select=node("select"),label=node("label","处理状态");select.id="feedback-ticket-state";label.htmlFor=select.id;
   for(const [value,text] of Object.entries(statuses)){const option=node("option",text);option.value=value;select.append(option)}select.value=ticket.status;
