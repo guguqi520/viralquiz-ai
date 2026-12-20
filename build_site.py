@@ -141,11 +141,18 @@ def build(root: Path, destination: Path, commit: str, expected_version='3.6') ->
             raise ValueError('Refusing to replace an unrecognised nonempty build directory')
         shutil.rmtree(destination)
     destination.mkdir(parents=True)
+    from free_editorial import public_copies
+    editorial = public_copies(root)
     files = {}
     for source in selected:
-        data = source.read_bytes()
+        data = editorial[source.name] if source.name in editorial else source.read_bytes()
         (destination / source.name).write_bytes(data)
         files[source.name] = {'sha256': digest(data), 'bytes': len(data)}
+    if editorial and (destination / 'daily-status.json').is_file():
+        status = json.loads((destination / 'daily-status.json').read_text(encoding='utf-8'))
+        if status.get('status') == 'published':
+            from general_daily_publication import validate_general_publication
+            validate_general_publication(destination, status)
     # Older isolated deployment test fixtures intentionally do not contain
     # the complete scored public bank. Production ships the library only
     # when its dedicated page and both curated sources are present.

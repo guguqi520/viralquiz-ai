@@ -205,6 +205,50 @@ class LetterOptionPreservationTests(unittest.TestCase):
         self.assertEqual(quality.validate_candidate(row)["options"], row["options"])
 
 
+class GeneratedOptionTests(unittest.TestCase):
+    def test_count_mismatches_do_not_change_historical_replay(self):
+        for tier in ("free", "premium"):
+            for pair in (["24", "27 credits"], ["3", "7 quarters?"], ["１０", "１１积分"]):
+                row = candidate(tier=tier)
+                row["options"][0] = pair
+                with self.subTest(pair=pair, tier=tier):
+                    recorded = quality.snapshot_fingerprint(row)
+                    with self.assertRaisesRegex(quality.QualityError, "^numeric_option_token_mismatch$"):
+                        quality.validate_generated_candidate(row, tier)
+                    self.assertEqual(quality.snapshot_fingerprint(row), recorded)
+
+    def test_reordered_letters_are_literal_in_both_languages(self):
+        row = spelling_candidate()
+        row["question"] = [
+            "For any 5-letter token, write its 1st, 3rd, 4th, 5th, then 2nd letter. Which becomes CRANE?",
+            "按第 1、3、4、5、2 个字母重排。哪个选项会变成 CRANE？",
+        ]
+        row["options"] = [[w, w] for w in ("CERAN", "CEARN", "CARNE", "CENAR")]
+        self.assertEqual(quality.validate_generated_candidate(row, "free"), row)
+        row["options"][0][1], row["options"][1][1] = "CEARN", "CERAN"
+        with self.assertRaisesRegex(quality.QualityError, "^letter_option_token_mismatch$"):
+            quality.validate_generated_candidate(row, "free")
+
+    def test_identical_english_sentences_need_translation_except_literal_tasks(self):
+        row = candidate()
+        choices = ["A uses more", "B uses more", "They use the same charge", "It cannot be told"]
+        row["options"] = [[w, w] for w in choices]
+        with self.assertRaisesRegex(quality.QualityError, "^untranslated_option_sentences$"):
+            quality.validate_generated_candidate(row, "free")
+        row["question"] = ["Which English sentence contains five words?", "哪一个英文句子有五个单词？"]
+        self.assertEqual(quality.validate_generated_candidate(row, "free"), row)
+
+    def test_conversions_names_and_translations_remain_eligible_for_review(self):
+        row = candidate()
+        for options in (
+            [["1 kg", "1000 克"], ["2 hours", "120 分钟"], ["24", "24 积分"], ["3", "三"]],
+            [[name, name] for name in ("New York", "Los Angeles", "Hong Kong", "Rio de Janeiro")],
+            [["A uses more", "A 更多"], ["B uses more", "B 更多"], ["Equal", "相同"], ["Unknown", "未知"]],
+        ):
+            row["options"] = options
+            self.assertEqual(quality.validate_generated_candidate(row, "free"), row)
+
+
 class DuplicateTests(unittest.TestCase):
     def test_cross_tier_fingerprint_survives_option_reorder_and_new_ids(self):
         old = candidate()

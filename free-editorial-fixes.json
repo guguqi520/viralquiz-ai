@@ -1,0 +1,1731 @@
+[
+  {
+    "id": "fq-auto-02f1bc61ecc7788a0de14b1c56c192e0",
+    "source_sha256": "7a709a01413a4c8afe4f2ef4fdba182630cb5858fc2f4add0d456e978845d7a5",
+    "question": [
+      "A book, a lamp and a vase occupy three shelves, one item per shelf. The lamp is above the vase. The book and the vase are on nonadjacent shelves. What is on the middle shelf?",
+      "一个书架有上、中、下三层。书、灯、花瓶各占一层。条件：灯在花瓶上方，书和花瓶不相邻。中间一层是什么？",
+      [
+        "book|书",
+        "lamp|灯",
+        "vase|花瓶",
+        "none of these|都不是"
+      ],
+      1
+    ],
+    "explanation": [
+      "The book and vase must occupy the ends, leaving the lamp in the middle. The vase is below the lamp, so it goes on the bottom shelf.",
+      "书和花瓶不相邻，只能分别占据上下两层，所以中层是灯。花瓶在灯下方，因此放在最下层。"
+    ]
+  },
+  {
+    "id": "fq-auto-09f695de9b3cbc741f759a775452b830",
+    "source_sha256": "ac8897d36d93150dbcb9f948a1e88b0092321502ef85f57ef6e4dbd5627c956b",
+    "question": [
+      "Three books, A, B, and C, are on a shelf from left to right. Clues: A is left of B, C is not left of A, and A is not next to C. Which order is possible?",
+      "书架上有 A、B、C 三本书。A 在 B 左边，C 不在 A 左边，且 A 和 C 不相邻。从左到右可能是哪种顺序？",
+      [
+        "B C A|B C A",
+        "C A B|C A B",
+        "B A C|B A C",
+        "A B C|A B C"
+      ],
+      3
+    ],
+    "explanation": [
+      "A must be left of both B and C. A and C cannot be adjacent, so A goes first, C last and B between them.",
+      "A 在 B 和 C 的左边，必定排第一。A 和 C 不能相邻，所以 C 排最后，B 排中间。"
+    ]
+  },
+  {
+    "id": "fq-auto-243b83ee20886031101cab8ae340f902",
+    "source_sha256": "17f1b6ba72a5418c62b037da53edbd8f140894f98c55f197a8c29b6931b07948",
+    "question": [
+      "A pattern has three rows. Row 1 is Red, Blue, Green. Row 2 is Blue, Green, Red. The rule is that each next row shifts everything one place left. What is Row 3?",
+      "一个图案有三行。第1行是红，蓝，绿。第2行是蓝，绿，红。规则是每一行都把全部内容向左移一格。第3行是什么？",
+      [
+        "Red, Blue, Green|红，蓝，绿",
+        "Blue, Red, Green|蓝，红，绿",
+        "Green, Red, Blue|绿，红，蓝",
+        "Green, Blue, Red|绿，蓝，红"
+      ],
+      2
+    ],
+    "explanation": [
+      "Move the first color to the end each time. Starting from blue, green, red, move blue to the end to get green, red, blue.",
+      "每次将最左边的颜色移到末尾。第二行是蓝、绿、红，把蓝移到末尾，第三行就是绿、红、蓝。"
+    ]
+  },
+  {
+    "id": "fq-auto-251c907ae5dcf6296bc59f503e841233",
+    "source_sha256": "2bf4d372ca1c79eecbd70b8f4f642917a1b1f69c556c2bd01f55a084042db9ca",
+    "question": [
+      "A two-digit code uses different digits. The digits add to 11. The tens digit is prime. The code is odd. Which code works?",
+      "一个两位密码的两个数字不同。两位数之和是11。十位数字是质数。这个密码是奇数。哪个符合？",
+      [
+        "29|29",
+        "38|38",
+        "47|47",
+        "56|56"
+      ],
+      0
+    ],
+    "explanation": [
+      "Discard 38 and 56 because they are even. The tens digit of 47 is 4, which is composite. The digits of 29 sum to 11, its first digit is prime and its last digit is odd.",
+      "先排除偶数 38 和 56。47 的十位是合数 4。29 的数字和为 11，十位 2 是质数，个位 9 是奇数，满足所有条件。"
+    ]
+  },
+  {
+    "id": "fq-auto-35dfd672bd8587e26e58461cbf2b3ade",
+    "source_sha256": "604020610ecc283f36fcab740574a9e4e1152a7b8af3989c60d57166462b028f",
+    "question": [
+      "Choose the English word with exactly three letters and exactly one repeated letter.",
+      "选出英文单词中恰好有三个字母、且只有一组重复字母的那个。",
+      [
+        "MOON|MOON",
+        "BEE|BEE",
+        "TALL|TALL",
+        "NOON|NOON"
+      ],
+      1
+    ],
+    "explanation": [
+      "BEE has three letters, with E appearing twice. MOON, TALL and NOON all have four letters, so the length test alone rules them out.",
+      "BEE 有三个字母，其中 E 出现两次。MOON、TALL 和 NOON 都有四个字母，看长度就能排除。"
+    ]
+  },
+  {
+    "id": "fq-auto-4c062613932e97df5901e2b35326c665",
+    "source_sha256": "53348dd25f6768cdea48cf956470659ce6d05911e84139d06ec49b85f894f9a0",
+    "question": [
+      "A sequence is built by two hidden tracks: odd positions are 4, 7, 10, ... and even positions are 6, 12, 18, .... What is the 4th term?",
+      "一个数列由两条隐藏轨道组成：奇数位是 4, 7, 10, ...，偶数位是 6, 12, 18, .... 第 4 项是多少？",
+      [
+        "13|13",
+        "10|10",
+        "16|16",
+        "12|12"
+      ],
+      3
+    ],
+    "explanation": [
+      "Position 4 is the second even position. Take the second term of 6, 12, 18 to get 12. The merged sequence begins 4, 6, 7, 12, 10, 18.",
+      "第 4 项位于第二个偶数位置，取偶数序列 6、12、18 中的第二项 12。合并后前六项为 4、6、7、12、10、18。"
+    ]
+  },
+  {
+    "id": "fq-auto-4ddcdc2a4806f1cddffdc7ca5f1cab24",
+    "source_sha256": "9824d949c753e7bf2efe76b818fd56702812c57d0eae2982f4b2b22c04b0a0e0",
+    "question": [
+      "A strip of tiles alternates red and green. The shapes repeat in order, circle, square, triangle. Tile 1 is a red circle. What is tile 7?",
+      "一排方牌红绿交替，牌上的图形按圆形、正方形、三角形循环。第一块是红色圆形，第七块是什么？",
+      [
+        "red circle|红色圆形",
+        "red square|红色正方形",
+        "green circle|绿色圆形",
+        "green triangle|绿色三角形"
+      ],
+      0
+    ],
+    "explanation": [
+      "The colors repeat every two tiles and the shapes every three. Both restart after six tiles, so tile 7 matches tile 1, a red circle.",
+      "颜色每两块一循环，形状每三块一循环。两种规律每六块同时回到起点，所以第七块与第一块相同，是红色圆形。"
+    ]
+  },
+  {
+    "id": "fq-auto-5a7e9e5a447b62fdd68875a81fa8adce",
+    "source_sha256": "adde9b472fd0154a0ee332b488b94763eb2f75f2eb1b644a841b82a657c5fa2c",
+    "question": [
+      "Ana, Bo and Cy ordered three different drinks, one each. The drinks were tea, milk and juice. Ana did not order juice. Bo did not order tea. Cy ordered the only fruit drink. What did Bo order?",
+      "安娜、博和西每人点一杯饮料，茶、牛奶和果汁各一杯。安娜没点果汁，博没点茶，西点的是唯一的水果饮料。博点了什么？",
+      [
+        "Tea|茶",
+        "Milk|牛奶",
+        "Juice|果汁",
+        "Cannot tell|无法判断"
+      ],
+      1
+    ],
+    "explanation": [
+      "Cy ordered the juice. Tea and milk remain. Bo ruled out tea, so Bo ordered milk and Ana ordered tea.",
+      "西点了果汁，剩下茶和牛奶。博没点茶，所以博点了牛奶，安娜点了茶。"
+    ]
+  },
+  {
+    "id": "fq-auto-5b83fda3ee5e7dd20e11d11be01a336b",
+    "source_sha256": "501fdf9fb33c6d5729d059facf7b0ae6a06b0ed43b6f8a4eb4db659d33b8c25b",
+    "question": [
+      "You have 3 red tiles and 5 blue tiles in a bag. Drawing blindly without replacement, how many tiles must you draw to guarantee at least 2 red tiles?",
+      "袋子里有3个红色和5个蓝色小方块。闭眼不放回抽取，至少要抽几个才能保证抽到至少2个红色？",
+      [
+        "6|6",
+        "5|5",
+        "8|8",
+        "7|7"
+      ],
+      3
+    ],
+    "explanation": [
+      "The first five draws could all be blue. Draw six could be the first red. Draw seven must then be red too, so seven is the smallest guarantee.",
+      "最坏的情况是前五块全蓝，第六块才抽到第一块红色。此时第七块必定也是红色，所以最少要抽七块。"
+    ]
+  },
+  {
+    "id": "fq-auto-60d332b59466dc73b7d61c83409eb915",
+    "source_sha256": "56de8015e5b8f73e273bb390a0c805175487f404260d3e48a531d154d461be9f",
+    "question": [
+      "A 3-digit code uses digits whose product is 24. The hundreds digit is 2 more than the tens digit, and the units digit is 3. What code works?",
+      "一个三位密码的数字乘积是24。百位比十位大2，个位是3。哪一个密码成立？",
+      [
+        "213|213",
+        "623|623",
+        "423|423",
+        "243|243"
+      ],
+      2
+    ],
+    "explanation": [
+      "Divide the product 24 by the final digit 3. The first two digits multiply to 8 and the first exceeds the second by 2. Only 4 and 2 in that order work, giving 423.",
+      "把乘积 24 除以个位 3，得到百位和十位的乘积为 8。百位比十位大 2，只能依次为 4 和 2，因此密码是 423。"
+    ]
+  },
+  {
+    "id": "fq-auto-624a19adc72cbf4ff93ff3a1f1f1225d",
+    "source_sha256": "4d4175f665c4b25e1ec2436e58d30cd1f115fc11aafb74c557c953dba84b5e88",
+    "question": [
+      "Pick the English word whose letters are in alphabetical order and that starts with a consonant.",
+      "选出英文单词中字母按字母顺序排列、且以辅音开头的那个。",
+      [
+        "BEG|BEG",
+        "BED|BED",
+        "GUM|GUM",
+        "ACE|ACE"
+      ],
+      0
+    ],
+    "explanation": [
+      "Both ACE and BEG are in alphabetical order. ACE starts with a vowel, so BEG is the only match. In BED and GUM, the last letter comes before the middle letter in the alphabet.",
+      "ACE 和 BEG 都按字母顺序排列，但 ACE 以元音开头，所以只有 BEG 符合。BED 和 GUM 的末字母都排在中间字母之前。"
+    ]
+  },
+  {
+    "id": "fq-auto-6eaf5ac7081f90f74393036299229126",
+    "source_sha256": "7df0df5391a1b8f60b4b9f209151e087d13c6b72b3d35a57779c00bb5c51c0e5",
+    "question": [
+      "Three boxes stand left to right: red, blue, green. Each holds one item: a key, a map, or a coin. Clues: the key is not in the red box. The coin is not in the green box. The map is in the middle box. Which box has the coin?",
+      "三个盒子从左到右排着：红、蓝、绿。每个盒子里各有一件物品：钥匙、地图、硬币。条件：钥匙不在红盒里；硬币不在绿盒里；地图在中间盒里。哪个盒子里有硬币？",
+      [
+        "Red box|红盒",
+        "Blue box|蓝盒",
+        "Green box|绿盒",
+        "No box|都不是"
+      ],
+      0
+    ],
+    "explanation": [
+      "The middle box is blue and holds the map. The key must go in the green box because it cannot go in the red one. That leaves the red box for the coin.",
+      "中间的蓝盒装着地图。钥匙不能放红盒，所以只能放绿盒。剩下的红盒装硬币。"
+    ]
+  },
+  {
+    "id": "fq-auto-792ca8ac46e14f10d778013bc46826eb",
+    "source_sha256": "cce5e968770e2d266919a8012021b285e3b7d5d7fc558b4587a5fdd7aea234cc",
+    "question": [
+      "Each row of a 3 × 3 grid has small, medium and large shapes from left to right. Each column runs orange, purple and teal from top to bottom. What belongs in row 2, column 3?",
+      "一个 3 × 3 网格中，每行图形从左到右依次为小、中、大号，每列从上到下依次为橙、紫、青色。第二行第三列应是什么？",
+      [
+        "small teal|小号青色",
+        "large teal|大号青色",
+        "large purple|大号紫色",
+        "medium purple|中号紫色"
+      ],
+      2
+    ],
+    "explanation": [
+      "Read the row to determine the color. Row 2 is purple. Read the column to determine the size. Column 3 is large. Their intersection is large and purple.",
+      "先看行确定颜色，第二行是紫色。再看列确定大小，第三列是大号。两条线索交汇处是大号紫色。"
+    ]
+  },
+  {
+    "id": "fq-auto-8e13903eee6c550a1006367b4007b7a3",
+    "source_sha256": "e8b679d353a127f0ab7e50f3ee0127ba6de11c6666ed4b3e8329c0c9f0808aad",
+    "question": [
+      "A two-digit number is divisible by 4. It leaves remainder 2 when divided by 3 and remainder 4 when divided by 5. Which number is it?",
+      "一个两位数能被4整除，除以3余2，除以5余4。它是多少？",
+      [
+        "24|24",
+        "44|44",
+        "64|64",
+        "84|84"
+      ],
+      1
+    ],
+    "explanation": [
+      "All four options are divisible by 4 and leave 4 when divided by 5. Check division by 3 instead. The remainders for 24, 44, 64 and 84 are 0, 2, 1 and 0. Only 44 works.",
+      "四个选项都能被 4 整除，且除以 5 都余 4。关键看除以 3 的余数。24、44、64、84 的余数分别为 0、2、1、0，只有 44 符合。"
+    ]
+  },
+  {
+    "id": "fq-auto-913b652e929a2699716669626eac2f3e",
+    "source_sha256": "c55158ce4386d203e039c32905df8e36d34d8a7b76cd87a546d026f0b157af88",
+    "question": [
+      "Three identical-sized sealed cubes float upright in fresh water. A has mass 80 g, B 100 g and C 120 g. Which cube extends highest above the water?",
+      "三个大小相同的密封立方体都正立漂浮在淡水中。A 重 80 克，B 重 100 克，C 重 120 克。哪一个露出水面最高？",
+      [
+        "A, the lightest block|A，最轻的方块",
+        "B, the middle block|B，中等质量的方块",
+        "C, the heaviest block|C，最重的方块",
+        "None of them floats|它们都不浮"
+      ],
+      0
+    ],
+    "explanation": [
+      "Each block displaces its own mass of water. A needs to displace only 80 g, so the smallest part of its volume is submerged and the largest part is above water.",
+      "每个方块排开与自身等质量的水。A 只需排开 80 克水，浸入水中的体积最小，因此露出水面的部分最多。"
+    ]
+  },
+  {
+    "id": "fq-auto-ac000bcf69e82de3b0bd9b6944699736",
+    "source_sha256": "b42b57ca7d181c0c0426024207ebd15745974b98456b57bfcb9a3654c5e15ed0",
+    "question": [
+      "A flexible sealed balloon moves from sea level to a mountaintop where the air pressure is lower. The gas stays at the same temperature. What happens to the balloon?",
+      "把一个柔软的密封气球从海平面带到气压较低的山顶。球内气体温度保持不变，气球会怎样？",
+      [
+        "It expands|它会膨胀",
+        "It shrinks|它会收缩",
+        "Nothing changes|完全不变",
+        "It turns into liquid|它会变成液体"
+      ],
+      0
+    ],
+    "explanation": [
+      "Less external pressure allows the trapped gas to occupy more space at the same temperature. The balloon expands.",
+      "温度不变时，外界气压降低，气球内的气体就能占据更大体积，气球随之膨胀。"
+    ]
+  },
+  {
+    "id": "fq-auto-b333a70fa08dd4920dc0eb8cce33dda8",
+    "source_sha256": "50e00aaadd5698202a6cd840cb265471b77ea73772fed6938aee4cff153973a3",
+    "question": [
+      "A small ball strikes a fixed, smooth, flat mirror at right angles. The collision is perfectly elastic. What happens to the ball?",
+      "一个小球垂直撞上固定、光滑的平面镜，发生完全弹性碰撞。小球接下来会怎样运动？",
+      [
+        "It keeps moving forward through the mirror.|它会穿过镜子继续向前。",
+        "It bounces straight back along the same path.|它会沿原路直直弹回。",
+        "It turns 90 degrees and moves sideways.|它会转90度向侧面移动。",
+        "It stops exactly at the mirror and stays there.|它会正好停在镜子上不动。"
+      ],
+      1
+    ],
+    "explanation": [
+      "The velocity is entirely perpendicular to the mirror. A perfectly elastic collision with the fixed surface reverses that velocity, sending the ball back along its incoming path.",
+      "小球的速度方向与镜面垂直。它与固定镜面发生完全弹性碰撞后，速度方向反转，所以沿原路弹回。"
+    ]
+  },
+  {
+    "id": "fq-auto-b3e49dce31bc98e052255f87f9a13284",
+    "source_sha256": "e0a0627325af459f85cfd93efcda0e2ee1c095bd26ebe187c8a7459bdd944b3b",
+    "question": [
+      "A display changes by one rule only: each new row is the previous row shifted one place left, with the first symbol moved to the end. If the first two rows are red blue green and blue green red, what is the missing third symbol in green red ?",
+      "一个显示板只按一条规则变化：每一行都由上一行左移一格得到，最左边的符号移到末尾。如果前两行是 红蓝绿 和 蓝绿红，那么第三行 绿红 ? 中的 ? 是什么？",
+      [
+        "red|红",
+        "blue|蓝",
+        "green|绿",
+        "yellow|黄"
+      ],
+      1
+    ],
+    "explanation": [
+      "The second row is blue, green, red. Move the first symbol, blue, to the end. The third row is green, red, blue.",
+      "第二行是蓝、绿、红。把开头的蓝色移到末尾，第三行就是绿、红、蓝。"
+    ]
+  },
+  {
+    "id": "fq-auto-ca4edd9e2fcbe34b4ab5fd6615f6acf5",
+    "source_sha256": "6b789734a006346cf36c63b41e124c6c89eed586c28175aa43320f27b3c774c6",
+    "question": [
+      "A number between 10 and 20 leaves remainder 1 when divided by 2, 3, and 4. Which one fits?",
+      "一个10到20之间的数，除以2、3、4都余1。哪一个符合？",
+      [
+        "13|13",
+        "11|11",
+        "15|15",
+        "17|17"
+      ],
+      0
+    ],
+    "explanation": [
+      "Subtract 1. The result must be a multiple of 2, 3 and 4, so it is a multiple of 12. The only possibility in range is 12 + 1 = 13.",
+      "将原数减 1，结果必须同时被 2、3 和 4 整除，即是 12 的倍数。在题目范围内，只有 12 + 1 = 13 符合。"
+    ]
+  },
+  {
+    "id": "fq-auto-d081a2c1b30808849899d047fc72079d",
+    "source_sha256": "47dca87a4c0001701f9120b4dd6d53aa313eda0c616be4f2efd6f6c46a7382e2",
+    "question": [
+      "A metal spoon and a wooden spoon are at the same temperature, both warmer than your skin. Which usually feels hotter on first contact, and why?",
+      "金属勺和木勺温度相同，都比皮肤温度高。刚接触时哪把勺子通常感觉更烫，为什么？",
+      [
+        "The wooden spoon, because wood is denser|木勺，因为木头更密",
+        "They will feel equally hot|它们摸起来一样烫",
+        "The wooden spoon, because it absorbs more light|木勺，因为它吸收更多光",
+        "The metal spoon, because it conducts heat faster|金属勺，因为它导热更快"
+      ],
+      3
+    ],
+    "explanation": [
+      "Heat flows from the hotter spoons to the cooler skin. Metal transfers heat faster than wood, so the metal spoon warms the skin more quickly.",
+      "热量从温度较高的勺子传向温度较低的皮肤。金属比木头导热快，因此金属勺让皮肤升温更快，感觉也更烫。"
+    ]
+  },
+  {
+    "id": "fq-auto-e135e9f0f6c484057aa8b3c25064171b",
+    "source_sha256": "5fed09a10d54d109bb7e73a3b6f5793b2be39318f43dbca3984a58d691d05f07",
+    "question": [
+      "A rectangular array of tiles has some rows and columns. If removing one full row leaves 12 tiles, and removing one full column leaves 10 tiles, how many tiles are in the original array?",
+      "一个长方形方格阵有若干行若干列。去掉一整行后还剩12块；去掉一整列后还剩10块。原来共有多少块？",
+      [
+        "12|12",
+        "15|15",
+        "18|18",
+        "20|20"
+      ],
+      1
+    ],
+    "explanation": [
+      "Let r and c count rows and columns. Removing one row leaves rc − c = 12. Removing one column leaves rc − r = 10. Subtracting gives r − c = 2. Then c(c + 1) = 12, so c = 3 and r = 5. There were 15 tiles.",
+      "设有 r 行、c 列。去掉一行得 rc − c = 12，去掉一列得 rc − r = 10。两式相减得 r − c = 2。代入可得 c(c + 1) = 12，所以有 3 列、5 行，共 15 块。"
+    ]
+  },
+  {
+    "id": "fq-auto-e941da338424c5fff0135739c5f9ad4d",
+    "source_sha256": "5f43e98e5fd38de2abfa45f0bcbd7506cc453ed7c667fc3615e1b91203350193",
+    "question": [
+      "A code prints pairs of letters. The pairs go AB, BC, CD, DE, ?. What pair comes next?",
+      "一种代码按字母对输出。字母对依次是 AB，BC，CD，DE，?。下一对是什么？",
+      [
+        "DF|DF",
+        "EF|EF",
+        "FG|FG",
+        "ED|ED"
+      ],
+      1
+    ],
+    "explanation": [
+      "Each pair starts with the last letter of the previous pair and ends with the next letter of the alphabet. DE ends in E, so the next pair is EF.",
+      "每一对的首字母是前一对的末字母，再接字母表中的下一个字母。DE 以 E 结尾，所以下一对是 EF。"
+    ]
+  },
+  {
+    "id": "fq-auto-f24f5d2f123f4c9040b6b99b9cd0ef02",
+    "source_sha256": "fdb313be9fc1216dd54c383997bfd17088e4c53c38d3646c7fcb280cbc6f65f3",
+    "question": [
+      "Three opaque boxes receive equal amounts of light energy. The black box reflects 10%, the foam box reflects 40% and the silver box reflects 90%. Each absorbs all the light it does not reflect. Which absorbs the least energy?",
+      "三个不透光的盒子接收到相同的光能。黑色盒反射 10%，泡沫盒反射 40%，银色盒反射 90%，未反射的光全部被吸收。哪个盒子吸收的光能最少？",
+      [
+        "The foam box|泡沫盒",
+        "The silver box|银色盒",
+        "The black box|黑色盒",
+        "All absorb equal amounts|三者吸收的光能相同"
+      ],
+      1
+    ],
+    "explanation": [
+      "Compare the fractions absorbed. Reflecting 10%, 40% and 90% leaves 90%, 60% and 10% for absorption. The silver box absorbs the least energy.",
+      "用 100% 减去反射率。黑色盒、泡沫盒、银色盒分别吸收 90%、60%、10% 的入射光能，因此银色盒吸收最少。"
+    ]
+  },
+  {
+    "id": "fq-auto-f2ba00ee439dcebd14216fe38cc451f9",
+    "source_sha256": "dbab28ce624af00b4a85c7305559c5d778d62bd9f633222dcabde7670eeca4da",
+    "question": [
+      "A 3×3 magic square uses the numbers 1 to 9 exactly once. What number must be in the center?",
+      "一个3×3幻方恰好使用1到9各一次。中心必须是多少？",
+      [
+        "5|5",
+        "4|4",
+        "6|6",
+        "8|8"
+      ],
+      0
+    ],
+    "explanation": [
+      "The numbers sum to 45, so each line totals 15. Adding the four lines through the center counts every number once and the center three extra times. Thus 60 = 45 + 3 × center, giving 5.",
+      "九个数之和是 45，每条线的和为 15。把经过中心的四条线相加，所有数字都算一次，中心又多算了三次。因此中心数为 (4 × 15 − 45) ÷ 3 = 5。"
+    ]
+  },
+  {
+    "id": "fq-auto-fc91c8b99943b332170c725ed61d3636",
+    "source_sha256": "d674a9b00a4ef012a6b9d7a84ee8189d8f8437dbfc21c31f51153f441364ea16",
+    "question": [
+      "A flexible sealed balloon full of air cools as it moves from a warm room to a cold room. Assume the gas pressure stays constant. How does its volume change?",
+      "一个充满空气的柔软密封气球从暖房间移到冷房间后逐渐冷却。假设球内气体压强不变，它的体积会怎样变化？",
+      [
+        "It shrinks.|它会变小。",
+        "It expands.|它会变大。",
+        "It stays exactly the same size.|它会保持完全不变。",
+        "It turns into liquid.|它会变成液体。"
+      ],
+      0
+    ],
+    "explanation": [
+      "At constant pressure, a fixed amount of gas occupies less space at a lower absolute temperature. As the gas cools, the balloon shrinks.",
+      "压强不变时，同样多的气体在较低的绝对温度下占据的体积更小。气体冷却后，气球就会收缩。"
+    ]
+  },
+  {
+    "id": "fq-auto-59d7488cd5f63d6be0dccb633d5feae8",
+    "source_sha256": "b4d6ecdfb27c811b9626788230aa148551ced89c5cf69709f25c6f17f9d80632",
+    "question": [
+      "Each panel shows a circle, square and triangle arranged clockwise in that order. Only one shape is shaded. The shading moves clockwise by one position per panel, starting on the circle in panel 1. What does panel 3 show?",
+      "每幅图里，圆形、正方形、三角形按顺时针顺序围成一圈。第一幅只有圆形涂黑，之后每幅的涂黑位置都顺时针移动一格。第三幅是什么样子？",
+      [
+        "Circle unshaded, square unshaded, triangle shaded|圆不涂黑，方不涂黑，三角涂黑",
+        "Circle shaded, square unshaded, triangle unshaded|圆涂黑，方不涂黑，三角不涂黑",
+        "Circle unshaded, square shaded, triangle unshaded|圆不涂黑，方涂黑，三角不涂黑",
+        "Circle shaded, square shaded, triangle unshaded|圆涂黑，方涂黑，三角不涂黑"
+      ],
+      0
+    ],
+    "explanation": [
+      "The shaded position advances from the circle to the square, then from the square to the triangle. Only the triangle is shaded in panel 3.",
+      "涂黑位置从圆形移到正方形，再从正方形移到三角形。所以第三幅只有三角形被涂黑。"
+    ]
+  },
+  {
+    "id": "fq-auto-a4700d693d4c0e65128af41bedab7df9",
+    "source_sha256": "80800818f1e34e4bb3078f8c8822b5b8762b8db55090747d03fd7c7f92748e60",
+    "question": [
+      "An owl, a sparrow and a hawk sit in a row. The sparrow is at neither end. The owl sits left of the sparrow, away from the hawk. Which bird sits in the middle?",
+      "猫头鹰、麻雀和鹰在电线上站成一排。麻雀不在两端，猫头鹰在麻雀左边，鹰和猫头鹰不相邻。哪只鸟站在中间？",
+      [
+        "sparrow|麻雀",
+        "owl|猫头鹰",
+        "hawk|鹰",
+        "none of these|都不是"
+      ],
+      0
+    ],
+    "explanation": [
+      "The sparrow cannot sit at either end, so it takes the middle. The owl must sit on its left and the hawk on its right. That also keeps the owl and hawk apart.",
+      "麻雀不能站在两端，只能站在中间。猫头鹰在麻雀左边，鹰只能在右边，这也满足了猫头鹰和鹰不相邻的条件。"
+    ]
+  },
+  {
+    "id": "fq-auto-445b4cb57b00494f9f7e3bd3d98f9f0c",
+    "source_sha256": "7101bb10947dc1ef65ad8f39f245a6567d1511b1ada8a3bd644407c0ea158043",
+    "question": [
+      "Watch the symbol wheel: ★ ○ ■, then ○ ■ ▲, then ■ ▲ ★. What comes next?",
+      "看这个符号轮：★ ○ ■，然后 ○ ■ ▲，再到 ■ ▲ ★。下一项是什么？",
+      [
+        "★ ○ ■|★ ○ ■",
+        "○ ★ ▲|○ ★ ▲",
+        "■ ○ ▲|■ ○ ▲",
+        "▲ ★ ○|▲ ★ ○"
+      ],
+      3
+    ],
+    "explanation": [
+      "The four-symbol cycle is ★ ○ ■ ▲. Read three consecutive symbols, starting one position later each time. After ■ ▲ ★, start at ▲ to get ▲ ★ ○.",
+      "四个符号按 ★ ○ ■ ▲ 循环。每次连续读取三个符号，起点后移一格。■ ▲ ★ 之后从 ▲ 开始，得到 ▲ ★ ○。"
+    ]
+  },
+  {
+    "id": "fq-auto-5223d9106552d5a449853b47b22ea62e",
+    "source_sha256": "76edbff3f8d20aa04ca4abf9cd225d40f7db284bffcf74f6e4c353583795ce10",
+    "question": [
+      "A counter starts at 0. Robot A reads it once, then later writes the value it read plus 2. Robot B does the same with plus 3. The four steps can interleave, but each robot must read before it writes. Which set gives all possible final values?",
+      "计数器从 0 开始。机器人 A 先读一次，之后把读到的数加 2 写回；机器人 B 也先读一次，再把读到的数加 3 写回。四个步骤可交错进行，但每个机器人都必须先读后写。哪一组给出了所有可能的最终值？",
+      [
+        "2, 3, 5|2, 3, 5",
+        "2, 5|2, 5",
+        "3, 5|3, 5",
+        "2, 3, 4|2, 3, 4"
+      ],
+      0
+    ],
+    "explanation": [
+      "If both robots read 0 before either writes, the last write leaves 2 or 3. If one finishes before the other reads, the two increments accumulate to 5. These are the only possibilities.",
+      "若第一次写入前两台机器人都已读到 0，后写入的机器人会留下 2 或 3。若一台写完后另一台才读，那么 2 和 3 会累加成 5。两种时序覆盖全部可能。"
+    ]
+  },
+  {
+    "id": "fq-auto-91b82f4de9d835aad2dae2036360c62e",
+    "source_sha256": "302eaca4d57df5c99db82d5a1bb4f8e71678e88c5a819d4e8c28310d9566b3c2",
+    "question": [
+      "Pick the word whose vowels A, E, I, O, U appear in that order, ignoring other letters.",
+      "选出元音 A、E、I、O、U 按这个顺序出现的单词，其他字母忽略不看。",
+      [
+        "education|education",
+        "sequoia|sequoia",
+        "facetious|facetious",
+        "algorithm|algorithm"
+      ],
+      2
+    ],
+    "explanation": [
+      "Keep just the vowels. Facetious gives a, e, i, o, u. Education and sequoia contain the same vowels in different orders. Algorithm has only a, o, i.",
+      "只读元音字母，facetious 依次是 a、e、i、o、u。education 和 sequoia 的元音顺序不同。algorithm 只有 a、o、i。"
+    ]
+  },
+  {
+    "id": "fq-auto-003b55ef08d145af53c0872728cc50e8",
+    "source_sha256": "d3d3dfeab4533fc2390f4f2040a00dc35519745283e6ba9b3d8d79443c31ca2c",
+    "question": [
+      "A box contains 4 more red marbles than blue ones. After 5 red and 3 blue marbles are removed, the ratio of red to blue is 3 to 2. How many marbles were in the box originally?",
+      "一个盒子里有红球和蓝球。红球比蓝球多 4 个。拿走 5 个红球和 3 个蓝球后，剩下的红球和蓝球之比是 3:2。起初一共有多少个球？",
+      [
+        "16|16",
+        "20|20",
+        "18|18",
+        "22|22"
+      ],
+      2
+    ],
+    "explanation": [
+      "Let b be the initial blue count. After removal, red and blue counts are b − 1 and b − 3. The ratio gives 2(b − 1) = 3(b − 3), so b = 7. There were 11 red and 7 blue marbles, 18 in all.",
+      "设最初有 b 个蓝球，则有 b + 4 个红球。取走后红球、蓝球分别剩 b − 1 和 b − 3 个。按红蓝比可得 2(b − 1) = 3(b − 3)，解得 b = 7。最初红球 11 个、蓝球 7 个，共 18 个。"
+    ]
+  },
+  {
+    "id": "fq-auto-0aa1ee5df0679076c4f8db6200f189a5",
+    "source_sha256": "f4f8627654acee0dc8d2a21ffe536aed2e3b081623244d2143356443252c0818",
+    "question": [
+      "Three sealed cubes of equal size float upright in fresh water. They weigh 120 g, 80 g and 100 g. Which extends highest above the water?",
+      "三个大小相同的密封立方体正立漂浮在淡水中，质量分别为 120 克、80 克和 100 克。哪个露出水面最高？",
+      [
+        "120 g|120 克",
+        "80 g|80 克",
+        "All three reach the same height|三者露出高度一样",
+        "100 g|100 克"
+      ],
+      1
+    ],
+    "explanation": [
+      "Each cube displaces its own mass of water. The 80 g cube displaces the least water. Equal bases mean it sits least deeply in the water and extends highest above the surface.",
+      "每个立方体排开与自身等质量的水。80 克的立方体排水最少。由于底面积相同，它浸入最浅，露出最高。"
+    ]
+  },
+  {
+    "id": "fq-auto-1da26c23965b5792e7b8b5806b410957",
+    "source_sha256": "4751297111202a1087621c424e66614e69416bd9cb62aebeeafc3cdc6c0ecd22",
+    "question": [
+      "Row 1 is ○ ▲. Each new row advances the left symbol by one step in the cycle ○, ◔, ●, then back to ○. The right symbol alternates between ▲ and △. What is row 4?",
+      "第 1 行是 ○ ▲。之后每行左侧符号依次按 ○、◔、● 循环前进一步，右侧符号在 ▲、△ 之间交替。第 4 行是什么？",
+      [
+        "○ △|○ △",
+        "◔ ▲|◔ ▲",
+        "● △|● △",
+        "○ ▲|○ ▲"
+      ],
+      0
+    ],
+    "explanation": [
+      "The left symbol returns to ○ after three moves. On the right, three changes give ▲, △, ▲, △ from rows 1 to 4. Row 4 is ○ △.",
+      "左侧经过三次变化回到 ○。右侧每行交替，第 1 至第 4 行依次为 ▲、△、▲、△。因此第 4 行是 ○ △。"
+    ]
+  },
+  {
+    "id": "fq-auto-1e97b9a1fdc98a91bc2f18685a85bccb",
+    "source_sha256": "ac161b80cd359be678e50d7123f71166f03aff69e03af97775461d00eab1665a",
+    "question": [
+      "Three sealed cubes each occupy 150 cubic centimeters and have masses of 80 g, 100 g and 120 g. They float in water of density 1 gram per cubic centimeter. Which cube has the smallest submerged volume?",
+      "三个密封立方体的体积均为 150 立方厘米，质量分别是 80 克、100 克和 120 克。它们漂浮在密度为每立方厘米 1 克的水中。哪一个浸在水下的体积最小？",
+      [
+        "80 g|80 克",
+        "100 g|100 克",
+        "120 g|120 克",
+        "All three displace equal volumes|三者排水体积相同"
+      ],
+      0
+    ],
+    "explanation": [
+      "A floating cube displaces its own mass of water. In fresh water, 80 g, 100 g and 120 g correspond to 80, 100 and 120 cubic centimeters. The 80 g cube has the least volume below the surface.",
+      "漂浮时排开水的质量等于物体质量。淡水密度为每立方厘米 1 克，因此三个立方体分别排开 80、100、120 立方厘米的水。80 克的立方体浸没体积最小。"
+    ]
+  },
+  {
+    "id": "fq-auto-5bde849e71ad8b30da8422bda3aeaf30",
+    "source_sha256": "24d199dbeb955ac13d5a948e051b027d7d50cdbda07f850e2c4ae38bfa2cb3f1",
+    "question": [
+      "Use the repeating shape cycle ○, □, △. A hollow input moves to the next shape. A solid input moves to the previous shape. Always draw the result hollow. What does ▲ become?",
+      "图形按 ○、□、△ 循环。输入空心图形时取下一个形状，输入实心图形时取上一个形状。输出一律画成空心。▲ 会变成什么？",
+      [
+        "○|○",
+        "□|□",
+        "△|△",
+        "▲|▲"
+      ],
+      1
+    ],
+    "explanation": [
+      "Locate the triangle in the cycle. Since ▲ is solid, move back one place from △ to □. The output is always hollow.",
+      "先找三角形在循环中的位置。输入 ▲ 是实心的，所以从 △ 向前一个位置回退到 □。输出一律为空心。"
+    ]
+  },
+  {
+    "id": "fq-auto-b36c917d90bca3a2fb3ec2ecb0402d4e",
+    "source_sha256": "03f1e905271d503c6b66d5a216dfb3ccec35670c29315c628bd9de8d131ea33c",
+    "question": [
+      "A rectangle has positive integer sides. Its perimeter is 34, and its area is a multiple of 15 but less than 50. What is the area?",
+      "一个长方形的边长是正整数。它的周长是 34，面积是 15 的倍数且小于 50。面积是多少？",
+      [
+        "16|16",
+        "30|30",
+        "42|42",
+        "60|60"
+      ],
+      1
+    ],
+    "explanation": [
+      "The two sides add to 17. The smallest pairs give 1 × 16 = 16, 2 × 15 = 30, 3 × 14 = 42 and 4 × 13 = 52. Moving the sides closer together only increases the area. Of the areas below 50, only 30 is a multiple of 15.",
+      "长宽之和为 17。从短边 1 开始，面积依次为 1 × 16 = 16、2 × 15 = 30、3 × 14 = 42、4 × 13 = 52。长宽越接近，面积越大。小于 50 的面积中只有 30 是 15 的倍数。"
+    ]
+  },
+  {
+    "id": "fq-auto-da8aeb5af648b557e1c12e73cde50500",
+    "source_sha256": "8aa22dbe22addc36d8c96189c97e4c3c763bee19935dbabb66996bb9d21f7f73",
+    "question": [
+      "Follow the visible rule: △ → □ → ⬟ → ? Which shape should replace the question mark?",
+      "按可见规则继续：△ → □ → ⬟ → ? 问号处应换成哪个图形？",
+      [
+        "△|△",
+        "□|□",
+        "⬟|⬟",
+        "⬢|⬢"
+      ],
+      3
+    ],
+    "explanation": [
+      "Count the sides. A triangle has three, a square four and a pentagon five. Adding one more side gives a hexagon, ⬢.",
+      "按边数判断。三角形有三条边，正方形有四条边，五边形有五条边。再增加一条边就是六边形 ⬢。"
+    ]
+  },
+  {
+    "id": "fq-auto-dc427bf1605ba1d5a254e6f787294829",
+    "source_sha256": "5a17a900fd8ed83cedc044edf8902175a8197e7d4aaf2889835f4b4e24afbb4f",
+    "question": [
+      "A bag has only 5-point and 8-point tokens. There are 7 tokens in all and 47 points in all. How many 8-point tokens are there?",
+      "一个袋子里只有5分和8分筹码。共7枚，总分47分。8分筹码有几枚？",
+      [
+        "3|3",
+        "4|4",
+        "5|5",
+        "6|6"
+      ],
+      1
+    ],
+    "explanation": [
+      "If all seven tokens were worth 5 points, the total would be 35. Each upgrade to 8 points adds 3. The gap is 47 − 35 = 12, so 12 ÷ 3 = 4 tokens are worth 8 points.",
+      "假设七枚筹码都是 5 分，共 35 分。每换一枚 8 分筹码多出 3 分。实际多出 47 − 35 = 12 分，因此 8 分筹码有 12 ÷ 3 = 4 枚。"
+    ]
+  },
+  {
+    "id": "fq-auto-e9b37eda100efeadb3adbe2dbf7f6119",
+    "source_sha256": "660f3a79a905c56079944d17c7be6c4a06a0d314e60f647eb19e8da457814af1",
+    "question": [
+      "For the quoted English token PLANE, first swap the first and last letters, then delete every vowel. What remains?",
+      "对英文引号词 PLANE，先交换首字母和尾字母，再删除所有元音字母。剩下什么？",
+      [
+        "LNP|LNP",
+        "LPN|LPN",
+        "NLP|NLP",
+        "PNL|PNL"
+      ],
+      0
+    ],
+    "explanation": [
+      "Swap the first and last letters of PLANE to get ELANP. Remove its two vowels, E and A. The letters that remain in order are L, N and P, giving LNP.",
+      "把 PLANE 首尾互换得到 ELANP。删掉其中的两个元音字母 E 和 A，剩下的字母依次为 L、N、P，结果是 LNP。"
+    ]
+  },
+  {
+    "id": "fq-auto-e9f6d337cd6a468a9c87e2b6ccc96ea1",
+    "source_sha256": "ae62b21775ffcce50c0a9d14e02feb2e63ff2cf456957ff0ee30c3d9ca920af2",
+    "question": [
+      "Two equal-mass samples A and B absorb the same heat, with no losses. A's specific heat is twice B's. Which sample has the larger temperature increase?",
+      "两个质量相同的样品 A 和 B 吸收相同热量，且没有热损失。A 的比热容是 B 的 2 倍。哪个样品的温度升高更大？",
+      [
+        "A rises more|A 升温更大",
+        "B rises more|B 升温更大",
+        "They rise equally|两者升温相同",
+        "It cannot be determined|无法判断"
+      ],
+      1
+    ],
+    "explanation": [
+      "The temperature rise is ΔT = Q ÷ (m × c). The heat Q and mass m are equal for both samples. B has half the specific heat capacity of A, so B rises by twice as many degrees.",
+      "升温幅度为 ΔT = Q ÷ (m × c)。两份样品的吸热量 Q 和质量 m 相同，B 的比热容只有 A 的一半，因此 B 的升温幅度是 A 的两倍。"
+    ]
+  },
+  {
+    "id": "fq-auto-f7cabdff3b32893738fbe9cddd065d28",
+    "source_sha256": "baa8dd3b27381f228673fb35146b6c56245fbe6043593d7dda2fb041f35f4bb9",
+    "question": [
+      "Mirror each letter across the alphabet, pairing A with Z, B with Y and so on. Keep the letters in their original positions. Which option becomes DOG?",
+      "按字母表首尾镜像配对，A 对应 Z、B 对应 Y，依次类推。逐个替换字母并保持位置不变，哪个选项会变成 DOG？",
+      [
+        "WLV|WLV",
+        "WLT|WLT",
+        "VOT|VOT",
+        "DOG|DOG"
+      ],
+      1
+    ],
+    "explanation": [
+      "Match the first letter with the last, the second with the second last and so on. W pairs with D, L with O and T with G. Reading those partners in order gives DOG.",
+      "将字母表首尾配对，第二个与倒数第二个配对，依次类推。W 对应 D，L 对应 O，T 对应 G，按原顺序读取就得到 DOG。"
+    ]
+  },
+  {
+    "id": "fq-auto-02d124421e6773bd23962f4e695b11bb",
+    "source_sha256": "b3af427c0bbefd7373a5aaf8f045bb9392b9df6bd7a56d7018f9a80ee2588499",
+    "question": [
+      "Reverse the letters, then advance each vowel one place in the cycle a → e → i → o → u → a. Leave consonants unchanged. Which word becomes ilam?",
+      "先将单词的字母倒序，再将元音按 a → e → i → o → u → a 替换为下一个，辅音不变。哪个单词会变成 ilam？",
+      [
+        "mule|mule",
+        "tune|tune",
+        "stone|stone",
+        "pike|pike"
+      ],
+      0
+    ],
+    "explanation": [
+      "Undo the last operation first. Move each vowel in ilam back one place to get elum. Read that backwards to recover mule.",
+      "倒推更快。先把 ilam 中的元音各退一格，i 变成 e，a 变成 u，得到 elum。再倒过来读，就是 mule。"
+    ]
+  },
+  {
+    "id": "fq-auto-03a3dd84968d9fcab151069194614e51",
+    "source_sha256": "4039147e46f01026d2cbd3a2ae53f6fd6bdeca700c500b5c81f6f7da1e05ae0f",
+    "question": [
+      "Two samples each absorb 900 J with no phase change. A has mass 300 g and specific heat 0.39 J/(g·°C). B has mass 100 g and specific heat 0.90 J/(g·°C). Which has the greater temperature rise?",
+      "两个样品各吸收 900 焦耳热量，都不发生相变。A 的质量为 300 克，比热容为 0.39 焦耳/(克·℃)。B 的质量为 100 克，比热容为 0.90 焦耳/(克·℃)。哪个样品升温更多？",
+      [
+        "A|A 号样品",
+        "B|B 号样品",
+        "They warm the same|两者升温相同",
+        "Neither changes temperature|两者都不升温"
+      ],
+      1
+    ],
+    "explanation": [
+      "Compare heat capacities. A needs 300 × 0.39 = 117 J per degree and B needs 100 × 0.90 = 90 J. With 900 J, A warms by about 7.69 °C and B by 10 °C. B gains more.",
+      "先算升温 1 ℃ 所需的热量。A 需要 300 × 0.39 = 117 焦耳，B 需要 100 × 0.90 = 90 焦耳。各吸收 900 焦耳后，A 升高约 7.69 ℃，B 升高 10 ℃，因此 B 升温更多。"
+    ]
+  },
+  {
+    "id": "fq-auto-0439b9baac2e1208aaa03cda7a502433",
+    "source_sha256": "b607eee0abfa99bc70f202874a8c049f5aa0dd148a9eb4c71ec3901436049c6c",
+    "question": [
+      "Assume an ideal gas and that pressure stays constant at every step. A sample is 4 L at 300 K. It is heated to 450 K, then half the molecules are removed, then it is cooled back to 300 K. What is the final volume?",
+      "假设理想气体并且每一步压强都保持不变。某气体在300 K时体积是4 L。先加热到450 K，再把分子数减半，最后冷却回300 K。最终体积是多少？",
+      [
+        "3 L|3 L",
+        "2 L|2 L",
+        "4 L|4 L",
+        "6 L|6 L"
+      ],
+      1
+    ],
+    "explanation": [
+      "Compare just the initial and final states. The temperature and pressure are back at their starting values. With half as many molecules, the gas occupies half of 4 L, or 2 L.",
+      "只比较起点和终点。温度回到 300 K，压强始终不变。分子数减半，理想气体的体积也减半，最终为 4 ÷ 2 = 2 L。中间加热到 450 K 不影响这个结论。"
+    ]
+  },
+  {
+    "id": "fq-auto-060bd0113dbe5ef6d7ca90279a295f1c",
+    "source_sha256": "90d75b99ff1b63e60a83dbb22b749013cfe794de3e17020fbd735985d37ef8f1",
+    "question": [
+      "Two cups contain 200 g and 100 g of water, both at 20 °C. Each portion of water absorbs 840 J. The specific heat of water is 4.2 J/(g·°C). Which portion ends up warmer?",
+      "两杯水分别重 200 克和 100 克，初温均为 20 ℃。每杯水各吸收 840 焦耳热量，水的比热容为 4.2 焦耳/(克·℃)。最后哪杯水温度更高？",
+      [
+        "the 200 g cup|200 克那杯",
+        "the 100 g cup|100 克那杯",
+        "both end at the same temperature|两杯最后温度相同",
+        "neither changes temperature|两杯都不变温"
+      ],
+      1
+    ],
+    "explanation": [
+      "Both cups start at 20 °C. The water in the 200 g cup warms by 840 ÷ (200 × 4.2) = 1 °C. Half that mass warms twice as much. The two final temperatures are 21 °C and 22 °C.",
+      "两杯水都从 20 ℃ 开始。200 克水升温 840 ÷ (200 × 4.2) = 1 ℃。水量减半，升温翻倍，所以 100 克那杯升温 2 ℃。两杯最终分别为 21 ℃ 和 22 ℃。"
+    ]
+  },
+  {
+    "id": "fq-auto-0f2b40580413ea70bf0b46dd9669e63b",
+    "source_sha256": "c4bfeec6b0ce73efc32c0f84ac0d70da3cab8e30a78782b2adad441d31c057a0",
+    "question": [
+      "A 100 W heater melts a batch of ice in 10 minutes. How long would a 50 W heater take to melt an identical batch at the same starting temperature, with no heat loss?",
+      "一台 100 W 的加热器用 10 分钟融化一份冰。换用 50 W 的加热器，冰的质量、初温均相同，且没有热量损失。需要多少分钟？",
+      [
+        "5 minutes|5 分钟",
+        "10 minutes|10 分钟",
+        "20 minutes|20 分钟",
+        "40 minutes|40 分钟"
+      ],
+      2
+    ],
+    "explanation": [
+      "The energy needed stays fixed, so power × time stays fixed. Halving the power doubles the time to 10 × 2 = 20 minutes.",
+      "融化同一份冰所需的能量不变。功率乘时间等于能量，功率减半，时间就要加倍，即 10 × 2 = 20 分钟。"
+    ]
+  },
+  {
+    "id": "fq-auto-10a658d37f5640d4d4653bd492168d61",
+    "source_sha256": "94953a13672ec3229c73a75d16df7cb4ebaf64ada052b041c17e3da532283202",
+    "question": [
+      "Rule: each symbol changes by this cycle: ○ → △ → □ → ○. What is the result of applying the rule to ○ △ □ ○?",
+      "规则：每个符号按这个循环变化：○ → △ → □ → ○。把规则作用到 ○ △ □ ○，结果是什么？",
+      [
+        "□ ○ △ □|□ ○ △ □",
+        "△ ○ □ △|△ ○ □ △",
+        "△ □ ○ △|△ □ ○ △",
+        "○ △ □ ○|○ △ □ ○"
+      ],
+      2
+    ],
+    "explanation": [
+      "Apply one step to each original symbol. The two circles must both become triangles. The middle pair △ □ becomes □ ○, giving △ □ ○ △.",
+      "先看首尾，两端的圆都变成三角形。再看中间，△ □ 变成 □ ○。拼起来就是 △ □ ○ △。"
+    ]
+  },
+  {
+    "id": "fq-auto-1c2a68f45c98685d4817720d798527ac",
+    "source_sha256": "1e7a5e69a3cb4cb38c42df7007638b11269a8a28e25e665ed7c80ced032bb8c2",
+    "question": [
+      "A sealed, rigid container holds an ideal gas. What happens to the pressure as the gas temperature rises?",
+      "一个密封的刚性容器内装有理想气体。气体温度升高时，容器内的压强怎么变化？",
+      [
+        "It falls|降低",
+        "It stays the same|不变",
+        "It rises|升高",
+        "It drops to zero|降为零"
+      ],
+      2
+    ],
+    "explanation": [
+      "The amount of gas and the volume stay fixed. For an ideal gas, pressure then rises in proportion to absolute temperature.",
+      "容器密封且坚硬，所以气体的物质的量和体积都不变。对理想气体，压强此时与绝对温度成正比，因此加热后压强升高。"
+    ]
+  },
+  {
+    "id": "fq-auto-1c9821496dba18212ee8b3ac5be28d8b",
+    "source_sha256": "211ced628afd33d2dbb6e6a85d2bb9b4de4fd5e02d0301c87bdd7bbba68d0693",
+    "question": [
+      "Which six-letter word has exactly two vowels and identical third and fourth letters?",
+      "哪个六字母英文单词恰好有两个元音，且第 3、4 个字母相同？",
+      [
+        "planet|planet",
+        "garden|garden",
+        "rabbit|rabbit",
+        "silver|silver"
+      ],
+      2
+    ],
+    "explanation": [
+      "Check positions 3 and 4 first. Only rabbit has a matching pair there, bb. Its two vowels are a and i.",
+      "先看第 3、4 个字母。只有 rabbit 的中间是相同的两个字母 bb。再核对元音，恰好是 a 和 i。"
+    ]
+  },
+  {
+    "id": "fq-auto-2210203f9716911cf085298203ab5a7c",
+    "source_sha256": "8458a0321a5027c145fa99c69babb37a199a850c3e7b530de8f6c7b86283c66a",
+    "question": [
+      "Rule: change every symbol at once. ▲ becomes ●, ● becomes ■, and ■ becomes ▲. What is the new row for ▲ ● ■ ●?",
+      "规则：所有符号同时变化。▲ 变成 ●，● 变成 ■，■ 变成 ▲。▲ ● ■ ● 变成哪一排？",
+      [
+        "▲ ■ ● ■|▲ ■ ● ■",
+        "● ■ ▲ ■|● ■ ▲ ■",
+        "■ ● ▲ ●|■ ● ▲ ●",
+        "● ▲ ■ ●|● ▲ ■ ●"
+      ],
+      1
+    ],
+    "explanation": [
+      "Positions two and four start with the same symbol, so they must match at the end. Both become ■. Apply the rule to ▲ and ■ once each to get ● ■ ▲ ■.",
+      "第 2、4 位原来都是 ●，变换后也必须相同，都是 ■。第 1、3 位各替换一次，整行就变为 ● ■ ▲ ■。"
+    ]
+  },
+  {
+    "id": "fq-auto-232049990e0080de9bc0363b21ca61be",
+    "source_sha256": "b259df1cf690da455f32ca47da1bd13c1022ef0f902ebe31ebf3c16db0897b12",
+    "question": [
+      "The symbols move in a fixed cycle: ▲ → ▶ → ▼ → ◀ → ▲. What comes next after ▲ ▶ ▼ ◀ ?",
+      "符号按固定循环变化：▲ → ▶ → ▼ → ◀ → ▲。在 ▲ ▶ ▼ ◀ 之后，下一个是什么？",
+      [
+        "▲|▲",
+        "▶|▶",
+        "▼|▼",
+        "◀|◀"
+      ],
+      0
+    ],
+    "explanation": [
+      "Track the direction of the tip. Each step turns it a quarter turn clockwise. One more turn takes ◀ back to ▲.",
+      "只看尖端朝向。每一步顺时针转四分之一圈，◀ 再转一次就回到 ▲。"
+    ]
+  },
+  {
+    "id": "fq-auto-24dd8f7ce1731e328371c695263fdce8",
+    "source_sha256": "679eb5b363d9f1c10f95edab71eb3649ef8acb4811a452563385189e8659fffd",
+    "question": [
+      "Rule: each next symbol moves one step forward in the cycle ○ → △ → □ → ○. The grid is ○ △ □ on the first row and △ □ ? on the second. What goes in ?",
+      "规则：每个符号都按 ○ → △ → □ → ○ 的顺序前进一格。方阵第一行是 ○ △ □，第二行是 △ □ ?。? 里是什么？",
+      [
+        "○|○",
+        "△|△",
+        "□|□",
+        "◇|◇"
+      ],
+      0
+    ],
+    "explanation": [
+      "Compare symbols in the same column. The top □ advances one step around the cycle and wraps to ○.",
+      "按列对照。第一行最右边是 □，沿循环走一步回到 ○，这就是第二行的缺口。"
+    ]
+  },
+  {
+    "id": "fq-auto-27925b82b1c79baec517734877c670df",
+    "source_sha256": "f62cea995ea082845bc3f07bfe1b289de2d29cb7d6998b39bf71fbdecb48318b",
+    "question": [
+      "Keep only letters in positions 1, 3, and 5. Which option becomes pet?",
+      "只保留第 1、第 3、第 5 个字母。下面哪个选项会变成 pet？",
+      [
+        "planet|planet",
+        "plenty|plenty",
+        "pirate|pirate",
+        "plague|plague"
+      ],
+      1
+    ],
+    "explanation": [
+      "Cross out the even positions. In plenty this leaves p, e and t. The other three choices give pae, prt and pau.",
+      "划去偶数位置。plenty 留下第 1、3、5 位的 p、e、t。其他三个选项分别得到 pae、prt 和 pau。"
+    ]
+  },
+  {
+    "id": "fq-auto-28d7cba86613f310ed81e2da6bed6952",
+    "source_sha256": "f8ea508c23fbd1c30eda06df6fbf88cdffde87135d68abbf463f4d62db10ff51",
+    "question": [
+      "Rule: turn every arrow 90 degrees clockwise. What is the new row for ↑ → ↓ ←?",
+      "规则：每个箭头都顺时针转 90 度。↑ → ↓ ← 变成哪一排？",
+      [
+        "→ ↓ ← ↑|→ ↓ ← ↑",
+        "↓ ← ↑ →|↓ ← ↑ →",
+        "← ↑ → ↓|← ↑ → ↓",
+        "↑ → ↓ ←|↑ → ↓ ←"
+      ],
+      0
+    ],
+    "explanation": [
+      "Rotate each arrow in place. Keep the four positions fixed as ↑ becomes →, → becomes ↓, ↓ becomes ← and ← becomes ↑.",
+      "位置保持不变，只旋转每个箭头。上转向右，右转向下，下转向左，左转向上，得到 → ↓ ← ↑。"
+    ]
+  },
+  {
+    "id": "fq-auto-348d176d34e095176bb59394713ceb8b",
+    "source_sha256": "12f79f6d1388aa30e7366f2f567e853998911a3d3af22e03d4c5cc642bed53ea",
+    "question": [
+      "A fixed amount of ideal gas occupies 2 L at 1 atm. It is compressed to 1.5 L at constant temperature. What is the new pressure, rounded to two decimal places?",
+      "一定量的理想气体在 1 atm 时占 2 L。保持温度不变，压缩至 1.5 L。新压强约为多少？结果保留两位小数。",
+      [
+        "1 atm|1 atm",
+        "1.33 atm|1.33 atm",
+        "1.5 atm|1.5 atm",
+        "2 atm|2 atm"
+      ],
+      1
+    ],
+    "explanation": [
+      "For a fixed amount of ideal gas at fixed temperature, pressure × volume stays constant. Divide 1 × 2 by 1.5 to obtain about 1.33 atm.",
+      "一定量的理想气体温度不变时，压强和体积的乘积固定。用 1 × 2 ÷ 1.5 得到约 1.33 atm。体积缩小，压强应增大。"
+    ]
+  },
+  {
+    "id": "fq-auto-3d4e4337e27b2fe0959af8a5e99927f3",
+    "source_sha256": "1d8c1617a406e61eedc6e00a6f35a16fb793e2e4ea241168cc1f08c73d31b88b",
+    "question": [
+      "A bag has only 3-cent and 5-cent tokens. There are 11 tokens worth 43 cents in all. How many 5-cent tokens are there?",
+      "一个袋子里只有 3 分和 5 分代币。总共有 11 个代币，合计 43 分。5 分代币有几个？",
+      [
+        "3|3",
+        "4|4",
+        "5|5",
+        "6|6"
+      ],
+      2
+    ],
+    "explanation": [
+      "Treat all 11 tokens as worth 3 points for a baseline of 33. Each 5-point token adds 2 points. The extra 43 − 33 = 10 points require 10 ÷ 2 = 5 such tokens.",
+      "先把 11 枚都当成 3 分代币，合计 33 分。每换成一枚 5 分代币，多出 2 分。实际多了 43 − 33 = 10 分，所以有 10 ÷ 2 = 5 枚 5 分代币。"
+    ]
+  },
+  {
+    "id": "fq-auto-3e7968a88d0596db7abbf4bdaa5c6da7",
+    "source_sha256": "2ba856fd3886334e64cb74fecf129bb5deab3731041a1561ea043282bbb592f6",
+    "question": [
+      "Find the number from 1 to 30 that leaves remainder 1 when divided by 4 and remainder 3 when divided by 5. Which option is correct?",
+      "找出 1 到 30 之间的整数：它除以 4 余 1，除以 5 余 3。哪一个选项正确？",
+      [
+        "9|9",
+        "13|13",
+        "18|18",
+        "23|23"
+      ],
+      1
+    ],
+    "explanation": [
+      "List numbers that leave 3 when divided by 5. They are 3, 8, 13, 18, 23 and 28. Only 13 leaves 1 when divided by 4.",
+      "先列出除以 5 余 3 的数，得到 3、8、13、18、23、28。再验除以 4 的余数，只有 13 余 1。"
+    ]
+  },
+  {
+    "id": "fq-auto-3f037f85a3e649c9a432212fa71036b3",
+    "source_sha256": "0ae17a8782c508bbcce5f6548ce6bf959e1b81523b91e03dc42769e8a1fd68af",
+    "question": [
+      "Two boxes hold 19 pens in total. Box A has 3 more pens than box B. If 2 pens move from A to B, then B has 1 more than A. How many pens are in A at first?",
+      "两个盒子一共装着 19 支笔。A 盒比 B 盒多 3 支。如果从 A 往 B 移 2 支，那么 B 会比 A 多 1 支。最初 A 盒有多少支？",
+      [
+        "8|8",
+        "10|10",
+        "11|11",
+        "6|6"
+      ],
+      2
+    ],
+    "explanation": [
+      "Set aside the three extra pens in A. The remaining 16 split evenly into two groups of eight. Return the three extra pens to get 11 in A. Moving two gives 9 and 10 as required.",
+      "先拿走 A 多出的 3 支，剩下 16 支平分，每盒 8 支。把 3 支放回 A 就是 11 支。再移 2 支后两盒分别有 9 和 10 支，符合条件。"
+    ]
+  },
+  {
+    "id": "fq-auto-4134dbb06988c8fbb6c77fdfb3009e5a",
+    "source_sha256": "144df343661892e3a0c55b858902b905958daf10e1b2c0dd925e887ea05e0e67",
+    "question": [
+      "Remove the first and last letters. Which choice leaves BAT?",
+      "删掉首尾两个字母后，哪个选项会留下 BAT？",
+      [
+        "CABT|CABT",
+        "XBATY|XBATY",
+        "BAXT|BAXT",
+        "BATS|BATS"
+      ],
+      1
+    ],
+    "explanation": [
+      "Removing two letters to leave three requires a five-letter input. XBATY is the only five-letter choice, and removing X and Y confirms BAT.",
+      "删去两个字母后剩 3 个，原串必须有 5 个字母。只有 XBATY 长度符合，去掉首尾的 X 和 Y 后正好是 BAT。"
+    ]
+  },
+  {
+    "id": "fq-auto-4af7f08bda0d302e30d5b47623fa6fcc",
+    "source_sha256": "ab84cee936f1097833009a069b2ee33a45a35f7aef34121de9efb3c430e50422",
+    "question": [
+      "Each step replaces all symbols at once using the cycle ▲ → ● → ■ → ▲. Starting with ■ ▲ ● ■, what do you see after two steps?",
+      "每一步都将所有符号按 ▲ → ● → ■ → ▲ 同时替换一次。从 ■ ▲ ● ■ 开始，走两步后是哪一行？",
+      [
+        "● ■ ▲ ●|● ■ ▲ ●",
+        "■ ▲ ● ■|■ ▲ ● ■",
+        "▲ ● ■ ▲|▲ ● ■ ▲",
+        "● ▲ ■ ●|● ▲ ■ ●"
+      ],
+      0
+    ],
+    "explanation": [
+      "Two steps move ▲ to ■, ● to ▲ and ■ to ●. Apply that combined rule once to the original row to get ● ■ ▲ ●.",
+      "把两次变化合起来看。▲ 经过两步变成 ■，● 变成 ▲，■ 变成 ●。将这条合并规则套用到原行，得到 ● ■ ▲ ●。"
+    ]
+  },
+  {
+    "id": "fq-auto-5182296dcbdcf13cbfa4b63079480873",
+    "source_sha256": "a56080a9123a5b21263f5dafe03ce66d7083ce4b5bdf55f3aaa3e06493c8dd54",
+    "question": [
+      "The star swaps places with the symbol immediately to its right. The first two frames are ★○△ and ○★△. What is the third frame?",
+      "星号每次与右边相邻的符号交换。前两幅依次为 ★○△、○★△，第三幅是什么？",
+      [
+        "○△★|○△★",
+        "★○△|★○△",
+        "○★△|○★△",
+        "△○★|△○★"
+      ],
+      0
+    ],
+    "explanation": [
+      "The star moves one space right by swapping with its neighbour. In ○★△ the neighbour is △. Swapping them gives ○△★.",
+      "星号每次和右边相邻的符号交换。第二幅 ○★△ 中，星号右边是 △，交换后就是 ○△★。"
+    ]
+  },
+  {
+    "id": "fq-auto-526d5c145b9e5c91d521d4f16e1f9429",
+    "source_sha256": "d9bd010cc7ce5b8ddc956ba1fc6faf62a8c9e7669c10b18a29c54c73bb083346",
+    "question": [
+      "Replace each vowel in mule with the next one in the cycle a → e → i → o → u → a. Keep the consonants. What do you get?",
+      "将 mule 中的每个元音按 a → e → i → o → u → a 换成下一个，辅音保持不变。结果是什么？",
+      [
+        "mali|mali",
+        "mile|mile",
+        "mule|mule",
+        "male|male"
+      ],
+      0
+    ],
+    "explanation": [
+      "Only the vowels change. In mule, u wraps to a and e moves to i. Leave m and l in place to obtain mali.",
+      "只换元音。mule 中的 u 循环回 a，e 变成 i，保留 m 和 l，得到 mali。"
+    ]
+  },
+  {
+    "id": "fq-auto-5bac15252f3a40fec5449614b3b80cab",
+    "source_sha256": "27f2fcb69ddd5bbaa05cd517decfc43e2116b52fc7807665c4683eae42d45b87",
+    "question": [
+      "A shop sells packs and singles. 4 packs and 3 singles cost 31 credits, and 2 packs and 9 singles cost 23 credits. What is the cost of 3 packs and 5 singles?",
+      "一家商店卖整包和单件。4 包加 3 件共 31 点数，2 包加 9 件共 23 点数。那 3 包加 5 件要多少点数？",
+      [
+        "24 credits|24 点",
+        "26 credits|26 点",
+        "28 credits|28 点",
+        "30 credits|30 点"
+      ],
+      1
+    ],
+    "explanation": [
+      "Double the second purchase. Four packs and 18 singles cost 46 credits. Compare that with four packs and three singles for 31. The extra 15 singles cost 15, so each costs 1 and a pack costs 7. Now 3 × 7 + 5 = 26.",
+      "第二笔购买量翻倍，4 包加 18 件共 46 点。和 4 包加 3 件的 31 点相比，多了 15 件，多付 15 点，单件就是 1 点。每包为 (31 − 3) ÷ 4 = 7 点。所求为 3 × 7 + 5 = 26 点。"
+    ]
+  },
+  {
+    "id": "fq-auto-5e13be5bbb2d01bddbabb70e35605318",
+    "source_sha256": "b780cf2649578f0782dd6043e07b872cb2e3651a084dfe8584d774f64cc4356f",
+    "question": [
+      "Three liquids each have a mass of 100 g and start at 20 °C. Each absorbs 500 J without changing phase. Their specific heats are 2, 4 and 5 J/(g·°C). Which ends up hottest?",
+      "三杯液体各重 100 克，初温均为 20 ℃，各吸收 500 焦耳热量且不发生相变。它们的比热容分别为 2、4、5 焦耳/(克·℃)。最后哪杯温度最高？",
+      [
+        "The liquid with specific heat 2|比热容为 2 的液体",
+        "The liquid with specific heat 4|比热容为 4 的液体",
+        "The liquid with specific heat 5|比热容为 5 的液体",
+        "All finish at the same temperature|三杯温度相同"
+      ],
+      0
+    ],
+    "explanation": [
+      "Divide the same heat input by mass × specific heat. The rises are 2.5, 1.25 and 1 °C. The liquid with the smallest specific heat ends at 22.5 °C.",
+      "用吸收的热量除以质量与比热容的乘积，三杯分别升温 2.5、1.25 和 1 ℃。初温相同，比热容最小的那杯最终达到 22.5 ℃，温度最高。"
+    ]
+  },
+  {
+    "id": "fq-auto-65a41c51dd0828ce50fa54694f8e0c51",
+    "source_sha256": "c6531b77566367713f5f7666c1664215e065f961f7b18ac30c53b82fe9ac194c",
+    "question": [
+      "In ORANGE, swap letters 2 and 5. Then remove the first and last letters. What remains?",
+      "把 ORANGE 的第 2 和第 5 个字母交换，再删去首尾字母。剩下什么？",
+      [
+        "GARN|GARN",
+        "GNAR|GNAR",
+        "GANR|GANR",
+        "GANE|GANE"
+      ],
+      2
+    ],
+    "explanation": [
+      "Write the letters with their positions. The second letter R and fifth letter G swap to give OGANRE. Removing the outer O and E leaves GANR.",
+      "先标位置。ORANGE 的第 2 个字母 R 与第 5 个字母 G 交换，得到 OGANRE。删掉两端的 O 和 E，留下 GANR。"
+    ]
+  },
+  {
+    "id": "fq-auto-6cfdbd9bb19471facd8d4e3c9f605cf1",
+    "source_sha256": "55f9da873b5d34b6f81459520bd20942c0c856741dfa7370c8d08884785f0aa3",
+    "question": [
+      "An ideal gas occupies 3 L at 200 K. Heat it to 300 K at constant pressure without losing gas. Then compress it to half its new volume. What is the final volume?",
+      "一定量的理想气体在 200 K 时占 3 L。先保持压强不变，加热至 300 K。再将气体压缩至加热后体积的一半。最终体积是多少？",
+      [
+        "1.5 L|1.5 L",
+        "3 L|3 L",
+        "4.5 L|4.5 L",
+        "2.25 L|2.25 L"
+      ],
+      3
+    ],
+    "explanation": [
+      "Heating at constant pressure multiplies the volume by 300 ÷ 200. The gas now occupies 4.5 L. Half of that volume is 2.25 L.",
+      "第一步保持压强不变，体积按绝对温度的比例变化，得到 3 × 300 ÷ 200 = 4.5 L。第二步将这个新体积减半，得到 2.25 L。"
+    ]
+  },
+  {
+    "id": "fq-auto-77607c0bfd9892ece19f3585702e997d",
+    "source_sha256": "149694ca1e58440be79943b3f8280f9da83ace6d2ca10b984c8f3066bcd0948a",
+    "question": [
+      "A code replaces every vowel with the next one in a → e → i → o → u → a. Consonants stay fixed. Apply the code twice to mola. What is the result?",
+      "每轮将所有元音按 a → e → i → o → u → a 换成下一个，辅音不变。对 mola 连续执行两轮，结果是什么？",
+      [
+        "mali|mali",
+        "mule|mule",
+        "moli|moli",
+        "male|male"
+      ],
+      0
+    ],
+    "explanation": [
+      "Work forward from each vowel. Applying the cycle twice moves o through u to a and a through e to i. The consonants m and l stay put, so mola becomes mali.",
+      "先算元音连走两步的结果。o 经 u 到 a，a 经 e 到 i。辅音 m 和 l 不动，所以 mola 变成 mali。"
+    ]
+  },
+  {
+    "id": "fq-auto-7a4b6868ad0660e75857d5de422e00b0",
+    "source_sha256": "601502cfae57d931cee3e29c5ff08349647f050d3ed163d186d133d3df7d779f",
+    "question": [
+      "Replace each letter of bead with the next letter of the alphabet, then reverse the result. Which string do you get?",
+      "把 bead 的每个字母换成字母表里的下一个字母，再将结果倒序。会得到什么？",
+      [
+        "ebfd|ebfd",
+        "efbc|efbc",
+        "ebfc|ebfc",
+        "cbef|cbef"
+      ],
+      2
+    ],
+    "explanation": [
+      "Advance each letter of bead by one to get cfbe. The second operation reverses that entire string, producing ebfc.",
+      "把 bead 中每个字母换成字母表里的下一个，得到 cfbe。再把整个结果倒过来，得到 ebfc。"
+    ]
+  },
+  {
+    "id": "fq-auto-7a611efaf8c4802cfa2b25466dba3a2e",
+    "source_sha256": "2ef0f8ca9c9d35217718925041e522373430e88c294043a1d6b089e9c1e1a529",
+    "question": [
+      "Move the first letter of each choice to the end. Which one becomes bark?",
+      "把每个选项的首字母移到末尾。哪个选项会变成 bark？",
+      [
+        "kbar|kbar",
+        "rbak|rbak",
+        "akbr|akbr",
+        "brka|brka"
+      ],
+      0
+    ],
+    "explanation": [
+      "Undo the move by returning the last letter of bark to the front. That gives kbar. Moving k to the end checks the result.",
+      "反过来操作，把 bark 的末字母 k 放回开头，就得到 kbar。将 k 移到末尾可以验算。"
+    ]
+  },
+  {
+    "id": "fq-auto-7b5a18955abf917d93d3d29897fd9e4a",
+    "source_sha256": "9726b960d29908dbf3aeec655f0fd8a91d85a7e844f0bad4125dd5bfd62d5206",
+    "question": [
+      "Two identical steel blocks are held fully submerged at different depths in still water of uniform density. Neither touches the bottom. How do the buoyant forces compare?",
+      "两个完全相同的钢块悬在密度均匀的静水中，都完全浸没且不接触池底，其中一个更深。两者所受的浮力有什么关系？",
+      [
+        "Greater on the deeper block|较深的钢块所受浮力更大",
+        "Equal on both blocks|两块所受浮力相同",
+        "Greater on the shallower block|较浅的钢块所受浮力更大",
+        "Zero on both blocks|两块所受浮力均为零"
+      ],
+      1
+    ],
+    "explanation": [
+      "Buoyant force is the weight of the displaced water. Equal fully submerged blocks displace equal volumes. With uniform water density, those volumes weigh the same.",
+      "浮力等于排开水的重力。两块钢块体积相同且都完全浸没，排开的水体积相同。水的密度一致，所以它们所受的浮力相同。"
+    ]
+  },
+  {
+    "id": "fq-auto-7c449c1b57fd20be859985b507f8b75b",
+    "source_sha256": "799ac2e012aefb0bae7dc07dc285db87a70fdbb55cb9db8b509e58b09735618d",
+    "question": [
+      "A jar has only pennies and nickels. There are 17 coins worth 49 cents total. How many nickels are there?",
+      "一个罐子里只有一分硬币和五分硬币。共有17枚，合计49美分。五分硬币有多少枚？",
+      [
+        "6 nickels|6 枚五分硬币",
+        "7 nickels|7 枚五分硬币",
+        "8 nickels|8 枚五分硬币",
+        "9 nickels|9 枚五分硬币"
+      ],
+      2
+    ],
+    "explanation": [
+      "Imagine all 17 coins are pennies. That gives 17 cents. Replacing one with a nickel adds 4 cents. The extra 49 − 17 = 32 cents take 32 ÷ 4 = 8 nickels.",
+      "把 17 枚都当成一美分硬币，合计 17 美分。每换成一枚五美分硬币，多出 4 美分。还差 49 − 17 = 32 美分，所以要换 32 ÷ 4 = 8 枚。"
+    ]
+  },
+  {
+    "id": "fq-auto-80404bb8052518c856375cd57180c65f",
+    "source_sha256": "fa09d4dfaecf1ebfb84f1b3a07de6caaf34d6865af9415a90ea28cc4eb0349bf",
+    "question": [
+      "Replace every letter of DART with the next one in the alphabet. Then reverse the order. What do you get?",
+      "把 DART 的每个字母换成字母表中的下一个字母，再把结果倒序。会得到什么？",
+      [
+        "UBSE|UBSE",
+        "EBSU|EBSU",
+        "SUBE|SUBE",
+        "USBE|USBE"
+      ],
+      3
+    ],
+    "explanation": [
+      "Advance D, A, R and T to E, B, S and U. Then read EBSU from right to left to obtain USBE.",
+      "D、A、R、T 分别换成 E、B、S、U。再把 EBSU 从右往左读，得到 USBE。"
+    ]
+  },
+  {
+    "id": "fq-auto-8c699ebc16e14a1b9759ac6c80a92e4d",
+    "source_sha256": "2fce4009f8f0d9fb91cdc36602ff83d9be2b6b9c878a42d42fac9627f96dd9ad",
+    "question": [
+      "A two-digit number has digit sum 9. Reversing the digits makes it 27 larger. What is the number?",
+      "一个两位数的各位数字和是 9。把数字倒过来后，得到的数比原数大 27。这个数是多少？",
+      [
+        "45|45",
+        "36|36",
+        "27|27",
+        "54|54"
+      ],
+      1
+    ],
+    "explanation": [
+      "Swapping the two digits changes the number by nine times their difference. The units digit is 27 ÷ 9 = 3 larger. With sum 9 the digits are 3 and 6. Check that 63 − 36 = 27.",
+      "交换十位和个位后，数值变化量等于两位数字之差的 9 倍。因此个位比十位大 27 ÷ 9 = 3。两位数字之和为 9，得到十位 3、个位 6。验算 63 − 36 = 27。"
+    ]
+  },
+  {
+    "id": "fq-auto-8cd26034352964369c9fab2dc634b5a3",
+    "source_sha256": "8607b0a711daf8174814d26c4e484565157a59fe3571291219d0622b591db452",
+    "question": [
+      "A rectangle has whole-number side lengths. Its perimeter is 26 and its area is 42. What are the side lengths?",
+      "一个长方形的边长都是整数。它的周长是 26，面积是 42。它的边长是多少？",
+      [
+        "5 and 8|5 和 8",
+        "6 and 7|6 和 7",
+        "4 and 9|4 和 9",
+        "3 and 10|3 和 10"
+      ],
+      1
+    ],
+    "explanation": [
+      "The two sides sum to half the perimeter, or 13. Factor pairs of 42 are 1 and 42, 2 and 21, 3 and 14, and 6 and 7. Only 6 and 7 add to 13.",
+      "两条相邻边之和是周长的一半，即 13。42 的正整数因数对有 1 和 42、2 和 21、3 和 14、6 和 7。只有 6 加 7 等于 13。"
+    ]
+  },
+  {
+    "id": "fq-auto-a183a41927480e798975aa7ce85ad1d0",
+    "source_sha256": "12197105823aafa9d212effade8c7bebdfee2830b1a20f6a17d3be39eac3e432",
+    "question": [
+      "Apply this rule to the symbol: each step toggles filled and empty, then rotates 90° clockwise. Starting from ●↑, what appears after 3 steps?",
+      "把这个规则作用到符号上：每一步先在实心和空心之间切换，再顺时针旋转 90 度。从 ●↑ 开始，3 步后会出现什么？",
+      [
+        "○→|○→",
+        "○←|○←",
+        "●←|●←",
+        "●↓|●↓"
+      ],
+      1
+    ],
+    "explanation": [
+      "Track the circle and arrow separately. Three toggles change the filled circle to an empty one. Three clockwise quarter turns take the arrow from up to left. Combine them to get ○←.",
+      "分开追踪圆和箭头。圆切换三次，由实心变成空心。箭头顺时针转三次直角，由朝上变成朝左。合起来就是 ○←。"
+    ]
+  },
+  {
+    "id": "fq-auto-a2017275c8dd7202d40c0b157926ea9d",
+    "source_sha256": "8f51d9d63c5b262156531ef96f76b44002602ce38d88f9c7ad2f08ddbb838153",
+    "question": [
+      "Four blocks have these masses and volumes: A 40 g in 50 mL, B 90 g in 100 mL, C 110 g in 120 mL, D 130 g in 100 mL. In water, which one sinks?",
+      "四个小块的质量和体积分别是：A 40 g/50 mL，B 90 g/100 mL，C 110 g/120 mL，D 130 g/100 mL。在水中，哪一个会下沉？",
+      [
+        "A|A",
+        "B|B",
+        "C|C",
+        "D|D"
+      ],
+      3
+    ],
+    "explanation": [
+      "Compare each mass in grams with its volume in mL. Only D has more grams than mL, so its density of 130 ÷ 100 = 1.3 g/mL exceeds that of water.",
+      "水的密度按 1 克/毫升计算。只要比较克数和毫升数就能判断。只有 D 的克数大于毫升数，密度为 130 ÷ 100 = 1.3 克/毫升，因此会下沉。"
+    ]
+  },
+  {
+    "id": "fq-auto-a6b33acca2d9849684f6bd63dcedc574",
+    "source_sha256": "354573527ecc062b0641940fdc59b401c7c8c5215c2a5b98a7a8df59041085a4",
+    "question": [
+      "Read each five-letter string in the order 1, 3, 4, 5, 2. Which one becomes CRANE?",
+      "把每组字母按第 1、3、4、5、2 位的顺序重排。哪组会变成 CRANE？",
+      [
+        "CERAN|CERAN",
+        "CEARN|CEARN",
+        "CARNE|CARNE",
+        "CENAR|CENAR"
+      ],
+      0
+    ],
+    "explanation": [
+      "The rule moves the second letter to the end. Reverse that move on CRANE. Put the final E back in position 2 to get CERAN. Reading positions 1, 3, 4, 5, 2 confirms CRANE.",
+      "这个规则等于把第 2 个字母移到末尾。逆推时，把 CRANE 最后的 E 放回第 2 位，得到 CERAN。按 1、3、4、5、2 的顺序读一遍，就能验证结果。"
+    ]
+  },
+  {
+    "id": "fq-auto-a76c862bb2203812149cc2a6549724c4",
+    "source_sha256": "f3ca3249224c26d46bf403f2300205ce7bd9a25db42097fc2ef7b135a88a905f",
+    "question": [
+      "Reverse MARCH. Then replace each letter with the previous letter in the alphabet, wrapping A back to Z. What is the result?",
+      "先将 MARCH 倒序，再把每个字母换成字母表中的上一个字母，A 的上一个按 Z 计算。结果是什么？",
+      [
+        "GBQZL|GBQZL",
+        "GBRZL|GBRZL",
+        "FBQZL|FBQZL",
+        "GBQYL|GBQYL"
+      ],
+      0
+    ],
+    "explanation": [
+      "Reverse MARCH to get HCRAM. Moving back one letter gives H → G, C → B, R → Q, A → Z and M → L. Together they form GBQZL.",
+      "先把 MARCH 倒过来，得到 HCRAM。再逐个往前退一位，H 变 G、C 变 B、R 变 Q、A 回到 Z、M 变 L，合起来就是 GBQZL。"
+    ]
+  },
+  {
+    "id": "fq-auto-afdf363ac954c28489007df0827f0d2a",
+    "source_sha256": "fcc6eb18eb8d51f5443be7679df67479dc03d556833f4fc2a06c26cb6681a86b",
+    "question": [
+      "Reverse a string, then replace each letter with the next one in the alphabet. Which input gives DPEF?",
+      "先把字母串倒序，再将每个字母换成字母表中的下一个。哪个输入会变成 DPEF？",
+      [
+        "DECO|DECO",
+        "CDOE|CDOE",
+        "EDOC|EDOC",
+        "ODEC|ODEC"
+      ],
+      2
+    ],
+    "explanation": [
+      "Undo the last operation by moving each letter of DPEF back one position. This gives CODE. Reversing CODE yields EDOC.",
+      "先逆转最后一步，把 DPEF 每个字母换成字母表里的上一个，得到 CODE。再将 CODE 倒序，得到 EDOC。"
+    ]
+  },
+  {
+    "id": "fq-auto-bbfb136780246c7a0716e6f156c019e4",
+    "source_sha256": "f922913a011e4c42f4a222f2b4aaa58f11a6424d79293dc8a75829d3805db49d",
+    "question": [
+      "Charge equals current multiplied by time. A carries 2 A for 5 minutes and B carries 5 A for 2 minutes. How do the total charges compare?",
+      "电荷量等于电流乘时间。流过设备 A 的电流为 2 安培，持续 5 分钟。流过设备 B 的电流为 5 安培，持续 2 分钟。比较流过两者的总电荷量。",
+      [
+        "More through A|流过 A 的更多",
+        "More through B|流过 B 的更多",
+        "Equal charges|两者相同",
+        "Insufficient information|信息不足"
+      ],
+      2
+    ],
+    "explanation": [
+      "Convert minutes to seconds and multiply current by time. A passes 2 × 300 = 600 coulombs. B passes 5 × 120 = 600 coulombs. The higher current lasts for less time.",
+      "先把分钟换成秒，再用电流乘时间。流过 A 的电荷量为 2 × 300 = 600 库仑，流过 B 的为 5 × 120 = 600 库仑。B 的电流更大，但持续时间更短。"
+    ]
+  },
+  {
+    "id": "fq-auto-c41fda898eb77e2e7298c38f5438cbef",
+    "source_sha256": "3ee59c8af466f751948616b5adc00a110352c7da1a5331dfe02ef4d19a14a500",
+    "question": [
+      "A three-digit code uses 1, 2, and 3 once each. It is even and greater than 200. What is the code?",
+      "一个三位密码用 1、2、3 各一次。它是偶数，而且大于 200。密码是什么？",
+      [
+        "132|132",
+        "231|231",
+        "312|312",
+        "213|213"
+      ],
+      2
+    ],
+    "explanation": [
+      "The only even digit is 2, so it must go last. The hundreds digit must then be 3 to exceed 200. Put the remaining 1 in the middle to get 312.",
+      "先锁定个位。唯一的偶数是 2，必须放在最后。要大于 200，百位就只能是 3。剩下的 1 放在中间，得到 312。"
+    ]
+  },
+  {
+    "id": "fq-auto-c4806b2d5346f01677d29eea8b3ec61e",
+    "source_sha256": "fb10b1a602489afd145f66535b38b63f89122a248f46e6130fa4de6373088157",
+    "question": [
+      "Replace every letter with the next one in the alphabet, then reverse the result. Which string becomes BEE?",
+      "先把每个字母换成字母表里的下一个，再把结果倒序。哪组字母会变成 BEE？",
+      [
+        "DDA|DDA",
+        "DEA|DEA",
+        "EEA|EEA",
+        "DAB|DAB"
+      ],
+      0
+    ],
+    "explanation": [
+      "Read BEE backwards to get EEB. Undoing the one-letter advance turns both Es into Ds and B into A. This recovers DDA.",
+      "先把 BEE 倒过来得到 EEB。再把每个字母换成字母表中的上一个，两处 E 都变成 D，B 变成 A，原串就是 DDA。"
+    ]
+  },
+  {
+    "id": "fq-auto-c5b7ccc5930cb8b3579ff2c246f94157",
+    "source_sha256": "7ea583fe067d856f22e9f5e67ffa2d0cc7c1dc0f028fc4c3429e2abdaa42fd3d",
+    "question": [
+      "Sequence of cards: ○→▲, ▲→■, ■→○. The rule is that the right symbol of each card becomes the left symbol of the next, while the right symbol cycles circle, triangle, square. What is the next card?",
+      "卡片序列：○→▲，▲→■，■→○。规则是每张卡右边的符号会成为下一张卡左边的符号，同时右边符号按 圆、三角、方块 循环。下一张卡是什么？",
+      [
+        "○→▲|○→▲",
+        "▲→○|▲→○",
+        "■→▲|■→▲",
+        "○→■|○→■"
+      ],
+      0
+    ],
+    "explanation": [
+      "The last card ends with ○, so the new card starts with ○. The cycle makes ▲ follow ○ on the right. Both conditions give ○→▲.",
+      "最后一张卡的右端是 ○，所以下一张卡的左端必须是 ○。右端的符号按循环从 ○ 变成 ▲，两条线索合起来得到 ○→▲。"
+    ]
+  },
+  {
+    "id": "fq-auto-c9f0cbaae6cb7d67979073ae67f11874",
+    "source_sha256": "39d7fa0aabafad3e3700af849a12b24779dd2d7dc77b3048c4f32c553604cc53",
+    "question": [
+      "A rectangular garden has perimeter 44 m. Its length is 4 m more than twice its width. What is its area?",
+      "一个长方形花园的周长是 44 米，长比宽的 2 倍多 4 米。它的面积是多少？",
+      [
+        "84 m2|84 平方米",
+        "90 m2|90 平方米",
+        "102 m2|102 平方米",
+        "96 m2|96 平方米"
+      ],
+      3
+    ],
+    "explanation": [
+      "Half the perimeter is 22 m, the sum of length and width. Subtract the extra 4 m and the remaining 18 m equals three widths. The width is 6 m and the length is 16 m. The area is 16 × 6 = 96 m².",
+      "周长的一半是 22 米，等于长与宽的和。减去多出的 4 米，剩下 18 米正好是 3 个宽。宽为 6 米，长为 16 米，所以面积为 16 × 6 = 96 平方米。"
+    ]
+  },
+  {
+    "id": "fq-auto-cdd18ba2110c97af9bcb2390d761fa7d",
+    "source_sha256": "f424b6ff3aedc7b4a858c5578ca2db31cd8bac220e92558b0a567d2ed05d50f3",
+    "question": [
+      "A two-digit number is a multiple of 9. Its digits differ by 5, and the tens digit is larger. What number is it?",
+      "一个两位数是 9 的倍数。它的两位数字相差 5，且十位更大。这个数是多少？",
+      [
+        "72|72",
+        "63|63",
+        "50|50",
+        "81|81"
+      ],
+      0
+    ],
+    "explanation": [
+      "A two-digit multiple of 9 has digit sum 9 or 18. Only 99 has sum 18, and its digits are equal. With sum 9 and difference 5, the larger digit is (9 + 5) ÷ 2 = 7. The units digit is 2, giving 72.",
+      "两位数是 9 的倍数，数字和只能是 9 或 18。和为 18 的只有 99，两位数字相同，排除。和为 9、差为 5，较大数是 (9 + 5) ÷ 2 = 7。十位较大，个位为 2，得到 72。"
+    ]
+  },
+  {
+    "id": "fq-auto-e8a20c8a772e129b200847cb969c7abd",
+    "source_sha256": "c43780665050f84d3714041aef7c918bb0b5550c3d89506dfd1d4b62ba8392e5",
+    "question": [
+      "An arrow starts at ◀. It turns 90° clockwise on each step. Where does it point after 13 steps?",
+      "箭头最初指向 ◀，每步顺时针转 90°。走 13 步后指向哪里？",
+      [
+        "▲|▲",
+        "▶|▶",
+        "▼|▼",
+        "◀|◀"
+      ],
+      0
+    ],
+    "explanation": [
+      "Four quarter turns return the arrow to its starting direction. Divide 13 by 4. The remainder is 1, so the arrow finishes one clockwise turn from ◀, pointing up.",
+      "每转 4 次就回到原方向。13 除以 4 余 1，所以只要把 ◀ 顺时针转一次直角，结果是 ▲。"
+    ]
+  },
+  {
+    "id": "fq-auto-e907dace28c4655b0e8d94e54674bcf5",
+    "source_sha256": "a5bb7f6b2c485df273bd057e8d8ac4f44010dbca771d4728c5ec1ed3bae11f03",
+    "question": [
+      "A fixed amount of ideal gas occupies 4 L at 100 kPa and 300 K. What volume does it occupy at 200 kPa and 450 K?",
+      "一定量的理想气体在 100 kPa、300 K 时占 4 L。若变到 200 kPa、450 K，最终体积是多少？",
+      [
+        "2 L|2 L",
+        "4 L|4 L",
+        "3 L|3 L",
+        "6 L|6 L"
+      ],
+      2
+    ],
+    "explanation": [
+      "Separate the effects. Doubling pressure halves the volume at constant temperature. Increasing the absolute temperature by a factor of 1.5 then gives 4 × 0.5 × 1.5 = 3 L.",
+      "分别处理两个因素。压强加倍，体积先变为一半。绝对温度再变为原来的 1.5 倍，体积随之放大 1.5 倍。最终为 4 × 0.5 × 1.5 = 3 L。"
+    ]
+  },
+  {
+    "id": "fq-auto-e960a8f6a06ce3c2f646d3804a7ca373",
+    "source_sha256": "793fe17f224430493300e95c1b7d2fe4758a1033e0780306ffb0f3b6c0ac3162",
+    "question": [
+      "At each step, the circle advances in the cycle ○, ◔, ●, ○ and the arrow turns 90° clockwise. Start at ○↑. What do you see after three steps?",
+      "每步让圆形沿 ○、◔、●、○ 的循环变化一次，同时让箭头顺时针转 90°。从 ○↑ 开始，走 3 步后会看到什么？",
+      [
+        "◔→|◔→",
+        "●←|●←",
+        "○→|○→",
+        "○←|○←"
+      ],
+      3
+    ],
+    "explanation": [
+      "The circle repeats every three steps, so it returns to ○. The arrow has a four-step cycle. Three clockwise quarter turns point it left. Together they give ○←.",
+      "圆形每 3 步一个周期，走 3 步后回到 ○。箭头每 4 步一个周期，由朝上顺时针转 3 个直角后朝左。合起来就是 ○←。"
+    ]
+  },
+  {
+    "id": "fq-auto-efcd3ea5de979de959cd6cd680c9313a",
+    "source_sha256": "7ad8c6b93af6f62d122295dde9d3b67884c1417a71e396ed05bde4b053f32f14",
+    "question": [
+      "Rows of arrows follow one rule: each step rotates every arrow 90 degrees clockwise. The first three rows are ↑ → ↓, then → ↓ ←, then ↓ ← ↑. What is the next row?",
+      "箭头按同一规则变化：每一步都让每个箭头顺时针旋转 90 度。前三行依次是 ↑ → ↓、→ ↓ ←、↓ ← ↑。下一行是什么？",
+      [
+        "↑ → ↓|↑ → ↓",
+        "→ ↓ ←|→ ↓ ←",
+        "← ↑ →|← ↑ →",
+        "↓ ← ↑|↓ ← ↑"
+      ],
+      2
+    ],
+    "explanation": [
+      "Use only the last row. Its arrows point down, left and up. Rotate each one a quarter turn clockwise, keeping its place, to obtain ← ↑ →.",
+      "只看最后一行。三个箭头依次朝下、朝左、朝上。每个箭头在原位顺时针转 90°，结果为 ← ↑ →。"
+    ]
+  },
+  {
+    "id": "fq-auto-f88d08d8aba50a50454cffbb662163b5",
+    "source_sha256": "1844bff7358a477e15059249575d062c1ed62183b89e38cd1eef808f7eac79c8",
+    "question": [
+      "A two-digit number has digits that add to 11. If its digits are reversed, the new number is 27 larger than the original. What is the number?",
+      "一个两位数的个位和十位数字之和是 11。把它的数字倒过来后，新数比原数大 27。这个数是多少？",
+      [
+        "36|36",
+        "47|47",
+        "58|58",
+        "69|69"
+      ],
+      1
+    ],
+    "explanation": [
+      "A reversal increases the number by nine times the difference between its units and tens digits. That difference is 27 ÷ 9 = 3. Their sum is 11, so they are 4 and 7. Check that 74 − 47 = 27.",
+      "交换两位数字后，增加量等于个位与十位之差的 9 倍。两位数字相差 27 ÷ 9 = 3，和为 11，因此十位为 4、个位为 7。验算 74 − 47 = 27。"
+    ]
+  },
+  {
+    "id": "fq-auto-ff416289dbc0fcc2b103e15daf602522",
+    "source_sha256": "221f1652f3370edbb54a5004db01a3b96dab70096eeee76988c533e8e847ccb3",
+    "question": [
+      "Three boxes weigh 23 kg in total. The second box weighs 2 kg more than the first, and the third weighs 4 kg more than the second. How much does the first box weigh?",
+      "三只箱子总共重 23 千克。第二只比第一只重 2 千克，第三只又比第二只重 4 千克。第一只箱子重多少千克？",
+      [
+        "4|4",
+        "5|5",
+        "6|6",
+        "7|7"
+      ],
+      1
+    ],
+    "explanation": [
+      "Relative to the first box, the other two weigh 2 kg and 6 kg more. Remove those extra 8 kg. The remaining 15 kg is three times the first weight, so the first box weighs 5 kg.",
+      "以第一箱为基准，第二箱多 2 千克，第三箱多 2 + 4 = 6 千克。从总重中减去多出的 8 千克，剩下的 15 千克就是第一箱的 3 倍。第一箱重 5 千克。"
+    ]
+  }
+]

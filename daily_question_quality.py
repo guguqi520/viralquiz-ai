@@ -127,7 +127,7 @@ def _pair(value: object, minimum_en: int, minimum_zh: int, maximum: int,
     return pair
 
 
-def _check_letter_option_preservation(row: dict) -> None:
+def _check_letter_option_preservation(row: dict, *, new_candidate: bool = False) -> None:
     """Keep literal ASCII option tokens aligned for explicit spelling tasks.
 
     This deliberately covers only recognisable letter rules with four single
@@ -138,8 +138,14 @@ def _check_letter_option_preservation(row: dict) -> None:
     full-width display characters; it does not equate different spellings.
     """
     question = " ".join(unicodedata.normalize("NFKC", text) for text in row["question"])
-    if _SEMANTIC_WORD_TASK.search(question) or not any(
-            rule.search(question) for rule in _LETTER_OPTION_RULES):
+    spelling_rule = any(rule.search(question) for rule in _LETTER_OPTION_RULES)
+    if new_candidate:
+        spelling_rule |= bool(re.search(
+            r"\b(?:[1-9]\d*[- ]letter (?:tokens?|words?|strings?)|"
+            r"\d+(?:st|nd|rd|th) letters?|letters? (?:in|at) positions?)\b"
+            r"|(?:字母|元音|辅音).{0,18}(?:重排|变换|移动|替换|倒序|交换|前移|后移)",
+            question, re.I))
+    if _SEMANTIC_WORD_TASK.search(question) or not spelling_rule:
         return
     tokens = []
     for option in row["options"]:
@@ -225,6 +231,40 @@ def validate_candidate(row: object, expected_tier: str | None = None) -> dict:
     if general_reasoning_issue(text_row):
         raise QualityError("unsupported_reasoning_genre")
     return result
+
+
+_QUANTITY = re.compile(r"([+-]?\d+(?:\.\d+)?)\s*([A-Za-z\u3400-\u9fff]+)?[?？]?")
+_COUNT_LABEL = re.compile(r"credits?|quarters?|points?|tokens?|coins?|积分|点数|枚|个|分", re.I)
+_ENGLISH_CLAUSE = re.compile(
+    r"\b(?:is|are|has|have|can|cannot|will|does|do|uses?|gets?|stays?|remains?|"
+    r"increases?|decreases?|moves?|weighs?)\b")
+_LITERAL_PHRASE = re.compile(
+    r"\bEnglish (?:sentences?|phrases?|clauses?|quotes?|strings?|tokens?|words?)\b"
+    r"|(?:保留|照抄|原样).{0,10}(?:英文|英语)|英文(?:原句|短语|词组|句子)", re.I)
+
+
+def validate_generated_candidate(row: object, expected_tier: str) -> dict:
+    """Check new generations before paid review, keeping historical evidence replayable."""
+    value = validate_candidate(row, expected_tier)
+    _check_letter_option_preservation(value, new_candidate=True)
+    copied_clauses = 0
+    for en, zh in value["options"]:
+        left, right = [unicodedata.normalize("NFKC", s).replace("−", "-") for s in (en, zh)]
+        a, b = _QUANTITY.fullmatch(left), _QUANTITY.fullmatch(right)
+        if a and b:
+            # Compare the same units or a bare number and a count label. A
+            # unit conversion such as 1 kg / 1000 克 needs bilingual review.
+            u, v = a[2] or "", b[2] or ""
+            if u == v or (not (u and v) and _COUNT_LABEL.fullmatch(u or v)):
+                if Decimal(a[1]) != Decimal(b[1]):
+                    raise QualityError("numeric_option_token_mismatch")
+        if (left == right and _ENGLISH_CLAUSE.search(left)
+                and len(_LATIN_RUN.findall(left)) >= 2):
+            copied_clauses += 1
+    if (copied_clauses >= 2 and all(en == zh for en, zh in value["options"])
+            and not _LITERAL_PHRASE.search(" ".join(value["question"]))):
+        raise QualityError("untranslated_option_sentences")
+    return value
 
 
 def _history_record(row: object) -> dict:
