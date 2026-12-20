@@ -131,6 +131,11 @@ def build(root: Path, destination: Path, commit: str, expected_version='3.6') ->
         raise ValueError('Build destination cannot replace the repository or its parent')
     if not re.fullmatch(r'[a-f0-9]{40}', commit):
         raise ValueError('A full source commit SHA is required')
+    # Production and Android package builds must fail closed on localized-name drift.
+    # Isolated legacy fixtures without the repository catalog remain supported.
+    if root == Path(__file__).resolve().parent or (root / "app-names.json").is_file():
+        import brand_names
+        brand_names.check(root)
     version = validate_public_files(root, expected_version)
     selected = sorted(p for p in root.iterdir() if p.is_file() and public_file(p))
     if any(p.is_symlink() or p.stat().st_nlink > 1 for p in selected):

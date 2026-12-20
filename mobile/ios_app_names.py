@@ -12,7 +12,7 @@ KEYS = ("CFBundleDisplayName", "CFBundleName")
 def catalog():
     names = json.loads((ROOT / "app-names.json").read_text(encoding="utf-8"))
     locales = json.loads((ROOT / "localization/ui-readiness.json").read_text())["supported"]
-    if (set(names) != set(locales) or names.get("en") != "ViralQuiz" or
+    if (set(names) != set(locales) or names.get("en") != json.loads((ROOT / "mobile/capacitor.config.json").read_text())["appName"] or
             any(not re.fullmatch(r"[a-z]{2}(-[A-Z]{2})?", code) or
                 not isinstance(name, str) or not name.strip() or not name.isprintable() or
                 re.search(r"\bAI\b", name, re.I) for code, name in names.items())):

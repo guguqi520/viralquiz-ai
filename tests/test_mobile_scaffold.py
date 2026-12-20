@@ -23,7 +23,7 @@ class MobileScaffoldTests(unittest.TestCase):
         self.assertTrue(package["private"])
         self.assertEqual(package["dependencies"]["@capacitor/core"],"9.1.1")
         self.assertEqual(config["webDir"],"www")
-        self.assertEqual(config["appName"],"ViralQuiz")
+        self.assertEqual(config["appName"],json.loads((ROOT/"app-names.json").read_text())["en"])
         self.assertFalse(module.STORE_RELEASE_READY)
 
     def test_native_billing_and_password_runtime_contracts(self):

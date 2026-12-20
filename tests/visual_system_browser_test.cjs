@@ -34,8 +34,8 @@ const secondary = {
 };
 // Run each locale on a phone and include a desktop pass. Sample secondary flows at each size.
 const cases = [
-  ['de',320,true], ['zh-CN',390,true], ['en',1280,true],
-  ['en',320], ['es',320], ['zh-TW',320], ['fr',320], ['pt-BR',390], ['id',390], ['ko',390], ['ja',390]
+  ...Object.keys(require('../app-names.json')).flatMap(locale => [[locale,320,true],[locale,390,false]]),
+  ['en',1280,true]
 ];
 
 const appNames = require('../app-names.json');
@@ -57,10 +57,11 @@ async function inspect({locale,required,expectedName}) {
   if (html.scrollWidth > html.clientWidth + 1) issues.push('document width ' + html.scrollWidth);
   if (expectedName) {
     if (window.VQLocale?.appName?.() !== expectedName) issues.push('app name mismatch');
-    if (/ViralQuiz AI/i.test(document.title)) issues.push('old title ' + document.title);
+    if (/ViralQuiz AI/i.test(document.title) || (/ViralQuiz/.test(document.title) && !document.title.includes(expectedName)) || document.title.split(expectedName).length > 2) issues.push('stale or repeated title ' + document.title);
     for (const el of document.querySelectorAll('.brand,.support-brand')) {
-      if (!el.textContent.includes(expectedName) || /\bAI\b/i.test(el.textContent))
+      if (!el.textContent.includes(expectedName) || /\bAI\b/i.test(el.textContent) || el.textContent.split(expectedName).length > 2)
         issues.push('brand ' + el.textContent.trim());
+      if (el.scrollWidth > el.clientWidth + 2) issues.push('brand content overflows');
     }
   }
   const selectors = [

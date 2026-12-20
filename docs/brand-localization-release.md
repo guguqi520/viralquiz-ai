@@ -1,0 +1,11 @@
+# Localized product-name release gate
+
+The authoritative name source is `app-names.json`. The seven existing Play names were read back from the live default listing; Traditional Chinese, Korean and Indonesian were added as new titles and submitted for separate Play review. A checked-in Console readback records the ten names and review boundary in `localization/play-title-snapshot.json`. It is independent of the generated source mirrors; it is **not** evidence that all ten names are already public.
+
+1. Confirm the existing application ID `com.playviralquiz.mobile` and read all actual Console title fields. Update the recorded readback only from an actual Console/API result, with the observed time and review state. Do not generate the evidence file from the canonical config.
+2. Edit the canonical name catalog only after approval; run `python brand_names.py --sync` to synchronize runtime, PWA metadata, native configuration and store draft titles. Descriptions must be separately reviewed translations.
+3. Run `python brand_names.py --check` and `node tests/brand_names_test.cjs`. Static website and Android packaging also fail closed on catalog drift. The web browser CI runs ten locales at 320 and 390px and an English desktop pass, checking visible brands, controls and viewport bounds.
+4. Before actual Play publication, re-read the Console (or supply a separately exported locale-to-title JSON to `python brand_names.py --check --play-snapshot path.json`). Confirm there are exactly ten matching titles, no unrelated pending changes and approval of the respective metadata submission. Do not treat a source check as a live API check. Existing managed-publishing and Android binary approval remain separate.
+5. Use the same exact reviewed commit for the Android package; launcher and activity labels come directly from the name catalog. OS launchers may visually truncate long labels; the full string stays in resources and the app UI.
+
+The three added store listings may reuse default graphics until localized screenshots are separately verified. The ten UI languages do not imply identical question or member-content coverage. No changes to payment, advertising, release signing or iOS workflows are part of this naming gate.
