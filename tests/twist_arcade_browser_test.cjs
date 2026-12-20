@@ -21,6 +21,7 @@ async function run(browser,platform,lang){
    window.testReplies=[];window.allowedTwist=false;window.events=[];
    window.VQPlayer={identityScope:'offline',async ensure(){return true},require(){return true},begin(){},answer(ok){window.events.push(ok)},end(){},async twistRound(id,owner,previous){
     window.testReplies.push([id,previous]);
+    if(window.simulateFailure)throw Error('offline');
     if(!window.allowedTwist)return {ok:false,reason:'membership'};
     return {ok:true,seed:345678,extra:id==='fish'?{id:previous===1?'pane':'shade',lines:Array.from({length:8},(_,i)=>Array(10).fill('Demo evidence '+i))}:null};
    }};
@@ -90,6 +91,33 @@ async function run(browser,platform,lang){
   q('.tc-envelope').click();check(!q('.tc-evidence')&&q('.tw-card'),'account switch');
   return '20 modes + denied + alternate story + account switch';
  },{lang,games});
+ // Exercise actual browser clicks on the locked round, not just link presence.
+ const denied=async()=>{
+  await page.goto(origin+'/index.html?quiz=twists&tier=premium&lang='+lang);
+  await page.locator('[data-twist=rotate]').click();
+  await page.locator('.tw-stage a.tw-go').waitFor({timeout:5000});
+ };
+ const target=platform==='android'?'#native-plan-comparison':'#membership-plans';
+ for(const selector of ['.tw-stage a.tw-go','.tw-bar a.tw-tag']){
+  await denied();
+  if(selector.includes('tw-bar'))await page.locator(selector).tap();
+  else await page.locator(selector).click();
+  await page.waitForURL(u=>u.pathname==='/plans.html'&&u.hash===target,{timeout:5000});
+  await page.locator(target).waitFor({state:'visible',timeout:5000});
+ }
+ await denied();
+ await page.locator('.tw-stage .tw-minor').tap();
+ assert.equal(new URL(page.url()).searchParams.get('tier'),'free');
+ assert(await page.locator('.tw-stage .tw-prompt').isVisible());
+ assert.equal(await page.locator('.tw-stage a').count(),0);
+ await page.evaluate(()=>{window.simulateFailure=true;VQTwistArcade.open(new URLSearchParams('tier=premium&level=rotate'));});
+ await page.locator('.tw-stage button.tw-go').waitFor({timeout:5000});
+ await page.evaluate(()=>{window.simulateFailure=false;window.allowedTwist=true;});
+ await page.locator('.tw-stage button.tw-go').focus();
+ await page.keyboard.press('Enter');
+ await page.locator('.tw-stage .tw-prompt').waitFor({timeout:5000});
+ assert.equal(await page.locator('.tw-stage a').count(),0);
+ assert(await page.locator('.tw-premium').isVisible());
  assert.deepEqual(errors,[]);console.log('PASS',platform,lang,result);
  }finally{await context.close();}
 }

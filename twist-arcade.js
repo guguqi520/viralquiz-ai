@@ -165,11 +165,16 @@ function play(id){
  const root=el('section','tw-stage');root.dataset.game=id;shell.append(root);
  function unavailable(locked){
   if(!valid()){if(r===current)lobby();return;}
+  // Remove the expired round's input guard before placing navigation
+  // and retry controls in the same stage.
+  for(const type of guardedEvents)root.removeEventListener(type,guard,true);
   r.abort.abort();if(r.playing)w.VQPlayer.end(false);r.playing=false;
   root.replaceChildren(el('p','tw-prompt',locked?access():error()));
   if(locked){
    const a=el('a','tw-go',member()+' →');a.href=priceLink();
-   root.append(a,button(free(),()=>{pro=false;play(id);},'tw-minor'));
+   const topLink=el('a','tw-tag tw-minor',member()+' →');topLink.href=a.href;
+   shell.querySelector('.tw-tag').replaceWith(topLink);
+   root.append(a,button(free(),()=>{pro=false;syncTier();play(id);},'tw-minor'));
   }else root.append(button(again(),()=>play(id),'tw-go'));
  }
  function finish(correct,explanation){
@@ -215,7 +220,8 @@ function play(id){
   }catch{unavailable(false);}finally{root.removeAttribute('aria-busy');}
  }
  const guard=e=>{if(!active()){e.stopImmediatePropagation();e.preventDefault();if(current===r&&!valid())lobby();}};
- for(const type of ['click','pointerdown','keydown','input'])root.addEventListener(type,guard,true);
+ const guardedEvents=['click','pointerdown','keydown','input'];
+ for(const type of guardedEvents)root.addEventListener(type,guard,true);
  begin();
 }
 function open(params=new URLSearchParams()){

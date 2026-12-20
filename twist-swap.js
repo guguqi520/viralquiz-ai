@@ -26,16 +26,16 @@
     const steps = pro ? [first,20+rand(6)*5,15+rand(7)*5,25+rand(6)*5] : [first,first+(rand(3)-1)*10];
     const change = steps.reduce((sum,v,i)=>sum+(i%2?-v:v),0);
     const s = stage(ctx,t(
-      'Pour one measure at a time. Each cup mixes evenly after every pour. No liquid is lost.',
-      '按顺序倒入指定的量。每次倒完都混合均匀，不洒出一滴。',
-      '依序倒入指定的量。每次倒完都混合均勻，不灑出一滴。',
-      'Vierte cada medida en orden. Tras cada paso se mezcla todo bien, sin derramar nada.',
-      'Despeje uma medida por vez. A cada etapa, tudo se mistura por igual, sem perdas.',
-      '順番に指定量を移そう。毎回均一に混ざり、こぼれることはない。',
-      'Gieße die Mengen der Reihe nach um. Nach jedem Schritt wird gut gemischt. Nichts geht verloren.',
-      'Verse chaque dose dans l’ordre. Après chaque étape, le mélange est homogène. Rien ne se perd.',
-      'Tuang sesuai urutan. Setiap kali dituang, cairan tercampur rata tanpa ada yang tumpah.',
-      '순서대로 정해진 양을 옮겨요. 매번 골고루 섞이고 한 방울도 흘리지 않아요.'
+      'Pour in order. Mix thoroughly after each pour. Nothing spills, and the volumes add up exactly.',
+      '按顺序倒，每次倒完都混匀。假设没有洒出，混合后的体积等于各部分体积之和。',
+      '依序倒入，每次倒完都混勻。假設沒有灑出，混合後的體積等於各部分體積之和。',
+      'Vierte las cantidades en orden y mezcla bien cada vez. No se derrama nada y los volúmenes se suman.',
+      'Despeje as medidas na ordem indicada e misture bem a cada vez. Nada se perde e os volumes se somam.',
+      '指定量を順番に移し、毎回よくかき混ぜよう。こぼれず、混ぜた後の体積は混ぜる前の体積の合計とする。',
+      'Gieße die Mengen der Reihe nach um und mische jedes Mal gut. Nichts geht verloren und die Volumina addieren sich.',
+      'Verse les doses dans l’ordre et mélange bien à chaque fois. Rien ne se perd et les volumes s’additionnent.',
+      'Tuang sesuai urutan dan aduk rata setiap kali. Tidak ada yang tumpah. Volume campuran sama dengan jumlah volume bahan.',
+      '순서대로 정해진 양을 옮기고 매번 잘 섞어요. 한 방울도 흘리지 않고, 섞은 뒤의 부피는 섞기 전 각 부피의 합과 같아요.'
     ));
     const labels = [milk,coffee], names=['A','B'];
     const board=el('div','swx-cafe'), cups=[], liquid=[];
@@ -77,18 +77,18 @@
       'Du volume de lait dans B, retire le volume de café dans A. Quel résultat en mL, signe compris ?',
       'Volume susu di B dikurangi volume kopi di A. Berapa hasilnya dalam mL? Perhatikan tandanya.',
       'B에 든 우유의 양에서 A에 든 커피의 양을 빼면 몇 mL일까요? 부호에 주의하세요.'
-    ):t('Which is greater by volume, the milk in B or the coffee in A?','按体积比较，B里的牛奶和A里的咖啡，哪种更多？','比較體積，B裡的牛奶和A裡的咖啡，哪一種較多？','¿Qué ocupa más volumen, la leche en B o el café en A?','Qual é o maior volume, o de leite em B ou o de café em A?','Bの中の牛乳とAの中のコーヒー、体積が大きいのは？','Was ist mehr, die Milch in B oder der Kaffee in A?','Quel volume est le plus grand, le lait dans B ou le café dans A ?','Mana yang volumenya lebih besar, susu di B atau kopi di A?','B에 든 우유와 A에 든 커피 중 어느 쪽의 부피가 더 클까요?');
+    ):t('Which is greater by volume, the milk in B or the coffee in A?','按体积比较，B里的牛奶和A里的咖啡，哪种更多？','比較體積，B裡的牛奶和A裡的咖啡，哪一種較多？','¿Qué ocupa más volumen, la leche en B o el café en A?','Qual é o maior volume, o de leite em B ou o de café em A?','Bの中の牛乳とAの中のコーヒー、体積が大きいのは？','Was hat das größere Volumen, die Milch in B oder der Kaffee in A?','Quel volume est le plus grand, le lait dans B ou le café dans A ?','Mana yang volumenya lebih besar, susu di B atau kopi di A?','B에 든 우유와 A에 든 커피 중 어느 쪽의 부피가 더 클까요?');
     const why=t(
-      'A started with pure milk. Each mL of coffee now in A replaces one mL of milk. The remaining difference is the net volume A gave away.',
-      'A起初全是牛奶。现在A里每多1毫升咖啡，就替代了1毫升牛奶。两者的差正好是A倒出量减去倒回量。',
-      'A原本全是牛奶。現在A裡每多1毫升咖啡，就取代了1毫升牛奶。兩者的差正好是A倒出量減去倒回量。',
-      'A empezó solo con leche. Cada mL de café en A sustituye a un mL de leche. La diferencia es lo que salió de A menos lo que volvió.',
-      'No início, A só tinha leite. Cada mL de café em A substitui um de leite. A diferença é o que saiu de A menos o que voltou.',
-      '最初のAは牛乳だけ。Aのコーヒー1mLが牛乳1mLを置き換える。差はAから出た量から戻った量を引いたもの。',
-      'In A war anfangs nur Milch. Jeder mL Kaffee in A ersetzt einen mL Milch. Die Differenz ist die aus A abgegebene Menge minus Rückfluss.',
-      'A ne contenait que du lait. Chaque mL de café dans A remplace un mL de lait. La différence vaut le volume sorti de A moins le volume revenu.',
-      'Awalnya A hanya berisi susu. Tiap mL kopi di A menggantikan satu mL susu. Selisihnya adalah volume yang keluar dari A dikurangi yang kembali.',
-      '처음에 A에는 우유만 있었어요. A에 들어온 커피 1mL가 우유 1mL를 대신하므로 차이는 A에서 나간 양에서 돌아온 양을 뺀 값이에요.'
+      'All the milk missing from A is in B. Subtract the coffee in A from that amount to get A’s initial volume minus its final volume.',
+      'A 少掉的牛奶都在 B 里。用这部分牛奶的体积减去 A 中咖啡的体积，正好等于 A 的初始体积减去最终体积。',
+      'A 少掉的牛奶都在 B 裡。用這部分牛奶的體積減去 A 中咖啡的體積，正好等於 A 的初始體積減去最終體積。',
+      'Toda la leche que falta en A está en B. Al restarle el volumen de café en A, obtienes el volumen inicial de A menos el final.',
+      'Todo o leite que saiu de A e não voltou está em B. Desse volume, subtraia o de café em A. O resultado é o volume inicial de A menos o final.',
+      'Aで減った分の牛乳はすべてBにある。その量からAに入っているコーヒーの量を引くと、Aの最初の体積から最後の体積を引いた値になる。',
+      'Die Milch, die in A fehlt, ist in B. Zieht man davon das Volumen des Kaffees in A ab, erhält man das Anfangsvolumen von A minus das Endvolumen von A.',
+      'Tout le lait qui manque dans A se trouve dans B. En retirant de cette quantité le volume de café dans A, on obtient le volume initial de A moins son volume final.',
+      'Semua susu yang berkurang dari A ada di B. Kurangi volume susu itu dengan volume kopi di A. Hasilnya sama dengan volume awal A dikurangi volume akhir A.',
+      'A에서 줄어든 우유는 모두 B에 있어요. 그 양에서 A에 든 커피의 양을 빼면 A의 처음 부피에서 마지막 부피를 뺀 값과 같아요.'
     );
     let pos=0, volumes, milkIn, done=false, choices;
     const signed=n=>n<0?'−'+Math.abs(n):String(n);
@@ -140,7 +140,7 @@
             if(done||!ctx.active())return;
             done=true; opt.setAttribute('aria-pressed','true');
             const expression=steps.map((v,i)=>(i?(i%2?' − ':' + '):'')+v).join('');
-            ctx.finish(pro?value===change:value===Math.sign(change), answer+' · '+expression+' = '+signed(change)+' mL. '+why);
+            ctx.finish(pro?value===change:value===Math.sign(change), answer+' · '+expression+' = '+signed(change)+' mL · '+why);
           });
           choices.append(opt);
         }
@@ -231,7 +231,7 @@
     let deck=initial.slice(),selected=-1,used=0,done=false;
     function draw(){
       count.textContent=moves+' '+used+' / '+limit;
-      help.textContent=used===limit?check+'  ✓':selected<0?choose:deck[selected]+'  →  '+destination;
+      help.textContent=used===limit?check:selected<0?choose:deck[selected]+'  →  '+destination;
       slots.forEach((card,i)=>{
         card.setAttribute('aria-pressed',String(i===selected));
         card.firstChild.textContent=String(i+1);
