@@ -241,15 +241,115 @@ _ENGLISH_CLAUSE = re.compile(
 _LITERAL_PHRASE = re.compile(
     r"\bEnglish (?:sentences?|phrases?|clauses?|quotes?|strings?|tokens?|words?)\b"
     r"|(?:保留|照抄|原样).{0,10}(?:英文|英语)|英文(?:原句|短语|词组|句子)", re.I)
+_ENGLISH_QUANTITIES = re.compile(
+    r"[+-]?\d+(?:\.\d+)?\s*[A-Za-z°%µμ/²³]{0,12}\s+and\s+[+-]?\d+(?:\.\d+)?"
+    r"\s*[A-Za-z°%µμ/²³]{0,12}")
+_UNFINISHED_MATH = re.compile(
+    r"[0-9)!]\s*[/÷×*+−-]\s*\?\s*(?:(?:no|oops|wait|sorry)\b|不对|等等|算错了)[,!:。]", re.I)
+_ANSWER_LEAD = re.compile(
+    r"\b(?:the )?(?:(?:correct|right|final) )?(?:choice|answer|option|solution|result)"
+    r"(?: (?:is|equals|must (?:be|match)|has to be)(?: both)?\b|:)"
+    r"|(?:正确|最终)?(?:答案|选项|结果)(?:为|是|应为|必须是|必须为|要同时对应|必须同时满足|:)", re.I)
+_RIGHT_COUNT = re.compile(
+    r"\bright\b[^.!?;]{0,22}\badds? (?:one|1) (?:(?:more|extra) )?(?:symbol|shape|dot)\b"
+    r"|\bcount increases by (?:one|1)\b[^.!?;]{0,36}\bright\b"
+    r"|向右[^。!?;]{0,12}(?:多一[个枚颗](?:符号|图形|点)|数量(?:加一|增加一))", re.I)
+_SINGLETON_ROW = re.compile(
+    r"(?:\brow\s*\d+|第\s*\d+\s*行)\s*:\s*[\u25a0-\u25ff]"
+    r"(?:\s*[,、]\s*[\u25a0-\u25ff])+\s*(?=[;。.!\n]|$)", re.I)
+
+
+def _check_new_copy(value: dict) -> None:
+    """Only definite contradictions or direct disclosures. Leave inference to review."""
+    for lang, option in enumerate(value["options"][value["correct"]]):
+        question, explanation = (unicodedata.normalize("NFKC", value[key][lang])
+                                 for key in ("question", "explanation"))
+        if _UNFINISHED_MATH.search(explanation):
+            raise QualityError("unfinished_solution_draft")
+        # Require two complete, numbered, single-symbol rows. A partial row,
+        # an ordinary rotation, or increasing runs of shapes are not evidence.
+        if (_RIGHT_COUNT.search(question + "\n" + explanation)
+                and len(_SINGLETON_ROW.findall(question)) >= 2):
+            raise QualityError("inconsistent_grid_symbol_counts")
+        answer = "".join(unicodedata.normalize("NFKC", option).split()).strip("\"'“”‘’")
+        for pair in value.get("hints", []):
+            clue = " ".join(unicodedata.normalize("NFKC", pair[lang]).split())
+            for lead in _ANSWER_LEAD.finditer(clue):
+                # Match the *entire* declared value, never a substring of an
+                # intermediate number, fraction, equation or partial result.
+                sentence = re.split(r"[。!;]|\.(?=\s|$)", clue[lead.end():], maxsplit=1)[0]
+                tail = "".join(sentence.split()).strip(":\"'“”‘’")
+                if answer and tail == answer:
+                    raise QualityError("hint_discloses_answer")
+
+
+_RANK_GAP = re.compile(
+    r"\b([A-Z]) (?:is|finishes|ranks|comes) (?:exactly )?(one|two|three|[123]) places? (ahead of|behind) ([A-Z])\b"
+)
+_RANK_REL = re.compile(
+    r"\b([A-Z]) (?:is|finishes|ranks|comes) (immediately |directly )?(before|after) ([A-Z])\b"
+)
+
+
+def _check_rank_choices(row: dict) -> None:
+    """Test literal, positive finishing-order clues against the keyed permutation.
+
+    Unsupported forms still go through the blind solver and independent editor.
+    Passing these necessary conditions is never a uniqueness certificate.
+    """
+    en = row["question"][0]
+    if not re.search(r"\b(?:finishing order|finish order|order of finish|final ranking|order from first to last|order from first to fourth)\b", en, re.I):
+        return
+    if re.search(r"\b(?:not|cannot|couldn't|or|false|wrong|incorrect|impossible|unless|lie|lies|if|except|either|claims?|says?)\b", en, re.I):
+        return
+    clues = []
+    numbers = {"one": 1, "two": 2, "three": 3, "1": 1, "2": 2, "3": 3}
+    for a, n, rel, b in _RANK_GAP.findall(en):
+        clues.append((a, b, 1 if rel == "ahead of" else -1, numbers[n]))
+    for a, adjacent, rel, b in _RANK_REL.findall(en):
+        clues.append((a, b, 1 if rel == "before" else -1, 1 if adjacent else None))
+    if not clues:
+        return
+    for option in row["options"][row["correct"]]:
+        order = re.sub(r"[\s,，、→\-]+", "", option)
+        if not re.fullmatch(r"[A-Z]{3,9}", order) or len(set(order)) != len(order):
+            continue
+        for a, b, direction, gap in clues:
+            if a not in order or b not in order or a == b:
+                continue
+            distance = direction * (order.index(b) - order.index(a))
+            if distance < 1 or (gap is not None and distance != gap):
+                raise QualityError("ranking_clue_conflict")
+
+
+def _check_physical_assumptions(row: dict) -> None:
+    # A mass cannot equal a weight. Disjoint paths alone do not guarantee
+    # independence of every component. Keep unrelated probability tasks intact.
+    en, zh = row["question"]
+    if (re.search(r"\bmass (?:equals|is equal to) the weight of\b", en, re.I)
+            or re.search(r"质量等于[^，。？！]{0,32}(?:重量|重力)", zh)):
+        raise QualityError("inconsistent_physical_quantity")
+    if (re.search(r"\bdisjoint (?:routes|paths)\b", en, re.I)
+            and "success probabilit" in en.lower()
+            and re.search(r"\bat least one\b", en, re.I)
+            and "independen" not in en.lower() and "独立" not in zh
+            and not re.search(r"\b(?:bounds?|determined|insufficient|joint|correlation)\b", en, re.I)
+            and all(re.fullmatch(r"\d+\s*/\s*\d+", item[0]) for item in row["options"])):
+        raise QualityError("route_independence_unspecified")
 
 
 def validate_generated_candidate(row: object, expected_tier: str) -> dict:
     """Check new generations before paid review, keeping historical evidence replayable."""
     value = validate_candidate(row, expected_tier)
     _check_letter_option_preservation(value, new_candidate=True)
+    _check_new_copy(value)
+    _check_rank_choices(value)
+    _check_physical_assumptions(value)
     copied_clauses = 0
     for en, zh in value["options"]:
         left, right = [unicodedata.normalize("NFKC", s).replace("−", "-") for s in (en, zh)]
+        if _ENGLISH_QUANTITIES.fullmatch(right) and not _LITERAL_PHRASE.search(" ".join(value["question"])):
+            raise QualityError("untranslated_quantity_connector")
         a, b = _QUANTITY.fullmatch(left), _QUANTITY.fullmatch(right)
         if a and b:
             # Compare the same units or a bare number and a count label. A
