@@ -134,9 +134,9 @@
      el("checkout-status").textContent=pt("checkout_015","Your account already has a membership or a checkout awaiting confirmation. Open your member account to check access or manage billing. Do not buy again if you have already paid.");
     }
    }else if(error.message==="unsafe_checkout_response"){
-    el("checkout-status").textContent=pt("checkout_016","The payment address could not be verified and was not opened. Contact viralquizai@gmail.com for help.");
+    el("checkout-status").textContent=pt("checkout_016","The payment address could not be verified and was not opened. Contact admin@playviralquiz.com for help.");
    }else{
-    el("checkout-status").textContent=pt("checkout_017","Checkout is temporarily unavailable. Please try again later or contact viralquizai@gmail.com. If you already completed payment, check your membership before trying again.");
+    el("checkout-status").textContent=pt("checkout_017","Checkout is temporarily unavailable. Please try again later or contact admin@playviralquiz.com. If you already completed payment, check your membership before trying again.");
    }
   }finally{working=false;controls()}
  };

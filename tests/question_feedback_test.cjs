@@ -38,6 +38,6 @@ const receipt={ok:true,ticket_reference:"VQ-0123456789ABCDEF0123",received_at:"2
   assert.deepEqual(Object.keys(call.body).sort(),["action","request_id","topic","locale","mode","platform","version","question_id","message","reply_email"].sort());
   assert(!call.options.body.includes("NEVER SENT"));assert.equal(call.body.locale,"ja");assert.equal(call.body.mode,"puzzle-rules");
  }
- const mail=api.emailURL(input,context);assert(mail.startsWith("mailto:viralquizai@gmail.com?"));assert(!mail.includes("NEVER"));
+ const mail=api.emailURL(input,context);assert(mail.startsWith("mailto:admin@playviralquiz.com?"));assert(!mail.includes("NEVER"));
  console.log("question feedback: complete locales, stable refs, payload allowlist, code-point limits, real receipts and idempotent retries PASS");
 })().catch(error=>{console.error(error);process.exitCode=1;});

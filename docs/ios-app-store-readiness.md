@@ -7,7 +7,7 @@ claim that the app is ready for sale. The existing Premium release remains avail
 
 | Area | State at this checkpoint |
 | --- | --- |
-| Operator | ROLY-POLIES PTY LTD, ABN 63 619 779 378; `viralquizai@gmail.com`; `https://playviralquiz.com` |
+| Operator | ROLY-POLIES PTY LTD, ABN 63 619 779 378; `admin@playviralquiz.com`; `https://playviralquiz.com` |
 | Audience / language | Owner-selected audience: 13+. Seven interface languages: English, Simplified Chinese, Spanish, Brazilian Portuguese, Japanese, German and French. Apple's rating questionnaire is not completed. |
 | Source | Current iOS integration preserves main `ae1547aa3b83e5294db4a1af47f70454e63642fd`, including the illustrated native home and latest saved-answer training feedback. Earlier exact simulator receipts remain historical evidence for their own source below. This workstream owns iOS; Android implementation continues separately. |
 | iOS foundation | [PR174](https://github.com/guguqi520/viralquiz-ai/pull/174) is merged. Final [run 48751278360](https://github.com/guguqi520/viralquiz-ai/actions/runs/48751278360) passed actual Xcode compilation, iPhone 17 launch, anonymous public-runtime checks and a real homepage screenshot. The receipt is `preview_complete`. This does not establish authenticated gameplay, Apple purchases or signed distribution. Earlier failed-run evidence is retained unchanged below. |

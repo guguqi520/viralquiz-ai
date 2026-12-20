@@ -3,7 +3,7 @@
   "review_date": "2026-12-12",
   "application_id": "com.playviralquiz.mobile",
   "operator": "ROLY-POLIES PTY LTD",
-  "support_email": "viralquizai@gmail.com",
+  "support_email": "admin@playviralquiz.com",
   "profile": "native_google_play_billing_internal_test_release_10012",
   "not_a_completed_console_form": false,
   "scope": "Reviewed declarations saved in Play Console, matching the deployed website and signed Android 10012 release on the existing internal testing track. The separately authorized upload and internal publication are complete. Data safety changes were not sent for review; production, open and closed testing remain inactive. Play availability does not establish a physical-device installation, purchase/refund, cold-start recovery or saved age journey.",
@@ -114,7 +114,7 @@
     "account_deletion_request": {
       "web_url": "https://playviralquiz.com/account-deletion.html",
       "in_app_path": "My account / Account and data deletion, also linked from Privacy. The public information page is reachable before login; the online request requires the normal verified-account sign-in.",
-      "request_method": "Sign in with the account to delete, confirm the request, and submit it through the in-app Account and data deletion form. The deployed service records a request receipt, status and target date in a restricted manual queue. Email to viralquizai@gmail.com is an optional fallback for account-access problems; it is no longer the sole request method. Submission itself does not erase data or cancel a subscription.",
+      "request_method": "Sign in with the account to delete, confirm the request, and submit it through the in-app Account and data deletion form. The deployed service records a request receipt, status and target date in a restricted manual queue. Email to admin@playviralquiz.com is an optional fallback for account-access problems; it is no longer the sole request method. Submission itself does not erase data or cancel a subscription.",
       "source_implemented": true,
       "public_url_live_verified_here": true,
       "operational_fulfilment_tested_here": false,

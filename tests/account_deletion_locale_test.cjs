@@ -48,7 +48,7 @@ for(const lang of languages){
  assert.equal(context.VQLocale.getMissing().length,0);
  const request=new URL(attrs.href);
  assert.equal(request.protocol,"mailto:");
- assert.equal(request.pathname,"viralquizai@gmail.com");
+ assert.equal(request.pathname,"admin@playviralquiz.com");
  assert.deepEqual([...request.searchParams.keys()].sort(),["body","subject"]);
  assert.equal(request.searchParams.get("subject"),expected(catalogs[lang].mailSubject));
  assert.equal(request.searchParams.get("body"),expected(catalogs[lang].mailBody));

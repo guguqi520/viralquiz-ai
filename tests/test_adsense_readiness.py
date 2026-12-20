@@ -57,7 +57,7 @@ class AdsenseReadinessTests(unittest.TestCase):
         self.assertIn('data-support-topic="technical_issue"',contact)
         self.assertIn('id="contact-form"',contact)
         self.assertNotIn("github.com/guguqi520/viralquiz-ai/issues",contact)
-        self.assertIn("viralquizai@gmail.com",contact)
+        self.assertIn("admin@playviralquiz.com",contact)
         self.assertEqual(config["sponsorship"]["contact_url"],"")
         self.assertFalse(config["sponsorship"]["enabled"])
         self.assertTrue(config["support"]["enabled"])

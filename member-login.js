@@ -47,7 +47,7 @@ function purchaseContext(){
   $("checkout-return-note").classList.toggle("hidden",false);
   $("checkout-return-note").textContent=active===true?
    t("Your Premium access is verified. You can open Premium challenges below.","会员权限已核实，可从下方进入挑战。"):
-   t("Returned from Stripe. Your membership is checked with the server after sign-in. Payment confirmation can take a moment; use Refresh status if access is not active yet. Do not purchase again to unlock access. Contact viralquizai@gmail.com if you need help.","已从 Stripe 返回。登录后会向服务器查询会员权限。付款确认可能需要一点时间；如果尚未激活，请点击刷新状态，不要重复购买以尝试解锁。如需帮助，请联系 viralquizai@gmail.com。");
+   t("Returned from Stripe. Your membership is checked with the server after sign-in. Payment confirmation can take a moment; use Refresh status if access is not active yet. Do not purchase again to unlock access. Contact admin@playviralquiz.com if you need help.","已从 Stripe 返回。登录后会向服务器查询会员权限。付款确认可能需要一点时间；如果尚未激活，请点击刷新状态，不要重复购买以尝试解锁。如需帮助，请联系 admin@playviralquiz.com。");
  }
 }
 function language(){

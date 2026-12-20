@@ -14,7 +14,7 @@ document. A supporting director letter has been prepared privately; its upload
 and Apple's acceptance are not established. The last App Store Connect check
 reported that the account is not enabled. Active Developer Program membership, the
 final team identity and role, and an App Store app record remain unverified. The
-existing public support email is unchanged. The enrollment identifier and contact
+public support address is `admin@playviralquiz.com`. The enrollment identifier and contact
 phone are retained in the private owner record.
 
 Proposed app name: **ViralQuiz AI**. Existing code bundle ID:
@@ -51,7 +51,7 @@ the present preparation boundary. Replace that boundary with exact final tested
 behavior when the signed release and purchase flow are ready.
 
 Enter the contact person’s real name and international-format phone in App Store
-Connect. `viralquizai@gmail.com` is the existing support/review contact email.
+Connect. `viralquizai@gmail.com` is the private App Review contact email.
 Credentials must be supplied privately through Apple’s review fields and must
 remain valid for review. This repository intentionally stores no password, OTP,
 access token or owner's editor account.

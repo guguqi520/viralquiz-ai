@@ -223,7 +223,7 @@ function checkPageLinkLocales() {
   const unchanged=[
     ["#games",{}],["",{}],["https://buy.stripe.com/test123?prefilled_email=a%2Bb%40example.com",{}],
     ["https://billing.stripe.com/p/session/test?flow_data=x%20y",{}],["https://example.org/plans.html?lang=en",{}],
-    ["mailto:viralquizai@gmail.com?subject=Account%20help",{}],["tel:+61000000000",{}],
+    ["mailto:admin@playviralquiz.com?subject=Account%20help",{}],["tel:+61000000000",{}],
     ["/api/checkout?session_id=cs_test_x",{}],["/checkout/",{}],["questions.json?version=7",{}],
     ["brand-mark-192.png",{}],["data:text/plain,download",{}],["javascript:void(0)",{}],
     ["privacy.html?download=1",{download:"privacy.html"}]

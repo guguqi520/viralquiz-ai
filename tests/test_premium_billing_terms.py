@@ -57,7 +57,7 @@ class ConsumerBillingTermsTests(unittest.TestCase):
         self.assertIn("Australian GST is included where applicable",TERMS)
         self.assertNotIn("not registered for Australian GST",TERMS)
         self.assertIn("Customer and billing support:",TERMS)
-        self.assertIn("mailto:viralquizai@gmail.com",TERMS)
+        self.assertIn("mailto:admin@playviralquiz.com",TERMS)
         self.assertIn("refund-handling process",TERMS)
         self.assertIn("premium-billing-terms.html",PLANS)
         self.assertIn("premium-billing-terms.html",PRIVACY)

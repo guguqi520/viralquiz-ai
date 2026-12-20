@@ -118,7 +118,7 @@ async function deliver(state,input,context){
 }
 function emailURL(input,context){
  const lines=[text(input.topic,{},context.locale),input.question_id?text("reference",{},context.locale)+": "+input.question_id:"",input.message||""].filter(Boolean);
- return "mailto:viralquizai@gmail.com?subject="+encodeURIComponent("ViralQuiz "+text(input.topic,{},context.locale))+"&body="+encodeURIComponent(lines.join("\n\n"));
+ return "mailto:admin@playviralquiz.com?subject="+encodeURIComponent("ViralQuiz "+text(input.topic,{},context.locale))+"&body="+encodeURIComponent(lines.join("\n\n"));
 }
 const EVIDENCE_LABEL={
 en:"Include the displayed question, choices and answer state in this private report (no screen or account capture).",

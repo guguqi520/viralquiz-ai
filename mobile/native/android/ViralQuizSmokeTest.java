@@ -1468,7 +1468,7 @@ public class ViralQuizSmokeTest {
 
             openPage("account-deletion.html", locale,
                 "!!document.querySelector('[data-account-deletion-mail]')");
-            assertEquals("true", evaluate("document.querySelector('[data-account-deletion-mail]').href.startsWith('mailto:viralquizai@gmail.com?subject=')"));
+            assertEquals("true", evaluate("document.querySelector('[data-account-deletion-mail]').href.startsWith('mailto:admin@playviralquiz.com?subject=')"));
             capture("delete-account-" + locale + ".png");
 
             openPage("plans.html", locale,
