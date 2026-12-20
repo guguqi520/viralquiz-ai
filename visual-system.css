@@ -314,3 +314,34 @@ body.community-page main header a::before {
   font-weight:800;
   box-shadow:var(--vq-studio-depth);
 }
+
+/* Profile within the existing About page so every shell uses the same link. */
+#quizzy {
+ margin:22px 0 28px;border-radius:24px;border:1px solid #6a589a;overflow:hidden;
+ color:#fcf8ed;background:#1b1836;scroll-margin-top:5rem;overflow-wrap:anywhere;
+}
+#quizzy .quizzy-bio {
+ display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:center;
+ gap:18px;padding:clamp(18px,4vw,34px);
+ background:radial-gradient(ellipse 60% 105% at 83% 36%,#6545a8,transparent),#231b46;
+}
+#quizzy .quizzy-bio img {width:100%;height:auto;filter:drop-shadow(0 12px 12px #140e3c60)}
+#quizzy .quizzy-brand {font:800 14px/1.3 system-ui;letter-spacing:.06em;color:#ceff70}
+#quizzy h2 {margin:6px 0 10px;font-size:clamp(24px,4vw,38px);line-height:1.16;color:#fff9eb}
+#quizzy p {color:#e6e1f7;margin:6px 0 12px;line-height:1.55}
+#quizzy a.quizzy-case {
+ display:inline-flex;align-items:center;gap:10px;padding:10px 15px;min-height:44px;
+ border-radius:14px;text-decoration:none;line-height:1.35;background:#cbff62;color:#1c1536;
+ font-weight:760;font-size:16px;box-sizing:border-box;max-width:100%;margin-top:5px;
+}
+#quizzy .quizzy-rights {font-size:15px;padding:20px clamp(18px,4vw,34px);border-top:1px solid #a59ad740}
+#quizzy .quizzy-rights h3 {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:17px;margin:0 0 6px}
+#quizzy .quizzy-rights h3 span+span {white-space:nowrap;font-size:14px;color:#c8bfeb}
+#quizzy .quizzy-rights p {color:#c7c6de;margin-bottom:2px}
+#quizzy .quizzy-rights a {display:inline-flex;align-items:center;min-height:44px;color:#caff74;max-width:100%}
+#quizzy a:focus-visible {outline:3px solid #fff;outline-offset:3px}
+@media(max-width:600px){
+ #quizzy .quizzy-bio {grid-template-columns:minmax(0,1fr);gap:4px;text-align:center}
+ #quizzy .quizzy-bio img {width:min(48%,158px);margin:0 auto;grid-row:1}
+ #quizzy .quizzy-bio p {font-size:16px}
+}

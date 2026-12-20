@@ -92,6 +92,17 @@ const profiles=['https://www.facebook.com/ViralQuizAI','https://www.instagram.co
    await fits('.community-card');
    await page.locator('a[data-community="back"]').click();
    await card.waitFor();assert.equal(await card.count(),1);
+   const fox=page.locator('a.quizzy-profile');
+   assert.match(await fox.innerText(),locale.startsWith('zh')?/奇奇/:/Quizzy/);
+   await fox.click();
+   await page.waitForURL(ORIGIN+'/about.html?lang='+locale+'#quizzy');
+   assert.equal(await page.locator('html').getAttribute('lang'),locale);
+   await fits('#quizzy');
+   assert.match(await page.locator('#copyright').innerText(),/© 2026/);
+   assert.match(await page.locator('#copyright a').getAttribute('href'),/^mailto:viralquizai@gmail\.com/);
+   await page.locator('#quizzy .quizzy-case').click();
+   await page.locator('.mn-intro[data-file=detective]').waitFor();
+   assert.equal(await page.locator('html').getAttribute('lang'),locale);
    assert.deepEqual(errors,[],locale+' page errors');
    await context.close();console.log('PASS '+locale+' at 320px: store link, reflow, community navigation and home return');
   }
