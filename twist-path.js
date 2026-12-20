@@ -25,10 +25,10 @@ function flipped(program, edits) {
 }
 // Grow a closed walk by replacing one edge with the other three sides of a square.
 // Reject self intersections, then admit corruptions with exactly one valid repair.
-function makeLoop(rand, count) {
+function makeLoop(rand, count, steps) {
   const heading=rand(4), hand=rand(2)?1:3;
   let walk=[0,1,2,3].map(i=>(heading+hand*i)%4);
-  const expansions=(count===1?2:4)+rand(2);
+  const expansions=(steps-4)/2;
   for(let k=0;k<expansions;k++){
     const variants=[];
     walk.forEach((d,i)=>{
@@ -51,14 +51,42 @@ function makeLoop(rand, count) {
     if(trace(broken).valid) continue;
     if(!repairs.some(edit=>edit!==solution && trace(flipped(broken,edit)).valid)) return {broken,solution};
   }
-  // A rectangle has a uniquely repairable pair of perpendicular corner steps.
-  const rect=Array.from({length:count===1?8:12},(_,i)=>(heading+Math.floor(i/(count+1)))%4);
-  const solution=count===1?[0]:[0,3];
+  // A 1 × n rectangle has two uninterrupted horizontal runs. Reverse
+  // steps on the first run only. Any other repair must either backtrack
+  // on one of the runs or reverse the entire width of both runs.
+  const width=steps/2-1, edge=Array(width).fill(1);
+  const rect=[0,...edge,2,...edge.map(()=>3)].map(d=>(d+heading)%4);
+  const solution=count===1?[1]:[1,2];
   return {broken:flipped(rect,solution),solution};
 }
 games.route=function(ctx) {
   const {root,pro,rand,tr,el,button,finish,signal,active}=ctx;
-  const limit=pro?2:1, {broken,solution}=makeLoop(rand,limit);
+  const stage=ctx.stage??Math.floor((ctx.index||0)/(pro?10:2));
+  const limit=pro?2:1, steps=(pro?12:6)+stage*2;
+  const {broken,solution}=makeLoop(rand,limit,steps);
+  if(pro)ctx.teach?.(stage<2?tr(
+    "Count opposite arrows in pairs. Each reversal changes the balance on one axis by two. Keep only pairs that cancel both imbalances, then check for revisits.",
+    "先把左右、上下箭头分别抵消。每次反转会让一个方向轴上的差额改变两格。只试能让两轴差额归零的组合，再检查重访。",
+    "先將左右、上下箭頭分別抵銷。每次反轉會讓一個軸上的差額改變兩格。只試能讓兩軸差額歸零的組合，再檢查有沒有重複經過。",
+    "Empareja las flechas opuestas. Cada inversión cambia el saldo de un eje en dos. Prueba solo pares que equilibren ambos ejes y comprueba si repites casillas.",
+    "Cancele as setas opostas. Cada inversão muda o saldo de um eixo em dois. Teste só os pares que zeram os dois saldos e veja se há casas repetidas.",
+    "上下と左右の矢印を相殺しよう。1本反転すると片方の軸の差が2変わる。両方の差がゼロになる組だけ試し、同じマスを通らないか確認しよう。",
+    "Zähle Gegenrichtungen gegeneinander auf. Jede Umkehr ändert die Bilanz einer Achse um zwei. Prüfe nur Paare, die beide Achsen ausgleichen, auf doppelte Felder.",
+    "Compense les flèches opposées. Une inversion change le bilan d’un axe de deux unités. Ne teste que les paires qui équilibrent les deux axes, puis vérifie les cases revisitées.",
+    "Pasangkan panah berlawanan. Setiap pembalikan mengubah selisih pada satu sumbu sebesar dua. Uji pasangan yang menyeimbangkan kedua sumbu, lalu cek petak yang terulang.",
+    "위아래와 좌우 화살표를 서로 상쇄하세요. 한 번 뒤집으면 한 축의 차이가 두 칸 변해요. 양쪽 차이가 모두 0이 되는 쌍만 골라 중복 방문을 확인하세요."
+  ):tr(
+    "Treat the last and first arrows as neighbours too. Opposite neighbours must have exactly one reversed or the robot doubles back. Trace the remaining candidates one step at a time.",
+    "把末尾和开头也当成相邻两步。方向相反的相邻箭头必须恰好反转一个，否则会原路折返。再单步验证剩下的组合。",
+    "把結尾和開頭也視為相鄰兩步。方向相反的相鄰箭頭必須恰好反轉一個，否則會原路折返。再逐步驗證剩下的組合。",
+    "La última y la primera flecha también son vecinas. De dos vecinas opuestas debes invertir solo una para no desandar el paso. Comprueba las opciones restantes paso a paso.",
+    "A última e a primeira seta também são vizinhas. Se duas vizinhas são opostas, inverta exatamente uma para evitar voltar pelo mesmo caminho. Teste as opções restantes passo a passo.",
+    "末尾と先頭も隣同士。隣り合う逆向きの矢印は片方だけ反転しないと引き返してしまう。残る候補を一歩ずつ確かめよう。",
+    "Auch der letzte und der erste Pfeil sind Nachbarn. Bei entgegengesetzten Nachbarn muss genau einer umgedreht werden, sonst geht es sofort zurück. Prüfe die übrigen Paare Schritt für Schritt.",
+    "La dernière et la première flèche sont aussi voisines. Si deux voisines s’opposent, inverse exactement l’une des deux pour éviter un aller-retour. Teste le reste pas à pas.",
+    "Panah terakhir dan pertama juga bertetangga. Jika dua panah bersebelahan berlawanan arah, balik tepat satu agar tidak langsung berbalik arah. Uji sisanya selangkah demi selangkah.",
+    "마지막과 첫 화살표도 이웃해요. 서로 반대인 이웃 화살표는 하나만 뒤집어야 바로 되돌아가지 않아요. 남은 후보는 한 걸음씩 확인하세요."
+  ));
   const box=el("div","tp-stage"), screen=el("div","tp-monitor");
   const prompt=tr(
     "Reverse "+limit+" arrow"+(pro?"s":"")+" to get home on the last move. No earlier revisits.",
@@ -179,16 +207,47 @@ function clockTime(t){
   const v=(1440+t)%1440;
   return String(Math.floor(v/60)).padStart(2,"0")+":"+String(v%60).padStart(2,"0");
 }
-// A witness window intersects the alarm interval at one endpoint. For pro,
-// two independent corrected clocks constrain the interior of a wider window.
+// Start with a measured delay, then intersect the stated time window with
+// a range of possible delays. Two logs constrain an interior minute from
+// opposite sides. Later stages require deriving clock errors from readings.
 games.bell=function(ctx){
   const {root,pro,rand,tr,el,button,finish,active}=ctx;
-  const base=(9+rand(14))*60+10+rand(27), length=pro?12:7+rand(3);
-  const early=!!rand(2), answer=base+(pro?3+rand(7):early?1:length-1);
-  const span=3+rand(3), wait=2+rand(3), lag=2+rand(3);
-  const diffA=(2+rand(4))*(rand(2)?1:-1), diffB=(2+rand(4))*-Math.sign(diffA);
+  const stage=ctx.stage??Math.floor((ctx.index||0)/(pro?10:2));
+  const twoLogs=pro||stage>=3, sync=stage>=(pro?1:2), relay=stage>=(pro?3:4);
+  const answer=(8+rand(14))*60+rand(60);
+  const length=(pro?[12,17,23,31,42]:[6,8,11,15,21])[stage];
+  const early=!!rand(2), exact=!pro&&stage===0;
+  const margin=2+stage;
+  const base=answer-(twoLogs||exact?margin+rand(length-2*margin+1):early?1:length-1);
+  const span=exact?0:(pro?4:1)+stage*2+rand(2);
+  const wait=2+rand(3+stage*2), lag=2+rand(3+stage*2);
+  const error=2+stage*(pro?4:2), sign=rand(2)?1:-1;
+  const diffA=(error+rand(3))*sign, diffB=-(error+rand(4))*sign;
   const alarm=answer+wait+(early?0:span), warning=answer-lag-(early?0:span);
-  const ref=base-7;
+  const ref=base-7, ref2=ref-17;
+  if(pro)ctx.teach?.(relay?tr(
+    "Use A as a bridge. Subtract A’s error from its second reading to find the real time there. Compare B with that instant, then correct both event logs before applying the delays.",
+    "用 A 钟串起两份对时记录。用第二份记录里的 A 读数减去 A 的有正负号误差，求出当时的实际时间。再算 B 的误差，校正两条日志后才处理时间间隔。",
+    "用 A 鐘串起兩份校時紀錄。將第二筆 A 讀數減去 A 帶正負號的誤差，算出當時的實際時間。再算 B 的誤差，校正兩筆紀錄後才處理時間間隔。",
+    "Usa A como puente. Resta su desfase con signo a la segunda lectura de A. Compara B con esa hora real y corrige ambos registros antes de aplicar los intervalos.",
+    "Use A como ponte. Subtraia o desvio com sinal da segunda leitura de A. Compare B com essa hora real e corrija os dois registros antes de aplicar os intervalos.",
+    "Aを手がかりに、2つ目の記録のAの値から符号付きのずれを引こう。その実時刻とBを比べ、両方の記録を補正してから時間差を使おう。",
+    "Ziehe von der zweiten Anzeige von A die Abweichung samt Vorzeichen ab. Vergleiche B mit dieser echten Uhrzeit und korrigiere beide Ereigniszeiten, bevor du die Zeitspannen anwendest.",
+    "Soustrais le décalage signé de A à sa deuxième lecture. Compare B à cette heure réelle et corrige les deux relevés avant d’appliquer les intervalles.",
+    "Kurangi bacaan kedua A dengan selisih A beserta tandanya. Bandingkan B dengan waktu sebenarnya itu, lalu koreksi kedua catatan sebelum memakai rentang jeda.",
+    "두 번째 기록의 A 시각에서 부호를 포함한 A의 오차를 빼세요. 그 실제 시각과 B를 비교한 뒤 두 기록을 모두 보정하고 시간 간격을 적용하세요."
+  ):tr(
+    "Correct the clocks first. Work backward from the bell and forward from the sensor. Test the shared minute against both delays, including their endpoints.",
+    "先校正两只钟。从铃声往前倒推，从感应器往后顺推。将重合的分钟代回两段间隔验算，别漏掉端点。",
+    "先校正兩個時鐘。從鈴聲往前推，從感應器往後推。將重疊的分鐘代回兩段間隔驗算，別漏掉端點。",
+    "Corrige los relojes. Retrocede desde el timbre y avanza desde el sensor. Verifica el minuto común en ambos intervalos, incluidos los extremos.",
+    "Corrija os relógios. Volte no tempo a partir da campainha e avance a partir do sensor. Confira o minuto comum nos dois intervalos, incluindo os extremos.",
+    "まず時計のずれを直そう。ベルからはさかのぼり、センサーからは先に進む。重なる時刻が両方の範囲に入るか、両端も含めて確認しよう。",
+    "Korrigiere die Uhren. Rechne von der Glocke zurück und vom Sensor vorwärts. Prüfe die gemeinsame Minute in beiden Zeitspannen einschließlich der Grenzen.",
+    "Corrige les horloges. Remonte le temps depuis la sonnerie et avance depuis le capteur. Vérifie la minute commune dans les deux intervalles, bornes incluses.",
+    "Koreksi kedua jam. Hitung mundur dari bel dan maju dari sensor. Uji menit yang sama pada kedua rentang, termasuk batasnya.",
+    "두 시계를 먼저 보정하세요. 벨에서는 거꾸로, 센서에서는 앞으로 계산하세요. 양 끝을 포함해 겹치는 시각이 두 범위에 모두 맞는지 확인하세요."
+  ));
   const board=el("div","tp-stage"), clues=el("div","tp-evidence");
   const prompt=tr(
     "Find the actual time the vault opened, to the minute. Each clock’s offset stays constant.",
@@ -218,23 +277,29 @@ games.bell=function(ctx){
   const inspector=el("div","tp-window");
   inspector.append(el("span","",witness),el("b","",windowStart+" – "+windowEnd));
   clues.append(inspector);
-  if(pro)clues.append(el("p","tp-sync",tr(
+  if(sync){
+    const check=tr(
     "Clock check at the same instant","同一时刻的对时记录","同一時刻的校時紀錄","Lecturas simultáneas","Leituras no mesmo instante","同じ瞬間の時計表示","Gleichzeitige Uhranzeigen","Relevés au même instant","Pembacaan serentak","같은 순간의 시계 표시"
-  )+" · "+actual+" "+clockTime(ref)+" / A "+clockTime(ref+diffA)+" / B "+clockTime(ref+diffB)));
+    );
+    const direct=actual+" "+clockTime(ref)+" / A "+clockTime(ref+diffA);
+    clues.append(el("p","tp-sync",check+" · "+direct+(twoLogs&&!relay?" / B "+clockTime(ref+diffB):"")));
+    if(relay)clues.append(el("p","tp-sync",check+" · A "+clockTime(ref2+diffA)+" / B "+clockTime(ref2+diffB)));
+  }
   function record(letter,event,log,delay,relative){
     const row=el("div","tp-log");
     const name=el("div","tp-head");
     name.append(el("strong","",letter+" · "+event),el("b","",clockTime(log)));
-    row.append(name,el("div","tp-delay",relative+" · "+delay+"–"+minutes(delay+span)));
-    if(!pro){
-      const amount=minutes(Math.abs(diffA)), direction=diffA>0?fast:slow;
+    row.append(name,el("div","tp-delay",relative+" · "+(span?delay+"–":"")+minutes(delay+span)));
+    if(!sync){
+      const diff=letter==="A"?diffA:diffB;
+      const amount=minutes(Math.abs(diff)), direction=diff>0?fast:slow;
       const description=ctx.lang.startsWith("zh")?direction+" "+amount:amount+(ctx.lang==="ja"?"":" ")+direction;
       row.append(el("div","tp-offset",offset+" · "+description));
     }
     clues.append(row);
   }
   record("A",bell,alarm+diffA,wait,later);
-  if(pro)record("B",sensor,warning+diffB,lag,before);
+  if(twoLogs)record("B",sensor,warning+diffB,lag,before);
   const dial=el("div","tp-dial"), cluster=el("div","tp-cluster");
   const clock=svgNode("svg",{viewBox:"0 0 160 160","aria-hidden":"true",class:"tp-clock"});
   svgNode("circle",{cx:80,cy:80,r:76,fill:"#131b35",stroke:"#495679","stroke-width":2},clock);
@@ -276,9 +341,16 @@ games.bell=function(ctx){
     if(!active() || done)return;
     done=true;
     const corrected=(stamp,offset)=>clockTime(stamp+offset)+(offset>0?" − ":" + ")+minutes(Math.abs(offset))+" = "+clockTime(stamp);
-    const interval=(a,b)=>clockTime(a)+"–"+clockTime(b);
-    const evidence=[actual+" A · "+corrected(alarm,diffA)+" → "+opening+" "+interval(alarm-wait-span,alarm-wait)];
-    if(pro)evidence.push(actual+" B · "+corrected(warning,diffB)+" → "+opening+" "+interval(warning+lag,warning+lag+span));
+    const interval=(a,b)=>a===b?clockTime(a):clockTime(a)+"–"+clockTime(b);
+    const evidence=[];
+    if(sync){
+      const calibration=(letter,time,err)=>offset+" "+letter+" · "+clockTime(time+err)+" − "+clockTime(time)+" = "+(err>0?"+":"−")+minutes(Math.abs(err));
+      evidence.push(calibration("A",ref,diffA));
+      if(relay)evidence.push(actual+" · "+corrected(ref2,diffA));
+      if(twoLogs)evidence.push(calibration("B",relay?ref2:ref,diffB));
+    }
+    evidence.push(actual+" A · "+corrected(alarm,diffA)+" → "+opening+" "+interval(alarm-wait-span,alarm-wait));
+    if(twoLogs)evidence.push(actual+" B · "+corrected(warning,diffB)+" → "+opening+" "+interval(warning+lag,warning+lag+span));
     const overlap=tr("Only shared minute","唯一重合的时刻","唯一重疊的時刻","Único minuto en común","Único minuto em comum","重なる時刻は一つだけ","Einzige gemeinsame Minute","Seule minute commune","Satu-satunya menit yang cocok","유일하게 겹치는 시각");
     evidence.push(overlap+" · "+clockTime(answer));
     finish(base+Number(range.value)===answer,evidence.join(" · "));

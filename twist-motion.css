@@ -39,3 +39,9 @@
 .tm-board .tm-tip{margin:0;line-height:1.4;font-size:.92rem;text-align:center}
 .tm-second{color:#c7b1fa;margin-top:4px}
 @media(prefers-reduced-motion:reduce){.tm-reflection{animation:none}.tm-board button:is(.tm-cell,.tm-key,.tm-dir){transition:none}}
+.tm-line.tm-long{gap:3px}
+.tm-board .tm-long .tm-cell{border-radius:8px;min-height:38px}
+.tm-board .tm-pad-eight{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:194px;gap:6px}
+.tm-board .tm-pad-eight .tm-key{width:100%;aspect-ratio:1.22}
+.tm-board .tm-pad-eight .tm-key:nth-child(5){grid-column:3}
+.tm-pad-eight .tm-arrow{height:72%;width:72%}

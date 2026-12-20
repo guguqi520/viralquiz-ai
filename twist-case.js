@@ -44,7 +44,8 @@ const frost={id:"frost",lines:[
 ["Wax figures","蜡制模型","蠟製模型","Figuras de cera","Figuras de cera","ろう細工","Wachsfiguren","Des figurines en cire","Patung lilin","밀랍 모형"],
 ["The artist froze dyed water in fish moulds. The ice melted, leaving only coloured water. Candy or wax would have left other material.","创作者把染了色的水冻成鱼。冰一化，就只剩有颜色的水。糖果或蜡都会留下别的物质。","創作者把染色的水凍成魚。冰融化後，只留下有顏色的水。糖果或蠟都會留下其他物質。","Congelaron agua teñida en moldes de pez. Al derretirse el hielo solo quedó agua de color. El azúcar o la cera habrían dejado otras sustancias.","Congelaram água com corante em formas de peixe. O gelo derreteu e só ficou água colorida. Açúcar ou cera deixariam outras substâncias.","色水を魚の型で凍らせたもの。氷が溶けると色水だけになる。砂糖やろうならほかの物質が残る。","Gefärbtes Wasser wurde in Fischformen eingefroren. Das Eis schmolz zu buntem Wasser. Zucker oder Wachs wären noch nachweisbar.","De l’eau teintée avait été congelée dans des moules à poisson. La glace a fondu. Le sucre ou la cire auraient laissé d’autres traces.","Air berwarna dibekukan dalam cetakan ikan. Es mencair dan hanya menyisakan air berwarna. Gula atau lilin akan tetap terdeteksi.","색소를 탄 물을 물고기 모양으로 얼렸다. 얼음이 녹으면 색소와 물만 남지만 설탕이나 밀랍은 그대로 검출된다."]
 ]};
-const freeCases=[frost,...vqTwoFishA(),...vqTwoFishB(),...vqTwoFishC()];
+const freeCaseById=new Map([frost,...vqTwoFishA(),...vqTwoFishB(),...vqTwoFishC()].map(c=>[c.id,c]));
+const freeCases=["pool","kite","cookie","mag","night","reel","ink","dial","frost","post"].map(id=>freeCaseById.get(id));
 games.fish=function(ctx){
  const {root,pro,extra,tr,el,button,finish}=ctx;
  const story=pro?extra:freeCases[ctx.index||0];
@@ -77,8 +78,13 @@ games.fish=function(ctx){
  });
  root.append(board,el("p","tw-prompt",prompt),note,evidence,answers);
 };
-const palette=["#ffb18c","#85dac7","#c8b3ff","#f99bac","#ffdf89","#85c3ff","#c7ed88"];
+const palette=["#ffb18c","#85dac7","#c8b3ff","#f99bac","#ffdf89","#85c3ff","#c7ed88","#f2a7dc","#87d0ff"];
 function frame(letter,el){
+ if(letter==="?"){
+  const gap=el("span","tc-frame tc-gap");
+  gap.append(makeArt("0 0 72 58",'<rect width="72" height="58" fill="#48335a"/><path d="M6 6H66V52H6Z" fill="none" stroke="#ffe3bd" stroke-width="3" stroke-dasharray="6 5"/>'),el("b","","?"));
+  return gap;
+ }
  const i=letter.charCodeAt(0)-65;
  const sky=palette[i],x=14+(i*13)%42,y=14+i%3*5;
  const cel=el("span","tc-frame");
@@ -87,17 +93,35 @@ function frame(letter,el){
 }
 games.film=function(ctx){
  const {root,pro,tr,el,button,finish,rand}=ctx;
- const tiles=Array.from(pro?"ABCDEFG":"ABCDE");
+ const stage=ctx.stage??Math.floor((ctx.index||0)/(pro?10:2));
+ const n=(pro?[7,7,8,8,9]:[5,5,6,7,8])[stage];
+ const tiles=Array.from("ABCDEFGHI".slice(0,n));
  function shuffle(a){for(let i=a.length-1;i;i--){let j=rand(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
  const solved=shuffle(tiles.slice());
  const matches=a=>a.join("")===solved.join("")||a.join("")===solved.slice().reverse().join("");
  shuffle(tiles);
  if(matches(tiles)) [tiles[0],tiles[2]]=[tiles[2],tiles[0]];
- const clues=shuffle((pro?[0,2,4]:[0,2]).map((i,j)=>{
-  const row=solved.slice(i,i+3);
-  return pro&&j===1||j!==1&&rand(2)?row.reverse():row;
- }));
- root.append(el("p","tw-prompt",tr("Rebuild the strip. Each fragment shows three consecutive frames, in either direction.","复原胶片。每段都是相连的三帧，可能正放，也可能倒放。","復原底片。每段都是連續三格，可能正放或倒放。","Reconstruye la tira. Cada fragmento muestra tres fotogramas seguidos, en cualquier sentido.","Monte a tira. Cada trecho mostra três quadros seguidos, em qualquer sentido.","フィルムを復元しよう。各断片は連続する3コマで、逆向きの場合もある。","Rekonstruiere den Film. Jeder Streifen zeigt drei aufeinanderfolgende Bilder, vorwärts oder rückwärts.","Reconstitue le film. Chaque fragment montre trois images consécutives, dans un sens ou dans l’autre.","Susun kembali filmnya. Tiap potongan berisi tiga gambar berurutan, bisa maju atau mundur.","필름을 복원하세요. 각 조각은 연속 세 컷이고 순서가 반대일 수도 있어요.")));
+ const parts=[];
+ const gap=(i)=>[solved[i],"?",solved[i+2]];
+ let blank=-1;
+ if(stage<2){
+  for(let i=0;i<n-1;i+=2)parts.push(solved.slice(i,i+3));
+ }else if(stage<4){
+  if(stage===3)blank=3+rand(n-6);
+  for(let i=0;i<n-1;i++){
+   if(i===blank)continue;
+   parts.push(i===blank-1?gap(i):solved.slice(i,i+2));
+  }
+ }else{
+  // Two adjacent pairs fix the central frame of the opening triple.
+  // Distances of two force alternating lanes. One unused letter fills the free edition's last gap.
+  parts.push(solved.slice(0,2),solved.slice(1,3));
+  for(const i of pro?[1,2,3,4,5,6]:[1,2,3,5])parts.push(gap(i));
+ }
+ const clues=shuffle(parts.map((row,i)=>stage&&i!==0&&(i===1||rand(2))?row.slice().reverse():row.slice()));
+ root.append(el("p","tw-prompt",tr("Rebuild the strip. Each fragment shows consecutive frames.","复原胶片。每段里的帧都连续。","復原底片。每段裡的畫格都連續。","Reconstruye la tira. Cada fragmento muestra fotogramas consecutivos.","Monte a tira. Os quadros de cada trecho são consecutivos.","フィルムを復元しよう。各断片のコマは連続している。","Rekonstruiere den Film. Jeder Streifen zeigt aufeinanderfolgende Bilder.","Reconstitue le film. Chaque fragment montre des images consécutives.","Susun filmnya. Tiap potongan berisi gambar yang berurutan.","필름을 복원하세요. 각 조각의 컷은 연속되어 있어요.")+" "+(stage===0?
+  tr("All fragments run the same way.","片段方向一致。","片段方向一致。","Todos van en el mismo sentido.","Todos seguem o mesmo sentido.","断片はすべて同じ向き。","Alle laufen in dieselbe Richtung.","Tous sont dans le même sens.","Semua potongan searah.","모든 조각의 방향이 같아요."):
+  tr("Some are reversed.","部分片段已倒放。","部分片段已倒放。","Algunos están invertidos.","Alguns estão invertidos.","逆向きの断片もある。","Manche laufen rückwärts.","Certains sont inversés.","Beberapa potongan terbalik.","일부 조각은 거꾸로예요."))+(stage>=3?" "+tr("Each ? hides one frame.","每个 ? 遮住一帧。","每個 ? 遮住一格。","Cada ? oculta un fotograma.","Cada ? esconde um quadro.","? はそれぞれ1コマ分。","Jedes ? verdeckt ein Bild.","Chaque ? cache une image.","Tiap ? menutupi satu gambar.","? 하나에 한 컷이 가려져 있어요."):"")));
  const scraps=el("div","tc-scraps");
  clues.forEach(row=>{
   const strip=el("div","tc-strip");
@@ -121,8 +145,21 @@ games.film=function(ctx){
  const go=button(tr("Check the strip","核对胶片","核對底片","Comprobar","Conferir","確認する","Prüfen","Vérifier","Periksa","확인하기"),()=>{
   if(!ctx.active())return;
   selected=-1;update();
-  const answer=matches(tiles)?tiles:solved;
-  finish(matches(tiles),tr("Join the matching ends, flipping fragments as needed.","把相同的端点接起来，必要时将片段倒过来。","把相同的端點接起來，必要時將片段倒過來。","Une los extremos iguales e invierte los fragmentos que haga falta.","Junte as pontas iguais e inverta os trechos se necessário.","同じ端をつなぎ、必要に応じて断片を逆にする。","Verbinde gleiche Enden und drehe die Abschnitte bei Bedarf um.","Relie les extrémités identiques en retournant les fragments si nécessaire.","Sambungkan ujung yang sama dan balik potongan bila perlu.","같은 끝끼리 잇고 필요하면 조각을 뒤집으세요.")+" "+answer.join(" → "));
+  const correct=matches(tiles),answer=correct?tiles:solved;
+  const chain=solved.slice(0,3).join(" · "),middle=solved[1],first=parts[0].join(" · ");
+  const hint=stage<2?
+   tr("Start with @. Match one end at a time. A shared frame occupies one slot.","从 @ 入手，每次只接一端。重合帧只占一格。","從 @ 入手，每次只接一端。重疊畫格只佔一格。","Empieza con @. Une un extremo cada vez. El fotograma compartido ocupa un solo lugar.","Comece por @. Una uma ponta por vez. O quadro em comum ocupa um só espaço.","@ から片端ずつつなごう。重なるコマは1つだけ置く。","Beginne mit @. Schließe ein Ende nach dem anderen an. Ein gemeinsames Bild zählt nur einmal.","Pars de @ et raccorde un bout à la fois. L’image commune ne compte qu’une fois.","Mulai dari @. Sambung satu ujung tiap kali. Gambar yang sama hanya menempati satu tempat.","@ 부터 한쪽 끝씩 이어 보세요. 겹치는 컷은 한 칸만 차지해요.").replace("@",first):
+   stage===2?
+   tr("@ occurs in two pairs. Place its two neighbors on opposite sides. Letters seen once belong at the ends.","@ 在两对里出现。把两个邻居放在它两侧，只出现一次的字母留在端点。","@ 在兩對裡出現。把兩個鄰居放在它兩側，只出現一次的字母留在端點。","@ aparece en dos pares. Coloca un vecino a cada lado. Las letras que solo aparecen una vez van en los extremos.","@ aparece em dois pares. Coloque um vizinho de cada lado. Letras que só aparecem uma vez vão nas pontas.","@ を含む2組の相手を左右に置こう。1回しか出ない文字は両端に来る。","@ kommt in zwei Paaren vor. Setze die Nachbarn links und rechts davon. Einzelne Buchstaben gehören an die Enden.","@ apparaît dans deux paires. Place un voisin de chaque côté. Les lettres vues une seule fois vont aux extrémités.","@ muncul dalam dua pasangan. Taruh satu tetangga di tiap sisi. Huruf yang muncul sekali ada di ujung.","@ 가 들어간 두 쌍의 나머지 글자를 양옆에 놓으세요. 한 번만 나온 글자는 양 끝에 와요.").replace("@",middle):
+   stage===3?
+   tr("Build the two chains without @. Turn their matching ends inward, then check that only one letter is unused.","先搁置 @，拼出两条短链。让对应端点相对，再检查是否只剩一个字母。","先擱置 @，拼出兩條短鏈。讓對應端點相對，再檢查是否只剩一個字母。","Aparta @ y forma dos cadenas. Enfrenta los extremos indicados y comprueba que solo quede una letra.","Deixe @ de lado e monte duas sequências. Vire as pontas indicadas para dentro e confira se sobra uma letra.","@ を除いて2本につなごう。指定の端を向かい合わせ、余る文字が1つか確認。","Bilde ohne @ zwei Ketten. Drehe die passenden Enden nach innen. Bleibt genau ein Buchstabe übrig?","Forme deux chaînes sans @. Tourne les bouts indiqués vers l’intérieur. Il doit rester une seule lettre.","Sisihkan @ dan susun dua rantai. Hadapkan kedua ujung yang ditunjuk. Pastikan tersisa satu huruf.","@ 를 빼고 두 줄로 이으세요. 해당 끝을 마주 보게 하고 글자가 하나만 남는지 확인하세요.").replace("@",gap(blank-1).join(" ")):
+   tr("Anchor @. Each ? links positions two apart. Try both sides and rule out slots already taken.","先固定 @。每个 ? 两端相距两格，分别向左右试跳，排除已占的格子。","先固定 @。每個 ? 兩端相距兩格，分別向左右試跳，排除已佔的格子。","Fija @. Los extremos de cada ? distan dos posiciones. Prueba ambos lados y descarta los lugares ocupados.","Fixe @. As pontas de cada ? ficam a duas casas de distância. Teste os dois lados e descarte casas ocupadas.","@ を固定。? の両端は2マス離れる。左右に2マス進み、埋まった位置を除こう。","Fixiere @. Die Enden um ein ? liegen zwei Plätze auseinander. Prüfe beide Seiten und streiche belegte Plätze.","Fixe @. Les lettres de part et d’autre de chaque ? sont à deux cases de distance. Teste les deux côtés et élimine les cases prises.","Tetapkan @. Ujung tiap ? berjarak dua kotak. Coba kedua arah dan coret kotak yang sudah terisi.","@ 를 고정하세요. ? 양쪽 글자는 두 칸 떨어져 있어요. 양쪽으로 두 칸씩 가 보고 이미 찬 자리를 제외하세요.").replace("@",chain);
+  ctx.teach?.(hint);
+  const why=stage<3?
+   tr("Join matching ends, flipping fragments as needed.","把相同的端点接起来，必要时将片段倒过来。","把相同的端點接起來，必要時將片段倒過來。","Une los extremos iguales e invierte los fragmentos que haga falta.","Junte as pontas iguais e inverta os trechos se necessário.","同じ端をつなぎ、必要に応じて断片を逆にする。","Verbinde gleiche Enden und drehe die Abschnitte bei Bedarf um.","Relie les extrémités identiques en retournant les fragments si nécessaire.","Sambungkan ujung yang sama dan balik potongan bila perlu.","같은 끝끼리 잇고 필요하면 조각을 뒤집으세요."):
+   tr("The pairs fix adjacent frames. Fill each gap so exactly one frame separates its ends.","先按相邻帧定位，再让每个缺口两端恰好隔一帧。","先按相鄰畫格定位，再讓每個缺口兩端恰好隔一格。","Coloca los pares juntos. Deja un solo fotograma entre los extremos de cada hueco.","Junte os pares. Deixe um único quadro entre as pontas de cada lacuna.","ペアを隣同士に置き、欠けた部分の両端に必ず1コマ挟む。","Setze die Paare nebeneinander. Zwischen die Enden jeder Lücke passt genau ein Bild.","Place les paires côte à côte. Chaque trou doit contenir exactement une image.","Rapatkan tiap pasangan. Sisipkan tepat satu gambar di tiap celah.","각 쌍을 나란히 놓고 빈칸마다 딱 한 컷씩 넣으세요.");
+  const filled=parts.filter(row=>row.includes("?")).map(row=>solved.slice(solved.indexOf(row[0]),solved.indexOf(row[0])+3).join("·")).join(" / ");
+  finish(correct,why+(filled?" "+filled:"")+"\n"+answer.join(" → "));
  },"tw-button tw-go");
  root.append(scraps,help,track,go);
 };

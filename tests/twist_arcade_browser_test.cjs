@@ -23,7 +23,7 @@ async function run(browser,platform,lang){
     window.testReplies.push([id,previous]);
     if(window.simulateFailure)throw Error('offline');
     if(!window.allowedTwist)return {ok:false,reason:'membership'};
-    return {ok:true,seed:345678,extra:id==='fish'?{id:previous===1?'pane':'shade',lines:Array.from({length:8},(_,i)=>Array(10).fill('Demo evidence '+i))}:null};
+    return {ok:true,seed:345678,extra:id==='fish'?{id:previous===1?'pane':'shade',method:Array(10).fill('Demo technique'),lines:Array.from({length:8},(_,i)=>Array(10).fill('Demo evidence '+i))}:null};
    }};
   `});
   return r.fulfill({contentType:mime[path.extname(file)],body:fs.readFileSync(file)});
@@ -50,7 +50,8 @@ async function run(browser,platform,lang){
    for(const id of games){
     await start(id);const stage=q('.tw-stage');
     check(stage?.dataset.game===id&&stage.querySelector('button')&&stage.children.length>=1&&!stage.querySelector('a')&&stage.querySelector('.tw-prompt'),'start '+id);
-    check(!q('.tw-result'),'no spoilers '+id);
+    check(!q('.tw-result')&&!q('.tw-technique'),'no spoilers '+id);
+    check(all('.tw-filled').length===1,'difficulty '+id);
     layout(id);
     if(id==='fish'){
      check(q('.tc-answers').hidden,'hidden answers');
@@ -58,6 +59,7 @@ async function run(browser,platform,lang){
      check(!q('.tc-answers').hidden,'unlocked choices');
      q('.tc-answers button').click();
      check(q('.tw-result')&&q('.tw-stage').inert,'submit');
+     check(pro?q('.tw-technique p')?.textContent==='Demo technique':!q('.tw-technique'),'member coaching');
      if(pro){
       q('.tw-result .tw-go').click();await tick();
       check(window.testReplies.at(-1)[1]===1,'next case');
@@ -68,6 +70,7 @@ async function run(browser,platform,lang){
      all('.tc-cell')[0].click();all('.tc-cell')[1].click();
      check(q('.tc-cell').textContent===before[1],'film exchange');
      q('.tw-stage .tw-go').click();check(q('.tw-result'),'film scoring');
+     check(!!q('.tw-technique')===pro,'film coaching');
     }
     back();
    }
