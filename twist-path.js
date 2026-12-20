@@ -64,7 +64,14 @@ games.route=function(ctx) {
   const stage=ctx.stage??Math.floor((ctx.index||0)/(pro?10:2));
   const limit=pro?2:1, steps=(pro?12:6)+stage*2;
   const {broken,solution}=makeLoop(rand,limit,steps);
-  if(pro)ctx.teach?.(stage<2?tr(
+  if(pro){
+   const fixed=flipped(broken,solution);
+   const balance=code=>[[1,3],[0,2]].map(([a,b])=>{
+     const x=code.filter(d=>d===a).length,y=code.filter(d=>d===b).length;
+     return "("+arrows[a]+" − "+arrows[b]+")  "+x+" − "+y+" = "+(x-y);
+   }).join("    ·    ");
+   const example=tr("Arrow counts before and after","改动前、后的箭头计数","調整前後的箭頭數","Recuento antes y después","Contagem antes e depois","変更前と変更後の矢印の数","Pfeile vorher und nachher","Nombre de flèches avant et après","Jumlah panah sebelum dan sesudah","수정 전후 화살표 수");
+   ctx.teach?.((stage<2?tr(
     "Count opposite arrows in pairs. Each reversal changes the balance on one axis by two. Keep only pairs that cancel both imbalances, then check for revisits.",
     "先把左右、上下箭头分别抵消。每次反转会让一个方向轴上的差额改变两格。只试能让两轴差额归零的组合，再检查重访。",
     "先將左右、上下箭頭分別抵銷。每次反轉會讓一個軸上的差額改變兩格。只試能讓兩軸差額歸零的組合，再檢查有沒有重複經過。",
@@ -86,7 +93,8 @@ games.route=function(ctx) {
     "La dernière et la première flèche sont aussi voisines. Si deux voisines s’opposent, inverse exactement l’une des deux pour éviter un aller-retour. Teste le reste pas à pas.",
     "Panah terakhir dan pertama juga bertetangga. Jika dua panah bersebelahan berlawanan arah, balik tepat satu agar tidak langsung berbalik arah. Uji sisanya selangkah demi selangkah.",
     "마지막과 첫 화살표도 이웃해요. 서로 반대인 이웃 화살표는 하나만 뒤집어야 바로 되돌아가지 않아요. 남은 후보는 한 걸음씩 확인하세요."
-  ));
+   ))+"\n"+example+"\n"+balance(broken)+"\n"+balance(fixed)+"\n"+fixed.map(d=>arrows[d]).join(" "));
+  }
   const box=el("div","tp-stage"), screen=el("div","tp-monitor");
   const prompt=tr(
     "Reverse "+limit+" arrow"+(pro?"s":"")+" to get home on the last move. No earlier revisits.",
@@ -225,7 +233,11 @@ games.bell=function(ctx){
   const diffA=(error+rand(3))*sign, diffB=-(error+rand(4))*sign;
   const alarm=answer+wait+(early?0:span), warning=answer-lag-(early?0:span);
   const ref=base-7, ref2=ref-17;
-  if(pro)ctx.teach?.(relay?tr(
+  if(pro){
+   const verify=tr("Check both delays","代回实际时刻，验证两段间隔","代回實際時刻，驗算兩段間隔","Comprueba los dos intervalos","Confira os dois intervalos","両方の時間差を検算","Beide Zeitspannen prüfen","Vérifie les deux intervalles","Periksa kedua selang waktu","두 시간 간격 검산");
+   const unit=tr("min","分钟","分鐘","min","min","分","Min.","min","menit","분");
+   const elapsed=(last,first,min)=>clockTime(last)+" − "+clockTime(first)+" = "+(last-first)+" "+unit+"  ∈  ["+min+", "+(min+span)+"] "+unit;
+   ctx.teach?.((relay?tr(
     "Use A as a bridge. Subtract A’s error from its second reading to find the real time there. Compare B with that instant, then correct both event logs before applying the delays.",
     "用 A 钟串起两份对时记录。用第二份记录里的 A 读数减去 A 的有正负号误差，求出当时的实际时间。再算 B 的误差，校正两条日志后才处理时间间隔。",
     "用 A 鐘串起兩份校時紀錄。將第二筆 A 讀數減去 A 帶正負號的誤差，算出當時的實際時間。再算 B 的誤差，校正兩筆紀錄後才處理時間間隔。",
@@ -247,7 +259,8 @@ games.bell=function(ctx){
     "Corrige les horloges. Remonte le temps depuis la sonnerie et avance depuis le capteur. Vérifie la minute commune dans les deux intervalles, bornes incluses.",
     "Koreksi kedua jam. Hitung mundur dari bel dan maju dari sensor. Uji menit yang sama pada kedua rentang, termasuk batasnya.",
     "두 시계를 먼저 보정하세요. 벨에서는 거꾸로, 센서에서는 앞으로 계산하세요. 양 끝을 포함해 겹치는 시각이 두 범위에 모두 맞는지 확인하세요."
-  ));
+   ))+"\n"+verify+"\nA · "+elapsed(alarm,answer,wait)+"\nB · "+elapsed(answer,warning,lag));
+  }
   const board=el("div","tp-stage"), clues=el("div","tp-evidence");
   const prompt=tr(
     "Find the actual time the vault opened, to the minute. Each clock’s offset stays constant.",

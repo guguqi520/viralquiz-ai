@@ -186,7 +186,7 @@
       const explanation = position(diff) + ' · ' + short(base[diff]) + ' → ' + short(alt);
       if (pro && i === 3) {
         const lane = Math.floor(diff / width) + 1;
-        ctx.teach?.(stage < 2 ? tr(
+        ctx.teach?.((stage < 2 ? tr(
           `On row ${lane}, compare two tiles at a time from the left. Check the outline first, then the center. Count back from the right to confirm the column.`,
           `重看第${lane}行，从左边每两格一组，先比轮廓，再比中心。最后从右边倒数，确认没串列。`,
           `重看第${lane}列，從左邊每兩格一組，先比輪廓，再比中心。最後從右邊倒數，確認沒看錯欄。`,
@@ -208,7 +208,7 @@
           `À la ligne ${lane}, redresse mentalement chaque paire. Compare les symboles au centre puis les angles de départ en repérant le haut de chaque objet.`,
           `Di baris ${lane}, bayangkan tiap pasangan berdiri tegak. Bandingkan simbol tengah, lalu periksa arah semula dengan melihat bagian atas tiap benda.`,
           `${lane}행의 같은 위치에 있는 그림을 머릿속으로 똑바로 세워 가운데 무늬를 비교하세요. 물체의 윗부분을 기준으로 원래 방향도 따로 확인하세요.`
-        ));
+        )) + '\n' + position(diff) + '    ' + describe(base[diff]) + ' → ' + describe(alt));
       }
       play.append(el('p','tw-prompt',prompt));
       const pictures = el('div', 'tws-pair');
@@ -305,7 +305,7 @@
       const explanation = lines + ' · ' + counts.join(' + ') + (height > 1 ? ' = ' + total : '');
       if (pro && i === 3) {
         const gaps = width - 1;
-        ctx.teach?.(stage < 2 ? tr(
+        ctx.teach?.((stage < 2 ? tr(
           'Split each row wherever the pattern changes. A run of four gives three pairs. Mark the three gaps and check that no mark crosses a split.',
           '每行在花纹变化处断开。同纹连成四个就有三对，把中间三道短线点亮，再查有没有标记跨过断点。',
           '每排在花紋改變處切開。同紋連成四個就有三對，點亮中間三道短線，再查有沒有記號跨過分界。',
@@ -327,7 +327,7 @@
           `Pars de ${gaps} intervalles par ligne et retire un point à chaque changement de motif. Sur toute la grille, paires et changements doivent donner ${height * gaps}.`,
           `Mulai dengan ${gaps} celah per baris, lalu kurangi satu setiap kali pola berubah. Jumlah pasangan dan perubahan di semua baris harus ${height * gaps}.`,
           `줄마다 간격 ${gaps}개에서 시작해 무늬가 바뀔 때마다 하나씩 빼세요. 모든 줄의 쌍 수와 무늬가 바뀐 횟수를 더하면 ${height * gaps}이 되어야 해요.`
-        ));
+        )) + '\n' + counts.map(n => '(' + gaps + ' − ' + (gaps - n) + ')').join(' + ') + ' = ' + total);
       }
       for (const value of values) {
         const b = button(String(value), () => {
