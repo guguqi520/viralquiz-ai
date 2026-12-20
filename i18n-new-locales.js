@@ -1248,7 +1248,7 @@ const catalogs={
       "privacy_030": "對於由伺服器核對答案的會員題目，我們也會傳送題目識別碼、你選擇的答案選項和語言，用於核對答案並提供解析。這些提交與上述彙總遊戲統計分開處理。"
     },
     "id": {
-      "about_001": "Tentang ViralQuiz AI | ViralQuiz AI",
+      "about_001": "Tentang ViralQuiz",
       "about_002": "Tentang ViralQuiz AI",
       "about_003": "ViralQuiz AI adalah situs kuis gratis multibahasa dengan tantangan singkat logika, pengetahuan, visual, dan harian.",
       "about_004": "Cara kerja",

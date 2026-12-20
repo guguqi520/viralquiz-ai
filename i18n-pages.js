@@ -4,7 +4,7 @@
 if(!root.VQLocale)return;
 const catalog={
   "en": {
-    "about_001": "About ViralQuiz AI | ViralQuiz AI",
+    "about_001": "About ViralQuiz",
     "about_002": "About ViralQuiz AI",
     "about_003": "ViralQuiz AI is a free multilingual quiz site with short logic, trivia, visual and daily challenges.",
     "about_004": "How it works",
