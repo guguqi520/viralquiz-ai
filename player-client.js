@@ -8,7 +8,7 @@
  const PUB="sb_publishable_y7LQ7UOlEN2Iwi_PD_7stg_julwZr0i";
  const SESSION="viralquiz_auth_tab_session";
  const CATEGORIES=new Set(["logic","trivia","visual","featured","ai","daily","random","personality","memory","reflex","speed","couple","video","fortune","premium"]);
- const PLAY_IDS=new Set([...CATEGORIES,"midnight","holiday","aidaily","daily-adaptive","visual-arcade","fortune-doors","fortune-luck","puzzle-rules","puzzle-balance","puzzle-repair"]);
+ const PLAY_IDS=new Set([...CATEGORIES,"twists","midnight","holiday","aidaily","daily-adaptive","visual-arcade","fortune-doors","fortune-luck","puzzle-rules","puzzle-balance","puzzle-repair"]);
  let verified=null,checking=null,renewing=null,gatePending=false,round=null,sending=false,accountId=null;
  const queue=[];
  function resetMeasurement(identity=null){
@@ -84,6 +84,11 @@
    const next=new URLSearchParams();
    if(name==="index.html"){
     const id=url.searchParams.get("quiz");if(PLAY_IDS.has(id))next.set("quiz",id);
+    if(id==="twists"){
+     const level=url.searchParams.get("level"),tier=url.searchParams.get("tier");
+     if(["free","premium"].includes(tier))next.set("tier",tier);
+     if(["rotate","spot","route","mirror","dots","coffee","fish","cards","bell","film"].includes(level))next.set("level",level);
+    }
     if(id==="midnight"){
      for(const [key,pattern] of [["file",/^(detective|ghost|horror|twist|escape)$/],["pack",/^([1-9]|1[0-9]|20)$/],["tier",/^(free|premium)$/],["clock",/^1$/],["stories",/^(en|zh|zh-CN|zh-TW|es|pt-BR|de|fr|ja|ko|id)$/]]){
       const value=url.searchParams.get(key);if(value&&pattern.test(value))next.set(key,value);
@@ -250,7 +255,17 @@
   if(window.VQNativeAge?.enabled)window.VQNativeAge.assertCurrent(revision);
   return result;
  }
- window.VQPlayer=Object.freeze({midnightCase,require:requireAccount,ensure,continuation,route,accountLink,begin,answer,end,
+ async function twistRound(id,owner,previous=null){
+  if(!owner||!await ensure()||verified?.userId!==owner)throw Error("session_changed");
+  const revision=window.VQNativeAge?.revision?.();
+  if(window.VQNativeAge?.enabled)window.VQNativeAge.assertCurrent(revision);
+  const key=verified.token;
+  const result=await request("/rest/v1/rpc/vq_twist_round_v1",{p_game:id,p_previous:previous},key);
+  if(saved()?.token!==key||verified?.userId!==owner)throw Error("session_changed");
+  if(window.VQNativeAge?.enabled)window.VQNativeAge.assertCurrent(revision);
+  return result;
+ }
+ window.VQPlayer=Object.freeze({midnightCase,twistRound,require:requireAccount,ensure,continuation,route,accountLink,begin,answer,end,
   get identityScope(){return verified&&saved()?.token===verified.token?verified.userId:null;},
   forget(){verified=null;resetMeasurement();},
  });

@@ -50,6 +50,7 @@ VERIFY_FILES.add('feedback-inbox.js')
 VERIFY_FILES.update({'art-fox-' + pose + '.webp' for pose in (
     'star', 'book', 'detective', 'lantern', 'crown', 'sprint', 'trophy', 'cheer',
     'heart', 'mic', 'gift', 'party')})
+VERIFY_FILES.update(['twist-arcade.css', 'twist-arcade.js', 'twist-motion.css', 'twist-motion.js', 'twist-spot.css', 'twist-spot.js', 'twist-path.css', 'twist-path.js', 'twist-swap.css', 'twist-swap.js', 'twist-case.css', 'twist-case.js'])
 VERIFY_FILES.update({'midnight-free.js', 'midnight.js', 'midnight.css'})
 VERIFY_FILES.update({'season-calendar.js','art-winter-village.webp','art-midnight-sky.webp','art-festive-gift.webp','art-festive-clock.webp'})
 VERIFY_FILES.update({'visual-system.css', 'game-feedback.css', 'game-feedback.js'})

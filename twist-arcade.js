@@ -1,0 +1,146 @@
+/* Twist Arcade. Player-selected interactions stay within the tab.
+ * Premium editions request a new challenge from the membership service.
+ * Only aggregate play events go to the existing gameplay counter. */
+(()=>{
+'use strict';
+const w=window,doc=document;
+const languages=['en','zh-CN','zh-TW','es','pt-BR','ja','de','fr','id','ko'];
+const locale=()=>w.VQLocale?.get()||'en';
+const tr=(...words)=>words[languages.indexOf(locale())]||words[0];
+const link=url=>w.VQLocale?.withLocale(url)||url;
+const el=(tag,cls='',text='')=>{const node=doc.createElement(tag);node.className=cls;if(text!=='')node.textContent=text;return node;};
+const button=(label,click,cls='tw-button')=>{const b=el('button',cls,label);b.type='button';b.addEventListener('click',click);return b;};
+const games=['rotate','spot','route','mirror','dots','coffee','fish','cards','bell','film'];
+const names=()=>[
+ tr('Spinning arrows','旋转箭头','旋轉箭頭','Flechas giratorias','Setas giratórias','回転する矢印','Drehende Pfeile','Flèches en rotation','Panah berputar','회전 화살표'),
+ tr('Four rounds of differences','四轮找不同','四輪找不同','Cuatro rondas de diferencias','Quatro rodadas de diferenças','間違い探し・全4回','Vier Runden Fehlersuche','Quatre manches de différences','Empat ronde cari beda','틀린 그림 네 판'),
+ tr('Reverse the route','反向箭头','反向箭頭','Invierte la ruta','Inverta o caminho','逆向きの矢印','Pfeil umdrehen','Inverse la flèche','Balikkan arah','화살표 뒤집기'),
+ tr('Mirror signs','镜像路牌','鏡像路牌','Señales en el espejo','Placas no espelho','鏡の中の標識','Spiegelschilder','Panneaux en miroir','Rambu cermin','거울 속 표지판'),
+ tr('Overlapping pairs','重叠数点','重疊數點','Pares solapados','Pares sobrepostos','重なるペア','Überlappende Paare','Paires superposées','Pasangan bertumpuk','겹치는 쌍'),
+ tr('Coffee & milk','牛奶咖啡交换','牛奶咖啡交換','Café y leche','Café e leite','ミルクとコーヒー','Kaffee und Milch','Café et lait','Kopi dan susu','커피와 우유'),
+ tr('The case of two fish','双鱼奇案','雙魚奇案','El caso de los dos peces','O caso dos dois peixes','二匹の魚の謎','Der Fall der zwei Fische','Le mystère des deux poissons','Misteri dua ikan','두 물고기의 비밀'),
+ tr('Move the cards','移牌解谜','移牌解謎','Mueve las cartas','Mova as cartas','カードを動かそう','Karten verschieben','Déplace les cartes','Pindahkan kartu','카드 옮기기'),
+ tr('The vault bell','金库铃声','金庫鈴聲','La alarma de la bóveda','O alarme do cofre','金庫のベル','Tresoralarm','La cloche du coffre','Bel brankas','금고의 종소리'),
+ tr('Missing film','失踪胶片','失蹤膠片','La película perdida','O filme perdido','消えたフィルム','Verschollener Film','La pellicule perdue','Film yang hilang','사라진 필름')
+];
+const title=()=>tr('Twist Arcade','反转游乐场','反轉遊樂場','Giros de ingenio','Virada de jogo','ひらめき広場','Knobelhalle','Arcade des énigmes','Arena teka-teki','반전 놀이터');
+const free=()=>tr('Free','免费','免費','Gratis','Grátis','無料','Kostenlos','Gratuit','Gratis','무료');
+const member=()=>tr('Premium','会员进阶','會員進階','Premium','Premium','プレミアム','Premium','Premium','Premium','프리미엄');
+const hook=()=>tr('Flip a sign, fix a route or solve a mystery.','翻转路牌，修复路线，追查一桩双鱼奇案。','翻轉路牌，修復路線，追查一樁雙魚奇案。','Refleja señales, repara rutas o resuelve un misterio.','Espelhe placas, corrija rotas ou desvende um mistério.','標識を反転させ、道を直して、魚の謎に挑もう。','Spiegle Schilder, ändere Wege und löse einen Fall.','Inverse les panneaux, corrige la route et mène l’enquête.','Balik rambu, perbaiki rute, atau pecahkan misteri.','표지판을 뒤집고 길을 고쳐 미스터리를 풀어 보세요.');
+const more=()=>tr('Extra steps, trickier patterns and two exclusive cases.','多步推演、更细的图案差异，还有两宗独家案件。','多步推演、更細的圖案差異，還有兩宗獨家案件。','Más pasos, detalles sutiles y dos casos exclusivos.','Mais etapas, detalhes sutis e dois casos exclusivos.','手順も細部も難しくなり、限定の事件が2本加わります。','Mehr Schritte, feinere Details und zwei exklusive Fälle.','Plus d’étapes, de petits détails et deux enquêtes exclusives.','Langkah ekstra, detail halus dan dua kasus eksklusif.','더 많은 단계, 미세한 차이, 두 가지 독점 사건.');
+const select=()=>tr('Pick a game','选择玩法','選擇玩法','Elige un juego','Escolha um jogo','ゲームを選ぶ','Spiel wählen','Choisis un jeu','Pilih permainan','게임 선택');
+const back=()=>tr('All games','全部游戏','所有遊戲','Todos los juegos','Todos os jogos','ゲーム一覧','Alle Spiele','Tous les jeux','Semua permainan','모든 게임');
+const next=()=>tr('Next game','下个玩法','下個玩法','Siguiente juego','Próximo jogo','次のゲーム','Nächstes Spiel','Jeu suivant','Permainan berikut','다음 게임');
+const again=()=>tr('Play again','再玩一局','再玩一局','Volver a jugar','Jogar novamente','もう一度','Erneut spielen','Rejouer','Main lagi','다시 하기');
+const access=()=>tr('Unlock this edition with Premium.','开通会员即可进入进阶版。','開通會員即可進入進階版。','Accede con Premium.','Jogue esta versão com Premium.','このモードはプレミアム限定です。','Mit Premium freischalten.','Débloque cette version avec Premium.','Buka edisi ini dengan Premium.','프리미엄으로 이용하세요.');
+const error=()=>tr('Couldn’t open this round. Please try again.','本局暂时无法打开，请重试。','本局暫時無法開啟，請重試。','No se pudo iniciar. Inténtalo de nuevo.','Não foi possível abrir. Tente de novo.','開始できません。もう一度お試しください。','Start fehlgeschlagen. Bitte erneut versuchen.','Impossible d’ouvrir la partie. Réessaie.','Gagal memulai. Coba lagi.','시작할 수 없습니다. 다시 시도하세요.');
+const art=['M8 21a13 13 0 1 1 6 10 M3 15l5 6 6-5 M14 21l11-9-2 11-3-4z','M5 5h11v11H5zM24 5h11v11H24zM5 24h11v11H5zM35 29.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 1 1 11 0','M5 32h23q6 0 6-6V14q0-5-5-5H9m6-5-6 5 6 6M5 28v8','M20 3v34M4 11h7l5 6-5 6H4zM36 11h-7l-5 6 5 6h7z','M17 20a6 6 0 1 1-12 0 6 6 0 1 1 12 0 M26 20a6 6 0 1 1-12 0 6 6 0 1 1 12 0 M35 20a6 6 0 1 1-12 0 6 6 0 1 1 12 0','M5 14h23v9a10 10 0 0 1-10 10h-3A10 10 0 0 1 5 23zM28 16h3a5 5 0 0 1 0 10h-3M12 9q4-2 1-6M20 9q4-2 1-6M4 36h29','M4 13q11-13 23 0Q15 26 4 13M27 13l8-6v12zM36 28q-11-13-23 0 11 13 23 0M13 28l-8-6v12z','M14 6h19v25H14zM10 11H6v25h20v-2M23 12l5 6-5 6-5-6z','M6 29h28l-4-6v-7a10 10 0 0 0-20 0v7zM20 3v3M16 33q4 6 8 0M4 14q0-5 4-8M36 14q0-5-4-8','M4 6h32v28H4zM4 12h32M4 28h32M12 6v6m8-6v6m8-6v6M12 28v6m8-6v6m8-6v6M17 16l7 4-7 4z'];
+function icon(i){
+ const ns='http://www.w3.org/2000/svg',svg=doc.createElementNS(ns,'svg'),path=doc.createElementNS(ns,'path');
+ svg.setAttribute('viewBox','0 0 40 40');svg.setAttribute('aria-hidden','true');path.setAttribute('d',art[i]);svg.append(path);return svg;
+}
+function mount(){
+ const entry=doc.getElementById('twist-entry');if(!entry)return;
+ const linkEl=el('a','tw-banner'),caption=el('span','tw-caption');
+ linkEl.href=link('index.html?quiz=twists&tier='+(doc.documentElement.dataset.screen==='premium-library'?'premium':'free'));
+ caption.append(el('small','',free()+'  /  '+member()),el('strong','',title()),el('span','',hook()));
+ const hero=el('span','tw-hero');hero.setAttribute('aria-hidden','true');
+ linkEl.append(caption,hero,el('span','tw-fly','→'));entry.replaceChildren(linkEl);
+}
+let current,view,pro=false,previousCase=null;
+const allowed=()=>!w.VQNativeAge?.enabled||w.VQNativeAge.allowed();
+const visible=()=>typeof mode!=='undefined'&&mode==='twists'&&view?.isConnected;
+function stop(){
+ const old=current;current=null;
+ if(old){old.abort.abort();if(old.playing)w.VQPlayer?.end(false);}
+ view=null;
+}
+function frame(lobbyMode){
+ const shell=el('section','tw-shell'),bar=el('div','tw-bar');
+ bar.append(button('← '+(lobbyMode?back():select()),lobbyMode?()=>home():()=>lobby(),'tw-minor'),el('span','tw-tag',lobbyMode?tr('10 games','10 种玩法','10 種玩法','10 juegos','10 jogos','全10種','10 Spiele','10 jeux','10 permainan','게임 10종'):(pro?member():free())));
+ shell.append(bar);app.replaceChildren(shell);view=shell;
+ shell.tabIndex=-1;shell.focus({preventScroll:true});shell.scrollIntoView({block:'start',behavior:'instant'});
+ return shell;
+}
+function lobby(){
+ stop();mode='twists';const shell=frame(true);
+ const tabs=el('div','tw-tabs');
+ for(const [value,label] of [[false,free()],[true,member()]]){
+  const b=button(label,()=>{if(pro===value)return;pro=value;lobby();view.querySelector('[aria-pressed=true]').focus({preventScroll:true});},'tw-tab');
+  b.setAttribute('aria-pressed',String(value===pro));tabs.append(b);
+ }
+ const head=el('div','tw-head');head.append(el('h1','',title()),tabs);
+ shell.append(head,el('p','tw-summary',pro?more():hook()));
+ const list=el('div','tw-list'),labels=names();
+ for(const [i,id] of games.entries()){
+  const b=button('',()=>play(id),'tw-card');b.dataset.twist=id;
+  b.append(icon(i),el('small','',String(i+1).padStart(2,'0')),el('strong','',labels[i]));list.append(b);
+ }
+ shell.append(list);
+}
+function play(id){
+ if(!visible()||!games.includes(id)||doc.hidden)return;
+ const before=view,prior=pro;
+ const dest='index.html?quiz=twists&tier='+(pro?'premium':'free')+'&level='+id;
+ if(!w.VQPlayer?.require(()=>{if(before===view&&pro===prior)play(id);},dest))return;
+ const owner=w.VQPlayer.identityScope;if(!owner||!allowed())return;
+ stop();const shell=frame(false),i=games.indexOf(id);
+ const r={id,owner,scope:w.VQNativeSession?.identityScope,abort:new AbortController(),playing:false,done:false};
+ current=r;
+ const valid=()=>r===current&&visible()&&allowed()&&w.VQPlayer.identityScope===owner&&w.VQNativeSession?.identityScope===r.scope;
+ const active=()=>valid()&&!r.done&&!r.abort.signal.aborted;
+ const top=el('div','tw-title');top.append(icon(i),el('h1','',names()[i]));shell.append(top);
+ const root=el('section','tw-stage');root.dataset.game=id;shell.append(root);
+ function unavailable(locked){
+  if(!valid()){if(r===current)lobby();return;}
+  r.abort.abort();if(r.playing)w.VQPlayer.end(false);r.playing=false;
+  root.replaceChildren(el('p','tw-prompt',locked?access():error()));
+  if(locked){
+   const a=el('a','tw-go',member()+' →');a.href=link('plans.html');
+   root.append(a,button(free(),()=>{pro=false;play(id);},'tw-minor'));
+  }else root.append(button(again(),()=>play(id),'tw-go'));
+ }
+ function finish(correct,explanation){
+  if(!active()){if(r===current&&!valid())lobby();return;}
+  r.done=true;r.playing=false;
+  root.inert=true;w.VQPlayer.answer(!!correct,false);w.VQPlayer.end(true);
+  const result=el('section','tw-result');result.tabIndex=-1;result.setAttribute('role','status');
+  result.append(el('h2','',correct?tr('Solved!','推理正确！','推理正確！','¡Resuelto!','Acertou!','正解！','Gelöst!','Bravo !','Benar!','정답!'):tr('See how it works','一起来复盘','一起來復盤','Cómo se resuelve','Como resolver','解き方','So geht’s','La solution','Cara memecahkan','풀이 보기')),el('p','',explanation));
+  const actions=el('div','tw-actions');actions.append(button(again(),()=>play(id),'tw-minor'),button(next()+' →',()=>play(games[(i+1)%games.length]),'tw-go'));
+  result.append(actions);shell.append(result);
+  result.focus({preventScroll:true});result.scrollIntoView({block:'nearest',behavior:'instant'});
+ }
+ async function begin(){
+  root.setAttribute('aria-busy','true');root.append(el('p','tw-loader','●  ●  ●'));
+  try{
+   const data=pro?await w.VQPlayer.twistRound(id,owner,id==='fish'&&previousCase?.owner===owner?previousCase.key:null):{ok:true,seed:1+Math.floor(Math.random()*2147483646)};
+   if(!valid()){if(current===r)lobby();return;}
+   if(!data?.ok){unavailable(data?.reason==='membership');return;}
+   if(!Number.isSafeInteger(data.seed)||data.seed<=0||data.seed>2147483647||typeof w.VQTwists?.[id]!=='function')throw Error('invalid round');
+   let state=data.seed;
+   const rand=n=>{if(!Number.isSafeInteger(n)||n<=0)throw Error('invalid range');state^=state<<13;state^=state>>>17;state^=state<<5;return Math.floor((state>>>0)/4294967296*n);};
+   if(pro&&id==='fish'){
+    if(!['shade','pane'].includes(data.extra?.id)||data.extra.lines?.length!==8||data.extra.lines.some(row=>!Array.isArray(row)||row.length!==10||row.some(text=>typeof text!=='string'||!text.length)))throw Error('invalid story');
+    previousCase={owner,key:data.extra.id};
+   }
+   root.replaceChildren();r.playing=true;
+   w.VQPlayer.begin(pro?'premium':i<5?'visual':'logic','home',1);
+   w.VQTwists[id]({root,pro,seed:data.seed,extra:data.extra||null,lang:locale(),tr,el,button,rand,finish,active,signal:r.abort.signal});
+  }catch{unavailable(false);}finally{root.removeAttribute('aria-busy');}
+ }
+ const guard=e=>{if(!active()){e.stopImmediatePropagation();e.preventDefault();if(current===r&&!valid())lobby();}};
+ for(const type of ['click','pointerdown','keydown','input'])root.addEventListener(type,guard,true);
+ begin();
+}
+function open(params=new URLSearchParams()){
+ pro=params.get('tier')==='premium';lobby();
+ const id=params.get('level');if(games.includes(id))play(id);
+}
+function leave(){if(current&&visible())lobby();}
+w.addEventListener('pagehide',leave);
+w.addEventListener('vq:native-session-changed',()=>{if(current&&current.scope!==w.VQNativeSession?.identityScope)leave();});
+w.addEventListener('vq:native-age-state',()=>{if(!allowed())leave();});
+doc.addEventListener('visibilitychange',()=>{if(!doc.hidden&&current&&current.owner!==w.VQPlayer?.identityScope)leave();});
+if(doc.documentElement.dataset.screen!=='index')mount();
+w.VQTwistArcade=Object.freeze({mount,open,stop});
+})();
