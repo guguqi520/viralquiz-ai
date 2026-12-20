@@ -124,7 +124,7 @@ Deno.serve(async(req:Request)=>{
   const requirements=merchant.requirements;
   if(merchant.business_type!=="company"||merchant.company?.name!=="ROLY-POLIES PTY LTD"||
      merchant.charges_enabled!==true||merchant.payouts_enabled!==true||
-     merchant.business_profile?.support_email!=="viralquizai@gmail.com"||
+     merchant.business_profile?.support_email!=="admin@playviralquiz.com"||
      !requirements||requirements.currently_due?.length!==0||requirements.past_due?.length!==0||
      requirements.pending_verification?.length!==0||requirements.errors?.length!==0||requirements.disabled_reason!==null)
    return answer(503,"merchant_billing_terms_not_approved");
