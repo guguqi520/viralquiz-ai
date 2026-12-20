@@ -27,7 +27,7 @@ const title=()=>tr('Twist Arcade','反转游乐场','反轉遊樂場','Giros de 
 const free=()=>tr('Free','免费','免費','Gratis','Grátis','無料','Kostenlos','Gratuit','Gratis','무료');
 const member=()=>tr('Premium','会员进阶','會員進階','Premium','Premium','プレミアム','Premium','Premium','Premium','프리미엄');
 const hook=()=>tr('Flip a sign, fix a route or solve a mystery.','翻转路牌，修复路线，追查一桩双鱼奇案。','翻轉路牌，修復路線，追查一樁雙魚奇案。','Refleja señales, repara rutas o resuelve un misterio.','Espelhe placas, corrija rotas ou desvende um mistério.','標識を反転させ、道を直して、魚の謎に挑もう。','Spiegle Schilder, ändere Wege und löse einen Fall.','Inverse les panneaux, corrige la route et mène l’enquête.','Balik rambu, perbaiki rute, atau pecahkan misteri.','표지판을 뒤집고 길을 고쳐 미스터리를 풀어 보세요.');
-const more=()=>tr('50 advanced puzzles per game. Choose your next challenge.','每种玩法 50 道进阶题。选择一项，继续挑战。','每種玩法 50 道進階題。選一項繼續挑戰。','50 retos avanzados por juego. Elige uno.','50 desafios avançados por jogo. Escolha um.','各ゲームに上級問題が50問。次の挑戦を選ぼう。','50 Profi-Aufgaben pro Spiel. Wähle deine nächste Herausforderung.','50 défis avancés par jeu. Choisis ton prochain défi.','50 tantangan lanjutan per permainan. Pilih permainanmu.','게임별 고급 문제 50개. 다음 도전을 선택하세요.');
+const more=()=>tr("50 puzzles per game. Every 10 puzzles, the challenge gets harder. Each solution includes a technique to try next time.","每种玩法 50 题，每 10 题升一档。答完看推导，学会下次怎么解。","每種玩法 50 題，每 10 題升一級。答完看推導，學會下次怎麼解。","50 retos por juego. La dificultad sube cada 10 retos. Cada solución incluye una técnica para la próxima vez.","50 desafios por jogo. A dificuldade sobe a cada 10. Cada solução ensina uma técnica para a próxima vez.","各ゲーム50問。10問ごとに難しくなります。解説で次に使えるコツも学べます。","50 Aufgaben pro Spiel. Alle 10 Aufgaben steigt die Schwierigkeit. Jede Lösung zeigt dir eine Methode fürs nächste Mal.","50 défis par jeu. La difficulté augmente tous les 10 défis. Chaque solution présente une méthode à réutiliser.","50 soal per permainan. Kesulitan naik setiap 10 soal. Setiap pembahasan mengajarkan teknik untuk soal berikutnya.","게임마다 50문제예요. 10문제마다 난도가 높아져요. 해설을 보며 다음에 활용할 풀이 요령을 배워 보세요.");
 const select=()=>tr('Pick a game','选择玩法','選擇玩法','Elige un juego','Escolha um jogo','ゲームを選ぶ','Spiel wählen','Choisis un jeu','Pilih permainan','게임 선택');
 const back=()=>tr('All games','全部游戏','所有遊戲','Todos los juegos','Todos os jogos','ゲーム一覧','Alle Spiele','Tous les jeux','Semua permainan','모든 게임');
 const next=()=>tr('Next game','下个玩法','下個玩法','Siguiente juego','Próximo jogo','次のゲーム','Nächstes Spiel','Jeu suivant','Permainan berikut','다음 게임');
@@ -82,6 +82,15 @@ const checking=()=>tr('Checking membership…','正在核实会员资格…','�
 const advance=()=>tr('Next puzzle','下一题','下一題','Siguiente reto','Próximo desafio','次の問題','Nächstes Rätsel','Énigme suivante','Soal berikutnya','다음 문제');
 const full=()=>tr('10 complete. Opening Premium…','已完成 10 题，即将进入会员进阶…','已完成 10 題，即將進入會員進階…','10 retos completados. Abriendo Premium…','10 desafios concluídos. Abrindo Premium…','全10問終了。プレミアムへ…','10 geschafft. Premium wird geöffnet…','10 défis terminés. Ouverture de Premium…','10 selesai. Membuka Premium…','10문제 완료. 프리미엄으로 이동 중…');
 const freeNote=()=>tr('10 free challenges per game. Finish all ten to continue with Premium.','每种玩法免费 10 题，完成后进入会员进阶。','每種玩法免費 10 題，完成後進入會員進階。','10 retos gratis por juego. Continúa con Premium.','10 desafios grátis por jogo. Continue com Premium.','各ゲーム10問無料。その後はプレミアムへ。','10 kostenlose Aufgaben je Spiel. Danach geht es mit Premium weiter.','10 défis gratuits par jeu. Continue avec Premium.','10 tantangan gratis per permainan. Lanjutkan dengan Premium.','게임별 10문제 무료. 이후 프리미엄으로 계속하세요.');
+function difficulty(stage){
+ const line=el('div','tw-difficulty');
+ const name=tr('Difficulty','难度','難度','Dificultad','Dificuldade','難易度','Schwierigkeit','Difficulté','Tingkat kesulitan','난이도');
+ line.append(el('span','',name+'  '+(stage+1)+' / 5'));
+ const meter=el('div','tw-meter');meter.setAttribute('aria-hidden','true');
+ for(let i=0;i<5;i++)meter.append(el('i',i<=stage?'tw-filled':''));
+ line.append(meter);return line;
+}
+const coaching=()=>tr('How to tackle it','解题技巧','解題技巧','Estrategia','Estratégia','解き方のコツ','Lösungsstrategie','Méthode','Teknik penyelesaian','풀이 요령');
 function markCounts(){
  if(!visible())return;
  for(const b of view.querySelectorAll('[data-twist]')){
@@ -155,6 +164,9 @@ function play(id){
  const owner=w.VQPlayer.identityScope;if(!owner||!allowed())return;
  const index=pro?countFor(owner,id)%PRO_LIMIT:countFor(owner,id);
  if(!pro&&index>=FREE_LIMIT){premiumPage(id);return;}
+ const stage=Math.min(4,Math.floor(index/(pro?10:2)));
+ let method='';
+ const teach=value=>{if(pro&&typeof value==='string')method=value.trim();};
  stop();const shell=frame(false),i=games.indexOf(id);
  shell.querySelector('.tw-tag').textContent=(pro?member():free())+'  ·  '+(index+1)+' / '+(pro?PRO_LIMIT:FREE_LIMIT);
  const r={id,owner,scope:w.VQNativeSession?.identityScope,abort:new AbortController(),playing:false,done:false};
@@ -169,6 +181,7 @@ function play(id){
   // and retry controls in the same stage.
   for(const type of guardedEvents)root.removeEventListener(type,guard,true);
   r.abort.abort();if(r.playing)w.VQPlayer.end(false);r.playing=false;
+  shell.querySelector('.tw-difficulty')?.remove();
   root.replaceChildren(el('p','tw-prompt',locked?access():error()));
   if(locked){
    const a=el('a','tw-go',member()+' →');a.href=priceLink();
@@ -183,6 +196,11 @@ function play(id){
   root.inert=true;w.VQPlayer.answer(!!correct,false);w.VQPlayer.end(true);
   const result=el('section','tw-result');result.tabIndex=-1;result.setAttribute('role','status');
   result.append(el('h2','',correct?tr('Solved!','推理正确！','推理正確！','¡Resuelto!','Acertou!','正解！','Gelöst!','Bravo !','Benar!','정답!'):tr('See how it works','一起来复盘','一起來復盤','Cómo se resuelve','Como resolver','解き方','So geht’s','La solution','Cara memecahkan','풀이 보기')),el('p','',explanation));
+  if(pro&&method){
+   const lesson=el('aside','tw-technique');
+   lesson.append(el('h3','',coaching()),el('p','',method));
+   result.append(lesson);
+  }
   const actions=el('div','tw-actions');
   if(pro){
    complete(owner,id,index);
@@ -212,11 +230,12 @@ function play(id){
    const rand=n=>{if(!Number.isSafeInteger(n)||n<=0)throw Error('invalid range');state^=state<<13;state^=state>>>17;state^=state<<5;return Math.floor((state>>>0)/4294967296*n);};
    if(pro&&id==='fish'){
     if(!/^(?:shade|pane|[abcde](?:0[1-9]|10))$/.test(data.extra?.id)||data.extra.lines?.length!==8||data.extra.lines.some(row=>!Array.isArray(row)||row.length!==10||row.some(text=>typeof text!=='string'||!text.length)))throw Error('invalid story');
+    if(Array.isArray(data.extra.method)&&data.extra.method.length===languages.length)teach(tr(...data.extra.method));
 
    }
-   root.replaceChildren();r.playing=true;
+   root.replaceChildren();root.before(difficulty(stage));r.playing=true;
    w.VQPlayer.begin(pro?'premium':i<5?'visual':'logic','home',1);
-   w.VQTwists[id]({root,pro,index,seed:data.seed,extra:data.extra||null,lang:locale(),tr,el,button,rand,finish,active,signal:r.abort.signal});
+   w.VQTwists[id]({root,pro,index,stage,teach,seed:data.seed,extra:data.extra||null,lang:locale(),tr,el,button,rand,finish,active,signal:r.abort.signal});
   }catch{unavailable(false);}finally{root.removeAttribute('aria-busy');}
  }
  const guard=e=>{if(!active()){e.stopImmediatePropagation();e.preventDefault();if(current===r&&!valid())lobby();}};

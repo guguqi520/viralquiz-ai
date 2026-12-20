@@ -43,3 +43,9 @@
 .swx-stage .swx-card:disabled{opacity:1;cursor:default}
 .swx-help{text-align:center;font-size:.94rem;font-weight:650;color:#dcdffd;line-height:1.45;min-height:1.5em}
 @media(prefers-reduced-motion:reduce){.swx-stage .swx-drink,.swx-stage .swx-card{transition:none;animation:none}}
+
+.swx-log.swx-many{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.swx-many:has(> :nth-child(6):last-child),.swx-many:has(> :nth-child(5):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+.swx-table .swx-row:has(> :nth-child(7)){gap:clamp(3px,1vw,7px)}
+.swx-table .swx-row:has(> :nth-child(7)) .swx-card b{font-size:clamp(1.12rem,5.5vw,2.5rem)}
+.swx-unit .swx-label span{min-width:0;line-height:1.35}

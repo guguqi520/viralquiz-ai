@@ -9,7 +9,7 @@
     ['#e1ff95', '#8cd473', '#38898a'], ['#ffbddf', '#fa74ad', '#b54990']
   ];
   // Each badge is drawn around a common inlay. Its asymmetric silhouette
-  // ensures that the rotations in round two are always distinguishable.
+  // keeps every rotation distinguishable.
   function badge(kind, tone, mark, turn) {
     const ns = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(ns, 'svg');
@@ -147,6 +147,7 @@
 
   games.spot = function (ctx) {
     const { tr, rand, el, button, pro } = ctx;
+    const stage = ctx.stage ?? Math.floor((ctx.index || 0) / (pro ? 10 : 2));
     const prompt = tr('Tap the one changed tile in either picture.', '两幅图中只有一格不同，点任意一幅中的那一格。', '兩幅圖中只有一格不同，點選任一幅中的那一格。', 'Toca la única casilla diferente en cualquiera de las dos imágenes.', 'Toque na única casa diferente em qualquer uma das imagens.', '絵が違うマスは1つだけ。どちらの絵でタップしてもOK。', 'Tippe in einem der beiden Bilder auf das einzige veränderte Feld.', 'Touche la seule case différente sur l’une des deux images.', 'Ketuk satu-satunya kotak yang berbeda di salah satu gambar.', '두 그림에서 딱 한 칸만 달라요. 어느 쪽이든 그 칸을 눌러 보세요.');
     const row = tr('Row', '行', '列', 'Fila', 'Linha', '行', 'Zeile', 'Ligne', 'Baris', '행');
     const col = tr('column', '列', '欄', 'columna', 'coluna', '列', 'Spalte', 'colonne', 'kolom', '열');
@@ -165,22 +166,50 @@
       tr('Square','方形','方形','Cuadrado','Quadrado','四角','Quadrat','Carré','Persegi','정사각형')
     ];
     rounds(ctx, 4, (i, play, choose) => {
-      const [width, height] = (pro ? [[4,3],[5,3],[5,4],[6,4]] : [[3,2],[4,2],[4,3],[5,3]])[i];
+      // Compare 6–24 positions. Six columns leave a usable target on a narrow phone.
+      const depth = stage + i + (pro ? 2 : 0);
+      const [width, height] = [[3,2],[4,2],[3,3],[5,2],[4,3],[5,3],[4,4],[6,3],[5,4],[6,4]][depth];
       const size = width * height, diff = rand(size);
       const position = n => {
         const y = Math.floor(n / width) + 1, x = n % width + 1;
         if (ctx.lang.startsWith('zh')) return '第' + y + row + '第' + x + col;
         return /^(ja|ko)/.test(ctx.lang) ? y + row + ' ' + x + col : row + ' ' + y + ', ' + col + ' ' + x;
       };
-      const base = Array.from({length: size}, () => [rand(6), rand(6), rand(4), pro && i > 0 ? rand(4) * 90 : 0]);
+      const base = Array.from({length: size}, () => [rand(6), rand(6), rand(4), depth >= 4 ? rand(4) * 90 : depth >= 2 ? rand(2) * 180 : 0]);
       const alt = base[diff].slice();
-      const feature = i === 0 ? 0 : i === 1 ? 3 : 2;
+      const feature = [[0,0,3,2],[0,3,3,2],[0,3,2,2],[3,3,2,2],[3,2,2,2]][stage][i];
       if (feature === 0) alt[0] = (alt[0] + 1 + rand(5)) % 6;
-      if (feature === 3) alt[3] = (alt[3] + (pro ? 90 : 180)) % 360;
-      if (feature === 2) alt[2] = i === 2 ? [2,3,0,1][alt[2]] : [1,0,3,2][alt[2]];
+      if (feature === 3) alt[3] = (alt[3] + (depth >= 4 ? 90 : 180)) % 360;
+      if (feature === 2) alt[2] = depth < 5 ? [2,3,0,1][alt[2]] : [1,0,3,2][alt[2]];
       const describe = a => names[a[0]] + ' · ' + marks[a[2]] + ' · ' + a[3] + '°';
       const short = a => feature === 0 ? names[a[0]] : feature === 3 ? a[3] + '°' : marks[a[2]];
       const explanation = position(diff) + ' · ' + short(base[diff]) + ' → ' + short(alt);
+      if (pro && i === 3) {
+        const lane = Math.floor(diff / width) + 1;
+        ctx.teach?.((stage < 2 ? tr(
+          `On row ${lane}, compare two tiles at a time from the left. Check the outline first, then the center. Count back from the right to confirm the column.`,
+          `重看第${lane}行，从左边每两格一组，先比轮廓，再比中心。最后从右边倒数，确认没串列。`,
+          `重看第${lane}列，從左邊每兩格一組，先比輪廓，再比中心。最後從右邊倒數，確認沒看錯欄。`,
+          `En la fila ${lane}, compara dos casillas a la vez desde la izquierda. Revisa el contorno y luego el centro. Comprueba la columna contando desde la derecha.`,
+          `Na linha ${lane}, compare duas casas por vez a partir da esquerda. Confira o contorno e depois o centro. Conte da direita para confirmar a coluna.`,
+          `${lane}行目を左から2マスずつ、輪郭、中央の順で見比べよう。右からも数えて列のずれがないか確認しよう。`,
+          `Vergleiche in Zeile ${lane} von links je zwei Felder. Prüfe erst den Umriss, dann die Mitte. Zähle zur Kontrolle von rechts nach.`,
+          `Sur la ligne ${lane}, compare les cases deux par deux depuis la gauche. Vérifie le contour puis le centre. Recompte depuis la droite pour confirmer la colonne.`,
+          `Di baris ${lane}, bandingkan dua kotak sekaligus dari kiri. Periksa bentuk luar lalu tengahnya. Hitung dari kanan untuk memastikan kolomnya.`,
+          `${lane}행에서 왼쪽부터 두 칸씩 윤곽과 가운데를 차례로 비교하세요. 오른쪽부터 다시 세어 열이 맞는지 확인하세요.`
+        ) : tr(
+          `On row ${lane}, mentally turn each pair upright. Match the center symbols first. Then check the original angles separately by looking at the top of each object.`,
+          `重看第${lane}行，想象把两图对应的物件都转正，先对中心符号。再单独核对原来的朝向，用物件顶部作参照。`,
+          `重看第${lane}列，想像把兩圖對應的物件都轉正，先比中心符號。再單獨核對原本的方向，用物件頂部當參照。`,
+          `En la fila ${lane}, imagina que enderezas cada par. Compara los símbolos centrales y luego los ángulos originales fijándote en la parte superior de cada objeto.`,
+          `Na linha ${lane}, imagine cada par na posição vertical. Compare os símbolos centrais e depois os ângulos originais observando o topo de cada objeto.`,
+          `${lane}行目の対応する絵を頭の中で正立させ、中央の印を比べよう。絵の上端を目印に、元の向きも別に確かめよう。`,
+          `Drehe die Bildpaare in Zeile ${lane} gedanklich aufrecht. Vergleiche die Zeichen in der Mitte und dann die ursprünglichen Winkel, indem du auf die Oberseite der Gegenstände achtest.`,
+          `À la ligne ${lane}, redresse mentalement chaque paire. Compare les symboles au centre puis les angles de départ en repérant le haut de chaque objet.`,
+          `Di baris ${lane}, bayangkan tiap pasangan berdiri tegak. Bandingkan simbol tengah, lalu periksa arah semula dengan melihat bagian atas tiap benda.`,
+          `${lane}행의 같은 위치에 있는 그림을 머릿속으로 똑바로 세워 가운데 무늬를 비교하세요. 물체의 윗부분을 기준으로 원래 방향도 따로 확인하세요.`
+        )) + '\n' + position(diff) + '    ' + describe(base[diff]) + ' → ' + describe(alt));
+      }
       play.append(el('p','tw-prompt',prompt));
       const pictures = el('div', 'tws-pair');
       const tiles = [[], []];
@@ -212,6 +241,7 @@
 
   games.dots = function (ctx) {
     const { tr, rand, el, button, pro } = ctx;
+    const stage = ctx.stage ?? Math.floor((ctx.index || 0) / (pro ? 10 : 2));
     const question = tr('How many dots match their immediate neighbor to the right?', '一共有几对左右相邻的相同圆点？', '一共有幾對左右相鄰的相同圓點？', '¿Cuántos pares de puntos iguales y contiguos hay en horizontal?', 'Quantos pares de pontos iguais e vizinhos na horizontal há ao todo?', '横に隣り合う同じ丸のペアは全部でいくつ？', 'Wie viele Paare aus zwei gleichen, waagerecht benachbarten Punkten gibt es?', 'Combien de paires de points identiques et voisins sur une même ligne vois-tu ?', 'Ada berapa pasang titik sama yang bersebelahan secara mendatar?', '가로로 나란히 붙은 같은 무늬의 원은 모두 몇 쌍일까요?');
     const help = tr('Count each row separately. ●●● counts as 2. Tap the dashes to keep track.', '每行单独数，●●● 算两对。可点下方短线做标记。', '每排分開數，●●● 算兩對。可以點下方短線做記號。', 'Cuenta cada fila por separado. ●●● son 2 pares. Toca las rayas para marcar.', 'Conte cada linha separadamente. ●●● vale 2 pares. Toque nos traços para marcar.', '行ごとに数えよう。●●● なら2組。下の線をタップすると印を付けられます。', 'Zähle jede Zeile einzeln. ●●● ergibt 2 Paare. Tippe zum Markieren auf die Striche.', 'Compte ligne par ligne. ●●● vaut 2 paires. Touche les traits pour marquer tes repères.', 'Hitung per baris. ●●● berarti 2 pasang. Ketuk garis untuk menandai.', '줄마다 따로 세세요. ●●●는 두 쌍이에요. 아래 선을 눌러 표시할 수 있어요.');
     const lines = tr('Pairs per row', '每行配对数', '每排配對數', 'Pares por fila', 'Pares por linha', '各行のペア数', 'Paare pro Zeile', 'Paires par ligne', 'Pasangan tiap baris', '줄별 쌍의 수');
@@ -221,18 +251,23 @@
       tr('Striped','条纹','條紋','Rayado','Listrado','しま模様','Gestreift','Rayé','Bergaris','줄무늬')
     ];
     rounds(ctx, pro ? 4 : 3, (i, play, choose) => {
-      const [width, height, kindsCount] = (pro ? [[7,2,2],[7,3,3],[8,4,3],[8,5,3]] : [[6,1,2],[7,2,2],[8,3,2]])[i];
+      // 5, 10, 12, 15, 18, 21, 24, 28, 35, 40 horizontal boundaries.
+      const depth = stage + i + (pro ? 2 : 0);
+      const [width, height] = [[6,1],[6,2],[7,2],[6,3],[7,3],[8,3],[7,4],[8,4],[8,5],[9,5]][depth];
+      const kindsCount = depth >= 3 ? 3 : 2;
       const field = el('div','tws-strings');
       const counts = [], markers = [];
-      const forced = rand(height), begin = rand(width - 2);
+      const forced = rand(height), runs = 1 + Math.floor(depth / 4);
       let total = 0;
       for (let y = 0; y < height; y++) {
         const line = el('div','tws-thread');
         const beads = el('div','tws-beads');
         const guides = el('div','tws-guides');
+        const span = (y + height - forced) % height < runs ? (depth >= 6 && y === forced ? 3 : 2) : 0;
+        const begin = span ? rand(width - span) : -1;
         const pattern = [rand(kindsCount)];
         for (let x=1; x<width; x++) {
-          const same = (y === forced && x > begin && x <= begin + 2) || rand(100) < 42;
+          const same = (x > begin && x <= begin + span) || rand(100) < 42;
           pattern.push(same ? pattern[x-1] : (pattern[x-1] + 1 + rand(kindsCount-1)) % kindsCount);
         }
         let count = 0;
@@ -268,6 +303,32 @@
         [values[j], values[k]] = [values[k], values[j]];
       }
       const explanation = lines + ' · ' + counts.join(' + ') + (height > 1 ? ' = ' + total : '');
+      if (pro && i === 3) {
+        const gaps = width - 1;
+        ctx.teach?.((stage < 2 ? tr(
+          'Split each row wherever the pattern changes. A run of four gives three pairs. Mark the three gaps and check that no mark crosses a split.',
+          '每行在花纹变化处断开。同纹连成四个就有三对，把中间三道短线点亮，再查有没有标记跨过断点。',
+          '每排在花紋改變處切開。同紋連成四個就有三對，點亮中間三道短線，再查有沒有記號跨過分界。',
+          'Separa cada fila donde cambie el dibujo. Cuatro iguales dan tres pares. Marca los tres huecos y comprueba que ninguna marca cruce una separación.',
+          'Divida cada linha onde o padrão mudar. Quatro iguais formam três pares. Marque os três espaços e confira se nenhuma marca cruza uma divisão.',
+          '模様が変わる場所で各行を区切ろう。4個連続なら3組。間の線を3本押し、区切りをまたぐ印がないか確かめよう。',
+          'Teile jede Zeile beim Musterwechsel. Vier gleiche Punkte ergeben drei Paare. Markiere die drei Lücken und prüfe, ob die Trennstellen frei bleiben.',
+          'Découpe chaque ligne aux changements de motif. Quatre points identiques donnent trois paires. Marque les trois intervalles et vérifie que les séparations restent libres.',
+          'Pisahkan tiap baris saat pola berubah. Empat titik sama berurutan membentuk tiga pasang. Tandai tiga celahnya dan pastikan tidak ada tanda di batas pola.',
+          '무늬가 바뀌는 곳마다 줄을 나누세요. 같은 무늬 네 개는 세 쌍이에요. 사이의 선 세 개를 표시하고 경계에는 표시가 없는지 확인하세요.'
+        ) : tr(
+          `Start each row at ${gaps} gaps. Subtract one for each change of pattern. Check that matches plus changes across all rows total ${height * gaps}.`,
+          `每行先记${gaps}个间隔，遇到花纹变化就减一。验算时，全图配对数加上花纹变化次数应为${height * gaps}。`,
+          `每排先記${gaps}個間隔，遇到花紋變化就減一。驗算時，全圖配對數加上花紋改變次數應為${height * gaps}。`,
+          `Parte de ${gaps} huecos por fila y resta uno por cada cambio de dibujo. En total, pares y cambios deben sumar ${height * gaps}.`,
+          `Comece com ${gaps} espaços por linha e tire um a cada mudança de padrão. A soma de pares e mudanças no quadro deve dar ${height * gaps}.`,
+          `各行のすき間は${gaps}か所。模様が変わるたびに1を引こう。全行のペア数と変化の回数の合計が${height * gaps}なら検算完了。`,
+          `Starte mit ${gaps} Lücken pro Zeile und ziehe für jeden Musterwechsel eins ab. Paare und Wechsel müssen zusammen über alle Zeilen ${height * gaps} ergeben.`,
+          `Pars de ${gaps} intervalles par ligne et retire un point à chaque changement de motif. Sur toute la grille, paires et changements doivent donner ${height * gaps}.`,
+          `Mulai dengan ${gaps} celah per baris, lalu kurangi satu setiap kali pola berubah. Jumlah pasangan dan perubahan di semua baris harus ${height * gaps}.`,
+          `줄마다 간격 ${gaps}개에서 시작해 무늬가 바뀔 때마다 하나씩 빼세요. 모든 줄의 쌍 수와 무늬가 바뀐 횟수를 더하면 ${height * gaps}이 되어야 해요.`
+        )) + '\n' + counts.map(n => '(' + gaps + ' − ' + (gaps - n) + ')').join(' + ') + ' = ' + total);
+      }
       for (const value of values) {
         const b = button(String(value), () => {
           if (!ctx.active() || b.disabled) return;
