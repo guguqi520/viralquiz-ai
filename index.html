@@ -76,6 +76,17 @@ function startLocalized(id,s){
 function featuredFreeTile(){return `<button class="tile featured-tile" data-game-key="featured" onclick="start('featured')"><span>🧩</span><b>${t('Twist Your Brain','脑洞急转弯')}</b><span class="tile-subtitle">${t('Last one might get you.','最后一题，别翻车。')}</span><span class="tile-meta">${t('Take the challenge','不服来战')}</span></button>`}
 function challengeTile(g){return `<button class="tile" data-game-key="${g.id}" onclick="start('${g.id}')"><span>${g.icon}</span><b>${VQLocale.pair(g.title)}</b><span class="tile-subtitle">${t('Can you ace this?','满分？没那么容易。')}</span><span class="tile-meta">${t('Take the challenge','你能破局吗？')}</span></button>`}
 window.VQIsHome=()=>mode==='home';
+function puzzleGuideCopy(){const copy={
+'en':['Free puzzle guide and solutions','Worked examples in English and Chinese, no sign-in.'],
+'zh-CN':['免费解题指南与答案','中英文例题与解析，无需登录。'],
+'zh-TW':['免費解題指南與答案','中英文例題與解析，無須登入。'],
+'es':['Guía gratuita de acertijos y soluciones','Ejemplos en inglés y chino, sin iniciar sesión.'],
+'pt-BR':['Guia gratuito de enigmas e soluções','Exemplos em inglês e chinês, sem login.'],
+'ja':['無料パズル解説と解答','英語・中国語の例題をログインなしで。'],
+'de':['Kostenlose Rätsel mit Lösungswegen','Beispiele auf Englisch und Chinesisch, ohne Anmeldung.'],
+'fr':['Guide gratuit d’énigmes et solutions','Exemples en anglais et en chinois, sans connexion.'],
+'id':['Panduan teka-teki dan solusi gratis','Contoh dalam bahasa Inggris dan Mandarin, tanpa masuk.'],
+'ko':['무료 퍼즐 풀이 가이드','영어와 중국어 예제, 로그인 없이 이용 가능.']};return copy[VQLocale.get()]||copy.en;}
 function home(){
  window.VQAchievementShare?.close();
  if(typeof window.dispatchEvent==='function'&&typeof CustomEvent==='function')Promise.resolve().then(()=>{if(mode==='home')window.dispatchEvent(new CustomEvent('vq:home'));});
@@ -108,7 +119,7 @@ function home(){
   </a>
  </section>
  <div id="play-picks"></div>
- ${!window.Capacitor&&!window.VQNativeSession&&!window.VQNative?`<a class="puzzle-guide-link" href="puzzle-guide.html"><span><strong>${t('Free puzzle guide and solutions','免费解题指南与答案')}</strong><small>${t('Try worked examples without signing in.','无需登录，学习原创例题与解题思路。')}</small></span><span aria-hidden="true">→</span></a>`:''}
+ ${!window.Capacitor&&!window.VQNativeSession&&!window.VQNative?`<a class="puzzle-guide-link" href="puzzle-guide.html"><span><strong>${puzzleGuideCopy()[0]}</strong><small>${puzzleGuideCopy()[1]}</small></span><span aria-hidden="true">→</span></a>`:''}
  <a class="daily-journey-link" data-daily-habit-link href="daily-journey.html"><span><strong>${VQLocale.message("dailyHabit.title")}</strong><small>${VQLocale.message("dailyHabit.subtitle")}</small></span><b data-habit-count aria-live="polite"></b><span aria-hidden="true">→</span></a>
  <div id="midnight-entry"></div>
  ${VQHomePuzzles.markup()}
