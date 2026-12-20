@@ -15,8 +15,8 @@ assert.doesNotMatch(css,/@import|!important|display\s*:\s*none|visibility\s*:\s*
 assert.match(css,/\.plan-choice\[aria-pressed="true"\]/);
 assert.match(css,/\.round-size\[aria-pressed="true"\]/);
 assert.match(css,/:focus-visible/);
-assert.deepEqual([...new Set(Array.from(css.matchAll(/url\("([^"]+)"\)/g),m=>m[1]))].sort(),['art-premium.webp','brand-mark-192.png']);
-for(const asset of ['art-premium.webp','brand-mark-192.png']) assert.ok(fs.statSync(path.join(root,asset)).size>0);
+assert.deepEqual([...new Set(Array.from(css.matchAll(/url\("([^"]+)"\)/g),m=>m[1]))].sort(),['art-fox-crown.webp','brand-mark-192.png']);
+for(const asset of ['art-fox-crown.webp','brand-mark-192.png']) assert.ok(fs.statSync(path.join(root,asset)).size>0);
 function linked(name){
   const html=read(name),head=html.slice(0,html.indexOf('</head>'));
   assert.equal((head.match(/<link\b[^>]*href="brand-studio\.css(?:\?[^"]*)?"/g)||[]).length,1,name);
@@ -69,7 +69,7 @@ async function run(){
         },selector);
         assert.deepEqual(issues,[],label);
         if(name==='plans.html'){
-          assert.match(await page.locator('.intro').evaluate(el=>getComputedStyle(el,'::before').backgroundImage),/art-premium.webp/);
+          assert.match(await page.locator('.intro').evaluate(el=>getComputedStyle(el,'::before').backgroundImage),/art-fox-crown.webp/);
           const choices=page.locator('.plan-choice');
           await choices.nth(1).click();
           assert.equal(await page.locator('.plan-choice[aria-pressed="true"]').count(),1,label);

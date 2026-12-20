@@ -36,7 +36,9 @@ const profiles=['https://www.facebook.com/ViralQuizAI','https://www.instagram.co
    await page.locator('.vq-pick-reset').click();
    await page.locator('.vq-pick-prefs').click();
    assert.equal(await page.locator('.web-hero-support').getAttribute('href'),'#vq-store-launch');
-   assert.ok(await page.locator('.hero-art > img').evaluate(el=>el.naturalWidth>=640));
+   assert.ok(await page.locator('.hero-art > img').evaluate(el=>
+     el.getAttribute('src')==='art-fox-star.webp' && el.naturalWidth>=640 &&
+     el.naturalWidth===el.naturalHeight && getComputedStyle(el).objectFit==='contain'));
    const art=await page.locator('.tile .cover image').evaluateAll(images=>images.map(el=>el.getAttribute('href')));
    assert.ok(art.length>=10&&new Set(art).size===art.length,'distinct illustrations');
    assert.equal(art.length,await page.locator('.tile').count());

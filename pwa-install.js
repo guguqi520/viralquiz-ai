@@ -92,13 +92,6 @@
   if(quick)(records||journey||picks||hero).after(quick);
   if(games&&lab)games.after(lab);
   (lab||games||quick||records||journey||picks||hero).after(section);
-  const art=hero.querySelector(".hero-art");
-  if(art){
-   const original=art.querySelector(".cover, img");
-   const image=doc.createElement("img");image.src="art-hero.webp";image.alt="";
-   image.width=736;image.height=321;image.fetchPriority="high";
-   if(original)original.replaceWith(image);else art.prepend(image);
-  }
   const heroCopy=hero.querySelector(".hero-copy");
   if(heroCopy){
    const link=doc.createElement("a");link.className="web-hero-support";link.href="#vq-store-launch";link.textContent=shortSupport;heroCopy.append(link);

@@ -305,8 +305,8 @@ body[data-i18n-title="pages.plans_001"] .intro::before,
   margin:calc(-1 * var(--studio-inset)) calc(-1 * var(--studio-inset)) 8px;
   aspect-ratio:560 / 244;
   border-radius:23px 23px 0 0;
-  background:linear-gradient(0deg, #15203e, transparent 24%),
-             url("art-premium.webp") center / cover no-repeat;
+  background:url("art-fox-crown.webp") center / contain no-repeat,
+             radial-gradient(ellipse at center,#624194,transparent 70%);
 }
 @media (min-width:760px) {
   body[data-i18n-title="pages.plans_001"] .intro {
@@ -323,9 +323,7 @@ body[data-i18n-title="pages.plans_001"] .intro::before,
     max-height:100%;
     border-radius:0 23px 23px 0;
     aspect-ratio:1.6;
-    background:linear-gradient(90deg, #15203e, transparent 27%),
-               linear-gradient(0deg, #201536, transparent 18% 82%, #201536),
-               url("art-premium.webp") center / cover no-repeat;
+    background-size:contain,100% 100%;
   }
 }
 

@@ -115,7 +115,9 @@
 .vh-math {font-size:clamp(16px,3.8vw,21px);color:var(--vh-accent);margin:8px 0}
 .vh-next {width:100%;scroll-margin:22px}
 .vh-result {text-align:center}
-.vh-result .vh-art {max-width:330px;margin:10px auto 20px}
+.vh-result .vh-art {max-width:330px;margin:10px auto 20px;background-size:contain}
+.vh-result .vq-art-christmas {background-image:url(art-fox-gift.webp)}
+.vh-result .vq-art-newyear {background-image:url(art-fox-party.webp)}
 .vh-final {font-size:clamp(24px,5vw,38px);font-weight:800;color:var(--vh-accent);margin:0 0 18px}
 .vh-reason:focus-visible,.vh-heading:focus-visible {outline:2px solid var(--vh-accent);outline-offset:4px;border-radius:4px}
 @media (hover:hover) {

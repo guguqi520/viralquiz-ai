@@ -9,11 +9,11 @@ Object.assign(coverArt, {
  luck: '<path d="M153 84C112 68 105 36 124 25c20-12 34 10 36 20 6-24 30-30 42-14 15 19-7 42-34 52 29-3 48 13 39 33-9 21-36 14-47-13-5 30-33 42-45 22-14-21 10-43 38-41Z" fill="#a4ec95"/><path d="M162 83q2 42 25 63" stroke="#56a679" stroke-width="7" stroke-linecap="round" fill="none"/><path d="m238 24 5 12 13 5-13 5-5 12-5-12-12-5 12-5ZM80 80l4 9 10 4-10 4-4 10-4-10-10-4 10-4Z" fill="#ffe49b"/>',
  mixed: '<rect x="44" y="30" width="62" height="84" rx="13" transform="rotate(-12 75 72)" fill="#bca8f2"/><path d="m63 55 18-9 14 20-15 23-20-11Z" fill="#5e447f"/><rect x="127" y="20" width="66" height="96" rx="13" fill="#a8e0ec"/><circle cx="160" cy="64" r="22" fill="none" stroke="#356979" stroke-width="4"/><path d="M139 64h42m-21-22v44m-14-36q27 12 0 28" fill="none" stroke="#356979" stroke-width="3"/><rect x="210" y="38" width="62" height="84" rx="13" transform="rotate(12 241 80)" fill="#ffe0a0"/><path d="M221 76q20-24 40 0-20 24-40 0Z" fill="none" stroke="#896243" stroke-width="4"/><circle cx="241" cy="76" r="7" fill="#896243"/><path d="m133 135 14-7m25 7 14-7" stroke="#f5f8ff" stroke-width="5" stroke-linecap="round"/>',
  daily: '<rect x="97" y="22" width="128" height="126" rx="17" fill="#d6e4ff"/><path d="M97 49h128" stroke="#778db9" stroke-width="9"/><path d="M126 14v25m70-25v25" stroke="#bca5ff" stroke-width="9" stroke-linecap="round"/><g fill="#b3c4e6"><rect x="116" y="65" width="23" height="23" rx="5"/><rect x="150" y="65" width="23" height="23" rx="5"/><rect x="184" y="65" width="23" height="23" rx="5"/><rect x="116" y="102" width="23" height="23" rx="5"/></g><circle cx="184" cy="117" r="26" fill="#b9f583"/><path d="m171 117 9 9 18-20" fill="none" stroke="#355b37" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>',
- premium: '<path d="m82 40 45 25 34-41 33 41 45-25-15 80H98Z" fill="#e1bc6b"/><path d="M101 136h120" stroke="#fff0b8" stroke-width="9" stroke-linecap="round"/><path d="m160 67 19 23-19 25-20-25Z" fill="#70549c"/><circle cx="83" cy="37" r="8" fill="#f9e2a1"/><circle cx="239" cy="37" r="8" fill="#f9e2a1"/><circle cx="161" cy="22" r="8" fill="#f9e2a1"/>'
+ premium: '<path fill="#ffdb84" d="m124 22 3 8 8 3-8 3-3 8-3-8-8-3 8-3zM285 74l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><ellipse cx="201" cy="80" rx="97" ry="56" fill="none" stroke="#cda6ff" opacity=".4" transform="rotate(-18 201 80)"/><image x="126" width="150" height="154" y="3" href="art-fox-crown.webp" preserveAspectRatio="xMidYMid meet"/>'
 });
 const coverBackground={logic:'#302746',trivia:'#153e50',personality:'#3e2d4c',memory:'#302f53',reflex:'#343b25',speed:'#203e47',illusion:'#343154',doors:'#39294d',couple:'#4a2d43',video:'#233648',visual:'#243252',rules:'#372c54',balance:'#183e3b',repair:'#263a53',featured:'#382b55','visual-arcade':'#153b42',luck:'#1d4035',mixed:'#303453',daily:'#283451',premium:'#3c3150'};
 // SVG base remains readable if a bundled image cannot be decoded offline.
-const illustratedCovers=new Set(['logic','trivia','visual','featured','mixed','memory','reflex','speed','visual-arcade','doors','personality','rules','balance','repair','luck','couple','daily','premium']);
+const illustratedCovers=new Set(['logic','trivia','visual','featured','mixed','memory','reflex','speed','visual-arcade','doors','personality','rules','balance','repair','luck','couple','daily']);
 function gameCoverMarkup(key){
  if(!Object.hasOwn(coverArt,key))return '';
  return `<svg class="cover" data-cover-key="${key}" viewBox="0 0 320 160" aria-hidden="true" focusable="false"><rect width="320" height="160" rx="12" fill="${coverBackground[key]}"/><circle cx="270" cy="20" r="90" fill="#ffffff" opacity=".04"/><circle cx="35" cy="150" r="75" fill="#ffffff" opacity=".035"/>${coverArt[key]}${illustratedCovers.has(key)?`<image width="320" height="160" href="art-${key}.webp" preserveAspectRatio="xMidYMid slice"/>`:''}</svg>`;
@@ -25,8 +25,6 @@ function decorateCovers(){
   const old=el.querySelector('.cover')||el.querySelector('span');
   if(old){old.outerHTML=art;delete el.dataset.coverMissing;}
  });
- const hero=document.querySelector('.lobby-hero .hero-art');
- if(hero){const old=hero.querySelector('img');if(old)old.outerHTML=gameCoverMarkup('daily');}
 }
 if(typeof window!=='undefined')window.VQCoverArt=Object.freeze({markup:gameCoverMarkup,keys:Object.freeze(Object.keys(coverArt))});
 if(typeof module!=='undefined'&&module.exports)module.exports={markup:gameCoverMarkup,keys:Object.freeze(Object.keys(coverArt))};

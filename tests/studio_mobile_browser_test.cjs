@@ -41,6 +41,15 @@ async function inspect(browser,directory,platform){
         };
       });
       assert.deepEqual(checks,{overflow:false,tabs:true,gap:true,sheets:1,brand:true,motion:'0s'},label);
+      if(name==='index'){
+        const fox=page.locator('.lobby-hero .hero-art > img');
+        await fox.waitFor();
+        assert.ok(await fox.evaluate(img=>{
+          const rect=img.getBoundingClientRect(),cta=document.querySelector('#hero-daily-play').getBoundingClientRect();
+          return img.getAttribute('src')==='art-fox-star.webp' && img.naturalWidth===640 &&
+            getComputedStyle(img).objectFit==='contain' && rect.bottom<=cta.top && rect.right<=innerWidth;
+        }),label+' mascot must be loaded, uncropped and clear of the play button');
+      }
       if(name==='plans'){
         const ratios=await page.evaluate(()=>{
           function luminance(rgb){
