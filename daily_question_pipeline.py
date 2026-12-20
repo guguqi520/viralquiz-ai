@@ -549,6 +549,101 @@ class PaidAI:
             raise
 
 
+# Secondary briefs only. Keep primary routing, answer format and the stored
+# reasoning key intact. Legacy rows have no theme field, so infer conservative
+# counts from the same bilingual stems and mechanism descriptions on each run.
+THEMES = {
+    "fish": (("logic", "science", "words"),
+             "Deduce what happened to two fish from explicit clues that exclude each alternative.",
+             r"\b(?:two|2) fish\b|双鱼|[两二2]条鱼"),
+    "film": (("logic", "patterns", "words"),
+             "Reconstruct a film strip from reversible frame fragments. Ask for its invariant centre.",
+             r"film ?strip|film fragments?|consecutive frames|胶片|连续.{0,3}帧"),
+    "bell": (("logic", "math", "science"),
+             "Infer a vault bell time from clock offsets and timed evidence. Print all times.",
+             r"vault bell|clock offsets?|chimes?|钟声|铃声|时钟偏差"),
+    "coffee": (("logic", "math", "science"),
+               "Track milk and coffee through measured transfers. Specify mixing and conservation.",
+               r"coffee.{0,120}milk|milk.{0,120}coffee|咖啡.{0,80}奶|奶.{0,80}咖啡"),
+    "cards": (("logic", "math", "words"),
+              "Move one digit card to reach a subtraction target. Specify shifting and fixed sign.",
+              r"digit cards?|move.{0,24}cards?|数字牌|移动.{0,10}[牌卡]"),
+    "mirror": (("logic", "patterns", "words", "science"),
+               "Reflect a visible arrow sign across a specified axis. Account for order and direction.",
+               r"mirror|reflect(?:ed|ion)?.{0,25}arrow|镜像|镜面|镜中"),
+    "route": (("logic", "patterns", "math"),
+              "Find a reversed arrow in a printed path using checkpoints and the return to start.",
+              r"revers.{0,30}arrow|arrow.{0,30}(?:return|revers)|反向箭头|箭头.{0,25}(?:反向|起点)"),
+    "rotate": (("logic", "patterns", "math", "science"),
+               "Compose rotations of visible arrows with stated angles, directions and step counts.",
+               r"rotat.{0,30}arrow|arrow.{0,30}(?:turn|rotat|clockwise)|旋转.{0,12}箭头|箭头.{0,16}转"),
+    "dots": (("logic", "patterns", "math", "words"),
+             "Count overlapping adjacent pairs in a printed dot sequence, stating the matching rule.",
+             r"overlapping (?:adjacent )?pairs|adjacent dots?|重叠.{0,8}对|相邻.{0,5}圆点"),
+    "spot": (("logic", "patterns", "words"),
+             "Compare two printed symbol rows after a stated transformation to locate one mismatch.",
+             r"mismatch|spot the difference|odd symbol|找不同|不匹配|不一致的符号"),
+}
+
+
+def infer_theme(row: dict) -> str:
+    text = " ".join([*row["question"], row.get("reasoning_key") or ""])
+    return next((key for key, (_, _, pattern) in THEMES.items()
+                 if re.search(pattern, text, re.I)), "open")
+
+
+class ThemePlanner:
+    """One independent, local allocation lane per tier. Never adds calls or retries."""
+
+    def __init__(self, known: list[dict], day: str, tier: str, accepted: int):
+        self.stock, self.today, self.pending = Counter(), Counter(), Counter()
+        self.cursor = accepted
+        self.order = {k: (i - date.fromisoformat(day).toordinal()) % len(THEMES)
+                      for i, k in enumerate(THEMES)}
+        seen = set()
+        # Inventory appends the durable records after their possible public
+        # copies. Prefer those because they include the original acceptance day.
+        for row in reversed(known):
+            if row.get("tier") != tier:
+                continue
+            key = tuple(quality.normalize(s) for s in row["question"])
+            if key in seen:
+                continue
+            seen.add(key)
+            theme = infer_theme(row)
+            self.stock[theme] += 1
+            if row.get("day") == day:
+                self.today[theme] += 1
+
+    def batch(self, categories: list[str]) -> list[str]:
+        result = []
+        for category in categories:
+            # Preserve three slots in seven for other mechanisms, independent
+            # of adaptive batch sizes. Never change a primary category.
+            slot = self.cursor % 7
+            self.cursor += 1
+            if slot in (1, 3, 6):
+                result.append("open")
+                continue
+            eligible = [k for k, (cats, _, _) in THEMES.items() if category in cats]
+            # Give each compatible theme a first opportunity today, then
+            # close stock gaps. Pending briefs penalize repeated failed attempts
+            # locally without recording a rejected question as accepted.
+            theme = min(eligible, key=lambda k: (
+                bool(self.today[k] or self.pending[k]), k in result,
+                self.stock[k] + self.pending[k], self.order[k]))
+            self.pending[theme] += 1
+            result.append(theme)
+        return result
+
+    def accept(self, row: dict) -> None:
+        theme = infer_theme(row)
+        self.stock[theme] += 1
+        self.today[theme] += 1
+        if self.pending[theme]:
+            self.pending[theme] -= 1
+
+
 def generation_prompt(tier: str, count: int, category: str | list[str]) -> str:
     complexity = ("Playful, concise puzzles requiring a real insight, usually one or two reasoning steps. "
                   if tier == "free" else
@@ -587,6 +682,10 @@ def generation_prompt(tier: str, count: int, category: str | list[str]) -> str:
         "For literal English token options, repeat each exact token in both languages. "
         "Patterns: give an explicit finite rule and a visible symbol arrangement, verify the result step by step; "
         "avoid guessing the next term from an unspecified sequence. "
+        "Follow requested_categories in order. Use the corresponding requested_themes and theme_briefs "
+        "as secondary inspiration within that category. For open slots use other varied mechanisms. "
+        "Write standalone static four-choice problems. Show all required symbols and evidence in BOTH "
+        "editions. Never require gestures, animation, sound or hidden images, or mention game features. "
         "Math/logic: use bounded integer constraints, check all alternatives, and avoid rounding or unstated "
         "assumptions. Science: provide all necessary relationships or experimental facts in the prompt, "
         "then require reasoning rather than recall. "
@@ -774,6 +873,7 @@ class DailyPipeline:
             elif row.get("id") and row.get("tier") == "free" and row["id"] not in archived:
                 free_stock[category] += 1
         stocks = {"free": free_stock, "premium": premium_stock}
+        planners = {tier: ThemePlanner(known, day, tier, counts[tier]) for tier in TARGETS}
         started, batches, rejected = self.clock(), 0, Counter()
         # Worker-local batch adaptation; verified output-limit caps cannot be raised by success.
         batch_sizes = {tier: BATCH_SIZE for tier in TARGETS}
@@ -804,6 +904,7 @@ class DailyPipeline:
             except (ValueError, TypeError):
                 raise PipelinePaused("category_inventory_unavailable") from None
             count = len(requested_categories)
+            requested_themes = planners[tier].batch(requested_categories)
             batch_key = str(uuid.uuid4())
             batches += 1
             rejection_before = rejected.copy()
@@ -818,6 +919,8 @@ class DailyPipeline:
                     generation_prompt(tier, count, requested_categories),
                     {"day": day, "variant": batch_key, "count": count,
                      "requested_categories": requested_categories,
+                     "requested_themes": requested_themes,
+                     "theme_briefs": {k: THEMES[k][1] for k in requested_themes if k != "open"},
                      "prior_stems": [row.get("question", []) for row in sample],
                      "recent_failures": dict(tier_rejections[tier].most_common(8))},
                     generation_schema(count, tier, requested_categories), "daily_candidates", 12000 if tier == "premium" else 6500))
@@ -881,6 +984,7 @@ class DailyPipeline:
                             next(v for v in reviewed_body["results"] if v["id"] == row["id"]))})
                     if outcome.get("accepted"):
                         known.append(row)
+                        planners[tier].accept(row)
                         stocks[tier][row["category"]] += 1
                         accepted_now += 1
                     elif outcome.get("reason") in ("duplicate", "quota_complete"):

@@ -193,6 +193,57 @@ class FakeAI:
         return {"results": results}, f"request-{stage}-{self.calls}"
 
 
+class ThemePlanningTests(unittest.TestCase):
+    def test_legacy_bilingual_history_counts_one_copy_and_keeps_tiers_separate(self):
+        public = {"tier": "free", "question": ["Which position?", "箭头旋转后在哪个位置？"]}
+        known = [public, dict(public, day=DAY, id="archived"),
+                 dict(public, tier="premium", day="2026-12-10"),
+                 {"tier": "premium", "question": ["Time?", "时间？"], "reasoning_key": "clock offsets"}]
+        free = pipeline.ThemePlanner(known, DAY, "free", 1)
+        premium = pipeline.ThemePlanner(known, DAY, "premium", 0)
+        self.assertEqual(free.stock, {"rotate": 1})
+        self.assertEqual(free.today, {"rotate": 1})
+        self.assertEqual(premium.stock, {"rotate": 1, "bell": 1})
+        self.assertFalse(premium.today)
+
+    def test_low_stock_then_daily_coverage_and_no_credit_for_rejections(self):
+        planner = pipeline.ThemePlanner([], DAY, "free", 0)
+        planner.stock.update({k: 50 for k in pipeline.THEMES if k != "fish"})
+        self.assertEqual(planner.batch(["logic"]), ["fish"])
+        self.assertEqual(planner.stock["fish"], 0)
+        self.assertFalse(planner.today)
+        planner.accept({"question": ["Two fish in a bowl", "鱼缸里的两条鱼"]})
+        self.assertEqual(planner.today["fish"], 1)
+        self.assertEqual(planner.stock["fish"], 1)
+        self.assertEqual(planner.pending["fish"], 0)
+        self.assertNotIn("fish", planner.batch(["logic"] * 16))
+
+    def test_all_ten_have_opportunities_alongside_legacy_content_in_each_bank(self):
+        expected = {"rotate", "spot", "route", "mirror", "dots", "coffee", "fish", "cards", "bell", "film"}
+        self.assertEqual(set(pipeline.THEMES), expected)
+        for tier, target in pipeline.TARGETS.items():
+            planner = pipeline.ThemePlanner([], DAY, tier, 0)
+            offered = Counter()
+            stock = dict.fromkeys(pipeline.CATEGORIES, 0)
+            counts = Counter()
+            for i in range(target):
+                size = 1 if i % 2 else 5
+                if sum(counts.values()) == target:
+                    break
+                categories = pipeline.free_routing.budget_batch(stock, dict(counts), target, size)
+                themes = planner.batch(categories)
+                self.assertEqual(len(themes), len(categories))
+                for cat, theme in zip(categories, themes):
+                    if theme != "open":
+                        self.assertIn(cat, pipeline.THEMES[theme][0])
+                    counts[cat] += 1
+                    stock[cat] += 1
+                    offered[theme] += 1
+            self.assertEqual(set(offered), expected | {"open"})
+            self.assertGreaterEqual(offered["open"], target * .4)
+            self.assertEqual(sum(offered.values()), target)
+
+
 class DailyPipelineBehaviorTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -204,6 +255,25 @@ class DailyPipelineBehaviorTests(unittest.TestCase):
         with redirect_stdout(io.StringIO()) as output:
             result = pipeline.DailyPipeline(gateway, ai, self.root).run(DAY, **kwargs)
         return result, output.getvalue()
+
+    def test_static_themes_use_existing_generation_calls_and_both_reviews(self):
+        ai = FakeAI()
+        with patch.object(ai, "invoke", wraps=ai.invoke) as calls:
+            result, _ = self.run_worker(FakeGateway(), ai, max_batches=2)
+        self.assertEqual(result["accepted"], {"free": 5, "premium": 5})
+        self.assertEqual([call.args[:2] for call in calls.call_args_list],
+                         [(stage, tier) for tier in ("free", "premium")
+                          for stage in ("generate", "blind", "editorial")])
+        for call in calls.call_args_list:
+            stage, _, payload = call.args
+            if stage != "generate":
+                self.assertNotIn("requested_themes", payload["input"])
+                continue
+            data = json.loads(payload["input"])
+            self.assertIn("static four-choice", payload["instructions"])
+            self.assertEqual(len(data["requested_themes"]), len(data["requested_categories"]))
+            self.assertIn("open", data["requested_themes"])
+            self.assertEqual(set(data["theme_briefs"]), set(data["requested_themes"]) - {"open"})
 
     def test_generation_schema_prevents_tier_hint_and_category_format_failures(self):
         free = pipeline.generation_schema(3, "free", ["words", "words", "math"])

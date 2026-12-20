@@ -190,7 +190,18 @@ games.bell=function(ctx){
   const alarm=answer+wait+(early?0:span), warning=answer-lag-(early?0:span);
   const ref=base-7;
   const board=el("div","tp-stage"), clues=el("div","tp-evidence");
-  const prompt=tr("Set the vault clock to the exact minute it opened.","把金库的钟拨到开门的那一分钟。","把金庫的鐘調到開門的那一分鐘。","Ajusta el reloj al minuto exacto en que se abrió la caja fuerte.","Ajuste o relógio para o minuto em que o cofre foi aberto.","金庫が開いた時刻に時計を合わせよう。分単位で答えてね。","Stelle die genaue Öffnungszeit des Tresors ein, auf die Minute genau.","Règle l’horloge à la minute exacte de l’ouverture du coffre.","Atur jam ke menit tepat saat brankas dibuka.","금고가 열린 시각을 분 단위로 맞추세요.");
+  const prompt=tr(
+    "Find the actual time the vault opened, to the minute. Each clock’s offset stays constant.",
+    "推算金库开门的实际时刻，精确到分钟。每只钟与实际时间的偏差保持不变。",
+    "推算金庫開門的實際時刻，精確到分鐘。每個時鐘與實際時間的偏差保持不變。",
+    "Averigua la hora real en que se abrió la caja fuerte, al minuto exacto. El desfase de cada reloj es constante.",
+    "Descubra a hora real em que o cofre foi aberto, com precisão de um minuto. O desvio de cada relógio é constante.",
+    "金庫が実際に開いた時刻を分単位で答えよう。各時計のずれは一定です。",
+    "Wann wurde der Tresor tatsächlich geöffnet? Gib die genaue Uhrzeit in Stunden und Minuten an. Die Abweichung jeder Uhr bleibt konstant.",
+    "Trouve l’heure réelle de l’ouverture du coffre à la minute près. Le décalage de chaque horloge reste constant.",
+    "Tentukan waktu sebenarnya saat brankas dibuka hingga hitungan menit. Selisih setiap jam terhadap waktu sebenarnya tetap.",
+    "금고가 실제로 열린 시각을 분 단위로 맞춰 보세요. 각 시계의 오차는 일정해요."
+  );
   const windowStart=clockTime(base+1), windowEnd=clockTime(base+length-1);
   const witness=tr("Possible minutes, endpoints included","可选开门时间，含首尾","開門時間範圍，含首尾","Minutos posibles, incluidos ambos extremos","Minutos possíveis, incluindo os extremos","開いた時刻の範囲（両端を含む）","Mögliche Uhrzeiten, beide Grenzen inklusive","Plage possible, bornes incluses","Waktu yang mungkin, termasuk kedua batas","가능한 시각 범위, 양 끝 포함");
   const bell=tr("Bell","铃响","響鈴","Timbre","Campainha","ベル","Glocke","Sonnerie","Bel","벨");
@@ -199,6 +210,7 @@ games.bell=function(ctx){
   const fast=tr("fast","快","快","de adelanto","adiantado","進み","vor","d’avance","lebih cepat","빠름");
   const slow=tr("slow","慢","慢","de retraso","atrasado","遅れ","nach","de retard","lebih lambat","느림");
   const unit=tr("min","分钟","分鐘","min","min","分","Min.","min","menit","분");
+  const minutes=n=>n+(/^(ja|ko)$/.test(ctx.lang)?"":" ")+unit;
   const later=tr("after opening","开门后","開門後","tras abrirse","após a abertura","開いた後","nach Öffnung","après ouverture","setelah dibuka","열린 후");
   const before=tr("before opening","开门前","開門前","antes de abrirse","antes da abertura","開く前","vor Öffnung","avant ouverture","sebelum dibuka","열리기 전");
   const actual=tr("Real time","实际时间","實際時間","Hora real","Hora real","実際の時刻","Echte Uhrzeit","Heure réelle","Waktu sebenarnya","실제 시각");
@@ -213,8 +225,12 @@ games.bell=function(ctx){
     const row=el("div","tp-log");
     const name=el("div","tp-head");
     name.append(el("strong","",letter+" · "+event),el("b","",clockTime(log)));
-    row.append(name,el("div","tp-delay",relative+" · "+delay+"–"+(delay+span)+" "+unit));
-    if(!pro)row.append(el("div","tp-offset",offset+" · "+Math.abs(diffA)+" "+unit+" "+(diffA>0?fast:slow)));
+    row.append(name,el("div","tp-delay",relative+" · "+delay+"–"+minutes(delay+span)));
+    if(!pro){
+      const amount=minutes(Math.abs(diffA)), direction=diffA>0?fast:slow;
+      const description=ctx.lang.startsWith("zh")?direction+" "+amount:amount+(ctx.lang==="ja"?"":" ")+direction;
+      row.append(el("div","tp-offset",offset+" · "+description));
+    }
     clues.append(row);
   }
   record("A",bell,alarm+diffA,wait,later);
@@ -248,7 +264,7 @@ games.bell=function(ctx){
   range.addEventListener("input",update);
   const minus=button("−1",()=>{range.stepDown();update();},"tw-minor");
   const plus=button("+1",()=>{range.stepUp();update();},"tw-minor");
-  minus.setAttribute("aria-label","−1 "+unit);plus.setAttribute("aria-label","+1 "+unit);
+  minus.setAttribute("aria-label","−"+minutes(1));plus.setAttribute("aria-label","+"+minutes(1));
   nudges.append(minus,plus);
   picker.append(el("span","",opening),reading,nudges);
   cluster.append(clock,picker);
@@ -259,13 +275,13 @@ games.bell=function(ctx){
   const submit=button(tr("Confirm time","确认时间","確認時間","Confirmar hora","Confirmar horário","時刻を決定","Uhrzeit bestätigen","Valider l’heure","Konfirmasi waktu","시각 확정"),()=>{
     if(!active() || done)return;
     done=true;
-    const corrected=(stamp,offset)=>clockTime(stamp+offset)+(offset>0?" − ":" + ")+Math.abs(offset)+" "+unit+" = "+clockTime(stamp);
+    const corrected=(stamp,offset)=>clockTime(stamp+offset)+(offset>0?" − ":" + ")+minutes(Math.abs(offset))+" = "+clockTime(stamp);
     const interval=(a,b)=>clockTime(a)+"–"+clockTime(b);
     const evidence=[actual+" A · "+corrected(alarm,diffA)+" → "+opening+" "+interval(alarm-wait-span,alarm-wait)];
     if(pro)evidence.push(actual+" B · "+corrected(warning,diffB)+" → "+opening+" "+interval(warning+lag,warning+lag+span));
     const overlap=tr("Only shared minute","唯一重合的时刻","唯一重疊的時刻","Único minuto en común","Único minuto em comum","重なる時刻は一つだけ","Einzige gemeinsame Minute","Seule minute commune","Satu-satunya menit yang cocok","유일하게 겹치는 시각");
     evidence.push(overlap+" · "+clockTime(answer));
-    finish(base+Number(range.value)===answer,evidence.join(". "));
+    finish(base+Number(range.value)===answer,evidence.join(" · "));
   },"tw-go");
   board.append(el("p","tw-prompt",prompt),clues,dial,submit);
   root.append(board);update();

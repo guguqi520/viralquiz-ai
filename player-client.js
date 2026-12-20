@@ -255,12 +255,12 @@
   if(window.VQNativeAge?.enabled)window.VQNativeAge.assertCurrent(revision);
   return result;
  }
- async function twistRound(id,owner,previous=null){
+ async function twistRound(id,owner,index=0){
   if(!owner||!await ensure()||verified?.userId!==owner)throw Error("session_changed");
   const revision=window.VQNativeAge?.revision?.();
   if(window.VQNativeAge?.enabled)window.VQNativeAge.assertCurrent(revision);
   const key=verified.token;
-  const result=await request("/rest/v1/rpc/vq_twist_round_v1",{p_game:id,p_previous:previous},key);
+  const result=await request("/rest/v1/rpc/vq_twist_round_v2",{p_game:id,p_index:index},key);
   if(saved()?.token!==key||verified?.userId!==owner)throw Error("session_changed");
   if(window.VQNativeAge?.enabled)window.VQNativeAge.assertCurrent(revision);
   return result;

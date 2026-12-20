@@ -100,7 +100,7 @@
       const holder = el('div', 'tws-stage');
       const bar = el('div', 'tws-status');
       const suffix = ctx.lang === 'zh-CN' ? ' 轮' : ctx.lang === 'zh-TW' ? ' 輪' : '';
-      bar.append(el('strong', '', title + ' ' + (i + 1) + ' / ' + count + suffix));
+      bar.append(el('strong', '', title + ' ' + (i + 1) + (suffix ? suffix + ' / 共 ' : ' / ') + count + suffix));
       const dots = el('div', 'tws-progress');
       dots.setAttribute('aria-hidden', 'true');
       for (let n = 0; n < count; n++) dots.append(el('i', n <= i ? 'tws-on' : ''));
@@ -125,7 +125,7 @@
         reveal();
         status.textContent = '';
         if (i + 1 === count) {
-          ctx.finish(good === count, score + ' ' + good + '/' + count + '. ' + explanation);
+          ctx.finish(good === count, score + ' ' + good + '/' + count + ' · ' + explanation);
         } else {
           status.textContent = explanation;
           const advance = button(next + ' →', () => {
@@ -212,9 +212,9 @@
 
   games.dots = function (ctx) {
     const { tr, rand, el, button, pro } = ctx;
-    const question = tr('How many matching pairs sit side by side?', '一共有几对左右相邻的相同圆点？', '一共有幾對左右相鄰的相同圓點？', '¿Cuántos pares de puntos iguales hay uno al lado del otro?', 'Quantos pares de pontos iguais estão lado a lado?', '横に隣り合う同じ丸のペアは全部でいくつ？', 'Wie viele gleiche Paare liegen direkt nebeneinander?', 'Combien de paires de points identiques sont côte à côte ?', 'Ada berapa pasang titik sama yang bersebelahan secara mendatar?', '가로로 나란히 붙은 같은 무늬의 원은 모두 몇 쌍일까요?');
+    const question = tr('How many dots match their immediate neighbor to the right?', '一共有几对左右相邻的相同圆点？', '一共有幾對左右相鄰的相同圓點？', '¿Cuántos pares de puntos iguales y contiguos hay en horizontal?', 'Quantos pares de pontos iguais e vizinhos na horizontal há ao todo?', '横に隣り合う同じ丸のペアは全部でいくつ？', 'Wie viele Paare aus zwei gleichen, waagerecht benachbarten Punkten gibt es?', 'Combien de paires de points identiques et voisins sur une même ligne vois-tu ?', 'Ada berapa pasang titik sama yang bersebelahan secara mendatar?', '가로로 나란히 붙은 같은 무늬의 원은 모두 몇 쌍일까요?');
     const help = tr('Count each row separately. ●●● counts as 2. Tap the dashes to keep track.', '每行单独数，●●● 算两对。可点下方短线做标记。', '每排分開數，●●● 算兩對。可以點下方短線做記號。', 'Cuenta cada fila por separado. ●●● son 2 pares. Toca las rayas para marcar.', 'Conte cada linha separadamente. ●●● vale 2 pares. Toque nos traços para marcar.', '行ごとに数えよう。●●● なら2組。下の線をタップすると印を付けられます。', 'Zähle jede Zeile einzeln. ●●● ergibt 2 Paare. Tippe zum Markieren auf die Striche.', 'Compte ligne par ligne. ●●● vaut 2 paires. Touche les traits pour marquer tes repères.', 'Hitung per baris. ●●● berarti 2 pasang. Ketuk garis untuk menandai.', '줄마다 따로 세세요. ●●●는 두 쌍이에요. 아래 선을 눌러 표시할 수 있어요.');
-    const lines = tr('Pairs per row', '各行的对数', '各排的對數', 'Pares por fila', 'Pares por linha', '各行のペア数', 'Paare pro Zeile', 'Paires par ligne', 'Pasangan tiap baris', '줄별 쌍의 수');
+    const lines = tr('Pairs per row', '每行配对数', '每排配對數', 'Pares por fila', 'Pares por linha', '各行のペア数', 'Paare pro Zeile', 'Paires par ligne', 'Pasangan tiap baris', '줄별 쌍의 수');
     const kinds = [
       tr('Solid','实心','實心','Lleno','Cheio','塗りつぶし','Gefüllt','Plein','Penuh','채운 원'),
       tr('Ring','空心','空心','Aro','Anel','輪','Ring','Anneau','Cincin','빈 원'),

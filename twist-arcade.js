@@ -27,7 +27,7 @@ const title=()=>tr('Twist Arcade','反转游乐场','反轉遊樂場','Giros de 
 const free=()=>tr('Free','免费','免費','Gratis','Grátis','無料','Kostenlos','Gratuit','Gratis','무료');
 const member=()=>tr('Premium','会员进阶','會員進階','Premium','Premium','プレミアム','Premium','Premium','Premium','프리미엄');
 const hook=()=>tr('Flip a sign, fix a route or solve a mystery.','翻转路牌，修复路线，追查一桩双鱼奇案。','翻轉路牌，修復路線，追查一樁雙魚奇案。','Refleja señales, repara rutas o resuelve un misterio.','Espelhe placas, corrija rotas ou desvende um mistério.','標識を反転させ、道を直して、魚の謎に挑もう。','Spiegle Schilder, ändere Wege und löse einen Fall.','Inverse les panneaux, corrige la route et mène l’enquête.','Balik rambu, perbaiki rute, atau pecahkan misteri.','표지판을 뒤집고 길을 고쳐 미스터리를 풀어 보세요.');
-const more=()=>tr('Extra steps, trickier patterns and two exclusive cases.','多步推演、更细的图案差异，还有两宗独家案件。','多步推演、更細的圖案差異，還有兩宗獨家案件。','Más pasos, detalles sutiles y dos casos exclusivos.','Mais etapas, detalhes sutis e dois casos exclusivos.','手順も細部も難しくなり、限定の事件が2本加わります。','Mehr Schritte, feinere Details und zwei exklusive Fälle.','Plus d’étapes, de petits détails et deux enquêtes exclusives.','Langkah ekstra, detail halus dan dua kasus eksklusif.','더 많은 단계, 미세한 차이, 두 가지 독점 사건.');
+const more=()=>tr('50 advanced puzzles per game. Choose your next challenge.','每种玩法 50 道进阶题。选择一项，继续挑战。','每種玩法 50 道進階題。選一項繼續挑戰。','50 retos avanzados por juego. Elige uno.','50 desafios avançados por jogo. Escolha um.','各ゲームに上級問題が50問。次の挑戦を選ぼう。','50 Profi-Aufgaben pro Spiel. Wähle deine nächste Herausforderung.','50 défis avancés par jeu. Choisis ton prochain défi.','50 tantangan lanjutan per permainan. Pilih permainanmu.','게임별 고급 문제 50개. 다음 도전을 선택하세요.');
 const select=()=>tr('Pick a game','选择玩法','選擇玩法','Elige un juego','Escolha um jogo','ゲームを選ぶ','Spiel wählen','Choisis un jeu','Pilih permainan','게임 선택');
 const back=()=>tr('All games','全部游戏','所有遊戲','Todos los juegos','Todos os jogos','ゲーム一覧','Alle Spiele','Tous les jeux','Semua permainan','모든 게임');
 const next=()=>tr('Next game','下个玩法','下個玩法','Siguiente juego','Próximo jogo','次のゲーム','Nächstes Spiel','Jeu suivant','Permainan berikut','다음 게임');
@@ -47,7 +47,7 @@ function mount(){
  const hero=el('span','tw-hero');hero.setAttribute('aria-hidden','true');
  linkEl.append(caption,hero,el('span','tw-fly','→'));entry.replaceChildren(linkEl);
 }
-let current,view,pro=false,previousCase=null;
+let current,view,pro=false;
 const allowed=()=>!w.VQNativeAge?.enabled||w.VQNativeAge.allowed();
 const visible=()=>typeof mode!=='undefined'&&mode==='twists'&&view?.isConnected;
 function stop(){
@@ -56,27 +56,96 @@ function stop(){
  view=null;
 }
 function frame(lobbyMode){
- const shell=el('section','tw-shell'),bar=el('div','tw-bar');
+ const shell=el('section',pro?'tw-shell tw-premium':'tw-shell'),bar=el('div','tw-bar');
  bar.append(button('← '+(lobbyMode?back():select()),lobbyMode?()=>home():()=>lobby(),'tw-minor'),el('span','tw-tag',lobbyMode?tr('10 games','10 种玩法','10 種玩法','10 juegos','10 jogos','全10種','10 Spiele','10 jeux','10 permainan','게임 10종'):(pro?member():free())));
  shell.append(bar);app.replaceChildren(shell);view=shell;
  shell.tabIndex=-1;shell.focus({preventScroll:true});shell.scrollIntoView({block:'start',behavior:'instant'});
  return shell;
 }
+const FREE_LIMIT=10,PRO_LIMIT=50;
+const freeDeck=[328420148,608911262,882968082,403232835,1662484898,1256758694,1926250519,1649358938,769335825,1696174164];
+const savedCounts=new Map();
+const progressKey=(owner,id)=>(pro?'vqTwistMemberV1:':'vqTwistCountV1:')+owner+':'+id;
+function countFor(owner,id){
+ if(!owner)return 0;
+ const key=progressKey(owner,id);
+ let n=savedCounts.get(key)||0;
+ try{const stored=Number(localStorage.getItem(key));if(Number.isInteger(stored)&&stored>=0&&stored<=(pro?PRO_LIMIT:FREE_LIMIT))n=Math.max(n,stored);}catch{}
+ return n;
+}
+function complete(owner,id,index){
+ const n=pro?(index+1)%PRO_LIMIT:Math.min(FREE_LIMIT,Math.max(countFor(owner,id),index+1)),key=progressKey(owner,id);
+ savedCounts.set(key,n);try{localStorage.setItem(key,String(n));}catch{}
+}
+const priceLink=()=>link('plans.html')+(w.VQNative||w.Capacitor||w.VQNativeSession?'#native-plan-comparison':'#membership-plans');
+const checking=()=>tr('Checking membership…','正在核实会员资格…','正在核實會員資格…','Verificando acceso…','Verificando acesso…','会員情報を確認中…','Zugang wird geprüft…','Vérification en cours…','Memeriksa akses…','멤버십 확인 중…');
+const advance=()=>tr('Next puzzle','下一题','下一題','Siguiente reto','Próximo desafio','次の問題','Nächstes Rätsel','Énigme suivante','Soal berikutnya','다음 문제');
+const full=()=>tr('10 complete. Opening Premium…','已完成 10 题，即将进入会员进阶…','已完成 10 題，即將進入會員進階…','10 retos completados. Abriendo Premium…','10 desafios concluídos. Abrindo Premium…','全10問終了。プレミアムへ…','10 geschafft. Premium wird geöffnet…','10 défis terminés. Ouverture de Premium…','10 selesai. Membuka Premium…','10문제 완료. 프리미엄으로 이동 중…');
+const freeNote=()=>tr('10 free challenges per game. Finish all ten to continue with Premium.','每种玩法免费 10 题，完成后进入会员进阶。','每種玩法免費 10 題，完成後進入會員進階。','10 retos gratis por juego. Continúa con Premium.','10 desafios grátis por jogo. Continue com Premium.','各ゲーム10問無料。その後はプレミアムへ。','10 kostenlose Aufgaben je Spiel. Danach geht es mit Premium weiter.','10 défis gratuits par jeu. Continue avec Premium.','10 tantangan gratis per permainan. Lanjutkan dengan Premium.','게임별 10문제 무료. 이후 프리미엄으로 계속하세요.');
+function markCounts(){
+ if(!visible())return;
+ for(const b of view.querySelectorAll('[data-twist]')){
+  const n=countFor(w.VQPlayer?.identityScope,b.dataset.twist);
+  b.querySelector('.tw-level').textContent=pro?member()+' · '+n+' / 50':n===FREE_LIMIT?'✓ 10 / 10':n+' / 10';
+  b.classList.toggle('tw-complete',!pro&&n===FREE_LIMIT);
+ }
+}
+function syncTier(){
+ try{
+  const u=new URL(location.href);u.searchParams.set('quiz','twists');u.searchParams.set('tier',pro?'premium':'free');u.searchParams.delete('level');
+  history.replaceState(history.state,'',u);
+ }catch{}
+}
+// A tap always gives immediate feedback. A failed network check never starts a purchase.
+async function premiumPage(id=null){
+ if(!visible())return;
+ const before=view,scope=w.VQNativeSession?.identityScope;
+ const status=el('div','tw-access',checking());status.setAttribute('role','status');
+ if(before.querySelector('.tw-access[aria-busy]'))return;
+ before.querySelector('.tw-access')?.remove();status.setAttribute('aria-busy','true');
+ const anchor=before.querySelector('.tw-result')||before.querySelector('.tw-head')||before.querySelector('.tw-bar');
+ anchor.after(status);status.scrollIntoView({block:'nearest',behavior:'instant'});
+ const valid=()=>before===view&&visible()&&status.isConnected&&scope===w.VQNativeSession?.identityScope;
+ const plans=()=>{if(valid())location.assign(priceLink());};
+ try{
+  const ok=await w.VQPlayer.ensure();if(!valid())return;
+  if(!ok){plans();return;}
+  const owner=w.VQPlayer.identityScope;
+  if(!owner)throw Error('no session');
+  if(!allowed()){
+   status.remove();w.VQNativeAge.require(()=>{if(view===before)premiumPage(id);});return;
+  }
+  const data=await w.VQPlayer.twistRound('access',owner,0);
+  if(!valid())return;
+  if(owner!==w.VQPlayer.identityScope)throw Error('session changed');
+  if(data?.reason==='membership'){plans();return;}
+  if(data?.ok!==true)throw Error('no access status');
+  pro=true;syncTier();lobby();
+  if(id)play(id);
+  else {const first=view.querySelector('.tw-card');first?.focus({preventScroll:true});}
+ }catch{
+  if(!valid())return;
+  status.removeAttribute('aria-busy');
+  const a=el('a','tw-go',member()+' →');a.href=priceLink();
+  status.replaceChildren(el('p','',error()),button(again(),()=>premiumPage(id),'tw-minor'),a);
+ }
+}
 function lobby(){
  stop();mode='twists';const shell=frame(true);
  const tabs=el('div','tw-tabs');
  for(const [value,label] of [[false,free()],[true,member()]]){
-  const b=button(label,()=>{if(pro===value)return;pro=value;lobby();view.querySelector('[aria-pressed=true]').focus({preventScroll:true});},'tw-tab');
+  const b=button(label,()=>{if(value){premiumPage();return;}pro=false;syncTier();lobby();},'tw-tab');
   b.setAttribute('aria-pressed',String(value===pro));tabs.append(b);
  }
- const head=el('div','tw-head');head.append(el('h1','',title()),tabs);
- shell.append(head,el('p','tw-summary',pro?more():hook()));
+ shell.classList.toggle('tw-premium',pro);const head=el('div','tw-head');head.append(el('h1','',title()),tabs);
+ shell.append(head,el('p','tw-summary',pro?more():freeNote()));
  const list=el('div','tw-list'),labels=names();
  for(const [i,id] of games.entries()){
   const b=button('',()=>play(id),'tw-card');b.dataset.twist=id;
-  b.append(icon(i),el('small','',String(i+1).padStart(2,'0')),el('strong','',labels[i]));list.append(b);
+  b.append(icon(i),el('small','',String(i+1).padStart(2,'0')),el('strong','',labels[i]),el('span','tw-level',pro?member()+'  →':'0 / 10'));list.append(b);
  }
- shell.append(list);
+ shell.append(list);markCounts();
+ if(!w.VQPlayer?.identityScope)w.VQPlayer?.ensure?.().then(()=>{if(view===shell)markCounts();}).catch(()=>{});
 }
 function play(id){
  if(!visible()||!games.includes(id)||doc.hidden)return;
@@ -84,7 +153,10 @@ function play(id){
  const dest='index.html?quiz=twists&tier='+(pro?'premium':'free')+'&level='+id;
  if(!w.VQPlayer?.require(()=>{if(before===view&&pro===prior)play(id);},dest))return;
  const owner=w.VQPlayer.identityScope;if(!owner||!allowed())return;
+ const index=pro?countFor(owner,id)%PRO_LIMIT:countFor(owner,id);
+ if(!pro&&index>=FREE_LIMIT){premiumPage(id);return;}
  stop();const shell=frame(false),i=games.indexOf(id);
+ shell.querySelector('.tw-tag').textContent=(pro?member():free())+'  ·  '+(index+1)+' / '+(pro?PRO_LIMIT:FREE_LIMIT);
  const r={id,owner,scope:w.VQNativeSession?.identityScope,abort:new AbortController(),playing:false,done:false};
  current=r;
  const valid=()=>r===current&&visible()&&allowed()&&w.VQPlayer.identityScope===owner&&w.VQNativeSession?.identityScope===r.scope;
@@ -93,11 +165,16 @@ function play(id){
  const root=el('section','tw-stage');root.dataset.game=id;shell.append(root);
  function unavailable(locked){
   if(!valid()){if(r===current)lobby();return;}
+  // Remove the expired round's input guard before placing navigation
+  // and retry controls in the same stage.
+  for(const type of guardedEvents)root.removeEventListener(type,guard,true);
   r.abort.abort();if(r.playing)w.VQPlayer.end(false);r.playing=false;
   root.replaceChildren(el('p','tw-prompt',locked?access():error()));
   if(locked){
-   const a=el('a','tw-go',member()+' →');a.href=link('plans.html');
-   root.append(a,button(free(),()=>{pro=false;play(id);},'tw-minor'));
+   const a=el('a','tw-go',member()+' →');a.href=priceLink();
+   const topLink=el('a','tw-tag tw-minor',member()+' →');topLink.href=a.href;
+   shell.querySelector('.tw-tag').replaceWith(topLink);
+   root.append(a,button(free(),()=>{pro=false;syncTier();play(id);},'tw-minor'));
   }else root.append(button(again(),()=>play(id),'tw-go'));
  }
  function finish(correct,explanation){
@@ -106,30 +183,45 @@ function play(id){
   root.inert=true;w.VQPlayer.answer(!!correct,false);w.VQPlayer.end(true);
   const result=el('section','tw-result');result.tabIndex=-1;result.setAttribute('role','status');
   result.append(el('h2','',correct?tr('Solved!','推理正确！','推理正確！','¡Resuelto!','Acertou!','正解！','Gelöst!','Bravo !','Benar!','정답!'):tr('See how it works','一起来复盘','一起來復盤','Cómo se resuelve','Como resolver','解き方','So geht’s','La solution','Cara memecahkan','풀이 보기')),el('p','',explanation));
-  const actions=el('div','tw-actions');actions.append(button(again(),()=>play(id),'tw-minor'),button(next()+' →',()=>play(games[(i+1)%games.length]),'tw-go'));
+  const actions=el('div','tw-actions');
+  if(pro){
+   complete(owner,id,index);
+   actions.append(button(next(),()=>play(games[(i+1)%games.length]),'tw-minor'),button(index+1===PRO_LIMIT?again():advance()+'  '+(index+2)+' / 50 →',()=>play(id),'tw-go'));
+  }
+  else{
+   complete(owner,id,index);
+   if(index+1>=FREE_LIMIT){
+    const note=el('p','tw-note',full());note.setAttribute('role','status');result.append(note);
+    const go=()=>{if(valid()&&!r.abort.signal.aborted)premiumPage(id);};
+    const delay=setTimeout(go,3800);
+    r.abort.signal.addEventListener('abort',()=>clearTimeout(delay),{once:true});
+    actions.append(button(select(),()=>lobby(),'tw-minor'),button(member()+' →',()=>{clearTimeout(delay);go();},'tw-go'));
+   }else actions.append(button(select(),()=>lobby(),'tw-minor'),button(advance()+'  '+(index+2)+' / '+FREE_LIMIT+' →',()=>play(id),'tw-go'));
+  }
   result.append(actions);shell.append(result);
   result.focus({preventScroll:true});result.scrollIntoView({block:'nearest',behavior:'instant'});
  }
  async function begin(){
   root.setAttribute('aria-busy','true');root.append(el('p','tw-loader','●  ●  ●'));
   try{
-   const data=pro?await w.VQPlayer.twistRound(id,owner,id==='fish'&&previousCase?.owner===owner?previousCase.key:null):{ok:true,seed:1+Math.floor(Math.random()*2147483646)};
+   const data=pro?await w.VQPlayer.twistRound(id,owner,index):{ok:true,seed:freeDeck[index]};
    if(!valid()){if(current===r)lobby();return;}
    if(!data?.ok){unavailable(data?.reason==='membership');return;}
    if(!Number.isSafeInteger(data.seed)||data.seed<=0||data.seed>2147483647||typeof w.VQTwists?.[id]!=='function')throw Error('invalid round');
    let state=data.seed;
    const rand=n=>{if(!Number.isSafeInteger(n)||n<=0)throw Error('invalid range');state^=state<<13;state^=state>>>17;state^=state<<5;return Math.floor((state>>>0)/4294967296*n);};
    if(pro&&id==='fish'){
-    if(!['shade','pane'].includes(data.extra?.id)||data.extra.lines?.length!==8||data.extra.lines.some(row=>!Array.isArray(row)||row.length!==10||row.some(text=>typeof text!=='string'||!text.length)))throw Error('invalid story');
-    previousCase={owner,key:data.extra.id};
+    if(!/^(?:shade|pane|[abcde](?:0[1-9]|10))$/.test(data.extra?.id)||data.extra.lines?.length!==8||data.extra.lines.some(row=>!Array.isArray(row)||row.length!==10||row.some(text=>typeof text!=='string'||!text.length)))throw Error('invalid story');
+
    }
    root.replaceChildren();r.playing=true;
    w.VQPlayer.begin(pro?'premium':i<5?'visual':'logic','home',1);
-   w.VQTwists[id]({root,pro,seed:data.seed,extra:data.extra||null,lang:locale(),tr,el,button,rand,finish,active,signal:r.abort.signal});
+   w.VQTwists[id]({root,pro,index,seed:data.seed,extra:data.extra||null,lang:locale(),tr,el,button,rand,finish,active,signal:r.abort.signal});
   }catch{unavailable(false);}finally{root.removeAttribute('aria-busy');}
  }
  const guard=e=>{if(!active()){e.stopImmediatePropagation();e.preventDefault();if(current===r&&!valid())lobby();}};
- for(const type of ['click','pointerdown','keydown','input'])root.addEventListener(type,guard,true);
+ const guardedEvents=['click','pointerdown','keydown','input'];
+ for(const type of guardedEvents)root.addEventListener(type,guard,true);
  begin();
 }
 function open(params=new URLSearchParams()){
@@ -138,7 +230,7 @@ function open(params=new URLSearchParams()){
 }
 function leave(){if(current&&visible())lobby();}
 w.addEventListener('pagehide',leave);
-w.addEventListener('vq:native-session-changed',()=>{if(current&&current.scope!==w.VQNativeSession?.identityScope)leave();});
+w.addEventListener('vq:native-session-changed',()=>{if(current&&current.scope!==w.VQNativeSession?.identityScope)leave();else if(visible())markCounts();});
 w.addEventListener('vq:native-age-state',()=>{if(!allowed())leave();});
 doc.addEventListener('visibilitychange',()=>{if(!doc.hidden&&current&&current.owner!==w.VQPlayer?.identityScope)leave();});
 if(doc.documentElement.dataset.screen!=='index')mount();
