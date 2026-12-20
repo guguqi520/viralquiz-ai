@@ -51,11 +51,16 @@ function unavailable(key){missing.add(String(key));return fallback[locale];}
 function register(namespace,catalog){catalog=additions?.extend(namespace,catalog)||catalog;if(typeof namespace!=="string"||!namespace||!catalog||typeof catalog!=="object")throw new TypeError("Invalid locale catalog");for(const code of supported){const entries=catalog[code];if(!entries||typeof entries!=="object")continue;dictionaries[code]??=Object.create(null);for(const [key,value] of Object.entries(entries)){if(typeof value!=="string")throw new TypeError("Locale messages must be strings");dictionaries[code][namespace+"."+key]=value;const english=catalog.en?.[key];if(typeof english==="string"){phrases[english]??=Object.create(null);phrases[english][code]=value;}}}}
 function interpolate(text,vars){return text.replace(/\{([A-Za-z0-9_]+)\}/g,(match,key)=>Object.prototype.hasOwnProperty.call(vars||{},key)?String(vars[key]):match);}
 // Static UI copy only. Resolve names before interpolation to preserve player input.
-const appNames=Object.freeze({"en": "ViralQuiz", "zh-CN": "脑洞开局", "zh-TW": "腦力開玩", "es": "Reto Chispa", "pt-BR": "Quiz Faísca", "de": "DenkFunke", "fr": "Déclic Quiz", "ja": "ひらめきQ", "ko": "번뜩퀴즈", "id": "Kuis Kilat"});
+const appNames=Object.freeze({"en": "ViralQuiz: Brain Challenges", "zh-CN": "ViralQuiz：脑力挑战", "zh-TW": "ViralQuiz：腦力挑戰", "es": "ViralQuiz: Retos mentales", "pt-BR": "ViralQuiz: Desafios mentais", "de": "ViralQuiz: Denkspiele", "fr": "ViralQuiz : Défis cérébraux", "ja": "ViralQuiz：ひらめきチャレンジ", "ko": "ViralQuiz: 두뇌 챌린지", "id": "ViralQuiz: Tantangan Otak"});
 function appName(){return appNames[locale]||appNames.en;}
+// Recognise a complete title before the generic brand token: applying translations
+// repeatedly (or switching language without reload) must never append another subtitle.
+const titlePattern=Object.values(appNames).sort((a,b)=>b.length-a.length)
+ .map(name=>name.replace(/[.*+?^$${}()|[\]\\]/g,"\\$&")).join("|");
+const brandPattern=new RegExp("\\b(?:"+titlePattern+"|(?:ViralQuiz|VIRALQUIZ)(?![\\w]|\\.[\\w])(?:\\s+(?:AI\\b|<em>AI</em>|<small>AI</small>))?)","g");
 function appCopy(value){
  if(typeof value!=="string")return value;
- return value.replace(/\b(?:ViralQuiz|VIRALQUIZ)(?![\w.])(?:\s+(?:AI\b|<em>AI<\/em>|<small>AI<\/small>))?/g,appName());
+ return value.replace(brandPattern,()=>appName());
 }
 function renderBrand(scope){
  for(const el of selectedNodes(scope,'.brand, .support-brand, main > p:first-child > a[href="./"]')){

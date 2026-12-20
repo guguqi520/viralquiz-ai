@@ -25,7 +25,7 @@ VQLocale.register("mascot", {
   "zh-CN": {
     "meet": "认识奇奇",
     "title": "折纸狐奇奇（Quizzy）",
-    "story": "我是「脑洞开局」的官方吉祥物。走进午夜档案，我会提上灯。轮到侦探破案，我就拿起放大镜。我最爱找的线索，是大家都没提到的那个细节。",
+    "story": "我是「ViralQuiz」的官方吉祥物。走进午夜档案，我会提上灯。轮到侦探破案，我就拿起放大镜。我最爱找的线索，是大家都没提到的那个细节。",
     "play": "和奇奇一起破案",
     "rights": "版权与授权",
     "permissions": "受版权保护的内容归相应权利人所有。欢迎与好友分享你的成绩卡。商业使用吉祥物或举报侵权，请联系我们。",
@@ -34,7 +34,7 @@ VQLocale.register("mascot", {
   "zh-TW": {
     "meet": "認識奇奇",
     "title": "摺紙狐狸奇奇（Quizzy）",
-    "story": "我是「腦力開玩」的官方吉祥物。走進午夜檔案，我會提著燈。碰上懸案，我就拿起放大鏡。我最愛找的線索，是大家都沒提到的那個細節。",
+    "story": "我是「ViralQuiz」的官方吉祥物。走進午夜檔案，我會提著燈。碰上懸案，我就拿起放大鏡。我最愛找的線索，是大家都沒提到的那個細節。",
     "play": "和奇奇一起辦案",
     "rights": "版權與授權",
     "permissions": "受著作權保護的內容歸各權利人所有。歡迎和朋友分享你的成績卡。若想將吉祥物用於商業用途或通報侵權，請與我們聯絡。",
@@ -43,7 +43,7 @@ VQLocale.register("mascot", {
   "es": {
     "meet": "Conoce a Quizzy",
     "title": "Quizzy, el zorro de origami",
-    "story": "Soy la mascota oficial de Reto Chispa. Llevo un farol en los Expedientes de medianoche y una lupa para investigar. ¿Mi pista favorita? El detalle que nadie mencionó.",
+    "story": "Soy la mascota oficial de ViralQuiz. Llevo un farol en los Expedientes de medianoche y una lupa para investigar. ¿Mi pista favorita? El detalle que nadie mencionó.",
     "play": "Investiga un caso",
     "rights": "Derechos de autor y permisos",
     "permissions": "Los derechos sobre el material protegido pertenecen a sus respectivos titulares. Comparte tus resultados con amigos. Para usar la mascota con fines comerciales o denunciar un uso indebido, escríbenos.",
@@ -52,7 +52,7 @@ VQLocale.register("mascot", {
   "pt-BR": {
     "meet": "Conheça o Quizzy",
     "title": "Quizzy, a raposa de origami",
-    "story": "Sou a mascote oficial do Quiz Faísca. Levo uma lanterna para os Arquivos da meia-noite e uma lupa para investigar. Minha pista favorita? O detalhe que ninguém mencionou.",
+    "story": "Sou a mascote oficial do ViralQuiz. Levo uma lanterna para os Arquivos da meia-noite e uma lupa para investigar. Minha pista favorita? O detalhe que ninguém mencionou.",
     "play": "Investigue um caso",
     "rights": "Direitos autorais e permissões",
     "permissions": "Os direitos sobre o conteúdo protegido pertencem aos respectivos titulares. Compartilhe seu placar com os amigos. Para usar a mascote comercialmente ou denunciar uso indevido, fale com a gente.",
@@ -61,7 +61,7 @@ VQLocale.register("mascot", {
   "de": {
     "meet": "Das ist Quizzy",
     "title": "Quizzy, der Origami-Fuchs",
-    "story": "Ich bin das offizielle Maskottchen von DenkFunke. Für die Mitternachtsakten nehme ich meine Laterne mit, für die Spurensuche meine Lupe. Mein liebster Hinweis? Das Detail, das niemand erwähnt hat.",
+    "story": "Ich bin das offizielle Maskottchen von ViralQuiz. Für die Mitternachtsakten nehme ich meine Laterne mit, für die Spurensuche meine Lupe. Mein liebster Hinweis? Das Detail, das niemand erwähnt hat.",
     "play": "Einen Fall lösen",
     "rights": "Urheberrecht und Nutzung",
     "permissions": "Die Rechte an geschützten Inhalten liegen bei den jeweiligen Rechteinhabern. Teile deine Ergebnisse gern mit Freunden. Für eine gewerbliche Nutzung des Maskottchens oder bei Missbrauch schreib uns.",
@@ -70,7 +70,7 @@ VQLocale.register("mascot", {
   "fr": {
     "meet": "Voici Quizzy",
     "title": "Quizzy, le renard en origami",
-    "story": "Je suis la mascotte officielle de Déclic Quiz. Une lanterne pour les dossiers de minuit, une loupe pour les enquêtes. Mon indice préféré ? Le détail dont personne n’a parlé.",
+    "story": "Je suis la mascotte officielle de ViralQuiz. Une lanterne pour les dossiers de minuit, une loupe pour les enquêtes. Mon indice préféré ? Le détail dont personne n’a parlé.",
     "play": "Mener l’enquête",
     "rights": "Droits d’auteur et autorisations",
     "permissions": "Les droits sur les contenus protégés appartiennent à leurs titulaires respectifs. Partage tes résultats avec tes amis. Pour un usage commercial de la mascotte ou pour signaler un abus, écris-nous.",
@@ -79,7 +79,7 @@ VQLocale.register("mascot", {
   "ja": {
     "meet": "Quizzyの紹介",
     "title": "折り紙のキツネ、Quizzy",
-    "story": "ひらめきQの公式マスコットだよ。真夜中の事件にはランタンを、謎解きには虫眼鏡を持っていくんだ。いちばん気になるのは、誰も口にしなかった小さな手がかり。",
+    "story": "ViralQuizの公式マスコットだよ。真夜中の事件にはランタンを、謎解きには虫眼鏡を持っていくんだ。いちばん気になるのは、誰も口にしなかった小さな手がかり。",
     "play": "事件の謎を解く",
     "rights": "著作権と利用許諾",
     "permissions": "著作権で保護されるコンテンツの権利は各権利者に帰属します。スコアカードは友だちと共有できます。マスコットの商用利用や権利侵害のご連絡はこちらまで。",
@@ -88,7 +88,7 @@ VQLocale.register("mascot", {
   "ko": {
     "meet": "Quizzy 소개",
     "title": "종이접기 여우 Quizzy",
-    "story": "번뜩퀴즈의 공식 마스코트예요. 한밤의 사건 파일을 펼칠 땐 등불을, 단서를 찾을 땐 돋보기를 챙겨요. 제가 제일 좋아하는 단서는 아무도 말하지 않은 작은 사실이에요.",
+    "story": "ViralQuiz의 공식 마스코트예요. 한밤의 사건 파일을 펼칠 땐 등불을, 단서를 찾을 땐 돋보기를 챙겨요. 제가 제일 좋아하는 단서는 아무도 말하지 않은 작은 사실이에요.",
     "play": "사건 풀기",
     "rights": "저작권과 사용 허가",
     "permissions": "저작권으로 보호되는 콘텐츠의 권리는 각 권리자에게 있습니다. 점수 카드는 친구들과 공유해도 좋아요. 마스코트의 상업적 이용이나 권리 침해 신고는 아래로 문의해 주세요.",
@@ -97,7 +97,7 @@ VQLocale.register("mascot", {
   "id": {
     "meet": "Kenali Quizzy",
     "title": "Quizzy, rubah origami",
-    "story": "Aku maskot resmi Kuis Kilat. Aku membawa lentera saat membuka Berkas Tengah Malam dan kaca pembesar saat menyelidiki kasus. Petunjuk favoritku? Hal kecil yang tak disebut siapa pun.",
+    "story": "Aku maskot resmi ViralQuiz. Aku membawa lentera saat membuka Berkas Tengah Malam dan kaca pembesar saat menyelidiki kasus. Petunjuk favoritku? Hal kecil yang tak disebut siapa pun.",
     "play": "Pecahkan kasus",
     "rights": "Hak cipta dan izin",
     "permissions": "Hak atas materi yang dilindungi tetap pada masing-masing pemegang hak. Bagikan kartu skormu kepada teman. Hubungi kami untuk penggunaan komersial maskot atau untuk melaporkan penyalahgunaan.",

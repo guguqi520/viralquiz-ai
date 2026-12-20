@@ -8,6 +8,8 @@ const repo=path.resolve(__dirname,'..');
 const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json',
   '.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.webmanifest':'application/manifest+json'};
 const origin='https://localhost';
+const appNames=require('../app-names.json');
+const androidOnly=process.argv.includes('--android-only');
 async function inspect(browser,directory,platform){
   const context=await browser.newContext({serviceWorkers:'block',reducedMotion:'reduce'});
   await context.route('**/*',route=>{
@@ -19,13 +21,18 @@ async function inspect(browser,directory,platform){
   });
   const page=await context.newPage();
   page.setDefaultTimeout(5000);
-  for(const [lang,width] of [['de',320],['zh-CN',390],['en',768]]){
+  const cases=platform==='android'?Object.keys(appNames).flatMap(lang=>[[lang,320],[lang,390]]):[['de',320],['zh-CN',390],['en',768]];
+  for(const [lang,width] of cases){
     await page.setViewportSize({width,height:785});
     for(const name of ['index','plans','member-login','premium-billing-terms']){
       const label=[platform,lang,width,name].join(' ');
       await page.goto(origin+'/'+name+'.html?lang='+lang);
       await page.locator('#native-tabbar').waitFor();
       await page.waitForFunction(()=>document.querySelector('body > main')?.style.getPropertyValue('--native-tabbar-height'));
+      await page.waitForFunction(expected=>window.VQLocale?.appName?.()===expected, appNames[lang]);
+      assert.equal(await page.locator('html').getAttribute('lang'),lang,label);
+      assert.ok(!(await page.title()).includes('ViralQuiz AI'),label+' stale title');
+      assert.ok((await page.title()).split(appNames[lang]).length<=2,label+' duplicate title');
       const checks=await page.evaluate(()=>{
         const nav=document.querySelector('#native-tabbar'),main=document.querySelector('body > main');
         return {
@@ -89,13 +96,15 @@ async function inspect(browser,directory,platform){
 from pathlib import Path
 import sys
 sys.path.insert(0,'mobile')
-import prepare_app,prepare_ios
+import prepare_app
 dest=Path(sys.argv[1])
 prepare_app.prepare(dest/'android')
-prepare_ios.prepare(dest/'ios')
-`,temp],{cwd:repo});
+if sys.argv[2]!='android-only':
+ import prepare_ios
+ prepare_ios.prepare(dest/'ios')
+`,temp,androidOnly?'android-only':'all'],{cwd:repo});
     browser=await chromium.launch({headless:true,executablePath:process.env.VQ_BROWSER_EXECUTABLE||undefined});
-    for(const platform of ['android','ios']) await inspect(browser,path.join(temp,platform),platform);
+    for(const platform of androidOnly?['android']:['android','ios']) await inspect(browser,path.join(temp,platform),platform);
   }finally{
     await browser?.close();
     fs.rmSync(temp,{recursive:true,force:true});

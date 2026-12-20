@@ -12,6 +12,15 @@ on:
       - 'tests/visual_system_browser_test.cjs'
       - 'tests/question_layout_browser_test.cjs'
       - 'app-names.json'
+      - 'brand_names.py'
+      - 'localization/play-title-snapshot.json'
+      - 'manifest.webmanifest'
+      - 'i18n.js'
+      - 'i18n-core.js'
+      - 'locale.css'
+      - 'mobile/capacitor.config.json'
+      - 'mobile/store-listing/listings.json'
+      - 'tests/brand_names_test.cjs'
       - 'tests/studio_mobile_browser_test.cjs'
       - 'cover-studio.css'
       - 'art-*.webp'
@@ -39,6 +48,15 @@ on:
       - 'tests/visual_system_browser_test.cjs'
       - 'tests/question_layout_browser_test.cjs'
       - 'app-names.json'
+      - 'brand_names.py'
+      - 'localization/play-title-snapshot.json'
+      - 'manifest.webmanifest'
+      - 'i18n.js'
+      - 'i18n-core.js'
+      - 'locale.css'
+      - 'mobile/capacitor.config.json'
+      - 'mobile/store-listing/listings.json'
+      - 'tests/brand_names_test.cjs'
       - 'tests/studio_mobile_browser_test.cjs'
       - 'cover-studio.css'
       - 'art-*.webp'
@@ -72,6 +90,8 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
+      - run: python brand_names.py --check
+      - run: node tests/brand_names_test.cjs
       - run: node tests/pwa_install_test.cjs
       - run: node --test tests/game_feedback_test.cjs tests/holiday_challenges_test.cjs tests/play_picks_test.cjs tests/play_progress_test.cjs
       - name: Install pinned Chromium runtime

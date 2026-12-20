@@ -28,7 +28,7 @@ def compiled(app):
     catalog = names()
     path = app / "Info.plist"
     info = plistlib.loads(path.read_bytes())
-    info.update(CFBundleDisplayName="ViralQuiz", CFBundleName="ViralQuiz",
+    info.update(CFBundleDisplayName=catalog["en"], CFBundleName=catalog["en"],
                 CFBundleLocalizations=list(catalog), CFBundleDevelopmentRegion="en")
     path.write_bytes(plistlib.dumps(info))
     for tag, name in catalog.items():

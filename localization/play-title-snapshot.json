@@ -1,0 +1,18 @@
+{
+  "observed_at_local": "2026-12-20",
+  "source": "Google Play Console default store listing and publishing overview",
+  "application_id": "com.playviralquiz.mobile",
+  "status": "seven existing live titles unchanged; three new titles saved and submitted for review, not yet published",
+  "titles": {
+    "en-US": "ViralQuiz: Brain Challenges",
+    "zh-CN": "ViralQuiz：脑力挑战",
+    "zh-TW": "ViralQuiz：腦力挑戰",
+    "es-ES": "ViralQuiz: Retos mentales",
+    "pt-BR": "ViralQuiz: Desafios mentais",
+    "de-DE": "ViralQuiz: Denkspiele",
+    "fr-FR": "ViralQuiz : Défis cérébraux",
+    "ja-JP": "ViralQuiz：ひらめきチャレンジ",
+    "ko-KR": "ViralQuiz: 두뇌 챌린지",
+    "id": "ViralQuiz: Tantangan Otak"
+  }
+}
