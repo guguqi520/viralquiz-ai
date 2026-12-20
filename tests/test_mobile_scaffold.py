@@ -44,7 +44,11 @@ class MobileScaffoldTests(unittest.TestCase):
                     for marker in ('id="quizzy"', 'data-i18n="mascot.permissions"', 'href="mailto:',
                                    'file=detective&amp;tier=free', 'src="art-fox-detective.webp"'):
                         self.assertIn(marker, profile)
-                    for asset in ("art-fox-detective.webp", "art-fox-star.webp", "midnight-free.js"):
+                    for page in ("index.html", "free-library.html", "daily-journey.html"):
+                        self.assertIn('src="season-calendar.js"', (bundle / page).read_text())
+                    for asset in ("art-fox-detective.webp", "art-fox-star.webp", "midnight-free.js",
+                                  "season-calendar.js", "art-winter-village.webp", "art-midnight-sky.webp",
+                                  "art-festive-gift.webp", "art-festive-clock.webp", "art-fox-gift.webp", "art-fox-party.webp"):
                         self.assertGreater((bundle / asset).stat().st_size, 0)
                     self.assertIn('VQLocale.register("mascot",', (bundle / "i18n-core.js").read_text())
 

@@ -4,6 +4,30 @@
  'use strict';
  const languages=['en','zh-CN','zh-TW','es','pt-BR','ja','de','fr','id','ko'];
  const copy={
+  christmasWelcome:[
+   'Take a Christmas break with Quizzy and today’s five puzzles.',
+   '奇奇陪你过圣诞，先来挑战今天的五道题！',
+   '和奇奇一起過聖誕，來挑戰今天的五道題！',
+   'Haz una pausa navideña con Quizzy y los cinco retos de hoy.',
+   'Entre no clima de Natal com o Quizzy e os cinco desafios de hoje.',
+   'クリスマスのひと休みに、Quizzyと今日の5問に挑戦！',
+   'Weihnachtspause mit Quizzy und den fünf Rätseln des Tages.',
+   'Une pause de Noël avec Quizzy et les cinq énigmes du jour !',
+   'Rayakan Natal bersama Quizzy dengan lima soal hari ini!',
+   '크리스마스엔 Quizzy와 함께 오늘의 다섯 문제를 풀어 보세요!'
+  ],
+  newyearWelcome:[
+   'Ring in the new year with Quizzy and five quick puzzles.',
+   '陪奇奇迎新年，看看五题能答对几道！',
+   '和奇奇一起迎新年，五題你能答對幾題？',
+   '¡Celebra el Año Nuevo con Quizzy y cinco retos!',
+   'Comemore o Ano-Novo com o Quizzy e cinco desafios!',
+   'Quizzyと新年をお祝い！ 全5問に挑戦しよう。',
+   'Feiere mit Quizzy und fünf Rätseln das neue Jahr!',
+   'Fête la nouvelle année avec Quizzy en cinq énigmes !',
+   'Sambut tahun baru bersama Quizzy dengan lima teka-teki!',
+   'Quizzy와 함께 새해를 맞아 퀴즈 다섯 개를 풀어 보세요!'
+  ],
   christmas:['Christmas workshop','圣诞礼物工坊','聖誕禮物工坊','Taller de Navidad','Oficina de Natal','クリスマス工房','Weihnachtswerkstatt','L’atelier de Noël','Bengkel Natal','크리스마스 공방'],
   newyear:['New Year countdown','跨年倒计时','跨年倒數','Cuenta atrás de Año Nuevo','Contagem regressiva de Ano-Novo','新年のカウントダウン','Neujahrs-Countdown','Compte à rebours du Nouvel An','Hitung mundur Tahun Baru','새해 카운트다운'],
   christmasDates:['Dec 15–26','12月15日–26日','12月15日–26日','15–26 dic','15–26 dez','12月15日〜26日','15.–26. Dez.','15–26 déc.','15–26 Des','12월 15일~26일'],
@@ -215,12 +239,7 @@
   if(key==='clock')explain=translated('clockReason',{...vars,end:q.answer},lang);
   return {prompt:translated(key,vars,lang),display,explain};
  }
- function eventFor(date=new Date()){
-  const month=date.getMonth()+1,day=date.getDate();
-  if(month===12&&day>=15&&day<=26)return 'christmas';
-  if((month===12&&day>=27)||(month===1&&day<=7))return 'newyear';
-  return null;
- }
+ const eventFor=root.VQSeasonFor||(typeof module!=='undefined'&&module.exports?require('./season-calendar.js'):()=>null);
  function makeRound(kind,random=Math.random){
   const pick=(n,min=0)=>min+Math.floor(random()*n);
   function shuffled(values){
@@ -299,9 +318,33 @@
  }
  function goHome(){stop();if(typeof home==='function')home();}
  function connected(){return onPage(view)&&['holiday','holidayResult'].includes(screen());}
+ // One local calendar for the lobby, the event and shared scorecards.
+ function setSeason(kind){
+  const data=doc.documentElement?.dataset;
+  if(!data)return;
+  if(kind)data.vqSeason=kind;
+  else delete data.vqSeason;
+ }
+ function portrait(kind=eventFor()){
+  return kind==='christmas'?'art-fox-gift.webp':kind==='newyear'?'art-fox-party.webp':'art-fox-star.webp';
+ }
+ function dressHero(hero,kind=eventFor()){
+  const image=hero.querySelector('.quizzy-profile > img');
+  if(image&&image.getAttribute('src')!==portrait(kind))image.setAttribute('src',portrait(kind));
+  const note=hero.querySelector('.hero-description');
+  if(!note)return;
+  if(kind){
+   if(note.dataset.regularNote===undefined)note.dataset.regularNote=note.textContent;
+   note.textContent=text(kind+'Welcome');
+  }else if(note.dataset.regularNote!==undefined){
+   note.textContent=note.dataset.regularNote;
+   delete note.dataset.regularNote;
+  }
+ }
  function refreshCalendar(){
   root.clearTimeout(midnight);
   if(!visible())return;
+  setSeason(eventFor());
   const tomorrow=new Date();tomorrow.setHours(24,0,0,50);
   midnight=root.setTimeout(refreshCalendar,Math.max(100,tomorrow.getTime()-Date.now()));
   if(screen()==='home')mount();
@@ -311,6 +354,8 @@
   if(screen()!=='home')return;
   const hero=container()?.querySelector('.lobby-hero');if(!hero)return;
   const previous=container().querySelector('.vq-holiday-banner'),kind=eventFor();
+  setSeason(kind);
+  dressHero(hero,kind);
   if(previous&&previous.dataset.holiday===kind&&previous.lang===locale())return;
   previous?.remove();
   if(!kind)return;
@@ -449,5 +494,6 @@
  root.addEventListener('pagehide',()=>{active=false;root.clearTimeout(midnight);request=null;if(connected())goHome();});
  root.addEventListener('pageshow',()=>{active=true;refreshCalendar();});
  doc.addEventListener('visibilitychange',()=>{if(visible()){checkIdentity();refreshCalendar();}else request=null;});
- root.VQHoliday=Object.freeze({mount,start,stop,relabel});
+ setSeason(eventFor());
+ root.VQHoliday=Object.freeze({mount,start,stop,relabel,portrait});
 })(typeof window==='undefined'?globalThis:window);

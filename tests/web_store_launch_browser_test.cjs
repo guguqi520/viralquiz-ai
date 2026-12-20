@@ -37,7 +37,7 @@ const profiles=['https://www.facebook.com/ViralQuizAI','https://www.instagram.co
    await page.locator('.vq-pick-prefs').click();
    assert.equal(await page.locator('.web-hero-support').getAttribute('href'),'#vq-store-launch');
    assert.ok(await page.locator('.hero-art > img').evaluate(el=>
-     el.getAttribute('src')==='art-fox-star.webp' && el.naturalWidth>=640 &&
+     el.getAttribute('src')==='art-fox-gift.webp' && el.naturalWidth>=640 &&
      el.naturalWidth===el.naturalHeight && getComputedStyle(el).objectFit==='contain'));
    const art=await page.locator('.tile .cover image').evaluateAll(images=>images.map(el=>el.getAttribute('href')));
    assert.ok(art.length>=10&&new Set(art).size===art.length,'distinct illustrations');
@@ -77,11 +77,13 @@ const profiles=['https://www.facebook.com/ViralQuizAI','https://www.instagram.co
    await seasonalRound();
    await page.clock.setFixedTime(new Date(2027,0,2,12));
    await page.evaluate(()=>home());await page.locator('[data-holiday="newyear"]').waitFor();
+   assert.equal(await page.locator('.quizzy-profile img').getAttribute('src'),'art-fox-party.webp');
    assert.equal(await page.locator('.vq-holiday-banner').count(),1);
    await seasonalRound();
    await page.clock.setFixedTime(new Date(2027,0,8,12));
    await page.evaluate(()=>home());await card.waitFor();
    assert.equal(await page.locator('.vq-holiday-banner').count(),0);
+   assert.equal(await page.locator('.quizzy-profile img').getAttribute('src'),'art-fox-star.webp');
    assert.equal(await page.locator('.lobby-support').count(),1);
    const community=card.locator('a[href*="community.html"]');
    await Promise.all([page.waitForURL(ORIGIN+'/community.html?lang='+locale),community.click()]);

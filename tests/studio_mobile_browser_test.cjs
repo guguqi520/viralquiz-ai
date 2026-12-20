@@ -46,7 +46,8 @@ async function inspect(browser,directory,platform){
         await fox.waitFor();
         assert.ok(await fox.evaluate(img=>{
           const rect=img.getBoundingClientRect(),cta=document.querySelector('#hero-daily-play').getBoundingClientRect();
-          return img.getAttribute('src')==='art-fox-star.webp' && img.naturalWidth===640 &&
+          const pose={christmas:'gift',newyear:'party'}[document.documentElement.dataset.vqSeason]||'star';
+          return img.getAttribute('src')==='art-fox-'+pose+'.webp' && img.naturalWidth===640 &&
             getComputedStyle(img).objectFit==='contain' && rect.bottom<=cta.top && rect.right<=innerWidth;
         }),label+' mascot must be loaded, uncropped and clear of the play button');
       }

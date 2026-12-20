@@ -140,45 +140,200 @@
  .vh-meta .vh-date {font-size:14px}
 }
 
-/* Panoramic event art, with all copy outside of the illustration. */
-.vq-holiday-banner {
- --vh-halo:#23776955;
- border-color:#4d8b83;
- background:radial-gradient(ellipse 35% 150% at 92% 0,var(--vh-halo),transparent),linear-gradient(114deg,#133c40,#132037 76%);
- box-shadow:inset 0 1px #ffffff10;
+/* Two paper landscapes. Only the active scene is painted. Foreground copy,
+   playable controls and the linked fox stay independent of the scenery. */
+html[data-vq-season="christmas"],[data-holiday="christmas"] {
+ --scene:url(art-winter-village.webp);
+ --sky:#0d1642;
+ --rim:#647ed0;
+ --glow:#436bf757;
+ --festive:#9dffdf;
+ --prop:url(art-festive-gift.webp);
+ --ticket:#0d3c44;
+ --ticket-glow:#19665f;
+ --ticket-edge:#489691;
 }
-.vq-holiday-banner[data-holiday="newyear"] {
- --vh-halo:#9164db55;
- border-color:#8967b6;
- background:radial-gradient(ellipse 35% 150% at 92% 0,var(--vh-halo),transparent),linear-gradient(114deg,#412b66,#191d39 76%);
+html[data-vq-season="newyear"],[data-holiday="newyear"] {
+ --scene:url(art-midnight-sky.webp);
+ --sky:#1a1039;
+ --rim:#9362b2;
+ --glow:#b555db55;
+ --festive:#ffdf93;
+ --prop:url(art-festive-clock.webp);
+ --ticket:#351e59;
+ --ticket-glow:#753e94;
+ --ticket-edge:#a274c3;
 }
-.vq-holiday-banner .vh-play {
- min-height:46px;
+html[data-vq-season] .vq-game-site:has(#app .lobby-hero) {
+ background:radial-gradient(ellipse 72% 440px at 78% 0,var(--glow),transparent),#090d21;
+}
+html[data-vq-season] #app .lobby-hero,
+html[data-vq-season] .native-shell:not(.native-member) #app .lobby-hero {
+ background:var(--sky);
+ border-color:var(--rim);
+ box-shadow:0 14px 34px #04061c50,inset 0 1px #ffffff0f;
+ isolation:isolate;
+}
+html[data-vq-season] #app .lobby-hero::before,
+html[data-vq-season] #app .lobby-hero::after {
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+}
+html[data-vq-season] #app .lobby-hero::before {
+ background:linear-gradient(90deg,#0c0b2df7,#101039cc 34%,transparent 63%),
+            var(--scene) right bottom/100% 100% no-repeat;
+}
+html[data-vq-season] #app .lobby-hero::after {
+ --flake:radial-gradient(circle,#fffcec 0 1px,transparent 1.7px);
+ --dust:radial-gradient(circle,#ffffffba 0 .65px,transparent 1.3px);
+ background:var(--flake) 4px 0/113px 107px,var(--dust) 0 18px/71px 85px,
+            var(--dust) 13px 15px/119px 43px,var(--flake) 38px 6px/193px 151px;
+ mask-image:linear-gradient(90deg,transparent 10%,#0004 35%,#000 74%);
+ opacity:.75;
+}
+html[data-vq-season="newyear"] #app .lobby-hero::after {opacity:.38}
+html[data-vq-season] #app .lobby-hero .hero-art {background:none;border:0}
+html[data-vq-season] #app .lobby-hero .hero-art>.cover {opacity:.56}
+html[data-vq-season] #app .lobby-hero .quizzy-profile>img {
+ object-fit:contain;
+ filter:drop-shadow(0 4px 1px #29104247) drop-shadow(0 10px 17px #0a052a63);
+}
+html[data-vq-season] #app .quizzy-signature {
+ background:#141332eb;border-color:#f3dc9d9c;color:#fffae5;
+ box-shadow:0 2px 9px #09021e50;
+}
+html[data-vq-season] #app .lobby-hero :is(.eyebrow,.native-daily-kicker){
+ color:#ffe096;letter-spacing:.07em;text-shadow:0 2px 4px #110629;
+}
+html[data-vq-season] #app .lobby-hero :is(.eyebrow,.native-daily-kicker)::before {
+ content:"";display:inline-block;width:1.05em;height:1.05em;margin-right:.5em;
+ vertical-align:-.13em;background:linear-gradient(135deg,#fff6bc,#ffb53f 68%,#ee7424);
+ clip-path:polygon(50% 0,64% 34%,100% 38%,72% 62%,81% 100%,50% 79%,19% 100%,28% 62%,0 38%,36% 34%);
+}
+html[data-vq-season] #app .hero-copy :is(.native-daily-note,.hero-description,.hero-facts){color:#e1e4ff;text-shadow:0 1px 3px #0a092d}
+html[data-vq-season] #app .hero-copy h1 {text-shadow:0 2px 14px #0c0929a8}
+html[data-vq-season] #app .hero-actions .secondary {background:#171730db;border:1px solid #8787aa}
+html[data-vq-season] #app.web-lobby-ready .hero-actions #hero-daily-play:not(:disabled) {
+ background:linear-gradient(115deg,#e1ff8c,#b6fb4d);color:#18223a;
+ box-shadow:0 3px 0 #789c30,0 6px 19px #15142d66;
+}
+@media(min-width:701px){
+ html[data-vq-season] #app.web-lobby-ready .lobby-hero {grid-template-columns:minmax(0,1fr) 50%}
+ html[data-vq-season] #app.web-lobby-ready .hero-art {width:85%;justify-self:start}
+ html[data-vq-season="newyear"] #app.web-lobby-ready .hero-art {width:82%;justify-self:center}
+ html[data-vq-season] #app.web-lobby-ready .hero-art>img {height:77%;inset:0 0 8%;width:90%}
+ html[data-vq-season] #app.web-lobby-ready .hero-copy {padding-right:0}
+ html[data-vq-season] #app.web-lobby-ready .hero-description {font-size:17px;line-height:1.5}
+}
+@media(max-width:700px){
+ html[data-vq-season] #app.web-lobby-ready .lobby-hero {
+  --sky-row:clamp(152px,41vw,203px);
+ }
+ html[data-vq-season] #app.web-lobby-ready .lobby-hero::before {
+  height:var(--sky-row);
+  background:linear-gradient(0deg,var(--sky),transparent 20%),
+      linear-gradient(90deg,var(--sky) 0%,#0c0a32c9 34%,transparent 70%),
+      var(--scene) right bottom/cover no-repeat;
+ }
+ html[data-vq-season] #app.web-lobby-ready .lobby-hero::after {height:var(--sky-row)}
+ html[data-vq-season] #app.web-lobby-ready .hero-copy {padding-top:17px}
+ html[data-vq-season] #app.web-lobby-ready .hero-copy h1 {
+  min-height:calc(var(--sky-row) - 53px);line-height:1.15;max-width:53%;
+ }
+ html[data-vq-season] #app.web-lobby-ready .hero-art {
+  inset:4px 5% auto auto;height:calc(var(--sky-row) - 8px);width:42%;
+ }
+ html[data-vq-season] #app.web-lobby-ready .hero-description {
+  margin-top:18px;font-size:14px;line-height:1.5;text-wrap:pretty;
+ }
+}
+html[data-vq-season] .native-shell:not(.native-member) #app .native-daily-top {
+ grid-template-columns:minmax(0,1fr) 43%;gap:8px;padding:16px 18px 12px;
+}
+html[data-vq-season] .native-shell:not(.native-member) #app .lobby-hero::before{
+ background:linear-gradient(0deg,var(--sky) 4%,transparent 45%),
+   linear-gradient(90deg,var(--sky),#0b0b31a6 32%,transparent 66%),
+   var(--scene) right top/auto 80% no-repeat;
+}
+html[data-vq-season] .native-shell:not(.native-member) #app .lobby-hero .hero-art {
+ width:100%;height:clamp(148px,37vw,202px);overflow:visible;
+}
+html[data-vq-season] .native-shell:not(.native-member) #app .lobby-hero .hero-art>img {
+ width:100%;height:calc(100% - 22px);inset:0 0 22px;
+}
+html[data-vq-season] .native-shell.native-member #app .lobby-hero::before{
+ background:linear-gradient(90deg,#111329f0,#14143172),var(--scene) right 65%/cover;
+}
+@media(max-width:360px){
+ html[data-vq-season] .native-shell:not(.native-member) #app .native-daily-top{grid-template-columns:minmax(0,1fr);gap:2px}
+ html[data-vq-season] .native-shell:not(.native-member) #app .lobby-hero .hero-art {height:128px}
+ html[data-vq-season] .native-shell:not(.native-member) #app .lobby-hero::before{
+  inset:auto 0 55px;height:164px;
+  background:linear-gradient(0deg,var(--sky),transparent 19% 78%,var(--sky)),
+      var(--scene) right bottom/cover no-repeat;
+ }
+}
+@media(prefers-reduced-motion:no-preference){
+ html[data-vq-season="christmas"] #app .lobby-hero::after {animation:vq-snow 4.5s ease-out both}
+ html[data-vq-season] #app .quizzy-profile img {transition:transform .25s ease-out}
+ html[data-vq-season] #app .quizzy-profile:is(:hover,:focus-visible) img {transform:translateY(-3px) rotate(-2deg)}
+}
+@keyframes vq-snow{from{transform:translate(6px,-28px);opacity:0}to{transform:translate(0,0);opacity:.75}}
+
+/* The seasonal challenge is a separate ticket directly below the daily round. */
+#app .vq-holiday-banner {
+ position:relative;isolation:isolate;overflow:hidden;gap:clamp(12px,2.5vw,26px);
+ grid-template-columns:clamp(116px,18vw,192px) minmax(0,1fr) auto;
+ background:radial-gradient(ellipse 31% 166% at 10% 50%,var(--ticket-glow),transparent),
+            linear-gradient(106deg,var(--ticket) 40%,#131833);
+ border-color:var(--ticket-edge);
+ box-shadow:0 6px 18px #040c242e,inset 0 1px #ffffff1c;
+ padding:10px clamp(17px,3vw,34px) 11px 8px;
+}
+#app .vq-holiday-banner .vh-art {
+ background:var(--prop) center/contain no-repeat;
+ aspect-ratio:auto;height:clamp(106px,12vw,136px);
+ filter:drop-shadow(0 6px 6px #09102955);
+}
+#app .vq-holiday-banner .vh-intro {min-width:0}
+#app .vq-holiday-banner .vh-date {color:var(--festive);text-wrap:pretty}
+#app .vq-holiday-banner .vh-intro h2 {color:#fff9ed;font-weight:800;margin:5px 0;line-height:1.18}
+#app .vq-holiday-banner .vh-play {
+ min-height:46px;min-width:116px;position:relative;color:#11213b;background:var(--festive);
  box-shadow:inset 0 1px #ffffffe0,0 3px 0 #06182880;
 }
-.vq-holiday-banner .vh-play:enabled:active {transform:translateY(2px);box-shadow:none}
-.vq-holiday-banner .vh-art {
- align-self:stretch;aspect-ratio:auto;
- min-height:82px;
- box-shadow:inset 0 0 0 1px #fff2;
+#app .vq-holiday-banner .vh-play:enabled:active {transform:translateY(2px);box-shadow:none}
+@media(min-width:641px){
+ #app .vq-holiday-banner .vh-intro {border-right:1px dashed #ddd9ff61;padding:7px clamp(10px,2vw,22px) 8px 0}
+ #app .vq-holiday-banner .vh-error {padding:0 18px 12px}
 }
-@media(min-width:641px) {
- .vq-holiday-banner {
-  padding:0 24px 0 0;
-  grid-template-columns:32% minmax(0,1fr) auto;
- }
- .vq-holiday-banner .vh-art {
-  min-height:clamp(135px,14vw,158px);
-  border-radius:21px 0 0 21px;
-  -webkit-mask-image:linear-gradient(90deg,black 65%,transparent);
-  mask-image:linear-gradient(90deg,black 65%,transparent);
-  box-shadow:none;
- }
- .vh-intro {padding:18px 0}
- .vq-holiday-banner .vh-play {min-width:115px}
- .vq-holiday-banner .vh-error {padding:0 18px 16px}
+@media(max-width:640px){
+ #app .vq-holiday-banner {padding:11px 14px 14px;gap:10px 14px;grid-template-columns:30% minmax(0,1fr)}
+ #app .vq-holiday-banner .vh-art {height:clamp(86px,22vw,106px)}
+ #app .vq-holiday-banner .vh-intro h2 {font-size:clamp(18px,4.6vw,22px);hyphens:auto}
+ #app .vq-holiday-banner .vh-play {min-height:44px;padding-block:10px}
 }
-@media(max-width:360px) {
- .vq-holiday-banner {gap:8px;grid-template-columns:31% minmax(0,1fr)}
- .vh-intro h2 {font-size:17px;hyphens:auto}
+@media(max-width:360px){
+ #app .vq-holiday-banner{padding-inline:10px;gap:10px}
+ #app .vq-holiday-banner .vh-intro h2{font-size:17px}
 }
+/* Keep the puzzle board clear. The paper scene returns at the finish. */
+#app .panel.vq-holiday-round {
+ background:radial-gradient(ellipse 80% 240px at 96% 0,var(--ticket),transparent),#111932;
+ border-color:var(--ticket-edge);
+}
+#app .vq-holiday-round .vh-meta .vh-date {display:flex;gap:9px;align-items:center;line-height:1.32}
+#app .vq-holiday-round .vh-meta .vh-date::before {
+ content:"";width:42px;height:42px;flex-shrink:0;background:var(--prop) center/contain no-repeat;
+}
+#app .vq-holiday-round .vh-board {background:#0b1229;border-color:var(--ticket-edge)}
+#app .vq-holiday-round .vh-answer:not(:disabled) {background:#202e50;color:#fff;border-color:#526692}
+#app .vq-holiday-round .vh-answer:enabled:hover {background:#314370;border-color:var(--festive)}
+#app .vq-holiday-round .vh-meter {accent-color:var(--festive)}
+#app .vq-holiday-round.vh-result .vh-art {
+ position:relative;isolation:isolate;height:clamp(152px,34vw,210px);max-width:none;
+ margin:14px auto 18px;aspect-ratio:auto;border:1px solid var(--rim);
+ background:var(--scene) right bottom/cover no-repeat;overflow:hidden;
+}
+#app .vh-result .vh-art::after {content:"";position:absolute;inset:5%;background:var(--pose) center/contain no-repeat;filter:drop-shadow(0 8px 10px #09062866)}
+#app .vh-result .vq-art-christmas {--pose:url(art-fox-gift.webp)}
+#app .vh-result .vq-art-newyear {--pose:url(art-fox-party.webp)}
