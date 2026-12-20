@@ -46,6 +46,7 @@ VERIFY_FILES.update({'premium-value-copy.js', 'premium-value.css'})
 VERIFY_FILES.update({'voucher-copy.js', 'voucher-entry.js', 'voucher.css'})
 VERIFY_FILES.update({'community.html', 'community.js', 'community-copy.js', 'community.css'})
 VERIFY_FILES.add('feedback-inbox.js')
+VERIFY_FILES.update({'midnight-free.js', 'midnight.js', 'midnight.css'})
 VERIFY_FILES.update({'visual-system.css', 'game-feedback.css', 'game-feedback.js'})
 VERIFY_FILES.update({'cover-studio.css','brand-studio.css','play-progress.js','play-progress.css',
                      'play-picks.js','play-picks.css','play-trends.json','holiday-challenges.js',

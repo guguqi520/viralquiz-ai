@@ -8,7 +8,7 @@
  const PUB="sb_publishable_y7LQ7UOlEN2Iwi_PD_7stg_julwZr0i";
  const SESSION="viralquiz_auth_tab_session";
  const CATEGORIES=new Set(["logic","trivia","visual","featured","ai","daily","random","personality","memory","reflex","speed","couple","video","fortune","premium"]);
- const PLAY_IDS=new Set([...CATEGORIES,"holiday","aidaily","daily-adaptive","visual-arcade","fortune-doors","fortune-luck","puzzle-rules","puzzle-balance","puzzle-repair"]);
+ const PLAY_IDS=new Set([...CATEGORIES,"midnight","holiday","aidaily","daily-adaptive","visual-arcade","fortune-doors","fortune-luck","puzzle-rules","puzzle-balance","puzzle-repair"]);
  let verified=null,checking=null,renewing=null,gatePending=false,round=null,sending=false,accountId=null;
  const queue=[];
  function resetMeasurement(identity=null){
@@ -84,6 +84,11 @@
    const next=new URLSearchParams();
    if(name==="index.html"){
     const id=url.searchParams.get("quiz");if(PLAY_IDS.has(id))next.set("quiz",id);
+    if(id==="midnight"){
+     for(const [key,pattern] of [["file",/^(detective|ghost|horror|twist|escape)$/],["pack",/^([1-9]|1[0-9]|20)$/],["tier",/^(free|premium)$/],["clock",/^1$/],["stories",/^(en|zh)$/]]){
+      const value=url.searchParams.get(key);if(value&&pattern.test(value))next.set(key,value);
+     }
+    }
     for(const [key,pattern] of [["seed",/^\d{1,10}$/],["round",/^\d{1,6}(,\d{1,6}){4}$/],["q",/^\d{1,5}$/]]){
      const value=url.searchParams.get(key);if(value&&pattern.test(value))next.set(key,value);
     }
@@ -233,7 +238,18 @@
   void ensure().then(ok=>{if(!ok)resetMeasurement();else void flush();}).catch(()=>{});
  });
  setInterval(tick,15000);
- window.VQPlayer=Object.freeze({require:requireAccount,ensure,continuation,route,accountLink,begin,answer,end,
+ // Read a single case or check a choice. No credentials leave this client.
+ async function midnightCase(id,choice,owner){
+  if(!owner||!await ensure()||verified?.userId!==owner)throw Error("session_changed");
+  const revision=window.VQNativeAge?.revision?.();
+  if(window.VQNativeAge?.enabled)window.VQNativeAge.assertCurrent(revision);
+  const key=verified.token;
+  const result=await request("/functions/v1/midnight-case",{id,choice},key);
+  if(saved()?.token!==key||verified?.userId!==owner)throw Error("session_changed");
+  if(window.VQNativeAge?.enabled)window.VQNativeAge.assertCurrent(revision);
+  return result;
+ }
+ window.VQPlayer=Object.freeze({midnightCase,require:requireAccount,ensure,continuation,route,accountLink,begin,answer,end,
   get identityScope(){return verified&&saved()?.token===verified.token?verified.userId:null;},
   forget(){verified=null;resetMeasurement();},
  });

@@ -1,0 +1,72 @@
+/* Night sky, broken staircase and a single lit doorway. */
+#midnight-entry:empty{display:none}
+#midnight-entry a.mn-banner,.mn-frame .mn-intro{position:relative;isolation:isolate;display:block;overflow:hidden;border-radius:22px;border:1px solid #53658380;background:radial-gradient(ellipse at 80% 90%,#344a65,transparent 50%),linear-gradient(110deg,#131928,#212943);text-align:left;color:#f7f7f4;text-decoration:none;padding:24px 30px;margin:18px 0;box-sizing:border-box}
+#midnight-entry a.mn-banner:hover{border-color:#a1eae0}
+.mn-scene,.mn-scene i{display:block;position:absolute;pointer-events:none}
+.mn-scene{width:44%;right:0;top:0;height:100%;z-index:-1;background:radial-gradient(ellipse at 60% 80%,#78ffec59,transparent 63%);overflow:hidden}
+.mn-moon{height:84%;aspect-ratio:1;top:13%;left:60%;transform:translateX(-50%);border-radius:50%;background:linear-gradient(140deg,#c4f3ea,#62aaad 76%);box-shadow:0 0 48px #98fff959}
+.mn-tower{inset:0;background:linear-gradient(to top,#10172b 24%,#142036a6 76%);clip-path:polygon(0 98%,16% 68%,25% 71%,36% 40%,44% 66%,55% 70%,68% 67%,78% 37%,81% 54%,85% 27%,92% 56%,100% 32%,100% 100%,0 100%)}
+.mn-door{background:linear-gradient(170deg,#fff7bd,#ffad60);height:44%;width:6.5%;min-width:26px;bottom:30%;left:60%;transform:translateX(-50%);border-radius:80px 80px 0 0;border:6px solid #12192c;border-bottom:none;box-shadow:0 -5px 24px #10152480}
+.mn-steps{background:repeating-linear-gradient(#ffc588 0px,#fcb77f 2px,#272339 2px,#382d43 8px);left:39%;width:42%;bottom:0;height:30%;clip-path:polygon(42% 0,58% 0,100% 100%,0 100%)}
+.mn-mist{inset:0;mask-image:linear-gradient(90deg,transparent,#000 30%);background:radial-gradient(ellipse 63% 9% at 30% 75%,#a8ffe636,transparent),radial-gradient(ellipse 45% 9% at 81% 88%,#b4fbea45,transparent)}
+.mn-caption{display:grid;gap:3px;max-width:65%;line-height:1.45}
+.mn-caption small,.mn-frame .mn-intro small{letter-spacing:.1em;text-transform:uppercase;color:#91ede0;font:700 12px/1.55 system-ui}
+.mn-caption strong,.mn-frame .mn-intro h1{font:800 clamp(25px,3.3vw,42px)/1.25 system-ui;letter-spacing:-.03em;color:#fff;margin:4px 0}
+.mn-caption>span,.mn-frame .mn-intro p{font:500 15px/1.6 system-ui;color:#c1cce0}
+.mn-go{position:absolute;right:4%;top:16px;font:600 24px/1 system-ui;color:#e2fff7}
+#app .mn-frame{max-width:980px;margin:0 auto 36px;color:#f5f6fa;line-height:1.5;text-align:left;overflow-wrap:anywhere}
+#app .mn-frame *{box-sizing:border-box}
+#app .mn-frame button,.mn-frame a.mn-start{font-weight:650;font-family:inherit;font-size:15px;line-height:1.5;letter-spacing:0;min-height:44px;padding:11px 16px;border:1px solid #374359;border-radius:14px;box-shadow:none;color:#ecf1fa;background:#182438;white-space:normal;text-align:center;cursor:pointer;margin:0;max-width:100%;width:auto;transform:none;opacity:1;text-decoration:none;overflow-wrap:anywhere}
+#app .mn-frame button[disabled]{cursor:default}
+#app .mn-frame button:focus-visible,#midnight-entry a:focus-visible{outline:3px solid #f6c999;outline-offset:2px}
+#app .mn-frame button:not(:disabled):hover{border-color:#a4c8ed}
+#app .mn-frame .mn-minor{background:transparent;color:#c5d8ea;border-color:transparent;padding:8px 5px}
+.mn-controls,.mn-nav,.mn-row,.mn-toggle,.mn-chapters{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mn-controls,.mn-nav{justify-content:space-between}
+.mn-frame .mn-intro p{margin:0;max-width:61%}
+.mn-frame .mn-files{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:20px 0}
+#app .mn-frame .mn-file{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:18px 14px;gap:6px}
+.mn-file small{font-size:13px;font-weight:500;color:#b9c8d9}
+.mn-frame svg{width:28px;height:28px;stroke:#91ede0;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;fill:none}
+#app .mn-frame button[aria-pressed=true]{color:#cefff6;background:#15373e;border-color:#81ded1}
+#app .mn-frame .mn-file[aria-pressed=true] small{color:#c8e8e6}
+.mn-frame .mn-choose{font-size:17px;margin:24px 0 12px;line-height:1.4}
+#app .mn-frame .mn-start{background:#bff86c;color:#10182a;display:block;width:100%;margin:20px auto 10px;padding:14px 18px;font-weight:800;font-size:17px}
+.mn-frame .mn-row{margin:24px 0 0;color:#a7ede4}
+.mn-frame .mn-clock{margin-left:auto;color:#ffe197;font-size:20px;font-variant-numeric:tabular-nums}
+#app .mn-frame .mn-prompt{font:650 clamp(19px,2.4vw,26px)/1.65 system-ui;letter-spacing:.005em;margin:18px 0 24px;color:#f7f8ff}
+.mn-frame .mn-options,.mn-frame .mn-asks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+#app .mn-frame .mn-option,#app .mn-frame .mn-clue{display:flex;align-items:center;text-align:left;gap:14px;min-height:62px;font-size:17px}
+#app .mn-frame .mn-clue{color:#f0d4ad;border-color:#705642;background:#2b2428;font-size:15px}
+#app .mn-frame .mn-option b{display:grid;place-items:center;flex:none;width:30px;height:30px;background:#0a142a75;border-radius:8px;color:#cde8f8}
+#app .mn-frame .mn-right{background:#15443e;border-color:#7ef6ce}
+#app .mn-frame .mn-wrong{background:#512739;border-color:#ffa3a8}
+.mn-frame .mn-truth{padding:22px;margin:16px 0;border-radius:18px;background:#121d30;scroll-margin-top:28px}
+.mn-frame .mn-truth strong{color:#a1eee1;font-size:19px}
+.mn-frame .mn-truth p{margin:6px 0;color:#e4edfc;line-height:1.65}
+@media(max-width:760px){
+ .mn-frame .mn-files{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #app .mn-frame .mn-file{display:grid;grid-template-columns:22px 1fr;align-items:center;padding:12px;gap:5px 8px}
+ #app .mn-frame .mn-file:last-child{grid-column:1/-1}
+ .mn-file small{grid-column:1/-1}
+ .mn-file svg{width:21px;height:21px}
+ .mn-frame .mn-options,.mn-frame .mn-asks{grid-template-columns:1fr;gap:9px}
+ #app .mn-frame .mn-option,#app .mn-frame .mn-clue{min-height:52px}
+ .mn-frame .mn-toggle{width:100%;flex-wrap:nowrap}
+ .mn-frame .mn-toggle button{flex:1;padding:10px!important}
+ #midnight-entry a.mn-banner,.mn-frame .mn-intro{padding:18px 16px;margin:12px 0}
+ .mn-caption>span,.mn-frame .mn-intro p{font-size:13px}
+ .mn-caption small,.mn-frame .mn-intro small{font-size:10px}
+ .mn-scene{width:42%;mask-image:linear-gradient(90deg,transparent,#000 32%)}
+ .mn-moon{width:69%;height:auto;top:19%}
+ .mn-go{display:none}
+ #app .mn-frame .mn-start{margin-top:14px}
+ .mn-frame .mn-truth{padding:16px}
+}
+@media(max-width:500px){
+ .mn-frame .mn-files{margin:14px 0}
+ #app .mn-frame .mn-file{padding:10px}
+ .mn-frame .mn-choose{margin:16px 0 9px}
+ .mn-frame .mn-controls .mn-toggle button{padding:8px!important}
+ .mn-frame .mn-intro p{max-width:67%}
+}
