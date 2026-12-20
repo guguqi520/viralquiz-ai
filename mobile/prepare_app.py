@@ -170,6 +170,27 @@ def inject_community_entry(source: str, filename: str) -> str:
                         filename + " native community links")
 
 
+def check_midnight_locales(destination: Path) -> None:
+    """Check the actual offline chapters shared by Android and iOS."""
+    locales = {"en", "zh", "zh-TW", "es", "pt-BR", "de", "fr", "ja", "ko", "id"}
+    source = (destination / "midnight-free.js").read_text(encoding="utf-8")
+    data = json.loads(source.partition("window.VQMidnightFree=")[2].strip().removesuffix(";"))
+    if set(data) != {"detective", "horror", "ghost", "escape", "twist"}:
+        raise RuntimeError("Midnight Files category mismatch")
+    for category, cases in data.items():
+        if len(cases) != 20:
+            raise RuntimeError(f"Unexpected free chapter count in {category}")
+        for index, case in enumerate(cases, 1):
+            questions, answers = case["q"], case["a"]
+            if set(questions) != locales or set(answers) != locales | {"k"}:
+                raise RuntimeError(f"Incomplete translations in {category} {index}")
+            for lang, (prompt, choices, hints) in questions.items():
+                if (len(choices) != 4 or len(set(choices)) != 4
+                        or len(hints) != (2 if category == "twist" else 0)
+                        or not all(s.strip() for s in (prompt, *choices, *hints, answers[lang]))):
+                    raise RuntimeError(f"Invalid story content in {category} {index} ({lang})")
+
+
 def prepare(destination: Path | None = None, *, native_shell: bool = True) -> dict:
     if STORE_RELEASE_READY:
         raise RuntimeError("Native store distribution requires reviewed platform billing")
@@ -264,6 +285,7 @@ def prepare(destination: Path | None = None, *, native_shell: bool = True) -> di
     for required in ("midnight.js", "midnight-free.js", "midnight.css"):
         if not (destination/required).is_file() or required not in (destination/"index.html").read_text():
             raise RuntimeError("Missing Midnight Files resource "+required)
+    check_midnight_locales(destination)
     for required in ("voucher-copy.js", "voucher-entry.js", "voucher.css"):
         if not (destination/required).is_file():
             raise RuntimeError("Native bundle missing redeem-code resource "+required)
