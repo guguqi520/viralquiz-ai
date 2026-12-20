@@ -222,7 +222,57 @@
     "ai",
     "trivia",
     "visual",
-    "visual"
+    "visual",
+    "trivia",
+    "trivia",
+    "trivia",
+    "ai",
+    "visual",
+    "ai",
+    "ai",
+    "trivia",
+    "visual",
+    "visual",
+    "visual",
+    "trivia",
+    "trivia",
+    "visual",
+    "trivia",
+    "visual",
+    "ai",
+    "ai",
+    "ai",
+    "ai",
+    "ai",
+    "ai",
+    "trivia",
+    "trivia",
+    "visual",
+    "visual",
+    "ai",
+    "visual",
+    "visual",
+    "trivia",
+    "visual",
+    "ai",
+    "ai",
+    "ai",
+    "trivia",
+    "trivia",
+    "ai",
+    "ai",
+    "trivia",
+    "visual",
+    "visual",
+    "ai",
+    "trivia",
+    "trivia",
+    "visual",
+    "visual",
+    "ai",
+    "trivia",
+    "visual",
+    "trivia"
   ],
   "questions": [
     [
@@ -2677,6 +2727,556 @@
         "↓ ← ↑|↓ ← ↑"
       ],
       2
+    ],
+    [
+      "A beaker holds 200 mL of salt solution with 12 g of salt. Assume volumes add exactly and the salt is evenly mixed each time. If 50 mL is poured out and replaced with pure water twice, how much salt remains?",
+      "一个烧杯里有 200 mL 盐水，含盐 12 g。假设体积可以直接相加，且每次混合都均匀。若先倒出 50 mL 再补入等量清水，然后重复一次，最后还剩多少盐？",
+      [
+        "6 g|6 g",
+        "6.5 g|6.5 g",
+        "6.75 g|6.75 g",
+        "7 g|7 g"
+      ],
+      2
+    ],
+    [
+      "Cup A has 180 mL coffee and 20 mL milk. It is stirred perfectly. Then 60 mL is poured into empty Cup B, and 10 mL pure milk is added to B. Assume volumes add. Which cup has the higher milk fraction?",
+      "A杯里有 180 mL 咖啡和 20 mL 牛奶，并已充分搅匀。然后从中倒出 60 mL 到空的 B 杯，再向 B 杯加入 10 mL 纯牛奶。假设体积直接相加。哪一杯的牛奶占比更高？",
+      [
+        "Cup A, 10%|A杯，10%",
+        "Cup B, about 23%|B杯，约23%",
+        "They are equal|两杯相等",
+        "Neither has milk|两杯都没有牛奶"
+      ],
+      1
+    ],
+    [
+      "Assume the sealed uniform cube still floats. In freshwater it has 1/4 of its volume above the surface. In a liquid with density 1.2 times freshwater, what fraction is above the surface?",
+      "假设这个密封且均匀的立方体仍然漂浮。在淡水中它有 1/4 的体积露出水面。若放入密度是淡水 1.2 倍的液体中，露出水面的体积分数是多少？",
+      [
+        "1/4|1/4",
+        "3/8|3/8",
+        "1/2|1/2",
+        "5/8|5/8"
+      ],
+      1
+    ],
+    [
+      "Three notebooks and two pens cost 18 credits. Two notebooks and five pens cost 23 credits. How much do one notebook and one pen cost?",
+      "3 本笔记本和 2 支钢笔共 18 点数。2 本笔记本和 5 支钢笔共 23 点数。1 本笔记本和 1 支钢笔共多少点数？",
+      [
+        "5|5",
+        "6|6",
+        "8|8",
+        "7|7"
+      ],
+      3
+    ],
+    [
+      "Rule: every arrow rotates 90 degrees clockwise. Apply it to this row: ↑ ↗ →. What row do you get?",
+      "规则：每个箭头都顺时针旋转 90 度。把它用到这一排：↑ ↗ →。会得到哪一排？",
+      [
+        "→ ↘ ↓|→ ↘ ↓",
+        "↑ ↗ →|↑ ↗ →",
+        "← ↖ ↑|← ↖ ↑",
+        "↓ ↙ ←|↓ ↙ ←"
+      ],
+      0
+    ],
+    [
+      "A three-digit code uses different digits. The hundreds digit is 2 more than the tens digit, the ones digit is 1 less than the tens digit, and the digit sum is 13. What code is it?",
+      "一个三位密码使用互不相同的数字。百位比十位大 2，个位比十位小 1，三位数字之和是 13。这个密码是多少？",
+      [
+        "634|634",
+        "643|643",
+        "652|652",
+        "754|754"
+      ],
+      1
+    ],
+    [
+      "A van goes from depot to market and back. The return road is 4 km shorter than the outbound road. The whole round trip is 34 km. How long is the outbound road?",
+      "一辆货车从仓库到集市再返回。回程道路比去程短 4 km。整个往返一共 34 km。去程有多长？",
+      [
+        "18 km|18 km",
+        "20 km|20 km",
+        "19 km|19 km",
+        "21 km|21 km"
+      ],
+      2
+    ],
+    [
+      "Two fish, Nori and Puck, are in different tanks. Clues: the fish in the filtered tank is not the betta; the betta is not the green fish; Nori is either the green fish or in the filtered tank; Puck is not in the filtered tank. Which fish is the betta?",
+      "两条鱼 Nori 和 Puck 在不同的缸里。线索：在过滤缸里的鱼不是斗鱼；斗鱼不是绿色那条；Nori 不是绿色那条就是在过滤缸里；Puck 不在过滤缸里。哪条鱼是斗鱼？",
+      [
+        "Nori|Nori",
+        "Puck|Puck",
+        "Both fish|两条鱼都是",
+        "Cannot be determined|无法确定"
+      ],
+      1
+    ],
+    [
+      "A film strip shows three consecutive frames: ↑ → ↓, then → ↓ ←, then ↓ ← ↑. The rule is a 4-symbol cycle that slides one step each frame. Which frame comes next?",
+      "一段电影胶片显示三帧连续图案：↑ → ↓，然后是 → ↓ ←，再然后是 ↓ ← ↑。规则是一个4符号循环，每一帧都向前滑动一格。下一帧是哪一组？",
+      [
+        "↑ → ↓|↑ → ↓",
+        "→ ↓ ←|→ ↓ ←",
+        "← ↑ →|← ↑ →",
+        "↓ ← ↑|↓ ← ↑"
+      ],
+      2
+    ],
+    [
+      "Start at ● and follow a closed square loop: →, ↓, ←, ↑. One arrow in the printed path is wrong: →, ↓, →, ↑. Which arrow should replace the third symbol?",
+      "从 ● 出发沿正方形回路前进：→、↓、←、↑。打印出来的路径里有一个箭头错了：→、↓、→、↑。第三个符号应换成哪个箭头？",
+      [
+        "↑|↑",
+        "↓|↓",
+        "←|←",
+        "→|→"
+      ],
+      2
+    ],
+    [
+      "Start: → ↑ ←. Turn every arrow 90 degrees clockwise once. Which row appears?",
+      "起始：→ ↑ ←。把每个箭头都顺时针旋转 90 度一次。哪一行会出现？",
+      [
+        "↑ → ↓|↑ → ↓",
+        "↓ → ↑|↓ → ↑",
+        "← ↓ →|← ↓ →",
+        "→ ↓ ←|→ ↓ ←"
+      ],
+      1
+    ],
+    [
+      "Two hollow fish toys are put in fresh water, where density is 1.00 g/mL. Fish A has mass 30 g and volume 40 mL. Fish B has mass 36 g and volume 40 mL. Assuming floating depends only on average density, what happens?",
+      "两条空心鱼玩具放入淡水中，淡水密度为 1.00 g/mL。鱼 A 的质量是 30 g，体积是 40 mL。鱼 B 的质量是 36 g，体积是 40 mL。若只按平均密度判断浮沉，会发生什么？",
+      [
+        "Both fish float, and Fish A floats higher|两条鱼都浮起，而且鱼 A 漂得更高",
+        "Only Fish A floats|只有鱼 A 浮起",
+        "Only Fish B floats|只有鱼 B 浮起",
+        "Neither fish floats|两条鱼都不浮起"
+      ],
+      0
+    ],
+    [
+      "A sealed uniform block has total volume 600 mL. In freshwater, 1/4 of its volume is above the surface. If it is placed in another liquid with density 1.2 times freshwater, and it still floats, what fraction is above the surface? Assume the block's mass stays the same.",
+      "一个密封且均匀的方块总体积是 600 mL。在淡水中，它有 1/4 的体积露出水面。若把它放入密度是淡水 1.2 倍的另一种液体中，并且它仍然漂浮，露出水面的体积分数是多少？假设方块质量不变。",
+      [
+        "1/2|1/2",
+        "1/4|1/4",
+        "5/12|5/12",
+        "3/8|3/8"
+      ],
+      3
+    ],
+    [
+      "Rule: in a row, ● becomes ▲, ▲ becomes ■, ■ becomes ●, and ◆ stays ◆. Apply it to ●◆▲■. Which row is correct?",
+      "规则：在一行中，● 变成 ▲，▲ 变成 ■，■ 变成 ●，◆ 保持 ◆。把这个规则用在 ●◆▲■ 上。哪一行正确？",
+      [
+        "●◆●■|●◆●■",
+        "▲◆■●|▲◆■●",
+        "▲◆●■|▲◆●■",
+        "■◆▲●|■◆▲●"
+      ],
+      1
+    ],
+    [
+      "Assume the two fish are the same species, only osmosis changes their mass, and there are no leaks, food, or evaporation. After 1 hour, fish A is lighter and fish B is heavier. Which arrangement must be true?",
+      "假设两条鱼是同一种，只有渗透作用会改变质量，没有漏水、进食或蒸发。1小时后，A变轻，B变重。哪种安排一定成立？",
+      [
+        "A was in fresh water and B was in salt water|A在淡水里，B在盐水里",
+        "A was in salt water and B was in fresh water|A在盐水里，B在淡水里",
+        "Both were in salt water|两条都在盐水里",
+        "Both were in fresh water|两条都在淡水里"
+      ],
+      1
+    ],
+    [
+      "Rule: first move the last symbol to the front, then advance every symbol one step in the cycle ▲→●→■→▲. What does ▲ ● ■ ● become?",
+      "规则：先把最后一个符号移到最前面，再按循环 ▲→●→■→▲ 让每个符号前进一格。▲ ● ■ ● 会变成什么？",
+      [
+        "● ■ ▲ ■|● ■ ▲ ■",
+        "■ ▲ ● ■|■ ▲ ● ■",
+        "■ ● ■ ▲|■ ● ■ ▲",
+        "▲ ■ ● ▲|▲ ■ ● ▲"
+      ],
+      2
+    ],
+    [
+      "Two positive consecutive integers have product 72. What is the larger integer?",
+      "两个正的相邻整数的乘积是72。较大的整数是多少？",
+      [
+        "9|9",
+        "8|8",
+        "10|10",
+        "12|12"
+      ],
+      0
+    ],
+    [
+      "A number is between 20 and 40. It is divisible by 3, and if 5 is added, the result is divisible by 4. What is the number?",
+      "一个数在20到40之间。它能被3整除，并且加上5以后能被4整除。这个数是多少？",
+      [
+        "21|21",
+        "24|24",
+        "27|27",
+        "30|30"
+      ],
+      2
+    ],
+    [
+      "A mug has 60 mL coffee and 40 mL milk. Pour 20 mL into an empty cup, add 20 mL milk to the mug, then pour 10 mL from the cup back into the mug. The liquids stay mixed each time. How much coffee is in the mug now?",
+      "一个杯子里有60毫升咖啡和40毫升牛奶。先倒出20毫升到空杯，再向原杯加入20毫升牛奶，然后从那个杯子倒回10毫升到原杯。每次都保持混合均匀。此时原杯里有多少咖啡？",
+      [
+        "50 mL coffee|50毫升咖啡",
+        "54 mL coffee|54毫升咖啡",
+        "56 mL coffee|56毫升咖啡",
+        "60 mL coffee|60毫升咖啡"
+      ],
+      1
+    ],
+    [
+      "A vault clock is 4 minutes slow. The guard writes down 8:10 on that clock. Seven minutes later, the vault bell rings, and a camera clock that is 3 minutes fast also records the bell. What true time did the guard write down?",
+      "金库里的钟慢4分钟。守卫在那只钟上记下8:10。7分钟后铃声响起，一只快3分钟的摄像头钟也记录到了铃声。守卫记下8:10时，真实时间是多少？",
+      [
+        "8:09|8:09",
+        "8:10|8:10",
+        "8:13|8:13",
+        "8:14|8:14"
+      ],
+      3
+    ],
+    [
+      "A two-digit number has digits that add to 11. If its digits are swapped, the new number is 27 smaller. Which number works?",
+      "一个两位数的两个数字之和是 11。把数字交换后，新数比原数小 27。哪个数符合？",
+      [
+        "74|74",
+        "65|65",
+        "83|83",
+        "92|92"
+      ],
+      0
+    ],
+    [
+      "A jug starts with 8 L coffee and 4 L milk. Remove 3 L of the mixture and replace it with 3 L milk. Then remove 3 L of the new mixture and replace it with 3 L coffee. How much coffee is in the jug at the end?",
+      "一个壶里一开始有 8 L 咖啡和 4 L 牛奶。先取出 3 L 混合液并换入 3 L 牛奶，再从新的混合液中取出 3 L 并换入 3 L 咖啡。最后壶里有多少 L 咖啡？",
+      [
+        "14 L|14 L",
+        "15/2 L|15/2 L",
+        "16 L|16 L",
+        "17 L|17 L"
+      ],
+      1
+    ],
+    [
+      "Two fish are placed in separate identical water tanks on scales. Both fish are fully submerged and have the same volume. Fish A has mass 200 g, Fish B has mass 250 g. Ignore overflow. Which scale reads more?",
+      "两条鱼分别放入两个相同的水箱里，水箱都放在秤上。两条鱼都完全浸没，而且体积相同。鱼A质量200克，鱼B质量250克。忽略溢水。哪一个秤读数更大？",
+      [
+        "Fish A's tank reads more|Fish A 的水箱读数更大",
+        "Fish B's tank reads more|Fish B 的水箱读数更大",
+        "Both read the same|两只水箱读数相同",
+        "Neither scale changes|两只秤都不变"
+      ],
+      1
+    ],
+    [
+      "A fixed amount of ideal gas is 4 L at 90 kPa and 300 K. It is changed to 150 kPa and 360 K. Assuming the gas amount stays the same, what is the final volume?",
+      "一定量理想气体在 90 kPa、300 K 时体积为 4 L。若把它变到 150 kPa、360 K，且气体量不变，最终体积是多少？",
+      [
+        "2.4 L|2.4 L",
+        "3.2 L|3.2 L",
+        "2.88 L|2.88 L",
+        "4.8 L|4.8 L"
+      ],
+      2
+    ],
+    [
+      "Rule: every arrow turns 90 degrees clockwise each step. What symbol comes next? ▲ ▶ ?",
+      "规则：每个箭头都按顺时针旋转90度。下一个符号是什么？▲ ▶ ？",
+      [
+        "▶|▶",
+        "▼|▼",
+        "◀|◀",
+        "▲|▲"
+      ],
+      1
+    ],
+    [
+      "Follow the printed route S → ○ → ▲ → ■ → ◆ ← S. One arrow is backward. After fixing the route into one loop, which checkpoint is visited right before S?",
+      "按印刷路线 S → ○ → ▲ → ■ → ◆ ← S 依次走。这里有一个箭头是反的。把路线修正成一个闭环后，回到 S 之前最后经过的是哪个站点？",
+      [
+        "○|○",
+        "■|■",
+        "◆|◆",
+        "▲|▲"
+      ],
+      2
+    ],
+    [
+      "From a start point, a route goes east 8, north 5, west 3, south 2, east 1, then north 4. What is the final position relative to the start?",
+      "从起点出发，一条路线依次向东8、向北5、向西3、向南2、向东1、再向北4。终点相对起点的位置是什么？",
+      [
+        "(6, 7)|(6, 7)",
+        "(7, 6)|(7, 6)",
+        "(5, 7)|(5, 7)",
+        "(6, -7)|(6, -7)"
+      ],
+      0
+    ],
+    [
+      "Count the overlapping adjacent black-dot pairs in this row: ●●●○●●○●●●. A pair is any two touching ●●, and overlaps count separately. How many pairs are there?",
+      "数一数这一行里的重叠相邻黑点对：●●●○●●○●●●。相邻的 ●● 都算一对，而且可以重叠。共有多少对？",
+      [
+        "5|5",
+        "4|4",
+        "6|6",
+        "7|7"
+      ],
+      0
+    ],
+    [
+      "In the strip ●●●○●●○, count the overlapping adjacent pairs ●●. How many matching pairs are there?",
+      "在符号串 ●●●○●●○ 中，统计重叠的相邻对子 ●●。一共有多少个匹配对子？",
+      [
+        "2|2",
+        "4|4",
+        "3|3",
+        "5|5"
+      ],
+      2
+    ],
+    [
+      "Assume both blocks have the same volume, are fully submerged in the same water, and the scale readings are true weights in air and apparent weights in water. A weighs 7 N in air and 4 N in water. B weighs 6 N in air and 3 N in water. Which block has greater density?",
+      "假设两个物块体积相同，都完全浸没在同一种水中，且空气中的读数是真重、水中的读数是表观重。A在空气中重7 N，在水中重4 N。B在空气中重6 N，在水中重3 N。哪个物块的密度更大？",
+      [
+        "A|A",
+        "B|B",
+        "They are equal|它们相同",
+        "Not enough information|信息不足"
+      ],
+      0
+    ],
+    [
+      "A printer shifts a row left by one place: the first symbol moves to the end. The row ▲■●◆ is copied. Which printed row matches the rule?",
+      "打印机把一行内容左移一格：第一个符号移到最后。原行是 ▲■●◆。哪一行符合这个规则？",
+      [
+        "■●◆▲|■●◆▲",
+        "■●▲▲|■●▲▲",
+        "●■◆▲|●■◆▲",
+        "▲■●◆|▲■●◆"
+      ],
+      0
+    ],
+    [
+      "A two-digit number has digits that add to 11. If its digits are reversed, the new number is 27 larger. What is the number?",
+      "一个两位数的两个数字和是11。把它的数字倒过来后，新数比原数大27。这个数是多少？",
+      [
+        "47|47",
+        "74|74",
+        "38|38",
+        "56|56"
+      ],
+      0
+    ],
+    [
+      "A cup has 120 mL of coffee-milk mix in the ratio 3:1. Remove 20 mL of the mix, then add back 20 mL of milk only. How much coffee is now in the cup?",
+      "一杯里有120毫升咖啡牛奶混合液，咖啡和牛奶的比例是3:1。先倒出20毫升同样的混合液，再只加入20毫升牛奶。现在杯里有多少毫升咖啡？",
+      [
+        "70 mL|70毫升",
+        "75 mL|75毫升",
+        "80 mL|80毫升",
+        "85 mL|85毫升"
+      ],
+      1
+    ],
+    [
+      "A bag has 8 tokens, each worth either 3 cents or 5 cents. Their total value is 34 cents. How many 5-cent tokens are there?",
+      "一个袋子里有 8 个代币，每个要么值 3 分，要么值 5 分。总价值是 34 分。5 分代币有几个？",
+      [
+        "2|2",
+        "3|3",
+        "5|5",
+        "6|6"
+      ],
+      2
+    ],
+    [
+      "A block floats in fresh water. Now the water becomes saltier, but the block itself does not change, and temperature stays the same. What happens to the part of the block under the surface?",
+      "一个物体漂浮在淡水中。现在水变得更咸，但物体本身不变，温度也保持不变。物体在水面下的部分会怎样？",
+      [
+        "It increases.|它会增加。",
+        "It decreases.|它会减少。",
+        "It stays the same.|它保持不变。",
+        "There is not enough information.|信息不足，无法判断。"
+      ],
+      1
+    ],
+    [
+      "A 100 mL coffee drink is 20% milk and is fully mixed. You pour out 30 mL, then replace it with 30 mL pure milk. Assume no spill, no evaporation, and uniform mixing. What is the final milk concentration?",
+      "一杯 100 mL 的咖啡饮料含奶 20%，且已充分混匀。先倒出 30 mL，再补入 30 mL 纯牛奶。假设不洒出、不蒸发、混合均匀。最终牛奶浓度是多少？",
+      [
+        "40%|40%",
+        "44%|44%",
+        "46%|46%",
+        "50%|50%"
+      ],
+      1
+    ],
+    [
+      "A three-digit code has digits that add to 13. The middle digit is 1 more than the hundreds digit. Reversing the digits makes the code 297 larger. What is the code?",
+      "一个三位数的各位数字之和是13。十位数字比百位数字大1。把数字倒过来后，新数比原数大297。这个数是多少？",
+      [
+        "346|346",
+        "436|436",
+        "364|364",
+        "463|463"
+      ],
+      0
+    ],
+    [
+      "A bag has red and green beads. Red beads are 3 more than green beads. If 2 red and 4 green are removed, the remaining red beads are twice the remaining green beads. How many beads were there at first?",
+      "袋子里有红珠和绿珠。红珠比绿珠多 3 个。拿走 2 个红珠和 4 个绿珠后，剩下的红珠是绿珠的 2 倍。起初一共有多少个珠子？",
+      [
+        "19|19个",
+        "21|21个",
+        "23|23个",
+        "25|25个"
+      ],
+      1
+    ],
+    [
+      "Assume volumes add exactly and no liquid is lost. Beaker A has 100 mL of 20% salt solution. Beaker B has 400 mL of 5% salt solution. If they are mixed completely, what is the final salt concentration?",
+      "假设体积可以直接相加，而且没有液体损失。A杯有100毫升20%的盐水，B杯有400毫升5%的盐水。把它们完全混合后，最终盐浓度是多少？",
+      [
+        "5%|5%",
+        "6%|6%",
+        "7%|7%",
+        "8%|8%"
+      ],
+      3
+    ],
+    [
+      "Rule: replace each symbol by the next one in the cycle ●→▲→■→●. Apply it to this row: ▲ ● ■. Which choice is the result?",
+      "规则：把每个符号都替换成循环 ●→▲→■→● 中的下一个符号。把它作用到这一行：▲ ● ■。哪一项是结果？",
+      [
+        "▲ ■ ●|▲ ■ ●",
+        "● ▲ ■|● ▲ ■",
+        "■ ▲ ●|■ ▲ ●",
+        "■ ● ▲|■ ● ▲"
+      ],
+      2
+    ],
+    [
+      "Rule: rotate 90 degrees clockwise each step and switch outline to solid or solid to outline. The sequence begins △, ▶, ▽. What comes next?",
+      "规则：每一步都顺时针旋转 90 度，并把描边换成实心或把实心换成描边。序列从 △、▶、▽ 开始。下一个是什么？",
+      [
+        "◀|◀",
+        "▷|▷",
+        "▲|▲",
+        "▶|▶"
+      ],
+      0
+    ],
+    [
+      "A two-digit number has digits that add to 10. Reversing its digits makes a number 36 larger. What is the number?",
+      "一个两位数的各位数字之和是10。把数字倒过来后，新数比原数大36。这个数是多少？",
+      [
+        "25|25",
+        "46|46",
+        "58|58",
+        "37|37"
+      ],
+      3
+    ],
+    [
+      "A salt solution has 12 g of salt in 3 L. Assume no salt is lost or created when 1 L of pure water is added. What is the new concentration?",
+      "一种盐水里有 12 g 盐，体积是 3 L。假设加入 1 L 纯水时盐不流失也不生成。新的浓度是多少？",
+      [
+        "2 g/L|2 g/L",
+        "4 g/L|4 g/L",
+        "3 g/L|3 g/L",
+        "6 g/L|6 g/L"
+      ],
+      2
+    ],
+    [
+      "At the vault bell moment, Clock A shows 09:15. Clock A runs 6 minutes fast. Clock B runs 4 minutes slow. What does Clock B show at that same moment?",
+      "在保险库铃响的那一刻，A钟显示09:15。A钟快6分钟，B钟慢4分钟。请问同一时刻B钟显示多少？",
+      [
+        "09:04|09:04",
+        "09:05|09:05",
+        "09:09|09:09",
+        "09:11|09:11"
+      ],
+      1
+    ],
+    [
+      "The path begins ▲. Each next arrow turns right 90 degrees. The printed row is ▲ ▶ ▼ ▶. Which corrected row matches the rule?",
+      "路径从 ▲ 开始。每个下一个箭头都向右转 90 度。印出的顺序是 ▲ ▶ ▼ ▶。哪一行改正后符合规则？",
+      [
+        "▲ ▶ ▼ ◀|▲ ▶ ▼ ◀",
+        "▲ ▶ ◀ ▼|▲ ▶ ◀ ▼",
+        "▲ ▼ ▶ ◀|▲ ▼ ▶ ◀",
+        "◀ ▶ ▼ ▲|◀ ▶ ▼ ▲"
+      ],
+      0
+    ],
+    [
+      "Panel 1 is ▲●■. Panel 2 is ●■▲. The rule is: move the leftmost symbol to the right end each time. What is Panel 3?",
+      "第 1 幅是 ▲●■。第 2 幅是 ●■▲。规则是：每次把最左边的符号移到最右边。第 3 幅是什么？",
+      [
+        "●▲■|●▲■",
+        "■▲●|■▲●",
+        "▲■●|▲■●",
+        "■●▲|■●▲"
+      ],
+      1
+    ],
+    [
+      "A two-digit number has digits whose product is 10. Reversing its digits makes the number 27 larger. What is the number?",
+      "一个两位数的两个数字乘积是 10。把它的数字倒过来后，新数比原数大 27。这个数是多少？",
+      [
+        "24|24",
+        "25|25",
+        "52|52",
+        "58|58"
+      ],
+      1
+    ],
+    [
+      "Three clocks surround a vault bell. Clock A is 4 min fast, B is 3 min slow, and C is correct. At the bell moment A reads 09:17, B reads 09:10, and C reads 09:13. What was the true bell time?",
+      "金库铃响时有三只钟。A钟快 4 分钟，B钟慢 3 分钟，C钟是准的。铃响那一刻，A 显示 09:17，B 显示 09:10，C 显示 09:13。铃声的真实时间是多少？",
+      [
+        "09:09|09:09",
+        "09:10|09:10",
+        "09:13|09:13",
+        "09:17|09:17"
+      ],
+      2
+    ],
+    [
+      "Cycle rule: ▲ becomes ●, ● becomes ◆, and ◆ becomes ▲. Row 1 is ▲ ● ◆ ▲ ● ◆. Row 2 is supposed to be the next row after one step, but it is ● ◆ ▲ ● ▲ ▲. Which column is mismatched?",
+      "循环规则：▲ 变成 ●，● 变成 ◆，◆ 变成 ▲。第 1 行是 ▲ ● ◆ ▲ ● ◆。第 2 行应是走一步后的下一行，但写成了 ● ◆ ▲ ● ▲ ▲。哪一列不匹配？",
+      [
+        "2|2",
+        "5|5",
+        "3|3",
+        "6|6"
+      ],
+      1
+    ],
+    [
+      "Assume temperature and pressure stay constant, no evaporation occurs, and volumes add exactly. Beaker A has 200 mL of 10% salt solution. Beaker B has 300 mL of 4% salt solution. If they are mixed completely, what is the final salt concentration?",
+      "假设温度和压强保持不变，没有蒸发，体积可以直接相加。A杯有200毫升10%的盐水，B杯有300毫升4%的盐水。把两杯完全混合后，最终盐浓度是多少？",
+      [
+        "6%|6%",
+        "6.4%|6.4%",
+        "7%|7%",
+        "8%|8%"
+      ],
+      1
     ]
   ],
   "routing_policy": "content-category-v1",

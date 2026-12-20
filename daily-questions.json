@@ -1,85 +1,85 @@
 {
-  "date": "2026-12-20",
+  "date": "2026-12-21",
   "general": [
     [
-      "Assume an ideal gas and that pressure stays constant at every step. A sample is 4 L at 300 K. It is heated to 450 K, then half the molecules are removed, then it is cooled back to 300 K. What is the final volume?",
-      "假设理想气体并且每一步压强都保持不变。某气体在300 K时体积是4 L。先加热到450 K，再把分子数减半，最后冷却回300 K。最终体积是多少？",
+      "A beaker holds 200 mL of salt solution with 12 g of salt. Assume volumes add exactly and the salt is evenly mixed each time. If 50 mL is poured out and replaced with pure water twice, how much salt remains?",
+      "一个烧杯里有 200 mL 盐水，含盐 12 g。假设体积可以直接相加，且每次混合都均匀。若先倒出 50 mL 再补入等量清水，然后重复一次，最后还剩多少盐？",
       [
-        "3 L|3 L",
-        "2 L|2 L",
-        "4 L|4 L",
-        "6 L|6 L"
-      ],
-      1
-    ],
-    [
-      "Rule: each symbol changes by this cycle: ○ → △ → □ → ○. What is the result of applying the rule to ○ △ □ ○?",
-      "规则：每个符号按这个循环变化：○ → △ → □ → ○。把规则作用到 ○ △ □ ○，结果是什么？",
-      [
-        "□ ○ △ □|□ ○ △ □",
-        "△ ○ □ △|△ ○ □ △",
-        "△ □ ○ △|△ □ ○ △",
-        "○ △ □ ○|○ △ □ ○"
+        "6 g|6 g",
+        "6.5 g|6.5 g",
+        "6.75 g|6.75 g",
+        "7 g|7 g"
       ],
       2
     ],
     [
-      "Keep only letters in positions 1, 3, and 5. Which option becomes pet?",
-      "只保留第 1、第 3、第 5 个字母。下面哪个选项会变成 pet？",
+      "Three notebooks and two pens cost 18 credits. Two notebooks and five pens cost 23 credits. How much do one notebook and one pen cost?",
+      "3 本笔记本和 2 支钢笔共 18 点数。2 本笔记本和 5 支钢笔共 23 点数。1 本笔记本和 1 支钢笔共多少点数？",
       [
-        "planet|planet",
-        "plenty|plenty",
-        "pirate|pirate",
-        "plague|plague"
-      ],
-      1
-    ],
-    [
-      "A bag has only 3-cent and 5-cent tokens. There are 11 tokens worth 43 cents in all. How many 5-cent tokens are there?",
-      "一个袋子里只有 3 分和 5 分代币。总共有 11 个代币，合计 43 分。5 分代币有几个？",
-      [
-        "3|7 quarters?",
-        "4|4",
         "5|5",
-        "6|6"
+        "6|6",
+        "8|8",
+        "7|7"
       ],
-      2
+      3
     ],
     [
-      "Two identical cups each start with water at 20 C. One has 200 g of water, the other has 100 g. Each cup receives 840 J of heat, with no loss. Water has specific heat 4.2 J per g C. Which cup ends up warmer?",
-      "两个相同杯子都装着 20 摄氏度的水。一个有 200 克，另一个有 100 克。每杯都吸收 840 焦耳热量，且无热损失。水的比热容是 4.2 焦每克摄氏度。哪一杯最后更热？",
+      "Rule: every arrow rotates 90 degrees clockwise. Apply it to this row: ↑ ↗ →. What row do you get?",
+      "规则：每个箭头都顺时针旋转 90 度。把它用到这一排：↑ ↗ →。会得到哪一排？",
       [
-        "the 200 g cup|200 克那杯",
-        "the 100 g cup|100 克那杯",
-        "both end at the same temperature|两杯最后温度相同",
-        "neither changes temperature|两杯都不变温"
+        "→ ↘ ↓|→ ↘ ↓",
+        "↑ ↗ →|↑ ↗ →",
+        "← ↖ ↑|← ↖ ↑",
+        "↓ ↙ ←|↓ ↙ ←"
+      ],
+      0
+    ],
+    [
+      "Cup A has 180 mL coffee and 20 mL milk. It is stirred perfectly. Then 60 mL is poured into empty Cup B, and 10 mL pure milk is added to B. Assume volumes add. Which cup has the higher milk fraction?",
+      "A杯里有 180 mL 咖啡和 20 mL 牛奶，并已充分搅匀。然后从中倒出 60 mL 到空的 B 杯，再向 B 杯加入 10 mL 纯牛奶。假设体积直接相加。哪一杯的牛奶占比更高？",
+      [
+        "Cup A, 10%|A杯，10%",
+        "Cup B, about 23%|B杯，约23%",
+        "They are equal|两杯相等",
+        "Neither has milk|两杯都没有牛奶"
+      ],
+      1
+    ],
+    [
+      "Assume the sealed uniform cube still floats. In freshwater it has 1/4 of its volume above the surface. In a liquid with density 1.2 times freshwater, what fraction is above the surface?",
+      "假设这个密封且均匀的立方体仍然漂浮。在淡水中它有 1/4 的体积露出水面。若放入密度是淡水 1.2 倍的液体中，露出水面的体积分数是多少？",
+      [
+        "1/4|1/4",
+        "3/8|3/8",
+        "1/2|1/2",
+        "5/8|5/8"
       ],
       1
     ]
   ],
   "general_explanations": [
     [
-      "At constant pressure, an ideal gas volume is proportional to nT. Start with 4 L at 300 K. Heating to 450 K makes it 4 × 450/300 = 6 L. Then half the molecules are removed, so at the same pressure and temperature the volume halves to 3 L. Cooling from 450 K back to 300 K at constant pressure makes the volume scale by 300/450 = 2/3, giving 2 L. The distractors ignore one of the two proportional changes.",
-      "在压强不变时，理想气体体积与 nT 成正比。初始是 300 K 时 4 L。加热到 450 K 后体积变成 4 × 450/300 = 6 L。随后分子数减半，而压强和温度都不变，所以体积减半为 3 L。再从 450 K 冷却回 300 K，体积按 300/450 = 2/3 缩小，得到 2 L。干扰项通常漏掉了这两个比例变化中的一步。"
+      "Assume the beaker starts with 200 mL and 12 g of salt, and that each pour removes the same concentration as the liquid in the beaker. After the first 50 mL is removed, 3 g leaves, so 9 g remains in 150 mL. After refilling and mixing, the second 50 mL removal again takes away one third of what is present, leaving 6.75 g. The volume assumption makes the calculation exact.",
+      "假设烧杯最初有 200 mL 溶液和 12 g 盐，并且每次倒出时，倒出的液体浓度与杯中完全一致。第一次倒出 50 mL 时带走 3 g 盐，剩下 9 g 在 150 mL 中。补水混匀后第二次再倒出 50 mL，又带走现有盐量的三分之一，最终剩下 6.75 g。这个体积假设让计算可精确进行。"
     ],
     [
-      "Use the visible cycle shown in the prompt: ○ becomes △, △ becomes □, and □ becomes ○. Apply that to the row ○ △ □ ○. The result is △ □ ○ △, which is option 3. The other rows break the stated symbol cycle, so they do not match.",
-      "使用题目里直接给出的符号循环：○ 变成 △，△ 变成 □，□ 变成 ○。把这个规则作用到 ○ △ □ ○，得到 △ □ ○ △，也就是第 3 项。其余选项都不符合这个符号循环。"
+      "Let the notebook cost be n and the pen cost be p. From 3n+2p=18 and 2n+5p=23, multiply the first by 5 and the second by 2: 15n+10p=90 and 4n+10p=46. Subtract to get 11n=44, so n=4. Then 3(4)+2p=18 gives p=3. Therefore n+p=7, which is option 3.",
+      "设笔记本单价为 n，钢笔单价为 p。由 3n+2p=18 和 2n+5p=23，分别乘以 5 和 2 得到 15n+10p=90 与 4n+10p=46。相减得 11n=44，所以 n=4。再代回 3(4)+2p=18，得 p=3。于是 n+p=7，对应选项 3。"
     ],
     [
-      "Apply the stated rule: keep only the letters in positions 1, 3, and 5. For plenty, those letters are p, e, and t, which gives pet. The other options become pae, prt, and pau, so they do not match the target result.",
-      "按题目规则，只保留第 1、第 3、第 5 个字母。plenty 对应的字母是 p、e、t，所以结果是 pet。其余选项分别变成 pae、prt 和 pau，都不符合目标结果。"
+      "Rotate each arrow 90 degrees clockwise on its own: ↑ becomes →, ↗ becomes ↘, and → becomes ↓. So the whole row changes from ↑ ↗ → to → ↘ ↓. The other choices fail because they either rotate the wrong way or keep a symbol unchanged.",
+      "把每个箭头各自顺时针转 90 度：↑ 变成 →，↗ 变成 ↘，→ 变成 ↓。所以整排由 ↑ ↗ → 变成 → ↘ ↓。其他选项要么转错方向，要么有符号没变。"
     ],
     [
-      "Let the number of 5-cent tokens be x, so there are 11 - x three-cent tokens. Their total value is 5x + 3(11 - x) = 43. That simplifies to 2x = 10, so x = 5. The other choices miss the required total.",
-      "设 5 分代币有 x 个，则 3 分代币有 11 - x 个。总值是 5x + 3(11 - x) = 43，化简得 2x = 10，所以 x = 5。其余选项都不能满足总值条件。"
+      "Cup A starts with 180 mL coffee and 20 mL milk, so its milk fraction is 20/200 = 10%. After mixing, 60 mL is poured into cup B, so B receives 6 mL milk and 54 mL coffee. Then 10 mL pure milk is added to B, giving B a total of 70 mL liquid with 16 mL milk, or about 22.9% milk. Therefore cup B has the higher milk fraction. The key assumption is perfect mixing and additive volumes.",
+      "A 杯起初有 180 mL 咖啡和 20 mL 牛奶，所以牛奶占比是 20/200 = 10%。充分混匀后取出 60 mL 倒入 B 杯，因此 B 杯得到 6 mL 牛奶和 54 mL 咖啡。再向 B 杯加入 10 mL 纯牛奶后，B 杯总量为 70 mL，其中牛奶 16 mL，约占 22.9%。所以 B 杯的牛奶占比更高。关键假设是充分混匀且体积可直接相加。"
     ],
     [
-      "Each cup gets the same 840 J. Using Q = mcΔT with c = 4.2 J/g C, the 200 g cup warms by 1 C, while the 100 g cup warms by 2 C. So the smaller-mass cup ends hotter. The other choices ignore that the same heat is split by different masses.",
-      "两杯都吸收同样的 840 焦耳。用 Q = mcΔT，c = 4.2 焦每克每摄氏度，200 克那杯升高 1 摄氏度，100 克那杯升高 2 摄氏度，所以质量更小的杯子最后更热。其余选项忽略了同样热量分到不同质量上的差别。"
+      "For a floating object, the submerged fraction equals the object density divided by the liquid density. In freshwater, 3/4 is submerged because 1/4 is above water, so the cube density is 0.75 of freshwater. In liquid of density 1.2 times freshwater, submerged fraction is 0.75/1.2 = 0.625, so 1 - 0.625 = 0.375 above the surface.",
+      "漂浮物的浸没分数等于物体密度除以液体密度。题中淡水里露出 1/4，说明浸没 3/4，所以立方体密度是淡水的 0.75 倍。在密度为淡水 1.2 倍的液体中，浸没分数是 0.75/1.2 = 0.625，因此露出水面的是 1 - 0.625 = 0.375。"
     ]
   ],
-  "publication_id": "786c88e023e17fd96e20bd23",
+  "publication_id": "a599596b1579ca8502ae1740",
   "review_policy": "ai_independent_review_v1",
   "schema_version": 2
 }

@@ -1,0 +1,1060 @@
+{
+  "accepted_count": 50,
+  "audience": "free",
+  "date": "2026-12-21",
+  "review_policy": "ai_independent_review_v1",
+  "routing_policy": "content-category-v1",
+  "rows": [
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "Assume the beaker starts with 200 mL and 12 g of salt, and that each pour removes the same concentration as the liquid in the beaker. After the first 50 mL is removed, 3 g leaves, so 9 g remains in 150 mL. After refilling and mixing, the second 50 mL removal again takes away one third of what is present, leaving 6.75 g. The volume assumption makes the calculation exact.",
+        "假设烧杯最初有 200 mL 溶液和 12 g 盐，并且每次倒出时，倒出的液体浓度与杯中完全一致。第一次倒出 50 mL 时带走 3 g 盐，剩下 9 g 在 150 mL 中。补水混匀后第二次再倒出 50 mL，又带走现有盐量的三分之一，最终剩下 6.75 g。这个体积假设让计算可精确进行。"
+      ],
+      "id": "fq-auto-03dc69c81170f30610dc522da23c781e",
+      "public_category": "trivia",
+      "question": [
+        "A beaker holds 200 mL of salt solution with 12 g of salt. Assume volumes add exactly and the salt is evenly mixed each time. If 50 mL is poured out and replaced with pure water twice, how much salt remains?",
+        "一个烧杯里有 200 mL 盐水，含盐 12 g。假设体积可以直接相加，且每次混合都均匀。若先倒出 50 mL 再补入等量清水，然后重复一次，最后还剩多少盐？",
+        [
+          "6 g|6 g",
+          "6.5 g|6.5 g",
+          "6.75 g|6.75 g",
+          "7 g|7 g"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "Cup A starts with 180 mL coffee and 20 mL milk, so its milk fraction is 20/200 = 10%. After mixing, 60 mL is poured into cup B, so B receives 6 mL milk and 54 mL coffee. Then 10 mL pure milk is added to B, giving B a total of 70 mL liquid with 16 mL milk, or about 22.9% milk. Therefore cup B has the higher milk fraction. The key assumption is perfect mixing and additive volumes.",
+        "A 杯起初有 180 mL 咖啡和 20 mL 牛奶，所以牛奶占比是 20/200 = 10%。充分混匀后取出 60 mL 倒入 B 杯，因此 B 杯得到 6 mL 牛奶和 54 mL 咖啡。再向 B 杯加入 10 mL 纯牛奶后，B 杯总量为 70 mL，其中牛奶 16 mL，约占 22.9%。所以 B 杯的牛奶占比更高。关键假设是充分混匀且体积可直接相加。"
+      ],
+      "id": "fq-auto-046b7c66eea27518a81a91a56dc503d1",
+      "public_category": "trivia",
+      "question": [
+        "Cup A has 180 mL coffee and 20 mL milk. It is stirred perfectly. Then 60 mL is poured into empty Cup B, and 10 mL pure milk is added to B. Assume volumes add. Which cup has the higher milk fraction?",
+        "A杯里有 180 mL 咖啡和 20 mL 牛奶，并已充分搅匀。然后从中倒出 60 mL 到空的 B 杯，再向 B 杯加入 10 mL 纯牛奶。假设体积直接相加。哪一杯的牛奶占比更高？",
+        [
+          "Cup A, 10%|A杯，10%",
+          "Cup B, about 23%|B杯，约23%",
+          "They are equal|两杯相等",
+          "Neither has milk|两杯都没有牛奶"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "For a floating object, the submerged fraction equals the object density divided by the liquid density. In freshwater, 3/4 is submerged because 1/4 is above water, so the cube density is 0.75 of freshwater. In liquid of density 1.2 times freshwater, submerged fraction is 0.75/1.2 = 0.625, so 1 - 0.625 = 0.375 above the surface.",
+        "漂浮物的浸没分数等于物体密度除以液体密度。题中淡水里露出 1/4，说明浸没 3/4，所以立方体密度是淡水的 0.75 倍。在密度为淡水 1.2 倍的液体中，浸没分数是 0.75/1.2 = 0.625，因此露出水面的是 1 - 0.625 = 0.375。"
+      ],
+      "id": "fq-auto-07186ed807b5509ecc480c8c4bf49e5a",
+      "public_category": "trivia",
+      "question": [
+        "Assume the sealed uniform cube still floats. In freshwater it has 1/4 of its volume above the surface. In a liquid with density 1.2 times freshwater, what fraction is above the surface?",
+        "假设这个密封且均匀的立方体仍然漂浮。在淡水中它有 1/4 的体积露出水面。若放入密度是淡水 1.2 倍的液体中，露出水面的体积分数是多少？",
+        [
+          "1/4|1/4",
+          "3/8|3/8",
+          "1/2|1/2",
+          "5/8|5/8"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let the notebook cost be n and the pen cost be p. From 3n+2p=18 and 2n+5p=23, multiply the first by 5 and the second by 2: 15n+10p=90 and 4n+10p=46. Subtract to get 11n=44, so n=4. Then 3(4)+2p=18 gives p=3. Therefore n+p=7, which is option 3.",
+        "设笔记本单价为 n，钢笔单价为 p。由 3n+2p=18 和 2n+5p=23，分别乘以 5 和 2 得到 15n+10p=90 与 4n+10p=46。相减得 11n=44，所以 n=4。再代回 3(4)+2p=18，得 p=3。于是 n+p=7，对应选项 3。"
+      ],
+      "id": "fq-auto-0886d7334ab27e7ef8c70f1109e8e78c",
+      "public_category": "ai",
+      "question": [
+        "Three notebooks and two pens cost 18 credits. Two notebooks and five pens cost 23 credits. How much do one notebook and one pen cost?",
+        "3 本笔记本和 2 支钢笔共 18 点数。2 本笔记本和 5 支钢笔共 23 点数。1 本笔记本和 1 支钢笔共多少点数？",
+        [
+          "5|5",
+          "6|6",
+          "8|8",
+          "7|7"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "Rotate each arrow 90 degrees clockwise on its own: ↑ becomes →, ↗ becomes ↘, and → becomes ↓. So the whole row changes from ↑ ↗ → to → ↘ ↓. The other choices fail because they either rotate the wrong way or keep a symbol unchanged.",
+        "把每个箭头各自顺时针转 90 度：↑ 变成 →，↗ 变成 ↘，→ 变成 ↓。所以整排由 ↑ ↗ → 变成 → ↘ ↓。其他选项要么转错方向，要么有符号没变。"
+      ],
+      "id": "fq-auto-0a4763145dd2702517449f300606dd85",
+      "public_category": "visual",
+      "question": [
+        "Rule: every arrow rotates 90 degrees clockwise. Apply it to this row: ↑ ↗ →. What row do you get?",
+        "规则：每个箭头都顺时针旋转 90 度。把它用到这一排：↑ ↗ →。会得到哪一排？",
+        [
+          "→ ↘ ↓|→ ↘ ↓",
+          "↑ ↗ →|↑ ↗ →",
+          "← ↖ ↑|← ↖ ↑",
+          "↓ ↙ ←|↓ ↙ ←"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "Let the middle digit be b. Then the digits are b+2, b, and b-1, and their sum is 13. So 3b+1=13, which gives b=4. The number is 643. The other choices fail the sum or the fixed gaps.",
+        "设中间数字为 b。三位数分别是 b+2、b、b-1，和为13，所以 3b+1=13，得 b=4。这个数是643。其余选项都不满足和或差值关系。"
+      ],
+      "id": "fq-auto-2090b3251dd72db9f1085d0ce780a94d",
+      "public_category": "ai",
+      "question": [
+        "A three-digit code uses different digits. The hundreds digit is 2 more than the tens digit, the ones digit is 1 less than the tens digit, and the digit sum is 13. What code is it?",
+        "一个三位密码使用互不相同的数字。百位比十位大 2，个位比十位小 1，三位数字之和是 13。这个密码是多少？",
+        [
+          "634|634",
+          "643|643",
+          "652|652",
+          "754|754"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "Let the outbound distance be d km. The return road is 4 km shorter, so it is d - 4 km. The total trip is d + (d - 4) = 34, which gives 2d - 4 = 34 and d = 19. The other choices do not make the round trip total 34 km.",
+        "设去程为 d km。回程比去程短 4 km，所以回程是 d - 4 km。总路程满足 d + (d - 4) = 34，得到 2d - 4 = 34，因此 d = 19。其他选项都不能让往返总路程等于 34 km。"
+      ],
+      "id": "fq-auto-23e74b96a21c13e808aa58019a648e86",
+      "public_category": "ai",
+      "question": [
+        "A van goes from depot to market and back. The return road is 4 km shorter than the outbound road. The whole round trip is 34 km. How long is the outbound road?",
+        "一辆货车从仓库到集市再返回。回程道路比去程短 4 km。整个往返一共 34 km。去程有多长？",
+        [
+          "18 km|18 km",
+          "20 km|20 km",
+          "19 km|19 km",
+          "21 km|21 km"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "Puck must be the betta. Since Puck is not in the filtered tank, Nori has to be in the filtered tank. The first clue says the fish in the filtered tank is not the betta, so Nori cannot be the betta. That leaves Puck as the only possible betta.",
+        "Puck 一定是斗鱼。因为 Puck 不在过滤缸里，所以 Nori 只能在过滤缸里。第一条又说在过滤缸里的鱼不是斗鱼，因此 Nori 不可能是斗鱼。剩下唯一可能就是 Puck。"
+      ],
+      "id": "fq-auto-24a314a1a9b166b9b36bf3060f584159",
+      "public_category": "trivia",
+      "question": [
+        "Two fish, Nori and Puck, are in different tanks. Clues: the fish in the filtered tank is not the betta; the betta is not the green fish; Nori is either the green fish or in the filtered tank; Puck is not in the filtered tank. Which fish is the betta?",
+        "两条鱼 Nori 和 Puck 在不同的缸里。线索：在过滤缸里的鱼不是斗鱼；斗鱼不是绿色那条；Nori 不是绿色那条就是在过滤缸里；Puck 不在过滤缸里。哪条鱼是斗鱼？",
+        [
+          "Nori|Nori",
+          "Puck|Puck",
+          "Both fish|两条鱼都是",
+          "Cannot be determined|无法确定"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "Read the strip as a sliding window over a four-symbol cycle: ↑ → ↓ ←. The three shown rows are consecutive windows: ↑ → ↓, then → ↓ ←, then ↓ ← ↑. So the next row must be the next three symbols in the same cycle: ← ↑ →. The wrong options reuse a shown row or break the cycle order.",
+        "把图案看成四个符号的循环 ↑ → ↓ ← 上连续滑动三格。已给三行分别是连续窗口：↑ → ↓、→ ↓ ←、↓ ← ↑。所以下一行应是循环中的下一组三个符号：← ↑ →。其他选项要么重复了前面的行，要么打乱了循环顺序。"
+      ],
+      "id": "fq-auto-2e3ea2a6d5fc18140d6c5dce54dc726f",
+      "public_category": "visual",
+      "question": [
+        "A film strip shows three consecutive frames: ↑ → ↓, then → ↓ ←, then ↓ ← ↑. The rule is a 4-symbol cycle that slides one step each frame. Which frame comes next?",
+        "一段电影胶片显示三帧连续图案：↑ → ↓，然后是 → ↓ ←，再然后是 ↓ ← ↑。规则是一个4符号循环，每一帧都向前滑动一格。下一帧是哪一组？",
+        [
+          "↑ → ↓|↑ → ↓",
+          "→ ↓ ←|→ ↓ ←",
+          "← ↑ →|← ↑ →",
+          "↓ ← ↑|↓ ← ↑"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "The path rule is a square loop: right, down, left, up. The printed strip shows →, ↓, →, ↑, so the third symbol breaks the loop. Replacing that third arrow with ← restores the closed path and makes the end return to the start.",
+        "路径规则是正方形回路：右、下、左、上。题面写成了 →、↓、→、↑，第三个箭头破坏了回路。把第三个箭头改成 ←，路线就会闭合并回到起点。"
+      ],
+      "id": "fq-auto-2ee47f2e6ce96a35d9cbb77de6250d7f",
+      "public_category": "visual",
+      "question": [
+        "Start at ● and follow a closed square loop: →, ↓, ←, ↑. One arrow in the printed path is wrong: →, ↓, →, ↑. Which arrow should replace the third symbol?",
+        "从 ● 出发沿正方形回路前进：→、↓、←、↑。打印出来的路径里有一个箭头错了：→、↓、→、↑。第三个符号应换成哪个箭头？",
+        [
+          "↑|↑",
+          "↓|↓",
+          "←|←",
+          "→|→"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "Read each arrow as a direction. A 90 degree clockwise turn sends → to ↓, ↑ to →, and ← to ↑. So the row → ↑ ← becomes ↓ → ↑. The distractors fail because they skip the turn or turn the arrows the wrong way.",
+        "把每个箭头看成方向。顺时针转 90 度时，→ 变成 ↓，↑ 变成 →，← 变成 ↑。所以 → ↑ ← 会变成 ↓ → ↑。其余选项要么没转，要么转错方向。"
+      ],
+      "id": "fq-auto-2f56cd75ab530849833b1453858d665e",
+      "public_category": "visual",
+      "question": [
+        "Start: → ↑ ←. Turn every arrow 90 degrees clockwise once. Which row appears?",
+        "起始：→ ↑ ←。把每个箭头都顺时针旋转 90 度一次。哪一行会出现？",
+        [
+          "↑ → ↓|↑ → ↓",
+          "↓ → ↑|↓ → ↑",
+          "← ↓ →|← ↓ →",
+          "→ ↓ ←|→ ↓ ←"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "Average density decides floating here. Fish A has density 30/40 = 0.75 g/mL, while Fish B has density 36/40 = 0.90 g/mL. Both are below 1.00 g/mL, so both float, and A floats higher because it is less dense. The trap is treating a heavier fish as automatically sinking.",
+        "这里按平均密度判断浮沉。鱼 A 的密度是 30/40 = 0.75 g/mL，鱼 B 的密度是 36/40 = 0.90 g/mL，都小于 1.00 g/mL，所以两条都会浮起，而且 A 更轻、更容易浮得高。陷阱是把更重误当成一定会下沉。"
+      ],
+      "id": "fq-auto-35cce456f5fa7c721a2e0783d195414a",
+      "public_category": "trivia",
+      "question": [
+        "Two hollow fish toys are put in fresh water, where density is 1.00 g/mL. Fish A has mass 30 g and volume 40 mL. Fish B has mass 36 g and volume 40 mL. Assuming floating depends only on average density, what happens?",
+        "两条空心鱼玩具放入淡水中，淡水密度为 1.00 g/mL。鱼 A 的质量是 30 g，体积是 40 mL。鱼 B 的质量是 36 g，体积是 40 mL。若只按平均密度判断浮沉，会发生什么？",
+        [
+          "Both fish float, and Fish A floats higher|两条鱼都浮起，而且鱼 A 漂得更高",
+          "Only Fish A floats|只有鱼 A 浮起",
+          "Only Fish B floats|只有鱼 B 浮起",
+          "Neither fish floats|两条鱼都不浮起"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "The block keeps the same mass and total volume. In fresh water, 1/4 is above the surface, so 3/4 is submerged. That means the block displaces 450 mL of fresh water, so its weight equals 450 g of water. In a liquid 1.2 times as dense, the same weight needs only 450/1.2 = 375 mL displaced. With total volume 600 mL, the part above the surface is 600 - 375 = 225 mL, which is 3/8 of the block.",
+        "方块的质量和总体积都不变。在淡水中，露出 1/4，所以浸没 3/4。也就是它排开了 450 mL 淡水，因此质量相当于 450 g 水。在密度为淡水 1.2 倍的液体里，同样的重量只需要排开 450/1.2 = 375 mL。方块总体积是 600 mL，所以露出水面的体积是 600 - 375 = 225 mL，即 3/8。"
+      ],
+      "id": "fq-auto-37c89af460a676c6cf534f60aa5ff78c",
+      "public_category": "trivia",
+      "question": [
+        "A sealed uniform block has total volume 600 mL. In freshwater, 1/4 of its volume is above the surface. If it is placed in another liquid with density 1.2 times freshwater, and it still floats, what fraction is above the surface? Assume the block's mass stays the same.",
+        "一个密封且均匀的方块总体积是 600 mL。在淡水中，它有 1/4 的体积露出水面。若把它放入密度是淡水 1.2 倍的另一种液体中，并且它仍然漂浮，露出水面的体积分数是多少？假设方块质量不变。",
+        [
+          "1/2|1/2",
+          "1/4|1/4",
+          "5/12|5/12",
+          "3/8|3/8"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "Apply the symbol map exactly as stated: ● becomes ▲, ▲ becomes ■, ■ becomes ●, and ◆ stays ◆. So ●◆▲■ turns into ▲◆■●. Only option 1 matches that full row; the others break the rule on at least one symbol.",
+        "按题目给出的符号替换规则逐个变换：● 变成 ▲，▲ 变成 ■，■ 变成 ●，◆ 保持 ◆。所以 ●◆▲■ 会变成 ▲◆■●。只有选项 1 完全符合，其它选项至少有一个符号不对。"
+      ],
+      "id": "fq-auto-4f2d6c8146fc310490747459c0d3f20e",
+      "public_category": "visual",
+      "question": [
+        "Rule: in a row, ● becomes ▲, ▲ becomes ■, ■ becomes ●, and ◆ stays ◆. Apply it to ●◆▲■. Which row is correct?",
+        "规则：在一行中，● 变成 ▲，▲ 变成 ■，■ 变成 ●，◆ 保持 ◆。把这个规则用在 ●◆▲■ 上。哪一行正确？",
+        [
+          "●◆●■|●◆●■",
+          "▲◆■●|▲◆■●",
+          "▲◆●■|▲◆●■",
+          "■◆▲●|■◆▲●"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "Assume the only change is osmosis across the fish's body, with no food or evaporation effects. In salt water, water leaves the fish, so its mass drops. In fresh water, water enters the fish, so its mass rises. Therefore the fish that lost mass was in salt water, and the one that gained mass was in fresh water.",
+        "假设唯一变化是鱼体表面的渗透作用，不考虑进食和蒸发。盐水会让水从鱼体内流出，所以质量下降；淡水会让水进入鱼体，所以质量上升。因此，变轻的那条鱼在盐水里，变重的那条鱼在淡水里。"
+      ],
+      "id": "fq-auto-52e2de9621837a5543ac0e7145b0bd14",
+      "public_category": "trivia",
+      "question": [
+        "Assume the two fish are the same species, only osmosis changes their mass, and there are no leaks, food, or evaporation. After 1 hour, fish A is lighter and fish B is heavier. Which arrangement must be true?",
+        "假设两条鱼是同一种，只有渗透作用会改变质量，没有漏水、进食或蒸发。1小时后，A变轻，B变重。哪种安排一定成立？",
+        [
+          "A was in fresh water and B was in salt water|A在淡水里，B在盐水里",
+          "A was in salt water and B was in fresh water|A在盐水里，B在淡水里",
+          "Both were in salt water|两条都在盐水里",
+          "Both were in fresh water|两条都在淡水里"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "Read the row as ▲ ● ■ ●. First move the last symbol to the front: ● ▲ ● ■. Then advance every symbol one step in the cycle ▲→●→■→▲. That gives ■ ● ■ ▲. No other option matches both operations in order.",
+        "把这一排看成 ▲ ● ■ ●。先把最后一个符号移到最前面，得到 ● ▲ ● ■。再按循环 ▲→●→■→▲ 让每个符号前进一格，就变成 ■ ● ■ ▲。只有这个选项同时满足两步规则。"
+      ],
+      "id": "fq-auto-5415a7b5e2de022fa3239722d8ba7a94",
+      "public_category": "visual",
+      "question": [
+        "Rule: first move the last symbol to the front, then advance every symbol one step in the cycle ▲→●→■→▲. What does ▲ ● ■ ● become?",
+        "规则：先把最后一个符号移到最前面，再按循环 ▲→●→■→▲ 让每个符号前进一格。▲ ● ■ ● 会变成什么？",
+        [
+          "● ■ ▲ ■|● ■ ▲ ■",
+          "■ ▲ ● ■|■ ▲ ● ■",
+          "■ ● ■ ▲|■ ● ■ ▲",
+          "▲ ■ ● ▲|▲ ■ ● ▲"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let the consecutive integers be n and n+1. Their product is 72, so n(n+1)=72. Testing the factor pair near sqrt(72) gives 8×9=72, and no other positive consecutive pair works. Therefore the larger integer is 9.",
+        "设相邻整数为 n 和 n+1。它们的乘积是72，所以 n(n+1)=72。接近根号72 的因数组合是 8×9=72，正整数里没有别的相邻组合可行，因此较大的整数是9。"
+      ],
+      "id": "fq-auto-60079cc9021a6d0c24a8d3ba7747ea79",
+      "public_category": "ai",
+      "question": [
+        "Two positive consecutive integers have product 72. What is the larger integer?",
+        "两个正的相邻整数的乘积是72。较大的整数是多少？",
+        [
+          "9|9",
+          "8|8",
+          "10|10",
+          "12|12"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "Let the number be n. We need n between 20 and 40, n divisible by 3, and n + 5 divisible by 4. Checking the options, only 27 fits both rules because 27 is a multiple of 3 and 32 is a multiple of 4.",
+        "设这个数为 n。题目要求 n 在20到40之间，且能被3整除，并且 n + 5 能被4整除。逐个看选项，只有27同时满足：27能被3整除，32能被4整除。"
+      ],
+      "id": "fq-auto-68820074e4bad6b6a61a76ce22fcfc32",
+      "public_category": "ai",
+      "question": [
+        "A number is between 20 and 40. It is divisible by 3, and if 5 is added, the result is divisible by 4. What is the number?",
+        "一个数在20到40之间。它能被3整除，并且加上5以后能被4整除。这个数是多少？",
+        [
+          "21|21",
+          "24|24",
+          "27|27",
+          "30|30"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "The mug starts with 60 mL coffee and 40 mL milk. The first 20 mL removed is 3/5 coffee, so 12 mL coffee and 8 mL milk leave, leaving 48 coffee and 32 milk in the mug. After adding 20 mL milk, the mug has 48 coffee and 52 milk. The 20 mL in the second cup has the same 3/5 coffee mix, so 10 mL returned would add 6 coffee, but only 10 mL is poured back, which is exactly that amount. So the mug ends with 54 mL coffee.",
+        "杯中一开始有60毫升咖啡和40毫升牛奶。先倒出20毫升，比例是3比2，所以流走12毫升咖啡和8毫升牛奶，杯中剩48和32。再加20毫升牛奶，变成48和52。第二杯里倒出的20毫升仍是3比2，所以回倒10毫升时带回6毫升咖啡。最后杯中咖啡是54毫升。"
+      ],
+      "id": "fq-auto-72f1c26bdad93fcdf7f29f12747b5a8a",
+      "public_category": "ai",
+      "question": [
+        "A mug has 60 mL coffee and 40 mL milk. Pour 20 mL into an empty cup, add 20 mL milk to the mug, then pour 10 mL from the cup back into the mug. The liquids stay mixed each time. How much coffee is in the mug now?",
+        "一个杯子里有60毫升咖啡和40毫升牛奶。先倒出20毫升到空杯，再向原杯加入20毫升牛奶，然后从那个杯子倒回10毫升到原杯。每次都保持混合均匀。此时原杯里有多少咖啡？",
+        [
+          "50 mL coffee|50毫升咖啡",
+          "54 mL coffee|54毫升咖啡",
+          "56 mL coffee|56毫升咖啡",
+          "60 mL coffee|60毫升咖啡"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let true time be T. The guard watches a clock that is 4 minutes slow, so a reading of 8:10 means the true time is 8:14. The bell rings 7 minutes later, so the true bell time is 8:21. A camera clock that is 3 minutes fast would then read 8:24, which checks the evidence. Therefore the guard saw 8:10 at true 8:14.",
+        "设真实时间为T。守卫看的钟慢4分钟，所以显示8:10时，真实时间是8:14。铃声在7分钟后响起，所以真实铃声时间是8:21。若摄像头快3分钟，这时会显示8:24，正好符合线索。因此守卫看到8:10时的真实时间是8:14。"
+      ],
+      "id": "fq-auto-730b46598aef14e5180611222066cf3d",
+      "public_category": "ai",
+      "question": [
+        "A vault clock is 4 minutes slow. The guard writes down 8:10 on that clock. Seven minutes later, the vault bell rings, and a camera clock that is 3 minutes fast also records the bell. What true time did the guard write down?",
+        "金库里的钟慢4分钟。守卫在那只钟上记下8:10。7分钟后铃声响起，一只快3分钟的摄像头钟也记录到了铃声。守卫记下8:10时，真实时间是多少？",
+        [
+          "8:09|8:09",
+          "8:10|8:10",
+          "8:13|8:13",
+          "8:14|8:14"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let the tens digit be a and the ones digit be b. The digits add to 11, so a + b = 11. Swapping the digits makes the number 27 smaller, so 10a + b - (10b + a) = 27. That simplifies to 9(a - b) = 27, hence a - b = 3. Solving with a + b = 11 gives a = 7 and b = 4, so the number is 74.",
+        "设十位为 a，个位为 b。已知 a + b = 11。交换后变小 27，所以 10a + b - (10b + a) = 27，化简得 9(a - b) = 27，因此 a - b = 3。联立 a + b = 11，得 a = 7，b = 4，所以这个数是 74。"
+      ],
+      "id": "fq-auto-7481cb89452bda02a1ed5f1c5c792d25",
+      "public_category": "ai",
+      "question": [
+        "A two-digit number has digits that add to 11. If its digits are swapped, the new number is 27 smaller. Which number works?",
+        "一个两位数的两个数字之和是 11。把数字交换后，新数比原数小 27。哪个数符合？",
+        [
+          "74|74",
+          "65|65",
+          "83|83",
+          "92|92"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "The first jug has 8 L coffee and 4 L milk, so the mixture is one third milk and two thirds coffee. Removing 3 L takes out 2 L coffee and 1 L milk, leaving 6 L coffee and 3 L milk. After adding 3 L milk, the jug is 6 L coffee and 6 L milk. Now it is half coffee, so removing 3 L takes out 1.5 L coffee and 1.5 L milk, leaving 4.5 L coffee. Adding 3 L coffee gives 7.5 L coffee, which is 15/2 L.",
+        "先有 8 L 咖啡和 4 L 牛奶，所以混合液里咖啡占三分之二。第一次取出 3 L 会带走 2 L 咖啡和 1 L 牛奶，剩下 6 L 咖啡和 3 L 牛奶。再加入 3 L 牛奶后，变成 6 L 咖啡和 6 L 牛奶。此时咖啡占一半，再取出 3 L 会带走 1.5 L 咖啡和 1.5 L 牛奶，剩下 4.5 L 咖啡。最后加入 3 L 咖啡，得到 7.5 L，也就是 15/2 L。"
+      ],
+      "id": "fq-auto-77ec2fe9f72cc9612503274f87b5105b",
+      "public_category": "ai",
+      "question": [
+        "A jug starts with 8 L coffee and 4 L milk. Remove 3 L of the mixture and replace it with 3 L milk. Then remove 3 L of the new mixture and replace it with 3 L coffee. How much coffee is in the jug at the end?",
+        "一个壶里一开始有 8 L 咖啡和 4 L 牛奶。先取出 3 L 混合液并换入 3 L 牛奶，再从新的混合液中取出 3 L 并换入 3 L 咖啡。最后壶里有多少 L 咖啡？",
+        [
+          "14 L|14 L",
+          "15/2 L|15/2 L",
+          "16 L|16 L",
+          "17 L|17 L"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "Both fish are fully submerged in identical water tanks, and the tanks start otherwise identical. For a submerged object, the scale reading increases by the object's weight, while the buoyant force depends on volume, not mass. Since the two fish have the same volume, they displace the same amount of water, but Fish B has the larger mass. So the tank with Fish B reads more. The equal-volume detail is the trap; it does not erase the extra weight.",
+        "两条鱼都完全浸没在相同的水箱里，而且水箱最初条件相同。对浸没物体来说，秤读数增加的是物体的重量，而浮力只由体积决定，不由质量决定。因为两条鱼体积相同，所以排开水的体积相同，但鱼 B 质量更大，所以装鱼 B 的水箱读数更大。体积相同这个条件是陷阱，它不会抵消额外重量。"
+      ],
+      "id": "fq-auto-7eeb967c518cb12bf70493e01dde5476",
+      "public_category": "trivia",
+      "question": [
+        "Two fish are placed in separate identical water tanks on scales. Both fish are fully submerged and have the same volume. Fish A has mass 200 g, Fish B has mass 250 g. Ignore overflow. Which scale reads more?",
+        "两条鱼分别放入两个相同的水箱里，水箱都放在秤上。两条鱼都完全浸没，而且体积相同。鱼A质量200克，鱼B质量250克。忽略溢水。哪一个秤读数更大？",
+        [
+          "Fish A's tank reads more|Fish A 的水箱读数更大",
+          "Fish B's tank reads more|Fish B 的水箱读数更大",
+          "Both read the same|两只水箱读数相同",
+          "Neither scale changes|两只秤都不变"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "Use the ideal gas law for a fixed amount of gas: V2 = V1 × T2/T1 × P1/P2 = 4 × 360/300 × 90/150 = 2.88 L. The other choices ignore one of the required ratios.",
+        "把气体量看作不变，按理想气体定律计算：V2 = 4 × 360/300 × 90/150 = 2.88 L。其他选项要么漏掉温度，要么漏掉压强，或把比例方向弄反。"
+      ],
+      "id": "fq-auto-83abd701c53490362f00f2aeff90dc6d",
+      "public_category": "trivia",
+      "question": [
+        "A fixed amount of ideal gas is 4 L at 90 kPa and 300 K. It is changed to 150 kPa and 360 K. Assuming the gas amount stays the same, what is the final volume?",
+        "一定量理想气体在 90 kPa、300 K 时体积为 4 L。若把它变到 150 kPa、360 K，且气体量不变，最终体积是多少？",
+        [
+          "2.4 L|2.4 L",
+          "3.2 L|3.2 L",
+          "2.88 L|2.88 L",
+          "4.8 L|4.8 L"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "The rule is a 90 degree clockwise turn each step. In the prompt, ▲ becomes ▶, and ▶ becomes ▼, so the missing symbol after ▲ ▶ is ▼. Among the options, only the second choice matches that exact visible arrow. The others point in the wrong direction.",
+        "规则是每一步都顺时针旋转90度。题目中，▲变成▶，▶再变成▼，所以在▲ ▶后面应接▼。四个选项里只有第二项和这个箭头方向完全一致，其他都不对。"
+      ],
+      "id": "fq-auto-8f36abab2147577eb9b4c6256a6fe5e6",
+      "public_category": "visual",
+      "question": [
+        "Rule: every arrow turns 90 degrees clockwise each step. What symbol comes next? ▲ ▶ ?",
+        "规则：每个箭头都按顺时针旋转90度。下一个符号是什么？▲ ▶ ？",
+        [
+          "▶|▶",
+          "▼|▼",
+          "◀|◀",
+          "▲|▲"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "The route should be S → ○ → ▲ → ■ → ◆ → S. The printed path has the last arrow reversed, so correcting it makes ◆ the checkpoint right before returning to S. The other symbols are just earlier stops in the same chain.",
+        "正确路线应是 S → ○ → ▲ → ■ → ◆ → S。题目里最后一个箭头被印反了，修正后，◆ 就是回到 S 之前的最后一站。其余符号都只是前面的站点。"
+      ],
+      "id": "fq-auto-8fb33044c3c198873d57706b351a87da",
+      "public_category": "visual",
+      "question": [
+        "Follow the printed route S → ○ → ▲ → ■ → ◆ ← S. One arrow is backward. After fixing the route into one loop, which checkpoint is visited right before S?",
+        "按印刷路线 S → ○ → ▲ → ■ → ◆ ← S 依次走。这里有一个箭头是反的。把路线修正成一个闭环后，回到 S 之前最后经过的是哪个站点？",
+        [
+          "○|○",
+          "■|■",
+          "◆|◆",
+          "▲|▲"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let the start be the origin. The route goes east 8, north 5, west 3, south 2, east 1, north 4. Combine east-west moves: 8 - 3 + 1 = 6 east. Combine north-south moves: 5 - 2 + 4 = 7 north. So the endpoint is (6, 7). The distractors swap one coordinate or change a sign, but they do not match the summed displacement.",
+        "把起点当作原点。路线依次向东8、向北5、向西3、向南2、向东1、向北4。东西方向合并为 8 - 3 + 1 = 向东6；南北方向合并为 5 - 2 + 4 = 向北7。所以终点坐标是 (6, 7)。干扰项要么调换了坐标，要么改了符号，但都不符合位移合并结果。"
+      ],
+      "id": "fq-auto-91c7949eae16e18c60f0fd01834e620f",
+      "public_category": "ai",
+      "question": [
+        "From a start point, a route goes east 8, north 5, west 3, south 2, east 1, then north 4. What is the final position relative to the start?",
+        "从起点出发，一条路线依次向东8、向北5、向西3、向南2、向东1、再向北4。终点相对起点的位置是什么？",
+        [
+          "(6, 7)|(6, 7)",
+          "(7, 6)|(7, 6)",
+          "(5, 7)|(5, 7)",
+          "(6, -7)|(6, -7)"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "Count every overlapping adjacent black pair in each run of black dots. The row is ●●●○●●○●●●. The black runs have lengths 3, 2, and 3, which contribute 2, 1, and 2 pairs. Total 5, so option 0 is correct.",
+        "按每一段连续黑点来数重叠相邻黑点对。序列是 ●●●○●●○●●●。黑点连续段长度分别是 3、2、3，对应 2、1、2 对。总数是 5，所以选项 0 正确。"
+      ],
+      "id": "fq-auto-9370de31a9eb759fb5ce28724895c218",
+      "public_category": "visual",
+      "question": [
+        "Count the overlapping adjacent black-dot pairs in this row: ●●●○●●○●●●. A pair is any two touching ●●, and overlaps count separately. How many pairs are there?",
+        "数一数这一行里的重叠相邻黑点对：●●●○●●○●●●。相邻的 ●● 都算一对，而且可以重叠。共有多少对？",
+        [
+          "5|5",
+          "4|4",
+          "6|6",
+          "7|7"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "Count overlapping adjacent pairs of ●● in the strip ●●●○●●○. The first three dots make two pairs, positions 1-2 and 2-3. The later ●● makes one more pair at positions 5-6. So there are 3 matching pairs in total.",
+        "数连续相邻的 ●●。在 ●●●○●●○ 里，前 3 个圆点形成 2 对，位置 1-2 和 2-3；后面的 ●● 再形成 1 对，位置 5-6。合起来一共是 3 对。"
+      ],
+      "id": "fq-auto-a5d51cbfd53744539f297a0df8ddd95a",
+      "public_category": "visual",
+      "question": [
+        "In the strip ●●●○●●○, count the overlapping adjacent pairs ●●. How many matching pairs are there?",
+        "在符号串 ●●●○●●○ 中，统计重叠的相邻对子 ●●。一共有多少个匹配对子？",
+        [
+          "2|2",
+          "4|4",
+          "3|3",
+          "5|5"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "Assume both blocks have the same volume and are fully submerged in the same water. The buoyant force is 3 N for each, because each loses 3 N of apparent weight. With equal volume, equal buoyant force is expected, so the density comparison comes from mass per same volume. A weighs more in air, so A has the greater mass and therefore the greater density.",
+        "假设两个物块体积相同，并且都完全浸没在同一种水中。两者都少了3 N表观重量，所以浮力都为3 N。体积相同而质量更大者密度更大；A在空气中更重，因此A的密度更大。"
+      ],
+      "id": "fq-auto-a81d77891b4c150ac53ad3811d55c44c",
+      "public_category": "trivia",
+      "question": [
+        "Assume both blocks have the same volume, are fully submerged in the same water, and the scale readings are true weights in air and apparent weights in water. A weighs 7 N in air and 4 N in water. B weighs 6 N in air and 3 N in water. Which block has greater density?",
+        "假设两个物块体积相同，都完全浸没在同一种水中，且空气中的读数是真重、水中的读数是表观重。A在空气中重7 N，在水中重4 N。B在空气中重6 N，在水中重3 N。哪个物块的密度更大？",
+        [
+          "A|A",
+          "B|B",
+          "They are equal|它们相同",
+          "Not enough information|信息不足"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "The copied row should be the original shifted left by one symbol: ▲■●◆ becomes ■●◆▲. Option 0 matches that exact transformed row. Option 1 changes the last symbol, option 2 changes two positions, and option 3 keeps the wrong order.",
+        "按规则，原行要向左平移一个符号：▲■●◆ 变成 ■●◆▲。只有选项 0 和这个结果完全一致。选项 1 把最后一个符号改错了，选项 2 改了两个位置，选项 3 的顺序不对。"
+      ],
+      "id": "fq-auto-bc7850b19d3d9a8449686cce1de3abc5",
+      "public_category": "visual",
+      "question": [
+        "A printer shifts a row left by one place: the first symbol moves to the end. The row ▲■●◆ is copied. Which printed row matches the rule?",
+        "打印机把一行内容左移一格：第一个符号移到最后。原行是 ▲■●◆。哪一行符合这个规则？",
+        [
+          "■●◆▲|■●◆▲",
+          "■●▲▲|■●▲▲",
+          "●■◆▲|●■◆▲",
+          "▲■●◆|▲■●◆"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let the tens digit be a and the ones digit be b. Reversing the digits makes the number 27 larger, so 10b + a = 10a + b + 27, which gives 9(b - a) = 27 and therefore b - a = 3. Also a + b = 11. The only digit pair that fits is 4 and 7, so the number is 47.",
+        "设十位为 a，个位为 b。倒过来后新数比原数大27，所以 10b + a = 10a + b + 27，化简得 9(b - a) = 27，因此 b - a = 3。又已知 a + b = 11。唯一符合的是4和7，所以这个数是47。"
+      ],
+      "id": "fq-auto-be0b8cc22717219f2c0bd1d405137be7",
+      "public_category": "ai",
+      "question": [
+        "A two-digit number has digits that add to 11. If its digits are reversed, the new number is 27 larger. What is the number?",
+        "一个两位数的两个数字和是11。把它的数字倒过来后，新数比原数大27。这个数是多少？",
+        [
+          "47|47",
+          "74|74",
+          "38|38",
+          "56|56"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "Start with 120 mL at a coffee-to-milk ratio of 3:1, so there are 90 mL coffee and 30 mL milk. Removing 20 mL of the same mixture removes 15 mL coffee and 5 mL milk, leaving 75 mL coffee. Adding 20 mL milk changes only the milk amount, so the coffee stays 75 mL. The other choices are just nearby values, but they ignore the conserved coffee amount after the transfer.",
+        "先看总量120毫升，咖啡和牛奶按3:1，所以咖啡90毫升、牛奶30毫升。倒出20毫升同样的混合液，会带走15毫升咖啡和5毫升牛奶，剩下咖啡75毫升。再加入20毫升牛奶，只改变牛奶，不会改变咖啡，所以最后咖啡还是75毫升。其他选项只是接近的数，忽略了倒出后的咖啡守恒。"
+      ],
+      "id": "fq-auto-c5a8f3fe00ae334dd8f47bbbbcbfb647",
+      "public_category": "ai",
+      "question": [
+        "A cup has 120 mL of coffee-milk mix in the ratio 3:1. Remove 20 mL of the mix, then add back 20 mL of milk only. How much coffee is now in the cup?",
+        "一杯里有120毫升咖啡牛奶混合液，咖啡和牛奶的比例是3:1。先倒出20毫升同样的混合液，再只加入20毫升牛奶。现在杯里有多少毫升咖啡？",
+        [
+          "70 mL|70毫升",
+          "75 mL|75毫升",
+          "80 mL|80毫升",
+          "85 mL|85毫升"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let x be the number of 5-cent tokens and y be the number of 3-cent tokens. Then x + y = 8 and 5x + 3y = 34. Substituting y = 8 - x gives 5x + 24 - 3x = 34, so 2x = 10 and x = 5. The total value checks out: 5 coins worth 5 and 3 coins worth 3 gives 25 + 9 = 34.",
+        "设 5 分代币有 x 个，3 分代币有 y 个。则 x + y = 8，5x + 3y = 34。代入 y = 8 - x，得 5x + 24 - 3x = 34，所以 2x = 10，x = 5。验算也成立：5 个 5 分加 3 个 3 分，共 25 + 9 = 34。"
+      ],
+      "id": "fq-auto-c712da12c42dc8e7e0efdaeb3fbb0bf1",
+      "public_category": "ai",
+      "question": [
+        "A bag has 8 tokens, each worth either 3 cents or 5 cents. Their total value is 34 cents. How many 5-cent tokens are there?",
+        "一个袋子里有 8 个代币，每个要么值 3 分，要么值 5 分。总价值是 34 分。5 分代币有几个？",
+        [
+          "2|2",
+          "3|3",
+          "5|5",
+          "6|6"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "For a floating object, the weight of displaced liquid must equal the object's weight. If the liquid becomes denser and the object does not change, the object needs to displace less volume to balance the same weight. So the part under the surface decreases. The other choices ignore buoyancy or reverse the density effect.",
+        "对于漂浮物体，排开的液体重量必须等于物体重量。若液体密度变大而物体不变，为了平衡同样的重量，它需要排开更少的体积，所以浸在水下的部分会减少。其余选项忽略了浮力关系，或把密度变化的作用说反了。"
+      ],
+      "id": "fq-auto-c723bcd9e0ab9da40edfdebba9337f27",
+      "public_category": "trivia",
+      "question": [
+        "A block floats in fresh water. Now the water becomes saltier, but the block itself does not change, and temperature stays the same. What happens to the part of the block under the surface?",
+        "一个物体漂浮在淡水中。现在水变得更咸，但物体本身不变，温度也保持不变。物体在水面下的部分会怎样？",
+        [
+          "It increases.|它会增加。",
+          "It decreases.|它会减少。",
+          "It stays the same.|它保持不变。",
+          "There is not enough information.|信息不足，无法判断。"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "The 100 mL drink begins with 20 mL milk. When you pour out 30 mL of a well-mixed drink, you remove 6 mL milk and 24 mL coffee. That leaves 14 mL milk in 70 mL total. Adding 30 mL milk makes 44 mL milk in 100 mL total, or 44%.",
+        "100 mL 饮料一开始有 20 mL 牛奶。倒出 30 mL 充分混合的饮料时，会带走 6 mL 牛奶和 24 mL 咖啡。剩下 14 mL 牛奶，共 70 mL。再加入 30 mL 牛奶后，牛奶变成 44 mL，总量又回到 100 mL，所以是 44%。"
+      ],
+      "id": "fq-auto-cacbd6d224ab5a4d9278f25bffb7dfca",
+      "public_category": "trivia",
+      "question": [
+        "A 100 mL coffee drink is 20% milk and is fully mixed. You pour out 30 mL, then replace it with 30 mL pure milk. Assume no spill, no evaporation, and uniform mixing. What is the final milk concentration?",
+        "一杯 100 mL 的咖啡饮料含奶 20%，且已充分混匀。先倒出 30 mL，再补入 30 mL 纯牛奶。假设不洒出、不蒸发、混合均匀。最终牛奶浓度是多少？",
+        [
+          "40%|40%",
+          "44%|44%",
+          "46%|46%",
+          "50%|50%"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "Let the digits be hundreds A, tens B, and ones C. The reversal being 297 larger means 100C+10B+A minus 100A+10B+C equals 297, so 99(C-A)=297 and C=A+3. Also B=A+1, and A+B+C=13. Substituting gives A+(A+1)+(A+3)=13, so 3A=9 and A=3. Then B=4 and C=6, so the code is 346. The other choices fail at least one of the stated digit rules.",
+        "设百位、十位、个位分别为 A、B、C。倒过来后比原数大 297，说明 100C+10B+A 减去 100A+10B+C 等于 297，所以 99(C-A)=297，得到 C=A+3。又已知 B=A+1，且 A+B+C=13。代入得 A+(A+1)+(A+3)=13，因此 3A=9，A=3。于是 B=4，C=6，所以答案是 346。其余选项都至少违反了一条条件。"
+      ],
+      "id": "fq-auto-cdbaf68a708e06fd90030836809c2930",
+      "public_category": "ai",
+      "question": [
+        "A three-digit code has digits that add to 13. The middle digit is 1 more than the hundreds digit. Reversing the digits makes the code 297 larger. What is the code?",
+        "一个三位数的各位数字之和是13。十位数字比百位数字大1。把数字倒过来后，新数比原数大297。这个数是多少？",
+        [
+          "346|346",
+          "436|436",
+          "364|364",
+          "463|463"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let green beads be g and red beads be g+3. After removing 2 red and 4 green, the counts become r-2 and g-4, and the puzzle says red is twice green then: r-2 = 2(g-4). Substituting r=g+3 gives g+1 = 2g-8, so g=9 and r=12. Total 21. The other totals fail the original difference or the final ratio.",
+        "设绿珠为 g，红珠为 g+3。拿走 2 个红珠和 4 个绿珠后，剩余红绿数满足 r-2=2(g-4)。代入 r=g+3 得 g+1=2g-8，所以 g=9，r=12，总数 21。其他选项要么不符合最初的差值，要么不符合最后的比例。"
+      ],
+      "id": "fq-auto-d42a4afc16f072cfc96c9755d48eabea",
+      "public_category": "ai",
+      "question": [
+        "A bag has red and green beads. Red beads are 3 more than green beads. If 2 red and 4 green are removed, the remaining red beads are twice the remaining green beads. How many beads were there at first?",
+        "袋子里有红珠和绿珠。红珠比绿珠多 3 个。拿走 2 个红珠和 4 个绿珠后，剩下的红珠是绿珠的 2 倍。起初一共有多少个珠子？",
+        [
+          "19|19个",
+          "21|21个",
+          "23|23个",
+          "25|25个"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "Use salt amount = concentration times volume. Beaker A has 100 mL of 20%, so it contains 20 mL of salt. Beaker B has 400 mL of 5%, so it also contains 20 mL of salt. Together that is 40 mL salt in 500 mL total, which is 8%. The other choices come from mixing up the total volume or averaging the percentages without weighting by volume.",
+        "盐的量等于浓度乘体积。A杯100毫升20%，含盐20毫升。B杯400毫升5%，也含盐20毫升。合起来是40毫升盐溶于500毫升溶液，所以浓度是8%。其他选项要么把总量算错，要么直接平均百分数，忽略了体积。"
+      ],
+      "id": "fq-auto-d533bbd73923d6a3227d066dc8769c16",
+      "public_category": "trivia",
+      "question": [
+        "Assume volumes add exactly and no liquid is lost. Beaker A has 100 mL of 20% salt solution. Beaker B has 400 mL of 5% salt solution. If they are mixed completely, what is the final salt concentration?",
+        "假设体积可以直接相加，而且没有液体损失。A杯有100毫升20%的盐水，B杯有400毫升5%的盐水。把它们完全混合后，最终盐浓度是多少？",
+        [
+          "5%|5%",
+          "6%|6%",
+          "7%|7%",
+          "8%|8%"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "Use the visible cycle ● → ▲ → ■ → ●. The prompt row is ▲ ● ■. Advancing each symbol one step gives ■ ▲ ●. Among the choices, only that row matches exactly, so the correct answer is the third option.",
+        "使用可见循环 ●→▲→■→●。题目中的一行是 ▲●■。把每个符号都按规则前进一步，得到 ■▲●。四个选项里只有这一行完全一致，所以正确的是第三项。"
+      ],
+      "id": "fq-auto-d848c96799a91e4a865e063283d9ac45",
+      "public_category": "visual",
+      "question": [
+        "Rule: replace each symbol by the next one in the cycle ●→▲→■→●. Apply it to this row: ▲ ● ■. Which choice is the result?",
+        "规则：把每个符号都替换成循环 ●→▲→■→● 中的下一个符号。把它作用到这一行：▲ ● ■。哪一项是结果？",
+        [
+          "▲ ■ ●|▲ ■ ●",
+          "● ▲ ■|● ▲ ■",
+          "■ ▲ ●|■ ▲ ●",
+          "■ ● ▲|■ ● ▲"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "The rule is to rotate 90 degrees clockwise at each step and also switch outline to solid, then solid back to outline. Starting from the outline up-triangle △, the next is the solid right-triangle ▶, then the outline down-triangle ▽. One more step gives the solid left-triangle ◀. The other choices break either the rotation order or the fill alternation.",
+        "规则是每一步都顺时针旋转 90 度，同时在描边和实心之间交替。由描边朝上的三角形 △ 出发，下一步是实心向右三角形 ▶，再下一步是描边向下三角形 ▽。再往前一步就应是实心向左三角形 ◀。其余选项要么旋转顺序不对，要么填充方式不对。"
+      ],
+      "id": "fq-auto-dba26d71f0791e3003debf9e37a4999c",
+      "public_category": "visual",
+      "question": [
+        "Rule: rotate 90 degrees clockwise each step and switch outline to solid or solid to outline. The sequence begins △, ▶, ▽. What comes next?",
+        "规则：每一步都顺时针旋转 90 度，并把描边换成实心或把实心换成描边。序列从 △、▶、▽ 开始。下一个是什么？",
+        [
+          "◀|◀",
+          "▷|▷",
+          "▲|▲",
+          "▶|▶"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let the number be 10a+b. The digit sum gives a+b=10. Reversing it makes 10b+a, which is 36 larger: 9(b-a)=36, so b-a=4. Solving a+b=10 and b-a=4 gives a=3, b=7, so the number is 37. The other choices fail either the sum or the reversal gap.",
+        "设这个数为10a+b。数字和给出a+b=10。倒序后变成10b+a，并且比原数大36，所以9(b-a)=36，得到b-a=4。联立a+b=10和b-a=4，解得a=3，b=7，因此原数是37。其余选项不是数字和不对，就是倒序差值不对。"
+      ],
+      "id": "fq-auto-e4c847dbf6e0e9d5c4e570d246d5a0f5",
+      "public_category": "ai",
+      "question": [
+        "A two-digit number has digits that add to 10. Reversing its digits makes a number 36 larger. What is the number?",
+        "一个两位数的各位数字之和是10。把数字倒过来后，新数比原数大36。这个数是多少？",
+        [
+          "25|25",
+          "46|46",
+          "58|58",
+          "37|37"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "The amount of salt stays 12 g because only water is added. After adding 1 L water, the total volume is 4 L. Concentration is mass divided by volume, so 12 g ÷ 4 L = 3 g/L. Option 2 matches this value; the other choices use the wrong diluted concentration.",
+        "盐的质量不变，仍是 12 g，因为只加了水。加入 1 L 水后，总体积变成 4 L。浓度等于质量除以体积，所以 12 g ÷ 4 L = 3 g/L。只有选项 2 符合这个稀释后的浓度，其它选项都算错了。"
+      ],
+      "id": "fq-auto-e9048c8f0f06b2c026bdb1d3872913cc",
+      "public_category": "trivia",
+      "question": [
+        "A salt solution has 12 g of salt in 3 L. Assume no salt is lost or created when 1 L of pure water is added. What is the new concentration?",
+        "一种盐水里有 12 g 盐，体积是 3 L。假设加入 1 L 纯水时盐不流失也不生成。新的浓度是多少？",
+        [
+          "2 g/L|2 g/L",
+          "4 g/L|4 g/L",
+          "3 g/L|3 g/L",
+          "6 g/L|6 g/L"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "Clock A is 6 minutes fast, so when it shows 09:15, the real time is 09:09. Clock B is 4 minutes slow, so at 09:09 real time it shows 09:05. That matches option 1. The other options confuse the fast and slow offsets or keep the displayed time unchanged.",
+        "A表快6分钟，所以当它显示09:15时，真实时间是09:09。B表慢4分钟，所以在真实时间09:09时，它显示09:05。对应选项1。其他选项要么把快慢方向弄反，要么错误地保留了原显示时间。"
+      ],
+      "id": "fq-auto-e9259e69fe552feb8d9ac96fe086a8fa",
+      "public_category": "trivia",
+      "question": [
+        "At the vault bell moment, Clock A shows 09:15. Clock A runs 6 minutes fast. Clock B runs 4 minutes slow. What does Clock B show at that same moment?",
+        "在保险库铃响的那一刻，A钟显示09:15。A钟快6分钟，B钟慢4分钟。请问同一时刻B钟显示多少？",
+        [
+          "09:04|09:04",
+          "09:05|09:05",
+          "09:09|09:09",
+          "09:11|09:11"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "A right turn cycle is ▲ to ▶ to ▼ to ◀ and then back to ▲. The printed row ▲ ▶ ▼ ▶ breaks that rule at the last symbol, so the corrected row is option 0.",
+        "右转循环是 ▲ 到 ▶ 到 ▼ 到 ◀，然后回到 ▲。印出的 ▲ ▶ ▼ ▶ 在最后一个符号上违背了这个规则，所以正确行是选项 0。"
+      ],
+      "id": "fq-auto-e9c284f630a2a90a4e8491b19798fd86",
+      "public_category": "visual",
+      "question": [
+        "The path begins ▲. Each next arrow turns right 90 degrees. The printed row is ▲ ▶ ▼ ▶. Which corrected row matches the rule?",
+        "路径从 ▲ 开始。每个下一个箭头都向右转 90 度。印出的顺序是 ▲ ▶ ▼ ▶。哪一行改正后符合规则？",
+        [
+          "▲ ▶ ▼ ◀|▲ ▶ ▼ ◀",
+          "▲ ▶ ◀ ▼|▲ ▶ ◀ ▼",
+          "▲ ▼ ▶ ◀|▲ ▼ ▶ ◀",
+          "◀ ▶ ▼ ▲|◀ ▶ ▼ ▲"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "The rule is to move the leftmost symbol to the right end each time. Starting from ▲●■, the next panel is ●■▲, so the third panel is ■▲●. The wrong choices break the shift or keep a symbol in the wrong place.",
+        "规律是每次把最左边的符号移到最右边。由 ▲●■ 变成第二幅 ●■▲，所以第三幅应是 ■▲●。其余选项要么移动方向错了，要么符号位置不对。"
+      ],
+      "id": "fq-auto-eb198278ab0be5b80f9542bbc4d03ce0",
+      "public_category": "visual",
+      "question": [
+        "Panel 1 is ▲●■. Panel 2 is ●■▲. The rule is: move the leftmost symbol to the right end each time. What is Panel 3?",
+        "第 1 幅是 ▲●■。第 2 幅是 ●■▲。规则是：每次把最左边的符号移到最右边。第 3 幅是什么？",
+        [
+          "●▲■|●▲■",
+          "■▲●|■▲●",
+          "▲■●|▲■●",
+          "■●▲|■●▲"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let the number be 10a + b. The digits multiply to 10, so possible pairs are 2 and 5 or 5 and 2. Reversing the digits makes the number 27 larger, so 9(b - a) = 27 and b - a = 3. Only 25 fits both rules; 52 would reverse to a smaller number, not a larger one.",
+        "设这个数为 10a + b。两位数字乘积是 10，所以只能是 2 和 5。倒过来后比原数大 27，说明 9(b - a) = 27，故 b - a = 3。只有 25 同时满足两条；52 反而会变小。"
+      ],
+      "id": "fq-auto-eb7cb5eb6e418f5b256fe2ac101128cc",
+      "public_category": "ai",
+      "question": [
+        "A two-digit number has digits whose product is 10. Reversing its digits makes the number 27 larger. What is the number?",
+        "一个两位数的两个数字乘积是 10。把它的数字倒过来后，新数比原数大 27。这个数是多少？",
+        [
+          "24|24",
+          "25|25",
+          "52|52",
+          "58|58"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "Clock C is the correct one, so its reading is the true time. The bell moment must therefore be 09:13. The other clocks are useful checks: 09:17 is 4 minutes fast and 09:10 is 3 minutes slow, both consistent with 09:13.",
+        "C钟是正确的，所以它显示的时间就是真实时间。钟响时刻因此是 09:13。其它读数只是验证：09:17 比真实时间快 4 分钟，09:10 比真实时间慢 3 分钟，都和 09:13 一致。"
+      ],
+      "id": "fq-auto-f09c653ed2d14ae396693cf75ed67220",
+      "public_category": "trivia",
+      "question": [
+        "Three clocks surround a vault bell. Clock A is 4 min fast, B is 3 min slow, and C is correct. At the bell moment A reads 09:17, B reads 09:10, and C reads 09:13. What was the true bell time?",
+        "金库铃响时有三只钟。A钟快 4 分钟，B钟慢 3 分钟，C钟是准的。铃响那一刻，A 显示 09:17，B 显示 09:10，C 显示 09:13。铃声的真实时间是多少？",
+        [
+          "09:09|09:09",
+          "09:10|09:10",
+          "09:13|09:13",
+          "09:17|09:17"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "hard",
+      "explanation": [
+        "Use the cycle ▲ → ● → ◆ → ▲. The first row is ▲ ● ◆ ▲ ● ◆. After one step, every symbol should advance to ● ◆ ▲ ● ◆ ▲. The printed second row is ● ◆ ▲ ● ▲ ▲, so only column 5 breaks the rule: it should be ◆, not ▲.",
+        "按循环规则 ▲ → ● → ◆ → ▲。第一行是 ▲ ● ◆ ▲ ● ◆。每个符号前进一格后，第二行应为 ● ◆ ▲ ● ◆ ▲。题目给出的第二行是 ● ◆ ▲ ● ▲ ▲，只有第 5 列违背规则：那里应是 ◆，不是 ▲。"
+      ],
+      "id": "fq-auto-f0a413686859e408b3b0dc86defc8b30",
+      "public_category": "visual",
+      "question": [
+        "Cycle rule: ▲ becomes ●, ● becomes ◆, and ◆ becomes ▲. Row 1 is ▲ ● ◆ ▲ ● ◆. Row 2 is supposed to be the next row after one step, but it is ● ◆ ▲ ● ▲ ▲. Which column is mismatched?",
+        "循环规则：▲ 变成 ●，● 变成 ◆，◆ 变成 ▲。第 1 行是 ▲ ● ◆ ▲ ● ◆。第 2 行应是走一步后的下一行，但写成了 ● ◆ ▲ ● ▲ ▲。哪一列不匹配？",
+        [
+          "2|2",
+          "5|5",
+          "3|3",
+          "6|6"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "Use concentration as solute divided by total volume, with no evaporation and volumes adding exactly. Beaker A has 200 mL at 10%, so it contains 20 mL salt. Beaker B has 300 mL at 4%, so it contains 12 mL salt. Together that is 32 mL salt in 500 mL solution, giving 32/500 = 0.064 = 6.4%. The other percentages are close but do not match the conserved solute amount.",
+        "按“溶质体积 ÷ 总体积”计算，并假设不蒸发、体积可直接相加。A杯200毫升、10%，所以盐有20毫升；B杯300毫升、4%，所以盐有12毫升。合起来是32毫升盐，混合后总体积500毫升，所以浓度是32/500=0.064，即6.4%。其他百分比看似接近，但都不符合溶质守恒。"
+      ],
+      "id": "fq-auto-fd8f9792837c05ad132f0355f6b228d8",
+      "public_category": "trivia",
+      "question": [
+        "Assume temperature and pressure stay constant, no evaporation occurs, and volumes add exactly. Beaker A has 200 mL of 10% salt solution. Beaker B has 300 mL of 4% salt solution. If they are mixed completely, what is the final salt concentration?",
+        "假设温度和压强保持不变，没有蒸发，体积可以直接相加。A杯有200毫升10%的盐水，B杯有300毫升4%的盐水。把两杯完全混合后，最终盐浓度是多少？",
+        [
+          "6%|6%",
+          "6.4%|6.4%",
+          "7%|7%",
+          "8%|8%"
+        ],
+        1
+      ]
+    }
+  ],
+  "schema_version": 2
+}
