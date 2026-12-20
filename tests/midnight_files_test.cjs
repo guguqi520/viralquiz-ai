@@ -12,9 +12,9 @@ for(const [file,items] of Object.entries(all)){
  const positions=new Set();
  for(const {q,a} of items){
   assert(Number.isInteger(a.k)&&a.k>=0&&a.k<4);positions.add(a.k);
-  for(const lang of ["en","zh"]){
+  for(const lang of ["en","zh","zh-TW","es","pt-BR","de","fr","ja","ko","id"]){
    const [prompt,options,clues]=q[lang];
-   assert(!unique.has(prompt));unique.add(prompt);
+   assert(!unique.has(lang+"|"+prompt));unique.add(lang+"|"+prompt);
    assert.equal(options.length,4);
    assert.equal(new Set(options.map(s=>s.normalize("NFKC").trim().toLowerCase())).size,4);
    assert.equal(clues.length,file==="twist"?2:0);
@@ -36,5 +36,10 @@ const safe=ctx.window.VQPlayer.continuation;
 assert.equal(safe("index.html?quiz=midnight&file=twist&tier=premium&pack=20&clock=1&stories=zh"),"index.html?quiz=midnight&file=twist&pack=20&tier=premium&clock=1&stories=zh");
 assert.equal(safe("index.html?quiz=midnight&file=unknown&pack=21&stories=undefined&redirect=bad"),"index.html?quiz=midnight");
 assert.equal(safe("https://elsewhere.invalid/?quiz=midnight"),null);
+for(const code of ["en","zh","zh-CN","zh-TW","es","pt-BR","de","fr","ja","ko","id"]){
+ const href="index.html?quiz=midnight&file=ghost&tier=premium&stories="+code;
+ assert.equal(safe(href),href);
+}
+assert.equal(unique.size,1000);
 assert(!read("service-worker.js").includes("/functions/v1/midnight-case"));
-console.log("PASS: 100 unique public cases × 2 languages, clues, choices and sign-in continuation.");
+console.log("PASS: 100 unique public cases × 10 languages, clues, choices and sign-in continuation.");

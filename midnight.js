@@ -6,29 +6,461 @@
  const source=doc.documentElement.dataset.screen;
  const locale=()=>root.VQLocale?.get()||"en";
  const local=url=>root.VQLocale?.withLocale(url)||url;
- const banner={
-  en:["Midnight Files","Spot the lie. Break the spell. Find the way out.","English / 简体中文"],
-  "zh-CN":["午夜档案","找出说谎者，识破怪谈，逃出密室。","简体中文 / English"],
-  "zh-TW":["午夜檔案","找出說謊者，識破怪談，逃出密室。","簡體中文 / English"],
-  es:["Expedientes de medianoche","Descubre la mentira y encuentra la salida.","Inglés / chino simplificado"],
-  "pt-BR":["Arquivos da meia-noite","Desvende a mentira e encontre a saída.","Inglês / chinês simplificado"],
-  de:["Mitternachtsakten","Entlarve die Lüge und finde den Ausweg.","Englisch / vereinfachtes Chinesisch"],
-  fr:["Dossiers de minuit","Déjouez le mensonge et trouvez la sortie.","Anglais / chinois simplifié"],
-  ja:["真夜中の事件簿","嘘を見抜き、密室から脱出しよう。","英語 / 簡体字中国語"],
-  ko:["한밤의 사건 파일","거짓말을 간파하고 탈출구를 찾으세요.","영어 / 중국어 간체"],
-  id:["Berkas Tengah Malam","Bongkar kebohongan dan cari jalan keluar.","Inggris / Mandarin sederhana"]
- };
+ const strings={
+  "en": {
+    "language": "English",
+    "title": "Midnight Files",
+    "strap": "Spot the lie. Break the spell. Find the way out.",
+    "count": "600 mysteries",
+    "detective": "Detective",
+    "detectiveHint": "Whose story falls apart?",
+    "horror": "Strange Rules",
+    "horrorHint": "One wrong move and it notices.",
+    "ghost": "Ghost Stories",
+    "ghostHint": "Who came back with you?",
+    "escape": "Escape Room",
+    "escapeHint": "Crack the last lock.",
+    "twist": "Hidden Truth",
+    "twistHint": "Ask two questions. Rebuild the story.",
+    "languageLabel": "Story language",
+    "allGames": "All games",
+    "eyebrow": "Fiction   /   Mystery",
+    "intro": "Five cases per chapter. Choose an answer to reveal the truth.",
+    "free": "Free",
+    "premium": "Premium",
+    "noTimer": "No timer",
+    "timer": "60s per case",
+    "begin": "Open chapter {n} →",
+    "choose": "Choose a chapter",
+    "files": "Files",
+    "locked": "This chapter needs Premium.",
+    "expired": "Sign in again to continue.",
+    "failure": "Could not open this file. Check your connection.",
+    "plans": "Explore Premium",
+    "signIn": "Sign in",
+    "retry": "Retry",
+    "freeChapter": "Choose a free chapter",
+    "loading": "Opening the file…",
+    "checking": "Checking…",
+    "timeout": "Time’s up",
+    "solved": "Case solved",
+    "missed": "Missed a clue",
+    "answer": "Answer",
+    "done": "Chapter complete",
+    "nextChapter": "Next chapter",
+    "back": "Choose another file",
+    "next": "Next case"
+  },
+  "zh": {
+    "language": "简体中文",
+    "title": "午夜档案",
+    "strap": "找出说谎者，识破怪谈，逃出密室。",
+    "count": "600 道悬疑题",
+    "detective": "侦探破案",
+    "detectiveHint": "谁的口供露出了破绽？",
+    "horror": "规则怪谈",
+    "horrorHint": "遵守哪条规则才能躲过它？",
+    "ghost": "鬼故事",
+    "ghostHint": "多出来的那个人，是谁？",
+    "escape": "密室逃脱",
+    "escapeHint": "机关合拢前，找到出口。",
+    "twist": "海龟汤反转",
+    "twistHint": "追问两次，还原离奇结局。",
+    "languageLabel": "故事语言",
+    "allGames": "所有游戏",
+    "eyebrow": "虚构故事   /   悬疑推理",
+    "intro": "每章五道谜题。选定答案，揭开背后的真相。",
+    "free": "免费",
+    "premium": "会员专享",
+    "noTimer": "不限时",
+    "timer": "每题 60 秒",
+    "begin": "开启第 {n} 章 →",
+    "choose": "选择章节",
+    "files": "档案室",
+    "locked": "本章需要有效会员资格。",
+    "expired": "请重新登录后继续。",
+    "failure": "档案暂时无法打开，请检查网络。",
+    "plans": "查看会员方案",
+    "signIn": "重新登录",
+    "retry": "重试",
+    "freeChapter": "选择免费章节",
+    "loading": "正在打开档案…",
+    "checking": "核对中…",
+    "timeout": "时间到",
+    "solved": "推理正确",
+    "missed": "漏掉了线索",
+    "answer": "答案",
+    "done": "本章完成",
+    "nextChapter": "下一章",
+    "back": "返回档案室",
+    "next": "下一题"
+  },
+  "zh-TW": {
+    "language": "繁體中文",
+    "title": "午夜檔案",
+    "strap": "揪出說謊的人，破解怪談，逃出密室。",
+    "count": "600 道推理謎題",
+    "detective": "偵探辦案",
+    "detectiveHint": "誰的說詞有破綻？",
+    "horror": "規則怪談",
+    "horrorHint": "遵守哪條規則才能躲過它？",
+    "ghost": "鬼故事",
+    "ghostHint": "跟你回來的還有誰？",
+    "escape": "密室逃脫",
+    "escapeHint": "解開最後一道鎖，找出出口。",
+    "twist": "海龜湯",
+    "twistHint": "問兩個問題，還原故事的真相。",
+    "languageLabel": "故事語言",
+    "allGames": "全部遊戲",
+    "eyebrow": "虛構故事   /   懸疑推理",
+    "intro": "每章五道謎題。選出答案，揭開真相。",
+    "free": "免費",
+    "premium": "會員專屬",
+    "noTimer": "不限時",
+    "timer": "每題 60 秒",
+    "begin": "開始第 {n} 章 →",
+    "choose": "選擇章節",
+    "files": "檔案室",
+    "locked": "這一章限會員遊玩。",
+    "expired": "請重新登入以繼續。",
+    "failure": "無法開啟檔案，請檢查網路連線。",
+    "plans": "查看會員方案",
+    "signIn": "重新登入",
+    "retry": "重試",
+    "freeChapter": "選擇免費章節",
+    "loading": "正在開啟檔案…",
+    "checking": "核對中…",
+    "timeout": "時間到",
+    "solved": "推理正確",
+    "missed": "漏掉了線索",
+    "answer": "答案",
+    "done": "完成本章",
+    "nextChapter": "下一章",
+    "back": "回到檔案室",
+    "next": "下一題"
+  },
+  "es": {
+    "language": "Español",
+    "title": "Expedientes de medianoche",
+    "strap": "Descubre la mentira y encuentra la salida.",
+    "count": "600 misterios",
+    "detective": "Detectives",
+    "detectiveHint": "¿Qué coartada no encaja?",
+    "horror": "Reglas extrañas",
+    "horrorHint": "Un solo error y te descubre.",
+    "ghost": "Fantasmas",
+    "ghostHint": "¿Quién volvió contigo?",
+    "escape": "Sala de escape",
+    "escapeHint": "Abre la última cerradura.",
+    "twist": "Giro inesperado",
+    "twistHint": "Haz dos preguntas y reconstruye la historia.",
+    "languageLabel": "Idioma de las historias",
+    "allGames": "Juegos",
+    "eyebrow": "Ficción   /   Misterio",
+    "intro": "Cada capítulo tiene cinco casos. Elige una respuesta para descubrir la verdad.",
+    "free": "Gratis",
+    "premium": "Premium",
+    "noTimer": "Sin límite",
+    "timer": "60 s por caso",
+    "begin": "Abrir capítulo {n} →",
+    "choose": "Elige un capítulo",
+    "files": "Archivos",
+    "locked": "Este capítulo requiere Premium.",
+    "expired": "Vuelve a iniciar sesión para continuar.",
+    "failure": "No se pudo abrir el archivo. Revisa tu conexión.",
+    "plans": "Ver Premium",
+    "signIn": "Iniciar sesión",
+    "retry": "Reintentar",
+    "freeChapter": "Elegir un capítulo gratis",
+    "loading": "Abriendo el archivo…",
+    "checking": "Comprobando…",
+    "timeout": "Se acabó el tiempo",
+    "solved": "Caso resuelto",
+    "missed": "Se te escapó una pista",
+    "answer": "Respuesta",
+    "done": "Capítulo completado",
+    "nextChapter": "Siguiente capítulo",
+    "back": "Volver a los archivos",
+    "next": "Siguiente caso"
+  },
+  "pt-BR": {
+    "language": "Português (Brasil)",
+    "title": "Arquivos da meia-noite",
+    "strap": "Desvende a mentira e encontre a saída.",
+    "count": "600 mistérios",
+    "detective": "Detetive",
+    "detectiveHint": "Qual depoimento não bate?",
+    "horror": "Regras sinistras",
+    "horrorHint": "Um deslize e a criatura te vê.",
+    "ghost": "Fantasmas",
+    "ghostHint": "Quem voltou com você?",
+    "escape": "Fuja da sala",
+    "escapeHint": "Abra a última fechadura.",
+    "twist": "Reviravolta",
+    "twistHint": "Faça duas perguntas e desvende a história.",
+    "languageLabel": "Idioma das histórias",
+    "allGames": "Jogos",
+    "eyebrow": "Ficção   /   Mistério",
+    "intro": "São cinco casos por capítulo. Escolha uma resposta para descobrir a verdade.",
+    "free": "Grátis",
+    "premium": "Premium",
+    "noTimer": "Sem limite",
+    "timer": "60 s por caso",
+    "begin": "Abrir capítulo {n} →",
+    "choose": "Escolha um capítulo",
+    "files": "Arquivos",
+    "locked": "Este capítulo é exclusivo para assinantes Premium.",
+    "expired": "Entre na sua conta de novo para continuar.",
+    "failure": "Não foi possível abrir o arquivo. Confira sua conexão.",
+    "plans": "Conheça o Premium",
+    "signIn": "Entrar",
+    "retry": "Tentar de novo",
+    "freeChapter": "Escolher um capítulo grátis",
+    "loading": "Abrindo o arquivo…",
+    "checking": "Conferindo…",
+    "timeout": "Tempo esgotado",
+    "solved": "Caso resolvido",
+    "missed": "Uma pista passou despercebida",
+    "answer": "Resposta",
+    "done": "Capítulo concluído",
+    "nextChapter": "Próximo capítulo",
+    "back": "Voltar aos arquivos",
+    "next": "Próximo caso"
+  },
+  "de": {
+    "language": "Deutsch",
+    "title": "Mitternachtsakten",
+    "strap": "Entlarve die Lüge und finde den Ausweg.",
+    "count": "600 Rätsel",
+    "detective": "Detektivfälle",
+    "detectiveHint": "Welche Aussage passt nicht?",
+    "horror": "Düstere Regeln",
+    "horrorHint": "Ein Fehler und es entdeckt dich.",
+    "ghost": "Geister",
+    "ghostHint": "Wer ist dir nach Hause gefolgt?",
+    "escape": "Escape Room",
+    "escapeHint": "Knack das letzte Schloss.",
+    "twist": "Die Wendung",
+    "twistHint": "Stell zwei Fragen und finde heraus, was geschah.",
+    "languageLabel": "Sprache der Fälle",
+    "allGames": "Alle Spiele",
+    "eyebrow": "Fiktion   /   Rätsel",
+    "intro": "Fünf Fälle pro Kapitel. Wähle eine Antwort und erfahre, was geschah.",
+    "free": "Kostenlos",
+    "premium": "Premium",
+    "noTimer": "Ohne Zeitlimit",
+    "timer": "60 s pro Fall",
+    "begin": "Kapitel {n} öffnen →",
+    "choose": "Kapitel wählen",
+    "files": "Akten",
+    "locked": "Für dieses Kapitel brauchst du Premium.",
+    "expired": "Melde dich erneut an, um weiterzuspielen.",
+    "failure": "Die Akte lässt sich nicht öffnen. Prüfe deine Verbindung.",
+    "plans": "Premium ansehen",
+    "signIn": "Anmelden",
+    "retry": "Erneut versuchen",
+    "freeChapter": "Kostenloses Kapitel wählen",
+    "loading": "Akte wird geöffnet…",
+    "checking": "Wird geprüft…",
+    "timeout": "Zeit abgelaufen",
+    "solved": "Fall gelöst",
+    "missed": "Du hast etwas übersehen",
+    "answer": "Lösung",
+    "done": "Kapitel abgeschlossen",
+    "nextChapter": "Nächstes Kapitel",
+    "back": "Zurück zu den Akten",
+    "next": "Nächster Fall"
+  },
+  "fr": {
+    "language": "Français",
+    "title": "Dossiers de minuit",
+    "strap": "Déjouez le mensonge et trouvez la sortie.",
+    "count": "600 énigmes",
+    "detective": "Enquêtes",
+    "detectiveHint": "Quel témoignage se contredit ?",
+    "horror": "Règles étranges",
+    "horrorHint": "Un faux pas et la créature vous repère.",
+    "ghost": "Fantômes",
+    "ghostHint": "Qui vous a suivi au retour ?",
+    "escape": "Évasion",
+    "escapeHint": "Ouvrez la dernière serrure.",
+    "twist": "Coup de théâtre",
+    "twistHint": "Posez deux questions et reconstituez les faits.",
+    "languageLabel": "Langue des histoires",
+    "allGames": "Tous les jeux",
+    "eyebrow": "Fiction   /   Mystère",
+    "intro": "Cinq énigmes par chapitre. Choisissez une réponse pour découvrir la vérité.",
+    "free": "Gratuit",
+    "premium": "Premium",
+    "noTimer": "Sans limite",
+    "timer": "60 s par énigme",
+    "begin": "Ouvrir le chapitre {n} →",
+    "choose": "Choisir un chapitre",
+    "files": "Dossiers",
+    "locked": "Ce chapitre est réservé aux membres Premium.",
+    "expired": "Reconnectez-vous pour continuer.",
+    "failure": "Impossible d’ouvrir le dossier. Vérifiez votre connexion.",
+    "plans": "Découvrir Premium",
+    "signIn": "Se connecter",
+    "retry": "Réessayer",
+    "freeChapter": "Choisir un chapitre gratuit",
+    "loading": "Ouverture du dossier…",
+    "checking": "Vérification…",
+    "timeout": "Temps écoulé",
+    "solved": "Énigme résolue",
+    "missed": "Un indice vous a échappé",
+    "answer": "Réponse",
+    "done": "Chapitre terminé",
+    "nextChapter": "Chapitre suivant",
+    "back": "Retour aux dossiers",
+    "next": "Énigme suivante"
+  },
+  "ja": {
+    "language": "日本語",
+    "title": "真夜中の事件簿",
+    "strap": "嘘を見抜き、密室から脱出しよう。",
+    "count": "謎解き全600問",
+    "detective": "探偵の推理",
+    "detectiveHint": "証言のどこに矛盾がある？",
+    "horror": "怪異の掟",
+    "horrorHint": "一つでも破れば、見つかる。",
+    "ghost": "怪談",
+    "ghostHint": "ついてきたのは誰？",
+    "escape": "密室脱出",
+    "escapeHint": "最後の鍵を開けよう。",
+    "twist": "水平思考クイズ",
+    "twistHint": "二つの質問で意外な真相に迫ろう。",
+    "languageLabel": "物語の言語",
+    "allGames": "全ゲーム",
+    "eyebrow": "フィクション   /   ミステリー",
+    "intro": "各章は全5問。答えを選ぶと真相がわかります。",
+    "free": "無料",
+    "premium": "会員限定",
+    "noTimer": "時間制限なし",
+    "timer": "1問60秒",
+    "begin": "第{n}章を始める →",
+    "choose": "章を選択",
+    "files": "事件簿",
+    "locked": "この章は会員限定です。",
+    "expired": "もう一度ログインしてください。",
+    "failure": "事件簿を開けません。通信状況をご確認ください。",
+    "plans": "会員プランを見る",
+    "signIn": "ログイン",
+    "retry": "再試行",
+    "freeChapter": "無料の章を選ぶ",
+    "loading": "事件簿を開いています…",
+    "checking": "判定中…",
+    "timeout": "時間切れ",
+    "solved": "正解！",
+    "missed": "手がかりを見逃したようです",
+    "answer": "正解",
+    "done": "この章をクリア",
+    "nextChapter": "次の章へ",
+    "back": "事件簿に戻る",
+    "next": "次の問題へ"
+  },
+  "ko": {
+    "language": "한국어",
+    "title": "한밤의 사건 파일",
+    "strap": "거짓말을 간파하고 탈출구를 찾으세요.",
+    "count": "미스터리 600문제",
+    "detective": "탐정 수사",
+    "detectiveHint": "누구의 증언이 앞뒤가 안 맞을까?",
+    "horror": "규칙 괴담",
+    "horrorHint": "한 번만 어겨도 들킨다.",
+    "ghost": "귀신 이야기",
+    "ghostHint": "누가 따라온 걸까?",
+    "escape": "방 탈출",
+    "escapeHint": "마지막 자물쇠를 열어라.",
+    "twist": "반전 추리",
+    "twistHint": "질문 두 개로 진실을 밝혀내세요.",
+    "languageLabel": "이야기 언어",
+    "allGames": "전체 게임",
+    "eyebrow": "가상 이야기   /   추리",
+    "intro": "한 장에 다섯 문제씩, 답을 고르면 진실이 드러납니다.",
+    "free": "무료",
+    "premium": "회원 전용",
+    "noTimer": "시간 제한 없음",
+    "timer": "문제당 60초",
+    "begin": "{n}장 시작 →",
+    "choose": "챕터 선택",
+    "files": "사건 파일",
+    "locked": "이 장은 프리미엄 회원 전용입니다.",
+    "expired": "계속하려면 다시 로그인하세요.",
+    "failure": "파일을 열 수 없습니다. 인터넷 연결을 확인하세요.",
+    "plans": "프리미엄 보기",
+    "signIn": "로그인",
+    "retry": "다시 시도",
+    "freeChapter": "무료 챕터 선택",
+    "loading": "파일을 여는 중…",
+    "checking": "확인 중…",
+    "timeout": "시간 종료",
+    "solved": "사건 해결",
+    "missed": "단서를 놓쳤어요",
+    "answer": "정답",
+    "done": "챕터 완료",
+    "nextChapter": "다음 챕터",
+    "back": "사건 파일로 돌아가기",
+    "next": "다음 문제"
+  },
+  "id": {
+    "language": "Bahasa Indonesia",
+    "title": "Berkas Tengah Malam",
+    "strap": "Bongkar kebohongan dan cari jalan keluar.",
+    "count": "600 misteri",
+    "detective": "Detektif",
+    "detectiveHint": "Kesaksian siapa yang janggal?",
+    "horror": "Aturan ganjil",
+    "horrorHint": "Salah langkah, ia melihatmu.",
+    "ghost": "Kisah hantu",
+    "ghostHint": "Siapa yang ikut pulang?",
+    "escape": "Ruang terkunci",
+    "escapeHint": "Buka kunci terakhir.",
+    "twist": "Di balik kisah",
+    "twistHint": "Ajukan dua pertanyaan dan ungkap kisah sebenarnya.",
+    "languageLabel": "Bahasa cerita",
+    "allGames": "Semua gim",
+    "eyebrow": "Fiksi   /   Misteri",
+    "intro": "Lima kasus per bab. Pilih jawaban untuk mengungkap kebenaran.",
+    "free": "Gratis",
+    "premium": "Premium",
+    "noTimer": "Tanpa batas",
+    "timer": "60 dtk per soal",
+    "begin": "Buka bab {n} →",
+    "choose": "Pilih bab",
+    "files": "Berkas",
+    "locked": "Bab ini khusus anggota Premium.",
+    "expired": "Masuk lagi untuk melanjutkan.",
+    "failure": "Berkas tidak bisa dibuka. Periksa koneksimu.",
+    "plans": "Lihat Premium",
+    "signIn": "Masuk",
+    "retry": "Coba lagi",
+    "freeChapter": "Pilih bab gratis",
+    "loading": "Membuka berkas…",
+    "checking": "Memeriksa…",
+    "timeout": "Waktu habis",
+    "solved": "Kasus terpecahkan",
+    "missed": "Ada petunjuk yang terlewat",
+    "answer": "Jawaban",
+    "done": "Bab selesai",
+    "nextChapter": "Bab berikutnya",
+    "back": "Kembali ke berkas",
+    "next": "Kasus berikutnya"
+  }
+};
  const books={
-  detective:["Detective","侦探破案","Whose story falls apart?","谁的口供露出了破绽？","M16 16l6 6 M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0 M6 10q0-4 4-4"],
-  horror:["Strange Rules","规则怪谈","One wrong move and it notices.","哪条规则能让你躲过它？","M1 12Q12-4 23 12Q12 28 1 12Z M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M12 2V0"],
-  ghost:["Ghost Stories","鬼故事","Who came back with you?","多出来的那个人，是谁？","M4 21V10a8 8 0 0 1 16 0v11l-4-3-4 3-4-3z M9 9v3 M15 9v3"],
-  escape:["Escape Room","密室逃脱","Decipher the last lock.","机关合拢前，找到出口。","M3 22h18 M5 22V3h14v19 M5 3l10 3v16 M11 13h1"],
-  twist:["Hidden Truth","海龟汤反转","Ask two questions. Rebuild the story.","追问两次，还原离奇结局。","M21 11a9 9 0 1 0-16 6L3 22l6-2a9 9 0 0 0 12-9Z M9 8a3 3 0 1 1 5 2l-2 2v1 M12 16h.01"]
- };
+  "detective": "M16 16l6 6 M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0 M6 10q0-4 4-4",
+  "horror": "M1 12Q12-4 23 12Q12 28 1 12Z M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M12 2V0",
+  "ghost": "M4 21V10a8 8 0 0 1 16 0v11l-4-3-4 3-4-3z M9 9v3 M15 9v3",
+  "escape": "M3 22h18 M5 22V3h14v19 M5 3l10 3v16 M11 13h1",
+  "twist": "M21 11a9 9 0 1 0-16 6L3 22l6-2a9 9 0 0 0 12-9Z M9 8a3 3 0 1 1 5 2l-2 2v1 M12 16h.01"
+};
+ const languageKey=tag=>tag==="zh-CN"?"zh":Object.hasOwn(strings,tag)?tag:"en";
+ const languageTag=key=>key==="zh"?"zh-CN":key;
  let lang,file,tier,chapter,timed,current,serial=0,handle=0,screen;
  const best=new Map();
- const tr=(en,zh)=>lang==="zh"?zh:en;
- const name=()=>books[file][lang==="zh"?1:0];
+ const t=key=>strings[lang][key];
+ const name=()=>t(file);
  const code=n=>String(n).padStart(2,"0");
  const own=()=>root.VQPlayer?.identityScope;
  const scope=()=>root.VQNativeSession?.identityScope;
@@ -46,7 +478,7 @@
  function symbol(key){
   const ns="http://www.w3.org/2000/svg", svg=doc.createElementNS(ns,"svg"),path=doc.createElementNS(ns,"path");
   svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("aria-hidden","true");
-  path.setAttribute("d",books[key][4]);svg.append(path);return svg;
+  path.setAttribute("d",books[key]);svg.append(path);return svg;
  }
  function scene(){
   const n=el("span","mn-scene");n.setAttribute("aria-hidden","true");
@@ -54,11 +486,11 @@
  }
  function mount(){
   const entry=doc.getElementById("midnight-entry");if(!entry)return;
-  const copy=banner[locale()]||banner.en;
+  const copy=strings[languageKey(locale())];
   const link=el("a","mn-banner");
   link.href=local("index.html?quiz=midnight&tier="+(source==="premium-library"?"premium":"free"));
   const words=el("span","mn-caption");
-  words.append(el("small","",copy[2]),el("strong","",copy[0]),el("span","",copy[1]));
+  words.append(el("small","",copy.count),el("strong","",copy.title),el("span","",copy.strap));
   link.append(scene(),words,el("span","mn-go","↗"));entry.replaceChildren(link);
  }
  function stop(){
@@ -67,7 +499,8 @@
  }
  function open(params=new URLSearchParams()){
   stop();mode="midnight";
-  lang=["zh","en"].includes(params.get("stories"))?params.get("stories"):locale().startsWith("zh")?"zh":"en";
+  const requested=params.get("stories");
+  lang=languageKey(requested==="zh-CN"||Object.hasOwn(strings,requested)?requested:locale());
   file=Object.hasOwn(books,params.get("file"))?params.get("file"):"detective";
   tier=params.get("tier")==="premium"?"premium":"free";
   chapter=Number(params.get("pack"))||1;
@@ -77,9 +510,20 @@
  }
  const size=()=>tier==="premium"?20:4;
  function frame(back,to,redraw){
-  const wrap=el("section","mn-frame");wrap.lang=lang==="zh"?"zh-CN":"en";
+  const wrap=el("section","mn-frame");wrap.lang=languageTag(lang);
   const bar=el("div","mn-nav");
-  const language=btn(tr("简体中文","English"),()=>{lang=lang==="en"?"zh":"en";redraw();},"mn-minor");
+  const language=el("select","mn-language");
+  language.setAttribute("aria-label",t("languageLabel"));
+  for(const [key,words] of Object.entries(strings)){
+   const option=el("option","",words.language);
+   option.lang=languageTag(key);option.value=key;option.selected=key===lang;
+   language.append(option);
+  }
+  language.onchange=()=>{
+   if(!language.isConnected||!active())return;
+   lang=languageKey(language.value);redraw();
+   screen?.querySelector(".mn-language")?.focus({preventScroll:true});
+  };
   bar.append(btn("← "+back,to,"mn-minor"),language);wrap.append(bar);
   screen=wrap;app.replaceChildren(wrap);return wrap;
  }
@@ -96,32 +540,33 @@
  function lobby(scroll=true){
   const oldFocus=scroll?null:[...screen?.querySelectorAll("button")||[]].indexOf(doc.activeElement);
   stop();
-  const card=frame(tr("All games","所有游戏"),()=>home(),()=>lobby(false));
-  const intro=el("div","mn-intro"),heading=el("h1","",tr("Midnight Files","午夜档案"));
-  intro.append(scene(),el("small","",tr("FICTION   /   MYSTERY","虚构故事   /   悬疑推理")),heading,
-   el("p","",tr("Five cases per chapter. Each answer reveals what really happened.","每章五道谜题。选定答案，揭开背后的真相。")));
+  const card=frame(t("allGames"),()=>home(),()=>lobby(false));
+  const intro=el("div","mn-intro"),heading=el("h1","",t("title"));
+  intro.append(scene(),el("small","",t("eyebrow")),heading,
+   el("p","",t("intro")));
   const list=el("div","mn-files");
-  for(const [key,b] of Object.entries(books)){
+  for(const key of Object.keys(books)){
    const n=btn("",()=>{file=key;chapter=1;lobby(false);},"mn-file",key===file);
-   n.dataset.file=key;n.append(symbol(key),el("b","",tr(b[0],b[1])),el("small","",tr(b[2],b[3])));list.append(n);
+   n.dataset.file=key;n.append(symbol(key),el("b","",t(key)),el("small","",t(key+"Hint")));list.append(n);
   }
   const controls=el("div","mn-controls");
-  controls.append(toggle([["free",tr("Free","免费")],["premium",tr("Premium","会员专享")]],tier,k=>{tier=k;chapter=1;lobby(false);}),
-   toggle([[false,tr("No timer","不限时")],[true,tr("60s per case","每题 60 秒")]],timed,k=>{timed=k;lobby(false);}));
+  controls.append(toggle([["free",t("free")],["premium",t("premium")]],tier,k=>{tier=k;chapter=1;lobby(false);}),
+   toggle([[false,t("noTimer")],[true,t("timer")]],timed,k=>{timed=k;lobby(false);}));
   const chapters=el("div","mn-chapters");
   for(let i=1;i<=size();i++){
    const score=best.get([own(),file,tier,i,timed].join("/"));
    const n=btn(code(i)+(score===undefined?"":" · "+score+"/5"),()=>{chapter=i;lobby(false);},"mn-chip",chapter===i);
    n.dataset.pack=String(i);chapters.append(n);
   }
-  const start=btn(tr("Open chapter ","开启第 ")+code(chapter)+tr("   →"," 章   →"),begin,"mn-start");
-  card.append(intro,list,controls,el("h2","mn-choose",name()+tr("   /   Choose a chapter","   /   选择章节")),chapters,start);
+  const start=btn(t("begin").replace("{n}",code(chapter)),begin,"mn-start");
+  card.append(intro,list,controls,el("h2","mn-choose",name()+"   /   "+t("choose")),chapters,start);
   if(scroll)focus(heading);
   else if(oldFocus>=0)card.querySelectorAll("button")[oldFocus]?.focus({preventScroll:true});
  }
+ const destination=()=>"index.html?"+new URLSearchParams({quiz:"midnight",file,tier,clock:timed?"1":"0",pack:String(chapter),stories:lang});
  function begin(){
   if(!active()||doc.hidden)return;
-  const dest="index.html?"+new URLSearchParams({quiz:"midnight",file,tier,clock:timed?"1":"0",pack:String(chapter),stories:lang});
+  const dest=destination();
   const view=screen;
   const resume=()=>{if(view===screen&&active())begin();};
   if(!root.VQPlayer?.require(resume,dest))return;
@@ -153,25 +598,25 @@
   if(!active()||r!==current)return;
   clearInterval(handle);
   const locked=err.status===403,signIn=err.status===401||err.message==="session_changed";
-  const card=frame(tr("Files","档案室"),()=>lobby(),()=>failed(r,err,retry));
-  const title=el("h2","",locked?tr("This chapter needs Premium.","本章需要有效会员资格。"):
-   signIn?tr("Sign in again to continue.","请重新登录后继续。"):tr("Could not open this file. Check your connection.","档案暂时无法打开，请检查网络。"));
-  const link=el("a","mn-start",locked?tr("Explore Premium","查看会员方案"):tr("Sign in","重新登录"));
-  link.href=local(locked?"plans.html":"member-login.html?next=index.html%3Fquiz%3Dmidnight");
-  card.append(title,locked||signIn?link:btn(tr("Retry","重试"),()=>guard(r,retry),"mn-start"));
-  if(locked)card.append(btn(tr("Choose a free chapter","选择免费章节"),()=>{tier="free";chapter=1;lobby();},"mn-minor"));
+  const card=frame(t("files"),()=>lobby(),()=>failed(r,err,retry));
+  const title=el("h2","",locked?t("locked"):
+   signIn?t("expired"):t("failure"));
+  const link=el("a","mn-start",locked?t("plans"):t("signIn"));
+  link.href=local(locked?"plans.html":"member-login.html?next="+encodeURIComponent(destination()));
+  card.append(title,locked||signIn?link:btn(t("retry"),()=>guard(r,retry),"mn-start"));
+  if(locked)card.append(btn(t("freeChapter"),()=>{tier="free";chapter=1;lobby();},"mn-minor"));
   focus(title);
  }
  async function load(r){
   const at=(chapter-1)*5+r.i;
   r.id=(tier==="premium"?"mn1-":"mnf1-")+file+"-"+String(at+1).padStart(3,"0");
-  const card=frame(tr("Files","档案室"),()=>lobby(),()=>{});
-  card.querySelector(".mn-nav button:last-child").hidden=true;
-  card.append(el("p","",tr("Opening the file…","正在打开档案…")));
+  const card=frame(t("files"),()=>lobby(),()=>{});
+  card.querySelector(".mn-language").hidden=true;
+  card.append(el("p","",t("loading")));
   try{
    const data=tier==="premium"?await root.VQPlayer.midnightCase(r.id,-1,r.owner):root.VQMidnightFree[file][at];
    if(!valid(r)){if(current===r&&active())lobby();return;}
-   if(!data?.q?.[lang]?.[1])throw Error("missing_case");
+   if(!Object.keys(strings).every(key=>data?.q?.[key]?.[1]?.length===4))throw Error("missing_case");
    if(!r.playing){root.VQPlayer.begin(tier==="premium"?"premium":"logic","home",5);r.playing=true;}
    r.q=data.q;r.a=null;r.choice=null;r.revealed=new Set();r.busy=false;r.remaining=60000;
    render(r,true);
@@ -193,11 +638,11 @@
   clearInterval(handle);r.busy=true;r.choice=choice;
   for(const node of screen.querySelectorAll(".mn-option,.mn-clue"))node.disabled=true;
   const status=screen.querySelector(".mn-status");
-  if(status)status.textContent=tr("Checking…","核对中…");
+  if(status)status.textContent=t("checking");
   try{
    const data=tier==="premium"?await root.VQPlayer.midnightCase(r.id,Math.max(0,choice),r.owner):root.VQMidnightFree[file][(chapter-1)*5+r.i];
    if(!valid(r)){if(current===r&&active())lobby();return;}
-   if(!Number.isInteger(data?.a?.k))throw Error("missing_answer");
+   if(!Number.isInteger(data?.a?.k)||!Object.keys(strings).every(key=>data.a[key]))throw Error("missing_answer");
    r.a=data.a;r.busy=false;
    const correct=choice===r.a.k;
    if(correct)r.score++;
@@ -213,7 +658,7 @@
   }
  }
  function render(r,scroll=false,showAnswer=false){
-  const card=frame(tr("Files","档案室"),()=>lobby(),()=>render(r));
+  const card=frame(t("files"),()=>lobby(),()=>render(r));
   const [prompt,options,clues]=r.q[lang];
   const top=el("div","mn-row");
   top.append(symbol(file),el("b","",name()+"   /   "+code(chapter)+"   ·   "+(r.i+1)+" / 5"));
@@ -241,20 +686,20 @@
    if(good||miss)n.classList.add(good?"mn-right":"mn-wrong");
    answers.append(n);
   }
-  const status=el("div","mn-status",r.busy?tr("Checking…","核对中…"):"");status.setAttribute("role","status");
+  const status=el("div","mn-status",r.busy?t("checking"):"");status.setAttribute("role","status");
   card.append(answers,status);
   if(r.a){
    const box=el("section","mn-truth");
-   box.append(el("strong","",r.choice<0?tr("Time’s up","时间到"):r.choice===r.a.k?tr("Case solved","推理正确"):tr("Missed a clue","漏掉了线索")),
-    el("p","",tr("Answer · ","答案 · ")+options[r.a.k]),el("p","",r.a[lang]));
+   box.append(el("strong","",r.choice<0?t("timeout"):r.choice===r.a.k?t("solved"):t("missed")),
+    el("p","",t("answer")+" · "+options[r.a.k]),el("p","",r.a[lang]));
    if(r.i===4){
-    box.append(el("h2","",tr("Chapter complete","本章完成")+"   "+r.score+" / 5"));
-    if(chapter<size())box.append(btn(tr("Next chapter →","下一章 →"),()=>guard(r,()=>{chapter++;begin();}),"mn-start"));
-    box.append(btn(tr("Choose another file","返回档案室"),()=>lobby(),"mn-minor"));
-   }else box.append(btn(tr("Next file →","下一题 →"),()=>guard(r,()=>{r.i++;load(r);}),"mn-start"));
+    box.append(el("h2","",t("done")+"   "+r.score+" / 5"));
+    if(chapter<size())box.append(btn(t("nextChapter")+" →",()=>guard(r,()=>{chapter++;begin();}),"mn-start"));
+    box.append(btn(t("back"),()=>lobby(),"mn-minor"));
+   }else box.append(btn(t("next")+" →",()=>guard(r,()=>{r.i++;load(r);}),"mn-start"));
    card.append(box);if(showAnswer)focus(box);
   }
-  root.VQQuestionFeedback?.attach(card,{surface:"midnight",mode:"midnight-"+file,questionRef:r.id,locale:lang==="zh"?"zh-CN":"en",timed:timed&&!r.a});
+  root.VQQuestionFeedback?.attach(card,{surface:"midnight",mode:"midnight-"+file,questionRef:r.id,locale:languageTag(lang),timed:timed&&!r.a});
   if(scroll)focus(top);
  }
  function interrupt(){if(current&&active())lobby(false);}

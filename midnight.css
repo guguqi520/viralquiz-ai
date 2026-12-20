@@ -70,3 +70,19 @@
  .mn-frame .mn-controls .mn-toggle button{padding:8px!important}
  .mn-frame .mn-intro p{max-width:67%}
 }
+
+#app .mn-frame select.mn-language{
+ color-scheme:dark;background:#121d30;color:#e1f4ff;border:1px solid #50637b;
+ font:600 16px/1.35 system-ui;letter-spacing:normal;min-height:44px;
+ width:auto;max-width:100%;padding:7px 10px;margin:0;border-radius:12px;
+}
+.mn-language:focus-visible{outline:3px solid #f6c999;outline-offset:2px}
+#app .mn-frame:lang(ko),.mn-banner:lang(ko){word-break:keep-all;overflow-wrap:anywhere}
+#app .mn-frame .mn-file b,#app .mn-frame .mn-toggle button{hyphens:auto}
+#app .mn-frame .mn-nav{row-gap:3px}
+@media(max-width:420px){
+ #app .mn-frame .mn-nav .mn-minor{font-size:14px;padding-inline:0}
+ #app .mn-frame select.mn-language{max-width:55%;padding-inline:4px}
+ #app .mn-frame .mn-file{min-width:0;display:flex;gap:5px}
+ #app .mn-frame .mn-file b{font-size:15px}
+}
