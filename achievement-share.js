@@ -96,7 +96,7 @@
   else{const result=model.score+' / '+model.total;fit(ctx,result,850,200,100);ctx.fillText(result,540,680);ctx.font='600 38px system-ui, sans-serif';ctx.fillStyle='#cbd1e8';ctx.fillText(words[6],540,755);if(model.streak){ctx.font='600 31px system-ui, sans-serif';ctx.fillStyle='#bfa2ff';ctx.fillText(words[7]+' · '+model.streak,540,840);}}
   ctx.fillStyle='#fff';ctx.font='700 48px system-ui, sans-serif';const invitation=words[5];fit(ctx,invitation,910,48,30);ctx.fillText(invitation,540,1040);
   ctx.fillStyle='#c9ff8b';rounded(ctx,250,1122,580,82,41);ctx.fillStyle='#122034';ctx.font='800 34px system-ui, sans-serif';ctx.fillText('playviralquiz.com',540,1176);
-  ctx.fillStyle='#c3b4de';ctx.font='500 23px system-ui, sans-serif';ctx.fillText(root.VQLocale?.appName?.()||'ViralQuiz',540,1282);ctx.textAlign='left';
+  ctx.fillStyle='#c3b4de';ctx.font='500 23px system-ui, sans-serif';ctx.fillText(fox?(language.startsWith('zh')?'ViralQuiz   ·   奇奇 (Quizzy)':'ViralQuiz   ·   Quizzy'):(root.VQLocale?.appName?.()||'ViralQuiz'),540,1282,920);ctx.textAlign='left';
   return {canvas,model,language};
  }
  function plugin(){try{return root.Capacitor?.isNativePlatform?.()&&root.Capacitor.getPlatform?.()==='android'?(root.Capacitor.registerPlugin?.('ViralQuizShare')||root.Capacitor.Plugins?.ViralQuizShare):null;}catch{return null;}}

@@ -25,7 +25,7 @@
  border-color:#65509b;
 }
 #app .lobby-hero .hero-art {
- background:transparent;border:0;padding:0;pointer-events:none;isolation:isolate;
+ background:transparent;border:0;padding:0;isolation:isolate;
 }
 #app .lobby-hero .hero-art>.cover {
  position:absolute;inset:0;min-height:0;width:100%;height:100%;display:block;
@@ -96,3 +96,26 @@ body:not(.native-shell) #lobby .lobby-art {
   mask-image:radial-gradient(ellipse closest-side,#000 50%,transparent);
 }
 #lobby .lobby-art i { display:none; }
+
+/* The portrait and its caption are one link, separate from the Play action. */
+#app .lobby-hero .quizzy-profile {
+ z-index:3;pointer-events:auto;text-decoration:none;cursor:pointer;touch-action:manipulation;
+}
+#app .lobby-hero .quizzy-profile:focus-visible {outline:3px solid #ccff67;outline-offset:-3px}
+#app .lobby-hero .quizzy-profile>img {
+ inset:0 0 30px;width:90%;height:calc(92% - 30px);
+}
+#app .quizzy-signature {
+ position:absolute;bottom:4%;left:50%;transform:translateX(-50%);
+ font:700 14px/1.4 system-ui,sans-serif;letter-spacing:.02em;
+ white-space:nowrap;color:#fefaf0;padding:4px 13px;border-radius:22px;
+ background:#1d133eba;border:1px solid #d6bcff6e;
+}
+#app .quizzy-signature span {color:#d2ff69}
+#app .quizzy-profile:is(:hover,:focus-visible) .quizzy-signature {border-color:#ccff67;background:#271953}
+.native-shell #app .quizzy-signature {bottom:0;font-size:12px;padding:1px 8px}
+.native-shell #app .lobby-hero .quizzy-profile>img {inset:0 0 22px;height:calc(100% - 22px);width:100%}
+@media(max-width:700px){
+ #app.web-lobby-ready .quizzy-signature {font-size:12px;padding:1px 9px;bottom:1%}
+ #app.web-lobby-ready .lobby-hero .quizzy-profile>img {inset:0 0 22px;height:calc(100% - 22px);width:100%}
+}
