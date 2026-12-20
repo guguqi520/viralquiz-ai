@@ -67,6 +67,28 @@ def digest(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+# Brand scripts must have content-addressed URLs in every built HTML page.
+# The source's older ?v=1 and date values are unsafe after a real name change.
+BRAND_SCRIPT = re.compile(r'(?:i18n(?:-[a-z0-9-]+)?|achievement-share)\.js')
+BRAND_SCRIPT_TAG = re.compile(
+    rb'(<script\b[^>]*?\bsrc\s*=\s*)(["\'])(?P<path>(?:\./)?(?:i18n(?:-[a-z0-9-]+)?|achievement-share)\.js)(?:\?[^"\'<>]*)?\2',
+    re.IGNORECASE,
+)
+
+def brand_script_url(name: str, sha256: str) -> str:
+    return name + '?v=vq-' + sha256[:16]
+
+def version_brand_scripts(data: bytes, hashes: dict[str, str]) -> bytes:
+    def replace(match):
+        path = match.group('path')
+        name = path.decode('ascii').removeprefix('./')
+        if name not in hashes:
+            raise ValueError(f'Brand script has no public asset digest: {name}')
+        prefix = './' if path.startswith(b'./') else ''
+        return match.group(1) + match.group(2) + (prefix + brand_script_url(name, hashes[name])).encode('ascii') + match.group(2)
+    return BRAND_SCRIPT_TAG.sub(replace, data)
+
+
 def public_file(path: Path) -> bool:
     return (not path.name.startswith('.') and path.name not in REMOVED_ADULT_MEDIA
             and path.name not in PRIVATE_18_ASSETS and path.name not in RETIRED_VIDEO_ASSETS
@@ -125,7 +147,7 @@ def validate_public_files(root: Path, expected_version: str) -> str:
     return version.group(1)
 
 
-def build(root: Path, destination: Path, commit: str, expected_version='3.6') -> dict:
+def build(root: Path, destination: Path, commit: str, expected_version='3.6', *, version_brand_assets=False) -> dict:
     root, destination = root.resolve(), destination.resolve()
     if destination == root or destination in root.parents:
         raise ValueError('Build destination cannot replace the repository or its parent')
@@ -149,8 +171,11 @@ def build(root: Path, destination: Path, commit: str, expected_version='3.6') ->
     from free_editorial import public_copies
     editorial = public_copies(root)
     files = {}
+    brand_hashes = {p.name: digest(p.read_bytes()) for p in selected if BRAND_SCRIPT.fullmatch(p.name)}
     for source in selected:
         data = editorial[source.name] if source.name in editorial else source.read_bytes()
+        if version_brand_assets and source.suffix.lower() == '.html':
+            data = version_brand_scripts(data, brand_hashes)
         (destination / source.name).write_bytes(data)
         files[source.name] = {'sha256': digest(data), 'bytes': len(data)}
     if editorial and (destination / 'daily-status.json').is_file():
@@ -184,6 +209,8 @@ def build(root: Path, destination: Path, commit: str, expected_version='3.6') ->
                 raise ValueError('Cannot publish empty free catalog')
     (destination / '.nojekyll').write_text('', encoding='utf-8')
     manifest = {'version': version, 'commit': commit, 'files': files}
+    if version_brand_assets:
+        manifest['brand_asset_urls'] = {name: brand_script_url(name, sha) for name, sha in brand_hashes.items()}
     (destination / 'deployment.json').write_text(json.dumps(manifest, sort_keys=True, indent=2) + '\n', encoding='utf-8')
     return manifest
 
@@ -219,6 +246,11 @@ def verify(url: str, destination: Path, attempts=6, delay=10, fetch=fetch_bytes)
             for name in sorted(targets):
                 if digest(fetch(urljoin(base, name) + suffix)) != expected['files'][name]['sha256']:
                     raise ValueError(f'The live {name} does not match this deployment')
+            # Check the exact URLs requested by deployed HTML, not just a fresh verification cache-key.
+            for name, asset_url in sorted(expected.get('brand_asset_urls', {}).items()):
+                sha256 = expected['files'][name]['sha256']
+                if asset_url != brand_script_url(name, sha256) or digest(fetch(urljoin(base, asset_url))) != sha256:
+                    raise ValueError(f'The actual versioned brand asset {name} is stale')
             return {'status': 'verified', 'version': expected['version'], 'commit': expected['commit'],
                     'verified_files': sorted(targets)}
         except Exception as error:
@@ -243,7 +275,7 @@ def main():
     verify_parser.add_argument('--delay', type=int, default=10)
     args = parser.parse_args()
     if args.command == 'build':
-        result = build(ROOT, args.output, args.commit, args.version)
+        result = build(ROOT, args.output, args.commit, args.version, version_brand_assets=True)
         print(json.dumps({'version': result['version'], 'commit': result['commit'], 'public_files': len(result['files'])}))
     else:
         if not 1 <= args.attempts <= 10 or not 0 <= args.delay <= 30:

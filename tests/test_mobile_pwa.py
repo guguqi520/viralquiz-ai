@@ -2,6 +2,8 @@
 import json
 from pathlib import Path
 import struct
+import tempfile
+from urllib.parse import urlsplit
 import subprocess
 import unittest
 
@@ -52,6 +54,46 @@ class MobileInstallTests(unittest.TestCase):
         result=subprocess.run(["node","--check",str(ROOT/"service-worker.js")],
                               capture_output=True,text=True)
         self.assertEqual(result.returncode,0,result.stderr)
+
+    def test_deployed_brand_scripts_use_content_hash_and_verify_exact_url(self):
+        import build_site
+        from html.parser import HTMLParser
+        with tempfile.TemporaryDirectory() as directory:
+            dest=Path(directory)/'site'
+            manifest=build_site.build(ROOT,dest,'a'*40,version_brand_assets=True)
+            checked=0
+            class LocalScripts(HTMLParser):
+                def handle_starttag(self, tag, attrs):
+                    nonlocal checked
+                    raw=dict(attrs).get('src','')
+                    url=urlsplit(raw)
+                    name=url.path.removeprefix('./')
+                    if tag=='script' and not url.netloc and build_site.BRAND_SCRIPT.fullmatch(name):
+                        expected=build_site.brand_script_url(name, manifest['files'][name]['sha256'])
+                        self.assert_equal_url(raw,expected)
+                        checked+=1
+                @staticmethod
+                def assert_equal_url(actual, expected):
+                    assert actual.removeprefix('./')==expected, (actual, expected)
+            for path in dest.glob('*.html'):
+                LocalScripts().feed(path.read_text(encoding='utf-8'))
+            self.assertGreater(checked,30)
+            exact_urls=set()
+            def fetch(request_url):
+                url=urlsplit(request_url)
+                name=url.path.lstrip('/')
+                if url.query.startswith('v=vq-'):
+                    exact_urls.add(name)
+                return (dest/name).read_bytes()
+            result=build_site.verify('https://example.invalid',dest,attempts=1,fetch=fetch)
+            self.assertEqual(result['status'],'verified')
+            self.assertIn('i18n.js',exact_urls)
+            def stale(request_url):
+                if 'i18n.js?v=vq-' in request_url:
+                    return b'cached old name'
+                return fetch(request_url)
+            with self.assertRaises(RuntimeError):
+                build_site.verify('https://example.invalid',dest,attempts=1,fetch=stale)
 
     def test_pwa_is_part_of_real_public_build(self):
         import build_site
