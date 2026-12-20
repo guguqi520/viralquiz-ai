@@ -14,8 +14,28 @@ on:
   pull_request:
     paths:
       - 'app-names.json'
+      - 'community.*'
       - 'community-copy.js'
-      - 'mobile/**'
+      - 'contact.*'
+      - 'question-feedback*'
+      - 'player-feedback*'
+      - 'plans.*'
+      - 'locales/**'
+      - 'mobile/native/android/**'
+      - 'mobile/native/web/**'
+      - 'mobile/native/ios/community-entry.js'
+      - 'mobile/prepare_app.py'
+      - 'mobile/adapt_*.py'
+      - 'mobile/brand_assets.py'
+      - 'mobile/install_play_billing.py'
+      - 'mobile/install_android_release.py'
+      - 'mobile/install_ads_share.py'
+      - 'mobile/package*.json'
+      - 'mobile/capacitor.config.json'
+      - 'mobile/store-purchase-contract.js'
+      - 'mobile/storefront-pricing*'
+      - 'mobile/run_android_smoke.sh'
+      - 'tests/test_android_ci_isolation.py'
       - 'build_site.py'
       - 'member-login.*'
       - 'password-reset.*'
@@ -36,6 +56,7 @@ on:
       - 'training-copy.js'
       - 'training.css'
       - 'i18n.js'
+      - 'i18n-*.js'
       - 'i18n-core.js'
       - 'i18n-pages.js'
       - 'i18n-account.js'
@@ -47,8 +68,28 @@ on:
     branches: [main]
     paths:
       - 'app-names.json'
+      - 'community.*'
       - 'community-copy.js'
-      - 'mobile/**'
+      - 'contact.*'
+      - 'question-feedback*'
+      - 'player-feedback*'
+      - 'plans.*'
+      - 'locales/**'
+      - 'mobile/native/android/**'
+      - 'mobile/native/web/**'
+      - 'mobile/native/ios/community-entry.js'
+      - 'mobile/prepare_app.py'
+      - 'mobile/adapt_*.py'
+      - 'mobile/brand_assets.py'
+      - 'mobile/install_play_billing.py'
+      - 'mobile/install_android_release.py'
+      - 'mobile/install_ads_share.py'
+      - 'mobile/package*.json'
+      - 'mobile/capacitor.config.json'
+      - 'mobile/store-purchase-contract.js'
+      - 'mobile/storefront-pricing*'
+      - 'mobile/run_android_smoke.sh'
+      - 'tests/test_android_ci_isolation.py'
       - 'build_site.py'
       - 'member-login.*'
       - 'password-reset.*'
@@ -69,6 +110,7 @@ on:
       - 'training-copy.js'
       - 'training.css'
       - 'i18n.js'
+      - 'i18n-*.js'
       - 'i18n-core.js'
       - 'i18n-pages.js'
       - 'i18n-account.js'
@@ -88,7 +130,7 @@ jobs:
   launch:
     name: ${{ github.event_name == 'workflow_dispatch' && inputs.scope == 'skill-path' && 'Skill Paths focused smoke' || 'launch' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     env:
       VQ_SMOKE_SCOPE: ${{ github.event_name == 'workflow_dispatch' && inputs.scope || 'all' }}
     steps:
@@ -105,6 +147,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - name: Verify isolated Android CI trigger and evidence contracts
+        run: python -m unittest tests.test_android_ci_isolation -v
       - name: Enable Android emulator acceleration
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=/"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

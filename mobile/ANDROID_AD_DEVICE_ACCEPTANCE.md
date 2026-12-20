@@ -13,8 +13,7 @@ builds the separate Android instrumentation APK. That test code is copied to
 `src/androidTest`, excluded from non-test advertising builds, and never bundled
 as application code or exposed as a JavaScript bridge.
 
-After the existing signature/manifest/DEX checks and two visible-home cold starts,
-the same disposable API 37 emulator runs `ViralQuizAdsSdkTest`. The runner compares
+Ordinary PR runs stop after signature/manifest/DEX checks and two visible-home cold starts. Only an explicit manual main run with `sdk_display=true` continues on the same disposable API 37 emulator to `ViralQuizAdsSdkTest`. The runner compares
 the installed base APK hash with the verified artifact, checks the instrumentation
 target and matching debug signing certificate, and refuses a different package.
 No Gradle rebuild occurs between installation and these checks.

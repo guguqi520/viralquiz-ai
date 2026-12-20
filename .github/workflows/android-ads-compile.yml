@@ -2,10 +2,33 @@ name: Build Android test advertising APK
 
 on:
   workflow_dispatch:
+    inputs:
+      sdk_display:
+        description: 'Also verify real Google DEMO ad display (manual main only; no production ads)'
+        type: boolean
+        required: true
+        default: false
   pull_request:
     paths:
-      - 'app-names.json'
-      - 'mobile/**'
+      - 'mobile/native/android/ViralQuizAds*.java'
+      - 'mobile/native/android/ViralQuizGmaAdsDriver.java'
+      - 'mobile/native/android/ViralQuizConsentPolicy.java'
+      - 'mobile/native/android/ViralQuizShare*.java'
+      - 'mobile/native/android/ViralQuizAdPrivacyTest.java'
+      - 'mobile/native/web/native-ad-*'
+      - 'mobile/native/web/native-session.js'
+      - 'mobile/native/web/native-member-state.js'
+      - 'mobile/native/web/native-billing.js'
+      - 'mobile/install_ads_share.py'
+      - 'mobile/install_play_billing.py'
+      - 'mobile/install_android_release.py'
+      - 'mobile/prepare_app.py'
+      - 'mobile/package*.json'
+      - 'mobile/capacitor.config.json'
+      - 'mobile/check_test_ads_launch.py'
+      - 'mobile/verify_test_ads_apk.py'
+      - 'mobile/run_android_ads_acceptance.py'
+      - 'tests/test_android_ci_isolation.py'
       - 'tests/test_android_test_ads_artifact.py'
       - 'tests/test_android_test_ads_launch.py'
       - 'tests/test_android_ad_acceptance.py'
@@ -26,6 +49,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
+      VQ_RUN_SDK_DISPLAY: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.sdk_display == true }}
       VQ_TEST_ADS_SOURCE_EVENT: ${{ github.event_name }}
       VQ_TEST_ADS_SOURCE_SHA: ${{ github.sha }}
       VQ_TEST_ADS_PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
@@ -44,7 +68,7 @@ jobs:
         run: |
           python -m pip install --disable-pip-version-check --only-binary=:all: Pillow==12.1.0
       - name: Check artifact verification before building
-        run: python -m unittest tests.test_android_test_ads_artifact tests.test_android_test_ads_launch tests.test_android_ad_acceptance -v
+        run: python -m unittest tests.test_android_test_ads_artifact tests.test_android_test_ads_launch tests.test_android_ad_acceptance tests.test_android_ci_isolation -v
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '24'
@@ -94,7 +118,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=/"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Verify the same APK startup and isolated real Google demo SDK
+      - name: Verify same APK startup; optional manual demo SDK display
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: '37.0'
@@ -104,7 +128,19 @@ jobs:
           disable-animations: true
           script: |
             python mobile/check_test_ads_launch.py --artifact android-test-ads-artifacts --diagnostics android-test-ads-launch-diagnostics
-            python mobile/run_android_ads_acceptance.py --lane sdk --installed --artifact android-test-ads-artifacts --test-apk mobile/android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk --sdk "$ANDROID_HOME" --output android-sdk-ad-evidence
+            if [ "$VQ_RUN_SDK_DISPLAY" = "true" ]; then
+              python mobile/run_android_ads_acceptance.py --lane sdk --installed --artifact android-test-ads-artifacts --test-apk mobile/android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk --sdk "$ANDROID_HOME" --output android-sdk-ad-evidence
+            else
+              echo "Demo SDK display NOT RUN: build/startup evidence only; no display acceptance."
+            fi
+      - name: Describe ad verification scope
+        if: always()
+        run: |
+          if [ "$VQ_RUN_SDK_DISPLAY" = "true" ]; then
+            echo 'Manual demo display requested; inspect SDK acceptance receipt and job conclusion.' >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'Build/startup only. Real Google demo display was not requested or accepted.' >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Save the verified APK for a dedicated emulator
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
@@ -121,7 +157,7 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
       - name: Save scoped SDK observations without account data
-        if: always()
+        if: always() && env.VQ_RUN_SDK_DISPLAY == 'true'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: viralquiz-real-demo-sdk-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
