@@ -83,10 +83,10 @@ test('prepared configuration remains false; every strict release/unit gate rejec
   assert.equal(productionConfig.adsense[key],false);
   for(const value of [false,'true',1,null]){const c=config();c.adsense[key]=value;assert.equal(enabled(c),false);}
  }
- for(const mutation of [{slot_id:3140285063},{slot_id:'3140285064'},{placement:'result'},{full_width_responsive:1},{format:'autorelaxed'},{name:'other'},{extra:true}]){
+ for(const mutation of [{slot_id:5447604386},{slot_id:'3140285064'},{placement:'result'},{full_width_responsive:1},{format:'autorelaxed'},{name:'other'},{extra:true}]){
   const c=config();Object.assign(c.adsense.ad_unit,mutation);assert.equal(enabled(c),false);
  }
- const wrong=config();wrong.adsense.publisher_id='pub-5375565155568595';assert.equal(enabled(wrong),false);assert.equal(enabled(config()),true);
+ const wrong=config();wrong.adsense.publisher_id='pub-5562307363801558';assert.equal(enabled(wrong),false);assert.equal(enabled(config()),true);
 });
 test('closed preparation makes zero account, entitlement or ad requests and leaves referrer untouched',async()=>{
  const f=fixture();await f.bootstrap(productionConfig);assert.equal(f.root.ensureCalls,0);assert.equal(f.network.length,0);
@@ -115,11 +115,11 @@ test('only fresh production-free responses pass; no truthy booleans or contradic
 test('free verification precedes paused NPA bootstrap; actual consent precedes exactly one manual push',async()=>{
  const f=fixture();const tag=await f.bootstrap();assert.equal(f.network.length,1);assert.equal(f.root.adsbygoogle.pauseAdRequests,1);
  assert.equal(f.root.adsbygoogle.requestNonPersonalizedAds,1);assert.equal(f.root.adsbygoogle.length,0);assert.equal(f.meta.getAttribute('content'),'strict-origin');
- assert.equal(tag.crossOrigin,'anonymous');assert.equal(tag.referrerPolicy,'strict-origin');assert.match(tag.src,/client=ca-pub-5562307363801558$/);
+ assert.equal(tag.crossOrigin,'anonymous');assert.equal(tag.referrerPolicy,'strict-origin');assert.match(tag.src,/client=ca-pub-5375565155568595$/);
  tag.onload();f.fireFC('CONSENT_API_READY');await settle();assert.equal(f.root.adsbygoogle.length,0);
  f.fireFC('INITIAL_US_STATES_OPT_OUT_DATA_READY');await settle();assert.equal(f.network.length,2);assert.equal(f.root.tcfVersion,2);
  assert.equal(f.root.adsbygoogle.length,1);assert.equal(f.root.adsbygoogle.pauseAdRequests,0);
- const ins=f.host.querySelector('ins.adsbygoogle');assert.equal(ins.getAttribute('data-ad-slot'),'3140285063');assert.equal(ins.style.display,'block');
+ const ins=f.host.querySelector('ins.adsbygoogle');assert.equal(ins.getAttribute('data-ad-slot'),'5447604386');assert.equal(ins.style.display,'block');
  for(const request of f.network){assert.deepEqual(JSON.parse(request.options.body),{action:'ad_entitlement'});assert.equal(request.options.cache,'no-store');assert.equal(request.options.credentials,'omit');assert.equal(request.options.referrerPolicy,'no-referrer');assert.equal(request.options.headers.Authorization,'Bearer test.token.a');}
  f.api.sync(config(),f.context);f.fireFC('INITIAL_US_STATES_OPT_OUT_DATA_READY');await settle();assert.equal(f.root.adsbygoogle.length,1);assert.equal(f.network.length,2);
 });

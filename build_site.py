@@ -25,6 +25,7 @@ PUBLIC_TEXT.add('password-reset.html')
 PUBLIC_TEXT.add('community.html')
 PUBLIC_TEXT.add('daily-journey.html')
 PUBLIC_TEXT.add('app-ads.txt')
+PUBLIC_TEXT.add('puzzle-guide.html')
 REMOVED_ADULT_MEDIA = {'consent.mp4', 'stress.mp4', 'consent-en.vtt', 'consent-zh.vtt',
                        'stress-en.vtt', 'stress-zh.vtt'}
 RETIRED_VIDEO_ASSETS = {"voice.js", "orbit.mp4", "orbit-en.vtt", "orbit-zh.vtt", "ai-orbit.mp3"}
@@ -57,7 +58,7 @@ VERIFY_FILES.update({'cover-studio.css','brand-studio.css','play-progress.js','p
 VERIFY_FILES.update({'daily-journey.html', 'daily-habit-api.js', 'daily-habit-ui.js', 'daily-habit-copy.js', 'daily-habit-entry.js', 'daily-habit.css', 'free-exhaustion-copy.js', 'free-question-history.js'})
 VERIFY_FILES.update({'question-feedback.js', 'question-feedback-copy.js', 'question-feedback.css', 'contact.js', 'contact.css'})
 VERIFY_FILES.update({'social-auth.js', 'social-auth-ui.js', 'social-auth-copy.js', 'social-auth.css'})
-VERIFY_FILES.update({'web-advertising.js', 'web-ads-privacy.js', 'app-ads.txt', 'pwa-install.js'})
+VERIFY_FILES.update({'puzzle-guide.html', 'web-advertising.js', 'web-ads-privacy.js', 'app-ads.txt', 'pwa-install.js'})
 
 
 def digest(data: bytes) -> str:

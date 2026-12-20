@@ -17,7 +17,7 @@
  const ORIGIN='https://playviralquiz.com';
  const ENDPOINT='https://trfnodkchvztuomvvtkm.supabase.co/functions/v1/google-play-billing';
  const PUB='sb_publishable_y7LQ7UOlEN2Iwi_PD_7stg_julwZr0i';
- const CLIENT='ca-pub-5562307363801558',SLOT='3140285063',SESSION='viralquiz_auth_tab_session';
+ const CLIENT='ca-pub-5375565155568595',SLOT='5447604386',SESSION='viralquiz_auth_tab_session';
  const PURPOSES=[1,2,3,4,7,9,10],FLEXIBLE=new Set([2,7,9,10]);
  const COPY={
   en:['Advertisement','Privacy','Privacy and cookie settings'],
@@ -35,7 +35,7 @@
  function enabled(config){
   const a=config?.adsense,u=a?.ad_unit;
   return config?.schema_version===1&&a?.enabled===true&&a.site_approved===true&&a.cmp_ready===true&&
-   a.publisher_id==='pub-5562307363801558'&&object(u)&&
+   a.publisher_id==='pub-5375565155568595'&&object(u)&&
    Object.keys(u).sort().join()===['format','full_width_responsive','name','placement','slot_id'].sort().join()&&
    u.name==='VQ_Web_Home_Bottom_v1'&&u.slot_id===SLOT&&u.placement==='home_bottom'&&
    u.format==='auto'&&u.full_width_responsive===true;

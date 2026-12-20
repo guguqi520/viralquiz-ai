@@ -4,7 +4,7 @@ from urllib.robotparser import RobotFileParser
 from urllib.parse import urljoin
 
 HOST = "playviralquiz.com"
-SELLERS = {"/ads.txt": "5562307363801558", "/app-ads.txt": "5375565155568595"}
+SELLERS = {"/ads.txt": "5375565155568595", "/app-ads.txt": "5375565155568595"}
 LIMIT = 16384
 
 

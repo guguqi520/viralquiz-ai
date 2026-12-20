@@ -11,8 +11,8 @@ import re
 
 ROOT=Path(__file__).resolve().parent
 RECORD=re.compile(r"^google\.com,\s*(pub-[0-9]{16}),\s*DIRECT,\s*f08c47fec0942fa0$",re.I)
-PUBLISHER="pub-5562307363801558"
-AD_UNIT={"name":"VQ_Web_Home_Bottom_v1","slot_id":"3140285063",
+PUBLISHER="pub-5375565155568595"
+AD_UNIT={"name":"VQ_Web_Home_Bottom_v1","slot_id":"5447604386",
          "placement":"home_bottom","format":"auto","full_width_responsive":True}
 AD_LOADER=re.compile(r"adsbygoogle\.js|pagead2\.googlesyndication\.com",re.I)
 CMP_SOURCE=re.compile(r"fundingchoicesmessages\.google\.com|fundingchoices\.google\.com|\bgooglefc\b|\b__tcfapi\b",re.I)
