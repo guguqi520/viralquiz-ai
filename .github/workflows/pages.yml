@@ -265,5 +265,7 @@ jobs:
         env:
           SITE_URL: ${{ steps.deployment.outputs.page_url }}
         run: python build_site.py verify --url "$SITE_URL" --output _site --attempts 6 --delay 10
+      - name: Verify deployed clean seller URLs without requesting ads
+        run: python3 tools/check_ad_seller_files.py
 
 # Public releases must contain general-audience puzzles only.

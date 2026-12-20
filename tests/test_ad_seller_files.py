@@ -26,7 +26,7 @@ class SellerFiles(unittest.TestCase):
                 check("http", "/ads.txt", redirect)
 
     def test_wrong_seller_errors_html_and_bot_blocks(self):
-        for response in (local("https", "/app-ads.txt"), (200, TEXT, b"html"),
+        for response in ((200, TEXT, b"google.com, pub-5562307363801558, DIRECT, f08c47fec0942fa0"), (200, TEXT, b"html"),
                          (404, TEXT, b""), (200, {"Content-Type": "text/html"}, b"")):
             with self.assertRaises(ValueError):
                 check("https", "/ads.txt", lambda *_: response)

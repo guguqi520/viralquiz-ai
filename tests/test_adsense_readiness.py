@@ -70,7 +70,7 @@ class AdsenseReadinessTests(unittest.TestCase):
             c["adsense"]["publisher_id"]="pub-0000000000000000"
             (root/"monetization-config.json").write_text(json.dumps(c))
             self.assertIn("publisher_id_mismatch_or_unverified_ads_txt",audit(root)["blockers"])
-            c["adsense"]["publisher_id"]="pub-5562307363801558"
+            c["adsense"]["publisher_id"]="pub-5375565155568595"
             c["adsense"]["enabled"]=True
             c["adsense"]["site_approved"]=True
             c["adsense"]["cmp_ready"]=True
@@ -84,7 +84,7 @@ class AdsenseReadinessTests(unittest.TestCase):
             self.assertIn("publisher_id_mismatch_or_unverified_ads_txt",audit(root)["blockers"])
 
     def test_prepared_unit_rejects_unknown_slot_placement_or_responsiveness(self):
-        mutations=({"slot_id":"3140285064"},{"slot_id":3140285063},
+        mutations=({"slot_id":"3140285064"},{"slot_id":5447604386},
                    {"placement":"during_game"},{"format":"autorelaxed"},
                    {"full_width_responsive":False},{"full_width_responsive":1},
                    {"name":"unreviewed_unit"})
@@ -150,8 +150,8 @@ class AdsenseReadinessTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);self.fixture(root)
             original=(root/"index.html").read_text()
-            for html in (original.replace("ca-pub-5562307363801558","ca-pub-5375565155568595"),
-                         original+'<meta content="ca-pub-5562307363801558" name="google-adsense-account">'):
+            for html in (original.replace("ca-pub-5375565155568595","ca-pub-5562307363801558"),
+                         original+'<meta content="ca-pub-5375565155568595" name="google-adsense-account">'):
                 with self.subTest(duplicate="</html><meta" in html):
                     (root/"index.html").write_text(html)
                     self.assertIn("homepage_publisher_meta_mismatch",audit(root)["blockers"])

@@ -62,8 +62,8 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - name: Check clean HTTP and HTTPS seller URLs and robots rules without requesting ads
-        run: python3 tools/check_ad_seller_files.py
+      - name: Check proposed seller records and clean URL redirect fixtures without requesting ads
+        run: python3 -m unittest tests.test_ad_seller_files
   guards:
     runs-on: ubuntu-latest
     timeout-minutes: 8

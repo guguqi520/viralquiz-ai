@@ -98,7 +98,7 @@ async function fixture(options={}){
   }
   if(url.origin==='https://pagead2.googlesyndication.com'&&url.pathname==='/pagead/js/adsbygoogle.js'){
    log.googleTags.push({method,destination});
-   assert.equal(url.searchParams.get('client'),'ca-pub-5562307363801558');
+   assert.equal(url.searchParams.get('client'),'ca-pub-5375565155568595');
    return route.fulfill({status:200,contentType:'text/javascript',body:localGoogleBoundary(options)});
   }
   if(url.origin!==ORIGIN){log.blocked.push({method,destination});return route.abort();}
@@ -178,7 +178,7 @@ async function checkPrivacyPage(){
   checkpoint='eligible free account layout '+width;f=await fixture({width});await waitPush(f);
   await f.page.waitForSelector('.vq-web-ad.is-filled');
   const state=await f.page.evaluate(()=>({pushes:window.__offlineWebAds.pushes,rect:(()=>{const el=document.querySelector('.vq-web-ad'),r=el.getBoundingClientRect();return {left:r.left,right:r.right,scroll:el.scrollWidth,width:el.clientWidth};})()}));
-  assert.deepEqual(state.pushes,[{pause:0,npa:1,topGap:160,bottomGap:160,labelVisible:true,slot:'3140285063'}]);
+  assert.deepEqual(state.pushes,[{pause:0,npa:1,topGap:160,bottomGap:160,labelVisible:true,slot:'5447604386'}]);
   assert(state.rect.left>=0&&state.rect.right<=width+1&&state.rect.scroll<=state.rect.width+1,'responsive ad must fit: '+JSON.stringify(state));
   assert.equal(f.log.entitlements.length,2);assert.equal(f.log.googleTags.length,1);
   await f.page.evaluate(()=>moneyAdMount());assert.equal(await f.page.evaluate(()=>window.__offlineWebAds.pushes.length),1);
