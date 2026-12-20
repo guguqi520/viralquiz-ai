@@ -325,9 +325,200 @@ function build(locale){
  }
  for(const card of FACT_CARDS){const row=card.locales[locale];bank.push(create(locale,"science",card.id,0,row[0],row[1],row[1][0],row[2],{kind:"fact",fact:card.id}));}
  for(const card of WORD_CARDS){const row=card.locales[locale];const answer=row.options[0];const values={word:row.word,group:row.group,a:row.count,answer,spelled:Array.from(answer).join(" · ")};bank.push(create(locale,"words",card.id,0,text(locale,card.type,values),row.options,answer,text(locale,card.type+"E",values),{kind:card.type,answer,count:row.count}));}
+ const twistRows=TWIST_CARDS[locale];
+ if(!twistRows||twistRows.length!==TWIST_ANSWERS.length)throw Error("Incomplete localized twist batch");
+ for(const [index,[prompt,options,explanation]] of twistRows.entries()){
+  const answer=options[TWIST_ANSWERS[index]];
+  bank.push(create(locale,"logic","twist-growth-"+(index+1),0,prompt,options,answer,explanation,{kind:"curatedTwist",index,answer}));
+ }
  if(new Set(bank.map(q=>q[0])).size!==bank.length)throw Error("Duplicate localized prompt");
  return bank;
 }
+// Curated short lateral-reasoning batch: ten individually authored locale versions.
+ // Append only: existing stable canonical IDs and catalog order stay intact.
+const TWIST_ANSWERS = [0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 3, 2, 1, 3, 0, 2];
+const TWIST_CARDS = {
+  "en": [
+    ["A sign has six arrows: ↑ ↑ → ↑ ↑ →. Repeat the same three-arrow pattern. Which arrow comes next?",["↑","→","↓","←"],"The repeating block is ↑ ↑ →. The next block starts with ↑."],
+    ["A row of cards shows ★1, ●2, ★3, ●4, ★5. Keep cards that have a star AND an even number. How many remain?",["3","0","2","1"],"The star cards have odd numbers 1, 3 and 5; none satisfies both rules."],
+    ["You face east. A mirror reverses the left-to-right order of the letters in TOP. Which letter is at the right end of that order?",["P","O","T","None"],"Reversing left-to-right order gives P, O, T; facing east does not affect the order."],
+    ["A museum label says 'Do not count the red circles.' The display has 4 red circles, 2 blue circles and 3 red squares. How many shapes should you count?",["2","3","4","5"],"Exclude only red circles. The two blue circles and three red squares remain, making five."],
+    ["Four tiles form a square: top row A B, bottom row C D. Rotate the whole square 90 degrees clockwise. Which tile is now at top right?",["A","B","C","D"],"The rotated top row is C A and the bottom row is D B, so A is at top right."],
+    ["A 3-by-3 picture has filled cells at the four corners and the center. How many filled cells share an edge with the center?",["4","0","1","2"],"The corner cells touch the center only diagonally, never along an edge."],
+    ["Four friends choose different drinks: tea, cocoa, juice and water. Remy chooses cocoa. Imani chooses neither tea nor water. Noor chooses water. What does Imani choose?",["Tea","Cocoa","Juice","Water"],"Cocoa belongs to Remy, and Imani excludes tea and water, leaving juice."],
+    ["A robot is on the left-middle cell of a 3-by-3 grid and must reach the right-middle cell. The center is blocked. It can move only up, down, left or right. What is the shortest route in moves?",["2","3","5","4"],"Going around the center via the top or bottom row takes four moves; the direct two-move route is blocked."],
+    ["Which pair belongs together by the rule 'a pair of opposite directions'?",["Northwest and southeast","North and east","Southwest and northwest","East and northeast"],"Northwest and southeast differ by 180 degrees; the other pairs do not."],
+    ["Four cards show 2, 5, 8, 11. Pick exactly two cards whose sum is 13 and whose difference is 3. Which pair works?",["2 and 11","5 and 8","2 and 8","5 and 11"],"Both 2+11 and 5+8 sum to 13, but only 5 and 8 differ by 3."],
+    ["An exhibition badge is hidden in exactly one of drawers A, B and C. Exactly two notes are true: A says 'Badge in B'; B says 'Badge not in C'; C says 'Badge in C'. Where is the badge?",["Drawer C","Drawer A","Cannot tell","Drawer B"],"If the badge is in B, A and B are true; if it is in A or C, only one note is true. So it is in B."],
+    ["Three display lights A, B and C start off. Button X toggles A and B; Y toggles B and C. Press X, Y, X. Which lights are now on?",["A and B","A and C","B and C","All three"],"The two X presses cancel. One Y press leaves B and C on."],
+    ["A 4-by-4 paper grid is folded left half onto right, then top half onto bottom, without rotation. A hole is punched through all layers in the lower-right corner cell. Unfold it. Which cells have holes?",["Only the center four","All four corners","The whole bottom row","Two diagonal corners"],"The folds reflect the bottom-right corner across the horizontal and vertical middle lines, creating a hole in every corner."],
+    ["Five parcels—blue, orange, silver, green and purple—are placed left to right. Orange is in the middle. Silver is immediately left of orange. Green is at the right end. Purple is not at either end. Which parcel is left of silver?",["Purple","Orange","Green","Blue"],"The positions are blue, silver, orange, purple, green: purple must be fourth and blue fills the first position."],
+    ["A 3-by-3 mosaic has exactly one filled cell per row and per column. The top row's filled cell is in the middle. The bottom row's filled cell is not on the right. Where is the middle row's filled cell?",["Right","Left","Middle","Cannot tell"],"The middle column is taken by the top row; the bottom row must use the left column, leaving the right column for the middle row."],
+    ["A code has three distinct digits from 1, 2, 3, 4. The first digit is twice the last digit; the middle digit is one greater than the last digit. Which code fits?",["231","321","432","421"],"If the last digit is 1, the first and middle would both be 2, violating distinctness. With last digit 2, the code is 432."]
+  ],
+  "zh-CN": [
+    ["路牌上有六个箭头：↑ ↑ → ↑ ↑ →。按相同的三个箭头循环，下一个是什么？",["↑","→","↓","←"],"每组三个箭头都是↑ ↑ →，下一组从↑开始。"],
+    ["卡片依次为★1、●2、★3、●4、★5。只保留同时有星星且数字为偶数的卡片。还剩几张？",["3","0","2","1"],"所有带星星的卡片都是奇数1、3、5，没有卡片同时满足两个条件。"],
+    ["你面朝东。一面镜子将TOP的字母排列顺序左右反转。反转后最右端是哪一个字母？",["P","O","T","没有字母"],"左右翻转后顺序为P、O、T；朝向不影响字母顺序。"],
+    ["展品标牌写着“不要数红色圆形”。画面上有4个红圆、2个蓝圆、3个红方块。应数几个图形？",["2","3","4","5"],"只排除红色圆形，2个蓝圆和3个红方块都要数，共5个。"],
+    ["四块方格组成正方形：上排A B，下排C D。整体顺时针旋转90度后，右上角是哪块？",["A","B","C","D"],"旋转后上排是C A，下排是D B，所以右上角是A。"],
+    ["一幅3×3方格图只有四个角与中心格涂色。与中心格共用一条边的涂色格有几个？",["4","0","1","2"],"四个角只与中心格斜向相邻，没有任何一格与中心格共边。"],
+    ["四位朋友各选一种不同饮品：茶、可可、果汁、水。雷米选可可，伊玛妮不选茶也不选水，努尔选水。伊玛妮选什么？",["茶","可可","果汁","水"],"可可已由雷米选走，伊玛妮排除茶和水，所以只剩果汁。"],
+    ["机器人在3×3方格的左中格，要到右中格，但中心格不可通行。只能上下左右移动。最少走几步？",["2","3","5","4"],"绕上排或下排都需要4步；直接横向走2步的路线被中心格阻断。"],
+    ["按照“两个方向完全相反”的规则，哪一组词属于同一组？",["西北与东南","北与东","西南与西北","东与东北"],"西北与东南相差180度，其他组合并不是完全相反的方向。"],
+    ["四张卡分别写着2、5、8、11。恰好选两张，使两数之和为13、相差3。选哪两张？",["2和11","5和8","2和8","5和11"],"2+11与5+8都等于13，但只有5与8相差3。"],
+    ["展览徽章只藏在A、B、C三个抽屉之一。三张纸条恰好两句为真：A说“徽章在B”，B说“不在C”，C说“在C”。徽章在哪？",["C抽屉","A抽屉","无法确定","B抽屉"],"徽章在B时，A、B两句话为真；若在A或C，均只有一句为真。因此在B。"],
+    ["展台灯A、B、C起初全灭。按钮X切换A和B，Y切换B和C。依次按X、Y、X，现在哪些灯亮？",["A和B","A和C","B和C","全部"],"两次X的效果互相抵消，只剩一次Y的效果，B和C亮着。"],
+    ["一张4×4方格纸左半向右折，再上半向下折，不旋转。在右下角格贯穿所有层打孔。展开后哪些格有孔？",["中间四格","四个角格","最下排四格","对角两个角格"],"右下角经过水平与竖直中线的两次镜像，四个角都会有孔。"],
+    ["蓝、橙、银、绿、紫五个包裹从左到右摆放。橙色居中，银色紧挨橙色左侧，绿色在最右端，紫色不在两端。银色左边是什么颜色？",["紫色","橙色","绿色","蓝色"],"从左至右为蓝、银、橙、紫、绿。紫色只能在第四位，蓝色填第一位。"],
+    ["3×3马赛克每行每列恰有一个涂色格。第一行涂色格在中间，第三行涂色格不在右边。第二行的涂色格在哪里？",["右边","左边","中间","无法确定"],"第一行占中列，第三行不能在中列或右列，只能在左列，所以第二行在右列。"],
+    ["密码由1、2、3、4中的三个互不相同数字组成。首位是末位的两倍，中间位比末位大1。哪个密码符合？",["231","321","432","421"],"末位若为1，则首位和中间位都是2，不符合互异条件；末位为2时得到432。"]
+  ],
+  "es": [
+    ["Un cartel muestra seis flechas: ↑ ↑ → ↑ ↑ →. Repite el mismo patrón de tres flechas. ¿Cuál sigue?",["↑","→","↓","←"],"El bloque se repite como ↑ ↑ →. El siguiente empieza con ↑."],
+    ["Hay cinco tarjetas: ★1, ●2, ★3, ●4, ★5. Conserva solo las que tienen una estrella Y un número par. ¿Cuántas quedan?",["3","0","2","1"],"Las estrellas llevan 1, 3 y 5, todos impares. No queda ninguna."],
+    ["Miras hacia el este. Un espejo invierte el orden de las letras de TOP de izquierda a derecha. ¿Qué letra queda más a la derecha?",["P","O","T","Ninguna"],"El orden invertido es P, O, T. Tu orientación no cambia ese orden."],
+    ["Una etiqueta dice «No cuentes los círculos rojos». Hay 4 círculos rojos, 2 azules y 3 cuadrados rojos. ¿Cuántas figuras debes contar?",["2","3","4","5"],"Solo se excluyen los círculos rojos: 2 + 3 = 5."],
+    ["Cuatro fichas forman un cuadrado: arriba A B, abajo C D. Gíralo entero 90 grados en sentido horario. ¿Qué ficha queda arriba a la derecha?",["A","B","C","D"],"Las filas pasan a ser C A y D B, así que A queda arriba a la derecha."],
+    ["En una cuadrícula de 3 por 3 están rellenas solo las cuatro esquinas y el centro. ¿Cuántas casillas rellenas comparten un lado con la central?",["4","0","1","2"],"Las esquinas solo tocan el centro en diagonal, no por un lado."],
+    ["Cuatro amigos eligen bebidas distintas: té, cacao, zumo y agua. Remy elige cacao; Imani no elige té ni agua; Noor elige agua. ¿Qué elige Imani?",["Té","Cacao","Zumo","Agua"],"El cacao y el agua ya tienen dueño. Imani descarta el té; queda el zumo."],
+    ["Un robot va de la casilla central izquierda a la central derecha de una cuadrícula de 3 por 3. El centro está bloqueado. Solo puede moverse arriba, abajo, izquierda o derecha. ¿Mínimo de pasos?",["2","3","5","4"],"Rodear el centro por la fila superior o inferior requiere cuatro pasos."],
+    ["¿Qué pareja cumple la regla «dos direcciones opuestas»?",["Noroeste y sureste","Norte y este","Suroeste y noroeste","Este y noreste"],"Noroeste y sureste se separan 180 grados. Las otras parejas no."],
+    ["Cuatro tarjetas muestran 2, 5, 8 y 11. Elige exactamente dos cuya suma sea 13 y cuya diferencia sea 3. ¿Cuáles?",["2 y 11","5 y 8","2 y 8","5 y 11"],"2 + 11 y 5 + 8 suman 13, pero solo 5 y 8 difieren en 3."],
+    ["Una insignia está en exactamente uno de los cajones A, B y C. Exactamente dos notas son verdaderas: A dice «Está en B»; B, «No está en C»; C, «Está en C». ¿Dónde está?",["Cajón C","Cajón A","No se sabe","Cajón B"],"En B son verdaderas A y B; en A o C solo una nota es verdadera."],
+    ["Tres luces A, B y C empiezan apagadas. X cambia el estado de A y B; Y, el de B y C. Pulsa X, Y, X. ¿Qué luces quedan encendidas?",["A y B","A y C","B y C","Las tres"],"Las dos pulsaciones de X se anulan. Solo queda el efecto de Y: B y C."],
+    ["Dobla una cuadrícula de papel de 4 por 4 por la mitad izquierda hacia la derecha y después la mitad superior hacia abajo, sin girarla. Perfora todas las capas en la esquina inferior derecha. ¿Dónde quedan los agujeros al desdoblar?",["Solo las cuatro casillas centrales","Las cuatro esquinas","Toda la fila inferior","Dos esquinas diagonales"],"Los dos pliegues reflejan la esquina en los ejes horizontal y vertical: aparecen cuatro agujeros en las esquinas."],
+    ["Cinco paquetes están en fila: azul, naranja, plata, verde y morado. Naranja está en el centro; plata justo a su izquierda; verde al extremo derecho; morado no está en ningún extremo. ¿Cuál queda a la izquierda de plata?",["Morado","Naranja","Verde","Azul"],"El orden es azul, plata, naranja, morado, verde. Azul ocupa la primera posición."],
+    ["Una cuadrícula de 3 por 3 tiene una única casilla rellena en cada fila y columna. La de arriba está en el centro y la de abajo no está a la derecha. ¿Dónde está la de la fila central?",["Derecha","Izquierda","Centro","No se sabe"],"La fila superior ocupa el centro y la inferior la izquierda; la central debe ocupar la derecha."],
+    ["Un código usa tres cifras distintas de 1, 2, 3, 4. La primera es el doble de la última; la cifra central es una más que la última. ¿Cuál es el código?",["231","321","432","421"],"Si termina en 1, las dos primeras serían 2 y 2. Si termina en 2, resulta 432."]
+  ],
+  "pt-BR": [
+    ["Uma placa mostra seis setas: ↑ ↑ → ↑ ↑ →. Repita o mesmo padrão de três setas. Qual vem a seguir?",["↑","→","↓","←"],"O bloco é ↑ ↑ →. O próximo começa com ↑."],
+    ["Há cinco cartões: ★1, ●2, ★3, ●4, ★5. Mantenha apenas os que têm estrela E número par. Quantos sobram?",["3","0","2","1"],"Os cartões com estrela têm 1, 3 e 5, todos ímpares. Nenhum sobra."],
+    ["Você está de frente para o leste. Um espelho inverte a ordem das letras de TOP da esquerda para a direita. Qual letra fica à direita?",["P","O","T","Nenhuma"],"A ordem invertida é P, O, T. A sua orientação não altera isso."],
+    ["Uma placa diz «Não conte os círculos vermelhos». Há 4 círculos vermelhos, 2 azuis e 3 quadrados vermelhos. Quantas figuras contar?",["2","3","4","5"],"Exclua apenas os círculos vermelhos: 2 + 3 = 5."],
+    ["Quatro peças formam um quadrado: A B em cima, C D embaixo. Gire todo o quadrado 90 graus no sentido horário. Qual peça fica no canto superior direito?",["A","B","C","D"],"As linhas passam a ser C A e D B. A fica no canto superior direito."],
+    ["Em uma grade de 3 por 3, só os quatro cantos e o centro estão preenchidos. Quantas casas preenchidas compartilham um lado com a central?",["4","0","1","2"],"Os cantos tocam o centro apenas na diagonal, não por um lado."],
+    ["Quatro amigos escolhem bebidas diferentes: chá, cacau, suco e água. Remy escolhe cacau; Imani não escolhe chá nem água; Noor escolhe água. O que Imani escolhe?",["Chá","Cacau","Suco","Água"],"Cacau e água já foram escolhidos. Imani rejeita chá, então sobra suco."],
+    ["Um robô vai da casa central esquerda à central direita de uma grade de 3 por 3. O centro está bloqueado. Ele só anda para cima, para baixo, à esquerda ou à direita. Qual o mínimo de passos?",["2","3","5","4"],"Contornar o centro pela linha de cima ou de baixo leva quatro passos."],
+    ["Qual par obedece à regra «duas direções opostas»?",["Noroeste e sudeste","Norte e leste","Sudoeste e noroeste","Leste e nordeste"],"Noroeste e sudeste têm 180 graus de diferença. Os demais pares não."],
+    ["Quatro cartões mostram 2, 5, 8 e 11. Escolha exatamente dois cuja soma seja 13 e a diferença seja 3. Quais?",["2 e 11","5 e 8","2 e 8","5 e 11"],"2 + 11 e 5 + 8 somam 13, mas só 5 e 8 têm diferença 3."],
+    ["Um crachá está em exatamente uma das gavetas A, B e C. Exatamente duas notas são verdadeiras: A diz «Está em B»; B, «Não está em C»; C, «Está em C». Onde está?",["Gaveta C","Gaveta A","Não dá para saber","Gaveta B"],"Em B, A e B são verdadeiras; em A ou C, só uma nota é verdadeira."],
+    ["Três luzes A, B e C começam apagadas. X alterna A e B; Y alterna B e C. Pressione X, Y, X. Quais ficam acesas?",["A e B","A e C","B e C","As três"],"Os dois toques em X se anulam. Resta o efeito de Y: B e C acesas."],
+    ["Dobre uma grade de papel de 4 por 4 da metade esquerda para a direita, depois da metade de cima para baixo, sem girar. Fure todas as camadas no canto inferior direito. Ao abrir, onde estão os furos?",["Só as quatro casas centrais","Os quatro cantos","Toda a linha inferior","Dois cantos diagonais"],"As dobras espelham o canto nos dois eixos, deixando um furo em cada canto."],
+    ["Cinco pacotes estão em fila: azul, laranja, prata, verde e roxo. Laranja está no meio; prata logo à esquerda; verde no extremo direito; roxo não está nos extremos. O que fica à esquerda de prata?",["Roxo","Laranja","Verde","Azul"],"A ordem é azul, prata, laranja, roxo, verde. Azul ocupa o primeiro lugar."],
+    ["Uma grade de 3 por 3 tem uma casa preenchida em cada linha e coluna. A da linha superior está no centro e a da inferior não está à direita. Onde fica a casa da linha central?",["Direita","Esquerda","Centro","Não dá para saber"],"A linha superior ocupa o centro; a inferior, a esquerda. Resta a direita."],
+    ["Um código tem três algarismos distintos de 1, 2, 3, 4. O primeiro é o dobro do último; o do meio é um a mais que o último. Qual é o código?",["231","321","432","421"],"Se o último for 1, os primeiros seriam 2 e 2. Com o último igual a 2, o código é 432."]
+  ],
+  "de": [
+    ["Ein Schild zeigt sechs Pfeile: ↑ ↑ → ↑ ↑ →. Das gleiche Dreiermuster wird wiederholt. Welcher Pfeil folgt?",["↑","→","↓","←"],"Der Block lautet ↑ ↑ →. Der nächste beginnt mit ↑."],
+    ["Fünf Karten zeigen ★1, ●2, ★3, ●4, ★5. Behalte nur Karten mit Stern UND gerader Zahl. Wie viele bleiben?",["3","0","2","1"],"Die Sternkarten haben die ungeraden Zahlen 1, 3 und 5. Keine bleibt."],
+    ["Du blickst nach Osten. Ein Spiegel kehrt die Buchstabenfolge TOP von links nach rechts um. Welcher Buchstabe steht ganz rechts?",["P","O","T","Keiner"],"Die umgekehrte Reihenfolge ist P, O, T. Deine Blickrichtung ändert daran nichts."],
+    ["Ein Schild sagt: „Zähle die roten Kreise nicht.“ Zu sehen sind 4 rote Kreise, 2 blaue Kreise und 3 rote Quadrate. Wie viele Formen sollst du zählen?",["2","3","4","5"],"Nur die roten Kreise entfallen. 2 + 3 = 5."],
+    ["Vier Plättchen bilden ein Quadrat: oben A B, unten C D. Drehe das ganze Quadrat 90 Grad im Uhrzeigersinn. Welches Plättchen liegt oben rechts?",["A","B","C","D"],"Die neuen Reihen lauten C A und D B. A liegt oben rechts."],
+    ["In einem 3-mal-3-Raster sind nur die vier Ecken und die Mitte gefüllt. Wie viele gefüllte Felder teilen eine Kante mit dem mittleren Feld?",["4","0","1","2"],"Die Eckfelder berühren die Mitte nur diagonal, nicht an einer Kante."],
+    ["Vier Freunde wählen verschiedene Getränke: Tee, Kakao, Saft und Wasser. Remy wählt Kakao. Imani wählt weder Tee noch Wasser. Noor wählt Wasser. Was wählt Imani?",["Tee","Kakao","Saft","Wasser"],"Kakao und Wasser sind vergeben. Imani schließt Tee aus; übrig bleibt Saft."],
+    ["Ein Roboter soll im 3-mal-3-Raster vom mittleren linken zum mittleren rechten Feld. Die Mitte ist gesperrt. Er darf nur nach oben, unten, links oder rechts. Wie viele Schritte braucht er mindestens?",["2","3","5","4"],"Der Umweg über die obere oder untere Reihe dauert vier Schritte."],
+    ["Welches Paar erfüllt die Regel „zwei entgegengesetzte Richtungen“?",["Nordwesten und Südosten","Norden und Osten","Südwesten und Nordwesten","Osten und Nordosten"],"Nordwesten und Südosten liegen 180 Grad auseinander. Die anderen Paare nicht."],
+    ["Vier Karten zeigen 2, 5, 8 und 11. Wähle genau zwei mit der Summe 13 und der Differenz 3. Welche?",["2 und 11","5 und 8","2 und 8","5 und 11"],"2 + 11 und 5 + 8 ergeben 13, aber nur 5 und 8 unterscheiden sich um 3."],
+    ["Ein Abzeichen liegt in genau einer der Schubladen A, B und C. Genau zwei Zettel sind wahr: A sagt „In B“; B sagt „Nicht in C“; C sagt „In C“. Wo liegt es?",["Schublade C","Schublade A","Nicht bestimmbar","Schublade B"],"In B sind A und B wahr. In A oder C ist nur ein Zettel wahr."],
+    ["Drei Lampen A, B und C sind anfangs aus. X schaltet A und B um, Y schaltet B und C um. Drücke X, Y, X. Welche Lampen leuchten?",["A und B","A und C","B und C","Alle drei"],"Die beiden X-Betätigungen heben sich auf. Y lässt B und C leuchten."],
+    ["Falte ein 4-mal-4-Papierraster von links nach rechts, dann die obere Hälfte nach unten, ohne Drehung. Stanze durch alle Lagen im unteren rechten Eckfeld. Wo sind nach dem Auffalten die Löcher?",["Nur in den vier mittleren Feldern","In allen vier Ecken","In der gesamten unteren Reihe","In zwei diagonalen Ecken"],"Die beiden Falten spiegeln die Ecke an beiden Mittelachsen. So entsteht in jeder Ecke ein Loch."],
+    ["Fünf Pakete stehen in einer Reihe: Blau, Orange, Silber, Grün, Lila. Orange steht in der Mitte, Silber direkt links davon, Grün ganz rechts, Lila nicht am Rand. Was steht links von Silber?",["Lila","Orange","Grün","Blau"],"Die Reihenfolge ist Blau, Silber, Orange, Lila, Grün. Blau steht ganz links."],
+    ["Ein 3-mal-3-Raster hat genau ein gefülltes Feld pro Zeile und Spalte. Oben ist es mittig, unten nicht rechts. Wo liegt es in der mittleren Zeile?",["Rechts","Links","Mitte","Nicht bestimmbar"],"Oben ist die Mitte belegt, unten bleibt links. In der mittleren Zeile bleibt rechts."],
+    ["Ein Code besteht aus drei verschiedenen Ziffern von 1, 2, 3, 4. Die erste ist doppelt so groß wie die letzte; die mittlere ist um eins größer als die letzte. Welcher Code passt?",["231","321","432","421"],"Mit letzter Ziffer 1 wären die ersten beiden 2 und 2. Mit letzter Ziffer 2 ergibt sich 432."]
+  ],
+  "fr": [
+    ["Un panneau affiche six flèches : ↑ ↑ → ↑ ↑ →. Le même motif de trois flèches se répète. Quelle flèche vient ensuite ?",["↑","→","↓","←"],"Le bloc est ↑ ↑ →. Le suivant commence par ↑."],
+    ["Voici cinq cartes : ★1, ●2, ★3, ●4, ★5. Garde seulement celles avec une étoile ET un nombre pair. Combien en reste-t-il ?",["3","0","2","1"],"Les étoiles portent les nombres impairs 1, 3 et 5. Aucune carte ne reste."],
+    ["Tu regardes vers l'est. Un miroir inverse l'ordre des lettres de TOP de gauche à droite. Quelle lettre est tout à droite ?",["P","O","T","Aucune"],"L'ordre inversé est P, O, T. Ton orientation n'y change rien."],
+    ["Un panneau dit « Ne compte pas les cercles rouges ». Il y a 4 cercles rouges, 2 bleus et 3 carrés rouges. Combien de formes faut-il compter ?",["2","3","4","5"],"Seuls les cercles rouges sont exclus : 2 + 3 = 5."],
+    ["Quatre pièces forment un carré : A B en haut, C D en bas. Fais pivoter le carré de 90 degrés dans le sens horaire. Quelle pièce est en haut à droite ?",["A","B","C","D"],"Les rangées deviennent C A et D B. A est en haut à droite."],
+    ["Dans une grille de 3 sur 3, seuls les quatre coins et le centre sont remplis. Combien de cases remplies partagent un côté avec la case centrale ?",["4","0","1","2"],"Les coins touchent le centre seulement en diagonale, pas par un côté."],
+    ["Quatre amis choisissent des boissons différentes : thé, cacao, jus et eau. Remy choisit le cacao ; Imani ne choisit ni thé ni eau ; Noor choisit l'eau. Que choisit Imani ?",["Thé","Cacao","Jus","Eau"],"Le cacao et l'eau sont pris. Imani exclut le thé ; il reste le jus."],
+    ["Un robot va de la case centrale gauche à la case centrale droite d'une grille de 3 sur 3. Le centre est bloqué. Il avance uniquement en haut, en bas, à gauche ou à droite. Combien de pas au minimum ?",["2","3","5","4"],"Contourner le centre par la rangée du haut ou du bas demande quatre pas."],
+    ["Quelle paire respecte la règle « deux directions opposées » ?",["Nord-ouest et sud-est","Nord et est","Sud-ouest et nord-ouest","Est et nord-est"],"Le nord-ouest et le sud-est sont séparés de 180 degrés. Pas les autres paires."],
+    ["Quatre cartes affichent 2, 5, 8 et 11. Choisis exactement deux cartes dont la somme est 13 et la différence 3. Lesquelles ?",["2 et 11","5 et 8","2 et 8","5 et 11"],"2 + 11 et 5 + 8 donnent 13, mais seuls 5 et 8 diffèrent de 3."],
+    ["Un badge est caché dans un seul des tiroirs A, B et C. Exactement deux messages sont vrais : A dit « Dans B » ; B dit « Pas dans C » ; C dit « Dans C ». Où est le badge ?",["Tiroir C","Tiroir A","Impossible à savoir","Tiroir B"],"Dans B, les messages A et B sont vrais. Dans A ou C, un seul est vrai."],
+    ["Trois lampes A, B et C sont éteintes. X inverse l'état de A et B ; Y celui de B et C. Appuie sur X, Y, X. Lesquelles sont allumées ?",["A et B","A et C","B et C","Les trois"],"Les deux appuis sur X s'annulent. Y laisse B et C allumées."],
+    ["Plie une grille de papier de 4 sur 4 en rabattant la moitié gauche à droite puis la moitié haute en bas, sans rotation. Perce toutes les couches dans le coin inférieur droit. Où seront les trous après dépliage ?",["Seulement les quatre cases centrales","Les quatre coins","Toute la rangée du bas","Deux coins en diagonale"],"Les plis reflètent le coin par rapport aux deux axes centraux. Il y a un trou à chaque coin."],
+    ["Cinq colis sont alignés : bleu, orange, argenté, vert et violet. Orange est au milieu ; argenté juste à gauche ; vert tout à droite ; violet n'est pas à une extrémité. Quel colis est à gauche d'argenté ?",["Violet","Orange","Vert","Bleu"],"L'ordre est bleu, argenté, orange, violet, vert. Bleu est le premier."],
+    ["Une grille de 3 sur 3 contient une seule case remplie par rangée et colonne. En haut, elle est au milieu ; en bas, elle n'est pas à droite. Où est-elle dans la rangée centrale ?",["À droite","À gauche","Au milieu","Impossible à savoir"],"Le milieu est pris en haut ; en bas, il reste la gauche. La rangée centrale prend la droite."],
+    ["Un code contient trois chiffres distincts parmi 1, 2, 3, 4. Le premier vaut deux fois le dernier ; celui du milieu vaut le dernier plus un. Quel code convient ?",["231","321","432","421"],"Si le dernier est 1, les deux premiers seraient 2 et 2. Avec 2 en dernier, on obtient 432."]
+  ],
+  "ja": [
+    ["看板に矢印が6つあります：↑ ↑ → ↑ ↑ →。同じ3つのパターンが繰り返されます。次はどの矢印？",["↑","→","↓","←"],"↑ ↑ → の繰り返しなので、次の組は ↑ から始まります。"],
+    ["カードが5枚あります：★1、●2、★3、●4、★5。星があり、かつ数字が偶数のカードだけを残すと、何枚残りますか？",["3","0","2","1"],"星のカードの数字は1、3、5で、すべて奇数です。残りは0枚です。"],
+    ["あなたは東を向いています。鏡はTOPの文字の並びを左右逆にします。この並びの一番右の文字は？",["P","O","T","該当なし"],"文字の順序は P、O、T になります。向いている方向は関係ありません。"],
+    ["「赤い円は数えないでください」という札があります。赤い円4個、青い円2個、赤い四角3個があります。数える図形はいくつ？",["2","3","4","5"],"赤い円だけ除くので、青い円2個と赤い四角3個で5個です。"],
+    ["4枚のタイルで正方形を作ります。上段はA B、下段はC D。全体を時計回りに90度回すと、右上はどのタイル？",["A","B","C","D"],"回転後の上段はC A、下段はD Bです。右上はAです。"],
+    ["3×3のマス目で、四隅と中央だけに色がついています。中央と辺を共有する色つきのマスはいくつ？",["4","0","1","2"],"四隅は中央と斜めに接するだけで、辺は共有しません。"],
+    ["4人はお茶、ココア、ジュース、水を1つずつ別々に選びます。レミはココア、イマニはお茶も水も選ばず、ヌールは水を選びます。イマニは何を選ぶ？",["お茶","ココア","ジュース","水"],"ココアと水は選ばれていて、イマニはお茶も選びません。残るのはジュースです。"],
+    ["3×3のマス目で、ロボットは左中央から右中央を目指します。真ん中は通れず、上下左右だけに移動できます。最短で何歩？",["2","3","5","4"],"上段か下段から中央を回り込むと4歩で到着します。"],
+    ["「反対方向の組」というルールに当てはまるのは？",["北西と南東","北と東","南西と北西","東と北東"],"北西と南東は180度離れています。他の組は反対方向ではありません。"],
+    ["カードに2、5、8、11と書かれています。合計が13で差が3になる2枚を選ぶとしたら、どれ？",["2と11","5と8","2と8","5と11"],"2＋11と5＋8は13ですが、差が3なのは5と8だけです。"],
+    ["バッジは引き出しA、B、Cのどれか1つに隠されています。正しいメモはちょうど2枚。A「Bにある」、B「Cにはない」、C「Cにある」。バッジはどこ？",["引き出しC","引き出しA","特定できない","引き出しB"],"BにあればAとBが正しい。AかCにあれば正しいメモは1枚だけです。"],
+    ["3つのライトA、B、Cは最初すべて消灯。XはAとB、YはBとCの点灯状態を切り替えます。X、Y、Xの順で押すと、点灯するのは？",["AとB","AとC","BとC","3つすべて"],"Xを2回押す効果は相殺されます。Yだけが残り、BとCが点灯します。"],
+    ["4×4のマス目の紙を左半分から右へ、次に上半分から下へ折ります。回転させません。右下隅のマスに全層を貫く穴を開け、広げるとどこに穴がある？",["中央の4マスだけ","四隅すべて","最下段すべて","対角の2つの隅"],"2本の折り目で右下隅が左右・上下に反転し、四隅に穴ができます。"],
+    ["青、オレンジ、銀、緑、紫の荷物が一列に並んでいます。オレンジは中央、銀はそのすぐ左、緑は右端、紫は両端ではありません。銀の左は何色？",["紫","オレンジ","緑","青"],"左から青、銀、オレンジ、紫、緑。銀の左は青です。"],
+    ["3×3のマス目は各行・各列に色つきのマスが1つだけ。上段の色つきは中央、下段は右ではありません。中段の色つきはどこ？",["右","左","中央","特定できない"],"上段が中央列、下段が左列を使うので、中段は右列です。"],
+    ["暗証番号は1、2、3、4から選ぶ異なる3桁。最初は最後の2倍、真ん中は最後より1大きい。どれが正しい？",["231","321","432","421"],"最後が1なら最初と真ん中がともに2で条件違反。最後が2なら432になります。"]
+  ],
+  "ko": [
+    ["표지판에 화살표 6개가 있습니다: ↑ ↑ → ↑ ↑ →. 같은 세 화살표의 패턴이 반복됩니다. 다음 화살표는?",["↑","→","↓","←"],"↑ ↑ →가 반복되므로 다음 묶음은 ↑로 시작합니다."],
+    ["카드가 ★1, ●2, ★3, ●4, ★5 순서로 있습니다. 별이 있고 숫자가 짝수인 카드만 남기면 몇 장인가요?",["3","0","2","1"],"별이 있는 카드의 숫자는 1, 3, 5로 모두 홀수입니다. 한 장도 남지 않습니다."],
+    ["동쪽을 보고 있습니다. 거울이 TOP의 글자 순서를 좌우로 뒤집습니다. 가장 오른쪽 글자는 무엇인가요?",["P","O","T","없음"],"거꾸로 된 순서는 P, O, T입니다. 바라보는 방향은 순서에 영향을 주지 않습니다."],
+    ["안내판에 '빨간 원은 세지 마세요'라고 쓰여 있습니다. 빨간 원 4개, 파란 원 2개, 빨간 사각형 3개가 있습니다. 몇 개의 도형을 세야 하나요?",["2","3","4","5"],"빨간 원만 빼면 파란 원 2개와 빨간 사각형 3개, 총 5개입니다."],
+    ["타일 네 개가 정사각형을 이룹니다. 위쪽 A B, 아래쪽 C D. 전체를 시계 방향으로 90도 돌리면 오른쪽 위는 어느 타일인가요?",["A","B","C","D"],"돌린 후 위쪽은 C A, 아래쪽은 D B입니다. 따라서 오른쪽 위는 A입니다."],
+    ["3×3 격자에서 네 모서리와 가운데 칸만 색칠되어 있습니다. 가운데 칸과 변을 공유하는 색칠된 칸은 몇 개인가요?",["4","0","1","2"],"모서리는 가운데 칸과 대각선으로만 닿고 변을 공유하지 않습니다."],
+    ["네 친구가 차, 코코아, 주스, 물을 각각 다르게 고릅니다. 레미는 코코아, 이마니는 차와 물을 고르지 않고, 누르는 물을 고릅니다. 이마니는 무엇을 고르나요?",["차","코코아","주스","물"],"코코아와 물은 이미 선택되었고, 이마니는 차를 고르지 않습니다. 주스만 남습니다."],
+    ["3×3 격자에서 로봇은 왼쪽 가운데 칸에서 오른쪽 가운데 칸으로 갑니다. 중앙은 막혀 있고 상하좌우로만 움직일 수 있습니다. 최소 몇 걸음인가요?",["2","3","5","4"],"위쪽이나 아래쪽 줄로 중앙을 돌아가면 네 걸음이 필요합니다."],
+    ["'서로 반대되는 두 방향'에 해당하는 쌍은?",["북서와 남동","북과 동","남서와 북서","동과 북동"],"북서와 남동은 180도 차이입니다. 나머지 쌍은 반대 방향이 아닙니다."],
+    ["네 카드에 2, 5, 8, 11이 적혀 있습니다. 합이 13이고 차이가 3인 두 카드는?",["2와 11","5와 8","2와 8","5와 11"],"2+11과 5+8은 모두 13이지만 차이가 3인 쌍은 5와 8뿐입니다."],
+    ["배지는 서랍 A, B, C 중 하나에만 있습니다. 메모는 정확히 두 개가 참입니다. A: 'B에 있다', B: 'C에 없다', C: 'C에 있다'. 배지는 어디에 있나요?",["서랍 C","서랍 A","알 수 없음","서랍 B"],"B에 있으면 A와 B 메모가 참입니다. A나 C에 있으면 참인 메모는 하나뿐입니다."],
+    ["조명 A, B, C는 모두 꺼져 있습니다. X는 A와 B, Y는 B와 C의 상태를 바꿉니다. X, Y, X 순서로 누르면 어느 조명이 켜지나요?",["A와 B","A와 C","B와 C","세 개 모두"],"X를 두 번 누른 효과는 상쇄됩니다. Y의 효과만 남아 B와 C가 켜집니다."],
+    ["4×4 격자 종이를 왼쪽 반에서 오른쪽으로, 위쪽 반에서 아래쪽으로 접습니다. 회전하지 않고 오른쪽 아래 모서리에 모든 겹을 관통하는 구멍을 냅니다. 펼치면 어디에 구멍이 있나요?",["가운데 네 칸만","네 모서리 모두","맨 아래 줄 전체","대각선 모서리 두 개"],"두 접은 선을 기준으로 오른쪽 아래 모서리가 좌우와 상하로 반사되어 네 모서리에 구멍이 생깁니다."],
+    ["파랑, 주황, 은색, 초록, 보라의 소포 다섯 개가 줄지어 있습니다. 주황은 가운데, 은색은 바로 왼쪽, 초록은 맨 오른쪽, 보라는 양 끝이 아닙니다. 은색 왼쪽은?",["보라","주황","초록","파랑"],"왼쪽부터 파랑, 은색, 주황, 보라, 초록입니다. 은색 왼쪽은 파랑입니다."],
+    ["3×3 격자에서 각 행과 열에 색칠된 칸이 정확히 하나씩 있습니다. 위쪽 행은 가운데, 아래쪽 행은 오른쪽이 아닙니다. 가운데 행의 색칠된 칸은 어디인가요?",["오른쪽","왼쪽","가운데","알 수 없음"],"위쪽 행이 가운데 열을 차지하고 아래쪽은 왼쪽 열을 차지합니다. 가운데 행은 오른쪽입니다."],
+    ["1, 2, 3, 4 중 서로 다른 숫자 세 개로 된 암호가 있습니다. 첫 숫자는 마지막의 두 배이며 가운데 숫자는 마지막보다 1 큽니다. 어떤 암호인가요?",["231","321","432","421"],"마지막이 1이면 앞의 두 숫자가 2로 같아집니다. 마지막이 2이면 432입니다."]
+  ],
+  "zh-TW": [
+    ["路牌上有六個箭頭：↑ ↑ → ↑ ↑ →。依照相同的三個箭頭循環排列，下一個是什麼？",["↑","→","↓","←"],"每組都是 ↑ ↑ →，下一組從 ↑ 開始。"],
+    ["卡片依序為 ★1、●2、★3、●4、★5。只保留同時有星星且數字為偶數的卡片。還剩幾張？",["3","0","2","1"],"星星卡片的數字是1、3、5，都是奇數，沒有任何卡片符合兩項條件。"],
+    ["你面朝東方。鏡子把 TOP 的字母排列左右反轉。反轉後最右邊是哪個字母？",["P","O","T","沒有字母"],"字母順序反轉為 P、O、T，你面朝的方向不影響排列。"],
+    ["展品標示寫著「不要數紅色圓形」。有4個紅色圓形、2個藍色圓形和3個紅色正方形。應該數幾個圖形？",["2","3","4","5"],"只排除紅色圓形，2個藍色圓形與3個紅色正方形共5個。"],
+    ["四塊方格組成正方形：上排 A B，下排 C D。整體順時針旋轉90度後，右上角是哪一塊？",["A","B","C","D"],"旋轉後上排為 C A，下排為 D B，所以右上角是 A。"],
+    ["3×3的方格中，只有四個角落和中央有塗色。與中央共用一條邊的塗色方格有幾個？",["4","0","1","2"],"四個角落只在對角方向與中央相接，並不共用邊。"],
+    ["四位朋友各選不同飲料：茶、可可、果汁、水。雷米選可可，伊瑪妮不選茶也不選水，努爾選水。伊瑪妮選哪一種？",["茶","可可","果汁","水"],"可可與水已被選走，伊瑪妮又不選茶，因此只剩果汁。"],
+    ["機器人在3×3方格的左側中央，要到右側中央，但是正中央無法通行。只能上下左右移動，最少需要幾步？",["2","3","5","4"],"從上排或下排繞過中央，需要4步。"],
+    ["哪一組符合「兩個方向完全相反」的規則？",["西北與東南","北與東","西南與西北","東與東北"],"西北與東南相差180度，其他組合都不是完全相反方向。"],
+    ["四張卡片分別寫著2、5、8、11。恰好選兩張，使兩數相加等於13，且相差3。選哪兩張？",["2與11","5與8","2與8","5與11"],"2＋11與5＋8都等於13，但只有5與8相差3。"],
+    ["展覽徽章只藏在A、B、C三個抽屜其中之一。三張紙條恰好兩句為真：A說「在B」，B說「不在C」，C說「在C」。徽章在哪？",["C抽屜","A抽屜","無法判斷","B抽屜"],"若在B，A和B的紙條為真；若在A或C，都只有一句為真。"],
+    ["三盞展示燈A、B、C起初全滅。X切換A與B的狀態，Y切換B與C。依序按X、Y、X，哪些燈會亮？",["A與B","A與C","B與C","三盞都亮"],"X按兩次的效果互相抵消，剩下Y的效果，所以B與C亮起。"],
+    ["將4×4方格紙的左半部向右折，再將上半部向下折，不旋轉。從右下角穿透所有紙層打孔。展開後哪些方格有孔？",["只有中央四格","四個角落","最下面整排","兩個對角"],"兩條摺線讓右下角左右、上下對稱，四個角落都會有孔。"],
+    ["藍、橘、銀、綠、紫五個包裹排成一列。橘色居中，銀色緊鄰橘色左邊，綠色在最右端，紫色不在兩端。銀色左邊是什麼顏色？",["紫色","橘色","綠色","藍色"],"由左至右是藍、銀、橘、紫、綠，所以銀色左邊是藍色。"],
+    ["3×3方格中，每一橫列和直行恰有一格塗色。上排塗色格在中間，下排塗色格不在右邊。中排塗色格在哪？",["右邊","左邊","中間","無法判斷"],"上排占中間直行，下排只能占左邊，因此中排只能在右邊。"],
+    ["密碼由1、2、3、4中的三個不同數字組成。第一個是最後一個的兩倍，中間數字比最後一個大1。哪組密碼符合？",["231","321","432","421"],"末位若是1，第一個和中間都是2，不符合不能重複的條件。末位是2時得到432。"]
+  ],
+  "id": [
+    ["Sebuah papan menampilkan enam panah: ↑ ↑ → ↑ ↑ →. Pola tiga panah yang sama terus berulang. Panah berikutnya apa?",["↑","→","↓","←"],"Pola yang berulang adalah ↑ ↑ →. Kelompok berikutnya dimulai dengan ↑."],
+    ["Ada lima kartu: ★1, ●2, ★3, ●4, ★5. Sisakan hanya kartu yang memiliki bintang DAN angka genap. Berapa kartu yang tersisa?",["3","0","2","1"],"Angka pada kartu berbintang adalah 1, 3, dan 5, semuanya ganjil. Tidak ada yang tersisa."],
+    ["Kamu menghadap ke timur. Sebuah cermin membalik urutan huruf TOP dari kiri ke kanan. Huruf apa yang berada paling kanan?",["P","O","T","Tidak ada"],"Urutan terbalik adalah P, O, T. Arah hadapmu tidak memengaruhi urutan itu."],
+    ["Papan bertuliskan 'Jangan hitung lingkaran merah'. Ada 4 lingkaran merah, 2 lingkaran biru, dan 3 persegi merah. Berapa bentuk yang perlu dihitung?",["2","3","4","5"],"Hanya lingkaran merah yang tidak dihitung. Jadi 2 + 3 = 5."],
+    ["Empat ubin membentuk persegi: baris atas A B, bawah C D. Putar seluruh persegi 90 derajat searah jarum jam. Ubin mana berada di kanan atas?",["A","B","C","D"],"Setelah diputar, baris atas menjadi C A dan bawah D B. Kanan atas adalah A."],
+    ["Pada kotak 3×3, hanya empat sudut dan bagian tengah yang diwarnai. Berapa kotak berwarna yang berbagi sisi dengan kotak tengah?",["4","0","1","2"],"Kotak sudut hanya bersentuhan secara diagonal dengan tengah, bukan melalui sisi."],
+    ["Empat teman memilih minuman berbeda: teh, kakao, jus, dan air putih. Remy memilih kakao. Imani tidak memilih teh atau air putih. Noor memilih air putih. Apa pilihan Imani?",["Teh","Kakao","Jus","Air putih"],"Kakao dan air putih sudah dipilih; Imani juga tidak memilih teh. Tinggal jus."],
+    ["Robot bergerak dari kotak kiri tengah ke kanan tengah pada kotak 3×3. Kotak pusat terhalang. Robot hanya bisa bergerak ke atas, bawah, kiri, atau kanan. Berapa langkah paling sedikit?",["2","3","5","4"],"Mengelilingi pusat melalui baris atas atau bawah memerlukan empat langkah."],
+    ["Pasangan manakah yang mengikuti aturan 'dua arah yang berlawanan'?",["Barat laut dan tenggara","Utara dan timur","Barat daya dan barat laut","Timur dan timur laut"],"Barat laut dan tenggara berbeda 180 derajat. Pasangan lainnya tidak."],
+    ["Empat kartu bertuliskan 2, 5, 8, dan 11. Pilih tepat dua kartu dengan jumlah 13 dan selisih 3. Pasangan mana?",["2 dan 11","5 dan 8","2 dan 8","5 dan 11"],"2 + 11 dan 5 + 8 sama-sama berjumlah 13, tetapi hanya 5 dan 8 berselisih 3."],
+    ["Sebuah lencana tersembunyi tepat di satu laci A, B, atau C. Tepat dua catatan benar: A berkata 'Di B'; B berkata 'Bukan di C'; C berkata 'Di C'. Di mana lencana itu?",["Laci C","Laci A","Tidak dapat ditentukan","Laci B"],"Jika di B, catatan A dan B benar. Jika di A atau C, hanya satu catatan benar."],
+    ["Tiga lampu A, B, dan C awalnya mati. X membalik keadaan A dan B; Y membalik B dan C. Tekan X, Y, X. Lampu mana yang menyala?",["A dan B","A dan C","B dan C","Ketiganya"],"Dua tekanan X saling meniadakan. Efek Y tersisa: B dan C menyala."],
+    ["Lipat kertas berkotak 4×4 dari bagian kiri ke kanan, lalu bagian atas ke bawah, tanpa memutar. Lubangi semua lapisan di kotak sudut kanan bawah. Saat dibuka, di mana lubangnya?",["Hanya empat kotak tengah","Keempat sudut","Seluruh baris bawah","Dua sudut diagonal"],"Kedua lipatan mencerminkan sudut pada sumbu mendatar dan tegak, sehingga semua sudut berlubang."],
+    ["Lima paket berderet: biru, jingga, perak, hijau, dan ungu. Jingga di tengah; perak tepat di kirinya; hijau di ujung kanan; ungu tidak di ujung. Warna apa di kiri perak?",["Ungu","Jingga","Hijau","Biru"],"Urutannya biru, perak, jingga, ungu, hijau. Biru ada di kiri perak."],
+    ["Kotak 3×3 memiliki tepat satu kotak berwarna di setiap baris dan kolom. Baris atas berwarna di tengah; baris bawah tidak di kanan. Di mana kotak berwarna pada baris tengah?",["Kanan","Kiri","Tengah","Tidak dapat ditentukan"],"Kolom tengah terisi oleh baris atas, kolom kiri oleh baris bawah. Baris tengah harus di kanan."],
+    ["Kode terdiri dari tiga angka berbeda yang dipilih dari 1, 2, 3, 4. Angka pertama dua kali angka terakhir; angka tengah satu lebih besar daripada angka terakhir. Kode mana yang cocok?",["231","321","432","421"],"Jika angka terakhir 1, dua angka pertama sama-sama 2. Jika terakhir 2, kodenya 432."]
+  ]
+};
 const cache=new Map();
 const aliases={trivia:"science",visual:"patterns",featured:"logic",ai:"all",aidaily:"all",daily:"all",random:"all","daily-adaptive":"all"};
 function categoryKey(category){return aliases[category]||category||"all";}

@@ -241,6 +241,28 @@ def fingerprint(q):
         separators=(",",":")).encode("utf-8")).hexdigest()
 
 
+def featured_explanations(root: Path) -> dict:
+    """Read the published curated bank's bilingual explanations, not private data."""
+    path = root / "featured-free.js"
+    source = path.read_text(encoding="utf-8")
+    marker = "const FREE_FEATURED_EXPLANATIONS = new Map("
+    if marker not in source:  # Legacy isolated fixtures without answer explanations.
+        return {}
+    rows = _json_after(source, marker)
+    bank = _json_after(source, "const FREE_FEATURED_QUESTIONS = ")
+    by_prompt = {}
+    for entry in rows:
+        if (not isinstance(entry, list) or len(entry) != 2
+                or not isinstance(entry[0], str) or entry[0] in by_prompt
+                or not isinstance(entry[1], list) or len(entry[1]) != 2
+                or any(not isinstance(value, str) or not 1 <= len(value) <= 2000 for value in entry[1])):
+            raise ValueError("Invalid featured explanation")
+        by_prompt[entry[0]] = dict(zip(("en", "zh-CN"), entry[1]))
+    if set(by_prompt) != {question[0] for question in bank}:
+        raise ValueError("Featured explanation coverage mismatch")
+    return by_prompt
+
+
 def stage(root: Path,output: Path,shard_size: int=SHARD_SIZE):
     root=root.resolve()
     output=output.resolve()
@@ -253,6 +275,7 @@ def stage(root: Path,output: Path,shard_size: int=SHARD_SIZE):
     groups,non_scored_count=_rows(root)
     _, source_routes = archive_groups(root)
     supplement=reviewed_expansion(root)
+    featured_notes=featured_explanations(root)
     categories={}
     seen=set()
     duplicates=0
@@ -292,6 +315,8 @@ def stage(root: Path,output: Path,shard_size: int=SHARD_SIZE):
                 # This includes answers and is PUBLIC data ONLY.
                 "free_only":True,
             }
+            if provenance == "published_featured" and question[0] in featured_notes:
+                record["explanation"] = featured_notes[question[0]]
             original = source_routes.get(fingerprint(question))
             if original and original["routed"]:
                 record.update({"source_id": original["source_id"],

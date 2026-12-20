@@ -62,6 +62,19 @@ class FreeCatalogShardsTests(unittest.TestCase):
         with self.assertRaises(FileExistsError):
             shards.stage(ROOT,self.output)
 
+    def test_featured_explanations_delivered_in_public_shards(self):
+        shards.stage(ROOT,self.output,100)
+        manifest=json.loads((self.output/"manifest.json").read_text())
+        notes=shards.featured_explanations(ROOT)
+        actual={}
+        for pointer in manifest["categories"]["featured"]["shards"]:
+            payload=json.loads((self.output/pointer["name"]).read_text())
+            for record in payload["rows"]:
+                if record["source"]=="published_featured":
+                    actual[record["question"][0]]=record.get("explanation")
+        self.assertEqual(actual,notes)
+        self.assertEqual(len(actual),101)
+
     def test_output_must_be_outside_repo(self):
         with self.assertRaisesRegex(ValueError,"inside public repository"):
             shards.stage(ROOT,ROOT/"free-catalog-public-test")
