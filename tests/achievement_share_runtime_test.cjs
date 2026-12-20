@@ -57,6 +57,36 @@ function setup({deferImage=false,deferBlob=false,native=null,language='en',saveP
  const retry=await s.api.render({score:0,total:5});
  assert.deepEqual(retry.canvas.paint.map(item=>item.src),['art-fox-cheer.webp','brand-mark-192.png']);
  assert.ok(retry.canvas.drawn.some(row=>row.value==='0 / 5'));cases++;
+ // The holiday look follows the host page, including on the same app instance
+ // when the player returns after New Year. Artwork must never change the result.
+ let seasonalChecks=0;
+ const holiday=setup();
+ holiday.document.documentElement={dataset:{}};
+ const theme=holiday.document.documentElement.dataset;
+ const score={title:'Daily challenge',score:4,total:5,streak:3};
+ for(const language of ['en','zh-CN','zh-TW','es','pt-BR','ja','de','fr','id','ko']){
+  holiday.locale(language);
+  delete theme.vqSeason;
+  const baseline=await holiday.api.render(score);
+  for(const [season,portrait] of [['christmas','gift'],['newyear','party'],['other','cheer']]){
+   theme.vqSeason=season;
+   const card=await holiday.api.render(score);
+   assert.deepEqual(card.canvas.paint.map(image=>image.src),['art-fox-'+portrait+'.webp','brand-mark-192.png']);
+   assert.deepEqual(card.model,baseline.model);
+   assert.deepEqual(card.canvas.drawn,baseline.canvas.drawn);
+   assert.deepEqual([card.canvas.width,card.canvas.height],[1080,1350]);
+   seasonalChecks++;
+  }
+ }
+ const winter=setup({deferImage:true});
+ winter.document.documentElement={dataset:{vqSeason:'christmas'}};
+ const absent=winter.api.render({days:14});
+ assert.equal(winter.images[1].source,'art-fox-gift.webp');
+ winter.images.forEach(img=>img.onerror());
+ const plain=await absent;
+ assert.equal(plain.canvas.paint.length,0);
+ assert.ok(plain.canvas.drawn.some(row=>row.value==='14'));
+ seasonalChecks++;
  const offline=setup({deferImage:true});
  const missing=offline.api.render({score:2,total:5,title:'W'.repeat(70)});
  offline.images[0].onload();offline.images[1].onerror();
@@ -81,5 +111,5 @@ function setup({deferImage=false,deferBlob=false,native=null,language='en',saveP
  s=setup({native:{saveImage:async()=>({saved:true}),shareImage:async()=>({})}});await s.api.open({days:7});c=s.controls();await c.save.onclick();assert.equal(c.status.textContent,'Image saved.');cases++;
  s=setup();await s.api.open({score:2,total:5});c=s.controls();await c.share.onclick();assert.equal(c.status.textContent,'Image ready. Save it to share.');await c.save.onclick();assert.equal(s.calls.includes('download'),true);assert.equal(c.status.textContent,'Image ready. Save it to share.');cases++;
  const write=deferred();let written=false;s=setup({savePicker:async()=>({createWritable:async()=>({write:async()=>{written=true;},close:()=>write.promise})})});await s.api.open({score:3,total:5});c=s.controls();operation=c.save.onclick();await tick();assert.equal(written,true);assert.notEqual(c.status.textContent,'Image saved.');write.resolve();await operation;assert.equal(c.status.textContent,'Image saved.');cases++;
- console.log(JSON.stringify({achievementShareRuntimeCases:cases,localesChecked:10,lateDialogs:0,falseSaveConfirmations:0}));
+ console.log(JSON.stringify({achievementShareRuntimeCases:cases,seasonalChecks,localesChecked:10,lateDialogs:0,falseSaveConfirmations:0}));
 })().catch(error=>{console.error(error);process.exitCode=1;});

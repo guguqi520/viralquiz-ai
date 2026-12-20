@@ -65,14 +65,99 @@
    img.src=src;
   }).catch(()=>null);
  }
+ // The home screen owns the local holiday calendar. Use only bundled portraits
+ // and fixed coordinates so repeated exports of the same result stay identical.
+ function seasonalSky(ctx,winter){
+  const tau=Math.PI*2;
+  function dot(x,y,r,colour){
+   ctx.fillStyle=colour;ctx.beginPath();ctx.arc(x,y,r,0,tau);ctx.fill();
+  }
+  function glint(x,y,r,colour){
+   ctx.fillStyle=colour;ctx.beginPath();ctx.moveTo(x,y-r);
+   for(let i=1;i<8;i++){
+    const angle=i*tau/8,length=i%2?r*.28:r;
+    ctx.lineTo(x+Math.sin(angle)*length,y-Math.cos(angle)*length);
+   }
+   ctx.fill();
+  }
+  function firework(x,y,r,colour){
+   ctx.strokeStyle=colour;ctx.lineWidth=3;
+   ctx.beginPath();
+   for(let i=0;i<24;i++){
+    const angle=i*tau/24,dx=r*Math.cos(angle),dy=r*Math.sin(angle),size=i%2 ? .72 : 1;
+    ctx.moveTo(x+dx*.32,y+dy*.32);ctx.lineTo(x+dx*size,y+dy*size);
+    ctx.moveTo(x+dx*(size+.07),y+dy*(size+.07));ctx.lineTo(x+dx*(size+.11),y+dy*(size+.11));
+   }
+   ctx.stroke();glint(x,y,r*.18,'#ffe4a1');
+  }
+  for(let i=1;i<=105;i++){
+   const x=(i*313)%1080,y=(i*i*29+i*13)%1350;
+   if(x<60||x>1020||y<63||x>670&&y<416||y>925&&(x<224||x>856))dot(x,y,i%3+1,'#fff4d799');
+  }
+  if(winter){
+   // A string of warm lights above the logo, with two folded trees below.
+   const cord=x=>6+31*Math.sin(Math.PI*x/730);
+   ctx.strokeStyle='#dac694a6';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,cord(0));
+   for(let x=12;x<=850;x+=12)ctx.lineTo(x,cord(x));
+   ctx.stroke();
+   for(let i=0;i<12;i++){
+    const x=31+i*64,y=cord(x)+6;
+    dot(x,y,15,'#ffde9122');dot(x,y,6,['#ffdd82','#a8f8ed','#ff98ac'][i%3]);
+   }
+   for(const [x,y,size] of [[69,1310,140],[156,1320,83],[922,1320,116],[1037,1310,174]]){
+    for(let k=0;k<3;k++){
+     const tip=y-size+k*.24*size,w=size*(.22+k*.075),foot=tip+.53*size;
+     for(const side of [-1,1]){
+      ctx.fillStyle=side<0?'#3faaa7':'#22677e';ctx.beginPath();ctx.moveTo(x,tip);ctx.lineTo(x+side*w,foot);ctx.lineTo(x,foot-.07*size);ctx.fill();
+     }
+    }
+    glint(x,y-size,size*.105,'#ffe098');
+   }
+  }else{
+   firework(116,1165,100,'#fdbc77');firework(969,1152,83,'#99f0ef');
+   firework(584,60,58,'#f4a3ff');firework(1021,77,91,'#ffda88');
+  }
+  for(const [x,y,r] of [[654,192,19],[1036,342,10],[168,958,13],[915,965,18],[227,1234,11],[845,1274,9]])glint(x,y,r,'#ffdb84');
+ }
+ function seasonalPanel(ctx,winter){
+  const rim=ctx.createLinearGradient(64,430,1016,910);
+  rim.addColorStop(0,'#ffe6a1');rim.addColorStop(.5,'#8666c4');rim.addColorStop(1,winter?'#8bebe1':'#ffba80');
+  ctx.fillStyle=rim;rounded(ctx,61,427,958,486,45);
+  const panel=ctx.createLinearGradient(64,430,1016,910);
+  panel.addColorStop(0,winter?'#234974':'#4c236e');panel.addColorStop(.52,'#201c48');panel.addColorStop(1,'#2c225e');
+  ctx.fillStyle=panel;rounded(ctx,64,430,952,480,42);
+  // Keep the score clear even when displaying 1,000 questions or a five-digit milestone.
+  for(const x of [133,947]){
+   ctx.beginPath();ctx.lineWidth=4;ctx.strokeStyle=winter?'#b5eeffbb':'#ffdf92cc';
+   for(let i=0;i<6;i++){
+    const angle=i*Math.PI/3,dx=Math.sin(angle),dy=Math.cos(angle);
+    const ray=(length,across=0)=>[x+dx*length-dy*across,497+dy*length+dx*across];
+    ctx.moveTo(...ray(winter?0:12));ctx.lineTo(...ray(35));
+    if(winter){
+     ctx.moveTo(...ray(26,-10));ctx.lineTo(...ray(16));ctx.lineTo(...ray(26,10));
+    }else{ctx.moveTo(...ray(41));ctx.lineTo(...ray(45));}
+   }
+   ctx.stroke();
+  }
+ }
  async function render(value,language=locale()){
   const words=wordsFor(language);
   const model=normalise(value),canvas=root.document.createElement('canvas');canvas.width=1080;canvas.height=1350;
   const ctx=canvas.getContext('2d');if(!ctx)throw Error('canvas_unavailable');
-  const bg=ctx.createLinearGradient(0,0,1080,1350);bg.addColorStop(0,'#111c33');bg.addColorStop(1,'#281b4e');ctx.fillStyle=bg;ctx.fillRect(0,0,1080,1350);
-  ctx.strokeStyle='rgba(181,143,255,.15)';ctx.lineWidth=2;for(let y=70;y<1350;y+=85){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(1080,y-210);ctx.stroke();}
+  const season=root.VQSeasonFor?root.VQSeasonFor():root.document.documentElement?.dataset?.vqSeason;
+  const winter=season==='christmas',festive=winter||season==='newyear';
+  const bg=ctx.createLinearGradient(0,0,1080,1350);
+  if(festive){
+   bg.addColorStop(0,'#111333');bg.addColorStop(.55,winter?'#332768':'#482075');bg.addColorStop(1,winter?'#123352':'#20164e');
+  }else{bg.addColorStop(0,'#111c33');bg.addColorStop(1,'#281b4e');}
+  ctx.fillStyle=bg;ctx.fillRect(0,0,1080,1350);
+  if(festive)seasonalSky(ctx,winter);
+  else{
+   ctx.strokeStyle='rgba(181,143,255,.15)';ctx.lineWidth=2;for(let y=70;y<1350;y+=85){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(1080,y-210);ctx.stroke();}
+  }
   const champion=model.days||model.score===model.total;
-  const [logo,fox]=await Promise.all([artwork('brand-mark-192.png'),artwork(champion?'art-fox-trophy.webp':'art-fox-cheer.webp')]);
+  const portrait=festive?(winter?'art-fox-gift.webp':'art-fox-party.webp'):(champion?'art-fox-trophy.webp':'art-fox-cheer.webp');
+  const [logo,fox]=await Promise.all([artwork('brand-mark-192.png'),artwork(portrait)]);
   if(fox){
    // Reserve the corner above the score. Preserve the paper silhouette at any aspect ratio.
    const scale=358/Math.max(fox.naturalWidth,fox.naturalHeight);
@@ -90,13 +175,14 @@
   const titleWidth=fox?562:920;
   ctx.fillStyle='#f5f6ff';fit(ctx,model.title,2*titleWidth,52,32);
   titleRows(ctx,model.title,titleWidth).forEach((line,index)=>ctx.fillText(line,78,330+index*60));
-  ctx.fillStyle='rgba(255,255,255,.055)';rounded(ctx,64,430,952,480,42);
+  if(festive)seasonalPanel(ctx,winter);
+  else{ctx.fillStyle='rgba(255,255,255,.055)';rounded(ctx,64,430,952,480,42);}
   ctx.textAlign='center';ctx.fillStyle='#cbff8d';
   if(model.days){fit(ctx,String(model.days),850,220,110);ctx.fillText(String(model.days),540,680);ctx.font='700 50px system-ui, sans-serif';ctx.fillStyle='#fff';ctx.fillText(words[8],540,775);}
   else{const result=model.score+' / '+model.total;fit(ctx,result,850,200,100);ctx.fillText(result,540,680);ctx.font='600 38px system-ui, sans-serif';ctx.fillStyle='#cbd1e8';ctx.fillText(words[6],540,755);if(model.streak){ctx.font='600 31px system-ui, sans-serif';ctx.fillStyle='#bfa2ff';ctx.fillText(words[7]+' · '+model.streak,540,840);}}
   ctx.fillStyle='#fff';ctx.font='700 48px system-ui, sans-serif';const invitation=words[5];fit(ctx,invitation,910,48,30);ctx.fillText(invitation,540,1040);
   ctx.fillStyle='#c9ff8b';rounded(ctx,250,1122,580,82,41);ctx.fillStyle='#122034';ctx.font='800 34px system-ui, sans-serif';ctx.fillText('playviralquiz.com',540,1176);
-  ctx.fillStyle='#c3b4de';ctx.font='500 23px system-ui, sans-serif';ctx.fillText(fox?(language.startsWith('zh')?'ViralQuiz   ·   奇奇 (Quizzy)':'ViralQuiz   ·   Quizzy'):(root.VQLocale?.appName?.()||'ViralQuiz'),540,1282,920);ctx.textAlign='left';
+  ctx.fillStyle=festive?'#ffe4a1':'#c3b4de';ctx.font='500 23px system-ui, sans-serif';ctx.fillText(fox?(language.startsWith('zh')?'ViralQuiz   ·   奇奇 (Quizzy)':'ViralQuiz   ·   Quizzy'):(root.VQLocale?.appName?.()||'ViralQuiz'),540,1282,920);ctx.textAlign='left';
   return {canvas,model,language};
  }
  function plugin(){try{return root.Capacitor?.isNativePlatform?.()&&root.Capacitor.getPlatform?.()==='android'?(root.Capacitor.registerPlugin?.('ViralQuizShare')||root.Capacitor.Plugins?.ViralQuizShare):null;}catch{return null;}}
