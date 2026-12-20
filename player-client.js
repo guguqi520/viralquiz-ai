@@ -85,7 +85,7 @@
    if(name==="index.html"){
     const id=url.searchParams.get("quiz");if(PLAY_IDS.has(id))next.set("quiz",id);
     if(id==="midnight"){
-     for(const [key,pattern] of [["file",/^(detective|ghost|horror|twist|escape)$/],["pack",/^([1-9]|1[0-9]|20)$/],["tier",/^(free|premium)$/],["clock",/^1$/],["stories",/^(en|zh)$/]]){
+     for(const [key,pattern] of [["file",/^(detective|ghost|horror|twist|escape)$/],["pack",/^([1-9]|1[0-9]|20)$/],["tier",/^(free|premium)$/],["clock",/^1$/],["stories",/^(en|zh|zh-CN|zh-TW|es|pt-BR|de|fr|ja|ko|id)$/]]){
       const value=url.searchParams.get(key);if(value&&pattern.test(value))next.set(key,value);
      }
     }
