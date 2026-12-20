@@ -60,7 +60,12 @@ class AndroidCIIsolationTests(unittest.TestCase):
         self.assertIn("sdk_display:", body)
         self.assertRegex(body, r"sdk_display:\n(?:.*\n){3}        default: false")
         self.assertIn("github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.sdk_display == true", body)
-        self.assertIn('if [ "$VQ_RUN_SDK_DISPLAY" = "true" ]; then\n              python mobile/run_android_ads_acceptance.py --lane sdk', body)
+        self.assertIn('if [ "$VQ_RUN_SDK_DISPLAY" = "true" ]; then python mobile/run_android_ads_acceptance.py --lane sdk', body)
+        # android-emulator-runner executes each script line in its own shell.
+        # Every line must parse independently rather than rely on neighboring lines.
+        step = body.split("      - name: Verify same APK startup;", 1)[1].split("      - name:", 1)[0]
+        for command in step.split("          script: |\n", 1)[1].strip().splitlines():
+            self.assertEqual(subprocess.run(["sh", "-n", "-c", command.strip()], capture_output=True).returncode, 0, command)
         self.assertIn("Demo SDK display NOT RUN", body)
         self.assertIn("-PviralquizEnableProductionAds=false", body)
         self.assertNotIn("continue-on-error", body)

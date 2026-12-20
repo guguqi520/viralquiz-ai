@@ -128,11 +128,7 @@ jobs:
           disable-animations: true
           script: |
             python mobile/check_test_ads_launch.py --artifact android-test-ads-artifacts --diagnostics android-test-ads-launch-diagnostics
-            if [ "$VQ_RUN_SDK_DISPLAY" = "true" ]; then
-              python mobile/run_android_ads_acceptance.py --lane sdk --installed --artifact android-test-ads-artifacts --test-apk mobile/android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk --sdk "$ANDROID_HOME" --output android-sdk-ad-evidence
-            else
-              echo "Demo SDK display NOT RUN: build/startup evidence only; no display acceptance."
-            fi
+            if [ "$VQ_RUN_SDK_DISPLAY" = "true" ]; then python mobile/run_android_ads_acceptance.py --lane sdk --installed --artifact android-test-ads-artifacts --test-apk mobile/android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk --sdk "$ANDROID_HOME" --output android-sdk-ad-evidence; else echo "Demo SDK display NOT RUN: build/startup evidence only; no display acceptance."; fi
       - name: Describe ad verification scope
         if: always()
         run: |
