@@ -17,12 +17,27 @@
 #category-list .category :is(b,span){margin:0 5px;max-width:calc(100% - 10px);overflow-wrap:anywhere}
 #category-list .category b{font-size:clamp(16px,2.1vw,20px)}
 #app .tile .cover{display:block;aspect-ratio:2/1;border-radius:12px;box-shadow:0 0 0 1px #ffffff15}
-#app.web-lobby-ready .hero-art{padding:0;background:#151937;isolation:isolate}
-#app.web-lobby-ready .hero-art>img{width:100%;height:100%;object-fit:cover;object-position:50% 48%;opacity:1}
-#app.web-lobby-ready .hero-art-shade{
- background:linear-gradient(90deg,#171e3a,transparent 30%),linear-gradient(0deg,#0b112888,transparent 27%)
+/* A single, uncropped mascot over a separate sky, including in native WebViews. */
+#app.web-lobby-ready .lobby-hero,
+.native-shell:not(.native-member) #app .lobby-hero {
+ background:radial-gradient(ellipse 58% 115% at 84% 47%,#5937a4 0%,#3b276e 45%,transparent 95%),
+            linear-gradient(112deg,#181733,#261d49);
+ border-color:#65509b;
 }
-#app.web-lobby-ready .hero-art-tag{left:9%;right:9%;bottom:18px;border-color:#e6c2ff44;background:#100f2eea}
+#app .lobby-hero .hero-art {
+ background:transparent;border:0;padding:0;pointer-events:none;isolation:isolate;
+}
+#app .lobby-hero .hero-art>.cover {
+ position:absolute;inset:0;min-height:0;width:100%;height:100%;display:block;
+}
+#app .lobby-hero .hero-art>img {
+ position:absolute;inset:0;margin:auto;width:91%;height:90%;
+ object-fit:contain;object-position:center;opacity:1;filter:drop-shadow(0 9px 10px #1e083a45);
+}
+#app.web-lobby-ready .lobby-hero h1 {color:#fff9e9}
+#app.web-lobby-ready .lobby-hero h1 em,
+#app.web-lobby-ready .lobby-hero .eyebrow {color:#cbff5b}
+#app .coach-persona img {flex:none;width:clamp(56px,15vw,76px);height:auto;object-fit:contain}
 #app.web-lobby-ready .lobby-support{margin:16px 0 22px}
 #app .vq-local-awards::before,#app .vq-run>span:first-child::before{
  content:"";display:inline-block;flex:none;width:34px;height:34px;
@@ -34,15 +49,9 @@
 @media(max-width:700px){
  /* The illustration shares the heading row and never covers the controls. */
  #app.web-lobby-ready .hero-art{
-   position:absolute;inset:0 0 auto auto;width:46%;height:clamp(118px,34vw,158px);
-   min-height:0;pointer-events:none;
-   mask-image:linear-gradient(to right,transparent,#000 29%),linear-gradient(to top,transparent,#000 23%);
-   mask-composite:intersect;
-   -webkit-mask-image:linear-gradient(to right,transparent,#000 29%),linear-gradient(to top,transparent,#000 23%);
-   -webkit-mask-composite:source-in;
+   position:absolute;inset:6px 2% auto auto;width:42%;height:clamp(112px,32vw,151px);min-height:0;
  }
- #app.web-lobby-ready .hero-art>img{object-position:50% 50%}
- #app.web-lobby-ready :is(.hero-art-shade,.hero-art-tag){display:none}
+ #app.web-lobby-ready .hero-art>img {width:100%;height:97%}
  #category-list .category{padding:7px 7px 13px}
  #category-list .category::before{border-radius:9px}
 }

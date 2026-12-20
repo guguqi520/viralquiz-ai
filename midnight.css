@@ -2,6 +2,14 @@
 #midnight-entry:empty{display:none}
 #midnight-entry a.mn-banner,.mn-frame .mn-intro{position:relative;isolation:isolate;display:block;overflow:hidden;border-radius:22px;border:1px solid #53658380;background:radial-gradient(ellipse at 80% 90%,#344a65,transparent 50%),linear-gradient(110deg,#131928,#212943);text-align:left;color:#f7f7f4;text-decoration:none;padding:24px 30px;margin:18px 0;box-sizing:border-box}
 #midnight-entry a.mn-banner:hover{border-color:#a1eae0}
+/* The guide stays in the lobby, outside the reading and timed answer areas. */
+.mn-scene::after{
+ content:"";position:absolute;inset:7% 8% 5% 27%;
+ background:url(art-fox-lantern.webp) center / contain no-repeat;
+ filter:drop-shadow(0 5px 5px #0b13378c);
+}
+.mn-intro[data-file="detective"] .mn-scene::after {background-image:url(art-fox-detective.webp)}
+.mn-intro>:is(small,h1){display:block;max-width:65%}
 .mn-scene,.mn-scene i{display:block;position:absolute;pointer-events:none}
 .mn-scene{width:44%;right:0;top:0;height:100%;z-index:-1;background:radial-gradient(ellipse at 60% 80%,#78ffec59,transparent 63%);overflow:hidden}
 .mn-moon{height:84%;aspect-ratio:1;top:13%;left:60%;transform:translateX(-50%);border-radius:50%;background:linear-gradient(140deg,#c4f3ea,#62aaad 76%);box-shadow:0 0 48px #98fff959}

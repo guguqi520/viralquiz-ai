@@ -542,6 +542,7 @@
   stop();
   const card=frame(t("allGames"),()=>home(),()=>lobby(false));
   const intro=el("div","mn-intro"),heading=el("h1","",t("title"));
+  intro.dataset.file=file;
   intro.append(scene(),el("small","",t("eyebrow")),heading,
    el("p","",t("intro")));
   const list=el("div","mn-files");

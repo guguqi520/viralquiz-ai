@@ -36,6 +36,15 @@
  function fit(ctx,text,width,size,min=30){let font=size;for(;;){ctx.font='800 '+font+'px system-ui, sans-serif';if(ctx.measureText(text).width<=width||font<=min)return font;font=Math.max(min,font-2);}}
  function ellipsis(ctx,value,width){let result=Array.from(value.trimEnd());while(result.length&&ctx.measureText(result.join('')+'…').width>width)result.pop();return result.join('')+'…';}
  function titleRows(ctx,value,width){
+  // Prefer a balanced break between words in the narrower illustrated header.
+  if(ctx.measureText(value).width<=width)return [value];
+  let best=null,maxLine=width;
+  for(const space of value.matchAll(/\s+/gu)){
+   const left=value.slice(0,space.index),right=value.slice(space.index+space[0].length);
+   const widest=Math.max(ctx.measureText(left).width,ctx.measureText(right).width);
+   if(widest<=maxLine){best=[left,right];maxLine=widest;}
+  }
+  if(best)return best;
   const rows=[];let line='';
   for(const char of Array.from(value)){
    if(line&&ctx.measureText(line+char).width>width){
@@ -45,18 +54,42 @@
   }
   if(line)rows.push(line);return rows;
  }
+ // Both files ship with the app. A missing or slow asset must not block a result.
+ function artwork(src){
+  return new Promise(resolve=>{
+   const img=new root.Image();
+   const finish=value=>{clearTimeout(timer);img.onload=img.onerror=null;resolve(value);};
+   const timer=setTimeout(()=>finish(null),1800);
+   img.onload=()=>finish(img);
+   img.onerror=()=>finish(null);
+   img.src=src;
+  }).catch(()=>null);
+ }
  async function render(value,language=locale()){
   const words=wordsFor(language);
   const model=normalise(value),canvas=root.document.createElement('canvas');canvas.width=1080;canvas.height=1350;
   const ctx=canvas.getContext('2d');if(!ctx)throw Error('canvas_unavailable');
   const bg=ctx.createLinearGradient(0,0,1080,1350);bg.addColorStop(0,'#111c33');bg.addColorStop(1,'#281b4e');ctx.fillStyle=bg;ctx.fillRect(0,0,1080,1350);
   ctx.strokeStyle='rgba(181,143,255,.15)';ctx.lineWidth=2;for(let y=70;y<1350;y+=85){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(1080,y-210);ctx.stroke();}
-  ctx.fillStyle='rgba(158,108,255,.12)';ctx.beginPath();ctx.arc(990,330,310,0,Math.PI*2);ctx.fill();
-  let logo=null;try{logo=await new Promise(resolve=>{const img=new root.Image(),timer=setTimeout(()=>resolve(null),1800);img.onload=()=>{clearTimeout(timer);resolve(img);};img.onerror=()=>{clearTimeout(timer);resolve(null);};img.src='brand-mark-192.png';});}catch{}
+  const champion=model.days||model.score===model.total;
+  const [logo,fox]=await Promise.all([artwork('brand-mark-192.png'),artwork(champion?'art-fox-trophy.webp':'art-fox-cheer.webp')]);
+  if(fox){
+   // Reserve the corner above the score. Preserve the paper silhouette at any aspect ratio.
+   const scale=358/Math.max(fox.naturalWidth,fox.naturalHeight);
+   const w=fox.naturalWidth*scale,h=fox.naturalHeight*scale;
+   ctx.fillStyle='rgba(158,108,255,.15)';ctx.beginPath();ctx.arc(853,218,189,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='rgba(158,108,255,.12)';ctx.beginPath();ctx.arc(853,218,153,0,Math.PI*2);ctx.fill();
+   ctx.drawImage(fox,853-w/2,218-h/2,w,h);
+  }else{
+   ctx.fillStyle='rgba(158,108,255,.12)';ctx.beginPath();ctx.arc(990,330,310,0,Math.PI*2);ctx.fill();
+  }
   if(logo)ctx.drawImage(logo,72,66,112,112);
-  ctx.fillStyle='#fff';ctx.font='800 44px system-ui, sans-serif';ctx.fillText(root.VQLocale?.appName?.()||'ViralQuiz',logo?205:72,140);
+  const name=root.VQLocale?.appName?.()||'ViralQuiz',nameX=logo?205:72;
+  ctx.fillStyle='#fff';fit(ctx,name,(fox?640:1000)-nameX,44);ctx.fillText(name,nameX,140);
   ctx.fillStyle='#c9ff8b';ctx.font='700 28px system-ui, sans-serif';ctx.fillText(words[model.days?9:4],78,252);
-  ctx.fillStyle='#f5f6ff';ctx.font='800 52px system-ui, sans-serif';titleRows(ctx,model.title,920).forEach((line,index)=>ctx.fillText(line,78,330+index*60));
+  const titleWidth=fox?562:920;
+  ctx.fillStyle='#f5f6ff';fit(ctx,model.title,2*titleWidth,52,32);
+  titleRows(ctx,model.title,titleWidth).forEach((line,index)=>ctx.fillText(line,78,330+index*60));
   ctx.fillStyle='rgba(255,255,255,.055)';rounded(ctx,64,430,952,480,42);
   ctx.textAlign='center';ctx.fillStyle='#cbff8d';
   if(model.days){fit(ctx,String(model.days),850,220,110);ctx.fillText(String(model.days),540,680);ctx.font='700 50px system-ui, sans-serif';ctx.fillStyle='#fff';ctx.fillText(words[8],540,775);}

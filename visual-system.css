@@ -121,7 +121,7 @@ body .game-card:has(#courses.hidden) {
   height:clamp(88px,24vw,168px);
   border-radius:16px;
   margin:0 0 16px;
-  background:url("art-premium.webp") center/cover no-repeat;
+  background:url("art-fox-crown.webp") center/contain no-repeat,radial-gradient(ellipse,#554084,transparent 69%);
 }
 body .mode-options button[aria-pressed="false"] {
   background:#27294a;
@@ -162,12 +162,11 @@ body .reset-card :is(input[type="email"],input[type="password"],input[type="text
 
 /* Journey, practice and support use the same cover shape as the game tiles. */
 body .journey-intro .journey-icon {
-  background:#231433 url("art-streak.webp") center/cover no-repeat;
-  border:1px solid #ffb65b61;
-  border-radius:24px;
+  background:url("art-fox-sprint.webp") center/contain no-repeat;
   font-size:0;
-  width:110px;
-  height:78px;
+  width:168px;
+  max-width:100%;
+  height:106px;
   margin:12px auto 4px;
   filter:drop-shadow(0 6px 18px #db663426);
 }
@@ -182,12 +181,13 @@ body .community-card,body .support-card,body .track-card:not(.selected),
 }
 body .progress-card .streak-value,body .training-hero li > span {color:var(--vq-studio-gold)}
 body .training-hero .journey {background:var(--vq-studio-big)}
-body .training-hero .journey::before {
+body .training-hero .journey::before,
+body.native-shell .training-hero::before {
   content:"";
   height:clamp(78px,12vw,132px);
   display:block;
   border-radius:15px;
-  background:url("art-repair.webp") center 45%/cover no-repeat;
+  background:url("art-fox-book.webp") center/contain no-repeat,radial-gradient(ellipse,#45346f,transparent 72%);
   margin:0 0 18px;
 }
 body .track-card.selected {border-color:var(--vq-studio-lime)}
@@ -201,15 +201,15 @@ body .community-hero,body .support-hero {
   background:var(--vq-studio-big);
   box-shadow:var(--vq-studio-shadow);
 }
-body .community-hero {--vq-illustration:url("art-mixed.webp")}
-body .support-hero {--vq-illustration:url("art-doors.webp")}
+body .community-hero {--vq-illustration:url("art-fox-heart.webp")}
+body .support-hero {--vq-illustration:url("art-fox-mic.webp")}
 body :is(.community-hero,.support-hero)::before {
   content:"";
   margin:0 0 18px;
   display:block;
   height:clamp(88px,30vw,172px);
   border-radius:15px;
-  background:var(--vq-illustration) center/cover no-repeat;
+  background:var(--vq-illustration) center / contain no-repeat;
 }
 body :is(.community-hero,.support-hero) > p:last-child {margin-bottom:0}
 body :is(.community-hero,.support-hero) h1 {font-size:clamp(1.9rem,5vw,2.95rem);line-height:1.14}
@@ -243,9 +243,7 @@ body.community-page main header a::before {
     height:auto;
     margin:0;
     border-radius:0 23px 23px 0;
-    background:linear-gradient(90deg,#201e40,transparent 32%),
-               linear-gradient(0deg,#221e41,transparent 20% 80%,#342558),
-               var(--vq-illustration) center / cover no-repeat;
+    inset-block:6%;
     pointer-events:none;
   }
 }
