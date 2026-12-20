@@ -24,8 +24,16 @@ h1,h2,.category b{text-wrap:balance;word-break:normal}h1{font-size:clamp(34px,4.
 @media(max-width:350px){.grid{grid-template-columns:minmax(0,1fr)}.brand small{display:none}.brand{font-size:18px}.header-actions a{font-size:14px}.header-actions button{font-size:14px}.category{padding:15px 11px}.category b{font-size:16px}.category span{font-size:14px}.round-size{font-size:14px;padding:10px 5px}.choices.visual-choices{gap:6px}.choices.visual-choices button{padding:7px;min-height:54px}}
 @media(prefers-reduced-motion:reduce){button,.bar i{transition:none}.category:hover,button:not(:disabled):active{transform:none}}
 main:has(#exhausted:not([hidden])) #lobby,main:has(#exhausted:not([hidden])) .account-notice{display:none}#exhausted{max-width:720px;margin:28px auto}#exhausted h2{font-size:28px}#exhausted .actions>*{flex:1 1 180px}.category[data-category="mixed"]::before{content:"✣";color:#77dcd4}#question,#choices button{white-space:pre-wrap}#feedback{white-space:pre-line}.choices button.grid-option{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.06em}
+#second-look{display:flex;align-items:center;gap:16px;text-align:left;width:100%;background:linear-gradient(110deg,#272041,#192837);border:1px solid #9071c88c;color:var(--text);padding:12px 18px;margin:0 0 14px;border-radius:18px;line-height:1.35}
+#second-look img{width:68px;height:68px;object-fit:contain}
+#second-look .look-copy{flex:1;min-width:0;overflow-wrap:anywhere}
+#second-look b{display:block;font-size:20px;color:var(--lime)}
+#look-hook{display:block;font-size:15px;font-weight:500;margin-top:4px}
+#second-look:hover{border-color:var(--lime)}
+#second-look .look-arrow{font-size:24px;color:var(--lime)}
+@media(max-width:460px){#second-look{gap:10px;padding:11px}#second-look img{width:46px;height:52px}#second-look b{font-size:17px}#look-hook{font-size:14px}}
 </style>
-<link href="https://playviralquiz.com/free-library.html" rel="canonical"/><link href="locale.css?v=20261212-ui-reflow" rel="stylesheet"/><script src="i18n-new-locales.js"></script><script src="i18n.js?v=20261211"></script><script src="i18n-core.js?v=20261211"></script><script src="i18n-pages.js?v=20261211"></script><script src="localized-content-new-locales.js"></script><script src="localized-questions.js?v=20261220-twist1"></script><link rel="stylesheet" href="question-feedback.css?v=20261217-evidence"><script src="question-feedback-copy.js?v=20261217-evidence"></script><script src="free-exhaustion-copy.js"></script><link rel="stylesheet" href="achievement-share.css"><script src="traffic.js?v=20261213" defer></script><link rel="stylesheet" href="cover-studio.css"><link rel="stylesheet" href="play-picks.css"><link rel="stylesheet" href="brand-studio.css"><meta name="theme-color" content="#0b1020"><link rel="stylesheet" href="visual-system.css"><link rel="stylesheet" href="game-feedback.css"><script defer src="game-feedback.js"></script><link rel="stylesheet" href="midnight.css"></head>
+<link href="https://playviralquiz.com/free-library.html" rel="canonical"/><link href="locale.css?v=20261212-ui-reflow" rel="stylesheet"/><script src="i18n-new-locales.js"></script><script src="i18n.js?v=20261211"></script><script src="i18n-core.js?v=20261211"></script><script src="i18n-pages.js?v=20261211"></script><script src="localized-content-new-locales.js"></script><script src="localized-questions.js?v=20261220-look1"></script><link rel="stylesheet" href="question-feedback.css?v=20261217-evidence"><script src="question-feedback-copy.js?v=20261217-evidence"></script><script src="free-exhaustion-copy.js"></script><link rel="stylesheet" href="achievement-share.css"><script src="traffic.js?v=20261213" defer></script><link rel="stylesheet" href="cover-studio.css"><link rel="stylesheet" href="play-picks.css"><link rel="stylesheet" href="brand-studio.css"><meta name="theme-color" content="#0b1020"><link rel="stylesheet" href="visual-system.css"><link rel="stylesheet" href="game-feedback.css"><script defer src="game-feedback.js"></script><link rel="stylesheet" href="midnight.css"></head>
 <body data-i18n-title="pages.free_library_001"><main>
 <header><a aria-label="ViralQuiz home" class="brand" data-i18n-aria-label="pages.free_library_016" href="./"><img alt="" height="39" src="brand-mark-192.png" width="39"/><span>ViralQuiz</span></a><div class="header-actions"><a data-i18n="pages.free_library_002" href="./" id="home-link">All games</a><a href="contact.html" data-i18n="questionFeedback.helpContact">Help &amp; contact</a><button aria-hidden="true" aria-label="Switch language" class="secondary" data-i18n-aria-label="pages.free_library_017" hidden="" id="language" type="button">中文</button></div><div id="locale-picker"></div></header>
 <section class="panel lobby" id="lobby">
@@ -39,6 +47,7 @@ main:has(#exhausted:not([hidden])) #lobby,main:has(#exhausted:not([hidden])) .ac
 <button aria-pressed="false" class="round-size secondary" data-count="20" data-i18n="pages.free_library_008" id="round-20" type="button">20 · Marathon</button>
 </div></div>
 <p aria-live="polite" id="message" role="status">Getting your challenge ready…</p>
+<button id="second-look" type="button" hidden><img src="art-fox-detective.webp" width="68" height="68" alt=""><span class="look-copy"><b id="look-title"></b><span id="look-hook"></span></span><span class="look-arrow" aria-hidden="true">→</span></button>
 <div class="grid" hidden="" id="category-list"></div>
 </section>
 <aside class="account-notice"><span aria-hidden="true" class="notice-mark">i</span><p><span id="account-notice">Verify your email to play. We link categories, completed rounds and estimated active time to your account. Marketing emails are optional.</span><span class="notice-links"><a href="member-login.html?next=free-library.html" id="account-link">Sign in / My account</a><a href="privacy.html" id="privacy-link">Privacy</a></span></p></aside>
@@ -62,7 +71,7 @@ main:has(#exhausted:not([hidden])) #lobby,main:has(#exhausted:not([hidden])) .ac
 <footer class="muted" id="page-footer">A small break. A sharper mind.</footer>
 </main><script defer src="midnight.js"></script>
 <script defer="" src="player-clock.js?v=1"></script>
-<script defer="" src="player-client.js?v=1-midnight1"></script>
+<script defer="" src="player-client.js?v=1-look1"></script>
 <script defer src="question-feedback.js?v=20261217-evidence"></script><script defer="" src="free-round-selection.js?v=1"></script>
-<script defer src="free-question-history.js"></script><script defer src="daily-habit-api.js"></script><script defer src="season-calendar.js"></script><script defer src="achievement-share.js"></script><script defer src="play-picks.js"></script><script defer="" src="free-library-player.js?v=8"></script>
+<script defer src="free-question-history.js"></script><script defer src="daily-habit-api.js"></script><script defer src="season-calendar.js"></script><script defer src="achievement-share.js"></script><script defer src="play-picks.js"></script><script defer="" src="free-library-player.js?v=9"></script>
 </body></html>

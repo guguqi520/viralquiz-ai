@@ -56,6 +56,35 @@ const shuffle=input=>{const arr=[...input];for(let i=arr.length-1;i>0;i--){const
 let lang=0,roundSize=5,manifest=null,category=null,bank=[],round=[],n=0,score=0,timeouts=0,answered=false,selected=-1,options=[],deadline=0,clock=null,loadId=0;
 let shardQueue=[],shardCursor=0,loadingRound=null,roundScope=null;
 const accountScope=()=>window.VQPlayer?.identityScope||null;
+let secondLook=false;
+const lookCopy={
+ en:["Second Look","Can you catch a flipped arrow, a faulty clock and a forged seal?","You’ve played this set. Try another challenge."],
+ "zh-CN":["再看一眼","反向箭头、走偏的钟、假印章，你能一一识破吗？","这组题已玩过，试试其他挑战吧。"],
+ "zh-TW":["再看一眼","反向箭頭、走偏的鐘、假印章，你能一一識破嗎？","這組題已玩過，試試其他挑戰吧。"],
+ es:["Mira otra vez","¿Detectas la flecha invertida, el reloj que falla y el sello falso?","Ya completaste esta selección. Prueba otro reto."],
+ "pt-BR":["Olhe de novo","Consegue identificar a seta invertida, o relógio com defeito e o selo falso?","Você já jogou esta seleção. Tente outro desafio."],
+ de:["Schau genau hin","Findest du den verdrehten Pfeil, die falsche Uhrzeit und das gefälschte Siegel?","Diese Rätsel hast du schon gesehen. Probiere eine andere Runde."],
+ fr:["Au second regard","Saurez-vous repérer la flèche inversée, l’horloge déréglée et le faux sceau ?","Vous avez déjà vu cette série. Essayez un autre défi."],
+ ja:["もう一度よく見て","逆向きの矢印、ずれた時計、偽物の印章。全部見抜ける？","このセットはプレイ済みです。別の問題に挑戦しましょう。"],
+ ko:["다시 한번 보세요","뒤집힌 화살표, 오차가 생긴 시계, 가짜 인장을 모두 찾을 수 있나요?","이미 풀어 본 문제예요. 다른 도전에 나서 보세요."],
+ id:["Coba lihat lagi","Bisakah kamu mengenali panah terbalik, jam yang salah, dan stempel palsu?","Kamu sudah memainkan seri ini. Coba tantangan lain."]
+};
+const lookText=()=>lookCopy[localeCode()]||lookCopy.en;
+const lookIds=typeof VQLocalQuestions!=="undefined"?VQLocalQuestions.secondLook:null;
+const lookMap=new Map((lookIds||[]).map((row,index)=>[row.id,{index,tier:row.tier}]));
+function lookMeta(row){return lookMap.get(VQFreeQuestionHistory.identity(row));}
+function updateLookEntry(){
+ const entry=byId("second-look");
+ if(!entry||!manifest?.categories?.featured||!lookIds?.length)return;
+ const [title,hook]=lookText();
+ byId("look-title").textContent=title;
+ byId("look-hook").textContent=hook;
+ entry.hidden=!VQFreeQuestionHistory.unseen(lookIds,accountScope()).length;
+}
+function libraryPath(key,special){
+ return "free-library.html?category="+key+"&size="+roundSize+(special?"&set=second-look":"");
+}
+function titleFor(key){return secondLook?lookText()[0]:pair(labels[key]);}
 function ownRound(){
  if(roundScope===accountScope())return true;
  ++loadId;stopClock();round=[];roundScope=null;show('quiz',false);show('result',false);closeExhaustion();status(tx('another'));return false;
@@ -91,7 +120,7 @@ function showExhaustion(){
 }
 function stopClock(){if(clock!==null){clearInterval(clock);clock=null;}}
 function remaining(){return Math.max(0,Math.ceil((deadline-Date.now())/1000));}
-function timerSeconds(){const row=round[n],q=row?.question,prompt=q?.[lang]||'';const difficulty=row?.difficulty||q?.difficulty;const proof=q?.proof?.kind;const base=category==="visual"&&!proof?25:30;const byDifficulty=difficulty==='hard'?70:difficulty==='medium'?50:0;const byProof=['coins','overlap','inverse','clock','alternate','pigeonhole','reverse','machine'].includes(proof)?45:0;const weighted=Array.from(prompt).reduce((length,char)=>length+(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(char)?2:1),0);return Math.max(base,byDifficulty,byProof,weighted>300?65:weighted>180||prompt.includes('\n')?50:base);}
+function timerSeconds(){const row=round[n],q=row?.question,prompt=q?.[lang]||'';const difficulty=row?.difficulty||q?.difficulty||(lookMap.size?lookMeta(row)?.tier:null);const proof=q?.proof?.kind;const base=category==="visual"&&!proof?25:30;const byDifficulty=difficulty==='hard'?70:difficulty==='medium'?50:0;const byProof=['coins','overlap','inverse','clock','alternate','pigeonhole','reverse','machine'].includes(proof)?45:0;const weighted=Array.from(prompt).reduce((length,char)=>length+(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(char)?2:1),0);return Math.max(base,byDifficulty,byProof,weighted>300?65:weighted>180||prompt.includes('\n')?50:base);}
 function timerTick(){
  const el=byId("timer");
  const secs=remaining();
@@ -129,7 +158,7 @@ function updateCategories(){
   total.textContent=pair(categoryDescriptions[key]);
   button.append(name,total);button.addEventListener("click",()=>openCategory(key));list.append(button);
  }
- show("category-list",true);
+ show("category-list",true);updateLookEntry();
 }
 function setRound(count){
  if(![5,10,20].includes(count))return;
@@ -189,13 +218,14 @@ async function loadNextShard(version){
  bank.push(...obj.rows);shardCursor++;
  return true;
 }
-async function openCategory(key){
+async function openCategory(key,collection=false){
+ const special=key==="featured"&&collection===true;
  if(!categoryPattern.test(key)||!manifest?.categories?.[key])return;
- if(typeof VQPlayer!=="undefined"&&!VQPlayer.require(()=>openCategory(key),"free-library.html?category="+key+"&size="+roundSize))return;
+ if(typeof VQPlayer!=="undefined"&&!VQPlayer.require(()=>openCategory(key,special),libraryPath(key,special)))return;
  const version=++loadId;
  stopClock();closeExhaustion();show("quiz",false);show("result",false);
- category=key;bank=[];shardCursor=0;
- status(tx("opening")+pair(labels[key])+"…");
+ category=key;secondLook=special;bank=[];shardCursor=0;
+ status(tx("opening")+titleFor(key)+"…");
  try{
   const spec=manifest.categories[key];
   if(extended()){
@@ -217,12 +247,22 @@ async function openCategory(key){
 }
 async function deal(version=loadId){
  if(!category||version!==loadId||loadingRound?.version===version)return;
- if(typeof VQPlayer!=="undefined"&&!VQPlayer.require(()=>deal(version),"free-library.html?category="+category+"&size="+roundSize))return;
+ if(typeof VQPlayer!=="undefined"&&!VQPlayer.require(()=>deal(version),libraryPath(category,secondLook)))return;
  const operation={version};loadingRound=operation;stopClock();
  closeExhaustion();show("result",false);show("quiz",false);
  try{
   const count=Math.min(roundSize,manifest.categories[category].question_count);
   const scope=accountScope();
+  if(secondLook){
+   // Use the verified featured shards and normal history, including when a
+   // player switches from a regular round or a different language.
+   while(shardCursor<shardQueue.length){
+    await loadNextShard(version);
+    if(version!==loadId||accountScope()!==scope)return;
+   }
+   bank=bank.filter(row=>lookMeta(row)).sort((a,b)=>lookMeta(a).index-lookMeta(b).index);
+   if(!lookMap.size||bank.length!==lookMap.size)throw Error("Incomplete Second Look set");
+  }
   let unseen=VQFreeQuestionHistory.unseen(bank,scope);
   const firstPass=category==='mixed'?new Set(shardQueue.map(pointer=>pointer.name.split('-')[0])).size:0;
   const needsKinds=()=>category==='mixed'&&new Set(unseen.map(row=>row.id.split('-')[0])).size<Math.min(count,firstPass);
@@ -232,10 +272,14 @@ async function deal(version=loadId){
    unseen=VQFreeQuestionHistory.unseen(bank,scope);
   }
   if(version!==loadId||accountScope()!==scope)return;
-  if(!unseen.length){showExhaustion();return true;}
-  round=VQFreeRoundSelection[category==='mixed'?'pickMixed':'pick'](unseen,Math.min(count,unseen.length));
+  if(!unseen.length){
+   if(secondLook){updateLookEntry();status(lookText()[2]);return false;}
+   showExhaustion();return true;
+  }
+  round=secondLook?unseen.slice(0,count):VQFreeRoundSelection[category==='mixed'?'pickMixed':'pick'](unseen,Math.min(count,unseen.length));
   if(!round.length)throw Error("Invalid fresh round");
   VQFreeQuestionHistory.reserve(round,scope);
+  updateLookEntry();
   roundScope=scope;
   n=0;score=0;timeouts=0;answered=false;selected=-1;
   if(typeof VQPlayer!=="undefined")VQPlayer.begin(category,"free_library",round.length);
@@ -256,7 +300,7 @@ function startQuestion(){
 }
 function draw(){
  const q=round[n].question;
- byId("progress").textContent=(n+1)+"/"+round.length+" · "+pair(labels[category]);
+ byId("progress").textContent=(n+1)+"/"+round.length+" · "+titleFor(category);
  byId("progress-bar").style.width=(((n+1)/round.length)*100)+"%";
  byId("question").textContent=q[lang];
  const node=byId("choices");node.replaceChildren();
@@ -298,7 +342,8 @@ function advance(){
  byId("score").focus?.();
 }
 function renderResult(){
- window.VQAchievementShare?.mount(document.querySelector('#result .actions'),{title:(labels[category]?pair(labels[category]):tx('heading')),score,total:round.length});
+ byId("more").hidden=secondLook&&!VQFreeQuestionHistory.unseen(bank,accountScope()).length;
+ window.VQAchievementShare?.mount(document.querySelector('#result .actions'),{title:(labels[category]?titleFor(category):tx('heading')),score,total:round.length});
  byId("score").textContent=tx("score")+score+"/"+round.length;
  byId("result-note").textContent=score===round.length?tx("perfect"):
   score>=Math.ceil(round.length*0.6)?tx("good"):tx("again");
@@ -317,7 +362,7 @@ async function load(){
    updateCategories();status(tx("available"));
    const params=new URLSearchParams(location.search),key=params.get("category"),size=Number(params.get("size"));
    if([5,10,20].includes(size))setRound(size);
-   if(categoryPattern.test(key)&&manifest.categories[key])void openCategory(key);
+   if(categoryPattern.test(key)&&manifest.categories[key])void openCategory(key,params.get("set")==="second-look");
    return;
   }
   const obj=decode(await fetchBytes(root+"manifest.json",85000));
@@ -334,10 +379,11 @@ async function load(){
   if(typeof location!=="undefined"){
    const params=new URLSearchParams(location.search),key=params.get("category"),size=Number(params.get("size"));
    if([5,10,20].includes(size))setRound(size);
-   if(categoryPattern.test(key)&&manifest.categories[key])void openCategory(key);
+   if(categoryPattern.test(key)&&manifest.categories[key])void openCategory(key,params.get("set")==="second-look");
   }
  }catch{status(tx("loadFailed"));}
 }
+byId("second-look")?.addEventListener("click",()=>openCategory("featured",true));
 byId("exhausted-other").addEventListener("click",()=>{closeExhaustion();status(tx("another"));byId("page-heading").focus?.();});
 byId("exhausted-check").addEventListener("click",()=>location.reload());
 byId("language").addEventListener("click",translate);
@@ -347,7 +393,7 @@ byId("more").addEventListener("click",()=>deal());
 window.VQIsSafeAdBreak=()=>byId('quiz').hidden&&byId('result').hidden&&!exhausted;
 byId("return").addEventListener("click",()=>{stopClock();show("result",false);status(tx("another"));byId("page-heading").focus?.();if(typeof window.dispatchEvent==='function'&&typeof CustomEvent==='function')window.dispatchEvent(new CustomEvent('vq:between-rounds'));});
 document.querySelectorAll(".round-size").forEach(b=>b.addEventListener("click",()=>setRound(Number(b.dataset.count))));
-window.addEventListener('vq:native-session-changed',()=>{if(round.length)ownRound();});
+window.addEventListener('vq:native-session-changed',()=>{if(round.length)ownRound();updateLookEntry();});
 if(typeof VQLocale!=="undefined")translate();
 status(tx("loading"));
 load();

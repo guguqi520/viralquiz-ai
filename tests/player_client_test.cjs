@@ -86,6 +86,9 @@ function fixture({session=true,confirmed=true,authStatus=200,analyticsStatus=200
   assert.equal(anonymous.api.continuation(url),null,"Deletion continuation must remain a local safe page");
  for(const [input,expected] of [
   ["index.html?quiz=logic&seed=7","index.html?quiz=logic&seed=7&lang=system"],
+  ["free-library.html?category=featured&size=5&set=second-look","free-library.html?category=featured&size=5&set=second-look&lang=system"],
+  ["free-library.html?category=featured&set=unknown","free-library.html?category=featured&lang=system"],
+  ["free-library.html?category=mixed&size=5&set=second-look","free-library.html?category=mixed&size=5&lang=system"],
   ["free-library.html?category=mixed&size=5","free-library.html?category=mixed&size=5&lang=system"],
   ["premium-library.html?mode=challenge","premium-library.html?mode=challenge&lang=system"],
   ["premium-curriculum.html?unit=logic-ordering","premium-curriculum.html?track=logic&unit=logic-ordering&lang=system"],

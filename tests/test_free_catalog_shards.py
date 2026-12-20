@@ -73,7 +73,7 @@ class FreeCatalogShardsTests(unittest.TestCase):
                 if record["source"]=="published_featured":
                     actual[record["question"][0]]=record.get("explanation")
         self.assertEqual(actual,notes)
-        self.assertEqual(len(actual),101)
+        self.assertEqual(len(actual),121)
 
     def test_output_must_be_outside_repo(self):
         with self.assertRaisesRegex(ValueError,"inside public repository"):

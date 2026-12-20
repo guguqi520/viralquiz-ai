@@ -97,6 +97,7 @@
     const category=url.searchParams.get("category"),size=url.searchParams.get("size");
     if(["logic","trivia","visual","featured","ai","mixed"].includes(category))next.set("category",category);
     if(["5","10","20"].includes(size))next.set("size",size);
+    if(category==="featured"&&url.searchParams.get("set")==="second-look")next.set("set","second-look");
    }
    if(name==="premium-library.html"){
     const mode=url.searchParams.get("mode");if(["learn","challenge"].includes(mode))next.set("mode",mode);

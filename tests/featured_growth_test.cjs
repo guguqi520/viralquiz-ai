@@ -6,7 +6,7 @@ const path = require("node:path");
 const ctx = vm.createContext({});
 vm.runInContext(fs.readFileSync(path.join(__dirname,"../featured-free.js"),"utf8"), ctx);
 const bank = vm.runInContext("FREE_FEATURED_QUESTIONS",ctx);
-const appended = bank.slice(85);
+const appended = bank.slice(85,101);
 assert.equal(appended.length,16);
 const selected = i=>appended[i][2][appended[i][3]].split("|")[0];
 const expected = ["↑","0","T","5","A","0","Juice","4","Northwest and southeast","5 and 8","Drawer B","B and C","All four corners","Blue","Right","432"];
