@@ -249,6 +249,68 @@ class GeneratedOptionTests(unittest.TestCase):
             self.assertEqual(quality.validate_generated_candidate(row, "free"), row)
 
 
+class GeneratedCopyTests(unittest.TestCase):
+    def check_new_only(self, row, code):
+        snapshot = quality.snapshot_fingerprint(row)
+        with self.assertRaisesRegex(quality.QualityError, "^" + code + "$"):
+            quality.validate_generated_candidate(row, row["tier"])
+        self.assertEqual(quality.snapshot_fingerprint(row), snapshot)
+
+    def test_measurements_need_a_translated_connector(self):
+        row = candidate()
+        row["options"][0] = ["8 °C and 4.5 mg/L", "8 °C and 4.5 mg/L"]
+        self.check_new_only(row, "untranslated_quantity_connector")
+        for text in ("8 °C 和 4.5 mg/L", "8 °C、4.5 mg/L", "8°C / 4.5mg/L"):
+            row["options"][0][1] = text
+            self.assertEqual(quality.validate_generated_candidate(row, "free"), row)
+        row["options"][0] = ["0 AND 1", "0 AND 1"]
+        self.assertEqual(quality.validate_generated_candidate(row, "free"), row)
+
+    def test_abandoned_arithmetic_draft_is_not_a_worked_solution(self):
+        for lang, draft in enumerate([" First 5! /? No, start over.", " 先算 5！÷？不对，重算。"]):
+            row = candidate()
+            row["explanation"][lang] += draft
+            self.check_new_only(row, "unfinished_solution_draft")
+        row = candidate()
+        row["explanation"][0] += " Does 6! work? No, because the two parts differ."
+        self.assertEqual(quality.validate_generated_candidate(row, "free"), row)
+
+    def test_complete_solution_in_either_language_or_any_hint_is_blocked(self):
+        for lang, disclosure in enumerate([
+            "The correct choice must match both 8 °C and 4.5 mg/L. Check your work.",
+            "所以正确答案要同时对应 8°C 和 4.5 mg/L。然后再检查一次。",
+        ]):
+            for index in range(3):
+                row = candidate(tier="premium")
+                row["options"][row["correct"]] = ["8 °C and 4.5 mg/L", "8 °C 和 4.5 mg/L"]
+                row["hints"][index][lang] = disclosure
+                self.check_new_only(row, "hint_discloses_answer")
+
+    def test_intermediate_values_and_prefixes_do_not_disclose_a_solution(self):
+        for tail in ("120", "12.5", "12/7", "12 plus a remainder", "12 − 1"):
+            row = candidate(tier="premium")
+            row["hints"][0][0] = "Check whether the final result is " + tail + "."
+            self.assertEqual(quality.validate_generated_candidate(row, "premium"), row)
+        row = candidate(tier="premium")
+        row["hints"][1][0] = "The final answer must be 12."
+        self.check_new_only(row, "hint_discloses_answer")
+
+    def test_count_claim_requires_contradictory_visible_cells(self):
+        row = candidate()
+        row["category"] = "patterns"
+        row["question"] = [
+            "Moving right adds one more shape. Row 1: ◆, △, ●; row 2: △, ●, ◆. What follows?",
+            "形状依次变化，问下一项是什么？",
+        ]
+        self.check_new_only(row, "inconsistent_grid_symbol_counts")
+        row["question"][0] = "Read the rows in order. Which shape should come next?"
+        row["question"][1] = "第1行：△，●，◆；第2行：●，◆，△。下一个是什么？"
+        row["explanation"][1] += "每向右一步，数量加一。"
+        self.check_new_only(row, "inconsistent_grid_symbol_counts")
+        row["question"][1] = "第1行：△，●●，◆◆◆；第2行：●，◆◆，△△△。下一个是什么？"
+        self.assertEqual(quality.validate_generated_candidate(row, "free"), row)
+
+
 class DuplicateTests(unittest.TestCase):
     def test_cross_tier_fingerprint_survives_option_reorder_and_new_ids(self):
         old = candidate()
@@ -397,6 +459,41 @@ class QuotaTests(unittest.TestCase):
         report = quality.diversity_report(rows, 10)
         self.assertIn("category_concentration", report["blockers"])
         self.assertFalse(report["passed"])
+
+
+class DerivedClueTests(unittest.TestCase):
+    def test_rank_clues_validate_selected_order_in_both_languages(self):
+        from daily_question_quality import _check_rank_choices, QualityError
+        problem = dict(question=["G finishes immediately before H. F is exactly two places ahead of H. What is the finishing order?", "名次如何？"],
+                       options=[["F G H J", "F、G、H、J"]], correct=0)
+        _check_rank_choices(problem)
+        for edition in (0, 1):
+            old = problem["options"][0][edition]
+            problem["options"][0][edition] = "F G J H"
+            with self.assertRaisesRegex(QualityError, "ranking_clue_conflict"):
+                _check_rank_choices(problem)
+            problem["options"][0][edition] = old
+        problem["question"][0] = "G ranks after H. J finishes 2 places behind F. What is the final ranking?"
+        problem["options"] = [["F H J G", "F H J G"]]
+        _check_rank_choices(problem)
+        problem["options"] = [["F G H J", "F G H J"]]
+        with self.assertRaisesRegex(QualityError, "ranking_clue_conflict"):
+            _check_rank_choices(problem)
+        problem["question"][0] = "J is before G. Which finishing order is impossible?"
+        _check_rank_choices(problem)
+
+    def test_explicit_units_and_path_probabilities(self):
+        from daily_question_quality import _check_physical_assumptions, QualityError
+        row = dict(question=["The mass equals the weight of the liquid.", "液体"], options=[])
+        with self.assertRaisesRegex(QualityError, "inconsistent_physical_quantity"):
+            _check_physical_assumptions(row)
+        row.update(question=["Two disjoint paths have different success probabilities. Find the probability of at least one success.", "两条路径"],
+                   options=[[s, s] for s in ("1/3", "1/5", "3/4", "2/7")])
+        with self.assertRaisesRegex(QualityError, "route_independence_unspecified"):
+            _check_physical_assumptions(row)
+        row["question"][0] += " All component outcomes are mutually independent."
+        row["question"][1] = "每一段的结果均相互独立。"
+        _check_physical_assumptions(row)
 
 
 if __name__ == "__main__":
