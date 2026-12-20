@@ -30,14 +30,29 @@ function solution(p){
   case'wordLength':assert.equal(Array.from(p.answer).length,p.count);return p.answer;
   case'antonym':case'categoryWord':return p.answer;
   case'fact':return null;
+  case'curatedTwist':return p.answer; // independently cross-checked against bilingual bank below
   default:throw Error('Unreviewed proof kind: '+p.kind);
  }
 }
 let checked=0,generated=0;
 const en=bank.list('en');
+const twistIndexes=[0,1,2,3,0,1,2,3,0,1,3,2,1,3,0,2];
+const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const vq=vm.createContext({});
+vm.runInContext(fs.readFileSync(path.join(__dirname,'../featured-free.js'),'utf8'),vq);
+const original=vm.runInContext('FREE_FEATURED_QUESTIONS.slice(85)',vq);
+assert.equal(original.length,16);
+for(const [i,q] of original.entries()){
+ assert.equal(q[3],twistIndexes[i]);
+ for(const [locale,l] of [['en',0],['zh-CN',1]]){
+  const translated=bank.list(locale,'featured').find(row=>row.proof.kind==='curatedTwist'&&row.proof.index===i);
+  assert.ok(translated);assert.equal(translated[0],q[l]);
+  assert.equal(translated[2][translated[3]],q[2][q[3]].split('|')[l]);
+ }
+}
 for(const locale of bank.locales){
  const all=bank.list(locale);
- assert.equal(all.length,158);
+ assert.equal(all.length,174);
  assert.equal(new Set(all.map(q=>q.id)).size,all.length);
  assert.equal(new Set(all.map(q=>q[0])).size,all.length);
  assert.ok(new Set(all.map(q=>q.mechanism)).size>=22);

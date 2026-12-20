@@ -8,11 +8,11 @@ const script=fs.readFileSync(path.join(root,"featured-free.js"),"utf8");
 const context=vm.createContext({});
 vm.runInContext(script,context);
 const bank=vm.runInContext("FREE_FEATURED_QUESTIONS",context);
-assert.equal(bank.length,85);
+assert.equal(bank.length,101);
 const explanations=vm.runInContext("FREE_FEATURED_EXPLANATIONS",context);
 assert.equal(explanations.size,bank.length);
-assert.equal(new Set(bank.map(q=>q[0])).size,85);
-assert.equal(new Set(bank.map(q=>q[1])).size,85);
+assert.equal(new Set(bank.map(q=>q[0])).size,101);
+assert.equal(new Set(bank.map(q=>q[1])).size,101);
 for(const [i,q] of bank.entries()){
  assert.equal(q.length,4,`row ${i} malformed`);
  assert.ok(q[0].length>=12 && q[1].length>=6);
@@ -40,11 +40,11 @@ const spam=[
 ];
 const distinct=[["Three people stand in line. Who is first?","谁在前面？",["A","B","C","D"],0]];
 const good=selectPool([...spam,...distinct]);
-assert.equal(good.length,86);
+assert.equal(good.length,102);
 assert.ok(good.some(q=>q[0]===distinct[0][0]));
 assert.ok(spam.every(q=>!good.some(item=>item[0]===q[0])));
 const index=fs.readFileSync(path.join(root,"index.html"),"utf8");
-for(const term of ['featured-free.js?v=1',"function featuredFreeTile()","start('featured')","game=id==='featured'","featuredFreeExplanation(q,l)","featuredFreeLogicPool(game.q)","else if(id==='featured'"]){
+for(const term of ['featured-free.js?v=2',"function featuredFreeTile()","start('featured')","game=id==='featured'","featuredFreeExplanation(q,l)","featuredFreeLogicPool(game.q)","else if(id==='featured'"]){
  assert(index.includes(term),term);
 }
 assert(index.includes("game.id!=='personality'&&featuredFreeExplanation(q,l)"),"Curated explanations should also be available in regular logic and daily rounds.");
@@ -59,4 +59,6 @@ assert(index.includes("不服？再来一局"),"Result screen should invite a re
 
 assert(!script.includes("fetch(") && !script.includes("localStorage"));
 assert(!script.toLowerCase().includes("adult")||script.includes("adult bank"));
-console.log("PASS: 85 bilingual distinct original featured puzzles, mapped explanations, local-only timed game entry.");
+console.log("PASS: 101 bilingual distinct original featured puzzles, mapped explanations, local-only timed game entry.");
+
+require("./featured_growth_test.cjs");
