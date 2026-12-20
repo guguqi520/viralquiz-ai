@@ -7,7 +7,7 @@ const ROOT=path.resolve(__dirname,'..'),ORIGIN='https://vq-store-launch.invalid'
 const PLAY='https://play.google.com/store/apps/details?id=com.playviralquiz.mobile';
 const locales=['en','zh-CN','zh-TW','es','pt-BR','ja','de','fr','id','ko'];
 const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.webmanifest':'application/manifest+json'};
-const profiles=['https://www.facebook.com/ViralQuizAI','https://www.instagram.com/viralquizai/'].sort();
+const profiles=['https://www.facebook.com/ViralQuizAI','https://www.instagram.com/playviralquiz/'].sort();
 (async()=>{
  const browser=await chromium.launch({headless:true,...(process.env.VQ_BROWSER_EXECUTABLE?{executablePath:process.env.VQ_BROWSER_EXECUTABLE}:{}),args:['--no-sandbox']});
  try{

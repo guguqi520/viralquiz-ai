@@ -3,7 +3,7 @@
 (function(root){'use strict';
  const doc=root.document;if(!doc)return;
  const KEY='vq_community_prompt_seen_v1',WEEK=7*24*60*60*1000;
- const PROFILES=Object.freeze({Instagram:'https://www.instagram.com/viralquizai/',Facebook:'https://www.facebook.com/ViralQuizAI'});
+ const PROFILES=Object.freeze({Instagram:'https://www.instagram.com/playviralquiz/',Facebook:'https://www.facebook.com/ViralQuizAI'});
  const dismissCopy={en:'Dismiss suggestion','zh-CN':'关闭关注建议',es:'Cerrar sugerencia','pt-BR':'Fechar sugestão',ja:'おすすめを閉じる',de:'Vorschlag schließen',fr:'Fermer la suggestion','zh-TW':'關閉追蹤建議',id:'Tutup saran',ko:'추천 닫기'};
  const locale=()=>root.VQLocale?.get()||'en';
  const text=key=>root.VQCommunityCopy?.[locale()]?.[key]||root.VQCommunityCopy?.en?.[key]||'';

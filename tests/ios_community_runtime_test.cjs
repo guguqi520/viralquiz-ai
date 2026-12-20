@@ -5,7 +5,7 @@ const copySource=fs.readFileSync(path.join(__dirname,'../community-copy.js'),'ut
 const extraSource=fs.readFileSync(path.join(__dirname,'../i18n-new-locales.js'),'utf8');
 const copy=require('../community-copy.js');
 const KEY='vq_community_prompt_seen_v1',WEEK=7*24*60*60*1000;
-const profiles=['https://www.facebook.com/ViralQuizAI','https://www.instagram.com/viralquizai/'].sort();
+const profiles=['https://www.facebook.com/ViralQuizAI','https://www.instagram.com/playviralquiz/'].sort();
 const descendants=node=>node?[node,...node.children.flatMap(descendants)]:[];
 class Element{
  constructor(tag,doc){this.tagName=tag.toUpperCase();this.doc=doc;this.children=[];this.parentElement=null;this.dataset={};this.attributes={};this.events=new Map();this.className='';this.id='';this._hidden=false;this._text='';}

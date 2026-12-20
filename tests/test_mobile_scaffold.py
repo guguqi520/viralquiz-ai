@@ -156,7 +156,7 @@ assert.equal(box.VQNative.routeLink("premium-curriculum.html?track=logic&lang=fr
 assert.equal(box.VQNative.routeLink("https://playviralquiz.com/premium-curriculum.html?track=numbers"),"premium-curriculum.html?track=numbers");
 assert.equal(box.VQNative.routeLink("community.html?lang=ko"),"community.html?lang=ko");
 assert.equal(box.VQNative.routeLink("https://playviralquiz.com/community.html?lang=zh-TW"),"community.html?lang=zh-TW");
-for(const target of ["https://www.facebook.com/ViralQuizAI","https://www.instagram.com/viralquizai/"])assert.equal(box.VQNative.routeLink(target),target);
+for(const target of ["https://www.facebook.com/ViralQuizAI","https://www.instagram.com/playviralquiz/"])assert.equal(box.VQNative.routeLink(target),target);
 assert.equal(box.VQNative.routeLink("https://checkout.stripe.com/test"),null,"Skill Paths cannot reopen website checkout in the native app");
 '''
             probe=subprocess.run(["node","-e",route_probe,str(dest/"player-client.js"),str(dest/"native-runtime.js"),str(dest/"training-content.js")],

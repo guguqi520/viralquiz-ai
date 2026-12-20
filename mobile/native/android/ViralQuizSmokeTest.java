@@ -1353,7 +1353,7 @@ public class ViralQuizSmokeTest {
             // No actual social account login or external navigation in CI.
             assertEquals("true", evaluate("(function(){var links=Array.from(document.querySelectorAll('.community-social'));" +
                 "return links.map(function(link){return link.href;}).sort().join('|')===" +
-                "'https://www.facebook.com/ViralQuizAI|https://www.instagram.com/viralquizai/' && " +
+                "'https://www.facebook.com/ViralQuizAI|https://www.instagram.com/playviralquiz/' && " +
                 "links.every(function(link){return link.target==='_blank' && link.rel==='noopener noreferrer';}) && " +
                 "document.querySelector('[data-community=optional]').textContent===VQCommunityCopy[VQLocale.get()].optional;})()"));
             assertEventually("!!document.querySelector('#native-tabbar [data-native-tab=home]')");
