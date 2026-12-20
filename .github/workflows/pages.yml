@@ -45,6 +45,9 @@ on:
       - 'daily_free_publication.py'
       - 'daily_question_quality.py'
       - 'free_catalog_shards.py'
+      - 'free_editorial.py'
+      - 'free-editorial-fixes.json'
+      - 'tests/test_free_editorial.py'
       - 'public_free_routing.py'
       - 'free-reviewed-expansion.json'
       - 'play-trends.json'
@@ -139,6 +142,7 @@ jobs:
           # The former combined daily generator is retired and must not gate
           # the current general-only static site or run paid generation.
           python -m unittest tests.test_general_only_site -v
+          python -m unittest tests.test_free_editorial -v
           python -m unittest tests.test_support_pause_privacy -v
           python -m unittest tests.test_premium_billing_terms -v
           python -m unittest tests.test_customer_support_contact -v

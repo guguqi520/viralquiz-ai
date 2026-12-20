@@ -699,7 +699,9 @@ def generation_prompt(tier: str, count: int, category: str | list[str]) -> str:
         "English text with ordinary ASCII English letters, and accurate Simplified Chinese text "
         "with Chinese characters. Do not use only numbers, formulas, units, labels, or quoted "
         "English tokens in these prose fields. Answer options may remain language-neutral numbers, "
-        "formulas, units, or quoted English tokens when appropriate. These are self-contained puzzles: "
+        "formulas, units, or quoted English tokens when appropriate. Translate whole answer "
+        "sentences into Chinese and keep each distractor's value aligned with its English twin. "
+        "These are self-contained puzzles: "
         "include every needed rule and fact in the prompt. No current events, unverified trivia, "
         "medical/legal/financial advice, famous recycled riddles, copyrighted wording, or personal data. "
         "One uniquely provable correct option, three plausible but false distractors. Independently solve "
@@ -932,7 +934,8 @@ class DailyPipeline:
                 category_slots = Counter(requested_categories)
                 for i, raw in enumerate(candidates):
                     try:
-                        row = quality.validate_candidate(dict(raw, id=f"{tier}-{batch_key}-{i}", tier=tier), tier)
+                        row = quality.validate_generated_candidate(
+                            dict(raw, id=f"{tier}-{batch_key}-{i}", tier=tier), tier)
                         if category_slots[row["category"]] <= 0:
                             raise quality.QualityError("unexpected_requested_category")
                         if tier == "free" and not free_routing.visible_pattern(row):

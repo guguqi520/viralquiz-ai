@@ -259,7 +259,18 @@ def verify_deployment(root: Path, day: str, accepted: list, fetcher=fetch) -> di
     if hashlib.sha256(manifest_bytes).hexdigest() != pointer.get("sha256"):
         raise ValueError("Live catalog differs from deployed revision")
     manifest = json.loads(manifest_bytes)
-    desired = {digest(row["question"]): row for row in expected["rows"]}
+    from free_editorial import corrections
+    fixes = corrections(root)
+    desired, revised_notes = {}, {}
+    for original in expected["rows"]:
+        key = digest(original["question"])
+        fix = fixes.get(key)
+        if fix:
+            if fix["id"] != original["id"]:
+                raise ValueError("Free correction source mismatch")
+            key = digest(fix["question"])
+            revised_notes[key] = dict(zip(("en", "zh-CN"), fix["explanation"]))
+        desired[key] = original
     found = set()
     destinations = {row.get("public_category", "ai") for row in expected["rows"]}
     if not destinations.issubset(PUBLIC_CATEGORIES):
@@ -289,6 +300,8 @@ def verify_deployment(root: Path, day: str, accepted: list, fetcher=fetch) -> di
                         row.get("source_id") != source["id"] or row.get("content_category") != source["category"]
                         or row.get("routing_policy") != ROUTING_POLICY):
                     raise ValueError("Deployed Free source identity or route mismatch")
+                if code in revised_notes and row.get("explanation") != revised_notes[code]:
+                    raise ValueError("Deployed Free correction explanation mismatch")
                 found.add(code)
     if len(desired) != len(accepted) or found != set(desired):
         raise ValueError("Not all accepted Free questions are deployed" if len(accepted) != 50 else

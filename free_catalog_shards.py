@@ -272,6 +272,9 @@ def stage(root: Path,output: Path,shard_size: int=SHARD_SIZE):
         raise FileExistsError("Staging output must be new")
     if type(shard_size) is not int or not 10<=shard_size<=250:
         raise ValueError("Invalid shard batch size")
+    from free_editorial import corrections, digest as question_digest
+    fixes = corrections(root)
+    applied = set()
     groups,non_scored_count=_rows(root)
     _, source_routes = archive_groups(root)
     supplement=reviewed_expansion(root)
@@ -325,6 +328,14 @@ def stage(root: Path,output: Path,shard_size: int=SHARD_SIZE):
             reviewed=supplement.get(fingerprint(question))
             if reviewed:
                 record.update({"source_id":reviewed["id"],"explanation":{"en":reviewed["explanation"][0],"zh-CN":reviewed["explanation"][1]}})
+            # Keep original identity, route and local-history key for an erratum.
+            fix = fixes.get(question_digest(question)) if fixes else None
+            if fix:
+                if not original or original["source_id"] != fix["id"]:
+                    raise ValueError("Free correction lost its original route")
+                record["question"] = fix["question"]
+                record["explanation"] = dict(zip(("en", "zh-CN"), fix["explanation"]))
+                applied.add(fix["id"])
             records.append(record)
         entries=[]
         for start in range(0,len(records),shard_size):
@@ -340,6 +351,8 @@ def stage(root: Path,output: Path,shard_size: int=SHARD_SIZE):
         manifest["categories"][category]={
             "question_count":len(records),"shards":entries
         }
+    if len(applied) != len(fixes):
+        raise ValueError("An approved Free correction did not reach the catalog")
     output.mkdir(parents=True)
     for name,body in prepared:
         with (output/name).open("xb") as file:
