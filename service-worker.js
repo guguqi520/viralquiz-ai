@@ -1,7 +1,7 @@
 /* ViralQuiz installable app shell. Cache public offline-safe gameplay only.
    Never intercept member, Stripe, Supabase, Premium, or publication JSON. */
 "use strict";
-const CACHE="vq-public-shell-2026-12-20-v35-quizzy-festivals";
+const CACHE="vq-public-shell-2026-12-20-v36-second-look";
 const SHELL=["/about.html","/midnight.js","/midnight-free.js","/midnight.css","/visual-system.css","/game-feedback.css","/game-feedback.js",
 "/season-calendar.js","/art-winter-village.webp","/art-midnight-sky.webp","/art-festive-gift.webp","/art-festive-clock.webp",
 "/cover-studio.css","/brand-studio.css","/holiday-challenges.js","/holiday-challenges.css","/play-progress.js","/play-progress.css","/play-picks.js","/play-picks.css","/art-hero.webp","/art-premium.webp",

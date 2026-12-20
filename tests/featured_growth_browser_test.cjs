@@ -9,7 +9,7 @@ const base=path.resolve(process.env.VQ_TWIST_BUILD||'../twists-build');
 const origin='https://vq-twist.invalid';
 const sandbox=vm.createContext({});
 vm.runInContext(fs.readFileSync(path.join(__dirname,'../featured-free.js'),'utf8'),sandbox);
-const newBank=vm.runInContext('FREE_FEATURED_QUESTIONS.slice(85)',sandbox);
+const newBank=vm.runInContext('FREE_FEATURED_QUESTIONS.slice(85,101)',sandbox);
 const notes=vm.runInContext('FREE_FEATURED_EXPLANATIONS',sandbox);
 const localized=require('../localized-questions.js');
 const wanted=new Set(newBank.map(q=>q[0]));

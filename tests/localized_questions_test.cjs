@@ -30,7 +30,7 @@ function solution(p){
   case'wordLength':assert.equal(Array.from(p.answer).length,p.count);return p.answer;
   case'antonym':case'categoryWord':return p.answer;
   case'fact':return null;
-  case'curatedTwist':return p.answer; // independently cross-checked against bilingual bank below
+  case'secondLook':case'curatedTwist':return p.answer; // independently cross-checked against bilingual bank below
   default:throw Error('Unreviewed proof kind: '+p.kind);
  }
 }
@@ -40,7 +40,7 @@ const twistIndexes=[0,1,2,3,0,1,2,3,0,1,3,2,1,3,0,2];
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const vq=vm.createContext({});
 vm.runInContext(fs.readFileSync(path.join(__dirname,'../featured-free.js'),'utf8'),vq);
-const original=vm.runInContext('FREE_FEATURED_QUESTIONS.slice(85)',vq);
+const original=vm.runInContext('FREE_FEATURED_QUESTIONS.slice(85,101)',vq);
 assert.equal(original.length,16);
 for(const [i,q] of original.entries()){
  assert.equal(q[3],twistIndexes[i]);
@@ -52,7 +52,7 @@ for(const [i,q] of original.entries()){
 }
 for(const locale of bank.locales){
  const all=bank.list(locale);
- assert.equal(all.length,174);
+ assert.equal(all.length,194);
  assert.equal(new Set(all.map(q=>q.id)).size,all.length);
  assert.equal(new Set(all.map(q=>q[0])).size,all.length);
  assert.ok(new Set(all.map(q=>q.mechanism)).size>=22);
