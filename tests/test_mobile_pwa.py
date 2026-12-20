@@ -65,10 +65,10 @@ class MobileInstallTests(unittest.TestCase):
             class LocalScripts(HTMLParser):
                 def handle_starttag(self, tag, attrs):
                     nonlocal checked
-                    raw=dict(attrs).get('src','')
+                    raw=dict(attrs).get('src' if tag=='script' else 'href' if tag=='link' else '', '')
                     url=urlsplit(raw)
                     name=url.path.removeprefix('./')
-                    if tag=='script' and not url.netloc and build_site.BRAND_SCRIPT.fullmatch(name):
+                    if not url.netloc and ((tag=='script' and build_site.BRAND_SCRIPT.fullmatch(name)) or (tag=='link' and build_site.BRAND_STYLE.fullmatch(name))):
                         expected=build_site.brand_script_url(name, manifest['files'][name]['sha256'])
                         self.assert_equal_url(raw,expected)
                         checked+=1
@@ -88,6 +88,9 @@ class MobileInstallTests(unittest.TestCase):
             result=build_site.verify('https://example.invalid',dest,attempts=1,fetch=fetch)
             self.assertEqual(result['status'],'verified')
             self.assertIn('i18n.js',exact_urls)
+            self.assertIn('twist-arcade.css',exact_urls)
+            self.assertIn('twist-arcade.js',exact_urls)
+            self.assertIn('midnight.css',exact_urls)
             def stale(request_url):
                 if 'i18n.js?v=vq-' in request_url:
                     return b'cached old name'

@@ -23,6 +23,23 @@ const names=()=>[
  tr('The vault bell','金库铃声','金庫鈴聲','La alarma de la bóveda','O alarme do cofre','金庫のベル','Tresoralarm','La cloche du coffre','Bel brankas','금고의 종소리'),
  tr('Missing film','失踪胶片','失蹤膠片','La película perdida','O filme perdido','消えたフィルム','Verschollener Film','La pellicule perdue','Film yang hilang','사라진 필름')
 ];
+// Short, actionable catalog copy. All ten UI languages share the same game IDs.
+const descriptions=()=>[
+ tr('Remember the turns and align the arrows.','记住旋转规律，对齐箭头。','記住旋轉規律，對齊箭頭。','Recuerda los giros y alinea las flechas.','Lembre os giros e alinhe as setas.','回転の順序を覚え、矢印をそろえよう。','Merke dir die Drehungen und richte die Pfeile aus.','Mémorise les rotations et aligne les flèches.','Ingat putaran dan sejajarkan panah.','회전 순서를 기억하고 화살표를 맞추세요.'),
+ tr('Compare two grids and spot the change.','对比两组图案，找出变化。','對比兩組圖案，找出變化。','Compara dos cuadrículas y detecta el cambio.','Compare duas grades e encontre a diferença.','二つのグリッドを比べ、違いを見つけよう。','Vergleiche zwei Felder und finde den Unterschied.','Compare les deux grilles et repère le changement.','Bandingkan dua kisi dan temukan perbedaannya.','두 격자를 비교해 달라진 부분을 찾으세요.'),
+ tr('Correct the instructions to reach the target.','修正路线指令，到达目标。','修正路線指令，到達目標。','Corrige las instrucciones para llegar a la meta.','Corrija as instruções para chegar ao destino.','指示を直してゴールを目指そう。','Korrigiere die Anweisungen, um das Ziel zu erreichen.','Corrige les instructions pour atteindre la cible.','Perbaiki instruksi untuk mencapai tujuan.','명령을 고쳐 목표 지점에 도달하세요.'),
+ tr('Think in reflections and match the signs.','观察镜像，配对正确路牌。','觀察鏡像，配對正確路牌。','Piensa en reflejos y empareja las señales.','Pense nos reflexos e combine as placas.','鏡の反射を考えて標識を合わせよう。','Denke spiegelverkehrt und ordne die Schilder zu.','Pense en reflets et associe les panneaux.','Bayangkan pantulan dan cocokkan rambu.','거울 반사를 생각해 표지판을 맞추세요.'),
+ tr('Find and count adjacent matching beads.','找出并数清相邻的相同珠子。','找出並數清相鄰的相同珠子。','Encuentra y cuenta las cuentas iguales contiguas.','Encontre e conte as contas iguais lado a lado.','隣り合う同じビーズを数えよう。','Zähle benachbarte gleiche Perlen.','Compte les perles identiques voisines.','Hitung manik sama yang bersebelahan.','서로 이웃한 같은 구슬을 세세요.'),
+ tr('Follow the exchange and reason about the mixtures.','追踪交换过程，分析两杯混合液。','追蹤交換過程，分析兩杯混合液。','Sigue el intercambio y razona sobre las mezclas.','Acompanhe a troca e calcule as misturas.','交換の過程を追って混合を考えよう。','Verfolge den Austausch und berechne die Mischung.','Suis les échanges et raisonne sur les mélanges.','Ikuti pertukaran dan hitung campurannya.','교환 과정을 따라 혼합물을 추론하세요.'),
+ tr('Open the evidence and draw a deduction.','展开线索，推理案件真相。','展開線索，推理案件真相。','Abre las pistas y saca una conclusión.','Abra as pistas e tire uma conclusão.','証拠を開いて真相を推理しよう。','Öffne die Hinweise und ziehe einen Schluss.','Ouvre les indices et déduis la vérité.','Buka petunjuk dan tarik kesimpulan.','단서를 열어 사건의 진실을 추리하세요.'),
+ tr('Rearrange the cards to meet the target.','移动数字卡片，达成目标。','移動數字卡片，達成目標。','Reordena las cartas para alcanzar el objetivo.','Reorganize as cartas para alcançar a meta.','カードを並べ替えて目標を達成しよう。','Ordne die Karten neu, bis das Ziel stimmt.','Réorganise les cartes pour atteindre la cible.','Susun ulang kartu untuk memenuhi target.','카드를 재배열해 목표를 맞추세요.'),
+ tr('Compare the logs to solve the timing puzzle.','对比记录，推断铃声时间。','對比記錄，推斷鈴聲時間。','Compara los registros y resuelve el enigma temporal.','Compare os registros e resolva o enigma do horário.','記録を比べて時刻の謎を解こう。','Vergleiche die Protokolle und löse das Zeiträtsel.','Compare les registres pour résoudre le mystère horaire.','Bandingkan catatan untuk memecahkan teka-teki waktu.','기록을 비교해 시간의 수수께끼를 푸세요.'),
+ tr('Use the fragments to rebuild the film sequence.','利用胶片碎片，复原正确顺序。','利用膠片碎片，復原正確順序。','Usa los fragmentos para reconstruir la secuencia.','Use os fragmentos para reconstruir a sequência.','断片を使ってフィルムの順序を復元しよう。','Setze die Filmfragmente in die richtige Reihenfolge.','Reconstitue la séquence grâce aux fragments.','Gunakan potongan untuk menyusun urutan film.','조각을 이용해 필름 순서를 복원하세요.')
+];
+const groups=()=>[
+ tr('Visual reasoning','视觉推理','視覺推理','Razonamiento visual','Raciocínio visual','視覚推理','Visuelles Denken','Raisonnement visuel','Penalaran visual','시각 추론'),
+ tr('Logic & deduction','逻辑推理','邏輯推理','Lógica y deducción','Lógica e dedução','論理と推理','Logik & Deduktion','Logique et déduction','Logika & deduksi','논리와 추리')
+];
 const title=()=>tr('Twist Arcade','反转游乐场','反轉遊樂場','Giros de ingenio','Virada de jogo','ひらめき広場','Knobelhalle','Arcade des énigmes','Arena teka-teki','반전 놀이터');
 const free=()=>tr('Free','免费','免費','Gratis','Grátis','無料','Kostenlos','Gratuit','Gratis','무료');
 const member=()=>tr('Premium','会员进阶','會員進階','Premium','Premium','プレミアム','Premium','Premium','Premium','프리미엄');
@@ -57,6 +74,7 @@ function stop(){
 }
 function frame(lobbyMode){
  const shell=el('section',pro?'tw-shell tw-premium':'tw-shell'),bar=el('div','tw-bar');
+ shell.classList.toggle('tw-lobby',lobbyMode);
  bar.append(button('← '+(lobbyMode?back():select()),lobbyMode?()=>home():()=>lobby(),'tw-minor'),el('span','tw-tag',lobbyMode?tr('10 games','10 种玩法','10 種玩法','10 juegos','10 jogos','全10種','10 Spiele','10 jeux','10 permainan','게임 10종'):(pro?member():free())));
  shell.append(bar);app.replaceChildren(shell);view=shell;
  shell.tabIndex=-1;shell.focus({preventScroll:true});shell.scrollIntoView({block:'start',behavior:'instant'});
@@ -97,6 +115,7 @@ function markCounts(){
   const n=countFor(w.VQPlayer?.identityScope,b.dataset.twist);
   b.querySelector('.tw-level').textContent=pro?member()+' · '+n+' / 50':n===FREE_LIMIT?'✓ 10 / 10':n+' / 10';
   b.classList.toggle('tw-complete',!pro&&n===FREE_LIMIT);
+  b.style.setProperty('--tw-progress',Math.min(100,Math.max(0,n/(pro?PRO_LIMIT:FREE_LIMIT)*100))+'%');
  }
 }
 function syncTier(){
@@ -146,14 +165,27 @@ function lobby(){
   const b=button(label,()=>{if(value){premiumPage();return;}pro=false;syncTier();lobby();},'tw-tab');
   b.setAttribute('aria-pressed',String(value===pro));tabs.append(b);
  }
- shell.classList.toggle('tw-premium',pro);const head=el('div','tw-head');head.append(el('h1','',title()),tabs);
- shell.append(head,el('p','tw-summary',pro?more():freeNote()));
- const list=el('div','tw-list'),labels=names();
- for(const [i,id] of games.entries()){
-  const b=button('',()=>play(id),'tw-card');b.dataset.twist=id;
-  b.append(icon(i),el('small','',String(i+1).padStart(2,'0')),el('strong','',labels[i]),el('span','tw-level',pro?member()+'  →':'0 / 10'));list.append(b);
+ shell.classList.toggle('tw-premium',pro);
+ const head=el('div','tw-head tw-lobby-hero'),copy=el('div','tw-heading-copy'),artwork=el('div','tw-lobby-art');
+ artwork.setAttribute('aria-hidden','true');
+ copy.append(el('h1','',title()),el('p','tw-summary',pro?more():freeNote()));
+ head.append(copy,artwork);shell.append(head,tabs);
+ const labels=names(),details=descriptions(),sections=groups();
+ for(let g=0;g<2;g++){
+  const section=el('section','tw-group'),heading=el('h2','tw-group-title',sections[g]),list=el('div','tw-list');
+  section.append(heading,list);
+  for(let i=g*5;i<g*5+5;i++){
+   const id=games[i],b=button('',()=>play(id),'tw-card');b.dataset.twist=id;
+   const figure=el('span','tw-card-art'),body=el('span','tw-card-copy'),status=el('span','tw-card-status'),progress=el('span','tw-card-progress');
+   figure.setAttribute('aria-hidden','true');figure.append(icon(i));
+   progress.setAttribute('aria-hidden','true');progress.append(el('span','tw-progress-fill'));
+   status.append(el('span','tw-level',pro?member()+'  →':'0 / 10'),progress);
+   body.append(el('strong','',labels[i]),el('span','tw-card-description',details[i]),status);
+   b.append(figure,body);list.append(b);
+  }
+  shell.append(section);
  }
- shell.append(list);markCounts();
+ markCounts();
  if(!w.VQPlayer?.identityScope)w.VQPlayer?.ensure?.().then(()=>{if(view===shell)markCounts();}).catch(()=>{});
 }
 function play(id){
@@ -194,7 +226,7 @@ function play(id){
   if(!active()){if(r===current&&!valid())lobby();return;}
   r.done=true;r.playing=false;
   root.inert=true;w.VQPlayer.answer(!!correct,false);w.VQPlayer.end(true);
-  const result=el('section','tw-result');result.tabIndex=-1;result.setAttribute('role','status');
+  const result=el('section','tw-result');result.dataset.outcome=correct?'solved':'review';result.tabIndex=-1;result.setAttribute('role','status');
   result.append(el('h2','',correct?tr('Solved!','推理正确！','推理正確！','¡Resuelto!','Acertou!','正解！','Gelöst!','Bravo !','Benar!','정답!'):tr('See how it works','一起来复盘','一起來復盤','Cómo se resuelve','Como resolver','解き方','So geht’s','La solution','Cara memecahkan','풀이 보기')),el('p','',explanation));
   if(pro&&method){
    const lesson=el('aside','tw-technique');

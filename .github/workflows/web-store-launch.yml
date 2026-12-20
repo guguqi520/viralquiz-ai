@@ -24,6 +24,11 @@ on:
       - 'tests/studio_mobile_browser_test.cjs'
       - 'cover-studio.css'
       - 'art-*.webp'
+      - 'twist-arcade.*'
+      - 'midnight.css'
+      - 'build_site.py'
+      - 'tests/twist_arcade_browser_test.cjs'
+      - 'tests/midnight_files_test.cjs'
       - 'holiday-challenges.*'
       - 'play-progress.*'
       - 'play-picks.*'
@@ -60,6 +65,11 @@ on:
       - 'tests/studio_mobile_browser_test.cjs'
       - 'cover-studio.css'
       - 'art-*.webp'
+      - 'twist-arcade.*'
+      - 'midnight.css'
+      - 'build_site.py'
+      - 'tests/twist_arcade_browser_test.cjs'
+      - 'tests/midnight_files_test.cjs'
       - 'holiday-challenges.*'
       - 'play-progress.*'
       - 'play-picks.*'
@@ -112,3 +122,13 @@ jobs:
           VQ_SITE_DIR="$RUNNER_TEMP/studio-site" node tests/question_layout_browser_test.cjs
           VQ_SITE_DIR="$RUNNER_TEMP/studio-site" node tests/visual_system_browser_test.cjs
           node tests/studio_mobile_browser_test.cjs
+      - name: Verify ten redesigned games and Midnight Files
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/vq-store-browsers
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/vq-store-browser/node_modules"
+          mkdir -p "$RUNNER_TEMP/twist-build"
+          ln -s "$RUNNER_TEMP/studio-site" "$RUNNER_TEMP/twist-build/web"
+          python -c 'from pathlib import Path; import os; from mobile.prepare_app import prepare; prepare(Path(os.environ["RUNNER_TEMP"])/"twist-build"/"android")'
+          VQ_TWIST_BUILD="$RUNNER_TEMP/twist-build" node tests/twist_arcade_browser_test.cjs
+          node tests/midnight_files_test.cjs
