@@ -286,6 +286,11 @@ def prepare(destination: Path | None = None, *, native_shell: bool = True) -> di
         if not (destination/required).is_file() or required not in (destination/"index.html").read_text():
             raise RuntimeError("Missing Midnight Files resource "+required)
     check_midnight_locales(destination)
+    for module in ("arcade","motion","spot","path","swap","case"):
+        for extension in ("js","css"):
+            resource=f"twist-{module}.{extension}"
+            if not (destination/resource).is_file() or resource not in main_source:
+                raise RuntimeError("Missing interactive game resource "+resource)
     for required in ("voucher-copy.js", "voucher-entry.js", "voucher.css"):
         if not (destination/required).is_file():
             raise RuntimeError("Native bundle missing redeem-code resource "+required)

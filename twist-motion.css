@@ -1,0 +1,41 @@
+.tm-board{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:14px;margin:12px auto;max-width:100%;padding:clamp(7px,2.3vw,17px);background:radial-gradient(ellipse at 52% 0%,#283556,#171f38 70%);border:1px solid #394766;border-radius:23px;color:#fbfaf5;overflow-wrap:anywhere}
+.tm-board *{box-sizing:border-box}
+.tm-board button:is(.tm-cell,.tm-key,.tm-dir){min-height:0;min-width:0;display:grid;place-items:center;padding:0;cursor:pointer;touch-action:manipulation;line-height:1.1;position:relative;background:#263454;border:1px solid #556787;border-radius:13px;color:#f1f5ff;box-shadow:inset 0 1px 0 #ffffff13;transition:background .16s,border-color .16s}
+.tm-board button:focus-visible{outline:3px solid #fbc094;outline-offset:3px;z-index:2}
+.tm-board button:disabled{cursor:default}
+.tm-line{display:flex;width:100%;max-width:420px;gap:clamp(3px,.9vw,8px);justify-content:center}
+.tm-board .tm-cell,.tm-tile{flex:1 1 0;max-width:68px;aspect-ratio:1;min-width:0;display:grid;place-items:center;position:relative}
+.tm-arrow{display:block;width:71%;max-width:44px;height:auto}
+.tm-board .tm-cell[aria-pressed=true]:enabled{border-color:#c8f76a;background:#2b403c;box-shadow:inset 0 0 0 1px #c8f76a;color:#c8f76a}
+.tm-board .tm-num{font:700 .86rem/1 system-ui;opacity:.7}
+.tm-board .tm-cell.tm-right{color:#c8f76a;border-color:#c8f76a;opacity:1}
+.tm-board .tm-cell.tm-miss{color:#ffae83;border-color:#ffae83;opacity:1}
+.tm-board .tm-flag{position:absolute;bottom:-6px;right:-2px;background:#11162c;font:800 13px/17px system-ui;border-radius:50%;width:17px;height:17px;text-align:center}
+.tm-board .tm-submit{width:100%;max-width:420px;margin:0;overflow-wrap:anywhere;min-height:46px}
+.tm-board .tm-submit:disabled{opacity:.38}
+.tm-board button:is(.tm-key,.tm-dir):enabled:hover{background:#305158;color:#aaf4eb;border-color:#65e0d3}
+.tm-board button:is(.tm-key,.tm-dir):enabled:active{background:#65e0d3;color:#102136}
+.tm-tools{display:flex;justify-content:space-between;align-items:center;gap:7px;flex-wrap:wrap;width:100%;max-width:380px}
+.tm-status{color:#85eee1;font-size:.95rem;font-weight:760;font-variant-numeric:tabular-nums}
+.tm-board .tm-replay{min-height:42px;padding:8px 14px;background:#65e0d3;color:#0e2b2b;border:0;border-radius:50px;font-weight:750;overflow-wrap:anywhere;max-width:100%}
+.tm-dial{position:relative;width:100%;max-width:344px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#16203c 50%,#242d4b 51%,#141a2e 72%)}
+.tm-face{display:block;width:100%;height:100%}
+.tm-needle{transform-origin:150px 150px;filter:drop-shadow(0 0 4px #c8f76a44)}
+.tm-cover{position:absolute;inset:17%;border-radius:50%;display:grid;place-items:center;font:800 clamp(2.1rem,11vw,3.7rem)/1 system-ui;color:#a3afcc;background:radial-gradient(circle,#243151,#101830 69%,#586784 70%)}
+.tm-cover[hidden]{display:none}
+.tm-board button.tm-dir{position:absolute;width:17.4%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%}
+.tm-board button.tm-dir:disabled{opacity:.66}
+.tm-mirror{padding-top:22px}
+.tm-mirror .tm-sign{border-radius:14px;background:linear-gradient(130deg,#214a58,#173642);padding:6px;border:1px solid #65e0d380;box-shadow:0 5px 12px #080b193d}
+.tm-tile{color:#8af4ea;border-radius:9px;background:linear-gradient(145deg,#4d938f48,#133441)}
+.tm-op{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;font-size:1.25rem;font-weight:800;color:#cebcff}
+.tm-op:before,.tm-op:after{content:"";display:block;height:1px;flex:1;background:linear-gradient(90deg,transparent,#7769a1)}
+.tm-op:after{transform:rotate(180deg)}
+.tm-demo{width:62px;max-width:33%;height:auto}
+.tm-reflection{transform-origin:36px 21px;animation:tm-reflect .65s ease-out both}
+@keyframes tm-reflect{0%{transform:scaleX(-1);opacity:.3}100%{transform:scaleX(1);opacity:1}}
+.tm-pad{display:flex;gap:8px;width:100%;justify-content:center;margin-top:6px}
+.tm-board button.tm-key{flex:1;max-width:72px;min-height:48px;aspect-ratio:1.06;background:#333058;border-color:#7461a1;color:#d7caff}
+.tm-board .tm-tip{margin:0;line-height:1.4;font-size:.92rem;text-align:center}
+.tm-second{color:#c7b1fa;margin-top:4px}
+@media(prefers-reduced-motion:reduce){.tm-reflection{animation:none}.tm-board button:is(.tm-cell,.tm-key,.tm-dir){transition:none}}

@@ -1,0 +1,88 @@
+/* Offline exercises of real web and prepared Android assets.
+ * No network routes, personal accounts or private story collection required. */
+'use strict';
+const {chromium}=require('playwright'),path=require('node:path'),fs=require('node:fs'),assert=require('node:assert/strict');
+const origin='https://twists.invalid',build=path.resolve(process.env.VQ_TWIST_BUILD);
+const langs=require('../localized-questions.js').locales;
+const games=['rotate','spot','route','mirror','dots','coffee','fish','cards','bell','film'];
+const mime={'.html':'text/html','.js':'text/javascript','.json':'application/json','.css':'text/css','.webp':'image/webp','.svg':'image/svg+xml','.png':'image/png','.webmanifest':'application/manifest+json','.woff2':'font/woff2'};
+async function run(browser,platform,lang){
+ const base=path.join(build,platform);
+ const context=await browser.newContext({viewport:{width:320,height:760},hasTouch:true,isMobile:true,reducedMotion:'reduce',serviceWorkers:'block'});
+ const page=await context.newPage(),errors=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ try{
+ await context.route('**/*',async r=>{
+  const url=new URL(r.request().url());
+  if(url.origin!==origin||r.request().method()!=='GET')return r.abort();
+  const file=path.resolve(base,url.pathname.slice(1));
+  if(!file.startsWith(base+path.sep)||!mime[path.extname(file)]||!fs.statSync(file,{throwIfNoEntry:false})?.isFile())return r.fulfill({status:404,body:''});
+  if(url.pathname==='/player-client.js')return r.fulfill({contentType:mime['.js'],body:`
+   window.testReplies=[];window.allowedTwist=false;window.events=[];
+   window.VQPlayer={identityScope:'offline',require(){return true},begin(){},answer(ok){window.events.push(ok)},end(){},async twistRound(id,owner,previous){
+    window.testReplies.push([id,previous]);
+    if(!window.allowedTwist)return {ok:false,reason:'membership'};
+    return {ok:true,seed:345678,extra:id==='fish'?{id:previous==='shade'?'pane':'shade',lines:Array.from({length:8},(_,i)=>Array(10).fill('Demo evidence '+i))}:null};
+   }};
+  `});
+  return r.fulfill({contentType:mime[path.extname(file)],body:fs.readFileSync(file)});
+ });
+ await page.goto(origin+'/index.html?quiz=twists&tier=free&lang='+lang,{waitUntil:'load'});
+ const result=await page.evaluate(async ({lang,games})=>{
+  const q=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],tick=()=>new Promise(r=>setTimeout(r,0));
+  function check(ok,label){if(!ok)throw Error(label+' '+lang+' '+q('#app')?.textContent.slice(0,180));}
+  check(VQLocale.get()===lang,'locale');
+  check(all('.tw-card').length===10,'card count');
+  const layout=label=>{
+   const shell=q('.tw-shell');
+   check(shell&&shell.scrollWidth<=shell.clientWidth+2,'layout '+label);
+   check(!q('.tw-stage')||q('.tw-stage').scrollWidth<=q('.tw-stage').clientWidth+2,'stage '+label);
+  };
+  const back=()=>q('.tw-bar button').click();
+  const start=async id=>{q('[data-twist="'+id+'"]').click();await tick();};
+  layout('lobby');
+  all('.tw-tab')[1].click();await start('fish');
+  check(q('.tw-stage a')&&!q('.tc-evidence'),'unavailable membership');
+  back();window.allowedTwist=true;
+  for(const pro of [false,true]){
+   all('.tw-tab')[Number(pro)].click();
+   for(const id of games){
+    await start(id);const stage=q('.tw-stage');
+    check(stage?.dataset.game===id&&stage.querySelector('button')&&stage.children.length>=1&&!stage.querySelector('a')&&stage.querySelector('.tw-prompt'),'start '+id);
+    check(!q('.tw-result'),'no spoilers '+id);
+    layout(id);
+    if(id==='fish'){
+     check(q('.tc-answers').hidden,'hidden answers');
+     for(const b of all('.tc-envelope'))b.click();
+     check(!q('.tc-answers').hidden,'unlocked choices');
+     q('.tc-answers button').click();
+     check(q('.tw-result')&&q('.tw-stage').inert,'submit');
+     if(pro){
+      q('.tw-result .tw-minor').click();await tick();
+      check(window.testReplies.at(-1)[1]==='shade','next case');
+     }
+    }
+    if(id==='film'){
+     const before=all('.tc-cell').map(n=>n.textContent);
+     all('.tc-cell')[0].click();all('.tc-cell')[1].click();
+     check(q('.tc-cell').textContent===before[1],'film exchange');
+     q('.tw-stage .tw-go').click();check(q('.tw-result'),'film scoring');
+    }
+    back();
+   }
+  }
+  check(window.events.length===4&&window.testReplies.length===12,'tracking or protected calls');
+  await start('fish');window.VQPlayer.identityScope='other';
+  q('.tc-envelope').click();check(!q('.tc-evidence')&&q('.tw-card'),'account switch');
+  return '20 modes + denied + alternate story + account switch';
+ },{lang,games});
+ assert.deepEqual(errors,[]);console.log('PASS',platform,lang,result);
+ }finally{await context.close();}
+}
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.VQ_CHROMIUM,args:['--no-sandbox']});
+ try{
+ const jobs=['web','android'].flatMap(p=>langs.map(l=>[p,l]));
+ for(let i=0;i<jobs.length;i+=3)await Promise.all(jobs.slice(i,i+3).map(([p,l])=>run(browser,p,l)));
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

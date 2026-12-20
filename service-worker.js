@@ -1,8 +1,9 @@
 /* ViralQuiz installable app shell. Cache public offline-safe gameplay only.
    Never intercept member, Stripe, Supabase, Premium, or publication JSON. */
 "use strict";
-const CACHE="vq-public-shell-2026-12-20-v36-second-look";
-const SHELL=["/about.html","/midnight.js","/midnight-free.js","/midnight.css","/visual-system.css","/game-feedback.css","/game-feedback.js",
+const CACHE="vq-public-shell-2026-12-20-v37-twists";
+const SHELL=["/twist-arcade.css","/twist-arcade.js","/twist-motion.css","/twist-motion.js","/twist-spot.css","/twist-spot.js","/twist-path.css","/twist-path.js","/twist-swap.css","/twist-swap.js","/twist-case.css","/twist-case.js",
+"/about.html","/midnight.js","/midnight-free.js","/midnight.css","/visual-system.css","/game-feedback.css","/game-feedback.js",
 "/season-calendar.js","/art-winter-village.webp","/art-midnight-sky.webp","/art-festive-gift.webp","/art-festive-clock.webp",
 "/cover-studio.css","/brand-studio.css","/holiday-challenges.js","/holiday-challenges.css","/play-progress.js","/play-progress.css","/play-picks.js","/play-picks.css","/art-hero.webp","/art-premium.webp",
 "/art-fox-book.webp","/art-fox-cheer.webp","/art-fox-crown.webp","/art-fox-detective.webp","/art-fox-gift.webp","/art-fox-heart.webp","/art-fox-lantern.webp","/art-fox-mic.webp","/art-fox-party.webp","/art-fox-sprint.webp","/art-fox-star.webp","/art-fox-trophy.webp",

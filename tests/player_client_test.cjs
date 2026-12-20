@@ -48,6 +48,8 @@ function fixture({session=true,confirmed=true,authStatus=200,analyticsStatus=200
  assert.equal(new URL(anonymous.redirects[0],anonymous.ctx.location.origin).searchParams.get("next"),"index.html?quiz=logic&seed=7&round=1%2C2%2C3%2C4%2C5");
  for(const url of ["https://evil.example/","//evil.example/index.html","javascript:alert(1)","/unknown-admin.html","/nested/index.html"])
   assert.equal(anonymous.api.continuation(url),null);
+ assert.equal(anonymous.api.continuation("index.html?quiz=twists&tier=premium&level=film&paid=true&lang=de"),"index.html?quiz=twists&tier=premium&level=film&lang=de");
+ assert.equal(anonymous.api.continuation("index.html?quiz=twists&level=untrusted&tier=admin&session_id=untrusted"),"index.html?quiz=twists");
  assert.equal(anonymous.api.continuation("admin.html?role=owner&token=forged"),"admin.html");
  assert.equal(anonymous.api.continuation("premium-library.html?checkout=success&paid=true"),"premium-library.html");
  for(const mode of ["learn","challenge"]){
