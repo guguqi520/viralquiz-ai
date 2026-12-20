@@ -108,7 +108,7 @@ function home(){
   </a>
  </section>
  <div id="play-picks"></div>
- ${!window.Capacitor&&!window.VQNativeSession&&!window.VQNative?`<a class="daily-journey-link" href="puzzle-guide.html"><span><strong>${t('Free puzzle guide and solutions','免费解题指南与答案')}</strong><small>${t('Try worked examples without signing in.','无需登录，学习原创例题与解题思路。')}</small></span><span aria-hidden="true">→</span></a>`:''}
+ ${!window.Capacitor&&!window.VQNativeSession&&!window.VQNative?`<a class="puzzle-guide-link" href="puzzle-guide.html"><span><strong>${t('Free puzzle guide and solutions','免费解题指南与答案')}</strong><small>${t('Try worked examples without signing in.','无需登录，学习原创例题与解题思路。')}</small></span><span aria-hidden="true">→</span></a>`:''}
  <a class="daily-journey-link" data-daily-habit-link href="daily-journey.html"><span><strong>${VQLocale.message("dailyHabit.title")}</strong><small>${VQLocale.message("dailyHabit.subtitle")}</small></span><b data-habit-count aria-live="polite"></b><span aria-hidden="true">→</span></a>
  <div id="midnight-entry"></div>
  ${VQHomePuzzles.markup()}
