@@ -935,7 +935,23 @@ const FREE_FEATURED_QUESTIONS = [
       "90|90"
     ],
     0
-  ]
+  ],
+  ["A sign has six arrows: ↑ ↑ → ↑ ↑ →. Repeat the same three-arrow pattern. Which arrow comes next?","路牌上有六个箭头：↑ ↑ → ↑ ↑ →。按相同的三个箭头循环，下一个是什么？",["↑|↑","→|→","↓|↓","←|←"],0],
+  ["A row of cards shows ★1, ●2, ★3, ●4, ★5. Keep cards that have a star AND an even number. How many remain?","卡片依次为★1、●2、★3、●4、★5。只保留同时有星星且数字为偶数的卡片。还剩几张？",["3|3","0|0","2|2","1|1"],1],
+  ["You face east. A mirror shows the word TOP reversed left to right. Which letter is at the right end of the reflection?","你面朝东。一面镜子把英文单词TOP左右翻转。镜像最右端是哪一个字母？",["P|P","O|O","T|T","None|没有字母"],2],
+  ["A museum label says 'Do not count the red circles.' The display has 4 red circles, 2 blue circles and 3 red squares. How many shapes should you count?","展品标牌写着“不要数红色圆形”。画面上有4个红圆、2个蓝圆、3个红方块。应数几个图形？",["2|2","3|3","4|4","5|5"],3],
+  ["Four tiles form a square: top row A B, bottom row C D. Rotate the whole square 90 degrees clockwise. Which tile is now at top right?","四块方格组成正方形：上排A B，下排C D。整体顺时针旋转90度后，右上角是哪块？",["A|A","B|B","C|C","D|D"],0],
+  ["A 3-by-3 picture has filled cells at the four corners and the center. How many filled cells share an edge with the center?","一幅3×3方格图只有四个角与中心格涂色。与中心格共用一条边的涂色格有几个？",["4|4","0|0","1|1","2|2"],1],
+  ["Four friends choose different drinks: tea, cocoa, juice and water. Remy chooses cocoa. Imani chooses neither tea nor water. Noor chooses water. What does Imani choose?","四位朋友各选一种不同饮品：茶、可可、果汁、水。雷米选可可，伊玛妮不选茶也不选水，努尔选水。伊玛妮选什么？",["Tea|茶","Cocoa|可可","Juice|果汁","Water|水"],2],
+  ["A robot is on the left-middle cell of a 3-by-3 grid and must reach the right-middle cell. The center is blocked. It can move only up, down, left or right. What is the shortest route in moves?","机器人在3×3方格的左中格，要到右中格，但中心格不可通行。只能上下左右移动。最少走几步？",["2|2","3|3","5|5","4|4"],3],
+  ["Which pair belongs together by the rule 'a pair of opposite directions'?","按照“两个方向完全相反”的规则，哪一组词属于同一组？",["Northwest and southeast|西北与东南","North and east|北与东","Southwest and northwest|西南与西北","East and northeast|东与东北"],0],
+  ["Four cards show 2, 5, 8, 11. Pick exactly two cards whose sum is 13 and whose difference is 3. Which pair works?","四张卡分别写着2、5、8、11。恰好选两张，使两数之和为13、相差3。选哪两张？",["2 and 11|2和11","5 and 8|5和8","2 and 8|2和8","5 and 11|5和11"],1],
+  ["An exhibition badge is hidden in exactly one of drawers A, B and C. Exactly two notes are true: A says 'Badge in B'; B says 'Badge not in C'; C says 'Badge in C'. Where is the badge?","展览徽章只藏在A、B、C三个抽屉之一。三张纸条恰好两句为真：A说“徽章在B”，B说“不在C”，C说“在C”。徽章在哪？",["Drawer C|C抽屉","Drawer A|A抽屉","Cannot tell|无法确定","Drawer B|B抽屉"],3],
+  ["Three display lights A, B and C start off. Button X toggles A and B; Y toggles B and C. Press X, Y, X. Which lights are now on?","展台灯A、B、C起初全灭。按钮X切换A和B，Y切换B和C。依次按X、Y、X，现在哪些灯亮？",["A and B|A和B","A and C|A和C","B and C|B和C","All three|全部"],2],
+  ["A 4-by-4 paper grid is folded left half onto right, then top half onto bottom, without rotation. A hole is punched through all layers in the lower-right corner cell. Unfold it. Which cells have holes?","一张4×4方格纸左半向右折，再上半向下折，不旋转。在右下角格贯穿所有层打孔。展开后哪些格有孔？",["Only the center four|中间四格","All four corners|四个角格","The whole bottom row|最下排四格","Two diagonal corners|对角两个角格"],1],
+  ["Five parcels—blue, orange, silver, green and purple—are placed left to right. Orange is in the middle. Silver is immediately left of orange. Green is at the right end. Purple is not at either end. Which parcel is left of silver?","蓝、橙、银、绿、紫五个包裹从左到右摆放。橙色居中，银色紧挨橙色左侧，绿色在最右端，紫色不在两端。银色左边是什么颜色？",["Purple|紫色","Orange|橙色","Green|绿色","Blue|蓝色"],3],
+  ["A 3-by-3 mosaic has exactly one filled cell per row and per column. The top row's filled cell is in the middle. The bottom row's filled cell is not on the right. Where is the middle row's filled cell?","3×3马赛克每行每列恰有一个涂色格。第一行涂色格在中间，第三行涂色格不在右边。第二行的涂色格在哪里？",["Right|右边","Left|左边","Middle|中间","Cannot tell|无法确定"],0],
+  ["A code has three distinct digits from 1, 2, 3, 4. The first digit is twice the last digit; the middle digit is one greater than the last digit. Which code fits?","密码由1、2、3、4中的三个互不相同数字组成。首位是末位的两倍，中间位比末位大1。哪个密码符合？",["231|231","321|321","432|432","421|421"],2]
 ];
 const FREE_FEATURED_EXPLANATIONS = new Map([
   [
@@ -1532,7 +1548,23 @@ const FREE_FEATURED_EXPLANATIONS = new Map([
       "Multiples of five end in 0 or 5; among the choices, 45 sums to nine.",
       "5的倍数个位为0或5；选项中只有45同时满足4+5＝9。"
     ]
-  ]
+  ],
+  ["A sign has six arrows: ↑ ↑ → ↑ ↑ →. Repeat the same three-arrow pattern. Which arrow comes next?",["The repeating block is ↑ ↑ →. The next block starts with ↑.","每组三个箭头都是↑ ↑ →，下一组从↑开始。"]],
+  ["A row of cards shows ★1, ●2, ★3, ●4, ★5. Keep cards that have a star AND an even number. How many remain?",["The star cards have odd numbers 1, 3 and 5; none satisfies both rules.","所有带星星的卡片都是奇数1、3、5，没有卡片同时满足两个条件。"]],
+  ["You face east. A mirror shows the word TOP reversed left to right. Which letter is at the right end of the reflection?",["Reversing left-to-right order gives P, O, T; facing east does not affect the order.","左右翻转后顺序为P、O、T；朝向不影响字母顺序。"]],
+  ["A museum label says 'Do not count the red circles.' The display has 4 red circles, 2 blue circles and 3 red squares. How many shapes should you count?",["Exclude only red circles. The two blue circles and three red squares remain, making five.","只排除红色圆形，2个蓝圆和3个红方块都要数，共5个。"]],
+  ["Four tiles form a square: top row A B, bottom row C D. Rotate the whole square 90 degrees clockwise. Which tile is now at top right?",["The rotated top row is C A and the bottom row is D B, so A is at top right.","旋转后上排是C A，下排是D B，所以右上角是A。"]],
+  ["A 3-by-3 picture has filled cells at the four corners and the center. How many filled cells share an edge with the center?",["The corner cells touch the center only diagonally, never along an edge.","四个角只与中心格斜向相邻，没有任何一格与中心格共边。"]],
+  ["Four friends choose different drinks: tea, cocoa, juice and water. Remy chooses cocoa. Imani chooses neither tea nor water. Noor chooses water. What does Imani choose?",["Cocoa belongs to Remy, and Imani excludes tea and water, leaving juice.","可可已由雷米选走，伊玛妮排除茶和水，所以只剩果汁。"]],
+  ["A robot is on the left-middle cell of a 3-by-3 grid and must reach the right-middle cell. The center is blocked. It can move only up, down, left or right. What is the shortest route in moves?",["Going around the center via the top or bottom row takes four moves; the direct two-move route is blocked.","绕上排或下排都需要4步；直接横向走2步的路线被中心格阻断。"]],
+  ["Which pair belongs together by the rule 'a pair of opposite directions'?",["Northwest and southeast differ by 180 degrees; the other pairs do not.","西北与东南相差180度，其他组合并不是完全相反的方向。"]],
+  ["Four cards show 2, 5, 8, 11. Pick exactly two cards whose sum is 13 and whose difference is 3. Which pair works?",["Both 2+11 and 5+8 sum to 13, but only 5 and 8 differ by 3.","2+11与5+8都等于13，但只有5与8相差3。"]],
+  ["An exhibition badge is hidden in exactly one of drawers A, B and C. Exactly two notes are true: A says 'Badge in B'; B says 'Badge not in C'; C says 'Badge in C'. Where is the badge?",["If the badge is in B, A and B are true; if it is in A or C, only one note is true. So it is in B.","徽章在B时，A、B两句话为真；若在A或C，均只有一句为真。因此在B。"]],
+  ["Three display lights A, B and C start off. Button X toggles A and B; Y toggles B and C. Press X, Y, X. Which lights are now on?",["The two X presses cancel. One Y press leaves B and C on.","两次X的效果互相抵消，只剩一次Y的效果，B和C亮着。"]],
+  ["A 4-by-4 paper grid is folded left half onto right, then top half onto bottom, without rotation. A hole is punched through all layers in the lower-right corner cell. Unfold it. Which cells have holes?",["The folds reflect the bottom-right corner across the horizontal and vertical middle lines, creating a hole in every corner.","右下角经过水平与竖直中线的两次镜像，四个角都会有孔。"]],
+  ["Five parcels—blue, orange, silver, green and purple—are placed left to right. Orange is in the middle. Silver is immediately left of orange. Green is at the right end. Purple is not at either end. Which parcel is left of silver?",["The positions are blue, silver, orange, purple, green: purple must be fourth and blue fills the first position.","从左至右为蓝、银、橙、紫、绿。紫色只能在第四位，蓝色填第一位。"]],
+  ["A 3-by-3 mosaic has exactly one filled cell per row and per column. The top row's filled cell is in the middle. The bottom row's filled cell is not on the right. Where is the middle row's filled cell?",["The middle column is taken by the top row; the bottom row must use the left column, leaving the right column for the middle row.","第一行占中列，第三行不能在中列或右列，只能在左列，所以第二行在右列。"]],
+  ["A code has three distinct digits from 1, 2, 3, 4. The first digit is twice the last digit; the middle digit is one greater than the last digit. Which code fits?",["If the last digit is 1, the first and middle would both be 2, violating distinctness. With last digit 2, the code is 432.","末位若为1，则首位和中间位都是2，不符合互异条件；末位为2时得到432。"]]
 ]);
 function featuredFreeExplanation(question,language){
   if(typeof VQLocale!=="undefined"&&VQLocale.isExtended())return question?.locale===VQLocale.get()&&typeof question.explanation==="string"?question.explanation:"";
