@@ -106,3 +106,10 @@
  .vq-pick-row .vq-pick-card {transition:transform .16s ease,border-color .16s ease}
  .vq-pick-row .vq-pick-card:hover {transform:translateY(-3px)}
 }
+
+/* One coherent, optional membership invitation on free completion screens. */
+.vq-free-upgrade{margin:18px 0;display:flex;gap:14px;justify-content:space-between;align-items:center;flex-wrap:wrap;border-radius:17px;border:1px solid #98795d;background:linear-gradient(130deg,#3d3048,#232d43);padding:17px;text-align:left;overflow-wrap:anywhere}
+.vq-free-upgrade strong{color:#ffdfac;font-size:1.06rem}.vq-free-upgrade p{color:#d6ddeb;margin:5px 0 0;line-height:1.5}
+.vq-free-upgrade a.vq-free-upgrade-link{display:inline-block;background:#ffd08a;border:1px solid #ffd08a;color:#262033;padding:12px 16px;min-height:44px;border-radius:12px;text-decoration:none;font-weight:800;white-space:normal;text-align:center}
+.vq-free-upgrade-link:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media(max-width:480px){.vq-free-upgrade a.vq-free-upgrade-link{width:100%}}

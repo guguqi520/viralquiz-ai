@@ -51,7 +51,7 @@ VERIFY_FILES.update({'art-fox-' + pose + '.webp' for pose in (
     'star', 'book', 'detective', 'lantern', 'crown', 'sprint', 'trophy', 'cheer',
     'heart', 'mic', 'gift', 'party')})
 VERIFY_FILES.update(['twist-arcade.css', 'twist-arcade.js', 'twist-motion.css', 'twist-motion.js', 'twist-spot.css', 'twist-spot.js', 'twist-path.css', 'twist-path.js', 'twist-swap.css', 'twist-swap.js', 'twist-case.css', 'twist-case.js'])
-VERIFY_FILES.update({'midnight-free.js', 'midnight.js', 'midnight.css', 'art-twist-studio.webp'})
+VERIFY_FILES.update({'midnight-free.js', 'midnight-adventures.js', 'midnight.js', 'midnight.css', 'art-twist-studio.webp'})
 VERIFY_FILES.update({'season-calendar.js','art-winter-village.webp','art-midnight-sky.webp','art-festive-gift.webp','art-festive-clock.webp'})
 VERIFY_FILES.update({'visual-system.css', 'game-feedback.css', 'game-feedback.js'})
 VERIFY_FILES.update({'cover-studio.css','brand-studio.css','play-progress.js','play-progress.css',
@@ -69,15 +69,15 @@ def digest(data: bytes) -> str:
 
 # Brand scripts must have content-addressed URLs in every built HTML page.
 # The source's older ?v=1 and date values are unsafe after a real name change.
-BRAND_SCRIPT = re.compile(r'(?:i18n(?:-[a-z0-9-]+)?|achievement-share|twist-[a-z0-9-]+|midnight(?:-free)?)\.js')
-BRAND_STYLE = re.compile(r'(?:twist-[a-z0-9-]+|midnight)\.css')
+BRAND_SCRIPT = re.compile(r'(?:i18n(?:-[a-z0-9-]+)?|achievement-share|player-client|play-picks|visual-arcade|fortune-play|puzzle-lab|social|relationship|twist-[a-z0-9-]+|midnight(?:-free|-adventures)?)\.js')
+BRAND_STYLE = re.compile(r'(?:twist-[a-z0-9-]+|midnight|play-picks)\.css')
 BRAND_SCRIPT_TAG = re.compile(
-    rb'(<script\b[^>]*?\bsrc\s*=\s*)(["\'])(?P<path>(?:\./)?(?:i18n(?:-[a-z0-9-]+)?|achievement-share|twist-[a-z0-9-]+|midnight(?:-free)?)\.js)(?:\?[^"\'<>]*)?\2',
+    rb'(<script\b[^>]*?\bsrc\s*=\s*)(["\'])(?P<path>(?:\./)?(?:i18n(?:-[a-z0-9-]+)?|achievement-share|player-client|play-picks|visual-arcade|fortune-play|puzzle-lab|social|relationship|twist-[a-z0-9-]+|midnight(?:-free|-adventures)?)\.js)(?:\?[^"\'<>]*)?\2',
     re.IGNORECASE,
 )
 
 BRAND_STYLE_TAG = re.compile(
-    rb'(<link\b[^>]*?\bhref\s*=\s*)(["\'])(?P<path>(?:\./)?(?:twist-[a-z0-9-]+|midnight)\.css)(?:\?[^"\'<>]*)?\2',
+    rb'(<link\b[^>]*?\bhref\s*=\s*)(["\'])(?P<path>(?:\./)?(?:twist-[a-z0-9-]+|midnight|play-picks)\.css)(?:\?[^"\'<>]*)?\2',
     re.IGNORECASE,
 )
 

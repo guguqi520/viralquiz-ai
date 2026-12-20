@@ -109,6 +109,7 @@ function renderResult(){
  if(!finished||!ending)return;
  mode="fortuneResult";
  app.innerHTML='<section class="panel fortune-panel"><small>'+language("YOUR MAKE-BELIEVE FORTUNE","你的虚构趣味运势")+'</small><h1>'+language(ending[0],ending[1])+'</h1><p class="result-encouragement">'+language(ending[2],ending[3])+'</p><p class="muted">'+language("Purely entertainment, not an actual forecast or guidance for real-world decisions.","仅供娱乐，不代表真实运势，也不用于现实决策。")+'</p><div class="actions"><button onclick="VQFortune.start(\''+category+'\')">'+language("Play five more →","再玩五个新情境 →")+'</button><button class="secondary" onclick="VQFortune.start(\''+(category==="doors"?"luck":"doors")+'\')">'+language("Switch the game →","换个趣味游戏 →")+'</button><button class="secondary" onclick="home()">'+language("Back to games","返回游戏首页")+'</button></div></section>';
+ root.VQPlayPicks?.recommend?.(app.querySelector(".panel"));
 }
 function relabel(){if(finished)renderResult();else render();}
 root.VQFortune=Object.freeze({start,choose,next,relabel,items:SCENARIOS});

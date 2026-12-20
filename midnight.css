@@ -126,3 +126,45 @@
  .mn-caption strong{font-size:clamp(1.25rem,6vw,1.85rem)}
 }
 @media(prefers-reduced-motion:reduce){#app .mn-frame .mn-file{transition:none}}
+
+/* Connected mysteries: a shared ViralQuiz visual language with an immersive case ledger. */
+#app .mn-frame{--mn-accent:#c8f76a;--mn-ink:#eff4ff;--mn-muted:#cbd7e9;--mn-line:#526782;--mn-surface:#202b46;max-width:960px}
+#app .mn-frame[data-tier="premium"]{--mn-accent:#ffd08a;--mn-line:#896f72;--mn-surface:#302b43}
+#app .mn-frame .mn-intro,#midnight-entry a.mn-banner{background:radial-gradient(ellipse at 90% 20%,#42607188,transparent 65%),linear-gradient(135deg,#1b2b44,#20253f 80%);border-color:var(--mn-line,#526782)}
+#app .mn-frame[data-tier="premium"] .mn-intro{background:radial-gradient(ellipse at 92% 16%,#775a4a88,transparent 65%),linear-gradient(135deg,#2b2843,#392c3d 75%)}
+#app .mn-frame .mn-start{background:var(--mn-accent);border-color:var(--mn-accent);color:#172133;min-height:48px;text-align:center}
+#app .mn-frame .mn-toggle{background:#111b31;border:1px solid #455672;border-radius:15px;padding:5px}
+#app .mn-frame .mn-toggle button{flex:1;border-radius:11px;background:transparent;border-color:transparent;min-height:46px}
+#app .mn-frame .mn-toggle button[aria-pressed=true]{background:var(--mn-accent);color:#172133;border-color:var(--mn-accent)}
+#app .mn-frame .mn-story-chapters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#app .mn-frame .mn-story-chapters .mn-chip{min-height:60px;text-align:left;width:100%;font-size:1rem}
+#app .mn-frame .mn-story-chapters .mn-chip[aria-pressed=true]{border-color:#a7eedf;background:#203b46}
+.mn-story-preview,.mn-story-head,.mn-story-context,.mn-story-board{border:1px solid var(--mn-line);background:linear-gradient(135deg,#23334e,#202940);border-radius:19px;padding:clamp(14px,3vw,24px);margin:14px 0}
+.mn-story-preview,.mn-story-head{display:flex;gap:16px;align-items:center}
+.mn-story-head h1,.mn-story-preview h3{font-size:clamp(1.2rem,4.2vw,1.85rem);line-height:1.28;color:#f1f6ff;margin:4px 0;overflow-wrap:anywhere}
+.mn-story-head p,.mn-story-preview p,.mn-story-context p{color:var(--mn-muted);margin:6px 0;line-height:1.62}
+.mn-story-preview small,.mn-story-head small,.mn-story-board small{color:#a6ece6;font-size:.85rem;font-weight:700}
+.mn-guide{display:block;width:clamp(76px,14vw,126px);height:clamp(76px,14vw,126px);object-fit:contain;flex:none;filter:drop-shadow(0 5px 9px #0b142d99)}
+.mn-story-progress{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin:12px 0}
+.mn-story-progress i{height:7px;border-radius:5px;background:#35435c}.mn-story-progress .complete{background:var(--mn-accent)}.mn-story-progress .current{background:#a6ece6}
+.mn-evidence{border-top:1px solid #53667c;margin-top:12px;padding-top:10px;color:#d9e7f1}
+.mn-evidence summary{color:#a6ece6;font-weight:750;cursor:pointer;min-height:44px;padding:8px 0}
+.mn-evidence ol{margin:0;padding-left:22px;line-height:1.65}.mn-evidence li+li{margin-top:7px}
+#app .mn-frame .mn-story-board .mn-prompt{font-size:clamp(1.05rem,3vw,1.45rem);margin:8px 0 15px;line-height:1.55}
+.mn-record,.mn-input-display{background:#111b2e;border:1px solid #536785;border-radius:13px;color:#eff5ff;padding:15px;text-align:center;font:700 clamp(1.12rem,4vw,1.55rem)/1.5 system-ui;letter-spacing:.04em;overflow-wrap:anywhere;margin:9px 0}
+.mn-input-display{min-height:58px;color:var(--mn-accent)}
+.mn-keypad,.mn-sequence{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.mn-keypad button:last-child{grid-column:2}
+#app .mn-frame .mn-key{min-height:49px;background:#24344f;color:#f0f6ff;font-size:1.2rem;border-color:#586c89}
+.mn-input-actions{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:10px}
+#app .mn-frame .mn-input-actions .mn-btn:not(:disabled){background:var(--mn-accent);color:#172133;font-weight:800}
+#app .mn-frame .mn-input-actions button:disabled{opacity:.5}
+.mn-ending h2{color:#c8f76a;font-size:clamp(1.4rem,5vw,2rem)}
+.mn-offer{margin-top:16px;background:linear-gradient(135deg,#423348,#24293f);padding:16px;border:1px solid #a38462;border-radius:15px}
+#app .mn-frame .mn-upgrade{background:#ffd08a;border-color:#ffd08a;color:#242033}
+@media(max-width:520px){
+ #app .mn-frame .mn-story-chapters{grid-template-columns:1fr}
+ .mn-story-preview,.mn-story-head{gap:9px;padding:13px}
+ .mn-story-head{flex-wrap:wrap}.mn-story-head>div{flex:1;min-width:0}
+ .mn-guide{width:67px;height:67px}.mn-story-context,.mn-story-board{padding:12px}
+ #app .mn-frame .mn-nav select{max-width:50%}
+}

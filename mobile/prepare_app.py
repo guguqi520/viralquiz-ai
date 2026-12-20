@@ -282,7 +282,7 @@ def prepare(destination: Path | None = None, *, native_shell: bool = True) -> di
     for required in COMMUNITY_ASSETS | ({"ios-community-entry.js"} if native_shell else set()):
         if not (destination / required).is_file():
             raise RuntimeError("Native bundle missing community resource " + required)
-    for required in ("midnight.js", "midnight-free.js", "midnight.css"):
+    for required in ("midnight.js", "midnight-free.js", "midnight-adventures.js", "midnight.css"):
         if not (destination/required).is_file() or required not in (destination/"index.html").read_text():
             raise RuntimeError("Missing Midnight Files resource "+required)
     check_midnight_locales(destination)

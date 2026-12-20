@@ -126,7 +126,8 @@ test('account isolation, choice transfer, clearing and native age/session bounda
  win.VQPlayer.identityScope='Alice';
  for(let i=0;i<15;i++)api.complete('logic',result);
  api.complete('visual',result,false);
- assert.equal(result.children.length,1);
+ assert.equal(result.children.length,2);
+ assert.match(result.children.find(n=>n.className==='vq-free-upgrade').children[1].href,/plans\.html/);
  assert.match(find('result').children[0].href,/category=trivia/);
  const stored=[...localStorage.items.values()];
  assert.equal(stored.length,1);assert.equal(JSON.parse(stored[0]).history.length,12);

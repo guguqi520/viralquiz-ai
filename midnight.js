@@ -457,7 +457,10 @@
 };
  const languageKey=tag=>tag==="zh-CN"?"zh":Object.hasOwn(strings,tag)?tag:"en";
  const languageTag=key=>key==="zh"?"zh-CN":key;
- let lang,file,tier,chapter,timed,current,serial=0,handle=0,screen;
+ let lang,file,tier,edition,chapter,timed,current,serial=0,handle=0,screen;
+ const adventures=()=>root.VQMidnightAdventures;
+ const storyMode=()=>tier==="free"&&edition==="story"&&!!adventures();
+ const storyWords=()=>adventures().ui(lang);
  const best=new Map();
  const t=key=>strings[lang][key];
  const name=()=>t(file);
@@ -490,7 +493,7 @@
   const link=el("a","mn-banner");
   link.href=local("index.html?quiz=midnight&tier="+(source==="premium-library"?"premium":"free"));
   const words=el("span","mn-caption");
-  words.append(el("small","",copy.count),el("strong","",copy.title),el("span","",copy.strap));
+  words.append(el("small","",source==="premium-library"?copy.premium:(adventures()?.ui(languageKey(locale())).story||copy.free)),el("strong","",copy.title),el("span","",copy.strap));
   link.append(scene(),words,el("span","mn-go","↗"));entry.replaceChildren(link);
  }
  function stop(){
@@ -503,14 +506,15 @@
   lang=languageKey(requested==="zh-CN"||Object.hasOwn(strings,requested)?requested:locale());
   file=Object.hasOwn(books,params.get("file"))?params.get("file"):"detective";
   tier=params.get("tier")==="premium"?"premium":"free";
+  edition=tier==="premium"||params.get("edition")==="classic"||(!params.has("edition")&&params.has("pack"))?"classic":"story";
   chapter=Number(params.get("pack"))||1;
   if(!Number.isInteger(chapter)||chapter<1||chapter>size())chapter=1;
   timed=params.get("clock")==="1";
   lobby();
  }
- const size=()=>tier==="premium"?20:4;
+ const size=()=>tier==="premium"?20:storyMode()?2:4;
  function frame(back,to,redraw){
-  const wrap=el("section","mn-frame");wrap.lang=languageTag(lang);
+  const wrap=el("section","mn-frame");wrap.lang=languageTag(lang);wrap.dataset.tier=tier;wrap.dataset.edition=storyMode()?"story":"classic";
   const bar=el("div","mn-nav");
   const language=el("select","mn-language");
   language.setAttribute("aria-label",t("languageLabel"));
@@ -544,27 +548,35 @@
   const intro=el("div","mn-intro"),heading=el("h1","",t("title"));
   intro.dataset.file=file;
   intro.append(scene(),el("small","",t("eyebrow")),heading,
-   el("p","",t("intro")));
+   el("p","",storyMode()?storyWords().summary:t("intro")));
   const list=el("div","mn-files");
   for(const key of Object.keys(books)){
    const n=btn("",()=>{file=key;chapter=1;lobby(false);},"mn-file",key===file);
    n.dataset.file=key;n.append(symbol(key),el("b","",t(key)),el("small","",t(key+"Hint")));list.append(n);
   }
   const controls=el("div","mn-controls");
-  controls.append(toggle([["free",t("free")],["premium",t("premium")]],tier,k=>{tier=k;chapter=1;lobby(false);}),
+  controls.append(toggle([["free",t("free")],["premium",t("premium")]],tier,k=>{tier=k;edition=k==="free"?"story":"classic";chapter=1;lobby(false);}),
    toggle([[false,t("noTimer")],[true,t("timer")]],timed,k=>{timed=k;lobby(false);}));
-  const chapters=el("div","mn-chapters");
+  if(tier==="free"&&adventures())controls.append(toggle([["story",storyWords().story],["classic",storyWords().classic]],edition,k=>{edition=k;chapter=1;lobby(false);}));
+  const chapters=el("div",storyMode()?"mn-chapters mn-story-chapters":"mn-chapters");
   for(let i=1;i<=size();i++){
-   const score=best.get([own(),file,tier,i,timed].join("/"));
-   const n=btn(code(i)+(score===undefined?"":" · "+score+"/5"),()=>{chapter=i;lobby(false);},"mn-chip",chapter===i);
+   const score=best.get([own(),file,tier,storyMode()?"story":"classic",i,timed].join("/"));
+   const episode=storyMode()?adventures().get(file,i-1,lang):null;
+   const n=btn(episode?episode.title+(score===undefined?"":" · "+score+"/10"):code(i)+(score===undefined?"":" · "+score+"/5"),()=>{chapter=i;lobby(false);},"mn-chip",chapter===i);
    n.dataset.pack=String(i);chapters.append(n);
   }
   const start=btn(t("begin").replace("{n}",code(chapter)),begin,"mn-start");
-  card.append(intro,list,controls,el("h2","mn-choose",name()+"   /   "+t("choose")),chapters,start);
+  card.append(intro,list,controls,el("h2","mn-choose",name()+"   /   "+(storyMode()?storyWords().choose:t("choose"))),chapters);
+  if(storyMode()){
+   const episode=adventures().get(file,chapter-1,lang),preview=el("article","mn-story-preview");
+   const fox=el("img","mn-guide");fox.src=file==="detective"?"art-fox-detective.webp":"art-fox-lantern.webp";fox.alt="";
+   const text=el("div","");text.append(el("small","",storyWords().summary),el("h3","",episode.title),el("p","",episode.intro));preview.append(fox,text);card.append(preview);
+  }
+  card.append(start);
   if(scroll)focus(heading);
   else if(oldFocus>=0)card.querySelectorAll("button")[oldFocus]?.focus({preventScroll:true});
  }
- const destination=()=>"index.html?"+new URLSearchParams({quiz:"midnight",file,tier,clock:timed?"1":"0",pack:String(chapter),stories:lang});
+ const destination=()=>"index.html?"+new URLSearchParams({quiz:"midnight",file,tier,clock:timed?"1":"0",pack:String(chapter),stories:lang,edition:storyMode()?"story":"classic"});
  function begin(){
   if(!active()||doc.hidden)return;
   const dest=destination();
@@ -573,7 +585,11 @@
   if(!root.VQPlayer?.require(resume,dest))return;
   if(!allowed()||!own())return;
   const r={owner:own(),scope:scope(),i:0,score:0,playing:false,serial:++serial};
-  current=r;load(r);
+  current=r;
+  if(storyMode()){
+   r.story=true;r.playing=true;r.recovered=[];r.submitted=false;r.input="";
+   root.VQPlayer.begin("logic","home",10);storyLoad(r);
+  }else load(r);
  }
  function valid(r){
   return r===current&&r.serial===serial&&active()&&own()===r.owner&&scope()===r.scope&&allowed();
@@ -607,6 +623,104 @@
   card.append(title,locked||signIn?link:btn(t("retry"),()=>guard(r,retry),"mn-start"));
   if(locked)card.append(btn(t("freeChapter"),()=>{tier="free";chapter=1;lobby();},"mn-minor"));
   focus(title);
+ }
+ function storyLoad(r){
+  if(!valid(r))return;
+  clearInterval(handle);r.input="";r.submitted=false;r.choice=null;r.remaining=60000;
+  storyRender(r,true);
+  if(timed){
+   let last=performance.now();
+   handle=setInterval(()=>{
+    const now=performance.now(),delta=now-last;last=now;
+    if(doc.hidden||r.submitted||r.checking)return;
+    if(!valid(r)){void guard(r,()=>{});return;}
+    r.remaining=Math.max(0,r.remaining-delta);
+    const timer=screen.querySelector(".mn-clock");if(timer)timer.textContent=Math.ceil(r.remaining/1000)+"s";
+    if(!r.remaining)storySubmit(r,null);
+   },200);
+  }
+ }
+ function storySubmit(r,value){
+  if(!valid(r)||r.submitted)return;
+  clearInterval(handle);
+  const episode=adventures().get(file,chapter-1,lang),p=adventures().puzzle(episode,r.i);
+  r.submitted=true;r.choice=value;r.correct=value===p.solution;
+  if(r.correct)r.score++;
+  root.VQPlayer.answer(r.correct,value===null);
+  if([1,3,5,7].includes(r.i))r.recovered.push(r.i>>1);
+  if(r.i===9){
+   r.playing=false;root.VQPlayer.end(true);
+   const key=[r.owner,file,tier,"story",chapter,timed].join("/");
+   best.set(key,Math.max(r.score,best.get(key)||0));
+  }
+  storyRender(r,false,true);
+ }
+ function storyRender(r,scroll=false,showAnswer=false){
+  const episode=adventures().get(file,chapter-1,lang),w=storyWords(),p=adventures().puzzle(episode,r.i);
+  const card=frame(t("files"),()=>lobby(),()=>storyRender(r));
+  const top=el("div","mn-story-head"),fox=el("img","mn-guide");
+  fox.src=file==="detective"?"art-fox-detective.webp":"art-fox-lantern.webp";fox.alt="";
+  const meta=el("div","");meta.append(el("small","",w.guide),el("h1","",episode.title),el("p","",name()+" · "+(r.i+1)+" / 10"));
+  top.append(fox,meta);if(timed&&!r.submitted)top.append(el("span","mn-clock",Math.ceil(r.remaining/1000)+"s"));
+  const progress=el("div","mn-story-progress");progress.setAttribute("role","progressbar");progress.setAttribute("aria-valuenow",String(r.i+(r.submitted?1:0)));progress.setAttribute("aria-valuemin","0");progress.setAttribute("aria-valuemax","10");
+  for(let i=0;i<10;i++){const node=el("i","");if(i<r.i||(i===r.i&&r.submitted))node.classList.add("complete");else if(i===r.i)node.classList.add("current");progress.append(node);}
+  card.append(top,progress);
+  const storyText=el("section","mn-story-context");storyText.append(el("p","",episode.intro));
+  if(r.recovered.length){
+   const ledger=el("details","mn-evidence"),summary=el("summary","",w.evidence+" · "+r.recovered.length+" / 4"),items=el("ol","");
+   ledger.open=r.i>=8||r.submitted&&r.i%2===1;
+   for(const index of r.recovered)items.append(el("li","",episode.evidence[index]));
+   ledger.append(summary,items);storyText.append(ledger);
+  }
+  card.append(storyText);
+  const challenge=el("section","mn-story-board");
+  challenge.append(el("small","",r.i===9?w.deduce:w.lock),el("h2","mn-prompt",w["p"+r.i]));
+  for(const row of p.board)challenge.append(el("div","mn-record",row));
+  if(p.kind==="choice"){
+   const choices=el("div","mn-options");
+   for(const [index,o] of p.options.entries()){
+    const val=typeof o==="string"?o:o.value, label=typeof o==="string"?o:o.text;
+    const n=btn("",()=>guard(r,()=>storySubmit(r,val)),"mn-option");
+    n.append(el("b","",String.fromCharCode(65+index)),el("span","",label));n.disabled=r.submitted;
+    if(r.submitted&&val===p.solution)n.classList.add("mn-right");
+    else if(r.submitted&&val===r.choice)n.classList.add("mn-wrong");
+    choices.append(n);
+   }challenge.append(choices);
+  }else{
+   const input=el("div","mn-input-display",r.input||"—");input.setAttribute("aria-live","polite");
+   const keys=el("div",p.kind==="code"?"mn-keypad":"mn-sequence");
+   const max=p.solution.length;
+   const update=()=>{input.textContent=r.input||"—";submit.disabled=r.submitted||r.input.length===0;};
+   for(const v of p.kind==="code"?["1","2","3","4","5","6","7","8","9","0"]:p.options){
+    const n=btn(v,()=>guard(r,()=>{
+     const next=p.kind==="code"?r.input+v:(r.input?r.input+" ":"")+v;
+     if(next.length<=max&&(!p.options||!r.input.split(" ").includes(v))){r.input=next;update();}
+    }),"mn-key");n.disabled=r.submitted;keys.append(n);
+   }
+   const actions=el("div","mn-input-actions"),clear=btn(w.clear,()=>guard(r,()=>{r.input="";update();}),"mn-minor");
+   const submit=btn(w.submit,()=>guard(r,()=>storySubmit(r,r.input)),"mn-btn");clear.disabled=r.submitted;submit.disabled=r.submitted||!r.input;
+   actions.append(clear,submit);challenge.append(input,keys,actions);
+  }
+  card.append(challenge);
+  if(r.submitted){
+   const box=el("section","mn-truth");box.dataset.outcome=r.correct?"correct":"review";
+   box.append(el("strong","",r.choice===null?t("timeout"):r.correct?t("solved"):t("missed")));
+   if(r.i<9){
+    const solution=typeof p.solution==="string"?p.solution:String(p.solution);
+    box.append(el("p","",w.proof+" · "+solution));
+    if([1,3,5,7].includes(r.i))box.append(el("p","",episode.evidence[r.i>>1]));
+    box.append(btn(w.continue+" →",()=>guard(r,()=>{r.i++;storyLoad(r);}),"mn-start"));
+   }else{
+    box.classList.add("mn-ending");box.append(el("h2","",w.truth),el("p","",episode.ending),el("p","",t("done")+" · "+r.score+" / 10"));
+    const link=el("a","mn-start mn-upgrade",w.premium+" →");link.href=local("plans.html");
+    const offer=el("div","mn-offer");offer.append(el("strong","",w.benefit),link);box.append(offer);
+    if(chapter<2)box.append(btn(w.next.trim()+" →",()=>guard(r,()=>{chapter++;lobby();}),"mn-minor"));
+    box.append(btn(t("back"),()=>lobby(),"mn-minor"));
+   }
+   card.append(box);if(showAnswer)focus(box);
+  }
+  root.VQQuestionFeedback?.attach(card,{surface:"midnight",mode:"midnight-"+file,questionRef:"mnf2-"+episode.id+"-"+String(r.i+1).padStart(2,"0"),locale:languageTag(lang),timed:timed&&!r.submitted});
+  if(scroll)focus(top);
  }
  async function load(r){
   const at=(chapter-1)*5+r.i;
@@ -650,7 +764,7 @@
    root.VQPlayer.answer(correct,choice<0);
    if(r.i===4){
     r.playing=false;root.VQPlayer.end(true);
-    const key=[r.owner,file,tier,chapter,timed].join("/");
+    const key=[r.owner,file,tier,"classic",chapter,timed].join("/");
     best.set(key,Math.max(r.score,best.get(key)||0));
    }
    render(r,false,true);
@@ -695,6 +809,7 @@
     el("p","",t("answer")+" · "+options[r.a.k]),el("p","",r.a[lang]));
    if(r.i===4){
     box.append(el("h2","",t("done")+"   "+r.score+" / 5"));
+    if(tier==="free"){const upgrade=el("a","mn-start mn-upgrade",t("plans")+" →");upgrade.href=local("plans.html");box.append(upgrade);}
     if(chapter<size())box.append(btn(t("nextChapter")+" →",()=>guard(r,()=>{chapter++;begin();}),"mn-start"));
     box.append(btn(t("back"),()=>lobby(),"mn-minor"));
    }else box.append(btn(t("next")+" →",()=>guard(r,()=>{r.i++;load(r);}),"mn-start"));

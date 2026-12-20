@@ -279,8 +279,31 @@
   refresh=draw;draw();
   void fetchTrends().then(data=>{if(data&&section.isConnected){snapshot=data;draw();}});
  }
+ // A non-blocking upgrade invitation after a completed free round only.
+ const upgradeCopy={
+ en:["Ready for a harder challenge?","Explore advanced puzzles and step-by-step learning.","Explore Premium"],
+ "zh-CN":["想挑战更高难度？","解锁进阶谜题，学习逐步解题技巧。","探索会员"],
+ "zh-TW":["想挑戰更高難度？","解鎖進階謎題，學習逐步解題技巧。","探索會員"],
+ es:["¿Un reto más difícil?","Explora enigmas avanzados y aprende paso a paso.","Descubre Premium"],
+ "pt-BR":["Pronto para um desafio maior?","Explore enigmas avançados e aprenda passo a passo.","Explore Premium"],
+ de:["Bereit für schwierigere Rätsel?","Entdecke anspruchsvolle Rätsel und Schritt-für-Schritt-Lernen.","Premium entdecken"],
+ fr:["Prêt pour un défi plus difficile ?","Découvre des énigmes avancées et des méthodes pas à pas.","Découvrir Premium"],
+ ja:["もっと難しい問題へ？","高度なパズルと段階的な解説に挑戦しよう。","プレミアムを見る"],
+ ko:["더 어려운 도전에 준비됐나요?","심화 퍼즐과 단계별 풀이를 만나 보세요.","프리미엄 알아보기"],
+ id:["Siap untuk tantangan lebih sulit?","Jelajahi teka-teki lanjutan dan pembelajaran bertahap.","Jelajahi Premium"]
+ };
+ function recommend(panel){
+  if(!panel||!allowed())return;
+  const words=upgradeCopy[root.VQLocale?.get?.()]||upgradeCopy.en;
+  const existing=panel.querySelector?.('.vq-free-upgrade');if(existing)existing.remove();
+  const block=el('section','vq-free-upgrade'),content=el('div',''),link=el('a','vq-free-upgrade-link',words[2]+' →');
+  content.append(el('strong','',words[0]),el('p','',words[1]));
+  link.href=root.VQLocale?.withLocale?.('plans.html')||'plans.html';
+  block.append(content,link);panel.append(block);
+ }
  function complete(kind,panel,record=true){
   if(!panel)return;
+  recommend(panel);
   const current=category(kind),id=scope(),state=profile(id);
   if(id&&current&&record){
    state.history.push(current);state.history=state.history.slice(-12);
@@ -295,11 +318,12 @@
  function invalidate(){
   identified=null;memory.clear();
   root.document.querySelector('.vq-pick-result')?.remove();
+  root.document.querySelector('.vq-free-upgrade')?.remove();
   refresh?.();
  }
  root.addEventListener?.('vq:native-session-changed',invalidate);
  root.addEventListener?.('vq:native-age-state',()=>{
-  if(!allowed())root.document.querySelector('.vq-pick-result')?.remove();
+  if(!allowed()){root.document.querySelector('.vq-pick-result')?.remove();root.document.querySelector('.vq-free-upgrade')?.remove();}
   refresh?.();
  });
  root.addEventListener?.('pageshow',event=>{
@@ -307,6 +331,6 @@
   if(identified&&marker()===identified.marker)refresh?.();
   else invalidate();
  });
- root.VQPlayPicks=Object.freeze({mount,complete,identify});
+ root.VQPlayPicks=Object.freeze({mount,complete,identify,recommend});
  if(typeof module!=='undefined'&&module.exports)module.exports={trends,normalize,suggest,copy,categories};
 })(typeof window!=='undefined'?window:globalThis);

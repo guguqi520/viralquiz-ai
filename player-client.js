@@ -90,7 +90,7 @@
      if(["rotate","spot","route","mirror","dots","coffee","fish","cards","bell","film"].includes(level))next.set("level",level);
     }
     if(id==="midnight"){
-     for(const [key,pattern] of [["file",/^(detective|ghost|horror|twist|escape)$/],["pack",/^([1-9]|1[0-9]|20)$/],["tier",/^(free|premium)$/],["clock",/^1$/],["stories",/^(en|zh|zh-CN|zh-TW|es|pt-BR|de|fr|ja|ko|id)$/]]){
+     for(const [key,pattern] of [["file",/^(detective|ghost|horror|twist|escape)$/],["pack",/^([1-9]|1[0-9]|20)$/],["tier",/^(free|premium)$/],["clock",/^1$/],["stories",/^(en|zh|zh-CN|zh-TW|es|pt-BR|de|fr|ja|ko|id)$/],["edition",/^(story|classic)$/]]){
       const value=url.searchParams.get(key);if(value&&pattern.test(value))next.set(key,value);
      }
     }
