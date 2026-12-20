@@ -34,6 +34,12 @@ async function run(browser,platform,lang){
   function check(ok,label){if(!ok)throw Error(label+' '+lang+' '+q('#app')?.textContent.slice(0,180));}
   check(VQLocale.get()===lang,'locale');
   check(all('.tw-card').length===10,'card count');
+  check(all('.tw-group').length===2&&all('.tw-group').every(g=>g.querySelectorAll('.tw-card').length===5),'two game groups');
+  check(all('.tw-card-description').every(n=>n.textContent.trim().length>5),'localized game descriptions');
+  check(all('.tw-card-progress').length===10,'visible progress');
+  check(q('.tw-lobby-art')&&getComputedStyle(q('.tw-lobby-art')).backgroundImage.includes('art-twist-studio.webp'),'new original cover');
+  const cover=new Image();cover.src='art-twist-studio.webp';await cover.decode();check(cover.naturalWidth>=900,'cover loaded');
+  check(all('.tw-card').every(n=>{const r=n.getBoundingClientRect();return r.width>=44&&r.height>=44&&r.left>=-1&&r.right<=innerWidth+1}), 'card touch and viewport bounds');
   const layout=label=>{
    const shell=q('.tw-shell');
    check(shell&&shell.scrollWidth<=shell.clientWidth+2,'layout '+label);
@@ -59,6 +65,8 @@ async function run(browser,platform,lang){
      check(!q('.tc-answers').hidden,'unlocked choices');
      q('.tc-answers button').click();
      check(q('.tw-result')&&q('.tw-stage').inert,'submit');
+     check(['solved','review'].includes(q('.tw-result').dataset.outcome),'result outcome visual');
+     layout('result '+id);
      check(pro?q('.tw-technique p')?.textContent==='Demo technique':!q('.tw-technique'),'member coaching');
      if(pro){
       q('.tw-result .tw-go').click();await tick();
@@ -70,7 +78,7 @@ async function run(browser,platform,lang){
      all('.tc-cell')[0].click();all('.tc-cell')[1].click();
      check(q('.tc-cell').textContent===before[1],'film exchange');
      q('.tw-stage .tw-go').click();check(q('.tw-result'),'film scoring');
-     check(!!q('.tw-technique')===pro,'film coaching');
+     check(!!q('.tw-technique')===pro,'film coaching');layout('result '+id);
     }
     back();
    }

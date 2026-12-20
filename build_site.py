@@ -51,7 +51,7 @@ VERIFY_FILES.update({'art-fox-' + pose + '.webp' for pose in (
     'star', 'book', 'detective', 'lantern', 'crown', 'sprint', 'trophy', 'cheer',
     'heart', 'mic', 'gift', 'party')})
 VERIFY_FILES.update(['twist-arcade.css', 'twist-arcade.js', 'twist-motion.css', 'twist-motion.js', 'twist-spot.css', 'twist-spot.js', 'twist-path.css', 'twist-path.js', 'twist-swap.css', 'twist-swap.js', 'twist-case.css', 'twist-case.js'])
-VERIFY_FILES.update({'midnight-free.js', 'midnight.js', 'midnight.css'})
+VERIFY_FILES.update({'midnight-free.js', 'midnight.js', 'midnight.css', 'art-twist-studio.webp'})
 VERIFY_FILES.update({'season-calendar.js','art-winter-village.webp','art-midnight-sky.webp','art-festive-gift.webp','art-festive-clock.webp'})
 VERIFY_FILES.update({'visual-system.css', 'game-feedback.css', 'game-feedback.js'})
 VERIFY_FILES.update({'cover-studio.css','brand-studio.css','play-progress.js','play-progress.css',
@@ -69,9 +69,15 @@ def digest(data: bytes) -> str:
 
 # Brand scripts must have content-addressed URLs in every built HTML page.
 # The source's older ?v=1 and date values are unsafe after a real name change.
-BRAND_SCRIPT = re.compile(r'(?:i18n(?:-[a-z0-9-]+)?|achievement-share)\.js')
+BRAND_SCRIPT = re.compile(r'(?:i18n(?:-[a-z0-9-]+)?|achievement-share|twist-[a-z0-9-]+|midnight(?:-free)?)\.js')
+BRAND_STYLE = re.compile(r'(?:twist-[a-z0-9-]+|midnight)\.css')
 BRAND_SCRIPT_TAG = re.compile(
-    rb'(<script\b[^>]*?\bsrc\s*=\s*)(["\'])(?P<path>(?:\./)?(?:i18n(?:-[a-z0-9-]+)?|achievement-share)\.js)(?:\?[^"\'<>]*)?\2',
+    rb'(<script\b[^>]*?\bsrc\s*=\s*)(["\'])(?P<path>(?:\./)?(?:i18n(?:-[a-z0-9-]+)?|achievement-share|twist-[a-z0-9-]+|midnight(?:-free)?)\.js)(?:\?[^"\'<>]*)?\2',
+    re.IGNORECASE,
+)
+
+BRAND_STYLE_TAG = re.compile(
+    rb'(<link\b[^>]*?\bhref\s*=\s*)(["\'])(?P<path>(?:\./)?(?:twist-[a-z0-9-]+|midnight)\.css)(?:\?[^"\'<>]*)?\2',
     re.IGNORECASE,
 )
 
@@ -86,7 +92,7 @@ def version_brand_scripts(data: bytes, hashes: dict[str, str]) -> bytes:
             raise ValueError(f'Brand script has no public asset digest: {name}')
         prefix = './' if path.startswith(b'./') else ''
         return match.group(1) + match.group(2) + (prefix + brand_script_url(name, hashes[name])).encode('ascii') + match.group(2)
-    return BRAND_SCRIPT_TAG.sub(replace, data)
+    return BRAND_STYLE_TAG.sub(replace, BRAND_SCRIPT_TAG.sub(replace, data))
 
 
 def public_file(path: Path) -> bool:
@@ -171,7 +177,7 @@ def build(root: Path, destination: Path, commit: str, expected_version='3.6', *,
     from free_editorial import public_copies
     editorial = public_copies(root)
     files = {}
-    brand_hashes = {p.name: digest(p.read_bytes()) for p in selected if BRAND_SCRIPT.fullmatch(p.name)}
+    brand_hashes = {p.name: digest(p.read_bytes()) for p in selected if BRAND_SCRIPT.fullmatch(p.name) or BRAND_STYLE.fullmatch(p.name)}
     for source in selected:
         data = editorial[source.name] if source.name in editorial else source.read_bytes()
         if version_brand_assets and source.suffix.lower() == '.html':
