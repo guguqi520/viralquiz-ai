@@ -31,6 +31,23 @@ class MobileScaffoldTests(unittest.TestCase):
             result=subprocess.run(["node",str(ROOT/"tests"/script)],capture_output=True,text=True)
             self.assertEqual(result.returncode,0,result.stdout+result.stderr)
 
+    def test_quizzy_profile_and_free_case_are_packaged_on_both_platforms(self):
+        sys.path.insert(0, str(MOBILE))
+        import prepare_ios
+        with tempfile.TemporaryDirectory(prefix="vq-quizzy-") as tmp:
+            for name, builder in (("android", module.prepare), ("ios", prepare_ios.prepare)):
+                with self.subTest(platform=name):
+                    bundle = Path(tmp) / name
+                    builder(bundle)
+                    self.assertIn('href="about.html#quizzy"', (bundle / "index.html").read_text())
+                    profile = (bundle / "about.html").read_text()
+                    for marker in ('id="quizzy"', 'data-i18n="mascot.permissions"', 'href="mailto:',
+                                   'file=detective&amp;tier=free', 'src="art-fox-detective.webp"'):
+                        self.assertIn(marker, profile)
+                    for asset in ("art-fox-detective.webp", "art-fox-star.webp", "midnight-free.js"):
+                        self.assertGreater((bundle / asset).stat().st_size, 0)
+                    self.assertIn('VQLocale.register("mascot",', (bundle / "i18n-core.js").read_text())
+
     def test_extra_game_share_targets_for_both_native_bundles_and_web(self):
         sys.path.insert(0, str(MOBILE))
         import prepare_ios
