@@ -55,5 +55,6 @@ function sDone(){
  if(typeof VQPlayer!=="undefined")VQPlayer.end(true);
  let e=sBox(),card=sState.questions[0];e.append(sEl('span',t('Challenge complete','挑战结束'),'s-label'),sEl('h1',sState.score+' / '+sState.questions.length));
  e.append(sBtn(t('Share challenge','分享挑战'),()=>sShare(sUrl(card)),'s-primary'),sBtn(t('Try again','再试一次'),()=>{if(typeof VQPlayer!=="undefined"&&!VQPlayer.require(()=>sInit(),location.href))return;sState.at=0;sState.score=0;sState.selected=-1;if(typeof VQPlayer!=="undefined")VQPlayer.begin(sState.type,"home",sState.questions.length);sRender()}),sBtn(t('All quizzes','所有题目'),()=>location.href=location.pathname,'s-muted'));
+ window.VQPlayPicks?.recommend?.(e);
 }
 async function sShare(url){if(navigator.share){try{await navigator.share({title:VQLocale.appName(),url});return}catch{}}try{await navigator.clipboard.writeText(url);alert(t('Link copied','链接已复制'))}catch{prompt(t('Copy link','复制链接'),url)}}

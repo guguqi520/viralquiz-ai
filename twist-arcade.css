@@ -209,3 +209,11 @@
  .tw-shell :is(.tw-card,.tw-go,.tw-minor,.tw-tab){transition:none}
  .tw-shell .tw-card:hover,.tw-shell .tw-card:active{transform:none}
 }
+
+/* Quizzy is the same brand mascot throughout both game collections. */
+#twist-entry .tw-hero {position:relative;background-position:72% 54%}
+#twist-entry .tw-hero:before,.tw-shell .tw-lobby-art:after{content:"";display:block;position:absolute;pointer-events:none;inset:auto auto 2% 0;width:46%;height:94%;background:url(art-fox-star.webp) center bottom / contain no-repeat;filter:drop-shadow(0 6px 9px #090b25b0)}
+.tw-shell .tw-lobby-art {position:relative;background-position:100% 50%;overflow:hidden}
+.tw-shell .tw-lobby-art:after{width:43%;height:94%}
+.tw-premium .tw-lobby-art:after{background-image:url(art-fox-crown.webp)}
+@media(max-width:520px){#twist-entry .tw-hero:before{width:56%}.tw-shell .tw-lobby-art:after{width:35%}}

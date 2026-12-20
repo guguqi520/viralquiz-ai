@@ -91,6 +91,8 @@ class MobileInstallTests(unittest.TestCase):
             self.assertIn('twist-arcade.css',exact_urls)
             self.assertIn('twist-arcade.js',exact_urls)
             self.assertIn('midnight.css',exact_urls)
+            self.assertIn('midnight-adventures.js',exact_urls)
+            self.assertIn('play-picks.js',exact_urls)
             def stale(request_url):
                 if 'i18n.js?v=vq-' in request_url:
                     return b'cached old name'

@@ -263,7 +263,7 @@
   const title=element('h2','puzzle-heading',tx('resultTitle'));title.id='puzzle-lab-result';title.tabIndex=-1;section.append(title);
   const score=element('p','puzzle-score',round.score+' / 5');score.setAttribute('aria-label',tx('score',{score:round.score,total:5}));section.append(score,element('p','',tx('resultNote')));
   const replayKind=round.kind,actions=element('div','puzzle-result-actions');actions.append(button(tx('again'),'again',()=>start(replayKind)),button(tx('home'),'home',goHome));section.append(actions,element('h3','',tx('moreGames')));
-  const other=element('div','puzzle-other-games');for(const kind of KINDS.filter(value=>value!==round.kind)){const nextButton=button(tx(kind+'Title'),'other-'+kind,()=>start(kind));nextButton.classList.add('secondary');other.append(nextButton);}section.append(other);replace(section,focus?'puzzle-lab-result':null);
+  const other=element('div','puzzle-other-games');for(const kind of KINDS.filter(value=>value!==round.kind)){const nextButton=button(tx(kind+'Title'),'other-'+kind,()=>start(kind));nextButton.classList.add('secondary');other.append(nextButton);}section.append(other);replace(section,focus?'puzzle-lab-result':null);root.VQPlayPicks?.recommend?.(section);
  }
  function renderRecovery(){
   if(!recoveryKind||currentMode()!=='puzzleLab')return;
