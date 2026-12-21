@@ -168,3 +168,20 @@
  .mn-guide{width:67px;height:67px}.mn-story-context,.mn-story-board{padding:12px}
  #app .mn-frame .mn-nav select{max-width:50%}
 }
+
+/* Case records resemble evidence slips rather than a generic number keypad. */
+#app .mn-frame .mn-story-board .mn-record {
+  font-size:clamp(.95rem,3.5vw,1.24rem);
+  letter-spacing:.012em;
+  font-variant-numeric:tabular-nums;
+  text-align:left;
+  padding:11px 13px;
+  border-left:3px solid #7ca3bc;
+  white-space:pre-wrap;
+  word-break:normal;
+}
+.mn-notebook ol{display:grid;gap:12px;margin-top:12px}
+.mn-notebook li{padding:10px 4px;border-bottom:1px solid #506178}
+.mn-notebook-prompt,.mn-notebook-answer{display:block;overflow-wrap:anywhere}
+.mn-notebook-prompt{color:#cbd7eb;font-size:.91rem;line-height:1.45}
+.mn-notebook-answer{margin-top:5px;color:#a6ece6;font-weight:700;font-variant-numeric:tabular-nums}
