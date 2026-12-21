@@ -4,6 +4,19 @@
  "use strict";
  // Web homepage only; native preparation deliberately excludes this script.
  const PLAY_URL="https://play.google.com/store/apps/details?id=com.playviralquiz.mobile";
+ const REDDIT_GAME_URL="https://www.reddit.com/r/ViralQuiz/comments/1yq2l3x/";
+ const redditCopy=Object.freeze({
+  "en":["Play on Reddit","English"],
+  "zh-CN":["在 Reddit 上玩","英文版"],
+  "zh-TW":["到 Reddit 玩","英文版"],
+  "es":["Jugar en Reddit","En inglés"],
+  "pt-BR":["Jogar no Reddit","Em inglês"],
+  "ja":["Reddit で遊ぶ","英語版"],
+  "de":["Auf Reddit spielen","Englisch"],
+  "fr":["Jouer sur Reddit","En anglais"],
+  "id":["Main di Reddit","Bahasa Inggris"],
+  "ko":["Reddit에서 플레이","영어판"]
+ });
  const launchCopy=Object.freeze({
   "en": [
     "Now available on Google Play",
@@ -81,7 +94,7 @@
   "ko":["작은 퀴즈 사이트의 성장을 응원해 주세요","ViralQuiz는 호기심 많은 사람들을 위한 작은 프로젝트입니다. 즐겁게 플레이하셨다면 친구에게 소개하거나 팔로우하고 개선 의견을 알려 주세요. 작은 응원도 큰 힘이 됩니다.","작은 사이트를 응원해 주세요 ♥","팔로우 및 공유"]
  });
  // This enhancement is web-only: native bundles exclude pwa-install.js.
- function arrangeLobby(hero,section,win,doc,shortSupport){
+ function arrangeLobby(hero,section,locale,doc,shortSupport){
   const app=hero.parentElement;
   app.classList.add("web-lobby-ready");
   const quick=app.querySelector(".lobby-support"),journey=app.querySelector(".daily-journey-link"),records=app.querySelector(".session-strip"),games=app.querySelector("#games"),lab=app.querySelector("#puzzle-lab");
@@ -94,6 +107,19 @@
   (lab||games||quick||records||journey||picks||hero).after(section);
   const heroCopy=hero.querySelector(".hero-copy");
   if(heroCopy){
+   const [play,language]=Object.prototype.hasOwnProperty.call(redditCopy,locale)?redditCopy[locale]:redditCopy.en;
+   const game=doc.createElement("a");
+   game.className="web-reddit-game";game.href=REDDIT_GAME_URL;game.hreflang="en";
+   game.target="_blank";game.rel="noopener noreferrer";
+   const label=doc.createElement("span");label.textContent=play;
+   const badge=doc.createElement("small");badge.textContent=language;
+   const arrow=doc.createElement("span");arrow.textContent="↗";arrow.setAttribute("aria-hidden","true");
+   game.append(label,badge,arrow);
+   const community=doc.createElement("a");
+   community.href="https://www.reddit.com/r/ViralQuiz/";community.textContent="r/ViralQuiz";
+   community.className="web-reddit-community";community.target="_blank";community.rel="noopener noreferrer";
+   const reddit=doc.createElement("div");reddit.className="web-reddit-links";
+   reddit.append(game,community);heroCopy.append(reddit);
    const link=doc.createElement("a");link.className="web-hero-support";link.href="#vq-store-launch";link.textContent=shortSupport;heroCopy.append(link);
   }
  }
@@ -123,7 +149,7 @@
   const appNote=doc.createElement("p");appNote.textContent=body;
   download.append(appTitle,appNote,link);
   section.append(copy,download);
-  arrangeLobby(hero,section,win,doc,shortSupport);
+  arrangeLobby(hero,section,locale,doc,shortSupport);
  }
  const api={
   attach(win,doc){

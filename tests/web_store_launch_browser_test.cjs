@@ -35,6 +35,10 @@ const profiles=['https://www.facebook.com/ViralQuizAI','https://www.instagram.co
    assert.ok((await page.locator('.vq-pick-card').first().getAttribute('href')).includes('category=trivia'));
    await page.locator('.vq-pick-reset').click();
    await page.locator('.vq-pick-prefs').click();
+   const reddit=page.locator('.lobby-hero a.web-reddit-game');
+   assert.equal(await reddit.getAttribute('href'),'https://www.reddit.com/r/ViralQuiz/comments/1yq2l3x/');
+   assert.ok(await reddit.isVisible(),locale+' Reddit game link');
+   assert.equal(await page.locator('.lobby-hero .web-reddit-community').getAttribute('href'),'https://www.reddit.com/r/ViralQuiz/');
    assert.equal(await page.locator('.web-hero-support').getAttribute('href'),'#vq-store-launch');
    assert.ok(await page.locator('.hero-art > img').evaluate(el=>
      el.getAttribute('src')==='art-fox-gift.webp' && el.naturalWidth>=640 &&
@@ -50,11 +54,12 @@ const profiles=['https://www.facebook.com/ViralQuizAI','https://www.instagram.co
    assert.equal(await download.getAttribute('rel'),'noopener noreferrer');
    assert.equal(await card.locator('a[href*="contact.html"]').getAttribute('href'),ORIGIN+'/contact.html?lang='+locale);
    async function fits(selector){const issue=await page.locator(selector).evaluate(node=>{const box=node.getBoundingClientRect();return{width:innerWidth,left:box.left,right:box.right,scroll:node.scrollWidth,client:node.clientWidth};});assert(issue.left>=-1&&issue.right<=issue.width+1&&issue.scroll<=issue.client+1,locale+' overflow '+JSON.stringify(issue));}
-   await fits('#vq-store-launch');await fits('.vq-store-launch-download');await fits('.lobby-hero');await fits('.lobby-support');await fits('#games');await fits('.vq-holiday-banner');await fits('#play-picks');await fits('.daily-journey-link');
+   await fits('#vq-store-launch');await fits('.vq-store-launch-download');await fits('.lobby-hero');await fits('.web-reddit-links');await fits('.web-reddit-game');await fits('.lobby-support');await fits('#games');await fits('.vq-holiday-banner');await fits('#play-picks');await fits('.daily-journey-link');
    await page.evaluate(()=>{document.documentElement.style.fontSize='200%';});
-   await fits('#vq-store-launch');await fits('.vq-store-launch-download');await fits('.lobby-hero');await fits('.lobby-support');await fits('#games');await fits('.vq-holiday-banner');await fits('#play-picks');await fits('.daily-journey-link');
+   await fits('#vq-store-launch');await fits('.vq-store-launch-download');await fits('.lobby-hero');await fits('.web-reddit-links');await fits('.web-reddit-game');await fits('.lobby-support');await fits('#games');await fits('.vq-holiday-banner');await fits('#play-picks');await fits('.daily-journey-link');
    await page.evaluate(()=>{document.documentElement.style.fontSize='';home();home();});
    await card.waitFor();assert.equal(await card.count(),1,'home rerender never duplicates the card');assert.equal(await page.locator('.web-hero-support').count(),1);
+   assert.equal(await reddit.count(),1,'one Reddit game link on return');
    async function seasonalRound(){
     // Local, intercepted browser only. Give the synthetic player a ready session.
     await page.evaluate(()=>{
