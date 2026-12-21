@@ -229,11 +229,4 @@
 .tw-scene-picture .tw-scene-fox{position:absolute;right:3%;bottom:0;height:94%;max-width:30%;object-fit:contain;filter:drop-shadow(0 3px 6px #070d23b0)}
 .tw-scene-caption{padding:7px 10px;display:flex;flex-wrap:wrap;align-items:center;gap:5px 10px;font-size:.78rem;color:#c5cde2}
 .tw-scene-caption strong{color:#d7fa97;font-size:.86rem}
-.tw-scene-caption .tw-scene-action{margin-left:auto;color:#f1f2fc;min-height:44px;background:#293858;border:1px solid #4d6088;border-radius:10px;padding:6px 10px;font:650 .78rem/1.3 system-ui;cursor:pointer;box-shadow:none}
-.tw-scene-replay>img:first-child{animation:tw-scene-push 2.8s ease-in-out both}
-@keyframes tw-scene-push{0%,100%{transform:scale(1)}50%{transform:scale(1.13)}}
-.tw-trailer{margin:0 0 14px;border:1px solid #526178;border-radius:14px;background:#181f39;overflow:hidden}
-.tw-trailer summary{padding:12px 14px;min-height:44px;color:#e8f3dc;font:700 .92rem/1.4 system-ui;cursor:pointer}
-.tw-trailer-video{width:100%;display:block;max-height:360px;background:#080b18}
-@media(max-width:520px){.tw-shell .tw-card-art{aspect-ratio:4/3}.tw-scene-picture{aspect-ratio:3/1}.tw-scene-caption .tw-scene-action{margin-left:0}}
-@media(prefers-reduced-motion:reduce){.tw-scene-replay>img:first-child{animation:none}}
+@media(max-width:520px){.tw-shell .tw-card-art{aspect-ratio:4/3}.tw-scene-picture{aspect-ratio:3/1}}
