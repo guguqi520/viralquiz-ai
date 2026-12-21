@@ -30,6 +30,8 @@ async function exercise(browser,platform,lang){
     check(!q('.mn-ending')&&!q('.mn-upgrade'),'no premature conclusion or upgrade');
     check(q('.mn-frame').scrollWidth<=q('.mn-frame').clientWidth+2,'layout');
     check(!q('.mn-story-context').textContent.includes(story.ending),'no early ending');
+    if(i<9)check(q('.mn-story-board .mn-prompt').textContent===p.prompt,'story-specific localized prompt');
+    if(i)check(all('.mn-notebook li').length===i,'notebook contains only previous stages');
     if(p.kind==='choice'){
      const n=p.options.findIndex(o=>(typeof o==='string'?o:o.value)===p.solution);all('.mn-option')[n].click();
     }else{
