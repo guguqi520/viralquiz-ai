@@ -33,54 +33,6 @@ function label(){const c=copy();return "♫ "+c[0]+" · "+(pref.music||pref.fx?c
 function refresh(){if(!ui)return;const c=copy();ui.summary.textContent=label();ui.musicLabel.textContent=c[1];ui.fxLabel.textContent=c[2];ui.volumeLabel.textContent=c[3];ui.music.checked=pref.music;ui.fx.checked=pref.fx;ui.slider.value=String(pref.volume);ui.note.textContent=unavailable?c[6]:"";ui.note.hidden=!unavailable}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(pref))}catch{}refresh()}
 function el(tag,cls,text){const x=d.createElement(tag);if(cls)x.className=cls;if(text!==undefined)x.textContent=text;return x;}
-// The two dialogue-free films are optional. No video URL is attached until play.
-// Order: play, titles, prompts, debrief, answer, captions, media fallback.
-const films={
- en:["Play with sound","Sleight of Time","The Corridor Rule","Three cascades. Which one ran backwards?","She hears a whisper. Who else is in the library?","Check your guess","The second one. At 0:05 the cards spring from the lower hand back to the upper one.","Cards flutter","Clock ticking","Cards fan out","Footsteps","A book slides out","Shh…","Two echoes","Open video"],
- "zh-CN":["有声播放","倒流的牌","走廊禁语","三次飞牌，哪一次时间倒流了？","书架后传来一声「嘘」。图书馆里还有谁？","看看猜对了吗","第二次。回到第 5 秒，盯住下方那只手。牌从它的掌心飞回了上方。","纸牌接连弹响","钟表滴答声","纸牌刷地展开","脚步声","书从架上抽出","嘘……","两声回响","打开视频"],
- "zh-TW":["有聲播放","倒流的牌","走廊禁語","三次飛牌，哪一次時間倒流了？","書架後傳來一聲「噓」。圖書館裡還有誰？","看看猜對了嗎","第二次。回到第 5 秒，盯住下方那隻手。牌從它的掌心飛回了上方。","紙牌接連彈響","時鐘滴答聲","紙牌唰地展開","腳步聲","書從架上抽出","噓……","兩聲回響","開啟影片"],
- es:["Reproducir con sonido","Cartas a contratiempo","La regla del pasillo","Tres cascadas de cartas. ¿Cuál va al revés?","Oye un susurro. ¿Quién más está en la biblioteca?","Ver la solución","La segunda. En el segundo 5, las cartas vuelven de la mano de abajo a la de arriba.","Crujir de cartas","Tictac","Se abre el abanico de cartas","Pasos","Un libro se desliza","Chis…","Dos ecos","Abrir vídeo"],
- "pt-BR":["Reproduzir com som","Cartas contra o tempo","A regra do corredor","Três cascatas de cartas. Qual delas está de trás para a frente?","Ela ouve um sussurro. Quem mais está na biblioteca?","Conferir a resposta","A segunda. Aos 5 segundos, as cartas voltam da mão de baixo para a de cima.","Som das cartas","Tique-taque","As cartas se abrem em leque","Passos","Um livro sai da estante","Psiu…","Dois ecos","Abrir vídeo"],
- ja:["音声付きで再生","時を戻すカード","廊下の決まり","カードが流れるのは3回。時間が逆に進むのは何回目？","本棚の向こうで「シーッ」。図書館にはほかに誰がいる？","答えを見る","2回目。5秒あたりで、下の手から上の手へカードが戻ります。","カードが弾ける音","時計の音","カードを広げる音","足音","本を抜く音","シーッ…","2回の反響","動画を開く"],
- de:["Mit Ton abspielen","Zeittrick","Die Flurregel","Drei Kartenkaskaden. Welche läuft rückwärts?","Ein Flüstern. Wer ist noch in der Bibliothek?","Lösung ansehen","Die zweite. Ab Sekunde 5 springen die Karten von der unteren Hand zurück in die obere.","Karten flattern","Eine Uhr tickt","Karten fächern sich auf","Schritte","Ein Buch wird herausgezogen","Psst…","Zwei Echos","Video öffnen"],
- fr:["Lire avec le son","Le temps d’un tour","La règle du couloir","Trois cascades de cartes. Laquelle passe à l’envers ?","Un murmure. Qui d’autre se trouve dans la bibliothèque ?","Voir la réponse","La deuxième. À la cinquième seconde, les cartes remontent de la main du bas vers celle du haut.","Bruissement des cartes","Tic-tac","Les cartes se déploient","Des pas","Un livre glisse","Chut…","Deux échos","Ouvrir la vidéo"],
- id:["Putar dengan suara","Kartu pemutar waktu","Aturan lorong","Tiga kali kartu meluncur. Mana yang diputar mundur?","Ia mendengar bisikan. Siapa lagi yang ada di perpustakaan?","Lihat jawaban","Yang kedua. Pada detik ke-5, kartu melompat dari tangan di bawah kembali ke tangan di atas.","Desir kartu","Detak jam","Kartu terbuka seperti kipas","Langkah kaki","Buku ditarik dari rak","Ssst…","Dua gema","Buka video"],
- ko:["소리와 함께 재생","시간을 거스르는 카드","복도의 규칙","카드가 세 번 쏟아집니다. 몇 번째가 역재생일까요?","책장 너머에서 들리는 쉿 소리. 도서관에 누가 더 있을까요?","정답 보기","두 번째예요. 5초쯤 아래쪽 손에 있던 카드가 위쪽 손으로 되돌아갑니다.","카드가 튕기는 소리","시계 초침 소리","카드가 펼쳐지는 소리","발소리","책을 꺼내는 소리","쉿…","메아리 두 번","영상 열기"]
-};
-function film(name,lang,storyTitle){
- const c=films[lang]||films.en,echo=name==="echo",title=storyTitle||c[echo?2:1],prompt=c[echo?4:3];
- const path="vq-film-"+(echo?"echo":"sleight"),box=el("figure","vq-film");
- const start=el("button","vq-film-start"),still=el("span","vq-film-still"),poster=el("img","vq-film-poster");
- box.lang=lang;start.type="button";poster.alt="";poster.src=path+".webp";poster.decoding="async";
- const copy=el("span","vq-film-copy"),action=el("span","vq-film-play",c[0]+"  ·  0:16");
- copy.append(action);if(!echo)copy.append(el("strong","",title));copy.append(el("span","vq-film-hook",prompt));
- still.append(poster);start.append(still,copy);box.append(start);
- start.addEventListener("click",()=>{
-  const v=el("video","vq-film-video"),caption=el("figcaption","vq-film-caption");
-  v.controls=true;v.playsInline=true;v.preload="none";v.poster=poster.src;v.setAttribute("aria-label",title);
-  v.src=path+".mp4";caption.append(el("strong","",title),el("span","",prompt));
-  box.replaceChildren(v,caption);
-  // Native CC is optional. Keep the puzzle playable with the sound off.
-  if(typeof w.VTTCue==="function"&&v.addTextTrack){
-   const track=v.addTextTrack("captions",title,lang);track.mode="hidden";
-   const cues=echo?[[.31,3.54,10],[6.21,8.65,11],[8.82,9.6,10],[10.1,10.54,12],[10.55,11.53,13]]:
-      [[.74,1.62,7],[2.1,4.19,8],[5.31,6.26,7],[7.88,8.87,7],[10.95,12.49,9]];
-   for(const [s,e,i] of cues)track.addCue(new w.VTTCue(s,e,"["+c[i]+"]"));
-  }
-  if(!echo)v.addEventListener("ended",()=>{
-   const reveal=el("details","vq-film-reveal");
-   reveal.append(el("summary","",c[5]),el("p","",c[6]));caption.append(reveal)
-  },{once:true});
-  function fallback(){
-   if(!v.isConnected||caption.querySelector("a"))return;
-   const link=el("a","",c[14]);link.href=path+".mp4";caption.append(link);
-  }
-  v.addEventListener("error",fallback,{once:true});
-  v.focus({preventScroll:true});v.scrollIntoView({block:"nearest"});v.play()?.catch(e=>{if(e?.name!=="AbortError")fallback()});
- },{once:true});
- return box
-}
-w.VQGameFilm=film;
 function mount(){
  if(ui||!d.querySelector("main"))return;
  const details=el("details","vq-audio-controls");details.id="vq-audio-controls";

@@ -169,6 +169,43 @@ function gameScene(id){
  const caption=el('figcaption','tw-scene-caption'),note=el('span','',sceneNote());
  const name=el('strong','',foxName());caption.append(name,note);scene.append(picture,caption);return scene
 }
+// One reusable player in the lobby. Switching a film never starts a round.
+let selectedFilm='cards';
+function screeningRoom(){
+ const room=el('section','tw-cinema'),controls=el('div','tw-cinema-controls'),slot=el('div','tw-film-slot');
+ const title=tr('Short films','短片','短片','Cortos','Curtas','ショート映像','Kurzfilme','Courts métrages','Film pendek','단편 영상');
+ const list=['cards',...games.filter(id=>id!=='cards')],labels=names();
+ const choice=el('select','tw-film-picker');
+ choice.setAttribute('aria-label',tr('Choose a film','选择短片','選擇短片','Elige un corto','Escolha um curta','映像を選ぶ','Kurzfilm wählen','Choisir un film','Pilih film','영상 선택'));
+ for(const id of list){
+  const option=el('option','',labels[games.indexOf(id)]);option.value=id;choice.append(option)
+ }
+ const count=el('span','tw-film-count'),nav=el('div','tw-film-nav');
+ const prev=button('‹',()=>step(-1),'tw-film-skip'),next=button('›',()=>step(1),'tw-film-skip');
+ prev.setAttribute('aria-label',tr('Previous film','上一部','上一部','Corto anterior','Curta anterior','前の映像','Vorheriger Film','Film précédent','Film sebelumnya','이전 영상'));
+ next.setAttribute('aria-label',tr('Next film','下一部','下一部','Siguiente corto','Próximo curta','次の映像','Nächster Film','Film suivant','Film berikutnya','다음 영상'));
+ const go=button('',()=>play(selectedFilm),'tw-film-game');
+ const action=tr('Play','去玩','去玩','Jugar','Jogar','プレイ','Spielen','Jouer','Main','게임 시작');
+ function show(id,update=true){
+  if(!list.includes(id))return;
+  slot.querySelector('video')?.pause();
+  selectedFilm=id;choice.value=id;
+  count.textContent=title+'  '+String(list.indexOf(id)+1).padStart(2,'0')+' / 10';
+  const label=labels[games.indexOf(id)];
+  go.textContent=action+' · '+label+' →';
+  slot.replaceChildren(w.VQGameFilm(id==='cards'?'sleight':id,locale(),id==='cards'?undefined:label));
+  if(update)try{
+   const url=new URL(location.href);url.searchParams.set('quiz','twists');url.searchParams.set('clip',id);url.searchParams.delete('level');
+   history.replaceState(history.state,'',url);
+  }catch{}
+ }
+ function step(delta){show(list[(list.indexOf(selectedFilm)+delta+list.length)%list.length])}
+ choice.addEventListener('change',()=>show(choice.value));
+ room.setAttribute('aria-label',title);count.setAttribute('aria-live','polite');
+ nav.append(prev,choice,next);controls.append(count,nav);room.append(controls,slot,go);show(selectedFilm,false);
+ return room
+}
+
 function lobby(){
  stop();mode='twists';w.VQGameAudio?.setScene('twist');const shell=frame(true);
  const tabs=el('div','tw-tabs');
@@ -180,7 +217,7 @@ function lobby(){
  const head=el('div','tw-head tw-lobby-hero'),copy=el('div','tw-heading-copy'),artwork=el('div','tw-lobby-art');
  artwork.setAttribute('role','img');artwork.setAttribute('aria-label',foxName());
  copy.append(el('h1','',title()),el('p','tw-summary',pro?more():freeNote()));
- head.append(copy,artwork);shell.append(head);if(w.VQGameFilm)shell.append(w.VQGameFilm('sleight',locale()));shell.append(tabs);
+ head.append(copy,artwork);shell.append(head);if(w.VQGameFilm)shell.append(screeningRoom());shell.append(tabs);
  const labels=names(),details=descriptions(),sections=groups();
  for(let g=0;g<2;g++){
   const section=el('section','tw-group'),heading=el('h2','tw-group-title',sections[g]),list=el('div','tw-list');
@@ -287,6 +324,7 @@ function play(id){
  begin();
 }
 function open(params=new URLSearchParams()){
+ selectedFilm=games.includes(params.get('clip'))?params.get('clip'):'cards';
  pro=params.get('tier')==='premium';lobby();
  const id=params.get('level');if(games.includes(id))play(id);
 }
