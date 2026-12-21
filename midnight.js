@@ -514,6 +514,7 @@
  }
  const size=()=>tier==="premium"?20:storyMode()?2:4;
  function frame(back,to,redraw){
+  try{root.VQGameAudio?.setScene("midnight")}catch{}
   const wrap=el("section","mn-frame");wrap.lang=languageTag(lang);wrap.dataset.tier=tier;wrap.dataset.edition=storyMode()?"story":"classic";
   const bar=el("div","mn-nav");
   const language=el("select","mn-language");
@@ -645,7 +646,7 @@
   const copy=mediaCopy[lang]||mediaCopy.en,box=el("div","mn-evidence-media");
   box.append(el("small","mn-media-heading",copy[2]),visual);visual.classList.add("mn-visual-evidence");visual.setAttribute("aria-hidden","true");
   if(animate){
-   const replay=btn("▶ "+copy[1],()=>{visual.classList.remove("mn-replaying");void visual.offsetWidth;visual.classList.add("mn-replaying");},"mn-media-replay");
+   const replay=btn("▶ "+copy[1],()=>{visual.classList.remove("mn-replaying");void visual.offsetWidth;visual.classList.add("mn-replaying");try{root.VQGameAudio?.evidence(episode.id)}catch{} },"mn-media-replay");
    box.append(replay);
   }
   return box;
@@ -733,7 +734,7 @@
   const card=frame(t("files"),()=>lobby(),()=>storyRender(r));
   const top=el("div","mn-story-head"),fox=el("img","mn-guide");
   fox.src=file==="detective"?"art-fox-detective.webp":"art-fox-lantern.webp";fox.alt="";
-  const meta=el("div","");meta.append(el("small","",w.guide),el("h1","",episode.title),el("p","",name()+" · "+(r.i+1)+" / 10"));
+  const meta=el("div","");meta.append(el("small","",lang==="zh"?"剧情向导 · 折纸狐奇奇":lang==="zh-TW"?"劇情嚮導 · 摺紙狐奇奇":w.guide),el("h1","",episode.title),el("p","",name()+" · "+(r.i+1)+" / 10"));
   top.append(fox,meta);if(timed&&!r.submitted)top.append(el("span","mn-clock",Math.ceil(r.remaining/1000)+"s"));
   const progress=el("div","mn-story-progress");progress.setAttribute("role","progressbar");progress.setAttribute("aria-valuenow",String(r.i+(r.submitted?1:0)));progress.setAttribute("aria-valuemin","0");progress.setAttribute("aria-valuemax","10");
   for(let i=0;i<10;i++){const node=el("i","");if(i<r.i||(i===r.i&&r.submitted))node.classList.add("complete");else if(i===r.i)node.classList.add("current");progress.append(node);}

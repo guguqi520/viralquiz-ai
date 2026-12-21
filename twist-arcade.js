@@ -158,8 +158,27 @@ async function premiumPage(id=null){
   status.replaceChildren(el('p','',error()),button(again(),()=>premiumPage(id),'tw-minor'),a);
  }
 }
+// Original illustrations are atmosphere only; none encode a puzzle answer.
+const foxName=()=>tr('Quizzy','折纸狐奇奇','摺紙狐奇奇','Quizzy','Quizzy','Quizzy','Quizzy','Quizzy','Quizzy','Quizzy');
+const sceneNote=()=>tr('Scene illustration · not a clue','场景插画 · 不作为解题线索','場景插畫 · 不作為解題線索','Ilustración · no es una pista','Ilustração · não é uma pista','場面イラスト・ヒントではありません','Szenenbild · kein Hinweis','Illustration · pas un indice','Ilustrasi · bukan petunjuk','장면 그림 · 단서 아님');
+const replayLabel=()=>tr('Replay scene','重播场景','重播場景','Repetir escena','Rever cena','場面を再生','Szene wiederholen','Rejouer la scène','Putar ulang adegan','장면 다시 보기');
+const trailerLabel=()=>tr('Watch the arcade trailer','观看游乐场预告片','觀看遊樂場預告片','Ver el tráiler','Ver o trailer','予告編を見る','Trailer ansehen','Voir la bande-annonce','Tonton trailer','예고편 보기');
+function sceneArt(id,cls=''){const img=el('img',cls);img.src='art-tw-'+id+'.webp';img.alt='';img.decoding='async';return img}
+function foxArt(id,cls){const img=el('img',cls);img.src='art-fox-'+(['fish','bell','film'].includes(id)?'detective':['rotate','route'].includes(id)?'sprint':['spot','mirror','dots'].includes(id)?'lantern':'book')+'.webp';img.alt='';return img}
+function gameScene(id){
+ const scene=el('figure','tw-scene'),picture=el('div','tw-scene-picture'),art=sceneArt(id),fox=foxArt(id,'tw-scene-fox');
+ picture.append(art,fox);
+ const caption=el('figcaption','tw-scene-caption'),note=el('span','',sceneNote());
+ const replay=button(replayLabel(),()=>{if(w.matchMedia('(prefers-reduced-motion: reduce)').matches)return;picture.classList.remove('tw-scene-replay');void picture.offsetWidth;picture.classList.add('tw-scene-replay');w.VQGameAudio?.effect('reveal')},'tw-scene-action');
+ const name=el('strong','',foxName());caption.append(name,note,replay);scene.append(picture,caption);return scene
+}
+function trailer(){
+ const d=el('details','tw-trailer'),summary=el('summary','',trailerLabel()),video=el('video','tw-trailer-video');
+ video.controls=true;video.playsInline=true;video.muted=true;video.preload='none';video.poster='art-twist-studio.webp';video.setAttribute('aria-label',trailerLabel());
+ d.append(summary,video);d.addEventListener('toggle',()=>{if(d.open&&!video.getAttribute('src'))video.src='vq-twist-trailer.mp4';if(!d.open)video.pause()});return d
+}
 function lobby(){
- stop();mode='twists';const shell=frame(true);
+ stop();mode='twists';w.VQGameAudio?.setScene('twist');const shell=frame(true);
  const tabs=el('div','tw-tabs');
  for(const [value,label] of [[false,free()],[true,member()]]){
   const b=button(label,()=>{if(value){premiumPage();return;}pro=false;syncTier();lobby();},'tw-tab');
@@ -167,9 +186,9 @@ function lobby(){
  }
  shell.classList.toggle('tw-premium',pro);
  const head=el('div','tw-head tw-lobby-hero'),copy=el('div','tw-heading-copy'),artwork=el('div','tw-lobby-art');
- artwork.setAttribute('aria-hidden','true');
+ artwork.setAttribute('role','img');artwork.setAttribute('aria-label',foxName());
  copy.append(el('h1','',title()),el('p','tw-summary',pro?more():freeNote()));
- head.append(copy,artwork);shell.append(head,tabs);
+ head.append(copy,artwork);shell.append(head,trailer(),tabs);
  const labels=names(),details=descriptions(),sections=groups();
  for(let g=0;g<2;g++){
   const section=el('section','tw-group'),heading=el('h2','tw-group-title',sections[g]),list=el('div','tw-list');
@@ -177,7 +196,7 @@ function lobby(){
   for(let i=g*5;i<g*5+5;i++){
    const id=games[i],b=button('',()=>play(id),'tw-card');b.dataset.twist=id;
    const figure=el('span','tw-card-art'),body=el('span','tw-card-copy'),status=el('span','tw-card-status'),progress=el('span','tw-card-progress');
-   figure.setAttribute('aria-hidden','true');figure.append(icon(i));
+   figure.setAttribute('aria-hidden','true');const image=sceneArt(id,'tw-card-image');image.loading='lazy';image.addEventListener('error',()=>image.remove());figure.append(image,icon(i));
    progress.setAttribute('aria-hidden','true');progress.append(el('span','tw-progress-fill'));
    status.append(el('span','tw-level',pro?member()+'  →':'0 / 10'),progress);
    body.append(el('strong','',labels[i]),el('span','tw-card-description',details[i]),status);
@@ -205,7 +224,7 @@ function play(id){
  current=r;
  const valid=()=>r===current&&visible()&&allowed()&&w.VQPlayer.identityScope===owner&&w.VQNativeSession?.identityScope===r.scope;
  const active=()=>valid()&&!r.done&&!r.abort.signal.aborted;
- const top=el('div','tw-title');top.append(icon(i),el('h1','',names()[i]));shell.append(top);
+ const top=el('div','tw-title');top.append(icon(i),el('h1','',names()[i]));shell.append(top,gameScene(id));w.VQGameAudio?.setScene('twist');
  const root=el('section','tw-stage');root.dataset.game=id;shell.append(root);
  function unavailable(locked){
   if(!valid()){if(r===current)lobby();return;}
