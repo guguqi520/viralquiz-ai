@@ -1,8 +1,8 @@
 /* ViralQuiz installable app shell. Cache public offline-safe gameplay only.
    Never intercept member, Stripe, Supabase, Premium, or publication JSON. */
 "use strict";
-const CACHE="vq-public-shell-2026-12-21-v44-midnight-dossiers";
-const SHELL=["/art-twist-studio.webp","/twist-arcade.css","/twist-arcade.js","/twist-motion.css","/twist-motion.js","/twist-spot.css","/twist-spot.js","/twist-path.css","/twist-path.js","/twist-swap.css","/twist-swap.js","/twist-case.css","/twist-case.js",
+const CACHE="vq-public-shell-2026-12-21-v45-midnight-media";
+const SHELL=["/art-mn-blue-envelope.webp","/art-mn-clockwork-garden.webp","/art-mn-empty-corridor.webp","/art-mn-fourth-bell.webp","/art-mn-lantern-window.webp","/art-mn-last-train.webp","/art-mn-moonstone.webp","/art-mn-observatory.webp","/art-mn-silent-applause.webp","/art-mn-weightless-parcel.webp","/art-twist-studio.webp","/twist-arcade.css","/twist-arcade.js","/twist-motion.css","/twist-motion.js","/twist-spot.css","/twist-spot.js","/twist-path.css","/twist-path.js","/twist-swap.css","/twist-swap.js","/twist-case.css","/twist-case.js",
 "/about.html","/midnight.js","/midnight-free.js","/midnight-adventures.js","/midnight.css","/visual-system.css","/game-feedback.css","/game-feedback.js",
 "/season-calendar.js","/art-winter-village.webp","/art-midnight-sky.webp","/art-festive-gift.webp","/art-festive-clock.webp",
 "/cover-studio.css","/brand-studio.css","/holiday-challenges.js","/holiday-challenges.css","/play-progress.js","/play-progress.css","/play-picks.js","/play-picks.css","/art-hero.webp","/art-premium.webp",

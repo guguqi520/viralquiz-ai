@@ -24,11 +24,19 @@ async function exercise(browser,platform,lang){
    check(all('.mn-story-chapters button').length===2,'two episodes');
    q('.mn-start').click();
    const story=api.get(file,chapter-1,l);
+   const artwork='art-mn-'+story.id+'.webp';let visualCount=0,replayCount=0;
    for(let i=0;i<10;i++){
     const p=api.puzzle(story,i);
     check(q('.mn-story-head').textContent.includes((i+1)+' / 10'),'step index');
     check(!q('.mn-ending')&&!q('.mn-upgrade'),'no premature conclusion or upgrade');
     check(q('.mn-frame').scrollWidth<=q('.mn-frame').clientWidth+2,'layout');
+    const scene=q('.mn-story-context .mn-location-img');
+    if(i%2===0){check(scene?.getAttribute('src')===artwork,'correct scene');await scene.decode();check(scene.naturalWidth>100&&!scene.closest('figure').hidden,'scene loaded');}
+    else check(!scene,'alternate stages compact');
+    if(q('.mn-evidence-media')){visualCount++;check(q('.mn-visual-evidence').getAttribute('aria-hidden')==='true','text evidence remains accessible');}
+    const replay=q('.mn-media-replay');
+    if(replay){replayCount++;replay.click();check(q('.mn-replaying'),'replay activated');check(!q('.mn-ending')&&!q('.mn-truth'),'replay does not submit');}
+    check(q('.mn-frame').scrollWidth<=q('.mn-frame').clientWidth+2,'media layout');
     check(!q('.mn-story-context').textContent.includes(story.ending),'no early ending');
     if(i<9)check(q('.mn-story-board .mn-prompt').textContent===p.prompt,'story-specific localized prompt');
     if(i)check(all('.mn-notebook li').length===i,'notebook contains only previous stages');
@@ -50,12 +58,14 @@ async function exercise(browser,platform,lang){
      check(q('.mn-upgrade').href.includes('plans.html'),'genuine plan path');
     }
    }
+   check(visualCount===1,'one validated evidence visualization per story');
+   check(replayCount===(['fourth-bell','empty-corridor','lantern-window','clockwork-garden','silent-applause'].includes(story.id)?1:0),'replay is stage specific');
   }
   check(events.filter(x=>x[0]==='answer').length===100,'100 real answers');
   check(events.filter(x=>x[0]==='end'&&x[1]===true).length===10,'10 completions');
   VQMidnight.open(new URLSearchParams('tier=premium'));check(all('.mn-chip').length===20,'existing premium catalogue preserved');q('.mn-start').click();await tick();await tick();check(q('.mn-frame a.mn-start')?.href.includes('plans.html'),'premium remains gated');
   VQMidnight.open(new URLSearchParams('tier=free&edition=classic&pack=1'));check(all('.mn-chip').length===4,'classic free preserved');q('.mn-start').click();await tick();check(!!q('.mn-option'),'classic question');
-  return '10 stories, 100 stages, 10 endings, premium gate and classic preservation';
+  return '10 illustrated stories, 100 stages, 10 visual evidence panels, 5 replays, 10 endings, premium gate and classic preservation';
  },{files,lang});
  assert.deepEqual(errs,[]);console.log('PASS',platform,lang,result);
  }finally{await ctx.close();}

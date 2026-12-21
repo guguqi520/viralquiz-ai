@@ -570,13 +570,86 @@
   if(storyMode()){
    const episode=adventures().get(file,chapter-1,lang),preview=el("article","mn-story-preview");
    const fox=el("img","mn-guide");fox.src=file==="detective"?"art-fox-detective.webp":"art-fox-lantern.webp";fox.alt="";
-   const text=el("div","");text.append(el("small","",storyWords().summary),el("h3","",episode.title),el("p","",episode.intro));preview.append(fox,text);card.append(preview);
+   const text=el("div","");text.append(el("small","",storyWords().summary),el("h3","",episode.title),el("p","",episode.intro));preview.append(fox,text);card.append(preview);const location=sceneImage(episode);if(location)card.append(location);
   }
   card.append(start);
   if(scroll)focus(heading);
   else if(oldFocus>=0)card.querySelectorAll("button")[oldFocus]?.focus({preventScroll:true});
  }
  const destination=()=>"index.html?"+new URLSearchParams({quiz:"midnight",file,tier,clock:timed?"1":"0",pack:String(chapter),stories:lang,edition:storyMode()?"story":"classic"});
+ // Story artwork is deliberately illustrative, never an answer-bearing picture.
+ // Exact, accessible evidence remains the localized board text. Optional
+ // short reconstructions are generated only from the current stage's facts.
+ const locations=new Set(["moonstone","blue-envelope","fourth-bell","empty-corridor","last-train","lantern-window","observatory","clockwork-garden","weightless-parcel","silent-applause"]);
+ const mediaCopy={
+  en:["Illustration · not evidence","Replay evidence","Evidence visualization"],
+  zh:["场景示意 · 非物证","重播线索动画","物证可视化"],
+  "zh-TW":["場景示意 · 非物證","重播線索動畫","物證視覺化"],
+  es:["Ilustración · no es una prueba","Repetir la prueba visual","Visualización de la prueba"],
+  "pt-BR":["Ilustração · não é uma prova","Repetir a evidência","Visualização da evidência"],
+  de:["Illustration · kein Beweis","Beweis erneut ansehen","Beweisvisualisierung"],
+  fr:["Illustration · pas une preuve","Rejouer l’indice","Visualisation de l’indice"],
+  ja:["場面イメージ・証拠ではありません","手掛かりを再生","証拠の可視化"],
+  ko:["장면 일러스트 · 증거 아님","단서 다시 재생","증거 시각화"],
+  id:["Ilustrasi · bukan bukti","Putar ulang petunjuk","Visualisasi bukti"]
+ };
+ function sceneImage(episode){
+  if(!locations.has(episode.id))return null;
+  const copy=mediaCopy[lang]||mediaCopy.en,figure=el("figure","mn-location");
+  const img=el("img","mn-location-img");img.src="art-mn-"+episode.id+".webp";
+  img.alt="";img.width=768;img.height=432;img.decoding="async";
+  img.onerror=()=>figure.hidden=true;
+  figure.append(img,el("figcaption","mn-location-label",copy[0]));return figure;
+ }
+ function evidenceMedia(episode,index,p){
+  let visual=null,animate=false;
+  const make=cls=>el("div",cls);
+  function timeline(parts){
+   const n=make("mn-visual-timeline");
+   parts.forEach((val,i)=>{const node=make("mn-visual-node");node.style.setProperty("--delay",String(i*.45)+"s");node.append(make("mn-visual-dot"),el("b","",val));n.append(node);});return n;
+  }
+  function clock(label,h,m){
+   const n=make("mn-visual-clock"),face=make("mn-clockface");
+   const hour=make("mn-clockhand mn-hour"),minute=make("mn-clockhand mn-minute");
+   hour.style.setProperty("--angle",(h%12*30+m*.5)+"deg");minute.style.setProperty("--angle",m*6+"deg");
+   face.append(hour,minute);n.append(face,el("b","",label));return n;
+  }
+  const key=episode.id+":"+index;
+  if(key==="moonstone:0"){
+   visual=make("mn-visual-clocks");visual.append(clock(p.board[0],21,14),clock(p.board[1],21,10));
+  }else if(key==="blue-envelope:2"){
+   visual=make("mn-visual-seal");visual.append(el("span","mn-seal-mark","☾ ● ●"));
+  }else if(key==="fourth-bell:2"){
+   // Symbols are the game's original abstract waveform notation, not real audio.
+   visual=make("mn-visual-wave");
+   for(const val of ["◆◆●","●▲●"]){const line=make("mn-visual-wave-line");[...val].forEach((shape,j)=>{const token=el("b","",shape);token.style.setProperty("--delay",String(j*.40+(val==="●▲●"?1.2:0))+"s");line.append(token);});visual.append(line);}animate=true;
+  }else if(key==="empty-corridor:2"){
+   visual=timeline(["0 ms","450 ms","900 ms"]);animate=true;
+  }else if(key==="last-train:1"){
+   visual=make("mn-visual-seats");
+   for(const row of p.board){const n=make("mn-visual-seat");n.append(el("span","mn-seat-icon",row.includes("👤")?"👤":"—"),el("b","",row));visual.append(n);}
+  }else if(key==="lantern-window:7"){
+   visual=timeline(["19:00:12","19:00:20"]);animate=true;
+  }else if(key==="observatory:0"){
+   visual=make("mn-visual-batteries");
+   p.board.forEach((row,i)=>{const n=make("mn-visual-battery"),meter=make("mn-visual-charge"),fill=make("mn-visual-charge-fill");fill.style.width=[90,0,80,100][i]+"%";meter.append(fill);n.append(meter,el("b","",row));visual.append(n);});
+  }else if(key==="clockwork-garden:3"){
+   visual=timeline(["→","↑","←","↓"]);animate=true;
+  }else if(key==="weightless-parcel:0"){
+   visual=make("mn-visual-scales");
+   for(const [icon,mass] of [["📦 + ▰","4,860 g"],["▰","4,700 g"]]){const n=make("mn-visual-scale");n.append(el("span","",icon),el("b","",mass));visual.append(n);}
+  }else if(key==="silent-applause:5"){
+   visual=timeline(["1","2","3","4"]);animate=true;
+  }
+  if(!visual)return null;
+  const copy=mediaCopy[lang]||mediaCopy.en,box=el("div","mn-evidence-media");
+  box.append(el("small","mn-media-heading",copy[2]),visual);visual.classList.add("mn-visual-evidence");visual.setAttribute("aria-hidden","true");
+  if(animate){
+   const replay=btn("▶ "+copy[1],()=>{visual.classList.remove("mn-replaying");void visual.offsetWidth;visual.classList.add("mn-replaying");},"mn-media-replay");
+   box.append(replay);
+  }
+  return box;
+ }
  function begin(){
   if(!active()||doc.hidden)return;
   const dest=destination();
@@ -665,7 +738,7 @@
   const progress=el("div","mn-story-progress");progress.setAttribute("role","progressbar");progress.setAttribute("aria-valuenow",String(r.i+(r.submitted?1:0)));progress.setAttribute("aria-valuemin","0");progress.setAttribute("aria-valuemax","10");
   for(let i=0;i<10;i++){const node=el("i","");if(i<r.i||(i===r.i&&r.submitted))node.classList.add("complete");else if(i===r.i)node.classList.add("current");progress.append(node);}
   card.append(top,progress);
-  const storyText=el("section","mn-story-context");storyText.append(el("p","",episode.intro));
+  const storyText=el("section","mn-story-context");if(r.i%2===0){const location=sceneImage(episode);if(location)storyText.append(location);}storyText.append(el("p","",episode.intro));
   if(r.recovered.length){
    const ledger=el("details","mn-evidence"),summary=el("summary","",w.evidence+" · "+r.recovered.length+" / 4"),items=el("ol","");
    ledger.open=r.i>=8||r.submitted&&r.i%2===1;
@@ -687,6 +760,7 @@
   card.append(storyText);
   const challenge=el("section","mn-story-board");
   challenge.append(el("small","",r.i===9?w.deduce:w.lock),el("h2","mn-prompt",p.prompt||w["p"+r.i]));
+  const media=evidenceMedia(episode,r.i,p);if(media)challenge.append(media);
   for(const row of p.board)challenge.append(el("div","mn-record",row));
   if(p.kind==="choice"){
    const choices=el("div","mn-options");
