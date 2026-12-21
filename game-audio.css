@@ -9,3 +9,9 @@
 .vq-audio-volume{justify-content:space-between}
 .vq-audio-volume input{appearance:auto!important;min-width:55px;width:53%;max-width:170px;margin:0;accent-color:#b9f77a}
 .vq-audio-note{margin:0;color:#ffc985;font-size:.82rem}
+/* Long translations stay within the narrowest phones, including closed details. */
+.vq-audio-controls{display:block;min-width:0}
+.vq-audio-controls:not([open]) .vq-audio-panel{display:none}
+.vq-audio-panel{grid-template-columns:minmax(0,1fr);min-width:0}
+.vq-audio-check span,.vq-audio-volume span{min-width:0;overflow-wrap:anywhere;flex:1 1 0}
+.vq-audio-volume input{flex:0 1 44%;min-width:0;width:44%;max-width:160px}

@@ -26,6 +26,7 @@ async function check(browser,platform,language,deep){
  assert.equal(await checks.count(),2);
  assert.ok(await checks.first().isVisible());
  assert.equal(await page.evaluate(()=>document.querySelector('#vq-audio-controls').scrollWidth<=document.querySelector('#vq-audio-controls').clientWidth+2),true);
+ assert.equal(await controls.locator('input').evaluateAll(items=>items.every(x=>{const r=x.getBoundingClientRect();return r.left>=-1&&r.right<=document.documentElement.clientWidth+1})),true);
  assert.equal(await page.locator('.tw-card-image').count(),10);
  assert.ok((await page.locator('.tw-lobby-art').getAttribute('aria-label')).includes(language==='zh-CN'?'折纸狐奇奇':language==='zh-TW'?'摺紙狐奇奇':'Quizzy'));
  await page.locator('[data-twist="rotate"]').click();
