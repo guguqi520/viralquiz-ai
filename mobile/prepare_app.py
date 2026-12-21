@@ -17,7 +17,7 @@ MOBILE = Path(__file__).resolve().parent
 NATIVE = MOBILE / "native/web"
 sys.path.insert(0, str(ROOT))
 import build_site
-from mobile import adapt_age_signals, adapt_age_free, adapt_age_minigames
+from mobile import adapt_age_signals, adapt_age_free, adapt_age_minigames, adapt_android_sound
 
 # Public website administration, test consoles and website checkout paths are
 # deliberately absent from the Android package. No private bank enters it.
@@ -273,6 +273,7 @@ def prepare(destination: Path | None = None, *, native_shell: bool = True) -> di
     # rather than merely suppressing the shared analytics client.
     adapt_age_free.apply(destination)
     adapt_age_minigames.apply(destination)
+    adapt_android_sound.apply(destination)
     for unsafe in EXCLUDE:
         if (destination/unsafe).exists():
             raise RuntimeError("Native bundle accidentally includes a website-only asset: "+unsafe)
