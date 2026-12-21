@@ -18,21 +18,21 @@ Tima Miroshnichenko via Pexels. Source intervals are zero-based, with the last f
 | 9.80–12.92 | [Fan close-up](https://www.pexels.com/video/man-playing-with-deck-of-cards-6259142/) | 23–101 |
 | 12.92–16.00 | [Final look](https://www.pexels.com/video/a-magician-doing-magic-trick-6259129/) | 62–139 |
 
-The timed Foley follows all three movements, including the reversed second cascade. The optional explanation only appears when the player finishes the film. The music uses original synthesised strings, clock, felt-key and impact sounds. Mastered at −16.7 LUFS. Poster at 13.52 seconds.
+A wound-up escapement, three hand-timed card cascades, spring-loaded catches and a fan that opens into silence. Opposing string swells fold around the middle gesture, with one last tick on the final stare. The optional explanation appears after playback ends.
 
 ### The Corridor Rule · 走廊禁语
 
 24 fps. Shown only with the free story with ID `empty-corridor`. The film is optional. It does not start a timer, change progress or reveal the story ending.
 
-- [Adailton Batista, Woman Researching in the Library](https://www.pexels.com/video/woman-researching-in-the-library-1596891/). Frames 50–200 and 258–288, conformed to 24 fps. The poster is from the film at 6.96 seconds.
-- [Mulki, A Person Walking Through a Library with Books](https://www.pexels.com/video/a-person-walking-through-a-library-with-books-17151509/). Frames 1–61, 82–118 and 141–249.
-- Original synthesis includes footsteps, cloth, paper, room tone, a shushing sound at 10.10 seconds with reflections at 10.55 and 11.00, low strings and glass overtones. Mastered at −16.0 LUFS.
+- [Adailton Batista, Woman Researching in the Library](https://www.pexels.com/video/woman-researching-in-the-library-1596891/). Frames 114–222, 231–297, then 170–203 in reverse. The poster comes from 10.31 seconds.
+- [Mulki, A Person Walking Through a Library with Books](https://www.pexels.com/video/a-person-walking-through-a-library-with-books-17151509/). Frames 1–55, 82–106, 120–132 twice with different framing and 183–249.
+- Original synthesis includes footsteps, cloth, paper, room tone, a shushing sound at 10.10 seconds with reflections at 10.55 and 11.00, low strings and glass overtones. A book returns to its shelf at the final cut. The dry hush arrives at 10.10 s, then again after 450 and 900 ms. Two successive aisle cuts narrow the field as the footfalls accelerate, then the lights fail. The book hits on the last beat.
 
 ## Master file SHA-256
 
 ```
-fdb12ab7749e4b72ba4cb84b233ea03550cc1024d20bc0a90832520821c3d63a  vq-film-echo.mp4
-6af7602341d197a9a1fa8c6e128a041ab5501b92df19161d03bf31650f4ba29a  vq-film-echo.webp
-2c72ce3df39a01d80d5bd32aeaef9ee96751a27dd48cb71fe1c71a2329b4fb11  vq-film-sleight.mp4
+55112a21c25236d07256ae48b6fbca86cbdc983c03cd231f7872214fce1c3bf4  vq-film-echo.mp4
+9b2d66e0285fcefaaef346aff2a9d31daea2f55e9196d0bfd7171aee5d14cd45  vq-film-echo.webp
+33e7b3dd8f36955edbdb6b41c4a603a7288a6e76f59a22ff20ae37c60c335099  vq-film-sleight.mp4
 d4180e1fa4f2bd83a2dbafad6d2e6ec09111846366f2a4de9cc870b28e709c52  vq-film-sleight.webp
 ```
