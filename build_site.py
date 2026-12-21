@@ -190,6 +190,11 @@ def build(root: Path, destination: Path, commit: str, expected_version='3.6', *,
             data = version_brand_scripts(data, brand_hashes)
         (destination / source.name).write_bytes(data)
         files[source.name] = {'sha256': digest(data), 'bytes': len(data)}
+    # The site and mobile shells share these movies. Check the hashes of the
+    # actual packaged copies. Keep the source register out of the public shell.
+    if root == Path(__file__).resolve().parent or (root / "game-films.js").is_file():
+        import film_sources
+        film_sources.validate(root / "docs", files)
     if editorial and (destination / 'daily-status.json').is_file():
         status = json.loads((destination / 'daily-status.json').read_text(encoding='utf-8'))
         if status.get('status') == 'published':
