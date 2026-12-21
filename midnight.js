@@ -620,7 +620,7 @@
   ko:["증거 조사","고정","고정 해제","확대","원래 크기","장면 재생","증거로 돌아가기","영상을 볼 수 없습니다. 아래 기록을 확인하세요.","그림을 바꿔 보며 비교한 뒤 아래에서 답하세요.","원본 기록","고정됨","무음 장면"],
   id:["Periksa bukti","Sematkan","Lepas","Perbesar","Sesuaikan","Putar adegan","Kembali ke bukti","Klip tidak tersedia. Lihat catatan di bawah.","Bandingkan tampilan dan jawab di bawah.","Catatan asli","Disematkan","Adegan tanpa suara"]
  };
- const moonTimes=['21:14','21:10'];
+ const moonTimes=adventures()?.calibration||[];
  const clockSources={
   en:['Camera','Museum clock'],zh:['监控','博物馆标准钟'],'zh-TW':['監視器','博物館標準鐘'],
   es:['Cámara','Museo'],'pt-BR':['Câmera','Museu'],de:['Kamera','Museumsuhr'],
@@ -675,13 +675,13 @@ const detective = (() => {
        path(['M59 95Q99 34 105 67T64 79Q80 104 124 82L136 76Q141 90 161 72','M61 96C118 23 113 108 74 83L132 66 105 96 155 77','M60 91C131 32 89 102 69 75Q100 65 106 81T155 81','M56 91Q118 47 89 72T130 85L115 63 155 86'][i],'none',mint,2.1)+label(221,90,['S-90','G-09','S-09','R-08'][i],22),
     moon=[
       clockBoard,
-      i=>cam(50,39,.72)+label(114,48,'21:18',22,mint)+label(225,48,'− 4 min',18,gold)+stroke(32,62,283,62,'#47617d',1)+dial(72,98,['21:22','21:14','21:18','21:10'][i],.63)+label(201,108,['21:22','21:14','21:18','21:10'][i],28,ivory),
+      i=>cam(50,39,.72)+label(114,48,'21:18',22,mint)+label(225,48,'− 4 min',18,gold)+stroke(32,62,283,62,'#47617d',1)+dial(72,98,['21:22','21:14','21:18','21:10'][i],.63)+label(195,108,['21:22','21:14','21:18','21:10'][i],28,ivory)+tab('?',271,98,gold),
       i=>gem(74,34,.92)+sourceLabel(197,35,'M-42','▲')+stroke(35,63,285,63,'#42657d',1)+tab(tag(i),50,97)+sourceLabel(184,97,i%3?'M-42':'M-24',i%2?'●':'▲',1.32),
       i=>card(21,17,278,102,mint)+barcode(52,37,207)+label(85,91,['M-24','M-42','M-61','M-81'][i],22)+arrow(129,83,181,gold)+label(233,91,['G-17','R-08','R-17','G-08'][i],22,mint),
       vault,
       i=>rect(62,93,196,34,'#163347',7,mint)+rect(98,97,124,26,ink,4)+label(160,117,i?'124 g':'86 g',21,mint)+path('M50 83H270L254 92H66Z','#617f91',frost)+(i?path('M103 33 128 18H218L193 33ZM103 33V80H193V33ZM193 33 218 18V64L193 80Z','#26445a',mint,1.6)+lock(148,53,.84):gem(160,49,1.31)),
       permit,signature,
-      i=>tab(['C','A','B'][i],36,28)+dial(99,71,['21:14','20:52','21:10'][i],.98)+[cam(219,43,.82),lock(219,42,.88),card(192,23,54,35,mint)+stroke(201,41,237,41,mint)][i]+label(220,101,['21:14','20:52','21:10'][i],24),
+      i=>tab(['C','A','B'][i],36,28)+dial(99,71,['21:14','20:52','21:10'][i],.98)+[rect(191,57,56,9,'#283957',2,frost)+path('M184 56Q190 45 194 25Q195 21 201 21H237Q243 21 244 25Q248 45 254 56L244 53L231 57L214 52L202 57Z','#295a74',mint,1.8)+path('M197 31H241M205 36L201 52M218 36L214 50M233 36L240 50','none',frost,1.4),lock(219,42,.88),card(192,23,54,35,mint)+stroke(201,41,237,41,mint)][i]+label(220,101,['21:14','20:52','21:10'][i],24),
       i=>[cam(42,37,.73)+label(113,46,'21:14',19,mint)+dial(44,99,'21:10',.61)+label(113,107,'21:10',19,gold)+label(232,81,'+ 4 min',23),moon[3](1),vault(1),signature(2)][i]
     ];
   const wax=(x,y,type=2,k=1)=>{
@@ -795,7 +795,7 @@ const ghostStar=(x,y,t,r=1,c=ghostAmber)=>ghostG(x,y,({'★':ghostP('M0 -12 3 -4
 const ghostPerson=(x,y,r=1,c=ghostIce)=>ghostG(x,y,dot(0,-12,7.6,c)+ghostP('M-13 14V7C-13 -7 13 -7 13 7V14Z',c,1,c),r);
 const ghostChair=(x,y,r=1,head=false,c=ghostIce)=>ghostG(x,y,rect(-23,-25,46,43,'#284457',8,c)+rect(-17,-19,34,25,'#193043',5,c)+stroke(-12,-12,12,-12,'#3e5869',2)+stroke(-12,-5,12,-5,'#3e5869',2)+rect(-25,10,50,9,'#416478',4,c)+[-1,1].map(d=>rect(d*24-4,3,8,13,'#244058',2,c)+stroke(d*17,19,d*17,26,c,4)).join('')+(head?ghostPerson(0,-1,1.1,ghostAmber):''),r);
 const ghostSensor=(x,y,z)=>ghostG(x,y,rect(0,0,63,30,ghostDark,4,ghostMuted)+(z?ghostP('M8 21h5V9h16v12h5',ghostIce):stroke(8,21,34,21,ghostIce))+label(49,22,z,19,ghostWhite));
-const ghostClock=(x,y,s=0,r=1)=>ghostG(x,y,dot(0,0,26,'#142334',ghostAmber)+dot(0,0,22,'none','#705d42')+ghostRun(12,i=>{const a=i*Math.PI/6;return stroke(Math.sin(a)*18,-Math.cos(a)*18,Math.sin(a)*22,-Math.cos(a)*22,ghostAmber,1.6)})+stroke(0,0,0,-13,ghostWhite,2.5)+stroke(0,0,Math.sin(s*Math.PI/30)*19,-Math.cos(s*Math.PI/30)*19,ghostIce,2.5)+dot(0,0,3,ghostAmber),r);
+const ghostClock=(x,y,s=0,r=1)=>ghostG(x,y,dot(0,0,26,'#142334',ghostAmber)+dot(0,0,22,'none','#705d42')+ghostRun(12,i=>{const a=i*Math.PI/6;return stroke(Math.sin(a)*18,-Math.cos(a)*18,Math.sin(a)*22,-Math.cos(a)*22,ghostAmber,1.6)})+rect(-5,-31,10,5,ghostAmber,1)+label(0,-5,'s',12,ghostWhite)+stroke(0,0,Math.sin(s*Math.PI/30)*19,-Math.cos(s*Math.PI/30)*19,ghostIce,2.5)+dot(0,0,3,ghostAmber),r);
 const ghostFilm=(x,y,r=1)=>ghostG(x,y,rect(-24,-7,36,21,'#463d36',4,ghostAmber)+ghostP('M12 -2 23 -8V13L12 8Z',ghostAmber,1,ghostAmber)+[-14,4].map(k=>dot(k,-15,9,ghostDark,ghostAmber)+ghostRun(4,j=>dot(k+Math.cos(j*1.57)*5,-15+Math.sin(j*1.57)*5,1.7,ghostAmber))).join('')+ghostP('M-5 14 -15 24M-5 14 5 24',ghostAmber,3)+rect(-19,-2,19,10,ghostDark,1),r);
 const ghostRailIcon=(x,y,key,s=17)=>key==='K'?ghostClock(x,y,s,.91):key==='B'?ghostChair(x,y,.86):key==='V'?ghostPerson(x,y,1.18,ghostAmber):key==='L'?ghostG(x,y,rect(-21,-17,42,34,'#122d3c',5,ghostIce)+ghostP('M-28 2H-13L-9 -4 8 -4 13 2H28',ghostJade,2.3)+dot(-13,2,3,ghostJade)+dot(13,2,3,ghostJade)):key==='S'?ghostG(x,y,ghostP('M-8 8H8V3C23 -22 -23 -22 -8 3Z',ghostAmber,1.6,'#775c2f')+stroke(-7,13,7,13,ghostAmber,3)+stroke(-4,18,4,18,ghostAmber,3)):ghostFilm(x,y);
 const ghostSeats=i=>[['A0','B1'],['B0','C1'],['A1','B1'],['B1','D0']][i].map(([k,z],j)=>ghostG(18+147*j,9,ghostPlate(0,0,137,120)+label(68,25,k,18,ghostAmber)+ghostChair(67,57,.93)+ghostSensor(36,85,+z))).join('');
@@ -809,7 +809,7 @@ const ghostRailTime=(k,s)=>ghostG(160,68,ghostPlate(-139,-45,278,90)+ghostRailIc
 // Lantern courtyard. The two columns are the same instrument observed before and after a turn.
 const ghostLantern=(x,y,spin=false,r=1)=>ghostG(x,y,ghostP('M-10 -19Q0 -39 10 -19',ghostAmber)+rect(-13,-19,26,37,'#85532e',9,ghostAmber)+[-6,0,6].map(a=>ghostP('M'+a+' -17v33','#ffcb73',1.5)).join('')+dot(0,-1,6,'#ffebad')+rect(-11,-22,22,5,'#20182e',2,ghostAmber)+rect(-11,16,22,5,'#20182e',2,ghostAmber)+stroke(0,21,0,28,ghostAmber,3)+(spin?ghostP('M-19 3C-32 10 2 16 20 7Q28 2 17 -2M21 5 17 -2 25 -4',ghostJade,2.6):''),r);
 const ghostWindow=(x,y,lit=false,r=1)=>ghostG(x,y,rect(-23,-24,46,47,'#18364e',3,ghostIce)+rect(-19,-20,38,39,'#15455c',1,'#6cafc2')+stroke(-18,15,15,-18,'#477486',1.5)+stroke(-11,16,17,-12,'#477486',1.5)+stroke(-22,-1,22,-1,ghostIce,2)+stroke(0,-23,0,22,ghostIce,2)+rect(-26,21,52,5,'#507589',2,ghostIce)+(lit?dot(8,-10,7,'#ffbf58')+dot(8,-10,4,'#fff3bb'):''),r);
-const ghostMirror=(x,y,r=1)=>ghostG(x,y,ghostP('M-18 24 19 -23',ghostMuted,9)+ghostP('M-18 20 16 -23',ghostIce,4)+ghostP('M-6 -16 -14 -6 M-4 -12 -9 -6M10 1 21 -13',ghostWhite,1.6),r);
+const ghostMirror=(x,y,r=1)=>ghostG(x,y,ghostP('M-21 21 21 -21',ghostMuted,9)+ghostP('M-23 19 19 -23',ghostIce,4)+ghostP('M-6 -16 -14 -6 M-4 -12 -9 -6M10 1 21 -13',ghostWhite,1.6),r);
 const ghostOptic=(x,y,k,r=1)=>k==='L'?ghostLantern(x,y,false,r):k==='M'?ghostMirror(x,y,r):ghostWindow(x,y,false,r);
 const ghostLamps=i=>[[0,1,0,1],[1,1,0,1],[0,1,1,1],[0,0,1,0]][i].map((k,j)=>{const x=j%2?234:57,y=j<2?36:102;return ghostG(x,y,ghostPlate(-32,-29,103,58,'#50758b')+(j<2?ghostLantern(1,0,k,.79):ghostWindow(1,0,false,.75))+label(48,8,k,23,j<2?ghostAmber:ghostIce)+(j%2?'':ghostArrow(86,0,45,0,j<2?ghostAmber:ghostIce)))}).join('');
 const ghostTrace=(x,y,move=true)=>ghostG(x,y,dot(0,0,10,'#553d2e',ghostAmber)+dot(0,0,5,'#ffeb9c')+(move?ghostArrow(20,0,49):stroke(24,0,65,0,ghostAmber,3)));
@@ -1020,7 +1020,7 @@ function escapeMass(both){
  return escapeFreight(escapeStand(84,86)+(both?escapeBox(84,46,.82):'')+
  rect(29,102,110,6,'#7c8da0',2)+rect(39,109,90,12,'#405063',3)+dot(84,115,3,escapeTag)+
  rect(151,34,146,73,'#334455',7,'#506476')+rect(157,40,134,61,'#111e2a',4)+
- label(224,60,both?'P + S':'S',16,escapeTag)+label(224,88,both?'4,860 g':'4,700 g',22,escapeIvory));
+ label(224,60,both?'P + S':'S',16,escapeTag)+label(224,88,both?'4860 g':'4700 g',22,escapeIvory));
 }
 function escapeInvoice(p,s,total){
  return escapeFreight(escapeBox(48,64,.66)+escapeStand(48,97,.64)+
@@ -1053,11 +1053,15 @@ function escapeShipment(id,time){
  label(223,52,id,21,escapeIvory)+label(223,96,time,25,escapeIvory));
 }
 function escapeReceipt(code,time){
+ const [h,m]=time.split(':').map(Number);
+ const dial=dot(100,96,14,'none','#833c34')+
+  escapeG(100,96,stroke(0,0,0,-7,'#733227',2.5),1,h%12*30+m*.5)+
+  escapeG(100,96,stroke(0,0,0,-11,'#833c34',1.6),1,m*6)+dot(100,96,1.6,'#733227');
  return escapeFreight(escapeG(37,41,rect(-13,-17,26,34,'#29303d',3,escapeTag)+escapeRepeat(3,j=>stroke(-7,-9+j*8,7,-9+j*8,escapeTag,1.5)),1,-13)+
  rect(60,12,200,114,escapeIvory,3)+escapeRepeat(15,j=>dot(67+j*13.2,126,2.4,'#192231'))+
  escapeRepeat(30,j=>rect(87+5*j,23,j%3?1.7:3.5,12,escapeInk,0))+
  label(160,63,code,23,escapeInk)+stroke(80,74,240,74,'#ba9277',1)+
- dot(100,96,12,'none','#833c34')+escapePath('M100 88V96L106 99','none','#833c34',2)+label(179,104,time,22,'#733227'));
+ dial+label(179,104,time,22,'#733227'));
 }
 function escapeSample(i){
  const icon=[
@@ -1200,14 +1204,14 @@ function escapeLedger([a,op,b,sum]){
 ],
 "weightless-parcel":[
  [1.44,3.09,['P + S','S'],i=>escapeMass(i===0)],
- [5.18,6.49,escapeFour,i=>escapeInvoice(...[['160','4,600','4,860'],['260','4,700','4,860'],['160','4,700','4,860'],['160','4,700','4,700']][i])],
+ [5.18,6.49,escapeFour,i=>escapeInvoice(...[['160','4600','4860'],['260','4700','4860'],['160','4700','4860'],['160','4700','4700']][i])],
  [2.03,3.28,escapeFour,i=>escapeWaybill(['Q-67','Q-76','O-76','Q-76'][i],['153','135','153','153'][i])],
  [5.78,7.06,escapeFour,i=>escapeSeal(['◆▲●','◆●▲','●◆▲','◆●■'][i])],
  [4.04,6.17,['B','C','A'],i=>escapeShipment(['B','C','A'][i],['10:21','10:28','10:04'][i])],
  [6.27,7.88,escapeFour,i=>escapeReceipt(['P-153','S-4700','S-4700','S-7400'][i],['10:21','10:31','10:21','10:21'][i])],
  [2.19,3.39,['I','II','III'],escapeSample],
  [4.35,5.95,escapeFour,i=>escapeTagCheck(['X-85','X-58','X-85','X-85'][i],['★','★','◆','★'][i],[85,85,85,58][i])],
- [6.64,8.02,escapeFour,i=>escapeLedger([['4,700','−','160','4,860'],['4,700','+','160','4,860'],['4,860','+','160','4,700'],['4,700','+','260','4,860']][i])],
+ [6.64,8.02,escapeFour,i=>escapeLedger([['4700','−','160','4860'],['4700','+','160','4860'],['4860','+','160','4700'],['4700','+','260','4860']][i])],
  [10.58,11.73,['01','02','03','04'],i=>[()=>escapeMass(true),()=>escapeWaybill('Q-76','153'),()=>escapeReceipt('S-4700','10:21'),()=>escapeTagCheck('X-85','★',85)][i]()]
 ],
 
@@ -1306,16 +1310,8 @@ function escapeLedger([a,op,b,sum]){
    const n=make("mn-visual-timeline");
    parts.forEach((val,i)=>{const node=make("mn-visual-node");node.style.setProperty("--delay",String(i*.45)+"s");node.append(make("mn-visual-dot"),el("b","",val));n.append(node);});return n;
   }
-  function clock(label,h,m){
-   const n=make("mn-visual-clock"),face=make("mn-clockface");
-   const hour=make("mn-clockhand mn-hour"),minute=make("mn-clockhand mn-minute");
-   hour.style.setProperty("--angle",(h%12*30+m*.5)+"deg");minute.style.setProperty("--angle",m*6+"deg");
-   face.append(hour,minute);n.append(face,el("b","",label));return n;
-  }
   const key=episode.id+":"+index;
-  if(key==="moonstone:0"){
-   visual=make("mn-visual-clocks");visual.append(clock(p.board[0],21,14),clock(p.board[1],21,10));
-  }else if(key==="blue-envelope:2"){
+  if(key==="blue-envelope:2"){
    visual=make("mn-visual-seal");visual.append(el("span","mn-seal-mark","☾ ● ●"));
   }else if(key==="fourth-bell:2"){
    // Symbols are the game's original abstract waveform notation, not real audio.
@@ -1335,7 +1331,7 @@ function escapeLedger([a,op,b,sum]){
    visual=timeline(["→","↑","←","↓"]);animate=true;
   }else if(key==="weightless-parcel:0"){
    visual=make("mn-visual-scales");
-   for(const [icon,mass] of [["📦 + ▰","4,860 g"],["▰","4,700 g"]]){const n=make("mn-visual-scale");n.append(el("span","",icon),el("b","",mass));visual.append(n);}
+   for(const [icon,mass] of [["📦 + ▰","4860 g"],["▰","4700 g"]]){const n=make("mn-visual-scale");n.append(el("span","",icon),el("b","",mass));visual.append(n);}
   }else if(key==="silent-applause:5"){
    visual=timeline(["1","2","3","4"]);animate=true;
   }
@@ -1465,7 +1461,8 @@ function escapeLedger([a,op,b,sum]){
   if(p.board.length){
    const log=el("details","mn-log");
    log.append(el("summary","",(guide[lang]||guide.en)[9]+" · "+p.board.length));
-   for(const row of p.board)log.append(el("div","mn-record",row));
+   const timeSources=episode.id==="moonstone"&&r.i===0?(clockSources[lang]||clockSources.en):null;
+   p.board.forEach((row,i)=>log.append(el("div","mn-record",timeSources?timeSources[i]+" · "+row.slice(-5):row)));
    log.open=!lab||r.submitted;challenge.append(log);
   }
   if(p.kind==="choice"){
@@ -1473,7 +1470,9 @@ function escapeLedger([a,op,b,sum]){
    for(const [index,o] of p.options.entries()){
     const val=typeof o==="string"?o:o.value, label=typeof o==="string"?o:o.text;
     const n=btn("",()=>guard(r,()=>storySubmit(r,val)),"mn-option");
-    n.append(el("b","",String.fromCharCode(65+index)),el("span","",label));n.disabled=r.submitted;
+    if(typeof o!=="string")n.append(el("b","",String.fromCharCode(65+index)));
+    else n.classList.add("mn-value-option");
+    n.append(el("span","",label));n.disabled=r.submitted;
     if(r.submitted&&val===p.solution)n.classList.add("mn-right");
     else if(r.submitted&&val===r.choice)n.classList.add("mn-wrong");
     choices.append(n);
@@ -1498,7 +1497,11 @@ function escapeLedger([a,op,b,sum]){
    const box=el("section","mn-truth");box.dataset.outcome=r.correct?"correct":"review";
    box.append(el("strong","",r.choice===null?t("timeout"):r.correct?t("solved"):t("missed")));
    if(r.i<9){
-    const solution=adventures().proof(p);
+    let solution=adventures().proof(p);
+    if(episode.id==="moonstone"&&r.i===0){
+     const [camera,museum]=adventures().calibration;
+     solution=camera+" − "+museum+" = "+solution+" "+({zh:"分钟","zh-TW":"分鐘",ja:"分",ko:"분",id:"menit"}[lang]||"min");
+    }
     box.append(el("p","",w.proof+" · "+solution));
     if([1,3,5,7].includes(r.i))box.append(el("p","",episode.evidence[r.i>>1]));
     box.append(btn(w.continue+" →",()=>guard(r,()=>{r.i++;storyLoad(r);}),"mn-start"));

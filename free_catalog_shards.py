@@ -311,8 +311,13 @@ def stage(root: Path,output: Path,shard_size: int=SHARD_SIZE):
     for category,items in categories.items():
         records=[]
         for i,(question,provenance) in enumerate(items):
+            # Keep previous players' completion history for the translated
+            # 45-45-90 square correction. Deduplication still uses actual content.
+            public_id=fingerprint(question)
+            if provenance=="published_featured" and public_id=="c8a369b15225532b8876e174573b2227b109b0295badcc467387806744103c4d":
+                public_id="659748595860ea29ca95ac57112e74fe21ec4fd2c673c20275105c50c109456b"
             record={
-                "id":category+"-"+fingerprint(question)[:20],
+                "id":category+"-"+public_id[:20],
                 "source":provenance,
                 "question":question,
                 # This includes answers and is PUBLIC data ONLY.

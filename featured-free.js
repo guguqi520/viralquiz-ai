@@ -315,7 +315,7 @@ const FREE_FEATURED_QUESTIONS = [
     [
       "A rectangle in every case|一定是长方形",
       "A kite in every case|一定是风筝形",
-      "A rectangle when both triangles are 45-45-90|当两块都是等腰直角三角形时可拼成正方形",
+      "A square when both triangles are 45-45-90|当两块都是等腰直角三角形时可拼成正方形",
       "A pentagon|五边形"
     ],
     2

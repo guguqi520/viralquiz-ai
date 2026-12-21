@@ -250,3 +250,6 @@
 .mn-log>summary{padding:12px 2px;min-height:44px;text-align:left;font:650 .92rem/1.4 system-ui,sans-serif;cursor:pointer;color:#d6e5fa}
 #app .mn-frame .mn-log .mn-record{font-size:clamp(.96rem,3vw,1.17rem);padding:8px;margin:5px 0;line-height:1.35}
 @media(max-width:460px){.mn-lab{margin-inline:-7px}.mn-lab-bar{font-size:.8rem}#app .mn-frame .mn-lab button{padding:6px;min-width:40px}.mn-slides,.mn-lab-tools{padding:7px;gap:4px}}
+
+#app .mn-frame .mn-value-option{justify-content:center;text-align:center;font-variant-numeric:tabular-nums}
+.mn-frame .mn-plate svg text{stroke:none}

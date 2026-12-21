@@ -18,11 +18,15 @@ function fishArt(id){
   const dot=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>';
   const scenes={
    mag:'<path d="M44 32H312L354 113H5Z" fill="#a96449"/><path d="M5 113H354V124H5Z" fill="#613d39"/><path d="M38 46H319M28 68H332M17 90H342" stroke="#874b38" stroke-width="2"/>'+pair("#dddff4","#97d6ea","tc-swim"),
-   post:[0,1].map(i=>'<g transform="translate('+(i?244:116)+' 70) rotate('+(i?6:-7)+')"><rect x="-50" y="-52" width="100" height="104" fill="#fff0d5" stroke="#fff0d5" stroke-dasharray="5 4" stroke-width="7"/><rect x="-43" y="-45" width="86" height="90" fill="'+(i?"#2866a1":"#b63252")+'"/>'+shape(4,-6,"#ffdfab","1.24")+'<path d="M-27 26h54m-40 7h26" stroke="#ffdfab" stroke-width="3"/></g>').join(""),
-   dial:dot(180,70,65,"#977657")+dot(180,70,61,"#19253d")+Array.from({length:12},(_,j)=>'<path transform="rotate('+j*30+' 180 70)" d="M180 13v7" stroke="#ffdc9c" stroke-width="3"/>').join("")+shape(172,42,"#ffc36a","1.05")+shape(191,96,"#d8d2bc","-1 1"),
+   post:[0,1].map(i=>'<g transform="translate('+(i?244:116)+' 70) rotate('+(i?6:-7)+')"><rect x="-50" y="-52" width="100" height="104" fill="#fff0d5" stroke="#fff0d5" stroke-dasharray="5 4" stroke-width="7"/><rect x="-43" y="-45" width="86" height="90" fill="'+(i?"#2866a1":"#b63252")+'"/>'+shape(4,-6,"#ffdfab","1.24")+'<text class="tc-id" x="0" y="35" font-family="monospace" font-size="21" font-weight="700" text-anchor="middle" fill="#fff">'+(i?471:462)+'</text></g>').join(""),
+   dial:dot(180,70,65,"#977657")+dot(180,70,61,"#19253d")+Array.from({length:12},(_,j)=>'<path transform="rotate('+j*30+' 180 70)" d="M180 13v7" stroke="#ffdc9c" stroke-width="3"/>').join("")+'<g class="tc-fast">'+shape(180,30,"#ffc36a",".72")+'</g><g class="tc-slow">'+shape(180,110,"#d8d2bc","-.72 .72")+'</g>',
    pool:'<path d="M0 0H360V70H0Z" fill="#734448"/><path d="M0 70H360V140H0Z" fill="#20789b"/>'+shape(180,38,"#ffbd4e","1.52")+'<g opacity=".72">'+shape(180,102,"#ffbd4e","1.52 -1.52")+'</g><path d="M60 97h85m60-12h90M80 115h112m-172-40h310" stroke="#8adedf" stroke-width="2"/>',
    cookie:'<ellipse cx="180" cy="70" rx="150" ry="60" fill="#fff7df"/><ellipse cx="180" cy="70" rx="132" ry="48" stroke="#7d95a7" fill="#ffead0" stroke-width="2"/><g stroke="#aa5b30" stroke-width="1.6">'+shape(137,62,"#efac54","1.50")+shape(243,75,"#efac54","1.50")+'</g>'+dot(87,48,5,"#ffead0")+dot(193,61,5,"#ffead0"),
-   reel:'<path d="M0 9h360m-360 122h360" stroke="#b0cbce" stroke-dasharray="13 7" stroke-width="7"/><path d="M37 24h286v91H37Z" fill="#245b82"/>'+pair("#ffcd58","#8deac4","tc-swim")+'<g fill="none" stroke="#d4edff" opacity=".7"><circle cx="198" cy="88" r="6"/><circle cx="192" cy="64" r="3"/><circle cx="206" cy="43" r="9"/></g>',
+reel:'<path d="M0 9h360m-360 122h360" stroke="#b0cbce" stroke-dasharray="13 7" stroke-width="7"/><path d="M37 37h286v78H37Z" fill="#245b82"/><path d="M37 37h286" stroke="#92dfef" stroke-width="2"/>'+pair("#ffcd58","#8deac4","tc-tail")+
+    '<text class="tc-label" x="48" y="58" fill="#fff" font-size="17" font-weight="700">A7</text>'+
+    '<g class="tc-pump"><rect x="163" y="105" width="34" height="10" rx="3" fill="#172848"/><path d="M180 106v-6" stroke="#ccd3dc" stroke-width="7"/>'+
+    [0,1,2].map(i=>'<circle class="tc-bubble tc-bubble-'+i+'" cx="180" cy="52" r="'+(6-i)+'" fill="none" stroke="#d4edff" stroke-width="2"/>').join("")+'</g>'+
+    '<g class="tc-dropper"><path d="M276 4h11l-2 10-2 4h-3l-2-4Z" fill="#fff1b4"/><path class="tc-drop" d="M281 27q-6 7 0 8q6-1 0-8" fill="#a5f6ff"/></g>',
    ink:'<g transform="rotate(-5 180 70)"><rect x="54" y="18" width="252" height="104" fill="#ffedd5" rx="3"/><path d="M57 112Q160 78 293 101M74 35h65" stroke="#d6ad94" stroke-width="2" fill="none"/>'+pair("#337ac9","#325cbb")+'</g>',
    kite:'<rect width="360" height="140" fill="#427da3"/>'+dot(265,35,20,"#fff6c5")+'<path d="M26 110Q26 97 51 98Q58 70 87 94Q104 83 119 110M164 29Q172 14 185 21Q206 4 218 29" fill="#e0f4ffbf"/>'+pair("#fc995e","#d5f479"),
    night:'<rect width="360" height="140" fill="#0d1234"/>'+Array.from({length:23},(_,i)=>dot(i*89%337+10,i*51%121+10,1+i%2,"#c5d2ed88")).join("")+'<g style="filter:drop-shadow(0 0 8px #65e0d377)">'+pair("#71ffdd","#a5ff8b")+'</g>'
@@ -69,6 +73,7 @@ games.fish=function(ctx){
    seal.setAttribute("aria-expanded","true");
    seal.setAttribute("aria-disabled","true");
    seal.lastChild.textContent=clue;
+   if(!pro)board.classList.add("tc-clue-"+(i+1));
    if(++openCount===3){answers.hidden=false;note.hidden=true;}
   },"tc-envelope");
   seal.setAttribute("aria-expanded","false");
@@ -158,7 +163,11 @@ games.film=function(ctx){
   const why=stage<3?
    tr("Join matching ends, flipping fragments as needed.","把相同的端点接起来，必要时将片段倒过来。","把相同的端點接起來，必要時將片段倒過來。","Une los extremos iguales e invierte los fragmentos que haga falta.","Junte as pontas iguais e inverta os trechos se necessário.","同じ端をつなぎ、必要に応じて断片を逆にする。","Verbinde gleiche Enden und drehe die Abschnitte bei Bedarf um.","Relie les extrémités identiques en retournant les fragments si nécessaire.","Sambungkan ujung yang sama dan balik potongan bila perlu.","같은 끝끼리 잇고 필요하면 조각을 뒤집으세요."):
    tr("The pairs fix adjacent frames. Fill each gap so exactly one frame separates its ends.","先按相邻帧定位，再让每个缺口两端恰好隔一帧。","先按相鄰畫格定位，再讓每個缺口兩端恰好隔一格。","Coloca los pares juntos. Deja un solo fotograma entre los extremos de cada hueco.","Junte os pares. Deixe um único quadro entre as pontas de cada lacuna.","ペアを隣同士に置き、欠けた部分の両端に必ず1コマ挟む。","Setze die Paare nebeneinander. Zwischen die Enden jeder Lücke passt genau ein Bild.","Place les paires côte à côte. Chaque trou doit contenir exactement une image.","Rapatkan tiap pasangan. Sisipkan tepat satu gambar di tiap celah.","각 쌍을 나란히 놓고 빈칸마다 딱 한 컷씩 넣으세요.");
-  const filled=parts.filter(row=>row.includes("?")).map(row=>solved.slice(solved.indexOf(row[0]),solved.indexOf(row[0])+3).join("·")).join(" / ");
+  // A reversed solution is valid. Read each missing frame in the displayed direction.
+  const filled=parts.filter(row=>row.includes("?")).map(row=>{
+   const i=Math.min(answer.indexOf(row[0]),answer.indexOf(row[2]));
+   return answer.slice(i,i+3).join("·");
+  }).join(" / ");
   finish(correct,why+(filled?" "+filled:"")+"\n"+answer.join(" → "));
  },"tw-button tw-go");
  root.append(scraps,help,track,go);
@@ -215,7 +224,7 @@ function vqTwoFishA(){return [
 ["Blue","蓝票","藍票","Azul","Azul","青","Blau","Bleu","Biru","파란색"],
 ["Red","红票","紅票","Rojo","Vermelho","赤","Rot","Rouge","Merah","빨간색"],
 ["Cannot tell","无法判断","無法判斷","No se sabe","Não dá para saber","判断できない","Unklar","Impossible à dire","Tidak bisa ditentukan","알 수 없음"],
-["Both sums are 12, but blue starts with 4 + 7 = 11, an odd number. Red starts with 4 + 6 = 10.","两张各位之和都是 12，但蓝票前两位之和是奇数。","兩張各位之和都是 12，但藍票前兩位之和是奇數。","Ambos suman 12, pero el azul empieza con 4 + 7 = 11, impar.","Ambos somam 12, mas o azul começa com 4 + 7 = 11, ímpar.","両方とも合計は12だが、青は4＋7＝11で奇数。","Beide haben Quersumme 12, doch bei Blau ist 4 + 7 = 11 ungerade.","Les deux donnent 12, mais pour le bleu, 4 + 7 = 11 est impair.","Jumlahnya sama-sama 12, tetapi pada biru 4 + 7 = 11, ganjil.","둘 다 합은 12지만 파란 우표는 4 + 7 = 11로 홀수다."]
+["Both sums are 12, but blue starts with 4 + 7 = 11, an odd number. Red starts with 4 + 6 = 10.","两张票的各位数字之和都是 12。红票前两位 4 + 6 = 10，是偶数。蓝票前两位 4 + 7 = 11，是奇数，蓝票是假票。","兩張票的各位數字之和都是 12。紅票前兩位 4 + 6 = 10，是偶數。藍票前兩位 4 + 7 = 11，是奇數，藍票是假票。","Ambos suman 12, pero el azul empieza con 4 + 7 = 11, impar.","Ambos somam 12, mas o azul começa com 4 + 7 = 11, ímpar.","両方とも合計は12だが、青は4＋7＝11で奇数。","Beide haben Quersumme 12, doch bei Blau ist 4 + 7 = 11 ungerade.","Les deux donnent 12, mais pour le bleu, 4 + 7 = 11 est impair.","Jumlahnya sama-sama 12, tetapi pada biru 4 + 7 = 11, ganjil.","둘 다 합은 12지만 파란 우표는 4 + 7 = 11로 홀수다."]
 ]},
 {id:"dial",lines:[
 ["Two metal fish share a round track. The faster one laps the other again and again. What are they attached to?","两条金属鱼沿同一个圆盘游动，快鱼一次次套圈。它们装在什么上面？","兩條金屬魚沿同一個圓盤游動，快魚一次次超越慢魚一圈。牠們裝在哪裡？","Dos peces metálicos giran sobre un disco. El rápido adelanta al otro una y otra vez. ¿A qué están sujetos?","Dois peixes metálicos giram num disco. O mais rápido ultrapassa o outro várias vezes. Onde estão presos?","金属の魚2匹が円盤の上を回る。速い魚が何度も追い越す。何に付いている？","Zwei Metallfische kreisen auf einer Scheibe. Der schnellere überholt den anderen immer wieder. Woran sitzen sie?","Deux poissons métalliques tournent sur un disque. Le plus rapide dépasse sans cesse l’autre. À quoi sont-ils fixés ?","Dua ikan logam berputar pada cakram. Ikan yang lebih cepat berkali-kali menyusul yang lain. Keduanya terpasang pada apa?","금속 물고기 두 마리가 원판 위를 돈다. 빠른 물고기가 다른 물고기를 계속 추월한다. 어디에 달려 있을까?"],
