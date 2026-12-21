@@ -26,12 +26,13 @@ assert.equal(button.hidden,false);
 // Verify the real announcement builder across every supported locale, with no duplicate or in-game banner.
 const locales=["en","zh-CN","zh-TW","es","pt-BR","ja","de","fr","id","ko"];
 const vm=require("node:vm"),fs=require("node:fs");
-const labels=new Set();
+const labels=new Set(),redditLabels=new Set();
 function testLaunch(locale){
  const handlers={},nodes=new Map();let home=true,inserted=0;
  const createElement=tag=>({tag,children:[],attributes:{},append(...nodes){this.children.push(...nodes);},setAttribute(k,v){this.attributes[k]=v;}});
  const parent={classList:{add(){}},querySelector(){return null;}};
- const hero={parentElement:parent,querySelector(){return null;},after(section){inserted++;nodes.set(section.id,section);}};
+ const heroCopy=createElement("div");
+ const hero={parentElement:parent,querySelector:selector=>selector===".hero-copy"?heroCopy:null,after(section){inserted++;nodes.set(section.id,section);}};
  const document={getElementById:id=>nodes.get(id)||null,querySelector:selector=>{assert.equal(selector,"#app .lobby-hero");return home?hero:null;},createElement};
  const window={location:{href:"https://playviralquiz.com/?lang="+locale+"&source=app#example"},addEventListener(type,handler){handlers[type]=handler;}};
  const context=vm.createContext({window,URL,URLSearchParams});
@@ -39,6 +40,14 @@ function testLaunch(locale){
  assert.equal(window.VQLocale.get(),locale);
  install.attach(window,document);
  const banner=nodes.get("vq-store-launch");assert.ok(banner,locale);assert.equal(banner.attributes["aria-labelledby"],"vq-store-launch-title");
+ const [game,subreddit]=heroCopy.children.find(node=>node.className==="web-reddit-links").children;
+ assert.equal(subreddit.href,"https://www.reddit.com/r/ViralQuiz/");
+ assert.equal(subreddit.target,"_blank");assert.equal(subreddit.rel,"noopener noreferrer");
+ assert.equal(game.href,"https://www.reddit.com/r/ViralQuiz/comments/1yq2l3x/");
+ assert.equal(game.hreflang,"en");assert.equal(game.target,"_blank");assert.equal(game.rel,"noopener noreferrer");
+ const [play,language]=game.children;
+ assert.match(play.textContent,/Reddit/);assert.ok(language.textContent.trim());
+ redditLabels.add(play.textContent);
  const [copy,download]=banner.children;
  const [appTitle,appNote,link]=download.children;
  const links=copy.children[2];
@@ -57,5 +66,6 @@ function testLaunch(locale){
  home=true;handlers["vq:home"]();assert.equal(inserted,2,"Restored on return to home");
 }
 for(const locale of locales)testLaunch(locale);
+assert.equal(redditLabels.size,locales.length,"Reddit action translated in each locale");
 assert.equal(labels.size,locales.length,"Feedback link translated in each locale");
 console.log("PASS: localized store launch links in 10 locales, idempotent and home-only.");
