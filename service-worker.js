@@ -16,7 +16,9 @@ const SHELL=["/game-audio.js","/game-audio.css","/art-tw-rotate.webp","/art-tw-s
 "/puzzle-lab.js","/puzzle-lab-copy.js","/puzzle-lab.css","/home-puzzle-discovery.js",
 "/free-quest.js","/daily.js","/social.js","/monetization.js",
 "/i18n-new-locales.js","/i18n.js","/i18n-core.js","/i18n-pages.js","/i18n-account.js","/account-deletion.html","/locale.css","/localized-content-new-locales.js","/localized-questions.js"];
-const ALLOWED=new Set([...SHELL,"/vq-music-theme.mp3","/vq-music-twist.mp3","/vq-music-midnight.mp3","/vq-music-focus.mp3","/vq-twist-trailer.mp4"]);
+const ALLOWED=new Set(SHELL);
+// Optional public media is cached only after a player requests it.
+for(const path of ["/vq-music-theme.mp3","/vq-music-twist.mp3","/vq-music-midnight.mp3","/vq-music-focus.mp3","/vq-twist-trailer.mp4"])ALLOWED.add(path);
 // Account and password forms and their clients must use the current network
 // version, even if someone later adds their paths to the public shell list.
 const AUTH_NETWORK_ONLY=new Set(["/daily-journey.html","/daily-habit-api.js","/daily-habit-ui.js","/daily-habit-entry.js","/member-login.html","/member-login.js","/social-auth.js","/social-auth-ui.js","/social-auth-copy.js","/social-auth.css","/i18n-age.js","/password-reset.html","/password-reset.css","/password-reset.js","/i18n-password.js"]);
