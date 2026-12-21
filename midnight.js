@@ -620,6 +620,12 @@
   ko:["증거 조사","고정","고정 해제","확대","원래 크기","장면 재생","증거로 돌아가기","영상을 볼 수 없습니다. 아래 기록을 확인하세요.","그림을 바꿔 보며 비교한 뒤 아래에서 답하세요.","원본 기록","고정됨","무음 장면"],
   id:["Periksa bukti","Sematkan","Lepas","Perbesar","Sesuaikan","Putar adegan","Kembali ke bukti","Klip tidak tersedia. Lihat catatan di bawah.","Bandingkan tampilan dan jawab di bawah.","Catatan asli","Disematkan","Adegan tanpa suara"]
  };
+ const moonTimes=['21:14','21:10'];
+ const clockSources={
+  en:['Camera','Museum clock'],zh:['监控','博物馆标准钟'],'zh-TW':['監視器','博物館標準鐘'],
+  es:['Cámara','Museo'],'pt-BR':['Câmera','Museu'],de:['Kamera','Museumsuhr'],
+  fr:['Caméra','Musée'],ja:['監視カメラ','館内の標準時計'],ko:['감시 카메라','박물관 표준시계'],id:['Kamera','Jam museum']
+ };
  const exhibits=(()=>{
   const esc=t=>String(t).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
   const label=(x,y,t,size=15,fill="#f3f7ff",anchor="middle")=>`<text x="${x}" y="${y}" font-family="ui-monospace,monospace" font-weight="700" font-size="${size}" fill="${fill}" text-anchor="${anchor}">${esc(t)}</text>`;
@@ -647,7 +653,12 @@ const detective = (() => {
     card=(x,y,w,h,c=gold)=>rect(x+3,y+3,w,h,'#050e1a',8)+rect(x,y,w,h,'#192739',7,c)+series(2,i=>dot(x+10+i*(w-20),y+10,2,c)),
     tab=(t,x,y,c=gold)=>dot(x,y,13,ink,c)+label(x,y+5,t,15,c),
     barcode=(x,y,w=142)=>series(35,i=>rect(x+i*w/35,y,(1+((i*i+3*i)%5))*.68,12+i%3,'#86a2bb',0)),
-    clockBoard=(time,camera)=>dial(78,69,time,.98,camera?mint:gold)+(camera?cam(206,35,.9):path('M176 40H238M183 39V24M198 39V24M214 39V24M230 39V24M175 20 207 9 239 20Z','none',gold,2.4))+rect(140,63,144,47,ink,6,camera?mint:gold)+label(212,95,time,30,camera?mint:ivory),
+    clockBoard=focus=>moonTimes.map((time,n)=>{
+      const y=36+66*n,tone=n?gold:mint,source=(clockSources[lang]||clockSources.en)[n];
+      return rect(5,y-30,310,60,n===focus?'#193047':ink,8,n===focus?tone:'#40546b')+
+        (n?dial(38,y,time,.54,gold):cam(38,y,.84))+
+        label(132,y+6,source,16,ivory)+label(259,y+9,time,27,tone);
+    }).join(''),
     sourceLabel=(x,y,v,t,k=1)=>put(x,y,path('M-65 -19H48L65 0 48 19H-65Z','#1d4055',mint)+dot(50,0,3,ink,mint)+label(-24,7,v,20)+seal(23,0,t),k),
     vault=(i)=>{
       const [v,t,n]=[['G-17','◆','036'],['G-17','◆','063'],['R-17','◆','063'],['G-17','●','063']][i];
@@ -663,7 +674,7 @@ const detective = (() => {
     signature=i=>card(30,16,260,106)+tab(tag(i),56,43)+label(154,42,'D  /  S-09',16,gold)+stroke(52,99,263,99,'#53637a',1)+
        path(['M59 95Q99 34 105 67T64 79Q80 104 124 82L136 76Q141 90 161 72','M61 96C118 23 113 108 74 83L132 66 105 96 155 77','M60 91C131 32 89 102 69 75Q100 65 106 81T155 81','M56 91Q118 47 89 72T130 85L115 63 155 86'][i],'none',mint,2.1)+label(221,90,['S-90','G-09','S-09','R-08'][i],22),
     moon=[
-      i=>clockBoard(['21:14','21:10'][i],!i),
+      clockBoard,
       i=>cam(50,39,.72)+label(114,48,'21:18',22,mint)+label(225,48,'− 4 min',18,gold)+stroke(32,62,283,62,'#47617d',1)+dial(72,98,['21:22','21:14','21:18','21:10'][i],.63)+label(201,108,['21:22','21:14','21:18','21:10'][i],28,ivory),
       i=>gem(74,34,.92)+sourceLabel(197,35,'M-42','▲')+stroke(35,63,285,63,'#42657d',1)+tab(tag(i),50,97)+sourceLabel(184,97,i%3?'M-42':'M-24',i%2?'●':'▲',1.32),
       i=>card(21,17,278,102,mint)+barcode(52,37,207)+label(85,91,['M-24','M-42','M-61','M-81'][i],22)+arrow(129,83,181,gold)+label(233,91,['G-17','R-08','R-17','G-08'][i],22,mint),
@@ -1071,7 +1082,7 @@ function escapeLedger([a,op,b,sum]){
 
   return {
    "moonstone": [
-  [.25,1.88,['21:14','21:10'],detective.moon[0]],
+  [.25,1.88,moonTimes,detective.moon[0]],
   [6.18,7.82,['21:22','21:14','21:18','21:10'],detective.moon[1]],
   [3.71,5.39,['A','B','C','D'],detective.moon[2]],
   [4.08,5.61,['M-24','M-42','M-61','M-81'],detective.moon[3]],
@@ -1277,7 +1288,11 @@ function escapeLedger([a,op,b,sum]){
   toggle.setAttribute("aria-expanded","false");toggle.dataset.start=from;toggle.dataset.end=to;
   const pic=el("img","mn-mini");pic.src="art-mn-"+episode.id+".webp";pic.alt="";pic.onerror=()=>pic.hidden=true;
   toggle.prepend(pic);
-  views.forEach((v,i)=>slides.append(btn(v,()=>choose(i),"mn-slide",i===0)));
+  views.forEach((v,i)=>{
+   const slide=btn(v,()=>choose(i),"mn-slide",i===0);
+   if(views===moonTimes)slide.setAttribute("aria-label",(clockSources[lang]||clockSources.en)[i]+" "+v);
+   slides.append(slide);
+  });
   choose(0);pinned.hidden=capture.hidden=status.hidden=true;pinned.append(name,reference);wrap.append(pinned,live);
   live.tabIndex=reference.tabIndex=0;live.setAttribute("aria-label",c[0]);reference.setAttribute("aria-label",c[10]);
   sheet.append(wrap,slides,hint);tools.append(pin,zoom,toggle);
