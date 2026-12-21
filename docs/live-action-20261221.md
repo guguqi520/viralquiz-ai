@@ -8,19 +8,15 @@ The footage is used under the [Pexels License](https://www.pexels.com/legal-page
 
 ### Sleight of Time · 倒流的牌
 
-Tima Miroshnichenko via Pexels. Source intervals are zero-based, with the last frame excluded. 25 fps.
+25 fps. The three original timed cascades occupy frames 0–244 unchanged in order, with only the second playing backwards. A deck opens at 9.80 s. On the next deal, two living club cards fly out of the magician’s hands, one holding his violet-stage self and the other his library self. He takes both back. A hard cut to the actual two of clubs on his fan at 14.48 s accounts for both missing figures. The physical deck comes from 6259142 frames 28–56 and 167–204, the centre stage from 6259129 frames 31–118, and the moving portraits from 6259211 and 6254913. The original timed clue audio gives way to stereophonic paper flicks, paired plucked-string phrases, an ascending string glissando, a breath of silence, a low brass accent and two distinct bell strikes.
 
-| Output | Source | Frames |
-| --- | --- | --- |
-| 0.00–4.40 | [First cascade and gaze](https://www.pexels.com/video/a-magician-playing-a-deck-of-cards-6258806/) | 0–110, closer framing from 54 |
-| 4.40–7.00 | [Second cascade](https://www.pexels.com/video/a-magician-playing-a-deck-of-cards-6258798/) | 75–140 in reverse |
-| 7.00–9.80 | [Third cascade](https://www.pexels.com/video/a-magician-shuffling-the-cards-6258800/) | 188–258 |
-| 9.80–11.40 | [Fan close-up](https://www.pexels.com/video/man-playing-with-deck-of-cards-6259142/) | 23–63, progressively covered by panels |
-| 10.76–14.00 | [Violet stage](https://www.pexels.com/video/illusionist-with-cards-6259211/) | 88–169, left panel |
-| 11.08–14.00 | [Library](https://www.pexels.com/video/person-holding-cards-6254913/) | 68–141, right panel |
-| 11.40–16.00 | [Final look](https://www.pexels.com/video/a-magician-doing-magic-trick-6259129/) | 29–94 in the centre, then 94–144 full frame |
-
-Three timed cascades, only the second reversed. The card fan opens into three live versions of the magician, one per musical beat. Paper flicks move across the stereo field. The three rooms collapse into the centre performance on a low brass strike with a single exposed tick. The optional explanation appears after playback ends.
+- [Tima Miroshnichenko](https://www.pexels.com/video/a-magician-playing-a-deck-of-cards-6258806/)
+- [Tima Miroshnichenko](https://www.pexels.com/video/a-magician-playing-a-deck-of-cards-6258798/)
+- [Tima Miroshnichenko](https://www.pexels.com/video/a-magician-shuffling-the-cards-6258800/)
+- [Tima Miroshnichenko](https://www.pexels.com/video/man-playing-with-deck-of-cards-6259142/)
+- [Tima Miroshnichenko](https://www.pexels.com/video/illusionist-with-cards-6259211/)
+- [Tima Miroshnichenko](https://www.pexels.com/video/person-holding-cards-6254913/)
+- [Tima Miroshnichenko](https://www.pexels.com/video/a-magician-doing-magic-trick-6259129/)
 
 ### The Corridor Rule · 走廊禁语
 
@@ -36,6 +32,6 @@ Three timed cascades, only the second reversed. The card fan opens into three li
 ```
 606c557d2d02fba4c5e55b867e89cc57ea233966487f94f5d8d44dba5a400f5e  vq-film-echo.mp4
 9b2d66e0285fcefaaef346aff2a9d31daea2f55e9196d0bfd7171aee5d14cd45  vq-film-echo.webp
-7b3d5114ab03ff42c16b414a23019622811a9e2fa9a6f39b68c4d590fef1dceb  vq-film-sleight.mp4
+4f234b17ad5944f3c03066a4029b1bb432b4257154031a8562225aca472ec483  vq-film-sleight.mp4
 d4180e1fa4f2bd83a2dbafad6d2e6ec09111846366f2a4de9cc870b28e709c52  vq-film-sleight.webp
 ```

@@ -30,10 +30,25 @@ async function exercise(browser,platform,lang){
     check(q('.mn-story-head').textContent.includes((i+1)+' / 10'),'step index');
     check(!q('.mn-ending')&&!q('.mn-upgrade'),'no premature conclusion or upgrade');
     check(q('.mn-frame').scrollWidth<=q('.mn-frame').clientWidth+2,'layout');
-    const scene=q('.mn-story-context .mn-location-img');
-    if(i%2===0){check(scene?.getAttribute('src')===artwork,'correct scene');await scene.decode();check(scene.naturalWidth>100&&!scene.closest('figure').hidden,'scene loaded');}
-    else check(!scene,'alternate stages compact');
-    if(q('.mn-evidence-media')){visualCount++;check(q('.mn-visual-evidence').getAttribute('aria-hidden')==='true','text evidence remains accessible');}
+    const lab=q('.mn-lab'),slides=all('.mn-slide'),pin=q('.mn-lab-tool'),zoom=all('.mn-lab-tool')[1],clip=q('.mn-cut');
+    check(lab?.dataset.stage===story.id+'-'+String(i+1).padStart(2,'0'),'stage-specific evidence '+story.id+' '+i);
+    const pic=q('.mn-mini');check(pic.getAttribute('src')===artwork,'scene');await pic.decode();check(!pic.hidden&&pic.naturalWidth>100,'scene loaded');
+    check(!lab.querySelector('video')&&+clip.dataset.start>=0&&+clip.dataset.end<=(story.id==='empty-corridor'?16:12)&&+clip.dataset.end>+clip.dataset.start,'bounded on-demand excerpt');
+    check(slides.length>=2&&slides.length<=6,'inspection choices');
+    const views=new Set();
+    for(const button of slides){
+     button.click();const svg=q('.mn-plate:not(.mn-pinned .mn-plate) svg');
+     check(svg?.getAttribute('aria-hidden')==='true'&&svg.childElementCount>0&&!/NaN|undefined|Infinity/.test(svg.innerHTML),'valid diagram');
+     check(button.getAttribute('aria-pressed')==='true','active slide');
+     views.add(svg.innerHTML);
+    }
+    check(views.size===slides.length,'distinct evidence views '+story.id+' '+i);
+    pin.click();check(q('.mn-pinned svg')&&!q('.mn-pinned').hidden,'pin comparison');
+    zoom.click();check(q('.mn-large')&&q('.mn-frame').scrollWidth<=q('.mn-frame').clientWidth+2,'zoom stays inside the viewer');
+    zoom.click();pin.click();slides[0].click();
+    check(!q('.mn-truth')&&all('.mn-log .mn-record').length===p.board.length,'controls do not submit or remove original data');
+    if(i<9){q('.mn-log summary').click();check(q('.mn-log').open,'open source records');}
+    visualCount++;
     const replay=q('.mn-media-replay');
     if(replay){replayCount++;replay.click();check(q('.mn-replaying'),'replay activated');check(!q('.mn-ending')&&!q('.mn-truth'),'replay does not submit');}
     check(q('.mn-frame').scrollWidth<=q('.mn-frame').clientWidth+2,'media layout');
@@ -58,14 +73,14 @@ async function exercise(browser,platform,lang){
      check(q('.mn-upgrade').href.includes('plans.html'),'genuine plan path');
     }
    }
-   check(visualCount===1,'one validated evidence visualization per story');
+   check(visualCount===10,'one validated inspection per stage');
    check(replayCount===(['fourth-bell','empty-corridor','lantern-window','clockwork-garden','silent-applause'].includes(story.id)?1:0),'replay is stage specific');
   }
   check(events.filter(x=>x[0]==='answer').length===100,'100 real answers');
   check(events.filter(x=>x[0]==='end'&&x[1]===true).length===10,'10 completions');
   VQMidnight.open(new URLSearchParams('tier=premium'));check(all('.mn-chip').length===20,'existing premium catalogue preserved');q('.mn-start').click();await tick();await tick();check(q('.mn-frame a.mn-start')?.href.includes('plans.html'),'premium remains gated');
   VQMidnight.open(new URLSearchParams('tier=free&edition=classic&pack=1'));check(all('.mn-chip').length===4,'classic free preserved');q('.mn-start').click();await tick();check(!!q('.mn-option'),'classic question');
-  return '10 illustrated stories, 100 stages, 10 visual evidence panels, 5 replays, 10 endings, premium gate and classic preservation';
+  return '10 illustrated stories, 100 stages, 100 evidence workbenches, 100 excerpt ranges, 5 motion replays, 10 endings, premium gate and classic preservation';
  },{files,lang});
  assert.deepEqual(errs,[]);console.log('PASS',platform,lang,result);
  }finally{await ctx.close();}

@@ -17,7 +17,8 @@ class FilmSourceTests(TestCase):
 
     def test_shared_source_with_another_twist_or_midnight(self):
         for target, donor in [("spot", "fish"), ("mirror", "route"), ("rotate", "last-train"),
-                              ("sleight", "echo")]:
+                              ("sleight", "echo"), ("blue-envelope", "last-train"),
+                              ("lantern-window", "silent-applause")]:
             with self.subTest(target=target, donor=donor):
                 digest, sources = self.catalog[target]
                 source = next(iter(self.catalog[donor][1]))
