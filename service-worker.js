@@ -41,7 +41,7 @@ self.addEventListener("activate",event=>{
 });
 self.addEventListener("fetch",event=>{
  const request=event.request;
- if(request.method!=="GET"||request.credentials==="include"||request.headers.has("range"))return;
+ if(request.method!=="GET"||request.credentials==="include"||request.headers?.has?.("range"))return;
  const url=new URL(request.url);
  if(url.origin!==self.location.origin)return;
  const path=url.pathname==="/index.html"?"/":url.pathname;
