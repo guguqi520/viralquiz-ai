@@ -52,7 +52,7 @@ async function check(browser, platform, lang) {
       return route.fulfill({contentType,body});
     });
 
-    async function film(id) {
+    async function film(id, midnight=false) {
       stage=id;
       assert.ok(!seen.has(id),'duplicate film '+id);
       seen.add(id);
@@ -63,6 +63,14 @@ async function check(browser, platform, lang) {
       const start=clip.locator('button.vq-film-start');
       assert.equal(await start.count(),1,'one play button');
       assert.ok(await start.isVisible() && await start.isEnabled(),'play button unavailable');
+      const warning=start.locator('.vq-film-notice');
+      assert.equal(await warning.count(),midnight?1:0,'jump scare warning '+id);
+      if(midnight){
+        assert.ok(await warning.isVisible());
+        const message=await warning.innerText();
+        assert.ok(message.trim() && !/undefined|null/.test(message));
+        if(lang!=='en')assert.doesNotMatch(message,/Jump scares/);
+      }
       const poster=start.locator('img.vq-film-poster');
       assert.equal(await poster.count(),1,'one poster');
       await poster.evaluate(async (img,id)=>{
@@ -81,7 +89,7 @@ async function check(browser, platform, lang) {
           const doc=document.documentElement, bad=[];
           if(doc.clientWidth!==320 || doc.scrollWidth>doc.clientWidth+2)bad.push(['document',doc.clientWidth,doc.scrollWidth]);
           const nodes=[box,box.closest('.tw-shell,.mn-frame'),...box.querySelectorAll(
-            '.vq-film-start,.vq-film-poster,.vq-film-copy,.vq-film-hook,.vq-film-video,.vq-film-caption'
+            '.vq-film-start,.vq-film-poster,.vq-film-copy,.vq-film-hook,.vq-film-notice,.vq-film-video,.vq-film-caption'
           ),document.querySelector('select.tw-film-picker')];
           for(const node of nodes.filter(Boolean)){
             const r=node.getBoundingClientRect();
@@ -155,7 +163,7 @@ async function check(browser, platform, lang) {
         VQMidnight.open(new URLSearchParams({file,tier:'free',edition:'story',pack:String(chapter),stories}));
         return VQMidnightAdventures.get(file,chapter-1,stories).id;
       },{file,chapter,lang});
-      await film(id==='empty-corridor'?'echo':id);
+      await film(id==='empty-corridor'?'echo':id,true);
     }
     assert.equal(seen.size,20);
     assert.deepEqual(errors,[]);

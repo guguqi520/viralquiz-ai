@@ -1,6 +1,6 @@
 # ViralQuiz live-action short films · 2026-12-21
 
-These are edited narrative films with new stereo scores, Foley, grading, camera selections and timing. All source sound was discarded. The artwork used before playback is taken from the final film. No slides or simulated camera moves on stills are used. Both films are 16 seconds long, with H.264 1280 × 720 progressive video, AAC-LC 48 kHz stereo, fast start, and no embedded text.
+These are edited narrative films with new stereo scores, Foley, grading, camera selections and timing. All source sound was discarded. The original posters are retained to avoid revealing the new endings. No slides or simulated camera moves on stills are used. Both films are 16 seconds long, with H.264 1280 × 720 progressive video, AAC-LC 48 kHz stereo, fast start, and no embedded text.
 
 ## Source rights
 
@@ -15,24 +15,27 @@ Tima Miroshnichenko via Pexels. Source intervals are zero-based, with the last f
 | 0.00–4.40 | [First cascade and gaze](https://www.pexels.com/video/a-magician-playing-a-deck-of-cards-6258806/) | 0–110, closer framing from 54 |
 | 4.40–7.00 | [Second cascade](https://www.pexels.com/video/a-magician-playing-a-deck-of-cards-6258798/) | 75–140 in reverse |
 | 7.00–9.80 | [Third cascade](https://www.pexels.com/video/a-magician-shuffling-the-cards-6258800/) | 188–258 |
-| 9.80–12.92 | [Fan close-up](https://www.pexels.com/video/man-playing-with-deck-of-cards-6259142/) | 23–101 |
-| 12.92–16.00 | [Final look](https://www.pexels.com/video/a-magician-doing-magic-trick-6259129/) | 62–139 |
+| 9.80–11.40 | [Fan close-up](https://www.pexels.com/video/man-playing-with-deck-of-cards-6259142/) | 23–63, progressively covered by panels |
+| 10.76–14.00 | [Violet stage](https://www.pexels.com/video/illusionist-with-cards-6259211/) | 88–169, left panel |
+| 11.08–14.00 | [Library](https://www.pexels.com/video/person-holding-cards-6254913/) | 68–141, right panel |
+| 11.40–16.00 | [Final look](https://www.pexels.com/video/a-magician-doing-magic-trick-6259129/) | 29–94 in the centre, then 94–144 full frame |
 
-A wound-up escapement, three hand-timed card cascades, spring-loaded catches and a fan that opens into silence. Opposing string swells fold around the middle gesture, with one last tick on the final stare. The optional explanation appears after playback ends.
+Three timed cascades, only the second reversed. The card fan opens into three live versions of the magician, one per musical beat. Paper flicks move across the stereo field. The three rooms collapse into the centre performance on a low brass strike with a single exposed tick. The optional explanation appears after playback ends.
 
 ### The Corridor Rule · 走廊禁语
 
 24 fps. Shown only with the free story with ID `empty-corridor`. The film is optional. It does not start a timer, change progress or reveal the story ending.
 
-- [Adailton Batista, Woman Researching in the Library](https://www.pexels.com/video/woman-researching-in-the-library-1596891/). Frames 114–222, 231–297, then 170–203 in reverse. The poster comes from 10.31 seconds.
-- [Mulki, A Person Walking Through a Library with Books](https://www.pexels.com/video/a-person-walking-through-a-library-with-books-17151509/). Frames 1–55, 82–106, 120–132 twice with different framing and 183–249.
-- Original synthesis includes footsteps, cloth, paper, room tone, a shushing sound at 10.10 seconds with reflections at 10.55 and 11.00, low strings and glass overtones. A book returns to its shelf at the final cut. The dry hush arrives at 10.10 s, then again after 450 and 900 ms. Two successive aisle cuts narrow the field as the footfalls accelerate, then the lights fail. The book hits on the last beat.
+- [Adailton Batista, Woman Researching in the Library](https://www.pexels.com/video/woman-researching-in-the-library-1596891/). Frames 114–222, 231–297, then 170–186 in reverse. The poster comes from 10.31 seconds.
+- [Mulki, A Person Walking Through a Library with Books](https://www.pexels.com/video/a-person-walking-through-a-library-with-books-17151509/). Frames 1–55, 82–106, 120–132 twice with different framing and 183–243. The reflection uses frames 123–155.
+- [Kindel Media, An Extreme Close-up Video of an Eye](https://www.pexels.com/video/an-extreme-close-up-video-of-an-eye-7298016/). Frames 0–32, conformed to 24 fps.
+- Original synthesis includes footsteps, cloth, paper, room tone, a shushing sound at 10.10 seconds with reflections at 10.55 and 11.00, low strings and glass overtones. The hush arrives at 10.10 s and returns at 10.55 and 11.00. A rush up the aisle drops to near silence. At 14.00 the stacks appear inside an enormous watching eye, with bent strings and a pitched metal strike. A book slams against the lens on the return.
 
 ## Master file SHA-256
 
 ```
-55112a21c25236d07256ae48b6fbca86cbdc983c03cd231f7872214fce1c3bf4  vq-film-echo.mp4
+606c557d2d02fba4c5e55b867e89cc57ea233966487f94f5d8d44dba5a400f5e  vq-film-echo.mp4
 9b2d66e0285fcefaaef346aff2a9d31daea2f55e9196d0bfd7171aee5d14cd45  vq-film-echo.webp
-33e7b3dd8f36955edbdb6b41c4a603a7288a6e76f59a22ff20ae37c60c335099  vq-film-sleight.mp4
+7b3d5114ab03ff42c16b414a23019622811a9e2fa9a6f39b68c4d590fef1dceb  vq-film-sleight.mp4
 d4180e1fa4f2bd83a2dbafad6d2e6ec09111846366f2a4de9cc870b28e709c52  vq-film-sleight.webp
 ```
