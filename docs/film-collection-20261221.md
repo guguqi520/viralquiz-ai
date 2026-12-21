@@ -1,181 +1,201 @@
-# Public live-action collection · 21 Dec 2026 · suspense recut
+# Public live-action collection · 21 Dec 2026 · Jump scares and surprise transitions
 
-These 18 prologues complement [Sleight of Time and The Corridor Rule](live-action-20261221.md). All run 12 seconds, in 1280 × 720 H.264 with original stereo scores and Foley. No audio from downloaded clips is included. Posters are frames from the final cuts. These openings set the scene. Each puzzle supplies all required clues separately.
+These 18 prologues complement [Sleight of Time and The Corridor Rule](live-action-20261221.md). All run 12 seconds, in 1280 × 720 H.264 with original stereo scores and Foley. No audio from downloaded clips is included. The original posters keep each reveal off screen until playback. These openings set the scene. Each puzzle supplies all required clues separately.
 
 The footage was licensed via [Pexels](https://www.pexels.com/legal-pages/license/). Follow the source terms, imply no endorsement, and do not redistribute the unedited footage. Each author is linked to the original clip below.
 
 ## rotate
 
-A low, bowed cue under a wave-breaking bow, ratchet detents, wind through the stays and a strained wooden helm. One missing pulse leaves the brass stop exposed.
+The handheld compass becomes a turning clock face. A cut through its mechanism lands at the wheel. As the sailor steers, his glance and the compass needle rewind. Original brass and sea swell, accelerating clock detents, rope strain and fragments of the earlier wind and compass cues played backwards.
 
 - [cottonbro studio](https://www.pexels.com/video/a-person-holding-a-compass-5417203/)
 - [cottonbro studio](https://www.pexels.com/video/a-man-steering-a-sailing-boat-5417256/)
+- [Pixabay](https://www.pexels.com/video/close-up-video-of-clock-ticking-856199/)
 
-SHA-256 `aa3510a7df39991a58bf817b0d0977758e0df0b33bfd248b9c4757baf50585ba`
+SHA-256 `a805aa97f00e0a0a508b2d6ceb6aa188514ecb2f081f5f84c900ac899ebbbdbb`
 
 ## spot
 
-Paper fibres pull apart in two passes. A magnifier lands between a suspended minor-third phrase and its shifted repeat, followed by a muted final press.
+A fish swims into the moving magnifier, the lens cuts to a full bowl, then a page turn reveals twelve animated stamps made from the same swimming fish. Plucked strings, rising bubble pops, a pitched brass dive through glass, splashing water and a cascade of tiny stamp strikes.
 
 - [www.kaboompics.com](https://www.pexels.com/video/a-person-using-magnifying-glass-on-documents-6657743/)
 - [www.kaboompics.com](https://www.pexels.com/video/a-person-using-magnifying-glass-on-stamps-6657747/)
+- [Dimitar Germanov](https://www.pexels.com/video/a-gold-fish-inside-a-fish-bowl-3189777/)
 
-SHA-256 `3e1605943d1c241d47c6263ae1469886b31b07b4c2bf0cdb3b50ba6b245de57e`
+SHA-256 `a06bc1326d2be0ea8b4d6ef77241a416c358efde409eb4d5f02c2e5b71b51eda`
 
 ## route
 
-A walking counterline doubles back when the travellers disagree. A percussive fold in the map interrupts it and panned chimes answer the pointing hands.
+One map folds symmetrically into two identical pointing figures, then the street holds two copies of the travellers whose gestures fall out of sync. Three source angles, animated centre crop, reflection and an asynchronous split. Original plucked counterpoint, tearing paper swipes, alternating mallet calls and a low horn reveal.
 
 - [Kampus Production](https://www.pexels.com/video/a-couple-looking-at-a-map-6180844/)
 - [Kampus Production](https://www.pexels.com/video/people-looking-at-a-map-6180843/)
 - [Kampus Production](https://www.pexels.com/video/couple-looking-at-a-map-and-pointing-to-a-direction-6180853/)
 
-SHA-256 `f0ce748289715b205e9a8c41a55ed8ff0335a3088f88b088faaae9cbdd9442ac`
+SHA-256 `1fa4d4c5391b368357cc8ce9194ad81816a0b11b730e75a38c0e5765dbedb23a`
 
 ## mirror
 
-Traffic and tyre hiss track across the stereo field. The countdown disappears into near-silence at zero, then relay clicks and the crossing engine return from the other side.
+At zero the night mirror reflects two daytime map readers. One points at the driver before a passing vehicle takes their place. An inverted signal, a masked reflection with live glare and a return to night traffic. Original engine surges and signal clicks give way to a brass chord, the travellers’ plucked theme and a deep Doppler pass.
 
 - [PNW Production](https://www.pexels.com/video/traffic-signs-at-night-7062415/)
 - [Julia Repnikova](https://www.pexels.com/video/video-of-a-car-side-mirror-7705430/)
+- [Kampus Production](https://www.pexels.com/video/a-couple-looking-at-a-map-6180844/)
 
-SHA-256 `5d1c566743dd6ce18810ed6893c48fb6ccaa7d29be04fa99d66f51810d3f714d`
+SHA-256 `19a81e94ca68c191d61b3dfcd219cd8b590ff8c3d4b0b4791a57357b046791fe`
 
 ## dots
 
-Resonant bead collisions travel across the hands, alternating short and long gaps. Thread drag narrows to a pause before one dry final contact opens a three-note cadence.
+A yellow bead between two fingers match-cuts to the yellow ball in a rack. The cue ball breaks the triangle. Accelerated reverse footage recalls every ball, then the fingers finish threading. A two-note toy motif drops into low brass and double skins. The scattered impacts physically reverse into one high click.
 
 - [Max Medyk](https://www.pexels.com/video/hands-making-bracelet-13080161/)
+- [Tima Miroshnichenko](https://www.pexels.com/video/snooker-balls-spreading-on-the-billiard-table-6253870/)
 
-SHA-256 `0e8b40b05b8fd34ecd4b9a37983affee0806beafd27bfebb70a60eda7040b7c9`
+SHA-256 `0c280c0ed3b339d3d647a2de3c56d67ee8a65776889331e05d0dc3f22334ba9b`
 
 ## coffee
 
-Dry brush rhythm and pizzicato surround close espresso droplets, a resonating steel lip, cracking ice and a low swirling texture under the macro shot.
+The small pour opens an ocean inside the glass. A moving surfer is composited into the espresso cloud before a full-frame cut into the wave. As it breaks over the camera the flow reverses back up into the pitcher. Pump percussion and a brushed syncopation expand into drums, brass and stereo foam, then play back toward the metal rim.
 
 - [Los Muertos Crew](https://www.pexels.com/video/coffee-dripping-into-a-small-chrome-pot-7487671/)
 - [Los Muertos Crew](https://www.pexels.com/video/a-person-making-iced-coffee-7487682/)
 - [Los Muertos Crew](https://www.pexels.com/video/video-of-espresso-machine-pouring-coffee-on-glass-with-milk-7488725/)
+- [Nick Wehrli](https://www.pexels.com/video/surfers-riding-waves-at-sunset-10197716/)
 
-SHA-256 `1c65c96f41e09347c9f1b43b2fcf29af282c58fec34a2d1f352c3f793a9168f1`
+SHA-256 `6751f746f03c2f7037fea14423ab1a5d397688f4b32a85c7f898e613c994b396`
 
 ## fish
 
-A low underwater bow, scattered air bubbles and a glass rim leave space for two dry brush strokes. The first string figure returns inverted inside a rising tide.
+The camera sees one goldfish, two touches of pigment and sunlight rippling on water. Two different moving moments in the same locked-off bowl shot are composited to reveal a pair swimming simultaneously. A five-note plucked phrase is painted back in reverse, then splits into two spatially separated voices above drums and horns.
 
 - [Dimitar Germanov](https://www.pexels.com/video/a-gold-fish-inside-a-fish-bowl-3189777/)
 - [ANTONI SHKRABA production](https://www.pexels.com/video/an-artist-painting-with-an-ink-brush-8824057/)
 - [Miranda Zuurbier](https://www.pexels.com/video/rippled-water-surface-reflecting-sunlight-at-sunset-9991263/)
 
-SHA-256 `1d737b1caaa994958800f8b85312d5e04e19a2acf9eb23a7b83be3051beac275`
+SHA-256 `e949cc1f79b37bf59f787bf0ccefcab2106812870feddfc97677942a17eb0dd7`
 
 ## bell
 
-The original clock, keypad and security token edit is preserved. Plucked strings slip out of phase with the escapement. Keys, contacts and a sliding bolt cut to a missing tick before an inharmonic bell rings out in a longer room.
+The keypad and yellow token lead to a firm bolt. The token recoils, exposing a backwards clock composited inside the metal reader. Its dial takes over the screen, time winds through a mechanical watch, and the delayed bell finds the original clock. An accelerating keyed motif reverses into the socket before the first full brass chord and the layered bronze strike.
 
 - [Tima Miroshnichenko](https://www.pexels.com/video/clock-is-ticking-7034348/)
 - [Kindel Media](https://www.pexels.com/video/close-up-footage-of-a-vault-6573544/)
+- [David Roberts](https://www.pexels.com/video/close-up-view-of-pocket-watch-4952990/)
 
-SHA-256 `75471864b26c3c7b6c841e968198678e4d3f06b881c8af1ced720f9fa0a1d7aa`
+SHA-256 `e793d175433c7a59247ec7cc2576a9d202cbfe35205b69ee11f09d9992ff619b`
 
 ## film
 
-The strip pulls straight, then an optical close-up is interrupted twice by the transport, first running backwards. A five-note phrase decays into bowed metal, interleaved with 24-cycle sprockets, a snapped splice, finger friction and the loupe landing.
+A jammed projector leaves a strip of negatives to inspect. Live Super 8 footage appears in a hand-tracked circular matte inside a moving loupe, cuts out to the cameraman filming us, then slips back into the glass as he lowers the camera. A new minor-key ostinato, layered brass, air and dual 24/18 Hz transport rhythms bridge the transition. The splice snaps shut on the return to the glass.
 
 - [Pixabay](https://www.pexels.com/video/mechanism-of-a-projector-856593/)
 - [Annushka Ahuja](https://www.pexels.com/video/a-person-looking-at-the-roll-films-8084901/)
 - [Annushka Ahuja](https://www.pexels.com/video/close-up-of-a-person-using-a-focus-finder-on-film-strips-8086298/)
+- [Ron Lach](https://www.pexels.com/video/a-man-looking-through-the-lens-of-a-super-8-vintage-camera-10252624/)
 
-SHA-256 `cc11473ddfa99fe6aff8cfceebc1e3c23c2e1d48daea5189b1f44ba5eba4e140`
+SHA-256 `91c073217cadeb84d0b873408f07ff072923cf892892e010fe99ee03b47fc96a`
 
 ## moonstone
 
-The gallery clock gives way to an eye, a faceted stand-in for the moonstone and the loupe. A second, closer view of the stone interrupts the inspection. Two pendulum pitches turn into a broken waltz, metallic ticks reverse and accelerate, then a blink wipes out the room. A small glassy object bounces through the blackout, overtaken by the opening bell. Same five live-action sources.
+A ticking museum clock, a glint behind glasses and a faceted stand-in for the lost stone. As the loupe comes up, the gallery falls dark. A second pair of eyes snaps open at close range, cutting back to the watcher and the empty gallery. New eye footage, a warped brass chord, wet shutter click, sliding high strings, hard glass particles and the gallery bell.
 
 - [Melvin Wong](https://www.pexels.com/video/sculptures-on-display-4909583/)
 - [Kindel Media](https://www.pexels.com/video/close-up-shot-from-the-side-of-the-face-of-a-man-7299498/)
 - [Arjiv Exports](https://www.pexels.com/video/view-of-an-oval-shaped-diamond-5362417/)
 - [Tima Miroshnichenko](https://www.pexels.com/video/jeweler-with-a-magnifying-glass-6263176/)
 - [Kindel Media](https://www.pexels.com/video/extreme-close-up-shot-of-a-man-s-blinking-eyes-7299501/)
+- [Nitin Khajotia](https://www.pexels.com/video/close-up-view-of-eye-opening-12041901/)
 
-SHA-256 `d21062d9590329adef68599f6e70067e0f2b8fe8f635c314976688fb771121b1`
+SHA-256 `51670758a9905f28d8b1207be538d7b6e490f4227fbaa248d8307ba89370943a`
 
 ## blue-envelope
 
-A key interrupts the hotel walk. The blue flap lifting now cuts into two passes through the corridor, rushing to its curtained end before the flap drops. A second, quicker footfall pattern overtakes the first. Bowed fifths slip out of tune. The long hotel reflections collapse to a close latch after the blackout. Same three source clips as the first edit.
+A key turns in a lock. Footsteps hasten as the letter opens. At the end of the corridor the curtains fill the frame. A shadow hand reaches up suddenly against the glass, revealing a figure by the window before we cut back to the paper flap. The strike sets off four finger taps, bent high strings, low brass and a second knock across the room.
 
 - [Darina Evstafeva](https://www.pexels.com/video/point-of-view-of-a-person-walking-along-a-creepy-hotel-corridor-15201563/)
 - [Rob Cot](https://www.pexels.com/video/person-locking-the-door-with-a-key-2070044/)
 - [cottonbro studio](https://www.pexels.com/video/a-person-opening-envelopes-10203039/)
+- [Albin Biju](https://www.pexels.com/video/human-hand-moving-and-turning-around-on-blurry-and-moody-background-9719280/)
+- [Markofit Production](https://www.pexels.com/video/scary-supernatural-demon-woman-is-hitting-the-window-with-her-bare-hands-19754521/)
 
-SHA-256 `25a06989bd35b3f8d096d3ba4b4fbcad4be75ee0c7c5b0053f8ffcfed6f980cf`
+SHA-256 `05f0064ae03c59cff7717a07dbf97133f5bb8bfce4bd31aae28b29e6a3b9739d`
 
 ## fourth-bell
 
-Three identical bronze strikes arrive every 2.12 seconds across the empty aisle, lamp and fader. The switch cuts the room out before the expected next beat. A seat creaks in the dark, then a close fractured fourth strike at 8.24 seconds cuts to two cold overhead beams and an unattended desk. An original bowed cluster, moving air, relay chatter and stereo hall reflections carry the transition.
+The aisle, lamp and hand at the desk mark three bronze cues 2.12 seconds apart. Power drops before the expected beat. Two beams return to reassure us, until a porcelain-white stage mask fills the frame on the fourth strike. A cut back finds the seats empty. The original score builds bowed tension over staggered low brass. A fractured bell, falling brass cluster, torn metal and scattered rattles share the cut to the mask.
 
 - [Tima Miroshnichenko](https://www.pexels.com/video/tracking-shot-of-empty-seats-in-the-movie-theater-7985880/)
 - [Nino Souza](https://www.pexels.com/video/spotlight-1535482/)
 - [cottonbro studio](https://www.pexels.com/video/slide-control-in-a-sound-mixing-panel-5657834/)
 - [Big Bag Films](https://www.pexels.com/video/handheld-shot-of-spotlights-8515272/)
+- [Engin Akyurt](https://www.pexels.com/video/a-close-up-shot-of-a-mysterious-woman-wearing-a-mask-6589126/)
 
-SHA-256 `ea5f4d31a402774e092bc3636de20642fa711ff36f60708e7c77e93c8c0f0764`
+SHA-256 `db2f25d596282f6dd16b9a86630962751b2bc7bbb2171dc0c20b69ece47f6ce7`
 
 ## last-train
 
-The camera pulls back through the derelict carriage. The brass station clock stalls and the passenger appears. A reversed gear insert returns us to the empty seats before her profile comes back much closer as a moving glass reflection at 10.25 seconds. All three original camera sources retained. Rail joints become clock teeth. The stalled tick opens a breath of near silence, the gear winds back, and the next impact is heard from inside the carriage.
+The abandoned carriage, a stalled clock, passenger in profile and reversed clockwork lead to a figure in the far doorway. It vanishes, then returns at arm's length. A new live silhouette is keyed over the moving railcar at two distances. The original score turns paired rail knocks into brass, breaths and reversed clock ticks. At the foreground cut a detuned horn cluster hits with a metallic rip and falling bass, leaving two dry knocks. No source audio.
 
 - [utopia 36](https://www.pexels.com/video/the-inside-of-an-old-train-car-with-seats-and-seats-18455317/)
 - [Pixabay](https://www.pexels.com/video/close-up-video-of-clock-ticking-856199/)
 - [H.Espinosa Films](https://www.pexels.com/video/a-woman-looking-out-of-the-window-while-travelling-9503676/)
+- [Markofit Production](https://www.pexels.com/video/scary-supernatural-demon-woman-is-hitting-the-window-with-her-bare-hands-19754521/)
 
-SHA-256 `406a7d944d842017e4ff437cce9953ee7eda397f518d60610afe71f7bac7dd60`
+SHA-256 `d9e2e318641f3ad2ff0aea0449d5e86ef6779c26fb0dff9d666232d461c64c63`
 
 ## lantern-window
 
-Upper gallery, then a watcher at the glass. A warm moving light crosses the empty window and grows close to her. The light dies away, and a separate, time-displaced reflection of her face emerges from the dark side of the pane. Built from the same three moving shots as the first cut. A four-note glass figure descends as a pulse quickens. Two late taps on opposite sides of the pane bracket the second face.
+A light traverses the gallery glass and washes over a watcher. The scene cuts to a bare pane. A hand thrusts across it, more hands move in fog and the watcher returns with her displaced reflection. The first hand is retimed for the impact. A new felt-key motif and pulse fragment into a stereo pane slam, glass resonance, rising bowed harmonics, a bass drop and a flurry of receding taps. No source audio.
 
 - [Charlotte May](https://www.pexels.com/video/museum-hallway-5824033/)
 - [Liza Summer](https://www.pexels.com/video/depressed-woman-looking-through-the-glass-window-6382081/)
 - [Prodèép Nëpalënsis](https://www.pexels.com/video/a-lighted-candle-glowing-in-the-dark-8773961/)
+- [cottonbro studio](https://www.pexels.com/video/a-person-looking-out-of-a-window-at-the-rain-4728112/)
+- [Life Of Pix](https://www.pexels.com/video/hands-in-fog-852072/)
 
-SHA-256 `2ed9bbf2242a479570d6c6ef7c2ff4069e907a43f1991338887b387cf16fa2db`
+SHA-256 `cc2834995579703dd6ed153d524fc1a7de786632f259676bd855db39502459b0`
 
 ## observatory
 
-The cut now returns to the passage after the red console. A winding motor pulls a fifth out of tune. Switches bring an abrupt power loss, interrupted warning calls and steps that reach the foreground while the passage remains empty.
+Telescope drive, illuminated switches and a deserted corridor. Three calls and the sound of a step die away. As the lights rise, two layers of live-action birds appear as looming silhouettes in the corridor and sweep across the lens, followed by an emergency-red console and empty exit. The new score pairs bent horn fifths with a brass impact, overlapping pitched cries, staggered stereo wingbeats and approaching steps. No source audio.
 
 - [Sabrile Soto](https://www.pexels.com/video/inside-an-observatory-5763515/)
 - [Luis Alberto Garcia Garcia](https://www.pexels.com/video/hand-clicking-on-buttons-10895592/)
 - [Matthias Groeneveld](https://www.pexels.com/video/an-empty-corridor-with-flickering-lights-15365457/)
+- [Poolside Creative](https://www.pexels.com/video/flock-of-birds-flying-6248337/)
 
-SHA-256 `57d39a5a82476c9bbc07f5d12056c6dc512367b690f3c0b246083aa058d5b5fd`
+SHA-256 `011fca8c7bead7f1dd018e931f8fe4a5f8d6c1c3f9031b729752eb83165d0ede`
 
 ## clockwork-garden
 
-A tighter look back is followed by a second cut to the iron gate. A three-note glass phrase slips into the ratchet. After the first bolt a second set of footfalls approaches across the stereo field, even as the traveler stops. The music shortens into bowed triplets for the run.
+An iron gate shuts, a traveler glances back, and the mechanism winds to a stop. A live owl whips around in two moves, the second cut filling the frame with its eyes. The gate catches and the traveler flees. A synthesized hoot hides in the glass motif before the ratchet becomes a sharp bird call and wing rush, with low brass and a final bolt.
 
 - [tugay aydın](https://www.pexels.com/video/back-view-of-a-woman-walking-on-garden-6132158/)
 - [Olena Ilinska](https://www.pexels.com/video/close-up-on-working-gears-9966041/)
 - [Mohsin Khan](https://www.pexels.com/video/footage-of-detailed-gate-6184893/)
+- [Jari Lobo](https://www.pexels.com/video/closeup-of-an-owl-turning-its-head-360-19081244/)
 
-SHA-256 `95779f8ee3a45e8bd730c3e38fb748d344a2b5dfdcb27c480874fec269f7f734`
+SHA-256 `c0d6fd379733a93dd075b0b33eb9be5ff6221abe4a8078ea565825794d9628f8`
 
 ## weightless-parcel
 
-Keep the full doorway exchange and its five live-action shots. Two short and one delayed heavy blows against the front door become a three-note piano figure under the signature. The bass disappears as the parcel changes hands. The rhythm answers from the hollow cardboard in a much smaller acoustic. Hinge, pen spring, amplified pen strokes and tape rustle are newly scored.
+The delivery is interrupted twice by a wall of cartons. A stack explodes towards the lens under the signature and the cut returns to the effortless lift. Two perspectives of real falling boxes, tightly cropped. The knocks develop into a pencil rhythm, low brass and a cascade of resonant card impacts across the stereo field. The heavy low end vanishes on the hand-off.
 
 - [Kampus Production](https://www.pexels.com/video/man-receiving-a-package-6682259/)
+- [SHVETS production](https://www.pexels.com/video/a-man-pushing-a-wall-of-boxes-7205585/)
+- [SHVETS production](https://www.pexels.com/video/man-walking-through-boxes-7205541/)
 
-SHA-256 `da1874ce885eb0692406b976fd75dbc61002b7370320587a57f4e80d42e53414`
+SHA-256 `bb54f75c63f8122537f7e57d4fc499de470044f80b054f194fb7fce3e7eac3b2`
 
 ## silent-applause
 
-An unresolved upright-piano phrase cuts off. One close palm strike opens a four-beat ovation repeated three times, with 65 individually synthesized hand timbres, changing perspective across the room and a controlled feedback swell. The cuts return to the microphone and the empty rows before a breath reaches the meter after the applause has stopped.
+A microphone, empty seats and a jumping input meter are interrupted by a cold glimpse of real applause. Three four-pulse phrases keep their exact count. The microphone goes quiet before a huge hand lunges out of amber fog and the meter surges. Original upright piano, 65 synthesized hand timbres, a rising feedback tone, stereo brass, an air blast and metallic grit carry the reversal.
 
 - [Big Bag Films](https://www.pexels.com/video/a-close-up-shot-of-a-microphone-8513955/)
 - [Tima Miroshnichenko](https://www.pexels.com/video/an-empty-movie-theater-7988175/)
 - [utopia 36](https://www.pexels.com/video/vu-meter-on-audio-equipment-12336224/)
 - [Tima Miroshnichenko](https://www.pexels.com/video/empty-red-chair-in-the-cinema-7988176/)
+- [Big Bag Films](https://www.pexels.com/video/a-person-clapping-her-hand-8513575/)
+- [Life Of Pix](https://www.pexels.com/video/hands-in-fog-852072/)
 
-SHA-256 `9c7dba8fc114b9f84b4c9635bbe4357bb089d2302e5a457f9b0e8b19cb46f8bd`
+SHA-256 `d80414377af3611641472941eac93267ae15ffcbd6a9eefdfffe602a48886ef0`

@@ -29,7 +29,7 @@ async function check(browser,platform,language,deep){
    await video.evaluate(v=>v.play());
    await page.waitForFunction(()=>document.querySelector('video.vq-film-video').currentTime>0&&VQGameAudio.status().ducked,null,{timeout:10000});
    assert.ok(movies.includes('/vq-film-'+name+'.mp4'));
-   assert.deepEqual(await video.evaluate(v=>[v.videoWidth,v.videoHeight,Math.round(v.duration),v.textTracks[0]?.language,v.textTracks[0]?.cues?.length]),[1280,720,16,language,name==='echo'?8:5]);
+   assert.deepEqual(await video.evaluate(v=>[v.videoWidth,v.videoHeight,Math.round(v.duration),v.textTracks[0]?.language,v.textTracks[0]?.cues?.length]),[1280,720,16,language,name==='echo'?9:10]);
    assert.equal(await film.locator('.vq-film-reveal').count(),0);
    await video.evaluate(v=>v.pause());
    await page.waitForFunction(()=>!VQGameAudio.status().ducked);
