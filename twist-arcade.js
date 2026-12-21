@@ -186,9 +186,9 @@ function lobby(){
  }
  shell.classList.toggle('tw-premium',pro);
  const head=el('div','tw-head tw-lobby-hero'),copy=el('div','tw-heading-copy'),artwork=el('div','tw-lobby-art');
- artwork.setAttribute('aria-hidden','true');
+ artwork.setAttribute('role','img');artwork.setAttribute('aria-label',foxName());
  copy.append(el('h1','',title()),el('p','tw-summary',pro?more():freeNote()));
- artwork.append(foxArt('rotate','tw-lobby-fox'));head.append(copy,artwork);shell.append(head,trailer(),tabs);
+ head.append(copy,artwork);shell.append(head,trailer(),tabs);
  const labels=names(),details=descriptions(),sections=groups();
  for(let g=0;g<2;g++){
   const section=el('section','tw-group'),heading=el('h2','tw-group-title',sections[g]),list=el('div','tw-list');
