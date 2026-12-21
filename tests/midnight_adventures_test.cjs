@@ -44,3 +44,5 @@ for(const [category,items] of Object.entries(A.files)){
 }
 assert.equal(prompts.size,900);assert.equal(ids.size,10);assert.equal(starts.size,100);
 console.log("PASS 10 original complete story files × 10 languages × 10 stages; unique dilemmas, mechanics and final theories.");
+
+require('./midnight_evidence_test.cjs');

@@ -1,6 +1,6 @@
 {
   "locale": "ko",
-  "source_sha256": "3fe4d3716041c669a46cf517e985ebda5b6ea1ff29f4db63a60c4c152b32ea62",
+  "source_sha256": "86fea994688d13e50177116be0fd668bdfe4e2205f39c2d2d443a0ab6526d3ed",
   "namespaces": {
     "entry": {
       "checking": "로그인 상태를 확인하는 중이에요…",

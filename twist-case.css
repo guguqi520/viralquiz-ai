@@ -25,3 +25,23 @@
 @keyframes tc-wander{from{transform:translate(-9px,-4px)}to{transform:translate(12px,3px)}}
 }
 @media(prefers-reduced-motion:reduce){.tc-cell{transition:none}}
+
+/* Reveal physical evidence with its clue, irrespective of opening order. */
+.tc-stage:not(.tc-clue-1) :is(.tc-id,.tc-label),
+.tc-stage:not(.tc-clue-2) .tc-pump,
+.tc-stage:not(.tc-clue-3) .tc-dropper{visibility:hidden}
+.tc-bubble-1{cy:72px}
+.tc-bubble-2{cy:92px}
+@media(prefers-reduced-motion:no-preference){
+ .tc-fast,.tc-slow{transform-origin:180px 70px;animation:tc-clockwise 5s linear infinite}
+ .tc-slow{animation-duration:60s}
+ .tc-tail{animation:tc-rewind 3s linear infinite}
+ .tc-bubble{cy:52px;animation:tc-sinking 2.4s linear infinite}
+ .tc-bubble-1{animation-delay:-.8s}
+ .tc-bubble-2{animation-delay:-1.6s}
+ .tc-drop{animation:tc-rising 1.4s ease-out infinite}
+ @keyframes tc-clockwise{to{transform:rotate(360deg)}}
+ @keyframes tc-rewind{0%{transform:translateX(10px);opacity:0}12%,88%{opacity:1}100%{transform:translateX(-24px);opacity:0}}
+ @keyframes tc-sinking{0%{transform:translateY(0);opacity:0}15%,88%{opacity:1}100%{transform:translateY(50px);opacity:0}}
+ @keyframes tc-rising{0%{transform:translateY(1px);opacity:0}18%,85%{opacity:1}100%{transform:translateY(-15px);opacity:0}}
+}

@@ -441,8 +441,8 @@
         "x37": "Find the differently coloured dot.",
         "x38": "The purple dot is different from the blue dots.",
         "x39": "Which arrow is tilted differently?",
-        "x40": "The top-left arrow differs from the top-right arrows.",
-        "x41": "One face has different eyes. Tap it.",
+        "x40": "One arrow points up and left. All the others point up and right.",
+        "x41": "Tap the smiley that is upside down.",
         "x42": "One smiley is upside down.",
         "x43": "Find the shape without a filled centre.",
         "x44": "One circle is hollow rather than filled.",
@@ -509,7 +509,7 @@
         "x38": "紫色圆点与其他蓝色圆点不同。",
         "x39": "哪个箭头倾斜方向不同？",
         "x40": "只有一个箭头指向左上方，其余都指向右上方。",
-        "x41": "有一张脸的眼睛不一样，点出来。",
+        "x41": "点出唯一倒着的笑脸。",
         "x42": "只有一个笑脸是倒过来的。",
         "x43": "找出中心没有填满的形状。",
         "x44": "只有中间一个圆是空心的，其他都是实心。",
@@ -2912,5 +2912,5 @@
       }
     }
   },
-  "source_sha256": "3fe4d3716041c669a46cf517e985ebda5b6ea1ff29f4db63a60c4c152b32ea62"
+  "source_sha256": "86fea994688d13e50177116be0fd668bdfe4e2205f39c2d2d443a0ab6526d3ed"
 }

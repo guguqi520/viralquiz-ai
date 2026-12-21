@@ -50,6 +50,9 @@ async function exercise(browser,platform,lang){
        const a=source.getBBox(),b=value.getBBox();
        check(a.x>64&&a.x+a.width<b.x&&b.x+b.width<315,'clock labels fit '+n);
       });
+      const hour=svg.querySelector('line[y2="-22"]');
+      const angle=Number(hour?.parentElement.getAttribute('transform').match(/rotate[(]([0-9.]+)/)?.[1]);
+      check(angle%360===275,'museum clock hour hand at 21:10');
       const minute=svg.querySelector('line[y2="-33"]');
       check(minute?.parentElement.getAttribute('transform').includes('rotate(60)'),'museum clock minute hand');
      }
@@ -77,6 +80,7 @@ async function exercise(browser,platform,lang){
     }
     await tick();
     check(!!q('.mn-truth'),'answer feedback');
+    if(story.id==='moonstone'&&i===0)check(q('.mn-truth').textContent.includes('21:14 − 21:10 = 4'),'show offset after grading');
     if(i<9){
      check(!q('.mn-upgrade')&&!q('.mn-ending'),'no recommendation before last');
      q('.mn-truth .mn-start').click();await tick();

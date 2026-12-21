@@ -1727,5 +1727,442 @@
       "Relative to the first box, the other two weigh 2 kg and 6 kg more. Remove those extra 8 kg. The remaining 15 kg is three times the first weight, so the first box weighs 5 kg.",
       "以第一箱为基准，第二箱多 2 千克，第三箱多 2 + 4 = 6 千克。从总重中减去多出的 8 千克，剩下的 15 千克就是第一箱的 3 倍。第一箱重 5 千克。"
     ]
+  },
+  {
+    "explanation": [
+      "The substitutions give triangle, square, circle. Reading that row from right to left gives circle, square, triangle.",
+      "逐个替换后得到三角、方、圆。把这一排从右向左读，得到圆、方、三角。"
+    ],
+    "id": "fq-auto-0881c9d0c1bca7602376f0f949ec21c5",
+    "question": [
+      "A machine does two steps to a row of shapes: first replace circle with triangle, triangle with square, and square with circle; then reverse the whole row. What comes out of circle triangle square?",
+      "一台机器对一排图形做两步：先把圆换成三角，三角换成方，方换成圆；再把整排倒过来。输入 圆三角方，输出是什么？",
+      [
+        "circle square triangle|圆 方 三角",
+        "triangle square circle|三角 方 圆",
+        "square triangle circle|方 三角 圆",
+        "triangle circle square|三角 圆 方"
+      ],
+      0
+    ],
+    "source_sha256": "01991da7656b763a9ae299e653a3e152b187519beb8ac34b2474dca0664a8bef"
+  },
+  {
+    "explanation": [
+      "Each step moves the first symbol to the end. Moving ■ from the front of ■ ▲ ● to its end gives ▲ ● ■.",
+      "每一步把首个符号移到末尾。把 ■ ▲ ● 开头的 ■ 移到最后，得到 ▲ ● ■。"
+    ],
+    "id": "fq-auto-6a7e21ba9ca40a2f51acfccc53f3a50f",
+    "question": [
+      "Look at the visible cycle: ▲ ● ■, then ● ■ ▲, then ■ ▲ ●. What comes next?",
+      "看这个可见循环：▲ ● ■，然后是 ● ■ ▲，再是 ■ ▲ ●。下一项是什么？",
+      [
+        "● ▲ ■|● ▲ ■",
+        "■ ● ▲|■ ● ▲",
+        "▲ ● ■|▲ ● ■",
+        "▲ ■ ●|▲ ■ ●"
+      ],
+      2
+    ],
+    "source_sha256": "08aae50567d15162ecf6d156adce1992c1f38e9b90dcab6b4a7b65da5c3962b9"
+  },
+  {
+    "explanation": [
+      "The two outer circles become triangles and the middle triangle becomes a circle. The order stays fixed, giving △ → ○ → △.",
+      "两端的圆变成三角形，中间的三角形变成圆。位置不变，结果是 △ → ○ → △。"
+    ],
+    "id": "fq-auto-f05bc939312bf0fda3e59fed83b2c7a7",
+    "question": [
+      "Start with this visible chain: ○ → △ → ○. Rule: swap every ○ with △ and every △ with ○, keeping the order. Which option is the result?",
+      "从这个可见符号链开始：○ → △ → ○。规则：把每个 ○ 和 △ 互换，顺序保持不变。哪个选项是结果？",
+      [
+        "○ → △ → ○|○ → △ → ○",
+        "△ → ○ → △|△ → ○ → △",
+        "○ → ○ → △|○ → ○ → △",
+        "△ → △ → ○|△ → △ → ○"
+      ],
+      1
+    ],
+    "source_sha256": "031f4eaf1e895df1bad9d6bcb8c8fc448f60a6efa1f606204341250e8295b8a1"
+  },
+  {
+    "explanation": [
+      "Remove the second letter l from planet to get panet. Reading panet backwards gives tenap.",
+      "去掉 planet 的第二个字母 l，剩下 panet。倒过来读就是 tenap。"
+    ],
+    "id": "fq-auto-fb06fc72e7e60a827d2d23c0f0446f53",
+    "question": [
+      "Rule: delete the second letter, then reverse the remaining letters. What does 'planet' become?",
+      "规则：先删去第二个字母，再把剩下的字母倒序。'planet' 变成什么？",
+      [
+        "tenap|tenap",
+        "teanp|teanp",
+        "tneap|tneap",
+        "tenpa|tenpa"
+      ],
+      0
+    ],
+    "source_sha256": "6fd89a19de83bc9d8be6d9eadfb8cfe62afedd9f6cbffd086bd6a4255b0cf55e"
+  },
+  {
+    "explanation": [
+      "Each pour removes 50/200 = 1/4 of the salt. After the first pour, 12 × 3/4 = 9 g remain. Refilling restores the volume to 200 mL. The second pour removes 9/4 = 2.25 g, leaving 6.75 g. Pure water adds no salt.",
+      "每次混匀后都从 200 mL 中倒出 50 mL，带走四分之一的盐。第一次还剩 12 × 3/4 = 9 g。补水至 200 mL 再混匀，第二次倒出 9/4 = 2.25 g 盐，剩下 6.75 g。补入的纯水不含盐。"
+    ],
+    "id": "fq-auto-03dc69c81170f30610dc522da23c781e",
+    "question": [
+      "A beaker holds 200 mL of salt solution with 12 g of salt. Assume volumes add exactly and the salt is evenly mixed each time. If 50 mL is poured out and replaced with pure water twice, how much salt remains?",
+      "一个烧杯里有 200 mL 盐水，含盐 12 g。假设体积可以直接相加，且每次混合都均匀。若先倒出 50 mL 再补入等量清水，然后重复一次，最后还剩多少盐？",
+      [
+        "6 g|6 g",
+        "6.5 g|6.5 g",
+        "6.75 g|6.75 g",
+        "7 g|7 g"
+      ],
+      2
+    ],
+    "source_sha256": "50ad4b099fc4774294d977bbdfa1c77a6268032ca640b3080427ab4290022637"
+  },
+  {
+    "explanation": [
+      "Let n be the notebook price and p the pen price. We have 3n + 2p = 18 and 2n + 5p = 23. Multiply the first equation by 5 and the second by 2. Subtract to get 11n = 44. So n = 4 and p = 3. Together they cost 7 credits.",
+      "设笔记本和钢笔的单价分别是 n 和 p。由 3n + 2p = 18 和 2n + 5p = 23，第一式乘 5、第二式乘 2 后相减，得 11n = 44。于是 n = 4，p = 3，合计 7 点数。"
+    ],
+    "id": "fq-auto-0886d7334ab27e7ef8c70f1109e8e78c",
+    "question": [
+      "Three notebooks and two pens cost 18 credits. Two notebooks and five pens cost 23 credits. How much do one notebook and one pen cost?",
+      "3 本笔记本和 2 支钢笔共 18 点数。2 本笔记本和 5 支钢笔共 23 点数。1 本笔记本和 1 支钢笔共多少点数？",
+      [
+        "5|5",
+        "6|6",
+        "8|8",
+        "7|7"
+      ],
+      3
+    ],
+    "source_sha256": "4c535ec368fea2500aef574ff673e39b3747a92253601ba969ad2c3a035b7f91"
+  },
+  {
+    "explanation": [
+      "Puck is outside the filtered tank, so Nori occupies it. That rules out Nori as the betta. Puck is the only other fish.",
+      "Puck 不在过滤缸，过滤缸里就是 Nori。过滤缸里那条鱼不是斗鱼，所以斗鱼只能是 Puck。"
+    ],
+    "id": "fq-auto-24a314a1a9b166b9b36bf3060f584159",
+    "question": [
+      "Nori and Puck live in separate tanks. Exactly one tank has a filter, and exactly one fish is a betta. The fish in the filtered tank is not the betta. Puck lives in the tank without a filter. Which fish is the betta?",
+      "Nori 和 Puck 各住一个缸。只有一个缸装了过滤器，只有一条鱼是斗鱼。装过滤器的缸里那条鱼不是斗鱼。Puck 住在没有过滤器的缸里。哪条鱼是斗鱼？",
+      [
+        "Nori|Nori",
+        "Puck|Puck",
+        "Both fish|两条鱼都是",
+        "Cannot be determined|无法确定"
+      ],
+      1
+    ],
+    "source_sha256": "343c5910712a9333eb12ef20287d2a70e38f3e223c616bbbbdf38a11370c3b22"
+  },
+  {
+    "explanation": [
+      "At equilibrium each toy displaces its own mass of water. A displaces 30 mL and B displaces 36 mL. Of their 40 mL volumes, 10 mL of A and 4 mL of B are above water.",
+      "漂浮平衡时，每个玩具排开的水与它自身质量相等。A 排开 30 mL，B 排开 36 mL。两者总体积各为 40 mL，A 露出 10 mL，B 露出 4 mL。"
+    ],
+    "id": "fq-auto-35cce456f5fa7c721a2e0783d195414a",
+    "question": [
+      "Two sealed toy fish each have a volume of 40 mL. A has mass 30 g and B has mass 36 g. They settle in fresh water of density 1 g/mL without touching anything. Which statement is true?",
+      "两条密封玩具鱼的体积各为 40 mL。A 的质量是 30 g，B 是 36 g。两条鱼在密度为 1 g/mL 的淡水中达到平衡，互不接触，也不接触容器。哪项正确？",
+      [
+        "Both float with more of A above water|两条都漂浮，A 露出水面的体积更大",
+        "Only A floats|只有 A 漂浮",
+        "Only B floats|只有 B 漂浮",
+        "Neither floats|两条都不漂浮"
+      ],
+      0
+    ],
+    "source_sha256": "496308d5743a5c8bace06e120e261226a8b470f9f107abfe09edc9c88403f61e"
+  },
+  {
+    "explanation": [
+      "Replace each symbol just once. ● becomes ▲, ◆ stays ◆, ▲ becomes ■ and ■ becomes ●. The result is ▲◆■●.",
+      "每个符号只替换一次。● 变成 ▲，◆ 保持不变，▲ 变成 ■，■ 变成 ●。结果是 ▲◆■●。"
+    ],
+    "id": "fq-auto-4f2d6c8146fc310490747459c0d3f20e",
+    "question": [
+      "Rule: in a row, ● becomes ▲, ▲ becomes ■, ■ becomes ●, and ◆ stays ◆. Apply it to ●◆▲■. Which row is correct?",
+      "规则：在一行中，● 变成 ▲，▲ 变成 ■，■ 变成 ●，◆ 保持 ◆。把这个规则用在 ●◆▲■ 上。哪一行正确？",
+      [
+        "●◆●■|●◆●■",
+        "▲◆■●|▲◆■●",
+        "▲◆●■|▲◆●■",
+        "■◆▲●|■◆▲●"
+      ],
+      1
+    ],
+    "source_sha256": "dec0637ff48a69247ea025a800b2a4020552b3a09a46b90e7ac3c99b93f47aae"
+  },
+  {
+    "explanation": [
+      "In this model a loss of mass identifies the salt tank, and a gain identifies the fresh tank. A lost mass and B gained it.",
+      "按照模拟规则，质量减少对应盐水缸，质量增加对应淡水缸。A 变轻，B 变重，因此 A 在盐水缸，B 在淡水缸。"
+    ],
+    "id": "fq-auto-52e2de9621837a5543ac0e7145b0bd14",
+    "question": [
+      "In a virtual aquarium, model fish lose mass in salt water and gain mass in fresh water. Each tank contains one of these two liquids. A started at 42 g and ended at 39 g. B went from 38 g to 40 g. Where were the fish?",
+      "在虚拟水族馆中，模型鱼在盐水中会变轻，在淡水中会变重。每个缸只装这两种液体中的一种。A 从 42 g 变成 39 g，B 从 38 g 变成 40 g。它们分别在哪种水里？",
+      [
+        "A was in fresh water and B was in salt water|A在淡水里，B在盐水里",
+        "A was in salt water and B was in fresh water|A在盐水里，B在淡水里",
+        "Both were in salt water|两条都在盐水里",
+        "Both were in fresh water|两条都在淡水里"
+      ],
+      1
+    ],
+    "source_sha256": "7272593594f0083acd46f2b7ecf53a2075b02ea4299dae2a33362c30b1a7e2ca"
+  },
+  {
+    "explanation": [
+      "The multiples of 3 from 20 through 35 are 21, 24, 27, 30 and 33. Adding 5 gives 26, 29, 32, 35 and 38. Only 32 is divisible by 4, so the original number is 27.",
+      "20 至 35 之间的 3 的倍数有 21、24、27、30、33。分别加 5 得 26、29、32、35、38。只有 32 能被 4 整除，所以原数是 27。"
+    ],
+    "id": "fq-auto-68820074e4bad6b6a61a76ce22fcfc32",
+    "question": [
+      "An integer from 20 through 35 is divisible by 3. Adding 5 gives a multiple of 4. What is the integer?",
+      "一个 20 至 35 之间的整数能被 3 整除，加 5 后能被 4 整除。这个数是多少？",
+      [
+        "21|21",
+        "24|24",
+        "27|27",
+        "30|30"
+      ],
+      2
+    ],
+    "source_sha256": "5fee50c5894e2792f9242cf7524636f34a91f1da6df00e9ef9635e14c6b4bfc3"
+  },
+  {
+    "explanation": [
+      "The vault clock is slow, so add 4 minutes to 08:10 to get 08:14. The bell rings at 08:21. A camera clock 3 minutes fast then reads 08:24, confirming the timeline.",
+      "金库钟慢 4 分钟，08:10 加上 4 分钟得到 08:14。7 分钟后铃响，实际时间为 08:21。监控快 3 分钟，正好显示 08:24，两条记录相符。"
+    ],
+    "id": "fq-auto-730b46598aef14e5180611222066cf3d",
+    "question": [
+      "The vault clock is 4 minutes slow. A guard notes its reading of 08:10. Seven minutes later, the bell rings. A camera clock that is 3 minutes fast records the bell at 08:24. What was the actual time when the guard took the first reading?",
+      "金库钟慢 4 分钟。守卫记下钟面上的 08:10。7 分钟后铃响，快 3 分钟的监控记录为 08:24。守卫第一次读钟时，实际时间是多少？",
+      [
+        "8:09|8:09",
+        "8:10|8:10",
+        "8:13|8:13",
+        "8:14|8:14"
+      ],
+      3
+    ],
+    "source_sha256": "f7be2b55ba93f08ed4505c8b98089c9a6b9d7a8e975aed4051780bbb78b65af1"
+  },
+  {
+    "explanation": [
+      "The first removal takes 3 × 8/12 = 2 L of coffee. Adding milk leaves 6 L coffee in 12 L. The next removal takes 3 × 6/12 = 1.5 L of coffee. The final addition brings the amount to 6 − 1.5 + 3 = 7.5 L.",
+      "第一次取走 3 × 8/12 = 2 L 咖啡。补入牛奶后，12 L 混合液中有 6 L 咖啡。第二次取走 3 × 6/12 = 1.5 L 咖啡。最后补入咖啡，共有 6 − 1.5 + 3 = 7.5 L。"
+    ],
+    "id": "fq-auto-77ec2fe9f72cc9612503274f87b5105b",
+    "question": [
+      "A jug starts with 8 L of coffee and 4 L of milk. Stir thoroughly before each pour. Remove 3 L and replace it with 3 L of milk. Then remove 3 L and replace it with 3 L of coffee. Assuming volumes add, how much coffee remains?",
+      "壶里有 8 L 咖啡和 4 L 牛奶，每次倒出前都搅拌均匀。取出 3 L 混合液并补入 3 L 牛奶，再取出 3 L 混合液并补入 3 L 咖啡。假设体积直接相加，最后壶里有多少咖啡？",
+      [
+        "6 L|6 L",
+        "7.5 L|7.5 L",
+        "8 L|8 L",
+        "9 L|9 L"
+      ],
+      1
+    ],
+    "source_sha256": "a37355a035db56304291b68a47ccaf074c22e43fe31ad19251bed159ffbe9f4d"
+  },
+  {
+    "explanation": [
+      "The scale supports everything in its tank. The toys add 200 g and 250 g to equal starting readings. B therefore reads 50 g more.",
+      "秤承受水箱及其全部内容物的重量。起初两个读数相同，放入玩具后分别增加 200 g 和 250 g，所以 B 箱的读数高 50 g。"
+    ],
+    "id": "fq-auto-7eeb967c518cb12bf70493e01dde5476",
+    "question": [
+      "Two water tanks on scales start at equal readings. Equal-volume toy fish A (200 g) and B (250 g) are placed in separate tanks and settle on the bottoms, fully underwater. No water spills and there are no external supports. Which scale reads more?",
+      "两个水箱分别放在秤上，起初读数相同。把体积相同的玩具鱼 A（200 g）和 B（250 g）分别放入两箱，完全浸没并静止在箱底。水不溢出，玩具无外部支撑。哪台秤的读数更大？",
+      [
+        "Fish A's tank reads more|Fish A 的水箱读数更大",
+        "Fish B's tank reads more|Fish B 的水箱读数更大",
+        "Both read the same|两只水箱读数相同",
+        "Neither scale changes|两只秤都不变"
+      ],
+      1
+    ],
+    "source_sha256": "64371f983951d01e9638913209d91d3b3c02a8b89f1c5dfb2d52b80353556db5"
+  },
+  {
+    "explanation": [
+      "A quarter-turn clockwise takes ▲ to ▶. The same turn takes ▶ to ▼.",
+      "顺时针转四分之一圈，▲ 变成 ▶。再转相同角度，▶ 变成 ▼。"
+    ],
+    "id": "fq-auto-8f36abab2147577eb9b4c6256a6fe5e6",
+    "question": [
+      "Rule: every arrow turns 90 degrees clockwise each step. What symbol comes next? ▲ ▶ ?",
+      "规则：每个箭头都按顺时针旋转90度。下一个符号是什么？▲ ▶ ？",
+      [
+        "▶|▶",
+        "▼|▼",
+        "◀|◀",
+        "▲|▲"
+      ],
+      1
+    ],
+    "source_sha256": "33358dfd2b337327caf9090bfb531c7c92b7379cca9d2862ab34060fb2a59bf0"
+  },
+  {
+    "explanation": [
+      "The three runs of black dots have lengths 3, 2 and 3. They contain 2, 1 and 2 adjacent pairs respectively. That gives 5 pairs.",
+      "三段连续黑点的长度是 3、2、3，分别产生 2、1、2 对相邻黑点，合计 5 对。"
+    ],
+    "id": "fq-auto-9370de31a9eb759fb5ce28724895c218",
+    "question": [
+      "Count the overlapping adjacent black-dot pairs in this row: ●●●○●●○●●●. A pair is any two touching ●●, and overlaps count separately. How many pairs are there?",
+      "数一数这一行里的重叠相邻黑点对：●●●○●●○●●●。相邻的 ●● 都算一对，而且可以重叠。共有多少对？",
+      [
+        "5|5",
+        "4|4",
+        "6|6",
+        "7|7"
+      ],
+      0
+    ],
+    "source_sha256": "fa7a0a6dbecc91b85877687b5b2080d06b4ec7d0e5262dad44a3d0c740a15031"
+  },
+  {
+    "explanation": [
+      "Move the leading ▲ to the end. The other three symbols stay in order, giving ■●◆▲.",
+      "把开头的 ▲ 移到末尾。其余三个符号的顺序不变，得到 ■●◆▲。"
+    ],
+    "id": "fq-auto-bc7850b19d3d9a8449686cce1de3abc5",
+    "question": [
+      "A printer shifts a row left by one place: the first symbol moves to the end. The row ▲■●◆ is copied. Which printed row matches the rule?",
+      "打印机把一行内容左移一格：第一个符号移到最后。原行是 ▲■●◆。哪一行符合这个规则？",
+      [
+        "■●◆▲|■●◆▲",
+        "■●▲▲|■●▲▲",
+        "●■◆▲|●■◆▲",
+        "▲■●◆|▲■●◆"
+      ],
+      0
+    ],
+    "source_sha256": "46e6590d5aa59872472fb65f3acdc5b9952ea71c142dce0efd7beb9caf8ec57a"
+  },
+  {
+    "explanation": [
+      "A has 100 × 20/100 = 20 g of salt. B has 400 × 5/100 = 20 g. That is 40 g in 500 mL, or 8 g per 100 mL.",
+      "A 有 100 × 20/100 = 20 g 盐，B 有 400 × 5/100 = 20 g 盐。混合后 500 mL 中有 40 g 盐，每 100 mL 含 8 g 盐。"
+    ],
+    "id": "fq-auto-d533bbd73923d6a3227d066dc8769c16",
+    "question": [
+      "Salt concentration is measured in grams per 100 mL of solution. Mix 100 mL of a 20% solution with 400 mL of a 5% solution. Volumes add exactly and no salt is lost. What is the final concentration?",
+      "本题用每 100 mL 溶液中盐的克数表示百分浓度。将 100 mL 浓度为 20% 的盐水与 400 mL 浓度为 5% 的盐水混合，体积直接相加，盐不损失。混合后的浓度是多少？",
+      [
+        "5%|5%",
+        "6%|6%",
+        "7%|7%",
+        "8%|8%"
+      ],
+      3
+    ],
+    "source_sha256": "7956f1a7dc78e6805d22b926381a683b31ca86e6754159248c61562a245455df"
+  },
+  {
+    "explanation": [
+      "Advance ▲ to ■, ● to ▲ and ■ to ●. The result is ■ ▲ ●.",
+      "▲ 变成 ■，● 变成 ▲，■ 变成 ●。结果是 ■ ▲ ●。"
+    ],
+    "id": "fq-auto-d848c96799a91e4a865e063283d9ac45",
+    "question": [
+      "Rule: replace each symbol by the next one in the cycle ●→▲→■→●. Apply it to this row: ▲ ● ■. Which choice is the result?",
+      "规则：把每个符号都替换成循环 ●→▲→■→● 中的下一个符号。把它作用到这一行：▲ ● ■。哪一项是结果？",
+      [
+        "▲ ■ ●|▲ ■ ●",
+        "● ▲ ■|● ▲ ■",
+        "■ ▲ ●|■ ▲ ●",
+        "■ ● ▲|■ ● ▲"
+      ],
+      2
+    ],
+    "source_sha256": "661c860589d06790c6d8e984692d4219492801f7903edb52e9358f0b874efd5b"
+  },
+  {
+    "explanation": [
+      "The volume becomes 4 L. The same 12 g of salt in 4 L gives 12 ÷ 4 = 3 g/L.",
+      "补水后总体积为 4 L，盐仍有 12 g。浓度为 12 ÷ 4 = 3 g/L。"
+    ],
+    "id": "fq-auto-e9048c8f0f06b2c026bdb1d3872913cc",
+    "question": [
+      "A salt solution has 12 g of salt in 3 L. Assume no salt is lost or created when 1 L of pure water is added. What is the new concentration?",
+      "一种盐水里有 12 g 盐，体积是 3 L。假设加入 1 L 纯水时盐不流失也不生成。新的浓度是多少？",
+      [
+        "2 g/L|2 g/L",
+        "4 g/L|4 g/L",
+        "3 g/L|3 g/L",
+        "6 g/L|6 g/L"
+      ],
+      2
+    ],
+    "source_sha256": "3269e41a3fbff0fd0dcb0c80aecb0e7cdfa778b993d40f0960cbe058b46a6bc6"
+  },
+  {
+    "explanation": [
+      "A is fast. Subtract 6 minutes from 09:15 to get 09:09. B is slow. Its reading is 4 minutes earlier, at 09:05.",
+      "A 钟快 6 分钟，09:15 减去 6 分钟，实际时间为 09:09。B 钟慢 4 分钟，所以显示 09:05。"
+    ],
+    "id": "fq-auto-e9259e69fe552feb8d9ac96fe086a8fa",
+    "question": [
+      "At the vault bell moment, Clock A shows 09:15. Clock A runs 6 minutes fast. Clock B runs 4 minutes slow. What does Clock B show at that same moment?",
+      "在保险库铃响的那一刻，A钟显示09:15。A钟快6分钟，B钟慢4分钟。请问同一时刻B钟显示多少？",
+      [
+        "09:04|09:04",
+        "09:05|09:05",
+        "09:09|09:09",
+        "09:11|09:11"
+      ],
+      1
+    ],
+    "source_sha256": "6cd9511778b8645810cd83ea12178013c2e86d220d4bd1d69c6200939507bdd5"
+  },
+  {
+    "explanation": [
+      "Turning clockwise gives up, right, down, left. Replace the final ▶ with ◀ to get ▲ ▶ ▼ ◀.",
+      "顺时针依次是上、右、下、左。把最后一个 ▶ 改成 ◀，得到 ▲ ▶ ▼ ◀。"
+    ],
+    "id": "fq-auto-e9c284f630a2a90a4e8491b19798fd86",
+    "question": [
+      "The path begins ▲. Each next arrow turns right 90 degrees. The printed row is ▲ ▶ ▼ ▶. Which corrected row matches the rule?",
+      "路径从 ▲ 开始。每个下一个箭头都向右转 90 度。印出的顺序是 ▲ ▶ ▼ ▶。哪一行改正后符合规则？",
+      [
+        "▲ ▶ ▼ ◀|▲ ▶ ▼ ◀",
+        "▲ ▶ ◀ ▼|▲ ▶ ◀ ▼",
+        "▲ ▼ ▶ ◀|▲ ▼ ▶ ◀",
+        "◀ ▶ ▼ ▲|◀ ▶ ▼ ▲"
+      ],
+      0
+    ],
+    "source_sha256": "1ebaf7f7334d978e8ba38994f84d90bcc0bdae2bf27bed920e33e0ae73db543c"
+  },
+  {
+    "explanation": [
+      "There are 20 g of salt in the first beaker and 12 g in the second. Together that is 32 g in 500 mL, or 6.4 g per 100 mL.",
+      "第一杯含盐 20 g，第二杯含盐 12 g。混合后 500 mL 中含盐 32 g，每 100 mL 含 6.4 g 盐。"
+    ],
+    "id": "fq-auto-fd8f9792837c05ad132f0355f6b228d8",
+    "question": [
+      "Here 1% means 1 g of salt per 100 mL of solution. Mix 200 mL of 10% salt solution and 300 mL of 4% salt solution. The volumes add exactly and no salt is lost. What is the final concentration?",
+      "本题中 1% 表示每 100 mL 溶液中含 1 g 盐。把 200 mL 浓度为 10% 的盐水与 300 mL 浓度为 4% 的盐水混合。体积直接相加，盐不损失。混合后的浓度是多少？",
+      [
+        "6%|6%",
+        "6.4%|6.4%",
+        "7%|7%",
+        "8%|8%"
+      ],
+      1
+    ],
+    "source_sha256": "6acfb9f8b3b6441d51161c07d8e2af87a7c6c8290f6bcb690548142022de4114"
   }
 ]

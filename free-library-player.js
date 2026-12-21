@@ -293,7 +293,9 @@ async function deal(version=loadId){
 function startQuestion(){
  answered=false;selected=-1;
  const q=round[n].question;
- options=shuffle(q[2].map((_,i)=>i));
+ // This reviewed explanation names options 1, 2 and 4 in their original order.
+ const order=q[2].map((_,i)=>i);
+ options=round[n].source_id==="free-ai-packet-boundaries-v1"?order:shuffle(order);
  startClock();draw();
  byId("quiz").scrollIntoView?.({block:"start",behavior:"auto"});
  byId("question").focus?.({preventScroll:true});

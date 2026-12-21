@@ -1,6 +1,6 @@
 {
   "locale": "id",
-  "source_sha256": "3fe4d3716041c669a46cf517e985ebda5b6ea1ff29f4db63a60c4c152b32ea62",
+  "source_sha256": "86fea994688d13e50177116be0fd668bdfe4e2205f39c2d2d443a0ab6526d3ed",
   "namespaces": {
     "entry": {
       "checking": "Memeriksa status masuk…",
@@ -241,7 +241,7 @@
       "x38": "Titik ungu berbeda dari titik-titik biru.",
       "x39": "Panah mana yang memiliki kemiringan berbeda?",
       "x40": "Panah yang mengarah ke kiri atas berbeda dari panah-panah ke kanan atas.",
-      "x41": "Satu wajah memiliki mata berbeda. Ketuk wajah itu.",
+      "x41": "Ketuk wajah tersenyum yang terbalik.",
       "x42": "Satu wajah tersenyum terbalik.",
       "x43": "Temukan bentuk dengan bagian tengah kosong.",
       "x44": "Satu lingkaran kosong, bukan terisi.",
