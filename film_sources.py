@@ -56,9 +56,9 @@ def check(records, masters):
         for source in sources:
             uses[source].add(name)
     conflicts = [f"{source} ({', '.join(sorted(names))})"
-                 for source, names in sorted(uses.items()) if len(names) > 1 and TWISTS & names]
+                 for source, names in sorted(uses.items()) if len(names) > 1]
     if conflicts:
-        raise ValueError("Twist footage reused across films: " + ", ".join(conflicts))
+        raise ValueError("Source footage reused across films: " + ", ".join(conflicts))
 
 
 def validate(docs: Path, files: dict) -> None:

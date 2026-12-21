@@ -222,3 +222,31 @@
 #app .mn-frame .mn-media-replay{display:block;min-height:44px;width:100%;margin-top:10px;border:1px solid #699bb0;border-radius:9px;background:#17364e;color:#e4f9fa;padding:8px 11px;font-size:.9rem;line-height:1.3;white-space:normal}
 #app .mn-frame .mn-media-replay:focus-visible{outline:2px solid #ffd38c;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.mn-replaying .mn-visual-dot,.mn-replaying.mn-visual-wave b{animation:none}}
+
+/* A separate set of controls for inspection and recorded answers. */
+.mn-lab {margin:14px 0;border:1px solid #49738a;border-radius:17px;background:#0a1629;overflow:hidden;color:#d8e9f8;box-shadow:0 8px 21px #0911213b;text-align:left}
+.mn-lab [hidden]{display:none!important}
+.mn-lab-bar,.mn-pinned>b{display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:.86rem;line-height:1.45;color:#98e7da;background:#18314a;padding:10px 12px}
+.mn-lab-bar b{font-weight:730}
+.mn-lab-count{font:700 .82rem/1.3 ui-monospace,monospace;text-align:right;color:#ffda94}
+.mn-plate{background:linear-gradient(#7baecd09 1px,transparent 1px),linear-gradient(90deg,#7baecd09 1px,transparent 1px),radial-gradient(ellipse at center,#152e47,#0a1629 90%);background-size:16px 16px,16px 16px,auto;overflow:auto;overscroll-behavior-inline:contain}
+.mn-plate>svg{display:block;width:100%;height:auto;margin:auto;max-width:560px}
+.mn-large .mn-plate>svg{width:170%;max-width:none}
+.mn-pinned{border-bottom:1px solid #bd994f}
+.mn-pinned>b{color:#ffda94;background:#392e24;padding:4px 12px}
+.mn-slides,.mn-lab-tools{display:flex;gap:5px;flex-wrap:wrap;align-items:stretch;padding:8px}
+.mn-lab-tools{border-top:1px solid #364e66}
+#app .mn-frame .mn-lab button{color:#e7f5ff;background:#162944;border:1px solid #42617b;border-radius:9px;flex:1 0 auto;min-width:42px;min-height:44px;max-width:100%;padding:6px 9px;display:flex;align-items:center;justify-content:center;gap:6px;font:650 .85rem/1.35 system-ui,sans-serif;letter-spacing:normal;margin:0;width:auto;box-shadow:none;overflow-wrap:anywhere;white-space:normal;cursor:pointer}
+#app .mn-frame .mn-lab .mn-slide{font:700 .94rem/1.2 ui-monospace,monospace}
+#app .mn-frame .mn-lab [aria-pressed=true]{background:#96eadc;border-color:#d3fff9;color:#10263a}
+#app .mn-frame .mn-lab .mn-cut{color:#ffe1a6;background:#322838;border-color:#876e58}
+#app .mn-frame .mn-lab button:hover{border-color:#a6ede5}
+#app .mn-frame .mn-lab :focus-visible{outline:3px solid #f6bb64;outline-offset:-3px}
+.mn-hint{color:#bad0e8;padding:1px 12px 10px;font:500 .83rem/1.5 system-ui,sans-serif;text-align:center}
+.mn-scene-video{display:block;width:100%;aspect-ratio:16/9;object-fit:contain}
+.mn-lab-player{background:#030711;margin-bottom:6px}
+.mn-mini{width:35px;height:25px;object-fit:cover;border-radius:4px}
+.mn-log{margin:10px 0 14px;border:1px solid #4f6582;background:#18243b;border-radius:12px;padding:0 10px}
+.mn-log>summary{padding:12px 2px;min-height:44px;text-align:left;font:650 .92rem/1.4 system-ui,sans-serif;cursor:pointer;color:#d6e5fa}
+#app .mn-frame .mn-log .mn-record{font-size:clamp(.96rem,3vw,1.17rem);padding:8px;margin:5px 0;line-height:1.35}
+@media(max-width:460px){.mn-lab{margin-inline:-7px}.mn-lab-bar{font-size:.8rem}#app .mn-frame .mn-lab button{padding:6px;min-width:40px}.mn-slides,.mn-lab-tools{padding:7px;gap:4px}}
