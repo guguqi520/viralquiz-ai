@@ -1,5 +1,5 @@
 {
-  "accepted_count": 48,
+  "accepted_count": 50,
   "audience": "free",
   "date": "2026-12-22",
   "review_policy": "ai_independent_review_v1",
@@ -421,6 +421,27 @@
           "2nd|第2个",
           "3rd|第3个",
           "4th|第4个"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "Clock A is 6 min fast, so its 9:14 reading means the true start was 9:08. Clock B is 4 min slow, and 9:04 also gives 9:08, so the setup is consistent. The test lasts 18 true minutes, so the vault bell rings at 9:26. At that moment A would read 9:32 and B would read 9:22, so only 9:26 is the true bell time.",
+        "A时钟快6分钟，所以读到9:14时，真实起点是9:08。B时钟慢4分钟，读到9:04也对应9:08，说明条件一致。测试持续18分钟，因此保险库铃响于9:26。那一刻A会显示9:32，B会显示9:22，所以只有9:26是真实铃响时间。"
+      ],
+      "id": "fq-auto-613f07c78437356269214672b9dddd91",
+      "public_category": "trivia",
+      "question": [
+        "At the start of a calibration test, clock A shows 9:14 PM and is 6 min fast. Clock B shows 9:04 PM and is 4 min slow. The test lasts 18 true minutes, then the vault bell rings. What is the true bell time?",
+        "在一次校准测试开始时，A时钟显示9:14 PM，且快6分钟。B时钟显示9:04 PM，且慢4分钟。测试持续18个真实分钟后，保险库铃响。真实的铃响时间是多少？",
+        [
+          "9:22 PM|9:22 PM",
+          "9:24 PM|9:24 PM",
+          "9:26 PM|9:26 PM",
+          "9:28 PM|9:28 PM"
         ],
         2
       ]
@@ -967,6 +988,27 @@
           "3.2 L|3.2 L",
           "4.0 L|4.0 L",
           "4.8 L|4.8 L"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "Read the 2x2 rule by rows and columns. Across each row, the arrow turns 90 degrees clockwise: ▲ to ▶. Down each column, the fill changes from filled to outline. So the missing bottom-right symbol must be the outline version of ▶, which is ▷. The other choices break either the turn or the fill rule.",
+        "按行和按列一起看。每一行里，箭头顺时针转 90 度：▲ 变成 ▶。每一列里，实心变空心。所以下右格必须是 ▶ 的空心版，也就是 ▷。其他选项都违背了转向或填充规则。"
+      ],
+      "id": "fq-auto-fe32419679e6a6096ec87b388fda1736",
+      "public_category": "visual",
+      "question": [
+        "Rule: across each row, the arrow rotates 90° clockwise; down each column, filled becomes outline. Grid: top-left ▲, top-right ▶, bottom-left △, bottom-right ? Choose the missing symbol.",
+        "规则：每一行里，箭头顺时针转 90 度；每一列里，实心变空心。方阵如下：左上 ▲，右上 ▶，左下 △，右下 ?。选出缺少的符号。",
+        [
+          "▶|▶",
+          "▷|▷",
+          "▽|▽",
+          "◀|◀"
         ],
         1
       ]

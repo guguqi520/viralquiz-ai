@@ -320,7 +320,9 @@
     "visual",
     "trivia",
     "trivia",
-    "trivia"
+    "trivia",
+    "trivia",
+    "visual"
   ],
   "questions": [
     [
@@ -3853,6 +3855,28 @@
         "30 mL|30 毫升"
       ],
       0
+    ],
+    [
+      "At the start of a calibration test, clock A shows 9:14 PM and is 6 min fast. Clock B shows 9:04 PM and is 4 min slow. The test lasts 18 true minutes, then the vault bell rings. What is the true bell time?",
+      "在一次校准测试开始时，A时钟显示9:14 PM，且快6分钟。B时钟显示9:04 PM，且慢4分钟。测试持续18个真实分钟后，保险库铃响。真实的铃响时间是多少？",
+      [
+        "9:22 PM|9:22 PM",
+        "9:24 PM|9:24 PM",
+        "9:26 PM|9:26 PM",
+        "9:28 PM|9:28 PM"
+      ],
+      2
+    ],
+    [
+      "Rule: across each row, the arrow rotates 90° clockwise; down each column, filled becomes outline. Grid: top-left ▲, top-right ▶, bottom-left △, bottom-right ? Choose the missing symbol.",
+      "规则：每一行里，箭头顺时针转 90 度；每一列里，实心变空心。方阵如下：左上 ▲，右上 ▶，左下 △，右下 ?。选出缺少的符号。",
+      [
+        "▶|▶",
+        "▷|▷",
+        "▽|▽",
+        "◀|◀"
+      ],
+      1
     ]
   ],
   "routing_policy": "content-category-v1",
