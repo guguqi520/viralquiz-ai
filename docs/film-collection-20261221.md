@@ -4,25 +4,26 @@ These 18 prologues complement [Sleight of Time and The Corridor Rule](live-actio
 
 The footage was licensed via [Pexels](https://www.pexels.com/legal-pages/license/). Follow the source terms, imply no endorsement, and do not redistribute the unedited footage. Each author is linked to the original clip below.
 
+Each Twist film uses a separate set of clips. When revising a film, credit every source, including short inserts and footage inside reflections. Update its SHA-256 below. The web and mobile builds check the declared clip IDs and the packaged file hashes.
+
 ## rotate
 
-The handheld compass becomes a turning clock face. A cut through its mechanism lands at the wheel. As the sailor steers, his glance and the compass needle rewind. Original brass and sea swell, accelerating clock detents, rope strain and fragments of the earlier wind and compass cues played backwards.
+A wave reaches the dark headland. The compass swings to port. A pull on the wheel turns the coastline instead of the boat. Moving mattes hold the helmsman upright as the headland climbs around him and the sea rolls overhead. Original foghorn, rigging whine, detents, creaking helm, bowed octave climb, moving surf and a low brass landing.
 
 - [cottonbro studio](https://www.pexels.com/video/a-person-holding-a-compass-5417203/)
 - [cottonbro studio](https://www.pexels.com/video/a-man-steering-a-sailing-boat-5417256/)
-- [Pixabay](https://www.pexels.com/video/close-up-video-of-clock-ticking-856199/)
+- [Kindel Media](https://www.pexels.com/video/a-cloudy-day-at-sea-8824208/)
 
-SHA-256 `a805aa97f00e0a0a508b2d6ceb6aa188514ecb2f081f5f84c900ac899ebbbdbb`
+SHA-256 `0a3244ba1519a2d87866e0efae864de3459c79f8ef9687ce476978b38ae40d3a`
 
 ## spot
 
-A fish swims into the moving magnifier, the lens cuts to a full bowl, then a page turn reveals twelve animated stamps made from the same swimming fish. Plucked strings, rising bubble pops, a pitched brass dive through glass, splashing water and a cascade of tiny stamp strikes.
+The collector becomes the subject of four perforated, moving postage stamps. Four strikes of an imaginary press change one impression at a time: its colour, the hand under the lens, a missing ink layer and a page that refuses to turn. In a tracked close-up of the real album, her image prints itself onto eight stamps, leaving one exception. Bespoke plucked strings, bowed glissandi, press thuds, perforation clicks, brass and the rustle of a page mark each change.
 
 - [www.kaboompics.com](https://www.pexels.com/video/a-person-using-magnifying-glass-on-documents-6657743/)
 - [www.kaboompics.com](https://www.pexels.com/video/a-person-using-magnifying-glass-on-stamps-6657747/)
-- [Dimitar Germanov](https://www.pexels.com/video/a-gold-fish-inside-a-fish-bowl-3189777/)
 
-SHA-256 `a06bc1326d2be0ea8b4d6ef77241a416c358efde409eb4d5f02c2e5b71b51eda`
+SHA-256 `fa37d859c0e3041231e978f4ff2119c6a98cf9b6b4593b58fa77f0205ff086f7`
 
 ## route
 
@@ -36,22 +37,21 @@ SHA-256 `1fa4d4c5391b368357cc8ce9194ad81816a0b11b730e75a38c0e5765dbedb23a`
 
 ## mirror
 
-At zero the night mirror reflects two daytime map readers. One points at the driver before a passing vehicle takes their place. An inverted signal, a masked reflection with live glare and a return to night traffic. Original engine surges and signal clicks give way to a brass chord, the travellers’ plucked theme and a deep Doppler pass.
+The crossing signal counts down in the street and finishes in the car’s side mirror, with the stop hand on the opposite side. At zero, three live reflections open one inside the next on successive beats. A bus wipes away the tunnel. The real signal now displays both hands. Original indicator pulses, tyres, Doppler engine passes, layered brass and a pair of answering beeps follow the reflections across the stereo field.
 
 - [PNW Production](https://www.pexels.com/video/traffic-signs-at-night-7062415/)
 - [Julia Repnikova](https://www.pexels.com/video/video-of-a-car-side-mirror-7705430/)
-- [Kampus Production](https://www.pexels.com/video/a-couple-looking-at-a-map-6180844/)
 
-SHA-256 `19a81e94ca68c191d61b3dfcd219cd8b590ff8c3d4b0b4791a57357b046791fe`
+SHA-256 `9960eb7d8863754afde00e0b1f323d552457ec91503af9ac580cb48a7507ae6c`
 
 ## dots
 
-A yellow bead between two fingers match-cuts to the yellow ball in a rack. The cue ball breaks the triangle. Accelerated reverse footage recalls every ball, then the fingers finish threading. A two-note toy motif drops into low brass and double skins. The scattered impacts physically reverse into one high click.
+A yellow bead between two fingers becomes the yellow ball in a rack. The cue strikes and the balls scatter. Six beads on the moving strand become billiard balls one by one. There is only one three in the rack. Two red threes land side by side on the same note, then a close-up finds the pair. Original plucked fifths, table impacts, brass, six thread clicks and a unison chime.
 
 - [Max Medyk](https://www.pexels.com/video/hands-making-bracelet-13080161/)
 - [Tima Miroshnichenko](https://www.pexels.com/video/snooker-balls-spreading-on-the-billiard-table-6253870/)
 
-SHA-256 `0c280c0ed3b339d3d647a2de3c56d67ee8a65776889331e05d0dc3f22334ba9b`
+SHA-256 `14a8dd951252f04bac294af941ed53f46653517b70974279cd2359c02afad7d2`
 
 ## coffee
 

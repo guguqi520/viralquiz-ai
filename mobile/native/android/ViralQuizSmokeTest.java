@@ -427,7 +427,9 @@ public class ViralQuizSmokeTest {
         }));
         // A fresh API37 emulator recorded a six-second first-frame stall. Keep
         // the callback bound finite while allowing the actual cold renderer.
-        assertTrue("WebView did not finish JavaScript evaluation: " + script, latch.await(15, TimeUnit.SECONDS));
+        if (!latch.await(15, TimeUnit.SECONDS)) {
+            throw new IllegalStateException("WebView did not finish JavaScript evaluation");
+        }
         return value.get();
     }
 
@@ -443,15 +445,26 @@ public class ViralQuizSmokeTest {
     }
 
     private void assertEventually(String condition) {
-        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(20);
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(30);
         Throwable last = null;
         while (System.nanoTime() < deadline) {
             try {
                 if ("true".equals(evaluate("Boolean(" + condition + ")"))) return;
                 Thread.sleep(100);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new AssertionError("Interrupted while waiting for WebView", e);
             } catch (Exception e) { last = e; }
         }
-        throw new AssertionError("Packaged app condition failed: " + condition, last);
+        // Public navigation state only: no tokens, form data or full URLs.
+        String state = "unavailable";
+        try {
+            state = evaluate("JSON.stringify({path:location.pathname,lang:document.documentElement.lang," +
+                "requestedLang:new URLSearchParams(location.search).get('lang')," +
+                "localeReady:document.documentElement.dataset.localeReady,readyState:document.readyState," +
+                "screen:document.body?.dataset.nativeScreen})");
+        } catch (Exception ignored) {}
+        throw new AssertionError("Packaged app condition failed: " + condition + " | public state: " + state, last);
     }
 
     private void capture(String name) throws Exception {
@@ -503,15 +516,13 @@ public class ViralQuizSmokeTest {
         }
     }
 
-    private void openPage(String page, String locale, String ready) throws Exception {
-        // loadUrl is asynchronous, including a reload of the same page/locale.
-        // Fence the old document so its already-ready DOM cannot satisfy this
-        // navigation before the replacement JavaScript context is installed.
+    private String markCurrentDocument() throws Exception {
         String previousDocument = JSONObject.quote(UUID.randomUUID().toString());
         assertEquals(previousDocument, evaluate("window.__vqSmokePreviousDocument=" + previousDocument));
-        instrumentation.runOnMainSync(() -> activity.getBridge().getWebView().loadUrl(
-            "https://localhost/" + page + "?lang=" + locale
-        ));
+        return previousDocument;
+    }
+
+    private void awaitNewPage(String previousDocument, String page, String locale, String ready) throws Exception {
         assertEventually("window.__vqSmokePreviousDocument!==" + previousDocument +
             " && location.pathname==='/" + page + "'" +
             " && new URLSearchParams(location.search).get('lang')==='" + locale + "'" +
@@ -523,6 +534,22 @@ public class ViralQuizSmokeTest {
         assertEquals("\"https://localhost\"", evaluate("location.origin"));
         assertEquals("true", evaluate("VQNative.session()===null"));
         awaitVisualFrame();
+    }
+
+    private void tapPage(String selector, String page, String locale, String ready) throws Exception {
+        String previousDocument = markCurrentDocument();
+        // One real touch only: never retry a potentially delivered click or submit.
+        tapVisible(selector);
+        awaitNewPage(previousDocument, page, locale, ready);
+    }
+
+    private void openPage(String page, String locale, String ready) throws Exception {
+        // Reloading the same page/locale must not satisfy the old document.
+        String previousDocument = markCurrentDocument();
+        instrumentation.runOnMainSync(() -> activity.getBridge().getWebView().loadUrl(
+            "https://localhost/" + page + "?lang=" + locale
+        ));
+        awaitNewPage(previousDocument, page, locale, ready);
         assertEquals("Page overflow " + page + " / " + locale + ": " +
             evaluate("JSON.stringify({width:document.documentElement.clientWidth,documentWidth:document.documentElement.scrollWidth})"),
             "true", evaluate("document.documentElement.scrollWidth<=document.documentElement.clientWidth"));
@@ -625,15 +652,30 @@ public class ViralQuizSmokeTest {
 
     private void tapVisible(String selector) throws Exception {
         String quoted = JSONObject.quote(selector);
-        // Use the real Android touch path, including hit testing. A scripted
-        // click on a hidden or covered element must not count as navigation.
-        assertEventually("(function(){var node=document.querySelector(" + quoted + ");" +
-            "if(!node || node.disabled || !node.getClientRects().length)return false;" +
+        // Wait for a visual frame and two consecutive unobscured, hit-tested
+        // positions before sending one real Android touch.
+        awaitVisualFrame();
+        String hitPoint = "(function(){var node=document.querySelector(" + quoted + ");" +
+            "if(!node || node.disabled || !node.getClientRects().length)return [];" +
             "var r=node.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;" +
             "var hit=document.elementFromPoint(x,y);return r.width>0 && r.height>0 && " +
-            "x>=0 && x<innerWidth && y>=0 && y<innerHeight && (hit===node || node.contains(hit));})()");
-        JSONArray point = new JSONArray(evaluate("(function(){var r=document.querySelector(" + quoted + ").getBoundingClientRect();" +
-            "return [r.left+r.width/2,r.top+r.height/2,innerWidth];})()"));
+            "x>=0 && x<innerWidth && y>=0 && y<innerHeight && (hit===node || node.contains(hit))" +
+            "?[x,y,innerWidth]:[];})()";
+        JSONArray previous = null, point = null;
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(20);
+        while (System.nanoTime() < deadline) {
+            JSONArray current = new JSONArray(evaluate(hitPoint));
+            if (current.length() == 3 && previous != null && previous.length() == 3 &&
+                    Math.abs(current.getDouble(0)-previous.getDouble(0)) <= 0.5 &&
+                    Math.abs(current.getDouble(1)-previous.getDouble(1)) <= 0.5 &&
+                    Math.abs(current.getDouble(2)-previous.getDouble(2)) <= 0.5) {
+                point = current;
+                break;
+            }
+            previous = current;
+            Thread.sleep(100);
+        }
+        assertTrue("WebView touch target did not become stable and unobscured: " + selector, point != null);
         float cssX = (float) point.getDouble(0), cssY = (float) point.getDouble(1);
         float viewportWidth = (float) point.getDouble(2);
         AtomicReference<float[]> position = new AtomicReference<>();
@@ -1346,8 +1388,8 @@ public class ViralQuizSmokeTest {
             openPage("contact.html", locale, "!!document.querySelector('#ios-community-entry')");
             evaluate("document.querySelector('#ios-community-entry').scrollIntoView({behavior:'instant',block:'center'});true");
             awaitVisualFrame();
-            tapVisible("#ios-community-entry");
-            assertEventually("location.pathname==='/community.html' && document.documentElement.lang==='" + locale + "' && " +
+            tapPage("#ios-community-entry", "community.html", locale,
+                "location.pathname==='/community.html' && document.documentElement.lang==='" + locale + "' && " +
                 "document.querySelectorAll('.community-social').length===2 && " +
                 "document.title===VQCommunityCopy[VQLocale.get()].title && VQNative.session()===null");
             // No actual social account login or external navigation in CI.
@@ -1364,21 +1406,21 @@ public class ViralQuizSmokeTest {
         for (String locale : LOCALES) {
             openPage("index.html", locale, "document.body.dataset.nativeScreen==='home' && !!document.querySelector('#native-tabbar')");
             assertNativeTabs("home", locale);
-            tapVisible("#native-tabbar [data-native-tab='premium']");
-            assertEventually("location.pathname==='/plans.html' && document.documentElement.lang==='" + locale + "' && " +
+            tapPage("#native-tabbar [data-native-tab='premium']", "plans.html", locale,
+                "location.pathname==='/plans.html' && document.documentElement.lang==='" + locale + "' && " +
                 "document.querySelector('#native-billing-status')?.textContent===VQNative.message('signIn')");
             assertNativeTabs("premium", locale);
             assertEquals("0", evaluate("document.querySelectorAll('#native-products input,#native-products button').length"));
             assertEquals("true", evaluate("document.querySelector('#native-purchase').hidden && document.querySelector('#native-purchase').disabled"));
 
-            tapVisible("#native-tabbar [data-native-tab='account']");
-            assertEventually("location.pathname==='/member-login.html' && document.documentElement.lang==='" + locale + "' && " +
+            tapPage("#native-tabbar [data-native-tab='account']", "member-login.html", locale,
+                "location.pathname==='/member-login.html' && document.documentElement.lang==='" + locale + "' && " +
                 "document.body.dataset.nativeAccount==='signed-out' && !!document.querySelector('.native-password-toggle')");
             assertNativeTabs("account", locale);
             assertEquals("true", evaluate("document.querySelector('#request').getClientRects().length>0 && document.querySelector('#account').classList.contains('hidden')"));
 
-            tapVisible("#native-tabbar [data-native-tab='home']");
-            assertEventually("location.pathname==='/index.html' && document.documentElement.lang==='" + locale + "' && " +
+            tapPage("#native-tabbar [data-native-tab='home']", "index.html", locale,
+                "location.pathname==='/index.html' && document.documentElement.lang==='" + locale + "' && " +
                 "document.body.dataset.nativeScreen==='home' && !!document.querySelector('#hero-daily-play')");
             assertNativeTabs("home", locale);
         }
@@ -1386,8 +1428,8 @@ public class ViralQuizSmokeTest {
         // gate. Do not create a session or submit account information here.
         String dailyLocale = LOCALES[LOCALES.length - 1];
         String dailyQuiz = "en".equals(dailyLocale) || "zh-CN".equals(dailyLocale) ? "daily-adaptive" : "daily";
-        tapVisible("#hero-daily-play");
-        assertEventually("location.pathname==='/member-login.html' && document.body?.dataset.nativeAccount==='signed-out' && " +
+        tapPage("#hero-daily-play", "member-login.html", dailyLocale,
+            "location.pathname==='/member-login.html' && document.body?.dataset.nativeAccount==='signed-out' && " +
             "document.documentElement.lang==='" + dailyLocale + "' && VQNative.session()===null && " +
             "(function(){var value=new URLSearchParams(location.search).get('next');if(!value)return false;" +
             "var next=new URL(value,location.href);return next.origin===location.origin && !next.username && !next.password && " +
@@ -1400,14 +1442,14 @@ public class ViralQuizSmokeTest {
         String logicCard = ".native-featured-games > .tile[onclick=\"start('logic')\"]";
         evaluate("document.querySelector(" + JSONObject.quote(logicCard) + ").scrollIntoView({behavior:'instant',block:'center'});true");
         awaitVisualFrame();
-        tapVisible(logicCard);
-        assertEventually("location.pathname==='/member-login.html' && document.body?.dataset.nativeAccount==='signed-out' && " +
+        tapPage(logicCard, "member-login.html", "en",
+            "location.pathname==='/member-login.html' && document.body?.dataset.nativeAccount==='signed-out' && " +
             "VQNative.session()===null && (function(){var value=new URLSearchParams(location.search).get('next');" +
             "if(!value)return false;var next=new URL(value,location.href);" +
             "return next.origin===location.origin && !next.username && !next.password && next.pathname==='/index.html' && " +
             "next.searchParams.get('quiz')==='logic' && next.searchParams.get('lang')==='en';})()");
-        tapVisible("#native-tabbar [data-native-tab='home']");
-        assertEventually("location.pathname==='/index.html' && document.body.dataset.nativeScreen==='home' && " +
+        tapPage("#native-tabbar [data-native-tab='home']", "index.html", "en",
+            "location.pathname==='/index.html' && document.body.dataset.nativeScreen==='home' && " +
             "!!document.querySelector('details.native-all-games > summary')");
 
         // One disclosure exposes every remaining category without another tap.
@@ -1428,12 +1470,16 @@ public class ViralQuizSmokeTest {
 
     @Test public void packagedHomepageRendersAllTenLanguagesWithoutOverflow() throws Exception {
         for (String locale : LOCALES) {
+            // Start on a different language so the selector must actually reload.
+            openPage("index.html", locale.equals("en") ? "fr" : "en", "!!document.querySelector('select[data-locale-selector]')");
+            String previousDocument = markCurrentDocument();
             assertEquals("true", evaluate("(function(){var select=document.querySelector('select[data-locale-selector]');" +
                 "if(!select)return false;select.value='" + locale + "';" +
                 "setTimeout(function(){select.dispatchEvent(new Event('change',{bubbles:true}));},0);return true;})()"));
             // The selector updates document.lang before reloading. Wait for the
             // newly requested URL and fully localized page before capturing it.
-            assertEventually("new URLSearchParams(location.search).get('lang')==='" + locale + "'" +
+            awaitNewPage(previousDocument, "index.html", locale,
+                "new URLSearchParams(location.search).get('lang')==='" + locale + "'" +
                 " && document.documentElement.dataset.localeReady==='true'" +
                 " && document.documentElement.lang==='" + locale + "'" +
                 " && !!document.querySelector('#hero-title')" +
