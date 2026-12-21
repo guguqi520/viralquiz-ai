@@ -571,7 +571,9 @@
   if(storyMode()){
    const episode=adventures().get(file,chapter-1,lang),preview=el("article","mn-story-preview");
    const fox=el("img","mn-guide");fox.src=file==="detective"?"art-fox-detective.webp":"art-fox-lantern.webp";fox.alt="";
-   const text=el("div","");text.append(el("small","",storyWords().summary),el("h3","",episode.title),el("p","",episode.intro));preview.append(fox,text);card.append(preview);const location=sceneImage(episode);if(location)card.append(location);
+   const text=el("div","");text.append(el("small","",storyWords().summary),el("h3","",episode.title),el("p","",episode.intro));preview.append(fox,text);card.append(preview);
+   if(episode.id==="empty-corridor"&&root.VQGameFilm)card.append(root.VQGameFilm("echo",languageTag(lang),episode.title));
+   else {const location=sceneImage(episode);if(location)card.append(location);}
   }
   card.append(start);
   if(scroll)focus(heading);

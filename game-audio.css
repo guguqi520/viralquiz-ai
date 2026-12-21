@@ -15,3 +15,25 @@
 .vq-audio-panel{grid-template-columns:minmax(0,1fr);min-width:0}
 .vq-audio-check span,.vq-audio-volume span{min-width:0;overflow-wrap:anywhere;flex:1 1 0}
 .vq-audio-volume input{flex:0 1 44%;min-width:0;width:44%;max-width:160px}
+
+/* Live-action cold opens. The poster is a frame from the corresponding film. */
+figure.vq-film{background:#0c1220;border:1px solid #44516b;border-radius:16px;overflow:hidden;margin:0 0 16px;padding:0;position:relative;min-width:0;width:100%;color:#fff;box-sizing:border-box;text-align:left;--film-accent:#c5f699}
+.mn-frame figure.vq-film{margin:14px auto;--film-accent:#f9d69a}
+#app .vq-film button.vq-film-start{width:100%;display:grid;grid-template-columns:minmax(110px,37%) minmax(0,1fr);padding:0;border:none;background:linear-gradient(118deg,#0c1220,#182338);color:#f9f7ed;text-align:left;border-radius:0;box-shadow:none;overflow:hidden;font:inherit;white-space:normal;cursor:pointer;min-height:112px}
+#app .vq-film button.vq-film-start:focus-visible{outline:3px solid var(--film-accent);outline-offset:-4px}
+#app .vq-film button.vq-film-start:hover{background:#1d2b42}
+.vq-film-still{position:relative;display:block;min-height:100%;overflow:hidden}
+.vq-film .vq-film-poster{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:50% 40%;margin:0;padding:0;border:0;border-radius:0}
+.vq-film-copy{display:grid;align-content:center;gap:5px;padding:clamp(12px,2.5vw,20px);min-width:0;overflow-wrap:anywhere}
+.vq-film .vq-film-play{display:block;font:700 .8rem/1.4 system-ui;color:var(--film-accent);font-variant-numeric:tabular-nums}
+.vq-film-play::before{display:inline-block;content:"";width:0;height:0;border:5px solid transparent;border-left:8px solid currentColor;vertical-align:baseline}
+.vq-film-copy strong,.vq-film-caption strong{font:740 clamp(1.05rem,2.1vw,1.34rem)/1.2 system-ui;letter-spacing:.01em;color:#fbf8ef}
+.vq-film-hook,.vq-film-caption{color:#d3ddee;font:500 .92rem/1.5 system-ui;overflow-wrap:anywhere}
+figure.vq-film video.vq-film-video{display:block;width:100%;max-width:none;aspect-ratio:16/9;height:auto;object-fit:contain;background:#05070c;border:none;margin:0;border-radius:0}
+.vq-film-caption{display:grid;gap:6px;padding:12px 16px 14px}
+.vq-film-reveal summary,.vq-film-caption a{color:var(--film-accent);font-weight:700;cursor:pointer;padding:11px 0}
+.vq-film .vq-film-reveal p{margin:0;font:inherit;color:#f4f6fa}
+@media(max-width:520px){
+ #app .vq-film button.vq-film-start{grid-template-columns:minmax(80px,34%) minmax(0,1fr)}
+ .vq-film-copy{padding:12px 10px}.vq-film-hook{font-size:.86rem}
+}
