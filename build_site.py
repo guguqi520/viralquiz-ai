@@ -26,6 +26,7 @@ PUBLIC_TEXT.add('community.html')
 PUBLIC_TEXT.add('daily-journey.html')
 PUBLIC_TEXT.add('app-ads.txt')
 PUBLIC_TEXT.add('puzzle-guide.html')
+PUBLIC_TEXT.add('reddit-privacy.html')
 REMOVED_ADULT_MEDIA = {'consent.mp4', 'stress.mp4', 'consent-en.vtt', 'consent-zh.vtt',
                        'stress-en.vtt', 'stress-zh.vtt'}
 RETIRED_VIDEO_ASSETS = {"voice.js", "orbit.mp4", "orbit-en.vtt", "orbit-zh.vtt", "ai-orbit.mp3"}
@@ -39,6 +40,7 @@ VERIFY_FILES.update({'localized-content-new-locales.js', 'i18n-new-locales.js', 
 VERIFY_FILES.update({'account-deletion.html', 'i18n-account.js', 'account-deletion.js'})
 VERIFY_FILES.update({'password-reset.html', 'password-reset.css', 'password-reset.js', 'i18n-password.js'})
 VERIFY_FILES.add('i18n-age.js')
+VERIFY_FILES.add('reddit-privacy.html')
 VERIFY_FILES.update({'achievement-share.js','achievement-share.css'})
 VERIFY_FILES.update({'puzzle-lab.js', 'puzzle-lab-copy.js', 'puzzle-lab.css', 'home-puzzle-discovery.js', 'video.js'})
 VERIFY_FILES.update({'training.css', 'training.js', 'training-api.js', 'training-copy.js',
