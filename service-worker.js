@@ -1,8 +1,8 @@
 /* ViralQuiz installable app shell. Cache public offline-safe gameplay only.
    Never intercept member, Stripe, Supabase, Premium, or publication JSON. */
 "use strict";
-const CACHE="vq-public-shell-2026-12-21-v45-midnight-media";
-const SHELL=["/art-mn-blue-envelope.webp","/art-mn-clockwork-garden.webp","/art-mn-empty-corridor.webp","/art-mn-fourth-bell.webp","/art-mn-lantern-window.webp","/art-mn-last-train.webp","/art-mn-moonstone.webp","/art-mn-observatory.webp","/art-mn-silent-applause.webp","/art-mn-weightless-parcel.webp","/art-twist-studio.webp","/twist-arcade.css","/twist-arcade.js","/twist-motion.css","/twist-motion.js","/twist-spot.css","/twist-spot.js","/twist-path.css","/twist-path.js","/twist-swap.css","/twist-swap.js","/twist-case.css","/twist-case.js",
+const CACHE="vq-public-shell-2026-12-21-v46-game-audio-cinema";
+const SHELL=["/game-audio.js","/game-audio.css","/art-tw-rotate.webp","/art-tw-spot.webp","/art-tw-route.webp","/art-tw-mirror.webp","/art-tw-dots.webp","/art-tw-coffee.webp","/art-tw-fish.webp","/art-tw-cards.webp","/art-tw-bell.webp","/art-tw-film.webp","/art-mn-blue-envelope.webp","/art-mn-clockwork-garden.webp","/art-mn-empty-corridor.webp","/art-mn-fourth-bell.webp","/art-mn-lantern-window.webp","/art-mn-last-train.webp","/art-mn-moonstone.webp","/art-mn-observatory.webp","/art-mn-silent-applause.webp","/art-mn-weightless-parcel.webp","/art-twist-studio.webp","/twist-arcade.css","/twist-arcade.js","/twist-motion.css","/twist-motion.js","/twist-spot.css","/twist-spot.js","/twist-path.css","/twist-path.js","/twist-swap.css","/twist-swap.js","/twist-case.css","/twist-case.js",
 "/about.html","/midnight.js","/midnight-free.js","/midnight-adventures.js","/midnight.css","/visual-system.css","/game-feedback.css","/game-feedback.js",
 "/season-calendar.js","/art-winter-village.webp","/art-midnight-sky.webp","/art-festive-gift.webp","/art-festive-clock.webp",
 "/cover-studio.css","/brand-studio.css","/holiday-challenges.js","/holiday-challenges.css","/play-progress.js","/play-progress.css","/play-picks.js","/play-picks.css","/art-hero.webp","/art-premium.webp",
@@ -16,7 +16,7 @@ const SHELL=["/art-mn-blue-envelope.webp","/art-mn-clockwork-garden.webp","/art-
 "/puzzle-lab.js","/puzzle-lab-copy.js","/puzzle-lab.css","/home-puzzle-discovery.js",
 "/free-quest.js","/daily.js","/social.js","/monetization.js",
 "/i18n-new-locales.js","/i18n.js","/i18n-core.js","/i18n-pages.js","/i18n-account.js","/account-deletion.html","/locale.css","/localized-content-new-locales.js","/localized-questions.js"];
-const ALLOWED=new Set(SHELL);
+const ALLOWED=new Set([...SHELL,"/vq-music-theme.mp3","/vq-music-twist.mp3","/vq-music-midnight.mp3","/vq-music-focus.mp3","/vq-twist-trailer.mp4"]);
 // Account and password forms and their clients must use the current network
 // version, even if someone later adds their paths to the public shell list.
 const AUTH_NETWORK_ONLY=new Set(["/daily-journey.html","/daily-habit-api.js","/daily-habit-ui.js","/daily-habit-entry.js","/member-login.html","/member-login.js","/social-auth.js","/social-auth-ui.js","/social-auth-copy.js","/social-auth.css","/i18n-age.js","/password-reset.html","/password-reset.css","/password-reset.js","/i18n-password.js"]);
@@ -39,7 +39,7 @@ self.addEventListener("activate",event=>{
 });
 self.addEventListener("fetch",event=>{
  const request=event.request;
- if(request.method!=="GET"||request.credentials==="include")return;
+ if(request.method!=="GET"||request.credentials==="include"||request.headers.has("range"))return;
  const url=new URL(request.url);
  if(url.origin!==self.location.origin)return;
  const path=url.pathname==="/index.html"?"/":url.pathname;

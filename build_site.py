@@ -53,6 +53,7 @@ VERIFY_FILES.update({'art-fox-' + pose + '.webp' for pose in (
 VERIFY_FILES.update(['twist-arcade.css', 'twist-arcade.js', 'twist-motion.css', 'twist-motion.js', 'twist-spot.css', 'twist-spot.js', 'twist-path.css', 'twist-path.js', 'twist-swap.css', 'twist-swap.js', 'twist-case.css', 'twist-case.js'])
 VERIFY_FILES.update({'art-mn-blue-envelope.webp', 'art-mn-clockwork-garden.webp', 'art-mn-empty-corridor.webp', 'art-mn-fourth-bell.webp', 'art-mn-lantern-window.webp', 'art-mn-last-train.webp', 'art-mn-moonstone.webp', 'art-mn-observatory.webp', 'art-mn-silent-applause.webp', 'art-mn-weightless-parcel.webp'})
 VERIFY_FILES.update({'midnight-free.js', 'midnight-adventures.js', 'midnight.js', 'midnight.css', 'art-twist-studio.webp'})
+VERIFY_FILES.update({'game-audio.js','game-audio.css','vq-music-theme.mp3','vq-music-twist.mp3','vq-music-midnight.mp3','vq-music-focus.mp3','vq-twist-trailer.mp4'} | {'art-tw-'+name+'.webp' for name in 'rotate spot route mirror dots coffee fish cards bell film'.split()})
 VERIFY_FILES.update({'season-calendar.js','art-winter-village.webp','art-midnight-sky.webp','art-festive-gift.webp','art-festive-clock.webp'})
 VERIFY_FILES.update({'visual-system.css', 'game-feedback.css', 'game-feedback.js'})
 VERIFY_FILES.update({'cover-studio.css','brand-studio.css','play-progress.js','play-progress.css',
@@ -70,15 +71,15 @@ def digest(data: bytes) -> str:
 
 # Brand scripts must have content-addressed URLs in every built HTML page.
 # The source's older ?v=1 and date values are unsafe after a real name change.
-BRAND_SCRIPT = re.compile(r'(?:i18n(?:-[a-z0-9-]+)?|achievement-share|player-client|play-picks|visual-arcade|fortune-play|puzzle-lab|social|relationship|twist-[a-z0-9-]+|midnight(?:-free|-adventures)?)\.js')
-BRAND_STYLE = re.compile(r'(?:twist-[a-z0-9-]+|midnight|play-picks)\.css')
+BRAND_SCRIPT = re.compile(r'(?:i18n(?:-[a-z0-9-]+)?|achievement-share|player-client|game-audio|training|play-picks|visual-arcade|fortune-play|puzzle-lab|social|relationship|twist-[a-z0-9-]+|midnight(?:-free|-adventures)?)\.js')
+BRAND_STYLE = re.compile(r'(?:twist-[a-z0-9-]+|midnight|game-audio|play-picks)\.css')
 BRAND_SCRIPT_TAG = re.compile(
-    rb'(<script\b[^>]*?\bsrc\s*=\s*)(["\'])(?P<path>(?:\./)?(?:i18n(?:-[a-z0-9-]+)?|achievement-share|player-client|play-picks|visual-arcade|fortune-play|puzzle-lab|social|relationship|twist-[a-z0-9-]+|midnight(?:-free|-adventures)?)\.js)(?:\?[^"\'<>]*)?\2',
+    rb'(<script\b[^>]*?\bsrc\s*=\s*)(["\'])(?P<path>(?:\./)?(?:i18n(?:-[a-z0-9-]+)?|achievement-share|player-client|game-audio|training|play-picks|visual-arcade|fortune-play|puzzle-lab|social|relationship|twist-[a-z0-9-]+|midnight(?:-free|-adventures)?)\.js)(?:\?[^"\'<>]*)?\2',
     re.IGNORECASE,
 )
 
 BRAND_STYLE_TAG = re.compile(
-    rb'(<link\b[^>]*?\bhref\s*=\s*)(["\'])(?P<path>(?:\./)?(?:twist-[a-z0-9-]+|midnight|play-picks)\.css)(?:\?[^"\'<>]*)?\2',
+    rb'(<link\b[^>]*?\bhref\s*=\s*)(["\'])(?P<path>(?:\./)?(?:twist-[a-z0-9-]+|midnight|game-audio|play-picks)\.css)(?:\?[^"\'<>]*)?\2',
     re.IGNORECASE,
 )
 

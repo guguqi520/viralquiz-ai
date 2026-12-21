@@ -216,6 +216,7 @@
   round.clock.visibility(document.visibilityState!=="hidden");
   round.clock.focus(typeof document.hasFocus!=="function"||document.hasFocus());
   round.clock.start();snapshot("start");gameEvent("start");
+  try{window.VQGameAudio?.roundStart(key)}catch{}
  }
  function answer(correct=false,timedOut=false){
   if(!round||round.answered>=round.count)return;
@@ -224,10 +225,11 @@
    if(correct===true&&!timedOut)round.correct++;
    if(timedOut===true)round.timeouts++;
   }
+  try{window.VQGameAudio?.answer(correct===true,timedOut===true,["personality","couple","fortune"].includes(round.category))}catch{}
   // Aggregate counts are sent by the 15-second heartbeat or final result.
   // Answer-by-answer requests would spend the account's rate-limit budget.
  }
- function end(completed=false,keepalive=false){if(!round)return;round.clock.stop();snapshot("finish",completed===true,keepalive);gameEvent("finish",completed);round=null;}
+ function end(completed=false,keepalive=false){if(!round)return;round.clock.stop();snapshot("finish",completed===true,keepalive);gameEvent("finish",completed);try{window.VQGameAudio?.roundEnd(completed===true,round.count)}catch{}round=null;}
  function tick(){if(round)snapshot("progress");else if(queue.length)void flush();}
  document.addEventListener("visibilitychange",()=>{
   round?.clock.visibility(document.visibilityState!=="hidden");

@@ -282,7 +282,7 @@ async function start(track,mode,unitId=null){
   if(unitId&&data.session?.unit_id!==unitId)throw new Error("unit_content_unavailable");
   if(mode==="practice"&&(data.session?.mode!==mode||data.session?.track!==track||data.session?.locale!==locale()
    ||!Array.isArray(data.session?.question_ids)||data.session.question_ids.length!==5))throw new Error("practice_content_unavailable");
-  session=data.session;selected=track;selectedUnit=session.unit_id||null;sessionGrades=[];step=count(session.answered_count);busy=false;
+  session=data.session;try{window.VQGameAudio?.roundStart("training")}catch{}selected=track;selectedUnit=session.unit_id||null;sessionGrades=[];step=count(session.answered_count);busy=false;
   await loadQuestion();
  }catch(err){if(run===epoch){
   busy=false;
@@ -295,7 +295,7 @@ async function start(track,mode,unitId=null){
 }
 async function resume(active){
  if(busy)return;
- session=active;selected=active.track;selectedUnit=active.unit_id||null;sessionGrades=[];step=count(active.answered_count);await loadQuestion();
+ session=active;try{window.VQGameAudio?.setScene("focus")}catch{}selected=active.track;selectedUnit=active.unit_id||null;sessionGrades=[];step=count(active.answered_count);await loadQuestion();
 }
 async function loadQuestion(){
  if(!session)return;
@@ -356,7 +356,7 @@ async function answer(index,unsure){
   // An older backend may omit the selection in this response. The submitted
   // index is known for this completed request only; saved reads must supply it.
   const displayGrade=Object.hasOwn(grade,"selected_index")?grade:{...grade,selected_index:index};
-  question.answer=displayGrade;session=grade.session||session;sessionGrades.push(grade);busy=false;showGrade(displayGrade);
+  question.answer=displayGrade;session=grade.session||session;sessionGrades.push(grade);busy=false;try{window.VQGameAudio?.answer(grade.is_correct===true,false)}catch{}showGrade(displayGrade);
  }catch(err){if(run===epoch){busy=false;handleError(err);if(session)recoverSessionError(err,workspace())}}
 }
 function showGrade(grade){
@@ -383,7 +383,7 @@ async function complete(){
  if(!updated){
   w.replaceChildren(node("p",t("savedNote")),node("p",t("connectionError")),button(t("refresh"),async()=>{if(busy)return;session=finished;sessionGrades=grades;await complete()}));focusWorkspace();return;
  }
- w.replaceChildren();heading(w,t("roundComplete"),t("memberPractice"));
+ w.replaceChildren();heading(w,t("roundComplete"),t("memberPractice"));try{window.VQGameAudio?.roundEnd(true,finished.question_ids.length)}catch{}
  w.append(node("p",t("savedNote")));
  if(grades.length===finished.question_ids.length){
   const summary=node("div",undefined,"learning-summary"),correct=grades.filter(x=>x.is_correct).length,independent=grades.filter(x=>x.independent&&x.is_correct).length;

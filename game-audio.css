@@ -1,0 +1,11 @@
+/* Shared accessible sound controls, separate from the question interface. */
+.vq-audio-controls{width:100%;display:flex;position:relative;box-sizing:border-box;margin:0 0 12px;color:#cfdaed;font:600 .9rem/1.4 system-ui,sans-serif}
+.vq-audio-summary{display:flex;align-items:center;justify-content:center;max-width:100%;width:max-content;min-height:44px;padding:7px 13px;border:1px solid #50617b;background:#16223b;border-radius:12px;color:#e8f0ff;cursor:pointer;list-style:none;text-align:left}
+.vq-audio-summary::-webkit-details-marker{display:none}
+.vq-audio-summary:focus-visible{outline:2px solid #b9f77a;outline-offset:3px}
+.vq-audio-panel{box-sizing:border-box;background:#16223b;border:1px solid #536783;border-radius:14px;margin:7px 0 0;padding:12px;display:grid;gap:10px;max-width:440px;width:100%}
+.vq-audio-check,.vq-audio-volume{display:flex;align-items:center;gap:12px;min-width:0;min-height:44px;color:#e9f0ff;white-space:normal;padding:0;margin:0}
+.vq-audio-check input{flex:none;appearance:auto!important;width:22px!important;height:22px!important;min-width:22px;margin:0;accent-color:#b9f77a}
+.vq-audio-volume{justify-content:space-between}
+.vq-audio-volume input{appearance:auto!important;min-width:55px;width:53%;max-width:170px;margin:0;accent-color:#b9f77a}
+.vq-audio-note{margin:0;color:#ffc985;font-size:.82rem}
