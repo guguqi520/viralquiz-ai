@@ -672,9 +672,21 @@
    for(const index of r.recovered)items.append(el("li","",episode.evidence[index]));
    ledger.append(summary,items);storyText.append(ledger);
   }
+  // A case notebook retains the recovered records in their original order;
+  // current choices and the finale are never included before submission.
+  if(r.i>0||r.submitted&&r.i<9){
+   const records=el("details","mn-evidence mn-notebook"),max=Math.min(9,r.i+(r.submitted?1:0));
+   records.append(el("summary","",w.proof+" · "+max+" / 9"));
+   const list=el("ol","");
+   for(let index=0;index<max;index++){
+    const entry=adventures().puzzle(episode,index),item=el("li","");
+    item.append(el("span","mn-notebook-prompt",entry.prompt),el("b","mn-notebook-answer",adventures().proof(entry)));list.append(item);
+   }
+   records.append(list);storyText.append(records);
+  }
   card.append(storyText);
   const challenge=el("section","mn-story-board");
-  challenge.append(el("small","",r.i===9?w.deduce:w.lock),el("h2","mn-prompt",w["p"+r.i]));
+  challenge.append(el("small","",r.i===9?w.deduce:w.lock),el("h2","mn-prompt",p.prompt||w["p"+r.i]));
   for(const row of p.board)challenge.append(el("div","mn-record",row));
   if(p.kind==="choice"){
    const choices=el("div","mn-options");
@@ -706,7 +718,7 @@
    const box=el("section","mn-truth");box.dataset.outcome=r.correct?"correct":"review";
    box.append(el("strong","",r.choice===null?t("timeout"):r.correct?t("solved"):t("missed")));
    if(r.i<9){
-    const solution=typeof p.solution==="string"?p.solution:String(p.solution);
+    const solution=adventures().proof(p);
     box.append(el("p","",w.proof+" · "+solution));
     if([1,3,5,7].includes(r.i))box.append(el("p","",episode.evidence[r.i>>1]));
     box.append(btn(w.continue+" →",()=>guard(r,()=>{r.i++;storyLoad(r);}),"mn-start"));
@@ -719,7 +731,7 @@
    }
    card.append(box);if(showAnswer)focus(box);
   }
-  root.VQQuestionFeedback?.attach(card,{surface:"midnight",mode:"midnight-"+file,questionRef:"mnf2-"+episode.id+"-"+String(r.i+1).padStart(2,"0"),locale:languageTag(lang),timed:timed&&!r.submitted});
+  root.VQQuestionFeedback?.attach(card,{surface:"midnight",mode:"midnight-"+file,questionRef:"mnf3-"+episode.id+"-"+String(r.i+1).padStart(2,"0"),locale:languageTag(lang),timed:timed&&!r.submitted});
   if(scroll)focus(top);
  }
  async function load(r){
