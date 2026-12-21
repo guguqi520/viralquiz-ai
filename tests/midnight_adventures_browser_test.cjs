@@ -40,6 +40,19 @@ async function exercise(browser,platform,lang){
      button.click();const svg=q('.mn-plate:not(.mn-pinned .mn-plate) svg');
      check(svg?.getAttribute('aria-hidden')==='true'&&svg.childElementCount>0&&!/NaN|undefined|Infinity/.test(svg.innerHTML),'valid diagram');
      check(button.getAttribute('aria-pressed')==='true','active slide');
+     if(story.id==='moonstone'&&i===0){
+      const labels=[...svg.querySelectorAll('text')],times=['21:14','21:10'];
+      check(labels.length===4&&slides.length===2&&String(p.solution)==='4','paired clock readings');
+      times.forEach((time,n)=>{
+       const source=labels[2*n],value=labels[2*n+1];
+       check(value.textContent===time&&p.board[n].endsWith(time)&&source.textContent&&
+        slides[n].getAttribute('aria-label')===source.textContent+' '+time,'clock source and time '+n);
+       const a=source.getBBox(),b=value.getBBox();
+       check(a.x>64&&a.x+a.width<b.x&&b.x+b.width<315,'clock labels fit '+n);
+      });
+      const minute=svg.querySelector('line[y2="-33"]');
+      check(minute?.parentElement.getAttribute('transform').includes('rotate(60)'),'museum clock minute hand');
+     }
      views.add(svg.innerHTML);
     }
     check(views.size===slides.length,'distinct evidence views '+story.id+' '+i);
