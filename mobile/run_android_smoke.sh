@@ -65,6 +65,20 @@ for root in suites:
         for problem in list(case.findall('failure')) + list(case.findall('error')):
             print(json.dumps({'stage': 'android_smoke_failure', 'test': case.get('name'),
                               'message': (problem.get('message') or problem.text or '')[:2400]}, ensure_ascii=False))
+if summary['scope'] == 'all':
+    cases = [case for root in suites for case in root.iter('testcase')]
+    expected = {'compactTabsNavigateRealPagesAndPreserveLanguageWithoutSigningIn',
+                'packagedHomepageRendersAllTenLanguagesWithoutOverflow',
+                'optionalCommunityLinksStayLocalUntilPlayerChoosesAProfile',
+                'guestReportsUseVisibleFieldsAndReturnAReceiptInAllTenLanguages',
+                'publicSkillPathExampleWorksAndMemberPracticeRequiresSignInInAllLanguages'}
+    smoke_class = 'com.playviralquiz.mobile.ViralQuizSmokeTest'
+    reminder_class = 'com.playviralquiz.mobile.ViralQuizReminderTest'
+    if (not cases or not expected.issubset({case.get('name') for case in cases if case.get('classname') == smoke_class})
+            or not any(case.get('classname') == reminder_class for case in cases)
+            or any(summary[key] for key in ('failures', 'errors', 'skipped'))
+            or any(case.find(tag) is not None for case in cases for tag in ('failure', 'error', 'skipped'))):
+        raise SystemExit('Complete Android smoke requires both classes, navigation coverage, and no failures or skips')
 if summary['scope'] == 'skill-path':
     cases = [case for root in suites for case in root.iter('testcase')]
     expected = 'publicSkillPathExampleWorksAndMemberPracticeRequiresSignInInAllLanguages'

@@ -42,14 +42,14 @@ and signing diagnostics remain in the CI log if validation fails.
 ## Build selection
 
 The pull-request workflow `android-ads-compile.yml` automatically runs when its
-file, `mobile/**`, or its artifact/startup-verifier tests change. It uses the PR merge
+file, Android ad SDK/bridge, shared build inputs, or artifact/startup-verifier tests change. Unrelated iOS, store copy and content-only changes do not launch this lane. Ordinary PR runs verify build, package flags and two cold starts only; they do not request a real Google ad. It uses the PR merge
 commit recorded by GitHub; both that SHA and the PR head SHA are in the receipt.
 Artifact names include source SHA, workflow run ID and attempt so retries do
 not reuse an old artifact name. Retention is seven days.
 
 To retry a transient Google demo SDK failure on the current reviewed code,
 use GitHub Actions → **Build Android test advertising APK** → **Run workflow**
-and choose `main`. Other manual refs are skipped. The receipt records the exact
+and choose `main`, then explicitly select `sdk_display=true`. The default `false` verifies only compile/package/startup. Other manual refs are skipped. The receipt records the exact
 main commit and `source_event=workflow_dispatch`, with no PR head. This runs
 the same demo-only SDK, package, startup and device acceptance tests, without
 an artificial code change. A failed callback or no-fill remains a failed gate.
@@ -66,7 +66,7 @@ to any store.
 All advertising uses Google's documented demo App ID and interstitial ID. A
 bank deposit or publisher-account approval is not needed to build this package.
 The startup check does not log in, request advertising or exercise purchases.
-A separate instrumentation phase now probes the real Google SDK using only
+The separate, explicitly requested manual instrumentation phase probes the real Google SDK using only
 Google's demo IDs, with no account or purchase. Its own receipt must prove an
 actual demo label, show/impression callbacks and dismissal; compilation or
 startup alone never establishes those observations. That phase is outside the
