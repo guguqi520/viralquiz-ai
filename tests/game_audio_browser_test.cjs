@@ -19,14 +19,17 @@ async function check(browser,platform,language,deep){
   assert.deepEqual(movies,[],'no MP4 request before playing '+name);
   await film.locator('button.vq-film-start').click();
   const video=film.locator('video.vq-film-video');
-  assert.equal(await video.evaluate(v=>v.src),origin+'/vq-film-'+name+'.mp4');
+  const filmURL=new URL(await video.evaluate(v=>v.src));
+  assert.equal(filmURL.origin+filmURL.pathname,origin+'/vq-film-'+name+'.mp4');
+  assert.match(filmURL.search,/^\?cut=[a-f0-9]{12}$/);
+  assert.equal(await video.evaluate(v=>new URL(v.poster).search),filmURL.search);
   assert.ok(await video.evaluate(v=>v.controls&&v.playsInline&&!v.autoplay));
   assert.ok(await inBounds());
   if(deep&&await video.evaluate(v=>!!v.canPlayType('video/mp4; codecs="avc1.42E01E, mp4a.40.2"'))){
    await video.evaluate(v=>v.play());
    await page.waitForFunction(()=>document.querySelector('video.vq-film-video').currentTime>0&&VQGameAudio.status().ducked,null,{timeout:10000});
    assert.ok(movies.includes('/vq-film-'+name+'.mp4'));
-   assert.deepEqual(await video.evaluate(v=>[v.videoWidth,v.videoHeight,Math.round(v.duration),v.textTracks[0]?.language,v.textTracks[0]?.cues?.length]),[1280,720,16,language,5]);
+   assert.deepEqual(await video.evaluate(v=>[v.videoWidth,v.videoHeight,Math.round(v.duration),v.textTracks[0]?.language,v.textTracks[0]?.cues?.length]),[1280,720,16,language,name==='echo'?8:5]);
    assert.equal(await film.locator('.vq-film-reveal').count(),0);
    await video.evaluate(v=>v.pause());
    await page.waitForFunction(()=>!VQGameAudio.status().ducked);
