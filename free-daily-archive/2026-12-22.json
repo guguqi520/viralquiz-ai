@@ -1,0 +1,1018 @@
+{
+  "accepted_count": 48,
+  "audience": "free",
+  "date": "2026-12-22",
+  "review_policy": "ai_independent_review_v1",
+  "routing_policy": "content-category-v1",
+  "rows": [
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let x be the number of 8-cent tokens and y the number of 3-cent tokens. The total count gives x + y = 14, and the value gives 8x + 3y = 82. Substituting y = 14 - x gives 8x + 42 - 3x = 82, so 5x = 40 and x = 8. The other options do not satisfy both equations.",
+        "设 x 为8分代币个数，y 为3分代币个数。由总数得 x + y = 14，由总价得 8x + 3y = 82。代入 y = 14 - x，得 8x + 42 - 3x = 82，所以 5x = 40，x = 8。其余选项都不同时满足这两个条件。"
+      ],
+      "id": "fq-auto-0c27d981857f5dc4e01c7e6002a2c1aa",
+      "public_category": "ai",
+      "question": [
+        "A jar has only 3-cent and 8-cent tokens. There are 14 tokens worth 82 cents. How many 8-cent tokens are there?",
+        "一个罐子里只有3分和8分代币。共有14个，合计82分。8分代币有几个？",
+        [
+          "8|8",
+          "7|7",
+          "9|9",
+          "6|6"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Write the number as 10a+b. The rule says 10a+b = 4(a+b), so 6a=3b and b=2a. Since the digits differ by 1, the only possible digits are a=1 and b=2, giving 12. The other choices fail either the 4-times-sum rule or the digit gap rule.",
+        "把数记作 10a+b。条件是 10a+b = 4(a+b)，所以 6a=3b，得到 b=2a。又因为两位数字相差 1，所以只能是 a=1、b=2，原数为 12。其余选项要么不等于数字和的 4 倍，要么不满足两位数相差 1。"
+      ],
+      "id": "fq-auto-0f6362fadf9a8975f8c271e726bd32f5",
+      "public_category": "ai",
+      "question": [
+        "A two-digit number is 4 times the sum of its digits, and its digits differ by 1. What number is it?",
+        "一个两位数等于它各位数字之和的 4 倍，并且两个数字相差 1。这个数是多少？",
+        [
+          "12|12",
+          "21|21",
+          "24|24",
+          "18|18"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "Only fish A can fit the clue set. The puzzle says a fish gasps only when dissolved oxygen is below 8 mg/L, and A is in 6 mg/L while B is in 9 mg/L. So A is the gasping fish, and B is not.",
+        "只有 A 鱼符合全部线索。题目说明，溶解氧低于 8 mg/L 时鱼才会张口呼吸；A 所在水中是 6 mg/L，B 所在水中是 9 mg/L。所以张口呼吸的是 A，不是 B。"
+      ],
+      "id": "fq-auto-119f50a91d1a59309416588d08ae70c0",
+      "public_category": "trivia",
+      "question": [
+        "Two fish are in separate tanks. A fish gasps only when dissolved oxygen is below 8 mg/L. Tank A has 6 mg/L and tank B has 9 mg/L. Which fish is gasping?",
+        "两条鱼分别在不同水箱里。只有当溶解氧低于 8 mg/L 时，鱼才会张口呼吸。A 缸是 6 mg/L，B 缸是 9 mg/L。哪条鱼在张口呼吸？",
+        [
+          "A|A",
+          "B|B",
+          "Both fish|两条鱼都是",
+          "Neither fish|都不是"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "Assume the gas amount stays fixed, the container is rigid, and the gas behaves ideally. In a rigid container, pressure is proportional to absolute temperature. From 300 K to 400 K, the pressure scales by 4/3, so 90 kPa becomes 120 kPa.",
+        "假设气体量不变，容器刚性不变，并把气体视为理想气体。刚性容器中，压强与绝对温度成正比。由 300 K 升到 400 K，压强变为原来的 4/3，所以 90 kPa 变成 120 kPa。"
+      ],
+      "id": "fq-auto-11bba2003aa2bc475fa3f3cd1171b6e1",
+      "public_category": "trivia",
+      "question": [
+        "A sealed rigid container has gas at 90 kPa and 27 C. It is heated to 127 C. Assume no gas enters or leaves and volume stays fixed. What is the final pressure?",
+        "一个密封刚性容器里有气体，初始压强是 90 kPa，温度是 27 C。把它加热到 127 C。假设没有气体进出，体积保持不变。最终压强是多少？",
+        [
+          "100 kPa|100 kPa",
+          "110 kPa|110 kPa",
+          "120 kPa|120 kPa",
+          "130 kPa|130 kPa"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "At constant pressure, volume is proportional to temperature, so 3 L at 200 K becomes 3 × 300/200 = 4.5 L at 300 K. Then it is compressed to half of that volume, giving 2.25 L. The temperature change and compression must both be applied.",
+        "在压强不变时，体积与温度成正比，所以 200 K 时的 3 L 变到 300 K 时是 3 × 300/200 = 4.5 L。接着又被压缩到这个体积的一半，得到 2.25 L。必须同时考虑升温和压缩两步。"
+      ],
+      "id": "fq-auto-129cdc30ab1f6f85ff902d24f879e7f6",
+      "public_category": "trivia",
+      "question": [
+        "A gas is 3 L at 200 K. Assume pressure stays constant while it warms to 300 K, and then the new volume is compressed to half. What is the final volume?",
+        "某气体在 200 K 时体积是 3 L。假设压强保持不变，它先被加热到 300 K，然后把新的体积压缩到一半。最终体积是多少？",
+        [
+          "1.5 L|1.5 L",
+          "4.5 L|4.5 L",
+          "2.25 L|2.25 L",
+          "3.0 L|3.0 L"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "To maximize AB - CD using 1, 4, 6, and 9 once each, make the minuend as large as possible and the subtrahend as small as possible. The best choice is 94 - 61 = 33. Other plausible pairings give 96 - 41 = 55, which is too large, or 91 - 64 = 27, which is smaller. So 33 is the largest result below 40.",
+        "要把 1、4、6、9 各用一次，并让 AB - CD 尽量大但仍小于40，就要让被减数尽量大、减数尽量小。最优是94 - 61 = 33。其他搭配要么结果超过40，如96 - 41 = 55，要么更小，如91 - 64 = 27。所以小于40的最大结果是33。"
+      ],
+      "id": "fq-auto-18939fc9cae05633151ea63f3f5cf380",
+      "public_category": "ai",
+      "question": [
+        "Use the digit cards 1, 4, 6, 9 once each to make AB - CD. What is the largest possible result that is still below 40?",
+        "把数字卡 1、4、6、9 各用一次，组成 AB - CD。仍然小于40的最大结果是多少？",
+        [
+          "27|27",
+          "33|33",
+          "35|35",
+          "45|45"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "Assume the bell time is read on the vault clock, and that clock is 6 minutes fast. The guard note says the event happened at true 09:12, and the bell rings 17 minutes later in real time. So the true bell time is 09:29, and the fast clock reads 09:35. The other options are off by the clock offset or the waiting time.",
+        "设贝尔时间按保险库时钟读数计算，而且这块钟快 6 分钟。记录写的是事件发生在真实 09:12，铃声在真实时间再过 17 分钟响起，所以真实响铃是 09:29，快钟显示 09:35。其余选项要么少算了偏差，要么少算了等待时间。"
+      ],
+      "id": "fq-auto-19ee5eaf5abe4953dbb545af9fb62477",
+      "public_category": "trivia",
+      "question": [
+        "A vault clock is 6 minutes fast. A guard note says the seal check happened at true 09:12, and the bell rings 17 minutes later in real time. What time does the vault clock show when the bell rings?",
+        "保险库时钟快 6 分钟。记录写明封条检查发生在真实 09:12，而铃声在真实时间再过 17 分钟响起。铃响时保险库时钟显示几点？",
+        [
+          "09:27|09:27",
+          "09:35|09:35",
+          "09:41|09:41",
+          "09:18|09:18"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "The rule is: reverse the row, then change each symbol by the cycle ◆→▲→●→◆. For ◆ ▲ ●, reversing gives ● ▲ ◆, and transforming gives ◆ ● ▲. Only option 3 matches this exact visible-symbol rule.",
+        "规则是：先把整行倒过来，再按循环 ◆→▲→●→◆ 逐个替换。对 ◆ ▲ ● 来说，倒过来是 ● ▲ ◆，再变换后得到 ◆ ● ▲。只有第 3 项完全符合这个可见符号规则。"
+      ],
+      "id": "fq-auto-1ca4658c9eb4c23965366401d2e8ae53",
+      "public_category": "visual",
+      "question": [
+        "Rule: reverse the row, then change each symbol by the cycle ◆→▲→●→◆. For ◆ ▲ ●, which option is correct?",
+        "规则：先把整行倒过来，再按循环 ◆→▲→●→◆ 逐个替换。对于 ◆ ▲ ●，哪个选项正确？",
+        [
+          "● ◆ ▲|● ◆ ▲",
+          "▲ ● ◆|▲ ● ◆",
+          "◆ ● ▲|◆ ● ▲",
+          "◆ ▲ ●|◆ ▲ ●"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "Read the row exactly as shown: ▲ ■ ● ◆. The rule says move the first symbol to the end. So the new row is ■ ● ◆ ▲. Option 4 matches that printed order. The others keep the wrong symbol positions.",
+        "按题目所示顺序读出：▲ ■ ● ◆。规则要求把第一个符号移到末尾，所以新顺序应是 ■ ● ◆ ▲。第四项与这个结果一致，其余选项的符号位置都不对。"
+      ],
+      "id": "fq-auto-1f585254d6edd357174a3d30715f111d",
+      "public_category": "visual",
+      "question": [
+        "A printer shows the row ▲ ■ ● ◆. It moves the first symbol to the end, with no other change. Which row appears after printing?",
+        "打印机显示一行 ▲ ■ ● ◆。它会把第一个符号移到末尾，除此之外不变。打印后会出现哪一行？",
+        [
+          "▲ ■ ● ◆|▲ ■ ● ◆",
+          "■ ▲ ● ◆|■ ▲ ● ◆",
+          "● ◆ ▲ ■|● ◆ ▲ ■",
+          "■ ● ◆ ▲|■ ● ◆ ▲"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let the two digits be a and b. The number is 10a+b and its reverse is 10b+a. Their difference is 27, so 9(a-b)=27 and a-b=3. Also a+b=9, so a=6 and b=3. The number is 63. The distractors fit the sum or the difference, but not both.",
+        "设两位数为 a 和 b。原数是 10a+b，倒过来是 10b+a。两者差 27，所以 9(a-b)=27，得 a-b=3。又有 a+b=9，因此 a=6，b=3，所以答案是 63。干扰项要么满足和，要么满足差，但不能同时满足。"
+      ],
+      "id": "fq-auto-223c3f7b418d360d16441d9a0a926efb",
+      "public_category": "ai",
+      "question": [
+        "A two-digit number has digits that add to 9. The number is 27 more than its reversed digits. What is the number?",
+        "一个两位数的两个数字之和为 9。这个数比把数字倒过来后的数大 27。这个数是多少？",
+        [
+          "63|63",
+          "54|54",
+          "72|72",
+          "36|36"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "The number must be between 30 and 40, since a number ending in 5 is 10 larger when reversed only if the digits differ by 1 and the ones digit is 5. Check the options: 35 reverses to 53, which is 18 larger, so we need the exact equation 10(b-a)=18? Wait, let's solve directly: if the number is 10a+b, then 10b+a = 10a+b+18, so 9(b-a)=18 and b-a=2. The digit sum is 8, so a=3 and b=5. The number is 35.",
+        "这个数必定满足倒序后比原数大 18。设原数为 10a+b，则 10b+a = 10a+b+18，所以 9(b-a)=18，得 b-a=2。又数字和是 8，所以 a=3，b=5，原数是 35。其余选项不满足倒序增量条件。"
+      ],
+      "id": "fq-auto-2f01d4220db92bae61727dd5c53fc6f9",
+      "public_category": "ai",
+      "question": [
+        "A two-digit number has digit sum 8. Reversing its digits makes the number 18 larger. What is the number?",
+        "一个两位数的数字和是 8。把数字倒过来后，新数比原数大 18。这个数是多少？",
+        [
+          "35|35",
+          "26|26",
+          "44|44",
+          "53|53"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let the two-digit number be 10a + b. The reverse is 10b + a. The reverse is 27 smaller, so (10a+b) - (10b+a) = 27, giving 9(a-b)=27 and a-b=3. The digit sum is 11, so a+b=11. Solving gives a=7 and b=4, so the number is 74. The other choices fail either the sum or the 27 difference.",
+        "设这个两位数为 10a+b，倒过来是 10b+a。题目说倒数比原数小 27，所以 (10a+b) - (10b+a)=27，得到 9(a-b)=27，因此 a-b=3。又已知 a+b=11，联立得 a=7，b=4，所以原数是 74。其余选项要么和不是 11，要么反转差不是 27。"
+      ],
+      "id": "fq-auto-346888dc464ca7a19bfe10a0b74f8b46",
+      "public_category": "ai",
+      "question": [
+        "A two-digit number has digit sum 11. Reversing its digits makes the number 27 smaller. What is the number?",
+        "一个两位数的各位数字和是 11。把它的数字倒过来后，得到的数比原数小 27。这个数是多少？",
+        [
+          "74|74",
+          "65|65",
+          "83|83",
+          "92|92"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "Because the tanks are identical and both fish are fully submerged, the displaced water is the same in both cases. So the scale reading differs only by the fish mass. Fish B is 50 g heavier, so its tank weighs more.",
+        "因为两个水箱相同，而且两条鱼都完全浸没，所以排开水的重量相同。秤上的差别只来自鱼本身的质量。鱼B比鱼A重 50 克，所以鱼B那边的秤读数更大。"
+      ],
+      "id": "fq-auto-38241b6963e3123bd43797bb42728b6b",
+      "public_category": "trivia",
+      "question": [
+        "Two identical tanks sit on scales. Each has the same water and one fully submerged fish, no overflow, and both fish have the same volume. Fish A has mass 200 g, fish B has mass 250 g. Which scale reads more?",
+        "两个相同水箱分别放在秤上。每个水箱里有相同的水，各放入一条完全浸没的鱼，不溢水，而且两条鱼体积相同。鱼A质量200克，鱼B质量250克。哪个秤读数更大？",
+        [
+          "They read the same|两边读数相同",
+          "The tank with fish B reads more|装鱼B的水箱读数更大",
+          "The tank with fish A reads more|装鱼A的水箱读数更大",
+          "Not enough information|信息不足"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "The printed route should go right, up, left, down to return to the start. In the given path, the last step points up, but it must point down to cancel the earlier up move. So the wrong arrow is the fourth one, marked ↑ in the prompt. The other three steps are consistent with the square path.",
+        "这条路线要回到起点，应该依次向右、向上、向左、向下。题目里最后一步印成了向上，但要抵消前面的向上，那里必须是向下。所以错的是第四个箭头，也就是题干中的 ↑。前面三步都符合方形路线。"
+      ],
+      "id": "fq-auto-3ff72f9a820486e2d362c0cdc8dcf20e",
+      "public_category": "visual",
+      "question": [
+        "Start at S. Follow the printed path: S → A ↑ B ← C ↑ back to S. One arrow is reversed. Which arrow is wrong?",
+        "从 S 出发，按印刷路径走：S → A ↑ B ← C ↑ 回到 S。这里有一个箭头印反了。哪一个箭头错了？",
+        [
+          "first arrow →|第1个箭头 →",
+          "second arrow ↑|第2个箭头 ↑",
+          "third arrow ←|第3个箭头 ←",
+          "fourth arrow ↑|第4个箭头 ↑"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "Read the arrows row by row. Each next row is the previous row turned one step clockwise: up becomes right, right becomes down, down becomes left, and left becomes up. The third row is down, left, ? so the missing symbol must be up. The other arrows break the rotation rule.",
+        "逐行看箭头。每一行都是上一行顺时针转一格：上变右，右变下，下变左，左变上。第三行已经是下、左、?，所以缺少的符号必须是上。其他选项都破坏了这个旋转规律。"
+      ],
+      "id": "fq-auto-478e3af3a7ea9ecb266ccaa1a31f501c",
+      "public_category": "visual",
+      "question": [
+        "Rule: each row is the row above after every arrow turns one step clockwise. What belongs in the blank? ↑ → ↓ / → ↓ ← / ↓ ← ?",
+        "规则：每一行都由上一行中的每个箭头顺时针转一格得到。空格里应该是什么？↑ → ↓ / → ↓ ← / ↓ ← ?",
+        [
+          "↑|↑",
+          "→|→",
+          "←|←",
+          "↓|↓"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "Row A is ▲ → ◆ ←. Flipping every arrow gives ▲ ← ◆ →. Row B shows ▲ ← ● →, so only position 3 breaks the rule because ◆ should stay ◆. The other positions match exactly.",
+        "A 行是 ▲ → ◆ ←。把每个箭头翻转后应得 ▲ ← ◆ →。B 行显示的是 ▲ ← ● →，所以只有第 3 个位置错了，因为 ◆ 应该还是 ◆。其余位置都完全符合规则。"
+      ],
+      "id": "fq-auto-4967431184e06326afe1fbbe4b97804f",
+      "public_category": "visual",
+      "question": [
+        "Row A: ▲ → ◆ ←. Rule: flip every arrow only. Row B: ▲ ← ● →. Which position is wrong?",
+        "A 行：▲ → ◆ ←。规则：只把每个箭头翻转。B 行：▲ ← ● →。哪个位置错了？",
+        [
+          "1|1",
+          "2|2",
+          "3|3",
+          "4|4"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "Let the tens digit be t and the ones digit be t-4. Their sum is 14, so 2t-4=14 and t=9. The number is 95. The other choices miss the digit-sum rule.",
+        "设十位为 t，个位为 t-4。两位数数字和是 14，所以 2t-4=14，得 t=9。这个数是 95。其余选项都不满足数字和条件。"
+      ],
+      "id": "fq-auto-4a4d7f20244a53612efb3cbe57dff6ff",
+      "public_category": "ai",
+      "question": [
+        "A two-digit number has digit sum 14. Its ones digit is 4 less than its tens digit. What number is it?",
+        "一个两位数的数字和是 14。个位比十位少 4。这个数是多少？",
+        [
+          "95|95",
+          "86|86",
+          "74|74",
+          "68|68"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "Only 54 fits both rules: it is between 40 and 80, it is a multiple of 9, and its tens digit is one more than its ones digit. The other choices fail one of those checks.",
+        "只有 54 同时满足两条规则：它介于 40 和 80 之间，是 9 的倍数，而且十位数比个位数大 1。其余选项都至少有一条不符合。"
+      ],
+      "id": "fq-auto-4b2d8ec94cc81b8fe1363c118fed36f8",
+      "public_category": "ai",
+      "question": [
+        "Which two-digit number is a multiple of 9, greater than 40 and less than 80, with tens digit exactly one more than the ones digit?",
+        "哪个两位数是 9 的倍数，大于 40 且小于 80，并且十位数字恰好比个位数字大 1？",
+        [
+          "45|45",
+          "54|54",
+          "63|63",
+          "72|72"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "Move the last symbol to the front: ▲ ● ■ ● becomes ● ▲ ● ■. Then advance each symbol one step in the cycle ▲→●→■→▲, giving ■ ● ■ ▲. No other option matches both steps.",
+        "先把最后一个符号移到最前面：▲ ● ■ ● 变成 ● ▲ ● ■。再按循环 ▲→●→■→▲ 让每个符号前进一步，得到 ■ ● ■ ▲。只有这一项同时满足两步。"
+      ],
+      "id": "fq-auto-4fd92d7db0df83fe151c64abdd13c32c",
+      "public_category": "visual",
+      "question": [
+        "Rule: first move the last symbol to the front, then advance every symbol one step in the cycle ▲→●→■→▲. Start row: ▲ ● ■ ●. What row do you get?",
+        "规则：先把最后一个符号移到最前面，再按循环 ▲→●→■→▲ 让每个符号前进一格。起始一排是 ▲ ● ■ ●。会得到哪一排？",
+        [
+          "▲ ● ■ ▲|▲ ● ■ ▲",
+          "● ■ ● ▲|● ■ ● ▲",
+          "■ ● ■ ▲|■ ● ■ ▲",
+          "■ ▲ ● ■|■ ▲ ● ■"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "Row A should become row B by changing every hollow square ◻ into a filled square ◼, while the other symbols stay the same. Comparing the two rows, the first, second, and fourth symbols match that rule. Only the third symbol is wrong, because it should be ◼, not ◻.",
+        "按规则，行A变成行B时，只把空心方块◻改成实心方块◼，其他符号都不变。对比两行可知，第1、第2和第4个符号都符合规则，只有第3个符号错了，因为那里应该是◼，不是◻。"
+      ],
+      "id": "fq-auto-51ff95ea893bc6abaa9ac71e6551644c",
+      "public_category": "visual",
+      "question": [
+        "Row A is ◼ △ ◻ ▲. Row B should be the same row after changing each ◻ into ◼. In the printed Row B, which position is wrong if it is ◼ △ ◻ ▲?",
+        "A行是◼ △ ◻ ▲。B行应该是把每个◻都改成◼后的同一行。如果印出的B行为◼ △ ◻ ▲，哪一位错了？",
+        [
+          "1st|第1个",
+          "2nd|第2个",
+          "3rd|第3个",
+          "4th|第4个"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "Reverse the row first: ◆ ● ▲ ◆. Then apply the cycle ◆→▲, ▲→●, ●→◆ to each symbol. That gives ▲ ◆ ● ▲. The key trap is to transform before reversing, which produces a different row. Only the first option matches both steps.",
+        "先把整行倒过来，得到◆ ● ▲ ◆。再按循环 ◆→▲，▲→●，●→◆ 逐个替换，就变成▲ ◆ ● ▲。常见错误是先替换再倒序，结果会不同。只有第一个选项同时符合两步。"
+      ],
+      "id": "fq-auto-6a1dfa1e3f0fef4fe9f2cb81be760433",
+      "public_category": "visual",
+      "question": [
+        "Rule: reverse the row, then apply the cycle ◆→▲→●→◆ to each symbol. Start row: ◆ ▲ ● ◆. Which row is the result?",
+        "规则：先把整行倒过来，再按循环 ◆→▲→●→◆ 逐个替换。起始一行是◆ ▲ ● ◆。结果是哪一行？",
+        [
+          "▲ ◆ ● ▲|▲ ◆ ● ▲",
+          "◆ ▲ ● ◆|◆ ▲ ● ◆",
+          "● ◆ ▲ ●|● ◆ ▲ ●",
+          "▲ ● ◆ ▲|▲ ● ◆ ▲"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "First mirror the row by reversing it: □ △ ○ ●. Then swap every ○ with □ and every □ with ○, leaving △ unchanged. That gives ○ △ □ ●. Only option 1 matches exactly.",
+        "先把这一排左右镜像：□ △ ○ ●。再把每个 ○ 和 □ 互换，△ 保持不变，得到 ○ △ □ ●。只有第一项完全一致。"
+      ],
+      "id": "fq-auto-6fad84351961a48dc1d1c36ba69000f7",
+      "public_category": "visual",
+      "question": [
+        "Rule: first mirror the row left-to-right, then swap every ○ with □ and every □ with ○, leaving △ unchanged. Start row: ● ○ △ □. What row do you get?",
+        "规则：先把这一排左右镜像，再把每个 ○ 和 □ 互换，△ 保持不变。起始一排是 ● ○ △ □。会得到哪一排？",
+        [
+          "○ △ □ ●|○ △ □ ●",
+          "□ △ ○ ●|□ △ ○ ●",
+          "○ ○ △ ●|○ ○ △ ●",
+          "● △ □ ○|● △ □ ○"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let the number be 10a+b. Reversing it gives 10b+a. The difference is 27, so (10b+a) - (10a+b) = 9(b-a) = 27, hence b-a = 3. The digit sum is 9, so a+b=9. Solving gives a=3 and b=6, so the original number is 36. The other options fail either the reversal gap or the digit-sum rule.",
+        "设原数为10a+b，倒过来是10b+a。倒序后比原数大27，所以(10b+a) - (10a+b) = 9(b-a) = 27，因此 b-a=3。又已知数字和为9，所以 a+b=9。联立得 a=3，b=6，原数是36。其他选项不是倒序差27，就是数字和不对。"
+      ],
+      "id": "fq-auto-7191beefa9f4ebccc884b77ba9cb62e5",
+      "public_category": "ai",
+      "question": [
+        "A two-digit number has digits that differ by 3. Reversing the digits gives a number 27 larger, and the digit sum is 9. What is the original number?",
+        "一个两位数的两个数字相差3。把数字对调后，新数比原数大27，而且数字和是9。原数是多少？",
+        [
+          "24|24",
+          "36|36",
+          "47|47",
+          "69|69"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "The puzzle gives the rule that the buoyant force depends on fluid density and the volume displaced. The same fish is fully submerged in both tanks, so it displaces the same volume in each. Since saltwater is denser than freshwater, the buoyant force is larger in tank B. A and C reverse the density rule, and D ignores the stated facts.",
+        "题目已给出：浮力取决于流体密度和排开体积。同一条鱼完全浸没在两种水中时，排开的体积相同。因为盐水密度大于淡水，所以 B 缸中的浮力更大。A 和 C 把密度关系说反了，D 则忽略了题目给出的事实。"
+      ],
+      "id": "fq-auto-76eb8fd554bcbd4f74f256720514d2ff",
+      "public_category": "trivia",
+      "question": [
+        "A fish is fully submerged in two tanks at the same temperature. Tank A is freshwater and tank B is saltwater. The fish displaces the same volume in both tanks. Which tank exerts the larger buoyant force on the fish?",
+        "一条鱼在相同温度下完全浸没于两个水箱中。A 缸是淡水，B 缸是盐水。这条鱼在两个水箱中排开的体积相同。哪个水箱对鱼的浮力更大？",
+        [
+          "Tank A, because freshwater pushes harder|A 缸，因为淡水推得更大",
+          "Tank B, because saltwater is denser|B 缸，因为盐水密度更大",
+          "They are equal because the fish is the same|一样大，因为鱼是同一条",
+          "Neither tank exerts buoyant force|都没有浮力"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let the numbers be x, y, z. From x + y = 11 and x + z = 14, subtracting gives z - y = 3. Also y + z = 13, so adding all three equations gives 2x + 2y + 2z = 38 and x + y + z = 19. Then x = 6, y = 5, z = 8. Only option 2 matches 6, 5, 8 in order.",
+        "设三个数为 x、y、z。由 x+y=11 和 x+z=14 相减，得 z−y=3。再结合 y+z=13，把三式相加得 2x+2y+2z=38，所以 x+y+z=19。于是 x=6，y=5，z=8。只有选项2的顺序正好是 6、5、8。"
+      ],
+      "id": "fq-auto-7a9f78263f9f198a8f03b80a0098ff86",
+      "public_category": "ai",
+      "question": [
+        "Three whole numbers x, y, z are in order. They satisfy x + y = 11, y + z = 13, and x + z = 14. What is the ordered triple?",
+        "三个整数按 x、y、z 的顺序排列。它们满足 x+y=11，y+z=13，x+z=14。这个有序三元组是什么？",
+        [
+          "5, 6, 8|5，6，8",
+          "6, 8, 5|6，8，5",
+          "6, 5, 8|6，5，8",
+          "4, 7, 8|4，7，8"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "We need a 3-digit even number using 1, 2, 3, 4 with no repetition. The hundreds digit is 2 more than the units digit, so the only possible pairs are 3 and 1 or 4 and 2. If the units digit were 1, the hundreds digit would be 3, leaving 2 and 4 for the tens digit, so the number would be 324, not even. If the units digit is 2, the hundreds digit is 4, and the remaining digits are 1 and 3; the tens digit must be the smallest unused digit, which is 1, giving 412. That is the only fit.",
+        "要组成一个不重复使用 1、2、3、4 的三位偶数。百位比个位大 2，所以只能是 3 和 1，或 4 和 2。若个位是 1，则百位是 3，剩下 2 和 4，最小的未用数字当十位会得到 324，但它不是偶数。若个位是 2，则百位是 4，剩下 1 和 3，十位必须是最小的未用数字 1，于是得到 412。它是唯一符合条件的数。"
+      ],
+      "id": "fq-auto-7d22cb7342ca45184d7b5daed5c2cfe9",
+      "public_category": "ai",
+      "question": [
+        "Use digits 1, 2, 3, 4 once each. The number is even, the hundreds digit is 2 more than the units digit, and the tens digit is the smallest unused digit. What number is it?",
+        "用 1、2、3、4 各一次。这个数是偶数，百位比个位大 2，十位是剩下数字里最小的。这个数是多少？",
+        [
+          "324|324",
+          "421|421",
+          "342|342",
+          "412|412"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "The four cards must be used once each. Check the options: 91 - 45 = 46 is true, so the subtraction target is met. The others give 81, 79, and 35, so they fail. The trap is that all choices use the same cards, but only one subtraction lands on 46.",
+        "四张卡片都要各用一次。逐个检查：91−45=46 成立，所以正好满足目标。其余分别得到81、79、35，都不对。陷阱在于四个选项都用了相同数字，但只有这一组差是46。"
+      ],
+      "id": "fq-auto-828f9d4fde86f2673eb18db297fec113",
+      "public_category": "ai",
+      "question": [
+        "Four digit cards 1, 4, 5, 9 and one fixed minus sign are on a board. Use each card once to make a subtraction whose answer is 46. Which equation works?",
+        "板上有四张数字卡 1、4、5、9 和一个固定的减号。每张卡都要用一次，做出一个答案等于46的减法。哪一个算式可行？",
+        [
+          "91 - 45 = 46|91 − 45 = 46",
+          "95 - 14 = 81|95 − 14 = 81",
+          "94 - 15 = 79|94 − 15 = 79",
+          "54 - 19 = 35|54 − 19 = 35"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let the middle box have x cards. The clues say the first box has x - 1 and the third has x + (x - 1) = 2x - 1. The total is 14, so x - 1 + x + 2x - 1 = 14, which gives 4x - 2 = 14 and x = 4. That makes the three box counts 3, 4, and 7, so the middle box contains 4 cards.",
+        "设中间盒子有 x 张卡。线索说第一个盒子比它少 1 张，即 x - 1；第三个盒子是前两个之和，即 x + (x - 1) = 2x - 1。总数是 14，所以 x - 1 + x + 2x - 1 = 14，得到 4x - 2 = 14，x = 4。于是三个盒子分别是 3、4、7 张，所以中间盒子是 4 张。"
+      ],
+      "id": "fq-auto-86088de99b744cbb2dcbc4015a401141",
+      "public_category": "ai",
+      "question": [
+        "Three boxes hold cards. Box 1 has one fewer card than Box 2. Box 3 has as many cards as Boxes 1 and 2 together. The total number of cards is 14. How many cards are in Box 2?",
+        "有三个盒子装着卡片。1 号盒子的卡片数比 2 号盒子少 1 张。3 号盒子的卡片数等于 1 号和 2 号加起来。卡片总数是 14。2 号盒子里有几张？",
+        [
+          "4|4",
+          "3|3",
+          "5|5",
+          "6|6"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "Apply the symbol map exactly once to each character: ▲ becomes ▶, ▶ becomes ▼, ▼ becomes ◀, and ◆ stays ◆. So ▲◆▶▼ turns into ▶◆▼◀. The other choices break the stated one-to-one replacement or change ◆.",
+        "按规则逐个替换：▲ 变 ▶，▶ 变 ▼，▼ 变 ◀，◆ 保持 ◆。所以 ▲◆▶▼ 变成 ▶◆▼◀。其他选项都违背了这个一一替换或把 ◆ 改掉了。"
+      ],
+      "id": "fq-auto-8a7a60752eb3f2b4736cdd04b753ff5f",
+      "public_category": "visual",
+      "question": [
+        "Rule: ▲ becomes ▶, ▶ becomes ▼, ▼ becomes ◀, and ◆ stays ◆. Apply it to ▲◆▶▼. Which row is correct?",
+        "规则：▲ 变成 ▶，▶ 变成 ▼，▼ 变成 ◀，◆ 保持 ◆。把它用在 ▲◆▶▼ 上。哪一行正确？",
+        [
+          "▶◆◀▼|▶◆◀▼",
+          "◆▶▼◀|◆▶▼◀",
+          "▶◆▼◀|▶◆▼◀",
+          "◀◆▼▶|◀◆▼▶"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "For the same gas at the same temperature, Boyle's law says pressure is inversely proportional to volume. Syringe A goes from 12 mL to 8 mL, so its pressure is multiplied by 12/8 = 1.5. Syringe B goes from 18 mL to 12 mL, so its pressure is multiplied by 18/12 = 1.5. The increases are equal, so neither is larger.",
+        "在相同温度下，同一种气体满足波义耳定律，压强与体积成反比。A 从 12 mL 压到 8 mL，压强变为原来的 12/8 = 1.5 倍；B 从 18 mL 压到 12 mL，压强也变为 18/12 = 1.5 倍。两者增幅相同，所以没有谁更大。"
+      ],
+      "id": "fq-auto-907e164e48a085353fbe946a2858d9d9",
+      "public_category": "trivia",
+      "question": [
+        "Two sealed syringes contain the same gas at the same temperature. Assume Boyle's law is exact. Syringe A is compressed from 12 mL to 8 mL. Syringe B is compressed from 18 mL to 12 mL. Which final pressure is larger?",
+        "两个密封注射器里的气体相同，温度也相同。假设波义耳定律完全成立。A 从 12 mL 压到 8 mL，B 从 18 mL 压到 12 mL。哪一个最终压强更大？",
+        [
+          "A is larger|A 更大",
+          "B is larger|B 更大",
+          "A becomes lower|A 反而更低",
+          "They are equal|两者相等"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "With no currents and the same temperature, passive motion tells the density story. A fish that rises without swimming must be less dense than the water, while a fish that sinks without swimming must be more dense than the water. That makes option one the only possibility.",
+        "在没有水流、温度相同的条件下，被动运动说明密度关系。若鱼不游泳也会上浮，它的平均密度一定小于水；若不游泳也会下沉，它的平均密度一定大于水。因此只有第一个选项成立。"
+      ],
+      "id": "fq-auto-96b6a5fb46dd8c97292f9b4a64602622",
+      "public_category": "trivia",
+      "question": [
+        "Two fish, A and B, are placed in identical tanks of fresh water. No currents act, temperature stays the same, and only density matters. A rises without swimming; B sinks without swimming. What must be true?",
+        "两条鱼 A 和 B 放在相同的淡水缸里。没有水流，温度不变，只考虑密度。A 不游泳也会上浮，B 不游泳也会下沉。下列哪项一定正确？",
+        [
+          "A is less dense than water and B is more dense than water|A 的密度小于水，B 的密度大于水",
+          "A is more dense than water and B is less dense than water|A 的密度大于水，B 的密度小于水",
+          "Both fish are less dense than water|两条鱼的密度都小于水",
+          "Both fish are more dense than water|两条鱼的密度都大于水"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let the number be n. From the remainder clues, n is 2 more than a multiple of 5 and 1 more than a multiple of 3. Checking the even numbers in range gives 22 as the only one that fits both conditions. The others fail at least one divisor rule.",
+        "设这个数为 n。由余数条件可知，n 除以 5 余 2，除以 3 余 1。检查范围内的偶数，只有 22 同时满足这两个条件。其余选项至少违反一条除法规则。"
+      ],
+      "id": "fq-auto-995767b1cd3a7340a86370579b6e436b",
+      "public_category": "ai",
+      "question": [
+        "Which even number from 20 to 50 leaves remainder 2 when divided by 5 and remainder 1 when divided by 3?",
+        "20 到 50 之间哪个偶数除以 5 余 2，除以 3 余 1？",
+        [
+          "22|22",
+          "32|32",
+          "37|37",
+          "42|42"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "Use the pressure-volume rule given in the prompt, with temperature constant. The gas starts at 120 mL and 100 kPa, then shrinks to 80 mL. So pressure must rise by the same factor 120/80 = 1.5, giving 150 kPa. The other choices come from using the wrong volume ratio or forgetting the inverse relation.",
+        "题目已给出温度不变时的压强体积关系。气体从 120 mL 变成 80 mL，体积缩小到原来的 2/3，所以压强要增大到原来的 1.5 倍，即 150 kPa。其他选项要么把比例用反了，要么忘了压强和体积成反比。"
+      ],
+      "id": "fq-auto-9fd3ad72ee6fc06bd06c68f0f702b551",
+      "public_category": "trivia",
+      "question": [
+        "A sealed syringe contains gas at 100 kPa and 120 mL. Temperature stays constant, and the gas follows P1V1 = P2V2. If the volume is compressed to 80 mL, what is the new pressure?",
+        "一个密封注射器里有气体，压强是 100 kPa，体积是 120 mL。温度保持不变，气体满足 P1V1 = P2V2。若体积被压缩到 80 mL，新压强是多少？",
+        [
+          "120 kPa|120 kPa",
+          "130 kPa|130 kPa",
+          "160 kPa|160 kPa",
+          "150 kPa|150 kPa"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "At the same temperature, pressure is proportional to amount of gas divided by volume. Compare each container: A is 6/4 = 1.5, B is 5/3, C is 8/6, and D is 7/5. The largest value is 5/3, so B has the highest pressure. The other choices are close but all smaller ratios.",
+        "在同一温度下，压强与气体的量除以体积成正比。分别比较：A是6/4=1.5，B是5/3，C是8/6，D是7/5。最大的比值是5/3，所以B压强最高。其他选项都很接近，但比值更小。"
+      ],
+      "id": "fq-auto-a19ed5644c57b460903b07a195042985",
+      "public_category": "trivia",
+      "question": [
+        "Same gas, same temperature. Pressure is proportional to mass divided by volume. Which container has the highest pressure: A 6 g in 4 L, B 5 g in 3 L, C 8 g in 6 L, or D 7 g in 5 L?",
+        "同一种气体、同一温度下，压强与气体质量除以体积成正比。A是6克装在4升，B是5克装在3升，C是8克装在6升，D是7克装在5升。哪一个压强最高？",
+        [
+          "A: 6 g in 4 L|A：6克装在4升",
+          "B: 5 g in 3 L|B：5克装在3升",
+          "C: 8 g in 6 L|C：8克装在6升",
+          "D: 7 g in 5 L|D：7克装在5升"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "The number must be odd and end in 3 modulo 4, so among the listed choices only 27 fits both 20 to 35 and the three remainder rules. Check: 27 leaves remainders 1, 3, and 2 when divided by 2, 4, and 5, so it matches exactly. The other options fail at least one divisor.",
+        "这个数必须在 20 到 35 之间，而且对 2、4、5 的余数都要同时满足条件。逐个核对，只有 27 对 2 余 1，对 4 余 3，对 5 余 2，完全符合。其余选项至少有一个余数不对。"
+      ],
+      "id": "fq-auto-b30173650d340773a5896c6aef547931",
+      "public_category": "ai",
+      "question": [
+        "A number is between 20 and 35. It leaves remainders 1, 3, and 2 when divided by 2, 4, and 5. Which number is it?",
+        "一个整数在 20 到 35 之间。它分别除以 2、4、5 时余数是 1、3、2。这个数是多少？",
+        [
+          "23|23",
+          "31|31",
+          "27|27",
+          "33|33"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "Goldie must be by the bubbler. The bubbler side has more oxygen, and the clue says the fish with fewer surface trips is in the more oxygen-rich place. Goldie makes fewer trips than Bluey, while Bluey is not by the bubbler, so Bluey must be by the heater and Goldie by the bubbler.",
+        "金鱼 Goldie 必在曝气器旁。因为曝气器一侧氧气更多，而线索说更少上浮的鱼就在氧气更丰富的一侧。Goldie 上浮次数更少，Bluey 又不在曝气器旁，所以 Bluey 只能在加热器旁，Goldie 在曝气器旁。"
+      ],
+      "id": "fq-auto-b6e2262144ecf5a2e588a9cdb7e8fcd4",
+      "public_category": "trivia",
+      "question": [
+        "In a tank, one fish is beside the bubbler and the other is beside the heater. The bubbler side has more oxygen and the heater side is warmer. The fish with fewer surface trips is in the more oxygen-rich place. Goldie takes fewer trips than Bluey, and Bluey is not by the bubbler. Which fish is by the bubbler?",
+        "在鱼缸里，一条鱼在曝气器旁，另一条在加热器旁。曝气器一侧氧气更多，加热器一侧更暖。上浮次数更少的鱼在氧气更丰富的一侧。Goldie 上浮次数比 Bluey 少，而且 Bluey 不在曝气器旁。谁在曝气器旁？",
+        [
+          "Goldie|Bluey",
+          "Bluey|Goldie",
+          "Both fish|两条鱼都在",
+          "Neither fish|两条鱼都不在"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let the larger number be n and the smaller be n - 4. Their product is 45, so n(n - 4) = 45. That gives n^2 - 4n - 45 = 0, which factors as (n - 9)(n + 5) = 0. The positive solution is 9, so the pair is 9 and 5. The other answers do not satisfy both the difference and the product.",
+        "设较大整数为 n，较小整数为 n-4。由题意有 n(n-4)=45，得到 n^2-4n-45=0，分解为 (n-9)(n+5)=0。正整数解是 9，所以这两个数是 9 和 5。其余选项都不能同时满足差为 4 和乘积为 45。"
+      ],
+      "id": "fq-auto-b7c20b7322649e0ccc71f2144fbabba2",
+      "public_category": "ai",
+      "question": [
+        "Two positive integers differ by 4, and their product is 45. What is the larger integer?",
+        "两个正整数相差 4，乘积是 45。较大的整数是多少？",
+        [
+          "9|9",
+          "7|7",
+          "5|5",
+          "11|11"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "The rule changes each symbol in both rows: ▲ becomes ●, ● becomes ■, and ■ becomes ▲. Starting from ▲ ● ■ ●, the correct result is ● ■ ▲ ■. The displayed right row is ● ■ ● ■, so only the third symbol is wrong.",
+        "规则要求两行中的每个符号同时变化：▲ 变成 ●，● 变成 ■，■ 变成 ▲。左边 ▲ ● ■ ● 应该变成 ● ■ ▲ ■。题目右边写成了 ● ■ ● ■，所以只有第 3 个符号错了。"
+      ],
+      "id": "fq-auto-ba23620d038b4c2681f35b0776ee9783",
+      "public_category": "visual",
+      "question": [
+        "Rule: every ▲ becomes ●, every ● becomes ■, and every ■ becomes ▲. Left row: ▲ ● ■ ●. Right row: ● ■ ● ■. Which position is wrong?",
+        "规则：每个 ▲ 都变成 ●，每个 ● 都变成 ■，每个 ■ 都变成 ▲。左边一行是 ▲ ● ■ ●。右边一行是 ● ■ ● ■。哪一位错了？",
+        [
+          "1|1",
+          "2|2",
+          "3|3",
+          "4|4"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "Assume the gas stays at constant temperature and the plunger moves freely, so Boyle's law applies: pressure times volume stays constant. Thus 100 kPa × 8 mL = 80 kPa × V, giving V = 10 mL. The other choices break the inverse pressure-volume relation.",
+        "假设气体温度不变且活塞可自由移动，因此可用玻意耳定律：压强乘体积保持不变。于是 100 kPa × 8 mL = 80 kPa × V，得到 V = 10 mL。其他选项都不符合压强与体积的反比关系。"
+      ],
+      "id": "fq-auto-cb129d18e5567409f6809cc327b5a6cf",
+      "public_category": "trivia",
+      "question": [
+        "A sealed gas sample is 8 mL at 100 kPa. Assume constant temperature, no leaks, and a free plunger. If outside pressure becomes 80 kPa, what is the new volume?",
+        "一份密封气体在 100 kPa 时体积是 8 mL。假设温度不变、无泄漏、活塞可自由移动。若外界压强变为 80 kPa，新体积是多少？",
+        [
+          "8 mL|8 mL",
+          "10 mL|10 mL",
+          "12 mL|12 mL",
+          "16 mL|16 mL"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "Apply the rule in two steps. First rotate each symbol through the cycle △→○→■→△, so △ ○ ■ becomes ○ ■ △. Then mirror the row left to right, giving △ ■ ○. Only the third option matches both steps exactly.",
+        "按规则分两步做。先把每个符号按循环 △→○→■→△ 变换，所以 △ ○ ■ 先变成 ○ ■ △。再把这一行左右镜像，得到 △ ■ ○。只有第三个选项完全符合这两步。"
+      ],
+      "id": "fq-auto-d45d28950c401853233e2bc969d15e55",
+      "public_category": "visual",
+      "question": [
+        "Rule: replace each symbol by the next one in the cycle △→○→■→△, then reverse the row. What does △ ○ ■ become?",
+        "规则：先把每个符号替换成循环 △→○→■→△ 中的下一个，再把整行左右翻转。△ ○ ■ 会变成什么？",
+        [
+          "○ ■ △|○ ■ △",
+          "■ ○ △|■ ○ △",
+          "△ ■ ○|△ ■ ○",
+          "○ △ ■|○ △ ■"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "The row has four overlapping adjacent pairs: positions 1-2, 2-3, 3-4, and 4-5. In ●●●○●, only the first two pairs are ●●, so the count is 2. The other options ignore overlap or count single dots instead of pairs.",
+        "这一排有四个重叠相邻对：第1-2、第2-3、第3-4、第4-5位。对 ●●●○● 来说，只有前两个是 ●●，所以答案是 2。其余选项要么没算重叠，要么把单个点也算进去了。"
+      ],
+      "id": "fq-auto-d6409589d40244607ee2fd76abf5f3ba",
+      "public_category": "ai",
+      "question": [
+        "Count the overlapping adjacent pairs in ●●●○●. A pair counts only when both symbols are ●. How many matching pairs are there?",
+        "数一数 ●●●○● 中重叠的相邻成对。只有两个符号都是 ● 时，这一对才算匹配。共有多少个匹配对？",
+        [
+          "1|1",
+          "2|2",
+          "3|3",
+          "4|4"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "The two film fragments are reverses of each other: ▲ ● ■ becomes ■ ● ▲. The middle position stays the same under reversal, so the shared center is ●. The other choices put a different symbol in the center and break the reversible match.",
+        "这两段胶片互为倒读：▲ ● ■ 反过来是 ■ ● ▲。在倒读时，中间位置不会变，所以共享的中心符号只能是 ●。其他选项把别的符号放在中心，和可逆匹配不符。"
+      ],
+      "id": "fq-auto-dfd230f6a6c3a1603bee6f9619c7cdb5",
+      "public_category": "visual",
+      "question": [
+        "Two reversible film fragments are shown as ▲ ● ■ and ■ ● ▲. They must match as mirror images, sharing one center symbol. Which symbol is in the invariant center?",
+        "两段可逆胶片片段分别是 ▲ ● ■ 和 ■ ● ▲。它们必须像镜子一样对应，并共享一个中心符号。哪个符号在不变的中心位置？",
+        [
+          "●|●",
+          "▲|▲",
+          "■|■",
+          "●▲|●▲"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "Use the stated rule on each symbol: ▲ becomes ■, ■ becomes ○, and ○ becomes ▲. So ▲ ○ ■ turns into ■ ▲ ○. Then reverse that row to get ○ ▲ ■. Only the first option matches both steps.",
+        "按规则逐个替换：▲ 变成 ■，■ 变成 ○，○ 变成 ▲。所以 ▲ ○ ■ 先变成 ■ ▲ ○。再把整排倒过来，得到 ○ ▲ ■。只有第一个选项同时符合这两步。"
+      ],
+      "id": "fq-auto-e29a2c240d5504a97c338f5d85d685d7",
+      "public_category": "visual",
+      "question": [
+        "Rule: replace ▲ with ■, ■ with ○, and ○ with ▲, then reverse the whole row. What comes from ▲ ○ ■?",
+        "规则：把 ▲ 换成 ■，把 ■ 换成 ○，把 ○ 换成 ▲，然后把整排倒过来。▲ ○ ■ 会变成什么？",
+        [
+          "○ ▲ ■|○ ▲ ■",
+          "■ ○ ▲|■ ○ ▲",
+          "▲ ■ ○|▲ ■ ○",
+          "○ ■ ▲|○ ■ ▲"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "Step 1: flip every arrow 180 degrees, so ▲ ▶ ▼ becomes ▼ ◀ ▲. Then move the leftmost symbol to the end, giving ◀ ▲ ▼. Step 2 repeats the same rule: flip to ▶ ▼ ▲, then move the leftmost to the end, giving ▼ ▲ ▶. Only that option matches both steps.",
+        "第1步先把每个箭头旋转180度，所以▲ ▶ ▼变成▼ ◀ ▲。再把最左边的符号移到末尾，得到◀ ▲ ▼。第2步再重复同样规则：先变成▶ ▼ ▲，再把最左边移到末尾，得到▼ ▲ ▶。只有这个选项符合两步后的结果。"
+      ],
+      "id": "fq-auto-e29ab72cc34848dbf5cbea0ea5f9063f",
+      "public_category": "visual",
+      "question": [
+        "Start with ▲ ▶ ▼. Each step, first flip every arrow 180 degrees, then move the leftmost symbol to the end. What appears after 2 steps?",
+        "从▲ ▶ ▼开始。每一步先把每个箭头旋转180度，再把最左边的符号移到末尾。2步后出现什么？",
+        [
+          "▲ ▼ ▶|▲ ▼ ▶",
+          "▼ ▲ ▶|▼ ▲ ▶",
+          "◀ ▲ ▼|◀ ▲ ▼",
+          "▶ ▼ ▲|▶ ▼ ▲"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "A vertical mirror reverses left and right, so the arrow order also reverses. The row → ↑ ↙ becomes ↘ ↑ ← after mirroring each symbol and reading it back in order. The other choices keep the order wrong or miss the mirrored directions.",
+        "竖直镜子会左右翻转，所以箭头顺序也要倒过来。原来的 → ↑ ↙ 先分别镜像成 ↔ 方向对应的 ↘ ↑ ←，再按镜中顺序读出。其他选项要么顺序错了，要么方向没有真正镜像。"
+      ],
+      "id": "fq-auto-e94766b249e88d19b6c837333e5587f6",
+      "public_category": "visual",
+      "question": [
+        "Reflect this row across a vertical mirror: → ↑ ↙. Read the mirror image from left to right. What is the new row?",
+        "把这一排箭头沿竖直镜子反射：→ ↑ ↙。按镜中从左到右读出，新的一排是什么？",
+        [
+          "→ ↑ ↙|→ ↑ ↙",
+          "↘ ↑ ←|↘ ↑ ←",
+          "← ↑ ↘|← ↑ ↘",
+          "↙ ↑ →|↙ ↑ →"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "Use the combined gas law with the stated assumptions: V2 = V1 × (P1/P2) × (T2/T1). Substituting gives V2 = 4.0 × (80/120) × (360/300) = 4.0 × 2/3 × 6/5 = 3.2 L. The other choices come from using only pressure or only temperature, which the prompt does not allow.",
+        "按题目给出的假设，用综合气体定律：V2 = V1 × (P1/P2) × (T2/T1)。代入得 V2 = 4.0 × (80/120) × (360/300) = 4.0 × 2/3 × 6/5 = 3.2 L。其余选项都是只看压力或只看温度，题目不允许这样做。"
+      ],
+      "id": "fq-auto-ec20a64969f7e4154cfacf729abb3516",
+      "public_category": "trivia",
+      "question": [
+        "A sealed sample of ideal gas has V1 = 4.0 L at P1 = 80 kPa and T1 = 300 K. It changes to P2 = 120 kPa and T2 = 360 K. Assume the gas amount stays the same and the gas is ideal. What is V2?",
+        "一份密封的理想气体，初态为 V1 = 4.0 L，P1 = 80 kPa，T1 = 300 K。它变到 P2 = 120 kPa，T2 = 360 K。假设气体物质的量不变，且气体是理想气体。V2 是多少？",
+        [
+          "2.4 L|2.4 L",
+          "3.2 L|3.2 L",
+          "4.0 L|4.0 L",
+          "4.8 L|4.8 L"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "The mug starts with 80 mL coffee and 20 mL milk, so it is 80 percent coffee. Pouring out 25 mL removes 20 mL coffee and 5 mL milk, leaving 60 mL coffee and 15 mL milk. Adding 15 mL milk makes 60 coffee and 30 milk. The cup now has 80 percent coffee, so pouring 10 mL back adds 8 mL coffee and 2 mL milk. The mug ends with 68 mL coffee.",
+        "原杯最初有 80 mL 咖啡和 20 mL 牛奶，所以咖啡占 80%。倒出 25 mL 时，会带走 20 mL 咖啡和 5 mL 牛奶，剩下 60 mL 咖啡和 15 mL 牛奶。再加 15 mL 牛奶后，变成 60 咖啡和 30 牛奶。此时杯中仍是 80% 咖啡，所以倒回 10 mL 会带回 8 mL 咖啡和 2 mL 牛奶。最后原杯里有 68 mL 咖啡。"
+      ],
+      "id": "fq-auto-fee344c14af4bd128e5094eaefbf77f6",
+      "public_category": "trivia",
+      "question": [
+        "A mug has 80 mL coffee and 20 mL milk, mixed evenly. You pour 25 mL into an empty cup. Then add 15 mL milk to the mug and mix. Finally, pour 10 mL from the cup back into the mug. How much coffee is in the mug now?",
+        "一个杯子里有 80 mL 咖啡和 20 mL 牛奶，并且已经混匀。先倒出 25 mL 到空杯里。然后向原杯加入 15 mL 牛奶并搅匀。最后再从那个杯子倒回 10 mL 到原杯。此时原杯里有多少 mL 咖啡？",
+        [
+          "64 mL|64 mL",
+          "66 mL|66 mL",
+          "68 mL|68 mL",
+          "70 mL|70 mL"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "Assume perfect mixing and no spill. Start with 30 mL coffee in cup A and 30 mL milk in cup B. Pour 15 mL from A to B, so A keeps 15 mL coffee and B has 30 mL milk plus 15 mL coffee. After mixing, B is one-third coffee, so the 15 mL poured back to A contains 5 mL coffee and 10 mL milk. Cup A then has 20 mL coffee total. The other choices ignore the composition of the return pour.",
+        "假设完全混匀且不洒出。A杯起初有30毫升咖啡，B杯有30毫升牛奶。先从A倒15毫升到B后，A剩15毫升咖啡，B变成30毫升牛奶加15毫升咖啡。混匀后B中咖啡占三分之一，所以再从B倒回A的15毫升里含5毫升咖啡和10毫升牛奶。于是A杯最终共有20毫升咖啡。其余选项都忽略了回倒液体的成分。"
+      ],
+      "id": "fq-auto-ffd1ecad7a8e585eed84e0b13d2e1c4d",
+      "public_category": "trivia",
+      "question": [
+        "Assume perfect mixing and no spill. Cup A has 30 mL coffee, and cup B has 30 mL milk. Pour 15 mL from A to B, stir, then pour 15 mL back to A. How much coffee is in A now?",
+        "假设完全混匀且不洒出。A杯有30毫升咖啡，B杯有30毫升牛奶。先从A倒15毫升到B，搅匀，再从B倒15毫升回A。现在A杯里有多少咖啡？",
+        [
+          "20 mL|20 毫升",
+          "15 mL|15 毫升",
+          "25 mL|25 毫升",
+          "30 mL|30 毫升"
+        ],
+        0
+      ]
+    }
+  ],
+  "schema_version": 3
+}

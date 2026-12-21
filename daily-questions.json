@@ -1,85 +1,85 @@
 {
-  "date": "2026-12-21",
+  "date": "2026-12-22",
   "general": [
     [
-      "A beaker holds 200 mL of salt solution with 12 g of salt. Assume volumes add exactly and the salt is evenly mixed each time. If 50 mL is poured out and replaced with pure water twice, how much salt remains?",
-      "一个烧杯里有 200 mL 盐水，含盐 12 g。假设体积可以直接相加，且每次混合都均匀。若先倒出 50 mL 再补入等量清水，然后重复一次，最后还剩多少盐？",
+      "A jar has only 3-cent and 8-cent tokens. There are 14 tokens worth 82 cents. How many 8-cent tokens are there?",
+      "一个罐子里只有3分和8分代币。共有14个，合计82分。8分代币有几个？",
       [
-        "6 g|6 g",
-        "6.5 g|6.5 g",
-        "6.75 g|6.75 g",
-        "7 g|7 g"
-      ],
-      2
-    ],
-    [
-      "Three notebooks and two pens cost 18 credits. Two notebooks and five pens cost 23 credits. How much do one notebook and one pen cost?",
-      "3 本笔记本和 2 支钢笔共 18 点数。2 本笔记本和 5 支钢笔共 23 点数。1 本笔记本和 1 支钢笔共多少点数？",
-      [
-        "5|5",
-        "6|6",
         "8|8",
-        "7|7"
-      ],
-      3
-    ],
-    [
-      "Rule: every arrow rotates 90 degrees clockwise. Apply it to this row: ↑ ↗ →. What row do you get?",
-      "规则：每个箭头都顺时针旋转 90 度。把它用到这一排：↑ ↗ →。会得到哪一排？",
-      [
-        "→ ↘ ↓|→ ↘ ↓",
-        "↑ ↗ →|↑ ↗ →",
-        "← ↖ ↑|← ↖ ↑",
-        "↓ ↙ ←|↓ ↙ ←"
+        "7|7",
+        "9|9",
+        "6|6"
       ],
       0
     ],
     [
-      "Cup A has 180 mL coffee and 20 mL milk. It is stirred perfectly. Then 60 mL is poured into empty Cup B, and 10 mL pure milk is added to B. Assume volumes add. Which cup has the higher milk fraction?",
-      "A杯里有 180 mL 咖啡和 20 mL 牛奶，并已充分搅匀。然后从中倒出 60 mL 到空的 B 杯，再向 B 杯加入 10 mL 纯牛奶。假设体积直接相加。哪一杯的牛奶占比更高？",
+      "Two fish are in separate tanks. A fish gasps only when dissolved oxygen is below 8 mg/L. Tank A has 6 mg/L and tank B has 9 mg/L. Which fish is gasping?",
+      "两条鱼分别在不同水箱里。只有当溶解氧低于 8 mg/L 时，鱼才会张口呼吸。A 缸是 6 mg/L，B 缸是 9 mg/L。哪条鱼在张口呼吸？",
       [
-        "Cup A, 10%|A杯，10%",
-        "Cup B, about 23%|B杯，约23%",
-        "They are equal|两杯相等",
-        "Neither has milk|两杯都没有牛奶"
+        "A|A",
+        "B|B",
+        "Both fish|两条鱼都是",
+        "Neither fish|都不是"
       ],
-      1
+      0
     ],
     [
-      "Assume the sealed uniform cube still floats. In freshwater it has 1/4 of its volume above the surface. In a liquid with density 1.2 times freshwater, what fraction is above the surface?",
-      "假设这个密封且均匀的立方体仍然漂浮。在淡水中它有 1/4 的体积露出水面。若放入密度是淡水 1.2 倍的液体中，露出水面的体积分数是多少？",
+      "Rule: reverse the row, then change each symbol by the cycle ◆→▲→●→◆. For ◆ ▲ ●, which option is correct?",
+      "规则：先把整行倒过来，再按循环 ◆→▲→●→◆ 逐个替换。对于 ◆ ▲ ●，哪个选项正确？",
       [
-        "1/4|1/4",
-        "3/8|3/8",
-        "1/2|1/2",
-        "5/8|5/8"
+        "● ◆ ▲|● ◆ ▲",
+        "▲ ● ◆|▲ ● ◆",
+        "◆ ● ▲|◆ ● ▲",
+        "◆ ▲ ●|◆ ▲ ●"
       ],
-      1
+      2
+    ],
+    [
+      "A two-digit number is 4 times the sum of its digits, and its digits differ by 1. What number is it?",
+      "一个两位数等于它各位数字之和的 4 倍，并且两个数字相差 1。这个数是多少？",
+      [
+        "12|12",
+        "21|21",
+        "24|24",
+        "18|18"
+      ],
+      0
+    ],
+    [
+      "A sealed rigid container has gas at 90 kPa and 27 C. It is heated to 127 C. Assume no gas enters or leaves and volume stays fixed. What is the final pressure?",
+      "一个密封刚性容器里有气体，初始压强是 90 kPa，温度是 27 C。把它加热到 127 C。假设没有气体进出，体积保持不变。最终压强是多少？",
+      [
+        "100 kPa|100 kPa",
+        "110 kPa|110 kPa",
+        "120 kPa|120 kPa",
+        "130 kPa|130 kPa"
+      ],
+      2
     ]
   ],
   "general_explanations": [
     [
-      "Assume the beaker starts with 200 mL and 12 g of salt, and that each pour removes the same concentration as the liquid in the beaker. After the first 50 mL is removed, 3 g leaves, so 9 g remains in 150 mL. After refilling and mixing, the second 50 mL removal again takes away one third of what is present, leaving 6.75 g. The volume assumption makes the calculation exact.",
-      "假设烧杯最初有 200 mL 溶液和 12 g 盐，并且每次倒出时，倒出的液体浓度与杯中完全一致。第一次倒出 50 mL 时带走 3 g 盐，剩下 9 g 在 150 mL 中。补水混匀后第二次再倒出 50 mL，又带走现有盐量的三分之一，最终剩下 6.75 g。这个体积假设让计算可精确进行。"
+      "Let x be the number of 8-cent tokens and y the number of 3-cent tokens. The total count gives x + y = 14, and the value gives 8x + 3y = 82. Substituting y = 14 - x gives 8x + 42 - 3x = 82, so 5x = 40 and x = 8. The other options do not satisfy both equations.",
+      "设 x 为8分代币个数，y 为3分代币个数。由总数得 x + y = 14，由总价得 8x + 3y = 82。代入 y = 14 - x，得 8x + 42 - 3x = 82，所以 5x = 40，x = 8。其余选项都不同时满足这两个条件。"
     ],
     [
-      "Let the notebook cost be n and the pen cost be p. From 3n+2p=18 and 2n+5p=23, multiply the first by 5 and the second by 2: 15n+10p=90 and 4n+10p=46. Subtract to get 11n=44, so n=4. Then 3(4)+2p=18 gives p=3. Therefore n+p=7, which is option 3.",
-      "设笔记本单价为 n，钢笔单价为 p。由 3n+2p=18 和 2n+5p=23，分别乘以 5 和 2 得到 15n+10p=90 与 4n+10p=46。相减得 11n=44，所以 n=4。再代回 3(4)+2p=18，得 p=3。于是 n+p=7，对应选项 3。"
+      "Only fish A can fit the clue set. The puzzle says a fish gasps only when dissolved oxygen is below 8 mg/L, and A is in 6 mg/L while B is in 9 mg/L. So A is the gasping fish, and B is not.",
+      "只有 A 鱼符合全部线索。题目说明，溶解氧低于 8 mg/L 时鱼才会张口呼吸；A 所在水中是 6 mg/L，B 所在水中是 9 mg/L。所以张口呼吸的是 A，不是 B。"
     ],
     [
-      "Rotate each arrow 90 degrees clockwise on its own: ↑ becomes →, ↗ becomes ↘, and → becomes ↓. So the whole row changes from ↑ ↗ → to → ↘ ↓. The other choices fail because they either rotate the wrong way or keep a symbol unchanged.",
-      "把每个箭头各自顺时针转 90 度：↑ 变成 →，↗ 变成 ↘，→ 变成 ↓。所以整排由 ↑ ↗ → 变成 → ↘ ↓。其他选项要么转错方向，要么有符号没变。"
+      "The rule is: reverse the row, then change each symbol by the cycle ◆→▲→●→◆. For ◆ ▲ ●, reversing gives ● ▲ ◆, and transforming gives ◆ ● ▲. Only option 3 matches this exact visible-symbol rule.",
+      "规则是：先把整行倒过来，再按循环 ◆→▲→●→◆ 逐个替换。对 ◆ ▲ ● 来说，倒过来是 ● ▲ ◆，再变换后得到 ◆ ● ▲。只有第 3 项完全符合这个可见符号规则。"
     ],
     [
-      "Cup A starts with 180 mL coffee and 20 mL milk, so its milk fraction is 20/200 = 10%. After mixing, 60 mL is poured into cup B, so B receives 6 mL milk and 54 mL coffee. Then 10 mL pure milk is added to B, giving B a total of 70 mL liquid with 16 mL milk, or about 22.9% milk. Therefore cup B has the higher milk fraction. The key assumption is perfect mixing and additive volumes.",
-      "A 杯起初有 180 mL 咖啡和 20 mL 牛奶，所以牛奶占比是 20/200 = 10%。充分混匀后取出 60 mL 倒入 B 杯，因此 B 杯得到 6 mL 牛奶和 54 mL 咖啡。再向 B 杯加入 10 mL 纯牛奶后，B 杯总量为 70 mL，其中牛奶 16 mL，约占 22.9%。所以 B 杯的牛奶占比更高。关键假设是充分混匀且体积可直接相加。"
+      "Write the number as 10a+b. The rule says 10a+b = 4(a+b), so 6a=3b and b=2a. Since the digits differ by 1, the only possible digits are a=1 and b=2, giving 12. The other choices fail either the 4-times-sum rule or the digit gap rule.",
+      "把数记作 10a+b。条件是 10a+b = 4(a+b)，所以 6a=3b，得到 b=2a。又因为两位数字相差 1，所以只能是 a=1、b=2，原数为 12。其余选项要么不等于数字和的 4 倍，要么不满足两位数相差 1。"
     ],
     [
-      "For a floating object, the submerged fraction equals the object density divided by the liquid density. In freshwater, 3/4 is submerged because 1/4 is above water, so the cube density is 0.75 of freshwater. In liquid of density 1.2 times freshwater, submerged fraction is 0.75/1.2 = 0.625, so 1 - 0.625 = 0.375 above the surface.",
-      "漂浮物的浸没分数等于物体密度除以液体密度。题中淡水里露出 1/4，说明浸没 3/4，所以立方体密度是淡水的 0.75 倍。在密度为淡水 1.2 倍的液体中，浸没分数是 0.75/1.2 = 0.625，因此露出水面的是 1 - 0.625 = 0.375。"
+      "Assume the gas amount stays fixed, the container is rigid, and the gas behaves ideally. In a rigid container, pressure is proportional to absolute temperature. From 300 K to 400 K, the pressure scales by 4/3, so 90 kPa becomes 120 kPa.",
+      "假设气体量不变，容器刚性不变，并把气体视为理想气体。刚性容器中，压强与绝对温度成正比。由 300 K 升到 400 K，压强变为原来的 4/3，所以 90 kPa 变成 120 kPa。"
     ]
   ],
-  "publication_id": "a599596b1579ca8502ae1740",
+  "publication_id": "402c11422bb0730a7777f851",
   "review_policy": "ai_independent_review_v1",
   "schema_version": 2
 }

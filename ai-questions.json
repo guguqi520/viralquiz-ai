@@ -272,6 +272,54 @@
     "ai",
     "trivia",
     "visual",
+    "trivia",
+    "ai",
+    "ai",
+    "trivia",
+    "trivia",
+    "trivia",
+    "ai",
+    "trivia",
+    "visual",
+    "visual",
+    "ai",
+    "ai",
+    "ai",
+    "trivia",
+    "visual",
+    "visual",
+    "visual",
+    "ai",
+    "ai",
+    "visual",
+    "visual",
+    "visual",
+    "visual",
+    "ai",
+    "trivia",
+    "ai",
+    "ai",
+    "ai",
+    "ai",
+    "visual",
+    "trivia",
+    "trivia",
+    "ai",
+    "trivia",
+    "trivia",
+    "ai",
+    "trivia",
+    "ai",
+    "visual",
+    "trivia",
+    "visual",
+    "ai",
+    "visual",
+    "visual",
+    "visual",
+    "visual",
+    "trivia",
+    "trivia",
     "trivia"
   ],
   "questions": [
@@ -3277,6 +3325,534 @@
         "8%|8%"
       ],
       1
+    ],
+    [
+      "A jar has only 3-cent and 8-cent tokens. There are 14 tokens worth 82 cents. How many 8-cent tokens are there?",
+      "一个罐子里只有3分和8分代币。共有14个，合计82分。8分代币有几个？",
+      [
+        "8|8",
+        "7|7",
+        "9|9",
+        "6|6"
+      ],
+      0
+    ],
+    [
+      "A two-digit number is 4 times the sum of its digits, and its digits differ by 1. What number is it?",
+      "一个两位数等于它各位数字之和的 4 倍，并且两个数字相差 1。这个数是多少？",
+      [
+        "12|12",
+        "21|21",
+        "24|24",
+        "18|18"
+      ],
+      0
+    ],
+    [
+      "Two fish are in separate tanks. A fish gasps only when dissolved oxygen is below 8 mg/L. Tank A has 6 mg/L and tank B has 9 mg/L. Which fish is gasping?",
+      "两条鱼分别在不同水箱里。只有当溶解氧低于 8 mg/L 时，鱼才会张口呼吸。A 缸是 6 mg/L，B 缸是 9 mg/L。哪条鱼在张口呼吸？",
+      [
+        "A|A",
+        "B|B",
+        "Both fish|两条鱼都是",
+        "Neither fish|都不是"
+      ],
+      0
+    ],
+    [
+      "A sealed rigid container has gas at 90 kPa and 27 C. It is heated to 127 C. Assume no gas enters or leaves and volume stays fixed. What is the final pressure?",
+      "一个密封刚性容器里有气体，初始压强是 90 kPa，温度是 27 C。把它加热到 127 C。假设没有气体进出，体积保持不变。最终压强是多少？",
+      [
+        "100 kPa|100 kPa",
+        "110 kPa|110 kPa",
+        "120 kPa|120 kPa",
+        "130 kPa|130 kPa"
+      ],
+      2
+    ],
+    [
+      "A gas is 3 L at 200 K. Assume pressure stays constant while it warms to 300 K, and then the new volume is compressed to half. What is the final volume?",
+      "某气体在 200 K 时体积是 3 L。假设压强保持不变，它先被加热到 300 K，然后把新的体积压缩到一半。最终体积是多少？",
+      [
+        "1.5 L|1.5 L",
+        "4.5 L|4.5 L",
+        "2.25 L|2.25 L",
+        "3.0 L|3.0 L"
+      ],
+      2
+    ],
+    [
+      "Use the digit cards 1, 4, 6, 9 once each to make AB - CD. What is the largest possible result that is still below 40?",
+      "把数字卡 1、4、6、9 各用一次，组成 AB - CD。仍然小于40的最大结果是多少？",
+      [
+        "27|27",
+        "33|33",
+        "35|35",
+        "45|45"
+      ],
+      1
+    ],
+    [
+      "A vault clock is 6 minutes fast. A guard note says the seal check happened at true 09:12, and the bell rings 17 minutes later in real time. What time does the vault clock show when the bell rings?",
+      "保险库时钟快 6 分钟。记录写明封条检查发生在真实 09:12，而铃声在真实时间再过 17 分钟响起。铃响时保险库时钟显示几点？",
+      [
+        "09:27|09:27",
+        "09:35|09:35",
+        "09:41|09:41",
+        "09:18|09:18"
+      ],
+      1
+    ],
+    [
+      "Rule: reverse the row, then change each symbol by the cycle ◆→▲→●→◆. For ◆ ▲ ●, which option is correct?",
+      "规则：先把整行倒过来，再按循环 ◆→▲→●→◆ 逐个替换。对于 ◆ ▲ ●，哪个选项正确？",
+      [
+        "● ◆ ▲|● ◆ ▲",
+        "▲ ● ◆|▲ ● ◆",
+        "◆ ● ▲|◆ ● ▲",
+        "◆ ▲ ●|◆ ▲ ●"
+      ],
+      2
+    ],
+    [
+      "A printer shows the row ▲ ■ ● ◆. It moves the first symbol to the end, with no other change. Which row appears after printing?",
+      "打印机显示一行 ▲ ■ ● ◆。它会把第一个符号移到末尾，除此之外不变。打印后会出现哪一行？",
+      [
+        "▲ ■ ● ◆|▲ ■ ● ◆",
+        "■ ▲ ● ◆|■ ▲ ● ◆",
+        "● ◆ ▲ ■|● ◆ ▲ ■",
+        "■ ● ◆ ▲|■ ● ◆ ▲"
+      ],
+      3
+    ],
+    [
+      "A two-digit number has digits that add to 9. The number is 27 more than its reversed digits. What is the number?",
+      "一个两位数的两个数字之和为 9。这个数比把数字倒过来后的数大 27。这个数是多少？",
+      [
+        "63|63",
+        "54|54",
+        "72|72",
+        "36|36"
+      ],
+      0
+    ],
+    [
+      "A two-digit number has digit sum 8. Reversing its digits makes the number 18 larger. What is the number?",
+      "一个两位数的数字和是 8。把数字倒过来后，新数比原数大 18。这个数是多少？",
+      [
+        "35|35",
+        "26|26",
+        "44|44",
+        "53|53"
+      ],
+      0
+    ],
+    [
+      "A two-digit number has digit sum 11. Reversing its digits makes the number 27 smaller. What is the number?",
+      "一个两位数的各位数字和是 11。把它的数字倒过来后，得到的数比原数小 27。这个数是多少？",
+      [
+        "74|74",
+        "65|65",
+        "83|83",
+        "92|92"
+      ],
+      0
+    ],
+    [
+      "Two identical tanks sit on scales. Each has the same water and one fully submerged fish, no overflow, and both fish have the same volume. Fish A has mass 200 g, fish B has mass 250 g. Which scale reads more?",
+      "两个相同水箱分别放在秤上。每个水箱里有相同的水，各放入一条完全浸没的鱼，不溢水，而且两条鱼体积相同。鱼A质量200克，鱼B质量250克。哪个秤读数更大？",
+      [
+        "They read the same|两边读数相同",
+        "The tank with fish B reads more|装鱼B的水箱读数更大",
+        "The tank with fish A reads more|装鱼A的水箱读数更大",
+        "Not enough information|信息不足"
+      ],
+      1
+    ],
+    [
+      "Start at S. Follow the printed path: S → A ↑ B ← C ↑ back to S. One arrow is reversed. Which arrow is wrong?",
+      "从 S 出发，按印刷路径走：S → A ↑ B ← C ↑ 回到 S。这里有一个箭头印反了。哪一个箭头错了？",
+      [
+        "first arrow →|第1个箭头 →",
+        "second arrow ↑|第2个箭头 ↑",
+        "third arrow ←|第3个箭头 ←",
+        "fourth arrow ↑|第4个箭头 ↑"
+      ],
+      3
+    ],
+    [
+      "Rule: each row is the row above after every arrow turns one step clockwise. What belongs in the blank? ↑ → ↓ / → ↓ ← / ↓ ← ?",
+      "规则：每一行都由上一行中的每个箭头顺时针转一格得到。空格里应该是什么？↑ → ↓ / → ↓ ← / ↓ ← ?",
+      [
+        "↑|↑",
+        "→|→",
+        "←|←",
+        "↓|↓"
+      ],
+      0
+    ],
+    [
+      "Row A: ▲ → ◆ ←. Rule: flip every arrow only. Row B: ▲ ← ● →. Which position is wrong?",
+      "A 行：▲ → ◆ ←。规则：只把每个箭头翻转。B 行：▲ ← ● →。哪个位置错了？",
+      [
+        "1|1",
+        "2|2",
+        "3|3",
+        "4|4"
+      ],
+      2
+    ],
+    [
+      "A two-digit number has digit sum 14. Its ones digit is 4 less than its tens digit. What number is it?",
+      "一个两位数的数字和是 14。个位比十位少 4。这个数是多少？",
+      [
+        "95|95",
+        "86|86",
+        "74|74",
+        "68|68"
+      ],
+      0
+    ],
+    [
+      "Which two-digit number is a multiple of 9, greater than 40 and less than 80, with tens digit exactly one more than the ones digit?",
+      "哪个两位数是 9 的倍数，大于 40 且小于 80，并且十位数字恰好比个位数字大 1？",
+      [
+        "45|45",
+        "54|54",
+        "63|63",
+        "72|72"
+      ],
+      1
+    ],
+    [
+      "Rule: first move the last symbol to the front, then advance every symbol one step in the cycle ▲→●→■→▲. Start row: ▲ ● ■ ●. What row do you get?",
+      "规则：先把最后一个符号移到最前面，再按循环 ▲→●→■→▲ 让每个符号前进一格。起始一排是 ▲ ● ■ ●。会得到哪一排？",
+      [
+        "▲ ● ■ ▲|▲ ● ■ ▲",
+        "● ■ ● ▲|● ■ ● ▲",
+        "■ ● ■ ▲|■ ● ■ ▲",
+        "■ ▲ ● ■|■ ▲ ● ■"
+      ],
+      2
+    ],
+    [
+      "Row A is ◼ △ ◻ ▲. Row B should be the same row after changing each ◻ into ◼. In the printed Row B, which position is wrong if it is ◼ △ ◻ ▲?",
+      "A行是◼ △ ◻ ▲。B行应该是把每个◻都改成◼后的同一行。如果印出的B行为◼ △ ◻ ▲，哪一位错了？",
+      [
+        "1st|第1个",
+        "2nd|第2个",
+        "3rd|第3个",
+        "4th|第4个"
+      ],
+      2
+    ],
+    [
+      "Rule: reverse the row, then apply the cycle ◆→▲→●→◆ to each symbol. Start row: ◆ ▲ ● ◆. Which row is the result?",
+      "规则：先把整行倒过来，再按循环 ◆→▲→●→◆ 逐个替换。起始一行是◆ ▲ ● ◆。结果是哪一行？",
+      [
+        "▲ ◆ ● ▲|▲ ◆ ● ▲",
+        "◆ ▲ ● ◆|◆ ▲ ● ◆",
+        "● ◆ ▲ ●|● ◆ ▲ ●",
+        "▲ ● ◆ ▲|▲ ● ◆ ▲"
+      ],
+      0
+    ],
+    [
+      "Rule: first mirror the row left-to-right, then swap every ○ with □ and every □ with ○, leaving △ unchanged. Start row: ● ○ △ □. What row do you get?",
+      "规则：先把这一排左右镜像，再把每个 ○ 和 □ 互换，△ 保持不变。起始一排是 ● ○ △ □。会得到哪一排？",
+      [
+        "○ △ □ ●|○ △ □ ●",
+        "□ △ ○ ●|□ △ ○ ●",
+        "○ ○ △ ●|○ ○ △ ●",
+        "● △ □ ○|● △ □ ○"
+      ],
+      0
+    ],
+    [
+      "A two-digit number has digits that differ by 3. Reversing the digits gives a number 27 larger, and the digit sum is 9. What is the original number?",
+      "一个两位数的两个数字相差3。把数字对调后，新数比原数大27，而且数字和是9。原数是多少？",
+      [
+        "24|24",
+        "36|36",
+        "47|47",
+        "69|69"
+      ],
+      1
+    ],
+    [
+      "A fish is fully submerged in two tanks at the same temperature. Tank A is freshwater and tank B is saltwater. The fish displaces the same volume in both tanks. Which tank exerts the larger buoyant force on the fish?",
+      "一条鱼在相同温度下完全浸没于两个水箱中。A 缸是淡水，B 缸是盐水。这条鱼在两个水箱中排开的体积相同。哪个水箱对鱼的浮力更大？",
+      [
+        "Tank A, because freshwater pushes harder|A 缸，因为淡水推得更大",
+        "Tank B, because saltwater is denser|B 缸，因为盐水密度更大",
+        "They are equal because the fish is the same|一样大，因为鱼是同一条",
+        "Neither tank exerts buoyant force|都没有浮力"
+      ],
+      1
+    ],
+    [
+      "Three whole numbers x, y, z are in order. They satisfy x + y = 11, y + z = 13, and x + z = 14. What is the ordered triple?",
+      "三个整数按 x、y、z 的顺序排列。它们满足 x+y=11，y+z=13，x+z=14。这个有序三元组是什么？",
+      [
+        "5, 6, 8|5，6，8",
+        "6, 8, 5|6，8，5",
+        "6, 5, 8|6，5，8",
+        "4, 7, 8|4，7，8"
+      ],
+      2
+    ],
+    [
+      "Use digits 1, 2, 3, 4 once each. The number is even, the hundreds digit is 2 more than the units digit, and the tens digit is the smallest unused digit. What number is it?",
+      "用 1、2、3、4 各一次。这个数是偶数，百位比个位大 2，十位是剩下数字里最小的。这个数是多少？",
+      [
+        "324|324",
+        "421|421",
+        "342|342",
+        "412|412"
+      ],
+      3
+    ],
+    [
+      "Four digit cards 1, 4, 5, 9 and one fixed minus sign are on a board. Use each card once to make a subtraction whose answer is 46. Which equation works?",
+      "板上有四张数字卡 1、4、5、9 和一个固定的减号。每张卡都要用一次，做出一个答案等于46的减法。哪一个算式可行？",
+      [
+        "91 - 45 = 46|91 − 45 = 46",
+        "95 - 14 = 81|95 − 14 = 81",
+        "94 - 15 = 79|94 − 15 = 79",
+        "54 - 19 = 35|54 − 19 = 35"
+      ],
+      0
+    ],
+    [
+      "Three boxes hold cards. Box 1 has one fewer card than Box 2. Box 3 has as many cards as Boxes 1 and 2 together. The total number of cards is 14. How many cards are in Box 2?",
+      "有三个盒子装着卡片。1 号盒子的卡片数比 2 号盒子少 1 张。3 号盒子的卡片数等于 1 号和 2 号加起来。卡片总数是 14。2 号盒子里有几张？",
+      [
+        "4|4",
+        "3|3",
+        "5|5",
+        "6|6"
+      ],
+      0
+    ],
+    [
+      "Rule: ▲ becomes ▶, ▶ becomes ▼, ▼ becomes ◀, and ◆ stays ◆. Apply it to ▲◆▶▼. Which row is correct?",
+      "规则：▲ 变成 ▶，▶ 变成 ▼，▼ 变成 ◀，◆ 保持 ◆。把它用在 ▲◆▶▼ 上。哪一行正确？",
+      [
+        "▶◆◀▼|▶◆◀▼",
+        "◆▶▼◀|◆▶▼◀",
+        "▶◆▼◀|▶◆▼◀",
+        "◀◆▼▶|◀◆▼▶"
+      ],
+      2
+    ],
+    [
+      "Two sealed syringes contain the same gas at the same temperature. Assume Boyle's law is exact. Syringe A is compressed from 12 mL to 8 mL. Syringe B is compressed from 18 mL to 12 mL. Which final pressure is larger?",
+      "两个密封注射器里的气体相同，温度也相同。假设波义耳定律完全成立。A 从 12 mL 压到 8 mL，B 从 18 mL 压到 12 mL。哪一个最终压强更大？",
+      [
+        "A is larger|A 更大",
+        "B is larger|B 更大",
+        "A becomes lower|A 反而更低",
+        "They are equal|两者相等"
+      ],
+      3
+    ],
+    [
+      "Two fish, A and B, are placed in identical tanks of fresh water. No currents act, temperature stays the same, and only density matters. A rises without swimming; B sinks without swimming. What must be true?",
+      "两条鱼 A 和 B 放在相同的淡水缸里。没有水流，温度不变，只考虑密度。A 不游泳也会上浮，B 不游泳也会下沉。下列哪项一定正确？",
+      [
+        "A is less dense than water and B is more dense than water|A 的密度小于水，B 的密度大于水",
+        "A is more dense than water and B is less dense than water|A 的密度大于水，B 的密度小于水",
+        "Both fish are less dense than water|两条鱼的密度都小于水",
+        "Both fish are more dense than water|两条鱼的密度都大于水"
+      ],
+      0
+    ],
+    [
+      "Which even number from 20 to 50 leaves remainder 2 when divided by 5 and remainder 1 when divided by 3?",
+      "20 到 50 之间哪个偶数除以 5 余 2，除以 3 余 1？",
+      [
+        "22|22",
+        "32|32",
+        "37|37",
+        "42|42"
+      ],
+      0
+    ],
+    [
+      "A sealed syringe contains gas at 100 kPa and 120 mL. Temperature stays constant, and the gas follows P1V1 = P2V2. If the volume is compressed to 80 mL, what is the new pressure?",
+      "一个密封注射器里有气体，压强是 100 kPa，体积是 120 mL。温度保持不变，气体满足 P1V1 = P2V2。若体积被压缩到 80 mL，新压强是多少？",
+      [
+        "120 kPa|120 kPa",
+        "130 kPa|130 kPa",
+        "160 kPa|160 kPa",
+        "150 kPa|150 kPa"
+      ],
+      3
+    ],
+    [
+      "Same gas, same temperature. Pressure is proportional to mass divided by volume. Which container has the highest pressure: A 6 g in 4 L, B 5 g in 3 L, C 8 g in 6 L, or D 7 g in 5 L?",
+      "同一种气体、同一温度下，压强与气体质量除以体积成正比。A是6克装在4升，B是5克装在3升，C是8克装在6升，D是7克装在5升。哪一个压强最高？",
+      [
+        "A: 6 g in 4 L|A：6克装在4升",
+        "B: 5 g in 3 L|B：5克装在3升",
+        "C: 8 g in 6 L|C：8克装在6升",
+        "D: 7 g in 5 L|D：7克装在5升"
+      ],
+      1
+    ],
+    [
+      "A number is between 20 and 35. It leaves remainders 1, 3, and 2 when divided by 2, 4, and 5. Which number is it?",
+      "一个整数在 20 到 35 之间。它分别除以 2、4、5 时余数是 1、3、2。这个数是多少？",
+      [
+        "23|23",
+        "31|31",
+        "27|27",
+        "33|33"
+      ],
+      2
+    ],
+    [
+      "In a tank, one fish is beside the bubbler and the other is beside the heater. The bubbler side has more oxygen and the heater side is warmer. The fish with fewer surface trips is in the more oxygen-rich place. Goldie takes fewer trips than Bluey, and Bluey is not by the bubbler. Which fish is by the bubbler?",
+      "在鱼缸里，一条鱼在曝气器旁，另一条在加热器旁。曝气器一侧氧气更多，加热器一侧更暖。上浮次数更少的鱼在氧气更丰富的一侧。Goldie 上浮次数比 Bluey 少，而且 Bluey 不在曝气器旁。谁在曝气器旁？",
+      [
+        "Goldie|Bluey",
+        "Bluey|Goldie",
+        "Both fish|两条鱼都在",
+        "Neither fish|两条鱼都不在"
+      ],
+      0
+    ],
+    [
+      "Two positive integers differ by 4, and their product is 45. What is the larger integer?",
+      "两个正整数相差 4，乘积是 45。较大的整数是多少？",
+      [
+        "9|9",
+        "7|7",
+        "5|5",
+        "11|11"
+      ],
+      0
+    ],
+    [
+      "Rule: every ▲ becomes ●, every ● becomes ■, and every ■ becomes ▲. Left row: ▲ ● ■ ●. Right row: ● ■ ● ■. Which position is wrong?",
+      "规则：每个 ▲ 都变成 ●，每个 ● 都变成 ■，每个 ■ 都变成 ▲。左边一行是 ▲ ● ■ ●。右边一行是 ● ■ ● ■。哪一位错了？",
+      [
+        "1|1",
+        "2|2",
+        "3|3",
+        "4|4"
+      ],
+      2
+    ],
+    [
+      "A sealed gas sample is 8 mL at 100 kPa. Assume constant temperature, no leaks, and a free plunger. If outside pressure becomes 80 kPa, what is the new volume?",
+      "一份密封气体在 100 kPa 时体积是 8 mL。假设温度不变、无泄漏、活塞可自由移动。若外界压强变为 80 kPa，新体积是多少？",
+      [
+        "8 mL|8 mL",
+        "10 mL|10 mL",
+        "12 mL|12 mL",
+        "16 mL|16 mL"
+      ],
+      1
+    ],
+    [
+      "Rule: replace each symbol by the next one in the cycle △→○→■→△, then reverse the row. What does △ ○ ■ become?",
+      "规则：先把每个符号替换成循环 △→○→■→△ 中的下一个，再把整行左右翻转。△ ○ ■ 会变成什么？",
+      [
+        "○ ■ △|○ ■ △",
+        "■ ○ △|■ ○ △",
+        "△ ■ ○|△ ■ ○",
+        "○ △ ■|○ △ ■"
+      ],
+      2
+    ],
+    [
+      "Count the overlapping adjacent pairs in ●●●○●. A pair counts only when both symbols are ●. How many matching pairs are there?",
+      "数一数 ●●●○● 中重叠的相邻成对。只有两个符号都是 ● 时，这一对才算匹配。共有多少个匹配对？",
+      [
+        "1|1",
+        "2|2",
+        "3|3",
+        "4|4"
+      ],
+      1
+    ],
+    [
+      "Two reversible film fragments are shown as ▲ ● ■ and ■ ● ▲. They must match as mirror images, sharing one center symbol. Which symbol is in the invariant center?",
+      "两段可逆胶片片段分别是 ▲ ● ■ 和 ■ ● ▲。它们必须像镜子一样对应，并共享一个中心符号。哪个符号在不变的中心位置？",
+      [
+        "●|●",
+        "▲|▲",
+        "■|■",
+        "●▲|●▲"
+      ],
+      0
+    ],
+    [
+      "Rule: replace ▲ with ■, ■ with ○, and ○ with ▲, then reverse the whole row. What comes from ▲ ○ ■?",
+      "规则：把 ▲ 换成 ■，把 ■ 换成 ○，把 ○ 换成 ▲，然后把整排倒过来。▲ ○ ■ 会变成什么？",
+      [
+        "○ ▲ ■|○ ▲ ■",
+        "■ ○ ▲|■ ○ ▲",
+        "▲ ■ ○|▲ ■ ○",
+        "○ ■ ▲|○ ■ ▲"
+      ],
+      0
+    ],
+    [
+      "Start with ▲ ▶ ▼. Each step, first flip every arrow 180 degrees, then move the leftmost symbol to the end. What appears after 2 steps?",
+      "从▲ ▶ ▼开始。每一步先把每个箭头旋转180度，再把最左边的符号移到末尾。2步后出现什么？",
+      [
+        "▲ ▼ ▶|▲ ▼ ▶",
+        "▼ ▲ ▶|▼ ▲ ▶",
+        "◀ ▲ ▼|◀ ▲ ▼",
+        "▶ ▼ ▲|▶ ▼ ▲"
+      ],
+      1
+    ],
+    [
+      "Reflect this row across a vertical mirror: → ↑ ↙. Read the mirror image from left to right. What is the new row?",
+      "把这一排箭头沿竖直镜子反射：→ ↑ ↙。按镜中从左到右读出，新的一排是什么？",
+      [
+        "→ ↑ ↙|→ ↑ ↙",
+        "↘ ↑ ←|↘ ↑ ←",
+        "← ↑ ↘|← ↑ ↘",
+        "↙ ↑ →|↙ ↑ →"
+      ],
+      1
+    ],
+    [
+      "A sealed sample of ideal gas has V1 = 4.0 L at P1 = 80 kPa and T1 = 300 K. It changes to P2 = 120 kPa and T2 = 360 K. Assume the gas amount stays the same and the gas is ideal. What is V2?",
+      "一份密封的理想气体，初态为 V1 = 4.0 L，P1 = 80 kPa，T1 = 300 K。它变到 P2 = 120 kPa，T2 = 360 K。假设气体物质的量不变，且气体是理想气体。V2 是多少？",
+      [
+        "2.4 L|2.4 L",
+        "3.2 L|3.2 L",
+        "4.0 L|4.0 L",
+        "4.8 L|4.8 L"
+      ],
+      1
+    ],
+    [
+      "A mug has 80 mL coffee and 20 mL milk, mixed evenly. You pour 25 mL into an empty cup. Then add 15 mL milk to the mug and mix. Finally, pour 10 mL from the cup back into the mug. How much coffee is in the mug now?",
+      "一个杯子里有 80 mL 咖啡和 20 mL 牛奶，并且已经混匀。先倒出 25 mL 到空杯里。然后向原杯加入 15 mL 牛奶并搅匀。最后再从那个杯子倒回 10 mL 到原杯。此时原杯里有多少 mL 咖啡？",
+      [
+        "64 mL|64 mL",
+        "66 mL|66 mL",
+        "68 mL|68 mL",
+        "70 mL|70 mL"
+      ],
+      2
+    ],
+    [
+      "Assume perfect mixing and no spill. Cup A has 30 mL coffee, and cup B has 30 mL milk. Pour 15 mL from A to B, stir, then pour 15 mL back to A. How much coffee is in A now?",
+      "假设完全混匀且不洒出。A杯有30毫升咖啡，B杯有30毫升牛奶。先从A倒15毫升到B，搅匀，再从B倒15毫升回A。现在A杯里有多少咖啡？",
+      [
+        "20 mL|20 毫升",
+        "15 mL|15 毫升",
+        "25 mL|25 毫升",
+        "30 mL|30 毫升"
+      ],
+      0
     ]
   ],
   "routing_policy": "content-category-v1",
