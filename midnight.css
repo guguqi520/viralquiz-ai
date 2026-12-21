@@ -252,3 +252,4 @@
 @media(max-width:460px){.mn-lab{margin-inline:-7px}.mn-lab-bar{font-size:.8rem}#app .mn-frame .mn-lab button{padding:6px;min-width:40px}.mn-slides,.mn-lab-tools{padding:7px;gap:4px}}
 
 #app .mn-frame .mn-value-option{justify-content:center;text-align:center;font-variant-numeric:tabular-nums}
+.mn-frame .mn-plate svg text{stroke:none}

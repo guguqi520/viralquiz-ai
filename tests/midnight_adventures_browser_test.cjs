@@ -39,6 +39,7 @@ async function exercise(browser,platform,lang){
     for(const button of slides){
      button.click();const svg=q('.mn-plate:not(.mn-pinned .mn-plate) svg');
      check(svg?.getAttribute('aria-hidden')==='true'&&svg.childElementCount>0&&!/NaN|undefined|Infinity/.test(svg.innerHTML),'valid diagram');
+     check([...svg.querySelectorAll('text')].every(t=>getComputedStyle(t).stroke==='none'),'legible evidence text');
      check(button.getAttribute('aria-pressed')==='true','active slide');
      if(story.id==='moonstone'&&i===0){
       const labels=[...svg.querySelectorAll('text')],times=['21:14','21:10'];
