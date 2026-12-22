@@ -3,6 +3,9 @@ on:
   pull_request:
     paths:
       - 'index.html'
+      - 'puzzle-guide.html'
+      - 'i18n-puzzle-guide.js'
+      - 'tests/puzzle_guide_browser_test.cjs'
       - 'pwa-install.js'
       - 'game-theme.css'
       - 'brand-studio.css'
@@ -47,6 +50,9 @@ on:
     branches: [main]
     paths:
       - 'index.html'
+      - 'puzzle-guide.html'
+      - 'i18n-puzzle-guide.js'
+      - 'tests/puzzle_guide_browser_test.cjs'
       - 'pwa-install.js'
       - 'game-theme.css'
       - 'brand-studio.css'
@@ -127,6 +133,7 @@ jobs:
           python build_site.py build --output "$RUNNER_TEMP/studio-site" --commit "$GITHUB_SHA" --version 3.6
           VQ_SITE_DIR="$RUNNER_TEMP/studio-site" node tests/question_layout_browser_test.cjs
           VQ_SITE_DIR="$RUNNER_TEMP/studio-site" node tests/visual_system_browser_test.cjs
+          VQ_SITE_DIR="$RUNNER_TEMP/studio-site" node tests/puzzle_guide_browser_test.cjs
           node tests/studio_mobile_browser_test.cjs
       - name: Verify ten redesigned games and Midnight Files
         env:

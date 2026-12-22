@@ -30,7 +30,7 @@ const core = {
 const secondary = {
   'community':'.community-card', 'contact':'.support-card', 'password-reset':'#reset-email',
   'daily-journey':'.journey-intro',
-  'privacy':'h1', 'premium-billing-terms':'h1', 'account-deletion':'h1', 'about':'h1', 'offline':'h1'
+  'privacy':'h1', 'premium-billing-terms':'h1', 'account-deletion':'h1', 'about':'h1', 'offline':'h1', 'puzzle-guide':'h1'
 };
 // Run each locale on a phone and include a desktop pass. Sample secondary flows at each size.
 const cases = [
