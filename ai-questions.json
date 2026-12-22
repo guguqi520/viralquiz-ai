@@ -365,7 +365,14 @@
     "ai",
     "ai",
     "visual",
-    "ai"
+    "ai",
+    "ai",
+    "featured",
+    "featured",
+    "ai",
+    "visual",
+    "featured",
+    "trivia"
   ],
   "questions": [
     [
@@ -4391,6 +4398,83 @@
         "5/6|5/6",
         "11/12|11/12",
         "7/8|7/8"
+      ],
+      2
+    ],
+    [
+      "Find the only integer from 10 to 20 such that adding 3 makes it divisible by 4, and subtracting 5 makes it divisible by 6. Which number is it?",
+      "找出 10 到 20 之间唯一的整数：加 3 后能被 4 整除，减 5 后能被 6 整除。这个数是多少？",
+      [
+        "13|13",
+        "17|17",
+        "21|21",
+        "29|29"
+      ],
+      1
+    ],
+    [
+      "Use the alphabet mirror A↔Z, B↔Y, and so on, on each quoted token. Which token becomes 'DOG'?",
+      "对每个带引号的词应用字母镜像规则 A↔Z、B↔Y，依此类推。哪个词会变成 'DOG'？",
+      [
+        "WLT|WLT",
+        "WLS|WLS",
+        "VLT|VLT",
+        "WKT|WKT"
+      ],
+      0
+    ],
+    [
+      "Rule: replace each vowel with the next vowel in the cycle a e i o u a, keep consonants, then reverse the whole result. Which option is the encoded form of crane?",
+      "规则：把每个元音按 a e i o u a 的顺序换到下一个字母，辅音不变，然后把整个结果倒序。下面哪个选项是 crane 的编码？",
+      [
+        "inerc|inerc",
+        "incer|incer",
+        "neric|neric",
+        "icren|icren"
+      ],
+      0
+    ],
+    [
+      "Two notebooks and three pens cost 19 credits. Three notebooks and two pens cost 16 credits. What is the cost of one notebook plus one pen?",
+      "两本笔记本和三支钢笔共 19 点数。三本笔记本和两支钢笔共 16 点数。一本笔记本加一支钢笔要多少点数？",
+      [
+        "6|6",
+        "7|7",
+        "8|8",
+        "9|9"
+      ],
+      1
+    ],
+    [
+      "Rule: each symbol in the second row is the symbol above it rotated 90 degrees clockwise, and solid symbols become outline symbols. Row 1: ▲ ▶ ▼ ◀. Row 2: ▷ ▽ ◀ △. Which position in Row 2 is wrong?",
+      "规则：第二行里每个符号都由它上方的符号顺时针旋转 90 度得到，而且实心符号要变成空心符号。第 1 行：▲ ▶ ▼ ◀。第 2 行：▷ ▽ ◀ △。第二行哪一个位置错了？",
+      [
+        "1st|1st",
+        "2nd|2nd",
+        "3rd|3rd",
+        "4th|4th"
+      ],
+      2
+    ],
+    [
+      "Compare the rows after reversing each first-row word. Row 1: CAT, PIG, SUN, MAP. Row 2: TAC, GIP, NUS, PAV. Which position in Row 2 is wrong?",
+      "比较两行：把第一行每个词都倒序后应得到第二行。第 1 行：CAT, PIG, SUN, MAP。第 2 行：TAC, GIP, NUS, PAV。第二行哪一个位置错了？",
+      [
+        "1|1",
+        "2|2",
+        "3|3",
+        "4|4"
+      ],
+      3
+    ],
+    [
+      "Assume volumes add exactly and dye never disappears. Cup A has 60 mL of 30% dye solution; cup B has 40 mL water. Move 10 mL from A to B, mix B fully, then move 10 mL back to A. What is A's dye concentration now?",
+      "假设体积可直接相加，染料不会消失。A 杯有 60 毫升 30% 染料溶液，B 杯有 40 毫升水。先从 A 倒 10 毫升到 B，充分混匀 B，再从 B 倒回 10 毫升到 A。此时 A 的染料浓度是多少？",
+      [
+        "24%|24%",
+        "25%|25%",
+        "26%|26%",
+        "28%|28%"
       ],
       2
     ]

@@ -1,5 +1,5 @@
 {
-  "accepted_count": 43,
+  "accepted_count": 50,
   "audience": "free",
   "date": "2026-12-23",
   "review_policy": "ai_independent_review_v1",
@@ -405,6 +405,27 @@
       ]
     },
     {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "Let n be the number. The conditions mean n+3 is a multiple of 4 and n-5 is a multiple of 6. Testing the choices, 17 gives 20 and 12, both divisible by the required numbers. The others fail at least one condition, so 17 is the only solution.",
+        "设这个数为 n。条件表示 n+3 能被 4 整除，且 n-5 能被 6 整除。逐项检查选项，17 得到 20 和 12，分别都能整除。其余选项至少有一条不满足，所以唯一答案是 17."
+      ],
+      "id": "fq-auto-7d06acc28d4e283666e1bbfa2c669741",
+      "public_category": "ai",
+      "question": [
+        "Find the only integer from 10 to 20 such that adding 3 makes it divisible by 4, and subtracting 5 makes it divisible by 6. Which number is it?",
+        "找出 10 到 20 之间唯一的整数：加 3 后能被 4 整除，减 5 后能被 6 整除。这个数是多少？",
+        [
+          "13|13",
+          "17|17",
+          "21|21",
+          "29|29"
+        ],
+        1
+      ]
+    },
+    {
       "category": "patterns",
       "difficulty": "hard",
       "explanation": [
@@ -573,6 +594,27 @@
       ]
     },
     {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "Apply the alphabet mirror A to Z, B to Y, and so on, to each quoted token. W becomes D, L becomes O, and T becomes G, so WLT turns into DOG. The other options do not mirror to DOG, so WLT is the only correct choice.",
+        "按字母镜像规则 A 对应 Z，B 对应 Y，依次类推，作用到每个带引号的词上。W 变成 D，L 变成 O，T 变成 G，所以 WLT 会变成 DOG。其余选项都不会变成 DOG，因此只有 WLT 正确。"
+      ],
+      "id": "fq-auto-b5cf1214b8bad1e412b10a735796714c",
+      "public_category": "featured",
+      "question": [
+        "Use the alphabet mirror A↔Z, B↔Y, and so on, on each quoted token. Which token becomes 'DOG'?",
+        "对每个带引号的词应用字母镜像规则 A↔Z、B↔Y，依此类推。哪个词会变成 'DOG'？",
+        [
+          "WLT|WLT",
+          "WLS|WLS",
+          "VLT|VLT",
+          "WKT|WKT"
+        ],
+        0
+      ]
+    },
+    {
       "category": "science",
       "difficulty": "easy",
       "explanation": [
@@ -615,6 +657,48 @@
       ]
     },
     {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "Apply the vowel cycle a to e to i to o to u to a to each vowel, keep consonants unchanged, then reverse the whole string. Crane becomes creni, and reversing gives inerc. The other options break the rule by changing the wrong letters or by not reversing the full result.",
+        "按规则先把元音按 a 到 e 到 i 到 o 到 u 到 a 轮换，辅音不变，再把整个结果倒序。crane 变成 creni，再倒序得到 inerc。其他选项要么改错了字母，要么没有把整个串倒过来。"
+      ],
+      "id": "fq-auto-c1fcb8deccf9f4678e25025a60ec657e",
+      "public_category": "featured",
+      "question": [
+        "Rule: replace each vowel with the next vowel in the cycle a e i o u a, keep consonants, then reverse the whole result. Which option is the encoded form of crane?",
+        "规则：把每个元音按 a e i o u a 的顺序换到下一个字母，辅音不变，然后把整个结果倒序。下面哪个选项是 crane 的编码？",
+        [
+          "inerc|inerc",
+          "incer|incer",
+          "neric|neric",
+          "icren|icren"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "Let notebook cost be n and pen cost be p. The two conditions are 2n + 3p = 19 and 3n + 2p = 16. Subtracting gives p = 5, then 2n + 15 = 19 so n = 2. Therefore n + p = 7. The other choices do not satisfy both equations.",
+        "设笔记本价格为 n，钢笔价格为 p。题目给出 2n + 3p = 19 和 3n + 2p = 16。两式相减得 p = 5，再代回 2n + 15 = 19，得到 n = 2。所以 n + p = 7。其余选项都不能同时满足两条等式。"
+      ],
+      "id": "fq-auto-c67bb9a9f4e118c4d9a5492aa1995d49",
+      "public_category": "ai",
+      "question": [
+        "Two notebooks and three pens cost 19 credits. Three notebooks and two pens cost 16 credits. What is the cost of one notebook plus one pen?",
+        "两本笔记本和三支钢笔共 19 点数。三本笔记本和两支钢笔共 16 点数。一本笔记本加一支钢笔要多少点数？",
+        [
+          "6|6",
+          "7|7",
+          "8|8",
+          "9|9"
+        ],
+        1
+      ]
+    },
+    {
       "category": "science",
       "difficulty": "medium",
       "explanation": [
@@ -631,6 +715,27 @@
           "112 kPa|112 kPa",
           "126 kPa|126 kPa",
           "144 kPa|144 kPa"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "The rule is: each bottom symbol is the top symbol rotated 90 degrees clockwise, and solid symbols become outline symbols. So ▲ becomes ▷, ▶ becomes ▽, ▼ becomes ◁, and ◀ becomes △. In the second row, the third symbol is ◀, but it should be ◁. Therefore position 3 is the mismatch.",
+        "规则是：下面一行每个符号都由上面对应符号顺时针旋转 90 度得到，而且实心要变成空心。所以 ▲ 变成 ▷，▶ 变成 ▽，▼ 变成 ◁，◀ 变成 △。第二行里第三个符号写成了 ◀，但它应该是 ◁，所以错的是第 3 个位置。"
+      ],
+      "id": "fq-auto-ca519aed705da82854d926a5b183f021",
+      "public_category": "visual",
+      "question": [
+        "Rule: each symbol in the second row is the symbol above it rotated 90 degrees clockwise, and solid symbols become outline symbols. Row 1: ▲ ▶ ▼ ◀. Row 2: ▷ ▽ ◀ △. Which position in Row 2 is wrong?",
+        "规则：第二行里每个符号都由它上方的符号顺时针旋转 90 度得到，而且实心符号要变成空心符号。第 1 行：▲ ▶ ▼ ◀。第 2 行：▷ ▽ ◀ △。第二行哪一个位置错了？",
+        [
+          "1st|1st",
+          "2nd|2nd",
+          "3rd|3rd",
+          "4th|4th"
         ],
         2
       ]
@@ -678,6 +783,27 @@
       ]
     },
     {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Each item in the second row should be the reverse of the matching first-row word. CAT becomes TAC, PIG becomes GIP, and SUN becomes NUS. The fourth pair is wrong because MAP should reverse to PAM, not PAV, so position 4 is the mismatch.",
+        "第二行每一项都应当是第一行对应单词的倒序。CAT 变 TAC，PIG 变 GIP，SUN 变 NUS。第四个配对出错，因为 MAP 倒序应是 PAM，不是 PAV，所以错的是第 4 项。"
+      ],
+      "id": "fq-auto-d54404a61f68905f315d3d54ec7da8a9",
+      "public_category": "featured",
+      "question": [
+        "Compare the rows after reversing each first-row word. Row 1: CAT, PIG, SUN, MAP. Row 2: TAC, GIP, NUS, PAV. Which position in Row 2 is wrong?",
+        "比较两行：把第一行每个词都倒序后应得到第二行。第 1 行：CAT, PIG, SUN, MAP。第 2 行：TAC, GIP, NUS, PAV。第二行哪一个位置错了？",
+        [
+          "1|1",
+          "2|2",
+          "3|3",
+          "4|4"
+        ],
+        3
+      ]
+    },
+    {
       "category": "science",
       "difficulty": "medium",
       "explanation": [
@@ -717,6 +843,27 @@
           "16|16"
         ],
         1
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "Use conservation of dye and the stated transfer rules. A starts with 60 mL at 30%, so it contains 18 mL dye. After 10 mL is moved to B, A has 15 mL dye in 50 mL. B then has 3 mL dye in 50 mL total, so its concentration is 6%. Returning 10 mL from B sends back 0.6 mL dye. A ends with 15.6 mL dye in 60 mL, which is 26%.",
+        "按守恒计算染料。A 一开始有 60 毫升、浓度 30%，所以含染料 18 毫升。先倒出 10 毫升后，A 剩 15 毫升染料和 50 毫升液体。B 此时总量 50 毫升，含染料 3 毫升，浓度 6%。再从 B 倒回 10 毫升，会带回 0.6 毫升染料。A 最后有 15.6 毫升染料，占 60 毫升的 26%。"
+      ],
+      "id": "fq-auto-da0237e7b56651b51c6c477ece21e296",
+      "public_category": "trivia",
+      "question": [
+        "Assume volumes add exactly and dye never disappears. Cup A has 60 mL of 30% dye solution; cup B has 40 mL water. Move 10 mL from A to B, mix B fully, then move 10 mL back to A. What is A's dye concentration now?",
+        "假设体积可直接相加，染料不会消失。A 杯有 60 毫升 30% 染料溶液，B 杯有 40 毫升水。先从 A 倒 10 毫升到 B，充分混匀 B，再从 B 倒回 10 毫升到 A。此时 A 的染料浓度是多少？",
+        [
+          "24%|24%",
+          "25%|25%",
+          "26%|26%",
+          "28%|28%"
+        ],
+        2
       ]
     },
     {
