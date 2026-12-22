@@ -1,37 +1,59 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-screen="puzzle-guide">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Free brain puzzles with worked solutions | ViralQuiz</title>
-<meta name="description" content="Try six original logic and number puzzles with step-by-step explanations, in English and Chinese, without signing in.">
+<meta name="description" content="Try six original brain puzzles with step-by-step explanations. No account is needed.">
 <link rel="canonical" href="https://playviralquiz.com/puzzle-guide.html">
 <meta name="google-adsense-account" content="ca-pub-5375565155568595">
+<meta name="theme-color" content="#0b1020">
+<link rel="stylesheet" href="locale.css">
+<link rel="stylesheet" href="visual-system.css">
+<script src="i18n-new-locales.js"></script>
+<script src="i18n.js"></script>
+<script src="i18n-puzzle-guide.js"></script>
 <style>
-:root{color-scheme:dark;background:#16152b;color:#f4f0ff;font:17px/1.65 system-ui,sans-serif}body{margin:0}main,nav,footer{max-width:790px;margin:auto;padding:1rem 1.25rem}a{color:#d8ff80}nav,footer{display:flex;gap:1rem;flex-wrap:wrap}h1{font-size:clamp(2rem,6vw,3rem);line-height:1.15}h2{line-height:1.25;margin-top:2rem}article{background:#28263f;border:1px solid #56536f;border-radius:16px;padding:1rem 1.25rem;margin:1rem 0}article h3{margin-top:0}details{margin-top:1rem;border-top:1px solid #56536f;padding-top:.7rem}summary{cursor:pointer;font-weight:bold;color:#d8ff80}p{margin:.7rem 0}small{color:#c9c5de}
+*{box-sizing:border-box}body{margin:0;background:var(--vq-studio-sky);color:#f1f4ff;font:16px/1.65 system-ui,sans-serif}
+.guide-shell{width:min(100%,860px);margin-inline:auto;padding-inline:clamp(16px,4vw,32px)}
+.guide-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-block:16px;border-bottom:1px solid var(--vq-studio-edge)}
+.guide-header nav,.guide-footer nav{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.guide-header #locale-picker{min-width:0}.guide-header .locale-picker select{max-width:min(100%,16rem)}
+.guide-header a,.guide-footer a,.guide-continue a{color:var(--vq-studio-lime);text-underline-offset:4px}
+.guide-intro{padding-block:28px 12px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,112px);align-items:center;gap:16px}
+.guide-intro img{width:100%;height:auto;filter:drop-shadow(0 6px 16px #9a83ff38)}
+.guide-intro h1{margin:0;font-size:clamp(1.8rem,4.5vw,2.85rem);line-height:1.15}
+.guide-intro p{margin:14px 0;color:var(--vq-studio-soft)}
+.guide-puzzles h2,.guide-continue h2{font-size:1.35rem;margin:18px 0 10px}
+.guide-puzzles article{min-width:0;padding:clamp(14px,3vw,24px);margin:12px 0;border:1px solid var(--vq-studio-edge);background:var(--vq-studio-surface);border-radius:16px}
+.guide-puzzles h3{margin:0 0 .55rem;display:flex;align-items:baseline;gap:.5rem;font-size:1.13rem}
+.guide-puzzles h3>span:first-child{color:var(--vq-studio-gold);font-variant-numeric:tabular-nums;flex:none}
+.guide-puzzles p{margin:.6rem 0}
+.guide-puzzles details{margin-top:14px;padding-top:10px;border-top:1px solid var(--vq-studio-edge)}
+.guide-puzzles summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:700;color:var(--vq-studio-lime)}
+.guide-puzzles details strong{color:var(--vq-studio-gold)}
+.guide-continue{margin:24px 0;padding:16px;border:1px solid var(--vq-studio-edge);border-radius:16px;background:var(--vq-studio-panel)}
+.guide-continue h2{margin-top:0}
+.guide-continue nav{display:flex;flex-wrap:wrap;gap:10px 18px}
+.guide-footer{border-top:1px solid var(--vq-studio-edge);padding-block:18px 24px;color:var(--vq-studio-soft)}
+.guide-footer small{display:block;margin-top:12px}
+.guide-header a:focus-visible,.guide-footer a:focus-visible,.guide-continue a:focus-visible,.guide-puzzles summary:focus-visible{outline:3px solid var(--vq-studio-lime);outline-offset:3px;border-radius:4px}
+@media(max-width:460px){.guide-intro{grid-template-columns:minmax(0,1fr) 64px;gap:8px;padding-top:18px}.guide-header{justify-content:flex-start}.guide-header #locale-picker{width:100%}.guide-intro h1{font-size:1.65rem}}
 </style>
 </head>
-<body>
-<nav aria-label="Main navigation"><a href="/">ViralQuiz home</a><a href="#english">English</a><a href="#chinese" lang="zh-Hans">简体中文</a><a href="about.html">About</a></nav>
-<main>
-<h1>Six brain puzzles, six ways to think</h1>
-<p>Before opening the solution, write down a possible answer and one reason it must be correct. These original examples teach transferable reasoning, not speed or memorisation. No account is needed.</p>
-<section id="english" lang="en">
-<h2>Try the puzzles</h2>
-<article><h3>1. The delivery order</h3><p>Nina, Omar and Pia each deliver one parcel at 9, 10 or 11 am. Nina delivers before Pia. Omar does not deliver at 9 or 11. Who delivers last?</p><details><summary>Show the solution</summary><p>Pia. Omar must deliver at 10. Only 9 and 11 remain; Nina must be earlier than Pia, so Nina is at 9 and Pia at 11.</p><p><strong>Method:</strong> Place the most restrictive clue first, then test the remaining slots. Listing candidates prevents you from treating a possibility as a certainty.</p></details></article>
-<article><h3>2. The sticker packs</h3><p>Three identical packs and four loose stickers contain 25 stickers in total. How many stickers are in two packs plus one loose sticker?</p><details><summary>Show the solution</summary><p>Subtract the four loose stickers: 21 remain in three equal packs. Each has 7. Two packs plus one sticker contain 15.</p><p><strong>Method:</strong> Undo additions before dividing into equal groups. Check by rebuilding the given total: 3 × 7 + 4 = 25.</p></details></article>
-<article><h3>3. The rotating arrow</h3><p>An arrow starts pointing north. It turns 90 degrees clockwise, then 180 degrees clockwise, then 90 degrees anticlockwise. Which way does it point now?</p><details><summary>Show the solution</summary><p>South. The intermediate directions are east, west, then south. Equivalently the net clockwise rotation is 180 degrees.</p><p><strong>Method:</strong> Track the current direction at each step or add signed rotations. Both approaches agree.</p></details></article>
-<article><h3>4. The four-digit locker</h3><p>A locker code uses the digits 2, 4, 6 and 8 once each. The first digit is twice the last. The second is smaller than the third. The last digit is 4. What is the code?</p><details><summary>Show the solution</summary><p>8264. The last digit is 4, making the first 8. Of the remaining 2 and 6, 2 must come before 6.</p><p><strong>Method:</strong> Fix the stated positions, derive linked positions, then eliminate used digits. Recheck every clue.</p></details></article>
-<article><h3>5. The coloured counters</h3><p>There are five red, three blue and two green counters in a bag. Without looking, how many must you take to guarantee at least one blue counter?</p><details><summary>Show the solution</summary><p>Eight. In the worst case the first seven are the five red and two green counters. The eighth must be blue. Seven does not guarantee it.</p><p><strong>Method:</strong> For a guarantee, count all the undesired outcomes and add one. Probability is not the same as certainty.</p></details></article>
-<article><h3>6. The square border</h3><p>A square mosaic is made from 6 rows of 6 tiles. All outside-edge tiles are gold; the rest are white. How many gold tiles are there?</p><details><summary>Show the solution</summary><p>20. There are 36 tiles in total and the inner 4 × 4 square contains 16 white tiles. Subtract to get 20. Counting four sides as 24 counts each corner twice.</p><p><strong>Method:</strong> Count a simpler complementary region, then subtract. This avoids double-counting corners.</p></details></article>
+<body data-i18n-title="puzzleGuide.title">
+<header class="guide-shell guide-header"><nav data-i18n-aria-label="puzzleGuide.nav" aria-label="Main navigation"><a data-i18n="puzzleGuide.home" href="./">Home</a><a data-i18n="puzzleGuide.about" href="about.html">About</a></nav><div id="locale-picker"></div></header>
+<main class="guide-shell">
+<section class="guide-intro"><div><h1 data-i18n="puzzleGuide.heading">Six brain puzzles, six ways to think</h1><p data-i18n="puzzleGuide.intro">Try these six original examples. Before revealing each solution, write down your answer and a reason it must be correct. Practise reasoning at your own pace without signing in.</p></div><img src="art-fox-book.webp" width="640" height="640" alt=""></section>
+<section class="guide-puzzles" aria-labelledby="guide-puzzles-title"><h2 data-i18n="puzzleGuide.try" id="guide-puzzles-title">Try the puzzles</h2>
+<article><h3><span aria-hidden="true">01</span><span data-i18n="puzzleGuide.q1Title">The delivery order</span></h3><p data-i18n="puzzleGuide.q1Prompt">Nina, Omar and Pia each deliver one parcel at 9, 10 or 11 am, at different times. Nina delivers before Pia. Omar does not deliver at 9 or 11. Who delivers last?</p><details><summary data-i18n="puzzleGuide.reveal">Show the solution</summary><p data-i18n="puzzleGuide.q1Solution">Pia. Omar delivers at 10. Of the remaining times, Nina must take 9 and Pia 11.</p><p><strong data-i18n="puzzleGuide.method">Method</strong> · <span data-i18n="puzzleGuide.q1Method">Place the most restrictive clue first, then test the remaining slots.</span></p></details></article>
+<article><h3><span aria-hidden="true">02</span><span data-i18n="puzzleGuide.q2Title">The sticker packs</span></h3><p data-i18n="puzzleGuide.q2Prompt">Three identical packs and four loose stickers contain 25 stickers in total. How many stickers are in two packs plus one loose sticker?</p><details><summary data-i18n="puzzleGuide.reveal">Show the solution</summary><p data-i18n="puzzleGuide.q2Solution">15. Subtract 4 from 25 to get 21. Divide by 3 to get 7 per pack. Then 2 × 7 + 1 = 15.</p><p><strong data-i18n="puzzleGuide.method">Method</strong> · <span data-i18n="puzzleGuide.q2Method">Undo additions before dividing into equal groups. Check that 3 × 7 + 4 = 25.</span></p></details></article>
+<article><h3><span aria-hidden="true">03</span><span data-i18n="puzzleGuide.q3Title">The rotating arrow</span></h3><p data-i18n="puzzleGuide.q3Prompt">An arrow starts pointing north. It turns 90 degrees clockwise, then 180 degrees clockwise, then 90 degrees anticlockwise. Which way does it point now?</p><details><summary data-i18n="puzzleGuide.reveal">Show the solution</summary><p data-i18n="puzzleGuide.q3Solution">South. It points east, west, then south.</p><p><strong data-i18n="puzzleGuide.method">Method</strong> · <span data-i18n="puzzleGuide.q3Method">Track each direction or add signed rotations. The net clockwise rotation is 180 degrees.</span></p></details></article>
+<article><h3><span aria-hidden="true">04</span><span data-i18n="puzzleGuide.q4Title">The four-digit locker</span></h3><p data-i18n="puzzleGuide.q4Prompt">A locker code uses the digits 2, 4, 6 and 8 once each. The first digit is twice the last. The second is smaller than the third. The last digit is 4. What is the code?</p><details><summary data-i18n="puzzleGuide.reveal">Show the solution</summary><p data-i18n="puzzleGuide.q4Solution">8264. The last digit is 4, so the first is 8. The two remaining digits must be 2 and 6 in that order.</p><p><strong data-i18n="puzzleGuide.method">Method</strong> · <span data-i18n="puzzleGuide.q4Method">Fix the stated positions, derive linked positions and eliminate used digits. Recheck every clue.</span></p></details></article>
+<article><h3><span aria-hidden="true">05</span><span data-i18n="puzzleGuide.q5Title">The coloured counters</span></h3><p data-i18n="puzzleGuide.q5Prompt">There are five red, three blue and two green counters in a bag. Without looking, how many must you take, without replacement, to guarantee at least one blue counter?</p><details><summary data-i18n="puzzleGuide.reveal">Show the solution</summary><p data-i18n="puzzleGuide.q5Solution">8. In the worst case, the first seven are the five red and two green counters. The eighth must be blue.</p><p><strong data-i18n="puzzleGuide.method">Method</strong> · <span data-i18n="puzzleGuide.q5Method">Count all undesired outcomes and add one. A guarantee requires considering the worst case.</span></p></details></article>
+<article><h3><span aria-hidden="true">06</span><span data-i18n="puzzleGuide.q6Title">The square border</span></h3><p data-i18n="puzzleGuide.q6Prompt">A square mosaic is made from 6 rows of 6 tiles. All outside-edge tiles are gold; the rest are white. How many gold tiles are there?</p><details><summary data-i18n="puzzleGuide.reveal">Show the solution</summary><p data-i18n="puzzleGuide.q6Solution">20. The 36 tiles include a 4 × 4 square of 16 white tiles. So 36 − 16 = 20.</p><p><strong data-i18n="puzzleGuide.method">Method</strong> · <span data-i18n="puzzleGuide.q6Method">Subtract the inner region. Adding four sides of six would count each corner twice.</span></p></details></article>
 </section>
-<section id="chinese" lang="zh-Hans"><h2>六道原创例题与解题思路</h2><p>先独立写下答案与理由，再展开解析。目标是练习推理过程，而不仅是猜中选项。</p>
-<article><h3>1. 送货顺序</h3><p>小宁、小欧、小皮分别在上午9、10、11点各送一个包裹。小宁早于小皮，小欧不在9点或11点。谁最后送货？</p><details><summary>查看解析</summary><p>小皮。小欧只能在10点；剩下9点和11点，小宁必须早于小皮，因此分别是9点和11点。先处理限制最多的线索。</p></details></article>
-<article><h3>2. 贴纸数量</h3><p>三个相同的贴纸包加四张散装贴纸，共25张。两个贴纸包加一张散装贴纸有几张？</p><details><summary>查看解析</summary><p>15张。先减去4，得到21；平均分成三包，每包7张。两包加一张就是15张。用 3 × 7 + 4 = 25 验算。</p></details></article>
-<article><h3>3. 箭头转向</h3><p>箭头最初指向北，顺时针转90度，再顺时针转180度，最后逆时针转90度。现在指向哪里？</p><details><summary>查看解析</summary><p>南。依次指向东、西、南；也可以把角度带方向相加，净顺时针转180度。</p></details></article>
-<article><h3>4. 四位密码</h3><p>密码由2、4、6、8组成，每个数字只用一次。第一位是第四位的两倍，第二位小于第三位，第四位是4。密码是什么？</p><details><summary>查看解析</summary><p>8264。末位是4，首位是8。剩下2和6，较小的2须放第二位。最后重新核对所有条件。</p></details></article>
-<article><h3>5. 彩色筹码</h3><p>袋中有5枚红色、3枚蓝色、2枚绿色筹码。闭眼至少取出几枚，才能保证有一枚蓝色？</p><details><summary>查看解析</summary><p>8枚。最不利情况下先取完5枚红色和2枚绿色，第8枚才一定是蓝色。保证与概率不同，要考虑最不利情况。</p></details></article>
-<article><h3>6. 正方形边框</h3><p>6行6列的正方形拼砖，最外圈是金色，其余是白色。金色砖有多少块？</p><details><summary>查看解析</summary><p>20块。全部36块，里面的白色区域是4行4列，共16块，因此36 − 16 = 20。直接把四边各6块相加会重复计算四个角。</p></details></article>
-</section>
-<p>Want more practice? <a href="/">Explore the daily challenges</a>. For a problem with an explanation, <a href="contact.html">send feedback</a>.</p>
-</main><footer><a href="privacy.html">Privacy</a><a href="contact.html">Contact</a><small>ROLY-POLIES PTY LTD · ViralQuiz</small></footer>
-</body></html>
+<section class="guide-continue"><h2 data-i18n="puzzleGuide.more">More practice</h2><nav><a data-i18n="puzzleGuide.daily" href="./">Explore the daily challenges</a><a data-i18n="puzzleGuide.feedback" href="contact.html">Send feedback</a></nav></section>
+</main>
+<footer class="guide-shell guide-footer"><nav><a data-i18n="puzzleGuide.privacy" href="privacy.html">Privacy</a><a data-i18n="puzzleGuide.contact" href="contact.html">Contact</a></nav><small>ROLY-POLIES PTY LTD · ViralQuiz</small></footer>
+</body>
+</html>
