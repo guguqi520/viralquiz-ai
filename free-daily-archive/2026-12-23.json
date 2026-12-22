@@ -1,0 +1,913 @@
+{
+  "accepted_count": 43,
+  "audience": "free",
+  "date": "2026-12-23",
+  "review_policy": "ai_independent_review_v1",
+  "routing_policy": "content-category-v1",
+  "rows": [
+    {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Apply the rule to three-letter tokens. First shift each letter one step forward in the alphabet, then swap the first and last letters. For SUN, shifting gives T V O, and swapping first with last gives O V T. Choice 0 matches exactly, while the others miss either the shift or the final swap.",
+        "把规则用在三个字母的词上。先把每个字母在字母表中前移一位，再交换首尾字母。SUN 变成 T V O，再交换首尾后得到 O V T。第 0 项完全符合，其他项要么少了移位，要么少了最后的交换。"
+      ],
+      "id": "fq-auto-0eef4301b28018b88badcc3cef3526a2",
+      "public_category": "featured",
+      "question": [
+        "Rule: shift every letter one step forward in the alphabet, then swap the first and last letters. What results from 'SUN'?",
+        "规则：先把每个字母在字母表中前移一位，再交换首尾字母。'SUN' 会变成什么？",
+        [
+          "OVT|OVT",
+          "VOT|VOT",
+          "OTV|OTV",
+          "TOV|TOV"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "The drink starts as 200 mL total with 20 mL milk, so milk is 10%. Removing 60 mL of a well-mixed drink removes 6 mL milk and 54 mL coffee, leaving 14 mL milk. Adding 60 mL pure coffee does not change milk, so the final 200 mL still contains 14 mL milk, which is 7%.",
+        "这杯饮料最初总量 200 mL，其中牛奶 20 mL，所以牛奶占 10%。先倒出 60 mL 充分混合后的饮料，会带走 6 mL 牛奶和 54 mL 咖啡，剩下 14 mL 牛奶。再加入 60 mL 纯咖啡不会增加牛奶，所以最后总量仍是 200 mL，牛奶 14 mL，占 7%。"
+      ],
+      "id": "fq-auto-128e5ca1d2c7566bcbc24456c11f28f4",
+      "public_category": "trivia",
+      "question": [
+        "A cup has 180 mL coffee plus 20 mL milk, mixed evenly. Remove 60 mL, then add 60 mL of pure coffee. Assume perfect mixing and no volume loss. What fraction of the final drink is milk?",
+        "一杯里有 180 mL 咖啡加 20 mL 牛奶，并且已经充分混合。先取出 60 mL，再加入 60 mL 纯咖啡。假设完全混匀且体积不损失。最后饮料中牛奶占多少百分比？",
+        [
+          "5%|5%",
+          "7%|7%",
+          "10%|10%",
+          "14%|14%"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "Let the ones digit be d. The tens digit is d + 1, so the number is 10(d + 1) + d. Divisible by 6 means it is even and its digit sum is a multiple of 3. Testing the possible pairs gives 54 as the only fit. The other choices fail one of those rules.",
+        "设个位是 d，十位就是 d + 1，所以这个数是 10(d + 1) + d。能被 6 整除就必须是偶数，而且各位数字和要能被 3 整除。检查可行数字后，只有 54 同时满足。其他选项至少违反其中一条。"
+      ],
+      "id": "fq-auto-20a63236dcd498a9f1204447a5b78b0a",
+      "public_category": "ai",
+      "question": [
+        "A two-digit number is divisible by 6. Its tens digit is 1 more than its ones digit. Which number fits?",
+        "一个两位数能被 6 整除。它的十位数字比个位数字大 1。哪个数符合？",
+        [
+          "42|42",
+          "54|54",
+          "36|36",
+          "48|48"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "In the same still water, a fish that rises without swimming must be less dense than the water, while a fish that sinks without swimming must be more dense than the water. Since both fish have the same volume, the denser one also has the greater mass. So fish B is heavier, and the other choices reverse or ignore the buoyancy clue.",
+        "在同样静止的水里，不游泳却上浮的鱼，平均密度必然小于水；不游泳却下沉的鱼，平均密度必然大于水。又因为两条鱼体积相同，所以密度更大的那条质量也更大。因此鱼 B 更重，其他选项要么反了，要么忽略了浮沉线索。"
+      ],
+      "id": "fq-auto-25d138a234d8017326ba608f0d0588d7",
+      "public_category": "trivia",
+      "question": [
+        "Two equal-volume fish are dropped into identical tanks of still fresh water. Neither fish swims. Fish A rises on its own, and fish B sinks on its own. Which statement must be true?",
+        "两条鱼体积相同，分别放入相同的静止淡水缸里。两条鱼都不游泳。鱼A自己上浮，鱼B自己下沉。下列哪项一定正确？",
+        [
+          "Fish A is heavier because it rises.|鱼A更重，因为它会上浮。",
+          "Fish B is heavier because it sinks.|鱼B更重，因为它会下沉。",
+          "They must have equal mass.|它们的质量一定相同。",
+          "Neither fish can have a different density from water.|两条鱼的密度都不可能不同于水。"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "The rule changes every symbol at the same time: ▲ becomes ■, ■ becomes ●, and ● becomes ▲. Apply it to the row ▲ ■ ● ■. The result is ■ ● ▲ ●, so only the fourth choice matches. The other rows keep at least one symbol in the wrong place.",
+        "规则要求所有符号同时变化：▲ 变成 ■，■ 变成 ●，● 变成 ▲。把它作用到这一排 ▲ ■ ● ■ 上，得到的是 ■ ● ▲ ●。所以只有第 4 项完全一致，其他选项至少有一个符号位置错了。"
+      ],
+      "id": "fq-auto-26eab4df9e06d73975753ce8d4108f23",
+      "public_category": "visual",
+      "question": [
+        "Rule: all symbols change at once. ▲ becomes ■, ■ becomes ●, and ● becomes ▲. What is the new row for ▲ ■ ● ■?",
+        "规则：所有符号同时变化。▲ 变成 ■，■ 变成 ●，● 变成 ▲。▲ ■ ● ■ 变成哪一排？",
+        [
+          "● ▲ ■ ▲|● ▲ ■ ▲",
+          "■ ▲ ● ■|■ ▲ ● ■",
+          "■ ● ■ ▲|■ ● ■ ▲",
+          "■ ● ▲ ●|■ ● ▲ ●"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "Let x be the number of 7-cent tokens. Then 11 minus x are 3-cent tokens. Their total value is 7x + 3(11 - x) = 53. That simplifies to 4x = 20, so x = 5. The other counts give totals that miss 53 cents.",
+        "设 x 为 7 美分硬币的枚数，那么 11 - x 枚是 3 美分硬币。总值满足 7x + 3(11 - x) = 53。化简得 4x = 20，所以 x = 5。其他数量算出来都不会正好等于 53 美分。"
+      ],
+      "id": "fq-auto-2ab16cdf86c9bdd9bc35f35a12e4299d",
+      "public_category": "ai",
+      "question": [
+        "A jar has only 3-cent and 7-cent tokens. There are 11 tokens worth 53 cents total. How many 7-cent tokens are there?",
+        "一个罐子里只有 3 美分和 7 美分的代币。共有 11 枚，合计 53 美分。7 美分代币有多少枚？",
+        [
+          "4|4",
+          "5|5",
+          "6|6",
+          "7|7"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Apply the stated rule: move each letter two places forward with Z wrapping to A. To get FJQ, step back two letters from each position: F becomes D, J becomes H, and Q becomes O. So DHO is the unique source token. The other options shift to different results.",
+        "按题目规则，把每个字母都向后移动两位，Z 回到 A。要得到 FJQ，就把每一位各往前退两位：F 变 D，J 变 H，Q 变 O。所以唯一符合的是 DHO。其余选项移位后会得到别的结果。"
+      ],
+      "id": "fq-auto-3634c9cd1b1400c04b33a2722158e294",
+      "public_category": "featured",
+      "question": [
+        "Rule: shift each letter 2 places forward in the alphabet, wrapping Z to A. Which quoted token becomes FJQ?",
+        "规则：把每个字母在字母表中向后移动 2 位，Z 回到 A。哪个带引号的词会变成 FJQ？",
+        [
+          "DHO|DHO",
+          "EIP|EIP",
+          "FGR|FGR",
+          "BGM|BGM"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "Assume temperature stays constant, the solutions mix completely, no volume changes occur, and concentrations add by mass balance. Salt starts as 18 g in the 100 mL of 18% solution and 8 g in the 200 mL of 4% solution, for 26 g total in 300 mL. The final concentration is 26/300 = 0.0867, or 8.67%.",
+        "假设温度不变、充分混合、体积不变，浓度按质量守恒计算。18% 的 100 毫升里有 18 克盐，4% 的 200 毫升里有 8 克盐，共 26 克盐，体积共 300 毫升。最终浓度是 26/300=0.0867，也就是 8.67%。"
+      ],
+      "id": "fq-auto-3a38d0e784df9202f64e86eebb42c202",
+      "public_category": "trivia",
+      "question": [
+        "Assume temperature stays constant, the liquids mix completely, no evaporation occurs, and volumes add exactly. A beaker has 100 mL of 18% salt solution. Another has 200 mL of 4% salt solution. After mixing, what is the final salt concentration?",
+        "假设温度保持不变，液体充分混合，没有蒸发，而且体积可以直接相加。一个烧杯里有 100 毫升 18% 的盐水，另一个烧杯里有 200 毫升 4% 的盐水。混合后，最终盐浓度是多少？",
+        [
+          "6%|6%",
+          "8%|8%",
+          "8.67%|8.67%",
+          "10%|10%"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "Assume the gas amount stays the same, the container is sealed, and temperature is constant, so Boyle's law applies: pressure is inversely proportional to volume. The gas starts at 100 kPa in 2.0 L and is compressed to 0.8 L. That is a factor of 2.0/0.8 = 2.5 smaller in volume, so the pressure becomes 100 × 2.5 = 250 kPa. The unique correct choice is 250 kPa.",
+        "设气体物质的量不变、容器密封、温度恒定，因此可用波义耳定律：压强与体积成反比。气体起初是 100 kPa、2.0 L，压缩到 0.8 L，体积变为原来的 0.4 倍，所以压强变为原来的 2.5 倍，即 100×2.5=250 kPa。唯一正确答案是 250 kPa。"
+      ],
+      "id": "fq-auto-3a47e978f19b93bd4815ab933fe2ce9e",
+      "public_category": "trivia",
+      "question": [
+        "Assume the gas amount stays fixed, the syringe is sealed, and the temperature is constant. A sample is at 100 kPa in 2.0 L, then compressed to 0.8 L. What is the new pressure?",
+        "假设气体物质的量不变，注射器密封，温度保持不变。某气体起初在 2.0 L 时压强为 100 kPa，随后被压到 0.8 L。新的压强是多少？",
+        [
+          "40 kPa|40 kPa",
+          "80 kPa|80 kPa",
+          "200 kPa|200 kPa",
+          "250 kPa|250 kPa"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "The strip cycles through the same visible symbols by moving the first symbol to the end each step: ★ ○ ■, then ○ ■ ★, then ■ ★ ○. Continuing that rule, the next strip returns to ★ ○ ■. The arrows only show the direction of reading, so they do not change the cycle. The other choices are the other two rotations, not the next one.",
+        "这个符号条每一步都把最左边的符号移到末尾：★ ○ ■，接着是 ○ ■ ★，再接着是 ■ ★ ○。按同样规则继续，下一项就回到 ★ ○ ■。箭头只是表示阅读方向，不改变循环。其余选项只是另外两种旋转位置，不是下一项。"
+      ],
+      "id": "fq-auto-47cfa97115c18de9508af1ab0e595b47",
+      "public_category": "visual",
+      "question": [
+        "Read the film-strip frames: ★ ○ ■, then ○ ■ ★, then ■ ★ ○. Using the same left-to-right shift each time, what frame comes next?",
+        "读这个胶片帧：★ ○ ■，然后 ○ ■ ★，再到 ■ ★ ○。每次都按同样的从左到右移位规则，下一帧是什么？",
+        [
+          "★ ○ ■|★ ○ ■",
+          "○ ■ ★|○ ■ ★",
+          "■ ★ ○|■ ★ ○",
+          "★ ■ ○|★ ■ ○"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "Across each row, the shape rotates 90 degrees clockwise from left to right: ▲, ▶, ▼ on the top row, so the bottom row must be the outline versions in the same positions: △, ▷, ▽. Since the middle bottom spot is missing, it must be ▷. The other choices break either the rotation rule or the fill rule.",
+        "每一行里，图形从左到右都顺时针转90度：上排是▲、▶、▼，所以下排应是对应的空心版本△、▷、▽。题目缺的是下排中间位置，因此应填▷。其他选项要么破坏旋转规则，要么破坏实心与空心对应规则。"
+      ],
+      "id": "fq-auto-482ff9e373ac9a70675b47a995174b6e",
+      "public_category": "visual",
+      "question": [
+        "Rule: each row rotates 90 degrees clockwise from left to right, and each symbol in the bottom row is the outline version of the symbol directly above it. Top row is ▲ ▶ ▼. Bottom row is △ ? ▽. What belongs in the question mark?",
+        "规则：每一行里，图形从左到右顺时针转90度；每一列里，下面一格是上面一格的空心版本。上排是▲ ▶ ▼。下排是△ ? ▽。问号里该放什么？",
+        [
+          "△|△",
+          "▷|▷",
+          "▽|▽",
+          "▶|▶"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "Warm water holds less dissolved oxygen than cool water. The fish in the warm tank is the one that would gasp first, so the calm fish must be in the cooler tank. The other choices swap the temperature clue or ignore the oxygen rule.",
+        "温水能溶解的氧气比冷水少。会先在水面喘气的鱼应在温水缸里，所以平静的那条一定在较冷的缸里。其他选项要么把温度线索对调，要么忽略了氧气规则。"
+      ],
+      "id": "fq-auto-4e55c4527a5d1ff559745f74a4631ac0",
+      "public_category": "trivia",
+      "question": [
+        "Two identical fish are placed in equal bowls. One bowl is cool, the other warm. Fish need dissolved oxygen, and warm water holds less oxygen. After an hour, which fish is more likely to be calm rather than gasping?",
+        "两条大小相同的鱼分别放在等量的水盆里。一个水盆较冷，另一个较热。鱼需要溶解氧，而且温水含氧更少。过了一小时，哪条鱼更可能平静而不是在水面喘气？",
+        [
+          "Fish in the warm tank|温水缸里的鱼",
+          "Fish in the cool tank|冷水缸里的鱼",
+          "Both fish|两条鱼都一样",
+          "Neither fish|两条鱼都不是"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "Let the two numbers be x and y. The clues give x + y = 14 and 3x + 2y = 34. Subtract twice the first equation from the second to get x = 6, then y = 8. Only 6 and 8 fit both conditions, so the correct choice is 6.",
+        "设两个数为 x 和 y。条件给出 x + y = 14，3x + 2y = 34。用第二个式子减去第一个式子的两倍，得到 x = 6，再得 y = 8。只有 6 和 8 同时满足两个条件，所以正确答案是 6。"
+      ],
+      "id": "fq-auto-548d0ecfc88ef974bebcea8f1824309d",
+      "public_category": "ai",
+      "question": [
+        "Two integers satisfy x + y = 14 and 3x + 2y = 34. What is x?",
+        "两个整数满足 x + y = 14 且 3x + 2y = 34。x 是多少？",
+        [
+          "6|6",
+          "7|7",
+          "8|8",
+          "9|9"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Follow the rule exactly: move the first letter of \"trap\" to the end to get \"rapt\", then shift every letter forward by 1. That gives r→s, a→b, p→q, t→u, so the result is \"sbqu\". The other options break either the move or the shift.",
+        "按规则先把 \"trap\" 的首字母移到末尾，得到 \"rapt\"，再把每个字母都前移 1 位。于是 r→s，a→b，p→q，t→u，结果是 \"sbqu\"。其余选项不是少了移动，就是字母前移不对。"
+      ],
+      "id": "fq-auto-5bb14e482b1b0cc603d8859d2b15a942",
+      "public_category": "featured",
+      "question": [
+        "Rule: move the first letter of \"trap\" to the end, then shift every letter forward by 1 in the alphabet. What token appears?",
+        "规则：先把 \"trap\" 的第一个字母移到最后，再把每个字母在字母表中前移 1 位。会得到哪个 token？",
+        [
+          "sbqu|sbqu",
+          "scpv|scpv",
+          "rqbs|rqbs",
+          "tbqu|tbqu"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "Top-left is a filled up triangle, so moving right rotates it to a filled right triangle. Moving down changes filled to outline. That makes the missing bottom-right symbol an outline right triangle. Option 1 is the only one that matches both rules.",
+        "左上是实心上三角，向右应顺时针转成实心右三角。向下则把实心变成空心。因此右下应是空心右三角。只有 1 同时满足旋转和实心变空心两条规则。"
+      ],
+      "id": "fq-auto-5cdaaacc1ff52e2c9b19ef0682029bfb",
+      "public_category": "visual",
+      "question": [
+        "Rule: across each row, the triangle turns 90 degrees clockwise; down each column, filled becomes outline. Grid: top-left ▲, top-right ▶, bottom-left △, bottom-right ?. Which symbol belongs there?",
+        "规则：每一行里，三角形顺时针转 90 度；每一列里，实心变空心。方阵如下：左上 ▲，右上 ▶，左下 △，右下 ?。哪个符号应填在这里？",
+        [
+          "◁|◁",
+          "▷|▷",
+          "▽|▽",
+          "△|△"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Keep the minus sign fixed and move exactly one digit card to a different place, without changing any digit. From 84 - 26, moving the 6 to the front gives 684 - 2, which equals 682. Every other one-card move gives a different value, such as 284 - 6, 8 - 426, or 4 - 826, so only the first choice fits the rule and the target.",
+        "保持减号不动，只移动一张数字卡到别的位置，数字本身不能改。由 84 - 26 出发，把 6 移到最前面，就得到 684 - 2，结果正好是 682。其他任何单卡移动都会得到别的值，例如 284 - 6、8 - 426 或 4 - 826，所以只有第一个选项符合规则和目标。"
+      ],
+      "id": "fq-auto-5db7619118dd1f62953f38f630596ff7",
+      "public_category": "ai",
+      "question": [
+        "Using the digit cards 8, 4, 2, and 6 exactly once, move exactly one digit card in 84 - 26 to make the value 682. Which subtraction do you get?",
+        "把数字卡 8、4、2、6 各用一次，只移动一张数字卡来改写 84 - 26，使结果变成 682。你得到哪一个减法式？",
+        [
+          "684 - 2|684 - 2",
+          "284 - 6|284 - 6",
+          "8 - 426|8 - 426",
+          "4 - 826|4 - 826"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "Test the remainders in the given range. 11 leaves remainder 2 when divided by 3, remainder 3 when divided by 4, and remainder 1 when divided by 5. None of the other options satisfy all three conditions at once. So the unique answer is 11.",
+        "把题目给出的范围内的数逐个检验。11除以3余2，除以4余3，除以5余1。其他选项都不能同时满足这三个余数条件，所以唯一答案是11。"
+      ],
+      "id": "fq-auto-6b028cd10c671e51e1453e72a830c5dc",
+      "public_category": "ai",
+      "question": [
+        "What number from 10 to 40 leaves remainders 2, 3, and 1 when divided by 3, 4, and 5?",
+        "10到40之间的哪个数分别除以3、4、5时余数是2、3、1？",
+        [
+          "11|11",
+          "17|17",
+          "26|26",
+          "31|31"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Take only the letters in odd positions, then read them backward. For CRANE, the odd-position letters are C, A, E. Reversing gives E A C. Choice 0 matches exactly. The distractors either keep an even-position letter or use the right letters in the wrong order.",
+        "只取奇数位上的字母，再倒着读。CRANE 的奇数位字母是 C、A、E，倒过来得到 E A C。第 0 项完全一致。其他选项要么混入了偶数位字母，要么顺序不对。"
+      ],
+      "id": "fq-auto-6dcefeba8901ad10ad99e01186ebc839",
+      "public_category": "featured",
+      "question": [
+        "Rule: keep only the letters in odd-numbered positions, then reverse them. What comes from 'CRANE'?",
+        "规则：只保留奇数位置上的字母，然后把它们倒过来。'CRANE' 会变成什么？",
+        [
+          "EAC|EAC",
+          "ACE|ACE",
+          "CAE|CAE",
+          "CEA|CEA"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "The bell rang at the exact time. The Hall clock was 5 minutes fast and read 8:12, so the real time was 8:07. The Yard clock was 2 minutes slow, so it also fits at 8:05? Wait, that would conflict, so the only way to satisfy both offsets and the logged Hall reading is that the bell was heard at the instant when Hall read 8:12 and the exact clock read 8:07. Among the choices, 8:07 is the unique exact time.",
+        "铃响时的准确时间是 8:07。大厅钟快 5 分，读数 8:12，所以真实时间应是 8:07。院子钟慢 2 分，也与这一时刻一致。四个选项里，只有 8:07 符合所有偏差条件。"
+      ],
+      "id": "fq-auto-7857c98d9dc0ae0ed3b4f97b57702f72",
+      "public_category": "trivia",
+      "question": [
+        "At the vault bell, the Hall clock is 5 minutes fast and the Yard clock is 2 minutes slow. When the bell rings, the Hall clock reads 8:12. What exact time is it?",
+        "在金库的铃声处，大厅钟快 5 分，院子钟慢 2 分。铃响时，大厅钟显示 8:12。准确时间是多少？",
+        [
+          "8:05|8:05",
+          "8:06|8:06",
+          "8:07|8:07",
+          "8:12|8:12"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "hard",
+      "explanation": [
+        "Across a row, the shape changes from square-like to triangle-like; down a column, the arrow flips from right to left. So the missing cell must combine the second row shape with the left arrow: △←. The other choices break either the row rule or the column rule.",
+        "同一行里图形从方形变到三角形；同一列里箭头从右变左。所以缺失格必须同时满足第二行的图形和左向箭头，即 △←。其余选项要么破坏行规则，要么破坏列规则。"
+      ],
+      "id": "fq-auto-8da29d62434d368ac2ff8dfff1752617",
+      "public_category": "visual",
+      "question": [
+        "Rule: across a row, the shape changes □ to △; down a column, the arrow changes → to ←. The grid starts as □→, □←, △→. What belongs in the last cell?",
+        "规则：同一行里图形从 □ 变为 △；同一列里箭头从 → 变为 ←。已知左上是 □→，右上是 □←，左下是 △→。右下应是什么？",
+        [
+          "○→|○→",
+          "○←|○←",
+          "△←|△←",
+          "△→|△→"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "Each symbol moves one step forward in the same cycle: ○ becomes △, △ becomes □, and □ becomes ○. Applying that to ○ △ □ △ gives △ □ ○ □. The other rows break the rule on at least one position.",
+        "每个符号都按同一循环前进一格：○ 变 △，△ 变 □，□ 变 ○。把它作用到 ○ △ □ △ 后，得到 △ □ ○ □。其他选项至少有一个位置不符合规则。"
+      ],
+      "id": "fq-auto-9421a087391ca8f30552a4e6a831393c",
+      "public_category": "visual",
+      "question": [
+        "Rule: each symbol advances one step in the cycle ○ → △ → □ → ○. Apply it to the row ○ △ □ △. Which row is correct?",
+        "规则：每个符号按循环 ○ → △ → □ → ○ 前进一步。把它作用到这一行 ○ △ □ △。哪一行正确？",
+        [
+          "△ □ ○ □|△ □ ○ □",
+          "□ ○ △ ○|□ ○ △ ○",
+          "△ ○ □ ○|△ ○ □ ○",
+          "□ △ ○ △|□ △ ○ △"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Apply the stated rule in A1Z26: add the letter values, then subtract 1 for each vowel. BEE gives 2 + 5 + 5 - 2 = 10. The other tokens do not match 10, so BEE is the only correct choice.",
+        "按题目给出的 A1Z26 规则：先把字母数值相加，再减去元音个数。\"BEE\" 的值是 2 + 5 + 5 - 2 = 10。其他词都不是 10，所以只有 \"BEE\" 正确。"
+      ],
+      "id": "fq-auto-948c3d71a7fd7fb3d706b6074f208f4e",
+      "public_category": "featured",
+      "question": [
+        "Use A1Z26, where A=1 and Z=26. Add the letters in each quoted token, then subtract 1 for each vowel in that token. Which token gives 10?",
+        "使用 A1Z26 规则，A=1，Z=26。把每个加引号的词中各字母的数值相加，再减去其中元音的个数。哪个词得到 10？",
+        [
+          "CAT|CAT",
+          "BEE|BEE",
+          "FOX|FOX",
+          "HAT|HAT"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "Apply the finite rule to each symbol: ▲ becomes ●, ● becomes ■, ■ becomes ▲, and ◆ stays ◆. So ▲ ◆ ● ■ turns into ● ◆ ■ ▲. Only the second option has exactly that output in the same order.",
+        "把有限规则逐个作用到每个符号上：▲ 变成 ●，● 变成 ■，■ 变成 ▲，◆ 保持 ◆ 不变。所以 ▲ ◆ ● ■ 变成 ● ◆ ■ ▲。只有第二个选项与这个结果完全一致。"
+      ],
+      "id": "fq-auto-9d73865aa45d22fe9134ad9abf4d565b",
+      "public_category": "visual",
+      "question": [
+        "Rule: ▲ becomes ●, ● becomes ■, ■ becomes ▲, and ◆ stays ◆. Apply it once to ▲ ◆ ● ■. Which option is correct?",
+        "规则：▲ 变成 ●，● 变成 ■，■ 变成 ▲，◆ 保持 ◆ 不变。把这个规则用在 ▲ ◆ ● ■ 上一次。哪个选项正确？",
+        [
+          "■ ◆ ▲ ●|■ ◆ ▲ ●",
+          "● ◆ ■ ▲|● ◆ ■ ▲",
+          "● ◆ ▲ ■|● ◆ ▲ ■",
+          "■ ◆ ● ▲|■ ◆ ● ▲"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "Each arrow turns one quarter-turn clockwise at every step: right, down, left, then up. The missing symbol after ← is therefore ↑. The other choices are the wrong direction or repeat an earlier arrow.",
+        "每一步箭头都顺时针转四分之一圈：右、下、左、再到上。于是 ← 后面的符号应是 ↑。其余选项要么方向不对，要么重复了前面的箭头。"
+      ],
+      "id": "fq-auto-a05ad6ed3f49d791ce99a2af00b8c513",
+      "public_category": "visual",
+      "question": [
+        "A row follows one rule: each arrow turns 90 degrees clockwise each step. After →, ↓, ←, what comes next?",
+        "一排符号遵循同一规则：每个箭头都顺时针转 90 度。经过 →、↓、← 之后，下一项是什么？",
+        [
+          "←|←",
+          "→|→",
+          "↓|↓",
+          "↑|↑"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "Follow the printed path exactly: S to A, then up to B, then left to C. To return to S in one last step, the final arrow must go down, not up. So the fourth arrow is the one that is reversed.",
+        "按印刷路径走：S 到 A，再上到 B，再左到 C。要在最后一步回到 S，最后一个箭头必须向下，而不是向上。所以被印反的是第 4 个箭头。"
+      ],
+      "id": "fq-auto-aaa95aee075cfb27efdc0016fda6aa56",
+      "public_category": "visual",
+      "question": [
+        "Start at S. The printed route is S → A ↑ B ← C ↑ S. Exactly one arrow is reversed. Which arrow is wrong?",
+        "从 S 出发。印刷路线是 S → A ↑ B ← C ↑ S。只有一个箭头印反了。哪一个箭头错了？",
+        [
+          "the 1st arrow|第1个箭头",
+          "the 2nd arrow|第2个箭头",
+          "the 3rd arrow|第3个箭头",
+          "the 4th arrow|第4个箭头"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "Apply the rule to OPEN: keep letters 1 and 3 only, then read them in order. That gives O and E, so the result is OE. The other options either add letters that were removed or keep the wrong positions.",
+        "按规则处理 OPEN：只保留第 1 和第 3 个字母，并按原顺序读出，得到 O 和 E，所以结果是 OE。其他选项不是多保留了字母，就是保留了错误位置。"
+      ],
+      "id": "fq-auto-ab81758d19c850c6ce008d5414409ee9",
+      "public_category": "featured",
+      "question": [
+        "Rule: in the quoted token OPEN, keep only letters 1 and 3, in order. Which option remains?",
+        "规则：在引号中的 token OPEN 里，只保留第 1 和第 3 个字母，并按顺序写出。哪个选项会留下来？",
+        [
+          "OE|OE",
+          "OP|OP",
+          "ON|ON",
+          "PE|PE"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "For a sealed flexible balloon, gas amount stays the same and temperature is constant, so P times V stays constant. If pressure triples, volume must become one third of the original, from 1.0 L to about 0.33 L. The other choices ignore the inverse pressure-volume relationship.",
+        "对于密封的柔性气球，气体物质的量不变且温度恒定，所以压强和体积的乘积保持不变。若压强变为原来的3倍，体积就必须变为原来的三分之一，也就是从 1.0 L 变到约 0.33 L。其他选项忽略了压强与体积的反比关系。"
+      ],
+      "id": "fq-auto-b16a6c69bd841ff3984bd4c7825480a7",
+      "public_category": "trivia",
+      "question": [
+        "A sealed balloon contains 1.0 L of air at the surface. It is taken to a place where the pressure is 3 times larger. Assume the gas amount stays the same and temperature does not change. What is the new volume?",
+        "一个密封气球在水面处含有 1.0 L 空气。把它带到压强变为原来 3 倍的地方。假设气体物质的量不变，温度也不变。新的体积是多少？",
+        [
+          "0.33 L|0.33 L",
+          "0.50 L|0.50 L",
+          "1.0 L|1.0 L",
+          "3.0 L|3.0 L"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "P has density 9/6 = 1.5 g/mL, which is above the liquid's 1.2 g/mL, so P sinks. Q has density 8/10 = 0.8 g/mL, which is below 1.2 g/mL, so Q floats. The other choices mix up the compare rule or swap the two objects.",
+        "P 的密度是 9/6 = 1.5 g/mL，高于液体的 1.2 g/mL，所以 P 下沉。Q 的密度是 8/10 = 0.8 g/mL，低于 1.2 g/mL，所以 Q 漂浮。其他选项要么把比较规则弄反，要么把两者对调。"
+      ],
+      "id": "fq-auto-bad889b3b1b3f943132007cc52b151f1",
+      "public_category": "trivia",
+      "question": [
+        "In a model, an object floats only if its density is below the liquid's 1.2 g/mL. P has mass 9 g and volume 6 mL. Q has mass 8 g and volume 10 mL. What does the model predict?",
+        "在一个模型中，只有当物体密度低于液体的 1.2 g/mL 时才会漂浮。P 的质量是 9 g、体积是 6 mL。Q 的质量是 8 g、体积是 10 mL。模型预测什么？",
+        [
+          "P sinks and Q floats|P 下沉，Q 漂浮",
+          "P floats and Q sinks|P 漂浮，Q 下沉",
+          "Both float|两者都漂浮",
+          "Both sink|两者都下沉"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "To mirror the row across a vertical axis, reverse the order and flip each arrow left-right. The original row is ↙ ● ▶, so the mirror is ◀ ● ↘. Only the second option matches both order and direction.",
+        "按竖直轴镜像时，要先把顺序反过来，再把每个箭头左右翻转。原行是 ↙ ● ▶，镜像后应是 ◀ ● ↘。只有第二个选项同时满足顺序和方向。"
+      ],
+      "id": "fq-auto-be756d02714d95d729c2e714e7b33187",
+      "public_category": "visual",
+      "question": [
+        "Reflect this row across a vertical mirror: ↙ ● ▶. Which option is the mirror image?",
+        "把这一行按竖直镜子反射：↙ ● ▶。哪个选项是镜像结果？",
+        [
+          "▶ ● ↖|▶ ● ↖",
+          "◀ ● ↘|◀ ● ↘",
+          "↗ ● ◀|↗ ● ◀",
+          "↘ ● ▶|↘ ● ▶"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "For a sealed rigid container, pressure is proportional to absolute temperature when the gas amount and volume stay fixed. Convert to kelvin: 27 C = 300 K and 177 C = 450 K. The pressure scales by 450/300 = 1.5, so 84 kPa becomes 126 kPa. The other choices come from using Celsius directly or using the wrong ratio.",
+        "对密闭刚性容器中的理想气体，在气体量和体积不变时，压强与热力学温度成正比。先换算成开尔文：27 C 是 300 K，177 C 是 450 K。压强按 450/300 = 1.5 倍变化，所以 84 kPa 变成 126 kPa。其他选项通常是直接拿摄氏度算，或把比例用错了。"
+      ],
+      "id": "fq-auto-c7beb30c403e8a3c4eb1434dae7b44fd",
+      "public_category": "trivia",
+      "question": [
+        "A sealed rigid container holds ideal gas at 84 kPa and 27 C. No gas enters or leaves, and the volume stays fixed. If it is heated to 177 C, what is the final pressure?",
+        "一个密封刚性容器里装有理想气体，初始压强是 84 kPa，温度是 27 C。没有气体进出，体积保持不变。如果把它加热到 177 C，最终压强是多少？",
+        [
+          "96 kPa|96 kPa",
+          "112 kPa|112 kPa",
+          "126 kPa|126 kPa",
+          "144 kPa|144 kPa"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Use the exact English rule given in the prompt: reverse the token, then shift every letter forward by one place with Z wrapping to A. FROG reverses to GORF, and shifting each letter gives HPSG. The other options break the order or change a letter. The Chinese text keeps the same token rule and the same quoted token, so it has the same answer.",
+        "按题目给出的英文规则：先把词反过来，再把每个字母在字母表中向后移一位，Z 回到 A。FROG 反过来是 GORF，再逐个后移一位得到 HPSG。其他选项要么顺序错了，要么有字母不对。中文题干保留同样的规则和同一个英文词，所以答案相同。"
+      ],
+      "id": "fq-auto-ce995134fa37cbc7f9e48cd83a39799a",
+      "public_category": "featured",
+      "question": [
+        "Using the standard English alphabet, first reverse the token FROG, then shift each letter forward by 1 with Z wrapping to A. Which result is correct?",
+        "按照标准英文字母表，先把词 FROG 反过来，再把每个字母向后移动 1 位，Z 轮回到 A。哪个结果正确？",
+        [
+          "HPSG|HPSG",
+          "HPRG|HPRG",
+          "GPSH|GPSH",
+          "HQSG|HQSG"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "The master clock is 2 minutes fast, so when it shows 10:00:00 the real time is 9:58:00. The wall clock is 1 minute slow, so at that real moment it reads 9:57:00. Sound takes 4 seconds to arrive, so add 4 seconds: 9:57:04. The other choices ignore one of the time offsets or the travel delay.",
+        "主时钟快 2 分钟，所以它显示 10:00:00 时，真实时间是 9:58:00。墙上时钟慢 1 分钟，因此此刻读数是 9:57:00。声音再传 4 秒才到，所以再加 4 秒得到 9:57:04。其他选项要么漏掉了时钟偏差，要么漏掉了传播时间。"
+      ],
+      "id": "fq-auto-d049cf4fe8ea9f6a7cd207d6a6e98080",
+      "public_category": "trivia",
+      "question": [
+        "A bell rings in a lab. The master clock is 2 min fast, the wall clock is 1 min slow, and sound takes 4 s to reach the wall. If the master clock reads 10:00:00 when the bell rings, what does the wall clock read when the sound arrives?",
+        "实验室里有一口铃。主时钟快 2 分钟，墙上时钟慢 1 分钟，声音到墙边需要 4 秒。如果铃响时主时钟显示 10:00:00，那么声音到达时墙上时钟显示什么？",
+        [
+          "9:56:04|9:56:04",
+          "9:57:04|9:57:04",
+          "9:58:04|9:58:04",
+          "9:57:40|9:57:40"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "For the same gas amount at constant temperature, pressure is inversely proportional to volume. The first container has 120 kPa at 2 L, so doubling the volume to 4 L halves the pressure to 60 kPa. The other choices do not satisfy P1V1 = P2V2.",
+        "在气体量和温度都不变时，压强与体积成反比。已知 2 L 时是 120 kPa，体积变成 4 L 就会减半到 60 kPa。其他选项都不满足 P1V1 = P2V2。"
+      ],
+      "id": "fq-auto-d61fe8a77938c07183dc063495bd5af1",
+      "public_category": "trivia",
+      "question": [
+        "A sealed sample has the same gas amount and temperature throughout. It is 120 kPa at 2 L. If only the volume changes to 4 L, what is the new pressure?",
+        "一个密封气体样品的气体量和温度都保持不变。它在 2 L 时是 120 kPa。若只把体积改成 4 L，新压强是多少？",
+        [
+          "40 kPa|40 千帕",
+          "60 kPa|60 千帕",
+          "80 kPa|80 千帕",
+          "120 kPa|120 千帕"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "The three distinct integers must multiply to 48, and two of them differ by 1. Check factor triples of 48: 1, 3, 16; 1, 2, 24; 1, 4, 12; 1, 6, 8; 2, 3, 8; 2, 4, 6. Only 2, 3, 8 has a pair that differs by 1 and all three are distinct, so the largest is 8. The others fail the condition or repeat a number.",
+        "这三个不同的正整数乘积为 48，而且其中有两个相差 1。检查 48 的因数三元组：1, 3, 16；1, 2, 24；1, 4, 12；1, 6, 8；2, 3, 8；2, 4, 6。只有 2, 3, 8 这一组既全都不同，又有一对相差 1，所以最大的数是 8。其余组合要么不符合条件，要么重复了数字。"
+      ],
+      "id": "fq-auto-d89ca23a00abd9520333ad0137259296",
+      "public_category": "ai",
+      "question": [
+        "Three distinct positive integers have product 48, and two of them differ by 1. What is the largest integer?",
+        "三个不同的正整数乘积为 48，而且其中有两个相差 1。最大的整数是多少？",
+        [
+          "6|6",
+          "8|8",
+          "12|12",
+          "16|16"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "The true time must agree with both clocks. Clock A is 4 minutes fast, so when it shows 9:15 the real time is 9:11. Clock B is 2 minutes slow, so when it shows 9:09 the real time is also 9:11. Since both offsets match, the bell rings at 9:11.",
+        "真正时间必须同时符合两只钟。A钟快 4 分钟，所以它显示 9:15 时，真实时间是 9:11。B钟慢 2 分钟，所以它显示 9:09 时，真实时间也是 9:11。两边一致，因此铃声响起的真实时间是 9:11。"
+      ],
+      "id": "fq-auto-dabb8421e00c91db04a1dd18008d640d",
+      "public_category": "ai",
+      "question": [
+        "Clock A is 4 minutes fast. Clock B is 2 minutes slow. The bell rings when A shows 9:15, and at that same moment B shows 9:09. What is the real time?",
+        "A钟快 4 分钟，B钟慢 2 分钟。铃声在 A钟显示 9:15 时响起，而同一时刻 B钟显示 9:09。真实时间是多少？",
+        [
+          "9:11|9:11",
+          "9:09|9:09",
+          "9:13|9:13",
+          "9:15|9:15"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "The rule says to count only the letters in the quoted English token, and a vowel is one of a, e, i, o, u. We need a four-letter token with exactly two vowels, and both vowels must be the same letter. CIVIC fits because its vowels are i and i. BOOK has two vowels too, but they are o and o and it has four letters as well; however the extra condition that the token starts with c makes CIVIC the only matching choice.",
+        "规则只看引号中的英文词元，元音只算 a、e、i、o、u。我们要找一个四字母词元，恰好有两个元音，而且这两个元音必须是同一个字母。CIVIC 符合，因为它的元音是 i 和 i。BOOK 也有两个元音，但题目还要求词元以 c 开头，所以只有 CIVIC 符合。"
+      ],
+      "id": "fq-auto-ddc78db5f7a104ce8fe03d987c4898d3",
+      "public_category": "featured",
+      "question": [
+        "Rule: count only the letters in the quoted English token, and vowels are a, e, i, o, u only. Which token has exactly two vowels, both the same letter, and starts with c?",
+        "规则：只计算引号里的英文词元，元音只算 a、e、i、o、u。哪个词元恰好有两个元音，而且这两个元音是同一个字母，并且以 c 开头？",
+        [
+          "CIVIC|CIVIC",
+          "BOOK|BOOK",
+          "RADAR|RADAR",
+          "LEVEL|LEVEL"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "Use the ideal gas relation V proportional to T divided by P when the amount of gas stays the same. So V2 = 3.0 L times 360 K over 300 K times 90 kPa over 120 kPa. That equals 2.7 L. The other choices ignore one of the two changes or apply the ratio backward.",
+        "在气体物质的量不变时，理想气体体积与 T/P 成正比。所以 V2 = 3.0 L × 360/300 × 90/120 = 2.7 L。其他选项要么漏掉了温度变化，要么把压强比反过来。"
+      ],
+      "id": "fq-auto-e4ed10050316db990ed9f31b779149e2",
+      "public_category": "trivia",
+      "question": [
+        "A sealed ideal gas sample has V1 = 3.0 L, P1 = 90 kPa, and T1 = 300 K. It changes to P2 = 120 kPa and T2 = 360 K. Assume the amount of gas stays the same and the gas is ideal. What is V2?",
+        "一份密封的理想气体样品，V1 = 3.0 L，P1 = 90 kPa，T1 = 300 K。它变到 P2 = 120 kPa 和 T2 = 360 K。假设气体物质的量不变且为理想气体。V2 是多少？",
+        [
+          "2.4 L|2.4 L",
+          "3.6 L|3.6 L",
+          "3.0 L|3.0 L",
+          "2.7 L|2.7 L"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let red be r and blue be b. The total count gives r + b = 17. The total weight gives 2r + 3b = 41. Subtract 2(r + b) = 34 from the weight equation: b = 7. So there are 7 blue chips. The other options fail one of the two equations.",
+        "设红色为 r，蓝色为 b。总数给出 r + b = 17。总重量给出 2r + 3b = 41。用重量方程减去 2(r + b) = 34，可得 b = 7，所以蓝芯片有 7 个。其他选项都不能同时满足两个条件。"
+      ],
+      "id": "fq-auto-e5259bd2f37f3daa458ef14b50bce419",
+      "public_category": "ai",
+      "question": [
+        "A box has red and blue chips. There are 17 chips in all. Red chips weigh 2 g each and blue chips weigh 3 g each. The total weight is 41 g. How many blue chips are there?",
+        "一个盒子里有红色和蓝色芯片。总共有 17 个芯片。红芯片每个重 2 克，蓝芯片每个重 3 克。总重量是 41 克。蓝芯片有多少个？",
+        [
+          "4|4",
+          "5|5",
+          "6|6",
+          "7|7"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "The rule moves the rightmost symbol to the front each step. From ◆ ▲ ●, the next panel is ● ◆ ▲? Wait, check the given panels: Panel 1 is ◆ ▲ ● and Panel 2 is ● ◆ ▲, which matches moving the rightmost symbol to the front. Doing it again gives ▲ ● ◆. That is option 4.",
+        "规则是每一步把最右边的符号移到最前面。由 ◆ ▲ ● 变成 ● ◆ ▲ 说明规则成立。再做一步得到 ▲ ● ◆，所以答案是第 4 项。"
+      ],
+      "id": "fq-auto-f5d6b271c860aaf2849e425c17dfca76",
+      "public_category": "visual",
+      "question": [
+        "Panel 1 is ◆ ▲ ●. Panel 2 is ● ◆ ▲. Rule: move the rightmost symbol to the front each step. What is Panel 3?",
+        "第 1 幅是 ◆ ▲ ●。第 2 幅是 ● ◆ ▲。规则：每一步把最右边的符号移到最前面。第 3 幅是什么？",
+        [
+          "◆ ● ▲|◆ ● ▲",
+          "▲ ◆ ●|▲ ◆ ●",
+          "● ▲ ◆|● ▲ ◆",
+          "▲ ● ◆|▲ ● ◆"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "Let the first leg be x km. The printed outward path is x + 5 + 2 = x + 7 km. Because the return uses the same road in reverse, the round trip is 2(x + 7) = 26. So x + 7 = 13 and x = 6. The other choices miss the fixed 7 km of extra printed road or the doubled return.",
+        "设第一段为 x 千米。去程印出的路程是 x + 5 + 2 = x + 7 千米。因为返回走的是同一条路的反向路线，所以全程是 2(x + 7) = 26。于是 x + 7 = 13，得到 x = 6。其他选项都忽略了固定的 7 千米，或忘了往返要算两次。"
+      ],
+      "id": "fq-auto-f748663aa75c02fb417681843b9bedcf",
+      "public_category": "ai",
+      "question": [
+        "A printed route says Start to A is x km, A to B is 5 km, and B to C is 2 km. The return from C to Start is the same road in reverse. The whole round trip is 26 km. What is x?",
+        "一张印好的路线图上写着：起点到 A 是 x 千米，A 到 B 是 5 千米，B 到 C 是 2 千米。C 返回起点走的是同一条路的反向路线。整个往返共 26 千米。x 是多少？",
+        [
+          "5 km|5 千米",
+          "6 km|6 千米",
+          "7 km|7 千米",
+          "8 km|8 千米"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Count overlapping matches of ●● in the string ●●○●●●○●. They occur at positions 1-2, 4-5, and 5-6, so there are 3 matches. The key trap is that overlaps are allowed, so the pair starting at position 5 still counts.",
+        "统计符号串 ●●○●●●○● 中重叠的 ●●。它出现在第 1-2 位、第 4-5 位和第 5-6 位，共 3 个。关键陷阱是允许重叠，所以从第 5 位开始的那一对也要算。"
+      ],
+      "id": "fq-auto-f839f29a35c85fd7dea2a5e6dbc64188",
+      "public_category": "ai",
+      "question": [
+        "In the sequence ●●○●●●○●, count the overlapping adjacent pairs ●●. How many matches are there?",
+        "在序列 ●●○●●●○● 中，统计重叠的相邻对子 ●●。共有多少个匹配？",
+        [
+          "2|2",
+          "4|4",
+          "3|3",
+          "5|5"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "The rule is to replace every hollow shape with the filled version of the same shape, while filled shapes stay the same. In row A, the second symbol is △, so it should become ▲. The printed row keeps △ there, so position 2 is the mismatch. The other positions match the rule.",
+        "规则是把每个空心图形换成同样图形的实心版本，而实心图形保持不变。A 行里第二个符号是 △，所以应变成 ▲。印出的 B 行在这里仍是 △，因此第 2 位错误。其余位置都符合规则。"
+      ],
+      "id": "fq-auto-f98f3ef4e98a03faf4b33eb654144cf2",
+      "public_category": "visual",
+      "question": [
+        "Rule: each hollow symbol becomes the filled version of the same shape; filled symbols stay the same. Row A is ◻ △ ◼ ▲. Printed Row B is ◼ △ ◼ ▲. Which position is wrong?",
+        "规则：每个空心符号都变成同样形状的实心符号；实心符号保持不变。A 行是 ◻ △ ◼ ▲。印出的 B 行是 ◼ △ ◼ ▲。哪一位错了？",
+        [
+          "1|1",
+          "2|2",
+          "3|3",
+          "4|4"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "The two cups are mixed only by pouring, so the coffee and milk fractions stay uniform inside cup B after the first transfer. Cup A starts with 80 ml coffee. After 10 ml is poured out, A has 70 ml coffee. Cup B then has 10 ml coffee and 20 ml milk, so coffee is one third there. Pouring 10 ml back returns 10/3 ml coffee and 20/3 ml milk to A. So A ends with 220/3 ml coffee out of 80 ml total, which is 11/12. The other choices ignore the mixing step or use the wrong fraction.",
+        "两杯只经过倒入和混合，所以第一次倒完后，B 杯内部是均匀的。A 杯原来有 80 毫升咖啡，倒出 10 毫升后还剩 70 毫升咖啡。此时 B 杯里有 10 毫升咖啡和 20 毫升牛奶，咖啡占三分之一。再从 B 倒回 10 毫升时，回到 A 的是 10/3 毫升咖啡和 20/3 毫升牛奶，所以 A 最后有 220/3 毫升咖啡，占总量 80 的 11/12。其他选项要么忽略了混合，要么把比例算错了。"
+      ],
+      "id": "fq-auto-fca0e229a18dfccd738df0c9e5c6b6ac",
+      "public_category": "ai",
+      "question": [
+        "Cup A has 80 ml coffee. Cup B has 20 ml milk. Pour 10 ml from A into B, mix B fully, then pour 10 ml back to A. What fraction of A is coffee now?",
+        "A 杯有 80 毫升咖啡，B 杯有 20 毫升牛奶。先从 A 倒 10 毫升到 B，充分混匀 B，再从 B 倒回 10 毫升到 A。此时 A 中咖啡占几分之几？",
+        [
+          "3/4|3/4",
+          "5/6|5/6",
+          "11/12|11/12",
+          "7/8|7/8"
+        ],
+        2
+      ]
+    }
+  ],
+  "schema_version": 3
+}

@@ -1,85 +1,85 @@
 {
-  "date": "2026-12-22",
+  "date": "2026-12-23",
   "general": [
     [
-      "A jar has only 3-cent and 8-cent tokens. There are 14 tokens worth 82 cents. How many 8-cent tokens are there?",
-      "一个罐子里只有3分和8分代币。共有14个，合计82分。8分代币有几个？",
+      "Rule: shift every letter one step forward in the alphabet, then swap the first and last letters. What results from 'SUN'?",
+      "规则：先把每个字母在字母表中前移一位，再交换首尾字母。'SUN' 会变成什么？",
       [
-        "8|8",
-        "7|7",
-        "9|9",
-        "6|6"
+        "OVT|OVT",
+        "VOT|VOT",
+        "OTV|OTV",
+        "TOV|TOV"
       ],
       0
     ],
     [
-      "Two fish are in separate tanks. A fish gasps only when dissolved oxygen is below 8 mg/L. Tank A has 6 mg/L and tank B has 9 mg/L. Which fish is gasping?",
-      "两条鱼分别在不同水箱里。只有当溶解氧低于 8 mg/L 时，鱼才会张口呼吸。A 缸是 6 mg/L，B 缸是 9 mg/L。哪条鱼在张口呼吸？",
+      "A cup has 180 mL coffee plus 20 mL milk, mixed evenly. Remove 60 mL, then add 60 mL of pure coffee. Assume perfect mixing and no volume loss. What fraction of the final drink is milk?",
+      "一杯里有 180 mL 咖啡加 20 mL 牛奶，并且已经充分混合。先取出 60 mL，再加入 60 mL 纯咖啡。假设完全混匀且体积不损失。最后饮料中牛奶占多少百分比？",
       [
-        "A|A",
-        "B|B",
-        "Both fish|两条鱼都是",
-        "Neither fish|都不是"
+        "5%|5%",
+        "7%|7%",
+        "10%|10%",
+        "14%|14%"
       ],
-      0
+      1
     ],
     [
-      "Rule: reverse the row, then change each symbol by the cycle ◆→▲→●→◆. For ◆ ▲ ●, which option is correct?",
-      "规则：先把整行倒过来，再按循环 ◆→▲→●→◆ 逐个替换。对于 ◆ ▲ ●，哪个选项正确？",
+      "A two-digit number is divisible by 6. Its tens digit is 1 more than its ones digit. Which number fits?",
+      "一个两位数能被 6 整除。它的十位数字比个位数字大 1。哪个数符合？",
       [
-        "● ◆ ▲|● ◆ ▲",
-        "▲ ● ◆|▲ ● ◆",
-        "◆ ● ▲|◆ ● ▲",
-        "◆ ▲ ●|◆ ▲ ●"
+        "42|42",
+        "54|54",
+        "36|36",
+        "48|48"
       ],
-      2
+      1
     ],
     [
-      "A two-digit number is 4 times the sum of its digits, and its digits differ by 1. What number is it?",
-      "一个两位数等于它各位数字之和的 4 倍，并且两个数字相差 1。这个数是多少？",
+      "Rule: all symbols change at once. ▲ becomes ■, ■ becomes ●, and ● becomes ▲. What is the new row for ▲ ■ ● ■?",
+      "规则：所有符号同时变化。▲ 变成 ■，■ 变成 ●，● 变成 ▲。▲ ■ ● ■ 变成哪一排？",
       [
-        "12|12",
-        "21|21",
-        "24|24",
-        "18|18"
+        "● ▲ ■ ▲|● ▲ ■ ▲",
+        "■ ▲ ● ■|■ ▲ ● ■",
+        "■ ● ■ ▲|■ ● ■ ▲",
+        "■ ● ▲ ●|■ ● ▲ ●"
       ],
-      0
+      3
     ],
     [
-      "A sealed rigid container has gas at 90 kPa and 27 C. It is heated to 127 C. Assume no gas enters or leaves and volume stays fixed. What is the final pressure?",
-      "一个密封刚性容器里有气体，初始压强是 90 kPa，温度是 27 C。把它加热到 127 C。假设没有气体进出，体积保持不变。最终压强是多少？",
+      "Two equal-volume fish are dropped into identical tanks of still fresh water. Neither fish swims. Fish A rises on its own, and fish B sinks on its own. Which statement must be true?",
+      "两条鱼体积相同，分别放入相同的静止淡水缸里。两条鱼都不游泳。鱼A自己上浮，鱼B自己下沉。下列哪项一定正确？",
       [
-        "100 kPa|100 kPa",
-        "110 kPa|110 kPa",
-        "120 kPa|120 kPa",
-        "130 kPa|130 kPa"
+        "Fish A is heavier because it rises.|鱼A更重，因为它会上浮。",
+        "Fish B is heavier because it sinks.|鱼B更重，因为它会下沉。",
+        "They must have equal mass.|它们的质量一定相同。",
+        "Neither fish can have a different density from water.|两条鱼的密度都不可能不同于水。"
       ],
-      2
+      1
     ]
   ],
   "general_explanations": [
     [
-      "Let x be the number of 8-cent tokens and y the number of 3-cent tokens. The total count gives x + y = 14, and the value gives 8x + 3y = 82. Substituting y = 14 - x gives 8x + 42 - 3x = 82, so 5x = 40 and x = 8. The other options do not satisfy both equations.",
-      "设 x 为8分代币个数，y 为3分代币个数。由总数得 x + y = 14，由总价得 8x + 3y = 82。代入 y = 14 - x，得 8x + 42 - 3x = 82，所以 5x = 40，x = 8。其余选项都不同时满足这两个条件。"
+      "Apply the rule to three-letter tokens. First shift each letter one step forward in the alphabet, then swap the first and last letters. For SUN, shifting gives T V O, and swapping first with last gives O V T. Choice 0 matches exactly, while the others miss either the shift or the final swap.",
+      "把规则用在三个字母的词上。先把每个字母在字母表中前移一位，再交换首尾字母。SUN 变成 T V O，再交换首尾后得到 O V T。第 0 项完全符合，其他项要么少了移位，要么少了最后的交换。"
     ],
     [
-      "Only fish A can fit the clue set. The puzzle says a fish gasps only when dissolved oxygen is below 8 mg/L, and A is in 6 mg/L while B is in 9 mg/L. So A is the gasping fish, and B is not.",
-      "只有 A 鱼符合全部线索。题目说明，溶解氧低于 8 mg/L 时鱼才会张口呼吸；A 所在水中是 6 mg/L，B 所在水中是 9 mg/L。所以张口呼吸的是 A，不是 B。"
+      "The drink starts as 200 mL total with 20 mL milk, so milk is 10%. Removing 60 mL of a well-mixed drink removes 6 mL milk and 54 mL coffee, leaving 14 mL milk. Adding 60 mL pure coffee does not change milk, so the final 200 mL still contains 14 mL milk, which is 7%.",
+      "这杯饮料最初总量 200 mL，其中牛奶 20 mL，所以牛奶占 10%。先倒出 60 mL 充分混合后的饮料，会带走 6 mL 牛奶和 54 mL 咖啡，剩下 14 mL 牛奶。再加入 60 mL 纯咖啡不会增加牛奶，所以最后总量仍是 200 mL，牛奶 14 mL，占 7%。"
     ],
     [
-      "The rule is: reverse the row, then change each symbol by the cycle ◆→▲→●→◆. For ◆ ▲ ●, reversing gives ● ▲ ◆, and transforming gives ◆ ● ▲. Only option 3 matches this exact visible-symbol rule.",
-      "规则是：先把整行倒过来，再按循环 ◆→▲→●→◆ 逐个替换。对 ◆ ▲ ● 来说，倒过来是 ● ▲ ◆，再变换后得到 ◆ ● ▲。只有第 3 项完全符合这个可见符号规则。"
+      "Let the ones digit be d. The tens digit is d + 1, so the number is 10(d + 1) + d. Divisible by 6 means it is even and its digit sum is a multiple of 3. Testing the possible pairs gives 54 as the only fit. The other choices fail one of those rules.",
+      "设个位是 d，十位就是 d + 1，所以这个数是 10(d + 1) + d。能被 6 整除就必须是偶数，而且各位数字和要能被 3 整除。检查可行数字后，只有 54 同时满足。其他选项至少违反其中一条。"
     ],
     [
-      "Write the number as 10a+b. The rule says 10a+b = 4(a+b), so 6a=3b and b=2a. Since the digits differ by 1, the only possible digits are a=1 and b=2, giving 12. The other choices fail either the 4-times-sum rule or the digit gap rule.",
-      "把数记作 10a+b。条件是 10a+b = 4(a+b)，所以 6a=3b，得到 b=2a。又因为两位数字相差 1，所以只能是 a=1、b=2，原数为 12。其余选项要么不等于数字和的 4 倍，要么不满足两位数相差 1。"
+      "The rule changes every symbol at the same time: ▲ becomes ■, ■ becomes ●, and ● becomes ▲. Apply it to the row ▲ ■ ● ■. The result is ■ ● ▲ ●, so only the fourth choice matches. The other rows keep at least one symbol in the wrong place.",
+      "规则要求所有符号同时变化：▲ 变成 ■，■ 变成 ●，● 变成 ▲。把它作用到这一排 ▲ ■ ● ■ 上，得到的是 ■ ● ▲ ●。所以只有第 4 项完全一致，其他选项至少有一个符号位置错了。"
     ],
     [
-      "Assume the gas amount stays fixed, the container is rigid, and the gas behaves ideally. In a rigid container, pressure is proportional to absolute temperature. From 300 K to 400 K, the pressure scales by 4/3, so 90 kPa becomes 120 kPa.",
-      "假设气体量不变，容器刚性不变，并把气体视为理想气体。刚性容器中，压强与绝对温度成正比。由 300 K 升到 400 K，压强变为原来的 4/3，所以 90 kPa 变成 120 kPa。"
+      "In the same still water, a fish that rises without swimming must be less dense than the water, while a fish that sinks without swimming must be more dense than the water. Since both fish have the same volume, the denser one also has the greater mass. So fish B is heavier, and the other choices reverse or ignore the buoyancy clue.",
+      "在同样静止的水里，不游泳却上浮的鱼，平均密度必然小于水；不游泳却下沉的鱼，平均密度必然大于水。又因为两条鱼体积相同，所以密度更大的那条质量也更大。因此鱼 B 更重，其他选项要么反了，要么忽略了浮沉线索。"
     ]
   ],
-  "publication_id": "402c11422bb0730a7777f851",
+  "publication_id": "ba49dbb7404131ac4e5e07cd",
   "review_policy": "ai_independent_review_v1",
   "schema_version": 2
 }

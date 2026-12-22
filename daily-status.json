@@ -1,26 +1,26 @@
 {
   "automated_review": {
-    "archive_sha256": "21908f650e0dbedcc94f1420409b25a2b4839e0946830324b0fc7a35f4691bc4",
-    "free_added": 50,
+    "archive_sha256": "4c043ddbd972b5880d2564eb639bb3b82c66bc1dbe1bc6668f233749354faca4",
+    "free_added": 43,
     "policy": "ai_independent_review_v1"
   },
   "bank_counts": {
-    "general": 323
+    "general": 366
   },
-  "content_sha256": "42aa94786245d3d5e655d457adf2a399e4798c61aec4221c45a4949e9794663b",
+  "content_sha256": "aa692196702bdb8b1869e0f85fec6c0a2dc413c72072106177b9a3bbc58a89fc",
   "counts": {
     "general": 5
   },
-  "date": "2026-12-22",
+  "date": "2026-12-23",
   "general_ids": [
-    "ca0cf51b6cf6f59365963e24",
-    "29650a929ba94719ec068c79",
-    "2c42c7960952b1647b96d4e5",
-    "4c0ddaa91f9c11e960cee7c2",
-    "57af25c3fa68d6f5d2d96a37"
+    "1ef31efe94f6501682141783",
+    "32f00ebc728c55b4dcfffa34",
+    "060e39148ee4272f975d0a00",
+    "c1c5e669258fad906c806446",
+    "e80552165b2590ae36cbfb58"
   ],
-  "publication_id": "402c11422bb0730a7777f851",
-  "published_at": "2026-12-21T16:33:12.937039+00:00",
+  "publication_id": "ba49dbb7404131ac4e5e07cd",
+  "published_at": "2026-12-22T16:38:35.386482+00:00",
   "schema_version": 2,
   "status": "published"
 }

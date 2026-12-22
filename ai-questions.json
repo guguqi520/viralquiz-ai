@@ -322,7 +322,50 @@
     "trivia",
     "trivia",
     "trivia",
-    "visual"
+    "visual",
+    "featured",
+    "trivia",
+    "ai",
+    "trivia",
+    "visual",
+    "ai",
+    "featured",
+    "trivia",
+    "trivia",
+    "visual",
+    "visual",
+    "trivia",
+    "ai",
+    "featured",
+    "visual",
+    "ai",
+    "ai",
+    "featured",
+    "trivia",
+    "visual",
+    "visual",
+    "featured",
+    "visual",
+    "visual",
+    "visual",
+    "featured",
+    "trivia",
+    "trivia",
+    "visual",
+    "trivia",
+    "featured",
+    "trivia",
+    "trivia",
+    "ai",
+    "ai",
+    "featured",
+    "trivia",
+    "ai",
+    "visual",
+    "ai",
+    "ai",
+    "visual",
+    "ai"
   ],
   "questions": [
     [
@@ -3877,6 +3920,479 @@
         "◀|◀"
       ],
       1
+    ],
+    [
+      "Rule: shift every letter one step forward in the alphabet, then swap the first and last letters. What results from 'SUN'?",
+      "规则：先把每个字母在字母表中前移一位，再交换首尾字母。'SUN' 会变成什么？",
+      [
+        "OVT|OVT",
+        "VOT|VOT",
+        "OTV|OTV",
+        "TOV|TOV"
+      ],
+      0
+    ],
+    [
+      "A cup has 180 mL coffee plus 20 mL milk, mixed evenly. Remove 60 mL, then add 60 mL of pure coffee. Assume perfect mixing and no volume loss. What fraction of the final drink is milk?",
+      "一杯里有 180 mL 咖啡加 20 mL 牛奶，并且已经充分混合。先取出 60 mL，再加入 60 mL 纯咖啡。假设完全混匀且体积不损失。最后饮料中牛奶占多少百分比？",
+      [
+        "5%|5%",
+        "7%|7%",
+        "10%|10%",
+        "14%|14%"
+      ],
+      1
+    ],
+    [
+      "A two-digit number is divisible by 6. Its tens digit is 1 more than its ones digit. Which number fits?",
+      "一个两位数能被 6 整除。它的十位数字比个位数字大 1。哪个数符合？",
+      [
+        "42|42",
+        "54|54",
+        "36|36",
+        "48|48"
+      ],
+      1
+    ],
+    [
+      "Two equal-volume fish are dropped into identical tanks of still fresh water. Neither fish swims. Fish A rises on its own, and fish B sinks on its own. Which statement must be true?",
+      "两条鱼体积相同，分别放入相同的静止淡水缸里。两条鱼都不游泳。鱼A自己上浮，鱼B自己下沉。下列哪项一定正确？",
+      [
+        "Fish A is heavier because it rises.|鱼A更重，因为它会上浮。",
+        "Fish B is heavier because it sinks.|鱼B更重，因为它会下沉。",
+        "They must have equal mass.|它们的质量一定相同。",
+        "Neither fish can have a different density from water.|两条鱼的密度都不可能不同于水。"
+      ],
+      1
+    ],
+    [
+      "Rule: all symbols change at once. ▲ becomes ■, ■ becomes ●, and ● becomes ▲. What is the new row for ▲ ■ ● ■?",
+      "规则：所有符号同时变化。▲ 变成 ■，■ 变成 ●，● 变成 ▲。▲ ■ ● ■ 变成哪一排？",
+      [
+        "● ▲ ■ ▲|● ▲ ■ ▲",
+        "■ ▲ ● ■|■ ▲ ● ■",
+        "■ ● ■ ▲|■ ● ■ ▲",
+        "■ ● ▲ ●|■ ● ▲ ●"
+      ],
+      3
+    ],
+    [
+      "A jar has only 3-cent and 7-cent tokens. There are 11 tokens worth 53 cents total. How many 7-cent tokens are there?",
+      "一个罐子里只有 3 美分和 7 美分的代币。共有 11 枚，合计 53 美分。7 美分代币有多少枚？",
+      [
+        "4|4",
+        "5|5",
+        "6|6",
+        "7|7"
+      ],
+      1
+    ],
+    [
+      "Rule: shift each letter 2 places forward in the alphabet, wrapping Z to A. Which quoted token becomes FJQ?",
+      "规则：把每个字母在字母表中向后移动 2 位，Z 回到 A。哪个带引号的词会变成 FJQ？",
+      [
+        "DHO|DHO",
+        "EIP|EIP",
+        "FGR|FGR",
+        "BGM|BGM"
+      ],
+      0
+    ],
+    [
+      "Assume temperature stays constant, the liquids mix completely, no evaporation occurs, and volumes add exactly. A beaker has 100 mL of 18% salt solution. Another has 200 mL of 4% salt solution. After mixing, what is the final salt concentration?",
+      "假设温度保持不变，液体充分混合，没有蒸发，而且体积可以直接相加。一个烧杯里有 100 毫升 18% 的盐水，另一个烧杯里有 200 毫升 4% 的盐水。混合后，最终盐浓度是多少？",
+      [
+        "6%|6%",
+        "8%|8%",
+        "8.67%|8.67%",
+        "10%|10%"
+      ],
+      2
+    ],
+    [
+      "Assume the gas amount stays fixed, the syringe is sealed, and the temperature is constant. A sample is at 100 kPa in 2.0 L, then compressed to 0.8 L. What is the new pressure?",
+      "假设气体物质的量不变，注射器密封，温度保持不变。某气体起初在 2.0 L 时压强为 100 kPa，随后被压到 0.8 L。新的压强是多少？",
+      [
+        "40 kPa|40 kPa",
+        "80 kPa|80 kPa",
+        "200 kPa|200 kPa",
+        "250 kPa|250 kPa"
+      ],
+      3
+    ],
+    [
+      "Read the film-strip frames: ★ ○ ■, then ○ ■ ★, then ■ ★ ○. Using the same left-to-right shift each time, what frame comes next?",
+      "读这个胶片帧：★ ○ ■，然后 ○ ■ ★，再到 ■ ★ ○。每次都按同样的从左到右移位规则，下一帧是什么？",
+      [
+        "★ ○ ■|★ ○ ■",
+        "○ ■ ★|○ ■ ★",
+        "■ ★ ○|■ ★ ○",
+        "★ ■ ○|★ ■ ○"
+      ],
+      0
+    ],
+    [
+      "Rule: each row rotates 90 degrees clockwise from left to right, and each symbol in the bottom row is the outline version of the symbol directly above it. Top row is ▲ ▶ ▼. Bottom row is △ ? ▽. What belongs in the question mark?",
+      "规则：每一行里，图形从左到右顺时针转90度；每一列里，下面一格是上面一格的空心版本。上排是▲ ▶ ▼。下排是△ ? ▽。问号里该放什么？",
+      [
+        "△|△",
+        "▷|▷",
+        "▽|▽",
+        "▶|▶"
+      ],
+      1
+    ],
+    [
+      "Two identical fish are placed in equal bowls. One bowl is cool, the other warm. Fish need dissolved oxygen, and warm water holds less oxygen. After an hour, which fish is more likely to be calm rather than gasping?",
+      "两条大小相同的鱼分别放在等量的水盆里。一个水盆较冷，另一个较热。鱼需要溶解氧，而且温水含氧更少。过了一小时，哪条鱼更可能平静而不是在水面喘气？",
+      [
+        "Fish in the warm tank|温水缸里的鱼",
+        "Fish in the cool tank|冷水缸里的鱼",
+        "Both fish|两条鱼都一样",
+        "Neither fish|两条鱼都不是"
+      ],
+      1
+    ],
+    [
+      "Two integers satisfy x + y = 14 and 3x + 2y = 34. What is x?",
+      "两个整数满足 x + y = 14 且 3x + 2y = 34。x 是多少？",
+      [
+        "6|6",
+        "7|7",
+        "8|8",
+        "9|9"
+      ],
+      0
+    ],
+    [
+      "Rule: move the first letter of \"trap\" to the end, then shift every letter forward by 1 in the alphabet. What token appears?",
+      "规则：先把 \"trap\" 的第一个字母移到最后，再把每个字母在字母表中前移 1 位。会得到哪个 token？",
+      [
+        "sbqu|sbqu",
+        "scpv|scpv",
+        "rqbs|rqbs",
+        "tbqu|tbqu"
+      ],
+      0
+    ],
+    [
+      "Rule: across each row, the triangle turns 90 degrees clockwise; down each column, filled becomes outline. Grid: top-left ▲, top-right ▶, bottom-left △, bottom-right ?. Which symbol belongs there?",
+      "规则：每一行里，三角形顺时针转 90 度；每一列里，实心变空心。方阵如下：左上 ▲，右上 ▶，左下 △，右下 ?。哪个符号应填在这里？",
+      [
+        "◁|◁",
+        "▷|▷",
+        "▽|▽",
+        "△|△"
+      ],
+      1
+    ],
+    [
+      "Using the digit cards 8, 4, 2, and 6 exactly once, move exactly one digit card in 84 - 26 to make the value 682. Which subtraction do you get?",
+      "把数字卡 8、4、2、6 各用一次，只移动一张数字卡来改写 84 - 26，使结果变成 682。你得到哪一个减法式？",
+      [
+        "684 - 2|684 - 2",
+        "284 - 6|284 - 6",
+        "8 - 426|8 - 426",
+        "4 - 826|4 - 826"
+      ],
+      0
+    ],
+    [
+      "What number from 10 to 40 leaves remainders 2, 3, and 1 when divided by 3, 4, and 5?",
+      "10到40之间的哪个数分别除以3、4、5时余数是2、3、1？",
+      [
+        "11|11",
+        "17|17",
+        "26|26",
+        "31|31"
+      ],
+      0
+    ],
+    [
+      "Rule: keep only the letters in odd-numbered positions, then reverse them. What comes from 'CRANE'?",
+      "规则：只保留奇数位置上的字母，然后把它们倒过来。'CRANE' 会变成什么？",
+      [
+        "EAC|EAC",
+        "ACE|ACE",
+        "CAE|CAE",
+        "CEA|CEA"
+      ],
+      0
+    ],
+    [
+      "At the vault bell, the Hall clock is 5 minutes fast and the Yard clock is 2 minutes slow. When the bell rings, the Hall clock reads 8:12. What exact time is it?",
+      "在金库的铃声处，大厅钟快 5 分，院子钟慢 2 分。铃响时，大厅钟显示 8:12。准确时间是多少？",
+      [
+        "8:05|8:05",
+        "8:06|8:06",
+        "8:07|8:07",
+        "8:12|8:12"
+      ],
+      2
+    ],
+    [
+      "Rule: across a row, the shape changes □ to △; down a column, the arrow changes → to ←. The grid starts as □→, □←, △→. What belongs in the last cell?",
+      "规则：同一行里图形从 □ 变为 △；同一列里箭头从 → 变为 ←。已知左上是 □→，右上是 □←，左下是 △→。右下应是什么？",
+      [
+        "○→|○→",
+        "○←|○←",
+        "△←|△←",
+        "△→|△→"
+      ],
+      2
+    ],
+    [
+      "Rule: each symbol advances one step in the cycle ○ → △ → □ → ○. Apply it to the row ○ △ □ △. Which row is correct?",
+      "规则：每个符号按循环 ○ → △ → □ → ○ 前进一步。把它作用到这一行 ○ △ □ △。哪一行正确？",
+      [
+        "△ □ ○ □|△ □ ○ □",
+        "□ ○ △ ○|□ ○ △ ○",
+        "△ ○ □ ○|△ ○ □ ○",
+        "□ △ ○ △|□ △ ○ △"
+      ],
+      0
+    ],
+    [
+      "Use A1Z26, where A=1 and Z=26. Add the letters in each quoted token, then subtract 1 for each vowel in that token. Which token gives 10?",
+      "使用 A1Z26 规则，A=1，Z=26。把每个加引号的词中各字母的数值相加，再减去其中元音的个数。哪个词得到 10？",
+      [
+        "CAT|CAT",
+        "BEE|BEE",
+        "FOX|FOX",
+        "HAT|HAT"
+      ],
+      1
+    ],
+    [
+      "Rule: ▲ becomes ●, ● becomes ■, ■ becomes ▲, and ◆ stays ◆. Apply it once to ▲ ◆ ● ■. Which option is correct?",
+      "规则：▲ 变成 ●，● 变成 ■，■ 变成 ▲，◆ 保持 ◆ 不变。把这个规则用在 ▲ ◆ ● ■ 上一次。哪个选项正确？",
+      [
+        "■ ◆ ▲ ●|■ ◆ ▲ ●",
+        "● ◆ ■ ▲|● ◆ ■ ▲",
+        "● ◆ ▲ ■|● ◆ ▲ ■",
+        "■ ◆ ● ▲|■ ◆ ● ▲"
+      ],
+      1
+    ],
+    [
+      "A row follows one rule: each arrow turns 90 degrees clockwise each step. After →, ↓, ←, what comes next?",
+      "一排符号遵循同一规则：每个箭头都顺时针转 90 度。经过 →、↓、← 之后，下一项是什么？",
+      [
+        "←|←",
+        "→|→",
+        "↓|↓",
+        "↑|↑"
+      ],
+      3
+    ],
+    [
+      "Start at S. The printed route is S → A ↑ B ← C ↑ S. Exactly one arrow is reversed. Which arrow is wrong?",
+      "从 S 出发。印刷路线是 S → A ↑ B ← C ↑ S。只有一个箭头印反了。哪一个箭头错了？",
+      [
+        "the 1st arrow|第1个箭头",
+        "the 2nd arrow|第2个箭头",
+        "the 3rd arrow|第3个箭头",
+        "the 4th arrow|第4个箭头"
+      ],
+      3
+    ],
+    [
+      "Rule: in the quoted token OPEN, keep only letters 1 and 3, in order. Which option remains?",
+      "规则：在引号中的 token OPEN 里，只保留第 1 和第 3 个字母，并按顺序写出。哪个选项会留下来？",
+      [
+        "OE|OE",
+        "OP|OP",
+        "ON|ON",
+        "PE|PE"
+      ],
+      0
+    ],
+    [
+      "A sealed balloon contains 1.0 L of air at the surface. It is taken to a place where the pressure is 3 times larger. Assume the gas amount stays the same and temperature does not change. What is the new volume?",
+      "一个密封气球在水面处含有 1.0 L 空气。把它带到压强变为原来 3 倍的地方。假设气体物质的量不变，温度也不变。新的体积是多少？",
+      [
+        "0.33 L|0.33 L",
+        "0.50 L|0.50 L",
+        "1.0 L|1.0 L",
+        "3.0 L|3.0 L"
+      ],
+      0
+    ],
+    [
+      "In a model, an object floats only if its density is below the liquid's 1.2 g/mL. P has mass 9 g and volume 6 mL. Q has mass 8 g and volume 10 mL. What does the model predict?",
+      "在一个模型中，只有当物体密度低于液体的 1.2 g/mL 时才会漂浮。P 的质量是 9 g、体积是 6 mL。Q 的质量是 8 g、体积是 10 mL。模型预测什么？",
+      [
+        "P sinks and Q floats|P 下沉，Q 漂浮",
+        "P floats and Q sinks|P 漂浮，Q 下沉",
+        "Both float|两者都漂浮",
+        "Both sink|两者都下沉"
+      ],
+      0
+    ],
+    [
+      "Reflect this row across a vertical mirror: ↙ ● ▶. Which option is the mirror image?",
+      "把这一行按竖直镜子反射：↙ ● ▶。哪个选项是镜像结果？",
+      [
+        "▶ ● ↖|▶ ● ↖",
+        "◀ ● ↘|◀ ● ↘",
+        "↗ ● ◀|↗ ● ◀",
+        "↘ ● ▶|↘ ● ▶"
+      ],
+      1
+    ],
+    [
+      "A sealed rigid container holds ideal gas at 84 kPa and 27 C. No gas enters or leaves, and the volume stays fixed. If it is heated to 177 C, what is the final pressure?",
+      "一个密封刚性容器里装有理想气体，初始压强是 84 kPa，温度是 27 C。没有气体进出，体积保持不变。如果把它加热到 177 C，最终压强是多少？",
+      [
+        "96 kPa|96 kPa",
+        "112 kPa|112 kPa",
+        "126 kPa|126 kPa",
+        "144 kPa|144 kPa"
+      ],
+      2
+    ],
+    [
+      "Using the standard English alphabet, first reverse the token FROG, then shift each letter forward by 1 with Z wrapping to A. Which result is correct?",
+      "按照标准英文字母表，先把词 FROG 反过来，再把每个字母向后移动 1 位，Z 轮回到 A。哪个结果正确？",
+      [
+        "HPSG|HPSG",
+        "HPRG|HPRG",
+        "GPSH|GPSH",
+        "HQSG|HQSG"
+      ],
+      0
+    ],
+    [
+      "A bell rings in a lab. The master clock is 2 min fast, the wall clock is 1 min slow, and sound takes 4 s to reach the wall. If the master clock reads 10:00:00 when the bell rings, what does the wall clock read when the sound arrives?",
+      "实验室里有一口铃。主时钟快 2 分钟，墙上时钟慢 1 分钟，声音到墙边需要 4 秒。如果铃响时主时钟显示 10:00:00，那么声音到达时墙上时钟显示什么？",
+      [
+        "9:56:04|9:56:04",
+        "9:57:04|9:57:04",
+        "9:58:04|9:58:04",
+        "9:57:40|9:57:40"
+      ],
+      1
+    ],
+    [
+      "A sealed sample has the same gas amount and temperature throughout. It is 120 kPa at 2 L. If only the volume changes to 4 L, what is the new pressure?",
+      "一个密封气体样品的气体量和温度都保持不变。它在 2 L 时是 120 kPa。若只把体积改成 4 L，新压强是多少？",
+      [
+        "40 kPa|40 千帕",
+        "60 kPa|60 千帕",
+        "80 kPa|80 千帕",
+        "120 kPa|120 千帕"
+      ],
+      1
+    ],
+    [
+      "Three distinct positive integers have product 48, and two of them differ by 1. What is the largest integer?",
+      "三个不同的正整数乘积为 48，而且其中有两个相差 1。最大的整数是多少？",
+      [
+        "6|6",
+        "8|8",
+        "12|12",
+        "16|16"
+      ],
+      1
+    ],
+    [
+      "Clock A is 4 minutes fast. Clock B is 2 minutes slow. The bell rings when A shows 9:15, and at that same moment B shows 9:09. What is the real time?",
+      "A钟快 4 分钟，B钟慢 2 分钟。铃声在 A钟显示 9:15 时响起，而同一时刻 B钟显示 9:09。真实时间是多少？",
+      [
+        "9:11|9:11",
+        "9:09|9:09",
+        "9:13|9:13",
+        "9:15|9:15"
+      ],
+      0
+    ],
+    [
+      "Rule: count only the letters in the quoted English token, and vowels are a, e, i, o, u only. Which token has exactly two vowels, both the same letter, and starts with c?",
+      "规则：只计算引号里的英文词元，元音只算 a、e、i、o、u。哪个词元恰好有两个元音，而且这两个元音是同一个字母，并且以 c 开头？",
+      [
+        "CIVIC|CIVIC",
+        "BOOK|BOOK",
+        "RADAR|RADAR",
+        "LEVEL|LEVEL"
+      ],
+      0
+    ],
+    [
+      "A sealed ideal gas sample has V1 = 3.0 L, P1 = 90 kPa, and T1 = 300 K. It changes to P2 = 120 kPa and T2 = 360 K. Assume the amount of gas stays the same and the gas is ideal. What is V2?",
+      "一份密封的理想气体样品，V1 = 3.0 L，P1 = 90 kPa，T1 = 300 K。它变到 P2 = 120 kPa 和 T2 = 360 K。假设气体物质的量不变且为理想气体。V2 是多少？",
+      [
+        "2.4 L|2.4 L",
+        "3.6 L|3.6 L",
+        "3.0 L|3.0 L",
+        "2.7 L|2.7 L"
+      ],
+      3
+    ],
+    [
+      "A box has red and blue chips. There are 17 chips in all. Red chips weigh 2 g each and blue chips weigh 3 g each. The total weight is 41 g. How many blue chips are there?",
+      "一个盒子里有红色和蓝色芯片。总共有 17 个芯片。红芯片每个重 2 克，蓝芯片每个重 3 克。总重量是 41 克。蓝芯片有多少个？",
+      [
+        "4|4",
+        "5|5",
+        "6|6",
+        "7|7"
+      ],
+      3
+    ],
+    [
+      "Panel 1 is ◆ ▲ ●. Panel 2 is ● ◆ ▲. Rule: move the rightmost symbol to the front each step. What is Panel 3?",
+      "第 1 幅是 ◆ ▲ ●。第 2 幅是 ● ◆ ▲。规则：每一步把最右边的符号移到最前面。第 3 幅是什么？",
+      [
+        "◆ ● ▲|◆ ● ▲",
+        "▲ ◆ ●|▲ ◆ ●",
+        "● ▲ ◆|● ▲ ◆",
+        "▲ ● ◆|▲ ● ◆"
+      ],
+      3
+    ],
+    [
+      "A printed route says Start to A is x km, A to B is 5 km, and B to C is 2 km. The return from C to Start is the same road in reverse. The whole round trip is 26 km. What is x?",
+      "一张印好的路线图上写着：起点到 A 是 x 千米，A 到 B 是 5 千米，B 到 C 是 2 千米。C 返回起点走的是同一条路的反向路线。整个往返共 26 千米。x 是多少？",
+      [
+        "5 km|5 千米",
+        "6 km|6 千米",
+        "7 km|7 千米",
+        "8 km|8 千米"
+      ],
+      1
+    ],
+    [
+      "In the sequence ●●○●●●○●, count the overlapping adjacent pairs ●●. How many matches are there?",
+      "在序列 ●●○●●●○● 中，统计重叠的相邻对子 ●●。共有多少个匹配？",
+      [
+        "2|2",
+        "4|4",
+        "3|3",
+        "5|5"
+      ],
+      2
+    ],
+    [
+      "Rule: each hollow symbol becomes the filled version of the same shape; filled symbols stay the same. Row A is ◻ △ ◼ ▲. Printed Row B is ◼ △ ◼ ▲. Which position is wrong?",
+      "规则：每个空心符号都变成同样形状的实心符号；实心符号保持不变。A 行是 ◻ △ ◼ ▲。印出的 B 行是 ◼ △ ◼ ▲。哪一位错了？",
+      [
+        "1|1",
+        "2|2",
+        "3|3",
+        "4|4"
+      ],
+      1
+    ],
+    [
+      "Cup A has 80 ml coffee. Cup B has 20 ml milk. Pour 10 ml from A into B, mix B fully, then pour 10 ml back to A. What fraction of A is coffee now?",
+      "A 杯有 80 毫升咖啡，B 杯有 20 毫升牛奶。先从 A 倒 10 毫升到 B，充分混匀 B，再从 B 倒回 10 毫升到 A。此时 A 中咖啡占几分之几？",
+      [
+        "3/4|3/4",
+        "5/6|5/6",
+        "11/12|11/12",
+        "7/8|7/8"
+      ],
+      2
     ]
   ],
   "routing_policy": "content-category-v1",
