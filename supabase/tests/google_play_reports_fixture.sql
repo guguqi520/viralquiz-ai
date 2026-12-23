@@ -21,7 +21,7 @@ alter default privileges grant all on tables to service_role;
 alter default privileges grant all on functions to service_role;
 \ir ../migrations/20261219063559_admin_google_play_reports_v1.sql
 \ir ../migrations/20261219094323_admin_google_play_reports_launch_window_v1.sql
-\ir google_play_report_events_candidate.sql
+\ir ../migrations/20261223034209_admin_google_play_reports_events_v1.sql
 
 select fixture.assert(admin_analytics.play_report_months('2026-12-19T10:00:00Z')='["202612"]'::jsonb,'December launch excludes November');
 select fixture.assert(admin_analytics.play_report_months('2027-01-19T10:00:00Z')='["202612","202701"]'::jsonb,'January includes both available months in order');
