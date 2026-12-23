@@ -1,5 +1,5 @@
 {
-  "accepted_count": 25,
+  "accepted_count": 32,
   "audience": "free",
   "date": "2026-12-24",
   "review_policy": "ai_independent_review_v1",
@@ -66,6 +66,27 @@
           "ACC|ACC"
         ],
         1
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let the digits be H, T, U. The clues say H = T + 3 and T + U = 7. The sum of all digits is 11, so H + T + U = 11. Substituting gives (T + 3) + T + U = 11, hence 2T + U = 8. Together with T + U = 7, subtracting shows T = 1, U = 6, and H = 4. So the code is 416. The other choices miss at least one of the three digit rules.",
+        "设三位数的百、十、个位分别是 H、T、U。题目给出 H = T + 3，且 T + U = 7。三位数各位和是 11，所以 H + T + U = 11。代入得 (T + 3) + T + U = 11，即 2T + U = 8。再和 T + U = 7 联立，减去可得 T = 1，U = 6，H = 4，所以答案是 416。其他选项至少违背一条条件。"
+      ],
+      "id": "fq-auto-228d386fe1f21057eceb2569c4f2cf74",
+      "public_category": "ai",
+      "question": [
+        "A 3-digit code has distinct digits. The hundreds digit is 3 more than the tens digit. The tens and units digits add to 7. The digit sum is 11. Which code works?",
+        "一个三位密码的数字互不相同。百位比十位大 3。十位和个位之和是 7。各位数字之和是 11。哪个密码成立？",
+        [
+          "416|416",
+          "852|852",
+          "525|525",
+          "634|634"
+        ],
+        0
       ]
     },
     {
@@ -150,6 +171,27 @@
           "7:08|7:08"
         ],
         2
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "For the same gas sample, n is constant, so PV/T stays constant. Use P1V1/T1 = P2V2/T2. Substituting gives V2 = 2.0 × (150/100) × (300/250) = 1.6 L. The other choices come from using only one of the two changing factors or swapping the ratio direction.",
+        "对同一份气体样品，物质的量不变，所以 PV/T 保持不变。代入 P1V1/T1 = P2V2/T2，可得 V2 = 2.0 × (150/100) × (300/250) = 1.6 L。其余选项分别是少算了一个变化因素，或把比例方向写反了。"
+      ],
+      "id": "fq-auto-46cc265309298965168dbffd6c2ee160",
+      "public_category": "trivia",
+      "question": [
+        "An ideal gas is sealed, so the amount stays constant. It starts at V1 = 2.0 L, P1 = 100 kPa, T1 = 250 K, then changes to P2 = 150 kPa and T2 = 300 K. What is V2?",
+        "一份理想气体被密封，所以物质的量不变。它最初 V1 = 2.0 L，P1 = 100 kPa，T1 = 250 K，后来变为 P2 = 150 kPa、T2 = 300 K。V2 是多少？",
+        [
+          "1.2 L|1.2 L",
+          "1.6 L|1.6 L",
+          "2.0 L|2.0 L",
+          "2.4 L|2.4 L"
+        ],
+        1
       ]
     },
     {
@@ -279,6 +321,27 @@
       ]
     },
     {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "Apply the rule to the word cap: shift each letter forward one step, giving dbq, then reverse that to get qbd. Among the choices, only qbd matches exactly. The other three fail because at least one letter is different or in the wrong order.",
+        "把规则用在 cap 上：每个字母先向后移一位，得到 dbq，再把结果倒序，变成 qbd。四个选项里只有 qbd 完全符合。其余三个都至少有一个字母不对，或者顺序不对。"
+      ],
+      "id": "fq-auto-7a789f60a32a722289367b181e7d0d1e",
+      "public_category": "featured",
+      "question": [
+        "Rule: move each letter one step forward in the alphabet, then reverse the result. What is the code for cap?",
+        "规则：把每个字母在字母表中向后移一位，再把结果倒过来。cap 的编码是什么？",
+        [
+          "qbd|qbd",
+          "pce|pce",
+          "rce|rce",
+          "qbe|qbe"
+        ],
+        0
+      ]
+    },
+    {
       "category": "science",
       "difficulty": "easy",
       "explanation": [
@@ -363,6 +426,27 @@
       ]
     },
     {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "Each arrow follows the same clockwise turn: ↑ becomes →, → becomes ↓, and ↓ becomes ←. The checkpoints do not change shape, so ○ stays ○ and ● stays ●. Applying that to ○↑→●↓ gives ○→↓●←, which matches the third option only.",
+        "每个箭头都按同一规则顺时针转一格：↑ 变 →，→ 变 ↓，↓ 变 ←。检查点形状不变，所以 ○ 还是 ○，● 还是 ●。把这个规则用在 ○↑→●↓ 上，得到 ○→↓●←，只有第三项符合。"
+      ],
+      "id": "fq-auto-a1455997ced44db7061ffb6a974740a7",
+      "public_category": "visual",
+      "question": [
+        "Rule: each arrow in the printed route turns one step clockwise, and each checkpoint keeps its own shape. Starting route: ○↑→●↓. What appears after one round?",
+        "规则：印出的路线里，每个箭头都顺时针转一格，每个检查点保持原样。起始路线：○↑→●↓。一轮后会变成什么？",
+        [
+          "○→●↓←|○→●↓←",
+          "○→↑●←|○→↑●←",
+          "○→↓●←|○→↓●←",
+          "●→↓○←|●→↓○←"
+        ],
+        2
+      ]
+    },
+    {
       "category": "math",
       "difficulty": "easy",
       "explanation": [
@@ -381,6 +465,27 @@
           "9 km east and 2 km south|9 千米向东，2 千米向南"
         ],
         0
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "The rule is apply reverse-then-minus-one to the option token. REEL becomes MFFS, so it does not fit. NMJG reverses to GJMN, and shifting each letter back by one gives FILM, which matches the target exactly. The other options miss at least one letter after the same check.",
+        "规则是先把选项词倒写，再把每个字母减一。REEL 会变成 MFFS，不符合。NMJG 倒写成 GJMN，再每个字母减一就得到 FILM，正好匹配目标。其余选项按同样规则都至少错一个字母。"
+      ],
+      "id": "fq-auto-a62181cd94f858e7be9c12077a5126f0",
+      "public_category": "featured",
+      "question": [
+        "A film reel code works like this: reverse the option token, then shift every letter back by 1. Which option becomes FILM?",
+        "一个电影胶片编码规则是这样：先把选项词倒写，再把每个字母向前移动 1 位。哪个选项会变成 FILM？",
+        [
+          "REEL|REEL",
+          "NMJG|NMJG",
+          "NMJF|NMJF",
+          "LMIF|LMIF"
+        ],
+        1
       ]
     },
     {
@@ -447,6 +552,27 @@
       ]
     },
     {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "Use the two finite rules exactly once on every symbol. For arrows, the cycle is ↑→→→↓→←→↑, so ▲? No, only arrows in the route are changed: ↑ becomes → and ← becomes ↑. For checkpoints, ○ and ● swap with each other. Starting from ↑○←●→, the result is →●↑○↓. Only the second option matches that full order and symbol mix.",
+        "把两个有限规则逐个作用在每个符号上。箭头按 ↑→→→↓→←→↑ 变化，所以 ↑ 变 →，← 变 ↑。检查点 ○ 和 ● 互换。起始串是 ↑○←●→，变完后得到 →●↑○↓。只有第二项的顺序和符号完全一致。"
+      ],
+      "id": "fq-auto-ba1258c4da08740bf07a2ce22c7be09a",
+      "public_category": "visual",
+      "question": [
+        "Rule A: every arrow turns one step clockwise in the cycle ↑→→→↓→←→↑. Rule B: checkpoints swap, ○↔●. Apply both rules to ↑○←●→. What appears?",
+        "规则 A：每个箭头按循环 ↑→→→↓→←→↑ 顺时针转一格。规则 B：检查点互换，○↔●。把两条规则都用在 ↑○←●→ 上，会得到什么？",
+        [
+          "→○↑●↓|→○↑●↓",
+          "→●↑○↓|→●↑○↓",
+          "↓●↑○→|↓●↑○→",
+          "→●↓○↑|→●↓○↑"
+        ],
+        1
+      ]
+    },
+    {
       "category": "science",
       "difficulty": "medium",
       "explanation": [
@@ -507,6 +633,27 @@
           "5|5"
         ],
         1
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "Apply the rule to Row A: ● becomes ○, ○ becomes ▲, and ▲ becomes ●. So ● ○ ▲ ● turns into ○ ▲ ● ○, then reversing gives ○ ● ▲ ○. Row B shows ○ ● ● ○, so only the third symbol is wrong.",
+        "把 A 行按规则处理：● 变 ○，○ 变 ▲，▲ 变 ●。所以 ● ○ ▲ ● 先变成 ○ ▲ ● ○，再倒过来得到 ○ ● ▲ ○。B 行写成了 ○ ● ● ○，只有第三个符号错了。"
+      ],
+      "id": "fq-auto-f9e43001d9cdf7cf8b637be8b96eb6b8",
+      "public_category": "visual",
+      "question": [
+        "Rule: change ● to ○, ○ to ▲, and ▲ to ●, then reverse each row. Row A is ● ○ ▲ ●. Row B is ○ ● ● ○. One symbol in Row B is wrong. Which position is wrong?",
+        "规则：把 ● 变成 ○，把 ○ 变成 ▲，把 ▲ 变成 ●，然后把整行倒过来。A 行是 ● ○ ▲ ●。B 行是 ○ ● ● ○。B 行里有一个符号错了。哪个位置错了？",
+        [
+          "1st position|第1个位置",
+          "2nd position|第2个位置",
+          "3rd position|第3个位置",
+          "4th position|第4个位置"
+        ],
+        2
       ]
     },
     {

@@ -397,7 +397,14 @@
     "featured",
     "visual",
     "ai",
-    "trivia"
+    "trivia",
+    "ai",
+    "trivia",
+    "featured",
+    "visual",
+    "featured",
+    "visual",
+    "visual"
   ],
   "questions": [
     [
@@ -4777,6 +4784,83 @@
         "Neither can rise|两条鱼都不会上浮"
       ],
       0
+    ],
+    [
+      "A 3-digit code has distinct digits. The hundreds digit is 3 more than the tens digit. The tens and units digits add to 7. The digit sum is 11. Which code works?",
+      "一个三位密码的数字互不相同。百位比十位大 3。十位和个位之和是 7。各位数字之和是 11。哪个密码成立？",
+      [
+        "416|416",
+        "852|852",
+        "525|525",
+        "634|634"
+      ],
+      0
+    ],
+    [
+      "An ideal gas is sealed, so the amount stays constant. It starts at V1 = 2.0 L, P1 = 100 kPa, T1 = 250 K, then changes to P2 = 150 kPa and T2 = 300 K. What is V2?",
+      "一份理想气体被密封，所以物质的量不变。它最初 V1 = 2.0 L，P1 = 100 kPa，T1 = 250 K，后来变为 P2 = 150 kPa、T2 = 300 K。V2 是多少？",
+      [
+        "1.2 L|1.2 L",
+        "1.6 L|1.6 L",
+        "2.0 L|2.0 L",
+        "2.4 L|2.4 L"
+      ],
+      1
+    ],
+    [
+      "Rule: move each letter one step forward in the alphabet, then reverse the result. What is the code for cap?",
+      "规则：把每个字母在字母表中向后移一位，再把结果倒过来。cap 的编码是什么？",
+      [
+        "qbd|qbd",
+        "pce|pce",
+        "rce|rce",
+        "qbe|qbe"
+      ],
+      0
+    ],
+    [
+      "Rule: each arrow in the printed route turns one step clockwise, and each checkpoint keeps its own shape. Starting route: ○↑→●↓. What appears after one round?",
+      "规则：印出的路线里，每个箭头都顺时针转一格，每个检查点保持原样。起始路线：○↑→●↓。一轮后会变成什么？",
+      [
+        "○→●↓←|○→●↓←",
+        "○→↑●←|○→↑●←",
+        "○→↓●←|○→↓●←",
+        "●→↓○←|●→↓○←"
+      ],
+      2
+    ],
+    [
+      "A film reel code works like this: reverse the option token, then shift every letter back by 1. Which option becomes FILM?",
+      "一个电影胶片编码规则是这样：先把选项词倒写，再把每个字母向前移动 1 位。哪个选项会变成 FILM？",
+      [
+        "REEL|REEL",
+        "NMJG|NMJG",
+        "NMJF|NMJF",
+        "LMIF|LMIF"
+      ],
+      1
+    ],
+    [
+      "Rule A: every arrow turns one step clockwise in the cycle ↑→→→↓→←→↑. Rule B: checkpoints swap, ○↔●. Apply both rules to ↑○←●→. What appears?",
+      "规则 A：每个箭头按循环 ↑→→→↓→←→↑ 顺时针转一格。规则 B：检查点互换，○↔●。把两条规则都用在 ↑○←●→ 上，会得到什么？",
+      [
+        "→○↑●↓|→○↑●↓",
+        "→●↑○↓|→●↑○↓",
+        "↓●↑○→|↓●↑○→",
+        "→●↓○↑|→●↓○↑"
+      ],
+      1
+    ],
+    [
+      "Rule: change ● to ○, ○ to ▲, and ▲ to ●, then reverse each row. Row A is ● ○ ▲ ●. Row B is ○ ● ● ○. One symbol in Row B is wrong. Which position is wrong?",
+      "规则：把 ● 变成 ○，把 ○ 变成 ▲，把 ▲ 变成 ●，然后把整行倒过来。A 行是 ● ○ ▲ ●。B 行是 ○ ● ● ○。B 行里有一个符号错了。哪个位置错了？",
+      [
+        "1st position|第1个位置",
+        "2nd position|第2个位置",
+        "3rd position|第3个位置",
+        "4th position|第4个位置"
+      ],
+      2
     ]
   ],
   "routing_policy": "content-category-v1",
