@@ -1,7 +1,7 @@
 import type { ServiceAccount } from "../google-play-billing/provider.ts";
 import { boundedBytes, boundedJson, BUCKET, Dimension, MAX_REPORT_BYTES, objectName, ReportObject, ReportReference, shape } from "./model.ts";
 import { parseReport } from "./parser.ts";
-import { DiagnosticLogger, logProviderFailure, ReportContext } from "./diagnostics.ts";
+import { DiagnosticLogger, logProviderFailure, logValidationFailure, ReportContext, type ValidationFailure } from "./diagnostics.ts";
 
 const OAUTH = "https://oauth2.googleapis.com/token";
 export const STORAGE_SCOPE = "https://www.googleapis.com/auth/devstorage.read_only";
@@ -63,10 +63,18 @@ export function createReportProvider(credentials: ServiceAccount, fetcher: typeo
       const response = await get(META + path + "?fields=bucket,name,generation,size,updated");
       if (response.status === 404) return { kind: "missing", object: { report_month, dimension } };
       await status(response, "metadata", { report_month, dimension });
+      const invalid = (source: Response, stage: "metadata" | "media", failure: ValidationFailure): never => {
+        logValidationFailure(source, stage, credentials.client_email, logger, { report_month, dimension }, failure);
+        throw Error("invalid_provider_response");
+      };
       let meta: unknown;
-      try { meta = await boundedJson(response, 16_384); } catch { throw Error("invalid_provider_response"); }
-      if (!shape(meta) || meta.bucket !== BUCKET || meta.name !== name || typeof meta.generation !== "string" || !/^[1-9]\d{0,29}$/.test(meta.generation) ||
-        typeof meta.size !== "string" || !/^\d{1,15}$/.test(meta.size) || typeof meta.updated !== "string" || !Number.isFinite(Date.parse(meta.updated))) throw Error("invalid_provider_response");
+      try { meta = await boundedJson(response, 16_384); } catch { return invalid(response, "metadata", "metadata_json"); }
+      if (!shape(meta)) return invalid(response, "metadata", "metadata_object");
+      if (meta.bucket !== BUCKET) return invalid(response, "metadata", "metadata_bucket");
+      if (meta.name !== name) return invalid(response, "metadata", "metadata_name");
+      if (typeof meta.generation !== "string" || !/^[1-9]\d{0,29}$/.test(meta.generation)) return invalid(response, "metadata", "metadata_generation");
+      if (typeof meta.size !== "string" || !/^\d{1,15}$/.test(meta.size)) return invalid(response, "metadata", "metadata_size");
+      if (typeof meta.updated !== "string" || !Number.isFinite(Date.parse(meta.updated))) return invalid(response, "metadata", "metadata_updated");
       if (Number(meta.size) > MAX_REPORT_BYTES) throw Error("report_too_large");
       if (knownGeneration && BigInt(meta.generation) < BigInt(knownGeneration)) throw Error("stale_report_generation");
       if (meta.generation === knownGeneration) return { kind: "unchanged", object: { report_month, dimension, generation: meta.generation } };
@@ -75,8 +83,13 @@ export function createReportProvider(credentials: ServiceAccount, fetcher: typeo
       await status(download, "media", { report_month, dimension });
       const returnedGeneration = download.headers.get("x-goog-generation");
       if (returnedGeneration && returnedGeneration !== meta.generation) throw Error("report_changed");
-      const bytes = await boundedBytes(download, MAX_REPORT_BYTES);
-      if (bytes.length !== Number(meta.size)) throw Error("invalid_provider_response");
+      let bytes: Uint8Array;
+      try { bytes = await boundedBytes(download, MAX_REPORT_BYTES); }
+      catch (error) {
+        if (error instanceof Error && error.message === "invalid_provider_response") return invalid(download, "media", "media_read");
+        throw error;
+      }
+      if (bytes.length !== Number(meta.size)) return invalid(download, "media", "media_length");
       const checksum = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new Uint8Array(bytes))), b => b.toString(16).padStart(2, "0")).join("");
       const rows = parseReport(bytes, report_month, dimension, now());
       return { kind: "changed", object: { report_month, dimension, generation: meta.generation, updated_at: new Date(meta.updated).toISOString(), checksum, rows } };

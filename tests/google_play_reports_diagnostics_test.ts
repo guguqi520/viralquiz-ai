@@ -65,3 +65,36 @@ Deno.test("OAuth errors have no report context and ordinary missing reports stay
     now, event => events.push(event));
   assert.equal((await missing.read("202611", "total")).kind, "missing"); assert.equal(events.length, 1);
 });
+
+Deno.test("successful HTTP responses with invalid metadata expose only fixed validation labels", async () => {
+  const valid = { bucket: BUCKET, name: objectName("202612", "country"), generation: "100", size: "20", updated: "2026-12-19T09:00:00Z" };
+  const cases = [
+    { response: () => new Response(sensitive), label: "metadata_json" },
+    { response: () => Response.json([sensitive]), label: "metadata_object" },
+    { response: () => Response.json({...valid, bucket: sensitive}), label: "metadata_bucket" },
+    { response: () => Response.json({...valid, name: sensitive}), label: "metadata_name" },
+    { response: () => Response.json({...valid, generation: sensitive}), label: "metadata_generation" },
+    { response: () => Response.json({...valid, size: sensitive}), label: "metadata_size" },
+    { response: () => Response.json({...valid, updated: sensitive}), label: "metadata_updated" },
+  ];
+  for (const { response, label } of cases) {
+    const events: ProviderDiagnostic[] = [];
+    const provider = createReportProvider(credential, (async (url) => url === "https://oauth2.googleapis.com/token"
+      ? Response.json({ access_token: "synthetic-access-token", token_type: "Bearer", expires_in: 3600 }) : response()) as typeof fetch, now, event => events.push(event));
+    await assert.rejects(() => provider.read("202612", "country"), /^Error: invalid_provider_response$/);
+    assert.equal(events.length, 1); assert.equal(events[0].stage, "metadata");
+    assert.equal(events[0].http_status, 200); assert.equal(events[0].validation_failure, label);
+    assert(!JSON.stringify(events).includes(sensitive)); assert(!JSON.stringify(events).includes("synthetic-access-token"));
+  }
+});
+Deno.test("media length mismatch is not accepted; the log has no provider bytes or lengths", async () => {
+  const events: ProviderDiagnostic[] = [];
+  const provider = createReportProvider(credential, (async (url) => {
+    if (url === "https://oauth2.googleapis.com/token") return Response.json({ access_token: "synthetic-access-token", token_type: "Bearer", expires_in: 3600 });
+    if (!String(url).includes("/download/")) return Response.json({ bucket: BUCKET, name: objectName("202612", "country"), generation: "100", size: "20", updated: "2026-12-19T09:00:00Z" });
+    return new Response(sensitive);
+  }) as typeof fetch, now, event => events.push(event));
+  await assert.rejects(() => provider.read("202612", "country"), /^Error: invalid_provider_response$/);
+  assert.equal(events.length, 1); assert.equal(events[0].stage, "media"); assert.equal(events[0].validation_failure, "media_length");
+  assert(!JSON.stringify(events).includes(sensitive));
+});
