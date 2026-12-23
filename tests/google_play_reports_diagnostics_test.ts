@@ -1,7 +1,8 @@
 import { strict as assert } from "node:assert";
 import { EXPECTED_SERVICE_ACCOUNT, failureDiagnostic, logProviderFailure, ProviderDiagnostic } from "../supabase/functions/google-play-reports/diagnostics.ts";
 import { createReportProvider } from "../supabase/functions/google-play-reports/provider.ts";
-import { BUCKET, objectName } from "../supabase/functions/google-play-reports/model.ts";
+import { BUCKET, objectName, PACKAGE } from "../supabase/functions/google-play-reports/model.ts";
+import { crc32c, rawMediaFetch } from "../supabase/functions/google-play-reports/raw_media.ts";
 
 const sensitive = "SYNTHETIC_PRIVATE_MESSAGE_AND_TOKEN_NEVER_LOG";
 Deno.test("sanitized Google ErrorInfo identifies API and IAM reasons without provider text or identifiers", async () => {
@@ -43,7 +44,7 @@ Deno.test("provider emits metadata versus media stage and preserves 403 client e
     const events: ProviderDiagnostic[] = [];
     const provider = createReportProvider(credential, (async (url) => {
       if (url === "https://oauth2.googleapis.com/token") return Response.json({ access_token: "synthetic-access-token", token_type: "Bearer", expires_in: 3600 });
-      if (stage === "media" && !String(url).includes("/download/")) return Response.json({ bucket: BUCKET, name: objectName("202612", "country"), generation: "100", size: "20", updated: "2026-12-19T09:00:00Z" });
+      if (stage === "media" && !String(url).includes("/download/")) return Response.json({ bucket: BUCKET, name: objectName("202612", "country"), generation: "100", size: "20", updated: "2026-12-19T09:00:00Z", crc32c: "AAAAAA==" });
       return Response.json({ error: { status: "PERMISSION_DENIED", message: sensitive, details: [{ "@type": "type.googleapis.com/google.rpc.ErrorInfo", reason: "IAM_PERMISSION_DENIED" }] } }, { status: 403 });
     }) as typeof fetch, now, event => events.push(event));
     await assert.rejects(() => provider.read("202612", "country"), /^Error: reports_permission_denied$/);
@@ -67,7 +68,7 @@ Deno.test("OAuth errors have no report context and ordinary missing reports stay
 });
 
 Deno.test("successful HTTP responses with invalid metadata expose only fixed validation labels", async () => {
-  const valid = { bucket: BUCKET, name: objectName("202612", "country"), generation: "100", size: "20", updated: "2026-12-19T09:00:00Z" };
+  const valid = { bucket: BUCKET, name: objectName("202612", "country"), generation: "100", size: "20", updated: "2026-12-19T09:00:00Z", crc32c: "AAAAAA==" };
   const cases = [
     { response: () => new Response(sensitive), label: "metadata_json" },
     { response: () => Response.json([sensitive]), label: "metadata_object" },
@@ -91,10 +92,53 @@ Deno.test("media length mismatch is not accepted; the log has no provider bytes 
   const events: ProviderDiagnostic[] = [];
   const provider = createReportProvider(credential, (async (url) => {
     if (url === "https://oauth2.googleapis.com/token") return Response.json({ access_token: "synthetic-access-token", token_type: "Bearer", expires_in: 3600 });
-    if (!String(url).includes("/download/")) return Response.json({ bucket: BUCKET, name: objectName("202612", "country"), generation: "100", size: "20", updated: "2026-12-19T09:00:00Z" });
+    if (!String(url).includes("/download/")) return Response.json({ bucket: BUCKET, name: objectName("202612", "country"), generation: "100", size: "20", updated: "2026-12-19T09:00:00Z", crc32c: "AAAAAA==" });
     return new Response(sensitive);
   }) as typeof fetch, now, event => events.push(event));
   await assert.rejects(() => provider.read("202612", "country"), /^Error: invalid_provider_response$/);
   assert.equal(events.length, 1); assert.equal(events[0].stage, "media"); assert.equal(events[0].validation_failure, "media_length");
   assert(!JSON.stringify(events).includes(sensitive));
+});
+
+Deno.test("CRC32C uses the standard Castagnoli test vector", () => {
+  assert.equal(crc32c(new TextEncoder().encode("123456789")), "4waSgw==");
+  assert.equal(crc32c(new Uint8Array()), "AAAAAA==");
+});
+Deno.test("raw transport rejects destinations outside the fixed Google Storage media endpoint before network", async () => {
+  for (const url of ["https://storage.googleapis.com.attacker.test/download/storage/v1/b/" + BUCKET + "/o/report?alt=media&generation=100",
+      "https://storage.googleapis.com/storage/v1/b/" + BUCKET + "/o/report?alt=media&generation=100",
+      "https://storage.googleapis.com/download/storage/v1/b/" + BUCKET + "/o/report?alt=media&generation=100",
+      "https://storage.googleapis.com/download/storage/v1/b/" + BUCKET + "/o/" + encodeURIComponent(objectName("202612","total")) + "?alt=media&generation=100&unexpected=1"]) {
+    await assert.rejects(() => rawMediaFetch(url, { headers: { Authorization: "Bearer synthetic-access-token" } }), /^Error: invalid_request$/);
+  }
+});
+Deno.test("gzip is parsed only after exact stored bytes and CRC32C verify; truncation, corruption and transparent decompression fail closed", async () => {
+  const csv = new TextEncoder().encode("Date,Package Name,Daily User Installs\n2026-12-18," + PACKAGE + ",3\n");
+  const gzip = new Uint8Array(await new Response(new Blob([csv]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer());
+  const valid = { bucket: BUCKET, name: objectName("202612", "total"), generation: "100", size: String(gzip.length), updated: "2026-12-19T09:00:00Z", crc32c: crc32c(gzip), contentEncoding: "gzip" };
+  const bad = new Uint8Array(gzip); bad[bad.length - 1] ^= 1;
+  for (const { bytes, meta, reason } of [
+    { bytes: gzip, meta: valid, reason: null },
+    { bytes: gzip.slice(0, -1), meta: valid, reason: "media_length" },
+    { bytes: bad, meta: valid, reason: "media_checksum" },
+    { bytes: csv, meta: {...valid, size: String(csv.length), crc32c: crc32c(csv)}, reason: "media_encoding" },
+    { bytes: gzip, meta: {...valid, crc32c: null}, reason: "metadata_checksum" },
+  ]) {
+    const events: ProviderDiagnostic[] = [];
+    const provider = createReportProvider(credential, (async (url, init) => {
+      if (url === "https://oauth2.googleapis.com/token") return Response.json({ access_token: "synthetic-access-token", token_type: "Bearer", expires_in: 3600 });
+      if (!String(url).includes("/download/")) return Response.json(meta);
+      assert.equal(new Headers(init?.headers).get("Accept-Encoding"), "gzip");
+      return new Response(bytes, {headers: {"x-goog-generation":"100","content-encoding":"gzip"}});
+    }) as typeof fetch, now, event => events.push(event));
+    if (reason) {
+      await assert.rejects(() => provider.read("202612", "total"), /^Error: invalid_provider_response$/);
+      assert.equal(events.length, 1); assert.equal(events[0].validation_failure, reason);
+    } else {
+      const result = await provider.read("202612", "total");
+      assert.equal(result.kind, "changed");
+      if (result.kind === "changed") assert.equal(result.object.rows[0].values.downloads, 3);
+      assert.equal(events.length, 0);
+    }
+  }
 });
