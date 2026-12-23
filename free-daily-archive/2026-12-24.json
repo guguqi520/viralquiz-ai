@@ -1,5 +1,5 @@
 {
-  "accepted_count": 32,
+  "accepted_count": 50,
   "audience": "free",
   "date": "2026-12-24",
   "review_policy": "ai_independent_review_v1",
@@ -153,6 +153,27 @@
       ]
     },
     {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "The top row follows a shape cycle: circle, triangle, square. The bottom row must be the hollow version of each top symbol in the same position. So beneath ■ comes □. The other options use the wrong shape type or ignore the required filled-to-hollow match.",
+        "上排按圆形、三角形、正方形的顺序变化。下排必须在同一列给出上排图形的空心版本。因此 ■ 的下面应是 □。其余选项要么形状类型不对，要么没有遵守实心对应空心的规则。"
+      ],
+      "id": "fq-auto-3a1e90f87e1dc5fbb75c95223d4c36b1",
+      "public_category": "visual",
+      "question": [
+        "Rule: the top row is ● ▲ ■. In the bottom row, each symbol is the hollow version of the symbol above it in the same column. The bottom row is ○ △ ?. What belongs in ?",
+        "规则：上排是 ● ▲ ■。下排中，每个图形都是正上方图形的空心版本。下排写成 ○ △ ?。? 里该放什么？",
+        [
+          "○|○",
+          "△|△",
+          "□|□",
+          "◇|◇"
+        ],
+        2
+      ]
+    },
+    {
       "category": "science",
       "difficulty": "easy",
       "explanation": [
@@ -171,6 +192,27 @@
           "7:08|7:08"
         ],
         2
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "Use density after the gas volume halves. Fish A has 95 g and 100 mL at the surface, so after compression its volume is 95 mL and its density becomes exactly 1.0 g/mL, meaning neutral buoyancy. Fish B has 102 g and 95 mL at the surface, so after compression it becomes 102 g in 92.5 mL, still denser than water and still sinking. Therefore only A becomes neutral.",
+        "看压缩后密度的变化即可。A 鱼表面时是 95 g、100 mL，气囊体积减半后总体积变成 95 mL，密度正好是 1.0 g/mL，所以达到中性浮力。B 鱼是 102 g、95 mL，压缩后变成 102 g、92.5 mL，密度仍大于 1 g/mL，所以仍会下沉。故只有 A 变成中性浮力。"
+      ],
+      "id": "fq-auto-42f99f0b079503225fcc93b767e8a8b0",
+      "public_category": "trivia",
+      "question": [
+        "Assume water density is 1 g/mL, each fish has 90 mL of tissue, and only the gas bladder compresses. At the surface, A has 10 mL gas and 95 g mass; B has 5 mL gas and 102 g mass. At double pressure, gas volume halves. Which result is correct?",
+        "假设水的密度是 1 g/mL，每条鱼都有 90 mL 组织，只有气囊会被压缩。表面时，A 有 10 mL 气体、质量 95 g；B 有 5 mL 气体、质量 102 g。压力加倍后，气体体积减半。哪项结论正确？",
+        [
+          "A is neutral; B still sinks.|A 变成中性浮力；B 仍然下沉。",
+          "A still floats; B becomes neutral.|A 仍然上浮；B 变成中性浮力。",
+          "A sinks; B floats.|A 下沉；B 上浮。",
+          "Both become neutral.|A 和 B 都变成中性浮力。"
+        ],
+        0
       ]
     },
     {
@@ -237,6 +279,69 @@
       ]
     },
     {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Apply the rule to CAT: shift each letter forward by one to get DBU, then reverse the whole token to get UBD. The other choices fail because they either skip the reversal or change a different letter pattern.",
+        "把规则用在 CAT 上：每个字母都往后移一位，得到 DBU；再把整个词倒过来，得到 UBD。其他选项要么少了倒序，要么字母变化不符合规则。"
+      ],
+      "id": "fq-auto-512ebc83bfce21cb12ba2c8353f81250",
+      "public_category": "featured",
+      "question": [
+        "Rule: in the token CAT, move each letter one step forward in the alphabet, then reverse the result. What token do you get?",
+        "规则：对词 CAT，先把每个字母在字母表中后移一位，再把结果倒过来。你会得到哪个词？",
+        [
+          "UBC|UBC",
+          "VBD|VBD",
+          "UCD|UCD",
+          "UBD|UBD"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "In a rigid sealed container, volume and gas amount stay fixed, so for an ideal gas pressure is proportional to absolute temperature. Heating from 300 K to 450 K multiplies pressure by 450/300 = 1.5. The other choices ignore the temperature ratio or claim an impossible decrease.",
+        "在刚性密封容器里，体积和气体物质的量都不变，所以理想气体的压强与绝对温度成正比。温度从 300 K 升到 450 K，压强变为原来的 450/300 = 1.5 倍。其余选项都忽略了这个比例，或错误地说压强下降。"
+      ],
+      "id": "fq-auto-52cd87fd9658f69754257a4dc87475df",
+      "public_category": "trivia",
+      "question": [
+        "Two identical rigid sealed containers hold the same gas. In one container, temperature rises from 300 K to 450 K. Assume no gas enters or leaves and the gas behaves ideally. What happens to that container's pressure?",
+        "两个相同的刚性密封容器里装着同样的气体。一个容器的温度从 300 K 升到 450 K。假设没有气体进出，且气体服从理想气体定律。这个容器的压强会怎样？",
+        [
+          "It becomes 1.5 times the original pressure.|压强变为原来的 1.5 倍。",
+          "It stays the same.|压强保持不变。",
+          "It becomes half the original pressure.|压强变为原来的一半。",
+          "It drops to zero.|压强降为零。"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let the integers be A, B, and C. From A+B=14 and B+C=20 and A+C=22, add the first two equations to get A+2B+C=34. Since A+C=22, subtract to get 2B=12, so B=6. The other options do not satisfy all three equations.",
+        "设整数为 A、B、C。由 A+B=14 和 B+C=20，把两式相加得 A+2B+C=34。又因为 A+C=22，减去后得到 2B=12，所以 B=6。其他选项都不能同时满足这三条等式。"
+      ],
+      "id": "fq-auto-5346a6c2ba3f820a94cc893ef77df166",
+      "public_category": "ai",
+      "question": [
+        "Three integers A, B, C satisfy A+B=14, B+C=20, and A+C=22. What is B?",
+        "三个整数 A、B、C 满足 A+B=14，B+C=20，A+C=22。B 等于多少？",
+        [
+          "4|4",
+          "6|6",
+          "8|8",
+          "10|10"
+        ],
+        1
+      ]
+    },
+    {
       "category": "math",
       "difficulty": "medium",
       "explanation": [
@@ -253,6 +358,27 @@
           "69|69",
           "79|79",
           "88|88"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Use the rule exactly as stated: reverse the letters, then shift every letter one step forward in the alphabet. START becomes TRATS, then USBUT. Among the choices, only USBUT matches that result. The other options change the order or the letter shifts.",
+        "按题目规则：先把字母倒过来，再把每个字母都在字母表中前移一位。START 先变成 TRATS，再变成 USBUT。四个选项里只有 USBUT 符合。其余选项要么顺序不对，要么字母位移不对。"
+      ],
+      "id": "fq-auto-6588179e18c659fd65fd02ad0d122f27",
+      "public_category": "featured",
+      "question": [
+        "Apply this rule to the English token START: reverse the letters, then shift each letter forward by one alphabet step. Which token is produced?",
+        "按这个规则处理英文词元 START：先把字母倒过来，再把每个字母在字母表中前移一位。会得到哪个词元？",
+        [
+          "TUBSU|TUBSU",
+          "USBTU|USBTU",
+          "USBUT|USBUT",
+          "VTCVU|VTCVU"
         ],
         2
       ]
@@ -321,6 +447,27 @@
       ]
     },
     {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "Move exactly one digit card in 84 - 27. If the 7 card moves to make 87 - 24, the subtraction becomes 63, which matches the target. The other options break the fixed minus sign rule or use a digit twice, so they do not come from one legal move.",
+        "只移动一张数字卡时，84 - 27 可以把 7 挪到 84 旁边，变成 87 - 24，结果正好是 63。其他选项要么违反了减号固定的规则，要么重复使用了数字，所以都不成立。"
+      ],
+      "id": "fq-auto-7131a742fbf6a0da44a2ad3f89197a8f",
+      "public_category": "ai",
+      "question": [
+        "Move exactly one digit card in 84 - 27. The minus sign stays fixed. Which new subtraction equals 63?",
+        "把 84 - 27 中恰好移动一张数字卡。减号位置不变。哪一个新的减法等于 63？",
+        [
+          "82 - 47 = 35|82 - 47 = 35",
+          "87 - 24 = 63|87 - 24 = 63",
+          "74 - 28 = 46|74 - 28 = 46",
+          "48 - 27 = 21|48 - 27 = 21"
+        ],
+        1
+      ]
+    },
+    {
       "category": "words",
       "difficulty": "easy",
       "explanation": [
@@ -363,6 +510,48 @@
       ]
     },
     {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "Apply the exact rule to the token bark: shift each letter forward by one, then reverse the whole result. b a r k becomes c b s l, and reversing that gives l s b c. Only option 1 is exactly lsbc. The Chinese wording uses the same quoted token rule, so the answer is unchanged.",
+        "按规则处理 token \"bark\"：每个字母都向后移一位，再把结果整体倒序。b a r k 先变成 c b s l，倒序后得到 l s b c。只有选项 1 正好是 lsbc。中文题面使用的是同一条带引号的 token 规则，所以答案不变。"
+      ],
+      "id": "fq-auto-82db26e5a42a8fb5991116d962786d1e",
+      "public_category": "featured",
+      "question": [
+        "Rule: replace each letter with the next alphabet letter, then reverse the whole result. Which token is the code for 'bark'?",
+        "规则：把每个字母都换成字母表中的下一个字母，然后把整个结果倒序。哪个 token 是 'bark' 的编码？",
+        [
+          "lscb|lscb",
+          "lsbc|lsbc",
+          "cbsl|cbsl",
+          "bcsl|bcsl"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "The route uses four equal steps on a grid. The first three are right, up, and left, so the net move is one step up. To return to the start, the last step must be one step down, which is ↓. The other arrows would leave the path away from the start.",
+        "这条路线在方格上每步等长。前三步是右、上、左，合起来净位移是向上 1 步。要回到起点，最后一步必须向下 1 步，也就是 ↓。其他箭头都会让终点离起点不一致。"
+      ],
+      "id": "fq-auto-82fe0d93e5eaa1e1733b073c74c92351",
+      "public_category": "visual",
+      "question": [
+        "A printed route on a grid starts at S. The first three legs are ↑, →, and ←. The route must end back at S with one final leg. Which arrow is that leg?",
+        "一条印在方格上的路线从 S 出发。前三段依次是 ↑、→、←。这条路线必须用最后一段回到 S。最后一段该是哪支箭头？",
+        [
+          "↑|↑",
+          "←|←",
+          "→|→",
+          "↓|↓"
+        ],
+        3
+      ]
+    },
+    {
       "category": "math",
       "difficulty": "easy",
       "explanation": [
@@ -381,6 +570,27 @@
           "8|8"
         ],
         1
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let the tens digit be t. The units digit is 2t + 2, and the digits sum to 11, so t + (2t + 2) = 11. That gives 3t = 9, hence t = 3 and the number is 38. The other choices do not satisfy both the digit rule and the sum rule together.",
+        "设十位是 t，个位是 2t + 2。又因为两位数字和为 11，所以 t + (2t + 2) = 11，得到 3t = 9，故 t = 3，数是 38。其他选项要么不满足个位规则，要么不满足数字和。"
+      ],
+      "id": "fq-auto-925f04a19e0c9067958aab2d3914937c",
+      "public_category": "ai",
+      "question": [
+        "A two-digit number has tens digit t and units digit 2t + 2. The digits add to 11. Which number is it?",
+        "一个两位数的十位是 t，个位是 2t + 2。两位数字之和是 11。这个数是多少？",
+        [
+          "24|24",
+          "35|35",
+          "46|46",
+          "38|38"
+        ],
+        3
       ]
     },
     {
@@ -423,6 +633,27 @@
           "▽ ▷ △ ◁|▽ ▷ △ ◁"
         ],
         0
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "Treat the route as straight-line displacement. The drone goes 5 m east, then 2 m north, then 1 m west, then 2 m south. The vertical moves cancel completely: 2 north and 2 south. Horizontally, 5 east minus 1 west leaves 4 m east. So the net displacement is 4 m east, which is option 1.",
+        "把路线当作位移来算。无人机先向东 5 m，再向北 2 m，再向西 1 m，最后向南 2 m。竖直方向的 2 m 北和 2 m 南完全抵消。水平方向则是东 5 m 减去西 1 m，剩下 4 m 向东。所以净位移是向东 4 m，对应选项 1。"
+      ],
+      "id": "fq-auto-a1374971d77bf091d4f48f57383a4439",
+      "public_category": "trivia",
+      "question": [
+        "A drone flies 5 m east, 2 m north, 1 m west, then 2 m south. Assume straight segments, no wind, and the map is level. What is its final displacement from the start?",
+        "一架无人机先向东 5 m，再向北 2 m，接着向西 1 m，最后向南 2 m。假设每段都是直线、无风且地图水平。它最终离起点的位移是多少？",
+        [
+          "4 m west|4 m west",
+          "4 m east|4 m east",
+          "2 m east|2 m east",
+          "6 m east|6 m east"
+        ],
+        1
       ]
     },
     {
@@ -484,6 +715,48 @@
           "NMJG|NMJG",
           "NMJF|NMJF",
           "LMIF|LMIF"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "The rule moves the last letter to the front, then shifts vowels one step forward in A E I O U. ORBIT becomes TORBI, and the vowels O and I change to U and O, giving TURBO. The other options do not follow that exact two-step change.",
+        "规则是先把最后一个字母移到最前面，再把元音按 A E I O U 往后移一位。ORBIT 先变成 TORBI，其中 O 和 I 变为 U 和 O，所以结果是 TURBO。其他选项都不符合这两步。"
+      ],
+      "id": "fq-auto-ad3415050c14560bf8c0f0b66d0f9dca",
+      "public_category": "featured",
+      "question": [
+        "A token is transformed by moving its last letter to the front, then changing each vowel to the next vowel in A E I O U. Which quoted token becomes TURBO?",
+        "一个英文 token 先把最后一个字母移到最前面，再把每个元音改成元音循环 A E I O U 中的下一个。哪个带引号的 token 会变成 TURBO？",
+        [
+          "ORBIT|ORBIT",
+          "ROBOT|ROBOT",
+          "ABOUT|ABOUT",
+          "INPUT|INPUT"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let the number be 10a+b. Reversing the digits gives 10b+a. The digits sum to 11, so a+b=11. The reversed number is 27 smaller, so (10a+b)−(10b+a)=27, which simplifies to 9(a−b)=27 and a−b=3. Solving a+b=11 and a−b=3 gives a=7 and b=4, so the number is 74. The distractors fail either the sum or the reversal gap.",
+        "设这个两位数为 10a+b。把数字倒过来得到 10b+a。已知各位和为 11，所以 a+b=11；倒过来后比原数小 27，所以 (10a+b)−(10b+a)=27，化简得 9(a−b)=27，故 a−b=3。联立 a+b=11 和 a−b=3，得 a=7、b=4，所以这个数是 74。其他选项要么不满足数字和，要么不满足倒序差 27."
+      ],
+      "id": "fq-auto-afcff175552a7c1a9895cc34e6aadc78",
+      "public_category": "ai",
+      "question": [
+        "A two-digit number has digits that add to 11. If you reverse its digits, the new number is 27 smaller. What is the number?",
+        "一个两位数的各位数字之和为 11。把它的数字倒过来后，新数比原数小 27。这个数是多少？",
+        [
+          "47|47",
+          "74|74",
+          "65|65",
+          "83|83"
         ],
         1
       ]
@@ -594,6 +867,48 @@
       ]
     },
     {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Keep the minus sign fixed and preserve the left-to-right order inside each number. The starting form 91-47 can only change by moving one digit to the other number. Moving 7 to the end of 91 makes 917-4, which equals 913. The other moves do not give 913.",
+        "保持减号不动，并保留每个数内部从左到右的顺序。初始是 91-47，只能把一张数字卡移到另一个数里。把 7 移到 91 的末尾会得到 917-4，结果正好是 913。其他移动都得不到 913。"
+      ],
+      "id": "fq-auto-c53a9be66f4829581286341f431f4e05",
+      "public_category": "ai",
+      "question": [
+        "Start with 91−47. Move exactly one digit card to the other number, keep the minus sign fixed, and keep each number's digit order. Which digit must move to make the value 913?",
+        "从 91−47 开始。只移动一张数字卡到另一个数里，减号位置固定，并保持每个数的数字顺序不变。要得到 913，必须移动哪一张数字卡？",
+        [
+          "1|1",
+          "4|4",
+          "7|7",
+          "9|9"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "The strip rule says the side symbols change, but the center symbol is copied unchanged in every frame. Since every shown frame has ● in the middle, the invariant centre is ●.",
+        "条带规则说明两侧符号会变化，但中间符号在每一帧都保持不变。因为题目里每一帧的中间都是 ●，所以不变的中心就是 ●。"
+      ],
+      "id": "fq-auto-c740d8becac4ba48c8d9f9b8cf586339",
+      "public_category": "visual",
+      "question": [
+        "A film strip shows three frames: [▲ ● ▶], [▶ ● ▼], [▼ ● ◀]. In this rule, only the sides swap; the middle symbol stays fixed. Which symbol is the invariant centre?",
+        "胶片条显示三帧： [▲ ● ▶]，[▶ ● ▼]，[▼ ● ◀]。在这个规则里，只有两侧会交换；中间符号保持不变。哪个符号是不变的中心？",
+        [
+          "▲|▲",
+          "▼|▼",
+          "●|●",
+          "▶|▶"
+        ],
+        2
+      ]
+    },
+    {
       "category": "patterns",
       "difficulty": "medium",
       "explanation": [
@@ -637,6 +952,27 @@
     },
     {
       "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "Each step rotates every arrow 90 degrees clockwise. So the first row ↑ → becomes → ↓, and the second row → ↓ becomes ↓ ←. The next row must therefore be ← ↑. The other choices either rotate the arrows the wrong way or shift only one arrow instead of all of them.",
+        "每一步都把所有箭头顺时针转 90 度。于是第一行 ↑ → 变成 → ↓，第二行 → ↓ 变成 ↓ ←。下一行就必须是 ← ↑。其余选项要么转向错误，要么没有让所有箭头同时变化。"
+      ],
+      "id": "fq-auto-f1b8b40c9836406f738354c316d364d7",
+      "public_category": "visual",
+      "question": [
+        "Rule: every step rotates all arrows 90 degrees clockwise. The rows are ↑ →, then → ↓, then ↓ ←. What is the next row?",
+        "规则：每一步都让所有箭头顺时针旋转 90 度。各行依次是 ↑ →、→ ↓、↓ ←。下一行是什么？",
+        [
+          "← ↑|← ↑",
+          "↑ →|↑ →",
+          "↓ ←|↓ ←",
+          "→ ↓|→ ↓"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "patterns",
       "difficulty": "easy",
       "explanation": [
         "Apply the rule to Row A: ● becomes ○, ○ becomes ▲, and ▲ becomes ●. So ● ○ ▲ ● turns into ○ ▲ ● ○, then reversing gives ○ ● ▲ ○. Row B shows ○ ● ● ○, so only the third symbol is wrong.",
@@ -675,6 +1011,48 @@
           "Neither can rise|两条鱼都不会上浮"
         ],
         0
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "Use the stated density rule: an object floats only if its density is below 1.2 g/mL. P has density 9/6 = 1.5 g/mL, so it sinks. Q has density 8/10 = 0.8 g/mL, so it floats. Therefore the model predicts that only Q floats. The wrong choices fail because they ignore one of the density checks.",
+        "按题目给出的密度规则：只有密度低于 1.2 g/mL 的物体才会漂浮。P 的密度是 9/6 = 1.5 g/mL，所以下沉；Q 的密度是 8/10 = 0.8 g/mL，所以漂浮。因此模型预测只有 Q 会浮。其他选项错在没有同时检查两个密度."
+      ],
+      "id": "fq-auto-fd11e91f0dacf2dc5286cd3caddc6686",
+      "public_category": "trivia",
+      "question": [
+        "Assume the liquid has density 1.2 g/mL, and an object floats only if its density is strictly below that. P has mass 9 g and volume 6 mL. Q has mass 8 g and volume 10 mL. What does the model predict?",
+        "假设液体密度是 1.2 g/mL，并且只有当物体密度严格低于这个值时才会漂浮。P 的质量是 9 g，体积是 6 mL。Q 的质量是 8 g，体积是 10 mL。模型预测什么？",
+        [
+          "P only|P only",
+          "Q only|Q only",
+          "both|both",
+          "neither|neither"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "Both fish have the same volume. Fish A has density 0.98 g/mL, so it floats in fresh water. Fish B has density 1.02 g/mL, so it sinks in fresh water. When the water density is raised to 1.05 g/mL, both densities are now lower than the liquid density, so both fish float. Since B is denser than A, B must be more submerged than A.",
+        "两条鱼体积相同。A 的密度是 0.98 g/mL，所以在淡水里会上浮；B 的密度是 1.02 g/mL，所以在淡水里会下沉。把水的密度提高到 1.05 g/mL 后，两者密度都小于液体密度，因此两条鱼都会漂浮。又因为 B 比 A 更密，所以 B 浸没得比 A 更深。"
+      ],
+      "id": "fq-auto-fe024f2701e84130746917426dc23f3c",
+      "public_category": "trivia",
+      "question": [
+        "Two fish-shaped bodies have the same volume. Fish A has density 0.98 g/mL and Fish B has density 1.02 g/mL. In fresh water the density is 1.00 g/mL, then salt is added so the water density becomes 1.05 g/mL. Assume temperature stays the same. Which statement is true?",
+        "两个鱼形物体体积相同。鱼 A 的密度是 0.98 g/mL，鱼 B 的密度是 1.02 g/mL。淡水密度为 1.00 g/mL，后来加盐使水的密度变成 1.05 g/mL。假设温度不变。哪一项正确？",
+        [
+          "Fish A floats and Fish B still sinks.|鱼 A 漂浮，鱼 B 仍然下沉。",
+          "Fish A and Fish B both float, and Fish B is more submerged.|鱼 A 和鱼 B 都漂浮，而且鱼 B 浸没得更深。",
+          "Fish A sinks and Fish B floats.|鱼 A 下沉，鱼 B 漂浮。",
+          "Fish A and Fish B both sink.|鱼 A 和鱼 B 都下沉。"
+        ],
+        1
       ]
     }
   ],

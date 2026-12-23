@@ -404,7 +404,25 @@
     "visual",
     "featured",
     "visual",
-    "visual"
+    "visual",
+    "visual",
+    "trivia",
+    "featured",
+    "trivia",
+    "ai",
+    "featured",
+    "ai",
+    "featured",
+    "visual",
+    "ai",
+    "trivia",
+    "featured",
+    "ai",
+    "ai",
+    "visual",
+    "visual",
+    "trivia",
+    "trivia"
   ],
   "questions": [
     [
@@ -4861,6 +4879,204 @@
         "4th position|第4个位置"
       ],
       2
+    ],
+    [
+      "Rule: the top row is ● ▲ ■. In the bottom row, each symbol is the hollow version of the symbol above it in the same column. The bottom row is ○ △ ?. What belongs in ?",
+      "规则：上排是 ● ▲ ■。下排中，每个图形都是正上方图形的空心版本。下排写成 ○ △ ?。? 里该放什么？",
+      [
+        "○|○",
+        "△|△",
+        "□|□",
+        "◇|◇"
+      ],
+      2
+    ],
+    [
+      "Assume water density is 1 g/mL, each fish has 90 mL of tissue, and only the gas bladder compresses. At the surface, A has 10 mL gas and 95 g mass; B has 5 mL gas and 102 g mass. At double pressure, gas volume halves. Which result is correct?",
+      "假设水的密度是 1 g/mL，每条鱼都有 90 mL 组织，只有气囊会被压缩。表面时，A 有 10 mL 气体、质量 95 g；B 有 5 mL 气体、质量 102 g。压力加倍后，气体体积减半。哪项结论正确？",
+      [
+        "A is neutral; B still sinks.|A 变成中性浮力；B 仍然下沉。",
+        "A still floats; B becomes neutral.|A 仍然上浮；B 变成中性浮力。",
+        "A sinks; B floats.|A 下沉；B 上浮。",
+        "Both become neutral.|A 和 B 都变成中性浮力。"
+      ],
+      0
+    ],
+    [
+      "Rule: in the token CAT, move each letter one step forward in the alphabet, then reverse the result. What token do you get?",
+      "规则：对词 CAT，先把每个字母在字母表中后移一位，再把结果倒过来。你会得到哪个词？",
+      [
+        "UBC|UBC",
+        "VBD|VBD",
+        "UCD|UCD",
+        "UBD|UBD"
+      ],
+      3
+    ],
+    [
+      "Two identical rigid sealed containers hold the same gas. In one container, temperature rises from 300 K to 450 K. Assume no gas enters or leaves and the gas behaves ideally. What happens to that container's pressure?",
+      "两个相同的刚性密封容器里装着同样的气体。一个容器的温度从 300 K 升到 450 K。假设没有气体进出，且气体服从理想气体定律。这个容器的压强会怎样？",
+      [
+        "It becomes 1.5 times the original pressure.|压强变为原来的 1.5 倍。",
+        "It stays the same.|压强保持不变。",
+        "It becomes half the original pressure.|压强变为原来的一半。",
+        "It drops to zero.|压强降为零。"
+      ],
+      0
+    ],
+    [
+      "Three integers A, B, C satisfy A+B=14, B+C=20, and A+C=22. What is B?",
+      "三个整数 A、B、C 满足 A+B=14，B+C=20，A+C=22。B 等于多少？",
+      [
+        "4|4",
+        "6|6",
+        "8|8",
+        "10|10"
+      ],
+      1
+    ],
+    [
+      "Apply this rule to the English token START: reverse the letters, then shift each letter forward by one alphabet step. Which token is produced?",
+      "按这个规则处理英文词元 START：先把字母倒过来，再把每个字母在字母表中前移一位。会得到哪个词元？",
+      [
+        "TUBSU|TUBSU",
+        "USBTU|USBTU",
+        "USBUT|USBUT",
+        "VTCVU|VTCVU"
+      ],
+      2
+    ],
+    [
+      "Move exactly one digit card in 84 - 27. The minus sign stays fixed. Which new subtraction equals 63?",
+      "把 84 - 27 中恰好移动一张数字卡。减号位置不变。哪一个新的减法等于 63？",
+      [
+        "82 - 47 = 35|82 - 47 = 35",
+        "87 - 24 = 63|87 - 24 = 63",
+        "74 - 28 = 46|74 - 28 = 46",
+        "48 - 27 = 21|48 - 27 = 21"
+      ],
+      1
+    ],
+    [
+      "Rule: replace each letter with the next alphabet letter, then reverse the whole result. Which token is the code for 'bark'?",
+      "规则：把每个字母都换成字母表中的下一个字母，然后把整个结果倒序。哪个 token 是 'bark' 的编码？",
+      [
+        "lscb|lscb",
+        "lsbc|lsbc",
+        "cbsl|cbsl",
+        "bcsl|bcsl"
+      ],
+      1
+    ],
+    [
+      "A printed route on a grid starts at S. The first three legs are ↑, →, and ←. The route must end back at S with one final leg. Which arrow is that leg?",
+      "一条印在方格上的路线从 S 出发。前三段依次是 ↑、→、←。这条路线必须用最后一段回到 S。最后一段该是哪支箭头？",
+      [
+        "↑|↑",
+        "←|←",
+        "→|→",
+        "↓|↓"
+      ],
+      3
+    ],
+    [
+      "A two-digit number has tens digit t and units digit 2t + 2. The digits add to 11. Which number is it?",
+      "一个两位数的十位是 t，个位是 2t + 2。两位数字之和是 11。这个数是多少？",
+      [
+        "24|24",
+        "35|35",
+        "46|46",
+        "38|38"
+      ],
+      3
+    ],
+    [
+      "A drone flies 5 m east, 2 m north, 1 m west, then 2 m south. Assume straight segments, no wind, and the map is level. What is its final displacement from the start?",
+      "一架无人机先向东 5 m，再向北 2 m，接着向西 1 m，最后向南 2 m。假设每段都是直线、无风且地图水平。它最终离起点的位移是多少？",
+      [
+        "4 m west|4 m west",
+        "4 m east|4 m east",
+        "2 m east|2 m east",
+        "6 m east|6 m east"
+      ],
+      1
+    ],
+    [
+      "A token is transformed by moving its last letter to the front, then changing each vowel to the next vowel in A E I O U. Which quoted token becomes TURBO?",
+      "一个英文 token 先把最后一个字母移到最前面，再把每个元音改成元音循环 A E I O U 中的下一个。哪个带引号的 token 会变成 TURBO？",
+      [
+        "ORBIT|ORBIT",
+        "ROBOT|ROBOT",
+        "ABOUT|ABOUT",
+        "INPUT|INPUT"
+      ],
+      0
+    ],
+    [
+      "A two-digit number has digits that add to 11. If you reverse its digits, the new number is 27 smaller. What is the number?",
+      "一个两位数的各位数字之和为 11。把它的数字倒过来后，新数比原数小 27。这个数是多少？",
+      [
+        "47|47",
+        "74|74",
+        "65|65",
+        "83|83"
+      ],
+      1
+    ],
+    [
+      "Start with 91−47. Move exactly one digit card to the other number, keep the minus sign fixed, and keep each number's digit order. Which digit must move to make the value 913?",
+      "从 91−47 开始。只移动一张数字卡到另一个数里，减号位置固定，并保持每个数的数字顺序不变。要得到 913，必须移动哪一张数字卡？",
+      [
+        "1|1",
+        "4|4",
+        "7|7",
+        "9|9"
+      ],
+      2
+    ],
+    [
+      "A film strip shows three frames: [▲ ● ▶], [▶ ● ▼], [▼ ● ◀]. In this rule, only the sides swap; the middle symbol stays fixed. Which symbol is the invariant centre?",
+      "胶片条显示三帧： [▲ ● ▶]，[▶ ● ▼]，[▼ ● ◀]。在这个规则里，只有两侧会交换；中间符号保持不变。哪个符号是不变的中心？",
+      [
+        "▲|▲",
+        "▼|▼",
+        "●|●",
+        "▶|▶"
+      ],
+      2
+    ],
+    [
+      "Rule: every step rotates all arrows 90 degrees clockwise. The rows are ↑ →, then → ↓, then ↓ ←. What is the next row?",
+      "规则：每一步都让所有箭头顺时针旋转 90 度。各行依次是 ↑ →、→ ↓、↓ ←。下一行是什么？",
+      [
+        "← ↑|← ↑",
+        "↑ →|↑ →",
+        "↓ ←|↓ ←",
+        "→ ↓|→ ↓"
+      ],
+      0
+    ],
+    [
+      "Assume the liquid has density 1.2 g/mL, and an object floats only if its density is strictly below that. P has mass 9 g and volume 6 mL. Q has mass 8 g and volume 10 mL. What does the model predict?",
+      "假设液体密度是 1.2 g/mL，并且只有当物体密度严格低于这个值时才会漂浮。P 的质量是 9 g，体积是 6 mL。Q 的质量是 8 g，体积是 10 mL。模型预测什么？",
+      [
+        "P only|P only",
+        "Q only|Q only",
+        "both|both",
+        "neither|neither"
+      ],
+      1
+    ],
+    [
+      "Two fish-shaped bodies have the same volume. Fish A has density 0.98 g/mL and Fish B has density 1.02 g/mL. In fresh water the density is 1.00 g/mL, then salt is added so the water density becomes 1.05 g/mL. Assume temperature stays the same. Which statement is true?",
+      "两个鱼形物体体积相同。鱼 A 的密度是 0.98 g/mL，鱼 B 的密度是 1.02 g/mL。淡水密度为 1.00 g/mL，后来加盐使水的密度变成 1.05 g/mL。假设温度不变。哪一项正确？",
+      [
+        "Fish A floats and Fish B still sinks.|鱼 A 漂浮，鱼 B 仍然下沉。",
+        "Fish A and Fish B both float, and Fish B is more submerged.|鱼 A 和鱼 B 都漂浮，而且鱼 B 浸没得更深。",
+        "Fish A sinks and Fish B floats.|鱼 A 下沉，鱼 B 漂浮。",
+        "Fish A and Fish B both sink.|鱼 A 和鱼 B 都下沉。"
+      ],
+      1
     ]
   ],
   "routing_policy": "content-category-v1",
