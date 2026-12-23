@@ -40,7 +40,7 @@ export type MediaEvidence = { expected_bytes: number | null; received_bytes: num
 export function mediaEvidence(response: Response, expected: number, metadataEncoding: unknown, bytes: Uint8Array, checksumMatches: boolean): MediaEvidence {
   const encoding = (value: unknown): Encoding => value == null ? "absent" : value === "identity" || value === "gzip" ? value : "other";
   const length = (value: unknown): number | null => {
-    if (typeof value !== "number" && (typeof value !== "string" || !/^\\d{1,9}$/.test(value))) return null;
+    if (typeof value !== "number" && (typeof value !== "string" || !/^\d{1,9}$/.test(value))) return null;
     const n = Number(value); return Number.isSafeInteger(n) && n >= 0 && n <= MAX_REPORT_BYTES ? n : null;
   };
   const mediaType = response.headers.get("content-type")?.split(";", 1)[0].trim().toLowerCase();
