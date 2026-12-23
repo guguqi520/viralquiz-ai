@@ -13,7 +13,7 @@ const REASONS = new Set([
   "accountDisabled", "userProjectMissing", "userProjectInvalid", "rateLimitExceeded", "dailyLimitExceeded", "notFound",
   "invalid_grant", "unauthorized_client", "access_denied", "invalid_client",
 ]);
-export type ValidationFailure = "metadata_json" | "metadata_object" | "metadata_bucket" | "metadata_name" | "metadata_generation" | "metadata_size" | "metadata_updated" | "media_read" | "media_length";
+export type ValidationFailure = "metadata_json" | "metadata_object" | "metadata_bucket" | "metadata_name" | "metadata_generation" | "metadata_size" | "metadata_updated" | "metadata_checksum" | "metadata_encoding" | "media_read" | "media_length" | "media_checksum" | "media_encoding";
 export type ProviderDiagnostic = {
   event: "google_play_reports_provider_failure";
   schema_version: 1;

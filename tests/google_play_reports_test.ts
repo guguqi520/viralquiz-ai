@@ -2,6 +2,7 @@ import { strict as assert } from "node:assert";
 import { parseReport } from "../supabase/functions/google-play-reports/parser.ts";
 import { BUCKET, DIMENSIONS, isReportMonthPlan, objectName, PACKAGE, reportMonths, Shape } from "../supabase/functions/google-play-reports/model.ts";
 import { createReportProvider, STORAGE_SCOPE } from "../supabase/functions/google-play-reports/provider.ts";
+import { crc32c } from "../supabase/functions/google-play-reports/raw_media.ts";
 import { Dependencies, handlePlayReports, validateRequest, VerifiedAccount } from "../supabase/functions/google-play-reports/index.ts";
 
 const NOW = Date.parse("2026-12-19T06:00:00Z");
@@ -77,7 +78,7 @@ async function providerFixture(metaStatus = 200, patch: Shape = {}) {
       assert.equal(u.searchParams.get("generation"), "100");
       return new Response(new Uint8Array(bytes), { headers: { "x-goog-generation": "100" } });
     }
-    return Response.json({ bucket: BUCKET, name: objectName("202612", "country"), generation: "100", size: String(bytes.length), updated: "2026-12-18T18:00:00Z", ...patch }, { status: metaStatus });
+    return Response.json({ bucket: BUCKET, name: objectName("202612", "country"), generation: "100", size: String(bytes.length), updated: "2026-12-18T18:00:00Z", crc32c: crc32c(new Uint8Array(bytes)), ...patch }, { status: metaStatus });
   }) as typeof fetch, () => NOW);
   return { provider, calls };
 }

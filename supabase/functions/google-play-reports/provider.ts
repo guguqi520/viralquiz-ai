@@ -1,6 +1,7 @@
 import type { ServiceAccount } from "../google-play-billing/provider.ts";
 import { boundedBytes, boundedJson, BUCKET, Dimension, MAX_REPORT_BYTES, objectName, ReportObject, ReportReference, shape } from "./model.ts";
 import { parseReport } from "./parser.ts";
+import { crc32c, rawMediaFetch } from "./raw_media.ts";
 import { DiagnosticLogger, logProviderFailure, logValidationFailure, ReportContext, type ValidationFailure } from "./diagnostics.ts";
 
 const OAUTH = "https://oauth2.googleapis.com/token";
@@ -14,7 +15,8 @@ export type ReportProvider = { read: (month: string, dimension: Dimension, known
 
 /** This provider can only GET one fixed app's statistics objects. */
 export function createReportProvider(credentials: ServiceAccount, fetcher: typeof fetch = fetch, now = Date.now,
-  logger: DiagnosticLogger = diagnostic => console.warn(JSON.stringify(diagnostic))): ReportProvider {
+  logger: DiagnosticLogger = diagnostic => console.warn(JSON.stringify(diagnostic)),
+  mediaFetcher: typeof fetch = fetcher === fetch ? rawMediaFetch : fetcher): ReportProvider {
   let cached: { token: string; until: number } | null = null;
   let pending: Promise<string> | null = null;
   async function accessToken(): Promise<string> {
@@ -44,12 +46,16 @@ export function createReportProvider(credentials: ServiceAccount, fetcher: typeo
     })();
     try { return await pending; } finally { pending = null; }
   }
-  async function get(url: string): Promise<Response> {
+  async function get(url: string, media = false): Promise<Response> {
     const token = await accessToken();
     try {
-      return await fetcher(url, { method: "GET", headers: { Authorization: "Bearer " + token, Accept: "application/json,text/csv,application/octet-stream" },
+      return await (media ? mediaFetcher : fetcher)(url, { method: "GET", headers: { Authorization: "Bearer " + token, Accept: "application/json,text/csv,application/octet-stream",
+        ...(media ? { "Accept-Encoding": "gzip" } : {}) },
         redirect: "error", cache: "no-store", signal: AbortSignal.timeout(12_000) });
-    } catch { throw Error("reports_unavailable"); }
+    } catch (error) {
+      if (error instanceof Error && ["report_too_large", "invalid_provider_response"].includes(error.message)) throw error;
+      throw Error("reports_unavailable");
+    }
   }
   async function status(response: Response, stage: "metadata" | "media", context: ReportContext): Promise<void> {
     if (!response.ok) await logProviderFailure(response, stage, credentials.client_email, logger, context);
@@ -60,7 +66,7 @@ export function createReportProvider(credentials: ServiceAccount, fetcher: typeo
   return Object.freeze({
     async read(report_month: string, dimension: Dimension, knownGeneration?: string): Promise<ReadResult> {
       const name = objectName(report_month, dimension), path = encodeURIComponent(name);
-      const response = await get(META + path + "?fields=bucket,name,generation,size,updated");
+      const response = await get(META + path + "?fields=bucket,name,generation,size,updated,contentEncoding,crc32c");
       if (response.status === 404) return { kind: "missing", object: { report_month, dimension } };
       await status(response, "metadata", { report_month, dimension });
       const invalid = (source: Response, stage: "metadata" | "media", failure: ValidationFailure): never => {
@@ -76,9 +82,11 @@ export function createReportProvider(credentials: ServiceAccount, fetcher: typeo
       if (typeof meta.size !== "string" || !/^\d{1,15}$/.test(meta.size)) return invalid(response, "metadata", "metadata_size");
       if (typeof meta.updated !== "string" || !Number.isFinite(Date.parse(meta.updated))) return invalid(response, "metadata", "metadata_updated");
       if (Number(meta.size) > MAX_REPORT_BYTES) throw Error("report_too_large");
+      if (typeof meta.crc32c !== "string" || !/^[A-Za-z0-9+/]{6}==$/.test(meta.crc32c)) return invalid(response, "metadata", "metadata_checksum");
+      if (meta.contentEncoding !== undefined && meta.contentEncoding !== "identity" && meta.contentEncoding !== "gzip") return invalid(response, "metadata", "metadata_encoding");
       if (knownGeneration && BigInt(meta.generation) < BigInt(knownGeneration)) throw Error("stale_report_generation");
       if (meta.generation === knownGeneration) return { kind: "unchanged", object: { report_month, dimension, generation: meta.generation } };
-      const download = await get(MEDIA + path + "?alt=media&generation=" + meta.generation);
+      const download = await get(MEDIA + path + "?alt=media&generation=" + meta.generation, true);
       if (download.status === 404 || download.status === 412) throw Error("report_changed");
       await status(download, "media", { report_month, dimension });
       const returnedGeneration = download.headers.get("x-goog-generation");
@@ -90,6 +98,17 @@ export function createReportProvider(credentials: ServiceAccount, fetcher: typeo
         throw error;
       }
       if (bytes.length !== Number(meta.size)) return invalid(download, "media", "media_length");
+      if (crc32c(bytes) !== meta.crc32c) return invalid(download, "media", "media_checksum");
+      if (meta.contentEncoding === "gzip") {
+        if (bytes[0] !== 0x1f || bytes[1] !== 0x8b) return invalid(download, "media", "media_encoding");
+        try {
+          const source = new Blob([new Uint8Array(bytes)]).stream();
+          bytes = await boundedBytes(new Response(source.pipeThrough(new DecompressionStream("gzip"))), MAX_REPORT_BYTES);
+        } catch (error) {
+          if (error instanceof Error && error.message === "report_too_large") throw error;
+          return invalid(download, "media", "media_encoding");
+        }
+      }
       const checksum = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new Uint8Array(bytes))), b => b.toString(16).padStart(2, "0")).join("");
       const rows = parseReport(bytes, report_month, dimension, now());
       return { kind: "changed", object: { report_month, dimension, generation: meta.generation, updated_at: new Date(meta.updated).toISOString(), checksum, rows } };
