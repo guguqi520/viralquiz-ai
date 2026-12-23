@@ -2,7 +2,7 @@ import type { ServiceAccount } from "../google-play-billing/provider.ts";
 import { boundedBytes, boundedJson, BUCKET, Dimension, MAX_REPORT_BYTES, objectName, ReportObject, ReportReference, shape } from "./model.ts";
 import { parseReport } from "./parser.ts";
 import { crc32c, rawMediaFetch } from "./raw_media.ts";
-import { DiagnosticLogger, logProviderFailure, logValidationFailure, ReportContext, type ValidationFailure } from "./diagnostics.ts";
+import { DiagnosticLogger, logProviderFailure, logValidationFailure, mediaEvidence, ReportContext, type MediaEvidence, type ValidationFailure } from "./diagnostics.ts";
 
 const OAUTH = "https://oauth2.googleapis.com/token";
 export const STORAGE_SCOPE = "https://www.googleapis.com/auth/devstorage.read_only";
@@ -69,8 +69,8 @@ export function createReportProvider(credentials: ServiceAccount, fetcher: typeo
       const response = await get(META + path + "?fields=bucket,name,generation,size,updated,contentEncoding,crc32c");
       if (response.status === 404) return { kind: "missing", object: { report_month, dimension } };
       await status(response, "metadata", { report_month, dimension });
-      const invalid = (source: Response, stage: "metadata" | "media", failure: ValidationFailure): never => {
-        logValidationFailure(source, stage, credentials.client_email, logger, { report_month, dimension }, failure);
+      const invalid = (source: Response, stage: "metadata" | "media", failure: ValidationFailure, evidence?: MediaEvidence): never => {
+        logValidationFailure(source, stage, credentials.client_email, logger, { report_month, dimension }, failure, evidence);
         throw Error("invalid_provider_response");
       };
       let meta: unknown;
@@ -97,8 +97,10 @@ export function createReportProvider(credentials: ServiceAccount, fetcher: typeo
         if (error instanceof Error && error.message === "invalid_provider_response") return invalid(download, "media", "media_read");
         throw error;
       }
-      if (bytes.length !== Number(meta.size)) return invalid(download, "media", "media_length");
-      if (crc32c(bytes) !== meta.crc32c) return invalid(download, "media", "media_checksum");
+      const checksumMatches = crc32c(bytes) === meta.crc32c;
+      const evidence = () => mediaEvidence(download, Number(meta.size), meta.contentEncoding, bytes, checksumMatches);
+      if (bytes.length !== Number(meta.size)) return invalid(download, "media", "media_length", evidence());
+      if (!checksumMatches) return invalid(download, "media", "media_checksum", evidence());
       if (meta.contentEncoding === "gzip") {
         if (bytes[0] !== 0x1f || bytes[1] !== 0x8b) return invalid(download, "media", "media_encoding");
         try {

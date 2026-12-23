@@ -21,6 +21,7 @@ alter default privileges grant all on tables to service_role;
 alter default privileges grant all on functions to service_role;
 \ir ../migrations/20261219063559_admin_google_play_reports_v1.sql
 \ir ../migrations/20261219094323_admin_google_play_reports_launch_window_v1.sql
+\ir ../migrations/20261223034209_admin_google_play_reports_events_v1.sql
 
 select fixture.assert(admin_analytics.play_report_months('2026-12-19T10:00:00Z')='["202612"]'::jsonb,'December launch excludes November');
 select fixture.assert(admin_analytics.play_report_months('2027-01-19T10:00:00Z')='["202612","202701"]'::jsonb,'January includes both available months in order');
@@ -76,13 +77,13 @@ begin
   -- Keep fixture dates in one month, including execution on the second of a month.
   if to_char(day1,'YYYYMM')<>to_char(day2,'YYYYMM') then day2:=day1;day1:=day1-1;end if;
   m:=to_char(day1,'YYYYMM');
-  a:=jsonb_build_object('date',day1,'key','all','values',jsonb_build_object('downloads',3,'device_downloads',4,'updates',1,'uninstalls',0,'current_user_installs',5,'active_device_installs',5));
-  b:=jsonb_build_object('date',day2,'key','all','values',jsonb_build_object('downloads',0,'device_downloads',0,'updates',0,'uninstalls',1,'current_user_installs',6,'active_device_installs',null));
+  a:=jsonb_build_object('date',day1,'key','all','values',jsonb_build_object('downloads',3,'device_downloads',4,'updates',1,'uninstalls',0,'install_events',4,'update_events',7,'uninstall_events',2,'current_user_installs',5,'active_device_installs',5));
+  b:=jsonb_build_object('date',day2,'key','all','values',jsonb_build_object('downloads',0,'device_downloads',0,'updates',0,'uninstalls',1,'install_events',0,'update_events',3,'uninstall_events',1,'current_user_installs',6,'active_device_installs',null));
   total:=fixture.report(m,'total','100',jsonb_build_array(a,b));
   countries:=fixture.report(m,'country','100',jsonb_build_array(
-    jsonb_build_object('date',day1,'key','AU','values',jsonb_build_object('downloads',2,'current_user_installs',3)),
-    jsonb_build_object('date',day1,'key','US','values',jsonb_build_object('downloads',1,'current_user_installs',2))));
-  languages:=fixture.report(m,'language','100',jsonb_build_array(jsonb_build_object('date',day1,'key','en','values',jsonb_build_object('downloads',999))));
+    jsonb_build_object('date',day1,'key','AU','values',jsonb_build_object('downloads',2,'install_events',3,'update_events',5,'current_user_installs',3)),
+    jsonb_build_object('date',day1,'key','US','values',jsonb_build_object('downloads',1,'install_events',1,'update_events',2,'current_user_installs',2))));
+  languages:=fixture.report(m,'language','100',jsonb_build_array(jsonb_build_object('date',day1,'key','__not_reported__','values',jsonb_build_object('downloads',999,'install_events',999))));
   objects:=jsonb_build_array(total,countries,languages);
   start:=fixture.begin_sync();perform fixture.assert(start->>'ok'='true','begin sync authorized');run:=(start->>'run_id')::uuid;
   perform fixture.assert(public.vq_admin_google_play_reports_v1(admin,'begin_sync','{}')->>'error'='sync_in_progress','concurrent sync blocked');
@@ -96,6 +97,11 @@ begin
   data:=public.vq_admin_google_play_reports_v1(admin,'dashboard','{"days":30}');
   perform fixture.assert(data->>'ok'='true' and data#>>'{source,status}'='connected','dashboard connected');
   perform fixture.assert((select x->>'value'='3' from jsonb_array_elements(data->'totals') x where x->>'metric'='downloads'),'overview beats country and language without double count');
+  perform fixture.assert((select x->>'value'='4' from jsonb_array_elements(data->'totals') x where x->>'metric'='install_events'),'install events separate from user installs');
+  perform fixture.assert((select x->>'value'='10' from jsonb_array_elements(data->'totals') x where x->>'metric'='update_events'),'update events separate from installs');
+  perform fixture.assert((select x->>'value'='3' from jsonb_array_elements(data->'totals') x where x->>'metric'='uninstall_events'),'uninstall event total is independent');
+  perform fixture.assert((select x->>'value'='999' and x->>'key'='__not_reported__' from jsonb_array_elements(data->'breakdowns') x where x->>'metric'='install_events' and x->>'dimension'='language'),'unknown language preserved separately');
+  perform fixture.assert(data#>>'{coverage,known_install_event_days}'='2','modern coverage distinguishes event report days');
   perform fixture.assert((select x->>'value'='6' and x->>'date'=day2::text from jsonb_array_elements(data->'snapshots') x where x->>'metric'='current_user_installs'),'snapshots latest not sum');
   perform fixture.assert((select x->'value'='null'::jsonb from jsonb_array_elements(data->'snapshots') x where x->>'metric'='active_device_installs'),'newest suppression stays unknown');
   perform fixture.assert(not exists(select 1 from jsonb_array_elements(data->'totals') x where x->>'metric' in ('current_user_installs','current_device_installs','total_user_installs','active_device_installs')),'snapshot absent from summed flows');

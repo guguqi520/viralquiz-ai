@@ -88,15 +88,16 @@ Deno.test("successful HTTP responses with invalid metadata expose only fixed val
     assert(!JSON.stringify(events).includes(sensitive)); assert(!JSON.stringify(events).includes("synthetic-access-token"));
   }
 });
-Deno.test("media length mismatch is not accepted; the log has no provider bytes or lengths", async () => {
+Deno.test("media length mismatch stays rejected; bounded evidence never includes provider bytes or raw headers", async () => {
   const events: ProviderDiagnostic[] = [];
   const provider = createReportProvider(credential, (async (url) => {
     if (url === "https://oauth2.googleapis.com/token") return Response.json({ access_token: "synthetic-access-token", token_type: "Bearer", expires_in: 3600 });
     if (!String(url).includes("/download/")) return Response.json({ bucket: BUCKET, name: objectName("202612", "country"), generation: "100", size: "20", updated: "2026-12-19T09:00:00Z", crc32c: "AAAAAA==" });
-    return new Response(sensitive);
+    return new Response(sensitive, {headers: {"content-length": String(sensitive.length), "x-goog-stored-content-length": "20", "content-encoding": sensitive, "content-type": sensitive}});
   }) as typeof fetch, now, event => events.push(event));
   await assert.rejects(() => provider.read("202612", "country"), /^Error: invalid_provider_response$/);
   assert.equal(events.length, 1); assert.equal(events[0].stage, "media"); assert.equal(events[0].validation_failure, "media_length");
+  assert.deepEqual(events[0].media_evidence, {expected_bytes:20,received_bytes:sensitive.length,content_length:sensitive.length,stored_content_length:20,metadata_encoding:"absent",response_encoding:"other",stored_encoding:"absent",content_kind:"other",signature:"other",checksum_matches:false});
   assert(!JSON.stringify(events).includes(sensitive));
 });
 

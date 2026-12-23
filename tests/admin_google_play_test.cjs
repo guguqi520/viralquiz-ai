@@ -122,3 +122,18 @@ test("markup preserves social reports and ChatGPT entry alongside explicit metri
   const html=readFileSync(require.resolve("../admin.html"),"utf8");
   assert.match(html,/id="view-social"/);assert.match(html,/href="https:\/\/chatgpt\.com\/"/);assert.match(html,/Google Play 的 DAU 表示打开 App/);assert.match(html,/未经设备完整性验证/);assert.match(html,/官方月度报表通常延迟 3–7 天/);
 });
+
+test("modern install events remain separate from legacy downloads and unknown language is visible",()=>{
+  setup();const d=official();d.coverage.known_install_event_days=1;
+  d.series.push({date:"2026-12-13",metric:"install_events",value:3,dimension:"total",timezone:d.source.timezone});
+  d.series.push({date:"2026-12-13",metric:"update_events",value:7,dimension:"total",timezone:d.source.timezone});
+  d.totals.push({metric:"install_events",value:3,reported_days:1,known_days:1,aggregation:"sum"},{metric:"update_events",value:7,reported_days:1,known_days:1,aggregation:"sum"});
+  d.breakdowns.push({dimension:"language",key:"__not_reported__",metric:"install_events",value:3,aggregation:"sum",date:null,reported_days:1});
+  d.breakdowns.push({dimension:"country",key:"AU",metric:"active_device_installs",value:2,aggregation:"latest",date:"2026-12-15",reported_days:1});
+  ui.reset({googlePlay:d});assert.equal(ui.validGooglePlayDashboard(d,7),true);assert.equal(ui.combinedStoreDownloads(),7);
+  document.getElementById("google-play-breakdown-metric").value="install_events";ui.renderGooglePlay();
+  assert.match(text("google-play-languages"),/未报告/);assert.match(text("google-play-metrics"),/安装事件/);assert.match(text("google-play-metrics"),/更新事件/);
+  assert.match(text("google-play-coverage"),/安装事件有数值 1 天/);
+  assert.equal(ui.googlePlayDaily(d)[0].downloads,2);assert.equal(ui.googlePlayDaily(d)[0].install_events,3);
+  document.getElementById("google-play-breakdown-metric").value="active_device_installs";ui.renderGooglePlayBreakdowns();assert.match(text("google-play-breakdown-table"),/2026-12-15/);
+});

@@ -175,3 +175,20 @@ Deno.test("worker identity allows sync only; browser cannot inject identity or a
   for (const body of [{ action: "sync", user_id: UID }, { action: "sync", bucket: "other" }, { action: "dashboard", days: 365 }, { action: "commit_sync" }, null]) assert.equal(validateRequest(body), null);
   assert.equal(DIMENSIONS.length, 4);
 });
+
+Deno.test("modern official UTF-16LE headers preserve independent events and missing language without guessing", () => {
+  const modern = "Date,Package name,Language,Daily Device Installs,Daily Device Uninstalls,Daily Device Upgrades,Total User Installs,Daily User Installs,Daily User Uninstalls,Active Device Installs,Install events,Update events,Uninstall events\r\n";
+  const row = "2026-12-18,"+PACKAGE+",,0,0,0,0,0,0,2,3,7,1\r\n";
+  const parsed = parseReport(utf16(modern+row), "202612", "language", NOW);
+  assert.deepEqual(parsed, [{date:"2026-12-18",key:"__not_reported__",values:{device_downloads:0,uninstalls:0,updates:0,total_user_installs:0,downloads:0,active_device_installs:2,install_events:3,update_events:7,uninstall_events:1}}]);
+  const eventOnly = "Date,Package name,Install events\n2026-12-18,"+PACKAGE+",4\n";
+  assert.deepEqual(parseReport(utf8(eventOnly),"202612","total",NOW)[0].values,{install_events:4});
+  for (const bad of [
+    modern.replace("Package name","Package name,Package Name")+row,
+    modern.replace("Active Device Installs","Active Device Installs,Installs on active devices")+row,
+    modern+row.replace(",,",",__not_reported__,"),
+    modern+row.replace(PACKAGE,"other.app"),
+    modern+row+row,
+  ]) assert.throws(()=>parseReport(utf16(bad),"202612","language",NOW),/invalid_report/);
+  assert.throws(()=>parseReport(utf8("Date,Package name,Country,Install events\n2026-12-18,"+PACKAGE+",,3\n"),"202612","country",NOW),/invalid_report/);
+});

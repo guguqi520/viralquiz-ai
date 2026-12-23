@@ -32,13 +32,18 @@ a financial reporting bucket from a generic documentation example.
 | Current User Installs | `current_user_installs` | Latest dated snapshot |
 | Current Device Installs | `current_device_installs` | Latest dated snapshot |
 | Total User Installs | `total_user_installs` | Latest dated cumulative snapshot |
-| Installs on active devices | `active_device_installs` | Latest installed-base snapshot |
+| Installs on active devices / Active Device Installs | `active_device_installs` | Latest installed-base snapshot |
+| Install events | `install_events` | Sum of installation events (including repeats), distinct from legacy user installs |
+| Update events | `update_events` | Sum of update events, not installations |
+| Uninstall events | `uninstall_events` | Sum of uninstall events, distinct from legacy device uninstalls |
 
 **The installs CSV has no gameplay DAU.** Installed base, active-device installs,
 daily installs, first app launch and verified game-round players have distinct
 meanings. No installed-base column is renamed to daily active players. Native
 gameplay measurement is a separate source and must retain its own collection
 coverage and platform provenance.
+
+The December 2026 official CSV export uses `Package name` (lowercase n), UTF-16LE BOM and sometimes a blank `Language` field. The parser accepts exactly the two known package header spellings, rejects duplicate aliases, and maps only explicitly blank languages to `__not_reported__`. The private dashboard labels this as Not reported. Actual user CSVs are not committed to source control. No metric is substituted for a different measure. Bounded private media diagnostics record length and encoding classification and checksum equality, not bytes, hashes, raw headers, URLs, or credentials.
 
 The connection reads overview, country, language and app-version reports for
 `com.playviralquiz.mobile`. It makes no inference about city, age, precise
