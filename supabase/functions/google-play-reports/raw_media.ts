@@ -6,22 +6,25 @@ import { get } from "node:https";
 import { BUCKET, DIMENSIONS, MAX_REPORT_BYTES, objectName, validMonth } from "./model.ts";
 
 const MEDIA_PREFIX = "/download/storage/v1/b/" + BUCKET + "/o/";
+const XML_PREFIX = "/" + BUCKET + "/";
 export function rawMediaFetch(input: string | URL | Request, init?: RequestInit): Promise<Response> {
   const url = new URL(String(input));
-  const name = url.pathname.slice(MEDIA_PREFIX.length);
+  const jsonEndpoint = url.pathname.startsWith(MEDIA_PREFIX), xmlEndpoint = url.pathname.startsWith(XML_PREFIX);
+  const name = url.pathname.slice(jsonEndpoint ? MEDIA_PREFIX.length : XML_PREFIX.length);
   const month = /_(20\d{2}(?:0[1-9]|1[0-2]))_/.exec(name)?.[1] || "";
-  const permittedObject = validMonth(month) && DIMENSIONS.some(dimension => name === encodeURIComponent(objectName(month, dimension)));
+  const permittedObject = validMonth(month) && DIMENSIONS.some(dimension => name === (jsonEndpoint ? encodeURIComponent(objectName(month, dimension)) : objectName(month, dimension).split("/").map(encodeURIComponent).join("/")));
+  const keys = [...url.searchParams.keys()];
+  const permittedQuery = jsonEndpoint ? keys.length === 2 && url.searchParams.get("alt") === "media" : xmlEndpoint && keys.length === 1 && keys[0] === "generation";
   const headers = new Headers(init?.headers);
   const token = headers.get("authorization");
   if (url.origin !== "https://storage.googleapis.com" || url.username || url.password || url.hash ||
-    !url.pathname.startsWith(MEDIA_PREFIX) || !permittedObject || url.searchParams.get("alt") !== "media" ||
-    !/^[1-9]\d{0,29}$/.test(url.searchParams.get("generation") || "") ||
-    [...url.searchParams.keys()].length !== 2 || !token || !/^Bearer [A-Za-z0-9._~-]{10,8192}$/.test(token)) {
+    !(jsonEndpoint || xmlEndpoint) || !permittedObject || !permittedQuery ||
+    !/^[1-9]\d{0,29}$/.test(url.searchParams.get("generation") || "") || !token || !/^Bearer [A-Za-z0-9._~-]{10,8192}$/.test(token)) {
     return Promise.reject(Error("invalid_request"));
   }
   return new Promise<Response>((resolve, reject) => {
     const req = get(url, { agent: false, signal: init?.signal || AbortSignal.timeout(12_000),
-      headers: { Authorization: token, "Accept-Encoding": "gzip", Accept: "application/octet-stream,text/csv,application/json" } }, res => {
+      headers: { Authorization: token, "Accept-Encoding": "gzip", "Cache-Control": "no-transform", Accept: "application/octet-stream,text/csv,application/json" } }, res => {
       const status = res.statusCode || 502;
       const outputHeaders = new Headers();
       for (const [name, value] of Object.entries(res.headers)) {
