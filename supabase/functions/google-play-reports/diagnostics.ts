@@ -13,6 +13,7 @@ const REASONS = new Set([
   "accountDisabled", "userProjectMissing", "userProjectInvalid", "rateLimitExceeded", "dailyLimitExceeded", "notFound",
   "invalid_grant", "unauthorized_client", "access_denied", "invalid_client",
 ]);
+export type ValidationFailure = "metadata_json" | "metadata_object" | "metadata_bucket" | "metadata_name" | "metadata_generation" | "metadata_size" | "metadata_updated" | "media_read" | "media_length";
 export type ProviderDiagnostic = {
   event: "google_play_reports_provider_failure";
   schema_version: 1;
@@ -26,6 +27,7 @@ export type ProviderDiagnostic = {
   google_service: "storage.googleapis.com" | "oauth2.googleapis.com" | null;
   google_permission: "storage.objects.get" | null;
   body_state: "parsed" | "unavailable";
+  validation_failure?: ValidationFailure;
 };
 export type DiagnosticLogger = (diagnostic: ProviderDiagnostic) => void;
 
@@ -70,4 +72,19 @@ export async function logProviderFailure(response: Response, stage: ProviderStag
   logger: DiagnosticLogger, context?: ReportContext): Promise<void> {
   try { logger(await failureDiagnostic(response, stage, credentialEmail, context)); }
   catch { /* Diagnostics cannot change the provider's existing failure contract. */ }
+}
+
+/** Log fixed validation enums only. Never log successful response bodies or actual metadata values. */
+export function logValidationFailure(response: Response, stage: "metadata" | "media", credentialEmail: string,
+  logger: DiagnosticLogger, context: ReportContext, failure: ValidationFailure): void {
+  try {
+    logger({
+      event: "google_play_reports_provider_failure", schema_version: 1, stage, http_status: response.status,
+      credential_matches_expected: credentialEmail === EXPECTED_SERVICE_ACCOUNT,
+      report_month: validMonth(context.report_month) ? context.report_month : null,
+      dimension: DIMENSIONS.includes(context.dimension) ? context.dimension : null,
+      google_status: "OTHER", google_reasons: [], google_service: null, google_permission: null,
+      body_state: "unavailable", validation_failure: failure,
+    });
+  } catch { /* Diagnostics cannot change the provider's existing failure contract. */ }
 }
