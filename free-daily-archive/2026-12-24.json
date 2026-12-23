@@ -1,10 +1,31 @@
 {
-  "accepted_count": 21,
+  "accepted_count": 25,
   "audience": "free",
   "date": "2026-12-24",
   "review_policy": "ai_independent_review_v1",
   "routing_policy": "content-category-v1",
   "rows": [
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "Apply the rule to PLAY. Replace vowels by the next vowel in the cycle A→E→I→O→U→A, so P L A Y becomes P L E Y. Then reverse the token to get Y E L P. That matches option 2, and the other options do not follow both steps.",
+        "把规则用在 PLAY 上。先按元音循环 A→E→I→O→U→A 替换元音，所以 P L A Y 变成 P L E Y；再把整个 token 反过来，得到 Y E L P。它对应选项 2，其他选项都没有同时满足这两步。"
+      ],
+      "id": "fq-auto-033410d4fdfe702b2ac89a731db7353d",
+      "public_category": "featured",
+      "question": [
+        "Rule: in the English token PLAY, replace each vowel with the next vowel in the cycle A→E→I→O→U→A, then reverse the whole token. What result do you get?",
+        "规则：对英文 token PLAY，把每个元音换成元音循环 A→E→I→O→U→A 中的下一个字母，然后把整个 token 倒过来。结果是什么？",
+        [
+          "YPEL|YPEL",
+          "YELP|YELP",
+          "PYEL|PYEL",
+          "LEYP|LEYP"
+        ],
+        1
+      ]
+    },
     {
       "category": "words",
       "difficulty": "easy",
@@ -129,6 +150,27 @@
           "7:08|7:08"
         ],
         2
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "The route is printed by reversing the whole line and flipping each arrow, so the last checkpoint comes first and every direction turns around. From S → A ↑ B ← T, the return print is T → B ↓ A ← S. The other choices break the rule because they either keep an arrow unchanged or reverse the checkpoints without reversing the arrows.",
+        "这题要把整条路线倒过来，并且每个箭头都反向。由 S → A ↑ B ← T 可得回程打印应为 T → B ↓ A ← S。其余选项要么没把箭头翻转，要么点位顺序不对，所以都不符合规则。"
+      ],
+      "id": "fq-auto-4828c7eb934ddeb8bdb4fd0de4169eca",
+      "public_category": "visual",
+      "question": [
+        "A route card shows S → A ↑ B ← T. For the return print, reverse the whole line and flip every arrow. Which row appears?",
+        "一张路线卡写着 S → A ↑ B ← T。打印回程时，整行倒过来并把每个箭头都反向。出现的是哪一行？",
+        [
+          "T → B ↓ A ← S|T → B ↓ A ← S",
+          "S ← A ↓ B → T|S ← A ↓ B → T",
+          "T ← B ↑ A → S|T ← B ↑ A → S",
+          "T → A ↓ B ← S|T → A ↓ B ← S"
+        ],
+        0
       ]
     },
     {
@@ -363,6 +405,27 @@
       ]
     },
     {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "Let the tens digit be a and the ones digit be b. The number is 7 times the sum of its digits, so 10a + b = 7(a + b). That gives 3a = 6b, so a = 2b. Among two-digit numbers, the digit pairs that fit are 21, 42, 63, and 84. Only 63 also has digit sum 9, and 7 times 9 is 63. So 63 is the unique answer.",
+        "设十位是 a，个位是 b。这个两位数等于各位数字和的 7 倍，所以 10a + b = 7(a + b)。化简得 3a = 6b，因此 a = 2b。符合的两位数有 21、42、63、84。只有 63 的数字和是 9，且 7×9 = 63，所以唯一答案是 63。"
+      ],
+      "id": "fq-auto-b5e64fc8fad67d4f2746ca812a886ab0",
+      "public_category": "ai",
+      "question": [
+        "A two-digit number is 7 times the sum of its digits, and its digits add to 9. What is the number?",
+        "一个两位数等于它各位数字和的 7 倍，且各位数字之和为 9。这个数是多少？",
+        [
+          "63|63",
+          "45|45",
+          "54|54",
+          "72|72"
+        ],
+        0
+      ]
+    },
+    {
       "category": "words",
       "difficulty": "medium",
       "explanation": [
@@ -444,6 +507,27 @@
           "5|5"
         ],
         1
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "Use the given pressure rule: at 10 m depth the pressure is 2 atm, double the surface pressure. The swim bladder volume is inversely proportional to pressure, so Fish A's bladder at the surface is 12 mL and Fish B's bladder at depth is 6 mL. A larger bladder means lower density and more upward buoyancy, so Fish A rises more.",
+        "按题目给的压强规则，10 米深处压强是海面上的 2 倍。鱼鳔体积与压强成反比，所以 A 鱼在水面的鱼鳔是 12 mL，B 鱼在 10 米处是 6 mL。鱼鳔更大代表密度更低、上浮力更强，因此更会往上的是 A 鱼。"
+      ],
+      "id": "fq-auto-faca65761c218fbbcd4d0451be328848",
+      "public_category": "trivia",
+      "question": [
+        "Two equal-mass fish have swim bladders. Fish A is at the surface, Fish B is 10 m deep. Assume pressure is 2 atm at 10 m, 1 atm at the surface, and swim bladder volume is inversely proportional to pressure. If Fish A's bladder is 12 mL at the surface, which fish rises more?",
+        "两条等质量的鱼都有鱼鳔。A 鱼在水面，B 鱼在 10 米深处。假设 10 米处压强是 2 atm，水面是 1 atm，而且鱼鳔体积与压强成反比。如果 A 鱼在水面的鱼鳔是 12 mL，哪条鱼更会上浮？",
+        [
+          "Fish A rises more|A 鱼更会上浮",
+          "Fish B rises more|B 鱼更会上浮",
+          "Both rise equally|两条鱼上浮一样多",
+          "Neither can rise|两条鱼都不会上浮"
+        ],
+        0
       ]
     }
   ],

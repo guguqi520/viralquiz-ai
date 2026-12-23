@@ -393,7 +393,11 @@
     "featured",
     "trivia",
     "visual",
-    "visual"
+    "visual",
+    "featured",
+    "visual",
+    "ai",
+    "trivia"
   ],
   "questions": [
     [
@@ -4729,6 +4733,50 @@
         "5|5"
       ],
       1
+    ],
+    [
+      "Rule: in the English token PLAY, replace each vowel with the next vowel in the cycle A→E→I→O→U→A, then reverse the whole token. What result do you get?",
+      "规则：对英文 token PLAY，把每个元音换成元音循环 A→E→I→O→U→A 中的下一个字母，然后把整个 token 倒过来。结果是什么？",
+      [
+        "YPEL|YPEL",
+        "YELP|YELP",
+        "PYEL|PYEL",
+        "LEYP|LEYP"
+      ],
+      1
+    ],
+    [
+      "A route card shows S → A ↑ B ← T. For the return print, reverse the whole line and flip every arrow. Which row appears?",
+      "一张路线卡写着 S → A ↑ B ← T。打印回程时，整行倒过来并把每个箭头都反向。出现的是哪一行？",
+      [
+        "T → B ↓ A ← S|T → B ↓ A ← S",
+        "S ← A ↓ B → T|S ← A ↓ B → T",
+        "T ← B ↑ A → S|T ← B ↑ A → S",
+        "T → A ↓ B ← S|T → A ↓ B ← S"
+      ],
+      0
+    ],
+    [
+      "A two-digit number is 7 times the sum of its digits, and its digits add to 9. What is the number?",
+      "一个两位数等于它各位数字和的 7 倍，且各位数字之和为 9。这个数是多少？",
+      [
+        "63|63",
+        "45|45",
+        "54|54",
+        "72|72"
+      ],
+      0
+    ],
+    [
+      "Two equal-mass fish have swim bladders. Fish A is at the surface, Fish B is 10 m deep. Assume pressure is 2 atm at 10 m, 1 atm at the surface, and swim bladder volume is inversely proportional to pressure. If Fish A's bladder is 12 mL at the surface, which fish rises more?",
+      "两条等质量的鱼都有鱼鳔。A 鱼在水面，B 鱼在 10 米深处。假设 10 米处压强是 2 atm，水面是 1 atm，而且鱼鳔体积与压强成反比。如果 A 鱼在水面的鱼鳔是 12 mL，哪条鱼更会上浮？",
+      [
+        "Fish A rises more|A 鱼更会上浮",
+        "Fish B rises more|B 鱼更会上浮",
+        "Both rise equally|两条鱼上浮一样多",
+        "Neither can rise|两条鱼都不会上浮"
+      ],
+      0
     ]
   ],
   "routing_policy": "content-category-v1",
