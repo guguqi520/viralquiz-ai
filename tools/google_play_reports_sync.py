@@ -48,8 +48,9 @@ def request_json(url: str, headers: dict, body: dict | None = None) -> dict:
             "reports_permission_denied", "provider_not_configured", "report_too_large", "reports_unavailable",
             "credentials_unavailable", "sync_in_progress", "sync_rate_limited", "rate_limited",
             "provider_unavailable", "service_unavailable", "invalid_report", "identity_provider_unavailable",
+            "invalid_provider_response", "report_changed", "stale_report_generation", "sync_lease_expired",
         }
-        raise SyncError(code if code in safe else "gateway_http_" + str(exc.code)) from None
+        raise SyncError(code if isinstance(code, str) and code in safe else "gateway_http_" + str(exc.code)) from None
     except (urllib.error.URLError, TimeoutError, OSError):
         raise SyncError("network_unavailable") from None
     if len(raw) > MAX_BYTES:
@@ -100,6 +101,7 @@ def synchronize() -> dict:
 
 
 def main() -> int:
+    first_failure = None
     for attempt in range(2):
         try:
             print(json.dumps(synchronize(), sort_keys=True))
@@ -107,9 +109,14 @@ def main() -> int:
         except SyncError as error:
             code = str(error)
             if code in {"sync_in_progress", "sync_rate_limited", "rate_limited"}:
+                if first_failure is not None:
+                    # A lease/rate limit after a failed invocation does not establish recovery.
+                    print(json.dumps({"ok": False, "error": first_failure, "retry_status": code}), file=sys.stderr)
+                    return 1
                 print(json.dumps({"ok": True, "status": "already_running_or_recent"}))
                 return 0
             if attempt == 0 and code in {"network_unavailable", "provider_unavailable", "reports_unavailable", "service_unavailable", "gateway_http_502", "gateway_http_503", "gateway_http_504"}:
+                first_failure = code
                 time.sleep(3)
                 continue
             print(json.dumps({"ok": False, "error": code}), file=sys.stderr)
