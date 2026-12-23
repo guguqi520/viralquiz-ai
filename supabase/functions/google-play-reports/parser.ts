@@ -1,4 +1,4 @@
-import { Dimension, MAX_REPORT_BYTES, MAX_REPORT_ROWS, Metric, PACKAGE, ReportRow, validMonth } from "./model.ts";
+import { type Dimension, MAX_REPORT_BYTES, MAX_REPORT_ROWS, type Metric, PACKAGE, type ReportRow, validMonth } from "./model.ts";
 
 // Exact Google exports. Installed base and total installs are snapshots, never DAU.
 export const COLUMN_METRICS: Record<string, Metric> = {
@@ -10,6 +10,10 @@ export const COLUMN_METRICS: Record<string, Metric> = {
   "Current Device Installs": "current_device_installs",
   "Total User Installs": "total_user_installs",
   "Installs on active devices": "active_device_installs",
+  "Active Device Installs": "active_device_installs",
+  "Install events": "install_events",
+  "Update events": "update_events",
+  "Uninstall events": "uninstall_events",
 };
 function decode(bytes: Uint8Array): string {
   if (bytes.length > MAX_REPORT_BYTES) throw Error("report_too_large");
@@ -56,16 +60,24 @@ export function parseReport(bytes: Uint8Array, month: string, dimension: Dimensi
   if (!records.length) throw Error("invalid_report");
   const header = records.shift()!.map(v => v.trim());
   if (new Set(header).size !== header.length || header.some(v => !v)) throw Error("invalid_report");
-  const dateIndex = header.indexOf("Date"), packageIndex = header.indexOf("Package Name");
+  const dateIndex = header.indexOf("Date");
+  const packageColumns = header.flatMap((name, index) => ["Package Name", "Package name"].includes(name) ? [index] : []);
+  const packageIndex = packageColumns.length === 1 ? packageColumns[0] : -1;
   const dimensionColumn = ({ total: null, country: "Country", language: "Language", app_version: "App Version Code" } as const)[dimension];
   const dimensionIndex = dimensionColumn ? header.indexOf(dimensionColumn) : -1;
   const metricColumns = header.flatMap((name, index) => COLUMN_METRICS[name] ? [{ metric: COLUMN_METRICS[name], index }] : []);
-  if (dateIndex < 0 || packageIndex < 0 || (dimensionColumn && dimensionIndex < 0) || !metricColumns.some(c => c.metric === "downloads")) throw Error("invalid_report");
+  if (dateIndex < 0 || packageIndex < 0 || (dimensionColumn && dimensionIndex < 0) ||
+      new Set(metricColumns.map(c => c.metric)).size !== metricColumns.length ||
+      !metricColumns.some(c => c.metric === "downloads" || c.metric === "install_events")) throw Error("invalid_report");
   const seen = new Set<string>(); const rows: ReportRow[] = [];
   const latest = new Date(now + 86400000).toISOString().slice(0, 10);
   for (const cells of records) {
     if (cells.length !== header.length || cells[packageIndex].trim() !== PACKAGE) throw Error("invalid_report");
-    const date = cells[dateIndex].trim(), key = dimension === "total" ? "all" : cells[dimensionIndex].trim();
+    const date = cells[dateIndex].trim(), sourceKey = dimension === "total" ? "all" : cells[dimensionIndex].trim();
+    // Google can emit an empty language dimension. Preserve as explicitly not reported; never infer a locale.
+    const missingLanguage = dimension === "language" && sourceKey === "";
+    if (sourceKey === "__not_reported__") throw Error("invalid_report");
+    const key = missingLanguage ? "__not_reported__" : sourceKey;
     if (!/^20\d{2}-\d{2}-\d{2}$/.test(date) || date.replaceAll("-", "").slice(0, 6) !== month || date > latest ||
       !Number.isFinite(Date.parse(date)) || new Date(date).toISOString().slice(0, 10) !== date ||
       key.length < 1 || key.length > 100 || /[\x00-\x1f\x7f]/.test(key)) throw Error("invalid_report");
