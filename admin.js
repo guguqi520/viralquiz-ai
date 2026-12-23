@@ -150,12 +150,14 @@
     target.append(root);
   }
 
-  const playFlows={downloads:"安装用户数",device_downloads:"安装设备数",uninstalls:"卸载设备数",updates:"更新设备数"};
-  const playSnapshots={current_user_installs:"当前安装用户",current_device_installs:"当前安装设备",active_device_installs:"活跃设备上的安装",total_user_installs:"累计用户安装"};
+  const playFlows={install_events:"安装事件",update_events:"更新事件",uninstall_events:"卸载事件",downloads:"用户安装（旧报表字段）",device_downloads:"设备安装（旧报表字段）",uninstalls:"设备卸载（旧报表字段）",updates:"设备更新（旧报表字段）"};
+  const playSnapshots={current_user_installs:"当前安装用户",current_device_installs:"当前安装设备",active_device_installs:"活跃设备安装量（非游戏日活）",total_user_installs:"累计用户安装"};
   const playDimensions={country:"国家与地区",language:"商店报告语言",app_version:"应用版本"};
   const playNotes={
     "Official Google Play reports use America/Los_Angeles report dates and are delayed, not realtime.":"Google Play 官方报表按太平洋时间归日，通常延迟 3–7 天更新。",
     "Daily User Installs is the Google user-install measure, not first-ever downloads or app opens.":"用户安装采用 Google 的 Daily User Installs 口径；不等同于首次新增用户，也不代表打开 App 的人数。",
+    "Install, update and uninstall events are independent from legacy user/device counts. Install events can include repeat installations; updates are not downloads.":"安装、更新、卸载事件独立于旧用户／设备安装字段。安装事件可能包括重复安装，更新不等于下载。",
+    "A blank language in the original Google report is shown as Not reported, never inferred.":"原始报表未提供语言时显示未报告，不推测玩家语言。",
     "Installed-base metrics are latest snapshots, not daily active players. This export contains no gameplay DAU.":"安装存量按最新日期的快照展示；本安装报表不提供每日游戏玩家或 App 打开人数。",
     "Official reports do not separate the application internal test-account ledger. Missing or suppressed values stay unknown.":"官方安装数据不能按后台测试账号账本拆分。缺失或因隐私门槛隐藏的值保持不可用，不估算补齐。",
     "Country and language are Google report dimensions; no city, age or player identity is inferred.":"国家和语言使用 Google 报告提供的维度，不推算城市、年龄或个人身份。",
@@ -174,19 +176,19 @@
   function validGooglePlayDashboard(data,days){
     const iso=value=>typeof value==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(value);
     if(data?.ok!==true||data.schema_version!==1||data.days!==days||data.source?.package_name!=="com.playviralquiz.mobile"||data.source.timezone!=="America/Los_Angeles"||!data.coverage||!["not_connected","connected","syncing","error","no_reports"].includes(data.source.status))return false;
-    if(!["totals","snapshots","series","breakdowns","reports","notes"].every(key=>Array.isArray(data[key]))||data.series.length>days*8||data.breakdowns.length>100000)return false;
+    if(!["totals","snapshots","series","breakdowns","reports","notes"].every(key=>Array.isArray(data[key]))||data.series.length>days*(Object.keys(playFlows).length+Object.keys(playSnapshots).length)||data.breakdowns.length>100000)return false;
     if(!iso(data.coverage.start_date)||!iso(data.coverage.end_date)||data.coverage.start_date>data.coverage.end_date)return false;
     if(data.totals.some(row=>!row||!Object.hasOwn(playFlows,row.metric)||row.aggregation!=="sum"||!playValue(row.value)))return false;
     if(data.snapshots.some(row=>!row||!Object.hasOwn(playSnapshots,row.metric)||row.aggregation!=="latest"||!iso(row.date)||!playValue(row.value)))return false;
     const cells=new Set();
     for(const row of data.series){if(!row||!iso(row.date)||row.date<data.coverage.start_date||row.date>data.coverage.end_date||!Object.hasOwn({...playFlows,...playSnapshots},row.metric)||!playValue(row.value)||cells.has(row.date+"/"+row.metric))return false;cells.add(row.date+"/"+row.metric);}
-    return data.breakdowns.every(row=>row&&Object.hasOwn(playDimensions,row.dimension)&&typeof row.key==="string"&&playValue(row.value))&&data.notes.every(note=>typeof note==="string");
+    return data.breakdowns.every(row=>row&&Object.hasOwn(playDimensions,row.dimension)&&typeof row.key==="string"&&playValue(row.value)&&((Object.hasOwn(playFlows,row.metric)&&row.aggregation==="sum")||(Object.hasOwn(playSnapshots,row.metric)&&row.aggregation==="latest"&&iso(row.date))))&&data.notes.every(note=>typeof note==="string");
   }
   function googlePlayDaily(data){
     if(!data)return [];
     const cells=new Map();for(const row of data.series){if(!cells.has(row.date))cells.set(row.date,{date:row.date,reported:true});cells.get(row.date)[row.metric]=row.value;}
     const rows=[],start=Date.parse(data.coverage.start_date+"T00:00:00Z"),end=Date.parse(data.coverage.end_date+"T00:00:00Z");
-    for(let timestamp=start;timestamp<=end&&rows.length<90;timestamp+=86400000){const day=new Date(timestamp).toISOString().slice(0,10);rows.push({date:day,downloads:null,device_downloads:null,uninstalls:null,updates:null,...cells.get(day)});}
+    for(let timestamp=start;timestamp<=end&&rows.length<90;timestamp+=86400000){const day=new Date(timestamp).toISOString().slice(0,10);rows.push({date:day,...Object.fromEntries(Object.keys(playFlows).map(key=>[key,null])),...cells.get(day)});}
     return rows;
   }
   function googlePlayErrorText(error){const code=typeof error==="string"?error:error?.code;return ({provider_not_configured:"Google Play 报表连接尚未配置。",provider_credentials_unavailable:"Google 暂未签发报表访问凭证，请检查服务端连接。",reports_permission_denied:"Google 暂未允许读取官方报表。请核对账号级报表只读权限；刚更新的权限最多可能需要 48 小时生效。后台会按计划再次检查。",reports_unavailable:"Google 报表服务暂时无法响应，请稍后同步。",report_too_large:"官方报表超出本次处理范围，请检查报表同步服务。",invalid_report:"官方报表格式未通过检查，已有成功数据保留。",invalid_provider_response:"Google 返回的数据未通过检查，已有成功数据保留。",report_changed:"Google 正在更新报表，请稍后重新同步。",stale_report_generation:"已有更新版本的报表，本次未覆盖新数据。",sync_in_progress:"另一次 Google Play 同步正在进行，请稍后刷新。",sync_lease_expired:"本次同步已过期，请重新同步。",rate_limited:"同步请求较多，请稍后再试。",service_unavailable:"Google Play 数据服务暂时不可用，请稍后再试。"})[code]||"暂时无法读取 Google Play 报表，请刷新或稍后再试。";}
@@ -199,13 +201,14 @@
     if($("google-play-sync"))$("google-play-sync").disabled=true;
   }
   function renderGooglePlayBreakdowns(){
-    const d=currentGooglePlay(),key=$("google-play-breakdown-metric").value==="device_downloads"?"device_downloads":"downloads";
+    const d=currentGooglePlay(),selected=$("google-play-breakdown-metric").value,key=Object.hasOwn(playFlows,selected)||Object.hasOwn(playSnapshots,selected)?selected:"install_events";
     if(!d)return;
-    const rows=d.breakdowns.filter(row=>row.metric===key&&row.aggregation==="sum").sort((a,b)=>(numeric(b.value)??-1)-(numeric(a.value)??-1));
-    const label=row=>row.dimension==="country"?country(row.key):row.dimension==="language"?language(row.key):row.key;
-    for(const [dimension,id] of [["country","google-play-countries"],["language","google-play-languages"],["app_version","google-play-versions"]])bars(id,rows.filter(row=>row.dimension===dimension),{label,value:row=>row.value,note:row=>count(row.reported_days)+" 个报告日 · "+playFlows[key],emptyTitle:"此维度暂不可用",emptyDetail:"等待 Google 提供该维度的官方报表。",limit:10});
-    $("google-play-breakdown-note").textContent="所选期间的"+playFlows[key]+"分布 · 图表展示前 10 项，完整数据见下表；各维度覆盖天数可能不同。";
-    table("google-play-breakdown-table",["维度","分类",""+playFlows[key],"报告天数"],rows.map(row=>[playDimensions[row.dimension],label(row),count(row.value),count(row.reported_days)]),"尚无维度报表");
+    const snapshot=Object.hasOwn(playSnapshots,key),metricLabel=playFlows[key]||playSnapshots[key];
+    const rows=d.breakdowns.filter(row=>row.metric===key&&row.aggregation===(snapshot?"latest":"sum")).sort((a,b)=>(numeric(b.value)??-1)-(numeric(a.value)??-1));
+    const label=row=>row.dimension==="country"?country(row.key):row.dimension==="language"?(row.key==="__not_reported__"?"未报告":language(row.key.replaceAll("_","-"))):row.key;
+    for(const [dimension,id] of [["country","google-play-countries"],["language","google-play-languages"],["app_version","google-play-versions"]])bars(id,rows.filter(row=>row.dimension===dimension),{label,value:row=>row.value,note:row=>(snapshot?"报告日 "+row.date:count(row.reported_days)+" 个报告日")+" · "+metricLabel,emptyTitle:"此维度暂不可用",emptyDetail:"等待 Google 提供该维度的官方报表。",limit:10});
+    $("google-play-breakdown-note").textContent=(snapshot?"各维度最新快照的":"所选期间的")+metricLabel+"分布 · 图表展示前 10 项，完整数据见下表；各维度覆盖天数可能不同。";
+    table("google-play-breakdown-table",["维度","分类",metricLabel,snapshot?"报告日期":"报告天数"],rows.map(row=>[playDimensions[row.dimension],label(row),count(row.value),snapshot?row.date:count(row.reported_days)]),"尚无维度报表");
   }
   function renderGooglePlay(){
     const allowed=googlePlayAllowed(),d=currentGooglePlay(),source=d?.source,status=$("google-play-status"),indicator=$("google-play-badge");
@@ -223,13 +226,13 @@
     $("google-play-scope").textContent="范围：Google Play Android 全部官方安装数据。正式／测试购买筛选不能拆分商店安装；这里不提供正式下载与测试下载的分列。";
     if(!d)return;
     const c=d.coverage,flow=key=>d.totals.find(row=>row.metric===key),note=key=>{const item=flow(key);return item?"有数值 "+count(item.known_days)+" / "+count(item.reported_days)+" 个报告日 · 空值会使合计不可用":"等待此指标的官方报告";};
-    $("google-play-coverage").textContent=c.start_date+" 至 "+c.end_date+"（太平洋时间） · 已收到 "+count(c.reported_days)+" / "+count(c.requested_days)+" 个报告日 · 用户安装有数值 "+count(c.known_download_days)+" 天。所选期间可能尚不完整。";
+    $("google-play-coverage").textContent=c.start_date+" 至 "+c.end_date+"（太平洋时间） · 已收到 "+count(c.reported_days)+" / "+count(c.requested_days)+" 个报告日 · 用户安装有数值 "+count(c.known_download_days)+" 天"+(present(c.known_install_event_days)?" · 安装事件有数值 "+count(c.known_install_event_days)+" 天":"")+"。所选期间可能尚不完整。";
     metrics("google-play-metrics",Object.entries(playFlows).map(([key,label])=>["期间"+label,count(flow(key)?.value),note(key),key==="downloads"?"⇩":"◇"]));
     const rows=googlePlayDaily(d);
-    chart("google-play-chart",rows,[{key:"downloads",label:"用户安装",color:"#8061d4"},{key:"device_downloads",label:"设备安装",color:"#699fda"},{key:"uninstalls",label:"设备卸载",color:"#50a98e"}],{emptyTitle:"等待 Google 发布安装日报",emptyDetail:"官方报表一般延迟 3–7 天；尚无数据时不绘制预测或零值。"});
+    chart("google-play-chart",rows,d.series.some(r=>["install_events","update_events","uninstall_events"].includes(r.metric))?[{key:"install_events",label:"安装事件",color:"#8061d4"},{key:"update_events",label:"更新事件",color:"#699fda"},{key:"uninstall_events",label:"卸载事件",color:"#50a98e"}]:[{key:"downloads",label:"用户安装",color:"#8061d4"},{key:"device_downloads",label:"设备安装",color:"#699fda"},{key:"uninstalls",label:"设备卸载",color:"#50a98e"}],{emptyTitle:"等待 Google 发布安装日报",emptyDetail:"官方报表一般延迟 3–7 天；尚无数据时不绘制预测或零值。"});
     metrics("google-play-snapshots",Object.entries(playSnapshots).map(([key,label])=>{const row=d.snapshots.find(item=>item.metric===key);return [label,count(row?.value),row?"报告日 "+row.date+" · 当日快照":"尚无此指标的有效报告日","◎"];}));
     renderGooglePlayBreakdowns();
-    table("google-play-daily-table",["日期（太平洋）","用户安装","设备安装","设备卸载","设备更新","报告状态"],rows.slice().reverse().map(row=>[row.date,...Object.keys(playFlows).map(key=>count(row[key])),!row.reported?"等待报告":Object.keys(playFlows).every(key=>present(row[key]))?"已收到":"部分指标不可用"]),"暂无官方日报");
+    table("google-play-daily-table",["日期（太平洋）",...Object.values(playFlows),"报告状态"],rows.slice().reverse().map(row=>[row.date,...Object.keys(playFlows).map(key=>count(row[key])),!row.reported?"等待报告":Object.keys(playFlows).every(key=>present(row[key]))?"已收到":"部分指标不可用"]),"暂无官方日报");
     definitions("google-play-source",[["数据来源","Google Play 官方安装统计"],["应用",source.package_name],["来源时区",source.timezone],["最新报告日期",source.latest_report_date||"尚未收到"],["距最新报告",present(source.report_lag_days)?count(source.report_lag_days)+" 天":"待来源返回日期"],["上次同步成功",source.last_success_at?date(source.last_success_at):"尚无成功同步"],["上次同步尝试",source.last_attempt_at?date(source.last_attempt_at):"尚未同步"],["后台读取时间",date(d.generated_at)]]);
     table("google-play-reports-table",["报告月份","报表维度","最近来源更新","数据行数"],d.reports.map(report=>[report.report_month,playDimensions[report.dimension]||(report.dimension==="total"?"全部汇总":report.dimension),date(report.updated_at),count(report.row_count)]),"尚未保存官方报表");
     $("google-play-notes").replaceChildren(...d.notes.map(note=>el("li",playNotes[note]||note)));
