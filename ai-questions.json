@@ -372,7 +372,28 @@
     "ai",
     "visual",
     "featured",
-    "trivia"
+    "trivia",
+    "featured",
+    "featured",
+    "trivia",
+    "visual",
+    "trivia",
+    "trivia",
+    "ai",
+    "ai",
+    "featured",
+    "trivia",
+    "ai",
+    "trivia",
+    "ai",
+    "ai",
+    "visual",
+    "ai",
+    "featured",
+    "featured",
+    "trivia",
+    "visual",
+    "visual"
   ],
   "questions": [
     [
@@ -4477,6 +4498,237 @@
         "28%|28%"
       ],
       2
+    ],
+    [
+      "Take the quoted English token MARCH. Keep only letters in positions 1, 3, and 5, then reverse the result. Which option remains?",
+      "对英文引号词 MARCH，只保留第 1、3、5 个字母，然后把结果倒过来。哪一项会剩下？",
+      [
+        "HMR|HMR",
+        "HRM|HRM",
+        "RMH|RMH",
+        "MHR|MHR"
+      ],
+      1
+    ],
+    [
+      "Rule: reverse the quoted English token, then shift each letter forward by 1 in the alphabet, with Z wrapping to A. Which option becomes BEE?",
+      "规则：先把引号中的英文 token 反过来，再把每个字母在字母表中前移 1 位，Z 循环到 A。哪一项会变成 BEE？",
+      [
+        "ADD|ADD",
+        "DDA|DDA",
+        "BDF|BDF",
+        "ACC|ACC"
+      ],
+      1
+    ],
+    [
+      "Assume no light delay. A vault bell rings once. Sound travels at 340 m/s. A microphone 340 m away records the sound, and the vault clock is 18 s slow. When the microphone records, the clock shows 10:00:12. What was the true strike time?",
+      "假设光无延迟。金库里的钟敲响一次。声速为 340 米/秒。一个距离 340 米的麦克风记录到声音，而且金库时钟慢 18 秒。麦克风记录到声音时，时钟显示 10:00:12。真实的敲钟时刻是什么？",
+      [
+        "10:00:28|10:00:28",
+        "10:00:29|10:00:29",
+        "10:00:30|10:00:30",
+        "10:00:31|10:00:31"
+      ],
+      1
+    ],
+    [
+      "Rule: swap every ▲ with ● and every ● with ▲, but keep ■ fixed. Starting row: ▲ ● ■ ▲ ●. After one step, which row is correct?",
+      "规则：把每个 ▲ 和 ● 互换，但 ■ 保持不变。起始排列是 ▲ ● ■ ▲ ●。一步之后，哪一行正确？",
+      [
+        "▲ ● ■ ▲ ●|▲ ● ■ ▲ ●",
+        "● ▲ ■ ● ▲|● ▲ ■ ● ▲",
+        "● ● ■ ▲ ▲|● ● ■ ▲ ▲",
+        "▲ ▲ ■ ● ●|▲ ▲ ■ ● ●"
+      ],
+      1
+    ],
+    [
+      "Clock A is 4 minutes fast. Clock B is 6 minutes slow. When the vault bell rang, A showed 7:44 and B showed 7:34. What was the true bell time?",
+      "时钟 A 快 4 分钟，时钟 B 慢 6 分钟。金库铃响时，A 显示 7:44，B 显示 7:34。真实的铃声时间是多少？",
+      [
+        "7:36|7:36",
+        "7:40|7:40",
+        "7:44|7:44",
+        "7:46|7:46"
+      ],
+      1
+    ],
+    [
+      "A vault bell rings at one exact real time. Clock F is 4 minutes fast and clock S is 3 minutes slow. At the instant the bell rings, F shows 7:10 and S shows 7:03. What is the real time of the bell?",
+      "金库铃在某个准确的真实时刻响起。快钟 F 比真实时间快 4 分钟，慢钟 S 比真实时间慢 3 分钟。铃响那一刻，F 显示 7:10，S 显示 7:03。铃的真实时间是多少？",
+      [
+        "7:05|7:05",
+        "7:07|7:07",
+        "7:06|7:06",
+        "7:08|7:08"
+      ],
+      2
+    ],
+    [
+      "Three integers satisfy a+b=17, b+c=19, and a+c=20. What is b?",
+      "三个整数满足 a+b=17，b+c=19，a+c=20。b 等于多少？",
+      [
+        "7|7",
+        "8|8",
+        "9|9",
+        "10|10"
+      ],
+      1
+    ],
+    [
+      "An integer from 50 to 90 inclusive leaves remainder 1 when divided by 6 and remainder 4 when divided by 5. What is it?",
+      "一个50到90之间的整数（含两端）除以6余1，除以5余4。这个数是多少？",
+      [
+        "61|61",
+        "69|69",
+        "79|79",
+        "88|88"
+      ],
+      2
+    ],
+    [
+      "A token is transformed by reversing its letters, then shifting each letter forward by 1. Which quoted token becomes DPEF?",
+      "一个英文 token 先把字母倒序，再把每个字母向后移 1 位。哪个带引号的 token 会变成 DPEF？",
+      [
+        "CODE|CODE",
+        "FLED|FLED",
+        "EDOC|EDOC",
+        "DONE|DONE"
+      ],
+      2
+    ],
+    [
+      "A 200 mL salt solution has concentration 15 g per 100 mL. Assume perfect mixing. Remove 50 mL, then replace it with 50 mL pure water. What is the final concentration?",
+      "一种 200 mL 的盐溶液浓度是每 100 mL 含盐 15 g。假设完全混匀。先倒出 50 mL，再补入 50 mL 纯水。最终浓度是多少？",
+      [
+        "11.25 g per 100 mL|11.25 g/100 mL",
+        "12.5 g per 100 mL|12.5 g/100 mL",
+        "13.5 g per 100 mL|13.5 g/100 mL",
+        "15 g per 100 mL|15 g/100 mL"
+      ],
+      0
+    ],
+    [
+      "Move one digit card so the tens and ones digits swap. Which starting number must you have if the new number minus 18 equals 27?",
+      "移动一张数字卡，使十位和个位对调。若对调后的新数减去18等于27，起始数字应是多少？",
+      [
+        "54|54",
+        "45|45",
+        "36|36",
+        "63|63"
+      ],
+      0
+    ],
+    [
+      "Two identical fish sat 1 hour in different water. Assume only osmosis matters and the fish cells behave like typical animal cells. One fish was in freshwater, the other in saltwater. After 1 hour, which outcome must be true?",
+      "两条相同的鱼分别在不同的水里放了 1 小时。假设只考虑渗透作用，而且鱼细胞像典型动物细胞那样工作。一条在淡水里，另一条在海水里。1 小时后，哪一种结果一定成立？",
+      [
+        "A freshwater fish gained water; the saltwater fish gained water too.|淡水鱼吸进了水；海水鱼也同样吸进了水。",
+        "The freshwater fish gained water; the saltwater fish lost water.|淡水鱼吸进了水；海水鱼失去了水。",
+        "The freshwater fish lost water; the saltwater fish gained water.|淡水鱼失去了水；海水鱼吸进了水。",
+        "Both fish stayed the same mass because osmosis stops in fish.|两条鱼质量都不变，因为鱼体内的渗透不会发生。"
+      ],
+      1
+    ],
+    [
+      "Count the overlapping adjacent pairs of ● in this printed sequence: ●●●○●●○○●●●●. A matching pair is two neighboring ● symbols. How many matching pairs are there?",
+      "数一数这个打印序列中的 ● 的重叠相邻对：●●●○●●○○●●●●。匹配对指两个相邻且都是 ● 的符号。共有多少对？",
+      [
+        "5|5",
+        "6|6",
+        "7|7",
+        "8|8"
+      ],
+      1
+    ],
+    [
+      "Cup A has 120 mL of a 25% coffee mix. Cup B has 80 mL of a 50% coffee mix. Pour 20 mL from A into B, stir B fully, then pour 20 mL from B back into A. How many mL of coffee are in cup A at the end?",
+      "A 杯有 120 mL、咖啡浓度 25% 的混合液。B 杯有 80 mL、咖啡浓度 50% 的混合液。先从 A 倒 20 mL 到 B，充分搅拌 B，再从 B 倒回 20 mL 到 A。最后 A 杯里有多少 mL 咖啡？",
+      [
+        "30 mL|30 mL",
+        "34 mL|34 mL",
+        "36 mL|36 mL",
+        "40 mL|40 mL"
+      ],
+      1
+    ],
+    [
+      "Rule: rotate each filled triangle 90 degrees clockwise, then switch filled to outline. Top row is ▲ ▶ ▼ ◀. What is the matching bottom row?",
+      "规则：把每个实心三角形顺时针旋转 90 度，再把实心改为空心。上排是 ▲ ▶ ▼ ◀。哪一行与它对应？",
+      [
+        "▷ ▽ ◁ △|▷ ▽ ◁ △",
+        "△ ◁ ▽ ▷|△ ◁ ▽ ▷",
+        "▶ ▼ ◀ ▲|▶ ▼ ◀ ▲",
+        "▽ ▷ △ ◁|▽ ▷ △ ◁"
+      ],
+      0
+    ],
+    [
+      "A cart goes 4 km east, 1 km south, 7 km east, 3 km north, then 2 km west. Where is it from the start?",
+      "一辆车先向东 4 千米，再向南 1 千米，再向东 7 千米，再向北 3 千米，最后向西 2 千米。它现在在起点的什么位置？",
+      [
+        "9 km east and 2 km north|9 千米向东，2 千米向北",
+        "9 km north and 2 km east|9 千米向北，2 千米向东",
+        "7 km east and 2 km north|7 千米向东，2 千米向北",
+        "9 km east and 2 km south|9 千米向东，2 千米向南"
+      ],
+      0
+    ],
+    [
+      "Rule: keep only vowels A E I O U, then read them backward. Which quoted token becomes AO?",
+      "规则：只保留元音 A E I O U，然后倒着读。哪个带引号的词会变成 AO？",
+      [
+        "RAIL|RAIL",
+        "ECHO|ECHO",
+        "TOAD|TOAD",
+        "MOUSE|MOUSE"
+      ],
+      2
+    ],
+    [
+      "Rule: take the quoted token 'ORBIT', move its last letter to the front, then change each vowel to the next vowel in the cycle A E I O U. What do you get?",
+      "规则：先处理引号中的 token 'ORBIT'，把最后一个字母移到最前面，再把每个元音改成元音循环 A E I O U 中的下一个。结果是什么？",
+      [
+        "TURBO|TURBO",
+        "TORBU|TORBU",
+        "TUBRO|TUBRO",
+        "TRUBO|TRUBO"
+      ],
+      0
+    ],
+    [
+      "Two equal-volume fish are dropped into identical tanks of still fresh water. Neither fish swims. Fish A rises, and Fish B sinks. Assume each fish is rigid and only weight and buoyancy matter. Which statement must be true?",
+      "两条等体积的鱼被放入两个相同的静止淡水缸里。两条鱼都不游泳。鱼A上浮，鱼B下沉。设每条鱼都是刚体，且只受重力和浮力作用。下列哪项一定正确？",
+      [
+        "Fish A has average density less than water, and Fish B has average density greater than water.|鱼A的平均密度小于水，鱼B的平均密度大于水。",
+        "Fish A and Fish B must have the same density.|鱼A和鱼B的密度一定相同。",
+        "Fish A is heavier than Fish B.|鱼A一定比鱼B重。",
+        "Fish B must be larger in volume than Fish A.|鱼B的体积一定比鱼A大。"
+      ],
+      0
+    ],
+    [
+      "Using this rule: count every overlapping adjacent pair of identical dots. For the sequence ●●○●●●○●●, how many matching adjacent pairs are there?",
+      "按这个规则：数所有重叠的相邻相同圆点对。对于序列 ●●○●●●○●●，有多少个匹配的相邻对？",
+      [
+        "3|3",
+        "5|5",
+        "6|6",
+        "4|4"
+      ],
+      3
+    ],
+    [
+      "Rule: count every overlapping adjacent pair of identical filled dots. In the printed row ●●●○●●, how many matching pairs are there?",
+      "规则：数所有重叠的、相邻且相同的实心点配对。对印刷排列 ●●●○●●，共有多少个匹配配对？",
+      [
+        "2|2",
+        "3|3",
+        "4|4",
+        "5|5"
+      ],
+      1
     ]
   ],
   "routing_policy": "content-category-v1",
