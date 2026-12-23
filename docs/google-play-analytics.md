@@ -216,3 +216,5 @@ Official references checked on 19 December 2026:
 [Cloud Storage authentication](https://cloud.google.com/storage/docs/authentication),
 [Supabase Edge authentication](https://supabase.com/docs/guides/functions/auth),
 [Supabase changelog](https://supabase.com/changelog.md).
+
+For the verified decompressive-transcoding case only (gzip metadata and matching stored-length/encoding headers, CSV BOM, response encoding absent, and failed stored-byte validation), try the official Cloud Storage XML endpoint with the exact same fixed object and generation. Both requests ask for gzip and no-transform. The second response must still match the original stored length, CRC32C and gzip signature before bounded decompression/CSV parsing. Never accept a decoded proxy response as though its stored checksum matched; if the alternative is also transformed, fail closed. No bucket mutations or permissions are needed.
