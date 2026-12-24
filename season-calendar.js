@@ -8,5 +8,32 @@
   return null;
  }
  if(typeof module!=='undefined'&&module.exports)module.exports=eventFor;
- else root.VQSeasonFor=eventFor;
+ else {
+  root.VQSeasonFor=eventFor;
+  // The lobby has its own clock for the playable event. Other screens
+  // only switch artwork, leaving focus, forms and active rounds untouched.
+  const doc=root.document, data=doc?.documentElement?.dataset;
+  if(!data)return;
+  let timer;
+  function stop(){root.clearTimeout(timer);}
+  function refresh(){
+   stop();
+   if(root.VQHoliday||doc.hidden)return;
+   const now=new Date(), kind=eventFor(now);
+   if(kind)data.vqSeason=kind;
+   else delete data.vqSeason;
+   const next=new Date(now.getTime());
+   next.setHours(24,0,0,50);
+   timer=root.setTimeout(refresh,Math.max(100,next-now));
+  }
+  function start(){
+   if(root.VQHoliday)return;
+   doc.addEventListener('visibilitychange',refresh);
+   root.addEventListener('pageshow',refresh);
+   root.addEventListener('pagehide',stop);
+   refresh();
+  }
+  if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',start,{once:true});
+  else start();
+ }
 })(typeof window==='undefined'?globalThis:window);
