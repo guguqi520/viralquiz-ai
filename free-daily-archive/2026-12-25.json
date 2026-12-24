@@ -1,5 +1,5 @@
 {
-  "accepted_count": 25,
+  "accepted_count": 50,
   "audience": "free",
   "date": "2026-12-25",
   "review_policy": "ai_independent_review_v1",
@@ -27,6 +27,27 @@
       ]
     },
     {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "The strip has three runs of identical dots: 3, 2, and 4. Each run of length n contains n-1 overlapping adjacent pairs, so the total is 2 + 1 + 3 = 6. The other choices come from counting only some pairs, but every overlap inside each run must be included.",
+        "这一串分成三段连续相同的点，长度分别是 3、2、4。每一段长度为 n 时，重叠相邻对有 n-1 个，所以总数是 2+1+3=6。其他选项都是少数了某些重叠对，但每一段里的重叠都要算上。"
+      ],
+      "id": "fq-auto-2126c45f5c4df8afecfb6ad99345b22b",
+      "public_category": "ai",
+      "question": [
+        "A printed strip shows ••• •• ••••. Count every overlapping adjacent pair of identical dots inside each group. How many pairs are there?",
+        "一条印刷的点串写成 ••• •• ••••。把每一组里重叠的相邻同点对都算进去。共有多少对？",
+        [
+          "5|5",
+          "6|6",
+          "7|7",
+          "8|8"
+        ],
+        1
+      ]
+    },
+    {
       "category": "patterns",
       "difficulty": "medium",
       "explanation": [
@@ -45,6 +66,27 @@
           "▲|▲"
         ],
         2
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "Reverse the row first: ↑ → ↓ becomes ↓ → ↑. Then rotate every arrow 90° clockwise: ↓ → ←, → → ↓, ↑ → →, so the next row is ← ↓ →. The other choices fail because they either skip the reversal or rotate the arrows the wrong way.",
+        "先把这一行倒过来：↑ → ↓ 变成 ↓ → ↑。再把每个箭头顺时针转 90°：↓ 变 ←，→ 变 ↓，↑ 变 →，所以下一行是 ← ↓ →。其余选项要么漏掉倒序，要么把方向转错了。"
+      ],
+      "id": "fq-auto-3b327cb72cae646b6cbbcc4f3311517d",
+      "public_category": "visual",
+      "question": [
+        "Rule: each row is the row above after every arrow turns 90° clockwise and the order is reversed. Start: ↑ → ↓. What is the next row?",
+        "规则：每一行都由上一行得到，先把每个箭头顺时针转 90°，再把顺序倒过来。起始行是 ↑ → ↓。下一行是什么？",
+        [
+          "→ ↓ ←|→ ↓ ←",
+          "← ↓ →|← ↓ →",
+          "↓ ← →|↓ ← →",
+          "→ ← ↓|→ ← ↓"
+        ],
+        1
       ]
     },
     {
@@ -111,6 +153,69 @@
       ]
     },
     {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "Because the blocks have equal volume and are in still water, floating means average density below water and sinking means density above water. So only A below water and B above water fits the facts. The other choices reverse the buoyancy sign or claim equal density, which would not make A rise and B sink.",
+        "因为两块物体体积相同，又在静止水中，所以会上浮就表示密度小于水，会下沉就表示密度大于水。只有 A 小于水、B 大于水同时满足题意。其余选项要么把浮沉关系说反了，要么说成密度相等，都不符合。"
+      ],
+      "id": "fq-auto-4f096d028bfd7780561b8197ed5b83f6",
+      "public_category": "trivia",
+      "question": [
+        "Two identical sealed blocks have equal volume and are in still fresh water at the same temperature. A rises without swimming; B sinks without swimming. Ignoring currents and shape effects, which must be true?",
+        "两个相同的密封块体积相等，处在同温静止淡水中。A 不借助游动也会上浮，B 不借助游动也会下沉。忽略水流和形状影响，下列哪项一定正确？",
+        [
+          "A has density below water and B has density above water.|A 的密度小于水，B 的密度大于水。",
+          "A has density above water and B has density below water.|A 的密度大于水，B 的密度小于水。",
+          "Both blocks have the same density as water.|两块物体的密度都和水相同。",
+          "There is not enough information to decide.|信息不足，无法判断。"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "Let the box digit be x. Then 7x - 24 = 49, so 7x = 73 is impossible. But reading the number as 7x means seventy-something, so test the choices: only 73 - 24 = 49 works, so x = 3. The trap is to forget that the box is the ones digit, not a separate whole number.",
+        "设盒子里的数字为 x。题目是 7x - 24 = 49。逐个检验选项，只有 73 - 24 = 49 成立，所以 x = 3。容易出错的地方是把 7x 看成别的数，而不是七十几里的个位数字。"
+      ],
+      "id": "fq-auto-4ffb5e709c9f568773f352be42b023ce",
+      "public_category": "ai",
+      "question": [
+        "Move one digit card into the box. Keep the minus sign fixed. Which digit makes 7□ - 24 = 49 true?",
+        "把一个数字卡片放进方框里，减号位置不变。哪个数字能使 7□ - 24 = 49 成立？",
+        [
+          "1|1",
+          "2|2",
+          "3|3",
+          "5|5"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "Because the liquid is well mixed, each 50 mL removal takes away the same fraction of dissolved sugar as the whole cup. Each round leaves 150/200 = 3/4 of the sugar behind. Starting from 20 g, after two rounds the remaining amount is 20 × (3/4)^2 = 11.25 g. The other choices ignore the repeated dilution factor.",
+        "因为液体始终均匀混合，所以每次倒出 50 mL 都会带走相同比例的溶质。每轮都会剩下 150/200 = 3/4 的糖。初始有 20 g，经过两轮后剩余 20 × (3/4)^2 = 11.25 g。其余选项都忽略了连续稀释的乘法效果。"
+      ],
+      "id": "fq-auto-52c2a0410281d2dcc9060f6e2ee46d3c",
+      "public_category": "trivia",
+      "question": [
+        "A cup has 200 mL of coffee solution with 20 g of sugar dissolved in it. Assume perfect mixing, exact volume replacement, and no reaction or evaporation. If 50 mL is poured out and replaced with plain water twice, how much sugar remains?",
+        "一杯咖啡溶液共有 200 mL，里面溶解了 20 g 糖。假设完全混匀、体积严格等量替换，并且没有反应或蒸发。若每次倒出 50 mL 后都补回等量清水，并重复两次，最后还剩多少糖？",
+        [
+          "10 g|10 克",
+          "11.25 g|11.25 克",
+          "12.5 g|12.5 克",
+          "15 g|15 克"
+        ],
+        1
+      ]
+    },
+    {
       "category": "math",
       "difficulty": "medium",
       "explanation": [
@@ -129,6 +234,27 @@
           "8|八"
         ],
         2
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "Both fish are rigid and have the same volume, so the deciding factor is average density. In fresh water, an object rises if its average density is less than water and sinks if it is greater. Since Fish A rises, A must be less dense than water. Since Fish B sinks, B must be more dense than water. Therefore the only statement that must be true is that Fish B is denser than Fish A.",
+        "两条鱼都是刚体，而且体积相同，所以关键只看平均密度。在淡水中，物体若平均密度小于水就会上浮，若大于水就会下沉。鱼 A 上浮，说明 A 的密度小于水；鱼 B 下沉，说明 B 的密度大于水。因此一定成立的是：鱼 B 的密度大于鱼 A。"
+      ],
+      "id": "fq-auto-554af0d01e0d86e8320576e7731eb779",
+      "public_category": "trivia",
+      "question": [
+        "Two rigid fish have the same volume and are placed in identical tanks of fresh water. Neither fish swims. Fish A rises, and Fish B sinks. Which statement must be true?",
+        "两条刚体鱼体积相同，被放进两个相同的淡水缸里。两条鱼都不游动。鱼 A 上浮，鱼 B 下沉。下列哪项一定正确？",
+        [
+          "Fish B has a greater average density than Fish A.|鱼 B 的平均密度大于鱼 A。",
+          "Fish A and Fish B must have the same density.|鱼 A 和鱼 B 的密度一定相同。",
+          "Fish A is heavier than Fish B.|鱼 A 一定比鱼 B 重。",
+          "Fish B must displace less water than Fish A.|鱼 B 一定排开比鱼 A 更少的水。"
+        ],
+        0
       ]
     },
     {
@@ -196,6 +322,27 @@
     },
     {
       "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "Apply the rule to CAMP: each letter moves one step forward, giving DBNQ. Reversing that result gives QNBD, so only that option fits. The other choices keep the letters in the wrong order or use the wrong shifted letters.",
+        "把规则用在 CAMP 上：每个字母都在字母表中前移一位，得到 DBNQ。再把结果倒过来，就是 QNBD，所以只有这个选项符合。其他选项要么顺序错了，要么字母移位错了。"
+      ],
+      "id": "fq-auto-631c3660c77ece37f040d90728862f2c",
+      "public_category": "featured",
+      "question": [
+        "Rule: move every letter of the quoted English token one step forward in the alphabet, then reverse the whole result. What does 'CAMP' become?",
+        "规则：把引号中的英文 token 的每个字母在字母表中前移一位，然后把整个结果倒过来。'CAMP' 会变成什么？",
+        [
+          "PNBD|PNBD",
+          "QNBD|QNBD",
+          "QNDB|QNDB",
+          "DNBQ|DNBQ"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "words",
       "difficulty": "medium",
       "explanation": [
         "Apply the rule exactly as written: remove the middle letter of the 5-letter token, then reverse the remaining four letters. ROUTE loses U and becomes ROTE; reversed, that is ETOR. The distractors come from either reversing first or deleting a different letter, which breaks the stated order of operations.",
@@ -213,6 +360,27 @@
           "RTOE|RTOE"
         ],
         0
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Rule: swap the first and last letters, then delete every vowel. PANEL becomes LANEP, and removing vowels leaves LNP. The other options give different consonant patterns, so only option 1 works. The same English token rule is stated in Chinese, so the answer is identical there too.",
+        "规则是先交换首字母和尾字母，再删去所有元音。PANEL 变成 LANEP，去掉元音后得到 LNP。其他选项得到的辅音结构都不同，所以只有选项 1 正确。中文题面写的也是同一条英文规则，因此答案相同。"
+      ],
+      "id": "fq-auto-6e421c3a3afa0c26d62f00c1c08403fd",
+      "public_category": "featured",
+      "question": [
+        "Rule: for each quoted English token, swap the first and last letters, then delete every vowel. Which option becomes LNP?",
+        "规则：对每个英文引号词，先交换首字母和尾字母，再删除所有元音字母。哪个选项会变成 LNP？",
+        [
+          "MIRAE|MIRAE",
+          "PANEL|PANEL",
+          "BRINE|BRINE",
+          "GLASS|GLASS"
+        ],
+        1
       ]
     },
     {
@@ -261,6 +429,27 @@
       "category": "patterns",
       "difficulty": "easy",
       "explanation": [
+        "Rotate each arrow 90 degrees clockwise: ↑ becomes →, ↗ becomes ↘, and ← becomes ↑. So the row becomes → ↘ ↑, which matches only option 1. The other rows each miss at least one rotated symbol or keep an arrow in the wrong direction.",
+        "将每个箭头顺时针旋转 90 度：↑ 变成 →，↗ 变成 ↘，← 变成 ↑。所以整行应是 → ↘ ↑，只对应选项 1。其余三项至少有一个箭头方向不对。"
+      ],
+      "id": "fq-auto-76f96eba2f5ce96d8f297ba62b0073b8",
+      "public_category": "visual",
+      "question": [
+        "Rule: rotate every arrow 90° clockwise. For the row ↑ ↗ ←, which option is the result?",
+        "规则：把每个箭头都顺时针旋转 90 度。对这一行 ↑ ↗ ←，哪个选项是结果？",
+        [
+          "→ ↘ ↑|→ ↘ ↑",
+          "→ ↗ ↑|→ ↗ ↑",
+          "↓ ↘ ←|↓ ↘ ←",
+          "→ ↓ ↑|→ ↓ ↑"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
         "Rule: ▲ becomes ●, ● becomes ■, and ■ becomes ▲. Row A is ▲ ● ■ ●. So the new row must be ● ■ ▲ ■. Printed Row B is ● ▲ ▲ ■, and only the second symbol breaks the rule, because ● should become ■ there.",
         "规则是：▲ 变成 ●，● 变成 ■，■ 变成 ▲。A 行是 ▲ ● ■ ●，所以新行应是 ● ■ ▲ ■。印出的 B 行是 ● ▲ ▲ ■，只有第 2 个符号错了，因为那里 ● 应该变成 ■。"
       ],
@@ -274,6 +463,90 @@
           "position 2|第 2 位",
           "position 3|第 3 位",
           "position 4|第 4 位"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Use the rule exactly as stated in both editions: delete the middle letter of the 5-letter token, then reverse the remaining four letters. The correct option must turn into PLAN. For NAXLP, removing X leaves NALP, and reversing gives PLAN. The other choices produce different results, so NAXLP is uniquely correct.",
+        "按题目规则处理这个 5 个字母词元：先删去中间字母，再把剩下四个字母倒序。要得到 PLAN，原词必须是 NAXLP。删去 X 后是 NALP，再倒序就是 PLAN。其他选项都会变成别的结果，所以只有 NAXLP 正确。"
+      ],
+      "id": "fq-auto-81e5423b67a178666f5dcb5e4de9d665",
+      "public_category": "featured",
+      "question": [
+        "For any 5-letter English token, delete the middle letter, then reverse the remaining letters. Which option becomes PLAN?",
+        "对任意 5 个字母的英语词元，先删去中间字母，再把剩下的字母倒序。哪个选项会变成 PLAN？",
+        [
+          "NALXP|NALXP",
+          "NAXPL|NAXPL",
+          "NAXLP|NAXLP",
+          "NPAXL|NPAXL"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let n be the number. The clues say n leaves remainder 1 when divided by 4, remainder 2 when divided by 5, and is divisible by 3. Checking numbers that are 1 mod 4 gives 21, 33, 45, 57 in the range 20 to 60. Only 57 also gives remainder 2 by 5 and remainder 0 by 3, so it is the only fit. The other choices fail at least one condition.",
+        "设这个数为 n。它除以 4 余 1，除以 5 余 2，并且能被 3 整除。在 20 到 60 之间，符合除以 4 余 1 的数有 21、33、45、57。只有 57 同时满足除以 5 余 2 且能被 3 整除，所以答案唯一。其余选项至少违背一条条件。"
+      ],
+      "id": "fq-auto-822ee23f327749db5dd5e62d1fea1d87",
+      "public_category": "ai",
+      "question": [
+        "I am an integer from 20 to 60. I leave remainder 1 when divided by 4, remainder 2 when divided by 5, and remainder 0 when divided by 3. Which number am I?",
+        "我是 20 到 60 之间的整数。我除以 4 余 1，除以 5 余 2，除以 3 余 0。我是哪一个数？",
+        [
+          "21|21",
+          "33|33",
+          "45|45",
+          "57|57"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "The rule is: replace each symbol by the next one in the cycle ●→▲→■→●, then reverse the whole row. Starting from ●▲■, the first step gives ▲■●, and reversing that gives ●■▲. So the only matching option is ●■▲.",
+        "规则是先按循环 ●→▲→■→● 逐个替换，再把整排倒过来。输入 ●▲■，先得 ▲■●，再倒序得到 ●■▲。四个选项里只有 ●■▲ 符合。"
+      ],
+      "id": "fq-auto-8c67f972943d5198baa9a1e697ed0ad7",
+      "public_category": "visual",
+      "question": [
+        "Apply this rule to ●▲■: replace each ● with ▲, each ▲ with ■, and each ■ with ●, then reverse the whole row. Which output matches?",
+        "按这个规则处理 ●▲■：把每个 ● 换成 ▲，每个 ▲ 换成 ■，每个 ■ 换成 ●，然后把整排倒过来。哪一个结果正确？",
+        [
+          "▲■●|▲■●",
+          "■▲●|■▲●",
+          "●■▲|●■▲",
+          "■●▲|■●▲"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "The fixed minus sign stays in place, so we only test which digit makes 7□ - 29 equal 45. Since 74 - 29 = 45, the missing digit is 4. The other digits give 71 - 29 = 42, 76 - 29 = 47, and 79 - 29 = 50, so only 4 works.",
+        "减号位置固定，只需试 7□ - 29 是否等于 45。因为 74 - 29 = 45，所以空格里的数字是 4。其余数字分别得到 71 - 29 = 42、76 - 29 = 47、79 - 29 = 50，只有 4 符合。"
+      ],
+      "id": "fq-auto-9258b15c917ab59030908ff9619c13f4",
+      "public_category": "ai",
+      "question": [
+        "Move one digit card into the blank to make 7□ - 29 = 45. The minus sign stays fixed. Which card goes in the blank?",
+        "把一个数字卡片放进空格里，使 7□ - 29 = 45。减号位置保持不变。空格里该放哪张卡片？",
+        [
+          "1|1",
+          "4|4",
+          "6|6",
+          "9|9"
         ],
         1
       ]
@@ -342,6 +615,27 @@
       ]
     },
     {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "A vertical mirror flips left and right, so the order reverses and the arrow changes from right to left. The sign → ○ ▲ becomes ▲ ○ ←. The other choices keep the order wrong or fail to flip the arrow.",
+        "竖直镜像会把左右对调，所以顺序要反过来，箭头也要从向右变成向左。原图 → ○ ▲ 变成 ▲ ○ ←。其他选项要么顺序不对，要么箭头方向没翻转。"
+      ],
+      "id": "fq-auto-a5a3faf787edd53bc41c62408840403a",
+      "public_category": "visual",
+      "question": [
+        "Mirror the sign across a vertical line: → ○ ▲ . Which option is the reflected sign, read left to right?",
+        "把符号 → ○ ▲ 按竖直线镜像。按从左到右读，哪个选项是镜像后的结果？",
+        [
+          "▲ ○ ←|▲ ○ ←",
+          "← ○ ▲|← ○ ▲",
+          "▲ ← ○|▲ ← ○",
+          "○ ▲ ←|○ ▲ ←"
+        ],
+        0
+      ]
+    },
+    {
       "category": "words",
       "difficulty": "easy",
       "explanation": [
@@ -360,6 +654,132 @@
           "FUBO|FUBO"
         ],
         1
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "The rule is to replace each arrow with its opposite: up becomes down, down becomes up, left becomes right, and right becomes left. So → ↑ ← becomes ← ↓ →. Only the third option matches that exact transformed row.",
+        "规则是把每支箭头都换成相反方向：上变下、下变上、左变右、右变左。所以 → ↑ ← 会变成 ← ↓ →。只有第三个选项与这个结果完全一致。"
+      ],
+      "id": "fq-auto-a957cbb8bbed3159642f65583d6766dd",
+      "public_category": "visual",
+      "question": [
+        "Start with this visible row: → ↑ ←. Rule: replace each arrow with the opposite direction. Which option is the result?",
+        "从这行可见符号开始：→ ↑ ←。规则：把每支箭头都换成相反方向。哪个选项是结果？",
+        [
+          "→ ↓ ←|→ ↓ ←",
+          "← ↑ →|← ↑ →",
+          "← ↓ →|← ↓ →",
+          "→ ↑ ←|→ ↑ ←"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Apply the rule literally to each option: move the last letter to the front, then shift every letter forward by 1. NKCB becomes BNKC, and then COLD. The other choices do not produce COLD under the same two-step transformation.",
+        "按规则逐步检查每个选项：先把最后一个字母移到最前，再把每个字母在字母表中前移1位。NKCB 先变成 BNKC，再变成 COLD。其他选项按同样两步都不会得到 COLD。"
+      ],
+      "id": "fq-auto-af2ac17ec3abf70f335ac207d952ed82",
+      "public_category": "featured",
+      "question": [
+        "Rule: move the last letter of the token to the front, then shift every letter forward by 1 in the alphabet. Which option becomes COLD?",
+        "规则：先把词元的最后一个字母移到最前面，再把每个字母在字母表中前移1位。哪个选项会变成 COLD？",
+        [
+          "NKCB|NKCB",
+          "NKBC|NKBC",
+          "KNCB|KNCB",
+          "NKCC|NKCC"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "Shift each letter of PEN one step forward: P becomes Q, E becomes F, and N becomes O. Then swap the first and last letters of QFO, giving OFQ. The other choices break the stated order or the letter shift rule.",
+        "把 PEN 的每个字母都向后移一位：P 变 Q，E 变 F，N 变 O。再交换 QFO 的首尾字母，得到 OFQ。其余选项都违背了题目给出的顺序或移位规则。"
+      ],
+      "id": "fq-auto-b52dc130b044cb7f1f0423835984f860",
+      "public_category": "featured",
+      "question": [
+        "Rule: move every letter in \"PEN\" one step forward in the alphabet, then swap the first and last letters. Which option is the result?",
+        "规则：把“PEN”的每个字母在字母表中向后移 1 位，再交换首尾字母。下面哪个选项是结果？",
+        [
+          "QFO|QFO",
+          "OFQ|OFQ",
+          "OQF|OQF",
+          "FQO|FQO"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "We are told the fish are identical and only the water density changes. A fish is more buoyant in denser water because it displaces the same volume with more supporting force. Salt water at 1.03 g/mL is denser than fresh water at 1.00 g/mL, so the fish feels more buoyant in tank B. That makes B the unique answer.",
+        "题目说明鱼相同，只改变水的密度。鱼在更密的水中会更容易获得浮力，因为同样体积的水能提供更大的支撑力。1.03 g/mL 的盐水比 1.00 g/mL 的淡水更密，所以鱼在 B 缸里更有浮力，因此 B 是唯一答案。"
+      ],
+      "id": "fq-auto-b77e431fed26ebb8e66279ed7fbf3fe9",
+      "public_category": "trivia",
+      "question": [
+        "Two identical fish are placed in two tanks at the same temperature and pressure. Tank A is fresh water at 1.00 g/mL. Tank B is salt water at 1.03 g/mL. Assuming the fish do not change mass, in which tank is each fish more buoyant?",
+        "两条相同的鱼被放入两个温度和压强相同的水缸中。A 缸是密度 1.00 g/mL 的淡水，B 缸是密度 1.03 g/mL 的盐水。假设鱼的质量不变，在哪个水缸里鱼更有浮力？",
+        [
+          "Tank A|A 缸",
+          "Tank B|B 缸",
+          "Both tanks equally|两个缸一样",
+          "Neither tank|两个都不是"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "For a fully submerged rigid block in still water, buoyant force depends on the displaced volume, the fluid density, and gravity. Since the two steel blocks are identical and the water is assumed uniform and incompressible, they displace the same volume. Depth changes the water pressure on each block, but not the net buoyant force, so both blocks have the same buoyant force and therefore the same apparent weight.",
+        "对完全浸没且静止的刚性钢块来说，浮力只由排开水的体积、液体密度和重力决定。题目假设两块钢块相同，水的性质也一致，所以它们排开的体积相同。深浅只会改变表面的压强，不会改变总浮力，因此两块的浮力相同，视重也相同。"
+      ],
+      "id": "fq-auto-b94722803891b19f5bd88b9b3a97b318",
+      "public_category": "trivia",
+      "question": [
+        "Two identical steel blocks are fully submerged in still water, one deeper than the other. Assume the water is uniform and incompressible, and ignore container walls. Which statement is true?",
+        "两个相同的钢块完全浸没在静止的水中，一个比另一个更深。假设水均匀且不可压缩，并忽略容器壁的影响。哪一项正确？",
+        [
+          "Both blocks have the same buoyant force.|两块钢块受到的浮力相同。",
+          "The deeper block has a larger buoyant force.|更深的钢块浮力更大。",
+          "The shallower block is heavier in air.|更浅的钢块在空气中更重。",
+          "The deeper block has less pressure on its top face.|更深的钢块上表面压强更小。"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "Reverse the row first: ● ■ ● ▲. Then advance each symbol one step in the cycle ▲ to ●, ● to ■, and ■ to ▲. That gives ■ ▲ ■ ●. The other options fail because they either skip the reverse step or use the wrong symbol advance.",
+        "先把整行倒过来：● ■ ● ▲。再按循环 ▲到●、●到■、■到▲ 逐个前进一格，就得到 ■ ▲ ■ ●。其他选项不是漏了倒序，就是符号前进错了。"
+      ],
+      "id": "fq-auto-bd11452507ba3fefce428d5e339e66bb",
+      "public_category": "visual",
+      "question": [
+        "Apply this rule to the row ▲ ● ■ ●: reverse the whole row, then advance every symbol one step in the cycle ▲→●→■→▲. What is the result?",
+        "把规则用在这一行 ▲ ● ■ ● 上：先把整行倒过来，再让每个符号按循环 ▲→●→■→▲ 前进一步。结果是什么？",
+        [
+          "▲ ■ ▲ ●|▲ ■ ▲ ●",
+          "● ▲ ● ■|● ▲ ● ■",
+          "■ ▲ ■ ●|■ ▲ ■ ●",
+          "● ■ ▲ ●|● ■ ▲ ●"
+        ],
+        2
       ]
     },
     {
@@ -384,6 +804,27 @@
       ]
     },
     {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Read the English token rule literally: reverse the token first, then move each letter one step forward in the alphabet with Z wrapping to A. To end at BAD, the reversed source must be AZC, so the original token is CZA. The other options do not reverse-and-shift to BAD.",
+        "按题目中的英文规则，先把 token 倒过来，再把每个字母在字母表中前移一位，Z 回到 A。要得到 BAD，倒序后的字符串必须是 AZC，所以原 token 是 CZA。其他选项按同样规则都不会变成 BAD。"
+      ],
+      "id": "fq-auto-bf0acce0ce00342d60e61ece9cec20fc",
+      "public_category": "featured",
+      "question": [
+        "A token is transformed by reversing it, then moving each letter one step forward in the alphabet with Z wrapping to A. Which quoted token becomes BAD?",
+        "一个 token 先倒过来，再把每个字母在字母表中前移一位，Z 会回到 A。哪个带引号的 token 会变成 BAD？",
+        [
+          "ABC|ABC",
+          "BZA|BZA",
+          "CZA|CZA",
+          "DYA|DYA"
+        ],
+        2
+      ]
+    },
+    {
       "category": "patterns",
       "difficulty": "medium",
       "explanation": [
@@ -402,6 +843,48 @@
           "position 4|第 4 个位置"
         ],
         2
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "Each fish keeps the same mass, so density changes only because the gas bladder volume shrinks. At the surface, A has total volume 100 mL and density 95/100 = 0.95 g/mL, while B has 95 mL and density 102/95, which is already higher. After the pressure doubles, the gas volumes halve, so A becomes 95 mL total and B becomes 92.5 mL total. B still has the greater density, so the only correct statement is that B is denser both before and after compression.",
+        "两条鱼的质量都不变，所以密度只会因为气囊体积变化而改变。表面时，A 的总体积是 100 mL，密度是 95/100 = 0.95 g/mL；B 的总体积是 95 mL，密度是 102/95，更大。压力加倍后，气体体积减半，A 变成 95 mL，B 变成 92.5 mL。B 仍然更密，所以只有“B 前后都更密”正确。"
+      ],
+      "id": "fq-auto-c4ec1f0416aa76a5440389bd6a22cb8b",
+      "public_category": "trivia",
+      "question": [
+        "Assume water density is 1 g/mL, each fish has 90 mL of tissue, only the gas bladder compresses, and mass does not change. At the surface, A has 10 mL gas and 95 g mass; B has 5 mL gas and 102 g mass. When pressure doubles, gas volume halves. Which statement is correct?",
+        "假设水的密度是 1 g/mL，每条鱼都有 90 mL 组织，只有气囊会压缩，质量不变。表面时，A 有 10 mL 气体和 95 g 质量；B 有 5 mL 气体和 102 g 质量。压力加倍时，气体体积减半。哪项说法正确？",
+        [
+          "A is denser both before and after compression.|A 在压缩前后都更密。",
+          "A is denser before compression, and A is still denser after compression.|A 压缩前更密，而且压缩后仍更密。",
+          "B is denser both before and after compression.|B 在压缩前后都更密。",
+          "They have equal density after compression.|压缩后它们的密度相同。"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "The vault clock is 6 minutes slow, so 7:50 on that clock means the true time was 7:56. The bell rings 12 minutes later, at true time 8:08. A camera clock that is 4 minutes fast will therefore show 8:12 at the bell. The distractors use one of the offsets incorrectly.",
+        "金库钟慢 6 分钟，所以钟面上的 7:50 对应真实时间 7:56。再过 12 分钟，铃响的真实时间是 8:08。摄像头钟快 4 分钟，因此铃响时它显示 8:12。其他选项都是把慢钟或快钟的偏差用错了。"
+      ],
+      "id": "fq-auto-ce467344df432f09a144d38a8daa0fd2",
+      "public_category": "ai",
+      "question": [
+        "A vault clock is 6 minutes slow. A camera clock is 4 minutes fast. The guard writes 7:50 on the vault clock. Twelve minutes later the vault bell rings. What time does the camera clock show at the bell?",
+        "金库钟慢 6 分钟，摄像头钟快 4 分钟。守卫在金库钟上记下 7:50。十二分钟后铃声响起。铃响时摄像头钟显示什么时间？",
+        [
+          "8:04|8:04",
+          "8:08|8:08",
+          "8:10|8:10",
+          "8:12|8:12"
+        ],
+        3
       ]
     },
     {
@@ -444,6 +927,48 @@
           "HEN|HEN"
         ],
         0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "The guard's clock is 4 minutes slow, so a reading of 8:10 means the true time was 8:14. Seven minutes later, the true time of the bell was 8:21. The camera is 3 minutes fast, so it would show 8:24 at that moment, which matches the evidence. Therefore the bell rang at 8:21, and the other times are traps from the offsets.",
+        "守卫的钟慢 4 分钟，所以他写下 8:10 时，真实时间是 8:14。再过 7 分钟，铃响的真实时间就是 8:21。摄像头钟快 3 分钟，因此那一刻会显示 8:24，正好符合题意。所以铃声发生在 8:21，其他选项都是被时钟偏差误导的。"
+      ],
+      "id": "fq-auto-e1e8ffb88f1227e3d4e5fe91262a0594",
+      "public_category": "ai",
+      "question": [
+        "A vault clock is 4 minutes slow. The guard writes 8:10 on that clock. Seven minutes later, the vault bell rings, and a camera clock that is 3 minutes fast records the bell. What true time did the bell ring?",
+        "金库里的钟慢 4 分钟。守卫在那只钟上记下 8:10。7 分钟后铃声响起，一只快 3 分钟的摄像头钟也记录到了铃声。铃声发生时的真实时间是多少？",
+        [
+          "8:14|8:14",
+          "8:21|8:21",
+          "8:24|8:24",
+          "8:28|8:28"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "Reverse the row first, then flip every arrow direction. Starting from ▲ → ● ← ◆, the reversed row is ◆ ← ● → ▲. Flipping arrows gives ◆ → ● ← ▲, so option 1 is the only exact match. The other rows each break at least one arrow direction or symbol order.",
+        "先把整行倒过来，再把每个箭头方向翻转。由 ▲ → ● ← ◆ 倒序得到 ◆ ← ● → ▲，再翻箭头后是 ◆ → ● ← ▲，所以只有选项1完全正确。其余选项要么箭头方向错了，要么顺序不对。"
+      ],
+      "id": "fq-auto-e5a829651c773e7006c820d954272178",
+      "public_category": "visual",
+      "question": [
+        "Copy test: original row is ▲ → ● ← ◆. The copy should be the original reversed, with each arrow flipped. Which row is fully correct?",
+        "复制检查：原始一行是 ▲ → ● ← ◆。复制品应当把整行倒过来，并把每个箭头都翻转。哪一行完全正确？",
+        [
+          "◆ ← ● → ▲|◆ ← ● → ▲",
+          "◆ → ● ← ▲|◆ → ● ← ▲",
+          "◆ → ● → ▲|◆ → ● → ▲",
+          "▲ ← ● → ◆|▲ ← ● → ◆"
+        ],
+        1
       ]
     },
     {

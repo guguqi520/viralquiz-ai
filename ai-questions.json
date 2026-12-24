@@ -447,7 +447,32 @@
     "trivia",
     "visual",
     "ai",
-    "trivia"
+    "trivia",
+    "ai",
+    "visual",
+    "trivia",
+    "ai",
+    "trivia",
+    "trivia",
+    "featured",
+    "featured",
+    "visual",
+    "featured",
+    "ai",
+    "visual",
+    "ai",
+    "visual",
+    "visual",
+    "featured",
+    "featured",
+    "trivia",
+    "trivia",
+    "visual",
+    "featured",
+    "trivia",
+    "ai",
+    "ai",
+    "visual"
   ],
   "questions": [
     [
@@ -5377,6 +5402,281 @@
         "30 mL|30 mL"
       ],
       0
+    ],
+    [
+      "A printed strip shows ••• •• ••••. Count every overlapping adjacent pair of identical dots inside each group. How many pairs are there?",
+      "一条印刷的点串写成 ••• •• ••••。把每一组里重叠的相邻同点对都算进去。共有多少对？",
+      [
+        "5|5",
+        "6|6",
+        "7|7",
+        "8|8"
+      ],
+      1
+    ],
+    [
+      "Rule: each row is the row above after every arrow turns 90° clockwise and the order is reversed. Start: ↑ → ↓. What is the next row?",
+      "规则：每一行都由上一行得到，先把每个箭头顺时针转 90°，再把顺序倒过来。起始行是 ↑ → ↓。下一行是什么？",
+      [
+        "→ ↓ ←|→ ↓ ←",
+        "← ↓ →|← ↓ →",
+        "↓ ← →|↓ ← →",
+        "→ ← ↓|→ ← ↓"
+      ],
+      1
+    ],
+    [
+      "Two identical sealed blocks have equal volume and are in still fresh water at the same temperature. A rises without swimming; B sinks without swimming. Ignoring currents and shape effects, which must be true?",
+      "两个相同的密封块体积相等，处在同温静止淡水中。A 不借助游动也会上浮，B 不借助游动也会下沉。忽略水流和形状影响，下列哪项一定正确？",
+      [
+        "A has density below water and B has density above water.|A 的密度小于水，B 的密度大于水。",
+        "A has density above water and B has density below water.|A 的密度大于水，B 的密度小于水。",
+        "Both blocks have the same density as water.|两块物体的密度都和水相同。",
+        "There is not enough information to decide.|信息不足，无法判断。"
+      ],
+      0
+    ],
+    [
+      "Move one digit card into the box. Keep the minus sign fixed. Which digit makes 7□ - 24 = 49 true?",
+      "把一个数字卡片放进方框里，减号位置不变。哪个数字能使 7□ - 24 = 49 成立？",
+      [
+        "1|1",
+        "2|2",
+        "3|3",
+        "5|5"
+      ],
+      2
+    ],
+    [
+      "A cup has 200 mL of coffee solution with 20 g of sugar dissolved in it. Assume perfect mixing, exact volume replacement, and no reaction or evaporation. If 50 mL is poured out and replaced with plain water twice, how much sugar remains?",
+      "一杯咖啡溶液共有 200 mL，里面溶解了 20 g 糖。假设完全混匀、体积严格等量替换，并且没有反应或蒸发。若每次倒出 50 mL 后都补回等量清水，并重复两次，最后还剩多少糖？",
+      [
+        "10 g|10 克",
+        "11.25 g|11.25 克",
+        "12.5 g|12.5 克",
+        "15 g|15 克"
+      ],
+      1
+    ],
+    [
+      "Two rigid fish have the same volume and are placed in identical tanks of fresh water. Neither fish swims. Fish A rises, and Fish B sinks. Which statement must be true?",
+      "两条刚体鱼体积相同，被放进两个相同的淡水缸里。两条鱼都不游动。鱼 A 上浮，鱼 B 下沉。下列哪项一定正确？",
+      [
+        "Fish B has a greater average density than Fish A.|鱼 B 的平均密度大于鱼 A。",
+        "Fish A and Fish B must have the same density.|鱼 A 和鱼 B 的密度一定相同。",
+        "Fish A is heavier than Fish B.|鱼 A 一定比鱼 B 重。",
+        "Fish B must displace less water than Fish A.|鱼 B 一定排开比鱼 A 更少的水。"
+      ],
+      0
+    ],
+    [
+      "Rule: move every letter of the quoted English token one step forward in the alphabet, then reverse the whole result. What does 'CAMP' become?",
+      "规则：把引号中的英文 token 的每个字母在字母表中前移一位，然后把整个结果倒过来。'CAMP' 会变成什么？",
+      [
+        "PNBD|PNBD",
+        "QNBD|QNBD",
+        "QNDB|QNDB",
+        "DNBQ|DNBQ"
+      ],
+      1
+    ],
+    [
+      "Rule: for each quoted English token, swap the first and last letters, then delete every vowel. Which option becomes LNP?",
+      "规则：对每个英文引号词，先交换首字母和尾字母，再删除所有元音字母。哪个选项会变成 LNP？",
+      [
+        "MIRAE|MIRAE",
+        "PANEL|PANEL",
+        "BRINE|BRINE",
+        "GLASS|GLASS"
+      ],
+      1
+    ],
+    [
+      "Rule: rotate every arrow 90° clockwise. For the row ↑ ↗ ←, which option is the result?",
+      "规则：把每个箭头都顺时针旋转 90 度。对这一行 ↑ ↗ ←，哪个选项是结果？",
+      [
+        "→ ↘ ↑|→ ↘ ↑",
+        "→ ↗ ↑|→ ↗ ↑",
+        "↓ ↘ ←|↓ ↘ ←",
+        "→ ↓ ↑|→ ↓ ↑"
+      ],
+      0
+    ],
+    [
+      "For any 5-letter English token, delete the middle letter, then reverse the remaining letters. Which option becomes PLAN?",
+      "对任意 5 个字母的英语词元，先删去中间字母，再把剩下的字母倒序。哪个选项会变成 PLAN？",
+      [
+        "NALXP|NALXP",
+        "NAXPL|NAXPL",
+        "NAXLP|NAXLP",
+        "NPAXL|NPAXL"
+      ],
+      2
+    ],
+    [
+      "I am an integer from 20 to 60. I leave remainder 1 when divided by 4, remainder 2 when divided by 5, and remainder 0 when divided by 3. Which number am I?",
+      "我是 20 到 60 之间的整数。我除以 4 余 1，除以 5 余 2，除以 3 余 0。我是哪一个数？",
+      [
+        "21|21",
+        "33|33",
+        "45|45",
+        "57|57"
+      ],
+      3
+    ],
+    [
+      "Apply this rule to ●▲■: replace each ● with ▲, each ▲ with ■, and each ■ with ●, then reverse the whole row. Which output matches?",
+      "按这个规则处理 ●▲■：把每个 ● 换成 ▲，每个 ▲ 换成 ■，每个 ■ 换成 ●，然后把整排倒过来。哪一个结果正确？",
+      [
+        "▲■●|▲■●",
+        "■▲●|■▲●",
+        "●■▲|●■▲",
+        "■●▲|■●▲"
+      ],
+      2
+    ],
+    [
+      "Move one digit card into the blank to make 7□ - 29 = 45. The minus sign stays fixed. Which card goes in the blank?",
+      "把一个数字卡片放进空格里，使 7□ - 29 = 45。减号位置保持不变。空格里该放哪张卡片？",
+      [
+        "1|1",
+        "4|4",
+        "6|6",
+        "9|9"
+      ],
+      1
+    ],
+    [
+      "Mirror the sign across a vertical line: → ○ ▲ . Which option is the reflected sign, read left to right?",
+      "把符号 → ○ ▲ 按竖直线镜像。按从左到右读，哪个选项是镜像后的结果？",
+      [
+        "▲ ○ ←|▲ ○ ←",
+        "← ○ ▲|← ○ ▲",
+        "▲ ← ○|▲ ← ○",
+        "○ ▲ ←|○ ▲ ←"
+      ],
+      0
+    ],
+    [
+      "Start with this visible row: → ↑ ←. Rule: replace each arrow with the opposite direction. Which option is the result?",
+      "从这行可见符号开始：→ ↑ ←。规则：把每支箭头都换成相反方向。哪个选项是结果？",
+      [
+        "→ ↓ ←|→ ↓ ←",
+        "← ↑ →|← ↑ →",
+        "← ↓ →|← ↓ →",
+        "→ ↑ ←|→ ↑ ←"
+      ],
+      2
+    ],
+    [
+      "Rule: move the last letter of the token to the front, then shift every letter forward by 1 in the alphabet. Which option becomes COLD?",
+      "规则：先把词元的最后一个字母移到最前面，再把每个字母在字母表中前移1位。哪个选项会变成 COLD？",
+      [
+        "NKCB|NKCB",
+        "NKBC|NKBC",
+        "KNCB|KNCB",
+        "NKCC|NKCC"
+      ],
+      0
+    ],
+    [
+      "Rule: move every letter in \"PEN\" one step forward in the alphabet, then swap the first and last letters. Which option is the result?",
+      "规则：把“PEN”的每个字母在字母表中向后移 1 位，再交换首尾字母。下面哪个选项是结果？",
+      [
+        "QFO|QFO",
+        "OFQ|OFQ",
+        "OQF|OQF",
+        "FQO|FQO"
+      ],
+      1
+    ],
+    [
+      "Two identical fish are placed in two tanks at the same temperature and pressure. Tank A is fresh water at 1.00 g/mL. Tank B is salt water at 1.03 g/mL. Assuming the fish do not change mass, in which tank is each fish more buoyant?",
+      "两条相同的鱼被放入两个温度和压强相同的水缸中。A 缸是密度 1.00 g/mL 的淡水，B 缸是密度 1.03 g/mL 的盐水。假设鱼的质量不变，在哪个水缸里鱼更有浮力？",
+      [
+        "Tank A|A 缸",
+        "Tank B|B 缸",
+        "Both tanks equally|两个缸一样",
+        "Neither tank|两个都不是"
+      ],
+      1
+    ],
+    [
+      "Two identical steel blocks are fully submerged in still water, one deeper than the other. Assume the water is uniform and incompressible, and ignore container walls. Which statement is true?",
+      "两个相同的钢块完全浸没在静止的水中，一个比另一个更深。假设水均匀且不可压缩，并忽略容器壁的影响。哪一项正确？",
+      [
+        "Both blocks have the same buoyant force.|两块钢块受到的浮力相同。",
+        "The deeper block has a larger buoyant force.|更深的钢块浮力更大。",
+        "The shallower block is heavier in air.|更浅的钢块在空气中更重。",
+        "The deeper block has less pressure on its top face.|更深的钢块上表面压强更小。"
+      ],
+      0
+    ],
+    [
+      "Apply this rule to the row ▲ ● ■ ●: reverse the whole row, then advance every symbol one step in the cycle ▲→●→■→▲. What is the result?",
+      "把规则用在这一行 ▲ ● ■ ● 上：先把整行倒过来，再让每个符号按循环 ▲→●→■→▲ 前进一步。结果是什么？",
+      [
+        "▲ ■ ▲ ●|▲ ■ ▲ ●",
+        "● ▲ ● ■|● ▲ ● ■",
+        "■ ▲ ■ ●|■ ▲ ■ ●",
+        "● ■ ▲ ●|● ■ ▲ ●"
+      ],
+      2
+    ],
+    [
+      "A token is transformed by reversing it, then moving each letter one step forward in the alphabet with Z wrapping to A. Which quoted token becomes BAD?",
+      "一个 token 先倒过来，再把每个字母在字母表中前移一位，Z 会回到 A。哪个带引号的 token 会变成 BAD？",
+      [
+        "ABC|ABC",
+        "BZA|BZA",
+        "CZA|CZA",
+        "DYA|DYA"
+      ],
+      2
+    ],
+    [
+      "Assume water density is 1 g/mL, each fish has 90 mL of tissue, only the gas bladder compresses, and mass does not change. At the surface, A has 10 mL gas and 95 g mass; B has 5 mL gas and 102 g mass. When pressure doubles, gas volume halves. Which statement is correct?",
+      "假设水的密度是 1 g/mL，每条鱼都有 90 mL 组织，只有气囊会压缩，质量不变。表面时，A 有 10 mL 气体和 95 g 质量；B 有 5 mL 气体和 102 g 质量。压力加倍时，气体体积减半。哪项说法正确？",
+      [
+        "A is denser both before and after compression.|A 在压缩前后都更密。",
+        "A is denser before compression, and A is still denser after compression.|A 压缩前更密，而且压缩后仍更密。",
+        "B is denser both before and after compression.|B 在压缩前后都更密。",
+        "They have equal density after compression.|压缩后它们的密度相同。"
+      ],
+      2
+    ],
+    [
+      "A vault clock is 6 minutes slow. A camera clock is 4 minutes fast. The guard writes 7:50 on the vault clock. Twelve minutes later the vault bell rings. What time does the camera clock show at the bell?",
+      "金库钟慢 6 分钟，摄像头钟快 4 分钟。守卫在金库钟上记下 7:50。十二分钟后铃声响起。铃响时摄像头钟显示什么时间？",
+      [
+        "8:04|8:04",
+        "8:08|8:08",
+        "8:10|8:10",
+        "8:12|8:12"
+      ],
+      3
+    ],
+    [
+      "A vault clock is 4 minutes slow. The guard writes 8:10 on that clock. Seven minutes later, the vault bell rings, and a camera clock that is 3 minutes fast records the bell. What true time did the bell ring?",
+      "金库里的钟慢 4 分钟。守卫在那只钟上记下 8:10。7 分钟后铃声响起，一只快 3 分钟的摄像头钟也记录到了铃声。铃声发生时的真实时间是多少？",
+      [
+        "8:14|8:14",
+        "8:21|8:21",
+        "8:24|8:24",
+        "8:28|8:28"
+      ],
+      1
+    ],
+    [
+      "Copy test: original row is ▲ → ● ← ◆. The copy should be the original reversed, with each arrow flipped. Which row is fully correct?",
+      "复制检查：原始一行是 ▲ → ● ← ◆。复制品应当把整行倒过来，并把每个箭头都翻转。哪一行完全正确？",
+      [
+        "◆ ← ● → ▲|◆ ← ● → ▲",
+        "◆ → ● ← ▲|◆ → ● ← ▲",
+        "◆ → ● → ▲|◆ → ● → ▲",
+        "▲ ← ● → ◆|▲ ← ● → ◆"
+      ],
+      1
     ]
   ],
   "routing_policy": "content-category-v1",
