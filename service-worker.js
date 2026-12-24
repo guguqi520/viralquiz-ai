@@ -1,10 +1,10 @@
 /* ViralQuiz installable app shell. Cache public offline-safe gameplay only.
    Never intercept member, Stripe, Supabase, Premium, or publication JSON. */
 "use strict";
-const CACHE="vq-public-shell-2026-12-21-v54-e1b31ee1a6b5";
+const CACHE="vq-public-shell-2026-12-24-v55-00a720598ff6";
 const SHELL=["/game-films.js","/game-audio.js","/game-audio.css","/art-tw-rotate.webp","/art-tw-spot.webp","/art-tw-route.webp","/art-tw-mirror.webp","/art-tw-dots.webp","/art-tw-coffee.webp","/art-tw-fish.webp","/art-tw-cards.webp","/art-tw-bell.webp","/art-tw-film.webp","/art-mn-blue-envelope.webp","/art-mn-clockwork-garden.webp","/art-mn-empty-corridor.webp","/art-mn-fourth-bell.webp","/art-mn-lantern-window.webp","/art-mn-last-train.webp","/art-mn-moonstone.webp","/art-mn-observatory.webp","/art-mn-silent-applause.webp","/art-mn-weightless-parcel.webp","/art-twist-studio.webp","/twist-arcade.css","/twist-arcade.js","/twist-motion.css","/twist-motion.js","/twist-spot.css","/twist-spot.js","/twist-path.css","/twist-path.js","/twist-swap.css","/twist-swap.js","/twist-case.css","/twist-case.js",
 "/about.html","/midnight.js","/midnight-free.js","/midnight-adventures.js","/midnight.css","/visual-system.css","/game-feedback.css","/game-feedback.js",
-"/season-calendar.js","/art-winter-village.webp","/art-midnight-sky.webp","/art-festive-gift.webp","/art-festive-clock.webp",
+"/season-calendar.js","/holiday-lights.svg","/holiday-cap.svg","/holiday-fireworks.svg","/holiday-stars.svg","/art-winter-village.webp","/art-midnight-sky.webp","/art-festive-gift.webp","/art-festive-clock.webp",
 "/cover-studio.css","/brand-studio.css","/holiday-challenges.js","/holiday-challenges.css","/play-progress.js","/play-progress.css","/play-picks.js","/play-picks.css","/art-hero.webp","/art-premium.webp",
 "/art-fox-book.webp","/art-fox-cheer.webp","/art-fox-crown.webp","/art-fox-detective.webp","/art-fox-gift.webp","/art-fox-heart.webp","/art-fox-lantern.webp","/art-fox-mic.webp","/art-fox-party.webp","/art-fox-sprint.webp","/art-fox-star.webp","/art-fox-trophy.webp",
 '/achievement-share.js','/achievement-share.css',"/","/game-theme.css","/offline.html","/brand-mark-192.png","/app-icon-192.png","/app-icon-512.png","/questions.js","/covers.js","/player-clock.js","/player-client.js",
