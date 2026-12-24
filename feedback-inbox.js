@@ -87,6 +87,14 @@ function questionEvidence(ticket){
   for(const [label,value] of [["收到时间",stamp(ticket.received_at)],["语言 / 平台",String(ticket.locale||"")+" / "+String(ticket.platform||"")],["题目引用",ticket.question_id||"一般咨询或玩法反馈"],["玩法 / 版本",String(ticket.mode||"")+" / "+String(ticket.version||"")],["身份",ticket.verified_account?"已验证账户":"未登录提交"]])fields.append(node("dt",label),node("dd",value));
   detail.append(fields,node("h4","玩家说明"),node("p",ticket.message||"玩家未填写补充说明。","feedback-inbox-message"));
   const evidence=questionEvidence(ticket);if(evidence)detail.append(evidence);else detail.append(node("p","此工单未保存题目快照。","muted"));
+  const shot=ticket.screenshot_jpeg;
+  if(typeof shot==="string"&&shot.length<=192000&&shot.startsWith("/9j/")&&/^[A-Za-z0-9+/]+={0,2}$/.test(shot)){
+   const url="data:image/jpeg;base64,"+shot;
+   const image=node("img");image.src=url;image.alt="玩家主动上传的截图（未核实）";image.setAttribute("style","max-width:100%;max-height:520px");
+   const download=node("a","下载原始反馈截图（压缩 JPEG）");download.href=url;download.download=ticket.ticket_reference+"-screenshot.jpg";
+   detail.append(node("h4","玩家上传的截图"),image,download);
+  }
+  if(ticket.diagnostics){const d=ticket.diagnostics;const diagnostic=node("dl");for(const [label,key] of [["页面","page"],["设备型号","model"],["系统版本","os"]])if(typeof d[key]==="string")diagnostic.append(node("dt",label),node("dd",d[key]));detail.append(node("h4","玩家同意提供的诊断信息"),diagnostic);}
   if(ticket.reply_email){detail.append(node("h4","玩家提供的回复邮箱"),node("p",ticket.reply_email,"feedback-inbox-message"),node("p","客服收件地址为 admin@playviralquiz.com。请通过已配置的邮箱回复，并注明反馈编号。此页面不会自动发送邮件。","muted"))}
   else detail.append(node("p","玩家未提供回复邮箱。","muted"));
   const actions=node("div",undefined,"row"),select=node("select"),label=node("label","处理状态");select.id="feedback-ticket-state";label.htmlFor=select.id;

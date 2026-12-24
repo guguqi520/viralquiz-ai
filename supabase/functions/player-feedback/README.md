@@ -174,3 +174,18 @@ psql -v ON_ERROR_STOP=1 -f tests/player_feedback_db_fixture.sql
 The SQL fixture must run in an isolated empty database only; it creates synthetic Auth roles/users, dummy protected source content and billing switches, plus `pgcrypto` and `dblink`. Its dblink connections use only the disposable PostgreSQL fixture credential. Never run the fixture on the application project.
 
 The Node transport tests mock every network call. The actual SQL tests use real PostgreSQL 17 with separate connections for contention. Local results: 19 Edge/transport test cases and 271 SQL assertions over 76 statements passed, including actual SELECT/UPDATE/RPC permission failures and atomic duplicate/rate races. Deno 2.9.9 type checking also passed. Live Auth, Edge routing, provider runtime and a manager UI session require the separate post-deployment acceptance step.
+
+
+## Required evidence (v3)
+The public intake rejects whitespace/format-only descriptions without valid
+`question_snapshot` or `screenshot_jpeg` (a selected, bounded JPEG). A topic,
+reference, optional email or diagnostics alone does not create a ticket.
+The client re-encodes the selected image to JPEG; the Edge validates JPEG
+structure, max 1440px per edge and max 192,000 base64 characters, with 220,000-byte
+body cap. The optional diagnostics object accepts only page basename, device
+model and OS version. The service-only v3 wrapper delegates to the original
+v2/v1 validation, authorization, rate limits, retention and receipt locking.
+Images and diagnostics are stored only in the private support ticket; manager
+detail alone returns them. No receipt or list returns image or diagnostics.
+Deploy migration before Edge and website. Do not deploy a new Android release
+or change store disclosures without the existing release authorization.

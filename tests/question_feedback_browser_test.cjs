@@ -105,6 +105,16 @@ async function mock(route){
   // No login is required for the actual help form. Use a separate clean tab.
   checkpoint="anonymous delivery and retry";
   await page.goto(base+"/contact.html?lang=en&syntheticGuest=1");await page.locator(".vq-feedback-form").waitFor();assert.equal(await page.locator('input[name="reply_email"]').inputValue(),"");
+  const beforeBlank=requests.length;
+  await page.locator('[data-support-topic="technical_issue"]').click();
+  await page.locator(".vq-feedback-send").click();await page.locator(".vq-feedback-status.is-error").waitFor();assert.equal(requests.length,beforeBlank);
+  const sample=await page.evaluate(()=>{const c=document.createElement("canvas");c.width=240;c.height=160;const ctx=c.getContext("2d");ctx.fillStyle="#142037";ctx.fillRect(0,0,240,160);ctx.fillStyle="#c6ff6b";ctx.fillRect(20,20,200,120);return c.toDataURL("image/png").split(",")[1]});
+  await page.locator('input[name="screenshot"]').setInputFiles({name:"synthetic.png",mimeType:"image/png",buffer:Buffer.from(sample,"base64")});
+  await page.locator(".vq-feedback-screenshot:not([hidden])").waitFor();await assertFits(page,"selected screenshot");
+  feedbackReply="success";await page.locator(".vq-feedback-send").click();await page.locator("[data-ticket-reference]").waitFor();
+  assert.equal(requests.at(-1).body.message,undefined);assert(requests.at(-1).body.screenshot_jpeg.startsWith("/9j/"));
+  await page.locator(".vq-feedback-secondary").click();
+  await page.locator('[data-support-topic="contact"]').click();
   await page.locator('textarea[name="message"]').fill("Synthetic anonymous support message.");
   await page.locator('input[name="reply_email"]').fill("reply@example.test");
   feedbackReply="failure";await page.locator(".vq-feedback-send").click();await page.locator(".vq-feedback-status.is-error").waitFor();
@@ -164,6 +174,8 @@ async function mock(route){
   assert.equal(premiumRequests.filter(request=>request.action==="answer"&&request.question_id==="gq-synthetic-1").length,1,"Exactly one actual answer action reaches the mock");
   assert(await other.locator("#question button.option").first().isDisabled());await other.locator("#question .vq-feedback-trigger").click();assert.equal(await other.locator('dialog input[name="question_id"]').inputValue(),"gq-synthetic-1");
   assert.equal(await other.locator('dialog input[name="include_evidence"]').count(),0);
+  await other.locator("dialog .vq-feedback-send").click();await other.locator("dialog .vq-feedback-status.is-error").waitFor();
+  await other.locator("dialog textarea").fill("Synthetic Premium issue.");
   await other.locator("dialog .vq-feedback-send").click();await other.locator("dialog [data-ticket-reference]").waitFor();
   assert.equal(requests.at(-1).body.question_snapshot,undefined);await other.keyboard.press("Escape");
   assert.equal(await other.locator("#mode-learn").getAttribute("aria-pressed"),"true");assert(await other.locator("#question button.option").first().isDisabled());
