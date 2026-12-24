@@ -345,3 +345,107 @@ body.community-page main header a::before {
  #quizzy .quizzy-bio img {width:min(48%,158px);margin:0 auto;grid-row:1}
  #quizzy .quizzy-bio p {font-size:16px}
 }
+
+/* Festive paper details. Only player-facing pages that load the local
+   calendar opt in. No changes to board, timer, or answer layout. */
+html[data-vq-season="christmas"] {
+  --winter-ribbon: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 150 28%22%3E%3Cpath d=%22M0 1Q75 26 150 1%22 stroke=%22%237da587%22 fill=%22none%22 stroke-width=%221.4%22/%3E%3Cg transform=%22translate(15 5.5) rotate(12)%22%3E%3Cpath d=%22M0 0v5%22 stroke=%22%23d6b17b%22 stroke-width=%222.7%22/%3E%3Ccircle cy=%227%22 r=%227.7%22 fill=%22%23ff6960%22 opacity=%22.14%22/%3E%3Cellipse cy=%227%22 rx=%223.2%22 ry=%224.1%22 fill=%22%23ff6960%22/%3E%3Ccircle cx=%22-1%22 cy=%226%22 r=%221%22 fill=%22%23fff%22/%3E%3C/g%3E%3Cg transform=%22translate(45 11.5) rotate(6)%22%3E%3Cpath d=%22M0 0v5%22 stroke=%22%23d6b17b%22 stroke-width=%222.7%22/%3E%3Ccircle cy=%227%22 r=%227.7%22 fill=%22%23ffcd58%22 opacity=%22.14%22/%3E%3Cellipse cy=%227%22 rx=%223.2%22 ry=%224.1%22 fill=%22%23ffcd58%22/%3E%3Ccircle cx=%22-1%22 cy=%226%22 r=%221%22 fill=%22%23fff%22/%3E%3C/g%3E%3Cg transform=%22translate(75 13.5) rotate(0)%22%3E%3Cpath d=%22M0 0v5%22 stroke=%22%23d6b17b%22 stroke-width=%222.7%22/%3E%3Ccircle cy=%227%22 r=%227.7%22 fill=%22%23fff1bd%22 opacity=%22.14%22/%3E%3Cellipse cy=%227%22 rx=%223.2%22 ry=%224.1%22 fill=%22%23fff1bd%22/%3E%3Ccircle cx=%22-1%22 cy=%226%22 r=%221%22 fill=%22%23fff%22/%3E%3C/g%3E%3Cg transform=%22translate(105 11.5) rotate(-6)%22%3E%3Cpath d=%22M0 0v5%22 stroke=%22%23d6b17b%22 stroke-width=%222.7%22/%3E%3Ccircle cy=%227%22 r=%227.7%22 fill=%22%2366edb7%22 opacity=%22.14%22/%3E%3Cellipse cy=%227%22 rx=%223.2%22 ry=%224.1%22 fill=%22%2366edb7%22/%3E%3Ccircle cx=%22-1%22 cy=%226%22 r=%221%22 fill=%22%23fff%22/%3E%3C/g%3E%3Cg transform=%22translate(135 5.5) rotate(-12)%22%3E%3Cpath d=%22M0 0v5%22 stroke=%22%23d6b17b%22 stroke-width=%222.7%22/%3E%3Ccircle cy=%227%22 r=%227.7%22 fill=%22%23ffcd58%22 opacity=%22.14%22/%3E%3Cellipse cy=%227%22 rx=%223.2%22 ry=%224.1%22 fill=%22%23ffcd58%22/%3E%3Ccircle cx=%22-1%22 cy=%226%22 r=%221%22 fill=%22%23fff%22/%3E%3C/g%3E%3C/svg%3E");
+  --winter-pin: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 44 32%22%3E%3Cpath d=%22M5 18 16 3 29 1 42 15 30 11 32 23Z%22 fill=%22%23ff5153%22/%3E%3Cpath d=%22M5 18 16 3 23 10 29 1 42 15 30 11 32 23Z%22 fill=%22%23be2445%22/%3E%3Cpath d=%22M4 17Q18 14 34 20L33 26Q17 21 2 24Z%22 fill=%22%23fff9e7%22/%3E%3Ccircle cx=%2239%22 cy=%2216%22 r=%224.5%22 fill=%22%23fffaea%22/%3E%3C/svg%3E");
+  --winter-fox: url("art-fox-gift.webp");
+  --winter-scene: url("art-winter-village.webp");
+  --winter-haze: #18665b;
+  --winter-edge: #5aad98;
+  --winter-ink: #adffe0;
+  --winter-repeat: 148px 28px;
+}
+html[data-vq-season="newyear"] {
+  --winter-ribbon: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 206 42%22%3E%3Cg transform=%22translate(26 20) scale(1)%22 fill=%22%23ffd673%22 stroke=%22%23ffd673%22 stroke-linecap=%22round%22 stroke-width=%221.7%22%3E%3Cpath transform=%22rotate(0)%22 d=%22M0 -4V-10m0 -3v.3%22/%3E%3Cpath transform=%22rotate(30)%22 d=%22M0 -4V-14m0 -3v.3%22/%3E%3Cpath transform=%22rotate(60)%22 d=%22M0 -4V-10m0 -3v.3%22/%3E%3Cpath transform=%22rotate(90)%22 d=%22M0 -4V-14m0 -3v.3%22/%3E%3Cpath transform=%22rotate(120)%22 d=%22M0 -4V-10m0 -3v.3%22/%3E%3Cpath transform=%22rotate(150)%22 d=%22M0 -4V-14m0 -3v.3%22/%3E%3Cpath transform=%22rotate(180)%22 d=%22M0 -4V-10m0 -3v.3%22/%3E%3Cpath transform=%22rotate(210)%22 d=%22M0 -4V-14m0 -3v.3%22/%3E%3Cpath transform=%22rotate(240)%22 d=%22M0 -4V-10m0 -3v.3%22/%3E%3Cpath transform=%22rotate(270)%22 d=%22M0 -4V-14m0 -3v.3%22/%3E%3Cpath transform=%22rotate(300)%22 d=%22M0 -4V-10m0 -3v.3%22/%3E%3Cpath transform=%22rotate(330)%22 d=%22M0 -4V-14m0 -3v.3%22/%3E%3Ccircle r=%221.2%22/%3E%3C/g%3E%3Cg transform=%22translate(95 16) scale(0.65)%22 fill=%22%23b6a1ff%22 stroke=%22%23b6a1ff%22 stroke-linecap=%22round%22 stroke-width=%221.7%22%3E%3Cpath transform=%22rotate(0)%22 d=%22M0 -4V-10m0 -3v.3%22/%3E%3Cpath transform=%22rotate(30)%22 d=%22M0 -4V-14m0 -3v.3%22/%3E%3Cpath transform=%22rotate(60)%22 d=%22M0 -4V-10m0 -3v.3%22/%3E%3Cpath transform=%22rotate(90)%22 d=%22M0 -4V-14m0 -3v.3%22/%3E%3Cpath transform=%22rotate(120)%22 d=%22M0 -4V-10m0 -3v.3%22/%3E%3Cpath transform=%22rotate(150)%22 d=%22M0 -4V-14m0 -3v.3%22/%3E%3Cpath transform=%22rotate(180)%22 d=%22M0 -4V-10m0 -3v.3%22/%3E%3Cpath transform=%22rotate(210)%22 d=%22M0 -4V-14m0 -3v.3%22/%3E%3Cpath transform=%22rotate(240)%22 d=%22M0 -4V-10m0 -3v.3%22/%3E%3Cpath transform=%22rotate(270)%22 d=%22M0 -4V-14m0 -3v.3%22/%3E%3Cpath transform=%22rotate(300)%22 d=%22M0 -4V-10m0 -3v.3%22/%3E%3Cpath transform=%22rotate(330)%22 d=%22M0 -4V-14m0 -3v.3%22/%3E%3Ccircle r=%221.2%22/%3E%3C/g%3E%3Cg transform=%22translate(168 20) scale(0.92)%22 fill=%22%236ff0d5%22 stroke=%22%236ff0d5%22 stroke-linecap=%22round%22 stroke-width=%221.7%22%3E%3Cpath transform=%22rotate(0)%22 d=%22M0 -4V-10m0 -3v.3%22/%3E%3Cpath transform=%22rotate(30)%22 d=%22M0 -4V-14m0 -3v.3%22/%3E%3Cpath transform=%22rotate(60)%22 d=%22M0 -4V-10m0 -3v.3%22/%3E%3Cpath transform=%22rotate(90)%22 d=%22M0 -4V-14m0 -3v.3%22/%3E%3Cpath transform=%22rotate(120)%22 d=%22M0 -4V-10m0 -3v.3%22/%3E%3Cpath transform=%22rotate(150)%22 d=%22M0 -4V-14m0 -3v.3%22/%3E%3Cpath transform=%22rotate(180)%22 d=%22M0 -4V-10m0 -3v.3%22/%3E%3Cpath transform=%22rotate(210)%22 d=%22M0 -4V-14m0 -3v.3%22/%3E%3Cpath transform=%22rotate(240)%22 d=%22M0 -4V-10m0 -3v.3%22/%3E%3Cpath transform=%22rotate(270)%22 d=%22M0 -4V-14m0 -3v.3%22/%3E%3Cpath transform=%22rotate(300)%22 d=%22M0 -4V-10m0 -3v.3%22/%3E%3Cpath transform=%22rotate(330)%22 d=%22M0 -4V-14m0 -3v.3%22/%3E%3Ccircle r=%221.2%22/%3E%3C/g%3E%3Cpath fill=%22%23fff0be%22 d=%22m65 4 2 6 5 2-5 2-2 6-2-6-5-2 5-2zm61 8 2 5 4 1-4 2-2 4-2-4-4-2 4-1z%22/%3E%3C/svg%3E");
+  --winter-pin: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 48 40%22%3E%3Cg transform=%22translate(18 20) scale(1)%22 fill=%22%23ffda7c%22 stroke=%22%23ffda7c%22 stroke-linecap=%22round%22 stroke-width=%221.7%22%3E%3Cpath transform=%22rotate(0)%22 d=%22M0 -4V-10m0 -3v.3%22/%3E%3Cpath transform=%22rotate(30)%22 d=%22M0 -4V-14m0 -3v.3%22/%3E%3Cpath transform=%22rotate(60)%22 d=%22M0 -4V-10m0 -3v.3%22/%3E%3Cpath transform=%22rotate(90)%22 d=%22M0 -4V-14m0 -3v.3%22/%3E%3Cpath transform=%22rotate(120)%22 d=%22M0 -4V-10m0 -3v.3%22/%3E%3Cpath transform=%22rotate(150)%22 d=%22M0 -4V-14m0 -3v.3%22/%3E%3Cpath transform=%22rotate(180)%22 d=%22M0 -4V-10m0 -3v.3%22/%3E%3Cpath transform=%22rotate(210)%22 d=%22M0 -4V-14m0 -3v.3%22/%3E%3Cpath transform=%22rotate(240)%22 d=%22M0 -4V-10m0 -3v.3%22/%3E%3Cpath transform=%22rotate(270)%22 d=%22M0 -4V-14m0 -3v.3%22/%3E%3Cpath transform=%22rotate(300)%22 d=%22M0 -4V-10m0 -3v.3%22/%3E%3Cpath transform=%22rotate(330)%22 d=%22M0 -4V-14m0 -3v.3%22/%3E%3Ccircle r=%221.2%22/%3E%3C/g%3E%3Cg transform=%22translate(39 10) scale(0.5)%22 fill=%22%2399ffe3%22 stroke=%22%2399ffe3%22 stroke-linecap=%22round%22 stroke-width=%221.7%22%3E%3Cpath transform=%22rotate(0)%22 d=%22M0 -4V-10m0 -3v.3%22/%3E%3Cpath transform=%22rotate(30)%22 d=%22M0 -4V-14m0 -3v.3%22/%3E%3Cpath transform=%22rotate(60)%22 d=%22M0 -4V-10m0 -3v.3%22/%3E%3Cpath transform=%22rotate(90)%22 d=%22M0 -4V-14m0 -3v.3%22/%3E%3Cpath transform=%22rotate(120)%22 d=%22M0 -4V-10m0 -3v.3%22/%3E%3Cpath transform=%22rotate(150)%22 d=%22M0 -4V-14m0 -3v.3%22/%3E%3Cpath transform=%22rotate(180)%22 d=%22M0 -4V-10m0 -3v.3%22/%3E%3Cpath transform=%22rotate(210)%22 d=%22M0 -4V-14m0 -3v.3%22/%3E%3Cpath transform=%22rotate(240)%22 d=%22M0 -4V-10m0 -3v.3%22/%3E%3Cpath transform=%22rotate(270)%22 d=%22M0 -4V-14m0 -3v.3%22/%3E%3Cpath transform=%22rotate(300)%22 d=%22M0 -4V-10m0 -3v.3%22/%3E%3Cpath transform=%22rotate(330)%22 d=%22M0 -4V-14m0 -3v.3%22/%3E%3Ccircle r=%221.2%22/%3E%3C/g%3E%3C/svg%3E");
+  --winter-fox: url("art-fox-party.webp");
+  --winter-scene: url("art-midnight-sky.webp");
+  --winter-haze: #543480;
+  --winter-edge: #ae8bdf;
+  --winter-ink: #ffdf84;
+  --winter-repeat: 190px 38px;
+}
+html[data-vq-season] main > header a.brand:has(>img) {position:relative}
+html[data-vq-season] main > header a.brand:has(>img)::before {
+  content:"";position:absolute;z-index:1;pointer-events:none;
+  width:33px;height:26px;left:-5px;top:calc(50% - 32px);
+  background:var(--winter-pin) center/contain no-repeat;
+  transform:rotate(-18deg);filter:drop-shadow(0 2px 2px #060d2555);
+}
+html[data-vq-season] body.native-shell main > header a.brand:has(>img)::before,
+html[data-vq-season][data-screen="daily-journey"] main > header a.brand:has(>img)::before {
+  width:26px;height:21px;top:calc(50% - 25px);
+}
+html[data-vq-season] body:not(.native-shell) main > header .site-nav {
+  border-color:var(--winter-edge);
+}
+html[data-vq-season] body :is(#lobby.lobby,.game-card:has(#courses.hidden),.community-hero,.progress-card,.training-hero .journey),
+html[data-vq-season] body[data-i18n-title="pages.plans_001"] .intro {
+  background:radial-gradient(ellipse 85% 290px at 88% 0,var(--winter-haze),transparent),#121c33;
+  border-color:var(--winter-edge);
+}
+html[data-vq-season] body :is(#lobby .lobby-art, .journey-intro .journey-icon) {
+  background:var(--winter-fox) center/contain no-repeat;
+  mask-image:none;
+}
+html[data-vq-season] body .game-card:has(#courses.hidden) .premium-intro::before,
+html[data-vq-season] body .community-hero::before,
+html[data-vq-season] body .training-hero .journey::before,
+html[data-vq-season] body.native-shell .training-hero::before {
+  background:var(--winter-fox) center/contain no-repeat,
+             linear-gradient(90deg,#090f2b88,transparent 70%),var(--winter-scene) center 64%/cover;
+}
+html[data-vq-season] #app .lobby-hero h1 em,
+html[data-vq-season] body :is(.premium-intro .premium-label,#page-kicker,.community-eyebrow) {
+  color:var(--winter-ink);
+}
+/* Keep the trim inside the artwork. Use the existing snow layer for the
+   ribbon and keep the landscape underneath, including the small-screen crop. */
+html[data-vq-season] #app .lobby-hero,
+html[data-vq-season] #app .native-daily-top,
+html[data-vq-season] #lobby.lobby,
+html[data-vq-season] .game-card:has(#courses.hidden),
+html[data-vq-season] body[data-i18n-title="pages.plans_001"] .intro {
+  position:relative;
+}
+html[data-vq-season] #app .lobby-hero::after,
+html[data-vq-season] #lobby.lobby::after,
+html[data-vq-season] .game-card:has(#courses.hidden)::after,
+html[data-vq-season] body[data-i18n-title="pages.plans_001"] .intro::after,
+html[data-vq-season] .community-hero::after {
+  content:"";position:absolute;pointer-events:none;inset:0 9px auto;
+  height:30px;z-index:1;opacity:1;mask-image:none;
+  background:var(--winter-ribbon) center top/var(--winter-repeat) repeat-x;
+}
+html[data-vq-season] #app.web-lobby-ready .lobby-hero::after,
+html[data-vq-season] body.native-shell #app .lobby-hero::after {
+  height:100%;z-index:3;
+  background:var(--winter-ribbon) center top/var(--winter-repeat) repeat-x,
+             radial-gradient(circle,#fffef0a8 0 1px,transparent 1.7px) right 7px top 37px/94px 82px,
+             radial-gradient(circle,#fffc 0 .7px,transparent 1.4px) right 11px top 11px/137px 67px;
+  mask-image:linear-gradient(#000 29px,transparent 30px),linear-gradient(90deg,transparent 55%,#000 95%);
+}
+html[data-vq-season] body.native-shell #app .lobby-hero::after {
+  height:32px;mask-image:none;
+  background:var(--winter-ribbon) center top/var(--winter-repeat) repeat-x;
+}
+html[data-vq-season] #app .lobby-hero .hero-copy {padding-top:max(36px,3vw)}
+html[data-vq-season] body.native-shell #app .lobby-hero .native-daily-top {padding-top:34px}
+html[data-vq-season] body.native-shell #app .lobby-hero .hero-copy {padding-top:0}
+html[data-vq-season] #lobby .lobby-heading {margin-top:14px}
+html[data-vq-season] body[data-i18n-title="pages.plans_001"] .intro {padding-top:40px}
+@media(max-width:700px) {
+  html[data-vq-season] #app.web-lobby-ready .lobby-hero::after {height:var(--sky-row)}
+  html[data-vq-season] #app.web-lobby-ready .lobby-hero .hero-copy {padding-top:33px}
+  html[data-vq-season] #app.web-lobby-ready .lobby-hero .hero-art {top:20px;height:calc(var(--sky-row) - 24px)}
+  html[data-vq-season] main > header a.brand:has(>img)::before {
+    width:27px;height:22px;top:calc(50% - 26px);
+  }
+}
+@media(prefers-reduced-motion:no-preference) {
+  html[data-vq-season] #app .lobby-hero::after {animation:vq-twinkle 1.8s ease-in-out 2}
+}
+@keyframes vq-twinkle {50%{filter:brightness(1.35) drop-shadow(0 1px 5px #ffda8250)}}

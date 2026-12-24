@@ -176,3 +176,25 @@ test('quantities, intervals and head counts have explicit units, with no icon-co
   assert.equal(+qs[7].answer,(qs[7].vars.n-1)*qs[7].vars.a);
  }
 });
+
+test('secondary screens follow local midnight and resume without touching player state',()=>{
+ const calendar=fs.readFileSync(require.resolve('../season-calendar.js'),'utf8');
+ let now=new Date(2026,11,26,23,59,59,950),timer;
+ class LocalClock extends Date {constructor(...args){super(...(args.length?args:[+now]));}}
+ const events={},on=(k,v)=>{events[k]=v;};
+ const dataset={screen:'daily-journey'},document={documentElement:{dataset},readyState:'interactive',addEventListener:on};
+ const window={document,addEventListener:on,clearTimeout(){timer=null;},setTimeout(fn,ms){timer={fn,ms};return 1;}};
+ vm.runInNewContext(calendar,{window,Date:LocalClock});
+ assert.equal(dataset.vqSeason,'christmas');assert.equal(timer.ms,100);
+ now=new Date(2026,11,27,0,0,0,50);timer.fn();assert.equal(dataset.vqSeason,'newyear');
+ document.hidden=true;events.visibilitychange();assert.equal(timer,null);
+ now=new Date(2027,0,8);document.hidden=false;events.visibilitychange();
+ assert.deepEqual(dataset,{screen:'daily-journey'});
+ events.pagehide();assert.equal(timer,null);
+ events.pageshow();assert.ok(timer);
+ for(const page of ['index','free-library','daily-journey','premium-library','premium-curriculum','plans','community']){
+  const html=fs.readFileSync(require.resolve('../'+page+'.html'),'utf8');
+  assert.equal(html.split('src="season-calendar.js"').length,2,page);
+  assert.match(html,/visual-system\.css/);
+ }
+});
