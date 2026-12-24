@@ -198,3 +198,15 @@ test('secondary screens follow local midnight and resume without touching player
   assert.match(html,/visual-system\.css/);
  }
 });
+
+test('trim is served from this origin even when Premium disallows inline image data',()=>{
+ const css=fs.readFileSync(require.resolve('../visual-system.css'),'utf8');
+ const worker=fs.readFileSync(require.resolve('../service-worker.js'),'utf8');
+ const art=[...css.matchAll(/--winter-(?:pin|ribbon): url\("([^"]+)"\)/g)].map(m=>m[1]);
+ assert.equal(new Set(art).size,4);
+ for(const name of art){
+  assert.match(name,/^holiday-[a-z]+\.svg$/);
+  assert.match(fs.readFileSync(require.resolve('../'+name),'utf8'),/^<svg /);
+  assert.ok(worker.includes('"/'+name+'"'));
+ }
+});

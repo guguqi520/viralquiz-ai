@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 206 42">
+<g transform="translate(26 20) scale(1)" fill="#ffd673" stroke="#ffd673" stroke-linecap="round" stroke-width="1.7">
+<path transform="rotate(0)" d="M0 -4V-10m0 -3v.3"/>
+<path transform="rotate(30)" d="M0 -4V-14m0 -3v.3"/>
+<path transform="rotate(60)" d="M0 -4V-10m0 -3v.3"/>
+<path transform="rotate(90)" d="M0 -4V-14m0 -3v.3"/>
+<path transform="rotate(120)" d="M0 -4V-10m0 -3v.3"/>
+<path transform="rotate(150)" d="M0 -4V-14m0 -3v.3"/>
+<path transform="rotate(180)" d="M0 -4V-10m0 -3v.3"/>
+<path transform="rotate(210)" d="M0 -4V-14m0 -3v.3"/>
+<path transform="rotate(240)" d="M0 -4V-10m0 -3v.3"/>
+<path transform="rotate(270)" d="M0 -4V-14m0 -3v.3"/>
+<path transform="rotate(300)" d="M0 -4V-10m0 -3v.3"/>
+<path transform="rotate(330)" d="M0 -4V-14m0 -3v.3"/>
+<circle r="1.2"/>
+</g>
+<g transform="translate(95 16) scale(0.65)" fill="#b6a1ff" stroke="#b6a1ff" stroke-linecap="round" stroke-width="1.7">
+<path transform="rotate(0)" d="M0 -4V-10m0 -3v.3"/>
+<path transform="rotate(30)" d="M0 -4V-14m0 -3v.3"/>
+<path transform="rotate(60)" d="M0 -4V-10m0 -3v.3"/>
+<path transform="rotate(90)" d="M0 -4V-14m0 -3v.3"/>
+<path transform="rotate(120)" d="M0 -4V-10m0 -3v.3"/>
+<path transform="rotate(150)" d="M0 -4V-14m0 -3v.3"/>
+<path transform="rotate(180)" d="M0 -4V-10m0 -3v.3"/>
+<path transform="rotate(210)" d="M0 -4V-14m0 -3v.3"/>
+<path transform="rotate(240)" d="M0 -4V-10m0 -3v.3"/>
+<path transform="rotate(270)" d="M0 -4V-14m0 -3v.3"/>
+<path transform="rotate(300)" d="M0 -4V-10m0 -3v.3"/>
+<path transform="rotate(330)" d="M0 -4V-14m0 -3v.3"/>
+<circle r="1.2"/>
+</g>
+<g transform="translate(168 20) scale(0.92)" fill="#6ff0d5" stroke="#6ff0d5" stroke-linecap="round" stroke-width="1.7">
+<path transform="rotate(0)" d="M0 -4V-10m0 -3v.3"/>
+<path transform="rotate(30)" d="M0 -4V-14m0 -3v.3"/>
+<path transform="rotate(60)" d="M0 -4V-10m0 -3v.3"/>
+<path transform="rotate(90)" d="M0 -4V-14m0 -3v.3"/>
+<path transform="rotate(120)" d="M0 -4V-10m0 -3v.3"/>
+<path transform="rotate(150)" d="M0 -4V-14m0 -3v.3"/>
+<path transform="rotate(180)" d="M0 -4V-10m0 -3v.3"/>
+<path transform="rotate(210)" d="M0 -4V-14m0 -3v.3"/>
+<path transform="rotate(240)" d="M0 -4V-10m0 -3v.3"/>
+<path transform="rotate(270)" d="M0 -4V-14m0 -3v.3"/>
+<path transform="rotate(300)" d="M0 -4V-10m0 -3v.3"/>
+<path transform="rotate(330)" d="M0 -4V-14m0 -3v.3"/>
+<circle r="1.2"/>
+</g>
+<path fill="#fff0be" d="m65 4 2 6 5 2-5 2-2 6-2-6-5-2 5-2zm61 8 2 5 4 1-4 2-2 4-2-4-4-2 4-1z"/>
+</svg>
