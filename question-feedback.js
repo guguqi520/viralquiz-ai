@@ -326,7 +326,7 @@ function form(container,context={}){
     state.receipt=null;state.signature=null;state.requestId=null;state.error=null;state.message="";state.reply_email="";state.emailEdited=false;clearShot();diagnostic.checked=false;message.value="";email.value="";sync();paint();void populate();(context.hideTopic?message:topic).focus();
    };summary.append(again);return;
   }
-  body.hidden=false;summary.hidden=true;
+  body.hidden=false;summary.hidden=true;summary.replaceChildren();
   for(const control of [topic,question,message,email,send,include,screenshot,removeShot,diagnostic])control.disabled=state.pending||shotLoading;
   send.textContent=text(state.pending?"sending":state.error?"retry":"send",{},code);
   status.textContent=state.pending?text("sending",{},code):state.error?text(errorKey(state.error),{},code):"";
