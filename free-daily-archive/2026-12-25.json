@@ -1,0 +1,535 @@
+{
+  "accepted_count": 25,
+  "audience": "free",
+  "date": "2026-12-25",
+  "review_policy": "ai_independent_review_v1",
+  "routing_policy": "content-category-v1",
+  "rows": [
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "Let the tens digit be a and the ones digit be b. The conditions give a+b=9 and 10b+a = 10(10a+b)+27, so 9(b-a)=27 and b-a=3. Solving with a+b=9 gives a=3, b=6, so the number is 36. The other choices fail one of the two constraints.",
+        "设十位数为 a，个位数为 b。条件给出 a+b=9，且倒转后比原数大27，所以 9(b-a)=27，得到 b-a=3。联立 a+b=9 可得 a=3，b=6，因此原数是36。其他选项都不能同时满足这两个条件。"
+      ],
+      "id": "fq-auto-15ccc1b762cfe05868afdaf8079b4f54",
+      "public_category": "ai",
+      "question": [
+        "A two-digit number has digits summing to 9. Reversing its digits makes a number 27 larger. What is the number?",
+        "一个两位数的各位数字和是9。把它的数字倒过来后，新数比原数大27。这个数是多少？",
+        [
+          "24|24",
+          "36|36",
+          "45|45",
+          "54|54"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "The path is a 4-step loop. Start at ▲. Following the arrows gives ▲ to ● to ◆ to □, then back to ▲. The visible clue is the return to the start after four checkpoints, so the missing symbol must be □ before the loop closes.",
+        "路径是一个四步回路。从 ▲ 出发，按箭头依次到 ●、◆、□，然后回到 ▲。可见线索是四个检查点后回到起点，所以在闭合回路前，空缺应是 □。"
+      ],
+      "id": "fq-auto-239a2eb7f4b83920785456ada676ab4a",
+      "public_category": "visual",
+      "question": [
+        "Follow the visible loop: ▲ → ● → ◆ → ? → ▲. Which symbol belongs at ?",
+        "按可见回路继续：▲ → ● → ◆ → ? → ▲。问号处应是哪个符号？",
+        [
+          "●|●",
+          "◆|◆",
+          "□|□",
+          "▲|▲"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let the tens digit be a and the ones digit be b. The number is 36 larger than its reverse, so 10a+b and 10b+a differ by 36. That gives 9(a-b)=36, so a-b=4. Also a+b=10. Solving gives a=7 and b=3, so the number is 73. The other options fail at least one of the two conditions.",
+        "设十位数为 a，个位数为 b。原数比倒过来的数大36，所以 10a+b 与 10b+a 的差是36，得到 9(a-b)=36，所以 a-b=4。又因为 a+b=10。联立得 a=7，b=3，所以这个数是 73。其余选项至少不满足其中一个条件。"
+      ],
+      "id": "fq-auto-44c35cb0770a6c41bb68c9bbf64c6f1d",
+      "public_category": "ai",
+      "question": [
+        "A two-digit number has digit sum 10. It is 36 greater than the number formed by reversing its digits. What is the number?",
+        "一个两位数的各位数字之和是10。这个数比把数字倒过来后得到的数大36。这个数是多少？",
+        [
+          "64|64",
+          "73|73",
+          "82|82",
+          "55|55"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "The bell time is the true time shown by the accurate clock. Clock A is 6 minutes fast, so 9:21 means the real time is 9:15. Clock B is 4 minutes slow, and 9:11 also points to 9:15, so the evidence is consistent. Therefore the bell rang at 9:15 exactly.",
+        "钟声时刻应以准确的钟为准。A钟快6分钟，所以显示9:21时，真实时间是9:15。B钟慢4分钟，显示9:11时也对应9:15，说明证据一致。因此，钟声实际发生在9:15整。"
+      ],
+      "id": "fq-auto-4a2c99e19d75f73a12f6e384b627770d",
+      "public_category": "ai",
+      "question": [
+        "A vault bell rings once at the true time. Clock A is 6 minutes fast and shows 9:21 when the bell rings. Clock B is 4 minutes slow and shows 9:11 at that same moment. What is the real bell time?",
+        "金库的钟声在真实时间只响一次。A钟快6分钟，在钟声响起时显示9:21；B钟慢4分钟，同一时刻显示9:11。真实的钟声时刻是多少？",
+        [
+          "9:12|9:12",
+          "9:15|9:15",
+          "9:18|9:18",
+          "9:21|9:21"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "Use the stated rule on English letters only: move each consonant to the next consonant in the alphabet, while vowels stay the same. F becomes G, I stays I, S becomes T, and H becomes J, so FISH becomes GITJ. The other choices fail because they either move vowels or use ordinary alphabet order instead of consonant order.",
+        "按规则只处理英语字母：辅音按辅音表前进一位，元音不变。F 变 G，I 不变，S 变 T，H 变 J，所以 FISH 变成 GITJ。其他选项要么动了元音，要么没按辅音顺序。"
+      ],
+      "id": "fq-auto-4c526c2ef0fa3239bef4aaa07f41c2fa",
+      "public_category": "featured",
+      "question": [
+        "Rule: in the English alphabet, replace each consonant by the next consonant; vowels stay unchanged. What does 'FISH' become?",
+        "规则：在英语字母表中，每个辅音都换成下一个辅音，元音保持不变。'FISH' 会变成什么？",
+        [
+          "GIUJ|GIUJ",
+          "GJTK|GJTK",
+          "GITJ|GITJ",
+          "HJTI|HJTI"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "A 5-frame strip is read left to right, and reversing it swaps frame 1 with 5 and frame 2 with 4, while the centre frame stays fixed. The three pair-sums are 10 and 8, and the whole strip sums to 25, so the centre is 25 - 10 - 8 = 7. That is the only value that fits all constraints.",
+        "五帧胶片从左到右读取，翻转后第1帧与第5帧互换，第2帧与第4帧互换，只有中间帧保持不变。两组对称和分别是10和8，总和是25，所以中心帧为 25 - 10 - 8 = 7。只有它满足全部条件。"
+      ],
+      "id": "fq-auto-547090cceae92a6ea94a6a3b2b57110b",
+      "public_category": "ai",
+      "question": [
+        "A 5-frame film strip has distinct labels. Reversing it swaps frame 1 with 5 and frame 2 with 4, but leaves frame 3 unchanged. If frame 1+5=10, frame 2+4=8, and all five labels sum to 25, what is the centre frame?",
+        "一条 5 帧胶片上的标签都不同。把它倒过来时，第1帧与第5帧互换，第2帧与第4帧互换，但第3帧不变。若第1帧+第5帧=10，第2帧+第4帧=8，且五个标签总和为25，那么中心帧是多少？",
+        [
+          "5|五",
+          "6|六",
+          "7|七",
+          "8|八"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Count overlapping adjacent pairs inside each dot run, and never across spaces. The runs are 2 dots, 4 dots, 2 dots, and 1 dot. A run of n dots contains n-1 adjacent pairs, so the total is 1 + 3 + 1 + 0 = 5. The distractors come from forgetting overlap or counting spaces.",
+        "只数每一段内部重叠的相邻对，空格两边不能相连。四段点数分别是 2、4、2、1。长度为 n 的一段有 n-1 个相邻对，所以总数是 1 + 3 + 1 + 0 = 5。干扰项通常是没算重叠或把空格也算进去。"
+      ],
+      "id": "fq-auto-5e29688f25e27f3b40c31eef9ba99ff2",
+      "public_category": "ai",
+      "question": [
+        "A printed line shows this dot pattern: •• •••• •• •. Spaces do not connect dots. Count every overlapping adjacent pair \"••\" inside each run. How many pairs are there?",
+        "一行打印出的点阵是：•• •••• •• •。空格不连接点。只计算每一段内部重叠的相邻对“••”。共有多少对？",
+        [
+          "4|4",
+          "6|6",
+          "5|5",
+          "7|7"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "Each top symbol changes one step to the right as you move across: triangle, filled right arrow, filled down arrow. The bottom row is the hollow version of the top row in the same column, so the missing middle symbol must be the hollow right arrow. Inspecting the visible shapes is essential here; the text rule alone does not name the answer.",
+        "每个上排图形从左到右依次顺时针转一格：三角形、实心右箭头、实心下箭头。下排是同一列上方图形的空心版本，所以缺失的中间图形只能是空心右箭头。这里必须看清可见图形，不能只靠文字猜。"
+      ],
+      "id": "fq-auto-5f2d97395f49840747d89b4238cfef95",
+      "public_category": "visual",
+      "question": [
+        "Rule: in each column, the lower symbol is the hollow version of the symbol above it. In each row, symbols rotate 90 degrees clockwise from left to right. Top row: ▲ ▶ ▼. Bottom row: △ ? ▽. What belongs in the question mark?",
+        "规则：同一列里，下方图形是上方图形的空心版本；同一行里，图形从左到右顺时针转 90 度。上排：▲ ▶ ▼。下排：△ ? ▽。问号里是什么？",
+        [
+          "△|△",
+          "▷|▷",
+          "▶|▶",
+          "▽|▽"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "Clock A is 20 s fast, so when it shows 14:07:20 the true time is 14:07:00. Sound travels 340 m in 1 s, so B hears the bell 1 s later, at true time 14:07:01. Clock B is 15 s slow, so it shows 14:06:46. The distance and sound speed matter only for that 1 s delay; the other choices miss either the delay or the clock offset.",
+        "A 钟快 20 秒，所以当它显示 14:07:20 时，真实时间是 14:07:00。声音每 1 秒传播 340 m，因此 B 会在 1 秒后听到，也就是 真实时间 14:07:01。B 钟慢 15 秒，所以它显示 14:06:46。距离和声速只用来得到这 1 秒延迟；其他选项都会漏掉延迟或时钟偏差。"
+      ],
+      "id": "fq-auto-6171423f91b26d5aa4d064ec9e604f73",
+      "public_category": "trivia",
+      "question": [
+        "A bell rings in still air. Sound speed is 340 m/s. Clock A is 20 s fast and shows 14:07:20 when the bell truly rings. Clock B is 15 s slow and is 340 m away in a straight line. When B hears the bell, what time does B's clock show?",
+        "一个铃在静止空气中响起。声速是 340 m/s。A 钟快 20 秒，在铃真正响起时显示 14:07:20。B 钟慢 15 秒，且在直线距离上离铃 340 m。B 听到铃声时，B 钟显示什么时间？",
+        [
+          "14:06:45|14:06:45",
+          "14:06:50|14:06:50",
+          "14:07:01|14:07:01",
+          "14:06:46|14:06:46"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Apply the rule exactly as written: remove the middle letter of the 5-letter token, then reverse the remaining four letters. ROUTE loses U and becomes ROTE; reversed, that is ETOR. The distractors come from either reversing first or deleting a different letter, which breaks the stated order of operations.",
+        "严格按规则做：先删去 5 个字母单词的中间字母，再把剩下四个字母倒过来。ROUTE 删掉 U 后变成 ROTE，再反转就是 ETOR。干扰项要么先反转、要么删错字母，因此不符合顺序。"
+      ],
+      "id": "fq-auto-673d15fca6215cb13ed0d1dc107cfb19",
+      "public_category": "featured",
+      "question": [
+        "Rule: for a 5-letter English token, delete the middle letter first, then reverse the remaining letters. What does 'ROUTE' become?",
+        "规则：对一个 5 个字母的英语词元，先删去中间字母，再把剩下的字母倒序。'ROUTE' 会变成什么？",
+        [
+          "ETOR|ETOR",
+          "EORT|EORT",
+          "TORA|TORA",
+          "RTOE|RTOE"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "Start with 120 mL coffee in A and 80 mL milk in B. After pouring 20 mL from A to B, A has 100 mL coffee. B now has 20 mL coffee and 80 mL milk, so its coffee fraction is 20/100 = 1/5. Returning 20 mL from B sends back 4 mL coffee and 16 mL milk. A ends with 104 mL coffee and 16 mL milk, so the coffee fraction is 104/120 = 13/15.",
+        "A 里先有 120 mL 咖啡，B 里先有 80 mL 牛奶。从 A 倒 20 mL 到 B 后，A 剩 100 mL 咖啡。B 变成 20 mL 咖啡和 80 mL 牛奶，所以咖啡占 1/5。再从 B 倒回 20 mL，其中有 4 mL 咖啡和 16 mL 牛奶。于是 A 最后有 104 mL 咖啡和 16 mL 牛奶，咖啡占 104/120 = 13/15。"
+      ],
+      "id": "fq-auto-70eac1e3117fc1047c2952bb15eb948e",
+      "public_category": "trivia",
+      "question": [
+        "A cup A has 120 mL coffee. Cup B has 80 mL milk. Assume perfect mixing and no spills. Pour 20 mL from A into B, mix B fully, then pour 20 mL back into A. What fraction of A is coffee now?",
+        "A 杯有 120 mL 咖啡。B 杯有 80 mL 牛奶。假设完全混匀且无洒漏。先从 A 倒 20 mL 到 B，充分混匀 B，再从 B 倒回 20 mL 到 A。此时 A 中咖啡占多少？",
+        [
+          "4/5|4/5",
+          "11/12|11/12",
+          "13/15|13/15",
+          "5/6|5/6"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "The beaker starts with 18 g of salt in 300 mL. Removing 75 mL takes away 1/4 of the salt, so 13.5 g remain. Replacing with pure water does not restore salt. After the second identical removal from the well-mixed solution, another 1/4 of what remains is removed, leaving 10.125 g. The unique match is 10.125 g.",
+        "中文按同样的均匀混合假设计算：初始 300 mL 中有 18 g 盐。先倒出 75 mL，会带走盐的 1/4，剩下 13.5 g。补入清水不会增加盐。再次从混匀后的溶液中倒出同样的 75 mL，又会带走剩余盐的 1/4，最后剩 10.125 g。只有这一项符合。"
+      ],
+      "id": "fq-auto-735889ca91017a285a830116d75936e9",
+      "public_category": "trivia",
+      "question": [
+        "A beaker has 300 mL of salt solution with 18 g of salt. Assume perfect mixing and that volume is restored exactly with pure water each time. If 75 mL is poured out and replaced twice, how much salt remains?",
+        "一个烧杯里有 300 mL 盐水，含盐 18 g。假设混合完全均匀，而且每次都倒出 75 mL 再补回等量纯水。若重复两次，最后还剩多少盐？",
+        [
+          "10.125 g|10.125 g",
+          "9 g|9 g",
+          "12 g|12 g",
+          "13.5 g|13.5 g"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "Rule: ▲ becomes ●, ● becomes ■, and ■ becomes ▲. Row A is ▲ ● ■ ●. So the new row must be ● ■ ▲ ■. Printed Row B is ● ▲ ▲ ■, and only the second symbol breaks the rule, because ● should become ■ there.",
+        "规则是：▲ 变成 ●，● 变成 ■，■ 变成 ▲。A 行是 ▲ ● ■ ●，所以新行应是 ● ■ ▲ ■。印出的 B 行是 ● ▲ ▲ ■，只有第 2 个符号错了，因为那里 ● 应该变成 ■。"
+      ],
+      "id": "fq-auto-7b50c5d3792de312bf1c3c36206ab34e",
+      "public_category": "visual",
+      "question": [
+        "Rule: ▲ becomes ●, ● becomes ■, and ■ becomes ▲. Row A is ▲ ● ■ ●. Printed Row B is ● ▲ ▲ ■. Which position is wrong?",
+        "规则：▲ 变成 ●，● 变成 ■，■ 变成 ▲。A 行是 ▲ ● ■ ●。印出的 B 行是 ● ▲ ▲ ■。哪一位错了？",
+        [
+          "position 1|第 1 位",
+          "position 2|第 2 位",
+          "position 3|第 3 位",
+          "position 4|第 4 位"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "Dots are just separators here. Removing them from D.O.N leaves DON, and reversing that gives NOD. The other options become GOD, DON, and NED after the same two-step rule, so they do not match the target.",
+        "这里的点只是分隔符。把 D.O.N 里的点去掉后得到 DON，再倒序就得到 NOD。其余选项按同样两步分别会变成 GOD、DON、NED，所以都不符合目标。"
+      ],
+      "id": "fq-auto-95313b9ba8d1d8da22a7fcaf42b5d6c0",
+      "public_category": "featured",
+      "question": [
+        "Rule: dots are not letters. Remove every dot from the quoted token, then reverse the remaining letters. Which option becomes NOD?",
+        "规则：点号不算字母。先删除带引号词元里的所有点，再把剩下的字母倒序。哪个选项会变成 NOD？",
+        [
+          "D.O.N|D.O.N",
+          "D.O.G|D.O.G",
+          "N.O.D|N.O.D",
+          "D.E.N|D.E.N"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "For a rigid sealed container, volume and amount of gas stay constant, so ideal gas pressure is proportional to absolute temperature. Doubling the temperature from 250 K to 500 K therefore doubles the pressure. No gas enters or leaves, and the container cannot expand.",
+        "对于刚性密封容器，体积和气体物质的量都不变，所以理想气体压强与热力学温度成正比。温度从 250 K 变到 500 K，正好翻倍，压强也就翻倍。容器不变形，也没有气体进出。"
+      ],
+      "id": "fq-auto-9af0bfff1bcfec7bb84a6f53b43acc04",
+      "public_category": "trivia",
+      "question": [
+        "A rigid sealed container holds an ideal gas. No gas enters or leaves. Its temperature rises from 250 K to 500 K. What happens to the pressure?",
+        "一个刚性密封容器里装着理想气体。没有气体进出。它的温度从 250 K 升到 500 K。压强会怎样？",
+        [
+          "It halves|变为一半",
+          "It stays the same|保持不变",
+          "It doubles|变为两倍",
+          "It quadruples|变为四倍"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "Because the solution is perfectly mixed, any removed portion has the same dye concentration as the whole. Start with 12 g in 100 mL. After removing 30 mL, 70% of the dye remains: 8.4 g. Replacing with water does not change dye mass. Removing 20 mL again leaves 80% of 8.4 g, which is 6.72 g. The other values ignore one of the two removals.",
+        "因为溶液完全混匀，所以取出的部分和整杯浓度相同。起初有 100 mL 中的 12 g 染料。先取走 30 mL 后，染料剩下 70%，即 8.4 g。再加回清水不会改变染料质量。随后再取走 20 mL，留下的是 8.4 g 的 80%，即 6.72 g。其余选项都忽略了两次取出中的一次。"
+      ],
+      "id": "fq-auto-a1852b181496fb3b8bda4c7f7171c4b5",
+      "public_category": "trivia",
+      "question": [
+        "A 100 mL solution contains 12 g of dye. Assume perfect mixing and no volume change on replacement. Remove 30 mL, replace it with water, mix, then remove 20 mL. How much dye remains?",
+        "一份 100 mL 的溶液含有 12 g 染料。假设完全混匀且补加时体积不变。先取出 30 mL，换成清水并混匀，再取出 20 mL。还剩多少染料？",
+        [
+          "6.72 g|6.72 g",
+          "7.20 g|7.20 g",
+          "5.60 g|5.60 g",
+          "8.40 g|8.40 g"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "Use the stated rule on the quoted token \"MATE\": reverse the letters, then shift each letter forward by 1. MATE becomes ETAM, then FUBN. So the only matching option is \"FUBN\". The other choices fail because they do not come from the exact two-step transformation.",
+        "按题目规则处理带引号的 token \"MATE\"：先倒序，再把每个字母向后移 1 位。MATE 先变成 ETAM，再变成 FUBN。所以正确选项是 \"FUBN\"。其他选项都不符合这两个步骤。"
+      ],
+      "id": "fq-auto-a898567ed3d22af8c6fc37cd003446d3",
+      "public_category": "featured",
+      "question": [
+        "Rule: take the quoted token \"MATE\", reverse it, then shift each letter forward by 1. What do you get?",
+        "规则：先把带引号的 token \"MATE\" 倒序，再把每个字母向后移 1 位。结果是什么？",
+        [
+          "EVBN|EVBN",
+          "FUBN|FUBN",
+          "GVCM|GVCM",
+          "FUBO|FUBO"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "Apply the exact rule to the quoted token in either language: shift each letter forward by 1, wrapping Z to A, then reverse the result. COLD becomes DPME after shifting, and reversing gives EMPD. The other choices are close but fail one step of the rule.",
+        "按题目给出的规则处理“COLD”：每个字母向后移 1 位，Z 回到 A，然后把结果倒过来。COLD 先变成 DPME，再反转得到 EMPD。其余选项都在某一步上不符合规则。"
+      ],
+      "id": "fq-auto-bdf5854e8287431a20b545535ea136e7",
+      "public_category": "featured",
+      "question": [
+        "Rule: shift each letter of \"COLD\" forward by 1 in the alphabet, wrapping Z to A, then reverse the new token. What is the result?",
+        "规则：把“COLD”的每个字母在字母表中向后移 1 位，Z 回到 A，然后把新字符串倒过来。结果是什么？",
+        [
+          "EMPD|EMPD",
+          "DPME|DPME",
+          "EPMD|EPMD",
+          "DMEP|DMEP"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "The printed rule is: flip every open circle and filled circle, then leave the triangle alone. Starting from the top row, the expected second row is ○ ● △ ●. The displayed second row is ○ ● ● ●, so only position 3 breaks the rule. The shapes matter here; you must compare the visible symbols, not guess a pattern.",
+        "印刷规则是：把空心圆和实心圆互相翻转，三角形保持不变。由上排可知，第二排应为 ○ ● △ ●。实际印成 ○ ● ● ●，所以只有第 3 个位置不符合规则。这里必须直接比较可见符号，不能靠猜。"
+      ],
+      "id": "fq-auto-c3b0d9e5ed7d3055d2c9980c2206d539",
+      "public_category": "visual",
+      "question": [
+        "Rule: in the top row, each ● becomes ○ and each ○ becomes ●, while △ stays △. Top row: ● ○ △ ○. Bottom row: ○ ● ● ●. One symbol in the bottom row is wrong. Which position is wrong?",
+        "规则：上排中每个 ● 变成 ○，每个 ○ 变成 ●，而 △ 保持 △。上排是 ● ○ △ ○。下排是 ○ ● ● ●。下排有一个符号印错了。哪一个位置错了？",
+        [
+          "position 1|第 1 个位置",
+          "position 2|第 2 个位置",
+          "position 3|第 3 个位置",
+          "position 4|第 4 个位置"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "Read the whole route backward and flip each arrow direction. The original line is ● → ▲ ↑ ■ ← ◆. Backward order gives ◆ ← ■ ↑ ▲ → ●, and flipping the arrows makes ◆ → ■ ↓ ▲ ← ●. Only the third option matches this exactly.",
+        "把整条路线倒着读，并把每个箭头方向反过来。原行是 ● → ▲ ↑ ■ ← ◆。倒序得到 ◆ ← ■ ↑ ▲ → ●，再把箭头反向后变成 ◆ → ■ ↓ ▲ ← ●。只有第三个选项与它完全一致。"
+      ],
+      "id": "fq-auto-d721c0aa6e682c0a00c3dd08d9c10cda",
+      "public_category": "visual",
+      "question": [
+        "Route shown: ● → ▲ ↑ ■ ← ◆. The return print reverses the whole line and flips every arrow. Which row appears?",
+        "路线显示为：● → ▲ ↑ ■ ← ◆。回程打印会把整行倒过来并把每个箭头反向。会出现哪一行？",
+        [
+          "◆ ← ■ ↑ ▲ → ●|◆ ← ■ ↑ ▲ → ●",
+          "◆ ← ■ ↓ ▲ → ●|◆ ← ■ ↓ ▲ → ●",
+          "◆ → ■ ↓ ▲ ← ●|◆ → ■ ↓ ▲ ← ●",
+          "● ← ▲ ↓ ■ → ◆|● ← ▲ ↓ ■ → ◆"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "Apply the rule to each candidate: reverse the token, then shift every letter forward by one. CAT becomes TAC, and then UBD. So CAT is the only option that matches the target. The Chinese version uses the same quoted English tokens, so the same letter rule works there too.",
+        "把规则用在每个候选词上：先把单词倒过来，再把每个字母向后移一位。CAT 倒过来是 TAC，再变成 UBD，所以只有 CAT 符合目标。中文版本里保留了相同的引号英文 token，因此同样的字母规则也成立。"
+      ],
+      "id": "fq-auto-da6f57801900521835aa43c687962dd2",
+      "public_category": "featured",
+      "question": [
+        "Take the quoted English token, reverse it, then shift every letter forward by one. Which option becomes UBD?",
+        "对带引号的英文 token，先把它倒过来，再把每个字母向后移一位。哪个选项会变成 UBD？",
+        [
+          "CAT|CAT",
+          "DOG|DOG",
+          "PIG|PIG",
+          "HEN|HEN"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "The problem says oxygen is the only limiting factor, the air stone failed, and the betta can gulp air while the guppy cannot. So the guppy is the fish that cannot replace dissolved oxygen and is the one most likely to die. The other choices conflict with the stated abilities or with the observed positions.",
+        "题目已说明空气石停止、只缺氧，并且斗鱼能浮到水面吞气，孔雀鱼不能。这样会缺少补氧能力的是孔雀鱼，所以死掉的是孔雀鱼。其他选项都和这些条件矛盾。"
+      ],
+      "id": "fq-auto-edcde023ce15c39877ae4e83b2dac0d6",
+      "public_category": "trivia",
+      "question": [
+        "A sealed tank has 2 fish. One betta can gulp air; one guppy cannot. The air stone stops. An hour later, the betta is upright near the surface, and the guppy is motionless on the bottom. Oxygen is the only limiting factor. What happened?",
+        "一个密封鱼缸里有 2 条鱼。一条斗鱼能到水面吞气，一条孔雀鱼不能。增氧石停止工作。1 小时后，斗鱼仍在水面附近，孔雀鱼一动不动地躺在底部。并且只缺氧气。发生了什么？",
+        [
+          "The betta died, and the guppy lived.|斗鱼死了，孔雀鱼活着。",
+          "The guppy died, and the betta lived.|孔雀鱼死了，斗鱼活着。",
+          "Both fish died.|两条鱼都死了。",
+          "Both fish lived.|两条鱼都活着。"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "The rule is to reverse the route and replace every arrow by its opposite: right with left, and up with down. So → ↑ ← becomes → ↓ ← after reversing to ← ↑ → and flipping each arrow. Only the fourth option matches that transformed path.",
+        "规则是：先把路线倒过来，再把每个箭头换成相反方向，右换左、上换下。原路 → ↑ ← 倒过来是 ← ↑ →，再逐个反向后得到 → ↓ ←。只有第4个选项与这个结果一致。"
+      ],
+      "id": "fq-auto-f5fcf89adfd71780cb2db33fbfc24738",
+      "public_category": "visual",
+      "question": [
+        "Route rule: reverse the printed path and swap each arrow for its opposite. For → ↑ ←, which option is correct?",
+        "路线规则：先把印出的路径倒序，再把每个箭头换成相反方向。对于 → ↑ ←，哪个选项正确？",
+        [
+          "← ↓ →|← ↓ →",
+          "↑ ← ↓|↑ ← ↓",
+          "← ↑ →|← ↑ →",
+          "→ ↓ ←|→ ↓ ←"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let the number be ab. Swapping digits makes ba, and the difference is 18, so 9(a-b)=18, hence a-b=2. Among the two-digit numbers from 31 to 59 with digit gap 2, only 53 leaves remainder 1 when divided by 4. So 53 is the unique match.",
+        "设这个数为ab。交换数字后变成ba，两者相差18，所以 9(a-b)=18，得到 a-b=2。在 31 到 59 之间，只有 53 的十位比个位大2，而且除以4余1，所以唯一答案是53。"
+      ],
+      "id": "fq-auto-f7218db3f1f73a715d59f4296b956d89",
+      "public_category": "ai",
+      "question": [
+        "A two-digit number is between 30 and 60. Its digits differ by 2, and reversing the digits makes a number 18 smaller. The number also leaves remainder 1 when divided by 4. What is it?",
+        "一个两位数在30到60之间。它的十位与个位相差2，交换数字后会得到一个小18的数。这个数除以4余1。它是多少？",
+        [
+          "42|42",
+          "47|47",
+          "53|53",
+          "58|58"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "The drink is stirred, so every removed 10 mL keeps the same 3:1 coffee to milk ratio. That means the 10 mL taken out contains 7.5 mL coffee and 2.5 mL milk. From 40 mL total, the cup keeps 22.5 mL coffee and 7.5 mL milk. Adding 5 mL pure milk changes only the milk amount, so the coffee still stays 22.5 mL. The other choices confuse the removed sample with the final cup or add coffee that was never added.",
+        "饮料先搅匀，所以取走的 10 mL 仍保持 3:1 的咖啡和牛奶比例。被取走的部分含 7.5 mL 咖啡和 2.5 mL 牛奶。原来 40 mL 里剩下 22.5 mL 咖啡和 7.5 mL 牛奶。再加入 5 mL 纯牛奶后，只改变牛奶量，咖啡仍是 22.5 mL。其余选项把被取走的样本当成最终结果，或平白多算了咖啡。"
+      ],
+      "id": "fq-auto-fc464e18038f29eaa97c158aac25445e",
+      "public_category": "trivia",
+      "question": [
+        "A 40 mL drink is 3:1 coffee to milk. It is stirred, 10 mL is poured out, then 5 mL pure milk is added. How much coffee is in the cup now?",
+        "一杯 40 mL 的饮料中咖啡和牛奶的体积比是 3:1。先搅匀，倒出 10 mL，再加入 5 mL 纯牛奶。此时杯里有多少咖啡？",
+        [
+          "22.5 mL|22.5 mL",
+          "20 mL|20 mL",
+          "25 mL|25 mL",
+          "30 mL|30 mL"
+        ],
+        0
+      ]
+    }
+  ],
+  "schema_version": 3
+}

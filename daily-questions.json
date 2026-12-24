@@ -1,85 +1,85 @@
 {
-  "date": "2026-12-24",
+  "date": "2026-12-25",
   "general": [
     [
-      "Take the quoted English token MARCH. Keep only letters in positions 1, 3, and 5, then reverse the result. Which option remains?",
-      "对英文引号词 MARCH，只保留第 1、3、5 个字母，然后把结果倒过来。哪一项会剩下？",
+      "A two-digit number has digits summing to 9. Reversing its digits makes a number 27 larger. What is the number?",
+      "一个两位数的各位数字和是9。把它的数字倒过来后，新数比原数大27。这个数是多少？",
       [
-        "HMR|HMR",
-        "HRM|HRM",
-        "RMH|RMH",
-        "MHR|MHR"
+        "24|24",
+        "36|36",
+        "45|45",
+        "54|54"
       ],
       1
     ],
     [
-      "Assume no light delay. A vault bell rings once. Sound travels at 340 m/s. A microphone 340 m away records the sound, and the vault clock is 18 s slow. When the microphone records, the clock shows 10:00:12. What was the true strike time?",
-      "假设光无延迟。金库里的钟敲响一次。声速为 340 米/秒。一个距离 340 米的麦克风记录到声音，而且金库时钟慢 18 秒。麦克风记录到声音时，时钟显示 10:00:12。真实的敲钟时刻是什么？",
+      "Follow the visible loop: ▲ → ● → ◆ → ? → ▲. Which symbol belongs at ?",
+      "按可见回路继续：▲ → ● → ◆ → ? → ▲。问号处应是哪个符号？",
       [
-        "10:00:28|10:00:28",
-        "10:00:29|10:00:29",
-        "10:00:30|10:00:30",
-        "10:00:31|10:00:31"
+        "●|●",
+        "◆|◆",
+        "□|□",
+        "▲|▲"
       ],
-      1
+      2
     ],
     [
-      "Rule: swap every ▲ with ● and every ● with ▲, but keep ■ fixed. Starting row: ▲ ● ■ ▲ ●. After one step, which row is correct?",
-      "规则：把每个 ▲ 和 ● 互换，但 ■ 保持不变。起始排列是 ▲ ● ■ ▲ ●。一步之后，哪一行正确？",
+      "Rule: in the English alphabet, replace each consonant by the next consonant; vowels stay unchanged. What does 'FISH' become?",
+      "规则：在英语字母表中，每个辅音都换成下一个辅音，元音保持不变。'FISH' 会变成什么？",
       [
-        "▲ ● ■ ▲ ●|▲ ● ■ ▲ ●",
-        "● ▲ ■ ● ▲|● ▲ ■ ● ▲",
-        "● ● ■ ▲ ▲|● ● ■ ▲ ▲",
-        "▲ ▲ ■ ● ●|▲ ▲ ■ ● ●"
+        "GIUJ|GIUJ",
+        "GJTK|GJTK",
+        "GITJ|GITJ",
+        "HJTI|HJTI"
       ],
-      1
+      2
     ],
     [
-      "Three integers satisfy a+b=17, b+c=19, and a+c=20. What is b?",
-      "三个整数满足 a+b=17，b+c=19，a+c=20。b 等于多少？",
+      "A bell rings in still air. Sound speed is 340 m/s. Clock A is 20 s fast and shows 14:07:20 when the bell truly rings. Clock B is 15 s slow and is 340 m away in a straight line. When B hears the bell, what time does B's clock show?",
+      "一个铃在静止空气中响起。声速是 340 m/s。A 钟快 20 秒，在铃真正响起时显示 14:07:20。B 钟慢 15 秒，且在直线距离上离铃 340 m。B 听到铃声时，B 钟显示什么时间？",
       [
-        "7|7",
-        "8|8",
-        "9|9",
-        "10|10"
+        "14:06:45|14:06:45",
+        "14:06:50|14:06:50",
+        "14:07:01|14:07:01",
+        "14:06:46|14:06:46"
       ],
-      1
+      3
     ],
     [
-      "Rule: reverse the quoted English token, then shift each letter forward by 1 in the alphabet, with Z wrapping to A. Which option becomes BEE?",
-      "规则：先把引号中的英文 token 反过来，再把每个字母在字母表中前移 1 位，Z 循环到 A。哪一项会变成 BEE？",
+      "A two-digit number has digit sum 10. It is 36 greater than the number formed by reversing its digits. What is the number?",
+      "一个两位数的各位数字之和是10。这个数比把数字倒过来后得到的数大36。这个数是多少？",
       [
-        "ADD|ADD",
-        "DDA|DDA",
-        "BDF|BDF",
-        "ACC|ACC"
+        "64|64",
+        "73|73",
+        "82|82",
+        "55|55"
       ],
       1
     ]
   ],
   "general_explanations": [
     [
-      "In MARCH, keep only letters in positions 1, 3, and 5: M, R, H. Reversing that gives HRM. The other choices use the wrong order or a different subset. Because the rule is stated explicitly, the Chinese wording has the same answer.",
-      "在 MARCH 中，只保留第 1、3、5 个字母，得到 M、R、H。再把这三个字母倒过来就是 HRM。其他选项要么顺序错了，要么保留的字母不同。规则已经写明，所以中文题的答案也一样。"
+      "Let the tens digit be a and the ones digit be b. The conditions give a+b=9 and 10b+a = 10(10a+b)+27, so 9(b-a)=27 and b-a=3. Solving with a+b=9 gives a=3, b=6, so the number is 36. The other choices fail one of the two constraints.",
+      "设十位数为 a，个位数为 b。条件给出 a+b=9，且倒转后比原数大27，所以 9(b-a)=27，得到 b-a=3。联立 a+b=9 可得 a=3，b=6，因此原数是36。其他选项都不能同时满足这两个条件。"
     ],
     [
-      "The microphone is 340 m away and sound travels at 340 m/s, so the sound reaches it 1 second after the strike. The slow clock shows 10:00:12 at that moment, so the true recording time is 10:00:30. One second earlier is the strike time: 10:00:29. The other choices miss either the 18-second clock offset or the 1-second travel delay.",
-      "麦克风离钟 340 米，声速是 340 米/秒，所以声音在击响后 1 秒到达。慢 18 秒的钟在那一刻显示 10:00:12，因此真实记录时刻是 10:00:30。再往前 1 秒就是敲钟时刻：10:00:29。其余选项要么漏掉了 18 秒的时钟偏差，要么漏掉了 1 秒传播时间。"
+      "The path is a 4-step loop. Start at ▲. Following the arrows gives ▲ to ● to ◆ to □, then back to ▲. The visible clue is the return to the start after four checkpoints, so the missing symbol must be □ before the loop closes.",
+      "路径是一个四步回路。从 ▲ 出发，按箭头依次到 ●、◆、□，然后回到 ▲。可见线索是四个检查点后回到起点，所以在闭合回路前，空缺应是 □。"
     ],
     [
-      "The rule swaps the two filled shapes and leaves the square alone. So ▲ ● ■ ▲ ● becomes ● ▲ ■ ● ▲. The other rows break that visible pattern.",
-      "规则是把两个实心图形互换，方块不变。所以 ▲ ● ■ ▲ ● 变成 ● ▲ ■ ● ▲。其他选项都不符合这个可见变化。"
+      "Use the stated rule on English letters only: move each consonant to the next consonant in the alphabet, while vowels stay the same. F becomes G, I stays I, S becomes T, and H becomes J, so FISH becomes GITJ. The other choices fail because they either move vowels or use ordinary alphabet order instead of consonant order.",
+      "按规则只处理英语字母：辅音按辅音表前进一位，元音不变。F 变 G，I 不变，S 变 T，H 变 J，所以 FISH 变成 GITJ。其他选项要么动了元音，要么没按辅音顺序。"
     ],
     [
-      "Let the three integers be a, b, and c. From a+b=17, b+c=19, and a+c=20, add the first two equations to get a+2b+c=36. Subtract a+c=20, and 2b=16, so b=8. The other choices fail the system.",
-      "设三个整数为 a、b、c。由 a+b=17，b+c=19，a+c=20，把前两个式子相加得 a+2b+c=36。再减去 a+c=20，得到 2b=16，所以 b=8。其余选项都不满足这组三个方程。"
+      "Clock A is 20 s fast, so when it shows 14:07:20 the true time is 14:07:00. Sound travels 340 m in 1 s, so B hears the bell 1 s later, at true time 14:07:01. Clock B is 15 s slow, so it shows 14:06:46. The distance and sound speed matter only for that 1 s delay; the other choices miss either the delay or the clock offset.",
+      "A 钟快 20 秒，所以当它显示 14:07:20 时，真实时间是 14:07:00。声音每 1 秒传播 340 m，因此 B 会在 1 秒后听到，也就是 真实时间 14:07:01。B 钟慢 15 秒，所以它显示 14:06:46。距离和声速只用来得到这 1 秒延迟；其他选项都会漏掉延迟或时钟偏差。"
     ],
     [
-      "Apply the rule exactly as stated: reverse the token, then shift every letter forward by 1 with Z wrapping to A. DDA reverses to ADD, and ADD becomes BEE. The other choices do not map to BEE under that two-step rule.",
-      "严格按规则操作：先把 token 反过来，再把每个字母在字母表中前移 1 位，Z 回到 A。DDA 反转后是 ADD，而 ADD 变成 BEE。其他选项按这个两步规则都不会得到 BEE。"
+      "Let the tens digit be a and the ones digit be b. The number is 36 larger than its reverse, so 10a+b and 10b+a differ by 36. That gives 9(a-b)=36, so a-b=4. Also a+b=10. Solving gives a=7 and b=3, so the number is 73. The other options fail at least one of the two conditions.",
+      "设十位数为 a，个位数为 b。原数比倒过来的数大36，所以 10a+b 与 10b+a 的差是36，得到 9(a-b)=36，所以 a-b=4。又因为 a+b=10。联立得 a=7，b=3，所以这个数是 73。其余选项至少不满足其中一个条件。"
     ]
   ],
-  "publication_id": "70decc8489410f4b6794cb5a",
+  "publication_id": "e25096b88a58d08204a76a8b",
   "review_policy": "ai_independent_review_v1",
   "schema_version": 2
 }

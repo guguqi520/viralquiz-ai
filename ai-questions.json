@@ -422,6 +422,31 @@
     "visual",
     "visual",
     "trivia",
+    "trivia",
+    "ai",
+    "visual",
+    "ai",
+    "ai",
+    "featured",
+    "ai",
+    "ai",
+    "visual",
+    "trivia",
+    "featured",
+    "trivia",
+    "trivia",
+    "visual",
+    "featured",
+    "trivia",
+    "trivia",
+    "featured",
+    "featured",
+    "visual",
+    "visual",
+    "featured",
+    "trivia",
+    "visual",
+    "ai",
     "trivia"
   ],
   "questions": [
@@ -5077,6 +5102,281 @@
         "Fish A and Fish B both sink.|鱼 A 和鱼 B 都下沉。"
       ],
       1
+    ],
+    [
+      "A two-digit number has digits summing to 9. Reversing its digits makes a number 27 larger. What is the number?",
+      "一个两位数的各位数字和是9。把它的数字倒过来后，新数比原数大27。这个数是多少？",
+      [
+        "24|24",
+        "36|36",
+        "45|45",
+        "54|54"
+      ],
+      1
+    ],
+    [
+      "Follow the visible loop: ▲ → ● → ◆ → ? → ▲. Which symbol belongs at ?",
+      "按可见回路继续：▲ → ● → ◆ → ? → ▲。问号处应是哪个符号？",
+      [
+        "●|●",
+        "◆|◆",
+        "□|□",
+        "▲|▲"
+      ],
+      2
+    ],
+    [
+      "A two-digit number has digit sum 10. It is 36 greater than the number formed by reversing its digits. What is the number?",
+      "一个两位数的各位数字之和是10。这个数比把数字倒过来后得到的数大36。这个数是多少？",
+      [
+        "64|64",
+        "73|73",
+        "82|82",
+        "55|55"
+      ],
+      1
+    ],
+    [
+      "A vault bell rings once at the true time. Clock A is 6 minutes fast and shows 9:21 when the bell rings. Clock B is 4 minutes slow and shows 9:11 at that same moment. What is the real bell time?",
+      "金库的钟声在真实时间只响一次。A钟快6分钟，在钟声响起时显示9:21；B钟慢4分钟，同一时刻显示9:11。真实的钟声时刻是多少？",
+      [
+        "9:12|9:12",
+        "9:15|9:15",
+        "9:18|9:18",
+        "9:21|9:21"
+      ],
+      1
+    ],
+    [
+      "Rule: in the English alphabet, replace each consonant by the next consonant; vowels stay unchanged. What does 'FISH' become?",
+      "规则：在英语字母表中，每个辅音都换成下一个辅音，元音保持不变。'FISH' 会变成什么？",
+      [
+        "GIUJ|GIUJ",
+        "GJTK|GJTK",
+        "GITJ|GITJ",
+        "HJTI|HJTI"
+      ],
+      2
+    ],
+    [
+      "A 5-frame film strip has distinct labels. Reversing it swaps frame 1 with 5 and frame 2 with 4, but leaves frame 3 unchanged. If frame 1+5=10, frame 2+4=8, and all five labels sum to 25, what is the centre frame?",
+      "一条 5 帧胶片上的标签都不同。把它倒过来时，第1帧与第5帧互换，第2帧与第4帧互换，但第3帧不变。若第1帧+第5帧=10，第2帧+第4帧=8，且五个标签总和为25，那么中心帧是多少？",
+      [
+        "5|五",
+        "6|六",
+        "7|七",
+        "8|八"
+      ],
+      2
+    ],
+    [
+      "A printed line shows this dot pattern: •• •••• •• •. Spaces do not connect dots. Count every overlapping adjacent pair \"••\" inside each run. How many pairs are there?",
+      "一行打印出的点阵是：•• •••• •• •。空格不连接点。只计算每一段内部重叠的相邻对“••”。共有多少对？",
+      [
+        "4|4",
+        "6|6",
+        "5|5",
+        "7|7"
+      ],
+      2
+    ],
+    [
+      "Rule: in each column, the lower symbol is the hollow version of the symbol above it. In each row, symbols rotate 90 degrees clockwise from left to right. Top row: ▲ ▶ ▼. Bottom row: △ ? ▽. What belongs in the question mark?",
+      "规则：同一列里，下方图形是上方图形的空心版本；同一行里，图形从左到右顺时针转 90 度。上排：▲ ▶ ▼。下排：△ ? ▽。问号里是什么？",
+      [
+        "△|△",
+        "▷|▷",
+        "▶|▶",
+        "▽|▽"
+      ],
+      1
+    ],
+    [
+      "A bell rings in still air. Sound speed is 340 m/s. Clock A is 20 s fast and shows 14:07:20 when the bell truly rings. Clock B is 15 s slow and is 340 m away in a straight line. When B hears the bell, what time does B's clock show?",
+      "一个铃在静止空气中响起。声速是 340 m/s。A 钟快 20 秒，在铃真正响起时显示 14:07:20。B 钟慢 15 秒，且在直线距离上离铃 340 m。B 听到铃声时，B 钟显示什么时间？",
+      [
+        "14:06:45|14:06:45",
+        "14:06:50|14:06:50",
+        "14:07:01|14:07:01",
+        "14:06:46|14:06:46"
+      ],
+      3
+    ],
+    [
+      "Rule: for a 5-letter English token, delete the middle letter first, then reverse the remaining letters. What does 'ROUTE' become?",
+      "规则：对一个 5 个字母的英语词元，先删去中间字母，再把剩下的字母倒序。'ROUTE' 会变成什么？",
+      [
+        "ETOR|ETOR",
+        "EORT|EORT",
+        "TORA|TORA",
+        "RTOE|RTOE"
+      ],
+      0
+    ],
+    [
+      "A cup A has 120 mL coffee. Cup B has 80 mL milk. Assume perfect mixing and no spills. Pour 20 mL from A into B, mix B fully, then pour 20 mL back into A. What fraction of A is coffee now?",
+      "A 杯有 120 mL 咖啡。B 杯有 80 mL 牛奶。假设完全混匀且无洒漏。先从 A 倒 20 mL 到 B，充分混匀 B，再从 B 倒回 20 mL 到 A。此时 A 中咖啡占多少？",
+      [
+        "4/5|4/5",
+        "11/12|11/12",
+        "13/15|13/15",
+        "5/6|5/6"
+      ],
+      2
+    ],
+    [
+      "A beaker has 300 mL of salt solution with 18 g of salt. Assume perfect mixing and that volume is restored exactly with pure water each time. If 75 mL is poured out and replaced twice, how much salt remains?",
+      "一个烧杯里有 300 mL 盐水，含盐 18 g。假设混合完全均匀，而且每次都倒出 75 mL 再补回等量纯水。若重复两次，最后还剩多少盐？",
+      [
+        "10.125 g|10.125 g",
+        "9 g|9 g",
+        "12 g|12 g",
+        "13.5 g|13.5 g"
+      ],
+      0
+    ],
+    [
+      "Rule: ▲ becomes ●, ● becomes ■, and ■ becomes ▲. Row A is ▲ ● ■ ●. Printed Row B is ● ▲ ▲ ■. Which position is wrong?",
+      "规则：▲ 变成 ●，● 变成 ■，■ 变成 ▲。A 行是 ▲ ● ■ ●。印出的 B 行是 ● ▲ ▲ ■。哪一位错了？",
+      [
+        "position 1|第 1 位",
+        "position 2|第 2 位",
+        "position 3|第 3 位",
+        "position 4|第 4 位"
+      ],
+      1
+    ],
+    [
+      "Rule: dots are not letters. Remove every dot from the quoted token, then reverse the remaining letters. Which option becomes NOD?",
+      "规则：点号不算字母。先删除带引号词元里的所有点，再把剩下的字母倒序。哪个选项会变成 NOD？",
+      [
+        "D.O.N|D.O.N",
+        "D.O.G|D.O.G",
+        "N.O.D|N.O.D",
+        "D.E.N|D.E.N"
+      ],
+      0
+    ],
+    [
+      "A rigid sealed container holds an ideal gas. No gas enters or leaves. Its temperature rises from 250 K to 500 K. What happens to the pressure?",
+      "一个刚性密封容器里装着理想气体。没有气体进出。它的温度从 250 K 升到 500 K。压强会怎样？",
+      [
+        "It halves|变为一半",
+        "It stays the same|保持不变",
+        "It doubles|变为两倍",
+        "It quadruples|变为四倍"
+      ],
+      2
+    ],
+    [
+      "A 100 mL solution contains 12 g of dye. Assume perfect mixing and no volume change on replacement. Remove 30 mL, replace it with water, mix, then remove 20 mL. How much dye remains?",
+      "一份 100 mL 的溶液含有 12 g 染料。假设完全混匀且补加时体积不变。先取出 30 mL，换成清水并混匀，再取出 20 mL。还剩多少染料？",
+      [
+        "6.72 g|6.72 g",
+        "7.20 g|7.20 g",
+        "5.60 g|5.60 g",
+        "8.40 g|8.40 g"
+      ],
+      0
+    ],
+    [
+      "Rule: take the quoted token \"MATE\", reverse it, then shift each letter forward by 1. What do you get?",
+      "规则：先把带引号的 token \"MATE\" 倒序，再把每个字母向后移 1 位。结果是什么？",
+      [
+        "EVBN|EVBN",
+        "FUBN|FUBN",
+        "GVCM|GVCM",
+        "FUBO|FUBO"
+      ],
+      1
+    ],
+    [
+      "Rule: shift each letter of \"COLD\" forward by 1 in the alphabet, wrapping Z to A, then reverse the new token. What is the result?",
+      "规则：把“COLD”的每个字母在字母表中向后移 1 位，Z 回到 A，然后把新字符串倒过来。结果是什么？",
+      [
+        "EMPD|EMPD",
+        "DPME|DPME",
+        "EPMD|EPMD",
+        "DMEP|DMEP"
+      ],
+      0
+    ],
+    [
+      "Rule: in the top row, each ● becomes ○ and each ○ becomes ●, while △ stays △. Top row: ● ○ △ ○. Bottom row: ○ ● ● ●. One symbol in the bottom row is wrong. Which position is wrong?",
+      "规则：上排中每个 ● 变成 ○，每个 ○ 变成 ●，而 △ 保持 △。上排是 ● ○ △ ○。下排是 ○ ● ● ●。下排有一个符号印错了。哪一个位置错了？",
+      [
+        "position 1|第 1 个位置",
+        "position 2|第 2 个位置",
+        "position 3|第 3 个位置",
+        "position 4|第 4 个位置"
+      ],
+      2
+    ],
+    [
+      "Route shown: ● → ▲ ↑ ■ ← ◆. The return print reverses the whole line and flips every arrow. Which row appears?",
+      "路线显示为：● → ▲ ↑ ■ ← ◆。回程打印会把整行倒过来并把每个箭头反向。会出现哪一行？",
+      [
+        "◆ ← ■ ↑ ▲ → ●|◆ ← ■ ↑ ▲ → ●",
+        "◆ ← ■ ↓ ▲ → ●|◆ ← ■ ↓ ▲ → ●",
+        "◆ → ■ ↓ ▲ ← ●|◆ → ■ ↓ ▲ ← ●",
+        "● ← ▲ ↓ ■ → ◆|● ← ▲ ↓ ■ → ◆"
+      ],
+      2
+    ],
+    [
+      "Take the quoted English token, reverse it, then shift every letter forward by one. Which option becomes UBD?",
+      "对带引号的英文 token，先把它倒过来，再把每个字母向后移一位。哪个选项会变成 UBD？",
+      [
+        "CAT|CAT",
+        "DOG|DOG",
+        "PIG|PIG",
+        "HEN|HEN"
+      ],
+      0
+    ],
+    [
+      "A sealed tank has 2 fish. One betta can gulp air; one guppy cannot. The air stone stops. An hour later, the betta is upright near the surface, and the guppy is motionless on the bottom. Oxygen is the only limiting factor. What happened?",
+      "一个密封鱼缸里有 2 条鱼。一条斗鱼能到水面吞气，一条孔雀鱼不能。增氧石停止工作。1 小时后，斗鱼仍在水面附近，孔雀鱼一动不动地躺在底部。并且只缺氧气。发生了什么？",
+      [
+        "The betta died, and the guppy lived.|斗鱼死了，孔雀鱼活着。",
+        "The guppy died, and the betta lived.|孔雀鱼死了，斗鱼活着。",
+        "Both fish died.|两条鱼都死了。",
+        "Both fish lived.|两条鱼都活着。"
+      ],
+      1
+    ],
+    [
+      "Route rule: reverse the printed path and swap each arrow for its opposite. For → ↑ ←, which option is correct?",
+      "路线规则：先把印出的路径倒序，再把每个箭头换成相反方向。对于 → ↑ ←，哪个选项正确？",
+      [
+        "← ↓ →|← ↓ →",
+        "↑ ← ↓|↑ ← ↓",
+        "← ↑ →|← ↑ →",
+        "→ ↓ ←|→ ↓ ←"
+      ],
+      3
+    ],
+    [
+      "A two-digit number is between 30 and 60. Its digits differ by 2, and reversing the digits makes a number 18 smaller. The number also leaves remainder 1 when divided by 4. What is it?",
+      "一个两位数在30到60之间。它的十位与个位相差2，交换数字后会得到一个小18的数。这个数除以4余1。它是多少？",
+      [
+        "42|42",
+        "47|47",
+        "53|53",
+        "58|58"
+      ],
+      2
+    ],
+    [
+      "A 40 mL drink is 3:1 coffee to milk. It is stirred, 10 mL is poured out, then 5 mL pure milk is added. How much coffee is in the cup now?",
+      "一杯 40 mL 的饮料中咖啡和牛奶的体积比是 3:1。先搅匀，倒出 10 mL，再加入 5 mL 纯牛奶。此时杯里有多少咖啡？",
+      [
+        "22.5 mL|22.5 mL",
+        "20 mL|20 mL",
+        "25 mL|25 mL",
+        "30 mL|30 mL"
+      ],
+      0
     ]
   ],
   "routing_policy": "content-category-v1",
