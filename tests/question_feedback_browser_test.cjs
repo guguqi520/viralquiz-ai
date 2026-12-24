@@ -95,6 +95,7 @@ async function mock(route){
    const attach=page.locator('dialog input[name="include_evidence"]');
    assert(await attach.isChecked());await attach.uncheck();assert(!await attach.isChecked());
    assert(await page.locator("dialog .vq-feedback-evidence label").isVisible());
+   assert(await page.locator("dialog .vq-feedback-diagnostics label").isVisible());assert(!await page.locator('dialog input[name="include_diagnostics"]').isChecked());
    await page.locator("dialog").evaluate(node=>node.scrollTop=0);
    await page.screenshot({path:path.join(output,"dialog-"+locale+"-320.png")});
    const dialogLayout=await saveLayout(page,"dialog-"+locale+"-320"),dialogSize=dialogLayout.dialog;

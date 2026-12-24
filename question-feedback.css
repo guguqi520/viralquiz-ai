@@ -18,9 +18,9 @@
 .vq-feedback .vq-feedback-receipt{padding:18px 0;outline-offset:5px;overflow-wrap:anywhere}.vq-feedback-receipt h3{font-size:23px;margin:0 0 12px;color:#d9ffb5}.vq-feedback-ticket{display:block;margin:15px 0 20px;padding:12px;background:#0c1628;border:1px solid #566e87;border-radius:10px;font-size:14px;overflow-wrap:anywhere;user-select:all}
 @media(max-width:380px){.vq-feedback-dialog{padding:17px;width:calc(100vw - 16px);max-height:calc(100dvh - 16px)}.vq-feedback-dialog-top{gap:10px}.vq-feedback-dialog .vq-feedback-dialog-top h2{font-size:23px}.vq-feedback .vq-feedback-actions>.vq-feedback-send{width:100%}.vq-question-tools{align-items:stretch;gap:5px 12px}.vq-question-tools .vq-feedback-trigger{font-size:13px}}
 
-.vq-feedback .vq-feedback-evidence{display:flex;align-items:flex-start;gap:10px;margin:14px 0}
-.vq-feedback .vq-feedback-evidence input[type=checkbox]{flex:0 0 21px;min-height:21px;width:21px;height:21px;padding:0;margin:3px 0 0;cursor:pointer;accent-color:#c6ff6b}
-.vq-feedback .vq-feedback-evidence label{margin:0;min-width:0;cursor:pointer;line-height:1.55}
+.vq-feedback .vq-feedback-evidence,.vq-feedback .vq-feedback-diagnostics{display:flex;align-items:flex-start;gap:10px;margin:14px 0}
+.vq-feedback .vq-feedback-evidence input[type=checkbox],.vq-feedback .vq-feedback-diagnostics input[type=checkbox]{flex:0 0 21px;min-height:21px;width:21px;height:21px;padding:0;margin:3px 0 0;cursor:pointer;accent-color:#c6ff6b}
+.vq-feedback .vq-feedback-evidence label,.vq-feedback .vq-feedback-diagnostics label{margin:0;min-width:0;cursor:pointer;line-height:1.55}
 
 /* Explicitly selected, private screenshot; never auto capture a screen. */
 .vq-feedback-form input[type="file"]{box-sizing:border-box;width:100%;max-width:100%;min-width:0;color:inherit;font:inherit;padding:.5rem;overflow:hidden}

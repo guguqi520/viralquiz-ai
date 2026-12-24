@@ -261,7 +261,7 @@ function form(container,context={}){
  const evidenceRow=evidence?element("div","vq-feedback-note vq-feedback-evidence"):null;
  const include=element("input");include.type="checkbox";include.name="include_evidence";include.id=prefix+"-evidence";include.checked=state.include_evidence!==false;
  if(evidenceRow){const description=element("label","vq-feedback-note",EVIDENCE_LABEL[code]||EVIDENCE_LABEL.en);description.htmlFor=include.id;evidenceRow.append(include,description);body.append(evidenceRow);}
- const diagnosticRow=element("div","vq-feedback-note vq-feedback-evidence");
+ const diagnosticRow=element("div","vq-feedback-note vq-feedback-diagnostics");
  const diagnostic=element("input");diagnostic.type="checkbox";diagnostic.name="include_diagnostics";diagnostic.id=prefix+"-diagnostics";diagnostic.checked=state.include_diagnostics===true;
  diagnosticRow.append(diagnostic,label("diagnosticLabel",diagnostic));body.append(diagnosticRow);
  const status=element("p","vq-feedback-status");status.setAttribute("role","status");status.setAttribute("aria-live","polite");status.tabIndex=-1;
