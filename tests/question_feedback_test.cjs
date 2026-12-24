@@ -7,6 +7,9 @@ const context={locale:"ja",mode:"puzzle-rules"};
 const receipt={ok:true,ticket_reference:"VQ-0123456789ABCDEF0123",received_at:"2026-12-13T08:00:00.000Z",duplicate:false};
 (async()=>{
  const keys=Object.keys(copy.en).sort();
+ const bare={VQLocale:{register(namespace,catalog){this.loaded=catalog;}}};
+ const vm=require("node:vm");vm.runInNewContext(require("node:fs").readFileSync(require("node:path").join(__dirname,"../question-feedback-copy.js"),"utf8"),bare);
+ assert.equal(typeof bare.VQLocale.loaded.en.missingEvidence,"string");assert.equal(typeof bare.VQLocale.loaded["zh-CN"].diagnosticLabel,"string");
  for(const [code,values] of Object.entries(copy)){assert.deepEqual(Object.keys(values).sort(),keys,code);for(const key of keys)assert.equal(typeof values[key],"string");}
  assert.deepEqual(Object.keys(copy).sort(),["en","zh-CN","es","pt-BR","ja","de","fr",...require("../i18n-new-locales.js").ready].sort());
  const q=["Synthetic public question","合成测试题",["A","B","C","D"],2];
