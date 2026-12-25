@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {handleFeedbackRequest,validateFeedbackRequest,containsSensitiveInformation,TOPICS,LANGUAGES} from '../supabase/functions/player-feedback/handler.ts';
+import {handleFeedbackRequest,validateFeedbackRequest,containsSensitiveInformation,validScreenshot,TOPICS,LANGUAGES} from '../supabase/functions/player-feedback/handler.ts';
 import {executeRpc,verifyUser,handleRequest} from '../supabase/functions/player-feedback/index.ts';
 
 const origin='https://playviralquiz.com', id='10000000-0000-4000-8000-000000000001';
 const reference='VQ-1234567890ABCDEF1234', at='2026-12-13T08:01:02.123456+00:00';
-const base={action:'submit',request_id:'20000000-0000-4000-8000-000000000001',topic:'wrong_answer',question_id:'gq-private-fixture-question',locale:'en',mode:'premium-training',platform:'web',version:'3.6'};
+const base={action:'submit',request_id:'20000000-0000-4000-8000-000000000001',topic:'wrong_answer',question_id:'gq-private-fixture-question',locale:'en',mode:'premium-training',platform:'web',version:'3.6',message:'Synthetic problem description.'};
 const account={id,role:'authenticated',email_confirmed_at:'2026-12-01',is_anonymous:false,app_metadata:{}};
 const receipt={ok:true,ticket_reference:reference,received_at:at,duplicate:false};
 const meta={ticket_reference:reference,topic:'wrong_answer',question_id:base.question_id,locale:'en',mode:'premium-training',platform:'web',version:'3.6',verified_account:false,status:'open',received_at:at,updated_at:at};
@@ -13,11 +13,11 @@ const request=(body,auth,extra={})=>new Request(origin+'/functions/v1/player-fee
 const never=()=>assert.fail('forbidden dependency call');
 const deps={verifyUser:never,executeRpc:async()=>receipt};
 
-test('all seven locales, platforms and bounded opaque question references support anonymous reason-only reports',()=>{
+test('all ten locales, platforms and bounded opaque question references support described anonymous reports',()=>{
  for(const locale of LANGUAGES)for(const platform of ['web','android','ios']) {
   const parsed=validateFeedbackRequest({...base,locale,platform});
   assert.equal(parsed.action,'submit');assert.equal(parsed.payload.locale,locale);assert.equal(parsed.payload.platform,platform);
-  assert.equal(parsed.payload.message,null);assert.equal(parsed.payload.reply_email,null);
+  assert.equal(parsed.payload.message,base.message);assert.equal(parsed.payload.reply_email,null);
  }
  for(const question_id of ['puzzle-lab:v1:ordering:seed_1:2','visual-arcade:v1:odd-1','legacy:v1:abcdef0123456789abcdef','legacy:v1:abc4242424242424242def','gq-private-not-existing']) {
   assert.equal(validateFeedbackRequest({...base,question_id}).payload.question_id,question_id);
@@ -42,8 +42,8 @@ test('strict field whitelist rejects answers, identities, payment details and ar
  for(const key of ['question_id','message','reply_email'])for(const val of [1,true,[],{}])assert.equal(validateFeedbackRequest({...base,[key]:val}).error,'invalid_request');
 });
 test('optional values normalize consistently; Unicode message cap and ASCII email/reference bounds are enforced',()=>{
- const parsed=validateFeedbackRequest({...base,request_id:base.request_id.toUpperCase(),message:' \t\n',reply_email:'',question_id:' '+base.question_id+'\t'});
- assert.equal(parsed.payload.message,null);assert.equal(parsed.payload.reply_email,null);assert.equal(parsed.payload.question_id,base.question_id);
+ const parsed=validateFeedbackRequest({...base,request_id:base.request_id.toUpperCase(),message:' Synthetic report \t\n',reply_email:'',question_id:' '+base.question_id+'\t'});
+ assert.equal(parsed.payload.message,"Synthetic report");assert.equal(parsed.payload.reply_email,null);assert.equal(parsed.payload.question_id,base.question_id);
  assert.equal(parsed.payload.request_id,base.request_id.toLowerCase());
  assert.equal(validateFeedbackRequest({...base,message:'😀'.repeat(1500)}).action,'submit');
  assert.equal(validateFeedbackRequest({...base,message:'😀'.repeat(1501)}).error,'invalid_request');
@@ -64,7 +64,7 @@ test('structured secrets and Luhn-valid cards are rejected without banning ordin
 });
 test('guest reporting skips Auth completely and forwards only normalized whitelisted data',async()=>{
  const calls=[];
- const result=await handleFeedbackRequest(request({...base,message:'',reply_email:''}),{verifyUser:never,executeRpc:async(...args)=>{calls.push(args);return {...receipt,message:'never expose',reply_email:'private@example.invalid',user_id:id};}});
+ const result=await handleFeedbackRequest(request({...base,reply_email:''}),{verifyUser:never,executeRpc:async(...args)=>{calls.push(args);return {...receipt,message:'never expose',reply_email:'private@example.invalid',user_id:id};}});
  assert.equal(result.status,200);assert.deepEqual(await result.json(),receipt);
  assert.deepEqual(calls,[[null,'submit',validateFeedbackRequest(base).payload]]);
  assert.equal(result.headers.get('cache-control'),'private, no-store');assert.equal(result.headers.get('pragma'),'no-cache');
@@ -100,8 +100,8 @@ test('exact web/native origin allowlist, OPTIONS and methods stop before all sid
 });
 test('byte-bounded streaming JSON rejects malformed, oversized, mismatched and invalid UTF-8 before Auth/RPC',async()=>{
  const cases=[
-  new Request(origin,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:'x'.repeat(24577)}),
-  request(base,undefined,{'Content-Length':'99999'}),request(base,undefined,{'Content-Length':'invalid'}),
+  new Request(origin,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:'x'.repeat(220001)}),
+  request(base,undefined,{'Content-Length':'999999'}),request(base,undefined,{'Content-Length':'invalid'}),
   request(base,undefined,{'Content-Length':'1'}),request(base,undefined,{'Content-Type':'application/json-unsafe'}),
   request(base,undefined,{'Content-Type':'text/plain'}),
   new Request(origin,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:'{broken'}),
@@ -111,7 +111,7 @@ test('byte-bounded streaming JSON rejects malformed, oversized, mismatched and i
   const result=await handleFeedbackRequest(cases[i],{verifyUser:never,executeRpc:never});
   assert.equal(result.status,i<3?413:400);assert.equal((await result.json()).error,'invalid_request');
  }
- const oversized=new ReadableStream({start(controller){controller.enqueue(new Uint8Array(12288));controller.enqueue(new Uint8Array(12289));controller.close();}});
+ const oversized=new ReadableStream({start(controller){controller.enqueue(new Uint8Array(110000));controller.enqueue(new Uint8Array(110001));controller.close();}});
  assert.equal((await handleFeedbackRequest(new Request(origin,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:oversized,duplex:'half'}),{verifyUser:never,executeRpc:never})).status,413);
  assert.equal((await handleFeedbackRequest(request({...base,message:'😀'.repeat(1500)}),deps)).status,200);
 });
@@ -186,7 +186,7 @@ test('real transport uses Auth for user JWT and only server credentials for RPC,
   assert.equal(calls[0][0],'https://trfnodkchvztuomvvtkm.supabase.co/auth/v1/user');
   assert.equal(calls[0][1].headers.Authorization,'Bearer header.payload.signature');assert.equal(calls[0][1].cache,'no-store');
   await executeRpc(null,'submit',validateFeedbackRequest(base).payload);
-  const [,rpc]=calls[1];assert.equal(calls[1][0],'https://trfnodkchvztuomvvtkm.supabase.co/rest/v1/rpc/vq_player_feedback_gateway_v2');
+  const [,rpc]=calls[1];assert.equal(calls[1][0],'https://trfnodkchvztuomvvtkm.supabase.co/rest/v1/rpc/vq_player_feedback_gateway_v3');
   assert.equal(rpc.headers.apikey,'sb_secret_fixture_only_not_a_real_key');assert.equal(rpc.headers.Authorization,undefined);
   assert.equal(JSON.parse(rpc.body).p_user_id,null);assert.equal(rpc.cache,'no-store');assert.equal(rpc.redirect,'error');assert.ok(rpc.signal);
   calls.length=0;
@@ -232,4 +232,39 @@ test('private evidence is optional, bounded, question-only and never echoed in a
  }
  const list=await handleFeedbackRequest(request({action:'admin_list'},'Bearer header.payload.signature'),{verifyUser:async()=>manager,executeRpc:async()=>({ok:true,items:[{...meta,mode:publicBase.mode,question_id:publicBase.question_id,has_message:false,has_reply_email:false,question_snapshot:evidence}],has_more:false})});
  assert.equal((await list.json()).items[0].question_snapshot,undefined);
+});
+
+
+test('empty, invisible-only, reference-only and email-only submissions never reach the database',async()=>{
+ for(const topic of TOPICS)for(const message of [undefined,"","  \t\n","\u3000\u00a0","\u200b"]){
+  const payload={...base,topic,message,reply_email:"reply@example.invalid"};
+  assert.equal(validateFeedbackRequest(payload).error,"missing_evidence");
+  const result=await handleFeedbackRequest(request(payload),{verifyUser:never,executeRpc:never});
+  assert.equal(result.status,400);assert.equal((await result.json()).error,"missing_evidence");
+ }
+});
+const sampleJpeg="/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCABAAGADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDxmiius8FeCv8AhMPt3/Ew+yfZfL/5Y+Zu3bv9oYxt/WtK9enQpupUdkiIQlOXLHc5OivWP+FK/wDUwf8Akn/9so/4Ur/1MH/kn/8AbK8/+28B/wA/Pwf+Rv8AUq/8v4o8nor1j/hSv/Uwf+Sf/wBso/4Ur/1MH/kn/wDbKP7bwH/Pz8H/AJB9Sr/y/ijyeivWP+FK/wDUwf8Akn/9so/4Ur/1MH/kn/8AbKP7bwH/AD8/B/5B9Sr/AMv4o8nor1j/AIUr/wBTB/5J/wD2yj/hSv8A1MH/AJJ//bKP7bwH/Pz8H/kH1Kv/AC/ijyeivQvE3wv/AOEd8PXWq/2x9o8jZ+6+zbN25wvXecdc9K89rtw2KpYmHPRd1t1/UxqUp03aasFesfBX/mOf9sP/AGpXk9esfBX/AJjn/bD/ANqVxZ3/ALhU+X5o2wX8ePz/ACPWKKKK/Pz3gooooAKKKKACiiigDk/iX/yT7VP+2X/o1K+e6+hPiX/yT7VP+2X/AKNSvnuvteHP91l/if5I8bMP4q9P8wr1j4K/8xz/ALYf+1K8nr1j4K/8xz/th/7Urrzv/cKny/NGWC/jx+f5HrFFFFfn57wUUUUAFFFFABRRRQByfxL/AOSfap/2y/8ARqV8919CfEv/AJJ9qn/bL/0alfPdfa8Of7rL/E/yR42YfxV6f5hXQ+F/GOoeEvtf2CG1k+07N/nqxxt3Yxhh/eNc9RXuVaUKsHCorpnFGTg+aO56F/wuLxD/AM+el/8AfqT/AOLo/wCFxeIf+fPS/wDv1J/8XXntFcf9lYP/AJ9o2+tVv5j0L/hcXiH/AJ89L/79Sf8AxdH/AAuLxD/z56X/AN+pP/i689oo/srB/wDPtB9arfzHoX/C4vEP/Pnpf/fqT/4uj/hcXiH/AJ89L/79Sf8Axdee0Uf2Vg/+faD61W/mPQv+FxeIf+fPS/8Av1J/8XR/wuLxD/z56X/36k/+Lrz2ij+ysH/z7QfWq38x2OufErWdf0efTLu2sEgn27mijcMNrBhjLEdQO1cdRRXVQw9KhHlpRsjKdSU3eTuf/9k=";
+test('a real selected JPEG alone satisfies intake; malformed, oversized and executable data do not',async()=>{
+ assert.equal(validScreenshot(sampleJpeg),true);
+ const payload={...base,topic:"technical_issue",mode:"contact",question_id:null,message:undefined,screenshot_jpeg:sampleJpeg};
+ assert.equal(validateFeedbackRequest(payload).payload.screenshot_jpeg,sampleJpeg);
+ let writes=0;
+ const response=await handleFeedbackRequest(request(payload),{verifyUser:never,executeRpc:async(id,action,data)=>{writes++;assert.equal(data.screenshot_jpeg,sampleJpeg);assert.equal(data.message,null);return {...receipt,screenshot_jpeg:sampleJpeg};}});
+ assert.equal(response.status,200);assert.equal((await response.json()).screenshot_jpeg,undefined);assert.equal(writes,1);
+ for(const bad of ["",sampleJpeg.slice(0,-4),sampleJpeg+"AAAA","data:image/jpeg;base64,"+sampleJpeg,btoa("<svg onload=alert(1)>"),"A".repeat(192004),btoa("\xff\xd8\xff\xe1\x00\x04AA\xff\xd9")]){
+  const r=await handleFeedbackRequest(request({...payload,screenshot_jpeg:bad}),{verifyUser:never,executeRpc:never});assert.ok([400,413].includes(r.status));assert.equal(validateFeedbackRequest({...payload,screenshot_jpeg:bad}).error,"invalid_screenshot");
+ }
+ const manager={...account,app_metadata:{premium_editor:true}};
+ const detail=await handleFeedbackRequest(request({action:"admin_get",ticket_reference:reference},"Bearer header.payload.signature"),{verifyUser:async()=>manager,executeRpc:async()=>({ok:true,ticket:{...meta,topic:"technical_issue",mode:"contact",question_id:null,message:null,reply_email:null,screenshot_jpeg:sampleJpeg}})});
+ assert.equal((await detail.json()).ticket.screenshot_jpeg,sampleJpeg);
+ const list=await handleFeedbackRequest(request({action:"admin_list"},"Bearer header.payload.signature"),{verifyUser:async()=>manager,executeRpc:async()=>({ok:true,items:[{...meta,has_message:false,has_reply_email:false,screenshot_jpeg:sampleJpeg}],has_more:false})});
+ assert.equal((await list.json()).items[0].screenshot_jpeg,undefined);
+});
+
+
+test("optional device diagnostics are constrained and never substitute for evidence",()=>{
+ const diagnostics={page:"contact.html",model:"Pixel 7",os:"15"};
+ assert.deepEqual(validateFeedbackRequest({...base,diagnostics}).payload.diagnostics,diagnostics);
+ assert.equal(validateFeedbackRequest({...base,diagnostics,message:" "}).error,"missing_evidence");
+ for(const bad of [{page:"contact.html?token=secret"},{model:"https://example.invalid"},{serial:"12345"},{os:"x".repeat(81)},{}])assert.equal(validateFeedbackRequest({...base,diagnostics:bad}).error,"invalid_request");
 });

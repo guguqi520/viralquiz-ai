@@ -13,16 +13,28 @@ Authorization header. It does not read login storage or extend gameplay
 analytics.
 
 Allowed fields are `action`, `request_id`, `topic`, `locale`, `mode`, `platform`,
-`version`, and optional `question_id`, `message`, `reply_email`. The question ID
-is a reference only. Question text, answer choices, correct answers, account
-tokens and player identity are not automatically included. Message length is
-checked as at most 1,500 Unicode code points after trimming. Email is optional,
-ASCII and at most 254 characters. The `version` value identifies this feedback
-client release.
+`version`, and optional `question_id`, `message`, `reply_email`,
+`question_snapshot`, `screenshot_jpeg` and `diagnostics`. **Every new
+report requires a nonblank description or valid evidence**: a user-selected
+PNG/JPEG screenshot (converted locally to bounded JPEG) or the already-supported
+displayed-public-question snapshot. Category, reference, reply email and
+diagnostics alone are never sufficient. The edge and v3 database gateway reject
+empty submissions even for old clients. A snapshot may be omitted on retry only
+if a description or selected screenshot remains. Existing old tickets are
+preserved, not re-notified. The four question topics still require a reference.
 
-The four question topics (`wrong_answer`, `unclear_question`, `broken_question`,
-`translation_issue`) require a reference. Other topics are `technical_issue`,
-`contact`, `complaint`, `suggestion`, and `general-game`.
+The screenshot picker is explicit, shows a preview and allows removal; no
+automatic screen capture, persistent draft, image URL, SVG or EXIF upload. The
+client accepts PNG/JPEG up to 8 MB, decodes/resizes to JPEG with max 1440 pixels
+per side and max 192,000 base64 characters. The Edge validates the decoded JPEG
+structure; the private ticket stores it under existing retention and access
+controls, with the image returned only from authorized admin detail, never a
+receipt or list. Players must redact private/payment information before upload.
+The optional diagnostics checkbox adds a page basename, local device model and
+OS version where available, never a URL query, device ID, login token or raw
+user-agent. Support email remains optional and is prefilled from the verified
+session where available. The new Android native bridge reports its installed
+build number on explicit submission; legacy builds retain the module label.
 
 Only a successful response containing a valid `VQ-` ticket, timestamp and
 duplicate flag displays a received confirmation. Failed requests preserve the
@@ -86,7 +98,7 @@ window.VQQuestionFeedback?.attach(w,{surface:"training",mode:"training-"+session
 The dialog supports Escape, keyboard focus containment and returning focus to
 the original report button. If gameplay replaced that button, focus returns to
 the current report button. A completed asynchronous request does not refocus a
-closed dialog. All seven interface languages use authored copy.
+closed dialog. All ten interface languages use authored copy.
 
 ## Assets and verification
 
@@ -111,7 +123,7 @@ The dedicated `Question feedback UI` workflow installs pinned Playwright
 1.62.1 and Chromium, then executes `tests/question_feedback_browser_test.cjs`.
 It intercepts every remote request, uses only synthetic accounts/tickets, and
 never delivers a production message. Its artifact includes contact-page and
-dialog screenshots at 320 pixels in all seven languages, plus `result.json`.
+dialog screenshots at 320 pixels in all ten languages, plus `result.json`.
 Each screenshot also has layout measurements. Failures save the current page
 and dialog before closing the browser, with the test checkpoint and overflowing
 element dimensions in `failure-context.json`. Presentation screenshots are taken
@@ -124,3 +136,14 @@ are not narrow-screen acceptance.
 This change does not claim deployment, production delivery, email delivery or
 native store acceptance. The local environment's Chromium download was blocked
 by HTTP 403, so actual browser acceptance is delegated to the workflow.
+
+
+### Deploying this change
+Deploy the reviewed, additive v3 migration before the Edge Function (keep its
+existing guest access, manager-only detail and service-only RPC), then publish
+the website. If the website is still cached, the Edge still rejects blank
+submissions. The current installed-store releases cannot acquire the new
+picker or native build bridge until a separately approved Android update.
+Before that update, reconcile the Google Play Data Safety declaration for
+optional user-chosen images and optional diagnostics; do not change or resubmit
+the current 10026 review. Existing billing, ads and iOS suspension are untouched.

@@ -33,6 +33,12 @@ public final class ViralQuizUpdatesPlugin extends Plugin {
             .put("storeOnly", false));
     }
 
+    /** Local build identity only; no Play request or device identifier. */
+    @PluginMethod public void feedbackInfo(PluginCall call) {
+        call.resolve(new JSObject().put("currentBuild", currentBuild).put("currentVersion", currentVersion)
+            .put("model", Build.MODEL).put("os", Build.VERSION.RELEASE));
+    }
+
     @PluginMethod public void check(PluginCall call) {
         if (engine == null) unavailable(call); else engine.check(call::resolve);
     }

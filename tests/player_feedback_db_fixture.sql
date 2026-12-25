@@ -438,3 +438,28 @@ end;
 $$;
 
 select jsonb_build_object('assertions',(select count(*) from fixture_assertions),'result','PASS: v2 snapshot migration, service boundary, manager-only detail, opt-out, retry and retention') as result;
+
+
+-- Required evidence and screenshot route (only isolated fixture rows).
+\ir ../supabase/migrations/20261224233043_player_feedback_required_evidence.sql
+delete from player_support.rate_limits;
+do $$
+declare b jsonb; r jsonb; ref text; shot text:='/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCABAAGADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDxmiius8FeCv8AhMPt3/Ew+yfZfL/5Y+Zu3bv9oYxt/WtK9enQpupUdkiIQlOXLHc5OivWP+FK/wDUwf8Akn/9so/4Ur/1MH/kn/8AbK8/+28B/wA/Pwf+Rv8AUq/8v4o8nor1j/hSv/Uwf+Sf/wBso/4Ur/1MH/kn/wDbKP7bwH/Pz8H/AJB9Sr/y/ijyeivWP+FK/wDUwf8Akn/9so/4Ur/1MH/kn/8AbKP7bwH/AD8/B/5B9Sr/AMv4o8nor1j/AIUr/wBTB/5J/wD2yj/hSv8A1MH/AJJ//bKP7bwH/Pz8H/kH1Kv/AC/ijyeivQvE3wv/AOEd8PXWq/2x9o8jZ+6+zbN25wvXecdc9K89rtw2KpYmHPRd1t1/UxqUp03aasFesfBX/mOf9sP/AGpXk9esfBX/AJjn/bD/ANqVxZ3/ALhU+X5o2wX8ePz/ACPWKKKK/Pz3gooooAKKKKACiiigDk/iX/yT7VP+2X/o1K+e6+hPiX/yT7VP+2X/AKNSvnuvteHP91l/if5I8bMP4q9P8wr1j4K/8xz/ALYf+1K8nr1j4K/8xz/th/7Urrzv/cKny/NGWC/jx+f5HrFFFFfn57wUUUUAFFFFABRRRQByfxL/AOSfap/2y/8ARqV8919CfEv/AJJ9qn/bL/0alfPdfa8Of7rL/E/yR42YfxV6f5hXQ+F/GOoeEvtf2CG1k+07N/nqxxt3Yxhh/eNc9RXuVaUKsHCorpnFGTg+aO56F/wuLxD/AM+el/8AfqT/AOLo/wCFxeIf+fPS/wDv1J/8XXntFcf9lYP/AJ9o2+tVv5j0L/hcXiH/AJ89L/79Sf8AxdH/AAuLxD/z56X/AN+pP/i689oo/srB/wDPtB9arfzHoX/C4vEP/Pnpf/fqT/4uj/hcXiH/AJ89L/79Sf8Axdee0Uf2Vg/+faD61W/mPQv+FxeIf+fPS/8Av1J/8XR/wuLxD/z56X/36k/+Lrz2ij+ysH/z7QfWq38x2OufErWdf0efTLu2sEgn27mijcMNrBhjLEdQO1cdRRXVQw9KhHlpRsjKdSU3eTuf/9k='; n bigint; manager uuid:='10000000-0000-4000-8000-000000000002';
+begin
+ n:=(select count(*) from player_support.tickets);
+ b:=fixture_body(jsonb_build_object('topic','technical_issue','mode','contact','question_id',null,'message','  ','reply_email',''));
+ perform fixture_assert(public.vq_player_feedback_gateway_v3(null,'submit',b)->>'error'='missing_evidence','v3 blocks an empty report');
+ perform fixture_assert(public.vq_player_feedback_gateway_v3(null,'submit',b||jsonb_build_object('screenshot_jpeg','not-an-image'))->>'error'='invalid_screenshot','v3 invalid screenshot rejected');
+ perform fixture_assert((select count(*) from player_support.tickets)=n,'invalid reports write no tickets');
+ r:=public.vq_player_feedback_gateway_v3(null,'submit',b||jsonb_build_object('screenshot_jpeg',shot));
+ perform fixture_assert(r->>'ok'='true' and r->>'duplicate'='false' and not (r ? 'screenshot_jpeg'),'v3 screenshot only succeeds without leaking data');
+ ref:=r->>'ticket_reference';
+ perform fixture_assert((select screenshot_jpeg=shot from player_support.tickets where ticket_reference=ref),'private screenshot stored exactly');
+ perform fixture_assert(public.vq_player_feedback_gateway_v3(null,'submit',b||jsonb_build_object('screenshot_jpeg',shot))->>'duplicate'='true','v3 identical screenshot retry deduplicated');
+ perform fixture_assert(public.vq_player_feedback_gateway_v3(null,'admin_get',jsonb_build_object('ticket_reference',ref))->>'error'='admin_required','v3 guest cannot access screenshots');
+ perform fixture_assert(public.vq_player_feedback_gateway_v3(manager,'admin_get',jsonb_build_object('ticket_reference',ref))->'ticket'->>'screenshot_jpeg'=shot,'v3 admin explicitly opens screenshot');
+ perform fixture_assert(not has_function_privilege('anon','public.vq_player_feedback_gateway_v3(uuid,text,jsonb)','execute') and not has_function_privilege('authenticated','public.vq_player_feedback_gateway_v3(uuid,text,jsonb)','execute'),'v3 service-only entry');
+ perform fixture_assert(not has_table_privilege('anon','player_support.tickets','select') and not has_table_privilege('authenticated','player_support.tickets','select'),'screenshot remains private');
+end;
+$$;
+select jsonb_build_object('result','PASS: required evidence and private screenshot') as result;
