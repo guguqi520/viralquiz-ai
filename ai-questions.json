@@ -472,7 +472,31 @@
     "trivia",
     "ai",
     "ai",
-    "visual"
+    "visual",
+    "featured",
+    "ai",
+    "featured",
+    "ai",
+    "trivia",
+    "trivia",
+    "ai",
+    "featured",
+    "visual",
+    "visual",
+    "ai",
+    "visual",
+    "ai",
+    "visual",
+    "visual",
+    "trivia",
+    "visual",
+    "trivia",
+    "featured",
+    "featured",
+    "trivia",
+    "ai",
+    "featured",
+    "trivia"
   ],
   "questions": [
     [
@@ -5675,6 +5699,270 @@
         "◆ → ● ← ▲|◆ → ● ← ▲",
         "◆ → ● → ▲|◆ → ● → ▲",
         "▲ ← ● → ◆|▲ ← ● → ◆"
+      ],
+      1
+    ],
+    [
+      "Rule: move the last letter to the front, then shift each vowel A E I O U to the next vowel in that cycle. Which quoted token becomes TURBO?",
+      "规则：先把最后一个字母移到最前面，再把每个元音 A E I O U 改成循环中的下一个元音。哪个带引号的 token 会变成 TURBO？",
+      [
+        "orbit|orbit",
+        "robot|robot",
+        "probe|probe",
+        "stone|stone"
+      ],
+      0
+    ],
+    [
+      "A three-day notebook tally follows this rule: Tuesday is 7 more than Monday, Wednesday is double Tuesday, and the total is 69. What was Monday's count?",
+      "三天记号本的数量遵循这个规则：周二比周一多 7，周三是周二的 2 倍，三天总和是 69。周一是多少？",
+      [
+        "10|10",
+        "11|11",
+        "12|12",
+        "13|13"
+      ],
+      2
+    ],
+    [
+      "Use a=1, b=2, ..., z=26. Which quoted English token has a letter sum of 24?",
+      "按 a=1，b=2，……，z=26 计值。哪个英文引号词的字母和等于 24？",
+      [
+        "MOP|MOP",
+        "RUG|RUG",
+        "BEE|BEE",
+        "CAT|CAT"
+      ],
+      3
+    ],
+    [
+      "Three integers add to 19. The second is 1 more than twice the first, and the third is 2 more than the first. What is the second integer?",
+      "三个整数的和是 19。第二个数比第一个数的 2 倍多 1，第三个数比第一个数多 2。第二个数是多少？",
+      [
+        "6|6",
+        "9|9",
+        "10|10",
+        "12|12"
+      ],
+      1
+    ],
+    [
+      "Cup A has 120 mL of drink with 25% milk. Cup B has 80 mL of pure milk. Pour 40 mL from A into B, stir both cups, then pour 40 mL from B back into A. Assume perfect mixing and no loss. What fraction of A is milk at the end?",
+      "A 杯有 120 mL 饮料，其中 25% 是牛奶。B 杯有 80 mL 纯牛奶。先从 A 倒 40 mL 到 B，充分搅匀两杯，再从 B 倒回 40 mL 到 A。假设完全混匀且没有损失。最后 A 杯里牛奶占多少？",
+      [
+        "1/4|1/4",
+        "1/3|1/3",
+        "5/12|5/12",
+        "1/2|1/2"
+      ],
+      2
+    ],
+    [
+      "Two fish are in separate identical tanks on scales. Each fish is fully submerged, has the same volume as the other, and is held by a thread from an external stand so it does not touch the tank. Ignore overflow. Which scale reading is larger?",
+      "两条鱼分别在两个相同水箱里，水箱都放在秤上。每条鱼都完全浸没，体积也相同，并由外部支架上的细线悬挂，所以鱼不接触水箱。忽略溢水。哪个秤读数更大？",
+      [
+        "Tank A reads more|A 水箱读数更大",
+        "Tank B reads more|B 水箱读数更大",
+        "They read the same|两边读数相同",
+        "Not enough information|信息不足"
+      ],
+      2
+    ],
+    [
+      "A two-digit number has digit sum 11. If you reverse its digits, the original number is 27 larger than the reversed one. Which number is it?",
+      "一个两位数的各位数字和是11。把它的数字倒过来后，原数比倒过来的数大27。这个数是多少？",
+      [
+        "63|63",
+        "52|52",
+        "74|74",
+        "83|83"
+      ],
+      2
+    ],
+    [
+      "Rule for the quoted English token 'film': move each letter 2 places forward in the alphabet, then reverse the whole result. What is the final token?",
+      "规则：对引号中的英文 token 'film'，先把每个字母在字母表中前移2位，再把整个结果反转。最终 token 是什么？",
+      [
+        "hkno|hkno",
+        "onkh|onkh",
+        "fjmo|fjmo",
+        "nkoh|nkoh"
+      ],
+      1
+    ],
+    [
+      "Rule: move the last symbol to the front, then change shapes by ▲→■, ■→●, and ●→▲. Row A is ▲ ● ■ ▲. Row B is ■ ● ▲ ●. One symbol in Row B is wrong. Which position is wrong?",
+      "规则：先把最后一个符号移到最前面，再按 ▲→■、■→●、●→▲ 变形。A 行是 ▲ ● ■ ▲。B 行是 ■ ● ▲ ●。B 行里有一个符号错了。哪一位错了？",
+      [
+        "1|1",
+        "2|2",
+        "3|3",
+        "4|4"
+      ],
+      1
+    ],
+    [
+      "Rule: each bottom symbol is the vertical flip of the symbol above it. The grid is [▲ → ○] on top and [? → ○] below. Which symbol belongs in ?",
+      "规则：每一列下方的图形都是上方图形的上下翻转。上排是 [▲ → ○]，下排是 [? → ○]。? 里该放哪个符号？",
+      [
+        "▼|▼",
+        "▲|▲",
+        "▶|▶",
+        "◀|◀"
+      ],
+      0
+    ],
+    [
+      "A two-digit code is between 40 and 80. Its digits add to 10, and the code is 18 more than the reversed digits. What is the code?",
+      "一个两位数密码在 40 到 80 之间。它的两个数字之和为 10，而且这个数比把数字倒过来后的数大 18。密码是多少？",
+      [
+        "46|46",
+        "58|58",
+        "64|64",
+        "82|82"
+      ],
+      2
+    ],
+    [
+      "Rule: every ▲ becomes ●, every ● becomes ▲, and every → becomes ←. Apply it to ▲ → ● → ▲. Which row is the result?",
+      "规则：每个 ▲ 变成 ●，每个 ● 变成 ▲，每个 → 变成 ←。把它应用到 ▲ → ● → ▲。哪一行是结果？",
+      [
+        "● ← ▲ ← ●|● ← ▲ ← ●",
+        "▲ ← ● ← ▲|▲ ← ● ← ▲",
+        "● → ▲ → ●|● → ▲ → ●",
+        "● ← ● ← ▲|● ← ● ← ▲"
+      ],
+      0
+    ],
+    [
+      "An integer code is between 56 and 73 inclusive. Dividing it by 7 leaves remainder 3, and dividing it by 5 leaves remainder 1. Which code works?",
+      "一个整数密码在 56 到 73 之间（含两端）。它除以 7 余 3，除以 5 余 1。哪个密码符合？",
+      [
+        "60|60",
+        "66|66",
+        "71|71",
+        "73|73"
+      ],
+      1
+    ],
+    [
+      "A route starts at S, goes to A, then B, then C, and returns by the same road. On the printed row, exactly one arrow is wrong: S → A → B → C → B ← A ← S. Which row is fully correct?",
+      "路线从 S 出发，依次到 A、B、C，再沿同一条路返回。印出的那一行里只有一个箭头错了：S → A → B → C → B ← A ← S。哪一行完全正确？",
+      [
+        "S → A → B → C ← B ← A ← S|S → A → B → C ← B ← A ← S",
+        "S → A → B → C → B ← A ← S|S → A → B → C → B ← A ← S",
+        "S → A → B ← C ← B ← A ← S|S → A → B ← C ← B ← A ← S",
+        "S ← A → B → C ← B ← A ← S|S ← A → B → C ← B ← A ← S"
+      ],
+      0
+    ],
+    [
+      "Rule: each step rotates every arrow 90 degrees clockwise, and every ● swaps with ○. The panels are ●↑○, then ○→●, then ●↓○. What comes next?",
+      "规则：每一步里，所有箭头都顺时针旋转 90 度，所有 ● 与 ○ 互换。图形依次是 ●↑○，然后是 ○→●，再然后是 ●↓○。下一格是什么？",
+      [
+        "●→○|●→○",
+        "●↑○|●↑○",
+        "○←●|○←●",
+        "○→●|○→●"
+      ],
+      2
+    ],
+    [
+      "A uniform block floats in fresh water with 1/4 of its volume above the surface. In a liquid 1.2 times as dense as fresh water, and still floating, what fraction is above the surface? Assume the block's mass stays the same.",
+      "一个均匀方块在淡水中漂浮，体积有 1/4 露出水面。若放入密度是淡水 1.2 倍的液体中且仍然漂浮，露出水面的体积分数是多少？假设方块质量不变。",
+      [
+        "1/4|1/4",
+        "3/8|3/8",
+        "2/5|2/5",
+        "5/8|5/8"
+      ],
+      1
+    ],
+    [
+      "Each step, every arrow turns 90 degrees clockwise: ↑ → ↓ ←. The first row is ↑ → ↓, and the second row is → ↓ ←. What is the third row?",
+      "每一步里，每个箭头都顺时针转 90 度：↑ → ↓ ←。第一行是 ↑ → ↓，第二行是 → ↓ ←。第三行是什么？",
+      [
+        "↑ ← →|↑ ← →",
+        "→ ← ↑|→ ← ↑",
+        "↓ ← ↑|↓ ← ↑",
+        "↓ ↑ ←|↓ ↑ ←"
+      ],
+      2
+    ],
+    [
+      "Assume the gas is the same and the temperature is the same in all four cases. Pressure is proportional to mass divided by volume. Which container has the highest pressure: A 6 g in 4 L, B 5 g in 3 L, C 8 g in 6 L, or D 7 g in 5 L?",
+      "假设四种情况里气体相同、温度相同。压强与质量除以体积成正比。哪一个容器的压强最高：A 是 6 g 装在 4 L，B 是 5 g 装在 3 L，C 是 8 g 装在 6 L，D 是 7 g 装在 5 L？",
+      [
+        "A|A",
+        "B|B",
+        "C|C",
+        "D|D"
+      ],
+      1
+    ],
+    [
+      "Use A=1, B=2, ..., Z=26. Which quoted token has letter values that add to 26?",
+      "使用 A=1、B=2、……、Z=26。哪个带引号的 token 的字母值总和是 26？",
+      [
+        "CAT|CAT",
+        "BEE|BEE",
+        "DOG|DOG",
+        "BAD|BAD"
+      ],
+      2
+    ],
+    [
+      "For the token STAMP, remove the first and last letters, then reverse the remaining letters. Which option is correct?",
+      "对词语 STAMP，先去掉第一个和最后一个字母，再把剩下的字母倒过来。哪一项正确？",
+      [
+        "ATM|ATM",
+        "TMA|TMA",
+        "AMT|AMT",
+        "MAT|MAT"
+      ],
+      3
+    ],
+    [
+      "Assume same gas and same temperature, and that pressure is proportional to mass divided by volume. Which container has the lowest pressure: P 8 g in 10 L, Q 9 g in 10 L, R 11 g in 10 L, or S 8 g in 8 L?",
+      "假设是同一种气体、同一温度，而且压强与质量除以体积成正比。哪一个容器的压强最低：P为8克装在10升，Q为9克装在10升，R为11克装在10升，还是S为8克装在8升？",
+      [
+        "P|P",
+        "Q|Q",
+        "R|R",
+        "S|S"
+      ],
+      0
+    ],
+    [
+      "A counter starts at 2. ADD n adds n and records it. UNDO reverses the latest recorded ADD. MARK clears the history without changing the counter. Run: ADD 5, ADD 3, UNDO, MARK, ADD 4, UNDO, UNDO. What is the final value?",
+      "计数器从 2 开始。ADD n 表示加 n，并记录这次加法；UNDO 撤销最近一次有记录的 ADD；MARK 只清空记录，不改变数值。依次执行：ADD 5、ADD 3、UNDO、MARK、ADD 4、UNDO、UNDO。最后的数值是多少？",
+      [
+        "5|5",
+        "6|6",
+        "9|9",
+        "7|7"
+      ],
+      3
+    ],
+    [
+      "Apply this rule to the quoted token 'PLAN': delete the 2nd and 4th letters, then reverse what is left. What do you get?",
+      "把这个规则用在带引号的词 'PLAN' 上：删去第 2 个和第 4 个字母，再把剩下的字母倒序。结果是什么？",
+      [
+        "PA|PA",
+        "AP|AP",
+        "PN|PN",
+        "LA|LA"
+      ],
+      1
+    ],
+    [
+      "A 100 mL sugar solution contains 20 g sugar and is perfectly mixed. Remove 25 mL, replace it with water, then repeat once. Assume volume stays 100 mL each time. How much sugar remains?",
+      "100 mL 的糖水里有 20 g 糖，并且完全混匀。先取出 25 mL，补回等量清水，再重复一次。假设每次体积都保持 100 mL。最后还剩多少糖？",
+      [
+        "10 g|10 g",
+        "11.25 g|11.25 g",
+        "12.5 g|12.5 g",
+        "15 g|15 g"
       ],
       1
     ]

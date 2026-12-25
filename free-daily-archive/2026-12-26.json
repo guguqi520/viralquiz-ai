@@ -1,0 +1,514 @@
+{
+  "accepted_count": 24,
+  "audience": "free",
+  "date": "2026-12-26",
+  "review_policy": "ai_independent_review_v1",
+  "routing_policy": "content-category-v1",
+  "rows": [
+    {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "The rule says to move the last letter to the front, then advance each vowel one step in the cycle A to E to I to O to U to A. ORBIT becomes TORBI, and then TURBO. The other tokens become different results, so only ORBIT fits.",
+        "规则要求先把最后一个字母移到最前面，再把每个元音按 A 到 E 到 I 到 O 到 U 到 A 的循环前移一位。ORBIT 先变成 TORBI，再变成 TURBO。其他 token 的结果都不同，所以只有 ORBIT 符合。"
+      ],
+      "id": "fq-auto-1614f75cd9ae0518d0f7c016227bd38a",
+      "public_category": "featured",
+      "question": [
+        "Rule: move the last letter to the front, then shift each vowel A E I O U to the next vowel in that cycle. Which quoted token becomes TURBO?",
+        "规则：先把最后一个字母移到最前面，再把每个元音 A E I O U 改成循环中的下一个元音。哪个带引号的 token 会变成 TURBO？",
+        [
+          "orbit|orbit",
+          "robot|robot",
+          "probe|probe",
+          "stone|stone"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "Let x be the true amount on Monday. The clue says the Tuesday amount is 7 more than Monday, and Wednesday is twice Tuesday. The three-day total is 69, so x + (x+7) + 2(x+7) = 69. That gives 4x + 21 = 69, so x = 12. The trap is to add 7 only once, but Tuesday and Wednesday both depend on it.",
+        "设周一真实数为 x。题意说周二比周一多 7，周三是周二的 2 倍。三天总和是 69，所以 x + (x+7) + 2(x+7) = 69。化简得 4x+21=69，因此 x=12。干扰项是只给 7 加一次，但周二和周三都受它影响。"
+      ],
+      "id": "fq-auto-1ae391d59172f60b92b68b38c069b88c",
+      "public_category": "ai",
+      "question": [
+        "A three-day notebook tally follows this rule: Tuesday is 7 more than Monday, Wednesday is double Tuesday, and the total is 69. What was Monday's count?",
+        "三天记号本的数量遵循这个规则：周二比周一多 7，周三是周二的 2 倍，三天总和是 69。周一是多少？",
+        [
+          "10|10",
+          "11|11",
+          "12|12",
+          "13|13"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Use the stated letter values a=1 through z=26. Sum the letters in each token: MOP = 13+15+16 = 44, RUG = 18+21+7 = 46, BEE = 2+5+5 = 12, and CAT = 3+1+20 = 24. Only CAT has the required score, so the other options are decoys with different sums.",
+        "按题目规定用 a=1 到 z=26 计值。分别求和：MOP=13+15+16=44，RUG=18+21+7=46，BEE=2+5+5=12，CAT=3+1+20=24。只有 CAT 的总和是 24，所以它是正确答案。"
+      ],
+      "id": "fq-auto-21366b15d50bb981516256ad6655612d",
+      "public_category": "featured",
+      "question": [
+        "Use a=1, b=2, ..., z=26. Which quoted English token has a letter sum of 24?",
+        "按 a=1，b=2，……，z=26 计值。哪个英文引号词的字母和等于 24？",
+        [
+          "MOP|MOP",
+          "RUG|RUG",
+          "BEE|BEE",
+          "CAT|CAT"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let the three integers be a, b, and c. The prompt gives a + b + c = 19, b = 2a + 1, and c = a + 2. Substituting gives 4a + 3 = 19, so a = 4. Then b = 9 and c = 6, so the second number is 9. The other choices fail one of the two link rules or the total.",
+        "设三个整数分别为 a、b、c。题目给出 a + b + c = 19，b = 2a + 1，c = a + 2。代入得 4a + 3 = 19，所以 a = 4。于是 b = 9，c = 6，所以第二个数是 9。其余选项都会违反其中一个关系或总和。"
+      ],
+      "id": "fq-auto-22117b1b070cafee5f551e4eeab06659",
+      "public_category": "ai",
+      "question": [
+        "Three integers add to 19. The second is 1 more than twice the first, and the third is 2 more than the first. What is the second integer?",
+        "三个整数的和是 19。第二个数比第一个数的 2 倍多 1，第三个数比第一个数多 2。第二个数是多少？",
+        [
+          "6|6",
+          "9|9",
+          "10|10",
+          "12|12"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "Track the liquid amounts and assume perfect mixing with no loss. Cup A starts with 120 mL at 25% milk, so it has 30 mL milk and 90 mL coffee. After 40 mL is poured out, A has 20 mL milk and 60 mL coffee. Cup B then has 90 mL milk and 30 mL coffee, so its mixture is 75% milk. Pouring 40 mL back from B to A adds 30 mL milk and 10 mL coffee, leaving A with 50 mL milk in 120 mL total, which is 5/12. Option 2 matches that fraction exactly.",
+        "按题目要求假设充分混匀且无损失。A 杯一开始有 120 mL、其中 25% 是牛奶，所以牛奶 30 mL、咖啡 90 mL。倒出 40 mL 后，A 剩 20 mL 牛奶和 60 mL 咖啡。此时 B 杯共有 90 mL 牛奶和 30 mL 咖啡，混合后牛奶占 75%。再从 B 倒回 40 mL，会带回 30 mL 牛奶和 10 mL 咖啡。于是 A 最后共有 50 mL 牛奶、总量 120 mL，牛奶比例是 5/12。选项 2 正好对应这个值。"
+      ],
+      "id": "fq-auto-2a91bf4e6610192fd6656e0728a12909",
+      "public_category": "trivia",
+      "question": [
+        "Cup A has 120 mL of drink with 25% milk. Cup B has 80 mL of pure milk. Pour 40 mL from A into B, stir both cups, then pour 40 mL from B back into A. Assume perfect mixing and no loss. What fraction of A is milk at the end?",
+        "A 杯有 120 mL 饮料，其中 25% 是牛奶。B 杯有 80 mL 纯牛奶。先从 A 倒 40 mL 到 B，充分搅匀两杯，再从 B 倒回 40 mL 到 A。假设完全混匀且没有损失。最后 A 杯里牛奶占多少？",
+        [
+          "1/4|1/4",
+          "1/3|1/3",
+          "5/12|5/12",
+          "1/2|1/2"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "Each fish is fully submerged in its own identical tank, and both fish have the same volume. The scale reads tank plus water plus the downward reaction from buoyancy. Since buoyant force depends on displaced water volume, and the volumes are equal, the added load is equal in both tanks. The fish masses do not change the reading here.",
+        "两条鱼都完全浸没在各自相同的水箱里，而且体积相同。秤读的是水箱加水，再加上浮力对应的反作用力。由于浮力只取决于排开水的体积，而两条鱼体积相等，所以两边增加的载荷相同。此时鱼的质量不会改变秤读数。"
+      ],
+      "id": "fq-auto-368bbb75c9886521b74c9a20d1ad5d92",
+      "public_category": "trivia",
+      "question": [
+        "Two fish are in separate identical tanks on scales. Each fish is fully submerged, has the same volume as the other, and is held by a thread from an external stand so it does not touch the tank. Ignore overflow. Which scale reading is larger?",
+        "两条鱼分别在两个相同水箱里，水箱都放在秤上。每条鱼都完全浸没，体积也相同，并由外部支架上的细线悬挂，所以鱼不接触水箱。忽略溢水。哪个秤读数更大？",
+        [
+          "Tank A reads more|A 水箱读数更大",
+          "Tank B reads more|B 水箱读数更大",
+          "They read the same|两边读数相同",
+          "Not enough information|信息不足"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let the original number be 10a + b. The digit sum is 11, so a + b = 11. Reversing the digits makes 10b + a. The original is 27 larger, so (10a + b) - (10b + a) = 27, which simplifies to 9(a - b) = 27 and therefore a - b = 3. Solving together with a + b = 11 gives a = 7 and b = 4, so the number is 74. The other choices do not satisfy both conditions.",
+        "设原数为 10a + b。各位和为 11，所以 a + b = 11。倒过来后是 10b + a。原数比反过来的数大27，因此 (10a + b) - (10b + a) = 27，化简得 9(a - b) = 27，所以 a - b = 3。联立 a + b = 11 得 a = 7、b = 4，所以这个数是74。其余选项不能同时满足两条条件。"
+      ],
+      "id": "fq-auto-388180653ef84f913ff46af71f6bfcee",
+      "public_category": "ai",
+      "question": [
+        "A two-digit number has digit sum 11. If you reverse its digits, the original number is 27 larger than the reversed one. Which number is it?",
+        "一个两位数的各位数字和是11。把它的数字倒过来后，原数比倒过来的数大27。这个数是多少？",
+        [
+          "63|63",
+          "52|52",
+          "74|74",
+          "83|83"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "Apply the rule exactly to the quoted token 'film': shift each letter two places forward in the alphabet, then reverse the whole result. film becomes hkno after the shift, and reversing hkno gives onkh. Choice B is the only option that matches both steps. The distractors come from doing only one step or shifting by the wrong amount.",
+        "按规则处理引号中的 token 'film'：先把每个字母在字母表中前移两位，再把整个结果倒过来。film 先变成 hkno，再反转得到 onkh。只有选项 B 同时满足这两步。干扰项分别对应只做一步，或位移步数算错。"
+      ],
+      "id": "fq-auto-4014c112b12880066022e5ba57389df1",
+      "public_category": "featured",
+      "question": [
+        "Rule for the quoted English token 'film': move each letter 2 places forward in the alphabet, then reverse the whole result. What is the final token?",
+        "规则：对引号中的英文 token 'film'，先把每个字母在字母表中前移2位，再把整个结果反转。最终 token 是什么？",
+        [
+          "hkno|hkno",
+          "onkh|onkh",
+          "fjmo|fjmo",
+          "nkoh|nkoh"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "Apply the rule to Row A: move the last symbol to the front, then cycle each shape using ▲→■, ■→●, and ●→▲. From ▲ ● ■ ▲ we get ▲ ▲ ● ■, then ■ ■ ▲ ●. Row B is ■ ● ▲ ●, so only position 2 is wrong; it should be ■, not ●.",
+        "先对 A 行执行规则：把最后一个符号移到最前面，再按 ▲→■、■→●、●→▲ 变形。▲ ● ■ ▲ 会变成 ▲ ▲ ● ■，再变成 ■ ■ ▲ ●。B 行是 ■ ● ▲ ●，所以只有第 2 个位置错了，那里应是 ■，不是 ●。"
+      ],
+      "id": "fq-auto-4149b509e0faa30b2c09cdc7eb85d9ee",
+      "public_category": "visual",
+      "question": [
+        "Rule: move the last symbol to the front, then change shapes by ▲→■, ■→●, and ●→▲. Row A is ▲ ● ■ ▲. Row B is ■ ● ▲ ●. One symbol in Row B is wrong. Which position is wrong?",
+        "规则：先把最后一个符号移到最前面，再按 ▲→■、■→●、●→▲ 变形。A 行是 ▲ ● ■ ▲。B 行是 ■ ● ▲ ●。B 行里有一个符号错了。哪一位错了？",
+        [
+          "1|1",
+          "2|2",
+          "3|3",
+          "4|4"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "In each column, the bottom symbol is the vertical flip of the top symbol: ▲ becomes ▼, → becomes →, and ○ stays ○. The first column is missing, so the only symbol that fits the rule is ▼. The other choices fail because they either keep the triangle pointing up or change symbols that should stay fixed.",
+        "每一列的下方图形都是上方图形的上下翻转：▲ 变成 ▼，→ 仍是 →，○ 还是 ○。第一列缺的是三角形，所以只能填 ▼。其他选项要么把三角形方向写错，要么把本该不变的符号改掉了。"
+      ],
+      "id": "fq-auto-47d8dd1f0a6cbd2f14d476bdd021e019",
+      "public_category": "visual",
+      "question": [
+        "Rule: each bottom symbol is the vertical flip of the symbol above it. The grid is [▲ → ○] on top and [? → ○] below. Which symbol belongs in ?",
+        "规则：每一列下方的图形都是上方图形的上下翻转。上排是 [▲ → ○]，下排是 [? → ○]。? 里该放哪个符号？",
+        [
+          "▼|▼",
+          "▲|▲",
+          "▶|▶",
+          "◀|◀"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "Let the code be 10a+b. The reverse is 10b+a. The clue says the code is 18 more than its reverse, so 9(a-b)=18 and a-b=2. With digits adding to 10, a+b=10. Solving gives a=6 and b=4, so the code is 64. The other choices miss either the digit sum or the 18-gap rule.",
+        "设密码为 10a+b，倒过来是 10b+a。题目说原数比倒过来后的数大 18，所以 9(a-b)=18，得到 a-b=2。又因为两位数字和为 10，所以 a+b=10。联立得 a=6，b=4，密码是 64。其余选项都不满足这两个条件。"
+      ],
+      "id": "fq-auto-50e17ababf7e22bbde606474ee0576d2",
+      "public_category": "ai",
+      "question": [
+        "A two-digit code is between 40 and 80. Its digits add to 10, and the code is 18 more than the reversed digits. What is the code?",
+        "一个两位数密码在 40 到 80 之间。它的两个数字之和为 10，而且这个数比把数字倒过来后的数大 18。密码是多少？",
+        [
+          "46|46",
+          "58|58",
+          "64|64",
+          "82|82"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "Apply the rule to each symbol in order: ▲ becomes ●, → becomes ←, ● becomes ▲, → becomes ←, and ▲ becomes ●. So the transformed row is ● ← ▲ ← ●. The other rows fail because at least one symbol was not flipped correctly.",
+        "按顺序逐个应用规则：▲ 变成 ●，→ 变成 ←，● 变成 ▲，→ 变成 ←，▲ 变成 ●，所以结果是 ● ← ▲ ← ●。其余选项至少有一个符号变换错了。"
+      ],
+      "id": "fq-auto-5a5f7e3dbb39e04f43a17fd4c3caae3c",
+      "public_category": "visual",
+      "question": [
+        "Rule: every ▲ becomes ●, every ● becomes ▲, and every → becomes ←. Apply it to ▲ → ● → ▲. Which row is the result?",
+        "规则：每个 ▲ 变成 ●，每个 ● 变成 ▲，每个 → 变成 ←。把它应用到 ▲ → ● → ▲。哪一行是结果？",
+        [
+          "● ← ▲ ← ●|● ← ▲ ← ●",
+          "▲ ← ● ← ▲|▲ ← ● ← ▲",
+          "● → ▲ → ●|● → ▲ → ●",
+          "● ← ● ← ▲|● ← ● ← ▲"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let x be the code. The range is 56 to 73. Testing the congruences, 66 is the only number in that range with 66 mod 7 = 3 and 66 mod 5 = 1. The other choices fail at least one remainder rule.",
+        "设密码为 x，范围是 56 到 73。逐个检验可知，66 是这个范围内唯一满足 66 除以 7 余 3 且 66 除以 5 余 1 的数。其余选项至少违背一条余数规则。"
+      ],
+      "id": "fq-auto-652480d5137e80f38e949bbd50cdc7bc",
+      "public_category": "ai",
+      "question": [
+        "An integer code is between 56 and 73 inclusive. Dividing it by 7 leaves remainder 3, and dividing it by 5 leaves remainder 1. Which code works?",
+        "一个整数密码在 56 到 73 之间（含两端）。它除以 7 余 3，除以 5 余 1。哪个密码符合？",
+        [
+          "60|60",
+          "66|66",
+          "71|71",
+          "73|73"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "The rule says each arrow in the return leg must point back toward Start. In the printed route, the arrow from C to B still points right, but it should point left. Only the first option fixes that single arrow and keeps the rest of the round trip consistent.",
+        "规则说返回段上的每个箭头都必须朝向起点。印出的路线里，C 到 B 的箭头还在向右，但它应该向左。只有第一个选项把这一处改对，并且其余回程也保持一致。"
+      ],
+      "id": "fq-auto-6c6fecb085897629ef08ff6f4864a801",
+      "public_category": "visual",
+      "question": [
+        "A route starts at S, goes to A, then B, then C, and returns by the same road. On the printed row, exactly one arrow is wrong: S → A → B → C → B ← A ← S. Which row is fully correct?",
+        "路线从 S 出发，依次到 A、B、C，再沿同一条路返回。印出的那一行里只有一个箭头错了：S → A → B → C → B ← A ← S。哪一行完全正确？",
+        [
+          "S → A → B → C ← B ← A ← S|S → A → B → C ← B ← A ← S",
+          "S → A → B → C → B ← A ← S|S → A → B → C → B ← A ← S",
+          "S → A → B ← C ← B ← A ← S|S → A → B ← C ← B ← A ← S",
+          "S ← A → B → C ← B ← A ← S|S ← A → B → C ← B ← A ← S"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "Rule: in each step, every arrow turns 90 degrees clockwise, and every filled dot ● swaps with the hollow dot ○. From the last panel ●↓○, the next panel must be ○←●. The other options break either the arrow turn or the dot swap.",
+        "规则是：每一步里，所有箭头都顺时针转 90 度，所有实心点 ● 与空心点 ○ 互换。由最后一格 ●↓○ 推出下一格必须是 ○←●。其他选项不是箭头转错，就是点的互换关系错了。"
+      ],
+      "id": "fq-auto-71d9464aa662eb5813cbc00a09d79865",
+      "public_category": "visual",
+      "question": [
+        "Rule: each step rotates every arrow 90 degrees clockwise, and every ● swaps with ○. The panels are ●↑○, then ○→●, then ●↓○. What comes next?",
+        "规则：每一步里，所有箭头都顺时针旋转 90 度，所有 ● 与 ○ 互换。图形依次是 ●↑○，然后是 ○→●，再然后是 ●↓○。下一格是什么？",
+        [
+          "●→○|●→○",
+          "●↑○|●↑○",
+          "○←●|○←●",
+          "○→●|○→●"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "The block floats, so the submerged fraction equals the block density divided by liquid density. In freshwater, 1/4 is above the surface, so 3/4 is submerged. That means the block density is 3/4 of freshwater. In the new liquid, whose density is 1.2 times freshwater, the submerged fraction is (3/4)/1.2 = 5/8. So the fraction above the surface is 1 - 5/8 = 3/8. The key idea is that floating depends on density ratio, not total volume.",
+        "物体漂浮时，浸没体积分数等于物体密度除以液体密度。淡水中露出 1/4，所以浸没 3/4，说明方块密度是淡水密度的 3/4。新液体密度是淡水的 1.2 倍，因此浸没分数为 (3/4)/1.2 = 5/8。露出水面的部分就是 1-5/8=3/8。关键不是总体积，而是密度比。"
+      ],
+      "id": "fq-auto-839e48f4e56377d85bcc3fc258def355",
+      "public_category": "trivia",
+      "question": [
+        "A uniform block floats in fresh water with 1/4 of its volume above the surface. In a liquid 1.2 times as dense as fresh water, and still floating, what fraction is above the surface? Assume the block's mass stays the same.",
+        "一个均匀方块在淡水中漂浮，体积有 1/4 露出水面。若放入密度是淡水 1.2 倍的液体中且仍然漂浮，露出水面的体积分数是多少？假设方块质量不变。",
+        [
+          "1/4|1/4",
+          "3/8|3/8",
+          "2/5|2/5",
+          "5/8|5/8"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "Each arrow turns one step clockwise: ↑ becomes →, → becomes ↓, ↓ becomes ←, and ← becomes ↑. Applying that to the second row → ↓ ← gives ↓ ← ↑. Only the third option matches this exact transformed row.",
+        "每个箭头都顺时针转一格：↑ 变 →，→ 变 ↓，↓ 变 ←，← 变 ↑。把这个规则用在第二行 → ↓ ← 上，得到 ↓ ← ↑。只有第三项与这个结果完全一致。"
+      ],
+      "id": "fq-auto-8b7aa494f2f10b377d59ddd0147f6450",
+      "public_category": "visual",
+      "question": [
+        "Each step, every arrow turns 90 degrees clockwise: ↑ → ↓ ←. The first row is ↑ → ↓, and the second row is → ↓ ←. What is the third row?",
+        "每一步里，每个箭头都顺时针转 90 度：↑ → ↓ ←。第一行是 ↑ → ↓，第二行是 → ↓ ←。第三行是什么？",
+        [
+          "↑ ← →|↑ ← →",
+          "→ ← ↑|→ ← ↑",
+          "↓ ← ↑|↓ ← ↑",
+          "↓ ↑ ←|↓ ↑ ←"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "At the same temperature, pressure is proportional to mass divided by volume, so compare m/v for each container. A = 6/4 = 1.5, B = 5/3 about 1.67, C = 8/6 about 1.33, and D = 7/5 = 1.4. B is largest, so it has the highest pressure. The others are lower because their mass-to-volume ratios are smaller.",
+        "在同温下，压强与质量除以体积成正比，所以只要比较各容器的 m/v。A=6/4=1.5，B=5/3 约 1.67，C=8/6 约 1.33，D=7/5=1.4。B 最大，所以压强最高。其余选项的比值都更小。"
+      ],
+      "id": "fq-auto-8bb6b693bcf2eca7ff0d1e020b6a2f9b",
+      "public_category": "trivia",
+      "question": [
+        "Assume the gas is the same and the temperature is the same in all four cases. Pressure is proportional to mass divided by volume. Which container has the highest pressure: A 6 g in 4 L, B 5 g in 3 L, C 8 g in 6 L, or D 7 g in 5 L?",
+        "假设四种情况里气体相同、温度相同。压强与质量除以体积成正比。哪一个容器的压强最高：A 是 6 g 装在 4 L，B 是 5 g 装在 3 L，C 是 8 g 装在 6 L，D 是 7 g 装在 5 L？",
+        [
+          "A|A",
+          "B|B",
+          "C|C",
+          "D|D"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "Use the stated rule: add the letter values A=1 through Z=26. Count the total for each quoted token. CAT gives 3 + 1 + 20 = 24, BEE gives 2 + 5 + 5 = 12, and BAD gives 2 + 1 + 4 = 7. Only DOG gives 4 + 15 + 7 = 26, so it is the unique match. The Chinese line keeps the same quoted English tokens, so the same calculation applies.",
+        "按题目给出的规则，把字母按 A=1 到 Z=26 计值。逐个计算带引号的 token。CAT 是 3+1+20=24，BEE 是 2+5+5=12，BAD 是 2+1+4=7。只有 DOG 是 4+15+7=26，所以它是唯一符合者。中文里保留了相同的带引号英文 token，所以计算完全一样。"
+      ],
+      "id": "fq-auto-a7c77742eeefa8ba5b52abf3a13d8ac2",
+      "public_category": "featured",
+      "question": [
+        "Use A=1, B=2, ..., Z=26. Which quoted token has letter values that add to 26?",
+        "使用 A=1、B=2、……、Z=26。哪个带引号的 token 的字母值总和是 26？",
+        [
+          "CAT|CAT",
+          "BEE|BEE",
+          "DOG|DOG",
+          "BAD|BAD"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Take the token STAMP. Remove the first and last letters to get TAM, then reverse that to MAT. The other options do not match both steps in order. This works in Chinese too because the rule is stated entirely on the English token.",
+        "对词语 STAMP，先去掉首字母和尾字母，得到 TAM，再把它倒过来就是 MAT。其余选项都没有同时满足这两步。这个规则只作用于英文 token，中文说明里也已明确。"
+      ],
+      "id": "fq-auto-bca6c2d4bdb401211ae91679da02cc1f",
+      "public_category": "featured",
+      "question": [
+        "For the token STAMP, remove the first and last letters, then reverse the remaining letters. Which option is correct?",
+        "对词语 STAMP，先去掉第一个和最后一个字母，再把剩下的字母倒过来。哪一项正确？",
+        [
+          "ATM|ATM",
+          "TMA|TMA",
+          "AMT|AMT",
+          "MAT|MAT"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "Use the given rule: at the same temperature, pressure is proportional to mass divided by volume. Compute each ratio: P = 8/10 = 0.8, Q = 9/10 = 0.9, R = 11/10 = 1.1, and S = 8/8 = 1.0. The smallest ratio is P, so it has the lowest pressure. The other containers have larger mass-per-volume values, so they cannot be the answer.",
+        "按题目给出的关系，在相同温度下，压强与质量除以体积成正比。分别计算：P = 8/10 = 0.8，Q = 9/10 = 0.9，R = 11/10 = 1.1，S = 8/8 = 1.0。最小的是 P，所以它的压强最低。其余容器的质量体积比更大，因此不可能是答案。"
+      ],
+      "id": "fq-auto-cf49a57b6b34c85da147837d08773d62",
+      "public_category": "trivia",
+      "question": [
+        "Assume same gas and same temperature, and that pressure is proportional to mass divided by volume. Which container has the lowest pressure: P 8 g in 10 L, Q 9 g in 10 L, R 11 g in 10 L, or S 8 g in 8 L?",
+        "假设是同一种气体、同一温度，而且压强与质量除以体积成正比。哪一个容器的压强最低：P为8克装在10升，Q为9克装在10升，R为11克装在10升，还是S为8克装在8升？",
+        [
+          "P|P",
+          "Q|Q",
+          "R|R",
+          "S|S"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "Start at 2. After ADD 5, ADD 3, and UNDO, the value is 7. MARK erases the history but keeps the number. ADD 4 makes it 11. The next UNDO removes that last recorded addition, returning to 7. A final UNDO does nothing because the history is empty. So the final value is 7.",
+        "从 2 开始。执行 ADD 5、ADD 3、UNDO 后，数值变成 7。MARK 只清空记录，不改变数值。ADD 4 后变成 11。接着 UNDO 撤销最近一次记录的加法，回到 7。最后一次 UNDO 因为没有记录而不变。所以最终数值是 7。"
+      ],
+      "id": "fq-auto-ec80d8468c0af9b72b1c234bcf83dbbb",
+      "public_category": "ai",
+      "question": [
+        "A counter starts at 2. ADD n adds n and records it. UNDO reverses the latest recorded ADD. MARK clears the history without changing the counter. Run: ADD 5, ADD 3, UNDO, MARK, ADD 4, UNDO, UNDO. What is the final value?",
+        "计数器从 2 开始。ADD n 表示加 n，并记录这次加法；UNDO 撤销最近一次有记录的 ADD；MARK 只清空记录，不改变数值。依次执行：ADD 5、ADD 3、UNDO、MARK、ADD 4、UNDO、UNDO。最后的数值是多少？",
+        [
+          "5|5",
+          "6|6",
+          "9|9",
+          "7|7"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "The rule is: delete the 2nd and 4th letters, then reverse what remains. From PLAN, removing the 2nd letter L and the 4th letter N leaves PA. Reversing PA gives AP. The other options do not follow both steps in order.",
+        "规则是：删去第 2 和第 4 个字母，再把剩下的字母倒序。PLAN 去掉第 2 个字母 L 和第 4 个字母 N 后剩下 PA，再倒序得到 AP。其他选项都没有同时满足这两步。"
+      ],
+      "id": "fq-auto-f1236c9dac5dd26aa886de0f4cdcb493",
+      "public_category": "featured",
+      "question": [
+        "Apply this rule to the quoted token 'PLAN': delete the 2nd and 4th letters, then reverse what is left. What do you get?",
+        "把这个规则用在带引号的词 'PLAN' 上：删去第 2 个和第 4 个字母，再把剩下的字母倒序。结果是什么？",
+        [
+          "PA|PA",
+          "AP|AP",
+          "PN|PN",
+          "LA|LA"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "Assume the solution is perfectly mixed, volume stays 100 mL each time, and sugar is removed in the same concentration as the liquid. Start with 20 g sugar. After one 25 mL removal and water refill, 75 percent remains: 20 × 3/4 = 15 g. Repeating the same step again leaves 15 × 3/4 = 11.25 g. That is the unique match.",
+        "假设溶液始终完全混匀，每次体积都保持 100 mL，糖会随着液体按同样浓度被带走。初始有 20 g 糖。第一次倒出并补水后，剩下 3/4，即 15 g。第二次再做一次后，剩下 15×3/4=11.25 g，这是唯一正确答案。"
+      ],
+      "id": "fq-auto-f9a2fa4c7dbfbfd2cd6309e8a4531e93",
+      "public_category": "trivia",
+      "question": [
+        "A 100 mL sugar solution contains 20 g sugar and is perfectly mixed. Remove 25 mL, replace it with water, then repeat once. Assume volume stays 100 mL each time. How much sugar remains?",
+        "100 mL 的糖水里有 20 g 糖，并且完全混匀。先取出 25 mL，补回等量清水，再重复一次。假设每次体积都保持 100 mL。最后还剩多少糖？",
+        [
+          "10 g|10 g",
+          "11.25 g|11.25 g",
+          "12.5 g|12.5 g",
+          "15 g|15 g"
+        ],
+        1
+      ]
+    }
+  ],
+  "schema_version": 3
+}
