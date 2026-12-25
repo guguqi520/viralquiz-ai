@@ -496,7 +496,33 @@
     "trivia",
     "ai",
     "featured",
-    "trivia"
+    "trivia",
+    "visual",
+    "trivia",
+    "visual",
+    "featured",
+    "ai",
+    "trivia",
+    "featured",
+    "featured",
+    "ai",
+    "ai",
+    "featured",
+    "visual",
+    "visual",
+    "ai",
+    "trivia",
+    "featured",
+    "trivia",
+    "trivia",
+    "featured",
+    "ai",
+    "ai",
+    "featured",
+    "visual",
+    "trivia",
+    "visual",
+    "ai"
   ],
   "questions": [
     [
@@ -5965,6 +5991,292 @@
         "15 g|15 g"
       ],
       1
+    ],
+    [
+      "Rule: each card's right symbol becomes the next card's left symbol, and the right symbol cycles ○, △, □, ○, ... If the current card is △→□, which next card is correct?",
+      "规则：每张卡的右符号会成为下一张卡的左符号，右符号按 ○、△、□、○…… 循环。如果当前卡是 △→□，下一张卡应是哪一张？",
+      [
+        "○→△|○→△",
+        "△→○|△→○",
+        "□→○|□→○",
+        "○→□|○→□"
+      ],
+      2
+    ],
+    [
+      "Assume the same gas and the same temperature, and that pressure is proportional to mass divided by volume. Which container has the lowest pressure: A 6 g in 9 L, B 8 g in 12 L, C 7 g in 9 L, or D 5 g in 10 L?",
+      "假设是同一种气体、同一温度，而且压强与质量除以体积成正比。哪一个容器的压强最低：A 为 6 克装在 9 升，B 为 8 克装在 12 升，C 为 7 克装在 9 升，还是 D 为 5 克装在 10 升？",
+      [
+        "A|A",
+        "B|B",
+        "C|C",
+        "D|D"
+      ],
+      3
+    ],
+    [
+      "Rule: replace each symbol by the next one in the cycle ▲→●→■→▲. Apply it to the row ▲ ■ ●. Which choice is the result?",
+      "规则：把每个符号都替换成循环 ▲→●→■→▲ 中的下一个符号。把它作用到这一行 ▲ ■ ●。哪一项是结果？",
+      [
+        "▲ ● ■|▲ ● ■",
+        "● ▲ ■|● ▲ ■",
+        "■ ● ▲|■ ● ▲",
+        "● ■ ▲|● ■ ▲"
+      ],
+      1
+    ],
+    [
+      "Rule: keep vowels fixed, shift each consonant to the next letter, then read positions 2, 4, 1, 3. Which option matches 'CODE'?",
+      "规则：元音不变，辅音向后移一位，再按第 2、4、1、3 位读取。哪一项与 'CODE' 相符？",
+      [
+        "EDOE|EDOE",
+        "OEDE|OEDE",
+        "DOEE|DOEE",
+        "OEED|OEED"
+      ],
+      1
+    ],
+    [
+      "A two-digit number has digit sum 10. When its digits are reversed, the original number is 36 larger than the reversed one. Which number is it?",
+      "一个两位数的各位数字和是 10。把数字倒过来后，原数比倒过来的数大 36。这个数是多少？",
+      [
+        "73|73",
+        "64|64",
+        "82|82",
+        "91|91"
+      ],
+      0
+    ],
+    [
+      "Cup A has 180 mL coffee and 120 mL milk. Cup B has 60 mL coffee and 140 mL milk. Mix A well, pour 60 mL from A into B, and mix B well. What is B's coffee concentration?",
+      "A 杯里有 180 mL 咖啡和 120 mL 牛奶，B 杯里有 60 mL 咖啡和 140 mL 牛奶。把 A 充分混匀后，倒出 60 mL 到 B，再把 B 充分混匀。此时 B 的咖啡浓度是多少？",
+      [
+        "24/65|24/65",
+        "12/25|12/25",
+        "3/10|3/10",
+        "2/5|2/5"
+      ],
+      0
+    ],
+    [
+      "Rule: reverse the quoted token, then shift each letter forward by 1. Which token becomes BMQ?",
+      "规则：把带引号的 token 倒过来，再把每个字母在字母表中前移 1 位。哪个 token 会变成 BMQ？",
+      [
+        "PLA|PLA",
+        "PAL|PAL",
+        "LPA|LPA",
+        "ALP|ALP"
+      ],
+      0
+    ],
+    [
+      "Rule: shift every letter forward by 2, then reverse the quoted token. Which option becomes GHI?",
+      "规则：先把每个字母向后移 2 位，再把带引号的 token 反过来。哪一项会变成 GHI？",
+      [
+        "GFE|GFE",
+        "HFD|HFD",
+        "FGE|FGE",
+        "GEF|GEF"
+      ],
+      0
+    ],
+    [
+      "Count the overlapping adjacent black-dot pairs in ●●●●○●○●●●○●●○●●●●. A pair is any touching ●●, and overlaps count separately. How many pairs are there?",
+      "数一数 ●●●●○●○●●●○●●○●●●● 里的重叠相邻黑点对。相邻的 ●● 都算一对，而且可以重叠。共有多少对？",
+      [
+        "8|8",
+        "7|7",
+        "9|9",
+        "10|10"
+      ],
+      2
+    ],
+    [
+      "A three-digit code has digits summing to 12. The tens digit is one less than the hundreds digit. Reversing the digits makes the number 198 smaller. What code is it?",
+      "一个三位数密码的各位数字之和是12。十位数字比百位数字小1。把数字倒过来后，新数比原数小198。密码是多少？",
+      [
+        "532|532",
+        "534|534",
+        "543|543",
+        "552|552"
+      ],
+      2
+    ],
+    [
+      "Rule: take the English token BRIGHT. Delete every vowel, then reverse the remaining letters. Which result is correct?",
+      "规则：对英文 token BRIGHT，先删去所有元音，再把剩下的字母倒过来。哪个结果正确？",
+      [
+        "BGRHT|BGRHT",
+        "THGRB|THGRB",
+        "THRGB|THRGB",
+        "BRGHT|BRGHT"
+      ],
+      1
+    ],
+    [
+      "Rule: replace ▲ with ●, ● with ■, and ■ with ▲. Leave arrows unchanged. Transform this row: ▲ → ● ← ■. Which option is the result?",
+      "规则：把 ▲ 换成 ●，把 ● 换成 ■，把 ■ 换成 ▲。箭头保持不变。变换这一行：▲ → ● ← ■。哪一项是结果？",
+      [
+        "▲ → ■ ← ●|▲ → ■ ← ●",
+        "● → ■ ← ▲|● → ■ ← ▲",
+        "● ← ■ → ▲|● ← ■ → ▲",
+        "■ → ● ← ▲|■ → ● ← ▲"
+      ],
+      1
+    ],
+    [
+      "Rule: triangle and circle swap fill state, and every arrow flips direction. Start row: △ ○ → ←. Which option is the result?",
+      "规则：三角形和圆形互换实心与空心，每个箭头都反向。起始行：△ ○ → ←。哪个选项是结果？",
+      [
+        "▲ ● → ←|▲ ● → ←",
+        "▲ ○ ← →|▲ ○ ← →",
+        "▲ ● ← →|▲ ● ← →",
+        "△ ● ← →|△ ● ← →"
+      ],
+      2
+    ],
+    [
+      "A 256 mL drink contains 128 mL coffee and 128 mL milk. Assume perfect mixing and no volume loss. Remove 64 mL, replace it with milk, stir, then do the same once more. How much coffee remains?",
+      "一份 256 mL 饮料含有 128 mL 咖啡和 128 mL 牛奶。假设完全混匀且无体积损失。先取出 64 mL，用牛奶补回并搅匀，再重复一次。最后还剩多少咖啡？",
+      [
+        "64 mL|64 mL",
+        "68 mL|68 mL",
+        "72 mL|72 mL",
+        "80 mL|80 mL"
+      ],
+      2
+    ],
+    [
+      "Assume pressure stays constant and gas behavior is ideal. A gas sample is 20 mL at 27 C. If heated to 57 C, what is its new volume?",
+      "假设压强保持不变，气体遵循理想气体规律。一个气体样品在27°C时体积是20 mL。加热到57°C后，体积是多少？",
+      [
+        "22 mL|22 mL",
+        "20 mL|20 mL",
+        "24 mL|24 mL",
+        "18 mL|18 mL"
+      ],
+      0
+    ],
+    [
+      "Rule: move each vowel one step forward in a e i o u, with u wrapping to a. Leave consonants unchanged. Apply it to tune. Which result appears?",
+      "规则：把每个元音按 a e i o u 往前移一位，u 变成 a。辅音保持不变。把这个规则用在 tune 上，结果是哪一个？",
+      [
+        "tani|tani",
+        "tene|tene",
+        "tune|tune",
+        "tuno|tuno"
+      ],
+      0
+    ],
+    [
+      "A 100 mL solution is 20% salt and fully mixed. You pour out 25 mL, then add 25 mL pure water. Assume no evaporation and uniform mixing. What is the final salt concentration?",
+      "一杯 100 mL 的溶液含盐 20%，且已充分混匀。先倒出 25 mL，再加入 25 mL 纯水。假设不蒸发且混合均匀。最终盐浓度是多少？",
+      [
+        "10%|10%",
+        "15%|15%",
+        "20%|20%",
+        "25%|25%"
+      ],
+      1
+    ],
+    [
+      "A fixed amount of ideal gas is 4 L at 90 kPa and 300 K. It is changed to 150 kPa and 360 K. Assuming no gas is lost, what is the final volume?",
+      "一定量理想气体在 90 kPa、300 K 时体积为 4 L。若变到 150 kPa、360 K，且气体没有损失，最终体积是多少？",
+      [
+        "2.16 L|2.16 L",
+        "2.88 L|2.88 L",
+        "3.20 L|3.20 L",
+        "4.80 L|4.80 L"
+      ],
+      1
+    ],
+    [
+      "Rule: replace each vowel by the next vowel in the cycle a→e→i→o→u→a, and keep consonants unchanged. Apply it to \"music\". Which token appears?",
+      "规则：把每个元音按 a→e→i→o→u→a 的顺序换到下一个元音，辅音保持不变。把这个规则用在 \"music\" 上。出现的是哪个词？",
+      [
+        "\"masoc\"|\"masoc\"",
+        "\"mesuc\"|\"mesuc\"",
+        "\"musoc\"|\"musoc\"",
+        "\"masic\"|\"masic\""
+      ],
+      0
+    ],
+    [
+      "Three integers x, y, z are in order. They satisfy x+y=9, y+z=11, and x+z=12. What is the ordered triple?",
+      "三个整数 x、y、z 按顺序排列。它们满足 x+y=9，y+z=11，x+z=12。这个有序三元组是什么？",
+      [
+        "(4,5,7)|(4,5,7)",
+        "(5,7,4)|(5,7,4)",
+        "(5,4,7)|(5,4,7)",
+        "(7,4,5)|(7,4,5)"
+      ],
+      2
+    ],
+    [
+      "A route has four legs east, west, north, and south. East is 4 km longer than west, north is 2 km longer than south, and east is 1 km longer than south. The total route is 28 km. How long is the west leg?",
+      "一条路线有东、西、北、南四段。东段比西段长4千米，北段比南段长2千米，而且东段比南段长1千米。全程共28千米。西段多长？",
+      [
+        "4 km|4千米",
+        "5 km|5千米",
+        "6 km|6千米",
+        "7 km|7千米"
+      ],
+      0
+    ],
+    [
+      "A film strip uses 5 reversible fragments: AB CD EF DC BA. It must read the same forward and backward. Which fragment is fixed in the center?",
+      "一条电影胶片由 5 个可翻转片段组成：AB CD EF DC BA。它必须正着读和倒着读都一样。哪一段固定在正中间？",
+      [
+        "AB|AB",
+        "CD|CD",
+        "EF|EF",
+        "BA|BA"
+      ],
+      2
+    ],
+    [
+      "Rule: in each row, move right by keeping the shape and turning the arrow 90 degrees clockwise. Move down by changing ○ to △ only. The grid starts as ○→, ○↓, △→, ?. What belongs in the last cell?",
+      "规则：同一行里向右移动时，图形不变，箭头顺时针转90度。向下移动时只把 ○ 变成 △。已知网格是 ○→、○↓、△→、?。最后一格是什么？",
+      [
+        "△→|△→",
+        "○←|○←",
+        "△↓|△↓",
+        "○↓|○↓"
+      ],
+      2
+    ],
+    [
+      "Two equal tanks hold the same fish species at the same temperature. Only salinity differs, and the saltier tank makes a fish float slightly higher. Fish A was seen higher in the water than Fish B. Which statement must be true?",
+      "两个相同的水缸里养着同一种鱼，温度相同，只有盐度不同，而且盐度更高的水会让鱼略微浮得更高。观察到鱼 A 比鱼 B 更靠上。哪句话一定正确？",
+      [
+        "Fish A was in the saltier tank.|鱼 A 在盐度更高的水缸里。",
+        "Fish B was in the saltier tank.|鱼 B 在盐度更高的水缸里。",
+        "Both fish were in tanks with the same salinity.|两条鱼都在盐度相同的水缸里。",
+        "There is not enough information to decide.|信息不足，无法判断。"
+      ],
+      0
+    ],
+    [
+      "Rule: moving right is one step forward in ◆→▲→●→◆, and moving down is two steps forward. In the grid, what belongs in the blank? ◆ ▲ ● / ● ◆ ▲ / ▲ ? ●",
+      "规则：向右一格按 ◆→▲→●→◆ 前进一格，向下一格前进两格。下面方阵里空格应是什么？◆ ▲ ● / ● ◆ ▲ / ▲ ? ●",
+      [
+        "◆|◆",
+        "●|●",
+        "▲|▲",
+        "◇|◇"
+      ],
+      1
+    ],
+    [
+      "A number from 10 to 30 leaves remainder 1 when divided by 2, 3, and 4. It is also divisible by 5. What is it?",
+      "一个 10 到 30 之间的数，除以 2、3、4 都余 1，而且还能被 5 整除。它是多少？",
+      [
+        "15|15",
+        "19|19",
+        "25|25",
+        "29|29"
+      ],
+      2
     ]
   ],
   "routing_policy": "content-category-v1",
