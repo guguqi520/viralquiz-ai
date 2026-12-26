@@ -1,5 +1,5 @@
 {
-  "accepted_count": 45,
+  "accepted_count": 50,
   "audience": "free",
   "date": "2026-12-27",
   "review_policy": "ai_independent_review_v1",
@@ -148,6 +148,27 @@
           "▷|▷",
           "▼|▼",
           "▲|▲"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "Use the combined gas law because the gas amount is fixed and the gas is ideal: V2 = V1 × P1/P2 × T2/T1. Substituting gives 2.0 × 100/150 × 360/300 = 1.6 L. The other choices come from using only one factor or mixing the temperature ratio backward.",
+        "题目给出气体物质的量不变，所以用联合气体定律：V2 = V1 × P1/P2 × T2/T1。代入 2.0 × 100/150 × 360/300 = 1.6 L。其他选项通常是只用了一个比例，或者把温度比写反了。"
+      ],
+      "id": "fq-auto-1bdc3ede23b4e769d0e55e49e4125449",
+      "public_category": "trivia",
+      "question": [
+        "A sealed ideal gas has V1 = 2.0 L, P1 = 100 kPa, T1 = 300 K. It changes to P2 = 150 kPa and T2 = 360 K. No gas escapes and the gas stays ideal. What is V2?",
+        "一份密封的理想气体，V1 = 2.0 L，P1 = 100 kPa，T1 = 300 K。它变到 P2 = 150 kPa，T2 = 360 K。没有气体泄漏，而且气体始终理想。V2 是多少？",
+        [
+          "1.2 L|1.2 L",
+          "1.6 L|1.6 L",
+          "2.4 L|2.4 L",
+          "3.0 L|3.0 L"
         ],
         1
       ]
@@ -337,6 +358,48 @@
           "Fish B's scale reads more|鱼B所在的秤读数更大",
           "Fish A's scale reads more|鱼A所在的秤读数更大",
           "Neither scale changes|两个秤都不会变化"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "Apply the stated rule to the quoted token MATE: first swap the first and last letters to get ETAM, then shift each letter forward by one. E becomes F, T becomes U, A becomes B, and M becomes N, so the result is FUBN. None of the other choices matches both steps in order.",
+        "按题目给出的规则处理带引号的 token MATE：先交换首尾字母，得到 ETAM，再把每个字母都向后移 1 位。E 变 F，T 变 U，A 变 B，M 变 N，所以结果是 FUBN。其他选项都没有同时满足这两步。"
+      ],
+      "id": "fq-auto-4b908981483c8eb8c27186ea3190b8bd",
+      "public_category": "featured",
+      "question": [
+        "For the quoted English token MATE, first swap the first and last letters, then shift each letter forward by 1 in the alphabet. What remains?",
+        "对英文引号词 MATE，先交换首字母和尾字母，再把每个字母在字母表中向后移 1 位。剩下什么？",
+        [
+          "FUBN|FUBN",
+          "FUNB|FUNB",
+          "FVPN|FVPN",
+          "GVCN|GVCN"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "Let the number be 10a+b. Reversing it gives 10b+a. The reverse is 18 larger, so 9(b-a)=18, hence b-a=2. The digits also sum to 10, so a+b=10. Solving gives a=4 and b=6, so the number is 46. The other choices fail at least one rule: 64 reverses smaller, 28 does not sum to 10, and 82 is not a valid reverse-gap match.",
+        "设这个两位数为10a+b。倒过来是10b+a。题目说倒数比原数大18，所以9(b-a)=18，得到b-a=2。又因为数字和是10，所以a+b=10。联立得a=4、b=6，原数是46。其他选项至少有一条不符：64倒过来更小，28数字和不对，82不满足倒差18。"
+      ],
+      "id": "fq-auto-4bb56e20e3f4b8fac6f6e9b73556c0ab",
+      "public_category": "ai",
+      "question": [
+        "A two-digit number uses digits whose sum is 10. Reversing the digits makes a number 18 larger. Which number fits?",
+        "一个两位数的数字和是10。把数字对调后，新数比原数大18。哪个数符合？",
+        [
+          "64|64",
+          "46|46",
+          "28|28",
+          "82|82"
         ],
         1
       ]
@@ -595,6 +658,27 @@
     },
     {
       "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "A vertical mirror flips left and right, so each arrow changes direction and the order reverses. The original sign reads ↗ ● ← from left to right, so its reflection must read → ● ↖. The other options keep the order wrong or fail to flip one of the arrows.",
+        "竖直镜子会左右翻转，所以每个箭头都要变向，而且左右顺序也要倒过来。原来的标志从左到右是 ↗ ● ←，因此镜中图像应是 → ● ↖。其他选项要么顺序不对，要么有箭头没有翻转。"
+      ],
+      "id": "fq-auto-a447979cb74b5259b9fdadab8cd027e9",
+      "public_category": "trivia",
+      "question": [
+        "A vertical mirror stands to the right of the sign ↗ ● ←. Assume a flat sign and no tilt. Which option is the mirror image?",
+        "一面竖直镜子放在标志 ↗ ● ← 的右侧。假设标志是平的且没有倾斜。哪一个选项是镜中图像？",
+        [
+          "→ ● ↖|→ ● ↖",
+          "↖ ● →|↖ ● →",
+          "← ● ↗|← ● ↗",
+          "↗ ● ←|↗ ● ←"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "science",
       "difficulty": "medium",
       "explanation": [
         "Assume both fish are fully submerged in fresh water, no air bubbles are attached, and the displaced water mass equals the buoyant force. Fish A has mass 420 + 180 = 600 g, while fish B has mass 390 + 220 = 610 g. Their densities are 600/180 and 610/220, so A is denser. The other choices contradict the same data.",
@@ -610,6 +694,27 @@
           "Fish B|鱼 B",
           "They have equal density|它们密度相同",
           "Not enough information|信息不足"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "Read the arrow rotation literally. Each arrow turns 90 degrees clockwise: ↑ becomes →, → becomes ↓, and ↓ becomes ←. So the result is → ↓ ← in the same left-to-right order. The other choices either rotate the arrows the wrong way or change the order.",
+        "直接按箭头旋转规则看：每个箭头都顺时针转 90 度，↑ 变 →，→ 变 ↓，↓ 变 ←。因此按从左到右的顺序得到 → ↓ ←。其他选项要么旋转方向错了，要么顺序错了。"
+      ],
+      "id": "fq-auto-a9944fe3edbdd00415f986085f3fe92a",
+      "public_category": "visual",
+      "question": [
+        "Start: ↑ → ↓. Rule: rotate every arrow 90 degrees clockwise. What is the result?",
+        "起始：↑ → ↓。规则：把每个箭头都顺时针旋转 90 度。结果是什么？",
+        [
+          "→ ↓ ←|→ ↓ ←",
+          "↓ → ←|↓ → ←",
+          "← ↓ →|← ↓ →",
+          "→ ← ↓|→ ← ↓"
         ],
         0
       ]

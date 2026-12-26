@@ -567,7 +567,12 @@
     "featured",
     "ai",
     "visual",
-    "featured"
+    "featured",
+    "trivia",
+    "featured",
+    "ai",
+    "trivia",
+    "visual"
   ],
   "questions": [
     [
@@ -6817,6 +6822,61 @@
         "AIR|保留后读作 AIR"
       ],
       2
+    ],
+    [
+      "A sealed ideal gas has V1 = 2.0 L, P1 = 100 kPa, T1 = 300 K. It changes to P2 = 150 kPa and T2 = 360 K. No gas escapes and the gas stays ideal. What is V2?",
+      "一份密封的理想气体，V1 = 2.0 L，P1 = 100 kPa，T1 = 300 K。它变到 P2 = 150 kPa，T2 = 360 K。没有气体泄漏，而且气体始终理想。V2 是多少？",
+      [
+        "1.2 L|1.2 L",
+        "1.6 L|1.6 L",
+        "2.4 L|2.4 L",
+        "3.0 L|3.0 L"
+      ],
+      1
+    ],
+    [
+      "For the quoted English token MATE, first swap the first and last letters, then shift each letter forward by 1 in the alphabet. What remains?",
+      "对英文引号词 MATE，先交换首字母和尾字母，再把每个字母在字母表中向后移 1 位。剩下什么？",
+      [
+        "FUBN|FUBN",
+        "FUNB|FUNB",
+        "FVPN|FVPN",
+        "GVCN|GVCN"
+      ],
+      0
+    ],
+    [
+      "A two-digit number uses digits whose sum is 10. Reversing the digits makes a number 18 larger. Which number fits?",
+      "一个两位数的数字和是10。把数字对调后，新数比原数大18。哪个数符合？",
+      [
+        "64|64",
+        "46|46",
+        "28|28",
+        "82|82"
+      ],
+      1
+    ],
+    [
+      "A vertical mirror stands to the right of the sign ↗ ● ←. Assume a flat sign and no tilt. Which option is the mirror image?",
+      "一面竖直镜子放在标志 ↗ ● ← 的右侧。假设标志是平的且没有倾斜。哪一个选项是镜中图像？",
+      [
+        "→ ● ↖|→ ● ↖",
+        "↖ ● →|↖ ● →",
+        "← ● ↗|← ● ↗",
+        "↗ ● ←|↗ ● ←"
+      ],
+      0
+    ],
+    [
+      "Start: ↑ → ↓. Rule: rotate every arrow 90 degrees clockwise. What is the result?",
+      "起始：↑ → ↓。规则：把每个箭头都顺时针旋转 90 度。结果是什么？",
+      [
+        "→ ↓ ←|→ ↓ ←",
+        "↓ → ←|↓ → ←",
+        "← ↓ →|← ↓ →",
+        "→ ← ↓|→ ← ↓"
+      ],
+      0
     ]
   ],
   "routing_policy": "content-category-v1",
