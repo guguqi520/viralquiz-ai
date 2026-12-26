@@ -1,85 +1,85 @@
 {
-  "date": "2026-12-26",
+  "date": "2026-12-27",
   "general": [
     [
-      "Rule: move the last letter to the front, then shift each vowel A E I O U to the next vowel in that cycle. Which quoted token becomes TURBO?",
-      "规则：先把最后一个字母移到最前面，再把每个元音 A E I O U 改成循环中的下一个元音。哪个带引号的 token 会变成 TURBO？",
+      "A sealed ideal gas sample has V1 = 4.0 L at P1 = 80 kPa and T1 = 300 K. It changes to P2 = 120 kPa and T2 = 360 K, with the amount of gas unchanged. What is V2?",
+      "一份密封的理想气体样品，初态为 V1 = 4.0 L，P1 = 80 kPa，T1 = 300 K。它变到 P2 = 120 kPa，T2 = 360 K，且气体物质的量不变。V2 是多少？",
       [
-        "orbit|orbit",
-        "robot|robot",
-        "probe|probe",
-        "stone|stone"
-      ],
-      0
-    ],
-    [
-      "A three-day notebook tally follows this rule: Tuesday is 7 more than Monday, Wednesday is double Tuesday, and the total is 69. What was Monday's count?",
-      "三天记号本的数量遵循这个规则：周二比周一多 7，周三是周二的 2 倍，三天总和是 69。周一是多少？",
-      [
-        "10|10",
-        "11|11",
-        "12|12",
-        "13|13"
-      ],
-      2
-    ],
-    [
-      "Cup A has 120 mL of drink with 25% milk. Cup B has 80 mL of pure milk. Pour 40 mL from A into B, stir both cups, then pour 40 mL from B back into A. Assume perfect mixing and no loss. What fraction of A is milk at the end?",
-      "A 杯有 120 mL 饮料，其中 25% 是牛奶。B 杯有 80 mL 纯牛奶。先从 A 倒 40 mL 到 B，充分搅匀两杯，再从 B 倒回 40 mL 到 A。假设完全混匀且没有损失。最后 A 杯里牛奶占多少？",
-      [
-        "1/4|1/4",
-        "1/3|1/3",
-        "5/12|5/12",
-        "1/2|1/2"
-      ],
-      2
-    ],
-    [
-      "Rule: move the last symbol to the front, then change shapes by ▲→■, ■→●, and ●→▲. Row A is ▲ ● ■ ▲. Row B is ■ ● ▲ ●. One symbol in Row B is wrong. Which position is wrong?",
-      "规则：先把最后一个符号移到最前面，再按 ▲→■、■→●、●→▲ 变形。A 行是 ▲ ● ■ ▲。B 行是 ■ ● ▲ ●。B 行里有一个符号错了。哪一位错了？",
-      [
-        "1|1",
-        "2|2",
-        "3|3",
-        "4|4"
+        "2.4 L|2.4 L",
+        "3.2 L|3.2 L",
+        "4.0 L|4.0 L",
+        "4.8 L|4.8 L"
       ],
       1
     ],
     [
-      "Use a=1, b=2, ..., z=26. Which quoted English token has a letter sum of 24?",
-      "按 a=1，b=2，……，z=26 计值。哪个英文引号词的字母和等于 24？",
+      "Which two-digit number is divisible by 4 and has digits that add to 11?",
+      "哪个两位数能被 4 整除，而且各位数字和为 11？",
       [
-        "MOP|MOP",
-        "RUG|RUG",
-        "BEE|BEE",
-        "CAT|CAT"
+        "35|35",
+        "47|47",
+        "56|56",
+        "68|68"
       ],
-      3
+      2
+    ],
+    [
+      "Start with the visible row ▲ → ○ → □. Rule 1: move the last symbol to the front. Rule 2: swap every ▲ with ○, leaving □ unchanged. Which option is the result?",
+      "从可见符号链 ▲ → ○ → □ 开始。规则 1：把最后一个符号移到最前面。规则 2：把每个 ▲ 和 ○ 互换，□ 保持不变。哪个选项是结果？",
+      [
+        "□ → ▲ → ○|□ → ▲ → ○",
+        "□ → ○ → ▲|□ → ○ → ▲",
+        "○ → □ → ▲|○ → □ → ▲",
+        "▲ → □ → ○|▲ → □ → ○"
+      ],
+      1
+    ],
+    [
+      "Rule for the quoted token 'BEE': replace each letter with the previous letter in the alphabet, wrapping A to Z, then reverse the whole result. Which token appears?",
+      "关于引号中的词元 'BEE'：把每个字母换成字母表中的前一个字母，A 需要回到 Z，然后把整个结果反转。出现哪个词元？",
+      [
+        "ADD|ADD",
+        "DDA|DDA",
+        "AAD|AAD",
+        "ADA|ADA"
+      ],
+      1
+    ],
+    [
+      "A sealed gas sample stays at the same temperature. It has 120 kPa at 150 mL. If the volume is compressed to 100 mL, what pressure does it reach?",
+      "一个密封气体样品保持温度不变。它在 150 mL 时压强是 120 kPa。若体积被压到 100 mL，压强变为多少？",
+      [
+        "180 kPa|180 kPa",
+        "80 kPa|80 kPa",
+        "120 kPa|120 kPa",
+        "200 kPa|200 kPa"
+      ],
+      0
     ]
   ],
   "general_explanations": [
     [
-      "The rule says to move the last letter to the front, then advance each vowel one step in the cycle A to E to I to O to U to A. ORBIT becomes TORBI, and then TURBO. The other tokens become different results, so only ORBIT fits.",
-      "规则要求先把最后一个字母移到最前面，再把每个元音按 A 到 E 到 I 到 O 到 U 到 A 的循环前移一位。ORBIT 先变成 TORBI，再变成 TURBO。其他 token 的结果都不同，所以只有 ORBIT 符合。"
+      "For the same gas amount, V is proportional to T/P. So V2 = 4.0 x (360/120) x (80/300) = 3.2 L. The other choices miss one factor: 2.4 L forgets the temperature rise, 4.0 L ignores the pressure change, and 4.8 L treats the pressure ratio backward.",
+      "气体物质的量不变时，体积与 T/P 成正比，所以 V2 = 4.0 × (360/120) × (80/300) = 3.2 L。其余选项都少算了一个因子：2.4 L 漏掉温度变化，4.0 L 忽略压强变化，4.8 L 把压强比方向看反了。"
     ],
     [
-      "Let x be the true amount on Monday. The clue says the Tuesday amount is 7 more than Monday, and Wednesday is twice Tuesday. The three-day total is 69, so x + (x+7) + 2(x+7) = 69. That gives 4x + 21 = 69, so x = 12. The trap is to add 7 only once, but Tuesday and Wednesday both depend on it.",
-      "设周一真实数为 x。题意说周二比周一多 7，周三是周二的 2 倍。三天总和是 69，所以 x + (x+7) + 2(x+7) = 69。化简得 4x+21=69，因此 x=12。干扰项是只给 7 加一次，但周二和周三都受它影响。"
+      "The number must be a two-digit multiple of 4 with digit sum 11. Checking the options, 35 is not divisible by 4, 47 is not divisible by 4, 56 is divisible by 4 and 5+6=11, and 68 has digit sum 14. So only 56 fits all conditions.",
+      "这个数必须是两位数、能被 4 整除，而且各位数字和是 11。逐个检查选项：35 不能被 4 整除，47 不能被 4 整除，56 能被 4 整除且 5+6=11，68 的数字和是 14。所以只有 56 同时满足所有条件。"
     ],
     [
-      "Track the liquid amounts and assume perfect mixing with no loss. Cup A starts with 120 mL at 25% milk, so it has 30 mL milk and 90 mL coffee. After 40 mL is poured out, A has 20 mL milk and 60 mL coffee. Cup B then has 90 mL milk and 30 mL coffee, so its mixture is 75% milk. Pouring 40 mL back from B to A adds 30 mL milk and 10 mL coffee, leaving A with 50 mL milk in 120 mL total, which is 5/12. Option 2 matches that fraction exactly.",
-      "按题目要求假设充分混匀且无损失。A 杯一开始有 120 mL、其中 25% 是牛奶，所以牛奶 30 mL、咖啡 90 mL。倒出 40 mL 后，A 剩 20 mL 牛奶和 60 mL 咖啡。此时 B 杯共有 90 mL 牛奶和 30 mL 咖啡，混合后牛奶占 75%。再从 B 倒回 40 mL，会带回 30 mL 牛奶和 10 mL 咖啡。于是 A 最后共有 50 mL 牛奶、总量 120 mL，牛奶比例是 5/12。选项 2 正好对应这个值。"
+      "Start with the visible row ▲ → ○ → □. First move the last symbol to the front, giving □ → ▲ → ○. Then swap every ▲ with ○ while leaving □ unchanged, so the row becomes □ → ○ → ▲. Only the second option matches that exact transformed order.",
+      "先把可见符号链 ▲ → ○ → □ 的最后一个符号移到最前面，得到 □ → ▲ → ○。再把每个 ▲ 和 ○ 互换，□ 不变，于是变成 □ → ○ → ▲。只有第二个选项与这个结果完全一致。"
     ],
     [
-      "Apply the rule to Row A: move the last symbol to the front, then cycle each shape using ▲→■, ■→●, and ●→▲. From ▲ ● ■ ▲ we get ▲ ▲ ● ■, then ■ ■ ▲ ●. Row B is ■ ● ▲ ●, so only position 2 is wrong; it should be ■, not ●.",
-      "先对 A 行执行规则：把最后一个符号移到最前面，再按 ▲→■、■→●、●→▲ 变形。▲ ● ■ ▲ 会变成 ▲ ▲ ● ■，再变成 ■ ■ ▲ ●。B 行是 ■ ● ▲ ●，所以只有第 2 个位置错了，那里应是 ■，不是 ●。"
+      "The rule is exact: replace each letter in 'BEE' by the previous letter in the alphabet, wrapping A to Z if needed, then reverse the whole result. B becomes A and each E becomes D, so the intermediate token is ADD. Reversing ADD gives DDA. The wrong options break either the letter shift or the final reversal.",
+      "规则很明确：把 'BEE' 里的每个字母都换成字母表中的前一个字母，若遇到 A 则回到 Z，然后把整个结果倒过来。B 变成 A，两个 E 都变成 D，先得到 ADD，再反转成 DDA。其他选项要么字母替换错了，要么没有正确反转。"
     ],
     [
-      "Use the stated letter values a=1 through z=26. Sum the letters in each token: MOP = 13+15+16 = 44, RUG = 18+21+7 = 46, BEE = 2+5+5 = 12, and CAT = 3+1+20 = 24. Only CAT has the required score, so the other options are decoys with different sums.",
-      "按题目规定用 a=1 到 z=26 计值。分别求和：MOP=13+15+16=44，RUG=18+21+7=46，BEE=2+5+5=12，CAT=3+1+20=24。只有 CAT 的总和是 24，所以它是正确答案。"
+      "For the same gas at constant temperature, pressure and volume are inversely related, so P1V1 = P2V2 applies. Starting with 120 kPa and 150 mL, compressing to 100 mL gives P2 = 120 × 150 / 100 = 180 kPa. The other choices ignore the inverse relation or scale the wrong way.",
+      "对同一种气体，在温度不变时压强与体积成反比，所以适用 P1V1 = P2V2。已知 120 kPa 和 150 mL，压到 100 mL 后，P2 = 120 × 150 / 100 = 180 kPa。其余选项都忽略了反比关系，或把比例方向弄反了。"
     ]
   ],
-  "publication_id": "a841a5bc60c1cbac738ce738",
+  "publication_id": "111471535e3ad4c39d587814",
   "review_policy": "ai_independent_review_v1",
   "schema_version": 2
 }

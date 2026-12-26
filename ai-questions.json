@@ -524,7 +524,50 @@
     "visual",
     "ai",
     "featured",
-    "trivia"
+    "trivia",
+    "trivia",
+    "ai",
+    "visual",
+    "trivia",
+    "visual",
+    "trivia",
+    "visual",
+    "featured",
+    "featured",
+    "ai",
+    "visual",
+    "trivia",
+    "ai",
+    "visual",
+    "trivia",
+    "ai",
+    "ai",
+    "ai",
+    "featured",
+    "featured",
+    "visual",
+    "featured",
+    "visual",
+    "featured",
+    "visual",
+    "ai",
+    "trivia",
+    "trivia",
+    "visual",
+    "visual",
+    "featured",
+    "visual",
+    "ai",
+    "featured",
+    "ai",
+    "trivia",
+    "trivia",
+    "trivia",
+    "ai",
+    "featured",
+    "ai",
+    "visual",
+    "featured"
   ],
   "questions": [
     [
@@ -6301,6 +6344,479 @@
         "660 mL|660 mL"
       ],
       0
+    ],
+    [
+      "A sealed ideal gas sample has V1 = 4.0 L at P1 = 80 kPa and T1 = 300 K. It changes to P2 = 120 kPa and T2 = 360 K, with the amount of gas unchanged. What is V2?",
+      "一份密封的理想气体样品，初态为 V1 = 4.0 L，P1 = 80 kPa，T1 = 300 K。它变到 P2 = 120 kPa，T2 = 360 K，且气体物质的量不变。V2 是多少？",
+      [
+        "2.4 L|2.4 L",
+        "3.2 L|3.2 L",
+        "4.0 L|4.0 L",
+        "4.8 L|4.8 L"
+      ],
+      1
+    ],
+    [
+      "Which two-digit number is divisible by 4 and has digits that add to 11?",
+      "哪个两位数能被 4 整除，而且各位数字和为 11？",
+      [
+        "35|35",
+        "47|47",
+        "56|56",
+        "68|68"
+      ],
+      2
+    ],
+    [
+      "Start with the visible row ▲ → ○ → □. Rule 1: move the last symbol to the front. Rule 2: swap every ▲ with ○, leaving □ unchanged. Which option is the result?",
+      "从可见符号链 ▲ → ○ → □ 开始。规则 1：把最后一个符号移到最前面。规则 2：把每个 ▲ 和 ○ 互换，□ 保持不变。哪个选项是结果？",
+      [
+        "□ → ▲ → ○|□ → ▲ → ○",
+        "□ → ○ → ▲|□ → ○ → ▲",
+        "○ → □ → ▲|○ → □ → ▲",
+        "▲ → □ → ○|▲ → □ → ○"
+      ],
+      1
+    ],
+    [
+      "A sealed gas sample stays at the same temperature. It has 120 kPa at 150 mL. If the volume is compressed to 100 mL, what pressure does it reach?",
+      "一个密封气体样品保持温度不变。它在 150 mL 时压强是 120 kPa。若体积被压到 100 mL，压强变为多少？",
+      [
+        "180 kPa|180 kPa",
+        "80 kPa|80 kPa",
+        "120 kPa|120 kPa",
+        "200 kPa|200 kPa"
+      ],
+      0
+    ],
+    [
+      "Rule: rotate every symbol 90 degrees clockwise, then reverse the whole row. What comes from ↑ → ↓ ?",
+      "规则：把每个符号都顺时针转 90 度，再把整行倒过来。↑ → ↓ 变成什么？",
+      [
+        "→ ↓ ←|→ ↓ ←",
+        "← ↓ →|← ↓ →",
+        "↑ ← ↓|↑ ← ↓",
+        "↓ → ←|↓ → ←"
+      ],
+      1
+    ],
+    [
+      "A sealed balloon has 1.2 L of air at 2 atm. Gas amount and temperature stay fixed. What is the new volume at 3 atm?",
+      "一个密封气球里有 1.2 L 空气，压强为 2 atm。气体物质的量和温度都不变。若压强变为 3 atm，新的体积是多少？",
+      [
+        "0.4 L|0.4 L",
+        "1.0 L|1.0 L",
+        "0.8 L|0.8 L",
+        "1.8 L|1.8 L"
+      ],
+      2
+    ],
+    [
+      "Grid rule: across each row, the triangle turns 90 degrees clockwise; down each column, filled becomes outline. Top-left is ▲, top-right is ▶, bottom-left is △. What belongs at bottom-right?",
+      "规则：每一行里三角形顺时针转 90 度；每一列里实心变空心。左上是 ▲，右上是 ▶，左下是 △。右下应填什么？",
+      [
+        "◁|◁",
+        "▷|▷",
+        "▼|▼",
+        "▲|▲"
+      ],
+      1
+    ],
+    [
+      "Rule for the quoted token 'BEE': replace each letter with the previous letter in the alphabet, wrapping A to Z, then reverse the whole result. Which token appears?",
+      "关于引号中的词元 'BEE'：把每个字母换成字母表中的前一个字母，A 需要回到 Z，然后把整个结果反转。出现哪个词元？",
+      [
+        "ADD|ADD",
+        "DDA|DDA",
+        "AAD|AAD",
+        "ADA|ADA"
+      ],
+      1
+    ],
+    [
+      "Rule: in the quoted token 'BRACE', move each letter one step forward in the alphabet, then reverse the result. Which token do you get?",
+      "规则：对引号中的 token 'BRACE'，先把每个字母在字母表中前移一位，再把结果倒过来。你得到哪个 token？",
+      [
+        "FDBSC|FDBSC",
+        "FDBTC|FDBTC",
+        "FDBCS|FDBCS",
+        "FDBSD|FDBSD"
+      ],
+      0
+    ],
+    [
+      "Which number between 10 and 60 leaves remainders 2, 1, and 4 when divided by 3, 4, and 5?",
+      "10 到 60 之间，哪个数分别除以 3、4、5 时余数是 2、1、4？",
+      [
+        "17|17",
+        "29|29",
+        "41|41",
+        "53|53"
+      ],
+      1
+    ],
+    [
+      "Start row: ↗ ↓ ←. Rule: turn every arrow 90 degrees clockwise, then reverse the row. What is the next row?",
+      "起始行：↗ ↓ ←。规则：先把每个箭头顺时针转 90 度，再把整行倒过来。下一行是什么？",
+      [
+        "↘ ← ↑|↘ ← ↑",
+        "↑ ↘ ←|↑ ↘ ←",
+        "↑ ← ↘|↑ ← ↘",
+        "← ↑ ↘|← ↑ ↘"
+      ],
+      2
+    ],
+    [
+      "Assume perfect mixing, no evaporation, and exact volume conservation. A cup has 60 mL milk and 140 mL coffee. From it, 50 mL is poured into a second cup that already has 50 mL coffee. What percentage of the second cup is milk?",
+      "假设充分混合、没有蒸发，而且体积严格守恒。第一杯里有60毫升牛奶和140毫升咖啡。从中倒出50毫升到第二杯，而第二杯原来已经有50毫升咖啡。此时第二杯里牛奶占多少百分比？",
+      [
+        "10% milk|10% 牛奶",
+        "15% milk|15% 牛奶",
+        "20% milk|20% 牛奶",
+        "30% milk|30% 牛奶"
+      ],
+      1
+    ],
+    [
+      "Find the only integer from 12 to 30 such that 2n + 1 is divisible by 5 and n - 3 is divisible by 4. What is n?",
+      "找出 12 到 30 之间唯一的整数 n，使 2n + 1 能被 5 整除，并且 n - 3 能被 4 整除。n 是多少？",
+      [
+        "19|19",
+        "22|22",
+        "27|27",
+        "29|29"
+      ],
+      2
+    ],
+    [
+      "Rule: each symbol advances one step in the cycle ○ → △ → □ → ○. Top row: ○ △ □. Bottom row is printed as △ □ △. Which symbol should replace the wrong last symbol?",
+      "规则：每个符号按循环 ○ → △ → □ → ○ 前进一步。上面一行是 ○ △ □。下面一行印成了 △ □ △。哪个符号应该替换错掉的最后一个符号？",
+      [
+        "△|△",
+        "□|□",
+        "○|○",
+        "■|■"
+      ],
+      2
+    ],
+    [
+      "Two fish are fully submerged in separate identical tanks on scales. Both fish have the same volume; Fish A has mass 200 g and Fish B has mass 250 g. Ignore overflow. Which scale reads more?",
+      "两条鱼分别完全浸没在相同的水箱里，水箱都放在秤上。两条鱼体积相同；鱼A质量 200 g，鱼B质量 250 g。忽略溢水。哪个秤读数更大？",
+      [
+        "They read the same|两者读数相同",
+        "Fish B's scale reads more|鱼B所在的秤读数更大",
+        "Fish A's scale reads more|鱼A所在的秤读数更大",
+        "Neither scale changes|两个秤都不会变化"
+      ],
+      1
+    ],
+    [
+      "Move exactly one digit card among 9, 5, 1, 4 to make a true subtraction with result 54. The minus sign stays fixed. Which equation works?",
+      "把 9、5、1、4 这四张数字卡中恰好一张移到别的位置，拼成一个差为 54 的正确减法。减号位置固定。哪个算式成立？",
+      [
+        "95 - 41 = 54|95 - 41 = 54",
+        "91 - 45 = 46|91 - 45 = 46",
+        "59 - 14 = 45|59 - 14 = 45",
+        "51 - 49 = 2|51 - 49 = 2"
+      ],
+      0
+    ],
+    [
+      "A two-digit number is between 40 and 80. Its digits add to 11, and the number is 27 more than its reversed digits. What is the number?",
+      "一个两位数在 40 到 80 之间。它的两个数字之和是 11，而且这个数比把数字倒过来后的数大 27。这个数是多少？",
+      [
+        "74|74",
+        "47|47",
+        "83|83",
+        "65|65"
+      ],
+      0
+    ],
+    [
+      "A two-digit code has digit sum 11. Reversing its digits makes a number 27 larger. What is the code?",
+      "一个两位数密码的数字和是 11。把数字倒过来后，得到的新数比原数大 27。密码是多少？",
+      [
+        "47|47",
+        "38|38",
+        "59|59",
+        "26|26"
+      ],
+      0
+    ],
+    [
+      "In both editions, reverse the quoted English token, then shift each letter forward by 1 in the alphabet. Which option becomes 'DOG'?",
+      "在两个版本里，先把引号中的英文 token 倒过来，再把每个字母在字母表中前移 1 位。哪个选项会变成 'DOG'？",
+      [
+        "FNC|FNC",
+        "EOB|EOB",
+        "GMD|GMD",
+        "FNB|FNB"
+      ],
+      0
+    ],
+    [
+      "Rule: reverse the quoted token, then shift each vowel one step forward in the cycle A E I O U, with consonants unchanged. Which option becomes GEB?",
+      "规则：先把引号中的 token 倒序，再把每个元音按 A E I O U 的顺序前移一位，辅音不变。哪个选项会变成 GEB？",
+      [
+        "BAG|BAG",
+        "BED|BED",
+        "BUG|BUG",
+        "BOG|BOG"
+      ],
+      0
+    ],
+    [
+      "Rule: each symbol turns 90 degrees clockwise, then the whole row is reversed. Starting row: ▲ ▶ ◀. What is the new row?",
+      "规则：每个符号先顺时针转 90 度，然后整排倒序。起始一排是 ▲ ▶ ◀。新的一排是什么？",
+      [
+        "▶ ▼ ▲|▶ ▼ ▲",
+        "▲ ▶ ◀|▲ ▶ ◀",
+        "▲ ▼ ▶|▲ ▼ ▶",
+        "◀ ▲ ▼|◀ ▲ ▼"
+      ],
+      2
+    ],
+    [
+      "In the quoted English token 'MUSIC', shift every letter forward by 1 in the alphabet, then reverse the new string. Which option is the result?",
+      "在引号中的英文 token 'MUSIC' 里，把每个字母都在字母表中前移 1 位，再把新字符串倒序。哪个选项是结果？",
+      [
+        "DJTVN|DJTVN",
+        "DNVJT|DNVJT",
+        "JDTVN|JDTVN",
+        "VNTJD|VNTJD"
+      ],
+      0
+    ],
+    [
+      "Top row: ▲ ■ ●. Rule: change each symbol by the cycle ▲→●, ■→▲, ●→■, then reverse the whole row. What is the new row?",
+      "上排：▲ ■ ●。规则：按循环 ▲→●，■→▲，●→■ 依次替换每个符号，然后把整排倒过来。新的一排是什么？",
+      [
+        "■ ▲ ●|■ ▲ ●",
+        "▲ ● ■|▲ ● ■",
+        "● ■ ▲|● ■ ▲",
+        "■ ● ▲|■ ● ▲"
+      ],
+      0
+    ],
+    [
+      "Rule: replace each letter with the next alphabet letter, then reverse the whole token. What does CAT become?",
+      "规则：把每个字母替换成英文字母表中的下一个字母，然后把整个词倒过来。CAT 会变成什么？",
+      [
+        "UBD|UBD",
+        "UCD|UCD",
+        "DBU|DBU",
+        "VBD|VBD"
+      ],
+      0
+    ],
+    [
+      "Rule: reverse the row, then move each symbol one step forward in this cycle: ◆→▲→●→◆. Start: ◆ ▲ ●. Which row appears?",
+      "规则：先把整行倒过来，再按这个循环把每个符号前进一格：◆→▲→●→◆。起始行是 ◆ ▲ ●。出现的是哪一行？",
+      [
+        "◆ ● ▲|◆ ● ▲",
+        "▲ ◆ ●|▲ ◆ ●",
+        "● ◆ ▲|● ◆ ▲",
+        "◆ ▲ ●|◆ ▲ ●"
+      ],
+      0
+    ],
+    [
+      "English: A reversible 5-frame film strip reads a, b, c, b, a. Here b = a + 1 and c = a + 3. If the five frame values sum to 25, what is the center frame?",
+      "中文：一条可逆的 5 帧胶片写作 a, b, c, b, a。已知 b = a + 1，c = a + 3，且五帧之和为 25。中心帧是多少？",
+      [
+        "7|7",
+        "6|6",
+        "8|8",
+        "9|9"
+      ],
+      0
+    ],
+    [
+      "EN Assume sound travels in straight lines through still air at 340 m/s. A bell rings at t = 0. One microphone is 170 m away and another is 510 m away. How much later does the farther microphone detect the bell than the nearer one?",
+      "中文 假设声音在静止空气中以 340 m/s 沿直线传播。铃在 t=0 时响起。一个麦克风距离 170 m，另一个距离 510 m。较远的麦克风比较近的晚多久检测到铃声？",
+      [
+        "0.5 s|0.5 s",
+        "1.5 s|1.5 s",
+        "2.0 s|2.0 s",
+        "1.0 s|1.0 s"
+      ],
+      3
+    ],
+    [
+      "Assume fresh water has density 1 g/mL, both fish are fully submerged, and no air bubbles stick to them. Fish A displaces 180 mL and shows apparent weight 420 g. Fish B displaces 220 mL and shows apparent weight 390 g. Which fish is denser?",
+      "假设淡水密度为 1 g/mL，两条鱼都完全浸没，且没有气泡附着。鱼 A 排开 180 mL 水，视重为 420 g；鱼 B 排开 220 mL 水，视重为 390 g。哪条鱼更密？",
+      [
+        "Fish A|鱼 A",
+        "Fish B|鱼 B",
+        "They have equal density|它们密度相同",
+        "Not enough information|信息不足"
+      ],
+      0
+    ],
+    [
+      "Two printed rows should match the cycle ▲ ● ◆ ■ repeated. The first row is ▲ ● ◆ ■ ▲ ●. The second row is ▲ ● ◆ ◆ ▲ ●. Which position is wrong?",
+      "两行打印符号应当符合循环 ▲ ● ◆ ■ 的重复规律。第一行是 ▲ ● ◆ ■ ▲ ●。第二行是 ▲ ● ◆ ◆ ▲ ●。哪一个位置错了？",
+      [
+        "1|1",
+        "2|2",
+        "3|3",
+        "4|4"
+      ],
+      3
+    ],
+    [
+      "Start row: ▲ ● ◆ ▲. Rule: reverse the row, then replace each symbol with the next symbol in the cycle ▲→●→◆→▲. Which row results?",
+      "起始行：▲ ● ◆ ▲。规则：先把整行倒过来，再按循环 ▲→●→◆→▲ 把每个符号替换成下一个。结果是哪一行？",
+      [
+        "◆ ▲ ● ◆|◆ ▲ ● ◆",
+        "● ▲ ◆ ●|● ▲ ◆ ●",
+        "▲ ◆ ● ▲|▲ ◆ ● ▲",
+        "● ◆ ▲ ●|● ◆ ▲ ●"
+      ],
+      1
+    ],
+    [
+      "Rule: shift each letter in the quoted token back by one alphabet step, with wraparound. Which option is the result of \"DBU\"?",
+      "规则：把引号中的词元每个字母都向前回退一个字母，到了开头就循环回去。\"DBU\" 的结果是哪一个选项？",
+      [
+        "CAT|CAT",
+        "DBT|DBT",
+        "CBS|CBS",
+        "DAS|DAS"
+      ],
+      0
+    ],
+    [
+      "Rule: reverse the whole row, then flip every arrow. Start: ▲ → ● ← ■. Which row appears?",
+      "规则：先把整行倒过来，再把每个箭头都反向。起始行是 ▲ → ● ← ■。出现的是哪一行？",
+      [
+        "■ ← ● → ▲|■ ← ● → ▲",
+        "■ → ● ← ▲|■ → ● ← ▲",
+        "▲ ← ● → ■|▲ ← ● → ■",
+        "■ → ● → ▲|■ → ● → ▲"
+      ],
+      1
+    ],
+    [
+      "A two-digit number has digit sum 12. Its tens digit is 2 more than its ones digit. Which number fits?",
+      "一个两位数的各位数字之和是 12。十位数字比个位数字大 2。哪个数符合？",
+      [
+        "63|63",
+        "75|75",
+        "84|84",
+        "93|93"
+      ],
+      1
+    ],
+    [
+      "Rule: in the token \"gate\", move every consonant forward by one alphabet letter and leave every vowel unchanged. What result do you get?",
+      "规则：对 token “gate”，每个辅音都在字母表中后移一位，元音保持不变。结果是什么？",
+      [
+        "gute|gute",
+        "haue|haue",
+        "hatu|hatu",
+        "hate|hate"
+      ],
+      1
+    ],
+    [
+      "Four digit cards 1, 3, 7, 9 and a fixed minus sign must form A - B = 18 using each card once. Which digit is the tens digit of A?",
+      "四张数字卡 1、3、7、9 和一个固定的减号必须各用一次，组成 A - B = 18。A 的十位是哪一个数字？",
+      [
+        "7|7",
+        "9|9",
+        "1|1",
+        "3|3"
+      ],
+      1
+    ],
+    [
+      "Two fish share a tank. The bubbler side has more oxygen, and the heater side is warmer. The fish with fewer surface trips is in the oxygen-rich place. Goldie makes fewer trips than Bluey, and Bluey is not by the bubbler. Which fish is by the bubbler?",
+      "两条鱼共用一个鱼缸。曝气器一侧氧气更多，加热器一侧更暖。上浮次数更少的鱼在氧气更丰富的一侧。Goldie 上浮次数比 Bluey 少，而且 Bluey 不在曝气器旁。谁在曝气器旁？",
+      [
+        "Goldie|Goldie",
+        "Bluey|Bluey",
+        "Neither fish|两条都不是",
+        "Both fish|两条都是"
+      ],
+      0
+    ],
+    [
+      "Assume volumes add exactly and the salt is evenly mixed each time. A beaker has 100 mL of 10% salt solution. Remove 20 mL, replace it with pure water, mix, then repeat once. What is the final salt concentration?",
+      "假设体积可以直接相加，而且每次都充分混匀。一个烧杯里有 100 mL 的 10% 盐水。先倒出 20 mL，补入等量清水，再重复一次。最终盐浓度是多少？",
+      [
+        "4%|4%",
+        "8%|8%",
+        "6.4%|6.4%",
+        "7.2%|7.2%"
+      ],
+      2
+    ],
+    [
+      "Two identical sealed blocks are placed in fresh water. No currents act, the temperature stays constant, and only density matters. Block A has mass 90 g and volume 100 cm3. Block B has mass 120 g and volume 100 cm3. What must be true?",
+      "两个相同的密封块放入淡水中。没有水流，温度保持不变，并且只考虑密度。A 块质量 90 g、体积 100 cm3；B 块质量 120 g、体积 100 cm3。下列哪项一定正确？",
+      [
+        "A floats and B sinks.|A 会浮起，B 会下沉。",
+        "A sinks and B floats.|A 会下沉，B 会浮起。",
+        "Both float.|两者都浮起。",
+        "Both sink.|两者都下沉。"
+      ],
+      0
+    ],
+    [
+      "EN The vault bell rings exactly 10 minutes after arming. When it rings, the tablet shows 9:18 and the wall clock shows 9:07. The tablet is 6 minutes fast and the wall clock is 5 minutes slow. What time was the vault armed?",
+      "中文 保险库的铃声在上弦后正好 10 分钟响起。响铃时，平板显示 9:18，墙钟显示 9:07。平板快 6 分钟，墙钟慢 5 分钟。保险库是在几点上弦的？",
+      [
+        "8:52|8:52",
+        "9:02|9:02",
+        "9:08|9:08",
+        "9:12|9:12"
+      ],
+      1
+    ],
+    [
+      "Rule: reverse the token \"brisk\", then move every letter back by one alphabet step. What result do you get?",
+      "规则：把 token “brisk”倒过来，再把每个字母往前移一位。结果是什么？",
+      [
+        "kshqa|kshqa",
+        "jshqa|jshqa",
+        "jrhqa|jrhqa",
+        "krhqa|krhqa"
+      ],
+      2
+    ],
+    [
+      "A mug has 24 mL coffee and 16 mL milk. After stirring, 10 mL of the mix is poured out and replaced with 10 mL milk. How much coffee remains?",
+      "杯中有24毫升咖啡和16毫升牛奶。搅匀后倒出10毫升混合液，再补回10毫升牛奶。还剩多少咖啡？",
+      [
+        "16 mL|16毫升",
+        "18 mL|18毫升",
+        "20 mL|20毫升",
+        "24 mL|24毫升"
+      ],
+      1
+    ],
+    [
+      "Mirror this sign across a vertical line: → ◀ ●. Read the reflected sign left to right. Which option is correct?",
+      "把这个符号按竖直线镜像：→ ◀ ●。把镜像后的结果按从左到右读，哪个选项正确？",
+      [
+        "← ◀ ●|← ◀ ●",
+        "● ▶ ←|● ▶ ←",
+        "● ◀ →|● ◀ →",
+        "→ ◀ ●|→ ◀ ●"
+      ],
+      1
+    ],
+    [
+      "In the quoted English token 'TRACE', keep only the letters in prime-numbered positions 2, 3, and 5, then reverse those kept letters. Which option is the result?",
+      "在引号中的英文 token 'TRACE' 里，只保留位于质数位置 2、3、5 的字母，再把保留的字母倒序。哪个选项是结果？",
+      [
+        "ARE|保留后读作 ARE",
+        "ERA|保留后读作 ERA",
+        "EAR|保留后读作 EAR",
+        "AIR|保留后读作 AIR"
+      ],
+      2
     ]
   ],
   "routing_policy": "content-category-v1",
