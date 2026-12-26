@@ -522,7 +522,9 @@
     "visual",
     "trivia",
     "visual",
-    "ai"
+    "ai",
+    "featured",
+    "trivia"
   ],
   "questions": [
     [
@@ -6277,6 +6279,28 @@
         "29|29"
       ],
       2
+    ],
+    [
+      "Rule: replace every vowel in the quoted English token with the next vowel in the cycle a→e→i→o→u→a, and keep consonants unchanged. Apply it to \"cold\". Which option appears?",
+      "规则：把引号中的英文词元里每个元音按 a→e→i→o→u→a 的顺序换到下一个元音，辅音不变。把这个规则用在 \"cold\" 上。出现的是哪个选项？",
+      [
+        "celd|celd",
+        "cild|cild",
+        "culd|culd",
+        "coid|coid"
+      ],
+      2
+    ],
+    [
+      "A flexible sealed balloon contains 600 mL of air at 27 C. It is moved to 0 C. Assume no leak and pressure stays equal to room pressure. What is the new volume?",
+      "一个柔性密封气球里有 600 mL 空气，初温 27 C。把它移到 0 C。假设不漏气，而且压力始终等于室压。新的体积是多少？",
+      [
+        "546 mL|546 mL",
+        "540 mL|540 mL",
+        "600 mL|600 mL",
+        "660 mL|660 mL"
+      ],
+      0
     ]
   ],
   "routing_policy": "content-category-v1",

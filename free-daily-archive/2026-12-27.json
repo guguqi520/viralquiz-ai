@@ -1,0 +1,52 @@
+{
+  "accepted_count": 2,
+  "audience": "free",
+  "date": "2026-12-27",
+  "review_policy": "ai_independent_review_v1",
+  "routing_policy": "content-category-v1",
+  "rows": [
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "Apply the stated rule to each quoted token: replace every vowel with the next vowel in the cycle a→e→i→o→u→a, and leave consonants unchanged. In cold, only o changes to u, so the result is culd. The other options do not follow that exact vowel shift.",
+        "按题目规则处理每个引号词元：把每个元音按 a→e→i→o→u→a 轮换到下一个元音，辅音保持不变。cold 里只有 o 变成 u，所以结果是 culd。其他选项都不符合这个精确的元音替换规则。"
+      ],
+      "id": "fq-auto-46b09542ee3ed2d23d6da462b32bc62e",
+      "public_category": "featured",
+      "question": [
+        "Rule: replace every vowel in the quoted English token with the next vowel in the cycle a→e→i→o→u→a, and keep consonants unchanged. Apply it to \"cold\". Which option appears?",
+        "规则：把引号中的英文词元里每个元音按 a→e→i→o→u→a 的顺序换到下一个元音，辅音不变。把这个规则用在 \"cold\" 上。出现的是哪个选项？",
+        [
+          "celd|celd",
+          "cild|cild",
+          "culd|culd",
+          "coid|coid"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "For an ideal gas in a flexible sealed balloon at the same external pressure, volume is proportional to absolute temperature. Start at 27 C, which is 300 K, then cool to 0 C, which is 273 K. So V becomes 600 × 273 / 300 = 546 mL. The other options ignore the Kelvin ratio or use the wrong direction of change.",
+        "对柔性密封气球，外界压力不变时，气体体积与绝对温度成正比。27 C 是 300 K，0 C 是 273 K，所以新体积为 600 × 273 / 300 = 546 mL。其他选项要么没用开尔文温标，要么把冷却后的变化方向弄反。"
+      ],
+      "id": "fq-auto-ed81cf0a66422a93b63e80155235d5c9",
+      "public_category": "trivia",
+      "question": [
+        "A flexible sealed balloon contains 600 mL of air at 27 C. It is moved to 0 C. Assume no leak and pressure stays equal to room pressure. What is the new volume?",
+        "一个柔性密封气球里有 600 mL 空气，初温 27 C。把它移到 0 C。假设不漏气，而且压力始终等于室压。新的体积是多少？",
+        [
+          "546 mL|546 mL",
+          "540 mL|540 mL",
+          "600 mL|600 mL",
+          "660 mL|660 mL"
+        ],
+        0
+      ]
+    }
+  ],
+  "schema_version": 3
+}
