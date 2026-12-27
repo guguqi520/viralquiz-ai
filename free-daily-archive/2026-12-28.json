@@ -1,5 +1,5 @@
 {
-  "accepted_count": 41,
+  "accepted_count": 50,
   "audience": "free",
   "date": "2026-12-28",
   "review_policy": "ai_independent_review_v1",
@@ -132,6 +132,27 @@
       ]
     },
     {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "At constant temperature, the amount of gas is proportional to P times V. The two separate containers contain amounts proportional to 100×2 = 200 and 150×1 = 150, for a total of 350. When they are connected in one rigid 3 L container at the same temperature, the final pressure is 350/3 kPa, so option 1 is correct. The other answers come from using only one container or forgetting to add the gas amounts.",
+        "在温度不变时，气体量与压强乘体积成正比。两个容器分别对应 100×2 = 200 和 150×1 = 150，总量是 350。把它们连通到同一个刚性 3 L 容器里且温度相同后，最终压强为 350/3 kPa，所以选项 1 正确。其余选项是只算了一个容器，或忘了把气体量相加。"
+      ],
+      "id": "fq-auto-1e1916333e6558127842176fced0cdbd",
+      "public_category": "trivia",
+      "question": [
+        "English: Assume ideal-gas behavior and constant temperature. Container A has gas at 100 kPa in 2 L, and container B has gas at 150 kPa in 1 L. They are connected into one rigid 3 L container with no gas lost. What is the final pressure?",
+        "中文：假设气体满足理想气体关系，且温度保持不变。A 容器里有 100 kPa、2 L 的气体，B 容器里有 150 kPa、1 L 的气体。把它们连到一个刚性的 3 L 容器中，且没有气体损失。最终压强是多少？",
+        [
+          "350/3 kPa|120 kPa",
+          "200/3 kPa|80 kPa",
+          "250/3 kPa|100 kPa",
+          "150/3 kPa|50 kPa"
+        ],
+        0
+      ]
+    },
+    {
       "category": "math",
       "difficulty": "medium",
       "explanation": [
@@ -174,6 +195,27 @@
       ]
     },
     {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "Let the middle number be x. Then the first is x+2 and the third is x+1, so the total is x+(x+2)+(x+1)=18. That gives 3x+3=18, so x=5. The other choices fail the sum: 4 gives 15, 6 gives 21, and 7 gives 24.",
+        "设中间的数是 x。则第一个是 x+2，第三个是 x+1，所以总和为 x+(x+2)+(x+1)=18。得到 3x+3=18，所以 x=5。其他选项都不满足总和：4 得 15，6 得 21，7 得 24。"
+      ],
+      "id": "fq-auto-29283b328e42ffd80d3acd46cd9c7e13",
+      "public_category": "ai",
+      "question": [
+        "Three positive integers add to 18. The first is 2 more than the second, and the third is 1 more than the second. What is the second number?",
+        "三个正整数的和是 18。第一个比第二个大 2，第三个比第二个大 1。第二个数是多少？",
+        [
+          "4|4",
+          "5|5",
+          "6|6",
+          "7|7"
+        ],
+        1
+      ]
+    },
+    {
       "category": "science",
       "difficulty": "easy",
       "explanation": [
@@ -190,6 +232,27 @@
           "The scale with Fish B reads more|放鱼B的秤读数更大",
           "Both scales read the same|两边秤读数相同",
           "Neither scale changes at all|两边读数都不会变化"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "Reverse the row first, then rotate each arrow 90 degrees clockwise. The start is → ↓ ← ↑. Reversing gives ↑ ← ↓ →, and turning those arrows clockwise gives → ↑ ← ↓. Only the second option matches exactly, so it is the unique answer.",
+        "先把整行倒过来，再把每个箭头顺时针转 90 度。起始是 → ↓ ← ↑。倒序后变成 ↑ ← ↓ →，再顺时针旋转后得到 → ↑ ← ↓。只有第二项完全一致，所以它是唯一答案。"
+      ],
+      "id": "fq-auto-2e943d348641b7e30326b9adc5a6a82f",
+      "public_category": "visual",
+      "question": [
+        "A film strip has one rule: reverse the row, then rotate every arrow 90 degrees clockwise. Starting strip: → ↓ ← ↑. Which strip appears next?",
+        "胶片条有一条规则：先把整行倒过来，再把每个箭头顺时针转 90 度。起始条带：→ ↓ ← ↑。下一条会出现哪一行？",
+        [
+          "↓ ← ↑ →|↓ ← ↑ →",
+          "→ ↑ ← ↓|→ ↑ ← ↓",
+          "↑ → ↓ ←|↑ → ↓ ←",
+          "← ↓ → ↑|← ↓ → ↑"
         ],
         1
       ]
@@ -303,6 +366,27 @@
       "category": "patterns",
       "difficulty": "easy",
       "explanation": [
+        "Mirror the row first: ▲ ● ■ ◆ becomes ◆ ■ ● ▲. Then apply the shape cycle ▲→●, ●→■, ■→▲, while ◆ stays ◆. So the result is ◆ ▲ ■ ●. Only the third option matches that exact visible order.",
+        "先把这一排左右镜像，▲ ● ■ ◆ 变成 ◆ ■ ● ▲。再按规则把 ▲ 变 ●、● 变 ■、■ 变 ▲，而 ◆ 不变。于是得到 ◆ ▲ ■ ●。只有第三个选项与这个顺序完全一致。"
+      ],
+      "id": "fq-auto-53c1ecc0af6013e5d4c917816ad488c4",
+      "public_category": "visual",
+      "question": [
+        "Rule: first mirror the row left to right, then change ▲ to ●, ● to ■, ■ to ▲, and leave ◆ unchanged. Start row: ▲ ● ■ ◆. Which row do you get?",
+        "规则：先把这一排左右镜像，再把 ▲ 变成 ●、● 变成 ■、■ 变成 ▲，◆ 保持不变。起始一排是 ▲ ● ■ ◆。会得到哪一排？",
+        [
+          "◆ ■ ▲ ●|◆ ■ ▲ ●",
+          "◆ ▲ ● ■|◆ ▲ ● ■",
+          "◆ ▲ ■ ●|◆ ▲ ■ ●",
+          "◆ ■ ● ▲|◆ ■ ● ▲"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
         "Apply the rule in order: each ▲ becomes ■, each ■ becomes ●, and each ● becomes ▲. Starting from ▲ ■ ●, the transformed row is ■ ● ▲. Then reverse that row to get ▲ ● ■. Only the last option matches both steps exactly.",
         "先按顺序应用规则：每个▲变成■，每个■变成●，每个●变成▲。从▲ ■ ●出发，先得到■ ● ▲。再把这一行倒过来，结果就是▲ ● ■。只有第四个选项同时满足这两步。"
       ],
@@ -318,6 +402,27 @@
           "▲ ● ■|▲ ● ■"
         ],
         3
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "The blank must make 9□ - 27 a perfect square. Testing the possible endings gives 90-27=63, 91-27=64, 92-27=65, and so on. Only 64 is a square, so the missing digit is 1.",
+        "空格要使 9□ - 27 成为完全平方数。逐个看末位可得 90-27=63，91-27=64，92-27=65，只有 64 是平方数，所以应填 1。"
+      ],
+      "id": "fq-auto-6af1e4a7eaa3701075246a3a97fd002b",
+      "public_category": "ai",
+      "question": [
+        "Move one digit card into the blank so that 9□ - 27 is a perfect square. Which card goes in the blank?",
+        "把一张数字卡片放进空格里，使 9□ - 27 成为完全平方数。空格里该放哪张卡片？",
+        [
+          "1|4、7、8",
+          "4|1、7、8",
+          "7|1、4、8",
+          "8|1、4、7"
+        ],
+        0
       ]
     },
     {
@@ -405,6 +510,27 @@
       ]
     },
     {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "Let the tens digit be t and the ones digit be u. The number is 10t+u. The clue says u=t+2 and 10t+u is four times t+u, so 10t+t+2=4(2t+2). That gives 11t+2=8t+8, so t=2 and u=4. Only 24 fits all conditions; the other choices break either the digit rule or the 4-times rule.",
+        "设十位是 t，个位是 u。这个数是 10t+u。题目说 u=t+2，且 10t+u 是数字和的 4 倍，所以 10t+t+2=4(2t+2)。化简得 11t+2=8t+8，因此 t=2，u=4。只有 24 同时满足两个条件，其他选项都不行。"
+      ],
+      "id": "fq-auto-7dc81fc8c6ac95865469536f717b88e1",
+      "public_category": "ai",
+      "question": [
+        "A two-digit number has ones digit 2 more than the tens digit, and it is 4 times the sum of its digits. What number is it?",
+        "一个两位数的个位比十位大 2，而且它等于各位数字和的 4 倍。这个数是多少？",
+        [
+          "24|24",
+          "42|42",
+          "36|36",
+          "18|18"
+        ],
+        0
+      ]
+    },
+    {
       "category": "patterns",
       "difficulty": "easy",
       "explanation": [
@@ -444,6 +570,27 @@
           "8 mL|8 mL"
         ],
         3
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Apply the same rule to every option: swap the first and last letters, then shift each letter forward by 1. DDA becomes A D D after swapping, then E B B? Wait carefully: swap DDA to ADD, then shift each letter forward by 1 to BEE. That matches the target exactly. The other options produce different results, so only DDA works.",
+        "对每个选项都用同一规则：先交换首尾字母，再把每个字母在字母表中前移 1 位。DDA 交换后变成 ADD，再前移 1 位得到 BEE。这个结果正好与目标一致。其他选项会变成不同的词元，所以只有 DDA 正确。"
+      ],
+      "id": "fq-auto-8e1ad8e66ab7ce7224ad34f9f3fc1d46",
+      "public_category": "featured",
+      "question": [
+        "In both editions, swap the first and last letters of the quoted English token, then shift each letter forward by 1. Which option becomes 'BEE'?",
+        "在两个版本里，先交换引号中的英文 token 的首尾字母，再把每个字母在字母表中前移 1 位。哪个选项会变成 'BEE'？",
+        [
+          "DDA|DDA",
+          "CDD|CDD",
+          "EDD|EDD",
+          "DAD|DAD"
+        ],
+        0
       ]
     },
     {
@@ -574,6 +721,27 @@
     },
     {
       "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Use the exact rule stated in the prompt: reverse the token, then replace each vowel by the next vowel in the cycle A E I O U A, while leaving consonants unchanged. For ROSE, reversing gives ESOR. Then E becomes I, S stays S, O becomes U, and R stays R, so the result is ISUR. The other choices fail because they change the wrong letters or keep the old vowel pattern.",
+        "使用题目里明确给出的规则：先把词元倒过来，再把每个元音按 A E I O U A 的循环换成下一个元音，辅音保持不变。ROSE 倒过来是 ESOR。然后 E 变 I，S 不变，O 变 U，R 不变，所以结果是 ISUR。其余选项要么换错字母，要么保留了错误的元音模式。"
+      ],
+      "id": "fq-auto-b340b8be7ccfedfbc5f40967b7340de8",
+      "public_category": "featured",
+      "question": [
+        "Rule: reverse the quoted token, then change each vowel to the next vowel in the cycle A E I O U A, keeping consonants unchanged. What does 'ROSE' become?",
+        "规则：先把带引号的词元倒过来，再把每个元音按 A E I O U A 的循环换成下一个元音，辅音保持不变。'ROSE' 会变成什么？",
+        [
+          "ESUR|ESUR",
+          "ISOR|ISOR",
+          "USIR|USIR",
+          "ISUR|ISUR"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "words",
       "difficulty": "easy",
       "explanation": [
         "Only BASS fits all three clues: it has 4 letters, exactly one vowel, and the second letter is A. TUNA has two vowels, PIKE has two vowels, and EEL has 3 letters, so each fails at least one rule.",
@@ -654,6 +822,27 @@
           "■ ● ◇ ▲|■ ● ◇ ▲"
         ],
         2
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "For a rigid sealed container, the amount of gas and the volume stay fixed, so pressure is proportional to absolute temperature. Convert to kelvin: 300 K to 450 K. The pressure scales by 450/300 = 1.5, so 100 kPa becomes 150 kPa. The other choices come from ignoring the kelvin scale or the fixed volume rule.",
+        "对于密封刚性容器，气体物质的量和体积都不变，所以压强与绝对温度成正比。先换算成开尔文：300 K 到 450 K。压强按 450/300 = 1.5 倍变化，所以 100 kPa 变成 150 kPa。其他选项通常是忽略了开尔文或忽略了体积不变。"
+      ],
+      "id": "fq-auto-c0b3ede566edcaef1697f821002ddb2b",
+      "public_category": "trivia",
+      "question": [
+        "A sealed rigid container has ideal gas at 100 kPa and 300 K. No gas enters or leaves, and the volume stays fixed. If it is heated to 450 K, what is the final pressure?",
+        "一个密封刚性容器里装有理想气体，初始压强是 100 kPa，温度是 300 K。没有气体进出，而且体积保持不变。如果加热到 450 K，最终压强是多少？",
+        [
+          "100 kPa|100 kPa",
+          "150 kPa|150 kPa",
+          "175 kPa|175 kPa",
+          "200 kPa|200 kPa"
+        ],
+        1
       ]
     },
     {

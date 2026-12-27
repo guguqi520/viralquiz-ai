@@ -613,7 +613,16 @@
     "visual",
     "ai",
     "featured",
-    "featured"
+    "featured",
+    "trivia",
+    "ai",
+    "visual",
+    "visual",
+    "ai",
+    "ai",
+    "featured",
+    "featured",
+    "trivia"
   ],
   "questions": [
     [
@@ -7367,6 +7376,105 @@
         "TABI|TABI",
         "TOBE|TOBE",
         "TUBI|TUBI"
+      ],
+      1
+    ],
+    [
+      "English: Assume ideal-gas behavior and constant temperature. Container A has gas at 100 kPa in 2 L, and container B has gas at 150 kPa in 1 L. They are connected into one rigid 3 L container with no gas lost. What is the final pressure?",
+      "中文：假设气体满足理想气体关系，且温度保持不变。A 容器里有 100 kPa、2 L 的气体，B 容器里有 150 kPa、1 L 的气体。把它们连到一个刚性的 3 L 容器中，且没有气体损失。最终压强是多少？",
+      [
+        "350/3 kPa|120 kPa",
+        "200/3 kPa|80 kPa",
+        "250/3 kPa|100 kPa",
+        "150/3 kPa|50 kPa"
+      ],
+      0
+    ],
+    [
+      "Three positive integers add to 18. The first is 2 more than the second, and the third is 1 more than the second. What is the second number?",
+      "三个正整数的和是 18。第一个比第二个大 2，第三个比第二个大 1。第二个数是多少？",
+      [
+        "4|4",
+        "5|5",
+        "6|6",
+        "7|7"
+      ],
+      1
+    ],
+    [
+      "A film strip has one rule: reverse the row, then rotate every arrow 90 degrees clockwise. Starting strip: → ↓ ← ↑. Which strip appears next?",
+      "胶片条有一条规则：先把整行倒过来，再把每个箭头顺时针转 90 度。起始条带：→ ↓ ← ↑。下一条会出现哪一行？",
+      [
+        "↓ ← ↑ →|↓ ← ↑ →",
+        "→ ↑ ← ↓|→ ↑ ← ↓",
+        "↑ → ↓ ←|↑ → ↓ ←",
+        "← ↓ → ↑|← ↓ → ↑"
+      ],
+      1
+    ],
+    [
+      "Rule: first mirror the row left to right, then change ▲ to ●, ● to ■, ■ to ▲, and leave ◆ unchanged. Start row: ▲ ● ■ ◆. Which row do you get?",
+      "规则：先把这一排左右镜像，再把 ▲ 变成 ●、● 变成 ■、■ 变成 ▲，◆ 保持不变。起始一排是 ▲ ● ■ ◆。会得到哪一排？",
+      [
+        "◆ ■ ▲ ●|◆ ■ ▲ ●",
+        "◆ ▲ ● ■|◆ ▲ ● ■",
+        "◆ ▲ ■ ●|◆ ▲ ■ ●",
+        "◆ ■ ● ▲|◆ ■ ● ▲"
+      ],
+      2
+    ],
+    [
+      "Move one digit card into the blank so that 9□ - 27 is a perfect square. Which card goes in the blank?",
+      "把一张数字卡片放进空格里，使 9□ - 27 成为完全平方数。空格里该放哪张卡片？",
+      [
+        "1|4、7、8",
+        "4|1、7、8",
+        "7|1、4、8",
+        "8|1、4、7"
+      ],
+      0
+    ],
+    [
+      "A two-digit number has ones digit 2 more than the tens digit, and it is 4 times the sum of its digits. What number is it?",
+      "一个两位数的个位比十位大 2，而且它等于各位数字和的 4 倍。这个数是多少？",
+      [
+        "24|24",
+        "42|42",
+        "36|36",
+        "18|18"
+      ],
+      0
+    ],
+    [
+      "In both editions, swap the first and last letters of the quoted English token, then shift each letter forward by 1. Which option becomes 'BEE'?",
+      "在两个版本里，先交换引号中的英文 token 的首尾字母，再把每个字母在字母表中前移 1 位。哪个选项会变成 'BEE'？",
+      [
+        "DDA|DDA",
+        "CDD|CDD",
+        "EDD|EDD",
+        "DAD|DAD"
+      ],
+      0
+    ],
+    [
+      "Rule: reverse the quoted token, then change each vowel to the next vowel in the cycle A E I O U A, keeping consonants unchanged. What does 'ROSE' become?",
+      "规则：先把带引号的词元倒过来，再把每个元音按 A E I O U A 的循环换成下一个元音，辅音保持不变。'ROSE' 会变成什么？",
+      [
+        "ESUR|ESUR",
+        "ISOR|ISOR",
+        "USIR|USIR",
+        "ISUR|ISUR"
+      ],
+      3
+    ],
+    [
+      "A sealed rigid container has ideal gas at 100 kPa and 300 K. No gas enters or leaves, and the volume stays fixed. If it is heated to 450 K, what is the final pressure?",
+      "一个密封刚性容器里装有理想气体，初始压强是 100 kPa，温度是 300 K。没有气体进出，而且体积保持不变。如果加热到 450 K，最终压强是多少？",
+      [
+        "100 kPa|100 kPa",
+        "150 kPa|150 kPa",
+        "175 kPa|175 kPa",
+        "200 kPa|200 kPa"
       ],
       1
     ]
