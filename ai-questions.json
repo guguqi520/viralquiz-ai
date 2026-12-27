@@ -587,7 +587,33 @@
     "ai",
     "trivia",
     "visual",
-    "ai"
+    "ai",
+    "visual",
+    "trivia",
+    "trivia",
+    "ai",
+    "trivia",
+    "ai",
+    "trivia",
+    "ai",
+    "featured",
+    "ai",
+    "featured",
+    "visual",
+    "trivia",
+    "trivia",
+    "visual",
+    "ai",
+    "visual",
+    "featured",
+    "ai",
+    "visual",
+    "featured",
+    "featured",
+    "visual",
+    "ai",
+    "featured",
+    "featured"
   ],
   "questions": [
     [
@@ -7055,6 +7081,292 @@
         "8|8",
         "9|9",
         "10|10"
+      ],
+      1
+    ],
+    [
+      "Rule: rotate each arrow 90° clockwise only in positions 1 and 3. Leave positions 2 and 4 unchanged. Apply it to ↑ → ← ↓. Which row appears?",
+      "规则：只把第 1 和第 3 个箭头顺时针旋转 90°，第 2 和第 4 个保持不变。把它作用到 ↑ → ← ↓ 上。哪一行会出现？",
+      [
+        "→ → ↑ ↓|→ → ↑ ↓",
+        "↓ → ↑ ↓|↓ → ↑ ↓",
+        "→ ↑ → ↓|→ ↑ → ↓",
+        "→ → ↓ ↑|→ → ↓ ↑"
+      ],
+      0
+    ],
+    [
+      "A sealed flask holds 3 L of gas at 100 kPa. Temperature stays constant, and gas amount is proportional to P×V. The flask is compressed to 2 L, then some gas is released until the pressure is 75 kPa at 2 L. What fraction of the original gas remains?",
+      "一个密封瓶里有 3 L 气体，压强为 100 kPa。温度保持不变，并且气体量与 P×V 成正比。先把体积压到 2 L，然后放出一些气体，直到在 2 L 时压强变成 75 kPa。原来气体还剩几分之几？",
+      [
+        "1/2|1/2",
+        "2/3|2/3",
+        "3/4|3/4",
+        "4/5|4/5"
+      ],
+      0
+    ],
+    [
+      "Assume the block keeps the same mass and volume. In freshwater, 1/5 of its volume is above the surface. In a second liquid with density 1.25 times freshwater, and still floating, what fraction is above the surface?",
+      "假设方块的质量和体积都不变。在淡水中，它有 1/5 的体积露出水面。在密度为淡水 1.25 倍的第二种液体中，并且它仍然漂浮，露出水面的体积分数是多少？",
+      [
+        "1/5|1/5",
+        "1/4|1/4",
+        "9/25|9/25",
+        "2/5|2/5"
+      ],
+      2
+    ],
+    [
+      "A 120 mL mix has coffee and milk in a 3:1 ratio. Remove 20 mL of the same mix, then add 20 mL of milk only. How much coffee is in the cup now?",
+      "一杯 120 mL 混合液中咖啡和牛奶的比例是 3:1。先倒出 20 mL 同样的混合液，再只加入 20 mL 牛奶。现在杯里有多少咖啡？",
+      [
+        "70 mL|70 mL",
+        "75 mL|75 mL",
+        "80 mL|80 mL",
+        "90 mL|90 mL"
+      ],
+      1
+    ],
+    [
+      "Two identical tanks sit on scales. Each fish is fully submerged in its own tank and both fish have the same volume. Fish A has mass 200 g and Fish B has mass 250 g. Ignore overflow. Which scale reads more?",
+      "两个相同水箱分别放在秤上。每条鱼都完全浸没在自己的水箱里，而且两条鱼体积相同。鱼A质量 200 g，鱼B质量 250 g。忽略溢水。哪个秤读数更大？",
+      [
+        "The scale with Fish A reads more|放鱼A的秤读数更大",
+        "The scale with Fish B reads more|放鱼B的秤读数更大",
+        "Both scales read the same|两边秤读数相同",
+        "Neither scale changes at all|两边读数都不会变化"
+      ],
+      1
+    ],
+    [
+      "Two integers differ by 7 and add to 23. What is the larger integer?",
+      "两个整数相差 7，和为 23。较大的整数是多少？",
+      [
+        "13|13",
+        "15|15",
+        "17|17",
+        "19|19"
+      ],
+      1
+    ],
+    [
+      "Assume both clocks keep a constant offset from true time. At the start, A shows 9:14 PM and is 6 minutes fast. B shows 9:04 PM and is 4 minutes slow. After 18 true minutes, the vault bell rings. What are the true bell time, A's display, and B's display?",
+      "假设两只时钟都保持固定的真实时间偏差。开始时，A 显示 9:14 PM 且快 6 分钟，B 显示 9:04 PM 且慢 4 分钟。经过 18 个真实分钟后，保险库铃响。真实铃响时间，以及 A 和 B 的显示分别是什么？",
+      [
+        "9:26 PM, A shows 9:32 PM, B shows 9:22 PM|9:26 PM，A 显示 9:32 PM，B 显示 9:22 PM",
+        "9:24 PM, A shows 9:30 PM, B shows 9:20 PM|9:24 PM，A 显示 9:30 PM，B 显示 9:20 PM",
+        "9:28 PM, A shows 9:34 PM, B shows 9:24 PM|9:28 PM，A 显示 9:34 PM，B 显示 9:24 PM",
+        "9:30 PM, A shows 9:36 PM, B shows 9:26 PM|9:30 PM，A 显示 9:36 PM，B 显示 9:26 PM"
+      ],
+      0
+    ],
+    [
+      "A two-digit number has digits that add to 11. Reversing its digits makes a number that is 27 larger. What is the number?",
+      "一个两位数的两个数字之和为 11。把数字颠倒后，得到的数比原数大 27。这个数是多少？",
+      [
+        "47|47",
+        "38|38",
+        "56|56",
+        "74|74"
+      ],
+      0
+    ],
+    [
+      "Rule: change vowels by A→E→I→O→U→A, keep consonants the same, then reverse the whole word. Starting from \"CONE\", what is the result?",
+      "规则：元音按 A→E→I→O→U→A 依次变化，辅音保持不变，然后把整个词反转。以“CONE”为起点，结果是什么？",
+      [
+        "CUNA|CUNA",
+        "UNAC|UNAC",
+        "ACUN|ACUN",
+        "ANUC|ANUC"
+      ],
+      3
+    ],
+    [
+      "A two-digit number has digit sum 10. Reversing its digits makes the number 18 larger. What is it?",
+      "一个两位数的数字和是 10。把它的数字倒过来后，新数比原数大 18。这个数是多少？",
+      [
+        "28|28",
+        "64|64",
+        "46|46",
+        "37|37"
+      ],
+      2
+    ],
+    [
+      "Rule: score a token by the number of letters that appear exactly once in it. Which token has score 3?",
+      "规则：用一个 token 中“恰好出现一次”的字母个数来计分。哪个 token 的得分是 3？",
+      [
+        "MOM|MOM",
+        "TEAM|TEAM",
+        "GLASS|GLASS",
+        "PINE|PINE"
+      ],
+      2
+    ],
+    [
+      "Count all overlapping pairs of consecutive ● in this string: ●●●●○●●. How many pairs are there?",
+      "数一数这个字符串里所有重叠的连续 ● 对：●●●●○●●。一共有多少对？",
+      [
+        "3|3",
+        "4|4",
+        "5|5",
+        "6|6"
+      ],
+      1
+    ],
+    [
+      "A sealed syringe holds 12 mL of gas at 100 kPa. Assume constant temperature, no leaks, and a free plunger. If pressure changes to 150 kPa, what is the new volume?",
+      "一个密封注射器里有 12 mL 气体，压强为 100 kPa。假设温度不变、无泄漏、活塞可自由移动。若压强变为 150 kPa，新体积是多少？",
+      [
+        "10 mL|10 mL",
+        "6 mL|6 mL",
+        "14 mL|14 mL",
+        "8 mL|8 mL"
+      ],
+      3
+    ],
+    [
+      "Two equal tanks contain the same fish size and temperature. Tank A has 10 g of salt dissolved in 1 L of water, and Tank B has 2 g in 1 L. More salt makes the water denser. If both fish are neutrally swimming at first, which fish ends up higher in the water?",
+      "两个大小和温度都相同的鱼缸里，鱼的大小也相同。A 缸每 1 L 水里溶有 10 g 盐，B 缸每 1 L 水里溶有 2 g 盐。盐越多，水越密。若两条鱼一开始都在中性悬浮状态，哪一条最后会待得更高？",
+      [
+        "Fish A, because the denser water gives it more buoyant support|鱼 A，因为更密的水给它更大的浮力支撑",
+        "Fish B, because denser water makes the fish sink lower|鱼 B，因为更密的水会让鱼沉得更低",
+        "They stay at the same height because the tanks are identical|它们会在同一高度，因为两只鱼缸相同",
+        "Neither fish changes height because salt does not affect buoyancy|两只鱼都不会改变高度，因为盐不会影响浮力"
+      ],
+      0
+    ],
+    [
+      "Rule: reverse the visible row ▲ ● ■, then replace each shape by the next one in the cycle ▲→●→■→▲. Which row appears?",
+      "规则：先把可见一行 ▲ ● ■ 倒过来，再按循环 ▲→●→■→▲ 替换每个图形。会出现哪一行？",
+      [
+        "▲ ■ ●|▲ ■ ●",
+        "● ■ ▲|● ■ ▲",
+        "■ ▲ ●|■ ▲ ●",
+        "▲ ● ■|▲ ● ■"
+      ],
+      0
+    ],
+    [
+      "A two-digit number has digit sum 10. Reversing its digits makes it 18 larger. What is the number?",
+      "一个两位数的数字和是 10。把它的数字对调后，新数比原数大 18。这个数是多少？",
+      [
+        "46|46",
+        "64|64",
+        "58|58",
+        "28|28"
+      ],
+      0
+    ],
+    [
+      "Rule: first replace every ▲ with ●, every ● with ■, and every ■ with ▲. Then reverse the row. Start with ▲ ● ■. Which row appears?",
+      "规则：先把每个 ▲ 变成 ●，每个 ● 变成 ■，每个 ■ 变成 ▲。然后把整行倒过来。从 ▲ ● ■ 开始，会出现哪一行？",
+      [
+        "● ▲ ■|● ▲ ■",
+        "■ ▲ ●|■ ▲ ●",
+        "▲ ■ ●|▲ ■ ●",
+        "▲ ● ■|▲ ● ■"
+      ],
+      2
+    ],
+    [
+      "Two fish were tagged with words. The fish taken out had a tag that is 4 letters long, has exactly one vowel, and whose second letter is A. Which tag was taken?",
+      "两条鱼贴着单词标签。被拿走的那条鱼的标签满足：4 个字母、恰好 1 个元音，而且第二个字母是 A。是哪一个标签被拿走了？",
+      [
+        "TUNA|TUNA",
+        "PIKE|PIKE",
+        "BASS|BASS",
+        "EEL|EEL"
+      ],
+      2
+    ],
+    [
+      "Count the overlapping adjacent pairs of filled dots ●● in the printed row ●●○●●●○. How many pairs are there?",
+      "数一数印刷序列 ●●○●●●○ 中重叠的相邻实心点对 ●●。共有几对？",
+      [
+        "2|2",
+        "4|4",
+        "3|3",
+        "5|5"
+      ],
+      2
+    ],
+    [
+      "Apply this rule to the row ▲ ● ■ ●: reverse the whole row, then advance every symbol one step in the cycle ▲→●→■→▲. Which option matches the result?",
+      "把规则用在这一行 ▲ ● ■ ● 上：先把整行倒过来，再让每个符号按循环 ▲→●→■→▲ 前进一步。哪一项与结果一致？",
+      [
+        "■ ▲ ■ ●|■ ▲ ■ ●",
+        "■ ▲ ● ●|■ ▲ ● ●",
+        "● ▲ ■ ●|● ▲ ■ ●",
+        "■ ● ▲ ●|■ ● ▲ ●"
+      ],
+      0
+    ],
+    [
+      "For the quoted English token FISH, first reverse the token, then replace each vowel with the next vowel in the cycle a e i o u a. Consonants stay unchanged. What result do you get?",
+      "对引号中的英文词 FISH，先把整个词倒过来，再把每个元音替换成元音循环 a e i o u a 中的下一个元音，辅音保持不变。结果是什么？",
+      [
+        "HSOF|HSOF",
+        "HISF|HISF",
+        "HSIF|HSIF",
+        "HSAF|HSAF"
+      ],
+      0
+    ],
+    [
+      "A film strip uses reversed frames: only the left and right symbols swap, and the middle symbol never moves. In [P Q R], [R Q P], [P Q R], which symbol is the invariant centre?",
+      "胶片条使用可逆帧：只有左右符号互换，中央符号永远不动。在 [P Q R]、[R Q P]、[P Q R] 中，哪个符号是不变的中心？",
+      [
+        "P|P",
+        "R|R",
+        "Q|Q",
+        "S|S"
+      ],
+      2
+    ],
+    [
+      "Top row: ↑ → ↓. Rotate every arrow 90 degrees clockwise. Which option is the result?",
+      "上排：↑ → ↓。把每个箭头都顺时针旋转 90 度。哪一项是结果？",
+      [
+        "→ ↓ ←|→ ↓ ←",
+        "↓ ← ↑|↓ ← ↑",
+        "← ↑ →|← ↑ →",
+        "↑ → ↓|↑ → ↓"
+      ],
+      0
+    ],
+    [
+      "Cards show 12 - 34. Move exactly one digit card to a different number slot; the minus sign stays fixed. Which card must move so the subtraction becomes 119?",
+      "卡片显示12 - 34。只移动一张数字卡到别的数字位置，减号位置固定不变。要让减法结果变成119，必须移动哪张卡？",
+      [
+        "1|1",
+        "2|2",
+        "3|3",
+        "4|4"
+      ],
+      2
+    ],
+    [
+      "Rule: each quoted token is replaced by the next token in the cycle 'CAT'→'DOG'→'FOX'→'CAT'. Apply it to 'DOG' 'CAT' 'FOX'. Which option is the result?",
+      "规则：每个带引号的词元都按循环 'CAT'→'DOG'→'FOX'→'CAT' 的下一个词元替换。把它作用到 'DOG' 'CAT' 'FOX'。哪一项是结果？",
+      [
+        "DOG CAT FOX|DOG CAT FOX",
+        "FOX DOG CAT|FOX DOG CAT",
+        "CAT FOX DOG|CAT FOX DOG",
+        "FOX CAT DOG|FOX CAT DOG"
+      ],
+      1
+    ],
+    [
+      "Rule: move each vowel in A E I O U to the next vowel, and keep consonants unchanged. Which token becomes from TUBE?",
+      "规则：把每个元音按 A E I O U 循环换成下一个元音，辅音保持不变。哪个 token 是 TUBE 变换后得到的？",
+      [
+        "TUBE|TUBE",
+        "TABI|TABI",
+        "TOBE|TOBE",
+        "TUBI|TUBI"
       ],
       1
     ]
