@@ -1,85 +1,85 @@
 {
-  "date": "2026-12-27",
+  "date": "2026-12-28",
   "general": [
     [
-      "A sealed ideal gas sample has V1 = 4.0 L at P1 = 80 kPa and T1 = 300 K. It changes to P2 = 120 kPa and T2 = 360 K, with the amount of gas unchanged. What is V2?",
-      "一份密封的理想气体样品，初态为 V1 = 4.0 L，P1 = 80 kPa，T1 = 300 K。它变到 P2 = 120 kPa，T2 = 360 K，且气体物质的量不变。V2 是多少？",
+      "Rule: for the token COLD, swap the first two letters, then shift every letter back by one in the alphabet. Which option is the result?",
+      "规则：对词语 COLD，先交换前两个字母，再把每个字母在字母表中往前移一位。哪一项是结果？",
       [
-        "2.4 L|2.4 L",
-        "3.2 L|3.2 L",
-        "4.0 L|4.0 L",
-        "4.8 L|4.8 L"
+        "NBKC|NBKC",
+        "NCKB|NCKB",
+        "MBKC|MBKC",
+        "NBJC|NBJC"
+      ],
+      0
+    ],
+    [
+      "Assume perfect mixing and exact volume addition. A cup has 120 mL coffee and 80 mL milk. Then 40 mL of the mixture is poured out, and 40 mL of milk is added. What is the final coffee concentration?",
+      "假设充分混合且体积可以精确相加。杯中有120毫升咖啡和80毫升牛奶。先倒出40毫升混合液，再加入40毫升牛奶。最终咖啡浓度是多少？",
+      [
+        "45%|45%",
+        "48%|48%",
+        "50%|50%",
+        "60%|60%"
       ],
       1
     ],
     [
-      "Which two-digit number is divisible by 4 and has digits that add to 11?",
-      "哪个两位数能被 4 整除，而且各位数字和为 11？",
+      "Rule: each ▲ becomes ■, each ■ becomes ●, and each ● becomes ▲. Then reverse the whole row. Starting row: ▲ ■ ●. What comes next?",
+      "规则：每个▲变成■，每个■变成●，每个●变成▲，然后把整行倒过来。起始行：▲ ■ ●。下一行是什么？",
       [
-        "35|35",
-        "47|47",
-        "56|56",
-        "68|68"
+        "■ ▲ ●|■ ▲ ●",
+        "● ■ ▲|● ■ ▲",
+        "▲ ■ ●|▲ ■ ●",
+        "▲ ● ■|▲ ● ■"
+      ],
+      3
+    ],
+    [
+      "A printed row is ●●○●●●○●. Count every overlapping adjacent pair of ●●. How many are there?",
+      "一行点是 ●●○●●●○●。把每个相邻的 ●● 都算一次，允许重叠。一共有多少个？",
+      [
+        "2|2",
+        "4|4",
+        "3|3",
+        "5|5"
       ],
       2
     ],
     [
-      "Start with the visible row ▲ → ○ → □. Rule 1: move the last symbol to the front. Rule 2: swap every ▲ with ○, leaving □ unchanged. Which option is the result?",
-      "从可见符号链 ▲ → ○ → □ 开始。规则 1：把最后一个符号移到最前面。规则 2：把每个 ▲ 和 ○ 互换，□ 保持不变。哪个选项是结果？",
+      "For the quoted English token, count only letters and use vowels a e i o u. Which token has exactly 5 letters, exactly 2 vowels, and both vowels are o?",
+      "只计算英文引号词元中的字母，元音只算 a e i o u。哪个词元正好有 5 个字母、正好 2 个元音，而且这两个元音都是 o？",
       [
-        "□ → ▲ → ○|□ → ▲ → ○",
-        "□ → ○ → ▲|□ → ○ → ▲",
-        "○ → □ → ▲|○ → □ → ▲",
-        "▲ → □ → ○|▲ → □ → ○"
+        "level|level",
+        "civic|civic",
+        "alien|alien",
+        "robot|robot"
       ],
-      1
-    ],
-    [
-      "Rule for the quoted token 'BEE': replace each letter with the previous letter in the alphabet, wrapping A to Z, then reverse the whole result. Which token appears?",
-      "关于引号中的词元 'BEE'：把每个字母换成字母表中的前一个字母，A 需要回到 Z，然后把整个结果反转。出现哪个词元？",
-      [
-        "ADD|ADD",
-        "DDA|DDA",
-        "AAD|AAD",
-        "ADA|ADA"
-      ],
-      1
-    ],
-    [
-      "A sealed gas sample stays at the same temperature. It has 120 kPa at 150 mL. If the volume is compressed to 100 mL, what pressure does it reach?",
-      "一个密封气体样品保持温度不变。它在 150 mL 时压强是 120 kPa。若体积被压到 100 mL，压强变为多少？",
-      [
-        "180 kPa|180 kPa",
-        "80 kPa|80 kPa",
-        "120 kPa|120 kPa",
-        "200 kPa|200 kPa"
-      ],
-      0
+      3
     ]
   ],
   "general_explanations": [
     [
-      "For the same gas amount, V is proportional to T/P. So V2 = 4.0 x (360/120) x (80/300) = 3.2 L. The other choices miss one factor: 2.4 L forgets the temperature rise, 4.0 L ignores the pressure change, and 4.8 L treats the pressure ratio backward.",
-      "气体物质的量不变时，体积与 T/P 成正比，所以 V2 = 4.0 × (360/120) × (80/300) = 3.2 L。其余选项都少算了一个因子：2.4 L 漏掉温度变化，4.0 L 忽略压强变化，4.8 L 把压强比方向看反了。"
+      "Follow the rule exactly on the token COLD. First swap the first two letters to get OCLD. Then move every letter one step backward in the alphabet: O to N, C to B, L to K, and D to C, giving NBKC. The other choices fail because they either skip the swap or shift letters in the wrong direction.",
+      "严格按规则处理词语 COLD。先交换前两个字母，得到 OCLD。再把每个字母在字母表中往前移一位：O 变 N，C 变 B，L 变 K，D 变 C，于是得到 NBKC。其他选项要么漏掉交换，要么把移动方向弄反了。"
     ],
     [
-      "The number must be a two-digit multiple of 4 with digit sum 11. Checking the options, 35 is not divisible by 4, 47 is not divisible by 4, 56 is divisible by 4 and 5+6=11, and 68 has digit sum 14. So only 56 fits all conditions.",
-      "这个数必须是两位数、能被 4 整除，而且各位数字和是 11。逐个检查选项：35 不能被 4 整除，47 不能被 4 整除，56 能被 4 整除且 5+6=11，68 的数字和是 14。所以只有 56 同时满足所有条件。"
+      "The cup starts with 200 mL total and 120 mL of that is coffee, so the coffee fraction is 120/200 = 60%. Removing 40 mL of well-mixed liquid removes 24 mL coffee, leaving 96 mL coffee in 160 mL total. Adding 40 mL milk brings the total back to 200 mL, so the final concentration is 96/200 = 48%.",
+      "杯中最初共有200毫升，其中120毫升是咖啡，所以咖啡占60%。先倒出40毫升混合液，会带走24毫升咖啡，剩下96毫升咖啡和160毫升液体。再加入40毫升牛奶后，总量回到200毫升，因此最终咖啡浓度是96/200=48%。"
     ],
     [
-      "Start with the visible row ▲ → ○ → □. First move the last symbol to the front, giving □ → ▲ → ○. Then swap every ▲ with ○ while leaving □ unchanged, so the row becomes □ → ○ → ▲. Only the second option matches that exact transformed order.",
-      "先把可见符号链 ▲ → ○ → □ 的最后一个符号移到最前面，得到 □ → ▲ → ○。再把每个 ▲ 和 ○ 互换，□ 不变，于是变成 □ → ○ → ▲。只有第二个选项与这个结果完全一致。"
+      "Apply the rule in order: each ▲ becomes ■, each ■ becomes ●, and each ● becomes ▲. Starting from ▲ ■ ●, the transformed row is ■ ● ▲. Then reverse that row to get ▲ ● ■. Only the last option matches both steps exactly.",
+      "先按顺序应用规则：每个▲变成■，每个■变成●，每个●变成▲。从▲ ■ ●出发，先得到■ ● ▲。再把这一行倒过来，结果就是▲ ● ■。只有第四个选项同时满足这两步。"
     ],
     [
-      "The rule is exact: replace each letter in 'BEE' by the previous letter in the alphabet, wrapping A to Z if needed, then reverse the whole result. B becomes A and each E becomes D, so the intermediate token is ADD. Reversing ADD gives DDA. The wrong options break either the letter shift or the final reversal.",
-      "规则很明确：把 'BEE' 里的每个字母都换成字母表中的前一个字母，若遇到 A 则回到 Z，然后把整个结果倒过来。B 变成 A，两个 E 都变成 D，先得到 ADD，再反转成 DDA。其他选项要么字母替换错了，要么没有正确反转。"
+      "Scan the dot string one step at a time and count only adjacent filled pairs that overlap are allowed. In ●●○●●●○●, the pairs are the first two dots, then the pair in positions 4-5, and again 5-6, for a total of 3. The other options miss one overlap or count a gap that is not a pair.",
+      "逐个查看这个点串，只数相邻的两个实心点，而且允许重叠。在 ●●○●●●○● 里，第一对在第1到第2位，第二对在第4到第5位，第三对在第5到第6位，所以一共是3。其他选项要么漏掉重叠，要么把隔开的点算成了一对。"
     ],
     [
-      "For the same gas at constant temperature, pressure and volume are inversely related, so P1V1 = P2V2 applies. Starting with 120 kPa and 150 mL, compressing to 100 mL gives P2 = 120 × 150 / 100 = 180 kPa. The other choices ignore the inverse relation or scale the wrong way.",
-      "对同一种气体，在温度不变时压强与体积成反比，所以适用 P1V1 = P2V2。已知 120 kPa 和 150 mL，压到 100 mL 后，P2 = 120 × 150 / 100 = 180 kPa。其余选项都忽略了反比关系，或把比例方向弄反了。"
+      "The token must have exactly 5 letters, exactly 2 vowels, and both vowels must be o. Robot fits: r o b o t. Level has e vowels, civic has i vowels, and alien has 3 vowels. So only option 3 works.",
+      "这个词元必须正好 5 个字母，正好 2 个元音，而且这两个元音都必须是 o。robot 符合：r o b o t。level 的元音是 e，civic 的元音是 i，alien 有 3 个元音。所以只有选项 3 成立。"
     ]
   ],
-  "publication_id": "111471535e3ad4c39d587814",
+  "publication_id": "57bb7e63397de850576b695f",
   "review_policy": "ai_independent_review_v1",
   "schema_version": 2
 }

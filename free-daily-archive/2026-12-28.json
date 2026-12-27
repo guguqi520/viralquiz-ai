@@ -1,0 +1,325 @@
+{
+  "accepted_count": 15,
+  "audience": "free",
+  "date": "2026-12-28",
+  "review_policy": "ai_independent_review_v1",
+  "routing_policy": "content-category-v1",
+  "rows": [
+    {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Follow the rule exactly on the token COLD. First swap the first two letters to get OCLD. Then move every letter one step backward in the alphabet: O to N, C to B, L to K, and D to C, giving NBKC. The other choices fail because they either skip the swap or shift letters in the wrong direction.",
+        "严格按规则处理词语 COLD。先交换前两个字母，得到 OCLD。再把每个字母在字母表中往前移一位：O 变 N，C 变 B，L 变 K，D 变 C，于是得到 NBKC。其他选项要么漏掉交换，要么把移动方向弄反了。"
+      ],
+      "id": "fq-auto-00051e0f495ad88f690f8942839f02bb",
+      "public_category": "featured",
+      "question": [
+        "Rule: for the token COLD, swap the first two letters, then shift every letter back by one in the alphabet. Which option is the result?",
+        "规则：对词语 COLD，先交换前两个字母，再把每个字母在字母表中往前移一位。哪一项是结果？",
+        [
+          "NBKC|NBKC",
+          "NCKB|NCKB",
+          "MBKC|MBKC",
+          "NBJC|NBJC"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "The cup starts with 200 mL total and 120 mL of that is coffee, so the coffee fraction is 120/200 = 60%. Removing 40 mL of well-mixed liquid removes 24 mL coffee, leaving 96 mL coffee in 160 mL total. Adding 40 mL milk brings the total back to 200 mL, so the final concentration is 96/200 = 48%.",
+        "杯中最初共有200毫升，其中120毫升是咖啡，所以咖啡占60%。先倒出40毫升混合液，会带走24毫升咖啡，剩下96毫升咖啡和160毫升液体。再加入40毫升牛奶后，总量回到200毫升，因此最终咖啡浓度是96/200=48%。"
+      ],
+      "id": "fq-auto-0ee5c00348ace6e14ac2f25125dd9633",
+      "public_category": "trivia",
+      "question": [
+        "Assume perfect mixing and exact volume addition. A cup has 120 mL coffee and 80 mL milk. Then 40 mL of the mixture is poured out, and 40 mL of milk is added. What is the final coffee concentration?",
+        "假设充分混合且体积可以精确相加。杯中有120毫升咖啡和80毫升牛奶。先倒出40毫升混合液，再加入40毫升牛奶。最终咖啡浓度是多少？",
+        [
+          "45%|45%",
+          "48%|48%",
+          "50%|50%",
+          "60%|60%"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "The token must have exactly 5 letters, exactly 2 vowels, and both vowels must be o. Robot fits: r o b o t. Level has e vowels, civic has i vowels, and alien has 3 vowels. So only option 3 works.",
+        "这个词元必须正好 5 个字母，正好 2 个元音，而且这两个元音都必须是 o。robot 符合：r o b o t。level 的元音是 e，civic 的元音是 i，alien 有 3 个元音。所以只有选项 3 成立。"
+      ],
+      "id": "fq-auto-134fc2e149d8d5e3e9530b4e6e0bfc03",
+      "public_category": "featured",
+      "question": [
+        "For the quoted English token, count only letters and use vowels a e i o u. Which token has exactly 5 letters, exactly 2 vowels, and both vowels are o?",
+        "只计算英文引号词元中的字母，元音只算 a e i o u。哪个词元正好有 5 个字母、正好 2 个元音，而且这两个元音都是 o？",
+        [
+          "level|level",
+          "civic|civic",
+          "alien|alien",
+          "robot|robot"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "Each time you remove 25 mL from a well-mixed 100 mL solution, you remove one quarter of the salt, so three quarters stays behind. After two identical remove-and-refill steps, the salt amount is multiplied by 3/4 twice: 20 g times 9/16 equals 11.25 g. In 100 mL, that is 11.25% salt. The other options miss the repeated dilution effect.",
+        "每次从充分混匀的 100 mL 溶液里取出 25 mL，就会带走四分之一的盐，剩下四分之三。这样做两次后，盐的量要乘以两次 3/4：20 g 乘以 9/16 等于 11.25 g。因为总体积仍是 100 mL，所以最终浓度是 11.25%。其他选项都忽略了两次稀释的连乘。"
+      ],
+      "id": "fq-auto-22d5368a0124e6b46565b02d4fd7ed4e",
+      "public_category": "trivia",
+      "question": [
+        "Assume the solution stays uniform, no liquid is lost, and volumes add exactly. A 100 mL solution contains 20 g salt. You remove 25 mL and replace it with 25 mL pure water, then repeat the same step once more. What is the final salt concentration?",
+        "假设溶液始终均匀、没有损失液体，而且体积可以直接相加。100 mL 溶液含有 20 g 盐。先取出 25 mL 并换入 25 mL 纯水，然后再做同样一次。最终盐浓度是多少？",
+        [
+          "10%|10%",
+          "11.25%|11.25%",
+          "12.5%|12.5%",
+          "15%|15%"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Apply the same rule to every option: move each letter one step forward in the alphabet, then reverse the result. For BONE, shifting gives CPOF and reversing gives FOPC. None of the other tokens produces that output, while BONE does, so the correct choice is the third option.",
+        "对每个选项都用同一条规则：每个字母先在字母表中后移一位，再把结果倒过来。BONE 先变成 CPOF，再反转成 FOPC。其他 token 都不会得到这个结果，只有 BONE 会，所以正确答案是第三项。"
+      ],
+      "id": "fq-auto-3d7cfdf73ffe6b7200c4f707a1b423fd",
+      "public_category": "featured",
+      "question": [
+        "Rule: shift every letter forward by 1, then reverse the token. Which option becomes FOPC?",
+        "规则：先把每个字母向后移 1 位，再把 token 反过来。哪一项会变成 FOPC？",
+        [
+          "FPOC|FPOC",
+          "FPOS|FPOS",
+          "BONE|BONE",
+          "DONE|DONE"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "Apply the rule in order: each ▲ becomes ■, each ■ becomes ●, and each ● becomes ▲. Starting from ▲ ■ ●, the transformed row is ■ ● ▲. Then reverse that row to get ▲ ● ■. Only the last option matches both steps exactly.",
+        "先按顺序应用规则：每个▲变成■，每个■变成●，每个●变成▲。从▲ ■ ●出发，先得到■ ● ▲。再把这一行倒过来，结果就是▲ ● ■。只有第四个选项同时满足这两步。"
+      ],
+      "id": "fq-auto-53d627612755c5814b43528c1a37c3b5",
+      "public_category": "visual",
+      "question": [
+        "Rule: each ▲ becomes ■, each ■ becomes ●, and each ● becomes ▲. Then reverse the whole row. Starting row: ▲ ■ ●. What comes next?",
+        "规则：每个▲变成■，每个■变成●，每个●变成▲，然后把整行倒过来。起始行：▲ ■ ●。下一行是什么？",
+        [
+          "■ ▲ ●|■ ▲ ●",
+          "● ■ ▲|● ■ ▲",
+          "▲ ■ ●|▲ ■ ●",
+          "▲ ● ■|▲ ● ■"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "A vertical mirror reverses the order and flips each arrow direction. So ▲ → ○ becomes ○ ← ▲. The choice with the reversed order and flipped arrow is the only one that fits the stated mirror rule.",
+        "竖直镜像会把顺序倒过来，并把箭头方向翻转。所以 ▲ → ○ 会变成 ○ ← ▲。只有这一项同时满足顺序反转和箭头翻向两条规则。"
+      ],
+      "id": "fq-auto-7b0879aec949e1f3b2e8b672e3810a70",
+      "public_category": "visual",
+      "question": [
+        "Reflect this row across a vertical mirror: ▲ → ○. Which row appears?",
+        "把这一行沿竖直镜子反射：▲ → ○。出现哪一行？",
+        [
+          "○ ← ▲|○ ← ▲",
+          "○ → ▲|○ → ▲",
+          "▲ ← ○|▲ ← ○",
+          "▲ → ○|▲ → ○"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "Use the stated assumptions: tissue has density 1 g per mL, gas mass is negligible, and only the gas volume changes. At double pressure, A's gas shrinks from 20 mL to 10 mL, so its displaced volume is 110 mL against 100 g of mass, meaning it still rises. B's gas shrinks from 8 mL to 4 mL, so its displaced volume becomes 104 mL against 104 g of mass, making it neutrally buoyant. That matches only the first option.",
+        "按题目给出的假设，组织密度是每毫升 1 克，气体质量可忽略，且只有气体体积会变。压力加倍后，A 的气体从 20 mL 缩到 10 mL，排开体积变成 110 mL，而质量是 100 g，所以它仍会上浮。B 的气体从 8 mL 缩到 4 mL，排开体积变成 104 mL，而质量也是 104 g，所以它变成中性浮力。只有第一个选项符合。"
+      ],
+      "id": "fq-auto-7b6ee941ee74e1a7ab12db20337592c1",
+      "public_category": "trivia",
+      "question": [
+        "Assume water density is 1 g/mL, each fish has 100 mL of tissue, gas mass is negligible, and only gas volume compresses. At the surface, A has 20 mL gas and 100 g mass; B has 8 mL gas and 104 g mass. At double pressure, gas volume halves. Which result is correct?",
+        "假设水的密度是 1 g/mL，每条鱼都有 100 mL 组织，气体质量可忽略，而且只有气体体积会被压缩。表面时，A 有 20 mL 气体、质量 100 g；B 有 8 mL 气体、质量 104 g。压力加倍后，气体体积减半。哪项结论正确？",
+        [
+          "A still rises and B becomes neutrally buoyant.|A 仍会上浮，B 变成中性浮力。",
+          "A becomes neutral and B sinks.|A 变成中性浮力，B 下沉。",
+          "Both fish sink at double pressure.|压力加倍后两条鱼都下沉。",
+          "Both fish still rise with the same margin.|两条鱼仍以相同幅度上浮。"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "The rule changes each vowel to the next one in the cycle a e i o u a, while consonants stay fixed. MUTE becomes MATI, so option 1 is the only match. The other choices break the vowel shift rule.",
+        "规则是把每个元音按 a e i o u a 循环换成下一个元音，辅音保持不变。MUTE 变成 MATI，所以只有选项 1 符合。其余选项都不符合这个元音替换规则。"
+      ],
+      "id": "fq-auto-9f480ee97384daa840ae33346fb1d162",
+      "public_category": "featured",
+      "question": [
+        "Rule for the quoted English token MUTE: replace each vowel with the next vowel in the cycle a e i o u a, and keep consonants unchanged. Which result is correct?",
+        "对英文引号词 MUTE，规则是把每个元音换成 a e i o u a 循环中的下一个元音，辅音保持不变。哪个结果正确？",
+        [
+          "MATE|MATE",
+          "MATI|MATI",
+          "MOTI|MOTI",
+          "MUTI|MUTI"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "Scan the dot string one step at a time and count only adjacent filled pairs that overlap are allowed. In ●●○●●●○●, the pairs are the first two dots, then the pair in positions 4-5, and again 5-6, for a total of 3. The other options miss one overlap or count a gap that is not a pair.",
+        "逐个查看这个点串，只数相邻的两个实心点，而且允许重叠。在 ●●○●●●○● 里，第一对在第1到第2位，第二对在第4到第5位，第三对在第5到第6位，所以一共是3。其他选项要么漏掉重叠，要么把隔开的点算成了一对。"
+      ],
+      "id": "fq-auto-9f79838ad7a4f1967bf18fbf76ba7141",
+      "public_category": "ai",
+      "question": [
+        "A printed row is ●●○●●●○●. Count every overlapping adjacent pair of ●●. How many are there?",
+        "一行点是 ●●○●●●○●。把每个相邻的 ●● 都算一次，允许重叠。一共有多少个？",
+        [
+          "2|2",
+          "4|4",
+          "3|3",
+          "5|5"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "The row rule is a symbol cycle: ▲ becomes ■, ■ becomes ●, ● becomes ▲, and ◇ stays the same. Starting from ▲ ◇ ■ ●, the transformed row is ■ ◇ ● ▲. Only option 2 matches every position exactly; the others change at least one symbol wrongly.",
+        "规则是符号循环：▲ 变成 ■，■ 变成 ●，● 变成 ▲，而 ◇ 不变。从 ▲ ◇ ■ ● 出发，变换后得到 ■ ◇ ● ▲。只有选项 2 每一位都完全一致；其余选项至少有一个符号错了。"
+      ],
+      "id": "fq-auto-bf92b784e5e40037cfaf50bd4b667dba",
+      "public_category": "visual",
+      "question": [
+        "Rule: in a row, ▲ becomes ■, ■ becomes ●, ● becomes ▲, and ◇ stays ◇. Starting row: ▲ ◇ ■ ●. Which printed row is the correct result?",
+        "规则：在一行里，▲ 变成 ■，■ 变成 ●，● 变成 ▲，而 ◇ 仍是 ◇。起始行：▲ ◇ ■ ●。哪一行是正确结果？",
+        [
+          "■ ◇ ▲ ●|■ ◇ ▲ ●",
+          "● ◇ ■ ▲|● ◇ ■ ▲",
+          "■ ◇ ● ▲|■ ◇ ● ▲",
+          "■ ● ◇ ▲|■ ● ◇ ▲"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "Let the tens digit be a and the ones digit be b. The number is 10a+b and the reverse is 10b+a. The reverse is 27 larger, so 9(b-a)=27, giving b-a=3. With digit sum 9, a+b=9, so a=3 and b=6. The number is 36.",
+        "设十位数字为 a，个位数字为 b。原数是 10a+b，倒过来是 10b+a。题目说倒序后大 27，所以 9(b-a)=27，得出 b-a=3。又因为数字和是 9，所以 a+b=9，解得 a=3，b=6。这个数是 36。"
+      ],
+      "id": "fq-auto-d5cd1702266f0393a7e9393ba7992f5f",
+      "public_category": "ai",
+      "question": [
+        "A two-digit number has digit sum 9. When its digits are reversed, the new number is 27 larger than the original. Which number is it?",
+        "一个两位数的数字和是 9。把它倒过来后，新数比原数大 27。这个数是多少？",
+        [
+          "36|36",
+          "45|45",
+          "27|27",
+          "63|63"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "At constant pressure, an ideal gas volume scales with kelvin temperature. Heating 2.0 L from 300 K to 450 K gives 3.0 L. Then the temperature stays fixed while pressure rises from 1.0 atm to 1.5 atm, so the volume is divided by 1.5, giving 2.0 L. The other answers come from stopping after only one step or using the wrong proportionality.",
+        "在压强不变时，理想气体体积与开尔文温度成正比。2.0 L 从 300 K 加热到 450 K 后变成 3.0 L。接着温度不变而压强从 1.0 atm 升到 1.5 atm，所以体积要除以 1.5，得到 2.0 L。其他选项要么只算了前一步，要么把比例关系用错了。"
+      ],
+      "id": "fq-auto-dfac5089a5d3be56704ca294a6b536b3",
+      "public_category": "trivia",
+      "question": [
+        "An ideal gas is 2.0 L at 300 K and 1.0 atm. It is heated to 450 K at constant pressure, then compressed to 1.5 atm while temperature stays 450 K. Assume the gas amount stays the same. What is the final volume?",
+        "某理想气体在 300 K 和 1.0 atm 时体积是 2.0 L。先在压强不变时加热到 450 K，再在温度保持 450 K 时把压强压到 1.5 atm。假设气体物质的量不变。最终体积是多少？",
+        [
+          "1.0 L|1.0 L",
+          "1.5 L|1.5 L",
+          "3.0 L|3.0 L",
+          "2.0 L|2.0 L"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "Each lower symbol should be the one above it rotated 90 degrees clockwise, and every filled triangle must become an outline triangle. From ▲ ▶ ▼ ◀, the correct second row is ▷ ▽ ◁ △. In the printed second row, positions 1, 2, and 4 match, but position 3 is ◀ instead of ◁, so the third position is the mismatch.",
+        "第二行每个符号都应由上方符号顺时针旋转 90 度得到，而且实心三角形要变成空心三角形。由 ▲ ▶ ▼ ◀ 可得正确第二行应是 ▷ ▽ ◁ △。印刷出来的第二行里，第 1、2、4 位都对，只有第 3 位写成了 ◀，应是 ◁，所以错的是第 3 个位置。"
+      ],
+      "id": "fq-auto-e9a9a2b24317f2de92975656bac6ef65",
+      "public_category": "visual",
+      "question": [
+        "Rule: each symbol in Row 2 must be the symbol above it rotated 90 degrees clockwise, and filled triangles become outline triangles. Row 1: ▲ ▶ ▼ ◀. Row 2: ▷ ▽ ◀ △. Which position in Row 2 is wrong?",
+        "规则：第二行里每个符号都必须是它正上方符号顺时针旋转 90 度后的结果，而且实心三角形要变成空心三角形。第 1 行：▲ ▶ ▼ ◀。第 2 行：▷ ▽ ◀ △。第二行哪一个位置错了？",
+        [
+          "position 1|第 1 个位置",
+          "position 2|第 2 个位置",
+          "position 3|第 3 个位置",
+          "position 4|第 4 个位置"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "The rule counts overlapping adjacent pairs inside each dotted group, so a group of length n contributes n minus 1 pairs. The row has groups of 4, 2, and 5 dots, so the total is 3 + 1 + 4 = 8. The other choices come from counting groups instead of pairs or forgetting the overlap.",
+        "这个规则是统计每一组点里重叠的相邻对，所以长度为 n 的一组贡献 n 减 1 对。题目中的三组分别有 4、2、5 个点，因此总数是 3 加 1 加 4 等于 8。其他选项要么把组数当成对数，要么忘了重叠。"
+      ],
+      "id": "fq-auto-f6700981ef7cd27ed63826eb15767dfb",
+      "public_category": "ai",
+      "question": [
+        "A printed row shows •••• •• •••••. Count every overlapping adjacent pair inside each group only. How many pairs are there in total?",
+        "一行印着 •••• •• •••••。只统计每一组内部重叠的相邻点对。总共有多少对？",
+        [
+          "6|6",
+          "8|8",
+          "9|9",
+          "10|10"
+        ],
+        1
+      ]
+    }
+  ],
+  "schema_version": 3
+}
