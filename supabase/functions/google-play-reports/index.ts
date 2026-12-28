@@ -1,7 +1,7 @@
 import { serviceAccountFrom } from "../google-play-billing/provider.ts";
 import { createOidcVerifier, OidcUnavailableError, WorkerIdentity } from "./oidc.ts";
 import { createReportProvider, ReadResult, ReportProvider } from "./provider.ts";
-import { boundedJson, DIMENSIONS, isReportMonthPlan, MAX_BATCH_BYTES, MAX_BATCH_ROWS, PROJECT, PUBLISHABLE, safeError, Shape, shape } from "./model.ts";
+import { boundedJson, DIMENSIONS, isReportMonthPlan, reportMonths, MAX_REPORT_BYTES, MAX_BATCH_BYTES, MAX_BATCH_ROWS, PROJECT, PUBLISHABLE, safeError, Shape, shape } from "./model.ts";
 
 const ORIGINS = new Set(["https://playviralquiz.com", "https://guguqi520.github.io"]);
 const UUID = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
@@ -26,14 +26,28 @@ function statusFor(error: string): number {
   return ["login_required", "verified_email_required"].includes(error) ? 401 : ["admin_required", "invalid_origin"].includes(error) ? 403 :
     error === "rate_limited" ? 429 : error === "sync_in_progress" ? 409 : error === "invalid_request" ? 400 : 503;
 }
-export function validateRequest(raw: unknown): { action: "dashboard"; days: number } | { action: "sync" } | null {
+type WorkerRaw = Record<string, {generation:string; bytes:Uint8Array}>;
+export function validateRequest(raw: unknown): { action: "dashboard"; days: number } | { action: "sync" } | {action:"worker_prepare"} | {action:"worker_commit"; reports:WorkerRaw} | null {
   if (!shape(raw)) return null;
+  if (raw.action === "worker_prepare" && Object.keys(raw).length === 1) return {action:"worker_prepare"};
+  if (raw.action === "worker_commit" && Object.keys(raw).length === 2 && Array.isArray(raw.reports) && raw.reports.length <= 8) {
+    const reports: WorkerRaw = {};
+    try {
+      for (const item of raw.reports) {
+        if (!shape(item) || Object.keys(item).length !== 4 || typeof item.month !== "string" || !/^20\d{4}$/.test(item.month) || typeof item.dimension !== "string" || !DIMENSIONS.includes(item.dimension as typeof DIMENSIONS[number]) || typeof item.generation !== "string" || !/^[1-9]\d{0,29}$/.test(item.generation) || typeof item.data !== "string" || item.data.length > Math.ceil(MAX_REPORT_BYTES * 4 / 3) + 4 || !/^[A-Za-z0-9+/]*={0,2}$/.test(item.data)) return null;
+        const id = item.month + ":" + item.dimension; if (reports[id]) return null;
+        const decoded = atob(item.data); if (decoded.length > MAX_REPORT_BYTES) return null;
+        reports[id] = {generation:item.generation, bytes:Uint8Array.from(decoded, c => c.charCodeAt(0))};
+      }
+      return {action:"worker_commit", reports};
+    } catch { return null; }
+  }
   if (raw.action === "sync" && Object.keys(raw).length === 1) return { action: "sync" };
   if (raw.action === "dashboard" && Object.keys(raw).every(k => ["action", "days"].includes(k)) &&
     (raw.days === undefined || [7, 30, 90].includes(raw.days as number))) return { action: "dashboard", days: Number(raw.days ?? 30) };
   return null;
 }
-async function sync(deps: Dependencies, userId: string | null, worker: WorkerIdentity | null): Promise<Shape> {
+async function sync(deps: Dependencies, userId: string | null, worker: WorkerIdentity | null, raw?:WorkerRaw): Promise<Shape> {
   const started = await deps.rpc(userId, "begin_sync", worker ? { worker } : {});
   if (started.ok !== true) return started;
   const runId = started.run_id;
@@ -50,7 +64,7 @@ async function sync(deps: Dependencies, userId: string | null, worker: WorkerIde
       results.push(...await Promise.all(jobs.slice(i, i + 4).map(job => {
         const existing = known.find(v => v.report_month === job.month && v.dimension === job.dimension);
         const generation = typeof existing?.generation === "string" && /^[1-9]\d{0,29}$/.test(existing.generation) ? existing.generation : undefined;
-        return provider.read(job.month, job.dimension, generation);
+        return provider.read(job.month, job.dimension, generation, raw ? (raw[job.month + ":" + job.dimension] ?? null) : undefined);
       })));
     }
     const objects = results.filter((r): r is Extract<ReadResult, { kind: "changed" }> => r.kind === "changed").map(r => r.object);
@@ -76,9 +90,6 @@ export async function handlePlayReports(request: Request, deps: Dependencies): P
   const url = new URL(request.url);
   if (url.search || !["/google-play-reports", "/functions/v1/google-play-reports"].includes(url.pathname) ||
     !request.headers.get("content-type")?.toLowerCase().startsWith("application/json")) return reply(origin, 400, { ok: false, error: "invalid_request" });
-  let input: ReturnType<typeof validateRequest>;
-  try { input = validateRequest(await boundedJson(request, 1024)); } catch { return reply(origin, 400, { ok: false, error: "invalid_request" }); }
-  if (!input) return reply(origin, 400, { ok: false, error: "invalid_request" });
   const authorization = request.headers.get("authorization") ?? "";
   const token = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
   if (token.length < 20 || token.length > 16_384 || token.split(".").length !== 3 || !/^[A-Za-z0-9_.-]+$/.test(token)) return reply(origin, 401, { ok: false, error: "login_required" });
@@ -90,11 +101,20 @@ export async function handlePlayReports(request: Request, deps: Dependencies): P
       if (user.app_metadata.analytics_admin !== true) return reply(origin, 403, { ok: false, error: "admin_required" });
       userId = user.id;
     } else {
-      if (input.action !== "sync") return reply("", 403, { ok: false, error: "admin_required" });
       worker = await deps.verifyWorker(token);
       if (!worker) return reply("", 401, { ok: false, error: "login_required" });
     }
-    const result = input.action === "dashboard" ? await deps.rpc(userId, "dashboard", { days: input.days }) : await sync(deps, userId, worker);
+    let input: ReturnType<typeof validateRequest>;
+    try { input = validateRequest(await boundedJson(request, origin ? 1024 : MAX_BATCH_BYTES)); } catch { return reply(origin, 400, { ok: false, error: "invalid_request" }); }
+    if (!input) return reply(origin, 400, { ok: false, error: "invalid_request" });
+    if (!origin && !["sync", "worker_prepare", "worker_commit"].includes(input.action)) return reply("", 403, { ok: false, error: "admin_required" });
+    if (origin && (input.action === "worker_prepare" || input.action === "worker_commit")) return reply(origin, 403, {ok:false,error:"admin_required"});
+    if (input.action === "worker_prepare") {
+      const provider = deps.provider(); if (!provider?.workerManifest) throw Error("provider_not_configured");
+      return reply("", 200, {ok:true, reports:await provider.workerManifest()});
+    }
+    if (input.action === "worker_commit" && Object.keys(input.reports).some(k => !reportMonths(deps.now()).some(m => DIMENSIONS.some(d => k === m + ":" + d)))) return reply("", 400, {ok:false,error:"invalid_request"});
+    const result = input.action === "dashboard" ? await deps.rpc(userId, "dashboard", { days: input.days }) : await sync(deps, userId, worker, input.action === "worker_commit" ? input.reports : undefined);
     if (result.ok !== true) {
       const error = safeError(new Error(String(result.error)));
       return reply(origin, statusFor(error), { ok: false, error });
@@ -146,3 +166,4 @@ if (import.meta.main) {
   const runtime = createRuntime(name => Deno.env.get(name));
   Deno.serve(request => handlePlayReports(request, runtime));
 }
+
