@@ -235,6 +235,42 @@ class TestAdsLaunchTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "control is missing"):
             launch.check_home_tree(source.replace('text="Account"', 'text="Other"'))
 
+    def test_api35_inert_wrapper_clips_bottom_rounding_only(self):
+        tree = ET.fromstring(UI)
+        document = tree[0]
+        document.attrib.update({"enabled": "true", "scrollable": "true"})
+        wrapper = ET.Element("node", {"class": "android.webkit.WebView", "package": launch.APP_ID,
+                                     "bounds": document.get("bounds"), "enabled": "true",
+                                     "clickable": "false", "focusable": "false", "scrollable": "false"})
+        tree.remove(document)
+        wrapper.append(document)
+        tree.append(wrapper)
+
+        def source():
+            return ET.tostring(tree, encoding="unicode")
+
+        expected = launch.check_home_tree(UI)
+        for bottom in (611, 612):
+            document.set("bounds", f"[0,50][360,{bottom}]")
+            self.assertEqual(launch.check_home_tree(source()), expected)
+        # A control in the two clipped rows cannot establish home visibility.
+        with self.assertRaisesRegex(ValueError, "control is missing"):
+            launch.check_home_tree(source().replace("[250,570][350,600]", "[250,610][350,612]"))
+        for rect in ("[0,50][360,613]", "[0,50][360,608]", "[1,50][360,612]",
+                     "[0,51][360,612]", "[0,50][359,612]"):
+            with self.subTest(rect=rect), self.assertRaisesRegex(ValueError, "Ambiguous"):
+                launch.check_home_tree(source().replace("[0,50][360,612]", rect))
+        for key, value in (("clickable", "true"), ("enabled", "false"), ("scrollable", "true"),
+                           ("focusable", "true"), ("text", "another page"), ("content-desc", "dialog")):
+            original = wrapper.get(key, "")
+            wrapper.set(key, value)
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, "Ambiguous"):
+                launch.check_home_tree(source())
+            wrapper.set(key, original)
+        wrapper.append(ET.Element("node", {"class": "android.widget.TextView"}))
+        with self.assertRaisesRegex(ValueError, "Ambiguous"):
+            launch.check_home_tree(source())
+
     def test_sibling_or_different_bounds_webviews_remain_ambiguous(self):
         for problem in ("root_sibling", "nested_sibling", "different_bounds"):
             with self.subTest(problem=problem):

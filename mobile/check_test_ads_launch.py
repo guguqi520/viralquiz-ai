@@ -106,7 +106,7 @@ def check_home_tree(source):
                 and node.get("visible-to-user") != "false"]
     require(webviews, "Expected a visible app WebView")
     # Android can expose both a native wrapper and its rendered accessibility
-    # WebView. Accept only one ancestor chain with identical visible bounds.
+    # WebView. Accept only one ancestor chain and measure the shared viewport.
     # The last candidate in document order is its unique innermost WebView.
     parents = {child: parent for parent in tree.iter() for child in parent}
     webview, rows = webviews[-1], []
@@ -116,7 +116,20 @@ def check_home_tree(source):
         current = parents.get(current)
     require(all(node in ancestors for node in webviews), "App WebViews must form one ancestor chain")
     view_bounds = bounds(webview)
-    require(all(bounds(node) == view_bounds for node in webviews), "Nested app WebView bounds must match")
+    if any(bounds(node) != view_bounds for node in webviews):
+        # API 35 run 52287036605: an inert, single-child native wrapper
+        # clipped two physical pixels off the bottom of the accessibility
+        # document. Never extend the viewport to count clipped controls.
+        wrapper = webviews[0]
+        outer = bounds(wrapper)
+        require(len(webviews) == 2 and len(wrapper) == 1 and wrapper[0] is webview
+                and wrapper.get("clickable") == "false" and wrapper.get("scrollable") == "false"
+                and wrapper.get("focusable") == "false" and wrapper.get("enabled") == "true"
+                and not wrapper.get("text") and not wrapper.get("content-desc")
+                and webview.get("enabled") == "true" and webview.get("scrollable") == "true"
+                and outer[:3] == view_bounds[:3] and 0 < view_bounds[3] - outer[3] <= 2,
+                "Ambiguous nested app WebView bounds")
+        view_bounds = outer
 
     def visible_rectangle(node):
         rectangle = bounds(node)
