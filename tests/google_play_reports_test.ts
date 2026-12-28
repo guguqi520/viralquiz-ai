@@ -123,6 +123,16 @@ Deno.test("GCS uses one read-only token, pinned object generation and checksum; 
   assert.equal(f.calls.filter(c => c.url.includes("oauth2")).length, 1);
   assert.equal(f.calls.filter(c => c.url.includes("/download/")).length, 1);
 });
+Deno.test("worker bytes are checked against Google metadata before parsing", async () => {
+  const f = await providerFixture();
+  const correct = utf16(CSV);
+  assert.equal((await f.provider.read("202612", "country", undefined, {generation:"100",bytes:correct})).kind, "changed");
+  await assert.rejects(() => f.provider.read("202612", "country", undefined, {generation:"101",bytes:correct}), /report_changed/);
+  const bad = correct.slice(); bad[bad.length - 1] ^= 1;
+  await assert.rejects(() => f.provider.read("202612", "country", undefined, {generation:"100",bytes:bad}), /invalid_provider_response/);
+  await assert.rejects(() => f.provider.read("202612", "country", undefined, null), /report_changed/);
+  assert.equal(f.calls.filter(c => c.url.includes("/download/")).length, 0);
+});
 Deno.test("GCS 403 is explicit, 404 is unavailable history, and malicious metadata fails closed", async () => {
   const denied = await providerFixture(403);
   await assert.rejects(() => denied.provider.read("202612", "country"), /reports_permission_denied/);
