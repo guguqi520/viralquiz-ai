@@ -1,11 +1,11 @@
 {
   "automated_review": {
-    "archive_sha256": "230573576a087282b79808abe252d6d611299290770308a2c2f23be6487d7e49",
-    "free_added": 27,
+    "archive_sha256": "cea79d859778a8b6f92f6f01862ebdca29b6ac1e8b51662c4cf6c033f20ad31b",
+    "free_added": 50,
     "policy": "ai_independent_review_v1"
   },
   "bank_counts": {
-    "general": 650
+    "general": 673
   },
   "content_sha256": "07c6565337b4cc0dfed4cd72025f0eaa425ba6df8df7ae53ee19ca6639c85c70",
   "counts": {

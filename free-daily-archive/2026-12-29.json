@@ -1,5 +1,5 @@
 {
-  "accepted_count": 27,
+  "accepted_count": 50,
   "audience": "free",
   "date": "2026-12-29",
   "review_policy": "ai_independent_review_v1",
@@ -22,6 +22,27 @@
           "→|→",
           "↓|↓",
           "←|←"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "The center symbol is unchanged in every frame: the first frame is ▲ ● ▶, the next frames still keep ● in the middle, only the side symbols move. So the invariant center is ●. The arrows are distractors because they change position while the middle does not.",
+        "每一帧中间的符号都不变：第一帧是 ▲ ● ▶，后面几帧中间仍然是 ●，只有两侧符号在变化。所以不变的中心是 ●。箭头选项是干扰项，因为它们会换位置，而中间不会。"
+      ],
+      "id": "fq-auto-15034598f9b077f33ebed8a6f1fc5fc9",
+      "public_category": "visual",
+      "question": [
+        "Frames: [▲ ● ▶], [▶ ● ▼], [▼ ● ◀]. Only the two side symbols swap each step; the middle symbol stays fixed. Which symbol is the invariant center?",
+        "帧序列为：[▲ ● ▶]，[▶ ● ▼]，[▼ ● ◀]。每一步只有两侧符号交换；中间符号保持不变。哪个符号是不变的中心？",
+        [
+          "●|●",
+          "▲|▲",
+          "▶|▶",
+          "▼|▼"
         ],
         0
       ]
@@ -69,6 +90,27 @@
       ]
     },
     {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "Assume the gases are ideal and the temperature stays constant, so pressure is proportional to total amount of gas divided by volume. The first container contributes 100 kPa times 2 L, and the second contributes 200 kPa times 1 L, for a total of 400 kPa·L. Mixed into 3 L, the final pressure is 400/3 kPa, about 133 kPa. The other choices ignore one container or use the wrong volume.",
+        "假设气体理想且温度不变，所以压强与气体总量除以体积成正比。第一个容器贡献 100 kPa 乘 2 L，第二个容器贡献 200 kPa 乘 1 L，总共是 400 kPa·L。混合到 3 L 里后，最终压强是 400/3 kPa，约 133 kPa。其余选项要么漏算了一个容器，要么用了错误体积。"
+      ],
+      "id": "fq-auto-261cd2668788600e23df13a14a2a1892",
+      "public_category": "trivia",
+      "question": [
+        "Science puzzle. Assume ideal gases, constant temperature, and no leaks. A 2 L chamber at 100 kPa is connected to a 1 L chamber at 200 kPa, and the gases mix completely. What is the final pressure?",
+        "科学题。假设气体理想、温度不变、没有泄漏。一个 2 L 容器里是 100 kPa，另一个 1 L 容器里是 200 kPa，连通后完全混合。最终压强是多少？",
+        [
+          "100 kPa|100 kPa",
+          "120 kPa|120 kPa",
+          "150 kPa|150 kPa",
+          "133 kPa|133 kPa"
+        ],
+        3
+      ]
+    },
+    {
       "category": "math",
       "difficulty": "easy",
       "explanation": [
@@ -87,6 +129,27 @@
           "19|19"
         ],
         0
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "For a gas at constant temperature, Boyle's law says pressure times volume stays constant. Starting with 300 mL at 1 atm, at 3 atm the volume becomes 300 ÷ 3 = 100 mL. The other choices break the inverse pressure rule.",
+        "在温度不变时，理想气体满足波义耳定律，压强和体积成反比。已知1 atm时体积是300毫升，那么3 atm时体积是300÷3=100毫升。其余选项不符合反比关系。"
+      ],
+      "id": "fq-auto-275c1f14edf8ac79bedf041eb2363b75",
+      "public_category": "trivia",
+      "question": [
+        "Assume temperature stays constant and the gas amount does not change. A balloon has volume 300 mL at 1 atm. What is its volume at 3 atm?",
+        "假设温度保持不变，而且气体的量不变。一个气球在1 atm时体积是300毫升。到了3 atm时，它的体积是多少？",
+        [
+          "50 mL|50 毫升",
+          "150 mL|150 毫升",
+          "100 mL|100 毫升",
+          "300 mL|300 毫升"
+        ],
+        2
       ]
     },
     {
@@ -195,6 +258,27 @@
       ]
     },
     {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let the number be 10a + b. Swapping the digits gives 10b + a, and the difference is 27, so 9(b - a) = 27 and b - a = 3. The digits also add to 11, so a + b = 11. Solving gives a = 4 and b = 7, so the original number is 47. The other choices do not have digit sum 11 and swap difference 27.",
+        "设原数为 10a + b。交换数字后变成 10b + a，且新数比原数大 27，所以 9(b - a) = 27，得 b - a = 3。又已知两位数字和为 11，所以 a + b = 11。联立得 a = 4，b = 7，所以原数是 47。其他选项都不同时满足数字和为 11 且交换后差 27。"
+      ],
+      "id": "fq-auto-3e68e7fb448bdba5ae9a7f131516a82d",
+      "public_category": "ai",
+      "question": [
+        "A two-digit number has digits that differ by 3. Swapping the digits makes the number 27 larger, and the digits add to 11. What was the original number?",
+        "一个两位数的两个数字相差 3。交换数字后，这个数会大 27，而且两个数字之和是 11。原数是多少？",
+        [
+          "47|47",
+          "25|25",
+          "36|36",
+          "58|58"
+        ],
+        0
+      ]
+    },
+    {
       "category": "science",
       "difficulty": "medium",
       "explanation": [
@@ -237,6 +321,27 @@
       ]
     },
     {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Follow the explicit English-letter rule in both editions: reverse the token, then move each vowel one step forward in the cycle a to e to i to o to u to a. Reversing CAMP gives PMAC. Only A is a vowel, and A becomes E, so the result is PMEC. The other options break either the reversal or the vowel shift.",
+        "按两种语言里明确给出的英文字母规则：先把 token 倒序，再把每个元音按 a 到 e 到 i 到 o 到 u 到 a 前移一格。CAMP 倒序后是 PMAC，只有 A 是元音，A 变成 E，所以结果是 PMEC。其他选项不是倒序错了，就是元音变化错了。"
+      ],
+      "id": "fq-auto-4cc572dc2b83e152161270168251bf20",
+      "public_category": "featured",
+      "question": [
+        "For the quoted token 'CAMP', reverse it, then change each vowel by one step in the cycle a→e→i→o→u→a. What is the result?",
+        "对于带引号的 token 'CAMP'，先把它倒序，再把每个元音按 a→e→i→o→u→a 的循环前移一格。结果是什么？",
+        [
+          "PMEC|PMEC",
+          "PMAC|PMAC",
+          "PEMC|PEMC",
+          "PMCA|PMCA"
+        ],
+        0
+      ]
+    },
+    {
       "category": "science",
       "difficulty": "medium",
       "explanation": [
@@ -255,6 +360,111 @@
           "Cannot be determined|无法确定"
         ],
         1
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "Each symbol is rotated 90 degrees clockwise, and the whole row is then read left to right. Applying that to ↑ → ↓ gives → ↓ ←. The other options fail because they either leave a symbol unchanged or rotate in the wrong direction.",
+        "每个符号都顺时针旋转 90 度，然后从左到右读出整行。把 ↑ → ↓ 这样处理后得到 → ↓ ←。其他选项要么有符号没变，要么转向不对。"
+      ],
+      "id": "fq-auto-5bda576104a02cad320f87bc41f9a750",
+      "public_category": "visual",
+      "question": [
+        "Rule: every arrow turns 90 degrees clockwise. Apply it to the row ↑ → ↓. Which row appears?",
+        "规则：每个箭头都顺时针转 90 度。把它用在这一行 ↑ → ↓ 上。会出现哪一行？",
+        [
+          "↓ ← →|↓ ← →",
+          "← ↓ →|← ↓ →",
+          "→ ↓ ←|→ ↓ ←",
+          "→ ← ↓|→ ← ↓"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Use the stated rule: shift each letter forward by 1 in the alphabet, then swap the first and last letters. For OPEN, shifting gives PQFO, and swapping first and last gives OQFP. The other options do not follow both steps exactly.",
+        "按题目给出的规则：每个字母在字母表中前移 1 位，再交换第一个和最后一个字母。OPEN 先变成 PQFO，再交换首尾得到 OQFP。其他选项都没有同时严格遵守这两步。"
+      ],
+      "id": "fq-auto-5de5d5d33a15bf40d26634f2a802ae1b",
+      "public_category": "featured",
+      "question": [
+        "Rule: in the quoted English token 'OPEN', move each letter forward by 1 in the alphabet, then swap the first and last letters. What does it become?",
+        "规则：对引号中的英文 token 'OPEN'，先把每个字母在字母表中前移 1 位，再交换第一个和最后一个字母。它会变成什么？",
+        [
+          "OQFP|OQFP",
+          "PQFO|PQFO",
+          "FQPO|FQPO",
+          "OPFQ|OPFQ"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "The number must be 1 more than a multiple of 60 because it leaves remainder 1 when divided by 3, 4, and 5. Between 10 and 99, only 61 fits, so the other choices fail at least one divisor.",
+        "这个数除以3、4、5都余1，所以它必须比60的倍数多1。10到99之间只有61符合，因此其余选项至少在一个除数下不对。"
+      ],
+      "id": "fq-auto-64baf3d03122fbad05755b605d8f7099",
+      "public_category": "ai",
+      "question": [
+        "Which number from 10 to 99 leaves remainder 1 when divided by 3, 4, and 5?",
+        "10到99之间，哪个数分别除以3、4、5时余数都是1？",
+        [
+          "31|31",
+          "61|61",
+          "71|71",
+          "91|91"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "Let x be the number of 8 point stars. Then the 7 tokens are squares, so the total points are 8x + 3(7 - x) = 41. This gives 5x = 20, so x = 4. The other options fail the total points check.",
+        "设 x 为 8 分星形筹码的数量。其余都是 3 分方块筹码，所以总分满足 8x + 3(7 - x) = 41。化简得 5x = 20，因此 x = 4。其他选项代回后都不能得到 41 分。"
+      ],
+      "id": "fq-auto-74cf04c7ed2352541e2d8d4ae4be6eee",
+      "public_category": "ai",
+      "question": [
+        "A game uses 3 point squares and 8 point stars. Maya has 7 tokens worth 41 points total. How many stars does she have?",
+        "一个游戏里有 3 分方块和 8 分星形筹码。Maya 一共有 7 枚筹码，总分 41 分。她有几个星形筹码？",
+        [
+          "2 star tokens|2 个星形筹码",
+          "3 star tokens|3 个星形筹码",
+          "4 star tokens|4 个星形筹码",
+          "5 star tokens|5 个星形筹码"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "The rule is: replace ▲ with ●, ● with ■, and ■ with ▲, then reverse the row. Starting from ▲ ● ■ ●, the replacement gives ● ■ ▲ ■, and reversing gives ■ ▲ ■ ●. The printed bottom row is ■ ▲ ▲ ●, so only position 3 is wrong.",
+        "规则是：先把 ▲ 变成 ●，把 ● 变成 ■，把 ■ 变成 ▲，再把整行倒过来。从 ▲ ● ■ ● 出发，替换后是 ● ■ ▲ ■，倒过来得到 ■ ▲ ■ ●。题目印成 ■ ▲ ▲ ●，所以只有第 3 个位置错了。"
+      ],
+      "id": "fq-auto-768b17257df9608051a28052741153ed",
+      "public_category": "visual",
+      "question": [
+        "Rule: ▲→●, ●→■, ■→▲, then reverse the row. Start row: ▲ ● ■ ●. Printed bottom row: ■ ▲ ▲ ●. Which position is wrong?",
+        "规则：▲→●，●→■，■→▲，然后把整行倒过来。起始行：▲ ● ■ ●。印出的下行：■ ▲ ▲ ●。哪一个位置错了？",
+        [
+          "position 1|第 1 个位置",
+          "position 2|第 2 个位置",
+          "position 3|第 3 个位置",
+          "position 4|第 4 个位置"
+        ],
+        2
       ]
     },
     {
@@ -280,6 +490,27 @@
     },
     {
       "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let the number be n. The clues mean n leaves remainder 2 when divided by 3, remainder 3 when divided by 4, and remainder 3 when divided by 5. Testing the options, only 23 fits all three conditions: 23 = 3×7+2, 23 = 4×5+3, and 23 = 5×4+3. The other numbers fail at least one remainder.",
+        "设这个数为 n。题意是 n 除以 3 余 2，除以 4 余 3，除以 5 余 3。逐个检查选项，只有 23 同时满足三条条件：23 = 3×7+2，23 = 4×5+3，23 = 5×4+3。其他数字至少会在一个余数上出错。"
+      ],
+      "id": "fq-auto-838c6569a68501e17bc7b4ea3b4cdb81",
+      "public_category": "ai",
+      "question": [
+        "Find the number from 1 to 40 that leaves remainder 2 when divided by 3, remainder 3 when divided by 4, and remainder 3 when divided by 5. Which option is correct?",
+        "找出 1 到 40 之间的整数：它除以 3 余 2，除以 4 余 3，除以 5 余 3。哪个选项正确？",
+        [
+          "11|11",
+          "17|17",
+          "29|29",
+          "23|23"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "math",
       "difficulty": "easy",
       "explanation": [
         "Use coordinates for the route. Start at S = (0,0). After 6 km east and 2 km north, the robot is at (6,2). The checkpoint C is directly above the start at (0,5). So the last leg goes from (6,2) to (0,5), with horizontal change 6 and vertical change 3. Its length is sqrt(6^2 + 3^2) = sqrt(45) = 3 sqrt(5) km. The other options are just nearby numbers, but they do not match the diagonal distance.",
@@ -295,6 +526,48 @@
           "5 km|5 公里",
           "6 km|6 公里",
           "7 km|7 公里"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "Apply the rule to each token: delete the middle letter of a 5-letter token, then reverse the remaining four letters. faome becomes fame, which reverses to EMAF. The other tokens become different results: laome gives EMLA, paome gives EMAP, and taome gives EMAT.",
+        "把规则用在每个词上：删去 5 个字母单词的中间字母，再把剩下 4 个字母倒过来。faome 先变成 fame，再倒过来是 EMAF。其他词分别变成不同结果：laome 得到 EMLA，paome 得到 EMAP，taome 得到 EMAT。"
+      ],
+      "id": "fq-auto-88e80de39e3a49023d36b8c9c416a234",
+      "public_category": "featured",
+      "question": [
+        "Rule: delete the middle letter of a 5-letter token, then reverse the rest. Which quoted token becomes EMAF?",
+        "规则：删去一个 5 个字母词的中间字母，再把剩下的字母倒过来。哪个带引号的词会变成 EMAF？",
+        [
+          "faome|faome",
+          "laome|laome",
+          "paome|paome",
+          "taome|taome"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "Treat A E I O U as vowels and every other letter as a consonant. Convert each token to a 5-bit pattern with 1 for vowel and 0 for consonant. Only 'caper' becomes 01010: c 0, a 1, p 0, e 1, r 0. The others give different patterns, so the first option is the unique match.",
+        "把 A E I O U 当作元音，其余字母都当作辅音。把每个词转成 5 位模式，元音记 1，辅音记 0。只有“caper”会变成 01010：c 是 0，a 是 1，p 是 0，e 是 1，r 是 0。其他选项的模式都不同，所以第一个选项是唯一正确答案。"
+      ],
+      "id": "fq-auto-8bfb748e74ec91f575a23cd549d5f037",
+      "public_category": "featured",
+      "question": [
+        "Treat A E I O U as vowels and every other letter as a consonant. Write 1 for a vowel and 0 for a consonant. Which token becomes 01010?",
+        "把 A E I O U 当作元音，其余字母当作辅音。元音记 1，辅音记 0。哪个词会变成 01010？",
+        [
+          "caper|caper",
+          "table|table",
+          "groin|groin",
+          "brink|brink"
         ],
         0
       ]
@@ -363,6 +636,48 @@
       ]
     },
     {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "The solution starts with 8 g of salt in 100 mL, so the concentration is 0.08 g/mL. Each 25 mL removal takes away 25/100 of the salt, and refilling with water does not add salt. After one cycle, 6 g remain. After the second identical cycle, 6 times 3/4 equals 4.5 g. The other choices ignore that the removed liquid has the same concentration as the cup.",
+        "起始时 100 mL 溶液里有 8 g 盐，所以浓度是 0.08 g/mL。每次倒出 25 mL，带走的是整杯里相同比例的盐，补回清水不增加盐。第一次后剩 6 g。再做同样一次，6 乘 3/4 得 4.5 g。其他选项忽略了倒出的液体和杯中浓度相同这一点。"
+      ],
+      "id": "fq-auto-9c06aa6dfe2278736263fd165338f083",
+      "public_category": "trivia",
+      "question": [
+        "A 100 mL salt solution contains 8 g salt. Assume perfect mixing and exact volumes. If 25 mL is poured out and replaced with water twice, how much salt remains?",
+        "100 mL 盐水中有 8 g 盐。假设混合完全均匀且体积精确。若先倒出 25 mL 再补入清水，然后再重复一次，最后还剩多少盐？",
+        [
+          "3.0 g|3.0 g",
+          "5.0 g|5.0 g",
+          "4.5 g|4.5 g",
+          "6.0 g|6.0 g"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "The liquid has density 1.2 g/mL. Fish A has density 9/6 = 1.5 g/mL, so it sinks. Fish B has density 8/10 = 0.8 g/mL, so it floats. Therefore only B floats and A sinks, which matches the second option.",
+        "液体密度是 1.2 g/mL。鱼 A 的密度是 9/6 = 1.5 g/mL，大于液体，所以会下沉。鱼 B 的密度是 8/10 = 0.8 g/mL，小于液体，所以会漂浮。因此只有 B 漂浮、A 下沉，对应第二个选项。"
+      ],
+      "id": "fq-auto-9dd5fa835ed7e73af5410b94471e65c9",
+      "public_category": "trivia",
+      "question": [
+        "Assume the fish are rigid, the water is still, and an object floats only if its density is below 1.2 g/mL. Fish A has mass 9 g and volume 6 mL. Fish B has mass 8 g and volume 10 mL. What happens?",
+        "假设鱼体是刚性的，水静止，且只有当物体密度低于 1.2 g/mL 时才会漂浮。鱼 A 的质量是 9 g、体积是 6 mL。鱼 B 的质量是 8 g、体积是 10 mL。会发生什么？",
+        [
+          "A floats and B sinks|A 漂浮，B 下沉",
+          "A sinks and B floats|A 下沉，B 漂浮",
+          "Both float|两者都漂浮",
+          "Both sink|两者都下沉"
+        ],
+        1
+      ]
+    },
+    {
       "category": "math",
       "difficulty": "medium",
       "explanation": [
@@ -402,6 +717,48 @@
           "■▲■|■▲■"
         ],
         2
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let the tens digit be a and the ones digit be b. The conditions give 9(a-b)=27, so a-b=3, and a+b=11. Solving gives a=7 and b=4, so the number is 74. The other choices do not satisfy both equations.",
+        "设十位数字为a，个位数字为b。条件给出9(a-b)=27，所以a-b=3，且a+b=11。解得a=7、b=4，所以这个数是74。其余选项不能同时满足两个条件。"
+      ],
+      "id": "fq-auto-a854fa76ecad48b34fe252844f31b186",
+      "public_category": "ai",
+      "question": [
+        "A two-digit number N satisfies N minus its reverse is 27, and its digits add to 11. What is N?",
+        "一个两位数N满足：N减去它的反转数等于27，并且两位数字之和是11。N是多少？",
+        [
+          "74|74",
+          "63|63",
+          "85|85",
+          "92|92"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "Use the visible cycle ○ → □ → △ → ○ on every symbol in row A. So ○ becomes □, □ becomes △, △ becomes ○, and the last ○ becomes □. The correct printed row is □ △ ○ □, but row B shows □ △ ○ △, so only the 4th position is wrong.",
+        "把 A 行里的每个符号都按可见循环 ○ → □ → △ → ○ 前进一格。于是 ○ 变 □，□ 变 △，△ 变 ○，最后一个 ○ 也应变成 □。正确结果应是 □ △ ○ □，但 B 行写成了 □ △ ○ △，所以错在第 4 位。"
+      ],
+      "id": "fq-auto-a9a258088e14d6ac17ab3e107ae0d823",
+      "public_category": "visual",
+      "question": [
+        "Rule: advance each symbol one step in the cycle ○ → □ → △ → ○. Row A is ○ □ △ ○. Printed row B is □ △ ○ △. Which position is wrong?",
+        "规则：每个符号都在循环 ○ → □ → △ → ○ 中前进一格。A 行是 ○ □ △ ○。印出的 B 行是 □ △ ○ △。哪一位错了？",
+        [
+          "1st symbol|第 1 个符号",
+          "2nd symbol|第 2 个符号",
+          "3rd symbol|第 3 个符号",
+          "4th symbol|第 4 个符号"
+        ],
+        3
       ]
     },
     {
@@ -510,6 +867,48 @@
       ]
     },
     {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Apply the rule exactly: reverse the token first, then shift every letter forward by 1. COLD becomes DLOC after reversing, and then E M P D after shifting, so the result is EMPD. The other choices fail because they either skip the reversal or shift the wrong letters.",
+        "按规则先把 token 倒序，再把每个字母向后移 1 位。COLD 倒序后是 DLOC，再变成 E M P D，所以结果是 EMPD。其他选项要么少了倒序，要么字母位移错了。"
+      ],
+      "id": "fq-auto-c32628e876b2d45b35d8ff9031067708",
+      "public_category": "featured",
+      "question": [
+        "For the quoted token COLD, first reverse the letters, then shift each letter forward by 1 in the alphabet. What result do you get?",
+        "对带引号的 token COLD，先把字母倒序，再把每个字母在字母表中向后移 1 位。结果是什么？",
+        [
+          "EMPD|EMPD",
+          "DLMC|DLMC",
+          "FNQE|FNQE",
+          "DMPE|DMPE"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "Let the middle crate weigh m kg. The light crate is m - 3 and the heavy crate is m + 5. Their total is (m - 3) + m + (m + 5) = 3m + 2. Since the total is 47, we get 3m = 45, so m = 15. The other choices fail the total-weight check.",
+        "设中间那箱重 m 千克。轻箱是 m - 3，重箱是 m + 5。总和为 (m - 3) + m + (m + 5) = 3m + 2。因为总重是 47，所以 3m = 45，得 m = 15。其他选项代入后都不能满足总重。"
+      ],
+      "id": "fq-auto-cf0c396177552ff16ed5b9a3d61811cd",
+      "public_category": "ai",
+      "question": [
+        "Three crates have weights m-3, m, and m+5 kg. Together they weigh 47 kg. What is the middle crate's weight?",
+        "三箱货的重量分别是 m-3、m 和 m+5 千克。它们合起来是 47 千克。中间那箱重多少千克？",
+        [
+          "14 kg|14 千克",
+          "15 kg|15 千克",
+          "16 kg|16 千克",
+          "17 kg|17 千克"
+        ],
+        1
+      ]
+    },
+    {
       "category": "science",
       "difficulty": "easy",
       "explanation": [
@@ -552,6 +951,48 @@
       ]
     },
     {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "Apply the rule to row A: ● becomes ○, ○ becomes △, △ becomes □, and □ becomes ●. That gives ○ △ □ ●. Then reverse the row, so the target row is ● □ △ ○. Row B is printed as ● □ ● ○, so only the third symbol is wrong. The other positions already match the rule.",
+        "先对 A 行套规则：● 变 ○，○ 变 △，△ 变 □，□ 变 ●，得到 ○ △ □ ●。再把整行倒过来，目标应是 ● □ △ ○。B 行印成了 ● □ ● ○，所以只有第 3 个符号错了。其余位置都符合规则。"
+      ],
+      "id": "fq-auto-efdfa87915e4f05f2d8b993441f21e17",
+      "public_category": "visual",
+      "question": [
+        "Spot the mismatch. Rule: change ● to ○, ○ to △, △ to □, and □ to ●, then reverse the row. Row A is ● ○ △ □. Row B is ● □ ● ○. Which position in Row B is wrong?",
+        "找出不一致的地方。规则：把 ● 变成 ○，把 ○ 变成 △，把 △ 变成 □，把 □ 变成 ●，然后把整行倒过来。A 行是 ● ○ △ □。B 行是 ● □ ● ○。B 行里哪个位置错了？",
+        [
+          "1|1",
+          "2|2",
+          "3|3",
+          "4|4"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "For a sealed rigid container with the same amount of ideal gas, pressure is proportional to absolute temperature. The temperature changes from 300 K to 450 K, so pressure scales by 450/300 = 1.5. Therefore the pressure becomes 1.5 times the original value, not 2 times or unchanged.",
+        "对刚性密封容器里的相同理想气体，压强与绝对温度成正比。温度从 300 K 变到 450 K，所以压强按 450/300 = 1.5 倍变化。因此压强变成原来的 1.5 倍，不是 2 倍，也不是不变。"
+      ],
+      "id": "fq-auto-f4844201906b933ab664f0463eee11bc",
+      "public_category": "trivia",
+      "question": [
+        "A sealed rigid container holds an ideal gas. The amount of gas does not change. Its temperature rises from 300 K to 450 K. What happens to the pressure?",
+        "一个刚性密封容器里装着理想气体，气体物质的量不变。它的温度从 300 K 升到 450 K。压强会怎样变化？",
+        [
+          "It becomes 1.5 times as large.|变成原来的 1.5 倍。",
+          "It becomes 2 times as large.|变成原来的 2 倍。",
+          "It stays the same.|保持不变。",
+          "It becomes 0.75 times as large.|变成原来的 0.75 倍。"
+        ],
+        0
+      ]
+    },
+    {
       "category": "science",
       "difficulty": "easy",
       "explanation": [
@@ -568,6 +1009,48 @@
           "2.0 L|2.0 L",
           "3.0 L|3.0 L",
           "4.0 L|4.0 L"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "Apply the rule to each symbol, then reverse the full row. Start row: ▲ ◆ ● ■. After substitution it becomes ■ ◆ ▲ ●. Reversing that gives ● ▲ ◆ ■. Only the first option matches both the transformed symbols and the reversed order; the others change at least one position.",
+        "先按规则替换每个符号，再把整行倒过来。起始行是 ▲ ◆ ● ■。替换后得到 ■ ◆ ▲ ●，再倒序就变成 ● ▲ ◆ ■。只有第一个选项同时符合替换结果和倒序顺序，其余选项至少有一个位置不对。"
+      ],
+      "id": "fq-auto-fcfe26a5409e4aee6c69490c7bc65f05",
+      "public_category": "visual",
+      "question": [
+        "Rule: in a row, ▲ becomes ■, ■ becomes ●, ● becomes ▲, and ◆ stays ◆. Then reverse the whole row. Starting row: ▲ ◆ ● ■. Which row is correct?",
+        "规则：在一行里，▲ 变成 ■，■ 变成 ●，● 变成 ▲，而 ◆ 保持不变。然后把整行倒过来。起始行：▲ ◆ ● ■。哪一行是正确结果？",
+        [
+          "● ▲ ◆ ■|● ▲ ◆ ■",
+          "● ◆ ▲ ■|● ◆ ▲ ■",
+          "■ ▲ ◆ ●|■ ▲ ◆ ●",
+          "▲ ● ◆ ■|▲ ● ◆ ■"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "At fixed volume, gas pressure is proportional to absolute temperature. The tank goes from 300 K to 375 K, so pressure scales by 375/300 = 1.25. Starting from 80 kPa, the new pressure is 100 kPa. The other choices ignore the temperature ratio or use the wrong scale.",
+        "在体积不变时，气体压强与绝对温度成正比。气体从 300 K 升到 375 K，压强按 375/300 = 1.25 倍变化。起始为 80 kPa，所以新压强是 100 kPa。其他选项要么没按温度比例变化，要么倍率用错了。"
+      ],
+      "id": "fq-auto-fd3b94d77be62a233480518b359d827f",
+      "public_category": "trivia",
+      "question": [
+        "Assume no gas leaks and a rigid tank, so pressure is proportional to absolute temperature. A gas is at 300 K and 80 kPa. It is warmed to 375 K. What is the new pressure?",
+        "假设没有漏气，而且容器是刚性的，所以压强与绝对温度成正比。某气体在 300 K 时压强为 80 kPa。把它加热到 375 K 后，新的压强是多少？",
+        [
+          "90 kPa|90 kPa",
+          "100 kPa|100 kPa",
+          "110 kPa|110 kPa",
+          "120 kPa|120 kPa"
         ],
         1
       ]

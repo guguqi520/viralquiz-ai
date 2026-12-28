@@ -649,6 +649,29 @@
     "visual",
     "trivia",
     "featured",
+    "trivia",
+    "visual",
+    "trivia",
+    "trivia",
+    "ai",
+    "featured",
+    "visual",
+    "featured",
+    "ai",
+    "ai",
+    "visual",
+    "ai",
+    "featured",
+    "featured",
+    "trivia",
+    "trivia",
+    "ai",
+    "visual",
+    "featured",
+    "ai",
+    "visual",
+    "trivia",
+    "visual",
     "trivia"
   ],
   "questions": [
@@ -7799,6 +7822,259 @@
         "2.0 L|2.0 L",
         "3.0 L|3.0 L",
         "4.0 L|4.0 L"
+      ],
+      1
+    ],
+    [
+      "Frames: [▲ ● ▶], [▶ ● ▼], [▼ ● ◀]. Only the two side symbols swap each step; the middle symbol stays fixed. Which symbol is the invariant center?",
+      "帧序列为：[▲ ● ▶]，[▶ ● ▼]，[▼ ● ◀]。每一步只有两侧符号交换；中间符号保持不变。哪个符号是不变的中心？",
+      [
+        "●|●",
+        "▲|▲",
+        "▶|▶",
+        "▼|▼"
+      ],
+      0
+    ],
+    [
+      "Science puzzle. Assume ideal gases, constant temperature, and no leaks. A 2 L chamber at 100 kPa is connected to a 1 L chamber at 200 kPa, and the gases mix completely. What is the final pressure?",
+      "科学题。假设气体理想、温度不变、没有泄漏。一个 2 L 容器里是 100 kPa，另一个 1 L 容器里是 200 kPa，连通后完全混合。最终压强是多少？",
+      [
+        "100 kPa|100 kPa",
+        "120 kPa|120 kPa",
+        "150 kPa|150 kPa",
+        "133 kPa|133 kPa"
+      ],
+      3
+    ],
+    [
+      "Assume temperature stays constant and the gas amount does not change. A balloon has volume 300 mL at 1 atm. What is its volume at 3 atm?",
+      "假设温度保持不变，而且气体的量不变。一个气球在1 atm时体积是300毫升。到了3 atm时，它的体积是多少？",
+      [
+        "50 mL|50 毫升",
+        "150 mL|150 毫升",
+        "100 mL|100 毫升",
+        "300 mL|300 毫升"
+      ],
+      2
+    ],
+    [
+      "A two-digit number has digits that differ by 3. Swapping the digits makes the number 27 larger, and the digits add to 11. What was the original number?",
+      "一个两位数的两个数字相差 3。交换数字后，这个数会大 27，而且两个数字之和是 11。原数是多少？",
+      [
+        "47|47",
+        "25|25",
+        "36|36",
+        "58|58"
+      ],
+      0
+    ],
+    [
+      "For the quoted token 'CAMP', reverse it, then change each vowel by one step in the cycle a→e→i→o→u→a. What is the result?",
+      "对于带引号的 token 'CAMP'，先把它倒序，再把每个元音按 a→e→i→o→u→a 的循环前移一格。结果是什么？",
+      [
+        "PMEC|PMEC",
+        "PMAC|PMAC",
+        "PEMC|PEMC",
+        "PMCA|PMCA"
+      ],
+      0
+    ],
+    [
+      "Rule: every arrow turns 90 degrees clockwise. Apply it to the row ↑ → ↓. Which row appears?",
+      "规则：每个箭头都顺时针转 90 度。把它用在这一行 ↑ → ↓ 上。会出现哪一行？",
+      [
+        "↓ ← →|↓ ← →",
+        "← ↓ →|← ↓ →",
+        "→ ↓ ←|→ ↓ ←",
+        "→ ← ↓|→ ← ↓"
+      ],
+      2
+    ],
+    [
+      "Rule: in the quoted English token 'OPEN', move each letter forward by 1 in the alphabet, then swap the first and last letters. What does it become?",
+      "规则：对引号中的英文 token 'OPEN'，先把每个字母在字母表中前移 1 位，再交换第一个和最后一个字母。它会变成什么？",
+      [
+        "OQFP|OQFP",
+        "PQFO|PQFO",
+        "FQPO|FQPO",
+        "OPFQ|OPFQ"
+      ],
+      0
+    ],
+    [
+      "Which number from 10 to 99 leaves remainder 1 when divided by 3, 4, and 5?",
+      "10到99之间，哪个数分别除以3、4、5时余数都是1？",
+      [
+        "31|31",
+        "61|61",
+        "71|71",
+        "91|91"
+      ],
+      1
+    ],
+    [
+      "A game uses 3 point squares and 8 point stars. Maya has 7 tokens worth 41 points total. How many stars does she have?",
+      "一个游戏里有 3 分方块和 8 分星形筹码。Maya 一共有 7 枚筹码，总分 41 分。她有几个星形筹码？",
+      [
+        "2 star tokens|2 个星形筹码",
+        "3 star tokens|3 个星形筹码",
+        "4 star tokens|4 个星形筹码",
+        "5 star tokens|5 个星形筹码"
+      ],
+      2
+    ],
+    [
+      "Rule: ▲→●, ●→■, ■→▲, then reverse the row. Start row: ▲ ● ■ ●. Printed bottom row: ■ ▲ ▲ ●. Which position is wrong?",
+      "规则：▲→●，●→■，■→▲，然后把整行倒过来。起始行：▲ ● ■ ●。印出的下行：■ ▲ ▲ ●。哪一个位置错了？",
+      [
+        "position 1|第 1 个位置",
+        "position 2|第 2 个位置",
+        "position 3|第 3 个位置",
+        "position 4|第 4 个位置"
+      ],
+      2
+    ],
+    [
+      "Find the number from 1 to 40 that leaves remainder 2 when divided by 3, remainder 3 when divided by 4, and remainder 3 when divided by 5. Which option is correct?",
+      "找出 1 到 40 之间的整数：它除以 3 余 2，除以 4 余 3，除以 5 余 3。哪个选项正确？",
+      [
+        "11|11",
+        "17|17",
+        "29|29",
+        "23|23"
+      ],
+      3
+    ],
+    [
+      "Rule: delete the middle letter of a 5-letter token, then reverse the rest. Which quoted token becomes EMAF?",
+      "规则：删去一个 5 个字母词的中间字母，再把剩下的字母倒过来。哪个带引号的词会变成 EMAF？",
+      [
+        "faome|faome",
+        "laome|laome",
+        "paome|paome",
+        "taome|taome"
+      ],
+      0
+    ],
+    [
+      "Treat A E I O U as vowels and every other letter as a consonant. Write 1 for a vowel and 0 for a consonant. Which token becomes 01010?",
+      "把 A E I O U 当作元音，其余字母当作辅音。元音记 1，辅音记 0。哪个词会变成 01010？",
+      [
+        "caper|caper",
+        "table|table",
+        "groin|groin",
+        "brink|brink"
+      ],
+      0
+    ],
+    [
+      "A 100 mL salt solution contains 8 g salt. Assume perfect mixing and exact volumes. If 25 mL is poured out and replaced with water twice, how much salt remains?",
+      "100 mL 盐水中有 8 g 盐。假设混合完全均匀且体积精确。若先倒出 25 mL 再补入清水，然后再重复一次，最后还剩多少盐？",
+      [
+        "3.0 g|3.0 g",
+        "5.0 g|5.0 g",
+        "4.5 g|4.5 g",
+        "6.0 g|6.0 g"
+      ],
+      2
+    ],
+    [
+      "Assume the fish are rigid, the water is still, and an object floats only if its density is below 1.2 g/mL. Fish A has mass 9 g and volume 6 mL. Fish B has mass 8 g and volume 10 mL. What happens?",
+      "假设鱼体是刚性的，水静止，且只有当物体密度低于 1.2 g/mL 时才会漂浮。鱼 A 的质量是 9 g、体积是 6 mL。鱼 B 的质量是 8 g、体积是 10 mL。会发生什么？",
+      [
+        "A floats and B sinks|A 漂浮，B 下沉",
+        "A sinks and B floats|A 下沉，B 漂浮",
+        "Both float|两者都漂浮",
+        "Both sink|两者都下沉"
+      ],
+      1
+    ],
+    [
+      "A two-digit number N satisfies N minus its reverse is 27, and its digits add to 11. What is N?",
+      "一个两位数N满足：N减去它的反转数等于27，并且两位数字之和是11。N是多少？",
+      [
+        "74|74",
+        "63|63",
+        "85|85",
+        "92|92"
+      ],
+      0
+    ],
+    [
+      "Rule: advance each symbol one step in the cycle ○ → □ → △ → ○. Row A is ○ □ △ ○. Printed row B is □ △ ○ △. Which position is wrong?",
+      "规则：每个符号都在循环 ○ → □ → △ → ○ 中前进一格。A 行是 ○ □ △ ○。印出的 B 行是 □ △ ○ △。哪一位错了？",
+      [
+        "1st symbol|第 1 个符号",
+        "2nd symbol|第 2 个符号",
+        "3rd symbol|第 3 个符号",
+        "4th symbol|第 4 个符号"
+      ],
+      3
+    ],
+    [
+      "For the quoted token COLD, first reverse the letters, then shift each letter forward by 1 in the alphabet. What result do you get?",
+      "对带引号的 token COLD，先把字母倒序，再把每个字母在字母表中向后移 1 位。结果是什么？",
+      [
+        "EMPD|EMPD",
+        "DLMC|DLMC",
+        "FNQE|FNQE",
+        "DMPE|DMPE"
+      ],
+      0
+    ],
+    [
+      "Three crates have weights m-3, m, and m+5 kg. Together they weigh 47 kg. What is the middle crate's weight?",
+      "三箱货的重量分别是 m-3、m 和 m+5 千克。它们合起来是 47 千克。中间那箱重多少千克？",
+      [
+        "14 kg|14 千克",
+        "15 kg|15 千克",
+        "16 kg|16 千克",
+        "17 kg|17 千克"
+      ],
+      1
+    ],
+    [
+      "Spot the mismatch. Rule: change ● to ○, ○ to △, △ to □, and □ to ●, then reverse the row. Row A is ● ○ △ □. Row B is ● □ ● ○. Which position in Row B is wrong?",
+      "找出不一致的地方。规则：把 ● 变成 ○，把 ○ 变成 △，把 △ 变成 □，把 □ 变成 ●，然后把整行倒过来。A 行是 ● ○ △ □。B 行是 ● □ ● ○。B 行里哪个位置错了？",
+      [
+        "1|1",
+        "2|2",
+        "3|3",
+        "4|4"
+      ],
+      2
+    ],
+    [
+      "A sealed rigid container holds an ideal gas. The amount of gas does not change. Its temperature rises from 300 K to 450 K. What happens to the pressure?",
+      "一个刚性密封容器里装着理想气体，气体物质的量不变。它的温度从 300 K 升到 450 K。压强会怎样变化？",
+      [
+        "It becomes 1.5 times as large.|变成原来的 1.5 倍。",
+        "It becomes 2 times as large.|变成原来的 2 倍。",
+        "It stays the same.|保持不变。",
+        "It becomes 0.75 times as large.|变成原来的 0.75 倍。"
+      ],
+      0
+    ],
+    [
+      "Rule: in a row, ▲ becomes ■, ■ becomes ●, ● becomes ▲, and ◆ stays ◆. Then reverse the whole row. Starting row: ▲ ◆ ● ■. Which row is correct?",
+      "规则：在一行里，▲ 变成 ■，■ 变成 ●，● 变成 ▲，而 ◆ 保持不变。然后把整行倒过来。起始行：▲ ◆ ● ■。哪一行是正确结果？",
+      [
+        "● ▲ ◆ ■|● ▲ ◆ ■",
+        "● ◆ ▲ ■|● ◆ ▲ ■",
+        "■ ▲ ◆ ●|■ ▲ ◆ ●",
+        "▲ ● ◆ ■|▲ ● ◆ ■"
+      ],
+      0
+    ],
+    [
+      "Assume no gas leaks and a rigid tank, so pressure is proportional to absolute temperature. A gas is at 300 K and 80 kPa. It is warmed to 375 K. What is the new pressure?",
+      "假设没有漏气，而且容器是刚性的，所以压强与绝对温度成正比。某气体在 300 K 时压强为 80 kPa。把它加热到 375 K 后，新的压强是多少？",
+      [
+        "90 kPa|90 kPa",
+        "100 kPa|100 kPa",
+        "110 kPa|110 kPa",
+        "120 kPa|120 kPa"
       ],
       1
     ]
