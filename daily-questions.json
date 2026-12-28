@@ -1,85 +1,85 @@
 {
-  "date": "2026-12-25",
+  "date": "2026-12-28",
   "general": [
     [
-      "A two-digit number has digits summing to 9. Reversing its digits makes a number 27 larger. What is the number?",
-      "一个两位数的各位数字和是9。把它的数字倒过来后，新数比原数大27。这个数是多少？",
+      "Rule: for the token COLD, swap the first two letters, then shift every letter back by one in the alphabet. Which option is the result?",
+      "规则：对词语 COLD，先交换前两个字母，再把每个字母在字母表中往前移一位。哪一项是结果？",
       [
-        "24|24",
-        "36|36",
-        "45|45",
-        "54|54"
+        "NBKC|NBKC",
+        "NCKB|NCKB",
+        "MBKC|MBKC",
+        "NBJC|NBJC"
+      ],
+      0
+    ],
+    [
+      "Assume perfect mixing and exact volume addition. A cup has 120 mL coffee and 80 mL milk. Then 40 mL of the mixture is poured out, and 40 mL of milk is added. What is the final coffee concentration?",
+      "假设充分混合且体积可以精确相加。杯中有120毫升咖啡和80毫升牛奶。先倒出40毫升混合液，再加入40毫升牛奶。最终咖啡浓度是多少？",
+      [
+        "45%|45%",
+        "48%|48%",
+        "50%|50%",
+        "60%|60%"
       ],
       1
     ],
     [
-      "Follow the visible loop: ▲ → ● → ◆ → ? → ▲. Which symbol belongs at ?",
-      "按可见回路继续：▲ → ● → ◆ → ? → ▲。问号处应是哪个符号？",
+      "Rule: each ▲ becomes ■, each ■ becomes ●, and each ● becomes ▲. Then reverse the whole row. Starting row: ▲ ■ ●. What comes next?",
+      "规则：每个▲变成■，每个■变成●，每个●变成▲，然后把整行倒过来。起始行：▲ ■ ●。下一行是什么？",
       [
-        "●|●",
-        "◆|◆",
-        "□|□",
-        "▲|▲"
-      ],
-      2
-    ],
-    [
-      "Rule: in the English alphabet, replace each consonant by the next consonant; vowels stay unchanged. What does 'FISH' become?",
-      "规则：在英语字母表中，每个辅音都换成下一个辅音，元音保持不变。'FISH' 会变成什么？",
-      [
-        "GIUJ|GIUJ",
-        "GJTK|GJTK",
-        "GITJ|GITJ",
-        "HJTI|HJTI"
-      ],
-      2
-    ],
-    [
-      "A bell rings in still air. Sound speed is 340 m/s. Clock A is 20 s fast and shows 14:07:20 when the bell truly rings. Clock B is 15 s slow and is 340 m away in a straight line. When B hears the bell, what time does B's clock show?",
-      "一个铃在静止空气中响起。声速是 340 m/s。A 钟快 20 秒，在铃真正响起时显示 14:07:20。B 钟慢 15 秒，且在直线距离上离铃 340 m。B 听到铃声时，B 钟显示什么时间？",
-      [
-        "14:06:45|14:06:45",
-        "14:06:50|14:06:50",
-        "14:07:01|14:07:01",
-        "14:06:46|14:06:46"
+        "■ ▲ ●|■ ▲ ●",
+        "● ■ ▲|● ■ ▲",
+        "▲ ■ ●|▲ ■ ●",
+        "▲ ● ■|▲ ● ■"
       ],
       3
     ],
     [
-      "A two-digit number has digit sum 10. It is 36 greater than the number formed by reversing its digits. What is the number?",
-      "一个两位数的各位数字之和是10。这个数比把数字倒过来后得到的数大36。这个数是多少？",
+      "A printed row is ●●○●●●○●. Count every overlapping adjacent pair of ●●. How many are there?",
+      "一行点是 ●●○●●●○●。把每个相邻的 ●● 都算一次，允许重叠。一共有多少个？",
       [
-        "64|64",
-        "73|73",
-        "82|82",
-        "55|55"
+        "2|2",
+        "4|4",
+        "3|3",
+        "5|5"
       ],
-      1
+      2
+    ],
+    [
+      "For the quoted English token, count only letters and use vowels a e i o u. Which token has exactly 5 letters, exactly 2 vowels, and both vowels are o?",
+      "只计算英文引号词元中的字母，元音只算 a e i o u。哪个词元正好有 5 个字母、正好 2 个元音，而且这两个元音都是 o？",
+      [
+        "level|level",
+        "civic|civic",
+        "alien|alien",
+        "robot|robot"
+      ],
+      3
     ]
   ],
   "general_explanations": [
     [
-      "Let the tens digit be a and the ones digit be b. The conditions give a+b=9 and 10b+a = 10(10a+b)+27, so 9(b-a)=27 and b-a=3. Solving with a+b=9 gives a=3, b=6, so the number is 36. The other choices fail one of the two constraints.",
-      "设十位数为 a，个位数为 b。条件给出 a+b=9，且倒转后比原数大27，所以 9(b-a)=27，得到 b-a=3。联立 a+b=9 可得 a=3，b=6，因此原数是36。其他选项都不能同时满足这两个条件。"
+      "Follow the rule exactly on the token COLD. First swap the first two letters to get OCLD. Then move every letter one step backward in the alphabet: O to N, C to B, L to K, and D to C, giving NBKC. The other choices fail because they either skip the swap or shift letters in the wrong direction.",
+      "严格按规则处理词语 COLD。先交换前两个字母，得到 OCLD。再把每个字母在字母表中往前移一位：O 变 N，C 变 B，L 变 K，D 变 C，于是得到 NBKC。其他选项要么漏掉交换，要么把移动方向弄反了。"
     ],
     [
-      "The path is a 4-step loop. Start at ▲. Following the arrows gives ▲ to ● to ◆ to □, then back to ▲. The visible clue is the return to the start after four checkpoints, so the missing symbol must be □ before the loop closes.",
-      "路径是一个四步回路。从 ▲ 出发，按箭头依次到 ●、◆、□，然后回到 ▲。可见线索是四个检查点后回到起点，所以在闭合回路前，空缺应是 □。"
+      "The cup starts with 200 mL total and 120 mL of that is coffee, so the coffee fraction is 120/200 = 60%. Removing 40 mL of well-mixed liquid removes 24 mL coffee, leaving 96 mL coffee in 160 mL total. Adding 40 mL milk brings the total back to 200 mL, so the final concentration is 96/200 = 48%.",
+      "杯中最初共有200毫升，其中120毫升是咖啡，所以咖啡占60%。先倒出40毫升混合液，会带走24毫升咖啡，剩下96毫升咖啡和160毫升液体。再加入40毫升牛奶后，总量回到200毫升，因此最终咖啡浓度是96/200=48%。"
     ],
     [
-      "Use the stated rule on English letters only: move each consonant to the next consonant in the alphabet, while vowels stay the same. F becomes G, I stays I, S becomes T, and H becomes J, so FISH becomes GITJ. The other choices fail because they either move vowels or use ordinary alphabet order instead of consonant order.",
-      "按规则只处理英语字母：辅音按辅音表前进一位，元音不变。F 变 G，I 不变，S 变 T，H 变 J，所以 FISH 变成 GITJ。其他选项要么动了元音，要么没按辅音顺序。"
+      "Apply the rule in order: each ▲ becomes ■, each ■ becomes ●, and each ● becomes ▲. Starting from ▲ ■ ●, the transformed row is ■ ● ▲. Then reverse that row to get ▲ ● ■. Only the last option matches both steps exactly.",
+      "先按顺序应用规则：每个▲变成■，每个■变成●，每个●变成▲。从▲ ■ ●出发，先得到■ ● ▲。再把这一行倒过来，结果就是▲ ● ■。只有第四个选项同时满足这两步。"
     ],
     [
-      "Clock A is 20 s fast, so when it shows 14:07:20 the true time is 14:07:00. Sound travels 340 m in 1 s, so B hears the bell 1 s later, at true time 14:07:01. Clock B is 15 s slow, so it shows 14:06:46. The distance and sound speed matter only for that 1 s delay; the other choices miss either the delay or the clock offset.",
-      "A 钟快 20 秒，所以当它显示 14:07:20 时，真实时间是 14:07:00。声音每 1 秒传播 340 m，因此 B 会在 1 秒后听到，也就是 真实时间 14:07:01。B 钟慢 15 秒，所以它显示 14:06:46。距离和声速只用来得到这 1 秒延迟；其他选项都会漏掉延迟或时钟偏差。"
+      "Scan the dot string one step at a time and count only adjacent filled pairs that overlap are allowed. In ●●○●●●○●, the pairs are the first two dots, then the pair in positions 4-5, and again 5-6, for a total of 3. The other options miss one overlap or count a gap that is not a pair.",
+      "逐个查看这个点串，只数相邻的两个实心点，而且允许重叠。在 ●●○●●●○● 里，第一对在第1到第2位，第二对在第4到第5位，第三对在第5到第6位，所以一共是3。其他选项要么漏掉重叠，要么把隔开的点算成了一对。"
     ],
     [
-      "Let the tens digit be a and the ones digit be b. The number is 36 larger than its reverse, so 10a+b and 10b+a differ by 36. That gives 9(a-b)=36, so a-b=4. Also a+b=10. Solving gives a=7 and b=3, so the number is 73. The other options fail at least one of the two conditions.",
-      "设十位数为 a，个位数为 b。原数比倒过来的数大36，所以 10a+b 与 10b+a 的差是36，得到 9(a-b)=36，所以 a-b=4。又因为 a+b=10。联立得 a=7，b=3，所以这个数是 73。其余选项至少不满足其中一个条件。"
+      "The token must have exactly 5 letters, exactly 2 vowels, and both vowels must be o. Robot fits: r o b o t. Level has e vowels, civic has i vowels, and alien has 3 vowels. So only option 3 works.",
+      "这个词元必须正好 5 个字母，正好 2 个元音，而且这两个元音都必须是 o。robot 符合：r o b o t。level 的元音是 e，civic 的元音是 i，alien 有 3 个元音。所以只有选项 3 成立。"
     ]
   ],
-  "publication_id": "e25096b88a58d08204a76a8b",
+  "publication_id": "57bb7e63397de850576b695f",
   "review_policy": "ai_independent_review_v1",
   "schema_version": 2
 }

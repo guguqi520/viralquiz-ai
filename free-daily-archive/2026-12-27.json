@@ -1,0 +1,1060 @@
+{
+  "accepted_count": 50,
+  "audience": "free",
+  "date": "2026-12-27",
+  "review_policy": "ai_independent_review_v1",
+  "routing_policy": "content-category-v1",
+  "rows": [
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "For the same gas amount, V is proportional to T/P. So V2 = 4.0 x (360/120) x (80/300) = 3.2 L. The other choices miss one factor: 2.4 L forgets the temperature rise, 4.0 L ignores the pressure change, and 4.8 L treats the pressure ratio backward.",
+        "气体物质的量不变时，体积与 T/P 成正比，所以 V2 = 4.0 × (360/120) × (80/300) = 3.2 L。其余选项都少算了一个因子：2.4 L 漏掉温度变化，4.0 L 忽略压强变化，4.8 L 把压强比方向看反了。"
+      ],
+      "id": "fq-auto-00dca1272cca1555c082f7b10852fca2",
+      "public_category": "trivia",
+      "question": [
+        "A sealed ideal gas sample has V1 = 4.0 L at P1 = 80 kPa and T1 = 300 K. It changes to P2 = 120 kPa and T2 = 360 K, with the amount of gas unchanged. What is V2?",
+        "一份密封的理想气体样品，初态为 V1 = 4.0 L，P1 = 80 kPa，T1 = 300 K。它变到 P2 = 120 kPa，T2 = 360 K，且气体物质的量不变。V2 是多少？",
+        [
+          "2.4 L|2.4 L",
+          "3.2 L|3.2 L",
+          "4.0 L|4.0 L",
+          "4.8 L|4.8 L"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "The number must be a two-digit multiple of 4 with digit sum 11. Checking the options, 35 is not divisible by 4, 47 is not divisible by 4, 56 is divisible by 4 and 5+6=11, and 68 has digit sum 14. So only 56 fits all conditions.",
+        "这个数必须是两位数、能被 4 整除，而且各位数字和是 11。逐个检查选项：35 不能被 4 整除，47 不能被 4 整除，56 能被 4 整除且 5+6=11，68 的数字和是 14。所以只有 56 同时满足所有条件。"
+      ],
+      "id": "fq-auto-07a432d02af45461821d4162c1dc002c",
+      "public_category": "ai",
+      "question": [
+        "Which two-digit number is divisible by 4 and has digits that add to 11?",
+        "哪个两位数能被 4 整除，而且各位数字和为 11？",
+        [
+          "35|35",
+          "47|47",
+          "56|56",
+          "68|68"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "Start with the visible row ▲ → ○ → □. First move the last symbol to the front, giving □ → ▲ → ○. Then swap every ▲ with ○ while leaving □ unchanged, so the row becomes □ → ○ → ▲. Only the second option matches that exact transformed order.",
+        "先把可见符号链 ▲ → ○ → □ 的最后一个符号移到最前面，得到 □ → ▲ → ○。再把每个 ▲ 和 ○ 互换，□ 不变，于是变成 □ → ○ → ▲。只有第二个选项与这个结果完全一致。"
+      ],
+      "id": "fq-auto-09aa9c16db7920962e534006670d9461",
+      "public_category": "visual",
+      "question": [
+        "Start with the visible row ▲ → ○ → □. Rule 1: move the last symbol to the front. Rule 2: swap every ▲ with ○, leaving □ unchanged. Which option is the result?",
+        "从可见符号链 ▲ → ○ → □ 开始。规则 1：把最后一个符号移到最前面。规则 2：把每个 ▲ 和 ○ 互换，□ 保持不变。哪个选项是结果？",
+        [
+          "□ → ▲ → ○|□ → ▲ → ○",
+          "□ → ○ → ▲|□ → ○ → ▲",
+          "○ → □ → ▲|○ → □ → ▲",
+          "▲ → □ → ○|▲ → □ → ○"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "For the same gas at constant temperature, pressure and volume are inversely related, so P1V1 = P2V2 applies. Starting with 120 kPa and 150 mL, compressing to 100 mL gives P2 = 120 × 150 / 100 = 180 kPa. The other choices ignore the inverse relation or scale the wrong way.",
+        "对同一种气体，在温度不变时压强与体积成反比，所以适用 P1V1 = P2V2。已知 120 kPa 和 150 mL，压到 100 mL 后，P2 = 120 × 150 / 100 = 180 kPa。其余选项都忽略了反比关系，或把比例方向弄反了。"
+      ],
+      "id": "fq-auto-0b6c6697f1eea8ed155b70e1eacb4945",
+      "public_category": "trivia",
+      "question": [
+        "A sealed gas sample stays at the same temperature. It has 120 kPa at 150 mL. If the volume is compressed to 100 mL, what pressure does it reach?",
+        "一个密封气体样品保持温度不变。它在 150 mL 时压强是 120 kPa。若体积被压到 100 mL，压强变为多少？",
+        [
+          "180 kPa|180 kPa",
+          "80 kPa|80 kPa",
+          "120 kPa|120 kPa",
+          "200 kPa|200 kPa"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "Rotate each arrow 90 degrees clockwise, then read the row in reverse order. So ↑ → ↓ becomes → ↓ ←, and reversing that gives ← ↓ →. The other choices either stop after the rotation or reverse the wrong row order.",
+        "先把每个箭头顺时针转 90 度，再把整行倒着读。于是 ↑ → ↓ 变成 → ↓ ←，再反转后得到 ← ↓ →。其他选项要么只做了旋转，要么把顺序反转错了。"
+      ],
+      "id": "fq-auto-0c696a918a1511042a495425868e0fe1",
+      "public_category": "visual",
+      "question": [
+        "Rule: rotate every symbol 90 degrees clockwise, then reverse the whole row. What comes from ↑ → ↓ ?",
+        "规则：把每个符号都顺时针转 90 度，再把整行倒过来。↑ → ↓ 变成什么？",
+        [
+          "→ ↓ ←|→ ↓ ←",
+          "← ↓ →|← ↓ →",
+          "↑ ← ↓|↑ ← ↓",
+          "↓ → ←|↓ → ←"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "Use Boyle's law because the gas amount and temperature stay fixed, so pressure times volume stays constant. The volume changes from 1.2 L at 2 atm to 0.8 L at 3 atm since 1.2 x 2 = 2.4 and 2.4 / 3 = 0.8.",
+        "在气体物质的量和温度都不变时，可用波义耳定律，压强和体积乘积保持不变。1.2 L、2 atm 变到 3 atm 时体积是 0.8 L，因为 1.2×2=2.4，2.4÷3=0.8。"
+      ],
+      "id": "fq-auto-0d8028772ebb3a26f1ee08c32e8800f3",
+      "public_category": "trivia",
+      "question": [
+        "A sealed balloon has 1.2 L of air at 2 atm. Gas amount and temperature stay fixed. What is the new volume at 3 atm?",
+        "一个密封气球里有 1.2 L 空气，压强为 2 atm。气体物质的量和温度都不变。若压强变为 3 atm，新的体积是多少？",
+        [
+          "0.4 L|0.4 L",
+          "1.0 L|1.0 L",
+          "0.8 L|0.8 L",
+          "1.8 L|1.8 L"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "Read the row and column rules separately. Across a row, the triangle turns 90 degrees clockwise; down a column, a filled symbol becomes the outline version. So the bottom-right must be the outline right-pointing triangle ▷: from ▲ to ▶ across the top row, and from ▶ to ▷ down the right column. The other choices break either the rotation or the fill rule.",
+        "先分别读行规则和列规则：每一行里三角形顺时针转 90 度；每一列里实心变空心。所以右下角必须是空心向右三角形 ▷：上排从 ▲ 到 ▶，右列从实心到空心。其余选项都会破坏旋转或实心规则。"
+      ],
+      "id": "fq-auto-18b57de275694b11088b6c6c75f635f7",
+      "public_category": "visual",
+      "question": [
+        "Grid rule: across each row, the triangle turns 90 degrees clockwise; down each column, filled becomes outline. Top-left is ▲, top-right is ▶, bottom-left is △. What belongs at bottom-right?",
+        "规则：每一行里三角形顺时针转 90 度；每一列里实心变空心。左上是 ▲，右上是 ▶，左下是 △。右下应填什么？",
+        [
+          "◁|◁",
+          "▷|▷",
+          "▼|▼",
+          "▲|▲"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "Use the combined gas law because the gas amount is fixed and the gas is ideal: V2 = V1 × P1/P2 × T2/T1. Substituting gives 2.0 × 100/150 × 360/300 = 1.6 L. The other choices come from using only one factor or mixing the temperature ratio backward.",
+        "题目给出气体物质的量不变，所以用联合气体定律：V2 = V1 × P1/P2 × T2/T1。代入 2.0 × 100/150 × 360/300 = 1.6 L。其他选项通常是只用了一个比例，或者把温度比写反了。"
+      ],
+      "id": "fq-auto-1bdc3ede23b4e769d0e55e49e4125449",
+      "public_category": "trivia",
+      "question": [
+        "A sealed ideal gas has V1 = 2.0 L, P1 = 100 kPa, T1 = 300 K. It changes to P2 = 150 kPa and T2 = 360 K. No gas escapes and the gas stays ideal. What is V2?",
+        "一份密封的理想气体，V1 = 2.0 L，P1 = 100 kPa，T1 = 300 K。它变到 P2 = 150 kPa，T2 = 360 K。没有气体泄漏，而且气体始终理想。V2 是多少？",
+        [
+          "1.2 L|1.2 L",
+          "1.6 L|1.6 L",
+          "2.4 L|2.4 L",
+          "3.0 L|3.0 L"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "The rule is exact: replace each letter in 'BEE' by the previous letter in the alphabet, wrapping A to Z if needed, then reverse the whole result. B becomes A and each E becomes D, so the intermediate token is ADD. Reversing ADD gives DDA. The wrong options break either the letter shift or the final reversal.",
+        "规则很明确：把 'BEE' 里的每个字母都换成字母表中的前一个字母，若遇到 A 则回到 Z，然后把整个结果倒过来。B 变成 A，两个 E 都变成 D，先得到 ADD，再反转成 DDA。其他选项要么字母替换错了，要么没有正确反转。"
+      ],
+      "id": "fq-auto-24bca560228a39a7c342db4696e806de",
+      "public_category": "featured",
+      "question": [
+        "Rule for the quoted token 'BEE': replace each letter with the previous letter in the alphabet, wrapping A to Z, then reverse the whole result. Which token appears?",
+        "关于引号中的词元 'BEE'：把每个字母换成字母表中的前一个字母，A 需要回到 Z，然后把整个结果反转。出现哪个词元？",
+        [
+          "ADD|ADD",
+          "DDA|DDA",
+          "AAD|AAD",
+          "ADA|ADA"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Apply the rule to 'BRACE': move each letter one step forward in the alphabet, so BRACE becomes CSBDF. Then reverse that result to get FDBSC. The other choices keep the same letters but in the wrong order or with one letter shifted incorrectly.",
+        "按规则处理 'BRACE'：每个字母向后移一位，得到 CSBDF。再把结果倒过来，得到 FDBSC。其余选项要么顺序不对，要么有字母移位错误。"
+      ],
+      "id": "fq-auto-2ed9692315bc0c97d2c28e9670e160c4",
+      "public_category": "featured",
+      "question": [
+        "Rule: in the quoted token 'BRACE', move each letter one step forward in the alphabet, then reverse the result. Which token do you get?",
+        "规则：对引号中的 token 'BRACE'，先把每个字母在字母表中前移一位，再把结果倒过来。你得到哪个 token？",
+        [
+          "FDBSC|FDBSC",
+          "FDBTC|FDBTC",
+          "FDBCS|FDBCS",
+          "FDBSD|FDBSD"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let n be the number. Testing the options against all three conditions gives 29: it leaves remainder 2 when divided by 3, remainder 1 when divided by 4, and remainder 4 when divided by 5. The other choices fail at least one condition, so only 29 works.",
+        "设这个数为 n。逐个检验选项可知 29 同时满足三个条件：除以 3 余 2，除以 4 余 1，除以 5 余 4。其他选项至少有一条不符，所以唯一答案是 29。"
+      ],
+      "id": "fq-auto-2f0efce53570f92c6c94991ddaecc208",
+      "public_category": "ai",
+      "question": [
+        "Which number between 10 and 60 leaves remainders 2, 1, and 4 when divided by 3, 4, and 5?",
+        "10 到 60 之间，哪个数分别除以 3、4、5 时余数是 2、1、4？",
+        [
+          "17|17",
+          "29|29",
+          "41|41",
+          "53|53"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "Turn each arrow 90 degrees clockwise: ↗ becomes ↘, ↓ becomes ←, and ← becomes ↑. That gives ↘ ← ↑. The rule then reverses the row, so the result is ↑ ← ↘. The other choices fail because they either skip the reversal or rotate the arrows the wrong way.",
+        "先把每个箭头顺时针转 90 度：↗ 变成 ↘，↓ 变成 ←，← 变成 ↑，得到 ↘ ← ↑。题目还要求把这一行倒过来，所以结果是 ↑ ← ↘。其余选项要么漏掉了倒序，要么转向不对。"
+      ],
+      "id": "fq-auto-31c45e162a933459871afbea2d4d6f8d",
+      "public_category": "visual",
+      "question": [
+        "Start row: ↗ ↓ ←. Rule: turn every arrow 90 degrees clockwise, then reverse the row. What is the next row?",
+        "起始行：↗ ↓ ←。规则：先把每个箭头顺时针转 90 度，再把整行倒过来。下一行是什么？",
+        [
+          "↘ ← ↑|↘ ← ↑",
+          "↑ ↘ ←|↑ ↘ ←",
+          "↑ ← ↘|↑ ← ↘",
+          "← ↑ ↘|← ↑ ↘"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "The first cup has 60 mL milk and 140 mL coffee, so it is 30% milk. Moving 50 mL of a perfectly mixed drink keeps that same 30% ratio, so the transferred part contains 15 mL milk and 35 mL coffee. After adding 50 mL coffee already in the second cup, the second cup totals 100 mL with 15 mL milk, so the milk fraction is 15%. The key trap is to treat the 50 mL transfer as if it were pure coffee.",
+        "第一杯里有60毫升牛奶和140毫升咖啡，所以牛奶占30%。取走50毫升充分混合后的饮料时，比例仍是30%，因此转入部分含15毫升牛奶和35毫升咖啡。再与第二杯里原有的50毫升咖啡混合后，总量100毫升，其中牛奶15毫升，所以牛奶比例是15%。陷阱是把这50毫升误当成纯咖啡。"
+      ],
+      "id": "fq-auto-337218ba57bf2e3b450658457e5e17e6",
+      "public_category": "trivia",
+      "question": [
+        "Assume perfect mixing, no evaporation, and exact volume conservation. A cup has 60 mL milk and 140 mL coffee. From it, 50 mL is poured into a second cup that already has 50 mL coffee. What percentage of the second cup is milk?",
+        "假设充分混合、没有蒸发，而且体积严格守恒。第一杯里有60毫升牛奶和140毫升咖啡。从中倒出50毫升到第二杯，而第二杯原来已经有50毫升咖啡。此时第二杯里牛奶占多少百分比？",
+        [
+          "10% milk|10% 牛奶",
+          "15% milk|15% 牛奶",
+          "20% milk|20% 牛奶",
+          "30% milk|30% 牛奶"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let n be the integer. The conditions are 2n + 1 divisible by 5 and n - 3 divisible by 4. That means n ≡ 2 mod 5 and n ≡ 3 mod 4. Checking numbers from 12 to 30 gives only 27. So 27 is the unique answer.",
+        "设这个整数为 n。条件是 2n + 1 能被 5 整除，且 n - 3 能被 4 整除。也就是 n ≡ 2 mod 5 且 n ≡ 3 mod 4。在 12 到 30 之间检验，只有 27 符合，所以答案唯一是 27。"
+      ],
+      "id": "fq-auto-3dbffa87a8559e45f188dc955b952dcd",
+      "public_category": "ai",
+      "question": [
+        "Find the only integer from 12 to 30 such that 2n + 1 is divisible by 5 and n - 3 is divisible by 4. What is n?",
+        "找出 12 到 30 之间唯一的整数 n，使 2n + 1 能被 5 整除，并且 n - 3 能被 4 整除。n 是多少？",
+        [
+          "19|19",
+          "22|22",
+          "27|27",
+          "29|29"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "The cycle is ○ → △ → □ → ○, so each symbol advances one step. Applying it to the top row ○ △ □ gives △ □ ○. The printed bottom row is △ □ △, so only the last symbol is wrong and it must be ○.",
+        "循环是 ○ → △ → □ → ○，所以每个符号都前进一步。把它作用到上面一行 ○ △ □，得到 △ □ ○。印出的下面一行是 △ □ △，因此只有最后一个符号错了，它应当是 ○。"
+      ],
+      "id": "fq-auto-468d8839d59baa5a01d09b656ed860bb",
+      "public_category": "visual",
+      "question": [
+        "Rule: each symbol advances one step in the cycle ○ → △ → □ → ○. Top row: ○ △ □. Bottom row is printed as △ □ △. Which symbol should replace the wrong last symbol?",
+        "规则：每个符号按循环 ○ → △ → □ → ○ 前进一步。上面一行是 ○ △ □。下面一行印成了 △ □ △。哪个符号应该替换错掉的最后一个符号？",
+        [
+          "△|△",
+          "□|□",
+          "○|○",
+          "■|■"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "Apply the stated rule to each quoted token: replace every vowel with the next vowel in the cycle a→e→i→o→u→a, and leave consonants unchanged. In cold, only o changes to u, so the result is culd. The other options do not follow that exact vowel shift.",
+        "按题目规则处理每个引号词元：把每个元音按 a→e→i→o→u→a 轮换到下一个元音，辅音保持不变。cold 里只有 o 变成 u，所以结果是 culd。其他选项都不符合这个精确的元音替换规则。"
+      ],
+      "id": "fq-auto-46b09542ee3ed2d23d6da462b32bc62e",
+      "public_category": "featured",
+      "question": [
+        "Rule: replace every vowel in the quoted English token with the next vowel in the cycle a→e→i→o→u→a, and keep consonants unchanged. Apply it to \"cold\". Which option appears?",
+        "规则：把引号中的英文词元里每个元音按 a→e→i→o→u→a 的顺序换到下一个元音，辅音不变。把这个规则用在 \"cold\" 上。出现的是哪个选项？",
+        [
+          "celd|celd",
+          "cild|cild",
+          "culd|culd",
+          "coid|coid"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "Each fish is fully submerged in its own identical tank, so the scale must support the tank, water, and the fish's full weight. Since the tanks and water are the same, the heavier fish makes its scale read more. The equal volume detail only makes the buoyant force the same; it does not erase the extra 50 g of mass.",
+        "两条鱼都完全浸没在各自相同的水箱里，所以秤要承受水箱、水和鱼的全部重量。两套装置里水箱和水都相同，因此质量更大的鱼会让秤读数更大。体积相同只说明浮力相同，并不会抵消多出的 50 克质量。"
+      ],
+      "id": "fq-auto-4963bd6be608caafaef2e8c5335a84b7",
+      "public_category": "trivia",
+      "question": [
+        "Two fish are fully submerged in separate identical tanks on scales. Both fish have the same volume; Fish A has mass 200 g and Fish B has mass 250 g. Ignore overflow. Which scale reads more?",
+        "两条鱼分别完全浸没在相同的水箱里，水箱都放在秤上。两条鱼体积相同；鱼A质量 200 g，鱼B质量 250 g。忽略溢水。哪个秤读数更大？",
+        [
+          "They read the same|两者读数相同",
+          "Fish B's scale reads more|鱼B所在的秤读数更大",
+          "Fish A's scale reads more|鱼A所在的秤读数更大",
+          "Neither scale changes|两个秤都不会变化"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "Apply the stated rule to the quoted token MATE: first swap the first and last letters to get ETAM, then shift each letter forward by one. E becomes F, T becomes U, A becomes B, and M becomes N, so the result is FUBN. None of the other choices matches both steps in order.",
+        "按题目给出的规则处理带引号的 token MATE：先交换首尾字母，得到 ETAM，再把每个字母都向后移 1 位。E 变 F，T 变 U，A 变 B，M 变 N，所以结果是 FUBN。其他选项都没有同时满足这两步。"
+      ],
+      "id": "fq-auto-4b908981483c8eb8c27186ea3190b8bd",
+      "public_category": "featured",
+      "question": [
+        "For the quoted English token MATE, first swap the first and last letters, then shift each letter forward by 1 in the alphabet. What remains?",
+        "对英文引号词 MATE，先交换首字母和尾字母，再把每个字母在字母表中向后移 1 位。剩下什么？",
+        [
+          "FUBN|FUBN",
+          "FUNB|FUNB",
+          "FVPN|FVPN",
+          "GVCN|GVCN"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "Let the number be 10a+b. Reversing it gives 10b+a. The reverse is 18 larger, so 9(b-a)=18, hence b-a=2. The digits also sum to 10, so a+b=10. Solving gives a=4 and b=6, so the number is 46. The other choices fail at least one rule: 64 reverses smaller, 28 does not sum to 10, and 82 is not a valid reverse-gap match.",
+        "设这个两位数为10a+b。倒过来是10b+a。题目说倒数比原数大18，所以9(b-a)=18，得到b-a=2。又因为数字和是10，所以a+b=10。联立得a=4、b=6，原数是46。其他选项至少有一条不符：64倒过来更小，28数字和不对，82不满足倒差18。"
+      ],
+      "id": "fq-auto-4bb56e20e3f4b8fac6f6e9b73556c0ab",
+      "public_category": "ai",
+      "question": [
+        "A two-digit number uses digits whose sum is 10. Reversing the digits makes a number 18 larger. Which number fits?",
+        "一个两位数的数字和是10。把数字对调后，新数比原数大18。哪个数符合？",
+        [
+          "64|64",
+          "46|46",
+          "28|28",
+          "82|82"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "The only way to use 9, 5, 1, and 4 once and make a true subtraction with result 54 is 95 - 41 = 54. The other arrangements do not hit 54, so the moved card must make that pair of two-digit numbers.",
+        "唯一能把 9、5、1、4 各用一次并得到差 54 的写法是 95 - 41 = 54。其他摆法都不能得到 54，所以移动后的卡片必须组成这个两位数减两位数。"
+      ],
+      "id": "fq-auto-5035b1bb7058e4c5e9c5177f79c05052",
+      "public_category": "ai",
+      "question": [
+        "Move exactly one digit card among 9, 5, 1, 4 to make a true subtraction with result 54. The minus sign stays fixed. Which equation works?",
+        "把 9、5、1、4 这四张数字卡中恰好一张移到别的位置，拼成一个差为 54 的正确减法。减号位置固定。哪个算式成立？",
+        [
+          "95 - 41 = 54|95 - 41 = 54",
+          "91 - 45 = 46|91 - 45 = 46",
+          "59 - 14 = 45|59 - 14 = 45",
+          "51 - 49 = 2|51 - 49 = 2"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let the tens digit be a and the ones digit be b. The number is between 10 and 99, so a is 4-9. The clues give a+b=11 and 10a+b minus (10b+a) equals 27, so 9(a-b)=27 and a-b=3. Solving both equations gives a=7 and b=4, so the number is 74. The other choices fail either the sum or the difference rule.",
+        "设十位是 a，个位是 b。这个两位数在 10 到 99 之间，所以 a 只能是 4 到 9。条件给出 a+b=11，且原数减去倒过来的数等于 27，所以 9(a-b)=27，得到 a-b=3。联立可得 a=7，b=4，因此这个数是 74。其余选项要么不满足数字和，要么不满足差值条件。"
+      ],
+      "id": "fq-auto-53effb39cbf6696e87fa65339d61b055",
+      "public_category": "ai",
+      "question": [
+        "A two-digit number is between 40 and 80. Its digits add to 11, and the number is 27 more than its reversed digits. What is the number?",
+        "一个两位数在 40 到 80 之间。它的两个数字之和是 11，而且这个数比把数字倒过来后的数大 27。这个数是多少？",
+        [
+          "74|74",
+          "47|47",
+          "83|83",
+          "65|65"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let the two-digit code be 10a+b. Reversing the digits gives 10b+a, and the reverse is 27 larger, so 9(b-a)=27, hence b-a=3. The digits also sum to 11, so a+b=11. Solving gives a=4 and b=7, so the code is 47. The other choices miss either the difference or the sum.",
+        "设两位数为 10a+b。倒过来后是 10b+a，且新数大 27，所以 9(b-a)=27，得 b-a=3。又已知数字和为 11，因此 a+b=11。联立得 a=4，b=7，所以密码是 47。其余选项都不同时满足这两个条件。"
+      ],
+      "id": "fq-auto-5c3144668b1c51df2ba80a4c5f79d677",
+      "public_category": "ai",
+      "question": [
+        "A two-digit code has digit sum 11. Reversing its digits makes a number 27 larger. What is the code?",
+        "一个两位数密码的数字和是 11。把数字倒过来后，得到的新数比原数大 27。密码是多少？",
+        [
+          "47|47",
+          "38|38",
+          "59|59",
+          "26|26"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Apply the same rule to each quoted token: reverse the letters, then shift every letter forward by 1. For FNC, reversing gives CNF, and shifting gives DOG, so it is the match. The other tokens produce CPE, ENH, and COG, not DOG.",
+        "对每个带引号的词都用同一规则：先倒序，再把每个字母前移 1 位。FNC 倒序是 CNF，再前移得到 DOG，所以它符合。其他三个分别变成 CPE、ENH、COG，都不是 DOG。"
+      ],
+      "id": "fq-auto-5ed18e608b08c87bc91ffd0bf140fc6e",
+      "public_category": "featured",
+      "question": [
+        "In both editions, reverse the quoted English token, then shift each letter forward by 1 in the alphabet. Which option becomes 'DOG'?",
+        "在两个版本里，先把引号中的英文 token 倒过来，再把每个字母在字母表中前移 1 位。哪个选项会变成 'DOG'？",
+        [
+          "FNC|FNC",
+          "EOB|EOB",
+          "GMD|GMD",
+          "FNB|FNB"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Apply the rule to each option: first reverse the token, then shift each vowel forward one step in the A E I O U cycle, with consonants unchanged. BAG becomes GAB after reversing, and then GEB after shifting A to E. The other choices produce different results: BED gives DIB, BUG gives GAB, and BOG gives GUB, so only BAG matches the target.",
+        "对每个选项按同一规则操作：先倒序，再把元音按 A E I O U 循环前移一位，辅音不变。BAG 倒序后是 GAB，再把 A 变成 E 得到 GEB。其他选项结果不同：BED 变成 DIB，BUG 变成 GAB，BOG 变成 GUB，所以只有 BAG 符合目标。"
+      ],
+      "id": "fq-auto-63a13df323090892128334bc0c600e9c",
+      "public_category": "featured",
+      "question": [
+        "Rule: reverse the quoted token, then shift each vowel one step forward in the cycle A E I O U, with consonants unchanged. Which option becomes GEB?",
+        "规则：先把引号中的 token 倒序，再把每个元音按 A E I O U 的顺序前移一位，辅音不变。哪个选项会变成 GEB？",
+        [
+          "BAG|BAG",
+          "BED|BED",
+          "BUG|BUG",
+          "BOG|BOG"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "The rule acts on each symbol, then reverses the order. Start with ▲ ▶ ◀. After one clockwise turn, those become ▶ ▼ ▲. Reversing that row gives ▲ ▼ ▶. The wrong options ignore either the turning step or the reverse step.",
+        "规则是先让每个符号都按顺时针转一格，再把整排倒过来。起始是 ▲ ▶ ◀。先变成 ▶ ▼ ▲，再倒序得到 ▲ ▼ ▶。其余选项要么漏掉了旋转，要么漏掉了倒序。"
+      ],
+      "id": "fq-auto-678d2e09fcada175e005b27774ce2d0b",
+      "public_category": "visual",
+      "question": [
+        "Rule: each symbol turns 90 degrees clockwise, then the whole row is reversed. Starting row: ▲ ▶ ◀. What is the new row?",
+        "规则：每个符号先顺时针转 90 度，然后整排倒序。起始一排是 ▲ ▶ ◀。新的一排是什么？",
+        [
+          "▶ ▼ ▲|▶ ▼ ▲",
+          "▲ ▶ ◀|▲ ▶ ◀",
+          "▲ ▼ ▶|▲ ▼ ▶",
+          "◀ ▲ ▼|◀ ▲ ▼"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "The token is 'MUSIC'. Shift each letter forward by 1 to get N V T J D, then reverse that result to get D J T V N, or 'DJTVN'. Only the first option matches. The Chinese wording keeps the same quoted token and the same letter operations, so the answer is unchanged.",
+        "token 'MUSIC' 中每个字母都向后移 1 位，先得到 N V T J D，再把结果倒序，变成 D J T V N，也就是 'DJTVN'。只有第一个选项符合。中文题目保留了同一个引号 token 和相同的字母操作，所以答案不变。"
+      ],
+      "id": "fq-auto-7302060dce673fb829911c67262ecf82",
+      "public_category": "featured",
+      "question": [
+        "In the quoted English token 'MUSIC', shift every letter forward by 1 in the alphabet, then reverse the new string. Which option is the result?",
+        "在引号中的英文 token 'MUSIC' 里，把每个字母都在字母表中前移 1 位，再把新字符串倒序。哪个选项是结果？",
+        [
+          "DJTVN|DJTVN",
+          "DNVJT|DNVJT",
+          "JDTVN|JDTVN",
+          "VNTJD|VNTJD"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "Apply the rule to each symbol in ▲ ■ ●: ▲ becomes ●, ■ becomes ▲, and ● becomes ■, giving ● ▲ ■. Then reverse that row to get ■ ▲ ●. Only the first choice matches both the symbol changes and the reversal.",
+        "先按规则把 ▲ ■ ● 中每个符号替换：▲ 变 ●，■ 变 ▲，● 变 ■，得到 ● ▲ ■。再把这一行倒过来，就变成 ■ ▲ ●。只有第一个选项同时符合替换和倒序。"
+      ],
+      "id": "fq-auto-7ec4be20681ead7f93718ea644eb08c1",
+      "public_category": "visual",
+      "question": [
+        "Top row: ▲ ■ ●. Rule: change each symbol by the cycle ▲→●, ■→▲, ●→■, then reverse the whole row. What is the new row?",
+        "上排：▲ ■ ●。规则：按循环 ▲→●，■→▲，●→■ 依次替换每个符号，然后把整排倒过来。新的一排是什么？",
+        [
+          "■ ▲ ●|■ ▲ ●",
+          "▲ ● ■|▲ ● ■",
+          "● ■ ▲|● ■ ▲",
+          "■ ● ▲|■ ● ▲"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "Advance each letter in CAT by one step, so C becomes D, A becomes B, and T becomes U. Then reverse the result: DBU becomes UBD. The other choices keep the wrong order or wrong letters.",
+        "按规则把 CAT 的每个字母向后移一位，C 变 D，A 变 B，T 变 U。再把结果倒过来，DBU 变成 UBD。其余选项要么顺序错了，要么字母错了。"
+      ],
+      "id": "fq-auto-856ac35444b1ea326371d546368e9d48",
+      "public_category": "featured",
+      "question": [
+        "Rule: replace each letter with the next alphabet letter, then reverse the whole token. What does CAT become?",
+        "规则：把每个字母替换成英文字母表中的下一个字母，然后把整个词倒过来。CAT 会变成什么？",
+        [
+          "UBD|UBD",
+          "UCD|UCD",
+          "DBU|DBU",
+          "VBD|VBD"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "Apply the rule in two steps. First reverse the row: ◆ ▲ ● becomes ● ▲ ◆. Then advance each symbol in the cycle ◆→▲→●→◆, so ● becomes ◆, ▲ becomes ●, and ◆ becomes ▲. The result is ◆ ● ▲, which is option 1.",
+        "按规则分两步做。先把整行倒过来：◆ ▲ ● 变成 ● ▲ ◆。再按循环 ◆→▲→●→◆ 逐个替换，所以 ● 变成 ◆，▲ 变成 ●，◆ 变成 ▲。结果是 ◆ ● ▲，对应第 1 项。"
+      ],
+      "id": "fq-auto-8590776c3b5ee0dcdf7d1a597fd035f5",
+      "public_category": "visual",
+      "question": [
+        "Rule: reverse the row, then move each symbol one step forward in this cycle: ◆→▲→●→◆. Start: ◆ ▲ ●. Which row appears?",
+        "规则：先把整行倒过来，再按这个循环把每个符号前进一格：◆→▲→●→◆。起始行是 ◆ ▲ ●。出现的是哪一行？",
+        [
+          "◆ ● ▲|◆ ● ▲",
+          "▲ ◆ ●|▲ ◆ ●",
+          "● ◆ ▲|● ◆ ▲",
+          "◆ ▲ ●|◆ ▲ ●"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let the five film frames be a, b, c, b, a because the strip is reversible. The prompt says b is 1 more than a and c is 3 more than a. Using the total 25 gives 2a + 2(a+1) + (a+3) = 25, so 5a + 5 = 25 and a = 4. Then the center frame is c = 7. The other choices come from using the same symmetry but solving the total incorrectly.",
+        "设五帧胶片分别为 a, b, c, b, a，因为它可逆。题目给出 b 比 a 大 1，c 比 a 大 3。由总和 25 得 2a + 2(a+1) + (a+3) = 25，化简为 5a+5=25，所以 a=4，中心帧 c=7。其他选项是把对称结构想对了，但总和算错了。"
+      ],
+      "id": "fq-auto-8fb9df2b5609442a0b870bf42e027a97",
+      "public_category": "ai",
+      "question": [
+        "English: A reversible 5-frame film strip reads a, b, c, b, a. Here b = a + 1 and c = a + 3. If the five frame values sum to 25, what is the center frame?",
+        "中文：一条可逆的 5 帧胶片写作 a, b, c, b, a。已知 b = a + 1，c = a + 3，且五帧之和为 25。中心帧是多少？",
+        [
+          "7|7",
+          "6|6",
+          "8|8",
+          "9|9"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "Sound is assumed to travel in straight lines at 340 m/s. The first sensor is 170 m from the bell, so it detects the sound after 170/340 = 0.5 s. The second sensor is 510 m away, so it detects it after 510/340 = 1.5 s. The second sensor is therefore 1.0 s later than the first. The extra distance is exactly 340 m, which takes 1 second at this speed.",
+        "假设声音在空气中以 340 m/s 匀速直线传播。第一个传感器离铃 170 m，所以在 170/340=0.5 s 后接收到声音。第二个传感器离铃 510 m，所以在 510/340=1.5 s 后接收到声音。因此第二个比第一个晚 1.0 s。两者相差 340 m，按这个速度正好是 1 秒。"
+      ],
+      "id": "fq-auto-a2fb1fe7c18dffc0b0bac8e933353a2f",
+      "public_category": "trivia",
+      "question": [
+        "EN Assume sound travels in straight lines through still air at 340 m/s. A bell rings at t = 0. One microphone is 170 m away and another is 510 m away. How much later does the farther microphone detect the bell than the nearer one?",
+        "中文 假设声音在静止空气中以 340 m/s 沿直线传播。铃在 t=0 时响起。一个麦克风距离 170 m，另一个距离 510 m。较远的麦克风比较近的晚多久检测到铃声？",
+        [
+          "0.5 s|0.5 s",
+          "1.5 s|1.5 s",
+          "2.0 s|2.0 s",
+          "1.0 s|1.0 s"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "A vertical mirror flips left and right, so each arrow changes direction and the order reverses. The original sign reads ↗ ● ← from left to right, so its reflection must read → ● ↖. The other options keep the order wrong or fail to flip one of the arrows.",
+        "竖直镜子会左右翻转，所以每个箭头都要变向，而且左右顺序也要倒过来。原来的标志从左到右是 ↗ ● ←，因此镜中图像应是 → ● ↖。其他选项要么顺序不对，要么有箭头没有翻转。"
+      ],
+      "id": "fq-auto-a447979cb74b5259b9fdadab8cd027e9",
+      "public_category": "trivia",
+      "question": [
+        "A vertical mirror stands to the right of the sign ↗ ● ←. Assume a flat sign and no tilt. Which option is the mirror image?",
+        "一面竖直镜子放在标志 ↗ ● ← 的右侧。假设标志是平的且没有倾斜。哪一个选项是镜中图像？",
+        [
+          "→ ● ↖|→ ● ↖",
+          "↖ ● →|↖ ● →",
+          "← ● ↗|← ● ↗",
+          "↗ ● ←|↗ ● ←"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "Assume both fish are fully submerged in fresh water, no air bubbles are attached, and the displaced water mass equals the buoyant force. Fish A has mass 420 + 180 = 600 g, while fish B has mass 390 + 220 = 610 g. Their densities are 600/180 and 610/220, so A is denser. The other choices contradict the same data.",
+        "假设两条鱼都完全浸没在淡水中，没有附着气泡，且排开水的质量就等于浮力。鱼 A 的质量是 420+180=600 克，鱼 B 的质量是 390+220=610 克。它们的密度分别是 600/180 和 610/220，所以 A 更密。其余选项都与这些数据矛盾。"
+      ],
+      "id": "fq-auto-a7ecc39477248b536f5d8424e15da325",
+      "public_category": "trivia",
+      "question": [
+        "Assume fresh water has density 1 g/mL, both fish are fully submerged, and no air bubbles stick to them. Fish A displaces 180 mL and shows apparent weight 420 g. Fish B displaces 220 mL and shows apparent weight 390 g. Which fish is denser?",
+        "假设淡水密度为 1 g/mL，两条鱼都完全浸没，且没有气泡附着。鱼 A 排开 180 mL 水，视重为 420 g；鱼 B 排开 220 mL 水，视重为 390 g。哪条鱼更密？",
+        [
+          "Fish A|鱼 A",
+          "Fish B|鱼 B",
+          "They have equal density|它们密度相同",
+          "Not enough information|信息不足"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "Read the arrow rotation literally. Each arrow turns 90 degrees clockwise: ↑ becomes →, → becomes ↓, and ↓ becomes ←. So the result is → ↓ ← in the same left-to-right order. The other choices either rotate the arrows the wrong way or change the order.",
+        "直接按箭头旋转规则看：每个箭头都顺时针转 90 度，↑ 变 →，→ 变 ↓，↓ 变 ←。因此按从左到右的顺序得到 → ↓ ←。其他选项要么旋转方向错了，要么顺序错了。"
+      ],
+      "id": "fq-auto-a9944fe3edbdd00415f986085f3fe92a",
+      "public_category": "visual",
+      "question": [
+        "Start: ↑ → ↓. Rule: rotate every arrow 90 degrees clockwise. What is the result?",
+        "起始：↑ → ↓。规则：把每个箭头都顺时针旋转 90 度。结果是什么？",
+        [
+          "→ ↓ ←|→ ↓ ←",
+          "↓ → ←|↓ → ←",
+          "← ↓ →|← ↓ →",
+          "→ ← ↓|→ ← ↓"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "The top row follows a fixed cycle: ▲, ●, ◆, ■, then repeats. After ▲ ● ◆ ■ ▲ ●, the second row should match the same cycle at every position. Comparing the displayed rows, positions 1, 2, and 3 agree, but position 4 should be ■ and is shown as ◆. So the mismatch is at position 4, which is option 3.",
+        "上面一行遵循固定循环：▲、●、◆、■，然后重复。按这个规则，▲ ● ◆ ■ ▲ ● 的对应行每个位置都要一致。对照可见，第 1、2、3 位都对，但第 4 位按规则应是 ■，现在却写成了 ◆。所以错的是第 4 位，也就是选项 3。"
+      ],
+      "id": "fq-auto-ae15945f31641ed55ed62e008d61bf72",
+      "public_category": "visual",
+      "question": [
+        "Two printed rows should match the cycle ▲ ● ◆ ■ repeated. The first row is ▲ ● ◆ ■ ▲ ●. The second row is ▲ ● ◆ ◆ ▲ ●. Which position is wrong?",
+        "两行打印符号应当符合循环 ▲ ● ◆ ■ 的重复规律。第一行是 ▲ ● ◆ ■ ▲ ●。第二行是 ▲ ● ◆ ◆ ▲ ●。哪一个位置错了？",
+        [
+          "1|1",
+          "2|2",
+          "3|3",
+          "4|4"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "hard",
+      "explanation": [
+        "Reverse the start row ▲ ● ◆ ▲ to get ▲ ◆ ● ▲. Now advance each symbol one step in the cycle ▲→●→◆→▲. That changes the row to ● ▲ ◆ ●. The other options break the reverse-first rule or use the wrong symbol cycle.",
+        "先把起始行 ▲ ● ◆ ▲ 倒过来，得到 ▲ ◆ ● ▲。再按循环 ▲→●→◆→▲ 逐个前移一格，就变成 ● ▲ ◆ ●。其他选项要么没有先倒序，要么符号替换顺序错了。"
+      ],
+      "id": "fq-auto-af2cbb702548ee7d34421503b6bc54b7",
+      "public_category": "visual",
+      "question": [
+        "Start row: ▲ ● ◆ ▲. Rule: reverse the row, then replace each symbol with the next symbol in the cycle ▲→●→◆→▲. Which row results?",
+        "起始行：▲ ● ◆ ▲。规则：先把整行倒过来，再按循环 ▲→●→◆→▲ 把每个符号替换成下一个。结果是哪一行？",
+        [
+          "◆ ▲ ● ◆|◆ ▲ ● ◆",
+          "● ▲ ◆ ●|● ▲ ◆ ●",
+          "▲ ◆ ● ▲|▲ ◆ ● ▲",
+          "● ◆ ▲ ●|● ◆ ▲ ●"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "The rule is to shift each letter of the quoted token back by one alphabet step. Applying it to DBU gives C A T. The other options do not match that exact letter-by-letter shift, even though they look similar.",
+        "规则是把引号中的词元每个字母都向前一位回退一个字母。把 DBU 这样处理后得到 C A T。其他选项看起来接近，但都不符合这个逐字母的精确变换。"
+      ],
+      "id": "fq-auto-b44fd20e58d725661e478abded9d3caf",
+      "public_category": "featured",
+      "question": [
+        "Rule: shift each letter in the quoted token back by one alphabet step, with wraparound. Which option is the result of \"DBU\"?",
+        "规则：把引号中的词元每个字母都向前回退一个字母，到了开头就循环回去。\"DBU\" 的结果是哪一个选项？",
+        [
+          "CAT|CAT",
+          "DBT|DBT",
+          "CBS|CBS",
+          "DAS|DAS"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "The rule says to reverse the whole row first, then flip every arrow direction. Starting from ▲ → ● ← ■, reversing gives ■ ← ● → ▲, and flipping the arrows gives ■ → ● ← ▲. Only the second option matches both the order and the arrow directions.",
+        "规则要求先把整行倒过来，再把每个箭头反向。原行是 ▲ → ● ← ■，倒序后得到 ■ ← ● → ▲，再翻转箭头得到 ■ → ● ← ▲。只有第二项同时满足顺序和箭头方向。"
+      ],
+      "id": "fq-auto-b6fbb02fcc94c1b1dc0fc34167b750b4",
+      "public_category": "visual",
+      "question": [
+        "Rule: reverse the whole row, then flip every arrow. Start: ▲ → ● ← ■. Which row appears?",
+        "规则：先把整行倒过来，再把每个箭头都反向。起始行是 ▲ → ● ← ■。出现的是哪一行？",
+        [
+          "■ ← ● → ▲|■ ← ● → ▲",
+          "■ → ● ← ▲|■ → ● ← ▲",
+          "▲ ← ● → ■|▲ ← ● → ■",
+          "■ → ● → ▲|■ → ● → ▲"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "Let the tens digit be t and the ones digit be o. The clues say t + o = 12 and t = o + 2. Substituting gives o + 2 + o = 12, so 2o = 10 and o = 5. Then t = 7, so the number is 75. The other choices fail the digit sum or the digit difference.",
+        "设十位为 t，个位为 o。题意给出 t + o = 12 且 t = o + 2。代入得 o + 2 + o = 12，所以 2o = 10，o = 5，于是 t = 7，数字是 75。其他选项不是各位和不对，就是十位和个位差不对。"
+      ],
+      "id": "fq-auto-b79c2e481971adf3fb782c63473fbb3e",
+      "public_category": "ai",
+      "question": [
+        "A two-digit number has digit sum 12. Its tens digit is 2 more than its ones digit. Which number fits?",
+        "一个两位数的各位数字之和是 12。十位数字比个位数字大 2。哪个数符合？",
+        [
+          "63|63",
+          "75|75",
+          "84|84",
+          "93|93"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "The rule changes only consonants: each consonant moves forward by one letter, while vowels stay the same. For \"gate\", g becomes h, a stays a, t becomes u, and e stays e, so the only matching option is \"haue\". The other choices break the rule on at least one letter.",
+        "规则只改辅音：每个辅音往后移一位，元音不变。对“gate”来说，g 变成 h，a 不变，t 变成 u，e 不变，所以只有“haue”符合。其他选项至少有一个字母不合规则。"
+      ],
+      "id": "fq-auto-b9931608e04ab8f862e7cfe4953854a5",
+      "public_category": "featured",
+      "question": [
+        "Rule: in the token \"gate\", move every consonant forward by one alphabet letter and leave every vowel unchanged. What result do you get?",
+        "规则：对 token “gate”，每个辅音都在字母表中后移一位，元音保持不变。结果是什么？",
+        [
+          "gute|gute",
+          "haue|haue",
+          "hatu|hatu",
+          "hate|hate"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "The only two-digit subtraction from these cards that lands on 18 is 91 - 73 = 18. So the tens digit of the left number is 9, and the other choices do not fit the fixed cards and target.",
+        "用这些数字卡能得到18的唯一两位数减法是 91 - 73 = 18，所以左边两位数的十位是9，其余选项都不符合固定数字和目标。"
+      ],
+      "id": "fq-auto-be7360f820d1c6b1f761071ebfbbf5f6",
+      "public_category": "ai",
+      "question": [
+        "Four digit cards 1, 3, 7, 9 and a fixed minus sign must form A - B = 18 using each card once. Which digit is the tens digit of A?",
+        "四张数字卡 1、3、7、9 和一个固定的减号必须各用一次，组成 A - B = 18。A 的十位是哪一个数字？",
+        [
+          "7|7",
+          "9|9",
+          "1|1",
+          "3|3"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "Bluey cannot be beside the bubbler, so Bluey must be by the heater. That leaves Goldie by the bubbler. The surface-trip clue matches this: the fish in the oxygen-rich spot makes fewer trips.",
+        "Bluey不能在曝气器旁，所以Bluey一定在加热器旁。这样Goldie就只能在曝气器旁。上浮次数更少对应氧气更丰富的位置，因此答案唯一。"
+      ],
+      "id": "fq-auto-c21704a57b3dffb7b660433ac5c4ea45",
+      "public_category": "trivia",
+      "question": [
+        "Two fish share a tank. The bubbler side has more oxygen, and the heater side is warmer. The fish with fewer surface trips is in the oxygen-rich place. Goldie makes fewer trips than Bluey, and Bluey is not by the bubbler. Which fish is by the bubbler?",
+        "两条鱼共用一个鱼缸。曝气器一侧氧气更多，加热器一侧更暖。上浮次数更少的鱼在氧气更丰富的一侧。Goldie 上浮次数比 Bluey 少，而且 Bluey 不在曝气器旁。谁在曝气器旁？",
+        [
+          "Goldie|Goldie",
+          "Bluey|Bluey",
+          "Neither fish|两条都不是",
+          "Both fish|两条都是"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "Start with 100 mL of 10% salt solution, so there are 10 g of salt. After removing 20 mL, you remove 2 g of salt, leaving 8 g in 80 mL. Refilling to 100 mL makes the concentration 8%. Repeating the same step removes 20% of 8 g, which is 1.6 g, leaving 6.4 g in 100 mL, so the final concentration is 6.4%.",
+        "起始为 100 mL、10% 的盐水，所以有 10 g 盐。第一次倒出 20 mL，会带走 2 g 盐，剩 8 g 在 80 mL 中；再补到 100 mL 后，浓度变成 8%。第二次再倒出 20 mL，会带走 8 g 的 20%，也就是 1.6 g，最后剩 6.4 g 在 100 mL 中，所以最终浓度是 6.4%。"
+      ],
+      "id": "fq-auto-d44feb43af1a4a26099d8da2aef0b8ad",
+      "public_category": "trivia",
+      "question": [
+        "Assume volumes add exactly and the salt is evenly mixed each time. A beaker has 100 mL of 10% salt solution. Remove 20 mL, replace it with pure water, mix, then repeat once. What is the final salt concentration?",
+        "假设体积可以直接相加，而且每次都充分混匀。一个烧杯里有 100 mL 的 10% 盐水。先倒出 20 mL，补入等量清水，再重复一次。最终盐浓度是多少？",
+        [
+          "4%|4%",
+          "8%|8%",
+          "6.4%|6.4%",
+          "7.2%|7.2%"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "Density decides floating here because the water is fresh, the temperature stays fixed, and there are no currents or extra forces. Each block has volume 100 cm3. A has density 90/100 = 0.9 g/cm3, which is less than water, so it floats. B has density 120/100 = 1.2 g/cm3, which is greater than water, so it sinks. That makes the first option the only true statement.",
+        "这里只看密度，因为是淡水、温度不变、没有水流或其他外力。两块体积都是 100 cm3。A 的密度是 90/100=0.9 g/cm3，小于水，所以会上浮；B 的密度是 120/100=1.2 g/cm3，大于水，所以会下沉。因此只有第一个选项正确。"
+      ],
+      "id": "fq-auto-d93b3cb33370149790361094c412e97a",
+      "public_category": "trivia",
+      "question": [
+        "Two identical sealed blocks are placed in fresh water. No currents act, the temperature stays constant, and only density matters. Block A has mass 90 g and volume 100 cm3. Block B has mass 120 g and volume 100 cm3. What must be true?",
+        "两个相同的密封块放入淡水中。没有水流，温度保持不变，并且只考虑密度。A 块质量 90 g、体积 100 cm3；B 块质量 120 g、体积 100 cm3。下列哪项一定正确？",
+        [
+          "A floats and B sinks.|A 会浮起，B 会下沉。",
+          "A sinks and B floats.|A 会下沉，B 会浮起。",
+          "Both float.|两者都浮起。",
+          "Both sink.|两者都下沉。"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "The bell rings 10 minutes after arming. When it rings, the tablet is 6 minutes fast, so 9:18 on the tablet means the actual time is 9:12. That matches the wall clock showing 9:07 because it is 5 minutes slow. Subtract 10 minutes from 9:12 and the vault was armed at 9:02. The other choices are off by at least 6 minutes.",
+        "钟声在上弦后 10 分钟响起。响铃时平板快 6 分钟，所以平板显示 9:18 对应的真实时间是 9:12。墙钟慢 5 分钟，因此显示 9:07 也同样对应 9:12。再往前推 10 分钟，保险库是在 9:02 上弦的。其余选项都至少差 6 分钟。"
+      ],
+      "id": "fq-auto-e8c7212d4a72d3af247654b7fbbf24e3",
+      "public_category": "ai",
+      "question": [
+        "EN The vault bell rings exactly 10 minutes after arming. When it rings, the tablet shows 9:18 and the wall clock shows 9:07. The tablet is 6 minutes fast and the wall clock is 5 minutes slow. What time was the vault armed?",
+        "中文 保险库的铃声在上弦后正好 10 分钟响起。响铃时，平板显示 9:18，墙钟显示 9:07。平板快 6 分钟，墙钟慢 5 分钟。保险库是在几点上弦的？",
+        [
+          "8:52|8:52",
+          "9:02|9:02",
+          "9:08|9:08",
+          "9:12|9:12"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "The rule is explicit: reverse the token, then shift every letter back by one. Starting from \"brisk\", reversing gives \"ksirb\". Shifting each letter back one yields \"jrhqa\". Only the third option matches that exact transformed token, so it is the unique answer.",
+        "规则很明确：先把 token 反过来，再把每个字母往前移一位。由“brisk”反转得“ksirb”，再整体前移一位得到“jrhqa”。只有第 3 项与这个结果完全一致，所以它是唯一答案。"
+      ],
+      "id": "fq-auto-ed3a8466001c2894c063fdd5e6ff44c9",
+      "public_category": "featured",
+      "question": [
+        "Rule: reverse the token \"brisk\", then move every letter back by one alphabet step. What result do you get?",
+        "规则：把 token “brisk”倒过来，再把每个字母往前移一位。结果是什么？",
+        [
+          "kshqa|kshqa",
+          "jshqa|jshqa",
+          "jrhqa|jrhqa",
+          "krhqa|krhqa"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "For an ideal gas in a flexible sealed balloon at the same external pressure, volume is proportional to absolute temperature. Start at 27 C, which is 300 K, then cool to 0 C, which is 273 K. So V becomes 600 × 273 / 300 = 546 mL. The other options ignore the Kelvin ratio or use the wrong direction of change.",
+        "对柔性密封气球，外界压力不变时，气体体积与绝对温度成正比。27 C 是 300 K，0 C 是 273 K，所以新体积为 600 × 273 / 300 = 546 mL。其他选项要么没用开尔文温标，要么把冷却后的变化方向弄反。"
+      ],
+      "id": "fq-auto-ed81cf0a66422a93b63e80155235d5c9",
+      "public_category": "trivia",
+      "question": [
+        "A flexible sealed balloon contains 600 mL of air at 27 C. It is moved to 0 C. Assume no leak and pressure stays equal to room pressure. What is the new volume?",
+        "一个柔性密封气球里有 600 mL 空气，初温 27 C。把它移到 0 C。假设不漏气，而且压力始终等于室压。新的体积是多少？",
+        [
+          "546 mL|546 mL",
+          "540 mL|540 mL",
+          "600 mL|600 mL",
+          "660 mL|660 mL"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "The mug starts with 24 mL coffee and 16 mL milk, so coffee is 24/40 of the mix. Removing 10 mL removes 6 mL of coffee and 4 mL of milk. That leaves 18 mL coffee. Refilling with milk does not change the coffee amount, so the final coffee volume is 18 mL. The other choices ignore proportional removal.",
+        "杯中一开始有24毫升咖啡和16毫升牛奶，所以咖啡占混合液的24/40。倒出10毫升时，按比例带走6毫升咖啡和4毫升牛奶，剩下18毫升咖啡。再补回牛奶不会改变咖啡量，所以最后仍是18毫升。其他选项忽略了按比例带走这一点。"
+      ],
+      "id": "fq-auto-ee0375e47864dac74ded638a0b4c714d",
+      "public_category": "ai",
+      "question": [
+        "A mug has 24 mL coffee and 16 mL milk. After stirring, 10 mL of the mix is poured out and replaced with 10 mL milk. How much coffee remains?",
+        "杯中有24毫升咖啡和16毫升牛奶。搅匀后倒出10毫升混合液，再补回10毫升牛奶。还剩多少咖啡？",
+        [
+          "16 mL|16毫升",
+          "18 mL|18毫升",
+          "20 mL|20毫升",
+          "24 mL|24毫升"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "Reflecting across a vertical line reverses left and right order, and each arrow flips direction. So the row → ◀ ● becomes ● ▶ ← when read left to right after reflection. Among the choices, only the second option matches both the reversed order and the flipped arrow directions.",
+        "沿竖直线镜像时，左右顺序要倒过来，每个箭头方向也要翻转。所以 → ◀ ● 会变成 ● ▶ ←。四个选项里只有第二个同时满足顺序反转和箭头翻向。"
+      ],
+      "id": "fq-auto-f48bda51d3ee371dc961db73d35069f0",
+      "public_category": "visual",
+      "question": [
+        "Mirror this sign across a vertical line: → ◀ ●. Read the reflected sign left to right. Which option is correct?",
+        "把这个符号按竖直线镜像：→ ◀ ●。把镜像后的结果按从左到右读，哪个选项正确？",
+        [
+          "← ◀ ●|← ◀ ●",
+          "● ▶ ←|● ▶ ←",
+          "● ◀ →|● ◀ →",
+          "→ ◀ ●|→ ◀ ●"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "The rule keeps letters 2, 3, and 5 from 'TRACE', which are A, A? Wait, carefully: T is 1, R is 2, A is 3, C is 4, E is 5. So the kept letters are R, A, E. Reading them backward gives E, A, R, so the result is 'EAR'. The other options do not match that exact keep-then-reverse rule.",
+        "规则要求保留 'TRACE' 的第 2、3、5 位字母，也就是 R、A、E，再把它们倒过来读，得到 EAR。其他选项都不符合“保留后再倒序”的唯一结果。"
+      ],
+      "id": "fq-auto-fcda50ba270b6b73220ddeca7792a292",
+      "public_category": "featured",
+      "question": [
+        "In the quoted English token 'TRACE', keep only the letters in prime-numbered positions 2, 3, and 5, then reverse those kept letters. Which option is the result?",
+        "在引号中的英文 token 'TRACE' 里，只保留位于质数位置 2、3、5 的字母，再把保留的字母倒序。哪个选项是结果？",
+        [
+          "ARE|保留后读作 ARE",
+          "ERA|保留后读作 ERA",
+          "EAR|保留后读作 EAR",
+          "AIR|保留后读作 AIR"
+        ],
+        2
+      ]
+    }
+  ],
+  "schema_version": 3
+}

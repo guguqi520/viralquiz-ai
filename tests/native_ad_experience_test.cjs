@@ -452,3 +452,81 @@ test('recheck the daily limit between starting consent or a rights refresh and t
   await h.flush();assert.equal(h.calls.load.length,0,path);
  }
 });
+
+const coldLibrary={page:'content',ready:{consentReady:false,interstitialReady:false}};
+async function libraryLobby(h){
+ await h.flush();
+ for(let i=1;i<=4;i++) {
+  h.state.safeBreak=false;
+  await h.advance(FIVE_MINUTES/4);
+  await h.complete('library-'+i,{surface:'free_library'});
+  if(i<4){h.state.safeBreak=true;await h.between();}
+ }
+ assert.equal(h.calls.consent.length,0,'no prompt during a game or on its result screen');
+ assert.equal(h.calls.show.length,0);
+ h.state.safeBreak=true;
+}
+
+test('a cold free-library return silently prepares only a future break, even after the old rights lease expires',async()=>{
+ const h=harness({...coldLibrary,consent:async()=>({state:'ready',consentReady:true})});
+ await libraryLobby(h);const reads=h.calls.fetch.length;await h.between();
+ assert.equal(h.calls.consent.length,1);
+ assert.equal(h.calls.consent[0].allowForm,false);
+ assert.equal(h.calls.fetch.length,reads+1);
+ assert.equal(h.calls.load.length,1);
+ assert.equal(h.calls.show.length,0);
+ assert.equal(h.calls.offers.length,0);
+ assert.equal(h.local.getItem(COUNTS),null);
+ h.ready.consentReady=true;h.ready.interstitialReady=true;
+ await h.between();assert.equal(h.calls.show.length,0,'duplicate event cannot present fresh inventory');
+ h.state.safeBreak=false;await h.complete('another',{surface:'free_library'});
+ assert.equal(h.calls.show.length,0);
+ h.state.safeBreak=true;await h.between();assert.equal(h.calls.show.length,1);
+ const home=harness({catalog:async()=>null});await home.flush();
+ assert.equal(home.calls.consent[0].allowForm,true,'interactive consent remains on home');
+});
+
+test('library consent refresh skips first launch, disabled, member, unknown, capped and interrupted returns',async()=>{
+ for(const reason of ['first','disabled','member','unknown','paid','error','mismatch','offline','cap','sharing','award','start','billing','hidden','switch','not_safe','perfect','premium','abandoned']){
+  const h=harness(coldLibrary);await libraryLobby(h);
+  if(reason==='first')h.ready.firstSession=true;
+  if(reason==='disabled')h.ready.configured=false;
+  if(reason==='member')h.state.entitlement=now=>owned(now,'active_membership',true);
+  if(reason==='unknown')h.state.entitlement={ok:false};
+  if(reason==='paid')h.state.entitlement=now=>owned(now,'permanent_purchase');
+  if(reason==='error')h.root.fetch=async()=>{throw Error('network');};
+  if(reason==='mismatch'){h.ready.mode='production';h.state.entitlement=now=>({...freshFree(now),environment:'test'});}
+  if(reason==='offline')h.root.navigator.onLine=false;
+  if(reason==='cap')h.local.setItem(COUNTS,JSON.stringify({day:h.root.VQAdPolicy.day(),count:3}));
+  if(reason==='sharing')h.emit('vq:share-open');
+  if(reason==='award')h.emit('vq:achievement');
+  if(reason==='start')h.emit('vq:game-state',{type:'start',id:'other'});
+  if(reason==='billing')h.emit('vq:native-billing-activity',{busy:true});
+  if(reason==='hidden')h.doc.visibilityState='hidden';
+  if(reason==='switch')h.changeOwner();
+  if(reason==='not_safe')h.state.safeBreak=false;
+  if(reason==='perfect')await h.complete('perfect',{surface:'free_library',perfect:true});
+  if(reason==='premium')await h.complete('premium',{surface:'premium_library'});
+  if(reason==='abandoned')await h.complete('abandoned',{surface:'free_library',completed:false});
+  await h.between();
+  assert.deepEqual([h.calls.consent.length,h.calls.load.length,h.calls.show.length],[0,0,0],reason);
+ }
+});
+
+test('library preload cancels if consent is required, refused, interrupted, or the eligible context changes',async()=>{
+ for(const reason of ['required','refused','start','click','share','hidden','switch','payment','cap','expiry','unsafe']){
+  const pending=deferred(),h=harness({...coldLibrary,consent:()=>pending.promise});
+  await libraryLobby(h);await h.between();assert.equal(h.calls.consent.length,1,reason);
+  if(reason==='start')h.emit('vq:game-state',{type:'start',id:'next'});
+  if(reason==='click')h.doc.dispatchEvent({type:'click',target:{closest:selector=>selector.includes('button')?{}:null}});
+  if(reason==='share')h.emit('vq:share-open');
+  if(reason==='hidden')h.emit('pagehide');
+  if(reason==='switch')h.changeOwner();
+  if(reason==='payment')h.emit('vq:native-billing-activity',{busy:true});
+  if(reason==='cap')h.local.setItem(COUNTS,JSON.stringify({day:h.root.VQAdPolicy.day(),count:3}));
+  if(reason==='expiry')await h.advance(120001);
+  if(reason==='unsafe')h.state.safeBreak=false;
+  pending.resolve(['required','refused'].includes(reason)?{state:'skipped',consentReady:false}:{state:'ready',consentReady:true});
+  await h.flush();assert.equal(h.calls.load.length,0,reason);assert.equal(h.calls.show.length,0,reason);
+ }
+});

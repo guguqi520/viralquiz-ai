@@ -154,6 +154,30 @@ class TestAdsLaunchTests(unittest.TestCase):
                     launch.finish_artifact(root, diagnostic, apk_hash, phases)
                 self.assertFalse(json.loads((root / launch.RECEIPT).read_text())["device_install_verified"])
 
+    def test_device_must_match_selected_emulator_image_and_api(self):
+        for api in ("35", "37"):
+            details = ["emulator-5554", "1", "0", api, "x86_64"]
+            with patch.object(launch, "adb_text", side_effect=details):
+                self.assertEqual(launch.check_device(api), api)
+            for index, value in [(0, "physical"), (1, "0"), (3, "35" if api == "37" else "37"), (4, "arm64-v8a")]:
+                changed = details.copy()
+                changed[index] = value
+                with patch.object(launch, "adb_text", side_effect=changed), self.assertRaises(ValueError):
+                    launch.check_device(api)
+        with patch.object(launch, "adb_text") as adb, self.assertRaises(ValueError):
+            launch.check_device("36")
+        adb.assert_not_called()
+
+    def test_alternate_emulator_receipt_is_not_api37_or_a_display_pass(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root, diagnostic = Path(directory) / "artifact", Path(directory) / "diagnostics"
+            before = fixture(root)
+            result = launch.finish_artifact(root, diagnostic, before["apk"]["sha256"], evidence(diagnostic), "35")
+            self.assertEqual(result["device"], "disposable_api35_google_apis_x86_64_emulator")
+            self.assertFalse(result["ad_display_exercised"])
+            self.assertFalse(json.loads((root / launch.RECEIPT).read_text())["ads_display_acceptance_complete"])
+            launch.check_checksums(root)
+
     def test_success_changes_only_install_startup_gates_and_rehashes_evidence(self):
         with tempfile.TemporaryDirectory() as directory:
             root, diagnostic = Path(directory) / "artifact", Path(directory) / "diagnostics"

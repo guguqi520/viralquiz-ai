@@ -99,6 +99,30 @@ test('native, preview, non-home, social and privacy signals never initialize ads
   const f=fixture();mutate(f);await f.bootstrap();assert.equal(f.network.length,0);assert.equal(f.doc.querySelector('script'),null);
  }
 });
+test('only bare home, known locales and public home anchors may start advertising',async()=>{
+ for(const [search,hash] of [['',''],['?lang=zh-CN','#games'],['?lang=pt-BR','#app'],['','#think-games']]){
+  const f=fixture();Object.assign(f.root.location,{search,hash});await f.allow();
+  assert.equal(f.root.adsbygoogle.length,1);
+ }
+ for(const [search,hash] of [['?code=stub',''],['?lang=en&%63ode=stub',''],['?lang=en&lang=en',''],
+  ['?lang=unknown',''],['?email=test%40example.invalid',''],['','#access_token=stub'],
+  ['?lang=en','#games?refresh_token=stub'],['','#%61ccess_token%3Dstub'],['?next=/private','']]){
+  const f=fixture();Object.assign(f.root.location,{search,hash});
+  assert.equal(await f.bootstrap(),null);assert.equal(f.root.ensureCalls,0);assert.equal(f.network.length,0);
+  assert.equal(f.meta.getAttribute('content'),'no-referrer');assert.equal(f.root.adsbygoogle,undefined);
+ }
+});
+test('a private URL arriving during either entitlement check cancels the pending action',async()=>{
+ for(const first of [true,false]){
+  const f=fixture(),wait=deferred();
+  if(first){f.root.responses.push(wait.promise);await f.bootstrap();}
+  else{f.root.responses.push(free(),wait.promise);await f.allow();}
+  f.root.location.hash='#access_token=stub';wait.resolve(free());await settle();
+  assert.equal(f.api.getState().requested,false);assert.equal(f.host.querySelector('ins.adsbygoogle'),null);
+  if(first)assert.equal(f.doc.querySelector('script'),null);
+  else assert.equal(f.root.adsbygoogle.pauseAdRequests,1);
+ }
+});
 test('anonymous, failed account verification and authoritative member states do not load Google',async()=>{
  const anonymous=fixture();anonymous.setIdentity(null);await anonymous.bootstrap();assert.equal(anonymous.network.length,0);
  const denied=fixture();denied.root.VQPlayer.ensure=async()=>false;await denied.bootstrap();assert.equal(denied.network.length,0);
@@ -139,6 +163,32 @@ test('account change or consent withdrawal during final authority response cance
   assert.equal(f.root.adsbygoogle.length,0);assert.equal(f.root.adsbygoogle.pauseAdRequests,1);assert.equal(f.host.querySelector('ins.adsbygoogle'),null);
  }
 });
+test('duplicate approvals during the final account check preserve one request and two reads',async()=>{
+ const f=fixture(),wait=deferred();f.root.tcData=consent();f.root.responses.push(free(),wait.promise);await f.allow();
+ const repeat=()=>{
+  f.root.tcfCallback(structuredClone(f.root.tcData),true);
+  f.root.gppCallback({eventName:'signalStatus',pingData:gpp()},true);
+  f.fireFC('INITIAL_US_STATES_OPT_OUT_DATA_READY');
+ };
+ repeat();repeat();await settle();assert.equal(f.root.adsbygoogle.length,0);
+ wait.resolve(free());await settle();repeat();await settle();
+ assert.equal(f.network.length,2);assert.equal(f.root.adsbygoogle.length,1);
+ assert.equal(f.api.getState().stopped,false);assert.ok(f.host.querySelector('ins.adsbygoogle'));
+});
+test('changed approval, withdrawal and renewed consent still invalidate an in-flight check',async()=>{
+ for(const change of [
+  f=>{f.root.tcData.tcString='changed';f.root.tcfCallback(f.root.tcData,true);},
+  f=>f.root.gppCallback({eventName:'signalStatus',pingData:{...gpp(),applicableSections:[2]}},true),
+  f=>{f.root.tcfCallback({gdprApplies:true,eventStatus:'cmpuishown'},true);f.root.tcfCallback(f.root.tcData,true);},
+  f=>{f.root.usStatus=3;f.fireFC('INITIAL_US_STATES_OPT_OUT_DATA_READY');f.root.usStatus=1;f.fireFC('INITIAL_US_STATES_OPT_OUT_DATA_READY');},
+  f=>f.root.gppCallback({eventName:'signalStatus',pingData:{...gpp(),signalStatus:'not ready'}},true)
+ ]){
+  const f=fixture(),wait=deferred();f.root.tcData=consent();f.root.responses.push(free(),wait.promise);await f.allow();
+  change(f);wait.resolve(free());await settle();
+  assert.equal(f.root.adsbygoogle.length,0);assert.equal(f.root.adsbygoogle.pauseAdRequests,1);
+  assert.equal(f.host.querySelector('ins.adsbygoogle'),null);assert.equal(f.api.getState().stopped,true);
+ }
+});
 test('TCF requires real consent, disclosed Google and publisher legal-basis restrictions',()=>{
  assert.equal(tcfAllows({gdprApplies:false},true),true);assert.equal(tcfAllows({gdprApplies:false},false),false);assert.equal(tcfAllows(consent(),true),true);
  for(const mutate of [c=>{c.gdprApplies=undefined;},c=>{c.eventStatus='cmpuishown';},c=>{c.cmpStatus='stub';},c=>{c.tcString='';},
@@ -162,6 +212,9 @@ test('missing/unknown/rejected consent and applicable US states always stay paus
 });
 test('post-request TCF/GPP changes remove the slot and cannot restart this document',async()=>{
  for(const mutate of [f=>f.root.tcfCallback({gdprApplies:true,eventStatus:'cmpuishown'},true),
+  f=>f.root.tcfCallback(consent(),true),
+  f=>{const data=consent();data.circular=data;f.root.tcfCallback(data,true);},
+  f=>f.root.gppCallback({eventName:'signalStatus',pingData:{...gpp(),applicableSections:[2]}},true),
   f=>f.root.gppCallback({eventName:'sectionChange',data:'usnat',pingData:gpp()},true),
   f=>f.root.gppCallback({eventName:'signalStatus',pingData:{...gpp(),signalStatus:'not ready'}},true)]){
   const f=fixture();await f.allow();mutate(f);await settle();assert.equal(f.root.adsbygoogle.pauseAdRequests,1);assert.equal(f.host.querySelector('ins.adsbygoogle'),null);

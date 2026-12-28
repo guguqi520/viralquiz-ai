@@ -302,7 +302,18 @@ def launch_phase(name, diagnostics):
             "home_accessibility": home_tree, "home_pixels": home_pixels}
 
 
-def finish_artifact(root, diagnostics, installed_hash, phases):
+def check_device(expected_api):
+    require(expected_api in ("35", "37"), "Unsupported emulator API")
+    require(adb_text("get-serialno").startswith("emulator-"), "A dedicated emulator is required")
+    qemu = [adb_text("shell", "getprop", prop) for prop in ("ro.kernel.qemu", "ro.boot.qemu")]
+    actual_api = adb_text("shell", "getprop", "ro.build.version.sdk")
+    require("1" in qemu and actual_api == expected_api
+            and adb_text("shell", "getprop", "ro.product.cpu.abi") == "x86_64", "Unexpected emulator image")
+    return actual_api
+
+
+def finish_artifact(root, diagnostics, installed_hash, phases, api="37"):
+    require(api in ("35", "37"), "Unsupported emulator API")
     receipt = read_artifact(root)
     require(installed_hash == receipt["apk"]["sha256"], "Installed APK hash differs from verified artifact")
     require(len(phases) == 2 and [item.get("phase") for item in phases] == ["first-cold-start", "second-cold-start"],
@@ -327,7 +338,7 @@ def finish_artifact(root, diagnostics, installed_hash, phases):
     require({path.name for path in diagnostics.iterdir()} == required_evidence, "Incomplete startup evidence")
     startup = {"source_commit": receipt["source_commit"], "workflow_run_id": receipt["workflow_run_id"],
                "workflow_run_attempt": receipt["workflow_run_attempt"], "application_id": APP_ID,
-               "installed_apk_sha256": installed_hash, "device": "disposable_api37_google_apis_x86_64_emulator",
+               "installed_apk_sha256": installed_hash, "device": f"disposable_api{api}_google_apis_x86_64_emulator",
                "device_install_verified": True, "cold_start_verified": True, "home_visible_verified": True, "phases": phases,
                "credentials_used": False, "ad_display_exercised": False, "purchase_exercised": False,
                "dom_or_membership_acceptance": False}
@@ -349,6 +360,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--artifact", type=Path, required=True)
     parser.add_argument("--diagnostics", type=Path, required=True)
+    parser.add_argument("--expected-api", choices=("35", "37"), default="37")
     args = parser.parse_args()
     root, diagnostics = args.artifact.resolve(), args.diagnostics.resolve()
     require(root != diagnostics and root not in diagnostics.parents and diagnostics not in root.parents,
@@ -357,10 +369,7 @@ def main():
     emulator_verified = False
     try:
         receipt = read_artifact(root)
-        require(adb_text("get-serialno").startswith("emulator-"), "A dedicated emulator is required")
-        qemu = [adb_text("shell", "getprop", prop) for prop in ("ro.kernel.qemu", "ro.boot.qemu")]
-        require("1" in qemu and adb_text("shell", "getprop", "ro.build.version.sdk") == "37"
-                and adb_text("shell", "getprop", "ro.product.cpu.abi") == "x86_64", "Unexpected emulator image")
+        device_api = check_device(args.expected_api)
         emulator_verified = True
         require(not adb_text("shell", "pm", "list", "packages", APP_ID), "Use a fresh emulator; never replace an installed app")
         installed = adb_text("install", root / APK_NAME, timeout=90)
@@ -375,7 +384,7 @@ def main():
         require(installed_hash == receipt["apk"]["sha256"], "Installed base APK is not the verified APK")
         adb("logcat", "-b", "main", "-b", "system", "-b", "crash", "-b", "events", "-c")
         phases = [launch_phase(name, diagnostics) for name in ("first-cold-start", "second-cold-start")]
-        result = finish_artifact(root, diagnostics, installed_hash, phases)
+        result = finish_artifact(root, diagnostics, installed_hash, phases, device_api)
         print(json.dumps(result, indent=2))
     except (ValueError, OSError, subprocess.SubprocessError) as error:
         if emulator_verified:
