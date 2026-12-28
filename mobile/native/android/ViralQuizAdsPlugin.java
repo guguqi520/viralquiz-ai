@@ -128,7 +128,8 @@ public final class ViralQuizAdsPlugin extends Plugin {
 
     @PluginMethod public void requestConsent(PluginCall call) {
         getBridge().executeOnMainThread(() -> {
-            if (eligible(call) && ensureDriver(call)) driver.requestConsent(call::resolve);
+            if (eligible(call) && ensureDriver(call))
+                driver.requestConsent(Boolean.TRUE.equals(call.getBoolean("allowForm")), call::resolve);
         });
     }
 

@@ -19,7 +19,7 @@ class NativeAdsDriverHarness {
             Handler.reset(); UserMessagingPlatform.reset(); MobileAds.reset(); InterstitialAd.reset(); PreferenceManager.reset();
             driver = new ViralQuizGmaAdsDriver(activity, () -> allowed[0]);
         }
-        void request() { driver.requestConsent(replies::add); }
+        void request() { driver.requestConsent(true, replies::add); }
         void ready() {
             request(); UserMessagingPlatform.info.succeed(0, ConsentInformation.ConsentStatus.NOT_REQUIRED);
             MobileAds.complete(0); isState(replies, 0, "ready"); replies.clear();
@@ -224,6 +224,18 @@ class NativeAdsDriverHarness {
         check("privacy_unavailable".equals(s.replies.get(0).get("reason")) && MobileAds.initializations.isEmpty(),
             "a completed update with unknown privacy requirements cannot claim not-required");
     }
+    static void silentLibraryRefresh() {
+        Session s = new Session();
+        s.driver.requestConsent(false, s.replies::add);
+        UserMessagingPlatform.info.succeed(0, ConsentInformation.ConsentStatus.REQUIRED);
+        check("consent_required".equals(s.replies.get(0).get("reason"))
+                && UserMessagingPlatform.formLoads.isEmpty() && MobileAds.initializations.isEmpty(),
+            "a library refresh cannot start a form or initialize while a choice is required");
+        s.driver.requestConsent(false, s.replies::add);
+        UserMessagingPlatform.info.succeed(1, ConsentInformation.ConsentStatus.NOT_REQUIRED);
+        MobileAds.complete(0); isState(s.replies, 1, "ready");
+        check(s.cache().shows == 0, "a silent refresh can warm only");
+    }
     public static void main(String[] args) {
         unavailableContext(); infoCancellationAndReplacement(); formCancellation(); formLoadingTimeout();
         lostWindowFocus(); visibleConsentWaitsForPlayer(); initializationCancellation(); initializationTimeout();
@@ -231,8 +243,8 @@ class NativeAdsDriverHarness {
         noFillAndLoadTimeout(); privacyChangesInvalidateInventory(); destructionCancelsConsent();
         paidColdStartCanManagePrivacyWithoutAdvertising(); paidPrivacyRefreshCannotOutliveNavigation();
         paidPrivacyWithoutRequiredOptions(); limitedAdsAfterRefusalNeverInitialize(); withdrawnPreferenceCannotShowCachedAd();
-        unknownPrivacyIsNotNotRequired();
-        System.out.println("nativeAdsRaceScenarios=20");
+        unknownPrivacyIsNotNotRequired(); silentLibraryRefresh();
+        System.out.println("nativeAdsRaceScenarios=21");
     }
 }
 
