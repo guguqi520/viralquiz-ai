@@ -92,8 +92,11 @@ def bounds(node):
     return None
 
 
-def check_home_tree(source):
-    """Read Android accessibility evidence; never inject JS or interact with controls."""
+class LauncherBlocked(ValueError):
+    """A system-owned launcher error must not turn into a generic app timeout."""
+
+
+def ui_hierarchy(source):
     require(len(source.encode("utf-8")) <= 2 * 1024 * 1024
             and "<!DOCTYPE" not in source and "<!ENTITY" not in source, "Invalid UI XML size or declarations")
     try:
@@ -101,6 +104,25 @@ def check_home_tree(source):
     except ET.ParseError as error:
         raise ValueError("Invalid UI XML") from error
     require(tree.tag == "hierarchy", "Expected Android UI hierarchy")
+    # API 35 run 52291732890: the launcher ANR covered a resumed MainActivity.
+    # Never dismiss the dialog or use the obscured content as evidence.
+    def system_node(node):
+        return (node.get("package") == "android" and node.get("visible-to-user") != "false"
+                and bounds(node))
+
+    for dialog in tree.findall("node"):
+        if not system_node(dialog) or dialog.get("class") != "android.widget.FrameLayout":
+            continue
+        system = {n.get("resource-id"): n.get("text") for n in dialog.findall("node") if system_node(n)}
+        if ((system.get("android:id/alertTitle") or "").replace("’", "'") == "Pixel Launcher isn't responding"
+                and "android:id/aerr_wait" in system and "android:id/aerr_close" in system):
+            raise LauncherBlocked("Emulator blocked by Pixel Launcher ANR; demo probe not run")
+    return tree
+
+
+def check_home_tree(source):
+    """Read Android accessibility evidence; never inject JS or interact with controls."""
+    tree = ui_hierarchy(source)
     webviews = [node for node in tree.iter("node") if node.get("class") == "android.webkit.WebView"
                 and node.get("package") == APP_ID and bounds(node)
                 and node.get("visible-to-user") != "false"]
@@ -212,6 +234,42 @@ def read_fresh_ui_tree(name, diagnostics, deadline):
     return source
 
 
+def wait_for_launcher(diagnostics):
+    """Observe a stable API 35 launcher window before installation, without sending input."""
+    deadline = time.monotonic() + 45
+    stable_since, previous = None, None
+    with tempfile.TemporaryDirectory(prefix="vq-launcher-") as temporary:
+        folder = Path(temporary)
+        while time.monotonic() < deadline:
+            try:
+                source = read_fresh_ui_tree("launcher", folder, deadline)
+                tree = ui_hierarchy(source)
+                root = tree.find("node")
+                package = root.get("package") if root is not None else None
+                if (package in ("com.google.android.apps.nexuslauncher", "com.android.launcher3")
+                        and len(tree) == 1 and bounds(root) and root.get("visible-to-user") != "false"
+                        and root.get("enabled") == "true"
+                        and not any(n.get("package") == "android" and n.get("resource-id", "").startswith("android:id/aerr_")
+                                    for n in tree.iter("node"))):
+                    now = time.monotonic()
+                    if previous != package:
+                        stable_since, previous = now, package
+                    if now - stable_since >= 8 and now <= deadline:
+                        return
+                else:
+                    stable_since, previous = None, None
+            except LauncherBlocked:
+                (diagnostics / "launcher-blocked.xml").write_text(source)
+                raise
+            except (ValueError, OSError, subprocess.SubprocessError):
+                stable_since, previous = None, None
+            time.sleep(min(3, max(0, deadline - time.monotonic())))
+        for filename in ("launcher-ui.xml", "launcher-ui-dump.txt"):
+            if (folder / filename).is_file():
+                shutil.copyfile(folder / filename, diagnostics / filename)
+    raise ValueError("API 35 launcher did not stabilize before APK installation within 45 seconds")
+
+
 def preserve_failure_diagnostics(diagnostics):
     # A failed assertion must still retain the actual Android format/crash
     # evidence. These are public logs from a fresh emulator with no login.
@@ -281,9 +339,13 @@ def launch_phase(name, diagnostics):
                 try:
                     screenshot = adb("exec-out", "screencap", "-p", timeout=remaining_timeout(deadline, 8)).stdout
                     (diagnostics / (name + ".png")).write_bytes(screenshot)
-                    pixels = check_home_pixels(screenshot)
+                except (ValueError, OSError, subprocess.SubprocessError) as error:
+                    last_reason, screenshot = str(error), None
+                try:
                     require(source is not None, last_reason)
                     tree = check_home_tree(source)
+                    require(screenshot is not None, last_reason)
+                    pixels = check_home_pixels(screenshot)
                     require(process_id(timeout=remaining_timeout(deadline, 5)) == observed_pid,
                             "Application process changed during home capture")
                     require(foreground_activity(adb_text("shell", "dumpsys", "activity", "activities",
@@ -292,6 +354,8 @@ def launch_phase(name, diagnostics):
                     home_tree, home_pixels = tree, pixels
                     ready_seconds = round(time.monotonic() - launch_returned, 3)
                     break
+                except LauncherBlocked:
+                    raise
                 except (ValueError, OSError, subprocess.SubprocessError) as error:
                     last_reason = str(error)
         else:
@@ -385,6 +449,8 @@ def main():
         device_api = check_device(args.expected_api)
         emulator_verified = True
         require(not adb_text("shell", "pm", "list", "packages", APP_ID), "Use a fresh emulator; never replace an installed app")
+        if device_api == "35":
+            wait_for_launcher(diagnostics)
         installed = adb_text("install", root / APK_NAME, timeout=90)
         require(installed.splitlines()[-1:] == ["Success"], "APK installation failed")
         packages = adb_text("shell", "pm", "path", APP_ID).splitlines()

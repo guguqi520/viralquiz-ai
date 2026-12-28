@@ -320,5 +320,104 @@ class TestAdsLaunchTests(unittest.TestCase):
             self.assertNotEqual(paths[0], paths[1])
 
 
+class LauncherPreflightTests(unittest.TestCase):
+    HOME = ('<hierarchy><node package="com.google.android.apps.nexuslauncher" '
+            'enabled="true" bounds="[0,0][1080,2400]" /></hierarchy>')
+    BLOCKED = """<hierarchy><node package="android" class="android.widget.FrameLayout" bounds="[28,979][1052,1485]">
+        <node package="android" resource-id="android:id/alertTitle" bounds="[133,1068][947,1131]" text="Pixel Launcher isn't responding"/>
+        <node package="android" resource-id="android:id/aerr_close" bounds="[70,1170][1010,1296]" text="Close app"/>
+        <node package="android" resource-id="android:id/aerr_wait" bounds="[70,1296][1010,1422]" text="Wait"/>
+        </node></hierarchy>"""
+
+    def observe(self, folder, samples):
+        clock = [0]
+        def sleep(seconds):
+            clock[0] += seconds
+        with patch.object(launch.time, "monotonic", side_effect=lambda: clock[0]), \
+                patch.object(launch.time, "sleep", side_effect=sleep), \
+                patch.object(launch, "read_fresh_ui_tree", side_effect=samples), \
+                patch.object(launch, "adb", side_effect=AssertionError("No extra device commands")):
+            launch.wait_for_launcher(folder)
+        return clock[0]
+
+    def test_stable_launcher_does_not_count_as_app_evidence(self):
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            self.assertEqual(self.observe(folder, [self.HOME] * 4), 9)
+            self.assertEqual(list(folder.iterdir()), [])
+            with self.assertRaisesRegex(ValueError, "visible app WebView"):
+                launch.check_home_tree(self.HOME)
+
+    def test_must_restart_stability_interval_on_missing_or_different_observation(self):
+        other = self.HOME.replace("com.google.android.apps.nexuslauncher", "com.android.launcher3")
+        with tempfile.TemporaryDirectory() as directory:
+            for interruption in (UI, other, ValueError("dump failed"), "<broken>",
+                                 self.HOME.replace('enabled="true"', 'enabled="false"')):
+                with self.subTest(interruption=interruption):
+                    elapsed = self.observe(Path(directory), [self.HOME] * 2 + [interruption] + [self.HOME] * 4)
+                    self.assertEqual(elapsed, 18)
+
+    def test_unready_device_is_bounded_and_cannot_reuse_home_evidence(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with self.assertRaisesRegex(ValueError, "before APK installation"):
+                self.observe(Path(directory), [UI] * 15)
+
+    def test_system_anr_stops_preflight_and_preserves_original_overlay(self):
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            with self.assertRaisesRegex(launch.LauncherBlocked, "Pixel Launcher ANR"):
+                self.observe(folder, [self.HOME, self.BLOCKED])
+            self.assertEqual((folder / "launcher-blocked.xml").read_text(), self.BLOCKED)
+
+    def test_only_api35_waits_for_launcher_and_failure_prevents_install(self):
+        for api in ("35", "37"):
+            with self.subTest(api=api), tempfile.TemporaryDirectory() as directory:
+                artifact, diagnostics = Path(directory) / "build", Path(directory) / "diagnostics"
+                fixture(artifact)
+                args = SimpleNamespace(artifact=artifact, diagnostics=diagnostics, expected_api=api)
+                with patch.object(launch.argparse.ArgumentParser, "parse_args", return_value=args), \
+                        patch.object(launch, "check_device", return_value=api), \
+                        patch.object(launch, "adb_text", side_effect=["", "failed"]) as adb_text, \
+                        patch.object(launch, "preserve_failure_diagnostics"), patch("builtins.print"), \
+                        patch.object(launch, "wait_for_launcher", side_effect=launch.LauncherBlocked("launcher")) as wait, \
+                        self.assertRaises(SystemExit):
+                    launch.main()
+                actions = [call.args[0] for call in adb_text.call_args_list]
+                if api == "35":
+                    wait.assert_called_once_with(diagnostics)
+                    self.assertEqual(actions, ["shell"])
+                else:
+                    wait.assert_not_called()
+                    self.assertEqual(actions, ["shell", "install"])
+                self.assertFalse(json.loads((diagnostics / "failure.json").read_text())["cold_start_verified"])
+
+    def test_anr_never_counts_as_home_or_as_an_application_owned_launcher_error(self):
+        with self.assertRaises(launch.LauncherBlocked):
+            launch.check_home_tree(self.BLOCKED.replace("isn't", "isn’t"))
+        for source in (self.BLOCKED.replace("Pixel Launcher", "ViralQuiz"),
+                       self.BLOCKED.replace('package="android"', 'package="com.playviralquiz.mobile"'),
+                       self.BLOCKED.replace('text="Wait"', 'visible-to-user="false" text="Wait"'),
+                       self.BLOCKED.replace('bounds="[70,1296][1010,1422]"', ''),
+                       self.BLOCKED.replace('<node package="android" resource-id="android:id/aerr_wait"',
+                                            '</node><node package="android"><node package="android" resource-id="android:id/aerr_wait"'),
+                       self.BLOCKED.replace("android:id/aerr_wait", "android:id/other")):
+            with self.assertRaisesRegex(ValueError, "visible app WebView"):
+                launch.check_home_tree(source)
+
+    def test_launcher_dialog_during_app_start_is_identified_even_if_capture_fails(self):
+        clock = [1]
+        def sleep(seconds):
+            clock[0] += seconds
+        with tempfile.TemporaryDirectory() as directory, \
+                patch.object(launch.time, "monotonic", side_effect=lambda: clock[0]), \
+                patch.object(launch.time, "sleep", side_effect=sleep), \
+                patch.object(launch, "process_id", side_effect=[None] + [7] * 11), \
+                patch.object(launch, "adb_text", side_effect=["Status: ok"] + [FOREGROUND] * 11), \
+                patch.object(launch, "read_fresh_ui_tree", return_value=self.BLOCKED), \
+                patch.object(launch, "adb", side_effect=[None, OSError("no pixels")]), \
+                self.assertRaisesRegex(launch.LauncherBlocked, "Pixel Launcher ANR"):
+            launch.launch_phase("first-cold-start", Path(directory))
+
+
 if __name__ == "__main__":
     unittest.main()
