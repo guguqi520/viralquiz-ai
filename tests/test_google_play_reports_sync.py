@@ -32,11 +32,27 @@ class ReportWorkerTests(unittest.TestCase):
 
     def test_only_sanitized_operational_fields_are_logged(self):
         result = {"ok":True,"status":"connected","objects_synced":4,"objects_missing":0,"rows_synced":100,"token":"private","rows":[{"downloads":10}],"latest_report_date":"2026-12-16"}
-        with patch.object(sync, "identity_token", return_value="private"), patch.object(sync, "request_json", return_value=result) as call:
+        with patch.object(sync, "identity_token", return_value="private"), patch.object(sync, "request_json", side_effect=[{"ok":True,"reports":[]}, result]) as call:
             summary = sync.synchronize()
         self.assertEqual(summary, {"ok":True,"status":"connected","objects_synced":4,"objects_missing":0,"rows_synced":100})
-        self.assertEqual(call.call_args.args[2], {"action":"sync"})
+        self.assertEqual(call.call_args.args[2], {"action":"worker_commit", "reports":[]})
         self.assertEqual(call.call_args.args[0], sync.ENDPOINT)
+
+    def test_raw_bytes_are_kept_private_and_sent_to_authenticated_endpoint(self):
+        name = "/pubsite_prod_5029281732752181477/stats/installs/installs_com.playviralquiz.mobile_202612_overview.csv"
+        report = {"month":"202612", "dimension":"total", "generation":"42", "url":"https://storage.googleapis.com" + name + "?signature=private"}
+        responses = [{"ok":True,"reports":[report]}, {"ok":True,"status":"connected","rows_synced":1}]
+        with patch.object(sync, "identity_token", return_value="private"), patch.object(sync, "request_json", side_effect=responses) as rpc, patch.object(sync.urllib.request, "build_opener") as opener:
+            opener.return_value.open.return_value.__enter__.return_value = io.BytesIO(b"\x1f\x8bexample")
+            self.assertEqual(sync.synchronize(), {"ok":True,"status":"connected","rows_synced":1})
+        self.assertEqual(rpc.call_args.args[2]["reports"][0]["generation"], "42")
+        self.assertEqual(rpc.call_args.args[2]["reports"][0]["data"], "H4tleGFtcGxl")
+
+    def test_manifest_cannot_exfiltrate_request_to_another_host(self):
+        report = {"month":"202612", "dimension":"total", "generation":"42", "url":"https://storage.googleapis.com.attacker.test/x"}
+        with patch.object(sync, "identity_token", return_value="private"), patch.object(sync, "request_json", return_value={"ok":True,"reports":[report]}), patch.object(sync.urllib.request, "build_opener") as opener:
+            with self.assertRaises(sync.SyncError): sync.synchronize()
+            opener.assert_not_called()
 
     def test_partial_failure_is_not_reported_as_connected(self):
         with patch.object(sync, "identity_token", return_value="private"), patch.object(sync, "request_json", return_value={"ok":False,"error":"provider_access_denied"}):
@@ -82,3 +98,4 @@ class ReportWorkerTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+

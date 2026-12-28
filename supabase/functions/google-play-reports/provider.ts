@@ -1,5 +1,5 @@
 import type { ServiceAccount } from "../google-play-billing/provider.ts";
-import { boundedBytes, boundedJson, BUCKET, Dimension, MAX_REPORT_BYTES, objectName, ReportObject, ReportReference, shape } from "./model.ts";
+import { boundedBytes, boundedJson, BUCKET, Dimension, DIMENSIONS, reportMonths, MAX_REPORT_BYTES, objectName, ReportObject, ReportReference, shape } from "./model.ts";
 import { parseReport } from "./parser.ts";
 import { crc32c, rawMediaFetch } from "./raw_media.ts";
 import { DiagnosticLogger, logProviderFailure, logValidationFailure, mediaEvidence, ReportContext, type MediaEvidence, type ValidationFailure } from "./diagnostics.ts";
@@ -12,7 +12,7 @@ const XML_MEDIA = `https://storage.googleapis.com/${BUCKET}/`;
 const encode64 = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
 const encode = (value: unknown) => encode64(new TextEncoder().encode(JSON.stringify(value)));
 export type ReadResult = { kind: "changed"; object: ReportObject } | { kind: "unchanged"; object: ReportReference } | { kind: "missing"; object: ReportReference };
-export type ReportProvider = { read: (month: string, dimension: Dimension, knownGeneration?: string) => Promise<ReadResult> };
+export type ReportProvider = { read: (month: string, dimension: Dimension, knownGeneration?: string, raw?: {generation:string; bytes:Uint8Array} | null) => Promise<ReadResult>; workerManifest?: () => Promise<{month: string; dimension: Dimension; generation: string; url: string}[]> };
 
 /** This provider can only GET one fixed app's statistics objects. */
 export function createReportProvider(credentials: ServiceAccount, fetcher: typeof fetch = fetch, now = Date.now,
@@ -65,7 +65,33 @@ export function createReportProvider(credentials: ServiceAccount, fetcher: typeo
     if (!response.ok) throw Error("reports_unavailable");
   }
   return Object.freeze({
-    async read(report_month: string, dimension: Dimension, knownGeneration?: string): Promise<ReadResult> {
+    async workerManifest() {
+      const output: {month: string; dimension: Dimension; generation: string; url: string}[] = [];
+      const timestamp = new Date(now()).toISOString().replace(/[:-]|\.\d{3}/g, "");
+      const date = timestamp.slice(0, 8), scope = `${date}/auto/storage/goog4_request`;
+      const keyBytes = Uint8Array.from(atob(credentials.private_key.replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s/g, "")), c => c.charCodeAt(0));
+      const key = await crypto.subtle.importKey("pkcs8", keyBytes, {name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"}, false, ["sign"]);
+      const hex = (x: ArrayBuffer) => Array.from(new Uint8Array(x), b => b.toString(16).padStart(2,"0")).join("");
+      const enc = (s: string) => encodeURIComponent(s).replace(/[!'()*]/g, c => "%" + c.charCodeAt(0).toString(16).toUpperCase());
+      for (const month of reportMonths(now())) for (const dimension of DIMENSIONS) {
+        const name = objectName(month, dimension);
+        const response = await get(META + encodeURIComponent(name) + "?fields=bucket,name,generation");
+        if (response.status === 404) continue;
+        await status(response, "metadata", {report_month:month, dimension});
+        const metadata = await boundedJson(response, 16384);
+        if (!shape(metadata) || metadata.bucket !== BUCKET || metadata.name !== name || typeof metadata.generation !== "string" || !/^[1-9]\d{0,29}$/.test(metadata.generation)) throw Error("invalid_provider_response");
+        const path = `/${BUCKET}/` + name.split("/").map(enc).join("/");
+        const params: Record<string,string> = {"X-Goog-Algorithm":"GOOG4-RSA-SHA256", "X-Goog-Credential":`${credentials.client_email}/${scope}`, "X-Goog-Date":timestamp, "X-Goog-Expires":"120", "X-Goog-SignedHeaders":"host", generation:metadata.generation};
+        const query = Object.keys(params).sort().map(k => `${enc(k)}=${enc(params[k])}`).join("&");
+        const canonical = `GET\n${path}\n${query}\nhost:storage.googleapis.com\n\nhost\nUNSIGNED-PAYLOAD`;
+        const digest = hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(canonical)));
+        const toSign = `GOOG4-RSA-SHA256\n${timestamp}\n${scope}\n${digest}`;
+        const signature = hex(await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(toSign)));
+        output.push({month, dimension, generation:metadata.generation, url:`https://storage.googleapis.com${path}?${query}&X-Goog-Signature=${signature}`});
+      }
+      return output;
+    },
+    async read(report_month: string, dimension: Dimension, knownGeneration?: string, raw?: {generation:string; bytes:Uint8Array} | null): Promise<ReadResult> {
       const name = objectName(report_month, dimension), path = encodeURIComponent(name);
       const response = await get(META + path + "?fields=bucket,name,generation,size,updated,contentEncoding,crc32c");
       if (response.status === 404) return { kind: "missing", object: { report_month, dimension } };
@@ -88,6 +114,8 @@ export function createReportProvider(credentials: ServiceAccount, fetcher: typeo
       if (knownGeneration && BigInt(meta.generation) < BigInt(knownGeneration)) throw Error("stale_report_generation");
       if (meta.generation === knownGeneration) return { kind: "unchanged", object: { report_month, dimension, generation: meta.generation } };
       const generation = meta.generation, expectedSize = Number(meta.size), metadataEncoding = meta.contentEncoding, expectedCRC32C = meta.crc32c;
+      if (raw === null) throw Error("report_changed");
+      if (raw && raw.generation !== generation) throw Error("report_changed");
       async function readMedia(url: string) {
         const response = await get(url, true);
         if (response.status === 404 || response.status === 412) throw Error("report_changed");
@@ -100,7 +128,7 @@ export function createReportProvider(credentials: ServiceAccount, fetcher: typeo
           throw error;
         }
       }
-      let media = await readMedia(MEDIA + path + "?alt=media&generation=" + generation);
+      let media = raw ? {response:new Response(raw.bytes, {headers:{"x-goog-generation":generation}}), bytes:raw.bytes} : await readMedia(MEDIA + path + "?alt=media&generation=" + generation);
       let transport: "json" | "xml" = "json";
       const currentEvidence = () => mediaEvidence(media.response, expectedSize, metadataEncoding, media.bytes, crc32c(media.bytes) === expectedCRC32C, transport);
       const first = currentEvidence();
@@ -136,3 +164,4 @@ export function createReportProvider(credentials: ServiceAccount, fetcher: typeo
     },
   });
 }
+

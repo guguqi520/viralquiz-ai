@@ -6,6 +6,7 @@ Only sanitized run status is logged; no analytics rows or tokens enter Actions l
 from __future__ import annotations
 
 import json
+import base64
 import os
 import re
 import sys
@@ -85,10 +86,40 @@ def identity_token(environ=None) -> str:
 
 
 def synchronize() -> dict:
-    result = request_json(ENDPOINT, {
+    headers = {
         "Authorization": "Bearer " + identity_token(), "apikey": PUBLIC_KEY,
         "Content-Type": "application/json", "Accept": "application/json",
-    }, {"action": "sync"})
+    }
+    manifest = request_json(ENDPOINT, headers, {"action": "worker_prepare"})
+    reports = manifest.get("reports")
+    if manifest.get("ok") is not True or not isinstance(reports, list) or len(reports) > 8:
+        raise SyncError("invalid_response")
+    output = []
+    for item in reports:
+        if not isinstance(item, dict) or set(item) != {"month", "dimension", "generation", "url"}:
+            raise SyncError("invalid_response")
+        month, dimension, generation, url = (item[x] for x in ("month", "dimension", "generation", "url"))
+        if not all(isinstance(v, str) for v in (month, dimension, generation, url)):
+            raise SyncError("invalid_response")
+        if not re.fullmatch(r"20\d{2}(?:0[1-9]|1[0-2])", month) or dimension not in {"total", "country", "language", "app_version"} or not re.fullmatch(r"[1-9]\d{0,29}", generation):
+            raise SyncError("invalid_response")
+        parsed = urllib.parse.urlsplit(url)
+        suffix = "overview" if dimension == "total" else dimension
+        expected = "/pubsite_prod_5029281732752181477/stats/installs/installs_com.playviralquiz.mobile_" + month + "_" + suffix + ".csv"
+        if parsed.scheme != "https" or parsed.netloc != "storage.googleapis.com" or parsed.path != expected or parsed.fragment or len(url) > 4096:
+            raise SyncError("invalid_response")
+        try:
+            req = urllib.request.Request(url, headers={"Accept-Encoding":"gzip", "Cache-Control":"no-transform"})
+            with urllib.request.build_opener(NoRedirect()).open(req, timeout=30) as response:
+                data = response.read(16 * 1024 * 1024 + 1)
+        except (urllib.error.URLError, TimeoutError, OSError):
+            raise SyncError("reports_unavailable") from None
+        if len(data) > 16 * 1024 * 1024:
+            raise SyncError("report_too_large")
+        output.append({"month":month,"dimension":dimension,"generation":generation,"data":base64.b64encode(data).decode("ascii")})
+    if len(json.dumps(output)) > 24 * 1024 * 1024 - 1024:
+        raise SyncError("report_too_large")
+    result = request_json(ENDPOINT, headers, {"action": "worker_commit", "reports":output})
     if result.get("ok") is not True or result.get("status") not in ("connected", "no_reports"):
         raise SyncError("sync_not_completed")
     # Keep operational counts only. These are processed report objects/cells, not player totals.
@@ -126,3 +157,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
