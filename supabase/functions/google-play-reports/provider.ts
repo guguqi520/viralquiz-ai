@@ -128,7 +128,7 @@ export function createReportProvider(credentials: ServiceAccount, fetcher: typeo
           throw error;
         }
       }
-      let media = raw ? {response:new Response(raw.bytes, {headers:{"x-goog-generation":generation}}), bytes:raw.bytes} : await readMedia(MEDIA + path + "?alt=media&generation=" + generation);
+      let media = raw ? {response:new Response(new Uint8Array(raw.bytes), {headers:{"x-goog-generation":generation}}), bytes:raw.bytes} : await readMedia(MEDIA + path + "?alt=media&generation=" + generation);
       let transport: "json" | "xml" = "json";
       const currentEvidence = () => mediaEvidence(media.response, expectedSize, metadataEncoding, media.bytes, crc32c(media.bytes) === expectedCRC32C, transport);
       const first = currentEvidence();
