@@ -10,7 +10,7 @@
   <title>管理中心 | ViralQuiz AI</title>
   <link rel="icon" href="app-icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="admin.css">
-  <script src="admin.js?v=20261228a" defer></script>
+  <script src="admin.js?v=website-journey-1" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main">跳转到内容</a>
@@ -61,7 +61,7 @@
         <div id="traffic-metrics" class="metrics-grid"></div>
         <article class="card chart-card"><div class="card-heading"><div><h2>网站访问与游戏活跃</h2><p id="traffic-coverage">统计已接收的访问和游玩记录。</p></div><div class="chart-metric-tabs"><button class="chip active" data-traffic-metric="visits" type="button">网站访问</button><button class="chip" data-traffic-metric="players" type="button">游戏活跃</button></div></div><div id="traffic-chart" class="chart-container tall"></div><div id="traffic-legend" class="chart-legend"></div></article>
         <div class="two-columns"><article class="card"><div class="card-heading"><div><h2>页面访问</h2><p>仅保留页面路径，不显示查询参数</p></div></div><div id="page-breakdown" class="bar-list"></div></article><article class="card"><div class="card-heading"><div><h2>平台分布</h2><p>按可识别的访问平台分类</p></div></div><div id="platform-breakdown" class="bar-list"></div></article></div>
-        <article class="card"><div class="card-heading"><div><h2>每日数据</h2><p>当日数据为截至最近一次接收的累计值；历史未采集日不会补成零。</p></div></div><div id="traffic-table" class="table-scroll"></div></article>
+        <article class="card"><div class="card-heading"><div><h2>每日网站访问与试玩</h2><p>按 UTC 日统计；浏览会话不等于独立人数。邮箱登录为同一标签页先访问网站、再完成邮箱验证的去重账户；试玩仅计已验证账号在网站开始游戏，匿名和平台未知记录不计入。两者不是同一批访客的转化率。遵循“请勿跟踪”和全球隐私控制，历史未采集日保留为 —。</p></div></div><p class="help-text">网站访问国家：尚无可核验的数据来源，不用界面语言推测国家。Google Play 的国家分布仅代表商店报表。</p><div id="traffic-table" class="table-scroll"></div></article>
       </section>
 
       <section class="view" id="view-stores" aria-label="商店与下载" hidden>
@@ -161,4 +161,5 @@
 <div id="toast" class="toast" role="status" hidden></div>
 </body>
 </html>
+
 

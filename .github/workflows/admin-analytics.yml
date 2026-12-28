@@ -27,6 +27,10 @@ on:
       - 'supabase/migrations/*admin_social_weekly_reports.sql'
       - 'tests/admin*'
       - 'tests/traffic_client_test.cjs'
+      - 'tests/website_signin_test.cjs'
+      - 'website-signin.js'
+      - 'member-login.*'
+      - 'supabase/tests/website_journey*.sql'
       - '.github/workflows/admin-analytics.yml'
   pull_request:
     paths:
@@ -53,6 +57,10 @@ on:
       - 'supabase/migrations/*admin_social_weekly_reports.sql'
       - 'tests/admin*'
       - 'tests/traffic_client_test.cjs'
+      - 'tests/website_signin_test.cjs'
+      - 'website-signin.js'
+      - 'member-login.*'
+      - 'supabase/tests/website_journey*.sql'
       - '.github/workflows/admin-analytics.yml'
   workflow_dispatch:
 
@@ -86,6 +94,7 @@ jobs:
         run: |
           psql -v ON_ERROR_STOP=1 -f supabase/tests/admin_analytics_fixture.sql
           psql -v ON_ERROR_STOP=1 -f supabase/tests/admin_social_weekly_fixture.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/tests/website_journey_fixture.sql
           createdb google_play_reports_fixture
           psql --dbname=google_play_reports_fixture -v ON_ERROR_STOP=1 -f supabase/tests/google_play_reports_fixture.sql
           createdb admin_gameplay_fixture
@@ -115,8 +124,11 @@ jobs:
       - name: Test report parsing, exports, forecast coverage and session-change races
         run: node --test tests/admin_utilities_test.cjs tests/admin_auth_race_test.cjs tests/admin_google_play_test.cjs
       - name: Test anonymous telemetry privacy and expiry handling
-        run: node tests/traffic_client_test.cjs
+        run: |
+          node tests/traffic_client_test.cjs
+          node --test tests/website_signin_test.cjs
       - name: Check dashboard and privacy scripts
         run: |
           node --check admin.js
           node --check traffic-privacy.js
+
