@@ -35,9 +35,9 @@ type Encoding = "absent" | "identity" | "gzip" | "other";
 export type MediaEvidence = { expected_bytes: number | null; received_bytes: number | null;
   content_length: number | null; stored_content_length: number | null; metadata_encoding: Encoding;
   response_encoding: Encoding; stored_encoding: Encoding; content_kind: "absent" | "csv" | "octet_stream" | "html" | "json" | "other";
-  signature: "utf16le_bom" | "utf16be_bom" | "utf8_bom" | "gzip" | "other"; checksum_matches: boolean };
+  signature: "utf16le_bom" | "utf16be_bom" | "utf8_bom" | "gzip" | "other"; checksum_matches: boolean; transport?: "json" | "xml" };
 /** Fixed enums, capped lengths, and checksum equality only; never record headers or report bytes. */
-export function mediaEvidence(response: Response, expected: number, metadataEncoding: unknown, bytes: Uint8Array, checksumMatches: boolean): MediaEvidence {
+export function mediaEvidence(response: Response, expected: number, metadataEncoding: unknown, bytes: Uint8Array, checksumMatches: boolean, transport?: "json" | "xml"): MediaEvidence {
   const encoding = (value: unknown): Encoding => value == null ? "absent" : value === "identity" || value === "gzip" ? value : "other";
   const length = (value: unknown): number | null => {
     if (typeof value !== "number" && (typeof value !== "string" || !/^\d{1,9}$/.test(value))) return null;
@@ -49,7 +49,7 @@ export function mediaEvidence(response: Response, expected: number, metadataEnco
   return { expected_bytes: length(expected), received_bytes: length(bytes.length), content_length: length(response.headers.get("content-length")),
     stored_content_length: length(response.headers.get("x-goog-stored-content-length")), metadata_encoding: encoding(metadataEncoding),
     response_encoding: encoding(response.headers.get("content-encoding")), stored_encoding: encoding(response.headers.get("x-goog-stored-content-encoding")),
-    content_kind: kind, signature, checksum_matches: checksumMatches };
+    content_kind: kind, signature, checksum_matches: checksumMatches, ...(transport ? { transport } : {}) };
 }
 
 export async function failureDiagnostic(response: Response, stage: ProviderStage, credentialEmail: string,
