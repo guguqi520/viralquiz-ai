@@ -1,4 +1,4 @@
--- Candidate: test in disposable fixture before any production migration.
+-- Website journey metrics: preserve existing dashboard scope and privacy controls.
 ALTER TABLE admin_analytics.settings ADD COLUMN IF NOT EXISTS email_signin_started_at timestamptz DEFAULT clock_timestamp();
 UPDATE admin_analytics.settings SET email_signin_started_at=clock_timestamp() WHERE email_signin_started_at IS NULL;
 CREATE OR REPLACE FUNCTION admin_analytics.dashboard(p_user_id uuid, p_payload jsonb)

@@ -4,7 +4,7 @@ alter table daily_habit.sessions add column observed_platform text;
 alter table premium_learning.sessions add column observed_platform text;
 create table admin_analytics.gameplay_measurement_v1(singleton boolean primary key default true, capture_started_at timestamptz not null);
 insert into admin_analytics.gameplay_measurement_v1 values(true,now());
-\ir website_journey_candidate.sql
+\ir ../migrations/20261228123627_admin_website_journey_metrics.sql
 update auth.users set raw_app_meta_data='{"analytics_admin":true}' where id='33333333-3333-4333-8333-333333333333';
 update player_insights.rounds set observed_platform='web' where user_id='11111111-1111-4111-8111-111111111111';
 insert into admin_analytics.traffic(event_id,session_id,user_id,page,platform,language,device,referrer,received_at) values
