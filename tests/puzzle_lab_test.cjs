@@ -63,6 +63,7 @@ class Element{
  set textContent(value){this._text=String(value);for(const child of this.children)child.parentElement=null;this.children=[];}
  get firstElementChild(){return this.children[0]||null;}
  get isConnected(){return this===this.document.body||this.parentElement?.isConnected===true;}
+ prepend(node){this.children.unshift(node);node.parentElement=this;}
  append(...nodes){for(const node of nodes){assert.ok(node instanceof Element,'Fixture expects DOM nodes, not HTML strings');node.remove();node.parentElement=this;this.children.push(node);}}
  replaceChildren(...nodes){for(const node of this.children)node.parentElement=null;this.children=[];this._text='';this.append(...nodes);}
  remove(){if(this.parentElement)this.parentElement.children=this.parentElement.children.filter(node=>node!==this);this.parentElement=null;}
@@ -76,7 +77,7 @@ class Element{
  scrollIntoView(){}
  click(){if(!this.disabled)this.onclick?.();}
 }
-function fixture({native=true,auth=true,age=true,player=true,seed=97,locale='en',identity='synthetic-owner'}={}){
+function fixture({quizzy=false,native=true,auth=true,age=true,player=true,seed=97,locale='en',identity='synthetic-owner'}={}){
  const document={visibilityState:'visible',activeElement:null};document.createElement=tag=>new Element(tag,document);document.createElementNS=(_,tag)=>new Element(tag,document);
  document.body=document.createElement('body');const app=document.createElement('main');app.id='app';document.body.append(app);app.append(document.createElement('section'));
  document.getElementById=id=>document.body.querySelector('#'+id);
@@ -88,7 +89,14 @@ function fixture({native=true,auth=true,age=true,player=true,seed=97,locale='en'
   VQNativeAge:{enabled:native,allowed:()=>ageAllowed,require(fn){calls.age.push('require');if(ageAllowed)return true;pendingAge.push(fn);return false;}},
  };
  if(player)box.VQPlayer={route:id=>'index.html?quiz='+id,require(fn,route){calls.auth.push(route);if(authAllowed)return true;if(!pendingAuth.length)pendingAuth.push(fn);return false;},begin(...args){calls.begin.push(args);},answer(...args){calls.answer.push(args);},end(...args){calls.end.push(args);}};
- box.window=box;vm.createContext(box);vm.runInContext(copySource,box);vm.runInContext(source,box);
+ box.window=box;vm.createContext(box);if(quizzy){
+  for(const script of ['i18n-new-locales','free-exhaustion-copy','quizzy-copy','quizzy-challenges'])
+   vm.runInContext(fs.readFileSync(path.join(base,script+'.js'),'utf8'),box);
+  box.location={assign(url){calls.destination=url;}};
+  box.VQLocale.withLocale=url=>url+'?lang='+localeValue;
+  box.URL=URL;box.navigator={share:({url})=>{calls.shared=url;}};
+ }
+ vm.runInContext(copySource,box);vm.runInContext(source,box);
  const f={box,app,calls,registered,document,api:box.VQPuzzleLab,pendingAuth,pendingAge,
   auth(value){authAllowed=value;},age(value){ageAllowed=value;},locale(value){localeValue=value;},
   emit(type){for(const fn of events[type]||[])fn();},
@@ -260,4 +268,99 @@ test('real account network failure leaves an explicit same-game retry usable',as
 test('real auth completion does not resurrect a choice after its originating view is replaced',async()=>{
  const f=realAccountFixture();f.api.start('rules');f.api.start('balance');await flushTasks();f.box.home();f.complete(0);await flushTasks();assert.equal(f.calls.begin.length,0);assert.equal(f.box.mode,'home');
  f.api.start('balance');assert.equal(f.calls.begin.length,1);assert.equal(f.app.querySelector('.puzzle-lab').dataset.puzzleKind,'balance');assert.equal(f.requests.length,1);
+});
+
+const challenges=require('../quizzy-challenges.js');
+const messages=require('../quizzy-copy.js');
+test('40 Quizzy puzzles have unique independently verified results',()=>{
+ for(const kind of challenges.kinds)for(let level=0;level<10;level++){
+  const q=challenges.make(kind,level),key=q.options[q.answer];
+  assert.equal(new Set(q.options).size,q.options.length);
+  if(kind==='foxtrail'){
+   let x=q.path[0]%q.n,y=Math.floor(q.path[0]/q.n);
+   const seen=new Set();
+   while(true){
+    assert.ok(x>=0&&x<q.n&&y>=0&&y<q.n);
+    const pos=y*q.n+x,c=q.cells[pos];
+    assert.ok(!seen.has(pos));seen.add(pos);
+    if(/[ABCD]/.test(c)){assert.equal(c,key);break;}
+    const [dx,dy]=({'↑':[0,-1],'↓':[0,1],'←':[-1,0],'→':[1,0],'⇈':[0,-2],'⇊':[0,2],'⇇':[-2,0],'⇉':[2,0]})[c];
+    x+=dx;y+=dy;
+   }
+   assert.deepEqual([...seen],q.path);
+  }else if(kind==='parcels'){
+   const valid=[];
+   function arrange(s){
+    if(s.length<q.boxes.length){for(const c of q.boxes)if(!s.includes(c))arrange(s+c);return;}
+    if(q.clues.every(([a,op,b])=>{
+     const m=s.indexOf(a),n=s.indexOf(b);
+     return {'<':m<n,'+':s.includes(a+b),'!':!s.includes(a+b)&&!s.includes(b+a),'2':m+2===n||n+2===m}[op];
+    }))valid.push(s);
+   }
+   arrange('');assert.deepEqual(valid,[key]);
+  }else if(kind==='oddcoin'){
+   const valid=[];
+   for(const coin of q.options)for(const d of q.known?[q.known]:[1,-1]){
+    const weigh=s=>[...s].reduce((sum,x)=>sum+10+(x===coin?d:0),0);
+    if(q.tests.every(t=>Math.sign(weigh(t.left)-weigh(t.right))===t.actual))valid.push(coin);
+   }
+   assert.deepEqual(valid,[key]);
+  }else{
+   let total=0,hits=0;
+   function draw(picks){
+    if(picks.length<q.draws){
+     for(let n=0;n<q.stars+q.rings;n++)if(q.replace||!picks.includes(n))draw([...picks,n]);
+     return;
+    }
+    const stars=picks.filter(x=>x<q.stars).length;
+    if(q.given&&!stars)return;
+    total++;
+    if({both:stars===picks.length,one:stars===1,same:new Set(picks.map(x=>x<q.stars)).size===1,any:!!stars}[q.event])hits++;
+   }
+   draw([]);assert.deepEqual([hits,total],[q.hits,q.total]);
+   const winners=q.options.filter(o=>{const [a,b]=o.split('/').map(Number);return a*total===b*hits;});
+   assert.deepEqual(winners,[key]);
+  }
+ }
+});
+test('ten languages: every board, answer, share link and final plans navigation on web and native',()=>{
+ assert.equal(Object.keys(messages).length,10);
+ for(const locale of Object.keys(messages)){
+  for(const [key,v] of Object.entries(messages[locale])){
+   assert.ok(v?.trim());assert.deepEqual(v.match(/\{\w+\}/g)?.sort(),messages.en[key].match(/\{\w+\}/g)?.sort());
+  }
+  for(const native of [false,true])for(const kind of challenges.kinds){
+   const f=fixture({native,locale,quizzy:true});
+   const host=f.document.createElement('section');host.id='quizzy-picks';f.app.append(host);
+   f.box.VQQuizzy.mount();assert.equal(host.querySelectorAll('button').length,4);
+   host.querySelectorAll('button')[challenges.kinds.indexOf(kind)].click();
+   assert.equal(f.calls.begin[0][2],10);
+   for(let i=0;i<10;i++){
+    const q=challenges.make(kind,i);
+    assert.ok(f.app.textContent.includes(messages[locale][kind+'Q']));
+    assert.ok(!f.action('share'));
+    if(kind==='parcels'){
+     assert.ok(f.action('check').disabled);
+     f.action('gift','A').click();f.action('undo').click();
+     for(const c of q.options[0])f.action('gift',c).click();
+     f.action('check').click();
+    }else f.answer(q.answer);
+    assert.ok(f.calls.answer[i][0]);assert.ok(f.app.querySelector('.puzzle-feedback'));
+    assert.ok(!/undefined|\{\w+\}/.test(f.app.textContent));
+    f.action('share').click();
+    assert.equal(f.calls.shared,'https://playviralquiz.com/?quiz=puzzle-'+kind+'&q='+(i+1)+'&lang='+locale);
+    f.action('next').click();
+   }
+   assert.equal(f.calls.destination,'plans.html?lang='+locale);
+   assert.deepEqual(f.calls.end,[[true]]);
+  }
+ }
+});
+test('Quizzy permalinks retain the requested puzzle through sign-in and native age gates',()=>{
+ const f=fixture({quizzy:true,auth:false,age:false});f.api.start('oddcoin',10);
+ assert.equal(f.calls.auth[0],'index.html?quiz=puzzle-oddcoin&q=10');assert.equal(f.calls.begin.length,0);
+ f.auth(true);f.pendingAuth.shift()();assert.equal(f.calls.begin.length,0);
+ f.age(true);f.pendingAge.shift()();assert.equal(f.calls.begin.length,1);
+ assert.ok(f.action('answer',11));f.answer(0);assert.equal(f.calls.answer[0][0],false);
+ f.action('next').click();assert.ok(!f.action('answer',4));
 });

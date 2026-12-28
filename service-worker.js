@@ -1,7 +1,7 @@
 /* ViralQuiz installable app shell. Cache public offline-safe gameplay only.
    Never intercept member, Stripe, Supabase, Premium, or publication JSON. */
 "use strict";
-const CACHE="vq-public-shell-2026-12-24-v55-00a720598ff6";
+const CACHE="vq-public-shell-2026-12-28-v56-quizzy";
 const SHELL=["/game-films.js","/game-audio.js","/game-audio.css","/art-tw-rotate.webp","/art-tw-spot.webp","/art-tw-route.webp","/art-tw-mirror.webp","/art-tw-dots.webp","/art-tw-coffee.webp","/art-tw-fish.webp","/art-tw-cards.webp","/art-tw-bell.webp","/art-tw-film.webp","/art-mn-blue-envelope.webp","/art-mn-clockwork-garden.webp","/art-mn-empty-corridor.webp","/art-mn-fourth-bell.webp","/art-mn-lantern-window.webp","/art-mn-last-train.webp","/art-mn-moonstone.webp","/art-mn-observatory.webp","/art-mn-silent-applause.webp","/art-mn-weightless-parcel.webp","/art-twist-studio.webp","/twist-arcade.css","/twist-arcade.js","/twist-motion.css","/twist-motion.js","/twist-spot.css","/twist-spot.js","/twist-path.css","/twist-path.js","/twist-swap.css","/twist-swap.js","/twist-case.css","/twist-case.js",
 "/about.html","/midnight.js","/midnight-free.js","/midnight-adventures.js","/midnight.css","/visual-system.css","/game-feedback.css","/game-feedback.js",
 "/season-calendar.js","/holiday-lights.svg","/holiday-cap.svg","/holiday-fireworks.svg","/holiday-stars.svg","/art-winter-village.webp","/art-midnight-sky.webp","/art-festive-gift.webp","/art-festive-clock.webp",
@@ -13,6 +13,7 @@ const SHELL=["/game-films.js","/game-audio.js","/game-audio.css","/art-tw-rotate
 "/free-daily-mix.js","/adaptive-daily.js","/speed-reasoning.js",
 "/featured-free.js","/featured-progression.js","/visual-arcade.js",
 "/question-feedback.js","/question-feedback-copy.js","/question-feedback.css","/contact.html","/contact.js","/contact.css",
+"/quizzy-copy.js","/quizzy-challenges.js","/quizzy-challenges.css",
 "/puzzle-lab.js","/puzzle-lab-copy.js","/puzzle-lab.css","/home-puzzle-discovery.js",
 "/free-quest.js","/daily.js","/social.js","/monetization.js",
 "/i18n-new-locales.js","/i18n.js","/i18n-core.js","/i18n-pages.js","/i18n-account.js","/account-deletion.html","/locale.css","/localized-content-new-locales.js","/localized-questions.js"];
