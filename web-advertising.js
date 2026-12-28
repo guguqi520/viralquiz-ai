@@ -31,6 +31,14 @@
   id:['Iklan','Privasi','Pengaturan privasi dan cookie'],
   ko:['광고','개인정보 보호','개인정보 및 쿠키 설정']
  };
+ // A third-party script can read the full document URL even with a strict
+ // referrer policy. Admit only public homepage locales and navigation anchors.
+ const HOME_HASHES=new Set(['','#app','#games','#think-games','#react-games','#share-games']);
+ function publicHomeURL(location){
+  const query=location.search||'';
+  return (!query||(query.startsWith('?lang=')&&Object.hasOwn(COPY,query.slice(6))))&&
+   HOME_HASHES.has(location.hash||'');
+ }
  const object=value=>!!value&&typeof value==='object'&&!Array.isArray(value);
  function enabled(config){
   const a=config?.adsense,u=a?.ad_unit;
@@ -87,7 +95,7 @@
   function session(){try{const s=JSON.parse(root.sessionStorage.getItem(SESSION)||'null');return typeof s?.token==='string'&&typeof s.refresh==='string'?s:null;}catch{return null;}}
   function paused(){if(root.adsbygoogle)root.adsbygoogle.pauseAdRequests=1;}
   function homeSurface(){
-   try{return root.location.origin===ORIGIN&&['/','/index.html'].includes(root.location.pathname)&&
+   try{return root.location.origin===ORIGIN&&['/','/index.html'].includes(root.location.pathname)&&publicHomeURL(root.location)&&
     !root.Capacitor&&!root.VQNativeSession&&!root.VQNative&&
     !doc.body.classList.contains('native-shell')&&!doc.body.classList.contains('social-play')&&
     doc.visibilityState==='visible'&&context?.isHome()===true&&context.host?.isConnected===true&&
@@ -112,9 +120,21 @@
    return true;
   }
   function consentAllowed(){return tcfOK&&usOK&&gppOK&&gppRegistered;}
-  function consentChanged(){
+  // A CMP can repeat the same approved signal while the final entitlement
+  // check is pending. Compare per-source snapshots, never mutable references.
+  // Invalid signals always advance the revision, even if consent is restored.
+  const approvals=Object.create(null);
+  function consentChanged(source,approved,payload){
+   let snapshot;
+   if(approved){
+    try{snapshot=JSON.stringify(payload);}catch{stop('consent_payload_unavailable');return;}
+    if(typeof snapshot!=='string'){stop('consent_payload_unavailable');return;}
+    if(approvals[source]===snapshot)return;
+   }
+   approvals[source]=snapshot;
    consentRevision++;
-   if(!consentAllowed()){paused();if(requested)stop('consent_changed');return;}
+   if(requested){stop('consent_changed');return;}
+   if(!consentAllowed()){paused();return;}
    void requestOnce();
   }
   function addStyles(){
@@ -206,7 +226,7 @@
      // Integer major API version; the TC string's 2.3 version is different.
      if(!tcfListening){tcfListening=true;root.__tcfapi('addEventListener',2,(data,success)=>{
       tc=success===true&&object(data)?data:null;privacyEntry();
-      if(stopped)return;tcfOK=tcfAllows(data,success);consentChanged();
+      if(stopped)return;tcfOK=tcfAllows(data,success);consentChanged('tcf',tcfOK,data);
      });}
      privacyEntry();
      if(stopped||!guard())return;
@@ -224,9 +244,9 @@
        gppOK=false;stop('gpp_changed');return;
       }
       if(!['listenerRegistered','cmpStatus','cmpDisplayStatus','signalStatus'].includes(event.eventName)){
-       gppOK=false;consentChanged();return;
+       gppOK=false;consentChanged('gpp',false);return;
       }
-      gppOK=gppAllows(event.pingData);consentChanged();
+      gppOK=gppAllows(event.pingData);consentChanged('gpp',gppRegistered&&gppOK,event.pingData);
      });
     }catch{stop('cmp_api_failed');}
    }});
@@ -237,7 +257,7 @@
      // Do not treat initial NOT_OPTED_OUT as a current US opt-out decision.
      // Applicable US states remain disabled in this first implementation.
      usOK=values?.DOES_NOT_APPLY===1&&status===values.DOES_NOT_APPLY;
-    }catch{usOK=false;}consentChanged();
+    }catch{usOK=false;}consentChanged('us',usOK,usOK);
    }});
   }
   function loadPausedTag(){
