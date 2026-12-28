@@ -110,8 +110,18 @@ async function mock(route){
   await page.locator('[data-support-topic="technical_issue"]').click();
   await page.locator(".vq-feedback-send").click();await page.locator(".vq-feedback-status.is-error").waitFor();assert.equal(requests.length,beforeBlank);
   const sample=await page.evaluate(()=>{const c=document.createElement("canvas");c.width=240;c.height=160;const ctx=c.getContext("2d");ctx.fillStyle="#142037";ctx.fillRect(0,0,240,160);ctx.fillStyle="#c6ff6b";ctx.fillRect(20,20,200,120);return c.toDataURL("image/png").split(",")[1]});
-  await page.locator('input[name="screenshot"]').setInputFiles({name:"synthetic.png",mimeType:"image/png",buffer:Buffer.from(sample,"base64")});
-  await page.locator(".vq-feedback-screenshot:not([hidden])").waitFor();await assertFits(page,"selected screenshot");
+  const selectScreenshot=()=>page.locator('input[name="screenshot"]').setInputFiles({name:"synthetic.png",mimeType:"image/png",buffer:Buffer.from(sample,"base64")});
+  const preview=page.locator(".vq-feedback-screenshot");
+  await selectScreenshot();await preview.waitFor();await assertFits(page,"selected screenshot");
+  // A visible but CSP-blocked image has no usable pixels. Check both colors.
+  assert.deepEqual(await preview.evaluate(node=>{
+   const ctx=node.getContext("2d");
+   return [[5,5],[120,80]].map(([x,y])=>Array.from(ctx.getImageData(x,y,1,1).data));
+  }),[[20,32,55,255],[198,255,107,255]]);
+  await page.locator(".vq-feedback-remove-screenshot").click();
+  assert(await preview.isHidden());assert.equal(await preview.evaluate(node=>node.width),0);
+  await page.locator(".vq-feedback-send").click();assert.equal(requests.length,beforeBlank);
+  await selectScreenshot();await preview.waitFor();
   feedbackReply="success";await page.locator(".vq-feedback-send").click();await page.locator("[data-ticket-reference]").waitFor();
   assert.equal(requests.at(-1).body.message,undefined);assert(requests.at(-1).body.screenshot_jpeg.startsWith("/9j/"));
   await page.locator(".vq-feedback-secondary").click();

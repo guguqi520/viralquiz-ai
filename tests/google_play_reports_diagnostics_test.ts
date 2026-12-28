@@ -97,7 +97,7 @@ Deno.test("media length mismatch stays rejected; bounded evidence never includes
   }) as typeof fetch, now, event => events.push(event));
   await assert.rejects(() => provider.read("202612", "country"), /^Error: invalid_provider_response$/);
   assert.equal(events.length, 1); assert.equal(events[0].stage, "media"); assert.equal(events[0].validation_failure, "media_length");
-  assert.deepEqual(events[0].media_evidence, {expected_bytes:20,received_bytes:sensitive.length,content_length:sensitive.length,stored_content_length:20,metadata_encoding:"absent",response_encoding:"other",stored_encoding:"absent",content_kind:"other",signature:"other",checksum_matches:false});
+  assert.deepEqual(events[0].media_evidence, {expected_bytes:20,received_bytes:sensitive.length,content_length:sensitive.length,stored_content_length:20,metadata_encoding:"absent",response_encoding:"other",stored_encoding:"absent",content_kind:"other",signature:"other",checksum_matches:false,transport:"json"});
   assert(!JSON.stringify(events).includes(sensitive));
 });
 
@@ -109,7 +109,11 @@ Deno.test("raw transport rejects destinations outside the fixed Google Storage m
   for (const url of ["https://storage.googleapis.com.attacker.test/download/storage/v1/b/" + BUCKET + "/o/report?alt=media&generation=100",
       "https://storage.googleapis.com/storage/v1/b/" + BUCKET + "/o/report?alt=media&generation=100",
       "https://storage.googleapis.com/download/storage/v1/b/" + BUCKET + "/o/report?alt=media&generation=100",
-      "https://storage.googleapis.com/download/storage/v1/b/" + BUCKET + "/o/" + encodeURIComponent(objectName("202612","total")) + "?alt=media&generation=100&unexpected=1"]) {
+      "https://storage.googleapis.com/download/storage/v1/b/" + BUCKET + "/o/" + encodeURIComponent(objectName("202612","total")) + "?alt=media&generation=100&unexpected=1",
+      "https://storage.googleapis.com/" + BUCKET + "/other?generation=100",
+      "https://storage.googleapis.com/" + BUCKET + "/" + objectName("202612","total") + "?generation=100&acl",
+      "https://storage.googleapis.com/" + BUCKET + "/" + objectName("202612","total") + "?generation=100&generation=101",
+      "https://storage.googleapis.com/different-bucket/" + objectName("202612","total") + "?generation=100"]) {
     await assert.rejects(() => rawMediaFetch(url, { headers: { Authorization: "Bearer synthetic-access-token" } }), /^Error: invalid_request$/);
   }
 });
@@ -141,5 +145,39 @@ Deno.test("gzip is parsed only after exact stored bytes and CRC32C verify; trunc
       if (result.kind === "changed") assert.equal(result.object.rows[0].values.downloads, 3);
       assert.equal(events.length, 0);
     }
+  }
+});
+
+Deno.test("only explicit decompressive CSV evidence triggers fixed XML generation fallback; no integrity bypass", async () => {
+  const source="Date,Package name,Install events\n2026-12-18,"+PACKAGE+",3\n";
+  const csv=new Uint8Array(source.length*2+2);csv[0]=255;csv[1]=254;
+  const view=new DataView(csv.buffer);for(let i=0;i<source.length;i++)view.setUint16(i*2+2,source.charCodeAt(i),true);
+  const stored=new Uint8Array(await new Response(new Blob([csv]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer());
+  assert.ok(csv.length>stored.length);
+  const meta={bucket:BUCKET,name:objectName("202612","total"),generation:"100",size:String(stored.length),updated:"2026-12-19T09:00:00Z",crc32c:crc32c(stored),contentEncoding:"gzip"};
+  const mediaHeaders={"content-type":"text/csv","x-goog-stored-content-encoding":"gzip","x-goog-stored-content-length":meta.size,"x-goog-generation":"100"};
+  const xml="https://storage.googleapis.com/"+BUCKET+"/"+meta.name+"?generation=100";
+  const corrupt=stored.slice();corrupt[corrupt.length-1]^=1;
+  for(const [caseName,alternate,reason] of [
+    ["correct",()=>new Response(stored,{headers:{"x-goog-generation":"100","content-encoding":"gzip"}}),null],
+    ["transcoded again",()=>new Response(csv,{headers:mediaHeaders}),"invalid_provider_response"],
+    ["checksum mismatch",()=>new Response(corrupt,{headers:{"x-goog-generation":"100","content-encoding":"gzip"}}),"invalid_provider_response"],
+    ["generation changed",()=>new Response(stored,{headers:{"x-goog-generation":"101","content-encoding":"gzip"}}),"report_changed"],
+    ["permission denied",()=>new Response(null,{status:403}),"reports_permission_denied"],
+  ] as const){
+    const requests:string[]=[],events:ProviderDiagnostic[]=[];
+    const provider=createReportProvider(credential,(async url=>{
+      if(url==="https://oauth2.googleapis.com/token")return Response.json({access_token:"synthetic-access-token",token_type:"Bearer",expires_in:3600});
+      return Response.json(meta);
+    }) as typeof fetch,now,event=>events.push(event),(async(url,init)=>{
+      requests.push(String(url));const headers=new Headers(init?.headers);
+      assert.equal(headers.get("Accept-Encoding"),"gzip");assert.equal(headers.get("Cache-Control"),"no-transform");
+      if(String(url).includes("/download/"))return new Response(csv,{headers:mediaHeaders});
+      assert.equal(String(url),xml);return alternate();
+    }) as typeof fetch);
+    if(reason)await assert.rejects(()=>provider.read("202612","total"),new RegExp("^Error: "+reason+"$"));
+    else {const result=await provider.read("202612","total");assert.equal(result.kind,"changed");if(result.kind==="changed")assert.equal(result.object.rows[0].values.install_events,3);}
+    assert.equal(requests.length,2,caseName);assert.equal(requests[1],xml);assert.equal(events[0].media_evidence?.transport,"json");
+    if(reason==="invalid_provider_response")assert.equal(events[1].media_evidence?.transport,"xml");
   }
 });
