@@ -14,7 +14,10 @@ builds the separate Android instrumentation APK. That test code is copied to
 as application code or exposed as a JavaScript bridge.
 
 After the existing signature/manifest/DEX checks and two visible-home cold starts,
-the same disposable API 37 emulator runs `ViralQuizAdsSdkTest`. The runner compares
+the PR check ends. An explicit `sdk_display=true` dispatch on reviewed `main`
+also runs `ViralQuizAdsSdkTest` on that run's verified emulator. The default
+is API 37. Select `compare_api35=true` with the display check for a single
+independent API 35 observation. The runner compares
 the installed base APK hash with the verified artifact, checks the instrumentation
 target and matching debug signing certificate, and refuses a different package.
 No Gradle rebuild occurs between installation and these checks.

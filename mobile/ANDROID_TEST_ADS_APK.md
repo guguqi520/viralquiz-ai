@@ -41,20 +41,20 @@ and signing diagnostics remain in the CI log if validation fails.
 
 ## Build selection
 
-The pull-request workflow `android-ads-compile.yml` automatically runs when its
-file, `mobile/**`, or its artifact/startup-verifier tests change. It uses the PR merge
-commit recorded by GitHub; both that SHA and the PR head SHA are in the receipt.
-Artifact names include source SHA, workflow run ID and attempt so retries do
-not reuse an old artifact name. Retention is seven days.
+Pull requests affecting the Android advertising runtime, package inputs or
+its guards run the demo-only build, signature checks, installation and two cold
+starts. They make no ad request. Each seven-day artifact records the checked
+merge SHA, PR head SHA, run ID and attempt.
 
-To retry a transient Google demo SDK failure on the current reviewed code,
-use GitHub Actions → **Build Android test advertising APK** → **Run workflow**
-and choose `main`. Other manual refs are skipped. The receipt records the exact
-main commit and `source_event=workflow_dispatch`, with no PR head. This runs
-the same demo-only SDK, package, startup and device acceptance tests, without
-an artificial code change. A failed callback or no-fill remains a failed gate.
-It does not request production ads, sign a release, enable purchases or upload
-to any store.
+For display acceptance, use **Build Android test advertising APK** on reviewed
+`main` with **sdk_display** enabled. Other manual refs are skipped. The default
+image is API 37. For a controlled comparison after a no-fill response, also
+select **compare_api35** to use a single API 35 emulator with the same Pixel 6
+profile. This does not change the target SDK or start a retry loop. Each run
+records the verified device API and checks the installed APK against its own
+build. Compare only runs on the same source when attributing a difference to
+the environment. A failed callback or no-fill fails the display check.
+A startup-only result cannot qualify a build to serve ads.
 
 ```sh
 ./gradlew --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest :app:compileReleaseJavaWithJavac \
@@ -77,7 +77,7 @@ the exact scope and the separate protected existing-member lane.
 
 ## Same-APK installation and cold-start gate
 
-After package verification, the workflow starts a disposable API 37 Google
+After package verification, the workflow starts a disposable Google
 APIs x86_64 emulator. `check_test_ads_launch.py` rejects an existing ViralQuiz
 installation, installs the already verified APK without replacement options,
 pulls the installed `base.apk`, and requires its SHA-256 to match the artifact.

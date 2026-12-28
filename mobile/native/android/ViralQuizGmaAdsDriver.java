@@ -130,7 +130,7 @@ public final class ViralQuizGmaAdsDriver implements ViralQuizAdsDriver {
             .put("interstitialReady", cachedAdReady());
     }
 
-    @Override public void requestConsent(Consumer<JSObject> callback) {
+    @Override public void requestConsent(boolean allowForm, Consumer<JSObject> callback) {
         if (!canPresent() || consentAttempt != null) {
             callback.accept(result("skipped", "consent_not_available")); return;
         }
@@ -150,6 +150,9 @@ public final class ViralQuizGmaAdsDriver implements ViralQuizAdsDriver {
                 if (consent.getConsentStatus() != ConsentInformation.ConsentStatus.REQUIRED) {
                     acceptConsent(attempt); return;
                 }
+                // A library return may refresh existing choices without UI.
+                // Only the home flow can prompt for a new choice.
+                if (!allowForm) { attempt.finish("skipped", "consent_required"); return; }
                 if (!consent.isConsentFormAvailable()) {
                     attempt.finish("skipped", "consent_unavailable"); return;
                 }

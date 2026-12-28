@@ -118,7 +118,7 @@ class AdsPolicyHarness {
             source = re.sub(r"^(?:package|import) .*;\n", "", source, flags=re.MULTILINE)
             source = source.replace("public final class ViralQuizGmaAdsDriver", "final class ViralQuizGmaAdsDriver")
             harness += "\n" + source
-        self.run_java(harness, "NativeAdsDriverHarness", "nativeAdsRaceScenarios=20")
+        self.run_java(harness, "NativeAdsDriverHarness", "nativeAdsRaceScenarios=21")
 
     @unittest.skipUnless(shutil.which("java"), "Java 21 needed for consent policy execution")
     def test_refusal_unknown_and_regional_consent_boundaries(self):

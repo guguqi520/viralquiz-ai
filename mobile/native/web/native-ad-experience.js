@@ -8,7 +8,7 @@
  const API='https://trfnodkchvztuomvvtkm.supabase.co/functions/v1/google-play-billing',PUB='sb_publishable_y7LQ7UOlEN2Iwi_PD_7stg_julwZr0i';
  const SESSION='vq_ad_session_v1',COUNTS='vq_ad_counts_v1',OFFER='vq_ad_offer_day_v1';
  const state={entitlement:null,readiness:null,owner:null,epoch:0,inflight:null,refreshTask:null,dialog:null,purchaseAbort:null,operation:false,billingBusy:false,
-  game:false,hidden:false,sharing:false,round:null,entry:true,entryDay:policy.day(),consent:false,homeTask:null,homeQueued:false};
+  game:false,hidden:false,sharing:false,round:null,libraryReturn:false,entry:true,entryDay:policy.day(),consent:false,homeTask:null,homeQueued:false};
  function stored(storage,key,fallback){try{const value=JSON.parse(storage.getItem(key)||'null');return value&&typeof value==='object'&&!Array.isArray(value)?value:fallback;}catch{return fallback;}}
  function durable(key){try{const raw=root.localStorage.getItem(key);if(raw===null)return {};const value=JSON.parse(raw);return value&&typeof value==='object'&&!Array.isArray(value)?value:null;}catch{return null;}}
  function put(storage,key,value){try{const raw=JSON.stringify(value);storage.setItem(key,raw);return storage.getItem(key)===raw;}catch{return false;}}
@@ -48,7 +48,7 @@
  function discard(){void Promise.resolve(plugin.discard()).catch(()=>{});}
  function suspend(){try{void Promise.resolve(plugin.suspendPresentation?.({})??plugin.discard()).catch(discard);}catch{discard();}}
  function protect({keepBreak=false,keepCache=false,keepDialog=false}={}){
-  state.epoch++;state.inflight?.abort();state.inflight=null;
+  state.epoch++;state.libraryReturn=false;state.inflight?.abort();state.inflight=null;
   if(!keepBreak){run.opportunity=false;persist();}
   if(!keepDialog)close();
   if(keepCache)suspend();else discard();
@@ -79,7 +79,8 @@
    finally{if(state.refreshTask===task)state.refreshTask=null;}
   })();state.refreshTask=task;return task.promise;
  }
- function guard(place='home'){return configured()&&visible()&&(place==='home'?atHome():atBreak())&&!state.sharing&&!busy()&&!state.dialog&&same(state.owner)&&policy.free(state.entitlement);}
+ function context(place){return configured()&&visible()&&(place==='home'?atHome():atBreak())&&!state.sharing&&!busy()&&!state.dialog;}
+ function guard(place='home'){return context(place)&&same(state.owner)&&policy.free(state.entitlement);}
  async function catalog(){
   const value=await root.VQNative?.controller?.load();
   const product=value?.catalog?.find(item=>item.plan==='remove_ads'&&item.productId==='general_remove_ads_google');
@@ -131,12 +132,12 @@
   if(!button){button=doc.createElement('button');button.id='native-ad-privacy';button.type='button';button.className='secondary';button.onclick=()=>void privacy();account.append(button);}
   button.textContent=root.VQAdCopy.text('privacy');button.hidden=!configured();
  }
- async function prepare(){
-  if(!guard()||state.consent||!mayPreload())return;
+ async function prepare(place='home'){
+  if(!guard(place)||state.consent||!mayPreload())return;
   const epoch=state.epoch;state.consent=true;
   try{
-   const value=await plugin.requestConsent({entitlement:state.entitlement});
-   if(epoch!==state.epoch||!guard())return;
+   const value=await plugin.requestConsent({entitlement:state.entitlement,allowForm:place==='home'});
+   if(epoch!==state.epoch||!guard(place))return;
    state.readiness={...state.readiness,...value};mountPrivacy();
    if(value?.consentReady===true&&mayPreload())await plugin.loadInterstitial({entitlement:state.entitlement});
   }catch{/* Gameplay never waits for an advertising service. */}
@@ -149,16 +150,27 @@
   if(epoch!==state.epoch||state.game||busy()||!visible()||!policy.free(state.entitlement)||!same(state.owner)||!mayPreload())return;
   try{await plugin.loadInterstitial({entitlement:state.entitlement});}catch{}
  }
- async function betweenRounds(){
-  if(!run.opportunity||!guard('break'))return;
+ async function betweenRounds(explicitReturn=false){
+  if(!run.opportunity||!context('break'))return;
+  // A direct library visit can outlast the last rights check without ever
+  // reaching home. Only an explicit return may renew that expired lease here.
+  const library=explicitReturn&&state.libraryReturn&&root.VQIsSafeAdBreak?.()===true;
+  if(!library&&!guard('break'))return;
   const epoch=state.epoch;run.opportunity=false;if(!persist())return;
   await refresh();if(epoch!==state.epoch||!guard('break'))return;
-  try{state.readiness={...state.readiness,...await plugin.readiness()};}catch{return;}
-  if(epoch!==state.epoch||!guard('break')||state.readiness.interstitialReady!==true)return;
+  let current;try{current=await plugin.readiness();}catch{return;}
+  if(epoch!==state.epoch||!guard('break')||current?.configured!==true)return;
+  state.readiness=current;
   const slot=availableSlot();if(!slot)return;const {today,count}=slot;
   if(!policy.interstitial({entitlement:state.entitlement,readiness:state.readiness,safeBreak:atBreak(),visible:visible(),busy:busy(),
    completedRounds:run.rounds,startedAt:run.startedAt,lastAdAt:run.lastAdAt,lastOfferAt:run.lastOfferAt,dailyCount:count,dailyDate:today,
    protectedResult:run.protectedResult}))return;
+  // This return is consumed. A silent refresh can warm a future break only.
+  if(current.consentReady!==true){
+   if(library&&current.consentReady===false&&current.interstitialReady===false)void prepare('break');
+   return;
+  }
+  if(current.interstitialReady!==true)return;
   // Reserve before presentation. If storage is unavailable, skip. On a crash
   // this may under-serve an ad; it cannot exceed the daily allowance.
   if(!put(root.localStorage,COUNTS,{day:today,count:count+1}))return;
@@ -189,6 +201,7 @@
    state.game=false;
    if(value.completed===true&&value.id===state.round&&value.surface!=='premium_library'){
     run.rounds=Math.min(run.rounds+1,100000);run.protectedResult=value.perfect===true;run.opportunity=true;persist();
+    state.libraryReturn=value.surface==='free_library'&&!run.protectedResult;
     if(!run.protectedResult)void warmAfterRound();
    }
    state.round=null;
@@ -212,7 +225,7 @@
  root.VQNativeAds=Object.freeze({refresh,protect,home,privacy,read:()=>state.entitlement});
  root.addEventListener('vq:game-state',onGame);
  root.addEventListener('vq:home',()=>{state.sharing=false;void home();});
- root.addEventListener('vq:between-rounds',()=>{state.sharing=false;void betweenRounds();});
+ root.addEventListener('vq:between-rounds',()=>{state.sharing=false;void betweenRounds(true);});
  root.addEventListener('vq:share-open',()=>{state.sharing=true;state.entry=false;protect();});
  root.addEventListener('vq:achievement',()=>{run.protectedResult=true;protect();});
  root.addEventListener('vq:native-session-changed',()=>{protect();unknown();state.billingBusy=false;run.rounds=0;persist();if(atHome())void home();});
@@ -226,7 +239,12 @@
  doc.addEventListener('visibilitychange',onVisibility);
  root.addEventListener('pageshow',event=>{if(event.persisted)onVisibility();});
  root.addEventListener('pagehide',()=>{state.hidden=true;protect({keepBreak:true,keepCache:true});});
- doc.addEventListener('click',event=>{const link=event.target.closest?.('a[href]');if(link&&/member-login|plans|premium|privacy|password/.test(link.getAttribute('href')||''))protect();},true);
+ doc.addEventListener('click',event=>{
+  const link=event.target.closest?.('a[href]');
+  if(link&&/member-login|plans|premium|privacy|password/.test(link.getAttribute('href')||''))protect();
+  // Cancel at selection, before the next category's asynchronous download.
+  else if(state.libraryReturn&&event.target.closest?.('button,a[href]')&&!event.target.closest?.('#return'))protect({keepCache:true});
+ },true);
  async function boot(){
   try{state.readiness=await plugin.readiness();}catch{return;}
   if(!configured())return;persist();mountPrivacy();
