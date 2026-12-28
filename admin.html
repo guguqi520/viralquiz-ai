@@ -10,7 +10,7 @@
   <title>管理中心 | ViralQuiz AI</title>
   <link rel="icon" href="app-icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="admin.css">
-  <script src="admin.js" defer></script>
+  <script src="admin.js?v=20261228a" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main">跳转到内容</a>
@@ -67,7 +67,7 @@
       <section class="view" id="view-stores" aria-label="商店与下载" hidden>
         <section id="google-play-panel" class="play-panel" aria-labelledby="google-play-title">
           <article class="card play-heading-card">
-            <div class="card-heading"><div><p class="eyebrow">GOOGLE PLAY · 官方统计</p><h2 id="google-play-title">Android 下载与地区分析</h2><p>ViralQuiz AI · com.playviralquiz.mobile</p></div><div class="play-actions"><span id="google-play-badge" class="badge neutral">等待读取</span><button type="button" id="google-play-sync" class="button primary compact">同步 Google Play 报表</button></div></div>
+            <div class="card-heading"><div><p class="eyebrow">GOOGLE PLAY · 官方统计</p><h2 id="google-play-title">Android 下载与地区分析</h2><p>ViralQuiz AI · com.playviralquiz.mobile</p></div><div class="play-actions"><span id="google-play-badge" class="badge neutral">等待读取</span><button type="button" id="google-play-sync" class="button primary compact">刷新报表显示</button></div></div>
             <p id="google-play-status" class="form-status" role="status" aria-live="polite">登录后读取官方报告及同步状态。</p>
             <p id="google-play-scope" class="help-text">Google Play 仅统计 Android；官方安装报表不按购买的正式／测试环境拆分。</p>
           </article>
@@ -78,7 +78,7 @@
             <article class="card"><div class="card-heading"><div><h2>最新安装存量</h2><p>各指标取最近有报告的一天，日期分别标注；不跨天累加。</p></div></div><div id="google-play-snapshots" class="metrics-grid play-snapshots"></div><p class="help-text">“活跃设备上的安装”表示最近使用过的设备仍装有 App，不代表当天打开 App 或玩过游戏的人数。</p></article>
             <article class="card"><div class="card-heading"><div><h2>国家、语言与版本分布</h2><p>同一指标的三个独立维度；不能把三个分布相加。</p></div><label class="play-dimension-control">分布指标<select id="google-play-breakdown-metric"><option value="install_events">安装事件</option><option value="update_events">更新事件</option><option value="uninstall_events">卸载事件</option><option value="active_device_installs">活跃设备安装量（最新快照）</option><option value="downloads">用户安装（旧字段）</option><option value="device_downloads">设备安装（旧字段）</option></select></label></div><p id="google-play-breakdown-note" class="help-text"></p><div class="play-distribution-grid"><section aria-labelledby="google-play-country-title"><h3 id="google-play-country-title">国家与地区</h3><div id="google-play-countries" class="bar-list"></div></section><section aria-labelledby="google-play-language-title"><h3 id="google-play-language-title">商店报告语言</h3><div id="google-play-languages" class="bar-list"></div></section><section aria-labelledby="google-play-version-title"><h3 id="google-play-version-title">应用版本</h3><div id="google-play-versions" class="bar-list"></div></section></div><details class="play-details"><summary>查看全部分布数据</summary><div id="google-play-breakdown-table" class="table-scroll"></div></details><p class="help-text">地区来自 Google Play 官方国家／地区报表，不推算省、市、年龄或个人位置；商店语言与游戏界面语言分别统计。</p></article>
             <article class="card"><div class="card-heading"><div><h2>每日官方数据明细</h2><p>日期保留 Google Play 的 America/Los_Angeles 时区。“—”表示缺失或不可用，0 才表示来源明确返回零。</p></div><button type="button" id="google-play-export" class="button secondary compact">导出 Google Play 明细</button></div><div id="google-play-daily-table" class="table-scroll"></div></article>
-            <article class="card"><div class="card-heading"><div><h2>来源与同步记录</h2><p>后台刷新和 Google 发布新数据是两个独立时间。</p></div></div><div id="google-play-source" class="definition-list"></div><p class="help-text">Google 每天采集数据，官方月度报表通常延迟 3–7 天更新。点击同步会检查最新报表；每分钟刷新只读取后台已收到的数据，不会让 Google 的报告提前产生。</p><div id="google-play-reports-table" class="table-scroll"></div><ul id="google-play-notes" class="plain-list"></ul></article>
+            <article class="card"><div class="card-heading"><div><h2>来源与同步记录</h2><p>后台刷新和 Google 发布新数据是两个独立时间。</p></div></div><div id="google-play-source" class="definition-list"></div><p class="help-text">Google 官方月度报表通常延迟 3–7 天更新；系统每天自动同步四次。点击刷新只重新读取后台已同步的数据，不会让 Google 的报告提前产生。</p><div id="google-play-reports-table" class="table-scroll"></div><ul id="google-play-notes" class="plain-list"></ul></article>
           </div>
           <article id="android-gameplay-panel" class="card play-activity-card" hidden>
             <div class="card-heading"><div><h2>Android 每天实际游戏玩家</h2><p>游戏后台记录 · 已验证账号开始游戏 · UTC 自然日</p></div><span class="badge purple">独立游戏数据源</span></div>
@@ -161,3 +161,4 @@
 <div id="toast" class="toast" role="status" hidden></div>
 </body>
 </html>
+
