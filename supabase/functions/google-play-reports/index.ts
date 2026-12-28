@@ -90,9 +90,6 @@ export async function handlePlayReports(request: Request, deps: Dependencies): P
   const url = new URL(request.url);
   if (url.search || !["/google-play-reports", "/functions/v1/google-play-reports"].includes(url.pathname) ||
     !request.headers.get("content-type")?.toLowerCase().startsWith("application/json")) return reply(origin, 400, { ok: false, error: "invalid_request" });
-  let input: ReturnType<typeof validateRequest>;
-  try { input = validateRequest(await boundedJson(request, origin ? 1024 : MAX_BATCH_BYTES)); } catch { return reply(origin, 400, { ok: false, error: "invalid_request" }); }
-  if (!input) return reply(origin, 400, { ok: false, error: "invalid_request" });
   const authorization = request.headers.get("authorization") ?? "";
   const token = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
   if (token.length < 20 || token.length > 16_384 || token.split(".").length !== 3 || !/^[A-Za-z0-9_.-]+$/.test(token)) return reply(origin, 401, { ok: false, error: "login_required" });
@@ -104,10 +101,13 @@ export async function handlePlayReports(request: Request, deps: Dependencies): P
       if (user.app_metadata.analytics_admin !== true) return reply(origin, 403, { ok: false, error: "admin_required" });
       userId = user.id;
     } else {
-      if (!["sync", "worker_prepare", "worker_commit"].includes(input.action)) return reply("", 403, { ok: false, error: "admin_required" });
       worker = await deps.verifyWorker(token);
       if (!worker) return reply("", 401, { ok: false, error: "login_required" });
     }
+    let input: ReturnType<typeof validateRequest>;
+    try { input = validateRequest(await boundedJson(request, origin ? 1024 : MAX_BATCH_BYTES)); } catch { return reply(origin, 400, { ok: false, error: "invalid_request" }); }
+    if (!input) return reply(origin, 400, { ok: false, error: "invalid_request" });
+    if (!origin && !["sync", "worker_prepare", "worker_commit"].includes(input.action)) return reply("", 403, { ok: false, error: "admin_required" });
     if (origin && (input.action === "worker_prepare" || input.action === "worker_commit")) return reply(origin, 403, {ok:false,error:"admin_required"});
     if (input.action === "worker_prepare") {
       const provider = deps.provider(); if (!provider?.workerManifest) throw Error("provider_not_configured");

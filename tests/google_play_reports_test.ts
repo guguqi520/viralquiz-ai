@@ -162,7 +162,7 @@ function fixture(user: VerifiedAccount | null = USER) {
 Deno.test("anonymous ordinary and editable-metadata users cannot read private reports or sync", async () => {
   const f = fixture();
   assert.equal((await handlePlayReports(request({ action: "dashboard" }, "https://attacker.invalid"), f.deps)).status, 403);
-  assert.equal((await handlePlayReports(request({ action: "dashboard" }, null), f.deps)).status, 403);
+  assert.equal((await handlePlayReports(request({ action: "dashboard" }, null), f.deps)).status, 401);
   for (const user of [null, { ...USER, is_anonymous: true }, { ...USER, email_confirmed_at: "" }]) assert.equal((await handlePlayReports(request({ action: "dashboard" }), fixture(user).deps)).status, 401);
   assert.equal((await handlePlayReports(request({ action: "sync" }), fixture({ ...USER, app_metadata: { premium_editor: true } }).deps)).status, 403);
   assert.equal(f.calls.length, 0); assert.equal(f.reads(), 0);
