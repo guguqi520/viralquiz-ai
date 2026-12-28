@@ -21,7 +21,7 @@
   try{
    if(root.location.origin!=='https://playviralquiz.com'||root.Capacitor?.getPlatform?.()&&root.Capacitor.getPlatform()!=='web')return false;
    const p=root.location.pathname;if(!/^\/(?:index|free-library|premium-library|premium-curriculum|daily-journey|plans|community|about|contact|privacy|sponsor)\.html$/.test(p)&&p!=='/')return false;
-   if(root.document.referrer){const ref=new URL(root.document.referrer);if(ref.search||ref.hash)return false;}
+   if(root.document.referrer){const ref=new URL(root.document.referrer);if(!HASHES.has(ref.hash||''))return false;for(const [key,value] of ref.searchParams){if(key!=='lang'||!(LANGS.has(value)||value==='system'))return false;}}
    const q=new URLSearchParams(root.location.search||'');for(const [k,v] of q){if(k!=='lang'||!(LANGS.has(v)||v==='system'))return false;}
    return HASHES.has(root.location.hash||'');
   }catch{return false;}
