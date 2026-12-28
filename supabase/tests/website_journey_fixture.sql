@@ -11,6 +11,9 @@ insert into admin_analytics.traffic(event_id,session_id,user_id,page,platform,la
 ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeee11','ffffffff-ffff-4fff-8fff-fffffffffff1','11111111-1111-4111-8111-111111111111','member-login.html','web','en','desktop','email-signin.invalid',now()),
 ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeee12','ffffffff-ffff-4fff-8fff-fffffffffff1','11111111-1111-4111-8111-111111111111','member-login.html','web','en','desktop','email-signin.invalid',now()),
 ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeee13','ffffffff-ffff-4fff-8fff-fffffffffff9','11111111-1111-4111-8111-111111111111','member-login.html','web','en','desktop','email-signin.invalid',now());
+-- Exercise the real gateway validator as well as direct test rows.
+delete from admin_analytics.request_limits where key like 'traffic-day:%';
+select fixture.assert(public.vq_admin_analytics_gateway_v1('11111111-1111-4111-8111-111111111111','traffic','{"event_id":"eeeeeeee-eeee-4eee-8eee-eeeeeeeeee14","session_id":"ffffffff-ffff-4fff-8fff-fffffffffff1","page":"member-login.html","platform":"web","language":"und","device":"unknown","referrer":"email-signin.invalid"}')->>'ok'='true','real gateway accepts signin marker with verified identity');
 do $$declare d jsonb; today jsonb;begin
  d:=public.vq_admin_analytics_gateway_v1('33333333-3333-4333-8333-333333333333','dashboard','{"days":7,"environment":"live"}');
  select value into today from jsonb_array_elements(d->'series') where value->>'date'=(now() at time zone 'UTC')::date::text;
