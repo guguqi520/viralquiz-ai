@@ -1,85 +1,85 @@
 {
-  "date": "2026-12-28",
+  "date": "2026-12-29",
   "general": [
     [
-      "Rule: for the token COLD, swap the first two letters, then shift every letter back by one in the alphabet. Which option is the result?",
-      "规则：对词语 COLD，先交换前两个字母，再把每个字母在字母表中往前移一位。哪一项是结果？",
+      "A route is printed as S → A ↑ B ← C ↓ D ← C → B ↓ A ← S. The rule says the return half must be the reverse of the outward half with each arrow flipped. Which arrow is wrong in the return half?",
+      "一条路线印成 S → A ↑ B ← C ↓ D ← C → B ↓ A ← S。规则说返回半段必须是出发半段的倒序并且每个箭头都翻转。返回半段里哪个箭头是错的？",
       [
-        "NBKC|NBKC",
-        "NCKB|NCKB",
-        "MBKC|MBKC",
-        "NBJC|NBJC"
+        "↑|↑",
+        "→|→",
+        "↓|↓",
+        "←|←"
       ],
       0
     ],
     [
-      "Assume perfect mixing and exact volume addition. A cup has 120 mL coffee and 80 mL milk. Then 40 mL of the mixture is poured out, and 40 mL of milk is added. What is the final coffee concentration?",
-      "假设充分混合且体积可以精确相加。杯中有120毫升咖啡和80毫升牛奶。先倒出40毫升混合液，再加入40毫升牛奶。最终咖啡浓度是多少？",
+      "A sealed uniform block floats in freshwater with 1/4 of its volume above the surface. It is then placed in another liquid with density 1.2 times freshwater and still floats. Assume its mass stays the same and ignore surface effects. What fraction is above the surface now?",
+      "一个密封且均匀的方块在淡水中漂浮时，露出水面的体积是 1/4。现在把它放入另一种密度是淡水 1.2 倍的液体中，它仍然漂浮。假设质量不变并忽略表面效应，此时露出液面的体积分数是多少？",
       [
-        "45%|45%",
-        "48%|48%",
-        "50%|50%",
-        "60%|60%"
-      ],
-      1
-    ],
-    [
-      "Rule: each ▲ becomes ■, each ■ becomes ●, and each ● becomes ▲. Then reverse the whole row. Starting row: ▲ ■ ●. What comes next?",
-      "规则：每个▲变成■，每个■变成●，每个●变成▲，然后把整行倒过来。起始行：▲ ■ ●。下一行是什么？",
-      [
-        "■ ▲ ●|■ ▲ ●",
-        "● ■ ▲|● ■ ▲",
-        "▲ ■ ●|▲ ■ ●",
-        "▲ ● ■|▲ ● ■"
-      ],
-      3
-    ],
-    [
-      "A printed row is ●●○●●●○●. Count every overlapping adjacent pair of ●●. How many are there?",
-      "一行点是 ●●○●●●○●。把每个相邻的 ●● 都算一次，允许重叠。一共有多少个？",
-      [
-        "2|2",
-        "4|4",
-        "3|3",
-        "5|5"
+        "1/4 of the volume above the surface|1/4 的体积露出液面",
+        "1/2 of the volume above the surface|1/2 的体积露出液面",
+        "3/8 of the volume above the surface|3/8 的体积露出液面",
+        "5/8 of the volume above the surface|5/8 的体积露出液面"
       ],
       2
     ],
     [
-      "For the quoted English token, count only letters and use vowels a e i o u. Which token has exactly 5 letters, exactly 2 vowels, and both vowels are o?",
-      "只计算英文引号词元中的字母，元音只算 a e i o u。哪个词元正好有 5 个字母、正好 2 个元音，而且这两个元音都是 o？",
+      "Apply this rule to a 4-letter token: keep letters 2 and 4, then reverse them. Which token becomes NO?",
+      "对一个 4 个字母的英文 token 按这个规则处理：只保留第 2 和第 4 个字母，然后把它们倒过来。哪个 token 会变成 NO？",
       [
-        "level|level",
-        "civic|civic",
-        "alien|alien",
-        "robot|robot"
+        "BARK|BARK",
+        "LAMP|LAMP",
+        "MORN|MORN",
+        "SIDE|SIDE"
       ],
-      3
+      2
+    ],
+    [
+      "Find the only integer from 10 to 20 such that n+2 is divisible by 3 and n-1 is divisible by 4. What is n?",
+      "找出 10 到 20 之间唯一的整数 n：n+2 能被 3 整除，且 n-1 能被 4 整除。n 是多少？",
+      [
+        "13|13",
+        "12|12",
+        "17|17",
+        "19|19"
+      ],
+      0
+    ],
+    [
+      "A sealed ideal gas sample has V1 = 4.0 L at P1 = 80 kPa and T1 = 300 K. It changes to P2 = 120 kPa and T2 = 360 K, with the amount of gas unchanged. Assume ideal-gas behavior. What is V2?",
+      "一份密封的理想气体样品，初态为 V1 = 4.0 L，P1 = 80 kPa，T1 = 300 K。它变到 P2 = 120 kPa，T2 = 360 K，且气体物质的量不变。假设符合理想气体行为。V2 是多少？",
+      [
+        "3.2 L|3.2 L",
+        "2.4 L|2.4 L",
+        "4.8 L|4.8 L",
+        "6.0 L|6.0 L"
+      ],
+      0
     ]
   ],
   "general_explanations": [
     [
-      "Follow the rule exactly on the token COLD. First swap the first two letters to get OCLD. Then move every letter one step backward in the alphabet: O to N, C to B, L to K, and D to C, giving NBKC. The other choices fail because they either skip the swap or shift letters in the wrong direction.",
-      "严格按规则处理词语 COLD。先交换前两个字母，得到 OCLD。再把每个字母在字母表中往前移一位：O 变 N，C 变 B，L 变 K，D 变 C，于是得到 NBKC。其他选项要么漏掉交换，要么把移动方向弄反了。"
+      "The outward arrows are → ↑ ← ↓. The return path must use the reverse order with each arrow flipped, so it should be ↑ → ↓ ←. The printed return begins with ←, which is the opposite of what the rule requires, so ↑ is the missing correct arrow for that slot.",
+      "外出的箭头是 → ↑ ← ↓。返回段必须按相反顺序并且每个箭头都翻转，所以应为 ↑ → ↓ ←。印出的返回段一开始用了 ←，这与规则不符，因此那个位置应填 ↑。"
     ],
     [
-      "The cup starts with 200 mL total and 120 mL of that is coffee, so the coffee fraction is 120/200 = 60%. Removing 40 mL of well-mixed liquid removes 24 mL coffee, leaving 96 mL coffee in 160 mL total. Adding 40 mL milk brings the total back to 200 mL, so the final concentration is 96/200 = 48%.",
-      "杯中最初共有200毫升，其中120毫升是咖啡，所以咖啡占60%。先倒出40毫升混合液，会带走24毫升咖啡，剩下96毫升咖啡和160毫升液体。再加入40毫升牛奶后，总量回到200毫升，因此最终咖啡浓度是96/200=48%。"
+      "In freshwater, the block has 1/4 above the surface, so 3/4 is submerged. For a floating object, submerged fraction equals object density divided by liquid density. Thus the block's density is 3/4 of freshwater. In the denser liquid, the submerged fraction becomes (3/4) / 1.2 = 5/8, so the part above water is 1 - 5/8 = 3/8. The other options match the freshwater case or use the wrong density ratio.",
+      "在淡水中，上浮 1/4，就表示有 3/4 浸没。漂浮时，浸没体积分数等于物体密度除以液体密度，所以方块密度是淡水密度的 3/4。到了密度变为 1.2 倍的液体里，浸没部分变成 (3/4) / 1.2 = 5/8，因此露出部分是 3/8。"
     ],
     [
-      "Apply the rule in order: each ▲ becomes ■, each ■ becomes ●, and each ● becomes ▲. Starting from ▲ ■ ●, the transformed row is ■ ● ▲. Then reverse that row to get ▲ ● ■. Only the last option matches both steps exactly.",
-      "先按顺序应用规则：每个▲变成■，每个■变成●，每个●变成▲。从▲ ■ ●出发，先得到■ ● ▲。再把这一行倒过来，结果就是▲ ● ■。只有第四个选项同时满足这两步。"
+      "Use the exact rule on each 4-letter token: keep letters 2 and 4, then reverse those two letters. For MORN, the kept letters are O and N, and reversing them gives NO. Check the others: each produces a different two-letter result, so MORN is the only match.",
+      "按规则处理每个四字母词：只保留第 2 和第 4 个字母，然后把这两个字母倒过来。对 MORN 来说，保留的是 O 和 N，倒过来得到 NO。其余选项按同样规则都会得到不同结果，所以只有 MORN 符合。"
     ],
     [
-      "Scan the dot string one step at a time and count only adjacent filled pairs that overlap are allowed. In ●●○●●●○●, the pairs are the first two dots, then the pair in positions 4-5, and again 5-6, for a total of 3. The other options miss one overlap or count a gap that is not a pair.",
-      "逐个查看这个点串，只数相邻的两个实心点，而且允许重叠。在 ●●○●●●○● 里，第一对在第1到第2位，第二对在第4到第5位，第三对在第5到第6位，所以一共是3。其他选项要么漏掉重叠，要么把隔开的点算成了一对。"
+      "Let n be the number. The conditions say n+2 is divisible by 3, so n leaves remainder 1 when divided by 3. Also n-1 is divisible by 4, so n leaves remainder 1 when divided by 4. The only number from 10 to 20 with both remainders is 13. The other choices fail one of the two divisibility rules.",
+      "设这个数为 n。题目说 n+2 能被 3 整除，所以 n 除以 3 余 1；又说 n-1 能被 4 整除，所以 n 除以 4 余 1。10 到 20 之间同时满足这两个余数条件的只有 13。其他选项至少会违反一条整除条件。"
     ],
     [
-      "The token must have exactly 5 letters, exactly 2 vowels, and both vowels must be o. Robot fits: r o b o t. Level has e vowels, civic has i vowels, and alien has 3 vowels. So only option 3 works.",
-      "这个词元必须正好 5 个字母，正好 2 个元音，而且这两个元音都必须是 o。robot 符合：r o b o t。level 的元音是 e，civic 的元音是 i，alien 有 3 个元音。所以只有选项 3 成立。"
+      "For an ideal gas with unchanged amount of gas, use V2 = V1 times P1 over P2 times T2 over T1. Substituting the given values gives 4.0 times 80 over 120 times 360 over 300 = 3.2 L. The other choices come from mixing the ratios or dropping one factor.",
+      "对于物质的量不变的理想气体，用 V2 = V1×P1/P2×T2/T1。代入数据得 4.0×80/120×360/300 = 3.2 L。其余选项通常是把比例关系用错，或者漏掉了其中一个因子。"
     ]
   ],
-  "publication_id": "57bb7e63397de850576b695f",
+  "publication_id": "502795e11dfcdc44370c4aa0",
   "review_policy": "ai_independent_review_v1",
   "schema_version": 2
 }
