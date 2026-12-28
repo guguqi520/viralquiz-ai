@@ -88,11 +88,11 @@ test("revoked administrator clears Play and gameplay private values",async()=>{
   await ui.loadGooglePlay(async()=>{throw Object.assign(Error("admin_required"),{status:403,code:"admin_required"});});
   assert.equal(ui.getState().data,null);assert.equal(text("google-play-metrics"),"");assert.equal(text("android-gameplay-metrics"),"");assert.equal(document.getElementById("android-gameplay-panel").hidden,true);
 });
-test("sync serializes clicks, calls dedicated endpoint then reloads official data",async()=>{
+test("refresh serializes clicks and reads saved reports without triggering the old importer",async()=>{
   setup();const response=deferred(),calls=[];
-  const read=async(body,endpoint)=>{calls.push({body,endpoint});return body.action==="sync"?response.promise:official();};
-  const pending=ui.syncGooglePlay(read);await ui.syncGooglePlay(read);assert.equal(calls.length,1);response.resolve({ok:true,status:"connected",objects_synced:2,rows_synced:10});await pending;
-  assert.deepEqual(calls.map(call=>call.body.action),["sync","dashboard"]);assert.ok(calls.every(call=>call.endpoint==="google-play-reports"));assert.equal(ui.getState().googlePlaySyncing,false);assert.match(text("google-play-status"),/更新 2 份报表/);
+  const read=async(body,endpoint)=>{calls.push({body,endpoint});return response.promise;};
+  const pending=ui.syncGooglePlay(read);await ui.syncGooglePlay(read);assert.equal(calls.length,1);response.resolve(official());await pending;
+  assert.deepEqual(calls.map(call=>call.body.action),["dashboard"]);assert.ok(calls.every(call=>call.endpoint==="google-play-reports"));assert.equal(ui.getState().googlePlaySyncing,false);assert.match(text("google-play-status"),/每天自动同步四次/);
 });
 test("Google report permission errors leave the signed-in administrator and existing data intact",async()=>{
   setup();ui.reset({googlePlay:official()});await ui.syncGooglePlay(async()=>{throw Object.assign(Error("reports_permission_denied"),{status:502,code:"reports_permission_denied"});});
@@ -137,3 +137,4 @@ test("modern install events remain separate from legacy downloads and unknown la
   assert.equal(ui.googlePlayDaily(d)[0].downloads,2);assert.equal(ui.googlePlayDaily(d)[0].install_events,3);
   document.getElementById("google-play-breakdown-metric").value="active_device_installs";ui.renderGooglePlayBreakdowns();assert.match(text("google-play-breakdown-table"),/2026-12-15/);
 });
+

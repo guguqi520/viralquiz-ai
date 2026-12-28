@@ -221,8 +221,8 @@
     }
     const names={not_connected:["待连接","neutral"],connected:["官方报表已接入","green"],syncing:["正在同步","blue"],error:["同步待恢复","amber"],no_reports:["等待官方报表","amber"]},statusInfo=names[source?.status]||["等待读取","neutral"];
     indicator.textContent=statusInfo[0];indicator.className="badge "+statusInfo[1];
-    const activeMessage=state.googlePlaySyncing?"正在向 Google 检查并同步最新报表…":state.googlePlayLoading?"正在读取 Google Play 官方数据…":"";
-    status.textContent=activeMessage||state.googlePlayError||state.googlePlaySyncMessage||(source?.last_error?googlePlayErrorText(source.last_error):d?source.status==="no_reports"?"已检查来源，Google 尚未提供可用报表。缺少报表不代表零下载。":source.status==="not_connected"?"尚未收到成功同步记录。配置完成后可点击同步检查官方报表。":"已读取后台保存的官方报表。":"等待连接 Google Play 数据服务。");
+    const activeMessage=state.googlePlaySyncing?"正在刷新已同步的报表…":state.googlePlayLoading?"正在读取 Google Play 官方数据…":"";
+    status.textContent=activeMessage||state.googlePlayError||state.googlePlaySyncMessage||(source?.last_error?googlePlayErrorText(source.last_error):d?source.status==="no_reports"?"已检查来源，Google 尚未提供可用报表。缺少报表不代表零下载。":source.status==="not_connected"?"尚未收到成功同步记录。系统会按计划检查官方报表。":"已读取后台保存的官方报表。":"等待连接 Google Play 数据服务。");
     $("google-play-scope").textContent="范围：Google Play Android 全部官方安装数据。正式／测试购买筛选不能拆分商店安装；这里不提供正式下载与测试下载的分列。";
     if(!d)return;
     const c=d.coverage,flow=key=>d.totals.find(row=>row.metric===key),note=key=>{const item=flow(key);return item?"有数值 "+count(item.known_days)+" / "+count(item.reported_days)+" 个报告日 · 空值会使合计不可用":"等待此指标的官方报告";};
@@ -253,7 +253,7 @@
     const privacyEpoch=state.privacyEpoch,request=++playSyncRequest;
     const current=()=>!!state.data&&privacyEpoch===state.privacyEpoch&&request===playSyncRequest;
     state.googlePlaySyncing=true;state.googlePlayError="";state.googlePlaySyncMessage="";renderGooglePlay();
-    try{const response=await read({action:"sync"},"google-play-reports");if(!current())return;if(response.ok!==true||!["connected","no_reports"].includes(response.status))throw Error("invalid_google_play_response");state.googlePlaySyncMessage=response.status==="no_reports"?"同步已完成，Google 尚未提供可用报表；没有报告不等于零下载。":"同步已完成 · 更新 "+count(response.objects_synced)+" 份报表，接收 "+count(response.rows_synced)+" 行数据。";await loadGooglePlay(read);}
+    try{await loadGooglePlay(read);if(current()&&!state.googlePlayError)state.googlePlaySyncMessage="已刷新后台报表显示。Google 官方报表由系统每天自动同步四次，来源数据可能延迟。";}
     catch(error){if(!current())return;if([401,403].includes(error.status)||error.message==="session_changed"){clearPrivate();access("需要重新验证管理权限","请使用已授权的管理员账户登录。",true,true);return;}state.googlePlayError=googlePlayErrorText(error);}
     finally{if(current()){state.googlePlaySyncing=false;renderGooglePlay();}}
   }
@@ -516,3 +516,4 @@
   document.addEventListener("visibilitychange",()=>{if(!document.hidden&&state.data&&$("auto-refresh").checked&&!state.aiBusy)void load(true);});
   renderScenario();void load();
 })();
+

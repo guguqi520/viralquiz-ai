@@ -9,7 +9,7 @@ on:
         required: true
         default: false
       compare_api35:
-        description: 'Use an API 35 emulator for this demo display check only (default API 37)'
+        description: 'Use API 35 for this run (also works without requesting an ad, manual default API 37)'
         type: boolean
         required: false
         default: false
@@ -58,7 +58,9 @@ jobs:
     timeout-minutes: 30
     env:
       VQ_RUN_SDK_DISPLAY: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.sdk_display == true }}
-      VQ_TEST_ADS_API: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.sdk_display == true && inputs.compare_api35 == true && '35' || '37' }}
+      # Cover API 35 startup alongside the separate API 37 ten-language suite.
+      # Image selection must never opt a run into a real SDK request.
+      VQ_TEST_ADS_API: ${{ (github.event_name == 'pull_request' || inputs.compare_api35 == true) && '35' || '37' }}
       VQ_TEST_ADS_SOURCE_EVENT: ${{ github.event_name }}
       VQ_TEST_ADS_SOURCE_SHA: ${{ github.sha }}
       VQ_TEST_ADS_PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}

@@ -421,3 +421,78 @@ test("snapshot-only reports may not fall back to a contentless reference",async(
  f.respond(async()=>({ok:false,status:400,json:async()=>({ok:false,error:"invalid_request"})}));
  await f.submit();assert.equal(f.requests.length,1);assert(f.requests[0].body.question_snapshot);assert.equal(f.requests[0].body.message,undefined);
 });
+
+test("English guest fixes a local error before sending, then sees the receipt without an email",async()=>{
+ const f=fixture();f.api.mountForm(f.stage,{mode:"contact",topic:"technical_issue",hideTopic:true});
+ const send=f.stage.querySelector(".vq-feedback-send"),status=f.stage.querySelector(".vq-feedback-status");
+ assert.equal(send.textContent,"Send feedback");assert.equal(send.type,"submit");
+ await f.submit();assert.equal(f.requests.length,0);assert.equal(send.textContent,"Send feedback");
+ assert.equal(status.textContent,f.registered.questionFeedback.en.missingEvidence);
+ f.message().value="The next question never appeared.";await f.message().emit("input");
+ assert.equal(status.textContent,"");assert.equal(send.disabled,false);
+ const receipt=f.stage.querySelector(".vq-feedback-receipt");let shown=false;
+ receipt.scrollIntoView=()=>{shown=!receipt.hidden;};await f.submit();
+ assert.equal(f.requests.length,1);assert.equal(f.requests[0].body.reply_email,undefined);
+ assert.equal(f.authRequests.length,0);assert.equal(f.document.activeElement,receipt);assert(shown);
+ assert.equal(receipt.querySelector(".vq-feedback-ticket").dataset.ticketReference,"VQ-1234567890ABCDEF1234");
+});
+
+test("hidden manual question references cannot taint a new topic or a subsequent report",async()=>{
+ const f=fixture(),form=f.api.mountForm(f.stage,{mode:"contact",editReference:true,hideTopic:true});
+ form.setTopic("unclear_question");f.input("question_id").value="not a valid reference";await f.input("question_id").emit("input");
+ form.setTopic("technical_issue");await describedSubmit(f);
+ assert.equal(f.requests.length,1);assert.equal(f.requests[0].body.question_id,undefined);
+ await f.stage.querySelector(".vq-feedback-secondary").click();form.setTopic("unclear_question");
+ f.input("question_id").value="gq-synthetic";await f.input("question_id").emit("input");await describedSubmit(f);
+ assert.equal(f.requests[1].body.question_id,"gq-synthetic");await f.stage.querySelector(".vq-feedback-secondary").click();
+ assert.equal(f.input("question_id").value,"");assert.equal(f.stage.querySelector(".vq-feedback-ticket"),null);
+});
+
+test("receipt must match the service contract and a lost receipt cannot change native retry metadata",async()=>{
+ const f=fixture("en",{native:true});let builds=0;
+ f.box.Capacitor={getPlatform:()=>"android",registerPlugin:()=>({feedbackInfo:async()=>{
+  if(++builds===1)throw Error("temporary unavailability");
+  return {currentBuild:10026,model:"Pixel 7",os:"15"};
+ }})};
+ f.api.mountForm(f.stage,{mode:"contact"});f.input("include_diagnostics").checked=true;
+ const receipt={ok:true,ticket_reference:"VQ-1234567890ABCDEF1234",received_at:"2026-12-13T08:00:00Z",duplicate:true};
+ for(const invalid of [{ticket_reference:[receipt.ticket_reference]},{received_at:"2026-12-13T08:00:00.1234567Z"},{}]){
+  f.respond(async()=>({ok:true,json:async()=>({...receipt,...invalid})}));await describedSubmit(f);
+  assert.deepEqual(f.requests.at(-1).body,f.requests[0].body);
+  if(Object.keys(invalid).length)assert.equal(f.stage.querySelector(".vq-feedback-ticket"),null);
+ }
+ assert.equal(f.stage.querySelector(".vq-feedback-ticket").textContent,receipt.ticket_reference);
+});
+
+test("guest screenshot remains private, takes the place of a description and is cleared for another report",async()=>{
+ const f=fixture(),create=f.document.createElement,jpeg="/9j/"+"A".repeat(40);
+ f.document.createElement=tag=>{
+  const node=create(tag);
+  if(tag==="canvas"){node.getContext=()=>({fillRect(){},drawImage(){}});node.toDataURL=()=>"data:image/jpeg;base64,"+jpeg;}
+  return node;
+ };
+ f.box.createImageBitmap=async()=>({width:100,height:80});
+ f.api.mountForm(f.stage,{mode:"contact",topic:"technical_issue"});
+ const file=f.input("screenshot"),preview=f.stage.querySelector(".vq-feedback-screenshot");
+ file.files=[{type:"image/png",size:128}];await file.emit("change");
+ assert(!preview.hidden);assert(!f.stage.querySelector(".vq-feedback-email").href.includes(jpeg));
+ await f.submit();assert.equal(f.requests.length,1);assert.equal(f.requests[0].body.screenshot_jpeg,jpeg);
+ assert.equal(f.requests[0].body.reply_email,undefined);assert.equal(f.requests[0].body.message,undefined);
+ await f.stage.querySelector(".vq-feedback-secondary").click();assert(preview.hidden);await f.submit();assert.equal(f.requests.length,1);
+});
+
+test("late verified email cannot change a retry after the original anonymous reply address was left blank",async()=>{
+ const f=fixture("en",{token:"signed-in"});let finish;
+ f.respondAuth(()=>new Promise(done=>finish=done));f.api.mountForm(f.stage,{mode:"contact"});await settle();
+ f.respond(async()=>{throw Error("lost receipt");});await describedSubmit(f);
+ finish({ok:true,json:async()=>({email:"late@example.test",email_confirmed_at:"2026-12-16"})});await settle();
+ assert.equal(f.input("reply_email").value,"");await f.submit();assert.deepEqual(f.requests[1].body,f.requests[0].body);
+});
+
+test("zero-width mailto and invisible snapshot fallback do not deliver empty reports",async()=>{
+ const f=fixture();f.api.open({questionRef:"gq-1",mode:"free-library",questionSnapshot:{prompt:"Which?",options:["A","B"]}});
+ f.message().value="\u200b";await f.message().emit("input");
+ const event=await f.dialog().querySelector(".vq-feedback-email").click();assert(event.defaultPrevented);
+ f.respond(async()=>({ok:false,status:400,json:async()=>({ok:false,error:"invalid_request"})}));
+ await f.submit();assert.equal(f.requests.length,1);assert.equal(f.requests[0].body.message,undefined);
+});

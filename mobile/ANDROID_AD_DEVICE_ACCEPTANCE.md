@@ -14,10 +14,11 @@ builds the separate Android instrumentation APK. That test code is copied to
 as application code or exposed as a JavaScript bridge.
 
 After the existing signature/manifest/DEX checks and two visible-home cold starts,
-the PR check ends. An explicit `sdk_display=true` dispatch on reviewed `main`
-also runs `ViralQuizAdsSdkTest` on that run's verified emulator. The default
-is API 37. Select `compare_api35=true` with the display check for a single
-independent API 35 observation. The runner compares
+the PR check on API 35 ends. The ten-language smoke suite runs on API 37.
+Manual startup checks default to API 37. Selecting `compare_api35=true`
+chooses API 35 independently of the ad request setting. Only an explicit
+`sdk_display=true` dispatch on reviewed `main` also runs `ViralQuizAdsSdkTest`
+on that run's verified emulator. The runner compares
 the installed base APK hash with the verified artifact, checks the instrumentation
 target and matching debug signing certificate, and refuses a different package.
 No Gradle rebuild occurs between installation and these checks.

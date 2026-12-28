@@ -1343,6 +1343,48 @@ public class ViralQuizSmokeTest {
         }
     }
 
+    private void awaitGuestEditorClosed() throws Exception {
+        // Selecting a topic focuses the textarea. The WebView and the native
+        // IME can resize independently, even when innerHeight == visualViewport.height.
+        awaitVisualFrame();
+        long deadline = SystemClock.uptimeMillis() + 12_000;
+        long stableSince = 0, nextHide = 0;
+        String previous = null;
+        while (SystemClock.uptimeMillis() < deadline) {
+            AtomicReference<String> window = new AtomicReference<>();
+            boolean requestHide = SystemClock.uptimeMillis() >= nextHide;
+            instrumentation.runOnMainSync(() -> {
+                WebView view = activity.getBridge().getWebView();
+                androidx.core.view.WindowInsetsCompat insets = androidx.core.view.ViewCompat.getRootWindowInsets(view);
+                if (insets == null || !view.isShown() || !view.hasWindowFocus()) return;
+                if (insets.isVisible(androidx.core.view.WindowInsetsCompat.Type.ime())) {
+                    if (requestHide) {
+                        android.view.inputmethod.InputMethodManager keyboard =
+                            (android.view.inputmethod.InputMethodManager) activity.getSystemService(Context.INPUT_METHOD_SERVICE);
+                        keyboard.hideSoftInputFromWindow(view.getWindowToken(), 0);
+                    }
+                    return;
+                }
+                int[] origin = new int[2];
+                view.getLocationOnScreen(origin);
+                window.set(origin[0] + ":" + origin[1] + ":" + view.getWidth() + ":" + view.getHeight());
+            });
+            if (requestHide && window.get() == null) nextHide = SystemClock.uptimeMillis() + 750;
+            String viewport = evaluate("(()=>{const v=window.visualViewport;" +
+                "if(document.activeElement?.matches('input,textarea')||" +
+                "(v&&(v.height<innerHeight-2||Math.abs(v.offsetTop)>1)))return null;" +
+                "return [innerWidth,innerHeight,scrollY,v?.height];})()");
+            long now = SystemClock.uptimeMillis();
+            String current = window.get() == null || viewport == null || "null".equals(viewport)
+                ? null : window.get() + viewport;
+            if (current == null || !current.equals(previous)) stableSince = now;
+            else if (now - stableSince >= 500) return;
+            previous = current;
+            Thread.sleep(125);
+        }
+        throw new AssertionError("Guest editor or native keyboard did not settle before Send");
+    }
+
     @Test public void guestReportsUseVisibleFieldsAndReturnAReceiptInAllTenLanguages() throws Exception {
         for (String locale : LOCALES) {
             openPage("contact.html", locale, "!!document.querySelector('#contact-form .vq-feedback-send') && !!document.querySelector('#ios-community-entry')");
@@ -1364,18 +1406,33 @@ public class ViralQuizSmokeTest {
                 "function edit(name,value){const field=form.elements.namedItem(name);field.value=value;field.dispatchEvent(new Event('input',{bubbles:true}));}" +
                 "edit('question_id','ui:feedback-probe');edit('message','Question feedback test');" +
                 "edit('reply_email','fixture@example.invalid');edit('reply_email','');document.activeElement.blur();" +
-                "return window.__feedbackProbe.length===0;})()"));
-            instrumentation.runOnMainSync(() -> {
-                WebView view = activity.getBridge().getWebView();
-                android.view.inputmethod.InputMethodManager keyboard =
-                    (android.view.inputmethod.InputMethodManager) activity.getSystemService(Context.INPUT_METHOD_SERVICE);
-                keyboard.hideSoftInputFromWindow(view.getWindowToken(), 0);
-            });
-            assertEventually("!window.visualViewport || window.visualViewport.height>=innerHeight-2");
+                "const send=form.querySelector('.vq-feedback-send'),events=window.__guestEvents={touch:0,click:0,submit:0};" +
+                "send.addEventListener('touchstart',e=>{if(e.isTrusted)events.touch++},{capture:true,passive:true});" +
+                "send.addEventListener('click',e=>{if(e.isTrusted)events.click++},true);" +
+                "form.addEventListener('submit',e=>{if(e.isTrusted&&e.submitter===send)events.submit++},true);" +
+                "return window.__feedbackProbe.length===0&&['question_id','message','reply_email'].every(name=>" +
+                "form.elements.namedItem(name).getClientRects().length>0);})()"));
+            awaitGuestEditorClosed();
             evaluate("document.querySelector('#contact-form .vq-feedback-send').scrollIntoView({behavior:'instant',block:'center'});true");
             awaitVisualFrame();
+            // One delivered touch only. Observe the real submit and the rendered
+            // receipt independently of the test-only transport response.
             tapVisible("#contact-form .vq-feedback-send");
-            assertEventually("document.querySelector('#contact-form .vq-feedback-receipt:not([hidden]) .vq-feedback-ticket')?.textContent==='VQ-1234567890ABCDEF1234'");
+            try {
+                assertEventually("(()=>{const ticket=document.querySelector('#contact-form .vq-feedback-receipt:not([hidden]) .vq-feedback-ticket');" +
+                    "return ticket?.textContent==='VQ-1234567890ABCDEF1234'&&ticket.dataset.ticketReference===ticket.textContent&&" +
+                    "ticket.getClientRects().length>0&&getComputedStyle(ticket).visibility==='visible'&&" +
+                    "document.querySelector('#contact-form form')?.hidden;})()");
+                assertEquals("Trusted guest Send / " + locale, "true", evaluate(
+                    "__guestEvents.touch===1&&__guestEvents.click===1&&__guestEvents.submit===1&&__feedbackProbe.length===1"));
+            } catch (AssertionError failure) {
+                // Counts and flags only. Never print a request, input, reply address or token.
+                String stages = evaluate("JSON.stringify({touch:window.__guestEvents?.touch,click:window.__guestEvents?.click," +
+                    "submit:window.__guestEvents?.submit,requests:window.__feedbackProbe?.length," +
+                    "rejected:!!document.querySelector('#contact-form .vq-feedback-status.is-error')," +
+                    "pending:!!document.querySelector('#contact-form .vq-feedback-send:disabled')})");
+                throw new AssertionError("Guest Send / " + locale + " / " + stages, failure);
+            }
             assertEquals("true", evaluate("(()=>{const entries=window.__feedbackProbe,req=entries[0],body=req.body;" +
                 "return entries.length===1 && !req.auth && body.topic==='unclear_question' && body.platform==='android' && " +
                 "body.locale==='" + locale + "' && body.question_id==='ui:feedback-probe' && body.message==='Question feedback test' && " +

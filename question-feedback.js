@@ -16,7 +16,8 @@ const locale=()=>LOCALES.includes(root.VQLocale?.get())?root.VQLocale.get():"en"
 const text=(key,vars={},code=locale())=>root.VQQuestionFeedbackCopy?.message(key,code,vars)||key;
 const codePoints=value=>Array.from(value).length;
 const validReference=value=>typeof value==="string"&&REFERENCE.test(value);
-const slug=value=>typeof value==="string"&&/^[a-z0-9][a-z0-9-]{0,39}$/.test(value)?value:"contact";
+const slug=value=>typeof value==="string"&&/^[a-z][a-z0-9_-]{0,39}$/.test(value)?value:"contact";
+const hasDescription=value=>/[^\s\p{Cf}]/u.test(value);
 // Read the existing sign-in session only in memory; do not send it to feedback intake.
 function sessionToken(){
  try{
@@ -77,12 +78,12 @@ function values(input,context){
  if(email&&(email.length>254||!/^[\x21-\x7E]+$/.test(email)||!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email)))throw Error("invalid_email");
  const result={action:"submit",topic,locale:LOCALES.includes(context.locale)?context.locale:locale(),mode:slug(context.mode||context.surface),platform:platform(),version:VERSION};
  if(questionId)result.question_id=questionId;
- if(message)result.message=message;
+ if(hasDescription(message))result.message=message;
  if(email)result.reply_email=email;
  const evidence=input.include_evidence!==false&&questionId&&PUBLIC_EVIDENCE_MODES.has(result.mode)&&EVIDENCE_TOPICS.has(topic)?questionSnapshot(context.questionSnapshot):null;
  if(evidence)result.question_snapshot=evidence;
  if(input.screenshot_jpeg){if(!validScreenshot(input.screenshot_jpeg))throw Error("invalid_screenshot");result.screenshot_jpeg=input.screenshot_jpeg;}
- if(!message.replace(/[\s\p{Cf}]/gu,"")&&!evidence&&!result.screenshot_jpeg)throw Error("missing_evidence");
+ if(!result.message&&!evidence&&!result.screenshot_jpeg)throw Error("missing_evidence");
  return result;
 }
 async function installedInfo(){
@@ -99,8 +100,13 @@ async function installedInfo(){
 async function deliver(state,input,context){
  const body=values(input,context),snapshot=body.question_snapshot;
  const originalIdentity=sessionToken();
- const info=await installedInfo();body.version=info.version;
- if(input.include_diagnostics){
+ // A transient plugin failure must not turn an unchanged retry into a new
+ // ticket. Reuse only the version and diagnostics already sent for this draft.
+ const previous=state.requestId&&state.signature?JSON.parse(state.signature):null;
+ const reuseInfo=previous?.platform===body.platform&&!!previous.diagnostics===!!input.include_diagnostics;
+ const info=reuseInfo?previous:await installedInfo();body.version=info.version;
+ if(reuseInfo&&input.include_diagnostics)body.diagnostics=previous.diagnostics;
+ else if(input.include_diagnostics){
   // Do not send full URLs, query strings, user-agent strings, serials or IDs.
   const path=root.location?.pathname?.split("/").at(-1)||"index.html",diagnostics={};
   if(/^[a-z0-9-]{1,48}\.html$/.test(path))diagnostics.page=path;
@@ -137,7 +143,7 @@ async function deliver(state,input,context){
    response=await post();data=await response.json().catch(()=>null);
   }
   if(!response.ok||data?.ok!==true)throw Error(data?.error||"service_unavailable");
-  if(!/^VQ-[0-9A-F]{20}$/.test(data.ticket_reference)||typeof data.received_at!=="string"||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(data.received_at)||!Number.isFinite(Date.parse(data.received_at))||typeof data.duplicate!=="boolean")throw Error("service_unavailable");
+  if(typeof data.ticket_reference!=="string"||!/^VQ-[0-9A-F]{20}$/.test(data.ticket_reference)||typeof data.received_at!=="string"||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})$/.test(data.received_at)||!Number.isFinite(Date.parse(data.received_at))||typeof data.duplicate!=="boolean")throw Error("service_unavailable");
   return {ticket_reference:data.ticket_reference,received_at:data.received_at,duplicate:data.duplicate,...(snapshot&&!body.question_snapshot?{evidenceOmitted:true}:{})};
  }finally{clearTimeout(timeout);}
 }
@@ -209,7 +215,7 @@ function form(container,context={}){
  const code=LOCALES.includes(context.locale)?context.locale:locale(),ctx=Object.freeze({...context,locale:code});
  const key=context.draftKey||((context.questionRef||"general")+":"+slug(context.mode||context.surface)+":"+code),state=stateFor(key,ctx),prefix="vq-feedback-"+(++sequence);
  let formSession=sessionToken(),disposed=false,lookup=null,identityChanges=0;
- if(!state.emailEdited)state.reply_email="";
+ if(!state.emailEdited&&!state.signature&&!state.pending)state.reply_email="";
  const wrap=element("div","vq-feedback"),body=element("form","vq-feedback-form");body.noValidate=true;body.autocomplete="off";
  const summary=element("section","vq-feedback-receipt");summary.hidden=true;summary.tabIndex=-1;summary.setAttribute("role","status");
  const label=(key,input)=>{const item=element("label","vq-feedback-label",text(key,{},code));item.htmlFor=input.id;return item;};
@@ -287,13 +293,13 @@ function form(container,context={}){
  }
  function populate(){
   if(lookup)return lookup;
-  if(state.emailEdited||disposed||state.pending||state.receipt)return Promise.resolve();
+  if(state.emailEdited||disposed||state.pending||state.receipt||state.signature)return Promise.resolve();
   const generation=identityChanges;
   lookup=(async()=>{
    const result=await verifiedReplyEmail();
    if(disposed)return;
    checkSession();
-   if(result&&generation===identityChanges&&result.token===formSession&&!state.pending&&!state.receipt&&!state.emailEdited&&!email.value){email.value=result.email;sync();}
+   if(result&&generation===identityChanges&&result.token===formSession&&!state.pending&&!state.receipt&&!state.signature&&!state.emailEdited&&!email.value){email.value=result.email;sync();}
   })().finally(()=>{
    lookup=null;
    if(generation!==identityChanges&&formSession&&!disposed&&!state.pending&&!state.receipt&&!state.emailEdited&&!email.value)void populate();
@@ -301,7 +307,7 @@ function form(container,context={}){
   return lookup;
  }
  function onFocus(){if(!disposed&&checkSession())void populate();}
- mail.addEventListener("click",event=>{if(checkSession()){event.preventDefault();void populate();return;}if(!message.value.trim()){event.preventDefault();state.error="missing_evidence";paint();message.focus();}});
+ mail.addEventListener("click",event=>{if(checkSession()){event.preventDefault();void populate();return;}if(!hasDescription(message.value)){event.preventDefault();state.error="missing_evidence";paint();message.focus();}});
  screenshot.addEventListener("change",async()=>{
   checkSession();const file=screenshot.files?.[0];if(!file)return;
   clearShot();const run=++shotGeneration;shotLoading=true;state.error=null;paint();
@@ -311,6 +317,7 @@ function form(container,context={}){
  });
  removeShot.addEventListener("click",()=>{clearShot();state.error=null;paint();});
  function sync(){
+  if(editableReference&&!QUESTION_TOPICS.has(topic.value))question.value="";
   Object.assign(state,input());counter.textContent=text("characters",{count:codePoints(message.value)},code);
   refBox.hidden=!editableReference||!QUESTION_TOPICS.has(topic.value);question.required=QUESTION_TOPICS.has(topic.value);
   if(evidenceRow)evidenceRow.hidden=!EVIDENCE_TOPICS.has(topic.value);
@@ -328,11 +335,11 @@ function form(container,context={}){
   }
   body.hidden=false;summary.hidden=true;summary.replaceChildren();
   for(const control of [topic,question,message,email,send,include,screenshot,removeShot,diagnostic])control.disabled=state.pending||shotLoading;
-  send.textContent=text(state.pending?"sending":state.error?"retry":"send",{},code);
+  send.textContent=text(state.pending?"sending":state.error&&state.requestId?"retry":"send",{},code);
   status.textContent=state.pending?text("sending",{},code):state.error?text(errorKey(state.error),{},code):"";
   status.classList.toggle("is-error",!!state.error);status.setAttribute("role",state.error?"alert":"status");
  }
- for(const control of [topic,question,message,email,include,diagnostic])control.addEventListener("input",()=>{checkSession();if(control===email)state.emailEdited=true;sync();});
+ for(const control of [topic,question,message,email,include,diagnostic])control.addEventListener("input",()=>{checkSession();if(control===email)state.emailEdited=true;sync();if(state.error){state.error=null;paint();}});
  topic.addEventListener("change",sync);include.addEventListener("change",sync);diagnostic.addEventListener("change",sync);
  const notify=()=>{for(const listener of state.listeners)listener();};
  state.listeners.add(paint);paintShot();sync();paint();for(const event of ["focus","storage","vq:native-session-changed"])root.addEventListener?.(event,onFocus);void populate();
@@ -343,19 +350,22 @@ function form(container,context={}){
   if(previousGeneration!==identityChanges){state.error="invalid_request";notify();void populate();return;}
   // Submit exactly what the player could review at click time. A late email
   // lookup must never add an address to a blank or already submitted form.
-  const generation=identityChanges,submission=input();
+  sync();const generation=identityChanges,submission=input();
   state.pending=true;state.error=null;notify();
   try{
    const receipt=await deliver(state,submission,ctx);
    checkSession();if(generation!==identityChanges)return;
-   state.receipt=receipt;state.emailEdited=false;clearShot();diagnostic.checked=false;message.value="";email.value="";sync();
+   state.receipt=receipt;state.emailEdited=false;clearShot();diagnostic.checked=false;message.value="";email.value="";if(editableReference)question.value="";sync();
    state.signature=null;state.requestId=null;
   }
   catch(error){checkSession();if(generation===identityChanges)state.error=error.message||"service_unavailable";}
   finally{
    state.pending=false;notify();
    if(generation!==identityChanges){void populate();}
-   else if(wrap.isConnected){(state.receipt?summary:status).focus({preventScroll:true});}
+   else if(wrap.isConnected){
+    const target=state.receipt?summary:status;
+    target.focus({preventScroll:true});target.scrollIntoView?.({block:"nearest",inline:"nearest"});
+   }
   }
  });
  return Object.freeze({setTopic(value){if(!availableTopics.includes(value)||state.pending)return false;checkSession();if(state.receipt){state.receipt=null;state.signature=null;state.requestId=null;}topic.value=value;state.error=null;sync();paint();void populate();(context.hideTopic?message:topic).focus();return true;},focus(){(context.hideTopic?message:topic).focus();},destroy(){disposed=true;shotGeneration++;for(const event of ["focus","storage","vq:native-session-changed"])root.removeEventListener?.(event,onFocus);state.listeners.delete(paint);},get element(){return wrap;}});
