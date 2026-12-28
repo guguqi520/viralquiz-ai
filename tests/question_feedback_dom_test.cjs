@@ -468,14 +468,14 @@ test("guest screenshot remains private, takes the place of a description and is 
  const f=fixture(),create=f.document.createElement,jpeg="/9j/"+"A".repeat(40);
  f.document.createElement=tag=>{
   const node=create(tag);
-  if(tag==="canvas"){node.getContext=()=>({fillRect(){},drawImage(){}});node.toDataURL=()=>"data:image/jpeg;base64,"+jpeg;}
+  if(tag==="canvas"){node.getContext=()=>({fillRect(){},drawImage(){},getImageData(x,y,width,height){return{width,height};},putImageData(image){node.rendered=image;}});node.toDataURL=()=>"data:image/jpeg;base64,"+jpeg;}
   return node;
  };
  f.box.createImageBitmap=async()=>({width:100,height:80});
  f.api.mountForm(f.stage,{mode:"contact",topic:"technical_issue"});
  const file=f.input("screenshot"),preview=f.stage.querySelector(".vq-feedback-screenshot");
  file.files=[{type:"image/png",size:128}];await file.emit("change");
- assert(!preview.hidden);assert(!f.stage.querySelector(".vq-feedback-email").href.includes(jpeg));
+ assert(!preview.hidden);assert.equal(preview.rendered.width,100);assert.equal(preview.rendered.height,80);assert(!f.stage.querySelector(".vq-feedback-email").href.includes(jpeg));
  await f.submit();assert.equal(f.requests.length,1);assert.equal(f.requests[0].body.screenshot_jpeg,jpeg);
  assert.equal(f.requests[0].body.reply_email,undefined);assert.equal(f.requests[0].body.message,undefined);
  await f.stage.querySelector(".vq-feedback-secondary").click();assert(preview.hidden);await f.submit();assert.equal(f.requests.length,1);
@@ -495,4 +495,27 @@ test("zero-width mailto and invisible snapshot fallback do not deliver empty rep
  const event=await f.dialog().querySelector(".vq-feedback-email").click();assert(event.defaultPrevented);
  f.respond(async()=>({ok:false,status:400,json:async()=>({ok:false,error:"invalid_request"})}));
  await f.submit();assert.equal(f.requests.length,1);assert.equal(f.requests[0].body.message,undefined);
+});
+
+test("guest question report returns one visible Android-style receipt after clearing the reply address",async()=>{
+ for(const locale of ["en","zh-CN","es","pt-BR","ja","de","fr","zh-TW","id","ko"]){
+  const f=fixture(locale,{native:true});
+  f.box.Capacitor={getPlatform:()=>"android"};
+  const form=f.api.mountForm(f.stage,{surface:"contact",mode:"contact",editReference:true,hideTopic:true,locale,topic:"contact"});
+  form.setTopic("unclear_question");
+  for(const [field,value] of [[f.input("question_id"),"ui:feedback-probe"],[f.message(),"Question feedback test"],[f.input("reply_email"),"fixture@example.invalid"],[f.input("reply_email"),""]]){
+   field.value=value;await field.emit("input");
+  }
+  const send=f.stage.querySelector(".vq-feedback-send");
+  assert.equal(send.type,"submit");assert(!send.disabled);
+  await f.submit();
+  assert.equal(f.requests.length,1);assert.equal(f.authRequests.length,0);
+  const {body,options}=f.requests[0];
+  assert.equal(body.platform,"android");assert.equal(body.locale,locale);
+  assert.equal(body.topic,"unclear_question");assert.equal(body.question_id,"ui:feedback-probe");
+  assert.equal(body.message,"Question feedback test");assert(!("reply_email" in body));assert(!("token" in body));
+  assert(!new Headers(options.headers).has("Authorization"));
+  const receipt=f.stage.querySelector(".vq-feedback-receipt");
+  assert(!receipt.hidden);assert.equal(receipt.querySelector(".vq-feedback-ticket").textContent,"VQ-1234567890ABCDEF1234");
+ }
 });

@@ -235,11 +235,18 @@ function form(container,context={}){
  message.setAttribute("aria-describedby",counter.id+" "+requirement.id);
  const screenshot=element("input");screenshot.type="file";screenshot.name="screenshot";screenshot.id=prefix+"-screenshot";screenshot.accept="image/png,image/jpeg";
  const screenshotHelp=element("p","vq-feedback-note",text("screenshotHelp",{},code));screenshotHelp.id=prefix+"-screenshot-help";screenshot.setAttribute("aria-describedby",screenshotHelp.id);
- const preview=element("img","vq-feedback-screenshot");preview.alt=text("screenshotLabel",{},code);preview.hidden=true;
+ const preview=element("canvas","vq-feedback-screenshot");preview.setAttribute("role","img");preview.setAttribute("aria-label",text("screenshotLabel",{},code));preview.hidden=true;
  const removeShot=element("button","vq-feedback-remove-screenshot",text("removeScreenshot",{},code));removeShot.type="button";removeShot.hidden=true;
  let shotGeneration=0,shotLoading=false;
- function paintShot(){const value=state.screenshot_jpeg;preview.hidden=removeShot.hidden=!value;if(value)preview.src="data:image/jpeg;base64,"+value;else preview.removeAttribute("src");}
- function clearShot(){shotGeneration++;shotLoading=false;state.screenshot_jpeg="";screenshot.value="";paintShot();}
+ // contact.html only allows same-origin images. Draw the in-memory draft
+ // directly, without a data URL or a change to the page's security policy.
+ function paintShot(){
+  const pixels=state.thumbnail;
+  preview.hidden=removeShot.hidden=!pixels;
+  preview.width=pixels?.width||0;preview.height=pixels?.height||0;
+  if(pixels)preview.getContext("2d").putImageData(pixels,0,0);
+ }
+ function clearShot(){shotGeneration++;shotLoading=false;state.screenshot_jpeg="";state.thumbnail=null;screenshot.value="";paintShot();}
  async function encodeShot(file){
   if(!file||!["image/png","image/jpeg"].includes(file.type)||file.size>8*1024*1024||file.size<32||!root.createImageBitmap)throw Error("invalid_screenshot");
   const bitmap=await root.createImageBitmap(file);
@@ -252,7 +259,14 @@ function form(container,context={}){
     ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
     for(const quality of [.86,.72,.58,.44]){
      const result=canvas.toDataURL("image/jpeg",quality).slice("data:image/jpeg;base64,".length);
-     if(validScreenshot(result))return result;
+     if(validScreenshot(result)){
+      const ratio=Math.min(1,320/Math.max(canvas.width,canvas.height));
+      canvas.width=Math.max(1,Math.round(canvas.width*ratio));
+      canvas.height=Math.max(1,Math.round(canvas.height*ratio));
+      ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+      return {jpeg:result,thumbnail:ctx.getImageData(0,0,canvas.width,canvas.height)};
+     }
     }
    }
    throw Error("invalid_screenshot");
@@ -311,7 +325,7 @@ function form(container,context={}){
  screenshot.addEventListener("change",async()=>{
   checkSession();const file=screenshot.files?.[0];if(!file)return;
   clearShot();const run=++shotGeneration;shotLoading=true;state.error=null;paint();
-  try{const value=await encodeShot(file);checkSession();if(run!==shotGeneration||disposed)return;state.screenshot_jpeg=value;paintShot();}
+  try{const value=await encodeShot(file);checkSession();if(run!==shotGeneration||disposed)return;state.screenshot_jpeg=value.jpeg;state.thumbnail=value.thumbnail;paintShot();}
   catch{if(run===shotGeneration&&!disposed)state.error="invalid_screenshot";}
   finally{if(run===shotGeneration&&!disposed){shotLoading=false;paint();}}
  });
