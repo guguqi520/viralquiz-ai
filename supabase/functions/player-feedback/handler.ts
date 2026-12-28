@@ -10,7 +10,8 @@ export const UUID = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
 const REFERENCE = /^VQ-[A-F0-9]{20}$/;
 const TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})$/;
 const STATUS = ["open", "in_progress", "resolved"];
-const MAX_BODY = 24576;
+const MAX_BODY = 220000;
+const MAX_SCREENSHOT = 192000;
 type Shape = Record<string, unknown>;
 export type FeedbackAction = "submit" | "admin_list" | "admin_get" | "admin_set_status";
 export type VerifiedAccount = { id: string; role: string; email_confirmed_at: string; is_anonymous: boolean; app_metadata?: Shape };
@@ -22,7 +23,7 @@ export function shape(value: unknown): value is Shape { return value !== null &&
 function keys(value: Shape, allowed: readonly string[]): boolean { return Object.keys(value).every(key => allowed.includes(key)); }
 function integer(value: unknown, low: number, high: number): value is number { return Number.isInteger(value) && Number(value) >= low && Number(value) <= high; }
 function time(value: unknown): value is string { return typeof value === "string" && TIME.test(value) && Number.isFinite(Date.parse(value)); }
-const trim = (value: string) => value.replace(/^[ \t\r\n]+|[ \t\r\n]+$/g, "");
+const trim = (value: string) => value.trim();
 function optional(value: unknown): string | null | false {
   return value === null || value === undefined ? null : typeof value === "string" ? trim(value) || null : false;
 }
@@ -55,12 +56,49 @@ export function validQuestionSnapshot(s: unknown): s is Shape {
  const spaces=2*Object.keys(s).length-1+s.options.length-1;
  return new TextEncoder().encode(JSON.stringify(s)).length+spaces<=12000;
 }
-type Validation = { action: FeedbackAction; payload: Shape } | { error: "invalid_request" | "sensitive_information" };
+// The client decodes and re-encodes a user-selected PNG/JPEG via canvas.
+// Accept only a bounded JPEG image, not SVG, a URL, arbitrary files, EXIF,
+// embedded comments or trailing bytes. Never parse it as executable content.
+export function validScreenshot(value: unknown): value is string {
+ if(typeof value!=="string"||value.length<32||value.length>MAX_SCREENSHOT||value.length%4!==0||!/^[A-Za-z0-9+/]+={0,2}$/.test(value))return false;
+ let b: Uint8Array;
+ try{const raw=atob(value);if(btoa(raw)!==value)return false;b=Uint8Array.from(raw,c=>c.charCodeAt(0));}catch{return false;}
+ if(b[0]!==255||b[1]!==216||b[b.length-2]!==255||b[b.length-1]!==217)return false;
+ let i=2, frame=false, scan=false;
+ while(i<b.length-2){
+  if(b[i++]!==255)return false;
+  while(b[i]===255)i++;
+  const marker=b[i++];
+  if(marker===217)return frame&&scan&&i===b.length;
+  if(marker===0||marker===216||marker===1||(marker>=208&&marker<=215))return false;
+  const length=(b[i]<<8)|b[i+1];
+  if(length<2||i+length>b.length-2)return false;
+  if(marker===0xc0||marker===0xc2){
+   if(frame||length<11||b[i+2]!==8)return false;
+   const height=(b[i+3]<<8)|b[i+4],width=(b[i+5]<<8)|b[i+6],components=b[i+7];
+   if(width<16||height<16||width>1440||height>1440||!([1,3].includes(components))||length!==8+components*3)return false;
+   frame=true;
+  }else if(marker>=0xc0&&marker<=0xcf&&![0xc4].includes(marker))return false;
+  if(marker===0xfe||(marker>=0xe1&&marker<=0xef&&marker!==0xe2&&marker!==0xee))return false;
+  if(marker===0xe0&&(length>64||String.fromCharCode(...b.slice(i+2,i+7))!=="JFIF\u0000"))return false;
+  i+=length;
+  if(marker===0xda){
+   if(!frame)return false;scan=true;
+   while(i<b.length-2){if(b[i]!==255){i++;continue;}const next=b[i+1];if(next===0||next>=208&&next<=215){i+=2;continue;}break;}
+  }
+ }
+ return i===b.length-2&&frame&&scan;
+}
+export function validDiagnostics(value: unknown): value is Shape {
+ if(!shape(value)||!keys(value,["page","model","os"])||Object.keys(value).length===0)return false;
+ return Object.entries(value).every(([key,v])=>typeof v==="string"&&(key==="page"?/^[a-z0-9-]{1,48}\.html$/.test(v):/^[A-Za-z0-9][A-Za-z0-9 ._()+-]{0,79}$/.test(v))&&!containsSensitiveInformation(v));
+}
+type Validation = { action: FeedbackAction; payload: Shape } | { error: "invalid_request" | "sensitive_information" | "missing_evidence" | "invalid_screenshot" };
 export function validateFeedbackRequest(raw: unknown): Validation {
   const invalid = { error: "invalid_request" } as const;
   if (!shape(raw)) return invalid;
   if (raw.action === "submit") {
-    if (!keys(raw, ["action", "request_id", "topic", "question_id", "locale", "mode", "platform", "version", "message", "reply_email", "question_snapshot"]) ||
+    if (!keys(raw, ["action", "request_id", "topic", "question_id", "locale", "mode", "platform", "version", "message", "reply_email", "question_snapshot", "screenshot_jpeg", "diagnostics"]) ||
       typeof raw.request_id !== "string" || !UUID.test(raw.request_id) || typeof raw.topic !== "string" || !TOPICS.includes(raw.topic as typeof TOPICS[number]) ||
       typeof raw.locale !== "string" || !LANGUAGES.includes(raw.locale as typeof LANGUAGES[number]) ||
       typeof raw.mode !== "string" || !/^[a-z][a-z0-9_-]{0,39}$/.test(raw.mode) ||
@@ -72,9 +110,12 @@ export function validateFeedbackRequest(raw: unknown): Validation {
       (message !== null && ([...message].length > 1500 || /[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/.test(message) || /[\uD800-\uDFFF]/u.test(message))) ||
       (email !== null && (email.length > 254 || !/^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+$/.test(email)))) return invalid;
     if (raw.question_snapshot !== undefined && (!question || !PUBLIC_EVIDENCE_MODES.has(raw.mode) || !EVIDENCE_TOPICS.has(raw.topic) || !validQuestionSnapshot(raw.question_snapshot))) return invalid;
+    if(raw.diagnostics!==undefined&&!validDiagnostics(raw.diagnostics))return invalid;
+    if(raw.screenshot_jpeg!==undefined&&!validScreenshot(raw.screenshot_jpeg))return {error:"invalid_screenshot"};
+    if(!message?.replace(/[\s\p{Cf}]/gu,"")&&raw.question_snapshot===undefined&&raw.screenshot_jpeg===undefined)return {error:"missing_evidence"};
     if ([question, message, email, raw.mode, raw.version].some(containsSensitiveInformation)) return { error: "sensitive_information" };
     return { action: "submit", payload: { request_id: raw.request_id.toLowerCase(), topic: raw.topic, question_id: question,
-      locale: raw.locale, mode: raw.mode, platform: raw.platform, version: raw.version, message, reply_email: email, ...(raw.question_snapshot===undefined?{}:{question_snapshot:raw.question_snapshot}) } };
+      locale: raw.locale, mode: raw.mode, platform: raw.platform, version: raw.version, message, reply_email: email, ...(raw.question_snapshot===undefined?{}:{question_snapshot:raw.question_snapshot}), ...(raw.screenshot_jpeg===undefined?{}:{screenshot_jpeg:raw.screenshot_jpeg}), ...(raw.diagnostics===undefined?{}:{diagnostics:raw.diagnostics}) } };
   }
   if (raw.action === "admin_list") {
     const limit = raw.limit === undefined ? 20 : raw.limit, offset = raw.offset === undefined ? 0 : raw.offset;
@@ -145,6 +186,8 @@ function ticket(raw: unknown, detail: boolean): Shape | null {
           !validQuestionSnapshot(raw.question_snapshot)) return null;
       result.question_snapshot = raw.question_snapshot;
     }
+    if(raw.screenshot_jpeg!==undefined){if(!validScreenshot(raw.screenshot_jpeg))return null;result.screenshot_jpeg=raw.screenshot_jpeg;}
+    if(raw.diagnostics!==undefined){if(!validDiagnostics(raw.diagnostics))return null;result.diagnostics=raw.diagnostics;}
   } else {
     if (typeof raw.has_message !== "boolean" || typeof raw.has_reply_email !== "boolean") return null;
     result.has_message = raw.has_message; result.has_reply_email = raw.has_reply_email;
@@ -185,7 +228,7 @@ export async function handleFeedbackRequest(req: Request, deps: FeedbackDependen
     if (parsed.action.startsWith("admin_") && (!user || user.app_metadata?.premium_editor !== true)) return failure(origin, 403, "admin_required");
     const result = await deps.executeRpc(user?.id ?? null, parsed.action, parsed.payload);
     if (result.ok !== true) {
-      const error = ["invalid_request", "sensitive_information", "invalid_session", "request_conflict", "rate_limited", "admin_required", "ticket_not_found", "status_conflict"].includes(String(result.error)) ? String(result.error) : "service_unavailable";
+      const error = ["invalid_request", "sensitive_information", "missing_evidence", "invalid_screenshot", "invalid_session", "request_conflict", "rate_limited", "admin_required", "ticket_not_found", "status_conflict"].includes(String(result.error)) ? String(result.error) : "service_unavailable";
       const status = error === "invalid_session" ? 401 : error === "admin_required" ? 403 : error === "ticket_not_found" ? 404 :
         ["request_conflict", "status_conflict"].includes(error) ? 409 : error === "rate_limited" ? 429 : error === "service_unavailable" ? 503 : 400;
       const retry = error === "rate_limited" && integer(result.retry_after_seconds, 1, 86400) ? result.retry_after_seconds : error === "rate_limited" ? 3600 : undefined;

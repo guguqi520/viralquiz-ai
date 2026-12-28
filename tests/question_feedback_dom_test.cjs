@@ -83,7 +83,7 @@ test("a game redraw cannot retarget an open report and closing focuses the repla
 });
 test("editing a failed draft creates a new request id; empty translation reports still need a question reference",async()=>{
  const f=fixture();f.api.mountForm(f.stage,{mode:"contact",editReference:true});assert.equal(f.stage.querySelector(".vq-feedback-reference").hidden,true);f.topic().value="translation_issue";await f.topic().emit("change");assert.equal(f.stage.querySelector(".vq-feedback-reference").hidden,false);await f.submit();assert.equal(f.requests.length,0);assert.match(f.stage.querySelector(".vq-feedback-status").textContent,/reference/);
- f.input("question_id").value="gq-synthetic";await f.input("question_id").emit("input");f.respond(async()=>({ok:false,json:async()=>({ok:false,error:"rate_limited"})}));await f.submit();const id=f.requests[0].body.request_id;assert.equal(Object.hasOwn(f.requests[0].body,"message"),false);
+ f.input("question_id").value="gq-synthetic";await f.input("question_id").emit("input");await f.submit();assert.equal(f.requests.length,0);f.message().value="Synthetic initial report.";await f.message().emit("input");f.respond(async()=>({ok:false,json:async()=>({ok:false,error:"rate_limited"})}));await f.submit();const id=f.requests[0].body.request_id;assert.equal(f.requests[0].body.message,"Synthetic initial report.");
  f.message().value="An updated synthetic note.";await f.message().emit("input");await f.submit();assert.notEqual(f.requests.at(-1).body.request_id,id);assert.equal(f.message().value,"An updated synthetic note.");
  assert(f.stage.querySelector(".vq-feedback-email").href.startsWith("mailto:admin@playviralquiz.com?"));
 });
@@ -99,10 +99,10 @@ test("contact topic shortcuts focus the message and show a reference only when o
  assert.equal(controller.setTopic("technical_issue"),true);assert.equal(f.stage.querySelector(".vq-feedback-reference").hidden,true);assert.equal(f.document.activeElement,f.message());
  f.message().value="Synthetic contact shortcut.";await f.submit();assert.equal(f.requests.at(-1).body.topic,"technical_issue");assert.equal(f.stage.querySelector(".vq-feedback-receipt").hidden,false);
  assert.equal(controller.setTopic("suggestion"),true);assert.equal(f.stage.querySelector(".vq-feedback-receipt").hidden,true);assert.equal(f.document.activeElement,f.message());
- const known=fixture();known.api.mountForm(known.stage,{mode:"contact",questionRef:"gq-synthetic-contact",editReference:true,hideTopic:true});assert.equal(known.input("question_id").type,"hidden");assert.equal(known.stage.querySelector(".vq-feedback-reference").hidden,true);await known.submit();assert.equal(known.requests.at(-1).body.question_id,"gq-synthetic-contact");
+ const known=fixture();known.api.mountForm(known.stage,{mode:"contact",questionRef:"gq-synthetic-contact",editReference:true,hideTopic:true});assert.equal(known.input("question_id").type,"hidden");assert.equal(known.stage.querySelector(".vq-feedback-reference").hidden,true);known.message().value="Synthetic contact issue.";await known.submit();assert.equal(known.requests.at(-1).body.question_id,"gq-synthetic-contact");
 });
 test("only one request is sent while pending and late completion does not focus a closed dialog",async()=>{
- const f=fixture();f.api.attach(f.stage,{questionRef:"gq-pending",mode:"home"});await settle();const opener=f.stage.querySelector("button");await opener.click();let resolve;f.respond(()=>new Promise(done=>resolve=done));
+ const f=fixture();f.api.attach(f.stage,{questionRef:"gq-pending",mode:"home"});await settle();const opener=f.stage.querySelector("button");await opener.click();let resolve;f.respond(()=>new Promise(done=>resolve=done));f.message().value="Synthetic pending report.";
  const pending=f.submit();await settle();await f.submit();assert.equal(f.requests.length,1);assert.equal(f.dialog().querySelector(".vq-feedback-send").disabled,true);
  await f.dialog().emit("keydown",{key:"Escape"});resolve({ok:true,json:async()=>({ok:true,ticket_reference:"VQ-1234567890ABCDEF1234",received_at:"2026-12-13T08:00:00Z",duplicate:false})});await pending;assert.equal(f.document.activeElement,opener);assert.equal(f.dialog(),null);
  await opener.click();assert.equal(f.dialog().querySelector(".vq-feedback-receipt").hidden,false);assert.equal(f.requests.length,1);
@@ -114,7 +114,7 @@ test("question evidence opt-out persists across close, reopening and failed deli
  f.api.attach(f.stage,{questionRef:"gq-evidence-opt-out",mode:"free-library",timed:true,questionSnapshot:snapshot});await settle();const opener=f.stage.querySelector("button");await opener.click();
  assert.equal(f.input("include_evidence").checked,true);f.input("include_evidence").checked=false;await f.input("include_evidence").emit("change");
  await f.dialog().emit("keydown",{key:"Escape"});await opener.click();assert.equal(f.input("include_evidence").checked,false);
- f.respond(async()=>({ok:false,json:async()=>({ok:false,error:"service_unavailable"})}));await f.submit();const first=f.requests.at(-1).body;assert.equal(Object.hasOwn(first,"question_snapshot"),false);
+ await f.submit();assert.equal(f.requests.length,0);f.message().value="Synthetic opt-out report.";await f.message().emit("input");f.respond(async()=>({ok:false,json:async()=>({ok:false,error:"service_unavailable"})}));await f.submit();const first=f.requests.at(-1).body;assert.equal(Object.hasOwn(first,"question_snapshot"),false);
  await f.dialog().emit("keydown",{key:"Escape"});await opener.click();assert.equal(f.input("include_evidence").checked,false);await f.submit();assert.equal(f.requests.at(-1).body.request_id,first.request_id);assert.equal(Object.hasOwn(f.requests.at(-1).body,"question_snapshot"),false);
  f.input("include_evidence").checked=true;await f.input("include_evidence").emit("input");await f.submit();assert.notEqual(f.requests.at(-1).body.request_id,first.request_id);assert.deepEqual(f.requests.at(-1).body.question_snapshot,snapshot);
 });
@@ -133,6 +133,7 @@ test("unsafe or oversized optional evidence cannot block an otherwise valid priv
   await settle();await f.stage.querySelector("button").click();
   const fits=snapshot.prompt==="A".repeat(1000);
   assert.equal(!!f.input("include_evidence"),fits);
+  if(!fits)f.message().value="Synthetic description for unsafe evidence.";
   await f.submit();assert.equal(f.requests.length,1);assert.equal(f.requests[0].body.question_id,"gq-evidence-bound");
   assert.equal(Object.hasOwn(f.requests[0].body,"question_snapshot"),fits);
  }
@@ -155,7 +156,7 @@ test("the attachment control tracks eligible topics and remembers opt-out when s
   include.checked=true;await include.emit("change");
   f.topic().value=topic;await f.topic().emit("input");
   assert.equal(include.parentElement.hidden,true);
-  await f.submit();
+  f.message().value="Synthetic general report.";await f.submit();
   assert.equal(f.requests[0].body.topic,topic);
   assert.equal(Object.hasOwn(f.requests[0].body,"question_snapshot"),false);
  }
@@ -167,6 +168,7 @@ test("the help fallback never offers an attachment when the source reference is 
  await settle();await f.stage.querySelector("button").click();
  assert.equal(f.topic().value,"technical_issue");
  assert.equal(!!f.input("include_evidence"),false);
+ await f.submit();assert.equal(f.requests.length,0);f.message().value="Synthetic technical issue.";
  await f.submit();
  assert.equal(f.requests.length,1);
  assert.equal(Object.hasOwn(f.requests[0].body,"question_snapshot"),false);
@@ -239,35 +241,36 @@ test("a lost receipt followed by timeout and reopening retries the identical rep
  }
 });
 
+async function describedSubmit(f){if(!f.message().value.trim())f.message().value="Synthetic support description.";return f.submit();}
 test("verified login email prefills on web and native; no session is attached to feedback",async()=>{
  for(const native of [false,true]){
   const f=fixture("en",{token:"signed-in-test",native});
   f.api.mountForm(f.stage,{mode:"contact"});await settle();
   assert.equal(f.input("reply_email").value,"verified@example.test");
   assert.equal(f.authRequests.length,1);assert.equal(f.authRequests[0].options.headers.Authorization,"Bearer signed-in-test");
-  await f.submit();assert.equal(f.requests.length,1);assert.equal(f.requests[0].body.reply_email,"verified@example.test");assert.equal(f.requests[0].options.headers.Authorization,undefined);assert(!JSON.stringify(f.requests[0].body).includes("signed-in-test"));
+  await describedSubmit(f);assert.equal(f.requests.length,1);assert.equal(f.requests[0].body.reply_email,"verified@example.test");assert.equal(f.requests[0].options.headers.Authorization,undefined);assert(!JSON.stringify(f.requests[0].body).includes("signed-in-test"));
   const again=f.stage.querySelector(".vq-feedback-secondary");await again.click();await settle();assert.equal(f.input("reply_email").value,"verified@example.test");
  }
 });
 test("user may edit or clear auto-filled email; guest still submits without email",async()=>{
  const f=fixture("en",{token:"signed-in-test"});f.api.mountForm(f.stage,{mode:"contact"});await settle();
- f.input("reply_email").value="different@example.test";await f.input("reply_email").emit("input");await f.submit();
+ f.input("reply_email").value="different@example.test";await f.input("reply_email").emit("input");await describedSubmit(f);
  assert.equal(f.requests[0].body.reply_email,"different@example.test");
- await f.stage.querySelector(".vq-feedback-secondary").click();await settle();f.input("reply_email").value="";await f.input("reply_email").emit("input");await f.submit();
+ await f.stage.querySelector(".vq-feedback-secondary").click();await settle();f.input("reply_email").value="";await f.input("reply_email").emit("input");await describedSubmit(f);
  assert.equal(f.requests[1].body.reply_email,undefined);
- const guest=fixture();guest.api.mountForm(guest.stage,{mode:"contact"});await guest.submit();assert.equal(guest.authRequests.length,0);assert.equal(guest.requests[0].body.reply_email,undefined);
+ const guest=fixture();guest.api.mountForm(guest.stage,{mode:"contact"});await describedSubmit(guest);assert.equal(guest.authRequests.length,0);assert.equal(guest.requests[0].body.reply_email,undefined);
 });
 test("late verification cannot overwrite a manually entered address or expose a signed-out account",async()=>{
  const f=fixture("en",{token:"old-account"});let resolve;
  f.respondAuth(()=>new Promise(done=>resolve=done));f.api.mountForm(f.stage,{mode:"contact"});await settle();
  f.input("reply_email").value="manual@example.test";await f.input("reply_email").emit("input");
  resolve({ok:true,json:async()=>({email:"old@example.test",email_confirmed_at:"2026-12-16"})});await settle();assert.equal(f.input("reply_email").value,"manual@example.test");
- f.setSession(null);await f.submit();assert.equal(f.requests.length,0);assert.equal(f.input("reply_email").value,"");
- await f.submit();assert.equal(f.requests.length,1);assert.equal(f.requests[0].body.reply_email,undefined);
+ f.setSession(null);await describedSubmit(f);assert.equal(f.requests.length,0);assert.equal(f.input("reply_email").value,"");
+ await describedSubmit(f);assert.equal(f.requests.length,1);assert.equal(f.requests[0].body.reply_email,undefined);
 });
 test("unverified or expired login cannot prefill a reply email",async()=>{
  for(const auth of [async()=>({ok:true,json:async()=>({email:"unverified@example.test"})}),async()=>({ok:false,status:401})]){
-  const f=fixture("en",{token:"invalid-test"});f.respondAuth(auth);f.api.mountForm(f.stage,{mode:"contact"});await settle();assert.equal(f.input("reply_email").value,"");await f.submit();assert.equal(f.requests[0].body.reply_email,undefined);
+  const f=fixture("en",{token:"invalid-test"});f.respondAuth(auth);f.api.mountForm(f.stage,{mode:"contact"});await settle();assert.equal(f.input("reply_email").value,"");await describedSubmit(f);assert.equal(f.requests[0].body.reply_email,undefined);
  }
 });
 
@@ -275,7 +278,7 @@ test("submission uses only the address visible at the time of the click, even if
  const f=fixture("en",{token:"account-A"});let resolve;
  f.respondAuth(()=>new Promise(done=>resolve=done));f.api.mountForm(f.stage,{mode:"contact"});await settle();
  assert.equal(f.input("reply_email").value,"");
- const pending=f.submit();resolve({ok:true,json:async()=>({email:"late@example.test",email_confirmed_at:"2026-12-16"})});await pending;await settle();
+ const pending=describedSubmit(f);resolve({ok:true,json:async()=>({email:"late@example.test",email_confirmed_at:"2026-12-16"})});await pending;await settle();
  assert.equal(f.requests.length,1);assert.equal(f.requests[0].body.reply_email,undefined);
  assert.equal(f.input("reply_email").value,"");
 });
@@ -296,7 +299,7 @@ test("an in-flight receipt stays with the submitting session, including when the
   const f=fixture("en",{token:"account-A",native:true});let finish;
   f.api.mountForm(f.stage,{mode:"contact"});await settle();
   f.message().value="synthetic-previous-message";await f.message().emit("input");
-  f.respond(()=>new Promise(done=>finish=done));const pending=f.submit();await settle();
+  f.respond(()=>new Promise(done=>finish=done));const pending=describedSubmit(f);await settle();
   f.setSession(null);
   if(emit){
    f.box.fire("vq:native-session-changed");
@@ -313,7 +316,7 @@ test("an in-flight receipt stays with the submitting session, including when the
 
 test("session change after delivery clears the previous receipt and the mailto draft",async()=>{
  const f=fixture("en",{token:"account-A"});f.api.mountForm(f.stage,{mode:"contact"});await settle();
- f.message().value="synthetic-draft";await f.message().emit("input");await f.submit();
+ f.message().value="synthetic-draft";await f.message().emit("input");await describedSubmit(f);
  assert.equal(f.stage.querySelector(".vq-feedback-receipt").hidden,false);
  f.setSession(null);f.box.fire("focus");
  assert.equal(f.stage.querySelector(".vq-feedback-receipt").hidden,true);
@@ -328,14 +331,14 @@ test("switching users during a pending lookup offers only the new address",async
  f.setSession("account-B");f.box.fire("vq:native-session-changed");
  resolve({ok:true,json:async()=>({email:"previous@example.test",email_confirmed_at:"2026-12-16"})});await settle();
  assert.equal(f.authRequests.length,2);assert.equal(f.input("reply_email").value,"current@example.test");
- await f.submit();assert.equal(f.requests[0].body.reply_email,"current@example.test");
+ await describedSubmit(f);assert.equal(f.requests[0].body.reply_email,"current@example.test");
 });
 
 test("native vault readiness is consumed once and rejection leaves guest feedback available",async()=>{
  const f=fixture("en",{native:true});let reads=0;
  Object.defineProperty(f.box.VQNativeSession,"ready",{get(){reads++;return Promise.reject(Error("synthetic-unavailable"));}});
  f.api.mountForm(f.stage,{mode:"contact"});await settle();assert.equal(reads,1);
- await f.submit();assert.equal(f.requests.length,1);assert.equal(f.requests[0].body.reply_email,undefined);
+ await describedSubmit(f);assert.equal(f.requests.length,1);assert.equal(f.requests[0].body.reply_email,undefined);
 });
 
 test("completed native prefill can be explicitly removed in every supported locale",async()=>{
@@ -344,7 +347,7 @@ test("completed native prefill can be explicitly removed in every supported loca
   assert.equal(f.input("reply_email").value,"verified@example.test");
   assert.equal(f.stage.querySelector("input:not(:disabled)").disabled,false);
   assert(f.stage.textContent.includes(f.registered.questionFeedback[locale].replyHelp));
-  f.input("reply_email").value="";await f.input("reply_email").emit("input");await f.submit();
+  f.input("reply_email").value="";await f.input("reply_email").emit("input");await describedSubmit(f);
   assert.equal(f.requests[0].body.locale,locale);assert.equal(f.requests[0].body.reply_email,undefined);
  }
 });
@@ -360,7 +363,7 @@ test("a v1 refusal preserves a single private ticket and tells the player the at
    if(f.requests.length===2)throw Error("receipt lost");
    return{ok:true,status:200,json:async()=>receipt};
   });
-  await f.submit();
+  await describedSubmit(f);
   assert.equal(f.requests.length,2);
   const {question_snapshot,...minimal}=f.requests[0].body;
   assert.equal(question_snapshot.revealed_index,0);
@@ -368,7 +371,7 @@ test("a v1 refusal preserves a single private ticket and tells the player the at
   assert.equal(minimal.question_id,"gq-v1-compat");
   assert.deepEqual(f.requests[1].body,minimal);
   assert.equal(f.dialog().querySelector(".vq-feedback-receipt").hidden,true);
-  await f.submit();
+  await describedSubmit(f);
   assert.deepEqual(f.requests[2].body,minimal);
   assert(f.dialog().querySelector(".vq-feedback-receipt").textContent.includes(f.registered.questionFeedback["zh-CN"].evidenceOmitted));
   for(const call of f.requests)assert(!JSON.stringify(call).includes("signed-in-test"));
@@ -381,7 +384,7 @@ test("evidence fallback never retries an uncertain, sensitive, throttled or reat
   f.api.attach(f.stage,{mode:"free-library",questionRef:"gq-fallback-guard",questionSnapshot:{prompt:"A or B?",options:["A","B"]}});
   await settle();await f.stage.querySelector("button").click();await settle();
   f.respond(async()=>{if(changed)f.setSession(null);return{ok:false,status,json:async()=>({ok:false,error})};});
-  await f.submit();
+  await describedSubmit(f);
   assert.equal(f.requests.length,1);assert.equal(f.dialog().querySelector(".vq-feedback-receipt").hidden,true);
  }
 });
@@ -394,11 +397,125 @@ test("a verified reply address and attachment can be removed independently on we
   assert.equal(f.input("reply_email").value,"verified@example.test");
   if(dropEmail){f.input("reply_email").value="";await f.input("reply_email").emit("input");}
   else{f.input("include_evidence").checked=false;await f.input("include_evidence").emit("change");}
-  await f.submit();
+  await describedSubmit(f);
   const {body}=f.requests[0];
   assert.equal(!!body.question_snapshot,dropEmail);
   assert.equal(!!body.reply_email,!dropEmail);
   assert.equal(body.question_id,"gq-evidence-email");
   assert(!JSON.stringify(body).includes("signed-in-test"));
+ }
+});
+
+test("all ten contact languages reject blank, whitespace, category and email only; description succeeds",async()=>{
+ for(const locale of ["en","zh-CN","zh-TW","es","pt-BR","ja","de","fr","id","ko"]){
+  const f=fixture(locale);f.api.mountForm(f.stage,{mode:"contact",editReference:true,topic:"technical_issue"});
+  assert(f.stage.textContent.includes(f.registered.questionFeedback[locale].missingEvidence));
+  f.input("reply_email").value="reply@example.test";
+  for(const value of [""," \t\n　","\u200b"]){f.message().value=value;await f.submit();assert.equal(f.requests.length,0);assert.equal(f.stage.querySelector(".vq-feedback-status").textContent,f.registered.questionFeedback[locale].missingEvidence);}
+  f.message().value="Synthetic description.";await f.submit();assert.equal(f.requests.length,1);
+ }
+});
+test("snapshot-only reports may not fall back to a contentless reference",async()=>{
+ const f=fixture();f.api.attach(f.stage,{questionRef:"snapshot-only",mode:"free-library",questionSnapshot:{prompt:"A or B?",options:["A","B"]}});
+ await settle();await f.stage.querySelector("button").click();
+ f.respond(async()=>({ok:false,status:400,json:async()=>({ok:false,error:"invalid_request"})}));
+ await f.submit();assert.equal(f.requests.length,1);assert(f.requests[0].body.question_snapshot);assert.equal(f.requests[0].body.message,undefined);
+});
+
+test("English guest fixes a local error before sending, then sees the receipt without an email",async()=>{
+ const f=fixture();f.api.mountForm(f.stage,{mode:"contact",topic:"technical_issue",hideTopic:true});
+ const send=f.stage.querySelector(".vq-feedback-send"),status=f.stage.querySelector(".vq-feedback-status");
+ assert.equal(send.textContent,"Send feedback");assert.equal(send.type,"submit");
+ await f.submit();assert.equal(f.requests.length,0);assert.equal(send.textContent,"Send feedback");
+ assert.equal(status.textContent,f.registered.questionFeedback.en.missingEvidence);
+ f.message().value="The next question never appeared.";await f.message().emit("input");
+ assert.equal(status.textContent,"");assert.equal(send.disabled,false);
+ const receipt=f.stage.querySelector(".vq-feedback-receipt");let shown=false;
+ receipt.scrollIntoView=()=>{shown=!receipt.hidden;};await f.submit();
+ assert.equal(f.requests.length,1);assert.equal(f.requests[0].body.reply_email,undefined);
+ assert.equal(f.authRequests.length,0);assert.equal(f.document.activeElement,receipt);assert(shown);
+ assert.equal(receipt.querySelector(".vq-feedback-ticket").dataset.ticketReference,"VQ-1234567890ABCDEF1234");
+});
+
+test("hidden manual question references cannot taint a new topic or a subsequent report",async()=>{
+ const f=fixture(),form=f.api.mountForm(f.stage,{mode:"contact",editReference:true,hideTopic:true});
+ form.setTopic("unclear_question");f.input("question_id").value="not a valid reference";await f.input("question_id").emit("input");
+ form.setTopic("technical_issue");await describedSubmit(f);
+ assert.equal(f.requests.length,1);assert.equal(f.requests[0].body.question_id,undefined);
+ await f.stage.querySelector(".vq-feedback-secondary").click();form.setTopic("unclear_question");
+ f.input("question_id").value="gq-synthetic";await f.input("question_id").emit("input");await describedSubmit(f);
+ assert.equal(f.requests[1].body.question_id,"gq-synthetic");await f.stage.querySelector(".vq-feedback-secondary").click();
+ assert.equal(f.input("question_id").value,"");assert.equal(f.stage.querySelector(".vq-feedback-ticket"),null);
+});
+
+test("receipt must match the service contract and a lost receipt cannot change native retry metadata",async()=>{
+ const f=fixture("en",{native:true});let builds=0;
+ f.box.Capacitor={getPlatform:()=>"android",registerPlugin:()=>({feedbackInfo:async()=>{
+  if(++builds===1)throw Error("temporary unavailability");
+  return {currentBuild:10026,model:"Pixel 7",os:"15"};
+ }})};
+ f.api.mountForm(f.stage,{mode:"contact"});f.input("include_diagnostics").checked=true;
+ const receipt={ok:true,ticket_reference:"VQ-1234567890ABCDEF1234",received_at:"2026-12-13T08:00:00Z",duplicate:true};
+ for(const invalid of [{ticket_reference:[receipt.ticket_reference]},{received_at:"2026-12-13T08:00:00.1234567Z"},{}]){
+  f.respond(async()=>({ok:true,json:async()=>({...receipt,...invalid})}));await describedSubmit(f);
+  assert.deepEqual(f.requests.at(-1).body,f.requests[0].body);
+  if(Object.keys(invalid).length)assert.equal(f.stage.querySelector(".vq-feedback-ticket"),null);
+ }
+ assert.equal(f.stage.querySelector(".vq-feedback-ticket").textContent,receipt.ticket_reference);
+});
+
+test("guest screenshot remains private, takes the place of a description and is cleared for another report",async()=>{
+ const f=fixture(),create=f.document.createElement,jpeg="/9j/"+"A".repeat(40);
+ f.document.createElement=tag=>{
+  const node=create(tag);
+  if(tag==="canvas"){node.getContext=()=>({fillRect(){},drawImage(){},getImageData(x,y,width,height){return{width,height};},putImageData(image){node.rendered=image;}});node.toDataURL=()=>"data:image/jpeg;base64,"+jpeg;}
+  return node;
+ };
+ f.box.createImageBitmap=async()=>({width:100,height:80});
+ f.api.mountForm(f.stage,{mode:"contact",topic:"technical_issue"});
+ const file=f.input("screenshot"),preview=f.stage.querySelector(".vq-feedback-screenshot");
+ file.files=[{type:"image/png",size:128}];await file.emit("change");
+ assert(!preview.hidden);assert.equal(preview.rendered.width,100);assert.equal(preview.rendered.height,80);assert(!f.stage.querySelector(".vq-feedback-email").href.includes(jpeg));
+ await f.submit();assert.equal(f.requests.length,1);assert.equal(f.requests[0].body.screenshot_jpeg,jpeg);
+ assert.equal(f.requests[0].body.reply_email,undefined);assert.equal(f.requests[0].body.message,undefined);
+ await f.stage.querySelector(".vq-feedback-secondary").click();assert(preview.hidden);await f.submit();assert.equal(f.requests.length,1);
+});
+
+test("late verified email cannot change a retry after the original anonymous reply address was left blank",async()=>{
+ const f=fixture("en",{token:"signed-in"});let finish;
+ f.respondAuth(()=>new Promise(done=>finish=done));f.api.mountForm(f.stage,{mode:"contact"});await settle();
+ f.respond(async()=>{throw Error("lost receipt");});await describedSubmit(f);
+ finish({ok:true,json:async()=>({email:"late@example.test",email_confirmed_at:"2026-12-16"})});await settle();
+ assert.equal(f.input("reply_email").value,"");await f.submit();assert.deepEqual(f.requests[1].body,f.requests[0].body);
+});
+
+test("zero-width mailto and invisible snapshot fallback do not deliver empty reports",async()=>{
+ const f=fixture();f.api.open({questionRef:"gq-1",mode:"free-library",questionSnapshot:{prompt:"Which?",options:["A","B"]}});
+ f.message().value="\u200b";await f.message().emit("input");
+ const event=await f.dialog().querySelector(".vq-feedback-email").click();assert(event.defaultPrevented);
+ f.respond(async()=>({ok:false,status:400,json:async()=>({ok:false,error:"invalid_request"})}));
+ await f.submit();assert.equal(f.requests.length,1);assert.equal(f.requests[0].body.message,undefined);
+});
+
+test("guest question report returns one visible Android-style receipt after clearing the reply address",async()=>{
+ for(const locale of ["en","zh-CN","es","pt-BR","ja","de","fr","zh-TW","id","ko"]){
+  const f=fixture(locale,{native:true});
+  f.box.Capacitor={getPlatform:()=>"android"};
+  const form=f.api.mountForm(f.stage,{surface:"contact",mode:"contact",editReference:true,hideTopic:true,locale,topic:"contact"});
+  form.setTopic("unclear_question");
+  for(const [field,value] of [[f.input("question_id"),"ui:feedback-probe"],[f.message(),"Question feedback test"],[f.input("reply_email"),"fixture@example.invalid"],[f.input("reply_email"),""]]){
+   field.value=value;await field.emit("input");
+  }
+  const send=f.stage.querySelector(".vq-feedback-send");
+  assert.equal(send.type,"submit");assert(!send.disabled);
+  await f.submit();
+  assert.equal(f.requests.length,1);assert.equal(f.authRequests.length,0);
+  const {body,options}=f.requests[0];
+  assert.equal(body.platform,"android");assert.equal(body.locale,locale);
+  assert.equal(body.topic,"unclear_question");assert.equal(body.question_id,"ui:feedback-probe");
+  assert.equal(body.message,"Question feedback test");assert(!("reply_email" in body));assert(!("token" in body));
+  assert(!new Headers(options.headers).has("Authorization"));
+  const receipt=f.stage.querySelector(".vq-feedback-receipt");
+  assert(!receipt.hidden);assert.equal(receipt.querySelector(".vq-feedback-ticket").textContent,"VQ-1234567890ABCDEF1234");
  }
 });

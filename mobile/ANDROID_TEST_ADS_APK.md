@@ -43,13 +43,14 @@ and signing diagnostics remain in the CI log if validation fails.
 
 Pull requests affecting the Android advertising runtime, package inputs or
 its guards run the demo-only build, signature checks, installation and two cold
-starts. They make no ad request. Each seven-day artifact records the checked
+starts on API 35. The separate ten-language emulator suite retains API 37.
+Neither automatic run requests ads. Each seven-day artifact records the checked
 merge SHA, PR head SHA, run ID and attempt.
 
 For display acceptance, use **Build Android test advertising APK** on reviewed
 `main` with **sdk_display** enabled. Other manual refs are skipped. The default
-image is API 37. For a controlled comparison after a no-fill response, also
-select **compare_api35** to use a single API 35 emulator with the same Pixel 6
+manual image is API 37. Select **compare_api35** independently of the display
+option to use a single API 35 emulator with the same Pixel 6
 profile. This does not change the target SDK or start a retry loop. Each run
 records the verified device API and checks the installed APK against its own
 build. Compare only runs on the same source when attributing a difference to
@@ -76,6 +77,14 @@ ViralQuiz's published privacy message. See
 the exact scope and the separate protected existing-member lane.
 
 ## Same-APK installation and cold-start gate
+
+Before installation on API 35, the verifier requires stable launcher windows
+spanning eight seconds within a 45-second limit. If Android reports a Pixel
+Launcher ANR on the empty emulator, it can restart that exact launcher once
+after verifying the default Home component. It then requires fresh evidence
+of stability. A repeated or mismatched dialog blocks the run. A launcher
+dialog after installation fails the check without intervention. The two app
+cold starts, crash checks and visibility requirements are unchanged.
 
 After package verification, the workflow starts a disposable Google
 APIs x86_64 emulator. `check_test_ads_launch.py` rejects an existing ViralQuiz
@@ -116,8 +125,8 @@ also retain public manifest and certificate details in the CI log.
 
 ## Install on a clean emulator
 
-Choose a new, disposable Android emulator with Google APIs; the existing
-project emulator tooling uses API 37. Keep it separate from the owner's phone
+Choose a new, disposable Android emulator with Google APIs on API 35 or 37.
+Keep it separate from the owner's phone
 and from the installed Play test app. With only that emulator connected:
 
 ```sh

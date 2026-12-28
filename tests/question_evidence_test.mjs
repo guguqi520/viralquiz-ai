@@ -6,10 +6,10 @@ const q={prompt:"2, 5, 8, 11, ?",options:["14","12","15","16"],selected_index:1,
 const context={locale:"en",mode:"free-library",questionSnapshot:{...q,account:"not captured"}};
 const input={topic:"unclear_question",question_id:"test-1",message:"",reply_email:""};
 assert.deepEqual(m.values(input,context).question_snapshot,q);
-assert.equal(m.values({...input,include_evidence:false},context).question_snapshot,undefined);
-assert.equal(m.values({...input,topic:"contact",question_id:""},context).question_snapshot,undefined);
-assert.equal(m.values({...input,topic:"contact"},context).question_snapshot,undefined);
-assert.equal(m.values(input,{...context,mode:"premium-training"}).question_snapshot,undefined);
+assert.throws(()=>m.values({...input,include_evidence:false},context),/missing_evidence/);
+assert.throws(()=>m.values({...input,topic:"contact",question_id:""},context),/missing_evidence/);
+assert.throws(()=>m.values({...input,topic:"contact"},context),/missing_evidence/);
+assert.throws(()=>m.values(input,{...context,mode:"premium-training"}),/missing_evidence/);
 assert.equal(m.questionSnapshot({...q,prompt:"Player x@example.invalid"}),null);
 assert.equal(m.questionSnapshot({...q,options:["x@example.invalid","14"]}),null);
 assert.equal(m.questionSnapshot({...q,prompt:"x".repeat(1001)}),null);
@@ -20,7 +20,7 @@ assert.deepEqual(validateFeedbackRequest(req).payload.question_snapshot,q);
 assert.equal(validateFeedbackRequest({...req,question_id:null}).error,"invalid_request");
 for (const mode of ["premium-training","contact","unknown"]) assert.equal(validateFeedbackRequest({...req,mode}).error,"invalid_request");
 assert.equal(validateFeedbackRequest({...req,topic:"contact"}).error,"invalid_request");
-assert.equal(validateFeedbackRequest({...req,mode:"premium-training",question_snapshot:undefined}).action,"submit");
+assert.equal(validateFeedbackRequest({...req,mode:"premium-training",question_snapshot:undefined}).error,"missing_evidence");
 assert.equal(validQuestionSnapshot({...q,prompt:"Player x@example.invalid"}),false);
 assert.equal(validQuestionSnapshot({...q,options:["x@example.invalid","14"]}),false);
 for (const mode of ["free-library","daily-adaptive","logic","trivia","visual","featured","daily","random","ai","aidaily","personality"]) {
@@ -60,7 +60,7 @@ for(const withIndices of [false,true]){
   }),{verifyUser:unexpected,executeRpc:unexpected});
   assert.equal(response.status,400);
   assert.equal(calls,0);
-  const fallback=m.values(input,{...context,questionSnapshot:invalid});
+  const fallback=m.values({...input,message:"Synthetic issue description"},{...context,questionSnapshot:invalid});
   assert.equal(fallback.question_id,input.question_id);
   assert.equal(Object.hasOwn(fallback,"question_snapshot"),false);
   assert.equal(validateFeedbackRequest({...fallback,request_id:req.request_id}).action,"submit");

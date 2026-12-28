@@ -101,3 +101,12 @@ test("Unavailable canvas encoding leaves the full evidence and no invalid downlo
  assert(f.host.textContent.includes("Synthetic evidence"));assert(!f.host.querySelectorAll("a").some(a=>a.download));
  assert.match(f.host.textContent,/无法安全生成/);
 });
+
+
+test("manager detail alone shows an explicitly uploaded screenshot and optional diagnostics",async()=>{
+ const f=fixture(p=>p.action==="admin_get"?{ok:true,ticket:{...ticket,screenshot_jpeg:"/9j/AAAA",diagnostics:{page:"contact.html",model:"Pixel 7",os:"15"}}}:normal(p));
+ f.controller.enable();await f.button("刷新反馈").click();await settle();
+ assert.equal(f.host.querySelectorAll("img").length,0);await f.button("查看反馈").click();await settle();
+ assert.equal(f.host.querySelector("img").src,"data:image/jpeg;base64,/9j/AAAA");assert(f.host.textContent.includes("Pixel 7"));
+ f.controller.clear();assert.equal(f.host.querySelectorAll("img").length,0);
+});
