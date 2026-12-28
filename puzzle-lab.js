@@ -2,6 +2,9 @@
  * persistent progress or new analytics fields. Auth and native-age gates are
  * checked before play; stale continuations cannot act on a replacement view. */
 (function(root){'use strict';
+ const quizzy=root.VQQuizzy;
+ const isQuizzy=kind=>quizzy?.kinds.includes(kind);
+ const title=kind=>isQuizzy(kind)?quizzy.tr(kind):tx(kind+'Title');
  const KINDS=['rules','balance','repair'],OPERATIONS=['turnCW','turnCCW','turnHalf','toggleFill'];
  const SHAPES=['circle','triangle','square','diamond'];
  function random(seed){let state=seed>>>0;return()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;};}
@@ -129,7 +132,7 @@
    const latest=pendingStart;
    if(latest&&latest.container===intent.container&&latest.first===intent.first&&latest.mode===intent.mode&&
     (intent.scope===undefined||latest.scope===intent.scope))authorizeStart(latest);
-  },player.route('puzzle-'+intent.kind))===true;}catch{unavailable(intent);return;}
+  },isQuizzy(intent.kind)?'index.html?quiz=puzzle-'+intent.kind+'&q='+(intent.firstLevel+1):player.route('puzzle-'+intent.kind))===true;}catch{unavailable(intent);return;}
   if(!verified||!startCurrent(intent))return;
   // A cold-start session may only finish loading during the account check.
   // Bind once it is verified; an already bound identity can never be replaced.
@@ -143,17 +146,20 @@
   let seed;
   if(root.crypto?.getRandomValues){const value=new Uint32Array(1);root.crypto.getRandomValues(value);seed=value[0];}
   else seed=Math.floor(Math.random()*4294967296);
-  round={kind:intent.kind,seed,questions:makeRound(intent.kind,seed),index:0,selected:null,score:0,measuring:true,scope:scope()};
-  mode='puzzleLab';measure('begin',intent.kind==='repair'?'visual':'logic','home',5);render(true);
+  const extended=isQuizzy(intent.kind);
+  const questions=extended?Array.from({length:10},(_,i)=>quizzy.make(intent.kind,(i+intent.firstLevel)%10)):makeRound(intent.kind,seed);
+  round={kind:intent.kind,seed,questions,index:0,selected:null,score:0,measuring:true,scope:scope()};
+  mode='puzzleLab';measure('begin',['repair','foxtrail'].includes(intent.kind)?'visual':'logic','home',questions.length);render(true);
  }
- function start(kind){
-  if(!KINDS.includes(kind)||!mount()||!visible())return;
+ function start(kind,level=1){
+  if((!KINDS.includes(kind)&&!isQuizzy(kind))||!mount()||!visible())return;
   if(round?.kind===kind&&currentMode()==='puzzleLab'&&usableView(surface)&&round.scope===scope())return;
   // A failed account request has no completion callback. An explicit retry
   // must re-enter its gate instead of leaving the pending button inert.
   if(pendingStart?.kind===kind&&startCurrent(pendingStart)){authorizeStart(pendingStart);return;}
   const container=mount();
-  const intent={kind,generation:++generation,container,first:container.firstElementChild,mode:currentMode(),scope:scope()??undefined,started:false};
+  const firstLevel=Number.isInteger(level)&&level>=1&&level<=10?level-1:0;
+  const intent={kind,firstLevel,generation:++generation,container,first:container.firstElementChild,mode:currentMode(),scope:scope()??undefined,started:false};
   pendingStart=intent;authorizeStart(intent);
  }
  function svgShape(shape,state){
@@ -191,7 +197,11 @@
  function next(){gateAction(()=>{
   if(round.selected===null)return;
   round.index++;
-  if(round.index===5){endRound(true);mode='puzzleLabResult';renderResult(true);return;}
+  if(round.index===round.questions.length&&isQuizzy(round.kind)){
+   endRound(true);round.index--;
+   root.location.assign(root.VQLocale.withLocale('plans.html'));return;
+  }
+  if(round.index===round.questions.length){endRound(true);mode='puzzleLabResult';renderResult(true);return;}
   round.selected=null;render(true);
  });}
  function markChoice(node,index,q){
@@ -230,6 +240,7 @@
  }
  function explanation(q){
   const box=element('section','puzzle-feedback');box.setAttribute('role','status');const feedback=element('h3','',tx(round.selected===q.answer?'correct':'incorrect'));feedback.id='puzzle-feedback-title';feedback.tabIndex=-1;box.append(feedback,element('h4','',tx('explanation')));
+  if(isQuizzy(q.kind)){quizzy.explain(q,box);return box;}
   if(q.kind==='rules'){
    box.append(element('p','',tx('rulesReason')));const list=element('ol','puzzle-explanation-steps');
    for(const step of q.steps){const line=element('li','');line.append(element('span','',tx(step.operation)),arrowCard(step.value));list.append(line);}box.append(list);
@@ -248,14 +259,28 @@
  function render(focusHeading=false,focusFeedback=false){
   if(!round||currentMode()!=='puzzleLab')return;
   const q=round.questions[round.index],section=element('section','panel puzzle-lab');section.dataset.puzzleView=String(generation);section.dataset.puzzleKind=round.kind;
-  const nav=element('div','puzzle-topline');const homeButton=button('← '+tx('home'),'home',goHome);homeButton.classList.add('secondary');nav.append(homeButton,element('span','puzzle-meta',tx('freeUntimed')));section.append(nav);
-  const heading=element('h2','puzzle-heading',tx(round.kind+'Title'));heading.id='puzzle-lab-heading';heading.tabIndex=-1;section.append(heading,element('p','puzzle-progress-label',tx('progress',{current:round.index+1,total:5})));
-  const progress=element('div','puzzle-progress');progress.setAttribute('aria-hidden','true');for(let i=0;i<5;i++)progress.append(element('span',i<round.index||(i===round.index&&round.selected!==null)?'is-complete':''));section.append(progress);
+  const nav=element('div','puzzle-topline');const homeButton=button('← '+tx('home'),'home',goHome);homeButton.classList.add('secondary');nav.append(homeButton,element('span','puzzle-meta',isQuizzy(q.kind)?quizzy.tr('free'):tx('freeUntimed')));section.append(nav);
+  const extra=isQuizzy(q.kind),total=round.questions.length;
+  if(extra)section.classList.add('qz-game');
+  const heading=element('h2','puzzle-heading',title(round.kind));heading.id='puzzle-lab-heading';heading.tabIndex=-1;section.append(heading,element('p','puzzle-progress-label',tx('progress',{current:round.index+1,total})));
+  const progress=element('div','puzzle-progress');progress.setAttribute('aria-hidden','true');for(let i=0;i<total;i++)progress.append(element('span',i<round.index||(i===round.index&&round.selected!==null)?'is-complete':''));section.append(progress);
+  if(extra){
+   section.append(element('h3','puzzle-question',quizzy.tr(q.kind+'Q')));
+   quizzy.board(q,section,round.selected!==null,button,gateAction,pick,markChoice);
+  }else{
   const details=element('details','puzzle-help');details.open=round.index===0&&round.selected===null;details.append(element('summary','',tx('how')),element('p','',tx(round.kind+'Help')));section.append(details,element('h3','puzzle-question',tx(round.kind+'Question')));
   if(q.kind==='rules')renderRules(q,section);else if(q.kind==='balance')renderBalance(q,section);else renderRepair(q,section);
-  if(round.selected!==null){section.append(explanation(q));section.append(button(tx(round.index===4?'seeResult':'next'),'next',next));}
+  }
+  if(round.selected!==null){
+   section.append(explanation(q));
+   const last=round.index===total-1;
+   if(extra&&last)section.append(element('h3','',tx('score',{score:round.score,total})));
+   const label=extra&&last?root.VQLocale.message('freeExhaustion.premium'):tx(last?'seeResult':'next');
+   section.append(button(label,'next',next));
+   if(extra)quizzy.share(q,section,button);
+  }
   replace(section,focusHeading?'puzzle-lab-heading':focusFeedback?'puzzle-feedback-title':null);
-  root.VQQuestionFeedback?.attach(section,{surface:'puzzle-lab',mode:'puzzle-'+round.kind,questionRef:'puzzle-lab:v1:'+round.kind+':'+round.seed+':'+round.index});
+  root.VQQuestionFeedback?.attach(section,{surface:'puzzle-lab',mode:'puzzle-'+round.kind,questionRef:extra?'quizzy:v1:'+q.kind+':'+(q.level+1):'puzzle-lab:v1:'+round.kind+':'+round.seed+':'+round.index});
  }
  function renderResult(focus=false){
   if(!round||currentMode()!=='puzzleLabResult')return;
@@ -268,7 +293,7 @@
  function renderRecovery(){
   if(!recoveryKind||currentMode()!=='puzzleLab')return;
   const kind=recoveryKind,section=element('section','panel puzzle-lab');section.dataset.puzzleView=String(generation);section.dataset.puzzleKind=kind;
-  section.append(element('p','puzzle-meta',tx(kind+'Title')),element('h2','puzzle-heading',tx('interruptedTitle')),element('p','',tx('interruptedNote')));
+  section.append(element('p','puzzle-meta',title(kind)),element('h2','puzzle-heading',tx('interruptedTitle')),element('p','',tx('interruptedNote')));
   const actions=element('div','puzzle-result-actions');actions.append(button(tx('restart'),'restart',()=>start(kind)),button(tx('home'),'home',goHome));section.append(actions);replace(section);
  }
  function relabel(){

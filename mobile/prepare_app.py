@@ -283,6 +283,9 @@ def prepare(destination: Path | None = None, *, native_shell: bool = True) -> di
     for required in COMMUNITY_ASSETS | ({"ios-community-entry.js"} if native_shell else set()):
         if not (destination / required).is_file():
             raise RuntimeError("Native bundle missing community resource " + required)
+    for required in ("quizzy-challenges.js", "quizzy-copy.js", "quizzy-challenges.css"):
+        if not (destination / required).is_file() or required not in (destination / "index.html").read_text():
+            raise RuntimeError("Missing Quizzy challenge asset " + required)
     for required in ("midnight.js", "midnight-free.js", "midnight-adventures.js", "midnight.css"):
         if not (destination/required).is_file() or required not in (destination/"index.html").read_text():
             raise RuntimeError("Missing Midnight Files resource "+required)
