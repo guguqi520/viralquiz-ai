@@ -9,6 +9,15 @@ const NOW = Date.parse("2026-12-19T06:00:00Z");
 const UID = "11111111-1111-4111-8111-111111111111", RUN = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const TOKEN = "fixturehead.fixturebody.fixturesignature";
 const USER: VerifiedAccount = { id: UID, role: "authenticated", is_anonymous: false, email_confirmed_at: "2026-12-01T00:00:00Z", app_metadata: { analytics_admin: true } };
+// The raw worker endpoint must never grant a browser or ordinary member access.
+Deno.test("worker raw report inputs reject duplicates, invalid dimensions and oversized encodings", () => {
+  const item = {month:"202612",dimension:"total",generation:"1",data:"H4s="};
+  assert.equal(validateRequest({action:"worker_commit",reports:[item,item]}), null);
+  assert.equal(validateRequest({action:"worker_commit",reports:[{...item,dimension:"other"}]}), null);
+  assert.equal(validateRequest({action:"worker_commit",reports:[{...item,data:"!!!"}]}), null);
+  assert.equal(validateRequest({action:"worker_commit",reports:[{...item,generation:"0"}]}), null);
+  assert.equal(validateRequest({action:"worker_commit",reports:[item]})?.action, "worker_commit");
+});
 const HEAD = "Date,Package Name,Country,Daily User Installs,Daily Device Installs,Daily Device Uninstalls,Daily Device Upgrades,Current User Installs,Total User Installs,Current Device Installs,Installs on active devices";
 const CSV = HEAD + `\r\n2026-12-17,${PACKAGE},AU,3,4,0,2,10,15,12,9\r\n2026-12-18,${PACKAGE},AU,0,0,1,0,9,15,11,<5\r\n`;
 const utf8 = (text: string) => new TextEncoder().encode(text);
@@ -60,6 +69,30 @@ async function credential() {
   const key = new Uint8Array(await crypto.subtle.exportKey("pkcs8", (await pairPromise).privateKey));
   return { client_email: "fixture@fixture-project.iam.gserviceaccount.com", private_key: "-----BEGIN PRIVATE KEY-----\n" + btoa(String.fromCharCode(...key)) + "\n-----END PRIVATE KEY-----" };
 }
+Deno.test("worker manifest signs only fixed report objects and current generation", async () => {
+  const c = await credential();
+  const provider = createReportProvider(c, (async (url) => {
+    if (url === "https://oauth2.googleapis.com/token") return Response.json({access_token:"fixture-access-token",token_type:"Bearer",expires_in:3600});
+    const u = new URL(String(url));
+    const name = decodeURIComponent(u.pathname.split("/o/")[1]);
+    return Response.json({bucket:BUCKET,name,generation:"100"});
+  }) as typeof fetch, () => NOW);
+  const manifest = await provider.workerManifest!(); assert.equal(manifest.length, 4);
+  for (const entry of manifest) {
+    const u = new URL(entry.url); assert.equal(u.host, "storage.googleapis.com");
+    assert.equal(u.pathname, `/${BUCKET}/` + objectName(entry.month, entry.dimension));
+    assert.equal(u.searchParams.get("generation"), "100");
+    assert.equal(u.searchParams.get("X-Goog-Expires"), "120");
+    const sig = u.searchParams.get("X-Goog-Signature")!; assert.match(sig, /^[a-f0-9]{512}$/);
+    const query = u.search.slice(1).replace(/&X-Goog-Signature=[a-f0-9]+$/, "");
+    const canonical = `GET\n${u.pathname}\n${query}\nhost:storage.googleapis.com\n\nhost\nUNSIGNED-PAYLOAD`;
+    const digest = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",utf8(canonical))), b => b.toString(16).padStart(2,"0")).join("");
+    const scope = u.searchParams.get("X-Goog-Credential")!.split("/").slice(1).join("/");
+    const text = `GOOG4-RSA-SHA256\n${u.searchParams.get("X-Goog-Date")}\n${scope}\n${digest}`;
+    const signature = new Uint8Array(sig.match(/../g)!.map(s => parseInt(s,16)));
+    assert.equal(await crypto.subtle.verify("RSASSA-PKCS1-v1_5",(await pairPromise).publicKey,signature,utf8(text)),true);
+  }
+});
 function decodeSegment(value: string) { return JSON.parse(atob(value.replaceAll("-", "+").replaceAll("_", "/"))); }
 async function providerFixture(metaStatus = 200, patch: Shape = {}) {
   const calls: { url: string; init: RequestInit }[] = []; const bytes = utf16(CSV);
@@ -123,6 +156,13 @@ Deno.test("anonymous ordinary and editable-metadata users cannot read private re
   for (const user of [null, { ...USER, is_anonymous: true }, { ...USER, email_confirmed_at: "" }]) assert.equal((await handlePlayReports(request({ action: "dashboard" }), fixture(user).deps)).status, 401);
   assert.equal((await handlePlayReports(request({ action: "sync" }), fixture({ ...USER, app_metadata: { premium_editor: true } }).deps)).status, 403);
   assert.equal(f.calls.length, 0); assert.equal(f.reads(), 0);
+});
+Deno.test("raw worker actions require worker identity and do not trust browser admin", async () => {
+  const f = fixture();
+  assert.equal((await handlePlayReports(request({action:"worker_prepare"}), f.deps)).status, 403);
+  assert.equal((await handlePlayReports(request({action:"worker_prepare"}, null), f.deps)).status, 401);
+  assert.equal((await handlePlayReports(request({action:"worker_commit",reports:[]}), f.deps)).status, 403);
+  assert.equal(f.calls.length, 0);
 });
 Deno.test("admin checks fresh DB authorization before provider calls; private response never caches", async () => {
   const f = fixture(); const response = await handlePlayReports(request({ action: "dashboard", days: 7 }), f.deps);
@@ -192,3 +232,4 @@ Deno.test("modern official UTF-16LE headers preserve independent events and miss
   ]) assert.throws(()=>parseReport(utf16(bad),"202612","language",NOW),/invalid_report/);
   assert.throws(()=>parseReport(utf8("Date,Package name,Country,Install events\n2026-12-18,"+PACKAGE+",,3\n"),"202612","country",NOW),/invalid_report/);
 });
+
