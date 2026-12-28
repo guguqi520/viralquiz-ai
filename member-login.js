@@ -212,6 +212,7 @@ $("verify").onsubmit=async e=>{
   if(generation!==authGeneration)return;
   if(!r.user?.email_confirmed_at)throw Error("email_not_verified");
   await save(r,generation);authGeneration++;accountUser=r.user;$("user-email").textContent=r.user?.email||email;$("code").value="";
+  try{window.VQWebsiteSignin?.record(r.access_token);}catch{/* Analytics never blocks sign-in. */}
   show("account");inform("Email verified. You can continue to your game; the preference survey is optional.","邮箱已验证，可以继续游戏；兴趣调查可自愿填写。");void loadPreferences();await refreshMembership();
  }catch(error){inform(error.status===429?"Too many attempts. Wait a minute before trying again.":"This code could not be verified. It may be incorrect, expired or already used. Use the latest code, or request a new one.",error.status===429?"尝试次数过多，请等待一分钟后再试。":"验证码未通过验证，可能输入有误、已过期或已使用。请使用最新的数字验证码，或重新发送。");}
  finally{busy(false)}
@@ -527,3 +528,4 @@ async function initialiseSocial(){
  }finally{busy(false);renderSocial();}
 }
 language();membership();void initialiseSocial();
+
