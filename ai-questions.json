@@ -704,6 +704,22 @@
     "ai",
     "featured",
     "visual",
+    "visual",
+    "trivia",
+    "visual",
+    "ai",
+    "ai",
+    "visual",
+    "trivia",
+    "featured",
+    "trivia",
+    "featured",
+    "featured",
+    "visual",
+    "ai",
+    "trivia",
+    "visual",
+    "ai",
     "visual"
   ],
   "questions": [
@@ -8459,6 +8475,182 @@
         "▲ ● ■ ●|▲ ● ■ ●",
         "● ■ ▲ ●|● ■ ▲ ●",
         "● ▲ ● ■|● ▲ ● ■"
+      ],
+      0
+    ],
+    [
+      "Assume fresh water, equal pressure, and two rigid sealed fish with the same volume. Neither fish swims. Fish A rises and Fish B sinks. Which must be true?",
+      "假设是淡水、压力相同，并且两条密封刚体鱼体积相同。两条鱼都不游动。鱼 A 上浮，鱼 B 下沉。下列哪项一定正确？",
+      [
+        "Fish A has greater mass|鱼 A 质量更大",
+        "Fish B has greater mass|鱼 B 质量更大",
+        "They must have equal mass|它们的质量一定相等",
+        "There is not enough information|信息不足，无法判断"
+      ],
+      1
+    ],
+    [
+      "Count the adjacent matching dot pairs in ●●○●○○●●●○. Overlaps count too; for example, ●●● gives 2 pairs. What is the total?",
+      "数一数 ●●○●○○●●●○ 中相邻且相同的点对。允许重叠；例如 ●●● 算 2 对。总数是多少？",
+      [
+        "3|3",
+        "4|4",
+        "5|5",
+        "6|6"
+      ],
+      1
+    ],
+    [
+      "A sign shows the arrows ↖ → ↓ from left to right. It is reflected in a vertical mirror. Which option shows the image?",
+      "一个标志从左到右显示箭头 ↖ → ↓。把它在竖直镜子中反射后，哪一项是镜像？",
+      [
+        "↓ ← ↗|↓ ← ↗",
+        "↙ ← ↗|↙ ← ↗",
+        "↓ → ↖|↓ → ↖",
+        "↗ ← ↓|↗ ← ↓"
+      ],
+      0
+    ],
+    [
+      "Starting from 7 - 34, move exactly one digit card to a new place, keep the minus sign fixed, and make a subtraction equal to 69. Which equation is correct?",
+      "从 7 - 34 出发，只移动一张数字卡到新的位置，减号保持不动，并使减法结果等于69。哪个算式正确？",
+      [
+        "73 - 4 = 69|73 - 4 = 69",
+        "74 - 3 = 71|74 - 3 = 71",
+        "37 - 4 = 33|37 - 4 = 33",
+        "7 - 43 = -36|7 - 43 = -36"
+      ],
+      0
+    ],
+    [
+      "Rule: keep the order, flip each triangle and arrow, and swap filled circle to empty circle and back. What is the result of ▲ ○ → ?",
+      "规则：保持顺序不变，把每个三角形和箭头翻到相反方向，并将实心圆与空心圆互换。▲ ○ → 的结果是什么？",
+      [
+        "▼ ○ →|▼ ○ →",
+        "▲ ◌ ←|▲ ◌ ←",
+        "▼ ◌ ←|▼ ◌ ←",
+        "▲ ○ ←|▲ ○ ←"
+      ],
+      2
+    ],
+    [
+      "A sealed ideal gas sample has V1 = 4.0 L, P1 = 80 kPa, and T1 = 300 K. The amount of gas stays fixed. It changes to P2 = 120 kPa and T2 = 360 K. What is V2?",
+      "一份密封的理想气体样品，初态为 V1 = 4.0 L，P1 = 80 kPa，T1 = 300 K。气体物质的量保持不变。它变到 P2 = 120 kPa，T2 = 360 K。V2 是多少？",
+      [
+        "2.4 L|2.4 L",
+        "3.0 L|3.0 L",
+        "3.2 L|3.2 L",
+        "4.8 L|4.8 L"
+      ],
+      2
+    ],
+    [
+      "A film strip shows three reversible frames: R E D, D E R, R E D. The left and right frames may swap, but the center frame never changes. Which letter is the invariant center?",
+      "一段胶片显示三帧可逆画面：R E D、D E R、R E D。左右两侧可以互换，但中间帧始终不变。哪个字母是不变的中心？",
+      [
+        "D|R",
+        "T|M",
+        "E|E",
+        "A|N"
+      ],
+      2
+    ],
+    [
+      "A beaker contains sand, dissolved salt, and small plastic beads in water. It is poured through filter paper. Assume the salt is fully dissolved. What stays on the paper?",
+      "烧杯里是沙子、已经溶解的盐和小塑料珠，全部在水中。把它倒过滤纸。假设盐已完全溶解。什么会留在滤纸上？",
+      [
+        "Sand and the plastic beads stay on the filter paper.|沙子和塑料珠留在滤纸上。",
+        "Only the dissolved salt stays on the filter paper.|只有溶解的盐留在滤纸上。",
+        "All of the mixture passes through the filter paper.|整个混合物都会通过滤纸。",
+        "Only the water stays on the filter paper.|只有水留在滤纸上。"
+      ],
+      0
+    ],
+    [
+      "Use A=1, B=2, ..., Z=26. Shift every letter in the quoted token forward by 1, with Z wrapping to A. Which option becomes DPEF?",
+      "使用 A=1、B=2、……、Z=26。把引号中的 token 每个字母都前移 1 位，Z 回到 A。哪一项会变成 DPEF？",
+      [
+        "CODE|CODE",
+        "BODE|BODE",
+        "COPE|COPE",
+        "COVE|COVE"
+      ],
+      0
+    ],
+    [
+      "Rule: reverse the letters in the quoted English token, and do nothing else. What is the result of 'TIDE' ?",
+      "规则：把引号中的英文 token 逆序，其它都不变。'TIDE' 的结果是什么？",
+      [
+        "TIDE|TIDE",
+        "EDTI|EDTI",
+        "EDIT|EDIT",
+        "DITE|DITE"
+      ],
+      2
+    ],
+    [
+      "Count overlapping adjacent identical dots in this row: ●●○●●●○○●●. How many matching pairs are there?",
+      "数这行里重叠的相邻相同圆点对：●●○●●●○○●●。共有多少个匹配对？",
+      [
+        "4|4",
+        "5|5",
+        "6|6",
+        "7|7"
+      ],
+      1
+    ],
+    [
+      "A two-digit number leaves remainder 3 when divided by 7, is divisible by 4, and its digits sum to 7. Which number is it?",
+      "一个两位数除以 7 余 3，又能被 4 整除，而且各位数字之和是 7。它是多少？",
+      [
+        "16|16",
+        "34|34",
+        "70|70",
+        "52|52"
+      ],
+      3
+    ],
+    [
+      "Assume ideal-gas behavior, the same temperature in both containers, and no gas lost. Container A has gas at 120 kPa in 2 L, and container B has gas at 180 kPa in 1 L. They are joined into one rigid 3 L container. What is the final pressure?",
+      "假设气体服从理想气体关系，两容器温度相同，且没有气体损失。A 容器中有 120 kPa、2 L 的气体，B 容器中有 180 kPa、1 L 的气体。把它们接到一个刚性的 3 L 容器里。最终压强是多少？",
+      [
+        "130 kPa|130 kPa",
+        "140 kPa|140 kPa",
+        "150 kPa|150 kPa",
+        "160 kPa|160 kPa"
+      ],
+      1
+    ],
+    [
+      "Rule: rotate each symbol 90 degrees clockwise, then reverse the whole row. Starting row: ▲ ▶ ◀ ▼. Which row is correct?",
+      "规则：每个符号先顺时针转 90 度，然后整排倒序。起始一排是 ▲ ▶ ◀ ▼。哪一排正确？",
+      [
+        "▶ ▲ ▼ ◀|▶ ▲ ▼ ◀",
+        "◀ ▲ ▼ ▶|◀ ▲ ▼ ▶",
+        "▲ ◀ ▶ ▼|▲ ◀ ▶ ▼",
+        "▼ ▶ ◀ ▲|▼ ▶ ◀ ▲"
+      ],
+      1
+    ],
+    [
+      "A two-digit number has digits that add to 11. Reversing the digits makes a number 27 larger. Which number fits?",
+      "一个两位数的各位数字和是11。把数字对调后，新数比原数大27。哪个数符合？",
+      [
+        "35|35",
+        "47|47",
+        "58|58",
+        "69|69"
+      ],
+      1
+    ],
+    [
+      "Reflect the sign across a vertical mirror: → ▲ ■. Which option is the exact reflection?",
+      "把这个标志按竖直镜面反射：→ ▲ ■。哪一项是完全相同的反射结果？",
+      [
+        "■ ▲ ←|■ ▲ ←",
+        "← ▲ ■|← ▲ ■",
+        "■ ▼ ←|■ ▼ ←",
+        "■ ▲ →|■ ▲ →"
       ],
       0
     ]

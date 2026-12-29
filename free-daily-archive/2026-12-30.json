@@ -1,10 +1,94 @@
 {
-  "accepted_count": 32,
+  "accepted_count": 48,
   "audience": "free",
   "date": "2026-12-30",
   "review_policy": "ai_independent_review_v1",
   "routing_policy": "content-category-v1",
   "rows": [
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "In fresh water at the same pressure, a rigid sealed fish that rises must have a lower average density than water, while one that sinks must have a higher average density. Since both fish have the same volume, the sinking fish must have the greater mass. So Fish B has greater mass. The other choices conflict with the rise/sink rule.",
+        "在相同压力的淡水中，密封刚体鱼若上浮，说明它的平均密度小于水；若下沉，说明它的平均密度大于水。又因为两条鱼体积相同，所以下沉的那条质量更大。因此鱼 B 质量更大。其余选项与上浮、下沉的判断矛盾。"
+      ],
+      "id": "fq-auto-037ce442d5e12f2587571f8d33d66e71",
+      "public_category": "trivia",
+      "question": [
+        "Assume fresh water, equal pressure, and two rigid sealed fish with the same volume. Neither fish swims. Fish A rises and Fish B sinks. Which must be true?",
+        "假设是淡水、压力相同，并且两条密封刚体鱼体积相同。两条鱼都不游动。鱼 A 上浮，鱼 B 下沉。下列哪项一定正确？",
+        [
+          "Fish A has greater mass|鱼 A 质量更大",
+          "Fish B has greater mass|鱼 B 质量更大",
+          "They must have equal mass|它们的质量一定相等",
+          "There is not enough information|信息不足，无法判断"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "Count each adjacent identical pair, allowing overlaps. In ●●○●○○●●●○, the runs are ●●, ○, ●, ○○, ●●●, ○. Their matching pairs are 1, 0, 0, 1, 2, 0, for a total of 4. The other answers miss one of the overlaps or count a non-matching boundary.",
+        "按规则统计每一对相邻且相同的点，允许重叠。●●○●○○●●●○ 的连续段分别是 ●●、○、●、○○、●●●、○。对应相同相邻对数是 1、0、0、1、2、0，总数为 4。其他选项要么漏掉重叠，要么把不同点的边界也算进去了。"
+      ],
+      "id": "fq-auto-09b5ea5820032c4ab025da8856fca58f",
+      "public_category": "visual",
+      "question": [
+        "Count the adjacent matching dot pairs in ●●○●○○●●●○. Overlaps count too; for example, ●●● gives 2 pairs. What is the total?",
+        "数一数 ●●○●○○●●●○ 中相邻且相同的点对。允许重叠；例如 ●●● 算 2 对。总数是多少？",
+        [
+          "3|3",
+          "4|4",
+          "5|5",
+          "6|6"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "A vertical mirror reverses left to right, so the order of the arrows must reverse and each left/right arrow must flip direction, while up and down stay the same. Starting from ↖ → ↓, the mirrored result is ↓ ← ↗. Only the first option matches that exact order and direction.",
+        "竖直镜像会左右翻转，所以箭头顺序要倒过来，而且左向和右向箭头要互换方向，上下箭头保持不变。由 ↖ → ↓ 得到的镜像是 ↓ ← ↗。只有第一项与这个顺序和方向完全一致。"
+      ],
+      "id": "fq-auto-12ac94d2453b4b8eef5430d23c1d5a38",
+      "public_category": "ai",
+      "question": [
+        "A sign shows the arrows ↖ → ↓ from left to right. It is reflected in a vertical mirror. Which option shows the image?",
+        "一个标志从左到右显示箭头 ↖ → ↓。把它在竖直镜子中反射后，哪一项是镜像？",
+        [
+          "↓ ← ↗|↓ ← ↗",
+          "↙ ← ↗|↙ ← ↗",
+          "↓ → ↖|↓ → ↖",
+          "↗ ← ↓|↗ ← ↓"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "The fixed minus sign means the digits must be rearranged, not changed. Moving the 3 from 34 to the left of 7 gives 73 - 4, and 73 - 4 = 69. The other choices do not equal 69, so only the first is correct.",
+        "减号位置固定，数字只能挪动，不能改掉。把34里的3移到7的左边，就得到73 - 4，且73 - 4 = 69。其他选项都不等于69，所以只有第一个正确。"
+      ],
+      "id": "fq-auto-13ab0323918ab07bacbd5092f849440e",
+      "public_category": "ai",
+      "question": [
+        "Starting from 7 - 34, move exactly one digit card to a new place, keep the minus sign fixed, and make a subtraction equal to 69. Which equation is correct?",
+        "从 7 - 34 出发，只移动一张数字卡到新的位置，减号保持不动，并使减法结果等于69。哪个算式正确？",
+        [
+          "73 - 4 = 69|73 - 4 = 69",
+          "74 - 3 = 71|74 - 3 = 71",
+          "37 - 4 = 33|37 - 4 = 33",
+          "7 - 43 = -36|7 - 43 = -36"
+        ],
+        0
+      ]
+    },
     {
       "category": "math",
       "difficulty": "easy",
@@ -45,6 +129,27 @@
           "→ ↓ ← ↑|→ ↓ ← ↑"
         ],
         0
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "The two printed rows are compared after the stated rule. Each symbol keeps its place, every triangle flips to the opposite direction, and every circle changes fill. Applying that to ▲ ○ → gives ▼ ◌ ←, so the third option matches exactly.",
+        "按题目规则逐个变换即可。三角形翻到相反方向，圆形实心与空心互换，箭头反向不变位置。把 ▲ ○ → 变成 ▼ ◌ ←，因此第 3 个选项正确。"
+      ],
+      "id": "fq-auto-1f2097ddfb5cbb50af8baa5849612b32",
+      "public_category": "visual",
+      "question": [
+        "Rule: keep the order, flip each triangle and arrow, and swap filled circle to empty circle and back. What is the result of ▲ ○ → ?",
+        "规则：保持顺序不变，把每个三角形和箭头翻到相反方向，并将实心圆与空心圆互换。▲ ○ → 的结果是什么？",
+        [
+          "▼ ○ →|▼ ○ →",
+          "▲ ◌ ←|▲ ◌ ←",
+          "▼ ◌ ←|▼ ◌ ←",
+          "▲ ○ ←|▲ ○ ←"
+        ],
+        2
       ]
     },
     {
@@ -132,6 +237,27 @@
       ]
     },
     {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "Use the combined gas law for a sealed ideal gas sample: P1V1/T1 = P2V2/T2, with amount fixed and no leaks. Rearranging gives V2 = V1 × (P1/P2) × (T2/T1). Substituting the given values: V2 = 4.0 × (80/120) × (360/300) = 4.0 × 2/3 × 6/5 = 3.2 L. The other answers come from using only one change instead of both.",
+        "对密封理想气体用联合气体定律：P1V1/T1 = P2V2/T2，题目已说明气体量不变且无泄漏。整理得 V2 = V1 × (P1/P2) × (T2/T1)。代入数值：V2 = 4.0 × (80/120) × (360/300) = 4.0 × 2/3 × 6/5 = 3.2 L。其余选项通常是只考虑了温度或压强的一部分变化。"
+      ],
+      "id": "fq-auto-3e11ac2a6d0e0b9230eb508d7b8f4a24",
+      "public_category": "trivia",
+      "question": [
+        "A sealed ideal gas sample has V1 = 4.0 L, P1 = 80 kPa, and T1 = 300 K. The amount of gas stays fixed. It changes to P2 = 120 kPa and T2 = 360 K. What is V2?",
+        "一份密封的理想气体样品，初态为 V1 = 4.0 L，P1 = 80 kPa，T1 = 300 K。气体物质的量保持不变。它变到 P2 = 120 kPa，T2 = 360 K。V2 是多少？",
+        [
+          "2.4 L|2.4 L",
+          "3.0 L|3.0 L",
+          "3.2 L|3.2 L",
+          "4.8 L|4.8 L"
+        ],
+        2
+      ]
+    },
+    {
       "category": "math",
       "difficulty": "medium",
       "explanation": [
@@ -190,6 +316,27 @@
           "◆ ● ▲ ●|◆ ● ▲ ●",
           "● ◆ ▲ ◆|● ◆ ▲ ◆",
           "▲ ● ◆ ●|▲ ● ◆ ●"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "In every reversible frame, the left and right positions may swap, but the middle position stays fixed by the rule. The three visible frames are R E D, D E R, and R E D, so the shared center is E. The other letters move between side positions, so they cannot be the invariant center.",
+        "每一帧都可以左右互换，但题目规定中间位置不变。可见三帧是 R E D、D E R、R E D，所以共同的中心只能是 E。其他字母都在左右两侧来回变化，因此不可能是不变中心。"
+      ],
+      "id": "fq-auto-58b7a326ab9bc93a4758bb8e5810bc62",
+      "public_category": "featured",
+      "question": [
+        "A film strip shows three reversible frames: R E D, D E R, R E D. The left and right frames may swap, but the center frame never changes. Which letter is the invariant center?",
+        "一段胶片显示三帧可逆画面：R E D、D E R、R E D。左右两侧可以互换，但中间帧始终不变。哪个字母是不变的中心？",
+        [
+          "D|R",
+          "T|M",
+          "E|E",
+          "A|N"
         ],
         2
       ]
@@ -280,6 +427,27 @@
     },
     {
       "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "Filter paper traps insoluble solids but lets dissolved substances and liquid through. Sand and the plastic beads are both solids that do not dissolve, so they remain on the paper. The dissolved salt stays in the water and passes through.",
+        "滤纸会拦住不溶于水的固体，但让已溶解的物质和液体通过。沙子和塑料珠都不会溶解，所以会留在滤纸上；已经溶解的盐会随水通过。"
+      ],
+      "id": "fq-auto-7470be7097fe47733700db97b063047d",
+      "public_category": "trivia",
+      "question": [
+        "A beaker contains sand, dissolved salt, and small plastic beads in water. It is poured through filter paper. Assume the salt is fully dissolved. What stays on the paper?",
+        "烧杯里是沙子、已经溶解的盐和小塑料珠，全部在水中。把它倒过滤纸。假设盐已完全溶解。什么会留在滤纸上？",
+        [
+          "Sand and the plastic beads stay on the filter paper.|沙子和塑料珠留在滤纸上。",
+          "Only the dissolved salt stays on the filter paper.|只有溶解的盐留在滤纸上。",
+          "All of the mixture passes through the filter paper.|整个混合物都会通过滤纸。",
+          "Only the water stays on the filter paper.|只有水留在滤纸上。"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "science",
       "difficulty": "medium",
       "explanation": [
         "For a fully submerged object, buoyant force equals the weight of the displaced water. Both fish displace 200 mL, so the buoyant force is larger in the denser saltwater tank: 200 mL of 1.05 g/mL water weighs more than 200 mL of 1.00 g/mL water. Since the fish masses are equal, Fish B has the larger net upward force.",
@@ -364,6 +532,27 @@
     },
     {
       "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "Shift each letter in the token forward by 1: C→D, O→P, D→E, E→F, so CODE becomes DPEF. The others do not match after the same rule.",
+        "按规则把每个字母前移 1 位：C→D，O→P，D→E，E→F，所以 CODE 变成 DPEF。其他选项按同样规则都不会得到 DPEF。"
+      ],
+      "id": "fq-auto-7fad0189ff1e8e367bc3ef22c1b34e81",
+      "public_category": "featured",
+      "question": [
+        "Use A=1, B=2, ..., Z=26. Shift every letter in the quoted token forward by 1, with Z wrapping to A. Which option becomes DPEF?",
+        "使用 A=1、B=2、……、Z=26。把引号中的 token 每个字母都前移 1 位，Z 回到 A。哪一项会变成 DPEF？",
+        [
+          "CODE|CODE",
+          "BODE|BODE",
+          "COPE|COPE",
+          "COVE|COVE"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "words",
       "difficulty": "medium",
       "explanation": [
         "Take the token MATE. First swap the 1st and 3rd letters: MATE becomes TAME. Then advance each vowel to the next vowel in the cycle A→E→I→O→U→A. TAME becomes TEMI. Only TEMI matches the rule; the other options break either the swap or the vowel shift.",
@@ -400,6 +589,27 @@
           "2|2",
           "3|3",
           "4|4"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "The rule says to reverse the letters of the quoted token, with no other change. Reversing TIDE gives EDIT. Option 3 is the only one that matches exactly, while the others keep the letters in the wrong order.",
+        "题目要求只把引号中的 token 逆序，不能做别的变化。TIDE 逆序后是 EDIT。第 3 个选项完全一致，其余选项字母顺序都不对。"
+      ],
+      "id": "fq-auto-8feeff30c23c9000aa5aee62c924df35",
+      "public_category": "featured",
+      "question": [
+        "Rule: reverse the letters in the quoted English token, and do nothing else. What is the result of 'TIDE' ?",
+        "规则：把引号中的英文 token 逆序，其它都不变。'TIDE' 的结果是什么？",
+        [
+          "TIDE|TIDE",
+          "EDTI|EDTI",
+          "EDIT|EDIT",
+          "DITE|DITE"
         ],
         2
       ]
@@ -468,6 +678,48 @@
       ]
     },
     {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "Count overlapping equal adjacent pairs in ●●○●●●○○●●. The matches are 1-2, 4-5, 5-6, 7-8, and 9-10, for a total of 5. The other options come from missing one or more overlaps.",
+        "数 ●●○●●●○○●● 中重叠的相邻同圆点对。匹配的是 1-2、4-5、5-6、7-8、9-10，共 5 对。其他选项要么漏数了重叠对，要么把不相同的相邻点算进去了。"
+      ],
+      "id": "fq-auto-a82b767a764d534f392506ebb0517e98",
+      "public_category": "visual",
+      "question": [
+        "Count overlapping adjacent identical dots in this row: ●●○●●●○○●●. How many matching pairs are there?",
+        "数这行里重叠的相邻相同圆点对：●●○●●●○○●●。共有多少个匹配对？",
+        [
+          "4|4",
+          "5|5",
+          "6|6",
+          "7|7"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let N be the number. The digit sum 7 narrows the candidates, and the remainder rule says N = 7k + 3. Among the two-digit numbers that fit, only 52 is also divisible by 4. The others fail at least one condition.",
+        "设这个数为 N。个位和十位数字之和为 7 先缩小范围，而余数条件说明 N = 7k + 3。在符合条件的两位数里，只有 52 还能被 4 整除；其余选项至少有一条不满足。"
+      ],
+      "id": "fq-auto-ad418a6fbe654faf336f42c4137d26fa",
+      "public_category": "ai",
+      "question": [
+        "A two-digit number leaves remainder 3 when divided by 7, is divisible by 4, and its digits sum to 7. Which number is it?",
+        "一个两位数除以 7 余 3，又能被 4 整除，而且各位数字之和是 7。它是多少？",
+        [
+          "16|16",
+          "34|34",
+          "70|70",
+          "52|52"
+        ],
+        3
+      ]
+    },
+    {
       "category": "science",
       "difficulty": "easy",
       "explanation": [
@@ -486,6 +738,27 @@
           "90 mL|90 毫升"
         ],
         0
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "At the same temperature, ideal-gas amount is proportional to PV. The total after connection is 120 kPa x 2 L + 180 kPa x 1 L = 420 kPa·L. Spread through the rigid 3 L container, the final pressure is 420/3 = 140 kPa. The other choices ignore volume weighting or round from the wrong total.",
+        "在同温下，理想气体物质的量与 PV 成正比。连接后总量为 120 kPa x 2 L + 180 kPa x 1 L = 420 kPa·L。它们进入刚性的 3 L 容器后，最终压强是 420/3 = 140 kPa。其他选项要么没按体积加权，要么用了错误总量。"
+      ],
+      "id": "fq-auto-ae89fc7987f7fea43a3059799386fec8",
+      "public_category": "trivia",
+      "question": [
+        "Assume ideal-gas behavior, the same temperature in both containers, and no gas lost. Container A has gas at 120 kPa in 2 L, and container B has gas at 180 kPa in 1 L. They are joined into one rigid 3 L container. What is the final pressure?",
+        "假设气体服从理想气体关系，两容器温度相同，且没有气体损失。A 容器中有 120 kPa、2 L 的气体，B 容器中有 180 kPa、1 L 的气体。把它们接到一个刚性的 3 L 容器里。最终压强是多少？",
+        [
+          "130 kPa|130 kPa",
+          "140 kPa|140 kPa",
+          "150 kPa|150 kPa",
+          "160 kPa|160 kPa"
+        ],
+        1
       ]
     },
     {
@@ -510,6 +783,27 @@
       ]
     },
     {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "First rotate each symbol 90 degrees clockwise, then reverse the whole row. So ▲ becomes ▶, ▶ becomes ▼, ◀ becomes ▲, and ▼ becomes ◀. The rotated row is ▶ ▼ ▲ ◀, and reversing it gives ◀ ▲ ▼ ▶. That is option 2.",
+        "先把每个符号顺时针转 90 度，再把整排倒序。于是 ▲ 变 ▶，▶ 变 ▼，◀ 变 ▲，▼ 变 ◀。变换后是 ▶ ▼ ▲ ◀，倒序得到 ◀ ▲ ▼ ▶，对应第 2 项。"
+      ],
+      "id": "fq-auto-b1a52eea11e59482ad17998172efacb0",
+      "public_category": "visual",
+      "question": [
+        "Rule: rotate each symbol 90 degrees clockwise, then reverse the whole row. Starting row: ▲ ▶ ◀ ▼. Which row is correct?",
+        "规则：每个符号先顺时针转 90 度，然后整排倒序。起始一排是 ▲ ▶ ◀ ▼。哪一排正确？",
+        [
+          "▶ ▲ ▼ ◀|▶ ▲ ▼ ◀",
+          "◀ ▲ ▼ ▶|◀ ▲ ▼ ▶",
+          "▲ ◀ ▶ ▼|▲ ◀ ▶ ▼",
+          "▼ ▶ ◀ ▲|▼ ▶ ◀ ▲"
+        ],
+        1
+      ]
+    },
+    {
       "category": "words",
       "difficulty": "medium",
       "explanation": [
@@ -528,6 +822,27 @@
           "DQGJ|DQGJ"
         ],
         0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let the number be 10a+b. Reversing it gives 10b+a, and the problem says the reverse is 27 larger: 10b+a = 10a+b+27. So 9(b-a)=27, hence b-a=3. The digit sum is 11, so a+b=11. Solving both gives a=4 and b=7, which means the number is 47. The other options do not satisfy both conditions together.",
+        "设这个两位数为10a+b。把数字对调后得到10b+a，题目说新数比原数大27，所以 10b+a = 10a+b+27。化简得 9(b-a)=27，因此 b-a=3。又因为数字和是11，所以 a+b=11。联立可得 a=4，b=7，所以原数是47。其他选项都不能同时满足这两个条件。"
+      ],
+      "id": "fq-auto-cbcc9087f02c35a6fc12829ef441eec9",
+      "public_category": "ai",
+      "question": [
+        "A two-digit number has digits that add to 11. Reversing the digits makes a number 27 larger. Which number fits?",
+        "一个两位数的各位数字和是11。把数字对调后，新数比原数大27。哪个数符合？",
+        [
+          "35|35",
+          "47|47",
+          "58|58",
+          "69|69"
+        ],
+        1
       ]
     },
     {
@@ -591,6 +906,27 @@
           "● ▲ ◆ ▲|● ▲ ◆ ▲"
         ],
         3
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "A vertical mirror flips the order and also flips each arrow direction. So → ▲ ■ becomes ■ ▲ ←. The other options either keep the order, miss the flip, or change a shape that was never in the rule.",
+        "竖直镜像会同时颠倒顺序并翻转箭头方向，所以 → ▲ ■ 会变成 ■ ▲ ←。其他选项要么顺序不对，要么方向没翻转，要么改成了规则里没有的图形。"
+      ],
+      "id": "fq-auto-d868594e7e56a6d6f41b8d330b8e9be8",
+      "public_category": "visual",
+      "question": [
+        "Reflect the sign across a vertical mirror: → ▲ ■. Which option is the exact reflection?",
+        "把这个标志按竖直镜面反射：→ ▲ ■。哪一项是完全相同的反射结果？",
+        [
+          "■ ▲ ←|■ ▲ ←",
+          "← ▲ ■|← ▲ ■",
+          "■ ▼ ←|■ ▼ ←",
+          "■ ▲ →|■ ▲ →"
+        ],
+        0
       ]
     },
     {
