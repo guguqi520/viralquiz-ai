@@ -1,0 +1,682 @@
+{
+  "accepted_count": 32,
+  "audience": "free",
+  "date": "2026-12-30",
+  "review_policy": "ai_independent_review_v1",
+  "routing_policy": "content-category-v1",
+  "rows": [
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "Treat the route as a circular track with 8 checkpoints, so positions wrap around after 7. Starting at 3, the moves give 3 + 5 - 2 + 9 = 15, and 15 mod 8 is 7. The other choices come from forgetting one move or failing to wrap correctly.",
+        "把路线看成有 8 个站点的环形跑道，位置到 7 后要回绕。起点是 3，移动后得到 3 + 5 - 2 + 9 = 15，15 对 8 取余是 7。其他选项通常来自漏算一步或没有正确回绕。"
+      ],
+      "id": "fq-auto-153ce84bc5d6c71ebd3d74b94124fa9b",
+      "public_category": "ai",
+      "question": [
+        "On a circular route with 8 checkpoints numbered 0 to 7, you start at 3. Move forward 5, then back 2, then forward 9. Which checkpoint do you land on?",
+        "在一个编号 0 到 7 的 8 站点环形路线中，你从 3 号站出发。先前进 5 站，再后退 2 站，再前进 9 站。你最终到达哪个站点？",
+        [
+          "5|5",
+          "3|3",
+          "7|7",
+          "1|1"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "Reverse the printed path first: ↓ ← ↑ →. Then flip each arrow to its opposite: ↑ → ↓ ←. The other options come from doing only one of the two steps or changing the order incorrectly.",
+        "先把路径倒过来，得到 ↓ ← ↑ →。再把每个箭头换成相反方向，得到 ↑ → ↓ ←。其他选项要么只做了一步，要么把顺序弄错了。"
+      ],
+      "id": "fq-auto-1abc284b32b5b47cce34243412d16153",
+      "public_category": "ai",
+      "question": [
+        "Printed path: → ↑ ← ↓. Rule: reverse the path, then replace each arrow with the opposite arrow. What is the final path?",
+        "印出的路径：→ ↑ ← ↓。规则：先把路径倒过来，再把每个箭头换成相反方向。最后的路径是什么？",
+        [
+          "↑ → ↓ ←|↑ → ↓ ←",
+          "← ↓ → ↑|← ↓ → ↑",
+          "↓ ← ↑ →|↓ ← ↑ →",
+          "→ ↓ ← ↑|→ ↓ ← ↑"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Use the explicit mirror rule: first replace each letter by its opposite in the alphabet, A with Z, B with Y, and so on. MIRROR becomes NRIILI. Then reverse that result to get ILIIRN. Only the first option matches both steps exactly; the others fail by order or by one letter.",
+        "使用题目明确给出的镜像规则：先把每个字母换成字母表中的对称字母，A 对 Z，B 对 Y，依此类推。MIRROR 变成 NRIILI。再把这个结果倒过来，得到 ILIIRN。只有第一个选项同时符合这两步；其他选项不是顺序错了，就是少了一个字母。"
+      ],
+      "id": "fq-auto-24b341e1b62fb8a76c6c6349df84f0c0",
+      "public_category": "featured",
+      "question": [
+        "Mirror rule: replace each letter with its opposite in the alphabet, A with Z, B with Y, and so on; then reverse the result. For the token 'MIRROR', which option is correct?",
+        "镜像规则：先把每个字母换成字母表中的对称字母，A 对 Z，B 对 Y，依此类推；再把结果倒过来。对 token 'MIRROR'，哪个选项正确？",
+        [
+          "ILIIRN|ILIIRN",
+          "IIRILN|IIRILN",
+          "NRIILI|NRIILI",
+          "ILIINR|ILIINR"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "Let the width be w and the length be w + 2. The perimeter is 32, so 2(w + w + 2) = 32, which gives 4w + 4 = 32 and w = 7. Then the length is 9, so the area is 7 × 9 = 63. The other choices are common area mistakes from using the perimeter or only one side.",
+        "设宽为 w，长为 w+2。周长是 32，所以 2(w+w+2)=32，得到 4w+4=32，因此 w=7。长就是 9，面积为 7×9=63。其他选项通常是把周长当面积，或者只算了一边。"
+      ],
+      "id": "fq-auto-26c06cd3920ff61427ae6d11dcf583ee",
+      "public_category": "ai",
+      "question": [
+        "A rectangle has integer sides. Its perimeter is 32, and its length is 2 more than its width. What is its area?",
+        "一个长方形的边长都是整数。它的周长是 32，且长比宽多 2。它的面积是多少？",
+        [
+          "56|56",
+          "63|63",
+          "72|72",
+          "81|81"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Apply the rule exactly: shift each letter in the token forward by 1, then reverse the result. DOAD becomes E P B E after shifting, and reversing that gives EBPE. So DOAD is the only correct choice. The distractors fail because at least one letter shift is wrong or the reversal is not matched exactly.",
+        "按规则精确操作：先把 token 中每个字母前移 1 位，再把结果倒过来。DOAD 先变成 E P B E，再反转就是 EBPE，所以只有 DOAD 正确。其余选项要么字母前移不对，要么反转后的结果不等于 EBPE。"
+      ],
+      "id": "fq-auto-2de274b481a28ef4fe68abd2827eadd5",
+      "public_category": "featured",
+      "question": [
+        "English: Rule: shift every letter in the quoted token forward by 1 in the alphabet, with Z wrapping to A, then reverse the result. Which token becomes EBPE?",
+        "中文：规则：把引号中的 token 每个字母都在字母表中前移 1 位，Z 循环到 A，然后把结果倒过来。哪个 token 会变成 EBPE？",
+        [
+          "DOAD|DOAD",
+          "DOPA|DOPA",
+          "DOPE|DOPE",
+          "DOVE|DOVE"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "Use Q = mcΔT with no heat loss and the same mass in each sealed cup. Since all three cups get the same 500 J, the smallest specific heat gives the largest temperature rise. For 2 J/g C, the rise is 2.5 C, which is bigger than 1.25 C and 1 C, so that cup ends warmest.",
+        "用 Q = mcΔT。三杯都吸收同样的 500 J，且质量相同、无热损失，因此比热容越小，升温越大。2 J/g C 的那杯升温 2.5 C，超过另外两杯，所以它最热。"
+      ],
+      "id": "fq-auto-2ebe0f1dbdeed76122e2b17286661be9",
+      "public_category": "trivia",
+      "question": [
+        "Three sealed cups each have 100 g liquid at 20 C. Each absorbs 500 J, with no losses. Their specific heats are 2, 4, and 5 J/g C. Which cup ends warmest?",
+        "三个密封杯里各有 100 g、20 C 的液体。它们都吸收 500 J，且无热损失。比热容分别是 2、4、5 J/g C。哪一杯最后最热？",
+        [
+          "The cup with specific heat 2 J/g C.|比热容是 2 J/g C 的那杯。",
+          "The cup with specific heat 4 J/g C.|比热容是 4 J/g C 的那杯。",
+          "The cup with specific heat 5 J/g C.|比热容是 5 J/g C 的那杯。",
+          "All three end at the same temperature.|三杯最后温度一样。"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "We need a number between 20 and 60 that is 1 more than a multiple of 3, 2 more than a multiple of 4, and 3 more than a multiple of 5. Checking the residues gives 58: it leaves remainders 1, 2, and 3 respectively. The other options fail at least one condition, so 58 is unique.",
+        "需要找一个 20 到 60 之间的整数，它除以 3 余 1，除以 4 余 2，除以 5 余 3。58 同时满足这三个余数条件。其余选项至少有一条不符合，所以唯一答案是 58。"
+      ],
+      "id": "fq-auto-3e5f287e1ff1efe8cdfb464dc42bfb70",
+      "public_category": "ai",
+      "question": [
+        "A whole number between 20 and 60 leaves remainder 1 when divided by 3, remainder 2 when divided by 4, and remainder 3 when divided by 5. What number is it?",
+        "一个 20 到 60 之间的整数，除以 3 余 1，除以 4 余 2，除以 5 余 3。这个数是多少？",
+        [
+          "34|34",
+          "46|46",
+          "58|58",
+          "70|70"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "Shift each letter in the token forward by 1, then reverse the result. DOG becomes EPH, and reversing gives HPE. The other choices do not land on HPE under the stated rule, so DOG is the unique answer.",
+        "把词中每个字母向后移一位，再把结果倒过来。DOG 先变成 EPH，再倒序得到 HPE。其余选项按同一规则都不会得到 HPE，所以 DOG 是唯一正确项。"
+      ],
+      "id": "fq-auto-4027c88c8bf5a188451de36260c3212e",
+      "public_category": "featured",
+      "question": [
+        "Rule: shift each letter forward 1, then reverse it. Which quoted token becomes 'HPE'?",
+        "规则：把每个字母向后移1位，再把结果倒过来。哪个带引号的词会变成 'HPE'？",
+        [
+          "DOG|DOG",
+          "COG|COG",
+          "DIG|DIG",
+          "FOG|FOG"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "The rule changes each symbol by the cycle ▲ → ● → ◆ → ▲. Apply it to the row ▲ ● ◆ ●. The next row is ● ◆ ▲ ◆, because each symbol advances one step in the same cycle. Option 3 matches exactly; the others each contain at least one wrong symbol or order.",
+        "规律是按循环 ▲ → ● → ◆ → ▲ 依次替换每个符号。把它作用到 ▲ ● ◆ ● 上，得到 ● ◆ ▲ ◆，因为每个符号都向前走一步。第 3 个选项完全一致；其余选项都有符号或顺序错误。"
+      ],
+      "id": "fq-auto-40929d1efa57ba6d4bb449fed4731247",
+      "public_category": "visual",
+      "question": [
+        "Rule: replace each ▲ with ●, each ● with ◆, and each ◆ with ▲. What is the result for ▲ ● ◆ ●?",
+        "规则：把每个 ▲ 换成 ●，每个 ● 换成 ◆，每个 ◆ 换成 ▲。▲ ● ◆ ● 的结果是什么？",
+        [
+          "● ◆ ● ◆|● ◆ ● ◆",
+          "◆ ● ▲ ●|◆ ● ▲ ●",
+          "● ◆ ▲ ◆|● ◆ ▲ ◆",
+          "▲ ● ◆ ●|▲ ● ◆ ●"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "In freshwater, 1/4 above means 3/4 submerged, so the block's density is 3/4 of freshwater under the floating balance rule. In the new liquid, floating requires submerged fraction = (3/4) / 1.2 = 5/8. Therefore the fraction above the surface is 1 - 5/8 = 3/8. The 1/4 choice wrongly keeps the old liquid fraction unchanged.",
+        "在淡水中，露出 1/4 就表示有 3/4 沉在水下，所以方块密度相当于淡水的 3/4。放到密度为 1.2 倍的新液体里，浸没比例变成 (3/4)÷1.2=5/8，因此露出水面的比例是 1-5/8=3/8。1/4 这个选项是把原来的比例误当成不变。"
+      ],
+      "id": "fq-auto-595ccb83503eca5b598e52e4a1d1c68d",
+      "public_category": "trivia",
+      "question": [
+        "Assume the block keeps the same mass and volume, and ignore surface effects. In freshwater, 1/4 of its volume is above the surface. It is then placed in another liquid with density 1.2 times freshwater and still floats. What fraction is above the surface now?",
+        "假设方块的质量和体积都不变，并忽略表面效应。在淡水中，它有 1/4 的体积露出水面。现在把它放入另一种密度是淡水 1.2 倍的液体中，而且它仍然漂浮。此时露出水面的体积分数是多少？",
+        [
+          "1/4|1/4",
+          "3/8|3/8",
+          "5/8|5/8",
+          "2/5|2/5"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "First rotate the 2x2 block clockwise. The positions become lower-left, upper-left, lower-right, upper-right. Then shift each symbol forward in the cycle ○ to ▲ to ■ to ○. Starting from top row ○ ▲ and bottom row ■ ○, the rotated block is ■ ○ / ○ ▲, and the symbol shift turns it into ○ ▲ / ▲ ■. Only the first option matches both the rotation and the symbol cycle.",
+        "先把 2x2 方块顺时针旋转。位置会变成左下、左上、右下、右上。然后把每个符号按循环 ○ 到 ▲ 到 ■ 到 ○ 往前换一格。起始方块上排是 ○ ▲、下排是 ■ ○，旋转后变成 ■ ○ / ○ ▲，再换符号后得到 ○ ▲ / ▲ ■。只有第一个选项同时符合旋转和符号循环。"
+      ],
+      "id": "fq-auto-5eabe69958b0bd2d4df2194db091ff9d",
+      "public_category": "visual",
+      "question": [
+        "Rule: rotate the 2x2 block 90 degrees clockwise, then advance each symbol one step in the cycle ○ to ▲ to ■ to ○. Start with top row ○ ▲ and bottom row ■ ○. What comes next?",
+        "规则：把 2x2 方块顺时针旋转 90 度，然后把每个符号按循环 ○ 到 ▲ 到 ■ 到 ○ 往前一格。起始方块上排是 ○ ▲、下排是 ■ ○。下一步是什么？",
+        [
+          "○ ▲ / ▲ ■|○ ▲ / ▲ ■",
+          "▲ ○ / ■ ▲|▲ ○ / ■ ▲",
+          "■ ▲ / ○ ○|■ ▲ / ○ ○",
+          "▲ ■ / ○ ▲|▲ ■ / ○ ▲"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "Apply the two rules in order: swap the first and last letters of coat to get toac, then change each vowel to the next vowel in the cycle a to e to i to o to u to a. That turns toac into tuec. The other options fail because they either keep a vowel unchanged or shift the wrong letter.",
+        "按顺序做两步：先把 coat 的首尾字母交换，得到 toac；再把每个元音按 a 到 e 到 i 到 o 到 u 到 a 前移一格，toac 就变成 tuec。其余选项不是漏改元音，就是改错了字母。"
+      ],
+      "id": "fq-auto-60d7d3a21cfd24427f0285407753b2f3",
+      "public_category": "featured",
+      "question": [
+        "Rule: swap the first and last letters of the token, then move every vowel to the next vowel in the cycle a to e to i to o to u to a. Apply it to coat. Which option appears?",
+        "规则：先交换词元的首尾字母，再把每个元音按 a 到 e 到 i 到 o 到 u 到 a 的顺序前移一格。把这条规则用在 coat 上。出现的是哪个选项？",
+        [
+          "teuc|teuc",
+          "tuec|tuec",
+          "touc|touc",
+          "cuet|cuet"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "The route must be reversed in both order and direction. The printed path is S → A ↑ B ← C ↓ D. Reversing it gives D ↑ C → B ↓ A ← S. Choice 4 matches that exact flipped return route. The other choices either keep one arrow unchanged or reverse the order without flipping every arrow.",
+        "路线要同时倒序并把每个箭头翻转。已知路径是 S → A ↑ B ← C ↓ D。倒回来应是 D ↑ C → B ↓ A ← S。第 4 项正好符合这个反向返回路线。其他选项要么有箭头没翻转，要么只倒了顺序。"
+      ],
+      "id": "fq-auto-701a6e7341165885ab59736a1267bb7f",
+      "public_category": "visual",
+      "question": [
+        "A printed route is S → A ↑ B ← C ↓ D. To return to S, reverse the whole route and flip every arrow. Which option is the correct return route?",
+        "一条印好的路线是 S → A ↑ B ← C ↓ D。要返回到 S，就把整条路线倒过来并把每个箭头翻转。哪一项是正确的返回路线？",
+        [
+          "D ↑ C ← B ↓ A ← S|D ↑ C ← B ↓ A ← S",
+          "D ↓ C → B ↑ A ← S|D ↓ C → B ↑ A ← S",
+          "D ↑ C → B ↓ A → S|D ↑ C → B ↓ A → S",
+          "D ↑ C → B ↓ A ← S|D ↑ C → B ↓ A ← S"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "For a fully submerged object, buoyant force equals the weight of the displaced water. Both fish displace 200 mL, so the buoyant force is larger in the denser saltwater tank: 200 mL of 1.05 g/mL water weighs more than 200 mL of 1.00 g/mL water. Since the fish masses are equal, Fish B has the larger net upward force.",
+        "对完全浸没的物体，浮力等于排开水的重量。两条鱼都排开200 mL水，所以盐水池中的浮力更大：200 mL、密度1.05 g/mL的水比同体积、密度1.00 g/mL的水更重。两条鱼质量相同，因此鱼B的向上合力更大。"
+      ],
+      "id": "fq-auto-77c6b5041bbdf70de0a2cab47eb0227b",
+      "public_category": "trivia",
+      "question": [
+        "Two identical fish are fully submerged. Each displaces 200 mL. Fish A is in freshwater at 1.00 g/mL. Fish B is in saltwater at 1.05 g/mL. Assume equal masses and no other forces change. Which fish has the larger net upward force?",
+        "两条相同的鱼完全浸没。每条都排开200 mL水。鱼A在密度1.00 g/mL的淡水中，鱼B在密度1.05 g/mL的盐水中。假设质量相同，且其他受力不变。哪条鱼的向上合力更大？",
+        [
+          "Fish A has the larger net upward force.|鱼A的向上合力更大。",
+          "Fish B has the larger net upward force.|鱼B的向上合力更大。",
+          "They have the same net upward force.|它们的向上合力相同。",
+          "Neither fish feels any buoyant force.|两条鱼都不受浮力。"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Apply the stated rule: delete the 2nd and 4th letters, then read the remaining letters backward. OPAL keeps O and A, and backward that becomes AO. The other options produce different two-letter results: OTER gives EO, ONYX gives YO, and OMIT gives IO. So OPAL is the only match.",
+        "按规则删去第 2 和第 4 个字母，再把剩下的倒着读。OPAL 保留 O 和 A，倒读后得到 AO。其余选项得到的结果分别是 EO、YO 和 IO，所以只有 OPAL 符合。"
+      ],
+      "id": "fq-auto-7ab8399a39b1ca560120f8c19e709936",
+      "public_category": "featured",
+      "question": [
+        "Rule: delete the 2nd and 4th letters of the quoted token, then read the remaining letters backward. Which quoted token becomes AO?",
+        "规则：删去带引号词元的第 2 个和第 4 个字母，然后把剩下的字母倒着读。哪个带引号的词元会变成 AO？",
+        [
+          "OPAL|OPAL",
+          "OTER|OTER",
+          "ONYX|ONYX",
+          "OMIT|OMIT"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "A three-digit number divisible by 9 must have digit sum 18 here. It is also divisible by 4, so its last two digits must form a multiple of 4. Among the decreasing-digit options with sum 18, only 864 has a last two-digit block of 64, which is divisible by 4. The others fail the 4 test.",
+        "这个三位数能被 9 整除，所以数字和必须是 18。它也能被 4 整除，所以后两位必须是 4 的倍数。在这些数字按降序排列且数字和为 18 的选项里，只有 864 的后两位 64 能被 4 整除。其余都不符合 4 的条件。"
+      ],
+      "id": "fq-auto-7b5c574736fdf9b2e54f0c6c96591268",
+      "public_category": "ai",
+      "question": [
+        "A three-digit number has digits in strictly decreasing order. Its digit sum is 18, and it is divisible by 4 and by 9. Which number is it?",
+        "一个三位数的数字按严格降序排列。它的各位数字和是 18，并且能被 4 和 9 整除。它是哪一个数？",
+        [
+          "864|864",
+          "954|954",
+          "873|873",
+          "765|765"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Keep the digits 8, 4, 2, 6 in order except for one moved card. Moving 2 between 8 and 4 gives 82 - 46 = 36. The other choices either move a different card or produce a different difference.",
+        "把 8、4、2、6 按原顺序保留，只有一张卡换位置。把 2 移到 8 和 4 之间，就得到 82 - 46 = 36。其他选项要么移动的是别的卡，要么差值不同。"
+      ],
+      "id": "fq-auto-7ca42ac7e8440cc0638522b43acade7c",
+      "public_category": "ai",
+      "question": [
+        "Cards 8, 4, 2, 6 are in the row 84 - 26. Move exactly one digit card to a new position, keeping the other three cards in the same left-to-right order. Which subtraction has value 36?",
+        "数字卡 8、4、2、6 排成 84 - 26。只移动一张数字卡到新位置，其余三张保持从左到右的相对顺序不变。哪一个减法的值是 36？",
+        [
+          "82 - 46|82 - 46",
+          "86 - 42|86 - 42",
+          "48 - 26|48 - 26",
+          "42 - 68|42 - 68"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Take the token MATE. First swap the 1st and 3rd letters: MATE becomes TAME. Then advance each vowel to the next vowel in the cycle A→E→I→O→U→A. TAME becomes TEMI. Only TEMI matches the rule; the other options break either the swap or the vowel shift.",
+        "先看 token MATE。把第1和第3个字母对调，得到 TAME。再按元音循环 A→E→I→O→U→A 依次前移，TAME 变成 TEMI。只有 TEMI 符合规则，其余选项都违背了交换或元音前移。"
+      ],
+      "id": "fq-auto-87acb7fc681935ac6b2aa928a6cd1ee2",
+      "public_category": "featured",
+      "question": [
+        "Use the quoted English token only. First swap the 1st and 3rd letters of MATE, then replace each vowel with the next vowel in the cycle A→E→I→O→U→A. Which option is the result?",
+        "只看引号中的英文 token。先把 MATE 的第1和第3个字母对调，再把每个元音换成元音循环 A→E→I→O→U→A 中的下一个字母。哪一个选项是结果？",
+        [
+          "TEMI|TEMI",
+          "TEMA|TEMA",
+          "TMEI|TMEI",
+          "TEAM|TEAM"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "First reverse Row A, then rotate each arrow 90 degrees clockwise. Row A is ↑ → ↓ ←. Reversing gives ← ↓ → ↑, and rotating gives ↑ ← ↓ →. The displayed Row B is ↑ ← → →, so only position 3 is wrong.",
+        "先把A行倒过来，再把每个箭头顺时针转90度。A行是 ↑ → ↓ ←。倒序后是 ← ↓ → ↑，再旋转得到 ↑ ← ↓ →。B行写成 ↑ ← → →，只有第3个位置错了。"
+      ],
+      "id": "fq-auto-886784519211dd7aaddc876db4f75270",
+      "public_category": "visual",
+      "question": [
+        "Rule: reverse the row, then turn every arrow 90 degrees clockwise. Row A is ↑ → ↓ ←. Row B claims to be the result: ↑ ← → →. Which position in Row B is wrong?",
+        "规则：先把整行倒过来，再把每个箭头顺时针转90度。A行是 ↑ → ↓ ←。B行声称是结果：↑ ← → →。B行哪个位置错了？",
+        [
+          "1|1",
+          "2|2",
+          "3|3",
+          "4|4"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Apply the rule to the quoted token MINT: reverse it first to TNIM, then shift each letter forward by 1. That gives UOJN. The other choices break the order or the shift rule.",
+        "把引号里的词 MINT 先倒过来得到 TNIM，再把每个字母在字母表中向后移 1 位，就得到 UOJN。其他选项要么顺序不对，要么没有按规则逐字母平移。"
+      ],
+      "id": "fq-auto-9192c37f5ee4732ecd6f051b7290c72d",
+      "public_category": "featured",
+      "question": [
+        "For the quoted English token MINT, first reverse the letters, then shift each letter forward by 1 in the alphabet. What remains?",
+        "对英文引号词 MINT，先把字母倒过来，再把每个字母在字母表中向后移 1 位。剩下什么？",
+        [
+          "UNJO|UNJO",
+          "UOJN|UOJN",
+          "VOJN|VOJN",
+          "UOJM|UOJM"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "With gas amount and temperature fixed, Boyle's law applies: P1V1 = P2V2. So 2 × 1.2 = 3 × V, giving V = 0.8 L. The other values do not keep the pressure-volume product constant.",
+        "在气体物质的量和温度都不变时，可以用玻意耳定律：P1V1 = P2V2。于是 2 × 1.2 = 3 × V，得到 V = 0.8 L。其他选项都不能保持压强和体积的乘积不变。"
+      ],
+      "id": "fq-auto-990ab7075a5535857dd255eadeb88f56",
+      "public_category": "trivia",
+      "question": [
+        "Assume the gas amount and temperature stay fixed, and the balloon is flexible. A gas sample has volume 1.2 L at 2 atm. What is the new volume at 3 atm?",
+        "假设气体物质的量和温度保持不变，并且气球足够柔软。某气体样品在 2 atm 时体积是 1.2 L。若压强变为 3 atm，新的体积是多少？",
+        [
+          "0.8 L|0.8 L",
+          "1.6 L|1.6 L",
+          "1.8 L|1.8 L",
+          "2.4 L|2.4 L"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "For an ideal gas at fixed volume and fixed amount, pressure is proportional to absolute temperature. Tank A goes from 293 K to 303 K, so its pressure must rise. Tank B goes from 293 K to 283 K, so its pressure falls. Therefore the fish in tank A ends with the greater pressure. The other choices reverse the temperature effect or claim no change, which contradicts the fixed-volume rule.",
+        "理想气体在体积和气体量都不变时，压强与绝对温度成正比。A 罐从 293 K 升到 303 K，所以压强增大；B 罐从 293 K 降到 283 K，所以压强减小。因此 A 罐里的鱼对应更大的压强。其余选项把升温降温的效果说反了，或说不变，都与定容规律矛盾。"
+      ],
+      "id": "fq-auto-9bcb44816a1957692dfb191f17429edf",
+      "public_category": "trivia",
+      "question": [
+        "Two fish are in identical sealed rigid tanks with equal gas pockets. Tank A is heated from 20 C to 30 C, while tank B is cooled from 20 C to 10 C. Assume the gas amount stays fixed and the volume cannot change. Which fish's tank ends with the greater pressure?",
+        "两个鱼分别在完全相同的密封刚性容器里，上方都有等量气体。A 罐从 20 C 加热到 30 C，B 罐从 20 C 冷却到 10 C。假设气体量不变且体积不能改变。哪条鱼所在容器的最终压强更大？",
+        [
+          "The fish in tank A.|A 罐里的鱼。",
+          "The fish in tank B.|B 罐里的鱼。",
+          "Both tanks end with the same pressure.|两个罐子的最终压强相同。",
+          "Neither tank changes pressure.|两个罐子的压强都不变。"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "The drink starts with 150 mL in a 2:1 coffee to milk ratio, so it contains 100 mL coffee and 50 mL milk. Removing 30 mL of a well-mixed liquid removes coffee in the same proportion, so 20 mL coffee leaves each time. After the first remove-and-refill, coffee becomes 80 mL. Repeating the same step again multiplies coffee by 120/150 = 4/5 once more, giving 64 mL. The other choices come from using the total volume or forgetting that the removed portion is mixed.",
+        "饮料总量150毫升，咖啡和牛奶比是2:1，所以一开始有100毫升咖啡和50毫升牛奶。因为混合均匀，倒出30毫升时也会按同样比例带走咖啡，所以每次都会保留原来的4/5。第一次后咖啡变成80毫升，再做一次同样操作后变成64毫升。其他选项通常是把总量当成咖啡量，或者忘了倒出的液体是均匀混合的。"
+      ],
+      "id": "fq-auto-addf47414cd50f645268b0f0406c5f2d",
+      "public_category": "trivia",
+      "question": [
+        "A cup has 150 mL of coffee-milk mix in the ratio 2:1. Assume perfect mixing and exact volumes. Remove 30 mL, replace it with milk, then repeat the same remove-and-replace once more. How much coffee is left?",
+        "一个杯子里有150毫升咖啡牛奶混合液，咖啡和牛奶的比例是2:1。假设完全混合且体积精确。先倒出30毫升并补入牛奶，再重复同样的倒出和补入一次。现在还剩多少毫升咖啡？",
+        [
+          "64 mL|64 毫升",
+          "72 mL|72 毫升",
+          "80 mL|80 毫升",
+          "90 mL|90 毫升"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "Let the tens digit be t and the ones digit be u. The sum is 11, so t + u = 11. The number is 27 more than its reverse, so 10t + u = 10u + t + 27, which gives 9t - 9u = 27 and t - u = 3. Solving with t + u = 11 gives t = 7 and u = 4, so the number is 74. The other choices fail either the digit-sum or the reversal condition.",
+        "设十位是 t，个位是 u。题目给出 t + u = 11。又因为原数比倒过来的数大 27，所以 10t + u = 10u + t + 27，化简得 t - u = 3。联立 t + u = 11，可得 t = 7，u = 4，因此原数是 74。其他选项都不满足数字和或倒转差值。"
+      ],
+      "id": "fq-auto-b173c6e2f533f0a43e5676e72aa089b6",
+      "public_category": "ai",
+      "question": [
+        "A two-digit number has digits that add to 11. It is 27 more than the number made by reversing its digits. What is it?",
+        "一个两位数的数字和是 11。它比把数字倒过来后的数大 27。这个数是多少？",
+        [
+          "65|65",
+          "74|74",
+          "83|83",
+          "92|92"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Use the stated rule exactly: move the 1st letter forward by 1, the 2nd by 2, the 3rd by 3, and the 4th by 4 in the alphabet. CODE becomes DQGI: C→D, O→Q, D→G, E→I. The other choices each break one letter of that pattern.",
+        "严格按规则处理：第1个字母前移1位，第2个前移2位，第3个前移3位，第4个前移4位。CODE 变成 DQGI：C→D，O→Q，D→G，E→I。其余选项都只错了其中一个字母。"
+      ],
+      "id": "fq-auto-bc24d96a1ec57dc9d8478a99f166a21e",
+      "public_category": "featured",
+      "question": [
+        "Rule: in a 4-letter token, shift the 1st letter forward by 1, the 2nd by 2, the 3rd by 3, and the 4th by 4 in the alphabet, wrapping after Z if needed. Apply it to CODE. Which token appears?",
+        "规则：对一个4字母词元，第1个字母在字母表中前移1位，第2个前移2位，第3个前移3位，第4个前移4位，超过Z就循环回到A。把这个规则用在 CODE 上。出现哪个词元？",
+        [
+          "DQGI|DQGI",
+          "CQGI|CQGI",
+          "DQHI|DQHI",
+          "DQGJ|DQGJ"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "For a flexible balloon at constant pressure, volume is proportional to absolute temperature. The temperature change 300 K to 375 K gives a volume factor of 375/300 = 5/4. A sphere's volume scales with the cube of its radius, so the radius factor is the cube root of 5/4. The other options are volume ratios or the inverse ratio, not the radius factor.",
+        "在气压保持不变时，柔性气球的体积与绝对温度成正比。温度从 300 K 升到 375 K，体积倍数是 375/300 = 5/4。球体体积与半径的三次方成正比，所以半径倍数应是 5/4 的立方根。其他选项要么是体积倍数，要么是反比关系，不是半径倍数。"
+      ],
+      "id": "fq-auto-d0dc3159b226753d47779fc11afc3c3e",
+      "public_category": "trivia",
+      "question": [
+        "A flexible spherical balloon stays at constant pressure. Its gas warms from 300 K to 375 K. By the ideal gas law, by what factor does the balloon's radius change?",
+        "一个柔性球形气球在压强保持不变时，内部气体从 300 K 升到 375 K。根据理想气体定律，气球半径按什么因子变化？",
+        [
+          "∛(5/4)|∛(5/4)",
+          "5/4|5/4",
+          "∛(4/5)|∛(4/5)",
+          "4/5|4/5"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "Use conservation of milk and coffee, and assume perfect mixing after each transfer. Cup A starts with 200 mL total, including 20 mL milk, so its milk fraction is 1/10. After moving 60 mL from A to B, A loses 6 mL milk. B then contains 126 mL milk in 180 mL total, so its milk fraction is 7/10. Sending 60 mL back returns 42 mL milk to A. Final milk in A is 20 - 6 + 42 = 56 mL.",
+        "使用牛奶和咖啡的守恒，并假设每次转移后都充分混合。A 杯最初共 200 mL，其中牛奶 20 mL，所以牛奶比例是 1/10。先从 A 倒出 60 mL 到 B，A 会少 6 mL 牛奶。此时 B 里有 126 mL 牛奶、总量 180 mL，所以牛奶比例是 7/10。再从 B 倒回 60 mL，会带回 42 mL 牛奶。A 最后剩下 20 - 6 + 42 = 56 mL 牛奶。"
+      ],
+      "id": "fq-auto-d126cefd9315be81e75003e919c8c299",
+      "public_category": "trivia",
+      "question": [
+        "Cup A has 180 mL coffee and 20 mL milk. Cup B has 120 mL milk. First, 60 mL is poured from A into B and mixed fully. Then 60 mL is poured from B back into A. Assume perfect mixing and no loss. How much milk is in A now?",
+        "A 杯里有 180 mL 咖啡和 20 mL 牛奶。B 杯里有 120 mL 牛奶。先从 A 倒出 60 mL 到 B 并充分混合，再从 B 倒回 60 mL 到 A。假设完全混合且没有损失。现在 A 里有多少牛奶？",
+        [
+          "44 mL|44 mL",
+          "50 mL|50 mL",
+          "56 mL|56 mL",
+          "60 mL|60 mL"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "Use the cycle ◆ → ● → ▲ → ◆ on each symbol in ◆ ● ▲ ●. That gives ● ▲ ◆ ▲. The wrong choices fail because at least one symbol was not advanced exactly one step in the visible cycle.",
+        "把循环 ◆ → ● → ▲ → ◆ 逐个作用在 ◆ ● ▲ ● 上，得到 ● ▲ ◆ ▲。其他选项至少有一个符号没有按这个可见循环前进一格。"
+      ],
+      "id": "fq-auto-d3f1ad620f82a0525f82eb942824f546",
+      "public_category": "visual",
+      "question": [
+        "Apply the rule ◆ → ● → ▲ → ◆ to each symbol in ◆ ● ▲ ●. Which row is correct?",
+        "把规则 ◆ → ● → ▲ → ◆ 逐个作用在 ◆ ● ▲ ● 上。哪一行正确？",
+        [
+          "◆ ▲ ● ▲|◆ ▲ ● ▲",
+          "● ◆ ▲ ▲|● ◆ ▲ ▲",
+          "● ▲ ▲ ◆|● ▲ ▲ ◆",
+          "● ▲ ◆ ▲|● ▲ ◆ ▲"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "Count every overlapping adjacent pair of identical dots in ●●○●●●○○●●. The matches are positions 1-2, 4-5, 5-6, 7-8, and 9-10, for a total of 5.",
+        "中文同样要求数重叠的相邻相同圆点对。逐段检查可得 5 对；其余选项是少算或把非重叠情况也算进去了。"
+      ],
+      "id": "fq-auto-e783e1a52661775fe19a65f90e0a53c6",
+      "public_category": "ai",
+      "question": [
+        "Count every overlapping adjacent pair of identical dots in this printed row: ●●○●●●○○●●. How many matching pairs are there?",
+        "按规则数这行里所有重叠的相邻相同圆点对：●●○●●●○○●●。共有多少个匹配对？",
+        [
+          "4|4",
+          "5|5",
+          "6|6",
+          "7|7"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "The rule keeps letters 1, 3, and 5, then reverses them. PLANET gives P, A, E, which reverses to EAP. The other options give EAS, EAC, and EOS, so only PLANET matches.",
+        "规则是保留第 1、第 3、第 5 个字母，再倒过来读。PLANET 得到 P、A、E，倒序后是 EAP。其余选项分别变成 EAS、EAC、EOS，所以只有 PLANET 符合。"
+      ],
+      "id": "fq-auto-ea13be10e587991cb7618f042ae377d0",
+      "public_category": "featured",
+      "question": [
+        "Rule: keep letters 1, 3, and 5, then reverse them. Which token becomes EAP?",
+        "规则：保留第 1、第 3、第 5 个字母，再倒序。哪个 token 会变成 EAP？",
+        [
+          "PLANET|PLANET",
+          "SPARE|SPARE",
+          "CRANE|CRANE",
+          "STONE|STONE"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "The rule says every arrow rotates 90 degrees clockwise, while the circle and square stay the same. So ↑ becomes → and → becomes ↓, giving → ● ↓ ■. Only the first option matches that exact transformed row.",
+        "规则说明每个箭头都顺时针转90度，而圆和方块保持不变。所以 ↑ 变成 →，→ 变成 ↓，结果是 → ● ↓ ■。只有第一个选项与这个变化完全一致。"
+      ],
+      "id": "fq-auto-eac012b9216fdd12cf6e1cb9e65bb2f7",
+      "public_category": "visual",
+      "question": [
+        "Rule: rotate every arrow 90° clockwise, but keep ● and ■ unchanged. What comes from ↑ ● → ■ ?",
+        "规则：把每个箭头都顺时针旋转90度，但保持 ● 和 ■ 不变。↑ ● → ■ 会变成什么？",
+        [
+          "→ ● ↓ ■|→ ● ↓ ■",
+          "↓ ● → ■|↓ ● → ■",
+          "→ ■ ↓ ●|→ ■ ↓ ●",
+          "← ● ↑ ■|← ● ↑ ■"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "Apply the rule to each symbol in order: ▲ becomes ●, ● becomes ■, and ■ becomes ▲. The starting row ▲ ● ■ ▲ therefore changes to ● ■ ▲ ●. Reversing that row gives ● ▲ ■ ●, so option 1 matches exactly. The other rows each miss at least one symbol position.",
+        "先按规则逐个替换：▲ 变成 ●，● 变成 ■，■ 变成 ▲。起始行 ▲ ● ■ ▲ 先变成 ● ■ ▲ ●，再把整行倒过来得到 ● ▲ ■ ●，所以第 1 项正确。其余选项至少有一个位置不符。"
+      ],
+      "id": "fq-auto-fd97dacec237d93d0638a9c06af860ad",
+      "public_category": "visual",
+      "question": [
+        "Rule: replace ▲ with ●, ● with ■, and ■ with ▲, then reverse the row. Starting row: ▲ ● ■ ▲. Which printed row is the result?",
+        "规则：先把 ▲ 换成 ●，把 ● 换成 ■，把 ■ 换成 ▲，然后把整行倒过来。起始一行是 ▲ ● ■ ▲。结果是哪一行？",
+        [
+          "● ▲ ■ ●|● ▲ ■ ●",
+          "▲ ● ■ ●|▲ ● ■ ●",
+          "● ■ ▲ ●|● ■ ▲ ●",
+          "● ▲ ● ■|● ▲ ● ■"
+        ],
+        0
+      ]
+    }
+  ],
+  "schema_version": 3
+}

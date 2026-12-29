@@ -1,85 +1,85 @@
 {
-  "date": "2026-12-29",
+  "date": "2026-12-30",
   "general": [
     [
-      "A route is printed as S → A ↑ B ← C ↓ D ← C → B ↓ A ← S. The rule says the return half must be the reverse of the outward half with each arrow flipped. Which arrow is wrong in the return half?",
-      "一条路线印成 S → A ↑ B ← C ↓ D ← C → B ↓ A ← S。规则说返回半段必须是出发半段的倒序并且每个箭头都翻转。返回半段里哪个箭头是错的？",
+      "On a circular route with 8 checkpoints numbered 0 to 7, you start at 3. Move forward 5, then back 2, then forward 9. Which checkpoint do you land on?",
+      "在一个编号 0 到 7 的 8 站点环形路线中，你从 3 号站出发。先前进 5 站，再后退 2 站，再前进 9 站。你最终到达哪个站点？",
       [
-        "↑|↑",
-        "→|→",
-        "↓|↓",
-        "←|←"
-      ],
-      0
-    ],
-    [
-      "A sealed uniform block floats in freshwater with 1/4 of its volume above the surface. It is then placed in another liquid with density 1.2 times freshwater and still floats. Assume its mass stays the same and ignore surface effects. What fraction is above the surface now?",
-      "一个密封且均匀的方块在淡水中漂浮时，露出水面的体积是 1/4。现在把它放入另一种密度是淡水 1.2 倍的液体中，它仍然漂浮。假设质量不变并忽略表面效应，此时露出液面的体积分数是多少？",
-      [
-        "1/4 of the volume above the surface|1/4 的体积露出液面",
-        "1/2 of the volume above the surface|1/2 的体积露出液面",
-        "3/8 of the volume above the surface|3/8 的体积露出液面",
-        "5/8 of the volume above the surface|5/8 的体积露出液面"
+        "5|5",
+        "3|3",
+        "7|7",
+        "1|1"
       ],
       2
     ],
     [
-      "Apply this rule to a 4-letter token: keep letters 2 and 4, then reverse them. Which token becomes NO?",
-      "对一个 4 个字母的英文 token 按这个规则处理：只保留第 2 和第 4 个字母，然后把它们倒过来。哪个 token 会变成 NO？",
+      "Mirror rule: replace each letter with its opposite in the alphabet, A with Z, B with Y, and so on; then reverse the result. For the token 'MIRROR', which option is correct?",
+      "镜像规则：先把每个字母换成字母表中的对称字母，A 对 Z，B 对 Y，依此类推；再把结果倒过来。对 token 'MIRROR'，哪个选项正确？",
       [
-        "BARK|BARK",
-        "LAMP|LAMP",
-        "MORN|MORN",
-        "SIDE|SIDE"
-      ],
-      2
-    ],
-    [
-      "Find the only integer from 10 to 20 such that n+2 is divisible by 3 and n-1 is divisible by 4. What is n?",
-      "找出 10 到 20 之间唯一的整数 n：n+2 能被 3 整除，且 n-1 能被 4 整除。n 是多少？",
-      [
-        "13|13",
-        "12|12",
-        "17|17",
-        "19|19"
+        "ILIIRN|ILIIRN",
+        "IIRILN|IIRILN",
+        "NRIILI|NRIILI",
+        "ILIINR|ILIINR"
       ],
       0
     ],
     [
-      "A sealed ideal gas sample has V1 = 4.0 L at P1 = 80 kPa and T1 = 300 K. It changes to P2 = 120 kPa and T2 = 360 K, with the amount of gas unchanged. Assume ideal-gas behavior. What is V2?",
-      "一份密封的理想气体样品，初态为 V1 = 4.0 L，P1 = 80 kPa，T1 = 300 K。它变到 P2 = 120 kPa，T2 = 360 K，且气体物质的量不变。假设符合理想气体行为。V2 是多少？",
+      "Three sealed cups each have 100 g liquid at 20 C. Each absorbs 500 J, with no losses. Their specific heats are 2, 4, and 5 J/g C. Which cup ends warmest?",
+      "三个密封杯里各有 100 g、20 C 的液体。它们都吸收 500 J，且无热损失。比热容分别是 2、4、5 J/g C。哪一杯最后最热？",
       [
-        "3.2 L|3.2 L",
-        "2.4 L|2.4 L",
-        "4.8 L|4.8 L",
-        "6.0 L|6.0 L"
+        "The cup with specific heat 2 J/g C.|比热容是 2 J/g C 的那杯。",
+        "The cup with specific heat 4 J/g C.|比热容是 4 J/g C 的那杯。",
+        "The cup with specific heat 5 J/g C.|比热容是 5 J/g C 的那杯。",
+        "All three end at the same temperature.|三杯最后温度一样。"
+      ],
+      0
+    ],
+    [
+      "Rule: replace each ▲ with ●, each ● with ◆, and each ◆ with ▲. What is the result for ▲ ● ◆ ●?",
+      "规则：把每个 ▲ 换成 ●，每个 ● 换成 ◆，每个 ◆ 换成 ▲。▲ ● ◆ ● 的结果是什么？",
+      [
+        "● ◆ ● ◆|● ◆ ● ◆",
+        "◆ ● ▲ ●|◆ ● ▲ ●",
+        "● ◆ ▲ ◆|● ◆ ▲ ◆",
+        "▲ ● ◆ ●|▲ ● ◆ ●"
+      ],
+      2
+    ],
+    [
+      "Printed path: → ↑ ← ↓. Rule: reverse the path, then replace each arrow with the opposite arrow. What is the final path?",
+      "印出的路径：→ ↑ ← ↓。规则：先把路径倒过来，再把每个箭头换成相反方向。最后的路径是什么？",
+      [
+        "↑ → ↓ ←|↑ → ↓ ←",
+        "← ↓ → ↑|← ↓ → ↑",
+        "↓ ← ↑ →|↓ ← ↑ →",
+        "→ ↓ ← ↑|→ ↓ ← ↑"
       ],
       0
     ]
   ],
   "general_explanations": [
     [
-      "The outward arrows are → ↑ ← ↓. The return path must use the reverse order with each arrow flipped, so it should be ↑ → ↓ ←. The printed return begins with ←, which is the opposite of what the rule requires, so ↑ is the missing correct arrow for that slot.",
-      "外出的箭头是 → ↑ ← ↓。返回段必须按相反顺序并且每个箭头都翻转，所以应为 ↑ → ↓ ←。印出的返回段一开始用了 ←，这与规则不符，因此那个位置应填 ↑。"
+      "Treat the route as a circular track with 8 checkpoints, so positions wrap around after 7. Starting at 3, the moves give 3 + 5 - 2 + 9 = 15, and 15 mod 8 is 7. The other choices come from forgetting one move or failing to wrap correctly.",
+      "把路线看成有 8 个站点的环形跑道，位置到 7 后要回绕。起点是 3，移动后得到 3 + 5 - 2 + 9 = 15，15 对 8 取余是 7。其他选项通常来自漏算一步或没有正确回绕。"
     ],
     [
-      "In freshwater, the block has 1/4 above the surface, so 3/4 is submerged. For a floating object, submerged fraction equals object density divided by liquid density. Thus the block's density is 3/4 of freshwater. In the denser liquid, the submerged fraction becomes (3/4) / 1.2 = 5/8, so the part above water is 1 - 5/8 = 3/8. The other options match the freshwater case or use the wrong density ratio.",
-      "在淡水中，上浮 1/4，就表示有 3/4 浸没。漂浮时，浸没体积分数等于物体密度除以液体密度，所以方块密度是淡水密度的 3/4。到了密度变为 1.2 倍的液体里，浸没部分变成 (3/4) / 1.2 = 5/8，因此露出部分是 3/8。"
+      "Use the explicit mirror rule: first replace each letter by its opposite in the alphabet, A with Z, B with Y, and so on. MIRROR becomes NRIILI. Then reverse that result to get ILIIRN. Only the first option matches both steps exactly; the others fail by order or by one letter.",
+      "使用题目明确给出的镜像规则：先把每个字母换成字母表中的对称字母，A 对 Z，B 对 Y，依此类推。MIRROR 变成 NRIILI。再把这个结果倒过来，得到 ILIIRN。只有第一个选项同时符合这两步；其他选项不是顺序错了，就是少了一个字母。"
     ],
     [
-      "Use the exact rule on each 4-letter token: keep letters 2 and 4, then reverse those two letters. For MORN, the kept letters are O and N, and reversing them gives NO. Check the others: each produces a different two-letter result, so MORN is the only match.",
-      "按规则处理每个四字母词：只保留第 2 和第 4 个字母，然后把这两个字母倒过来。对 MORN 来说，保留的是 O 和 N，倒过来得到 NO。其余选项按同样规则都会得到不同结果，所以只有 MORN 符合。"
+      "Use Q = mcΔT with no heat loss and the same mass in each sealed cup. Since all three cups get the same 500 J, the smallest specific heat gives the largest temperature rise. For 2 J/g C, the rise is 2.5 C, which is bigger than 1.25 C and 1 C, so that cup ends warmest.",
+      "用 Q = mcΔT。三杯都吸收同样的 500 J，且质量相同、无热损失，因此比热容越小，升温越大。2 J/g C 的那杯升温 2.5 C，超过另外两杯，所以它最热。"
     ],
     [
-      "Let n be the number. The conditions say n+2 is divisible by 3, so n leaves remainder 1 when divided by 3. Also n-1 is divisible by 4, so n leaves remainder 1 when divided by 4. The only number from 10 to 20 with both remainders is 13. The other choices fail one of the two divisibility rules.",
-      "设这个数为 n。题目说 n+2 能被 3 整除，所以 n 除以 3 余 1；又说 n-1 能被 4 整除，所以 n 除以 4 余 1。10 到 20 之间同时满足这两个余数条件的只有 13。其他选项至少会违反一条整除条件。"
+      "The rule changes each symbol by the cycle ▲ → ● → ◆ → ▲. Apply it to the row ▲ ● ◆ ●. The next row is ● ◆ ▲ ◆, because each symbol advances one step in the same cycle. Option 3 matches exactly; the others each contain at least one wrong symbol or order.",
+      "规律是按循环 ▲ → ● → ◆ → ▲ 依次替换每个符号。把它作用到 ▲ ● ◆ ● 上，得到 ● ◆ ▲ ◆，因为每个符号都向前走一步。第 3 个选项完全一致；其余选项都有符号或顺序错误。"
     ],
     [
-      "For an ideal gas with unchanged amount of gas, use V2 = V1 times P1 over P2 times T2 over T1. Substituting the given values gives 4.0 times 80 over 120 times 360 over 300 = 3.2 L. The other choices come from mixing the ratios or dropping one factor.",
-      "对于物质的量不变的理想气体，用 V2 = V1×P1/P2×T2/T1。代入数据得 4.0×80/120×360/300 = 3.2 L。其余选项通常是把比例关系用错，或者漏掉了其中一个因子。"
+      "Reverse the printed path first: ↓ ← ↑ →. Then flip each arrow to its opposite: ↑ → ↓ ←. The other options come from doing only one of the two steps or changing the order incorrectly.",
+      "先把路径倒过来，得到 ↓ ← ↑ →。再把每个箭头换成相反方向，得到 ↑ → ↓ ←。其他选项要么只做了一步，要么把顺序弄错了。"
     ]
   ],
-  "publication_id": "502795e11dfcdc44370c4aa0",
+  "publication_id": "4a8e64f34861eb6ae2e66ffb",
   "review_policy": "ai_independent_review_v1",
   "schema_version": 2
 }
