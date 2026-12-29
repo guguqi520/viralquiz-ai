@@ -1,5 +1,5 @@
 {
-  "accepted_count": 48,
+  "accepted_count": 50,
   "audience": "free",
   "date": "2026-12-30",
   "review_policy": "ai_independent_review_v1",
@@ -360,6 +360,27 @@
           "2/5|2/5"
         ],
         1
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "Flipping a film strip reverses the order and also reverses each fragment’s letters. The centre fragment must stay exactly the same after that flip, so it has to read the same forwards and backwards. Only CIVIC does that here; REEL, FRAME, and CUT do not.",
+        "翻转胶片时，顺序会倒过来，每个碎片的字母也会反过来。正中间的碎片翻转后必须完全不变，所以它要正着读和倒着读都一样。这里只有 CIVIC 符合，REEL、FRAME、CUT 都不行。"
+      ],
+      "id": "fq-auto-5cc612158f98eaaee96980a29b60294d",
+      "public_category": "featured",
+      "question": [
+        "A film strip is flipped end to end. The centre frame must stay unchanged when both the order and each fragment are reversed. Which quoted token can be the invariant centre?",
+        "一条胶片首尾翻转时，顺序会倒过来，每个碎片的字母也会反过来。哪一个带引号的 token 可以作为不变的正中间一格？",
+        [
+          "REEL|REEL",
+          "FRAME|FRAME",
+          "CIVIC|CIVIC",
+          "CUT|CUT"
+        ],
+        2
       ]
     },
     {
@@ -990,6 +1011,27 @@
           "← ● ↑ ■|← ● ↑ ■"
         ],
         0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "The bell time must be the same true time that explains both displayed clocks. If the inside clock is 3 minutes fast and reads 8:13, the true time is 8:10. A clock 4 minutes slow would also read 8:06 at that same true time, so the readings fit exactly. The other choices do not match both offsets at once.",
+        "钟声的真实时刻必须能同时解释两只钟的读数。若里面的钟快 3 分钟却显示 8:13，那么真实时间是 8:10。此时慢 4 分钟的钟也正好会显示 8:06，所以这两个读数完全一致。其他选项都不能同时满足两个偏差。"
+      ],
+      "id": "fq-auto-edb66c84be718ec2edd0985a17ddb124",
+      "public_category": "ai",
+      "question": [
+        "English: At the vault bell, clock A is 3 minutes fast and clock B is 4 minutes slow. When the bell rang, A showed 8:13 and B showed 8:06. What was the true bell time?",
+        "中文：在金库钟声响起时，A 钟快 3 分钟，B 钟慢 4 分钟。钟响那一刻，A 显示 8:13，B 显示 8:06。真实的钟声时间是多少？",
+        [
+          "8:08|8:08",
+          "8:09|8:09",
+          "8:11|8:11",
+          "8:10|8:10"
+        ],
+        3
       ]
     },
     {

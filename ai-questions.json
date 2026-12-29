@@ -720,7 +720,9 @@
     "trivia",
     "visual",
     "ai",
-    "visual"
+    "visual",
+    "featured",
+    "ai"
   ],
   "questions": [
     [
@@ -8653,6 +8655,28 @@
         "■ ▲ →|■ ▲ →"
       ],
       0
+    ],
+    [
+      "A film strip is flipped end to end. The centre frame must stay unchanged when both the order and each fragment are reversed. Which quoted token can be the invariant centre?",
+      "一条胶片首尾翻转时，顺序会倒过来，每个碎片的字母也会反过来。哪一个带引号的 token 可以作为不变的正中间一格？",
+      [
+        "REEL|REEL",
+        "FRAME|FRAME",
+        "CIVIC|CIVIC",
+        "CUT|CUT"
+      ],
+      2
+    ],
+    [
+      "English: At the vault bell, clock A is 3 minutes fast and clock B is 4 minutes slow. When the bell rang, A showed 8:13 and B showed 8:06. What was the true bell time?",
+      "中文：在金库钟声响起时，A 钟快 3 分钟，B 钟慢 4 分钟。钟响那一刻，A 显示 8:13，B 显示 8:06。真实的钟声时间是多少？",
+      [
+        "8:08|8:08",
+        "8:09|8:09",
+        "8:11|8:11",
+        "8:10|8:10"
+      ],
+      3
     ]
   ],
   "routing_policy": "content-category-v1",
