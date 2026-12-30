@@ -63,7 +63,14 @@ const missing=new Set(), errors=[];
   await checkWidth('#practice,#practice *');
   await page.goto(origin+'/puzzle-guide.html?lang='+lang);
   assert.equal(await page.locator('article details').count(),6);
-  await page.locator('[href*="field-guide.html"]').click();
+  // The new document can commit before the parser reaches the lessons or
+  // DOMContentLoaded applies the reading edition. Check the completed page.
+  await Promise.all([
+   page.waitForURL(url=>url.origin===origin && url.pathname==='/field-guide.html',
+                   {waitUntil:'domcontentloaded',timeout:7000}),
+   page.locator('[href*="field-guide.html"]').click()
+  ]);
+  assert.equal(await page.locator('html').getAttribute('data-screen'),'field-guide');
   assert.equal(await page.locator('html').getAttribute('lang'),lang.startsWith('zh')?'zh-CN':'en');
   assert.equal(await page.locator('article').count(),10);
   await page.locator('article details summary').first().press('Enter');
