@@ -36,11 +36,11 @@ async function main(){const browser=await chromium.launch({headless:true,...(pro
    }
    const relative=url.pathname.slice(1),file=path.join(root,relative);
    // Serve only the same-origin journey and achievement artwork.
-   if(url.origin==='https://journey.invalid' && ['art-streak.webp','art-fox-sprint.webp','art-fox-trophy.webp','art-fox-cheer.webp'].includes(relative) && route.request().method()==='GET'){
-    await route.fulfill({status:200,contentType:'image/webp',body:fs.readFileSync(file)});return;
+   if(url.origin==='https://journey.invalid' && ['art-streak.webp','art-fox-sprint.webp','art-fox-trophy.webp','art-fox-cheer.webp','art-fox-party.webp','holiday-stars.svg'].includes(relative) && route.request().method()==='GET'){
+    await route.fulfill({status:200,contentType:relative.endsWith('.svg')?'image/svg+xml':'image/webp',body:fs.readFileSync(file)});return;
    }
    if(url.origin==='https://journey.invalid'&&/^[a-zA-Z0-9._-]+$/.test(relative)&&fs.existsSync(file)&&['.html','.js','.css','.png'].includes(path.extname(file))){await route.fulfill({status:200,contentType:({'.html':'text/html','.js':'text/javascript','.css':'text/css','.png':'image/png'})[path.extname(file)],body:fs.readFileSync(file)});return;}
-   report.live_requests++;await route.abort();
+   report.live_requests++;console.error('Blocked unexpected test request:',url.origin+url.pathname);await route.abort();
   });
   await page.goto('https://journey.invalid/daily-journey.html?lang='+locale);await page.locator('#dashboard').waitFor();
   assert.equal(await page.locator('html').getAttribute('lang'),locale);assert.equal(await page.locator('#current').innerText(),'6');

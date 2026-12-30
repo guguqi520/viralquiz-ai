@@ -123,8 +123,8 @@ function home(){
    <span class="quizzy-signature">${VQLocale.message('mascot.label')} <span aria-hidden="true">↗︎</span></span>
   </a>
  </section>
- ${!window.Capacitor&&!window.VQNativeSession&&!window.VQNative?`<section id="practice" tabindex="-1" data-guest-practice data-web-practice></section>`:''}
  <div id="play-picks"></div>
+ ${!window.Capacitor&&!window.VQNativeSession&&!window.VQNative?`<section id="practice" tabindex="-1" data-guest-practice data-web-practice></section>`:''}
  ${!window.Capacitor&&!window.VQNativeSession&&!window.VQNative?`<a class="puzzle-guide-link" href="puzzle-guide.html"><span><strong>${puzzleGuideCopy()[0]}</strong><small data-practice-copy="4">${puzzleGuideCopy()[1]}</small></span><span aria-hidden="true">→</span></a>`:''}
  ${!window.Capacitor&&!window.VQNativeSession&&!window.VQNative?`<a class="puzzle-guide-link" href="field-guide.html"><span><strong data-practice-copy="1">Puzzle field guide</strong><small data-practice-copy="2">Ten strategies with practice puzzles</small></span><span aria-hidden="true">→</span></a>`:''}
  <a class="daily-journey-link" data-daily-habit-link href="daily-journey.html"><span><strong>${VQLocale.message("dailyHabit.title")}</strong><small>${VQLocale.message("dailyHabit.subtitle")}</small></span><b data-habit-count aria-live="polite"></b><span aria-hidden="true">→</span></a>
