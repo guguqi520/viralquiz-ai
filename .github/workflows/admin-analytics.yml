@@ -6,6 +6,8 @@ on:
     paths:
       - 'admin.*'
       - 'traffic*.js'
+      - 'ga4-consent.js'
+      - 'tests/ga4_consent_test.cjs'
       - 'supabase/functions/admin-*/**'
       - 'supabase/functions/google-play-reports/**'
       - 'supabase/functions/player-analytics/**'
@@ -37,6 +39,8 @@ on:
     paths:
       - 'admin.*'
       - 'traffic*.js'
+      - 'ga4-consent.js'
+      - 'tests/ga4_consent_test.cjs'
       - 'supabase/functions/admin-*/**'
       - 'supabase/functions/google-play-reports/**'
       - 'supabase/functions/player-analytics/**'
@@ -128,9 +132,11 @@ jobs:
       - name: Test anonymous telemetry privacy and expiry handling
         run: |
           node tests/traffic_client_test.cjs
-          node --test tests/website_signin_test.cjs
+          node --test tests/website_signin_test.cjs tests/ga4_consent_test.cjs
       - name: Check dashboard and privacy scripts
         run: |
           node --check admin.js
           node --check traffic-privacy.js
+          node --check ga4-consent.js
+
 
