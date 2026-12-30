@@ -82,7 +82,7 @@
   // GA4 is an independent, opt-in website-only feature. Missing script never blocks visits.
   try {
     if (root.location?.origin === "https://playviralquiz.com" && platform() === "web" && root.document?.head?.appendChild) {
-      const ga = root.document.createElement("script"); ga.src = "/ga4-consent.js?v=1"; ga.async = true; root.document.head.appendChild(ga);
+      const ga = root.document.createElement("script"); ga.src = "/ga4-consent.js?v=2"; ga.async = true; root.document.head.appendChild(ga);
     }
   } catch { /* No tracking dependency on the optional script. */ }
   if (typeof module !== "undefined" && module.exports) module.exports = {payload, observe};
@@ -91,4 +91,3 @@
   else void observe();
   root.addEventListener("pageshow", event => { if (event.persisted) void observe(); });
 })(typeof window !== "undefined" ? window : globalThis);
-

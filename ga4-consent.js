@@ -14,11 +14,17 @@
   ko:['선택적 웹사이트 분석','Google Analytics가 쿠키를 사용해 방문과 대략적인 국가를 측정하도록 허용하시겠습니까? Google은 IP 주소와 기기 정보를 받습니다. 선택은 언제든 변경할 수 있습니다.','허용','거부','분석 설정','개인정보 처리방침'],
   id:['Analitik situs opsional','Izinkan Google Analytics menggunakan cookie untuk mengukur kunjungan dan perkiraan negara? Google menerima alamat IP dan informasi perangkat Anda. Pilihan dapat diubah kapan saja.','Izinkan','Tolak','Pilihan analitik','Privasi']
  };
+ const initialized=Symbol.for('VQ.siteAnalytics');
+ if(root.document?.[initialized])return;
+ if(root.document)root.document[initialized]=true;
  const LANGS=new Set(Object.keys(TEXT));
  const HASHES=new Set(['','#app','#games','#think-games','#react-games','#share-games']);
  function blocked(){return root.navigator?.globalPrivacyControl===true||root.navigator?.doNotTrack==='1'||root.doNotTrack==='1'||root.navigator?.webdriver===true;}
  function knownPage(path){
   return path==='/'||/^\/(?:index|free-library|premium-library|premium-curriculum|daily-journey|plans|community|about|contact|privacy|sponsor)\.html$/.test(path);
+ }
+ function allowedHash(path,hash){
+  return HASHES.has(hash||'')||(hash==='#practice'&&['/','/index.html','/free-library.html'].includes(path));
  }
  function policyAnchor(path,hash){return path==='/privacy.html'&&hash==='#traffic-privacy-heading';}
  function safe(forSettings=false){
@@ -28,10 +34,10 @@
    if(root.document.referrer&&!(forSettings&&root.location.pathname==='/privacy.html')){
     const ref=new URL(root.document.referrer);
     if(ref.origin===root.location.origin&&!knownPage(ref.pathname))return false;
-    if(!HASHES.has(ref.hash||'')&&!policyAnchor(ref.pathname,ref.hash))return false;
+    if(!allowedHash(ref.pathname,ref.hash)&&!policyAnchor(ref.pathname,ref.hash))return false;
     for(const [key,value] of ref.searchParams){if(key!=='lang'||!(LANGS.has(value)||value==='system'))return false;}}
    const q=new URLSearchParams(root.location.search||'');for(const [k,v] of q){if(k!=='lang'||!(LANGS.has(v)||v==='system'))return false;}
-   return HASHES.has(root.location.hash||'')||(forSettings&&policyAnchor(root.location.pathname,root.location.hash));
+   return allowedHash(root.location.pathname,root.location.hash)||(forSettings&&policyAnchor(root.location.pathname,root.location.hash));
   }catch{return false;}
  }
  function lang(){try{let v=root.VQLocale?.get?.()||root.document.documentElement.lang||'en';return LANGS.has(v)?v:'en';}catch{return 'en';}}
@@ -52,9 +58,11 @@
   const page={page_location:root.location.origin+(root.location.pathname==='/'?'/index.html':root.location.pathname),page_title:'ViralQuiz',page_referrer:''};
   loaded=true;root['ga-disable-'+MEASUREMENT]=false;root.dataLayer=root.dataLayer||[];root.gtag=root.gtag||function(){root.dataLayer.push(arguments);};
   root.gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
-  root.gtag('js',new Date());root.gtag('config',MEASUREMENT,{...page,send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false});
+  // The tag owns the only page view. Apply the scrubbed page context to automatic events too.
+  root.gtag('set',page);
+  root.gtag('js',new Date());
+  root.gtag('config',MEASUREMENT,{...page,send_page_view:true,allow_google_signals:false,allow_ad_personalization_signals:false});
   const script=root.document.createElement('script');script.async=true;script.referrerPolicy='no-referrer';script.src='https://www.googletagmanager.com/gtag/js?id='+MEASUREMENT;root.document.head.appendChild(script);
-  root.gtag('event','page_view',page);
  }
  function stop(){root['ga-disable-'+MEASUREMENT]=true;try{root.gtag?.('consent','update',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});}catch{}clearCookies();}
  function render(){
