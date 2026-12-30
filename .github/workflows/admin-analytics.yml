@@ -34,6 +34,10 @@ on:
       - 'member-login.*'
       - 'supabase/tests/website_journey*.sql'
       - 'supabase/migrations/*admin_website_journey_metrics.sql'
+      - 'supabase/tests/website_ga4_countries_fixture.sql'
+      - 'supabase/migrations/*admin_website_ga4_countries.sql'
+      - 'supabase/migrations/*admin_website_test_attribution.sql'
+      - 'supabase/tests/website_test_attribution_fixture.sql'
       - '.github/workflows/admin-analytics.yml'
   pull_request:
     paths:
@@ -67,6 +71,10 @@ on:
       - 'member-login.*'
       - 'supabase/tests/website_journey*.sql'
       - 'supabase/migrations/*admin_website_journey_metrics.sql'
+      - 'supabase/tests/website_ga4_countries_fixture.sql'
+      - 'supabase/migrations/*admin_website_ga4_countries.sql'
+      - 'supabase/migrations/*admin_website_test_attribution.sql'
+      - 'supabase/tests/website_test_attribution_fixture.sql'
       - '.github/workflows/admin-analytics.yml'
   workflow_dispatch:
 
@@ -101,6 +109,8 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f supabase/tests/admin_analytics_fixture.sql
           psql -v ON_ERROR_STOP=1 -f supabase/tests/admin_social_weekly_fixture.sql
           psql -v ON_ERROR_STOP=1 -f supabase/tests/website_journey_fixture.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/tests/website_ga4_countries_fixture.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/tests/website_test_attribution_fixture.sql
           createdb google_play_reports_fixture
           psql --dbname=google_play_reports_fixture -v ON_ERROR_STOP=1 -f supabase/tests/google_play_reports_fixture.sql
           createdb admin_gameplay_fixture
@@ -128,7 +138,7 @@ jobs:
           python -m unittest tests.test_google_play_reports_sync -v
           node --test tests/admin_gameplay_edge_test.mjs
       - name: Test report parsing, exports, forecast coverage and session-change races
-        run: node --test tests/admin_utilities_test.cjs tests/admin_auth_race_test.cjs tests/admin_google_play_test.cjs
+        run: node --test tests/admin_utilities_test.cjs tests/admin_auth_race_test.cjs tests/admin_google_play_test.cjs tests/admin_website_countries_test.cjs
       - name: Test anonymous telemetry privacy and expiry handling
         run: |
           node tests/traffic_client_test.cjs
@@ -138,5 +148,3 @@ jobs:
           node --check admin.js
           node --check traffic-privacy.js
           node --check ga4-consent.js
-
-

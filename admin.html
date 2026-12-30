@@ -10,7 +10,7 @@
   <title>管理中心 | ViralQuiz AI</title>
   <link rel="icon" href="app-icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="admin.css">
-  <script src="admin.js?v=website-journey-1" defer></script>
+  <script src="admin.js?v=website-countries-1" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main">跳转到内容</a>
@@ -61,7 +61,15 @@
         <div id="traffic-metrics" class="metrics-grid"></div>
         <article class="card chart-card"><div class="card-heading"><div><h2>网站访问与游戏活跃</h2><p id="traffic-coverage">统计已接收的访问和游玩记录。</p></div><div class="chart-metric-tabs"><button class="chip active" data-traffic-metric="visits" type="button">网站访问</button><button class="chip" data-traffic-metric="players" type="button">游戏活跃</button></div></div><div id="traffic-chart" class="chart-container tall"></div><div id="traffic-legend" class="chart-legend"></div></article>
         <div class="two-columns"><article class="card"><div class="card-heading"><div><h2>页面访问</h2><p>仅保留页面路径，不显示查询参数</p></div></div><div id="page-breakdown" class="bar-list"></div></article><article class="card"><div class="card-heading"><div><h2>平台分布</h2><p>按可识别的访问平台分类</p></div></div><div id="platform-breakdown" class="bar-list"></div></article></div>
-        <article class="card"><div class="card-heading"><div><h2>每日网站访问与试玩</h2><p>按 UTC 日统计；浏览会话不等于独立人数。邮箱登录为同一标签页先访问网站、再完成邮箱验证的去重账户；试玩仅计已验证账号在网站开始游戏，匿名和平台未知记录不计入。两者不是同一批访客的转化率。遵循“请勿跟踪”和全球隐私控制，历史未采集日保留为 —。</p></div></div><p class="help-text">网站访问国家：尚无可核验的数据来源，不用界面语言推测国家。Google Play 的国家分布仅代表商店报表。</p><div id="traffic-table" class="table-scroll"></div></article>
+        <article class="card"><div class="card-heading"><div><h2>每日网站访问与试玩</h2><p>按 UTC 日统计；浏览会话不等于独立人数。邮箱登录为同一标签页先访问网站、再完成邮箱验证的去重账户；试玩仅计已验证账号在网站开始游戏，匿名和平台未知记录不计入。两者不是同一批访客的转化率。遵循“请勿跟踪”和全球隐私控制，历史未采集日保留为 —。</p></div></div><div id="traffic-table" class="table-scroll"></div></article>
+        <article class="card" aria-labelledby="website-countries-title">
+          <div class="card-heading">
+            <div><p class="eyebrow">GOOGLE ANALYTICS 4 · 网站</p><h2 id="website-countries-title">网站访问国家与地区</h2><p id="website-countries-status" role="status"></p></div>
+            <label class="play-dimension-control">报告日<select id="website-countries-day" disabled></select></label>
+          </div>
+          <div id="website-countries-table" class="table-scroll"></div>
+          <p class="help-text">仅统计同意分析且被 GA4 记录的网站访问，可能包含测试访问。报告按 GA4 属性时区归日，不能与上方 UTC 浏览会话直接对比。仅列有数据的已结束报告日，缺失记录表示未知。活跃用户不能跨日期或地区相加。</p>
+        </article>
       </section>
 
       <section class="view" id="view-stores" aria-label="商店与下载" hidden>
@@ -101,7 +109,7 @@
 
       <section class="view" id="view-audience" aria-label="玩家画像" hidden>
         <div id="audience-metrics" class="metrics-grid"></div>
-        <div class="two-columns"><article class="card"><div class="card-heading"><div><h2>国家与地区</h2><p id="country-method">只显示数据源真实提供的粗略地区。</p></div></div><div id="country-breakdown" class="bar-list"></div></article><article class="card"><div class="card-heading"><div><h2>使用语言</h2><p>游戏选择的界面语言；与商店设备语言分开统计</p></div></div><div id="language-breakdown" class="bar-list"></div></article></div>
+        <div class="two-columns"><article class="card"><div class="card-heading"><div><h2>玩家国家与地区</h2><p id="country-method">只显示来源提供的地区，网站访问地区单独展示。</p></div></div><div id="country-breakdown" class="bar-list"></div><button type="button" class="text-button" data-view="traffic">查看网站访问地区</button></article><article class="card"><div class="card-heading"><div><h2>使用语言</h2><p>游戏选择的界面语言；与商店设备语言分开统计</p></div></div><div id="language-breakdown" class="bar-list"></div></article></div>
         <div class="two-columns"><article class="card"><div class="card-heading"><div><h2>注册玩家年龄分组</h2><p>来自玩家自行声明的分组，不推断真实年龄</p></div><span class="badge neutral">自报数据</span></div><div id="age-breakdown" class="bar-list"></div></article><article class="card"><div class="card-heading"><div><h2>画像覆盖范围</h2><p>缺少资料的玩家也会保留在统计中</p></div></div><div id="audience-coverage" class="definition-list"></div><p class="help-text">年龄、地区和语言来自不同数据源，不能默认把三个分布交叉成个人画像。详细玩家记录仍需管理员权限。</p><a class="button secondary" href="player-insights.html">打开玩家明细</a></article></div>
       </section>
 

@@ -17,13 +17,21 @@
  const LANGS=new Set(Object.keys(TEXT));
  const HASHES=new Set(['','#app','#games','#think-games','#react-games','#share-games']);
  function blocked(){return root.navigator?.globalPrivacyControl===true||root.navigator?.doNotTrack==='1'||root.doNotTrack==='1'||root.navigator?.webdriver===true;}
- function safe(){
+ function knownPage(path){
+  return path==='/'||/^\/(?:index|free-library|premium-library|premium-curriculum|daily-journey|plans|community|about|contact|privacy|sponsor)\.html$/.test(path);
+ }
+ function policyAnchor(path,hash){return path==='/privacy.html'&&hash==='#traffic-privacy-heading';}
+ function safe(forSettings=false){
   try{
    if(root.location.origin!=='https://playviralquiz.com'||root.Capacitor?.getPlatform?.()&&root.Capacitor.getPlatform()!=='web')return false;
-   const p=root.location.pathname;if(!/^\/(?:index|free-library|premium-library|premium-curriculum|daily-journey|plans|community|about|contact|privacy|sponsor)\.html$/.test(p)&&p!=='/')return false;
-   if(root.document.referrer){const ref=new URL(root.document.referrer);if(!HASHES.has(ref.hash||''))return false;for(const [key,value] of ref.searchParams){if(key!=='lang'||!(LANGS.has(value)||value==='system'))return false;}}
+   if(!knownPage(root.location.pathname))return false;
+   if(root.document.referrer&&!(forSettings&&root.location.pathname==='/privacy.html')){
+    const ref=new URL(root.document.referrer);
+    if(ref.origin===root.location.origin&&!knownPage(ref.pathname))return false;
+    if(!HASHES.has(ref.hash||'')&&!policyAnchor(ref.pathname,ref.hash))return false;
+    for(const [key,value] of ref.searchParams){if(key!=='lang'||!(LANGS.has(value)||value==='system'))return false;}}
    const q=new URLSearchParams(root.location.search||'');for(const [k,v] of q){if(k!=='lang'||!(LANGS.has(v)||v==='system'))return false;}
-   return HASHES.has(root.location.hash||'');
+   return HASHES.has(root.location.hash||'')||(forSettings&&policyAnchor(root.location.pathname,root.location.hash));
   }catch{return false;}
  }
  function lang(){try{let v=root.VQLocale?.get?.()||root.document.documentElement.lang||'en';return LANGS.has(v)?v:'en';}catch{return 'en';}}
@@ -33,16 +41,24 @@
  let loaded=false,box=null;
  function start(){
   if(blocked()||!safe()||choice()!=='allow')return;
-  if(loaded){root['ga-disable-'+MEASUREMENT]=false;root.gtag?.('consent','update',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});root.gtag?.('event','page_view',{page_location:root.location.origin+(root.location.pathname==='/'?'/index.html':root.location.pathname),page_title:'ViralQuiz',page_referrer:''});return;}
+  const disabled='ga-disable-'+MEASUREMENT;
+  if(loaded){
+   if(root[disabled]){
+    root[disabled]=false;
+    root.gtag?.('consent','update',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+   }
+   return;
+  }
+  const page={page_location:root.location.origin+(root.location.pathname==='/'?'/index.html':root.location.pathname),page_title:'ViralQuiz',page_referrer:''};
   loaded=true;root['ga-disable-'+MEASUREMENT]=false;root.dataLayer=root.dataLayer||[];root.gtag=root.gtag||function(){root.dataLayer.push(arguments);};
   root.gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
-  root.gtag('js',new Date());root.gtag('config',MEASUREMENT,{send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false,page_location:root.location.origin+(root.location.pathname==='/'?'/index.html':root.location.pathname),page_title:'ViralQuiz',page_referrer:''});
+  root.gtag('js',new Date());root.gtag('config',MEASUREMENT,{...page,send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false});
   const script=root.document.createElement('script');script.async=true;script.referrerPolicy='no-referrer';script.src='https://www.googletagmanager.com/gtag/js?id='+MEASUREMENT;root.document.head.appendChild(script);
-  root.gtag('event','page_view',{page_location:root.location.origin+(root.location.pathname==='/'?'/index.html':root.location.pathname),page_title:'ViralQuiz',page_referrer:''});
+  root.gtag('event','page_view',page);
  }
  function stop(){root['ga-disable-'+MEASUREMENT]=true;try{root.gtag?.('consent','update',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});}catch{}clearCookies();}
  function render(){
-  if(!safe()||blocked())return;
+  if(!safe(true)||blocked())return;
   const doc=root.document,t=TEXT[lang()];box?.remove();box=doc.createElement('section');box.setAttribute('role','region');box.setAttribute('aria-label',t[0]);box.id='vq-ga4-choices';
   Object.assign(box.style,{position:'fixed',zIndex:'2147483000',left:'12px',right:'12px',bottom:'12px',maxWidth:'680px',margin:'auto',padding:'16px',background:'#172237',color:'#fff',border:'1px solid #a8b9d2',borderRadius:'12px',boxShadow:'0 4px 22px #0008',font:'16px/1.5 system-ui'});
   const title=doc.createElement('strong');title.textContent=t[0];const msg=doc.createElement('p');msg.textContent=t[1];const policy=doc.createElement('a');policy.href='/privacy.html#traffic-privacy-heading';policy.textContent=t[5];policy.style.color='#b9f77a';const buttons=doc.createElement('div');buttons.style.cssText='display:flex;gap:12px;flex-wrap:wrap;margin-top:12px';
@@ -50,10 +66,22 @@
   box.append(title,msg,policy,buttons);doc.body.appendChild(box);
  }
  function init(){
-  if(!safe()||blocked())return;
+  if(!safe(true)||blocked())return;
   const doc=root.document,button=doc.createElement('button');button.type='button';button.id='vq-ga4-settings';button.textContent=TEXT[lang()][4];button.style.cssText='display:block;margin:20px auto;padding:8px;min-height:44px;background:transparent;color:inherit;border:0;text-decoration:underline;cursor:pointer';button.addEventListener('click',render);
   (doc.querySelector('footer')||doc.body).appendChild(button);
-  if(choice()==='allow')start();else if(choice()!=='deny')render();
+  function reconcile(){
+   if(choice()!=='allow'||blocked()||!safe()){
+    if(loaded)stop();
+   }else start();
+  }
+  root.addEventListener?.('storage',event=>{
+   if(event.key!==KEY&&event.key!==null)return;
+   box?.remove();box=null;
+   reconcile();
+  });
+  root.addEventListener?.('pageshow',event=>{if(event.persisted)reconcile();});
+  root.addEventListener?.('hashchange',reconcile);
+  if(choice()==='allow')start();else if(choice()!=='deny'&&safe())render();
  }
  if(typeof module!=='undefined'&&module.exports)module.exports={safe,blocked,choice,start,stop,init};
  if(!root.document?.addEventListener)return;
