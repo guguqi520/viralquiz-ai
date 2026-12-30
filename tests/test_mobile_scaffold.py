@@ -45,7 +45,15 @@ class MobileScaffoldTests(unittest.TestCase):
                                    'file=detective&amp;tier=free', 'src="art-fox-detective.webp"'):
                         self.assertIn(marker, profile)
                     for page in ("index.html", "free-library.html", "daily-journey.html"):
-                        self.assertIn('src="season-calendar.js"', (bundle / page).read_text())
+                        markup = (bundle / page).read_text()
+                        self.assertIn('src="season-calendar.js"', markup)
+                        for web_marker in ('data-web-practice', 'data-guest-practice', 'href="field-guide.html"',
+                                           'href="puzzle-guide.html"', 'href="#practice"', 'href="index.html#practice"'):
+                            self.assertNotIn(web_marker, markup)
+                    self.assertIn('href="member-login.html?next=daily-journey.html"', (bundle / "daily-journey.html").read_text())
+                    for asset in ("guest-entry.js", "guest-practice.js", "guest-practice.css", "guest-metrics.js",
+                                  "field-guide.css", "field-guide.js", "i18n-puzzle-guide.js"):
+                        self.assertFalse((bundle / asset).exists(), asset)
                     for asset in ("art-fox-detective.webp", "art-fox-star.webp", "midnight-free.js",
                                   "season-calendar.js", "art-winter-village.webp", "art-midnight-sky.webp",
                                   "art-festive-gift.webp", "art-festive-clock.webp", "art-fox-gift.webp", "art-fox-party.webp"):

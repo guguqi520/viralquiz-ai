@@ -33,6 +33,9 @@ EXCLUDE = {
     "premium-preview.html", "sponsor.html",
     "share-adult.html", "ads.txt", "CNAME", "robots.txt", "sitemap.xml",
     "pwa-install.js",
+    # The web guides and anonymous rounds have no native destinations.
+    "guest-entry.js", "guest-metrics.js", "guest-practice.js", "guest-practice.css",
+    "field-guide.js", "field-guide.css", "i18n-puzzle-guide.js",
     # Public hosting for the approved social Reel; not an in-app asset.
     "social-p01-percentage-swap-20261212.mp4",
 }
@@ -106,7 +109,27 @@ def inject_native_shell(source: str, filename: str) -> str:
                         '<script defer src="native-updates.js"></script></body>', filename+' shell runtime')
 
 
+def strip_web_practice(source: str, filename: str) -> str:
+    """Drop website-only practice from the shared templates before native injection."""
+    if filename not in {"index.html", "free-library.html", "daily-journey.html"}:
+        return source
+    source = re.sub(r'<script\b[^>]*\bsrc="guest-(?:entry|practice|metrics)\.js(?:\?[^"]*)?"[^>]*>\s*</script>', '', source)
+    source = re.sub(r'<link\b[^>]*\bhref="guest-practice\.css(?:\?[^"]*)?"[^>]*>', '', source)
+    if filename == "index.html":
+        # These are nested template literals, not static DOM elements. Only
+        # discard the four guest/guide fragments already gated off on devices.
+        condition = re.escape("${!window.Capacitor&&!window.VQNativeSession&&!window.VQNative?`")
+        source = re.sub(condition + r"""(?:<a data-practice-jump|<section id="practice"|<a class="puzzle-guide-link")[^`]*`:''\}""", '', source)
+    else:
+        # Remove each marked element on its own, leaving the sign-in panel intact.
+        source = re.sub(r'<(nav|section|a)\b[^>]*\bdata-web-practice\b[^>]*>(?:(?!<\1\b).)*?</\1>', '', source, flags=re.S)
+    if 'data-web-practice' in source or 'data-guest-practice' in source or 'href="field-guide.html"' in source:
+        raise RuntimeError("Unpackaged website practice entry in " + filename)
+    return source
+
+
 def inject_native_page(source: str, filename: str, native_shell: bool = True) -> str:
+    source = strip_web_practice(source, filename)
     if filename == "privacy.html":
         # Website consent/configuration is independent of native AdMob. Keep
         # the approved native disclosure and its own translation/date keys.
