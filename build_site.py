@@ -26,6 +26,7 @@ PUBLIC_TEXT.add('community.html')
 PUBLIC_TEXT.add('daily-journey.html')
 PUBLIC_TEXT.add('app-ads.txt')
 PUBLIC_TEXT.add('puzzle-guide.html')
+PUBLIC_TEXT.add('field-guide.html')
 PUBLIC_TEXT.add('reddit-privacy.html')
 REMOVED_ADULT_MEDIA = {'consent.mp4', 'stress.mp4', 'consent-en.vtt', 'consent-zh.vtt',
                        'stress-en.vtt', 'stress-zh.vtt'}
@@ -40,6 +41,8 @@ VERIFY_FILES.update({'localized-content-new-locales.js', 'i18n-new-locales.js', 
 VERIFY_FILES.update({'account-deletion.html', 'i18n-account.js', 'account-deletion.js'})
 VERIFY_FILES.update({'password-reset.html', 'password-reset.css', 'password-reset.js', 'i18n-password.js'})
 VERIFY_FILES.add('i18n-age.js')
+VERIFY_FILES.update({'guest-entry.js', 'guest-practice.css', 'guest-practice.js', 'guest-metrics.js',
+                     'field-guide.html', 'field-guide.css', 'field-guide.js', 'i18n-puzzle-guide.js'})
 VERIFY_FILES.add('reddit-privacy.html')
 VERIFY_FILES.update({'achievement-share.js','achievement-share.css'})
 VERIFY_FILES.update({'quizzy-challenges.js', 'quizzy-copy.js', 'quizzy-challenges.css'})
@@ -77,15 +80,15 @@ def digest(data: bytes) -> str:
 
 # Brand scripts must have content-addressed URLs in every built HTML page.
 # The source's older ?v=1 and date values are unsafe after a real name change.
-BRAND_SCRIPT = re.compile(r'(?:i18n(?:-[a-z0-9-]+)?|achievement-share|season-calendar|player-client|game-(?:audio|films)|training|play-picks|visual-arcade|fortune-play|puzzle-lab|social|relationship|twist-[a-z0-9-]+|midnight(?:-free|-adventures)?)\.js')
-BRAND_STYLE = re.compile(r'(?:twist-[a-z0-9-]+|midnight|game-audio|play-picks|visual-system)\.css')
+BRAND_SCRIPT = re.compile(r'(?:field-guide|guest-(?:entry|metrics|practice)|i18n(?:-[a-z0-9-]+)?|achievement-share|season-calendar|player-client|game-(?:audio|films)|training|play-picks|visual-arcade|fortune-play|puzzle-lab|social|relationship|twist-[a-z0-9-]+|midnight(?:-free|-adventures)?)\.js')
+BRAND_STYLE = re.compile(r'(?:guest-practice|field-guide|twist-[a-z0-9-]+|midnight|game-audio|play-picks|visual-system)\.css')
 BRAND_SCRIPT_TAG = re.compile(
-    rb'(<script\b[^>]*?\bsrc\s*=\s*)(["\'])(?P<path>(?:\./)?(?:i18n(?:-[a-z0-9-]+)?|achievement-share|season-calendar|player-client|game-(?:audio|films)|training|play-picks|visual-arcade|fortune-play|puzzle-lab|social|relationship|twist-[a-z0-9-]+|midnight(?:-free|-adventures)?)\.js)(?:\?[^"\'<>]*)?\2',
+    rb'(<script\b[^>]*?\bsrc\s*=\s*)(["\'])(?P<path>(?:\./)?(?:field-guide|guest-(?:entry|metrics|practice)|i18n(?:-[a-z0-9-]+)?|achievement-share|season-calendar|player-client|game-(?:audio|films)|training|play-picks|visual-arcade|fortune-play|puzzle-lab|social|relationship|twist-[a-z0-9-]+|midnight(?:-free|-adventures)?)\.js)(?:\?[^"\'<>]*)?\2',
     re.IGNORECASE,
 )
 
 BRAND_STYLE_TAG = re.compile(
-    rb'(<link\b[^>]*?\bhref\s*=\s*)(["\'])(?P<path>(?:\./)?(?:twist-[a-z0-9-]+|midnight|game-audio|play-picks|visual-system)\.css)(?:\?[^"\'<>]*)?\2',
+    rb'(<link\b[^>]*?\bhref\s*=\s*)(["\'])(?P<path>(?:\./)?(?:guest-practice|field-guide|twist-[a-z0-9-]+|midnight|game-audio|play-picks|visual-system)\.css)(?:\?[^"\'<>]*)?\2',
     re.IGNORECASE,
 )
 

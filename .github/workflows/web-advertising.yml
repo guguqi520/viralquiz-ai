@@ -4,6 +4,12 @@ on:
   pull_request:
     paths:
       - 'index.html'
+      - 'guest-*.js'
+      - 'guest-practice.css'
+      - 'field-guide.*'
+      - 'free-library.html'
+      - 'puzzle-guide.html'
+      - 'tests/guest_*_test.cjs'
       - 'player-client.js'
       - 'web-advertising.js'
       - 'web-ads-privacy.js'
@@ -27,6 +33,12 @@ on:
     branches: [main]
     paths:
       - 'index.html'
+      - 'guest-*.js'
+      - 'guest-practice.css'
+      - 'field-guide.*'
+      - 'free-library.html'
+      - 'puzzle-guide.html'
+      - 'tests/guest_*_test.cjs'
       - 'player-client.js'
       - 'web-advertising.js'
       - 'web-ads-privacy.js'
@@ -77,6 +89,10 @@ jobs:
           node-version: '24'
       - name: Verify request ordering and blocked states without live ads
         run: |
+          node --check guest-entry.js
+          node --check field-guide.js
+          node tests/guest_practice_test.cjs
+          node --test tests/guest_metrics_test.cjs
           node --check monetization.js
           node --check web-advertising.js
           node --check web-ads-privacy.js
@@ -109,6 +125,10 @@ jobs:
           VQ_WEB_ADS_OUTPUT: ${{ runner.temp }}/vq-web-ads-evidence
           SOURCE_SHA: ${{ github.sha }}
         run: NODE_PATH="$RUNNER_TEMP/vq-web-ads-browser/node_modules" node tests/web_advertising_browser_test.cjs
+      - name: Verify guest rounds, lessons and account boundaries in ten languages
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/vq-web-ads-browsers
+        run: NODE_PATH="$RUNNER_TEMP/vq-web-ads-browser/node_modules" node tests/guest_web_test.cjs
       - name: Save scoped browser evidence and translated privacy screenshots
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
