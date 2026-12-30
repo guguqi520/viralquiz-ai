@@ -761,6 +761,17 @@
     "visual",
     "visual",
     "featured",
+    "visual",
+    "featured",
+    "visual",
+    "trivia",
+    "trivia",
+    "ai",
+    "ai",
+    "visual",
+    "featured",
+    "trivia",
+    "featured",
     "visual"
   ],
   "questions": [
@@ -9145,6 +9156,127 @@
         "■|■"
       ],
       3
+    ],
+    [
+      "Rule: replace each vowel with V and each consonant with C, then reverse the four-letter pattern. Which quoted token becomes CVVC?",
+      "规则：把每个元音换成 V、每个辅音换成 C，再把四个字母的模式倒过来。哪个引号中的 token 会变成 CVVC？",
+      [
+        "FATE|FATE",
+        "LINE|LINE",
+        "BOND|BOND",
+        "MOON|MOON"
+      ],
+      3
+    ],
+    [
+      "Rule: each symbol rotates 90 degrees clockwise, then the whole row is reversed. Starting row: ↑ → ↓. What is the new row?",
+      "规则：每个符号先顺时针转 90 度，然后整排倒序。起始一排是 ↑ → ↓。新的一排是什么？",
+      [
+        "→ ↓ ←|→ ↓ ←",
+        "↓ ← →|↓ ← →",
+        "← ↓ →|← ↓ →",
+        "↑ ← ↓|↑ ← ↓"
+      ],
+      2
+    ],
+    [
+      "Assume an ideal gas at constant temperature. It starts at 2.0 mol, 1.0 L, and 100 kPa. First half the gas is vented, then the gas is compressed to 0.40 L. What is the final pressure?",
+      "假设气体为理想气体且温度保持不变。它起初有2.0 mol、1.0 L、100 kPa。先放出一半气体，再压缩到0.40 L。最终压强是多少？",
+      [
+        "62.5 kPa|62.5 kPa",
+        "125 kPa|125 kPa",
+        "200 kPa|200 kPa",
+        "250 kPa|250 kPa"
+      ],
+      1
+    ],
+    [
+      "A vault bell rings when Clock A shows 5:20. Clock A runs 3 min fast and Clock B runs 2 min slow. At that instant, what time does Clock B show?",
+      "金库钟声在A钟表显示5:20时响起。A钟表快3分钟，B钟表慢2分钟。那一刻B钟表显示什么时间？",
+      [
+        "5:12 on Clock B|B钟表显示5:12",
+        "5:17 on Clock B|B钟表显示5:17",
+        "5:15 on Clock B|B钟表显示5:15",
+        "5:19 on Clock B|B钟表显示5:19"
+      ],
+      2
+    ],
+    [
+      "A two-digit number is 27 more than its reversed digits, and its digits add to 11. What is the number?",
+      "一个两位数比把数字倒过来后的数大 27，而且它的两个数字之和为 11。这个数是多少？",
+      [
+        "47|47",
+        "58|58",
+        "83|83",
+        "74|74"
+      ],
+      3
+    ],
+    [
+      "A two-digit lock code has distinct digits. Reversing the digits makes the code 27 larger, and the digit product is 4. What is the code?",
+      "一个两位数密码的两个数字不同。把数字倒过来后，新数比原数大 27，且两个数字的乘积是 4。密码是多少？",
+      [
+        "14|14",
+        "23|23",
+        "32|32",
+        "41|41"
+      ],
+      0
+    ],
+    [
+      "Rule: replace each symbol by the next one in the cycle ●→▲→■→●, then reverse the whole row. Starting from ●▲■, what row appears after 2 steps?",
+      "规则：把每个符号按循环 ●→▲→■→● 替换，然后把整行倒序。从 ●▲■ 开始，2 步后是哪一行？",
+      [
+        "●■▲|●■▲",
+        "■●▲|■●▲",
+        "▲●■|▲●■",
+        "●▲■|●▲■"
+      ],
+      1
+    ],
+    [
+      "Rule: in the quoted English token 'FARM', swap the first and last letters, then delete every vowel. Which option is the result?",
+      "规则：对引号中的英文 token 'FARM'，先交换首字母和尾字母，再删除所有元音。哪个选项是结果？",
+      [
+        "MRF|MRF",
+        "MFR|MFR",
+        "FRM|FRM",
+        "RFM|RFM"
+      ],
+      0
+    ],
+    [
+      "A cup has 20 g salt dissolved in 100 mL solution. Add 50 mL water, mix well, then remove 30 mL of the mixture. Assume perfect mixing and no spills. How much salt remains?",
+      "杯中有 20 g 盐溶解在 100 mL 溶液里。加入 50 mL 水，充分混匀，然后取出 30 mL 混合液。假设完全混合且没有洒出。最后剩多少盐？",
+      [
+        "16 g|16 g",
+        "20 g|20 g",
+        "12 g|12 g",
+        "10 g|10 g"
+      ],
+      0
+    ],
+    [
+      "Rule: for each 4-letter token, output letters 2, 1, 4, 3. Which option is the result of MARK?",
+      "规则：对每个4个字母的词，按2、1、4、3的顺序输出。MARK 的结果是哪一项？",
+      [
+        "AMRK|AMRK",
+        "AMKR|AMKR",
+        "AKMR|AKMR",
+        "MARK|MARK"
+      ],
+      1
+    ],
+    [
+      "Rule: each symbol in Row 2 is the symbol above it rotated 90 degrees clockwise, and every solid triangle becomes an outline triangle. Row 1: ▲ ▶ ▼ ◀. Row 2: ▷ ▽ ◀ △. Which position in Row 2 is wrong?",
+      "规则：第 2 行中的每个符号都由它上方的符号顺时针旋转 90 度得到，而且每个实心三角形都要变成空心三角形。第 1 行：▲ ▶ ▼ ◀。第 2 行：▷ ▽ ◀ △。第 2 行哪一位错了？",
+      [
+        "1|1",
+        "2|2",
+        "3|3",
+        "4|4"
+      ],
+      2
     ]
   ],
   "routing_policy": "content-category-v1",

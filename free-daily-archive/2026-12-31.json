@@ -1,5 +1,5 @@
 {
-  "accepted_count": 39,
+  "accepted_count": 50,
   "audience": "free",
   "date": "2026-12-31",
   "review_policy": "ai_independent_review_v1",
@@ -24,6 +24,27 @@
           "Neither fish can be compared from depth alone.|只靠深度无法比较两条鱼。"
         ],
         1
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Replace each vowel with V and each consonant with C, then reverse the four-letter pattern. MOON maps to C V V C, which stays C V V C after reversal. The other options produce different patterns, so only MOON works. Keep the token exactly as written in both languages.",
+        "把每个元音换成 V、每个辅音换成 C，再把四个字母的模式倒过来。MOON 变成 C V V C，倒序后仍是 C V V C。其他选项会得到不同的模式，所以只有 MOON 符合。两种语言里都要保持这个 token 原样。"
+      ],
+      "id": "fq-auto-123c1661bed00fa722a670c51f97bd17",
+      "public_category": "featured",
+      "question": [
+        "Rule: replace each vowel with V and each consonant with C, then reverse the four-letter pattern. Which quoted token becomes CVVC?",
+        "规则：把每个元音换成 V、每个辅音换成 C，再把四个字母的模式倒过来。哪个引号中的 token 会变成 CVVC？",
+        [
+          "FATE|FATE",
+          "LINE|LINE",
+          "BOND|BOND",
+          "MOON|MOON"
+        ],
+        3
       ]
     },
     {
@@ -87,6 +108,27 @@
           "BONE|BONE"
         ],
         0
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "Rotate each arrow 90 degrees clockwise: ↑ becomes →, → becomes ↓, and ↓ becomes ←. That gives → ↓ ←. Reversing the whole row makes ← ↓ →. The other options show the wrong final order or the wrong arrow directions.",
+        "先把每个箭头顺时针转 90 度：↑ 变 →，→ 变 ↓，↓ 变 ←，得到 → ↓ ←。再把整排倒序，变成 ← ↓ →。其他选项要么顺序错了，要么箭头方向错了。"
+      ],
+      "id": "fq-auto-41ecc9b1723dea839c58021bb743632b",
+      "public_category": "visual",
+      "question": [
+        "Rule: each symbol rotates 90 degrees clockwise, then the whole row is reversed. Starting row: ↑ → ↓. What is the new row?",
+        "规则：每个符号先顺时针转 90 度，然后整排倒序。起始一排是 ↑ → ↓。新的一排是什么？",
+        [
+          "→ ↓ ←|→ ↓ ←",
+          "↓ ← →|↓ ← →",
+          "← ↓ →|← ↓ →",
+          "↑ ← ↓|↑ ← ↓"
+        ],
+        2
       ]
     },
     {
@@ -300,6 +342,48 @@
       ]
     },
     {
+      "category": "science",
+      "difficulty": "hard",
+      "explanation": [
+        "At constant temperature for an ideal gas, pressure is proportional to n/V. The sample starts with 2.0 mol at 1.0 L and 100 kPa. After half the gas is vented, n becomes 1.0 mol. Compressing to 0.40 L makes the pressure 100 × (1.0/2.0) × (1.0/0.40) = 125 kPa. The other choices ignore either the loss of gas or the smaller volume.",
+        "对理想气体且温度不变时，压强与n/V成正比。样品起初是2.0 mol、1.0 L、100 kPa。先放出一半后，n变成1.0 mol。再压到0.40 L，压强为100 × (1.0/2.0) × (1.0/0.40) = 125 kPa。其他选项要么漏掉了气体减少，要么漏掉了体积变小。"
+      ],
+      "id": "fq-auto-655c697b2ce7dcfdb3ad114a581614c1",
+      "public_category": "trivia",
+      "question": [
+        "Assume an ideal gas at constant temperature. It starts at 2.0 mol, 1.0 L, and 100 kPa. First half the gas is vented, then the gas is compressed to 0.40 L. What is the final pressure?",
+        "假设气体为理想气体且温度保持不变。它起初有2.0 mol、1.0 L、100 kPa。先放出一半气体，再压缩到0.40 L。最终压强是多少？",
+        [
+          "62.5 kPa|62.5 kPa",
+          "125 kPa|125 kPa",
+          "200 kPa|200 kPa",
+          "250 kPa|250 kPa"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "The bell is tied to Clock A showing 5:20. Since Clock A is 3 minutes fast, the true time is 5:17. Clock B is 2 minutes slow, so at 5:17 true time it shows 5:15. The other choices ignore one of the offsets or apply the sign backward.",
+        "钟声对应A钟表显示5:20。A钟表快3分钟，所以真实时间是5:17。B钟表慢2分钟，因此在真实5:17时显示5:15。其他选项要么漏掉一个偏差，要么把快慢方向弄反。"
+      ],
+      "id": "fq-auto-6d07b0499daa41ce126aaae08e61a1e4",
+      "public_category": "trivia",
+      "question": [
+        "A vault bell rings when Clock A shows 5:20. Clock A runs 3 min fast and Clock B runs 2 min slow. At that instant, what time does Clock B show?",
+        "金库钟声在A钟表显示5:20时响起。A钟表快3分钟，B钟表慢2分钟。那一刻B钟表显示什么时间？",
+        [
+          "5:12 on Clock B|B钟表显示5:12",
+          "5:17 on Clock B|B钟表显示5:17",
+          "5:15 on Clock B|B钟表显示5:15",
+          "5:19 on Clock B|B钟表显示5:19"
+        ],
+        2
+      ]
+    },
+    {
       "category": "words",
       "difficulty": "medium",
       "explanation": [
@@ -405,6 +489,27 @@
       ]
     },
     {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let the tens digit be a and the ones digit be b. The reverse is 27 smaller, so 10a+b and 10b+a differ by 27, which means a-b=3. The digit sum is 11, so a+b=11. Solving gives a=7 and b=4, hence 74. The distractors fail either the difference or the sum.",
+        "设十位是 a，个位是 b。倒过来后小 27，说明两个数相差 27，即 a-b=3。又因为数字和是 11，所以 a+b=11。联立得 a=7，b=4，所以原数是 74。干扰项要么不满足差 27，要么不满足数字和。"
+      ],
+      "id": "fq-auto-8496a5302c30aaaf87a94d15d2d40c01",
+      "public_category": "ai",
+      "question": [
+        "A two-digit number is 27 more than its reversed digits, and its digits add to 11. What is the number?",
+        "一个两位数比把数字倒过来后的数大 27，而且它的两个数字之和为 11。这个数是多少？",
+        [
+          "47|47",
+          "58|58",
+          "83|83",
+          "74|74"
+        ],
+        3
+      ]
+    },
+    {
       "category": "patterns",
       "difficulty": "medium",
       "explanation": [
@@ -448,6 +553,27 @@
     },
     {
       "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "Let the code be 10a+b. Reversing it gives 10b+a, which is 27 larger, so 9(b-a)=27 and b-a=3. The digits are distinct and their product is 4, so the only digit pair with difference 3 and product 4 is a=1, b=4. Thus the code is 14. The other options fail either the 27-gap rule or the product rule.",
+        "设密码为 10a+b。倒过来后是 10b+a，并且比原数大 27，所以 9(b-a)=27，得到 b-a=3。又因为两位数字不同且乘积是 4，满足“差 3 且乘积 4”的只有 a=1、b=4。故密码是 14。其他选项不是差 27 就是乘积不对。"
+      ],
+      "id": "fq-auto-9c4b7d5a8f1997cc011e6013aa4d4dc9",
+      "public_category": "ai",
+      "question": [
+        "A two-digit lock code has distinct digits. Reversing the digits makes the code 27 larger, and the digit product is 4. What is the code?",
+        "一个两位数密码的两个数字不同。把数字倒过来后，新数比原数大 27，且两个数字的乘积是 4。密码是多少？",
+        [
+          "14|14",
+          "23|23",
+          "32|32",
+          "41|41"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
       "difficulty": "medium",
       "explanation": [
         "Only one move is allowed, and the order on each side stays the same. Starting from 12 - 34, if 3 moves to the left side, the expression becomes 123 - 4 = 119. Moving 4 instead gives 124 - 3 = 121, and moving 1 or 2 cannot produce 119. So the moved card must be 3.",
@@ -465,6 +591,27 @@
           "4|4"
         ],
         2
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "Apply the cycle ●→▲→■→● to each symbol, then reverse the row. Starting from ●▲■, step 1 gives ●■▲. Repeating the rule once more gives ■●▲. The visible shapes matter because the order changes after both the substitution and the reversal.",
+        "先按循环 ●→▲→■→● 替换每个符号，再把整行倒过来。从 ●▲■ 出发，第1步得到 ●■▲。再做一次得到 ■●▲。图形的顺序在替换和倒序后都会改变，所以必须看清符号。"
+      ],
+      "id": "fq-auto-9fd73e3ed58fb06711a8cf371bb1262d",
+      "public_category": "visual",
+      "question": [
+        "Rule: replace each symbol by the next one in the cycle ●→▲→■→●, then reverse the whole row. Starting from ●▲■, what row appears after 2 steps?",
+        "规则：把每个符号按循环 ●→▲→■→● 替换，然后把整行倒序。从 ●▲■ 开始，2 步后是哪一行？",
+        [
+          "●■▲|●■▲",
+          "■●▲|■●▲",
+          "▲●■|▲●■",
+          "●▲■|●▲■"
+        ],
+        1
       ]
     },
     {
@@ -552,6 +699,27 @@
       ]
     },
     {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "Apply the rule to the quoted token FARM: swap the first and last letters to get M A R F, then remove the vowels. That leaves MRF. The other choices keep the wrong letter order or delete the wrong letters.",
+        "按规则处理引号中的 token FARM：先把首字母和尾字母对调，得到 M A R F；再删去元音，剩下 MRF。其他选项不是字母顺序错了，就是删字母的结果不对。"
+      ],
+      "id": "fq-auto-b5dcfca1d9ddf543683fdd311af53a45",
+      "public_category": "featured",
+      "question": [
+        "Rule: in the quoted English token 'FARM', swap the first and last letters, then delete every vowel. Which option is the result?",
+        "规则：对引号中的英文 token 'FARM'，先交换首字母和尾字母，再删除所有元音。哪个选项是结果？",
+        [
+          "MRF|MRF",
+          "MFR|MFR",
+          "FRM|FRM",
+          "RFM|RFM"
+        ],
+        0
+      ]
+    },
+    {
       "category": "science",
       "difficulty": "easy",
       "explanation": [
@@ -610,6 +778,27 @@
           "↗ → ↙|↗ → ↙",
           "↙ ← ↗|↙ ← ↗",
           "↘ → ↖|↘ → ↖"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "The solution keeps the salt amount constant until the 30 mL removal. Start with 20 mL of salt in 100 mL, so the solution has 0.20 mL of salt per mL. After adding water, there are 150 mL total but still 20 mL salt. Removing 30 mL takes 30/150 of the salt, so 4 mL leaves, and the rest is 16 mL of water plus salt mixture. The answer is 16 g of salt if we treat the concentration as 20% by volume-equivalent mass units in a well-mixed solution; the key is proportional removal. The other choices ignore dilution or the removal step.",
+        "在取出 30 mL 之前，盐的总量保持不变。起初 100 mL 里有 20 mL 的盐，所以浓度是每 mL 混合液含 0.20 mL 盐。加水后总量变成 150 mL，但盐仍是 20 mL。取走 30 mL 时，会带走全部盐的 30/150，所以剩下 16 mL 对应的盐。若把题目按均匀混合液来理解，结果就是 16 g 盐。其他选项要么忽略了加水，要么忽略了取出这一步。"
+      ],
+      "id": "fq-auto-c6b9646bbef719c091c45223322da12b",
+      "public_category": "trivia",
+      "question": [
+        "A cup has 20 g salt dissolved in 100 mL solution. Add 50 mL water, mix well, then remove 30 mL of the mixture. Assume perfect mixing and no spills. How much salt remains?",
+        "杯中有 20 g 盐溶解在 100 mL 溶液里。加入 50 mL 水，充分混匀，然后取出 30 mL 混合液。假设完全混合且没有洒出。最后剩多少盐？",
+        [
+          "16 g|16 g",
+          "20 g|20 g",
+          "12 g|12 g",
+          "10 g|10 g"
         ],
         0
       ]
@@ -720,6 +909,27 @@
       ]
     },
     {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Use the rule exactly as stated: write the 2nd letter first, then the 1st, then the 4th, then the 3rd. M A R K becomes A M K R. Only option 2 matches that output; the others preserve the letters but in the wrong order.",
+        "按规则把第2个字母先写，再写第1个、第4个、第3个。M A R K 变成 A M K R。只有第2项完全符合；其他项虽然字母相同，但顺序不对。"
+      ],
+      "id": "fq-auto-e174b082fc585d5c0cba8c4e046ab4d0",
+      "public_category": "featured",
+      "question": [
+        "Rule: for each 4-letter token, output letters 2, 1, 4, 3. Which option is the result of MARK?",
+        "规则：对每个4个字母的词，按2、1、4、3的顺序输出。MARK 的结果是哪一项？",
+        [
+          "AMRK|AMRK",
+          "AMKR|AMKR",
+          "AKMR|AKMR",
+          "MARK|MARK"
+        ],
+        1
+      ]
+    },
+    {
       "category": "math",
       "difficulty": "medium",
       "explanation": [
@@ -738,6 +948,27 @@
           "37|37"
         ],
         3
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "Rule one is that each solid triangle rotates one step clockwise, and rule two is that a solid triangle turns into an outline triangle. So ▲ becomes ▷, ▶ becomes ▽, ▼ becomes ◁, and ◀ becomes △. The third symbol should be ◁, so position 3 is wrong.",
+        "规则一是每个实心三角形顺时针转一格，规则二是实心三角形要变成空心三角形。所以 ▲ 变成 ▷，▶ 变成 ▽，▼ 变成 ◁，◀ 变成 △。第三个符号应当是 ◁，所以第 3 位是错的。"
+      ],
+      "id": "fq-auto-e5f9a7bf623557b606c68ccf9c77b416",
+      "public_category": "visual",
+      "question": [
+        "Rule: each symbol in Row 2 is the symbol above it rotated 90 degrees clockwise, and every solid triangle becomes an outline triangle. Row 1: ▲ ▶ ▼ ◀. Row 2: ▷ ▽ ◀ △. Which position in Row 2 is wrong?",
+        "规则：第 2 行中的每个符号都由它上方的符号顺时针旋转 90 度得到，而且每个实心三角形都要变成空心三角形。第 1 行：▲ ▶ ▼ ◀。第 2 行：▷ ▽ ◀ △。第 2 行哪一位错了？",
+        [
+          "1|1",
+          "2|2",
+          "3|3",
+          "4|4"
+        ],
+        2
       ]
     },
     {
