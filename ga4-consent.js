@@ -36,7 +36,7 @@
   if(loaded){root['ga-disable-'+MEASUREMENT]=false;root.gtag?.('consent','update',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});root.gtag?.('event','page_view',{page_location:root.location.origin+(root.location.pathname==='/'?'/index.html':root.location.pathname),page_title:'ViralQuiz',page_referrer:''});return;}
   loaded=true;root['ga-disable-'+MEASUREMENT]=false;root.dataLayer=root.dataLayer||[];root.gtag=root.gtag||function(){root.dataLayer.push(arguments);};
   root.gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
-  root.gtag('js',new Date());root.gtag('config',MEASUREMENT,{send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false});
+  root.gtag('js',new Date());root.gtag('config',MEASUREMENT,{send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false,page_location:root.location.origin+(root.location.pathname==='/'?'/index.html':root.location.pathname),page_title:'ViralQuiz',page_referrer:''});
   const script=root.document.createElement('script');script.async=true;script.referrerPolicy='no-referrer';script.src='https://www.googletagmanager.com/gtag/js?id='+MEASUREMENT;root.document.head.appendChild(script);
   root.gtag('event','page_view',{page_location:root.location.origin+(root.location.pathname==='/'?'/index.html':root.location.pathname),page_title:'ViralQuiz',page_referrer:''});
  }

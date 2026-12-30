@@ -11,3 +11,5 @@ test('privacy signals, native app, sensitive URL, and external origin block GA e
 test('consented prior choice records scrubbed path and no advertising consent',()=>{let x=scenario({stored:'allow',search:'?lang=zh-CN'});assert.equal(x.scripts().length,1);let calls=x.root.dataLayer.map(a=>Array.from(a));assert.equal(calls[0][2].ad_storage,'denied');let p=calls.find(a=>a[0]==='event')[2];assert.equal(p.page_location,'https://playviralquiz.com/index.html');assert.equal(p.page_referrer,'');assert.equal(p.page_title,'ViralQuiz')});
 
 test('system language and the games anchor do not suppress analytics',()=>{let x=scenario({stored:'allow',search:'?lang=system',hash:'#games'});assert.equal(x.scripts().length,1)});
+
+test('tag configuration also sets a sanitized location, title and referrer',()=>{let x=scenario({stored:'allow',search:'?lang=zh-CN',referrer:'https://example.com/private-path'});let config=x.root.dataLayer.map(a=>Array.from(a)).find(a=>a[0]==='config')[2];assert.equal(config.page_location,'https://playviralquiz.com/index.html');assert.equal(config.page_title,'ViralQuiz');assert.equal(config.page_referrer,'');assert.equal(config.send_page_view,false)});
