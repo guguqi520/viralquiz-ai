@@ -1,85 +1,85 @@
 {
-  "date": "2026-12-30",
+  "date": "2026-12-31",
   "general": [
     [
-      "On a circular route with 8 checkpoints numbered 0 to 7, you start at 3. Move forward 5, then back 2, then forward 9. Which checkpoint do you land on?",
-      "在一个编号 0 到 7 的 8 站点环形路线中，你从 3 号站出发。先前进 5 站，再后退 2 站，再前进 9 站。你最终到达哪个站点？",
+      "Assume both fish contain the same amount of gas and stay at the same temperature. In still water, pressure is 1 atm at the surface and increases by 1 atm every 10 m. Fish A is at 10 m, fish B at 30 m. Which fish has the larger gas bladder?",
+      "假设两条鱼含有相同量的气体，而且温度相同。静水中，水面压强是 1 atm，并且每下潜 10 m 压强增加 1 atm。鱼 A 在 10 m，鱼 B 在 30 m。哪条鱼的气囊更大？",
+      [
+        "The fish at 30 m has the larger bladder.|30 m 处的鱼气囊更大。",
+        "The fish at 10 m has the larger bladder.|10 m 处的鱼气囊更大。",
+        "Both bladders must be equal in size.|两个气囊大小必须相等。",
+        "Neither fish can be compared from depth alone.|只靠深度无法比较两条鱼。"
+      ],
+      1
+    ],
+    [
+      "A store sells only 3-sticker packs and 5-sticker packs. You buy 17 packs with 61 stickers total. How many 5-sticker packs did you buy?",
+      "一家店只卖每包 3 张和每包 5 张的贴纸包。你买了 17 包，共 61 张贴纸。你买了多少包 5 张装？",
+      [
+        "4|4",
+        "6|6",
+        "5|5",
+        "7|7"
+      ],
+      2
+    ],
+    [
+      "Rule: reverse the token, then shift each letter forward by 1. Which option becomes 'DBNF'?",
+      "规则：先把词倒写，再把每个字母后移 1 位。哪个选项会变成 'DBNF'？",
+      [
+        "EMAC|EMAC",
+        "MACE|MACE",
+        "CAME|CAME",
+        "BONE|BONE"
+      ],
+      0
+    ],
+    [
+      "Rule: replace ● with ▲, ▲ with ■, and ■ with ●, then reverse the whole row. Starting from ● ▲ ■, what is the row after 2 steps?",
+      "规则：把 ● 变成 ▲，把 ▲ 变成 ■，把 ■ 变成 ●，然后把整行倒序。从 ● ▲ ■ 开始，2 步后是哪一行？",
+      [
+        "● ■ ▲|● ■ ▲",
+        "▲ ● ■|▲ ● ■",
+        "■ ● ▲|■ ● ▲",
+        "■ ▲ ●|■ ▲ ●"
+      ],
+      2
+    ],
+    [
+      "A strip shows three printed dot groups: •• ••• ••••. Count only overlapping adjacent pairs inside each group; do not count across spaces. How many pairs are there?",
+      "一条纸带上有三组打印的点：•• ••• ••••。只数每组内部重叠的相邻点对，不跨空格计算。共有多少对？",
       [
         "5|5",
-        "3|3",
+        "6|6",
         "7|7",
-        "1|1"
+        "8|8"
       ],
-      2
-    ],
-    [
-      "Mirror rule: replace each letter with its opposite in the alphabet, A with Z, B with Y, and so on; then reverse the result. For the token 'MIRROR', which option is correct?",
-      "镜像规则：先把每个字母换成字母表中的对称字母，A 对 Z，B 对 Y，依此类推；再把结果倒过来。对 token 'MIRROR'，哪个选项正确？",
-      [
-        "ILIIRN|ILIIRN",
-        "IIRILN|IIRILN",
-        "NRIILI|NRIILI",
-        "ILIINR|ILIINR"
-      ],
-      0
-    ],
-    [
-      "Three sealed cups each have 100 g liquid at 20 C. Each absorbs 500 J, with no losses. Their specific heats are 2, 4, and 5 J/g C. Which cup ends warmest?",
-      "三个密封杯里各有 100 g、20 C 的液体。它们都吸收 500 J，且无热损失。比热容分别是 2、4、5 J/g C。哪一杯最后最热？",
-      [
-        "The cup with specific heat 2 J/g C.|比热容是 2 J/g C 的那杯。",
-        "The cup with specific heat 4 J/g C.|比热容是 4 J/g C 的那杯。",
-        "The cup with specific heat 5 J/g C.|比热容是 5 J/g C 的那杯。",
-        "All three end at the same temperature.|三杯最后温度一样。"
-      ],
-      0
-    ],
-    [
-      "Rule: replace each ▲ with ●, each ● with ◆, and each ◆ with ▲. What is the result for ▲ ● ◆ ●?",
-      "规则：把每个 ▲ 换成 ●，每个 ● 换成 ◆，每个 ◆ 换成 ▲。▲ ● ◆ ● 的结果是什么？",
-      [
-        "● ◆ ● ◆|● ◆ ● ◆",
-        "◆ ● ▲ ●|◆ ● ▲ ●",
-        "● ◆ ▲ ◆|● ◆ ▲ ◆",
-        "▲ ● ◆ ●|▲ ● ◆ ●"
-      ],
-      2
-    ],
-    [
-      "Printed path: → ↑ ← ↓. Rule: reverse the path, then replace each arrow with the opposite arrow. What is the final path?",
-      "印出的路径：→ ↑ ← ↓。规则：先把路径倒过来，再把每个箭头换成相反方向。最后的路径是什么？",
-      [
-        "↑ → ↓ ←|↑ → ↓ ←",
-        "← ↓ → ↑|← ↓ → ↑",
-        "↓ ← ↑ →|↓ ← ↑ →",
-        "→ ↓ ← ↑|→ ↓ ← ↑"
-      ],
-      0
+      1
     ]
   ],
   "general_explanations": [
     [
-      "Treat the route as a circular track with 8 checkpoints, so positions wrap around after 7. Starting at 3, the moves give 3 + 5 - 2 + 9 = 15, and 15 mod 8 is 7. The other choices come from forgetting one move or failing to wrap correctly.",
-      "把路线看成有 8 个站点的环形跑道，位置到 7 后要回绕。起点是 3，移动后得到 3 + 5 - 2 + 9 = 15，15 对 8 取余是 7。其他选项通常来自漏算一步或没有正确回绕。"
+      "At the same temperature and with the same gas amount, gas volume is proportional to 1 divided by pressure. At 10 m depth the pressure is 2 atm, so the bladder volume is 1/2 of its surface value. At 30 m depth the pressure is 4 atm, so the bladder volume is 1/4 of its surface value. Therefore the fish at 10 m has the larger bladder. The other options swap the pressure effect or claim equal volumes without matching the stated depths.",
+      "在相同温度和相同气体量下，气体体积与压强成反比。10 m 深处压强是 2 atm，所以气囊体积是海面时的一半；30 m 深处压强是 4 atm，所以体积是海面时的四分之一。因此 10 m 处的鱼气囊更大。其余选项要么把压强影响说反了，要么把不同深度说成相同体积。"
     ],
     [
-      "Use the explicit mirror rule: first replace each letter by its opposite in the alphabet, A with Z, B with Y, and so on. MIRROR becomes NRIILI. Then reverse that result to get ILIIRN. Only the first option matches both steps exactly; the others fail by order or by one letter.",
-      "使用题目明确给出的镜像规则：先把每个字母换成字母表中的对称字母，A 对 Z，B 对 Y，依此类推。MIRROR 变成 NRIILI。再把这个结果倒过来，得到 ILIIRN。只有第一个选项同时符合这两步；其他选项不是顺序错了，就是少了一个字母。"
+      "Let the numbers of packs be x for 5 stickers and y for 3 stickers. Then x+y=17 and 5x+3y=61. Subtract 3(x+y)=51 from the second equation to get 2x=10, so x=5. The distractors fail because they do not satisfy both the pack count and the sticker total.",
+      "设5张一包的包数为 x，3张一包的包数为 y。则 x+y=17，5x+3y=61。用第二式减去 3(x+y)=51，可得 2x=10，所以 x=5。其余选项都不能同时满足包数和总张数。"
     ],
     [
-      "Use Q = mcΔT with no heat loss and the same mass in each sealed cup. Since all three cups get the same 500 J, the smallest specific heat gives the largest temperature rise. For 2 J/g C, the rise is 2.5 C, which is bigger than 1.25 C and 1 C, so that cup ends warmest.",
-      "用 Q = mcΔT。三杯都吸收同样的 500 J，且质量相同、无热损失，因此比热容越小，升温越大。2 J/g C 的那杯升温 2.5 C，超过另外两杯，所以它最热。"
+      "Reverse the token, then shift every letter forward by 1. EMAC becomes CAME, and then CAME becomes DBNF. None of the other options lands on DBNF after the same two-step rule.",
+      "先把词倒写，再把每个字母后移 1 位。EMAC 先变成 CAME，再变成 DBNF。其他选项按同样两步规则都不会得到 DBNF。"
     ],
     [
-      "The rule changes each symbol by the cycle ▲ → ● → ◆ → ▲. Apply it to the row ▲ ● ◆ ●. The next row is ● ◆ ▲ ◆, because each symbol advances one step in the same cycle. Option 3 matches exactly; the others each contain at least one wrong symbol or order.",
-      "规律是按循环 ▲ → ● → ◆ → ▲ 依次替换每个符号。把它作用到 ▲ ● ◆ ● 上，得到 ● ◆ ▲ ◆，因为每个符号都向前走一步。第 3 个选项完全一致；其余选项都有符号或顺序错误。"
+      "Apply the rule twice to the row ● ▲ ■. One step changes symbols by the cycle ● to ▲, ▲ to ■, ■ to ●, then reverses the row. After step 1, ● ▲ ■ becomes ● ■ ▲. After step 2, that becomes ■ ● ▲. Comparing the options, only the third choice matches both the symbol changes and the reversal.",
+      "把规则连续用两次作用到 ● ▲ ■。一步里先按循环 ● 变 ▲、▲ 变 ■、■ 变 ●，再把整行倒过来。第 1 步后变成 ● ■ ▲；第 2 步后变成 ■ ● ▲。对照选项，只有第三项同时符合符号替换和倒序。"
     ],
     [
-      "Reverse the printed path first: ↓ ← ↑ →. Then flip each arrow to its opposite: ↑ → ↓ ←. The other options come from doing only one of the two steps or changing the order incorrectly.",
-      "先把路径倒过来，得到 ↓ ← ↑ →。再把每个箭头换成相反方向，得到 ↑ → ↓ ←。其他选项要么只做了一步，要么把顺序弄错了。"
+      "Inside each group, every pair of neighboring dots counts once, and overlaps are allowed. The three groups have 2, 3, and 4 dots, so they contribute 1, 2, and 3 pairs. That makes 6 in total. The other choices miss one or more overlapping pairs.",
+      "在每一组里，只要两个点彼此相邻就算 1 对，而且允许重叠。三组分别有 2、3、4 个点，所以贡献 1、2、3 对，总共 6 对。其余选项都少算了至少一个重叠相邻对。"
     ]
   ],
-  "publication_id": "4a8e64f34861eb6ae2e66ffb",
+  "publication_id": "a56cc4ace8b00327c3f55773",
   "review_policy": "ai_independent_review_v1",
   "schema_version": 2
 }
