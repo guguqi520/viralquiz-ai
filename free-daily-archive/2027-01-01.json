@@ -1,10 +1,535 @@
 {
-  "accepted_count": 1,
+  "accepted_count": 40,
   "audience": "free",
   "date": "2027-01-01",
   "review_policy": "ai_independent_review_v1",
   "routing_policy": "content-category-v1",
   "rows": [
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Keep the minus sign fixed and move exactly one digit card while preserving digit order in each number. If the digit 1 moves from 47 to the front of 12, the expression becomes 4? No, that would not preserve the digits. The only move that works is taking the 1 from 12 and placing it after 47, giving 471 - 2 = 469. Since the options ask which digit must move, the moving digit is 1. The other digits produce very different values.",
+        "保持减号不变，只移动一张数字卡，并且每个数内部的数字顺序都不变。若把12里的1移到47那边并按顺序接上，就得到471 - 2 = 469。题目问必须移动哪一张卡，所以答案是1。其他数字移动后的结果都完全不同。"
+      ],
+      "id": "fq-auto-05a62af86e1632543641d23d98602e2f",
+      "public_category": "ai",
+      "question": [
+        "Start with 47−12. Move exactly one digit card to the other number, keep the minus sign fixed, and keep each number's digit order. Which digit must move to make the result 469?",
+        "从47−12开始。只移动一张数字卡到另一个数里，减号固定不变，并保持每个数的数字顺序。要得到469，必须移动哪一张数字卡？",
+        [
+          "4|4",
+          "1|1",
+          "7|7",
+          "2|2"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "logic",
+      "difficulty": "easy",
+      "explanation": [
+        "Try the positions from left to right. Red is not first, blue is not last, and green must be to the right of red. If blue were 2 or 3, there would be no place left for green to be right of red without breaking one of the rules. The only arrangement that works is blue in position 1, red in 2, and green in 3. So the blue sticker is first.",
+        "从左到右试位置。红色不能在第1位，蓝色不能在最后一位，绿色必须在红色右边。若蓝色在第2位或第3位，就无法同时满足绿色在红色右边这条。唯一可行的是蓝1、红2、绿3。所以蓝色贴纸在第1位。"
+      ],
+      "id": "fq-auto-061d26ce2925cb1819045ca3991fc575",
+      "public_category": "logic",
+      "question": [
+        "Three stickers are placed in positions 1, 2, and 3. Red is not first, blue is not last, and green is somewhere to the right of red. Which position is blue in?",
+        "三个贴纸放在第 1、2、3 位。红色不在第一位，蓝色不在最后一位，绿色在红色的右边。蓝色在第几位？",
+        [
+          "1|1",
+          "2|2",
+          "3|3",
+          "none|none"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "Assume the liquids mix perfectly and volumes add exactly. Cup A starts with 60 mL at 30%, so it has 18 mL dye. After 10 mL moves to B, A has 15 mL dye in 50 mL. Cup B now has 3 mL dye in 50 mL, so its concentration is 6%. When 10 mL returns from B, it brings back 0.6 mL dye. A ends with 15.6 mL dye in 60 mL total, which is 26%.",
+        "假设体积可精确相加，且每次都完全混匀。A 杯起初 60 mL、浓度 30%，所以有 18 mL 染料。倒出 10 mL 后，A 剩 15 mL 染料在 50 mL 中。此时 B 有 3 mL 染料在 50 mL 中，浓度是 6%。再从 B 倒回 10 mL，会带回 0.6 mL 染料。最后 A 共有 15.6 mL 染料，体积 60 mL，所以浓度是 26%。"
+      ],
+      "id": "fq-auto-080626b0c17b138b961333a286f3af9f",
+      "public_category": "trivia",
+      "question": [
+        "Assume volumes add exactly and the dye stays uniformly mixed. Cup A has 60 mL of 30% dye solution. Cup B has 40 mL water. Move 10 mL from A to B, mix B fully, then move 10 mL back to A. What is A's final dye concentration?",
+        "假设体积可精确相加，染料始终均匀混合。A 杯有 60 mL、浓度 30% 的染料溶液。B 杯有 40 mL 水。先从 A 倒出 10 mL 到 B，充分混匀 B，再从 B 倒回 10 mL 到 A。A 杯最终的染料浓度是多少？",
+        [
+          "24%|24%",
+          "25%|25%",
+          "26%|26%",
+          "27%|27%"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "In freshwater, 1/4 above means 3/4 submerged, so the object’s density is 3/4 of freshwater. In the new liquid, density is 1.2 times freshwater, so the submerged fraction is (3/4)/1.2 = 5/8. Therefore the fraction above the surface is 1 - 5/8 = 3/8. The other choices ignore that the floating fraction depends on density ratio, not volume alone.",
+        "在淡水里露出 1/4，说明有 3/4 体积浸没，所以物体密度是淡水的 3/4。新液体密度是淡水的 1.2 倍，因此浸没分数为 (3/4)/1.2 = 5/8。露出液面的分数就是 1 - 5/8 = 3/8。其他选项都把浮沉比例误当成只和体积有关。"
+      ],
+      "id": "fq-auto-0e19d511616645fac6b9609881b39a47",
+      "public_category": "trivia",
+      "question": [
+        "A sealed uniform block floats in freshwater with 1/4 of its volume above the surface. The block’s mass stays the same, and it is moved to a different liquid whose density is 1.2 times freshwater. It still floats. What fraction is above the surface now?",
+        "一个密封且均匀的方块在淡水中有 1/4 的体积露出水面。方块质量不变，随后被放入一种密度是淡水 1.2 倍的另一液体中，并且仍能漂浮。此时露出液面的体积分数是多少？",
+        [
+          "1/4|1/4",
+          "1/6|1/6",
+          "1/2|1/2",
+          "3/8|3/8"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "Apply the stated token rule to the quoted word LAMP. Move each letter two steps forward in the alphabet: L to N, A to C, M to O, and P to R. Then reverse the result to get ROCN. Because the rule is explicit, only that exact token fits; the distractors change either the shift or the order.",
+        "按题目给出的 token 规则处理引号中的 LAMP。每个字母都在字母表中向后移两位：L 变 N，A 变 C，M 变 O，P 变 R。再把结果倒过来，得到 ROCN。规则已经写明，所以只有这个 token 符合；其他选项要么位移错了，要么顺序错了。"
+      ],
+      "id": "fq-auto-107ff43f304d3bc40ca2deaf4afe1d6c",
+      "public_category": "featured",
+      "question": [
+        "Rule: in the quoted token LAMP, move each letter two steps forward in the alphabet, then reverse the result. What token do you get?",
+        "规则：对引号中的 token LAMP，先把每个字母在字母表中向后移两位，再把结果倒过来。你得到哪个 token？",
+        [
+          "CORN|CORN",
+          "NROC|NROC",
+          "ROCN|ROCN",
+          "RNOC|RNOC"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "The rule swaps the first and last symbols and leaves the middle two in place. Starting from ● △ ■ ◆, the result is ◆ △ ■ ●. Option 2 is the only one with exactly that order; the others move a middle symbol or fail to swap both ends.",
+        "规则是把第一个和最后一个符号互换，中间两个不动。由 ● △ ■ ◆ 得到 ◆ △ ■ ●。只有选项 2 的顺序完全一致；其余选项要么动了中间符号，要么没有同时交换两端。"
+      ],
+      "id": "fq-auto-160006840b5321e6c7c07d78c37874b3",
+      "public_category": "visual",
+      "question": [
+        "Rule: swap the first and last symbols, and keep the middle two fixed. Start: ● △ ■ ◆. What is the result?",
+        "规则：交换第一个和最后一个符号，中间两个保持不变。起始为 ● △ ■ ◆。结果是什么？",
+        [
+          "◆ ■ △ ●|◆ ■ △ ●",
+          "◆ △ ■ ●|◆ △ ■ ●",
+          "● △ ■ ◆|● △ ■ ◆",
+          "◆ △ ● ■|◆ △ ● ■"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "First mirror each arrow left-to-right: ▶ becomes ◀ and ◀ becomes ▶, while ▲ and ▼ stay the same. Then reverse the whole row. Starting from ▶ ▲ ▼ ◀, the mirror gives ◀ ▲ ▼ ▶, and reversing that gives ▶ ▼ ▲ ◀. Only the third option matches both steps.",
+        "先按左右镜像每个箭头：▶ 变 ◀，◀ 变 ▶，▲ 和 ▼ 不变。再把整行倒过来。原来是 ▶ ▲ ▼ ◀，镜像后变成 ◀ ▲ ▼ ▶，再倒序得到 ▶ ▼ ▲ ◀。只有第三个选项同时符合两步。"
+      ],
+      "id": "fq-auto-3a02d20b45e5779b12fd348716ffabfc",
+      "public_category": "visual",
+      "question": [
+        "Apply this rule once to the row ▶ ▲ ▼ ◀: first mirror each arrow left-to-right, then reverse the whole row. What remains?",
+        "把这个规则作用一次到这一行 ▶ ▲ ▼ ◀：先把每个箭头左右镜像，再把整行倒过来。最后剩下什么？",
+        [
+          "▶ ▲ ▼ ◀|▶ ▲ ▼ ◀",
+          "◀ ▼ ▲ ▶|◀ ▼ ▲ ▶",
+          "▶ ▼ ▲ ◀|▶ ▼ ▲ ◀",
+          "◀ ▲ ▼ ▶|◀ ▲ ▼ ▶"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "Read the rule in two parts. Across a row, each symbol is rotated 90 degrees clockwise. Down a column, filled shapes become outline shapes. So from the top-left ▲ we get top-right ▶. From ▲ down we get △. Now apply the row rule to △, or the column rule to ▶: both lead to ▷. The other choices fail because they either keep the fill wrong or point the triangle the wrong way.",
+        "先看两个规则。横向每一步把符号顺时针转 90 度；纵向每一步把实心变成空心。左上 ▲ 横向变成右上 ▶，纵向变成左下 △。再把 △ 横向变一次，或把 ▶ 纵向变一次，都会得到 ▷。其他选项要么填充状态不对，要么方向不对。"
+      ],
+      "id": "fq-auto-3a75487ac04a7d22d7a847e0862948d4",
+      "public_category": "visual",
+      "question": [
+        "Rule: across each row, rotate the triangle 90 degrees clockwise. Down each column, filled shapes become outline shapes. Grid: top-left ▲, top-right ▶, bottom-left △, bottom-right ? What symbol goes in the question mark?",
+        "规则：每一行里，三角形顺时针转 90 度。每一列里，实心形状变为空心形状。方阵如下：左上 ▲，右上 ▶，左下 △，右下 ?。问号处应填什么符号？",
+        [
+          "△|△",
+          "▶|▶",
+          "▽|▽",
+          "▷|▷"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Apply the rule exactly as stated: delete the first and last letters, then reverse the middle letters. plane becomes lan, and reversing lan gives nal. The other tokens do not produce nal under this same rule, so plane is the only correct choice.",
+        "按规则先删去首字母和尾字母，再把中间字母倒序。plane 去掉首尾后剩 lan，再倒序得到 nal。其余选项按同样规则都不会变成 nal，所以只有 plane 正确。"
+      ],
+      "id": "fq-auto-3c2c95d3f9fadddb6e1dd68a676da16c",
+      "public_category": "featured",
+      "question": [
+        "Rule: delete the first and last letters, then reverse the rest. Which quoted token becomes nal?",
+        "规则：删去首字母和尾字母，再把剩下的字母倒序。哪个引号中的词会变成 nal？",
+        [
+          "plane|plane",
+          "crane|crane",
+          "smile|smile",
+          "stare|stare"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "logic",
+      "difficulty": "medium",
+      "explanation": [
+        "Let the numbers on A, B, C be 1, 2, 3 in some order. Since B is greater than A, A cannot be 3. If A were 2, then B would have to be 3, leaving 1 for C; this satisfies A not 1 and C not 3. So the only possible place for 1 is C.",
+        "设 A、B、C 上的数字是 1、2、3 的某种排列。因为 B 大于 A，所以 A 不可能是 3。若 A 是 2，则 B 只能是 3，C 只能是 1，这同时满足 A 不是 1 且 C 不是 3。因此 1 只能在 C。"
+      ],
+      "id": "fq-auto-438d111c1c188b22bbf9f383d9cb1de5",
+      "public_category": "logic",
+      "question": [
+        "Three lockers A, B, and C contain 1, 2, and 3 once each. A is not 1. B is greater than A. C is not 3. Which locker has 1?",
+        "三个柜子 A、B、C 里各放着 1、2、3 各一次。A 不是 1。B 比 A 大。C 不是 3。哪个柜子里是 1？",
+        [
+          "A|A",
+          "B|B",
+          "C|C",
+          "Impossible|不可能"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Check the listed numbers for factor pairs of 24. The valid unordered pairs are 3 and 8, 2 and 12, and 4 and 6. That makes 3 pairs total. No other pair from the set multiplies to 24.",
+        "检查给出的数字中能组成 24 的因子对。符合条件的无序对是 3 和 8、2 和 12、4 和 6，一共 3 对。其余组合都不能乘出 24。"
+      ],
+      "id": "fq-auto-549843ea8f7f041d14828a89d236d1de",
+      "public_category": "ai",
+      "question": [
+        "Choose two different numbers from [1, 2, 3, 4, 6, 8, 12]. How many unordered pairs have product 24?",
+        "从 [1, 2, 3, 4, 6, 8, 12] 中选两个不同的数。有多少组无序对的乘积是 24？",
+        [
+          "2|2",
+          "3|3",
+          "4|4",
+          "5|5"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "logic",
+      "difficulty": "easy",
+      "explanation": [
+        "The route should cycle one step clockwise each move: A to B, B to C, C to D, D to A. The printed path says A→B, B→C, C→B, B→A, which breaks the cycle at the third arrow. The fourth arrow then only follows from that mistake, so the reversed arrow is the third one. The other positions are consistent with the stated loop.",
+        "路线每一步都应顺时针前进一格：A 到 B，B 到 C，C 到 D，D 到 A。题目印出的路径是 A→B，B→C，C→B，B→A，第三个箭头把 C 走回了 B，打破了循环。第四步只是顺着这个错误继续，因此反向的是第三个箭头。其他位置都符合循环规则。"
+      ],
+      "id": "fq-auto-553af8b9b5790849f6597b96c5d5cd64",
+      "public_category": "logic",
+      "question": [
+        "Four checkpoints form a loop A, B, C, D in clockwise order. A correct printed route should move forward one checkpoint each step and return to A after four steps. The route shown is A→B, B→C, C→B, B→A. Which arrow is reversed?",
+        "四个检查点按顺时针顺序组成 A、B、C、D 的环。正确的打印路线应每一步前进一个检查点，并在四步后回到 A。现在印成 A→B，B→C，C→B，B→A。哪一个箭头是反的？",
+        [
+          "The third arrow is reversed|第三个箭头是反的",
+          "The first arrow is reversed|第一个箭头是反的",
+          "The second arrow is reversed|第二个箭头是反的",
+          "The fourth arrow is reversed|第四个箭头是反的"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "Apply the rule letter by letter: C goes to D, A goes to B, and T goes to U, so CAT becomes DBU. The other choices do not match that exact one-step shift.",
+        "逐个字母按规则前进一位：C 变 D，A 变 B，T 变 U，所以 CAT 变成 DBU。其余选项都不符合这个逐字母的变化。"
+      ],
+      "id": "fq-auto-62f80a3926c23b22f5f99390fd23cc96",
+      "public_category": "featured",
+      "question": [
+        "Rule: replace each letter by the next letter in the alphabet, with Z→A. Which token becomes DBU?",
+        "规则：把每个字母替换成字母表中的下一个字母，Z→A。哪个 token 会变成 DBU？",
+        [
+          "CAT|CAT",
+          "BCS|BCS",
+          "CBU|CBU",
+          "DCT|DCT"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "Apply the rule to CODE. Shift each letter forward by 2: C to E, O to Q, D to F, and E to G, giving EQFG. Then read positions 3, 1, 4, 2: F, E, G, Q. So the answer is FEGQ. The distractors break either the shift or the read order.",
+        "把规则用在 CODE 上。每个字母先向后移 2 位：C 到 E，O 到 Q，D 到 F，E 到 G，得到 EQFG。再按第 3、1、4、2 位读取，就是 F、E、G、Q，所以答案是 FEGQ。干扰项要么移位错了，要么读取顺序错了。"
+      ],
+      "id": "fq-auto-6e9e97492438b1e6f92a5b8149f9c4c9",
+      "public_category": "featured",
+      "question": [
+        "Rule: shift each letter forward by 2 in the alphabet, then read positions 3, 1, 4, 2. Apply it to CODE. Which option appears?",
+        "规则：把每个字母在字母表中向后移 2 位，再按第 3、1、4、2 位读取。把这条规则用在 CODE 上。出现的是哪个选项？",
+        [
+          "EFGQ|EFGQ",
+          "FEQG|FEQG",
+          "FEGQ|FEGQ",
+          "QFGE|QFGE"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "The rule is column-by-column: the lower symbol is the outline version of the symbol directly above it. Above the question mark is ▶, so the missing lower symbol must be the hollow right-pointing triangle ▷. The other options are outline versions of different shapes, so they do not fit the same column.",
+        "规则是按列对应：下面一格是正上方图形的空心版本。问号上方是 ▶，所以缺少的下面一格必须是空心右三角 ▷。其他选项是别的图形的空心版本，不符合这一列。"
+      ],
+      "id": "fq-auto-6fb15447bf18451832cc0bc75b1d588f",
+      "public_category": "visual",
+      "question": [
+        "Rule: each bottom symbol is the outline version of the symbol directly above it. Top row: ▲ ▶ ▼. Bottom row: △ ? ▽. What belongs in the question mark?",
+        "规则：每个下排图形都是正上方图形的空心版本。上排：▲ ▶ ▼。下排：△ ? ▽。问号里应是什么？",
+        [
+          "△|△",
+          "▷|▷",
+          "▽|▽",
+          "◁|◁"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "Use the four digit cards 9, 6, 4, and 1 exactly once. Checking the options, 91 - 64 = 27 is the only subtraction that works. The others miss the target: 96 - 41 = 55, 64 - 91 is negative, and 41 - 64 is also negative. So the unique value of A is 91.",
+        "把数字卡 9、6、4、1 各用一次来检查选项。只有 91 - 64 = 27 成立。其余都不对：96 - 41 = 55，64 - 91 为负数，41 - 64 也为负数。所以 A 只能是 91。"
+      ],
+      "id": "fq-auto-7a35ac6e7516a51aa0d49170b36c5404",
+      "public_category": "ai",
+      "question": [
+        "Using the cards 9, 6, 4, and 1 exactly once, form A - B = 27, where A and B are two-digit numbers. What is A?",
+        "将数字卡 9、6、4、1 各用一次，组成 A - B = 27，其中 A 和 B 都是两位数。A 是多少？",
+        [
+          "91|91",
+          "96|96",
+          "64|64",
+          "41|41"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "logic",
+      "difficulty": "medium",
+      "explanation": [
+        "Start with all three lights off. Press P, which toggles A and B, so the state becomes on on off. Then Q toggles B and C, giving on off on. Then R toggles A and C, giving off off off? Wait check carefully: R toggles A and C, so from on off on it becomes off off off. Finally P toggles A and B again, producing on on off. So A and B are on at the end. The other options do not match the final parity of toggles on each light.",
+        "先看三盏灯都灭。按 P，会切换 A 和 B，于是变成 亮 亮 灭。再按 Q，切换 B 和 C，得到 亮 灭 亮。再按 R，切换 A 和 C，变成 灭 灭 灭。最后再按 P，A 和 B 被切换，结果是 亮 亮 灭。最后亮着的是 A 和 B。其余选项与每盏灯被切换的奇偶性不符。"
+      ],
+      "id": "fq-auto-7d760180cb144e8add36df34a0c3eaef",
+      "public_category": "logic",
+      "question": [
+        "Three lights A, B, and C start off. Press P to toggle A and B, Q to toggle B and C, and R to toggle A and C. Press P, Q, R, P. Which lights are on?",
+        "三盏灯 A、B、C 起初全灭。按 P 会切换 A 和 B，按 Q 会切换 B 和 C，按 R 会切换 A 和 C。依次按 P、Q、R、P。现在哪些灯亮着？",
+        [
+          "A and C|A 和 C",
+          "A and B|A 和 B",
+          "B and C|B 和 C",
+          "none|都没有"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "Add the route steps by direction. East is 4 plus 1 minus 2, so the finish is 3 blocks east. North is 3 minus 1, so it is 2 blocks north. The grid distance from S is 3 + 2 = 5 blocks, so only 5 fits.",
+        "把路线按方向合并即可。向东是 4 加 1 再减 2，所以终点在东 3 格；向北是 3 减 1，所以在北 2 格。按格距算，离 S 一共是 3 + 2 = 5 格，所以只有 5 对。"
+      ],
+      "id": "fq-auto-8142906fee791800e337b035c53cf6e2",
+      "public_category": "ai",
+      "question": [
+        "A route starts at S. It goes 4 east, 3 north, 2 west, 1 south, then 1 more east. How many grid blocks away is the finish from S?",
+        "一条路线从 S 出发，先向东 4 格，再向北 3 格，再向西 2 格，再向南 1 格，最后再向东 1 格。终点离 S 有多少格？",
+        [
+          "3 blocks|3 格",
+          "4 blocks|4 格",
+          "5 blocks|5 格",
+          "6 blocks|6 格"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "For fully submerged fish with the same mass, weight is the same in both cases. The buoyant force equals displaced fluid density times displaced volume times gravity. Both fish displace 200 mL, so the one in 1.05 g/mL saltwater gets a larger upward buoyant force than the one in 1.00 g/mL freshwater. Since weight is equal, its net upward force is larger too. The other choices reverse the density effect or claim no difference.",
+        "两条鱼质量相同，所以重力相同。浮力等于液体密度乘以排开体积再乘以重力加速度。两条鱼都排开 200 mL，因此在 1.05 g/mL 盐水中的鱼受到的浮力更大。由于重量相同，它的向上合力也更大。其他选项要么把密度关系弄反，要么说没有差别。"
+      ],
+      "id": "fq-auto-82f2c570cd2f8856c8c516b3275624ed",
+      "public_category": "trivia",
+      "question": [
+        "Two identical fish are fully submerged and have the same mass. Each displaces 200 mL. Fish A is in freshwater at 1.00 g/mL; Fish B is in saltwater at 1.05 g/mL. Assume no other forces change. Which fish has the larger net upward force?",
+        "两条相同的鱼完全浸没，且质量相同。每条都排开 200 mL。鱼 A 在密度 1.00 g/mL 的淡水中，鱼 B 在密度 1.05 g/mL 的盐水中。假设其他受力不变。哪条鱼的向上合力更大？",
+        [
+          "Neither fish; the net upward force is the same|两条鱼都一样；向上合力相同",
+          "Fish B in saltwater|盐水中的鱼 B",
+          "Fish A in freshwater|淡水中的鱼 A",
+          "They cannot be compared from the given facts|根据已知条件无法比较"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "logic",
+      "difficulty": "medium",
+      "explanation": [
+        "Let true time be T. Clock A is 5 minutes fast, so A = T + 5. Clock B is 7 minutes slow, so B = T - 7. The prompt says A showed 9:14 and B showed 9:02, and both must point to the same T. From A, T = 9:09. From B, T = 9:09 as well. That matches uniquely. The distractors shift only one clock or ignore the stated offsets.",
+        "设真实时间为 T。A 钟快 5 分钟，所以 A = T+5；B 钟慢 7 分钟，所以 B = T-7。题目给出 A 显示 9:14，B 显示 9:02，于是 T 分别都是 9:09，完全一致。其他选项都只照顾了一只钟或忽略了偏差。"
+      ],
+      "id": "fq-auto-89b76835c54eef30eca19a3a12e9a601",
+      "public_category": "logic",
+      "question": [
+        "Clock A is 5 minutes fast and clock B is 7 minutes slow. At the same instant, A shows 9:14 and B shows 9:02. What is the true time?",
+        "A 钟快 5 分钟，B 钟慢 7 分钟。在同一时刻，A 显示 9:14，B 显示 9:02。真实时间是多少？",
+        [
+          "9:09|9:09",
+          "9:07|9:07",
+          "9:11|9:11",
+          "9:12|9:12"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Use the fixed letter order 2,4,1,5,3. For CRANE, the letters are R,N,C,E,A in that order, so the result is RNCEA. Only the first option has that exact source token. The distractors fail because their reordered letters do not match the target string.",
+        "按固定顺序 2,4,1,5,3 取字母。CRANE 对应的是 R,N,C,E,A，所以结果是 RNCEA。只有第一个选项对应的原词会得到这个结果，其余选项重排后都不符合。"
+      ],
+      "id": "fq-auto-9a54ecd89d4cb950a410bb297597a381",
+      "public_category": "featured",
+      "question": [
+        "For any 5-letter token, write its letters in positions 2,4,1,5,3. Which option becomes \"RNCEA\"?",
+        "对任意 5 个字母的 token，按第 2、4、1、5、3 位字母重排。哪个选项会变成 \"RNCEA\"？",
+        [
+          "\"CRANE\"|\"CRANE\"",
+          "\"PLANE\"|\"PLANE\"",
+          "\"STONE\"|\"STONE\"",
+          "\"GRIND\"|\"GRIND\""
+        ],
+        0
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "Apply the rule exactly as written: replace each consonant with the next alphabet letter, but leave vowels unchanged, then reverse the whole token. For cage, c becomes d, a stays a, g becomes h, and e stays e, giving dahe. Reversing that makes ehad. The other options fail either the letter shift or the final reversal.",
+        "严格按规则做：把每个辅音换成字母表中的下一个字母，元音保持不变，然后把整个 token 倒过来。cage 里 c 变 d，a 不变，g 变 h，e 不变，得到 dahe。再倒序就是 ehad。其他选项不是少了字母替换，就是没有正确倒序。"
+      ],
+      "id": "fq-auto-a5f74a2dad0932fa08d87bab18a636a9",
+      "public_category": "featured",
+      "question": [
+        "Rule: replace each consonant with the next alphabet letter, keep vowels unchanged, then reverse the whole token. What does 'cage' become?",
+        "规则：把每个辅音换成字母表中的下一个字母，元音保持不变，然后把整个 token 倒过来。'cage' 变成什么？",
+        [
+          "edah|edah",
+          "ehad|ehad",
+          "dhea|dhea",
+          "hade|hade"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "Let the two-digit number be 10a + b. Reversing the digits makes it 10b + a, and the increase is 63, so 9(b - a) = 63 and b - a = 7. With digit sum 11, a + b = 11. The only digits that fit are 2 and 9, so the number is 29. The other options fail either the sum or the increase.",
+        "设这个两位数为 10a + b。交换数字后变成 10b + a，且增加 63，所以 9(b - a) = 63，得到 b - a = 7。又因为数字和是 11，所以 a + b = 11。唯一符合的是 2 和 9，因此原数是 29。其余选项不是和不对，就是反转后的增量不对。"
+      ],
+      "id": "fq-auto-b2179c3f2bef1ecddb2131059b44a005",
+      "public_category": "ai",
+      "question": [
+        "A two-digit number has digit sum 11. When its digits are reversed, the new number is 63 larger. What is the original number?",
+        "一个两位数的各位数字和是 11。把它的数字倒过来后，得到的新数比原数大 63。原数是多少？",
+        [
+          "29|29",
+          "38|38",
+          "47|47",
+          "56|56"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "Scan the row and count only neighboring equal symbols. The pairs are the first two dots, the second and third dots in the triple, the third and fourth dots in the triple, and the final two dots. That makes 4 pairs total, so the second option is correct.",
+        "只看相邻且相同的符号，并且重叠也算。第一对是前两个点；第三个到第五个里有两对重叠的相邻点；最后还有一对点。总共 4 对，所以第二个选项正确。"
+      ],
+      "id": "fq-auto-b25a45822ab6660a25564209a1af78c5",
+      "public_category": "ai",
+      "question": [
+        "Count every overlapping adjacent pair of the same symbol in this row: ●●○●●●○○. A pair is any two neighbors, and overlaps count. How many pairs are there?",
+        "数这一行里所有相邻且相同的重叠对子：●●○●●●○○。对子指任意两个相邻符号，重叠也算。共有多少对？",
+        [
+          "3 pairs|3 对",
+          "4 pairs|4 对",
+          "5 pairs|5 对",
+          "6 pairs|6 对"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "A floating object displaces its own weight of liquid, so the submerged fraction equals the object density divided by the liquid density. In fresh water, 3/4 is submerged because 1/4 is above, so the block density is 0.75 times freshwater. In the new liquid with density 1.2 times freshwater, the submerged fraction is 0.75/1.2 = 0.625, leaving 0.375 above the surface, which is 3/8. The other choices ignore the changed buoyant force.",
+        "漂浮物排开的液体重量等于它自身重量，所以浸没体积分数等于物体密度除以液体密度。在淡水中，露出 1/4 就表示有 3/4 浸没，因此方块密度是淡水密度的 0.75 倍。换到密度是淡水 1.2 倍的新液体里，浸没分数变成 0.75/1.2 = 0.625，露出部分就是 0.375，也就是 3/8。其他选项都忽略了浮力变化。"
+      ],
+      "id": "fq-auto-b4390ccb9316ba1d3506e66339a64717",
+      "public_category": "trivia",
+      "question": [
+        "A sealed uniform block floats in freshwater with 1/4 of its volume above the surface. It is then placed in another liquid that has density 1.2 times freshwater, and it still floats. Assume the block's mass stays the same. What fraction is above the surface now?",
+        "一个密封且均匀的方块在淡水中漂浮，露出水面的体积分数是 1/4。随后把它放入一种密度是淡水 1.2 倍的液体中，并且它仍然漂浮。假设方块质量不变。现在露出水面的体积分数是多少？",
+        [
+          "1/4|1/4",
+          "1/2|1/2",
+          "3/8|3/8",
+          "5/8|5/8"
+        ],
+        2
+      ]
+    },
     {
       "category": "math",
       "difficulty": "easy",
@@ -24,6 +549,300 @@
           "40 mL|40 mL"
         ],
         0
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Treat the token as uppercase English letters. Keep only the letters that appear exactly once in BALLOON, in their original order. B, A, and N appear once; L and O appear twice. That gives BAN. Reverse BAN to get NAB. The distractors keep repeated letters, or reverse the wrong subset.",
+        "把这个 token 当作大写英文单词来处理。只保留在 BALLOON 中只出现一次的字母，并按原顺序排列。B、A、N 只出现一次；L 和 O 都出现了两次，所以删掉。得到 BAN，再把 BAN 倒序就是 NAB。干扰项要么保留了重复字母，要么倒序的对象不对。"
+      ],
+      "id": "fq-auto-bdedc0c3bae00bce19f29e169c99b866",
+      "public_category": "featured",
+      "question": [
+        "Rule: in the quoted token \"BALLOON\", keep only the letters that appear exactly once, in their original order, then reverse that result. What token do you get?",
+        "规则：在带引号的 token \"BALLOON\" 中，只保留恰好出现 1 次的字母，按原顺序排列，再把结果倒序。得到什么 token？",
+        [
+          "NAB|NAB",
+          "BAN|BAN",
+          "NBA|NBA",
+          "LAB|LAB"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "Apply both visible rules once. The triangle ▲ becomes a square ■, the right arrow → becomes ↓, the circle ● becomes ▲, and the left arrow ← becomes ↑. So the row ▲ → ● ← turns into ■ ↓ ▲ ↑. The other choices break at least one symbol rule.",
+        "同时应用两个可见规则。三角形 ▲ 变成方块 ■，右箭头 → 变成 ↓，圆点 ● 变成 ▲，左箭头 ← 变成 ↑。所以 ▲ → ● ← 变成 ■ ↓ ▲ ↑。其他选项至少有一个符号变化不对。"
+      ],
+      "id": "fq-auto-befa05db3fd4df8d5efaf3b24db39fae",
+      "public_category": "visual",
+      "question": [
+        "Rule 1: every arrow rotates 90 degrees clockwise. Rule 2: ▲ becomes ■, ■ becomes ●, and ● becomes ▲. Start with ▲ → ● ←. What row appears after one step?",
+        "规则 1：每个箭头顺时针旋转 90 度。规则 2：▲ 变成 ■，■ 变成 ●，● 变成 ▲。从 ▲ → ● ← 开始，走一步后会出现哪一行？",
+        [
+          "■ ↓ ▲ ↑|■ ↓ ▲ ↑",
+          "▲ ↓ ■ ↑|▲ ↓ ■ ↑",
+          "■ → ▲ ←|■ → ▲ ←",
+          "● ↓ ■ ↑|● ↓ ■ ↑"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "The strip is built by reversing the order of the frames and then flipping each arrow 180 degrees. Reversing never changes which symbol sits in the middle of an odd-length strip, and the middle symbol is the dot. The arrow flips only affect arrow direction, not the center position. So the invariant center is ●.",
+        "规则是先把整条胶片顺序反过来，再把每个箭头旋转180度。倒序不会改变奇数长度胶片的中间位置，而中间那个符号本来就是●。箭头翻转只改变方向，不改变位置，所以不变的中心是●。"
+      ],
+      "id": "fq-auto-c0b97334caf2eb3781934b65308d840e",
+      "public_category": "visual",
+      "question": [
+        "A film strip shows ▲ ● ▶. Each step, reverse the strip and rotate every arrow 180°. Which symbol is always in the center?",
+        "一条胶片显示为▲ ● ▶。每一步都把整条顺序反过来，再把每个箭头旋转180度。哪个符号始终在中间？",
+        [
+          "▲|▲",
+          "▶|▶",
+          "●|●",
+          "■|■"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Use the exact token MARCH. Keep only the letters in positions 1, 3, and 5: M, R, and H. Now reverse that result to get HRM. The other options use the wrong positions or the wrong order, so only the first choice fits.",
+        "使用原词 MARCH。只保留第 1、3、5 位字母：M、R、H。再把结果倒过来，得到 HRM。其余选项要么保留了错误位置，要么顺序不对，所以只有第一个正确。"
+      ],
+      "id": "fq-auto-cf8ec2014be4d25768c6ab06f51a1f13",
+      "public_category": "featured",
+      "question": [
+        "For the quoted English token MARCH, keep only the letters in positions 1, 3, and 5, then reverse the result. Which token remains?",
+        "对英文引号词 MARCH，只保留第 1、3、5 个字母，然后把结果倒过来。哪个词元会剩下？",
+        [
+          "HRM|HRM",
+          "MRH|MRH",
+          "HMR|HMR",
+          "RHM|RHM"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "The visible dots are grouped as ●● ●●●● ●●. The rule is to count overlapping adjacent pairs ●● in the entire printed row, ignoring spaces. In ●● there is 1 pair, in ●●●● there are 3 overlapping pairs, and in the last ●● there is 1 pair, for a total of 5. The other choices miss the overlap rule.",
+        "可见的点排成 ●● ●●●● ●●。规则是把整行里所有相邻且重叠的 ●● 都数出来，空格不算。第一个 ●● 有 1 对，中间的 ●●●● 有 3 对重叠相邻对，最后的 ●● 有 1 对，总数是 5。其他选项都漏算了重叠。"
+      ],
+      "id": "fq-auto-d038d6881d399d163e71147e76b34ce2",
+      "public_category": "visual",
+      "question": [
+        "Count the overlapping adjacent pairs ●● in this printed row: ●● ●●●● ●●. How many pairs are there?",
+        "数一数这行印出的点中重叠相邻的 ●● 有多少对：●● ●●●● ●●。共有多少对？",
+        [
+          "4|4",
+          "6|6",
+          "7|7",
+          "5|5"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "logic",
+      "difficulty": "medium",
+      "explanation": [
+        "There are two fish, a koi and a tetra, and two tanks, cool and warm. The koi is not in the cool tank, so the koi must be in the warm tank. Then the tetra must be in the cool tank. That also satisfies the clue that the orange fish is in the cool tank, so the tetra is orange and the koi is not.",
+        "有两条鱼，锦鲤和灯鱼，以及两个缸，冷缸和热缸。锦鲤不在冷缸，所以锦鲤只能在热缸。于是灯鱼只能在冷缸。这样也满足“橙色鱼在冷缸”这一条，所以灯鱼是橙色的，锦鲤不是。"
+      ],
+      "id": "fq-auto-d1b8563af5c4e8ff16a6c76813436ca3",
+      "public_category": "logic",
+      "question": [
+        "There are two fish, a koi and a tetra, and two tanks, cool and warm. Exactly one fish is orange. The koi is not in the cool tank. The orange fish is in the cool tank. Which placement is forced?",
+        "有两条鱼，锦鲤和灯鱼，以及两个缸，冷缸和热缸。恰好有一条鱼是橙色。锦鲤不在冷缸。橙色的鱼在冷缸。哪种摆放是必然的？",
+        [
+          "koi in cool, tetra in warm|koi 在冷缸，tetra 在热缸",
+          "koi in cool, tetra in cool|koi 在冷缸，tetra 在冷缸",
+          "koi in warm, tetra in warm|koi 在热缸，tetra 在热缸",
+          "koi in warm, tetra in cool|koi 在热缸，tetra 在冷缸"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "To minimize the total cost, always join the shortest available strips first. Joining 1 and 2 costs 3, leaving 3, 4, and 7. Then join 3 and 4 for 7, leaving 7 and 7. The final join costs 14. Total cost is 3+7+14=24. Any other order makes an earlier join larger and increases the total.",
+        "要让总花费最少，就先拼最短的纸条。先拼 1 和 2，花 3，剩下 3、4、7。再拼 3 和 4，花 7，剩下 7 和 7。最后一次拼接花 14。总花费是 3+7+14=24。其他顺序都会让较早的拼接更长，从而更贵。"
+      ],
+      "id": "fq-auto-d408280edce114ae4faec748e433c687",
+      "public_category": "ai",
+      "question": [
+        "Four strips have lengths 1, 2, 4, and 7. Each join costs the length of the new strip. What is the least total cost to make one strip?",
+        "四根纸条的长度分别是 1、2、4 和 7。每次拼接的花费等于新纸条的长度。合成一根纸条的最低总花费是多少？",
+        [
+          "22|22",
+          "24|24",
+          "25|25",
+          "26|26"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "At constant pressure, volume is proportional to kelvin temperature. So after heating from 300 K to 450 K, the 4 L gas becomes 4 × 450 / 300 = 6 L. Then it is compressed to two thirds of that, giving 6 × 2/3 = 4 L. The other options ignore one of the two steps.",
+        "在压强不变时，体积与开尔文温度成正比。所以气体从 300 K 加热到 450 K 后，体积变为 4 × 450 / 300 = 6 L。再把它压缩到原来的三分之二，得到 6 × 2/3 = 4 L。其余选项都漏掉了其中一步。"
+      ],
+      "id": "fq-auto-db2a9f9eef6ebcaaa78266e10232fb76",
+      "public_category": "trivia",
+      "question": [
+        "Assume a sealed gas sample stays at constant pressure. It is 4 L at 300 K, heated to 450 K, then compressed to two thirds of that new volume. What is the final volume?",
+        "假设一份密封气体始终保持压强不变。它在 300 K 时体积是 4 L，先加热到 450 K，再把新体积压缩到三分之二。最终体积是多少？",
+        [
+          "3 L|3 L",
+          "5 L|5 L",
+          "6 L|6 L",
+          "4 L|4 L"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "No heat is lost, and both samples receive the same 300 J. Temperature rise follows ΔT = Q/(mc). For A, ΔT = 300/(200×0.5) = 3 C. For B, ΔT = 300/(100×0.8) = 3.75 C. B warms more because its heat capacity m c is smaller, so the same energy raises its temperature more.",
+        "不考虑热损失，两个样品吸收的热量都相同，都是 300 焦。升温满足 ΔT = Q/(mc)。A 的升温是 300/(200×0.5) = 3 摄氏度；B 的升温是 300/(100×0.8) = 3.75 摄氏度。B 的热容 mc 更小，所以同样的热量会让它升温更多。"
+      ],
+      "id": "fq-auto-dd46a4c3a75d9febbd0f2405a04b63a7",
+      "public_category": "trivia",
+      "question": [
+        "Assume no heat loss and the same 300 J goes into each sample. A has mass 200 g and specific heat 0.50 J per g C. B has mass 100 g and specific heat 0.80 J per g C. Which ends up warmer?",
+        "假设无热损失，且两个样品都吸收同样的 300 焦热量。A 的质量是 200 克，比热容是每克摄氏度 0.50 焦。B 的质量是 100 克，比热容是每克摄氏度 0.80 焦。哪个最后更热？",
+        [
+          "A|A",
+          "B|B",
+          "same|same",
+          "cannot tell|cannot tell"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "logic",
+      "difficulty": "easy",
+      "explanation": [
+        "Reverse the token first: NWE becomes EWN. Then swap each letter for its opposite compass letter, so E becomes W, W becomes E, and N becomes S. The result is WES. The other choices break the order or miss one swap.",
+        "先把 token 倒过来，NWE 变成 EWN。再把每个字母换成相反方向，E 变 W，W 变 E，N 变 S，所以结果是 WES。其他选项不是顺序错了，就是漏换了一个字母。"
+      ],
+      "id": "fq-auto-e33ee45f92156fbc229927c3ac6f28ca",
+      "public_category": "logic",
+      "question": [
+        "Rule: reverse the token, then replace each letter with the opposite compass letter, where N↔S and E↔W. If the input is NWE, what is the result?",
+        "规则：先把 token 倒过来，再把每个字母换成相反方向，N↔S，E↔W。若输入是 NWE，结果是什么？",
+        [
+          "WES|WES",
+          "SEW|SEW",
+          "EWS|EWS",
+          "WSE|WSE"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "Let the number be between 10 and 50. The digit product must be 12, so the only candidates are 26, 34, and 43. Now test the extra rule: 26 is 5 more than 21, so it leaves remainder 5 when divided by 7. The others do not. Therefore 26 is the unique answer.",
+        "数字在10到50之间。两位数数字乘积为12，只可能是26、34、43。再看附加条件：26比21大5，所以除以7余5；另外两项都不符合。因此唯一答案是26。"
+      ],
+      "id": "fq-auto-e37831a797470b35b3c35b327f7e3123",
+      "public_category": "ai",
+      "question": [
+        "Which number between 10 and 50 has digit product 12 and is 5 more than a multiple of 7?",
+        "10到50之间，哪个数的各位数字乘积是12，并且比某个7的倍数大5？",
+        [
+          "26|26",
+          "34|34",
+          "43|43",
+          "47|47"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "First swap the ends of the row ○ ▲ ■ to get ■ ▲ ○. Then advance each symbol one step in the cycle ○→▲→■→○, which gives ○ ■ ▲. Only the first option matches this result.",
+        "先把行 ○ ▲ ■ 的两端对调，得到 ■ ▲ ○。再按循环 ○→▲→■→○ 让每个符号前进一步，结果是 ○ ■ ▲。只有第一个选项与此一致。"
+      ],
+      "id": "fq-auto-e390e43aa5caf8037428537bb9b70758",
+      "public_category": "visual",
+      "question": [
+        "Row 1 is ○ ▲ ■. Rule: swap the first and last symbols, then advance every symbol one step in the cycle ○→▲→■→○. What is Row 2?",
+        "第1行是 ○ ▲ ■。规则：先交换第一个和最后一个符号，再让每个符号按循环 ○→▲→■→○ 前进一步。第2行是什么？",
+        [
+          "○ ■ ▲|○ ■ ▲",
+          "■ ○ ▲|■ ○ ▲",
+          "▲ ■ ○|▲ ■ ○",
+          "○ ▲ ■|○ ▲ ■"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "For a floating object, the fraction submerged equals the object's density divided by the liquid density. Here 3/8 is above water, so 5/8 is submerged. In freshwater, density is 1 g/mL, so the block's density must be 5/8 of that, or 0.625 g/mL. The other choices confuse above-water fraction with density or ignore the floating balance.",
+        "对漂浮物体来说，浸在水下的体积分数等于物体密度除以液体密度。题中有 3/8 在水面以上，所以有 5/8 浸在水下。淡水密度取 1 g/mL，因此木块密度就是 5/8，也就是 0.625 g/mL。其他选项不是把水上部分误当成密度，就是忽略了漂浮平衡。"
+      ],
+      "id": "fq-auto-e5acfbb24be8fe3879cdbb40ea84a72e",
+      "public_category": "trivia",
+      "question": [
+        "A block floats still in freshwater. Exactly 3/8 of its volume is above the water. Assume freshwater density is 1 g/mL and air buoyancy is negligible. What is the block's density?",
+        "一个木块静静漂浮在淡水中。它有 3/8 的体积露在水面上。假设淡水密度为 1 g/mL，空气浮力可忽略。木块的密度是多少？",
+        [
+          "3/8 g/mL|3/8 g/mL",
+          "5/8 g/mL|5/8 g/mL",
+          "1/2 g/mL|1/2 g/mL",
+          "3/5 g/mL|3/5 g/mL"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "A floating rigid block supports a fraction equal to its density divided by the liquid density. Here the block density is 0.8 g/mL, so in freshwater it is 0.8 submerged and 0.2 above the surface. In the denser liquid, 0.8 / 1.25 = 0.64 submerged, so 0.36 is above. The other choices confuse mass with volume or keep the freshwater fraction unchanged.",
+        "刚体方块漂浮时，浸没体积分数等于物体密度除以液体密度。方块密度是 0.8 g/mL，所以在淡水中浸没 0.8，露出 0.2。换到密度更大的液体后，0.8 / 1.25 = 0.64 浸没，因此露出 0.36。其余选项要么把质量和体积混淆，要么错误地沿用淡水中的比例。"
+      ],
+      "id": "fq-auto-ea7b3956097a29648d687242819589fc",
+      "public_category": "trivia",
+      "question": [
+        "A sealed rigid block has density 0.80 g/mL. It floats in freshwater of density 1.00 g/mL, then in another liquid of density 1.25 g/mL. No water is absorbed and the block does not rotate. What fraction is above the surface in the second liquid?",
+        "一个密封刚体方块的密度是 0.80 g/mL。它先在密度 1.00 g/mL 的淡水中漂浮，随后放入另一种密度 1.25 g/mL 的液体中。方块不吸水，也不翻转。它在第二种液体中露出水面的体积分数是多少？",
+        [
+          "0.20 above the surface|露出水面 0.20",
+          "0.36 above the surface|露出水面 0.36",
+          "0.64 above the surface|露出水面 0.64",
+          "0.80 above the surface|露出水面 0.80"
+        ],
+        1
       ]
     }
   ],

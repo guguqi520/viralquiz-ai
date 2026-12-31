@@ -1,85 +1,85 @@
 {
-  "date": "2026-12-31",
+  "date": "2027-01-01",
   "general": [
     [
-      "Assume both fish contain the same amount of gas and stay at the same temperature. In still water, pressure is 1 atm at the surface and increases by 1 atm every 10 m. Fish A is at 10 m, fish B at 30 m. Which fish has the larger gas bladder?",
-      "假设两条鱼含有相同量的气体，而且温度相同。静水中，水面压强是 1 atm，并且每下潜 10 m 压强增加 1 atm。鱼 A 在 10 m，鱼 B 在 30 m。哪条鱼的气囊更大？",
+      "Start with 47−12. Move exactly one digit card to the other number, keep the minus sign fixed, and keep each number's digit order. Which digit must move to make the result 469?",
+      "从47−12开始。只移动一张数字卡到另一个数里，减号固定不变，并保持每个数的数字顺序。要得到469，必须移动哪一张数字卡？",
       [
-        "The fish at 30 m has the larger bladder.|30 m 处的鱼气囊更大。",
-        "The fish at 10 m has the larger bladder.|10 m 处的鱼气囊更大。",
-        "Both bladders must be equal in size.|两个气囊大小必须相等。",
-        "Neither fish can be compared from depth alone.|只靠深度无法比较两条鱼。"
+        "4|4",
+        "1|1",
+        "7|7",
+        "2|2"
       ],
       1
     ],
     [
-      "A store sells only 3-sticker packs and 5-sticker packs. You buy 17 packs with 61 stickers total. How many 5-sticker packs did you buy?",
-      "一家店只卖每包 3 张和每包 5 张的贴纸包。你买了 17 包，共 61 张贴纸。你买了多少包 5 张装？",
+      "Three stickers are placed in positions 1, 2, and 3. Red is not first, blue is not last, and green is somewhere to the right of red. Which position is blue in?",
+      "三个贴纸放在第 1、2、3 位。红色不在第一位，蓝色不在最后一位，绿色在红色的右边。蓝色在第几位？",
       [
-        "4|4",
-        "6|6",
-        "5|5",
-        "7|7"
-      ],
-      2
-    ],
-    [
-      "Rule: reverse the token, then shift each letter forward by 1. Which option becomes 'DBNF'?",
-      "规则：先把词倒写，再把每个字母后移 1 位。哪个选项会变成 'DBNF'？",
-      [
-        "EMAC|EMAC",
-        "MACE|MACE",
-        "CAME|CAME",
-        "BONE|BONE"
+        "1|1",
+        "2|2",
+        "3|3",
+        "none|none"
       ],
       0
     ],
     [
-      "Rule: replace ● with ▲, ▲ with ■, and ■ with ●, then reverse the whole row. Starting from ● ▲ ■, what is the row after 2 steps?",
-      "规则：把 ● 变成 ▲，把 ▲ 变成 ■，把 ■ 变成 ●，然后把整行倒序。从 ● ▲ ■ 开始，2 步后是哪一行？",
+      "Assume volumes add exactly and the dye stays uniformly mixed. Cup A has 60 mL of 30% dye solution. Cup B has 40 mL water. Move 10 mL from A to B, mix B fully, then move 10 mL back to A. What is A's final dye concentration?",
+      "假设体积可精确相加，染料始终均匀混合。A 杯有 60 mL、浓度 30% 的染料溶液。B 杯有 40 mL 水。先从 A 倒出 10 mL 到 B，充分混匀 B，再从 B 倒回 10 mL 到 A。A 杯最终的染料浓度是多少？",
       [
-        "● ■ ▲|● ■ ▲",
-        "▲ ● ■|▲ ● ■",
-        "■ ● ▲|■ ● ▲",
-        "■ ▲ ●|■ ▲ ●"
+        "24%|24%",
+        "25%|25%",
+        "26%|26%",
+        "27%|27%"
       ],
       2
     ],
     [
-      "A strip shows three printed dot groups: •• ••• ••••. Count only overlapping adjacent pairs inside each group; do not count across spaces. How many pairs are there?",
-      "一条纸带上有三组打印的点：•• ••• ••••。只数每组内部重叠的相邻点对，不跨空格计算。共有多少对？",
+      "Rule: in the quoted token LAMP, move each letter two steps forward in the alphabet, then reverse the result. What token do you get?",
+      "规则：对引号中的 token LAMP，先把每个字母在字母表中向后移两位，再把结果倒过来。你得到哪个 token？",
       [
-        "5|5",
-        "6|6",
-        "7|7",
-        "8|8"
+        "CORN|CORN",
+        "NROC|NROC",
+        "ROCN|ROCN",
+        "RNOC|RNOC"
+      ],
+      2
+    ],
+    [
+      "Rule: swap the first and last symbols, and keep the middle two fixed. Start: ● △ ■ ◆. What is the result?",
+      "规则：交换第一个和最后一个符号，中间两个保持不变。起始为 ● △ ■ ◆。结果是什么？",
+      [
+        "◆ ■ △ ●|◆ ■ △ ●",
+        "◆ △ ■ ●|◆ △ ■ ●",
+        "● △ ■ ◆|● △ ■ ◆",
+        "◆ △ ● ■|◆ △ ● ■"
       ],
       1
     ]
   ],
   "general_explanations": [
     [
-      "At the same temperature and with the same gas amount, gas volume is proportional to 1 divided by pressure. At 10 m depth the pressure is 2 atm, so the bladder volume is 1/2 of its surface value. At 30 m depth the pressure is 4 atm, so the bladder volume is 1/4 of its surface value. Therefore the fish at 10 m has the larger bladder. The other options swap the pressure effect or claim equal volumes without matching the stated depths.",
-      "在相同温度和相同气体量下，气体体积与压强成反比。10 m 深处压强是 2 atm，所以气囊体积是海面时的一半；30 m 深处压强是 4 atm，所以体积是海面时的四分之一。因此 10 m 处的鱼气囊更大。其余选项要么把压强影响说反了，要么把不同深度说成相同体积。"
+      "Keep the minus sign fixed and move exactly one digit card while preserving digit order in each number. If the digit 1 moves from 47 to the front of 12, the expression becomes 4? No, that would not preserve the digits. The only move that works is taking the 1 from 12 and placing it after 47, giving 471 - 2 = 469. Since the options ask which digit must move, the moving digit is 1. The other digits produce very different values.",
+      "保持减号不变，只移动一张数字卡，并且每个数内部的数字顺序都不变。若把12里的1移到47那边并按顺序接上，就得到471 - 2 = 469。题目问必须移动哪一张卡，所以答案是1。其他数字移动后的结果都完全不同。"
     ],
     [
-      "Let the numbers of packs be x for 5 stickers and y for 3 stickers. Then x+y=17 and 5x+3y=61. Subtract 3(x+y)=51 from the second equation to get 2x=10, so x=5. The distractors fail because they do not satisfy both the pack count and the sticker total.",
-      "设5张一包的包数为 x，3张一包的包数为 y。则 x+y=17，5x+3y=61。用第二式减去 3(x+y)=51，可得 2x=10，所以 x=5。其余选项都不能同时满足包数和总张数。"
+      "Try the positions from left to right. Red is not first, blue is not last, and green must be to the right of red. If blue were 2 or 3, there would be no place left for green to be right of red without breaking one of the rules. The only arrangement that works is blue in position 1, red in 2, and green in 3. So the blue sticker is first.",
+      "从左到右试位置。红色不能在第1位，蓝色不能在最后一位，绿色必须在红色右边。若蓝色在第2位或第3位，就无法同时满足绿色在红色右边这条。唯一可行的是蓝1、红2、绿3。所以蓝色贴纸在第1位。"
     ],
     [
-      "Reverse the token, then shift every letter forward by 1. EMAC becomes CAME, and then CAME becomes DBNF. None of the other options lands on DBNF after the same two-step rule.",
-      "先把词倒写，再把每个字母后移 1 位。EMAC 先变成 CAME，再变成 DBNF。其他选项按同样两步规则都不会得到 DBNF。"
+      "Assume the liquids mix perfectly and volumes add exactly. Cup A starts with 60 mL at 30%, so it has 18 mL dye. After 10 mL moves to B, A has 15 mL dye in 50 mL. Cup B now has 3 mL dye in 50 mL, so its concentration is 6%. When 10 mL returns from B, it brings back 0.6 mL dye. A ends with 15.6 mL dye in 60 mL total, which is 26%.",
+      "假设体积可精确相加，且每次都完全混匀。A 杯起初 60 mL、浓度 30%，所以有 18 mL 染料。倒出 10 mL 后，A 剩 15 mL 染料在 50 mL 中。此时 B 有 3 mL 染料在 50 mL 中，浓度是 6%。再从 B 倒回 10 mL，会带回 0.6 mL 染料。最后 A 共有 15.6 mL 染料，体积 60 mL，所以浓度是 26%。"
     ],
     [
-      "Apply the rule twice to the row ● ▲ ■. One step changes symbols by the cycle ● to ▲, ▲ to ■, ■ to ●, then reverses the row. After step 1, ● ▲ ■ becomes ● ■ ▲. After step 2, that becomes ■ ● ▲. Comparing the options, only the third choice matches both the symbol changes and the reversal.",
-      "把规则连续用两次作用到 ● ▲ ■。一步里先按循环 ● 变 ▲、▲ 变 ■、■ 变 ●，再把整行倒过来。第 1 步后变成 ● ■ ▲；第 2 步后变成 ■ ● ▲。对照选项，只有第三项同时符合符号替换和倒序。"
+      "Apply the stated token rule to the quoted word LAMP. Move each letter two steps forward in the alphabet: L to N, A to C, M to O, and P to R. Then reverse the result to get ROCN. Because the rule is explicit, only that exact token fits; the distractors change either the shift or the order.",
+      "按题目给出的 token 规则处理引号中的 LAMP。每个字母都在字母表中向后移两位：L 变 N，A 变 C，M 变 O，P 变 R。再把结果倒过来，得到 ROCN。规则已经写明，所以只有这个 token 符合；其他选项要么位移错了，要么顺序错了。"
     ],
     [
-      "Inside each group, every pair of neighboring dots counts once, and overlaps are allowed. The three groups have 2, 3, and 4 dots, so they contribute 1, 2, and 3 pairs. That makes 6 in total. The other choices miss one or more overlapping pairs.",
-      "在每一组里，只要两个点彼此相邻就算 1 对，而且允许重叠。三组分别有 2、3、4 个点，所以贡献 1、2、3 对，总共 6 对。其余选项都少算了至少一个重叠相邻对。"
+      "The rule swaps the first and last symbols and leaves the middle two in place. Starting from ● △ ■ ◆, the result is ◆ △ ■ ●. Option 2 is the only one with exactly that order; the others move a middle symbol or fail to swap both ends.",
+      "规则是把第一个和最后一个符号互换，中间两个不动。由 ● △ ■ ◆ 得到 ◆ △ ■ ●。只有选项 2 的顺序完全一致；其余选项要么动了中间符号，要么没有同时交换两端。"
     ]
   ],
-  "publication_id": "a56cc4ace8b00327c3f55773",
+  "publication_id": "40f0c34c363d8e87586bcb0d",
   "review_policy": "ai_independent_review_v1",
   "schema_version": 2
 }

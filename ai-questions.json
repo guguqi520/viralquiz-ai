@@ -773,7 +773,46 @@
     "trivia",
     "featured",
     "visual",
-    "ai"
+    "ai",
+    "ai",
+    "logic",
+    "trivia",
+    "trivia",
+    "featured",
+    "visual",
+    "visual",
+    "visual",
+    "featured",
+    "logic",
+    "ai",
+    "logic",
+    "featured",
+    "featured",
+    "visual",
+    "ai",
+    "logic",
+    "ai",
+    "trivia",
+    "logic",
+    "featured",
+    "featured",
+    "ai",
+    "ai",
+    "trivia",
+    "featured",
+    "visual",
+    "visual",
+    "featured",
+    "visual",
+    "logic",
+    "ai",
+    "trivia",
+    "trivia",
+    "logic",
+    "ai",
+    "visual",
+    "trivia",
+    "trivia"
   ],
   "questions": [
     [
@@ -9289,6 +9328,435 @@
         "40 mL|40 mL"
       ],
       0
+    ],
+    [
+      "Start with 47−12. Move exactly one digit card to the other number, keep the minus sign fixed, and keep each number's digit order. Which digit must move to make the result 469?",
+      "从47−12开始。只移动一张数字卡到另一个数里，减号固定不变，并保持每个数的数字顺序。要得到469，必须移动哪一张数字卡？",
+      [
+        "4|4",
+        "1|1",
+        "7|7",
+        "2|2"
+      ],
+      1
+    ],
+    [
+      "Three stickers are placed in positions 1, 2, and 3. Red is not first, blue is not last, and green is somewhere to the right of red. Which position is blue in?",
+      "三个贴纸放在第 1、2、3 位。红色不在第一位，蓝色不在最后一位，绿色在红色的右边。蓝色在第几位？",
+      [
+        "1|1",
+        "2|2",
+        "3|3",
+        "none|none"
+      ],
+      0
+    ],
+    [
+      "Assume volumes add exactly and the dye stays uniformly mixed. Cup A has 60 mL of 30% dye solution. Cup B has 40 mL water. Move 10 mL from A to B, mix B fully, then move 10 mL back to A. What is A's final dye concentration?",
+      "假设体积可精确相加，染料始终均匀混合。A 杯有 60 mL、浓度 30% 的染料溶液。B 杯有 40 mL 水。先从 A 倒出 10 mL 到 B，充分混匀 B，再从 B 倒回 10 mL 到 A。A 杯最终的染料浓度是多少？",
+      [
+        "24%|24%",
+        "25%|25%",
+        "26%|26%",
+        "27%|27%"
+      ],
+      2
+    ],
+    [
+      "A sealed uniform block floats in freshwater with 1/4 of its volume above the surface. The block’s mass stays the same, and it is moved to a different liquid whose density is 1.2 times freshwater. It still floats. What fraction is above the surface now?",
+      "一个密封且均匀的方块在淡水中有 1/4 的体积露出水面。方块质量不变，随后被放入一种密度是淡水 1.2 倍的另一液体中，并且仍能漂浮。此时露出液面的体积分数是多少？",
+      [
+        "1/4|1/4",
+        "1/6|1/6",
+        "1/2|1/2",
+        "3/8|3/8"
+      ],
+      3
+    ],
+    [
+      "Rule: in the quoted token LAMP, move each letter two steps forward in the alphabet, then reverse the result. What token do you get?",
+      "规则：对引号中的 token LAMP，先把每个字母在字母表中向后移两位，再把结果倒过来。你得到哪个 token？",
+      [
+        "CORN|CORN",
+        "NROC|NROC",
+        "ROCN|ROCN",
+        "RNOC|RNOC"
+      ],
+      2
+    ],
+    [
+      "Rule: swap the first and last symbols, and keep the middle two fixed. Start: ● △ ■ ◆. What is the result?",
+      "规则：交换第一个和最后一个符号，中间两个保持不变。起始为 ● △ ■ ◆。结果是什么？",
+      [
+        "◆ ■ △ ●|◆ ■ △ ●",
+        "◆ △ ■ ●|◆ △ ■ ●",
+        "● △ ■ ◆|● △ ■ ◆",
+        "◆ △ ● ■|◆ △ ● ■"
+      ],
+      1
+    ],
+    [
+      "Apply this rule once to the row ▶ ▲ ▼ ◀: first mirror each arrow left-to-right, then reverse the whole row. What remains?",
+      "把这个规则作用一次到这一行 ▶ ▲ ▼ ◀：先把每个箭头左右镜像，再把整行倒过来。最后剩下什么？",
+      [
+        "▶ ▲ ▼ ◀|▶ ▲ ▼ ◀",
+        "◀ ▼ ▲ ▶|◀ ▼ ▲ ▶",
+        "▶ ▼ ▲ ◀|▶ ▼ ▲ ◀",
+        "◀ ▲ ▼ ▶|◀ ▲ ▼ ▶"
+      ],
+      2
+    ],
+    [
+      "Rule: across each row, rotate the triangle 90 degrees clockwise. Down each column, filled shapes become outline shapes. Grid: top-left ▲, top-right ▶, bottom-left △, bottom-right ? What symbol goes in the question mark?",
+      "规则：每一行里，三角形顺时针转 90 度。每一列里，实心形状变为空心形状。方阵如下：左上 ▲，右上 ▶，左下 △，右下 ?。问号处应填什么符号？",
+      [
+        "△|△",
+        "▶|▶",
+        "▽|▽",
+        "▷|▷"
+      ],
+      3
+    ],
+    [
+      "Rule: delete the first and last letters, then reverse the rest. Which quoted token becomes nal?",
+      "规则：删去首字母和尾字母，再把剩下的字母倒序。哪个引号中的词会变成 nal？",
+      [
+        "plane|plane",
+        "crane|crane",
+        "smile|smile",
+        "stare|stare"
+      ],
+      0
+    ],
+    [
+      "Three lockers A, B, and C contain 1, 2, and 3 once each. A is not 1. B is greater than A. C is not 3. Which locker has 1?",
+      "三个柜子 A、B、C 里各放着 1、2、3 各一次。A 不是 1。B 比 A 大。C 不是 3。哪个柜子里是 1？",
+      [
+        "A|A",
+        "B|B",
+        "C|C",
+        "Impossible|不可能"
+      ],
+      2
+    ],
+    [
+      "Choose two different numbers from [1, 2, 3, 4, 6, 8, 12]. How many unordered pairs have product 24?",
+      "从 [1, 2, 3, 4, 6, 8, 12] 中选两个不同的数。有多少组无序对的乘积是 24？",
+      [
+        "2|2",
+        "3|3",
+        "4|4",
+        "5|5"
+      ],
+      1
+    ],
+    [
+      "Four checkpoints form a loop A, B, C, D in clockwise order. A correct printed route should move forward one checkpoint each step and return to A after four steps. The route shown is A→B, B→C, C→B, B→A. Which arrow is reversed?",
+      "四个检查点按顺时针顺序组成 A、B、C、D 的环。正确的打印路线应每一步前进一个检查点，并在四步后回到 A。现在印成 A→B，B→C，C→B，B→A。哪一个箭头是反的？",
+      [
+        "The third arrow is reversed|第三个箭头是反的",
+        "The first arrow is reversed|第一个箭头是反的",
+        "The second arrow is reversed|第二个箭头是反的",
+        "The fourth arrow is reversed|第四个箭头是反的"
+      ],
+      0
+    ],
+    [
+      "Rule: replace each letter by the next letter in the alphabet, with Z→A. Which token becomes DBU?",
+      "规则：把每个字母替换成字母表中的下一个字母，Z→A。哪个 token 会变成 DBU？",
+      [
+        "CAT|CAT",
+        "BCS|BCS",
+        "CBU|CBU",
+        "DCT|DCT"
+      ],
+      0
+    ],
+    [
+      "Rule: shift each letter forward by 2 in the alphabet, then read positions 3, 1, 4, 2. Apply it to CODE. Which option appears?",
+      "规则：把每个字母在字母表中向后移 2 位，再按第 3、1、4、2 位读取。把这条规则用在 CODE 上。出现的是哪个选项？",
+      [
+        "EFGQ|EFGQ",
+        "FEQG|FEQG",
+        "FEGQ|FEGQ",
+        "QFGE|QFGE"
+      ],
+      2
+    ],
+    [
+      "Rule: each bottom symbol is the outline version of the symbol directly above it. Top row: ▲ ▶ ▼. Bottom row: △ ? ▽. What belongs in the question mark?",
+      "规则：每个下排图形都是正上方图形的空心版本。上排：▲ ▶ ▼。下排：△ ? ▽。问号里应是什么？",
+      [
+        "△|△",
+        "▷|▷",
+        "▽|▽",
+        "◁|◁"
+      ],
+      1
+    ],
+    [
+      "Using the cards 9, 6, 4, and 1 exactly once, form A - B = 27, where A and B are two-digit numbers. What is A?",
+      "将数字卡 9、6、4、1 各用一次，组成 A - B = 27，其中 A 和 B 都是两位数。A 是多少？",
+      [
+        "91|91",
+        "96|96",
+        "64|64",
+        "41|41"
+      ],
+      0
+    ],
+    [
+      "Three lights A, B, and C start off. Press P to toggle A and B, Q to toggle B and C, and R to toggle A and C. Press P, Q, R, P. Which lights are on?",
+      "三盏灯 A、B、C 起初全灭。按 P 会切换 A 和 B，按 Q 会切换 B 和 C，按 R 会切换 A 和 C。依次按 P、Q、R、P。现在哪些灯亮着？",
+      [
+        "A and C|A 和 C",
+        "A and B|A 和 B",
+        "B and C|B 和 C",
+        "none|都没有"
+      ],
+      1
+    ],
+    [
+      "A route starts at S. It goes 4 east, 3 north, 2 west, 1 south, then 1 more east. How many grid blocks away is the finish from S?",
+      "一条路线从 S 出发，先向东 4 格，再向北 3 格，再向西 2 格，再向南 1 格，最后再向东 1 格。终点离 S 有多少格？",
+      [
+        "3 blocks|3 格",
+        "4 blocks|4 格",
+        "5 blocks|5 格",
+        "6 blocks|6 格"
+      ],
+      2
+    ],
+    [
+      "Two identical fish are fully submerged and have the same mass. Each displaces 200 mL. Fish A is in freshwater at 1.00 g/mL; Fish B is in saltwater at 1.05 g/mL. Assume no other forces change. Which fish has the larger net upward force?",
+      "两条相同的鱼完全浸没，且质量相同。每条都排开 200 mL。鱼 A 在密度 1.00 g/mL 的淡水中，鱼 B 在密度 1.05 g/mL 的盐水中。假设其他受力不变。哪条鱼的向上合力更大？",
+      [
+        "Neither fish; the net upward force is the same|两条鱼都一样；向上合力相同",
+        "Fish B in saltwater|盐水中的鱼 B",
+        "Fish A in freshwater|淡水中的鱼 A",
+        "They cannot be compared from the given facts|根据已知条件无法比较"
+      ],
+      1
+    ],
+    [
+      "Clock A is 5 minutes fast and clock B is 7 minutes slow. At the same instant, A shows 9:14 and B shows 9:02. What is the true time?",
+      "A 钟快 5 分钟，B 钟慢 7 分钟。在同一时刻，A 显示 9:14，B 显示 9:02。真实时间是多少？",
+      [
+        "9:09|9:09",
+        "9:07|9:07",
+        "9:11|9:11",
+        "9:12|9:12"
+      ],
+      0
+    ],
+    [
+      "For any 5-letter token, write its letters in positions 2,4,1,5,3. Which option becomes \"RNCEA\"?",
+      "对任意 5 个字母的 token，按第 2、4、1、5、3 位字母重排。哪个选项会变成 \"RNCEA\"？",
+      [
+        "\"CRANE\"|\"CRANE\"",
+        "\"PLANE\"|\"PLANE\"",
+        "\"STONE\"|\"STONE\"",
+        "\"GRIND\"|\"GRIND\""
+      ],
+      0
+    ],
+    [
+      "Rule: replace each consonant with the next alphabet letter, keep vowels unchanged, then reverse the whole token. What does 'cage' become?",
+      "规则：把每个辅音换成字母表中的下一个字母，元音保持不变，然后把整个 token 倒过来。'cage' 变成什么？",
+      [
+        "edah|edah",
+        "ehad|ehad",
+        "dhea|dhea",
+        "hade|hade"
+      ],
+      1
+    ],
+    [
+      "A two-digit number has digit sum 11. When its digits are reversed, the new number is 63 larger. What is the original number?",
+      "一个两位数的各位数字和是 11。把它的数字倒过来后，得到的新数比原数大 63。原数是多少？",
+      [
+        "29|29",
+        "38|38",
+        "47|47",
+        "56|56"
+      ],
+      0
+    ],
+    [
+      "Count every overlapping adjacent pair of the same symbol in this row: ●●○●●●○○. A pair is any two neighbors, and overlaps count. How many pairs are there?",
+      "数这一行里所有相邻且相同的重叠对子：●●○●●●○○。对子指任意两个相邻符号，重叠也算。共有多少对？",
+      [
+        "3 pairs|3 对",
+        "4 pairs|4 对",
+        "5 pairs|5 对",
+        "6 pairs|6 对"
+      ],
+      1
+    ],
+    [
+      "A sealed uniform block floats in freshwater with 1/4 of its volume above the surface. It is then placed in another liquid that has density 1.2 times freshwater, and it still floats. Assume the block's mass stays the same. What fraction is above the surface now?",
+      "一个密封且均匀的方块在淡水中漂浮，露出水面的体积分数是 1/4。随后把它放入一种密度是淡水 1.2 倍的液体中，并且它仍然漂浮。假设方块质量不变。现在露出水面的体积分数是多少？",
+      [
+        "1/4|1/4",
+        "1/2|1/2",
+        "3/8|3/8",
+        "5/8|5/8"
+      ],
+      2
+    ],
+    [
+      "Rule: in the quoted token \"BALLOON\", keep only the letters that appear exactly once, in their original order, then reverse that result. What token do you get?",
+      "规则：在带引号的 token \"BALLOON\" 中，只保留恰好出现 1 次的字母，按原顺序排列，再把结果倒序。得到什么 token？",
+      [
+        "NAB|NAB",
+        "BAN|BAN",
+        "NBA|NBA",
+        "LAB|LAB"
+      ],
+      0
+    ],
+    [
+      "Rule 1: every arrow rotates 90 degrees clockwise. Rule 2: ▲ becomes ■, ■ becomes ●, and ● becomes ▲. Start with ▲ → ● ←. What row appears after one step?",
+      "规则 1：每个箭头顺时针旋转 90 度。规则 2：▲ 变成 ■，■ 变成 ●，● 变成 ▲。从 ▲ → ● ← 开始，走一步后会出现哪一行？",
+      [
+        "■ ↓ ▲ ↑|■ ↓ ▲ ↑",
+        "▲ ↓ ■ ↑|▲ ↓ ■ ↑",
+        "■ → ▲ ←|■ → ▲ ←",
+        "● ↓ ■ ↑|● ↓ ■ ↑"
+      ],
+      0
+    ],
+    [
+      "A film strip shows ▲ ● ▶. Each step, reverse the strip and rotate every arrow 180°. Which symbol is always in the center?",
+      "一条胶片显示为▲ ● ▶。每一步都把整条顺序反过来，再把每个箭头旋转180度。哪个符号始终在中间？",
+      [
+        "▲|▲",
+        "▶|▶",
+        "●|●",
+        "■|■"
+      ],
+      2
+    ],
+    [
+      "For the quoted English token MARCH, keep only the letters in positions 1, 3, and 5, then reverse the result. Which token remains?",
+      "对英文引号词 MARCH，只保留第 1、3、5 个字母，然后把结果倒过来。哪个词元会剩下？",
+      [
+        "HRM|HRM",
+        "MRH|MRH",
+        "HMR|HMR",
+        "RHM|RHM"
+      ],
+      0
+    ],
+    [
+      "Count the overlapping adjacent pairs ●● in this printed row: ●● ●●●● ●●. How many pairs are there?",
+      "数一数这行印出的点中重叠相邻的 ●● 有多少对：●● ●●●● ●●。共有多少对？",
+      [
+        "4|4",
+        "6|6",
+        "7|7",
+        "5|5"
+      ],
+      3
+    ],
+    [
+      "There are two fish, a koi and a tetra, and two tanks, cool and warm. Exactly one fish is orange. The koi is not in the cool tank. The orange fish is in the cool tank. Which placement is forced?",
+      "有两条鱼，锦鲤和灯鱼，以及两个缸，冷缸和热缸。恰好有一条鱼是橙色。锦鲤不在冷缸。橙色的鱼在冷缸。哪种摆放是必然的？",
+      [
+        "koi in cool, tetra in warm|koi 在冷缸，tetra 在热缸",
+        "koi in cool, tetra in cool|koi 在冷缸，tetra 在冷缸",
+        "koi in warm, tetra in warm|koi 在热缸，tetra 在热缸",
+        "koi in warm, tetra in cool|koi 在热缸，tetra 在冷缸"
+      ],
+      3
+    ],
+    [
+      "Four strips have lengths 1, 2, 4, and 7. Each join costs the length of the new strip. What is the least total cost to make one strip?",
+      "四根纸条的长度分别是 1、2、4 和 7。每次拼接的花费等于新纸条的长度。合成一根纸条的最低总花费是多少？",
+      [
+        "22|22",
+        "24|24",
+        "25|25",
+        "26|26"
+      ],
+      1
+    ],
+    [
+      "Assume a sealed gas sample stays at constant pressure. It is 4 L at 300 K, heated to 450 K, then compressed to two thirds of that new volume. What is the final volume?",
+      "假设一份密封气体始终保持压强不变。它在 300 K 时体积是 4 L，先加热到 450 K，再把新体积压缩到三分之二。最终体积是多少？",
+      [
+        "3 L|3 L",
+        "5 L|5 L",
+        "6 L|6 L",
+        "4 L|4 L"
+      ],
+      3
+    ],
+    [
+      "Assume no heat loss and the same 300 J goes into each sample. A has mass 200 g and specific heat 0.50 J per g C. B has mass 100 g and specific heat 0.80 J per g C. Which ends up warmer?",
+      "假设无热损失，且两个样品都吸收同样的 300 焦热量。A 的质量是 200 克，比热容是每克摄氏度 0.50 焦。B 的质量是 100 克，比热容是每克摄氏度 0.80 焦。哪个最后更热？",
+      [
+        "A|A",
+        "B|B",
+        "same|same",
+        "cannot tell|cannot tell"
+      ],
+      1
+    ],
+    [
+      "Rule: reverse the token, then replace each letter with the opposite compass letter, where N↔S and E↔W. If the input is NWE, what is the result?",
+      "规则：先把 token 倒过来，再把每个字母换成相反方向，N↔S，E↔W。若输入是 NWE，结果是什么？",
+      [
+        "WES|WES",
+        "SEW|SEW",
+        "EWS|EWS",
+        "WSE|WSE"
+      ],
+      0
+    ],
+    [
+      "Which number between 10 and 50 has digit product 12 and is 5 more than a multiple of 7?",
+      "10到50之间，哪个数的各位数字乘积是12，并且比某个7的倍数大5？",
+      [
+        "26|26",
+        "34|34",
+        "43|43",
+        "47|47"
+      ],
+      0
+    ],
+    [
+      "Row 1 is ○ ▲ ■. Rule: swap the first and last symbols, then advance every symbol one step in the cycle ○→▲→■→○. What is Row 2?",
+      "第1行是 ○ ▲ ■。规则：先交换第一个和最后一个符号，再让每个符号按循环 ○→▲→■→○ 前进一步。第2行是什么？",
+      [
+        "○ ■ ▲|○ ■ ▲",
+        "■ ○ ▲|■ ○ ▲",
+        "▲ ■ ○|▲ ■ ○",
+        "○ ▲ ■|○ ▲ ■"
+      ],
+      0
+    ],
+    [
+      "A block floats still in freshwater. Exactly 3/8 of its volume is above the water. Assume freshwater density is 1 g/mL and air buoyancy is negligible. What is the block's density?",
+      "一个木块静静漂浮在淡水中。它有 3/8 的体积露在水面上。假设淡水密度为 1 g/mL，空气浮力可忽略。木块的密度是多少？",
+      [
+        "3/8 g/mL|3/8 g/mL",
+        "5/8 g/mL|5/8 g/mL",
+        "1/2 g/mL|1/2 g/mL",
+        "3/5 g/mL|3/5 g/mL"
+      ],
+      1
+    ],
+    [
+      "A sealed rigid block has density 0.80 g/mL. It floats in freshwater of density 1.00 g/mL, then in another liquid of density 1.25 g/mL. No water is absorbed and the block does not rotate. What fraction is above the surface in the second liquid?",
+      "一个密封刚体方块的密度是 0.80 g/mL。它先在密度 1.00 g/mL 的淡水中漂浮，随后放入另一种密度 1.25 g/mL 的液体中。方块不吸水，也不翻转。它在第二种液体中露出水面的体积分数是多少？",
+      [
+        "0.20 above the surface|露出水面 0.20",
+        "0.36 above the surface|露出水面 0.36",
+        "0.64 above the surface|露出水面 0.64",
+        "0.80 above the surface|露出水面 0.80"
+      ],
+      1
     ]
   ],
   "routing_policy": "content-category-v1",
