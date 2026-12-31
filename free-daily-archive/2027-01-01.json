@@ -1,5 +1,5 @@
 {
-  "accepted_count": 40,
+  "accepted_count": 50,
   "audience": "free",
   "date": "2027-01-01",
   "review_policy": "ai_independent_review_v1",
@@ -69,6 +69,27 @@
       ]
     },
     {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "Read the row from left to right, reverse the whole order, and flip each arrow direction. The original row is ●→▲↑■←◆, so reversing gives ◆←■↑▲→●, and flipping arrows turns it into ◆→■↓▲←●. Only the first option matches exactly.",
+        "把整行从左到右倒过来，并把每个箭头方向反转。原行是 ●→▲↑■←◆，倒序后是 ◆←■↑▲→●，再把箭头翻向后得到 ◆→■↓▲←●。只有第一个选项完全一致。"
+      ],
+      "id": "fq-auto-09c3b3cab73bc417386fc4c5c945b2c3",
+      "public_category": "visual",
+      "question": [
+        "Route rule: reverse the whole printed row, then flip every arrow. Starting from ●→▲↑■←◆, which row appears?",
+        "路线规则：把整行打印倒过来，再把每个箭头反向。由 ●→▲↑■←◆ 出发，会出现哪一行？",
+        [
+          "◆→■↓▲←●|◆→■↓▲←●",
+          "◆←■↓▲→●|◆←■↓▲→●",
+          "●←▲↓■→◆|●←▲↓■→◆",
+          "◆→■↑▲←●|◆→■↑▲←●"
+        ],
+        0
+      ]
+    },
+    {
       "category": "science",
       "difficulty": "medium",
       "explanation": [
@@ -127,6 +148,27 @@
           "◆ △ ■ ●|◆ △ ■ ●",
           "● △ ■ ◆|● △ ■ ◆",
           "◆ △ ● ■|◆ △ ● ■"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "The solution starts with 200 mL at 15%, so it contains 30 mL of salt equivalent. Removing 50 mL of a well-mixed solution removes 15% of 50 mL, which is 7.5 mL of salt equivalent, leaving 22.5 mL in 200 mL total after replacing the removed liquid with pure water. That gives 22.5/200 = 11.25%. The distractors come from using the wrong fraction, forgetting the replacement, or keeping the original concentration.",
+        "溶液一开始是 200 mL、浓度 15%，所以含有相当于 30 mL 的盐。由于混合均匀，倒出 50 mL 时会带走 50 mL 的 15%，也就是 7.5 mL 的盐，相当于剩下 22.5 mL；再补回 50 mL 纯水后，总体积仍是 200 mL。于是浓度是 22.5/200 = 11.25%。其他选项分别来自算错比例、忘记补加纯水，或误以为浓度不变。"
+      ],
+      "id": "fq-auto-35bc313052c7bc35ebacf654d6905aa0",
+      "public_category": "trivia",
+      "question": [
+        "Assume the solution is fully mixed, volumes are additive, and there is no spill or evaporation. A 200 mL salt solution is 15% salt. You remove 50 mL and replace it with 50 mL pure water. What is the final salt concentration?",
+        "假设溶液已充分混匀、体积可直接相加，并且没有洒出或蒸发。一个 200 mL 的盐溶液含盐 15%。先倒出 50 mL，再补入 50 mL 纯水。最终盐浓度是多少？",
+        [
+          "10%|10%",
+          "11.25%|11.25%",
+          "12.5%|12.5%",
+          "15%|15%"
         ],
         1
       ]
@@ -216,6 +258,27 @@
       ]
     },
     {
+      "category": "logic",
+      "difficulty": "medium",
+      "explanation": [
+        "Apply the cycle to each symbol: ▲ becomes ●, ● becomes ■, and ■ becomes ▲. So the starting row ▲ ● ■ ▲ turns into ● ■ ▲ ●. Reversing that gives ● ▲ ■ ●. Only option A matches exactly; the others fail by symbol order or by one symbol value.",
+        "先按循环变换每个符号：▲ 变 ●，● 变 ■，■ 变 ▲。所以起始行 ▲ ● ■ ▲ 先变成 ● ■ ▲ ●。再把整行倒过来得到 ● ▲ ■ ●。只有选项 A 完全一致；其他选项要么顺序错了，要么某个符号不对。"
+      ],
+      "id": "fq-auto-4ce8af76137b25ef1116025b7412f24b",
+      "public_category": "logic",
+      "question": [
+        "Rule: each symbol moves one step forward in the cycle ▲→●→■→▲, then the whole row is reversed. Starting row: ▲ ● ■ ▲. Which printed row is the result?",
+        "规则：每个符号沿着循环 ▲→●→■→▲ 前进一步，然后整行左右翻转。起始一行是 ▲ ● ■ ▲。结果是哪一行？",
+        [
+          "● ▲ ■ ●|● ▲ ■ ●",
+          "▲ ● ■ ●|▲ ● ■ ●",
+          "● ■ ▲ ▲|● ■ ▲ ▲",
+          "■ ▲ ● ■|■ ▲ ● ■"
+        ],
+        0
+      ]
+    },
+    {
       "category": "math",
       "difficulty": "medium",
       "explanation": [
@@ -258,6 +321,27 @@
       ]
     },
     {
+      "category": "logic",
+      "difficulty": "hard",
+      "explanation": [
+        "Search the numbers from 50 to 70 for one that fits all three conditions: remainder 1 when divided by 3, remainder 2 when divided by 4, and remainder 3 when divided by 5. The only match is 58, because 58 = 3×19 + 1, 58 = 4×14 + 2, and 58 = 5×11 + 3. The other options each fail at least one divisor test, so the solution is unique.",
+        "在 50 到 70 之间逐个检查满足三条余数条件的数：除以 3 余 1，除以 4 余 2，除以 5 余 3。只有 58 同时成立，因为 58 = 3×19 + 1，58 = 4×14 + 2，58 = 5×11 + 3。其他选项至少有一条不满足，所以答案唯一。"
+      ],
+      "id": "fq-auto-60143213d153fd5d332661da3a945258",
+      "public_category": "logic",
+      "question": [
+        "An integer code is between 50 and 70, inclusive. Dividing it by 3 leaves remainder 1, by 4 leaves remainder 2, and by 5 leaves remainder 3. What is the code?",
+        "一个整数密码在 50 到 70 之间（含两端）。它除以 3 余 1，除以 4 余 2，除以 5 余 3。密码是多少？",
+        [
+          "58|58",
+          "53|53",
+          "62|62",
+          "68|68"
+        ],
+        0
+      ]
+    },
+    {
       "category": "words",
       "difficulty": "easy",
       "explanation": [
@@ -274,6 +358,27 @@
           "BCS|BCS",
           "CBU|CBU",
           "DCT|DCT"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "Reverse the token after shifting vowels one step forward in the cycle a e i o u a. For COAT, C stays C, O becomes U, A becomes E, and T stays T, giving C U E T. Reversing that makes TEUC, so option 1 is correct. The other choices keep the same letters but in the wrong order.",
+        "先按 a e i o u a 的循环把元音前移一位，再把整个 token 反过来。COAT 变成 CUET，再倒过来就是 TEUC。其余选项要么顺序不对，要么把元音放错了位置。"
+      ],
+      "id": "fq-auto-644e320ebf97b7796d8394903871fb2c",
+      "public_category": "featured",
+      "question": [
+        "Rule for the quoted token COAT: replace each vowel with the next vowel in the cycle a e i o u a, keep consonants unchanged, then reverse the result. Which option is correct?",
+        "对引号中的 token COAT，规则是：把每个元音换成 a e i o u a 循环中的下一个元音，辅音保持不变，然后把结果倒过来。哪一项正确？",
+        [
+          "TEUC|TEUC",
+          "TUEC|TUEC",
+          "TUCE|TUCE",
+          "CEUT|CEUT"
         ],
         0
       ]
@@ -405,6 +510,27 @@
       ]
     },
     {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let the tens digit be t. The hundreds digit is t + 1 and the ones digit is t - 2, so the digit sum is (t + 1) + t + (t - 2) = 3t - 1. Set that equal to 14: 3t - 1 = 14, so t = 5. The number is 653. The other choices break the digit pattern or do not sum to 14.",
+        "设十位是 t。百位是 t+1，个位是 t-2，所以数字和是 (t+1)+t+(t-2)=3t-1。题目给出数字和为14，于是 3t-1=14，得 t=5。这个数就是653。其余选项要么不符合位数关系，要么和不是14。"
+      ],
+      "id": "fq-auto-894697556965f6b6af0cb91b39f78433",
+      "public_category": "ai",
+      "question": [
+        "A three-digit number has digits in this pattern: hundreds digit = tens digit + 1, ones digit = tens digit - 2, and the digit sum is 14. What number is it?",
+        "一个三位数满足：百位 = 十位 + 1，个位 = 十位 - 2，而且各位数字和是14。这个数是多少？",
+        [
+          "653|653",
+          "742|742",
+          "743|743",
+          "562|562"
+        ],
+        0
+      ]
+    },
+    {
       "category": "logic",
       "difficulty": "medium",
       "explanation": [
@@ -444,6 +570,27 @@
           "\"GRIND\"|\"GRIND\""
         ],
         0
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "Use the dilution factor each time. The beaker starts with 12 g of salt in 200 mL. Removing 50 mL takes away one quarter of the salt, so 9 g remain. Replacing with water keeps the salt at 9 g in 200 mL. Repeating the same step again leaves three quarters of 9 g, which is 6.75 g. The 6 g and 7.5 g choices come from skipping one of the two equal dilution steps, but the salt mass must be reduced twice.",
+        "按每次稀释的比例计算。开始时 200 mL 中有 12 g 盐。倒出 50 mL 会带走四分之一的盐，剩下 9 g；补回清水后盐仍是 9 g。再做一次同样操作后，盐又减少到原来的四分之三，即 6.75 g。6 g 和 7.5 g 都是少算了一次稀释，和题目两次重复操作不符。"
+      ],
+      "id": "fq-auto-a2c4aa98ae7d4cfdaa9bf1c8a4f62c94",
+      "public_category": "trivia",
+      "question": [
+        "Assume the solution is perfectly mixed each time and volumes add exactly. A beaker holds 200 mL of salt solution with 12 g of salt. If 50 mL is poured out and replaced with pure water twice, how much salt remains?",
+        "假设每次都充分混合且体积可直接相加。一个烧杯里有 200 mL 盐水，含盐 12 g。若先倒出 50 mL 再补入等量清水，然后重复一次，最后还剩多少盐？",
+        [
+          "6.00 g|6.00 g",
+          "6.75 g|6.75 g",
+          "7.50 g|7.50 g",
+          "9.00 g|9.00 g"
+        ],
+        1
       ]
     },
     {
@@ -528,6 +675,27 @@
           "5/8|5/8"
         ],
         2
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "The printed path is ●→▲↑■←◆. Returning means reverse the whole line and flip every arrow. Reversing gives ◆←■↑▲→●, and flipping arrows gives ◆→■↓▲←●. The first option is the only exact match.",
+        "打印路径是 ●→▲↑■←◆。回程要把整行倒过来并把每个箭头反向。倒序得 ◆←■↑▲→●，再翻箭头得 ◆→■↓▲←●。只有第一个选项完全相同。"
+      ],
+      "id": "fq-auto-b62c987bb2c2695e61eb00d2db5502b3",
+      "public_category": "visual",
+      "question": [
+        "Return print rule: reverse the whole path and flip each arrow. From ●→▲↑■←◆, which row appears?",
+        "回程打印规则：把整条路径倒过来，并把每个箭头反向。由 ●→▲↑■←◆ 出发，会出现哪一行？",
+        [
+          "◆→■↓▲←●|◆→■↓▲←●",
+          "●←▲↓■→◆|●←▲↓■→◆",
+          "◆→■↑▲←●|◆→■↑▲←●",
+          "◆←■↓▲→●|◆←■↓▲→●"
+        ],
+        0
       ]
     },
     {
@@ -616,6 +784,27 @@
     },
     {
       "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "The rule says to swap the first and third letters of COLD, giving LOCD, then shift every vowel to the next one in the cycle a e i o u a. Only O changes to U, so the unique result is LUCD. The other choices break either the swap or the vowel rule.",
+        "规则要求先交换 COLD 的第 1 和第 3 个字母，得到 LOCD，再把元音按 a e i o u a 往后替换。这里只有 O 变成 U，所以唯一结果是 LUCD。其余选项要么没按交换，要么没按元音循环。"
+      ],
+      "id": "fq-auto-cb5af83d898237fec55db40ca58e52b2",
+      "public_category": "featured",
+      "question": [
+        "For the quoted token COLD, swap the 1st and 3rd letters, then change each vowel to the next vowel in the cycle a e i o u a. Which option is the result?",
+        "对引号中的词 COLD，先交换第1和第3个字母，再把每个元音替换成元音循环 a e i o u a 中的下一个元音。哪个选项是结果？",
+        [
+          "LOCD|LOCD",
+          "LUCD|LUCD",
+          "LACD|LACD",
+          "LUCE|LUCE"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "words",
       "difficulty": "medium",
       "explanation": [
         "Use the exact token MARCH. Keep only the letters in positions 1, 3, and 5: M, R, and H. Now reverse that result to get HRM. The other options use the wrong positions or the wrong order, so only the first choice fits.",
@@ -654,6 +843,27 @@
           "5|5"
         ],
         3
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Count positions from left. In RING, the prime-numbered positions are 2 and 3, so we keep I and N, then read them backward as NI. The other choices come from keeping the wrong positions or not reversing after selection.",
+        "从左往右数位置。RING 中质数位置是第2和第3位，所以保留 I 和 N，再倒着读成 NI。其余选项要么保留了错误位置，要么选完后没有倒序。"
+      ],
+      "id": "fq-auto-d0aed31f7aa372f6b99d1d4405f46fb0",
+      "public_category": "featured",
+      "question": [
+        "In the quoted token RING, keep only the letters in prime-numbered positions, counting from the left, then read the kept letters backward. Which option is the result?",
+        "在引号中的 token RING 里，只保留从左往右数的质数位置上的字母，然后把保留的字母倒着读。哪个选项是结果？",
+        [
+          "IN|IN",
+          "IG|IG",
+          "NI|NI",
+          "NG|NG"
+        ],
+        2
       ]
     },
     {

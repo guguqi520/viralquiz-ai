@@ -812,7 +812,17 @@
     "ai",
     "visual",
     "trivia",
-    "trivia"
+    "trivia",
+    "visual",
+    "trivia",
+    "logic",
+    "logic",
+    "featured",
+    "ai",
+    "trivia",
+    "visual",
+    "featured",
+    "featured"
   ],
   "questions": [
     [
@@ -9757,6 +9767,116 @@
         "0.80 above the surface|露出水面 0.80"
       ],
       1
+    ],
+    [
+      "Route rule: reverse the whole printed row, then flip every arrow. Starting from ●→▲↑■←◆, which row appears?",
+      "路线规则：把整行打印倒过来，再把每个箭头反向。由 ●→▲↑■←◆ 出发，会出现哪一行？",
+      [
+        "◆→■↓▲←●|◆→■↓▲←●",
+        "◆←■↓▲→●|◆←■↓▲→●",
+        "●←▲↓■→◆|●←▲↓■→◆",
+        "◆→■↑▲←●|◆→■↑▲←●"
+      ],
+      0
+    ],
+    [
+      "Assume the solution is fully mixed, volumes are additive, and there is no spill or evaporation. A 200 mL salt solution is 15% salt. You remove 50 mL and replace it with 50 mL pure water. What is the final salt concentration?",
+      "假设溶液已充分混匀、体积可直接相加，并且没有洒出或蒸发。一个 200 mL 的盐溶液含盐 15%。先倒出 50 mL，再补入 50 mL 纯水。最终盐浓度是多少？",
+      [
+        "10%|10%",
+        "11.25%|11.25%",
+        "12.5%|12.5%",
+        "15%|15%"
+      ],
+      1
+    ],
+    [
+      "Rule: each symbol moves one step forward in the cycle ▲→●→■→▲, then the whole row is reversed. Starting row: ▲ ● ■ ▲. Which printed row is the result?",
+      "规则：每个符号沿着循环 ▲→●→■→▲ 前进一步，然后整行左右翻转。起始一行是 ▲ ● ■ ▲。结果是哪一行？",
+      [
+        "● ▲ ■ ●|● ▲ ■ ●",
+        "▲ ● ■ ●|▲ ● ■ ●",
+        "● ■ ▲ ▲|● ■ ▲ ▲",
+        "■ ▲ ● ■|■ ▲ ● ■"
+      ],
+      0
+    ],
+    [
+      "An integer code is between 50 and 70, inclusive. Dividing it by 3 leaves remainder 1, by 4 leaves remainder 2, and by 5 leaves remainder 3. What is the code?",
+      "一个整数密码在 50 到 70 之间（含两端）。它除以 3 余 1，除以 4 余 2，除以 5 余 3。密码是多少？",
+      [
+        "58|58",
+        "53|53",
+        "62|62",
+        "68|68"
+      ],
+      0
+    ],
+    [
+      "Rule for the quoted token COAT: replace each vowel with the next vowel in the cycle a e i o u a, keep consonants unchanged, then reverse the result. Which option is correct?",
+      "对引号中的 token COAT，规则是：把每个元音换成 a e i o u a 循环中的下一个元音，辅音保持不变，然后把结果倒过来。哪一项正确？",
+      [
+        "TEUC|TEUC",
+        "TUEC|TUEC",
+        "TUCE|TUCE",
+        "CEUT|CEUT"
+      ],
+      0
+    ],
+    [
+      "A three-digit number has digits in this pattern: hundreds digit = tens digit + 1, ones digit = tens digit - 2, and the digit sum is 14. What number is it?",
+      "一个三位数满足：百位 = 十位 + 1，个位 = 十位 - 2，而且各位数字和是14。这个数是多少？",
+      [
+        "653|653",
+        "742|742",
+        "743|743",
+        "562|562"
+      ],
+      0
+    ],
+    [
+      "Assume the solution is perfectly mixed each time and volumes add exactly. A beaker holds 200 mL of salt solution with 12 g of salt. If 50 mL is poured out and replaced with pure water twice, how much salt remains?",
+      "假设每次都充分混合且体积可直接相加。一个烧杯里有 200 mL 盐水，含盐 12 g。若先倒出 50 mL 再补入等量清水，然后重复一次，最后还剩多少盐？",
+      [
+        "6.00 g|6.00 g",
+        "6.75 g|6.75 g",
+        "7.50 g|7.50 g",
+        "9.00 g|9.00 g"
+      ],
+      1
+    ],
+    [
+      "Return print rule: reverse the whole path and flip each arrow. From ●→▲↑■←◆, which row appears?",
+      "回程打印规则：把整条路径倒过来，并把每个箭头反向。由 ●→▲↑■←◆ 出发，会出现哪一行？",
+      [
+        "◆→■↓▲←●|◆→■↓▲←●",
+        "●←▲↓■→◆|●←▲↓■→◆",
+        "◆→■↑▲←●|◆→■↑▲←●",
+        "◆←■↓▲→●|◆←■↓▲→●"
+      ],
+      0
+    ],
+    [
+      "For the quoted token COLD, swap the 1st and 3rd letters, then change each vowel to the next vowel in the cycle a e i o u a. Which option is the result?",
+      "对引号中的词 COLD，先交换第1和第3个字母，再把每个元音替换成元音循环 a e i o u a 中的下一个元音。哪个选项是结果？",
+      [
+        "LOCD|LOCD",
+        "LUCD|LUCD",
+        "LACD|LACD",
+        "LUCE|LUCE"
+      ],
+      1
+    ],
+    [
+      "In the quoted token RING, keep only the letters in prime-numbered positions, counting from the left, then read the kept letters backward. Which option is the result?",
+      "在引号中的 token RING 里，只保留从左往右数的质数位置上的字母，然后把保留的字母倒着读。哪个选项是结果？",
+      [
+        "IN|IN",
+        "IG|IG",
+        "NI|NI",
+        "NG|NG"
+      ],
+      2
     ]
   ],
   "routing_policy": "content-category-v1",
