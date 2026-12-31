@@ -1,0 +1,31 @@
+{
+  "accepted_count": 1,
+  "audience": "free",
+  "date": "2027-01-01",
+  "review_policy": "ai_independent_review_v1",
+  "routing_policy": "content-category-v1",
+  "rows": [
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "The 200 mL cup starts with 150 mL coffee, so coffee is 75% of the mix. After stirring, any 80 mL poured into B still has 60 mL coffee and 20 mL milk. Adding 20 mL pure milk changes only the milk amount, so B still contains 60 mL of coffee. The distractors confuse the poured volume with the coffee amount.",
+        "200 mL 的 A 杯里咖啡占 150 mL，所以混匀后咖啡占 75%。倒出 80 mL 到 B 杯时，其中咖啡仍是 60 mL、牛奶 20 mL。再加 20 mL 纯牛奶只会增加牛奶，不会改变咖啡量，所以 B 杯里咖啡还是 60 mL。干扰项把倒出的体积误当成咖啡量了。"
+      ],
+      "id": "fq-auto-bc110189736eb5571348379e24802e60",
+      "public_category": "ai",
+      "question": [
+        "EN Cup A has 150 mL coffee and 50 mL milk. It is mixed, then 80 mL is poured into empty cup B. After that, 20 mL pure milk is added to B. How much coffee is in B now?",
+        "中文 A 杯里有 150 mL 咖啡和 50 mL 牛奶，并已充分混匀。然后从 A 倒出 80 mL 到空的 B 杯。之后向 B 杯加入 20 mL 纯牛奶。此时 B 杯里有多少咖啡？",
+        [
+          "60 mL|60 mL",
+          "50 mL|50 mL",
+          "80 mL|80 mL",
+          "40 mL|40 mL"
+        ],
+        0
+      ]
+    }
+  ],
+  "schema_version": 3
+}

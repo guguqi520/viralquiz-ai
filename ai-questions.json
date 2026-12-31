@@ -772,7 +772,8 @@
     "featured",
     "trivia",
     "featured",
-    "visual"
+    "visual",
+    "ai"
   ],
   "questions": [
     [
@@ -9277,6 +9278,17 @@
         "4|4"
       ],
       2
+    ],
+    [
+      "EN Cup A has 150 mL coffee and 50 mL milk. It is mixed, then 80 mL is poured into empty cup B. After that, 20 mL pure milk is added to B. How much coffee is in B now?",
+      "中文 A 杯里有 150 mL 咖啡和 50 mL 牛奶，并已充分混匀。然后从 A 倒出 80 mL 到空的 B 杯。之后向 B 杯加入 20 mL 纯牛奶。此时 B 杯里有多少咖啡？",
+      [
+        "60 mL|60 mL",
+        "50 mL|50 mL",
+        "80 mL|80 mL",
+        "40 mL|40 mL"
+      ],
+      0
     ]
   ],
   "routing_policy": "content-category-v1",
