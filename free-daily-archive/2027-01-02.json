@@ -1,5 +1,5 @@
 {
-  "accepted_count": 15,
+  "accepted_count": 20,
   "audience": "free",
   "date": "2027-01-02",
   "review_policy": "ai_independent_review_v1",
@@ -24,6 +24,27 @@
           "8 and 11|8 和 11"
         ],
         0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "A counted pair is any two neighboring dots, and overlaps are allowed. The first cluster ••• has 2 pairs, and the second cluster •••• has 3 pairs, for a total of 5. The spaces do not create pairs, so the correct choice is 5.",
+        "计数规则是任意两个相邻的点都算一对，而且允许重叠。第一个点群 ••• 有 2 对，第二个点群 •••• 有 3 对，总数是 5。空格不会形成配对，所以正确答案是 5。"
+      ],
+      "id": "fq-auto-11d8c78fe0debc36a4caf84a135024f5",
+      "public_category": "ai",
+      "question": [
+        "Count overlapping adjacent pairs in this printed row, using neighboring dots only: ••• ••••. How many counted pairs are there?",
+        "按相邻点来数，这一行印着 ••• ••••。允许重叠时，一共有多少对相邻点？",
+        [
+          "4|4",
+          "6|6",
+          "5|5",
+          "7|7"
+        ],
+        2
       ]
     },
     {
@@ -66,6 +87,27 @@
           "▼|▼"
         ],
         2
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "The rule has two steps. First move each arrow one step forward in this cycle: ↑→→↓→←→↑. So ▲ not relevant here; for the given row ↑ → ↓, the first step gives → ↓ ←. Then reverse the row to get ← ↓ →. That exact row is the only choice that matches both steps. The other rows miss either the rotation or the reversal.",
+        "规则分两步。先按循环 ↑→→↓→←→↑ 把每个箭头前移一格。给出的这一行 ↑ → ↓，先变成 → ↓ ←。再把整行倒过来，得到 ← ↓ →。只有这个选项同时符合“前移一格”和“倒序”两步，其余都少了一步。"
+      ],
+      "id": "fq-auto-298e5cc808a53eb4858665cb2b11c448",
+      "public_category": "visual",
+      "question": [
+        "Rule: move each arrow one step forward in the cycle ↑→→↓→←→↑, then reverse the whole row. Apply it to ↑ → ↓. Which row appears?",
+        "规则：先把每个箭头按循环 ↑→→↓→←→↑ 前移一格，再把整行倒过来。把它作用到 ↑ → ↓。会出现哪一行？",
+        [
+          "→ ← ↓|→ ← ↓",
+          "← → ↓|← → ↓",
+          "← ↓ ←|← ↓ ←",
+          "← ↓ →|← ↓ →"
+        ],
+        3
       ]
     },
     {
@@ -274,6 +316,69 @@
           "3|3",
           "2|2",
           "4|4"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "Assume the liquids mix instantly and volumes add. Cup A starts with 100 mL at 40% salt, so it contains 40 mL salt. After 25 mL is poured out, A keeps 30 mL salt in 75 mL. That 25 mL transferred to B contains 10 mL salt, so B has 10 mL salt in 125 mL total, or 8%. When 25 mL is then returned from well-mixed B, B loses 25/125 of its salt, which is 2 mL, leaving 8 mL salt in 100 mL. So B still ends at 8%.",
+        "设液体立即均匀混合，体积可直接相加。A 杯起初有 100 mL、40% 的盐水，所以含盐 40 mL。倒出 25 mL 后，A 里剩 30 mL 盐、75 mL 总量。倒给 B 的 25 mL 里有 10 mL 盐，所以 B 变成 10/125=8%。再把 B 中混匀后的 25 mL 倒回 A，B 按比例失去 25/125 的盐，即 2 mL，最后仍是 8 mL 盐/100 mL，总浓度还是 8%。"
+      ],
+      "id": "fq-auto-bd31866c0d2247fadf8f55eabf6923ec",
+      "public_category": "trivia",
+      "question": [
+        "Assume the liquids mix instantly and volumes add. Cup A has 100 mL of 40% salt solution. Cup B has 100 mL water. Pour 25 mL from A into B, mix B, then pour 25 mL back into A. What is B's final salt concentration?",
+        "假设液体会立刻均匀混合，且体积直接相加。A 杯有 100 mL、40% 的盐水。B 杯有 100 mL 清水。先从 A 倒 25 mL 到 B，混匀 B，再从 B 倒回 25 mL 到 A。B 最终的盐浓度是多少？",
+        [
+          "6%|6%",
+          "8%|8%",
+          "10%|10%",
+          "12%|12%"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Apply the rule exactly as written to the quoted token FISH. Reverse it to HSIF, then shift each letter forward by one: H→I, S→T, I→J, F→G. So the result is ITJG, which matches the first option.",
+        "按规则处理引号里的词元 FISH。先倒过来得到 HSIF，再把每个字母后移一位：H→I、S→T、I→J、F→G，所以结果是 ITJG，对应第一个选项。"
+      ],
+      "id": "fq-auto-c19a7c2b64f33547d65047231e2ca6a2",
+      "public_category": "featured",
+      "question": [
+        "For the quoted English token \"FISH\", first reverse it, then shift every letter forward by one. Which option appears?",
+        "对带引号的英文词元 \"FISH\"，先把它倒过来，再把每个字母向后移一位。哪个选项会出现？",
+        [
+          "ITJG|ITJG",
+          "JTIH|JTIH",
+          "HTJG|HTJG",
+          "ITGF|ITGF"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "The first blank must make 8□ - □1 equal 53. Testing the available cards gives 84 - 31 = 53, so the first blank is 4. The other cards do not work because they make the subtraction too small or too large.",
+        "第一个空要使 8□ - □1 等于 53。检查可用数字可得 84 - 31 = 53，所以第一个空是 4。其他数字都不行，因为会让差太小或太大。"
+      ],
+      "id": "fq-auto-da3c53670b2b74a45dc6b917f3e2969b",
+      "public_category": "ai",
+      "question": [
+        "Move one digit card into each blank so the fixed subtraction is true: 8□ - □1 = 53. Which card goes in the first blank?",
+        "把一个数字卡放进每个空格里，使固定的减法成立：8□ - □1 = 53。第一个空应该放哪张卡？",
+        [
+          "3|3",
+          "4|4",
+          "6|6",
+          "9|9"
         ],
         1
       ]

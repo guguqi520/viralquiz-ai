@@ -837,7 +837,12 @@
     "ai",
     "logic",
     "featured",
-    "trivia"
+    "trivia",
+    "ai",
+    "visual",
+    "trivia",
+    "featured",
+    "ai"
   ],
   "questions": [
     [
@@ -10057,6 +10062,61 @@
         "6/5|6/5"
       ],
       2
+    ],
+    [
+      "Count overlapping adjacent pairs in this printed row, using neighboring dots only: ••• ••••. How many counted pairs are there?",
+      "按相邻点来数，这一行印着 ••• ••••。允许重叠时，一共有多少对相邻点？",
+      [
+        "4|4",
+        "6|6",
+        "5|5",
+        "7|7"
+      ],
+      2
+    ],
+    [
+      "Rule: move each arrow one step forward in the cycle ↑→→↓→←→↑, then reverse the whole row. Apply it to ↑ → ↓. Which row appears?",
+      "规则：先把每个箭头按循环 ↑→→↓→←→↑ 前移一格，再把整行倒过来。把它作用到 ↑ → ↓。会出现哪一行？",
+      [
+        "→ ← ↓|→ ← ↓",
+        "← → ↓|← → ↓",
+        "← ↓ ←|← ↓ ←",
+        "← ↓ →|← ↓ →"
+      ],
+      3
+    ],
+    [
+      "Assume the liquids mix instantly and volumes add. Cup A has 100 mL of 40% salt solution. Cup B has 100 mL water. Pour 25 mL from A into B, mix B, then pour 25 mL back into A. What is B's final salt concentration?",
+      "假设液体会立刻均匀混合，且体积直接相加。A 杯有 100 mL、40% 的盐水。B 杯有 100 mL 清水。先从 A 倒 25 mL 到 B，混匀 B，再从 B 倒回 25 mL 到 A。B 最终的盐浓度是多少？",
+      [
+        "6%|6%",
+        "8%|8%",
+        "10%|10%",
+        "12%|12%"
+      ],
+      1
+    ],
+    [
+      "For the quoted English token \"FISH\", first reverse it, then shift every letter forward by one. Which option appears?",
+      "对带引号的英文词元 \"FISH\"，先把它倒过来，再把每个字母向后移一位。哪个选项会出现？",
+      [
+        "ITJG|ITJG",
+        "JTIH|JTIH",
+        "HTJG|HTJG",
+        "ITGF|ITGF"
+      ],
+      0
+    ],
+    [
+      "Move one digit card into each blank so the fixed subtraction is true: 8□ - □1 = 53. Which card goes in the first blank?",
+      "把一个数字卡放进每个空格里，使固定的减法成立：8□ - □1 = 53。第一个空应该放哪张卡？",
+      [
+        "3|3",
+        "4|4",
+        "6|6",
+        "9|9"
+      ],
+      1
     ]
   ],
   "routing_policy": "content-category-v1",
