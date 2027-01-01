@@ -1,85 +1,85 @@
 {
-  "date": "2027-01-01",
+  "date": "2027-01-02",
   "general": [
     [
-      "Start with 47−12. Move exactly one digit card to the other number, keep the minus sign fixed, and keep each number's digit order. Which digit must move to make the result 469?",
-      "从47−12开始。只移动一张数字卡到另一个数里，减号固定不变，并保持每个数的数字顺序。要得到469，必须移动哪一张数字卡？",
+      "A rectangle has width w and length w+3. Its area is 70. What are its dimensions?",
+      "一个长方形的宽是w，长是w+3。面积是70。它的长和宽分别是多少？",
       [
-        "4|4",
-        "1|1",
-        "7|7",
-        "2|2"
-      ],
-      1
-    ],
-    [
-      "Three stickers are placed in positions 1, 2, and 3. Red is not first, blue is not last, and green is somewhere to the right of red. Which position is blue in?",
-      "三个贴纸放在第 1、2、3 位。红色不在第一位，蓝色不在最后一位，绿色在红色的右边。蓝色在第几位？",
-      [
-        "1|1",
-        "2|2",
-        "3|3",
-        "none|none"
+        "7 and 10|7 和 10",
+        "5 and 8|5 和 8",
+        "6 and 9|6 和 9",
+        "8 and 11|8 和 11"
       ],
       0
     ],
     [
-      "Assume volumes add exactly and the dye stays uniformly mixed. Cup A has 60 mL of 30% dye solution. Cup B has 40 mL water. Move 10 mL from A to B, mix B fully, then move 10 mL back to A. What is A's final dye concentration?",
-      "假设体积可精确相加，染料始终均匀混合。A 杯有 60 mL、浓度 30% 的染料溶液。B 杯有 40 mL 水。先从 A 倒出 10 mL 到 B，充分混匀 B，再从 B 倒回 10 mL 到 A。A 杯最终的染料浓度是多少？",
+      "Rule: replace each letter with the one two steps later in the alphabet, then reverse the result. Apply it to \"dome\". Which option appears?",
+      "规则：把每个字母换成字母表中往后第 2 个字母，然后把结果倒过来。把这个规则用在 \"dome\" 上。出现的是哪个选项？",
       [
-        "24%|24%",
-        "25%|25%",
-        "26%|26%",
-        "27%|27%"
+        "gofq|gofq",
+        "goqf|goqf",
+        "gqof|gqof",
+        "foqg|foqg"
+      ],
+      1
+    ],
+    [
+      "Rule: reverse the row, then flip every arrow and triangle. Source row: ▲ → ● ↓. Student row: ↑ ● → ▼. Which symbol should replace the wrong third position?",
+      "规则：先把整行倒过来，再把每个箭头和三角形翻转。源行：▲ → ● ↓。学生写成：↑ ● → ▼。哪一个符号应替换错误的第三个位置？",
+      [
+        "↑|↑",
+        "→|→",
+        "←|←",
+        "▼|▼"
       ],
       2
     ],
     [
-      "Rule: in the quoted token LAMP, move each letter two steps forward in the alphabet, then reverse the result. What token do you get?",
-      "规则：对引号中的 token LAMP，先把每个字母在字母表中向后移两位，再把结果倒过来。你得到哪个 token？",
+      "A sealed ideal gas has 2.0 L at 100 kPa and 300 K. First it is heated to 450 K at constant pressure, then compressed to 1.5 L at constant temperature. What is the final pressure?",
+      "一份密封的理想气体在 300 K、100 kPa 时体积是 2.0 L。先在压强不变时加热到 450 K，再在温度不变时压缩到 1.5 L。最终压强是多少？",
       [
-        "CORN|CORN",
-        "NROC|NROC",
-        "ROCN|ROCN",
-        "RNOC|RNOC"
+        "150 kPa|150 kPa",
+        "200 kPa|200 kPa",
+        "225 kPa|225 kPa",
+        "300 kPa|300 kPa"
       ],
-      2
+      1
     ],
     [
-      "Rule: swap the first and last symbols, and keep the middle two fixed. Start: ● △ ■ ◆. What is the result?",
-      "规则：交换第一个和最后一个符号，中间两个保持不变。起始为 ● △ ■ ◆。结果是什么？",
+      "Four cards are stacked top to bottom. A is above B. B is above C. D is below B but above C. Which card is second from the top?",
+      "四张卡从上到下叠放。A 在 B 上面。B 在 C 上面。D 在 B 下面但在 C 上面。哪张卡排在第二位？",
       [
-        "◆ ■ △ ●|◆ ■ △ ●",
-        "◆ △ ■ ●|◆ △ ■ ●",
-        "● △ ■ ◆|● △ ■ ◆",
-        "◆ △ ● ■|◆ △ ● ■"
+        "A|A",
+        "B|B",
+        "C|C",
+        "D|D"
       ],
       1
     ]
   ],
   "general_explanations": [
     [
-      "Keep the minus sign fixed and move exactly one digit card while preserving digit order in each number. If the digit 1 moves from 47 to the front of 12, the expression becomes 4? No, that would not preserve the digits. The only move that works is taking the 1 from 12 and placing it after 47, giving 471 - 2 = 469. Since the options ask which digit must move, the moving digit is 1. The other digits produce very different values.",
-      "保持减号不变，只移动一张数字卡，并且每个数内部的数字顺序都不变。若把12里的1移到47那边并按顺序接上，就得到471 - 2 = 469。题目问必须移动哪一张卡，所以答案是1。其他数字移动后的结果都完全不同。"
+      "Let the width be w. The length is w+3, and the area is 70, so w(w+3)=70. The factor pair 7 and 10 fits, giving width 7 and length 10. The other options do not multiply to 70 with a difference of 3.",
+      "设宽为w，长为w+3，面积是70，所以w(w+3)=70。只有7和10这组因数同时满足乘积是70、差是3，因此宽7、长10。其余选项都不符合这两个条件。"
     ],
     [
-      "Try the positions from left to right. Red is not first, blue is not last, and green must be to the right of red. If blue were 2 or 3, there would be no place left for green to be right of red without breaking one of the rules. The only arrangement that works is blue in position 1, red in 2, and green in 3. So the blue sticker is first.",
-      "从左到右试位置。红色不能在第1位，蓝色不能在最后一位，绿色必须在红色右边。若蓝色在第2位或第3位，就无法同时满足绿色在红色右边这条。唯一可行的是蓝1、红2、绿3。所以蓝色贴纸在第1位。"
+      "Apply the rule letter by letter to dome: d becomes f, o becomes q, m becomes o, and e becomes g. That gives fqog. Reversing it makes goqf. The other choices break either the two-step shift or the final reversal.",
+      "按规则逐字母处理 dome：d 变成 f，o 变成 q，m 变成 o，e 变成 g，先得到 fqog。再倒序就是 goqf。其他选项要么没有完成两步字母变换，要么没有正确倒序。"
     ],
     [
-      "Assume the liquids mix perfectly and volumes add exactly. Cup A starts with 60 mL at 30%, so it has 18 mL dye. After 10 mL moves to B, A has 15 mL dye in 50 mL. Cup B now has 3 mL dye in 50 mL, so its concentration is 6%. When 10 mL returns from B, it brings back 0.6 mL dye. A ends with 15.6 mL dye in 60 mL total, which is 26%.",
-      "假设体积可精确相加，且每次都完全混匀。A 杯起初 60 mL、浓度 30%，所以有 18 mL 染料。倒出 10 mL 后，A 剩 15 mL 染料在 50 mL 中。此时 B 有 3 mL 染料在 50 mL 中，浓度是 6%。再从 B 倒回 10 mL，会带回 0.6 mL 染料。最后 A 共有 15.6 mL 染料，体积 60 mL，所以浓度是 26%。"
+      "Reverse the row first, then flip every arrow and triangle. The source row is ▲ → ● ↓, so reversing gives ↓ ● → ▲. Flipping symbols gives ↑ ● ← ▼. The student row says ↑ ● → ▼, so only the third symbol is wrong, and it must be ←.",
+      "先把整行倒过来，再把每个箭头和三角形翻转。源行是 ▲ → ● ↓，倒序后得到 ↓ ● → ▲。再翻转符号就变成 ↑ ● ← ▼。学生写成 ↑ ● → ▼，所以只有第三个符号错了，应该是 ←。"
     ],
     [
-      "Apply the stated token rule to the quoted word LAMP. Move each letter two steps forward in the alphabet: L to N, A to C, M to O, and P to R. Then reverse the result to get ROCN. Because the rule is explicit, only that exact token fits; the distractors change either the shift or the order.",
-      "按题目给出的 token 规则处理引号中的 LAMP。每个字母都在字母表中向后移两位：L 变 N，A 变 C，M 变 O，P 变 R。再把结果倒过来，得到 ROCN。规则已经写明，所以只有这个 token 符合；其他选项要么位移错了，要么顺序错了。"
+      "At constant pressure, V is proportional to T. So heating from 300 K to 450 K changes 2.0 L to 3.0 L. Then at constant temperature, pressure is inversely proportional to volume, so halving volume from 3.0 L to 1.5 L doubles pressure from 100 kPa to 200 kPa. Only that answer fits.",
+      "在压强不变时，体积与温度成正比，所以 300 K 升到 450 K 时，2.0 L 变成 3.0 L。之后温度不变时，压强与体积成反比，所以体积从 3.0 L 减半到 1.5 L，压强就从 100 kPa 变成 200 kPa。只有这个答案符合。"
     ],
     [
-      "The rule swaps the first and last symbols and leaves the middle two in place. Starting from ● △ ■ ◆, the result is ◆ △ ■ ●. Option 2 is the only one with exactly that order; the others move a middle symbol or fail to swap both ends.",
-      "规则是把第一个和最后一个符号互换，中间两个不动。由 ● △ ■ ◆ 得到 ◆ △ ■ ●。只有选项 2 的顺序完全一致；其余选项要么动了中间符号，要么没有同时交换两端。"
+      "Read the stack from top to bottom as a single order. A is above B, B is above C, and D is below B but above C. That forces the chain A, B, D, C. So B is second from the top. The tempting wrong idea is to put D above B, but that breaks the clue that D is below B.",
+      "把四张卡从上到下看成一个顺序。A 在 B 上面，B 在 C 上面，而且 D 在 B 下面但在 C  ऊपर。这样只能排成 A、B、D、C。所以第二张是 B。容易错在把 D 放到 B 上面，但那会违背 D 在 B 下面这个条件。"
     ]
   ],
-  "publication_id": "40f0c34c363d8e87586bcb0d",
+  "publication_id": "55f76596518d4df234d5581e",
   "review_policy": "ai_independent_review_v1",
   "schema_version": 2
 }

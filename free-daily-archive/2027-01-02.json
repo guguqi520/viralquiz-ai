@@ -1,0 +1,325 @@
+{
+  "accepted_count": 15,
+  "audience": "free",
+  "date": "2027-01-02",
+  "review_policy": "ai_independent_review_v1",
+  "routing_policy": "content-category-v1",
+  "rows": [
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let the width be w. The length is w+3, and the area is 70, so w(w+3)=70. The factor pair 7 and 10 fits, giving width 7 and length 10. The other options do not multiply to 70 with a difference of 3.",
+        "设宽为w，长为w+3，面积是70，所以w(w+3)=70。只有7和10这组因数同时满足乘积是70、差是3，因此宽7、长10。其余选项都不符合这两个条件。"
+      ],
+      "id": "fq-auto-0d0037ace1a706c1d946ff0bdfdad9d2",
+      "public_category": "ai",
+      "question": [
+        "A rectangle has width w and length w+3. Its area is 70. What are its dimensions?",
+        "一个长方形的宽是w，长是w+3。面积是70。它的长和宽分别是多少？",
+        [
+          "7 and 10|7 和 10",
+          "5 and 8|5 和 8",
+          "6 and 9|6 和 9",
+          "8 and 11|8 和 11"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Apply the rule letter by letter to dome: d becomes f, o becomes q, m becomes o, and e becomes g. That gives fqog. Reversing it makes goqf. The other choices break either the two-step shift or the final reversal.",
+        "按规则逐字母处理 dome：d 变成 f，o 变成 q，m 变成 o，e 变成 g，先得到 fqog。再倒序就是 goqf。其他选项要么没有完成两步字母变换，要么没有正确倒序。"
+      ],
+      "id": "fq-auto-1aec34e676d2f07607693a42e6e7fd85",
+      "public_category": "featured",
+      "question": [
+        "Rule: replace each letter with the one two steps later in the alphabet, then reverse the result. Apply it to \"dome\". Which option appears?",
+        "规则：把每个字母换成字母表中往后第 2 个字母，然后把结果倒过来。把这个规则用在 \"dome\" 上。出现的是哪个选项？",
+        [
+          "gofq|gofq",
+          "goqf|goqf",
+          "gqof|gqof",
+          "foqg|foqg"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "Reverse the row first, then flip every arrow and triangle. The source row is ▲ → ● ↓, so reversing gives ↓ ● → ▲. Flipping symbols gives ↑ ● ← ▼. The student row says ↑ ● → ▼, so only the third symbol is wrong, and it must be ←.",
+        "先把整行倒过来，再把每个箭头和三角形翻转。源行是 ▲ → ● ↓，倒序后得到 ↓ ● → ▲。再翻转符号就变成 ↑ ● ← ▼。学生写成 ↑ ● → ▼，所以只有第三个符号错了，应该是 ←。"
+      ],
+      "id": "fq-auto-2233f730d3ed2c9725bd05f1492c5cdf",
+      "public_category": "visual",
+      "question": [
+        "Rule: reverse the row, then flip every arrow and triangle. Source row: ▲ → ● ↓. Student row: ↑ ● → ▼. Which symbol should replace the wrong third position?",
+        "规则：先把整行倒过来，再把每个箭头和三角形翻转。源行：▲ → ● ↓。学生写成：↑ ● → ▼。哪一个符号应替换错误的第三个位置？",
+        [
+          "↑|↑",
+          "→|→",
+          "←|←",
+          "▼|▼"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "Reverse the row first: the start ▲ → ● ← becomes ← ● → ▲. Then apply the symbol rules: arrows flip direction, so ← becomes → and → becomes ←; shapes cycle ▲ to ● and ● to ■. The result is → ■ ← ●, which matches only the first choice.",
+        "先把整行倒过来：起始的 ▲ → ● ← 变成 ← ● → ▲。再按符号规则处理：箭头方向相反，所以 ← 变 →、→ 变 ←；图形按循环变化，▲ 变 ●，● 变 ■。结果是 → ■ ← ●，只有第一个选项一致。"
+      ],
+      "id": "fq-auto-3271d5baf6d463ec09dd51d668b8bb40",
+      "public_category": "visual",
+      "question": [
+        "Rule: reverse the whole row, then flip every arrow and advance every shape one step in this cycle: ▲→●→■→▲. Start: ▲ → ● ←. What appears?",
+        "规则：先把整行倒过来，再把每个箭头翻转，并让每个图形按这个循环前进一步：▲→●→■→▲。起始：▲ → ● ←。会出现什么？",
+        [
+          "→ ■ ← ●|→ ■ ← ●",
+          "→ ● ← ■|→ ● ← ■",
+          "← ■ → ●|← ■ → ●",
+          "→ ■ → ●|→ ■ → ●"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "At constant pressure, V is proportional to T. So heating from 300 K to 450 K changes 2.0 L to 3.0 L. Then at constant temperature, pressure is inversely proportional to volume, so halving volume from 3.0 L to 1.5 L doubles pressure from 100 kPa to 200 kPa. Only that answer fits.",
+        "在压强不变时，体积与温度成正比，所以 300 K 升到 450 K 时，2.0 L 变成 3.0 L。之后温度不变时，压强与体积成反比，所以体积从 3.0 L 减半到 1.5 L，压强就从 100 kPa 变成 200 kPa。只有这个答案符合。"
+      ],
+      "id": "fq-auto-37205a8f554289946d3ce3cff797efd3",
+      "public_category": "trivia",
+      "question": [
+        "A sealed ideal gas has 2.0 L at 100 kPa and 300 K. First it is heated to 450 K at constant pressure, then compressed to 1.5 L at constant temperature. What is the final pressure?",
+        "一份密封的理想气体在 300 K、100 kPa 时体积是 2.0 L。先在压强不变时加热到 450 K，再在温度不变时压缩到 1.5 L。最终压强是多少？",
+        [
+          "150 kPa|150 kPa",
+          "200 kPa|200 kPa",
+          "225 kPa|225 kPa",
+          "300 kPa|300 kPa"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "logic",
+      "difficulty": "easy",
+      "explanation": [
+        "Read the stack from top to bottom as a single order. A is above B, B is above C, and D is below B but above C. That forces the chain A, B, D, C. So B is second from the top. The tempting wrong idea is to put D above B, but that breaks the clue that D is below B.",
+        "把四张卡从上到下看成一个顺序。A 在 B 上面，B 在 C 上面，而且 D 在 B 下面但在 C  ऊपर。这样只能排成 A、B、D、C。所以第二张是 B。容易错在把 D 放到 B 上面，但那会违背 D 在 B 下面这个条件。"
+      ],
+      "id": "fq-auto-74751d4c1456c90b038429f14fa0e8bd",
+      "public_category": "logic",
+      "question": [
+        "Four cards are stacked top to bottom. A is above B. B is above C. D is below B but above C. Which card is second from the top?",
+        "四张卡从上到下叠放。A 在 B 上面。B 在 C 上面。D 在 B 下面但在 C 上面。哪张卡排在第二位？",
+        [
+          "A|A",
+          "B|B",
+          "C|C",
+          "D|D"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "Let the width be w, so the length is w+5. The area gives w(w+5)=84. Checking factor pairs of 84, only 7×12 fits a difference of 5, so w=7. The other choices do not produce area 84.",
+        "设宽为 w，则长为 w+5。面积条件给出 w(w+5)=84。检查 84 的因数对，只有 7×12 的差是 5，所以 w=7。其他选项都不能得到面积 84。"
+      ],
+      "id": "fq-auto-75f857f75d8ac45f638c0e6b321b33af",
+      "public_category": "ai",
+      "question": [
+        "A rectangle's length is 5 cm more than its width. Its area is 84 square centimetres. What is the width?",
+        "一个矩形的长比宽多 5 厘米。面积是 84 平方厘米。宽是多少？",
+        [
+          "6|6",
+          "7|7",
+          "8|8",
+          "9|9"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "hard",
+      "explanation": [
+        "Read the row from left to right. The rule swaps each adjacent pair: 1 with 2, then 3 with 4. So ▲ → ● ↓ becomes → ▲ ↓ ●. The student row is → ▲ ● ↓, which keeps the last pair in the wrong order. The missing symbol at position 3 must be ↓.",
+        "从左到右看，这条规则是每相邻两项交换位置：第1和第2项互换，第3和第4项互换。所以 ▲ → ● ↓ 会变成 → ▲ ↓ ●。学生写成 → ▲ ● ↓，把最后一对的顺序写错了，因此第3个位置必须是 ↓。"
+      ],
+      "id": "fq-auto-88868f0fb8325faaed0e467fc68ce665",
+      "public_category": "visual",
+      "question": [
+        "Rule: swap each adjacent pair in the row. Source row: ▲ → ● ↓. Student row: → ▲ ● ↓. Which symbol should be in position 3?",
+        "规则：把整行中每一对相邻符号互换位置。源行：▲ → ● ↓。学生写成：→ ▲ ● ↓。第 3 个位置应该是什么符号？",
+        [
+          "▲|▲",
+          "●|●",
+          "→|→",
+          "↓|↓"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "Mixing preserves each liquid amount. In A, coffee is 200 of 300 mL, so 2/3 of the transfer is coffee. Pouring 60 mL from A adds 40 mL coffee and 20 mL milk to B. B starts with 50 mL coffee and 150 mL milk, so it ends with 90 mL coffee out of 260 mL total. That is 9/26, which is unique.",
+        "混合时各成分会按原比例随液体一起转移。A杯里咖啡占200/300，也就是2/3，所以从A倒出的60 mL里有40 mL咖啡、20 mL牛奶。B原来有50 mL咖啡和150 mL牛奶，加入后变成咖啡90 mL、总量260 mL，因此咖啡浓度是9/26。"
+      ],
+      "id": "fq-auto-8f600c1fb2422eabe927a8691bb784d4",
+      "public_category": "trivia",
+      "question": [
+        "Cup A has 200 mL coffee and 100 mL milk. Cup B has 50 mL coffee and 150 mL milk. After mixing A well, 60 mL is poured from A into B, and B is mixed well. What is B's coffee concentration?",
+        "A杯有200 mL咖啡和100 mL牛奶。B杯有50 mL咖啡和150 mL牛奶。把A充分混匀后，从A倒60 mL到B，再把B充分混匀。此时B的咖啡浓度是多少？",
+        [
+          "2/5|2/5",
+          "1/3|1/3",
+          "9/26|9/26",
+          "3/10|3/10"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "logic",
+      "difficulty": "easy",
+      "explanation": [
+        "A cannot be 1, and B must be greater than A. If A were 3, B would need to be larger than 3, impossible. So A is 2 and B is 3. That leaves 1 for C, and C is not 3, so the assignment is consistent and unique.",
+        "A 不能是 1，而且 B 必须大于 A。如果 A 是 3，那么 B 还得大于 3，这是不可能的。所以 A 是 2，B 是 3。剩下 1 只能给 C，而且 C 也不是 3，因此这个分配唯一成立。"
+      ],
+      "id": "fq-auto-9618ba6918081117f47aa0e0d3c2646c",
+      "public_category": "logic",
+      "question": [
+        "Three lockers A, B, and C contain 1, 2, and 3 exactly once. A is not 1. B is greater than A. C is not 3. Which locker has 1?",
+        "三个柜子 A、B、C 里 1、2、3 各出现一次。A 不是 1。B 比 A 大。C 不是 3。哪个柜子里是 1？",
+        [
+          "A|A",
+          "B|B",
+          "C|C",
+          "Cannot be determined|无法确定"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Apply the rule exactly: shift each letter in the quoted token forward by 1, then reverse the new string. SPOT becomes TQPU after the shift, and reversing that gives UPQT. The other choices fail because they either skip the reversal or change the letter shifts.",
+        "按题目规则先把 token 中每个字母都向后移动 1 位，再把新字符串倒序。SPOT 先变成 TQPU，再倒序得到 UPQT。其他选项要么少了倒序，要么字母位移不对。"
+      ],
+      "id": "fq-auto-9ff75df0124b45c81f9c368ffc853afa",
+      "public_category": "featured",
+      "question": [
+        "Rule: take the quoted English token 'SPOT', shift every letter forward by 1 in the alphabet, then reverse the result. Which option is produced?",
+        "规则：把引号里的英文 token 'SPOT' 中每个字母都在字母表中前移 1 位，然后把结果倒序。哪个选项是得到的结果？",
+        [
+          "UPQT|UPQT",
+          "TQPU|TQPU",
+          "VQPU|VQPU",
+          "UPQS|UPQS"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "The path is → → ↑ ← ↓. Reversing the order gives ↓ ← ↑ → →, and flipping every arrow gives ↑ → ↓ ← ←. Net movement is one step west, so the final displacement is 1 step west. The other choices miss the effect of reversing and flipping both together.",
+        "路径是→→↑←↓。先倒序再把每个箭头取反，得到↑→↓←←。东和西相抵后还剩向西1步，所以最终位移是向西1步。其余选项通常是漏掉了倒序或漏掉了取反。"
+      ],
+      "id": "fq-auto-b21837fd124444c6bd6d3f5f831e64f0",
+      "public_category": "ai",
+      "question": [
+        "A drone follows → → ↑ ← ↓. Then the whole path is reversed and each arrow is flipped. What is the final displacement?",
+        "一架无人机按→→↑←↓飞行。然后整条路径倒序，并把每个箭头都取反。最终位移是多少？",
+        [
+          "1 step east|向东1步",
+          "No movement|没有位移",
+          "1 step west|向西1步",
+          "2 steps west|向西2步"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "logic",
+      "difficulty": "easy",
+      "explanation": [
+        "There are three different coin counts 1, 2, and 3. B is even, so B must be 2. Then G cannot be 1, and R is less than G but not 3, so the only fit is R=1 and G=3. Thus G has 3 coins.",
+        "三种硬币数只能是1、2、3。B是偶数，所以B只能是2。G不能是1，而R要比G少且又不是3，因此只能是R=1、G=3。故G里有3枚。"
+      ],
+      "id": "fq-auto-b28feaeff99d1c3c8e88cea03496820a",
+      "public_category": "logic",
+      "question": [
+        "Three envelopes R, G, and B contain 1, 2, and 3 coins in some order. B has an even number. G is not 1. R has fewer coins than G and is not 3. How many coins are in G?",
+        "三个信封R、G、B分别装着1、2、3枚硬币，顺序未知。B是偶数。G不是1。R比G少，而且R不是3。G里有几枚硬币？",
+        [
+          "1|1",
+          "3|3",
+          "2|2",
+          "4|4"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Apply the rule to BAG: next letters give C B H. Reverse that to get H B C. The other options break the stated two-step transform, so HBC is unique.",
+        "把规则用于 BAG：先把每个字母变成后一个字母，得到 C B H。再把结果倒过来，得到 H B C。其他选项不符合这两个步骤，所以唯一答案是 HBC。"
+      ],
+      "id": "fq-auto-f218ffad3e09e839cff1c38929a55a73",
+      "public_category": "featured",
+      "question": [
+        "Rule: first shift each letter one step forward in the alphabet, then reverse the result. What does \"BAG\" become?",
+        "规则：先把每个字母在字母表中向后移 1 位，再把结果倒过来。\"BAG\" 会变成什么？",
+        [
+          "\"HBC\"|\"HBC\"",
+          "\"HCB\"|\"HCB\"",
+          "\"CBH\"|\"CBH\"",
+          "\"BHC\"|\"BHC\""
+        ],
+        0
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "For an ideal gas in a rigid tank, n is proportional to P/T when V is fixed. The tank starts at 100 kPa and 300 K, then after heating to 360 K the valve opens until pressure returns to 100 kPa again. So the final amount is (100/360) divided by (100/300) of the original, which is 300/360 = 5/6. The other fractions either ignore the temperature change or move the ratio the wrong way.",
+        "对固定体积中的理想气体，n 与 P/T 成正比。气体先从 300 K 加热到 360 K，再放气回到 100 kPa。最终物质的量是原来的 300/360，也就是 5/6。其余选项要么忽略了温度变化，要么把比例方向弄反。"
+      ],
+      "id": "fq-auto-f62c6117c90be86075c1b07f3811a901",
+      "public_category": "trivia",
+      "question": [
+        "A rigid 2.0 L tank holds an ideal gas at 100 kPa and 300 K. It is heated to 360 K, then a valve briefly opens until pressure returns to 100 kPa. Assuming no gas leaves except through the valve, what fraction of the original gas remains?",
+        "一个刚性 2.0 L 罐内装有理想气体，初态为 100 kPa 和 300 K。它先被加热到 360 K，然后短暂打开阀门直到压力回到 100 kPa。假设除了阀门外没有气体流失，最后剩下原来气体的几分之几？",
+        [
+          "1/2|1/2",
+          "2/3|2/3",
+          "5/6|5/6",
+          "6/5|6/5"
+        ],
+        2
+      ]
+    }
+  ],
+  "schema_version": 3
+}

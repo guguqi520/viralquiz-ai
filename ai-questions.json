@@ -822,7 +822,22 @@
     "trivia",
     "visual",
     "featured",
-    "featured"
+    "featured",
+    "ai",
+    "featured",
+    "visual",
+    "visual",
+    "trivia",
+    "logic",
+    "ai",
+    "visual",
+    "trivia",
+    "logic",
+    "featured",
+    "ai",
+    "logic",
+    "featured",
+    "trivia"
   ],
   "questions": [
     [
@@ -9875,6 +9890,171 @@
         "IG|IG",
         "NI|NI",
         "NG|NG"
+      ],
+      2
+    ],
+    [
+      "A rectangle has width w and length w+3. Its area is 70. What are its dimensions?",
+      "一个长方形的宽是w，长是w+3。面积是70。它的长和宽分别是多少？",
+      [
+        "7 and 10|7 和 10",
+        "5 and 8|5 和 8",
+        "6 and 9|6 和 9",
+        "8 and 11|8 和 11"
+      ],
+      0
+    ],
+    [
+      "Rule: replace each letter with the one two steps later in the alphabet, then reverse the result. Apply it to \"dome\". Which option appears?",
+      "规则：把每个字母换成字母表中往后第 2 个字母，然后把结果倒过来。把这个规则用在 \"dome\" 上。出现的是哪个选项？",
+      [
+        "gofq|gofq",
+        "goqf|goqf",
+        "gqof|gqof",
+        "foqg|foqg"
+      ],
+      1
+    ],
+    [
+      "Rule: reverse the row, then flip every arrow and triangle. Source row: ▲ → ● ↓. Student row: ↑ ● → ▼. Which symbol should replace the wrong third position?",
+      "规则：先把整行倒过来，再把每个箭头和三角形翻转。源行：▲ → ● ↓。学生写成：↑ ● → ▼。哪一个符号应替换错误的第三个位置？",
+      [
+        "↑|↑",
+        "→|→",
+        "←|←",
+        "▼|▼"
+      ],
+      2
+    ],
+    [
+      "Rule: reverse the whole row, then flip every arrow and advance every shape one step in this cycle: ▲→●→■→▲. Start: ▲ → ● ←. What appears?",
+      "规则：先把整行倒过来，再把每个箭头翻转，并让每个图形按这个循环前进一步：▲→●→■→▲。起始：▲ → ● ←。会出现什么？",
+      [
+        "→ ■ ← ●|→ ■ ← ●",
+        "→ ● ← ■|→ ● ← ■",
+        "← ■ → ●|← ■ → ●",
+        "→ ■ → ●|→ ■ → ●"
+      ],
+      0
+    ],
+    [
+      "A sealed ideal gas has 2.0 L at 100 kPa and 300 K. First it is heated to 450 K at constant pressure, then compressed to 1.5 L at constant temperature. What is the final pressure?",
+      "一份密封的理想气体在 300 K、100 kPa 时体积是 2.0 L。先在压强不变时加热到 450 K，再在温度不变时压缩到 1.5 L。最终压强是多少？",
+      [
+        "150 kPa|150 kPa",
+        "200 kPa|200 kPa",
+        "225 kPa|225 kPa",
+        "300 kPa|300 kPa"
+      ],
+      1
+    ],
+    [
+      "Four cards are stacked top to bottom. A is above B. B is above C. D is below B but above C. Which card is second from the top?",
+      "四张卡从上到下叠放。A 在 B 上面。B 在 C 上面。D 在 B 下面但在 C 上面。哪张卡排在第二位？",
+      [
+        "A|A",
+        "B|B",
+        "C|C",
+        "D|D"
+      ],
+      1
+    ],
+    [
+      "A rectangle's length is 5 cm more than its width. Its area is 84 square centimetres. What is the width?",
+      "一个矩形的长比宽多 5 厘米。面积是 84 平方厘米。宽是多少？",
+      [
+        "6|6",
+        "7|7",
+        "8|8",
+        "9|9"
+      ],
+      1
+    ],
+    [
+      "Rule: swap each adjacent pair in the row. Source row: ▲ → ● ↓. Student row: → ▲ ● ↓. Which symbol should be in position 3?",
+      "规则：把整行中每一对相邻符号互换位置。源行：▲ → ● ↓。学生写成：→ ▲ ● ↓。第 3 个位置应该是什么符号？",
+      [
+        "▲|▲",
+        "●|●",
+        "→|→",
+        "↓|↓"
+      ],
+      3
+    ],
+    [
+      "Cup A has 200 mL coffee and 100 mL milk. Cup B has 50 mL coffee and 150 mL milk. After mixing A well, 60 mL is poured from A into B, and B is mixed well. What is B's coffee concentration?",
+      "A杯有200 mL咖啡和100 mL牛奶。B杯有50 mL咖啡和150 mL牛奶。把A充分混匀后，从A倒60 mL到B，再把B充分混匀。此时B的咖啡浓度是多少？",
+      [
+        "2/5|2/5",
+        "1/3|1/3",
+        "9/26|9/26",
+        "3/10|3/10"
+      ],
+      2
+    ],
+    [
+      "Three lockers A, B, and C contain 1, 2, and 3 exactly once. A is not 1. B is greater than A. C is not 3. Which locker has 1?",
+      "三个柜子 A、B、C 里 1、2、3 各出现一次。A 不是 1。B 比 A 大。C 不是 3。哪个柜子里是 1？",
+      [
+        "A|A",
+        "B|B",
+        "C|C",
+        "Cannot be determined|无法确定"
+      ],
+      2
+    ],
+    [
+      "Rule: take the quoted English token 'SPOT', shift every letter forward by 1 in the alphabet, then reverse the result. Which option is produced?",
+      "规则：把引号里的英文 token 'SPOT' 中每个字母都在字母表中前移 1 位，然后把结果倒序。哪个选项是得到的结果？",
+      [
+        "UPQT|UPQT",
+        "TQPU|TQPU",
+        "VQPU|VQPU",
+        "UPQS|UPQS"
+      ],
+      0
+    ],
+    [
+      "A drone follows → → ↑ ← ↓. Then the whole path is reversed and each arrow is flipped. What is the final displacement?",
+      "一架无人机按→→↑←↓飞行。然后整条路径倒序，并把每个箭头都取反。最终位移是多少？",
+      [
+        "1 step east|向东1步",
+        "No movement|没有位移",
+        "1 step west|向西1步",
+        "2 steps west|向西2步"
+      ],
+      2
+    ],
+    [
+      "Three envelopes R, G, and B contain 1, 2, and 3 coins in some order. B has an even number. G is not 1. R has fewer coins than G and is not 3. How many coins are in G?",
+      "三个信封R、G、B分别装着1、2、3枚硬币，顺序未知。B是偶数。G不是1。R比G少，而且R不是3。G里有几枚硬币？",
+      [
+        "1|1",
+        "3|3",
+        "2|2",
+        "4|4"
+      ],
+      1
+    ],
+    [
+      "Rule: first shift each letter one step forward in the alphabet, then reverse the result. What does \"BAG\" become?",
+      "规则：先把每个字母在字母表中向后移 1 位，再把结果倒过来。\"BAG\" 会变成什么？",
+      [
+        "\"HBC\"|\"HBC\"",
+        "\"HCB\"|\"HCB\"",
+        "\"CBH\"|\"CBH\"",
+        "\"BHC\"|\"BHC\""
+      ],
+      0
+    ],
+    [
+      "A rigid 2.0 L tank holds an ideal gas at 100 kPa and 300 K. It is heated to 360 K, then a valve briefly opens until pressure returns to 100 kPa. Assuming no gas leaves except through the valve, what fraction of the original gas remains?",
+      "一个刚性 2.0 L 罐内装有理想气体，初态为 100 kPa 和 300 K。它先被加热到 360 K，然后短暂打开阀门直到压力回到 100 kPa。假设除了阀门外没有气体流失，最后剩下原来气体的几分之几？",
+      [
+        "1/2|1/2",
+        "2/3|2/3",
+        "5/6|5/6",
+        "6/5|6/5"
       ],
       2
     ]
