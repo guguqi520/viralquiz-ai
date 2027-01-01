@@ -1,5 +1,5 @@
 {
-  "accepted_count": 20,
+  "accepted_count": 42,
   "audience": "free",
   "date": "2027-01-02",
   "review_policy": "ai_independent_review_v1",
@@ -27,6 +27,27 @@
       ]
     },
     {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Reverse BREAD to get DAERB. Then shift each consonant forward by one letter while leaving vowels unchanged: D becomes E, R becomes S, and B becomes C. That gives EAESC. The distractors each break one part of the rule, either by moving a vowel or by keeping a consonant unchanged.",
+        "先把 BREAD 倒序得到 DAERB，再把每个辅音前移一位、元音不变：D 变 E，R 变 S，B 变 C，于是得到 EAESC。干扰项都违背了某一步规则，要么动了元音，要么漏改了辅音。"
+      ],
+      "id": "fq-auto-0da4d7b651d6c6e5adbc59d69101323f",
+      "public_category": "featured",
+      "question": [
+        "Rule: reverse the token, then shift every consonant one letter forward in the alphabet while leaving vowels unchanged. Apply it to BREAD. Which option appears?",
+        "规则：先倒序词元，再把每个辅音在字母表中前移一位，元音保持不变。把这条规则用在 BREAD 上。出现的是哪个选项？",
+        [
+          "EAESC|EAESC",
+          "EAESB|EAESB",
+          "DAESC|DAESC",
+          "EASBC|EASBC"
+        ],
+        0
+      ]
+    },
+    {
       "category": "math",
       "difficulty": "easy",
       "explanation": [
@@ -45,6 +66,27 @@
           "7|7"
         ],
         2
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "A vertical mirror reverses left-to-right order and flips each arrow horizontally. In the row ↖ ▲ →, the symbol ↖ becomes ↗, ▲ stays ▲, and → becomes ←. Reversing the order then gives ← ▲ ↗. That matches only the first choice. The other rows keep the wrong order or the wrong arrow directions.",
+        "竖直镜面对图案要做两件事：左右顺序反转，并把每个箭头做水平翻折。原行是↖ ▲ →，其中↖变成↗，▲不变，→变成←。再把顺序反过来，就得到← ▲ ↗。只有第一个选项符合，其余要么顺序错，要么箭头方向错。"
+      ],
+      "id": "fq-auto-1622066cdfaf3a1b1f44c24382ccb0fb",
+      "public_category": "visual",
+      "question": [
+        "Reflect the row across a vertical mirror: ↖ ▲ →. What appears?",
+        "把这一行图案沿竖直镜面对称：↖ ▲ →。会出现什么？",
+        [
+          "← ▲ ↗|← ▲ ↗",
+          "↗ ▲ ←|↗ ▲ ←",
+          "→ ▲ ↙|→ ▲ ↙",
+          "↘ ▲ ←|↘ ▲ ←"
+        ],
+        0
       ]
     },
     {
@@ -132,6 +174,27 @@
       ]
     },
     {
+      "category": "logic",
+      "difficulty": "medium",
+      "explanation": [
+        "Brass cannot be in the top drawer, so brass must be in the bottom drawer. The shiny key must be in the top drawer. Since exactly one key is shiny, the bottom brass key is the dull one, so the top key must be steel and shiny. That makes the forced placement steel in the top drawer.",
+        "黄铜钥匙不能在上抽屉，所以黄铜钥匙一定在下抽屉。发亮的钥匙必须在上抽屉。又因为恰好只有一把钥匙是发亮的，所以下面的黄铜钥匙就是不发亮的那把，因此上面的只能是钢钥匙，而且它是发亮的。于是必然是钢钥匙在上抽屉。"
+      ],
+      "id": "fq-auto-32bbd6667beefeabc9054104bf6f0297",
+      "public_category": "logic",
+      "question": [
+        "There are two keys, brass and steel, and two drawers, top and bottom. Exactly one key is shiny. The brass key is not in the top drawer. The shiny key is in the top drawer. Which placement is forced?",
+        "有两把钥匙，黄铜和钢，以及两个抽屉，上和下。恰好只有一把钥匙是发亮的。黄铜钥匙不在上抽屉。发亮的钥匙在上抽屉。哪种摆放是必然的？",
+        [
+          "brass key in the top drawer|黄铜钥匙在上抽屉",
+          "steel key in the top drawer|钢钥匙在上抽屉",
+          "brass key in the bottom drawer|黄铜钥匙在下抽屉",
+          "both keys are shiny|两把钥匙都发亮"
+        ],
+        1
+      ]
+    },
+    {
       "category": "science",
       "difficulty": "easy",
       "explanation": [
@@ -150,6 +213,111 @@
           "300 kPa|300 kPa"
         ],
         1
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "Apply the exact rule to the quoted token MEAL: change each letter to the next letter in the alphabet, then reverse the whole result. M becomes N, E becomes F, A becomes B, and L becomes M, giving NFBM. Reversing that yields MBFN, so the first option is correct. The other choices are close-looking but do not follow both steps exactly.",
+        "按规则处理引号里的 token MEAL：先把每个字母都改成字母表中的下一个字母，再把整个结果倒过来。M 变成 N，E 变成 F，A 变成 B，L 变成 M，得到 NFBM；再倒过来就是 MBFN，所以第一项正确。其余选项看着像，但没有同时满足这两步。"
+      ],
+      "id": "fq-auto-4983e93d2e7cc52915675e02c0d6b1b5",
+      "public_category": "featured",
+      "question": [
+        "For the quoted English token MEAL, change each letter to the next letter in the alphabet, then reverse the whole result. Which option is correct?",
+        "对于引号里的英文 token MEAL，先把每个字母都改成字母表中的下一个字母，再把整个结果倒过来。哪一项正确？",
+        [
+          "MBFN|MBFN",
+          "NFBM|NFBM",
+          "MFBN|MFBN",
+          "BNFM|BNFM"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "For a floating block, the submerged fraction equals the block density divided by the liquid density. In freshwater, 3/4 is submerged, so the block density is 3/4 of freshwater. In a liquid 1.2 times denser, submerged fraction becomes (3/4)/1.2 = 5/8, so the part above the surface is 1 - 5/8 = 3/8. The mass stays the same, so only density ratio matters.",
+        "对漂浮物体来说，浸没体积分数等于物体密度除以液体密度。淡水里露出 1/4，说明有 3/4 浸没，所以方块密度是淡水密度的 3/4。换到密度是 1.2 倍的新液体中，浸没分数变成 (3/4)/1.2=5/8，因此露出水面的是 1-5/8=3/8。质量不变，所以只看密度比。"
+      ],
+      "id": "fq-auto-59fcea53046b6891980af9acc69397f9",
+      "public_category": "trivia",
+      "question": [
+        "A sealed uniform block floats. In freshwater, 1/4 of its volume is above the surface. Place it in another liquid that is 1.2 times as dense as freshwater; it still floats. Assume the block's mass stays the same. What fraction is above the surface now?",
+        "一个密封且均匀的方块会漂浮。在淡水中，它有 1/4 的体积露出水面。把它放入一种密度是淡水 1.2 倍的另一种液体中，它仍然漂浮。假设方块质量不变。现在露出水面的体积分数是多少？",
+        [
+          "1/4|1/4",
+          "1/2|1/2",
+          "3/8|3/8",
+          "5/8|5/8"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "For objects in the same liquid, lower average density means a higher floating position. Compute density for each sealed block: 40 g / 50 mL = 0.8 g/mL, 50 g / 50 mL = 1.0 g/mL, 55 g / 50 mL = 1.1 g/mL, and 65 g / 50 mL = 1.3 g/mL. The 40 g block is least dense, so it floats highest. The others are denser and sit lower or sink more.",
+        "在同一种液体里，平均密度越小，漂浮得越高。分别算密度：40 g / 50 mL = 0.8 g/mL，50 g / 50 mL = 1.0 g/mL，55 g / 50 mL = 1.1 g/mL，65 g / 50 mL = 1.3 g/mL。40 g 那个密度最小，所以浮得最高。其他都更密，因此位置更低。"
+      ],
+      "id": "fq-auto-6a5efc85cd800001eff365a563e5780a",
+      "public_category": "trivia",
+      "question": [
+        "Assume each sealed block has the same volume, 50 mL, and floats in water of density 1.0 g/mL. An object floats higher when its average density is lower. Which block floats highest: 40 g, 50 g, 55 g, or 65 g?",
+        "假设每个密封方块体积都相同，都是50 mL，并且浮在密度为1.0 g/mL的水中。物体平均密度越低，漂得越高。下面哪一个浮得最高：40 g、50 g、55 g，还是65 g？",
+        [
+          "40 g|40 g",
+          "50 g|50 g",
+          "55 g|55 g",
+          "65 g|65 g"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Apply the rule to each letter, then reverse the result. For DIP, shifting forward gives E J Q, and reversing that makes Q J E. None of the other tokens produce QJE under the same two-step rule, so DIP is the unique match.",
+        "按规则先把每个字母后移一位，再把结果倒过来。DIP 后移后是 E J Q，再倒序得到 Q J E。其余选项在同样两步规则下都不会变成 QJE，所以唯一答案是 DIP。"
+      ],
+      "id": "fq-auto-6ab802fbc1b735643225819b9ee039c5",
+      "public_category": "featured",
+      "question": [
+        "Rule: shift every letter forward by 1 in the alphabet, then reverse the result. Which quoted token becomes 'QJE'?",
+        "规则：把每个字母在字母表中向后移 1 位，然后把结果倒过来。哪个带引号的词会变成 'QJE'？",
+        [
+          "DIP|DIP",
+          "BNO|BNO",
+          "EIH|EIH",
+          "CJO|CJO"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "The jar’s mass stays 120 g, so its weight does not change. At the surface it encloses 100 mL, so it can displace 100 mL of water. When pressure doubles, the air pocket halves from 40 mL to 20 mL, so the outside volume becomes 80 mL. That means the buoyant force drops while mass stays the same, so it is more likely to sink than before. The unchanged-volume choices miss the compression fact.",
+        "罐子的质量保持 120 g 不变，所以重量不变。表面时它排开 100 mL 水。压力加倍时，气泡从 40 mL 缩到 20 mL，所以外部体积变成 80 mL。这样浮力变小而质量不变，因此它比原来更容易下沉。那些说体积不变的选项忽略了压缩这一事实。"
+      ],
+      "id": "fq-auto-728d065ba44599a567304da6efe25a5b",
+      "public_category": "trivia",
+      "question": [
+        "Assume water density is 1 g/mL, the sealed jar keeps the same mass, and only the trapped air compresses. A jar has 120 g mass, 60 mL solid contents, and 40 mL trapped air at the surface. When outside pressure doubles, the air volume halves. What is the best conclusion?",
+        "假设水的密度是 1 g/mL，密封罐质量不变，只有被困空气会压缩。一个罐子在表面时质量 120 g，固体内容物 60 mL，被困空气 40 mL。外界压强加倍时，空气体积减半。最合理的结论是什么？",
+        [
+          "It floats higher because its mass drops.|它会上浮得更高，因为质量变小了。",
+          "It stays exactly the same because only pressure changed.|它完全不变，因为只是压强变了。",
+          "It is more likely to sink because its displaced volume gets smaller.|它更可能下沉，因为排开水的体积变小了。",
+          "It must float higher because the air got compressed.|它一定会浮得更高，因为空气被压缩了。"
+        ],
+        2
       ]
     },
     {
@@ -195,6 +363,48 @@
       ]
     },
     {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "The rule is explicit: move the last letter of BIRD to the front, then shift every letter forward by 2. BIRD becomes DBIR after the move. Shifting gives FDKT. The other options do not match that two-step transformation. Because the same English token appears unchanged in both languages, the Chinese version is solvable by the same rule.",
+        "规则写得很清楚：先把 BIRD 的最后一个字母移到最前面，再把每个字母向后移2位。BIRD 先变成 DBIR，再变成 FDKT。其余选项都不符合这两步变换。中英文里都保留同一个英文 token，所以两种语言可按同一规则解。"
+      ],
+      "id": "fq-auto-76eaf048eb1dbfd458aa7cf06645726c",
+      "public_category": "featured",
+      "question": [
+        "For the token \"BIRD\", move the last letter to the front, then shift every letter forward by 2. Which option is the result?",
+        "对 token \"BIRD\"，先把最后一个字母移到最前面，再把每个字母向后移2位。哪一项是结果？",
+        [
+          "FDKT|FDKT",
+          "GELU|GELU",
+          "FCKT|FCKT",
+          "FDLT|FDLT"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "Rule: each arrow turns 90 degrees clockwise. From row 1, the correct row 2 must be → ↓ ← ↑. Comparing that with the shown row, only the third position is wrong because it should be ←, not ↑. The visible arrows, not the labels, determine the answer.",
+        "规则：每个箭头都顺时针旋转 90 度。由第1行可得第2行应是 → ↓ ← ↑。和题目给出的第2行相比，只有第3个位置错了，因为那里应该是 ←，不是 ↑。必须看箭头形状本身，而不是文字标签。"
+      ],
+      "id": "fq-auto-82c30355e2fc12e42a228d1f1e73c0c6",
+      "public_category": "visual",
+      "question": [
+        "Rule: each arrow rotates 90 degrees clockwise from one row to the next. Compare these rows and find the mismatch. Row 1: ↑ → ↓ ← . Row 2: → ↓ ↑ ↑ . Which position is wrong?",
+        "规则：每一行都由上一行中的每个箭头顺时针旋转 90 度得到。比较下面两行并找出错位。第1行：↑ → ↓ ←。第2行：→ ↓ ↑ ↑。哪一个位置错了？",
+        [
+          "1st position|第1个位置",
+          "2nd position|第2个位置",
+          "3rd position|第3个位置",
+          "4th position|第4个位置"
+        ],
+        2
+      ]
+    },
+    {
       "category": "patterns",
       "difficulty": "hard",
       "explanation": [
@@ -213,6 +423,27 @@
           "↓|↓"
         ],
         3
+      ]
+    },
+    {
+      "category": "logic",
+      "difficulty": "easy",
+      "explanation": [
+        "The bell time must be the instant that matches both clock offsets. If clock A is 12 minutes fast and shows 3:14, the true time is 3:02. Clock B is 8 minutes slow and shows 2:54, which also gives 3:02. That same moment makes the vault bell ring, so the true time is 3:02.",
+        "钟表A快12分钟却显示3:14，所以真实时间是3:02。钟表B慢8分钟却显示2:54，也同样推出真实时间是3:02。两块表指向同一时刻，因此保险库铃响时的真实时间是3:02。"
+      ],
+      "id": "fq-auto-89a6357e2b80e94ffb0a16d9b6d015fc",
+      "public_category": "logic",
+      "question": [
+        "A vault bell rings when two offset clocks agree with the same instant. Clock A is 12 minutes fast and reads 3:14. Clock B is 8 minutes slow and reads 2:54. What is the true time when the bell rings?",
+        "保险库铃在两只有偏差的钟对应同一时刻时响起。钟A快12分钟，读数是3:14。钟B慢8分钟，读数是2:54。铃响时的真实时间是多少？",
+        [
+          "2:58|3:00:00? no",
+          "3:05|3:05",
+          "3:02|3:02",
+          "3:10|3:10"
+        ],
+        2
       ]
     },
     {
@@ -237,6 +468,27 @@
       ]
     },
     {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "Each row moves one step forward in the symbol cycle ★ ○ ■ ▲ and drops the leftmost symbol. Starting from ★ ○ ■, the next row is ○ ■ ▲, then ■ ▲ ★, so the following row must be ▲ ★ ○. The answer must match both the shifted pattern and the visible cycle.",
+        "每一行都在符号循环 ★ ○ ■ ▲ 中向前平移一格，并去掉最左边的符号。由 ★ ○ ■ 得到下一行 ○ ■ ▲，再得到 ■ ▲ ★，所以下一行只能是 ▲ ★ ○。答案必须同时符合平移规则和可见的循环顺序。"
+      ],
+      "id": "fq-auto-90784ce57ff634785ee96278df74e4c0",
+      "public_category": "visual",
+      "question": [
+        "Use the visible cycle ★ ○ ■ ▲. Each new row is made by deleting the first symbol of the previous row and appending the next symbol in that cycle. If the rows are ★ ○ ■, then ○ ■ ▲, then ■ ▲ ★, what is the next row?",
+        "使用可见循环 ★ ○ ■ ▲。每一行都由上一行删去第一个符号，再按该循环补上下一符号而成。若前三行是 ★ ○ ■、○ ■ ▲、■ ▲ ★，下一行是什么？",
+        [
+          "★ ○ ▲|★ ○ ▲",
+          "○ ▲ ★|○ ▲ ★",
+          "■ ★ ○|■ ★ ○",
+          "▲ ★ ○|▲ ★ ○"
+        ],
+        3
+      ]
+    },
+    {
       "category": "logic",
       "difficulty": "easy",
       "explanation": [
@@ -258,6 +510,27 @@
       ]
     },
     {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "Apply the rule to Row A. Triangle fill flips, circle fill flips, and each arrow rotates 90 degrees clockwise. So ▲ becomes △, ○ becomes ●, → becomes ↓, and ← becomes ↑. The correct transformed row is △ ● ↓ ↑. In the printed Row B, only the third symbol is wrong because it shows ← instead of ↓.",
+        "把规则作用在 A 行上。三角形要翻转实心状态，圆形也要翻转实心状态，每个箭头顺时针转 90 度。所以 ▲ 变成 △，○ 变成 ●，→ 变成 ↓，← 变成 ↑。正确结果应是 △ ● ↓ ↑。印出的 B 行里只有第三个符号错了，因为它写成了 ←，本应是 ↓。"
+      ],
+      "id": "fq-auto-9f577944b17ce0b461260b981e679e87",
+      "public_category": "visual",
+      "question": [
+        "Row A: ▲ ○ → ←. Rule: flip the fill of ▲ and ○, and rotate every arrow 90 degrees clockwise. Row B is printed as △ ● ← ↑. Which position in Row B is wrong?",
+        "A行：▲ ○ → ←。规则：▲ 和 ○ 都要翻转实心状态，每个箭头都顺时针旋转 90 度。印出的 B 行是 △ ● ← ↑。B 行里哪一位错了？",
+        [
+          "first position|第1位",
+          "second position|第2位",
+          "third position|第3位",
+          "fourth position|第4位"
+        ],
+        2
+      ]
+    },
+    {
       "category": "words",
       "difficulty": "medium",
       "explanation": [
@@ -274,6 +547,48 @@
           "TQPU|TQPU",
           "VQPU|VQPU",
           "UPQS|UPQS"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "Count only adjacent equal dot pairs, and count overlapping pairs separately. In ●●●○○●●○●●, the matches are positions 1-2, 2-3, 4-5, 6-7, and 9-10. That gives 5 total. The other choices miss one of the overlaps or add a non-match.",
+        "只数相邻且相同的点对，而且重叠也要分别计算。在 ●●●○○●●○●● 里，匹配的是第1-2、2-3、4-5、6-7、9-10位，共5对。其他选项不是漏掉重叠，就是把不相同的点也算进去了。"
+      ],
+      "id": "fq-auto-a4c2326269bfe9a13040460b5d4ebcc2",
+      "public_category": "ai",
+      "question": [
+        "Using this rule, count every adjacent pair of the same dot, including overlaps: ●●●○○●●○●●. How many matches are there?",
+        "按这个规则，数出所有相邻且相同的点对，包括重叠部分：●●●○○●●○●●。一共有多少个匹配？",
+        [
+          "4|4",
+          "6|6",
+          "5|5",
+          "7|7"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "logic",
+      "difficulty": "medium",
+      "explanation": [
+        "Test each possible bell room against the rule that exactly one sign is true. If the bell is in A, Ada's sign is false, Bo's sign is true, and Cy's sign is false, so exactly one sign is true. If the bell is in B or C, two signs become true. Therefore the bell must be in room A, and option 1 is the only fit.",
+        "检验每个房间是否满足“恰好一个牌子为真”。若铃在A，Ada的话为假，Bo的话为真，Cy的话为假，正好一个为真。若铃在B或C，就会有两个牌子为真。因此铃在A房间，只有选项1符合。"
+      ],
+      "id": "fq-auto-a9c06d8b770a9eace298c1f86d3776ca",
+      "public_category": "logic",
+      "question": [
+        "Exactly one sign is true. Ada says: The bell is not in room A. Bo says: The bell is in room A or room C. Cy says: The bell is in room B. Which room has the bell?",
+        "恰好有一个牌子是真的。Ada说：铃不在A房间。Bo说：铃在A房间或C房间。Cy说：铃在B房间。铃在哪个房间？",
+        [
+          "Room A|A房间",
+          "Room B|B房间",
+          "Room C|C房间",
+          "Cannot be determined|无法确定"
         ],
         0
       ]
@@ -342,6 +657,27 @@
       ]
     },
     {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "To minimize the difference, pair the largest digit with the smallest digit in one number and the remaining two digits in the other number, then compare all possible pairings. The candidates are 96-41=55, 94-61=33, 91-64=27, 69-14=55, 49-16=33, and 46-19=27. The smallest possible difference is 27. Any other arrangement gives a larger gap.",
+        "要让差最小，就把四个数字分成两组两位数并逐一比较。可得到 96-41=55、94-61=33、91-64=27、69-14=55、49-16=33、46-19=27。最小差是27。其他分法的差都更大。"
+      ],
+      "id": "fq-auto-be9b025933486eaa9afb1101b36eafb3",
+      "public_category": "ai",
+      "question": [
+        "Use the digits 1, 4, 6, and 9 once each to form two two-digit numbers. What is the smallest possible difference between the larger and smaller number?",
+        "把数字1、4、6、9各用一次，组成两个两位数。较大数减较小数的最小可能差是多少？",
+        [
+          "19|19",
+          "21|21",
+          "33|33",
+          "27|27"
+        ],
+        3
+      ]
+    },
+    {
       "category": "words",
       "difficulty": "medium",
       "explanation": [
@@ -366,6 +702,48 @@
       "category": "math",
       "difficulty": "easy",
       "explanation": [
+        "Let the tens digit be t and the ones digit be u. The clue says u = t + 3 and t + u = 11. So 2t + 3 = 11, which gives t = 4 and u = 7. The only matching number is 47. The other choices break either the digit gap or the sum.",
+        "设十位为 t，个位为 u。题目给出 u = t + 3，且 t + u = 11。于是 2t + 3 = 11，得到 t = 4，u = 7。唯一符合的是 47。其他选项要么位差不对，要么数字和不对。"
+      ],
+      "id": "fq-auto-cb1544829420c2b3361c7fc08d18d1b7",
+      "public_category": "ai",
+      "question": [
+        "A two-digit number has digits t and u. The ones digit is 3 more than the tens digit, and the digit sum is 11. What number is it?",
+        "一个两位数的十位是 t，个位比十位大 3，而且两位数字之和是 11。这个数是多少？",
+        [
+          "47|47",
+          "38|38",
+          "56|56",
+          "74|74"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "logic",
+      "difficulty": "easy",
+      "explanation": [
+        "A fast clock reads 9:14 and is 6 minutes ahead, so the real time is 9:08. The slow clock reads 9:04 and is 4 minutes behind, which also gives 9:08. The only consistent bell time is 9:08, so the other clock readings are traps.",
+        "快钟显示 9:14，而它比真实时间快 6 分钟，所以真实时间是 9:08。慢钟显示 9:04，而它比真实时间慢 4 分钟，也同样得到 9:08。唯一一致的铃响时刻就是 9:08，其余选项都是干扰。"
+      ],
+      "id": "fq-auto-d3c364479fc5d6eec3dcc4a9348ff535",
+      "public_category": "logic",
+      "question": [
+        "A vault bell rings at one real time. Clock F is 6 minutes fast and shows 9:14 when the bell rings. Clock S is 4 minutes slow and shows 9:04 at that same instant. What is the real time?",
+        "金库铃在某个真实时刻响起。快钟 F 比真实时间快 6 分钟，铃响时它显示 9:14。慢钟 S 比真实时间慢 4 分钟，同一时刻它显示 9:04。真实时间是多少？",
+        [
+          "9:06|9:06",
+          "9:07|9:07",
+          "9:08|9:08",
+          "9:09|9:09"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
         "The first blank must make 8□ - □1 equal 53. Testing the available cards gives 84 - 31 = 53, so the first blank is 4. The other cards do not work because they make the subtraction too small or too large.",
         "第一个空要使 8□ - □1 等于 53。检查可用数字可得 84 - 31 = 53，所以第一个空是 4。其他数字都不行，因为会让差太小或太大。"
       ],
@@ -381,6 +759,69 @@
           "9|9"
         ],
         1
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "The rule is that a fish gasps only when dissolved oxygen is below 8 mg/L. Tank A changes from 7.2 to 8.1 mg/L, so it ends above the threshold. Tank B changes from 8.4 to 8.1 mg/L, also above the threshold. Therefore neither fish is gasping, and that is the only option that fits both tanks.",
+        "题目规定只有当溶解氧低于8 mg/L时鱼才会张口呼吸。A缸从7.2升到8.1 mg/L，已经高于阈值；B缸从8.4降到8.1 mg/L，也仍高于阈值。所以两条鱼都不会张口呼吸，只有“都不是”符合。"
+      ],
+      "id": "fq-auto-e2d19f8e98245b8149ae7c55c4e13c75",
+      "public_category": "trivia",
+      "question": [
+        "Two fish sit in separate tanks. A fish gasps only if dissolved oxygen is below 8 mg/L. Tank A starts at 7.2 mg/L and then rises by 0.9. Tank B starts at 8.4 mg/L and then drops by 0.3. Assuming no other change, which fish gasps now?",
+        "两条鱼分别在不同水箱里。只有当溶解氧低于8 mg/L时，鱼才会张口呼吸。A缸起初是7.2 mg/L，之后上升0.9。B缸起初是8.4 mg/L，之后下降0.3。假设没有别的变化，现在哪条鱼在张口呼吸？",
+        [
+          "A only|A only",
+          "B only|B only",
+          "Both|Both",
+          "Neither|Neither"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "At the moment the vault clock reads 10:00:40, the true time is 18 seconds later: 10:00:58. The bell rings every 7 seconds starting at true 10:00:00, so strikes occur at 0, 7, 14, 21, 28, 35, 42, 49, and 56 seconds. Each sound reaches the microphone 1 second later, so the heard times are 1, 8, 15, 22, 29, 36, 43, 50, and 57 seconds. By true 10:00:58, all 9 have been heard. Any other count drops either the 1-second delay or the 18-second clock offset.",
+        "当金库钟读数为 10:00:40 时，真实时间要晚 18 秒，也就是 10:00:58。钟每隔 7 秒敲一次，且从真实 10:00:00 开始，所以敲钟时刻是 0、7、14、21、28、35、42、49、56 秒。声音再晚 1 秒到麦克风，因此听到的时刻是 1、8、15、22、29、36、43、50、57 秒。到真实 10:00:58 为止，一共已经听到 9 次。其他答案都会漏掉 1 秒传播或 18 秒钟慢其中之一。"
+      ],
+      "id": "fq-auto-e8d7a86d0af287bf165821109a12699d",
+      "public_category": "ai",
+      "question": [
+        "A vault bell rings every 7 s starting at true 10:00:00. Sound takes 1 s to reach a microphone. The vault clock is 18 s slow. By the time the clock shows 10:00:40, how many bell sounds have been heard?",
+        "金库里的钟从真实 10:00:00 开始每隔 7 s 敲一次。声音到麦克风要 1 s。金库钟慢 18 s。到钟面显示 10:00:40 时，一共已经听到几次钟声？",
+        [
+          "8|8",
+          "9|9",
+          "10|10",
+          "11|11"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "logic",
+      "difficulty": "easy",
+      "explanation": [
+        "The microphone hears the bell 2 seconds after it is struck because sound takes 340 m in 1 s, so 680 m means 2 s. The vault clock is 18 s slow, so a displayed 10:00:12 means the true moment of recording is 10:00:30. Subtract the 2 s sound delay to get the strike at 10:00:28. The other options miss either the clock offset or the travel time, so only 10:00:28 fits both facts.",
+        "麦克风在敲钟后 2 秒才听到声音，因为 680 m 需要 2 s。金库钟慢 18 s，所以显示 10:00:12 时，真实时间是 10:00:30。再减去 2 s 传播时间，敲钟真实时刻就是 10:00:28。其余选项都会漏掉钟慢或声传播其中一项，只有 10:00:28 同时满足两条条件。"
+      ],
+      "id": "fq-auto-e9ce4db1f74f23e236f3bd759b4c8183",
+      "public_category": "logic",
+      "question": [
+        "No light delay. Sound travels 340 m/s. A microphone 680 m away records a single bell. The vault clock is 18 s slow. When the microphone records, the clock shows 10:00:12. What was the true bell time?",
+        "假设光无延迟。声速是 340 米/秒。一个距离 680 米的麦克风记录到一次钟声。金库里的钟慢 18 秒。麦克风记录到时，钟显示 10:00:12。真实的敲钟时刻是什么？",
+        [
+          "10:00:24|10:00:24",
+          "10:00:26|10:00:26",
+          "10:00:28|10:00:28",
+          "10:00:30|10:00:30"
+        ],
+        2
       ]
     },
     {
@@ -423,6 +864,27 @@
           "6/5|6/5"
         ],
         2
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "The rule says to shift each letter in MAP forward by one, with Z wrapping to A, then reverse the whole result. MAP becomes NBQ after shifting, and reversing NBQ gives QBN. The other options do not follow both steps in order.",
+        "规则要求先把 MAP 的每个字母都前移一位，Z 回到 A，再把结果整体倒过来。MAP 先变成 NBQ，再倒序得到 QBN。其他选项没有同时满足这两步。"
+      ],
+      "id": "fq-auto-fe67a82a67e6888216aaca8226d5e1bf",
+      "public_category": "featured",
+      "question": [
+        "Rule: take the quoted token \"MAP\", shift each letter forward by one with Z wrapping to A, then reverse the result. Which option matches?",
+        "规则：取引号中的词元 \"MAP\"，把每个字母都前移一位，Z 回到 A，然后把结果倒过来。哪一项匹配？",
+        [
+          "QBN|QBN",
+          "QNB|QNB",
+          "PBN|PBN",
+          "QAM|QAM"
+        ],
+        0
       ]
     }
   ],

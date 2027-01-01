@@ -842,7 +842,29 @@
     "visual",
     "trivia",
     "featured",
-    "ai"
+    "ai",
+    "featured",
+    "visual",
+    "logic",
+    "featured",
+    "trivia",
+    "trivia",
+    "featured",
+    "trivia",
+    "featured",
+    "visual",
+    "logic",
+    "visual",
+    "visual",
+    "ai",
+    "logic",
+    "ai",
+    "ai",
+    "logic",
+    "trivia",
+    "ai",
+    "logic",
+    "featured"
   ],
   "questions": [
     [
@@ -10117,6 +10139,248 @@
         "9|9"
       ],
       1
+    ],
+    [
+      "Rule: reverse the token, then shift every consonant one letter forward in the alphabet while leaving vowels unchanged. Apply it to BREAD. Which option appears?",
+      "规则：先倒序词元，再把每个辅音在字母表中前移一位，元音保持不变。把这条规则用在 BREAD 上。出现的是哪个选项？",
+      [
+        "EAESC|EAESC",
+        "EAESB|EAESB",
+        "DAESC|DAESC",
+        "EASBC|EASBC"
+      ],
+      0
+    ],
+    [
+      "Reflect the row across a vertical mirror: ↖ ▲ →. What appears?",
+      "把这一行图案沿竖直镜面对称：↖ ▲ →。会出现什么？",
+      [
+        "← ▲ ↗|← ▲ ↗",
+        "↗ ▲ ←|↗ ▲ ←",
+        "→ ▲ ↙|→ ▲ ↙",
+        "↘ ▲ ←|↘ ▲ ←"
+      ],
+      0
+    ],
+    [
+      "There are two keys, brass and steel, and two drawers, top and bottom. Exactly one key is shiny. The brass key is not in the top drawer. The shiny key is in the top drawer. Which placement is forced?",
+      "有两把钥匙，黄铜和钢，以及两个抽屉，上和下。恰好只有一把钥匙是发亮的。黄铜钥匙不在上抽屉。发亮的钥匙在上抽屉。哪种摆放是必然的？",
+      [
+        "brass key in the top drawer|黄铜钥匙在上抽屉",
+        "steel key in the top drawer|钢钥匙在上抽屉",
+        "brass key in the bottom drawer|黄铜钥匙在下抽屉",
+        "both keys are shiny|两把钥匙都发亮"
+      ],
+      1
+    ],
+    [
+      "For the quoted English token MEAL, change each letter to the next letter in the alphabet, then reverse the whole result. Which option is correct?",
+      "对于引号里的英文 token MEAL，先把每个字母都改成字母表中的下一个字母，再把整个结果倒过来。哪一项正确？",
+      [
+        "MBFN|MBFN",
+        "NFBM|NFBM",
+        "MFBN|MFBN",
+        "BNFM|BNFM"
+      ],
+      0
+    ],
+    [
+      "A sealed uniform block floats. In freshwater, 1/4 of its volume is above the surface. Place it in another liquid that is 1.2 times as dense as freshwater; it still floats. Assume the block's mass stays the same. What fraction is above the surface now?",
+      "一个密封且均匀的方块会漂浮。在淡水中，它有 1/4 的体积露出水面。把它放入一种密度是淡水 1.2 倍的另一种液体中，它仍然漂浮。假设方块质量不变。现在露出水面的体积分数是多少？",
+      [
+        "1/4|1/4",
+        "1/2|1/2",
+        "3/8|3/8",
+        "5/8|5/8"
+      ],
+      2
+    ],
+    [
+      "Assume each sealed block has the same volume, 50 mL, and floats in water of density 1.0 g/mL. An object floats higher when its average density is lower. Which block floats highest: 40 g, 50 g, 55 g, or 65 g?",
+      "假设每个密封方块体积都相同，都是50 mL，并且浮在密度为1.0 g/mL的水中。物体平均密度越低，漂得越高。下面哪一个浮得最高：40 g、50 g、55 g，还是65 g？",
+      [
+        "40 g|40 g",
+        "50 g|50 g",
+        "55 g|55 g",
+        "65 g|65 g"
+      ],
+      0
+    ],
+    [
+      "Rule: shift every letter forward by 1 in the alphabet, then reverse the result. Which quoted token becomes 'QJE'?",
+      "规则：把每个字母在字母表中向后移 1 位，然后把结果倒过来。哪个带引号的词会变成 'QJE'？",
+      [
+        "DIP|DIP",
+        "BNO|BNO",
+        "EIH|EIH",
+        "CJO|CJO"
+      ],
+      0
+    ],
+    [
+      "Assume water density is 1 g/mL, the sealed jar keeps the same mass, and only the trapped air compresses. A jar has 120 g mass, 60 mL solid contents, and 40 mL trapped air at the surface. When outside pressure doubles, the air volume halves. What is the best conclusion?",
+      "假设水的密度是 1 g/mL，密封罐质量不变，只有被困空气会压缩。一个罐子在表面时质量 120 g，固体内容物 60 mL，被困空气 40 mL。外界压强加倍时，空气体积减半。最合理的结论是什么？",
+      [
+        "It floats higher because its mass drops.|它会上浮得更高，因为质量变小了。",
+        "It stays exactly the same because only pressure changed.|它完全不变，因为只是压强变了。",
+        "It is more likely to sink because its displaced volume gets smaller.|它更可能下沉，因为排开水的体积变小了。",
+        "It must float higher because the air got compressed.|它一定会浮得更高，因为空气被压缩了。"
+      ],
+      2
+    ],
+    [
+      "For the token \"BIRD\", move the last letter to the front, then shift every letter forward by 2. Which option is the result?",
+      "对 token \"BIRD\"，先把最后一个字母移到最前面，再把每个字母向后移2位。哪一项是结果？",
+      [
+        "FDKT|FDKT",
+        "GELU|GELU",
+        "FCKT|FCKT",
+        "FDLT|FDLT"
+      ],
+      0
+    ],
+    [
+      "Rule: each arrow rotates 90 degrees clockwise from one row to the next. Compare these rows and find the mismatch. Row 1: ↑ → ↓ ← . Row 2: → ↓ ↑ ↑ . Which position is wrong?",
+      "规则：每一行都由上一行中的每个箭头顺时针旋转 90 度得到。比较下面两行并找出错位。第1行：↑ → ↓ ←。第2行：→ ↓ ↑ ↑。哪一个位置错了？",
+      [
+        "1st position|第1个位置",
+        "2nd position|第2个位置",
+        "3rd position|第3个位置",
+        "4th position|第4个位置"
+      ],
+      2
+    ],
+    [
+      "A vault bell rings when two offset clocks agree with the same instant. Clock A is 12 minutes fast and reads 3:14. Clock B is 8 minutes slow and reads 2:54. What is the true time when the bell rings?",
+      "保险库铃在两只有偏差的钟对应同一时刻时响起。钟A快12分钟，读数是3:14。钟B慢8分钟，读数是2:54。铃响时的真实时间是多少？",
+      [
+        "2:58|3:00:00? no",
+        "3:05|3:05",
+        "3:02|3:02",
+        "3:10|3:10"
+      ],
+      2
+    ],
+    [
+      "Use the visible cycle ★ ○ ■ ▲. Each new row is made by deleting the first symbol of the previous row and appending the next symbol in that cycle. If the rows are ★ ○ ■, then ○ ■ ▲, then ■ ▲ ★, what is the next row?",
+      "使用可见循环 ★ ○ ■ ▲。每一行都由上一行删去第一个符号，再按该循环补上下一符号而成。若前三行是 ★ ○ ■、○ ■ ▲、■ ▲ ★，下一行是什么？",
+      [
+        "★ ○ ▲|★ ○ ▲",
+        "○ ▲ ★|○ ▲ ★",
+        "■ ★ ○|■ ★ ○",
+        "▲ ★ ○|▲ ★ ○"
+      ],
+      3
+    ],
+    [
+      "Row A: ▲ ○ → ←. Rule: flip the fill of ▲ and ○, and rotate every arrow 90 degrees clockwise. Row B is printed as △ ● ← ↑. Which position in Row B is wrong?",
+      "A行：▲ ○ → ←。规则：▲ 和 ○ 都要翻转实心状态，每个箭头都顺时针旋转 90 度。印出的 B 行是 △ ● ← ↑。B 行里哪一位错了？",
+      [
+        "first position|第1位",
+        "second position|第2位",
+        "third position|第3位",
+        "fourth position|第4位"
+      ],
+      2
+    ],
+    [
+      "Using this rule, count every adjacent pair of the same dot, including overlaps: ●●●○○●●○●●. How many matches are there?",
+      "按这个规则，数出所有相邻且相同的点对，包括重叠部分：●●●○○●●○●●。一共有多少个匹配？",
+      [
+        "4|4",
+        "6|6",
+        "5|5",
+        "7|7"
+      ],
+      2
+    ],
+    [
+      "Exactly one sign is true. Ada says: The bell is not in room A. Bo says: The bell is in room A or room C. Cy says: The bell is in room B. Which room has the bell?",
+      "恰好有一个牌子是真的。Ada说：铃不在A房间。Bo说：铃在A房间或C房间。Cy说：铃在B房间。铃在哪个房间？",
+      [
+        "Room A|A房间",
+        "Room B|B房间",
+        "Room C|C房间",
+        "Cannot be determined|无法确定"
+      ],
+      0
+    ],
+    [
+      "Use the digits 1, 4, 6, and 9 once each to form two two-digit numbers. What is the smallest possible difference between the larger and smaller number?",
+      "把数字1、4、6、9各用一次，组成两个两位数。较大数减较小数的最小可能差是多少？",
+      [
+        "19|19",
+        "21|21",
+        "33|33",
+        "27|27"
+      ],
+      3
+    ],
+    [
+      "A two-digit number has digits t and u. The ones digit is 3 more than the tens digit, and the digit sum is 11. What number is it?",
+      "一个两位数的十位是 t，个位比十位大 3，而且两位数字之和是 11。这个数是多少？",
+      [
+        "47|47",
+        "38|38",
+        "56|56",
+        "74|74"
+      ],
+      0
+    ],
+    [
+      "A vault bell rings at one real time. Clock F is 6 minutes fast and shows 9:14 when the bell rings. Clock S is 4 minutes slow and shows 9:04 at that same instant. What is the real time?",
+      "金库铃在某个真实时刻响起。快钟 F 比真实时间快 6 分钟，铃响时它显示 9:14。慢钟 S 比真实时间慢 4 分钟，同一时刻它显示 9:04。真实时间是多少？",
+      [
+        "9:06|9:06",
+        "9:07|9:07",
+        "9:08|9:08",
+        "9:09|9:09"
+      ],
+      2
+    ],
+    [
+      "Two fish sit in separate tanks. A fish gasps only if dissolved oxygen is below 8 mg/L. Tank A starts at 7.2 mg/L and then rises by 0.9. Tank B starts at 8.4 mg/L and then drops by 0.3. Assuming no other change, which fish gasps now?",
+      "两条鱼分别在不同水箱里。只有当溶解氧低于8 mg/L时，鱼才会张口呼吸。A缸起初是7.2 mg/L，之后上升0.9。B缸起初是8.4 mg/L，之后下降0.3。假设没有别的变化，现在哪条鱼在张口呼吸？",
+      [
+        "A only|A only",
+        "B only|B only",
+        "Both|Both",
+        "Neither|Neither"
+      ],
+      3
+    ],
+    [
+      "A vault bell rings every 7 s starting at true 10:00:00. Sound takes 1 s to reach a microphone. The vault clock is 18 s slow. By the time the clock shows 10:00:40, how many bell sounds have been heard?",
+      "金库里的钟从真实 10:00:00 开始每隔 7 s 敲一次。声音到麦克风要 1 s。金库钟慢 18 s。到钟面显示 10:00:40 时，一共已经听到几次钟声？",
+      [
+        "8|8",
+        "9|9",
+        "10|10",
+        "11|11"
+      ],
+      1
+    ],
+    [
+      "No light delay. Sound travels 340 m/s. A microphone 680 m away records a single bell. The vault clock is 18 s slow. When the microphone records, the clock shows 10:00:12. What was the true bell time?",
+      "假设光无延迟。声速是 340 米/秒。一个距离 680 米的麦克风记录到一次钟声。金库里的钟慢 18 秒。麦克风记录到时，钟显示 10:00:12。真实的敲钟时刻是什么？",
+      [
+        "10:00:24|10:00:24",
+        "10:00:26|10:00:26",
+        "10:00:28|10:00:28",
+        "10:00:30|10:00:30"
+      ],
+      2
+    ],
+    [
+      "Rule: take the quoted token \"MAP\", shift each letter forward by one with Z wrapping to A, then reverse the result. Which option matches?",
+      "规则：取引号中的词元 \"MAP\"，把每个字母都前移一位，Z 回到 A，然后把结果倒过来。哪一项匹配？",
+      [
+        "QBN|QBN",
+        "QNB|QNB",
+        "PBN|PBN",
+        "QAM|QAM"
+      ],
+      0
     ]
   ],
   "routing_policy": "content-category-v1",
