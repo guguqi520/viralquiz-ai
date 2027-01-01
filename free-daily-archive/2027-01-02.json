@@ -1,5 +1,5 @@
 {
-  "accepted_count": 42,
+  "accepted_count": 50,
   "audience": "free",
   "date": "2027-01-02",
   "review_policy": "ai_independent_review_v1",
@@ -43,6 +43,27 @@
           "EAESB|EAESB",
           "DAESC|DAESC",
           "EASBC|EASBC"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "A vertical mirror reverses the order of the strip and flips each left-right arrow. Starting from [← ○ ↗], the mirror image is [↖ ○ →]. Only option 0 has both the reversed placement and the correct arrow directions. The distractors keep the middle but miss one or both arrow flips.",
+        "竖直镜子会让整条图案左右对调，并把每个左右方向箭头翻成相反方向。从 [← ○ ↗] 出发，镜像应为 [↖ ○ →]。只有选项0同时满足位置倒置和箭头方向翻转。干扰项虽然保留了中间符号，但至少有一个箭头翻错了。"
+      ],
+      "id": "fq-auto-0fd9c2a93c186485c5a1bc0c20fb7452",
+      "public_category": "visual",
+      "question": [
+        "A strip shows [← ○ ↗]. Reflect it across a vertical mirror. Which option is the result?",
+        "一条符号带显示 [← ○ ↗]。把它按竖直镜子反射后，哪一项是结果？",
+        [
+          "[↖ ○ →]|[↖ ○ →]",
+          "[→ ○ ↖]|[→ ○ ↖]",
+          "[↗ ○ ←]|[↗ ○ ←]",
+          "[↖ ○ ←]|[↖ ○ ←]"
         ],
         0
       ]
@@ -153,6 +174,27 @@
       ]
     },
     {
+      "category": "logic",
+      "difficulty": "medium",
+      "explanation": [
+        "From A wrote to B, B cannot write to B, so B cannot be the sender of the note received by B. From C wrote to A, the remaining senders are B and D, and the remaining recipients are C and D. Since B cannot send to itself, B must send to D, and D must send to C. Therefore B wrote to D. The other options violate the no-self rule or leave a recipient unmatched.",
+        "已知 A 写给 B，B 不能再写给 B，所以 B 不可能是收到 B 那张纸条的人。又已知 C 写给 A，剩下的写信人只有 B 和 D，剩下的收信人只有 C 和 D。由于 B 不能写给自己，只能是 B 写给 D，D 再写给 C。所以写给 D 的人是 B。其余选项都会违背不能写给自己的规则，或者无法一一对应。"
+      ],
+      "id": "fq-auto-30a828e323213cf56a346e0be22b4d01",
+      "public_category": "logic",
+      "question": [
+        "Four friends A, B, C, and D each wrote one anonymous note and received one. No one wrote to themselves. A wrote to B, and C wrote to A. Who wrote to D?",
+        "四个人 A、B、C、D 每人都写了一张匿名纸条并收到一张。没有人写给自己。已知 A 写给了 B，C 写给了 A。谁写给了 D？",
+        [
+          "A|A",
+          "B|B",
+          "C|C",
+          "D|D"
+        ],
+        1
+      ]
+    },
+    {
       "category": "patterns",
       "difficulty": "medium",
       "explanation": [
@@ -232,6 +274,27 @@
           "NFBM|NFBM",
           "MFBN|MFBN",
           "BNFM|BNFM"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "Salt is dissolved, so it passes through the filter with the water. Sand is insoluble, so it is trapped on the filter paper. Drying removes only the water, not the sand. Therefore the dry solid left on the paper is 12 g of sand, and the other choices confuse dissolved material or total mixture mass.",
+        "盐已经溶解，会随着水一起通过滤纸。沙子不溶于水，会被滤在纸上。把滤纸烘干只会去掉水，不会去掉沙子。所以滤纸上留下的是 12 g 沙子；其他选项把溶解物或混合物总质量弄混了。"
+      ],
+      "id": "fq-auto-532178a4150474cf8d55d5fcf353bf0e",
+      "public_category": "trivia",
+      "question": [
+        "A beaker contains 12 g sand and 8 g salt in water. The salt is fully dissolved. The mixture is poured through dry filter paper, and the residue on the paper is then dried. Assume no material is lost. How much dry solid stays on the paper?",
+        "烧杯里有 12 g 沙子和 8 g 食盐，食盐已完全溶解在水中。把混合物倒过滤纸后，再把纸上的残渣烘干。假设没有物质损失。滤纸上最后留下多少干固体？",
+        [
+          "12 g|12 g",
+          "8 g|8 g",
+          "20 g|20 g",
+          "0 g|0 g"
         ],
         0
       ]
@@ -384,6 +447,27 @@
       ]
     },
     {
+      "category": "logic",
+      "difficulty": "medium",
+      "explanation": [
+        "Finn is the striped fish. The striped fish is not in the sunny tank, so Finn must be in the shaded tank. The fish in the shaded tank is not the goldfish, so Finn is not the goldfish. That leaves Dot as the goldfish, and Dot must be in the sunny tank. The distractors break one of these linked clues.",
+        "芬恩是有条纹的鱼。根据线索，有条纹的鱼不在阳光缸里，所以芬恩在阴影缸里。又因为阴影缸里的鱼不是金鱼，所以芬恩不是金鱼。剩下的多特就是金鱼，而且必须在阳光缸里。其他选项都会和这些线索中的某一步矛盾。"
+      ],
+      "id": "fq-auto-77142daebb37bc3a248dc8e164ef2cd5",
+      "public_category": "logic",
+      "question": [
+        "Two fish, Finn and Dot, are in two tanks: one sunny and one shaded. Clues: the striped fish is not in the sunny tank. The fish in the shaded tank is not the goldfish. Finn is the striped fish. Which fish is in the sunny tank?",
+        "两条鱼 Finn 和 Dot 分别在两个鱼缸里：一个在阳光下，一个在阴影里。线索：有条纹的鱼不在阳光缸里。阴影缸里的鱼不是金鱼。Finn 是有条纹的鱼。哪条鱼在阳光缸里？",
+        [
+          "Finn|Finn",
+          "Dot|Dot",
+          "Both fish|Both fish",
+          "Neither fish|Neither fish"
+        ],
+        1
+      ]
+    },
+    {
       "category": "patterns",
       "difficulty": "easy",
       "explanation": [
@@ -400,6 +484,27 @@
           "2nd position|第2个位置",
           "3rd position|第3个位置",
           "4th position|第4个位置"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "The rule is to swap the first and last letters of the quoted token, and keep the middle letters unchanged. PLAN becomes N L A P, so the correct option is NLAP. The other tokens do not match that exact letter swap.",
+        "规则是交换引号中词元的第一个字母和最后一个字母，中间字母保持不变。PLAN 变成 N L A P，所以正确答案是 NLAP。其他选项都没有满足这个精确的首尾互换规则。"
+      ],
+      "id": "fq-auto-883b2dcacfe517cc401998537f8bd2dc",
+      "public_category": "featured",
+      "question": [
+        "Rule: swap the first and last letters of the quoted English token, and keep the middle letters unchanged. Apply it to PLAN. Which option appears?",
+        "规则：交换引号中英文词元的第一个字母和最后一个字母，中间字母保持不变。把这个规则用在 PLAN 上。出现的是哪个选项？",
+        [
+          "PLAN|PLAN",
+          "PALN|PALN",
+          "NLAP|NLAP",
+          "LNAP|LNAP"
         ],
         2
       ]
@@ -423,6 +528,27 @@
           "↓|↓"
         ],
         3
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "The final true subtraction is 57 - 24 = 33. To get 57 from 507, the 0 must be removed; to keep the other digits in order, the first number becomes 57. The moved card then joins 24, and placing 0 in front of 24 gives 024, which is still 24. That matches the shown result, so 0 is the moved card. None of the other cards can produce 57 - 24 with the same fixed signs.",
+        "最终成立的是 57 - 24 = 33。要把 507 变成 57，只能拿走 0；其余数字顺序不变时，第一项就成了 57。被移走的卡片再并入 24，放在前面得到 024，仍然是 24。这样正好得到题目中的结果，所以移走的是 0。其他卡片都不能在固定符号下得到同样的式子。"
+      ],
+      "id": "fq-auto-888966b3265377c3f25d8bcd3b08d8a4",
+      "public_category": "ai",
+      "question": [
+        "A digit card was moved once, with the minus and equals signs fixed. Start: 507 - 24 = 33. Which digit card was moved from the first number to the second, keeping the other digits in order?",
+        "数字卡只移动了一次，减号和等号都固定不变。起始式子是 507 - 24 = 33。哪一张数字卡从第一数移到了第二数，并且其余数字的顺序都保持不变？",
+        [
+          "0|0",
+          "5|5",
+          "7|7",
+          "2|2"
+        ],
+        0
       ]
     },
     {
@@ -507,6 +633,27 @@
           "Cannot be determined|无法确定"
         ],
         2
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "All three cups start at the same temperature and absorb the same heat energy. The temperature rise is Delta T = Q divided by m c, so the smallest specific heat gives the largest rise. Cup 1 has c = 2, the smallest value, so it ends warmest. The other cups rise less because their heat capacities are larger.",
+        "三个杯子初温相同，而且吸收的热量也相同。升温量满足 Delta T = Q /(m c)，所以比热容越小，升温越大。第一杯的 c = 2，最小，因此最后最热。其余两杯因为比热更大，升温更小。"
+      ],
+      "id": "fq-auto-9cd480a9f5c99794c0142083d4ad7ec5",
+      "public_category": "trivia",
+      "question": [
+        "Three sealed cups each contain 100 g of liquid at the same starting temperature. Each absorbs 600 J with no heat loss. Their specific heats are 2, 3, and 6 J per g per C. Which cup ends up warmest?",
+        "三个密封杯里各有 100 g、且初温相同的液体。它们都吸收 600 J 热量，且没有热损失。三种比热容分别是 2、3、6 J 每克每摄氏度。哪一杯最后最热？",
+        [
+          "The first cup|第一杯",
+          "The second cup|第二杯",
+          "The third cup|第三杯",
+          "All three tie|三杯一样热"
+        ],
+        0
       ]
     },
     {
@@ -736,6 +883,27 @@
           "9:07|9:07",
           "9:08|9:08",
           "9:09|9:09"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "The first row can be checked by a vertical mirror rule: reverse the order and flip each arrow left-right. Starting from [↗ ● →], the mirrored row is [← ● ↖]. Only option 2 matches both the reversed order and the flipped arrow directions. The other choices keep either the wrong center symbol or the wrong left-right arrow shapes.",
+        "第一行按竖直镜像规则检查：先倒序，再把每个箭头左右翻转。由 [↗ ● →] 得到的镜像行应是 [← ● ↖]。只有选项2同时满足顺序倒置和箭头方向翻转，其余选项不是中心符号错了，就是左右方向错了。"
+      ],
+      "id": "fq-auto-d7fdebc684fb082a4d4c3d0ee42bdf10",
+      "public_category": "visual",
+      "question": [
+        "A sign shows [↗ ● →]. Reflect it in a vertical mirror. Which option is the result?",
+        "一个标牌显示 [↗ ● →]。把它按竖直镜子反射后，结果是哪一项？",
+        [
+          "[→ ● ↙]|[→ ● ↙]",
+          "[← ● ↗]|[← ● ↗]",
+          "[← ● ↖]|[← ● ↖]",
+          "[↖ ● →]|[↖ ● →]"
         ],
         2
       ]

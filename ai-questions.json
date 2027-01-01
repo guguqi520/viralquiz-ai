@@ -864,7 +864,15 @@
     "trivia",
     "ai",
     "logic",
-    "featured"
+    "featured",
+    "visual",
+    "logic",
+    "trivia",
+    "logic",
+    "featured",
+    "ai",
+    "trivia",
+    "visual"
   ],
   "questions": [
     [
@@ -10381,6 +10389,94 @@
         "QAM|QAM"
       ],
       0
+    ],
+    [
+      "A strip shows [← ○ ↗]. Reflect it across a vertical mirror. Which option is the result?",
+      "一条符号带显示 [← ○ ↗]。把它按竖直镜子反射后，哪一项是结果？",
+      [
+        "[↖ ○ →]|[↖ ○ →]",
+        "[→ ○ ↖]|[→ ○ ↖]",
+        "[↗ ○ ←]|[↗ ○ ←]",
+        "[↖ ○ ←]|[↖ ○ ←]"
+      ],
+      0
+    ],
+    [
+      "Four friends A, B, C, and D each wrote one anonymous note and received one. No one wrote to themselves. A wrote to B, and C wrote to A. Who wrote to D?",
+      "四个人 A、B、C、D 每人都写了一张匿名纸条并收到一张。没有人写给自己。已知 A 写给了 B，C 写给了 A。谁写给了 D？",
+      [
+        "A|A",
+        "B|B",
+        "C|C",
+        "D|D"
+      ],
+      1
+    ],
+    [
+      "A beaker contains 12 g sand and 8 g salt in water. The salt is fully dissolved. The mixture is poured through dry filter paper, and the residue on the paper is then dried. Assume no material is lost. How much dry solid stays on the paper?",
+      "烧杯里有 12 g 沙子和 8 g 食盐，食盐已完全溶解在水中。把混合物倒过滤纸后，再把纸上的残渣烘干。假设没有物质损失。滤纸上最后留下多少干固体？",
+      [
+        "12 g|12 g",
+        "8 g|8 g",
+        "20 g|20 g",
+        "0 g|0 g"
+      ],
+      0
+    ],
+    [
+      "Two fish, Finn and Dot, are in two tanks: one sunny and one shaded. Clues: the striped fish is not in the sunny tank. The fish in the shaded tank is not the goldfish. Finn is the striped fish. Which fish is in the sunny tank?",
+      "两条鱼 Finn 和 Dot 分别在两个鱼缸里：一个在阳光下，一个在阴影里。线索：有条纹的鱼不在阳光缸里。阴影缸里的鱼不是金鱼。Finn 是有条纹的鱼。哪条鱼在阳光缸里？",
+      [
+        "Finn|Finn",
+        "Dot|Dot",
+        "Both fish|Both fish",
+        "Neither fish|Neither fish"
+      ],
+      1
+    ],
+    [
+      "Rule: swap the first and last letters of the quoted English token, and keep the middle letters unchanged. Apply it to PLAN. Which option appears?",
+      "规则：交换引号中英文词元的第一个字母和最后一个字母，中间字母保持不变。把这个规则用在 PLAN 上。出现的是哪个选项？",
+      [
+        "PLAN|PLAN",
+        "PALN|PALN",
+        "NLAP|NLAP",
+        "LNAP|LNAP"
+      ],
+      2
+    ],
+    [
+      "A digit card was moved once, with the minus and equals signs fixed. Start: 507 - 24 = 33. Which digit card was moved from the first number to the second, keeping the other digits in order?",
+      "数字卡只移动了一次，减号和等号都固定不变。起始式子是 507 - 24 = 33。哪一张数字卡从第一数移到了第二数，并且其余数字的顺序都保持不变？",
+      [
+        "0|0",
+        "5|5",
+        "7|7",
+        "2|2"
+      ],
+      0
+    ],
+    [
+      "Three sealed cups each contain 100 g of liquid at the same starting temperature. Each absorbs 600 J with no heat loss. Their specific heats are 2, 3, and 6 J per g per C. Which cup ends up warmest?",
+      "三个密封杯里各有 100 g、且初温相同的液体。它们都吸收 600 J 热量，且没有热损失。三种比热容分别是 2、3、6 J 每克每摄氏度。哪一杯最后最热？",
+      [
+        "The first cup|第一杯",
+        "The second cup|第二杯",
+        "The third cup|第三杯",
+        "All three tie|三杯一样热"
+      ],
+      0
+    ],
+    [
+      "A sign shows [↗ ● →]. Reflect it in a vertical mirror. Which option is the result?",
+      "一个标牌显示 [↗ ● →]。把它按竖直镜子反射后，结果是哪一项？",
+      [
+        "[→ ● ↙]|[→ ● ↙]",
+        "[← ● ↗]|[← ● ↗]",
+        "[← ● ↖]|[← ● ↖]",
+        "[↖ ● →]|[↖ ● →]"
+      ],
+      2
     ]
   ],
   "routing_policy": "content-category-v1",
