@@ -40,17 +40,28 @@
       'Verse les doses dans l’ordre et mélange bien à chaque fois. Rien ne se perd et les volumes s’additionnent.',
       'Tuang sesuai urutan dan aduk rata setiap kali. Tidak ada yang tumpah. Volume campuran sama dengan jumlah volume bahan.',
       '순서대로 정해진 양을 옮기고 매번 잘 섞어요. 한 방울도 흘리지 않고, 섞은 뒤의 부피는 섞기 전 각 부피의 합과 같아요.'
-    ));
+    ) + (percent ? t(
+      ' Percentages show each ingredient’s share of the starting volume in its cup.',
+      '百分比表示每种成分占该杯初始总体积的比例。',
+      '百分比表示每種成分占該杯初始總體積的比例。',
+      ' Los porcentajes indican qué parte del volumen inicial de cada vaso corresponde a cada ingrediente.',
+      ' As porcentagens indicam a parte de cada ingrediente no volume inicial de cada copo.',
+      '割合は各カップの最初の体積を100％とした値です。',
+      ' Die Prozentangaben beziehen sich auf das Anfangsvolumen im jeweiligen Glas.',
+      ' Les pourcentages indiquent la part de chaque ingrédient dans le volume initial de chaque verre.',
+      ' Persentase menunjukkan porsi tiap bahan dalam volume awal masing-masing gelas.',
+      '각 재료의 비율은 컵마다 처음 담긴 전체 부피를 기준으로 해요.'
+    ) : ''));
     const composition=(other,amount,pct)=>other+' '+(percent?pct+'%':amount+' mL');
     const labels = [milk,coffee], names=['A','B'];
     if(coffeeA)labels[0]=composition(milk,initial[0]-coffeeA,100-coffeePct)+' + '+composition(coffee,coffeeA,coffeePct);
     if(milkB)labels[1]=composition(coffee,initial[1]-milkB,100-milkPct)+' + '+composition(milk,milkB,milkPct);
     const board=el('div','swx-cafe'), cups=[], liquid=[];
-    const start = t('At first','起初','一開始','Al inicio','Início','最初','Anfangs','Au départ','Awal','처음');
+    const start = t('At first','起初','一開始','Al inicio','No início','最初','Anfangs','Au départ','Awalnya','처음');
     for (let i=0;i<2;i++) {
       const unit=el('div','swx-unit');
       const caption=el('div','swx-label');
-      caption.append(el('strong','',names[i]),el('span','',labels[i]));
+      caption.append(el('strong','',names[i]),el('span','',premix?start+' · '+labels[i]:labels[i]));
       const cup=el('div','swx-glass'), fill=el('div','swx-drink');
       cup.setAttribute('aria-hidden','true');
       cup.append(fill,el('div','swx-glint'));
@@ -246,16 +257,16 @@
     const {initial,target,solution,limit,route}=deal(pro,rand,stage);
     const right=rightSize(initial);
     const s=makeStage(ctx,t(
-      'Make the subtraction match the target. Pick a card, then tap its new position. Other cards slide over. The minus sign stays put.',
-      '让减法结果等于目标数。先选一张牌，再点它要去的位置。其余牌依次挪动，减号不动。',
-      '讓減法結果等於目標數。先選一張牌，再點它要去的位置。其餘牌依序移動，減號不動。',
-      'Haz que la resta dé el objetivo. Elige una carta y toca su nueva posición. Las demás se desplazan. El signo menos no se mueve.',
-      'Faça a subtração dar o valor alvo. Escolha uma carta e toque na posição final dela. As outras deslizam. O sinal de menos fica fixo.',
-      '引き算の答えを目標の数にしよう。カードを選び、移動先をタップ。ほかのカードは順にずれ、マイナス記号は動かない。',
-      'Erreiche mit der Subtraktion den Zielwert. Wähle eine Karte und dann ihren neuen Platz. Die anderen rücken nach. Das Minus bleibt fest.',
-      'Obtiens la valeur cible en faisant la soustraction. Choisis une carte, puis sa nouvelle place. Les autres glissent. Le signe moins reste fixe.',
-      'Buat hasil pengurangan sesuai target. Pilih kartu lalu ketuk posisi barunya. Kartu lain bergeser. Tanda minus tetap di tempatnya.',
-      '뺄셈의 결과를 목표 숫자와 맞춰 보세요. 카드를 고른 다음 옮길 자리를 누르면 다른 카드가 밀려나요. 빼기 기호는 고정이에요.'
+      'Make the subtraction match the target. Tap a card, then its new slot. Other cards slide over. The minus sign stays put. Use all your moves to enable Check.',
+      '让减法结果等于目标数。先点一张牌，再点新位置。其余牌依次挪动，减号不动。用完规定步数才能提交。',
+      '讓減法結果等於目標數。先點一張牌，再點新位置。其餘牌依序移動，減號不動。用完指定步數才能送出。',
+      'Haz que la resta dé el objetivo. Toca una carta y luego su nueva posición. Las demás se desplazan. El signo menos queda fijo. Usa todos los movimientos para poder comprobar el resultado.',
+      'Faça a subtração dar o valor desejado. Toque numa carta e depois na posição de destino. As outras deslizam. O sinal de menos fica fixo. Use todos os movimentos para poder conferir.',
+      '引き算の答えを目標の数にしよう。カードを選び、移動先をタップ。ほかのカードは順にずれ、マイナス記号は動かない。決められた手数を使い切ると判定できるよ。',
+      'Erreiche mit der Subtraktion den Zielwert. Tippe auf eine Karte und dann auf ihren neuen Platz. Die anderen rücken nach. Das Minus bleibt fest. Erst nach dem letzten Zug kannst du prüfen.',
+      'Atteins la cible avec la soustraction. Touche une carte, puis sa nouvelle place. Les autres glissent. Le signe moins reste fixe. Tu pourras vérifier après avoir joué tous tes coups.',
+      'Buat hasil pengurangan sesuai target. Ketuk kartu lalu posisi barunya. Kartu lain bergeser. Tanda minus tetap di tempatnya. Gunakan semua langkah agar bisa memeriksa jawaban.',
+      '뺄셈 결과를 목표값에 맞춰 보세요. 카드와 옮길 자리를 차례로 누르면 다른 카드가 밀려나요. 빼기 기호는 고정돼요. 이동 횟수를 모두 써야 정답을 확인할 수 있어요.'
     ));
     const moves=t('Moves','移动次数','移動次數','Movimientos','Movimentos','手数','Züge','Coups','Langkah','이동 횟수');
     const goal=t('Target','目标数','目標數','Objetivo','Alvo','目標','Ziel','Cible','Target','목표');
@@ -279,7 +290,18 @@
       if(done||!ctx.active()||used!==limit)return;
       done=true;
       const equation=solution.slice(0,-right).join('')+' − '+solution.slice(-right).join('')+' = '+target;
-      const explain=t('Only one arrangement gives this difference.','只有这一种排列能得到目标差值。','只有這一種排列能得到目標差值。','Solo este orden da la diferencia buscada.','Só esta ordem dá a diferença desejada.','目標の差になる並べ方はこれだけ。','Nur diese Reihenfolge ergibt die gesuchte Differenz.','Seul cet ordre donne la différence voulue.','Hanya susunan ini yang menghasilkan selisih yang diminta.','목표한 차이가 나오는 배열은 이 하나뿐이에요.');
+      const explain=t(
+        'Only this arrangement works. Here’s one way to reach it.',
+        '只有这种排列符合目标。下面是一种移牌方法。',
+        '只有這種排列符合目標。以下是一種移牌方法。',
+        'Solo este orden da el resultado buscado. Así puedes conseguirlo.',
+        'Só esta ordem dá o resultado desejado. Veja uma forma de chegar a ela.',
+        '目標の差になる並べ方はこれだけ。動かし方の一例を見てみよう。',
+        'Nur diese Reihenfolge stimmt. So kannst du sie erreichen.',
+        'Seul cet ordre donne le résultat voulu. Voici une façon d’y arriver.',
+        'Hanya susunan ini yang tepat. Berikut salah satu cara untuk mencapainya.',
+        '이 배열만 목표값을 만들 수 있어요. 카드를 옮기는 한 가지 방법을 볼까요?'
+      );
       help.textContent=equation;
       if(pro)ctx.teach?.((right===2?t(
         'Try the two-digit number on the right. Add it to the target and reject any sum that repeats a card or needs a missing digit.',

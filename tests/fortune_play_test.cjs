@@ -15,11 +15,11 @@ vm.createContext(context);
 vm.runInContext(source,context);
 vm.runInContext(visual,context);
 const game=context.VQFortune;
-assert.equal(game.items.length,24,"Twelve doors plus twelve luck situations.");
+assert.equal(game.items.length,40,"Twenty doors plus twenty luck situations.");
 for(const type of ["doors","luck"]){
  const pool=game.items.filter(q=>q.mode===type);
- assert.equal(pool.length,12);
- assert.equal(new Set(pool.map(q=>q.id)).size,12);
+ assert.equal(pool.length,20);
+ assert.equal(new Set(pool.map(q=>q.id)).size,20);
  for(const q of pool){
   assert.equal(q.prompt.length,2);
   assert(q.prompt.every(x=>x.length>=12));
@@ -32,13 +32,13 @@ for(const type of ["doors","luck"]){
   }
  }
  const seen=new Set();
- for(let round=0;round<2;round++){
+ for(let round=0;round<4;round++){
   game.start(type);
   assert.equal(context.mode,"fortunePlay");
   for(let n=0;n<5;n++){
    const question=pool.find(q=>app.innerHTML.includes(q.prompt[0]));
    assert(question,"A full localized scenario must display.");
-   assert(!seen.has(question.id),"A six-question deck must not repeat before exhaustion.");
+   assert(!seen.has(question.id),"The fallback deck should use each scenario once before repeating.");
    seen.add(question.id);
    const before=app.innerHTML;
    chinese=1;
@@ -59,7 +59,7 @@ for(const type of ["doors","luck"]){
   assert(app.innerHTML.includes("虚构趣味运势"));
   chinese=0;game.relabel();
  }
- assert.equal(seen.size,10,"Two rounds offer ten distinct scenarios per category.");
+ assert.equal(seen.size,20,"Four local rounds offer twenty distinct scenarios per category.");
 }
 const tiles=context.visualTiles();
 assert(tiles.includes("VQFortune.start('doors')"));
@@ -70,4 +70,4 @@ require("./locale_surface_test.cjs").assertSharedLocaleReload({from:"zh-CN",to:"
 assert(!/fetch\s*\(|https?:\/\//.test(source),"No network requests or paid API needed.");
 assert(source.includes("no real predictions or guarantees"),"Disclose that fortunes are fictional.");
 for(const outcome of ["大吉（娱乐版）","小吉","吉凶参半","小凶（搞笑限定）","大吉到离谱","好运加载中"])assert(source.includes(outcome),"Missing comic fortune tier: "+outcome);
-console.log("PASS: 24 bilingual fictional fortune/door scenarios; 5-round replay, humor, non-repeat and language switching.");
+console.log("PASS: 40 bilingual fictional fortune/door scenarios; four five-question rounds, humor, non-repeat and language switching.");

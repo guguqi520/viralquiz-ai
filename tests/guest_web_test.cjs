@@ -210,6 +210,33 @@ const missing=new Set(), errors=[];
    });
  });
  assert.deepEqual(variants,[['0 0 360 86',0,'true'],['0 0 360 140',0,'true'],['0 0 360 140',0,'true']]);
+ // Render generated boards from local fixtures, including the longest instructions.
+ await page.setViewportSize({width:320,height:800});
+ const layoutProblems=await page.evaluate(()=>{
+   const el=(tag,cls='',text='')=>Object.assign(document.createElement(tag),{className:cls,textContent:text});
+   const button=(text,action,cls='tw-button')=>{const b=el('button',cls,text);b.onclick=action;return b;};
+   const problems=[];
+   for(const [i,lang] of ['en','zh-CN','zh-TW','es','pt-BR','ja','de','fr','id','ko'].entries()){
+    document.documentElement.lang=lang;
+    const shell=el('section','tw-shell tw-premium');
+    document.getElementById('app').replaceChildren(shell);
+    for(const id of ['film','cards','coffee','spot','dots','route','bell']){
+      const controller=new AbortController(),root=el('section','tw-stage');root.dataset.game=id;
+      shell.replaceChildren(root);
+      let state=1234;
+      const rand=n=>{state^=state<<13;state^=state>>>17;state^=state<<5;return Math.floor((state>>>0)/4294967296*n)};
+      VQTwists[id]({root,lang,pro:true,index:40,stage:4,el,button,rand,tr:(...words)=>words[i],active:()=>true,
+        signal:controller.signal,finish(){},teach(){}});
+      const visible=root.querySelectorAll('.tw-prompt,.tw-note,.swx-init,.swx-label,.swx-help,.swx-count,.tc-track');
+      if(!visible.length)problems.push([lang,id,'empty']);
+      for(const x of visible)if(x.clientWidth&&(x.scrollWidth>x.clientWidth+2||x.getBoundingClientRect().right>innerWidth+2||x.textContent.includes('undefined')))
+        problems.push([lang,id,x.className,x.clientWidth,x.scrollWidth]);
+      controller.abort();
+    }
+   }
+   return problems;
+ });
+ assert.deepEqual(layoutProblems,[]);
  assert.deepEqual(errors,[]);assert.deepEqual([...missing],[]);
  console.log('PASS guest, library, guides, daily entry. No live requests.');
  }finally{await browser.close();}
