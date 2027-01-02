@@ -22,7 +22,7 @@
   // Preserve these as optional quick-play Free content, but not as a core
   // five-question adaptive challenge where problem-solving should matter.
   const stem=q[0].normalize("NFKC").toLowerCase().trim();
-  return /^(?:what is (?:half of \d+ plus \d+|\d+ squared plus \d+|\d+ × \d+ [−-] \d+)|you have \d+ coins and give away \d+\. then you receive \d+\. how many remain\?|complete the sequence: \d+[,\s\d]+[,，]?\s*\?)/.test(stem);
+  return /^(?:halve \d+, then add \d+\.|what is (?:half of \d+ plus \d+|\d+ squared plus \d+|\d+ × \d+ [−-] \d+)|you have \d+ coins and give away \d+\. then you receive \d+\. how many remain\?|complete the sequence: \d+[,\s\d]+[,，]?\s*\?)/.test(stem);
  }
  function valid(q){return Array.isArray(q)&&q.length===4&&
    typeof q[0]==="string"&&typeof q[1]==="string"&&

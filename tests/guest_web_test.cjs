@@ -31,6 +31,30 @@ const missing=new Set(), errors=[];
   },sel);
   assert.deepEqual(overflow,[],page.url()+' '+JSON.stringify(overflow));
  };
+ const checkBoard=async()=>{
+   const defects=await page.locator('.gp-question .gp-art').evaluate(art=>{
+     const rows=[...art.querySelectorAll('.gp-row')];
+     const expected={tiles:[4,4],lights:[3,4],maze:[3,3],dial:[3,3],hunt:[4,6],frame:[6,6]}[art.dataset.gpVariant];
+     if(art.dataset.gpVariant==='beacon'){
+       const rows=[...art.querySelectorAll('.gp-timing')];
+       return rows.length===2&&rows.every(row=>/^1 → [0-9]+$/.test(row.firstElementChild.textContent)&&
+             /^(?:[0-9]+|[?]) s$/.test(row.lastElementChild.textContent))?[]:['invalid time range'];
+     }
+     if(!expected)return [];
+     const errors=[];
+     if(rows.length!==expected[0])errors.push('missing row');
+     for(const row of rows){
+       if(row.children.length!==expected[1])errors.push('wrong width');
+       [...row.children].forEach((cell,i)=>{
+         const x=cell.getBoundingClientRect().left;
+         if(Math.abs(x-rows[0].children[i].getBoundingClientRect().left)>1)errors.push('column drift');
+         if(!cell.textContent.trim())errors.push('missing symbol');
+       });
+     }
+     return errors;
+   });
+   assert.deepEqual(defects,[]);
+ };
  for(const [i,lang] of langs.entries()){
   if(i)await page.evaluate(()=>localStorage.removeItem('vqPracticeWeekV2'));
   const width=i===0?320:i===1?1120:i%2?375:340;
@@ -43,6 +67,17 @@ const missing=new Set(), errors=[];
   assert.equal(await page.locator('[data-guest-practice]').count(),1);
   assert.equal(await page.locator('[data-gp-set]').count(),3);
   assert.equal(await page.locator('.gp-week i').count(),7);
+  // Save only an unanswered public round in the existing isolated QA bundle.
+  if(process.env.GITHUB_ACTIONS&&process.env.RUNNER_TEMP){
+    const out=path.join(process.env.RUNNER_TEMP,'vq-web-ads-evidence','guest-layout');
+    fs.mkdirSync(out,{recursive:true});
+    // Include the full panel even when it is taller than the test phone.
+    await page.setViewportSize({width,height:1200});
+    await page.locator('[data-guest-practice]').screenshot({
+      path:path.join(out,lang+'-'+width+'.png'),animations:'disabled'
+    });
+    await page.setViewportSize({width,height:810});
+  }
   const seen=new Set();
   for(let n=0;n<5;n++){
    seen.add(await page.locator('.gp-question .gp-art').innerText());
@@ -50,6 +85,7 @@ const missing=new Set(), errors=[];
    await page.locator('[data-gp-answer]').nth(n%4).press('Enter');
    assert.equal(await page.locator('.gp-feedback').count(),1);
    assert.equal(await page.locator('.gp-right').count(),1);
+   await checkBoard();
    await checkWidth('#practice,#practice *,.hero-actions,.hero-actions a');
    if(n<4)await page.locator('[data-gp-next]').click();
   }
@@ -78,6 +114,7 @@ const missing=new Set(), errors=[];
   seen.add(firstIQ);
   await page.locator('[data-gp-answer]').first().click();
   assert.deepEqual(await page.evaluate(()=>window.stages),['start']);
+  await checkBoard();
   await checkWidth('#practice,#practice *');
   await page.reload();
   assert.equal(await page.locator('.gp-body h2 small').innerText(),'2 / 5');
@@ -89,6 +126,7 @@ const missing=new Set(), errors=[];
     assert(!seen.has(clue));
     seen.add(clue);
     await page.locator('[data-gp-answer]').nth((i+n)%4).click();
+    await checkBoard();
     await checkWidth('#practice,#practice *');
     if(n<4)await page.locator('[data-gp-next]').click();
    }

@@ -98,7 +98,8 @@ function solveStory({variant,question,prompt}) {
   switch (variant) {
     case 'sprint': return (a-1)+1+b;
     case 'beacon': {
-      const [n,s,m]=number(prompt);
+      const [origin,n,s,restart,m]=number(prompt);
+      assert.equal(origin,1);assert.equal(restart,1);
       let x=0;for(let i=1;i<m;i++)x+=s/(n-1);return x;
     }
     case 'blind': return [ ...Array(b).fill(false), ...Array(a).fill(true) ].findIndex((_,i,seq)=>seq.slice(0,i+1).filter(Boolean).length>=3)+1;
@@ -164,6 +165,31 @@ function solve(q){
     default:assert.fail(q.kind);
   }
 }
+// All languages must carry both legends, including on all-off lamp rounds.
+// A centred dot between equations can look like multiplication.
+const wording=new Set();
+for(let day=20400;day<20432;day++)for(let deck=0;deck<3;deck++){
+ for(const [index,locale] of languages.entries())for(const q of round(day,deck,index)){
+  const label=locale+'/'+q.variant;
+  wording.add(label);
+  assert.ok(!/[@~|{}�]/u.test(q.question+q.tip),label);
+  if(q.variant==='lights')for(const sign of ['●','○']){
+    assert.ok(q.question.split(sign).length>=3,label+' needs a command key and an answer key');
+  }
+  if(q.variant==='tiles')assert.ok(q.question.includes('·'),label);
+  if(q.kind==='pairs'){
+    assert.match(q.prompt,/^A = [0-9]+ +B = [0-9]+\n✓ [0-9]+$/);
+    assert.ok(q.question.includes('✓'),label);
+  }
+  if(['beacon','blind','ribbon','origami','lantern','wrappers'].includes(q.variant)){
+    assert.doesNotMatch(q.prompt,/×/,label+' ordinal and count cues must not use multiplication');
+  }
+  if(['beacon','birthdays','snail','wrappers'].includes(q.variant)){
+    assert.ok(q.steps.includes('\n')&&!q.steps.includes(' · '),label);
+  }
+ }
+}
+assert.equal(wording.size,31*languages.length);
 const previous=new Map(), seen=new Set();
 let minGap=Infinity,count=0;
 for(let day=20400;day<24100;day++){

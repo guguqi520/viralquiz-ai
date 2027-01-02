@@ -146,7 +146,10 @@ test('wrong answers remain wrong, reveal the explanation and cannot be overwritt
  for(const kind of ['rules','balance','repair']){
   const f=fixture();f.api.start(kind);const q=makeRound(kind,97)[0],wrong=(q.answer+1)%(kind==='repair'?9:4);
   f.answer(wrong);f.answer(q.answer);assert.deepEqual(f.calls.answer,[[false]]);assert.match(f.app.textContent,/Here is the solution/);assert.match(f.app.textContent,/How it works/);
-  if(kind==='repair')assert.match(f.app.textContent,/Every row and column is now even/);
+  if(kind==='repair'){
+   assert.match(f.app.textContent,/Only row [1-3] and column [1-3] had odd counts of filled tiles/);
+   assert.match(f.app.textContent,/changes the counts to [02] and [02]\. Both are now even\./);
+  }
  }
 });
 

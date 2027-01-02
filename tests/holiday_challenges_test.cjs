@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const {eventFor,makeRound,copy,languages,present}=require('../holiday-challenges.js');
+const {eventFor,makeRound,datedSets,copy,languages,present}=require('../holiday-challenges.js');
 const strings=require('../puzzle-lab-copy.js');
 const source=['season-calendar','holiday-challenges'].map(name=>fs.readFileSync(require.resolve('../'+name+'.js'),'utf8')).join('\n');
 
@@ -27,8 +27,8 @@ test('every prompt has the same interpolation variables across the ten locales',
 
 test('generated rounds give unique options, explanations and mathematically correct answers',()=>{
  const numbers=q=>present(q,"en").display.match(/\d+/g).map(Number);
- for(let i=0;i<200;i++){
-  const x=makeRound('christmas'),y=makeRound('newyear');
+ for(let i=0;i<240;i++){
+  const x=makeRound('christmas',Math.random,i%24),y=makeRound('newyear',Math.random,i%24);
   assert.equal(x.length,5);assert.equal(y.length,5);assert.equal(new Set([...x,...y].map(q=>q.key)).size,10);
   for(const q of [...x,...y]){
    assert.equal(new Set(q.options).size,4);assert.ok(q.options.includes(q.answer));
@@ -110,7 +110,7 @@ test('account and age gates fail closed and ignore old, detached, duplicate or e
 test('each event scores just once per answer, shows feedback, replays and returns in every locale',()=>{
  for(const locale of languages)for(const [day,kind] of [[20,'christmas'],[29,'newyear']]){
   const f=fixture(day,locale);f.action('play').onclick();assert.equal(f.context.mode,'holiday');
-  const round=makeRound(kind,()=>0.42);
+  const round=makeRound(kind,()=>0.42,datedSets(kind,new Date(2026,11,day))[0].slot);
   for(const [i,q] of round.entries()){
    const pick=f.app.all().find(n=>n.dataset.holidayAction==='answer'&&((n.textContent===q.answer)===(i!==1)));
    pick.onclick();pick.onclick();assert.ok(f.app.textContent.includes(present(q,locale).explain));assert.equal(f.calls.answer.length,i+1);
@@ -125,7 +125,7 @@ test('each event scores just once per answer, shows feedback, replays and return
 test('retries use the latest answer, old pages and suspended callbacks cannot commit',()=>{
  const f=fixture();f.api.start();f.gate.auth=false;
  const choices=f.app.all().filter(node=>node.dataset.holidayAction==='answer');
- const correct=makeRound('christmas',()=>0.42)[0].answer;
+ const correct=makeRound('christmas',()=>0.42,datedSets('christmas',new Date(2026,11,20))[0].slot)[0].answer;
  choices.find(node=>node.textContent!==correct).onclick();
  const resume=f.pending.auth;
  choices.find(node=>node.textContent===correct).onclick();
@@ -194,7 +194,10 @@ test('secondary screens follow local midnight and resume without touching player
  events.pageshow();assert.ok(timer);
  for(const page of ['index','free-library','daily-journey','premium-library','premium-curriculum','plans','community']){
   const html=fs.readFileSync(require.resolve('../'+page+'.html'),'utf8');
-  assert.equal(html.split('src="season-calendar.js"').length,2,page);
+  const revision=require('node:crypto').createHash('sha256').update(calendar).digest('hex').slice(0,16);
+  const scripts=html.match(/src="season-calendar\.js[^"]*"/g)||[];
+  assert.equal(scripts.length,1,page);
+  assert.ok(['src="season-calendar.js"','src="season-calendar.js?v=vq-'+revision+'"'].includes(scripts[0]),page);
   assert.match(html,/visual-system\.css/);
  }
 });
@@ -209,4 +212,36 @@ test('trim is served from this origin even when Premium disallows inline image d
   assert.match(fs.readFileSync(require.resolve('../'+name),'utf8'),/^<svg /);
   assert.ok(worker.includes('"/'+name+'"'));
  }
+});
+
+test('all 12 dates include two disjoint sets per event, even after translating and reshuffling',()=>{
+ for(const kind of ['christmas','newyear'])for(const year of [2026,2027,2028]){
+  const seen=new Set(),ids=new Set();
+  for(let day=0;day<12;day++){
+   const start=new Date(year,11,(kind==='christmas'?15:27)+day);
+   const sets=datedSets(kind,start);
+   assert.equal(sets.length,2);
+   for(const {id,slot} of sets){
+    assert.ok(!ids.has(id));ids.add(id);
+    for(const lang of languages){
+     const round=makeRound(kind,()=>0,slot),again=makeRound(kind,()=>0.99,slot);
+     for(const [i,q] of round.entries()){
+      const shown=present(q,lang);
+      assert.deepEqual(shown,present(again[i],lang));
+      const key=JSON.stringify([lang,shown.prompt,shown.display]);
+      assert.ok(!seen.has(key),key);seen.add(key);
+     }
+    }
+   }
+  }
+  assert.equal(seen.size,1200);
+ }
+});
+test('reopening or changing languages consumes no new set until a player actually starts',()=>{
+ const f=fixture(29,'en');
+ f.api.start();f.action('home').onclick();
+ assert.match(f.action('play').textContent,/Next five/);
+ f.api.relabel();f.api.start();f.action('home').onclick();
+ assert.match(f.action('play').textContent,/Replay/);
+ f.setDate(new Date(2026,11,30));assert.doesNotMatch(f.action('play').textContent,/Replay|Next five/);
 });

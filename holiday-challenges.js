@@ -4,6 +4,8 @@
  'use strict';
  const languages=['en','zh-CN','zh-TW','es','pt-BR','ja','de','fr','id','ko'];
  const copy={
+  another:['Next five','再来五题','再來五題','Otros cinco retos','Mais cinco desafios','次の5問','Nächste fünf','Cinq autres défis','Lima soal berikutnya','다음 다섯 문제'],
+  replay:['Replay today’s puzzles','重玩今天的题','重玩今天的題目','Repetir los retos de hoy','Repetir os desafios de hoje','今日の問題をもう一度','Heutige Rätsel wiederholen','Rejouer les défis du jour','Ulangi soal hari ini','오늘 문제 다시 풀기'],
   christmasWelcome:[
    'Take a Christmas break with Quizzy and today’s five puzzles.',
    '奇奇陪你过圣诞，先来挑战今天的五道题！',
@@ -95,14 +97,14 @@
   ],
   together:[
     "Two bells have just rung together. How many seconds will pass before they next ring together?",
-    "两只铃铛刚刚同时响过。再过多少秒，它们会再次同时响起？",
+    "两只铃铛刚刚同时响过。离下一次同时响铃还有多少秒？",
     "兩個鈴鐺剛剛同時響了一聲。下次同時響起是在幾秒後？",
     "Dos campanas acaban de sonar a la vez. ¿Cuántos segundos pasarán hasta la próxima vez que suenen juntas?",
     "Dois sinos acabaram de tocar juntos. Quantos segundos faltam para a próxima vez que tocarão juntos?",
     "今、2つのベルが同時に鳴りました。次に同時に鳴るのは何秒後ですか？",
     "Zwei Glocken haben gerade gleichzeitig geläutet. Nach wie vielen Sekunden läuten sie das nächste Mal gleichzeitig?",
-    "Deux cloches viennent de sonner ensemble. Dans combien de secondes sonneront-elles de nouveau ensemble ?",
-    "Dua lonceng baru saja berbunyi bersamaan. Berapa detik lagi hingga keduanya kembali berbunyi bersamaan?",
+    "Deux cloches viennent de sonner ensemble. Dans combien de secondes sonneront-elles ensemble la prochaine fois ?",
+    "Dua lonceng baru saja berbunyi bersamaan. Berapa detik lagi sampai bunyi serentak berikutnya?",
     "두 종이 방금 동시에 울렸어요. 다음에 두 종이 동시에 울리는 건 몇 초 뒤일까요?"
   ],
   togetherBoard:[
@@ -130,14 +132,14 @@
     "두 줄에 처음으로 함께 나오는 수를 보면 두 종은 {meet}초 뒤에 다시 함께 울려요."
   ],
   midnight:[
-    "It is December 31. How many seconds are left until midnight on January 1?",
+    "The clock below shows the time on December 31. How many seconds are left until January 1 begins?",
     "现在是 12 月 31 日。距离 1 月 1 日零点还有多少秒？",
     "現在是 12 月 31 日。距離 1 月 1 日凌晨零點還有幾秒？",
     "Es 31 de diciembre. ¿Cuántos segundos faltan para las 00:00 del 1 de enero?",
     "É 31 de dezembro. Quantos segundos faltam para a meia-noite que marca o início de 1º de janeiro?",
     "今日は12月31日です。1月1日午前0時まであと何秒ですか？",
     "Es ist der 31. Dezember. Wie viele Sekunden fehlen noch bis 0 Uhr am 1. Januar?",
-    "Nous sommes le 31 décembre. Dans combien de secondes sera-t-il minuit, le 1er janvier ?",
+    "Nous sommes le 31 décembre. Combien de secondes reste-t-il avant le début du 1er janvier à 00 h 00 ?",
     "Sekarang tanggal 31 Desember. Berapa detik lagi hingga pukul 00.00 tanggal 1 Januari?",
     "지금은 12월 31일이에요. 1월 1일 0시까지 몇 초 남았을까요?"
   ],
@@ -179,8 +181,8 @@
   ],
   party:[
     "Everyone high-fives every other person exactly once. Count each pair’s high-five once. How many high-fives are there?",
-    "每个人都和其他每个人击掌一次。两人互相击掌只算一次。大家一共击掌多少次？",
-    "每個人都和其他每個人擊掌一次。兩人互相擊掌只算一次。大家總共擊掌幾次？",
+    "派对上，任意两人之间都恰好击掌一次。大家一共击掌多少次？",
+    "派對上，任兩人之間都剛好擊掌一次。大家總共擊掌幾次？",
     "Cada persona choca la mano una vez con cada una de las demás. Si cada pareja cuenta una sola vez, ¿cuántos choques de manos hay en total?",
     "Cada pessoa bate na mão de cada uma das outras uma vez. Contando cada dupla uma única vez, quantos toques de mão há ao todo?",
     "全員が自分以外の全員と1回ずつハイタッチします。2人のハイタッチを1回と数えると、全部で何回ですか？",
@@ -202,15 +204,15 @@
     "🎉 파티에 온 사람은 총 {n}명"
   ],
   clock:[
-    "The fireworks start at the time shown and last {n} minutes. What time do they end on the 24-hour clock?",
+    "The fireworks start at the time shown below and last {n} minutes. What time do they end on the 24-hour clock?",
     "烟花表演在下方所示时刻开始，持续 {n} 分钟。按 24 小时制，结束时是几点几分？",
     "煙火表演在下方所示時刻開始，持續 {n} 分鐘。以 24 小時制表示，結束時是幾點幾分？",
-    "Los fuegos artificiales empiezan a la hora indicada y duran {n} minutos. ¿A qué hora terminan en formato de 24 horas?",
-    "Os fogos começam no horário indicado e duram {n} minutos. A que horas terminam no formato de 24 horas?",
+    "Los fuegos artificiales empiezan a la hora que se muestra abajo y duran {n} minutos. ¿A qué hora terminan en formato de 24 horas?",
+    "Os fogos começam no horário indicado abaixo e duram {n} minutos. A que horas terminam no formato de 24 horas?",
     "花火は下の時刻に始まり、{n}分間続きます。終了時刻を24時間制で表すと何時何分ですか？",
-    "Das Feuerwerk beginnt zur angezeigten Uhrzeit und dauert {n} Minuten. Wann endet es im 24-Stunden-Format?",
-    "Le feu d’artifice commence à l’heure indiquée et dure {n} minutes. À quelle heure se termine-t-il au format 24 heures ?",
-    "Pertunjukan kembang api dimulai pada waktu yang tertera dan berlangsung selama {n} menit. Pukul berapa pertunjukan berakhir dalam format 24 jam?",
+    "Das Feuerwerk beginnt zur unten angegebenen Uhrzeit und dauert {n} Minuten. Wann endet es im 24-Stunden-Format?",
+    "Le feu d’artifice commence à l’heure indiquée ci-dessous et dure {n} minutes. À quelle heure se termine-t-il au format 24 heures ?",
+    "Pertunjukan kembang api dimulai pada waktu yang tertera di bawah ini dan berlangsung selama {n} menit. Pukul berapa pertunjukan berakhir dalam format 24 jam?",
     "불꽃놀이는 아래 시각에 시작해 {n}분 동안 이어져요. 끝나는 시각을 24시간제로 나타내면 몇 시 몇 분일까요?"
   ],
   clockReason:[
@@ -240,7 +242,21 @@
   return {prompt:translated(key,vars,lang),display,explain};
  }
  const eventFor=root.VQSeasonFor||(typeof module!=='undefined'&&module.exports?require('./season-calendar.js'):()=>null);
- function makeRound(kind,random=Math.random){
+ // Each event spans 12 local dates, two different five-puzzle sets per day.
+ // A single calendar slot determines all clues, independently of option order.
+ function datedSets(kind,date){
+  if(eventFor(date)!==kind)return [];
+  const jan=date.getMonth()===0,year=date.getFullYear()-Number(jan);
+  const day=jan?5+date.getDate()-1:date.getDate()-(kind==='christmas'?15:27);
+  return [0,1].map(index=>({
+   id:'holiday:'+kind+':'+year+':'+day+':'+index,
+   slot:((day*2+index)*7+year)%24
+  }));
+ }
+ const bells=[[3,4],[3,5],[4,5],[4,6],[5,6],[3,7],[4,7],[5,7],[6,7],[3,8],[5,8],[6,8],
+              [7,8],[4,9],[5,9],[6,9],[4,10],[6,10],[8,10],[8,12],[9,12],[10,12],[4,14],[6,14]];
+ function makeRound(kind,random=Math.random,slot=Math.floor(random()*24)){
+  if(!Number.isInteger(slot)||slot<0||slot>=24)throw new RangeError('Invalid calendar slot');
   const pick=(n,min=0)=>min+Math.floor(random()*n);
   function shuffled(values){
    const result=[...values];
@@ -256,10 +272,13 @@
    return {key,vars,display,answer,explain,options:shuffled(options.map(String))};
   }
   if(kind==='christmas'){
-   const sequence=shuffled(['🌟','🔔','🎁','🎄']),position=pick(14,7),index=(position-1)%4;
-   const digits=shuffled('123456789').slice(0,4),[a,b,c,d]=digits;
-   const gift=pick(6,2),bell=pick(5,4),drop=pick(4,2),left=pick(10,4),load=left+drop*3;
-   const [first,second,meet]=[[4,6,12],[6,9,18],[3,5,15],[4,5,20],[6,8,24]][pick(5)];
+   const symbols=['🌟','🔔','🎁','🎄'],turn=Math.floor(slot/6);
+   const sequence=symbols.slice(turn).concat(symbols.slice(0,turn)),position=7+slot,index=(position-1)%4;
+   const digits=Array.from({length:4},(_,i)=>String(1+(slot+i*(1+Math.floor(slot/9)*3))%9)),[a,b,c,d]=digits;
+   const gift=2+slot%6,bell=4+Math.floor(slot/6),drop=2+slot%4,left=4+Math.floor(slot/4),load=left+drop*3;
+   const [first,second]=bells[slot];
+   let meet=second;
+   while(meet%first)meet+=second;
    const times=step=>Array.from({length:meet/step},(_,i)=>step*(i+1)).join(', ');
    return [
     puzzle('lights',{n:position},sequence.join(' ')+' …',sequence[index],sequence.map((symbol,i)=>(position-index+i)+'\u00a0'+symbol).join('  ')+'\n'+position+' → '+sequence[index],sequence),
@@ -270,26 +289,36 @@
    ];
   }
   if(kind==='newyear'){
-   const seconds=pick(43,11),stars=pick(6,3),extra=pick(5,2),strikes=pick(7,6),interval=pick(3,2);
-   const people=pick(5,5),pairs=people*(people-1)/2;
-   const before=pick(18,5),after=pick(20,6),start='23:'+(60-before),end=n=>'00:'+String(n).padStart(2,'0');
+   const seconds=11+(slot*17)%43,stars=3+slot%6,extra=2+Math.floor(slot/6);
+   const strikes=5+slot%8,interval=2+Math.floor(slot/8);
+   const people=5+(slot*5)%24,pairs=people*(people-1)/2;
+   const before=5+slot%12,after=6+(slot*7)%20,start='23:'+(60-before),end=n=>'00:'+String(n).padStart(2,'0');
    return [
     puzzle('midnight',{},'23:59:'+seconds,60-seconds,'60 − '+seconds+' = '+(60-seconds)),
     puzzle('fireworks',{n:extra},[stars,stars+extra,stars+2*extra,'?'].join(' → '),stars+extra*3,stars+2*extra+' + '+extra+' = '+(stars+3*extra)),
     puzzle('chimes',{n:strikes,a:interval},null,(strikes-1)*interval,'('+strikes+' − 1) × '+interval+' = '+(strikes-1)*interval,[strikes*interval,(strikes-1)*interval,strikes*interval+1,(strikes+1)*interval]),
-    puzzle('party',{n:people},null,pairs,Array.from({length:people-1},(_,i)=>i+1).join(' + ')+' = '+pairs,[pairs,people*2-1,people*(people-1),pairs+1]),
+    puzzle('party',{n:people},null,pairs,people+' × '+(people-1)+' ÷ 2 = '+pairs,[pairs,people*2-1,people*(people-1),pairs+1]),
     puzzle('clock',{n:before+after,before,after},start,end(after),null,[after,after+1,after-1,after+10].map(end))
    ];
   }
   throw new RangeError('Unknown seasonal challenge');
  }
- if(typeof module!=='undefined'&&module.exports)module.exports={eventFor,makeRound,languages,copy,present};
+ if(typeof module!=='undefined'&&module.exports)module.exports={eventFor,makeRound,languages,copy,present,datedSets};
  if(!root.document)return;
  const doc=root.document,container=()=>doc.getElementById('app'),locale=()=>root.VQLocale?.get()||'en';
  let view=null,round=null,active=true,midnight,request=null;
  const screen=()=>typeof mode==='undefined'?'home':mode;
  const nativeId=()=>root.VQNativeSession?.identityScope;
  const playerId=()=>root.VQPlayer?.identityScope;
+ // Reuse the local Free history. No account data is sent or collected here.
+ const started=new Set();
+ function nextSet(kind){
+  const sets=datedSets(kind,new Date()),account=playerId(),history=root.VQFreeQuestionHistory;
+  const remaining=history?history.unseen(sets,account):sets.filter(s=>!started.has(account+'|'+s.id));
+  const first=remaining[0];
+  const item=first||sets[round?.items&&round.setId===sets[0]?.id?1:0];
+  return {item,action:!first?'replay':first===sets[0]?'play':'another',account};
+ }
  const onPage=node=>node?.isConnected&&container()?.contains(node);
  const visible=()=>active&&doc.visibilityState!=='hidden';
  function text(key,vars={}){
@@ -348,7 +377,7 @@
   const tomorrow=new Date();tomorrow.setHours(24,0,0,50);
   midnight=root.setTimeout(refreshCalendar,Math.max(100,tomorrow.getTime()-Date.now()));
   if(screen()==='home')mount();
-  else if(connected()&&screen()==='holidayResult'&&round?.kind!==eventFor())render();
+  else if(connected()&&screen()==='holidayResult')render();
  }
  function mount(){
   if(screen()!=='home')return;
@@ -356,14 +385,15 @@
   const previous=container().querySelector('.vq-holiday-banner'),kind=eventFor();
   setSeason(kind);
   dressHero(hero,kind);
-  if(previous&&previous.dataset.holiday===kind&&previous.lang===locale())return;
+  const action=kind&&nextSet(kind).action;
+  if(previous&&previous.dataset.holiday===kind&&previous.lang===locale()&&previous.dataset.action===action)return;
   previous?.remove();
   if(!kind)return;
   const section=el('section','vq-holiday-banner');
-  section.dataset.holiday=kind;section.lang=locale();section.setAttribute('aria-labelledby','vh-event-title');
+  section.dataset.holiday=kind;section.dataset.action=action;section.lang=locale();section.setAttribute('aria-labelledby','vh-event-title');
   const intro=el('div','vh-intro'),heading=el('h2','',text(kind));heading.id='vh-event-title';
   intro.append(el('div','vh-date',text('limited')+' · '+text(kind+'Dates')),heading,el('div','vh-info',text('freeUntimed')));
-  section.append(artwork(kind),intro,button('play',text('play')+'  →',start));hero.after(section);
+  section.append(artwork(kind),intro,button('play',text(action)+'  →',start));hero.after(section);
  }
  function ageAllowed(){
   try{return !root.VQNativeAge?.enabled||root.VQNativeAge.allowed()===true;}catch{return false;}
@@ -407,7 +437,12 @@
   authorize(origin,()=>{
    if(typeof dailyFreshRequest!=='undefined')dailyFreshRequest++;
    if(typeof quizClockStop==='function')quizClockStop();
-   round={kind,items:makeRound(kind),index:0,choice:null,score:0,native:nativeId(),player:playerId()};
+   const {item,account}=nextSet(kind);
+   if(!item)return;
+   const items=makeRound(kind,Math.random,item.slot);
+   if(root.VQFreeQuestionHistory)root.VQFreeQuestionHistory.reserve([item],account);
+   else started.add(account+'|'+item.id);
+   round={kind,setId:item.id,items,index:0,choice:null,score:0,native:nativeId(),player:playerId()};
    mode='holiday';measure('begin','logic','home',5);render();
   },kind);
  }
@@ -448,7 +483,7 @@
   if(done){
    panel.classList.add('vh-result');
    panel.append(artwork(kind),heading,el('p','vh-final',text('score',{score,total:5})));
-   if(kind===eventFor())panel.append(button('again',text('again')+'  →',start));
+   if(kind===eventFor())panel.append(button('again',text(nextSet(kind).action)+'  →',start));
   }else{
    const question=items[index],answered=choice!==null;
    const progress=el('div','vh-progress');

@@ -304,7 +304,8 @@
         'Mulai dari satuan. Jumlahkan satuan target dan bilangan kanan. Digit terakhir harus sama dengan satuan bilangan kiri. Ingat angka simpanan untuk puluhan.',
         '일의 자리부터 보세요. 목표값과 오른쪽 수의 일의 자리를 더한 끝자리가 왼쪽 수의 일의 자리와 일치해야 해요. 십의 자리로 올림이 있는지도 확인하세요.'
       ))+' '+target+' + '+solution.slice(-right).join('')+' = '+solution.slice(0,-right).join(''));
-      ctx.finish(difference(deck)===target,equation+' · '+explain+' '+route.join(' → '));
+      const steps=route.map(digits=>digits.slice(0,-right)+' − '+digits.slice(-right));
+      ctx.finish(difference(deck)===target,equation+' · '+explain+' '+steps.join(' → '));
     },'tw-button tw-go');
     const reset=button(resetText(t),()=>{
       if(done||!ctx.active())return;

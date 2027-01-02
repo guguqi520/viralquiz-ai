@@ -135,6 +135,18 @@
           advance.focus({ preventScroll: true });
         }
       }
+      const rule = i + 1 === count ? tr(
+        'Final round. You have one try.', '最后一轮，只有一次作答机会。', '最後一輪，只有一次作答機會。',
+        'Última ronda. Solo tienes un intento.', 'Última rodada. Você só tem uma tentativa.',
+        '最終ラウンド。解答は一度だけ。', 'Letzte Runde. Du hast nur einen Versuch.',
+        'Dernière manche. Tu as un seul essai.', 'Babak terakhir. Hanya satu kesempatan.', '마지막 라운드에서는 한 번만 답할 수 있어요.'
+      ) : tr(
+        'You can retry this round. Only your first answer counts.', '本轮可以重试，只按首次作答计分。', '本輪可以重試，只按首次作答計分。',
+        'Puedes volver a intentarlo en esta ronda. Solo cuenta la primera respuesta.', 'Você pode tentar de novo nesta rodada. Só a primeira resposta vale pontos.',
+        'このラウンドは再挑戦できます。得点に反映されるのは最初の解答だけです。', 'Du kannst es in dieser Runde erneut versuchen. Nur die erste Antwort zählt.',
+        'Tu peux réessayer pendant cette manche. Seule ta première réponse compte.', 'Kamu bisa mencoba lagi di babak ini. Hanya jawaban pertama yang dinilai.', '이번 라운드에서는 다시 시도할 수 있지만 첫 답만 점수에 반영돼요.'
+      );
+      play.append(el('p', 'tw-note', rule));
       render(i, play, choose);
       if (i > 0) {
         bar.tabIndex = -1;
