@@ -11,7 +11,8 @@ const makeArt=(view,body)=>{
  return art;
 };
 function fishArt(id){
- const fish='<path fill="currentColor" d="M-20 0Q0-21 23 0Q0 21-20 0L-34 11Q-30 0-34-11Z"/><path d="M-9-6L-1 0L-9 6M-2-8L6 0L-2 8" fill="none" stroke="#102d47" stroke-width="2" opacity=".55"/><circle cx="13" cy="-1" r="2.1" fill="#102d47"/><path d="M-13-6L-2-16L5-8Z" fill="currentColor"/>';
+ const tail=id==="shade"?"L-26 0L-34-11":"Q-30 0-34-11";
+ const fish='<path fill="currentColor" d="M-20 0Q0-21 23 0Q0 21-20 0L-34 11'+tail+'Z"/><path d="M-9-6L-1 0L-9 6M-2-8L6 0L-2 8" fill="none" stroke="#102d47" stroke-width="2" opacity=".55"/><circle cx="13" cy="-1" r="2.1" fill="#102d47"/><path d="M-13-6L-2-16L5-8Z" fill="currentColor"/>';
  if(!["frost","shade","pane"].includes(id)){
   const shape=(x,y,c,scale="1",motion="")=>'<g transform="translate('+x+' '+y+') scale('+scale+')" color="'+c+'"><g class="'+motion+'">'+fish+'</g></g>';
   const pair=(c,d=c,m="")=>shape(128,62,c,"1.15",m)+shape(234,79,d,"-1.15 1.15",m);
@@ -31,7 +32,18 @@ reel:'<path d="M0 9h360m-360 122h360" stroke="#b0cbce" stroke-dasharray="13 7" s
    kite:'<rect width="360" height="140" fill="#427da3"/>'+dot(265,35,20,"#fff6c5")+'<path d="M26 110Q26 97 51 98Q58 70 87 94Q104 83 119 110M164 29Q172 14 185 21Q206 4 218 29" fill="#e0f4ffbf"/>'+pair("#fc995e","#d5f479"),
    night:'<rect width="360" height="140" fill="#0d1234"/>'+Array.from({length:23},(_,i)=>dot(i*89%337+10,i*51%121+10,1+i%2,"#c5d2ed88")).join("")+'<g style="filter:drop-shadow(0 0 8px #65e0d377)">'+pair("#71ffdd","#a5ff8b")+'</g>'
   };
-  return makeArt("0 0 360 140",Object.hasOwn(scenes,id)?scenes[id]:'<g opacity=".65">'+pair("#80a7bc","#80a7bc")+'</g>');
+  if(Object.hasOwn(scenes,id))return makeArt("0 0 360 140",scenes[id]);
+  // No scene for this case. A case file can't suggest a count, a direction or a scale.
+  return makeArt("0 0 360 86",
+   '<ellipse cx="180" cy="76" rx="88" ry="5" fill="#091531" opacity=".32"/>'+
+   '<g transform="rotate(-6 173 42)"><path d="M125 66V21Q125 16 130 16H151L159 22H210V66Z" fill="#e99969"/>'+
+   '<rect x="134" y="13" width="64" height="44" rx="4" fill="#fff1db"/>'+
+   '<path d="M142 21H168M142 27H186" stroke="#a0837b" stroke-width="3" stroke-linecap="round"/>'+
+   '<path d="M124 34H211L205 67Q204 71 199 71H129Q124 71 124 66Z" fill="#ffcb84"/></g>'+
+   '<g stroke-linecap="round"><path d="M207 52L224 70" stroke="#7b62af" stroke-width="11"/>'+
+   '<circle cx="192" cy="38" r="22" fill="#225274" stroke="#90f3df" stroke-width="5"/>'+
+   '<path d="M179 36Q181 27 190 25" fill="none" stroke="#e3ffff" stroke-width="3"/></g>');
+
  }
  const scene=id==="frost"?'<path d="M84 14H276L270 118Q270 126 260 126H100Q90 126 90 118Z" fill="#62e0d733" stroke="#a8f5f6" stroke-width="2"/><path d="M85 38Q116 34 145 38T205 38T275 38L270 116Q267 125 258 125H102Q93 125 90 116Z" fill="#1b839575"/><path d="M79 15H281M94 21L99 98" stroke="#e7fcff" opacity=".54" stroke-width="5" stroke-linecap="round"/>':id==="shade"?'<path d="M18 5L170 113L347 5Z" fill="#ffde991a"/><path d="M50 15H310V119H50Z" stroke="#e7c9a2" fill="#75604b" stroke-width="2"/><path d="M0 0H75L25 140H0M360 0H285L335 140H360" fill="#793e56"/>':'<rect x="57" y="8" width="246" height="122" fill="#335878" stroke="#8bd6e8" stroke-width="4"/><path d="M72 114L155 16H178L94 114M237 114L275 70V89L254 114" fill="#ffffff20"/><path d="M180 8V130" stroke="#8bd6e8" stroke-width="4"/><path d="M140 17L143 24L151 24L145 29L147 37L140 32L133 37L135 29L129 24L137 24Z" fill="#fff492"/><path d="M251 45V23H266M251 33H262" fill="none" stroke="#fefaf4" stroke-width="4"/>';
  // The frozen fish float at the waterline. Nothing else is inside the tank.
@@ -39,8 +51,11 @@ reel:'<path d="M0 9h360m-360 122h360" stroke="#b0cbce" stroke-dasharray="13 7" s
    '<g transform="translate(143 46)" color="#fe9eae">'+fish+'</g>'+
    '<g transform="translate(217 46) scale(-1 1)" color="#ff709d">'+fish+'</g>'+
    '<path d="M85 38Q116 34 145 38T205 38T275 38L270 116Q267 125 258 125H102Q93 125 90 116Z" fill="#288cd62b" stroke="#bdf9ff" stroke-width="1.5"/>');
+ const shadow=id==="shade";
+ const figure=(placement,colour)=>'<g transform="'+placement+'" color="'+colour+'">'+fish+'</g>';
  return makeArt("0 0 360 140",'<path d="M0 112H360V140H0Z" fill="#0003"/><ellipse cx="180" cy="127" rx="121" ry="7" fill="#02091966"/>'+scene+
- '<g transform="translate(140 63)" color="'+(id==="shade"?"#232539":id==="pane"?"#ff6c67":"#ffb18b")+'"><g class="tc-swim">'+fish+'</g></g><g transform="translate(221 85) scale(' + (id==="shade"?"0.70 0.70":"-1 1") + ')" color="'+(id==="shade"?"#232539":id==="pane"?"#c8f76a":"#fa719f")+'"><g class="tc-swim'+(id==="shade"?"":" tc-late")+'">'+fish+'</g></g>'+
+ (shadow?figure('translate(140 63)','#232539')+figure('translate(221 85) scale(.7)','#232539')
+  :figure('translate(140 70)','#ff6c67')+figure('translate(220 70) scale(-1 1)','#c8f76a'))+
  '<path d="M32 30v-6H20v12M328 30v-6H340v12M20 102v12H32M340 102v12H328" fill="none" stroke="#b8f8f6" opacity=".55" stroke-width="2"/>');
 }
 const frost={id:"frost",lines:[
