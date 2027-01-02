@@ -883,7 +883,23 @@
     "visual",
     "visual",
     "logic",
-    "ai"
+    "ai",
+    "visual",
+    "logic",
+    "visual",
+    "trivia",
+    "trivia",
+    "trivia",
+    "logic",
+    "ai",
+    "logic",
+    "ai",
+    "ai",
+    "visual",
+    "featured",
+    "featured",
+    "featured",
+    "featured"
   ],
   "questions": [
     [
@@ -10609,6 +10625,182 @@
         "6 km|6 km"
       ],
       3
+    ],
+    [
+      "A 5-frame reversible strip reads ▲ ▶ ? ◀ ▼. If reversing the strip and turning every arrow 180 degrees must give the same strip, what belongs in the center?",
+      "一条5格可逆胶片写作 ▲ ▶ ? ◀ ▼。如果把整条胶片倒序，并把每个箭头都旋转180度后仍应得到同一条胶片，那么中间应是什么？",
+      [
+        "● circle|● 圆圈",
+        "▲ up triangle|▲ 上三角",
+        "▶ right arrow|▶ 向右箭头",
+        "◀ left arrow|◀ 向左箭头"
+      ],
+      0
+    ],
+    [
+      "A 3-digit code uses the digits 1, 2, and 3 exactly once. The middle digit is even, and the first digit is larger than the last. Which code fits?",
+      "一个三位数密码把 1、2、3 各用一次。中间数字是偶数，而且首位数字大于末位数字。哪个密码符合？",
+      [
+        "321|321",
+        "231|231",
+        "132|132",
+        "123|123"
+      ],
+      0
+    ],
+    [
+      "Reflect the strip → ▲ ↘ across a vertical mirror. Which option shows the image?",
+      "把图案 → ▲ ↘ 按竖直镜面反射。哪个选项是镜像？",
+      [
+        "→ ▲ ↙|→ ▲ ↙",
+        "↙ ▲ →|↙ ▲ →",
+        "↙ ▲ ←|↙ ▲ ←",
+        "← ▲ ↘|← ▲ ↘"
+      ],
+      2
+    ],
+    [
+      "Two identical sealed rigid tanks start at 300 K. Tank A is heated to 330 K and tank B is cooled to 285 K. Assume the gas amount is fixed and the volume cannot change. Which tank ends with the greater pressure?",
+      "两个完全相同的密封刚性容器初始都是 300 K。A 罐加热到 330 K，B 罐冷却到 285 K。假设气体物质的量固定且体积不能改变。哪个容器最终压强更大？",
+      [
+        "A|B",
+        "same|same",
+        "neither|neither",
+        "cannot tell|cannot tell"
+      ],
+      0
+    ],
+    [
+      "A sealed block floats in liquid A with 20% of its volume above the surface. The same block then floats in liquid B, which is 25% denser than A. Ignore surface effects. What fraction is above the surface now?",
+      "一个密封方块在液体A中漂浮，体积的20%露在液面上。随后它放入液体B中，B的密度比A大25%。忽略表面效应。此时露出液面的体积分数是多少？",
+      [
+        "20%|20%",
+        "36%|36%",
+        "40%|40%",
+        "64%|64%"
+      ],
+      1
+    ],
+    [
+      "Two sealed fish-shaped floats have equal volume 200 mL and float in fresh water of density 1.0 g/mL. Fish A has mass 160 g and Fish B has mass 180 g. No air leaks. Which float sits higher?",
+      "两个密封鱼形浮体体积都为 200 mL，漂在密度 1.0 g/mL 的淡水中。A 鱼质量 160 g，B 鱼质量 180 g。没有漏气。哪一个浮得更高？",
+      [
+        "Fish A higher|A 鱼更高",
+        "Fish B higher|B 鱼更高",
+        "They float the same height|它们漂浮高度相同",
+        "Not enough information|信息不足"
+      ],
+      0
+    ],
+    [
+      "Row A is ▲ ○ ▶ ■ ◀. Row B is ▼ ○ ◀ ■ ▲. If B is supposed to be A after every arrow is turned 180 degrees and all other symbols stay the same, which position in B is mismatched?",
+      "A行是 ▲ ○ ▶ ■ ◀。B行是 ▼ ○ ◀ ■ ▲。如果B本应是A中每个箭头都旋转180度后得到的结果，而其他符号都不变，那么B中哪一位不符合规则？",
+      [
+        "position 1|第1位",
+        "position 2|第2位",
+        "position 3|第3位",
+        "position 5|第5位"
+      ],
+      3
+    ],
+    [
+      "A two-digit number has digits a and b. Reversing the digits makes a number 18 greater. The digit sum is 10. What is the number?",
+      "一个两位数的十位和个位分别是 a 和 b。把数字倒过来后，得到的数比原数大 18。两个数字之和是 10。这个数是多少？",
+      [
+        "36|36",
+        "46|46",
+        "54|54",
+        "64|64"
+      ],
+      1
+    ],
+    [
+      "Four friends sit in a row. Ana is left of Ben. Cid is right of Dan. Ben is not at an end. Dan sits immediately left of Ana. Which order is possible?",
+      "四个朋友排成一行。Ana 在 Ben 左边。Cid 在 Dan 右边。Ben 不在两端。Dan 紧挨在 Ana 左边。哪一种顺序可能成立？",
+      [
+        "A D B C|A D B C",
+        "D B A C|D B A C",
+        "C D A B|C D A B",
+        "D A B C|D A B C"
+      ],
+      3
+    ],
+    [
+      "A whole number is between 20 and 50. It leaves remainder 2 when divided by 4 and remainder 3 when divided by 5. What is the number?",
+      "一个整数在 20 到 50 之间。它除以 4 余 2，除以 5 余 3。这个数是多少？",
+      [
+        "28|28",
+        "38|38",
+        "42|42",
+        "46|46"
+      ],
+      1
+    ],
+    [
+      "A card fell off the first number: □8 - 24 = 34. Which digit card goes in the blank if the minus sign stays fixed?",
+      "有一张数字卡掉了下来，留下 □8 - 24 = 34。若减号保持不变，空格里该放哪张数字卡？",
+      [
+        "3|3",
+        "5|5",
+        "6|6",
+        "7|7"
+      ],
+      1
+    ],
+    [
+      "Visible rule: each step right moves one place in the cycle ▲ → ● → ■ → ▲. Row 1 is ▲ ● ■. Row 2 is ● ■ ?. What belongs at ?",
+      "可见规则：每向右一格就在循环 ▲ → ● → ■ → ▲ 中前进一位。第 1 行是 ▲ ● ■。第 2 行是 ● ■ ?。? 处应填什么？",
+      [
+        "●|●",
+        "■|■",
+        "□|□",
+        "▲|▲"
+      ],
+      3
+    ],
+    [
+      "Rule: delete the second letter of the token, then move the last letter to the front. If the input is 'PLANE', what result follows?",
+      "规则：先删去 token 的第二个字母，再把最后一个字母移到最前面。若输入是 'PLANE'，结果是什么？",
+      [
+        "EPAN|EPAN",
+        "EAPN|EAPN",
+        "PEAN|PEAN",
+        "ENAP|ENAP"
+      ],
+      0
+    ],
+    [
+      "Rule: replace each vowel using the cycle A→E, E→I, I→O, O→U, U→A. Keep consonants unchanged. If the input is 'ROUTE', what result follows?",
+      "规则：按 A→E，E→I，I→O，O→U，U→A 这个循环替换每个元音，辅音不变。若输入是 'ROUTE'，结果是什么？",
+      [
+        "RUATI|RUATI",
+        "REUTI|REUTI",
+        "RUATE|RUATE",
+        "RAUTI|RAUTI"
+      ],
+      0
+    ],
+    [
+      "Rule: move the last letter to the front, then shift every letter forward by one in the alphabet. Which token becomes TUBE?",
+      "规则：先把最后一个字母移到最前面，再把每个字母在字母表中前移一位。哪一个 token 会变成 TUBE？",
+      [
+        "TADS|TADS",
+        "GAZE|GAZE",
+        "MILD|MILD",
+        "CORD|CORD"
+      ],
+      0
+    ],
+    [
+      "Rule: keep vowels unchanged, shift every consonant forward by one letter, then reverse the whole result. What does the quoted English token 'cold' become?",
+      "规则：元音保持不变，每个辅音向后移一位，然后把整个结果倒过来。带引号的英文 token 'cold' 会变成什么？",
+      [
+        "dome|dome",
+        "emod|emod",
+        "mode|mode",
+        "edom|edom"
+      ],
+      1
     ]
   ],
   "routing_policy": "content-category-v1",
