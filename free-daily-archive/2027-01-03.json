@@ -1,10 +1,31 @@
 {
-  "accepted_count": 27,
+  "accepted_count": 50,
   "audience": "free",
   "date": "2027-01-03",
   "review_policy": "ai_independent_review_v1",
   "routing_policy": "content-category-v1",
   "rows": [
+    {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "First transform every symbol in order: ▲ becomes ●, ● becomes ■, ■ becomes ▲, and each arrow flips direction. So ▲ ↑ ● → ■ ↓ becomes ● ↓ ■ ← ▲ ↑. Then reverse the whole row to get ↑ ▲ ← ■ ↓ ●. Only the third option matches this exact result.",
+        "先按顺序变换每个符号：▲ 变成 ●，● 变成 ■，■ 变成 ▲，每个箭头都翻转方向。于是 ▲ ↑ ● → ■ ↓ 先变成 ● ↓ ■ ← ▲ ↑。再把整行倒过来，得到 ↑ ▲ ← ■ ↓ ●。只有第三个选项与这个结果完全一致。"
+      ],
+      "id": "fq-auto-016ba01b8c3cab53e246de55f9520584",
+      "public_category": "visual",
+      "question": [
+        "Rule: replace ▲ with ●, ● with ■, and ■ with ▲. Also flip every arrow direction. Then reverse the whole row. Start: ▲ ↑ ● → ■ ↓. Which row appears?",
+        "规则：把 ▲ 变成 ●，● 变成 ■，■ 变成 ▲。同时把每个箭头的方向翻转。然后把整行倒过来。起始：▲ ↑ ● → ■ ↓。会出现哪一行？",
+        [
+          "● ↑ ■ ← ▲ ↓|● ↑ ■ ← ▲ ↓",
+          "↑ ● ← ■ ↓ ▲|↑ ● ← ■ ↓ ▲",
+          "↑ ▲ ← ■ ↓ ●|↑ ▲ ← ■ ↓ ●",
+          "▲ ↑ ● → ■ ↓|▲ ↑ ● → ■ ↓"
+        ],
+        2
+      ]
+    },
     {
       "category": "patterns",
       "difficulty": "easy",
@@ -22,6 +43,27 @@
           "▲ up triangle|▲ 上三角",
           "▶ right arrow|▶ 向右箭头",
           "◀ left arrow|◀ 向左箭头"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "The starting layout is 96 - 14. Moving just one digit card, the 6 from the left number can be placed after the 1 to make 91 - 64. That uses the same four digits exactly once and gives 27. The distractors either do not use one move, repeat a digit, or miss the target difference.",
+        "起始式子是 96 - 14。只移动一张数字卡，把左边的 6 移到 1 后面，就得到 91 - 64。这样四个数字都只用一次，差正好是 27。其余选项要么不符合只移动一张卡，要么重复数字，要么差值不对。"
+      ],
+      "id": "fq-auto-122ab9a56a70023f7f4d00a131313771",
+      "public_category": "ai",
+      "question": [
+        "Start with 96 - 14. Move one digit card only, keep the minus sign fixed, and make a subtraction with difference 27. Which equation is correct?",
+        "从 96 - 14 出发。只能移动一张数字卡，减号保持不动，组成一个差为 27 的减法。哪一个等式正确？",
+        [
+          "91 - 64 = 27|91 - 64 = 27",
+          "94 - 61 = 33|94 - 61 = 33",
+          "61 - 94 = 27|61 - 94 = 27",
+          "19 - 46 = 27|19 - 46 = 27"
         ],
         0
       ]
@@ -90,6 +132,90 @@
       ]
     },
     {
+      "category": "logic",
+      "difficulty": "easy",
+      "explanation": [
+        "From the rule, triangles and squares swap, while circles and arrows stay the same. Starting with ▲ → ● ← ■, the correct transformed row is ■ → ● ← ▲. The printed row shows ○ in the circle spot, so the mismatch is the third position, not the arrows or the ends.",
+        "按规则，三角形和方块互换，圆形和箭头不变。原行 ▲ → ● ← ■ 变成 ■ → ● ← ▲。印刷行把第三个符号印成了 ○，所以错的是第3位，不是箭头或两端。"
+      ],
+      "id": "fq-auto-4348c6ae6df2869396d15b4da0d01003",
+      "public_category": "logic",
+      "question": [
+        "Source: ▲ → ● ← ■. Rule: swap every ▲ and ■, leaving ● and arrows unchanged. Printed result: ■ → ○ ← ▲. Which position is wrong?",
+        "原始：▲ → ● ← ■。规则：把每个 ▲ 和 ■ 互换，● 和箭头保持不变。印出的结果：■ → ○ ← ▲。哪一个位置错了？",
+        [
+          "1|1",
+          "2|2",
+          "3|3",
+          "4|4"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "logic",
+      "difficulty": "medium",
+      "explanation": [
+        "Ben must be immediately before Cy, so the only possible adjacent pair is 1st and 2nd because Cy is not 3rd. Then Ada cannot be 1st, so Ada must be 3rd. That leaves Ben 1st and Cy 2nd. The other choices break either the adjacency rule or Ada's restriction.",
+        "本题里，Ben 必须紧挨着在 Cy 前面。又因为 Cy 不能是第 3 名，所以这对相邻名次只能是第 1 和第 2。这样 Ada 就不能是第 1，只能是第 3，于是 Ben 第 1，Cy 第 2。其他选项要么破坏相邻条件，要么违背 Ada 的限制。"
+      ],
+      "id": "fq-auto-47dc95f5293af56722ceeaf3eb3d330c",
+      "public_category": "logic",
+      "question": [
+        "Ada, Ben, and Cy finished 1st, 2nd, and 3rd. Ada was not 1st. Ben finished immediately before Cy. Cy was not 3rd. Who was 1st?",
+        "艾达、 本和赛获得第1、第2、第3名。艾达不是第1。 本紧挨着排在赛前面。赛不是第3。谁是第1？",
+        [
+          "Ada|艾达",
+          "Ben|本",
+          "Cy|赛",
+          "Cannot be determined|无法确定"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "Because the gas is ideal and temperature stays constant, pressure is proportional to n/V. Start with 3.0 L at 120 kPa. After half the gas is vented, n halves, so pressure becomes 60 kPa at the same volume. Compressing to 1.0 L triples the pressure to 180 kPa. The other choices miss one of those two proportional changes.",
+        "因为气体满足理想气体且温度不变，所以压强与 n/V 成正比。起始为 3.0 L、120 kPa。先放出一半气体后，在体积不变时压强减半为 60 kPa。再压缩到 1.0 L，压强变为原来的 3 倍，即 180 kPa。其余选项都漏掉了其中一步比例变化。"
+      ],
+      "id": "fq-auto-4f4a5da2393dd20a63fa56d226e6c34d",
+      "public_category": "trivia",
+      "question": [
+        "A sealed ideal gas sample starts at 3.0 L and 120 kPa. Assume constant temperature. First half the gas is vented, then it is compressed to 1.0 L. What is the final pressure?",
+        "一个密封的理想气体样品起初为 3.0 L、120 kPa。假设温度不变。先放出一半气体，再压缩到 1.0 L。最终压强是多少？",
+        [
+          "120 kPa|120 kPa",
+          "90 kPa|90 kPa",
+          "180 kPa|180 kPa",
+          "240 kPa|240 kPa"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "At constant pressure, volume is proportional to kelvin temperature, so 3 L at 300 K becomes 4.5 L at 450 K. Halving that volume gives 2.25 L. The other choices ignore either the temperature change or the later compression step.",
+        "在压强不变时，体积与开尔文温度成正比，所以 3 L 在 300 K 时加热到 450 K 后变为 4.5 L。再把体积减半，得到 2.25 L。其余选项要么忽略升温，要么忽略后面的压缩。"
+      ],
+      "id": "fq-auto-55371fdfef4c5442bebed62f527cddb8",
+      "public_category": "trivia",
+      "question": [
+        "Assume a sealed gas sample stays at constant pressure first. It is 3 L at 300 K, then heated to 450 K. Next, at 450 K, a piston compresses it to half that volume. What is the final volume?",
+        "设一份密封气体先保持压强不变。它在 300 K 时体积是 3 L，之后加热到 450 K。接着在 450 K 时，活塞把它压缩到原来体积的一半。最终体积是多少？",
+        [
+          "1.5 L|1.5 L",
+          "2.0 L|2.0 L",
+          "3.0 L|3.0 L",
+          "2.25 L|2.25 L"
+        ],
+        3
+      ]
+    },
+    {
       "category": "science",
       "difficulty": "medium",
       "explanation": [
@@ -154,6 +280,27 @@
     },
     {
       "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let the number be 10a+b. Reversing it gives 10b+a, and the increase is 27, so 9(b-a)=27. Thus b-a=3. The digits also sum to 11, so a+b=11. Solving gives a=4 and b=7, so the number is 47. The other options fail either the difference or the sum.",
+        "设这个数为 10a+b。倒过来是 10b+a，且比原数大 27，所以 9(b-a)=27，得到 b-a=3。又已知两位数字和为 11，即 a+b=11。联立得 a=4、b=7，所以这个数是 47。其余选项不是差值不对，就是数字和不对。"
+      ],
+      "id": "fq-auto-69a9e51d61eb6351d65e71d5d276778b",
+      "public_category": "ai",
+      "question": [
+        "A two-digit number becomes 27 larger when its digits are reversed, and its digits sum to 11. What number is it?",
+        "一个两位数把数字倒过来后比原数大 27，且两位数字和为 11。这个数是多少？",
+        [
+          "74|74",
+          "56|56",
+          "47|47",
+          "38|38"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "math",
       "difficulty": "easy",
       "explanation": [
         "Let x be the missing digit. The equation is 7x - 4 = 31, so 7x = 35 and x = 5. The other cards do not work: 72 - 4, 73 - 4, and 78 - 4 are not 31.",
@@ -211,6 +358,48 @@
           "54|54",
           "63|63",
           "72|72"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "The first cup starts with 120 mL at 30% solute, so it contains 36 mL solute. After pouring 40 mL from a well-mixed cup A, the transferred portion also has 30% solute, so it carries 12 mL solute. Cup B then has 12 mL solute in 120 mL total, which is 10%. The distractors ignore the dilution step.",
+        "A杯最初有 120 mL、浓度 30%，所以其中溶质为 36 mL。A 杯先充分混匀后再倒出 40 mL，因此倒入 B 的部分仍是 30%，含 12 mL 溶质。此时 B 总量为 120 mL，浓度就是 10%。其他选项忽略了混匀后的取样。"
+      ],
+      "id": "fq-auto-7c584d745da6ce6a60d4151ab9e59943",
+      "public_category": "trivia",
+      "question": [
+        "Cup A has 120 mL of a 30% solute solution. Cup B has 80 mL of pure water. Assume perfect mixing and no loss. Pour 40 mL from well-mixed A into B, then mix B. What is B's solute concentration?",
+        "A 杯有 120 mL、浓度 30% 的溶液。B 杯有 80 mL 清水。假设充分混匀且无损失。先从充分混匀后的 A 倒出 40 mL 到 B，再把 B 混匀。此时 B 的溶质浓度是多少？",
+        [
+          "8%|8%",
+          "10%|10%",
+          "12%|12%",
+          "15%|15%"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "easy",
+      "explanation": [
+        "Since bowl A has less dissolved oxygen, the fish in A surfaces first. Gold did not surface first, so Gold cannot be in A. That leaves Silver in bowl A, and Silver is the one that surfaces first. The other choices all contradict either the oxygen rule or Gold not surfacing first.",
+        "因为 A 碗溶解氧更少，所以 A 里的鱼会先浮上来。Gold 没有先浮上来，因此 Gold 不可能在 A。于是 Silver 在 A，先浮上来的也是 Silver。其余选项都与氧气规则或 Gold 的条件矛盾。"
+      ],
+      "id": "fq-auto-8668637b62bcb2a08115da0ef98263e7",
+      "public_category": "trivia",
+      "question": [
+        "In this test, the fish in the bowl with less dissolved oxygen surfaces first. Bowl A has less oxygen than bowl B. Gold did not surface first. Which fish is in bowl A?",
+        "在这次测试中，溶解氧更少的鱼会先浮上来。A 碗的氧气比 B 碗少。Gold 没有先浮上来。哪条鱼在 A 碗里？",
+        [
+          "Gold is in bowl A|Gold 在 A 碗里",
+          "Silver is in bowl A|Silver 在 A 碗里",
+          "Gold surfaced first|Gold 先浮上来了",
+          "Both fish surfaced first|两条鱼都先浮上来了"
         ],
         1
       ]
@@ -279,6 +468,69 @@
       ]
     },
     {
+      "category": "logic",
+      "difficulty": "medium",
+      "explanation": [
+        "From B immediately left of A and B left of D, the pair B A must appear before D. Since D is immediately left of E, D and E stay together at the right end. The clue that C is somewhere between A and D forces C to sit between the AB block and the DE pair, giving B A C D E. So the center frame is C. The other options place C too far left or right, or break one of the adjacency clues.",
+        "由“B紧挨着A的左边”和“B在D左边”可知，B A这一组必须排在D前面。又因为D紧挨着E的左边，所以D和E会连在右端。线索“C在A和D之间”迫使C夹在AB组和DE组之间，因此顺序只能是 B A C D E。中间的帧是C。其他选项不是把C放得太左或太右，就是破坏了相邻条件。"
+      ],
+      "id": "fq-auto-91e6bffd673b02d6ce19ccbd3e9fd3d1",
+      "public_category": "logic",
+      "question": [
+        "Five distinct film frames are arranged left to right. B is immediately left of A. D is immediately left of E. C is somewhere between A and D. B is left of D. Which frame is in the center?",
+        "五个不同的电影帧从左到右排列。B紧挨着A的左边。D紧挨着E的左边。C在A和D之间。B在D左边。哪一帧在正中间？",
+        [
+          "C|C",
+          "A|A",
+          "D|D",
+          "E|E"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "logic",
+      "difficulty": "easy",
+      "explanation": [
+        "Because the row is copied by reversing the order and flipping every arrow, we must read the original backward and swap each arrow direction. Starting from A → B ↑ C ← D, the reversed order is D ← C ↑ B → A, and after flipping arrows it becomes D → C ↓ B ← A. That is option 1.",
+        "因为规则要求先把顺序倒过来，再把每个箭头方向翻转，所以要先从后往前读，再交换箭头方向。原行是 A → B ↑ C ← D，倒读得到 D ← C ↑ B → A，再翻箭头后变成 D → C ↓ B ← A。只有选项 1 一致。"
+      ],
+      "id": "fq-auto-935814a8e5030c1c036cedd470c97c6c",
+      "public_category": "logic",
+      "question": [
+        "A strip reads A → B ↑ C ← D. For the copied strip, reverse the whole line and flip every arrow. Which option appears?",
+        "一条纸带写着 A → B ↑ C ← D。复制时，整行倒过来并把每个箭头都翻转。哪一项会出现？",
+        [
+          "D ← C ↑ B ← A|D ← C ↑ B ← A",
+          "D → C ↓ B ← A|D → C ↓ B ← A",
+          "A → B ↓ C ← D|A → B ↓ C ← D",
+          "D → C ↑ B ← A|D → C ↑ B ← A"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "Let c be child tickets and a be adult tickets. Then c + a = 15 and 4c + 7a = 84. Subtract 4 times the first equation from the second: 3a = 24, so a = 8. The other options do not satisfy both total ticket count and total revenue.",
+        "设儿童票为 c，成人票为 a。则 c + a = 15，4c + 7a = 84。用第二式减去第一式的4倍，得 3a = 24，所以 a = 8。其他选项都不能同时满足票数总和和总收入。"
+      ],
+      "id": "fq-auto-959a675fe540fb3438349d5f9a2ac50f",
+      "public_category": "ai",
+      "question": [
+        "A concert sold child tickets for $4 and adult tickets for $7. In total, 15 tickets were sold for $84. How many adult tickets were sold?",
+        "一场演出卖出了每张 4 美元的儿童票和每张 7 美元的成人票。总共卖出 15 张票，共得 84 美元。卖出了多少张成人票？",
+        [
+          "5|5",
+          "6|6",
+          "7|7",
+          "8|8"
+        ],
+        3
+      ]
+    },
+    {
       "category": "science",
       "difficulty": "medium",
       "explanation": [
@@ -342,6 +594,69 @@
       ]
     },
     {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "Keep the letters in positions 2, 3, 5, and 7 of PROJECT: R, O, E, T. Reversing that gives TEOR, and no other option matches both the prime-position rule and the reversal step.",
+        "取 PROJECT 的第 2、3、5、7 个字母：R、O、E、T。把它们倒过来得到 TEOR，只有这一项同时满足质数位置保留和倒序两步。"
+      ],
+      "id": "fq-auto-9aa57206a8744f63c2fae9d3fd0e2f4a",
+      "public_category": "featured",
+      "question": [
+        "Rule: in the quoted token 'PROJECT', keep the letters in prime-numbered positions, then reverse what remains. Which token appears?",
+        "规则：在引号中的 token 'PROJECT' 里，保留质数编号位置的字母，再把剩下的字母倒过来。出现哪个 token？",
+        [
+          "TEOR|TEOR",
+          "TOER|TOER",
+          "TERO|TERO",
+          "TROE|TROE"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Apply the rule exactly to FRAME. Delete the 2nd and 5th letters, leaving FAM. Reverse that to MAF, then shift each letter forward by 1: M to N, A to B, F to G. So the result is NBG, and the other options fail because they either skip the reversal or shift the wrong letters.",
+        "把规则精确作用在 FRAME 上：删去第2和第5个字母后剩 FAM；再倒序得到 MAF；最后每个字母都向后移1位，得到 NBG。其他选项要么少了倒序，要么字母位移错了。"
+      ],
+      "id": "fq-auto-a407e6659ea47e79ca82b018fb753d96",
+      "public_category": "featured",
+      "question": [
+        "For the quoted token \"FRAME\", delete the 2nd and 5th letters, reverse what remains, then shift each letter forward by 1. What do you get?",
+        "对引号里的 token “FRAME”，删去第2个和第5个字母，再把剩下的字母倒序，最后每个字母都在字母表中向后移1位。结果是什么？",
+        [
+          "MAF|MAF",
+          "NCF|NCF",
+          "OCH|OCH",
+          "NBG|NBG"
+        ],
+        3
+      ]
+    },
+    {
+      "category": "logic",
+      "difficulty": "medium",
+      "explanation": [
+        "The code must satisfy all three rules: 1 is left of 4, 2 is not adjacent to 4, and 3 is immediately left of 2. Checking the choices, only 1 4 3 2 works: 1 is left of 4, 3 sits right before 2, and 2 is not next to 4. The other orders break at least one rule.",
+        "编码必须同时满足三条规则：1 在 4 的左边，2 不能紧挨 4，且 3 必须紧挨在 2 的左边。逐项检查后，只有 1 4 3 2 符合：1 在 4 左边，3 正好在 2 前面，而且 2 不挨着 4。其余选项至少违背一条。"
+      ],
+      "id": "fq-auto-a43d71838352d31693edd509406352e6",
+      "public_category": "logic",
+      "question": [
+        "Digits 1, 2, 3, and 4 are arranged once each. Rule: 1 is somewhere left of 4, 2 is not adjacent to 4, and 3 is immediately left of 2. Which arrangement works?",
+        "数字 1、2、3、4 各用一次。规则：1 在 4 的左边，2 不能紧挨 4，且 3 必须紧挨在 2 的左边。哪种排列成立？",
+        [
+          "1 3 4 2|1 3 4 2",
+          "4 1 3 2|4 1 3 2",
+          "1 4 3 2|1 4 3 2",
+          "3 1 4 2|3 1 4 2"
+        ],
+        2
+      ]
+    },
+    {
       "category": "patterns",
       "difficulty": "easy",
       "explanation": [
@@ -358,6 +673,48 @@
           "△↓|△↓",
           "□↓|□↓",
           "□←|□←"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "The rule says to reverse the row first, then advance each symbol one step in the cycle ○→△→□→○. Starting from ○ △ □, reversing gives □ △ ○, and shifting each symbol gives ○ □ △. That matches only the third option.",
+        "题目要求先把一排倒过来，再按 ○→△→□→○ 的循环把每个符号前移一格。由 ○ △ □ 先反转成 □ △ ○，再变换后得到 ○ □ △。只有第三项一致。"
+      ],
+      "id": "fq-auto-b033f9169fa0dee0a9e662ccf43c81cf",
+      "public_category": "visual",
+      "question": [
+        "Rule: reverse the row, then replace each symbol by the next one in ○→△→□→○. Start row: ○ △ □. Which row appears?",
+        "规则：先把这一排倒过来，再把每个符号换成 ○→△→□→○ 中的下一个。起始一排：○ △ □。会出现哪一排？",
+        [
+          "□ ○ △|□ ○ △",
+          "△ □ ○|△ □ ○",
+          "○ □ △|○ □ △",
+          "△ ○ □|△ ○ □"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "medium",
+      "explanation": [
+        "Apply the rule symbol by symbol using the visible cycle ▲→○→●→▲, then reverse the whole row. Starting from ▲ ○ ●, the first step gives ○ ● ▲. Reversing that row gives ▲ ● ○, which matches only the second option. The others do not follow both operations.",
+        "按可见循环 ▲→○→●→▲ 逐个替换，再把整行倒过来。起始是 ▲ ○ ●，先变成 ○ ● ▲，再倒序得到 ▲ ● ○，只有第二项符合。其余选项都没有同时满足这两步。"
+      ],
+      "id": "fq-auto-ba7218c3ecf4d8780a6e6dbcfb8c6ab6",
+      "public_category": "visual",
+      "question": [
+        "Rule: every ▲ becomes ○, every ○ becomes ●, and every ● becomes ▲. Then reverse the whole row. Starting row: ▲ ○ ●. Which row appears?",
+        "规则：每个 ▲ 变成 ○，每个 ○ 变成 ●，每个 ● 变成 ▲。然后把整行倒过来。起始一排是 ▲ ○ ●。哪一排会出现？",
+        [
+          "○ ▲ ●|○ ▲ ●",
+          "▲ ● ○|▲ ● ○",
+          "● ○ ▲|● ○ ▲",
+          "○ ● ▲|○ ● ▲"
         ],
         1
       ]
@@ -405,6 +762,27 @@
       ]
     },
     {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "For a sealed rigid tank, pressure is proportional to absolute temperature when gas amount and volume stay fixed. Tank A goes from 293 K to 313 K, so its pressure multiplies by 313/293. Tank B goes from 293 K to 303 K, so its pressure multiplies by 303/293. Since 313/293 is larger, A ends with the greater pressure.",
+        "在密封刚性容器里，只要气体物质的量和体积不变，压强就与绝对温度成正比。A 罐从 293 K 升到 313 K，压强乘以 313/293；B 罐从 293 K 升到 303 K，压强乘以 303/293。因为前者更大，所以 A 罐最终压强更大。"
+      ],
+      "id": "fq-auto-cb21644d534d9a8ff7def2cb41e95969",
+      "public_category": "trivia",
+      "question": [
+        "Two fish are in identical sealed rigid tanks with equal gas pockets. Gas amount stays fixed and volume cannot change. Tank A warms from 20 C to 40 C. Tank B warms from 20 C to 30 C. Which tank ends with greater pressure?",
+        "两条鱼分别在相同的密封刚性容器里，上方气体量相同。气体物质的量不变，体积也不能改变。A 罐从 20 C 升到 40 C，B 罐从 20 C 升到 30 C。哪一个容器最终压强更大？",
+        [
+          "Fish A's tank|鱼 A 的容器",
+          "Fish B's tank|鱼 B 的容器",
+          "They end equal|两者最终相等",
+          "Neither can be compared|二者无法比较"
+        ],
+        0
+      ]
+    },
+    {
       "category": "math",
       "difficulty": "easy",
       "explanation": [
@@ -423,6 +801,69 @@
           "7|7"
         ],
         1
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "Delete the vowels A, E, I, O, and U from PLANET. That leaves PLNT. Reading it backward gives TNLP. The other choices either keep a vowel or use the wrong order.",
+        "从 PLANET 中删去元音 A、E、I、O、U，剩下 PLNT。再倒着读，得到 TNLP。其余选项要么还含元音，要么顺序不对。"
+      ],
+      "id": "fq-auto-d3d64f6b08d43b32e414ca992a95be94",
+      "public_category": "featured",
+      "question": [
+        "In this puzzle, only A E I O U count as vowels. For the quoted English token PLANET, delete every vowel, then read the remaining letters backward. What remains?",
+        "在这个题里，只把 A E I O U 算作元音。对带引号的英文 token PLANET，先删去所有元音，再把剩下的字母倒着读。剩下什么？",
+        [
+          "PLNT|PLNT",
+          "TNPL|TNPL",
+          "TNLP|TNLP",
+          "PTNL|PTNL"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "Use the explicit symbol map: ▲ becomes △, △ becomes ▲, ● becomes ○, and ○ becomes ●. Applying that to the row ▲ ● △ gives △ ○ ▲. Only option 2 matches the transformed visible symbols exactly; the other rows misplace at least one symbol.",
+        "使用给定的符号对应关系：▲ 变成 △，△ 变成 ▲，● 变成 ○，○ 变成 ●。把这一规则作用在 ▲ ● △ 上，得到 △ ○ ▲。只有第 2 项和变换后的可见符号完全一致，其余选项至少有一处符号错误。"
+      ],
+      "id": "fq-auto-d3dc4dfcee27e11d4c0be8d31c6e3f6b",
+      "public_category": "visual",
+      "question": [
+        "Rule: ▲ becomes △, △ becomes ▲, ● becomes ○, and ○ becomes ●. Row A is ▲ ● △. After the rule, which row appears?",
+        "规则：▲ 变成 △，△ 变成 ▲，● 变成 ○，○ 变成 ●。A 行是 ▲ ● △。按这个规则变换后出现哪一行？",
+        [
+          "▲ ○ ▲|▲ ○ ▲",
+          "△ ○ ▲|△ ○ ▲",
+          "▲ ● △|▲ ● △",
+          "△ ● △|△ ● △"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "words",
+      "difficulty": "easy",
+      "explanation": [
+        "The rule is to move each letter one step forward in the alphabet, with z wrapping to a. Reversing \"MATH\" gives \"HTAM\", and shifting each letter gives \"IUBN\". The other options do not follow both steps.",
+        "规则是把每个字母都在字母表中前移一位，z 还原到 a。把 \"MATH\" 倒过来得到 \"HTAM\"，再逐个前移后得到 \"IUBN\"。其他选项都没有同时满足这两步。"
+      ],
+      "id": "fq-auto-d630a837d421715171d008d0abf54c0f",
+      "public_category": "featured",
+      "question": [
+        "Rule: reverse the quoted token, then shift every letter forward by 1 in the alphabet, with z wrapping to a. Starting from \"MATH\", which option is the result?",
+        "规则：先把引号中的 token 倒过来，再把每个字母在字母表中前移 1 位，z 循环回 a。从 \"MATH\" 出发，哪一项是结果？",
+        [
+          "\"JVCN\"|\"JVCN\"",
+          "\"IUBM\"|\"IUBM\"",
+          "\"IUBN\"|\"IUBN\"",
+          "\"HUAN\"|\"HUAN\""
+        ],
+        2
       ]
     },
     {
@@ -448,6 +889,27 @@
     },
     {
       "category": "words",
+      "difficulty": "medium",
+      "explanation": [
+        "Apply the rule to each option: swap the 1st and 4th letters, then move every vowel one step forward in the cycle A E I O U A. DERB becomes B E R D after the swap, and then BIRD after shifting E to I. No other option matches the target, so DERB is the only correct choice.",
+        "把规则逐步套到每个选项上：先交换第 1 和第 4 个字母，再把每个元音按 A E I O U A 往后移一位。DERB 交换后变成 B E R D，再把 E 变成 I，就得到 BIRD。其他选项都不符合，所以只有 DERB 正确。"
+      ],
+      "id": "fq-auto-e137e37e78afaa02539eead953228d49",
+      "public_category": "featured",
+      "question": [
+        "Rule: swap the 1st and 4th letters, then move each vowel forward one step in the cycle A E I O U A. Which quoted token becomes BIRD?",
+        "规则：先交换第 1 和第 4 个字母，再把每个元音按 A E I O U A 的循环前移一位。哪个带引号的 token 会变成 BIRD？",
+        [
+          "DERB|DERB",
+          "DREB|DREB",
+          "BRED|BRED",
+          "DEBR|DEBR"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "words",
       "difficulty": "easy",
       "explanation": [
         "Apply the rule exactly as stated: delete the second letter of PLANE to get PANE, then move the last letter to the front. That makes EPAN. The other choices fail because they either keep the deleted letter, move a different letter, or change the order.",
@@ -465,6 +927,27 @@
           "ENAP|ENAP"
         ],
         0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "easy",
+      "explanation": [
+        "Let the two-digit number be 10a+b. The digits add to 10, so a+b=10. Reversing it makes 10b+a, and this is 36 more than the original: 10b+a = 10a+b+36. So 9(b-a)=36, hence b-a=4. With a+b=10, the only digits are a=3 and b=7, giving 37. The other choices fail the digit-sum and reversal gap rule.",
+        "设这个两位数为 10a+b。题目说数字和是 10，所以 a+b=10。把数字倒过来后得到 10b+a，并且它比原数大 36：10b+a = 10a+b+36。于是 9(b-a)=36，所以 b-a=4。联立 a+b=10，可得 a=3，b=7，所以这个数是 37。其他选项都不满足数字和与倒转差值这两个条件。"
+      ],
+      "id": "fq-auto-efac202e1db57884f6ac4546ba18c470",
+      "public_category": "ai",
+      "question": [
+        "A two-digit number has digits that add to 10. If you reverse its digits, the new number is 36 larger. What number is it?",
+        "一个两位数的两个数字之和是 10。把它的数字倒过来后，新数比原数大 36。这个数是多少？",
+        [
+          "46|46",
+          "64|64",
+          "37|37",
+          "55|55"
+        ],
+        2
       ]
     },
     {

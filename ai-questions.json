@@ -899,7 +899,30 @@
     "featured",
     "featured",
     "featured",
-    "featured"
+    "featured",
+    "visual",
+    "ai",
+    "logic",
+    "logic",
+    "trivia",
+    "trivia",
+    "ai",
+    "trivia",
+    "trivia",
+    "logic",
+    "logic",
+    "ai",
+    "featured",
+    "featured",
+    "logic",
+    "visual",
+    "visual",
+    "trivia",
+    "featured",
+    "visual",
+    "featured",
+    "featured",
+    "ai"
   ],
   "questions": [
     [
@@ -10801,6 +10824,259 @@
         "edom|edom"
       ],
       1
+    ],
+    [
+      "Rule: replace ▲ with ●, ● with ■, and ■ with ▲. Also flip every arrow direction. Then reverse the whole row. Start: ▲ ↑ ● → ■ ↓. Which row appears?",
+      "规则：把 ▲ 变成 ●，● 变成 ■，■ 变成 ▲。同时把每个箭头的方向翻转。然后把整行倒过来。起始：▲ ↑ ● → ■ ↓。会出现哪一行？",
+      [
+        "● ↑ ■ ← ▲ ↓|● ↑ ■ ← ▲ ↓",
+        "↑ ● ← ■ ↓ ▲|↑ ● ← ■ ↓ ▲",
+        "↑ ▲ ← ■ ↓ ●|↑ ▲ ← ■ ↓ ●",
+        "▲ ↑ ● → ■ ↓|▲ ↑ ● → ■ ↓"
+      ],
+      2
+    ],
+    [
+      "Start with 96 - 14. Move one digit card only, keep the minus sign fixed, and make a subtraction with difference 27. Which equation is correct?",
+      "从 96 - 14 出发。只能移动一张数字卡，减号保持不动，组成一个差为 27 的减法。哪一个等式正确？",
+      [
+        "91 - 64 = 27|91 - 64 = 27",
+        "94 - 61 = 33|94 - 61 = 33",
+        "61 - 94 = 27|61 - 94 = 27",
+        "19 - 46 = 27|19 - 46 = 27"
+      ],
+      0
+    ],
+    [
+      "Source: ▲ → ● ← ■. Rule: swap every ▲ and ■, leaving ● and arrows unchanged. Printed result: ■ → ○ ← ▲. Which position is wrong?",
+      "原始：▲ → ● ← ■。规则：把每个 ▲ 和 ■ 互换，● 和箭头保持不变。印出的结果：■ → ○ ← ▲。哪一个位置错了？",
+      [
+        "1|1",
+        "2|2",
+        "3|3",
+        "4|4"
+      ],
+      2
+    ],
+    [
+      "Ada, Ben, and Cy finished 1st, 2nd, and 3rd. Ada was not 1st. Ben finished immediately before Cy. Cy was not 3rd. Who was 1st?",
+      "艾达、 本和赛获得第1、第2、第3名。艾达不是第1。 本紧挨着排在赛前面。赛不是第3。谁是第1？",
+      [
+        "Ada|艾达",
+        "Ben|本",
+        "Cy|赛",
+        "Cannot be determined|无法确定"
+      ],
+      1
+    ],
+    [
+      "A sealed ideal gas sample starts at 3.0 L and 120 kPa. Assume constant temperature. First half the gas is vented, then it is compressed to 1.0 L. What is the final pressure?",
+      "一个密封的理想气体样品起初为 3.0 L、120 kPa。假设温度不变。先放出一半气体，再压缩到 1.0 L。最终压强是多少？",
+      [
+        "120 kPa|120 kPa",
+        "90 kPa|90 kPa",
+        "180 kPa|180 kPa",
+        "240 kPa|240 kPa"
+      ],
+      2
+    ],
+    [
+      "Assume a sealed gas sample stays at constant pressure first. It is 3 L at 300 K, then heated to 450 K. Next, at 450 K, a piston compresses it to half that volume. What is the final volume?",
+      "设一份密封气体先保持压强不变。它在 300 K 时体积是 3 L，之后加热到 450 K。接着在 450 K 时，活塞把它压缩到原来体积的一半。最终体积是多少？",
+      [
+        "1.5 L|1.5 L",
+        "2.0 L|2.0 L",
+        "3.0 L|3.0 L",
+        "2.25 L|2.25 L"
+      ],
+      3
+    ],
+    [
+      "A two-digit number becomes 27 larger when its digits are reversed, and its digits sum to 11. What number is it?",
+      "一个两位数把数字倒过来后比原数大 27，且两位数字和为 11。这个数是多少？",
+      [
+        "74|74",
+        "56|56",
+        "47|47",
+        "38|38"
+      ],
+      2
+    ],
+    [
+      "Cup A has 120 mL of a 30% solute solution. Cup B has 80 mL of pure water. Assume perfect mixing and no loss. Pour 40 mL from well-mixed A into B, then mix B. What is B's solute concentration?",
+      "A 杯有 120 mL、浓度 30% 的溶液。B 杯有 80 mL 清水。假设充分混匀且无损失。先从充分混匀后的 A 倒出 40 mL 到 B，再把 B 混匀。此时 B 的溶质浓度是多少？",
+      [
+        "8%|8%",
+        "10%|10%",
+        "12%|12%",
+        "15%|15%"
+      ],
+      1
+    ],
+    [
+      "In this test, the fish in the bowl with less dissolved oxygen surfaces first. Bowl A has less oxygen than bowl B. Gold did not surface first. Which fish is in bowl A?",
+      "在这次测试中，溶解氧更少的鱼会先浮上来。A 碗的氧气比 B 碗少。Gold 没有先浮上来。哪条鱼在 A 碗里？",
+      [
+        "Gold is in bowl A|Gold 在 A 碗里",
+        "Silver is in bowl A|Silver 在 A 碗里",
+        "Gold surfaced first|Gold 先浮上来了",
+        "Both fish surfaced first|两条鱼都先浮上来了"
+      ],
+      1
+    ],
+    [
+      "Five distinct film frames are arranged left to right. B is immediately left of A. D is immediately left of E. C is somewhere between A and D. B is left of D. Which frame is in the center?",
+      "五个不同的电影帧从左到右排列。B紧挨着A的左边。D紧挨着E的左边。C在A和D之间。B在D左边。哪一帧在正中间？",
+      [
+        "C|C",
+        "A|A",
+        "D|D",
+        "E|E"
+      ],
+      0
+    ],
+    [
+      "A strip reads A → B ↑ C ← D. For the copied strip, reverse the whole line and flip every arrow. Which option appears?",
+      "一条纸带写着 A → B ↑ C ← D。复制时，整行倒过来并把每个箭头都翻转。哪一项会出现？",
+      [
+        "D ← C ↑ B ← A|D ← C ↑ B ← A",
+        "D → C ↓ B ← A|D → C ↓ B ← A",
+        "A → B ↓ C ← D|A → B ↓ C ← D",
+        "D → C ↑ B ← A|D → C ↑ B ← A"
+      ],
+      1
+    ],
+    [
+      "A concert sold child tickets for $4 and adult tickets for $7. In total, 15 tickets were sold for $84. How many adult tickets were sold?",
+      "一场演出卖出了每张 4 美元的儿童票和每张 7 美元的成人票。总共卖出 15 张票，共得 84 美元。卖出了多少张成人票？",
+      [
+        "5|5",
+        "6|6",
+        "7|7",
+        "8|8"
+      ],
+      3
+    ],
+    [
+      "Rule: in the quoted token 'PROJECT', keep the letters in prime-numbered positions, then reverse what remains. Which token appears?",
+      "规则：在引号中的 token 'PROJECT' 里，保留质数编号位置的字母，再把剩下的字母倒过来。出现哪个 token？",
+      [
+        "TEOR|TEOR",
+        "TOER|TOER",
+        "TERO|TERO",
+        "TROE|TROE"
+      ],
+      0
+    ],
+    [
+      "For the quoted token \"FRAME\", delete the 2nd and 5th letters, reverse what remains, then shift each letter forward by 1. What do you get?",
+      "对引号里的 token “FRAME”，删去第2个和第5个字母，再把剩下的字母倒序，最后每个字母都在字母表中向后移1位。结果是什么？",
+      [
+        "MAF|MAF",
+        "NCF|NCF",
+        "OCH|OCH",
+        "NBG|NBG"
+      ],
+      3
+    ],
+    [
+      "Digits 1, 2, 3, and 4 are arranged once each. Rule: 1 is somewhere left of 4, 2 is not adjacent to 4, and 3 is immediately left of 2. Which arrangement works?",
+      "数字 1、2、3、4 各用一次。规则：1 在 4 的左边，2 不能紧挨 4，且 3 必须紧挨在 2 的左边。哪种排列成立？",
+      [
+        "1 3 4 2|1 3 4 2",
+        "4 1 3 2|4 1 3 2",
+        "1 4 3 2|1 4 3 2",
+        "3 1 4 2|3 1 4 2"
+      ],
+      2
+    ],
+    [
+      "Rule: reverse the row, then replace each symbol by the next one in ○→△→□→○. Start row: ○ △ □. Which row appears?",
+      "规则：先把这一排倒过来，再把每个符号换成 ○→△→□→○ 中的下一个。起始一排：○ △ □。会出现哪一排？",
+      [
+        "□ ○ △|□ ○ △",
+        "△ □ ○|△ □ ○",
+        "○ □ △|○ □ △",
+        "△ ○ □|△ ○ □"
+      ],
+      2
+    ],
+    [
+      "Rule: every ▲ becomes ○, every ○ becomes ●, and every ● becomes ▲. Then reverse the whole row. Starting row: ▲ ○ ●. Which row appears?",
+      "规则：每个 ▲ 变成 ○，每个 ○ 变成 ●，每个 ● 变成 ▲。然后把整行倒过来。起始一排是 ▲ ○ ●。哪一排会出现？",
+      [
+        "○ ▲ ●|○ ▲ ●",
+        "▲ ● ○|▲ ● ○",
+        "● ○ ▲|● ○ ▲",
+        "○ ● ▲|○ ● ▲"
+      ],
+      1
+    ],
+    [
+      "Two fish are in identical sealed rigid tanks with equal gas pockets. Gas amount stays fixed and volume cannot change. Tank A warms from 20 C to 40 C. Tank B warms from 20 C to 30 C. Which tank ends with greater pressure?",
+      "两条鱼分别在相同的密封刚性容器里，上方气体量相同。气体物质的量不变，体积也不能改变。A 罐从 20 C 升到 40 C，B 罐从 20 C 升到 30 C。哪一个容器最终压强更大？",
+      [
+        "Fish A's tank|鱼 A 的容器",
+        "Fish B's tank|鱼 B 的容器",
+        "They end equal|两者最终相等",
+        "Neither can be compared|二者无法比较"
+      ],
+      0
+    ],
+    [
+      "In this puzzle, only A E I O U count as vowels. For the quoted English token PLANET, delete every vowel, then read the remaining letters backward. What remains?",
+      "在这个题里，只把 A E I O U 算作元音。对带引号的英文 token PLANET，先删去所有元音，再把剩下的字母倒着读。剩下什么？",
+      [
+        "PLNT|PLNT",
+        "TNPL|TNPL",
+        "TNLP|TNLP",
+        "PTNL|PTNL"
+      ],
+      2
+    ],
+    [
+      "Rule: ▲ becomes △, △ becomes ▲, ● becomes ○, and ○ becomes ●. Row A is ▲ ● △. After the rule, which row appears?",
+      "规则：▲ 变成 △，△ 变成 ▲，● 变成 ○，○ 变成 ●。A 行是 ▲ ● △。按这个规则变换后出现哪一行？",
+      [
+        "▲ ○ ▲|▲ ○ ▲",
+        "△ ○ ▲|△ ○ ▲",
+        "▲ ● △|▲ ● △",
+        "△ ● △|△ ● △"
+      ],
+      1
+    ],
+    [
+      "Rule: reverse the quoted token, then shift every letter forward by 1 in the alphabet, with z wrapping to a. Starting from \"MATH\", which option is the result?",
+      "规则：先把引号中的 token 倒过来，再把每个字母在字母表中前移 1 位，z 循环回 a。从 \"MATH\" 出发，哪一项是结果？",
+      [
+        "\"JVCN\"|\"JVCN\"",
+        "\"IUBM\"|\"IUBM\"",
+        "\"IUBN\"|\"IUBN\"",
+        "\"HUAN\"|\"HUAN\""
+      ],
+      2
+    ],
+    [
+      "Rule: swap the 1st and 4th letters, then move each vowel forward one step in the cycle A E I O U A. Which quoted token becomes BIRD?",
+      "规则：先交换第 1 和第 4 个字母，再把每个元音按 A E I O U A 的循环前移一位。哪个带引号的 token 会变成 BIRD？",
+      [
+        "DERB|DERB",
+        "DREB|DREB",
+        "BRED|BRED",
+        "DEBR|DEBR"
+      ],
+      0
+    ],
+    [
+      "A two-digit number has digits that add to 10. If you reverse its digits, the new number is 36 larger. What number is it?",
+      "一个两位数的两个数字之和是 10。把它的数字倒过来后，新数比原数大 36。这个数是多少？",
+      [
+        "46|46",
+        "64|64",
+        "37|37",
+        "55|55"
+      ],
+      2
     ]
   ],
   "routing_policy": "content-category-v1",
