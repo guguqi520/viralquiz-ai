@@ -42,8 +42,76 @@ function chooseMode(next){
 // Clarify mathematical notation only on the matching bilingual reading.
 // Work with display strings after access checks. The response, indexes and
 // server-side marking remain unchanged, and no item data is cached.
+function translatedReading(q,value,part){
+ const code=localeCode(),stem=q.question;
+ if(q.locale!==code||typeof stem!=="string")return value;
+ if(part==="prompt"&&/robot|robô/i.test(stem)&&/\(\d+,\s*\d+\)/.test(stem)){
+  if(code==="es"&&/este.*norte/.test(stem))return "En cada paso, el robot avanza una casilla de la cuadrícula. "+value;
+  if(code==="fr"&&/est.*nord/.test(stem))return "À chaque pas, le robot avance d’une case sur la grille. "+value;
+  if(code==="pt-BR"&&/leste.*norte/.test(stem))return "A cada passo, o robô avança uma casa na grade. "+value;
+ }
+ if(part!=="hint"||value!==q.hints?.[2])return value;
+ // A last hint should offer a way of checking a bound without naming the answer.
+ if(code==="es"&&/fichas/.test(stem)&&/seis fichas/.test(value))return "Empieza con la menor cantidad de fichas que podría alcanzar el total. Si ninguna combinación da la cifra exacta, añade una ficha e inténtalo de nuevo.";
+ if(code==="pt-BR"&&/fichas/.test(stem)&&/seis fichas/.test(value))return "Comece com a menor quantidade de fichas que poderia atingir a meta. Se nenhuma combinação der o valor exato, tente com uma ficha a mais.";
+ if(code==="de"&&/Marken/.test(stem)&&/sechs Marken/.test(value))return "Beginne mit der kleinsten Anzahl an Marken, mit der die Punktzahl erreichbar sein könnte. Geht es nicht genau auf, versuche es mit einer Marke mehr.";
+ if(code==="fr"&&/jetons/.test(stem)&&/six jetons/.test(value))return "Pars du plus petit nombre de jetons qui permettrait d’atteindre la somme. Si aucune combinaison ne donne le total exact, essaie avec un jeton de plus.";
+ if(code==="ja"&&/トークン/.test(stem)&&/枚.*組合せ/.test(value))return "最大の額面を使って必要な枚数の下限を求めましょう。その枚数でちょうど払えなければ、1枚ずつ増やして試します。";
+ if(code==="es"&&/dos dados/.test(stem)&&/parejas.*mayor/.test(value))return "Cuenta los pares válidos en los que el primer dado supera al segundo. Divide por todos los pares válidos, incluidos los empates.";
+ if(code==="fr"&&/deux dés/.test(stem)&&/couples.*supérieur/.test(value))return "Compte les couples admis où le premier dé dépasse le second. Divise par le nombre total de couples admis, égalités comprises.";
+ return value;
+}
+function clarifyReading(zh,stem,value,part){
+ if(part==="prompt"){
+  if(/two clockwork wheels.*marker/i.test(stem))return value.replace(/wheels align every (\d+) and (\d+) seconds from a shared start/,"wheels start together and complete a turn every $1 and $2 seconds respectively").replace("their first positive realignment","both wheels first return to their starting marks together");
+  if(/两个装置.*一圈.*标记/.test(stem))return value.replace("在机器人竞赛，","在一场机器人竞赛中，").replace("首次正时间重合后","两个装置第一次同时回到各自的起始位置，再过");
+  if(/grid lines.*rectangles of any size/i.test(stem)&&!/non.square|excluding/i.test(stem))return value+" Include squares and count rectangles in different positions separately.";
+  if(/网格.*竖线.*横线/.test(stem)&&!/不含|不包括/.test(stem))return value.replace("多少种长方形？","多少个矩形？正方形也算，位置不同的矩形分别计数。");
+  if(/pixel cursor.*columns right.*rows up/i.test(stem))return value+" Each command moves the cursor one square right or one square up.";
+  if(/像素光标.*向右.*向上/.test(stem))return "每条指令只能让光标向右或向上移动一格。"+value;
+  if(/robot.*east and north moves/i.test(stem))return value.replace("east and north moves","one-unit steps east or north on a grid");
+  if(/机器人从.*只能向东或向北/.test(stem))return value.replace("只能向东或向北","每步只能沿网格向东或向北走一格");
+  if(/numbered positions.*bracelet/i.test(stem))return value.replace("numbered positions","positions")+" The beads of each colour are identical.";
+  if(/环形手链.*红珠/.test(stem))return value.replace("成品整体","同色珠子没有区别，整条手链");
+  if(/numbered lamps.*toggled/i.test(stem))return value.replace("One hundred numbered lamps","The lamps numbered 1 to 100");
+  if(/牌列.*最优策略/.test(stem))return value.replace("至少能保证得到多少分","能保证拿到的最高总分是多少");
+  if(/DISTINCT colours.*numerator/.test(stem))return value.replace(/What is the expected number of DISTINCT colours.*$/,"Write the expected number of different colours as a fraction in lowest terms. Which number is its numerator?");
+  if(/颜色种类数.*分子/.test(stem))return value.replace(/出现的不同颜色.*分子.*$/,"把出现的不同颜色种类数的期望写成最简分数。这个分数的分子是多少？");
+  if(/switches.*ON/.test(stem))return value.replace("Exactly 1 are ON","Exactly one is ON");
+ }
+ if(part==="hint"){
+  if(/two clockwork wheels.*marker/i.test(stem)&&/positive common multiple/.test(value))return "The first shared return is only the starting point for the delay. Add that delay to get the release time.";
+  if(/两个装置.*一圈.*标记/.test(stem)&&/最小的正公共倍数/.test(value))return "最小公倍数是两个装置首次同时回到起点所用的时间。还要加上等待标记释放的时间。";
+  if(/two-state game starts in state A|两状态游戏从A状态开始/i.test(stem)&&/b\(t\+1\).*p.*q/.test(value)){
+   return zh?"设 p 是从 A 转到 B 的概率，q 是从 B 转到 A 的概率，b(t) 是第 t 回合后处于 B 的概率。从 b(0)=0 开始，每轮计算 b(t+1)=p×(1−b(t))+(1−q)×b(t)。":"Let p be the chance of moving from A to B, q the chance of moving from B to A, and b(t) the chance of being in B after turn t. Start at b(0)=0 and use b(t+1)=p×(1−b(t))+(1−q)×b(t).";
+  }
+  if(/leftmost.*rightmost/.test(stem)&&/two legal cards/.test(value))return "Choose either end of the row. If just one card remains, take it.";
+  return value.replace("任意相邻数字之差小于","任意相邻数字的差的绝对值小于")
+   .replace("相邻数字之差小于","相邻数字的差的绝对值小于")
+   .replace("违反禁止自选岗位的情况","哪些受限工人被分到了与自己编号相同的岗位")
+   .replace("禁用模式也可能彼此重叠","相邻的检查窗口会重叠两位")
+   .replace("disjoint-looking patterns may overlap","neighbouring windows overlap by two bits")
+   .replace("建立后缀自动机拒绝两种禁用模式，再用完整枚举校验数量","每添一位，只检查新形成的连续三位。出现禁用片段就舍弃这一分支，最后再用穷举核对总数");
+ }
+ if(part==="detail"){
+  if(/two-state game starts in state A|两状态游戏从A状态开始/i.test(stem)&&/p\s*\/\s*\(p\+q\)/.test(value)){
+   return (zh?"以下用 p 表示从 A 转到 B 的概率，用 q 表示从 B 转到 A 的概率。":"Here p is the transition probability from A to B, and q is the probability from B to A. ")+value;
+  }
+  return value.replace("前两位末尾状态","已经写出的部分末尾的两位（不足两位时保留已有的位）")
+   .replace("因此不能用贪心结果冒充最优解","所以每次都选最大面额，在这道题里会多用代币")
+   .replace(/(\d+)种算法中都被重复计入/,"$1 种排列中都被重复计入")
+   .replace("枚举所有子集并剔除相邻数字","枚举所有子集，只保留总和符合要求且没有相邻整数的子集")
+   .replace("and removing adjacent selections gives","and keeping only subsets with the required sum and no consecutive numbers gives")
+   .replace(/(\d+)种二进制串并筛除含(\d+)的串/,"$1 种二进制串，只保留 1 的个数符合要求且不含 $2 的串")
+   .replace(/length-\d+ strings after processing i positions/,"prefixes of length i")
+   .replace("bit patterns and rejecting strings with the substring","bit patterns, retaining the required number of ones and rejecting strings with the substring")
+   .replace(/giving (\d+) products\. A separate bitmask tiling/,"giving $1 tilings. A separate bitmask tiling");
+ }
+ return value;
+}
 function readingText(q,value,part){
- if(!q||extended()||typeof value!=="string")return value;
+ if(!q||typeof value!=="string")return value;
+ if(extended())return translatedReading(q,value,part);
  const zh=lang==="zh",stem=zh?q.question_zh:q.question_en;
  if(typeof stem!=="string")return value;
  // Physical separation by itself says nothing about shared failure risks.
@@ -53,7 +121,7 @@ function readingText(q,value,part){
  if(routeModel){
   if(part==="prompt"){
    const assumption=zh?"假设这五段链路能否正常工作彼此独立。":"Assume the five links work or fail independently of one another.";
-   const prompt=zh?value.replace(/只有某条路全部链路成功才能通行。/,"一条通路能否使用，只取决于它的各段链路是否全部正常。")
+   const prompt=zh?value.replace(/只有某条路全部链路成功才能通行。/,"每条通路中，各段链路都正常时通路就能使用。只要有一段故障，整条通路就不能使用。")
      :value.replace(/A route works only if/,"A route works if and only if");
    return prompt.includes(assumption)?prompt:assumption+(zh?"":" ")+prompt;
   }
@@ -80,7 +148,7 @@ function readingText(q,value,part){
   return zh?value.replace(/模m(?![a-z])/g," 模 "+divisor)
    :value.replace(/mod m\b/g,"mod "+divisor);
  }
- return value;
+ return clarifyReading(zh,stem,value,part);
 }
 function localizedHints(){
  const q=currentQuestion;
