@@ -71,17 +71,30 @@ games.route=function(ctx) {
      return "("+arrows[a]+" − "+arrows[b]+")  "+x+" − "+y+" = "+(x-y);
    }).join("    ·    ");
    const example=tr("Arrow counts before and after","改动前、后的箭头计数","調整前後的箭頭數","Recuento antes y después","Contagem antes e depois","変更前と変更後の矢印の数","Pfeile vorher und nachher","Nombre de flèches avant et après","Jumlah panah sebelum dan sesudah","수정 전후 화살표 수");
-   ctx.teach?.((stage<2?tr(
-    "Count opposite arrows in pairs. Each reversal changes the balance on one axis by two. Keep only pairs that cancel both imbalances, then check for revisits.",
-    "先把左右、上下箭头分别抵消。每次反转会让一个方向轴上的差额改变两格。只试能让两轴差额归零的组合，再检查重访。",
-    "先將左右、上下箭頭分別抵銷。每次反轉會讓一個軸上的差額改變兩格。只試能讓兩軸差額歸零的組合，再檢查有沒有重複經過。",
-    "Empareja las flechas opuestas. Cada inversión cambia el saldo de un eje en dos. Prueba solo pares que equilibren ambos ejes y comprueba si repites casillas.",
-    "Cancele as setas opostas. Cada inversão muda o saldo de um eixo em dois. Teste só os pares que zeram os dois saldos e veja se há casas repetidas.",
-    "上下と左右の矢印を相殺しよう。1本反転すると片方の軸の差が2変わる。両方の差がゼロになる組だけ試し、同じマスを通らないか確認しよう。",
-    "Zähle Gegenrichtungen gegeneinander auf. Jede Umkehr ändert die Bilanz einer Achse um zwei. Prüfe nur Paare, die beide Achsen ausgleichen, auf doppelte Felder.",
-    "Compense les flèches opposées. Une inversion change le bilan d’un axe de deux unités. Ne teste que les paires qui équilibrent les deux axes, puis vérifie les cases revisitées.",
-    "Pasangkan panah berlawanan. Setiap pembalikan mengubah selisih pada satu sumbu sebesar dua. Uji pasangan yang menyeimbangkan kedua sumbu, lalu cek petak yang terulang.",
-    "위아래와 좌우 화살표를 서로 상쇄하세요. 한 번 뒤집으면 한 축의 차이가 두 칸 변해요. 양쪽 차이가 모두 0이 되는 쌍만 골라 중복 방문을 확인하세요."
+   const [dx,dy]=trace(broken).points[broken.length];
+   const oppositeNeighbours=broken.some((d,i)=>(d+2)%4===broken[(i+1)%broken.length]);
+   const method=dx===0&&dy===0?tr(
+    "The route already ends at home. To keep that endpoint, reverse two arrows pointing in opposite directions. Check each pair for repeated squares before the last step.",
+    "原路线的终点已经是家。要保持终点不变，反转的两个箭头必须方向相反。逐对试走，排除最后一步之前就走到重复格子的路线。",
+    "原本的路線已經會回到家。要讓終點不變，反轉的兩個箭頭必須方向相反。逐對試走，排除最後一步之前就重複經過同一格的路線。",
+    "La ruta ya termina en casa. Para conservar el destino, invierte dos flechas que apunten en sentidos opuestos. Descarta los pares que repitan alguna casilla antes del último paso.",
+    "A rota já termina em casa. Para manter esse destino, inverta duas setas que apontem em sentidos opostos. Descarte os pares que façam você repetir uma casa antes do último passo.",
+    "元の経路でも最後は家に着く。ゴールを変えないよう、互いに逆向きの矢印を2本選んで反転しよう。最後の一歩より前に同じマスを通る組は除こう。",
+    "Der Weg endet schon zu Hause. Damit das so bleibt, kehre zwei Pfeile um, die in entgegengesetzte Richtungen zeigen. Streiche Paare, bei denen du vor dem letzten Schritt ein Feld zweimal betrittst.",
+    "Le trajet se termine déjà à la maison. Pour garder le même point d’arrivée, inverse deux flèches de sens opposés. Écarte les paires qui te font repasser sur une case avant le dernier pas.",
+    "Rute awal sudah berakhir di rumah. Agar tujuan tetap sama, balik dua panah yang arahnya berlawanan. Singkirkan pasangan yang membuatmu menginjak petak yang sama dua kali sebelum langkah terakhir.",
+    "원래 경로도 집에서 끝나요. 도착점을 그대로 유지하려면 서로 반대 방향을 가리키는 화살표 두 개를 뒤집으세요. 마지막 걸음 전에 같은 칸을 다시 지나는 조합은 제외하세요."
+   ):!oppositeNeighbours?tr(
+    "Compare right with left and up with down. Each reversal changes one difference by two. Try pairs that make both differences zero, then check for repeated squares before the last step.",
+    "分别比较左右箭头和上下箭头的数量。每反转一个箭头，其中一组的数量差就会改变 2。只试能让两组数量差都变成 0 的组合，再检查最后一步之前有没有重复经过同一格。",
+    "分別比較左右箭頭和上下箭頭的數量。每反轉一個箭頭，其中一組的數量差就會改變 2。只試能讓兩組數量差都變成 0 的組合，再檢查最後一步之前有沒有重複經過同一格。",
+    "Compara las flechas de derecha e izquierda y las de arriba y abajo. Cada inversión cambia una diferencia en dos unidades. Prueba los pares que dejen ambas diferencias en cero y comprueba si repites casillas antes del último paso.",
+    "Compare as setas para a direita e para a esquerda, depois as de cima e de baixo. Cada inversão altera uma das diferenças em duas unidades. Teste os pares que zeram ambas e veja se alguma casa se repete antes do último passo.",
+    "左右と上下で矢印の本数を比べよう。1本反転すると、どちらかの差が2変わる。両方の差がゼロになる組を試し、最後の一歩より前に同じマスを通らないか確認しよう。",
+    "Vergleiche die Anzahl der Pfeile nach rechts und links, dann nach oben und unten. Jede Umkehr ändert eine Differenz um zwei. Teste die Paare, die beide Differenzen auf null bringen. Betrittst du vor dem letzten Schritt ein Feld zweimal?",
+    "Compare le nombre de flèches vers la droite et vers la gauche, puis vers le haut et vers le bas. Chaque inversion modifie un écart de deux unités. Teste les paires qui annulent les deux écarts et vérifie si tu repasses sur une case avant le dernier pas.",
+    "Bandingkan jumlah panah kanan dan kiri, lalu atas dan bawah. Setiap pembalikan mengubah satu selisih sebesar dua. Uji pasangan yang membuat kedua selisih nol, lalu periksa apakah ada petak yang dilewati dua kali sebelum langkah terakhir.",
+    "좌우와 위아래 화살표 수를 각각 비교하세요. 화살표 하나를 뒤집으면 한쪽 차이가 2만큼 변해요. 두 차이가 모두 0이 되는 조합을 고르고 마지막 걸음 전에 같은 칸을 다시 지나는지 확인하세요."
   ):tr(
     "Treat the last and first arrows as neighbours too. Opposite neighbours must have exactly one reversed or the robot doubles back. Trace the remaining candidates one step at a time.",
     "把末尾和开头也当成相邻两步。方向相反的相邻箭头必须恰好反转一个，否则会原路折返。再单步验证剩下的组合。",
@@ -93,7 +106,8 @@ games.route=function(ctx) {
     "La dernière et la première flèche sont aussi voisines. Si deux voisines s’opposent, inverse exactement l’une des deux pour éviter un aller-retour. Teste le reste pas à pas.",
     "Panah terakhir dan pertama juga bertetangga. Jika dua panah bersebelahan berlawanan arah, balik tepat satu agar tidak langsung berbalik arah. Uji sisanya selangkah demi selangkah.",
     "마지막과 첫 화살표도 이웃해요. 서로 반대인 이웃 화살표는 하나만 뒤집어야 바로 되돌아가지 않아요. 남은 후보는 한 걸음씩 확인하세요."
-   ))+"\n"+example+"\n"+balance(broken)+"\n"+balance(fixed)+"\n"+fixed.map(d=>arrows[d]).join(" "));
+   );
+   ctx.teach?.(method+"\n"+example+"\n"+balance(broken)+"\n"+balance(fixed)+"\n"+fixed.map(d=>arrows[d]).join(" "));
   }
   const box=el("div","tp-stage"), screen=el("div","tp-monitor");
   const prompt=tr(
@@ -238,16 +252,16 @@ games.bell=function(ctx){
    const unit=tr("min","分钟","分鐘","min","min","分","Min.","min","menit","분");
    const elapsed=(last,first,min)=>clockTime(last)+" − "+clockTime(first)+" = "+(last-first)+" "+unit+"  ∈  ["+min+", "+(min+span)+"] "+unit;
    ctx.teach?.((relay?tr(
-    "Use A as a bridge. Subtract A’s error from its second reading to find the real time there. Compare B with that instant, then correct both event logs before applying the delays.",
-    "用 A 钟串起两份对时记录。用第二份记录里的 A 读数减去 A 的有正负号误差，求出当时的实际时间。再算 B 的误差，校正两条日志后才处理时间间隔。",
-    "用 A 鐘串起兩份校時紀錄。將第二筆 A 讀數減去 A 帶正負號的誤差，算出當時的實際時間。再算 B 的誤差，校正兩筆紀錄後才處理時間間隔。",
-    "Usa A como puente. Resta su desfase con signo a la segunda lectura de A. Compara B con esa hora real y corrige ambos registros antes de aplicar los intervalos.",
-    "Use A como ponte. Subtraia o desvio com sinal da segunda leitura de A. Compare B com essa hora real e corrija os dois registros antes de aplicar os intervalos.",
-    "Aを手がかりに、2つ目の記録のAの値から符号付きのずれを引こう。その実時刻とBを比べ、両方の記録を補正してから時間差を使おう。",
-    "Ziehe von der zweiten Anzeige von A die Abweichung samt Vorzeichen ab. Vergleiche B mit dieser echten Uhrzeit und korrigiere beide Ereigniszeiten, bevor du die Zeitspannen anwendest.",
-    "Soustrais le décalage signé de A à sa deuxième lecture. Compare B à cette heure réelle et corrige les deux relevés avant d’appliquer les intervalles.",
-    "Kurangi bacaan kedua A dengan selisih A beserta tandanya. Bandingkan B dengan waktu sebenarnya itu, lalu koreksi kedua catatan sebelum memakai rentang jeda.",
-    "두 번째 기록의 A 시각에서 부호를 포함한 A의 오차를 빼세요. 그 실제 시각과 B를 비교한 뒤 두 기록을 모두 보정하고 시간 간격을 적용하세요."
+    "Find A’s offset using the real time. In the row with both clocks, correct A’s reading to find the real time for B. Then correct both event logs and apply the delays.",
+    "先用实际时间算出 A 钟快慢多少。再看同时记录 A 和 B 的那一行，校正 A 的读数，就能算出 B 的误差。最后校正两条事件记录，推算开门时间。",
+    "先用實際時間算出 A 鐘快慢多少。再看同時記錄 A 和 B 的那一列，校正 A 的讀數，就能算出 B 的誤差。最後校正兩筆事件紀錄，推算開門時間。",
+    "Calcula el desfase de A con la hora real. En la fila con ambos relojes, corrige la lectura de A para hallar el desfase de B. Corrige los dos registros y aplica los intervalos.",
+    "Calcule o desvio de A pela hora real. Na linha com os dois relógios, corrija a leitura de A para descobrir o desvio de B. Corrija os dois registros e aplique os intervalos.",
+    "実際の時刻からAのずれを求めよう。AとBが並ぶ行でAの表示を補正すれば、Bのずれも分かる。両方の記録を補正してから時間差を使おう。",
+    "Bestimme die Abweichung von A anhand der tatsächlichen Uhrzeit. Korrigiere in der Zeile mit beiden Uhren die Anzeige von A, um die Abweichung von B zu bestimmen. Korrigiere beide Ereigniszeiten und rechne mit den Zeitspannen weiter.",
+    "Calcule le décalage de A à partir de l’heure réelle. Sur la ligne des deux horloges, corrige la lecture de A pour trouver le décalage de B. Corrige les deux relevés puis applique les intervalles.",
+    "Hitung selisih jam A dari waktu sebenarnya. Pada baris yang memuat kedua jam, koreksi bacaan A untuk mencari selisih jam B. Koreksi kedua catatan lalu gunakan rentang jeda.",
+    "실제 시각으로 A의 오차를 구하세요. 두 시계가 함께 기록된 줄에서 A의 시각을 보정하면 B의 오차도 알 수 있어요. 두 기록을 모두 보정한 뒤 시간 간격을 적용하세요."
   ):tr(
     "Correct the clocks first. Work backward from the bell and forward from the sensor. Test the shared minute against both delays, including their endpoints.",
     "先校正两只钟。从铃声往前倒推，从感应器往后顺推。将重合的分钟代回两段间隔验算，别漏掉端点。",
@@ -275,7 +289,7 @@ games.bell=function(ctx){
     "금고가 실제로 열린 시각을 분 단위로 맞춰 보세요. 각 시계의 오차는 일정해요."
   );
   const windowStart=clockTime(base+1), windowEnd=clockTime(base+length-1);
-  const witness=tr("Possible minutes, endpoints included","可选开门时间，含首尾","開門時間範圍，含首尾","Minutos posibles, incluidos ambos extremos","Minutos possíveis, incluindo os extremos","開いた時刻の範囲（両端を含む）","Mögliche Uhrzeiten, beide Grenzen inklusive","Plage possible, bornes incluses","Waktu yang mungkin, termasuk kedua batas","가능한 시각 범위, 양 끝 포함");
+  const witness=tr("Opening time · All ranges include both ends","开门时间范围（所有范围都含两端）","開門時間範圍（所有範圍都包含兩端）","Hora de apertura · Todos los intervalos incluyen ambos extremos","Hora de abertura · Todos os intervalos incluem os dois extremos","開いた時刻の範囲（どの範囲も両端を含む）","Öffnungszeit · Alle Zeitbereiche schließen beide Grenzen ein","Heure d’ouverture · Les bornes de chaque intervalle sont incluses","Waktu pembukaan · Semua rentang mencakup kedua batasnya","열린 시각 범위 (모든 범위는 양 끝값 포함)");
   const bell=tr("Bell","铃响","響鈴","Timbre","Campainha","ベル","Glocke","Sonnerie","Bel","벨");
   const sensor=tr("Sensor","感应器","感應器","Sensor","Sensor","センサー","Sensor","Capteur","Sensor","센서");
   const offset=tr("Clock error","钟表误差","時鐘誤差","Desajuste","Desvio","時計のずれ","Abweichung","Décalage","Selisih jam","시계 오차");
@@ -296,7 +310,10 @@ games.bell=function(ctx){
     );
     const direct=actual+" "+clockTime(ref)+" / A "+clockTime(ref+diffA);
     clues.append(el("p","tp-sync",check+" · "+direct+(twoLogs&&!relay?" / B "+clockTime(ref+diffB):"")));
-    if(relay)clues.append(el("p","tp-sync",check+" · A "+clockTime(ref2+diffA)+" / B "+clockTime(ref2+diffB)));
+    if(relay){
+      const earlier=tr("Earlier simultaneous readings","更早一次的同时读数","較早一次的同步讀數","Lecturas simultáneas anteriores","Leituras simultâneas anteriores","それより前に同時に記録した時刻","Frühere gleichzeitige Ablesung","Relevés simultanés antérieurs","Pembacaan serentak sebelumnya","그보다 앞서 동시에 기록한 시각");
+      clues.append(el("p","tp-sync",earlier+" · A "+clockTime(ref2+diffA)+" / B "+clockTime(ref2+diffB)));
+    }
   }
   function record(letter,event,log,delay,relative){
     const row=el("div","tp-log");

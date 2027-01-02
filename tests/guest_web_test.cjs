@@ -176,6 +176,67 @@ const missing=new Set(), errors=[];
  await page.goto(origin+'/daily-journey.html?lang=zh-CN');
  await page.locator('#signin-panel [data-practice-copy]').waitFor();
  assert.match(await page.locator('#signin-panel [data-practice-copy]').innerText(),/免登录/);
+ // Public timed puzzle, fixed seed. Exercise the actual renderer without a login or a play event.
+ for(const lang of ['zh-CN','en']){
+  await page.goto(origin+'/index.html?lang='+lang);
+  const prompt=await page.evaluate(lang=>{
+    const q=VQSpeedReasoning.codewheel(8,4,3,13,()=>0.33);
+    kind='daily-adaptive';game={id:kind,title:['Daily challenge','每日挑战'],q:[q]};
+    round=[{q,opts:q[2].map((a,i)=>({a,i}))}];n=0;picked=-1;
+    quiz();quizClockStop();
+    return q[lang==='zh-CN'?1:0];
+  },lang);
+  assert.equal(await page.locator('.game-panel h2').textContent(),prompt);
+  assert.match(prompt,lang==='zh-CN'?/下一轮从上一轮的余数开始/:/remainder as the starting number of the next round/);
+  assert.equal(await page.locator('.game-panel .answers button:enabled').count(),4);
+  for(const width of [320,340,375]){
+   await page.setViewportSize({width,height:760});
+   await checkWidth('.game-panel h2,.game-panel .answers,.game-panel .answers button');
+   if(width===320&&process.env.GITHUB_ACTIONS&&process.env.RUNNER_TEMP){
+    const out=path.join(process.env.RUNNER_TEMP,'vq-web-ads-evidence','guest-layout');
+    await page.locator('.game-panel').screenshot({path:path.join(out,'wheel-'+lang+'.png'),animations:'disabled'});
+   }
+  }
+ }
+ // Artwork only. A synthetic case exercises the fallback without contacting the round service.
+ const variants=await page.evaluate(()=>{
+   const el=(tag,cls='',text='')=>Object.assign(document.createElement(tag),{className:cls,textContent:text});
+   const button=(text,action,cls)=>{const b=el('button',cls,text);b.onclick=action;return b;};
+   return ['demo','pane','shade'].map(id=>{
+    const root=el('div'),lines=Array.from({length:8},(_,n)=>['Demo '+n]);
+    VQTwists.fish({root,pro:true,extra:{id,lines},el,button,tr:x=>x,rand:()=>0,active:()=>true});
+    const art=root.querySelector('.tc-stage svg');
+    return [art.getAttribute('viewBox'),art.querySelectorAll('.tc-swim').length,art.getAttribute('aria-hidden')];
+   });
+ });
+ assert.deepEqual(variants,[['0 0 360 86',0,'true'],['0 0 360 140',0,'true'],['0 0 360 140',0,'true']]);
+ // Render generated boards from local fixtures, including the longest instructions.
+ await page.setViewportSize({width:320,height:800});
+ const layoutProblems=await page.evaluate(()=>{
+   const el=(tag,cls='',text='')=>Object.assign(document.createElement(tag),{className:cls,textContent:text});
+   const button=(text,action,cls='tw-button')=>{const b=el('button',cls,text);b.onclick=action;return b;};
+   const problems=[];
+   for(const [i,lang] of ['en','zh-CN','zh-TW','es','pt-BR','ja','de','fr','id','ko'].entries()){
+    document.documentElement.lang=lang;
+    const shell=el('section','tw-shell tw-premium');
+    document.getElementById('app').replaceChildren(shell);
+    for(const id of ['film','cards','coffee','spot','dots','route','bell']){
+      const controller=new AbortController(),root=el('section','tw-stage');root.dataset.game=id;
+      shell.replaceChildren(root);
+      let state=1234;
+      const rand=n=>{state^=state<<13;state^=state>>>17;state^=state<<5;return Math.floor((state>>>0)/4294967296*n)};
+      VQTwists[id]({root,lang,pro:true,index:40,stage:4,el,button,rand,tr:(...words)=>words[i],active:()=>true,
+        signal:controller.signal,finish(){},teach(){}});
+      const visible=root.querySelectorAll('.tw-prompt,.tw-note,.swx-init,.swx-label,.swx-help,.swx-count,.tc-track');
+      if(!visible.length)problems.push([lang,id,'empty']);
+      for(const x of visible)if(x.clientWidth&&(x.scrollWidth>x.clientWidth+2||x.getBoundingClientRect().right>innerWidth+2||x.textContent.includes('undefined')))
+        problems.push([lang,id,x.className,x.clientWidth,x.scrollWidth]);
+      controller.abort();
+    }
+   }
+   return problems;
+ });
+ assert.deepEqual(layoutProblems,[]);
  assert.deepEqual(errors,[]);assert.deepEqual([...missing],[]);
  console.log('PASS guest, library, guides, daily entry. No live requests.');
  }finally{await browser.close();}

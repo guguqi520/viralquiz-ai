@@ -199,16 +199,16 @@
       if (pro && i === 3) {
         const lane = Math.floor(diff / width) + 1;
         ctx.teach?.((stage < 2 ? tr(
-          `On row ${lane}, compare two tiles at a time from the left. Check the outline first, then the center. Count back from the right to confirm the column.`,
-          `重看第${lane}行，从左边每两格一组，先比轮廓，再比中心。最后从右边倒数，确认没串列。`,
-          `重看第${lane}列，從左邊每兩格一組，先比輪廓，再比中心。最後從右邊倒數，確認沒看錯欄。`,
-          `En la fila ${lane}, compara dos casillas a la vez desde la izquierda. Revisa el contorno y luego el centro. Comprueba la columna contando desde la derecha.`,
-          `Na linha ${lane}, compare duas casas por vez a partir da esquerda. Confira o contorno e depois o centro. Conte da direita para confirmar a coluna.`,
-          `${lane}行目を左から2マスずつ、輪郭、中央の順で見比べよう。右からも数えて列のずれがないか確認しよう。`,
-          `Vergleiche in Zeile ${lane} von links je zwei Felder. Prüfe erst den Umriss, dann die Mitte. Zähle zur Kontrolle von rechts nach.`,
-          `Sur la ligne ${lane}, compare les cases deux par deux depuis la gauche. Vérifie le contour puis le centre. Recompte depuis la droite pour confirmer la colonne.`,
-          `Di baris ${lane}, bandingkan dua kotak sekaligus dari kiri. Periksa bentuk luar lalu tengahnya. Hitung dari kanan untuk memastikan kolomnya.`,
-          `${lane}행에서 왼쪽부터 두 칸씩 윤곽과 가운데를 차례로 비교하세요. 오른쪽부터 다시 세어 열이 맞는지 확인하세요.`
+          `Look at row ${lane} in both pictures. Compare the tiles in the same column, first the outline and then the center. Work from left to right.`,
+          `看两幅图的第${lane}行。从左到右，逐格比较两图同一位置的图案，先看轮廓，再看中心。`,
+          `看兩張圖的第${lane}列。從左到右，逐格比較兩張圖相同位置的圖案，先看輪廓，再看中心。`,
+          `Fíjate en la fila ${lane} de ambas imágenes. Compara las casillas de la misma columna de izquierda a derecha. Mira primero el contorno y luego el centro.`,
+          `Observe a linha ${lane} nas duas imagens. Da esquerda para a direita, compare as casas da mesma coluna. Veja primeiro o contorno e depois o centro.`,
+          `両方の絵の${lane}行目を見よう。左から順に同じ位置のマスを見比べて、まず輪郭、次に中央の印を確認しよう。`,
+          `Gehe in beiden Bildern die Zeile ${lane} von links nach rechts durch. Vergleiche in jeder Spalte zuerst die Umrisse und dann die Zeichen in der Mitte.`,
+          `Regarde la ligne ${lane} des deux images. De gauche à droite, compare les cases de la même colonne. Vérifie le contour puis le symbole au centre.`,
+          `Lihat baris ke-${lane} pada kedua gambar. Dari kiri ke kanan, bandingkan kotak di kolom yang sama. Periksa dulu bentuk luarnya, lalu simbol di tengahnya.`,
+          `두 그림의 ${lane}행을 보세요. 왼쪽부터 같은 위치에 있는 그림끼리 먼저 윤곽을, 다음으로 가운데 무늬를 비교하세요.`
         ) : tr(
           `On row ${lane}, mentally turn each pair upright. Match the center symbols first. Then check the original angles separately by looking at the top of each object.`,
           `重看第${lane}行，想象把两图对应的物件都转正，先对中心符号。再单独核对原来的朝向，用物件顶部作参照。`,
@@ -254,8 +254,8 @@
   games.dots = function (ctx) {
     const { tr, rand, el, button, pro } = ctx;
     const stage = ctx.stage ?? Math.floor((ctx.index || 0) / (pro ? 10 : 2));
-    const question = tr('How many dots match their immediate neighbor to the right?', '一共有几对左右相邻的相同圆点？', '一共有幾對左右相鄰的相同圓點？', '¿Cuántos pares de puntos iguales y contiguos hay en horizontal?', 'Quantos pares de pontos iguais e vizinhos na horizontal há ao todo?', '横に隣り合う同じ丸のペアは全部でいくつ？', 'Wie viele Paare aus zwei gleichen, waagerecht benachbarten Punkten gibt es?', 'Combien de paires de points identiques et voisins sur une même ligne vois-tu ?', 'Ada berapa pasang titik sama yang bersebelahan secara mendatar?', '가로로 나란히 붙은 같은 무늬의 원은 모두 몇 쌍일까요?');
-    const help = tr('Count each row separately. ●●● counts as 2. Tap the dashes to keep track.', '每行单独数，●●● 算两对。可点下方短线做标记。', '每排分開數，●●● 算兩對。可以點下方短線做記號。', 'Cuenta cada fila por separado. ●●● son 2 pares. Toca las rayas para marcar.', 'Conte cada linha separadamente. ●●● vale 2 pares. Toque nos traços para marcar.', '行ごとに数えよう。●●● なら2組。下の線をタップすると印を付けられます。', 'Zähle jede Zeile einzeln. ●●● ergibt 2 Paare. Tippe zum Markieren auf die Striche.', 'Compte ligne par ligne. ●●● vaut 2 paires. Touche les traits pour marquer tes repères.', 'Hitung per baris. ●●● berarti 2 pasang. Ketuk garis untuk menandai.', '줄마다 따로 세세요. ●●●는 두 쌍이에요. 아래 선을 눌러 표시할 수 있어요.');
+    const question = tr('How many pairs of identical dots sit side by side in the same row?', '一共有几对左右相邻的相同圆点？', '一共有幾對左右相鄰的相同圓點？', '¿Cuántos pares de puntos iguales y contiguos hay en horizontal?', 'Quantos pares de pontos iguais e vizinhos na horizontal há ao todo?', '横に隣り合う同じ丸のペアは全部でいくつ？', 'Wie viele Paare aus zwei gleichen, waagerecht benachbarten Punkten gibt es?', 'Combien de paires de points identiques et voisins sur une même ligne vois-tu ?', 'Ada berapa pasang titik sama yang bersebelahan secara mendatar?', '가로로 나란히 붙은 같은 무늬의 원은 모두 몇 쌍일까요?');
+    const help = tr('Count each row separately. ●●● counts as two pairs. Tap the dashes to keep track.', '每行单独数，●●● 算两对。可点下方短线做标记。', '每排分開數，●●● 算兩對。可以點下方短線做記號。', 'Cuenta cada fila por separado. ●●● son 2 pares. Toca las rayas para marcar.', 'Conte cada linha separadamente. ●●● vale 2 pares. Toque nos traços para marcar.', '行ごとに数えよう。●●● なら2組。下の線をタップすると印を付けられます。', 'Zähle jede Zeile einzeln. ●●● ergibt 2 Paare. Tippe zum Markieren auf die Striche.', 'Compte ligne par ligne. ●●● vaut 2 paires. Touche les traits pour marquer tes repères.', 'Hitung per baris. ●●● berarti 2 pasang. Ketuk garis untuk menandai.', '줄마다 따로 세세요. ●●●는 두 쌍이에요. 아래 선을 눌러 표시할 수 있어요.');
     const lines = tr('Pairs per row', '每行配对数', '每排配對數', 'Pares por fila', 'Pares por linha', '各行のペア数', 'Paare pro Zeile', 'Paires par ligne', 'Pasangan tiap baris', '줄별 쌍의 수');
     const kinds = [
       tr('Solid','实心','實心','Lleno','Cheio','塗りつぶし','Gefüllt','Plein','Penuh','채운 원'),
@@ -318,16 +318,16 @@
       if (pro && i === 3) {
         const gaps = width - 1;
         ctx.teach?.((stage < 2 ? tr(
-          'Split each row wherever the pattern changes. A run of four gives three pairs. Mark the three gaps and check that no mark crosses a split.',
-          '每行在花纹变化处断开。同纹连成四个就有三对，把中间三道短线点亮，再查有没有标记跨过断点。',
-          '每排在花紋改變處切開。同紋連成四個就有三對，點亮中間三道短線，再查有沒有記號跨過分界。',
-          'Separa cada fila donde cambie el dibujo. Cuatro iguales dan tres pares. Marca los tres huecos y comprueba que ninguna marca cruce una separación.',
-          'Divida cada linha onde o padrão mudar. Quatro iguais formam três pares. Marque os três espaços e confira se nenhuma marca cruza uma divisão.',
-          '模様が変わる場所で各行を区切ろう。4個連続なら3組。間の線を3本押し、区切りをまたぐ印がないか確かめよう。',
-          'Teile jede Zeile beim Musterwechsel. Vier gleiche Punkte ergeben drei Paare. Markiere die drei Lücken und prüfe, ob die Trennstellen frei bleiben.',
-          'Découpe chaque ligne aux changements de motif. Quatre points identiques donnent trois paires. Marque les trois intervalles et vérifie que les séparations restent libres.',
-          'Pisahkan tiap baris saat pola berubah. Empat titik sama berurutan membentuk tiga pasang. Tandai tiga celahnya dan pastikan tidak ada tanda di batas pola.',
-          '무늬가 바뀌는 곳마다 줄을 나누세요. 같은 무늬 네 개는 세 쌍이에요. 사이의 선 세 개를 표시하고 경계에는 표시가 없는지 확인하세요.'
+          'Mark the gap between matching dots. For example, three identical dots in a row give two pairs. Start fresh on each row.',
+          '同一行里，相邻两点花纹一样，就点亮中间的短线。比如三个相同的点连在一起，就有两对。换行后重新数。',
+          '同一排裡，相鄰兩點花紋一樣，就點亮中間的短線。例如三個相同的點連在一起，就有兩對。換排後重新數。',
+          'Marca la raya entre dos puntos iguales seguidos. Por ejemplo, tres iguales seguidos forman dos pares. Cuenta cada fila por separado.',
+          'Marque o traço entre dois pontos iguais vizinhos. Por exemplo, três iguais seguidos formam dois pares. Conte cada linha separadamente.',
+          '隣り合う丸が同じ模様なら、間の線をタップしよう。例えば同じ丸が3個並ぶと2組。行ごとに数えよう。',
+          'Markiere den Strich zwischen gleichen Nachbarpunkten. Drei gleiche Punkte in Folge ergeben zum Beispiel zwei Paare. Zähle jede Zeile für sich.',
+          'Marque le trait entre deux points identiques voisins. Par exemple, trois points identiques de suite forment deux paires. Compte chaque ligne séparément.',
+          'Tandai garis di antara dua titik bersebelahan yang sama. Misalnya, tiga titik yang sama berurutan membentuk dua pasang. Hitung per baris.',
+          '이웃한 두 원의 무늬가 같으면 사이의 선을 누르세요. 예를 들어 같은 원이 세 개 연달아 있으면 두 쌍이에요. 줄마다 따로 세세요.'
         ) : tr(
           `Start each row at ${gaps} gaps. Subtract one for each change of pattern. Check that matches plus changes across all rows total ${height * gaps}.`,
           `每行先记${gaps}个间隔，遇到花纹变化就减一。验算时，全图配对数加上花纹变化次数应为${height * gaps}。`,
