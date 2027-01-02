@@ -970,7 +970,7 @@ const data={
               "Y 開著"
             ],
             "correctIndex": 3,
-            "explanation": "關於 X 的相反陳述貢獻一句真話，因此 Y 必須貢獻第二句真話。"
+            "explanation": "「X 開著」和「X 關著」中一定有一句是真的。要讓三句話中恰好兩句是真的，「Y 開著」也必須是真的。"
           },
           "commonMistake": "資訊不足時，不要擅自確定 X 的狀態。",
           "takeaway": "先數清相反陳述必然貢獻的真話。"
@@ -1031,7 +1031,7 @@ const data={
             "週期中第二個字母是 B。"
           ],
           "demo": {
-            "question": "同樣的迴圈中，第 19 個字母是什麼？",
+            "question": "字母按 A、B、C、D 的順序循環排列，第 1 個是 A。第 19 個字母是什麼？",
             "options": [
               "A",
               "B",
@@ -1054,7 +1054,7 @@ const data={
             "25 + 11 = 36。"
           ],
           "demo": {
-            "question": "按同樣的差值規律，續寫 3、8、15、24。",
+            "question": "相鄰兩數的差每次增加 2。按這個規律，3、8、15、24 的下一個數是多少？",
             "options": [
               "33",
               "34",
@@ -1077,7 +1077,7 @@ const data={
             "下一位是奇數位，所以答案是 8。"
           ],
           "demo": {
-            "question": "續寫 3、12、6、24、9、36；兩條交替數列各自按固定數值遞增。",
+            "question": "奇數位置上的數每次增加相同的數，偶數位置也有自己的固定增量。3、12、6、24、9、36 的下一項是多少？",
             "options": [
               "12",
               "18",
@@ -1146,7 +1146,7 @@ const data={
             "選擇經過 C 的路線，因為總代價更低。"
           ],
           "demo": {
-            "question": "兩條路線：經過 X 的代價為 1、8，經過 Y 為 3、4。哪條總代價更低？",
+            "question": "兩條路線都分兩段。經過 X 的路線兩段費用分別是 1 和 8，經過 Y 的路線分別是 3 和 4。哪條路線的總費用較低？",
             "options": [
               "經過 X：9",
               "經過 Y：7",
@@ -1169,7 +1169,7 @@ const data={
             "最少是 2 枚：3 + 3。"
           ],
           "demo": {
-            "question": "使用同樣的硬幣，湊成 8 最少需要幾枚？",
+            "question": "面額為 1、3、4 的硬幣數量不限。剛好湊成 8 最少需要幾枚？",
             "options": [
               "4",
               "3",
@@ -1192,7 +1192,7 @@ const data={
             "應選歌曲，而不是演奏歌曲使用的樂器。"
           ],
           "demo": {
-            "question": "雕塑家 : 雕像 :: 麵包師 : ？",
+            "question": "雕塑家創作雕像。按同樣的關係，麵包師烤出什麼？",
             "options": [
               "烤箱",
               "麵包",
@@ -1261,7 +1261,7 @@ const data={
             "按規定順序相乘：(4/6)×(2/5)=4/15。"
           ],
           "demo": {
-            "question": "袋中有 3 個紅球、2 個綠球。連續兩次從剩餘球中等可能抽取，且不放回。抽到一紅一綠、不限先後順序的機率是多少？",
+            "question": "袋中只有 3 個紅球和 2 個綠球。連續抽兩次，每次抽 1 個，抽出後不放回。每次袋中每個球被抽中的機會相同。一共抽到一紅一綠的機率是多少？",
             "options": [
               "3/10",
               "2/5",
@@ -1338,7 +1338,7 @@ const data={
         ],
         "probability": [
           "Menilai peluang",
-          "Hitung hasil yang sama mungkin dan gunakan kejadian komplemen."
+          "Hitung hasil yang peluangnya sama dan gunakan kejadian komplemen."
         ],
         "planning": [
           "Strategi perencanaan",
@@ -1437,7 +1437,7 @@ const data={
               "Y menyala"
             ],
             "correctIndex": 3,
-            "explanation": "Pernyataan yang berlawanan tentang X memberikan satu kebenaran. Y harus memberikan kebenaran kedua, jadi Y menyala."
+            "explanation": "Dari dua pernyataan tentang X, tepat satu yang benar. Agar ada dua pernyataan benar, “Y menyala” juga harus benar."
           },
           "commonMistake": "Jangan menetapkan keadaan X jika informasinya belum cukup.",
           "takeaway": "Hitung dahulu jumlah kebenaran yang pasti berasal dari pernyataan berlawanan."
@@ -1498,7 +1498,7 @@ const data={
             "Huruf kedua dalam siklus adalah B."
           ],
           "demo": {
-            "question": "Dalam siklus yang sama, apa huruf pada posisi ke-19?",
+            "question": "Huruf A, B, C, D berulang dalam urutan itu. Jika A menempati posisi pertama, huruf apa yang ada di posisi ke-19?",
             "options": [
               "A",
               "B",
@@ -1521,7 +1521,7 @@ const data={
             "25 + 11 = 36."
           ],
           "demo": {
-            "question": "Dengan aturan selisih yang sama, lanjutkan 3, 8, 15, 24.",
+            "question": "Selisih dua bilangan yang berurutan bertambah 2 setiap kali. Berapa bilangan berikutnya setelah 3, 8, 15, 24?",
             "options": [
               "33",
               "34",
@@ -1544,7 +1544,7 @@ const data={
             "Berikutnya posisi ganjil, jadi jawabannya 8."
           ],
           "demo": {
-            "question": "Lanjutkan 3, 12, 6, 24, 9, 36. Masing-masing dari dua deret yang diselingkan naik dengan selisih tetap.",
+            "question": "Bilangan di posisi ganjil bertambah dengan selisih tetap. Begitu juga di posisi genap, tetapi selisihnya berbeda. Berapa bilangan berikutnya setelah 3, 12, 6, 24, 9, 36?",
             "options": [
               "12",
               "18",
@@ -1558,12 +1558,12 @@ const data={
           "takeaway": "Tentukan dahulu deret mana yang memiliki posisi kosong tersebut."
         },
         "probability-outcomes": {
-          "title": "Hitung hasil yang sama mungkin",
-          "method": "Jika semua hasil sama mungkin, peluang adalah jumlah hasil yang memenuhi syarat dibagi jumlah seluruh hasil.",
-          "example": "Dua koin adil dilempar secara independen. Berapa peluang muncul tepat satu sisi kepala?",
+          "title": "Hitung hasil yang peluangnya sama",
+          "method": "Jika setiap hasil memiliki peluang yang sama, bagi banyaknya hasil yang memenuhi syarat dengan banyaknya seluruh hasil.",
+          "example": "Dua koin dilempar secara independen. Pada tiap koin, sisi gambar dan sisi angka sama mungkin muncul. Berapa peluang tepat satu koin menunjukkan sisi gambar?",
           "steps": [
-            "Daftarkan kepala–kepala, kepala–ekor, ekor–kepala, ekor–ekor.",
-            "Kepala–ekor dan ekor–kepala masing-masing memiliki satu kepala.",
+            "Kemungkinannya adalah gambar–gambar, gambar–angka, angka–gambar, dan angka–angka.",
+            "Pada gambar–angka dan angka–gambar, tepat satu koin menunjukkan sisi gambar.",
             "2 hasil yang sesuai ÷ 4 hasil = 1/2."
           ],
           "demo": {
@@ -1577,20 +1577,20 @@ const data={
             "correctIndex": 2,
             "explanation": "Ada 6 × 6 = 36 hasil berurutan. Hanya (1, 2) dan (2, 1) yang sesuai, jadi 2/36 = 1/18."
           },
-          "commonMistake": "Jumlah angka yang berbeda tidak sama mungkin. Hitung hasil dasar yang menyusunnya.",
-          "takeaway": "Pastikan semua hasil sama mungkin sebelum menghitung langsung."
+          "commonMistake": "Pada dua dadu, tiap jumlah mata dadu tidak selalu sama peluangnya. Hitung pasangan angka yang menghasilkan jumlah itu.",
+          "takeaway": "Pastikan semua hasil memiliki peluang yang sama sebelum menghitungnya."
         },
         "probability-complement": {
           "title": "Hitung kejadian komplemennya",
           "method": "Untuk “setidaknya satu”, sering kali lebih mudah menghitung “tidak ada”, lalu menguranginya dari 1.",
-          "example": "Dua koin adil dilempar secara independen. Cari peluang muncul setidaknya satu kepala.",
+          "example": "Dua koin dilempar secara independen. Pada tiap koin, sisi gambar dan sisi angka sama mungkin muncul. Berapa peluang setidaknya satu koin menunjukkan sisi gambar?",
           "steps": [
-            "Komplemennya adalah tidak ada kepala, yaitu kedua koin menunjukkan ekor.",
+            "Kejadian komplemennya adalah kedua koin menunjukkan sisi angka.",
             "Peluangnya 1/2 × 1/2 = 1/4.",
             "Kurangi dari 1: 1 − 1/4 = 3/4."
           ],
           "demo": {
-            "question": "Tiga koin adil dilempar secara independen. Berapa peluang muncul setidaknya satu kepala?",
+            "question": "Tiga koin dilempar secara independen. Pada tiap koin, sisi gambar dan sisi angka sama mungkin muncul. Berapa peluang setidaknya satu koin menunjukkan sisi gambar?",
             "options": [
               "1/2",
               "3/4",
@@ -1598,7 +1598,7 @@ const data={
               "7/8"
             ],
             "correctIndex": 3,
-            "explanation": "Tidak ada kepala berarti ketiganya menunjukkan ekor. Peluangnya (1/2)³ = 1/8, jadi jawabannya 1 − 1/8 = 7/8."
+            "explanation": "Jika tidak ada gambar, ketiga koin menunjukkan sisi angka. Peluangnya (1/2)³ = 1/8. Jadi peluang muncul setidaknya satu gambar adalah 1 − 1/8 = 7/8."
           },
           "commonMistake": "“Setidaknya satu” mencakup dua atau tiga, bukan hanya tepat satu.",
           "takeaway": "Peluang suatu kejadian dan komplemennya berjumlah 1."
@@ -1636,7 +1636,7 @@ const data={
             "Paling sedikit 2 koin: 3 + 3."
           ],
           "demo": {
-            "question": "Dengan koin yang sama, berapa koin paling sedikit untuk membuat jumlah 8?",
+            "question": "Koin bernilai 1, 3, dan 4 tersedia tanpa batas. Paling sedikit berapa koin yang dibutuhkan agar jumlahnya tepat 8?",
             "options": [
               "4",
               "3",
@@ -1659,7 +1659,7 @@ const data={
             "Pilih lagu, bukan alat untuk memainkannya."
           ],
           "demo": {
-            "question": "Pematung : patung :: pembuat roti : ?",
+            "question": "Pematung menghasilkan patung. Apa yang dipanggang oleh pembuat roti?",
             "options": [
               "Oven",
               "Roti",
@@ -1728,7 +1728,7 @@ const data={
             "Kalikan sesuai urutannya: (4/6)×(2/5)=4/15."
           ],
           "demo": {
-            "question": "Kantong berisi 3 bola merah dan 2 hijau. Ambil dua kali tanpa pengembalian; setiap bola yang tersisa sama mungkin diambil. Berapa peluang mendapat satu merah dan satu hijau, dalam urutan apa pun?",
+            "question": "Kantong berisi 3 bola merah dan 2 bola hijau. Ambil satu bola, lalu ambil satu lagi tanpa mengembalikan bola pertama. Setiap kali, semua bola dalam kantong memiliki peluang yang sama untuk terambil. Berapa peluang mendapatkan satu bola dari tiap warna?",
             "options": [
               "3/10",
               "2/5",
@@ -1904,7 +1904,7 @@ const data={
               "Y가 켜져 있다"
             ],
             "correctIndex": 3,
-            "explanation": "X에 관한 두 반대 진술에서 하나가 참이에요. 두 번째 참을 채우려면 Y가 켜져 있어야 해요."
+            "explanation": "X가 켜져 있다는 말과 꺼져 있다는 말 중 하나만 참이에요. 참인 문장이 두 개가 되려면 Y가 켜져 있다는 말도 참이어야 해요."
           },
           "commonMistake": "정보가 부족한데 X의 상태까지 정하지 마세요.",
           "takeaway": "서로 반대인 진술에서 반드시 나오는 참의 수를 먼저 세세요."
@@ -1965,7 +1965,7 @@ const data={
             "주기의 두 번째 글자는 B예요."
           ],
           "demo": {
-            "question": "같은 반복에서 19번째 글자는 무엇인가요?",
+            "question": "A, B, C, D가 이 순서대로 반복돼요. 첫 글자가 A라면 19번째 글자는 무엇일까요?",
             "options": [
               "A",
               "B",
@@ -1988,7 +1988,7 @@ const data={
             "25 + 11 = 36."
           ],
           "demo": {
-            "question": "같은 차이 규칙으로 3, 8, 15, 24 다음 수를 구하세요.",
+            "question": "이웃한 두 수의 차이가 매번 2씩 커져요. 3, 8, 15, 24 다음 수는 무엇일까요?",
             "options": [
               "33",
               "34",
@@ -2011,7 +2011,7 @@ const data={
             "다음은 홀수 번째이므로 답은 8이에요."
           ],
           "demo": {
-            "question": "3, 12, 6, 24, 9, 36 다음 수를 구하세요. 번갈아 나오는 두 수열은 각각 일정한 수만큼 커져요.",
+            "question": "홀수 번째 수와 짝수 번째 수는 각각 일정한 수만큼 커져요. 3, 12, 6, 24, 9, 36 다음 수는 무엇일까요?",
             "options": [
               "12",
               "18",
@@ -2080,7 +2080,7 @@ const data={
             "전체 비용이 더 작은 C 경로를 선택해요."
           ],
           "demo": {
-            "question": "경로가 두 개예요. X를 거치면 비용이 1, 8이고 Y를 거치면 3, 4예요. 전체 비용이 더 작은 경로는 무엇인가요?",
+            "question": "두 경로가 각각 두 구간으로 나뉘어요. X를 거치면 각 구간의 비용은 1과 8이고, Y를 거치면 3과 4예요. 어느 경로의 총비용이 더 적을까요?",
             "options": [
               "X 경로: 9",
               "Y 경로: 7",
@@ -2103,7 +2103,7 @@ const data={
             "최소는 2개로, 3 + 3이에요."
           ],
           "demo": {
-            "question": "같은 동전으로 합계 8을 만들려면 최소 몇 개가 필요한가요?",
+            "question": "액면가가 1, 3, 4인 동전을 원하는 만큼 쓸 수 있어요. 합계가 정확히 8이 되려면 최소 몇 개가 필요할까요?",
             "options": [
               "4",
               "3",
@@ -2126,7 +2126,7 @@ const data={
             "노래를 연주하는 악기가 아니라 노래를 선택해요."
           ],
           "demo": {
-            "question": "조각가 : 조각상 :: 제빵사 : ?",
+            "question": "조각가가 조각상을 만들듯이 제빵사는 무엇을 구울까요?",
             "options": [
               "오븐",
               "빵",
@@ -2195,7 +2195,7 @@ const data={
             "정해진 순서로 곱하면 (4/6)×(2/5)=4/15예요."
           ],
           "demo": {
-            "question": "주머니에 빨간 공 3개와 초록 공 2개가 있어요. 남은 공이 각각 같은 확률로 뽑히도록 두 번 뽑고 되넣지 않아요. 순서와 관계없이 빨강 하나와 초록 하나를 뽑을 확률은 얼마인가요?",
+            "question": "주머니에 빨간 공 3개와 초록 공 2개가 있어요. 하나를 뽑고, 다시 넣지 않은 채 하나 더 뽑아요. 매번 주머니 안의 공은 모두 뽑힐 확률이 같아요. 빨간 공과 초록 공을 하나씩 뽑을 확률은 얼마일까요?",
             "options": [
               "3/10",
               "2/5",

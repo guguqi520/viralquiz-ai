@@ -31,6 +31,25 @@ const missing=new Set(), errors=[];
   },sel);
   assert.deepEqual(overflow,[],page.url()+' '+JSON.stringify(overflow));
  };
+ const checkBoard=async()=>{
+   const defects=await page.locator('.gp-question .gp-art').evaluate(art=>{
+     const rows=[...art.querySelectorAll('.gp-row')];
+     const expected={tiles:[4,4],lights:[3,4],maze:[3,3],dial:[3,3],hunt:[4,6],frame:[6,6]}[art.dataset.gpVariant];
+     if(!expected)return [];
+     const errors=[];
+     if(rows.length!==expected[0])errors.push('missing row');
+     for(const row of rows){
+       if(row.children.length!==expected[1])errors.push('wrong width');
+       [...row.children].forEach((cell,i)=>{
+         const x=cell.getBoundingClientRect().left;
+         if(Math.abs(x-rows[0].children[i].getBoundingClientRect().left)>1)errors.push('column drift');
+         if(!cell.textContent.trim())errors.push('missing symbol');
+       });
+     }
+     return errors;
+   });
+   assert.deepEqual(defects,[]);
+ };
  for(const [i,lang] of langs.entries()){
   if(i)await page.evaluate(()=>localStorage.removeItem('vqPracticeWeekV2'));
   const width=i===0?320:i===1?1120:i%2?375:340;
@@ -50,6 +69,7 @@ const missing=new Set(), errors=[];
    await page.locator('[data-gp-answer]').nth(n%4).press('Enter');
    assert.equal(await page.locator('.gp-feedback').count(),1);
    assert.equal(await page.locator('.gp-right').count(),1);
+   await checkBoard();
    await checkWidth('#practice,#practice *,.hero-actions,.hero-actions a');
    if(n<4)await page.locator('[data-gp-next]').click();
   }
@@ -78,6 +98,7 @@ const missing=new Set(), errors=[];
   seen.add(firstIQ);
   await page.locator('[data-gp-answer]').first().click();
   assert.deepEqual(await page.evaluate(()=>window.stages),['start']);
+  await checkBoard();
   await checkWidth('#practice,#practice *');
   await page.reload();
   assert.equal(await page.locator('.gp-body h2 small').innerText(),'2 / 5');
@@ -89,6 +110,7 @@ const missing=new Set(), errors=[];
     assert(!seen.has(clue));
     seen.add(clue);
     await page.locator('[data-gp-answer]').nth((i+n)%4).click();
+    await checkBoard();
     await checkWidth('#practice,#practice *');
     if(n<4)await page.locator('[data-gp-next]').click();
    }

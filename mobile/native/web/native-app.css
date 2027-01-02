@@ -283,3 +283,38 @@ body.native-shell.native-member{background:radial-gradient(ellipse 75% 410px at 
     transform:scale(.9);
   }
 }
+
+/* Group the daily invitation, then the playable tiles. Keep long names intact. */
+.native-shell:not(.native-member)[data-native-page="home"] #app .lobby-hero {
+  border-color:#526a8b;
+  background:radial-gradient(ellipse at 92% 4%,#34506c8a,transparent 60%),
+    linear-gradient(145deg,#20294a,#14263e 72%,#153748);
+  box-shadow:inset 0 1px #fff2,0 8px 24px #060d202e;
+}
+.native-shell .native-daily-kicker {
+  display:inline-flex; width:fit-content; max-width:100%; align-items:center;
+  padding:4px 9px; color:#c8f9e5; background:#173e46; border-radius:10px;
+  border:1px solid #3e7076; letter-spacing:.035em; line-height:1.4; overflow-wrap:anywhere;
+}
+.native-shell[data-native-page="home"] .lobby-hero h1 {text-wrap:balance}
+.native-shell .native-daily-note {color:#dbe5f4;text-wrap:pretty}
+.native-shell .native-featured-games .tile,
+.native-shell .native-game-category .tile {
+  background:linear-gradient(156deg,#243454,#18263e 76%); border-radius:17px;
+  box-shadow:inset 0 1px #ffffff0d,0 3px 9px #03091740;
+}
+.native-shell :is(.native-featured-games,.native-game-category) .tile>b {text-wrap:balance}
+.native-shell :is(.native-featured-games,.native-game-category) .tile-subtitle {
+  color:#d4e1f2;line-height:1.48;text-wrap:pretty;
+}
+.native-shell :is(.native-featured-games,.native-game-category) .tile:active {
+  border-color:#caff72; background:#263c4b;
+}
+.native-shell .native-tabbar a[aria-current="page"] {
+  background:#213e3b; color:#ceff88; border-radius:14px;
+  box-shadow:inset 0 0 0 1px #416557;
+}
+@media (max-width:359px) {
+  .native-shell .native-daily-kicker {letter-spacing:0}
+  .native-shell .native-featured-games {column-gap:9px}
+}

@@ -166,3 +166,55 @@
   [data-guest-practice] .gp-tabs button {font-size:.8rem;padding-inline:4px}
   [data-guest-practice] .gp-tabs button span {font-size:.73rem}
 }
+
+/* Keep the grid aligned when the system falls back to a symbol font. */
+[data-guest-practice] .gp-board {
+  --gp-cell:clamp(1.68rem,6.2cqi,2.08rem);
+  display:grid; gap:3px; justify-content:center;
+}
+[data-guest-practice] .gp-row {display:flex;gap:3px}
+[data-guest-practice] .gp-cell {
+  width:var(--gp-cell); height:var(--gp-cell); display:grid; place-items:center;
+  background:#263957; color:#fff1c8; border-radius:6px; font:700 1.12rem/1 system-ui;
+  font-variant-emoji:text; letter-spacing:normal;
+}
+[data-guest-practice] .gp-hole {
+  background:#473c77; color:#fff; outline:1px dashed #ded1ff; outline-offset:-2px;
+}
+[data-guest-practice] .gp-move {
+  margin:8px auto 0; font:750 1.12rem/1.5 system-ui; color:#b4f8e4; letter-spacing:.04em;
+}
+[data-guest-practice] :is(.gp-frame,.gp-hunt) .gp-board {--gp-cell:clamp(1.22rem,5.7cqi,1.63rem)}
+[data-guest-practice] :is(.gp-frame,.gp-hunt) .gp-cell {background:transparent;font-size:var(--gp-cell)}
+[data-guest-practice] .gp-body h2 {
+  max-inline-size:56ch; text-wrap:pretty; line-height:1.48; font-weight:700;
+}
+[data-guest-practice] .gp-body h2 small {
+  background:#362e61; border:1px solid #7364aa; border-radius:9px; padding:3px 9px;
+  color:#ece7ff; vertical-align:middle; line-height:1.4;
+}
+[data-guest-practice] .gp-choices button:enabled {
+  background:linear-gradient(165deg,#2d4168,#223254); border-color:#617aa8;
+  box-shadow:inset 0 1px 0 #ffffff13,0 2px 0 #0a1225;
+}
+[data-guest-practice] .gp-feedback {
+  background:#101c32; border-inline-start:3px solid #ae9bff;
+  padding:14px 16px; margin:14px 0 12px; border-radius:4px 14px 14px 4px;
+  color:#dae5fa; line-height:1.6; text-wrap:pretty;
+}
+[data-guest-practice] .gp-feedback strong {display:block;margin-bottom:4px}
+[data-guest-practice] .gp-steps {
+  display:grid;gap:4px;margin-top:10px;font-variant-numeric:tabular-nums;
+  line-height:1.5;color:#ffe0a7;
+}
+[data-guest-practice] .gp-steps>div {padding:5px 8px;background:#22314c;border-radius:7px}
+[data-guest-practice] .gp-tabs button b {text-wrap:balance;hyphens:auto}
+[data-guest-practice] .gp-body [data-gp-next] {min-width:min(100%,12rem)}
+@container guest (max-width:350px) {
+  [data-guest-practice] .gp-body h2 {font-size:1.02rem}
+  [data-guest-practice] .gp-feedback {padding:11px}
+  [data-guest-practice] .gp-body [data-gp-next] {width:100%}
+}
+@media (forced-colors:active) {
+  [data-guest-practice] .gp-cell {border:1px solid CanvasText}
+}
