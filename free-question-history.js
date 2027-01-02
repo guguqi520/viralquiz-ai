@@ -488,7 +488,7 @@ const readings=new Map([
  ["public:b3999acddc72fe0d45c6","public:43ee18dc2f4e09417159"],
  ["public:b3e98e94785769d3c24f","public:56279e7c5aa89dd14268"],
  ["public:b4568f1149c41a6e88c1","public:bc7ac22f7de81904cf3a"],
- ["public:b479afcf363d031ae16b","public:82d1b214a8ae51bae444"],
+ ["public:b479afcf363d031ae16b","public:688dbd047be4c29c880f"],
  ["public:b49441071979ed27eace","public:1c2c06d4b60a87ea29af"],
  ["public:b4a50847665d06223ae5","public:a88c35a7e5077589bb90"],
  ["public:b4e072898872e41d579b","public:1f4b25177287d7b33731"],
@@ -733,5 +733,17 @@ async function prepareQuestions(questions){
  }));
 }
 function reserveQuestions(questions,account){const rows=questions.map(question=>prepared.get(question));if(rows.some(row=>!row))throw Error('Unprepared question identity');return reserve(rows,account);}
-const api=Object.freeze({identity,unseen,reserve,prepareQuestions,reserveQuestions});root.VQFreeQuestionHistory=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
+// Two five-prompt sets per local date for each of the three social games.
+// Only the pack id enters Free history. Individual choices stay in memory.
+function dailyFive(mode,pool,account,take=false,now=new Date()){
+ if(!['couple','doors','luck'].includes(mode)||pool.length!==20)throw Error('Invalid social pack');
+ const day=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000);
+ const sets=[0,1].map(i=>({id:'social:'+mode+':'+day+':'+i,i}));
+ const fresh=unseen(sets,account);
+ const next=fresh[0]||sets[0];
+ if(take&&fresh.length)reserve([next],account);
+ const offset=day*10+next.i*5;
+ return {replay:!fresh.length,items:Array.from({length:5},(_,i)=>pool[((offset+i)*7)%20])};
+}
+const api=Object.freeze({dailyFive,identity,unseen,reserve,prepareQuestions,reserveQuestions});root.VQFreeQuestionHistory=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

@@ -127,3 +127,23 @@ class FreeEditorialTests(unittest.TestCase):
             self.fixes.write_bytes(publication.encoded([{**entry, **change}]))
             with self.assertRaises(ValueError):
                 free_editorial.corrections(self.root)
+
+class PromotedReadingTests(unittest.TestCase):
+    def test_promoted_edits_only_touch_prompts_and_are_idempotent(self):
+        root = Path(__file__).resolve().parents[1]
+        source = (root / "questions.js").read_text(encoding="utf-8")
+        revised = free_editorial.classic_copy(source)
+        self.assertEqual(free_editorial.classic_copy(revised), revised)
+        self.assertEqual(free_editorial.public_copies(root)["questions.js"], revised.encode())
+        def unpack(s):
+            return json.JSONDecoder().raw_decode(s, len("const data = "))[0]
+        keys = set()
+        for before, after in zip(unpack(source), unpack(revised), strict=True):
+            self.assertEqual(before["id"], after["id"])
+            for a, b in zip(before["q"], after["q"], strict=True):
+                if a != b:
+                    keys.add(publication.digest(a))
+                    self.assertEqual(a[2:], b[2:])
+                    self.assertTrue(all(0 < len(t) <= 350 for t in b[:2]))
+        self.assertEqual(keys, set(free_editorial._PROMOTED_PROMPTS))
+        self.assertEqual(len(keys), 14)

@@ -464,7 +464,7 @@ body.vq-game-site #app .answers:not(.visual) button,
 [data-screen="free-library"] #quiz #choices button,
 [data-screen="premium-library"] #question .option {
   min-height:54px; height:auto; border-radius:14px; line-height:1.45;
-  text-align:start; white-space:normal; overflow-wrap:anywhere; text-wrap:pretty;
+  text-align:start; white-space:pre-wrap; overflow-wrap:anywhere; text-wrap:pretty;
   font-variant-numeric:tabular-nums;
 }
 body.vq-game-site #app .answers:not(.visual) button::before {flex:none}

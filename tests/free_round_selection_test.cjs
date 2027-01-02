@@ -21,3 +21,47 @@ assert.equal(pick(bank,-1).length,0);
 assert.equal(template(bank[0]),template(bank[2]));
 assert.notEqual(template(bank[0]),template(bank[53]));
 console.log("PASS: 5-item rounds diversify methods, long rounds fill safely, no duplicate question IDs.");
+
+// Changing the UI language or shuffling options cannot create a fresh puzzle.
+{
+ const vm=require('node:vm'),fs=require('node:fs');
+ const read=name=>fs.readFileSync(require.resolve('../'+name+'.js'),'utf8');
+ const persisted=new Map(),localStorage={getItem:key=>persisted.get(key),setItem:(key,value)=>persisted.set(key,value)};
+ const boot=()=>{const window={localStorage};vm.runInNewContext(read('free-question-history'),{window});return window.VQFreeQuestionHistory;};
+ const box={window:{}};
+ vm.runInNewContext(read('relationship')+';window.social=coupleQuestions;',box);
+ vm.runInNewContext(read('fortune-play'),box);
+ for(const name of ['doors','luck','couple']){
+  const pool=name==='couple'?box.window.social:box.window.VQFortune.items.filter(x=>x.mode===name);
+  for(const language of [0,1]){
+   const prompts=pool.map(q=>(q.prompt||q)[language]);
+   assert.equal(new Set(prompts).size,20);
+   for(const q of pool){
+    const choices=q.choices?q.choices.map(c=>c[language]):q[2].map(c=>c.split('|')[language]);
+    assert.equal(new Set(choices).size,3);
+    assert.ok(choices.every(t=>t.trim()));
+    if(q.replies)assert.ok(q.replies.length===3&&q.replies.every(c=>c[language].trim()));
+   }
+  }
+  const pick=(day,user='one',take=true)=>boot().dailyFive(name,pool,user,take,new Date(2026,11,day,23,59));
+  const first=pick(31),second=pick(31);
+  assert.ok(!first.replay&&!second.replay&&pick(31,'one',false).replay);
+  assert.equal(pick(31,'two').replay,false);
+  const all=[...first.items,...second.items,...pick(32).items,...pick(32).items];
+  assert.equal(new Set(all).size,20);
+ }
+ const sprint=require('../speed-reasoning.js');
+ const keyed=new Map();
+ for(let seed=0;seed<100;seed++){
+  const rows=sprint.build(seed);
+  assert.equal(new Set(rows.map(row=>row.canonicalSourceId)).size,20);
+  for(const q of rows){
+   const id=q.canonicalSourceId;
+   assert.match(id,/^sprint:(grid|line|lock|wheel):[0-9.]+$/);
+   const description=[q[0],q[1],q[2][q[3]]];
+   if(keyed.has(id))assert.deepEqual(description,keyed.get(id));
+   keyed.set(id,description);
+  }
+ }
+ console.log('PASS: 60 social prompts, 2 days, 2 players and 2,000 shuffled sprint identities.');
+}

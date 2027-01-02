@@ -97,12 +97,88 @@ def corrections(root: Path) -> dict:
     return result
 
 
+# The 600-question release register verifies the verbatim wording of
+# promoted drafts. Bind corrections to the entire source including its key.
+# Only the two prompts change. Build both the client and the shards from it.
+_PROMOTED_PROMPTS = {
+    "0fa9b4c826b3fb85eb395d3b6612d65e21b87bf4090366714479dd93c2dd4635": (
+        "A drawer holds five blue and five green socks. You take one at a time without looking or putting any back. What is the minimum number you need to take to guarantee two of the same colour?",
+        "抽屉里有5只蓝袜和5只绿袜。闭眼一次取一只，取出后不放回。至少取几只，才能保证有两只同色？"),
+    "eaf4fcbc7a2c959875b9952a83545670f37c2cb8de371614ea8447fe6690ea9e": (
+        "Two trains leave towns 180 km apart at the same time and travel towards each other at 50 and 70 km/h. How long until they meet?",
+        "两列火车从相距180千米的两地同时出发，相向而行。它们的时速分别是50千米和70千米。多久后两车相遇？"),
+    "9c99a4a511036343382795fe6e80afd235275c3064b29bb1bd79236e4c629ec6": (
+        "All 96 guests must be seated. Each table seats eight. How many tables will they fill?",
+        "96人参加会议，每桌坐满8人。所有人都坐下，正好坐满几桌？"),
+    "00409d721cb11cf661b6c87d1aa9e200e53a9042497fc5ed8ec67c61ba683fd3": (
+        "A delivery truck travels 72 km in 90 minutes at a steady speed. What is its speed in km/h?",
+        "货车匀速行驶90分钟，走了72千米。它每小时行驶多少千米？"),
+    "4a9db0841f288708d41618360f35e35c5c7b103f550e3c56e7916433ff57662f": (
+        "A box contains 12 equally likely numbered tokens from 1 to 12. What is the probability of selecting a number divisible by three or four (including numbers divisible by both)?",
+        "盒中有12枚筹码，编号从1到12。随机抽一枚，每枚被抽到的机会相同。编号是3或4的倍数（含两者的公倍数）的概率是多少？"),
+    "809822e986cf8d44641ad56815cfdefbb659dba93584e5a1195b29c9599f5b42": (
+        "A triangle has sides of 7 cm, 24 cm and 25 cm. What is its area in square centimetres?",
+        "三角形的三条边分别长7厘米、24厘米和25厘米。面积是多少平方厘米？"),
+    "40daccc1030919764435b30a9aeb5595973f53b8afa60cb5a688b5edad64d59b": (
+        "I add a quarter of my starting number to itself, then subtract 15. The result is 60. What number did I start with?",
+        "我先给一个数加上它本身的四分之一，再减去15，得到60。原来的数是多少？"),
+    "1fd0187e8ea4e935b6fadc4eb046388c542c1b0aea047d5316ff06d9b8a3b6d4": (
+        "A booklet has pages numbered 1 to 70. There is a puzzle on every page numbered with a multiple of seven and nowhere else. How many pages have a puzzle?",
+        "一本小册子的页码从1到70。页码是7的倍数的每一页都有谜题，其余页没有。共有几页有谜题？"),
+    "c9ef25fbe3fff273a3adfe50e13902fc5e992fcaab48e1429bd8e0940963d2e4": (
+        "Four identical machines make a total of 60 parts in five minutes. Each works at a constant rate. How many parts do six such machines make together in eight minutes?",
+        "4台相同的机器同时工作，5分钟共生产60个零件。每台机器的生产速度不变。6台这样的机器同时工作8分钟，共能生产多少个零件？"),
+    "1413bb4643d320bb4eddbff7afed8ca4ce1f3e5bc783ac3532a5b6d34c4a5bdc": (
+        "A battery, a switch and a lamp are wired in one loop. What happens to the current when you open the switch?",
+        "电池、开关和灯泡串联成一个回路。断开开关后，电路中的电流会怎样？"),
+    "4fbafabfcf94d46b3c2d4cea5bdd224abf45122f6ead74f432fe53303a9414a6": (
+        "Which property of a pure tone determines its pitch?",
+        "纯音的音调高低取决于哪一项？"),
+    "7e2bb8ef0571e577ad3d167986b4d11c91e53578a0d00d5dffa3df254fe6e818": (
+        "Why is a shadow usually shorter near solar noon than early in the morning?",
+        "为什么同一根直杆在太阳升到当天最高点时，影子通常比清晨短？"),
+    "8a343a598a0b18ea25e575aac6f2046bbbd68a87e131cb0aa86aa7be305ed126": (
+        "In a mechanical pendulum clock, what primarily sets the pendulum's period for small swings at a fixed location?",
+        "在同一地点，机械摆钟的钟摆做小幅摆动时，什么主要决定它来回摆动一次所需的时间？"),
+    "ec70ddc3b80c6c1b0a518ea4e40769b41a9aa4c64e570667191b4a383f117ff4": (
+        "Why does a solar-powered calculator sometimes stop operating when its photovoltaic cell is covered?",
+        "遮住太阳能计算器的光伏电池后，计算器有时会停止工作。最可能的原因是什么？"),
+}
+
+
+def classic_copy(source: str) -> str:
+    prefix = "const data = "
+    if not source.startswith(prefix):
+        return source
+    groups, end = json.JSONDecoder().raw_decode(source, len(prefix))
+    changed = False
+    for group in groups if isinstance(groups, list) else ():
+        if not isinstance(group, dict) or group.get("id") not in ("logic", "trivia"):
+            continue
+        if not isinstance(group.get("q"), list):
+            continue
+        for row in group["q"]:
+            replacement = _PROMOTED_PROMPTS.get(digest(row))
+            if replacement:
+                row[:2] = replacement
+                changed = True
+    if not changed:
+        return source
+    return prefix + json.dumps(groups, ensure_ascii=False, separators=(",", ":")) + source[end:]
+
+
 def public_copies(root: Path) -> dict[str, bytes]:
-    """Return changed public JSON only. Preserve daily session IDs and archive proof."""
+    """Project the published question text. Preserve daily session IDs and archive proof."""
+    output = {}
+    path = root / "questions.js"
+    if path.is_file() and not path.is_symlink():
+        original = path.read_text(encoding="utf-8")
+        revised = classic_copy(original)
+        if revised != original:
+            output[path.name] = revised.encode("utf-8")
     fixes = corrections(root)
     if not fixes:
-        return {}
-    output = {}
+        return output
     bank = json.loads((root / "ai-questions.json").read_text(encoding="utf-8"))
     for i, raw in enumerate(bank["questions"]):
         fix = fixes.get(digest(raw))

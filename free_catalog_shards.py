@@ -182,7 +182,8 @@ def _rows(root: Path):
             raise ValueError("Untrusted public input")
         return path.read_text(encoding="utf-8")
 
-    base=_json_after(read("questions.js"),"const data = ")
+    from free_editorial import classic_copy
+    base=_json_after(classic_copy(read("questions.js")),"const data = ")
     featured=_json_after(read("featured-free.js"),"const FREE_FEATURED_QUESTIONS = ")
     ai=json.loads(read("ai-questions.json"))
     if not isinstance(base,list) or not isinstance(featured,list) or not isinstance(ai,dict):
