@@ -112,6 +112,23 @@ async function mock(route){
   const sample=await page.evaluate(()=>{const c=document.createElement("canvas");c.width=240;c.height=160;const ctx=c.getContext("2d");ctx.fillStyle="#142037";ctx.fillRect(0,0,240,160);ctx.fillStyle="#c6ff6b";ctx.fillRect(20,20,200,120);return c.toDataURL("image/png").split(",")[1]});
   const selectScreenshot=()=>page.locator('input[name="screenshot"]').setInputFiles({name:"synthetic.png",mimeType:"image/png",buffer:Buffer.from(sample,"base64")});
   const preview=page.locator(".vq-feedback-screenshot");
+  // Exercise disk selection, not just a correctly labeled in-memory upload.
+  const picker=page.locator('input[name="screenshot"]');
+  const jpegSample=await page.evaluate(()=>{const c=document.createElement("canvas");c.width=240;c.height=160;return c.toDataURL("image/jpeg").split(",")[1]});
+  const temp=fs.mkdtempSync(path.join(require("node:os").tmpdir(),"vq-picker-"));
+  try{
+   for(const [name,bytes] of [["noextension",sample],["photo.bin",jpegSample],["photo.jpg",jpegSample]]){
+    const disk=path.join(temp,name);fs.writeFileSync(disk,Buffer.from(bytes,"base64"));
+    await picker.setInputFiles(disk);
+    await preview.waitFor();assert.equal(await preview.evaluate(node=>node.width),240);
+    await page.locator(".vq-feedback-remove-screenshot").click();assert(await preview.isHidden());
+   }
+   for(const [mimeType,buffer] of [["application/octet-stream",Buffer.alloc(64)],["text/plain",Buffer.from(sample,"base64")],["application/octet-stream",Buffer.from(sample,"base64").subarray(0,36)]]){
+    await picker.setInputFiles({name:"invalid.bin",mimeType,buffer});
+    await page.locator(".vq-feedback-status.is-error").waitFor();
+    assert(await preview.isHidden());assert.equal(requests.length,beforeBlank);
+   }
+  }finally{fs.rmSync(temp,{recursive:true,force:true});}
   await selectScreenshot();await preview.waitFor();await assertFits(page,"selected screenshot");
   // A visible but CSP-blocked image has no usable pixels. Check both colors.
   assert.deepEqual(await preview.evaluate(node=>{

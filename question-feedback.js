@@ -248,7 +248,17 @@ function form(container,context={}){
  }
  function clearShot(){shotGeneration++;shotLoading=false;state.screenshot_jpeg="";state.thumbnail=null;screenshot.value="";paintShot();}
  async function encodeShot(file){
-  if(!file||!["image/png","image/jpeg"].includes(file.type)||file.size>8*1024*1024||file.size<32||!root.createImageBitmap)throw Error("invalid_screenshot");
+  if(!file||file.size>8*1024*1024||file.size<32||!root.createImageBitmap)throw Error("invalid_screenshot");
+  // Some file pickers omit the MIME type. Require a PNG/JPEG signature
+  // before decoding those files; never infer a format from the name.
+  if(!["image/png","image/jpeg"].includes(file.type)){
+   if(!["","application/octet-stream","image/jpg"].includes(file.type))throw Error("invalid_screenshot");
+   const bytes=new Uint8Array(await file.slice(0,8).arrayBuffer());
+   const jpeg=bytes[0]===255&&bytes[1]===216&&bytes[2]===255;
+   const png=[137,80,78,71,13,10,26,10].every((value,i)=>bytes[i]===value);
+   if(!jpeg&&(!png||file.type==="image/jpg"))throw Error("invalid_screenshot");
+   file=file.slice(0,file.size,jpeg?"image/jpeg":"image/png");
+  }
   const bitmap=await root.createImageBitmap(file);
   try{
    if(bitmap.width<32||bitmap.height<32||bitmap.width*bitmap.height>40000000)throw Error("invalid_screenshot");
