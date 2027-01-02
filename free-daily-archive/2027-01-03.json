@@ -1,10 +1,52 @@
 {
-  "accepted_count": 3,
+  "accepted_count": 11,
   "audience": "free",
   "date": "2027-01-03",
   "review_policy": "ai_independent_review_v1",
   "routing_policy": "content-category-v1",
   "rows": [
+    {
+      "category": "logic",
+      "difficulty": "easy",
+      "explanation": [
+        "The rule first deletes the second letter of the token, so stone becomes stne? Wait, that would be wrong. Recheck the stated rule: remove the second letter, then shift the remaining letters forward one. Starting from stone, removing t gives sone, and shifting each letter forward gives tpof. Only the first option matches that exact result; the others fail the deletion or the shift.",
+        "规则先删去词语的第二个字母，所以 stone 变成 sone；再把剩下的每个字母都往后移一位，得到 tpof。只有第一个选项完全符合；其余选项不是删错字母，就是移位不对。"
+      ],
+      "id": "fq-auto-2d69ef0e4b40a4ef77cf0ede8181dd51",
+      "public_category": "logic",
+      "question": [
+        "Rule for the quoted token \"stone\": remove the second letter, then shift each remaining letter forward by one in the alphabet. Which option is the result?",
+        "对带引号的词语 \"stone\"，先删去第二个字母，再把剩下每个字母都在字母表中向后移一位。哪个选项是结果？",
+        [
+          "tpof|tpof",
+          "tope|tope",
+          "upof|upof",
+          "tqof|tqof"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "For ideal gas in a rigid container, moles are proportional to P/T. Tank A gives 90/300 = 0.3 and tank B gives 150/450 = 1/3, so together they contain 0.633... in the same V units. After mixing, the gas fills 2V at 300 K, so P = 0.633... × 300 / 2 = 95 kPa. The other choices miss the shared final temperature or forget that the volume doubles.",
+        "对理想气体来说，在刚性容器里物质的量与 P/T 成正比。A 罐是 90/300 = 0.3，B 罐是 150/450 = 1/3，所以总量是 0.633...（按同一体积单位计）。混合后气体在 300 K、2V 中达到平衡，所以 P = 0.633... × 300 / 2 = 95 kPa。其余选项要么漏掉最终温度，要么忘了总体积变成两倍。"
+      ],
+      "id": "fq-auto-5978dc12548d3ac412ea098375cc9e5b",
+      "public_category": "trivia",
+      "question": [
+        "Two identical rigid tanks each hold ideal gas. Tank A has 90 kPa at 300 K, tank B has 150 kPa at 450 K. They are connected, allowed to mix, and then settle back to 300 K in the combined 2V volume. Assume no gas is lost. What is the final pressure?",
+        "两个相同的刚性容器都装有理想气体。A 罐是 90 kPa、300 K，B 罐是 150 kPa、450 K。把它们连通后允许混合，随后在合并后的 2V 体积中回到 300 K。假设没有气体损失。最终压强是多少？",
+        [
+          "90 kPa|90 kPa",
+          "100 kPa|100 kPa",
+          "95 kPa|95 kPa",
+          "105 kPa|105 kPa"
+        ],
+        2
+      ]
+    },
     {
       "category": "words",
       "difficulty": "medium",
@@ -48,6 +90,27 @@
       ]
     },
     {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let the ones digit be x. The tens digit is 2x minus 3, and the number is divisible by 9, so the digit sum must be a multiple of 9. That gives 3x minus 3, which equals 9 only when x is 4. Then the tens digit is 5, so the number is 54. The other choices miss the digit rule or the divisibility rule.",
+        "设个位是 x。十位是 2x 减 3，而且这个数能被 9 整除，所以各位数字和必须是 9 的倍数。于是 3x 减 3 只能等于 9，得到 x=4。十位就是 5，所以这个数是 54。其余选项不是不满足数字关系，就是不满足整除条件。"
+      ],
+      "id": "fq-auto-7ad61b38ceebfda12cd2799218605521",
+      "public_category": "ai",
+      "question": [
+        "A two-digit number is divisible by 9. Its tens digit is 3 less than twice its ones digit. Which number fits?",
+        "一个两位数能被 9 整除。它的十位数字比个位数字的 2 倍小 3。哪个数符合？",
+        [
+          "45|45",
+          "54|54",
+          "63|63",
+          "72|72"
+        ],
+        1
+      ]
+    },
+    {
       "category": "patterns",
       "difficulty": "medium",
       "explanation": [
@@ -66,6 +129,111 @@
           "▲ ■ ● ■|▲ ■ ● ■"
         ],
         1
+      ]
+    },
+    {
+      "category": "science",
+      "difficulty": "medium",
+      "explanation": [
+        "At the same temperature, total pressure in a rigid joined container comes from total pV divided by total volume. Here 90×3 plus 150×1 gives 420 kPa·L, and 420 divided by 4 L is 105 kPa. The other choices do not match the combined gas amount.",
+        "在同温度下，刚性连通容器里的最终压强等于总 pV 除以总体积。这里是 90×3 加上 150×1，得到 420 kPa·L，再除以 4 L，结果是 105 kPa。其余选项都不符合合并后的气体总量。"
+      ],
+      "id": "fq-auto-97eb19f88939d5d869c90db141969e18",
+      "public_category": "trivia",
+      "question": [
+        "Assume ideal-gas behavior, equal temperature, and no gas loss. Container A has 90 kPa in 3 L, and container B has 150 kPa in 1 L. They are joined into one rigid 4 L container. What is the final pressure?",
+        "假设气体服从理想气体关系、两边温度相同且没有气体损失。A 容器里是 90 kPa、3 L，B 容器里是 150 kPa、1 L。把它们接到一个刚性的 4 L 容器里。最终压强是多少？",
+        [
+          "96 kPa|96 千帕",
+          "105 kPa|105 千帕",
+          "112 kPa|112 千帕",
+          "120 kPa|120 千帕"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "In each row, the shape stays the same while the arrow turns one step clockwise from left to right. So in the top row, □→ becomes □↓. In the bottom row, △→ must become △↓. The choices with the wrong shape or wrong arrow ignore one part of the rule.",
+        "每一行里，图形保持不变，箭头从左到右顺时针转一格。所以上面一行里，□→ 变成 □↓。下面一行里，△→ 也必须变成 △↓。错误选项要么图形不对，要么箭头方向不对，漏掉了规则中的一部分。"
+      ],
+      "id": "fq-auto-ace6449166b52a17a5a0e5dbb5867427",
+      "public_category": "visual",
+      "question": [
+        "Top row: □→ , □↓. Bottom row: △→ , ?. Rule: across a row the shape stays the same, and the arrow turns 90° clockwise from left to right. What belongs in the missing cell?",
+        "上排：□→ ，□↓。下排：△→ ，？。规则：同一行里图形保持不变，箭头从左到右顺时针转 90°。缺失的格子是什么？",
+        [
+          "△→|△→",
+          "△↓|△↓",
+          "□↓|□↓",
+          "□←|□←"
+        ],
+        1
+      ]
+    },
+    {
+      "category": "patterns",
+      "difficulty": "easy",
+      "explanation": [
+        "Follow the visible cycle ●→▲→■→● on each symbol in the row ● ▲ ■. That gives ▲ ■ ●. Then reverse the whole row, so the final order is ● ■ ▲. Only the third option shows that exact visible row.",
+        "按可见循环 ●→▲→■→● 处理上排 ● ▲ ■ 的每个图形，先得到 ▲ ■ ●。再把整行倒过来，最终顺序就是 ● ■ ▲。只有第三个选项显示了这个完全一致的图形顺序。"
+      ],
+      "id": "fq-auto-be591660db1266586374a86e613d68e4",
+      "public_category": "visual",
+      "question": [
+        "Top row: ● ▲ ■. Replace each symbol by the next one in the cycle ●→▲→■→●, then reverse the whole row. What row appears?",
+        "上排：● ▲ ■。把每个图形都按循环 ●→▲→■→● 换成下一个，再把整行倒序。会出现哪一行？",
+        [
+          "■ ▲ ●|■ ▲ ●",
+          "▲ ● ■|▲ ● ■",
+          "● ■ ▲|● ■ ▲",
+          "■ ● ▲|■ ● ▲"
+        ],
+        2
+      ]
+    },
+    {
+      "category": "logic",
+      "difficulty": "easy",
+      "explanation": [
+        "The clues force one chain: D must be before A, A must be before B, and B must be before C. That leaves only D A B C. Any other order breaks at least one of the three before-relations.",
+        "线索形成唯一链条：D 必须在 A 前，A 必须在 B 前，B 必须在 C 前。于是只能是 D A B C。任何别的顺序都会违反至少一个先后关系。"
+      ],
+      "id": "fq-auto-f5bc434738754204291cc82be90f14c1",
+      "public_category": "logic",
+      "question": [
+        "Four runners A, B, C, and D finish in some order. D finishes before A, A finishes before B, and B finishes before C. What is the order from first to last?",
+        "四名选手 A、B、C、D 的完赛顺序不定。D 在 A 前完赛，A 在 B 前完赛，B 在 C 前完赛。从第一到第四的顺序是什么？",
+        [
+          "D A B C|D A B C",
+          "A D B C|A D B C",
+          "D B A C|D B A C",
+          "D A C B|D A C B"
+        ],
+        0
+      ]
+    },
+    {
+      "category": "math",
+      "difficulty": "medium",
+      "explanation": [
+        "Let the second leg be x km. Then the first is x + 3 and the third is x + 2. Their total is x + (x + 3) + (x + 2) = 23, so 3x + 5 = 23 and x = 6. The other choices fail the total when substituted back.",
+        "设第二段为 x 千米。则第一段是 x + 3，第三段是 x + 2。总长为 x + (x + 3) + (x + 2) = 23，所以 3x + 5 = 23，得 x = 6。把其他选项代回去都不能满足总长。"
+      ],
+      "id": "fq-auto-fa586a51b569bf930e8541a27da63207",
+      "public_category": "ai",
+      "question": [
+        "A route has three integer legs. The first leg is 3 km longer than the second, and the third leg is 2 km longer than the second. The total route is 23 km. How long is the second leg?",
+        "一条路线有三段整数长度。第一段比第二段长 3 km，第三段比第二段长 2 km。全程共 23 km。第二段有多长？",
+        [
+          "4 km|4 km",
+          "5 km|5 km",
+          "7 km|7 km",
+          "6 km|6 km"
+        ],
+        3
       ]
     }
   ],

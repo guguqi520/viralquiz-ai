@@ -1,85 +1,85 @@
 {
-  "date": "2027-01-02",
+  "date": "2027-01-03",
   "general": [
     [
-      "A rectangle has width w and length w+3. Its area is 70. What are its dimensions?",
-      "一个长方形的宽是w，长是w+3。面积是70。它的长和宽分别是多少？",
+      "Rule for the quoted token \"stone\": remove the second letter, then shift each remaining letter forward by one in the alphabet. Which option is the result?",
+      "对带引号的词语 \"stone\"，先删去第二个字母，再把剩下每个字母都在字母表中向后移一位。哪个选项是结果？",
       [
-        "7 and 10|7 和 10",
-        "5 and 8|5 和 8",
-        "6 and 9|6 和 9",
-        "8 and 11|8 和 11"
+        "tpof|tpof",
+        "tope|tope",
+        "upof|upof",
+        "tqof|tqof"
       ],
       0
     ],
     [
-      "Rule: replace each letter with the one two steps later in the alphabet, then reverse the result. Apply it to \"dome\". Which option appears?",
-      "规则：把每个字母换成字母表中往后第 2 个字母，然后把结果倒过来。把这个规则用在 \"dome\" 上。出现的是哪个选项？",
+      "Two identical rigid tanks each hold ideal gas. Tank A has 90 kPa at 300 K, tank B has 150 kPa at 450 K. They are connected, allowed to mix, and then settle back to 300 K in the combined 2V volume. Assume no gas is lost. What is the final pressure?",
+      "两个相同的刚性容器都装有理想气体。A 罐是 90 kPa、300 K，B 罐是 150 kPa、450 K。把它们连通后允许混合，随后在合并后的 2V 体积中回到 300 K。假设没有气体损失。最终压强是多少？",
       [
-        "gofq|gofq",
-        "goqf|goqf",
-        "gqof|gqof",
-        "foqg|foqg"
-      ],
-      1
-    ],
-    [
-      "Rule: reverse the row, then flip every arrow and triangle. Source row: ▲ → ● ↓. Student row: ↑ ● → ▼. Which symbol should replace the wrong third position?",
-      "规则：先把整行倒过来，再把每个箭头和三角形翻转。源行：▲ → ● ↓。学生写成：↑ ● → ▼。哪一个符号应替换错误的第三个位置？",
-      [
-        "↑|↑",
-        "→|→",
-        "←|←",
-        "▼|▼"
+        "90 kPa|90 kPa",
+        "100 kPa|100 kPa",
+        "95 kPa|95 kPa",
+        "105 kPa|105 kPa"
       ],
       2
     ],
     [
-      "A sealed ideal gas has 2.0 L at 100 kPa and 300 K. First it is heated to 450 K at constant pressure, then compressed to 1.5 L at constant temperature. What is the final pressure?",
-      "一份密封的理想气体在 300 K、100 kPa 时体积是 2.0 L。先在压强不变时加热到 450 K，再在温度不变时压缩到 1.5 L。最终压强是多少？",
+      "Rule: keep vowels fixed, shift each consonant forward by one letter, then read positions 2, 4, 1, 3. Which token matches 'CODE'?",
+      "规则：元音保持不变，每个辅音向后移一位，然后按第 2、4、1、3 位读取。哪个 token 与 'CODE' 相符？",
       [
-        "150 kPa|150 kPa",
-        "200 kPa|200 kPa",
-        "225 kPa|225 kPa",
-        "300 kPa|300 kPa"
+        "EDOE|EDOE",
+        "OEDE|OEDE",
+        "DEOE|DEOE",
+        "ODEE|ODEE"
       ],
       1
     ],
     [
-      "Four cards are stacked top to bottom. A is above B. B is above C. D is below B but above C. Which card is second from the top?",
-      "四张卡从上到下叠放。A 在 B 上面。B 在 C 上面。D 在 B 下面但在 C 上面。哪张卡排在第二位？",
+      "Move one digit card into the blank to make 7□ - 4 = 31 true. Which card fits?",
+      "把一张数字卡放进空格，使 7□ - 4 = 31 成立。哪张卡合适？",
       [
-        "A|A",
-        "B|B",
-        "C|C",
-        "D|D"
+        "2|2",
+        "3|3",
+        "5|5",
+        "8|8"
+      ],
+      2
+    ],
+    [
+      "Apply this rule once: ▲→●, ●→■, ■→▲. Starting row: ▲ ● ■ ●. Which row appears?",
+      "把这个规则用一次：▲→●，●→■，■→▲。起始行是：▲ ● ■ ●。出现哪一行？",
+      [
+        "■ ● ▲ ●|■ ● ▲ ●",
+        "● ■ ▲ ■|● ■ ▲ ■",
+        "● ▲ ■ ▲|● ▲ ■ ▲",
+        "▲ ■ ● ■|▲ ■ ● ■"
       ],
       1
     ]
   ],
   "general_explanations": [
     [
-      "Let the width be w. The length is w+3, and the area is 70, so w(w+3)=70. The factor pair 7 and 10 fits, giving width 7 and length 10. The other options do not multiply to 70 with a difference of 3.",
-      "设宽为w，长为w+3，面积是70，所以w(w+3)=70。只有7和10这组因数同时满足乘积是70、差是3，因此宽7、长10。其余选项都不符合这两个条件。"
+      "The rule first deletes the second letter of the token, so stone becomes stne? Wait, that would be wrong. Recheck the stated rule: remove the second letter, then shift the remaining letters forward one. Starting from stone, removing t gives sone, and shifting each letter forward gives tpof. Only the first option matches that exact result; the others fail the deletion or the shift.",
+      "规则先删去词语的第二个字母，所以 stone 变成 sone；再把剩下的每个字母都往后移一位，得到 tpof。只有第一个选项完全符合；其余选项不是删错字母，就是移位不对。"
     ],
     [
-      "Apply the rule letter by letter to dome: d becomes f, o becomes q, m becomes o, and e becomes g. That gives fqog. Reversing it makes goqf. The other choices break either the two-step shift or the final reversal.",
-      "按规则逐字母处理 dome：d 变成 f，o 变成 q，m 变成 o，e 变成 g，先得到 fqog。再倒序就是 goqf。其他选项要么没有完成两步字母变换，要么没有正确倒序。"
+      "For ideal gas in a rigid container, moles are proportional to P/T. Tank A gives 90/300 = 0.3 and tank B gives 150/450 = 1/3, so together they contain 0.633... in the same V units. After mixing, the gas fills 2V at 300 K, so P = 0.633... × 300 / 2 = 95 kPa. The other choices miss the shared final temperature or forget that the volume doubles.",
+      "对理想气体来说，在刚性容器里物质的量与 P/T 成正比。A 罐是 90/300 = 0.3，B 罐是 150/450 = 1/3，所以总量是 0.633...（按同一体积单位计）。混合后气体在 300 K、2V 中达到平衡，所以 P = 0.633... × 300 / 2 = 95 kPa。其余选项要么漏掉最终温度，要么忘了总体积变成两倍。"
     ],
     [
-      "Reverse the row first, then flip every arrow and triangle. The source row is ▲ → ● ↓, so reversing gives ↓ ● → ▲. Flipping symbols gives ↑ ● ← ▼. The student row says ↑ ● → ▼, so only the third symbol is wrong, and it must be ←.",
-      "先把整行倒过来，再把每个箭头和三角形翻转。源行是 ▲ → ● ↓，倒序后得到 ↓ ● → ▲。再翻转符号就变成 ↑ ● ← ▼。学生写成 ↑ ● → ▼，所以只有第三个符号错了，应该是 ←。"
+      "Keep vowels unchanged. Shift each consonant forward one letter: C to D, D to E. So CODE becomes D O E E. Reordering by 2, 4, 1, 3 gives O E D E. Only option 2 matches that token exactly.",
+      "元音保持不变。每个辅音向后移一位：C 变 D，D 变 E。所以 CODE 先变成 D O E E。再按第 2、4、1、3 位读取，得到 O E D E。只有第 2 项完全一致。"
     ],
     [
-      "At constant pressure, V is proportional to T. So heating from 300 K to 450 K changes 2.0 L to 3.0 L. Then at constant temperature, pressure is inversely proportional to volume, so halving volume from 3.0 L to 1.5 L doubles pressure from 100 kPa to 200 kPa. Only that answer fits.",
-      "在压强不变时，体积与温度成正比，所以 300 K 升到 450 K 时，2.0 L 变成 3.0 L。之后温度不变时，压强与体积成反比，所以体积从 3.0 L 减半到 1.5 L，压强就从 100 kPa 变成 200 kPa。只有这个答案符合。"
+      "Let x be the missing digit. The equation is 7x - 4 = 31, so 7x = 35 and x = 5. The other cards do not work: 72 - 4, 73 - 4, and 78 - 4 are not 31.",
+      "设缺少的数字是 x。式子是 7x - 4 = 31，所以 7x = 35，x = 5。其余数字都不行：72 - 4、73 - 4、78 - 4 都不是 31。"
     ],
     [
-      "Read the stack from top to bottom as a single order. A is above B, B is above C, and D is below B but above C. That forces the chain A, B, D, C. So B is second from the top. The tempting wrong idea is to put D above B, but that breaks the clue that D is below B.",
-      "把四张卡从上到下看成一个顺序。A 在 B 上面，B 在 C 上面，而且 D 在 B 下面但在 C  ऊपर。这样只能排成 A、B、D、C。所以第二张是 B。容易错在把 D 放到 B 上面，但那会违背 D 在 B 下面这个条件。"
+      "The rule changes each symbol once: ▲ becomes ●, ● becomes ■, and ■ becomes ▲. Applying that to ▲ ● ■ ● gives ● ■ ▲ ■. Only the second choice matches exactly.",
+      "规则是每个符号都变化一次：▲ 变成 ●，● 变成 ■，■ 变成 ▲。把它用在 ▲ ● ■ ● 上，得到 ● ■ ▲ ■。只有第二项完全相同。"
     ]
   ],
-  "publication_id": "55f76596518d4df234d5581e",
+  "publication_id": "771a44a3556f08d6007dcc98",
   "review_policy": "ai_independent_review_v1",
   "schema_version": 2
 }

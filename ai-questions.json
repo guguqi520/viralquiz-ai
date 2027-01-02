@@ -875,7 +875,15 @@
     "visual",
     "featured",
     "ai",
-    "visual"
+    "visual",
+    "logic",
+    "trivia",
+    "ai",
+    "trivia",
+    "visual",
+    "visual",
+    "logic",
+    "ai"
   ],
   "questions": [
     [
@@ -10513,6 +10521,94 @@
         "▲ ■ ● ■|▲ ■ ● ■"
       ],
       1
+    ],
+    [
+      "Rule for the quoted token \"stone\": remove the second letter, then shift each remaining letter forward by one in the alphabet. Which option is the result?",
+      "对带引号的词语 \"stone\"，先删去第二个字母，再把剩下每个字母都在字母表中向后移一位。哪个选项是结果？",
+      [
+        "tpof|tpof",
+        "tope|tope",
+        "upof|upof",
+        "tqof|tqof"
+      ],
+      0
+    ],
+    [
+      "Two identical rigid tanks each hold ideal gas. Tank A has 90 kPa at 300 K, tank B has 150 kPa at 450 K. They are connected, allowed to mix, and then settle back to 300 K in the combined 2V volume. Assume no gas is lost. What is the final pressure?",
+      "两个相同的刚性容器都装有理想气体。A 罐是 90 kPa、300 K，B 罐是 150 kPa、450 K。把它们连通后允许混合，随后在合并后的 2V 体积中回到 300 K。假设没有气体损失。最终压强是多少？",
+      [
+        "90 kPa|90 kPa",
+        "100 kPa|100 kPa",
+        "95 kPa|95 kPa",
+        "105 kPa|105 kPa"
+      ],
+      2
+    ],
+    [
+      "A two-digit number is divisible by 9. Its tens digit is 3 less than twice its ones digit. Which number fits?",
+      "一个两位数能被 9 整除。它的十位数字比个位数字的 2 倍小 3。哪个数符合？",
+      [
+        "45|45",
+        "54|54",
+        "63|63",
+        "72|72"
+      ],
+      1
+    ],
+    [
+      "Assume ideal-gas behavior, equal temperature, and no gas loss. Container A has 90 kPa in 3 L, and container B has 150 kPa in 1 L. They are joined into one rigid 4 L container. What is the final pressure?",
+      "假设气体服从理想气体关系、两边温度相同且没有气体损失。A 容器里是 90 kPa、3 L，B 容器里是 150 kPa、1 L。把它们接到一个刚性的 4 L 容器里。最终压强是多少？",
+      [
+        "96 kPa|96 千帕",
+        "105 kPa|105 千帕",
+        "112 kPa|112 千帕",
+        "120 kPa|120 千帕"
+      ],
+      1
+    ],
+    [
+      "Top row: □→ , □↓. Bottom row: △→ , ?. Rule: across a row the shape stays the same, and the arrow turns 90° clockwise from left to right. What belongs in the missing cell?",
+      "上排：□→ ，□↓。下排：△→ ，？。规则：同一行里图形保持不变，箭头从左到右顺时针转 90°。缺失的格子是什么？",
+      [
+        "△→|△→",
+        "△↓|△↓",
+        "□↓|□↓",
+        "□←|□←"
+      ],
+      1
+    ],
+    [
+      "Top row: ● ▲ ■. Replace each symbol by the next one in the cycle ●→▲→■→●, then reverse the whole row. What row appears?",
+      "上排：● ▲ ■。把每个图形都按循环 ●→▲→■→● 换成下一个，再把整行倒序。会出现哪一行？",
+      [
+        "■ ▲ ●|■ ▲ ●",
+        "▲ ● ■|▲ ● ■",
+        "● ■ ▲|● ■ ▲",
+        "■ ● ▲|■ ● ▲"
+      ],
+      2
+    ],
+    [
+      "Four runners A, B, C, and D finish in some order. D finishes before A, A finishes before B, and B finishes before C. What is the order from first to last?",
+      "四名选手 A、B、C、D 的完赛顺序不定。D 在 A 前完赛，A 在 B 前完赛，B 在 C 前完赛。从第一到第四的顺序是什么？",
+      [
+        "D A B C|D A B C",
+        "A D B C|A D B C",
+        "D B A C|D B A C",
+        "D A C B|D A C B"
+      ],
+      0
+    ],
+    [
+      "A route has three integer legs. The first leg is 3 km longer than the second, and the third leg is 2 km longer than the second. The total route is 23 km. How long is the second leg?",
+      "一条路线有三段整数长度。第一段比第二段长 3 km，第三段比第二段长 2 km。全程共 23 km。第二段有多长？",
+      [
+        "4 km|4 km",
+        "5 km|5 km",
+        "7 km|7 km",
+        "6 km|6 km"
+      ],
+      3
     ]
   ],
   "routing_policy": "content-category-v1",
