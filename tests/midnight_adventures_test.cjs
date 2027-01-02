@@ -46,3 +46,32 @@ assert.equal(prompts.size,900);assert.equal(ids.size,10);assert.equal(starts.siz
 console.log("PASS 10 original complete story files × 10 languages × 10 stages; unique dilemmas, mechanics and final theories.");
 
 require('./midnight_evidence_test.cjs');
+
+// Free standalone chapters use locale-specific follow-ups. The reader hides
+// everything after the final question mark until the player opens that clue.
+const freeWindow={};
+vm.runInNewContext(fs.readFileSync('midnight-free.js','utf8'),{window:freeWindow});
+let read=0,followUps=0;
+for(const [file,entries] of Object.entries(freeWindow.VQMidnightFree)){
+ assert.equal(entries.length,20);
+ for(const {q,a} of entries){
+  assert.ok(Number.isInteger(a.k)&&a.k>=0&&a.k<4);
+  for(const lang of A.locales){
+   const [stem,options,clues]=q[lang];
+   assert.ok(stem.trim()&&a[lang].trim());
+   assert.equal(options.length,4);
+   const labels=options.map(v=>v.normalize('NFKC').trim().toLowerCase());
+   assert.equal(new Set(labels).size,4);
+   assert.ok(labels.every(Boolean));
+   assert.equal(clues.length,file==='twist'?2:0);
+   for(const line of clues){
+    const split=Math.max(line.lastIndexOf('?'),line.lastIndexOf('？'));
+    assert.ok(split>0&&line.slice(split+1).trim());
+    followUps++;
+   }
+   read++;
+  }
+ }
+}
+assert.equal(read,1000);
+assert.equal(followUps,400);

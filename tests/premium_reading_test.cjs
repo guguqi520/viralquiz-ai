@@ -26,3 +26,9 @@ for(const locale of ['pt-BR','fr','es','ja','de','ko','zh-TW','id']){
  assert.equal(same(bits,'r mod m','hint'),'r mod m');
 }
 console.log('PASS: bilingual notation, endpoint equality, divisor, other locales unchanged.');
+const network={question_en:'Disjoint routes in a model. Two links on route X, route Y has three links.',question_zh:'X路两段、Y路三段。'};
+assert.match(en(network,network.question_en,'prompt'),/independently/);
+assert.match(zh(network,network.question_zh,'prompt'),/彼此独立/);
+assert.match(en(network,'A path fails completely','hint'),/at least one/);
+assert.match(en(network,'As the routes share no links, ...','detail'),/links are independent/);
+assert.equal(en({question_en:'Two independent components'},'test','prompt'),'test');

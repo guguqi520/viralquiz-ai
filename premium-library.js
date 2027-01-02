@@ -46,6 +46,23 @@ function readingText(q,value,part){
  if(!q||extended()||typeof value!=="string")return value;
  const zh=lang==="zh",stem=zh?q.question_zh:q.question_en;
  if(typeof stem!=="string")return value;
+ // Physical separation by itself says nothing about shared failure risks.
+ // Limit the assumption to the reviewed five-link series/parallel model.
+ const routeModel=zh?/X路两段.*Y路三段/.test(stem)
+   :/disjoint routes.*two links.*route Y.*three links/i.test(stem);
+ if(routeModel){
+  if(part==="prompt"){
+   const assumption=zh?"假设这五段链路能否正常工作彼此独立。":"Assume the five links work or fail independently of one another.";
+   const prompt=zh?value.replace(/只有某条路全部链路成功才能通行。/,"一条通路能否使用，只取决于它的各段链路是否全部正常。")
+     :value.replace(/A route works only if/,"A route works if and only if");
+   return prompt.includes(assumption)?prompt:assumption+(zh?"":" ")+prompt;
+  }
+  if(part==="hint"&&!zh&&/fails completely/i.test(value))
+   return "For each route, find the probability that at least one of its links fails.";
+  if(part==="detail")return zh?
+   value.replace(/因两路完全不共享链路，/,"由题设，各段链路相互独立，且两条通路没有共用的链路，")
+   :value.replace(/As the routes share no links,/,"Because the links are independent and the routes share none,");
+ }
  if(/half-open time intervals|左闭右开/.test(stem)&&/\[\d+,\s*\d+\)/.test(stem)){
   if(part==="prompt"){
    return zh?value.replace(/时间段按左闭右开\[start,end\)计算/,"时间段包含起点，不包含终点。一项任务结束时，下一项可以立即开始")

@@ -106,7 +106,7 @@ const cases={
   r=>{const [a,b]=nums(r[0]);return b-a},
   match('◆▲◆'),
   r=>nums(r[0]).reduce((a,b)=>a*b),
-  (r,sol)=>match(sol[4]+' T 3')(r),match('T 12 L 0'),sorted,'试音掌声录音'
+  (r,sol)=>match(sol[4]+' T 3')(r),match('T 12 L 0'),sorted,'试音时播放的掌声录音'
  ]
 };
 let checked=0,entries=0,views=0,timed=0,labels=0,dials=0,stopwatches=0;
