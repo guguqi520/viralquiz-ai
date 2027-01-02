@@ -336,7 +336,13 @@ def stage(root: Path,output: Path,shard_size: int=SHARD_SIZE):
             # Keep original identity, route and local-history key for an erratum.
             fix = fixes.get(question_digest(question)) if fixes else None
             if fix:
-                if not original or original["source_id"] != fix["id"]:
+                expected_source = original["source_id"] if original else None
+                if reviewed and provenance == "published_reviewed_expansion":
+                    expected_source = reviewed["id"]
+                if not original and category == "ai" and provenance in (
+                        "published_mixed_general", "published_reviewed_free_archive"):
+                    expected_source = "fq-legacy-" + fingerprint(question)[:32]
+                if expected_source != fix["id"]:
                     raise ValueError("Free correction lost its original route")
                 record["question"] = fix["question"]
                 record["explanation"] = dict(zip(("en", "zh-CN"), fix["explanation"]))

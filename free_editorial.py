@@ -61,6 +61,22 @@ def corrections(root: Path) -> dict:
             if row["id"] in by_id:
                 raise ValueError("Ambiguous archived Free source ID")
             by_id[row["id"]] = row["question"]
+    # Use only the already verified, content-bound supplement. Its
+    # approved source and category must remain intact under every erratum.
+    from free_catalog_shards import reviewed_expansion
+    for entry in reviewed_expansion(root).values():
+        if entry["id"] in by_id:
+            raise ValueError("Ambiguous reviewed Free source ID")
+        by_id[entry["id"]] = entry["question"]
+    # The pre-daily catalogue has no source IDs. Bind amendments to that
+    # exact archived content, keeping its historic destination and answer key.
+    legacy = root / "free-daily-archive" / "previously-reviewed.json"
+    if legacy.is_file():
+        for question in json.loads(legacy.read_text(encoding="utf-8"))["questions"]:
+            source_id = "fq-legacy-" + fingerprint(question)[:32]
+            if source_id in by_id:
+                raise ValueError("Ambiguous legacy Free source ID")
+            by_id[source_id] = question
     result, outputs = {}, set()
     for item in entries:
         if (not isinstance(item, dict) or set(item) != {"id", "source_sha256", "question", "explanation"}

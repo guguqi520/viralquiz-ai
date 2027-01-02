@@ -1616,7 +1616,7 @@ function featuredFreeExplanation(question,language){
 function featuredFreeLogicPool(existing){
   const original=Array.isArray(existing)?existing.filter(q=>
     Array.isArray(q)&&typeof q[0]==='string'&&
-    !/^(?:complete the sequence|what is half of|what is .+ squared plus|you have \d+ coins and give away|what is \d+ ×|what comes next:)/i.test(q[0])):[];
+    !/^(?:complete the sequence|what is half of|halve [0-9]+, then add|what is .+ squared plus|you have \d+ coins and give away|what is \d+ ×|what comes next:)/i.test(q[0])):[];
   const seen=new Set();
   return [...FREE_FEATURED_QUESTIONS,...original].filter(q=>{
     const key=q[0].normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');

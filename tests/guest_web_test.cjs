@@ -62,6 +62,14 @@ const missing=new Set(), errors=[];
   assert.equal(await page.locator('[data-guest-practice]').count(),1);
   assert.equal(await page.locator('[data-gp-set]').count(),3);
   assert.equal(await page.locator('.gp-week i').count(),7);
+  // Save only an unanswered public round in the existing isolated QA bundle.
+  if(process.env.GITHUB_ACTIONS&&process.env.RUNNER_TEMP){
+    const out=path.join(process.env.RUNNER_TEMP,'vq-web-ads-evidence','guest-layout');
+    fs.mkdirSync(out,{recursive:true});
+    await page.locator('[data-guest-practice]').screenshot({
+      path:path.join(out,lang+'-'+width+'.png'),animations:'disabled'
+    });
+  }
   const seen=new Set();
   for(let n=0;n<5;n++){
    seen.add(await page.locator('.gp-question .gp-art').innerText());

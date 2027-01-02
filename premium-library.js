@@ -39,10 +39,36 @@ function chooseMode(next){
  // Loading uses the latest choice; an already submitted answer stays locked.
  paintTimer();resumeQuestionClock();
 }
+// Clarify mathematical notation only on the matching bilingual reading.
+// Work with display strings after access checks. The response, indexes and
+// server-side marking remain unchanged, and no item data is cached.
+function readingText(q,value,part){
+ if(!q||extended()||typeof value!=="string")return value;
+ const zh=lang==="zh",stem=zh?q.question_zh:q.question_en;
+ if(typeof stem!=="string")return value;
+ if(/half-open time intervals|左闭右开/.test(stem)&&/\[\d+,\s*\d+\)/.test(stem)){
+  if(part==="prompt"){
+   return zh?value.replace(/时间段按左闭右开\[start,end\)计算/,"时间段包含起点，不包含终点。一项任务结束时，下一项可以立即开始")
+     :value.replace("use half-open time intervals [start,end); overlapping tasks cannot both be selected.", "have start and end times. Choose tasks that do not overlap. One can start exactly when another ends.");
+  }
+  if(part==="detail"&&!zh)return value.replace("finishing before i starts","finishing at or before the start of task i");
+ }
+ if(part==="hint"&&/binary sequence|二进制序列/i.test(stem)){
+  const divisor=stem.match(/(?:divisible by |能被)([1-9]\d*)/i)?.[1];
+  if(!divisor)return value;
+  if(/leading zero/i.test(value)&&/positive integers/i.test(value))
+   return "Keep every position in the sequence. The first bit can be zero.";
+  if(value.includes("前导0")&&value.includes("正整数"))
+   return "第一位也可以是 0。写出每一种排列时，要保留题目指定的位数。";
+  return zh?value.replace(/模m(?![a-z])/g," 模 "+divisor)
+   :value.replace(/mod m\b/g,"mod "+divisor);
+ }
+ return value;
+}
 function localizedHints(){
  const q=currentQuestion;
  const values=extended()?(q?.locale===localeCode()?q.hints:null):(lang==="zh"?q?.hints_zh:q?.hints_en);
- return Array.isArray(values)?values.slice(0,3).filter(value=>typeof value==="string"&&value.trim()):[];
+ return Array.isArray(values)?values.slice(0,3).filter(value=>typeof value==="string"&&value.trim()).map(value=>readingText(q,value,"hint")):[];
 }
 function renderHints(){
  const target=el("hints");if(!target)return;
@@ -226,7 +252,7 @@ async function loadQuestion(){
   if(typeof localized.question!=="string"||!Array.isArray(localized.options)||localized.options.length!==4)throw Error("invalid_question");
   currentQuestion=q;
   paintMode();
-  el("question").replaceChildren(node("h3",localized.question));
+  el("question").replaceChildren(node("h3",readingText(q,localized.question,"prompt")));
   const opts=localized.options;
   opts.forEach((value,i)=>el("question").append(button(String.fromCharCode(65+i)+". "+value,()=>submit(i),"option")));
   feedbackTools();
@@ -284,7 +310,7 @@ async function submit(selected_index,answerMode=mode){
   const detail=extended()?(res.locale===localeCode()?res.explanation:null):(lang==="zh"?res.explanation_zh:res.explanation_en);
   showNext(res.is_correct===true);
   progress();
-  if(typeof detail==="string"&&detail.trim())el("feedback").prepend(node("p",detail,"muted"));
+  if(typeof detail==="string"&&detail.trim())el("feedback").prepend(node("p",readingText(currentQuestion,detail,"detail"),"muted"));
  }catch(error){if(run!==generation)return;lock();contentError(error,"Unable to verify your answer. Please check your membership.","无法验证答案，请检查会员状态。")}
  finally{if(run===generation)working=false;}
 }

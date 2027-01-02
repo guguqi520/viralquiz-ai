@@ -70,3 +70,11 @@ for(const locale of localized.locales){
  }
 }
 console.log('PASS: wall scoring, 121 explanations, 360 translated identities and bilingual parity.');
+
+// Four dated, independently worded instances of the same two-digit puzzle.
+const equivalent=['6ab174b5d4be281162c2','6ec5e59c266f88da783f','636d1571335654b9133e','4d05b14dd3026d89208f']
+ .map(id=>({id:'public:'+id}));
+assert.equal(history.unseen(equivalent,'same-browser').length,1);
+history.reserve([equivalent[1]],'same-browser');
+assert.equal(history.unseen(equivalent,'same-browser').length,0);
+assert.equal(history.unseen(equivalent,'other-account').length,1);
