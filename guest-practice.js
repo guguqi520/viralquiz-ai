@@ -31,9 +31,9 @@
     mirrorTip: 'Reverse the order, then swap left and right. Up and down stay the same.|先把整排图案的顺序倒过来，再把每个 ← 和 → 对调。其他图案不变。|先把整排圖案的順序顛倒，再把每個 ← 和 → 對調。其他圖案不變。|Lee los símbolos de derecha a izquierda. Cambia ← por → y → por ←. Los demás no cambian.|Leia os símbolos da direita para a esquerda. Troque ← por → e → por ←. Os outros símbolos não mudam.|記号を逆の順に並べ、←と→を入れ替えます。↑と↓の向きは変わりません。|Lies die Zeichen von rechts nach links. Tausche ← und →. Alle anderen Zeichen bleiben gleich.|Lis les symboles de droite à gauche. Remplace ← par → et → par ←. Les autres symboles restent tels quels.|순서를 거꾸로 배열한 다음 ←와 →를 서로 바꾸세요. ↑와 ↓는 방향이 그대로예요.|Balik urutan simbol, lalu tukar ← dengan →. Arah ↑ dan ↓ tetap sama.',
     pairs:'A and B show the team sizes. Each player on A plays everyone on B once. The ✓ shows how many games are over. How many are left?|A 队每人都要和 B 队每人比一场。图中 × 后是各队人数，✓ 后是已赛场数。还剩几场？|A 隊每人都要和 B 隊每人比一場。圖中 × 後是各隊人數，✓ 後是已比完的場數。還剩幾場？|Cada jugador de A juega una vez contra cada jugador de B. Junto a A y B ves cuántos jugadores hay en cada equipo y junto a ✓, los partidos ya jugados. ¿Cuántos partidos faltan?|Cada jogador de A enfrenta cada jogador de B uma vez. Ao lado de A e B está o número de jogadores de cada time. Ao lado de ✓ está o total de partidas já disputadas. Quantas faltam?|AとBの横の数字は各チームの人数です。Aの各選手がBの全選手と1回ずつ対戦します。✓は終了した試合数です。あと何試合ありますか？|Jeder aus Team A spielt einmal gegen jeden aus Team B. Bei A und B steht die jeweilige Spielerzahl, bei ✓ die Zahl der gespielten Partien. Wie viele Spiele stehen noch aus?|Chaque joueur de A affronte chaque joueur de B une fois. Les nombres après A et B indiquent les effectifs et celui après ✓ les matchs déjà joués. Combien de matchs reste-t-il à jouer ?|A와 B 옆의 수는 각 팀의 선수 수예요. A팀 선수 한 명 한 명이 B팀의 모든 선수와 한 번씩 경기해요. ✓는 끝난 경기 수예요. 몇 경기가 남았을까요?|Angka di samping A dan B adalah jumlah pemain tiap tim. Setiap pemain A melawan setiap pemain B satu kali. ✓ menandai jumlah laga yang sudah selesai. Berapa laga yang tersisa?',
     pairsTip:'Multiply the two team sizes to count all the games. Subtract the number already played.|两队人数相乘就得到总场数。每场只算了一次，再减去已比完的场数即可。|兩隊人數相乘就是總場數。每場只算了一次，再扣掉已比完的場數就好。|Multiplica el número de jugadores de A por el de B. Resta los partidos ya jugados.|Multiplique o número de jogadores de A pelo de B. Desconte as partidas já disputadas.|チームAの人数とチームBの人数を掛け、そこから終了した試合数を引きます。|Multipliziere die Anzahl der Spieler in Team A mit der in Team B. Ziehe die bereits gespielten Partien ab.|Multiplie le nombre de joueurs de A par celui de B. Retire ensuite les matchs déjà joués.|A팀 선수 수와 B팀 선수 수를 곱한 뒤 이미 끝난 경기 수를 빼세요.|Kalikan jumlah pemain tim A dengan jumlah pemain tim B. Kurangi hasilnya dengan jumlah laga yang sudah selesai.',
-    mix:'Daily five|每日五题|每日五題|Reto mixto|Série mista|ミックス5問|Tagesmix|Défi mixte|종합 5문제|5 soal campuran',
-    iq:'IQ lab|IQ 推理|IQ 推理|Reto de lógica|Raciocínio lógico|IQ 推理|IQ-Labor|Logique|IQ 추리|Logika IQ',
-    lateral:'Brain teasers|脑筋急转弯|腦筋急轉彎|Acertijos|Charadas|ひらめき問題|Knobelspaß|Casse-têtes|두뇌 퀴즈|Asah otak',
+    mix:'Daily five|每日五题|每日五題|Reto mixto|Série mista|ミックス5問|5 Rätsel|Défi mixte|종합 5문제|5 soal campuran',
+    iq:'IQ lab|IQ 推理|IQ 推理|Lógica IQ|Lógica|IQ 推理|IQ-Labor|Logique|IQ 추리|Logika IQ',
+    lateral:'Brain teasers|脑筋急转弯|腦筋急轉彎|Acertijos|Charadas|ひらめき問題|Knobeln|Casse-têtes|두뇌 퀴즈|Asah otak',
     choose:'Choose a set|选择挑战|選擇挑戰|Elige una serie|Escolha uma série|セットを選択|Runde wählen|Choisir une série|문제 선택|Pilih set',
     pack:'Next set|下一组|下一組|Siguiente serie|Próxima série|次のセット|Nächste Runde|Série suivante|다음 세트|Set berikutnya',
     done:'Complete|已完成|已完成|Completada|Concluída|クリア|Geschafft|Terminé !|완료|Selesai',
@@ -212,7 +212,7 @@
     }
     if (kind===1) {
       const n=4+u, gap=2+v%4, span=(n-1)*gap, m=n+3+Math.floor(v/4), s=(m-1)*gap;
-      return story('beacon',[n,span,m],'✦ × '+n+'  ·  '+span+' s\n✦ × '+m+'  ·  ?',s,
+      return story('beacon',[n,span,m],'1 → '+n+'   '+span+' s\n1 → '+m+'   ? s',s,
         [m*gap,s-gap,span],span+' ÷ ('+n+' − 1) = '+gap+'\n('+m+' − 1) × '+gap+' = '+s,[
         'A beacon flashes at fixed intervals. From flash 1 to flash @0 takes @1 seconds. How many seconds from flash 1 to flash @2?~Start the clock at the first flash. There is one fewer gap than flashes.',
         '灯塔每隔一段固定的时间闪一次光。从第 1 次闪光到第 @0 次，过了 @1 秒。从第 1 次到第 @2 次，一共要几秒？~第一次闪光时才开始计时。闪光之间的间隔数比闪光次数少一。',
@@ -228,7 +228,7 @@
     }
     if (kind===2) {
       const red=4+u,blue=4+v,x=3+blue;
-      return story('blind',[red,blue],'🔴 × '+red+'\n🔵 × '+blue,x,
+      return story('blind',[red,blue],'🔴  '+red+'\n🔵  '+blue,x,
         [3,blue+2,red+blue],blue+' + 3 = '+x,[
         'A bag contains @0 red gems and @1 blue gems. You draw one at a time without looking or putting any back. What is the minimum number of draws needed to guarantee at least three red gems?~Imagine the worst luck. Every blue gem could come out before the first red.',
         '袋里只有 @0 颗红宝石和 @1 颗蓝宝石。闭眼一次摸一颗，摸完不放回。至少摸几颗，才能保证摸到三颗红宝石？~就算先把蓝宝石全摸完，再摸三颗也一定都是红的。',
@@ -260,7 +260,7 @@
     }
     if (kind===4) {
       const layers=2+u,cuts=2+v,total=layers*cuts;
-      return story('ribbon',[layers,cuts],'✂  '+layers+' × '+cuts,total+1,
+      return story('ribbon',[layers,cuts],'≡  '+layers+'     ✂  '+cuts,total+1,
         [total,layers*(cuts+1),cuts+1],layers+' × '+cuts+' + 1 = '+(total+1),[
         'A single ribbon is folded into @0 equal layers. You cut through them all at @1 distinct spots, away from folds and ends. How many pieces?~Unfold it in your head. Each snip cuts @0 places on the long ribbon, which began as one piece.',
         '把一条丝带来回折成 @0 层，对齐后在 @1 个不同位置横着剪断。每刀都剪透所有层，避开两端和折痕。展开后共有几段？~每剪一刀，展开后就有 @0 个切口。一条丝带剪开后，段数比切口数多一。',
@@ -276,7 +276,7 @@
     }
     if (kind===5) {
       const n=3+u,m=n+3+v%5,t=4+Math.floor(v/5)+u%3;
-      return story('origami',[n,m,t],'🤖 × '+n+'  ·  '+t+' min\n🤖 × '+m+'  ·  ?',t,
+      return story('origami',[n,m,t],'🤖  '+n+'  →  '+t+' min\n🤖  '+m+'  →  ? min',t,
         [t*2,m,t+1],n+' ÷ '+n+' = '+m+' ÷ '+m+' = 1\n1 × '+t+' = '+t,[
         '@0 identical robots fold @0 paper swans in @2 minutes. Each robot folds one swan and they all start together. How many minutes would @1 robots need for @1 swans under the same conditions?~Give each robot one swan. Adding more robots and swans together leaves each robot the same job.',
         '@0 台相同的机器人同时开工，各折一只纸天鹅，花了 @2 分钟。换成 @1 台同时开工，共折 @1 只，要几分钟？~每台还是只折一只。机器人多了，纸天鹅的数量也跟着增加，每台的工作量没变。',
@@ -359,7 +359,7 @@
     if (kind===10) {
       const count=6+u,start=1+(u*3+v)%count,beat=count+3+v,shift=(beat-1)%count;
       const seat=1+(start-1+shift)%count;
-      return story('lantern',[count,start,beat],'1 … '+count+' ↻\n🏮 '+start+'  ·  × '+beat,seat,
+      return story('lantern',[count,start,beat],'1 … '+count+' ↻\n✦ 1 → 🏮 '+start+'\n✦ '+beat+' → 🏮 ?',seat,
         [seat%count+1,1+(seat+count-2)%count,1+(seat+1)%count],
         beat+' − 1 = '+(beat-1)+' = '+Math.floor((beat-1)/count)+' × '+count+' + '+shift+
         '\n'+start+' → '+seat,[
@@ -376,7 +376,7 @@
       ]);
     }
     const fee=3+u%6,n=14+v+20*Math.floor(u/6),extra=Math.floor((n-1)/(fee-1)),total=n+extra;
-    return story('wrappers',[n,fee,fee-1],'🍬 × '+n+'\n'+fee+' → 🍬',total,
+    return story('wrappers',[n,fee,fee-1],'🍬  '+n+'\n'+fee+' → 🍬',total,
       [n+Math.floor(n/fee),total+1,total-1],n+' − 1 = '+extra+' × '+(fee-1)+' + '+((n-1)%(fee-1))+'\n'+n+' − '+extra+' × '+(fee-1)+' = '+(n-extra*(fee-1))+'\n'+n+' + '+extra+' = '+total,[
       'You have @0 wrapped sweets. Trade @1 empty wrappers for another wrapped sweet as often as you can. Without borrowing wrappers, how many sweets can you eat at most?~Eat each new sweet and you get one wrapper back. Each trade costs @2 wrappers net, but you still need @1 to start a trade.',
       '你有 @0 颗糖，每颗都用一张糖纸包着。每 @1 张糖纸能换一颗同样带包装的糖，可以反复兑换。不能借糖纸，最多能吃几颗糖？~吃掉换来的糖又会得到一张糖纸，所以每换一次只少 @2 张。每次兑换前都得凑够 @1 张。',
@@ -610,7 +610,7 @@
     const tabs=sets.map((key,i)=>{
       const count=mark(week,s.day,i).length;
       return '<button type="button" data-gp-set="'+i+'" aria-pressed="'+(i===s.deck)+'"><b>'+
-        packIcons[i]+' '+t(key)+'</b><span>'+(count===5?'✓ '+t('done'):count+' / 5')+'</span></button>';
+        '<i aria-hidden="true">'+packIcons[i]+' </i>'+t(key)+'</b><span>'+(count===5?'✓ '+t('done'):count+' / 5')+'</span></button>';
     }).join('');
     const markers=weekDays.map(d=>'<i class="'+(earned.includes(d)?'gp-earned':'')+'" title="'+stamp(d)+'">'+
         (earned.includes(d)?'✓':new Date(d*dayMs).getUTCDate())+'</i>').join('');
@@ -630,6 +630,12 @@
       const heights={tiles:4,lights:3,maze:3,dial:3,hunt:4,frame:6};
       const height=heights[card.variant];
       let body=html(card.prompt);
+      if(card.variant==='beacon'){
+        body=rows.map(line=>{
+          const [range,time]=line.split('   ');
+          return '<span class="gp-timing"><span>'+html(range)+'</span><strong>'+html(time)+'</strong></span>';
+        }).join('');
+      }
       if(height){
         const board=rows.slice(0,height).map(row=>{
           const cells=Array.from(row.replaceAll(' ',''));

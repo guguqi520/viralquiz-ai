@@ -35,6 +35,11 @@ const missing=new Set(), errors=[];
    const defects=await page.locator('.gp-question .gp-art').evaluate(art=>{
      const rows=[...art.querySelectorAll('.gp-row')];
      const expected={tiles:[4,4],lights:[3,4],maze:[3,3],dial:[3,3],hunt:[4,6],frame:[6,6]}[art.dataset.gpVariant];
+     if(art.dataset.gpVariant==='beacon'){
+       const rows=[...art.querySelectorAll('.gp-timing')];
+       return rows.length===2&&rows.every(row=>/^1 → [0-9]+$/.test(row.firstElementChild.textContent)&&
+             /^(?:[0-9]+|[?]) s$/.test(row.lastElementChild.textContent))?[]:['invalid time range'];
+     }
      if(!expected)return [];
      const errors=[];
      if(rows.length!==expected[0])errors.push('missing row');
@@ -66,9 +71,12 @@ const missing=new Set(), errors=[];
   if(process.env.GITHUB_ACTIONS&&process.env.RUNNER_TEMP){
     const out=path.join(process.env.RUNNER_TEMP,'vq-web-ads-evidence','guest-layout');
     fs.mkdirSync(out,{recursive:true});
+    // Include the full panel even when it is taller than the test phone.
+    await page.setViewportSize({width,height:1200});
     await page.locator('[data-guest-practice]').screenshot({
       path:path.join(out,lang+'-'+width+'.png'),animations:'disabled'
     });
+    await page.setViewportSize({width,height:810});
   }
   const seen=new Set();
   for(let n=0;n<5;n++){

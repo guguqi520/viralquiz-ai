@@ -218,3 +218,21 @@
 @media (forced-colors:active) {
   [data-guest-practice] .gp-cell {border:1px solid CanvasText}
 }
+
+[data-guest-practice] .gp-tabs b {hyphens:none;text-wrap:balance;max-inline-size:100%}
+[data-guest-practice] .gp-tabs b i {font-style:normal}
+[data-guest-practice] [data-gp-variant="beacon"] {
+  grid-template-columns:minmax(0,14rem);row-gap:6px;letter-spacing:normal;
+  font:700 clamp(1rem,4.1cqi,1.19rem)/1.4 system-ui; font-variant-numeric:tabular-nums;
+}
+[data-guest-practice] .gp-timing {
+  display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6px;color:#f0e7ff
+}
+[data-guest-practice] .gp-timing strong {
+  border-inline-start:1px solid #63769d;color:#ffe1a6;white-space:nowrap
+}
+[data-guest-practice] .gp-timing:last-child strong {color:#caff72}
+@container guest (max-width:355px) {
+  [data-guest-practice] .gp-tabs b i {display:none}
+  [data-guest-practice] .gp-tabs b {font-size:clamp(.78rem,3.9cqi,.87rem)}
+}
