@@ -63,7 +63,9 @@
 
   // Only synchronous stage notifications from a real button activation count.
   // A browser also dispatches trusted click events for keyboard activation.
-  let activation = null, started = false;
+  let activation = null;
+  // A player can alternate between sets. Keep pairings in memory only.
+  const started = new Set();
   doc.addEventListener('click', event => {
     activation = event.isTrusted && event.target?.closest?.(host) ? event : null;
     if (activation) root.setTimeout(() => { if (activation === event) activation = null; }, 0);
@@ -73,19 +75,20 @@
     const stage = event.detail?.stage;
     if (stage !== 'start' && stage !== 'complete') return;
     activation = null;
-    const hadStart = started;
-    started = false;
+    const round = event.detail?.round ?? 0;
+    if(!Number.isSafeInteger(round)||round<0)return;
+    const hadStart=started.delete(round);
     try {
       if ((stage === 'complete' && !hadStart) || !allowed()) return;
       root.gtag('event', stage === 'start' ? 'guest_practice_start' : 'guest_practice_complete', {
         send_to: property, page_title: 'ViralQuiz', page_referrer: '',
         page_location: root.location.origin + (root.location.pathname === '/' ? '/index.html' : root.location.pathname)
       });
-      started = stage === 'start';
+      if(stage==='start')started.add(round);
     } catch { /* A blocked store or analytics controller never interrupts play. */ }
   });
-  root.addEventListener('storage', e => { if (!e.key || e.key === consent) started = false; });
-  root.addEventListener('pagehide', () => { started = false; activation = null; });
+  root.addEventListener('storage', e => { if (!e.key || e.key === consent) started.clear(); });
+  root.addEventListener('pagehide', () => { started.clear(); activation = null; });
   if (doc.documentElement && root.MutationObserver) {
     const observer = new root.MutationObserver(disclose);
     observer.observe(doc.documentElement, {subtree:true, childList:true, attributes:true, attributeFilter:['lang']});
